@@ -1,0 +1,38 @@
+// Dane o zdrowiu w One: tętno, odczucia i żywienie. One przyjmuje każdy z tych rodzajów dopiero po osobnej zgodzie osoby. Zgodę i jej
+// historię trzyma Genesis, treść jest w one/dokumenty/ZGODY-ZDROWIE.md, a tutaj stoi bramka: co dane polecenie niesie i czy wolno je przyjąć.
+import {ZDROWIE,wymagaj} from '../genesis/zdarzenia.mjs'
+import {bezTetna} from '../lapy.mjs'
+
+// Polecenia zawodnika, które przekazują One dane o zdrowiu. Decyduje treść żądania, a nie sama nazwa: pokazanie trenerowi samych okrążeń,
+// odczyt kuchni i generator bez pytania o ból niczego o zdrowiu nie mówią. Własne zapisane dane osoba czyta, pobiera i usuwa zawsze.
+export const NIESIE=Object.freeze({
+  ocenaBiegu:q=>q?.feel===null&&q.comment===''?null:'odczucia',
+  ocenaSerii:()=>'odczucia',
+  generator:q=>q?.bol===null?null:'odczucia',
+  posilek:()=>'zywienie',
+  porcja:()=>'zywienie',
+  kuchnia:q=>q&&!Object.keys(q).length?null:'zywienie'
+})
+
+// tekst: dokumenty.zdrowie z tego wydania. Bez dokumentów (laboratorium) nikt o nic nie pyta i nic się nie zmienia.
+export function zgodyZdrowotne(g,tekst=null){
+  const obowiazuje=(z,kategoria)=>z.stan==='udzielona'&&z.wersja===tekst.kategorie[kategoria].wersja
+  // Czy wolno te dane przyjąć i pokazać komuś poza osobą. Zgoda na wcześniejszy tekst nie wystarcza: osoba musi zobaczyć nowy.
+  const wazna=(konto,kategoria)=>!tekst||obowiazuje(g.zdrowie(konto)[kategoria],kategoria)
+  function stany(konto){
+    if(!tekst)return null
+    const z=g.zdrowie(konto)
+    return Object.fromEntries(ZDROWIE.map(k=>[k,z[k].stan==='udzielona'&&!obowiazuje(z[k],k)?'do-potwierdzenia':z[k].stan]))
+  }
+  return {
+    wlaczone:!!tekst,wazna,stany,
+    zgody:konto=>tekst?Object.fromEntries(ZDROWIE.map(k=>[k,wazna(konto,k)])):null,
+    // Ostatnia chwila przed zapisem. Oceny i posiłki bez zgody odpadają w całości. Plik FIT przechodzi, ale bez tętna, bo bieg jest wart zapisania.
+    przepusc(konto,typ,q){
+      if(!tekst)return
+      const kategoria=Object.hasOwn(NIESIE,typ)?NIESIE[typ](q):null
+      wymagaj(!kategoria||wazna(konto,kategoria),428,'Brak zgody na dane o zdrowiu: '+kategoria)
+      if(typ==='importFit'&&!wazna(konto,'tetno')&&Array.isArray(q?.lapy)&&q.lapy.every(w=>Array.isArray(w)&&w.length>4))q.lapy=bezTetna(q.lapy)
+    }
+  }
+}

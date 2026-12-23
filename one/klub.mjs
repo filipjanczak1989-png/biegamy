@@ -264,7 +264,8 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona}={}){
         wymagaj(['5k','10k','half','marathon'].includes(dystans)&&[3,4,5,6].includes(dniWTygodniu))
         wymagaj(typeof dataStartu==='string'&&/^20\d\d-\d\d-\d\d$/.test(dataStartu)&&Number.isFinite(Date.parse(dataStartu))&&new Date(dataStartu).toISOString().startsWith(dataStartu))
         wymagaj(Number.isInteger(tempo)&&tempo>=120&&tempo<=1200&&Number.isFinite(km)&&km>0&&km<=500)
-        wymagaj([0,1,2,3].includes(bol)&&(cel===null||Number.isInteger(cel)&&cel>0&&cel<=86400))
+        // Bez zgody na dane o zdrowiu ekran o ból nie pyta. Brak pytania to nie to samo co „nie boli”.
+        wymagaj([null,0,1,2,3].includes(bol)&&(cel===null||Number.isInteger(cel)&&cel>0&&cel<=86400))
         return generator.uloz({today:stan.data,dystans,dataStartu,dniWTygodniu,poziom:{p10sec:tempo,objetoscTygodniowa:km},bol:bol?{poziom:bol}:null,celCzasowy:cel})
       }
       if(typ==='etykietaPorcji'){

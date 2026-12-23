@@ -124,7 +124,9 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta', '--beta', '-
             regulamin(a)
             foto(a, 'konta-pierwsze-wejscie')
             klik(a, 'Utwórz profil One')
-            komunikat(a, 'Profil One gotowy.')
+            # Po profilu są trzy osobne pytania o dane o zdrowiu (proba-zdrowia.py). Tutaj osoba je pomija.
+            komunikat(a, 'Profil One gotowy. Zostały trzy pytania o dane o zdrowiu. Możesz je pominąć.')
+            klik(a, 'Pomiń, dalej bez zgód')
             nr_ani = numer(a)
 
             # Właścicielka ma drugi składnik. Bez kodu nie wejdzie.

@@ -336,7 +336,8 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       // Każda zmiana dziennika One unieważnia zapisane sygnały sportowe. Dotyczy też decyzji FIT, celu tygodnia
       // i wycofania przypisania, które cofa wpis w tej samej transakcji.
       if(heritage&&(['zapiszGpx','celTygodnia','importuj','rozstrzygnij','koryguj','rozstrzygnijFit','importFit'].includes(typ)||typ==='heritage'&&q.typ==='zatwierdzImport'))heritage.uniewaznij(p.kontekst(sesja))
-      res.end(JSON.stringify(wynik))
+      // Ekrany, które pytają o tętno, samopoczucie albo posiłki, dostają razem z danymi odpowiedź, czy osoba się na to zgodziła.
+      res.end(JSON.stringify(tozsamosc?.dolacz?.(p,sesja,typ,wynik)??wynik))
     }catch(e){res.writeHead(e.kod??400).end('{}')}
     finally{for(const [id,karty] of czuwanie)sprawdz(id,karty)}
   })

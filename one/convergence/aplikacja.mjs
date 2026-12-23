@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs'
 const KOLOR='#101014'
 const IKONY=new Map([['/ikona-192.png','icon-192.png'],['/ikona-512.png','icon-512.png'],['/ikona-maska-192.png','icon-maskable-192.png'],['/ikona-maska-512.png','icon-maskable-512.png'],['/ikona-ios.png','apple-touch-icon.png']])
 const ikona=(src,bok,purpose)=>({src,sizes:bok+'x'+bok,type:'image/png',purpose})
-// dokumenty: regulamin i polityka prywatności, czytelne także przed zalogowaniem.
+// dokumenty: regulamin, polityka prywatności i zgody na dane o zdrowiu, czytelne także przed zalogowaniem.
 export function aplikacja(srodowisko,dokumenty=null){
   const dokument=adres=>{const tresc=dokumenty?.strona(adres);return tresc?{typ:'text/html;charset=utf-8',tresc}:null}
   if(!srodowisko)return {plik:dokument,strona:html=>html}

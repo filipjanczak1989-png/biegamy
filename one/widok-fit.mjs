@@ -1,4 +1,5 @@
-import {czyProbka,podsumujGpx,czytajGpx,czytajFit,limitPliku,miary,kroki,analizujLapy,przypisz,zgodnosc} from './lapy.mjs'
+import {czyProbka,podsumujGpx,czytajGpx,czytajFit,limitPliku,miary,kroki,analizujLapy,przypisz,zgodnosc,bezTetna} from './lapy.mjs'
+import {prosbaOZgode} from './odczucia.mjs'
 
 const fmt=n=>Number(n.toFixed(2)).toLocaleString('pl-PL')
 const wartosc=(n,j)=>n==null?'':fmt(n)+' '+j
@@ -176,10 +177,13 @@ export function edytujFit(panel,b,r,{el,lista,przycisk,api},odswiez){
     if(f.size>limitPliku){komunikat.textContent='Limit pliku to 4 MiB.';return}
     try{
       const bajty=new Uint8Array(await f.arrayBuffer())
-      const lapy=gpx?czytajGpx(bajty):czytajFit(bajty)
+      const zPliku=gpx?czytajGpx(bajty):czytajFit(bajty)
+      // Bez zgody tętno nie opuszcza przeglądarki.
+      const lapy=r.zdrowie?.tetno===false?bezTetna(zPliku):zPliku
       const suma=await crypto.subtle.digest('SHA-256',bajty)
       if(nr!==wersja||!d.isConnected)return
       const hash=Array.from(new Uint8Array(suma),x=>x.toString(16).padStart(2,'0')).join('')
+      if(lapy.some((w,i)=>w!==zPliku[i]))prosbaOZgode(podglad,el,'tetno')
       przygotuj({lapy,hash,format:gpx?'gpx':'fit'})
     }catch(e){
       if(nr===wersja)komunikat.textContent=e.kod===400?e.message:'Nie udało się odczytać pliku.'

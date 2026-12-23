@@ -1,10 +1,11 @@
 import {createHash} from 'node:crypto'
 import {SYSTEM} from '../genesis/genesis.mjs'
 import {daneOne,OPERACJE,ZAKRESY_TRENERSKIE,decyzjaTrenera} from '../genesis/most-one.mjs'
-import {wymagaj,blad,ZAKRESY,ROLE,PLATFORMA} from '../genesis/zdarzenia.mjs'
+import {wymagaj,blad,ZAKRESY,ROLE,PLATFORMA,ZDROWIE} from '../genesis/zdarzenia.mjs'
 import {portImportu} from '../genesis/most-fit.mjs'
 import {aplikacja} from './aplikacja.mjs'
 import {RODZAJE} from './pakiety.mjs'
+import {zgodyZdrowotne} from './zdrowie.mjs'
 import {ROLE_WZMOCNIONE} from '../genesis/uwierzytelnienie.mjs'
 
 // Wspólna tożsamość routera One. Genesis rozstrzyga role, relacje i zgody.
@@ -20,6 +21,7 @@ const pola={ja:'',zgody:'',historia:'',podopieczni:'',czlonkowie:'',organizacja:
 // Polecenia bez sesji One: wejście, rejestracja, zaproszenia i wybór roli na sesji tożsamości.
 const polaWejscia={dostawcy:'',zaloguj:'dostawca dowod',zarejestruj:'dostawca dowod id nazwa kod regulamin',przyjmij:'zeton regulamin',wyloguj:'zeton',odnow:'zeton dostawca dowod',ja:'zeton',
   odpowiedz:'zeton org rola tak klucz',zaloz:'zeton id nazwa rodzaj klucz',wejdz:'zeton org rola',polecenie:'zeton org rola q',
+  zdrowie:'zeton',udzielZdrowie:'zeton kategoria wersja klucz',cofnijZdrowie:'zeton kategoria klucz',
   mojeDane:'zeton',kopiaDanych:'zeton konto dostawca dowod',usunKonto:'zeton konto dostawca dowod potwierdzenie klucz'}
 export const POTWIERDZENIE='USUŃ KONTO'
 const zwykly=(q,wzor)=>q&&Object.getPrototypeOf(q)===Object.prototype&&typeof q.typ==='string'&&Object.hasOwn(wzor,q.typ)&&
@@ -36,6 +38,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   // Wersja regulaminu, którą trzeba przyjąć, zanim cokolwiek się otworzy. Bez dokumentów (laboratorium) nikt o nią nie pyta.
   const regulamin=dokumenty?.regulamin.wersja
   const przyjety=konto=>regulamin===undefined||g.przyjety(konto,'regulamin')===regulamin
+  const zdrowie=zgodyZdrowotne(g,dokumenty?.zdrowie)
   const uchwyty=new Map()
   // Studia sprzed RC2 pracowały na przykładowym grafiku wzorca. Rozpoznaje je dziennik wizyt, który One podaje przy starcie.
   let zPrzykladow=new Set()
@@ -67,7 +70,8 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
     zalegle=!!osobowe?.zalegle()
   }
 
-  const ma=(u,cel,zakres)=>g.moze({konto:u.konto,org:u.org,rola:'trener',akcja:zakres==='plan'?'podopieczny.plan':'podopieczny.czytaj',cel,zakres}).ok
+  // Zakres o zdrowiu wymaga dwóch decyzji osoby: że One może te dane trzymać i że trener może je zobaczyć.
+  const ma=(u,cel,zakres)=>g.moze({konto:u.konto,org:u.org,rola:'trener',akcja:zakres==='plan'?'podopieczny.plan':'podopieczny.czytaj',cel,zakres}).ok&&(!ZDROWIE.includes(zakres)||zdrowie.wazna(cel,zakres))
   function oslona(p){
     surowa=p
     glowa=g.glowa()
@@ -202,7 +206,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
     }
     // Nieznane Genesis konto nie jest oferowane do logowania.
     const dostepne=()=>{odswiez();return p.dostepne().filter(k=>rola(k.id,k.org,k.rola))}
-    return {...p,otworz,przelacz,zamknij,wykonaj,kontekst,dostepne,
+    return {...p,otworz,przelacz,zamknij,wykonaj,kontekst,dostepne,tetnoZaZgoda:zdrowie.wlaczone,
       potwierdzone:id=>{sprawdz(id);return p.potwierdzone(id)},
       celeTygodni:id=>{sprawdz(id);return p.celeTygodni(id)},
       // Kolejkę zgłoszeń Heritage otwiera wyłącznie osoba wyznaczona do moderacji tej organizacji.
@@ -278,8 +282,8 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
       }
       case 'podopieczni':{
         wymagaj(u.rola==='trener',403)
-        const lista=new Set(ZAKRESY.flatMap(z=>g.podopieczni(konto,org,z)))
-        return [...lista].sort().map(z=>({zawodnik:z,nazwa:nazwaKonta(z),zakresy:ZAKRESY.filter(x=>g.podopieczni(konto,org,x).includes(z))}))
+        const maja=new Map(ZAKRESY.map(x=>[x,new Set(g.podopieczni(konto,org,x).filter(z=>!ZDROWIE.includes(x)||zdrowie.wazna(z,x)))]))
+        return [...new Set([...maja.values()].flatMap(z=>[...z]))].sort().map(z=>({zawodnik:z,nazwa:nazwaKonta(z),zakresy:ZAKRESY.filter(x=>maja.get(x).has(z))}))
       }
     }
     wymagaj(u.rola==='zawodnik',403)
@@ -287,8 +291,9 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
       const trenerzy=g.trenerzy(konto,{org,zawodnik:konto}),historia=g.zgody(konto,{org,zawodnik:konto})
       return {trenerzy:trenerzy.map(t=>({konto:t,nazwa:nazwaKonta(t),
         zakresy:Object.fromEntries(ZAKRESY.map(z=>[z,historia.filter(x=>x.odbiorca===t&&x.zakres===z).at(-1)?.stan==='udzielona']))})),
-        historia,doPotwierdzenia:g.doPotwierdzenia(konto,{org}),zakresy:ZAKRESY}
+        historia,doPotwierdzenia:g.doPotwierdzenia(konto,{org}),zakresy:ZAKRESY,...(zdrowie.wlaczone?{zdrowie:zdrowie.stany(konto)}:{})}
     }
+    if(q.typ==='udziel')wymagaj(!Array.isArray(q.zakresy)||q.zakresy.every(z=>!ZDROWIE.includes(z)||zdrowie.wazna(konto,z)),428,'Najpierw zgoda na przechowywanie tych danych')
     return po(q.typ==='udziel'?g.udzielZgody(konto,{org,odbiorca:q.odbiorca,zakresy:q.zakresy,tekst:TEKST_ZGODY},q.klucz):
       g.cofnijZgody(konto,{org,odbiorca:q.odbiorca,zakresy:q.zakresy},q.klucz))
   }
@@ -336,8 +341,8 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
       wymagaj(a.dopuszczaRole(q.zeton,q.rola),403,'Ta rola wymaga logowania z drugim składnikiem')
       return {konto,org:q.org,rola:q.rola}
     }
-    // Kto nie przyjął bieżącego regulaminu, nadal może się wylogować, pobrać swoje dane i usunąć konto.
-    wymagaj(przyjety(konto)||!['odpowiedz','zaloz','wejdz','polecenie'].includes(q.typ),428,'Najpierw regulamin')
+    // Kto nie przyjął bieżącego regulaminu, nadal może się wylogować, pobrać swoje dane, cofnąć zgodę na dane o zdrowiu i usunąć konto.
+    wymagaj(przyjety(konto)||!['odpowiedz','zaloz','wejdz','polecenie','udzielZdrowie'].includes(q.typ),428,'Najpierw regulamin')
     switch(q.typ){
       case 'przyjmij':
         wymagaj(regulamin&&q.regulamin===regulamin,409,'Regulamin zmienił się w międzyczasie')
@@ -353,12 +358,29 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
       }
       case 'ja':{
         const k=g.kontekst(konto)
-        return {konto,nazwa:k.nazwa,...(regulamin?{regulamin:przyjety(konto)}:{}),laboratoryjna:s.laboratoryjna,wygasa:s.wygasa,wzmocnione:a.dopuszczaRole(q.zeton,ROLE_WZMOCNIONE[0]),
+        return {konto,nazwa:k.nazwa,...(regulamin?{regulamin:przyjety(konto)}:{}),...(zdrowie.wlaczone?{zdrowie:zdrowie.stany(konto)}:{}),laboratoryjna:s.laboratoryjna,wygasa:s.wygasa,wzmocnione:a.dopuszczaRole(q.zeton,ROLE_WZMOCNIONE[0]),
           role:k.role.map(r=>({...r,nazwa:r.org===PLATFORMA?'Platforma':g.organizacja(r.org).nazwa})),zaproszenia:g.zaproszeniaKonta(konto)}
       }
       case 'odpowiedz':return po(g.odpowiedzNaZaproszenie(konto,{org:q.org,rola:q.rola,tak:q.tak},q.klucz))
       case 'zaloz':return po(zaloz(konto,q))
       case 'wejdz':return {sesja:p.otworz(konto,aktywna().org,q.rola,a.dopuszczaRole(q.zeton,ROLE_WZMOCNIONE[0]),odcisk(q.zeton))}
+      // Dane o zdrowiu. Osoba dostaje dokładnie ten tekst, którego skrót trafi do dziennika razem z jej zgodą.
+      case 'zdrowie':{
+        wymagaj(zdrowie.wlaczone,404)
+        const {wspolne,kategorie}=dokumenty.zdrowie,stany=g.zdrowie(konto),widoczne=zdrowie.stany(konto)
+        return {wspolne,kategorie:ZDROWIE.map(kategoria=>({kategoria,...kategorie[kategoria],stan:widoczne[kategoria],kiedy:stany[kategoria].czas,
+          saDane:!!osobowe?.saDaneOZdrowiu(konto,kategoria)}))}
+      }
+      case 'udzielZdrowie':
+        wymagaj(zdrowie.wlaczone&&ZDROWIE.includes(q.kategoria),404)
+        wymagaj(q.wersja===dokumenty.zdrowie.kategorie[q.kategoria].wersja,409,'Tekst zgody zmienił się w międzyczasie')
+        return po(g.udzielZdrowie(konto,{kategoria:q.kategoria,wersja:q.wersja},q.klucz))
+      // Cofnąć jest tak samo łatwo jak udzielić: bez hasła i także wtedy, gdy tekst zgody albo regulamin zmieniły się w międzyczasie.
+      case 'cofnijZdrowie':
+        wymagaj(zdrowie.wlaczone&&osobowe,404)
+        g.cofnijZdrowie(konto,{kategoria:q.kategoria},q.klucz)
+        odswiez()
+        return {gotowe:osobowe.gotoweZdrowie(konto,q.kategoria)}
       case 'mojeDane':
         wymagaj(osobowe,404)
         return {numer:konto,przeszkody:g.przeszkodyUsuniecia(konto,{konto}).map(x=>({organizacja:x.nazwa,powod:x.powod}))}
@@ -384,17 +406,31 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   // Bramka routera dla operacji obsługiwanych przez usługi One poza platforma.wykonaj
   // (kalendarz biegów, pomiary, historia). Ta sama decyzja co w osłonie.
   function brama(p,id,typ,q){
-    if(typ==='genesis'||LISTY.has(typ)||!Object.hasOwn(OPERACJE,typ)&&q?.cel===undefined)return
+    if(typ==='genesis')return
+    if(zdrowie.wlaczone){
+      let u=null
+      try{u=p.genesis.sprawdz(id)}catch{}
+      if(u?.rola==='zawodnik')return zdrowie.przepusc(u.konto,typ,q)
+    }
+    if(LISTY.has(typ)||!Object.hasOwn(OPERACJE,typ)&&q?.cel===undefined)return
     let u
     try{u=p.genesis.sprawdz(id)}catch{return}
     if(u.rola!=='trener')return
     const d=decyzjaTrenera(g,u,typ,q?.cel)
     wymagaj(d.ok,403,d.powod)
   }
+  // Na tych ekranach One pyta o tętno, samopoczucie, ból albo posiłki. Decyzje jadą razem z danymi, żeby formularz wiedział, o co wolno zapytać.
+  // Rozstrzyga i tak bramka powyżej.
+  const Z_PYTANIEM=new Set(['kontekst','pomiary','historiaSerii','dzien'])
+  function dolacz(p,id,typ,w){
+    if(!zdrowie.wlaczone||!Z_PYTANIEM.has(typ))return w
+    const k=p.kontekst(id)
+    return k.rola==='zawodnik'?{...w,zdrowie:zdrowie.zgody(k.konto)}:w
+  }
   // Port importu FIT z drugim zamkiem po stronie Genesis. trybFit: na jakich danych musi być wydane dopuszczenie organizacji.
   const importFit=(p,port)=>portImportu(g,{sesja:id=>p.genesis.sprawdz(id),port,tryb:trybFit})
   // beta: nazwa środowiska z prawdziwym logowaniem. Tam nie ma próbnych biegów, a ekrany nie mówią o danych testowych.
-  return {zakresyTrenera:(s,cel)=>({plan:ma(s,cel,'plan'),tetno:ma(s,cel,'tetno')}),dane,oslona,polecenie,wejscie,brama,importFit,demo,wygaszanie,beta,aplikacja:aplikacja(beta,dokumenty),
+  return {zakresyTrenera:(s,cel)=>({plan:ma(s,cel,'plan'),tetno:ma(s,cel,'tetno'),odczucia:zdrowie.wazna(cel,'odczucia')}),dane,oslona,polecenie,wejscie,brama,dolacz,importFit,demo,wygaszanie,beta,aplikacja:aplikacja(beta,dokumenty),
     // Pytanie do wydawcy, jeśli tak sprawdza się dowód. Sieć tylko tutaj, reszta wejścia jest synchroniczna.
     przedWejsciem:async q=>{if(typeof q?.dowod==='string'&&zwykly(q,polaWejscia))await uwierzytelnienie?.przygotuj(q)},
     // Strona logowania łączy się wprost z dostawcą. Tylko te adresy dopuszcza jej polityka bezpieczeństwa.

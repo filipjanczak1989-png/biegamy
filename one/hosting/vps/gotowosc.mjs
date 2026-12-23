@@ -20,7 +20,7 @@ export function ocena(f,teraz=Date.now()){
   if(beta){
     dodaj(f.zgoda,'zgoda dyrektora jest w tym wydaniu','osobny commit: BETA_DOZWOLONA w one/hosting/decyzje.mjs')
     dodaj(!!f.wydanie&&f.wydanie===f.naTescie,'to samo wydanie działa na środowisku testowym','biegamy-one wydaj test '+(f.wydanie??'<numer wydania>'))
-    dodaj(f.braki?.length===0,'regulamin i polityka prywatności są zatwierdzone','do uzupełnienia w one/dokumenty: '+(f.braki??['brak plików']).join('; '))
+    dodaj(f.braki?.length===0,'regulamin, polityka prywatności i zgody na dane o zdrowiu są zatwierdzone','do uzupełnienia w one/dokumenty: '+(f.braki??['brak plików']).join('; '))
   }
   const logowanie=f.konfiguracja?.logowanie?.wydawca??''
   dodaj(!!logowanie&&logowanie.includes(PRODUKCJA)===beta,beta?'logowanie kontami BiegaMy.run':'logowanie w osobnym projekcie testowym','instalator z opcją --logowanie i plikiem '+(beta?'logowanie-beta.json':'logowanie-test.json'))

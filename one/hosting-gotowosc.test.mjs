@@ -23,7 +23,7 @@ const brakuje=(zmien,s='beta')=>{const f=pelny(s);zmien(f);return ocena(f,T).fil
 test('gotowość: pełny serwer przechodzi, a każdy pojedynczy brak zatrzymuje listę dokładnie w swoim miejscu',()=>{
   assert.deepEqual([brakuje(()=>{}),brakuje(()=>{},'test')],[[],[]])
   const braki=[
-    [/zgoda dyrektora/,f=>{f.zgoda=false}],[/to samo wydanie/,f=>{f.naTescie='b'.repeat(40)}],[/to samo wydanie/,f=>{f.wydanie=f.naTescie=null}],[/regulamin i polityka/,f=>{f.braki=['oznaczenie PROJEKT']}],[/regulamin i polityka/,f=>{delete f.braki}],
+    [/zgoda dyrektora/,f=>{f.zgoda=false}],[/to samo wydanie/,f=>{f.naTescie='b'.repeat(40)}],[/to samo wydanie/,f=>{f.wydanie=f.naTescie=null}],[/regulamin, polityka/,f=>{f.braki=['oznaczenie PROJEKT']}],[/regulamin, polityka/,f=>{delete f.braki}],
     [/logowanie kontami/,f=>{f.konfiguracja.logowanie=null}],[/logowanie kontami/,f=>{f.konfiguracja.logowanie.wydawca='https://inny.supabase.co/auth/v1'}],[/nie zgłasza uwag/,f=>{f.stan.stan='uwaga';f.stan.uwagi=['kopia zapasowa jest za stara']}],
     [/adres wskazuje/,f=>{f.adresy=[]}],[/adres wskazuje/,f=>{f.adresy.push('198.51.100.1')}],[/HTTPS/,f=>{f.certyfikat=T+DOBA}],[/HTTPS/,f=>{delete f.certyfikat;delete f.https}],[/HTTPS/,f=>{f.https=503}],
     [/docierają poza serwer/,f=>{f.stan.lustro.swiadek=T-2*DOBA}],[/docierają poza serwer/,f=>{delete f.stan.lustro}],[/udało się odtworzyć/,f=>{f.odtworzenie.czas=T-100*DOBA}],[/udało się odtworzyć/,f=>{delete f.odtworzenie}],
@@ -44,7 +44,7 @@ test('raport gotowości: co zrobić przy każdym braku, a pełna lista nadal nie
   const {brak,tekst}=raport(f,T)
   assert.equal(brak,2)
   assert.match(tekst,/^BETA, one\.example\.com, wydanie aaaaaaaaaaaa\n/)
-  assert.match(tekst,/  BRAK  regulamin i polityka prywatności są zatwierdzone\n        → do uzupełnienia w one\/dokumenty: Regulamin: 48 godzin\n/)
+  assert.match(tekst,/  BRAK  regulamin, polityka prywatności i zgody na dane o zdrowiu są zatwierdzone\n        → do uzupełnienia w one\/dokumenty: Regulamin: 48 godzin\n/)
   assert.match(tekst,/Sprawdź sam:[\s\S]*klucz prywatny kopii[\s\S]*Zostało: 2\.$/)
   assert.match(tekst,/Biegi z pliku FIT: tylko porównanie z planem/)
   assert.match(raport(pelny(),T).tekst,/Lista jest pełna\. Zaproszenia: biegamy-one zapros beta <ile>$/)

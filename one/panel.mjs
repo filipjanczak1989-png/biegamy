@@ -1,4 +1,5 @@
 import {celTygodnia} from '/cele.mjs'
+import {prosbaOZgode} from '/odczucia.mjs'
 async function sekcja(typ,cel=null){
   const {widok}=await import('/widok.mjs')
   async function uruchom(nazwa,d){
@@ -197,7 +198,7 @@ async function wykonaj(akcja){
     stan.textContent=typeof komunikat==='string'?komunikat:''
   }catch(e){
     wyczysc()
-    stan.textContent=lokalny?(e.message==='409'?'Zmienił się dzień lub stan zapisu. Odśwież widok.':'Nie można odczytać danych. Sprawdź pamięć i odśwież widok.'):({'429':'Osiągnięto dzienny limit. Spróbuj jutro.','404':'Ta treść nie jest już widoczna.','503':'Nie można potwierdzić stanu próby. Sprawdź lokalny zapis i uruchom serwer ponownie.','401':'Sesja wygasła. Wybierz konto testowe.','403':'Brak dostępu do tej operacji.','409':'Dane się zmieniły lub przekroczono limit. Odśwież widok.','400':'Sprawdź dane formularza.',...(beta?bledyBety:{})})[e.message]??(beta?'Serwer':'Serwer lokalny')+' nie odpowiada. Sprawdź stan przed ponowieniem.'
+    stan.textContent=lokalny?(e.message==='409'?'Zmienił się dzień lub stan zapisu. Odśwież widok.':'Nie można odczytać danych. Sprawdź pamięć i odśwież widok.'):({'429':'Osiągnięto dzienny limit. Spróbuj jutro.','404':'Ta treść nie jest już widoczna.','428':'Ten zapis wymaga Twojej zgody na dane o zdrowiu. Zdecydujesz w Moim koncie, w zakładce Dane o zdrowiu.','503':'Nie można potwierdzić stanu próby. Sprawdź lokalny zapis i uruchom serwer ponownie.','401':'Sesja wygasła. Wybierz konto testowe.','403':'Brak dostępu do tej operacji.','409':'Dane się zmieniły lub przekroczono limit. Odśwież widok.','400':'Sprawdź dane formularza.',...(beta?bledyBety:{})})[e.message]??(beta?'Serwer':'Serwer lokalny')+' nie odpowiada. Sprawdź stan przed ponowieniem.'
     if(e.message==='401')sesja=null
     if(!lokalny&&e.name==='TypeError')stan.textContent='Utracono połączenie. Po jego odzyskaniu odśwież widok i sprawdź, czy operacja została zapisana.'
     przycisk(root,'Odśwież',()=>sesja?pokaz():wejscie())
@@ -1050,7 +1051,8 @@ window.addEventListener('pagehide',()=>{sesja=null;wyczysc()})
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 wykonaj(wejscie)
 
-function generatorPlanu(){
+async function generatorPlanu(){
+  const bezBolu=(await api('kontekst')).zdrowie?.odczucia===false
   root.replaceChildren()
   przycisk(root,'Wróć do tygodnia',pokaz)
   el(root,'h1','Generator planu')
@@ -1065,18 +1067,19 @@ function generatorPlanu(){
   const tempo=pole('Obecne tempo na 10 km (min:ss/km)','text',{pattern:'[0-9]{1,2}:[0-5][0-9]',placeholder:'5:00'})
   const km=pole('Obecna objętość (km/tydzień)','number',{min:0.1,max:500,step:'any'})
   const cel=pole('Cel w sekundach (opcjonalny)','number',{required:false,min:1,max:86400})
-  const bol=lista(r,'Odczuwany ból',[['','Wybierz'],[0,'Brak'],[1,'Lekki'],[2,'Umiarkowany'],[3,'Silny']])
-  bol.required=true
+  const bol=bezBolu?null:lista(r,'Odczuwany ból',[['','Wybierz'],[0,'Brak'],[1,'Lekki'],[2,'Umiarkowany'],[3,'Silny']])
+  if(bol)bol.required=true
+  else prosbaOZgode(r,el,'bol')
   const wynik=el(root,'section')
   let wersja=0
   r.oninput=()=>{wersja++;wynik.replaceChildren()}
   przycisk(r,'Ułóż plan',async()=>{
     wynik.replaceChildren()
-    if(![data,tempo,km,cel,bol].every(p=>p.reportValidity()))return 'Sprawdź dane planu.'
+    if(![data,tempo,km,cel,bol].every(p=>!p||p.reportValidity()))return 'Sprawdź dane planu.'
     const [m,s]=tempo.value.split(':').map(Number)
     if(m*60+s<120||m*60+s>1200)return 'Sprawdź tempo na 10 km.'
     const v=++wersja
-    const plan=await api('generator',{dataStartu:data.value,dystans:dystans.value,dniWTygodniu:+dni.value,km:+km.value,tempo:m*60+s,cel:cel.value?+cel.value:null,bol:+bol.value})
+    const plan=await api('generator',{dataStartu:data.value,dystans:dystans.value,dniWTygodniu:+dni.value,km:+km.value,tempo:m*60+s,cel:cel.value?+cel.value:null,bol:bol?+bol.value:null})
     if(v!==wersja||!wynik.isConnected)return
     if(!plan.ok){el(wynik,'p',plan.sciana.komunikat);return}
     el(wynik,'p',plan.plan.ai_warnings)

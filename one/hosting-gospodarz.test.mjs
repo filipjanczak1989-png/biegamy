@@ -137,6 +137,55 @@ test('gospodarz: tryb docelowy bez dróg laboratoryjnych, usunięcie konta sprz�
   await stary.stop()
 })
 
+test('cofnięta zgoda na dane o zdrowiu przy pracującym serwerze: najpierw wpis poza bazami, potem czyste bazy i kopie, a dziennik usługi milczy o tym, kogo i czego dotyczy',async t=>{
+  const {bazy,kopie}=katalogi(t),w=wydawcaProbny(osoby),adres=await w.start(),dziennik=[]
+  t.after(()=>w.zamknij())
+  const kluczKopii=randomBytes(32).toString('hex'),klucz=Buffer.from(kluczKopii,'hex')
+  const opcje={tryb:'proba',zDokumentami:true,katalog:bazy,kopie,kluczKopii,logowanie:{wydawca:adres,klucz:w.kluczPubliczny},pisz:x=>dziennik.push(x)}
+  let u=await gospodarz(opcje)
+  t.after(()=>u.stop())
+  const {regulamin}=(await wejscie(u.port,{typ:'dostawcy'})).j,wiola=(await wejscie(u.port,{typ:'zarejestruj',dostawca:'biegamy',dowod:await dowod(w,adres,osoby[1]),nazwa:'Wiola',regulamin})).j
+  const ania=(await wejscie(u.port,{typ:'zarejestruj',dostawca:'biegamy',dowod:await dowod(w,adres,osoby[0]),nazwa:'Ania',regulamin})).j
+  u.g.utworzOrganizacje(SYSTEM,{id:'las',nazwa:'Las',wlasciciel:wiola.konto})
+  u.g.nadajRole(SYSTEM,{org:'las',konto:ania.konto,rola:'zawodnik'})
+  const v1=async(typ,q,sesja)=>{
+    const o='http://127.0.0.1:'+u.port,pytaj=async tresc=>{const r=await fetch(o+'/v1',{method:'POST',headers:{origin:o,'content-type':'application/json'},body:JSON.stringify(tresc)});return {s:r.status,j:await r.json().catch(()=>null)}}
+    return pytaj({typ,q,sesja,rewizja:(await pytaj({typ:'kontekst',q:{},sesja})).j.rewizja})
+  }
+  const wejdz=async()=>(await wejscie(u.port,{typ:'wejdz',zeton:ania.zeton,org:'las',rola:'zawodnik'})).j.sesja,data=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
+  const produkt=async()=>v1('kuchnia',{title:'TAJNY-PRODUKT',kcal:100,bialko:10,tluszcz:5,wegle:20,data,wersja:0},await wejdz())
+  assert.equal((await produkt()).s,428)
+  const {kategorie}=(await wejscie(u.port,{typ:'zdrowie',zeton:ania.zeton})).j,{kategoria,wersja}=kategorie.find(k=>k.kategoria==='zywienie')
+  assert.equal((await wejscie(u.port,{typ:'udzielZdrowie',zeton:ania.zeton,kategoria,wersja,klucz:'z'})).s,200)
+  assert.equal((await produkt()).s,200)
+  assert.ok(u.kopia())
+  const maja=co=>[...Object.values(plikiW(bazy)),...spisKopii(kopie).flatMap(k=>Object.values(plikiW(k.katalog)))].filter(p=>readFileSync(p).includes(co)).length,stan=()=>fetch('http://127.0.0.1:'+u.zdrowie+'/zdrowie').then(r=>r.status)
+  assert.equal(maja('TAJNY-PRODUKT'),2)
+  const r=await wejscie(u.port,{typ:'cofnijZdrowie',zeton:ania.zeton,kategoria,klucz:'c'})
+  assert.deepEqual([r.s,r.j,czytajRejestr(kopie,{klucz}).map(x=>x.odcisk)],[200,{gotowe:true},[odcisk(ania.konto+'/zywienie/1',klucz)]])
+  assert.equal(await stan(),503,'kopie czekają na czyszczenie, nadzór to widzi')
+  await u.oczyszczone()
+  assert.deepEqual([await stan(),maja('TAJNY-PRODUKT'),u.sprawdz().zalegleUsuniecia],[200,0,0])
+  assert.ok(spisKopii(kopie).every(k=>sprawdzKopie(k.katalog,{klucz}).ok))
+  // Osoba nie może się zalogować i pisze do obsługi. Polecenie działa z innego procesu i tylko w stronę cofnięcia.
+  const {wersja:odczucia}=kategorie.find(k=>k.kategoria==='odczucia'),polecenie=(...a)=>spawnSync(process.execPath,['--no-warnings',join(import.meta.dirname,'hosting','polecenie.mjs'),'cofnij-zgode',bazy,...a],{encoding:'utf8',env:{...process.env,TZ:'Europe/Warsaw',BIEGAMY_ONE_KLUCZ_KOPII:kluczKopii}})
+  assert.equal((await wejscie(u.port,{typ:'udzielZdrowie',zeton:ania.zeton,kategoria:'odczucia',wersja:odczucia})).s,200)
+  assert.match(polecenie(ania.konto,'plan').stderr,/Podaj rodzaj danych: tetno, odczucia, zywienie/)
+  assert.match(polecenie('kniematakiego2','odczucia').stderr,/Nie ma takiego konta/)
+  assert.equal(polecenie(ania.konto,'odczucia').status,0)
+  assert.match(polecenie(ania.konto,'odczucia').stderr,/już cofnięta/)
+  u.odswiez()
+  await u.oczyszczone()
+  assert.deepEqual([u.g.zdrowie(ania.konto).odczucia.stan,u.sprawdz().zalegleUsuniecia,czytajRejestr(kopie,{klucz}).length],['cofnieta',0,2])
+  const opis=JSON.stringify(dziennik)
+  assert.ok(dziennik.some(x=>x.co==='dane-o-zdrowiu-usuniete')&&!dziennik.some(x=>x.co==='konto-usuniete'))
+  for(const co of ['Ania',ania.konto,'zywienie','ywienie','TAJNY'])assert.ok(!opis.includes(co),'dziennik usługi: '+co)
+  await u.stop()
+  u=await gospodarz(opcje)
+  assert.ok(!dziennik.some(x=>x.co==='usuniecia-ponowione'),'po restarcie nie ma czego ponawiać')
+  assert.deepEqual([u.g.zdrowie(ania.konto).zywienie.stan,czytajRejestr(kopie,{klucz}).length],['cofnieta',2])
+})
+
 test('zamknięta Beta: samo konto BiegaMy.run nie wystarcza, zaproszenia wydaje obsługa przy pracującym serwerze',async t=>{
   const {bazy,kopie}=katalogi(t),w=wydawcaProbny(osoby),adres=await w.start(),dziennik=[]
   t.after(()=>w.zamknij())
@@ -350,7 +399,7 @@ registerHooks({load(adres,kontekst,dalej){const w=dalej(adres,kontekst);return a
 Object.defineProperty(process,'platform',{value:'${system}'})
 const {gospodarz,BETA_DOZWOLONA}=await import(${JSON.stringify(pathToFileURL(join(import.meta.dirname,'hosting/gospodarz.mjs')).href)})
 await gospodarz({tryb:'${tryb}',katalog:${JSON.stringify(bazy)},kopie:${JSON.stringify(kopie)},kluczKopii:'0'.repeat(64),lustro:'/brak/stan.json',logowanie:{wydawca:'https://abcdefghijklmnopqrst.supabase.co/auth/v1',klucz:'sb_publishable_x'}}).catch(e=>console.log(BETA_DOZWOLONA,e.kod,e.message))`],{encoding:'utf8'}).stdout
-  assert.match(probuj('beta'),/^true 503 Beta czeka na zatwierdzony regulamin i politykę prywatności\. Miejsc do uzupełnienia: \d+\n$/)
+  assert.match(probuj('beta'),/^true 503 Beta czeka na zatwierdzony regulamin, politykę prywatności i zgody na dane o zdrowiu\. Miejsc do uzupełnienia: \d+\n$/)
   assert.equal(probuj('test','win32'),'true 503 Poza próbą One działa tylko na Linuksie\n')
   assert.equal(BETA_DOZWOLONA,false)
 })

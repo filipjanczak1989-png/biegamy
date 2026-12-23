@@ -69,10 +69,10 @@ export function historiaSerii(db,wpis,medal){
         tydzien:plan.tydzien,serie:plan.serie}
     }
     const mozna=w=>Boolean(relacja&&w.rodzaj==='trening/'+relacja&&aktywne(w))
-    const odbiorca=p.odbiorcaOceny(s,konto)
+    const odbiorca=p.odbiorcaOceny(s,konto),ukryte=trener&&p.zakresyRaportu?.(s,konto).odczucia===false
     const ocenaWpisu=w=>{
       const r=odczyt.get(...zakres,w.nr)
-      if(!r||(trener&&(!mozna(w)||r.dla!==odbiorca)))return null
+      if(!r||(trener&&(ukryte||!mozna(w)||r.dla!==odbiorca)))return null
       return {wersja:r.wersja,feel:r.feel,comment:r.comment,dlaTrenera:mozna(w)&&r.dla===odbiorca}
     }
     if(typ==='ocenaSerii'){

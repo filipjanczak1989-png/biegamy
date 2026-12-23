@@ -16,6 +16,12 @@ export const TRYBY=['syntetyczny']
 export const ZAKRESY_MODERACJI=['zdjecia','wszystko']
 // Dokumenty, które osoba przyjmuje sama. Wersja to skrót treści, więc wiadomo, co dokładnie przyjęła.
 export const DOKUMENTY=['regulamin']
+// Rodzaje danych o zdrowiu. O każdy pytamy osobno i o każdym osoba decyduje sama, dla całego One, a nie dla organizacji. To nie jest zakres
+// dla trenera o tej samej nazwie: tu chodzi o to, czy One w ogóle przechowuje takie dane, a tam o to, czy zobaczy je trener.
+export const ZDROWIE=['tetno','odczucia','zywienie']
+export const POWODY_COFNIECIA=['decyzja-osoby','wniosek-osoby','odtworzenie-kopii']
+// Nazwa cofnięcia w rejestrze poza bazami, obok numerów usuniętych kont. Ukośnika nie ma w żadnym numerze konta, więc nic się nie pomyli.
+export const wpisCofniecia=({konto,kategoria,nr})=>[konto,kategoria,nr].join('/')
 export const DECYZJE=['pominieto','decyzja-operatora','wymaga-potwierdzenia','korekta']
 export const POWODY_USUNIECIA=['decyzja-uzytkownika','decyzja-operatora','konto-macierzyste','odtworzenie-kopii']
 const ZASTRZEZONE=['system',PLATFORMA]
@@ -51,6 +57,11 @@ const katalog={
   'organizacja.zamknieta':{org:true,pola:[],ok:()=>true},
   'konto.powiazane':{org:false,pola:['dostawca','odcisk'],ok:d=>nazwa(d.dostawca)&&/^[a-f0-9]{64}$/.test(d.odcisk)},
   'dokument.przyjety':{org:false,pola:['dokument','wersja'],ok:d=>DOKUMENTY.includes(d.dokument)&&/^[a-f0-9]{16}$/.test(d.wersja)},
+  // Wersja to skrót tekstu, który osoba widziała. Cofnięcia są numerowane, żeby starsza kopia zapasowa wiedziała, których nie zna.
+  // Wyczyszczenie potwierdza, że dane tego rodzaju zniknęły z pozostałych modułów.
+  'zdrowie.udzielona':{org:false,pola:['kategoria','wersja'],ok:d=>ZDROWIE.includes(d.kategoria)&&/^[a-f0-9]{16}$/.test(d.wersja)},
+  'zdrowie.cofnieta':{org:false,pola:['kategoria','nr','powod'],ok:d=>ZDROWIE.includes(d.kategoria)&&Number.isSafeInteger(d.nr)&&d.nr>0&&POWODY_COFNIECIA.includes(d.powod)},
+  'zdrowie.wyczyszczone':{org:false,pola:['kategoria','nr','mapa'],ok:d=>ZDROWIE.includes(d.kategoria)&&[d.nr,d.mapa].every(n=>Number.isSafeInteger(n)&&n>0)},
   // Jednorazowy wstęp do zamkniętej Bety. Dziennik zna skrót kodu, nigdy sam kod.
   'wstep.wydany':{org:false,pola:['skrot'],ok:d=>/^[a-f0-9]{64}$/.test(d.skrot)},
   'wstep.cofniety':{org:false,pola:['skrot'],ok:d=>/^[a-f0-9]{64}$/.test(d.skrot)},
@@ -110,8 +121,10 @@ export function sprawdzKoperte(z,wymazane=[]){
     z.typ.startsWith('dopuszczenie.')?z.podmiot===z.org&&idOrg(z.org)&&z.org!==PLATFORMA:
     z.typ.startsWith('migracja.')?z.podmiot==='system'&&z.autor==='system':
     ['wstep.wydany','wstep.cofniety'].includes(z.typ)?z.podmiot==='system':idKonta(z.podmiot))
-  wymagaj(z.autor==='system'||idKonta(z.autor)&&z.typ!=='konto.wyczyszczone')
-  wymagaj(z.typ!=='dokument.przyjety'||z.autor===z.podmiot)
+  wymagaj(z.autor==='system'||idKonta(z.autor)&&!['konto.wyczyszczone','zdrowie.wyczyszczone'].includes(z.typ))
+  wymagaj(!['dokument.przyjety','zdrowie.udzielona'].includes(z.typ)||z.autor===z.podmiot)
+  // Zgodę cofa sama osoba. Obsługa robi to na jej pisemny wniosek, a serwer po odtworzeniu kopii, która o cofnięciu jeszcze nie wie.
+  wymagaj(z.typ!=='zdrowie.cofnieta'||z.autor===(z.dane?.powod==='decyzja-osoby'?z.podmiot:'system'))
   wymagaj(Number.isSafeInteger(z.czas)&&z.czas>=0&&Number.isFinite(+new Date(z.czas)))
   const dane=wymazane.length?{...z.dane,...Object.fromEntries(wymazane.map(p=>[p,ZASTEPCZA[p]]))}:z.dane
   wymagaj(tylko(z.dane,t.pola)&&t.ok(dane))

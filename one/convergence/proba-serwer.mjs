@@ -2,7 +2,7 @@
 // Druga linia wyjścia to dowody logowania dla kont próbnych i dwóch nowych osób. Każdy dowód działa raz.
 // Z argumentem --konta działa logowanie kontem BiegaMy.run u próbnego wydawcy, w trybie docelowym, bez dostawcy testowego.
 // Z argumentem --beta ekrany i dziennik zachowują się jak w Becie: bez próbnych biegów i bez słów o danych testowych.
-// Z argumentem --regulamin wejście wymaga przyjęcia regulaminu Bety, a oba dokumenty są na stronach.
+// Z argumentem --regulamin wejście wymaga przyjęcia regulaminu Bety, a dokumenty są na stronach. Są też trzy osobne pytania o dane o zdrowiu.
 // Z argumentem --zegarek działa próbny intervals.icu na tym komputerze, ze zmyślonymi treningami. Trzecia linia to jego adres.
 import {mkdtempSync,rmSync} from 'node:fs'
 import net from 'node:net'

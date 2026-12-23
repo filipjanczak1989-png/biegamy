@@ -3,15 +3,15 @@ import {closeSync,copyFileSync,existsSync,fsyncSync,mkdirSync,openSync,readFileS
 import {basename,dirname,join,resolve} from 'node:path'
 import {DatabaseSync} from 'node:sqlite'
 import {genesis,SYSTEM} from '../genesis/genesis.mjs'
-import {blad,dziennik,wymagaj} from '../genesis/zdarzenia.mjs'
-import {pozostalosci,wyczyscPliki} from '../convergence/dane-osobowe.mjs'
+import {ZDROWIE,blad,dziennik,wpisCofniecia,wymagaj} from '../genesis/zdarzenia.mjs'
+import {pozostalosci,sladyZdrowia,wyczyscPliki,wyczyscZdrowie} from '../convergence/dane-osobowe.mjs'
 import {WERSJA_MAPY} from '../convergence/mapa-danych.mjs'
 import {dopisz,dzien,glowa,napis,nowszy,obejmuje,odcisk,podpisz,podstawa,poprawnaGlowa,poprawnyRejestr,pusty,rejestrZ,skroc,zgodnyPodpis} from './usuniecia.mjs'
 
 // Kopie zapasowe pięciu baz One. Zasady:
 // - wszystkie bazy w jednym, nieprzerwanym kroku procesu serwera, więc kopia jest spójna między plikami;
 // - kopia bez sprawdzonego manifestu nie istnieje: powstaje w katalogu roboczym i dopiero gotowa zmienia nazwę;
-// - usunięte konto znika także z zachowanych kopii, bez czekania na rotację;
+// - usunięte konto i dane o zdrowiu, na które osoba cofnęła zgodę, znikają także z zachowanych kopii, bez czekania na rotację;
 // - odtworzenie nigdy nie nadpisuje istniejących baz i zawsze ponawia usunięcia z najnowszego rejestru, jaki znajdzie, bez względu
 //   na to, co podał wywołujący. Bez dowodu, że rejestr jest aktualny, odmawia, zanim wgra bazy. Na wyraźne żądanie odkłada je do
 //   podkatalogu kwarantanny, którego żaden serwer nie otwiera;
@@ -156,8 +156,10 @@ export function przeniesRejestr(skad,dokad,{klucz=null}={}){
 }
 // Kiedy rejestr ostatnio się zmienił. Nadzór liczy od tej chwili czas na potwierdzenie świadka.
 export const zapisanoRejestr=cel=>JSON.parse(readFileSync(join(cel,REJESTR),'utf8')).zapisano
-// Usunięcia zapisane w samej bazie Genesis, także w wersji, której ten kod nie umie otworzyć.
-export const usunieciaZBazy=plik=>odczyt(plik,db=>jestTabela(db,'g_usuniecia')?db.prepare('SELECT konto,czas FROM g_usuniecia ORDER BY czas,konto').all().map(u=>({...u})):[])
+// Usunięcia zapisane w samej bazie Genesis, także w wersji, której ten kod nie umie otworzyć: konta i cofnięte zgody na dane o zdrowiu.
+export const usunieciaZBazy=plik=>odczyt(plik,db=>[
+  ...(jestTabela(db,'g_usuniecia')?db.prepare('SELECT konto,czas FROM g_usuniecia ORDER BY czas,konto').all().map(u=>({...u})):[]),
+  ...(jestTabela(db,'g_zdrowie_cofniecia')?db.prepare('SELECT konto,kategoria,nr,czas FROM g_zdrowie_cofniecia ORDER BY czas,konto,kategoria,nr').all().map(c=>({konto:wpisCofniecia(c),czas:c.czas})):[])])
 const jestTabela=(db,t)=>!!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name=?").get(t)
 
 // Konta z tej bazy, które rejestr każe usunąć, a baza jeszcze o tym nie wie albo nie dokończyła czyszczenia.
@@ -166,6 +168,23 @@ function duchy(plik,usuniete){
     const gotowe=new Set(jestTabela(db,'g_usuniecia')?db.prepare('SELECT konto FROM g_usuniecia WHERE wyczyszczone IS NOT NULL').all().map(x=>x.konto):[])
     return (jestTabela(db,'g_konta')?db.prepare('SELECT id FROM g_konta ORDER BY id').all():[]).map(x=>x.id).filter(id=>usuniete(id)&&!gotowe.has(id))
   })
+}
+// Cofnięte zgody na dane o zdrowiu, których ta baza nie zna albo po których nie skończyła sprzątać. Baza pamięta, ile razy osoba cofnęła
+// daną zgodę, a rejestr może mieć następny numer.
+//   kopia    zachowana kopia: usuwamy z niej same dane, a jej dziennik zostaje nietknięty. Kopia, która takich danych nie ma, zostaje cała.
+//   naStart  na tych bazach za chwilę stanie serwer, więc cofnięcie musi trafić do dziennika, także w bazie sprzed zgód.
+// Bez jednego i drugiego: baza odtworzona. Cofnięcie zapisujemy, o ile ma gdzie. Bazy sprzed zgód nie podnosimy, bo może czekać na dawne wydanie.
+function cofnieteZgody(pliki,usuniete,{kopia=false,naStart=false}={}){
+  const lista=odczyt(pliki.genesis,db=>{
+    if(!jestTabela(db,'g_konta'))return []
+    const zna=jestTabela(db,'g_zdrowie_cofniecia'),bylo=zna&&db.prepare('SELECT count(*) n,count(wyczyszczone) gotowe FROM g_zdrowie_cofniecia WHERE konto=? AND kategoria=?')
+    const konta=db.prepare('SELECT id FROM g_konta'+(jestTabela(db,'g_usuniecia')?' WHERE id NOT IN (SELECT konto FROM g_usuniecia)':'')+' ORDER BY id').all().map(x=>x.id).filter(id=>!usuniete(id))
+    return konta.flatMap(konto=>ZDROWIE.flatMap(kategoria=>{
+      const {n,gotowe}=zna?bylo.get(konto,kategoria):{n:0,gotowe:0}
+      return gotowe<n||usuniete(wpisCofniecia({konto,kategoria,nr:n+1}))?[{konto,kategoria,zapisz:naStart||zna&&!kopia}]:[]
+    }))
+  })
+  return lista.filter(c=>c.zapisz||sladyZdrowia(pliki,c.konto,c.kategoria).length)
 }
 const zRejestru=(r,klucz)=>{const znane=new Set(r.map(u=>u.odcisk));return id=>znane.has(odcisk(id,klucz))}
 const budowa=db=>({wersja:db.prepare('PRAGMA user_version').get().user_version,obiekty:db.prepare("SELECT type,name,sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY type,name").all().map(o=>({...o}))})
@@ -185,8 +204,8 @@ function oddajBudowe(plik,przed){
   }finally{db.close()}
 }
 // Ponawia usunięcia na bazach, które ich nie znają (kopia sprzed usunięcia), i kończy czyszczenie przerwane w chwili kopii.
-function usunPonownie(pliki,usuniete,zegar){
-  const konta=duchy(pliki.genesis,usuniete),przed=odczyt(pliki.genesis,budowa),g=genesis(pliki.genesis,{zegar})
+function usunPonownie(pliki,usuniete,zegar,o={}){
+  const konta=duchy(pliki.genesis,usuniete),cofniete=cofnieteZgody(pliki,usuniete,o),przed=odczyt(pliki.genesis,budowa),g=genesis(pliki.genesis,{zegar})
   let ile=0
   try{
     for(const konto of konta)if(g.kontekst(konto).stan!=='usuniete')g.usunKonto(SYSTEM,{konto,powod:'odtworzenie-kopii'})
@@ -198,6 +217,15 @@ function usunPonownie(pliki,usuniete,zegar){
     for(const konto of konta){
       const slady=pozostalosci(pliki,konto)
       wymagaj(!slady.length,500,'Po ponowieniu usunięć numer konta nadal występuje: '+slady.join(', '))
+    }
+    for(const {konto,kategoria,zapisz} of cofniete){
+      if(zapisz)while(usuniete(wpisCofniecia({konto,kategoria,nr:g.cofnieciaZdrowia(konto,kategoria)+1})))g.cofnijZdrowie(SYSTEM,{konto,kategoria,powod:'odtworzenie-kopii'})
+      else{wyczyscZdrowie(pliki,konto,kategoria);ile++}
+    }
+    if(!o.kopia)for(const c of g.zdrowieDoWyczyszczenia(SYSTEM,{mapa:WERSJA_MAPY})){
+      wyczyscZdrowie(pliki,c.konto,c.kategoria)
+      g.odnotujWyczyszczenieZdrowia(SYSTEM,{...c,mapa:WERSJA_MAPY})
+      ile++
     }
     const stan=g.sprawdz()
     wymagaj(stan.ok,500,'Po ponowieniu usunięć dziennik Genesis jest niespójny')
@@ -211,18 +239,21 @@ function usunPonownie(pliki,usuniete,zegar){
   return ile
 }
 
-// Usunięte konta znikają z zachowanych kopii. Każda kopia jest przebudowywana obok i podmieniana gotowa.
+const KOPIA={kopia:true}
+const zaleglosci=(pliki,usuniete,o)=>duchy(pliki.genesis,usuniete).length>0||cofnieteZgody(pliki,usuniete,o).length>0
+
+// Usunięte konta i dane bez zgody znikają z zachowanych kopii. Każda kopia jest przebudowywana obok i podmieniana gotowa.
 // Kopia, której nie da się sprawdzić, nie jest po cichu pomijana. konta: numery z bazy, rejestr: odczytany czytajRejestr().
 export function oczyscKopie({cel,konta=[],rejestr=pusty(),zegar=Date.now,klucz=null}){
   const wynik={oczyszczone:0,bez:0,bledy:[]},lista=new Set(konta),znane=zRejestru(rejestr,klucz),usuniete=id=>lista.has(id)||znane(id)
   for(const k of spisKopii(cel)){
     const stara=sprawdzKopie(k.katalog,{klucz})
     if(!stara.ok){wynik.bledy.push(k.nazwa+': '+stara.powod);continue}
-    if(!duchy(join(k.katalog,'genesis.sqlite'),usuniete).length){wynik.bez++;continue}
+    if(!zaleglosci(plikiW(k.katalog),usuniete,KOPIA)){wynik.bez++;continue}
     const tmp=roboczy(cel)
     try{
       for(const n of BAZY)copyFileSync(join(k.katalog,n+'.sqlite'),join(tmp,n+'.sqlite'))
-      usunPonownie(plikiW(tmp),usuniete,zegar)
+      usunPonownie(plikiW(tmp),usuniete,zegar,KOPIA)
       const {czas,commit,powod,zrodlo,usuniecia}=stara.manifest
       zapiszManifest(tmp,opisz(tmp,{czas,commit,powod,zrodlo,...(usuniecia?{usuniecia}:{}),oczyszczono:zegar()}),klucz)
       const w=sprawdzKopie(tmp,{klucz})
@@ -243,8 +274,8 @@ export function oczyscKopie({cel,konta=[],rejestr=pusty(),zegar=Date.now,klucz=n
       const db=new DatabaseSync(p)
       try{db.prepare('SELECT count(*) FROM sqlite_master').get()}finally{db.close()}
     }
-    if(duchy(join(katalog,'genesis.sqlite'),usuniete).length){
-      usunPonownie(plikiW(katalog),usuniete,zegar)
+    if(zaleglosci(plikiW(katalog),usuniete,KOPIA)){
+      usunPonownie(plikiW(katalog),usuniete,zegar,KOPIA)
       wynik.oczyszczone++
     }
   }catch(e){wynik.bledy.push(basename(katalog)+': '+e.message)}
@@ -253,7 +284,7 @@ export function oczyscKopie({cel,konta=[],rejestr=pusty(),zegar=Date.now,klucz=n
 // Czy w zachowanych kopiach jest ktoś, kto usunął konto. Czyszczenie mogło się nie dokończyć przed zatrzymaniem serwera.
 export function trzebaOczyscic({cel,rejestr,klucz=null}){
   const usuniete=zRejestru(rejestr,klucz)
-  return [...spisKopii(cel).map(k=>k.katalog),...odlozone(cel)].some(k=>{try{return duchy(join(k,'genesis.sqlite'),usuniete).length>0}catch{return true}})
+  return [...spisKopii(cel).map(k=>k.katalog),...odlozone(cel)].some(k=>{try{return zaleglosci(plikiW(k),usuniete,KOPIA)}catch{return true}})
 }
 const odlozone=cel=>existsSync(cel)?readdirSync(cel).filter(n=>n.startsWith('odlozone-')).sort().map(n=>join(cel,n)):[]
 
@@ -368,7 +399,7 @@ export function przedStartem({katalog,kopie,klucz=null,zegar=Date.now}){
   wymagaj(!konta||jestRejestr(kopie),503,'Bazy zawierają konta, a obok nie ma rejestru usunięć. Nie wiadomo, czy ktoś z nich nie usunął konta.')
   if(!jestRejestr(kopie))zapiszRejestr(kopie,[],{zegar,klucz})
   const usuniete=zRejestru(czytajRejestr(kopie,{klucz}),klucz)
-  return konta&&duchy(pliki.genesis,usuniete).length?usunPonownie(pliki,usuniete,zegar):0
+  return konta&&zaleglosci(pliki,usuniete,{naStart:true})?usunPonownie(pliki,usuniete,zegar,{naStart:true}):0
 }
 // Rejestr w pierwszej postaci: lista {konto,czas} bez podpisu, sprzed tej poprawki. Przyjmujemy go tylko z własnego katalogu kopii.
 function przepiszStary(kopie,{klucz,zegar}){

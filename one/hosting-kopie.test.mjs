@@ -166,7 +166,7 @@ test('kopia z wcześniejszego wydania: usunięte konto znika, a baza zostaje w b
   const wiersze=k=>{const db=new DatabaseSync(plikiW(k).klub,{readOnly:true});try{return db.prepare('SELECT konto FROM zdarzenia ORDER BY konto').all().map(r=>r.konto===ANIA?'Ania':'Wiola')}finally{db.close()}}
   // Tak wyglądały bazy przed regulaminem i przed własnymi słowami w rozmowie z trenerem.
   const STARA=[6,0,'nr,org,konto,rodzaj,data,autor,klucz,wartosc']
-  sql(pliki.genesis,'DROP TABLE g_dokumenty; PRAGMA user_version=6')
+  sql(pliki.genesis,'DROP TABLE g_dokumenty; DROP TABLE g_zdrowie; DROP TABLE g_zdrowie_cofniecia; PRAGMA user_version=6')
   sql(pliki.klub,'ALTER TABLE zdarzenia DROP COLUMN watek; ALTER TABLE zdarzenia DROP COLUMN tresc',
     `INSERT INTO zdarzenia(org,konto,rodzaj,data,autor,klucz,wartosc) VALUES('las','${ANIA}','posilek','2026-12-20','zawodnik','obiad',700),('las','kwwwwwwwwwww2','posilek','2026-12-20','zawodnik','obiad',800)`)
   const {katalog}=zrobKopie({pliki,cel,commit:'stare'}),daleka=join(cel,'daleko'),obca=join(cel,'obca')
@@ -185,7 +185,7 @@ test('kopia z wcześniejszego wydania: usunięte konto znika, a baza zostaje w b
   const g=genesis(plikiW(nowy).genesis)
   assert.deepEqual([g.kontekst(ANIA).stan,g.sprawdz().ok],['usuniete',true])
   g.zamknij()
-  assert.deepEqual(budowa(nowy).slice(0,2),[7,1])
+  assert.deepEqual(budowa(nowy).slice(0,2),[8,1])
   // Kolumna, o której nikt nie zdecydował, to co innego niż kolumna, której jeszcze nie było.
   sql(pliki.klub,'ALTER TABLE zdarzenia ADD COLUMN tajne TEXT')
   zrobKopie({pliki,cel:obca,commit:'obce'})

@@ -1,16 +1,18 @@
 import {DatabaseSync} from 'node:sqlite'
 import {randomBytes} from 'node:crypto'
-import {dziennik,wymagaj,blad,skrot,kanon,idKonta,idOrg,nazwa,etykieta,ROLE,ZAKRESY,PLATFORMA,SCHEMAT,DECYZJE,BRAMKI,TRYBY,POWODY_USUNIECIA,ZAKRESY_MODERACJI,DOKUMENTY} from './zdarzenia.mjs'
+import {dziennik,wymagaj,blad,skrot,kanon,idKonta,idOrg,nazwa,etykieta,ROLE,ZAKRESY,PLATFORMA,SCHEMAT,DECYZJE,BRAMKI,TRYBY,POWODY_USUNIECIA,ZAKRESY_MODERACJI,DOKUMENTY,ZDROWIE,POWODY_COFNIECIA,wpisCofniecia} from './zdarzenia.mjs'
 
 // Wspólna tożsamość One. Każda zmiana to: sprawdzenie uprawnień, zdarzenie w dzienniku
 // i projekcja, w jednej transakcji. Projekcje są wyłącznie funkcją dziennika.
 export const SYSTEM=Symbol('system')
 const ID_BAZY=0x424d4731
-const WERSJA=7
+const WERSJA=8
 export const NAZWA_USUNIETEGO='Usunięte konto'
 const WYMAZANE='usuniete'
 export const WAZNOSC_ZAPROSZENIA=14*86400000
 const LIMIT_ORGANIZACJI=5
+// Cofnąć zgodę na dane o zdrowiu wolno zawsze. Udzielić od nowa najwyżej po trzech cofnięciach na dobę, bo każde czyści bazy i kopie.
+const DOBA=86400000,LIMIT_COFNIEC=3
 const ZARZADCY=['wlasciciel','administrator']
 const UPRZYWILEJOWANE=['wlasciciel','administrator','operator']
 
@@ -39,7 +41,7 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
     const id=db.prepare('PRAGMA application_id').get().application_id
     const wersja=db.prepare('PRAGMA user_version').get().user_version
     const pusta=!db.prepare('SELECT name FROM sqlite_master LIMIT 1').get()
-    wymagaj(pusta&&!id&&!wersja||id===ID_BAZY&&[1,2,3,4,5,6,WERSJA].includes(wersja),503,'Nieznana baza Genesis')
+    wymagaj(pusta&&!id&&!wersja||id===ID_BAZY&&[1,2,3,4,5,6,7,WERSJA].includes(wersja),503,'Nieznana baza Genesis')
     if(wersja!==WERSJA){
       db.exec('BEGIN IMMEDIATE')
       try{
@@ -47,7 +49,7 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
         // Wersja 2 dodaje rejestr decyzji migracyjnych, wersja 3 zaproszenia i powiązania z dostawcą
         // logowania, wersja 4 dopuszczenia organizacji do bramek, wersja 5 rejestr usunięć, zdarzenia
         // z treścią kasowaną razem z kontem i wyznaczenia moderatorów, wersja 6 zaproszenia do zamkniętej Bety,
-        // wersja 7 dokumenty przyjęte przez osobę.
+        // wersja 7 dokumenty przyjęte przez osobę, wersja 8 zgody na dane o zdrowiu i ich cofnięcia.
         // Żadna nie nadaje nikomu dostępu ani nie przepisuje dziennika.
         if(wersja<2)db.exec('CREATE TABLE g_decyzje(zrodlo TEXT NOT NULL,klucz TEXT NOT NULL,decyzja TEXT NOT NULL,powod TEXT NOT NULL,czas INTEGER NOT NULL,PRIMARY KEY(zrodlo,klucz)) STRICT')
         if(wersja<3)db.exec(`CREATE TABLE g_zaproszenia(org TEXT NOT NULL,konto TEXT NOT NULL,rola TEXT NOT NULL,stan TEXT NOT NULL,autor TEXT NOT NULL,czas INTEGER NOT NULL,PRIMARY KEY(org,konto,rola)) STRICT;
@@ -57,6 +59,8 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
           CREATE TABLE g_moderatorzy(org TEXT NOT NULL,konto TEXT NOT NULL,zakres TEXT NOT NULL,stan TEXT NOT NULL,wersja INTEGER NOT NULL,czas INTEGER NOT NULL,PRIMARY KEY(org,konto)) STRICT`)
         if(wersja<6)db.exec('CREATE TABLE g_wstepy(skrot TEXT PRIMARY KEY,stan TEXT NOT NULL,czas INTEGER NOT NULL) STRICT')
         db.exec(`CREATE TABLE IF NOT EXISTS g_dokumenty(konto TEXT NOT NULL,dokument TEXT NOT NULL,wersja TEXT NOT NULL,czas INTEGER NOT NULL,PRIMARY KEY(konto,dokument)) STRICT;
+          CREATE TABLE IF NOT EXISTS g_zdrowie(konto TEXT NOT NULL,kategoria TEXT NOT NULL,stan TEXT NOT NULL,wersja TEXT,czas INTEGER NOT NULL,PRIMARY KEY(konto,kategoria)) STRICT;
+          CREATE TABLE IF NOT EXISTS g_zdrowie_cofniecia(konto TEXT NOT NULL,kategoria TEXT NOT NULL,nr INTEGER NOT NULL,czas INTEGER NOT NULL,mapa INTEGER,wyczyszczone INTEGER,PRIMARY KEY(konto,kategoria,nr)) STRICT;
           PRAGMA application_id=${ID_BAZY}; PRAGMA user_version=${WERSJA}; COMMIT`)
       }catch(e){db.exec('ROLLBACK');throw e}
     }
@@ -75,6 +79,7 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
     relacjeTrenera:q("SELECT zawodnik FROM g_relacje WHERE org=? AND trener=? AND stan='aktywna' ORDER BY zawodnik"),
     zgoda:q('SELECT * FROM g_zgody WHERE org=? AND zawodnik=? AND odbiorca=? AND zakres=? ORDER BY wersja DESC LIMIT 1'),
     zgodyPary:q('SELECT * FROM g_zgody z WHERE org=? AND zawodnik=? AND odbiorca=? AND wersja=(SELECT max(wersja) FROM g_zgody WHERE org=z.org AND zawodnik=z.zawodnik AND odbiorca=z.odbiorca AND zakres=z.zakres) ORDER BY zakres'),
+    zdrowie:q('SELECT kategoria,stan,wersja,czas FROM g_zdrowie WHERE konto=? ORDER BY kategoria'),
     historiaZgod:q('SELECT odbiorca,zakres,wersja,stan,czas,tekst FROM g_zgody WHERE org=? AND zawodnik=? ORDER BY odbiorca,zakres,wersja')
   }
   const aktywne=(org,konto,rola)=>s.rola.get(org,konto,rola)?.stan==='aktywne'
@@ -114,6 +119,14 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
     }
     else if(typ==='dopuszczenie.cofniete')q("UPDATE g_dopuszczenia SET stan='cofniete',powod=?,wersja=wersja+1,czas=? WHERE org=? AND bramka=?").run(dane.powod,czas,org,dane.bramka)
     else if(typ==='dokument.przyjety')q('INSERT INTO g_dokumenty VALUES(?,?,?,?) ON CONFLICT(konto,dokument) DO UPDATE SET wersja=excluded.wersja,czas=excluded.czas').run(podmiot,dane.dokument,dane.wersja,czas)
+    else if(typ==='zdrowie.udzielona')q("INSERT INTO g_zdrowie VALUES(?,?,'udzielona',?,?) ON CONFLICT(konto,kategoria) DO UPDATE SET stan=excluded.stan,wersja=excluded.wersja,czas=excluded.czas").run(podmiot,dane.kategoria,dane.wersja,czas)
+    // Cofnięcie zamyka otwarte strony osoby i jej trenerów. Na nich mogą jeszcze stać dane, które właśnie znikają.
+    else if(typ==='zdrowie.cofnieta'){
+      q("INSERT INTO g_zdrowie VALUES(?,?,'cofnieta',NULL,?) ON CONFLICT(konto,kategoria) DO UPDATE SET stan=excluded.stan,wersja=NULL,czas=excluded.czas").run(podmiot,dane.kategoria,czas)
+      q('INSERT INTO g_zdrowie_cofniecia VALUES(?,?,?,?,NULL,NULL)').run(podmiot,dane.kategoria,dane.nr,czas)
+      rewizja(podmiot,...q("SELECT DISTINCT trener FROM g_relacje WHERE zawodnik=? AND stan='aktywna'").all(podmiot).map(r=>r.trener))
+    }
+    else if(typ==='zdrowie.wyczyszczone')q('UPDATE g_zdrowie_cofniecia SET mapa=?,wyczyszczone=? WHERE konto=? AND kategoria=? AND nr=?').run(dane.mapa,czas,podmiot,dane.kategoria,dane.nr)
     else if(typ.startsWith('wstep.'))q('INSERT INTO g_wstepy VALUES(?,?,?) ON CONFLICT(skrot) DO UPDATE SET stan=excluded.stan').run(dane.skrot,{wydany:'czeka',cofniety:'cofniety',uzyty:'uzyty'}[typ.split('.')[1]],czas)
     else if(typ.startsWith('zaproszenie.')){
       const stan={wyslane:'oczekuje',przyjete:'przyjete',odrzucone:'odrzucone',cofniete:'cofniete'}[typ.split('.')[1]]
@@ -343,6 +356,7 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
         konto:{numer:konto,nazwa:k.nazwa,stan:k.stan,utworzone:moje.find(z=>z.typ==='konto.utworzone').czas},
         logowanie:db.prepare('SELECT dostawca,czas FROM g_powiazania WHERE konto=? ORDER BY czas').all(konto).map(p=>({dostawca:p.dostawca,powiazano:p.czas})),
         dokumenty:db.prepare('SELECT dokument,wersja,czas FROM g_dokumenty WHERE konto=? ORDER BY dokument').all(konto).map(d=>({...d})),
+        zdrowie:s.zdrowie.all(konto).map(d=>({...d})),
         role:db.prepare('SELECT org,rola,stan,czas FROM g_czlonkostwa WHERE konto=? ORDER BY czas,org,rola').all(konto).map(r=>({organizacja:nazwaOrg(r.org),rola:r.rola,stan:r.stan,od:r.czas})),
         zgody:db.prepare('SELECT org,odbiorca,zakres,stan,wersja,czas,tekst FROM g_zgody WHERE zawodnik=? ORDER BY czas,odbiorca,zakres,wersja').all(konto)
           .map(z=>({organizacja:nazwaOrg(z.org),odbiorca:kto(z.odbiorca,'trener'),zakres:z.zakres,stan:z.stan,wersja:z.wersja,czas:z.czas,tekst:z.tekst})),
@@ -570,6 +584,63 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
     },
     // Wersja, którą osoba przyjęła ostatnio, albo null.
     przyjety:(konto,dokument)=>db.prepare('SELECT wersja FROM g_dokumenty WHERE konto=? AND dokument=?').get(konto,dokument)?.wersja??null,
+    // Zgoda na przechowywanie danych o zdrowiu, osobno dla każdego rodzaju. Udziela jej wyłącznie sama osoba. Nic innego jej nie zastępuje:
+    // ani regulamin, ani zgoda dla trenera, ani przejście ze starej aplikacji.
+    udzielZdrowie(autor,q,klucz){
+      const {kategoria,wersja}=q??{}
+      return operacja(autor,klucz,['udzielZdrowie',q],emituj=>{
+        wymagaj(autor!==SYSTEM,403)
+        wymagaj(ZDROWIE.includes(kategoria)&&Object.keys(q).length===2)
+        regula(api.zdrowie(autor)[kategoria].wersja!==wersja,409,'Ta zgoda już obowiązuje')
+        // Dane zapisane po nowej zgodzie nie mogą wpaść w usuwanie, które jeszcze trwa po poprzednim cofnięciu.
+        regula(!db.prepare('SELECT 1 FROM g_zdrowie_cofniecia WHERE konto=? AND kategoria=? AND wyczyszczone IS NULL').get(autor,kategoria),409,'Usuwanie poprzednich danych jeszcze trwa')
+        regula(db.prepare('SELECT count(*) n FROM g_zdrowie_cofniecia WHERE konto=? AND kategoria=? AND czas>?').get(autor,kategoria,zegar()-DOBA).n<LIMIT_COFNIEC,429,'Tę zgodę można znowu udzielić jutro')
+        emituj('zdrowie.udzielona',null,autor,{kategoria,wersja})
+      })
+    },
+    // Cofnięcie działa też wtedy, gdy zgody nigdy nie było, a dane już są: zostały po wydaniu, które o nią nie pytało. Razem ze zgodą na
+    // przechowywanie wygasają zgody na pokazywanie tych danych trenerom, we wszystkich organizacjach.
+    cofnijZdrowie(autor,q,klucz){
+      const {kategoria,konto=autor,powod='decyzja-osoby'}=q??{}
+      return operacja(autor,klucz,['cofnijZdrowie',q],emituj=>{
+        wymagaj(ZDROWIE.includes(kategoria)&&idKonta(konto)&&POWODY_COFNIECIA.includes(powod)&&Object.keys(q).every(k=>['kategoria','konto','powod'].includes(k)))
+        regula(autor===SYSTEM?powod!=='decyzja-osoby':autor===konto&&powod==='decyzja-osoby',403,'Zgodę cofa sama osoba')
+        regula(s.konto.get(konto)&&!usuniete(konto),404)
+        // Po odtworzeniu kopii powtarzamy cofnięcia po kolei, aż baza zna wszystkie. Stan zgody nie ma wtedy znaczenia.
+        regula(powod==='odtworzenie-kopii'||api.zdrowie(konto)[kategoria].stan!=='cofnieta',409,'Zgoda jest już cofnięta')
+        for(const r of db.prepare("SELECT org,zawodnik,trener FROM g_relacje WHERE stan='aktywna' AND zawodnik=? ORDER BY org,trener").all(konto)){
+          const z=s.zgoda.get(r.org,konto,r.trener,kategoria)
+          if(z?.stan==='udzielona')emituj('zgoda.cofnieta',r.org,konto,{odbiorca:r.trener,zakres:kategoria,wersja:z.wersja+1,powod:'cofnięta zgoda na dane o zdrowiu'})
+        }
+        emituj('zdrowie.cofnieta',null,konto,{kategoria,nr:api.cofnieciaZdrowia(konto,kategoria)+1,powod})
+      })
+    },
+    // Stan każdego rodzaju: brak (nikt nie pytał albo osoba nie odpowiedziała), udzielona z wersją tekstu, cofnieta.
+    zdrowie(konto){
+      const jest=new Map(s.zdrowie.all(konto).map(z=>[z.kategoria,z]))
+      return Object.fromEntries(ZDROWIE.map(k=>[k,{stan:jest.get(k)?.stan??'brak',wersja:jest.get(k)?.wersja??null,czas:jest.get(k)?.czas??null}]))
+    },
+    cofnieciaZdrowia:(konto,kategoria)=>db.prepare('SELECT count(*) n FROM g_zdrowie_cofniecia WHERE konto=? AND kategoria=?').get(konto,kategoria).n,
+    // Wszystkie cofnięcia w postaci, w jakiej idą do rejestru usunięć. Bez niego starsza kopia przywróciłaby dane, na które nie ma już zgody.
+    cofnieciaDoRejestru(autor){
+      wymagaj(autor===SYSTEM,403)
+      return db.prepare('SELECT konto,kategoria,nr,czas FROM g_zdrowie_cofniecia ORDER BY czas,konto,kategoria,nr').all().map(c=>({konto:wpisCofniecia(c),czas:c.czas}))
+    },
+    // Cofnięcia, po których dane jeszcze nie zniknęły. Nowsza mapa danych powtarza usuwanie tylko u tych, którzy zgody od tamtej pory nie udzielili.
+    zdrowieDoWyczyszczenia(autor,{mapa}){
+      wymagaj(autor===SYSTEM&&Number.isSafeInteger(mapa)&&mapa>0,403)
+      return db.prepare(`SELECT c.konto,c.kategoria,c.nr FROM g_zdrowie_cofniecia c JOIN g_zdrowie z ON z.konto=c.konto AND z.kategoria=c.kategoria
+        WHERE c.konto NOT IN (SELECT konto FROM g_usuniecia) AND (c.wyczyszczone IS NULL OR c.mapa<? AND z.stan='cofnieta') ORDER BY c.czas,c.konto,c.kategoria,c.nr`).all(mapa).map(r=>({...r}))
+    },
+    odnotujWyczyszczenieZdrowia(autor,q,klucz){
+      const {konto,kategoria,nr,mapa}=q??{}
+      return operacja(autor,klucz,['odnotujWyczyszczenieZdrowia',q],emituj=>{
+        wymagaj(autor===SYSTEM,403)
+        const c=idKonta(konto)&&db.prepare('SELECT mapa FROM g_zdrowie_cofniecia WHERE konto=? AND kategoria=? AND nr=?').get(konto,kategoria,nr)
+        regula(c&&!(c.mapa>=mapa),409,'To cofnięcie nie czeka na wyczyszczenie')
+        emituj('zdrowie.wyczyszczone',null,konto,{kategoria,nr,mapa})
+      })
+    },
     // Kod powstaje poza Genesis i tu już nie trafia, wystarcza jego skrót. miejsca: ile osób ma się zmieścić.
     wydajWstep(autor,q,klucz){
       const {skrot:odcisk,miejsca}=q??{}
@@ -656,6 +727,7 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
         for(const zakres of [...zakresy].sort()){
           const p=s.zgoda.get(org,autor,odbiorca,zakres)
           regula(p?.stan!=='udzielona'||p.tekst!==tekst,409,'Zgoda już obowiązuje')
+          regula(!ZDROWIE.includes(zakres)||api.zdrowie(autor)[zakres].stan!=='cofnieta',409,'Tych danych One nie przechowuje, więc trener ich nie zobaczy')
           emituj('zgoda.udzielona',org,autor,{odbiorca,zakres,wersja:(p?.wersja??0)+1,tekst})
         }
       })
@@ -880,7 +952,7 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
   return api
 }
 const PORZADEK={g_konta:'id',g_organizacje:'id',g_czlonkostwa:'org,konto,rola',g_relacje:'org,zawodnik,trener',
-  g_zgody:'org,zawodnik,odbiorca,zakres,wersja',g_migracje:'zrodlo,klucz',g_decyzje:'zrodlo,klucz',g_zaproszenia:'org,konto,rola',g_powiazania:'dostawca,odcisk',g_dopuszczenia:'org,bramka',g_usuniecia:'konto',g_moderatorzy:'org,konto',g_wstepy:'skrot',g_dokumenty:'konto,dokument'}
+  g_zgody:'org,zawodnik,odbiorca,zakres,wersja',g_migracje:'zrodlo,klucz',g_decyzje:'zrodlo,klucz',g_zaproszenia:'org,konto,rola',g_powiazania:'dostawca,odcisk',g_dopuszczenia:'org,bramka',g_usuniecia:'konto',g_moderatorzy:'org,konto',g_wstepy:'skrot',g_dokumenty:'konto,dokument',g_zdrowie:'konto,kategoria',g_zdrowie_cofniecia:'konto,kategoria,nr'}
 const TABELE=Object.keys(PORZADEK)
 function schemat(db){
   db.exec(`

@@ -1,4 +1,5 @@
 import '../js/przepisy-szukaj.mjs'
+import {prosbaOZgode} from './odczucia.mjs'
 import {porownajEnergie,celEnergii,skladPorcji,celMakro,porownajMakro} from './posilki.mjs'
 const klucz=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
 export function jadlo(d,{root,el,przycisk,lista,api,dalej}){
@@ -7,6 +8,11 @@ export function jadlo(d,{root,el,przycisk,lista,api,dalej}){
   el(root,'h2',plan+' · '+d.wskazowka.nazwa)
   for(const w of d.wskazowka.wiersze??[d.wskazowka.tekst])el(root,'p',w)
   el(root,'h2','Posiłki · '+d.data)
+  if(d.zdrowie?.zywienie===false){
+    prosbaOZgode(root,el,'zywienie')
+    if(d.lista.length)podsumowanie(d,root,el)
+    return
+  }
   const r=el(root,'div','','wiersz')
   const pora=lista(r,'Pora',d.posilki.map((x,i)=>[i,x]))
   const energia=el(el(r,'label','Energia (kcal)'),'input')

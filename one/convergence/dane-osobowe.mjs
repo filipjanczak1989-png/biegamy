@@ -1,8 +1,8 @@
 import {randomUUID} from 'node:crypto'
 import {DatabaseSync} from 'node:sqlite'
 import {SYSTEM} from '../genesis/genesis.mjs'
-import {wymagaj,idKonta} from '../genesis/zdarzenia.mjs'
-import {MAPA,PLIKI,WERSJA_MAPY,oczyscMigawke,kopiaMigawki} from './mapa-danych.mjs'
+import {wymagaj,idKonta,wpisCofniecia} from '../genesis/zdarzenia.mjs'
+import {DANE_O_ZDROWIU,MAPA,PLIKI,WERSJA_MAPY,oczyscMigawke,kopiaMigawki} from './mapa-danych.mjs'
 import {numeryStale} from './profile.mjs'
 
 // Kopia danych i usuwanie danych osoby z czterech plików One i Heritage według mapy danych.
@@ -93,6 +93,50 @@ export function wyczyscPliki(pliki,konto){
   return {wiersze}
 }
 
+// Gdzie są jeszcze dane o zdrowiu jednego rodzaju. Pusta lista znaczy, że One żadnych nie ma.
+const krokiZdrowia=kategoria=>Object.entries(DANE_O_ZDROWIU[kategoria])
+export function sladyZdrowia(pliki,konto,kategoria){
+  return krokiZdrowia(kategoria).flatMap(([nazwa,kroki])=>{
+    const db=otworz(pliki[nazwa])
+    try{
+      const jest=new Set(tabele(db))
+      return kroki.filter(k=>jest.has(k.tabela)&&db.prepare('SELECT 1 FROM '+k.tabela+' WHERE '+k.gdzie+' LIMIT 1').get({k:konto})).map(k=>nazwa+'.'+k.tabela)
+    }finally{db.close()}
+  })
+}
+// Cofnięta zgoda na jeden rodzaj danych o zdrowiu. Znikają wyłącznie one, a bieg, okrążenia, plan i reszta dziennika zostają.
+export function wyczyscZdrowie(pliki,konto,kategoria){
+  wymagaj(idKonta(konto)&&Object.hasOwn(DANE_O_ZDROWIU,kategoria))
+  let wiersze=0
+  for(const [nazwa,kroki] of krokiZdrowia(kategoria)){
+    const db=otworz(pliki[nazwa],{zapis:true})
+    try{
+      const nieznane=rozbieznosci(db,nazwa,{starsza:true})
+      wymagaj(!nieznane.length,503,'Mapa danych nie zna: '+nieznane.join(', '))
+      const jest=new Set(tabele(db))
+      let zmiany=0
+      db.exec('BEGIN IMMEDIATE')
+      try{
+        for(const {tabela,gdzie,popraw} of kroki.filter(k=>jest.has(k.tabela))){
+          if(!popraw){zmiany+=Number(db.prepare('DELETE FROM '+tabela+' WHERE '+gdzie).run({k:konto}).changes);continue}
+          for(const {_wiersz,...r} of db.prepare('SELECT rowid AS _wiersz,* FROM '+tabela+' WHERE '+gdzie).all({k:konto})){
+            const nowe=Object.entries(popraw(r))
+            db.prepare('UPDATE '+tabela+' SET '+nowe.map(([k])=>k+'=?').join()+' WHERE rowid=?').run(...nowe.map(([,v])=>v),_wiersz)
+            zmiany++
+          }
+        }
+        db.exec('COMMIT')
+      }catch(e){db.exec('ROLLBACK');throw e}
+      // Tak samo jak przy usuwaniu konta: przebudowa pliku zabiera też ślady z wolnych stron.
+      if(zmiany)db.exec('VACUUM')
+      wiersze+=zmiany
+    }finally{db.close()}
+  }
+  const slady=sladyZdrowia(pliki,konto,kategoria)
+  wymagaj(!slady.length,500,'Dane o zdrowiu nadal są w: '+slady.join(', '))
+  return {wiersze}
+}
+
 export function kopiaPlikow(pliki,konto,nazwaOrg=id=>id){
   const lista=numery(pliki,konto),parametry={k:konto,numery:JSON.stringify(lista)}
   const inni=new Map()
@@ -126,6 +170,7 @@ const PONOWIENIE=600000
 // Usługa gospodarza: jedna dla kopii danych, usuwania i dokańczania przerwanych usunięć.
 // przedUsunieciem: ostatnia chwila na dane, które muszą zadziałać poza bazą, na przykład odwołanie dostępu do zegarka.
 // zarejestruj: zapis usunięcia poza bazami, zanim zacznie się czyszczenie. Gdyby czyszczenie stanęło, starsza kopia i tak nie wskrzesi konta.
+// Cofnięta zgoda na dane o zdrowiu przechodzi tę samą drogę, tylko dotyczy jednego rodzaju danych, a konto zostaje.
 export function daneOsobowe(g,{pliki,zegar=Date.now,przedUsunieciem=()=>{},zarejestruj=()=>{},poUsunieciu=()=>{},zglos=console.error}){
   wymagaj(PLIKI.every(p=>typeof pliki?.[p]==='string'),503)
   const nieudane=new Map()
@@ -141,6 +186,15 @@ export function daneOsobowe(g,{pliki,zegar=Date.now,przedUsunieciem=()=>{},zarej
     poUsunieciu(konto)
     return wynik
   }
+  function wyczyscJedno({konto,kategoria,nr}){
+    let blad=null
+    try{zarejestruj(wpisCofniecia({konto,kategoria,nr}))}catch(e){blad=e}
+    wyczyscZdrowie(pliki,konto,kategoria)
+    if(blad)throw blad
+    g.odnotujWyczyszczenieZdrowia(SYSTEM,{konto,kategoria,nr,mapa:WERSJA_MAPY})
+    poUsunieciu(konto,kategoria)
+  }
+  const cofniecia=()=>g.zdrowieDoWyczyszczenia(SYSTEM,{mapa:WERSJA_MAPY})
   return {
     kopia(konto){
       const tozsamosc=g.eksport(SYSTEM,{konto})
@@ -154,21 +208,25 @@ export function daneOsobowe(g,{pliki,zegar=Date.now,przedUsunieciem=()=>{},zarej
     // innych, zostaje na liście zaległych, którą widzi nadzór, i jest ponawiane najwyżej co dziesięć minut.
     dokoncz(zapomnij){
       let gotowe=0
-      for(const konto of g.doWyczyszczenia(SYSTEM,{mapa:WERSJA_MAPY})){
-        if(zegar()-(nieudane.get(konto)??-Infinity)<PONOWIENIE)continue
+      const zadania=[...g.doWyczyszczenia(SYSTEM,{mapa:WERSJA_MAPY}).map(konto=>[konto,()=>wyczysc(konto,zapomnij)]),...cofniecia().map(c=>[wpisCofniecia(c),()=>wyczyscJedno(c)])]
+      for(const [co,zrob] of zadania){
+        if(zegar()-(nieudane.get(co)??-Infinity)<PONOWIENIE)continue
         try{
-          wyczysc(konto,zapomnij)
-          nieudane.delete(konto)
+          zrob()
+          nieudane.delete(co)
           gotowe++
         }catch(e){
-          nieudane.set(konto,zegar())
+          nieudane.set(co,zegar())
           zglos('Czyszczenie danych wstrzymane: '+e.message)
         }
       }
       return gotowe
     },
     gotowe:konto=>g.usuniete(konto)&&!g.doWyczyszczenia(SYSTEM,{mapa:WERSJA_MAPY}).includes(konto),
-    zalegle:()=>g.doWyczyszczenia(SYSTEM,{mapa:WERSJA_MAPY}).length,
+    gotoweZdrowie:(konto,kategoria)=>!cofniecia().some(c=>c.konto===konto&&c.kategoria===kategoria),
+    // Dane zapisane, zanim ktokolwiek zapytał o zgodę. Osoba ma się o nich dowiedzieć i zdecydować.
+    saDaneOZdrowiu:(konto,kategoria)=>sladyZdrowia(pliki,konto,kategoria).length>0,
+    zalegle:()=>g.doWyczyszczenia(SYSTEM,{mapa:WERSJA_MAPY}).length+cofniecia().length,
     // Czego mapa nie zna w bazach, które właśnie otworzyło to wydanie. Przy takiej bazie pobranie i usunięcie danych odpowiedzą odmową.
     nieznane:()=>PLIKI.flatMap(n=>{const db=otworz(pliki[n]);try{return rozbieznosci(db,n)}finally{db.close()}})
   }

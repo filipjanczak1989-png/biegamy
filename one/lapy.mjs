@@ -95,6 +95,8 @@ export function sprawdzLapy(lapy,dokladne=false){
     sprawdz(koniec-lapy[0][0]<=172800)
   }
 }
+// Okrążenia bez tętna, gdy osoba nie zgodziła się na jego zapisywanie. Dystans, czas, moc i kadencja zostają.
+export const bezTetna=lapy=>lapy.map(w=>w[4]===null?w:[...w.slice(0,4),null,...w.slice(5)])
 export function kroki(bloki){
   const wynik=[]
   bloki.forEach((b,i)=>{

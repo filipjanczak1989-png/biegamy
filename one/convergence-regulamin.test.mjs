@@ -8,8 +8,9 @@ import {braki,dokumenty,html} from './convergence/dokumenty.mjs'
 import {genesis,SYSTEM} from './genesis/genesis.mjs'
 
 const kod=k=>e=>e.kod===k
+// Zgody na dane o zdrowiu bierzemy z repozytorium. Ich własne próby są w convergence-zdrowie.test.mjs.
 const teksty=(t,regulamin='# Regulamin\n\nObowiązuje od 2.01.2027.\n',polityka='# Polityka prywatności\n\nTreść.\n')=>{
-  const dir=mkdtempSync(join(tmpdir(),'dokumenty-')),zapisz=(r,p=polityka)=>{writeFileSync(join(dir,'REGULAMIN-BETY.md'),r);writeFileSync(join(dir,'POLITYKA-PRYWATNOSCI.md'),p)}
+  const dir=mkdtempSync(join(tmpdir(),'dokumenty-')),zapisz=(r,p=polityka)=>{writeFileSync(join(dir,'REGULAMIN-BETY.md'),r);writeFileSync(join(dir,'POLITYKA-PRYWATNOSCI.md'),p);writeFileSync(join(dir,'ZGODY-ZDROWIE.md'),readFileSync(new URL('dokumenty/ZGODY-ZDROWIE.md',import.meta.url),'utf8').replace(/> \*\*PROJEKT.*\n\n/,''))}
   t.after(()=>rmSync(dir,{recursive:true,force:true}))
   zapisz(regulamin)
   return {zapisz,czytaj:()=>dokumenty(dir)}
@@ -32,9 +33,9 @@ test('dokumenty: czytelna strona bez obcego kodu, a projekt i miejsca do uzupeł
   assert.notEqual(b.regulamin.wersja,a.regulamin.wersja,'zmieniony tekst to nowa wersja')
   assert.equal(b.prywatnosc.wersja,a.prywatnosc.wersja)
   // Teksty w repozytorium: dopóki są projektem, Beta nie ruszy.
-  const nasze=dokumenty(),projekt=['REGULAMIN-BETY.md','POLITYKA-PRYWATNOSCI.md'].some(p=>/PROJEKT/.test(readFileSync(new URL('dokumenty/'+p,import.meta.url),'utf8')))
+  const nasze=dokumenty(),projekt=['REGULAMIN-BETY.md','POLITYKA-PRYWATNOSCI.md','ZGODY-ZDROWIE.md'].some(p=>/PROJEKT/.test(readFileSync(new URL('dokumenty/'+p,import.meta.url),'utf8')))
   assert.equal(nasze.braki.length>0,projekt)
-  assert.ok(!/<p>[-|]/.test(nasze.strona('/regulamin')+nasze.strona('/prywatnosc')),'każda lista i tabela się rozpoznała')
+  assert.ok(!/<p>[-|]/.test(nasze.strona('/regulamin')+nasze.strona('/prywatnosc')+nasze.strona('/zdrowie')),'każda lista i tabela się rozpoznała')
 })
 
 test('regulamin przyjmuje wyłącznie sama osoba, a dziennik pamięta, którą wersję',()=>{

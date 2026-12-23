@@ -32,6 +32,8 @@ input,select,textarea{font:inherit;padding:9px 10px;border-radius:10px;border:1p
 .znak.nowa{border-color:var(--akcent);color:var(--akcent)}
 .akcje{display:flex;gap:8px;flex-wrap:wrap}
 ul{margin:0;padding:0;list-style:none}
+summary{cursor:pointer;padding:12px 0;color:var(--zle)}
+summary:focus-visible{outline:2px solid var(--akcent);outline-offset:2px}
 li{padding:6px 0;border-top:1px solid var(--linia);font-size:14px}
 li:first-child{border-top:0}
 li .znak{margin-left:6px}

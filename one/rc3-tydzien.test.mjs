@@ -48,7 +48,7 @@ test('pierwszy tydzień po przejściu: jedna osoba przez kalendarz, generator, G
   const zaloguj=async o=>(await wejscie({typ:'zaloguj',dostawca:'biegamy',dowod:await dowod(o)})).j.zeton
   const wejdz=async(zeton,rola)=>{const r=await wejscie({typ:'wejdz',zeton,org:'biegamy',rola});assert.equal(r.s,200,rola);return r.j.sesja}
 
-  // 1. To samo konto i hasło. Nowy jest tylko regulamin i jedno pytanie o trenera.
+  // 1. To samo konto i hasło. Nowe są: regulamin, trzy osobne pytania o dane o zdrowiu i jedno pytanie o trenera.
   await start()
   const {regulamin}=(await wejscie({typ:'dostawcy'})).j,zeton={}
   for(const o of [ala,trener]){
@@ -57,6 +57,10 @@ test('pierwszy tydzień po przejściu: jedna osoba przez kalendarz, generator, G
     assert.equal((await wejscie({typ:'przyjmij',zeton:z,regulamin})).s,200)
   }
   const mojNumer=(await wejscie({typ:'ja',zeton:zeton.ala})).j.konto
+  // Przejście nie przeniosło ani zgody na dane o zdrowiu, ani takich danych. Ala zgadza się tylko na odczucia.
+  const {kategorie}=(await wejscie({typ:'zdrowie',zeton:zeton.ala})).j
+  assert.deepEqual(kategorie.map(k=>[k.kategoria,k.stan,k.saDane]),[['tetno','brak',false],['odczucia','brak',false],['zywienie','brak',false]])
+  assert.equal((await wejscie({typ:'udzielZdrowie',zeton:zeton.ala,kategoria:'odczucia',wersja:kategorie[1].wersja,klucz:'zdrowie'})).s,200)
   let a=await wejdz(zeton.ala,'zawodnik'),c=await wejdz(zeton.trener,'trener')
   if((await ok('dawne',{typ:'stan'},a)).czeka)await ok('dawne',{typ:'decyzja',trener:true},a)
   const dziennik=async()=>(await ok('porownaj',{},a)).wpisy,sport=()=>ok('heritage',{typ:'sport'},a),kalendarz=sesja=>ok('historiaSerii',sesja===c?{cel:mojNumer}:{},sesja)
@@ -73,6 +77,7 @@ test('pierwszy tydzień po przejściu: jedna osoba przez kalendarz, generator, G
 
   // 3. Generator układa propozycję na 12 tygodni i nie rusza ani kalendarza, ani dziennika.
   const przed=[await kalendarz(a),await kalendarz(c),await dziennik()]
+  assert.equal((await v1('posilek',{data:dzis,pora:1,kcal:700,klucz:'d'.repeat(32)},a)).s,428,'na posiłki Ala się nie zgodziła')
   const cykl=await ok('generator',{dystans:'10k',dataStartu:'2027-03-21',dniWTygodniu:4,km:30,tempo:300,cel:null,bol:0},a)
   assert.ok(cykl.ok&&cykl.treningi.length>=70)
   assert.equal((await v1('generator',{dystans:'10k',dataStartu:'2027-03-21',dniWTygodniu:4,km:30,tempo:300,cel:null,bol:0},c)).s,403,'trener układa plan w kalendarzu, a nie w cudzym generatorze')

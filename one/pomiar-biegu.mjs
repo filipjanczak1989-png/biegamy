@@ -1,5 +1,5 @@
 import {createHash} from 'node:crypto'
-import {sprawdzLapy,przypisz,bilans,czyProbka} from './lapy.mjs'
+import {sprawdzLapy,przypisz,bilans,czyProbka,bezTetna} from './lapy.mjs'
 import {zmiana} from './odczucia.mjs'
 // Osobna adnotacja do konkretnej wersji zlecenia. Nie tworzy aktywności.
 function wymagaj(ok,kod=400){
@@ -57,7 +57,8 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu,wycofajImport,wlasnyFit){
   function ocena(args,odbiorca,trener,w=ostatnia.get(...args)){
     if(!w)return null
     const dlaTrenera=!!odbiorca&&w.dla===odbiorca
-    const {feel,comment,wersja}=w
+    // Pusty tekst w bazie: osoba pokazała same okrążenia albo cofnęła zgodę na zapisywanie odczuć.
+    const {comment,wersja}=w,feel=w.feel||null
     if(trener)return dlaTrenera?{feel,comment}:null
     return {feel,comment,wersja,dlaTrenera}
   }
@@ -183,8 +184,8 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu,wycofajImport,wlasnyFit){
         if(plik)wymagaj(JSON.parse(plik.dane)[2].some(Boolean),409)
       }
       stary=ocena(args,odbiorca,false)
-      nowy=zmiana(stary,q,!!odbiorca)
-      if(nowy)dodajOcene.run(...args,nowy.wersja,nowy.feel,nowy.comment,nowy.dlaTrenera?odbiorca:null,Date.now())
+      nowy=zmiana(stary,q,!!odbiorca,true)
+      if(nowy)dodajOcene.run(...args,nowy.wersja,nowy.feel??'',nowy.comment,nowy.dlaTrenera?odbiorca:null,Date.now())
       db.exec('COMMIT')
     }catch(e){
       db.exec('ROLLBACK')
@@ -218,7 +219,7 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu,wycofajImport,wlasnyFit){
   const ostatniaPartia=db.prepare('SELECT dane FROM partie_fit WHERE org=? AND konto=? AND trener=? AND plan=? ORDER BY pierwszy DESC LIMIT 1')
   const inny=db.prepare('SELECT 1 FROM partie_fit WHERE org=? AND konto=? AND start=? AND (trener<>? OR plan<>?) LIMIT 1')
   const tozsamosc=db.prepare(`SELECT dane FROM partie_fit WHERE org=? AND konto=?
-    AND json_extract(dane,'$[0]')=? LIMIT 1`)
+    AND json_extract(dane,'$[0]')=?`)
   const dodajPlik=db.prepare('INSERT INTO partie_fit VALUES(?,?,?,?,?,?,?)')
   // Jeden import na niezmienną wersję planu. Identyfikator nie zależy od
   // czasu, dystansu, treści pliku ani kolejnych korekt. Nie jest uprawnieniem.
@@ -303,6 +304,11 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu,wycofajImport,wlasnyFit){
       dzien:new Date(utc).toLocaleDateString('sv-SE',{timeZone:strefa}),
       proba:czyProbka(hash),zrodlo:'sprzet',pochodzenie:'plik FIT bez weryfikacji urządzenia'}
   }
+  // Jeden plik to zawsze te same okrążenia. Jedyny wyjątek jest tam, gdzie tętno wymaga zgody: wtedy jeden z zapisów może nie mieć go wcale.
+  function teSame(a,b,zaZgoda){
+    const jak=JSON.stringify,[bezA,bezB]=[bezTetna(a),bezTetna(b)].map(x=>jak(x))
+    return jak(a)===jak(b)||!!zaZgoda&&bezA===bezB&&[jak(a),jak(b)].includes(bezA)
+  }
   function importFit(p,s,q){
     wymagaj(p.kontekst(s).rola==='zawodnik',403)
     const gpx=q&&Object.hasOwn(q,'format')
@@ -331,8 +337,8 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu,wycofajImport,wlasnyFit){
       if(ostatni)wymagaj((JSON.parse(ostatni.dane)[3]??'fit')===format,409)
       if(wycofaj)wymagaj(ostatni&&JSON.parse(ostatni.dane)[0]===q.hash,409)
       wymagaj(!inny.get(org,konto,start,trener,plan),409)
-      const tenSam=tozsamosc.get(org,konto,q.hash)
-      if(tenSam)wymagaj(JSON.stringify(JSON.parse(tenSam.dane)[1])===JSON.stringify(q.lapy),409)
+      const zapisane=tozsamosc.all(org,konto,q.hash),tenSam=zapisane.length>0
+      wymagaj(zapisane.every(w=>teSame(JSON.parse(w.dane)[1],q.lapy,p.tetnoZaZgoda)),409)
       if(Object.hasOwn(q,'id'))wymagaj(ostatni&&q.id===idWpisu(args,format),409)
       if(ostatni&&JSON.parse(ostatni.dane)[1][0][0]!==start){
         wymagaj(q.id===idWpisu(args,format)&&(!tenSam||poprzednie.some(x=>JSON.parse(x.dane)[0]===q.hash)),409)
@@ -372,6 +378,8 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu,wycofajImport,wlasnyFit){
     if(trener&&importy.length&&!ocena(args,odbiorca,true))
       return {nr:0,historia:[],wpisy:[],serie:[],ocena:null,znacznik:null,uwagi:[]}
     const prawa=trener?p.zakresyRaportu(s,args[1]):{plan:true,tetno:true}
+    // Bez zgody zawodnika na zapisywanie odczuć trener widzi okrążenia, które mu pokazano, ale nie ocenę.
+    const rozmowaDla=()=>{const w=rozmowa(args,historia.length,odbiorca,trener);return trener&&prawa.odczucia===false&&w.ocena?{...w,ocena:{feel:null,comment:''}}:w}
     let plik
     for(const partia of trener?importy.slice(-1):importy){
       const [hash,lapy,mapa,format='fit']=JSON.parse(partia.dane)
@@ -391,10 +399,10 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu,wycofajImport,wlasnyFit){
       const pomiar=({roznicaCelu,roznica,miara,wCelu,ocena,...x})=>x
       const {zgodne,razem,...wynik}=plik?bilans(wpisy,bloki):{}
       return {nr:historia.length,historia:widoczne.map(pomiar),wpisy:wpisy.map(pomiar),serie:[],
-        ...(plik?{bilans:wynik,plik}:{}),...rozmowa(args,historia.length,odbiorca,true)}
+        ...(plik?{bilans:wynik,plik}:{}),...rozmowaDla()}
     }
     return {...(wlasny?{odcinki:bloki}:{}),nr:historia.length,historia:widoczne,wpisy,...(plik?{bilans:bilans(wpisy,bloki),plik}:{}),serie:podsumuj(wpisy,bloki),
-      ...rozmowa(args,historia.length,odbiorca,p.kontekst(s).rola==='trener')}
+      ...rozmowaDla()}
   }
   function pomiar(p,s,q){
     db.exec('BEGIN IMMEDIATE')

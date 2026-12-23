@@ -8,6 +8,7 @@
 //   kopia     co trafia do kopii danych: etykieta, warunek i przekształcenie wiersza. m(numer, rola) zamienia
 //             numery innych osób na "trener 1", "zawodnik 2" itd. Niczyja nazwa nie wychodzi.
 //   osobowe   false z powodem, gdy tabela nie dotyczy osób.
+import {bezTetna} from '../lapy.mjs'
 export const WERSJA_MAPY=5
 
 // Pole, które nie jest dokumentem, trafia do kopii takie, jakie jest.
@@ -138,6 +139,23 @@ export const MAPA={
     one_przejecie:{kolumny:'wersja',osobowe:false,powod:'Znacznik przejęcia celów przez One'},
     hv_migracje:{kolumny:'org,czas',osobowe:false,powod:'Znacznik migracji organizacji'}
   }
+}
+// Co znika po cofnięciu zgody na jeden rodzaj danych o zdrowiu, a przy odtwarzaniu kopii: czego trzeba w niej szukać. Pozostałe dane osoby
+// zostają. Zegarek połączony przez intervals.icu tętna nie przysyła, a posiłki i samopoczucie ze starej aplikacji nie są przenoszone.
+//   gdzie   wiersze, które niosą takie dane. Kolejność ma znaczenie: odpowiedzi trenera rozpoznajemy po ocenach, więc ocen dotykamy na końcu.
+//   popraw  zamiast usunięcia wiersza: co ma w nim zostać. Bez tego znika cały wiersz.
+const bezTetnaWPliku=r=>{const [hash,lapy,...reszta]=JSON.parse(r.dane);return {dane:JSON.stringify([hash,bezTetna(lapy),...reszta])}}
+export const DANE_O_ZDROWIU={
+  tetno:{klub:[{tabela:'partie_fit',gdzie:"konto=:k AND EXISTS(SELECT 1 FROM json_each(dane,'$[1]') WHERE json_extract(value,'$[4]') IS NOT NULL)",popraw:bezTetnaWPliku}]},
+  odczucia:{klub:[
+    // Odpowiedź na samo udostępnienie okrążeń, bez oceny, nie dotyczy samopoczucia. Zostaje.
+    {tabela:'uwagi_biegu',gdzie:`konto=:k AND NOT EXISTS(SELECT 1 FROM sygnaly_biegu n JOIN oceny_biegu o ON (o.org,o.konto,o.trener,o.plan,o.wersja)=(n.org,n.konto,n.trener,n.plan,n.ocena)
+      WHERE n.odpowiedz=uwagi_biegu.znacznik AND o.feel='')`},
+    {tabela:'sygnaly_biegu',gdzie:'konto=:k AND NOT EXISTS(SELECT 1 FROM uwagi_biegu u WHERE u.znacznik=sygnaly_biegu.odpowiedz AND u.konto=sygnaly_biegu.konto)'},
+    // Wiersz zostaje bez oceny i notatki, bo niesie też decyzję o pokazaniu okrążeń trenerowi. Bez niego wróciłaby starsza decyzja.
+    {tabela:'oceny_biegu',gdzie:"konto=:k AND (feel<>'' OR comment<>'')",popraw:()=>({feel:'',comment:''})},
+    {tabela:'oceny_serii',gdzie:'konto=:k'}]},
+  zywienie:{klub:[{tabela:'zdarzenia',gdzie:"konto=:k AND rodzaj IN ('posilek','porcja','etykieta')"},{tabela:'prywatna_kuchnia',gdzie:'konto=:k'}]}
 }
 // Kolejność plików: numery profili leżą w heritage, więc ten plik jest ostatni. Przerwane czyszczenie da się wznowić.
 export const PLIKI=['klub','proba','serie','heritage']

@@ -723,7 +723,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       const blok=el(root,'section','','uwaga')
       el(blok,'b','Mobilność · '+dni[w.dzien]+' · 16/16 ręcznie')
       el(blok,'p','Zapis · '+w.data+(w.aktualna?' · bieżący plan':' · archiwum'))
-      if(!cel)formularzOceny(blok,w,{el,lista,przycisk,api},dalej)
+      if(!cel)formularzOceny(blok,{...w,zgoda:h.zdrowie?.odczucia},{el,lista,przycisk,api},dalej)
       else if(w.ocena){
         el(blok,'p','Samopoczucie · '+odczucia[w.ocena.feel])
         if(w.ocena.comment)el(blok,'p',w.ocena.comment).style.overflowWrap='anywhere'

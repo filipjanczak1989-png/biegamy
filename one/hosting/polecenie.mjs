@@ -2,7 +2,7 @@
 import {genesis,SYSTEM} from '../genesis/genesis.mjs'
 import {skrotKodu,wydajKody} from '../genesis/uwierzytelnienie.mjs'
 import {BRAMKA_FIT} from '../genesis/most-fit.mjs'
-import {PLATFORMA,TRYBY} from '../genesis/zdarzenia.mjs'
+import {PLATFORMA,TRYBY,ZDROWIE} from '../genesis/zdarzenia.mjs'
 import {MIEJSCA,trybFit} from './decyzje.mjs'
 import {czytajRejestr,jestRejestr,oczyscKopie,odbudujRejestr,odtworz,plikiW,przedStartem,przeniesRejestr,spisKopii,sprawdzKopie,wKwarantannie,zrobKopie,zwolnij} from './kopie.mjs'
 import {glowa,kluczKopii,napis,nowszy,zNapisu} from './usuniecia.mjs'
@@ -23,6 +23,12 @@ function otwarte(bazy){
 }
 const zGenesis=(bazy,fn)=>{const g=genesis(otwarte(bazy).genesis);try{return fn(g)}finally{g.zamknij()}}
 const naEkran=(teksty,fn)=>{try{return fn()}catch(e){throw Error(teksty[e.kod]??e.message)}}
+// Numer konta One albo identyfikator osoby w BiegaMy.run.
+function kontoOsoby(g,kto){
+  const konto=/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(kto)?g.kontoPodmiotu('biegamy',kto.toLowerCase()):kto
+  if(!konto)throw Error('To konto BiegaMy.run nie ma profilu One')
+  return konto
+}
 const polecenia={
   spis:{uzycie:'<kopie>',fn:kopie=>spisKopii(kopie).map(k=>({nazwa:k.nazwa,...(({ok,powod})=>({ok,powod}))(sprawdzKopie(k.katalog,{klucz}))}))},
   sprawdz:{uzycie:'<katalog kopii>',fn(kopia){const {ok,powod,manifest}=sprawdzKopie(kopia,{klucz});if(!ok)process.exitCode=1;return {ok,powod,czas:manifest?.czas,commit:manifest?.commit}}},
@@ -48,11 +54,16 @@ const polecenia={
   // dostęp znika od razu, pozostałe dane najpóźniej po minucie, a kopie zapasowe zaraz potem.
   // Kto usunął już konto w BiegaMy.run, nie zaloguje się do One. Wtedy zamiast numeru One wystarcza jego identyfikator stamtąd.
   usun:{uzycie:'<bazy> <numer konta|identyfikator z BiegaMy.run> <decyzja-operatora|konto-macierzyste>',fn:(bazy,kto,powod)=>zGenesis(bazy,g=>{
-    const konto=/^[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}$/i.test(kto)?g.kontoPodmiotu('biegamy',kto.toLowerCase()):kto
-    if(!konto)throw Error('To konto BiegaMy.run nie ma profilu One')
+    const konto=kontoOsoby(g,kto)
     const przeszkody=g.przeszkodyUsuniecia(SYSTEM,{konto})
     if(przeszkody.length)throw Error('Najpierw: '+przeszkody.map(p=>p.powod+(p.org?' ('+p.org+')':'')).join(', '))
     return g.usunKonto(SYSTEM,{konto,powod})
+  })},
+  // Osoba napisała, że cofa zgodę na jeden rodzaj danych o zdrowiu, bo nie może się zalogować. Skutek jest ten sam co na jej ekranie.
+  // Zgody nikt za nią nie udzieli.
+  'cofnij-zgode':{uzycie:'<bazy> <numer konta|identyfikator z BiegaMy.run> <'+ZDROWIE.join('|')+'>',fn:(bazy,kto,kategoria)=>zGenesis(bazy,g=>{
+    if(!ZDROWIE.includes(kategoria))throw Error('Podaj rodzaj danych: '+ZDROWIE.join(', '))
+    return naEkran({404:'Nie ma takiego konta',409:'Ta zgoda jest już cofnięta'},()=>g.cofnijZdrowie(SYSTEM,{konto:kontoOsoby(g,kto),kategoria,powod:'wniosek-osoby'}))
   })},
   // Zawieszenie zamyka dostęp od razu i niczego nie usuwa. Przywrócenie oddaje konto z całą historią.
   zawies:{uzycie:'<bazy> <numer konta> <powód>',fn:(bazy,id,powod)=>zGenesis(bazy,g=>naEkran({409:'Nie ma takiego aktywnego konta'},()=>g.zawiesKonto(SYSTEM,{id,powod})))},

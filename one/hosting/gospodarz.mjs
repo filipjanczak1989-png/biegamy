@@ -35,7 +35,7 @@ export {BETA_DOZWOLONA}
 const H=3600000
 // kluczKopii: podpis kopii i rejestru usunięć (64 znaki szesnastkowe). lustro: plik stanu drugiej lokalizacji. Oba są obowiązkowe poza laboratorium.
 // beta: nazwa środowiska na ekranach. Poza próbą nie ma zmyślonych biegów ani słów o danych testowych.
-// Regulamin i politykę widać wszędzie poza trybem proba. Tam włącza je zDokumentami, a wyłączyć ich nie da się niczym.
+// Regulamin, politykę i zgody na dane o zdrowiu widać wszędzie poza trybem proba. Tam włącza je zDokumentami, a wyłączyć ich nie da się niczym.
 export async function gospodarz({tryb,beta=tryb==='proba'?null:tryb==='beta'?'Zamknięta Beta':'Środowisko testowe',fit=trybFit(tryb),katalog,kopie,kluczKopii=null,lustro=null,rozruch=null,port=0,zdrowie=0,logowanie,miejsca=tryb==='proba'?null:MIEJSCA,zegarek=null,zDokumentami=false,commit='nieznany',coKopia=6*H,progi,zegar=Date.now,pisz=x=>console.log(JSON.stringify(x))}){
   wymagaj(['proba','test','beta'].includes(tryb),503,'Nieznany tryb')
   wymagaj(tryb==='proba'||beta,503,'Zmyślone biegi istnieją tylko w trybie proba')
@@ -45,7 +45,7 @@ export async function gospodarz({tryb,beta=tryb==='proba'?null:tryb==='beta'?'Za
   wymagaj(laboratorium||kluczKopii&&lustro,503,'Poza laboratorium potrzebny jest klucz kopii i druga lokalizacja ze świadkiem usunięć')
   wymagaj(laboratorium||Number.isSafeInteger(miejsca)&&miejsca>0&&miejsca<=MIEJSCA,503,'Zamknięta Beta ma od 1 do '+MIEJSCA+' miejsc')
   const dokumenty=laboratorium&&!zDokumentami?null:dokumentyOne()
-  wymagaj(tryb!=='beta'||!dokumenty.braki.length,503,'Beta czeka na zatwierdzony regulamin i politykę prywatności. Miejsc do uzupełnienia: '+dokumenty?.braki.length)
+  wymagaj(tryb!=='beta'||!dokumenty.braki.length,503,'Beta czeka na zatwierdzony regulamin, politykę prywatności i zgody na dane o zdrowiu. Miejsc do uzupełnienia: '+dokumenty?.braki.length)
   const klucz=kluczKopii===null?null:odczytajKlucz(kluczKopii)
   mkdirSync(katalog,{recursive:true,mode:0o700})
   const pliki=plikiW(katalog)
@@ -67,7 +67,7 @@ export async function gospodarz({tryb,beta=tryb==='proba'?null:tryb==='beta'?'Za
   const p=pewnosc()
   if(!p.ok)throw Object.assign(blad(503,p.powod),{czekaj:p.czekaj})
   const g=genesis(pliki.genesis,{zegar})
-  const rejestruj=(wlasnie=null)=>zapiszRejestr(kopie,g.usuniecia(SYSTEM),{zegar,klucz,wlasnie})
+  const rejestruj=(wlasnie=null)=>zapiszRejestr(kopie,[...g.usuniecia(SYSTEM),...g.cofnieciaDoRejestru(SYSTEM)],{zegar,klucz,wlasnie})
   rejestruj()
   const stan={ostatnia:null,wynik:'brak',nieoczyszczone:0}
   let trwa=Promise.resolve(),zamykam=false,wKolejce=0
@@ -89,8 +89,8 @@ export async function gospodarz({tryb,beta=tryb==='proba'?null:tryb==='beta'?'Za
   let straznik=null
   // Rejestr poza bazami powstaje, zanim zacznie się czyszczenie danych. Token zegarka przechodzi do odwołań, zanim znikną dane osoby.
   // Jedno i drugie działa też dla usunięć zleconych przy wyłączonym serwerze.
-  const osobowe=daneOsobowe(g,{pliki,zegar,zglos:powod=>log('czyszczenie-wstrzymane',{powod}),zarejestruj:rejestruj,przedUsunieciem:konto=>zegarek&&odlozOdwolanie(pliki.klub,zegarek.klucz,konto,zegar()),poUsunieciu(){
-    log('konto-usuniete')
+  const osobowe=daneOsobowe(g,{pliki,zegar,zglos:powod=>log('czyszczenie-wstrzymane',{powod}),zarejestruj:rejestruj,przedUsunieciem:konto=>zegarek&&odlozOdwolanie(pliki.klub,zegarek.klucz,konto,zegar()),poUsunieciu(_,kategoria){
+    log(kategoria?'dane-o-zdrowiu-usuniete':'konto-usuniete')
     if(spisKopii(kopie).length)void oczysc()
   }})
   // Gdy inny program czyta plik, zapis poczeka na niego, zamiast od razu odmówić.

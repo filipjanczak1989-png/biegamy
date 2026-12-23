@@ -161,7 +161,7 @@ test('klucz ponowienia: ta sama operacja jest obojętna, inna treść pod tym kl
 })
 
 test('kontrakt zdarzeń: zamknięty katalog, stała koperta, kanoniczna postać',()=>{
-  assert.equal(TYPY.length,31)
+  assert.equal(TYPY.length,34)
   assert.deepEqual(ROLE.length,7)
   assert.equal(kanon({b:1,a:[{d:2,c:1}]}),'{"a":[{"c":1,"d":2}],"b":1}')
   const z={id:'a'.repeat(64),typ:'czlonkostwo.nadane',schemat:2,org:'studio',podmiot:'ola',autor:'ewa',czas:t0,dane:{rola:'trener'},zadanie:null}
@@ -170,6 +170,12 @@ test('kontrakt zdarzeń: zamknięty katalog, stała koperta, kanoniczna postać'
   const wyczyszczone={...z,typ:'konto.wyczyszczone',org:null,autor:'system',dane:{mapa:1}}
   sprawdzKoperte(wyczyszczone)
   assert.throws(()=>sprawdzKoperte({...wyczyszczone,autor:'ewa'}),kod(400),'wyczyszczenie potwierdza wyłącznie system')
+  const zdrowie=(typ,dane,autor='ola')=>({...z,typ:'zdrowie.'+typ,org:null,autor,dane}),W='b'.repeat(16)
+  for(const [typ,dane,autor] of [['udzielona',{kategoria:'tetno',wersja:W}],['cofnieta',{kategoria:'tetno',nr:1,powod:'decyzja-osoby'}],...['odtworzenie-kopii','wniosek-osoby'].map(powod=>['cofnieta',{kategoria:'tetno',nr:1,powod},'system']),['wyczyszczone',{kategoria:'tetno',nr:1,mapa:1},'system']])sprawdzKoperte(zdrowie(typ,dane,autor))
+  for(const [typ,dane,autor] of [['udzielona',{kategoria:'tetno',wersja:W},'ewa'],['udzielona',{kategoria:'tetno',wersja:W},'system'],['cofnieta',{kategoria:'tetno',nr:1,powod:'decyzja-osoby'},'system'],['cofnieta',{kategoria:'tetno',nr:1,powod:'decyzja-osoby'},'ewa'],
+    ['cofnieta',{kategoria:'tetno',nr:1,powod:'odtworzenie-kopii'}],['wyczyszczone',{kategoria:'tetno',nr:1,mapa:1}],['udzielona',{kategoria:'plan',wersja:W}],['udzielona',{kategoria:'tetno',wersja:'v1'}],['cofnieta',{kategoria:'plan',nr:1,powod:'decyzja-osoby'}],
+    ['cofnieta',{kategoria:'tetno',nr:0,powod:'decyzja-osoby'}],['cofnieta',{kategoria:'tetno',nr:1,powod:'inny'}],['wyczyszczone',{kategoria:'tetno',nr:1,mapa:0},'system'],['wyczyszczone',{kategoria:'plan',nr:1,mapa:1},'system'],['udzielona',null]])
+    assert.throws(()=>sprawdzKoperte(zdrowie(typ,dane,autor)),kod(400),JSON.stringify([typ,dane,autor]))
   const wstep={...z,typ:'wstep.wydany',org:null,podmiot:'system',dane:{skrot:'b'.repeat(64)}}
   sprawdzKoperte(wstep)
   sprawdzKoperte({...wstep,typ:'wstep.uzyty',podmiot:'ola',autor:'system'})
@@ -477,4 +483,103 @@ test('regulamin przyjmuje tylko sama osoba, każdą wersję raz, a jej kopia dan
   for(const obcy of ['op','system'])assert.throws(()=>sprawdzKoperte({...koperta,autor:obcy}),kod(400),obcy)
   g.odtworz()
   assert.deepEqual([g.przyjety('ola','regulamin'),g.sprawdz().ok],[B,true],'dziennik wystarcza, żeby odtworzyć stan')
+})
+
+const TETNO1='1'.repeat(16),TETNO2='2'.repeat(16),MAPA5=5
+test('dane o zdrowiu: trzy osobne zgody, każdej udziela wyłącznie sama osoba, a jedna nie pociąga innych',()=>{
+  const g=swiat(),stany=kto=>Object.values(g.zdrowie(kto)).map(z=>z.stan)
+  assert.deepEqual(stany('ola'),['brak','brak','brak'],'nikt niczego nie zakłada')
+  assert.throws(()=>g.udzielZdrowie(SYSTEM,{kategoria:'tetno',wersja:TETNO1}),kod(403),'przejście ani serwer nie zrobią tego za nikogo')
+  for(const q of [{kategoria:'plan',wersja:TETNO1},{kategoria:'tetno',wersja:'v1'},{kategoria:'tetno'},{kategoria:'tetno',wersja:TETNO1,konto:'ola'},undefined])assert.throws(()=>g.udzielZdrowie('ewa',q),kod(400),JSON.stringify(q))
+  g.udzielZdrowie('ola',{kategoria:'tetno',wersja:TETNO1},'z1')
+  assert.equal(g.udzielZdrowie('ola',{kategoria:'tetno',wersja:TETNO1},'z1').powtorzenie,true)
+  assert.throws(()=>g.udzielZdrowie('ola',{kategoria:'tetno',wersja:TETNO1}),kod(409))
+  assert.deepEqual([stany('ola'),g.zdrowie('ola').tetno.wersja,stany('tomek')],[['udzielona','brak','brak'],TETNO1,['brak','brak','brak']])
+  g.udzielZdrowie('ola',{kategoria:'tetno',wersja:TETNO2})
+  assert.equal(g.zdrowie('ola').tetno.wersja,TETNO2,'nowy tekst to nowa zgoda')
+  assert.deepEqual(g.eksport('ola',{konto:'ola'}).zdrowie.map(({kategoria,stan,wersja})=>[kategoria,stan,wersja]),[['tetno','udzielona',TETNO2]])
+  assert.deepEqual(g.zdarzenia({podmiot:'ola',limit:5000}).filter(z=>z.typ.startsWith('zdrowie.')).map(z=>[z.typ,z.autor,z.org,z.dane.wersja]),[TETNO1,TETNO2].map(w=>['zdrowie.udzielona','ola',null,w]))
+  g.odtworz()
+  assert.equal(g.zdrowie('ola').tetno.wersja,TETNO2)
+})
+
+test('cofnięcie zgody na dane o zdrowiu: jeden rodzaj, razem z pokazywaniem go trenerom, od razu na otwartych stronach',()=>{
+  const g=swiat()
+  for(const kategoria of ['tetno','odczucia'])g.udzielZdrowie('ola',{kategoria,wersja:TETNO1})
+  g.udzielZgody('ola',{org:'studio',odbiorca:'tomek',zakresy:['treningi','tetno','odczucia'],tekst:'zgoda-v1'})
+  const rewizje=()=>['ola','tomek','ewa'].map(k=>g.kontekst(k).rewizja),przed=rewizje()
+  for(const kto of ['tomek','ewa'])assert.throws(()=>g.cofnijZdrowie(kto,{kategoria:'tetno',konto:'ola'}),kod(403),kto)
+  assert.throws(()=>g.cofnijZdrowie('ola',{kategoria:'plan'}),kod(400))
+  assert.throws(()=>g.cofnijZdrowie('ola',{kategoria:'tetno',powod:'x'}),kod(400))
+  assert.throws(()=>g.cofnijZdrowie('ola',{kategoria:'tetno',powod:'wniosek-osoby'}),kod(403),'osoba nie pisze wniosku do samej siebie')
+  assert.throws(()=>g.cofnijZdrowie(SYSTEM,{kategoria:'tetno',konto:'ola'}),kod(403),'serwer nie udaje decyzji osoby')
+  g.cofnijZdrowie('ola',{kategoria:'tetno'},'c1')
+  assert.equal(g.cofnijZdrowie('ola',{kategoria:'tetno'},'c1').powtorzenie,true)
+  assert.throws(()=>g.cofnijZdrowie('ola',{kategoria:'tetno'}),kod(409),'drugi raz nie ma czego cofać')
+  assert.deepEqual(Object.values(g.zdrowie('ola')).map(z=>[z.stan,z.wersja]),[['cofnieta',null],['udzielona',TETNO1],['brak',null]])
+  assert.deepEqual(['treningi','tetno','odczucia'].map(z=>czyta(g,z)),[true,false,true],'trener traci tylko ten jeden zakres')
+  assert.deepEqual(rewizje().map((r,i)=>r>przed[i]),[true,true,false],'otwarte strony osoby i trenera zamykają się')
+  assert.throws(()=>g.udzielZgody('ola',{org:'studio',odbiorca:'tomek',zakresy:['tetno'],tekst:'zgoda-v1'}),kod(409),'trenerowi nie da się pokazać czegoś, czego One nie przechowuje')
+  assert.deepEqual([g.cofnieciaZdrowia('ola','tetno'),g.cofnieciaZdrowia('ola','odczucia'),g.cofnieciaZdrowia('tomek','tetno')],[1,0,0])
+  g.odtworz()
+  assert.ok(g.sprawdz().ok)
+})
+
+test('po cofnięciu dane czekają na usunięcie, a nowa zgoda czeka, aż znikną',()=>{
+  const g=swiat(),czeka=(mapa=MAPA5)=>g.zdrowieDoWyczyszczenia(SYSTEM,{mapa}).map(c=>[c.konto,c.kategoria,c.nr])
+  g.udzielZdrowie('ola',{kategoria:'tetno',wersja:TETNO1})
+  assert.throws(()=>g.zdrowieDoWyczyszczenia('op',{mapa:MAPA5}),kod(403))
+  assert.deepEqual(czeka(),[])
+  g.cofnijZdrowie('ola',{kategoria:'tetno'})
+  assert.deepEqual(czeka(),[['ola','tetno',1]])
+  assert.throws(()=>g.udzielZdrowie('ola',{kategoria:'tetno',wersja:TETNO1}),kod(409),'nowe dane nie mogą wpaść w trwające usuwanie')
+  g.udzielZdrowie('ola',{kategoria:'zywienie',wersja:TETNO1})
+  const gotowe={konto:'ola',kategoria:'tetno',nr:1,mapa:MAPA5}
+  assert.throws(()=>g.odnotujWyczyszczenieZdrowia('ola',gotowe),kod(403))
+  for(const o of [{nr:2},{kategoria:'zywienie'},{konto:'tomek'}])assert.throws(()=>g.odnotujWyczyszczenieZdrowia(SYSTEM,{...gotowe,...o}),kod(409),JSON.stringify(o))
+  g.odnotujWyczyszczenieZdrowia(SYSTEM,gotowe)
+  assert.throws(()=>g.odnotujWyczyszczenieZdrowia(SYSTEM,gotowe),kod(409))
+  // Nowa mapa zna więcej miejsc, więc usuwanie powtarza się, ale nigdy u kogoś, kto w międzyczasie zgodził się od nowa.
+  assert.deepEqual([czeka(),czeka(MAPA5+1)],[[],[['ola','tetno',1]]])
+  g.udzielZdrowie('ola',{kategoria:'tetno',wersja:TETNO1})
+  assert.deepEqual([czeka(),czeka(MAPA5+1)],[[],[]])
+  // Dane bez zgody zostały po wydaniu, które o nią nie pytało. Odpowiedź „nie” też je usuwa.
+  g.cofnijZdrowie('tomek',{kategoria:'zywienie'})
+  g.cofnijZdrowie('ola',{kategoria:'tetno'})
+  assert.deepEqual(czeka(),[['tomek','zywienie',1],['ola','tetno',2]])
+  g.odtworz()
+  // Usunięte konto czyści się w całości, osobno nie trzeba.
+  g.usunKonto('ola',{konto:'ola',powod:'decyzja-uzytkownika'})
+  assert.deepEqual(czeka(),[['tomek','zywienie',1]])
+  assert.throws(()=>g.cofnijZdrowie(SYSTEM,{kategoria:'tetno',konto:'ola',powod:'wniosek-osoby'}),kod(404))
+  g.odtworz()
+  assert.ok(g.sprawdz().ok)
+})
+
+test('odtworzona kopia: serwer powtarza cofnięcie, którego ona nie zna, także kilka razy z rzędu',()=>{
+  const g=swiat()
+  g.udzielZdrowie('ola',{kategoria:'zywienie',wersja:TETNO1})
+  g.udzielZgody('ola',{org:'studio',odbiorca:'tomek',zakresy:['zywienie'],tekst:'zgoda-v1'})
+  for(const nr of [1,2]){
+    g.cofnijZdrowie(SYSTEM,{kategoria:'zywienie',konto:'ola',powod:'odtworzenie-kopii'})
+    assert.equal(g.cofnieciaZdrowia('ola','zywienie'),nr)
+  }
+  assert.deepEqual([g.zdrowie('ola').zywienie.stan,czyta(g,'zywienie')],['cofnieta',false])
+  assert.throws(()=>g.cofnijZdrowie(SYSTEM,{kategoria:'zywienie',konto:'ola',powod:'wniosek-osoby'}),kod(409),'wniosek nie ma już czego cofać')
+  assert.deepEqual(g.zdarzenia({podmiot:'ola',limit:5000}).filter(z=>z.typ==='zdrowie.cofnieta').map(z=>[z.autor,z.dane.nr,z.dane.powod]),[1,2].map(nr=>['system',nr,'odtworzenie-kopii']))
+  g.odtworz()
+  assert.ok(g.sprawdz().ok)
+})
+
+test('cofnąć zgodę na dane o zdrowiu wolno zawsze, a udzielić od nowa najwyżej po trzech cofnięciach na dobę',()=>{
+  let czas=t0
+  const g=genesis(':memory:',{zegar:()=>czas+=1000}),q={kategoria:'tetno',wersja:TETNO1},sprzatnij=nr=>g.odnotujWyczyszczenieZdrowia(SYSTEM,{konto:'ola',kategoria:'tetno',nr,mapa:MAPA5})
+  g.utworzKonto(SYSTEM,{id:'ola',nazwa:'Ola'})
+  for(const nr of [1,2,3]){g.udzielZdrowie('ola',q);g.cofnijZdrowie('ola',{kategoria:'tetno'});sprzatnij(nr)}
+  assert.throws(()=>g.udzielZdrowie('ola',q),kod(429))
+  g.udzielZdrowie('ola',{...q,kategoria:'odczucia'})
+  czas+=86400000
+  g.udzielZdrowie('ola',q)
+  g.cofnijZdrowie('ola',{kategoria:'tetno'})
+  assert.equal(g.zdrowie('ola').tetno.stan,'cofnieta')
 })

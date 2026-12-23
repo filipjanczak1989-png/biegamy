@@ -386,6 +386,7 @@ case $co in
   proba-odtworzenia) srodowisko "${1:-}"; odtworz proba;;
   odtworz) srodowisko "${1:-}"; odtworz;;
   usun) srodowisko "${1:-}"; case ${2:-} in *-*-*-*-*) p=konto-macierzyste;; *) p=decyzja-operatora;; esac; polecenie_one usun "$R$D/$S/bazy" "${2:-}" "$p";;
+  cofnij-zgode) srodowisko "${1:-}"; polecenie_one cofnij-zgode "$R$D/$S/bazy" "${2:-}" "${3:-}" >/dev/null && powiedz 'Zgoda cofnięta. Dane tego rodzaju znikają z One w ciągu minuty, a z kopii zaraz potem.';;
   operator) srodowisko "${1:-}"; polecenie_one operator "$R$D/$S/bazy" "${2:-}" ${3:+"$3"};;
   organizacje) srodowisko "${1:-}"; organizacje;;
   dopusc-fit) srodowisko "${1:-}"; polecenie_one dopusc-fit "$R$D/$S/bazy" "$S" "${2:-}" "${3:-decyzja operatora}" >/dev/null && powiedz 'Dopuszczona. Zawodnicy tej organizacji mogą zatwierdzać biegi z pliku.';;
@@ -423,6 +424,8 @@ Obsługa BiegaMy One. Środowisko to test albo beta.
   biegamy-one przywroc <środowisko> <konto>     oddaje dostęp zawieszonemu kontu
   biegamy-one usun <środowisko> <konto>         wniosek o usunięcie złożony poza aplikacją. Konto to numer One albo
                                                 identyfikator osoby, która usunęła już konto w BiegaMy.run
+  biegamy-one cofnij-zgode <śr.> <konto> <co>   pisemny wniosek osoby, która nie może się zalogować. Co: tetno, odczucia
+                                                albo zywienie. Usuwa te dane, konto zostaje
   biegamy-one zegarek <środowisko>              połączenie z intervals.icu
   biegamy-one przejscie <środowisko> <krok>     dane ze starego BiegaMy.run. Kroki po kolei:
                                                 rola, sprawdz, eksport, wczytaj, rozlicz, powrot, posprzataj.

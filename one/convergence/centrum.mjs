@@ -140,9 +140,9 @@ async function odnow(){
     komunikat.textContent='Sesja w BiegaMy.run została zamknięta. Zaloguj się ponownie.'
   }
 }
-function dokumenty(rodzic,poczatek){
+function dokumenty(rodzic,poczatek,lista=[['/regulamin','regulamin Bety',' i '],['/prywatnosc','politykę prywatności','.']]){
   const p=el(rodzic,'p',poczatek)
-  for(const [adres,nazwa,po] of [['/regulamin','regulamin Bety',' i '],['/prywatnosc','politykę prywatności','.']]){
+  for(const [adres,nazwa,po] of lista){
     Object.assign(el(p,'a',nazwa),{href:adres,target:'_blank',rel:'noopener'})
     p.append(po)
   }
@@ -167,6 +167,15 @@ function polaKonta(s,d){
     ostatniEmail=email.value.trim()
     haslo.value=kod.value=''
     return w
+  }
+}
+// Zmieniony tekst zgody albo dane sprzed pierwszego pytania. Osoba ma się o tym dowiedzieć, zanim na coś trafi.
+async function pytaniaOZdrowie(s){
+  const stany=Object.entries(ja.zdrowie),zmienione=stany.filter(([,v])=>v==='do-potwierdzenia').map(([k])=>k)
+  const dawne=stany.some(([,v])=>v==='brak')?(await wejscie({typ:'zdrowie'})).kategorie.filter(k=>k.stan==='brak'&&k.saDane).map(k=>k.kategoria):[]
+  for(const [lista,tekst] of [[zmienione,'Zmieniliśmy tekst zgody: '],[dawne,'One ma już Twoje dane, o które nie zdążyliśmy zapytać: ']])if(lista.length){
+    el(s,'p',tekst+lista.map(k=>nazwyZakresow[k].toLowerCase()).join(', ')+'.')
+    przycisk(s,'Zobacz i zdecyduj',async()=>{aktywna='Dane o zdrowiu'})
   }
 }
 async function otworzOne(){
@@ -234,6 +243,7 @@ async function polaczZegarek(ujawnienie){
 }
 const zakresyModeracji={zdjecia:'Tylko zdjęcia',wszystko:'Zdjęcia i zgłoszenia'}
 const nazwyZdarzen={'konto.utworzone':'utworzono profil','konto.zmienione':'zmieniono nazwę','konto.zawieszone':'zawieszono konto','konto.przywrocone':'przywrócono konto','konto.powiazane':'powiązano z logowaniem','dokument.przyjety':'przyjęto regulamin',
+  'zdrowie.udzielona':'udzielono zgody na dane o zdrowiu','zdrowie.cofnieta':'cofnięto zgodę na dane o zdrowiu','zdrowie.wyczyszczone':'usunięto dane o zdrowiu',
   'zaproszenie.wyslane':'wysłano zaproszenie','zaproszenie.przyjete':'przyjęto zaproszenie','zaproszenie.odrzucone':'odrzucono zaproszenie','zaproszenie.cofniete':'cofnięto zaproszenie',
   'moderator.wyznaczony':'wyznaczono do moderacji','moderator.odwolany':'zakończono moderację','czlonkostwo.nadane':'nadano rolę','czlonkostwo.odebrane':'odebrano rolę',
   'relacja.utworzona':'rozpoczęto współpracę z trenerem','relacja.zakonczona':'zakończono współpracę z trenerem','zgoda.udzielona':'udzielono zgody','zgoda.cofnieta':'cofnięto zgodę'}
@@ -254,7 +264,7 @@ function czytelna(k){
       const lista=h(r,'dl')
       for(const [n,x] of Object.entries(v)){h(lista,'dt',nazwyPol[n]??n.replaceAll('_',' '));wartosc(h(lista,'dd'),x,n)}
     }else if(pole==='zdarzenie')h(r,'span',nazwyZdarzen[v]??v)
-    else if(pole==='zakres')h(r,'span',zakresyModeracji[v]??v)
+    else if(pole==='zakres'||pole==='kategoria')h(r,'span',zakresyModeracji[v]??nazwyZakresow[v]??v)
     else if(pole==='jpeg_base64'&&typeof v==='string')h(r,'img').src='data:image/jpeg;base64,'+v
     else h(r,'span',v===null?'brak':typeof v==='number'&&v>1e12&&v<1e13?kiedy(v):v===true?'tak':v===false?'nie':String(v))
   }
@@ -295,7 +305,8 @@ async function logowanie(){
         throw Object.assign(Error(e.kod===409?'Nie można utworzyć profilu: istnieje już i jest zablokowany albo w Becie zabrakło miejsc. Napisz do obsługi.':'Minęło za dużo czasu. Zaloguj się jeszcze raz.'),{kod:e.kod})
       }
       if(location.hash)history.replaceState(null,'',location.pathname)
-      return 'Profil One gotowy.'
+      aktywna=PO_REGULAMINIE
+      return 'Profil One gotowy. Zostały trzy pytania o dane o zdrowiu. Możesz je pominąć.'
     })
     przycisk(s,'Wróć do logowania',async()=>{pierwsze=null;await zamknijKonto()},'drugi')
     return
@@ -342,9 +353,13 @@ async function logowanie(){
     przycisk(s,'Wejdź kodem',async()=>zapamietaj(await surowe('wejscie',{typ:'zaloguj',dostawca:'operator',dowod:konto.value.trim()+':'+kod.value.trim()})),'drugi')
   }
 }
+// Zakładka, która otwiera się raz, zaraz po przyjęciu regulaminu. Na pytania wolno nie odpowiedzieć. Potem przypomina o nich dopiero ekran,
+// który tych danych potrzebuje.
+const PO_REGULAMINIE='Dane o zdrowiu'
 const sekcje={
   async Konto(s){
     el(s,'h2',ja.nazwa)
+    if(ja.zdrowie)await pytaniaOZdrowie(s)
     el(s,'p','Konto '+ja.konto+(ja.laboratoryjna?' · sesja laboratoryjna':''),'cichy')
     el(s,'p','Ten numer podaj trenerowi albo klubowi, żeby mogli Cię zaprosić.','cichy')
     if(dawna.get(kontekst?.org)?.czeka)(await import('/historia.mjs')).pytanie(s,{one,el,przycisk})
@@ -387,6 +402,45 @@ const sekcje={
     el(s,'p','Kod chroni dane innych osób także wtedy, gdy ktoś pozna Twoje hasło. Działa też przy logowaniu do BiegaMy.run.','cichy')
     const panel=el(s,'div','','mfa'),pytaj=t=>Promise.resolve(confirm(t))
     await M.panelBezpieczenstwa(panel,sb,{potwierdz:pytaj,komunikat:t=>{komunikat.textContent=t}}).odswiez()
+  },
+  // Trzy osobne decyzje. Nic nie jest zaznaczone z góry, a dalej można iść bez żadnej z nich.
+  async 'Dane o zdrowiu'(s){
+    const z=await wejscie({typ:'zdrowie'}),[wstep,...reszta]=z.wspolne,potem='Tego nie da się odwrócić. Jeśli chcesz je zachować, najpierw pobierz kopię w zakładce Moje dane.'
+    el(s,'h2','Dane o zdrowiu')
+    el(s,'p',wstep)
+    const zasady=el(s,'ul')
+    for(const t of reszta)el(zasady,'li',t)
+    dokumenty(s,'Cały tekst: ',[['/zdrowie','zgody na dane o zdrowiu',' i '],['/prywatnosc','polityka prywatności','.']]).className='cichy'
+    // Kto nie chce się na nic zgadzać, nie musi przewijać przez trzy pytania.
+    if(z.kategorie.every(k=>k.stan==='brak'&&!k.saDane))przycisk(s,'Pomiń, dalej bez zgód',async()=>{aktywna='Konto'},'drugi')
+    for(const k of z.kategorie){
+      const r=el(widok,'section'),jest=['udzielona','do-potwierdzenia'].includes(k.stan),nazwa=nazwyZakresow[k.kategoria]
+      el(r,'h2',k.nazwa)
+      el(r,'span',{brak:'nie ma zgody',udzielona:'zgoda od '+kiedy(k.kiedy),'do-potwierdzenia':'czeka na Twoją decyzję',cofnieta:'zgoda cofnięta '+kiedy(k.kiedy)}[k.stan],'znak '+({udzielona:'tak','do-potwierdzenia':'nowa'}[k.stan]??'nie'))
+      if(k.stan==='do-potwierdzenia')el(r,'p','Zmieniliśmy ten tekst. Dopóki nie zdecydujesz, nic nowego nie zapisujemy, a trener tych danych nie widzi.')
+      if(!jest&&k.saDane)el(r,'p','One ma już takie dane, zapisane, zanim zapytaliśmy Cię o zgodę. Dopóki nie zdecydujesz, nic nowego nie dopisujemy, a trener ich nie widzi.')
+      el(r,'p',k.oswiadczenie)
+      const punkty=el(r,'ul')
+      for(const t of k.punkty)el(punkty,'li',t)
+      if(k.stan!=='udzielona'&&ja.regulamin!==false)przycisk(r,'Zgadzam się: '+nazwa,async()=>{
+        try{await wejscie({typ:'udzielZdrowie',kategoria:k.kategoria,wersja:k.wersja,klucz:klucz()})}
+        catch(e){throw e.kod===409?Object.assign(Error('Nie zapisano zgody: jej tekst właśnie się zmienił albo trwa jeszcze usuwanie poprzednich danych. Odśwież stronę i spróbuj ponownie.'),{kod:409}):e}
+        return 'Zapisano zgodę: '+nazwa+'.'
+      })
+      if(!jest&&!k.saDane)continue
+      // Usuwania nie da się cofnąć, więc jedno kliknięcie to za mało.
+      const pewne=el(r,'details'),bez=jest?'Cofnij zgodę: '+nazwa:'Nie zgadzam się: '+nazwa
+      el(pewne,'summary',bez)
+      el(pewne,'p','Usuniemy z One wszystkie dane tego rodzaju, a zaraz potem także z kopii zapasowych. '+potem)
+      przycisk(pewne,'Usuń te dane: '+nazwa,async()=>{
+        const w=await wejscie({typ:'cofnijZdrowie',kategoria:k.kategoria,klucz:klucz()})
+        sesjeOne.clear()
+        return w.gotowe?'Usunęliśmy te dane z One: '+nazwa+'. Z kopii zapasowych znikną za chwilę.':'Zgoda cofnięta. Usuwanie danych dokończy się automatycznie.'
+      },'grozny')
+    }
+    const d=el(widok,'section')
+    przycisk(d,'Dalej',async()=>{aktywna='Konto'})
+    if(kontekst)przycisk(d,'Otwórz One',otworzOne,'drugi')
   },
   async 'Moje dane'(s){
     const m=await wejscie({typ:'mojeDane'})
@@ -433,8 +487,8 @@ const sekcje={
         srodowisko=await surowe('wejscie',{typ:'dostawcy'})
         throw Object.assign(Error(bledy[428]),{kod:428})
       }
-      aktywna='Konto'
-      return 'Dziękujemy. Możesz otworzyć One.'
+      aktywna=PO_REGULAMINIE
+      return 'Dziękujemy. Zostały trzy pytania o dane o zdrowiu. Możesz je pominąć.'
     })
     przycisk(s,'Wyloguj',wyloguj,'drugi')
   },
@@ -594,11 +648,14 @@ const sekcje={
     for(const t of z.trenerzy){
       el(s,'h3',t.nazwa)
       for(const zakres of z.zakresy){
-        const w=el(s,'div','','wiersz'),tak=t.zakresy[zakres]
+        const w=el(s,'div','','wiersz'),tak=t.zakresy[zakres],bezDanych=(z.zdrowie?.[zakres]??'udzielona')!=='udzielona'
         el(w,'span',nazwyZakresow[zakres])
-        el(w,'span',tak?'udzielona':'brak','znak '+(tak?'tak':'nie'))
+        el(w,'span',bezDanych&&tak?'wstrzymana':tak?'udzielona':'brak','znak '+(tak&&!bezDanych?'tak':'nie'))
+        // Trener nie zobaczy czegoś, czego One bez zgody osoby nie przechowuje. Najpierw więc tamta decyzja.
+        if(bezDanych&&!tak){przycisk(w,'Najpierw zgoda na zapisywanie: '+nazwyZakresow[zakres],async()=>{aktywna='Dane o zdrowiu'},'drugi');continue}
         przycisk(w,(tak?'Cofnij: ':'Udziel: ')+nazwyZakresow[zakres],async()=>{
           await gen({typ:tak?'cofnij':'udziel',odbiorca:t.konto,zakresy:[zakres],klucz:klucz()})
+            .catch(e=>{throw e.kod===428?Object.assign(Error('Najpierw zdecyduj, czy One może zapisywać te dane, w zakładce Dane o zdrowiu.'),{kod:428}):e})
           return tak?'Cofnięto zgodę.':'Udzielono zgody.'
         },tak?'grozny':'')
       }
@@ -705,7 +762,7 @@ const sekcje={
   }
 }
 function dostepne(){
-  const lista=['Konto','Zaproszenia','Nowa organizacja','Moje dane',...(kontoweLogowanie()&&(ja.wzmocnione||rolaZKodem())?['Kod z aplikacji']:[])]
+  const lista=['Konto','Zaproszenia','Nowa organizacja',...(ja.zdrowie?['Dane o zdrowiu']:[]),'Moje dane',...(kontoweLogowanie()&&(ja.wzmocnione||rolaZKodem())?['Kod z aplikacji']:[])]
   if(!kontekst)return lista
   lista.push('Organizacja')
   if(zarzadza())lista.push('Członkowie','Zaproszenia organizacji','Relacje','Moderatorzy')
@@ -715,6 +772,8 @@ function dostepne(){
   lista.push('Historia','Powiadomienia')
   return lista
 }
+// Kto nie zgadza się na nowy regulamin, nadal decyduje o swoich danych: pobierze je, cofnie zgodę albo usunie konto.
+const bezZgodyNaRegulamin=()=>['Regulamin',...(Object.values(ja.zdrowie??{}).some(v=>['udzielona','do-potwierdzenia'].includes(v))?['Dane o zdrowiu']:[]),'Moje dane']
 async function rysuj(){
   widok.replaceChildren()
   if(!zeton)return logowanie()
@@ -723,7 +782,7 @@ async function rysuj(){
   const bezRegulaminu=ja.regulamin===false
   if(bezRegulaminu){
     kontekst=null
-    if(aktywna!=='Moje dane')aktywna='Regulamin'
+    if(!bezZgodyNaRegulamin().includes(aktywna))aktywna='Regulamin'
   }
   // Aktywny kontekst musi nadal istnieć w Genesis. Inaczej wybieramy pierwszą rolę albo żaden.
   else if(!kontekst||!ja.role.some(r=>r.org===kontekst.org&&r.rola===kontekst.rola)){
@@ -733,7 +792,7 @@ async function rysuj(){
   const org=kontekst&&ja.role.find(r=>r.org===kontekst.org)
   kto.textContent=ja.nazwa+(kontekst?' · '+nazwyRol[kontekst.rola]+' · '+org.nazwa:' · bez organizacji')
   await sprawdzDawna()
-  const lista=bezRegulaminu?['Regulamin','Moje dane']:dostepne()
+  const lista=bezRegulaminu?bezZgodyNaRegulamin():dostepne()
   if(!lista.includes(aktywna))aktywna='Konto'
   zakladki.replaceChildren()
   for(const n of lista){
@@ -744,8 +803,10 @@ async function rysuj(){
 }
 async function start(){
   // Strona One po przeładowaniu odsyła tutaj po nową sesję i wraca do tej samej roli. Link „Moje konto” też zachowuje rolę.
-  const doOne=location.hash==='#one',zOne=doOne||location.hash==='#konto'
+  // Z ekranu One, który potrzebuje zgody na dane o zdrowiu, link prowadzi od razu do tych pytań.
+  const doOne=location.hash==='#one',oZdrowie=location.hash==='#zdrowie',zOne=doOne||oZdrowie||location.hash==='#konto'
   if(zOne)history.replaceState(null,'',location.pathname)
+  if(oZdrowie)aktywna='Dane o zdrowiu'
   await wznow()
   if(zOne)try{kontekst=JSON.parse(sessionStorage.getItem('one-rola'))}catch{}
   await rysuj()

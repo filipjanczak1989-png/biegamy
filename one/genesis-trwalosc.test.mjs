@@ -168,12 +168,12 @@ test('obca lub nowsza baza nie jest otwierana ani modyfikowana',t=>{
   rmSync(plik)
   genesis(plik).zamknij()
   const nowsza=new DatabaseSync(plik)
-  nowsza.exec('PRAGMA user_version=8')
+  nowsza.exec('PRAGMA user_version=9')
   nowsza.close()
   assert.throws(()=>genesis(plik),kod(503))
 })
 
-test('bazy zapisane starszym kodem są podnoszone do wersji 7: dziennik nietknięty, nikt nie dostaje dostępu',t=>{
+test('bazy zapisane starszym kodem są podnoszone do wersji 8: dziennik nietknięty, nikt nie dostaje dostępu',t=>{
   for(const [wersja,usun] of [[1,['g_decyzje','g_zaproszenia','g_powiazania','g_dopuszczenia']],[2,['g_zaproszenia','g_powiazania','g_dopuszczenia']],[3,['g_dopuszczenia']],[4,[]]]){
     const plik=katalog(t),db=new DatabaseSync(plik)
     for(const sql of BAZA_V4)db.exec(sql)
@@ -206,14 +206,15 @@ test('bazy zapisane starszym kodem są podnoszone do wersji 7: dziennik nietkni�
     if(wersja===4)h.odtworz()
     h.zamknij()
     const v=new DatabaseSync(plik)
-    assert.equal(v.prepare('PRAGMA user_version').get().user_version,7)
+    assert.equal(v.prepare('PRAGMA user_version').get().user_version,8)
     assert.deepEqual(v.prepare('SELECT * FROM g_zdarzenia WHERE nr<=? ORDER BY nr').all(przed.length),przed,'stare wpisy bez zmian co do bajtu')
     v.close()
   }
 })
 
-// Wersja 5 to baza sprzed zaproszeń do Bety, a 6 sprzed przyjmowania regulaminu: te same, tylko bez jednej albo dwóch tabel.
-for(const [wersja,bez] of [[5,'DROP TABLE g_wstepy; DROP TABLE g_dokumenty'],[6,'DROP TABLE g_dokumenty']])test('baza w wersji '+wersja+' dostaje puste nowe tabele, a konta, usunięcia i dziennik zostają bez zmian',t=>{
+// Wersja 5 to baza sprzed zaproszeń do Bety, 6 sprzed przyjmowania regulaminu, a 7 sprzed zgód na dane o zdrowiu: te same, tylko bez kilku tabel.
+const ZDROWIE='DROP TABLE g_zdrowie; DROP TABLE g_zdrowie_cofniecia'
+for(const [wersja,bez] of [[5,'DROP TABLE g_wstepy; DROP TABLE g_dokumenty; '+ZDROWIE],[6,'DROP TABLE g_dokumenty; '+ZDROWIE],[7,ZDROWIE]])test('baza w wersji '+wersja+' dostaje puste nowe tabele, a konta, usunięcia i dziennik zostają bez zmian',t=>{
   const plik=katalog(t),g=zasiej(plik)
   g.utworzKonto(SYSTEM,{id:'znika',nazwa:'Znika'})
   g.usunKonto(SYSTEM,{konto:'znika',powod:'decyzja-operatora'})
@@ -223,7 +224,7 @@ for(const [wersja,bez] of [[5,'DROP TABLE g_wstepy; DROP TABLE g_dokumenty'],[6,
   const tabele=['g_zdarzenia','g_tresci','g_konta','g_usuniecia','g_moderatorzy','g_zgody'],odczyt=()=>tabele.map(n=>db.prepare('SELECT * FROM '+n+' ORDER BY 1,2').all()),przed=odczyt()
   const h=genesis(plik,{zegar:()=>t0+86400000})
   assert.deepEqual(odczyt(),przed)
-  assert.deepEqual([h.wstepy(SYSTEM).czekaja,h.przyjety('b2','regulamin')],[0,null])
+  assert.deepEqual([h.wstepy(SYSTEM).czekaja,h.przyjety('b2','regulamin'),Object.values(h.zdrowie('b2')).map(z=>z.stan)],[0,null,['brak','brak','brak']])
   h.odtworz()
   assert.ok(h.sprawdz().ok)
   h.zamknij()
