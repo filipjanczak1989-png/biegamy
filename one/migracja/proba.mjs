@@ -29,7 +29,8 @@ export async function proba({osob=20,teraz=Date.now()-3*DOBA,pisz=()=>{}}={}){
   const eksportuj=ms=>{const katalog=join(dir,'paczka-'+(++nr));eksport({polaczenie:pg.polaczenie,katalog,zegar:()=>ms});return {katalog,paczka:czytajPaczke(katalog)}}
   const sql=(katalog,plik,q,...a)=>{const db=new DatabaseSync(plikiW(katalog)[plik],{readOnly:true});try{return db.prepare(q).all(...a)}finally{db.close()}}
   const zgodne=(paczka,katalog,fala)=>{const r=rozlicz({paczka,katalog,fala});assert.ok(r.ok,opis(r));return r}
-  const dopisz=(id,kto,km,kiedy)=>pg.zapytaj(`insert into public.training_logs(id,athlete_id,training_type,distance_km,duration,logged_at,created_at,source) values('${uid(id)}','${ath(kto)}','Spokojny',${km},'50:00','${new Date(kiedy).toISOString()}','${new Date(kiedy).toISOString()}','manual')`)
+  const dopisz=(id,kto,km,kiedy,zegarek=false)=>pg.zapytaj(`insert into public.training_logs(id,athlete_id,training_type,distance_km,duration,logged_at,created_at,source,external_source,external_id,external_type)
+    values('${uid(id)}','${ath(kto)}','Spokojny',${km},'50:00','${new Date(kiedy).toISOString()}','${new Date(kiedy+(zegarek?70*MIN:0)).toISOString()}',${zegarek?`'intervals','intervals','i${id}','Run'`:"'manual',null,null,null"})`)
   const sumaKm=async kto=>pg.zapytaj(`select suma from public.suma_biegowa('${ath(kto)}','-infinity','infinity')`)[0]?.suma??0
   const bazy=join(dir,'one'),kopie=join(dir,'kopie'),wlasciciel=ath('trener')
   let A,r,koniec=null
@@ -92,14 +93,18 @@ export async function proba({osob=20,teraz=Date.now()-3*DOBA,pisz=()=>{}}={}){
       assert.equal(w.dziennik.zapisane,1)
       zgodne(B.paczka,bazy)
     })
-    await krok('licznik akcji: bieg z One dochodzi raz, a ten, który stara baza zna z zegarka, wcale',async()=>{
+    await krok('licznik akcji: bieg z One dochodzi raz, ten, który stara baza zna z zegarka, wcale, a podobny wpis z ręki czeka na zawodnika',async()=>{
       const czas=teraz+DOBA+5*MIN,naLiczniku=()=>Number(pg.zapytaj("select public.akcja_km_okna(id,start,(now() at time zone 'Europe/Warsaw')::date) km from public.akcje where slug='dla-fabianka'")[0].km)
       const o=otworzOne(bazy,{zegar:()=>czas}),id=o.p.otworz(ala,'biegamy','zawodnik')
       try{for(const [nr,ile,metry,s] of [['licznik-1',3,6130,2100],['licznik-2',9,8800,3000]])o.uslugi.importy.telefon(o.p,id,{id:nr,utc:czas-ile*3600000,strefa:'Europe/Warsaw',metry,czas:s,ruch:s})}
       finally{o.p.zamknij(id);o.zamknij()}
       dopisz(790002,'ala',8.8,czas-9*3600000)
+      const zReki=licznik({paczka:eksportuj(czas).paczka,katalog:bazy,zegar:()=>czas}).raport
+      assert.deepEqual([zReki.dopisane,zReki.juzLiczone,zReki.doDecyzji.podobne.length,zReki.czekaKm],[1,0,1,8.8])
+      pg.zapytaj(`delete from public.training_logs where id='${uid(790002)}'`)
+      dopisz(790002,'ala',8.8,czas-9*3600000,true)
       const przed=naLiczniku(),L=eksportuj(czas+MIN),{sql:plik,raport}=licznik({paczka:L.paczka,katalog:bazy,zegar:()=>czas+MIN})
-      assert.deepEqual([raport.dopisane,raport.juzLiczone],[1,1])
+      assert.deepEqual([raport.dopisane,raport.juzLiczone,raport.doDecyzji.podobne.length],[1,1,0])
       pg.zapytaj(plik)
       const po=naLiczniku()
       assert.equal(Math.round((po-przed)*100),613)
