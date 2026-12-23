@@ -11,6 +11,8 @@ export function nadzor({zegar=Date.now,commit,katalog,kopie,zalegle,klucze,dzien
   const petla=monitorEventLoopDelay({resolution:20})
   petla.enable()
   const od=zegar()
+  // Czas pięciu ostatnich pytań spoza tego komputera, bez adresów.
+  const zZewnatrz=[]
   function sprawdz(){
     const teraz=zegar(),uwagi=[],pytaj=(nazwa,fn)=>{try{const w=fn();if(w)uwagi.push(w)}catch{uwagi.push(nazwa+': nie da się sprawdzić')}}
     const s={commit,od,uwagi}
@@ -48,6 +50,8 @@ export function nadzor({zegar=Date.now,commit,katalog,kopie,zalegle,klucze,dzien
       s.wolne=Math.round(d.bavail/d.blocks*1000)/1000
       return s.wolne<p.miejsce?'kończy się miejsce na dysku':null
     })
+    // Pojedyncze wejście to jeszcze nie monitoring. Pięć pytań w godzinę już tak.
+    s.monitoring=zZewnatrz.length===5&&teraz-zZewnatrz[0]<H
     s.opoznienie=Math.round(petla.percentile(99)/1e6)
     if(s.opoznienie>p.opoznienie)uwagi.push('serwer odpowiada z opóźnieniem')
     petla.reset()
@@ -58,6 +62,8 @@ export function nadzor({zegar=Date.now,commit,katalog,kopie,zalegle,klucze,dzien
   const serwer=http.createServer((req,res)=>{
     const lokalny=['127.0.0.1','localhost'].includes((req.headers.host??'').split(':')[0])&&!req.headers['x-forwarded-for']
     if(req.method!=='GET'||req.url!=='/zdrowie'&&!(req.url==='/szczegoly'&&lokalny))return res.writeHead(404).end()
+    const skad=req.headers['x-forwarded-for']
+    if(skad&&!/^(127\.|::1$)/.test(skad)&&zZewnatrz.push(zegar())>5)zZewnatrz.shift()
     const s=sprawdz()
     res.writeHead(s.stan==='ok'?200:503,{'content-type':'application/json','cache-control':'no-store'})
     res.end(JSON.stringify(req.url==='/szczegoly'?s:{stan:s.stan}))

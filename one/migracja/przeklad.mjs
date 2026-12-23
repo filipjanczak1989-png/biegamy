@@ -406,7 +406,7 @@ export function przeklad(paczka,{teraz=Date.parse(paczka.manifest.wykonano),godz
     if(!ok)continue
     akcje.set(a.id,a)
     const koniec=data(a.koniec)
-    wydarzenia.push({rodzaj:'akcja',id:a.id,dzien:data(a.start),dane:zwiezle({nazwa:napis(a.nazwa),od:data(a.start),do:koniec,metry:wymiar(sumy.get(a.id)),cel:wymiar(a.cel_km)||null,stan:koniec&&koniec<dzis?'zakończona':data(a.start)>dzis?'przed startem':'trwa',
+    wydarzenia.push({rodzaj:'akcja',id:a.id,dzien:data(a.start),dane:zwiezle({nazwa:napis(a.nazwa),skrot:napis(a.slug),od:data(a.start),do:koniec,metry:wymiar(sumy.get(a.id)),cel:wymiar(a.cel_km)||null,stan:koniec&&koniec<dzis?'zakończona':data(a.start)>dzis?'przed startem':'trwa',
       naDzien:dzis,wyprawa:napis(a.wyprawa_cel_nazwa),progi:(progi.get(a.id)??[]).filter(p=>ms(p.przekroczony_at)).map(p=>({metry:wymiar(p.prog_km),kiedy:ms(p.przekroczony_at)})).sort((x,y)=>x.metry-y.metry),
       biegi:(biegiAkcji.get(a.slug)??[]).map(b=>zwiezle({nazwa:napis(b.nazwa),od:data(b.dzien_od),do:data(b.dzien_do),dystanse:b.dystanse_km??null,stan:napis(b.status)}))})})
   }

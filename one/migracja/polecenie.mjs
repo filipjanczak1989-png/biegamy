@@ -1,17 +1,19 @@
 // Przejście z BiegaMy.run do One: node one/migracja/polecenie.mjs <polecenie> ...
 // Połączenie ze starą bazą podają zmienne PGHOST, PGPORT, PGUSER, PGPASSWORD, PGDATABASE i PGSSLMODE. Hasło nigdy nie jest argumentem.
 import {existsSync,readFileSync,writeFileSync} from 'node:fs'
+import {join} from 'node:path'
 import {DatabaseSync} from 'node:sqlite'
 import {plikiW,przedStartem,zrobKopie} from '../hosting/kopie.mjs'
 import {kluczKopii} from '../hosting/usuniecia.mjs'
 import {licznik} from './licznik.mjs'
+import {KUBELKI,otworzObrazy,spakujObrazy} from './obrazy.mjs'
 import {czytajPaczke,eksport,rolaEksportu,sprawdzPaczke,sprawdzZrodlo} from './paczka.mjs'
 import {powrot} from './powrot.mjs'
 import {opis,rozlicz} from './rozliczenie.mjs'
 import {wczytaj} from './wczytaj.mjs'
 
 const UUID=/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/,argumenty=process.argv.slice(2),opcje={}
-for(let i;(i=argumenty.findIndex(a=>/^--(wlasciciel|fala|osob|akcja)$/.test(a)))>=0;){const [n,v]=argumenty.splice(i,2);opcje[n.slice(2)]=v??''}
+for(let i;(i=argumenty.findIndex(a=>/^--(wlasciciel|fala|osob|akcja|obrazy)$/.test(a)))>=0;){const [n,v]=argumenty.splice(i,2);opcje[n.slice(2)]=v??''}
 const klucz=process.env.BIEGAMY_ONE_KLUCZ_KOPII?kluczKopii(process.env.BIEGAMY_ONE_KLUCZ_KOPII):null
 const polaczenie=()=>{
   const p=Object.fromEntries(Object.entries(process.env).filter(([k])=>/^PG[A-Z]+$/.test(k)))
@@ -32,14 +34,20 @@ const polecenia={
   }},
   eksport:{uzycie:'<pusty katalog>',opis:'paczka z jednej migawki starej bazy, tylko do odczytu',fn(katalog){const m=eksport({polaczenie:polaczenie(),katalog});return 'Paczka gotowa, suma '+m.suma}},
   paczka:{uzycie:'<paczka>',opis:'kontrola sum paczki',fn(katalog){const w=sprawdzPaczke(katalog);return wynik(w.ok,w.ok?'Paczka cała, suma '+w.suma+(w.manifest.syntetyczna?', dane syntetyczne':', PRAWDZIWE dane'):'Paczka uszkodzona: '+w.powod)}},
-  wczytaj:{uzycie:'<paczka> <bazy One> <kopie> [--wlasciciel <profil>] [--fala <plik>]',opis:'dopisuje do One tylko różnice i od razu je rozlicza',async fn(skad,bazy,kopie){
+  obrazy:{uzycie:'<paczka> <katalog z pobranymi plikami> <nowy katalog>',opis:'wybiera zatwierdzone zdjęcia przy wpisach i awatary osób z paczki',fn(skad,pobrane,cel){
+    for(const k of Object.values(KUBELKI))if(!existsSync(join(pobrane,k)))throw Error('Brak katalogu '+k+' w '+pobrane)
+    const w=spakujObrazy({paczka:czytajPaczke(skad),pobrane,cel})
+    return wynik(!w.brakZdjec,'Zdjęcia przy wpisach '+w.zdjecia+', awatary '+w.awatary+(w.odrzucone?', nieużyte pliki (nie JPEG albo ponad 1 MiB) '+w.odrzucone:'')+(w.brakZdjec?'\nBrakuje plików zatwierdzonych zdjęć: '+w.brakZdjec+'. Pobierz je jeszcze raz.':''))
+  }},
+  wczytaj:{uzycie:'<paczka> <bazy One> <kopie> [--wlasciciel <profil>] [--fala <plik>] [--obrazy <katalog>]',opis:'dopisuje do One tylko różnice i od razu je rozlicza',async fn(skad,bazy,kopie){
     const paczka=czytajPaczke(skad),lista=fala()
     // Najpierw rejestr usunięć, potem kopia tego, co już jest. Kto usunął konto w One, nie wraca z paczki.
     przedStartem({katalog:bazy,kopie,klucz})
     const kopia=ludzie(bazy)?zrobKopie({pliki:plikiW(bazy),cel:kopie,powod:'przed-przejsciem',klucz}).nazwa:null
-    const w=await wczytaj({paczka,katalog:bazy,wlasciciel:opcje.wlasciciel===undefined?null:profil(opcje.wlasciciel),fala:lista,zglos:t=>console.error(t)})
+    const w=await wczytaj({paczka,katalog:bazy,wlasciciel:opcje.wlasciciel===undefined?null:profil(opcje.wlasciciel),fala:lista,odczytajMedia:opcje.obrazy===undefined?undefined:otworzObrazy(opcje.obrazy),zglos:t=>console.error(t)})
     const r=rozlicz({paczka,katalog:bazy,fala:lista&&new Set(lista)})
     return wynik(r.ok,(kopia?'Kopia sprzed wczytania: '+kopia+'\n':'')+'Nowe osoby '+w.osoby.nowe+', biegi w dziennikach '+w.dziennik.zapisane+', czeka na decyzję o trenerze '+w.osoby.czekaNaDecyzje+
+      (opcje.obrazy===undefined?'':'\nZdjęcia przy wpisach '+w.uwagi.obrazy.zdjecia+', awatary do oceny moderatora '+w.uwagi.obrazy.awatary+(w.uwagi.obrazy.brakZdjecia+w.uwagi.obrazy.pominiete?', bez pliku albo nieczytelne '+(w.uwagi.obrazy.brakZdjecia+w.uwagi.obrazy.pominiete):''))+
       (w.ksiega.zniknely.length?'\nW starej aplikacji skasowano od poprzedniego razu: '+w.ksiega.zniknely.length+'. W One nic nie znika samo.':'')+'\n'+opis(r))
   }},
   rozlicz:{uzycie:'<paczka> <bazy One>',opis:'porównuje paczkę z One, niczego nie zapisuje',fn(skad,bazy){const lista=fala(),r=rozlicz({paczka:czytajPaczke(skad),katalog:bazy,fala:lista&&new Set(lista)});return wynik(r.ok,opis(r))}},

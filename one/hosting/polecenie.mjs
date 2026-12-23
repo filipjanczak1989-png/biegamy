@@ -65,6 +65,12 @@ const polecenia={
   // Kto jest na tym serwerze i komu wolno zatwierdzać biegi z pliku. Bez nazwisk.
   organizacje:{uzycie:'<bazy>',fn:bazy=>zGenesis(bazy,g=>g.spis(SYSTEM).organizacje.map(id=>g.organizacja(id)).filter(o=>o.stan==='aktywna').map(({id,nazwa})=>({id,nazwa,
     osoby:new Set(g.czlonkowie(SYSTEM,id).map(c=>c.konto)).size,fit:g.dopuszczenia(SYSTEM,id).find(d=>d.bramka===BRAMKA_FIT&&d.stan==='aktywne')?.tryb??null})))},
+  // Same liczby, dla listy gotowości. zgloszenia: ile osób w tej samej organizacji może rozpatrzyć zgłoszenie, bo odwołanie ocenia ktoś inny.
+  ludzie:{uzycie:'<bazy>',fn:bazy=>zGenesis(bazy,g=>{
+    const org=g.spis(SYSTEM).organizacje.filter(id=>g.organizacja(id).stan==='aktywna')
+    return {operatorzy:g.czlonkowie(SYSTEM,PLATFORMA).filter(c=>c.rola==='operator').length,organizacje:org.length,
+      zgloszenia:Math.max(0,...org.map(id=>g.moderatorzy(SYSTEM,id).filter(m=>m.zakres==='wszystko').length)),...g.wstepy(SYSTEM)}
+  })},
   // Decyzja operatora: zawodnicy tej jednej organizacji mogą zatwierdzać biegi z pliku. Działa od razu, przy pracującym serwerze.
   'dopusc-fit':{uzycie:'<bazy> <test|beta> <organizacja> <powód>',fn(bazy,srodowisko,org,powod){
     if(!['test','beta'].includes(srodowisko))throw Error('Podaj środowisko: test albo beta')

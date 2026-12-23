@@ -1,3 +1,4 @@
+import {existsSync} from 'node:fs'
 import {wymagaj} from '../genesis/zdarzenia.mjs'
 
 // Historia z BiegaMy.run w One. Zapisuje ją wyłącznie narzędzie przejścia, a osoba ją czyta. Trener nie ma tu dostępu.
@@ -8,6 +9,8 @@ import {wymagaj} from '../genesis/zdarzenia.mjs'
 export const RODZAJE_DAWNYCH=Object.freeze({trening:'Treningi',plan:'Plany',wynik:'Wyniki',start:'Biegi akcji',zapis:'Zapisy na zawody',cel:'Cele startowe',rekord:'Rekordy życiowe',akcja:'Akcje charytatywne',
   odznaka:'Dawne odznaki',brawa:'Brawa',wiadomosc:'Rozmowa z trenerem',rozmowa:'Wiadomości',komentarz:'Komentarze pod treningami',pojedynek:'Pojedynki',cykl:'Plany z generatora',szablon:'Szablony trenera',zegarek:'Zegarek'})
 const STRONA=30,PARTIA=250,ZAWODOW=100
+// Strona akcji należy do starej aplikacji i zostaje pod biegamy.run także po przejściu. Tylko tam licznik jest żywy.
+const stronaAkcji=skrot=>/^[a-z0-9-]{2,40}$/.test(skrot??'')&&existsSync(new URL('../../'+skrot+'.html',import.meta.url))?'https://biegamy.run/'+skrot:null
 export function tabeleDawne(db){
   db.exec(`CREATE TABLE IF NOT EXISTS dawne(
     org TEXT NOT NULL,konto TEXT NOT NULL,rodzaj TEXT NOT NULL,id TEXT NOT NULL,dzien TEXT NOT NULL,inny TEXT,stan TEXT NOT NULL,odcisk TEXT NOT NULL,
@@ -124,9 +127,10 @@ export const dawne=({db,importy,p,poZapisie=()=>{},poImporcie=async()=>{},zegar=
     const wydarzenia=sql.wydarzenia.all(org,'akcja').map(czytaj)
     if(!wydarzenia.length)return null
     const moje=new Map(sql.moje.all(org,konto,'akcja').map(czytaj).map(w=>[w.id,w.dane]))
+    const dzis=new Date(zegar()).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
     const historiaAkcji=wydarzenia.map(({id,dane})=>{
-      const u=moje.get(id)
-      return {...dane,...(u?{udzial:{metry:u.metry??null,stawka:u.stawka??null}}:{})}
+      const u=moje.get(id),naZywo=dane.od<=dzis&&(!dane.do||dane.do>=dzis)?stronaAkcji(dane.skrot):null
+      return {...dane,...(naZywo?{naZywo}:{}),...(u?{udzial:{metry:u.metry??null,stawka:u.stawka??null}}:{})}
     })
     const a=wydarzenia.find(w=>w.dane.stan==='zakończona'&&w.dane.cel>0)
     return a?{org,konto,historiaAkcji,zatwierdzone:true,nazwa:a.dane.nazwa,celM:a.dane.cel,statystyki:null,raport:{stan:'archiwum',metry:a.dane.metry??null,progi:a.dane.progi??[],brutto:null}}:{org,konto,historiaAkcji,bezUlicy:true}

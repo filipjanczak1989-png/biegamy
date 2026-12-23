@@ -10,6 +10,7 @@ import {appendFileSync,chmodSync,cpSync,existsSync,mkdirSync,mkdtempSync,readFil
 import http from 'node:http'
 import https from 'node:https'
 import net from 'node:net'
+import tls from 'node:tls'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {wydawcaProbny} from '../../convergence/wydawca-probny.mjs'
@@ -23,12 +24,12 @@ for(const k of [K,K2,stub])mkdirSync(k)
 const program=(nazwa,tresc)=>{writeFileSync(join(stub,nazwa),'#!/bin/bash\n'+tresc);chmodSync(join(stub,nazwa),0o755)}
 const dziennik=join(dir,'dziennik')
 writeFileSync(dziennik,'')
-for(const p of ['apt-get','ufw','timedatectl','useradd'])program(p,`echo "${p} $*" >> ${dziennik}\n`)
+for(const p of ['apt-get','ufw','timedatectl','useradd'])program(p,`echo "${p} $*" >> ${dziennik}\n[ "$1" != status ] || echo 'Status: active'\n[ "$1" != show ] || echo yes\n`)
 program('sshd','echo "port 2222"; echo "passwordauthentication yes"\n')
 program('getent','exit 2\n')
 // Zastępczy systemd: uruchamia usługę One tak samo jak plik jednostki, razem z potwierdzeniem, które ją poprzedza. Katalog: KORZEN.
 program('systemctl',`echo "systemctl $*" >> ${dziennik}
-co=$1; shift; u=''; l=''; for a in "$@"; do case $a in biegamy-one@*) u=\${a#biegamy-one@};; biegamy-one-lustro@*.service) l=\${a#biegamy-one-lustro@}; l=\${l%.service};; esac; done
+co=$1; shift; [ "$co" != is-enabled ] || { echo enabled; exit 0; }; u=''; l=''; for a in "$@"; do case $a in biegamy-one@*) u=\${a#biegamy-one@};; biegamy-one-lustro@*.service) l=\${a#biegamy-one-lustro@}; l=\${l%.service};; esac; done
 K=\${KORZEN:?}
 lustro() { (umask 022; cd $K/opt/biegamy-one/$1/biezace && ./.node/bin/node --no-warnings one/hosting/lustro.mjs $K/etc/biegamy-one/$1/lustro.json $2 >> ${dir}/lustro.log 2>&1); }
 if [ -n "$l" ] && [ "$co" = start ]; then lustro $l; exit $?; fi
@@ -94,7 +95,7 @@ execFileSync('ssh-keygen',['-q','-t','ed25519','-N','','-f',join(dir,'host')])
 writeFileSync(join(dir,'sshd'),`Port ${portSsh}\nListenAddress 127.0.0.1\nHostKey ${join(dir,'host')}\nAuthorizedKeysFile ${znajomi}\nPasswordAuthentication no\nKbdInteractiveAuthentication no\nPermitRootLogin prohibit-password\nStrictModes no\nUsePAM no\nPidFile none\n`)
 const ssh=spawn('/usr/sbin/sshd',['-D','-e','-f',join(dir,'sshd')],{stdio:'ignore'})
 execFileSync('openssl',['req','-x509','-newkey','ec','-pkeyopt','ec_paramgen_curve:P-256','-nodes','-days','2','-subj','/CN=localhost','-addext','subjectAltName=DNS:localhost','-keyout',join(dir,'tls.key'),'-out',join(dir,'tls.crt')],{stdio:'ignore'})
-const listy=[],skrzynka=https.createServer({key:readFileSync(join(dir,'tls.key')),cert:readFileSync(join(dir,'tls.crt'))},(q,o)=>{let b='';q.on('data',d=>{b+=d}).on('end',()=>{listy.push(b);o.writeHead(200).end()})}).listen(0,'127.0.0.1')
+const listy=[],listyBety=[],skrzynka=https.createServer({key:readFileSync(join(dir,'tls.key')),cert:readFileSync(join(dir,'tls.crt'))},(q,o)=>{let b='';q.on('data',d=>{b+=d}).on('end',()=>{(q.url==='/swiadek'?listy:listyBety).push(b);o.writeHead(200).end()})}).listen(0,'127.0.0.1')
 await once(skrzynka,'listening')
 const adresDaleko='root@127.0.0.1:'+daleko,adresSwiadka='https://localhost:'+skrzynka.address().port+'/swiadek'
 
@@ -112,7 +113,7 @@ async function uruchom(plik,a,{blad=false,korzen=K,rozmowa=null}={}){
 }
 const instaluj=(...a)=>uruchom(join(tu,'instaluj.sh'),a),one=(...a)=>uruchom(join(K,'usr/local/sbin/biegamy-one'),a),nieOne=(...a)=>uruchom(join(K,'usr/local/sbin/biegamy-one'),a,{blad:true})
 // Odpowiedzi, które Filip wpisuje w terminalu.
-const kluczSsh=korzen=>[{gdy:'Naciśnij Enter, gdy klucz jest dodany',odpowiedz:'',kopiuj:[join(korzen,'etc/biegamy-one/test/lustro-ssh.pub'),znajomi]},{gdy:'odciski zgadzają się',odpowiedz:'t'}]
+const kluczSsh=(korzen,s='test')=>[{gdy:'Naciśnij Enter, gdy klucz jest dodany',odpowiedz:'',kopiuj:[join(korzen,'etc/biegamy-one',s,'lustro-ssh.pub'),znajomi]},{gdy:'odciski zgadzają się',odpowiedz:'t'}]
 const ustawDruga=korzen=>[{gdy:'Adres drugiej lokalizacji',odpowiedz:adresDaleko},{gdy:'Port SSH',odpowiedz:String(portSsh)},{gdy:'Adres świadka',odpowiedz:adresSwiadka},...kluczSsh(korzen),{gdy:'ostatnie 8 znaków',odpowiedz:'{klucz:-8}'}]
 const wTerminalu=(rozmowa,korzen,...a)=>uruchom(join(korzen,'usr/local/sbin/biegamy-one'),a,{korzen,rozmowa})
 const baza=['--srodowisko','test','--domena','test.one.example.com','--email','filip@example.com','--wydanie',HEAD]
@@ -258,10 +259,16 @@ try{
       assert.match(ekran,/Baza syntetyczna[\s\S]*Mapa zna każdą tabelę i kolumnę/)
       assert.ok(!ekran.includes(tajne),'hasło nie pojawia się na ekranie')
       assert.match(await w(polacz,'eksport'),/Paczka gotowa/)
+      // Zdjęcia i awatary leżą poza bazą. Pobiera je człowiek, a na serwerze zostają tylko wybrane.
+      const pobrane=join(dir,'pobrane'),zdjecie=pg.zapytaj('select zdjecie_sciezka s from public.wpisy where zdjecie_sciezka is not null')[0].s
+      for(const p of ['wpisy-zdjecia/'+zdjecie,'wpisy-zdjecia/'+zdjecie.replace(/[^/]+$/,'niczyje.jpg'),'biegamy-assets/avatars/'+uid(OSOBY.ala)+'.jpg']){mkdirSync(join(pobrane,p,'..'),{recursive:true});cpSync(join(repo,'one/widoki/konta.jpg'),join(pobrane,p))}
+      assert.match(await nieOne('przejscie','test','obrazy',dir),/podaj katalog, w którym leżą wpisy-zdjecia/)
+      assert.match(await one('przejscie','test','obrazy',pobrane),/Zdjęcia przy wpisach 1, awatary 1\nNastępne wczytaj/)
+      assert.deepEqual([readdirSync(join(kat,'obrazy')).length,existsSync(join(kat,'pobrane'))],[2,false],'ten sam plik raz i spis, bez pobranych')
       assert.match(await nieOne('przejscie','test','wczytaj'),/Wskaż właściciela organizacji[\s\S]*One działa dalej/)
       const testerzy=join(dir,'testerzy.txt')
       writeFileSync(testerzy,uid(OSOBY.trener)+'\n'+uid(OSOBY.ala)+'\n')
-      assert.match(await one('przejscie','test','wczytaj','--wlasciciel',uid(OSOBY.trener),'--fala',testerzy),/dane syntetyczne[\s\S]*Kopia sprzed wczytania: kopia-[\s\S]*Nowe osoby 2,[\s\S]*ROZLICZENIE: ZGODNE[\s\S]*One znowu działa/)
+      assert.match(await one('przejscie','test','wczytaj','--wlasciciel',uid(OSOBY.trener),'--fala',testerzy),/dane syntetyczne[\s\S]*Kopia sprzed wczytania: kopia-[\s\S]*Nowe osoby 2,[\s\S]*Zdjęcia przy wpisach 1, awatary do oceny moderatora 1[\s\S]*ROZLICZENIE: ZGODNE[\s\S]*One znowu działa/)
       assert.match(await one('przejscie','test','wczytaj'),/ROZLICZENIE: ZGODNE[\s\S]*One znowu działa/)
       for(let i=0;i<50;i++)try{await wydanie();break}catch{await new Promise(r=>setTimeout(r,200))}
       const l=await wejscie({typ:'zaloguj',dostawca:'biegamy',dowod:await dowod(ala)})
@@ -274,7 +281,7 @@ try{
       assert.equal(czytaj('run/test.pid'),pid)
       assert.match(await w(polacz,'powrot'),/Zapisano [^\n]+\.sql\. Nic nie zostało wykonane/)
       const pliki=readdirSync(kat),plik=pliki.find(n=>n.endsWith('.sql'))
-      assert.deepEqual([pliki.length,tryb('var/lib/biegamy-one/test/przejscie'),tryb('var/lib/biegamy-one/test/przejscie/'+plik)],[5,'700','600'])
+      assert.deepEqual([pliki.length,tryb('var/lib/biegamy-one/test/przejscie'),tryb('var/lib/biegamy-one/test/przejscie/'+plik)],[6,'700','600'])
       for(const f of readdirSync(K,{recursive:true,withFileTypes:true}).filter(f=>f.isFile()&&!f.parentPath.includes('/opt/')))assert.ok(!readFileSync(join(f.parentPath,f.name)).includes(tajne),f.name)
       assert.deepEqual(readdirSync('/dev/shm').filter(n=>n.startsWith('biegamy-one.')),[])
       await w([{gdy:'Usunąć wszystkie paczki',odpowiedz:'t'}],'posprzataj')
@@ -304,6 +311,73 @@ try{
     assert.match(await nieOne('strona','one'),/Wracam do poprzedniej[\s\S]*"wynik": "wycofane"/)
     assert.equal(czytaj('etc/caddy/Caddyfile'),przed)
     assert.match(await one('strona'),/example\.com: stara,/)
+  })
+  // Zamknięta Beta w swoim prawdziwym trybie. Wydawca logowania stoi za https, jak Supabase, więc nic nie udaje laboratorium.
+  const braki=t=>[...t.matchAll(/^  BRAK  (.+)$/gm)].map(x=>x[1])
+  await krok('Beta przed zgodą: jedno polecenie wypisuje, czego brakuje, i nic nie uruchamia',async()=>{
+    const lista=await nieOne('gotowosc','beta')
+    for(const x of ['zgoda dyrektora jest w tym wydaniu','regulamin i polityka prywatności są zatwierdzone','logowanie kontami BiegaMy.run','kopie i świadek usunięć docierają poza serwer','jest operator platformy'])assert.ok(braki(lista).includes(x),x)
+    assert.match(lista,/BETA, one\.example\.com, wydanie [0-9a-f]{12}[\s\S]*Regulamin[^\n]*oznaczenie PROJEKT[\s\S]*Zostało: \d+\./)
+    assert.ok(!existsSync(join(K,'run/beta.pid')))
+  })
+  await krok('Zgoda to jeden commit: Beta rusza, wchodzi się z zaproszeniem i regulaminem, a lista gotowości się skraca',async()=>{
+    // Dokładnie to, co ma zrobić prawdziwy commit: zamek i zatwierdzone teksty.
+    g(robota,'checkout','-q','--detach',zepsute);g(robota,'checkout','-q',dobre,'--','one/hosting/start.mjs')
+    const zmien=(plik,...pary)=>{let t=readFileSync(join(robota,plik),'utf8');for(const [a,b] of pary){assert.match(t,a);t=t.replace(a,b)}writeFileSync(join(robota,plik),t)}
+    zmien('one/hosting/decyzje.mjs',[/BETA_DOZWOLONA=false/,'BETA_DOZWOLONA=true'])
+    const samZamek=(g(robota,'commit','-qam','sam zamek, bez dokumentów'),g(robota,'rev-parse','HEAD'))
+    for(const d of ['REGULAMIN-BETY.md','POLITYKA-PRYWATNOSCI.md'])zmien('one/dokumenty/'+d,[/^> \*\*PROJEKT[^\n]*$/m,'> Obowiązuje od 2.01.2027.'],[/\[([^\]]+)\](?!\()/g,'uzupełnione'])
+    g(robota,'commit','-qam','zgoda dyrektora, próba')
+    const zgoda=g(robota,'rev-parse','HEAD'),kolejne=g(robota,'commit-tree',zgoda+'^{tree}','-p',zgoda,'-m','kolejne wydanie Bety')
+    g(robota,'push','-q','origin',kolejne+':refs/heads/wydania')
+    const proxy=tls.createServer({key:readFileSync(join(dir,'tls.key')),cert:readFileSync(join(dir,'tls.crt'))},s=>{const c=net.connect(Number(new URL(adres).port),'127.0.0.1');for(const x of [s,c])x.on('error',()=>{s.destroy();c.destroy()});s.pipe(c).pipe(s)}).listen(0,'127.0.0.1')
+    await once(proxy,'listening')
+    const wydawcaBety='https://localhost:'+proxy.address().port+'/auth/v1',plik=join(dir,'logowanie-beta.json'),daleko2=join(dir,'druga-bety'),beta=(...a)=>instaluj('--srodowisko','beta','--domena','one.example.com','--email','filip@example.com',...a)
+    wydawca.podAdresem(wydawcaBety)
+    mkdirSync(daleko2)
+    writeFileSync(plik,JSON.stringify({wydawca:wydawcaBety,klucz:wydawca.kluczPubliczny,sprawdzanie:'wydawca'}))
+    const zapytaj=async q=>{const o='http://127.0.0.1:8191',r=await fetch(o+'/v1',{method:'POST',headers:{origin:o,'content-type':'application/json'},body:JSON.stringify({typ:'wejscie',q})});return {s:r.status,j:await r.json().catch(()=>null)}}
+    const nadzorBety=()=>fetch('http://127.0.0.1:8192/szczegoly').then(r=>r.json()),usterki=()=>readFileSync(join(dir,'usluga.log'),'utf8')
+    try{
+      // Sam zamek nie wystarcza: bez zatwierdzonych dokumentów One odmawia startu.
+      assert.match(await beta('--wydanie',samZamek,'--logowanie',plik),/Został jeden krok/)
+      uruchomSystemctl('start','biegamy-one@beta')
+      for(let i=0;i<60&&!/zatwierdzony regulamin/.test(usterki());i++)await new Promise(r=>setTimeout(r,250))
+      assert.match(usterki(),/Beta czeka na zatwierdzony regulamin i politykę prywatności\. Miejsc do uzupełnienia: \d+/)
+      uruchomSystemctl('stop','biegamy-one@beta')
+      assert.match(await beta('--wydanie',zgoda),/Został jeden krok/)
+      const rozmowa=ustawDruga(K).map(k=>k.gdy.includes('Adres drugiej')?{...k,odpowiedz:'root@127.0.0.1:'+daleko2}:k.gdy.includes('świadka')?{...k,odpowiedz:adresSwiadka+'-beta'}:k.kopiuj?kluczSsh(K,'beta')[0]:k)
+      const ekran=await wTerminalu(rozmowa,K,'druga-lokalizacja','beta'),klucz=/AGE-SECRET-KEY-[A-Z0-9]+/.exec(ekran)[0]
+      assert.match(ekran,/Druga lokalizacja działa/)
+      assert.deepEqual([(await nadzorBety()).commit,(await nadzorBety()).stan],[zgoda,'ok'])
+      const {regulamin,zaproszenia,laboratorium}=(await zapytaj({typ:'dostawcy'})).j
+      assert.deepEqual([typeof regulamin,zaproszenia,laboratorium],['string',true,false])
+      const kody=[...(await one('zapros','beta','3')).matchAll(/^https:\/\/one\.example\.com\/genesis#zaproszenie=([a-z2-9-]{19})$/gm)].map(x=>x[1])
+      const zaloz=async(o,i,dodatek={regulamin})=>zapytaj({typ:'zarejestruj',dostawca:'biegamy',dowod:await dowod(o),nazwa:o.nazwa,kod:kody[i],...dodatek})
+      assert.equal((await zaloz(osoba,0,{})).s,428,'bez regulaminu nie ma profilu, a kod zostaje')
+      const [ania,basia]=[await zaloz(osoba,0),await zaloz(druga,1)]
+      assert.deepEqual([ania.s,basia.s],[200,200])
+      await one('operator','beta',ania.j.konto)
+      assert.equal((await zapytaj({typ:'zaloz',zeton:basia.j.zeton,id:'klub-bety',nazwa:'Klub Bety',rodzaj:'studio',klucz:'z'})).s,200)
+      assert.match(await nieOne('dopusc-fit','beta','klub-bety'),/osobnej decyzji dyrektora/)
+      assert.match(await wTerminalu([{gdy:'Którą odtworzyć',odpowiedz:''},{gdy:'Klucz prywatny kopii',odpowiedz:klucz},{gdy:'wklej ostatni wpis',odpowiedz:listyBety.at(-1).split('\n')[0]}],K,'proba-odtworzenia','beta'),/PRÓBA UDANA/)
+      for(let i=0;i<5;i++)await new Promise(ok=>http.get({host:'127.0.0.1',port:8192,path:'/zdrowie',headers:{'x-forwarded-for':'203.0.113.99'}},r=>r.resume().on('end',ok)))
+      // Zostaje tylko to, czego w tej próbie naprawdę nie ma: prawdziwe logowanie, certyfikat, druga osoba do odwołań, zegarki, SSH bez haseł i wydanie na teście.
+      const lista=await nieOne('gotowosc','beta')
+      assert.deepEqual(braki(lista),['to samo wydanie działa na środowisku testowym','logowanie kontami BiegaMy.run','HTTPS odpowiada','zgłoszenia i odwołania mają dwie różne osoby','zegarki łączą się przez intervals.icu','serwer przyjmuje tylko klucze SSH, bez haseł'],lista)
+      // Aktualizacja i powrót w tym samym trybie, z prawdziwymi osobami w bazie.
+      assert.match(await one('wydaj','beta',kolejne),/"wynik": "wdrozone"[^}]*\}\n$/)
+      assert.equal((await nadzorBety()).commit,kolejne)
+      const wrocila=await zapytaj({typ:'zaloguj',dostawca:'biegamy',dowod:await dowod(druga)})
+      assert.deepEqual((await zapytaj({typ:'ja',zeton:wrocila.j.zeton})).j.role.map(r=>r.org),['klub-bety'])
+      assert.match(await one('cofnij','beta'),/"wynik": "cofniete"/)
+      assert.equal((await nadzorBety()).commit,zgoda)
+      assert.ok(!/"tryb":"proba"/.test(usterki().split('\n').filter(w=>w.includes(zgoda)).join()),'żaden start Bety nie udawał laboratorium')
+    }finally{
+      uruchomSystemctl('stop','biegamy-one@beta')
+      wydawca.podAdresem(adres)
+      proxy.close()
+    }
   })
   const swiadek=()=>listy.at(-1).split('\n')[0]
   await krok('Próba odtworzenia z drugiej lokalizacji niczego na serwerze nie zmienia',async()=>{
@@ -354,6 +428,7 @@ try{
   for(const n of ['usluga.log','lustro.log'])if(existsSync(join(dir,n)))console.error('== '+n+'\n'+readFileSync(join(dir,n),'utf8').slice(-2000))
 }finally{
   for(const k of [K,K2])uruchomSystemctl('stop','biegamy-one@test',k)
+  uruchomSystemctl('stop','biegamy-one@beta')
   ssh.kill()
   skrzynka.closeAllConnections();skrzynka.close()
   await wydawca.zamknij()

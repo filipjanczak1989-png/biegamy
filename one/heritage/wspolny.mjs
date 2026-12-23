@@ -246,7 +246,13 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
         opis.replaceChildren()
         el(opis,'h3',a.nazwa)
         el(opis,'p',a.od+(a.do?' – '+a.do:'')+' · '+a.stan+' · stan na '+a.naDzien)
-        el(opis,'p','Zestawienie organizatora · '+km(a.metry)+' · cel '+km(a.cel))
+        // Trwająca akcja ma jeden licznik, na swojej stronie. Tu jest tylko stan z dnia przejścia.
+        if(a.naZywo){
+          const p=el(opis,'p','Aktualny licznik: ')
+          Object.assign(el(p,'a','strona akcji'),{href:a.naZywo,target:'_blank',rel:'noopener'})
+          p.append('. Zasila go zegarek połączony w BiegaMy.run.')
+        }
+        el(opis,'p',(a.naZywo?'Stan z '+a.naDzien:'Zestawienie organizatora')+' · '+km(a.metry)+' · cel '+km(a.cel))
         if(a.udzial){
           el(opis,'p','Mój historyczny wkład · '+km(a.udzial.metry))
           if(a.udzial.stawka!=null)el(opis,'p','Deklaracja · '+(a.udzial.stawka/100).toLocaleString('pl-PL')+' zł/km. Brak potwierdzenia wpłaty.')

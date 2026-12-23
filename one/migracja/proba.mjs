@@ -1,12 +1,13 @@
 import assert from 'node:assert/strict'
-import {cpSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
+import {cpSync,mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
-import {join} from 'node:path'
+import {dirname,join} from 'node:path'
 import {DatabaseSync} from 'node:sqlite'
 import {czytajRejestr,odtworz as odtworzOneZKopii,plikiW,przedStartem,zrobKopie} from '../hosting/kopie.mjs'
 import {glowa} from '../hosting/usuniecia.mjs'
 import {postgres} from '../supabase-test/postgres.mjs'
 import {licznik} from './licznik.mjs'
+import {KUBELKI,otworzObrazy,spakujObrazy} from './obrazy.mjs'
 import {czytajPaczke,eksport,odtworz,porownajPaczki,sprawdzPaczke,sprawdzZrodlo} from './paczka.mjs'
 import {powrot} from './powrot.mjs'
 import {opis,rozlicz} from './rozliczenie.mjs'
@@ -65,6 +66,19 @@ export async function proba({osob=20,teraz=Date.now()-3*DOBA,pisz=()=>{}}={}){
     await krok('drugie wczytanie tej samej paczki niczego nie zmienia',async()=>{
       const w=await wczytaj({paczka:A.paczka,katalog:bazy,zegar:()=>teraz+3*MIN})
       assert.deepEqual([w.osoby.nowe,w.historia.nowe,w.historia.zmienione,w.dziennik.zapisane,w.ksiega.nowych,w.ksiega.zmienionych],[0,0,0,0,0,0])
+    })
+    await krok('zdjęcia i awatary: tylko zatwierdzone, a awatar czeka na moderatora',async()=>{
+      const pobrane=join(dir,'pobrane'),jpeg=readFileSync(new URL('../widoki/konta.jpg',import.meta.url)),z=A.paczka.dane.wpisy.find(w=>w.zdjecie_sciezka)
+      const pobierz=(kubelek,sciezka)=>{const f=join(pobrane,kubelek,sciezka);mkdirSync(dirname(f),{recursive:true});writeFileSync(f,jpeg)}
+      pobierz(KUBELKI.zdjecia,z.zdjecie_sciezka)
+      pobierz(KUBELKI.zdjecia,ath('ala')+'/'+uid(78)+'.jpg')
+      for(const kto of ['ala','darek'])pobierz(KUBELKI.awatary,'avatars/'+ath(kto)+'.jpg')
+      const cel=join(dir,'obrazy'),w=spakujObrazy({paczka:A.paczka,pobrane,cel})
+      assert.deepEqual(w,{zdjecia:1,awatary:1,brakZdjec:0,odrzucone:0},'bez zdjęcia spoza wpisów i bez osoby, która usunęła konto')
+      const wczytane=async ms=>(await wczytaj({paczka:A.paczka,katalog:bazy,odczytajMedia:otworzObrazy(cel),zegar:()=>ms})).uwagi.obrazy
+      assert.deepEqual([(await wczytane(teraz+3*MIN+1000)),(await wczytane(teraz+3*MIN+2000))].map(o=>[o.zdjecia,o.awatary]),[[1,1],[0,0]])
+      assert.deepEqual(sql(bazy,'heritage','SELECT stan FROM hv_media ORDER BY stan').map(m=>m.stan),['oczekuje','zatwierdzone'])
+      zgodne(A.paczka,bazy)
     })
     await krok('kopia One odtworzona w innym miejscu, rozliczenie zgodne także tam',()=>{
       const k=zrobKopie({pliki:plikiW(bazy),cel:kopie,powod:'proba',zegar:()=>teraz+4*MIN}),obok=join(dir,'one-odtworzone'),rejestr=czytajRejestr(kopie)
@@ -126,7 +140,7 @@ export async function proba({osob=20,teraz=Date.now()-3*DOBA,pisz=()=>{}}={}){
       }
     })
   }catch(e){koniec=e}finally{pg.zamknij();rmSync(dir,{recursive:true,force:true})}
-  const sekundy=((performance.now()-start)/1000).toFixed(1),razem=14
+  const sekundy=((performance.now()-start)/1000).toFixed(1),razem=15
   return {ok:!koniec&&kroki.length===razem,kroki,rozliczenie:r,
     podsumowanie:koniec?'PRZEJŚCIE: zatrzymane po '+kroki.length+' krokach. '+koniec.message:'PRZEJŚCIE: '+kroki.length+' z '+razem+' kroków, osób '+r.liczby.osoby.wOne+', '+sekundy+' s\n'+opis(r)}
 }

@@ -98,7 +98,8 @@ chmod 755 "$R/usr/local/sbin/biegamy-one.nowe"
 mv "$R/usr/local/sbin/biegamy-one.nowe" "$R/usr/local/sbin/biegamy-one"
 "$R/usr/local/sbin/biegamy-one" zbuduj "$S" "$sha"
 dom=$R$O/$S/wydania/$sha
-[ -e "$R$O/$S/biezace" ] || ln -s "wydania/$sha" "$R$O/$S/biezace"
+# Pierwszy udany start zawsze zostawia kopię. Dopóki jej nie ma, nie ma też czego aktualizować: obowiązuje wydanie z tego polecenia.
+if [ ! -e "$R$O/$S/biezace" ] || [ -z "$(find "$R$D/$S/kopie" -maxdepth 1 -name 'kopia-*' -print -quit)" ]; then ln -sfn "wydania/$sha" "$R$O/$S/biezace"; fi
 cp "$dom"/one/hosting/vps/systemd/* "$R/etc/systemd/system/"
 systemctl daemon-reload
 

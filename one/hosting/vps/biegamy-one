@@ -7,7 +7,7 @@ R=${KORZEN:-}
 O=/opt/biegamy-one E=/etc/biegamy-one D=/var/lib/biegamy-one L=/var/lib/biegamy-one-lustro
 KOD=$R$O/kod
 REPO=${BIEGAMY_ONE_REPO:-https://github.com/filipjanczak1989-png/biegamy.git}
-GALAZ=${BIEGAMY_ONE_GALAZ:-codex/biegamy-convergence-lab}
+GALAZ=${BIEGAMY_ONE_GALAZ:-codex/biegamy-rc3-convergence}
 NODE_ADRES=${NODE_ADRES:-https://nodejs.org/dist}
 # Klucze osób wydających Node.js, z oficjalnego repozytorium nodejs/release-keys, przypięte do sprawdzonego commita.
 KLUCZE_NODE=${KLUCZE_NODE:-https://github.com/nodejs/release-keys.git}
@@ -165,6 +165,7 @@ odtworz() {
   if [ "$proba" = proba ]; then
     polecenie_one odtworz "$kopia" "$Z/bazy" "$Z/rejestr" "$Z/kopie" "$SWIADEK"
     rm -rf "${Z:?}"
+    printf '{"czas":%s000,"kopia":"%s"}\n' "$(date +%s)" "$(basename "$kopia")" > "$R$E/$S/proba-odtworzenia.json"
     powiedz 'PRÓBA UDANA. Kopia z drugiej lokalizacji daje się odtworzyć. Danych na serwerze nie ruszyłem.'
     return
   fi
@@ -195,6 +196,13 @@ organizacje() {
     let t="";process.stdin.on("data",x=>t+=x).on("end",()=>{const l=JSON.parse(t)
     for(const o of l)console.log(o.id+"  "+o.nazwa+"  osoby: "+o.osoby+"  biegi z pliku: "+(o.fit?"tak":"nie"))
     if(!l.length)console.log("Nie ma jeszcze żadnej organizacji.")})'
+}
+# Czego brakuje przed zaproszeniem ludzi. Niczego nie zmienia.
+gotowosc() {
+  local ludzie=null
+  [ -L "$R$O/$S/biezace" ] || blad "środowisko $S nie jest zainstalowane"
+  [ ! -f "$R$D/$S/bazy/genesis.sqlite" ] || ludzie=$(polecenie_one ludzie "$R$D/$S/bazy" 2>/dev/null) || ludzie=null
+  (cd "$R$O/$S/biezace" && "$(wezel_wydania)" --no-warnings one/hosting/vps/gotowosc.mjs "$S" "$ludzie")
 }
 zestaw() {
   powiedz "ZESTAW AWARYJNY One, środowisko $S. Trzymaj w menedżerze haseł, razem z kluczem prywatnym kopii." '' \
@@ -261,8 +269,21 @@ przejscie() {
     sprawdz) stara_baza; migracja sprawdz;;
     eksport) stara_baza; migracja sprawdz >/dev/null || { migracja sprawdz; exit 1; }; nowa_paczka;;
     rozlicz) p=$(ostatnia_paczka); [ -n "$p" ] || blad 'nie ma paczki. Najpierw: eksport'; migracja rozlicz "$p" "$R$D/$S/bazy" "${reszta[@]}";;
+    obrazy)
+      p=$(ostatnia_paczka); [ -n "$p" ] || blad 'nie ma paczki. Najpierw: eksport'
+      local skad=${reszta[0]:-} k=$R$D/$S$paczki
+      [ -d "$skad/wpisy-zdjecia" ] && [ -d "$skad/biegamy-assets" ] || blad 'podaj katalog, w którym leżą wpisy-zdjecia i biegamy-assets'
+      # Konto usługi nie czyta katalogów operatora, więc dostaje kopię tylko na czas wybierania.
+      rm -rf "${k:?}/pobrane" "$k/obrazy.nowe"; mkdir "$k/pobrane"
+      cp -r "$skad/wpisy-zdjecia" "$skad/biegamy-assets" "$k/pobrane/"; wlasciciel -R "$U:$U" "$k/pobrane"
+      migracja obrazy "$p" "$k/pobrane" "$k/obrazy.nowe" || kod=1
+      rm -rf "$k/pobrane"
+      [ ! -d "$k/obrazy.nowe" ] || { rm -rf "$k/obrazy"; mv "$k/obrazy.nowe" "$k/obrazy"; }
+      [ "$kod" = 0 ] || exit 1
+      powiedz 'Następne wczytaj weźmie je samo.';;
     wczytaj)
       p=$(ostatnia_paczka); [ -n "$p" ] || blad 'nie ma paczki. Najpierw: eksport'
+      [ ! -d "$R$D/$S$paczki/obrazy" ] || reszta+=(--obrazy "$R$D/$S$paczki/obrazy")
       migracja paczka "$p"
       # One pamięta konta i role w pracującym programie, dlatego na czas wczytania stoi. Kopia i rozliczenie są częścią polecenia.
       systemctl stop "biegamy-one@$S"
@@ -283,7 +304,7 @@ przejscie() {
       p=$R$D/$S/kopie/$(tr -d '"[:space:]' <<<"$p")
       migracja licznik "$P" "$p" "$P-licznik.sql" "${reszta[@]}";;
     posprzataj) tak 'Usunąć wszystkie paczki ze starej bazy z tego serwera?' && rm -rf "${R}${D:?}/${S:?}$paczki" "$R$E/$S/stara-baza.crt" && powiedz 'Usunięte. W starej bazie wykonaj jeszcze ostatnią sekcję z polecenia rola.';;
-    *) blad 'przejscie <środowisko> rola | sprawdz | eksport | wczytaj | rozlicz | licznik | powrot | posprzataj';;
+    *) blad 'przejscie <środowisko> rola | sprawdz | eksport | obrazy | wczytaj | rozlicz | licznik | powrot | posprzataj';;
   esac
 }
 # biegamy.run na tym serwerze: stara aplikacja albo One. Kolejność dnia przejścia: one/hosting/przejscie/DZIEN-PRZEJSCIA.md
@@ -353,8 +374,11 @@ stroz() {
 co=${1:-}; shift || true
 case $co in
   stan) stan;;
+  gotowosc) srodowisko "${1:-}"; gotowosc;;
   zbuduj) srodowisko "${1:-}"; zbuduj "${2:-}";;
-  wydaj) srodowisko "${1:-}"; zbuduj "${2:-}"; obsluga wdroz "$S" "$2";;
+  wydaj)
+    srodowisko "${1:-}"; zbuduj "${2:-}"; obsluga wdroz "$S" "$2"
+    cmp -s "$R$O/$S/biezace/one/hosting/vps/biegamy-one" "$0" || powiedz 'To wydanie ma nowszą obsługę serwera. Uruchom jeszcze raz instalator z tym samym numerem wydania.';;
   cofnij) srodowisko "${1:-}"; obsluga cofnij "$S";;
   kopia) srodowisko "${1:-}"; obsluga kopia "$S";;
   druga-lokalizacja) srodowisko "${1:-}"; druga_lokalizacja;;
@@ -381,6 +405,7 @@ case $co in
 Obsługa BiegaMy One. Środowisko to test albo beta.
 
   biegamy-one stan                              czy wszystko działa
+  biegamy-one gotowosc <środowisko>             czego brakuje, zanim zaprosisz ludzi
   biegamy-one wydaj <środowisko> <commit>       aktualizacja: próba na kopii, kopia, zmiana, sama się wycofa
   biegamy-one cofnij <środowisko>               powrót do poprzedniego wydania
   biegamy-one kopia <środowisko>                kopia teraz
@@ -401,6 +426,7 @@ Obsługa BiegaMy One. Środowisko to test albo beta.
   biegamy-one zegarek <środowisko>              połączenie z intervals.icu
   biegamy-one przejscie <środowisko> <krok>     dane ze starego BiegaMy.run. Kroki po kolei:
                                                 rola, sprawdz, eksport, wczytaj, rozlicz, powrot, posprzataj.
+                                                obrazy <katalog>: zdjęcia i awatary pobrane ze starej aplikacji
                                                 licznik: kilometry z One dla trwającej akcji
   biegamy-one strona                            co stoi pod biegamy.run
   biegamy-one strona przygotuj <domena> <commit>  pliki starej aplikacji z podanego commita gałęzi main
