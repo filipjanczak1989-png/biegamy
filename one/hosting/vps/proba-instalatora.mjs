@@ -353,7 +353,9 @@ try{
     g(robota,'checkout','-q',dobre,'--','one')
     zmien('one/hosting/decyzje.mjs',[/BETA_DOZWOLONA=false/,'BETA_DOZWOLONA=true'])
     const samZamek=(g(robota,'commit','-qam','sam zamek, bez dokumentów'),g(robota,'rev-parse','HEAD'))
-    for(const d of ['REGULAMIN-BETY.md','POLITYKA-PRYWATNOSCI.md','ZGODY-ZDROWIE.md'])zmien('one/dokumenty/'+d,[/^> \*\*PROJEKT[^\n]*$/m,'> Obowiązuje od 2.01.2027.'],[/\[([^\]]+)\](?!\()/g,'uzupełnione'])
+    const zatwierdzony=[/^> \*\*PROJEKT[^\n]*$/m,'> Obowiązuje od 2.01.2027.']
+    for(const d of ['REGULAMIN-BETY.md','POLITYKA-PRYWATNOSCI.md'])zmien('one/dokumenty/'+d,zatwierdzony,[/\[([^\]]+)\](?!\()/g,'uzupełnione'])
+    zmien('one/dokumenty/ZGODY-ZDROWIE.md',zatwierdzony)
     g(robota,'commit','-qam','zgoda dyrektora, próba')
     const zgoda=g(robota,'rev-parse','HEAD'),kolejne=g(robota,'commit-tree',zgoda+'^{tree}','-p',zgoda,'-m','kolejne wydanie Bety')
     g(robota,'push','-q','origin',kolejne+':refs/heads/wydania')
