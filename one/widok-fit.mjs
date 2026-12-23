@@ -1,4 +1,4 @@
-import {czyProbka,czytajGpx,czytajFit,limitPliku,miary,kroki,analizujLapy,przypisz,zgodnosc} from './lapy.mjs'
+import {czyProbka,podsumujGpx,czytajGpx,czytajFit,limitPliku,miary,kroki,analizujLapy,przypisz,zgodnosc} from './lapy.mjs'
 
 const fmt=n=>Number(n.toFixed(2)).toLocaleString('pl-PL')
 const wartosc=(n,j)=>n==null?'':fmt(n)+' '+j
@@ -184,5 +184,48 @@ export function edytujFit(panel,b,r,{el,lista,przycisk,api},odswiez){
     }catch(e){
       if(nr===wersja)komunikat.textContent=e.kod===400?e.message:'Nie udało się odczytać pliku.'
     }
+  }
+}
+
+export function samodzielnyGpx(root,{api,el,przycisk}){
+  const d=el(root,'details','','samodzielny-gpx')
+  el(d,'summary','Dodaj bieg GPX bez planu')
+  el(d,'p','GPX 1.1 do 4 MiB. Trasa pozostaje w przeglądarce. Do dziennika trafi ręcznie potwierdzony szacunek, bez przypisania do planu.')
+  const plik=el(el(d,'label','Ślad z czasami punktów'),'input')
+  plik.type='file'
+  plik.accept='.gpx'
+  const panel=el(d,'div')
+  panel.setAttribute('aria-live','polite')
+  let nr=0
+  plik.onchange=async()=>{
+    const f=plik.files[0],proba=++nr
+    panel.replaceChildren()
+    if(!f)return
+    if(!/\.gpx$/i.test(f.name)||f.size>limitPliku){panel.textContent='Wybierz plik .gpx do 4 MiB.';return}
+    panel.textContent='Sprawdzam ślad…'
+    let lapy,w,wersja
+    try{
+      lapy=czytajGpx(new Uint8Array(await f.arrayBuffer()))
+      w=podsumujGpx(lapy)
+    }catch(e){if(nr===proba)panel.textContent=e.message;return}
+    try{wersja=(await api('porownaj')).wersja}
+    catch{if(nr===proba)panel.textContent='Brak dostępu do dziennika. Wybierz plik ponownie po połączeniu.';return}
+    if(nr!==proba||!panel.isConnected)return
+    panel.textContent=new Date(w.utc).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'})+' (Warszawa) · około '+w.metry+' m · '+w.czas+' s łącznie z postojami. Czas ruchu nieznany.'
+    if(w.lukaMs)el(panel,'p','Czas obejmuje '+fmt(w.lukaMs/1000)+' s bez zapisu między segmentami.')
+    const wynik=el(panel,'p')
+    przycisk(panel,'Potwierdzam zapis GPX do dziennika',async()=>{
+      if(proba!==nr)return
+      plik.disabled=true
+      try{
+        const r=await api('zapiszGpx',{lapy,wersja,potwierdzam:true})
+        panel.textContent=r.powtorzenie?'Ten ślad jest już w dzienniku.':'Bieg GPX zapisany w dzienniku · '+w.metry+' m.'
+        plik.value=''
+      }catch(e){
+        wynik.textContent=e.message==='409'?'Zmiana dziennika, wycofany wpis lub nakładający się bieg. Sprawdź historię.':
+          e.message==='403'?'Brak uprawnienia do importu w tej organizacji.':e.message==='400'?'Sprawdź datę i dane śladu.':'Nie potwierdzono zapisu. Możesz ponowić próbę.'
+      }finally{plik.disabled=false}
+    })
+    przycisk(panel,'Anuluj zapis GPX',()=>{nr++;plik.value='';panel.replaceChildren()})
   }
 }

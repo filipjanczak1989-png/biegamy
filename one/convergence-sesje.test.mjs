@@ -13,8 +13,11 @@ async function swiat(t,opcje={}){
   const osoby=[{email:'ola@example.test',haslo:'haslo-oli',nazwa:'Ola',rola:'zawodnik'},{email:'ewa@example.test',haslo:'haslo-ewy',nazwa:'Ewa',rola:'zawodnik'},{email:'aga@example.test',haslo:'haslo-agi',nazwa:'Aga',rola:'trener',totp:nowySekret()}]
   const czas={skok:0},zegar=()=>Date.now()+czas.skok
   const w=wydawcaProbny(osoby,{algorytm:'HS256',zegar,...opcje}),adres=await w.start(),dir=mkdtempSync(join(tmpdir(),'sesje-'))
-  const u=await gospodarz({tryb:'proba',katalog:join(dir,'bazy'),kopie:join(dir,'kopie'),logowanie:{wydawca:adres,klucz:w.kluczPubliczny,zmianaHasla:'https://biegamy.example.test/login.html'},zegar,pisz(){}})
-  t.after(async()=>{await u.stop();await w.zamknij();rmSync(dir,{recursive:true,force:true})})
+  let u
+  t.after(async()=>{
+    try{await u?.stop()}finally{await w.zamknij();rmSync(dir,{recursive:true,force:true})}
+  })
+  u=await gospodarz({tryb:'proba',katalog:join(dir,'bazy'),kopie:join(dir,'kopie'),logowanie:{wydawca:adres,klucz:w.kluczPubliczny,zmianaHasla:'https://biegamy.example.test/login.html'},zegar,pisz(){}})
   const auth=async(sciezka,tresc,zeton)=>{const r=await fetch(adres+sciezka,{method:'POST',headers:{apikey:w.kluczPubliczny,'content-type':'application/json',...(zeton?{authorization:'Bearer '+zeton}:{})},body:JSON.stringify(tresc)});return {s:r.status,j:await r.json().catch(()=>null)}}
   const o='http://127.0.0.1:'+u.port
   const post=async(typ,q={},sesja,rewizja)=>{const r=await fetch(o+'/v1',{method:'POST',headers:{origin:o,'content-type':'application/json'},body:JSON.stringify({typ,q,sesja,rewizja})});return {s:r.status,j:await r.json().catch(()=>null)}}

@@ -10,11 +10,12 @@ window.addEventListener('message',e=>{
   if(!Array.isArray(serie)||serie.length!==7||!serie.every(n=>Number.isInteger(n)&&n>=0&&n<=16))return
   if(typeof tydzien!=='string'||!/^20\d{2}-\d{2}-\d{2}$/.test(tydzien))return
   if(!Array.isArray(biegi)||biegi.length!==7||!biegi.every(d=>Array.isArray(d)&&
-    d.every(w=>w&&typeof w.typ==='string'&&(w.sekundy==null||Number.isSafeInteger(w.sekundy)&&w.sekundy>0&&w.sekundy<=172800)&&
+    d.every(w=>w&&typeof w.typ==='string'&&w.typ.length<=100&&
+      (w.opis===undefined||typeof w.opis==='string'&&w.opis.length<=4096)&&(w.sekundy==null||Number.isSafeInteger(w.sekundy)&&w.sekundy>0&&w.sekundy<=172800)&&
       (w.metry===null&&w.sekundy||Number.isSafeInteger(w.metry)&&w.metry>0&&w.metry<=10000000))))return
   currentWeekStart=tydzien
   for(const [i,type] of plan.entries()){
-    const dzien=biegi[i].map((w,j)=>({_id:'b'+i+'-'+j,type:w.typ+(w.sekundy?' · '+w.sekundy+' s':''),...(w.metry!==null?{dist:w.metry/1000}:{}),status:'planned'}))
+    const dzien=biegi[i].map((w,j)=>({_id:'b'+i+'-'+j,desc:w.opis??'',type:w.typ+(!w.opis&&w.sekundy?' · '+w.sekundy+' s':''),...(w.metry!==null?{dist:w.metry/1000}:{}),status:'planned'}))
     if(!dzien.length||type==='Mobilność'){
       dzien.unshift({_id:i+1,type,status:type==='Mobilność'&&serie[i]===16?'done':'planned'})
     }

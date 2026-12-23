@@ -41,6 +41,18 @@ test(process.argv.includes('--pliki')?'FIT i GPX • odczyt, decyzja i restart':
       const {probaFit,probaGpx}=await import(new URL('syntetyczny-fit.mjs',one))
       const {zlecenie}=await import(new URL('convergence/fit-probny.mjs',one))
       const wl=await x.wejdz('piotr','trener')
+      if(process.argv.includes('--kalendarz')){
+        await s.ok('zlecBieg',zlecenie('ania','2026-12-23'),wl)
+        await otworz(await x.wejdz('ania'))
+        await klik('Kalendarz')
+        await czekaj("document.querySelector('main iframe')?.dataset.gotowy==='tak'")
+        const frame=(await cdp('Target.getTargets')).targetInfos.find(t=>t.type==='iframe'&&t.url.includes('tydzien.html'))
+        const {sessionId}=await cdp('Target.attachToTarget',{targetId:frame.targetId,flatten:true})
+        const {result}=await cdp('Runtime.evaluate',{expression:'document.body.innerText',returnByValue:true},sessionId)
+        await foto('kalendarz')
+        assert.match(result.value,/3:25.*3:30/)
+        return
+      }
       const plik=async (konto,format,bajty)=>{
         await s.ok('zlecBieg',zlecenie(konto,'2026-03-03'),wl)
         const id=await x.wejdz(konto)
@@ -80,6 +92,36 @@ test(process.argv.includes('--pliki')?'FIT i GPX • odczyt, decyzja i restart':
           await czekaj("document.body.innerText.includes('Zatwierdzono w dzienniku One')")
         }else await czekaj("document.body.innerText.includes('GPX · szacunek')")
         await foto(format)
+      }
+      if(process.argv.includes('--gpx')){
+        const id=await x.wejdz('ania')
+        await otworz(id)
+        await klik('Historia')
+        await klik('Dodaj bieg GPX bez planu')
+        const wybierz=async()=>{
+          await js(`(()=>{
+            const p=document.querySelector('.samodzielny-gpx input'),d=new DataTransfer()
+            d.items.add(new File([new Uint8Array(${JSON.stringify([...probaGpx()])})],'proba.gpx'))
+            p.files=d.files
+            p.dispatchEvent(new Event('change'))
+          })()`)
+          await czekaj("!!document.querySelector('.samodzielny-gpx button')")
+        }
+        await wybierz()
+        await klik('Anuluj zapis GPX')
+        assert.deepEqual((await x.dziennik(id)).wpisy,[])
+        await wybierz()
+        await foto('gpx-bez-planu')
+        await klik('Potwierdzam zapis GPX do dziennika')
+        await czekaj("document.body.innerText.includes('Bieg GPX zapisany')")
+        await wybierz()
+        await klik('Potwierdzam zapis GPX do dziennika')
+        await czekaj("document.body.innerText.includes('Ten ślad jest już')")
+        await cdp('Page.navigate',{url:'about:blank'})
+        await x.restart()
+        const m=await x.dziennik(await x.wejdz('ania'))
+        assert.deepEqual(m.wpisy.map(w=>[w.dostawca,w.metry,w.czas,w.ruch]),[['gpx',1001,210,null]])
+        return
       }
       await plik('ania','fit',probaFit())
       await plik('ela','gpx',probaGpx())
@@ -125,6 +167,60 @@ test(process.argv.includes('--pliki')?'FIT i GPX • odczyt, decyzja i restart':
     }
     const trener=await x.wejdz('piotr','trener')
     const id=await x.wejdz('ania')
+    const zawiera=t=>czekaj("document.querySelector('main').innerText.includes("+JSON.stringify(t)+")")
+    if(process.argv.includes('--generator')){
+      await otworz(id)
+      await klik('Generator planu')
+      await js("(()=>{const r=document.querySelector('main .wiersz');[...r.querySelectorAll('select,input')].forEach((p,i)=>p.value=['10k','4','2027-03-21','5:00','30','','0'][i])})()")
+      await klik('Ułóż plan')
+      await zawiera('Tydzień 12')
+      assert.ok(await js("JSON.parse(decodeURIComponent(document.querySelector('main a[download]').href.split(',')[1])).treningi.length>=70"))
+      await foto('generator')
+      await klik('Wróć do tygodnia')
+      await klik('Jedzenie')
+      await js("document.querySelector('main input[type=number]').value=350")
+      await klik('Dodaj posiłek')
+      await js("document.querySelector('main input[type=date]').value='2026-12-23'")
+      await klik('Pokaż posiłki')
+      await js("Array.from(document.querySelectorAll('main button')).find(b=>b.textContent.startsWith('Wstaw na dziś')).click()")
+      await czekaj("document.querySelector('main input[type=number]').value==='350'")
+      await klik('Dodaj posiłek')
+      await zawiera('700 kcal')
+      await foto('ponowienie')
+      const data='2026-12-23'
+      await s.ok('kuchnia',{title:'Płatki',wersja:0,data,kcal:300,bialko:10,tluszcz:5,wegle:55},id)
+      await s.ok('kuchnia',{title:'Owsianka',instrukcja:'Wymieszaj.',wersja:1,data,ingredients:[{id:1,gramy:50}]},id)
+      await klik('Produkty, przepisy i cel')
+      await js("document.querySelector('.katalog details').open=true")
+      await klik('Dodaj do ulubionych')
+      await zawiera('Tylko ulubione przepisy (1)')
+      await js("document.querySelector('.kuchnia input[type=checkbox]:not([hidden])')&&Array.from(document.querySelectorAll('.kuchnia label')).find(l=>l.textContent.includes('Tylko ulubione')).querySelector('input').click()")
+      assert.equal(await js("document.querySelectorAll('.katalog details').length"),1)
+      await js("document.querySelector('.katalog details').open=true")
+      await klik('Usuń z ulubionych')
+      await zawiera('Tylko ulubione przepisy (0)')
+      return
+    }
+    if(process.argv.includes('--tekst')){
+      async function rozmowa(konto,tekst,oczekiwany){
+        await otworz(konto)
+        await klik('Wiadomości')
+        if(oczekiwany)await zawiera(oczekiwany)
+        if(!tekst)return
+        await js("(()=>{const p=document.querySelector('main textarea');p.value="+JSON.stringify(tekst)+";p.dispatchEvent(new Event('input'))})()")
+        await klik('Wyślij tekst')
+        await zawiera(tekst)
+      }
+      const a='Czy jutro mogę zrobić dłuższą rozgrzewkę?',b='Tak, zacznij spokojnie.'
+      await rozmowa(id,a)
+      await rozmowa(trener,b,a)
+      await cdp('Page.navigate',{url:'about:blank'})
+      await x.restart()
+      await rozmowa(await x.wejdz('ania'),null,b)
+      await zawiera(a)
+      await foto('tekst')
+      return
+    }
     await otworz(trener)
     const przed=await s.ok('wlasne',{},id)
     await klik('Zamień dni')
@@ -139,7 +235,6 @@ test(process.argv.includes('--pliki')?'FIT i GPX • odczyt, decyzja i restart':
     await js("document.querySelector('.cel-tygodnia summary').click();document.querySelector('.cel-tygodnia input').value='42.2'")
     await klik('Zapisz cel')
     assert.equal((await s.ok('celTygodnia',{},id)).metry,42200)
-    const zawiera=t=>czekaj("document.querySelector('main').innerText.includes("+JSON.stringify(t)+")")
     await otworz(id)
     await klik('Jedzenie')
     await js("document.querySelector('main input[type=number]').value=350")

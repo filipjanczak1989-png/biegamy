@@ -95,6 +95,14 @@ export function kuchnia(stan,q,dzis){
   if(q.wersja===k.wersja-1&&klucz===k.ostatni)return k
   sprawdz(q.wersja===k.wersja,409)
   const nowy={...k,wersja:k.wersja+1,ostatni:klucz}
+  if(q.ulubiony!==undefined){
+    pola('ulubiony,przepis_id,rodzaj')
+    sprawdz(q.rodzaj==='reczny'&&typeof q.ulubiony==='boolean'&&k.przepisy.some(x=>x.id===q.przepis_id))
+    const {rodzaj,przepis_id}=q
+    const pozostale=(k.ulubione??[]).filter(f=>f.rodzaj!==rodzaj||f.przepis_id!==przepis_id)
+    nowy.ulubione=q.ulubiony?[{rodzaj,przepis_id},...pozostale]:pozostale
+    return nowy
+  }
   if(q.celMakro!==undefined){
     pola('celMakro')
     const m=q.celMakro

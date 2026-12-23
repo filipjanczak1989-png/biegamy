@@ -59,6 +59,9 @@ test('kontrakt autoryzacji Genesis na prawdziwej bramce One',async t=>{
 })
 
 test('wiele ID telefonu i zegarka przez adapter gospodarza razem z FIT: korekty czasu, wycofania, restart',async t=>{
+  // Na Windows po restarcie zamknij nowe uchwyty przed usuwaniem katalogu w ekosystem().
+  let wznowiony
+  t.after(()=>wznowiony?.zamknij())
   let x=ekosystem(t)
   x.g.dopusc(SYSTEM,{org:'bm',...DOPUSZCZENIE})
   let ania=x.p.otworz('ania','bm','zawodnik')
@@ -98,7 +101,7 @@ test('wiele ID telefonu i zegarka przez adapter gospodarza razem z FIT: korekty 
   const dir=x.dir
   x.zamknij()
   x=ekosystem(t,{katalog:dir,zasiej:false})
-  t.after(()=>x.zamknij())
+  wznowiony=x
   ania=x.p.otworz('ania','bm','zawodnik')
   assert.deepEqual(x.p.wykonaj(ania,'porownaj'),przed)
   assert.deepEqual(await biegi(),wzor)

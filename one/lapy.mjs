@@ -248,3 +248,14 @@ export function czytajGpx(b){
   sprawdzLapy(lapy,true)
   return lapy
 }
+
+export function podsumujGpx(lapy){
+  sprawdzLapy(lapy,true)
+  sprawdz(lapy.every(w=>w[2]===null&&w[3]>0&&w.slice(4).every(n=>n===null)),'GPX wymaga segmentów bez danych stopera.')
+  const utc=Date.UTC(1989,11,31)+lapy[0][0]*1000
+  const ms=(lapy.at(-1)[0]-lapy[0][0])*1000+lapy.at(-1)[1]
+  const cm=lapy.reduce((a,w)=>a+w[3],0)
+  const metry=Math.round(cm/100),czas=Math.round(ms/1000)
+  sprawdz(utc>=Date.UTC(2000,0,1)&&metry>0&&metry<=10000000&&czas>0,'Sprawdź początek, dystans i czas śladu.')
+  return {utc,metry,czas,cm,ms,lukaMs:ms-lapy.reduce((a,w)=>a+w[1],0)}
+}

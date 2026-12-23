@@ -251,3 +251,6 @@ main summary:focus-visible,main button:focus-visible,main select:focus-visible{o
   main input[type=checkbox]{width:22px;height:22px;vertical-align:middle}
 }
 .awatar-hv{width:3.5rem;height:3.5rem;object-fit:cover;border-radius:50%}
+
+.wiadomosc-tekst{white-space:pre-wrap;overflow-wrap:anywhere}
+.wiersz textarea{font:inherit;background:#16161d;color:inherit;padding:.75rem;max-width:100%;border-radius:.5rem}

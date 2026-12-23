@@ -18,3 +18,5 @@ h2{font-size:18px;margin:0 0 16px}
 .week-wrap .day-col>div{padding:10px!important;background:#22232b!important}
 .week-wrap .day-name{color:#f6b393;font-size:15px}
 body::before,body::after{display:none!important}
+
+.week-wrap .card-desc{font:400 14px/1.5 system-ui!important;color:#eee!important;display:block!important;white-space:normal!important;overflow-wrap:anywhere;max-height:none!important;line-height:1.55;-webkit-line-clamp:unset}

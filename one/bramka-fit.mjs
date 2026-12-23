@@ -1,3 +1,5 @@
+import {createHash} from 'node:crypto'
+import {podsumujGpx} from './lapy.mjs'
 import {dziennik,poKorekcie} from './dziennik.mjs'
 
 function wymagaj(ok,kod=400){
@@ -128,13 +130,38 @@ export function bramka(db,terminy,{dopuszczona}={}){
       return wyniki
     })
   }
+  // Klucz pochodzi z pierwotnego zestawu segmentów. Korekta w dzienniku zachowuje go.
+  function gpx(p,s,q){
+    wymagaj(q&&Object.keys(q).sort().join()==='lapy,potwierdzam,wersja'&&q.potwierdzam===true&&Number.isSafeInteger(q.wersja))
+    return transakcja(p,s,(k,m,stan)=>{
+      sprawdz(k)
+      let wynik
+      try{wynik=podsumujGpx(q.lapy)}catch{wymagaj(false)}
+      const {utc,metry,czas,ms,cm,lukaMs}=wynik
+      wymagaj(utc+ms<=Date.now())
+      const id=createHash('sha256').update(JSON.stringify(q.lapy)).digest('hex').slice(0,48)
+      const d=dziennik().otworz(k.org,k.konto)
+      d.port('recznie','gpx')({id,utc,metry,czas,ruch:null,strefa:'Europe/Warsaw'})
+      const [w]=d.wpisy()
+      const istnieje=m.historia.find(x=>tenSam(x,w))
+      if(istnieje){
+        wymagaj(istnieje.wersje.at(-1).aktywny,409)
+        return {id,powtorzenie:true}
+      }
+      wymagaj(q.wersja===m.wersja&&!m.wpisy.some(x=>pokrycie(w,x)),409)
+      zapisz(k,{...w,nazwa:'',odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true,
+        pochodzenie:'GPX · szacunek potwierdzony ręcznie',cm,ms,lukaMs,segmenty:q.lapy.length})
+      wymagaj(stan().wpisy.filter(x=>tenSam(x,w)).length===1,409)
+      return {id,powtorzenie:false}
+    })
+  }
   function popraw(p,s,q){
     return transakcja(p,s,(k,m)=>{
       wymagaj(q.wersja===m.wersja,409)
       const pole=q.operacja==='opis'?'opis':q.operacja==='dystans'?'metry':null
       wymagaj(Object.keys(q).sort().join()===['id','dostawca','operacja','wersja',...(pole?[pole]:[])].sort().join())
       const w=odczyt(k.org,k.konto).findLast(x=>tenSam(x,q))
-      wymagaj(w&&['telefon',...ZEWNETRZNE].includes(w.dostawca))
+      wymagaj(w&&['telefon','gpx',...ZEWNETRZNE].includes(w.dostawca))
       let z
       try{z=poKorekcie(w,q.operacja,q.metry,q.opis)}catch{wymagaj(false,409)}
       wymagaj(w.aktywny?q.operacja!=='przywroc':q.operacja==='przywroc',409)
@@ -231,5 +258,5 @@ export function bramka(db,terminy,{dopuszczona}={}){
     const w=ostatni.get(org,konto,id)
     return w&&JSON.parse(w.zapis)
   }
-  return {wlasny,odczyt,telefon,zrodlo,popraw,port,podglad,rozstrzygnij,wycofaj}
+  return {wlasny,odczyt,telefon,gpx,zrodlo,popraw,port,podglad,rozstrzygnij,wycofaj}
 }
