@@ -25,11 +25,19 @@ export function publikacje(db,p,one,grupa){
       !k.zablokowane&&k.wygasa>Date.now())
     return u
   }
+  // Konto pochodzi z bieżącej sesji. Klient nie podaje klucza profilu.
+  const awatar=k=>'awatar:'+k
+  const profil=db.prepare('SELECT dane FROM hv_osoby WHERE org=? AND id=?')
   const pliki=media(db,{
-    istnieje:(org,id)=>!!db.prepare('SELECT 1 FROM hv_wpisy WHERE org=? AND id=?').get(org,id),
+    istnieje:(org,id)=>id.startsWith('awatar:')?!!profil.get(org,id.slice(7)):!!db.prepare('SELECT 1 FROM hv_wpisy WHERE org=? AND id=?').get(org,id),
     moderator:(s,org)=>moderator(s).org===org,
     dostep(s,wpis){
       const k=one.dostep(s)
+      if(wpis===awatar(k.konto)){
+        const o=profil.get(k.org,k.konto)
+        wymagaj(o)
+        return {...k,wpis,autor:k.konto,widoczny:true,publikacja:true,widok:JSON.parse(o.dane).widok}
+      }
       const w=grupa.wpis({org:k.org,kto:k.konto},wpis)
       return {...k,wpis,autor:w.autor,widoczny:true,publikacja:!w.ukryty&&w.rodzaj==='tekst',
         wersja:w.rewizja??0,widok:w.widok}
@@ -43,6 +51,22 @@ export function publikacje(db,p,one,grupa){
   const statusy=db.prepare(`SELECT wpis,id,stan FROM hv_media WHERE org=? AND wpis IN
     (SELECT value FROM json_each(?)) AND stan IN ('oczekuje','zatwierdzone')`)
   function oznacz(k,lista){
+    // Wyłącznie dla osób z już autoryzowanej strony. Nie ma wyszukiwania po cudzym ID.
+    if(lista.osoby?.length||lista.wpisy?.length){
+      const osoby=new Map((lista.osoby??[]).map(o=>[o.id,o]))
+      const widoczni=new Set([...osoby.keys(),...(lista.wpisy??[]).map(w=>w.autor)])
+      const rows=db.prepare(`SELECT autor,id,stan,mini FROM hv_media WHERE org=? AND wpis='awatar:'||autor
+        AND autor IN (SELECT value FROM json_each(?))
+        AND (stan='zatwierdzone' OR (autor=? AND stan='oczekuje'))`)
+        .all(k.org,JSON.stringify([...widoczni]),k.konto)
+      for(const r of rows){
+        const o=osoby.get(r.autor)
+        if(r.stan==='zatwierdzone')for(const w of lista.wpisy??[])if(w.autor===r.autor)w.awatar=jpeg(r.mini)
+        if(!o)continue
+        o.awatar=jpeg(r.mini)
+        if(r.autor===k.konto){o.awatarStan=r.stan;o.awatarId=r.id}
+      }
+    }
     if(!lista.wpisy?.length)return lista
     const indeks=new Map(statusy.all(k.org,JSON.stringify(lista.wpisy.map(w=>w.id))).map(r=>[r.wpis,r]))
     for(const w of lista.wpisy??[]){
@@ -55,9 +79,11 @@ export function publikacje(db,p,one,grupa){
     return lista
   }
   // Sprawdzaj bieżącą publikację także po pobraniu kolejki przez moderatora.
-  const oczekujace=` FROM hv_media f JOIN hv_wpisy w ON w.org=f.org AND w.id=f.wpis AND w.autor=f.autor
-    WHERE f.org=? AND f.stan='oczekuje' AND json_extract(w.dane,'$.widok') IN ('publiczny','znajomi')
-    AND NOT coalesce(json_extract(w.dane,'$.ukryty'),0)`
+  const oczekujace=` FROM hv_media f LEFT JOIN hv_wpisy w ON w.org=f.org AND w.id=f.wpis AND w.autor=f.autor
+    WHERE f.org=? AND f.stan='oczekuje' AND (
+      (f.wpis='awatar:'||f.autor AND EXISTS(SELECT 1 FROM hv_osoby o WHERE o.org=f.org AND o.id=f.autor))
+      OR (json_extract(w.dane,'$.widok') IN ('publiczny','znajomi')
+    AND NOT coalesce(json_extract(w.dane,'$.ukryty'),0)))`
   // Historia należy do autora konkretnego obiektu, także komentarza pod cudzym wpisem.
   const historia=` FROM hv_moderacja m
     LEFT JOIN hv_wpisy w ON m.org=w.org AND m.rodzic=w.id
@@ -98,7 +124,8 @@ export function publikacje(db,p,one,grupa){
   const aktywne=new Map()
   let dekodery=0
   async function wykonaj(s,q){
-    const {typ,id}=q
+    const {typ}=q
+    let {id}=q
     wymagaj(Object.keys(q).every(k=>k==='typ'||pola[typ].includes(k)),400)
     if(['mojeDecyzje','odwolanie'].includes(typ))return decyzje(s,q)
     if(typ==='uprawnienia'){
@@ -106,7 +133,9 @@ export function publikacje(db,p,one,grupa){
     }
     if(['dodajFoto','usunFoto','pokazFoto'].includes(typ)){
       const k=one.dostep(s)
-      wymagaj(typeof id==='string',400)
+      wymagaj(typeof id==='string'&&!id.startsWith('awatar:'),400)
+      const portret=id==='@awatar'
+      if(portret)id=awatar(k.konto)
       if(typ==='dodajFoto'){
         const m=one.odczyt(s)
         wymagaj(grupa.czytaj({org:k.org,kto:k.konto,migawka:m,sprawdz:m.sprawdzAktualnosc}).mozePisac)
@@ -128,7 +157,7 @@ export function publikacje(db,p,one,grupa){
         }
         return {stan:stan.get(k.org,id)?.stan}
       }
-      const w=grupa.wpis({org:k.org,kto:k.konto},id)
+      const w=portret?{autor:k.konto}:grupa.wpis({org:k.org,kto:k.konto},id)
       const r=stan.get(k.org,id)
       wymagaj(r,404)
       if(typ==='usunFoto'){
@@ -179,8 +208,8 @@ export function publikacje(db,p,one,grupa){
       return {ok:true}
     }
     wymagaj(Number.isSafeInteger(q.po??0)&&(q.po??0)>=0,400)
-    const zdjecia=db.prepare('SELECT f.id,f.mini'+oczekujace+' AND f.autor<>? ORDER BY f.czas,f.id LIMIT 6')
-      .all(org,konto).map(r=>({id:r.id,jpeg:jpeg(r.mini)}))
+    const zdjecia=db.prepare('SELECT f.id,f.mini,f.wpis'+oczekujace+' AND f.autor<>? ORDER BY f.czas,f.id LIMIT 6')
+      .all(org,konto).map(r=>({id:r.id,jpeg:jpeg(r.mini),...(r.wpis.startsWith('awatar:')?{awatar:true}:{})}))
     const odwolania=db.prepare(`SELECT m.id,json_extract(m.dane,'$.powod') powod,json_extract(m.dane,'$.odwolanie.powod') wniosek ${oczekuje} ORDER BY m.nr LIMIT 6`).all(org,konto,konto)
     const wynik={zdjecia,...(odwolania.length?{odwolania}:{})}
     if(tylkoFoto)return {...wynik,zgloszenia:[]}

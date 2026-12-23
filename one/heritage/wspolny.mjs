@@ -29,10 +29,17 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     return img
   }
   const src=jpeg=>'data:image/jpeg;base64,'+jpeg
+  function miniatura(a,o){
+    if(!o?.awatar)return
+    const img=obraz(a,'Awatar · '+o.nazwa)
+    img.className='awatar-hv'
+    img.src=src(o.awatar)
+  }
   async function zdjecie(a,w,moje){
+    const profil=w.id==='@awatar'
     const id=w.id
     if(w.zdjecie){
-      const img=obraz(a,'Zdjęcie do wpisu · '+w.nazwa)
+      const img=obraz(a,(profil?'Awatar · ':'Zdjęcie do wpisu · ')+w.nazwa)
       if(w.zdjecie==='oczekuje')el(a,'small','Tylko dla Ciebie · trwa moderacja zdjęcia')
       const pokaz=async mini=>{
         try{
@@ -46,19 +53,19 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
         }
       }
       await pokaz(true)
-      const b=przycisk(a,'Powiększ zdjęcie',async()=>{
+      const b=przycisk(a,(profil?'Powiększ awatar':'Powiększ zdjęcie'),async()=>{
         await pokaz(img.classList.contains('pelne'))
-        b.textContent=img.classList.contains('pelne')?'Pokaż miniaturę':'Powiększ zdjęcie'
+        b.textContent=img.classList.contains('pelne')?'Pokaż miniaturę':(profil?'Powiększ awatar':'Powiększ zdjęcie')
       })
-      if(moje)przycisk(a,'Usuń zdjęcie',async()=>{
+      if(moje)przycisk(a,(profil?'Usuń awatar':'Usuń zdjęcie'),async()=>{
         await api('heritage',{typ:'usunFoto',id,foto:w.fotoId})
         await dalej()
       })
     }else if(moje&&w.rodzaj==='tekst'&&!w.ukryty&&stan.mozePisac){
       const d=el(a,'details')
-      el(d,'summary','Dodaj zdjęcie')
-      el(d,'p','Zdjęcie zmniejszy się na tym urządzeniu. Oryginał i zapisane w nim miejsce wykonania nie są wysyłane. Moderator zobaczy miniaturę. Po akceptacji zdjęcie zobaczą odbiorcy wpisu.')
-      const plik=pole(d,'Wybierz zdjęcie')
+      el(d,'summary',(profil?'Dodaj awatar':'Dodaj zdjęcie'))
+      el(d,'p',profil?'Po ocenie moderatora miniatura będzie widoczna dla osób, które widzą Twój profil. Przed wysłaniem usuwamy metadane.':'Zdjęcie zmniejszy się na tym urządzeniu. Oryginał i zapisane w nim miejsce wykonania nie są wysyłane. Moderator zobaczy miniaturę. Po akceptacji zdjęcie zobaczą odbiorcy wpisu.')
+      const plik=pole(d,(profil?'Wybierz awatar':'Wybierz zdjęcie'))
       plik.type='file'
       plik.accept='image/jpeg,image/png,image/webp'
       const img=obraz(d,'Podgląd przed wysłaniem')
@@ -121,6 +128,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     if(!zdjecia.length)el(root,'p','Brak zdjęć do oceny.')
     for(const z of zdjecia){
       const a=el(root,'article')
+      if(z.awatar)el(a,'strong','Awatar profilu')
       obraz(a,'Miniatura do oceny').src=src(z.jpeg)
       const opis=pole(a,'Powód odrzucenia dla autora')
       opis.maxLength=280
@@ -225,8 +233,29 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     el(archiwum,'p',m.mikolajki.nazwa+' · '+m.mikolajki.dystanse+' · zapisy zamknięte')
     const uczestnik=el(root,'details')
     el(uczestnik,'summary','Moje uczestnictwo')
-    el(uczestnik,'p',m.wklad?'Rozliczenie kilometrów znajdziesz w sekcji Mój wkład.':'Brak potwierdzenia udziału i indywidualnego rozliczenia.')
+    el(uczestnik,'p',m.wklad?'Rozliczenie kilometrów znajdziesz w sekcji Mój wkład.':m.historiaAkcji?.some(a=>a.udzial)?'Wybierz akcję, aby sprawdzić swój historyczny wkład.':'Brak potwierdzenia udziału i indywidualnego rozliczenia.')
     el(uczestnik,'p','Zapisy i płatności są niedostępne. Wydarzenia archiwalne pozostają zamknięte.')
+    if(m.historiaAkcji?.length){
+      el(root,'h2','Akcje z BiegaMy.run')
+      const wybor=lista(root,'Wybierz akcję',m.historiaAkcji.map((a,i)=>[String(i),a.nazwa]))
+      const opis=el(root,'article')
+      opis.setAttribute('aria-live','polite')
+      const km=n=>n==null?'brak danych':(n/1000).toLocaleString('pl-PL')+' km'
+      wybor.onchange=()=>{
+        const a=m.historiaAkcji[wybor.selectedIndex]
+        opis.replaceChildren()
+        el(opis,'h3',a.nazwa)
+        el(opis,'p',a.od+(a.do?' – '+a.do:'')+' · '+a.stan+' · stan na '+a.naDzien)
+        el(opis,'p','Zestawienie organizatora · '+km(a.metry)+' · cel '+km(a.cel))
+        if(a.udzial){
+          el(opis,'p','Mój historyczny wkład · '+km(a.udzial.metry))
+          if(a.udzial.stawka!=null)el(opis,'p','Deklaracja · '+(a.udzial.stawka/100).toLocaleString('pl-PL')+' zł/km. Brak potwierdzenia wpłaty.')
+        }
+        for(const p of a.progi)el(opis,'p',km(p.metry)+' · '+new Date(p.kiedy).toLocaleDateString('pl-PL',{timeZone:'Europe/Warsaw'}))
+        for(const b of a.biegi)el(opis,'p',[b.nazwa,b.od,b.do,b.stan].filter(Boolean).join(' · '))
+      }
+      wybor.onchange()
+    }
     const u=m.ulica
     if(!u)el(root,'p','Brak zatwierdzonego zestawienia ulic.','uwaga')
     else{
@@ -256,6 +285,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
       el(jak,'h3',p.nr+' · '+p.nazwa)
       el(jak,'p',p.opis)
     }
+    if(m.historiaAkcji?.length)return
     el(root,'h2','Przykłady z BiegaMy')
     el(root,'p','Te ulice nie zasilają licznika akcji.')
     const wyborUlicy=lista(root,'Pokaż przykłady',[['','Wszystkie ulice'],...m.przyklady.map(u=>[u.id,u.nazwa])])
@@ -292,10 +322,25 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
       if(e.message!=='410')throw e
       el(root,'p','Odczyt prób One wygaszony. Widoczna historia Heritage.','uwaga')
     }
+    const dawne=await api('dawne',{typ:'stan'})
+    if(dawne.liczby?.odznaka){
+      const arch=el(root,'details')
+      el(arch,'summary','Odznaki archiwalne · '+dawne.liczby.odznaka)
+      el(arch,'p','Oryginalne identyfikatory spoza katalogu lub bez pewnej daty. Nie są ponownie przyznawane.')
+      const strona=el(arch,'div')
+      async function pokaz(od,stos){
+        const {lista,dalej:nastepna}=await api('dawne',{typ:'lista',rodzaj:'odznaka',od})
+        strona.replaceChildren()
+        for(const z of lista)el(strona,'p',z.odznaka)
+        if(stos.length)przycisk(strona,'Wstecz w archiwum',()=>pokaz(stos.at(-1),stos.slice(0,-1)))
+        if(nastepna!=null)przycisk(strona,'Dalej w archiwum',()=>pokaz(nastepna,[...stos,od]))
+      }
+      await pokaz(0,[])
+    }
     return galeria(root,sport)
   }
   if(typ==='Cele'||typ==='Wyzwania'){
-    const {cele,post,celImportu,celOne}=await czytaj('sport')
+    const {cele,post,celImportu,celOne,katalog,historia:medale}=await czytaj('sport')
     if(typ==='Cele'){
       const stan=await czytaj('stan')
       if(celImportu)el(root,'p','Wkład do celu One w tygodniu importu · '+celImportu.suma+' m · '+celImportu.procent+'%')
@@ -320,7 +365,19 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
       for(const k of ['tydzien','miesiac']){
         el(root,'h2',k==='tydzien'?'Ten tydzień':'Ten miesiąc')
         for(const w of post[k]){
-          el(root,'h3',w.title)
+          const medal=katalog.find(b=>b.id===w.badge)
+          const tytul=el(root,'h3')
+          if(medal?.plik){
+            const ikona=el(tytul,'img')
+            ikona.alt=''
+            ikona.width=ikona.height=48
+            ikona.src='/'+medal.plik
+            ikona.style.verticalAlign='middle'
+          }
+          tytul.append(' '+w.title)
+          const brak=w.target-w.wynik
+          el(root,'small',brak<=0?'Cel osiągnięty w tym okresie':'Pozostało '+Number(brak.toFixed(3)).toLocaleString('pl-PL')+' '+w.unit)
+          if(medale.some(b=>b.id===w.badge&&b.stan==='ważna'))el(root,'small',' · Odznaka w kolekcji')
           el(root,'p',w.desc+' · '+w.wynik+' / '+w.target+' '+w.unit)
           const p=el(root,'progress')
           p.max=100
@@ -333,7 +390,16 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
       if(info&&!zgodne(post.archiwum,info.wyzwania))return el(root,'p','Rozbieżne definicje wydarzeń. Porównanie wstrzymane.','uwaga')
       if(info)el(root,'p','Dla Fabianka · cel '+info.celKm+' km · '+(info.wynik===null?'brak wyniku organizatora':'wynik '+info.wynik+' km'))
       for(const w of post.archiwum){
-        el(root,'h3',w.od+' – '+w.koniec)
+        const nazwa=odznaki.find(o=>o.id===w.id)?.name??w.id
+        el(root,'h3',nazwa+' · '+w.od+' – '+w.koniec)
+        if(w.km>0){
+          const pasek=el(root,'progress')
+          pasek.max=w.km*1000
+          pasek.value=w.metry
+          pasek.setAttribute('aria-label','Postęp · '+nazwa)
+          const brak=Math.max(0,pasek.max-w.metry)
+          el(root,'small',brak?'Do progu zabrakło '+brak.toLocaleString('pl-PL')+' m':'Próg osiągnięty w dzienniku')
+        }
         el(root,'p','Moje treningi · '+w.metry+' m · próg '+w.km+' km · zestawienie historyczne')
       }
     }
@@ -374,17 +440,23 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
           akcja(a,'Odrzuć','odrzuc',d.id)
         }
       }
-      if(d.a!=null)el(a,'p','Ty · '+(autor?d.a:d.b)+' / Rywal · '+(autor?d.b:d.a))
+      const znane=Number.isFinite(d.a)&&Number.isFinite(d.b)
+      if(znane){
+        const wynik=n=>d.tryb==='pace_5k'?(n?Math.floor(n/60)+':'+String(n%60).padStart(2,'0')+' min/km':'brak czasu'):n.toLocaleString('pl-PL')+' '+jednostka
+        el(a,'p','Ty · '+wynik(autor?d.a:d.b)+' / Rywal · '+wynik(autor?d.b:d.a))
+      }
       if(d.stan==='trwa'){
         akcja(a,'Przelicz wynik','przelicz',d.id)
         akcja(a,'Wycofaj zgodę','wycofajZgode',d.id)
       }
-      if(d.stan==='koniec')el(a,'strong','Wynik końcowy · '+(!d.wygrana?'remis':d.wygrana===(autor?'autor':'adresat')?'wygrana':'przegrana'))
+      if(d.stan==='koniec'&&(!znane||!d.wygrana&&d.a!==d.b))el(a,'strong','Archiwum · brak potwierdzonego rozstrzygnięcia')
+      else if(d.stan==='koniec')el(a,'strong','Wynik końcowy · '+(!d.wygrana?'remis':d.wygrana===(autor?'autor':'adresat')?'wygrana':'przegrana'))
     }
     strony()
     return
   }
   if(typ==='Profil'){
+    if(ja)await zdjecie(root,{id:'@awatar',rodzaj:'tekst',nazwa:ja.nazwa,zdjecie:ja.awatarStan,fotoId:ja.awatarId},true)
     const nazwa=pole(root,'Moja nazwa',ja?.nazwa??'')
     const w=lista(root,'Widoczność',['prywatny','znajomi','publiczny'].map(k=>[k,k]),ja?.widok)
     el(root,'p','Profil publiczny jest widoczny w Twojej organizacji.')
@@ -453,6 +525,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     for(const o of stan.osoby)if(ja&&o!==ja){
       const a=el(root,'article')
       el(a,'h3',o.nazwa)
+      miniatura(a,o)
       odznakiProfilu(a,o)
       if(o.obserwujeMnie)el(a,'small','Obserwuje Cię')
       if(o.znajomy)el(a,'small','Znajomi')
@@ -531,6 +604,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
   if(!stan.wpisy.length)el(root,'p','Brak widocznych wpisów.')
   for(const w of stan.wpisy){
     const a=el(root,'article')
+    miniatura(a,w)
     el(a,'h3',w.nazwa)
     el(a,'p',w.tresc)
     await zdjecie(a,w,w.autor===stan.kto)

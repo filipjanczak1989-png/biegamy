@@ -250,3 +250,4 @@ main summary:focus-visible,main button:focus-visible,main select:focus-visible{o
   main details>summary{min-height:44px;padding-block:12px;box-sizing:border-box;overflow-wrap:anywhere}
   main input[type=checkbox]{width:22px;height:22px;vertical-align:middle}
 }
+.awatar-hv{width:3.5rem;height:3.5rem;object-fit:cover;border-radius:50%}

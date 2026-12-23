@@ -225,7 +225,8 @@ export function rozlicz({paczka,katalog,org='biegamy',fala=null}){
     for(const p of d.duels)if(p.status==='finished'&&konto.has(p.challenger_id)&&konto.has(p.opponent_id)){
       const x=pojedynki.get(p.id),zwyciezca=p.winner_id===p.challenger_id?'autor':p.winner_id===p.opponent_id?'adresat':null
       s0.pojedynki++
-      sprawdz(x?.stan==='koniec'&&x.a===Number(p.challenger_score??0)&&x.b===Number(p.opponent_score??0)&&(x.wygrana??null)===zwyciezca,'zgubiony albo zmieniony pojedynek',p.id)
+      const wynik=n=>n==null||n===''?null:Number(n)
+      sprawdz(x?.stan==='koniec'&&x.a===wynik(p.challenger_score)&&x.b===wynik(p.opponent_score)&&(x.wygrana??null)===zwyciezca,'zgubiony albo zmieniony pojedynek',p.id)
     }
 
     // 6. Zawody, wyniki, rozmowy, akcje. Kilometry akcji policzyła stara baza własną funkcją.

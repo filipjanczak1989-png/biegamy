@@ -1,5 +1,6 @@
 // One po przejściu z syntetycznej bazy BiegaMy.run, z prawdziwym gospodarzem i próbnym wydawcą logowania. Do prób w przeglądarce i do obejrzenia.
 // Pierwsza linia to adres, druga: wydawca i konta. Kończy się razem z wejściem standardowym, a dane znikają.
+import {readFile} from 'node:fs/promises'
 import {randomBytes} from 'node:crypto'
 import {join} from 'node:path'
 import {wydawcaProbny,nowySekret} from '../convergence/wydawca-probny.mjs'
@@ -13,7 +14,11 @@ const teraz=Date.now()-3600000,s=scena({teraz}),katalog=s.nowy(),kopie=join(s.di
 let usluga=null,wydawca=null
 try{
   przedStartem({katalog,kopie})
-  await wczytaj({paczka:s.eksportuj(teraz).paczka,katalog,wlasciciel:ath('trener')})
+  const {paczka}=s.eksportuj(teraz)
+  const wpis=paczka.dane.wpisy.find(w=>w.zdjecie_sciezka)
+  const odczytajMedia=({magazyn,autor,sciezka})=>magazyn==='wpisy-zdjecia'&&autor===wpis.athlete_id&&sciezka===wpis.zdjecie_sciezka
+    ?readFile(new URL('../widoki/konta.jpg',import.meta.url)):null
+  await wczytaj({paczka,katalog,wlasciciel:ath('trener'),odczytajMedia})
   const nowe=[['ala',OSOBY.ala],['bartek',OSOBY.bartek],['celina',OSOBY.celina],['trener',OSOBY.trener],['zwykla',22]]
   const konta=Object.fromEntries(nowe.map(([n,nr])=>[n,{id:uid(100000+nr),email:n+'@example.test',haslo:'proba-'+randomBytes(9).toString('base64url'),nazwa:n,rola:'zawodnik',...(n==='trener'?{totp:nowySekret()}:{})}]))
   wydawca=wydawcaProbny(Object.values(konta),{dozwolone:o=>o==='http://127.0.0.1:'+usluga?.port})

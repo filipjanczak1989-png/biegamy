@@ -5,7 +5,7 @@ const limit=1048576
 function wymagaj(ok,kod=403){
   if(!ok)throw Object.assign(Error('Zdjęcie niedostępne'),{kod})
 }
-function dekoduj(bytes){
+export function dekoduj(bytes){
   return new Promise((resolve,reject)=>{
     const proces=execFile('python3',['-I',fileURLToPath(new URL('jpeg.py',import.meta.url))],
       {timeout:8000,maxBuffer:3*limit},(e,out)=>{

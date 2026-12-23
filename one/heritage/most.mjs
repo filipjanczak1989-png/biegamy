@@ -114,7 +114,11 @@ export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
       const dane=await porty[q.typ]?.(Object.freeze({...k}))
       sprawdz()
       if(q.typ==='starty')return centrum(k,dane)
-      const wynik={...dziedzictwo(),...ulica(k,dane)}
+      const wynik={...dziedzictwo(),...ulica(k,dane?.bezUlicy?null:dane)}
+      if(dane?.historiaAkcji){
+        wymagaj(k.org===dane.org&&k.konto===dane.konto)
+        wynik.historiaAkcji=dane.historiaAkcji
+      }
       if(dane?.moje&&wynik.ulica?.stan==='otwarte')wynik.wklad=mojWklad(dane.moje,dane.okno,zegar(),k)
       sprawdz()
       return wynik

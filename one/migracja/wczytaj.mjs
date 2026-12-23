@@ -1,3 +1,4 @@
+import {przeniesObrazy} from '../heritage/import-obrazow.mjs'
 import {mkdirSync} from 'node:fs'
 import {DatabaseSync} from 'node:sqlite'
 import {serwer} from '../serwer.mjs'
@@ -175,7 +176,7 @@ function spolecznosc({db,w,konta,org,znane,teraz}){
   return ile
 }
 
-export async function wczytaj({paczka,katalog,org='biegamy',nazwaOrg='BiegaMy',wlasciciel=null,fala=null,godziny=null,zegar=Date.now,zglos=()=>{}}){
+export async function wczytaj({paczka,katalog,odczytajMedia,org='biegamy',nazwaOrg='BiegaMy',wlasciciel=null,fala=null,godziny=null,zegar=Date.now,zglos=()=>{}}){
   if(paczka.manifest.syntetyczna!==true&&!MIGRACJA_DOZWOLONA)throw blad(403,'Prawdziwe dane czekają na zgodę dyrektora. Zamek jest w one/migracja/decyzje.mjs.')
   mkdirSync(katalog,{recursive:true,mode:0o700})
   const pliki=plikiW(katalog),teraz=zegar()
@@ -201,6 +202,8 @@ export async function wczytaj({paczka,katalog,org='biegamy',nazwaOrg='BiegaMy',w
       for(const k of Object.keys(historia))historia[k]+=ile[k]
     }
     const spolecznie=spolecznosc({db:hv,w,konta,org,znane,teraz})
+    const obrazy=await przeniesObrazy({db:hv,org,konta,wpisy:paczka.dane.wpisy,odczytaj:odczytajMedia,teraz})
+    if(odczytajMedia||obrazy.wycofane)uwagi.obrazy=obrazy
     // Księga na końcu. Rekordy, o których ktoś ma dopiero zdecydować, zostają poza nią, więc następne wczytanie weźmie je pod uwagę.
     // Rekordów osób, które usunęły konto, One nie zna nawet z numeru.
     const wpisz=db.prepare('INSERT INTO dawne_rekordy(org,tabela,klucz,konto,los,odcisk) VALUES(?,?,?,?,?,?) ON CONFLICT(org,tabela,klucz) DO UPDATE SET konto=excluded.konto,los=excluded.los,odcisk=excluded.odcisk')
