@@ -64,6 +64,12 @@ with Popen(['node', '--no-warnings', 'one/migracja/serwer-probny.mjs'], cwd=Path
             pary, dawne = ala.locator('#widok > section > fieldset'), ala.locator('#widok details fieldset')
             karta = lambda: ala.locator('#zakladki button[aria-current=page]').inner_text()
             foto(ala, 'powtorzenia-konto')
+            # Na co dzień Ala siedzi w One, więc tam też widzi, że ktoś czeka na jej słowo.
+            ala.get_by_role('button', name='Otwórz One', exact=True).click()
+            expect(ala.locator('main .uwaga').filter(has_text='zapisać się dwa razy')).to_have_text('Kilka Twoich treningów mogło zapisać się dwa razy. Wiesz to tylko Ty. Sprawdź w Moim koncie', timeout=20000)
+            foto(ala, 'powtorzenia-w-one')
+            ala.get_by_role('link', name='Sprawdź w Moim koncie').click()
+            expect(ala.locator('#widok')).to_have_attribute('aria-busy', 'false', timeout=20000)
             klik(ala, 'Sprawdź treningi (2)')
             assert karta() == 'Historia BiegaMy.run (2)', karta()
             expect(pary).to_have_count(2)

@@ -349,7 +349,7 @@ const sekcje={
     el(s,'p','Ten numer podaj trenerowi albo klubowi, żeby mogli Cię zaprosić.','cichy')
     if(dawna.get(kontekst?.org)?.czeka)(await import('/historia.mjs')).pytanie(s,{one,el,przycisk})
     if(dawna.get(kontekst?.org)?.pytan){
-      el(s,'p','Kilka Twoich treningów mogło zapisać się dwa razy. Zajrzyj, bo wiesz to tylko Ty.')
+      el(s,'p',(dawna.get(kontekst.org).pytan===1?'Jeden z Twoich treningów mógł':'Kilka Twoich treningów mogło')+' zapisać się dwa razy. Zajrzyj, bo wiesz to tylko Ty.')
       przycisk(s,'Sprawdź treningi ('+dawna.get(kontekst.org).pytan+')',async()=>{aktywna='Historia BiegaMy.run'})
     }
     const nazwa=pole(s,'Imię lub pseudonim',ja.nazwa)

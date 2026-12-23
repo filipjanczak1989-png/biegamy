@@ -106,6 +106,16 @@ async function sciezki(a,datowane){
       if(info.nowe)el(root,'p','Nieprzeczytane wśród ostatnich 30 wiadomości · '+info.nowe,'uwaga')
     }else el(root,'p','Skrzynka niedostępna. Brak aktywnego połączenia z trenerem.')
   }
+  // O powtórzeniach rozstrzyga zawodnik w Moim koncie, a pytanie po dogrywce przychodzi, gdy nikt tam już nie zagląda.
+  const konto=document.querySelector('header a[href="/genesis#konto"]')?.getAttribute('href')
+  const pytan=konto?(await api('dawne',{typ:'stan'}).catch(e=>{
+    if(['401','403'].includes(e.message))throw e
+    return {}
+  })).pytan:0
+  if(pytan){
+    const p=el(root,'p',(pytan===1?'Jeden z Twoich treningów mógł':'Kilka Twoich treningów mogło')+' zapisać się dwa razy. Wiesz to tylko Ty. ','uwaga')
+    el(p,'a','Sprawdź w Moim koncie').href=konto
+  }
   if(!lokalny)przycisk(menu,'Generator planu',generatorPlanu)
   if(!lokalny)for(const t of ['Kalendarz','Czesław Next','World'])przycisk(menu,t,()=>pokazModul(t,a,stan))
   for(const [i,t] of a.plan.entries()){
