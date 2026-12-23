@@ -10,7 +10,7 @@ const sesjeOne=new Map()
 // Co przeszło z BiegaMy.run, osobno dla każdej organizacji. Pytamy raz, a gdy osoba ma coś do zdecydowania, za każdym razem.
 const dawna=new Map()
 async function sprawdzDawna(){
-  if(kontekst?.rola==='zawodnik'&&(!dawna.has(kontekst.org)||dawna.get(kontekst.org).czeka))dawna.set(kontekst.org,await one('dawne',{typ:'stan'}).catch(()=>({jest:false})))
+  if(kontekst?.rola==='zawodnik'&&(!dawna.has(kontekst.org)||dawna.get(kontekst.org).czeka||dawna.get(kontekst.org).pytan))dawna.set(kontekst.org,await one('dawne',{typ:'stan'}).catch(()=>({jest:false})))
 }
 const nazwyZakresow={plan:'Plan treningowy',treningi:'Treningi i raporty',tetno:'Tętno',odczucia:'Odczucia',zywienie:'Żywienie',wizyty:'Wizyty w studiu'}
 const nazwyRol={zawodnik:'Zawodnik',trener:'Trener',wlasciciel:'Właściciel',pracownik:'Pracownik',administrator:'Administrator',klub:'Klub',operator:'Operator'}
@@ -348,6 +348,10 @@ const sekcje={
     el(s,'p','Konto '+ja.konto+(ja.laboratoryjna?' · sesja laboratoryjna':''),'cichy')
     el(s,'p','Ten numer podaj trenerowi albo klubowi, żeby mogli Cię zaprosić.','cichy')
     if(dawna.get(kontekst?.org)?.czeka)(await import('/historia.mjs')).pytanie(s,{one,el,przycisk})
+    if(dawna.get(kontekst?.org)?.pytan){
+      el(s,'p','Kilka Twoich treningów mogło zapisać się dwa razy. Zajrzyj, bo wiesz to tylko Ty.')
+      przycisk(s,'Sprawdź treningi ('+dawna.get(kontekst.org).pytan+')',async()=>{aktywna='Historia BiegaMy.run'})
+    }
     const nazwa=pole(s,'Imię lub pseudonim',ja.nazwa)
     if(kontekst)przycisk(s,'Zapisz nazwę',async()=>{await gen({typ:'nazwa',nazwa:nazwa.value.trim(),klucz:klucz()});return 'Zapisano.'})
     else el(s,'p','Nazwę zmienisz po dołączeniu do organizacji.','cichy')
@@ -737,7 +741,8 @@ async function rysuj(){
   if(!lista.includes(aktywna))aktywna='Konto'
   zakladki.replaceChildren()
   for(const n of lista){
-    const b=przycisk(zakladki,n+(n==='Zaproszenia'&&ja.zaproszenia.length?' ('+ja.zaproszenia.length+')':''),async()=>{aktywna=n})
+    const ile=n==='Zaproszenia'?ja.zaproszenia.length:n==='Historia BiegaMy.run'?dawna.get(kontekst.org)?.pytan:0
+    const b=przycisk(zakladki,n+(ile?' ('+ile+')':''),async()=>{aktywna=n})
     if(n===aktywna)b.setAttribute('aria-current','page')
   }
   await sekcje[aktywna](el(widok,'section'))

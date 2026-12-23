@@ -187,6 +187,14 @@ export function edytujFit(panel,b,r,{el,lista,przycisk,api},odswiez){
   }
 }
 
+const NAZWY={gpx:'plik GPX',fit:'plik FIT',telefon:'telefon',reczny:'wpis ręczny',intervals:'zegarek',biegamy:'BiegaMy.run'}
+export const opisPodobnych=lista=>lista.map(w=>w.dzien+' · '+(w.metry/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km · '+(NAZWY[w.dostawca]??w.dostawca)).join(', ')
+// Serwer znalazł podobny trening. Kto biega dwa razy dziennie, zapisuje oba. Kto widzi swój wpis, nie dodaje go drugi raz.
+export function zapytajOPodobne(miejsce,kolizje,{el,przycisk},zapisz){
+  miejsce.replaceChildren()
+  el(miejsce,'span','Masz już podobny trening: '+opisPodobnych(kolizje)+'. Jeśli to ten sam, nic nie rób, jest już w dzienniku.')
+  przycisk(miejsce,'To osobny trening, zapisz go',zapisz)
+}
 export function samodzielnyGpx(root,{api,el,przycisk,poZapisie=()=>{}}){
   const d=el(root,'details','','samodzielny-gpx')
   el(d,'summary','Dodaj bieg GPX bez planu')
@@ -214,19 +222,21 @@ export function samodzielnyGpx(root,{api,el,przycisk,poZapisie=()=>{}}){
     panel.textContent=new Date(w.utc).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'})+' (Warszawa) · około '+w.metry+' m · '+w.czas+' s łącznie z postojami. Czas ruchu nieznany.'
     if(w.lukaMs)el(panel,'p','Czas obejmuje '+fmt(w.lukaMs/1000)+' s bez zapisu między segmentami.')
     const wynik=el(panel,'p')
-    przycisk(panel,'Potwierdzam zapis GPX do dziennika',async()=>{
+    const zapisz=async osobny=>{
       if(proba!==nr)return
       plik.disabled=true
       try{
-        const r=await api('zapiszGpx',{lapy,wersja,potwierdzam:true})
+        const r=await api('zapiszGpx',{lapy,wersja,potwierdzam:true,...(osobny?{osobny}:{})})
         panel.textContent=r.powtorzenie?'Ten ślad jest już w dzienniku.':'Bieg GPX zapisany w dzienniku · '+w.metry+' m.'
         plik.value=''
         await poZapisie()
       }catch(e){
+        if(e.kolizje)return zapytajOPodobne(wynik,e.kolizje,{el,przycisk},()=>zapisz(true))
         wynik.textContent=e.message==='409'?'Zmiana dziennika, wycofany wpis lub nakładający się bieg. Sprawdź historię.':
           e.message==='403'?'Brak uprawnienia do importu w tej organizacji.':e.message==='400'?'Sprawdź datę i dane śladu.':'Nie potwierdzono zapisu. Możesz ponowić próbę.'
       }finally{plik.disabled=false}
-    })
+    }
+    przycisk(panel,'Potwierdzam zapis GPX do dziennika',()=>zapisz(false))
     przycisk(panel,'Anuluj zapis GPX',()=>{nr++;plik.value='';panel.replaceChildren()})
   }
 }

@@ -162,7 +162,8 @@ async function api(typ,q){
   const start={sesja,rewizja,generacja}
   const foto=typ==='heritage'&&q?.typ==='dodajFoto'
   const r=await fetch(foto?'/v1/foto':'/v1',{signal:AbortSignal.timeout(foto?12000:4500),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ,q,sesja,rewizja})})
-  if(!r.ok)throw Error(String(r.status))
+  // Odmowa bywa pytaniem: przy podobnym treningu serwer mówi, o który wpis chodzi.
+  if(!r.ok)throw Object.assign(Error(String(r.status)),r.status===409?await r.json().catch(()=>({})):{})
   const dane=await r.json()
   // Podczas pobierania danych inna karta mogła wycofać zgodę.
   if(['podgladFit','rozstrzygnijFit','porownaj','medale','seria','wpisyGrupy','probaAkcji','wyzwania','dzien','heritage','rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','generator','etykietaPorcji','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){

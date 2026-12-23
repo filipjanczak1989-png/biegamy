@@ -47,8 +47,8 @@ test('wczytanie: rozliczenie zgodne, drugi raz bez jednej zmiany w bazach',{skip
   const r=rozlicz({paczka:A.paczka,katalog:baza})
   assert.ok(r.ok,opis(r))
   assert.deepEqual([r.liczby.osoby.wOne,r.liczby.treningi.duplikaty,r.liczby.paryDoSprawdzenia],[15,1,2])
-  assert.deepEqual([raport.osoby.nowe,raport.osoby.czekaNaDecyzje,raport.dziennik.osobne],[15,4,2])
-  assert.deepEqual(r.liczby.ksiega,{rekordow:466,rozliczonych:451,usunieteKonta:10,doDecyzji:5},'rekordy, które czekają na decyzję, nie udają rozliczonych')
+  assert.deepEqual([raport.osoby.nowe,raport.osoby.czekaNaDecyzje,raport.dziennik.osobne],[15,4,3])
+  assert.deepEqual(r.liczby.ksiega,{rekordow:468,rozliczonych:453,usunieteKonta:10,doDecyzji:5},'rekordy, które czekają na decyzję, nie udają rozliczonych')
   assert.match(opis(r),/^ROZLICZENIE: ZGODNE/)
   const przed=zrzut(baza),drugi=await wczytajDo(baza)
   assert.deepEqual([drugi.osoby.nowe,drugi.historia.nowe,drugi.historia.zmienione,drugi.dziennik.zapisane,drugi.ksiega.nowych],[0,0,0,0,0])
@@ -63,7 +63,8 @@ test('rozliczenie wykrywa każde celowe uszkodzenie',{skip:pomin},()=>{
     ['bieg w dzienniku ma inne liczby','klub',`UPDATE przyjete_importy SET zapis=json_set(zapis,'$.metry',json_extract(zapis,'$.metry')+10) WHERE nr=${pierwszy}`],
     ['bieg zniknął z dziennika','klub',`UPDATE przyjete_importy SET konto='${celina}' WHERE nr=${pierwszy}`],
     ['bieg w dzienniku bez źródła','klub',`INSERT INTO przyjete_importy(org,konto,dostawca,id,wersja,zapis) SELECT org,konto,'biegamy','obcy',1,json_set(zapis,'$.id','obcy','$.dostawca','biegamy') FROM przyjete_importy WHERE nr=${pierwszy}`],
-    ['powtórzony bieg w dzienniku bez decyzji','klub',`UPDATE przyjete_importy SET zapis=json_remove(zapis,'$.decyzja') WHERE json_extract(zapis,'$.decyzja') IS NOT NULL`],
+    ['powtórzony bieg w dzienniku bez decyzji','klub','DELETE FROM dawne_pytania'],
+    ['powtórzony bieg w dzienniku bez decyzji','klub',`UPDATE dawne_pytania SET konto='${celina}'`],
     ['brakujący trening','klub',`DELETE FROM dawne WHERE rodzaj='trening' AND id=(SELECT id FROM dawne WHERE rodzaj='trening' AND konto='${ala}' LIMIT 1)`],
     ['trening, którego nie było w starej bazie','klub',`INSERT INTO dawne SELECT org,konto,rodzaj,'${uid(999999)}',dzien,inny,stan,odcisk,dane FROM dawne WHERE rodzaj='trening' AND stan='historia' LIMIT 1`],
     ['zmieniona treść treningu','klub',`UPDATE dawne SET dane=${j('komentarz',"'inny'")} WHERE json_extract(dane,'$.komentarz') LIKE '%cytat%'`],
@@ -275,7 +276,7 @@ test('historia osoby: strony, porty zawodów i akcji, cisza w skrzynce i nic cud
       assert.deepEqual(starty.starty.map(x=>[x.nazwa,x.zgloszenie,x.wynikMs]),[['Maraton Wiosenny',true,null]])
       assert.deepEqual(starty.cele.map(c=>c.nazwa),['Bieg „Dziesiątka”','Maraton Wiosenny'])
       const akcje=await her({typ:'akcje'})
-      assert.deepEqual([akcje.ulica.nazwa,akcje.ulica.stan],['Bieg Mikołajkowy','archiwum'])
+      assert.deepEqual([akcje.ulica,akcje.historiaAkcji.map(a=>[a.nazwa,a.stan,a.naDzien])],[null,[['Bieg Mikołajkowy','zakończona','2026-12-22'],['Dla Fabianka','trwa','2026-12-22']]],'suma ze starej bazy nie udaje zestawienia zatwierdzonego przez organizatora')
       const nowe=(await her({typ:'skrzynka'})).filter(z=>z.nowa)
       assert.deepEqual(nowe.map(z=>z.typ),['Zaproszenie do znajomych'],'czeka tylko to, na co trzeba odpowiedzieć')
       const sport=await her({typ:'sport'}),odznaka=sport.historia.find(b=>b.id==='pierwszy_krok')

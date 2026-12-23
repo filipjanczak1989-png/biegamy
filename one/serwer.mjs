@@ -337,7 +337,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       // i wycofania przypisania, które cofa wpis w tej samej transakcji.
       if(heritage&&(['zapiszGpx','celTygodnia','importuj','rozstrzygnij','koryguj','rozstrzygnijFit','importFit'].includes(typ)||typ==='heritage'&&q.typ==='zatwierdzImport'))heritage.uniewaznij(p.kontekst(sesja))
       res.end(JSON.stringify(wynik))
-    }catch(e){res.writeHead(e.kod??400).end('{}')}
+    }catch(e){res.writeHead(e.kod??400).end(JSON.stringify(e.kolizje?{kolizje:e.kolizje}:{}))}
     finally{for(const [id,karty] of czuwanie)sprawdz(id,karty)}
   })
   // Przy wielu równoległych operacjach SQLite pętla może obsłużyć timer

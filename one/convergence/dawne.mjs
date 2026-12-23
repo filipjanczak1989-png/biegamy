@@ -1,5 +1,6 @@
 import {existsSync} from 'node:fs'
 import {wymagaj} from '../genesis/zdarzenia.mjs'
+import {pytania,tabelaPytan} from './powtorzenia.mjs'
 
 // Historia z BiegaMy.run w One. Zapisuje ją wyłącznie narzędzie przejścia, a osoba ją czyta. Trener nie ma tu dostępu.
 //   dawne             rekordy osoby w dawnym kształcie, tylko do odczytu. inny: druga osoba rekordu, żeby zniknął razem z jej kontem
@@ -22,6 +23,7 @@ export function tabeleDawne(db){
     org TEXT NOT NULL,tabela TEXT NOT NULL,klucz TEXT NOT NULL,konto TEXT,los TEXT NOT NULL,odcisk TEXT NOT NULL,PRIMARY KEY(org,tabela,klucz)) STRICT;
     CREATE TABLE IF NOT EXISTS dawne_wydarzenia(
     org TEXT NOT NULL,rodzaj TEXT NOT NULL,id TEXT NOT NULL,dzien TEXT NOT NULL,dane TEXT NOT NULL CHECK(json_valid(dane)),PRIMARY KEY(org,rodzaj,id)) STRICT`)
+  tabelaPytan(db)
 }
 // Dawne zdarzenia nie są nowością. Zostają nieprzeczytane tylko te, na które osoba ma jeszcze odpowiedzieć.
 export async function wyciszSkrzynke(heritage,uchwyt,{zostaw=['Zaproszenie do znajomych'],tylko=null}={}){
@@ -47,15 +49,16 @@ export const dawne=({db,importy,p,poZapisie=()=>{},poImporcie=async()=>{},zegar=
   }
   const czytaj=w=>({...w,dane:JSON.parse(w.dane)})
   // Biegi wchodzą do dziennika przez tę samą bramkę co zegarek, partiami, żeby nie zatrzymać innych osób. Zapis w dzienniku i zmiana stanu
-  // w historii to jedna transakcja, więc przerwane wczytywanie dokończy następna próba. Nakładających się nie łączymy: każdy wchodzi osobno.
-  async function doDziennika({org,konto}){
+  // w historii to jedna transakcja, więc przerwane wczytywanie dokończy następna próba. Podobnych nie łączymy: każdy wchodzi osobno, tak jak
+  // był w starej aplikacji, a o powtórzenia pytamy osobę. kto: czyja to decyzja, narzędzia przejścia czy zawodnika.
+  async function doDziennika({org,konto},kto='przejscie'){
     const wynik={zapisane:0,osobne:0,byly:0}
     for(;;){
       const wiersze=sql.czekaja.all(org,konto,PARTIA).map(w=>({trening:w.id,...JSON.parse(w.bieg)}))
       if(!wiersze.length)return wynik
       const {dostawca}=wiersze[0],partia=wiersze.filter(w=>w.dostawca===dostawca)
       p.wTle(konto,org,s=>{
-        const doBramki=({zrodlo,urzadzenie=null,id,utc,metry,czas},decyzja=null)=>({id,utc,strefa:'Europe/Warsaw',metry,czas,ruch:null,zrodlo,urzadzenie,decyzja})
+        const doBramki=({zrodlo,urzadzenie=null,id,utc,metry,czas,start=null},decyzja=null)=>({id,utc,strefa:'Europe/Warsaw',metry,czas,ruch:null,zrodlo,urzadzenie,start,decyzja})
         const poId=new Map(partia.map(w=>[w.id,w.trening])),stare=new Set(p.wykonaj(s,'porownaj',{}).historia.filter(x=>x.dostawca===dostawca).map(x=>x.id))
         const zanotuj=lista=>{for(const w of lista)if(w.stan!=='kolizja'){
           sql.wDzienniku.run(org,konto,poId.get(w.id))
@@ -63,7 +66,7 @@ export const dawne=({db,importy,p,poZapisie=()=>{},poImporcie=async()=>{},zegar=
         }}
         const kolizje=new Set(importy.zrodlo(p,s,dostawca,partia.map(w=>doBramki(w)),zanotuj).filter(w=>w.stan==='kolizja').map(w=>w.id))
         if(kolizje.size){
-          const wersja=p.wykonaj(s,'porownaj',{}).wersja,osobno=partia.filter(w=>kolizje.has(w.id)).map(w=>doBramki(w,{wybor:'osobny',dziennik:wersja}))
+          const wersja=p.wykonaj(s,'porownaj',{}).wersja,osobno=partia.filter(w=>kolizje.has(w.id)).map(w=>doBramki(w,{wybor:'osobny',dziennik:wersja,kto}))
           importy.zrodlo(p,s,dostawca,osobno,zanotuj)
           wynik.osobne+=osobno.length
         }
@@ -72,6 +75,7 @@ export const dawne=({db,importy,p,poZapisie=()=>{},poImporcie=async()=>{},zegar=
       await new Promise(setImmediate)
     }
   }
+  const powtorzenia=pytania({db,importy,p,doDziennika:k=>doDziennika(k,'zawodnik'),poZapisie,zegar})
   function osoba(sesja,rewizja){
     const k=p.kontekst(sesja)
     wymagaj(k.rola==='zawodnik',403)
@@ -82,11 +86,11 @@ export const dawne=({db,importy,p,poZapisie=()=>{},poImporcie=async()=>{},zegar=
     const o=sql.osoba.get(k.org,k.konto)
     if(!o)return {jest:false}
     const liczby=Object.fromEntries(sql.liczby.all(k.org,k.konto).map(w=>[w.rodzaj,w.n]))
-    return {jest:true,czeka:o.stan==='czeka',przeniesiono:o.czas,liczby,rodzaje:Object.entries(RODZAJE_DAWNYCH).filter(([r])=>liczby[r]&&!['zegarek','brawa'].includes(r)).map(([id,nazwa])=>({id,nazwa,ile:liczby[id]})),
+    return {jest:true,czeka:o.stan==='czeka',pytan:o.stan==='czeka'?0:powtorzenia.ile(k),przeniesiono:o.czas,liczby,rodzaje:Object.entries(RODZAJE_DAWNYCH).filter(([r])=>liczby[r]&&!['zegarek','brawa'].includes(r)).map(([id,nazwa])=>({id,nazwa,ile:liczby[id]})),
       zegarek:!!liczby.zegarek,rekordy:sql.moje.all(k.org,k.konto,'rekord').map(w=>czytaj(w).dane),akcje:sql.wydarzenia.all(k.org,'akcja').map(w=>czytaj(w).dane)}
   }
   async function polecenie(sesja,rewizja,q){
-    const pola={stan:'',lista:'rodzaj od',decyzja:'trener'}
+    const pola={stan:'',lista:'rodzaj od',decyzja:'trener',pytania:'',powtorzenia:'odpowiedzi wersja'}
     wymagaj(q&&Object.hasOwn(pola,q.typ)&&Object.keys(q).every(x=>x==='typ'||pola[q.typ].split(' ').includes(x)),400)
     const k=osoba(sesja,rewizja)
     if(q.typ==='stan')return stan(k)
@@ -97,6 +101,8 @@ export const dawne=({db,importy,p,poZapisie=()=>{},poImporcie=async()=>{},zegar=
       const lista=sql.strona.all(k.org,k.konto,q.rodzaj,STRONA+1,od).map(czytaj)
       return {lista:lista.slice(0,STRONA).map(({id,dzien,stan,dane:{bieg,...dane}})=>({id,dzien,wDzienniku:stan==='dziennik',...dane})),dalej:lista.length>STRONA?od+STRONA:null}
     }
+    if(q.typ==='pytania')return powtorzenia.lista(sesja,k)
+    if(q.typ==='powtorzenia')return powtorzenia.odpowiedz(sesja,k,q)
     // Jedna decyzja osoby: czy jej trener ma widzieć plan i treningi, także te sprzed przejścia. Potem biegi wchodzą do dziennika.
     wymagaj(typeof q.trener==='boolean',400)
     wymagaj(sql.osoba.get(k.org,k.konto).stan==='czeka',409)
@@ -122,7 +128,8 @@ export const dawne=({db,importy,p,poZapisie=()=>{},poImporcie=async()=>{},zegar=
       race_signups:zapisy.filter(z=>zawody.has(z.dane.zawody)).map(z=>({race_id:z.dane.zawody,org,konto})),
       wyniki:[...potwierdzone].map(([race_id,w])=>({race_id,org,konto,zatwierdzony:true,zrodlo:'organizator',stan:'ukończenie',wynikMs:w.dane.oficjalny*1000}))}
   }
-  // Licznik trwającej akcji prowadzi dalej strona akcji. Tu trafia ostatnia zakończona, z końcową sumą organizatora.
+  // Licznik trwającej akcji prowadzi dalej strona akcji. Tu jest migawka z dnia wczytania i mówi tylko tyle: jaka była suma tego dnia.
+  // Stara baza nie zapisuje, czy organizator zatwierdził wynik, więc nie podajemy go jako zestawienia organizatora, także po końcu akcji.
   function akcje({org,konto}){
     const wydarzenia=sql.wydarzenia.all(org,'akcja').map(czytaj)
     if(!wydarzenia.length)return null
@@ -130,10 +137,9 @@ export const dawne=({db,importy,p,poZapisie=()=>{},poImporcie=async()=>{},zegar=
     const dzis=new Date(zegar()).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
     const historiaAkcji=wydarzenia.map(({id,dane})=>{
       const u=moje.get(id),naZywo=dane.od<=dzis&&(!dane.do||dane.do>=dzis)?stronaAkcji(dane.skrot):null
-      return {...dane,...(naZywo?{naZywo}:{}),...(u?{udzial:{metry:u.metry??null,stawka:u.stawka??null}}:{})}
+      return {...dane,...(naZywo?{naZywo}:{}),...(dane.do<dzis&&dane.naDzien<=dane.do?{poKoncu:true}:{}),...(u?{udzial:{metry:u.metry??null,stawka:u.stawka??null}}:{})}
     })
-    const a=wydarzenia.find(w=>w.dane.stan==='zakończona'&&w.dane.cel>0)
-    return a?{org,konto,historiaAkcji,zatwierdzone:true,nazwa:a.dane.nazwa,celM:a.dane.cel,statystyki:null,raport:{stan:'archiwum',metry:a.dane.metry??null,progi:a.dane.progi??[],brutto:null}}:{org,konto,historiaAkcji,bezUlicy:true}
+    return {org,konto,historiaAkcji,bezUlicy:true}
   }
   return {polecenie,doDziennika,starty,akcje,stan}
 }

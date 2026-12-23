@@ -1,0 +1,58 @@
+import {dataLokalna} from './dziennik.mjs'
+import {isRunType} from '../supabase/functions/_shared/reguly-treningow.mjs'
+
+// Czy dwa zapisy to ten sam trening. Jedna zasada dla dziennika, zegarka, przejścia ze starej aplikacji, licznika akcji i powrotu.
+//   ten sam   oba znają start z urządzenia, ruszyły i trwały razem, a dystans mają ten sam. Nie da się biec dwóch biegów naraz
+//   moze      jeden nie zna pewnej godziny startu, pokrywają się tylko częściowo albo mierzą wyraźnie co innego. Rozstrzyga zawodnik
+//   inny      rozdzielne w czasie albo niepodobne
+// Dzień i dystans niczego nie przesądzają: kto trenuje dwa razy dziennie, miewa dwa równe biegi.
+// Zapis: {utc, czas, ruch, metry, strefa, start, rodzaj}. Pasuje też wprost wpis dziennika One.
+const MIN=60000,H=60*MIN,DOBA=24*H,WARSZAWA='Europe/Warsaw',MARSZ=['spacer','marsz','nordic walking','nordic','wędrówka']
+export const rodzaj=typ=>isRunType(typ)?'bieg':MARSZ.includes(String(typ).trim().toLowerCase())?'marsz':String(typ).trim().toLowerCase()
+// Skąd znamy start: urzadzenie, podany (godzina wpisana z pamięci) albo dzien (znamy tylko datę, bo stara aplikacja nie pytała o godzinę).
+export const start=w=>w.start??(w.dostawca==='biegamy'&&w.zrodlo==='recznie'?'dzien':w.dostawca==='reczny'||w.dostawca==='intervals'&&w.zrodlo==='recznie'?'podany':'urzadzenie')
+const jaki=w=>w.rodzaj??'bieg',koniec=w=>w.utc+(w.czas??0)*1000
+const wGranicy=(a,b,m,udzial)=>a.metry>0&&b.metry>0&&Math.abs(a.metry-b.metry)<=Math.max(m,udzial*Math.max(a.metry,b.metry))
+// Tyle potrafi dzielić dwa zegarki na tej samej trasie. Większa różnica przy tym samym starcie to już pytanie, który zapis jest prawidłowy.
+export const tenSamDystans=(a,b)=>wGranicy(a,b,300,.05)
+// Człowiek zaokrągla: „10 km” to czasem 10,4.
+export const podobnyDystans=(a,b)=>wGranicy(a,b,500,.1)
+// Czas w ruchu i czas z postojami to dwie miary jednego biegu. Na ultra dzielą je godziny, więc wystarczy zgoda którejkolwiek.
+const miary=w=>[w.czas,w.ruch].filter(x=>x>0)
+const zgodnyCzas=(a,b,min,udzial)=>miary(a).some(x=>miary(b).some(y=>Math.abs(x-y)<=Math.max(min,udzial*Math.max(x,y))))
+// Dni, pod którymi człowiek mógł ten bieg zapisać: w strefie biegu i w Warszawie, od startu do mety.
+function dni(w){
+  if(start(w)==='dzien')return new Set([dataLokalna(w.utc,WARSZAWA)])
+  return new Set([w.utc,koniec(w)].flatMap(t=>[dataLokalna(t,w.strefa??WARSZAWA),dataLokalna(t,WARSZAWA)]))
+}
+export function nakladanie(a,b){
+  return Math.abs(a.utc-b.utc)<=2*MIN||a.utc<koniec(b)&&b.utc<koniec(a)
+}
+export function porownaj(a,b){
+  if(a.utc-koniec(b)>2*DOBA||b.utc-koniec(a)>2*DOBA)return 'inny'
+  const podobny=podobnyDystans(a,b),[x,y]=[start(a),start(b)]
+  if(x==='dzien'||y==='dzien'){
+    if(!podobny||jaki(a)!==jaki(b))return 'inny'
+    const drugi=dni(b)
+    return [...dni(a)].some(d=>drugi.has(d))?'moze':'inny'
+  }
+  if(nakladanie(a,b)){
+    // Start obu zapisów musi być zbliżony. Zegarek niewyłączony po porannym biegu trwa do wieczora i pochłonąłby drugi trening.
+    const [krotszy,dluzszy]=[a.czas??0,b.czas??0].sort((p,q)=>p-q).map(t=>t*1000),wspolne=Math.min(koniec(a),koniec(b))-Math.max(a.utc,b.utc)
+    return x==='urzadzenie'&&y==='urzadzenie'&&tenSamDystans(a,b)&&krotszy>0&&wspolne>=krotszy/2&&Math.abs(a.utc-b.utc)<=Math.max(10*MIN,Math.min(dluzszy,2*krotszy)/10)?'ten sam':'moze'
+  }
+  // Kto wpisuje start z pamięci, myli się o kilkanaście minut. Godzina zapasu i podobny dystans to powód, żeby zapytać.
+  return x!==y&&podobny&&Math.max(a.utc,b.utc)-Math.min(koniec(a),koniec(b))<=H?'moze':'inny'
+}
+// Wyraźne powtórzenie: dystans i czas zgadzają się niemal co do joty. To nadal nie dowód, tylko podpowiedź odpowiedzi na pytanie.
+export function wyrazne(a,b){
+  const roznica=Math.abs(a.metry-b.metry),bezCzasu=!miary(a).length||!miary(b).length
+  return a.metry>0&&b.metry>0&&(roznica<=150&&(bezCzasu||zgodnyCzas(a,b,120,.1))||podobnyDystans(a,b)&&zgodnyCzas(a,b,60,.02))
+}
+// Wpis z sąsiedniego dnia: zrobiony rano po wieczornym biegu bez zmiany daty albo bieg za granicą z pliku, który nie zna strefy.
+// To słabsza poszlaka niż wspólny dzień, więc pytamy tylko wtedy, gdy zgadza się i dystans, i czas.
+export function sasiedniDzien(a,b){
+  if((start(a)==='dzien')===(start(b)==='dzien')||jaki(a)!==jaki(b)||!tenSamDystans(a,b)||Math.abs(a.utc-b.utc)>4*DOBA)return false
+  const zCzasem=miary(a).length&&miary(b).length
+  return (zCzasem?zgodnyCzas(a,b,120,.1):Math.abs(a.metry-b.metry)<=150)&&[...dni(a)].some(x=>[...dni(b)].some(y=>Math.abs(Date.parse(x)-Date.parse(y))===DOBA))
+}

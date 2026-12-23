@@ -1,12 +1,16 @@
 import {DatabaseSync} from 'node:sqlite'
 import {plikiW} from '../hosting/kopie.mjs'
-import {km,numerZOne,osobyZOne,treningiZOne} from './biegi.mjs'
+import {km,numerZOne,osobyZOne,treningiZOne,zamknieteAkcje} from './biegi.mjs'
+import {dzienW} from './przeklad.mjs'
 
 // Powrót do BiegaMy.run bez straty tego, co powstało w One. Czyta bazy One i świeżą paczkę starej bazy, a wynikiem jest plik SQL.
 // Niczego nie wykonuje. Zasady pliku:
 //   dopisuje brakujące rekordy, drugi raz nie dopisze nic
 //   poprawia stary rekord tylko wtedy, gdy od przejścia nikt go nie ruszył
 //   nigdy niczego nie kasuje i niczego nie pokazuje szerzej niż w One. Resztę wymienia w raporcie do decyzji
+//   nie zmienia wyniku zakończonej akcji ani nie dolicza do trwającej treningu, o który zawodnik nie odpowiedział
+// Licznik akcji pomija trening, którego external_type nie zna. Trening zostaje w historii osoby, a znacznik zdejmuje człowiek.
+export const DO_DECYZJI='do-decyzji',PO_AKCJI='po-zamknieciu-akcji'
 const TYP_PLANU={'Spokojny bieg':'Spokojny','Długi bieg':'Wybieganie','Bieg ciągły':'Tempo','Progresja':'Progresja','Interwały':'Interwały'}
 const iso=ms=>new Date(ms).toISOString()
 // Numery biegów i planów, które powrót mógł dopisać do starej bazy. Ponowne przejście rozpoznaje je i nie wczytuje drugi raz.
@@ -16,21 +20,21 @@ export function numeryPowrotu(db,org){
     ...(jest('plan_biegow')?db.prepare('SELECT DISTINCT konto,trener,id FROM plan_biegow WHERE org=?').all(org).map(r=>numerZOne('plan',org,r.konto,r.trener,r.id)):[])])
 }
 
-export function powrot({paczka,katalog,org='biegamy',zegar=Date.now}){
+export function powrot({paczka,katalog,org='biegamy',godziny=null,zegar=Date.now}){
   const d=paczka.dane,teraz=zegar(),pliki=plikiW(katalog),bazy=Object.fromEntries(['genesis','klub','heritage'].map(n=>[n,new DatabaseSync(pliki[n],{readOnly:true,timeout:5000})]))
   const czytaj=(n,sql,...a)=>bazy[n].prepare(sql).all(...a),hv=t=>czytaj('heritage','SELECT rodzic,dane FROM hv_'+t+' WHERE org=? ORDER BY nr',org).map(r=>({...JSON.parse(r.dane),rodzic:r.rodzic}))
   const nowe={training_logs:[],trainings:[],wpisy:[],wpisy_komentarze:[],spolecznosc_brawa:[],friendships:[],follows:[],blokady:[],achievements:[]},zmiany=[]
-  const raport={dopisane:{},poprawione:0,doDecyzji:{ukryteBiegi:[],podobneBiegi:[],odwolanePlany:[],wezszyWidok:0,zdjeciaWpisow:0,pojedynki:0,szerszyProfil:[],usunieteWOne:[],bezProfilu:0,cofnieteZgody:[]}}
+  const raport={dopisane:{},poprawione:0,doDecyzji:{ukryteBiegi:[],podobneBiegi:[],innaSuma:[],zakonczonaAkcja:[],odwolanePlany:[],wezszyWidok:0,zdjeciaWpisow:0,pojedynki:0,szerszyProfil:[],usunieteWOne:[],bezProfilu:0,cofnieteZgody:[]}}
   const dec=raport.doDecyzji
   try{
     const {osoby:osoba,usuniete,bezProfilu}=osobyZOne({d,czytaj,org})
     Object.assign(dec,{usunieteWOne:usuniete,bezProfilu})
 
-    // Treningi. Podobne wchodzą osobno, tak jak w starej aplikacji: powtórkę widać od razu, a zgubionego treningu nie zauważy nikt.
-    const t=treningiZOne({d,czytaj,osoby:osoba,org,teraz})
-    nowe.training_logs=[...t.nowe,...t.podobne]
-    zmiany.push(...t.zmiany.map(({kiedy,typ,...z})=>z))
-    Object.assign(dec,{ukryteBiegi:t.ukryte,podobneBiegi:t.podobne.map(x=>x.id)})
+    // Treningi. Niepewne też wracają, bo zgubionego treningu nie zauważy nikt, ale do odpowiedzi zawodnika nie liczą się do akcji.
+    const t=treningiZOne({d,czytaj,osoby:osoba,org,teraz,godziny}),zamkniete=zamknieteAkcje(d,dzienW(teraz)),poAkcji=x=>x.distance_km>0&&zamkniete(x.logged_at).length>0
+    nowe.training_logs=[...t.nowe.map(x=>poAkcji(x)?{...x,external_type:PO_AKCJI}:x),...t.podobne.map(x=>({...x,external_type:DO_DECYZJI}))]
+    zmiany.push(...t.zmiany.filter(z=>!zamkniete(z.kiedy).length).map(({kiedy,typ,...z})=>z))
+    Object.assign(dec,{ukryteBiegi:t.ukryte,podobneBiegi:t.podobne.map(x=>x.id),innaSuma:t.innaSuma,zakonczonaAkcja:[...t.nowe.filter(poAkcji),...t.zmiany.filter(z=>zamkniete(z.kiedy).length)].map(x=>x.id)})
 
     // Plany od trenera.
     const planZrodlo=new Map(czytaj('klub',"SELECT konto,id,stan,dane,dzien FROM dawne WHERE org=? AND rodzaj='plan' AND stan LIKE 'kalendarz/%'",org).map(r=>[r.konto+'\n'+r.stan.slice(10),r])),stareP=new Map(d.trainings.map(t=>[t.id,t]))

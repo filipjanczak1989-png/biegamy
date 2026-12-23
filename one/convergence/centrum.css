@@ -64,3 +64,6 @@ input[type=checkbox]{width:22px;height:22px;min-height:22px;padding:0;accent-col
   .dokument td{display:block;border:0;padding:2px 0}
   .dokument td:first-child{font-weight:600}
 }
+fieldset{border:1px solid var(--linia);border-radius:14px;padding:10px 14px 14px;margin:12px 0;min-width:0}
+fieldset legend{padding:0 6px;font-weight:600}
+fieldset label{padding:6px 0;overflow-wrap:anywhere}

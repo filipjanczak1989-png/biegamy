@@ -292,11 +292,11 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
               }
               const token=klucz()
               el(pole,'p',(beta?'Zapis':'Zapis lokalny')+' · wersja '+x.wersja+' · '+x.metry+' m. Zapiszesz cały bieg z przerwami, bez trasy GPS. Dostęp trenera zależy od zgody i historii współpracy. Bez publikacji.')
-              const zapisz=async wybor=>{
+              const zapisz=async(wybor,w=info.kolizje[0])=>{
                 const q={...ref,klucz:token}
                 let decyzja
                 try{decyzja=wybor?await api('rozstrzygnijFit',{...q,wybor,dziennik:info.dziennik,
-                  dostawca:info.kolizje[0].dostawca,wpis:info.kolizje[0].wpis}):
+                  dostawca:w.dostawca,wpis:w.wpis}):
                   await api('heritage',{typ:'zatwierdzImport',...q})
                 }catch(e){
                   if(e.message!=='403')throw e
@@ -307,13 +307,12 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
                 el(pole,'strong',wynik(decyzja.stan))
                 przycisk(pole,'Odśwież realizację planu',dalej)
               }
-              if(info.kolizje.length===1){
-                const w=info.kolizje[0]
-                el(pole,'p','Czas pokrywa się z wpisem '+w.dostawca+' · '+w.dzien+' · '+w.metry+' m · '+w.wpis)
-                if(info.stan!=='korekta')przycisk(pole,'To ten sam bieg · zachowaj poprzedni wpis',()=>zapisz('duplikat'))
+              if(info.kolizje.length){
+                for(const w of info.kolizje){
+                  el(pole,'p','Podobny wpis: '+w.dostawca+' · '+w.dzien+' · '+w.metry+' m · '+w.wpis)
+                  if(info.stan!=='korekta')przycisk(pole,'To ten sam bieg · zachowaj poprzedni wpis',()=>zapisz('duplikat',w))
+                }
                 przycisk(pole,'Potwierdzam osobny bieg FIT',()=>zapisz('osobny'))
-              }else if(info.kolizje.length){
-                el(pole,'p','Kilka wpisów pokrywa się w czasie. Zapis wstrzymany.')
               }else przycisk(pole,info.stan==='korekta'?'Zatwierdź korektę FIT':'Potwierdzam dodanie FIT do dziennika',()=>zapisz(),'glowny')
               przycisk(pole,'Anuluj dodawanie',poczatek)
             }

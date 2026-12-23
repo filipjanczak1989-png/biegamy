@@ -89,6 +89,9 @@ export function daneProbne({teraz=Date.parse('2026-12-22T12:00:00Z'),zwyklych=IL
   const niepewny=poranek(61)+5*H
   zZegarka(O.ala,niepewny,6,2000)
   reczny(O.ala,niepewny+60000,6,'50:00')
+  // Ta sama aktywność z zegarka zapisana dwa razy: numer jest dowodem.
+  const powtorka=zZegarka(O.ala,poranek(66),7.5,2500)
+  zZegarka(O.ala,poranek(66),7.5,2500,{id:powtorka.external_id,zapisano:poranek(66)+3*H})
   // Dwa zapisy tej samej aktywności z ręki, minuta po minucie, i dwa prawdziwe krótkie odcinki jeden po drugim.
   const podwojny=poranek(62)+9*H
   reczny(O.ala,podwojny,5,'27:00');reczny(O.ala,podwojny+60000,5,'27:00')

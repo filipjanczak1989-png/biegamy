@@ -252,7 +252,9 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
           Object.assign(el(p,'a','strona akcji'),{href:a.naZywo,target:'_blank',rel:'noopener'})
           p.append('. Zasila go zegarek połączony w BiegaMy.run.')
         }
-        el(opis,'p',(a.naZywo?'Stan z '+a.naDzien:'Zestawienie organizatora')+' · '+km(a.metry)+' · cel '+km(a.cel))
+        // Liczba mówi, z którego jest dnia. To, że akcja się skończyła albo nie ma już odnośnika, nie znaczy, że organizator potwierdził wynik.
+        if(a.poKoncu)el(opis,'p','Akcja skończyła się '+a.do+'. Tu jest stan sprzed końca, więc ostatnich kilometrów może brakować. Wyniku potwierdzonego przez organizatora One jeszcze nie ma.')
+        el(opis,'p','Stan z '+a.naDzien+' · '+km(a.metry)+' · cel '+km(a.cel))
         if(a.udzial){
           el(opis,'p','Mój historyczny wkład · '+km(a.udzial.metry))
           if(a.udzial.stawka!=null)el(opis,'p','Deklaracja · '+(a.udzial.stawka/100).toLocaleString('pl-PL')+' zł/km. Brak potwierdzenia wpłaty.')

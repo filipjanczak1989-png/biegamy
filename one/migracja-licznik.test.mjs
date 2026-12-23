@@ -127,7 +127,7 @@ test('licznik akcji: do starej bazy trafia tylko to, czego ona nie zna, i każdy
   const r=rozlicz({paczka:G.paczka,katalog:k})
   assert.ok(r.ok,opis(r))
   assert.equal(biegow(),bylo+1,'dochodzi tylko podobny bieg 12 km, a 7,2 km z zegarka już nie')
-  assert.equal(r.liczby.treningi.juzWOne,2)
+  assert.deepEqual([r.liczby.treningi.juzWOne,r.liczby.treningi.pytania],[1,1],'zegarek poznajemy po starcie, a o wpis z ręki pytamy')
   const slad=()=>JSON.parse(klub(k,"SELECT dane FROM dawne WHERE konto=? AND rodzaj='trening' AND id=?",ala,uid(730002))[0].dane)
   assert.deepEqual([slad().powod,slad().bieg??null],['juz-w-one',null],'treść starego wpisu zostaje w historii')
   o=otworzOne(k,{zegar:()=>T+6*MIN})
@@ -140,24 +140,29 @@ test('licznik akcji: do starej bazy trafia tylko to, czego ona nie zna, i każdy
   assert.ok(rozlicz({paczka:G.paczka,katalog:k}).problemy.some(x=>x.kod==='trening uznany za znany, a One go nie ma'))
 })
 
-test('licznik akcji: bez trwającej akcji albo z nieznanym skrótem odmawia, a zakończoną liczy tylko na życzenie',{skip:pomin},async()=>{
+test('licznik akcji: bez trwającej akcji albo z nieznanym skrótem odmawia, a wyniku zakończonej nie zmienia',{skip:pomin},async()=>{
   const {paczka}=s.eksportuj(T),k=s.nowy()
   await wczytaj({paczka,katalog:k,wlasciciel:ath('trener'),zegar:()=>T})
   const z=zmiana=>({...paczka,dane:{...paczka.dane,akcje:paczka.dane.akcje.map(zmiana)}}),licz=(p,opcje={})=>licznik({paczka:p,katalog:k,zegar:()=>T,...opcje})
   assert.throws(()=>licz(paczka,{akcja:'nieznana'}),/Nie ma takiej akcji/)
-  const zamknieta=z(a=>a.slug==='dla-fabianka'?{...a,koniec:'2026-12-20'}:a)
-  assert.throws(()=>licz(zamknieta),/Żadna akcja teraz nie trwa/)
-  assert.equal(licz(zamknieta,{akcja:'dla-fabianka'}).raport.akcja,'dla-fabianka')
+  // Dzień po końcu to ostatnia chwila na rozliczenie i trzeba o nie poprosić. Potem wynik jest historią.
+  const zamknieta=koniec=>z(a=>a.slug==='dla-fabianka'?{...a,koniec}:a)
+  assert.throws(()=>licz(zamknieta('2026-12-22')),/Żadna akcja teraz nie trwa/)
+  assert.equal(licz(zamknieta('2026-12-22'),{akcja:'dla-fabianka'}).raport.akcja,'dla-fabianka')
+  for(const opcje of [{},{akcja:'dla-fabianka'}])assert.throws(()=>licz(zamknieta('2026-12-21'),opcje),/nie trwa|wynik jest ostateczny/)
+  assert.throws(()=>licz(zamknieta('2026-12-21'),{akcja:'dla-fabianka'}),/wynik jest ostateczny/)
   assert.throws(()=>licz(z(a=>a.slug==='mikolajki'?{...a,koniec:null}:a)),/Trwa więcej niż jedna akcja/)
   assert.throws(()=>licz(z(a=>({...a,testowa:true}))),/Żadna akcja/)
 })
 
-test('ten sam trening w obu aplikacjach: sam dystans nie wystarcza, jeden stary rekord to jeden trening, a numer działa także po ręcznej zmianie',()=>{
+test('ten sam trening w obu aplikacjach: łączy numer, wspólny start z dwóch urządzeń albo słowo zawodnika, a nigdy sam dzień i dystans',()=>{
   const U=Date.parse('2026-12-20T07:00:00Z'),bieg=(id,utc,metry,czas)=>({konto:'k1',dostawca:'telefon',id,zapis:JSON.stringify({dostawca:'telefon',id,utc,metry,czas,ruch:czas,wersja:1,aktywny:true})})
-  const stary=(id,km,czas,dodatek)=>({id,athlete_id:'a1',training_type:'Spokojny',distance_km:km,duration:czas,logged_at:new Date(U).toISOString(),external_id:null,...dodatek})
+  const stary=(id,km,czas,dodatek)=>({id,athlete_id:'a1',training_type:'Spokojny',distance_km:km,duration:czas,logged_at:new Date(U).toISOString(),external_id:null,source:'intervals',...dodatek})
   const lacz=(biegi,stare)=>{const w=treningiZOne({d:{training_logs:stare},org:'biegamy',teraz:T,osoby:new Map([['k1',{ath:'a1'}]]),czytaj:(n,sql)=>sql.includes('FROM przyjete_importy')?biegi:[]});return [w.znane,w.podobne.length,w.nowe.length]}
-  assert.deepEqual(lacz([bieg('1',U,8000,2400)],[stary('s1',8,'40:10')]),[['s1'],0,0])
-  assert.deepEqual(lacz([bieg('1',U,8000,2400)],[stary('s1',8,'1:10:00')]),[[],1,0],'pół godziny różnicy to inny trening')
+  assert.deepEqual(lacz([bieg('1',U,8000,2400)],[stary('s1',8,'40:10')]),[['s1'],0,0],'dwa zegarki na jednej trasie')
+  assert.deepEqual(lacz([bieg('1',U,8000,2400)],[stary('s1',8,'40:10',{source:'manual'})]),[[],1,0],'wpis z ręki zna tylko dzień, więc decyduje zawodnik')
+  assert.deepEqual(lacz([bieg('1',U,8000,2400)],[stary('s1',9,'40:10')]),[[],1,0],'ten sam start, a inny dystans')
+  assert.deepEqual(lacz([bieg('1',U,8000,2400)],[stary('s1',8,'40:10',{logged_at:new Date(U+6*H).toISOString()})]),[[],0,1],'taki sam bieg po południu to drugi trening')
   assert.deepEqual(lacz([bieg('1',U,8000,2400),bieg('2',U+6*H,8000,2400)],[stary('s1',8,'40:00')]),[['s1'],0,1],'dwa równe biegi, w starej bazie jeden')
   assert.deepEqual(lacz([bieg('1',U,8000,2400)],[stary(numerZOne('bieg','biegamy','k1','telefon','1'),10,'55:00',{external_id:'telefon-1'})]),[[],0,0],'dopisany stąd i zmieniony ręcznie w starej aplikacji')
 })

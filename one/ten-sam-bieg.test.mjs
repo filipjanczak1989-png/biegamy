@@ -1,0 +1,52 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {podobnyDystans,porownaj,rodzaj,sasiedniDzien,start,tenSamDystans,wyrazne} from './ten-sam-bieg.mjs'
+
+const U=Date.parse('2026-12-20T07:00:00Z'),MIN=60000,H=60*MIN
+const z=(utc,metry,czas,dodatek={})=>({utc,metry,czas,ruch:null,start:'urzadzenie',...dodatek}),reka=(utc,metry,czas,dodatek={})=>z(utc,metry,czas,{start:'dzien',...dodatek})
+const wObie=(a,b,wynik,opis)=>{assert.equal(porownaj(a,b),wynik,opis);assert.equal(porownaj(b,a),wynik,opis+' (odwrotnie)')}
+
+test('ten sam trening: ta sama zasada w obie strony, a sam dzień i dystans nigdy nie wystarczają',()=>{
+  // Dwa urządzenia.
+  wObie(z(U,10000,3300),z(U+40000,10060,3290),'ten sam','dwa zegarki na jednej trasie')
+  wObie(z(Date.parse('2026-12-20T22:59:30Z'),5000,1800),z(Date.parse('2026-12-20T23:00:30Z'),5000,1800),'ten sam','start po obu stronach północy')
+  wObie(z(U,10000,3300),z(U+10*H,10000,3300),'inny','dwa równe biegi jednego dnia')
+  wObie(z(U,5000,1800),z(U,5600,1800),'moze','ten sam start, a dystans różny o ponad pół kilometra')
+  wObie(z(U,42200,14400),z(U+90*MIN,20000,7000),'moze','zegarek włączony w połowie maratonu')
+  wObie(z(U,10000,43200,{ruch:3300}),z(U+11*H,10000,3300),'moze','zegarek niewyłączony po porannym biegu nie pochłania wieczornego')
+  wObie(z(U,400,90),z(U+3*MIN,400,90),'inny','krótkie odcinki jeden po drugim')
+  wObie(z(U,400,60),z(U+110000,400,60),'moze','dwie minuty to jeszcze rozbieżność zegarów')
+  // Ultra: jeden zegarek mierzy czas z postojami, drugi w ruchu.
+  wObie(z(U,100400,14.5*3600),z(U+MIN,101300,12.2*3600),'ten sam','ultra z postojami')
+  wObie(z(U,100400,14.5*3600),z(U+50*MIN,97000,13*3600),'ten sam','drugi zegarek włączony na ultra po niecałej godzinie')
+  wObie(z(U,100000,14*3600),z(U,60000,8*3600),'moze','bateria padła w połowie ultra')
+  // Wpis z ręki w starej aplikacji: godzina nic nie znaczy.
+  wObie(z(U,10020,3300),reka(U+9*H,10000,3310),'moze','wpis z ręki wieczorem')
+  wObie(z(U,10020,3300),reka(U,10000,3300),'moze','nawet identyczny wpis z ręki to tylko pytanie')
+  wObie(z(U,10020,3300),reka(U,15000,5000),'inny','inny dystans')
+  wObie(z(U,10020,3300),reka(U+30*H,10000,3300),'inny','inny dzień')
+  wObie(z(U,10020,3300),reka(U,10000,3300,{rodzaj:'rower'}),'inny','rower to nie bieg')
+  wObie(z(Date.parse('2026-12-20T22:20:00Z'),13000,4500),reka(Date.parse('2026-12-21T06:00:00Z'),13000,null),'moze','bieg przez północ wpisany z datą mety')
+  wObie(z(Date.parse('2026-12-21T01:00:00Z'),9000,2900,{strefa:'America/New_York'}),reka(Date.parse('2026-12-20T17:00:00Z'),9000,2900),'moze','Nowy Jork: tam jeszcze poprzedni dzień')
+  wObie(z(Date.parse('2026-12-20T21:00:00Z'),9000,2900,{strefa:'Asia/Tokyo'}),reka(Date.parse('2026-12-21T03:00:00Z'),9000,2900),'moze','Tokio: tam już następny dzień')
+  // Godzina wpisana z pamięci w One.
+  wObie(z(U,5000,1500),z(U+40*MIN,5000,1500,{start:'podany'}),'moze','pomyłka o kwadrans')
+  wObie(z(U,5000,1500),z(U+3*H,5000,1500,{start:'podany'}),'inny','podana godzina wyraźnie inna')
+  wObie(z(U,5000,1500,{start:'podany'}),z(U+40*MIN,5000,1500,{start:'podany'}),'inny','dwa starty podane przez tę samą osobę')
+  wObie(z(U,5000,1500,{start:'podany'}),z(U+10*MIN,8000,2500,{start:'podany'}),'moze','podane godziny zachodzą na siebie')
+})
+
+test('ten sam trening: progi, rodzaje i poszlaki',()=>{
+  assert.deepEqual([[10000,10300],[10000,10540],[100000,104900],[5000,0]].map(([a,b])=>tenSamDystans({metry:a},{metry:b})),[true,false,true,false])
+  assert.deepEqual([[5000,5500],[5000,5600],[20000,22000],[20000,22300]].map(([a,b])=>podobnyDystans({metry:a},{metry:b})),[true,false,true,false])
+  assert.deepEqual(['Spokojny','Wybieganie','Spacer','Nordic walking','Rower',null].map(rodzaj),['bieg','bieg','marsz','marsz','rower','null'])
+  const w=(dostawca,zrodlo,dodatek)=>start({dostawca,zrodlo,...dodatek})
+  assert.deepEqual([w('biegamy','recznie'),w('biegamy','sprzet'),w('reczny','recznie'),w('intervals','recznie'),w('intervals','sprzet'),w('gpx','recznie'),w('telefon','gps'),w('intervals','sprzet',{start:'dzien'})],
+    ['dzien','urzadzenie','podany','podany','urzadzenie','urzadzenie','urzadzenie','dzien'])
+  // Podpowiedź: kopia zegarka z ręki. Dwa treningi na tej samej pętli w innym tempie nią nie są.
+  assert.deepEqual([wyrazne(z(U,10020,3300),reka(U,10000,3310)),wyrazne(z(U,10020,3300),reka(U,10000,null)),wyrazne(z(U,12370,3920),reka(U,12000,3900)),wyrazne(z(U,10020,3300),reka(U,10000,2400))],[true,true,true,false])
+  // Sąsiedni dzień liczy się tylko razem z dystansem i czasem.
+  const poPolnocy=reka(U+26*H,10000,3300)
+  assert.deepEqual([sasiedniDzien(z(U,10020,3300),poPolnocy),sasiedniDzien(z(U,10020,2500),poPolnocy),sasiedniDzien(z(U,10900,3300),poPolnocy),sasiedniDzien(z(U,10020,3300),z(U+26*H,10000,3300)),sasiedniDzien(z(U,10020,3300),reka(U+60*H,10000,3300))],
+    [true,false,false,false,false])
+})
