@@ -989,6 +989,7 @@ body:has(#modal-bg.open) #nav-mount{display:none}
     </div>
   </div>
 </div>
+<div id="powtorki" hidden></div><!-- blizna-642: „To ten sam trening?”, gdy bieg z zegarka może być wpisem z ręki (js/powtorki.mjs, wypełnia _odswiezPowtorki) -->
 <!-- 606h: pytanie „Przeliczyć tempa planu?” po biegu kontrolnym i jedno przypomnienie o nim. Stoi tu, nad Dziś, a nie w karcie #today-card,
      bo tamta karta jest w nowym Dziś ukryta. Wypełnia _odswiezKontrolny(); puste, gdy plan nie ma biegu kontrolnego. -->
 <div id="plan-ocena" style="display:none;margin:8px 16px 0;"></div>
@@ -2089,7 +2090,7 @@ else document.addEventListener('DOMContentLoaded', function(){ if (window._mount
 <script src="js/akcja-cytaty.mjs"></script><!-- cytaty akcji (2.11.2026): baner cytatu na Dziś, pierwszeństwo przed zwykłym -->
 <script src="sb.js"></script>
 <script src="js/wyniki-api.js"></script><script src="js/dialogi.js"></script><!-- blizna-594b: okno/potwierdz/zapytaj zamiast alert/confirm --><!-- K5: podpowiedź imprez z kalendarza maszyny w modalu celu (window.IMPREZY.podpowiedz) -->
-<script src="js/cwiczenia-nazwy.mjs"></script>
+<script src="js/cwiczenia-nazwy.mjs"></script><script src="js/powtorki.mjs"></script><!-- blizna-642: karta „To ten sam trening?” -->
 <script src="js/okienko.js"></script><!-- M1 „Zapytaj" (po sb.js: escapeHtml, sb, SB_URL) -->
 <script src="js/dzis-offline.js"></script>
 <script src="js/generator-planu.js"></script>
@@ -3334,6 +3335,7 @@ function showSection(name) {
   /* 606h: panel biegu kontrolnego tylko na Dziś; treść zostaje, więc po powrocie wraca bez nowego odczytu */
   { const _pk = document.getElementById('plan-kontrolny'); if (_pk) _pk.style.display = (name === 'home' && _pk.innerHTML) ? 'block' : 'none'; }
   { const _po = document.getElementById('plan-ocena'); if (_po) _po.style.display = (name === 'home' && _po.innerHTML) ? 'block' : 'none'; }
+  { const _pw = document.getElementById('powtorki'); if (_pw) _pw.style.display = name === 'home' ? '' : 'none'; }   // blizna-642: karta tylko na Dziś
 
   // Weather widget — pokazuj na home (pogoda widoczna też w trybie trenera)
   document.getElementById('weather-widget')?.style.setProperty('display', (name === 'home') ? '' : 'none');
@@ -8514,6 +8516,16 @@ async function loadWeekPlan() {
   _tlaZabezpiecz(document.getElementById('week-strip'));
 }
 
+/* blizna-642: pytanie, czy bieg z zegarka to ten sam trening co wpis z ręki. Zasady w bazie (migracja 20261285); bez niej albo bez sieci karty nie ma.
+   Po zmianie ten sam hak co po synchronizacji: odświeża dziennik i nowe Dziś, a loadLogs woła tę funkcję ponownie. */
+let _powtorki = null;
+function _odswiezPowtorki() {
+  const el = document.getElementById('powtorki');
+  if (!el || !window.BM_POWTORKI) return;
+  if (!_powtorki) _powtorki = window.BM_POWTORKI.karta(el, { sb: sb, komunikat: toast, poZmianie: () => window._onWatchSynced() });
+  _powtorki.odswiez();
+}
+
 // ── LOAD LOGS Z BAZY ──────────────────────────────────────────────
 async function loadLogs() {
   if (!_athleteId) return;
@@ -8599,6 +8611,7 @@ async function loadLogs() {
       document.getElementById('icu-home-banner')?.style.setProperty('display','none');
     }
     await updateWeekProgress();
+    if (_zSieci) { try { _odswiezPowtorki(); } catch (e) { console.error('powtorki:', e); } }
     if (_zSieci) window._dzisZaladowano = { ts: Date.now(), dzien: DzisOffline.dataLokalna(Date.now()) };   // wznowienie z tła
     await checkNewMessages();
     checkNotifications();

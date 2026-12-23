@@ -53,11 +53,11 @@ test('(4) bez dowodu reguła z 8.12 działa jak dotąd', () => {
     assert.deepEqual(M.rozstrzygnijKolizje(zegarek(s), [wpis('A', rano)]), RAZEM('A'), 'start: ' + s);
   }
   assert.equal(M.wpisanyPrzedKoncem({ created_at: '1970-01-01T00:00:00Z' }, zegarek(null)), false, 'brak startu to nie start w 1970 roku');
-  assert.deepEqual(M.rozstrzygnijKolizje(zegarek(start), [wpis('A', rano), wpis('B', '2026-12-23T18:00:00Z')]), { akcja: 'wstaw', powod: 'wielu_kandydatow' },
-    'dwa podobne wpisy to nadal wątpliwość, także gdy jeden powstał przed biegiem');
+  assert.deepEqual(M.rozstrzygnijKolizje(zegarek(start), [wpis('A', null), wpis('B', '2026-12-23T18:00:00Z')]), { akcja: 'wstaw', powod: 'wielu_kandydatow' },
+    'dwa podobne wpisy bez dowodu to nadal wątpliwość (z dowodem: blizna-640)');
 });
 
-test('(5) nowy warunek nigdy nie dodaje scalenia: na 4000 losowych dni tylko odmawia', () => {
+test('(5) przy jednym podobnym wpisie warunek nigdy nie dodaje scalenia: na 4000 losowych dni tylko odmawia (kilka wpisów i pary: blizna-640)', () => {
   let ziarno = 638, odmowy = 0, scalenia = 0;
   const los = (n) => { ziarno = (ziarno * 48271) % 2147483647; return ziarno % n; };
   for (let i = 0; i < 4000; i++) {
@@ -65,6 +65,7 @@ test('(5) nowy warunek nigdy nie dodaje scalenia: na 4000 losowych dni tylko odm
     const akt = zegarek(chwila(), { distance_km: 5 + los(3), duration: (28 + los(5)) + ':00' });
     const dzien = Array.from({ length: los(4) }, (_, j) => wpis('W' + j, los(5) ? chwila() : null, { distance_km: 5 + los(3), duration: (28 + los(5)) + ':00',
       ...(los(6) ? {} : { source: 'intervals', external_source: 'intervals' }) }));
+    if (dzien.filter((k) => k.distance_km === akt.distance_km).length > 1) continue;
     const { start, ...bez } = akt, dawniej = M.rozstrzygnijKolizje(bez, dzien), dzis = M.rozstrzygnijKolizje(akt, dzien);
     if (dzis.akcja === 'wzbogac') { scalenia++; assert.deepEqual(dzis, dawniej); }
     if (JSON.stringify(dzis) !== JSON.stringify(dawniej)) {

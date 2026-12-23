@@ -180,7 +180,8 @@ Deno.serve(async (req) => {
     const doWstawienia: any[] = [];
     const doWzbogacenia: { cel: string; dane: any }[] = [];
     const zajeteCele = new Set<string>();
-    for (const r of rows) {
+    /* Od najpóźniejszego startu (blizna-640): ostatni bieg dnia mógł opisać tylko wpis zapisany po nim, więc wcześniejszym zostają pozostałe wpisy. */
+    for (const r of [...rows].sort((a, b) => String(b.logged_at).localeCompare(String(a.logged_at)))) {
       const dateKey = kluczDnia(r.logged_at);   // blizna-444: wiersz ma już chwilę w UTC, dzień liczymy po polsku
       const kandydaci = (recznePoDacie.get(dateKey) || [])
         .filter((k: any) => !zajeteCele.has(k.id));

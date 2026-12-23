@@ -34,8 +34,8 @@ starszy niż koniec biegu z zegarka opisuje inny trening i bieg wchodzi osobno (
 2. **Nie do rozróżnienia:** poranny bieg z zegarka dosłany dopiero po tym, jak ktoś wpisał z ręki wieczorny. Dalej się połączą.
 3. **Wpisy bez chwili zapisu, sprzed 16.08.2026.** Kto dopiero podłączy zegarek i wczyta starą historię, może zobaczyć tam ten sam błąd. Odmowa scalania bez dowodu podwoiłaby
    za to każdy stary bieg wpisany z ręki.
-4. **Odwrotny błąd, poza K2:** dwa wpisy z ręki (rano i wieczorem) i zegarek tylko z wieczoru dają trzy treningi i 15 km zamiast 10. Tak każe decyzja z 8.12 („dwa podobne wpisy,
-   importuj osobno”). Chwila zapisu pozwoliłaby wskazać właściwy wpis, ale to osobna decyzja.
+4. **Odwrotny błąd, poza K2:** dwa wpisy z ręki (rano i wieczorem) i zegarek tylko z wieczoru dawały trzy treningi i 15 km zamiast 10. Rozwiązanie na osobnej gałęzi:
+   [powtorki-treningow-2026-12-24.md](powtorki-treningow-2026-12-24.md).
 
 ## Historia
 
