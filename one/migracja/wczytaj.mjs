@@ -28,10 +28,11 @@ export const ZRODLO='biegamy-run',DOSTAWCA='biegamy',TEKST_PROSBY='biegamy-prosb
 const UDOKUMENTOWANE=['plan','treningi']
 
 // Ta sama kompozycja co w działającym serwerze, tylko bez portu i bez logowania.
-export function otworzOne(katalog,{zegar=Date.now}={}){
+// dopuszczona: decyzja o biegach z pliku, potrzebna tylko próbom. Przejście niczego z pliku nie zapisuje.
+export function otworzOne(katalog,{zegar=Date.now,dopuszczona}={}){
   mkdirSync(katalog,{recursive:true,mode:0o700})
   const pliki=plikiW(katalog),g=genesis(pliki.genesis,{zegar}),heritage=new DatabaseSync(pliki.heritage,{timeout:5000})
-  const zapis=archiwum(pliki.proba),serie=seriaSQLite(pliki.serie),uslugi=klub(pliki.klub)
+  const zapis=archiwum(pliki.proba),serie=seriaSQLite(pliki.serie),uslugi=klub(pliki.klub,{dopuszczona})
   const wspolna=tozsamosc(g,wzorzec,{beta:'Przejście z BiegaMy.run',numer:przydzialProfili(heritage),wygaszanie:wygaszanie(),pakiety:pakietyOrganizacji(heritage,wzorzec.katalog)})
   const {p,heritage:spolecznosc,historia}=serwer(zapis,serie,undefined,undefined,uslugi,null,heritage,wspolna).wnetrze
   return {g,p,spolecznosc,historia,uslugi,pliki,zamknij(){uslugi.zamknij();heritage.close();serie.zamknij();zapis.zamknij();g.zamknij()}}

@@ -20,14 +20,18 @@ const zwykla=(etykieta,gdzie,{pomin=[],json=[],trener=[]}={})=>({etykieta,gdzie,
   ...Object.fromEntries(json.map(k=>[k,j(r[k])]))})})
 const wpisOsoby=t=>`EXISTS(SELECT 1 FROM hv_wpisy w WHERE w.org=${t}.org AND w.autor=:k AND w.id=${t}.`
 const PLAN='Plan i ocena należą do historii treningów zawodnika, który je otrzymał'
+// Autor wpisu w dzienniku: sama rola albo rola i trener rozmowy ("zawodnik:k…", "trener:k…"). Własne słowa trenera to "Ty".
+const autorWpisu=(a,m)=>{
+  const [rola,trener]=a.split(':')
+  return rola==='trener'&&trener?m(trener,'trener'):['zawodnik','trener','system'].includes(rola)?rola:rola.startsWith('etykieta/')?'system':m(a,'trener')
+}
 
 export const MAPA={
   klub:{
     zdarzenia:{kolumny:'nr,org,konto,rodzaj,data,autor,klucz,wartosc,tresc,watek',usun:"konto=:k OR autor=:k OR json_extract(watek,'$[0]')=:k OR autor IN ('trener:'||:k,'zawodnik:'||:k)",
-      kopia:{etykieta:'Dziennik: aktywności, posiłki, odznaki próbne, wiadomości',gdzie:'konto=:k OR autor=:k',
+      kopia:{etykieta:'Dziennik: aktywności, posiłki, odznaki próbne, wiadomości',gdzie:"konto=:k OR autor=:k OR autor='trener:'||:k",
         // We własnym dzienniku drugą stroną jest trener, a w cudzym zawodnik, do którego trener pisał.
-        wiersz:(r,m)=>({...bez(r,'org','konto','autor','watek'),...(m(r.konto,'zawodnik')==='Ty'?{}:{zawodnik:m(r.konto,'zawodnik')}),
-          autor:['zawodnik','trener','system'].includes(r.autor)?r.autor:m(r.autor,'trener')})}},
+        wiersz:(r,m)=>({...bez(r,'org','konto','autor','watek'),...(m(r.konto,'zawodnik')==='Ty'?{}:{zawodnik:m(r.konto,'zawodnik')}),autor:autorWpisu(r.autor,m)})}},
     wyniki_world:{kolumny:'wpis,org,konto,kanal,nr,zrodlo,metry,punkty',usun:'konto=:k',kopia:zwykla('Wyniki World','konto=:k')},
     prywatna_kuchnia:{kolumny:'org,konto,dane',usun:'konto=:k',kopia:zwykla('Prywatna kuchnia','konto=:k',{json:['dane']})},
     odcinki:{kolumny:'org,konto,dane',usun:'konto=:k',kopia:zwykla('Odcinek audio','konto=:k',{json:['dane']})},
@@ -100,7 +104,7 @@ export const MAPA={
         }} },
     hv_reakcje:{kolumny:'org,wpis,kto,kiedy',usun:`kto=:k OR ${wpisOsoby('hv_reakcje')}wpis)`,kopia:{etykieta:'Brawa',gdzie:'kto=:k',wiersz:r=>({wpis:r.wpis,kiedy:r.kiedy})}},
     hv_media:{kolumny:'org,id,autor,wpis,klucz,czas,stan,hash,obraz,mini,w,h',usun:'autor=:k',
-      kopia:{etykieta:'Zdjęcia',gdzie:'autor=:k',wiersz:r=>({wpis:r.wpis,czas:r.czas,stan:r.stan,szerokosc:r.w,wysokosc:r.h,jpeg_base64:r.obraz?Buffer.from(r.obraz).toString('base64'):null})}},
+      kopia:{etykieta:'Zdjęcia',gdzie:'autor=:k',wiersz:r=>({...(r.wpis.startsWith('awatar:')?{rodzaj:'awatar'}:{wpis:r.wpis}),czas:r.czas,stan:r.stan,szerokosc:r.w,wysokosc:r.h,jpeg_base64:r.obraz?Buffer.from(r.obraz).toString('base64'):null})}},
     hv_komentarze:{kolumny:'nr,org,id,rodzic,dzien,dane,autor,od,adresat,typ,stan',usun:`autor=:k OR ${wpisOsoby('hv_komentarze')}rodzic)`,
       kopia:{etykieta:'Komentarze',gdzie:'autor=:k',wiersz:r=>bez(j(r.dane),'autor')}},
     hv_wpisy:{kolumny:'nr,org,id,rodzic,dzien,dane,autor,od,adresat,typ,stan',usun:'autor=:k',kopia:{etykieta:'Wpisy',gdzie:'autor=:k',wiersz:r=>bez(j(r.dane),'autor')}},

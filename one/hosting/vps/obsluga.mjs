@@ -159,14 +159,19 @@ export function usluga(s,{system=(...a)=>execFileSync('systemctl',a,{stdio:'pipe
     writeFileSync(plik,JSON.stringify({...k,katalog,kopie:join(katalog,'kopie'),port,zdrowie,zegarek:false,tajemnice:g.etc}),{mode:0o640})
     oddaj(katalog)
     const wezel=join(dom,'.node/bin/node'),argumenty=['--no-warnings','--max-old-space-size=1024','one/hosting/start.mjs']
-    const p=spawn(R?wezel:'runuser',R?argumenty:['-u',g.uzytkownik,'--',wezel,...argumenty],{cwd:dom,stdio:'ignore',env:{PATH:process.env.PATH,TZ:'Europe/Warsaw',BIEGAMY_ONE_KONFIGURACJA:plik}})
-    let wyszedl=false
+    // Własny urząd certyfikatów zna tylko próba instalatora, dla swojego wydawcy logowania.
+    const p=spawn(R?wezel:'runuser',R?argumenty:['-u',g.uzytkownik,'--',wezel,...argumenty],{cwd:dom,stdio:['ignore','ignore','pipe'],env:{PATH:process.env.PATH,TZ:'Europe/Warsaw',BIEGAMY_ONE_KONFIGURACJA:plik,
+      ...(R&&process.env.NODE_EXTRA_CA_CERTS?{NODE_EXTRA_CA_CERTS:process.env.NODE_EXTRA_CA_CERTS}:{})}})
+    let wyszedl=false,bledy=''
+    p.stderr.setEncoding('utf8').on('data',x=>{bledy=(bledy+x).slice(-20000)})
     const koniec=once(p,'exit').then(()=>{wyszedl=true})
     try{
       for(const kres=Date.now()+60000;Date.now()<kres&&!wyszedl;await czekaj(300)){
         const w=await fetch('http://127.0.0.1:'+zdrowie+'/szczegoly').then(r=>r.json()).catch(()=>null)
         if(w?.commit===sha&&bezNowychUwag(w,dotad))return true
       }
+      // Sam wynik „odrzucone” nic nie mówi. Osoba przy serwerze ma zobaczyć powód.
+      if(wyszedl)throw Error(/^\w*Error: (.+)$/m.exec(bledy)?.[1]??bledy.trim().split('\n').at(-1)??'proces zakończył pracę')
       return false
     }finally{
       if(!wyszedl)p.kill('SIGTERM')

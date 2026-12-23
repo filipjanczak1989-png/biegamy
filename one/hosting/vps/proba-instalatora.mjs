@@ -199,7 +199,7 @@ try{
     assert.ok(readFileSync(join(K,'var/lib/biegamy-one/test/bazy/genesis.sqlite')).includes(osoba.nazwa))
   })
   await krok('Zepsute wydanie i commit spoza zatwierdzonej gałęzi nie zatrzymują usługi',async()=>{
-    assert.match(await nieOne('wydaj','test',zepsute),/"wynik": "odrzucone"/)
+    assert.match(await nieOne('wydaj','test',zepsute),/próba na kopii: zepsute wydanie[\s\S]*"wynik": "odrzucone"/)
     assert.match(await nieOne('wydaj','test',obce),/nie leży na gałęzi/)
     assert.equal(await wydanie(),dobre)
   })

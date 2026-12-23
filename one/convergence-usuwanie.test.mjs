@@ -21,7 +21,10 @@ function osoba(pliki,k,druga,nr){
   const K=co=>kan(k,co),o={org:ORG,konto:k},b={...o,trener:TOM}
   baza(pliki.klub,db=>{
     wiersze(db,'zdarzenia',[{...o,rodzaj:'posilek',data:'2026-12-20',autor:'zawodnik',klucz:K('posilek'),wartosc:1},{...o,rodzaj:'wiadomosc',data:'2026-12-20',autor:TOM,klucz:K('od-trenera'),wartosc:2},
-      {...o,rodzaj:'wiadomosc',data:'2026-12-20',autor:k,klucz:K('do-trenera'),wartosc:3}])
+      {...o,rodzaj:'wiadomosc',data:'2026-12-20',autor:k,klucz:K('do-trenera'),wartosc:3},
+      // Prywatny tekst: autor to rola i trener rozmowy, a wątek pilnuje okresu zgody.
+      ...[['trener:','tekst od trenera'],['zawodnik:','tekst do trenera']].map(([rola,co],i)=>({...o,rodzaj:'wiadomosc',data:'2026-12-21',autor:rola+TOM,klucz:String(i).repeat(32),wartosc:-1,tresc:K(co),watek:JSON.stringify([TOM,1])})),
+      {...o,rodzaj:'etykieta',data:'2026-12-20',autor:'etykieta/'+'e'.repeat(32),klucz:'[100,200,1,2,3]',wartosc:1}])
     wiersze(db,'wyniki_world',[{...o,kanal:K('gra'),nr:1,zrodlo:'gra',metry:100,punkty:5}])
     wiersze(db,'prywatna_kuchnia',[{...o,dane:JSON.stringify({przepis:K('kuchnia')})}])
     wiersze(db,'odcinki',[{...o,dane:JSON.stringify({tytul:K('odcinek')})}])
@@ -68,7 +71,8 @@ function osoba(pliki,k,druga,nr){
     hv('moderacja','mod2-'+nr,{decyzja:{id:wd,komentarz:'kom-'+nr,ukryty:true,kto:TOM,powod:K('decyzja o komentarzu'),nr:1,czas:1}},wd)
     hv('moderacja','mod3-'+nr,{decyzja:{id:'wpis-trenera',komentarz:null,ukryty:false,kto:k,powod:'decyzja moderatora',nr:1,czas:1}},'wpis-trenera')
     hv('moderacja','mod4-'+nr,{foto:'foto-'+nr,tak:true,konto:TOM,czas:1,opis:K('decyzja o zdjęciu')},'foto-'+nr)
-    wiersze(db,'hv_media',[{org:ORG,id:'foto-'+nr,autor:k,wpis:w,klucz:K('foto'),czas:1,stan:'zatwierdzone',hash:'h',obraz:Buffer.from(K('obraz')),mini:Buffer.from(K('mini')),w:10,h:10}])
+    wiersze(db,'hv_media',[{org:ORG,id:'foto-'+nr,autor:k,wpis:w,klucz:K('foto'),czas:1,stan:'zatwierdzone',hash:'h',obraz:Buffer.from(K('obraz')),mini:Buffer.from(K('mini')),w:10,h:10},
+      {org:ORG,id:'awatar-'+nr,autor:k,wpis:'awatar:'+k,klucz:K('awatar'),czas:2,stan:'oczekuje',hash:'h',obraz:Buffer.from(K('portret')),mini:Buffer.from(K('miniatura portretu')),w:10,h:10}])
     wiersze(db,'heritage_decyzje',[{...o,nr,id:'easy_rider',czas:1,stan:'ważna',autor:TOM,powod:K('decyzja o odznace')}])
     wiersze(db,'heritage_podstawy',[{nr,podstawa:'ocena'}])
     wiersze(db,'heritage_oceny',[{...o,nr,czas:1,reguly:'v1',wynik:'[]'}])
@@ -235,9 +239,17 @@ test('każda reguła mapy jest potrzebna: bez niej zostają dane, a wykonawca al
 test('kopia danych: komplet własnych treści, niczyich numerów ani treści innych osób',async t=>{
   const s=await swiat(t),kopia=kopiaPlikow(s.pliki,OLA,id=>id===ORG?'Studio próbne':id),tekst=JSON.stringify(kopia)
   for(const co of ['posilek','od-trenera','do-trenera','gra','kuchnia','odcinek','plan','interwal','ocena','uwaga','fit','import','decyzja','seria','propozycja','nazwa','cel','wpis','komentarz u innej osoby',
-    'decyzja o wpisie','decyzja o komentarzu','para','sygnal sportowy','zegarek','dawny trening','dawna od trenera','dawny komentarz','dawny profil'])assert.ok(tekst.includes(kan(OLA,co)),co)
+    'decyzja o wpisie','decyzja o komentarzu','para','sygnal sportowy','zegarek','dawny trening','dawna od trenera','dawny komentarz','dawny profil','tekst od trenera','tekst do trenera'])assert.ok(tekst.includes(kan(OLA,co)),co)
   assert.ok(!tekst.includes(kan(OLA,'token')),'token zegarka nie trafia do kopii danych')
   assert.ok(tekst.includes(Buffer.from(kan(OLA,'obraz')).toString('base64')),'zdjęcie')
+  const sekcjaWpisow=(lista,co)=>lista.find(x=>x.sekcja.startsWith('Dziennik:')).wiersze.filter(r=>r.tresc?.includes(co)).map(r=>[r.autor,r.zawodnik??null])
+  assert.deepEqual([sekcjaWpisow(kopia,'tekst od trenera'),sekcjaWpisow(kopia,'tekst do trenera')],[[['trener 1',null]],[['zawodnik',null]]],'wiadomo, czyje to słowa')
+  assert.deepEqual(kopia.find(x=>x.sekcja==='Zdjęcia').wiersze.map(r=>r.rodzaj??'wpis'),['wpis','awatar'])
+  // Trener dostaje w swojej kopii to, co sam napisał, bez słów i numerów zawodników.
+  const paczkaTrenera=kopiaPlikow(s.pliki,TOM),tekstTrenera=JSON.stringify(paczkaTrenera)
+  assert.deepEqual(sekcjaWpisow(paczkaTrenera,'tekst od trenera').map(x=>x[0]),['Ty','Ty'])
+  assert.equal(new Set(sekcjaWpisow(paczkaTrenera,'tekst od trenera').map(x=>x[1])).size,2)
+  for(const x of [OLA,EWA,TOM,'tekst do trenera'])assert.ok(!tekstTrenera.includes(x),x)
   for(const cudze of [EWA,TOM,OLA,'KANAREK-y7-',imie(EWA),'numer wewnętrzny','komentarz pod wpisem wpis-5','Wpis trenera'])assert.ok(!tekst.includes(cudze),cudze)
   const sekcja=n=>kopia.find(x=>x.sekcja.startsWith(n))?.wiersze
   assert.deepEqual(sekcja('Znajomi').map(r=>[r.rodzaj,r.od,r.do]),[['obserwuj','Ty','osoba 1'],['obserwuj','osoba 1','Ty'],['blok','Ty','osoba 1']],'blokada założona przez kogoś innego nie trafia do kopii')
