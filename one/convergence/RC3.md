@@ -12,7 +12,7 @@ Gałąź `codex/biegamy-rc3-tydzien`. **RC3 nie jest nominowany.** Poprzednie z�
 | Heritage Complete | codex/heritage-complete | `cdb18c33` | w całym RC3 |
 | Real Athlete II i III | codex/real-athlete-iii | `f9314960` | w całym RC3 |
 | Testy Real Athlete III na Windows | codex/real-athlete-iii-tests | `234374c3` | w całym RC3 |
-| Poprawki K1, K2, K3 i H1 | codex/biegamy-rc3-kilometry | `fd567cb3` | w całym RC3 |
+| Poprawki K1, K2, K3 i H1 | codex/biegamy-rc3-kilometry | `11b0e3de` | w całym RC3 |
 | Tydzień trenera i ręczny bieg | codex/ra3-tydzien | `827e8972` | w całym RC3 |
 
 Mechanizm osobnych zgód na tętno, odczucia i żywienie powstaje na gałęzi `codex/biegamy-zgody-zdrowie` i nie jest częścią tego złożenia.
