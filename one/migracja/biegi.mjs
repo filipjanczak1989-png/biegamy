@@ -123,7 +123,13 @@ export function treningiZOne({d,czytaj,osoby,org,teraz,godziny=null}){
   // Sąsiedni dzień to słabsza poszlaka. Gdy o ten stary zapis pytamy już przy innym biegu, ten poczeka na tamtą odpowiedź, a pytanie nie rośnie.
   // Po odpowiedzi „osobny” stary zapis jest już w dzienniku, ale ta druga para nadal czeka na swoje pytanie.
   const poOdpowiedzi=t=>t.bliskie.filter(z=>z.wDzienniku&&(z.pytany||t.pytany)&&!pytano(t,z))
-  for(const t of samotne)if(t.x.aktywny&&!t.polaczone&&!t.watpliwy)for(const z of [...otwarte(t),...poOdpowiedzi(t)])if(obok(t,z)){if(z.watpliwy)t.poczeka=true;else zapytaj(t,z)}
+  // Jeden wpis z ręki przy dwóch równych biegach: wiemy, że powtarza któryś z nich, ale nie który. Oba czekają, gdy jeden ma jeszcze sąsiada.
+  const blizniaki=new Map()
+  for(const l of kandydaci.values())if(l.length>1)for(const t of l)blizniaki.set(t,[...(blizniaki.get(t)??[]),...l])
+  for(const t of samotne)if(t.x.aktywny&&(!t.polaczone||blizniaki.has(t))&&!t.watpliwy)for(const z of [...otwarte(t),...poOdpowiedzi(t)])if(obok(t,z)){
+    if(z.watpliwy)t.poczeka=true;else zapytaj(t,z)
+    for(const b of blizniaki.get(t)??[])b.poczeka=true
+  }
   for(const t of samotne)t.watpliwy||=t.poczeka
   for(const t of dawne)for(const z of otwarte(t))if(!zajete.has(z.l.id)&&relacja(t,z)==='moze'&&wyrazne(t.x,z))zapytaj(t,z)
 

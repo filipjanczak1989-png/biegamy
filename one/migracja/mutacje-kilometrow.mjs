@@ -96,6 +96,8 @@ const lista=[
   ['biegi.mjs',"if(z.watpliwy)t.poczeka=true;else zapytaj(t,z)","zapytaj(t,z)",R,'sąsiedni dzień'],
   ['biegi.mjs',"if(z.watpliwy)t.poczeka=true;else zapytaj(t,z)","if(!z.watpliwy)zapytaj(t,z)",R,'sąsiedni dzień'],
   ['biegi.mjs',"...poOdpowiedzi(t)]","]",R,'sąsiedni dzień'],
+  ['biegi.mjs',"(!t.polaczone||blizniaki.has(t))","!t.polaczone",R,'bliźniaki'],
+  ['biegi.mjs',"    for(const b of blizniaki.get(t)??[])b.poczeka=true\n","",R,'bliźniaki'],
   ['biegi.mjs',"z.wDzienniku&&(z.pytany||t.pytany)&&","z.wDzienniku&&",R,'sąsiedni dzień'],
   ['biegi.mjs',"relacja(t,z)==='moze'&&wyrazne(t.x,z))zapytaj(t,z)","false)zapytaj(t,z)",R,'pary'],
   ['biegi.mjs',"relacja(t,z)==='moze'&&wyrazne(t.x,z))zapytaj(t,z)","relacja(t,z)==='moze')zapytaj(t,z)",R,'pary'],

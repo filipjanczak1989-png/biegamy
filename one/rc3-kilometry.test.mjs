@@ -436,6 +436,26 @@ test('sąsiedni dzień: wieczorny bieg wpisany następnego dnia rano czeka na sw
   zgodne(k)
 })
 
+test('bliźniaki: jeden wpis z ręki pasuje do dwóch równych biegów, a drugi z nich ma swój wpis dopiero pod następnym dniem',{skip:pomin},async t=>{
+  czysto(t)
+  const k=await przejscie(),przed=wklad(),nowe=async()=>(await pytania(k)).filter(p=>p.dzien>='2026-12-20').map(p=>p.zapisy.map(z=>z.klucz))
+  await osoba(k,'ala',({telefon})=>{telefon('przez-polnoc',D+22*H+30*MIN,10100,3400);telefon('nazajutrz',D+DOBA+17*H,10000,3300)})
+  const [z1,z2]=[['z1',10,null,D+DOBA+12*H],['z2',10,'55:10',D+2*DOBA+8*H]].map(([,km,czas,start])=>'stary/'+stary({km,czas,start}))
+  await dogrywka(k)
+  assert.deepEqual(await nowe(),[['bieg/telefon/przez-polnoc',z1,'bieg/telefon/nazajutrz']])
+  await odpowiedz(k,z=>z.klucz!==z1)
+  // Wpis z1 dostał parę, ale nie wiadomo na pewno którą. Dopóki drugi bieg ma otwarte pytanie, licznik nie dopisuje żadnego.
+  const {raport}=doLicznika(k)
+  assert.deepEqual([raport.dopisane,raport.doDecyzji.podobne.length,Math.round(wklad()-przed)],[0,1,20])
+  await dogrywka(k,T+2*MIN)
+  assert.deepEqual(await nowe(),[['bieg/telefon/nazajutrz',z2]])
+  await odpowiedz(k,z=>z.klucz!==z2)
+  assert.deepEqual([doLicznika(k).raport.dopisane,Math.round(wklad()-przed)],[0,20])
+  await dogrywka(k,T+3*MIN)
+  assert.deepEqual([await nowe(),await biegi(k,D,3)],[[],[10000,10100]])
+  zgodne(k)
+})
+
 test('strefy czasowe: Nowy Jork i Tokio, telefon i plik bez strefy, a w starej aplikacji wpis z tamtejszą datą',{skip:pomin},async t=>{
   for(const [nazwa,start,strefa,dzien] of [['Nowy Jork, telefon',D+25*H,'America/New_York','2026-12-20'],['Tokio, telefon',D+21*H,'Asia/Tokyo','2026-12-21'],['Nowy Jork, plik GPX',D+25*H,null,'2026-12-20']])await t.test(nazwa,async t=>{
     czysto(t)
