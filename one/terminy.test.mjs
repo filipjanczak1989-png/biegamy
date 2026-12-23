@@ -403,6 +403,9 @@ test('Kopia dwóch różnych czasów tego samego dnia, bez duplikatu ani częśc
   dodaj(300,2)
   assert.throws(()=>z.kopiuj(p,c,{...kopia,wersja:3,id:[3,2],doKogo:[{cel:'demo',wersja:2}]}),{kod:409})
   assert.equal(plan(a).historia.length,2)
+  // Inny czas to inny trening, także obok zaplanowanych wcześniej.
+  assert.equal(z.kopiuj(p,c,{...kopia,wersja:3,id:[3],doKogo:[{cel:'demo',wersja:2}]}).ponowienie,false)
+  assert.deepEqual(plan(a).plan.map(w=>w.odcinki[0].sekundy).sort((a,b)=>a-b),[300,600,1200])
 })
 
 test('Cele odcinka pozostają instrukcją trenera po ponownym otwarciu, zmiana samej kadencji tworzy wersję',async t=>{

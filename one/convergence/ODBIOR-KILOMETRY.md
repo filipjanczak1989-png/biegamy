@@ -54,6 +54,7 @@ Znalazła to głównie próba losowa: 240 prawdziwych biegów, zapisywanych w ob
 | Listopadowe biegi za granicą mają w starej bazie godzinę przesuniętą o strefę | zgubione albo podwójne |
 | Godzina dawnego biegu z zegarka była odgadywana przy każdym wczytaniu od nowa | jeden nowy wpis w starej bazie mógł przesunąć bieg, który jest już w One, i zatrzymać rozliczenie w środku Bety |
 | Para odłożona do czasu cudzej odpowiedzi nie dostawała swojego pytania | trening czeka bez końca |
+| Dwie kopie jednej aktywności w starej bazie, z różnym dystansem | pytanie i rekord uznany za rozstrzygnięty naraz, rozliczenie niezgodne |
 | Zmiana odpowiedzi działała tylko dla biegów, które są w dzienniku | ekran obiecywał więcej, niż robił |
 | Powrót i ponowne wczytanie zmieniały wynik zakończonej akcji | zmieniona historia |
 | Podobny trening w dzienniku One kończył się odmową bez wyjścia, przy przywracaniu też | drugi trening dnia nie do zapisania |
@@ -84,6 +85,7 @@ Trzy rzeczy zostawiam świadomie:
 | `one/serwer.mjs` | podobne wpisy w odmowie | lokalna Astra |
 | `one/terminy.mjs` | kopia tygodnia przyjmuje dwa równe treningi jednego dnia i rozróżnia treningi po minutach | lokalna Astra |
 | `one/styl.css` | opis trenera w tygodniu tak, jak go napisał, a nie wersalikami | lokalna Astra |
+| `one/terminy.test.mjs` | dopisane dwa warunki w próbie kopii dwóch czasów. Żaden dawny warunek się nie zmienił | lokalna Astra |
 | `one/mutacje-ix.mjs` | trzy wzorce. Dwa z nich nie pasowały już do kodu `827e8972`, więc zestaw stawał w połowie | lokalna Astra |
 
 ## 7. Gdzie szukałbym błędów
