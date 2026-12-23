@@ -160,7 +160,7 @@ function ulozWszystkie({db,w,konta,org,pytania,teraz}){
     const konto=konta.get(osoba)
     if(!konto)continue
     const [a,b]=treningi.map(id=>zeStarej(osoba,id)),widac=z=>{const [,dostawca,...id]=z.klucze[1].split('/'),r=wDzienniku.get(org,konto,dostawca,id.join('/'));return !r||JSON.parse(r.zapis).aktywny}
-    if(odp.para(konto,a.klucze,b.klucze)===null&&widac(a)&&widac(b))dopisz(konto,a,b)
+    if(!odp.pytano(konto,a.klucze,b.klucze)&&widac(a)&&widac(b))dopisz(konto,a,b)
   }
   const wynik={osob:0,pytan:0}
   razem(db,()=>{for(const konto of konta.values()){

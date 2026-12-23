@@ -294,7 +294,7 @@ przejscie() {
     powrot)
       stara_baza; nowa_paczka
       systemctl stop "biegamy-one@$S"
-      migracja powrot "$P" "$R$D/$S/bazy" "$P.sql" || kod=1
+      migracja powrot "$P" "$R$D/$S/bazy" "$P.sql" "${reszta[@]}" || kod=1
       systemctl start "biegamy-one@$S"
       [ "$kod" = 0 ] || exit 1;;
     licznik)

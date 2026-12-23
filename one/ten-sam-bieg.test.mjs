@@ -14,8 +14,16 @@ test('ten sam trening: ta sama zasada w obie strony, a sam dzień i dystans nigd
   wObie(z(U,5000,1800),z(U,5600,1800),'moze','ten sam start, a dystans różny o ponad pół kilometra')
   wObie(z(U,42200,14400),z(U+90*MIN,20000,7000),'moze','zegarek włączony w połowie maratonu')
   wObie(z(U,10000,43200,{ruch:3300}),z(U+11*H,10000,3300),'moze','zegarek niewyłączony po porannym biegu nie pochłania wieczornego')
+  wObie(z(U,10000,43200,{ruch:3300}),z(U+50*MIN,10000,3300),'moze','zegarek niewyłączony, a drugi bieg ruszył przed upływem godziny')
   wObie(z(U,400,90),z(U+3*MIN,400,90),'inny','krótkie odcinki jeden po drugim')
   wObie(z(U,400,60),z(U+110000,400,60),'moze','dwie minuty to jeszcze rozbieżność zegarów')
+  // Nowy Jork w listopadzie: stara baza ma 20:00 czasu miejscowego zapisane jak polskie, a naprawdę było to 1:00 w nocy UTC.
+  const nowyJork=z(Date.parse('2026-11-21T01:00:00Z'),9000,2900,{strefa:'America/New_York'}),wStarej=z(Date.parse('2026-11-20T19:00:00Z'),9040,2900,{bezStrefy:true})
+  wObie(nowyJork,wStarej,'moze','przesunięta godzina z zagranicy')
+  wObie(nowyJork,{...wStarej,bezStrefy:false},'inny','po poprawce godzina jest pewna')
+  wObie(nowyJork,{...wStarej,metry:12000},'inny','inny dystans')
+  wObie(wStarej,{...wStarej,utc:wStarej.utc-10*H},'inny','dwa biegi z tego samego zegarka mają to samo przesunięcie')
+  wObie(z(wStarej.utc+20000,9000,2900),wStarej,'ten sam','w Polsce godzina się zgadza')
   // Ultra: jeden zegarek mierzy czas z postojami, drugi w ruchu.
   wObie(z(U,100400,14.5*3600),z(U+MIN,101300,12.2*3600),'ten sam','ultra z postojami')
   wObie(z(U,100400,14.5*3600),z(U+50*MIN,97000,13*3600),'ten sam','drugi zegarek włączony na ultra po niecałej godzinie')
@@ -32,6 +40,7 @@ test('ten sam trening: ta sama zasada w obie strony, a sam dzień i dystans nigd
   wObie(z(Date.parse('2026-12-20T23:01:00Z'),10000,3300),reka(Date.parse('2026-12-20T17:00:00Z'),10000,null),'moze','start minutę po północy, a na zegarku zawodów jeszcze przed')
   wObie(z(Date.parse('2026-12-18T11:00:00Z'),310000,48*3600),reka(Date.parse('2026-12-19T11:00:00Z'),310000,null),'moze','bieg 48-godzinny wpisany pod środkowym dniem')
   wObie(z(Date.parse('2026-12-21T01:00:00Z'),9000,2900,{strefa:'America/New_York'}),reka(Date.parse('2026-12-20T17:00:00Z'),9000,2900),'moze','Nowy Jork: tam jeszcze poprzedni dzień')
+  wObie(z(Date.parse('2026-12-21T01:00:00Z'),9000,2900,{strefa:'America/New_York'}),reka(Date.parse('2026-12-21T11:00:00Z'),9000,2900),'moze','Nowy Jork: w Polsce już następny dzień i z taką datą ktoś go wpisał')
   wObie(z(Date.parse('2026-12-20T21:00:00Z'),9000,2900,{strefa:'Asia/Tokyo'}),reka(Date.parse('2026-12-21T03:00:00Z'),9000,2900),'moze','Tokio: tam już następny dzień')
   // Godzina wpisana z pamięci w One.
   wObie(z(U,5000,1500),z(U+40*MIN,5000,1500,{start:'podany'}),'moze','pomyłka o kwadrans')

@@ -6,7 +6,7 @@ import {isRunType} from '../supabase/functions/_shared/reguly-treningow.mjs'
 //   moze      jeden nie zna pewnej godziny startu, pokrywają się tylko częściowo albo mierzą wyraźnie co innego. Rozstrzyga zawodnik
 //   inny      rozdzielne w czasie albo niepodobne
 // Dzień i dystans niczego nie przesądzają: kto trenuje dwa razy dziennie, miewa dwa równe biegi.
-// Zapis: {utc, czas, ruch, metry, strefa, start, rodzaj}. Pasuje też wprost wpis dziennika One.
+// Zapis: {utc, czas, ruch, metry, strefa, start, rodzaj, bezStrefy}. Pasuje też wprost wpis dziennika One.
 const MIN=60000,H=60*MIN,DOBA=24*H,WARSZAWA='Europe/Warsaw',MARSZ=['spacer','marsz','nordic walking','nordic','wędrówka']
 export const rodzaj=typ=>isRunType(typ)?'bieg':MARSZ.includes(String(typ).trim().toLowerCase())?'marsz':String(typ).trim().toLowerCase()
 // Skąd znamy start: urzadzenie, podany (godzina wpisana z pamięci) albo dzien (znamy tylko datę, bo stara aplikacja nie pytała o godzinę).
@@ -33,21 +33,25 @@ function dni(w,zapas=0){
 export function nakladanie(a,b){
   return Math.abs(a.utc-b.utc)<=2*MIN||a.utc<koniec(b)&&b.utc<koniec(a)
 }
+function poDniu(a,b){
+  if(!podobnyDystans(a,b)||jaki(a)!==jaki(b))return 'inny'
+  const drugi=dni(b,H)
+  return [...dni(a,H)].some(d=>drugi.has(d))?'moze':'inny'
+}
 export function porownaj(a,b){
   if(a.utc-koniec(b)>2*DOBA||b.utc-koniec(a)>2*DOBA)return 'inny'
-  const podobny=podobnyDystans(a,b),[x,y]=[start(a),start(b)]
-  if(x==='dzien'||y==='dzien'){
-    if(!podobny||jaki(a)!==jaki(b))return 'inny'
-    const drugi=dni(b,H)
-    return [...dni(a,H)].some(d=>drugi.has(d))?'moze':'inny'
-  }
+  const [x,y]=[start(a),start(b)]
+  if(x==='dzien'||y==='dzien')return poDniu(a,b)
   if(nakladanie(a,b)){
     // Start obu zapisów musi być zbliżony. Zegarek niewyłączony po porannym biegu trwa do wieczora i pochłonąłby drugi trening.
     const [krotszy,dluzszy]=[a.czas??0,b.czas??0].sort((p,q)=>p-q).map(t=>t*1000),wspolne=Math.min(koniec(a),koniec(b))-Math.max(a.utc,b.utc)
     return x==='urzadzenie'&&y==='urzadzenie'&&tenSamDystans(a,b)&&krotszy>0&&wspolne>=krotszy/2&&Math.abs(a.utc-b.utc)<=Math.max(10*MIN,Math.min(dluzszy,2*krotszy)/10)?'ten sam':'moze'
   }
   // Kto wpisuje start z pamięci, myli się o kilkanaście minut. Godzina zapasu i podobny dystans to powód, żeby zapytać.
-  return x!==y&&podobny&&Math.max(a.utc,b.utc)-Math.min(koniec(a),koniec(b))<=H?'moze':'inny'
+  if(x!==y&&podobnyDystans(a,b)&&Math.max(a.utc,b.utc)-Math.min(koniec(a),koniec(b))<=H)return 'moze'
+  // bezStrefy: do 1.12.2026 stara aplikacja zapisywała godzinę miejsca biegu tak, jakby to była Polska. Za granicą start jest przesunięty
+  // o kilka godzin, więc przy drugim zapisie z innego źródła pewny jest tylko dzień.
+  return !!a.bezStrefy!==!!b.bezStrefy?poDniu(a,b):'inny'
 }
 // Wyraźne powtórzenie: dystans i czas zgadzają się niemal co do joty. To nadal nie dowód, tylko podpowiedź odpowiedzi na pytanie.
 export function wyrazne(a,b){

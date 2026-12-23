@@ -21,7 +21,7 @@ const glowny=z=>z.klucze[0],wpisowy=z=>z.klucze.find(k=>k.startsWith('bieg/'))
 const odcisk=(dzien,dane)=>createHash('sha256').update(JSON.stringify([dzien,null,dane])).digest('hex')
 export const ODPOWIEDZI="SELECT konto,nr,zapisy,licza FROM dawne_pytania WHERE org=? AND stan='gotowe' ORDER BY nr"
 
-// Odpowiedzi jednej organizacji w postaci do szybkiego sprawdzania pary. wiersze: konto, nr, zapisy, licza.
+// Odpowiedzi jednej organizacji w postaci do szybkiego sprawdzania. wiersze: konto, nr, zapisy, licza.
 export function odpowiedzi(wiersze){
   const osoby=new Map()
   for(const w of wiersze){
@@ -34,13 +34,9 @@ export function odpowiedzi(wiersze){
   }
   const czyje=(konto,klucze)=>new Map(klucze.flatMap(k=>[...osoby.get(konto)?.get(k)??[]]))
   return {
-    // osobne: osoba uznała oba za prawdziwe treningi. ten sam: choć jeden z nich to powtórzenie. null: nikt o tę parę nie pytał.
-    para(konto,a,b){
-      const x=czyje(konto,a)
-      let wynik=null
-      for(const [nr,liczy] of czyje(konto,b))if(x.has(nr))wynik=liczy&&x.get(nr)?'osobne':'ten sam'
-      return wynik
-    },
+    // Czy osoba odpowiedziała już na pytanie, w którym były oba zapisy. O to samo nikt nie pyta drugi raz.
+    pytano(konto,a,b){const x=czyje(konto,a);return [...czyje(konto,b).keys()].some(nr=>x.has(nr))},
+    // Czy uznała ten zapis za powtórzenie.
     odpada:(konto,klucze)=>[...czyje(konto,klucze).values()].some(liczy=>!liczy)
   }
 }

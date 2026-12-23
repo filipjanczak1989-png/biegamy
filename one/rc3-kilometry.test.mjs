@@ -25,11 +25,11 @@ const klub=(k,q,...a)=>{const db=new DatabaseSync(plikiW(k).klub);try{return db.
 const konto=(k,kto)=>klub(k,'SELECT konto FROM dawne_osoby WHERE zrodlo=?',ath(kto))[0].konto
 const wklad=(kto='ala',slug='dla-fabianka')=>Math.round(100*Number(s.pg.zapytaj(`select public.akcja_km_okna(id,start,(now() at time zone 'Europe/Warsaw')::date,array['${ath(kto)}']::uuid[]) km from public.akcje where slug='${slug}'`)[0].km))/100
 let numer=810000
-// Do poprawki z 1 grudnia stara aplikacja zapisywała polską godzinę biegu z zegarka tak, jakby była uniwersalna.
-const sekundy=t=>t?.split(':').reduce((a,x)=>a*60+Number(x),0)??0,polska=ms=>chwila(new Date(ms).toLocaleString('sv-SE',{timeZone:'Europe/Warsaw'}).replace(' ','T')+'Z')+ms%1000
+// Do poprawki z 1 grudnia stara aplikacja zapisywała godzinę miejsca, w którym ktoś biegł, tak jakby była uniwersalna.
+const sekundy=t=>t?.split(':').reduce((a,x)=>a*60+Number(x),0)??0,miejscowa=(ms,strefa)=>chwila(new Date(ms).toLocaleString('sv-SE',{timeZone:strefa}).replace(' ','T')+'Z')+ms%1000
 // Aktywność o znanym numerze stara baza przyjmuje raz (indeks training_logs_external_uniq), tak jak funkcja, której zgłasza ją intervals.icu.
-function stary({kto='ala',km,czas=null,start,zegarek=false,nr='i'+(numer+1),typ='Spokojny'}){
-  const id=uid(++numer),zapisano=start+sekundy(czas)*1000+20*MIN,godzina=zegarek&&zapisano<NAPRAWA?polska(start):start
+function stary({kto='ala',km,czas=null,start,zegarek=false,nr='i'+(numer+1),typ='Spokojny',strefa='Europe/Warsaw'}){
+  const id=uid(++numer),zapisano=start+sekundy(czas)*1000+20*MIN,godzina=zegarek&&zapisano<NAPRAWA?miejscowa(start,strefa):start
   s.pg.zapytaj(`insert into public.training_logs(id,athlete_id,training_type,distance_km,duration,logged_at,created_at,source,external_source,external_id,external_type)
     select '${id}','${ath(kto)}','${typ}',${km},${czas===null?'null':`'${czas}'`},'${iso(godzina)}','${iso(zapisano)}','${zegarek?'intervals':'manual'}','${zegarek?'intervals':'app'}','${zegarek?nr:'app-'+numer}',${zegarek?"'Run'":'null'}
     where not exists (select 1 from public.training_logs where athlete_id='${ath(kto)}' and external_source='intervals' and external_id='${zegarek?nr:''}')`)
@@ -174,6 +174,15 @@ test('kolejność nie zmienia wyniku: licznik przed zegarkiem i zegarek przed li
       assert.deepEqual([await biegi(k,D),(await pytania(k)).length],[osobne?[10000,wiersz.km*1000]:[10000],0])
       zgodne(k)
     })
+  await t.test('licznik uruchomiony po porannym i jeszcze raz po wieczornym treningu',async t=>{
+    czysto(t)
+    const k=await przejscie(),przed=wklad(),raporty=[]
+    for(const [nr,godzina] of [['rano',6],['wieczor',18]]){
+      await osoba(k,'ala',({telefon})=>telefon(nr,D+godzina*H,10000,3300))
+      raporty.push([doLicznika(k).raport.dopisane,plus(przed)])
+    }
+    assert.deepEqual(raporty,[[1,10],[1,20]])
+  })
   await t.test('bieg schowany w One po liczniku przestaje się liczyć, a przywrócony liczy się znowu',async t=>{
     czysto(t)
     const k=await przejscie(),przed=wklad(),popraw=operacja=>osoba(k,'ala',({o,id,dziennik})=>o.uslugi.koryguj(o.p,id,{id:'rano',dostawca:'telefon',operacja,wersja:dziennik().wersja}))
@@ -207,6 +216,13 @@ test('dwa równe biegi w One i jeden wpis z ręki to jedno pytanie, a do licznik
   await dogrywka(k)
   const l=(await pytania(k)).filter(p=>p.dzien==='2026-12-20')
   assert.deepEqual(l.map(p=>p.zapisy.length),[3])
+  // Trzeci bieg z tego dnia pojawił się już po zadaniu pytania. Raport mówi, że o niego nikt jeszcze nie zapytał.
+  await osoba(k,'ala',async({o,id,telefon,dziennik})=>{
+    telefon('c',D+13*H,8100,2650,{osobny:true})
+    const {raport}=doLicznika(k)
+    assert.deepEqual([raport.doDecyzji.podobne.length,raport.bezPytania],[3,1])
+    await o.uslugi.koryguj(o.p,id,{id:'c',dostawca:'telefon',operacja:'wycofaj',wersja:dziennik().wersja})
+  })
   await odpowiedz(k,z=>!z.klucz.startsWith('stary/')||z.dzien!=='2026-12-20')
   const {raport}=doLicznika(k)
   assert.deepEqual([raport.dopisane,raport.dopisaneKm,Math.round((wklad()-przed)*100)/100],[1,8.05,16.05],'wpis z ręki odpowiada bliższemu z dwóch biegów')
@@ -257,6 +273,59 @@ test('pary: każdy stary rekord zastępuje jeden bieg z One, a przydział obejmu
     await odpowiedz(k,z=>z.klucz!=='stary/'+kopia)
     const {raport}=doLicznika(k)
     assert.deepEqual([raport.dopisane,raport.doDecyzji.innaSuma.sort(),Math.round((wklad()-przed)*100)/100],[0,[zegarek,kopia].sort(),20.01])
+  })
+  await t.test('dwa zapisy z tej samej pory, które osoba świadomie zostawiła w One: licznik mówi to samo co dziennik',async t=>{
+    czysto(t)
+    const k=await przejscie(),przed=wklad()
+    await osoba(k,'ala',({telefon})=>{telefon('a',D+6*H,10000,3300);telefon('b',D+6*H+MIN,10050,3290,{osobny:true})})
+    stary({km:10.02,czas:'55:00',start:D+6*H,zegarek:true})
+    assert.deepEqual([await biegi(k,D),await doliczone(k,przed)],[[10000,10050],[1,0,20.07]])
+  })
+  await t.test('drugi zegarek tego samego biegu, dosłany do starej aplikacji po przejściu',async t=>{
+    czysto(t)
+    stary({km:10,czas:'55:00',start:D+6*H,zegarek:true})
+    const k=await przejscie(),drugi=stary({km:10.05,czas:'54:50',start:D+6*H+20000,zegarek:true}),{dziennik}=await dogrywka(k)
+    assert.deepEqual([dziennik.zapisane,await biegi(k,D),(await pytania(k)).length,doLicznika(k).raport.doDecyzji.ukryteWOne],[0,[10000],DAWNE,[drugi]])
+  })
+  await t.test('powtórzenie zastępuje tylko bieg z tego samego pytania',async t=>{
+    czysto(t)
+    stary({km:10.02,czas:'55:00',start:D+6*H,zegarek:true})
+    const kopia=stary({km:10,czas:'55:10',start:D+20*H}),k=await przejscie(),przed=wklad()
+    await odpowiedz(k,z=>z.klucz!=='stary/'+kopia)
+    await osoba(k,'ala',({telefon})=>telefon('wieczor',D+18*H,10000,3300))
+    const {raport}=doLicznika(k)
+    assert.deepEqual([raport.dopisane,raport.doDecyzji.ukryteWOne,Math.round(wklad()-przed)],[1,[kopia],10])
+  })
+  await t.test('trzy biegi i dwie kopie jednego z nich: kopia nie zastępuje biegu, do którego nie pasuje',async t=>{
+    czysto(t)
+    const k=await przejscie(),przed=wklad()
+    await osoba(k,'ala',({telefon})=>{telefon('krotszy',D+6*H,8100,2700);telefon('dluzszy',D+13*H,10000,3300)})
+    const kopie=[17,18].map(g=>stary({km:10,czas:'55:10',start:D+g*H})),trzeci=stary({km:9,czas:'50:00',start:D+19*H})
+    await dogrywka(k)
+    assert.deepEqual((await pytania(k)).filter(p=>p.dzien==='2026-12-20').map(p=>p.zapisy.length),[5],'9 km pasuje do obu, więc to jedno pytanie')
+    await odpowiedz(k,z=>!kopie.includes(z.klucz.slice(6)))
+    const {raport}=doLicznika(k)
+    assert.deepEqual([raport.dopisane,raport.dopisaneKm,raport.poprawione,raport.doDecyzji.innaSuma.sort()],[1,8.1,0,kopie.sort()])
+    assert.deepEqual([await biegi(k,D),Math.round((wklad()-przed)*10)/10,!!trzeci],[[8100,9000,10000],37.1,true])
+  })
+  await t.test('poprawka z One idzie do licznika, choć stara baza ma dystans co do metra',async t=>{
+    czysto(t)
+    stary({km:10.1234,czas:'56:00',start:D+6*H})
+    const k=await przejscie(),przed=wklad()
+    await osoba(k,'ala',async({o,id,dziennik})=>{
+      const w=dziennik().wpisy.find(x=>x.metry===10123)
+      await o.uslugi.koryguj(o.p,id,{id:w.id,dostawca:w.dostawca,operacja:'dystans',metry:10500,wersja:dziennik().wersja})
+    })
+    const {raport}=doLicznika(k)
+    assert.deepEqual([raport.poprawione,raport.doDecyzji.zmienioneWObuMiejscach,Math.round((wklad()-przed)*100)],[1,[],38])
+  })
+  await t.test('podpowiedź dostaje tylko niemal dokładna kopia z ręki',async t=>{
+    czysto(t)
+    const k=await przejscie()
+    await osoba(k,'ala',({telefon})=>{telefon('a',D+6*H,10000,3300);telefon('b',D+DOBA+6*H,8000,2700)})
+    stary({km:10,czas:'55:20',start:D+18*H});stary({km:8.3,czas:'1:00:00',start:D+DOBA+18*H})
+    await dogrywka(k)
+    assert.deepEqual((await pytania(k)).filter(p=>p.dzien>='2026-12-20').map(p=>[p.dzien,p.podpowiedz]),[['2026-12-21',null],['2026-12-20',['bieg/telefon/a']]])
   })
   await t.test('kopia biegu, który przyszedł ze starej aplikacji, też czeka na odpowiedź',async t=>{
     czysto(t)
@@ -488,6 +557,9 @@ test('bieg uznany za powtórzenie i przywrócony później w dzienniku znów si�
   await dogrywka(k,T+2*MIN)
   assert.deepEqual([await biegi(k,D),(await pytania(k)).length],[[10000,10000],0])
   zgodne(k)
+  // Ten sam bieg dośle jeszcze zegarek. Przywrócony trening poznajemy tak samo jak każdy inny.
+  stary({km:10.05,czas:'55:00',start:D+6*H+20000,zegarek:true})
+  assert.deepEqual([doLicznika(k).raport.wylaczone,Math.round((wklad()-przed)*100)/100],[1,20.05])
 })
 
 test('wynik zakończonej akcji jest historią: nie zmienia go licznik, powrót, poprawka ani następne wczytanie',{skip:pomin},async t=>{
@@ -503,7 +575,7 @@ test('wynik zakończonej akcji jest historią: nie zmienia go licznik, powrót, 
     await o.uslugi.koryguj(o.p,id,{id:poprawiony.id,dostawca:'intervals',operacja:'dystans',metry:poprawiony.metry+1000,wersja:dziennik().wersja})
   })
   const L=doLicznika(k)
-  assert.deepEqual([L.raport.dopisane,L.raport.dopisaneKm,L.raport.poprawione,L.raport.doDecyzji.zakonczonaAkcja.length],[1,6,0,2],'dzień wspólny z zakończoną akcją rozstrzyga dyrektor')
+  assert.deepEqual([L.raport.dopisane,L.raport.dopisaneKm,L.raport.poprawione,L.raport.doDecyzji.zakonczonaAkcja.length,L.raport.doDecyzji.zmienioneWObuMiejscach],[1,6,0,2,[]],'dzień wspólny z zakończoną akcją rozstrzyga dyrektor')
   assert.deepEqual([mikolajki(),Math.round(wklad()-suma)],[przed,6])
   const P=powrot({paczka:s.eksportuj(T).paczka,katalog:k,zegar:()=>T}),nowy=numerZOne('bieg','biegamy',konto(k,'ala'),'telefon','po-akcji')
   s.pg.zapytaj(P.sql);s.pg.zapytaj(P.sql)
@@ -595,7 +667,7 @@ test('próba losowa: 240 prawdziwych biegów, a na końcu każdy kilometr dokła
     if(i%krok===0)doLicznika(k)
     b.sposob=b.zrodla==='oba'&&b.zegarek&&los()<.4?'ten sam numer':ze(['zegarek','z ręki','z ręki'])
     const dzien=ms=>new Date(ms).toLocaleDateString('sv-SE',{timeZone:b.strefa})
-    if(b.sposob!=='z ręki')b.stary=stary({kto,km:Math.round(okolo(b.metry,.02)/10)/100,czas:zegar(b.ruch),zegarek:true,...(b.sposob==='ten sam numer'?{start:b.utc,nr:b.klucz.split('\n')[1]}:{start:b.start+Math.round((los()*2-1)*80)*1000})})
+    if(b.sposob!=='z ręki')b.stary=stary({kto,km:Math.round(okolo(b.metry,.02)/10)/100,czas:zegar(b.ruch),zegarek:true,strefa:b.strefa,...(b.sposob==='ten sam numer'?{start:b.utc,nr:b.klucz.split('\n')[1]}:{start:b.start+Math.round((los()*2-1)*80)*1000})})
     // Człowiek zaokrągla, czasem nie wpisuje czasu, a datę bierze ze startu albo z mety. Godzina to południe.
     else b.stary=stary({kto,km:ze([Math.round(b.metry/100)/10,Math.round(b.metry/500)/2]),czas:ze([zegar(b.ruch),zegar(b.czas),null]),start:chwila(dzien(ze([b.start,b.start+b.czas*1000]))+'T12:00:00+01:00')})
   }

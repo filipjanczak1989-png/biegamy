@@ -102,9 +102,13 @@ Ekrany kalendarza, generatora, GPX, wiadomości i studia od lokalnej Astry przec
 
 Licznik jest jeden, w starej bazie, i liczy go jej własna funkcja. Zegarek połączony w starej aplikacji zasila go bez otwierania strony, bo trening zgłasza serwer intervals.icu. One nie prowadzi drugiego.
 
-- `biegamy-one przejscie beta licznik` dopisuje do starej bazy tylko biegi i marsze, które zna samo One: z telefonu, z pliku GPX, z zegarka połączonego wyłącznie w One. Historii nie zmienia i niczego nie kasuje.
-- Trening z obu aplikacji liczy się raz. Łączy go numer, a bez numeru dzień, rodzaj, dystans i czas, tak jak w starej aplikacji. Niepewne trafiają na listę do decyzji i licznika nie ruszają.
-- Poprawka dystansu w One idzie do licznika. Gdy ktoś poprawił bieg po obu stronach, decyduje człowiek.
+- `biegamy-one przejscie beta licznik` pisze plik SQL z biegami i marszami, które zna samo One: z telefonu, z pliku GPX, z zegarka połączonego wyłącznie w One. Niczego nie kasuje i niczego nie wykonuje.
+- Trening z obu aplikacji liczy się raz. Łączy go numer, start i czas trwania z dwóch urządzeń albo odpowiedź zawodnika. Sam dzień i dystans nie łączą nigdy, więc dwa równe biegi jednego dnia liczą się oba.
+- O niepewny trening pytamy zawodnika w Moim koncie. Do odpowiedzi liczy się zapis ze starej aplikacji, a polecenie podaje, ile treningów i kilometrów czeka.
+- Kolejność nie ma znaczenia. Gdy zegarek dośle do starej aplikacji bieg, który licznik już dopisał, następne uruchomienie wyłącza dopisany wiersz. Zostaje w bazie ze znacznikiem, którego licznik akcji nie liczy.
+- Poprawka dystansu w One idzie do licznika, a bieg schowany w One przestaje się liczyć. Gdy ktoś poprawił bieg po obu stronach, decyduje człowiek.
+- Wynik zakończonej akcji się nie zmienia. Ostatnia chwila na `licznik` to dzień po jej końcu.
+- Trening, który stara baza liczy podwójnie sama z siebie, na przykład zegarek i jego kopia z ręki, jest w raporcie. Tego nie poprawia automat.
 - Limit 100 km na osobę i dobę pilnuje stara baza.
 
 ## Błędy znalezione i naprawione przy składaniu
@@ -118,6 +122,13 @@ Licznik jest jeden, w starej bazie, i liczy go jej własna funkcja. Zegarek poł
 | Bieg wpisany w starej aplikacji nie zaliczał zadanego treningu w One | trener widzi „niewykonane” | kalendarz × przejście |
 | Bieg GPX bez planu był w dzienniku, a lista „Moje wpisy FIT i GPX” mówiła, że nie ma żadnego (RA3-WIN-01 lokalnej Astry) | zawodnik myśli, że zapis przepadł | Real Athlete III |
 | Trwająca akcja miała w One liczbę z dnia przejścia podpisaną jak wynik organizatora | dwie liczby dla jednej akcji | Heritage Complete w złożeniu |
+| **K1.** Bieg przez północ z dwóch urządzeń liczył się w akcji dwa razy | podwójne kilometry | licznik, audyt Astry Cloud |
+| **K2.** Drugi trening dnia o tym samym dystansie i czasie przepadał | zgubione kilometry | licznik i dogrywka, audyt Astry Cloud |
+| **K3.** Ten sam start i dwa różne dystanse wchodziły do licznika oba, bez pytania | podwójne kilometry | licznik, audyt Astry Cloud |
+| **H1.** Po końcu akcji migawka z dnia przejścia zmieniała się w „Zestawienie organizatora” | wynik, którego nikt nie zatwierdził | Heritage w złożeniu, audyt Astry Cloud |
+| Zegarek dosłany po uruchomieniu licznika dodawał ten sam bieg drugi raz | podwójne kilometry | licznik |
+| Powrót i ponowne wczytanie zmieniały wynik akcji zakończonej wcześniej | zmieniona historia | przejście |
+| Podobny trening w dzienniku One kończył się odmową bez wyjścia | drugi trening dnia nie do zapisania | dziennik One |
 | Zdjęć i awatarów nie dało się przenieść poleceniem | w dniu przejścia zniknęłyby zdjęcia | Heritage Complete × przejście |
 | Tester nigdzie nie widział regulaminu ani polityki prywatności | wejście bez informacji o danych | wejście do One, także RC2 |
 | Odrzucona aktualizacja nie mówiła dlaczego, a serwer Bety sprzed zgody nie przechodził na wydanie ze zgodą | niejasny komunikat w dniu otwarcia | instalator, także `10d65d1d` |

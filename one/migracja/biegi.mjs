@@ -88,12 +88,10 @@ export function treningiZOne({d,czytaj,osoby,org,teraz,godziny=null}){
   }
   // samotne: zna je tylko One. dawne: przeszły ze starej aplikacji i mają w niej swój rekord, więc licznika nie dotyczą.
   const samotne=treningi.filter(t=>t.stary===undefined&&t.x.metry>0),dawne=treningi.filter(t=>t.stary!==undefined&&t.klucz.startsWith('bieg/'))
-  // Kto uznał bieg za powtórzenie, a potem przywrócił go w dzienniku, zmienił zdanie: liczą się oba.
-  const slowo=(t,z)=>{const para=odp.para(t.konto,[t.klucz],z.klucze);return t.wrocil&&!z.odpada&&para?'osobne':para},roznica=(t,z)=>Math.abs(t.x.metry-z.metry)
+  const pytano=(t,z)=>odp.pytano(t.konto,[t.klucz],z.klucze),roznica=(t,z)=>Math.abs(t.x.metry-z.metry)
   for(const t of [...samotne,...dawne]){
-    const powtorka=odp.odpada(t.konto,[t.klucz])
-    t.wrocil=powtorka&&t.x.aktywny
-    t.odpada=powtorka&&!t.x.aktywny
+    // Kto uznał bieg za powtórzenie, a potem przywrócił go w dzienniku, zmienił zdanie i ten bieg znowu się liczy.
+    t.odpada=!t.x.aktywny&&odp.odpada(t.konto,[t.klucz])
     t.bliskie=(wolne.get(t.ath)??[]).filter(z=>Math.abs(z.utc-t.x.utc)<=4*DOBA+Math.max(z.czas??0,t.x.czas??0)*1000)
   }
   // Każda wersja się liczy: poprawiony albo schowany w One bieg to nadal ten sam bieg.
@@ -101,14 +99,14 @@ export function treningiZOne({d,czytaj,osoby,org,teraz,godziny=null}){
   const obok=(t,z)=>sasiedniDzien({...t.x,rodzaj:t.rodzaj},z)
   const znany=z=>{if(!zajete.has(z.l.id))w.znane.push(z.l.id)},polacz=(t,z)=>{(t.polaczone??=[]).push(z);z.wzial=true;znany(z)}
   // 1. Dwa urządzenia na jednej trasie. Najpierw biegi widoczne: schowany nie może zabrać rekordu temu, którym osoba go zastąpiła.
-  const otwarte=t=>t.odpada?[]:t.bliskie.filter(z=>!z.wzial&&!z.odpada&&z.l.id!==t.stary&&slowo(t,z)===null)
+  const otwarte=t=>t.odpada?[]:t.bliskie.filter(z=>!z.wzial&&!z.odpada&&z.l.id!==t.stary&&!pytano(t,z))
   for(const t of [...samotne].sort((a,b)=>b.x.aktywny-a.x.aktywny))for(const z of otwarte(t))if(relacja(t,z)==='ten sam')polacz(t,z)
   for(const t of dawne)for(const z of otwarte(t))if(!zajete.has(z.l.id)&&relacja(t,z)==='ten sam'){z.wzial=true;znany(z);w.ukryte.push(z.l.id)}
   // 2. Słowo zawodnika. Każde powtórzenie w starej bazie zastępuje tam jeden z biegów, które osoba zostawiła, a które nie mają jeszcze pary.
   //    Dwa wpisy z ręki przy dwóch równych biegach to dwie pary, dlatego przydział obejmuje jak najwięcej biegów. Nadwyżka, jak ultra w częściach,
   //    idzie do najbliższego.
   const poszlaka=(t,z)=>relacja(t,z)!=='inny'||obok(t,z),kandydaci=new Map(),przydzial=new Map()
-  for(const t of samotne)if(!t.odpada)for(const z of t.bliskie)if(z.odpada&&slowo(t,z)==='ten sam'&&poszlaka(t,z))kandydaci.set(z,[...(kandydaci.get(z)??[]),t])
+  for(const t of samotne)if(!t.odpada)for(const z of t.bliskie)if(z.odpada&&pytano(t,z)&&poszlaka(t,z))kandydaci.set(z,[...(kandydaci.get(z)??[]),t])
   for(const [z,l] of kandydaci)l.sort((a,b)=>roznica(a,z)-roznica(b,z))
   const przydziel=(z,byly)=>kandydaci.get(z).some(t=>!byly.has(t)&&byly.add(t)&&(!przydzial.has(t)||przydziel(przydzial.get(t),byly))&&przydzial.set(t,z))
   for(const z of kandydaci.keys())przydziel(z,new Set(samotne.filter(t=>t.polaczone)))
@@ -154,7 +152,8 @@ export function treningiZOne({d,czytaj,osoby,org,teraz,godziny=null}){
     }
     if(t.zeSlowa&&!tenSamDystans(x,{metry:suma})){zmiana(true);continue}
     // Dokładniejszy pomiar z zegarka nie jest zmianą, którą trzeba przenosić. Liczy się poprawka człowieka.
-    const czas=czasS(s.duration),jak=v=>km(v.metry)===Number(s.distance_km)&&(czas===null||czas===sekundy(v)),dystans=wersje.some(v=>v!==x&&v.metry!==x.metry)
+    // Stara baza trzyma czasem więcej miejsc po przecinku niż my, więc dystans porównujemy w metrach.
+    const czas=czasS(s.duration),jak=v=>Math.abs(v.metry-1000*s.distance_km)<=10&&(czas===null||czas===sekundy(v)),dystans=wersje.some(v=>v!==x&&v.metry!==x.metry)
     if(!poprawiony||jak(x)||!dystans&&!wersje.some(v=>v.czas!==x.czas))continue
     zmiana(wersje.some(v=>v!==x&&(jak(v)||!!t.polaczone&&tenSamDystans(v,t.polaczone[0]))))
   }

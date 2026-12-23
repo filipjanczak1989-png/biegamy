@@ -97,6 +97,7 @@ test('licznik akcji: do starej bazy trafia tylko to, czego ona nie zna, i każdy
   assert.deepEqual([E.raport.dopisane,E.raport.poprawione,E.raport.wylaczone,E.raport.doDecyzji.ukryteWOne.length],[0,1,1,0])
   s.pg.zapytaj(E.sql)
   assert.equal(Math.round((naLiczniku()-po)*100),-50-800)
+  assert.deepEqual(s.pg.zapytaj("select distance_km::float8 km,duration from public.training_logs where external_id='telefon-t2'"),[{km:5,duration:null}],'poprawka dystansu nie dopisuje czasu, po którym stara aplikacja scala wpisy')
   // Ten sam bieg poprawiony po obu stronach: cudzej zmiany nikt nie nadpisuje, decyduje człowiek.
   const wStarej=km=>s.pg.zapytaj(`update public.training_logs set distance_km=${km} where external_id='telefon-t2'`)
   wStarej(5.3)

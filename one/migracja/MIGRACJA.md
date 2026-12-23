@@ -17,8 +17,10 @@ Dla Astry i audytorki. Plan dnia dla Filipa: `one/hosting/przejscie/DZIEN-PRZEJS
 
 - **Konto** rozpoznajemy po numerze logowania, którego One zna tylko skrót. Kto usunął konto w One, nie wraca z żadnej paczki.
 - **Trener** widzi plan i treningi tylko wtedy, gdy zawodnik ma w starej bazie przyjętą prośbę do tego trenera. Bez niej One pyta zawodnika raz. Tętno, odczucia, żywienie i wizyty zawsze czekają na osobną zgodę.
-- **Powtórzenia.** Zegarek i wpis ręczny łączymy tylko w jednoznacznej parze, funkcją z produkcji. Pozostałe podobne biegi wchodzą osobno i są na liście do sprawdzenia.
-- **Trening w obu aplikacjach** liczy się raz. Powrót, licznik i dogrywka korzystają z jednego modułu (`biegi.mjs`): najpierw numer, potem ta sama zasada co w starej aplikacji (dzień w Warszawie, rodzaj, dystans co do 0,1 km, zgodny czas). W One dostaje los `juz-w-one`, a rozliczenie sprawdza niezależnie, czy ten bieg naprawdę tam jest.
+- **Ten sam trening** ma jedną definicję dla dziennika, zegarka, przejścia, licznika i powrotu (`one/ten-sam-bieg.mjs`). Pewność dają trzy rzeczy: numer aktywności, start i czas trwania z dwóch urządzeń przy tym samym dystansie albo słowo zawodnika. **Sam dzień i dystans niczego nie przesądzają**, bo kto trenuje dwa razy dziennie, miewa dwa równe biegi.
+- **Wątpliwość to pytanie do zawodnika** (`one/convergence/powtorzenia.mjs`, zakładka „Historia BiegaMy.run”). Historia przechodzi co do metra taka, jaka była w starej aplikacji. Nowy zapis ze starej aplikacji, który może powtarzać bieg z One, czeka obok dziennika. Do odpowiedzi trening liczy się raz i nic nie ginie. Odpowiedź można zmienić.
+- **Trening w obu aplikacjach** liczy się raz. Powrót, licznik i dogrywka korzystają z jednego modułu (`biegi.mjs`). Wiersz, który dopisało One, jest tylko odbiciem biegu z One: ustępuje, gdy stara baza dostanie ten trening od siebie, choćby później. Rozliczenie sprawdza to niezależnie.
+- **Wynik zakończonej akcji jest historią.** Ostatnia chwila na zmiany to dzień po jej końcu. Potem nie zmienia go licznik, powrót, poprawka w One ani następne wczytanie, a różnica trafia do raportu.
 - **Pierwszeństwo.** Zmiana w One wygrywa z późniejszą zmianą w starej aplikacji, a połączony w One zegarek z jednym i drugim.
 - **Odznaki** wchodzą z dawną datą. One nie przyznaje ich drugi raz i nie wysyła o nich powiadomień.
 - **Prywatność** idzie za osobą w obie strony: ukryty profil zostaje ukryty, węższy wpis z One nie wraca do starej aplikacji, wpis ukryty przez moderację zostaje ukryty.
@@ -28,10 +30,12 @@ Dla Astry i audytorki. Plan dnia dla Filipa: `one/hosting/przejscie/DZIEN-PRZEJS
 | Plik | Zmiana | Do przyjęcia |
 |---|---|---|
 | `one/klub.mjs` | moduł historii obok adaptera zegarka | lokalna Astra |
-| `one/bramka-fit.mjs` | źródło `biegamy`; wpis ręczny z tego samego dnia o zgodnym dystansie i czasie czeka na decyzję zawodnika | lokalna Astra |
-| `one/serwer.mjs` | trasa `dawne`, porty zawodów i akcji dla Heritage, kompozycja dla narzędzia wczytania | lokalna Astra |
+| `one/bramka-fit.mjs` | źródło `biegamy`; jedna zasada „ten sam trening”, odmowa z listą podobnych wpisów i odpowiedź „osobny”, FIT przy kilku podobnych wpisach | lokalna Astra |
+| `one/panel.mjs`, `widok-fit.mjs`, `widok.mjs` | pytanie „Masz już podobny trening” przy GPX, FIT i przywracaniu wpisu | lokalna Astra |
+| `one/serwer.mjs` | trasa `dawne`, porty zawodów i akcji dla Heritage, kompozycja dla narzędzia wczytania, podobne wpisy w odmowie | lokalna Astra |
+| `one/heritage/wspolny.mjs` | opis migawki akcji: zawsze „Stan z dnia”, bez słów o zestawieniu organizatora | Astra Cloud |
 
-Heritage dostaje zawody i akcje przez porty `starty` i `akcje`, które już miał. Jego plików nie zmieniłem.
+Heritage dostaje zawody i akcje przez porty `starty` i `akcje`, które już miał.
 
 ## Zadania
 
@@ -49,6 +53,7 @@ node one/migracja/polecenie.mjs proba --osob 300
 node one/convergence/proby.mjs historia przejscie
 node one/hosting/vps/proba-instalatora.mjs
 node one/migracja/mutacje.mjs
+node one/migracja/mutacje-kilometrow.mjs
 ```
 
 | Próba | Co sprawdza |
@@ -57,6 +62,9 @@ node one/migracja/mutacje.mjs
 | `migracja-one` | wczytanie, każde celowe uszkodzenie, przerwania, fale, usunięte konta, prywatność, historia |
 | `migracja-powrot` | powrót i ponowne przejście na działającym serwerze One |
 | `migracja-licznik` | licznik akcji funkcją starej bazy: każdy trening raz, poprawki, limit doby, dogrywka w obie strony |
+| `ten-sam-bieg` | zasada w obie strony: dwa urządzenia, północ, strefy, ultra, wpis z ręki, godzina z pamięci |
+| `rc3-kilometry` | K1, K2, K3 i H1 z audytu, dwa treningi dziennie, kolejność zdarzeń, zakończona akcja, zmiana odpowiedzi i 240 losowych biegów, w których każdy kilometr musi policzyć się raz |
+| `rc3-dziennik` | drugi trening dnia w dzienniku One: GPX, telefon, FIT, poprawka, przywrócenie, HTTP |
 | `migracja-obrazy` | wybór zdjęć i awatarów, dowiązania, podmieniony plik, powtórka |
 | `rc3-wspolne` | jeden trening, awatar, rozmowa i licznik przez wszystkie moduły naraz, usunięcie konta |
 | `migracja-przejscie` | oba tryby adresu na prawdziwym Caddy, DNS, samoczynny powrót |

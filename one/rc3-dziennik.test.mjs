@@ -64,6 +64,15 @@ test('trening obok wpisu znanego tylko z daty: odmowa mówi, o co chodzi, a osob
   assert.equal(x.restart().metry().length,4)
 })
 
+test('numer z zegarka bez znanej godziny: wpis z ręki, który stara aplikacja wzbogaciła danymi z zegarka, też jest pytaniem',t=>{
+  const x=proba(t),dodaj=(id,dodatek)=>x.k.importy.zrodlo(x.p,x.a,'intervals',[{id,utc:DZIEN+12*H,strefa:'Europe/Warsaw',metry:10000,czas:3300,ruch:null,zrodlo:'sprzet',...dodatek}])[0]
+  assert.equal(dodaj('i1',{start:'dzien'}).stan,'zapisana')
+  assert.throws(()=>x.telefon('wieczor',18,10000,3300),podobny('intervals','i1',10000))
+  for(const zle of ['podany','urzadzenie',1])assert.throws(()=>dodaj('i2',{start:zle}),{kod:400})
+  x.telefon('wieczor',18,10000,3300,TAK)
+  assert.equal(x.metry().length,2)
+})
+
 test('plik FIT i ultra w dwóch częściach: wszystkie podobne wpisy na raz, wybór konkretnego albo osobny bieg',async t=>{
   const bieg=(metry,powtorzenia=1)=>({rodzaj:'Bieg',metry,powtorzenia,tempo:null,przerwa:0}),odcinki=[bieg(3000),{...bieg(1000,6),rodzaj:'Interwał',tempo:205,tempoDo:210,truchtSek:120},bieg(2000)]
   const przygotuj=()=>{
@@ -96,6 +105,10 @@ test('poprawka i przywrócenie: nakładanie w czasie odmawia, podobny dzień i d
   await x.popraw({id:'rano',dostawca:'telefon',operacja:'dystans',metry:9900})
   assert.deepEqual(x.metry(),[9900,10000],'poprawiony dystans jest decyzją zawodnika')
   await x.popraw({id:'reka',dostawca:'biegamy',operacja:'dystans',metry:10100})
+  // Południe przy wpisie z ręki to umowna godzina, więc nie przeszkadza w poprawianiu biegu, który naprawdę był w południe.
+  x.telefon('poludnie',12.1,3000,1000)
+  await x.popraw({id:'poludnie',dostawca:'telefon',operacja:'dystans',metry:3100})
+  await x.popraw({id:'poludnie',dostawca:'telefon',operacja:'wycofaj'})
   // Dłuższy czas, który wszedłby na drugi bieg z urządzenia, nadal odpada.
   x.telefon('drugi',7,5000,1500)
   await assert.rejects(x.popraw({id:'rano',dostawca:'telefon',operacja:'opis',opis:{nazwa:'',czas:3700,ruch:null}}),{kod:409})
