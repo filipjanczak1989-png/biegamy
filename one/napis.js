@@ -42,3 +42,5 @@ window.addEventListener('message',e=>{
 })
 window.addEventListener('pagehide',pauza)
 if(!lustro&&parent===window&&zrodlo)zrodlo.postMessage({typ:'gotowyOBS'},location.origin)
+
+if(location.hash==='#pokaz')import('/world/portret.mjs').then(({portret})=>portret(scena,true))

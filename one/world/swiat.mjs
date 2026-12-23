@@ -16,8 +16,12 @@ function azymut(m){
   return Math.atan2(-v.x,-v.z)
 }
 export function krajobraz(canvas){
-  const r=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'low-power'})
-  const kolejka=kolejkaObrazu(r.getContext())
+  const r=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'})
+  const gl=r.getContext()
+  // Na rendererze CPU koszt dużej mapy cieni może przekroczyć próg pauzy już przy starcie.
+  const infoGL=gl.getExtension('WEBGL_debug_renderer_info')
+  const cpu=infoGL&&/swiftshader|llvmpipe|software rasterizer/i.test(gl.getParameter(infoGL.UNMASKED_RENDERER_WEBGL))
+  const kolejka=kolejkaObrazu(gl)
   canvas.addEventListener('webglcontextlost',kolejka.zwolnij)
   const scena=new T.Scene()
   const oko=new T.PerspectiveCamera(54,1,.08,590)
@@ -46,13 +50,31 @@ export function krajobraz(canvas){
       }`
   }))
   scena.add(niebo)
-  function pora(v){
-    const [g,h,moc]=({wschod:[0x609ac6,0xffd5a1,2.4],dzien:[0x2479c9,0xc0eafb,2.9],wieczor:[0x403978,0xff9785,1.35]})[v]
-    niebo.material.uniforms.kolor.value.set(g)
-    niebo.material.uniforms.brzeg.value.set(h)
-    scena.fog.color.set(h)
-    slonce.intensity=moc
-    wypelnienie.intensity=.8+moc*.39
+  const swiatla={
+    wschod:[0x609ac6,0xffd5a1,2.4,0xffdaae,.0046],
+    dzien:[0x2479c9,0xc0eafb,2.9,0xfff9ea,.0036],
+    wieczor:[0x322c65,0xff9876,1.28,0xffb788,.0053]
+  }
+  const barwa=new T.Color(),horyzont=new T.Color(),promien=new T.Color()
+  let moc,mgla
+  function przejscie(a){
+    const u=niebo.material.uniforms
+    u.kolor.value.lerp(barwa,a)
+    u.brzeg.value.lerp(horyzont,a)
+    scena.fog.color.copy(u.brzeg.value)
+    scena.fog.density+=(mgla-scena.fog.density)*a
+    slonce.color.lerp(promien,a)
+    slonce.intensity+=(moc-slonce.intensity)*a
+    wypelnienie.intensity=.8+slonce.intensity*.39
+  }
+  function pora(v,natychmiast=true){
+    const [g,h,n,b,d]=swiatla[v]
+    moc=n
+    mgla=d
+    barwa.set(g)
+    horyzont.set(h)
+    promien.set(b)
+    if(natychmiast)przejscie(1)
   }
   pora('wschod')
   let seed=873
@@ -116,7 +138,31 @@ export function krajobraz(canvas){
     })
   }
   powierzchnia(ziemia,barwy)
-  const jezioro=dodaj(new T.CircleGeometry(R+6,150),new T.MeshPhongMaterial({color:0x19879f,specular:0xa8efff,shininess:26}))
+  // Tafla z proceduralnymi falami, odbiciem nieba i smugą słońca.
+  const woda=new T.ShaderMaterial({
+    uniforms:{czas:{value:0},niebo:niebo.material.uniforms.brzeg,detal:{value:0}},
+    vertexShader:`varying vec3 punkt;
+      void main(){vec4 p=modelMatrix*vec4(position,1.);punkt=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}`,
+    fragmentShader:`varying vec3 punkt;
+      uniform float czas,detal;
+      uniform vec3 niebo;
+      void main(){
+        vec2 p=punkt.xz;
+        vec3 v=normalize(cameraPosition-punkt);
+        float a=sin(p.x*3.1+p.y*1.1+czas*1.4);
+        float b=sin(p.y*8.6-p.x*.4+czas*1.9);
+        float c=detal>0.?sin(p.y*21.+a*4.+czas*3.):0.;
+        vec3 n=normalize(vec3(.032*a,1.,.04*b+.011*c));
+        float fr=pow(1.-clamp(dot(v,n),0.,1.),3.);
+        vec3 r=reflect(-v,n);
+        float glans=pow(max(0.,dot(r,normalize(vec3(-.72,.24,-1.)))),72.);
+        vec3 barwa=mix(vec3(.01,.19,.218),niebo*.76,fr);
+        barwa+=vec3(1.,.76,.42)*glans*.84+vec3(.01,.03,.046)*(a+b+.3*c);
+        gl_FragColor=vec4(barwa,1.);
+        #include <colorspace_fragment>
+      }`
+  })
+  const jezioro=dodaj(new T.CircleGeometry(R+6,150),woda)
   jezioro.rotation.x=-pi/2
   // Instancje zamiast tysięcy obiektów na scenie.
   function partia(geo,n,cien=false){
@@ -137,11 +183,22 @@ export function krajobraz(canvas){
     m.setColorAt(m.count++,new T.Color(kolor))
   }
   const pnie=partia(new T.CylinderGeometry(.66,1,1,6),1300,true)
-  const igly=partia(new T.ConeGeometry(1,1,8),3900,true)
+  // Nieregularne piętra gałęzi na wspólnej geometrii.
+  const korona=new T.ConeGeometry(1,1,13,4)
+  const punkty=korona.attributes.position
+  for(let i=0;i<punkty.count;i++){
+    const x=punkty.getX(i),z=punkty.getZ(i),y=punkty.getY(i)
+    const kat=Math.atan2(z,x)
+    const w=1+.17*sin(kat*6+y*16)+.1*cos(kat*4)
+    punkty.setXYZ(i,x*w,y+.085*sin(kat*5)*Math.hypot(x,z),z*w)
+  }
+  korona.computeVertexNormals()
+  const igly=partia(korona,3900,true)
+
   const liscie=partia(new T.DodecahedronGeometry(1),1300,true)
   for(let i=0;i<1300;i++){
     const m=los()*petla
-    const x=los()<.14&&m>40?-3.8-los()*3:(m<46?10:4)+los()**2*55
+    const x=los()<.14&&m>40&&m<760?-3.8-los()*3:(m<46||m>760?10:5)+los()**2*55
     const v=grunt(m,x)
     const h=4+los()*9
     const y=v.y
@@ -198,9 +255,11 @@ export function krajobraz(canvas){
       }
     }
   }
+  const lodzie=[]
   for(const [x,z,h] of [[85,-36,7],[66,-22,5],[29,-78,9],[-75,44,6],[56,65,8]]){
     const lodz=new T.Group()
     scena.add(lodz)
+    lodzie.push(lodz)
     lodz.position.set(x,0,z)
     lodz.scale.setScalar(h/6)
     lodz.rotation.y=-.63
@@ -223,6 +282,52 @@ export function krajobraz(canvas){
     inst(slupki,v,.13,1,.13,0x875333)
     v.y+=.37
     inst(slupki,v,.14,.12,.14,0xffde82)
+  }
+  // Grupy przy brzegu. Najdalsze szczegóły tracą gęstość stopniowo.
+  const detale=partia(new T.IcosahedronGeometry(1,0),2800)
+  const lodygi=partia(new T.ConeGeometry(1,1,5),2800)
+  for(let i=0;i<350;i++){
+    const m=los()*petla,bok=los()>.5?-1:1
+    for(let j=0;j<8;j++){
+      const v=grunt(m+los()*1.8,bok*(3.25+los()*2))
+      const h=.14+los()*.44
+      v.y+=h/2
+      inst(lodygi,v,.042,h,.045,0x697f32)
+      v.y+=h/2
+      inst(detale,v,.058,.048,.052,[0xffd75a,0xff8840,0xfffaf0,0xa9a4ff][i%4])
+    }
+  }
+  const krzewy=partia(new T.IcosahedronGeometry(1,1),1080,true)
+  for(let i=0;i<360;i++){
+    const m=los()*petla,x=(m>760?9:4)+los()*8
+    for(let j=0;j<3;j++){
+      const v=grunt(m+j*.46,x+los()),h=.3+los()*.74
+      v.y+=h*.28
+      inst(krzewy,v,h*.97,h*.83,h*1.14,[0x376f4d,0x6a913f,0x9ca747][j],los()*pi)
+    }
+  }
+  // Fragmenty gór w oddali. Warstwa chmur zmienia położenie bez nowych obiektów.
+  const obloki=partia(new T.IcosahedronGeometry(1,1),160)
+  for(let i=0;i<20;i++){
+    const a=los()*pi*2,y=62+los()*55
+    for(let j=0;j<8;j++){
+      const d=a+j*.031
+      inst(obloki,new T.Vector3(cos(d)*255,y+los()*6,sin(d)*255),
+        14+los()*8,3+los()*6,13+los()*8,0xfff8ec,-d)
+    }
+  }
+  const ptaki=partia(new T.ConeGeometry(1,1,3),24)
+  for(let i=0;i<12;i++){
+    const v=new T.Vector3(85-i*1.8,12+sin(i)*2,-42-Math.abs(i-6)*2)
+    inst(ptaki,v,.67,.085,.18,0x354854,i*.06)
+    v.x+=1
+    inst(ptaki,v,.67,.085,.18,0x354854,-i*.06)
+  }
+  const droga=partia(new T.BoxGeometry(),160)
+  for(let i=0;i<80;i++)for(const bok of [-1,1]){
+    const v=grunt(i*10+4,bok*.813)
+    v.y+=.018
+    inst(droga,v,.064,.012,1.8,0xf5ddb7,azymut(i*10+4))
   }
   const biegacz=zawodnik()
   scena.add(biegacz.baza)
@@ -260,27 +365,86 @@ export function krajobraz(canvas){
     return g
   }
   const obiekty=Array.from({length:3},()=>Object.fromEntries(['moneta','brama','skok','przysiad','unik'].map(k=>[k,model(k)])))
-  const pelne=[pnie,igly,liscie,kamienie,trawy,fale].map(m=>[m,m.count])
-  let aktywna
+  // Statyczne macierze i kolory w paczkach po 25 m. Zmiana LOD dotyka
+  // tylko przedziałów w zasięgu wzroku. Nie zmieniamy toru ani przeszkód.
+  const odleglosci={
+    Low:[48,0,0,0],Medium:[76,24,0,0],High:[105,44,26,0],Ultra:[145,65,46,28]
+  }
+  const paczki=[]
+  for(const [mesh,poziom] of [[pnie,0],[igly,0],[liscie,0],[kamienie,1],[trawy,1],[krzewy,2],[detale,3],[lodygi,3]]){
+    const pojemniki=Array.from({length:32},()=>[])
+    const macierz=new T.Matrix4(),kolor=new T.Color()
+    for(let i=0;i<mesh.count;i++){
+      mesh.getMatrixAt(i,macierz)
+      const e=macierz.elements
+      const m=(Math.atan2(-e[14],e[12])*R+petla)%petla
+      pojemniki[Math.floor(m/25)].push(i)
+    }
+    mesh.removeFromParent()
+    pojemniki.forEach((indeksy,k)=>{
+      if(!indeksy.length)return
+      const p=new T.InstancedMesh(mesh.geometry,mesh.material,indeksy.length)
+      p.receiveShadow=true
+      p.castShadow=mesh.castShadow
+      indeksy.forEach((i,j)=>{
+        mesh.getMatrixAt(i,macierz)
+        mesh.getColorAt(i,kolor)
+        p.setMatrixAt(j,macierz)
+        p.setColorAt(j,kolor)
+      })
+      p.computeBoundingSphere()
+      grupa.add(p)
+      paczki.push({p,m:k*25+12.5,poziom})
+    })
+    mesh.dispose()
+  }
+  let sektor=-1,aktywna,skalaDynamiczna=1,wolne=0
+  function widocznosc(m){
+    const nr=Math.floor(m/5)
+    if(sektor===nr)return
+    sektor=nr
+    const zasieg=odleglosci[aktywna]
+    for(const grupa of paczki){
+      const d=(grupa.m-m+petla+40)%petla-40
+      const limit=zasieg[grupa.poziom]
+      grupa.p.visible=limit>0&&d<=limit+12.5&&d>=-22
+    }
+  }
+  const uproszczona=new T.ConeGeometry(1,1,7)
+  const iglaste=paczki.filter(({p})=>p.geometry===korona)
+  const ileFal=fale.count
   function jakosc(nazwa,odtworz=false){
     if(aktywna===nazwa&&!odtworz)return false
     aktywna=nazwa
-    const [skala,mapa,ile]=profile[nazwa]
-    r.setPixelRatio(Math.min(skala,devicePixelRatio))
+    skalaDynamiczna=cpu&&nazwa!=='Low'?.64:1
+    wolne=0
+    const [,rozmiarMapy,ile]=profile[nazwa]
+    const mapa=cpu?rozmiarMapy/2:rozmiarMapy
     r.shadowMap.enabled=mapa>0
     slonce.shadow.map?.dispose()
     slonce.shadow.map=null
     slonce.shadow.mapSize.set(mapa||256,mapa||256)
-    for(const [m,n] of pelne){
-      m.count=Math.round(n*ile/1300)
-      m.computeBoundingSphere()
-    }
-    scena.traverse(m=>{if(m.material)m.material.needsUpdate=true})
+    sektor=-1
+    for(const {p} of iglaste)p.geometry=nazwa==='Low'||nazwa==='Medium'?uproszczona:korona
+    fale.count=Math.round(ileFal*ile/2600)
+    obloki.visible=nazwa!=='Low'
+    ptaki.visible=nazwa==='High'||nazwa==='Ultra'
+    droga.visible=nazwa!=='Low'
+    woda.uniforms.detal.value=ptaki.visible?1:0
+    slonce.shadow.radius=nazwa==='Ultra'?2.4:1.2
+    r.shadowMap.type=nazwa==='Medium'?T.BasicShadowMap:T.PCFShadowMap
+    canvas.dataset.profil=nazwa
+    if(odtworz)scena.traverse(m=>{if(m.material)m.material.needsUpdate=true})
     rozmiar()
     return true
   }
   function rozmiar(){
-    const w=canvas.clientWidth,h=canvas.clientHeight
+    const w=canvas.clientWidth||1,h=canvas.clientHeight||1
+    const limit={Low:420000,Medium:920000,High:1600000,Ultra:2550000}[aktywna]
+    const skala=Math.min(profile[aktywna][0],devicePixelRatio,Math.sqrt(limit/(w*h)))
+    r.setPixelRatio(skala*skalaDynamiczna)
+    canvas.dataset.skala=String(Math.round(skalaDynamiczna*100))
+
     oko.aspect=w/h
     oko.fov=w<h?68:54
     oko.updateProjectionMatrix()
@@ -290,6 +454,25 @@ export function krajobraz(canvas){
   let poprzedni=null
   function rysuj(g,dt){
     const s=g.s
+    // Tylko bufor obrazu. Próg 500 ms jest sprawdzany przed wejściem tutaj.
+    // Nie zwiększamy obciążenia w trakcie biegu. Nowy wybór jakości resetuje skalę.
+    if(dt>0&&s.stan==='gra'&&skalaDynamiczna>.64){
+      wolne=dt>.16?wolne+1:Math.max(0,wolne-1)
+      if(wolne>=4){
+        skalaDynamiczna=skalaDynamiczna===1?.8:.64
+        wolne=0
+        rozmiar()
+      }
+    }
+    widocznosc(s.m)
+    if(dt)przejscie(1-Math.exp(-dt*.8))
+    obloki.rotation.y=s.t*.0014
+    ptaki.rotation.y=s.t*.037
+    ptaki.position.y=.6*sin(s.t*1.6)
+    for(let i=0;i<lodzie.length;i++){
+      lodzie[i].rotation.z=.055*sin(s.t*1.25+i)
+      lodzie[i].position.y=.06*sin(s.t*1.6+i)
+    }
     const x=s.x*1.63
     const v=szlak(s.m,x)
     biegacz.baza.position.copy(v)
@@ -312,9 +495,9 @@ export function krajobraz(canvas){
       o.rotation.y=azymut(z.m)+(z.typ==='moneta'?sin(s.t*3)*.65:0)
     }
     const widok=s.stan==='gotowy'||s.stan==='koniec'
-    const tyl=szlak(s.m-(widok?5.3:(oko.aspect<.8?5.6:4.85)),x*.7+(widok?5.4:1.04))
+    const tyl=szlak(s.m-(widok?5.3:(oko.aspect<.8?5.6:4.85)),x*.7+(widok?2.45:1.04))
     tyl.y=v.y+(widok?2.16:2.02)
-    const przod=szlak(s.m+4.4,x*.55-(widok?6.8:1.02))
+    const przod=szlak(s.m+4.4,x*.55-(widok?5.8:1.02))
     przod.y=v.y+(widok?1.98:(oko.aspect<.8?1.1:1.52))
     const k=poprzedni===g?1-Math.exp(-11*dt):1
     poprzedni=g
@@ -324,10 +507,11 @@ export function krajobraz(canvas){
     niebo.position.copy(oko.position)
     slonce.target.position.copy(v)
     slonce.position.copy(v).add(new T.Vector3(-22,38,-24))
+    woda.uniforms.czas.value=s.t
     fale.rotation.y=.001*sin(s.t*.7)
     r.render(scena,oko)
     if(s.stan==='gra')kolejka.wyslano()
     else kolejka.zwolnij()
   }
-  return {gotowa:kolejka.gotowa,jakosc,pora,rysuj,rozmiar,info:()=>({...r.info.memory,wywolania:r.info.render.calls})}
+  return {gotowa:kolejka.gotowa,jakosc,pora,rysuj,rozmiar,info:()=>({...r.info.memory,wywolania:r.info.render.calls,trojkaty:r.info.render.triangles,programy:r.info.programs.length,profil:aktywna,skala:skalaDynamiczna,szerokosc:canvas.width,wysokosc:canvas.height})}
 }

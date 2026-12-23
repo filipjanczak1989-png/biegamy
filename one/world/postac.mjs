@@ -28,19 +28,32 @@ export function zawodnik(){
   }
   const skora=0xab5b3e, koszulka=0xff501d, czern=0x17223a, biel=0xfffaeb
   owal(biodra,czern,0,.005,0,.183,.134,.134)
-  stozek(tulow,koszulka,0,.255,0,.203,.151,.46).scale.z=.69
-  owal(tulow,koszulka,0,.455,0,.239,.116,.14)
-  stozek(tulow,czern,0,.07,0,.166,.163,.055).scale.z=.76
-  stozek(tulow,skora,0,.57,0,.073,.08,.14)
-  const glowa=grupa(tulow,0,.695,-.025)
-  owal(glowa,skora,0,0,0,.117,.148,.118)
-  owal(glowa,0x231821,0,.046,.023,.121,.121,.12)
-  owal(glowa,czern,0,.102,0,.133,.084,.144)
+  // Profil tułowia: przekroje klatki piersiowej, talii i barków.
+  const przekroje=[[.03,.161],[.12,.166],[.21,.159],[.32,.19],[.422,.226],[.475,.221],[.507,.185],[.552,.083]]
+  const koszula=bryla(tulow,new T.LatheGeometry(przekroje.map(([y,x])=>new T.Vector2(x,y)),24),koszulka,0,0,0)
+  koszula.scale.z=.665
+  stozek(tulow,czern,0,.052,0,.17,.171,.096).scale.z=.73
+  stozek(tulow,czern,0,.55,0,.088,.098,.02).scale.z=.93
+  stozek(tulow,skora,0,.585,0,.069,.083,.12)
+  const glowa=grupa(tulow,0,.694,-.036)
+  owal(glowa,skora,0,0,0,.112,.147,.117)
+  owal(glowa,0x231821,0,.044,.023,.12,.121,.121)
+  owal(glowa,czern,0,.102,0,.132,.084,.144)
   owal(glowa,czern,0,.056,-.124,.126,.015,.115)
   owal(glowa,koszulka,0,.06,.135,.052,.014,.006)
-  const numer=bryla(tulow,new T.BoxGeometry(.202,.142,.017),biel,0,.35,.13)
-  numer.rotation.x=.07
-  for(const x of [-.04,.04]) bryla(tulow,new T.BoxGeometry(.023,.08,.006),czern,x,.35,.141)
+  for(const bok of [-1,1]){
+    owal(glowa,skora,bok*.111,.002,.001,.02,.034,.022)
+    const pasek=bryla(tulow,new T.BoxGeometry(.034,.252,.024),czern,bok*.168,.298,.061)
+    pasek.rotation.z=-bok*.19
+    const odblask=bryla(tulow,new T.BoxGeometry(.106,.021,.022),biel,bok*.111,.471,.131)
+    odblask.rotation.z=bok*.11
+  }
+  const numer=bryla(tulow,new T.BoxGeometry(.187,.13,.012),biel,0,.346,.143)
+  numer.rotation.x=.175
+  for(let i=0;i<3;i++){
+    const kreska=bryla(numer,new T.BoxGeometry(.024,.068,.005),i===2?koszulka:czern,(i-1)*.042,0,.008)
+    kreska.rotation.z=-.37
+  }
   const nogi=[],rece=[]
   for(const bok of [-1,1]){
     const udo=grupa(biodra,bok*.096,0,0)
@@ -56,6 +69,8 @@ export function zawodnik(){
     const but=grupa(lydka,0,-.435,0)
     owal(but,czern,0,-.022,-.053,.066,.059,.137)
     owal(but,0xff6536,0,-.061,-.053,.068,.028,.141)
+    owal(but,biel,0,-.042,-.067,.07,.017,.138)
+    owal(but,koszulka,0,-.01,.066,.044,.023,.012)
     nogi.push({udo,lydka,but,bok})
     const ramie=grupa(tulow,bok*.219,.45,0)
     stozek(ramie,skora,0,-.17,0,.064,.045,.289)
@@ -91,9 +106,9 @@ export function zawodnik(){
     const bieg= Math.min(1,s.v/1.5)
     const kuc=s.nisko?Math.min(1,s.nisko*5,(1.25-s.nisko)*5):0
     const lot=Math.sin(s.skok/.92*Math.PI)
-    biodra.position.set(0,jazda?1:.962+.045*Math.cos(2*f)*bieg-.33*kuc+.85*lot,jazda?.12:0)
+    biodra.position.set(jazda?0:.025*Math.sin(f)*bieg,jazda?1:.955-.043*Math.cos(2*f-2.14)*bieg-.33*kuc+.85*lot,jazda?.12:0)
     tulow.rotation.x=jazda?-.78:-.13*bieg-.54*kuc
-    tulow.rotation.y=jazda?0:.19*Math.sin(f)*bieg
+    tulow.rotation.y=jazda?0:.16*Math.cos(f+.5)*bieg
     glowa.rotation.x=-tulow.rotation.x*.8
     for(const {udo,lydka,but,bok} of nogi){
       const t=f+(bok<0?Math.PI:0)
@@ -103,16 +118,27 @@ export function zawodnik(){
         udo.rotation.x=Math.atan2(z,y)+kat
         lydka.rotation.x=-2*kat
       }else{
-        const ugiecie=.14+bieg*(.27+1.32*Math.max(0,-Math.cos(t)))+kuc*1.12+lot*.65
-        udo.rotation.x=.08+bieg*(.31+.69*Math.sin(t))+kuc*.58+lot*.38
-        lydka.rotation.x=-ugiecie
+        // Faza podporu i powrotu stopy. Biodro i kolano rozwiązane z długości
+        // obu kości, pięta wędruje pod pośladek w fazie lotu.
+        const cykl=(t/(2*Math.PI))%1
+        const podp=cykl<.34
+        const u=podp?cykl/.34:(cykl-.34)/.66
+        const wykrok=Math.min(.39,.17+s.v*.049)*bieg
+        const z=podp?wykrok*(1-2*u):-wykrok*Math.cos(Math.PI*u)
+        const podnies=podp?0:bieg*Math.sin(Math.PI*u)**2*(.29+.17*Math.sin(2*Math.PI*u))
+        const wys=biodra.position.y-.087-podnies-.85*lot-.12*lot
+        const d=Math.min(.877,Math.max(.16,Math.hypot(wys,z)))
+        const kat=Math.acos((d*d-.443**2-.435**2)/(2*.443*.435))
+        udo.rotation.x=Math.atan2(z,wys)+Math.atan2(.435*Math.sin(kat),.443+.435*Math.cos(kat))
+        lydka.rotation.x=-kat
+        but.rotation.x=kat-udo.rotation.x-(podp?0:.96*bieg*Math.sin(Math.PI*u)**2)
       }
-      but.rotation.x=-(udo.rotation.x+lydka.rotation.x)*(jazda?1:.65)
+      if(jazda)but.rotation.x=-(udo.rotation.x+lydka.rotation.x)
     }
     for(const {ramie,lokiec,bok} of rece){
       ramie.rotation.z=.1*bok
-      ramie.rotation.x=jazda?.62:-.11-bieg*(.44+.66*Math.sin(f)*bok)+kuc*.8
-      lokiec.rotation.x=jazda?.64:.23+bieg*1.18
+      ramie.rotation.x=jazda?.62:-.11-bieg*(.24-.72*Math.cos(f+.5)*bok)+kuc*.8
+      lokiec.rotation.x=jazda?.64:.19+bieg*(1.15+.15*Math.cos(f+.5)*bok)
     }
     for(const k of kola) k.rotation.x=-s.m/.337
   }

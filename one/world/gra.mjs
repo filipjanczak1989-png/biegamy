@@ -194,3 +194,30 @@ export function czasKlatki(t,teraz,ostatni){
   const baza=ostatni||Math.max(t,teraz)
   return {baza,dt:Math.max(0,t-baza)/1000}
 }
+
+// Wyłącznie lokalna symulacja klawiatury i przycisku ekranowego.
+// Stan w km/h. Całkowanie trapezem z uwzględnieniem chwili osiągnięcia celu.
+export function regulator(tryb){
+  if(!tryby.includes(tryb))throw RangeError('Nieznany tryb')
+  const [max,start,gaz,hamulec]={
+    przygoda:[22,12,4,6],trening:[30,10,3.5,6],dzieci:[8.5,6,2.5,4],rower:[54,24,5,8]
+  }[tryb]
+  let cel=start,v=0
+  return {
+    max,get cel(){return cel},get predkosc(){return v},
+    ustaw(kmh){
+      if(!Number.isFinite(kmh))throw RangeError('Nieprawidłowa prędkość')
+      cel=ogranicz(Math.round(kmh*2)/2,1,max)
+    },
+    reset(){v=0},
+    krok(dt,aktywny){
+      if(!Number.isFinite(dt)||dt<=0||dt>.5){v=0;return 0}
+      const docelowa=aktywny?cel:0
+      const przed=v,a=docelowa>v?gaz:hamulec
+      const zmiana=Math.abs(docelowa-v)
+      const czas=Math.min(dt,zmiana/a)
+      v=zmiana<=a*dt?docelowa:v+Math.sign(docelowa-v)*a*dt
+      return ((przed+v)*czas*.5+v*(dt-czas))/(3.6*dt)
+    }
+  }
+}
