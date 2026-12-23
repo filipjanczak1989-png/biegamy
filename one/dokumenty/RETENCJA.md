@@ -60,3 +60,4 @@ Co 6 godzin. Wszystkie z ostatnich dwóch dób, potem jedna na dobę do 14 dni. 
 3. **Umowy powierzenia** z dostawcą serwera i drugiej lokalizacji.
 4. **Rejestr czynności przetwarzania** i krótka ocena ryzyka. Dane o zdrowiu mogą wymagać pełnej oceny skutków także wtedy, gdy każdy wyraził zgodę. Rozstrzyga prawnik.
 5. **Kto odpowiada na wnioski**, gdy Filip nie może. Termin z RODO to miesiąc.
+6. **Zdanie o danych z BiegaMy.run w polityce.** Dziś opisuje ona Betę, w której wszystko powstaje w One. Przed pierwszym wczytaniem ze starej aplikacji trzeba dopisać, co przechodzi i na jakiej podstawie. Dane o zdrowiu nie przechodzą.

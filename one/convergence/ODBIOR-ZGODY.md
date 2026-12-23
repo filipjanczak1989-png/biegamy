@@ -22,7 +22,7 @@ Przejście nie przenosi danych o zdrowiu wcale: tętna, samopoczucia, notatek po
 ```bash
 export TZ=Europe/Warsaw BM_CHROMIUM=/ścieżka/do/chrome
 node one/instaluj.mjs
-node --test one/convergence-zdrowie.test.mjs one/hosting-zdrowie.test.mjs one/genesis-jednostkowe.test.mjs one/genesis-trwalosc.test.mjs one/convergence-regulamin.test.mjs
+node --test one/convergence-zdrowie.test.mjs one/hosting-zdrowie.test.mjs one/genesis-jednostkowe.test.mjs one/genesis-trwalosc.test.mjs one/convergence-regulamin.test.mjs one/migracja-zrodlo.test.mjs one/migracja-one.test.mjs
 node one/convergence/proby.mjs zdrowie konta historia
 node one/convergence/mutacje-zgod.mjs
 node one/convergence/kandydat.mjs --mutacje --logi /katalog/poza/repo
