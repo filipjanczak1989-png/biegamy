@@ -26,7 +26,14 @@ def pytaj(adres, tresc, naglowki):
 
 def one(typ, q=None, sesja=None):
     wyslij = lambda typ, q, r: pytaj(url + '/v1', {'typ': typ, 'q': q, 'sesja': sesja, 'rewizja': r}, {'Origin': url})
-    return wyslij(typ, q or {}, wyslij('kontekst', {}, None)['rewizja'] if sesja else None)
+    # Odczyt trenerki, który trafi dokładnie w chwilę zapisu zawodniczki, One odrzuca (409). Na ekranie odświeża się wtedy widok, więc próba pyta jeszcze raz.
+    for zostalo in range(20, -1, -1):
+        try:
+            return wyslij(typ, q or {}, wyslij('kontekst', {}, None)['rewizja'] if sesja else None)
+        except urllib.error.HTTPError as e:
+            if e.code != 409 or typ != 'pomiary' or not zostalo:
+                raise
+            time.sleep(.1)
 
 def dowod(o):
     # Logowanie trenerki bez przeglądarki: hasło i kod z aplikacji u próbnego wydawcy.

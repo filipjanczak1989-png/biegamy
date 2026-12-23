@@ -327,6 +327,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta', '--beta', '-
             e.get_by_label('Kod zaproszenia').fill(kod_eli)
             regulamin(e)
             klik(e, 'Utwórz profil One')
+            klik(e, 'Dalej')
             klik(e, 'Wyloguj')
             e.reload()
             expect(e.locator('#widok')).to_contain_text('Zaloguj się kontem BiegaMy.run')
