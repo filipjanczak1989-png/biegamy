@@ -772,23 +772,50 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         }
         el(r,'strong','Wykonano '+km(w.metry)+' · '+w.procent.toLocaleString('pl-PL')+'%')
         el(r,'span',w.roznica===0?'Zgodnie z dystansem':km(Math.abs(w.roznica))+(w.roznica>0?' ponad plan':' poniżej planu'))
-        el(r,'span',(beta?'Z dziennika · ':'Import próbny · ')+w.dostawca)
+        el(r,'span',w.dostawca==='reczny'?'Wpis ręczny':(beta?'Z dziennika · ':'Import próbny · ')+w.dostawca)
       }
     }
     if(h.importy&&h.importy.stan!=='brak wpisów'){
       const biegi=el(root,'section','','zapis')
-      el(biegi,'h2',beta?'Zapisane biegi a plan':'Import próbny a plan')
+      el(biegi,'h2',beta||h.wybory?'Zapisane biegi a plan':'Import próbny a plan')
       if(h.importy.stan==='awaria')el(biegi,'p','Nie udało się odczytać kalendarza. Odśwież widok, żeby spróbować ponownie.')
       if(h.importy.stan==='konflikt')el(biegi,'p','Najpierw trzeba rozstrzygnąć, czy oba urządzenia zapisały ten sam bieg.')
       if(h.importy.stan==='brak źródła')el(biegi,'p','Brak kalendarza z dnia importu. Bieg nie zmienia realizacji planu.')
       for(const w of h.importy.wyniki){
         const km=(w.metry/1000).toLocaleString('pl-PL',{maximumFractionDigits:3})
         el(biegi,'strong',w.data+' · '+km+' km · '+w.dostawca)
-        const opis=w.planned_training_id?'Dystans pozwala powiązać bieg z planem.':
+        const wybor=h.wybory?.find(x=>x.id===w.id&&x.dostawca===w.dostawca)
+        if(wybor){
+          const godzina=new Date(wybor.utc).toLocaleTimeString('pl-PL',{timeZone:'Europe/Warsaw',hour:'2-digit',minute:'2-digit'})
+          const opcje=wybor.plany.map(id=>{
+            const b=h.biegi.plan.find(x=>x.id===id&&!x.dawny)
+            return [id,'Nr '+id+' · '+b.typ+' · '+celBiegu(b.metry)+(b.opis?' · '+b.opis:'')]
+          })
+          const wyborPlanu=lista(biegi,'Plan dla biegu o '+godzina+' (czas polski)',
+            [['','Wybierz jednostkę'],...opcje,['brak','Bez przypisania']],w.decyzja==='wybrano'?w.domkniecie.slice(5):'')
+          wyborPlanu.style.maxWidth='100%'
+          przycisk(biegi,'Zapisz przypisanie',async()=>{
+            if(!wyborPlanu.value)return 'Wybierz jednostkę lub „Bez przypisania”.'
+            const plan=wyborPlanu.value==='brak'?null:Number(wyborPlanu.value)
+            try{
+              await api('koryguj',{operacja:'przypisz',id:w.id,dostawca:w.dostawca,plan,stan:wybor.stan,wersja:wybor.wersja})
+            }catch(e){
+              if(e.message!=='409')throw e
+              await dalej()
+              return 'Plan lub dziennik uległ zmianie. Sprawdź bieżące przypisania i wybierz ponownie.'
+            }
+            await dalej()
+            return plan===null?'Bieg pozostał w dzienniku bez przypisania.':'Przypisano bieg do jednostki nr '+plan+'.'
+          })
+        }
+        const opis=w.decyzja==='wybrano'?'Wybór zawodnika: bieg nr '+w.domkniecie.slice(5)+'.':
+          w.decyzja==='bez planu'?'Bez przypisania.':
+          w.decyzja==='nieaktualne'?'Poprzednie przypisanie jest nieaktualne.':
+          w.planned_training_id?'Dystans pozwala powiązać bieg z planem.':
           w.domkniecie?'Znaleziono trening, ale dystans nie potwierdza powiązania.':'Brak jednoznacznego dopasowania.'
         el(biegi,'p',opis)
       }
-      if(h.importy.wyniki.length)el(biegi,'small','Podgląd bez zmiany planu.')
+      if(h.importy.wyniki.length)el(biegi,'small',h.wybory?'Wybór zmienia raport wykonania. Plan trenera pozostaje bez zmian.':'Podgląd bez zmiany planu.')
     }
     const bilans=el(root,'section','','zapis')
     el(bilans,'h2','Mobilność')

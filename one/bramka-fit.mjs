@@ -1,3 +1,6 @@
+import {kalendarzBiegow} from './terminy.mjs'
+import {zestaw} from './plan-importu.mjs'
+import {kluczDnia} from '../supabase/functions/_shared/domknij-plan.mjs'
 import {createHash} from 'node:crypto'
 import {podsumujGpx} from './lapy.mjs'
 import {dziennik,poKorekcie} from './dziennik.mjs'
@@ -186,9 +189,54 @@ export function bramka(db,terminy,{dopuszczona}={}){
       return {id,powtorzenie:false}
     })
   }
+  // Tę samą listę wyliczamy podczas wyświetlenia i pod blokadą zapisu.
+  function wybory(p,s,plan,m=p.wykonaj(s,'porownaj',{})){
+    if(!plan||m.para||!m.wpisy.length)return []
+    const {org,konto}=p.kontekst(s)
+    const odbiorca=p.odbiorcaOceny(s,konto)
+    if(!odbiorca)return []
+    const daty=[...new Set(m.wpisy.map(w=>kluczDnia(new Date(w.utc).toISOString())))]
+    const dni=kalendarzBiegow(plan)({org,konto,daty})?.plany??[]
+    const wpisy=m.wpisy.map(w=>w.odbiorca===odbiorca?w:{...w,bieg:null,przypisanie:null})
+    const poDacie=new Map()
+    for(const b of dni){
+      if(!poDacie.has(b.date))poDacie.set(b.date,[])
+      poDacie.get(b.date).push(b)
+    }
+    const wynik=zestaw(dni,wpisy)
+    const zajete=new Map()
+    wynik.forEach((w,i)=>{
+      if(w.domkniecie&&(w.dostawca==='fit'||w.decyzja==='wybrano'))zajete.set(w.domkniecie,i)
+    })
+    const stan=createHash('sha256').update(JSON.stringify([org,konto,odbiorca,p.okresPlanu(s),plan.wersja,m.wersja])).digest('hex')
+    const opcje=[]
+    wpisy.forEach((w,i)=>{
+      if(w.odbiorca!==odbiorca||!['reczny','telefon','gpx','intervals','biegamy'].includes(w.dostawca))return
+      const tegoDnia=poDacie.get(wynik[i].data)??[]
+      if(tegoDnia.length<2&&!Object.hasOwn(w,'przypisanie'))return
+      const wolne=tegoDnia.filter(b=>!zajete.has(b.id)||zajete.get(b.id)===i)
+      opcje.push({dostawca:w.dostawca,id:w.id,utc:w.utc,wersja:m.wersja,stan,
+        plany:wolne.map(b=>Number(b.id.slice(5)))})
+    })
+    return opcje
+  }
   function popraw(p,s,q){
     return transakcja(p,s,(k,m)=>{
       wymagaj(q.wersja===m.wersja,409)
+      if(q.operacja==='przypisz'){
+        wymagaj(Object.keys(q).sort().join()==='dostawca,id,operacja,plan,stan,wersja'&&
+          (q.plan===null||Number.isSafeInteger(q.plan)))
+        const plan=terminy.czytaj(p,s)
+        const opcja=wybory(p,s,plan,m).find(w=>tenSam(w,q))
+        wymagaj(opcja&&opcja.stan===q.stan&&(q.plan===null||opcja.plany.includes(q.plan)),409)
+        const w=odczyt(k.org,k.konto).findLast(x=>tenSam(x,q))
+        wymagaj(w?.aktywny,409)
+        const b=plan.plan.find(x=>x.id===q.plan)
+        const przypisanie=b?{id:b.id,wersja:b.wersja,okres:p.okresPlanu(s)}:null
+        if(JSON.stringify(w.przypisanie)===JSON.stringify(przypisanie))return {wersja:m.wersja}
+        zapisz(k,{...w,typ:'przypisanie',wersja:w.wersja+1,przypisanie})
+        return {wersja:m.wersja+1}
+      }
       const pole=q.operacja==='opis'?'opis':q.operacja==='dystans'?'metry':null,{osobny,...reszta}=q
       wymagaj(Object.keys(reszta).sort().join()===['id','dostawca','operacja','wersja',...(pole?[pole]:[])].sort().join()&&
         (osobny===undefined||osobny===true&&q.operacja==='przywroc'))
@@ -305,5 +353,5 @@ export function bramka(db,terminy,{dopuszczona}={}){
     const w=ostatni.get(org,konto,id)
     return w&&JSON.parse(w.zapis)
   }
-  return {wlasny,odczyt,telefon,gpx,reczny,zrodlo,popraw,port,podglad,rozstrzygnij,powtorzenia,wycofaj}
+  return {wybory,wlasny,odczyt,telefon,gpx,reczny,zrodlo,popraw,port,podglad,rozstrzygnij,powtorzenia,wycofaj}
 }

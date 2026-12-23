@@ -10,7 +10,7 @@ function dzien(utc){
   wymagaj(Number.isSafeInteger(utc)&&Number.isFinite(new Date(utc).getTime()))
   return kluczDnia(new Date(utc).toISOString())
 }
-function zestaw(plany,wpisy){
+export function zestaw(plany,wpisy){
   const dni=new Map()
   const identyfikatory=new Set()
   for(const w of plany){
@@ -35,19 +35,38 @@ function zestaw(plany,wpisy){
     zajete.add(plan.id)
     celeFit.set(w,plan.id)
   }
+  // Najpierw FIT, potem zatwierdzony wybór zawodnika. Starej decyzji
+  // nie przenosimy na zmienioną jednostkę ani na podobny plan innego trenera.
+  const wybrane=new Map()
+  for(const w of wpisy){
+    if(!w.przypisanie||w.dostawca==='fit')continue
+    const plan=dni.get(dzien(w.utc))?.find(p=>p.id==='bieg-'+w.przypisanie.id&&
+      p.wersja===w.przypisanie.wersja&&p.status==='planned')
+    if(!plan||zajete.has(plan.id))continue
+    zajete.add(plan.id)
+    wybrane.set(w,plan.id)
+  }
+  const wybraneId=new Set(wybrane.values())
   // Kolejność rozstrzygniętego dziennika odpowiada kolejności importu.
   return wpisy.map(w=>{
     wymagaj(['gps','sprzet','recznie'].includes(w.zrodlo))
     const data=dzien(w.utc)
+    if(Object.hasOwn(w,'przypisanie')&&w.dostawca!=='fit'){
+      const id=wybrane.get(w)??null
+      return {id:w.id,dostawca:w.dostawca,data,metry:w.metry,domkniecie:id,planned_training_id:id,
+        decyzja:id?'wybrano':w.przypisanie?'nieaktualne':'bez planu'}
+    }
     // Bieg z zegarka i ze starej aplikacji przychodzi bez wskazania planu. Dzień i reguła wyboru są te same co w domknij-plan.
     if(w.dostawca==='fit'||w.wersja&&w.dostawca!=='reczny'&&!['intervals','biegamy'].includes(w.dostawca)){
       const id=celeFit.get(w)??null
       return {id:w.id,dostawca:w.dostawca,metry:w.metry,data,domkniecie:id,planned_training_id:id}
     }
-    const kandydaci=(dni.get(data)??[]).filter(p=>!zajete.has(p.id))
+    // Wybór dla jednego wpisu nie jest zgodą na dopasowanie pozostałych.
+    const tegoDnia=dni.get(data)??[]
+    const kandydaci=tegoDnia.filter(p=>!zajete.has(p.id))
     const plan=wybierzPlanDoDomkniecia(kandydaci,w.training_type)
     const log={dostawca:w.dostawca,id:w.id,data,metry:w.metry}
-    if(!plan)return {...log,domkniecie:null,planned_training_id:null}
+    if(!plan||tegoDnia.some(p=>wybraneId.has(p.id))&&!wybierzPlanDoDomkniecia(tegoDnia,w.training_type))return {...log,domkniecie:null,planned_training_id:null}
     zajete.add(plan.id)
     const wiarygodny=wiarygodneWykonanie(plan.distance_km,w.metry/1000)
     return {...log,domkniecie:plan.id,planned_training_id:wiarygodny?plan.id:null}
@@ -65,7 +84,11 @@ export async function podgladImportu(p,sesja,odczyt,cel){
   const raport=stan()
   if(raport.para)return {stan:'konflikt',wyniki:[]}
   if(!raport.wpisy.length)return {stan:'brak wpisów',wyniki:[]}
-  const wpisy=raport.wpisy.map(w=>w.dostawca==='fit'&&p.rozmowa(sesja,konto)!==w.trener?{...w,bieg:null}:w)
+  const wpisy=raport.wpisy.map(w=>{
+    if(w.dostawca==='fit'&&p.rozmowa(sesja,konto)!==w.trener)return {...w,bieg:null}
+    if(w.przypisanie&&(!w.odbiorca||w.odbiorca!==p.odbiorcaOceny(sesja,konto)))return {...w,przypisanie:null}
+    return w
+  })
   const daty=[...new Set(wpisy.map(w=>dzien(w.utc)))]
   // Zostaw czas na wyświetlenie historii przed limitem klienta HTTP.
   const kontrola=new AbortController()
