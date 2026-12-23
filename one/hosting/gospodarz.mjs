@@ -18,6 +18,7 @@ import {przydzialProfili} from '../convergence/profile.mjs'
 import {wygaszanie} from '../convergence/wygaszanie.mjs'
 import {pakietyOrganizacji} from '../convergence/pakiety.mjs'
 import {daneOsobowe} from '../convergence/dane-osobowe.mjs'
+import {dokumenty as dokumentyOne} from '../convergence/dokumenty.mjs'
 import {odlozOdwolanie,zegarekIntervals} from '../convergence/intervals.mjs'
 import {czytajRejestr,plikiW,posprzataj,przedStartem,spisKopii,sprawdzKopie,trzebaOczyscic,zapisanoRejestr,zapiszRejestr,zrobKopie} from './kopie.mjs'
 import {BETA_DOZWOLONA,MIEJSCA,PRODUKCJA,trybFit} from './decyzje.mjs'
@@ -34,7 +35,8 @@ export {BETA_DOZWOLONA}
 const H=3600000
 // kluczKopii: podpis kopii i rejestru usunięć (64 znaki szesnastkowe). lustro: plik stanu drugiej lokalizacji. Oba są obowiązkowe poza laboratorium.
 // beta: nazwa środowiska na ekranach. Poza próbą nie ma zmyślonych biegów ani słów o danych testowych.
-export async function gospodarz({tryb,beta=tryb==='proba'?null:tryb==='beta'?'Zamknięta Beta':'Środowisko testowe',fit=trybFit(tryb),katalog,kopie,kluczKopii=null,lustro=null,rozruch=lustro?biezacyRozruch():null,port=0,zdrowie=0,logowanie,miejsca=tryb==='proba'?null:MIEJSCA,zegarek=null,commit='nieznany',coKopia=6*H,progi,zegar=Date.now,pisz=x=>console.log(JSON.stringify(x))}){
+// Regulamin i politykę widać wszędzie poza trybem proba. Tam włącza je zDokumentami, a wyłączyć ich nie da się niczym.
+export async function gospodarz({tryb,beta=tryb==='proba'?null:tryb==='beta'?'Zamknięta Beta':'Środowisko testowe',fit=trybFit(tryb),katalog,kopie,kluczKopii=null,lustro=null,rozruch=lustro?biezacyRozruch():null,port=0,zdrowie=0,logowanie,miejsca=tryb==='proba'?null:MIEJSCA,zegarek=null,zDokumentami=false,commit='nieznany',coKopia=6*H,progi,zegar=Date.now,pisz=x=>console.log(JSON.stringify(x))}){
   wymagaj(['proba','test','beta'].includes(tryb),503,'Nieznany tryb')
   wymagaj(tryb==='proba'||beta,503,'Zmyślone biegi istnieją tylko w trybie proba')
   wymagaj(tryb!=='beta'||BETA_DOZWOLONA,503,'Tryb beta czeka na zgodę dyrektora')
@@ -42,6 +44,8 @@ export async function gospodarz({tryb,beta=tryb==='proba'?null:tryb==='beta'?'Za
   wymagaj(tryb!=='test'||!String(logowanie?.wydawca).toLowerCase().includes(PRODUKCJA),503,'Środowisko testowe nie łączy się z produkcyjnym projektem BiegaMy.run')
   wymagaj(laboratorium||kluczKopii&&lustro,503,'Poza laboratorium potrzebny jest klucz kopii i druga lokalizacja ze świadkiem usunięć')
   wymagaj(laboratorium||Number.isSafeInteger(miejsca)&&miejsca>0&&miejsca<=MIEJSCA,503,'Zamknięta Beta ma od 1 do '+MIEJSCA+' miejsc')
+  const dokumenty=laboratorium&&!zDokumentami?null:dokumentyOne()
+  wymagaj(tryb!=='beta'||!dokumenty.braki.length,503,'Beta czeka na zatwierdzony regulamin i politykę prywatności. Miejsc do uzupełnienia: '+dokumenty?.braki.length)
   const klucz=kluczKopii===null?null:odczytajKlucz(kluczKopii)
   mkdirSync(katalog,{recursive:true,mode:0o700})
   const pliki=plikiW(katalog)
@@ -89,7 +93,7 @@ export async function gospodarz({tryb,beta=tryb==='proba'?null:tryb==='beta'?'Za
   // Gdy inny program czyta plik, zapis poczeka na niego, zamiast od razu odmówić.
   const heritage=new DatabaseSync(pliki.heritage,{timeout:5000})
   const zapis=archiwum(pliki.proba),serie=seriaSQLite(pliki.serie)
-  const wspolna=tozsamosc(g,dane,{demo:false,beta,trybFit:fit,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(),osobowe,
+  const wspolna=tozsamosc(g,dane,{demo:false,beta,trybFit:fit,dokumenty,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(),osobowe,
     pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{zegar,miejsca,dostawcy:[dostawcaBiegaMy({wydawca,zrodlo,pytaj,zegar,laboratorium,kluczPubliczny,zmianaHasla,noweKonto})]})})
   const http=serwer(zapis,serie,undefined,undefined,klub(pliki.klub,{dopuszczona:k=>decyzjaImportu(g,k,fit).ok,
     ...(zegarek?{zegarek:h=>straznik=zegarekIntervals(zegarek,{laboratorium,zegar,zglos:powod=>log('zegarek',{powod})})(h)}:{})}),null,heritage,wspolna)

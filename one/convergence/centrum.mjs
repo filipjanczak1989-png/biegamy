@@ -18,7 +18,7 @@ const stanyZaproszen={oczekuje:'Czeka na odpowiedź',przyjete:'Przyjęte',odrzuc
 const zmiany={'czlonkostwo.nadane':'rola nadana','czlonkostwo.odebrane':'rola odebrana'}
 const grupy=[['Właściciele i administratorzy',['wlasciciel','administrator']],['Pracownicy',['pracownik']],['Trenerzy',['trener']],['Zawodnicy',['zawodnik']],['Klub',['klub']]]
 const bledy={400:'Sprawdź wpisane dane.',401:'Sesja wygasła albo dostęp się zmienił. Zaloguj się ponownie.',403:'Brak uprawnień do tej operacji.',
-  404:'Nie znaleziono.',502:'Druga strona nie odpowiada. Spróbuj za chwilę.',503:'Usługa chwilowo nie odpowiada. Spróbuj za chwilę.',409:'Stan zmienił się w międzyczasie albo operacja jest niedozwolona w tym stanie.',429:'Osiągnięto limit.'}
+  404:'Nie znaleziono.',502:'Druga strona nie odpowiada. Spróbuj za chwilę.',503:'Usługa chwilowo nie odpowiada. Spróbuj za chwilę.',409:'Stan zmienił się w międzyczasie albo operacja jest niedozwolona w tym stanie.',428:'Regulamin zmienił się przed chwilą. Przeczytaj go i zaakceptuj.',429:'Osiągnięto limit.'}
 const rolaZKodem=()=>ja.role.some(r=>srodowisko.roleWzmocnione.includes(r.rola))
 const zarzadza=()=>['wlasciciel','administrator'].includes(kontekst?.rola)
 
@@ -103,6 +103,7 @@ function wyczysc(){
 let odnowiono=null
 const zapamietaj=w=>{zeton=w.zeton;pierwsze=null;odnowiono=Date.now()}
 const kontoweLogowanie=()=>srodowisko.dostawcy.find(d=>d.publiczne)
+const wyloguj=async()=>{await wejscie({typ:'wyloguj'}).catch(()=>{});wyczysc();await zamknijKonto()}
 const zamknijKonto=async()=>{const d=kontoweLogowanie();if(d)await (await import('/logowanie.mjs')).zakonczSesje(d.publiczne)}
 async function zaloguj(d,w){
   try{zapamietaj(await surowe('wejscie',{typ:'zaloguj',dostawca:d.nazwa,dowod:w.dowod}))}
@@ -138,6 +139,21 @@ async function odnow(){
     await rysuj()
     komunikat.textContent='Sesja w BiegaMy.run została zamknięta. Zaloguj się ponownie.'
   }
+}
+function dokumenty(rodzic,poczatek){
+  const p=el(rodzic,'p',poczatek)
+  for(const [adres,nazwa,po] of [['/regulamin','regulamin Bety',' i '],['/prywatnosc','politykę prywatności','.']]){
+    Object.assign(el(p,'a',nazwa),{href:adres,target:'_blank',rel:'noopener'})
+    p.append(po)
+  }
+  return p
+}
+// Oddaje funkcję: wersja przyjętego regulaminu albo prośba o zaznaczenie zgody.
+function akceptacja(s){
+  dokumenty(s,'Przeczytaj ')
+  const zgoda=el(el(s,'label','Akceptuję regulamin Bety'),'input')
+  zgoda.type='checkbox'
+  return ()=>{if(!zgoda.checked)throw Error('Zaznacz, że akceptujesz regulamin.');return srodowisko.regulamin}
 }
 // Pola konta BiegaMy.run. Hasło idzie z przeglądarki wprost do dostawcy logowania, serwer One go nie widzi.
 function polaKonta(s,d){
@@ -217,7 +233,7 @@ async function polaczZegarek(ujawnienie){
   return 'Połączono zegarek. Pobieramy treningi.'
 }
 const zakresyModeracji={zdjecia:'Tylko zdjęcia',wszystko:'Zdjęcia i zgłoszenia'}
-const nazwyZdarzen={'konto.utworzone':'utworzono profil','konto.zmienione':'zmieniono nazwę','konto.zawieszone':'zawieszono konto','konto.przywrocone':'przywrócono konto','konto.powiazane':'powiązano z logowaniem',
+const nazwyZdarzen={'konto.utworzone':'utworzono profil','konto.zmienione':'zmieniono nazwę','konto.zawieszone':'zawieszono konto','konto.przywrocone':'przywrócono konto','konto.powiazane':'powiązano z logowaniem','dokument.przyjety':'przyjęto regulamin',
   'zaproszenie.wyslane':'wysłano zaproszenie','zaproszenie.przyjete':'przyjęto zaproszenie','zaproszenie.odrzucone':'odrzucono zaproszenie','zaproszenie.cofniete':'cofnięto zaproszenie',
   'moderator.wyznaczony':'wyznaczono do moderacji','moderator.odwolany':'zakończono moderację','czlonkostwo.nadane':'nadano rolę','czlonkostwo.odebrane':'odebrano rolę',
   'relacja.utworzona':'rozpoczęto współpracę z trenerem','relacja.zakonczona':'zakończono współpracę z trenerem','zgoda.udzielona':'udzielono zgody','zgoda.cofnieta':'cofnięto zgodę'}
@@ -266,10 +282,13 @@ async function logowanie(){
     if(kod)el(s,'p','Beta jest zamknięta. Kod dostajesz od nas. Działa raz, przez 14 dni.','cichy')
     const nazwa=pole(s,'Jak mamy Cię nazywać w One?',pierwsze.nazwa)
     el(s,'p','Tę nazwę zobaczą Twój trener i organizacja. Profil nie ma żadnej roli, dopóki nie dołączysz do trenera lub klubu albo nie założysz własnej organizacji.','cichy')
+    const regulamin=srodowisko.regulamin?akceptacja(s):null
     przycisk(s,'Utwórz profil One',async()=>{
-      try{zapamietaj(await surowe('wejscie',{typ:'zarejestruj',dostawca:pierwsze.dostawca,dowod:pierwsze.dowod,nazwa:nazwa.value.trim(),...(kod?{kod:kod.value.trim()}:{})}))}
+      const wersja=regulamin?.()
+      try{zapamietaj(await surowe('wejscie',{typ:'zarejestruj',dostawca:pierwsze.dostawca,dowod:pierwsze.dowod,nazwa:nazwa.value.trim(),...(kod?{kod:kod.value.trim()}:{}),...(wersja?{regulamin:wersja}:{})}))}
       catch(e){
-        if(e.kod===400)throw e
+        if(e.kod===428)srodowisko=await surowe('wejscie',{typ:'dostawcy'})
+        if([400,428].includes(e.kod))throw e
         // Logowanie nadal jest ważne. Wystarczy poprawić kod.
         if(e.kod===403)throw Object.assign(Error('To zaproszenie jest nieważne albo już wykorzystane. Sprawdź kod albo poproś o nowy.'),{kod:403})
         pierwsze=null
@@ -299,6 +318,7 @@ async function logowanie(){
     for(const [href,tekst] of [[konto.publiczne.zmianaHasla,'Nie pamiętasz hasła? Zmień je w BiegaMy.run.'],[konto.publiczne.noweKonto,'Nie masz konta? Załóż je w BiegaMy.run.']])
       if(href)Object.assign(el(el(s,'p','','cichy'),'a',tekst),{href,rel:'noopener'})
     s.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')b.click()})
+    if(srodowisko.regulamin)dokumenty(s,'Zobacz ').className='cichy'
   }
   const probni=docelowi.filter(d=>!d.publiczne)
   if(probni.length){
@@ -348,7 +368,7 @@ const sekcje={
       if(kontoweLogowanie())przycisk(s,'Podaj albo ustaw kod',async()=>{aktywna='Kod z aplikacji'})
     }
     if(kontekst)przycisk(s,'Otwórz One',otworzOne)
-    przycisk(s,'Wyloguj',async()=>{await wejscie({typ:'wyloguj'}).catch(()=>{});wyczysc();await zamknijKonto()},'drugi')
+    przycisk(s,'Wyloguj',wyloguj,'drugi')
   },
   // Urządzenia obsługuje ten sam moduł co w BiegaMy.run. Tam karta jest tylko u trenerów, a tutaj potrzebuje jej każdy, kto zarządza.
   async 'Kod z aplikacji'(s){
@@ -371,6 +391,7 @@ const sekcje={
   async 'Moje dane'(s){
     const m=await wejscie({typ:'mojeDane'})
     el(s,'h2','Moje dane')
+    if(srodowisko.regulamin)dokumenty(s,'Zobacz ').className='cichy'
     el(s,'p','Kopia danych i usunięcie konta wymagają ponownego potwierdzenia, że to Ty.')
     const potwierdz=potwierdzenie(s)
     el(s,'h3','Kopia danych')
@@ -399,6 +420,23 @@ const sekcje={
       await zamknijKonto()
       return w.gotowe?'Konto One i jego dane zostały usunięte.':'Konto One zostało zamknięte. Usuwanie danych dokończy się automatycznie.'
     },'grozny')
+  },
+  // Konto przeniesione z BiegaMy.run albo nowa wersja regulaminu. Bez akceptacji zostają tylko ta zakładka i Moje dane.
+  async Regulamin(s){
+    el(s,'h2','Regulamin zamkniętej Bety')
+    el(s,'p','Zanim otworzysz One, przeczytaj zasady. Swoje dane pobierzesz albo usuniesz także bez akceptacji, w zakładce Moje dane.')
+    const wersja=akceptacja(s)
+    przycisk(s,'Akceptuję i wchodzę',async()=>{
+      try{await wejscie({typ:'przyjmij',regulamin:wersja()})}
+      catch(e){
+        if(e.kod!==409)throw e
+        srodowisko=await surowe('wejscie',{typ:'dostawcy'})
+        throw Object.assign(Error(bledy[428]),{kod:428})
+      }
+      aktywna='Konto'
+      return 'Dziękujemy. Możesz otworzyć One.'
+    })
+    przycisk(s,'Wyloguj',wyloguj,'drugi')
   },
   async Zaproszenia(s){
     el(s,'h2','Zaproszenia do Ciebie')
@@ -682,15 +720,20 @@ async function rysuj(){
   if(!zeton)return logowanie()
   ja=await wejscie({typ:'ja'})
   srodowisko??=await surowe('wejscie',{typ:'dostawcy'})
+  const bezRegulaminu=ja.regulamin===false
+  if(bezRegulaminu){
+    kontekst=null
+    if(aktywna!=='Moje dane')aktywna='Regulamin'
+  }
   // Aktywny kontekst musi nadal istnieć w Genesis. Inaczej wybieramy pierwszą rolę albo żaden.
-  if(!kontekst||!ja.role.some(r=>r.org===kontekst.org&&r.rola===kontekst.rola)){
+  else if(!kontekst||!ja.role.some(r=>r.org===kontekst.org&&r.rola===kontekst.rola)){
     const r=ja.role.find(r=>r.org!=='platforma')
     kontekst=r?{org:r.org,rola:r.rola}:null
   }
   const org=kontekst&&ja.role.find(r=>r.org===kontekst.org)
   kto.textContent=ja.nazwa+(kontekst?' · '+nazwyRol[kontekst.rola]+' · '+org.nazwa:' · bez organizacji')
   await sprawdzDawna()
-  const lista=dostepne()
+  const lista=bezRegulaminu?['Regulamin','Moje dane']:dostepne()
   if(!lista.includes(aktywna))aktywna='Konto'
   zakladki.replaceChildren()
   for(const n of lista){

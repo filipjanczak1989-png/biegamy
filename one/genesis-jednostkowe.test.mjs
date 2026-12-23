@@ -161,7 +161,7 @@ test('klucz ponowienia: ta sama operacja jest obojętna, inna treść pod tym kl
 })
 
 test('kontrakt zdarzeń: zamknięty katalog, stała koperta, kanoniczna postać',()=>{
-  assert.equal(TYPY.length,30)
+  assert.equal(TYPY.length,31)
   assert.deepEqual(ROLE.length,7)
   assert.equal(kanon({b:1,a:[{d:2,c:1}]}),'{"a":[{"c":1,"d":2}],"b":1}')
   const z={id:'a'.repeat(64),typ:'czlonkostwo.nadane',schemat:2,org:'studio',podmiot:'ola',autor:'ewa',czas:t0,dane:{rola:'trener'},zadanie:null}

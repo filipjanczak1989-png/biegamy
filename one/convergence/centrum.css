@@ -48,3 +48,13 @@ input[type=checkbox]{width:22px;height:22px;min-height:22px;padding:0;accent-col
 .mfa-blad{color:var(--akcent);margin:6px 0}
 .mfa-qr{display:block;width:200px;height:200px;margin:10px 0;padding:8px;background:#fff;border-radius:10px}
 .mfa-klucz{display:block;margin:0 0 10px;font-size:16px;overflow-wrap:anywhere}
+.dokument{display:block;max-width:760px;padding-top:24px}
+.dokument h2{margin:24px 0 8px}
+.dokument h3{color:var(--tekst)}
+.dokument p{margin:10px 0}
+.dokument a,#widok a{color:var(--akcent)}
+.dokument li{list-style:disc;border:0;font-size:16px;margin-left:20px}
+.dokument blockquote{margin:12px 0;padding:10px 14px;border-left:3px solid var(--akcent);background:var(--karta)}
+.dokument .tabela{overflow-x:auto}
+.dokument table{border-collapse:collapse;width:100%;font-size:15px}
+.dokument th,.dokument td{border:1px solid var(--linia);padding:8px;text-align:left;vertical-align:top}

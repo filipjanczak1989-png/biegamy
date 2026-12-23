@@ -1,0 +1,51 @@
+// Regulamin i polityka prywatności na stronach One. Treść to pliki z one/dokumenty z tego samego wydania, więc zawsze wiadomo, co kto przyjął.
+// Dopóki w tekście zostaje oznaczenie projektu albo miejsce do uzupełnienia, środowisko beta nie ruszy (one/hosting/gospodarz.mjs).
+import {createHash} from 'node:crypto'
+import {readFileSync} from 'node:fs'
+import {fileURLToPath} from 'node:url'
+import {join} from 'node:path'
+
+const PLIKI={regulamin:['/regulamin','REGULAMIN-BETY.md'],prywatnosc:['/prywatnosc','POLITYKA-PRYWATNOSCI.md']}
+const bezpieczny=t=>t.replace(/[&<>"]/g,z=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[z])
+const wiersz=t=>bezpieczny(t).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/`(.+?)`/g,'<code>$1</code>')
+  .replace(/\[([^\]]+)\]\((https:\/\/[^\s)]+|\/[a-z]+)\)/g,'<a href="$2">$1</a>')
+// Tyle Markdownu, ile jest w tych dwóch plikach: nagłówki, akapity, listy, tabele, uwaga na początku.
+export function html(tekst){
+  const komorki=w=>w.trim().slice(1,-1).split('|').map(k=>wiersz(k.trim()))
+  return tekst.trim().split(/\n{2,}/).map(blok=>{
+    const linie=blok.split('\n'),n=/^(#{1,3}) (.+)$/.exec(blok)
+    if(n)return `<h${n[1].length}>${wiersz(n[2])}</h${n[1].length}>`
+    if(linie.every(l=>l.startsWith('- ')))return '<ul>'+linie.map(l=>'<li>'+wiersz(l.slice(2))+'</li>').join('')+'</ul>'
+    if(linie.length>2&&linie.every(l=>l.startsWith('|')))
+      return '<div class="tabela"><table><thead><tr>'+komorki(linie[0]).map(k=>'<th>'+k+'</th>').join('')+'</tr></thead><tbody>'+
+        linie.slice(2).map(l=>'<tr>'+komorki(l).map(k=>'<td>'+k+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>'
+    if(linie.every(l=>l.startsWith('>')))return '<blockquote>'+wiersz(linie.map(l=>l.replace(/^> ?/,'')).join(' '))+'</blockquote>'
+    return '<p>'+wiersz(linie.join(' '))+'</p>'
+  }).join('\n')
+}
+// Co jeszcze nie pozwala pokazać dokumentu prawdziwym osobom. Nawias, po którym stoi adres, to link.
+export const braki=tekst=>[...(/\bPROJEKT\b/.test(tekst)?['oznaczenie PROJEKT']:[]),...[...tekst.matchAll(/\[([^\]]+)\](?!\()/g)].map(m=>m[1])]
+export function dokumenty(katalog=fileURLToPath(new URL('../dokumenty/',import.meta.url))){
+  const strony=new Map(),wynik={braki:[]}
+  for(const [nazwa,[adres,plik]] of Object.entries(PLIKI)){
+    const tekst=readFileSync(join(katalog,plik),'utf8').replaceAll('\r\n','\n'),tytul=/^# (.+)$/m.exec(tekst)[1]
+    wynik[nazwa]={adres,tytul,wersja:createHash('sha256').update(tekst).digest('hex').slice(0,16)}
+    wynik.braki.push(...braki(tekst).map(b=>tytul+': '+b))
+    strony.set(adres,`<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${bezpieczny(tytul)}</title>
+<link rel="stylesheet" href="/genesis.css">
+</head>
+<body>
+<main class="dokument">
+${html(tekst)}
+</main>
+</body>
+</html>
+`)
+  }
+  return {...wynik,strona:adres=>strony.get(adres)??null}
+}

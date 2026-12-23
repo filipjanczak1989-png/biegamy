@@ -18,7 +18,7 @@ const pola={ja:'',zgody:'',historia:'',podopieczni:'',czlonkowie:'',organizacja:
   moderatorzy:'',wyznaczModeratora:'konto zakres klucz',odwolajModeratora:'konto powod klucz',zamknijOrganizacje:'klucz',
   polacz:'zawodnik trener klucz',rozlacz:'zawodnik trener klucz',zmienTrenera:'zawodnik z na klucz'}
 // Polecenia bez sesji One: wejście, rejestracja, zaproszenia i wybór roli na sesji tożsamości.
-const polaWejscia={dostawcy:'',zaloguj:'dostawca dowod',zarejestruj:'dostawca dowod id nazwa kod',wyloguj:'zeton',odnow:'zeton dostawca dowod',ja:'zeton',
+const polaWejscia={dostawcy:'',zaloguj:'dostawca dowod',zarejestruj:'dostawca dowod id nazwa kod regulamin',przyjmij:'zeton regulamin',wyloguj:'zeton',odnow:'zeton dostawca dowod',ja:'zeton',
   odpowiedz:'zeton org rola tak klucz',zaloz:'zeton id nazwa rodzaj klucz',wejdz:'zeton org rola',polecenie:'zeton org rola q',
   mojeDane:'zeton',kopiaDanych:'zeton konto dostawca dowod',usunKonto:'zeton konto dostawca dowod potwierdzenie klucz'}
 export const POTWIERDZENIE='USUŃ KONTO'
@@ -32,7 +32,10 @@ const LISTY=new Set(['pulpit','plan'])
 const SESJI_ONE_NA_KONTO=10
 const odcisk=zeton=>createHash('sha256').update(String(zeton)).digest('hex')
 
-export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakiety=null,uwierzytelnienie=null,osobowe=null,beta=null,trybFit}={}){
+export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakiety=null,uwierzytelnienie=null,osobowe=null,beta=null,trybFit,dokumenty=null}={}){
+  // Wersja regulaminu, którą trzeba przyjąć, zanim cokolwiek się otworzy. Bez dokumentów (laboratorium) nikt o nią nie pyta.
+  const regulamin=dokumenty?.regulamin.wersja
+  const przyjety=konto=>regulamin===undefined||g.przyjety(konto,'regulamin')===regulamin
   const uchwyty=new Map()
   // Studia sprzed RC2 pracowały na przykładowym grafiku wzorca. Rozpoznaje je dziennik wizyt, który One podaje przy starcie.
   let zPrzykladow=new Set()
@@ -316,11 +319,13 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
     wymagaj(uwierzytelnienie,404)
     wymagaj(zwykly(q,polaWejscia),400)
     const a=uwierzytelnienie
-    if(q.typ==='dostawcy')return {laboratorium:a.laboratorium,zaproszenia:a.zaproszenia,dostawcy:a.dostawcy(),roleWzmocnione:ROLE_WZMOCNIONE,rodzaje:Object.entries(RODZAJE).map(([id,r])=>({id,nazwa:r.nazwa}))}
+    if(q.typ==='dostawcy')return {laboratorium:a.laboratorium,zaproszenia:a.zaproszenia,...(regulamin?{regulamin}:{}),dostawcy:a.dostawcy(),roleWzmocnione:ROLE_WZMOCNIONE,rodzaje:Object.entries(RODZAJE).map(([id,r])=>({id,nazwa:r.nazwa}))}
     const wynik=s=>({zeton:s.sesja,konto:s.konto,wygasa:s.wygasa,laboratoryjna:s.laboratoryjna})
     if(q.typ==='zaloguj')return wynik(a.zaloguj({dostawca:q.dostawca,dowod:q.dowod}))
     if(q.typ==='zarejestruj'){
+      wymagaj(q.regulamin===regulamin,428,'Najpierw regulamin')
       const s=a.zarejestruj({dostawca:q.dostawca,dowod:q.dowod,id:q.id,nazwa:q.nazwa,kod:q.kod})
+      if(regulamin)g.przyjmijDokument(s.konto,{dokument:'regulamin',wersja:regulamin})
       odswiez()
       return wynik(s)
     }
@@ -331,7 +336,12 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
       wymagaj(a.dopuszczaRole(q.zeton,q.rola),403,'Ta rola wymaga logowania z drugim składnikiem')
       return {konto,org:q.org,rola:q.rola}
     }
+    // Kto nie przyjął bieżącego regulaminu, nadal może się wylogować, pobrać swoje dane i usunąć konto.
+    wymagaj(przyjety(konto)||!['odpowiedz','zaloz','wejdz','polecenie'].includes(q.typ),428,'Najpierw regulamin')
     switch(q.typ){
+      case 'przyjmij':
+        wymagaj(regulamin&&q.regulamin===regulamin,409,'Regulamin zmienił się w międzyczasie')
+        return po(g.przyjmijDokument(konto,{dokument:'regulamin',wersja:regulamin}))
       case 'wyloguj':
         p.logowanie.zakoncz(odcisk(q.zeton))
         return a.wyloguj(q.zeton)
@@ -343,7 +353,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
       }
       case 'ja':{
         const k=g.kontekst(konto)
-        return {konto,nazwa:k.nazwa,laboratoryjna:s.laboratoryjna,wygasa:s.wygasa,wzmocnione:a.dopuszczaRole(q.zeton,ROLE_WZMOCNIONE[0]),
+        return {konto,nazwa:k.nazwa,...(regulamin?{regulamin:przyjety(konto)}:{}),laboratoryjna:s.laboratoryjna,wygasa:s.wygasa,wzmocnione:a.dopuszczaRole(q.zeton,ROLE_WZMOCNIONE[0]),
           role:k.role.map(r=>({...r,nazwa:r.org===PLATFORMA?'Platforma':g.organizacja(r.org).nazwa})),zaproszenia:g.zaproszeniaKonta(konto)}
       }
       case 'odpowiedz':return po(g.odpowiedzNaZaproszenie(konto,{org:q.org,rola:q.rola,tak:q.tak},q.klucz))
@@ -384,7 +394,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   // Port importu FIT z drugim zamkiem po stronie Genesis. trybFit: na jakich danych musi być wydane dopuszczenie organizacji.
   const importFit=(p,port)=>portImportu(g,{sesja:id=>p.genesis.sprawdz(id),port,tryb:trybFit})
   // beta: nazwa środowiska z prawdziwym logowaniem. Tam nie ma próbnych biegów, a ekrany nie mówią o danych testowych.
-  return {zakresyTrenera:(s,cel)=>({plan:ma(s,cel,'plan'),tetno:ma(s,cel,'tetno')}),dane,oslona,polecenie,wejscie,brama,importFit,demo,wygaszanie,beta,aplikacja:aplikacja(beta),
+  return {zakresyTrenera:(s,cel)=>({plan:ma(s,cel,'plan'),tetno:ma(s,cel,'tetno')}),dane,oslona,polecenie,wejscie,brama,importFit,demo,wygaszanie,beta,aplikacja:aplikacja(beta,dokumenty),
     // Pytanie do wydawcy, jeśli tak sprawdza się dowód. Sieć tylko tutaj, reszta wejścia jest synchroniczna.
     przedWejsciem:async q=>{if(typeof q?.dowod==='string'&&zwykly(q,polaWejscia))await uwierzytelnienie?.przygotuj(q)},
     // Strona logowania łączy się wprost z dostawcą. Tylko te adresy dopuszcza jej polityka bezpieczeństwa.

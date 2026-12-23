@@ -29,8 +29,9 @@ export const WZORZEC={...dane,nowaOsoba:{cel:30000,tempo:300}}
 // zegarek: {ustawienia, zegar?} próbnego intervals.icu. Bez niego połączenia z zegarkiem nie ma.
 // decyzjaFit: podmiana decyzji o bramce FIT, wyłącznie do prób błędnych odpowiedzi.
 // trybFit: na jakich danych pracuje środowisko. Bez niego: syntetyczne.
+// dokumenty: regulamin i polityka, jak poza laboratorium. Może być funkcją, gdy próba zmienia ich treść między startami.
 // wzorzec: dane One bez wartości podstawionych, gdy próba ma zobaczyć osobę taką, jaka będzie poza laboratorium.
-export function srodowisko(t,{beta=null,tryby,docelowy=false,kody=false,moderujeFoto,zegarek,decyzjaFit=decyzjaImportu,trybFit,wzorzec=WZORZEC}={}){
+export function srodowisko(t,{beta=null,tryby,docelowy=false,kody=false,moderujeFoto,zegarek,decyzjaFit=decyzjaImportu,trybFit,dokumenty=null,wzorzec=WZORZEC}={}){
   const bramka=kody?bilety():undefined
   // Dostawca testowy żyje dłużej niż serwer: dowody działają także po restarcie.
   const dostawca=dostawcaTestowy()
@@ -47,7 +48,7 @@ export function srodowisko(t,{beta=null,tryby,docelowy=false,kody=false,moderuje
     const uslugi=klub(join(dir,'klub.sqlite'),{dopuszczona:k=>decyzjaFit(g,k).ok,
       ...(zegarek?{zegarek:host=>straznik=zegarekIntervals(zegarek.ustawienia,{laboratorium:true,zegar:zegarek.zegar,zglos:x=>zgloszenia.push(x)})(host)}:{})})
     const zapis=archiwum(join(dir,'proba.sqlite')),serie=seriaSQLite(join(dir,'serie.sqlite'))
-    const wspolna=tozsamosc(g,wzorzec,{beta,trybFit,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(tryby),
+    const wspolna=tozsamosc(g,wzorzec,{beta,trybFit,dokumenty:typeof dokumenty==='function'?dokumenty():dokumenty,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(tryby),
       osobowe:daneOsobowe(g,{pliki,zglos:x=>zgloszenia.push(x),przedUsunieciem:k=>zegarek&&odlozOdwolanie(pliki.klub,zegarek.ustawienia.klucz,k,zegarek.zegar?.())}),pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{dostawcy:kody?[dostawca,dostawcaOperatora(bramka)]:[dostawca],laboratorium:!docelowy,numer:()=>numery.shift()??nowyNumer()})})
     const zamknij=()=>{heritage.close();serie.zamknij();zapis.zamknij();g.zamknij()}
     try{

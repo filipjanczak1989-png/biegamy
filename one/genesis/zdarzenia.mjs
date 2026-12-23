@@ -14,6 +14,8 @@ export const BRAMKI=['import-fit']
 export const TRYBY=['syntetyczny']
 // Zakres wyznaczenia do moderacji. Domyślnego nie ma: właściciel za każdym razem mówi, co osoba może.
 export const ZAKRESY_MODERACJI=['zdjecia','wszystko']
+// Dokumenty, które osoba przyjmuje sama. Wersja to skrót treści, więc wiadomo, co dokładnie przyjęła.
+export const DOKUMENTY=['regulamin']
 export const DECYZJE=['pominieto','decyzja-operatora','wymaga-potwierdzenia','korekta']
 export const POWODY_USUNIECIA=['decyzja-uzytkownika','decyzja-operatora','konto-macierzyste','odtworzenie-kopii']
 const ZASTRZEZONE=['system',PLATFORMA]
@@ -48,6 +50,7 @@ const katalog={
   'organizacja.zmieniona':{org:true,pola:['nazwa'],ok:d=>etykieta(d.nazwa)===d.nazwa},
   'organizacja.zamknieta':{org:true,pola:[],ok:()=>true},
   'konto.powiazane':{org:false,pola:['dostawca','odcisk'],ok:d=>nazwa(d.dostawca)&&/^[a-f0-9]{64}$/.test(d.odcisk)},
+  'dokument.przyjety':{org:false,pola:['dokument','wersja'],ok:d=>DOKUMENTY.includes(d.dokument)&&/^[a-f0-9]{16}$/.test(d.wersja)},
   // Jednorazowy wstęp do zamkniętej Bety. Dziennik zna skrót kodu, nigdy sam kod.
   'wstep.wydany':{org:false,pola:['skrot'],ok:d=>/^[a-f0-9]{64}$/.test(d.skrot)},
   'wstep.cofniety':{org:false,pola:['skrot'],ok:d=>/^[a-f0-9]{64}$/.test(d.skrot)},
@@ -108,6 +111,7 @@ export function sprawdzKoperte(z,wymazane=[]){
     z.typ.startsWith('migracja.')?z.podmiot==='system'&&z.autor==='system':
     ['wstep.wydany','wstep.cofniety'].includes(z.typ)?z.podmiot==='system':idKonta(z.podmiot))
   wymagaj(z.autor==='system'||idKonta(z.autor)&&z.typ!=='konto.wyczyszczone')
+  wymagaj(z.typ!=='dokument.przyjety'||z.autor===z.podmiot)
   wymagaj(Number.isSafeInteger(z.czas)&&z.czas>=0&&Number.isFinite(+new Date(z.czas)))
   const dane=wymazane.length?{...z.dane,...Object.fromEntries(wymazane.map(p=>[p,ZASTEPCZA[p]]))}:z.dane
   wymagaj(tylko(z.dane,t.pola)&&t.ok(dane))

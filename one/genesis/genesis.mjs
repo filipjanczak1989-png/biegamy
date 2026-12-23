@@ -1,12 +1,12 @@
 import {DatabaseSync} from 'node:sqlite'
 import {randomBytes} from 'node:crypto'
-import {dziennik,wymagaj,blad,skrot,kanon,idKonta,idOrg,nazwa,etykieta,ROLE,ZAKRESY,PLATFORMA,SCHEMAT,DECYZJE,BRAMKI,TRYBY,POWODY_USUNIECIA,ZAKRESY_MODERACJI} from './zdarzenia.mjs'
+import {dziennik,wymagaj,blad,skrot,kanon,idKonta,idOrg,nazwa,etykieta,ROLE,ZAKRESY,PLATFORMA,SCHEMAT,DECYZJE,BRAMKI,TRYBY,POWODY_USUNIECIA,ZAKRESY_MODERACJI,DOKUMENTY} from './zdarzenia.mjs'
 
 // Wspólna tożsamość One. Każda zmiana to: sprawdzenie uprawnień, zdarzenie w dzienniku
 // i projekcja, w jednej transakcji. Projekcje są wyłącznie funkcją dziennika.
 export const SYSTEM=Symbol('system')
 const ID_BAZY=0x424d4731
-const WERSJA=6
+const WERSJA=7
 export const NAZWA_USUNIETEGO='Usunięte konto'
 const WYMAZANE='usuniete'
 export const WAZNOSC_ZAPROSZENIA=14*86400000
@@ -39,14 +39,15 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
     const id=db.prepare('PRAGMA application_id').get().application_id
     const wersja=db.prepare('PRAGMA user_version').get().user_version
     const pusta=!db.prepare('SELECT name FROM sqlite_master LIMIT 1').get()
-    wymagaj(pusta&&!id&&!wersja||id===ID_BAZY&&[1,2,3,4,5,WERSJA].includes(wersja),503,'Nieznana baza Genesis')
+    wymagaj(pusta&&!id&&!wersja||id===ID_BAZY&&[1,2,3,4,5,6,WERSJA].includes(wersja),503,'Nieznana baza Genesis')
     if(wersja!==WERSJA){
       db.exec('BEGIN IMMEDIATE')
       try{
         if(pusta)schemat(db)
         // Wersja 2 dodaje rejestr decyzji migracyjnych, wersja 3 zaproszenia i powiązania z dostawcą
         // logowania, wersja 4 dopuszczenia organizacji do bramek, wersja 5 rejestr usunięć, zdarzenia
-        // z treścią kasowaną razem z kontem i wyznaczenia moderatorów, wersja 6 zaproszenia do zamkniętej Bety.
+        // z treścią kasowaną razem z kontem i wyznaczenia moderatorów, wersja 6 zaproszenia do zamkniętej Bety,
+        // wersja 7 dokumenty przyjęte przez osobę.
         // Żadna nie nadaje nikomu dostępu ani nie przepisuje dziennika.
         if(wersja<2)db.exec('CREATE TABLE g_decyzje(zrodlo TEXT NOT NULL,klucz TEXT NOT NULL,decyzja TEXT NOT NULL,powod TEXT NOT NULL,czas INTEGER NOT NULL,PRIMARY KEY(zrodlo,klucz)) STRICT')
         if(wersja<3)db.exec(`CREATE TABLE g_zaproszenia(org TEXT NOT NULL,konto TEXT NOT NULL,rola TEXT NOT NULL,stan TEXT NOT NULL,autor TEXT NOT NULL,czas INTEGER NOT NULL,PRIMARY KEY(org,konto,rola)) STRICT;
@@ -54,7 +55,8 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
         if(wersja<4)db.exec('CREATE TABLE g_dopuszczenia(org TEXT NOT NULL,bramka TEXT NOT NULL,stan TEXT NOT NULL,tryb TEXT NOT NULL,powod TEXT NOT NULL,wersja INTEGER NOT NULL,czas INTEGER NOT NULL,PRIMARY KEY(org,bramka)) STRICT')
         if(wersja<5)db.exec(`CREATE TABLE g_usuniecia(konto TEXT PRIMARY KEY,powod TEXT NOT NULL,czas INTEGER NOT NULL,mapa INTEGER,wyczyszczone INTEGER) STRICT;
           CREATE TABLE g_moderatorzy(org TEXT NOT NULL,konto TEXT NOT NULL,zakres TEXT NOT NULL,stan TEXT NOT NULL,wersja INTEGER NOT NULL,czas INTEGER NOT NULL,PRIMARY KEY(org,konto)) STRICT`)
-        db.exec(`CREATE TABLE g_wstepy(skrot TEXT PRIMARY KEY,stan TEXT NOT NULL,czas INTEGER NOT NULL) STRICT;
+        if(wersja<6)db.exec('CREATE TABLE g_wstepy(skrot TEXT PRIMARY KEY,stan TEXT NOT NULL,czas INTEGER NOT NULL) STRICT')
+        db.exec(`CREATE TABLE IF NOT EXISTS g_dokumenty(konto TEXT NOT NULL,dokument TEXT NOT NULL,wersja TEXT NOT NULL,czas INTEGER NOT NULL,PRIMARY KEY(konto,dokument)) STRICT;
           PRAGMA application_id=${ID_BAZY}; PRAGMA user_version=${WERSJA}; COMMIT`)
       }catch(e){db.exec('ROLLBACK');throw e}
     }
@@ -111,6 +113,7 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
         .run(org,dane.bramka,dane.tryb,dane.powod,czas)
     }
     else if(typ==='dopuszczenie.cofniete')q("UPDATE g_dopuszczenia SET stan='cofniete',powod=?,wersja=wersja+1,czas=? WHERE org=? AND bramka=?").run(dane.powod,czas,org,dane.bramka)
+    else if(typ==='dokument.przyjety')q('INSERT INTO g_dokumenty VALUES(?,?,?,?) ON CONFLICT(konto,dokument) DO UPDATE SET wersja=excluded.wersja,czas=excluded.czas').run(podmiot,dane.dokument,dane.wersja,czas)
     else if(typ.startsWith('wstep.'))q('INSERT INTO g_wstepy VALUES(?,?,?) ON CONFLICT(skrot) DO UPDATE SET stan=excluded.stan').run(dane.skrot,{wydany:'czeka',cofniety:'cofniety',uzyty:'uzyty'}[typ.split('.')[1]],czas)
     else if(typ.startsWith('zaproszenie.')){
       const stan={wyslane:'oczekuje',przyjete:'przyjete',odrzucone:'odrzucone',cofniete:'cofniete'}[typ.split('.')[1]]
@@ -339,6 +342,7 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
       return {
         konto:{numer:konto,nazwa:k.nazwa,stan:k.stan,utworzone:moje.find(z=>z.typ==='konto.utworzone').czas},
         logowanie:db.prepare('SELECT dostawca,czas FROM g_powiazania WHERE konto=? ORDER BY czas').all(konto).map(p=>({dostawca:p.dostawca,powiazano:p.czas})),
+        dokumenty:db.prepare('SELECT dokument,wersja,czas FROM g_dokumenty WHERE konto=? ORDER BY dokument').all(konto).map(d=>({...d})),
         role:db.prepare('SELECT org,rola,stan,czas FROM g_czlonkostwa WHERE konto=? ORDER BY czas,org,rola').all(konto).map(r=>({organizacja:nazwaOrg(r.org),rola:r.rola,stan:r.stan,od:r.czas})),
         zgody:db.prepare('SELECT org,odbiorca,zakres,stan,wersja,czas,tekst FROM g_zgody WHERE zawodnik=? ORDER BY czas,odbiorca,zakres,wersja').all(konto)
           .map(z=>({organizacja:nazwaOrg(z.org),odbiorca:kto(z.odbiorca,'trener'),zakres:z.zakres,stan:z.stan,wersja:z.wersja,czas:z.czas,tekst:z.tekst})),
@@ -554,6 +558,18 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
         if(kod!==undefined)emituj('wstep.uzyty',null,id,{skrot:kod.skrot})
       })
     },
+    // Dokument przyjmuje wyłącznie sama osoba. Nie zrobi tego za nią operator, serwer ani przejście ze starej aplikacji.
+    przyjmijDokument(autor,q,klucz){
+      const {dokument,wersja}=q??{}
+      return operacja(autor,klucz,['przyjmijDokument',q],emituj=>{
+        wymagaj(autor!==SYSTEM,403)
+        wymagaj(DOKUMENTY.includes(dokument)&&Object.keys(q).length===2)
+        regula(api.przyjety(autor,dokument)!==wersja,409,'Ta wersja jest już przyjęta')
+        emituj('dokument.przyjety',null,autor,{dokument,wersja})
+      })
+    },
+    // Wersja, którą osoba przyjęła ostatnio, albo null.
+    przyjety:(konto,dokument)=>db.prepare('SELECT wersja FROM g_dokumenty WHERE konto=? AND dokument=?').get(konto,dokument)?.wersja??null,
     // Kod powstaje poza Genesis i tu już nie trafia, wystarcza jego skrót. miejsca: ile osób ma się zmieścić.
     wydajWstep(autor,q,klucz){
       const {skrot:odcisk,miejsca}=q??{}
@@ -864,7 +880,7 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
   return api
 }
 const PORZADEK={g_konta:'id',g_organizacje:'id',g_czlonkostwa:'org,konto,rola',g_relacje:'org,zawodnik,trener',
-  g_zgody:'org,zawodnik,odbiorca,zakres,wersja',g_migracje:'zrodlo,klucz',g_decyzje:'zrodlo,klucz',g_zaproszenia:'org,konto,rola',g_powiazania:'dostawca,odcisk',g_dopuszczenia:'org,bramka',g_usuniecia:'konto',g_moderatorzy:'org,konto',g_wstepy:'skrot'}
+  g_zgody:'org,zawodnik,odbiorca,zakres,wersja',g_migracje:'zrodlo,klucz',g_decyzje:'zrodlo,klucz',g_zaproszenia:'org,konto,rola',g_powiazania:'dostawca,odcisk',g_dopuszczenia:'org,bramka',g_usuniecia:'konto',g_moderatorzy:'org,konto',g_wstepy:'skrot',g_dokumenty:'konto,dokument'}
 const TABELE=Object.keys(PORZADEK)
 function schemat(db){
   db.exec(`
