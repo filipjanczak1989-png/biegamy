@@ -1,0 +1,104 @@
+Kod f93149603160838ddf00e5c086bc0d44db98e6d4 Centrum 2897d0d927956933412df328f9ea108068821ccf
+Sprawdzono składniki 27 Błędy 0
+✔ kontrakt autoryzacji Genesis na prawdziwej bramce One (3085.2742ms)
+✔ wiele ID telefonu i zegarka przez adapter gospodarza razem z FIT: korekty czasu, wycofania, restart (2205.4411ms)
+✔ adapter Heritage odrzuca podmieniony start, dzień i czas (43.1197ms)
+✔ posiłki zachowują dzień i konto po restarcie i ponowieniu (437.4136ms)
+✔ obie strony rozmowy wymagają nadal aktywnego przypisania (403.6365ms)
+✔ plan, ręczne potwierdzenia, raport, decyzja o publikacji, zmiana planu (384.8444ms)
+✔ tylko autor wycofuje wpis, stara publikacja po restarcie nie przywraca widoczności (504.5683ms)
+✔ odczyt należy do odbiorcy i nie usuwa nowszego powiadomienia (438.3599ms)
+✔ zmiana trenera izoluje także wcześniejsze wiadomości zawodnika (397.4645ms)
+✔ okno 30 wiadomości nie oznacza starszych jako przeczytanych (1408.5884ms)
+✔ porcje liczą skład na 100 g, starszy wpis daje tylko energię (513.3382ms)
+✔ World nie zasila akcji, archiwum próby nie odżywa po restarcie (535.6564ms)
+✔ Dzień korzysta z tego samego planu i celu, bez odczytu przez trenera (342.4542ms)
+✔ Archiwum posiłków po restarcie wymaga własnego konta i poprawnej daty (404.543ms)
+✔ Historia rozmowy • kursor zachowuje starsze wpisy po nadejściu nowego i restarcie (1536.5111ms)
+✔ Tekst prywatny • powtórzenie, zmiana treści, izolacja, restart i cofnięcie zgody (339.0822ms)
+✔ FIT • bez GPS, ręczne i automatyczne granice, przerwy poza tempem (5.8366ms)
+✔ Brak granic, błędna jednostka, niespójny czas, uszkodzony plik i limit (3.2104ms)
+✔ Odcinki czasowe bez dystansu, przerwanie, dodatkowy lap i brak pomiaru (1.8795ms)
+✔ 10 × 1000 m • szybsze i wolniejsze powtórzenia (0.861ms)
+✔ 6 × 400 m • szybsze i wolniejsze powtórzenia (0.6018ms)
+✔ 3 × 5000 m • szybsze i wolniejsze powtórzenia (0.3971ms)
+✔ 1 × 10000 m • szybsze i wolniejsze powtórzenia (0.362ms)
+✔ Jedna historia • dwie sesje, korekta, stara wersja, odmowa i ponowne otwarcie SQLite (523.1458ms)
+✔ Progresja i podbieg • tempo z sum, granica tolerancji, częściowy pomiar (1.3436ms)
+✔ Nieudostępniony FIT, ponowienie współpracy i prywatna historia korekt (394.3198ms)
+✔ Niepewność dotyczy całej kolejności, a nie samej zgodności dystansu (1.9508ms)
+✔ Raport FIT nie liczy zmiany tętna przez lukę pomiarową ani pominięte powtórzenie (27.3276ms)
+✔ Raport rozróżnia czas zmierzonych przerw, brakujące przerwy i rozrzut tempa serii (2.3728ms)
+✔ FIT lap 17 i 80 • pełne kroki tylko dla potwierdzonych cykli biegowych (7.6505ms)
+✔ Samodzielny GPX • dwie karty, izolacja, korekta, wycofanie i restart (3037.1469ms)
+✔ GPX • brak dopuszczenia organizacji (1167.1159ms)
+✔ Generator BiegaMy i odtworzenie etykiety po restarcie (1419.7516ms)
+✔ Ulubione własne przepisy • wersja, prywatność, restart i usunięcie (1739.9301ms)
+✔ Adapter kalendarza łączy mobilność z dwoma biegami i nie przyjmuje innego nadawcy (11.8147ms)
+✔ Kalendarz • zadane jednostki bez dorabiania dystansu truchtu lub czasu biegu (41.815ms)
+✔ Daty bez przesuwania dni przy zmianie czasu i roku (6.2958ms)
+✔ Tydzień tylko własnych wpisów po restarcie, zero kcal różne od braku pomiaru (471.7978ms)
+✔ Własne produkty, przepis wagowy, cele od daty i prywatność po otwarciu bazy (463.4693ms)
+✔ Porównanie uwzględnia zmianę celu, brak etykiety, pusty dzień i wyłączenie (2.1749ms)
+✔ Energia porównuje tylko dni z celem i wpisem, również przy zmianie roku (1.341ms)
+✔ Siedem dni spożycia na przełomie roku i zmiana przepisu bez zmiany historii (605.3741ms)
+✔ Korekta etykiety zachowuje identyfikator, przepis i spożycie do jawnego przeliczenia receptury (417.9009ms)
+✔ Składnik sprzed wprowadzenia identyfikatorów nie przechodzi na nowy produkt o dawnej nazwie (1.2746ms)
+✔ Powrót zegara przez Nowy Rok zachowuje nowsze cele i korekty tego samego dnia (1.6876ms)
+ℹ tests 45
+ℹ suites 0
+ℹ pass 45
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 27499.7399
+✔ FIT i GPX • odczyt, decyzja i restart (9199.8488ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9900.2072
+✔ Real Athlete • strony, przyciski, zmiana planu i trwałość celu (8811.1994ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9094.7535
+✔ Real Athlete • strony, przyciski, zmiana planu i trwałość celu (8830.3337ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 9265.3325
+✔ FIT i GPX • odczyt, decyzja i restart (5968.9694ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6263.5715
+Pierwsza seria 8/16. Przerwa 10 s i pokaz 5 s.
+Mobilność 16/16
+Wizyta 4 → 3
+✔ Real Athlete • strony, przyciski, zmiana planu i trwałość celu (49458.8938ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 49915.125
+Zakończono automatyczny zakres Windows. Odbiór ręczny i hosting są osobne.
