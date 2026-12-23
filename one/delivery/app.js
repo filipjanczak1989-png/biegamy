@@ -16,6 +16,8 @@ function widok(s){
   $('world2').textContent=s.world2.dziala?'Wróć do World 2.0 ↗':'Uruchom World 2.0 ↗'
   $('info-world2').textContent='Sterowanie W i + / − · tylko symulacja · '+s.world2.sha.slice(0,8)
   $('info-world2').title=s.world2.sha
+  $('atleta3').textContent=s.atleta3.dziala?'Wróć do Real Athlete III ↗':'Uruchom Real Athlete III ↗'
+  $('info-atleta3').textContent='Testy na danych syntetycznych · bez zegarka · '+s.atleta3.sha.slice(0,8)
   $('atleta2').textContent=s.atleta2.dziala?'Wróć do Real Athlete II ↗':'Uruchom Real Athlete II ↗'
   $('info-atleta2').textContent='Testy na danych syntetycznych · bez zegarka · '+s.atleta2.sha.slice(0,8)
   $('atleta').textContent=s.atleta.dziala?'Wróć do Real Athlete ↗':'Uruchom Real Athlete ↗'

@@ -1,4 +1,4 @@
-import {laboratorium,sha,atletaSha,atleta2Sha,worldSha} from './rc2.mjs'
+import {laboratorium,sha,atletaSha,atleta2Sha,atleta3Sha,worldSha} from './rc2.mjs'
 import {createServer} from 'node:http'
 import {randomBytes} from 'node:crypto'
 import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs'
@@ -19,7 +19,7 @@ async function otworz(adres){
   await once(okno,'spawn')
   okno.unref()
 }
-export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.meta.url)),profil=process.env.LOCALAPPDATA,start=otworz,refs=odczyt,lab=laboratorium(profil),atleta=laboratorium(profil,false,true),atleta2=laboratorium(profil,false,'atleta2'),world2=laboratorium(profil,false,false,true)}={}){
+export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.meta.url)),profil=process.env.LOCALAPPDATA,start=otworz,refs=odczyt,lab=laboratorium(profil),atleta=laboratorium(profil,false,true),atleta3=laboratorium(profil,false,'atleta3'),atleta2=laboratorium(profil,false,'atleta2'),world2=laboratorium(profil,false,false,true)}={}){
   const mag=magazyn(root,join(profil,'BiegaMy-Delivery','wydania'))
   const token=randomBytes(32).toString('hex')
   const portPlik=k=>join(profil,mag.wersja(k).profil,'port.txt')
@@ -79,7 +79,7 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
         if(!wyniki.live.blad)telefon={adres:hosting,pola}
       }catch{}
     }
-    return {world2:{sha:worldSha,dziala:world2.dziala()},atleta2:{sha:atleta2Sha,dziala:atleta2.dziala()},atleta:{sha:atletaSha,dziala:atleta.dziala(),zegarek:atleta.zegarek()},rc2:{sha,dziala:lab.dziala(),zegarek:lab.zegarek()},otwarta:otwartaRev===mag.stan().rev,wyniki,telefon,hosting,prototyp:!!prototyp,katalog,lista,sprawdzono:data,...mag.stan()}
+    return {world2:{sha:worldSha,dziala:world2.dziala()},atleta3:{sha:atleta3Sha,dziala:atleta3.dziala()},atleta2:{sha:atleta2Sha,dziala:atleta2.dziala()},atleta:{sha:atletaSha,dziala:atleta.dziala(),zegarek:atleta.zegarek()},rc2:{sha,dziala:lab.dziala(),zegarek:lab.zegarek()},otwarta:otwartaRev===mag.stan().rev,wyniki,telefon,hosting,prototyp:!!prototyp,katalog,lista,sprawdzono:data,...mag.stan()}
   }
   const statyczne=new Map([
     ['/',['text/html',plik('index.html').toString().replace('TOKEN',token)]],
@@ -108,6 +108,7 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
       switch(req.url){
         case '/stan':break
         case '/world2':await world2.otworz();break
+        case '/atleta3':await atleta3.otworz();break
         case '/atleta2':await atleta2.otworz();break
         case '/atleta':await atleta.otworz();break
         case '/rc2':await lab.otworz();break

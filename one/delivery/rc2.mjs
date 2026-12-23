@@ -8,6 +8,7 @@ import {setTimeout as wait} from 'node:timers/promises'
 
 export const sha='a6ebcaa7bc4d451ff2f3b6e4f1a1883d41b1f4da'
 export const worldSha='c00d8326e68544cc50f4811eabca2ad1615c21a9'
+export const atleta3Sha='f93149603160838ddf00e5c086bc0d44db98e6d4'
 export const atleta2Sha='f25ef11e8588801380e1c3efa0e6d0565962db58'
 export const atletaSha='3b90f72d9741fa2834be507c5e201a9394cc826c'
 function kopia(folder){
@@ -105,18 +106,19 @@ function przegladarka(profil,test,adres){
 }
 export function laboratorium(profil,test=false,atleta=false,world=false){
   if(typeof world!=='boolean'||world&&atleta)throw Error('Wybierz jedno wydanie')
-  if(![false,true,'atleta2'].includes(atleta))throw Error('Nieznane wydanie')
+  if(![false,true,'atleta2','atleta3'].includes(atleta))throw Error('Nieznane wydanie')
+  const trzecia=atleta==='atleta3'
   const druga=atleta==='atleta2'
-  const dir=world?kopia('world2'):druga?kopia('real-athlete-ii'):atleta?kopia('astra-rc2'):katalog
+  const dir=world?kopia('world2'):trzecia?kopia('real-athlete-iii'):druga?kopia('real-athlete-ii'):atleta?kopia('astra-rc2'):katalog
   let dziecko,okno,zegarek=false
   async function otworz(){
     if(okno){await okno.cdp('Page.bringToFront');return okno}
     if(dziecko)throw Error('Trwa uruchamianie lub zamykanie RC2')
-    await sprawdz(dir,world?worldSha:druga?atleta2Sha:atleta?atletaSha:sha)
+    await sprawdz(dir,world?worldSha:trzecia?atleta3Sha:druga?atleta2Sha:atleta?atletaSha:sha)
     const sciezka=join(dir,'one/convergence/centrum-lokalne.sqlite')
     const blokada=new DatabaseSync(sciezka)
     try{blokada.exec('BEGIN EXCLUSIVE')}catch{blokada.close();throw Error('Inne okno prowadzi RC2')}
-    zegarek=!world&&!druga&&await wolny()
+    zegarek=!world&&!druga&&!trzecia&&await wolny()
     const node=spawn(process.execPath,['one/convergence/start.mjs','--demo',...(zegarek?['--zegarek','--port-8191']:[])],{
       cwd:dir,windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,TZ:'Europe/Warsaw',NODE_OPTIONS:'',NODE_PATH:''}})
     dziecko=node
@@ -138,7 +140,7 @@ export function laboratorium(profil,test=false,atleta=false,world=false){
           if(adres&&m){clearTimeout(timer);ok({adres,kod:m[1]})}
         })
       })
-      const w=przegladarka(join(profil,'BiegaMy-Delivery',world?'world2-chrome':druga?'atleta2-chrome':atleta?'atleta-chrome':'rc2-chrome'),test,adres)
+      const w=przegladarka(join(profil,'BiegaMy-Delivery',world?'world2-chrome':trzecia?'atleta3-chrome':druga?'atleta2-chrome':atleta?'atleta-chrome':'rc2-chrome'),test,adres)
       okno=w
       w.chrome.once('close',()=>{okno=null;node.stdin.end()})
       await w.wejdz(kod)
