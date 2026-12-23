@@ -7,7 +7,7 @@ import {km,numerZOne,osobyZOne,treningiZOne} from './biegi.mjs'
 //   dopisuje brakujące rekordy, drugi raz nie dopisze nic
 //   poprawia stary rekord tylko wtedy, gdy od przejścia nikt go nie ruszył
 //   nigdy niczego nie kasuje i niczego nie pokazuje szerzej niż w One. Resztę wymienia w raporcie do decyzji
-const TYP_PLANU={'Spokojny bieg':'Spokojny','Długi bieg':'Wybieganie','Bieg ciągły':'Tempo','Progresja':'Progresja','Interwały':'Interwały'}
+const TYP_PLANU={'Trening siłowy':'Siłownia','Dzień wolny':'Odpoczynek','Rower':'Rower','Regeneracja':'Regeneracja','Spokojny bieg':'Spokojny','Długi bieg':'Wybieganie','Bieg ciągły':'Tempo','Progresja':'Progresja','Interwały':'Interwały'}
 const iso=ms=>new Date(ms).toISOString()
 // Numery biegów i planów, które powrót mógł dopisać do starej bazy. Ponowne przejście rozpoznaje je i nie wczytuje drugi raz.
 export function numeryPowrotu(db,org){
@@ -34,20 +34,27 @@ export function powrot({paczka,katalog,org='biegamy',zegar=Date.now}){
 
     // Plany od trenera.
     const planZrodlo=new Map(czytaj('klub',"SELECT konto,id,stan,dane,dzien FROM dawne WHERE org=? AND rodzaj='plan' AND stan LIKE 'kalendarz/%'",org).map(r=>[r.konto+'\n'+r.stan.slice(10),r])),stareP=new Map(d.trainings.map(t=>[t.id,t]))
+    const szczegoly=new Map(czytaj('klub','SELECT konto,trener,wersja,plan FROM odcinki_biegu WHERE org=?',org)
+      .map(x=>[JSON.stringify([x.konto,x.trener,x.wersja]),JSON.parse(x.plan)]))
     const plany=new Map()
     for(const r of czytaj('klub','SELECT konto,trener,id,wersja,data,typ,metry,decyzja,czas FROM plan_biegow WHERE org=? ORDER BY wersja',org)){const k=r.konto+'\n'+r.trener+'\n'+r.id;plany.set(k,[...(plany.get(k)??[]),r])}
     for(const [klucz,wersje] of plany){
       const [konto,trener,id]=klucz.split('\n'),o=osoba.get(konto),t=osoba.get(trener),w=wersje.at(-1),z=planZrodlo.get(konto+'\n'+id),s=z&&stareP.get(z.id),ten=s&&s.coach_id===t?.sub
       if(!o||!t)continue
+      const dodatek=szczegoly.get(JSON.stringify([konto,trener,w.wersja]))
+      const czasowy=dodatek&&Object.hasOwn(dodatek,'minuty')
+      const dystans=czasowy?null:km(w.metry)
+      const minuty=czasowy?{duration_min:dodatek.minuty}:{}
+      const opis=dodatek?.opis||null
       if(ten){
         if(w.decyzja==='odwołano')dec.odwolanePlany.push(z.id)
-        else if(wersje.length>1&&(w.data!==wersje[0].data||w.metry!==wersje[0].metry||w.typ!==wersje[0].typ))zmiany.push({tabela:'trainings',id:z.id,pola:{date:w.data,distance_km:km(w.metry),...(w.typ===wersje[0].typ?{}:{type:TYP_PLANU[w.typ]??'Interwały'})},
-          gdy:{date:s.date,distance_km:s.distance_km,type:s.type},zgodne:String(s.date).slice(0,10)===wersje[0].data&&Math.round(Number(s.distance_km)*1000)===wersje[0].metry})
+        else if(wersje.length>1&&(w.data!==wersje[0].data||w.metry!==wersje[0].metry||w.typ!==wersje[0].typ||opis))zmiany.push({tabela:'trainings',id:z.id,pola:{date:w.data,distance_km:dystans,...minuty,...(opis?{description:opis}:{}),...(w.typ===wersje[0].typ?{}:{type:TYP_PLANU[w.typ]??'Interwały'})},
+          gdy:{date:s.date,distance_km:s.distance_km,type:s.type,...(opis?{description:s.description??null}:{}),...(czasowy?{duration_min:s.duration_min??null}:{})},zgodne:(!opis||(s.description??null)===(JSON.parse(z.dane).opis??null))&&String(s.date).slice(0,10)===wersje[0].data&&Math.round(Number(s.distance_km)*1000)===wersje[0].metry})
         continue
       }
       const numer=numerZOne('plan',org,konto,trener,id)
       if(w.decyzja==='odwołano'||stareP.has(numer))continue
-      nowe.trainings.push({id:numer,athlete_id:o.ath,coach_id:t.sub,date:w.data,type:TYP_PLANU[w.typ]??'Interwały',distance_km:km(w.metry),status:'planned',plan_source:'coach',description:TYP_PLANU[w.typ]?null:w.typ,created_at:iso(w.czas>1e11?w.czas:teraz)})
+      nowe.trainings.push({id:numer,athlete_id:o.ath,coach_id:t.sub,date:w.data,type:TYP_PLANU[w.typ]??'Interwały',distance_km:dystans,...minuty,status:'planned',plan_source:'coach',description:[TYP_PLANU[w.typ]?null:w.typ,opis].filter(Boolean).join(' · ')||null,created_at:iso(w.czas>1e11?w.czas:teraz)})
     }
 
     // Społeczność. Stara aplikacja zna tylko wpisy widoczne dla wszystkich, więc węższe zostają w One.

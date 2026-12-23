@@ -255,3 +255,15 @@ main summary:focus-visible,main button:focus-visible,main select:focus-visible{o
 .wiadomosc-tekst{white-space:pre-wrap;overflow-wrap:anywhere}
 .wiersz textarea{font:inherit;background:#16161d;color:inherit;padding:.75rem;max-width:100%;border-radius:.5rem}
 main p>a,main section>a{color:#f6b393}
+.dzien-planu{margin:1rem 0;min-width:0;padding:1rem;border:1px solid currentColor;border-radius:12px}
+.dzien-planu legend,.reczny summary{font-weight:700}
+.dzien-planu .wiersz{margin:0;align-items:start}
+.dzien-planu label,.reczny label{flex:1 1 10rem;min-width:0}
+.dzien-planu label:last-child{flex:2 1 16rem}
+.dzien-planu select,.reczny input,.dzien-planu input,.zapis textarea{width:100%;max-width:100%;min-height:44px}
+.zapis textarea{display:block;font:inherit;resize:vertical;color:inherit;background:transparent;padding:.55rem;border-radius:.5rem;border:1px solid currentColor}
+.reczny{margin:1rem 0}
+.reczny summary{cursor:pointer;padding:.8rem 0}
+.zapis p,.zapis b,.dzien-planu legend{overflow-wrap:anywhere;white-space:pre-line}
+.tydzien .datowany{display:block;min-width:0;overflow-wrap:anywhere}
+.tydzien .datowany small{display:block;width:auto}
