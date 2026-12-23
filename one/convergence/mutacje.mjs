@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url'
 // Czwarty element wskazuje plik testów uruchamiany najpierw. Mutacja przeżywa dopiero po wszystkich.
 const W='convergence-wizyty.test.mjs',Q='convergence-moderacja.test.mjs',U='convergence-usuwanie.test.mjs',Z='hosting-kopie.test.mjs',Y='hosting-gospodarz.test.mjs',I='convergence-intervals.test.mjs',J='convergence-sesje.test.mjs',D='convergence-duchy.test.mjs',P='convergence-pojemnosc.test.mjs'
 const F='convergence-fit.test.mjs',K='convergence-fit-kontrakt.test.mjs',L='convergence-live.test.mjs',R='convergence-router.test.mjs',B='convergence-kandydat.test.mjs',S='convergence-siec.test.mjs',O='convergence-okres.test.mjs',C='convergence-cel.test.mjs',T='convergence-studio.test.mjs',A='convergence-aplikacja.test.mjs'
+const G='world/test.mjs',V='pokaz.test.mjs',X='convergence-zdjecia.test.mjs'
 const lista=[
   // Bramka FIT i jej drugi zamek.
   ['../serwer.mjs',"{...(portFit?{import:portFit}:{}),pojedynek:","{pojedynek:",F],
@@ -419,7 +420,38 @@ const lista=[
   ["../klub.mjs","new DatabaseSync(plik,{timeout:5000})","new DatabaseSync(plik)",Y],
   // Bramka commita: zakres od ostatniego odbioru i każda blokada.
   ["kandydat.mjs","ZRODLA.find(z=>z.nazwa.startsWith('Zero Ghosts')).sha+'..HEAD'","'HEAD~1..HEAD'",B],
-  ["kandydat.mjs","&&!log.includes('✖')","",B]
+  ["kandydat.mjs","&&!log.includes('✖')","",B],
+  // Poprawki po audycie RC2: obraz bez karty graficznej i niezmieniony limit 500 ms.
+  ["../world/gra.mjs","  if(!gl)return true\n","  if(!gl)return false\n",G],
+  ["../world/gra.mjs","  gl.getExtension('WEBGL_lose_context')?.loseContext()\n","",G],
+  ["../world/gra.mjs","swiftshader|llvmpipe|","swiftshader|",G],
+  ["../world/gra.mjs","|basic render/i","/i",G],
+  ["../world/gra.mjs","d?d.UNMASKED_RENDERER_WEBGL:gl.RENDERER","gl.RENDERER",G],
+  ["../world/gra.mjs","dt>.5","dt>.8",G],
+  // Pełny ekran pokazu, gdy przeglądarka odmawia, milczy albo odpowiada za późno.
+  ["../pokaz.mjs","      if(stan==='strona')oddaj()\n      else if(stan==='okno')","      if(stan==='okno')",V],
+  ["../pokaz.mjs","      else if(stan==='okno')ustaw('pelny')\n","",V],
+  ["../pokaz.mjs","    zegar=timer(()=>zostajeOkno('cisza'),2000)\n","",V],
+  ["../pokaz.mjs","catch{zostajeOkno('odmowa')}","catch{}",V],
+  ["../pokaz.mjs","    if(stan!=='strona')return\n    ustaw('okno')","    ustaw('okno')",V],
+  ["../pokaz.mjs","    if(pelny())oddaj()\n","",V],
+  ["../pokaz.mjs","      ustaw('strona')\n      poWyjsciu()\n","      ustaw('strona')\n",V],
+  ["../pokaz.mjs","!dokument.fullscreenEnabled||","",V],
+  ["../pokaz.mjs","  sygnal.addEventListener('abort',()=>anuluj(zegar),{once:true})\n","",V],
+  // Zdjęcie zmniejszane na urządzeniu.
+  ["../heritage/aparat.mjs","  if(plik.size>granice.plik)throw","  if(false)throw",X],
+  ["../heritage/aparat.mjs","  if(w*h>granice.piksele)throw","  if(false)throw",X],
+  ["../heritage/aparat.mjs","(?!svg)","",X],
+  ["../heritage/aparat.mjs","Math.min(1,bok/Math.max(w,h))","bok/Math.max(w,h)",X],
+  ["../heritage/aparat.mjs","&&jpeg.length*.75<=granice.wynik","",X],
+  ["../heritage/aparat.mjs","jpeg.startsWith('data:image/jpeg;base64,')&&","",X],
+  ["../heritage/aparat.mjs","Math.max(1,Math.round(h*skala))","Math.round(h*skala)",X],
+  ["../heritage/aparat.mjs","    rys.fillRect(0,0,c.width,c.height)\n","",X],
+  ["../serwer.mjs","['aparat.mjs','galeria.mjs'","['galeria.mjs'",X],
+  // Wynik pojedynku w kopii danych.
+  ["mapa-danych.mjs","d.wygrana===(autor?'autor':'adresat')","d.wygrana===(autor?'a':'b')",U],
+  ["mapa-danych.mjs","!d.wygrana?'remis':","",U],
+  ["mapa-danych.mjs","wynik:d.stan!=='koniec'?null:","wynik:",U]
 ]
 // Poza listą, bo usunięcie nie zmienia wyniku:
 // - kontrola roli w otworz i przelacz oraz usunięcie starego uchwytu (powielają odmowę platformy One),
@@ -432,7 +464,7 @@ const lista=[
 // - rejestr zapisywany przed każdą kopią (powtarza zapis przy starcie i przy usunięciu, na wypadek nowej drogi usuwania),
 // - pozostałości po ponowionym usunięciu (wykonawca czyszczenia sprawdza to samo wcześniej),
 // - drugi zamek przy rozstrzyganiu kolizji FIT (odkąd bramka One pyta o tę samą decyzję operatora, sama daje tę odmowę).
-const testy=[R,F,K,L,B,O,C,T,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs',S,W,Q,U,Z,Y,D,P,I,J,'convergence-rc2.test.mjs']
+const testy=[R,F,K,L,B,O,C,T,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs',S,W,Q,U,Z,Y,D,P,I,J,'convergence-rc2.test.mjs',G,V,X]
 // Opcjonalny zakres numerów, np. 101-120.
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity]
 const wybrane=lista.slice(od-1,po===Infinity?undefined:po)

@@ -5,6 +5,7 @@ Gałąź `codex/biegamy-convergence-lab`. Wyłącznie dane syntetyczne. Bez scal
 | Dokument | Treść |
 |---|---|
 | `RC2.md` | nominacja, skład, znalezione błędy, jak odebrać |
+| `POPRAWKI-RC2.md` | poprawki po niezależnym odbiorze `a6ebcaa7`, z dowodem przed i po |
 | `KANDYDAT-BETA.md` | macierz 15 blokad i decyzje dyrektora |
 | `ZERO-DUCHOW.md` | usunięte konto nie wraca z kopii (niezależny PASS dla `9404d563`) |
 | `KONTA-BIEGAMY.md`, `one/supabase-test/SUPABASE-TEST.md` | istniejące konta i pusty projekt testowy |
@@ -43,6 +44,10 @@ Lista policzona z porównania ze scaleniem ich gałęzi (`1eba3cb1` i `a63a5f5f`
 | `one/heritage/most.mjs` | postęp tygodnia ostatniego biegu liczony według celu z tamtego tygodnia | Astra Cloud |
 | `one/heritage/spolecznosc.mjs`, `one/heritage/magazyn.mjs`, `one/heritage/one.mjs` | wycofanie całej transakcji po nieudanym zatwierdzeniu (C22) | Astra Cloud |
 | `one/heritage/galeria.mjs`, `one/heritage/ciaglosc.mjs` | po jednym napisie w trybie Bety | Astra Cloud |
+| `one/heritage/aparat.mjs` (nowy), `one/heritage/wspolny.mjs` | zdjęcie zmniejszane na urządzeniu przed wysłaniem (C21) | Astra Cloud |
+| `one/world/gra.mjs`, `one/world/swiat.mjs`, `one/world/start.mjs` | lżejszy obraz bez karty graficznej, limit 500 ms bez zmian | lokalna Astra |
+| `one/pokaz.mjs`, `one/styl.css` | pokaz na całym oknie, gdy przeglądarka nie da pełnego ekranu | lokalna Astra |
+| `one/proba.mjs` | dziennik mówi, czy pełny ekran i zasłonięcie karty dała przeglądarka | lokalna Astra |
 | `one/heritage/odbior.mjs` | korekta podaje rewizję sesji (uzgodnione wcześniej) | Astra Cloud |
 
 ## Przyjęcie One `900aaa12`, plik po pliku
@@ -116,7 +121,7 @@ Astra Cloud (Heritage i odbiór).
 - **C18.** Próba na tętno z okrążeń FIT: trener ze zgodą na plan i treningi, bez tętna, czyta `pomiary`. Żaden zestaw tego nie obejmował, a przeciek był także w `9404d563`.
 - **C19.** Przyjąć zmianę w `heritage/most.mjs` i dwa napisy w trybie Bety.
 - **C20.** Dla wiadomości: `heritage/beta-relacje.py` potrafiła paść w wierszu 98, także na `9404d563`. Próba wyłączała sieć i klikała „Odśwież widok”, a One w tej samej chwili samo kasowało ekran. Przyczyną było zachowanie One opisane w A30, więc próba zostaje bez zmian.
-- **C21.** Zdjęcie prosto z telefonu ma zwykle kilka megabajtów, a limit to 1 MiB i 12 mln pikseli, więc tester zobaczy „Wybierz plik JPEG do 1 MiB”. Wystarczy zmniejszyć je w przeglądarce przed wysłaniem. Przy okazji zniknie zapisane w nim położenie.
+- **C21.** Zrobione, do przyjęcia. Zdjęcie prosto z telefonu zmniejsza przeglądarka przed wysłaniem, więc oryginał i zapisane w nim położenie nie opuszczają urządzenia. Limity serwera i dekoder bez zmian. Dowód: `POPRAWKI-RC2.md`, punkt 4.
 - **C22.** Ten sam błąd co A31 w `spolecznosc.mjs`, `magazyn.mjs` i `one.mjs`. Próby: „ktoś czyta bazę w chwili zapisu” w `hosting-kopie.test.mjs` i „inny program czyta bazy” w `hosting-gospodarz.test.mjs`.
 - **C13.** Każda nowa tabela Heritage wymaga wpisu w `mapa-danych.mjs`.
 - **C3, C4, C11, C16.** Bez zmian: rozjemca odznak na uprawnieniach Genesis, odpowiedniki czterech duplikatów One, odznaki za porę dnia po korekcie startu, rodzaje biegów bez własnych odznak.
@@ -140,7 +145,7 @@ export TZ=Europe/Warsaw BM_CHROMIUM=/ścieżka/do/chrome
 node one/instaluj.mjs
 node one/convergence/kandydat.mjs                 # wszystkie bramki kandydata
 node --test one/convergence-*.test.mjs
-node one/convergence/proby.mjs                    # 19 prób Chromium pod izolacją, w tym jedna przez HTTPS
+node one/convergence/proby.mjs                    # 21 prób Chromium pod izolacją, w tym jedna przez HTTPS
 node one/convergence/mutacje.mjs                  # opcjonalnie zakres, np. 303-364
 unshare -rn python3 one/hosting/bez-sieci.py node one/hosting/proba.mjs   # hosting bez sieci zewnętrznej
 node one/convergence/proba-aktualizacji.mjs       # wymaga historii gita
