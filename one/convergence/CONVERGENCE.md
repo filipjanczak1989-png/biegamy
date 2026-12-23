@@ -4,7 +4,7 @@ Gałąź `codex/biegamy-convergence-lab`. Wyłącznie dane syntetyczne. Bez scal
 
 | Dokument | Treść |
 |---|---|
-| `RC3.md`, `ODBIOR-RC3.md` | złożenie, które czeka na odbiór: skład, konflikty, uprawnienia, braki, zadanie dla odbiorcy |
+| `RC3.md`, `ODBIOR-RC3.md`, `ODBIOR-KILOMETRY.md` | złożenie, które czeka na odbiór: skład, konflikty, uprawnienia, braki, zadania dla odbiorcy |
 | `RC2.md` | nominacja, skład, znalezione błędy, jak odebrać |
 | `POPRAWKI-RC2.md` | poprawki po niezależnym odbiorze `a6ebcaa7`, z dowodem przed i po |
 | `KANDYDAT-BETA.md` | macierz 15 blokad i decyzje dyrektora |

@@ -31,7 +31,7 @@ Dla Astry i audytorki. Plan dnia dla Filipa: `one/hosting/przejscie/DZIEN-PRZEJS
 |---|---|---|
 | `one/klub.mjs` | moduł historii obok adaptera zegarka | lokalna Astra |
 | `one/bramka-fit.mjs` | źródło `biegamy`; jedna zasada „ten sam trening”, odmowa z listą podobnych wpisów i odpowiedź „osobny”, FIT przy kilku podobnych wpisach | lokalna Astra |
-| `one/panel.mjs`, `widok-fit.mjs`, `widok.mjs` | pytanie „Masz już podobny trening” przy GPX, FIT i przywracaniu wpisu | lokalna Astra |
+| `one/panel.mjs`, `widok-fit.mjs`, `widok.mjs` | pytanie „Masz już podobny trening” przy GPX, FIT, ręcznym biegu i przywracaniu wpisu | lokalna Astra |
 | `one/serwer.mjs` | trasa `dawne`, porty zawodów i akcji dla Heritage, kompozycja dla narzędzia wczytania, podobne wpisy w odmowie | lokalna Astra |
 | `one/heritage/wspolny.mjs` | opis migawki akcji: zawsze „Stan z dnia”, bez słów o zestawieniu organizatora | Astra Cloud |
 
@@ -39,9 +39,9 @@ Heritage dostaje zawody i akcje przez porty `starty` i `akcje`, które już mia�
 
 ## Zadania
 
-- **Lokalna Astra:** ręczny wpis biegu. Strona powitalna dla kogoś bez konta.
+- **Lokalna Astra:** strona powitalna dla kogoś bez konta.
 - **Astra Cloud:** odbiór RC3 na dokładnym SHA.
-- **Klaudiusz:** tempo i czas dawnych, zadanych planów w kalendarzu One. Kalendarz umie je już pokazać z odcinków, a przejście odkłada je dziś tylko do historii osoby.
+- **Klaudiusz:** opis, tempo, czas i treningi bez biegu z planów zadanych jeszcze w starej aplikacji. Kalendarz One umie je już pokazać, a przejście odkłada je dziś tylko do historii osoby.
 
 ## Dowody
 
@@ -64,7 +64,7 @@ node one/migracja/mutacje-kilometrow.mjs
 | `migracja-licznik` | licznik akcji funkcją starej bazy: każdy trening raz, poprawki, limit doby, dogrywka w obie strony |
 | `ten-sam-bieg` | zasada w obie strony: dwa urządzenia, północ, strefy, ultra, wpis z ręki, godzina z pamięci |
 | `rc3-kilometry` | K1, K2, K3 i H1 z audytu, dwa treningi dziennie, kolejność zdarzeń, zakończona akcja, zmiana odpowiedzi i 240 losowych biegów, w których każdy kilometr musi policzyć się raz |
-| `rc3-dziennik` | drugi trening dnia w dzienniku One: GPX, telefon, FIT, poprawka, przywrócenie, HTTP |
+| `rc3-dziennik` | drugi trening dnia w dzienniku One: GPX, telefon, FIT, wpis z ręki, poprawka, przywrócenie, HTTP |
 | `migracja-obrazy` | wybór zdjęć i awatarów, dowiązania, podmieniony plik, powtórka |
 | `rc3-wspolne` | jeden trening, awatar, rozmowa i licznik przez wszystkie moduły naraz, usunięcie konta |
 | `migracja-przejscie` | oba tryby adresu na prawdziwym Caddy, DNS, samoczynny powrót |

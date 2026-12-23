@@ -1,6 +1,6 @@
 # RC3: jeden produkt, jeszcze bez nominacji
 
-Gałąź `codex/biegamy-rc3-convergence`. **RC3 nie jest nominowany.** Czeka na niezależny odbiór całego złożenia (`ODBIOR-RC3.md`) i na decyzje o brakach z tej strony. Nominowany RC2 to nadal `a6ebcaa7`. Poza katalogiem `one` nie zmienił się ani jeden plik. Wyniki dla dokładnego SHA podaje raport, bo commit nie może zawierać wyniku własnego odbioru.
+Gałąź `codex/biegamy-rc3-tydzien`. **RC3 nie jest nominowany.** Poprzednie złożenie `1d0ff4d3` dostało od Astry Cloud BLOCK za cztery błędy (K1, K2, K3, H1) i zostaje bez zmian na gałęzi `codex/biegamy-rc3-convergence`. To złożenie ma ich poprawki i dostawę RA3-tydzien. Czeka na niezależny odbiór (`ODBIOR-RC3.md`, `ODBIOR-KILOMETRY.md`) i na decyzje o brakach z tej strony. Nominowany RC2 to nadal `a6ebcaa7`. Poza katalogiem `one` nie zmienił się ani jeden plik. Wyniki dla dokładnego SHA podaje raport, bo commit nie może zawierać wyniku własnego odbioru.
 
 ## Skład
 
@@ -12,12 +12,16 @@ Gałąź `codex/biegamy-rc3-convergence`. **RC3 nie jest nominowany.** Czeka na 
 | Heritage Complete | codex/heritage-complete | `cdb18c33` | w całym RC3 |
 | Real Athlete II i III | codex/real-athlete-iii | `f9314960` | w całym RC3 |
 | Testy Real Athlete III na Windows | codex/real-athlete-iii-tests | `234374c3` | w całym RC3 |
+| Poprawki K1, K2, K3 i H1 | codex/biegamy-rc3-kilometry | `@@KM@@` | w całym RC3 |
+| Tydzień trenera i ręczny bieg | codex/ra3-tydzien | `827e8972` | w całym RC3 |
+
+Mechanizm osobnych zgód na tętno, odczucia i żywienie powstaje na gałęzi `codex/biegamy-zgody-zdrowie` i nie jest częścią tego złożenia.
 
 Poza RC3 zostają `codex/rc2-signature-ui` (`bb0d0302`, wspólna nawigacja) i `codex/world-2` (`c00d8326`). Nikt nie zlecił ich do tego złożenia, a oba ścierają się z nim w stylach. Centrum uruchamiania na Windows (`codex/delivery-*`) to osobny program.
 
 ## Pliki zmieniane przez kilka zespołów
 
-Od RC2 zmieniło się 115 plików czterech dostaw, 27 z nich przez więcej niż jeden zespół. Scalenia miały 8 konfliktów: jeden z Real Athlete II, zero z Heritage Complete, siedem z Real Athlete III, bo ta gałąź miała ręczne kopie plików z `10d65d1d`.
+W `1d0ff4d3` od RC2 zmieniło się 115 plików czterech dostaw, 27 z nich przez więcej niż jeden zespół. Scalenia miały 8 konfliktów: jeden z Real Athlete II, zero z Heritage Complete, siedem z Real Athlete III, bo ta gałąź miała ręczne kopie plików z `10d65d1d`.
 
 | Pliki | Kto | Rozstrzygnięcie |
 |---|---|---|
@@ -30,7 +34,15 @@ Od RC2 zmieniło się 115 plików czterech dostaw, 27 z nich przez więcej niż 
 | `migracja/przeklad.mjs`, `rozliczenie.mjs`, `wczytaj.mjs`, `serwer-probny.mjs` | przejście, Heritage | bez konfliktu. Nieznany wynik pojedynku zostaje nieznany, trening znany z One nie wchodzi drugi raz |
 | 7 plików testów i prób | po dwa lub trzy | wszystkie testy obu stron |
 
-Sprawdzone maszynowo linia po linii: **żadna linia usunięta przez którykolwiek zespół nie wróciła.** Linie, które zespół dodał, a których w RC3 nie ma w tej samej postaci, mają następcę: późniejszą wersję tej samej linii albo nowe miejsce w kodzie.
+RA3-tydzien zmienia 13 plików, z czego pięć zmieniły także poprawki licznika. Konflikty były dwa:
+
+| Plik | Rozstrzygnięcie |
+|---|---|
+| `bramka-fit.mjs` | `reczny` lokalnej Astry zostaje. Podobny trening zamiast odmowy bez wyjścia dostaje to samo pytanie co GPX i FIT |
+| `migracja/powrot.mjs` | pełna lista rodzajów treningów i opis od Astry, zasady zakończonej akcji i niepewnych treningów ode mnie |
+| `migracja/wczytaj.mjs` | bez konfliktu, ale z błędem na styku: następne wczytanie nadpisywało wskazówkę, którą trener dodał już w One. Teraz jego zmiana ma pierwszeństwo, tak jak zmiana dystansu |
+
+Sprawdzone maszynowo linia po linii, dla `1d0ff4d3`: **żadna linia usunięta przez którykolwiek zespół nie wróciła.** Linie, które zespół dodał, a których w RC3 nie ma w tej samej postaci, mają następcę: późniejszą wersję tej samej linii albo nowe miejsce w kodzie.
 
 ## Uprawnienia
 
@@ -45,8 +57,12 @@ Listy tego, co wolno poszczególnym rolom w One, są takie same jak w RC2. Żadn
 | własny tekst w `wiadomosc` | zawodnik i jego obecny trener | relacja i zgoda. Nowy trener nie widzi rozmowy ze starym |
 | awatar | tylko zawodnik, tylko swój | moderator przed publikacją |
 | `przyjmij` (regulamin) | tylko ta osoba | operator, serwer ani przejście nie zrobią tego za nią |
+| `zapiszReczny` | tylko zawodnik, tylko swój dziennik | zalogowany kontem. Bieg nie może kończyć się w przyszłości |
+| `zlecBieg` z całym tygodniem i opisem | tylko obecny trener tego zawodnika | relacja i zgoda na plan |
+| `historiaBiegow` z kalendarzem | tylko obecny trener tego zawodnika | relacja i zgoda na plan. Pokazuje sam plan, bez wykonanych biegów |
+| pytania o powtórzone treningi w `dawne` | tylko zawodnik, tylko swoje | najpierw jego decyzja o trenerze |
 
-Dowód: siedem ról i sześć poleceń w `rc3-wspolne.test.mjs`. Dopuszczenie organizacji nie daje nikomu cudzego dziennika.
+Dowód: siedem ról i dziewięć poleceń w `rc3-wspolne.test.mjs`. Dopuszczenie organizacji nie daje nikomu cudzego dziennika.
 
 ## Historia danych
 
@@ -56,6 +72,8 @@ Dowód: siedem ról i sześć poleceń w `rc3-wspolne.test.mjs`. Dopuszczenie or
 | `klub.zdarzenia` | 8 kolumn | dochodzą `tresc` i `watek` | sama się dodaje |
 | Mapa danych osobowych | 3 | 5 | konta usunięte wcześniej są czyszczone jeszcze raz według nowej mapy |
 | `hv_media` | zdjęcia wpisów | także awatary | bez zmiany budowy |
+| `klub.dawne_pytania` | nie było | pytania o powtórzone treningi i odpowiedzi | nowa tabela, jest w mapie danych, w kopii danych i w usuwaniu konta |
+| `klub.odcinki_biegu` | same odcinki | także opis trenera i minuty | dawne wiersze czytane bez zmian. Wydanie sprzed RA3-tydzien nie otworzy planu z opisem. Żadne nie zostało nigdzie wdrożone |
 
 - Bazy zapisane przez RC2 i trzy starsze wersje otwiera bieżący kod, a dziennik, plany, zgody, wizyty, karnety, odznaki i rozmowy są bez zmian (`proba-aktualizacji.mjs`).
 - Zero Ghosts obowiązuje w całym RC3. Usunięte konto znika z pięciu baz, z kopii, także zrobionych przed aktualizacją, trafia do rejestru usunięć i nie wraca z kopii, z powrotu do starego wydania ani z następnego przejścia.
@@ -95,6 +113,8 @@ To naśladowanie, a nie Windows. **Odbiór na Windows należy do lokalnej Astry.
 | Studio | rezerwacja i obecność zdejmują wejście z karnetu. Kilometry stoją, a właściciel nie czyta treningów |
 | Restart i dogrywka | wszystko na miejscu. Bieg znany obu aplikacjom liczy się raz |
 | Usunięcie konta | wszystkie moduły i kopie naraz, wpis w rejestrze, ponowne przejście niczego nie przywraca |
+| Ręczny bieg | ta sama zasada „ten sam trening” co dla zegarka, GPX i FIT, w dzienniku, liczniku i powrocie |
+| Tydzień trenera | siedem dni naraz albo wcale, siła, rower, regeneracja i dzień wolny, opis widoczny w tygodniu zawodnika. Trening bez biegu nie dodaje kilometrów |
 
 Ekrany kalendarza, generatora, GPX, wiadomości i studia od lokalnej Astry przechodzą w Chrome i należą teraz do wspólnej bramki (29 prób).
 
@@ -129,6 +149,7 @@ Licznik jest jeden, w starej bazie, i liczy go jej własna funkcja. Zegarek poł
 | Zegarek dosłany po uruchomieniu licznika dodawał ten sam bieg drugi raz | podwójne kilometry | licznik |
 | Powrót i ponowne wczytanie zmieniały wynik akcji zakończonej wcześniej | zmieniona historia | przejście |
 | Podobny trening w dzienniku One kończył się odmową bez wyjścia | drugi trening dnia nie do zapisania | dziennik One |
+| Wskazówkę, którą trener dodał w One, nadpisywała późniejsza zmiana ze starej aplikacji | znikają słowa trenera | przejście × RA3-tydzien |
 | Zdjęć i awatarów nie dało się przenieść poleceniem | w dniu przejścia zniknęłyby zdjęcia | Heritage Complete × przejście |
 | Tester nigdzie nie widział regulaminu ani polityki prywatności | wejście bez informacji o danych | wejście do One, także RC2 |
 | Odrzucona aktualizacja nie mówiła dlaczego, a serwer Bety sprzed zgody nie przechodził na wydanie ze zgodą | niejasny komunikat w dniu otwarcia | instalator, także `10d65d1d` |
@@ -139,8 +160,7 @@ Stara aplikacja działa w czasie Bety obok, więc żaden brak nikomu niczego nie
 
 | Czego nie ma w RC3 | Beta bez tego? | Kto |
 |---|---|---|
-| Ręczny wpis biegu | **nie.** Kto biega bez zegarka, nie zapisze treningu | lokalna Astra |
-| Zadany trening inny niż bieg (siła, rower, dzień wolny) i słowny opis do planu | **raczej nie.** Trener nie przekaże całego tygodnia | lokalna Astra |
+| Opis i treningi bez biegu w planach, które trener zadał jeszcze w starej aplikacji. Do kalendarza One wchodzi z nich dzień, rodzaj i dystans, reszta jest w historii | tak, trener zadaje następny tydzień już w One | Klaudiusz |
 | Powiadomienia na telefon. Jest tylko skrzynka w aplikacji | tak, jeśli testerzy o tym wiedzą | lokalna Astra i Klaudiusz, po decyzji |
 | Zgoda na dane o zdrowiu | **nie**, dopóki One przyjmuje tętno, odczucia albo posiłki | decyzja Filipa, potem Klaudiusz |
 | Zapis wygenerowanego planu w kalendarzu | tak, jest plik JSON | lokalna Astra |
@@ -153,10 +173,10 @@ Stara aplikacja działa w czasie Bety obok, więc żaden brak nikomu niczego nie
 
 ## Czego brakuje do nominacji
 
-1. Niezależny odbiór tego SHA przez Astrę Cloud (`ODBIOR-RC3.md`).
+1. Niezależny odbiór tego SHA przez Astrę Cloud (`ODBIOR-RC3.md`, a dla K1–K3 i H1 `ODBIOR-KILOMETRY.md`).
 2. Przebieg na Windows przez lokalną Astrę.
-3. Ręczny wpis biegu i decyzja Filipa o pozostałych brakach z tabeli wyżej.
-4. Przyjęcie zmian w cudzych plikach, lista w `ODBIOR-RC3.md`.
+3. Zgoda na dane o zdrowiu i decyzja Filipa o pozostałych brakach z tabeli wyżej.
+4. Przyjęcie zmian w cudzych plikach, listy w `ODBIOR-RC3.md` i `ODBIOR-KILOMETRY.md`.
 
 ## Czego to nie dowodzi
 
