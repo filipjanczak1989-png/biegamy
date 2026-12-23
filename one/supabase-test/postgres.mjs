@@ -14,6 +14,8 @@ export function postgres(){
   musi('initdb',['-D',join(dir,'d'),'-U','postgres','--auth=trust','--locale=C.UTF-8','-E','UTF8'])
   musi('pg_ctl',['-D',join(dir,'d'),'-o',"-c listen_addresses='' -c unix_socket_directories='"+dir+"' -c fsync=off",'-l',join(dir,'log'),'-w','start'])
   return {
+    // Zmienne połączenia dla psql uruchamianego przez narzędzia przejścia.
+    polaczenie:{PGHOST:dir,PGUSER:'postgres',PGDATABASE:'postgres'},
     // Wynik ostatniego zapytania jako lista obiektów, tak jak oddaje go Management API.
     zapytaj(sql){
       const czyste=sql.trim().replace(/;$/,''),jedno=/^\s*select\b/i.test(czyste)&&!czyste.includes(';')

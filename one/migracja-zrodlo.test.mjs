@@ -1,0 +1,201 @@
+import test,{after,before} from 'node:test'
+import assert from 'node:assert/strict'
+import {appendFileSync,cpSync,readFileSync,readdirSync,rmSync,writeFileSync} from 'node:fs'
+import {join} from 'node:path'
+import {jestPostgres,postgres} from './supabase-test/postgres.mjs'
+import {LOSY,TABELE,WIDOKI,WYCHODZACE,rozbieznosci} from './migracja/mapa-zrodla.mjs'
+import {czytajPaczke,eksport,odtworz,porownajPaczki,psql,rolaEksportu,sprawdzPaczke,sprawdzZrodlo} from './migracja/paczka.mjs'
+import {LOSY_REKORDU,POPRAWKA_GODZIN,godzinyZegarka,imieSpolecznosci,nazwaKonta,przeklad,typPlanu,zestawienie} from './migracja/przeklad.mjs'
+import {OGRANICZENIA,OSOBY,TAJNE,schemat,uid} from './migracja/stara-probna.mjs'
+import {TERAZ,ath,scena} from './migracja/swiat-probny.mjs'
+
+const REPO=new URL('../',import.meta.url),czytaj=p=>readFileSync(new URL(p,REPO),'utf8'),kod=k=>e=>e.kod===k,pomin=jestPostgres?false:'brak Postgresa na tym komputerze'
+
+test('mapa: każda znana tabela starej bazy ma dokładnie jedną decyzję, a nieznanej nie ma',()=>{
+  const zUprawnien=readdirSync(new URL('supabase/schema/rls/',REPO)).filter(f=>/^[a-z0-9_]+\.txt$/.test(f)).map(f=>f.slice(0,-4)).filter(t=>t!=='SUMY')
+  const usuniete=/^(jr_|biegus_most$|community_stats$|game_events$)/
+  const zMigracji=new Set()
+  for(const f of readdirSync(new URL('supabase/migrations/',REPO)).filter(f=>f.endsWith('.sql')&&!f.includes('WYCOFANIE'))){
+    const sql=czytaj('supabase/migrations/'+f).replace(/--[^\n]*/g,'')
+    for(const m of sql.matchAll(/create\s+table\s+(?:if\s+not\s+exists\s+)?public\.([a-z0-9_]+)/gi))zMigracji.add(m[1])
+  }
+  const znane=[...new Set([...zUprawnien,...zMigracji])].filter(t=>!usuniete.test(t)&&!WIDOKI.includes(t))
+  assert.ok(znane.length>110,'lista tabel z repozytorium: '+znane.length)
+  assert.deepEqual(znane.filter(t=>!Object.hasOwn(TABELE,t)),[])
+  for(const [t,d] of Object.entries(TABELE)){
+    assert.ok(LOSY.includes(d.los),t)
+    if(!d.kolumny){assert.ok(typeof d.powod==='string'&&d.powod.length>5,t+' bez powodu');continue}
+    assert.deepEqual(d.kolumny.filter(k=>Object.hasOwn(d.pomijane,k)),[],t+': kolumna przenoszona i pomijana')
+    assert.equal(new Set(d.kolumny).size,d.kolumny.length,t)
+    assert.ok(d.klucz.every(k=>d.kolumny.includes(k)),t+': klucz poza paczką')
+  }
+})
+
+test('mapa: każda kolumna dodana w migracjach do przenoszonej tabeli ma decyzję, a profil zgadza się z uprawnieniami',()=>{
+  const dodane=new Map(),usuniete=new Set()
+  for(const f of readdirSync(new URL('supabase/migrations/',REPO)).filter(f=>f.endsWith('.sql')&&!f.includes('WYCOFANIE')).sort()){
+    const sql=czytaj('supabase/migrations/'+f).replace(/--[^\n]*/g,'').replace(/\/\*[\s\S]*?\*\//g,' ')
+    for(const [,t,tresc] of sql.matchAll(/alter\s+table\s+(?:only\s+)?(?:if\s+exists\s+)?(?:public\.)?"?(\w+)"?\s+([^;]*);/gi)){
+      for(const [,k] of tresc.matchAll(/add\s+column\s+(?:if\s+not\s+exists\s+)?"?(\w+)"?/gi))dodane.set(t+'.'+k,[t,k])
+      for(const [,k] of tresc.matchAll(/drop\s+column\s+(?:if\s+exists\s+)?"?(\w+)"?/gi))usuniete.add(t+'.'+k)
+    }
+  }
+  const brak=[...dodane].filter(([x,[t,k]])=>!usuniete.has(x)&&TABELE[t]?.kolumny&&!TABELE[t].kolumny.includes(k)&&!Object.hasOwn(TABELE[t].pomijane,k)).map(([x])=>x)
+  assert.ok(dodane.size>60)
+  assert.deepEqual(brak,[])
+  const uprawnione=new Set([...czytaj('supabase/schema/rls/athletes.txt').matchAll(/\b[a-z][a-z0-9]*(?:_[a-z0-9]+)+\b/g)].map(m=>m[0])),znane=new Set([...TABELE.athletes.kolumny,...Object.keys(TABELE.athletes.pomijane)])
+  for(const k of ['full_name','coach_id','race_goals','pb_marathon','is_public','hr_max','date_of_birth','strava_access_token'])if(uprawnione.has(k))assert.ok(znane.has(k),k)
+  for(const zakazana of ['email','phone','date_of_birth','hr_max','tdee','lat','lon','strava_access_token','strava_refresh_token'])assert.ok(!TABELE.athletes.kolumny.includes(zakazana),zakazana)
+  for(const t of ['intervals_credentials','intervals_connections','wellness','injuries','zgody','trasy'])assert.ok(!TABELE[t].kolumny,t+' nie wychodzi')
+})
+
+test('nazwy: bez adresu, telefonu, linku i znaków sterujących, a społeczność zna samo imię',()=>{
+  for(const [co,ma] of [['  Ala \u0000 Kowalska\n-Żółć ','Ala Kowalska -Żółć'],['ala@example.test','Zawodnik BiegaMy'],['Ala 600700800','Zawodnik BiegaMy'],['https://example.org','Zawodnik BiegaMy'],['','Zawodnik BiegaMy'],[null,'Zawodnik BiegaMy'],['🏃','Zawodnik BiegaMy'],
+    ['x'.repeat(80),'x'.repeat(48)]])assert.equal(nazwaKonta(co),ma)
+  for(const [co,ma] of [['Ala Kowalska','Ala'],['Jo Nowak','Ktoś z BiegaMy'],['ala@example.test','Ktoś z BiegaMy'],['Bartłomiej','Bartłomiej'],[null,'Zawodnik']])assert.equal(imieSpolecznosci(co),ma)
+  assert.deepEqual(['Spokojny','wybieganie','Tempo','Interwały','Progresja','Start',null].map(typPlanu),['Spokojny bieg','Długi bieg','Bieg ciągły','Interwały','Progresja','Trening mieszany','Trening mieszany'])
+})
+
+test('godziny z zegarka: o korekcie decydują dane, a niejasny obraz zatrzymuje przejście',()=>{
+  const H=3600000,wpis=(zapis,przesuniety,czas='0:30:00')=>({source:'intervals',duration:czas,created_at:new Date(zapis).toISOString(),logged_at:new Date(zapis-40*60000+(przesuniety?H:0)).toISOString()})
+  const seria=(od,ile,zle)=>Array.from({length:ile},(_,i)=>wpis(od+i*H,zle(i))),przed=POPRAWKA_GODZIN-60*86400000,po=POPRAWKA_GODZIN+86400000
+  assert.equal(godzinyZegarka([...seria(przed,40,()=>true),...seria(po,20,()=>false)]).stan,'przesuniete')
+  assert.equal(godzinyZegarka([...seria(przed,40,()=>false),...seria(po,20,()=>false)]).stan,'poprawne','korekta danych już wykonana')
+  assert.equal(godzinyZegarka(seria(po,20,()=>false)).stan,'poprawne','nie ma czego cofać')
+  assert.equal(godzinyZegarka([]).stan,'poprawne')
+  for(const l of [seria(przed,40,i=>i%4===0),seria(przed,5,()=>true),[...seria(przed,40,()=>true),...seria(POPRAWKA_GODZIN+20*86400000,20,i=>i%2===0)]])assert.throws(()=>godzinyZegarka(l),kod(409))
+  assert.equal(godzinyZegarka(seria(przed,5,()=>true),'przesuniete').stan,'przesuniete','decyzja dyrektora')
+  assert.throws(()=>godzinyZegarka([],'coś innego'),kod(409))
+  // Wdrożenie poprawki dwie godziny po jej zatwierdzeniu.
+  const g=godzinyZegarka([...seria(przed,40,()=>true),wpis(POPRAWKA_GODZIN+H,true),wpis(POPRAWKA_GODZIN+2*H,true),...seria(POPRAWKA_GODZIN+4*H,10,()=>false)])
+  assert.ok(g.granica>POPRAWKA_GODZIN+2*H&&g.granica<=POPRAWKA_GODZIN+4*H)
+})
+
+let s,A
+before(()=>{if(!pomin){s=scena();A=s.eksportuj()}},{timeout:120000})
+after(()=>s?.zamknij())
+
+test('eksport: tylko kolumny z mapy, żadnej treści, która ma zostać, i sumy starej aplikacji w tej samej paczce',{skip:pomin},()=>{
+  const {katalog,paczka}=A
+  assert.equal(paczka.manifest.syntetyczna,true)
+  for(const f of readdirSync(join(katalog,'dane')))assert.ok(!readFileSync(join(katalog,'dane',f),'utf8').includes(TAJNE),f)
+  assert.ok(!readFileSync(join(katalog,'manifest.json'),'utf8').includes('@'))
+  for(const t of WYCHODZACE)for(const w of paczka.dane[t])assert.deepEqual(Object.keys(w),TABELE[t].kolumny,t)
+  assert.deepEqual(readdirSync(join(katalog,'dane')).length,WYCHODZACE.length)
+  assert.equal(paczka.dane.training_logs.find(l=>l.comment?.includes('cytat')).comment,'Lekko <b>szło</b> 🏃‍♀️ "cytat" \\ukośnik\nnowy wiersz')
+  const ala=paczka.wyliczenia.biegi.find(b=>b.zawodnik===ath('ala')),[baza]=s.pg.zapytaj(`select * from public.suma_biegowa('${ath('ala')}','-infinity','infinity')`)
+  assert.deepEqual([ala.km,ala.ile,ala.sekundy],[baza.suma,baza.ile,baza.sekundy])
+})
+
+test('eksport: nieznana tabela, nowa kolumna i brakująca kolumna zatrzymują go, zanim powstanie plik',{skip:pomin},()=>{
+  for(const [zmiana,cofnij,wzor] of [['create table public.nowa_tabela(id uuid)','drop table public.nowa_tabela',/nowa_tabela \(tabela bez decyzji\)/],
+    ['alter table public.training_logs add column nowe_pole text','alter table public.training_logs drop column nowe_pole',/training_logs\.nowe_pole/],
+    ['alter table public.follows rename column following_id to kogo','alter table public.follows rename column kogo to following_id',/follows\.(kogo|following_id)/]]){
+    s.pg.zapytaj(zmiana)
+    try{assert.throws(()=>eksport({polaczenie:s.pg.polaczenie,katalog:s.sciezka('odmowa')}),e=>e.kod===409&&wzor.test(e.message))}finally{s.pg.zapytaj(cofnij)}
+  }
+  assert.throws(()=>readdirSync(s.sciezka('odmowa')))
+  assert.throws(()=>eksport({polaczenie:s.pg.polaczenie,katalog:A.katalog}),kod(409),'nie nadpisuje paczki')
+  assert.deepEqual(rozbieznosci([{tabela:'ai_usage_today',kolumna:'x'}]).filter(r=>r.tabela==='ai_usage_today'),[])
+})
+
+test('paczka: każda zmiana pliku jest widoczna',{skip:pomin},()=>{
+  for(const [nazwa,psuj] of [['dopisany wiersz',k=>appendFileSync(join(k,'dane/wpisy.ndjson'),'{}\n')],['podmieniona cyfra',k=>{const p=join(k,'dane/training_logs.ndjson');writeFileSync(p,readFileSync(p,'utf8').replace('"distance_km":8','"distance_km":9'))}],
+    ['brak pliku',k=>rmSync(join(k,'dane/duels.ndjson'))],['zmienione sumy',k=>appendFileSync(join(k,'wyliczenia.json'),' ')],['brak manifestu',k=>rmSync(join(k,'manifest.json'))],
+    ['inna mapa',k=>{const p=join(k,'manifest.json'),m=JSON.parse(readFileSync(p));m.mapa=0;writeFileSync(p,JSON.stringify(m))}],['mniej tabel',k=>{const p=join(k,'manifest.json'),m=JSON.parse(readFileSync(p));delete m.tabele.duels;writeFileSync(p,JSON.stringify(m))}]]){
+    const k=s.sciezka('zepsuta-'+nazwa.replaceAll(' ','-'))
+    cpSync(A.katalog,k,{recursive:true})
+    assert.ok(sprawdzPaczke(k).ok,nazwa)
+    psuj(k)
+    assert.equal(sprawdzPaczke(k).ok,false,nazwa)
+    assert.throws(()=>czytajPaczke(k),kod(409),nazwa)
+  }
+})
+
+test('odtworzenie starej bazy: identyczna co do bajta, tylko do pustej bazy',{skip:pomin},()=>{
+  const c=postgres()
+  try{
+    c.zapytaj(schemat())
+    odtworz({katalog:A.katalog,polaczenie:c.polaczenie})
+    const k=s.sciezka('po-odtworzeniu')
+    eksport({polaczenie:c.polaczenie,katalog:k})
+    assert.deepEqual(porownajPaczki(A.katalog,k),[])
+    assert.equal(readFileSync(join(k,'wyliczenia.json'),'utf8'),readFileSync(join(A.katalog,'wyliczenia.json'),'utf8'),'stare sumy też wracają')
+    assert.throws(()=>odtworz({katalog:A.katalog,polaczenie:c.polaczenie}),kod(409),'baza nie jest pusta')
+    // Próba porównania potrafi się nie udać: jeden zgubiony wiersz to różnica.
+    c.zapytaj('delete from public.wpisy where id=(select id from public.wpisy limit 1)')
+    const k2=s.sciezka('po-stracie')
+    eksport({polaczenie:c.polaczenie,katalog:k2})
+    assert.deepEqual(porownajPaczki(A.katalog,k2),[{tabela:'wpisy',wierszy:[6,5]}])
+    // Stara aplikacja może od razu pisać dalej: kolumna z własną numeracją idzie za ostatnim numerem.
+    const dawne=A.paczka.dane.spolecznosc_brawa
+    c.zapytaj(`insert into public.spolecznosc_brawa(kto,komu,klucz) values('${ath('trener')}','${ath('bartek')}','p:po-odtworzeniu')`)
+    assert.equal(Number(c.zapytaj("select id from public.spolecznosc_brawa where klucz='p:po-odtworzeniu'")[0].id),Math.max(...dawne.map(b=>Number(b.id)))+1)
+  }finally{c.zamknij()}
+})
+
+test('rola do eksportu: ten sam wynik mimo RLS, a poza kolumnami z mapy i do zapisu nie ma prawa',{skip:pomin},()=>{
+  s.pg.zapytaj('alter table public.training_logs enable row level security;alter table public.athletes enable row level security;')
+  s.pg.zapytaj(rolaEksportu())
+  const rola={...s.pg.polaczenie,PGUSER:'one_eksport'},k=s.sciezka('z-roli')
+  eksport({polaczenie:rola,katalog:k})
+  assert.deepEqual(porownajPaczki(A.katalog,k),[])
+  s.pg.zapytaj('alter table public.wpisy add column nowe_pole text')
+  try{assert.ok(sprawdzZrodlo(rola).roznice.some(r=>r.kolumna==='nowe_pole'),'nową kolumnę widać także bez prawa do niej')}finally{s.pg.zapytaj('alter table public.wpisy drop column nowe_pole')}
+  for(const q of ['select email from auth.users','select tresc from public.intervals_credentials','select heart_rate from public.training_logs','select phone from public.athletes','select * from public.wellness',
+    "update public.athletes set full_name='x'",'set default_transaction_read_only=off;delete from public.wpisy','set default_transaction_read_only=off;create table public.x(i int)'])assert.throws(()=>psql(rola,q+';'),kod(502),q)
+  // Hasło nie trafia do komunikatu błędu.
+  assert.throws(()=>psql({PGHOST:'127.0.0.1',PGPORT:'1',PGUSER:'x',PGPASSWORD:'tajne-haslo-x'},'select 1;'),e=>e.kod===502&&!e.message.includes('tajne-haslo-x'))
+})
+
+test('przekład: każdy rekord ma dokładnie jeden los, a trudne przypadki trafiają tam, gdzie powinny',{skip:pomin},()=>{
+  const w=przeklad(A.paczka),z=zestawienie(w),los=(t,f)=>w.los.find(l=>l.tabela===t&&A.paczka.dane[t].some(r=>f(r)&&r.id===l.klucz))?.los
+  assert.equal(w.los.length,WYCHODZACE.reduce((a,t)=>a+A.paczka.dane[t].length,0))
+  assert.equal(new Set(w.los.map(l=>l.tabela+l.klucz)).size,w.los.length)
+  for(const l of w.los)assert.ok(Object.hasOwn(LOSY_REKORDU,l.los))
+  assert.deepEqual(z.athletes,{konto:15,'usuniete-konto':1,'bez-logowania':1,'drugi-profil':1})
+  assert.equal(los('athletes',a=>a.id===ath('blizniak')),'drugi-profil','młodszy profil tego samego logowania')
+  assert.equal(los('training_logs',l=>l.athlete_id===ath('ala')&&l.source==='manual'&&l.duration==='55:10'),'duplikat')
+  assert.equal(los('training_logs',l=>l.training_type==='__badge__pierwszy_krok'),'znacznik-odznaki')
+  assert.equal(los('training_logs',l=>l.training_type==='__badge__nieznana_dawna'),'odznaka-dawna')
+  assert.equal(los('training_logs',l=>l.comment==='Zegarek padł'),'bez-czasu')
+  assert.equal(los('training_logs',l=>l.duration==='około godziny'),'bez-czasu')
+  assert.equal(los('training_logs',l=>l.comment==='Literówka w czasie'),'czas-watpliwy')
+  assert.equal(los('training_logs',l=>l.comment==='Import ze Stravy'),'ze-stravy','dane ze Stravy widzi tylko ich właściciel')
+  assert.ok(!w.biegi.get(ath('bartek')).some(b=>[8000,10000].includes(b.metry)&&['Literówka w czasie','Import ze Stravy'].includes(A.paczka.dane.training_logs.find(l=>l.id===b.trening).comment)))
+  assert.equal(los('training_logs',l=>l.athlete_id===ath('bartek')&&Date.parse(l.logged_at)>TERAZ),'przyszlosc')
+  assert.equal(los('training_logs',l=>l.training_type==='Rower'),'nie-bieg')
+  assert.equal(los('akcja_bieg_uczestnicy',u=>u.rodzaj==='dziecko'),'dziecko')
+  assert.equal(los('akcja_bieg_uczestnicy',u=>u.wycofany_at),'odrzucone')
+  assert.equal(los('follows',f=>f.follower_id===ath('grazyna')),'obserwacja')
+  // Tempo zastępuje brak czasu, a informacja o tym zostaje w historii.
+  const zTempa=w.historia.get(ath('bartek')).find(r=>r.dane.komentarz==='Znam tylko tempo')
+  assert.deepEqual([zTempa.dane.czas,zTempa.dane.czasZTempa,zTempa.dane.bieg.czas],[3960,true,3960])
+  // Zapis sprzed poprawki godzin wraca do prawdziwej chwili, także w nocy zmiany czasu, a dzień jest polski.
+  assert.equal(w.godziny.stan,'przesuniete')
+  const celina=w.biegi.get(ath('celina')).sort((a,b)=>a.utc-b.utc)
+  assert.deepEqual(celina.map(b=>[new Date(b.utc).toISOString(),b.dz]),[['2026-10-24T21:30:00.000Z','2026-10-24'],['2026-10-25T00:30:00.000Z','2026-10-25'],['2026-12-19T12:00:00.000Z','2026-12-19']])
+  const trener=w.biegi.get(ath('trener')).sort((a,b)=>a.utc-b.utc)
+  assert.deepEqual(trener.slice(0,2).map(b=>new Date(b.utc).toISOString()),['2026-12-01T14:42:00.000Z','2026-12-01T15:42:00.000Z'],'zapis między zatwierdzeniem a wdrożeniem poprawki')
+  assert.equal(trener.at(-1).urzadzenie,'Garmin Forerunner 265')
+  // Zgoda tylko z przyjętej prośby do obecnego trenera.
+  const osoba=n=>w.osoby.find(o=>o.ath===ath(n))
+  assert.ok(osoba('ala').zgoda&&osoba('ala').trener===ath('trener'))
+  assert.equal(osoba('bartek').zgoda,null)
+  assert.equal(osoba('grazyna').zgoda,null,'przyjęta prośba dotyczyła poprzedniego trenera')
+  assert.equal(osoba('celina').widok,'prywatny')
+  assert.equal(w.wpisy.find(x=>x.autor===ath('celina')).widok,'prywatny','wpis z prywatnego profilu nie staje się publiczny')
+  assert.deepEqual(w.uwagi.podejrzanePary.length,2)
+  assert.equal(w.uwagi.wpisyZeZdjeciem,1)
+  // Ta sama paczka daje ten sam wynik.
+  assert.equal(JSON.stringify(przeklad(A.paczka).los),JSON.stringify(w.los))
+  // Treści, które One pokaże innym, nie zawierają numeru logowania.
+  const loginy=A.paczka.dane['auth.users'].map(u=>u.id),publiczne=JSON.stringify([w.wpisy,w.komentarze,[...w.historia.values()],w.wydarzenia])
+  assert.ok(loginy.every(id=>!publiczne.includes(id)))
+  assert.equal(uid(OSOBY.ala),ath('ala'))
+})
+
+test('ograniczenia syntetycznej bazy są dosłownie w migracjach BiegaMy.run',()=>{
+  const zwarte=t=>t.replace(/\s+/g,' ')
+  for(const [plik,,warunek] of OGRANICZENIA)assert.ok(zwarte(readFileSync(new URL('../supabase/migrations/'+plik,import.meta.url),'utf8')).includes(zwarte(warunek)),plik+': '+warunek)
+})
