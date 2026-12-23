@@ -471,10 +471,11 @@ test('strefy czasowe: Nowy Jork i Tokio, telefon i plik bez strefy, a w starej a
 test('godzina dawnego biegu nie zmienia się od wpisów, które doszły później, ani od poprawki godzin w starej bazie',{skip:pomin},async t=>{
   czysto(t)
   // Trener zapisał ten bieg z zegarka w godzinach, w których stara aplikacja właśnie przestawała mylić strefy. Granicę odgadujemy z danych.
-  const id=uid(500091),wiersz=()=>s.pg.zapytaj(`select logged_at from public.training_logs where id='${id}'`)[0].logged_at,bylo=wiersz()
-  t.after(()=>s.pg.zapytaj(`update public.training_logs set logged_at='${bylo}' where id='${id}'`))
-  const rower=stary({km:20,czas:'50:00',start:D+8*H,zegarek:true,typ:'Rower'}),k=await przejscie(),jest=(x=id)=>klub(k,"SELECT dane,dzien FROM dawne WHERE id=?",x).map(r=>[JSON.parse(r.dane).utc,r.dzien])[0],przed=jest()
-  assert.equal(przed[0],chwila(bylo)-H)
+  const id=uid(500091),wiersz=x=>s.pg.zapytaj(`select logged_at from public.training_logs where id='${x}'`)[0].logged_at,ustaw=(x,ms)=>s.pg.zapytaj(`update public.training_logs set logged_at='${iso(ms)}' where id='${x}'`),bylo=wiersz(id)
+  const listopad=s.pg.zapytaj(`select id from public.training_logs where athlete_id='${ath('ala')}' and source='intervals' and created_at<'2026-11-30' order by logged_at desc limit 1`)[0].id,bylo11=wiersz(listopad)
+  t.after(()=>{ustaw(id,chwila(bylo));ustaw(listopad,chwila(bylo11))})
+  const rower=stary({km:20,czas:'50:00',start:D+8*H,zegarek:true,typ:'Rower'}),k=await przejscie(),jest=(x=id)=>klub(k,"SELECT dane,dzien FROM dawne WHERE id=?",x).map(r=>[JSON.parse(r.dane).utc,r.dzien])[0],przed=jest(),przed11=jest(listopad)
+  assert.deepEqual([przed[0],przed11[0]],[chwila(bylo)-H,chwila(bylo11)-H])
   // Ala ma swój bieg z tamtego popołudnia w One z telefonu, a w starej aplikacji z zegarka. To jeden trening i nikt o nic nie pyta.
   const dzien=chwila('2026-11-30T23:00:00Z'),ala=async()=>[(await pytania(k)).length-DAWNE,await biegi(k,dzien)]
   await osoba(k,'ala',({telefon})=>telefon('t',chwila('2026-12-01T15:30:00Z'),7000,2100))
@@ -487,12 +488,14 @@ test('godzina dawnego biegu nie zmienia się od wpisów, które doszły późnie
   await dogrywka(k,T+2*MIN)
   zgodne(k)
   assert.deepEqual([jest(),await ala()],[przed,pierwszy])
-  s.pg.zapytaj(`update public.training_logs set logged_at='${iso(przed[0])}' where id='${id}'`)
+  // Dyrektor poprawia w starej bazie dwa zapisy, a pozostałe nadal mają godzinę bez strefy.
+  ustaw(id,przed[0])
+  ustaw(listopad,przed11[0])
   // Kto naprawdę przestawił godzinę zapisu, ten ją zmienił.
-  s.pg.zapytaj(`update public.training_logs set logged_at='${iso(D+20*H)}' where id='${rower}'`)
+  ustaw(rower,D+20*H)
   await dogrywka(k,T+3*MIN)
   zgodne(k)
-  assert.deepEqual([jest(),jest(rower)],[przed,[D+20*H,'2026-12-20']],'poprawiony zapis mówi to samo, co One wie od początku')
+  assert.deepEqual([jest(),jest(listopad),jest(rower)],[przed,przed11,[D+20*H,'2026-12-20']],'poprawiony zapis mówi to samo, co One wie od początku')
   assert.deepEqual([doLicznika(k).raport.dopisane,powrot({paczka:s.eksportuj(T).paczka,katalog:k,zegar:()=>T}).raport.dopisane.training_logs],[0,0])
 })
 
