@@ -436,13 +436,15 @@ test('sąsiedni dzień: wieczorny bieg wpisany następnego dnia rano czeka na sw
   zgodne(k)
 })
 
-test('bliźniaki: jeden wpis z ręki pasuje do dwóch równych biegów, a drugi z nich ma swój wpis dopiero pod następnym dniem',{skip:pomin},async t=>{
+// Wieczorny bieg pasuje do daty następnego dnia, bo kto kończy przed północą, siada do wpisu już po niej. Raz sam zahacza o północ, raz nie.
+for(const [nazwa,wieczorem] of [['bieg kończy się po północy',D+22*H+30*MIN],['bieg kończy się przed północą',D+21*H+30*MIN]])
+test('bliźniaki: jeden wpis z ręki pasuje do dwóch równych biegów, a drugi z nich ma swój wpis dopiero pod następnym dniem, '+nazwa,{skip:pomin},async t=>{
   czysto(t)
   const k=await przejscie(),przed=wklad(),nowe=async()=>(await pytania(k)).filter(p=>p.dzien>='2026-12-20').map(p=>p.zapisy.map(z=>z.klucz))
-  await osoba(k,'ala',({telefon})=>{telefon('przez-polnoc',D+22*H+30*MIN,10100,3400);telefon('nazajutrz',D+DOBA+17*H,10000,3300)})
-  const [z1,z2]=[['z1',10,null,D+DOBA+12*H],['z2',10,'55:10',D+2*DOBA+8*H]].map(([,km,czas,start])=>'stary/'+stary({km,czas,start}))
+  await osoba(k,'ala',({telefon})=>{telefon('wieczorem',wieczorem,10100,3400);telefon('nazajutrz',D+DOBA+17*H,10000,3300)})
+  const [z1,z2]=[[10,null,D+DOBA+12*H],[10,'55:10',D+2*DOBA+8*H]].map(([km,czas,start])=>'stary/'+stary({km,czas,start}))
   await dogrywka(k)
-  assert.deepEqual(await nowe(),[['bieg/telefon/przez-polnoc',z1,'bieg/telefon/nazajutrz']])
+  assert.deepEqual(await nowe(),[['bieg/telefon/wieczorem',z1,'bieg/telefon/nazajutrz']])
   await odpowiedz(k,z=>z.klucz!==z1)
   // Wpis z1 dostał parę, ale nie wiadomo na pewno którą. Dopóki drugi bieg ma otwarte pytanie, licznik nie dopisuje żadnego.
   const {raport}=doLicznika(k)
