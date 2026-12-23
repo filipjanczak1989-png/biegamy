@@ -13,6 +13,8 @@ function wiersz(t,opis,kolor=''){
 }
 function widok(s){
   rev=s.rev
+  $('atleta2').textContent=s.atleta2.dziala?'Wróć do Real Athlete II ↗':'Uruchom Real Athlete II ↗'
+  $('info-atleta2').textContent='Testy na danych syntetycznych · bez zegarka · '+s.atleta2.sha.slice(0,8)
   $('atleta').textContent=s.atleta.dziala?'Wróć do Real Athlete ↗':'Uruchom Real Athlete ↗'
   $('info-atleta').textContent='Testy na danych syntetycznych · '+s.atleta.sha.slice(0,8)+(s.atleta.dziala?(s.atleta.zegarek?' · symulator zegarka':' · bez symulatora zegarka'):'')
   $('rc2').textContent=s.rc2.dziala?'Wróć do RC2 ↗':'Uruchom RC2 ↗'

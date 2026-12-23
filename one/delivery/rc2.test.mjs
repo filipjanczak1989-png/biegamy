@@ -5,16 +5,16 @@ import {tmpdir} from 'node:os'
 import {mkdtempSync,writeFileSync} from 'node:fs'
 import {setTimeout as wait} from 'node:timers/promises'
 import {centrum} from './centrum.mjs'
-import {laboratorium,sprawdz,sha,atletaSha} from './rc2.mjs'
+import {laboratorium,sprawdz,sha,atletaSha,atleta2Sha} from './rc2.mjs'
 test('RC2 • tylko czysta nominacja',async()=>{
   await assert.rejects(sprawdz(process.cwd()))
   await sprawdz()
 })
-for(const wersja of ['rc2','atleta'])test(wersja+' • Centrum, autoryzacja jednorazowa i konteksty konta demo',{timeout:90000},async t=>{
+for(const wersja of ['rc2','atleta','atleta2'])test(wersja+' • Centrum, autoryzacja jednorazowa i konteksty konta demo',{timeout:90000},async t=>{
   const profil=mkdtempSync(join(tmpdir(),'one-rc2-'))
   console.log(profil)
-  const lab=laboratorium(profil,true,wersja==='atleta')
-  const c=await centrum(wersja==='rc2'?{profil,lab}:{profil,atleta:lab})
+  const lab=laboratorium(profil,true,wersja==='atleta2'?wersja:wersja==='atleta')
+  const c=await centrum(wersja==='rc2'?{profil,lab}:{profil,[wersja]:lab})
   t.after(()=>c.zamknij())
   const html=await (await fetch(c.adres)).text()
   assert.ok(html.includes('id="'+wersja+'"'))
@@ -23,14 +23,20 @@ for(const wersja of ['rc2','atleta'])test(wersja+' • Centrum, autoryzacja jedn
     return fetch(c.adres+'/'+wersja,{method:'POST',headers:{Origin:origin,'X-Centrum':token,'X-Rev':'0'}})
   }
   assert.equal((await start('https://example.invalid')).status,403)
+  for(const [kod,t,rev] of [[403,'zly','0'],[409,token,'1']]){
+    const odp=await fetch(c.adres+'/'+wersja,{method:'POST',headers:{Origin:c.adres,'X-Centrum':t,'X-Rev':rev}})
+    assert.equal(odp.status,kod)
+    assert.equal(lab.dziala(),false)
+  }
   const r=await start(c.adres)
   assert.equal(r.status,200)
   const okno=await lab.otworz()
   const {cdp,js}=okno
   t.after(()=>cdp('Browser.close',{},null))
   const s=await r.json()
-  assert.equal(s[wersja].sha,wersja==='atleta'?atletaSha:sha)
+  assert.equal(s[wersja].sha,wersja==='atleta2'?atleta2Sha:wersja==='atleta'?atletaSha:sha)
   assert.ok(s[wersja].dziala)
+  for(const id of ['rc2','atleta','atleta2'])if(id!==wersja)assert.equal(s[id].dziala,false)
   assert.equal(await lab.otworz(),okno)
   for(const [i,nazwa] of ['Trener','Właściciel','Zawodnik'].entries()){
     if(i)await js("(()=>{const e=document.querySelector('header select');e.selectedIndex="+i+";e.dispatchEvent(new Event('change'))})()")
