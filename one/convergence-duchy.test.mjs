@@ -426,7 +426,7 @@ test('wycofanie aktualizacji: konto usunięte po aktualizacji nie wraca z danymi
   // Nowe wydanie zmieniło budowę jednej z baz, więc stary kod musi dostać dane z kopii.
   new DatabaseSync(x.pliki.heritage).exec('PRAGMA user_version=77')
   const usluga={stop(){},start(){},stan:async()=>({commit:sha,stan:'ok'})}
-  const w=await cofnij({baza,sha,bazy:s.katalog,kopie,usluga,kopia:przed.katalog})
+  const w=await cofnij({baza,sha,bazy:s.katalog,kopie,usluga,kopia:przed.katalog,zDanymi:true})
   assert.deepEqual([w.wynik,w.bazy.zmienione],['cofniete',['heritage']])
   assert.deepEqual([stan(s.katalog),wKwarantannie(s.katalog),pozostalosci(plikiW(s.katalog),A)],['usuniete',null,[]])
   assert.ok(!slad(bajty(join(s.katalog,'genesis.sqlite','..'))).length)

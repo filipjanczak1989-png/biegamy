@@ -6,7 +6,8 @@ import {glowa,obejmuje} from './usuniecia.mjs'
 // Nadzór: jedna odpowiedź na pytanie, czy One działa i czy da się go odtworzyć. Na zewnątrz wychodzi tylko
 // słowo stanu. Szczegóły są dostępne wyłącznie na tym komputerze i nigdy nie zawierają danych osób.
 const H=3600000
-export function nadzor({zegar=Date.now,commit,katalog,kopie,zalegle,klucze,dziennik,zegarek=null,lustro=null,rejestr=null,zdjecia=()=>null,progi={}}){
+export const NIEZNANE='mapa danych nie zna: '
+export function nadzor({zegar=Date.now,commit,katalog,kopie,zalegle,klucze,dziennik,mapa=()=>[],zegarek=null,lustro=null,rejestr=null,zdjecia=()=>null,progi={}}){
   const p={kopia:8*H,klucze:H,miejsce:0.1,opoznienie:500,odwolania:5,swiadek:H/2,lustro:26*H,...progi}
   const petla=monitorEventLoopDelay({resolution:20})
   petla.enable()
@@ -17,6 +18,8 @@ export function nadzor({zegar=Date.now,commit,katalog,kopie,zalegle,klucze,dzien
     const teraz=zegar(),uwagi=[],pytaj=(nazwa,fn)=>{try{const w=fn();if(w)uwagi.push(w)}catch{uwagi.push(nazwa+': nie da się sprawdzić')}}
     const s={commit,od,uwagi}
     pytaj('bazy',()=>{s.dziennik=dziennik();return null})
+    // Nazwy tabel, nigdy ich treść. Danych, o których nikt nie zdecydował, One nie wyda ani nie usunie, więc człowiek ma o tym wiedzieć.
+    pytaj('mapa danych',()=>{const n=mapa();return n.length?NIEZNANE+n.join(', '):null})
     pytaj('kopia',()=>{
       const k=kopie()
       s.kopia={ostatnia:k.ostatnia,wynik:k.wynik,nieoczyszczone:k.nieoczyszczone}

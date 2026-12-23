@@ -187,11 +187,16 @@ export async function wdrozenie(s,sha,o={}){
   return w
 }
 // Powrót do poprzedniego wydania: ostatnia kopia zrobiona tuż przed aktualizacją mówi, jakie to było wydanie.
-export async function powrot(s,o={}){
+// zDanymi: zgoda na oddanie danych z chwili aktualizacji, gdy nowe wydanie zmieniło bazy.
+export async function powrot(s,{zDanymi=false,...o}={}){
   const x=usluga(s,o),teraz=biezace(x.g.baza)
   const kopia=spisKopii(x.g.kopie).findLast(k=>{const w=sprawdzKopie(k.katalog,{klucz:x.klucz});return w.ok&&w.manifest.powod==='przed-aktualizacja'&&w.manifest.commit!==teraz})
   if(!kopia)throw Error('Nie ma kopii sprzed aktualizacji. Nie wiem, do czego wracać.')
-  return cofnij({baza:x.g.baza,sha:sprawdzKopie(kopia.katalog,{klucz:x.klucz}).manifest.commit,bazy:x.g.bazy,kopie:x.g.kopie,usluga:x.usluga,kopia:kopia.katalog,klucz:x.klucz})
+  return cofnij({baza:x.g.baza,sha:sprawdzKopie(kopia.katalog,{klucz:x.klucz}).manifest.commit,bazy:x.g.bazy,kopie:x.g.kopie,usluga:x.usluga,kopia:kopia.katalog,zDanymi,probaNaKopii:x.probaNaKopii,klucz:x.klucz,pisz:o.pisz})
+}
+export function oPowrocie(w){
+  if(w.wynik==='zgoda')return 'To wydanie zmieniło budowę baz, więc poprzednie potrzebuje danych z chwili aktualizacji: '+new Date(w.daneZ).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw',dateStyle:'long',timeStyle:'short'})+'. Późniejsze zapisy znikną z aplikacji i zostaną odłożone na serwerze. Nic się jeszcze nie zmieniło. Jeśli tak ma być, dopisz na końcu polecenia: z-danymi. Bez utraty zapisów: poprawka i biegamy-one wydaj.'
+  return w.uwaga?'Poprzednie wydanie działa, ale nie zna wszystkich pól w bazach. Do następnej aktualizacji pobranie danych i usunięcie konta czekają. '+w.uwaga:null
 }
 // Zostaje wydanie działające, poprzednie i jedno najnowsze zapasowe.
 function posprzatajWydania(baza,poprzednie){
@@ -203,9 +208,14 @@ function posprzatajWydania(baza,poprzednie){
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const [co,s,...a]=process.argv.slice(2)
   if(!Object.hasOwn(SRODOWISKA,s??''))throw Error('Środowisko to test albo beta')
-  const wynik=x=>console.log(JSON.stringify(x,null,1)),zla=w=>{if(['odrzucone','wycofane','nieudane','czeka'].includes(w.wynik))process.exitCode=1;return w}
+  const wynik=x=>console.log(JSON.stringify(x,null,1)),zla=w=>{if(['odrzucone','wycofane','nieudane','czeka','zgoda'].includes(w.wynik))process.exitCode=1;return w}
   if(co==='wdroz')wynik(zla(await wdrozenie(s,a[0],{pisz:x=>console.error(x)})))
-  else if(co==='cofnij')wynik(zla(await powrot(s)))
+  else if(co==='cofnij'){
+    if(a[0]&&a[0]!=='z-danymi')throw Error('Po nazwie środowiska może stać tylko: z-danymi')
+    const w=zla(await powrot(s,{zDanymi:a[0]==='z-danymi',pisz:x=>console.error(x)})),t=oPowrocie(w)
+    wynik(w)
+    if(t)console.error(t)
+  }
   else if(co==='kopia')wynik((await usluga(s).usluga.kopia()).nazwa)
   else if(co==='konfiguruj'){
     const [domena,logowanie]=a

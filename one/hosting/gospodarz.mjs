@@ -97,6 +97,8 @@ export async function gospodarz({tryb,beta=tryb==='proba'?null:tryb==='beta'?'Za
     pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{zegar,miejsca,dostawcy:[dostawcaBiegaMy({wydawca,zrodlo,pytaj,zegar,laboratorium,kluczPubliczny,zmianaHasla,noweKonto})]})})
   const http=serwer(zapis,serie,undefined,undefined,klub(pliki.klub,{dopuszczona:k=>decyzjaImportu(g,k,fit).ok,
     ...(zegarek?{zegarek:h=>straznik=zegarekIntervals(zegarek,{laboratorium,zegar,zglos:powod=>log('zegarek',{powod})})(h)}:{})}),null,heritage,wspolna)
+  // Budowa baz zmienia się tylko przy starcie. Wydanie, którego mapa ich nie zna, odpada już przy próbie na kopii.
+  const nieznane=osobowe.nieznane()
   // Kopia zrobiona z zewnątrz w trakcie usuwania albo czyszczenie przerwane wyłączeniem serwera.
   function nadrob(){if(!wKolejce&&trzebaOczyscic({cel:kopie,rejestr:czytajRejestr(kopie,{klucz}),klucz}))void oczysc()}
   function kopia(powod='plan'){
@@ -139,7 +141,7 @@ export async function gospodarz({tryb,beta=tryb==='proba'?null:tryb==='beta'?'Za
   const sprawdzDekoder=()=>execFile('python3',['-I','-c','import PIL.Image'],{timeout:20000},e=>{zdjecia=!e})
   sprawdzDekoder()
   const zegarDekodera=setInterval(sprawdzDekoder,coKopia)
-  const straz=nadzor({zegar,zdjecia:()=>zdjecia,commit,katalog,progi,kopie:()=>stan,zalegle:osobowe.zalegle,klucze:(pytaj??zrodlo).stan,dziennik:()=>g.stan().nr,zegarek:straznik?.zaleglosci,
+  const straz=nadzor({zegar,zdjecia:()=>zdjecia,commit,katalog,progi,kopie:()=>stan,zalegle:osobowe.zalegle,klucze:(pytaj??zrodlo).stan,dziennik:()=>g.stan().nr,mapa:()=>nieznane,zegarek:straznik?.zaleglosci,
     ...(lustro?{lustro:()=>stanLustra(lustro),rejestr:()=>({lista:czytajRejestr(kopie,{klucz}),zapisano:zapisanoRejestr(kopie)})}:{})})
   const slucha=(s,p)=>new Promise((ok,nie)=>{s.once('error',nie);s.listen(p,'127.0.0.1',ok)})
   await slucha(http,port)

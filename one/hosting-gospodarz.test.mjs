@@ -15,6 +15,7 @@ import {SYSTEM} from './genesis/genesis.mjs'
 import {gospodarz,BETA_DOZWOLONA} from './hosting/gospodarz.mjs'
 import {trybFit} from './hosting/decyzje.mjs'
 import {biezace,cofnij,wdroz} from './hosting/wydania.mjs'
+import {oPowrocie} from './hosting/vps/obsluga.mjs'
 import {czytajRejestr,plikiW,sprawdzKopie,spisKopii,zapiszRejestr} from './hosting/kopie.mjs'
 import {nadzor} from './hosting/nadzor.mjs'
 import {dopisz,dzien,glowa,odcisk,pusty} from './hosting/usuniecia.mjs'
@@ -420,17 +421,19 @@ test('nadzór: druga lokalizacja i świadek usunięć mają swoje terminy',t=>{
 
 // Wydania próbne to cienkie katalogi, które uruchamiają prawdziwego gospodarza z tego repozytorium.
 const A='a'.repeat(40),B='b'.repeat(40),C='c'.repeat(40),D='d'.repeat(40)
+const sqlite=(plik,zmiana)=>`{const {DatabaseSync}=await import('node:sqlite');const db=new DatabaseSync(k.katalog+'/${plik}.sqlite');db.exec(${JSON.stringify(zmiana)});db.close()}`
 async function hosting(t){
   const {dir,bazy,kopie}=katalogi(t),w=wydawcaProbny(osoby),adres=await w.start()
   t.after(()=>w.zamknij())
   const modul=pathToFileURL(join(import.meta.dirname,'hosting','gospodarz.mjs')).href
-  const wydanie=(sha,przed='')=>{
+  const wydanie=(sha,przed='',po='')=>{
     const d=join(dir,'wydania',sha)
     mkdirSync(d,{recursive:true})
     writeFileSync(join(d,'start.mjs'),`import {gospodarz} from ${JSON.stringify(modul)}
 const k=JSON.parse(process.argv[2])
 ${przed}
 const u=await gospodarz({...k,commit:${JSON.stringify(sha)},pisz(){}})
+${po}
 console.log(JSON.stringify({port:u.port,zdrowie:u.zdrowie}))
 process.once('SIGTERM',()=>u.stop().then(()=>process.exit(0)))
 process.on('message',()=>process.send(u.kopia('na-zadanie')))`)
@@ -491,4 +494,44 @@ test('aktualizacja: próba na kopii, kopia przed zmianą, wycofanie samym przeł
   assert.deepEqual([d.wynik,d.dziala,d.bazy.zmienione,biezace(h.dir),(await h.stan()).commit,h.nazwa()],['wycofane',A,['genesis'],A,A,['Wiola']])
   assert.ok(existsSync(join(h.kopie,d.bazy.odlozone,'genesis.sqlite'))&&d.bazy.brakZapisowOd>0)
   assert.deepEqual((await h.stan()).stan,'ok')
+})
+
+test('powrót po zmianie budowy baz: najpierw pytanie o zapisy i próba starego wydania, dopiero potem zatrzymanie',async t=>{
+  const h=await hosting(t),wersja=()=>{const db=new DatabaseSync(plikiW(h.bazy).serie,{readOnly:true});try{return db.prepare('PRAGMA user_version').get().user_version}finally{db.close()}}
+  h.wydanie(A)
+  // B działa i zmienia wersję jednej z baz. A takiej już nie otworzy.
+  h.wydanie(B,'',sqlite('serie','PRAGMA user_version=77'))
+  assert.equal((await wdroz({...h.o,sha:A})).wynik,'wdrozone')
+  const w=await wdroz({...h.o,sha:B}),kopia=join(h.kopie,w.kopia),przed=wersja()
+  assert.equal(await h.zaloz(),200)
+  assert.deepEqual([w.wynik,przed,h.nazwa()],['wdrozone',77,['Wiola']])
+  const {od}=await h.stan(),pytanie=await cofnij({...h.o,sha:A,kopia})
+  assert.deepEqual([pytanie.wynik,pytanie.dziala,pytanie.zmienione,pytanie.daneZ],['zgoda',B,['serie'],sprawdzKopie(kopia).manifest.czas])
+  assert.match(oPowrocie(pytanie),/Późniejsze zapisy znikną z aplikacji[\s\S]*Nic się jeszcze nie zmieniło[\s\S]*z-danymi/)
+  // Zgoda jest, ale stare wydanie nie wstaje na swojej kopii: B pracuje dalej, nikt nie zauważa przerwy.
+  h.wydanie(A,"throw Error('uszkodzone na dysku')")
+  assert.deepEqual(await cofnij({...h.o,sha:A,kopia,zDanymi:true}),{wynik:'odrzucone',dziala:B,powod:'poprzednie wydanie nie uruchomiło się na kopii danych'})
+  assert.deepEqual([(await h.stan()).od,wersja(),h.nazwa()],[od,77,['Wiola']])
+  h.wydanie(A)
+  const c=await cofnij({...h.o,sha:A,kopia,zDanymi:true})
+  assert.deepEqual([c.wynik,c.bazy.zmienione,(await h.stan()).commit,wersja()!==77,h.nazwa()],['cofniete',['serie'],A,true,[]])
+  assert.ok(existsSync(join(h.kopie,c.bazy.odlozone,'genesis.sqlite')),'zapisy z czasu po aktualizacji leżą obok')
+  assert.equal(oPowrocie(c),null)
+})
+
+test('wydanie, którego mapa danych nie zna baz, odpada przy próbie, a powrót na takie bazy mówi, co czeka',async t=>{
+  const h=await hosting(t),obca=sqlite('klub',"ALTER TABLE zdarzenia ADD COLUMN tajne TEXT")
+  h.wydanie(A)
+  h.wydanie(B,'',obca)
+  h.wydanie(C,obca)
+  assert.equal((await wdroz({...h.o,sha:A})).wynik,'wdrozone')
+  // C dodaje kolumnę, o której nikt nie zdecydował. Pobranie i usunięcie danych przestałyby działać, więc nie wchodzi.
+  assert.deepEqual([(await wdroz({...h.o,sha:C})).wynik,(await h.stan()).commit],['odrzucone',A])
+  // B dodaje ją już po starcie, więc sam o niej nie wie. Dla A to kolumna z przyszłości: wersja baz się nie zmieniła, zapisy zostają.
+  const w=await wdroz({...h.o,sha:B})
+  assert.equal(await h.zaloz(),200)
+  const c=await cofnij({...h.o,sha:A,kopia:join(h.kopie,w.kopia)})
+  assert.deepEqual([c.wynik,c.bazy,c.uwaga,h.nazwa()],['cofniete','bez zmian','mapa danych nie zna: klub.zdarzenia: inne kolumny niż w mapie danych',['Wiola']])
+  assert.match(oPowrocie(c),/Do następnej aktualizacji pobranie danych i usunięcie konta czekają/)
+  assert.deepEqual([(await h.stan()).stan,(await h.stan()).uwagi],['uwaga',[c.uwaga]])
 })

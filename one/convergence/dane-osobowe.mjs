@@ -16,14 +16,20 @@ function otworz(plik,{zapis=false}={}){
 const tabele=db=>db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%' ORDER BY name").all().map(t=>t.name)
 const kolumny=(db,t)=>db.prepare('SELECT name FROM pragma_table_xinfo(?)').all(t).map(c=>c.name).join()
 // Nieznana tabela lub kolumna to dane, o których nikt nie zdecydował. Wtedy nie udajemy, że wszystko usunięto.
-export function rozbieznosci(db,nazwa){
+// starsza: kopia z wcześniejszego wydania może nie mieć kolumn dodanych później. Danych w nich też nie ma.
+export function rozbieznosci(db,nazwa,{starsza=false}={}){
   const wynik=[]
   for(const t of tabele(db)){
-    const m=Object.hasOwn(MAPA[nazwa],t)?MAPA[nazwa][t]:null
+    const m=Object.hasOwn(MAPA[nazwa],t)?MAPA[nazwa][t]:null,sa=kolumny(db,t),jest=new Set(sa.split(','))
     if(!m)wynik.push(nazwa+'.'+t+': tabela spoza mapy danych')
-    else if(kolumny(db,t)!==m.kolumny)wynik.push(nazwa+'.'+t+': inne kolumny niż w mapie danych')
+    else if(sa!==(starsza?m.kolumny.split(',').filter(k=>jest.has(k)).join():m.kolumny))wynik.push(nazwa+'.'+t+': inne kolumny niż w mapie danych')
   }
   return wynik
+}
+// Warunek z mapy zna wszystkie dzisiejsze kolumny. Brakującą czytamy jako NULL, czyli tak, jak wyglądałaby po aktualizacji bazy.
+function usunWiersze(db,t,m){
+  const jest=new Set(kolumny(db,t).split(',')),brak=m.kolumny.split(',').filter(k=>!jest.has(k)),T=bezpieczna(t)
+  return 'DELETE FROM '+T+' WHERE '+(brak.length?'rowid IN (SELECT _wiersz FROM (SELECT rowid AS _wiersz,*,'+brak.map(k=>'NULL AS '+bezpieczna(k)).join()+' FROM '+T+') AS '+T+' WHERE '+m.usun+')':m.usun)
 }
 const poKolei=(db,nazwa)=>{const jest=new Set(tabele(db));return Object.entries(MAPA[nazwa]).filter(([t])=>jest.has(t))}
 // Numery profili osoby. Leżą w pliku heritage, w tabeli One.
@@ -62,12 +68,12 @@ export function wyczyscPliki(pliki,konto){
   for(const nazwa of PLIKI){
     const db=otworz(pliki[nazwa],{zapis:true})
     try{
-      const nieznane=rozbieznosci(db,nazwa)
+      const nieznane=rozbieznosci(db,nazwa,{starsza:true})
       wymagaj(!nieznane.length,503,'Mapa danych nie zna: '+nieznane.join(', '))
       db.exec('BEGIN IMMEDIATE')
       try{
         for(const [t,m] of poKolei(db,nazwa)){
-          if(m.usun)wiersze+=Number(db.prepare('DELETE FROM '+bezpieczna(t)+' WHERE '+m.usun).run(dla(m.usun,parametry)).changes)
+          if(m.usun)wiersze+=Number(db.prepare(usunWiersze(db,t,m)).run(dla(m.usun,parametry)).changes)
           if(m.zamien)db.prepare(m.zamien).run(dla(m.zamien,parametry))
           if(m.dokument){
             const w=db.prepare('SELECT nr,dane FROM migawka WHERE id=1').get()
@@ -162,6 +168,8 @@ export function daneOsobowe(g,{pliki,zegar=Date.now,przedUsunieciem=()=>{},zarej
       return gotowe
     },
     gotowe:konto=>g.usuniete(konto)&&!g.doWyczyszczenia(SYSTEM,{mapa:WERSJA_MAPY}).includes(konto),
-    zalegle:()=>g.doWyczyszczenia(SYSTEM,{mapa:WERSJA_MAPY}).length
+    zalegle:()=>g.doWyczyszczenia(SYSTEM,{mapa:WERSJA_MAPY}).length,
+    // Czego mapa nie zna w bazach, które właśnie otworzyło to wydanie. Przy takiej bazie pobranie i usunięcie danych odpowiedzą odmową.
+    nieznane:()=>PLIKI.flatMap(n=>{const db=otworz(pliki[n]);try{return rozbieznosci(db,n)}finally{db.close()}})
   }
 }

@@ -156,6 +156,42 @@ test('usunięte konto znika z zachowanych kopii, a kopia spoza zasięgu dostaje 
   assert.equal(oczyscKopie({cel,konta:[ELA]}).bledy.length,1)
 })
 
+test('kopia z wcześniejszego wydania: usunięte konto znika, a baza zostaje w budowie, którą to wydanie otworzy',async t=>{
+  const x=await swiat(t),{cel,pliki}=x
+  await usun(x,'ela')
+  await x.s.stop()
+  const sql=(p,...z)=>{const db=new DatabaseSync(p);try{for(const q of z)db.exec(q)}finally{db.close()}}
+  const budowa=k=>{const p=plikiW(k),z=(b,q)=>{const db=new DatabaseSync(b,{readOnly:true});try{return Object.values(db.prepare(q).get())[0]}finally{db.close()}}
+    return [z(p.genesis,'PRAGMA user_version'),z(p.genesis,"SELECT count(*) FROM sqlite_master WHERE name='g_dokumenty'"),z(p.klub,"SELECT group_concat(name) FROM pragma_table_xinfo('zdarzenia')")]}
+  const wiersze=k=>{const db=new DatabaseSync(plikiW(k).klub,{readOnly:true});try{return db.prepare('SELECT konto FROM zdarzenia ORDER BY konto').all().map(r=>r.konto===ANIA?'Ania':'Wiola')}finally{db.close()}}
+  // Tak wyglądały bazy przed regulaminem i przed własnymi słowami w rozmowie z trenerem.
+  const STARA=[6,0,'nr,org,konto,rodzaj,data,autor,klucz,wartosc']
+  sql(pliki.genesis,'DROP TABLE g_dokumenty; PRAGMA user_version=6')
+  sql(pliki.klub,'ALTER TABLE zdarzenia DROP COLUMN watek; ALTER TABLE zdarzenia DROP COLUMN tresc',
+    `INSERT INTO zdarzenia(org,konto,rodzaj,data,autor,klucz,wartosc) VALUES('las','${ANIA}','posilek','2026-12-20','zawodnik','obiad',700),('las','kwwwwwwwwwww2','posilek','2026-12-20','zawodnik','obiad',800)`)
+  const {katalog}=zrobKopie({pliki,cel,commit:'stare'}),daleka=join(cel,'daleko'),obca=join(cel,'obca')
+  cpSync(katalog,daleka,{recursive:true})
+  assert.deepEqual(budowa(katalog),STARA)
+  assert.deepEqual(wiersze(katalog),['Ania','Wiola'])
+  assert.deepEqual(oczyscKopie({cel,konta:[ANIA]}),{oczyszczone:1,bez:0,bledy:[]})
+  const [k]=spisKopii(cel)
+  assert.deepEqual([budowa(k.katalog),wiersze(k.katalog),sprawdzKopie(k.katalog).manifest.commit],[STARA,['Wiola'],'stare'])
+  for(const co of ['Ania Znikająca','Profil ania','Wpis ania'])assert.ok(!wszystko(k.katalog).includes(co),co)
+  // Odtworzenie oddaje tę samą budowę. Dopiero wydanie, które na niej wstanie, podnosi ją po swojemu.
+  zapiszRejestr(cel,[{konto:ANIA,czas:Date.now()}])
+  const nowy=join(cel,'nowy'),rejestr=czytajRejestr(cel)
+  assert.equal(odtworz({kopia:daleka,cel:nowy,rejestr,dowod:glowa(rejestr)}).ponowioneUsuniecia,1)
+  assert.deepEqual([budowa(nowy),wiersze(nowy)],[STARA,['Wiola']])
+  const g=genesis(plikiW(nowy).genesis)
+  assert.deepEqual([g.kontekst(ANIA).stan,g.sprawdz().ok],['usuniete',true])
+  g.zamknij()
+  assert.deepEqual(budowa(nowy).slice(0,2),[7,1])
+  // Kolumna, o której nikt nie zdecydował, to co innego niż kolumna, której jeszcze nie było.
+  sql(pliki.klub,'ALTER TABLE zdarzenia ADD COLUMN tajne TEXT')
+  zrobKopie({pliki,cel:obca,commit:'obce'})
+  assert.match(oczyscKopie({cel:obca,konta:[ANIA]}).bledy.join(),/klub\.zdarzenia: inne kolumny/)
+})
+
 test('rotacja: gęsto przez dwie doby, potem raz na dobę, ostatnia sprawna kopia zostaje zawsze',async t=>{
   const x=await swiat(t),t0=Date.UTC(2027,0,20,12),h=3600000
   for(const wiek of [1,30,60,63,80,24*13,24*15,24*40])zrobKopie({pliki:x.pliki,cel:x.cel,zegar:()=>t0-wiek*h})

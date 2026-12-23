@@ -81,7 +81,15 @@ g(robota,'checkout','-q','--detach',dobre)
 writeFileSync(join(robota,'one/hosting/start.mjs'),"throw Error('zepsute wydanie')\n")
 g(robota,'commit','-qam','zepsute')
 const zepsute=g(robota,'rev-parse','HEAD')
-g(robota,'push','-q','origin',zepsute+':refs/heads/wydania')
+const zmien=(plik,...pary)=>{let t=readFileSync(join(robota,plik),'utf8');for(const [a,b] of pary){assert.match(t,a);t=t.replace(a,b)}writeFileSync(join(robota,plik),t)}
+// Wydanie z przyszłości: Genesis ma następną wersję i nową tabelę, a dziennik nową kolumnę. Dzisiejszy kod takich baz nie otworzy.
+g(robota,'checkout','-q',dobre,'--','one/hosting/start.mjs')
+zmien('one/genesis/genesis.mjs',[/(\bWERSJA=)(\d+)/,(_,a,n)=>a+(Number(n)+1)],[/,WERSJA\]\.includes\(wersja\)/,',WERSJA-1,WERSJA].includes(wersja)'],[/PRAGMA application_id=\$\{ID_BAZY\}; PRAGMA user_version/,'CREATE TABLE IF NOT EXISTS g_jutro(konto TEXT PRIMARY KEY) STRICT; $&'])
+zmien('one/klub.mjs',[/if\(!pola\.includes\('watek'\)\)[^\n]+/,"$&\n      if(!pola.includes('jutro'))db.exec('ALTER TABLE zdarzenia ADD COLUMN jutro TEXT')"])
+zmien('one/convergence/mapa-danych.mjs',[/(WERSJA_MAPY=)(\d+)/,(_,a,n)=>a+(Number(n)+1)],[/wartosc,tresc,watek'/,"wartosc,tresc,watek,jutro'"])
+g(robota,'commit','-qam','inna budowa baz')
+const nowsze=g(robota,'rev-parse','HEAD')
+g(robota,'push','-q','origin',nowsze+':refs/heads/wydania')
 const obce=g(zrodlo,'commit-tree',drzewo,'-m','spoza gałęzi')
 g(zrodlo,'update-ref','refs/heads/obca',obce)
 
@@ -119,7 +127,7 @@ const wTerminalu=(rozmowa,korzen,...a)=>uruchom(join(korzen,'usr/local/sbin/bieg
 const baza=['--srodowisko','test','--domena','test.one.example.com','--email','filip@example.com','--wydanie',HEAD]
 const tryb=p=>(statSync(join(K,p)).mode&0o777).toString(8),czytaj=p=>readFileSync(join(K,p),'utf8'),konf=()=>JSON.parse(czytaj('etc/biegamy-one/test/konfiguracja.json'))
 const odcisk=(...kat)=>createHash('sha256').update(kat.flatMap(k=>readdirSync(join(K,k),{recursive:true,withFileTypes:true}).filter(f=>f.isFile()).map(f=>join(f.parentPath,f.name)).sort().map(p=>p+readFileSync(p).toString('base64'))).join()).digest('hex')
-const osoba={email:'ania@example.test',haslo:'haslo-proby-1',nazwa:'Ania Próbna',rola:'zawodnik'},druga={email:'basia@example.test',haslo:'haslo-proby-2',nazwa:'Basia Zostaje',rola:'zawodnik'},ala={id:uid(100000+OSOBY.ala),email:'ala@example.test',haslo:'haslo-proby-3',nazwa:'Ala z BiegaMy.run',rola:'zawodnik'},wydawca=wydawcaProbny([osoba,druga,ala]),adres=await wydawca.start()
+const osoba={email:'ania@example.test',haslo:'haslo-proby-1',nazwa:'Ania Próbna',rola:'zawodnik'},druga={email:'basia@example.test',haslo:'haslo-proby-2',nazwa:'Basia Zostaje',rola:'zawodnik'},ala={id:uid(100000+OSOBY.ala),email:'ala@example.test',haslo:'haslo-proby-3',nazwa:'Ala z BiegaMy.run',rola:'zawodnik'},trzecia={email:'celina@example.test',haslo:'haslo-proby-4',nazwa:'Celina Odchodzi',rola:'zawodnik'},wydawca=wydawcaProbny([osoba,druga,ala,trzecia]),adres=await wydawca.start()
 const uruchomSystemctl=(co,u,korzen=K)=>spawnSync('bash',[join(stub,'systemctl'),co,u],{env:{...srod,KORZEN:korzen}})
 let kod=1
 try{
@@ -207,6 +215,26 @@ try{
     assert.match(await one('cofnij','test'),/"wynik": "cofniete"/)
     assert.equal(await wydanie(),HEAD)
   })
+  await krok('Wydanie, które zmienia budowę baz: usunięte konto znika ze starszych kopii, a powrót najpierw mówi, co zabierze',async()=>{
+    const [kodZ]=[...(await one('zapros','test','1')).matchAll(/#zaproszenie=([a-z2-9-]{19})$/gm)].map(x=>x[1])
+    const zaloguj=async o=>wejscie({typ:'zaloguj',dostawca:'biegamy',dowod:await dowod(o)}),kopie=join(K,'var/lib/biegamy-one/test/kopie')
+    assert.equal((await wejscie({typ:'zarejestruj',dostawca:'biegamy',dowod:await dowod(trzecia),nazwa:trzecia.nazwa,kod:kodZ})).s,200)
+    const zCelina=()=>readdirSync(kopie).filter(n=>n.startsWith('kopia-')&&readFileSync(join(kopie,n,'genesis.sqlite')).includes(trzecia.nazwa)).length
+    await one('wydaj','test',nowsze)
+    assert.deepEqual([await wydanie(),zCelina()>0],[nowsze,true])
+    const {j:celina}=await zaloguj(trzecia)
+    assert.equal((await wejscie({typ:'usunKonto',zeton:celina.zeton,konto:celina.konto,dostawca:'biegamy',dowod:await dowod(trzecia),potwierdzenie:'USUŃ KONTO',klucz:'u'})).s,200)
+    for(let i=0;i<100&&(await nadzor()).kopia.nieoczyszczone;i++)await new Promise(r=>setTimeout(r,200))
+    assert.deepEqual([(await nadzor()).uwagi,zCelina()],[[],0])
+    assert.match(await nieOne('cofnij','test'),/"wynik": "zgoda"[\s\S]*Późniejsze zapisy znikną z aplikacji[\s\S]*z-danymi/)
+    assert.equal(await wydanie(),nowsze)
+    assert.match(await one('cofnij','test','z-danymi'),/"wynik": "cofniete"[\s\S]*"zmienione": \[\s*"genesis"\s*\]/)
+    assert.equal(await wydanie(),HEAD)
+    assert.deepEqual([(await zaloguj(trzecia)).s,(await zaloguj(druga)).s],[401,200])
+    await one('kopia','test')
+    await one('wyslij','test')
+    assert.equal(listy.at(-1).slice(0,2),'1:')
+  })
   await krok('Usługa, która żyje i nie odpowiada, startuje od nowa po trzech próbach',async()=>{
     const pid=()=>Number(czytaj('run/test.pid')),stary=pid()
     process.kill(stary,'SIGSTOP')
@@ -245,9 +273,9 @@ try{
     assert.equal(JSON.parse(await one('usun','test',nowa.konto)).zdarzenia,1)
     assert.equal((await wejscie({typ:'ja',zeton:nowa.zeton})).s,401)
     // Serwer zauważa polecenie z innego procesu najpóźniej po minucie, także bez ruchu.
-    for(let i=0;i<75&&(await nadzor()).lustro.usuniec!==1;i++)await new Promise(r=>setTimeout(r,1000))
+    for(let i=0;i<75&&(await nadzor()).lustro.usuniec!==2;i++)await new Promise(r=>setTimeout(r,1000))
     await one('wyslij','test')
-    assert.equal(listy.at(-1).slice(0,2),'1:')
+    assert.equal(listy.at(-1).slice(0,2),'2:')
   })
   await krok('Przejście: paczka ze starej bazy, wczytanie przy zatrzymanej usłudze, plik powrotu, hasła nigdzie nie ma',async()=>{
     const pg=staraBaza({teraz:Date.now()-86400000,zwyklych:0}),tajne='haslo-starej-bazy-'+Date.now(),kat=join(K,'var/lib/biegamy-one/test/przejscie')
@@ -322,8 +350,7 @@ try{
   })
   await krok('Zgoda to jeden commit: Beta rusza, wchodzi się z zaproszeniem i regulaminem, a lista gotowości się skraca',async()=>{
     // Dokładnie to, co ma zrobić prawdziwy commit: zamek i zatwierdzone teksty.
-    g(robota,'checkout','-q','--detach',zepsute);g(robota,'checkout','-q',dobre,'--','one/hosting/start.mjs')
-    const zmien=(plik,...pary)=>{let t=readFileSync(join(robota,plik),'utf8');for(const [a,b] of pary){assert.match(t,a);t=t.replace(a,b)}writeFileSync(join(robota,plik),t)}
+    g(robota,'checkout','-q',dobre,'--','one')
     zmien('one/hosting/decyzje.mjs',[/BETA_DOZWOLONA=false/,'BETA_DOZWOLONA=true'])
     const samZamek=(g(robota,'commit','-qam','sam zamek, bez dokumentów'),g(robota,'rev-parse','HEAD'))
     for(const d of ['REGULAMIN-BETY.md','POLITYKA-PRYWATNOSCI.md'])zmien('one/dokumenty/'+d,[/^> \*\*PROJEKT[^\n]*$/m,'> Obowiązuje od 2.01.2027.'],[/\[([^\]]+)\](?!\()/g,'uzupełnione'])

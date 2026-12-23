@@ -165,9 +165,23 @@ function duchy(plik,usuniete){
   })
 }
 const zRejestru=(r,klucz)=>{const znane=new Set(r.map(u=>u.odcisk));return id=>znane.has(odcisk(id,klucz))}
+const budowa=db=>({wersja:db.prepare('PRAGMA user_version').get().user_version,obiekty:db.prepare("SELECT type,name,sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY type,name").all().map(o=>({...o}))})
+// Kopia ma zostać kopią swojego wydania. Nowszy kod przy otwarciu podnosi bazę Genesis, a starszy już by jej nie otworzył, więc
+// powrót do niego by się nie udał. Cofamy tylko puste tabele, które doszły przy podniesieniu. Gdyby zmieniło się coś jeszcze, baza
+// zostaje podniesiona, a powrót zatrzyma próba na kopii.
+function oddajBudowe(plik,przed){
+  const db=new DatabaseSync(plik)
+  try{
+    const byly=new Set(przed.obiekty.map(o=>o.name)),nowe=budowa(db).obiekty.filter(o=>o.type==='table'&&!byly.has(o.name)).map(o=>'"'+o.name.replaceAll('"','""')+'"')
+    db.exec('PRAGMA secure_delete=ON; BEGIN IMMEDIATE')
+    if(nowe.every(t=>!db.prepare('SELECT 1 FROM '+t+' LIMIT 1').get()))for(const t of nowe)db.exec('DROP TABLE '+t)
+    db.exec('PRAGMA user_version='+przed.wersja)
+    db.exec(JSON.stringify(budowa(db))===JSON.stringify(przed)?'COMMIT':'ROLLBACK')
+  }finally{db.close()}
+}
 // Ponawia usunięcia na bazach, które ich nie znają (kopia sprzed usunięcia), i kończy czyszczenie przerwane w chwili kopii.
 function usunPonownie(pliki,usuniete,zegar){
-  const konta=duchy(pliki.genesis,usuniete),g=genesis(pliki.genesis,{zegar})
+  const konta=duchy(pliki.genesis,usuniete),przed=odczyt(pliki.genesis,budowa),g=genesis(pliki.genesis,{zegar})
   let ile=0
   try{
     for(const konto of konta)if(g.kontekst(konto).stan!=='usuniete')g.usunKonto(SYSTEM,{konto,powod:'odtworzenie-kopii'})
@@ -183,6 +197,7 @@ function usunPonownie(pliki,usuniete,zegar){
     const stan=g.sprawdz()
     wymagaj(stan.ok,500,'Po ponowieniu usunięć dziennik Genesis jest niespójny')
   }finally{g.zamknij()}
+  oddajBudowe(pliki.genesis,przed)
   if(ile){
     const db=new DatabaseSync(pliki.genesis)
     try{db.exec('PRAGMA secure_delete=ON; VACUUM')}finally{db.close()}

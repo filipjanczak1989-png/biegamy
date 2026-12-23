@@ -379,7 +379,7 @@ case $co in
   wydaj)
     srodowisko "${1:-}"; zbuduj "${2:-}"; obsluga wdroz "$S" "$2"
     cmp -s "$R$O/$S/biezace/one/hosting/vps/biegamy-one" "$0" || powiedz 'To wydanie ma nowszą obsługę serwera. Uruchom jeszcze raz instalator z tym samym numerem wydania.';;
-  cofnij) srodowisko "${1:-}"; obsluga cofnij "$S";;
+  cofnij) srodowisko "${1:-}"; obsluga cofnij "$S" ${2:+"$2"};;
   kopia) srodowisko "${1:-}"; obsluga kopia "$S";;
   druga-lokalizacja) srodowisko "${1:-}"; druga_lokalizacja;;
   wyslij) srodowisko "${1:-}"; systemctl start "biegamy-one-lustro@$S.service" && powiedz 'Wysłane.';;
@@ -407,7 +407,7 @@ Obsługa BiegaMy One. Środowisko to test albo beta.
   biegamy-one stan                              czy wszystko działa
   biegamy-one gotowosc <środowisko>             czego brakuje, zanim zaprosisz ludzi
   biegamy-one wydaj <środowisko> <commit>       aktualizacja: próba na kopii, kopia, zmiana, sama się wycofa
-  biegamy-one cofnij <środowisko>               powrót do poprzedniego wydania
+  biegamy-one cofnij <środowisko>               powrót do poprzedniego wydania. Gdy zabrałby komuś zapisy, najpierw o tym mówi
   biegamy-one kopia <środowisko>                kopia teraz
   biegamy-one druga-lokalizacja <środowisko>    szyfrowane kopie poza serwerem i świadek usunięć. Bez niej One nie wystartuje
   biegamy-one proba-odtworzenia <środowisko>    sprawdza, czy kopia spoza serwera naprawdę działa
