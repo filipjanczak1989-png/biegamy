@@ -10,6 +10,8 @@ import {powrot} from './migracja/powrot.mjs'
 import {opis,rozlicz} from './migracja/rozliczenie.mjs'
 import {otworzOne,wczytaj} from './migracja/wczytaj.mjs'
 import {uid} from './migracja/stara-probna.mjs'
+import {podgladImportu} from './plan-importu.mjs'
+import {kalendarzBiegow} from './terminy.mjs'
 import {DOBA,MIN,TERAZ,ath,scena} from './migracja/swiat-probny.mjs'
 
 // Jeden produkt. Przejście ze starej aplikacji, dziennik, plik GPX, rozmowa, społeczność, tożsamość i licznik akcji na tych samych bazach.
@@ -137,4 +139,14 @@ test('rozmowa i awatar trzymają się relacji i zgody: nowy trener nie czyta cud
     o.g.udzielZgody(ala,{org:'biegamy',odbiorca:trenerka,zakresy:['plan','treningi'],tekst:'one-zgoda-trener-v2'})
     assert.deepEqual([await czyta(trener),await czyta(trenerka)],[403,[]],'zgoda otwiera nową rozmowę, a nie starą')
   }finally{o.zamknij()}
+})
+
+test('zadany trening zalicza bieg z zegarka i ze starej aplikacji, a plik dodany bez planu zostaje bez planu',async()=>{
+  const stan={plan:[{id:1,data:'2026-12-22',typ:'Spokojny bieg',metry:9000,wersja:1}]}
+  const zaliczony=async(dostawca,metry)=>{
+    const w={id:'x',dostawca,metry,utc:Date.parse('2026-12-22T07:00:00Z'),zrodlo:'recznie',wersja:1}
+    return (await podgladImportu({kontekst:()=>({org:'o',konto:'k',rola:'zawodnik',rewizja:1}),wykonaj:()=>({wpisy:[w],wersja:1}),rozmowa:()=>null},'s',kalendarzBiegow(stan))).wyniki[0].planned_training_id
+  }
+  assert.deepEqual(await Promise.all(['intervals','biegamy','gpx','telefon'].map(d=>zaliczony(d,9100))),['bieg-1','bieg-1',null,null])
+  assert.equal(await zaliczony('biegamy',3000),null,'jedna trzecia dystansu to jeszcze nie wykonany trening')
 })

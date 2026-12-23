@@ -5,7 +5,9 @@ import {writeFileSync,mkdtempSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 
-const warianty=[[],['--biegi','--fit'],['--telefon'],['--wizyta','--kolejka'],['--cykl'],['--podcast'],['--pokaz'],['--world'],['heritage'],['control-center'],['konta'],['zegarek'],['studio'],['ekrany'],['aplikacja'],['https'],['fit'],['pelny-ekran'],['zdjecia'],['historia'],['przejscie'],['beta-relacje'],['beta-foto']]
+const warianty=[[],['--biegi','--fit'],['--telefon'],['--wizyta','--kolejka'],['--cykl'],['--podcast'],['--pokaz'],['--world'],['heritage'],['control-center'],['konta'],['zegarek'],['studio'],['ekrany'],['aplikacja'],['https'],['fit'],['pelny-ekran'],['zdjecia'],['historia'],['przejscie'],['beta-relacje'],['beta-foto'],['atleta-kalendarz'],['atleta-gpx'],['atleta-wiadomosci'],['atleta-generator'],['atleta']]
+// Ekrany zawodnika i studia od lokalnej Astry.
+const atleta={'atleta-kalendarz':['--pliki','--kalendarz'],'atleta-gpx':['--pliki','--gpx'],'atleta-wiadomosci':['--zapis','--tekst'],'atleta-generator':['--zapis','--generator'],atleta:['--zapis']}
 // Próby Bety Astry Cloud mają własną blokadę sieci (izolacja-beta.py) i zapisują zrzuty do nowego katalogu.
 const zrzuty=mkdtempSync(join(tmpdir(),'proby-'))
 const beta=n=>['one/heritage/izolacja-beta.py','one/heritage/beta-'+n+'.py',join(zrzuty,n)]
@@ -18,7 +20,7 @@ let blad=false
 for(const w of lista){
   const nazwa=w.join(' ')||'domyslna'
   const start=Date.now()
-  const wynik=await izolowane(python[nazwa]?['python3','-u',...python[nazwa]]:['node','--no-warnings','one/proba.mjs',...w],{limit:300000,env:{BM_PROBA_LOKALNA:'1',BM_ZRZUT:'bez-zapisu'}})
+  const wynik=await izolowane(python[nazwa]?['python3','-u',...python[nazwa]]:['node','--no-warnings',...(atleta[nazwa]?['one/convergence/real-athlete.mjs',...atleta[nazwa]]:['one/proba.mjs',...w])],{limit:300000,env:{BM_PROBA_LOKALNA:'1',BM_ZRZUT:'bez-zapisu'}})
   const nie=wynik.nieoczekiwane.map(x=>x.host)
   raport.push({proba:nazwa,kod:wynik.kod,sekundy:Math.round((Date.now()-start)/1000),hosty:wynik.lista})
   if(wynik.kod!==0||nie.length)blad=true

@@ -340,6 +340,18 @@ test('gospodarz nie startuje poza uzgodnionymi warunkami',async t=>{
   await assert.rejects(gospodarz({...opcje,kluczKopii:'krótki',logowanie:{wydawca:adres,klucz:w.kluczPubliczny}}),e=>e.kod===503&&/64 znaki/.test(e.message))
 })
 
+test('otwarty zamek Bety nie wystarcza: potrzebne są jeszcze zatwierdzone dokumenty, a poza próbą tylko Linux',()=>{
+  // Osobny proces, w którym zamek jest otwarty tylko w pamięci. Plik w repozytorium pozostaje zamknięty.
+  const probuj=(tryb,system='linux')=>spawnSync(process.execPath,['--no-warnings','--input-type=module','-e',`import {registerHooks} from 'node:module'
+registerHooks({load(adres,kontekst,dalej){const w=dalej(adres,kontekst);return adres.endsWith('/hosting/decyzje.mjs')?{...w,source:String(w.source).replace('BETA_DOZWOLONA=false','BETA_DOZWOLONA=true')}:w}})
+Object.defineProperty(process,'platform',{value:'${system}'})
+const {gospodarz,BETA_DOZWOLONA}=await import(${JSON.stringify(pathToFileURL(join(import.meta.dirname,'hosting/gospodarz.mjs')).href)})
+await gospodarz({tryb:'${tryb}',katalog:'/brak/bazy',kopie:'/brak/kopie',kluczKopii:'0'.repeat(64),lustro:'/brak/stan.json',logowanie:{wydawca:'https://abcdefghijklmnopqrst.supabase.co/auth/v1',klucz:'sb_publishable_x'}}).catch(e=>console.log(BETA_DOZWOLONA,e.kod,e.message))`],{encoding:'utf8'}).stdout
+  assert.match(probuj('beta'),/^true 503 Beta czeka na zatwierdzony regulamin i politykę prywatności\. Miejsc do uzupełnienia: \d+\n$/)
+  for(const tryb of ['beta','test'])assert.equal(probuj(tryb,'win32'),'true 503 Poza próbą One działa tylko na Linuksie\n')
+  assert.equal(BETA_DOZWOLONA,false)
+})
+
 // Instalator używa plików z hosting/vps/systemd, a zestaw Astry Cloud czyta hosting/biegamy-one.service. Zabezpieczenia mają być te same.
 test('pliki systemd: jedna usługa, te same zabezpieczenia, a poza One nikt nie dostaje jego uprawnień',()=>{
   const czytaj=n=>readFileSync(join(import.meta.dirname,'hosting',n),'utf8').split('\n').filter(l=>/^[A-Z]\w+=/.test(l))

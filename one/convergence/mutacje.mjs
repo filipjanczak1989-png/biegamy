@@ -294,7 +294,7 @@ const lista=[
   ["../bramka-fit.mjs","        if(wersje.some(x=>x.wersja>1&&x.poprawkaZrodla!==x.wersja))return wynik('poprawka człowieka')\n","",I],
   ["../bramka-fit.mjs","&&decyzja.dziennik===m.wersja,409)",",409)",I],
   ["../bramka-fit.mjs","['telefon','gpx',...ZEWNETRZNE].includes(w.dostawca)","w.dostawca==='telefon'",I],
-  ["../plan-importu.mjs","w.wersja&&w.dostawca!=='intervals'","w.wersja",I],
+  ["../plan-importu.mjs","w.wersja&&!['intervals','biegamy'].includes(w.dostawca)","w.wersja",I],
   ["tozsamosc.mjs","        try{return fn(id)}finally{zamknij(id)}\n","        return fn(id)\n",I],
   ["tozsamosc.mjs","{odswiez();return rola(konto,org,'zawodnik')}","true",I],
   ["../serwer.mjs","    if(zegarek&&req.method==='POST'&&req.url==='/v1/zegarek'){","    if(false){",I],
@@ -487,7 +487,8 @@ const lista=[
   ["tozsamosc.mjs","wymagaj(regulamin&&q.regulamin===regulamin,409,","wymagaj(regulamin,409,",E],
   ["dokumenty.mjs","const wiersz=t=>bezpieczny(t)","const wiersz=t=>t",E],
   ["dokumenty.mjs","/\\bPROJEKT\\b/.test(tekst)?['oznaczenie PROJEKT']:[]","[]",E],
-  ["../hosting/gospodarz.mjs","  wymagaj(tryb!=='beta'||!dokumenty.braki.length,503,","  wymagaj(true,503,",E],
+  ["../hosting/gospodarz.mjs","  wymagaj(tryb!=='beta'||!dokumenty.braki.length,503,","  wymagaj(true,503,",Y],
+  ["../hosting/gospodarz.mjs","  wymagaj(tryb==='proba'||process.platform==='linux',503,","  wymagaj(true,503,",Y],
   // Kopia danych nie myli autorów, a trener dostaje swoje słowa.
   ["mapa-danych.mjs","return rola==='trener'&&trener?m(trener,'trener'):","return ",U],
   ["mapa-danych.mjs"," OR autor='trener:'||:k\",","\",",U],
@@ -507,8 +508,9 @@ const lista=[
   ["../hosting/vps/gotowosc.mjs","f.wydanie===f.naTescie","true",H],
   ["../hosting/nadzor.mjs","s.monitoring=zZewnatrz.length===5&&teraz-zZewnatrz[0]<H","s.monitoring=zZewnatrz.length===5",H],
   ["../hosting/nadzor.mjs","if(skad&&!/^(127\\.|::1$)/.test(skad)&&","if(skad&&",H],
-  // Jedna osoba przez wszystkie moduły: brak zgody organizacji zamyka zapis z pliku GPX.
-  ["../serwer.mjs","        portFit.prawo(sesja)\n","",$]
+  // Dawny bieg zalicza plan tak samo jak bieg z zegarka.
+  ["../plan-importu.mjs","!['intervals','biegamy'].includes(w.dostawca)","w.dostawca!=='biegamy'",'rc3-tydzien.test.mjs'],
+  ["../plan-importu.mjs","!['intervals','biegamy'].includes(w.dostawca)","w.dostawca!=='intervals'",$]
 ]
 // Poza listą, bo usunięcie nie zmienia wyniku:
 // - kontrola roli w otworz i przelacz oraz usunięcie starego uchwytu (powielają odmowę platformy One),
@@ -521,8 +523,8 @@ const lista=[
 // - rejestr zapisywany przed każdą kopią (powtarza zapis przy starcie i przy usunięciu, na wypadek nowej drogi usuwania),
 // - pozostałości po ponowionym usunięciu (wykonawca czyszczenia sprawdza to samo wcześniej),
 // - słowo 'osobny' przy porównaniu decyzji w bramka-fit (wpis z inną decyzją nigdy nie trafia do dziennika),
-// - drugi zamek przy rozstrzyganiu kolizji FIT (odkąd bramka One pyta o tę samą decyzję operatora, sama daje tę odmowę).
-const testy=[R,F,K,L,B,O,C,T,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs',S,W,Q,U,Z,Y,D,P,I,J,E,H,$,'convergence-rc2.test.mjs',G,V,X,N]
+// - drugi zamek przy rozstrzyganiu kolizji FIT i przy zapisie GPX (bramka One pyta o tę samą decyzję operatora i sama daje tę odmowę).
+const testy=[R,F,K,L,B,O,C,T,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs',S,W,Q,U,Z,Y,D,P,I,J,E,H,$,'rc3-tydzien.test.mjs','plan-importu.test.mjs','convergence-rc2.test.mjs',G,V,X,N]
 // Opcjonalny zakres numerów, np. 101-120.
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity]
 const wybrane=lista.slice(od-1,po===Infinity?undefined:po)
