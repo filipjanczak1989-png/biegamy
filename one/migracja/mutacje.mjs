@@ -4,7 +4,7 @@ import {przebieg} from '../genesis/przebieg.mjs'
 
 // Mutacje narzędzi przejścia. Testy muszą wykryć każdą. Czwarty element to plik testów uruchamiany najpierw,
 // mutacja przeżywa dopiero po wszystkich. Wymaga Postgresa i programu caddy: node one/migracja/mutacje.mjs [od-do]
-const Z='migracja-zrodlo.test.mjs',O='migracja-one.test.mjs',P='migracja-powrot.test.mjs',C='migracja-polecenie.test.mjs',X='migracja-przejscie.test.mjs',K='migracja-zamek.test.mjs',N='convergence-logowanie.test.mjs'
+const Z='migracja-zrodlo.test.mjs',O='migracja-one.test.mjs',P='migracja-powrot.test.mjs',C='migracja-polecenie.test.mjs',X='migracja-przejscie.test.mjs',K='migracja-zamek.test.mjs',N='convergence-logowanie.test.mjs',L='migracja-licznik.test.mjs',Q='migracja-obrazy.test.mjs',W='rc3-wspolne.test.mjs'
 const lista=[
   // Paczka: zamek, komplet tabel i kolumn, nienaruszone pliki, odtworzenie.
   ['paczka.mjs',"s.syntetyczna===true||MIGRACJA_DOZWOLONA","true",K],
@@ -38,8 +38,8 @@ const lista=[
   ['wczytaj.mjs',"WHERE excluded.czas<czas OR nr<0 AND nr<>excluded.nr","WHERE 0",O],
   ['wczytaj.mjs',"syntetyczne:paczka.manifest.syntetyczna===true","syntetyczne:'tak'",O],
   // Powrót: nic węższego nie staje się publiczne, nic nie wchodzi dwa razy, cudza zmiana wygrywa.
-  ['powrot.mjs',"      if(!w.aktywny)continue\n","",P],
-  ['powrot.mjs',"dostawca==='intervals'&&zNumerem.has(o.ath+'\\n'+id)","false",P],
+  ['biegi.mjs',"      if(x.aktywny)w[","      if(true)w[",P],
+  ['biegi.mjs',"dostawca==='intervals'?poNumerze.get(ath+'\\n'+id):undefined","undefined",P],
   ['powrot.mjs',"w.widok!=='publiczny'||","",P],
   ['powrot.mjs',"||o.a.is_public!==true){","){",P],
   ['powrot.mjs',"widok&&widok!=='publiczny'&&o.a.is_public===true","false",P],
@@ -67,9 +67,36 @@ const lista=[
   ['../hosting/vps/obsluga.mjs',"  if(powod===null||pierwszyRaz)zapisz(STRONA","  if(powod===null)zapisz(STRONA",X],
   ['../hosting/vps/obsluga.mjs',"  if(pierwszyRaz&&tryb!=='stara')throw Error('Najpierw: biegamy-one strona stara')\n","",X],
   ['../hosting/vps/obsluga.mjs',"    adresZegarka(tryb==='one'?s.domena:json(join(gdzie('beta').etc,'konfiguracja.json')).domena,system)\n","",X],
-  ['../hosting/vps/obsluga.mjs',"  if(!z||z.powrot===powrot)return\n","  if(!z)return\n",X]
+  ['../hosting/vps/obsluga.mjs',"  if(!z||z.powrot===powrot)return\n","  if(!z)return\n",X],
+  // Jeden trening w obu aplikacjach: numer, potem zasada starej aplikacji. Jeden stary rekord to najwyżej jeden trening.
+  ['biegi.mjs',"dostawca==='biegamy'?id:","",L],
+  ['biegi.mjs',"stare.has(numer)?numer:","",L],
+  ['biegi.mjs',"&&czasZgodny(l.duration,zegarek(sekundy(v)))","",L],
+  ['biegi.mjs',"t.stary=lista.splice(i,1)[0].id","t.stary=lista[i].id",L],
+  ['biegi.mjs',"    if(!x.aktywny){w.ukryte.push(s.id);continue}\n","",L],
+  ['biegi.mjs',"zgodne:wersje.some(v=>v!==x&&jak(v))","zgodne:true",L],
+  ['biegi.mjs',"AND stan='inna' AND brak IS NULL","AND stan='inna'",L],
+  ['biegi.mjs',"  for(const k of [...osoby.keys()])if(!wOrg.has(k))osoby.delete(k)\n","",P],
+  ['przeklad.mjs',"wspolne.has(l.id)?'juz-w-one':","",L],
+  ['przeklad.mjs',"    for(const [a,b] of dubel)if(wOne.has(a))wspolne.add(b)\n","",L],
+  // Licznik akcji: tylko trwająca akcja, jej okno i to, co ona liczy.
+  ['licznik.mjs',"x.distance_km>0&&liczySie(x.training_type,x.logged_at)),zmiany=","x.distance_km>0),zmiany=",L],
+  ['licznik.mjs',"dzien>=String(a.start)&&","",L],
+  ['licznik.mjs',"a.testowa!==true&&","",L],
+  ['licznik.mjs',"if(trwa.length!==1)","if(!trwa.length)",L],
+  ['licznik.mjs',"zmiany.filter(z=>z.zgodne),teraz,'Licznik","zmiany,teraz,'Licznik",L],
+  // Zdjęcia: zatwierdzone, widoczne, własne i zwykły plik.
+  ['obrazy.mjs',"w.zdjecie_status==='zatwierdzone'&&","",Q],
+  ['obrazy.mjs',"w.ukryty_at==null&&","",Q],
+  ['obrazy.mjs',"osoby.has(w.athlete_id)&&","",Q],
+  ['obrazy.mjs',"&&w.zdjecie_sciezka.startsWith(w.athlete_id+'/')","",Q],
+  ['obrazy.mjs',"|(constants.O_NOFOLLOW??0)","",Q],
+  ['obrazy.mjs',"    if(!b||!jpeg(b)){w.odrzucone++;continue}\n","    if(!b){w.odrzucone++;continue}\n",Q],
+  // Trwająca akcja prowadzi do żywego licznika, skończona już nie.
+  ['../convergence/dawne.mjs',"dane.od<=dzis&&(!dane.do||dane.do>=dzis)?stronaAkcji(dane.skrot):null","stronaAkcji(dane.skrot)",W],
+  ['../convergence/dawne.mjs',"dane.od<=dzis&&(!dane.do||dane.do>=dzis)?stronaAkcji(dane.skrot):null","null",W]
 ]
-const testy=[Z,O,P,C,X,K,N],adresTestu=n=>fileURLToPath(new URL('../'+n,import.meta.url))
+const testy=[Z,O,P,C,X,K,N,L,Q,W],adresTestu=n=>fileURLToPath(new URL('../'+n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 for(const n of testy)if(!(await przebieg([adresTestu(n)])).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)
 let przezyly=0

@@ -5,11 +5,11 @@ import {fileURLToPath} from 'node:url'
 // Mutacje spoiwa Convergence i prób kontraktu w plikach Astr. Testy muszą wykryć każdą.
 // Czwarty element wskazuje plik testów uruchamiany najpierw. Mutacja przeżywa dopiero po wszystkich.
 const W='convergence-wizyty.test.mjs',Q='convergence-moderacja.test.mjs',U='convergence-usuwanie.test.mjs',Z='hosting-kopie.test.mjs',Y='hosting-gospodarz.test.mjs',I='convergence-intervals.test.mjs',J='convergence-sesje.test.mjs',D='convergence-duchy.test.mjs',P='convergence-pojemnosc.test.mjs'
-const F='convergence-fit.test.mjs',K='convergence-fit-kontrakt.test.mjs',L='convergence-live.test.mjs',R='convergence-router.test.mjs',B='convergence-kandydat.test.mjs',S='convergence-siec.test.mjs',O='convergence-okres.test.mjs',C='convergence-cel.test.mjs',T='convergence-studio.test.mjs',A='convergence-aplikacja.test.mjs'
+const F='convergence-fit.test.mjs',K='convergence-fit-kontrakt.test.mjs',L='convergence-live.test.mjs',R='convergence-router.test.mjs',B='convergence-kandydat.test.mjs',S='convergence-siec.test.mjs',O='convergence-okres.test.mjs',C='convergence-cel.test.mjs',T='convergence-studio.test.mjs',A='convergence-aplikacja.test.mjs',E='convergence-regulamin.test.mjs',H='hosting-gotowosc.test.mjs',$='rc3-wspolne.test.mjs'
 const G='world/test.mjs',V='pokaz.test.mjs',X='convergence-zdjecia.test.mjs',N='convergence-logowanie.test.mjs'
 const lista=[
   // Bramka FIT i jej drugi zamek.
-  ['../serwer.mjs',"{...(portFit?{import:portFit}:{}),pojedynek:","{pojedynek:",F],
+  ['../serwer.mjs',"{...(portFit?{import:portFit}:{}),...(historia?","{...(historia?",F],
   ['../serwer.mjs',"uslugi.wyniki,uslugi.importy?.odczyt,","uslugi.wyniki,undefined,",F],
   ['../serwer.mjs',"'koryguj','rozstrzygnijFit','importFit'].includes(typ)||typ==='heritage'","'koryguj'].includes(typ)||typ==='heritage'",F],
   ['tozsamosc.mjs',"const importFit=(p,port)=>portImportu(g,{sesja:id=>p.genesis.sprawdz(id),port,tryb:trybFit})","const importFit=(p,port)=>port",F],
@@ -210,7 +210,7 @@ const lista=[
   ["../hosting/gospodarz.mjs","  wymagaj(pytaj?await pytaj.zdrowie():await zrodlo.odswiez(),503,pytaj?'Logowanie nie odpowiada':'Brak kluczy logowania')\n","  await (pytaj?pytaj.zdrowie():zrodlo.odswiez())\n",Y],
   ["../hosting/gospodarz.mjs","    if(spisKopii(kopie).length)void oczysc()\n","",Y],
   ["../hosting/gospodarz.mjs","zegar,zglos:powod=>log('czyszczenie-wstrzymane',{powod}),zarejestruj:rejestruj,","zegar,zglos:powod=>log('czyszczenie-wstrzymane',{powod}),",Y],
-  ["../hosting/wydania.mjs","    if(!ok)return {wynik:'odrzucone'","    if(false)return {wynik:'odrzucone'",Y],
+  ["../hosting/wydania.mjs","  if(poprzednie&&!await probuj(","  if(false&&!await probuj(",Y],
   ["../hosting/wydania.mjs","  wymagaj(w.ok&&w.manifest.commit===sha,409,'Kopia nie pochodzi z tego wydania albo jest uszkodzona')\n","",Y],
   ["../hosting/wydania.mjs","  if(zmienione.length){","  if(false){",Y],
   // Zero Ghosts: usunięte konto nie wraca z kopii, a brak pewności zamyka dane.
@@ -293,7 +293,7 @@ const lista=[
   ["../bramka-fit.mjs","        if(Math.abs(w.utc-wersje[0].utc)>120000)return wynik('inny start')\n","",I],
   ["../bramka-fit.mjs","        if(wersje.some(x=>x.wersja>1&&x.poprawkaZrodla!==x.wersja))return wynik('poprawka człowieka')\n","",I],
   ["../bramka-fit.mjs","&&decyzja.dziennik===m.wersja,409)",",409)",I],
-  ["../bramka-fit.mjs","['telefon',...ZEWNETRZNE].includes(w.dostawca)","w.dostawca==='telefon'",I],
+  ["../bramka-fit.mjs","['telefon','gpx',...ZEWNETRZNE].includes(w.dostawca)","w.dostawca==='telefon'",I],
   ["../plan-importu.mjs","w.wersja&&w.dostawca!=='intervals'","w.wersja",I],
   ["tozsamosc.mjs","        try{return fn(id)}finally{zamknij(id)}\n","        return fn(id)\n",I],
   ["tozsamosc.mjs","{odswiez();return rola(konto,org,'zawodnik')}","true",I],
@@ -366,7 +366,7 @@ const lista=[
   ["../platforma.mjs","    dostep(s)\n    wymagaj(s.rola==='zawodnik')\n    return structuredClone(historiaCelu(","    dostep(s)\n    return structuredClone(historiaCelu(",C],
   ["../cele.mjs","cele.findLast(([kiedy])=>kiedy<=od)","cele.findLast(([kiedy])=>kiedy<od)",C],
   ["../cele.mjs",".slice(0,ile)","",C],
-  ["../serwer.mjs","(['celTygodnia','importuj',","(['importuj',",C],
+  ["../serwer.mjs","(['zapiszGpx','celTygodnia','importuj',","(['zapiszGpx','importuj',",C],
   ["../heritage/most.mjs","celImportu:celTygodnia({cel:celDawny,","celImportu:celTygodnia({cel:m.cel,",C],
   ["../terminy.mjs","trener<>? AND ${aktualny} AND decyzja IN ('zapis','przywrócono') ORDER BY data,trener,id","trener<>? AND ${aktualny} ORDER BY data,trener,id",C],
   ["../terminy.mjs","trener<>? AND ${aktualny} AND decyzja IN ('zapis','przywrócono') ORDER BY data,trener,id","trener<>? AND decyzja IN ('zapis','przywrócono') ORDER BY data,trener,id",C],
@@ -477,7 +477,38 @@ const lista=[
   // Kopia danych: imię i słowa innej osoby z dawnych rozmów nie są danymi tej osoby.
   ["mapa-danych.mjs","          if(d.od==='inna osoba')delete d.tresc\n","",U],
   ["mapa-danych.mjs","...(z?{z:'inna osoba'}:{})","...(z?{z}:{})",U],
-  ["mapa-danych.mjs","usun:'konto=:k OR inny=:k'","usun:'konto=:k'",U]
+  ["mapa-danych.mjs","usun:'konto=:k OR inny=:k'","usun:'konto=:k'",U],
+  // Regulamin: bez bieżącej wersji nie ma profilu ani One, a swoje dane można zabrać zawsze.
+  ["tozsamosc.mjs","      wymagaj(q.regulamin===regulamin,428,'Najpierw regulamin')\n","",E],
+  ["tozsamosc.mjs","      if(regulamin)g.przyjmijDokument(","      if(false)g.przyjmijDokument(",E],
+  ["tozsamosc.mjs","    wymagaj(przyjety(konto)||!['odpowiedz','zaloz','wejdz','polecenie'].includes(q.typ),428,'Najpierw regulamin')\n","",E],
+  ["tozsamosc.mjs","!['odpowiedz','zaloz','wejdz','polecenie'].includes(q.typ),428","!['odpowiedz','zaloz','wejdz'].includes(q.typ),428",E],
+  ["tozsamosc.mjs","!['odpowiedz','zaloz','wejdz','polecenie'].includes(q.typ),428","!['odpowiedz','zaloz','wejdz','polecenie','kopiaDanych'].includes(q.typ),428",E],
+  ["tozsamosc.mjs","wymagaj(regulamin&&q.regulamin===regulamin,409,","wymagaj(regulamin,409,",E],
+  ["dokumenty.mjs","const wiersz=t=>bezpieczny(t)","const wiersz=t=>t",E],
+  ["dokumenty.mjs","/\\bPROJEKT\\b/.test(tekst)?['oznaczenie PROJEKT']:[]","[]",E],
+  ["../hosting/gospodarz.mjs","  wymagaj(tryb!=='beta'||!dokumenty.braki.length,503,","  wymagaj(true,503,",E],
+  // Kopia danych nie myli autorów, a trener dostaje swoje słowa.
+  ["mapa-danych.mjs","return rola==='trener'&&trener?m(trener,'trener'):","return ",U],
+  ["mapa-danych.mjs"," OR autor='trener:'||:k\",","\",",U],
+  ["mapa-danych.mjs","(r.wpis.startsWith('awatar:')?{rodzaj:'awatar'}:{wpis:r.wpis})","{wpis:r.wpis}",$],
+  // Kopia zostaje w budowie swojego wydania, a powrót najpierw pyta i próbuje.
+  ["dane-osobowe.mjs","rozbieznosci(db,nazwa,{starsza:true})","rozbieznosci(db,nazwa)",Z],
+  ["dane-osobowe.mjs","starsza?m.kolumny.split(',').filter(k=>jest.has(k)).join():m.kolumny","starsza?sa:m.kolumny",Z],
+  ["../hosting/kopie.mjs","  oddajBudowe(pliki.genesis,przed)\n","",Z],
+  ["../hosting/wydania.mjs","  if(zmienione.length&&!zDanymi)return","  if(false)return",Y],
+  ["../hosting/wydania.mjs","  if(zmienione.length&&probaNaKopii&&!await probuj(","  if(false&&!await probuj(",Y],
+  ["../hosting/wydania.mjs","...(zmienione.length?[]:[NIEZNANE])","",Y],
+  ["../hosting/nadzor.mjs","return n.length?NIEZNANE+n.join(', '):null","return null",Y],
+  // Lista gotowości: brak odpowiedzi to brak, a monitoring to regularne pytania z zewnątrz.
+  ["../hosting/vps/gotowosc.mjs","lista.push({ok:ok===true,","lista.push({ok:ok!==false,",H],
+  ["../hosting/vps/gotowosc.mjs","logowanie.includes(PRODUKCJA)===beta","true",H],
+  ["../hosting/vps/gotowosc.mjs","f.certyfikat>teraz+7*DOBA&&","",H],
+  ["../hosting/vps/gotowosc.mjs","f.wydanie===f.naTescie","true",H],
+  ["../hosting/nadzor.mjs","s.monitoring=zZewnatrz.length===5&&teraz-zZewnatrz[0]<H","s.monitoring=zZewnatrz.length===5",H],
+  ["../hosting/nadzor.mjs","if(skad&&!/^(127\\.|::1$)/.test(skad)&&","if(skad&&",H],
+  // Jedna osoba przez wszystkie moduły: brak zgody organizacji zamyka zapis z pliku GPX.
+  ["../serwer.mjs","        portFit.prawo(sesja)\n","",$]
 ]
 // Poza listą, bo usunięcie nie zmienia wyniku:
 // - kontrola roli w otworz i przelacz oraz usunięcie starego uchwytu (powielają odmowę platformy One),
@@ -491,7 +522,7 @@ const lista=[
 // - pozostałości po ponowionym usunięciu (wykonawca czyszczenia sprawdza to samo wcześniej),
 // - słowo 'osobny' przy porównaniu decyzji w bramka-fit (wpis z inną decyzją nigdy nie trafia do dziennika),
 // - drugi zamek przy rozstrzyganiu kolizji FIT (odkąd bramka One pyta o tę samą decyzję operatora, sama daje tę odmowę).
-const testy=[R,F,K,L,B,O,C,T,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs',S,W,Q,U,Z,Y,D,P,I,J,'convergence-rc2.test.mjs',G,V,X,N]
+const testy=[R,F,K,L,B,O,C,T,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs',S,W,Q,U,Z,Y,D,P,I,J,E,H,$,'convergence-rc2.test.mjs',G,V,X,N]
 // Opcjonalny zakres numerów, np. 101-120.
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity]
 const wybrane=lista.slice(od-1,po===Infinity?undefined:po)

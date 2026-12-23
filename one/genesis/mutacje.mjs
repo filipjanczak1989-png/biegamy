@@ -53,7 +53,7 @@ const lista=[
   ['genesis.mjs',"wymagaj(toSamo,409,'Klucz użyty dla innej operacji')",""],
   ['genesis.mjs',"rewizja(podmiot,dane.odbiorca)","rewizja(podmiot)"],
   ['genesis.mjs',"wymagaj(przed===po,500,'Projekcja niezgodna z dziennikiem')",""],
-  ['genesis.mjs',"wymagaj(pusta&&!id&&!wersja||id===ID_BAZY&&[1,2,3,4,5,WERSJA].includes(wersja),503,'Nieznana baza Genesis')",""],
+  ['genesis.mjs',"WERSJA].includes(wersja),503,","WERSJA,wersja].includes(wersja),503,"],
   ['genesis.mjs',"regula(zaproszenie(org,autor,rola)?.stan==='oczekuje'&&czynnaOrg(org),404,'Brak ważnego zaproszenia')",""],
   ['genesis.mjs',"return z&&{stan:z.stan==='oczekuje'&&z.czas+WAZNOSC_ZAPROSZENIA<=zegar()?'wygaslo':z.stan}","return z&&{stan:z.stan}"],
   ['genesis.mjs',"        emituj('zaproszenie.przyjete',org,autor,{rola})\n        emituj('czlonkostwo.nadane',org,autor,{rola})","        emituj('zaproszenie.przyjete',org,autor,{rola})"],
@@ -234,7 +234,13 @@ const lista=[
   ["most-one.mjs","const probne=!!w||przyklady(id)","const probne=true"],
   ["most-one.mjs","const probne=!!w||przyklady(id)","const probne=!!w"],
   ["most-one.mjs","...(probne?{}:{zajecia:[],stanowiska:[]})","...(probne?{}:{zajecia:[]})"],
-  ["most-one.mjs","wejscia:probne?4:0","wejscia:4"]
+  ["most-one.mjs","wejscia:probne?4:0","wejscia:4"],
+  // Przyjęcie regulaminu: tylko sama osoba, tylko nowa wersja, a w kopii danych widać co i kiedy.
+  ["zdarzenia.mjs","  wymagaj(z.typ!=='dokument.przyjety'||z.autor===z.podmiot)\n",""],
+  ["zdarzenia.mjs","DOKUMENTY.includes(d.dokument)&&/^[a-f0-9]{16}$/.test(d.wersja)","DOKUMENTY.includes(d.dokument)"],
+  ["genesis.mjs","        regula(api.przyjety(autor,dokument)!==wersja,409,'Ta wersja jest już przyjęta')\n",""],
+  ["genesis.mjs","ON CONFLICT(konto,dokument) DO UPDATE SET wersja=excluded.wersja,czas=excluded.czas","ON CONFLICT(konto,dokument) DO NOTHING"],
+  ["genesis.mjs","dokumenty:db.prepare('SELECT dokument,wersja,czas FROM g_dokumenty WHERE konto=? ORDER BY dokument').all(konto).map(d=>({...d})),","dokumenty:[],"]
 ]
 const testy=['genesis-wydawca.test.mjs','genesis-jednostkowe.test.mjs','genesis-integracja.test.mjs','genesis-trwalosc.test.mjs','genesis-most.test.mjs','genesis-audyt.test.mjs','genesis-uwierzytelnienie.test.mjs','genesis-fit.test.mjs','genesis-usuwanie.test.mjs','genesis-logowanie.test.mjs'].map(n=>fileURLToPath(new URL('../'+n,import.meta.url)))
 // Opcjonalny argument zawęża przebieg do jednego pliku albo zakresu numerów, np. zdarzenia.mjs lub 81-120.
