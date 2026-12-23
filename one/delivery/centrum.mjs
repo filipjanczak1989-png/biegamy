@@ -1,4 +1,4 @@
-import {laboratorium,sha} from './rc2.mjs'
+import {laboratorium,sha,atletaSha} from './rc2.mjs'
 import {createServer} from 'node:http'
 import {randomBytes} from 'node:crypto'
 import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs'
@@ -19,7 +19,7 @@ async function otworz(adres){
   await once(okno,'spawn')
   okno.unref()
 }
-export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.meta.url)),profil=process.env.LOCALAPPDATA,start=otworz,refs=odczyt,lab=laboratorium(profil)}={}){
+export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.meta.url)),profil=process.env.LOCALAPPDATA,start=otworz,refs=odczyt,lab=laboratorium(profil),atleta=laboratorium(profil,false,true)}={}){
   const mag=magazyn(root,join(profil,'BiegaMy-Delivery','wydania'))
   const token=randomBytes(32).toString('hex')
   const portPlik=k=>join(profil,mag.wersja(k).profil,'port.txt')
@@ -79,7 +79,7 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
         if(!wyniki.live.blad)telefon={adres:hosting,pola}
       }catch{}
     }
-    return {rc2:{sha,dziala:lab.dziala(),zegarek:lab.zegarek()},otwarta:otwartaRev===mag.stan().rev,wyniki,telefon,hosting,prototyp:!!prototyp,katalog,lista,sprawdzono:data,...mag.stan()}
+    return {atleta:{sha:atletaSha,dziala:atleta.dziala(),zegarek:atleta.zegarek()},rc2:{sha,dziala:lab.dziala(),zegarek:lab.zegarek()},otwarta:otwartaRev===mag.stan().rev,wyniki,telefon,hosting,prototyp:!!prototyp,katalog,lista,sprawdzono:data,...mag.stan()}
   }
   const statyczne=new Map([
     ['/',['text/html',plik('index.html').toString().replace('TOKEN',token)]],
@@ -107,6 +107,7 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
       if(req.url!=='/stan'&&req.headers['x-rev']!==String(s.rev))return res.writeHead(409).end()
       switch(req.url){
         case '/stan':break
+        case '/atleta':await atleta.otworz();break
         case '/rc2':await lab.otworz();break
         case '/one':await uruchom(s.aktywny,s.aktywny==='one'?'/':'/dzien.html');break
         case '/live':await uruchom('live','/');break

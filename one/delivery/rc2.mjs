@@ -7,14 +7,18 @@ import {promisify} from 'node:util'
 import {setTimeout as wait} from 'node:timers/promises'
 
 export const sha='a6ebcaa7bc4d451ff2f3b6e4f1a1883d41b1f4da'
-const repo=fileURLToPath(new URL('../.odbior/rc2-a6ebcaa7/',import.meta.url))
-const katalog=existsSync(join(repo,'.git'))?repo:fileURLToPath(new URL('../../../rc2-a6ebcaa7/',import.meta.url))
+export const atletaSha='3b90f72d9741fa2834be507c5e201a9394cc826c'
+function kopia(folder){
+  const repo=fileURLToPath(new URL('../.odbior/'+folder+'/',import.meta.url))
+  return existsSync(join(repo,'.git'))?repo:fileURLToPath(new URL('../../../'+folder+'/',import.meta.url))
+}
+const katalog=kopia('rc2-a6ebcaa7')
 import net from 'node:net'
 import {DatabaseSync} from 'node:sqlite'
 const wolny=()=>new Promise(ok=>{const s=net.createServer();s.once('error',()=>ok(false));s.listen(8191,'127.0.0.1',()=>s.close(()=>ok(true)))})
-export async function sprawdz(dir=katalog){
+export async function sprawdz(dir=katalog,oczekiwany=sha){
   const git=async(...args)=>(await promisify(execFile)('git',args,{cwd:dir,windowsHide:true,timeout:20000})).stdout.trim()
-  if(await git('rev-parse','HEAD')!==sha||await git('status','--porcelain','--untracked-files=all'))throw Error('Zmieniona kopia RC2')
+  if(await git('rev-parse','HEAD')!==oczekiwany||await git('status','--porcelain','--untracked-files=all'))throw Error('Zmieniona kopia RC2')
 }
 function przegladarka(profil,test,adres){
   const program=join(process.env.ProgramFiles,'Google/Chrome/Application/chrome.exe')
@@ -79,18 +83,19 @@ function przegladarka(profil,test,adres){
   }
   return {chrome,cdp,js,wejdz}
 }
-export function laboratorium(profil,test=false){
+export function laboratorium(profil,test=false,atleta=false){
+  const dir=atleta?kopia('astra-rc2'):katalog
   let dziecko,okno,zegarek=false
   async function otworz(){
     if(okno){await okno.cdp('Page.bringToFront');return okno}
     if(dziecko)throw Error('Trwa uruchamianie lub zamykanie RC2')
-    await sprawdz()
-    const sciezka=join(katalog,'one/convergence/centrum-lokalne.sqlite')
+    await sprawdz(dir,atleta?atletaSha:sha)
+    const sciezka=join(dir,'one/convergence/centrum-lokalne.sqlite')
     const blokada=new DatabaseSync(sciezka)
     try{blokada.exec('BEGIN EXCLUSIVE')}catch{blokada.close();throw Error('Inne okno prowadzi RC2')}
     zegarek=await wolny()
     const node=spawn(process.execPath,['one/convergence/start.mjs','--demo',...(zegarek?['--zegarek','--port-8191']:[])],{
-      cwd:katalog,windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,TZ:'Europe/Warsaw',NODE_OPTIONS:'',NODE_PATH:''}})
+      cwd:dir,windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,TZ:'Europe/Warsaw',NODE_OPTIONS:'',NODE_PATH:''}})
     dziecko=node
     node.stderr.resume()
     node.stdin.on('error',()=>{})
@@ -110,7 +115,7 @@ export function laboratorium(profil,test=false){
           if(adres&&m){clearTimeout(timer);ok({adres,kod:m[1]})}
         })
       })
-      const w=przegladarka(join(profil,'BiegaMy-Delivery','rc2-chrome'),test,adres)
+      const w=przegladarka(join(profil,'BiegaMy-Delivery',atleta?'atleta-chrome':'rc2-chrome'),test,adres)
       okno=w
       w.chrome.once('close',()=>{okno=null;node.stdin.end()})
       await w.wejdz(kod)

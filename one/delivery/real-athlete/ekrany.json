@@ -1,0 +1,345 @@
+﻿[
+    {
+        "rola":  "zawodnik",
+        "nazwa":  null,
+        "tytul":  "Mój tydzień",
+        "stan":  "",
+        "przyciski":  [
+                          "Ustal cel tygodnia",
+                          "Zapisz cel",
+                          "Cofnij dostęp trenerowi",
+                          "Mój dzień",
+                          "Historia",
+                          "Jedzenie",
+                          "Odznaki",
+                          "Miasto Dobra",
+                          "Społeczność",
+                          "Profil",
+                          "Cele",
+                          "Wyzwania",
+                          "Pojedynki",
+                          "Starty",
+                          "Moje wizyty",
+                          "Wiadomości",
+                          "Kalendarz",
+                          "Czesław Next",
+                          "World",
+                          "Wczytaj dwie próbki"
+                      ]
+    },
+    {
+        "rola":  "zawodnik",
+        "nazwa":  "Mój dzień",
+        "tytul":  "Mój dzień",
+        "stan":  "",
+        "przyciski":  [
+                          "Wróć do tygodnia",
+                          "Odśwież widok",
+                          "Kalendarz",
+                          "Czesław Next",
+                          "Jedzenie",
+                          "Historia",
+                          "Odznaki",
+                          "Społeczność",
+                          "Wiadomości",
+                          "Miasto Dobra"
+                      ]
+    },
+    {
+        "rola":  "zawodnik",
+        "nazwa":  "Historia",
+        "tytul":  "Historia",
+        "stan":  "",
+        "przyciski":  [
+                          "Wróć do tygodnia",
+                          "Odśwież widok",
+                          "Moje wpisy FIT i GPX",
+                          "Wybierz dzień w miesiącu",
+                          "Wszystkie dni"
+                      ]
+    },
+    {
+        "rola":  "zawodnik",
+        "nazwa":  "Jedzenie",
+        "tytul":  "Jedzenie",
+        "stan":  "",
+        "przyciski":  [
+                          "Wróć do tygodnia",
+                          "Odśwież widok",
+                          "Dodaj posiłek",
+                          "Porcja z etykiety",
+                          "Zapisz porcję",
+                          "Produkty, przepisy i cel",
+                          "Pokaż posiłki",
+                          "Podsumuj tydzień",
+                          "7 dni wcześniej",
+                          "Do dzisiaj"
+                      ]
+    },
+    {
+        "rola":  "zawodnik",
+        "nazwa":  "Odznaki",
+        "tytul":  "Odznaki",
+        "stan":  "",
+        "przyciski":  [
+                          "Wróć do tygodnia",
+                          "Ostatnio przyznane",
+                          "Następne odznaki"
+                      ]
+    },
+    {
+        "rola":  "zawodnik",
+        "nazwa":  "Miasto Dobra",
+        "tytul":  "Miasto Dobra",
+        "stan":  "",
+        "przyciski":  [
+                          "Wróć do tygodnia",
+                          "Odśwież widok",
+                          "Poznaj światy Miasta Dobra",
+                          "Historia wydarzeń",
+                          "Moje uczestnictwo",
+                          "Skąd pochodzą kilometry i poziomy?"
+                      ]
+    },
+    {
+        "rola":  "zawodnik",
+        "nazwa":  "Społeczność",
+        "tytul":  "Społeczność",
+        "stan":  "",
+        "przyciski":  [
+                          "Wróć do tygodnia",
+                          "Odśwież widok",
+                          "Szukaj"
+                      ]
+    },
+    {
+        "rola":  "zawodnik",
+        "nazwa":  "Profil",
+        "tytul":  "Profil",
+        "stan":  "",
+        "przyciski":  [
+                          "Wróć do tygodnia",
+                          "Odśwież widok",
+                          "Moje decyzje i odwołania",
+                          "Zapisz profil",
+                          "Szukaj"
+                      ]
+    },
+    {
+        "rola":  "zawodnik",
+        "nazwa":  "Cele",
+        "tytul":  "Cele",
+        "stan":  "",
+        "przyciski":  [
+                          "Wróć do tygodnia",
+                          "Odśwież widok"
+                      ]
+    },
+    {
+        "rola":  "zawodnik",
+        "nazwa":  "Wyzwania",
+        "tytul":  "Wyzwania",
+        "stan":  "",
+        "przyciski":  [
+                          "Wróć do tygodnia",
+                          "Odśwież widok"
+                      ]
+    },
+    {
+        "rola":  "zawodnik",
+        "nazwa":  "Pojedynki",
+        "tytul":  "Pojedynki",
+        "stan":  "",
+        "przyciski":  [
+                          "Wróć do tygodnia",
+                          "Odśwież widok"
+                      ]
+    },
+    {
+        "rola":  "zawodnik",
+        "nazwa":  "Starty",
+        "tytul":  "Starty",
+        "stan":  "",
+        "przyciski":  [
+                          "Wróć do tygodnia",
+                          "Odśwież widok"
+                      ]
+    },
+    {
+        "rola":  "zawodnik",
+        "nazwa":  "Moje wizyty",
+        "tytul":  "Moje wizyty",
+        "stan":  "",
+        "przyciski":  [
+                          "Wróć do tygodnia",
+                          "Odśwież widok",
+                          "Zarezerwuj · 08:30",
+                          "Zarezerwuj · 17:00"
+                      ]
+    },
+    {
+        "rola":  "zawodnik",
+        "nazwa":  "Wiadomości",
+        "tytul":  "Wiadomości",
+        "stan":  "",
+        "przyciski":  [
+                          "Wróć do tygodnia",
+                          "Odśwież widok",
+                          "Przeczytano · Przypisano trenera",
+                          "Przeczytano · Nadano rolę w organizacji",
+                          "Wyślij"
+                      ]
+    },
+    {
+        "rola":  "zawodnik",
+        "nazwa":  "Kalendarz",
+        "tytul":  null,
+        "stan":  "",
+        "przyciski":  [
+                          "Wróć do tygodnia"
+                      ]
+    },
+    {
+        "rola":  "zawodnik",
+        "nazwa":  "Czesław Next",
+        "tytul":  null,
+        "stan":  "",
+        "przyciski":  [
+                          "Wróć do tygodnia"
+                      ]
+    },
+    {
+        "rola":  "zawodnik",
+        "nazwa":  "World",
+        "tytul":  null,
+        "stan":  "",
+        "przyciski":  [
+                          "Wróć do tygodnia"
+                      ]
+    },
+    {
+        "rola":  "trener",
+        "nazwa":  null,
+        "tytul":  "Planowanie",
+        "stan":  "",
+        "przyciski":  [
+                          "Konto ania",
+                          "Konto ela",
+                          "Raport sezonu",
+                          "Analiza serii",
+                          "Wiadomości",
+                          "PonOdpoczynek",
+                          "WtOdpoczynek",
+                          "ŚrOdpoczynek",
+                          "CzwOdpoczynek",
+                          "PtOdpoczynek",
+                          "SobOdpoczynek",
+                          "NdzOdpoczynek",
+                          "Przygotuj szkic",
+                          "Zamień dni",
+                          "Kopiuj do szkicu"
+                      ]
+    },
+    {
+        "rola":  "trener",
+        "nazwa":  "Raport sezonu",
+        "tytul":  "Raport sezonu",
+        "stan":  "",
+        "przyciski":  [
+                          "Wróć do planowania",
+                          "Odśwież widok"
+                      ]
+    },
+    {
+        "rola":  "trener",
+        "nazwa":  "Analiza serii",
+        "tytul":  "Historia",
+        "stan":  "",
+        "przyciski":  [
+                          "Wróć do planowania",
+                          "Odśwież widok",
+                          "Zaplanuj bieg",
+                          "Wybierz dzień w miesiącu",
+                          "Wszystkie dni",
+                          "Zaplanuj na wybrany dzień"
+                      ]
+    },
+    {
+        "rola":  "trener",
+        "nazwa":  "Wiadomości",
+        "tytul":  "Wiadomości",
+        "stan":  "",
+        "przyciski":  [
+                          "Wróć do planowania",
+                          "Odśwież widok",
+                          "Wyślij"
+                      ]
+    },
+    {
+        "rola":  "wlasciciel",
+        "nazwa":  null,
+        "tytul":  "Miło Cię widzieć!",
+        "stan":  "",
+        "przyciski":  [
+                          "Oprowadź gościa",
+                          "Podcast Studio",
+                          "Wejścia na karnecie · 4",
+                          "Dodaj wejścia",
+                          "Odejmij wejścia",
+                          "Dodaj zajęcia",
+                          "Dodaj zajęcia",
+                          "Dodaj cotygodniowe zajęcia",
+                          "Pokaż terminy",
+                          "Zarezerwuj",
+                          "Zarezerwuj",
+                          "Symuluj parowanie",
+                          "Symuluj parowanie",
+                          "Zapisz wygląd",
+                          "Wykorzystanie pakietu",
+                          "Odbierz dostęp"
+                      ]
+    },
+    {
+        "rola":  "wlasciciel",
+        "nazwa":  "Podcast Studio",
+        "tytul":  "Czesław spotyka Czesława",
+        "stan":  "",
+        "przyciski":  [
+                          "Wróć do studia",
+                          "Otwórz okno OBS",
+                          "Pauza",
+                          "Wycisz",
+                          "Stop",
+                          "Odsłuch",
+                          "Zdejmij napis",
+                          "Przerwij",
+                          "Pokaż reakcję",
+                          "Następne pytanie",
+                          "Zmień gościa i wycofaj zgodę",
+                          "Zatwierdź próbę napisów",
+                          "Edytuj",
+                          "Zatwierdź pytanie",
+                          "Edytuj",
+                          "W górę",
+                          "Zatwierdź pytanie",
+                          "Edytuj",
+                          "W górę",
+                          "Zatwierdź pytanie",
+                          "Edytuj",
+                          "W górę",
+                          "Zatwierdź pytanie",
+                          "Dodaj pytanie"
+                      ]
+    },
+    {
+        "rola":  "wlasciciel",
+        "nazwa":  "Oprowadź gościa",
+        "tytul":  "Czesław oprowadza",
+        "stan":  "",
+        "przyciski":  [
+                          "Pełny ekran",
+                          "Wróć do studia",
+                          "Rozpocznij pokaz"
+                      ]
+    }
+]
