@@ -49,6 +49,7 @@ function ustaw(){
     'Przytrzymaj ↑ lub W, żeby ruszyć. Zmień tor strzałkami. Spacja to skok, ↓ to przysiad.':
     'Symulacja bez sprzętu. Suwak reguluje rytm. Strzałki zmieniają tor. Esc kończy grę.'
   if(rower||$('tryb').value==='dzieci'||$('bez').checked)$('info').textContent=$('info').textContent.split('Spacja')[0]+' Gra bez skoków.'
+  if(canvas.dataset.obraz==='procesor')$('info').textContent+=' Tu obraz liczy procesor, więc jest uproszczony.'
   wyswietl()
   rysuj(0)
 }

@@ -114,6 +114,16 @@ export function ruch(){
   return {odczyt,reset,sprawdz:t=>!Number.isFinite(t)||t-ostatni>250?reset():null}
 }
 
+// Bez karty graficznej obraz liczy procesor. Przeglądarka mówi o tym sama (odmowa kontekstu bez zastrzeżeń) albo nazwą renderera.
+export function rysujeProcesor(kontekst){
+  let gl=null
+  try{gl=kontekst()}catch{}
+  if(!gl)return true
+  const d=gl.getExtension('WEBGL_debug_renderer_info')
+  const nazwa=String(gl.getParameter(d?d.UNMASKED_RENDERER_WEBGL:gl.RENDERER)??'')
+  gl.getExtension('WEBGL_lose_context')?.loseContext()
+  return /swiftshader|llvmpipe|softpipe|software|basic render/i.test(nazwa)
+}
 // Jeden znacznik po rysowaniu. Bez synchronicznego oczekiwania na GPU.
 // Przy zajętym GPU pomijamy żądanie animacji, nie przesuwamy zegara gry.
 export function kolejkaObrazu(gl){

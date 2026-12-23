@@ -1,5 +1,5 @@
 import * as T from './three.module.js'
-import {petla,profile,kolejkaObrazu} from './gra.mjs'
+import {petla,profile,kolejkaObrazu,rysujeProcesor} from './gra.mjs'
 import {zawodnik} from './postac.mjs'
 
 const pi=Math.PI
@@ -16,7 +16,11 @@ function azymut(m){
   return Math.atan2(-v.x,-v.z)
 }
 export function krajobraz(canvas){
-  const r=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'low-power'})
+  // Bez karty graficznej każda jakość rysuje się jak Low i bez wygładzania krawędzi.
+  // Klatka liczona procesorem trwała 250-780 ms i gra stawała na limicie 500 ms. Sam limit się nie zmienia.
+  const procesor=rysujeProcesor(()=>document.createElement('canvas').getContext('webgl2',{failIfMajorPerformanceCaveat:true}))
+  canvas.dataset.obraz=procesor?'procesor':'karta'
+  const r=new T.WebGLRenderer({canvas,antialias:!procesor,powerPreference:'low-power'})
   const kolejka=kolejkaObrazu(r.getContext())
   canvas.addEventListener('webglcontextlost',kolejka.zwolnij)
   const scena=new T.Scene()
@@ -265,7 +269,7 @@ export function krajobraz(canvas){
   function jakosc(nazwa,odtworz=false){
     if(aktywna===nazwa&&!odtworz)return false
     aktywna=nazwa
-    const [skala,mapa,ile]=profile[nazwa]
+    const [skala,mapa,ile]=profile[procesor?'Low':nazwa]
     r.setPixelRatio(Math.min(skala,devicePixelRatio))
     r.shadowMap.enabled=mapa>0
     slonce.shadow.map?.dispose()

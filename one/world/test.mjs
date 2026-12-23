@@ -1,6 +1,6 @@
 import {test} from 'node:test'
 import assert from 'node:assert/strict'
-import {gra,naped,ruch,tryby,petla,kolejkaObrazu} from './gra.mjs'
+import {gra,naped,ruch,tryby,petla,kolejkaObrazu,rysujeProcesor} from './gra.mjs'
 test('symulatory nie przyjmują ujemnych lub brakujących danych',()=>{
   assert.equal(naped('bieg',144).ms,3)
   assert.equal(naped('rower',100).wat,210)
@@ -164,6 +164,31 @@ test('GPU nie blokuje wątku, nie gromadzi znaczników i odrzuca utracony kontek
   assert.deepEqual(zwolnione,[1,2,3,5])
 })
 
+test('Bez karty graficznej World to rozpoznaje, a z kartą nie odbiera jakości',()=>{
+  const oddane=[]
+  const gl=(nazwa,rozszerzenie=true)=>()=>({RENDERER:1,
+    getExtension:x=>x==='WEBGL_lose_context'?{loseContext:()=>oddane.push(nazwa)}:rozszerzenie?{UNMASKED_RENDERER_WEBGL:2}:null,
+    getParameter:p=>p===(rozszerzenie?2:1)?nazwa:'inny parametr'})
+  assert.equal(rysujeProcesor(()=>null),true)
+  assert.equal(rysujeProcesor(()=>{throw Error()}),true)
+  const bez=['ANGLE (Google, Vulkan 1.3.0 (SwiftShader Device (Subzero) (0x0000C0DE)), SwiftShader driver)',
+    'ANGLE (Mesa, llvmpipe (LLVM 17.0.6, 256 bits), OpenGL 4.5)','ANGLE (Microsoft, Microsoft Basic Render Driver Direct3D11 vs_5_0 ps_5_0)']
+  const karty=['ANGLE (NVIDIA, NVIDIA GeForce RTX 3060 Direct3D11 vs_5_0 ps_5_0)','ANGLE (Intel, Intel(R) UHD Graphics 620 Direct3D11)',
+    'Adreno (TM) 640','Mali-G78 MP14','Xclipse 920','Apple GPU','WebKit WebGL']
+  for(const nazwa of bez)assert.equal(rysujeProcesor(gl(nazwa)),true,nazwa)
+  for(const nazwa of karty)assert.equal(rysujeProcesor(gl(nazwa)),false,nazwa)
+  assert.equal(rysujeProcesor(gl('Mesa llvmpipe',false)),true)
+  assert.equal(rysujeProcesor(gl(undefined)),false)
+  assert.equal(oddane.length,bez.length+karty.length+2)
+})
+test('Limit 500 ms jest taki sam bez względu na to, co rysuje obraz',()=>{
+  for(const [dt,stan] of [[.5,'gra'],[.501,'pauza']]){
+    const g=gra()
+    g.akcja('start')
+    g.krok(dt,4)
+    assert.equal(g.s.stan,stan)
+  }
+})
 test('Bezczynność, Stop i spóźniona klatka nie wznawiają pętli World',async()=>{
   const {petlaKlatek}=await import('./gra.mjs')
   const kolejka=new Map(),odczyty=[]
