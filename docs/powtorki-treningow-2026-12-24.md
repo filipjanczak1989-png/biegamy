@@ -51,9 +51,13 @@ Synchronizacja rozdziela biegi od najpóźniejszego, bo ostatni bieg mógł opis
 
 ## Sprawdzone
 
-12 dni z tabeli i 9 z notatki K2 na prawdziwym kodzie importów. 300 losowych dni od importu do odpowiedzi: nadmiar zawsze miał pytanie, a po prawdziwych odpowiedziach liczba
-treningów się zgadzała. 81 celowych uszkodzeń kodu i każde wykryte przez testy. Pytanie na bazie z 90 000 treningów trwa kilkanaście milisekund. Karta kliknięta w Chrome na prawdziwym `zawodnik.html` z atrapą serwera i prawdziwymi funkcjami migracji, w nowym i starym Dziś; bez migracji się nie pokazuje.
-Na Linuksie i danych zmyślonych. Telefonu, Safari i produkcji nikt nie sprawdzał.
+- **Prawdziwy kod importów** na lokalnym Postgresie: 12 układów dnia (w tym wszystkie z tabeli) i 9 z notatki K2.
+- **300 losowych dni** z celowo dużymi opóźnieniami zegarka i wpisów. Po samym imporcie nadmiar był w 59, każdy miał pytanie i po prawdziwych odpowiedziach zniknął.
+  W 8 dniach bieg trafił do cudzego wpisu, w 2 z nich brakuje przez to treningu (punkty 1 i 2 wyżej). Sama poprawka K2 daje tu tyle samo, a `main` 15.
+- **Karta w Chrome** na prawdziwym `zawodnik.html`, z atrapą serwera i prawdziwymi funkcjami migracji, w nowym i starym Dziś. Bez migracji się nie pokazuje.
+- 81 celowych uszkodzeń kodu, każde wykryte przez testy. Pytanie na bazie z 90 000 treningów trwa kilkanaście milisekund.
+
+Wszystko na Linuksie i danych zmyślonych. Telefonu, Safari i produkcji nikt nie sprawdzał.
 
 ## Wdrożenie i wycofanie (po odbiorze i zgodzie, ręką Filipa)
 
