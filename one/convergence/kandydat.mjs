@@ -101,7 +101,7 @@ export const MUTACJE=[
   ['mutacje Genesis','one/genesis/mutacje.mjs'],
   ...CZESCI.map((c,i)=>['mutacje Convergence, część '+(i+1),'one/convergence/mutacje.mjs',czesc(c),c.join('-')]),
   ['mutacje Heritage','one/heritage/mutacje.mjs',heritage],
-  ['mutacje One','one/mutacje.mjs'],['mutacje akcji One','one/mutacje-akcji.mjs'],['mutacje IX One','one/mutacje-ix.mjs'],['mutacje przejścia','one/migracja/mutacje.mjs']
+  ['mutacje One','one/mutacje.mjs'],['mutacje akcji One','one/mutacje-akcji.mjs'],['mutacje IX One','one/mutacje-ix.mjs'],['mutacje przejścia','one/migracja/mutacje.mjs'],['mutacje kilometrów','one/migracja/mutacje-kilometrow.mjs']
 ].map(([nazwa,plik,dowod=wszystkie,...args])=>({nazwa,polecenie:node(plik,...args),dowod}))
 
 // Wynik `git merge-base --is-ancestor`: 0 jest w historii, 1 nie ma, 128 nieznany commit. W płytkiej kopii
