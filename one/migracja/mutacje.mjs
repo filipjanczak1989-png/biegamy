@@ -74,8 +74,7 @@ const lista=[
   ['biegi.mjs',"zmiana(wersje.some(v=>v!==x&&(","zmiana(true||wersje.some(v=>v!==x&&(",L],
   ['biegi.mjs',"AND stan='inna' AND brak IS NULL","AND stan='inna'",L],
   ['biegi.mjs',"  for(const k of [...osoby.keys()])if(!wOrg.has(k))osoby.delete(k)\n","",P],
-  ['przeklad.mjs',"wspolne.has(l.id)?'juz-w-one':","",L],
-  ['przeklad.mjs',"    for(const [a,b] of dubel)if(wOne.has(a))wspolne.add(b)\n","",L],
+  ['przeklad.mjs',"wOne.has(l.id)?'juz-w-one':","",L],
   // Licznik akcji: tylko trwająca akcja, jej okno i to, co ona liczy.
   ['licznik.mjs',"t.nowe.filter(x=>x.distance_km>0&&liczySie(x.training_type,x.logged_at))","t.nowe.filter(x=>x.distance_km>0)",L],
   ['licznik.mjs',"dzien>=String(a.start)&&","",L],
