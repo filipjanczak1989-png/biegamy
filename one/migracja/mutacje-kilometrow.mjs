@@ -44,7 +44,7 @@ const lista=[
   [bramka,"kolizje.length&&osobny!==true","false",D],
   [bramka,"pokrycie(w,x)&&!osobne(w,x)&&!osobne(x,w)).map(opisWpisu)","pokrycie(w,x)&&!osobne(x,w)).map(opisWpisu)",D],
   [bramka,"kolizje:[...uznaneZaOsobne(w),...kolizje]","kolizje",D],
-  [bramka,"&&[undefined,true].includes(osobny))",")",D],
+  [bramka,"Number.isSafeInteger(q.wersja)&&[undefined,true].includes(osobny))","Number.isSafeInteger(q.wersja))",D],
   [bramka,"(osobny===undefined||osobny===true&&q.operacja==='przywroc')","true",D],
   [bramka,"Object.assign(nowy,osobnyTrening(m,nowy,osobny))","void 0",D],
   [bramka,"[w,x].every(y=>start(y)!=='dzien')&&","",D],
