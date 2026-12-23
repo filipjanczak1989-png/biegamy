@@ -376,7 +376,7 @@ export function przeklad(paczka,{teraz=Date.parse(paczka.manifest.wykonano),godz
     const [a,b]=[osoby.get(p.challenger_id),osoby.get(p.opponent_id)],start=ms(p.start_at),koniec=ms(p.end_at),znany=['km','count','pace_5k'].includes(p.type)&&a!==b
     const l=!a||!b?brak(a?p.opponent_id:p.challenger_id):p.status==='finished'&&znany&&start&&koniec?'pojedynek':p.status==='accepted'&&znany?'pojedynek-dawny':p.status==='pending'?'oczekujace':'odrzucone'
     const z=zapisz('duels',p,l,a?.ath??null)
-    if(l==='pojedynek')pojedynki.push({z,id:p.id,od:a.ath,do:b.ath,tryb:p.type,dni:liczba(p.duration_days)??Math.max(1,Math.round((koniec-start)/DOBA)),start,koniec,a:liczba(p.challenger_score)??0,b:liczba(p.opponent_score)??0,
+    if(l==='pojedynek')pojedynki.push({z,id:p.id,od:a.ath,do:b.ath,tryb:p.type,dni:liczba(p.duration_days)??Math.max(1,Math.round((koniec-start)/DOBA)),start,koniec,a:liczba(p.challenger_score),b:liczba(p.opponent_score),
       wygrana:p.winner_id===a.ath?'autor':p.winner_id===b.ath?'adresat':null,kiedy:ms(p.created_at)??start})
     if(l==='pojedynek-dawny')for(const [ja,druga] of [[a,b],[b,a]])dopisz(ja.ath,'pojedynek',p.id,dzienW(start??teraz),{z:druga.imie,tryb:p.type,do:koniec&&dzienW(koniec)},{inny:druga.ath})
   }

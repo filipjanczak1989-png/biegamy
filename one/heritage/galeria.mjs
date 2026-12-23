@@ -71,10 +71,10 @@ export function galeria(root,{katalog,historia,spelnione,maksimum,archiwumOne}){
         stan.selectedIndex===5&&!spelnione.includes(b.id)||
         stan.selectedIndex===6&&(!h||spelnione.includes(b.id))||
         stan.selectedIndex===7&&!h?.ocena?.opis.includes('zamknięte wydarzenie')||
-        stan.selectedIndex===8&&!proby.has(b.id)||
-        stan.selectedIndex===9&&!b.bez_reguly||
-        stan.selectedIndex===10&&!b.hidden||
-        !(b.name+' '+b.desc).toLowerCase().includes(fraza))continue
+        stan.value==='Próby One'&&!proby.has(b.id)||
+        stan.value==='Bez aktywnej reguły'&&!b.bez_reguly||
+        stan.value==='Odkryte ukryte odznaki'&&!b.hidden||
+        !(b.id+' '+b.name+' '+b.desc).toLowerCase().includes(fraza))continue
       razem++
       if(razem<=od||razem>od+rozmiar)continue
       const a=el(grid,'article')

@@ -120,9 +120,16 @@ export const dawne=({db,importy,p,poZapisie=()=>{},poImporcie=async()=>{},zegar=
       wyniki:[...potwierdzone].map(([race_id,w])=>({race_id,org,konto,zatwierdzony:true,zrodlo:'organizator',stan:'ukończenie',wynikMs:w.dane.oficjalny*1000}))}
   }
   // Licznik trwającej akcji prowadzi dalej strona akcji. Tu trafia ostatnia zakończona, z końcową sumą organizatora.
-  function akcje({org}){
-    const a=sql.wydarzenia.all(org,'akcja').map(czytaj).find(w=>w.dane.stan==='zakończona'&&w.dane.cel>0)
-    return a?{org,zatwierdzone:true,nazwa:a.dane.nazwa,celM:a.dane.cel,statystyki:null,raport:{stan:'archiwum',metry:a.dane.metry??null,progi:a.dane.progi??[],brutto:null}}:null
+  function akcje({org,konto}){
+    const wydarzenia=sql.wydarzenia.all(org,'akcja').map(czytaj)
+    if(!wydarzenia.length)return null
+    const moje=new Map(sql.moje.all(org,konto,'akcja').map(czytaj).map(w=>[w.id,w.dane]))
+    const historiaAkcji=wydarzenia.map(({id,dane})=>{
+      const u=moje.get(id)
+      return {...dane,...(u?{udzial:{metry:u.metry??null,stawka:u.stawka??null}}:{})}
+    })
+    const a=wydarzenia.find(w=>w.dane.stan==='zakończona'&&w.dane.cel>0)
+    return a?{org,konto,historiaAkcji,zatwierdzone:true,nazwa:a.dane.nazwa,celM:a.dane.cel,statystyki:null,raport:{stan:'archiwum',metry:a.dane.metry??null,progi:a.dane.progi??[],brutto:null}}:{org,konto,historiaAkcji,bezUlicy:true}
   }
   return {polecenie,doDziennika,starty,akcje,stan}
 }
