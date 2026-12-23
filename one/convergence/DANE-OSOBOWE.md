@@ -20,6 +20,15 @@ Dlaczego usunięte konto nie wróci z kopii zapasowej, opisuje `ZERO-DUCHOW.md`.
 
 Wniosek złożony e-mailem wykonuje operator poleceniem `usun`, przy działającym serwerze.
 
+**Cofnięcie zgody na dane o zdrowiu.** Osoba cofa je w zakładce „Dane o zdrowiu”, osobno dla tętna, odczuć i żywienia, bez hasła, bo cofnąć ma być tak łatwo jak udzielić. Droga jest ta sama co przy usunięciu konta, tylko dotyczy jednego rodzaju danych:
+
+1. Transakcja w Genesis: koniec zgody i zakresów trenerów, zamknięcie otwartych stron.
+2. Wpis w rejestrze poza bazami, żeby starsza kopia nie przywróciła tych danych.
+3. Czyszczenie według `DANE_O_ZDROWIU` w `mapa-danych.mjs`, potem kontrola, że nic nie zostało, i przebudowa pliku.
+4. Potwierdzenie w dzienniku, kopie zapasowe, druga lokalizacja.
+
+Bieg zostaje, razem z dystansem, czasem i okrążeniami. Kto nie może się zalogować, pisze, a operator używa polecenia `cofnij-zgode`.
+
 ## Dziennik niezmienny, a jednak bez danych
 
 Dziennik Genesis jest spięty łańcuchem skrótów, więc nie wolno z niego nic wyciąć. Dlatego nazwa, powody wpisane przez ludzi i odcisk logowania nie leżą w łańcuchu. Jest tam tylko zobowiązanie: skrót treści z losową solą. Treść i sól leżą obok i kasują się razem z kontem. Bez soli zobowiązania nie da się odgadnąć nawet ze słownika nazwisk, a łańcuch dalej się zgadza. Brak treści bez zapisanego usunięcia konta jest wykrywany jako manipulacja.
@@ -51,6 +60,7 @@ Wpisy, komentarze i wiadomości znikają w całości. Obecna polityka BiegaMy.ru
 - Konto z laboratorium sprzed schematu 2 nie da się usunąć: jego treść siedzi w łańcuchu. Dotyczy to wyłącznie danych syntetycznych. Beta zaczyna od pustej bazy.
 - Jedyny właściciel organizacji najpierw przekazuje własność albo zamyka pustą organizację. Jedyny operator wyznacza następcę.
 - Usunięcie konta w One nie usuwa konta BiegaMy.run i odwrotnie. Ekran mówi o tym wprost. Zgłoszenie z BiegaMy.run do One to osobna zmiana w produkcji.
+- Bramka zgód rozpoznaje pola, a nie sens zdań. Jeśli ktoś napisze o zdrowiu w komentarzu, wiadomości albo nazwie treningu, tekst zostaje do usunięcia przez tę osobę. Strefy tętna w planie trenera to cel treningu, a nie pomiar, więc zgody nie wymagają. Kadencji i mocy nie traktujemy jako danych o zdrowiu.
 - Poza zasięgiem są dane na telefonie lub komputerze osoby (World, Android), zdjęcia już pobrane przez innych i automatyczna kopia całego serwera u dostawcy hostingu. Ta ostatnia musi być wyłączona albo trwać najwyżej dobę (`one/hosting/HOSTING.md`).
 
 ## Do decyzji

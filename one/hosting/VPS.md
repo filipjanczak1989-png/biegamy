@@ -98,6 +98,7 @@ Raz na Androidzie, raz na iPhonie, na serwerze testowym:
 | odciąć konto bez usuwania danych, na przykład po zgubieniu telefonu | `biegamy-one zawies beta <numer konta>`, potem `przywroc` |
 | wyznaczyć drugiego operatora | `biegamy-one operator beta <numer konta> kolejny` |
 | usunąć konto na pisemny wniosek | `biegamy-one usun beta <numer konta>` |
+| cofnąć zgodę na dane o zdrowiu na pisemny wniosek | `biegamy-one cofnij-zgode beta <numer konta> <tetno, odczucia albo zywienie>` |
 | usunąć profil kogoś, kto skasował już konto w BiegaMy.run | `biegamy-one usun beta <jego identyfikator z BiegaMy.run>` |
 | zobaczyć, co się dzieje | `biegamy-one logi beta` |
 | podłączyć zegarki | `biegamy-one zegarek beta` |

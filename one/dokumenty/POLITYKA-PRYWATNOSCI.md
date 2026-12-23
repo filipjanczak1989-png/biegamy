@@ -18,9 +18,9 @@ BiegaMy One to nowa aplikacja pod adresem one.biegamy.run. Logujesz się tym sam
 | Skrót Twojego identyfikatora z BiegaMy.run | z logowania | żeby rozpoznać Cię przy następnym wejściu. Samego identyfikatora nie zapisujemy |
 | Role, organizacje, trener, zgody i ich historia | od Ciebie i osób zarządzających organizacją | żeby każdy widział tylko to, do czego ma prawo |
 | Treningi: data, godzina, dystans, czas, urządzenie | zegarek przez intervals.icu, plik FIT lub GPX, telefon | dziennik, porównanie z planem, odznaki |
-| Okrążenia z pliku FIT, także tętno, moc i kadencja, jeśli plik je zawiera | plik, który sam dodajesz | analiza treningu |
+| Okrążenia z pliku FIT, także moc i kadencja, jeśli plik je zawiera | plik, który sam dodajesz | analiza treningu |
 | Plan, oceny, komentarze i wiadomości z trenerem | od Ciebie i trenera | współpraca z trenerem |
-| Posiłki i ich wartości, samopoczucie po treningu | od Ciebie | jeśli chcesz je zapisywać |
+| Tętno, samopoczucie i notatki po treningu, posiłki | od Ciebie i z pliku, który sam dodajesz | tylko po Twojej osobnej zgodzie na każdy z tych rodzajów |
 | Rezerwacje i wizyty w studiu | od Ciebie i studia | zajęcia w studiu |
 | Profil społeczności, awatar, wpisy, komentarze, zdjęcia, brawa, znajomi, pojedynki, odznaki | od Ciebie | społeczność |
 
@@ -30,7 +30,9 @@ Nie ma reklam, śledzenia ani statystyk zewnętrznych firm. Serwer One nie wysy�
 
 ## 4. Dane o zdrowiu
 
-Tętno, samopoczucie i posiłki mogą mówić o Twoim zdrowiu. Podajesz je dobrowolnie. Bez nich reszta One działa normalnie. Przetwarzamy je wyłącznie za Twoją wyraźną zgodą, którą możesz w każdej chwili cofnąć. [Do rozstrzygnięcia przed Betą: osobny ekran tej zgody albo Beta bez tych danych.]
+Tętno, samopoczucie i posiłki mogą mówić o Twoim zdrowiu. O każdy z tych rodzajów danych pytamy osobno i zapisujemy go dopiero po Twojej wyraźnej zgodzie. Bez niej plik FIT zapisze się bez tętna, a formularze samopoczucia i posiłków pozostaną zamknięte. Reszta One działa tak samo.
+
+Zgodę cofniesz w każdej chwili w Moim koncie, w zakładce **Dane o zdrowiu**. Usuwamy wtedy dane, których dotyczyła. Pełna treść trzech zgód: [Zgody na dane o zdrowiu](/zdrowie).
 
 One nie jest usługą medyczną i nie zastępuje lekarza.
 
@@ -38,14 +40,14 @@ One nie jest usługą medyczną i nie zastępuje lekarza.
 
 - Umowa o korzystanie z One (art. 6 ust. 1 lit. b RODO): konto, dziennik, plan, współpraca z trenerem, społeczność.
 - Zgoda (art. 6 ust. 1 lit. a): połączenie z intervals.icu, udostępnienie danych trenerowi w wybranych zakresach.
-- Wyraźna zgoda (art. 9 ust. 2 lit. a): dane o zdrowiu.
+- Wyraźna zgoda (art. 9 ust. 2 lit. a): dane o zdrowiu, osobno tętno, odczucia i żywienie.
 - Uzasadniony interes (art. 6 ust. 1 lit. f): bezpieczeństwo, kopie zapasowe, rejestr usuniętych kont, moderacja.
 
 [Podstawy do potwierdzenia przez prawnika, zwłaszcza rola zgód dla trenera.]
 
 ## 6. Kto widzi Twoje dane
 
-- **Trener** widzi tylko te zakresy, których mu udzielisz: plan, treningi, tętno, samopoczucie, żywienie, wizyty. Każdy osobno. Gdy cofniesz zgodę albo zmienisz trenera, traci dostęp od razu. Ponowna zgoda nie odsłania tego, co było przed jej cofnięciem.
+- **Trener** widzi tylko te zakresy, których mu udzielisz: plan, treningi, tętno, samopoczucie, żywienie, wizyty. Każdy osobno. Gdy cofniesz zgodę albo zmienisz trenera, traci dostęp od razu. Ponowna zgoda nie odsłania tego, co było przed jej cofnięciem. Tętno, samopoczucie i żywienie trener zobaczy dopiero wtedy, gdy najpierw zgodzisz się, żeby One w ogóle je zapisywał.
 - **Właściciel i administrator organizacji** widzą, kto do niej należy i w jakiej roli. Treningów nie widzą.
 - **Studio** widzi Twoje rezerwacje i obecność.
 - **Inne osoby z Twojej organizacji** widzą to, co sam publikujesz, w zakresie, który wybierzesz: prywatnie, znajomi albo wszyscy w organizacji.
@@ -71,12 +73,16 @@ Dopóki masz konto. Kopie zapasowe trzymamy najwyżej 14 dni. Po usunięciu kont
 - Zostaje jedna rzecz: zaszyfrowany skrót losowego numeru i dzień usunięcia, przez [90] dni. Dzięki temu stara kopia zapasowa nie przywróci Twojego konta.
 - Zostaje też historia ról i zgód pod losowym numerem, którego nic już nie łączy z Tobą. [Okres do ustalenia.]
 
+Po cofnięciu zgody na tętno, odczucia albo żywienie dane tego rodzaju znikają w tej samej kolejności i w tym samym czasie: z aplikacji, z kopii na serwerze, z drugiej lokalizacji. Reszta konta zostaje. Przez [90] dni pamiętamy zaszyfrowany skrót tego cofnięcia, żeby stara kopia nie przywróciła usuniętych danych.
+
 ## 9. Twoje prawa i jak z nich skorzystać
 
 W zakładce **Moje dane** sam, bez pisania do nas:
 
 - pobierzesz kopię wszystkich swoich danych, w wersji do czytania i do przeniesienia,
 - usuniesz konto. To nieodwracalne, dlatego prosimy o hasło i wpisanie słów USUŃ KONTO.
+
+W zakładce **Dane o zdrowiu** zobaczysz swoje trzy zgody i cofniesz każdą z nich.
 
 Możesz też poprawić swoje dane, cofnąć każdą zgodę, sprzeciwić się przetwarzaniu, zażądać jego ograniczenia i złożyć skargę do Prezesa Urzędu Ochrony Danych Osobowych. Jeśli nie możesz się zalogować, napisz do nas.
 

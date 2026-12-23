@@ -132,7 +132,7 @@ const lista=[
   ['zdarzenia.mjs',"if(![...kto].some(k=>usuniete.get(k)>n))return","if(![...kto].some(k=>usuniete.has(k))&&!usuniete.size)return"],
   ['zdarzenia.mjs',"if(zyje.get(konto)<n)return","if(false)return"],
   ['zdarzenia.mjs',"if(db.prepare('SELECT count(*) n FROM g_tresci').get().n!==tresci)return","if(false)return"],
-  ['zdarzenia.mjs',"idKonta(z.autor)&&z.typ!=='konto.wyczyszczone')","idKonta(z.autor))"],
+  ['zdarzenia.mjs',"idKonta(z.autor)&&!['konto.wyczyszczone','zdrowie.wyczyszczone'].includes(z.typ))","idKonta(z.autor))"],
   ['uwierzytelnienie.mjs',"    if(zuzyte.get(znak)>zegar())throw odmowa()\n",""],
   ['uwierzytelnienie.mjs',"    zuzyj(znak,w.wygasa)\n",""],
   ['uwierzytelnienie.mjs',"      zuzyj(dowod.znak,dowod.w.wygasa)\n      return s.konto\n","      return s.konto\n"],
@@ -236,7 +236,7 @@ const lista=[
   ["most-one.mjs","...(probne?{}:{zajecia:[],stanowiska:[]})","...(probne?{}:{zajecia:[]})"],
   ["most-one.mjs","wejscia:probne?4:0","wejscia:4"],
   // Przyjęcie regulaminu: tylko sama osoba, tylko nowa wersja, a w kopii danych widać co i kiedy.
-  ["zdarzenia.mjs","  wymagaj(z.typ!=='dokument.przyjety'||z.autor===z.podmiot)\n",""],
+  ["zdarzenia.mjs","  wymagaj(!['dokument.przyjety','zdrowie.udzielona'].includes(z.typ)||z.autor===z.podmiot)\n",""],
   ["zdarzenia.mjs","DOKUMENTY.includes(d.dokument)&&/^[a-f0-9]{16}$/.test(d.wersja)","DOKUMENTY.includes(d.dokument)"],
   ["genesis.mjs","        regula(api.przyjety(autor,dokument)!==wersja,409,'Ta wersja jest już przyjęta')\n",""],
   ["genesis.mjs","ON CONFLICT(konto,dokument) DO UPDATE SET wersja=excluded.wersja,czas=excluded.czas","ON CONFLICT(konto,dokument) DO NOTHING"],

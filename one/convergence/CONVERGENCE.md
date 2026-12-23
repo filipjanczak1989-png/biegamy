@@ -4,6 +4,7 @@ Gałąź `codex/biegamy-convergence-lab`. Wyłącznie dane syntetyczne. Bez scal
 
 | Dokument | Treść |
 |---|---|
+| `ODBIOR-ZGODY.md`, `one/dokumenty/ZGODY-ZDROWIE.md` | osobne zgody na tętno, odczucia i żywienie: zasady, zmiany w plikach, zadanie dla odbiorcy |
 | `RC3.md`, `ODBIOR-RC3.md`, `ODBIOR-KILOMETRY.md` | złożenie, które czeka na odbiór: skład, konflikty, uprawnienia, braki, zadania dla odbiorcy |
 | `RC2.md` | nominacja, skład, znalezione błędy, jak odebrać |
 | `POPRAWKI-RC2.md` | poprawki po niezależnym odbiorze `a6ebcaa7`, z dowodem przed i po |
@@ -93,6 +94,8 @@ Własne zajęcia są wzorem dla istniejącego `cyklGrafiku`. Rezerwuje się dopi
 **Dawne plany (A9, B15).** `terminy.dawne(p, sesja)`. W odpowiedzi `historiaSerii` dla zawodnika jednostki bez zatwierdzonego FIT są w `biegi.plan` z polem `dawny:true`, a wykonane w `dawneWykonane` z polem `wykonano`. Dzięki temu przechodzą zarówno testy One, jak i próba B15 Astry Cloud. Trener nie dostaje żadnego z tych pól. Dawne jednostki nie biorą udziału w dopasowaniu wykonania, bo numery biegów powtarzają się u kolejnych trenerów.
 
 **Zgody w odpowiedziach (A4, A23).** Od RC3 pilnuje ich samo One: `zakresyRaportu` w `platforma.mjs` i `prawa` w `pomiar-biegu.mjs` usuwają tętno bez zgody na tętno, a cel, numery zleceń i porównanie z planem bez zgody na plan. Genesis podaje tylko zakresy (`zakresyTrenera`). Dawne przycinanie gotowych odpowiedzi zniknęło.
+
+**Zgody na dane o zdrowiu.** `zdrowie.mjs` mówi, które polecenia niosą tętno, odczucia albo żywienie, i nie przepuszcza ich bez ważnej zgody osoby (428). Plik FIT przechodzi, ale bez tętna. Tekst i wersje: `one/dokumenty/ZGODY-ZDROWIE.md`. Wejście: `zdrowie`, `udzielZdrowie {kategoria, wersja, klucz}`, `cofnijZdrowie {kategoria, klucz}`. Bez dokumentów, czyli w laboratorium, nic się nie zmienia.
 
 **Tryb Bety.** `tozsamosc(..., {beta:'Zamknięta Beta'})` daje `data-beta` na stronie, zamyka `importuj` (403) i włącza instalację na telefonie (`convergence/aplikacja.mjs`). Przy logowaniu kontem BiegaMy.run w nagłówku jest link „Moje konto”. W laboratorium nic się nie zmienia.
 

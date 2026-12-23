@@ -312,7 +312,7 @@ test('tekst zgód: trzy rozdziały o stałych nazwach, zdanie zgody w pierwszej 
 
 // Nowe polecenie One nie może wejść bez odpowiedzi na pytanie, czy przekazuje dane o zdrowiu. Ta lista to ta odpowiedź.
 const NIE_NIESIE=`kontekst obserwuj wejscie wyjdz zmien demo czyKod wyzwania genesis zdarzenia zegarek dawne wygaszanie heritage glos historiaBiegow odczytBiegow decyzjaBiegu grupaBiegow kopiujBiegi
-  cofnijKopie zapiszGpx podgladFit rozstrzygnijFit rejestrFit importFit sygnaly otworzUwage pomiar pomiary uwagaBiegu zlecBieg historiaSerii sezon komentuj zapisSerii ocenSerie koryguj medale symuluj odcinek
+  cofnijKopie zapiszGpx zapiszReczny podgladFit rozstrzygnijFit rejestrFit importFit sygnaly otworzUwage pomiar pomiary uwagaBiegu zlecBieg historiaSerii sezon komentuj zapisSerii ocenSerie koryguj medale symuluj odcinek
   treningWizyty dzien etykietaPorcji tydzienPosilkow posilkiDnia probaAkcji zamknijProbe skrzynka wiadomosc powiadomienia przeczytano publikacja wycofaj tablica wpisyGrupy reakcja wsparcie konta podgladKorekty
   celTygodnia importuj rozstrzygnij czekaj nieCzekaj zapiszMnie wypiszMnie mojeWizyty historiaGry wynikGry seria krok wlasne zgoda gra porownaj`.trim().split(/\s+/)
 test('każde polecenie zawodnika ma decyzję: niesie dane o zdrowiu albo nie',()=>{

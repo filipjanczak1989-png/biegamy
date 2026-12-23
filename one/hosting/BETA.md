@@ -19,7 +19,7 @@ Całą drogę przeszedłem na próbnym serwerze w tym samym trybie, w którym st
 
 Trzy decyzje, bez których nie zaczniemy:
 
-1. **Dane o zdrowiu** (tętno, odczucia, posiłki). Polecam osobny ekran zgody. Druga droga: pierwsza Beta bez tych danych.
+1. **Treść trzech zgód na dane o zdrowiu** (`one/dokumenty/ZGODY-ZDROWIE.md`): tętno, odczucia, żywienie. Ekran, odmowa zapisu bez zgody i usuwanie po cofnięciu są gotowe. Kto nie da żadnej zgody, korzysta z całej reszty.
 2. **Biegi z pliku FIT i GPX.** Dziś w Becie plik służy tylko do porównania z planem. Zapis do dziennika wymaga Twojej zgody dla konkretnej organizacji.
 3. **Wiek** testerów. W projekcie jest 16 albo 18 lat, polecam 18.
 

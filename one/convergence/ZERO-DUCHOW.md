@@ -25,6 +25,8 @@ Przy okazji znalazłem i naprawiłem trzy własne błędy: dawny skrypt lustra m
 
 **Rejestr usunięć** leży poza bazami, obok kopii. Wpis to odcisk losowego numeru konta (HMAC z kluczem serwera) i dzień. Nie ma w nim numerów, nazw ani adresów. Wpisy łączy łańcuch skrótów, więc brak, zmiana albo przestawienie wychodzi na jaw. Całość podpisuje klucz serwera.
 
+Od wprowadzenia zgód na dane o zdrowiu ten sam rejestr pamięta też cofnięcia: skrót konta, rodzaju danych i numeru cofnięcia. Odtworzenie kopii powtarza cofnięcie, więc dane, na które nie ma już zgody, nie wracają. Świadek liczy je razem z usunięciami.
+
 **Świadek** to jedna linijka: liczba usunięć i skrót łańcucha. Trafia w miejsce, którego awaria serwera nie dosięgnie. Mówi, czy rejestr, który trzymamy w ręku, jest najnowszy. Sam rejestr nie potrafi tego o sobie powiedzieć.
 
 **Usunięcie konta:** odcięcie dostępu i sesji, wpis w rejestrze, czyszczenie baz, czyszczenie zachowanych kopii, rejestr i świadek w innych miejscach, czyszczenie drugiej lokalizacji.

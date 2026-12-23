@@ -26,7 +26,7 @@
 
 **9. Pakiety.** W Becie trener dostaje bezpłatnie Coach Pro, a studio i klub pakiet Studio. Nic nie zamienia się samo w płatną subskrypcję.
 
-**10. Dane.** Opisuje je polityka prywatności One. Kopię danych i usunięcie konta masz w zakładce Moje dane.
+**10. Dane.** Opisuje je polityka prywatności One. Kopię danych i usunięcie konta masz w zakładce Moje dane. Przyjęcie regulaminu nie jest zgodą na dane o zdrowiu. O tętno, odczucia i żywienie pytamy osobno, w zakładce Dane o zdrowiu, i każdą z tych zgód możesz pominąć.
 
 **11. Koniec.** Możesz odejść w każdej chwili, usuwając konto. My możemy zakończyć Betę, uprzedzając co najmniej [14 dni] wcześniej, żebyś zdążył pobrać swoje dane. [Co dzieje się z danymi po Becie: przeniesienie do pełnej wersji za zgodą albo usunięcie.]
 

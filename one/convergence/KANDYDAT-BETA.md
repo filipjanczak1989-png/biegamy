@@ -26,7 +26,7 @@ Dziś żadna blokada nie jest odebrana na prawdziwym środowisku.
 | B7 | Zawodnik wycofuje własny bieg bez trenera | do rzeczywistego odbioru | Przyjęte w One. `convergence-fit`, `convergence-rc2`, próba B7 z `rc2-gate/historia.mjs` | lokalna Astra, odbiór Astra Cloud | B2 | Próba z prawdziwym plikiem z zegarka |
 | B8 | Typ treningu w dzienniku i odznakach | do rzeczywistego odbioru | Przyjęte w One. `convergence-fit`, grupy korekta i odznaki | lokalna Astra, odbiór Astra Cloud | B2 | Decyzja, czy „Bieg ciągły” liczy się jako Tempo |
 | B9 | Moderacja i odwołania | do rzeczywistego odbioru | Wyznaczanie osób, kolejka, decyzja z uzasadnieniem i odwołanie rozpatrywane przez inną osobę. `convergence-moderacja`, grupa moderacja | Filip | druga osoba do odwołań | Wskazanie drugiej osoby i zatwierdzenie zasad w `REGULAMIN-BETY.md` |
-| B10 | Prywatność i retencja | do rzeczywistego odbioru | Eksport i usunięcie w pięciu bazach, kopiach i drugiej lokalizacji, PASS dla ZG1 do ZG7. Projekty dokumentów w `one/dokumenty`. Tester przyjmuje regulamin przed wejściem, a serwer Bety nie rusza, dopóki teksty mają braki (`convergence-regulamin`) | Filip z prawnikiem | przegląd prawny | Zatwierdzenie terminów, polityki, regulaminu, wieku i sposobu zgody na dane o zdrowiu |
+| B10 | Prywatność i retencja | do rzeczywistego odbioru | Eksport i usunięcie w pięciu bazach, kopiach i drugiej lokalizacji, PASS dla ZG1 do ZG7. Projekty dokumentów w `one/dokumenty`. Tester przyjmuje regulamin przed wejściem, a serwer Bety nie rusza, dopóki teksty mają braki (`convergence-regulamin`). Osobne zgody na tętno, odczucia i żywienie, usuwanie po cofnięciu także z kopii (`convergence-zdrowie`, `hosting-zdrowie`) | Filip z prawnikiem | przegląd prawny, niezależny odbiór zgód | Zatwierdzenie terminów, polityki, regulaminu, wieku i treści trzech zgód |
 | B11 | PWA na prawdziwym telefonie i prawdziwy zegarek | do rzeczywistego odbioru | Chrome nie widzi przeszkód w instalacji (`proba-konta.py`). Ekrany każdej roli na szerokości telefonu, razem z podstawionymi awariami (`proba-ekranow.py`). Powrót do aplikacji, wybór pliku i braki sieci (`proba-telefonu.py`). Wyłącznie Linux i Chrome bez okna | Filip | B3, B4 | Lista „Sprawdzenie na telefonie” w `one/hosting/VPS.md`: jeden Android, jeden iPhone, jeden prawdziwy plik FIT. Google Play i APK nie blokują pierwszej Bety |
 | B12 | Publikacja `main` nie wystawia katalogu `one` | do rzeczywistego odbioru | PR #10 scalony 22.12.2026 o 10:25, wdrożenie przeszło. Test `blizna-319` z prawdziwym rsync w tym złożeniu | Filip, odbiór Astra Cloud | nic | Potwierdzenie audytorki. Katalogu `one` na `main` nie ma, więc wykluczenia nie widać jeszcze w praktyce |
 | B13 | Pojemność ponad 100 osób i sesji | do rzeczywistego odbioru | Przyjęte w One. `convergence-pojemnosc`, obciążenie 20, 50 i 100 osób. Na Windows lokalna Astra zmierzyła przy 100 osobach naraz przestój do 7,4 s | lokalna Astra, pomiar Filip | B4 | Pomiar na kupionym serwerze, zanim testerów będzie więcej niż 20 |
@@ -47,7 +47,7 @@ Zgodność tej tabeli z programem sprawdza `convergence-kandydat.test.mjs`.
 | Osobna aplikacja intervals.icu dla One | tak, bo stara obsługuje użytkowników BiegaMy.run | zegarki w Becie |
 | Retencja rejestru usunięć | 90 dni | B10 |
 | Pozostałe terminy | tabela w `one/dokumenty/RETENCJA.md` | B10 |
-| Zgoda na dane o zdrowiu (tętno, odczucia, posiłki) | osobny ekran zgody przed pierwszym zapisem. Alternatywa: w pierwszej Becie nie przyjmować tętna i ukryć posiłki oraz odczucia | B10 |
+| Treść trzech zgód na dane o zdrowiu | `one/dokumenty/ZGODY-ZDROWIE.md`, po przeczytaniu przez prawnika | B10 |
 | Najniższy wiek | 18 lat w Becie | B10 |
 | Druga osoba do odwołań | ktoś inny niż Filip, bo system nie pozwala rozpatrzyć odwołania od własnej decyzji | B9 |
 | „Bieg ciągły” jako Tempo w odznakach | do decyzji Filipa | B8 |
@@ -67,7 +67,7 @@ Zgodność tej tabeli z programem sprawdza `convergence-kandydat.test.mjs`.
 export TZ=Europe/Warsaw BM_CHROMIUM=/ścieżka/do/chrome
 node one/instaluj.mjs
 node one/convergence/kandydat.mjs                                       # 13 bramek
-node one/convergence/kandydat.mjs --mutacje --logi /katalog/poza/repo   # to samo i osiem zestawów mutacji
+node one/convergence/kandydat.mjs --mutacje --logi /katalog/poza/repo   # to samo i dziewięć zestawów mutacji
 ```
 
 Bramka zalicza się dopiero z dowodem w wyjściu próby. Kod 0 bez dowodu, krok częściowy, przerwanie, brak programu i niezatwierdzone zmiany w drzewie dają niezaliczenie. Po przerwaniu ta sama komenda wznawia pracę i przyjmuje tylko wyniki tego samego commita, których log nadal zawiera dowód.

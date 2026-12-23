@@ -40,7 +40,7 @@ export const BLOKADY=[
   {id:'B7',opis:'zawodnik wycofuje własny bieg bez zgody trenera',kto:'lokalna Astra (przyjęte), odbiór Astra Cloud',stopien:ODBIOR},
   {id:'B8',opis:'typ treningu w dzienniku i odznakach',kto:'lokalna Astra (przyjęte), odbiór Astra Cloud',stopien:ODBIOR},
   {id:'B9',opis:'zasady moderacji, druga osoba do odwołań',kto:'Filip',stopien:ODBIOR},
-  {id:'B10',opis:'retencja, polityka prywatności, zgoda na dane o zdrowiu',kto:'Filip z prawnikiem',stopien:ODBIOR},
+  {id:'B10',opis:'retencja, polityka prywatności, treść zgód na dane o zdrowiu',kto:'Filip z prawnikiem',stopien:ODBIOR},
   {id:'B11',opis:'PWA na prawdziwym telefonie i prawdziwy zegarek. APK nie blokuje pierwszej Bety',kto:'Filip',stopien:ODBIOR},
   {id:'B12',opis:'publikacja main nie wystawia katalogu one',kto:'Filip (scalone), odbiór Astra Cloud',stopien:ODBIOR},
   {id:'B13',opis:'pojemność ponad 100 osób i sesji',kto:'lokalna Astra (przyjęte), pomiar na serwerze Filip',stopien:ODBIOR},
@@ -101,7 +101,7 @@ export const MUTACJE=[
   ['mutacje Genesis','one/genesis/mutacje.mjs'],
   ...CZESCI.map((c,i)=>['mutacje Convergence, część '+(i+1),'one/convergence/mutacje.mjs',czesc(c),c.join('-')]),
   ['mutacje Heritage','one/heritage/mutacje.mjs',heritage],
-  ['mutacje One','one/mutacje.mjs'],['mutacje akcji One','one/mutacje-akcji.mjs'],['mutacje IX One','one/mutacje-ix.mjs'],['mutacje przejścia','one/migracja/mutacje.mjs'],['mutacje kilometrów','one/migracja/mutacje-kilometrow.mjs']
+  ['mutacje One','one/mutacje.mjs'],['mutacje akcji One','one/mutacje-akcji.mjs'],['mutacje IX One','one/mutacje-ix.mjs'],['mutacje przejścia','one/migracja/mutacje.mjs'],['mutacje kilometrów','one/migracja/mutacje-kilometrow.mjs'],['mutacje zgód','one/convergence/mutacje-zgod.mjs']
 ].map(([nazwa,plik,dowod=wszystkie,...args])=>({nazwa,polecenie:node(plik,...args),dowod}))
 
 // Wynik `git merge-base --is-ancestor`: 0 jest w historii, 1 nie ma, 128 nieznany commit. W płytkiej kopii

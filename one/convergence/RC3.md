@@ -1,6 +1,6 @@
 # RC3: jeden produkt, jeszcze bez nominacji
 
-Gałąź `codex/biegamy-rc3-tydzien`. **RC3 nie jest nominowany.** Poprzednie złożenie `1d0ff4d3` dostało od Astry Cloud BLOCK za cztery błędy (K1, K2, K3, H1) i zostaje bez zmian na gałęzi `codex/biegamy-rc3-convergence`. To złożenie ma ich poprawki i dostawę RA3-tydzien. Czeka na niezależny odbiór (`ODBIOR-RC3.md`, `ODBIOR-KILOMETRY.md`) i na decyzje o brakach z tej strony. Nominowany RC2 to nadal `a6ebcaa7`. Poza katalogiem `one` nie zmienił się ani jeden plik. Wyniki dla dokładnego SHA podaje raport, bo commit nie może zawierać wyniku własnego odbioru.
+Gałąź `codex/biegamy-zgody-zdrowie`: złożenie z `codex/biegamy-rc3-tydzien` i mechanizm zgód na dane o zdrowiu. **RC3 nie jest nominowany.** Poprzednie złożenie `1d0ff4d3` dostało od Astry Cloud BLOCK za cztery błędy (K1, K2, K3, H1) i zostaje bez zmian na gałęzi `codex/biegamy-rc3-convergence`. To złożenie ma ich poprawki i dostawę RA3-tydzien. Czeka na niezależny odbiór (`ODBIOR-RC3.md`, `ODBIOR-KILOMETRY.md`, `ODBIOR-ZGODY.md`) i na decyzje o brakach z tej strony. Nominowany RC2 to nadal `a6ebcaa7`. Poza katalogiem `one` nie zmienił się ani jeden plik. Wyniki dla dokładnego SHA podaje raport, bo commit nie może zawierać wyniku własnego odbioru.
 
 ## Skład
 
@@ -15,7 +15,7 @@ Gałąź `codex/biegamy-rc3-tydzien`. **RC3 nie jest nominowany.** Poprzednie z�
 | Poprawki K1, K2, K3 i H1 | codex/biegamy-rc3-kilometry | `fd567cb3` | w całym RC3 |
 | Tydzień trenera i ręczny bieg | codex/ra3-tydzien | `827e8972` | w całym RC3 |
 
-Mechanizm osobnych zgód na tętno, odczucia i żywienie powstaje na gałęzi `codex/biegamy-zgody-zdrowie` i nie jest częścią tego złożenia.
+Mechanizm osobnych zgód na tętno, odczucia i żywienie jest tylko na tej gałęzi. Złożenie bez niego: `codex/biegamy-rc3-tydzien`.
 
 Poza RC3 zostają `codex/rc2-signature-ui` (`bb0d0302`, wspólna nawigacja) i `codex/world-2` (`c00d8326`). Nikt nie zlecił ich do tego złożenia, a oba ścierają się z nim w stylach. Centrum uruchamiania na Windows (`codex/delivery-*`) to osobny program.
 
@@ -68,7 +68,7 @@ Dowód: siedem ról i dziewięć poleceń w `rc3-wspolne.test.mjs`. Dopuszczenie
 
 | Co | RC2 | RC3 | Podniesienie |
 |---|---|---|---|
-| Baza Genesis | 6 | 7: tabela przyjętych regulaminów | sama się dodaje, dziennik bez zmian |
+| Baza Genesis | 6 | 8: przyjęte regulaminy, zgody na dane o zdrowiu i ich cofnięcia | sama się dodaje, dziennik bez zmian, nikt nie dostaje zgody |
 | `klub.zdarzenia` | 8 kolumn | dochodzą `tresc` i `watek` | sama się dodaje |
 | Mapa danych osobowych | 3 | 5 | konta usunięte wcześniej są czyszczone jeszcze raz według nowej mapy |
 | `hv_media` | zdjęcia wpisów | także awatary | bez zmiany budowy |
@@ -164,7 +164,6 @@ Stara aplikacja działa w czasie Bety obok, więc żaden brak nikomu niczego nie
 | Wskazanie, który zadany bieg zalicza ten trening, gdy trener zadał dwa jednego dnia. One nie zgaduje i oba pokazuje bez wyniku, tak jak stara aplikacja | tak, kilometry liczą się oba | lokalna Astra |
 | Opis i treningi bez biegu w planach, które trener zadał jeszcze w starej aplikacji. Do kalendarza One wchodzi z nich dzień, rodzaj i dystans, reszta jest w historii | tak, trener zadaje następny tydzień już w One | Klaudiusz |
 | Powiadomienia na telefon. Jest tylko skrzynka w aplikacji | tak, jeśli testerzy o tym wiedzą | lokalna Astra i Klaudiusz, po decyzji |
-| Zgoda na dane o zdrowiu | **nie**, dopóki One przyjmuje tętno, odczucia albo posiłki | decyzja Filipa, potem Klaudiusz |
 | Zapis wygenerowanego planu w kalendarzu | tak, jest plik JSON | lokalna Astra |
 | Forma i obciążenie, raporty tygodniowe trenera | tak | lokalna Astra |
 | Rozmowa z Czesławem | tak. One nie wysyła danych do modeli sztucznej inteligencji | decyzja Filipa |
@@ -177,8 +176,8 @@ Stara aplikacja działa w czasie Bety obok, więc żaden brak nikomu niczego nie
 
 1. Niezależny odbiór tego SHA przez Astrę Cloud (`ODBIOR-RC3.md`, a dla K1–K3 i H1 `ODBIOR-KILOMETRY.md`).
 2. Przebieg na Windows przez lokalną Astrę.
-3. Zgoda na dane o zdrowiu i decyzja Filipa o pozostałych brakach z tabeli wyżej.
-4. Przyjęcie zmian w cudzych plikach, listy w `ODBIOR-RC3.md` i `ODBIOR-KILOMETRY.md`.
+3. Zatwierdzenie treści trzech zgód na dane o zdrowiu i decyzja Filipa o pozostałych brakach z tabeli wyżej.
+4. Przyjęcie zmian w cudzych plikach, listy w `ODBIOR-RC3.md`, `ODBIOR-KILOMETRY.md` i `ODBIOR-ZGODY.md`.
 
 ## Czego to nie dowodzi
 

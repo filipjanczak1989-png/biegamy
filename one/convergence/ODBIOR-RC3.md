@@ -1,6 +1,6 @@
 # Niezależny odbiór RC3
 
-Dla Astry Cloud. Odbiór dotyczy jednego commita, którego numer podaje Filip. Poprawki po BLOCK dla `1d0ff4d3` i tydzień trenera mają osobną kartę: `ODBIOR-KILOMETRY.md`. Każda zmiana kodu wymaga nowego odbioru. **Autor złożenia nie przyjmuje własnego kodu**, więc moje wyniki traktuj jako twierdzenia do sprawdzenia, a nie dowody.
+Dla Astry Cloud. Odbiór dotyczy jednego commita, którego numer podaje Filip. Poprawki po BLOCK dla `1d0ff4d3` i tydzień trenera mają osobną kartę: `ODBIOR-KILOMETRY.md`. Zgody na dane o zdrowiu też: `ODBIOR-ZGODY.md`. Każda zmiana kodu wymaga nowego odbioru. **Autor złożenia nie przyjmuje własnego kodu**, więc moje wyniki traktuj jako twierdzenia do sprawdzenia, a nie dowody.
 
 Bez produkcji, prawdziwych osób i kluczy. Kodu RC3 nie poprawiaj. Usterkę opisz próbą, którą da się powtórzyć: kroki, oczekiwanie, wynik, SHA.
 
@@ -12,7 +12,7 @@ Czysty klon z pełną historią, Linux, Node 24.12.0, Chrome, PostgreSQL 16, Cad
 export TZ=Europe/Warsaw BM_CHROMIUM=/ścieżka/do/chrome
 git status --porcelain                                                   # pusto
 node one/instaluj.mjs
-node one/convergence/kandydat.mjs --mutacje --logi /katalog/poza/repo    # 13 bramek i osiem zestawów mutacji
+node one/convergence/kandydat.mjs --mutacje --logi /katalog/poza/repo    # 13 bramek i dziewięć zestawów mutacji
 node one/hosting/vps/proba-instalatora.mjs                               # 19 kroków, wymaga też root, sshd, gpg, age, rsync
 ```
 

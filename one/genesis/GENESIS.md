@@ -22,6 +22,7 @@ Fundament na gałęzi `codex/biegamy-genesis-foundation`, baza `9a166b78` (integ
 - Jedno konto ma dowolnie wiele ról w dowolnie wielu organizacjach. Rola `operator` istnieje tylko w organizacji `platforma`.
 - Każda zmiana to jedno lub kilka zdarzeń i projekcja w jednej transakcji SQLite. Projekcje są funkcją dziennika: `odtworz()` buduje je od zera i porównuje z bieżącymi.
 - Zgody udziela wyłącznie zawodnik, osobno dla zakresów `plan`, `treningi`, `tetno`, `odczucia`, `zywienie`, `wizyty`, ze wskazaniem wersji tekstu. Każde udzielenie i cofnięcie to nowa wersja.
+- Zgoda na dane o zdrowiu to osobna sprawa niż zakres dla trenera. Osoba decyduje raz dla całego One, osobno o tętnie, odczuciach i żywieniu (`udzielZdrowie`, `cofnijZdrowie`), z wersją tekstu. Nikt nie udzieli jej za nią, a trener nie dostanie zakresu, na który jej nie ma. Cofnięcie zabiera też zakresy trenerów i czeka w `zdrowieDoWyczyszczenia`, aż dane znikną z baz. Wersja 8 bazy dodaje dwie tabele i nikomu niczego nie nadaje.
 - Koniec relacji lub utrata roli cofa zależne zgody. Przywrócenie roli lub relacji niczego nie wskrzesza.
 - Rola zarządcza (właściciel, administrator, operator) nie daje wglądu w dane sportowe zawodnika.
 - Każda zmiana dostępu podnosi `rewizja` konta po obu stronach. Sesja One ma wiązać się z tą wartością przy logowaniu.
