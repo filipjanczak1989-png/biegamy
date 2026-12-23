@@ -49,6 +49,16 @@ Straty mogły powstać w dwóch okresach:
 Baza nie pamięta startu wchłoniętego biegu, więc z niej samej da się policzyć tylko górną granicę: wpisy człowieka z numerem z intervals. Rozstrzygnięcie, które z nich to K2,
 wymaga odczytania tych aktywności z intervals.icu. Jedno i drugie dopiero po osobnej zgodzie.
 
+## Skala: zapytanie tylko do odczytu
+
+`tools/k2-skala.sql` liczy, ile biegów mogło zniknąć i ile stoi obok wpisu, który mógł je opisywać. Nie było uruchomione na produkcji. Uruchamia je Filip: `bash tools/k2-skala.sh`.
+
+- Transakcja `read only`, limit 30 sekund, na końcu `rollback`. W wyniku same liczby: bez kont, nazw, treningów i dat. Na 20 000 zmyślonych wpisów trwa ćwierć sekundy.
+- **Pewne straty** widać tylko tam, gdzie ktoś otworzył szczegóły treningu, bo wtedy baza zna godzinę startu. Reszta to górna granica.
+- Wpis zapisany po dniu treningu nie mógł nic zgubić, więc odpada z górnej granicy.
+- Szacunek bierze się stąd, jak często zegarek zapisuje jednego dnia dwa równe biegi od 2 km. To przeciętna, a nie wynik dla konkretnych osób.
+- Test: `tests/blizna-639-k2-skala.test.js`, na pustym PostgreSQL uruchomionym lokalnie (`tools/lokalny-postgres.cjs`).
+
 ## Wdrożenie i wycofanie (po zgodzie, ręką Filipa)
 
 Push na main nie wdraża funkcji. Po scaleniu, z aktualnego main:
