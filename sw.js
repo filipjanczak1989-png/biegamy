@@ -183,7 +183,9 @@ self.addEventListener('install', (event) => {
         const optionalPromise = Promise.allSettled(OPTIONAL_PRECACHE_URLS.map((url) => zSieci(url)));
         return Promise.all([requiredPromise, optionalPromise]);
       })
-      .then(() => self.skipWaiting())
+      // blizna-638: Chrome wpuszcza nową wersję dopiero, gdy stara nic nie robi. Jeżeli ekran właśnie z niej korzystał, nowa
+      // zostaje w kolejce, a najbliższe przejście na inną stronę utyka do ponownego stuknięcia. Dlatego druga prośba po chwili.
+      .then(() => { setTimeout(() => self.skipWaiting(), 3000); return self.skipWaiting(); })
   );
 });
 
