@@ -12,7 +12,7 @@ Czysty klon z pełną historią, Linux, Node 24.12.0, Chrome, PostgreSQL 16, Cad
 export TZ=Europe/Warsaw BM_CHROMIUM=/ścieżka/do/chrome
 git status --porcelain                                                   # pusto
 node one/instaluj.mjs
-node one/convergence/kandydat.mjs --mutacje --logi /katalog/poza/repo    # 13 bramek i siedem zestawów mutacji
+node one/convergence/kandydat.mjs --mutacje --logi /katalog/poza/repo    # 13 bramek i osiem zestawów mutacji
 node one/hosting/vps/proba-instalatora.mjs                               # 19 kroków, wymaga też root, sshd, gpg, age, rsync
 ```
 
