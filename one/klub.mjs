@@ -1,0 +1,371 @@
+import {odcinek} from './odcinek.mjs'
+import {bramka} from './bramka-fit.mjs'
+import {terminy} from './terminy.mjs'
+import {kuchnia,dniPosilkow,bilansPosilkow,dataPosilkow,posilki,sprawdzPosilek,przelicz} from './posilki.mjs'
+import {dziennikMedali} from './los-medalu.mjs'
+import {rozlicz} from './akcje.mjs'
+import {historiaSerii} from './historia-serii.mjs'
+import {DatabaseSync} from 'node:sqlite'
+import '../js/jedzenie-paliwo.mjs'
+import '../js/odznaki-akcji.mjs'
+import '../js/miasto.mjs'
+import '../js/cegielki-logika.mjs'
+const wymagaj=(ok,kod=400)=>{
+  if(!ok)throw Object.assign(Error('Sprawdź dane dnia.'),{kod})
+}
+
+const zdania=['Czy możemy omówić ten tydzień?','Potrzebuję wyjaśnienia planu.','Zajrzyjmy razem do planu.','Dzięki za wiadomość.']
+export function klub(plik=':memory:',{dopuszczona}={}){
+  const db=new DatabaseSync(plik)
+  try{
+    const id=db.prepare('PRAGMA application_id').get().application_id
+    const v=db.prepare('PRAGMA user_version').get().user_version
+    if(!v&&!id&&!db.prepare('SELECT name FROM sqlite_master LIMIT 1').get()){
+      db.exec(`BEGIN IMMEDIATE;
+      CREATE TABLE zdarzenia(
+        nr INTEGER PRIMARY KEY, org TEXT NOT NULL, konto TEXT NOT NULL,
+        rodzaj TEXT NOT NULL, data TEXT NOT NULL, autor TEXT NOT NULL,
+        klucz TEXT NOT NULL, wartosc INTEGER NOT NULL,
+        UNIQUE(org,konto,autor,klucz)
+      ) STRICT;
+      CREATE INDEX zakres_dnia ON zdarzenia(org,konto,rodzaj,data,nr);
+      PRAGMA application_id=0x424d4b31;
+      PRAGMA user_version=1;
+      COMMIT;`)
+    }else wymagaj(id===0x424d4b31&&v===1,503)
+    // Osobny dziennik gry. Tylko widok ma limit 30, klucze ponowień są trwałe.
+    db.exec(`CREATE TABLE IF NOT EXISTS wyniki_world(
+      wpis INTEGER PRIMARY KEY, org TEXT NOT NULL, konto TEXT NOT NULL,
+      kanal TEXT NOT NULL, nr INTEGER NOT NULL CHECK(nr>0),
+      zrodlo TEXT NOT NULL CHECK(zrodlo IN ('gra','symulacja')),
+      metry INTEGER NOT NULL CHECK(metry BETWEEN 1 AND 800),
+      punkty INTEGER NOT NULL CHECK(punkty BETWEEN 0 AND 100000),
+      UNIQUE(org,konto,kanal,nr)
+    ) STRICT;
+    CREATE INDEX IF NOT EXISTS gry_osoby ON wyniki_world(org,konto,wpis)`)
+    const gry=db.prepare('SELECT zrodlo,metry,punkty FROM wyniki_world WHERE org=? AND konto=? ORDER BY wpis DESC LIMIT 30')
+    const zapiszGre=db.prepare(`INSERT INTO wyniki_world(org,konto,kanal,nr,zrodlo,metry,punkty)
+      SELECT ?,?,?,?,?,?,? WHERE ?=1 OR EXISTS(
+        SELECT 1 FROM wyniki_world WHERE org=? AND konto=? AND kanal=? AND nr=?
+      ) ON CONFLICT(org,konto,kanal,nr) DO NOTHING`)
+    const takiSam=db.prepare(`SELECT 1 FROM wyniki_world WHERE org=? AND konto=? AND kanal=?
+      AND nr=? AND zrodlo=? AND metry=? AND punkty=?`)
+    const wyniki={
+      ostatnie:(org,konto)=>gry.all(org,konto).reverse().map(w=>({...w})),
+      zapisz(org,konto,{kanal,nr,zrodlo,metry,punkty}){
+        const pola=[org,konto,kanal,nr,zrodlo,metry,punkty]
+        const dodano=zapiszGre.run(...pola,nr,org,konto,kanal,nr-1)
+        wymagaj(dodano.changes||takiSam.get(...pola),409)
+      }
+    }
+    const wpis=db.prepare('INSERT INTO zdarzenia(org,konto,rodzaj,data,autor,klucz,wartosc) VALUES(?,?,?,?,?,?,?) ON CONFLICT(org,konto,autor,klucz) DO NOTHING')
+    const poprzedni=db.prepare('SELECT rodzaj,data,wartosc FROM zdarzenia WHERE org=? AND konto=? AND autor=? AND klucz=?')
+    const ostatnie=db.prepare(`SELECT nr,autor,data,wartosc,
+      EXISTS (SELECT 1 FROM zdarzenia r WHERE r.org=z.org AND r.konto=z.konto
+        AND r.autor=? AND r.klucz='czytam-'||z.nr AND r.rodzaj='przeczytano') AS odczyt
+      FROM zdarzenia z WHERE org=? AND konto=? AND rodzaj='wiadomosc' AND autor IN (?,?)
+      AND nr<? ORDER BY nr DESC LIMIT 31`)
+    const jedzenie=db.prepare("SELECT nr,wartosc,klucz,rodzaj FROM zdarzenia WHERE org=? AND konto=? AND rodzaj IN ('posilek','porcja') AND data=? ORDER BY nr")
+    const publikacje=db.prepare("SELECT nr,konto,wartosc,klucz FROM zdarzenia AS z WHERE org=? AND rodzaj='publikacja' AND data=? AND NOT EXISTS (SELECT 1 FROM zdarzenia w WHERE w.org=z.org AND w.konto=z.konto AND w.autor=z.autor AND w.klucz='cofnij-'||z.klucz) ORDER BY nr DESC")
+    // Konto i wersja wynikają z aktywnej sesji. Klient nie podaje listy odznak.
+    const historia=db.prepare("SELECT klucz,data FROM zdarzenia WHERE org=? AND konto=? AND rodzaj='medalProby' ORDER BY nr")
+    const medal=dziennikMedali(db,wpis)
+    const poprawki=db.prepare("SELECT klucz FROM zdarzenia WHERE org=? AND konto=? AND rodzaj='korektaImportu' ORDER BY nr")
+    const korekty=(org,konto)=>poprawki.all(org,konto).map(w=>JSON.parse(w.klucz))
+    async function ocenaImportu(stan){
+      const {ocena}=await import('./odznaki.mjs')
+      const logi=stan.wpisy.filter(w=>!w.wersja).map(w=>({...w,id:w.dostawca+'/'+w.id,typ:'Spokojny'}))
+      return ocena(logi,Date.parse('2026-01-01T12:00Z'))
+    }
+    async function koryguj(p,s,q){
+      const k=p.kontekst(s)
+      wymagaj(k.rola==='zawodnik',403)
+      const zakres=[k.org,k.konto]
+      if(q?.id&&q.id!=='proba')return importy.popraw(p,s,q)
+      const stan=p.wykonaj(s,'podgladKorekty',q)
+      const komenda=structuredClone({id:'proba',...q})
+      const ids=await ocenaImportu(stan)
+      const data='2026-01-01'
+      // Ponowna autoryzacja po oczekiwaniu. Oba zapisy mają jeden COMMIT.
+      const nowe=medal.zapisz(zakres,'import',stan.wersja,data,ids,()=>{
+        const teraz=p.kontekst(s)
+        wymagaj(teraz.rewizja===k.rewizja&&teraz.org===k.org&&teraz.konto===k.konto&&teraz.rola===k.rola,409)
+        wymagaj(p.wykonaj(s,'porownaj').wersja===komenda.wersja,409)
+        const wynik=wpis.run(...zakres,'korektaImportu',data,'zawodnik',JSON.stringify(komenda),komenda.wersja)
+        wymagaj(wynik.changes===1,409)
+      })
+      return {wersja:stan.wersja,nowe}
+    }
+    async function medale(p,s,q){
+      const k=p.kontekst(s)
+      wymagaj(k.rola==='zawodnik',403)
+      wymagaj(q&&Object.getPrototypeOf(q)===Object.prototype)
+      const stan=p.wykonaj(s,'porownaj')
+      const zakres=[k.org,k.konto]
+      const odczyt=()=>historia.all(k.org,k.konto).map(w=>({id:w.klucz.slice(6),dzien:w.data}))
+      if(!Object.keys(q).length){
+        // Rozstrzygnięcie pary i odznaki żyją w osobnych plikach. Po restarcie
+        // doprowadź rozpoczętą ocenę do aktualnej rewizji przed pokazaniem wyniku.
+        if(!stan.para&&stan.historia.length&&medal.zmiany(zakres).some(w=>w.zrodlo==='import')){
+          const ids=await ocenaImportu(stan)
+          wymagaj(p.wykonaj(s,'porownaj').wersja===stan.wersja,409)
+          medal.zapisz(zakres,'import',stan.wersja,'2026-01-01',ids)
+        }
+        return {historia:odczyt(),nowe:[],zmiany:medal.zmiany(zakres),nieustalone:!!stan.para}
+      }
+      wymagaj(Object.keys(q).length===1&&Number.isSafeInteger(q.wersja))
+      wymagaj(stan.wersja===q.wersja&&!stan.para&&stan.historia.length>0,409)
+      const kandydaci=await ocenaImportu(stan)
+      wymagaj(p.wykonaj(s,'porownaj').wersja===q.wersja,409)
+      const nowe=medal.zapisz(zakres,'import',q.wersja,'2026-01-01',kandydaci)
+      return {nowe,historia:odczyt(),zmiany:medal.zmiany(zakres)}
+    }
+    db.exec('CREATE TABLE IF NOT EXISTS prywatna_kuchnia(org TEXT,konto TEXT,dane TEXT NOT NULL,PRIMARY KEY(org,konto)) STRICT')
+    const podcast=odcinek(db)
+    const kalendarz=terminy(db,(...args)=>importy.wycofaj(...args),(...args)=>importy.wlasny(...args))
+    const importy=bramka(db,kalendarz,{dopuszczona})
+    function wykonaj(p,s,typ,q){
+      if(typ==='odcinek')return podcast(p,s,q)
+      const k=p.kontekst(s)
+      const trener=k.rola==='trener'
+      wymagaj(trener||k.rola==='zawodnik',403)
+      wymagaj(q&&Object.getPrototypeOf(q)===Object.prototype)
+      if(typ==='treningWizyty'){
+        wymagaj(!trener,403)
+        const zapis=Object.hasOwn(q,'krok')
+        wymagaj(Object.keys(q).sort().join()===(zapis?'krok,start,zajecia':'start,zajecia'))
+        const w=p.wykonaj(s,'mojeWizyty',{grafik:true}).wpisy.find(x=>x.zajecia===q.zajecia)
+        wymagaj(w?.obecny&&Number.isSafeInteger(q.start)&&w.start===q.start,409)
+        const zajecia=w.zajecia
+        wymagaj(zajecia==='rano'||zajecia==='wieczor')
+        const autor='studio/'+zajecia+'/'+w.start
+        const sql=db.prepare("SELECT COUNT(*) AS n FROM zdarzenia WHERE org=? AND konto=? AND autor=? AND rodzaj='ruchWizyty'")
+        const odczyt=()=>sql.get(k.org,k.konto,autor).n
+        // Każdy znacznik jest ręcznym potwierdzeniem. Nie zasila karnetu ani wyników sportowych.
+        const etapy=zajecia==='rano'?['wykrokRotacja','mostek']:['birdDog','deadBug']
+        const cel=8
+        const stan=()=>({etapy,cel,ile:odczyt(),koniec:w.koniec})
+        if(!zapis)return stan()
+        wymagaj(w.koniec===null,409)
+        wymagaj(Number.isInteger(q.krok)&&q.krok>0&&q.krok<=etapy.length*cel)
+        db.exec('BEGIN IMMEDIATE')
+        try{
+          const n=odczyt()
+          wymagaj(q.krok<=n+1,409)
+          if(q.krok===n+1){
+            const data=new Date(w.start).toISOString().slice(0,10)
+            db.prepare("INSERT INTO zdarzenia(org,konto,autor,rodzaj,data,klucz,wartosc) VALUES(?,?,?,'ruchWizyty',?,?,?)")
+              .run(k.org,k.konto,autor,data,'krok/'+q.krok,q.krok)
+          }
+          const wynik=stan()
+          db.exec('COMMIT')
+          return wynik
+        }catch(e){
+          db.exec('ROLLBACK')
+          throw e
+        }
+      }
+      const konto=trener?q.cel:k.konto
+      const stan=trener?p.wykonaj(s,'raportSerii',{cel:konto}):p.wykonaj(s,'seria')
+      const a=trener?null:p.wykonaj(s,'wlasne')
+      const org=k.org
+      let autor=k.rola
+      const pola=lista=>wymagaj(Object.keys(q).sort().join()===lista.concat(trener?['cel']:[]).sort().join())
+      let rozmowca
+      let druga
+      if(['skrzynka','wiadomosc','powiadomienia','przeczytano'].includes(typ)){
+        rozmowca=p.rozmowa(s,konto)
+        if(!rozmowca&&typ==='powiadomienia'){
+          pola([])
+          return {dostepne:false}
+        }
+        wymagaj(rozmowca!==null,403)
+        // Dawne próby miały stałe pary. Ich wpisy pozostają w pierwotnej rozmowie.
+        const pierwotna=(org==='bm'&&['demo','b2'].includes(konto)&&rozmowca==='demo')||
+          (org==='klub'&&konto==='s1'&&rozmowca==='solo')
+        const sufiks=pierwotna?'':':'+rozmowca
+        druga=(trener?'zawodnik':'trener')+sufiks
+        autor+=sufiks
+      }
+      const okno=()=>{
+        if(!Object.hasOwn(q,'przed'))return Number.MAX_SAFE_INTEGER
+        wymagaj(Number.isSafeInteger(q.przed)&&q.przed>0)
+        return q.przed
+      }
+      const wiadomosci=()=>ostatnie.all(autor,org,konto,autor,druga,okno()).map(w=>({
+        nr:w.nr,dzien:w.data,wlasna:w.autor===autor,tekst:zdania[w.wartosc],
+        nowa:w.autor===druga&&!w.odczyt
+      }))
+      if(typ==='powiadomienia'){
+        pola([])
+        const info={dostepne:true,nowe:wiadomosci().slice(0,30).filter(w=>w.nowa).length}
+        if(!trener){
+          const liczba=kalendarz.sygnaly(p,s)
+          if(liczba)info.odpowiedzi=liczba
+          const zmiany=kalendarz.powiadomienie(p,s)
+          if(zmiany?.nieprzeczytane)info.biegi=zmiany
+        }
+        return info
+      }
+      if(typ==='przeczytano'){
+        pola(Object.hasOwn(q,'przed')?['nr','przed']:['nr'])
+        const wpis=wiadomosci().slice(0,30).find(w=>w.nr===q.nr&&!w.wlasna)
+        wymagaj(wpis,409)
+        return dodaj('czytam-'+q.nr,q.nr,wpis.dzien)
+      }
+      if(typ==='skrzynka'){
+        pola(Object.hasOwn(q,'przed')?['przed']:[])
+        const strona=wiadomosci()
+        return {zdania,wiadomosci:strona.slice(0,30),...(strona.length>30?{przed:strona[29].nr}:{})}
+      }
+      if(typ==='wiadomosc'){
+        pola(['klucz','wybor'])
+        wymagaj(Number.isInteger(q.wybor)&&zdania[q.wybor])
+        return dodaj(q.klucz,q.wybor,stan.data)
+      }
+      wymagaj(!trener,403)
+      if(typ==='kuchnia'){
+        db.exec('BEGIN IMMEDIATE')
+        try{
+          const w=db.prepare('SELECT dane FROM prywatna_kuchnia WHERE org=? AND konto=?').get(org,konto)
+          const stanKuchni=w?JSON.parse(w.dane):undefined
+          const wynik=kuchnia(stanKuchni,q,stan.data)
+          if(Object.keys(q).length&&wynik!==stanKuchni){
+            db.prepare('INSERT INTO prywatna_kuchnia VALUES(?,?,?) ON CONFLICT(org,konto) DO UPDATE SET dane=excluded.dane').run(org,konto,JSON.stringify(wynik))
+          }
+          db.exec('COMMIT')
+          return wynik
+        }catch(e){
+          db.exec('ROLLBACK')
+          throw e
+        }
+      }
+      if(typ==='publikacja'||typ==='wycofaj'){
+        pola(['dzien','tydzien','wersja'])
+        wymagaj(q.tydzien===stan.tydzien&&q.wersja===stan.wersja,409)
+        wymagaj(Number.isInteger(q.dzien)&&stan.serie[q.dzien]===16&&a.plan[q.dzien]==='Mobilność',409)
+        const id='seria-'+stan.tydzien+'-'+q.dzien+'-'+stan.zlecenia[q.dzien]
+        if(typ==='wycofaj'){
+          wymagaj(poprzedni.get(org,konto,autor,id)?.rodzaj==='publikacja',409)
+          return dodaj('cofnij-'+id,q.dzien,stan.tydzien)
+        }
+        wymagaj(!poprzedni.get(org,konto,autor,'cofnij-'+id),409)
+        return dodaj(id,q.dzien,stan.tydzien)
+      }
+      if(['tablica','wpisyGrupy','reakcja','wsparcie'].includes(typ)){
+        const akcja=typ==='reakcja'||typ==='wsparcie'
+        pola(akcja?['nr']:[])
+        const widoczne=p.potwierdzone(s)
+        const lista=publikacje.all(org,stan.tydzien).filter(w=>widoczne.has(w.klucz+'|'+w.konto))
+        const czy=(nr,co)=>!!poprzedni.get(org,konto,autor,co+'-'+nr)
+        if(akcja){
+          wymagaj(lista.some(w=>w.nr===q.nr&&w.konto!==konto),403)
+          wymagaj(typ==='reakcja'||czy(q.nr,'reakcja'),409)
+          const r=wpis.run(org,konto,typ,stan.tydzien,autor,typ+'-'+q.nr,q.nr)
+          return {powtorzenie:!r.changes}
+        }
+        const moje=lista.filter(w=>w.konto===konto).map(w=>({moja:true,dzien:w.wartosc}))
+        stan.serie.forEach((n,dzien)=>{
+          const id='cofnij-seria-'+stan.tydzien+'-'+dzien+'-'+stan.zlecenia[dzien]
+          if(n===16&&poprzedni.get(org,konto,autor,id))moje.push({moja:true,dzien,wycofany:true})
+        })
+        if(typ==='wpisyGrupy'){
+          const licz=db.prepare("SELECT COUNT(*) AS n FROM zdarzenia WHERE org=? AND rodzaj=? AND wartosc=? AND data=?")
+          const opis=({nr,konto:k,dzien,wartosc})=>{
+            const moja=k===konto
+            const ile=co=>licz.get(org,co,nr,stan.tydzien).n
+            return {nr,moja,dzien:wartosc,reakcje:ile('reakcja'),mojaReakcja:czy(nr,'reakcja'),
+              wsparcie:moja?ile('wsparcie'):Number(czy(nr,'wsparcie'))}
+          }
+          return [...moje.filter(w=>w.wycofany),...lista.filter(w=>w.konto===konto).map(opis),
+            ...lista.filter(w=>w.konto!==konto).slice(0,30-moje.length).map(opis)]
+        }
+        return moje.concat(lista.filter(w=>w.konto!==konto).slice(0,30-moje.length)
+          .map(w=>({moja:false,dzien:w.wartosc})))
+      }
+      if(typ==='probaAkcji'||typ==='zamknijProbe'){
+        pola([])
+        const id='proba-world-1'
+        const zamknieta=poprzedni.get(org,konto,autor,id)
+        if(zamknieta)return {stan:'archiwum',zrodlo:zamknieta.wartosc?'gra':'symulacja',zaliczono:false}
+        const gra=p.wykonaj(s,'historiaGry').at(-1)
+        if(!gra){
+          wymagaj(typ==='probaAkcji',409)
+          return {stan:'brak'}
+        }
+        // Stałe okno techniczne. Zmienna jest tylko próbka World z bieżącego konta.
+        const utc=Date.parse('2026-01-01T10:00Z')
+        const okno={start:'2026-01-01',koniec:'2026-01-01',limitM:100000,wystartowala:true}
+        const wynik=rozlicz(okno,[{...gra,id:'world',wersja:1,typ:'Spokojny',ext:null,aktywna:true,utc}],utc)
+        wymagaj(wynik.metry===0&&!wynik.nowe.length,409)
+        const koniec=typ==='zamknijProbe'
+        if(koniec)wpis.run(org,konto,typ,stan.data,autor,id,Number(gra.zrodlo==='gra'))
+        return {stan:koniec?'archiwum':'ocena',zrodlo:gra.zrodlo,zaliczono:false}
+      }
+      if(typ==='porcja'){
+        pola(['pora','klucz','data','gramy','kcal','bialko','tluszcz','wegle'])
+        const {kcal:energia,etykieta:sklad}=sprawdzPosilek(typ,q,stan.data)
+        db.exec('BEGIN IMMEDIATE')
+        try{
+          const r=dodaj(q.klucz,q.pora*10001+energia,stan.data)
+          const autorEtykiety='etykieta/'+q.klucz
+          const etykieta=JSON.stringify(sklad)
+          if(r.powtorzenie){
+            wymagaj(poprzedni.get(org,konto,autorEtykiety,etykieta),409)
+          }else wpis.run(org,konto,'etykieta',stan.data,autorEtykiety,etykieta,1)
+          db.exec('COMMIT')
+          return r
+        }catch(e){db.exec('ROLLBACK');throw e}
+      }
+      if(typ==='posilek'){
+        pola(['pora','kcal','klucz','data'])
+        sprawdzPosilek(typ,q,stan.data)
+        return dodaj(q.klucz,q.pora*10001+q.kcal,stan.data)
+      }
+      if(typ==='tydzienPosilkow'){
+        const daty=dniPosilkow(q,stan.data)
+        const dni=daty.map(data=>wykonaj(p,s,'posilkiDnia',{data}))
+        return bilansPosilkow(daty,dni)
+      }
+      const archiwum=typ==='posilkiDnia'
+      wymagaj(archiwum||typ==='dzien')
+      pola(archiwum?['data']:[])
+      const dataPosilku=archiwum?dataPosilkow(q,stan.data):stan.data
+      const etykiety=db.prepare("SELECT autor,klucz FROM zdarzenia WHERE org=? AND konto=? AND rodzaj='etykieta' AND data=?")
+      const dane=new Map(etykiety.all(org,konto,dataPosilku).map(w=>[w.autor,JSON.parse(w.klucz)]))
+      const podsumowanie=przelicz(jedzenie.all(org,konto,dataPosilku).map(w=>{
+        const wynik={nr:w.nr,pora:posilki[Math.floor(w.wartosc/10001)],kcal:w.wartosc%10001}
+        if(w.rodzaj==='porcja'){
+          wynik.etykieta=dane.get('etykieta/'+w.klucz)
+          wymagaj(wynik.etykieta,503)
+        }
+        return wynik
+      }))
+      if(archiwum)return {data:dataPosilku,...podsumowanie}
+      const paliwo=globalThis.BM_JEDZENIE_PALIWO
+      // Wpis z konkretną datą zastępuje ogólną sugestię biegu, ale nie odwołuje mobilności.
+      const biegowy=kalendarz.tydzien(p,s,stan.tydzien)
+      const biegi=biegowy[stan.dzien]
+      const typy=biegi.length?biegi.map(w=>w.typ):[a.plan[stan.dzien]]
+      const kat=paliwo.kategoria(stan.data,typy.map(type=>({date:stan.data,type,status:'planned'})),[])
+      const {id,opis,cel}=globalThis.BM_CEGIELKI.wyzwanieDnia(stan.data)
+      return {tydzien:{biegowy,plan:a.plan,indeks:stan.dzien,serie:stan.serie,cel:a.cel,metry:a.metry,zgoda:a.zgoda,wersja:stan.wersja},
+          wyzwanie:{id,opis,cel},data:stan.data,nazwa:a.nazwa,plan:a.plan[stan.dzien],posilki,...podsumowanie,
+        wskazowka:paliwo.TEKSTY[kat],
+        zasady:globalThis.BM_ODZNAKI_AKCJI.LISTA.filter(o=>o.id.startsWith('akcja-')).map(({id,name,desc})=>({id,name,desc})),
+        akcja:globalThis.BM_MIASTO.ulicaZLicznika(null).status,
+        doAkcji:false,wykonane:stan.serie.filter(n=>n===16).length,
+        zaplanowane:a.plan.filter(t=>t==='Mobilność').length}
+      function dodaj(klucz,wartosc,data){
+        wymagaj(typeof klucz==='string'&&(typ==='publikacja'||typ==='wycofaj'||typ==='przeczytano'||/^[a-f0-9]{32}$/.test(klucz)))
+        const wynik=wpis.run(org,konto,typ,data,autor,klucz,wartosc)
+        if(!wynik.changes){
+          const w=poprzedni.get(org,konto,autor,klucz)
+          wymagaj(w.rodzaj===typ&&w.wartosc===wartosc&&w.data===data,409)
+        }
+        return {zapisano:true,powtorzenie:!wynik.changes}
+      }
+    }
+    return {importy,wyniki,wykonaj,medale,koryguj,korekty,terminy:kalendarz,sesje:historiaSerii(db,wpis,medal),zamknij:()=>db.close()}
+  }catch(e){db.close();throw e}
+}

@@ -1,0 +1,188 @@
+import {czyProbka,czytajGpx,czytajFit,limitPliku,miary,kroki,analizujLapy,przypisz,zgodnosc} from './lapy.mjs'
+
+const fmt=n=>Number(n.toFixed(2)).toLocaleString('pl-PL')
+const wartosc=(n,j)=>n==null?'':fmt(n)+' '+j
+const znak=n=>(n>0?'+':'')+fmt(n)
+export function opisKadencji({kadencja:k},sport,jednostka){
+  if(!Number.isFinite(k)||k<0)return ''
+  if(jednostka==='kroki/min'&&sport==='bieg')return wartosc(k,'kroków/min')
+  if(jednostka!=='cykle/min')return ''
+  if(sport==='rower')return wartosc(k,'obr./min')
+  return wartosc(k,'cykli/min')+(sport==='bieg'?' · '+wartosc(k*2,'kroków/min'):'')
+}
+export function metryka(w){
+  if(w.typ==="segment GPX")return "Segment GPX "+w.lap+" · dystans szacowany · "+fmt(w.czasLapu)+" s między punktami"
+  return ['FIT '+w.lap+' · '+w.typ,wartosc(w.tetno,'ud./min'),wartosc(w.moc,'W'),
+    opisKadencji(w,w.sport,w.jednostkaKadencji),w.etap<0?'przerwa '+fmt(w.czasLapu)+' s':''].filter(Boolean).join(' · ')
+}
+export function raportFit(panel,r,b,el){
+  const s=r.bilans
+  el(panel,'p',r.plik.format==='gpx'?'GPX · dystans szacowany ze śladu, bez pomiaru czasu ruchu':r.plik.proba?'Próba syntetyczna FIT':'Plik FIT · dane niezweryfikowane')
+  el(panel,'strong','Etapy z pomiarem · '+s.ile+' z '+s.razem)
+  el(panel,'p','W granicach 15% czasu lub dystansu · '+s.zgodne+' z '+s.razem+
+    '. To pokrycie planu, nie potwierdzenie ukończenia.')
+  const sumy=[wartosc(s.metry,'m'),wartosc(s.sekundy,'s')].filter(Boolean)
+  el(panel,'p','Odcinki bez przerw · '+(sumy.join(' · ')||'niepełne pomiary'))
+  const ilePrzerw=kroki(b.odcinki).filter(x=>x.pauza).length
+  if(ilePrzerw){
+    const liczba=r.wpisy.filter(x=>x.etap<0).length
+    const pomiar=s.przerwy!==null?'Przerwy '+fmt(s.przerwy)+' s':'Brak pomiaru przerw'
+    el(panel,'p',pomiar+' · zmierzono '+liczba+' z '+ilePrzerw)
+  }
+  for(const [i,blok] of b.odcinki.entries()){
+    if(blok.powtorzenia<2)continue
+    const tempa=r.wpisy.filter(x=>x.etap===i+1&&Number.isFinite(x.tempo)).map(x=>x.tempo)
+    if(tempa.length<2)continue
+    const rozstep=Math.max(...tempa)-Math.min(...tempa)
+    el(panel,'p',(i+1)+'. '+blok.rodzaj+' · Rozstęp tempa '+fmt(rozstep)+' s/km · '+tempa.length+' z '+blok.powtorzenia+' powtórzeń z tempem')
+  }
+  const poprzedni=new Map(),opisy=new Map()
+  for(const w of r.wpisy){
+    if(w.etap<=0)continue
+    const cel=b.odcinki[w.etap-1]
+    const p=poprzedni.get(w.etap),opis=[]
+    poprzedni.set(w.etap,w)
+    if(cel.tempo&&w.tempo){
+      const roznica=w.tempo-Math.min(cel.tempoDo??cel.tempo,Math.max(cel.tempo,w.tempo))
+      opis.push(znak(roznica)+' s/km względem zakresu')
+    }
+    if(w.tetno!=null&&p?.tetno!=null&&p.raz+1===w.raz)
+      opis.push('Δ tętna '+znak(w.tetno-p.tetno)+' ud./min')
+    if(opis.length)opisy.set(w,opis.join(' · '))
+  }
+  return opisy
+}
+export function edytujFit(panel,b,r,{el,lista,przycisk,api},odswiez){
+  const d=el(panel,'details')
+  d.className='fit-lapy'
+  const nazwa=r.plik?.format==='gpx'?'GPX':'FIT'
+  el(d,'summary',r.plik?'Popraw przypisania '+nazwa:'Importuj okrążenia FIT lub segmenty GPX')
+  el(d,'p','Do 4 MiB i 40 okrążeń FIT lub segmentów GPX 1.1 z czasem punktów. Analiza pliku odbywa się w przeglądarce. Zapisujesz międzyczasy bez trasy GPS. Korzystaj wyłącznie z danych testowych.')
+  el(d,'p','Po zapisie okrążenia widzisz tylko Ty. Możesz udostępnić je przy ocenie biegu.')
+  const pole=el(el(d,'label','Plik treningu '),'input')
+  pole.type='file'
+  pole.accept=r.plik?'.'+r.plik.format:'.fit,.gpx'
+  pole.style.maxWidth='100%'
+  const komunikat=el(d,'p')
+  komunikat.setAttribute('role','status')
+  const podglad=el(d,'div')
+  let wersja=0
+  function przygotuj({lapy,hash,mapa,format}){
+    const gpx=format==='gpx'
+    const etapy=kroki(b.odcinki)
+    const {mapa:propozycje,warianty}=gpx?{mapa:lapy.map(()=>0),warianty:lapy.map(()=>[0])}:analizujLapy(lapy,etapy)
+    if(hash===r.plik?.hash)mapa=r.plik.mapa
+    const wycofane=mapa&&!mapa.some(Boolean)
+    if(wycofane)mapa=undefined
+    const start=new Date(Date.UTC(1989,11,31)+lapy[0][0]*1000)
+    const data=start.toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
+    el(podglad,'h4',gpx?'GPX · '+data+' · segmenty śladu · '+lapy.length:'FIT · '+data+' · '+lapy.length+' okrążeń')
+    if(czyProbka(hash))el(podglad,'strong','Próba syntetyczna FIT')
+    if(r.ocena?.dlaTrenera)el(podglad,'p','Zmiana pomiarów wycofa udostępnienie oceny i okrążeń. Sprawdź je przed ponownym udostępnieniem.')
+    if(data!==b.data)el(podglad,'p','Uwaga, termin planu to '+b.data+'. Sprawdź datę przed zatwierdzeniem.','uwaga')
+    el(podglad,'p',gpx?'Dystans szacowany. Segment śladu nie musi być interwałem. Wybierz ręcznie etap dystansowy. Czas między punktami obejmuje postoje.':'Propozycje wynikają z kolejności, rodzaju i różnicy do 15% czasu lub dystansu. Sprawdź zwłaszcza identyczne powtórzenia. Zmień wybór, jeśli zegarek podzielił bieg inaczej.')
+    const opcje=[[0,'Bez dopasowania'],...etapy.map((x,i)=>[i+1,x.etap+'. '+x.nazwa+' · '+(x.metry?x.metry+' m':x.sekundy+' s')]).filter(([n])=>!gpx||etapy[n-1].metry)]
+    const niepewne=warianty.filter(x=>x.length>1).length
+    if(niepewne)el(podglad,'p','Sprawdź numer powtórzenia. Liczba okrążeń z kilkoma możliwościami · '+niepewne+'.','uwaga')
+    let potwierdz
+    if(r.plik&&hash!==r.plik.hash){
+      const label=el(podglad,'label','To korekta tego samego biegu. Zachowaj wcześniejsze pomiary w historii.')
+      potwierdz=el(label,'input')
+      potwierdz.type='checkbox'
+      if(r.plik.mapa.length===lapy.length&&r.plik.mapa.some(Boolean)){
+        el(podglad,'p','Nowy plik ma tyle samo okrążeń. Sprawdź ich kolejność przed zastosowaniem zapisanych numerów.')
+        przycisk(podglad,'Użyj poprzednich przypisań',()=>{
+          try{przypisz(lapy,b.odcinki,r.plik.mapa)}
+          catch{return 'Nie można przenieść przypisań. Sprawdź pomiary w nowym pliku.'}
+          pola.forEach((pole,i)=>{pole.value=r.plik.mapa[i];pole.onchange()})
+          return 'Przeniesiono przypisania do podglądu. Sprawdź je i zatwierdź.'
+        })
+      }
+    }
+    const pola=lapy.map((w,i)=>{
+      const m=miary(w)
+      const linia=el(podglad,'div','','wiersz')
+      const opis=[(i+1)+'. '+(gpx?'segment GPX':m.typ),wartosc(m.metry,'m'),wartosc(m.sekundy,'s na stoperze'),wartosc(m.czasLapu,'s łącznie')].filter(Boolean).join(' · ')
+      const wybor=lista(linia,opis,opcje,mapa?.[i]??propozycje[i])
+      const opisWyboru=el(linia,'span')
+      const opisz=()=>{
+        const indeks=+wybor.value
+        const delta=indeks?zgodnosc(w,etapy[indeks-1]):null
+        const mozliwe=warianty[i]
+        const wyjasnienie=!mozliwe.includes(indeks)?'Wybór ręczny':
+          mozliwe.length>1?'Niejednoznaczne · możliwości '+mozliwe.length:
+          indeks?'Jedno dopasowanie w kolejności':'Brak dopasowania'
+        const miara=indeks&&etapy[indeks-1].metry?'dystansu':'czasu'
+        opisWyboru.textContent=(mapa?.[i]===indeks?'Zapisano · ':'')+wyjasnienie+
+          (!indeks?' · poza planem':delta===null?' · brak pomiaru':' · różnica '+miara+' '+znak(delta*100)+'%')
+      }
+      wybor.onchange=opisz
+      opisz()
+      return wybor
+    })
+    const blad=el(podglad,'p')
+    blad.setAttribute('role','alert')
+    przycisk(podglad,'Zatwierdź przypisania',async()=>{
+      if(potwierdz&&!potwierdz.checked){
+        blad.textContent='Potwierdź korektę lub otwórz właściwy bieg dla nowego pliku.'
+        return
+      }
+      const mapa=pola.map(x=>+x.value)
+      try{
+        if(!przypisz(lapy,b.odcinki,mapa).some(x=>x.etap>0))throw Error('Przypisz przynajmniej jeden odcinek.')
+      }catch(e){blad.textContent=e.message;return}
+      let wynik
+      try{
+        wynik=await api('importFit',{plan:b.wersja,nr:r.nr,hash,lapy,mapa,...(gpx?{format}:{}),...(r.plik?{id:r.plik.id}:{})})
+      }catch(e){
+        if(e.message==='409'){
+          blad.textContent='Konflikt wersji lub importu. Otwórz bieg ponownie. Jeden plik można przypisać tylko do jednej wersji.'
+          return
+        }
+        throw e
+      }
+      await odswiez()
+      return wynik.powtorzenie?'Ten import jest już zapisany.':gpx?'Zapisano segmenty GPX.':'Zapisano okrążenia FIT.'
+    },'glowny')
+  }
+  if(r.plik){
+    przygotuj(r.plik)
+    const {id,lapy,hash,mapa}=r.plik
+    if(mapa.some(Boolean)){
+      const cofnij=el(panel,'details')
+      el(cofnij,'summary','Wycofaj przypisanie '+nazwa)
+      el(cofnij,'p','Zachowasz historię i prywatną ocenę. Zatwierdzony wpis FIT zostanie wycofany z dziennika. Trener utraci dostęp do okrążeń i oceny. Ponowne przypisanie wymaga nowej zgody na udostępnienie.')
+      przycisk(cofnij,'Potwierdź wycofanie przypisania',async()=>{
+        await api('importFit',{id,lapy,hash,mapa:mapa.map(()=>0),nr:r.nr,plan:b.wersja,wycofaj:true,...(nazwa==='GPX'?{format:'gpx'}:{})})
+        await odswiez()
+        return 'Wycofano przypisanie.'
+      })
+    }else{
+      d.querySelector('summary').textContent='Przypisz ponownie '+(nazwa==='GPX'?'segmenty GPX':'okrążenia FIT')
+      el(panel,'p','Przypisanie wycofane. Okrążenia pozostają prywatne.','uwaga')
+    }
+  }
+  pole.onchange=async()=>{
+    const nr=++wersja
+    podglad.replaceChildren()
+    const f=pole.files[0]
+    komunikat.textContent=''
+    if(!f)return
+    const gpx=/\.gpx$/i.test(f.name)
+    if((!gpx&&!/\.fit$/i.test(f.name))||(r.plik&&gpx!==(nazwa==='GPX'))){
+      komunikat.textContent=r.plik?'Korekta wymaga pliku '+nazwa+'.':'Wybierz FIT lub GPX.'
+      return
+    }
+    if(f.size>limitPliku){komunikat.textContent='Limit pliku to 4 MiB.';return}
+    try{
+      const bajty=new Uint8Array(await f.arrayBuffer())
+      const lapy=gpx?czytajGpx(bajty):czytajFit(bajty)
+      const suma=await crypto.subtle.digest('SHA-256',bajty)
+      if(nr!==wersja||!d.isConnected)return
+      const hash=Array.from(new Uint8Array(suma),x=>x.toString(16).padStart(2,'0')).join('')
+      przygotuj({lapy,hash,format:gpx?'gpx':'fit'})
+    }catch(e){
+      if(nr===wersja)komunikat.textContent=e.kod===400?e.message:'Nie udało się odczytać pliku.'
+    }
+  }
+}

@@ -1,0 +1,1040 @@
+import {postep} from './postep.mjs'
+import {podsumujImporty,opisImportu,poPoprawkach,dziennik as dziennikImportow} from './dziennik.mjs'
+import {randomBytes} from 'node:crypto'
+
+const identyfikator=()=>randomBytes(24).toString('hex')
+const wymagaj=(ok,kod=403)=>{
+  if(!ok) throw Object.assign(Error('Operacja niedostępna.'),{kod})
+}
+const zdolnosci={
+  zawodnik:['czekaj','nieCzekaj','zapiszMnie','wypiszMnie','mojeWizyty','historiaGry','wynikGry','seria','krok','wlasne','zgoda','gra','importuj','porownaj','rozstrzygnij','podgladKorekty'],
+  trener:['pulpit','raportSerii','raportBiegu','decyzjePlanu','plan','szkic','zatwierdz','odrzuc'],
+  wlasciciel:['studio','cyklGrafiku','odwolajTermin','branding','odwolaj','przywrocDemo','paruj','uniewaznij','rezerwuj','zwolnij','obecnosc','rozpocznij','zakoncz','rozlicz'],
+  pracownik:['studio','rezerwuj','zwolnij','obecnosc','rozpocznij','zakoncz'],
+  administrator:['studio','branding','paruj','uniewaznij'],
+  klub:['wydarzenia'],
+  operator:['platforma','pakiet']
+}
+const wymaganyModul={trener:'coach',wlasciciel:'studio',pracownik:'studio',administrator:'studio'}
+export const jednostki=['zawodnicy','trenerzy','lokalizacje','urzadzenia','asystent']
+const zuzycie=o=>({zawodnicy:o.osoby.length,trenerzy:new Set(o.osoby.map(a=>a.trener)).size,
+  lokalizacje:o.miejsca.length,urzadzenia:o.sprzet.length,asystent:o.wykorzystane})
+const dni=['Pon','Wt','Śr','Czw','Pt','Sob','Ndz']
+export const biblioteka=['Spokojny bieg','Rytmy','Mobilność','Bieg ciągły','Długi bieg','Odpoczynek']
+import {pamiec} from './decyzje.mjs'
+// Stałe numery stanowisk próby. Nowe konta nie dziedziczą wpisów po zmianie kolejności.
+const stale=new Map([['bm/demo',1],['bm/b2',2],['klub/s1',3],['fit/f1',4]])
+// Convergence: tożsamość dostarczana z zewnątrz (dane.tozsamosc) może przydzielić numery
+// kolejnym profilom. Stałe numery prób pozostają nienaruszone i nie dają się przemapować.
+function numeryProfili(dodatkowe=[]){
+  const mapa=new Map(stale),zajete=new Set(stale.values())
+  wymagaj(Array.isArray(dodatkowe),503)
+  for(const [klucz,nr] of dodatkowe){
+    wymagaj(typeof klucz==='string'&&/^[a-z0-9_-]{1,48}\/[a-z0-9_-]{1,48}$/.test(klucz)&&Number.isSafeInteger(nr)&&nr>0,503)
+    if(mapa.get(klucz)===nr)continue
+    wymagaj(!mapa.has(klucz)&&!zajete.has(nr),503)
+    mapa.set(klucz,nr)
+    zajete.add(nr)
+  }
+  return mapa
+}
+export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],wyniki,przyjete=()=>[]){
+  const zewnetrzna=dane.tozsamosc===true
+  const zakresy=numeryProfili(zewnetrzna?dane.zakresy:[])
+  const trening=postep(bazaSerii)
+  const importy=archiwum??pamiec()
+  const {organizacje,katalog,konta}=structuredClone(dane)
+  const profile=[]
+  for(const o of organizacje){
+    for(const a of o.osoby){
+      const zakres=zakresy.get(o.id+'/'+a.id)
+      if(zakres)profile.push({zakres,a})
+    }
+  }
+  // Odmowy są ograniczone do zakresu organizacji. Przywrócenie korzysta
+  // tylko z ról zdefiniowanych w konfiguracji syntetycznej.
+  const wzorce=structuredClone(konta)
+  const odwolane=new Map()
+  // Kolejność wpisów zastępuje niezależny licznik wizyt i salda karnetu.
+  // Każda rezygnacja zamyka cykl. Brak numeru oznacza wyłącznie pierwszą rezerwację.
+  const wizyty=[]
+  function wolne(o,id){
+    return !o.zajecia.some(z=>z.sesje?.some(w=>w.stanowisko===id&&w.koniec===null))
+  }
+  const warszawa=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw'})
+  function przygotujGrafik(o,typ,q,czas,miejsca,historyczny){
+    wymagaj(Number.isSafeInteger(czas)&&czas>=0,503)
+    const dzis=warszawa.format(czas)
+    const klucze=Object.keys(q).sort().join()
+    if(typ==='odwolajTermin'){
+      wymagaj(klucze==='zajecia'&&!historyczny,400)
+      const z=znajdz(o.zajecia,q.zajecia)
+      wymagaj(z.data&&(!miejsca||miejsca.includes(z.miejsce)))
+      if(z.odwolany)return null
+      wymagaj(z.data>=dzis&&!z.lista.length&&!z.kolejka?.length,409)
+      return {dodano:0,zastosuj:()=>{z.odwolany=true}}
+    }
+    wymagaj(klucze==='od,tygodnie,wyjatki,wzor',400)
+    const {wzor,od,tygodnie,wyjatki}=q
+    const z=miejsca?znajdz(o.zajecia,wzor):historyczny
+    wymagaj(z&&!z.data&&z.id===wzor&&(!miejsca||miejsca.includes(z.miejsce)))
+    wymagaj(o.miejsca.some(x=>x.id===z.miejsce)&&typeof z.nazwa==='string'&&z.nazwa.length&&
+      /^([01]\d|2[0-3]):[0-5]\d$/.test(z.godzina)&&Number.isSafeInteger(z.limit)&&z.limit>0,503)
+    const zapis={id:wzor,nazwa:z.nazwa,godzina:z.godzina,miejsce:z.miejsce,limit:z.limit}
+    wymagaj(typeof od==='string'&&/^20\d{2}-\d{2}-\d{2}$/.test(od)&&
+      Number.isInteger(tygodnie)&&tygodnie>=1&&tygodnie<=12&&Array.isArray(wyjatki)&&wyjatki.length<tygodnie,400)
+    const poczatek=Date.parse(od+'T12:00Z')
+    wymagaj(Number.isFinite(poczatek)&&warszawa.format(poczatek)===od,400)
+    const dni=Array.from({length:tygodnie},(_,i)=>warszawa.format(poczatek+i*7*86400000))
+    wymagaj(dni.at(-1)<'2100'&&new Set(wyjatki).size===wyjatki.length&&wyjatki.every(x=>dni.includes(x)),400)
+    const daty=dni.filter(x=>!wyjatki.includes(x))
+    const klucz=JSON.stringify([wzor,daty])
+    if(o.zajecia.some(x=>x.klucz===klucz))return null
+    wymagaj(od>=dzis&&o.zajecia.length+daty.length<=250,409)
+    const nowe=daty.map(data=>{
+      const id=wzor+'-'+data
+      wymagaj(!o.zajecia.some(x=>x.id===id||x.data===data&&x.miejsce===z.miejsce&&x.godzina===z.godzina),409)
+      return {id,data,klucz,nazwa:z.nazwa,godzina:z.godzina,miejsce:z.miejsce,limit:z.limit,lista:[],obecni:[]}
+    })
+    return {dodano:nowe.length,zapis,zastosuj:()=>o.zajecia.push(...nowe)}
+  }
+  function przygotujWizyte(o,k,z,typ,teraz,stanowisko){
+    if(z.data){
+      wymagaj(!z.odwolany,409)
+      const dzis=warszawa.format(teraz)
+      if(['obecnosc','rozpocznij'].includes(typ))wymagaj(z.data===dzis,409)
+      if(['rezerwuj','czekaj'].includes(typ))wymagaj(z.data>=dzis,409)
+    }
+    if(stanowisko!==undefined){
+      wymagaj(typ==='rozpocznij'&&typeof stanowisko==='string',400)
+      wymagaj(o.stanowiska?.some(w=>w.id===stanowisko&&w.miejsce===z.miejsce))
+      wymagaj(wolne(o,stanowisko),409)
+    }
+    wymagaj(k.miejsce===z.miejsce)
+    wymagaj(Number.isSafeInteger(teraz)&&teraz>=0,503)
+    if(typ==='czekaj'){
+      wymagaj(k.wejscia>0&&z.lista.length===z.limit&&!z.lista.includes(k.id)&&!z.kolejka?.includes(k.id),409)
+      return ()=>{z.kolejka??=[];z.kolejka.push(k.id)}
+    }
+    if(typ==='nieCzekaj'){
+      wymagaj(z.kolejka?.includes(k.id),409)
+      return ()=>{
+        z.kolejka=z.kolejka.filter(id=>id!==k.id)
+        z.cykle??=new Map()
+        z.cykle.set(k.id,(z.cykle.get(k.id)??0)+1)
+      }
+    }
+    if(typ==='rezerwuj'){
+      wymagaj(k.wejscia>0&&z.lista.length<z.limit&&!z.lista.includes(k.id),409)
+      wymagaj(!z.kolejka?.length||z.kolejka[0]===k.id,409)
+      return ()=>{
+        if(z.kolejka?.length){
+          z.kolejka.shift()
+          // Żądanie wycofania wysłane przed awansem nie może anulować nowej wizyty.
+          z.cykle??=new Map()
+          z.cykle.set(k.id,(z.cykle.get(k.id)??0)+1)
+        }
+        z.lista.push(k.id)
+      }
+    }
+    wymagaj(z.lista.includes(k.id),409)
+    if(typ==='zwolnij'){
+      wymagaj(!z.obecni.includes(k.id),409)
+      return ()=>{
+        z.lista=z.lista.filter(id=>id!==k.id)
+        z.cykle??=new Map()
+        z.cykle.set(k.id,(z.cykle.get(k.id)??0)+1)
+      }
+    }
+    if(typ==='obecnosc'){
+      wymagaj(k.wejscia>0&&!z.obecni.includes(k.id),409)
+      return ()=>{
+        z.obecni.push(k.id)
+        k.wejscia--
+      }
+    }
+    wymagaj(z.obecni.includes(k.id),409)
+    const sesja=z.sesje?.find(w=>w.klient===k.id)
+    if(typ==='rozpocznij'){
+      wymagaj(!sesja&&!o.zajecia.some(x=>x.sesje?.some(w=>w.klient===k.id&&w.koniec===null)),409)
+      return ()=>{
+        z.sesje??=[]
+        z.sesje.push({klient:k.id,start:teraz,koniec:null,...(stanowisko?{stanowisko}:{})})
+      }
+    }
+    wymagaj(typ==='zakoncz'&&sesja&&sesja.koniec===null&&teraz>=sesja.start,409)
+    return ()=>{sesja.koniec=teraz}
+  }
+  // Klient spoza bieżącego członkostwa. Historia wizyt jest dziennikiem, więc odtworzenie musi przyjąć także jego wpisy.
+  const bylyKlient=(id,z)=>({id,miejsce:z.miejsce,wejscia:Number.MAX_SAFE_INTEGER})
+  // Kto odszedł, oddaje przyszłe miejsca, kolejkę i zajęte stanowisko. Obecności zostają jako fakty.
+  function zwolnijMiejsca(o){
+    const dzis=warszawa.format(zegar()),byly=id=>!o.klienci.some(k=>k.id===id)
+    for(const z of o.zajecia){
+      const zapisz=(id,typ)=>zapiszWizyte(o,bylyKlient(id,z),z,typ,{cykl:z.cykle?.get(id)??0})
+      for(const w of [...z.sesje??[]])if(w.koniec===null&&w.start<=zegar()&&byly(w.klient))zapisz(w.klient,'zakoncz')
+      if(z.odwolany||z.data&&z.data<dzis)continue
+      for(const id of [...z.kolejka??[]])if(byly(id))zapisz(id,'nieCzekaj')
+      for(const id of [...z.lista])if(byly(id)&&!z.obecni.includes(id))zapisz(id,'zwolnij')
+    }
+  }
+  function zapiszWizyte(o,k,z,typ,q){
+    const cykl=Object.hasOwn(q,'cykl')?q.cykl:0
+    wymagaj(Number.isSafeInteger(cykl)&&cykl>=0,400)
+    wymagaj(cykl===(z.cykle?.get(k.id)??0),409)
+    const czas=zegar()
+    if(typ==='zwolnij'&&z.kolejka?.length){
+      // Przygotuj komplet zdarzeń na kopii. Odtworzenie nie zależy od późniejszych zmian ról.
+      const kopia=structuredClone(z)
+      const zmiany=[]
+      function dodaj(klient,operacja){
+        przygotujWizyte(o,klient,kopia,operacja,czas)()
+        zmiany.push({org:o.id,klient:klient.id,zajecia:z.id,typ:operacja,czas})
+      }
+      wymagaj(q.stanowisko===undefined,400)
+      dodaj(k,typ)
+      while(kopia.kolejka.length){
+        const id=kopia.kolejka[0]
+        const klient=o.klienci.find(x=>x.id===id)??bylyKlient(id,z)
+        const aktywny=(!z.data||z.data>=warszawa.format(czas))&&konta.find(x=>x.id===id)?.role.some(r=>
+          r.org===o.id&&r.rola==='zawodnik'&&r.miejsca.includes(z.miejsce))
+        if(aktywny&&klient.wejscia>0){
+          dodaj(klient,'rezerwuj')
+          break
+        }
+        dodaj(klient,'nieCzekaj')
+      }
+      utrwal(new Map(),odwolane,[...wizyty,...zmiany])
+      wizyty.push(...zmiany)
+      Object.assign(z,kopia)
+      return
+    }
+    const zastosuj=przygotujWizyte(o,k,z,typ,czas,q.stanowisko)
+    const wpis={org:o.id,klient:k.id,zajecia:z.id,typ,czas,...(q.stanowisko?{stanowisko:q.stanowisko}:{})}
+    utrwal(new Map(),odwolane,[...wizyty,wpis])
+    wizyty.push(wpis)
+    zastosuj()
+  }
+  function odtworzWizyty(wpisy){
+    wymagaj(Array.isArray(wpisy),503)
+    for(const wpis of wpisy){
+      try{
+        const {org,klient,zajecia,typ,czas}=wpis
+        const o=organizacje.find(x=>x.id===org)
+        if(typ==='cyklGrafiku'||typ==='odwolajTermin'){
+          wymagaj(Object.keys(wpis).sort().join()===(typ==='cyklGrafiku'?'czas,org,q,typ,wzor':'czas,org,q,typ'),503)
+          przygotujGrafik(o,typ,wpis.q,czas,null,wpis.wzor).zastosuj()
+          wizyty.push(wpis)
+          continue
+        }
+        const z=o.zajecia.find(x=>x.id===zajecia)
+        const k=o.klienci.find(x=>x.id===klient)??(zewnetrzna&&z&&typeof klient==='string'?bylyKlient(klient,z):undefined)
+        const pola=Object.keys(wpis).sort().join()
+        wymagaj(k&&z&&['czas,klient,org,typ,zajecia','czas,klient,org,stanowisko,typ,zajecia'].includes(pola),503)
+        przygotujWizyte(o,k,z,typ,czas,wpis.stanowisko)()
+        wizyty.push(wpis)
+      }catch{
+        wymagaj(false,503)
+      }
+    }
+  }
+  const uspione=new Map()
+  // Po zimnym starcie tylko Convergence zna numery dawnych profili.
+  // Jego synchroniczne czyszczenie następuje PO zapomnij, bez zmiany nr migawki.
+  let sprawdzPoUsunieciu=false
+  function uzgodnijUspione(){
+    if(!sprawdzPoUsunieciu)return
+    if(uspione.size){
+      const zapis=bazaSerii.migawka
+      wymagaj(zapis?.format===3&&Array.isArray(zapis.profile),503)
+      const zachowane=new Set(zapis.profile.map(w=>w.zakres))
+      for(const nr of uspione.keys())if(!zachowane.has(nr))uspione.delete(nr)
+    }
+    sprawdzPoUsunieciu=false
+  }
+  // Okres zgody to numer ostatniej decyzji zawodnika wobec bieżącego trenera, z Genesis. Flaga One nie widzi cofnięcia
+  // i ponownego udzielenia jednego zakresu, gdy drugi pozostaje w mocy, ani zmian przy wyłączonym One.
+  // Migawka bez numeru: najwyżej 1 to zgoda nigdy niecofnięta, więc okres trwa. Większy jest niejednoznaczny, więc zaczyna się nowy.
+  const tenSamOkres=(zapisany,a,z)=>zapisany===undefined?(a.okresy?.[z]??0)<=1:zapisany===(a.okresy?.[z]??0)
+  const nowyOkres=a=>{a.okresZgody=++a.wersja}
+  let okresyDoZapisu=false
+  function odtworzProfil(a,w){
+    const zgodaZewnetrzna=a.zgoda
+    wymagaj(w&&typeof w.zgoda==='boolean'&&Number.isSafeInteger(w.wersja)&&w.wersja>0,503)
+    wymagaj(Array.isArray(w.plan)&&w.plan.length===7&&w.plan.every(x=>biblioteka.includes(x)),503)
+    wymagaj(Array.isArray(w.zlecenia)&&w.zlecenia.length===7&&w.zlecenia.every(x=>Number.isSafeInteger(x)&&x>=0&&x<=w.wersja),503)
+    // Starsze migawki nie przechowywały decyzji. Nie rekonstruujemy ich z planu.
+    const poprawny=lista=>Array.isArray(lista)&&lista.length===7&&lista.every(t=>biblioteka.includes(t))
+    const decyzje=w.historia===undefined?[]:w.historia
+    wymagaj(Array.isArray(decyzje),503)
+    let ostatnia=0
+    for(const h of decyzje){
+      wymagaj(h&&['zatwierdz','odrzuc'].includes(h.typ)&&typeof h.autor==='string'&&
+        Number.isSafeInteger(h.wersja)&&h.wersja>ostatnia&&h.wersja<w.wersja&&
+        Number.isSafeInteger(h.kiedy)&&Number.isFinite(new Date(h.kiedy).getTime())&&
+        poprawny(h.przed)&&poprawny(h.propozycja),503)
+      ostatnia=h.wersja
+    }
+    a.historia=decyzje.map(({typ,wersja,autor,kiedy,przed,propozycja})=>
+      ({typ,wersja,autor,kiedy,przed,propozycja}))
+    const szkic=w.szkic??null
+    if(szkic!==null){
+      wymagaj(w.zgoda&&poprawny(szkic.plan)&&typeof szkic.autor==='string'&&
+        typeof szkic.z==='string'&&Number.isSafeInteger(szkic.wersjaZ)&&szkic.wersjaZ>0,503)
+      if(szkic.autor===a.trener&&(!zewnetrzna||tenSamOkres(w.okresPlanu,a,'plan'))){
+        const {plan,autor,z,wersjaZ}=szkic
+        a.szkic={plan,autor,z,wersjaZ}
+      }
+    }
+    const okres=w.okresZgody===undefined?0:w.okresZgody
+    wymagaj(Number.isSafeInteger(okres)&&okres>=0&&okres<=w.wersja,503)
+    a.okresZgody=okres
+    a.zgoda=zewnetrzna?zgodaZewnetrzna:w.zgoda
+    a.plan=w.plan.slice()
+    a.zlecenia=w.zlecenia.slice()
+    a.wersja=w.wersja
+    if(zewnetrzna&&!tenSamOkres(w.okresTreningow,a,'treningi'))nowyOkres(a)
+  }
+  if(bazaSerii){
+    const migawka=bazaSerii.migawka
+    const poprzedniFormat=migawka===null||Array.isArray(migawka)
+    if(!poprzedniFormat){
+      wymagaj([2,3].includes(migawka.format)&&Array.isArray(migawka.odmowy)&&Array.isArray(migawka.profile)&&
+        (zewnetrzna||migawka.profile.length===profile.length),503)
+      if(migawka.format===3)odtworzWizyty(migawka.wizyty)
+      // Przy zewnętrznej tożsamości role pochodzą z Genesis. Dawne odmowy One są tylko historią.
+      for(const {org,konto} of zewnetrzna?[]:migawka.odmowy){
+        const k=konta.find(x=>x.id===konto)
+        wymagaj(k&&organizacje.some(o=>o.id===org)&&k.role.some(r=>r.org===org)&&
+          !k.role.some(r=>r.org===org&&r.rola==='wlasciciel'),503)
+        odwolane.set(JSON.stringify([org,konto]),{org,konto})
+        k.role=k.role.filter(r=>r.org!==org)
+      }
+    }
+    const zapis=poprzedniFormat?migawka:migawka.profile
+    if(zapis!==null){
+      wymagaj(Array.isArray(zapis)&&(zapis.length===0||zewnetrzna||zapis.length===profile.length),503)
+      for(const {a,zakres} of profile){
+        if(!zapis.length){
+          if(!zewnetrzna)a.zgoda=false
+          continue
+        }
+        const w=zapis.find(x=>x.zakres===zakres)
+        // Profile przychodzą i odchodzą razem z członkostwem w Genesis. Nowy zaczyna od stanu wzorca.
+        if(!w&&zewnetrzna)continue
+        odtworzProfil(a,w)
+      }
+      // Zgoda na plan mogła zmienić się, gdy One nie działał. Szkic oparty na planie takiej osoby traci podstawę.
+      if(zewnetrzna)for(const o of organizacje)for(const a of o.osoby){
+        if(!a.szkic)continue
+        const zrodlo=profile.find(p=>p.a.id===a.szkic.z&&o.osoby.includes(p.a))
+        const w=zrodlo&&zapis.find(x=>x.zakres===zrodlo.zakres)
+        if(!w||zrodlo.a.trener!==a.szkic.autor||!tenSamOkres(w.okresPlanu,zrodlo.a,'plan'))a.szkic=null
+      }
+      // Zapis profilu, którego właściciel odszedł, czeka nietknięty na jego powrót.
+      if(zewnetrzna)for(const w of zapis){
+        wymagaj(w&&Number.isSafeInteger(w.zakres)&&w.zakres>0,503)
+        if(!profile.some(x=>x.zakres===w.zakres))uspione.set(w.zakres,w)
+      }
+    }
+    if(zewnetrzna)for(const {a,zakres} of profile){
+      // Brak zapisu profilu traktujemy jak migawkę sprzed numerów okresów: rozmowy mogły powstać, zanim One zapisał migawkę.
+      const w=zapis?.find(x=>x.zakres===zakres)
+      if(!w&&!tenSamOkres(undefined,a,'treningi'))nowyOkres(a)
+      if(w?.okresPlanu!==(a.okresy?.plan??0)||w.okresTreningow!==(a.okresy?.treningi??0))okresyDoZapisu=true
+    }
+  }
+  const zapisProfilu=(zakres,w)=>({zakres,wersja:w.wersja,plan:w.plan,zgoda:w.zgoda,okresZgody:w.okresZgody??0,
+    zlecenia:w.zlecenia??Array(7).fill(0),szkic:w.zgoda?w.szkic:null,historia:w.historia,
+    // Szkic należy do okresu zgody na plan, a rozmowa o biegu i importy do okresu zgody na treningi.
+    ...(zewnetrzna?{okresPlanu:w.okresy?.plan??0,okresTreningow:w.okresy?.treningi??0}:{})})
+  // Projektujemy zapis przed zmianą obiektów w pamięci. Przy błędzie pozostają bez zmian.
+  function utrwal(zmiany,odmowy=odwolane,historiaWizyt=wizyty){
+    if(!bazaSerii)return
+    uzgodnijUspione()
+    bazaSerii.utrwal({format:3,wizyty:historiaWizyt,odmowy:[...odmowy.values()],profile:profile.map(({zakres,a})=>
+      zapisProfilu(zakres,{...a,...zmiany.get(a)})).concat([...uspione.values()])})
+  }
+  // Bieżące okresy zapisujemy przy starcie. Inaczej kolejna zmiana przy wyłączonym One nie miałaby się z czym porównać.
+  if(okresyDoZapisu)utrwal(new Map())
+  if(zewnetrzna)organizacje.forEach(zwolnijMiejsca)
+  // Szkic z cudzego tygodnia traci podstawę przy wycofaniu zgody źródła.
+  function zgody(o,osoby,tak,odmowy){
+    const zmiany=new Map(osoby.map(a=>[a,{zgoda:tak,okresZgody:a.wersja+1,szkic:null,wersja:a.wersja+1}]))
+    if(!tak){
+      const ids=new Set(osoby.map(a=>a.id))
+      for(const a of o.osoby){
+        if(!zmiany.has(a)&&a.szkic&&ids.has(a.szkic.z)){
+          zmiany.set(a,{szkic:null,wersja:a.wersja+1})
+        }
+      }
+    }
+    utrwal(zmiany,odmowy)
+    for(const [a,zmiana] of zmiany){
+      Object.assign(a,zmiana)
+      odswiezRelacje(o.id,a.trener,a.id)
+    }
+  }
+  function indeks(lista){
+    const mapa=new Map(lista.map(x=>[x.id,x]))
+    wymagaj(mapa.size===lista.length,400)
+    return mapa
+  }
+  // Indeks profilu ma zakres organizacji. Identyfikator nie stanowi autoryzacji.
+  const poKoncie=indeks(konta)
+  const poOrganizacji=indeks(organizacje)
+  const poOsobie=new Map(organizacje.map(o=>[o.id,indeks(o.osoby)]))
+  const gry=new Map()
+  const sesje=new Map(), pary=new Map(), dziennik=[]
+  function znajdz(lista,id){
+    const x=lista instanceof Map?lista.get(id):lista.find(w=>w.id===id)
+    wymagaj(x)
+    return x
+  }
+  function zapisz(s,typ){
+    dziennik.push({kiedy:zegar(),konto:s.konto,org:s.org,rola:s.rola,typ})
+  }
+  // Wersja odczytu trenera jest prywatna dla jego sesji. Cofnięcie
+  // nie powinno ujawniać aktywności zawodnika innym pracownikom.
+  function odswiezRelacje(org,konto,zawodnik){
+    for(const s of sesje.values()){
+      if(s.org!==org)continue
+      if(s.rola==='trener'&&s.konto===konto)s.rewizja++
+      if(s.rola==='zawodnik'&&s.konto===zawodnik)s.rewizja++
+    }
+  }
+  function dostep(s){
+    bazaSerii?.aktualna()
+    wymagaj(s && s.do>zegar(),401)
+    const konto=znajdz(poKoncie,s.konto)
+    const przydzial=konto.role.find(r=>r.org===s.org && r.rola===s.rola)
+    wymagaj(przydzial)
+    if(s.rola==='operator'){
+      wymagaj(s.org==='platforma')
+      return {}
+    }
+    const o=znajdz(poOrganizacji,s.org)
+    const p=znajdz(katalog,o.pakiet)
+    const modul=wymaganyModul[s.rola]
+    wymagaj(!modul||p.moduly.includes(modul))
+    return {o,p,przydzial}
+  }
+  function zamknij(id){
+    sesje.delete(id)
+    for(const [kod,w] of pary) if(w.id===id) pary.delete(kod)
+  }
+  function otworz(konto,org,rola){
+    return nowaSesja(konto,org,rola)
+  }
+  function nowaSesja(konto,org,rola,zastepowana){
+    const s={konto,org,rola,rewizja:0,do:zegar()+1800000}
+    dostep(s)
+    for(const [id,x] of sesje) if(x.do<=zegar()) zamknij(id)
+    // Limit laboratoryjny na konto, łącznie dla wszystkich jego klubów i ról.
+    let liczba=0
+    for(const [id,x] of sesje)if(x.konto===konto&&id!==zastepowana)liczba++
+    wymagaj(liczba<100,429)
+    const id=identyfikator()
+    sesje.set(id,s)
+    zapisz(s,'otwarcie')
+    return id
+  }
+  function przelacz(id,org,rola){
+    const s=sesje.get(id)
+    dostep(s)
+    const nastepna=nowaSesja(s.konto,org,rola,id)
+    zamknij(id)
+    return nastepna
+  }
+  function obrazImportu(o,a,stan,poprawki,typ,q,idSesjiImportu=null,zdarzenia=przyjete(o.id,a.id)){
+      const d=dziennikImportow().otworz(o.id,a.id)
+      if(stan.nr){
+        const pierwsza={id:'proba',utc:Date.parse('2026-01-01T07:00:00Z'),
+          strefa:'Europe/Warsaw',metry:5000,czas:1670,ruch:1500}
+        d.port('gps','telefon')(pierwsza)
+        d.port('sprzet','zegarek')({...pierwsza,metry:4990,utc:pierwsza.utc+20000})
+        if(['duplikat','osobny'].includes(stan.decyzja)){
+          d.rozstrzygnij('zegarek','proba',stan.decyzja)
+        }
+      }
+      // Pierwotne próbki nie zmieniają się. Decyzja o duplikacie ma pierwszeństwo.
+      const historia=[]
+      // Komendy sprzed wprowadzenia id mogły dotyczyć tylko wpisu „proba”.
+      const pasuje=(x,w)=>x.dostawca===w.dostawca&&(Object.hasOwn(x,'id')?x.id:'proba')===w.id
+      const wpisy=d.wpisy()
+      if(typ==='podgladKorekty')wymagaj(wpisy.some(w=>pasuje(q,w)),400)
+      for(const w of wpisy){
+        let numer=1
+        for(const z of poprawki.filter(x=>pasuje(x,w))){
+          try{d.zmien(w.dostawca,w.id,numer++,z.operacja,z.metry,z.opis)}
+          catch{wymagaj(false,typ==='podgladKorekty'?409:503)}
+        }
+        historia.push({id:w.id,dzien:w.dzien,dostawca:w.dostawca,zrodlo:w.zrodlo,wersje:d.historia(w.dostawca,w.id)})
+      }
+      const para=d.porownaj().at(0)
+      if(para){
+        try{para.wpis.stan=poPoprawkach(para.wpis,poprawki.filter(x=>pasuje(x,para.wpis)))}
+        catch{wymagaj(false,503)}
+      }
+      const aktywne=d.wpisy()
+      const grupy=new Map()
+      for(const z of zdarzenia){
+        const klucz=JSON.stringify([z.dostawca,z.id])
+        if(!grupy.has(klucz))grupy.set(klucz,[])
+        const lista=grupy.get(klucz)
+        wymagaj(z.wersja===lista.length+1,503)
+        lista.push(z)
+      }
+      let widoczne=0
+      for(const lista of grupy.values()){
+        // "typ" zdarzenia opisuje rewizję (import, korekta FIT), nie rodzaj treningu. Zostaje w historii.
+        // Na aktywnym wpisie konsument czytałby go jako rodzaj biegu, jak pojedynki Heritage.
+        const {id,dostawca,zrodlo,dzien,aktywny,typ:rewizja,...reszta}=lista.at(-1)
+        if(idSesjiImportu&&lista.some(z=>z.odbiorca!==odbiorcaOceny(idSesjiImportu,a.id)))continue
+        widoczne+=lista.length
+        // Każda rewizja One niesie czas, ruch i nazwę. Bramka FIT i adapter telefonu zapisują pierwszą
+        // rewizję bez nazwy, więc projekcja uzupełnia ją pustą. Zapis w dzienniku pozostaje bez zmian.
+        historia.push({id,dostawca,zrodlo,dzien,wersje:lista.map(z=>({...z,nazwa:z.nazwa??''}))})
+        if(aktywny)aktywne.push({id,dostawca,zrodlo,dzien,...reszta})
+      }
+      const raport=d.raport('2026-01-01')
+      if(widoczne)Object.assign(raport,podsumujImporty(aktywne))
+      return {wpisy:aktywne,historia,cel:a.cel,raport,para,
+        wersja:stan.nr+poprawki.length+widoczne,trwale:!!archiwum}
+  }
+  // Tylko dla serwera po sprawdzeniu obu zgód i blokad pod blokadą grupy.
+  function wynikiPojedynku(s,d,teraz,punkty,sprawdzWynik){
+    const k=kontekst(s.id)
+    wymagaj(k.rola==='zawodnik'&&k.rewizja===s.rewizja&&k.org===d.org&&[d.od,d.do].includes(k.konto))
+    const o=znajdz(poOrganizacji,k.org),zawodnicy=poOsobie.get(k.org)
+    return [d.od,d.do].map(konto=>{
+      wymagaj(znajdz(poKoncie,konto).role.some(r=>r.org===o.id&&r.rola==='zawodnik'))
+      const a=znajdz(zawodnicy,konto)
+      const zakres=zakresy.get(o.id+'/'+a.id)
+      wymagaj(zakres)
+      const stan=importy.stan(zakres),poprawki=korekty(o.id,a.id)
+      wymagaj(!poprawki.length||stan.nr>0,503)
+      const m=obrazImportu(o,a,stan,poprawki,'porownaj',{})
+      wymagaj(!m.para,409)
+      sprawdzWynik?.(k.org,konto,m)
+      return {org:k.org,konto,id:d.id,dostep:true,...punkty(m,d,teraz)}
+    })
+  }
+  function wykonaj(id,typ,q={}){
+    const s=sesje.get(id)
+    const {o,p,przydzial}=dostep(s)
+    wymagaj(zdolnosci[s.rola].includes(typ))
+    wymagaj(q && Object.getPrototypeOf(q)===Object.prototype,400)
+    const audyt=()=>zapisz(s,typ)
+    if(typ==='platforma') return structuredClone({
+      organizacje:organizacje.map(x=>({id:x.id,nazwa:x.nazwa,pakiet:x.pakiet,wersja:x.wersja,zuzycie:zuzycie(x)})),
+      katalog,dziennik:dziennik.filter(x=>x.rola==='operator').slice(-12)
+    })
+    if(typ==='pakiet'){
+      const cel=znajdz(poOrganizacji,q.org)
+      const nowy=znajdz(katalog,q.pakiet)
+      wymagaj(cel.wersja===q.wersja,409)
+      const stan=zuzycie(cel)
+      wymagaj(jednostki.every(k=>Number.isSafeInteger(nowy.limity[k])&&stan[k]<=nowy.limity[k]),409)
+      cel.pakiet=nowy.id
+      cel.wersja++
+      for(const [klucz,x] of sesje) if(x.org===cel.id) zamknij(klucz)
+      zapisz(s,'pakiet '+cel.id+' '+nowy.id)
+      return true
+    }
+    wymagaj(!Object.hasOwn(q,'org')||q.org===o.id)
+    const wlasny=()=>znajdz(poOsobie.get(o.id),s.konto)
+    const przypisani=()=>o.osoby.filter(a=>a.trener===s.konto&&a.zgoda)
+    if(['seria','krok','raportSerii'].includes(typ)){
+      const a=typ==='raportSerii'?znajdz(przypisani(),q.cel):wlasny()
+      const zakres=zakresy.get(o.id+'/'+a.id)
+      wymagaj(zakres)
+      if(typ==='krok')return trening.potwierdz(zakres,a,zegar(),q)
+      return {...trening.stan(zakres,a,zegar()),wersja:a.wersja}
+    }
+    const dostepDoWizyt=k=>Boolean(k&&przydzial.miejsca.includes(k.miejsce)&&p.moduly.includes('studio'))
+    if(['zapiszMnie','wypiszMnie','czekaj','nieCzekaj'].includes(typ)){
+      wymagaj(Object.keys(q).sort().join(',')==='cykl,zajecia',400)
+      const k=znajdz(o.klienci,wlasny().id)
+      wymagaj(dostepDoWizyt(k))
+      const z=znajdz(o.zajecia,q.zajecia)
+      zapiszWizyte(o,k,z,typ==='zapiszMnie'?'rezerwuj':typ==='wypiszMnie'?'zwolnij':typ,q)
+      audyt()
+      return true
+    }
+    if(typ==='mojeWizyty'){
+      const grafik=Object.hasOwn(q,'grafik')&&q.grafik===true
+      wymagaj(Object.keys(q).length===(grafik?1:0),400)
+      const {id}=wlasny()
+      const k=znajdz(o.klienci,id)
+      wymagaj(dostepDoWizyt(k))
+      const wpisy=[]
+      for(const z of o.zajecia){
+        if(z.miejsce!==k.miejsce||!z.lista.includes(id))continue
+        const sesja=z.sesje?.find(x=>x.klient===id)
+        wpisy.push({...(z.data?{data:z.data}:{}),...(grafik?{zajecia:z.id}:{}),nazwa:z.nazwa,godzina:z.godzina,obecny:z.obecni.includes(id),
+          ...(sesja?.stanowisko?{stanowisko:o.stanowiska.find(x=>x.id===sesja.stanowisko).nazwa}:{}),
+          start:sesja?.start??null,koniec:sesja?.koniec??null})
+      }
+      if(grafik){
+        const terminy=o.zajecia.filter(z=>z.miejsce===k.miejsce&&!z.obecni.includes(id)&&!z.odwolany&&(!z.data||z.data>=warszawa.format(zegar())||z.lista.includes(id)||z.kolejka?.includes(id))).map(z=>({
+          ...(z.data?{data:z.data}:{}),
+          zajecia:z.id,nazwa:z.nazwa,godzina:z.godzina,cykl:z.cykle?.get(id)??0,
+          zapisany:z.lista.includes(id),wolne:z.limit-z.lista.length,
+          ...(z.kolejka?.includes(id)?{pozycja:z.kolejka.indexOf(id)+1}:{})
+        }))
+        return {wejscia:k.wejscia,wpisy,terminy}
+      }
+      return {wejscia:k.wejscia,wpisy}
+    }
+    if(typ==='wlasne'){
+      const {id,nazwa,tempo,plan,zgoda,cel,metry,tetno}=wlasny()
+      const studio=dostepDoWizyt(o.klienci.find(x=>x.id===id))
+      return structuredClone({id,nazwa,tempo,plan,zgoda,cel,metry,tetno,studio})
+    }
+    if(typ==='zgoda'){
+      wymagaj(typeof q.tak==='boolean',400)
+      const a=wlasny()
+      if(a.zgoda===q.tak) return true
+      zgody(o,[a],q.tak)
+      audyt()
+      return true
+    }
+    if(['importuj','porownaj','rozstrzygnij','podgladKorekty','raportBiegu'].includes(typ)){
+      const trener=typ==='raportBiegu'
+      const a=trener?znajdz(przypisani(),q.cel):wlasny()
+      const zakres=trener?zakresy.get(o.id+'/'+a.id):zakresy.get(o.id+'/'+s.konto)
+      wymagaj(zakres)
+      const poprawki=korekty(o.id,a.id)
+      let stan=importy.stan(zakres)
+      const zdarzenia=przyjete(o.id,a.id)
+      const wersja=stan.nr+poprawki.length+zdarzenia.length
+      wymagaj(!poprawki.length||stan.nr>0,503)
+      if(typ==='rozstrzygnij'){
+        wymagaj(Object.keys(q).length===2&&Number.isSafeInteger(q.wersja)&&
+          ['osobny','duplikat','cofnij'].includes(q.decyzja),400)
+        wymagaj(q.wersja===wersja,409)
+        stan=importy.operacja(zakres,stan.nr,q.decyzja)
+        audyt()
+      }else{
+        if(typ==='podgladKorekty'){
+          wymagaj(q.wersja===wersja&&['duplikat','osobny'].includes(stan.decyzja),409)
+          wymagaj(['dystans','wycofaj','przywroc','opis'].includes(q.operacja)&&
+            ['telefon','zegarek'].includes(q.dostawca)&&
+            (q.dostawca==='telefon'||stan.decyzja==='osobny')&&
+            (!Object.hasOwn(q,'id')||typeof q.id==='string'&&q.id.length>0)&&
+            (q.operacja!=='opis'||Object.hasOwn(q,'id')&&opisImportu(q.opis))&&
+            Object.keys(q).length===(['dystans','opis'].includes(q.operacja)?4:3)+Number(Object.hasOwn(q,'id'))&&
+            (q.operacja!=='dystans'||Number.isSafeInteger(q.metry)&&q.metry>0),400)
+          poprawki.push(q)
+        }else wymagaj(Object.keys(q).length===(trener?1:0),400)
+        if(typ==='importuj'&&stan.nr===0){
+          wymagaj(!zdarzenia.length,409)
+          stan=importy.operacja(zakres,0,'wczytaj')
+          audyt()
+        }
+      }
+      return obrazImportu(o,a,stan,poprawki,typ,q,trener?id:null,zdarzenia)
+    }
+    if(typ==='wynikGry'||typ==='historiaGry'){
+      const a=wlasny()
+      const wpisy=gry.get(a)??[]
+      if(typ==='historiaGry')return wyniki?wyniki.ostatnie(o.id,a.id):wpisy.slice(-30).map(({zrodlo,punkty,metry})=>({zrodlo,punkty,metry}))
+      const {kanal,nr,zrodlo,punkty,metry}=q
+      wymagaj(Object.keys(q).length===5&&typeof kanal==='string'&&/^[a-f0-9]{32}$/.test(kanal)&&
+        Number.isSafeInteger(nr)&&nr>0&&Number.isSafeInteger(metry)&&metry>0&&metry<=800&&
+        Number.isSafeInteger(punkty)&&punkty>=0&&punkty<=100000&&['gra','symulacja'].includes(zrodlo),400)
+      const wynik={zrodlo,punkty,metry,doSportu:false,doAkcji:false}
+      if(wyniki){
+        wyniki.zapisz(o.id,a.id,q)
+        return wynik
+      }
+      const stary=wpisy.find(x=>x.kanal===kanal&&x.nr===nr)
+      if(stary)wymagaj(stary.zrodlo===zrodlo&&stary.punkty===punkty&&stary.metry===metry,409)
+      else{
+        wymagaj(nr===(wpisy.findLast(x=>x.kanal===kanal)?.nr??0)+1,409)
+        wpisy.push({kanal,nr,zrodlo,punkty,metry})
+        gry.set(a,wpisy)
+      }
+      return wynik
+    }
+    if(typ==='gra'){
+      wymagaj(Object.keys(q).length===2 && ['gra','symulacja'].includes(q.zrodlo) &&
+        Number.isSafeInteger(q.punkty)&&q.punkty>=0,400)
+      return {wersja:1,zrodlo:q.zrodlo,punkty:q.punkty,doSportu:false,doAkcji:false}
+    }
+    if(typ==='wydarzenia') return structuredClone(o.wydarzenia)
+    const widokPlanu=a=>{
+      const szkic=a.szkic
+      const dostepny=szkic&&szkic.autor===s.konto&&przypisani().some(x=>x.id===szkic.z)
+      return {...a,szkic:dostepny?szkic:null,historia:a.historia.filter(h=>h.autor===s.konto)}
+    }
+    if(typ==='decyzjePlanu'){
+      wymagaj(Object.keys(q).length===1,400)
+      const a=znajdz(przypisani(),q.cel)
+      return {nazwa:a.nazwa,plan:a.plan.slice(),wersja:a.wersja,szkic:!!a.szkic,
+        decyzje:structuredClone(widokPlanu(a).historia)}
+    }
+    if(typ==='pulpit'){
+      const {tekst='',strona=0,cel=null}=q
+      wymagaj(typeof tekst==='string'&&tekst.length<=60&&Number.isInteger(strona)&&strona>=0&&
+        (cel===null||typeof cel==='string')&&Object.keys(q).every(k=>['tekst','strona','cel'].includes(k)),400)
+      const szukaj=tekst.trim().toLocaleLowerCase('pl')
+      const lista=przypisani().filter(a=>a.nazwa.toLocaleLowerCase('pl').includes(szukaj))
+      const stron=Math.ceil(lista.length/12)
+      const indeks=Math.min(strona,Math.max(0,stron-1))
+      const wiersze=lista.slice(indeks*12,indeks*12+12)
+      const osoby=wiersze.map(({id,nazwa,wersja})=>({id,nazwa,wersja}))
+      const a=wiersze.find(x=>x.id===cel)??wiersze[0]
+      if(!a)return {osoby,stron,strona:indeks,liczba:0}
+      const zakres=zakresy.get(o.id+'/'+a.id)
+      const raport=zakres?trening.stan(zakres,a,zegar()):null
+      const profil=widokPlanu(a)
+      profil.historia=profil.historia.slice(-4)
+      return structuredClone({osoby,profil,stron,strona:indeks,liczba:lista.length,biblioteka,dni,raport})
+    }
+    if(typ==='plan') return structuredClone({osoby:przypisani().map(widokPlanu),biblioteka,dni})
+    if(['szkic','zatwierdz','odrzuc'].includes(typ)){
+      const oryginal=znajdz(przypisani(),q.cel)
+      const cel=structuredClone(oryginal)
+      wymagaj(q.wersja===cel.wersja,409)
+      if(typ==='szkic'){
+        const z=znajdz(przypisani(),q.z)
+        wymagaj(!cel.szkic && q.wersjaZ===z.wersja,409)
+        const nowy=cel.plan.slice()
+        if(q.przywroc!==undefined){
+          wymagaj(z===oryginal&&Object.keys(q).length===5,400)
+          const h=cel.historia.find(x=>x.wersja===q.przywroc&&x.typ==='zatwierdz'&&x.autor===s.konto)
+          wymagaj(h&&h.przed.some((t,i)=>t!==cel.plan[i]),409)
+          nowy.splice(0,7,...h.przed)
+        }else if(q.przenies!==undefined){
+          const {dzien,przenies}=q
+          wymagaj(z===oryginal&&[dzien,przenies].every(n=>Number.isInteger(n)&&n>=0&&n<7)&&
+            dzien!==przenies&&q.caly===undefined&&q.trening===undefined,400)
+          wymagaj(nowy[dzien]!==nowy[przenies],409)
+          nowy[dzien]=cel.plan[przenies]
+          nowy[przenies]=cel.plan[dzien]
+        }else if(q.caly===true){
+          wymagaj(z!==oryginal,400)
+          nowy.splice(0,7,...z.plan)
+        }else{
+          wymagaj(Number.isInteger(q.dzien)&&q.dzien>=0&&q.dzien<7&&biblioteka.includes(q.trening),400)
+          nowy[q.dzien]=q.trening
+        }
+        // Tylko typy jednostek, nigdy indywidualne cele, parametry lub notatki.
+        cel.szkic={plan:nowy,autor:s.konto,z:z.id,wersjaZ:z.wersja}
+      }else{
+        wymagaj(cel.szkic && cel.szkic.autor===s.konto,409)
+        const przed=cel.plan.slice()
+        if(typ==='zatwierdz'){
+          const z=znajdz(przypisani(),cel.szkic.z)
+          wymagaj(z===oryginal || z.wersja===cel.szkic.wersjaZ,409)
+          cel.zlecenia=przed.map((typ,i)=>typ===cel.szkic.plan[i]?(cel.zlecenia?.[i]??0):cel.wersja+1)
+          cel.plan=cel.szkic.plan.slice()
+        }
+        cel.historia.push({typ,wersja:cel.wersja,autor:s.konto,kiedy:zegar(),
+          przed,propozycja:cel.szkic.plan.slice()})
+        cel.szkic=null
+      }
+      cel.wersja++
+      utrwal(new Map([[oryginal,cel]]))
+      Object.assign(oryginal,cel)
+      audyt()
+      return true
+    }
+    const lokalne=x=>przydzial.miejsca.includes(x.miejsce)
+    const sprzet=o.sprzet.filter(lokalne)
+    const zajecia=o.zajecia.filter(lokalne)
+    const klient=o.klienci.filter(lokalne)
+    const obsluga=zdolnosci[s.rola].includes('rezerwuj')
+    if(typ==='cyklGrafiku'||typ==='odwolajTermin'){
+      const czas=zegar()
+      const zmiana=przygotujGrafik(o,typ,q,czas,przydzial.miejsca)
+      if(!zmiana)return {dodano:0}
+      const wpis={org:o.id,typ,czas,q:structuredClone(q),...(zmiana.zapis?{wzor:zmiana.zapis}:{})}
+      utrwal(new Map(),odwolane,[...wizyty,wpis])
+      wizyty.push(wpis)
+      zmiana.zastosuj()
+      audyt()
+      return {dodano:zmiana.dodano}
+    }
+    if(typ==='studio') return structuredClone({zajecia:obsluga?zajecia.map(({cykle,klucz,...z})=>({...z,...(z.data?{dzis:warszawa.format(zegar())}:{}),cykle:Object.fromEntries(cykle??[])})):[],klienci:obsluga?klient:[],sprzet,
+      obsluga,
+      stanowiska:obsluga?(o.stanowiska??[]).filter(lokalne).map(w=>({...w,wolne:wolne(o,w.id)})):[],
+      miejsca:o.miejsca.filter(m=>przydzial.miejsca.includes(m.id)),pakiet:p.nazwa,
+      personalizacja:p.moduly.includes('marka'),marka:o.marka,wersja:o.wersja,
+      trwale:!!bazaSerii,
+      wstrzymane:s.rola==='wlasciciel'?[...odwolane.values()].filter(x=>x.org===o.id).map(x=>x.konto):[],
+      czlonkowie:s.rola==='wlasciciel'?konta.filter(k=>k.id!==s.konto&&k.role.some(r=>r.org===o.id)).map(k=>k.id):[]})
+    if(typ==='przywrocDemo'){
+      wymagaj(Object.keys(q).length===1&&typeof q.konto==='string',400)
+      const klucz=JSON.stringify([o.id,q.konto])
+      wymagaj(odwolane.has(klucz))
+      const k=znajdz(poKoncie,q.konto)
+      const role=znajdz(wzorce,k.id).role.filter(r=>r.org===o.id)
+      wymagaj(role.length&&!k.role.some(r=>r.org===o.id))
+      const kopia=new Map(odwolane)
+      kopia.delete(klucz)
+      utrwal(new Map(),kopia)
+      odwolane.delete(klucz)
+      k.role.push(...structuredClone(role))
+      audyt()
+      return true
+    }
+    if(typ==='odwolaj'){
+      wymagaj(q.konto!==s.konto)
+      const k=znajdz(poKoncie,q.konto)
+      wymagaj(k.role.some(r=>r.org===o.id))
+      wymagaj(!k.role.some(r=>r.org===o.id&&r.rola==='wlasciciel'))
+      const klucz=JSON.stringify([o.id,k.id])
+      const odmowa={org:o.id,konto:k.id}
+      const kopia=new Map(odwolane).set(klucz,odmowa)
+      zgody(o,o.osoby.filter(a=>a.id===k.id||a.trener===k.id),false,kopia)
+      odwolane.set(klucz,odmowa)
+      k.role=k.role.filter(r=>r.org!==o.id)
+      for(const [klucz,x] of sesje) if(x.org===o.id&&x.konto===k.id) zamknij(klucz)
+    }else if(typ==='branding'){
+      wymagaj(p.moduly.includes('marka'))
+      wymagaj(q.wersja===o.wersja,409)
+      wymagaj(/^#[a-f0-9]{6}$/i.test(q.kolor)&&typeof q.kolor==='string'&&
+        typeof q.powitanie==='string'&&/^[\p{L}0-9 .,!?]{1,60}$/u.test(q.powitanie),400)
+      o.marka.kolor=q.kolor
+      o.marka.powitanie=q.powitanie
+      o.wersja++
+    }else if(typ==='paruj'||typ==='uniewaznij'){
+      const d=znajdz(sprzet,q.id)
+      d.generacja++
+      d.online=false
+      for(const [kod,x] of pary) if(x.do<=zegar()||(x.org===o.id&&x.sprzet===d.id)) pary.delete(kod)
+      if(typ==='paruj'){
+        const kod=identyfikator()
+        pary.set(kod,{id,org:o.id,sprzet:d.id,do:zegar()+60000,generacja:d.generacja})
+        audyt()
+        return {kod}
+      }
+    }else if(['rezerwuj','zwolnij','obecnosc','rozpocznij','zakoncz'].includes(typ)){
+      wymagaj(Object.keys(q).every(pole=>['klient','zajecia','cykl'].includes(pole)||(typ==='rozpocznij'&&pole==='stanowisko')),400)
+      const k=znajdz(klient,q.klient)
+      const z=znajdz(zajecia,q.zajecia)
+      zapiszWizyte(o,k,z,typ,q)
+    }else if(typ==='rozlicz'){
+      return {symulacja:true,pakiet:p.nazwa,wykorzystanie:zuzycie(o),limity:structuredClone(p.limity)}
+    }else wymagaj(false)
+    audyt()
+    return true
+  }
+  function polacz(kod){
+    const x=pary.get(kod)
+    pary.delete(kod)
+    wymagaj(x&&x.do>zegar())
+    const {o,przydzial}=dostep(sesje.get(x.id))
+    const d=znajdz(o.sprzet,x.sprzet)
+    wymagaj(x.org===o.id&&przydzial.miejsca.includes(d.miejsce)&&x.generacja===d.generacja)
+    d.online=true
+    return {symulacja:true,typ:d.typ,sterowanie:false}
+  }
+  function kontekst(id){
+    const s=sesje.get(id)
+    const {o}=dostep(s)
+    return {wygasa:s.do,rewizja:s.rewizja,rola:s.rola,org:s.org,konto:s.konto,nazwa:o?.nazwa??'Panel operatora',
+      marka:structuredClone(o?.marka),role:znajdz(poKoncie,s.konto).role.map(({org,rola})=>({
+        org,rola,nazwa:org==='platforma'?'Platforma':znajdz(poOrganizacji,org).nazwa
+      }))}
+  }
+  function dostepne(){
+    bazaSerii?.aktualna()
+    return konta.filter(k=>k.role.length).map(k=>({id:k.id,org:k.role[0].org,rola:k.role[0].rola}))
+  }
+  // Klucze służą wyłącznie lokalnemu filtrowaniu dobrowolnie udostępnionych serii.
+  function potwierdzone(id){
+    const s=sesje.get(id)
+    const {o}=dostep(s)
+    wymagaj(s.rola==='zawodnik')
+    const widoczne=new Set()
+    for(const a of o.osoby){
+      const zakres=zakresy.get(o.id+'/'+a.id)
+      if(!zakres||!poKoncie.get(a.id)?.role.some(r=>r.org===o.id&&r.rola==='zawodnik'))continue
+      const stan=trening.stan(zakres,a,zegar())
+      stan.serie.forEach((n,i)=>{
+        if(n===16&&a.plan[i]==='Mobilność')widoczne.add('seria-'+stan.tydzien+'-'+i+'-'+stan.zlecenia[i]+'|'+a.id)
+      })
+    }
+    return widoczne
+  }
+  // Wątek prywatny wymaga dwóch aktywnych ról, także gdy czyta zawodnik.
+  function rozmowa(id,konto){
+    const s=sesje.get(id)
+    const {o,p}=dostep(s)
+    wymagaj(s.rola==='trener'||(s.rola==='zawodnik'&&s.konto===konto))
+    const a=znajdz(poOsobie.get(o.id),konto)
+    if(s.rola==='trener')wymagaj(a.trener===s.konto)
+    const ma=(k,rola)=>poKoncie.get(k)?.role.some(r=>r.org===o.id&&r.rola===rola)
+    if(!a.zgoda||!p.moduly.includes('coach')||!ma(a.id,'zawodnik')||!ma(a.trener,'trener'))return null
+    return a.trener
+  }
+  // Zakres odczytu jest ustalany wyłącznie w usłudze, nigdy z treści żądania.
+  function odbiorcaOceny(id,konto){
+    const trener=rozmowa(id,konto)
+    if(!trener)return null
+    const a=znajdz(poOsobie.get(sesje.get(id).org),konto)
+    return JSON.stringify([trener,a.okresZgody??0])
+  }
+  function zmienionoOcene(id){
+    const s=sesje.get(id)
+    if(s?.rola!=='zawodnik')return
+    const trener=poOsobie.get(s.org)?.get(s.konto)?.trener
+    if(trener)odswiezRelacje(s.org,trener,undefined)
+  }
+  // Nazwę zwracamy tylko aktualnemu trenerowi po sprawdzeniu relacji.
+  function nazwaPodopiecznego(id,konto){
+    const s=sesje.get(id)
+    wymagaj(s?.rola==='trener'&&rozmowa(id,konto)===s.konto,403)
+    return znajdz(poOsobie.get(s.org),konto).nazwa
+  }
+  // Wyłącznie po udanym odczycie lub zapisie odcinka. Brak wejścia z API ról.
+  function odcinekWKarcie(id,wycofano){
+    const autor=sesje.get(id)
+    if(autor?.rola!=='wlasciciel')return
+    autor.podcast=true
+    if(!wycofano)return
+    for(const s of sesje.values()){
+      if(s!==autor&&s.podcast&&s.org===autor.org&&s.konto===autor.konto&&s.rola==='wlasciciel'){
+        s.rewizja++
+        s.podcast=false
+      }
+    }
+  }
+  // Convergence: przyjęcie bieżącej tożsamości bez restartu. Konta, role, organizacje, osoby,
+  // przypisany trener i flaga zgody przychodzą z zewnątrz. Plan, zlecenia i historia zostają w One.
+  // Kto odchodzi, zostawia uśpiony zapis profilu. Kto wraca, dostaje go z powrotem.
+  function przyjmij(nowe){
+    wymagaj(zewnetrzna&&nowe?.tozsamosc===true&&Array.isArray(nowe.konta)&&Array.isArray(nowe.organizacje),503)
+    uzgodnijUspione()
+    const n=structuredClone(nowe)
+    const numery=numeryProfili(n.zakresy)
+    for(const [klucz,nr] of zakresy)wymagaj(!numery.has(klucz)||numery.get(klucz)===nr,503)
+    for(const [klucz,nr] of numery)zakresy.set(klucz,nr)
+    wymagaj(new Set(zakresy.values()).size===zakresy.size,503)
+    wymagaj(n.organizacje.every(o=>katalog.some(x=>x.id===o.pakiet))&&organizacje.every(o=>n.organizacje.some(x=>x.id===o.id)),503)
+    indeks(n.konta)
+    indeks(n.organizacje)
+    for(const k of n.konta){
+      const jest=poKoncie.get(k.id)
+      if(jest)jest.role=k.role
+      else{konta.push(k);poKoncie.set(k.id,k)}
+    }
+    for(const k of konta)if(!n.konta.some(x=>x.id===k.id))k.role=[]
+    const flagi=[],planowe=[]
+    for(const no of n.organizacje){
+      const przychodzace=no.osoby,klienci=no.klienci
+      let o=poOrganizacji.get(no.id)
+      if(!o){
+        o=no
+        o.osoby=[]
+        o.klienci=[]
+        organizacje.push(o)
+        poOrganizacji.set(o.id,o)
+      }
+      o.nazwa=no.nazwa
+      o.pakiet=no.pakiet
+      const stare=indeks(o.osoby),lista=[]
+      for(const na of przychodzace){
+        let a=stare.get(na.id)
+        if(!a){
+          a=na
+          const zakres=zakresy.get(o.id+'/'+a.id),w=uspione.get(zakres)
+          if(w){
+            odtworzProfil(a,w)
+            uspione.delete(zakres)
+          }
+        }else{
+          const {trener,okresy}=a
+          a.nazwa=na.nazwa
+          if(a.trener!==na.trener){
+            odswiezRelacje(o.id,a.trener,a.id)
+            a.trener=na.trener
+            if(a.szkic&&a.szkic.autor!==a.trener)a.szkic=null
+          }
+          if(trener!==a.trener||okresy?.plan!==na.okresy?.plan)planowe.push([o,a])
+          // Zmiana flagi sama zaczyna nowy okres. Numer zapisuje się razem z nią, w tym samym COMMIT.
+          if(a.zgoda!==na.zgoda)flagi.push([o,a,na])
+          else{
+            a.okresy=na.okresy
+            if(okresy?.treningi!==a.okresy?.treningi){
+              nowyOkres(a)
+              odswiezRelacje(o.id,a.trener,a.id)
+            }
+          }
+        }
+        lista.push(a)
+      }
+      for(const a of o.osoby){
+        if(lista.includes(a))continue
+        const zakres=zakresy.get(o.id+'/'+a.id)
+        if(zakres)uspione.set(zakres,zapisProfilu(zakres,{...a,zgoda:false,szkic:null}))
+        odswiezRelacje(o.id,a.trener,a.id)
+        for(const [klucz,x] of sesje)if(x.org===o.id&&x.konto===a.id&&x.rola==='zawodnik')zamknij(klucz)
+      }
+      o.osoby=lista
+      // Kto wraca, ma tyle wejść, ile wynika z historii wizyt. Tak samo liczy je start serwera.
+      const zHistorii=k=>({...k,wejscia:k.wejscia-wizyty.filter(w=>w.org===o.id&&w.klient===k.id&&w.typ==='obecnosc').length})
+      o.klienci=lista.map(a=>o.klienci.find(k=>k.id===a.id)??zHistorii(klienci.find(k=>k.id===a.id)))
+      for(const k of o.klienci)k.nazwa=lista.find(a=>a.id===k.id).nazwa
+      poOsobie.set(o.id,indeks(lista))
+    }
+    profile.length=0
+    for(const o of organizacje)for(const a of o.osoby){
+      const zakres=zakresy.get(o.id+'/'+a.id)
+      if(zakres)profile.push({zakres,a})
+    }
+    utrwal(new Map())
+    organizacje.forEach(zwolnijMiejsca)
+    for(const [o,a,na] of flagi){
+      a.okresy=na.okresy
+      zgody(o,[a],na.zgoda,odwolane)
+    }
+    // Zmiana zgody na sam plan nie zmienia flagi, ale zamyka szkic tej osoby i szkice z jej planu.
+    for(const [o,a] of planowe){
+      const zmiany=new Map(o.osoby.filter(b=>b.szkic&&(b===a||b.szkic.z===a.id)).map(b=>[b,{szkic:null,wersja:b.wersja+1}]))
+      if(!zmiany.size)continue
+      utrwal(zmiany)
+      for(const [b,zmiana] of zmiany){
+        Object.assign(b,zmiana)
+        odswiezRelacje(o.id,b.trener,b.id)
+      }
+    }
+  }
+  // Usunięte konto: numer osoby znika z pamięci i z migawki. Liczby zajęć zostają pod losowym znakiem,
+  // którego nic nie wiąże z osobą. Kto ma jeszcze rolę, nie może zostać zapomniany.
+  function zapomnij(konto){
+    wymagaj(zewnetrzna&&typeof konto==='string'&&!organizacje.some(o=>o.osoby.some(a=>a.id===konto))&&!poKoncie.get(konto)?.role.length,409)
+    uzgodnijUspione()
+    const znaki=new Map(),znak=org=>{if(!znaki.has(org))znaki.set(org,'byly-'+crypto.randomUUID());return znaki.get(org)}
+    const historia=wizyty.map(w=>w.klient===konto?{...w,klient:znak(w.org)}:w)
+    const odmowy=new Map([...odwolane].filter(([,x])=>x.konto!==konto))
+    const dawne=[...zakresy].filter(([k])=>k.endsWith('/'+konto)).map(([k,nr])=>[k,nr,uspione.get(nr)])
+    for(const [,nr] of dawne)uspione.delete(nr)
+    try{utrwal(new Map(),odmowy,historia)}
+    catch(e){
+      for(const [,nr,w] of dawne)if(w)uspione.set(nr,w)
+      throw e
+    }
+    sprawdzPoUsunieciu=Boolean(bazaSerii)
+    wizyty.splice(0,wizyty.length,...historia)
+    for(const k of [...odwolane.keys()])if(!odmowy.has(k))odwolane.delete(k)
+    for(const [k] of dawne)zakresy.delete(k)
+    for(const o of organizacje)for(const z of o.zajecia){
+      const inny=id=>id===konto?znak(o.id):id
+      z.lista=z.lista.map(inny)
+      z.obecni=z.obecni.map(inny)
+      if(z.kolejka)z.kolejka=z.kolejka.map(inny)
+      if(z.cykle)z.cykle=new Map([...z.cykle].map(([id,n])=>[inny(id),n]))
+      for(const w of z.sesje??[])w.klient=inny(w.klient)
+    }
+    for(const [id,x] of [...sesje])if(x.konto===konto)zamknij(id)
+    const i=konta.findIndex(k=>k.id===konto)
+    if(i>=0)konta.splice(i,1)
+    poKoncie.delete(konto)
+  }
+  return {zapomnij,przyjmij,wynikiPojedynku,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,rozmowa}
+}

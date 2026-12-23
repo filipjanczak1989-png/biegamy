@@ -1,0 +1,196 @@
+export const petla=800
+export const tryby=['przygoda','trening','dzieci','rower']
+export const profile={Low:[.68,0,350],Medium:[1,512,600],High:[1.25,1024,900],Ultra:[1.75,2048,1300]}
+const ogranicz=(x,a,b)=>Math.max(a,Math.min(x,b))
+export function naped(typ,kadencja){
+  if(!Number.isFinite(kadencja)||kadencja<0||kadencja>220) throw RangeError('Sprawdź kadencję.')
+  if(typ==='rower') return {ms:kadencja*.077,wat:Math.round(kadencja**2*.021)}
+  if(typ==='bieg') return {ms:kadencja/60*1.25,wat:null}
+  throw RangeError('Nieznane źródło.')
+}
+// Odcinki liczone w metrach wirtualnych. Każda przeszkoda ma boczne obejście.
+export function obiekt(i,tryb,bezSkokow){
+  const rodzaje=['moneta','moneta','skok','moneta','unik','moneta','przysiad','brama']
+  const j=i%8
+  let typ=rodzaje[j]
+  if(typ==='skok' && (bezSkokow||tryb==='dzieci')) typ='unik'
+  if((tryb==='trening'||tryb==='rower') && typ!=='brama') typ='moneta'
+  return {typ,tor:[0,0,0,1,1,-1,-1,0][j],m:25*(i+1),i}
+}
+export function gra(tryb='przygoda',bezSkokow=false){
+  if(!tryby.includes(tryb)) throw RangeError()
+  const s={tryb,m:0,t:0,tor:0,x:0,wynik:0,monety:0,bramy:0,ominiete:0,
+    skok:0,nisko:0,v:0,stan:'gotowy',ruch:0}
+  const naTrasie=i=>obiekt(i,tryb,bezSkokow)
+  function akcja(a){
+    if(s.stan==='koniec') return
+    if(a==='stop'||a==='pauza'){
+      s.stan=a==='stop'?'koniec':'pauza'
+      s.v=s.skok=s.nisko=0
+      return
+    }
+    if(a==='start'){s.stan='gra';return}
+    if(s.stan!=='gra') return
+    if(a==='lewo'||a==='prawo') s.tor=ogranicz(s.tor+(a==='lewo'?-1:1),-1,1)
+    if(tryb==='rower') return
+    if(a==='skok'&&!s.skok&&!s.nisko&&!bezSkokow&&tryb!=='dzieci') s.skok=.92
+    if(a==='przysiad'&&!s.skok) s.nisko=1.25
+  }
+  function krok(dt,v){
+    if(s.stan!=='gra') return
+    if(!Number.isFinite(dt)||dt<0||dt>.5||!Number.isFinite(v)||v<0||v>18){
+      akcja('pauza')
+      return 'przerwa'
+    }
+    s.v=Math.min(v,tryb==='dzieci'?2.4:18)
+    const i=Math.floor(s.m/25)
+    const cel=naTrasie(i)
+    const zdarzenie=s.v>0 && s.m+s.v*dt>=cel.m
+    // Wirtualny odcinek kończy się na linii mety także przy nieregularnym odświeżaniu.
+    const meta=zdarzenie&&cel.m===petla
+    if(meta)dt=(petla-s.m)/s.v
+    const doCelu=zdarzenie?(cel.m-s.m)/s.v:dt
+    const pozycja=t=>s.tor+(s.x-s.tor)*Math.exp(-10*t)
+    let wynik
+    if(zdarzenie){
+      const blisko=Math.abs(pozycja(doCelu)-cel.tor)<.6
+      const skok=s.skok-doCelu
+      if(cel.typ==='brama'){
+        s.bramy++
+        s.wynik+=50
+        wynik='brama'
+      }else if(cel.typ==='moneta'){
+        if(blisko){s.monety++;s.wynik+=10;wynik='moneta'}
+      }else if(!blisko||(cel.typ==='skok'&&skok>.12&&skok<.8)||(cel.typ==='przysiad'&&s.nisko>doCelu)){
+        s.wynik+=25
+        wynik='sukces'
+      }else{
+        s.ominiete++
+        wynik='omin'
+      }
+    }
+    s.t+=dt
+    s.x=pozycja(dt)
+    s.skok=Math.max(0,s.skok-dt)
+    s.nisko=Math.max(0,s.nisko-dt)
+    s.m+=dt*s.v
+    s.ruch+=dt*(tryb==='rower'?s.v/.077/60:Math.min(1.7,s.v/2.5))*Math.PI*2
+    if(meta||s.m>=petla){s.m=petla;akcja('stop')}
+    return wynik
+  }
+  return {s,krok,akcja,naTrasie}
+}
+// Adapter przyjmuje wyłącznie chwilowe cechy ruchu z lokalnego źródła.
+// Kalibracja neutralnej pozycji, potem zbocza gestów i limit wieku.
+export function ruch(){
+  let ostatni=-Infinity, baza=0, n=0, poprzedni='stoj', kandydat='',od=0
+  function reset(){
+    baza=n=0
+    poprzedni='stoj'
+    kandydat=''
+    return {stan:'utrata',ms:0}
+  }
+  function odczyt(p,teraz){
+    if(!p||![teraz,p.t,p.jakosc,p.x,p.kadencja].every(Number.isFinite)||
+       p.t<=ostatni||p.t>teraz||teraz-p.t>250||p.osoby!==1||
+       p.jakosc<.85||p.jakosc>1||Math.abs(p.x)>1||p.kadencja<0||p.kadencja>220||
+       !['stoj','bieg','skipA','skipC','przysiad','skok','wykrok','rownowaga'].includes(p.gest)) return reset()
+    if(p.t-ostatni>250) reset()
+    ostatni=p.t
+    if(n<15){
+      if(p.gest!=='stoj'||p.kadencja!==0||(n&&Math.abs(p.x-baza/n)>.06)) return reset()
+      baza+=p.x
+      n++
+      return {stan:'kalibracja',ms:0}
+    }
+    const dx=p.x-baza/n
+    const a=dx<-.18?'lewo':dx>.18?'prawo':p.gest
+    if(kandydat!==a){kandydat=a;od=p.t}
+    let gest=null
+    if(p.t-od>=90 && poprzedni!==a){poprzedni=a;gest=a}
+    const ms=['bieg','skipA','skipC'].includes(p.gest)?naped('bieg',p.kadencja).ms:0
+    return {stan:'gra',ms,gest}
+  }
+  return {odczyt,reset,sprawdz:t=>!Number.isFinite(t)||t-ostatni>250?reset():null}
+}
+
+// Jeden znacznik po rysowaniu. Bez synchronicznego oczekiwania na GPU.
+// Przy zajętym GPU pomijamy żądanie animacji, nie przesuwamy zegara gry.
+export function kolejkaObrazu(gl){
+  let znacznik=null
+  function zwolnij(){
+    if(znacznik!==null&&!gl.isContextLost())gl.deleteSync(znacznik)
+    znacznik=null
+  }
+  function wyslano(){
+    zwolnij()
+    if(!gl.isContextLost())znacznik=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0)
+  }
+  function gotowa(){
+    if(gl.isContextLost()){
+      znacznik=null
+      return false
+    }
+    if(znacznik===null)return true
+    const stan=gl.clientWaitSync(znacznik,0,0)
+    if(stan===gl.TIMEOUT_EXPIRED)return false
+    zwolnij()
+    return stan===gl.ALREADY_SIGNALED||stan===gl.CONDITION_SATISFIED
+  }
+  return {wyslano,gotowa,zwolnij}
+}
+
+// Każde wznowienie ma własny callback. Stara klatka nie może wznowić gry.
+export function petlaKlatek(rysuj,zamow=f=>requestAnimationFrame(f),anuluj=id=>cancelAnimationFrame(id)){
+  let aktywna=null,id=null
+  function start(){
+    if(aktywna)return
+    function krok(t){
+      if(aktywna!==krok)return
+      id=null
+      rysuj(t)
+      if(aktywna===krok)id=zamow(krok)
+    }
+    aktywna=krok
+    id=zamow(krok)
+  }
+  function stop(){
+    aktywna=null
+    if(id!==null)anuluj(id)
+    id=null
+  }
+  return {start,stop}
+}
+
+// Zegar RAF i wejście do callbacku mają wspólne źródło czasu, ale mogą się różnić.
+// Logika i render dotyczą poprzedniej narysowanej klatki. Nie mierzą czasu GPU.
+export function sladKlatek(){
+  const slad=[]
+  let raf=null,wejscie=null,wzorzec=null
+  function wznow(){raf=wejscie=wzorzec=null}
+  function krok(t,teraz,ostatni,pominiete,logika,render,m){
+    const dt=ostatni?t-ostatni:0
+    if(raf!==null&&(t-raf>150||teraz-wejscie>150||dt>500)){
+      // Wzorzec zegarów podczas pauzy. Bez wnioskowania o sterowniku lub GPU.
+      if(dt>500){
+        wzorzec=pominiete>0&&t-raf<=150&&teraz-wejscie<=150?'pominięcia renderera':
+          t-raf>500&&wejscie-raf>500&&teraz-wejscie<=150?'opóźnione wejście poprzedniej klatki':
+          teraz-wejscie>500?'przerwa między wywołaniami':'mieszany'
+      }
+      if(slad.length===5)slad.shift()
+      slad.push({m:Math.floor(m),raf:t-raf,krok:dt,realnie:teraz-wejscie,
+        zwloka:teraz-t,pominiete,logika,render})
+    }
+    raf=t
+    wejscie=teraz
+  }
+  return {krok,wznow,wzorzec:()=>wzorzec,odczyt:()=>slad.slice()}
+}
+
+// RAF może zwrócić czas sprzed synchronicznego przygotowania sceny.
+// Symulacja rusza od pierwszego wejścia po starcie lub wznowieniu.
+// Potem liczymy cały odstęp od ostatniego kroku, także po pominięciu renderu.
+export function czasKlatki(t,teraz,ostatni){
+  const baza=ostatni||Math.max(t,teraz)
+  return {baza,dt:Math.max(0,t-baza)/1000}
+}

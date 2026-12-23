@@ -1,0 +1,34 @@
+[data-lokalnie] main{max-width:680px;padding-bottom:calc(106px + env(safe-area-inset-bottom))}
+[data-lokalnie] header{padding:9px 5%;gap:10px}
+[data-lokalnie] header svg{width:102px}
+[data-lokalnie] header span{margin-left:auto}
+[data-lokalnie] small{letter-spacing:.07em;color:#ffab80}
+[data-lokalnie] h1{margin:8px 0 16px}
+[data-lokalnie] h2{margin:14px 0 6px;font-size:1.28rem}
+[data-lokalnie] p{margin:6px 0 12px;color:#ceced7}
+[data-lokalnie] .glowny{width:100%;min-height:54px}
+.dol{position:fixed;inset:auto 0 0;background:#111116;border-top:1px solid #303036;display:grid;grid-template-columns:repeat(4,1fr);gap:0;z-index:3;padding:0 max(2%,(100vw - 680px)/2) env(safe-area-inset-bottom)}
+.dol button{background:none;border:0;border-radius:0;border-top:3px solid transparent;padding:8px 0;min-height:60px;font-size:clamp(.8rem,3.8vw,1rem);color:#c6c6d0}
+.dol [aria-current]{color:#ff915a;border-color:#e8561e}
+.dzis{display:grid;grid-template-columns:1.6fr 1fr;align-items:center;padding:0 12px 0 20px;background:linear-gradient(112deg,#30201c,#181820);border-radius:20px;overflow:hidden}
+[data-lokalnie] .dzis h2{font-size:clamp(1.35rem,6vw,2rem);line-height:1.1;margin:8px 0}
+[data-lokalnie] .dzis p{font-size:.9rem}
+.zapis{border-top:1px solid #343438;margin:20px 0 0;padding-top:14px}
+.zapis progress{margin:8px 0;width:100%;height:12px;accent-color:#e8561e}
+#scena{position:relative;aspect-ratio:760/960;overflow:hidden;width:100%;max-width:164px;margin:auto}
+#scena svg{width:100%;height:100%;position:absolute;inset:0}
+#podpis{display:none}
+[data-lokalnie] .prowadzenie #scena{width:86px}
+[data-lokalnie] .prowadzenie button{min-height:48px}
+@media(prefers-reduced-motion:reduce){#scena *{animation:none!important;transition:none!important}}
+[data-lokalnie] main.modul{padding:10px 0 25px;width:90%}
+[data-lokalnie] .prowadzenie{margin:12px auto;font-size:1rem}
+[data-lokalnie] .prowadzenie h1{font-size:1.55rem;margin:6px 0}
+[data-lokalnie] .prowadzenie .wiersz{gap:8px;margin:12px 0}
+[data-lokalnie] .prowadzenie .licznik{font-size:2.4rem;line-height:1.25}
+.instrukcja{display:grid;grid-template-columns:1fr 2fr;background:#1a1a21;border-radius:20px;margin:10px auto}
+.instrukcja>div>svg{width:100%;height:100%;max-height:150px;display:block}
+
+[data-lokalnie] .zapis small{text-transform:none;letter-spacing:normal}
+
+[data-lokalnie] .zapis [aria-live]{scroll-margin-bottom:100px}
