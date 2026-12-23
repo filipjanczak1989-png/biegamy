@@ -45,6 +45,8 @@ test('ten sam trening: ta sama zasada w obie strony, a sam dzień i dystans nigd
   // Godzina wpisana z pamięci w One.
   wObie(z(U,5000,1500),z(U+40*MIN,5000,1500,{start:'podany'}),'moze','pomyłka o kwadrans')
   wObie(z(U,5000,1500),z(U+3*H,5000,1500,{start:'podany'}),'inny','podana godzina wyraźnie inna')
+  wObie(z(Date.parse('2026-12-20T23:20:00Z'),8000,2700,{start:'podany'}),reka(Date.parse('2026-12-20T17:00:00Z'),8000,null),'moze','podana godzina tuż po północy, a w starej aplikacji jeszcze poprzedni dzień')
+  wObie(z(Date.parse('2026-12-21T00:20:00Z'),8000,2700,{start:'podany'}),reka(Date.parse('2026-12-20T17:00:00Z'),8000,null),'inny','ponad godzinę po północy to już ten dzień')
   wObie(z(U,5000,1500,{start:'podany'}),z(U+40*MIN,5000,1500,{start:'podany'}),'inny','dwa starty podane przez tę samą osobę')
   wObie(z(U,5000,1500),z(U,5000,1500,{start:'podany'}),'moze','godzina z pamięci nie jest dowodem, nawet gdy wszystko się zgadza')
   wObie(z(U,5000,1500,{start:'podany'}),z(U+10*MIN,8000,2500,{start:'podany'}),'moze','podane godziny zachodzą na siebie')

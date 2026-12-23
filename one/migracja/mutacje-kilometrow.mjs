@@ -24,6 +24,7 @@ const lista=[
   [zasada,"if(x!==y&&podobnyDystans(a,b)&&","if(podobnyDystans(a,b)&&",S],
   [zasada,"-Math.min(koniec(a),koniec(b))<=H)","-Math.min(koniec(a),koniec(b))<=4*H)",S],
   [zasada,"Math.min(zapas,2*MIN)","0",S],
+  [zasada,"start(w)==='podany'?zapas:","",S],
   [zasada,"dni(b,H)","dni(b)",S],
   [zasada,"[...dni(a,H)]","[...dni(a)]",S],
   [zasada,"t=Math.min(t+DOBA/2,do_)","t=do_",S],
