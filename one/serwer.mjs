@@ -181,7 +181,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       if(req.url==='/v1/foto'&&(typ!=='heritage'||q?.typ!=='dodajFoto'))return res.writeHead(400).end('{}')
       if(typ==='obserwuj')return obserwuj(sesja,rewizja,res,karta)
       // Wysłany przed cofnięciem dostęp nie odżywa po kolejnej zgodzie.
-      if(['zapiszGpx','czekaj','nieCzekaj','rejestrFit','importFit','sygnaly','otworzUwage','uwagaBiegu','ocenaBiegu','pomiar','pomiary','odcinek','treningWizyty','grupaBiegow','kopiujBiegi','cofnijKopie','historiaBiegow','odczytBiegow','decyzjaBiegu','zlecBieg','zapiszMnie','wypiszMnie','ocenaSerii','sezon','raportSerii','raportBiegu','koryguj','heritage','podgladFit','rozstrzygnijFit','decyzjePlanu','historiaSerii','komentuj','wiadomosc','przeczytano','skrzynka','powiadomienia'].includes(typ)||(typ==='zgoda'&&q.tak===true)){
+      if(['zapiszReczny','zapiszGpx','czekaj','nieCzekaj','rejestrFit','importFit','sygnaly','otworzUwage','uwagaBiegu','ocenaBiegu','pomiar','pomiary','odcinek','treningWizyty','grupaBiegow','kopiujBiegi','cofnijKopie','historiaBiegow','odczytBiegow','decyzjaBiegu','zlecBieg','zapiszMnie','wypiszMnie','ocenaSerii','sezon','raportSerii','raportBiegu','koryguj','heritage','podgladFit','rozstrzygnijFit','decyzjePlanu','historiaSerii','komentuj','wiadomosc','przeczytano','skrzynka','powiadomienia'].includes(typ)||(typ==='zgoda'&&q.tak===true)){
         if(p.kontekst(sesja).rewizja!==rewizja)return res.writeHead(409).end('{}')
       }
       let wynik
@@ -253,12 +253,21 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         p.wykonaj(sesja,'wlasne')
         wynik={wyzwania,celKm:12500,wynik:null}
       }
+      else if(typ==='historiaBiegow'&&q.kalendarz===true){
+        if(p.kontekst(sesja).rola!=='trener'||Object.keys(q).sort().join()!=='cel,kalendarz')return res.writeHead(403).end('{}')
+        const podopieczny=p.wykonaj(sesja,'decyzjePlanu',{cel:q.cel}).nazwa
+        wynik={podopieczny,biegi:uslugi.terminy.czytaj(p,sesja,q.cel)}
+      }
       else if(typ==='historiaBiegow')wynik=uslugi.terminy.historiaBiegow(p,sesja,q)
       else if(typ==='odczytBiegow')wynik=uslugi.terminy.odczytano(p,sesja,q)
       else if(typ==='decyzjaBiegu')wynik=uslugi.terminy.decyzjaBiegu(p,sesja,q)
       else if(typ==='grupaBiegow')wynik=uslugi.terminy.grupa(p,sesja,q)
       else if(typ==='kopiujBiegi')wynik=uslugi.terminy.kopiuj(p,sesja,q)
       else if(typ==='cofnijKopie')wynik=uslugi.terminy.cofnij(p,sesja,q)
+      else if(typ==='zapiszReczny'){
+        if(!tozsamosc)return res.writeHead(403).end('{}')
+        wynik=uslugi.importy.reczny(p,sesja,q)
+      }
       else if(typ==='zapiszGpx'){
         if(!tozsamosc||typeof portFit?.prawo!=='function')return res.writeHead(403).end('{}')
         portFit.prawo(sesja)
@@ -335,7 +344,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       }else wynik=p.wykonaj(sesja,typ,q)
       // Każda zmiana dziennika One unieważnia zapisane sygnały sportowe. Dotyczy też decyzji FIT, celu tygodnia
       // i wycofania przypisania, które cofa wpis w tej samej transakcji.
-      if(heritage&&(['zapiszGpx','celTygodnia','importuj','rozstrzygnij','koryguj','rozstrzygnijFit','importFit'].includes(typ)||typ==='heritage'&&q.typ==='zatwierdzImport'))heritage.uniewaznij(p.kontekst(sesja))
+      if(heritage&&(['zapiszGpx','celTygodnia','importuj','rozstrzygnij','koryguj','rozstrzygnijFit','importFit','zapiszReczny'].includes(typ)||typ==='heritage'&&q.typ==='zatwierdzImport'))heritage.uniewaznij(p.kontekst(sesja))
       res.end(JSON.stringify(wynik))
     }catch(e){res.writeHead(e.kod??400).end(JSON.stringify(e.kolizje?{kolizje:e.kolizje}:{}))}
     finally{for(const [id,karty] of czuwanie)sprawdz(id,karty)}

@@ -6,7 +6,21 @@ const biegi=[...new Set([...biblioteka.filter(x=>!['Mobilność','Odpoczynek'].i
 function wymagaj(ok,kod=400){
   if(!ok)throw Object.assign(Error('Sprawdź termin i wersję planu.'),{kod})
 }
+const inne=['Trening siłowy','Rower','Regeneracja','Dzień wolny']
+const pozabiegowy=w=>inne.includes(w.typ)
 function sprawdz(q){
+  wymagaj(q&&typeof q==='object')
+  if(Object.hasOwn(q,'opis')){
+    wymagaj(typeof q.opis==='string'&&q.opis.length<=600&&q.opis.trim()===q.opis&&!/[\u0000-\u0009\u000b-\u001f\u007f]/u.test(q.opis))
+    const {opis,...reszta}=q
+    q=reszta
+  }
+  if(pozabiegowy(q)){
+    wymagaj(q.metry===null&&!Object.hasOwn(q,'odcinki'))
+    wymagaj(q.typ==='Dzień wolny'?q.minuty===null:Number.isSafeInteger(q.minuty)&&q.minuty>0&&q.minuty<=1440)
+    const {minuty,...reszta}=q
+    q=reszta
+  }
   wymagaj(q&&['cel,data,id,metry,typ,wersja','cel,data,id,metry,odcinki,typ,wersja'].includes(Object.keys(q).sort().join(',')))
   wymagaj(typeof q.cel==='string'&&q.cel.length>0)
   wymagaj(Number.isSafeInteger(q.wersja)&&q.wersja>=0)
@@ -15,6 +29,7 @@ function sprawdz(q){
   const czas=Date.parse(q.data+'T12:00Z')
   wymagaj(Number.isFinite(czas)&&new Date(czas).toISOString().slice(0,10)===q.data)
   if(Object.hasOwn(q,'odcinki'))wymagaj(rozpisz(q.odcinki).metry===q.metry)
+  if(pozabiegowy(q))return
   wymagaj(biegi.includes(q.typ)&&((q.metry===null&&!!q.odcinki)||(Number.isSafeInteger(q.metry)&&q.metry>0&&q.metry<=10000000)))
 }
 
@@ -42,6 +57,12 @@ export function terminy(db,wycofajImport,wlasnyFit){
     PRIMARY KEY(org,konto,trener,wersja)
   ) STRICT`)
   const zapiszBlok=db.prepare('INSERT INTO odcinki_biegu VALUES(?,?,?,?,?)')
+  // Ten sam klucz wersji i zasady eksportu/usuwania co dla odcinków.
+  // Dawne tablice odcinków pozostają czytelne i nie są przepisywane.
+  function szczegoly(klucz,nr,w){
+    const dane=w.opis||pozabiegowy(w)?{opis:w.opis??'',minuty:w.minuty,odcinki:w.odcinki}:w.odcinki
+    if(dane)zapiszBlok.run(...klucz,nr,JSON.stringify(dane))
+  }
   const dodatkowe='(SELECT o.plan FROM odcinki_biegu o WHERE o.org=b.org AND o.konto=b.konto AND o.trener=b.trener AND o.wersja=b.wersja) AS daneOdcinkow'
   function zapytanie(sql){
     const stmt=db.prepare(sql)
@@ -50,7 +71,17 @@ export function terminy(db,wycofajImport,wlasnyFit){
       const {daneOdcinkow,...reszta}=w
       wymagaj(daneOdcinkow!==null||w.metry>0,503)
       if(daneOdcinkow!==null){
-        reszta.odcinki=JSON.parse(daneOdcinkow)
+        const dane=JSON.parse(daneOdcinkow)
+        if(!Array.isArray(dane)){
+          wymagaj(typeof dane?.opis==='string',503)
+          if(dane.opis)reszta.opis=dane.opis
+          if(pozabiegowy(w)){
+            wymagaj(w.metry===0&&!dane.odcinki,503)
+            return {...reszta,metry:null,minuty:dane.minuty}
+          }
+          if(!dane.odcinki){wymagaj(w.metry>0,503);return reszta}
+        }
+        reszta.odcinki=Array.isArray(dane)?dane:dane.odcinki
         // Kolumna NOT NULL zawiera sumę tylko części metrycznych.
         const wynik=rozpisz(reszta.odcinki)
         wymagaj((wynik.metry??0)===w.metry,503)
@@ -158,8 +189,44 @@ export function terminy(db,wycofajImport,wlasnyFit){
   }
   function zapisz(p,s,q){
     wymagaj(p.kontekst(s).rola==='trener',403)
+    if(q&&Object.hasOwn(q,'tydzien'))return zapiszTydzien(p,s,q)
     sprawdz(q)
     return zmiana(p,s,q,'zapis')
+  }
+  function wolnyDzien(plan,w){
+    wymagaj(!plan.some(x=>x.data===w.data&&x.id!==w.id&&x.decyzja!=='odwołano'&&
+      (x.typ==='Dzień wolny'||w.typ==='Dzień wolny')),409)
+  }
+  function zapiszTydzien(p,s,q){
+    wymagaj(Object.keys(q).sort().join()==='cel,tydzien,wersja'&&Array.isArray(q.tydzien)&&q.tydzien.length===7)
+    const dni=q.tydzien.map(w=>{
+      wymagaj(w&&Object.keys(w).every(k=>['data','typ','opis','metry','minuty'].includes(k)))
+      sprawdz({...w,id:null,cel:q.cel,wersja:q.wersja})
+      return w
+    })
+    wymagaj(new Date(dni[0].data).getUTCDay()===1&&dni.every((w,i)=>w.data===przesun(dni[0].data,i)))
+    const klucz=zakres(p,s,q.cel)
+    db.exec('BEGIN IMMEDIATE')
+    try{
+      const obecne=aktywne.all(...klucz)
+      const nr=lista.get(...klucz)?.wersja??0
+      const ponowienie=nr===q.wersja+7&&dni.every((w,i)=>{
+        const x=obecne.find(v=>v.wersja===q.wersja+i+1)
+        return x&&x.id===x.wersja&&x.decyzja==='zapis'&&!x.odcinki&&x.data===w.data&&x.typ===w.typ&&
+          x.metry===w.metry&&x.minuty===w.minuty&&(x.opis??'')===(w.opis??'')
+      })
+      if(!ponowienie){
+        wymagaj(nr===q.wersja&&!obecne.some(x=>x.decyzja!=='odwołano'&&x.data>=dni[0].data&&x.data<=dni[6].data),409)
+        const czas=Date.now()
+        dni.forEach((w,i)=>{
+          const v=nr+i+1
+          dopisz.run(...klucz,v,v,w.data,w.typ,w.metry??0,czas,'zapis')
+          szczegoly(klucz,v,w)
+        })
+      }
+      db.exec('COMMIT')
+      return {wersja:q.wersja+7,ponowienie}
+    }catch(e){db.exec('ROLLBACK');throw e}
   }
   function decyzjaBiegu(p,s,q){
     wymagaj(p.kontekst(s).rola==='trener',403)
@@ -176,7 +243,7 @@ export function terminy(db,wycofajImport,wlasnyFit){
       const wersja=ostatni?.wersja??0
       const id=q.id??q.wersja+1
       const porownaj=w=>w.odcinki?rozpisz(w.odcinki).opis:null
-      const tenSam=w=>w?.id===id&&w.typ===q.typ&&w.metry===q.metry&&w.data===q.data&&porownaj(w)===porownaj(q)
+      const tenSam=w=>w?.id===id&&w.typ===q.typ&&w.metry===q.metry&&w.data===q.data&&porownaj(w)===porownaj(q)&&w.minuty===q.minuty&&(w.opis??'')===(q.opis??'')
       const ponowienie=wersja===q.wersja+1&&ostatni.id===id&&ostatni.decyzja===decyzja&&
         (decyzja!=='zapis'||tenSam(ostatni))
       if(!ponowienie){
@@ -188,8 +255,9 @@ export function terminy(db,wycofajImport,wlasnyFit){
           if(decyzja==='zapis')wymagaj(!tenSam(stary),409)
         }
         const wpis=decyzja==='zapis'?q:stary
+        if(decyzja!=='odwołano')wolnyDzien(aktywne.all(...klucz),wpis)
         dopisz.run(...klucz,wersja+1,id,wpis.data,wpis.typ,wpis.metry??0,Date.now(),decyzja)
-        if(wpis.odcinki)zapiszBlok.run(...klucz,wersja+1,JSON.stringify(wpis.odcinki))
+        szczegoly(klucz,wersja+1,wpis)
       }
       db.exec('COMMIT')
       return {id,wersja:ponowienie?wersja:wersja+1,ponowienie}
@@ -261,11 +329,12 @@ export function terminy(db,wycofajImport,wlasnyFit){
         const zajete=new Set(aktywne.all(...a.klucz).filter(w=>w.decyzja!=='odwołano').map(sygnatura))
         let nr=a.wersja
         for(const w of wpisy){
+          wolnyDzien(aktywne.all(...a.klucz),{...w,id:null})
           wymagaj(!zajete.has(sygnatura(w)),409)
           zajete.add(sygnatura(w))
           nr++
           dopisz.run(...a.klucz,nr,nr,w.data,w.typ,w.metry??0,czas,'zapis')
-          if(w.odcinki)zapiszBlok.run(...a.klucz,nr,JSON.stringify(w.odcinki))
+          szczegoly(a.klucz,nr,w)
         }
       }
       const wynik=db.prepare('INSERT INTO kopie_planow(org,trener,zrodlo,parametry) VALUES(?,?,?,?)').run(org,trener,cel,parametry)
@@ -291,7 +360,7 @@ export function terminy(db,wycofajImport,wlasnyFit){
           wymagaj(w?.decyzja==='zapis',409)
           wersja++
           dopisz.run(...a.klucz,wersja,w.id,w.data,w.typ,w.metry??0,czas,'odwołano')
-          if(w.odcinki)zapiszBlok.run(...a.klucz,wersja,JSON.stringify(w.odcinki))
+          szczegoly(a.klucz,wersja,w)
         }
       }
       db.prepare('UPDATE kopie_planow SET cofnieto=1 WHERE nr=?').run(q.nr)
@@ -322,9 +391,9 @@ export function terminy(db,wycofajImport,wlasnyFit){
   function tydzien(p,s,poniedzialek){
     const klucz=zakres(p,s)
     const dni=Array.from({length:7},()=>[])
-    if(klucz)for(const {data,id,typ,metry,odcinki} of wTygodniu.all(...klucz,poniedzialek,poniedzialek)){
+    if(klucz)for(const {data,...w} of wTygodniu.all(...klucz,poniedzialek,poniedzialek)){
       const indeks=(Date.parse(data)-Date.parse(poniedzialek))/86400000
-      dni[indeks].push({id,typ,metry,...(odcinki?{odcinki}:{})})
+      dni[indeks].push(w)
     }
     return dni
   }
@@ -340,7 +409,7 @@ export function kalendarzBiegow(stan){
     const zawodnik='profil-lokalny'
     // Nie dopasowuj importu do innej jednostki w niejednoznacznym dniu.
     const mieszane=new Set(stan.plan.filter(czasPlanu).map(w=>w.data))
-    const plany=stan.plan.filter(w=>daty.includes(w.data)&&!mieszane.has(w.data)).map(w=>({
+    const plany=stan.plan.filter(w=>!pozabiegowy(w)&&daty.includes(w.data)&&!mieszane.has(w.data)).map(w=>({
       id:'bieg-'+w.id,wersja:w.wersja,athlete_id:zawodnik,date:w.data,type:w.typ,status:'planned',distance_km:w.metry/1000
     }))
     return {org,konto,zawodnik,plany}

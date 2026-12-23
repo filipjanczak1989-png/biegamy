@@ -83,9 +83,10 @@ async function pokazModul(nazwa,a,postep,dzien){
   },{signal:sygnal})
   okno.src=strona
 }
-async function sciezki(a){
+async function sciezki(a,datowane){
   const stan=await api('seria')
-  el(root,'p','Dziś · '+a.plan[stan.dzien]+' · '+stan.data)
+  const dzis=datowane?.[stan.dzien]?.map(w=>w.typ).join(' + ')
+  el(root,'p','Dziś · '+(dzis||a.plan[stan.dzien])+' · '+stan.data)
   const menu=el(root,'div','','wiersz')
   if(!lokalny)for(const typ of ['Mój dzień','Historia','Jedzenie','Odznaki','Miasto Dobra','Społeczność']){
     przycisk(menu,typ,()=>sekcja(typ))
@@ -108,7 +109,7 @@ async function sciezki(a){
   if(!lokalny)przycisk(menu,'Generator planu',generatorPlanu)
   if(!lokalny)for(const t of ['Kalendarz','Czesław Next','World'])przycisk(menu,t,()=>pokazModul(t,a,stan))
   for(const [i,t] of a.plan.entries()){
-    if(t!=='Mobilność')continue
+    if(t!=='Mobilność'||datowane?.[i]?.some(w=>w.typ==='Dzień wolny'))continue
     const n=stan.serie[i]
     const dzien=['Pon','Wt','Śr','Czw','Pt','Sob','Ndz'][i]
     const akcja=n===16?'Podsumowanie':n?'Wznów':'Ćwicz'
@@ -346,7 +347,7 @@ function celZawodnika(a){
     }catch{el(tygodnie,'p','Nie udało się pobrać wcześniejszych tygodni. Otwórz ponownie.','sub')}
   }
 }
-function tydzien(a,dni,zmienDzien,zamien){
+function tydzien(a,dni,zmienDzien,zamien,datowane){
   let wybrany=null,przeciagany=null
   const wybierz=i=>{
     const z=wybrany
@@ -362,7 +363,13 @@ function tydzien(a,dni,zmienDzien,zamien){
     const d=el(dniWidok,'div','',t===a.plan[i]?'':'zmiana')
     const pole=zamien?el(d,'button'):d
     el(pole,'small',dni[i])
-    el(pole,'b',t)
+    const wpisy=datowane?.[i]??[]
+    if(!wpisy.length||t==='Mobilność'&&!wpisy.some(w=>w.typ==='Dzień wolny'))el(pole,'b',t)
+    if(wpisy.length)d.classList.add('datowany')
+    for(const w of wpisy){
+      el(pole,'b',w.typ+(w.minuty?' · '+w.minuty+' min':w.metry?' · '+w.metry/1000+' km':''))
+      if(w.opis)el(pole,'small',w.opis)
+    }
     if(zamien){
       pole.type='button'
       pole.setAttribute('aria-label',dni[i]+' · '+t+' · wybierz do zamiany')
@@ -455,6 +462,7 @@ async function trener(){
     el(root,'p','Brak zgody na odczyt planu.','uwaga')
     return
   }
+  if(!lokalny)przycisk(root,'Kalendarz treningowy',()=>sekcja('Plan treningowy',a.id),'glowny')
   const h=el(root,'div','','wiersz')
   el(h,'h2',a.szkic?'Podgląd zmiany':'Plan tygodnia')
   el(h,'span','Wersja '+a.wersja)
@@ -793,7 +801,7 @@ function edytujImport(d,{historia,wersja},od=0){
       el(blok,'p','Korektę lub wycofanie przypisania wykonasz w historii, w odcinkach biegu.')
       continue
     }
-    const nazwa=w.dostawca==='gpx'?'GPX · szacunek':w.dostawca==='telefon'?'Telefon':w.dostawca==='biegamy'?'BiegaMy.run':'Zegarek'
+    const nazwa=w.dostawca==='reczny'?'Wpis ręczny':w.dostawca==='gpx'?'GPX · szacunek':w.dostawca==='telefon'?'Telefon':w.dostawca==='biegamy'?'BiegaMy.run':'Zegarek'
     el(blok,'summary',nazwa+(prawdziwy?' · '+w.dzien:'')+' · '+(stan.aktywny?km(stan.metry):'wycofano')+' · wersja '+stan.wersja)
     el(blok,'p','Data aktywności · '+w.dzien+' · Identyfikator wpisu · '+w.id)
     for(const z of w.wersje){
@@ -855,11 +863,68 @@ function edytujImport(d,{historia,wersja},od=0){
     })
   }
 }
+function wpisReczny(d,wersja){
+  const pole=el(d,'details','','reczny')
+  el(pole,'summary','Dodaj bieg ręcznie')
+  el(pole,'p','Wpis trafi do dziennika jako ręczny. Start według czasu w Polsce. Nie dodawaj ponownie biegu z zegarka lub pliku.')
+  const r=el(pole,'div','','wiersz')
+  function input(opis,typ,min,max,krok=1){
+    const x=el(el(r,'label',opis),'input')
+    x.type=typ
+    x.required=true
+    x.min=min
+    x.max=max
+    x.step=krok
+    return x
+  }
+  const dzis=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
+  const data=input('Data biegu','date','2000-01-01',dzis)
+  data.value=dzis
+  const godzina=input('Start biegu','time','00:00','23:59',60)
+  const dystans=input('Dystans biegu (km)','number',0.001,10000,0.001)
+  const min=input('Czas (minuty)','number',0,2880)
+  const sek=input('Dodatkowe sekundy','number',0,59)
+  sek.value=0
+  const decyzja=el(pole,'div')
+  decyzja.setAttribute('aria-live','polite')
+  r.oninput=()=>decyzja.replaceChildren()
+  przycisk(r,'Sprawdź bieg',()=>{
+    decyzja.replaceChildren()
+    if(![data,godzina,dystans,min,sek].every(x=>x.reportValidity()))return 'Uzupełnij dane biegu.'
+    const czas=min.valueAsNumber*60+sek.valueAsNumber,metry=Math.round(dystans.valueAsNumber*1000)
+    const start=data.value+' '+godzina.value
+    const lokalnie=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})
+    const chwile=['+02:00','+01:00'].map(z=>Date.parse(data.value+'T'+godzina.value+z)).filter(t=>lokalnie.format(t)===start)
+    if(!chwile.length)return 'Ta godzina nie istnieje w Polsce w dniu zmiany czasu.'
+    if(!czas||czas>172800)return 'Podaj czas od jednej sekundy do 48 godzin.'
+    el(decyzja,'p',start+' · '+km(metry)+' · '+min.value+' min '+sek.value+' s · '+tempo(Math.round(czas*1000/metry)))
+    if(chwile.length===2)el(decyzja,'p','Godzina występuje dwa razy. Wybierz właściwy czas startu.')
+    for(const utc of chwile){
+      const etykieta=chwile.length===1?'Zapisz bieg ręczny':'Zapisz · czas '+(utc===chwile[0]?'letni':'zimowy')
+      const zapisz=async osobny=>{
+        if(utc+czas*1000>Date.now())return 'Nie można zapisać biegu, który jeszcze się nie zakończył.'
+        try{
+          const w=await api('zapiszReczny',{utc,metry,czas,wersja,potwierdzam:true,...(osobny?{osobny}:{})})
+          await pokaz()
+          return w.powtorzenie?'Ten bieg jest już w dzienniku.':'Zapisano ręczny wpis biegu.'
+        }catch(e){
+          if(e.message!=='409')throw e
+          if(e.kolizje)return (await import('/widok-fit.mjs')).zapytajOPodobne(decyzja,e.kolizje,{el,przycisk},()=>zapisz(true))
+          decyzja.replaceChildren()
+          el(decyzja,'p','Dziennik uległ zmianie albo ten bieg jest wycofany. Sprawdź historię.')
+          przycisk(decyzja,'Odśwież dziennik',pokaz)
+        }
+      }
+      przycisk(decyzja,etykieta,()=>zapisz(false),'glowny')
+    }
+  })
+}
 async function importy(){
   const wynik=await api('porownaj')
   const {raport,para,wersja,trwale}=wynik
   const d=el(root,'section','','importy')
   el(d,'h2',beta?'Twój dziennik biegów':'Porównanie importów')
+  if(!lokalny&&!para&&document.documentElement.hasAttribute('data-heritage')&&wynik.historia.every(w=>w.wersje[0].dostawca))wpisReczny(d,wersja)
   if(wynik.historia.some(x=>x.wersje[0].dostawca)){
     if(wynik.historia.every(x=>x.wersje[0].dostawca)){
       podsumowanieBiegu(d,wynik)
@@ -940,11 +1005,12 @@ async function pokaz(){
     const a=await api('wlasne',{tydzien:true})
     karta(a)
     celZawodnika(a)
-    tydzien(a,['Pon','Wt','Śr','Czw','Pt','Sob','Ndz'])
+    const datowane=!lokalny&&document.documentElement.hasAttribute('data-heritage')?(await api('dzien')).tydzien.biegowy:null
+    tydzien(a,['Pon','Wt','Śr','Czw','Pt','Sob','Ndz'],null,null,datowane)
     // Bez trenera nie ma komu cofnąć ani przywrócić dostępu.
     if(beta&&a.maTrenera&&!a.zgoda)el(root,'p','Trener widzi tylko to, na co pozwolisz. Ten przycisk udostępnia mu plan, treningi i raporty. Tętno, odczucia, żywienie i wizyty udostępnisz osobno, w zakładce Zgody w Moim koncie.','sub')
     if(a.maTrenera!==false)przycisk(root,a.zgoda?'Cofnij dostęp trenerowi':beta?'Daj dostęp trenerowi':'Przywróć dostęp trenerowi',()=>zmien('zgoda',{tak:!a.zgoda},beta?'Zaktualizowano zgodę.':'Zaktualizowano zgodę testową.'))
-    await sciezki(a)
+    await sciezki(a,datowane)
     await wejscieModeracji()
     await importy()
   }else if(t==='klub'){

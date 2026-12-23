@@ -228,10 +228,11 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     await rysuj(null)
     return
   }
-  if(typ==='Historia'){
+  if(typ==='Historia'||typ==='Plan treningowy'){
+    const tylkoPlan=typ==='Plan treningowy'
     const zakres=cel?{cel}:{}
     if(przed!==null)zakres.przed=przed
-    const h=await api('historiaSerii',zakres)
+    const h=tylkoPlan?await api('historiaBiegow',{cel,kalendarz:true}):await api('historiaSerii',zakres)
     const pomiaryWersji=new Map()
     const historiaFit=!cel&&Object.hasOwn(h,'biegi')&&el(root,'section','','zapis')
     const wynikiFit=historiaFit&&el(historiaFit,'div')
@@ -342,12 +343,109 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       const {plan,historia,biegi,wersja}=h.biegi
       const blok=el(root,'section','','zapis')
       const belka=el(blok,'div','','wiersz')
-      el(belka,'h2',cel?'Kalendarz biegów · '+h.podopieczny:'Kalendarz biegów')
-      const opis=w=>w.data+' · '+w.typ+' · '+celBiegu(w.metry,czasPlanu(w))+(w.odcinki?' · '+rozpisz(w.odcinki).opis:'')
+      el(belka,'h2',tylkoPlan?h.podopieczny:cel?'Kalendarz biegów · '+h.podopieczny:'Kalendarz biegów')
+      const opis=w=>[w.data,w.typ,w.minuty?w.minuty+' min':celBiegu(w.metry,czasPlanu(w)),w.odcinki?rozpisz(w.odcinki).opis:'',w.opis].filter(Boolean).join(' · ')
       let wybranyDzien=''
       if(cel)przycisk(belka,'Zaplanuj bieg',()=>edytuj(),'glowny')
-      if(!plan.length)el(blok,'p','Nie ma jeszcze zaplanowanych biegów.')
+      if(!plan.length)el(blok,'p',tylkoPlan?'Wybierz tydzień od poniedziałku do niedzieli lub dodaj jeden trening.':'Nie ma jeszcze zaplanowanych biegów.')
       const edytor=el(blok,'div')
+      const inne=['Trening siłowy','Rower','Regeneracja','Dzień wolny']
+      function notatka(r,w){
+        const x=el(el(r,'label','Opis trenera'),'textarea')
+        x.maxLength=600
+        x.rows=2
+        x.value=w?.opis??''
+        return x
+      }
+      function jednostka(r,w){
+        const rodzaje=[...biegi,...inne]
+        const typ=lista(r,'Rodzaj treningu',[['','Wybierz'],...rodzaje.map(t=>[t,t])],w?.typ??'')
+        const miara=el(r,'label')
+        const podpis=el(miara,'span')
+        const ilosc=el(miara,'input')
+        ilosc.type='number'
+        const opis=notatka(r,w)
+        function ustaw(){
+          const czas=inne.includes(typ.value)
+          miara.hidden=ilosc.disabled=!typ.value||typ.value==='Dzień wolny'
+          podpis.textContent=czas?'Czas w minutach':'Dystans w km'
+          ilosc.min=ilosc.step=czas?'1':'0.001'
+          ilosc.max=czas?'1440':'10000'
+          ilosc.required=true
+          ilosc.value=''
+        }
+        typ.onchange=ustaw
+        ustaw()
+        if(w)ilosc.value=w.minuty??(w.metry?w.metry/1000:'')
+        return ()=>{
+          if(!typ.value||!ilosc.reportValidity())return null
+          return {typ:typ.value,opis:opis.value.trim(),...(inne.includes(typ.value)?
+            {metry:null,minuty:ilosc.disabled?null:ilosc.valueAsNumber}:{metry:Math.round(ilosc.valueAsNumber*1000)})}
+        }
+      }
+      function planuj(w,kopia=false){
+        edytor.replaceChildren()
+        const tydzien=!w
+        if(tydzien)el(edytor,'p','Wypełnij 7 dni pustego tygodnia. Dla odpoczynku wybierz dzień wolny. Zapiszesz wszystkie dni razem.')
+        const data=el(el(edytor,'label',tydzien?'Poniedziałek tygodnia':'Dzień treningu'),'input')
+        data.type='date'
+        data.required=true
+        data.min='2000-01-01'
+        data.max='2099-12-31'
+        data.value=w?.data||wybranyDzien||new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
+        if(kopia)data.stepUp(7)
+        if(tydzien)data.valueAsNumber-=((data.valueAsDate.getUTCDay()+6)%7)*86400000
+        const pola=Array.from({length:tydzien?7:1},(_,i)=>{
+          const r=el(edytor,'fieldset','','dzien-planu')
+          const legenda=el(r,'legend')
+          const pobierz=jednostka(el(r,'div','','wiersz'),w)
+          return {legenda,pobierz}
+        })
+        const decyzja=el(edytor,'div')
+        decyzja.setAttribute('aria-live','polite')
+        function daty(){
+          decyzja.replaceChildren()
+          pola.forEach((p,i)=>{
+            p.data=data.value?new Date(data.valueAsNumber+i*86400000).toISOString().slice(0,10):''
+            p.legenda.textContent=(tydzien?dni[i]+' · ':'')+p.data
+          })
+        }
+        data.oninput=daty
+        daty()
+        for(const x of edytor.querySelectorAll('fieldset'))x.oninput=()=>decyzja.replaceChildren()
+        przycisk(edytor,tydzien?'Sprawdź tydzień':'Sprawdź trening',()=>{
+          decyzja.replaceChildren()
+          if(!data.reportValidity()||pola.at(-1).data>data.max)return 'Wybierz termin w latach 2000–2099.'
+          if(tydzien&&data.valueAsDate.getUTCDay()!==1)return 'Wybierz poniedziałek.'
+          const wpisy=[]
+          for(const p of pola){
+            const polaDnia=p.pobierz()
+            if(!polaDnia)return 'Uzupełnij dzień '+p.data
+            if(tydzien&&plan.some(x=>x.data===p.data))return 'Dzień '+p.data+' jest już zaplanowany. Wybierz pusty tydzień lub edytuj istniejący plan.'
+            wpisy.push({...polaDnia,data:p.data})
+          }
+          el(decyzja,'h3',h.podopieczny)
+          for(const x of wpisy)el(decyzja,'p',opis(x))
+          przycisk(decyzja,tydzien?'Zatwierdź tydzień':'Zatwierdź trening',async()=>{
+            try{
+              await api('zlecBieg',{cel,wersja,...(tydzien?{tydzien:wpisy}:{id:kopia?null:w.id??null,...wpisy[0]})})
+            }catch(e){
+              if(e.message!=='409')throw e
+              decyzja.replaceChildren()
+              el(decyzja,'p','Nie zapisano zmian. Plan uległ zmianie lub termin koliduje z innym wpisem.')
+              przycisk(decyzja,'Wczytaj aktualny plan',dalej)
+              return
+            }
+            await dalej()
+            return tydzien?'Zapisano siedem dni planu.':'Zapisano trening.'
+          },'glowny')
+        })
+        data.focus()
+      }
+      if(cel){
+        przycisk(belka,'Zaplanuj pojedynczy dzień',()=>planuj({}))
+        przycisk(belka,'Zaplanuj cały tydzień',()=>planuj())
+      }
       function zaznaczenie(rodzic,nazwa,klasa){
         const etykieta=el(rodzic,'label','','wiersz')
         etykieta.style.marginTop='0'
@@ -478,6 +576,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         requestAnimationFrame(()=>filtr.focus())
       })
       function edytuj(w,kopia=false){
+        if(w&&inne.includes(w.typ))return planuj(w,kopia)
         edytor.replaceChildren()
         el(edytor,'h3',kopia?'Kopia biegu':w?.id?'Zmiana biegu':'Nowy bieg')
         const r=el(edytor,'div','','wiersz')
@@ -496,6 +595,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         km.max='10000'
         km.step='0.001'
         if(w?.metry)km.value=w.metry/1000
+        const uwagi=notatka(r,w)
         const decyzja=el(edytor,'div')
         const etapy=edytorOdcinkow({root:edytor,km,w,el,lista,przycisk,zmiana:()=>decyzja.replaceChildren()})
         edytor.append(decyzja)
@@ -506,7 +606,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
           const sklad=etapy()
           if(!sklad)return 'Sprawdź odcinki i przerwy.'
           if(!data.reportValidity()||(!sklad.odcinki&&(!km.reportValidity()||!km.value)))return 'Sprawdź dzień i dystans.'
-          const q={cel,id:kopia?null:w?.id??null,wersja,data:data.value,metry:Math.round(km.valueAsNumber*1000),typ:rodzaj.value,...sklad}
+          const q={cel,id:kopia?null:w?.id??null,wersja,data:data.value,metry:Math.round(km.valueAsNumber*1000),typ:rodzaj.value,...sklad,...(uwagi.value.trim()?{opis:uwagi.value.trim()}:{})}
           if(w?.id&&!kopia&&opis(w)===opis(q))return 'Nie ma zmian do zapisania.'
           el(decyzja,'p',h.podopieczny+' · '+opis(q))
           przycisk(decyzja,'Zatwierdź bieg',async()=>{
@@ -521,7 +621,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       }
       function potwierdz(w,cofnij){
         edytor.replaceChildren()
-        el(edytor,'h3',cofnij?'Przywrócić bieg?':'Odwołać bieg?')
+        el(edytor,'h3',inne.includes(w.typ)?(cofnij?'Przywrócić dzień?':'Odwołać dzień?'):cofnij?'Przywrócić bieg?':'Odwołać bieg?')
         el(edytor,'p',h.podopieczny+' · '+opis(w))
         el(edytor,'p','Historia zmian i zapisane aktywności pozostaną bez zmian.')
         const decyzja=cofnij?'przywrócono':'odwołano'
@@ -598,14 +698,14 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         el(wpis,'b',opis(w))
         // Numer wersji dawnej jednostki należy do innej relacji, więc nie otwiera pomiarów bieżącego planu.
         if(w.dawny){el(wpis,'span','Z wcześniejszej współpracy');continue}
-        const otworzPomiar=rozwinPomiar(wpis,w,cel,false,{el,lista,przycisk,api,zmianaFit})
+        const otworzPomiar=!tylkoPlan&&!inne.includes(w.typ)&&rozwinPomiar(wpis,w,cel,false,{el,lista,przycisk,api,zmianaFit})
         if(otworzPomiar)pomiaryWersji.set(w.wersja,async()=>{
           if(wpis.hidden)filtruj()
           return otworzPomiar()
         })
         if(cel){
-          przycisk(wpis,'Zmień bieg',()=>edytuj(w))
-          przycisk(wpis,'Odwołaj bieg',()=>potwierdz(w,false))
+          przycisk(wpis,inne.includes(w.typ)?'Zmień dzień':'Zmień bieg',()=>edytuj(w))
+          przycisk(wpis,inne.includes(w.typ)?'Odwołaj dzień':'Odwołaj bieg',()=>potwierdz(w,false))
           przycisk(wpis,'Kopiuj za tydzień',()=>edytuj(w,true))
         }
       }
@@ -638,13 +738,14 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
           if(wynik.starsze)przycisk(nawigacja,'Starsze zmiany',()=>pokazZmiany(wynik.starsze))
           for(const w of wynik.historia){
             el(strona,'p','Wersja '+w.wersja+' · Bieg nr '+w.id+' · '+(w.decyzja==='zapis'?'':w.decyzja+' · ')+opis(w))
-            if(!plan.some(x=>!x.dawny&&x.wersja===w.wersja))rozwinPomiar(strona,w,cel,true,{el,lista,przycisk,api})
+            if(!tylkoPlan&&!inne.includes(w.typ)&&!plan.some(x=>!x.dawny&&x.wersja===w.wersja))rozwinPomiar(strona,w,cel,true,{el,lista,przycisk,api})
           }
           if(od)requestAnimationFrame(()=>strona.focus())
         }
         await pokazZmiany()
       }
     }
+    if(tylkoPlan)return
     if(h.dawneWykonane?.length){
       const lista=el(el(root,'section','','zapis'),'details')
       el(lista,'summary','Wykonane biegi z wcześniejszej współpracy · '+h.dawneWykonane.length)
@@ -931,26 +1032,27 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     const lewa=el(widokDnia,'div')
     const prawa=el(widokDnia,'div')
     const {biegowy}=d.tydzien
-    const opisBiegu=w=>w.typ+' · '+celBiegu(w.metry,czasPlanu(w)).replace(' km','\u00a0km')
+    const wolny=i=>biegowy[i].some(w=>w.typ==='Dzień wolny')
+    const opisBiegu=w=>[w.typ,w.typ==='Dzień wolny'?null:w.minuty?w.minuty+' min':celBiegu(w.metry,czasPlanu(w)).replace(' km','\u00a0km'),w.opis].filter(Boolean).join(' · ')
     if(biegowy[indeks].length){
       el(lewa,'p','Dziś w kalendarzu trenera')
       for(const w of biegowy[indeks]){
         el(lewa,'h2',opisBiegu(w))
         if(w.odcinki)el(lewa,'p',rozpisz(w.odcinki).opis)
       }
-      if(d.plan==='Mobilność')el(lewa,'p','Dodatkowo · Mobilność')
+      if(d.plan==='Mobilność'&&!wolny(indeks))el(lewa,'p','Dodatkowo · Mobilność')
     }else{
       const wolne=d.plan==='Odpoczynek'
       el(lewa,'p',wolne?'Dziś odpoczywasz.':d.plan?'Cześć! Dziś w planie':'Cześć!')
       el(lewa,'h2',d.plan||'Dzień bez planu')
     }
     const akcje=el(lewa,'div','','wiersz akcje-dnia')
-    const rozpiska=plan.map((typ,i)=>!biegowy[i].length||typ==='Mobilność'?typ:biegowy[i].map(opisBiegu).join(' + '))
+    const rozpiska=plan.map((typ,i)=>!biegowy[i].length||typ==='Mobilność'&&!wolny(i)?typ:biegowy[i].map(opisBiegu).join(' + '))
     listaTygodnia(lewa,el,dni,rozpiska,indeks,serie)
-    for(const [i,t] of plan.entries())if(t==='Mobilność'&&biegowy[i].length){
+    for(const [i,t] of plan.entries())if(t==='Mobilność'&&!wolny(i)&&biegowy[i].length){
       lewa.querySelectorAll('.dni-planu li span')[i].textContent+=' + '+biegowy[i].map(opisBiegu).join(' + ')
     }
-    if(d.plan==='Mobilność'){
+    if(d.plan==='Mobilność'&&!wolny(indeks)){
       const przyc=serie[indeks]===16?'Zobacz podsumowanie':serie[indeks]?'Wznów z Czesławem':'Ćwicz z Czesławem'
       przycisk(akcje,przyc,()=>uruchom('Mobilność',d),'glowny')
     }

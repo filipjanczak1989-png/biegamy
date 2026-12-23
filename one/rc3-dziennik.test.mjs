@@ -21,6 +21,7 @@ function proba(t){
     return x={k,p,a,trener:p.otworz('demo','bm','trener'),stan,restart,
       telefon:(id,od,metry,czas,opcje)=>k.importy.telefon(p,a,{id,utc:DZIEN+od*H,strefa:'Europe/Warsaw',metry,czas,ruch:czas},opcje),
       gpx:(od,metry,czas,dodatek={})=>k.importy.gpx(p,a,{lapy:[segment(DZIEN+od*H,metry,czas)],wersja:stan().wersja,potwierdzam:true,...dodatek}),
+      reczny:(od,metry,czas,dodatek={})=>k.importy.reczny(p,a,{utc:DZIEN+od*H,metry,czas,wersja:stan().wersja,potwierdzam:true,...dodatek}),
       // Wpis z ręki przeniesiony z BiegaMy.run: znamy dzień i dystans, godzina nic nie znaczy.
       zReki:(id,metry,czas)=>k.importy.zrodlo(p,a,'biegamy',[{id,utc:DZIEN+12*H,strefa:'Europe/Warsaw',metry,czas,ruch:null,zrodlo:'recznie'}]),
       zegarek:(id,od,metry,czas)=>k.importy.zrodlo(p,a,'intervals',[{id,utc:DZIEN+od*H,strefa:'Europe/Warsaw',metry,czas,ruch:czas,zrodlo:'sprzet'}])[0],
@@ -116,6 +117,23 @@ test('poprawka i przywrócenie: nakładanie w czasie odmawia, podobny dzień i d
   const n=x.restart()
   assert.deepEqual(n.k.importy.odczyt('bm','b2').findLast(w=>w.id==='reka').decyzja.kolizje.map(k=>k.wpis),['rano','trzeci'])
   assert.deepEqual(n.metry(),[5000,9900,10100,10300])
+})
+
+test('ręczny wpis w One: godzina z pamięci to za mało, żeby połączyć, i dość, żeby zapytać',async t=>{
+  const x=proba(t)
+  x.telefon('rano',6,5020,1500)
+  // Pomyłka o czterdzieści minut to najpewniej ten sam bieg, a wieczorny o tym samym dystansie to już drugi trening.
+  assert.throws(()=>x.reczny(6.7,5000,1500),podobny('telefon','rano',5020))
+  assert.equal(x.reczny(18,5000,1500).powtorzenie,false)
+  assert.equal(x.reczny(18,5000,1500).powtorzenie,true)
+  const {id}=x.reczny(6.7,5000,1500,TAK)
+  assert.deepEqual(x.metry(),[5000,5000,5020])
+  assert.equal(x.k.importy.odczyt('bm','b2').findLast(w=>w.id===id).decyzja.wybor,'osobny')
+  for(const zle of [{osobny:false},{osobny:1},{obcy:1}])assert.throws(()=>x.reczny(12,3000,900,zle),{kod:400})
+  assert.equal(x.zegarek('i7',18.2,5010,1490).stan,'kolizja','zegarek obok ręcznego wpisu czeka na decyzję')
+  await x.popraw({id,dostawca:'reczny',operacja:'wycofaj'})
+  await x.popraw({id,dostawca:'reczny',operacja:'przywroc'})
+  assert.equal(x.metry().length,3)
 })
 
 test('HTTP: odmowa podaje tylko własny podobny wpis, a inne odmowy nie mówią nic',async t=>{

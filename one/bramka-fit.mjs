@@ -163,6 +163,29 @@ export function bramka(db,terminy,{dopuszczona}={}){
       return {id,powtorzenie:false}
     })
   }
+  // Ręczny wpis nie potwierdza pomiaru ani nie przyjmuje właściciela z formularza.
+  function reczny(p,s,q){
+    const {osobny,...reszta}=q??{}
+    wymagaj(Object.keys(reszta).sort().join()==='czas,metry,potwierdzam,utc,wersja'&&q.potwierdzam===true&&[undefined,true].includes(osobny))
+    const {utc,metry,czas,wersja}=q
+    wymagaj([utc,metry,czas,wersja].every(Number.isSafeInteger)&&wersja>=0&&metry>0&&metry<=10000000&&
+      czas>0&&czas<=172800&&utc>=Date.UTC(2000,0,1)-3600000&&utc+czas*1000<=Date.now())
+    return transakcja(p,s,(k,m,stan)=>{
+      const id=createHash('sha256').update(JSON.stringify([utc,metry,czas])).digest('hex').slice(0,48)
+      const d=dziennik().otworz(k.org,k.konto)
+      d.port('recznie','reczny')({id,utc,metry,czas,ruch:null,strefa:'Europe/Warsaw'})
+      const [w]=d.wpisy()
+      const znany=m.historia.find(x=>tenSam(x,w))
+      if(znany){
+        wymagaj(znany.wersje.at(-1).aktywny,409)
+        return {id,powtorzenie:true}
+      }
+      wymagaj(wersja===m.wersja,409)
+      zapisz(k,{...w,nazwa:'',odbiorca:p.odbiorcaOceny(s,k.konto),wersja:1,typ:'import',aktywny:true,...osobnyTrening(m,w,osobny)})
+      wymagaj(stan().wpisy.filter(x=>tenSam(x,w)).length===1,409)
+      return {id,powtorzenie:false}
+    })
+  }
   function popraw(p,s,q){
     return transakcja(p,s,(k,m)=>{
       wymagaj(q.wersja===m.wersja,409)
@@ -170,10 +193,11 @@ export function bramka(db,terminy,{dopuszczona}={}){
       wymagaj(Object.keys(reszta).sort().join()===['id','dostawca','operacja','wersja',...(pole?[pole]:[])].sort().join()&&
         (osobny===undefined||osobny===true&&q.operacja==='przywroc'))
       const w=odczyt(k.org,k.konto).findLast(x=>tenSam(x,q))
-      wymagaj(w&&['telefon','gpx',...ZEWNETRZNE].includes(w.dostawca))
+      wymagaj(w&&(w.dostawca==='reczny'||['telefon','gpx',...ZEWNETRZNE].includes(w.dostawca)))
       let z
       try{z=poKorekcie(w,q.operacja,q.metry,q.opis)}catch{wymagaj(false,409)}
       wymagaj(w.aktywny?q.operacja!=='przywroc':q.operacja==='przywroc',409)
+      if(w.dostawca==='reczny'&&z.aktywny)wymagaj(z.metry>0&&z.czas<=172800&&w.utc+z.czas*1000<=Date.now())
       const nowy={...w,...z,nazwa:q.opis?.nazwa??w.nazwa??'',wersja:w.wersja+1}
       // Treningi, które osoba uznała za osobne, nie blokują się nawzajem. Każde inne nakładanie w czasie nadal jest odmową. Poprawka
       // dystansu, po której bieg tylko przypomina wpis znany z samej daty, jest decyzją zawodnika. Przywracany wpis to to samo pytanie co nowy.
@@ -281,5 +305,5 @@ export function bramka(db,terminy,{dopuszczona}={}){
     const w=ostatni.get(org,konto,id)
     return w&&JSON.parse(w.zapis)
   }
-  return {wlasny,odczyt,telefon,gpx,zrodlo,popraw,port,podglad,rozstrzygnij,powtorzenia,wycofaj}
+  return {wlasny,odczyt,telefon,gpx,reczny,zrodlo,popraw,port,podglad,rozstrzygnij,powtorzenia,wycofaj}
 }

@@ -97,7 +97,9 @@ function historiaOsoby({db,w,o,konta,org,zegarekWOne,uwagi,zamkniete}){
   const wiersze=w.historia.get(o.ath)
   const trener=(ath=o.trener)=>konta.get(ath),wPlanie=db.prepare('SELECT max(wersja) n FROM plan_biegow WHERE org=? AND konto=? AND trener=?')
   const dopiszPlan=db.prepare("INSERT INTO plan_biegow(org,konto,trener,wersja,id,data,typ,metry,czas,decyzja) VALUES(?,?,?,?,?,?,?,?,?,'zapis')")
-  const obecny=db.prepare('SELECT data,typ,metry,decyzja FROM plan_biegow WHERE org=? AND konto=? AND trener=? AND id=? ORDER BY wersja DESC LIMIT 1')
+  // Odcinki, opis i minuty dodaje wyłącznie trener w One, bo przejście przenosi sam dzień, rodzaj i dystans.
+  const obecny=db.prepare(`SELECT data,typ,metry,decyzja,EXISTS(SELECT 1 FROM odcinki_biegu o WHERE (o.org,o.konto,o.trener,o.wersja)=(b.org,b.konto,b.trener,b.wersja)) AS zOne
+    FROM plan_biegow b WHERE org=? AND konto=? AND trener=? AND id=? ORDER BY wersja DESC LIMIT 1`)
   const przeczytany=db.prepare("INSERT INTO zdarzenia(org,konto,rodzaj,data,autor,klucz,wartosc) VALUES(?,?,'odczytBiegow',?,?,?,?) ON CONFLICT(org,konto,autor,klucz) DO NOTHING")
   const plany=new Map(w.plan.get(o.ath).map(x=>[x.trening,x])),ile={nowe:0,zmienione:0,bezZmian:0}
   for(const x of wiersze){
@@ -124,7 +126,7 @@ function historiaOsoby({db,w,o,konta,org,zegarekWOne,uwagi,zamkniete}){
       const args=[org,konto,trener(zlecenie.trener)],nr=stary&&/^kalendarz\/(\d+)$/.exec(stary.stan)?.[1],wersja=(wPlanie.get(...args).n??0)+1
       const w1=nr&&obecny.get(...args,Number(nr)),dawny=stary&&JSON.parse(stary.dane)
       // Kto zmienił bieg już w One, ten ma pierwszeństwo.
-      if(!nr||w1.decyzja==='zapis'&&w1.metry===dawny.metry&&(w1.data!==zlecenie.data||w1.typ!==zlecenie.typ||w1.metry!==zlecenie.metry)){
+      if(!nr||w1.decyzja==='zapis'&&!w1.zOne&&w1.metry===dawny.metry&&(w1.data!==zlecenie.data||w1.typ!==zlecenie.typ||w1.metry!==zlecenie.metry)){
         const id=nr?Number(nr):wersja
         dopiszPlan.run(...args,wersja,id,zlecenie.data,zlecenie.typ,zlecenie.metry,zlecenie.czas)
         przeczytany.run(org,konto,w.dzis,'plan/'+args[2],'wersja/'+wersja,wersja)

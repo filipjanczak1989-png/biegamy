@@ -96,7 +96,7 @@ To naśladowanie, a nie Windows. **Odbiór na Windows należy do lokalnej Astry.
 | Restart i dogrywka | wszystko na miejscu. Bieg znany obu aplikacjom liczy się raz |
 | Usunięcie konta | wszystkie moduły i kopie naraz, wpis w rejestrze, ponowne przejście niczego nie przywraca |
 
-Ekrany kalendarza, generatora, GPX, wiadomości i studia od lokalnej Astry przechodzą w Chrome i należą teraz do wspólnej bramki (28 prób).
+Ekrany kalendarza, generatora, GPX, wiadomości i studia od lokalnej Astry przechodzą w Chrome i należą teraz do wspólnej bramki (29 prób).
 
 ## Licznik „Dla Fabianka”
 

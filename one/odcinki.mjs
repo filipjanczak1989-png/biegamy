@@ -43,7 +43,7 @@ export function rozpisz(lista){
 export function wzorceBiegow(plan){
   const indeks=new Map()
   for(const w of plan){
-    if(w.decyzja==='odwołano')continue
+    if(w.decyzja==='odwołano'||Object.hasOwn(w,'minuty'))continue
     const {typ,metry,odcinki}=w
     const opis=typ+' · '+celBiegu(metry,czasPlanu(w))+(odcinki?' · '+rozpisz(odcinki).opis:'')
     const poprzedni=indeks.get(opis)
@@ -54,10 +54,12 @@ export function wzorceBiegow(plan){
 }
 // Przekazujemy tylko cele jednostki, bez notatek i danych innych osób.
 export function planKalendarza(w){
+  if(Object.hasOwn(w,'minuty'))return {typ:w.typ,metry:null,sekundy:w.minuty?w.minuty*60:null,
+    opis:[w.minuty?w.minuty+' min':'',w.opis].filter(Boolean).join(' · ')}
   const etapy=w.odcinki?rozpisz(w.odcinki):null
   const sekundy=etapy?.sekundy??null
   const cel=celBiegu(w.metry,sekundy)
-  return {typ:w.typ,metry:w.metry,sekundy,opis:[cel,etapy?.opis].filter(Boolean).join(' · ')}
+  return {typ:w.typ,metry:w.metry,sekundy,opis:[cel,etapy?.opis,w.opis].filter(Boolean).join(' · ')}
 }
 export function czasPlanu(w){
   return w.odcinki?rozpisz(w.odcinki).sekundy:null
