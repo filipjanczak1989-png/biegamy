@@ -212,7 +212,7 @@ test('dwa równe biegi w One i jeden wpis z ręki to jedno pytanie, a do licznik
   czysto(t)
   const k=await przejscie(),przed=wklad()
   await osoba(k,'ala',({telefon})=>{telefon('a',D+6*H,8000,2600);telefon('b',D+17*H,8050,2650)})
-  stary({km:8,czas:'44:00',start:D+19*H})
+  stary({km:8,czas:'43:30',start:D+19*H})
   await dogrywka(k)
   const l=(await pytania(k)).filter(p=>p.dzien==='2026-12-20')
   assert.deepEqual(l.map(p=>p.zapisy.length),[3])
