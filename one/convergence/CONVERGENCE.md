@@ -32,7 +32,7 @@ Lista policzona z porównania ze scaleniem ich gałęzi (`1eba3cb1` i `a63a5f5f`
 | `one/platforma.mjs` | cel tygodnia, własne zajęcia i wejścia, kilometry tygodnia z dziennika, `przedluz`, `probki` | lokalna Astra |
 | `one/cele.mjs` | cel obowiązujący w danym tygodniu, zestawienie tygodni | lokalna Astra |
 | `one/terminy.mjs` | `dawne`: plany od poprzednich trenerów, tylko dla zawodnika | lokalna Astra |
-| `one/serwer.mjs` | trasy Genesis i zegarka, przycinanie odpowiedzi do zgód, dawne plany w `historiaSerii`, odświeżenie sygnałów po zmianie celu, tryb Bety w `index.html`, link „Moje konto”, manifest i ikony | lokalna Astra |
+| `one/serwer.mjs` | trasy Genesis i zegarka, przycinanie odpowiedzi do zgód, dawne plany w `historiaSerii`, odświeżenie sygnałów po zmianie celu, tryb Bety w `index.html`, link „Moje konto”, moduł kodu z aplikacji z BiegaMy.run (`js/mfa.mjs`), manifest i ikony | lokalna Astra |
 | `one/mutacje.mjs` | `cele.mjs` na liście kopiowanych plików, bo `platforma.mjs` go importuje | lokalna Astra |
 | `one/klub.mjs` | adapter zegarka, program ćwiczeń dla terminów z cyklu i jego brak dla własnych zajęć, czekanie na cudzy odczyt pliku | lokalna Astra |
 | `one/port-heritage.mjs` | wycofanie całej transakcji po nieudanym zatwierdzeniu (A31) | lokalna Astra |

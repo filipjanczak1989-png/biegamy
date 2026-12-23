@@ -6,7 +6,7 @@ import {fileURLToPath} from 'node:url'
 // Czwarty element wskazuje plik testów uruchamiany najpierw. Mutacja przeżywa dopiero po wszystkich.
 const W='convergence-wizyty.test.mjs',Q='convergence-moderacja.test.mjs',U='convergence-usuwanie.test.mjs',Z='hosting-kopie.test.mjs',Y='hosting-gospodarz.test.mjs',I='convergence-intervals.test.mjs',J='convergence-sesje.test.mjs',D='convergence-duchy.test.mjs',P='convergence-pojemnosc.test.mjs'
 const F='convergence-fit.test.mjs',K='convergence-fit-kontrakt.test.mjs',L='convergence-live.test.mjs',R='convergence-router.test.mjs',B='convergence-kandydat.test.mjs',S='convergence-siec.test.mjs',O='convergence-okres.test.mjs',C='convergence-cel.test.mjs',T='convergence-studio.test.mjs',A='convergence-aplikacja.test.mjs'
-const G='world/test.mjs',V='pokaz.test.mjs',X='convergence-zdjecia.test.mjs'
+const G='world/test.mjs',V='pokaz.test.mjs',X='convergence-zdjecia.test.mjs',N='convergence-logowanie.test.mjs'
 const lista=[
   // Bramka FIT i jej drugi zamek.
   ['../serwer.mjs',"{...(portFit?{import:portFit}:{}),pojedynek:","{pojedynek:",F],
@@ -456,7 +456,20 @@ const lista=[
   ["../bramka-fit.mjs","&&!osobne(w,x)","",I],
   ["../bramka-fit.mjs","&&!osobne(x,w)","",I],
   ["../bramka-fit.mjs","w.decyzja.kolizje??[w.decyzja]","w.decyzja.kolizje??[]",I],
-  ["../bramka-fit.mjs","pokrycie(nowy,x)&&!osobne","false&&!osobne",I]
+  ["../bramka-fit.mjs","pokrycie(nowy,x)&&!osobne","false&&!osobne",I],
+  // Kod z aplikacji: każde urządzenie osoby, włączenie w One, właściwa sesja po ponownym potwierdzeniu.
+  ["logowanie.mjs","e.powod!=='mfa_verification_failed'||i===urzadzenia.length-1","true",N],
+  ["logowanie.mjs","||i===urzadzenia.length-1)throw e",")throw e",N],
+  ["logowanie.mjs","  throw blad('To konto nie ma jeszcze aplikacji z kodami.')\n","",N],
+  ["logowanie.mjs","f.factor_type==='totp'&&f.status==='verified'","f.factor_type==='totp'",N],
+  ["logowanie.mjs","if(ostatni?.zeton===z)ostatni=przed;","",N],
+  ["logowanie.mjs","    await navigator.locks.request(MAGAZYN,()=>gdzie()?.setItem(MAGAZYN,s.refresh_token))\n","",N],
+  ["logowanie.mjs","    await poKodzie((await swiezyDowod(d))?.dowod??s.access_token)\n","",N],
+  ["logowanie.mjs","(await swiezyDowod(d))?.dowod??s.access_token","s.access_token",N],
+  ["logowanie.mjs","w.data.totp.qr_code='data:image/svg+xml;utf-8,'+w.data.totp.qr_code","void 0",N],
+  ["logowanie.mjs","code:e.powod,message:e.message","message:e.message",N],
+  ["logowanie.mjs","currentLevel:poziom(await biezacy())","currentLevel:'aal1'",N],
+  ["logowanie.mjs","null,'DELETE'","null,'GET'",N]
 ]
 // Poza listą, bo usunięcie nie zmienia wyniku:
 // - kontrola roli w otworz i przelacz oraz usunięcie starego uchwytu (powielają odmowę platformy One),
@@ -470,7 +483,7 @@ const lista=[
 // - pozostałości po ponowionym usunięciu (wykonawca czyszczenia sprawdza to samo wcześniej),
 // - słowo 'osobny' przy porównaniu decyzji w bramka-fit (wpis z inną decyzją nigdy nie trafia do dziennika),
 // - drugi zamek przy rozstrzyganiu kolizji FIT (odkąd bramka One pyta o tę samą decyzję operatora, sama daje tę odmowę).
-const testy=[R,F,K,L,B,O,C,T,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs',S,W,Q,U,Z,Y,D,P,I,J,'convergence-rc2.test.mjs',G,V,X]
+const testy=[R,F,K,L,B,O,C,T,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs',S,W,Q,U,Z,Y,D,P,I,J,'convergence-rc2.test.mjs',G,V,X,N]
 // Opcjonalny zakres numerów, np. 101-120.
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity]
 const wybrane=lista.slice(od-1,po===Infinity?undefined:po)

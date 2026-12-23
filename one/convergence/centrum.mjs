@@ -14,6 +14,7 @@ const zmiany={'czlonkostwo.nadane':'rola nadana','czlonkostwo.odebrane':'rola od
 const grupy=[['Właściciele i administratorzy',['wlasciciel','administrator']],['Pracownicy',['pracownik']],['Trenerzy',['trener']],['Zawodnicy',['zawodnik']],['Klub',['klub']]]
 const bledy={400:'Sprawdź wpisane dane.',401:'Sesja wygasła albo dostęp się zmienił. Zaloguj się ponownie.',403:'Brak uprawnień do tej operacji.',
   404:'Nie znaleziono.',502:'Druga strona nie odpowiada. Spróbuj za chwilę.',503:'Usługa chwilowo nie odpowiada. Spróbuj za chwilę.',409:'Stan zmienił się w międzyczasie albo operacja jest niedozwolona w tym stanie.',429:'Osiągnięto limit.'}
+const rolaZKodem=()=>ja.role.some(r=>srodowisko.roleWzmocnione.includes(r.rola))
 const zarzadza=()=>['wlasciciel','administrator'].includes(kontekst?.rola)
 
 function el(rodzic,tag,tekst='',klasa=''){
@@ -337,10 +338,30 @@ const sekcje={
       if(czynna)el(w,'span','aktywna','znak tak')
       else przycisk(w,'Przełącz',async()=>{kontekst={org:r.org,rola:r.rola};return 'Aktywna rola: '+nazwyRol[r.rola]+' w '+r.nazwa+'.'},'drugi')
     }
-    if(!ja.wzmocnione&&ja.role.some(r=>srodowisko.roleWzmocnione.includes(r.rola)))
-      el(s,'p','Role z dostępem do danych innych osób otwiera logowanie z kodem z aplikacji. Włącz drugi składnik w ustawieniach konta BiegaMy.run i zaloguj się ponownie.')
+    if(!ja.wzmocnione&&rolaZKodem()){
+      el(s,'p','Role z dostępem do danych innych osób otwiera kod z aplikacji w Twoim telefonie.')
+      if(kontoweLogowanie())przycisk(s,'Podaj albo ustaw kod',async()=>{aktywna='Kod z aplikacji'})
+    }
     if(kontekst)przycisk(s,'Otwórz One',otworzOne)
     przycisk(s,'Wyloguj',async()=>{await wejscie({typ:'wyloguj'}).catch(()=>{});wyczysc();await zamknijKonto()},'drugi')
+  },
+  // Urządzenia obsługuje ten sam moduł co w BiegaMy.run. Tam karta jest tylko u trenerów, a tutaj potrzebuje jej każdy, kto zarządza.
+  async 'Kod z aplikacji'(s){
+    const d=kontoweLogowanie(),{drugiSkladnik}=await import('/logowanie.mjs')
+    await import('/mfa.mjs')
+    const M=globalThis.BM_MFA,sb=drugiSkladnik(d.publiczne,{poKodzie:async dowod=>{await wejscie({typ:'odnow',dostawca:d.nazwa,dowod});odnowiono=Date.now()}})
+    el(s,'h2','Kod z aplikacji')
+    const stan=await M.stan(sb)
+    if(M.wymagaKodu(stan)){
+      el(s,'p','To konto ma już aplikację z kodami. Wpisz z niej 6 cyfr.')
+      const kod=pole(s,'Kod z aplikacji')
+      Object.assign(kod,{inputMode:'numeric',autocomplete:'one-time-code'})
+      przycisk(s,'Potwierdź',async()=>{await sb.potwierdz(kod.value);aktywna='Konto';return 'Kod się zgadza. Wybierz rolę.'})
+      return
+    }
+    el(s,'p','Kod chroni dane innych osób także wtedy, gdy ktoś pozna Twoje hasło. Działa też przy logowaniu do BiegaMy.run.','cichy')
+    const panel=el(s,'div','','mfa'),pytaj=t=>Promise.resolve(confirm(t))
+    await M.panelBezpieczenstwa(panel,sb,{potwierdz:pytaj,komunikat:t=>{komunikat.textContent=t}}).odswiez()
   },
   async 'Moje dane'(s){
     const m=await wejscie({typ:'mojeDane'})
@@ -638,7 +659,7 @@ const sekcje={
   }
 }
 function dostepne(){
-  const lista=['Konto','Zaproszenia','Nowa organizacja','Moje dane']
+  const lista=['Konto','Zaproszenia','Nowa organizacja','Moje dane',...(kontoweLogowanie()&&(ja.wzmocnione||rolaZKodem())?['Kod z aplikacji']:[])]
   if(!kontekst)return lista
   lista.push('Organizacja')
   if(zarzadza())lista.push('Członkowie','Zaproszenia organizacji','Relacje','Moderatorzy')

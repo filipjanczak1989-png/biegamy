@@ -330,6 +330,45 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta', '--beta'], c
             dane_konta(e, ela, 'nowe-haslo-eli')
             klik(e, 'Zaloguj się')
             assert numer(e) == nr_eli, 'po zmianie hasła ten sam profil One'
+            # Zawodniczka zakłada klub. Rola właściciela czeka na kod z aplikacji, a ustawia go tutaj, na dwóch urządzeniach.
+            zakladka(e, 'Nowa organizacja')
+            e.get_by_label('Rodzaj').select_option('klub')
+            e.get_by_label('Identyfikator').fill('klub-rzeka')
+            e.get_by_label('Nazwa').fill('Klub Rzeka')
+            klik(e, 'Załóż')
+            zakladka(e, 'Konto')
+            expect(e.locator('#widok')).to_contain_text('wymaga drugiego składnika')
+            klik(e, 'Podaj albo ustaw kod')
+            expect(e.locator('.mfa')).to_contain_text('Wyłączone.')
+            urzadzenia = []
+            for ile in (1, 2):
+                e.get_by_role('button', name='Dodaj urządzenie').click()
+                expect(e.locator('.mfa-qr')).to_be_visible()
+                assert e.locator('.mfa-qr').evaluate('i => i.complete && i.naturalWidth > 0'), 'obraz z kodem QR'
+                urzadzenia.append(e.locator('.mfa-klucz').inner_text())
+                if ile == 1:
+                    foto(e, 'konta-kod-z-aplikacji')
+                    e.get_by_label('Kod z aplikacji (6 cyfr)').fill('000000')
+                    e.get_by_role('button', name='Potwierdź').click()
+                    expect(e.locator('.mfa')).to_contain_text('Zły kod.')
+                e.get_by_label('Kod z aplikacji (6 cyfr)').fill(totp(urzadzenia[-1]))
+                e.get_by_role('button', name='Potwierdź').click()
+                expect(e.locator('.mfa-wiersz')).to_have_count(ile)
+                komunikat(e, 'Urządzenie dodane')
+            expect(e.locator('.mfa')).to_contain_text('włączone, 2 urządzenia')
+            zakladka(e, 'Konto')
+            assert 'wymaga drugiego składnika' not in e.locator('#widok').inner_text(), 'rola otwarta bez ponownego logowania'
+            klik(e, 'Wyloguj')
+            # Zgubiony pierwszy telefon: wpuszcza kod z drugiego. Zgubione urządzenie można usunąć.
+            dane_konta(e, ela, 'nowe-haslo-eli', totp(urzadzenia[1]))
+            klik(e, 'Zaloguj się')
+            assert numer(e) == nr_eli
+            assert 'wymaga drugiego składnika' not in e.locator('#widok').inner_text()
+            zakladka(e, 'Kod z aplikacji')
+            e.once('dialog', lambda d: d.accept())
+            e.locator('.mfa-wiersz').filter(has_text='Urządzenie 1').get_by_role('button', name='Usuń').click()
+            expect(e.locator('.mfa-wiersz')).to_have_count(1)
+            zakladka(e, 'Konto')
             klik(e, 'Wyloguj')
             b.close()
             # Czy telefon zaproponuje instalację, mówi sama przeglądarka. Pyta zwykły profil, bo okno prywatne nie instaluje niczego.
@@ -347,11 +386,11 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta', '--beta'], c
         assert not bledy, bledy
         # Serwer One nie dostał ani razu hasła, adresu e-mail ani kodu.
         assert not any(k in adres for k in opis['zaproszenia'] for adres, _ in do_one), 'kod zaproszenia nie idzie w adresie'
-        tajne = [o['haslo'] for o in opis['konta']] + [o['email'] for o in opis['konta']] + ['zle-haslo', 'refresh_token']
+        tajne = urzadzenia + [o['haslo'] for o in opis['konta']] + [o['email'] for o in opis['konta']] + ['zle-haslo', 'refresh_token']
         for adres, tresc in do_one:
             assert not any(t in adres + tresc for t in tajne), 'dane logowania trafiły do serwera One: ' + adres
         assert sum('zaloguj' in t for _, t in do_one) >= 4
-        print('Konta BiegaMy.run w One: logowanie, pierwsze wejście, drugi składnik, ekrany One, przeładowanie, odnawianie i unieważnienie sesji, moderator, kopia danych, usunięcie. Żądań do One: %d, poza komputer: 0.' % len(do_one))
+        print('Konta BiegaMy.run w One: logowanie, pierwsze wejście, drugi składnik i jego ustawienie, ekrany One, przeładowanie, odnawianie i unieważnienie sesji, moderator, kopia danych, usunięcie. Żądań do One: %d, poza komputer: 0.' % len(do_one))
     finally:
         serwer.stdin.close()
         serwer.wait(timeout=20)

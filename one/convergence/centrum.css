@@ -38,3 +38,12 @@ textarea{min-height:76px;resize:vertical;overflow-wrap:anywhere}
 @media (max-width:520px){h1{font-size:22px}input,select,textarea{max-width:none}}
 label:has(input[type=checkbox]){display:flex;flex-direction:row-reverse;justify-content:flex-end;align-items:center;gap:10px;color:var(--tekst)}
 input[type=checkbox]{width:22px;height:22px;min-height:22px;padding:0;accent-color:var(--akcent);flex:none}
+.mfa-lista{margin:8px 0}
+.mfa-wiersz{display:flex;gap:12px;align-items:center;justify-content:space-between}
+.mfa-wiersz small{display:block;color:var(--cichy)}
+.mfa-przycisk--usun{background:transparent;border:1px solid var(--zle);color:var(--zle)}
+.mfa-krok-tytul{font-weight:600;margin:8px 0}
+.mfa-opis{color:var(--cichy);font-size:14px;margin:6px 0}
+.mfa-blad{color:var(--akcent);margin:6px 0}
+.mfa-qr{display:block;width:200px;height:200px;margin:10px 0;padding:8px;background:#fff;border-radius:10px}
+.mfa-klucz{display:block;margin:0 0 10px;font-size:16px;overflow-wrap:anywhere}

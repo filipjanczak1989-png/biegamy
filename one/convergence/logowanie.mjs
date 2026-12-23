@@ -4,30 +4,41 @@
 const blad=(tekst,dodatek={})=>Object.assign(Error(tekst),dodatek)
 const MAGAZYN='one-konto'
 let ostatni=null
-async function zapytaj({wydawca,klucz},sciezka,tresc,zeton){
+async function zapytaj({wydawca,klucz},sciezka,tresc,zeton,metoda='POST'){
   let r
   try{
-    r=await fetch(wydawca+sciezka,{method:'POST',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',keepalive:true,signal:AbortSignal.timeout(10000),
-      headers:{'content-type':'application/json',...(klucz?{apikey:klucz}:{}),...(zeton?{authorization:'Bearer '+zeton}:{})},body:JSON.stringify(tresc)})
+    r=await fetch(wydawca+sciezka,{method:metoda,credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',keepalive:true,signal:AbortSignal.timeout(10000),
+      headers:{'content-type':'application/json',...(klucz?{apikey:klucz}:{}),...(zeton?{authorization:'Bearer '+zeton}:{})},...(tresc?{body:JSON.stringify(tresc)}:{})})
   }catch{throw blad('Logowanie BiegaMy.run nie odpowiada. Spróbuj za chwilę.')}
   const w=r.status===204?null:await r.json().catch(()=>null)
   if(!r.ok)throw blad(w?.error_code==='invalid_credentials'?'Nieprawidłowy e-mail lub hasło.':w?.error_code==='mfa_verification_failed'?'Nieprawidłowy kod z aplikacji.':
-    r.status===429?'Za dużo prób. Odczekaj chwilę.':'Logowanie BiegaMy.run odmówiło. Spróbuj ponownie.',{odmowa:[400,401,403].includes(r.status)})
+    r.status===429?'Za dużo prób. Odczekaj chwilę.':'Logowanie BiegaMy.run odmówiło. Spróbuj ponownie.',{odmowa:[400,401,403].includes(r.status),status:r.status,powod:w?.error_code})
   if(w?.access_token)ostatni={zeton:w.access_token,do:Date.now()+w.expires_in*1000-30000}
   return w
 }
+const potwierdzone=f=>f.factor_type==='totp'&&f.status==='verified'
+// BiegaMy.run prosi trenerów o dwa urządzenia. Kod pasuje tylko do swojego, więc pytamy o każde po kolei.
+async function sprawdzKod(d,urzadzenia,kod,zeton){
+  for(const [i,f] of urzadzenia.entries()){
+    const adres='/factors/'+encodeURIComponent(f.id)
+    try{return await zapytaj(d,adres+'/verify',{challenge_id:(await zapytaj(d,adres+'/challenge',{},zeton)).id,code:kod.replace(/\s/g,'')},zeton)}
+    catch(e){if(e.powod!=='mfa_verification_failed'||i===urzadzenia.length-1)throw e}
+  }
+  throw blad('To konto nie ma jeszcze aplikacji z kodami.')
+}
 export async function dowodBiegaMy(d,{email,haslo,kod=''}){
+  const przed=ostatni
   let s=await zapytaj(d,'/token?grant_type=password',{email:email.trim().toLowerCase(),password:haslo})
-  const czynnik=s.user?.factors?.find(f=>f.factor_type==='totp'&&f.status==='verified'),nazwa=s.user?.user_metadata?.full_name??''
-  const zakoncz=()=>zapytaj(d,'/logout?scope=local',{},s.access_token).catch(()=>{})
-  if(czynnik){
+  const urzadzenia=(s.user?.factors??[]).filter(potwierdzone),nazwa=s.user?.user_metadata?.full_name??''
+  // Ta sesja mogła służyć tylko do potwierdzenia osoby. Po jej zamknięciu wraca poprzednia.
+  const zakoncz=()=>{const z=s.access_token;if(ostatni?.zeton===z)ostatni=przed;return zapytaj(d,'/logout?scope=local',{},z).catch(()=>{})}
+  if(urzadzenia.length){
     if(!kod.trim()){
       await zakoncz()
       throw blad('To konto ma drugi składnik. Podaj kod z aplikacji.',{kodPotrzebny:true})
     }
     try{
-      const w=await zapytaj(d,'/factors/'+encodeURIComponent(czynnik.id)+'/challenge',{},s.access_token)
-      s=await zapytaj(d,'/factors/'+encodeURIComponent(czynnik.id)+'/verify',{challenge_id:w.id,code:kod.replace(/\s/g,'')},s.access_token)
+      s=await sprawdzKod(d,urzadzenia,kod,s.access_token)
     }catch(e){
       await zakoncz()
       throw e
@@ -36,7 +47,8 @@ export async function dowodBiegaMy(d,{email,haslo,kod=''}){
   return {dowod:s.access_token,odswiezenie:s.refresh_token,zakoncz,nazwa}
 }
 
-const wydany=zeton=>{try{return JSON.parse(atob(zeton.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).iat}catch{return 0}}
+const tresc=zeton=>{try{return JSON.parse(atob(zeton.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))}catch{return {}}}
+const wydany=zeton=>tresc(zeton).iat??0,poziom=zeton=>tresc(zeton).aal??null
 
 // Zablokowane dane stron rzucają wyjątek. Wtedy logowanie działa, tylko nie przeżywa przeładowania.
 const magazyny=()=>{try{return [sessionStorage,localStorage]}catch{return []}}
@@ -75,6 +87,36 @@ export const swiezyDowod=d=>navigator.locks.request(MAGAZYN,async()=>{
   }
   throw blad('Logowanie BiegaMy.run nie odpowiada. Spróbuj za chwilę.')
 })
+// Drugi składnik włącza, sprawdza i usuwa ten sam moduł co w BiegaMy.run (js/mfa.mjs). Zna on bibliotekę Supabase, więc dostaje te same
+// polecenia. Sekret widzi tylko osoba i dostawca logowania. Potwierdzony kod podnosi poziom trwającej sesji, a nowy żeton idzie do poKodzie.
+export function drugiSkladnik(d,{poKodzie=()=>{}}={}){
+  const biezacy=async()=>{
+    if(!(ostatni?.do>Date.now())&&!await swiezyDowod(d))throw blad('Sesja w BiegaMy.run została zamknięta. Zaloguj się ponownie.')
+    return ostatni.zeton
+  }
+  const pytanie=async(sciezka,tresc,metoda)=>zapytaj(d,sciezka,tresc,await biezacy(),metoda)
+  const urzadzenia=async()=>(await pytanie('/user',null,'GET')).factors??[]
+  const potwierdz=async(lista,kod)=>{
+    const s=await sprawdzKod(d,lista,kod,await biezacy())
+    await navigator.locks.request(MAGAZYN,()=>gdzie()?.setItem(MAGAZYN,s.refresh_token))
+    // Dowód bierzemy z odświeżenia, bo ono pilnuje, żeby dwa żetony z tej samej sekundy nie były jednakowe.
+    await poKodzie((await swiezyDowod(d))?.dowod??s.access_token)
+    return s
+  }
+  const wynik=fn=>async q=>{try{return {data:await fn(q),error:null}}catch(e){return {data:null,error:{code:e.powod,message:e.message,status:e.status}}}}
+  return {potwierdz:async kod=>potwierdz((await urzadzenia()).filter(potwierdzone),kod),auth:{mfa:{
+    getAuthenticatorAssuranceLevel:wynik(async()=>({currentLevel:poziom(await biezacy()),nextLevel:(await urzadzenia()).some(potwierdzone)?'aal2':'aal1'})),
+    listFactors:wynik(async()=>({all:await urzadzenia()})),
+    async enroll({friendlyName}){
+      const w=await wynik(()=>pytanie('/factors',{factor_type:'totp',friendly_name:friendlyName}))()
+      if(w.data)w.data.totp.qr_code='data:image/svg+xml;utf-8,'+w.data.totp.qr_code
+      return w
+    },
+    challenge:wynik(async()=>({id:null})),
+    verify:wynik(({factorId,code})=>potwierdz([{id:factorId}],code)),
+    unenroll:wynik(({factorId})=>pytanie('/factors/'+encodeURIComponent(factorId),null,'DELETE'))
+  }}}
+}
 // Najpierw znika z tego urządzenia, potem zamykamy sesję u dostawcy.
 export async function zakonczSesje(d){
   const odswiezenie=gdzie()?.getItem(MAGAZYN)

@@ -48,12 +48,13 @@ Możliwy jest też drugi wariant: operator wcześniej łączy listę kont z prof
 1. Próba z **osobnym, pustym projektem Supabase** i kontami syntetycznymi: jedno polecenie, opis w `one/supabase-test/SUPABASE-TEST.md`. Mój próbny wydawca odtwarza kod źródłowy i dokumentację, a nie działający system. Tylko prawdziwy projekt potwierdzi zgodność.
 2. Odczytać w panelu produkcji trzy ustawienia (czas życia żetonu, CAPTCHA, drugi składnik). Niczego nie zmieniać.
 3. Adres logowania i klucz publikowalny w konfiguracji serwera oraz osobny commit otwierający tryb `beta` po zgodzie dyrektora.
-4. Trenerzy włączają drugi składnik w BiegaMy.run, zanim dostaną zaproszenie.
+4. Trenerzy włączają kod z aplikacji na dwóch urządzeniach, w BiegaMy.run albo w One: Moje konto, Kod z aplikacji. Właściciele i pracownicy bez konta trenera robią to w One. Gdy ktoś zgubi oba urządzenia, usuwa je operator w panelu Supabase, w danych tego konta.
 
 ## Otwarte
 
 - Osoba, która usunie konto w BiegaMy.run, traci możliwość logowania do One, ale jej dane w One zostają do czasu wykonania polecenia `usun … konto-macierzyste`. Docelowo BiegaMy.run powinno wysyłać do One podpisane powiadomienie. To zmiana w produkcji, więc jej nie robiłem.
 - Żeton nie mówi, czy konto **ma** włączony drugi składnik, tylko czy go użyto. Dlatego regułę opieramy na roli.
+- Konto z włączonym kodem zmieni zapomniane hasło dopiero po usunięciu urządzeń przez operatora. Tak działa Supabase: nowe hasło wymaga wtedy sesji potwierdzonej kodem.
 
 ## Próby
 
@@ -61,6 +62,7 @@ Możliwy jest też drugi wariant: operator wcześniej łączy listę kont z prof
 node --test one/genesis-logowanie.test.mjs          # adapter: kontrakt, podrobione i niepasujące żetony, rotacja kluczy
 node --test one/genesis-wydawca.test.mjs            # potwierdzanie u wydawcy: HS256, ES256, unieważnienie, awarie, limity
 node --test one/convergence-sesje.test.mjs          # odnawianie, wylogowanie i zmiana hasła na prawdziwym serwerze One
+node --test one/convergence-logowanie.test.mjs      # kod z aplikacji: dwa urządzenia, włączenie w One, właściwa sesja przy wylogowaniu
 node --test one/supabase-test.test.mjs              # narzędzia pustego projektu testowego
 python3 one/convergence/proba-konta.py              # cała droga w Chromium
 node one/convergence/start.mjs --demo --konta       # ręcznie: konta i hasła wypisze terminal
