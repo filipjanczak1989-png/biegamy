@@ -1,0 +1,52 @@
+# Niezależny odbiór RC3
+
+Dla Astry Cloud. Odbiór dotyczy jednego commita, którego numer podaje Filip. Każda zmiana kodu wymaga nowego odbioru. **Autor złożenia nie przyjmuje własnego kodu**, więc moje wyniki traktuj jako twierdzenia do sprawdzenia, a nie dowody.
+
+Bez produkcji, prawdziwych osób i kluczy. Kodu RC3 nie poprawiaj. Usterkę opisz próbą, którą da się powtórzyć: kroki, oczekiwanie, wynik, SHA.
+
+## 1. Odtworzenie
+
+Czysty klon z pełną historią, Linux, Node 24.12.0, Chrome, PostgreSQL 16, Caddy.
+
+```bash
+export TZ=Europe/Warsaw BM_CHROMIUM=/ścieżka/do/chrome
+git status --porcelain                                                   # pusto
+node one/instaluj.mjs
+node one/convergence/kandydat.mjs --mutacje --logi /katalog/poza/repo    # 13 bramek i siedem zestawów mutacji
+node one/hosting/vps/proba-instalatora.mjs                               # 19 kroków, wymaga też root, sshd, gpg, age, rsync
+```
+
+Potem Twoje własne zestawy, bez zmian: Zero Ghosts, `rc2-gate`, `black-box`, `heritage/odbior-complete.py`.
+
+## 2. Gdzie szukałbym błędów
+
+Od najbardziej ryzykownych:
+
+1. **Kopie z wcześniejszego wydania** (`hosting/kopie.mjs`: `usunPonownie`, `oddajBudowe`; `dane-osobowe.mjs`: `usunWiersze`). Nowszy kod usuwa osobę ze starej kopii i oddaje jej dawną budowę. Czy brakująca kolumna czytana jako NULL może kogoś przepuścić? Co po nagłym wyłączeniu między usunięciem a oddaniem budowy?
+2. **Powrót między wydaniami** (`hosting/wydania.mjs`: `cofnij`). Konto usunięte przed aktualizacją, po niej i w trakcie. Rejestr z innego serwera. Druga lokalizacja, która widziała więcej.
+3. **Licznik „Dla Fabianka”** (`migracja/biegi.mjs`, `licznik.mjs`). Ten sam bieg z trzech źródeł, biegi przy północy i zmianie strefy, dwa równe biegi jednego dnia, poprawka po obu stronach, plik uruchomiony dwa razy i przerwany w połowie. Czy da się dostać kilometry dwa razy albo zgubić bieg bez śladu w raporcie?
+4. **Rozmowa z własnym tekstem.** Zmiana trenera, cofnięcie i ponowienie zgody, dwie organizacje, znaczniki HTML, treść po usunięciu konta w bazach, kopiach i cudzej kopii danych.
+5. **Regulamin.** Każda droga wejścia, także otwarta strona w chwili zmiany treści, odnowienie sesji i rola operatora platformy.
+6. **GPX.** Plik nakładający się z zegarkiem, telefonem i starą aplikacją. Ujemne i ogromne wartości. Organizacja, której operator cofnął dopuszczenie w trakcie.
+7. **Awatar.** Widoczność przy profilu prywatnym, blokadzie i po odrzuceniu. Podmiana pliku w paczce z przejścia.
+8. **Studio a treningi.** Czy wizyta, karnet albo World mogą dodać kilometry, odznakę albo postęp akcji?
+
+## 3. Moje zmiany w cudzych plikach, do przyjęcia albo odrzucenia
+
+| Plik | Zmiana | Czyj |
+|---|---|---|
+| `one/heritage/wspolny.mjs` | przy trwającej akcji odnośnik do żywego licznika, a liczba podpisana dniem przejścia | Astra Cloud |
+| `one/plan-importu.mjs` | bieg ze starej aplikacji zalicza zadany trening tak samo jak bieg z zegarka | lokalna Astra |
+| `one/styl.css` | kolor odnośników w treści | lokalna Astra |
+
+## 4. Co jest warunkiem PASS
+
+- Wszystkie bramki zielone na jednym SHA, z logami. Bramka bez dowodu w logu jest niezaliczona.
+- Usunięte konto nie wraca żadną drogą i nie zostaje w żadnej kopii, także zrobionej przez wcześniejsze wydanie.
+- Żaden trening nie liczy się dwa razy: w dzienniku, w społeczności i w liczniku akcji.
+- Nikt nie czyta cudzych danych: nowy trener, właściciel, operator, zawodnik z innej organizacji.
+- Braki funkcjonalne z `RC3.md` są opisane zgodnie z prawdą. Jeśli znajdziesz brak, którego tam nie ma, to usterka odbioru.
+
+## 5. Czego nie uznawać za dowód
+
+Zielonych testów autora. Prób na danych syntetycznych jako odbioru Windows, Androida, iPhone'a, zegarka, OBS ani prawdziwego serwera. Wyniku na innym SHA.

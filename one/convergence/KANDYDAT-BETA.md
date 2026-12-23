@@ -1,6 +1,6 @@
 # Macierz wydania zamkniętej Bety
 
-Stan na 22.12.2026, dla RC2 (`RC2.md`). **To nie jest wydanie.** Zielony przebieg programu `kandydat.mjs` pozwala przekazać commit do odbioru i nie podnosi żadnego stopnia w tej tabeli. Wydanie ogłasza wyłącznie Filip.
+Stan na 23.12.2026, dla RC3 (`RC3.md`), które nie jest jeszcze nominowane. **To nie jest wydanie.** Zielony przebieg programu `kandydat.mjs` pozwala przekazać commit do odbioru i nie podnosi żadnego stopnia w tej tabeli. Wydanie ogłasza wyłącznie Filip.
 
 ## Stopnie
 
@@ -17,16 +17,16 @@ Dziś żadna blokada nie jest odebrana na prawdziwym środowisku.
 
 | Nr | Blokada | Stopień | Dowód dzisiaj | Kto | Zależy od | Co zostało |
 |---|---|---|---|---|---|---|
-| B1 | Niezależny audyt Genesis, Convergence i hostingu | laboratoryjnie | `one/genesis-*.test.mjs`, mutacje Genesis i Convergence, grupa Genesis z zestawu Astry Cloud | Astra Cloud | nominowany SHA RC2 | Raport z audytu dla tego SHA |
-| B2 | Niezależny zestaw RC2 bez kalibracji | laboratoryjnie | Zero Ghosts z PASS dla `9404d563`. Scenariusze 20/20 i 15/15 w tym złożeniu | Astra Cloud | nominowany SHA, decyzja o próbie `usuwanie.mjs` (`RC2.md`) | Pełny przebieg `odbior.py` |
+| B1 | Niezależny audyt Genesis, Convergence i hostingu | laboratoryjnie | `one/genesis-*.test.mjs`, mutacje Genesis i Convergence, grupa Genesis z zestawu Astry Cloud | Astra Cloud | SHA RC3 | Poprawki RC2 i przejście odebrane zakresowo. Zostaje audyt całego RC3 (`ODBIOR-RC3.md`) |
+| B2 | Niezależny zestaw odbiorowy bez kalibracji | laboratoryjnie | Zero Ghosts z PASS dla `9404d563`. Scenariusze 20/20 i 15/15 w tym złożeniu | Astra Cloud | nominowany SHA, decyzja o próbie `usuwanie.mjs` (`RC2.md`) | Pełny przebieg `odbior.py` |
 | B3 | Logowanie kontem BiegaMy.run | do rzeczywistego odbioru | `genesis-logowanie`, `genesis-wydawca`, `convergence-sesje`, próba w Chromium, 17 kroków odbioru na atrapie z prawdziwym Postgresem | Filip, potem Klaudiusz | zgoda na trzeci projekt Supabase | Jedno polecenie z `one/supabase-test/SUPABASE-TEST.md` na pustym projekcie. Potem odczyt trzech ustawień produkcji |
-| B4 | Hosting | do rzeczywistego odbioru | Próba instalatora, One w przeglądarce przez HTTPS za prawdziwym Caddy (`proba-https.py`), próba usługi w ograniczeniach systemd, utrata serwera i odtworzenie przez HTTPS, pomiar dla 20, 50 i 100 osób (`one/hosting/VPS.md`) | Filip | zakup serwera, subdomena, druga lokalizacja | Instalator na prawdziwym serwerze i pierwsze próbne odtworzenie |
+| B4 | Hosting | do rzeczywistego odbioru | Próba instalatora w prawdziwym trybie Bety, lista gotowości (`biegamy-one gotowosc`), powrót między wydaniami o różnej budowie baz, One w przeglądarce przez HTTPS za prawdziwym Caddy (`proba-https.py`), próba usługi w ograniczeniach systemd, utrata serwera i odtworzenie przez HTTPS, pomiar dla 20, 50 i 100 osób (`one/hosting/VPS.md`) | Filip | zakup serwera, subdomena, druga lokalizacja | Instalator na prawdziwym serwerze i pierwsze próbne odtworzenie |
 | B5 | Zmiany w plikach One i Heritage przyjęte przez właścicielki | laboratoryjnie | One `900aaa12` przyjęło większość wcześniejszych prób. Rozliczenie plik po pliku i nowe próby: `CONVERGENCE.md` | lokalna Astra, Astra Cloud | publikacja RC2 | Przyjęcie albo własny odpowiednik listy z `CONVERGENCE.md` |
 | B6 | Bramka FIT decyzją operatora | do rzeczywistego odbioru | Przyjęte w One. `convergence-fit-kontrakt`, `genesis-fit`, grupa kontrakty. Cała droga na serwerze, od polecenia operatora do wpisu w dzienniku: `hosting-gospodarz` i próba instalatora | lokalna Astra, odbiór Astra Cloud | B2, B4, decyzja o prawdziwych plikach | `biegamy-one dopusc-fit test <organizacja>` na serwerze testowym |
 | B7 | Zawodnik wycofuje własny bieg bez trenera | do rzeczywistego odbioru | Przyjęte w One. `convergence-fit`, `convergence-rc2`, próba B7 z `rc2-gate/historia.mjs` | lokalna Astra, odbiór Astra Cloud | B2 | Próba z prawdziwym plikiem z zegarka |
 | B8 | Typ treningu w dzienniku i odznakach | do rzeczywistego odbioru | Przyjęte w One. `convergence-fit`, grupy korekta i odznaki | lokalna Astra, odbiór Astra Cloud | B2 | Decyzja, czy „Bieg ciągły” liczy się jako Tempo |
 | B9 | Moderacja i odwołania | do rzeczywistego odbioru | Wyznaczanie osób, kolejka, decyzja z uzasadnieniem i odwołanie rozpatrywane przez inną osobę. `convergence-moderacja`, grupa moderacja | Filip | druga osoba do odwołań | Wskazanie drugiej osoby i zatwierdzenie zasad w `REGULAMIN-BETY.md` |
-| B10 | Prywatność i retencja | do rzeczywistego odbioru | Eksport i usunięcie w pięciu bazach, kopiach i drugiej lokalizacji, PASS dla ZG1 do ZG7. Projekty dokumentów w `one/dokumenty` | Filip z prawnikiem | przegląd prawny | Zatwierdzenie terminów, polityki, regulaminu, wieku i sposobu zgody na dane o zdrowiu |
+| B10 | Prywatność i retencja | do rzeczywistego odbioru | Eksport i usunięcie w pięciu bazach, kopiach i drugiej lokalizacji, PASS dla ZG1 do ZG7. Projekty dokumentów w `one/dokumenty`. Tester przyjmuje regulamin przed wejściem, a serwer Bety nie rusza, dopóki teksty mają braki (`convergence-regulamin`) | Filip z prawnikiem | przegląd prawny | Zatwierdzenie terminów, polityki, regulaminu, wieku i sposobu zgody na dane o zdrowiu |
 | B11 | PWA na prawdziwym telefonie i prawdziwy zegarek | do rzeczywistego odbioru | Chrome nie widzi przeszkód w instalacji (`proba-konta.py`). Ekrany każdej roli na szerokości telefonu, razem z podstawionymi awariami (`proba-ekranow.py`). Powrót do aplikacji, wybór pliku i braki sieci (`proba-telefonu.py`). Wyłącznie Linux i Chrome bez okna | Filip | B3, B4 | Lista „Sprawdzenie na telefonie” w `one/hosting/VPS.md`: jeden Android, jeden iPhone, jeden prawdziwy plik FIT. Google Play i APK nie blokują pierwszej Bety |
 | B12 | Publikacja `main` nie wystawia katalogu `one` | do rzeczywistego odbioru | PR #10 scalony 22.12.2026 o 10:25, wdrożenie przeszło. Test `blizna-319` z prawdziwym rsync w tym złożeniu | Filip, odbiór Astra Cloud | nic | Potwierdzenie audytorki. Katalogu `one` na `main` nie ma, więc wykluczenia nie widać jeszcze w praktyce |
 | B13 | Pojemność ponad 100 osób i sesji | do rzeczywistego odbioru | Przyjęte w One. `convergence-pojemnosc`, obciążenie 20, 50 i 100 osób. Na Windows lokalna Astra zmierzyła przy 100 osobach naraz przestój do 7,4 s | lokalna Astra, pomiar Filip | B4 | Pomiar na kupionym serwerze, zanim testerów będzie więcej niż 20 |
@@ -54,7 +54,7 @@ Zgodność tej tabeli z programem sprawdza `convergence-kandydat.test.mjs`.
 
 ## Kolejność
 
-1. B1 i B2: niezależna kwalifikacja RC2.
+1. B1 i B2: niezależny odbiór RC3.
 2. B5, B14 i B15: przyjęcie kontraktów. Można równolegle.
 3. B3 i B4: projekt testowy i serwer. Można zacząć od razu po zgodzie, bo nie wymagają danych użytkowników.
 4. B9 i B10: zasady i dokumenty przed zaproszeniem pierwszej osoby.

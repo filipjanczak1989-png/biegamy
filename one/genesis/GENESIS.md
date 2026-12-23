@@ -186,7 +186,7 @@ Decyzja dyrekcji: Beta dla najwyżej 20 zaproszonych osób. Do tej pory w trybie
 - Kod przepada w tej samej transakcji, w której powstaje konto. Zły dowód logowania albo zajęte konto go nie zużywają.
 - Liczbę miejsc podaje gospodarz: `sesje(g,{miejsca:20})`. Bez niej rejestracja jest otwarta. Tak działa tylko laboratorium.
 
-Schemat bazy w wersji 7 (`g_dokumenty`), z podniesieniem z wersji 1 do 6 bez zmiany ani jednego starego wpisu.
+Schemat bazy w wersji 7 (`g_dokumenty`), z podniesieniem z wersji 1 do 6 bez zmiany ani jednego starego wpisu. **Nowa wersja tylko dodaje tabele i indeksy.** Dzięki temu kopię sprzed aktualizacji da się wyczyścić z usuniętych kont nowszym kodem, a starsze wydanie nadal ją otworzy (`hosting/kopie.mjs`, `oddajBudowe`).
 
 **Regulamin.** Zdarzenie `dokument.przyjety {dokument, wersja}` zapisuje wyłącznie sama osoba. Operator, serwer ani przejście ze starej aplikacji nie przyjmą go za nią. Wersja to skrót treści z `one/dokumenty`. Bez przyjętej bieżącej wersji wejście odmawia (428) założenia profilu, organizacji, odpowiedzi na zaproszenie i otwarcia One, a wylogowanie, kopia danych i usunięcie konta działają zawsze. W laboratorium dokumentów nie ma i nic się nie zmienia.
 

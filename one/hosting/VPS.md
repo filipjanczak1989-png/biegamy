@@ -92,7 +92,7 @@ Raz na Androidzie, raz na iPhonie, na serwerze testowym:
 | zobaczyć, ile miejsc zostało | `biegamy-one zaproszenia beta` |
 | cofnąć link, który poszedł nie tam, gdzie miał | `biegamy-one cofnij-zaproszenie beta <kod>` |
 | zaktualizować One | `biegamy-one wydaj beta <numer wydania>` |
-| wrócić do poprzedniego wydania | `biegamy-one cofnij beta` |
+| wrócić do poprzedniego wydania | `biegamy-one cofnij beta`. Gdy nowe wydanie zmieniło budowę baz, powrót oddaje dane z chwili aktualizacji. Polecenie najpierw o tym mówi i czeka, aż dopiszesz `z-danymi` |
 | zobaczyć organizacje i ich numery | `biegamy-one organizacje beta` |
 | pozwolić organizacji zatwierdzać biegi z pliku FIT | `biegamy-one dopusc-fit test <organizacja>`, cofnięcie: `cofnij-fit`. W Becie dopiero po Twojej osobnej decyzji (`one/convergence/KANDYDAT-BETA.md`) |
 | odciąć konto bez usuwania danych, na przykład po zgubieniu telefonu | `biegamy-one zawies beta <numer konta>`, potem `przywroc` |
@@ -119,11 +119,11 @@ Raz na kwartał: `biegamy-one proba-odtworzenia beta`. Kopia, której nikt nie o
 
 ## Co sprawdziłem, a czego nie
 
-| Sprawdzone na tym komputerze (`vps/proba-instalatora.mjs`, 18 kroków) | Dopiero na prawdziwym serwerze |
+| Sprawdzone na tym komputerze (`vps/proba-instalatora.mjs`, 19 kroków) | Dopiero na prawdziwym serwerze |
 |---|---|
 | Cała instalacja, powtórna instalacja, dwa środowiska obok siebie | Kupiony serwer i jego system |
 | Pytania w prawdziwym terminalu, prawdziwe SSH i rsync, świadek przez HTTPS | Drugi dostawca i Twój telefon |
-| Zaproszenia, aktualizacja, odrzucenie zepsutego wydania, powrót | Certyfikat dla prawdziwej domeny |
+| Zaproszenia, aktualizacja, odrzucenie zepsutego wydania, powrót, także do wydania o innej budowie baz | Certyfikat dla prawdziwej domeny |
 | Beta w swoim prawdziwym trybie: przed zgodą odmawia, po jednym commicie rusza, wpuszcza z zaproszeniem i regulaminem, aktualizuje się i cofa | Prawdziwi testerzy |
 | Usługa, która żyje i nie odpowiada; wniosek o usunięcie konta | Sam systemd. One działa za to w tych samych ograniczeniach, które on nakłada: osobne konto, żadnych uprawnień, system tylko do odczytu, ten sam filtr wywołań (`vps/proba-piaskownicy.mjs`) |
 | Utrata serwera i przeniesienie na nowy: usunięte konto nie wraca | Prawdziwy projekt logowania |

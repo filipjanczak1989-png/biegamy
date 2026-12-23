@@ -2,7 +2,7 @@
 
 Dla Filipa. **Nic nie zostało kupione ani uruchomione.** Szczegóły każdego polecenia są w `VPS.md`, a to jest kolejność.
 
-Całą drogę przeszedłem na próbnym serwerze w tym samym trybie, w którym stanie Beta: jeden commit ze zgodą, instalacja, druga lokalizacja, zaproszenia, logowanie, regulamin, kopia, odtworzenie, aktualizacja i powrót (`vps/proba-instalatora.mjs`, 18 kroków). Zastępcze były tylko: kupiony serwer, domena, prawdziwe logowanie i certyfikat.
+Całą drogę przeszedłem na próbnym serwerze w tym samym trybie, w którym stanie Beta: jeden commit ze zgodą, instalacja, druga lokalizacja, zaproszenia, logowanie, regulamin, kopia, odtworzenie, aktualizacja i powrót (`vps/proba-instalatora.mjs`, 19 kroków). Zastępcze były tylko: kupiony serwer, domena, prawdziwe logowanie i certyfikat.
 
 ## Co jest potrzebne od Ciebie
 
@@ -71,4 +71,4 @@ Polecenie zapisuje plik SQL z brakującymi biegami i nic nie wykonuje. Bieg, kt�
 
 ## Gdy coś się stanie
 
-Powrót do poprzedniego wydania: `biegamy-one cofnij beta`. Utrata serwera, brak drugiej lokalizacji i cofnięte dane: rozdział „Gdy coś się stanie” w `VPS.md`. Stara aplikacja działa cały czas obok, więc awaria Bety nikomu nie zabiera treningów.
+Powrót do poprzedniego wydania: `biegamy-one cofnij beta`. Gdyby miał zabrać komuś zapisy, polecenie najpierw o tym mówi i niczego nie zmienia. Utrata serwera, brak drugiej lokalizacji i cofnięte dane: rozdział „Gdy coś się stanie” w `VPS.md`. Stara aplikacja działa cały czas obok, więc awaria Bety nikomu nie zabiera treningów.

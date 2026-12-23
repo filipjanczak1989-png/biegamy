@@ -170,16 +170,18 @@ function duchy(plik,usuniete){
 const zRejestru=(r,klucz)=>{const znane=new Set(r.map(u=>u.odcisk));return id=>znane.has(odcisk(id,klucz))}
 const budowa=db=>({wersja:db.prepare('PRAGMA user_version').get().user_version,obiekty:db.prepare("SELECT type,name,sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY type,name").all().map(o=>({...o}))})
 // Kopia ma zostać kopią swojego wydania. Nowszy kod przy otwarciu podnosi bazę Genesis, a starszy już by jej nie otworzył, więc
-// powrót do niego by się nie udał. Cofamy tylko puste tabele, które doszły przy podniesieniu. Gdyby zmieniło się coś jeszcze, baza
-// zostaje podniesiona, a powrót zatrzyma próba na kopii.
+// powrót do niego by się nie udał. Cofamy tylko to, co doszło przy podniesieniu: puste tabele i indeksy. Gdyby zmieniło się coś
+// jeszcze, baza zostaje podniesiona, a powrót zatrzyma próba na kopii. Dlatego nowe wersje Genesis tylko dodają tabele.
 function oddajBudowe(plik,przed){
-  const db=new DatabaseSync(plik)
+  const db=new DatabaseSync(plik),taka=()=>JSON.stringify(budowa(db))===JSON.stringify(przed)
   try{
-    const byly=new Set(przed.obiekty.map(o=>o.name)),nowe=budowa(db).obiekty.filter(o=>o.type==='table'&&!byly.has(o.name)).map(o=>'"'+o.name.replaceAll('"','""')+'"')
+    if(taka())return
+    const byly=new Set(przed.obiekty.map(o=>o.name)),nowe=budowa(db).obiekty.filter(o=>!byly.has(o.name)).map(o=>({tabela:o.type==='table',co:o.type+' "'+o.name.replaceAll('"','""')+'"'}))
     db.exec('PRAGMA secure_delete=ON; BEGIN IMMEDIATE')
-    if(nowe.every(t=>!db.prepare('SELECT 1 FROM '+t+' LIMIT 1').get()))for(const t of nowe)db.exec('DROP TABLE '+t)
+    if(nowe.every(o=>!o.tabela||!db.prepare('SELECT 1 FROM '+o.co.slice(6)+' LIMIT 1').get()))
+      for(const o of nowe.sort((a,b)=>a.tabela-b.tabela))db.exec('DROP '+o.co)
     db.exec('PRAGMA user_version='+przed.wersja)
-    db.exec(JSON.stringify(budowa(db))===JSON.stringify(przed)?'COMMIT':'ROLLBACK')
+    db.exec(taka()?'COMMIT':'ROLLBACK')
   }finally{db.close()}
 }
 // Ponawia usunięcia na bazach, które ich nie znają (kopia sprzed usunięcia), i kończy czyszczenie przerwane w chwili kopii.

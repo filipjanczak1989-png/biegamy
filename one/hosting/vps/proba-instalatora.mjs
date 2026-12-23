@@ -82,9 +82,9 @@ writeFileSync(join(robota,'one/hosting/start.mjs'),"throw Error('zepsute wydanie
 g(robota,'commit','-qam','zepsute')
 const zepsute=g(robota,'rev-parse','HEAD')
 const zmien=(plik,...pary)=>{let t=readFileSync(join(robota,plik),'utf8');for(const [a,b] of pary){assert.match(t,a);t=t.replace(a,b)}writeFileSync(join(robota,plik),t)}
-// Wydanie z przyszłości: Genesis ma następną wersję i nową tabelę, a dziennik nową kolumnę. Dzisiejszy kod takich baz nie otworzy.
+// Wydanie z przyszłości: Genesis ma następną wersję, nową tabelę i indeks, a dziennik nową kolumnę. Dzisiejszy kod takich baz nie otworzy.
 g(robota,'checkout','-q',dobre,'--','one/hosting/start.mjs')
-zmien('one/genesis/genesis.mjs',[/(\bWERSJA=)(\d+)/,(_,a,n)=>a+(Number(n)+1)],[/,WERSJA\]\.includes\(wersja\)/,',WERSJA-1,WERSJA].includes(wersja)'],[/PRAGMA application_id=\$\{ID_BAZY\}; PRAGMA user_version/,'CREATE TABLE IF NOT EXISTS g_jutro(konto TEXT PRIMARY KEY) STRICT; $&'])
+zmien('one/genesis/genesis.mjs',[/(\bWERSJA=)(\d+)/,(_,a,n)=>a+(Number(n)+1)],[/,WERSJA\]\.includes\(wersja\)/,',WERSJA-1,WERSJA].includes(wersja)'],[/PRAGMA application_id=\$\{ID_BAZY\}; PRAGMA user_version/,'CREATE TABLE IF NOT EXISTS g_jutro(konto TEXT PRIMARY KEY) STRICT; CREATE INDEX IF NOT EXISTS g_jutro_stan ON g_konta(stan); $&'])
 zmien('one/klub.mjs',[/if\(!pola\.includes\('watek'\)\)[^\n]+/,"$&\n      if(!pola.includes('jutro'))db.exec('ALTER TABLE zdarzenia ADD COLUMN jutro TEXT')"])
 zmien('one/convergence/mapa-danych.mjs',[/(WERSJA_MAPY=)(\d+)/,(_,a,n)=>a+(Number(n)+1)],[/wartosc,tresc,watek'/,"wartosc,tresc,watek,jutro'"])
 g(robota,'commit','-qam','inna budowa baz')

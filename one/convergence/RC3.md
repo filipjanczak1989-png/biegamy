@@ -1,114 +1,150 @@
 # RC3: jeden produkt, jeszcze bez nominacji
 
-Gałąź `codex/biegamy-rc3-convergence`. **RC3 nie jest nominowany.** Czeka na rozliczenie zmian lokalnej Astry i na niezależny odbiór całego złożenia. Nominowany RC2 to nadal `a6ebcaa7`. Wyniki prób dla dokładnego SHA podaje raport, bo żaden commit nie może zawierać wyniku własnego odbioru.
+Gałąź `codex/biegamy-rc3-convergence`. **RC3 nie jest nominowany.** Czeka na niezależny odbiór całego złożenia (`ODBIOR-RC3.md`) i na decyzje o brakach z tej strony. Nominowany RC2 to nadal `a6ebcaa7`. Poza katalogiem `one` nie zmienił się ani jeden plik. Wyniki dla dokładnego SHA podaje raport, bo commit nie może zawierać wyniku własnego odbioru.
 
 ## Skład
 
-| Składnik | Gałąź | Commit | Stan |
+| Składnik | Gałąź | Commit | Odbiór |
 |---|---|---|---|
 | RC2 | codex/biegamy-convergence-lab | `a6ebcaa7` | nominowany, bez zmian |
-| Poprawki po audycie RC2 | codex/biegamy-rc2-poprawki | `686d5060` | odebrane zakresowo przez Astrę Cloud |
-| Przejście z BiegaMy.run | codex/biegamy-migration-ready | `10d65d1d` | odebrane zakresowo przez Astrę Cloud |
-| Real Athlete II | codex/real-athlete-ii | `f25ef11e` | |
-| Heritage Complete | codex/heritage-complete | `cdb18c33` | |
-| Real Athlete III | codex/real-athlete-iii | `f9314960` | stan opublikowany 23.12.2026 o 10:50, praca może trwać |
+| Poprawki po audycie RC2 | codex/biegamy-rc2-poprawki | `686d5060` | zakresowo, Astra Cloud |
+| Przejście z BiegaMy.run | codex/biegamy-migration-ready | `10d65d1d` | zakresowo, Astra Cloud |
+| Heritage Complete | codex/heritage-complete | `cdb18c33` | w całym RC3 |
+| Real Athlete II i III | codex/real-athlete-iii | `f9314960` | w całym RC3 |
+| Testy Real Athlete III na Windows | codex/real-athlete-iii-tests | `234374c3` | w całym RC3 |
 
-Poza RC3 zostają dwie gotowe gałęzie Astry Cloud, których nikt nie zlecił do tego złożenia: `codex/rc2-signature-ui` (`bb0d0302`, wspólna nawigacja i wygląd) i `codex/world-2` (`c00d8326`, World 2.0). Obie wejdą po rozstrzygnięciu czterech lub pięciu konfliktów, głównie w stylach. Decyzja należy do Filipa. Centrum uruchamiania na Windows (`codex/delivery-*`) jest osobnym programem i niczego tu nie zmienia.
+Poza RC3 zostają `codex/rc2-signature-ui` (`bb0d0302`, wspólna nawigacja) i `codex/world-2` (`c00d8326`). Nikt nie zlecił ich do tego złożenia, a oba ścierają się z nim w stylach. Centrum uruchamiania na Windows (`codex/delivery-*`) to osobny program.
 
-## Konflikty plik po pliku
+## Pliki zmieniane przez kilka zespołów
 
-### Real Athlete II z poprawkami RC2 i przejściem
+Od RC2 zmieniło się 115 plików czterech dostaw, 27 z nich przez więcej niż jeden zespół. Scalenia miały 8 konfliktów: jeden z Real Athlete II, zero z Heritage Complete, siedem z Real Athlete III, bo ta gałąź miała ręczne kopie plików z `10d65d1d`.
 
-Wspólna baza `a6ebcaa7`. Zmienione po obu stronach: pięć plików, konflikt w jednym.
+| Pliki | Kto | Rozstrzygnięcie |
+|---|---|---|
+| `serwer.mjs` | poprawki, przejście, RA II, RA III | **konflikt.** Lista stron z obu stron. Od RA: czuwanie na kartę, zakresy trenera pilnowane w One, `zapiszGpx`, `generator` |
+| `centrum.mjs`, `centrum.css`, `dawne.mjs`, `widok-historii.mjs` | przejście, RA III, Heritage | **konflikt z kopią.** U RA III bez zmian, więc zostaje oryginał i to, co doszło później |
+| `mapa-danych.mjs` | poprawki, przejście, RA III | **konflikt.** Wersja 5 RA III: treść i wątek rozmowy. Do tego awatary i autorzy wiadomości |
+| `heritage/wspolny.mjs` | wszyscy | **konflikt.** Awatary z Heritage, powód braku publikacji z RA III, zmniejszanie zdjęć na urządzeniu, żywy licznik akcji |
+| `styl.css` | wszyscy | **konflikt.** Wszystkie zmiany |
+| `klub.mjs`, `bramka-fit.mjs`, `genesis.mjs`, `logowanie.mjs`, `dostawca-biegamy.mjs`, `media.mjs`, `aparat.mjs`, `wydawca-probny.mjs` | po dwa lub trzy | bez konfliktu, przejrzane |
+| `migracja/przeklad.mjs`, `rozliczenie.mjs`, `wczytaj.mjs`, `serwer-probny.mjs` | przejście, Heritage | bez konfliktu. Nieznany wynik pojedynku zostaje nieznany, trening znany z One nie wchodzi drugi raz |
+| 7 plików testów i prób | po dwa lub trzy | wszystkie testy obu stron |
 
-| Plik | Rozstrzygnięcie |
+Sprawdzone maszynowo linia po linii: **żadna linia usunięta przez którykolwiek zespół nie wróciła.** Linie, które zespół dodał, a których w RC3 nie ma w tej samej postaci, mają następcę: późniejszą wersję tej samej linii albo nowe miejsce w kodzie.
+
+## Uprawnienia
+
+Listy tego, co wolno poszczególnym rolom w One, są takie same jak w RC2. Żadna rola niczego nie zyskała. Doszły:
+
+| Nowe | Kto | Warunek |
+|---|---|---|
+| `zapiszGpx` | tylko zawodnik, tylko swój dziennik | operator dopuścił organizację |
+| `generator` | tylko zawodnik | niczego nie zapisuje |
+| `etykietaPorcji`, ulubione przepisy | tylko zawodnik, tylko swoje | |
+| `dawne` (historia, jedna decyzja o trenerze) | tylko zawodnik | |
+| własny tekst w `wiadomosc` | zawodnik i jego obecny trener | relacja i zgoda. Nowy trener nie widzi rozmowy ze starym |
+| awatar | tylko zawodnik, tylko swój | moderator przed publikacją |
+| `przyjmij` (regulamin) | tylko ta osoba | operator, serwer ani przejście nie zrobią tego za nią |
+
+Dowód: siedem ról i sześć poleceń w `rc3-wspolne.test.mjs`. Dopuszczenie organizacji nie daje nikomu cudzego dziennika.
+
+## Historia danych
+
+| Co | RC2 | RC3 | Podniesienie |
+|---|---|---|---|
+| Baza Genesis | 6 | 7: tabela przyjętych regulaminów | sama się dodaje, dziennik bez zmian |
+| `klub.zdarzenia` | 8 kolumn | dochodzą `tresc` i `watek` | sama się dodaje |
+| Mapa danych osobowych | 3 | 5 | konta usunięte wcześniej są czyszczone jeszcze raz według nowej mapy |
+| `hv_media` | zdjęcia wpisów | także awatary | bez zmiany budowy |
+
+- Bazy zapisane przez RC2 i trzy starsze wersje otwiera bieżący kod, a dziennik, plany, zgody, wizyty, karnety, odznaki i rozmowy są bez zmian (`proba-aktualizacji.mjs`).
+- Zero Ghosts obowiązuje w całym RC3. Usunięte konto znika z pięciu baz, z kopii, także zrobionych przed aktualizacją, trafia do rejestru usunięć i nie wraca z kopii, z powrotu do starego wydania ani z następnego przejścia.
+
+## Zależności
+
+Nie doszedł żaden pakiet npm, biblioteka Pythona ani program systemowy. Przejście potrzebuje klienta PostgreSQL, tak jak w `10d65d1d`.
+
+## 47 testów z Windows
+
+Lokalna Astra zapisała je jeden po drugim (`codex/delivery-real-athlete-iii`, `odbior-iii/BLEDY.md`). Ten sam commit `f9314960` na Linuksie: **5574 testy, 5572 zaliczone, 0 niezaliczonych, 2 pominięte.** Potem odtworzyłem na Linuksie pięć ograniczeń Windows, każde osobno. Niezaliczonych było dokładnie tych samych 47 testów, ani jednego więcej.
+
+| Ile | Przyczyna | Czyja sprawa | Co zrobione |
+|---|---|---|---|
+| 31 | Windows nie wymusza zapisu na dysk przez uchwyt tylko do czytania ani dla katalogu | system | Plik jest otwierany z prawem zapisu, więc wymuszenie działa. Katalogu na Windows nie da się wymusić wcale, dlatego poza próbą serwer rusza tylko na Linuksie i mówi to wprost |
+| 12 | Windows nie usuwa otwartej bazy, a testy sprzątały w złej kolejności | testy | poprawione przez lokalną Astrę (`234374c3`) |
+| 2 | brak powłoki `sh` i `/proc` w izolacji prób przeglądarki | system | pominięte na Windows, z podanym powodem |
+| 1 | brak numeru uruchomienia maszyny z `/proc` | test | przechodzi także na Windows |
+| 1 | dowiązania wydań wymagają uprawnień | system | pominięte na Windows, z podanym powodem |
+
+Usterki produktu nie było żadnej. Przy okazji wyszły trzy rzeczy, które następny przebieg na Windows pokazałby jako nowe błędy: baza niezamykana po czyszczeniu odłożonych danych, kilka niezamykanych baz w testach i kolejność sprzątania w testach serwera. Są poprawione. Cały zestaw One pod tymi samymi ograniczeniami (`73d4ba6e`): 709 testów, 700 zaliczonych, 6 pominiętych z powodem, 3 niezaliczone. Te trzy wymagają Postgresa, więc na tamtym komputerze i tak się nie uruchamiają.
+
+To naśladowanie, a nie Windows. **Odbiór na Windows należy do lokalnej Astry.**
+
+## Współpraca modułów
+
+`rc3-tydzien.test.mjs` prowadzi jedną zawodniczkę i jej trenera przez pierwszy tydzień po przejściu, na prawdziwym serwerze i przeniesionych danych.
+
+| Moduł | Co sprawdzone |
 |---|---|
-| `one/serwer.mjs` | **konflikt.** Lista stron z obu stron, w tym `/mfa.mjs` i `/historia.mjs`. Od Real Athlete II: czuwanie na kartę przeglądarki, najwyżej cztery na sesję, i zakresy trenera przekazywane do One |
-| `one/klub.mjs` | bez konfliktu: moduł historii i potwierdzenia odczytu |
-| `one/heritage/wspolny.mjs` | bez konfliktu: zmniejszanie zdjęć i powód braku publikacji |
-| `one/styl.css` | bez konfliktu: pokaz studia i menu na telefonie |
-| `one/convergence/mutacje.mjs` | bez konfliktu: obie listy |
+| Przejście | to samo hasło, regulamin, jedno pytanie o trenera, dawne biegi i odznaki od pierwszego wejścia |
+| Kalendarz | plan ze starej aplikacji czeka, trener dodaje interwały z tempem, bieg z zegarka i ze starej aplikacji zalicza je tak samo u obojga |
+| Generator planu | propozycja na 12 tygodni nie rusza kalendarza ani dziennika |
+| GPX | dopiero po decyzji operatora, raz, od razu w społeczności. Dodany bez planu zostaje bez planu |
+| Wiadomości | własne słowa w obie strony. Dawna rozmowa jest w historii, a nie w nowej skrzynce |
+| Heritage | wpis, odznaki bez powtórek, trwająca akcja prowadzi do żywego licznika |
+| Studio | rezerwacja i obecność zdejmują wejście z karnetu. Kilometry stoją, a właściciel nie czyta treningów |
+| Restart i dogrywka | wszystko na miejscu. Bieg znany obu aplikacjom liczy się raz |
+| Usunięcie konta | wszystkie moduły i kopie naraz, wpis w rejestrze, ponowne przejście niczego nie przywraca |
 
-`genesis.przytnijOdpowiedz` zniknęło. Zakresy zgód pilnuje teraz samo One (`zakresyRaportu`, `prawa`), czyli zadania A4 i A23 są zamknięte.
-
-### Heritage Complete
-
-Wyrasta z `10d65d1d`, konfliktów nie było. Zmienione po obu stronach i sprawdzone ręcznie:
-
-| Plik | Co się spotkało |
-|---|---|
-| `one/migracja/przeklad.mjs`, `rozliczenie.mjs` | nieznany wynik pojedynku zostaje nieznany, a trening znany z One nie wchodzi drugi raz |
-| `one/migracja/wczytaj.mjs` | wczytanie zdjęć po społeczności, przed księgą rekordów |
-| `one/convergence/dawne.mjs` | historia akcji dla jednej osoby i żywy licznik trwającej akcji |
-| `one/heritage/wspolny.mjs`, `one/styl.css` | awatary i zmniejszanie zdjęć na urządzeniu |
-
-### Real Athlete III
-
-Wyrasta z `f25ef11e` i zawiera ręczną kopię plików z `10d65d1d`. Konflikty: siedem, wszystkie z powodu tej kopii.
-
-| Plik | Rozstrzygnięcie |
-|---|---|
-| `one/convergence/centrum.mjs`, `centrum.css`, `dawne.mjs`, `widok-historii.mjs` | kopia bez zmian, więc zostaje wersja z historii razem z tym, co doszło później |
-| `one/convergence/mapa-danych.mjs` | wersja 5 lokalnej Astry: treść i wątek rozmowy |
-| `one/heritage/wspolny.mjs` | napisy dla awatara z Heritage Complete, a obok powód braku publikacji z Real Athlete III |
-| `one/styl.css` | obie zmiany |
-
-Zamek przejścia (`one/genesis/migracja.mjs`) zostaje w wersji z `10d65d1d`.
-
-## Co jest nowe dla ludzi
-
-| Kto | Co |
-|---|---|
-| Zawodnik | Zapisuje bieg z pliku GPX bez planu, pisze do trenera własnymi słowami, układa plan w generatorze, wstawia dawny posiłek jeszcze raz, zaznacza ulubione przepisy |
-| Zawodnik | Kalendarz pokazuje dystans, czas i tempo zadanego treningu |
-| Każdy | Awatar po ocenie moderatora. Zdjęcia i awatary ze starej aplikacji da się przenieść |
-| Każdy | Historia akcji, odznak i pojedynków. Przy trwającej akcji jest odnośnik do żywego licznika |
-| Tester | Przed wejściem widzi regulamin i politykę prywatności i przyjmuje regulamin. Bez tego nie powstaje profil i nie otwiera się One. Kopia danych i usunięcie konta działają zawsze |
-| Filip | `biegamy-one gotowosc beta` wypisuje, czego brakuje przed zaproszeniem ludzi. Kolejność: `one/hosting/BETA.md` |
+Ekrany kalendarza, generatora, GPX, wiadomości i studia od lokalnej Astry przechodzą w Chrome i należą teraz do wspólnej bramki (28 prób).
 
 ## Licznik „Dla Fabianka”
 
-Licznik jest jeden, w starej bazie, i liczy go jej własna funkcja. Zegarek połączony w starej aplikacji zasila go bez otwierania strony, bo trening zgłasza serwer intervals.icu. One nie prowadzi drugiego licznika.
+Licznik jest jeden, w starej bazie, i liczy go jej własna funkcja. Zegarek połączony w starej aplikacji zasila go bez otwierania strony, bo trening zgłasza serwer intervals.icu. One nie prowadzi drugiego.
 
 - `biegamy-one przejscie beta licznik` dopisuje do starej bazy tylko biegi i marsze, które zna samo One: z telefonu, z pliku GPX, z zegarka połączonego wyłącznie w One. Historii nie zmienia i niczego nie kasuje.
-- Trening z obu aplikacji liczy się raz. Łączy go numer, a bez numeru ta sama zasada, którą stara aplikacja łączy zegarek z ręcznym wpisem. Podobne, lecz niepewne, trafiają na listę do decyzji i licznika nie ruszają.
-- Poprawka dystansu w One idzie do licznika. Limit 100 km na osobę i dobę pilnuje stara baza.
-- Dowód na jednej osobie przez wszystkie moduły: `one/rc3-wspolne.test.mjs`. Pełne przypadki: `one/migracja-licznik.test.mjs`.
+- Trening z obu aplikacji liczy się raz. Łączy go numer, a bez numeru dzień, rodzaj, dystans i czas, tak jak w starej aplikacji. Niepewne trafiają na listę do decyzji i licznika nie ruszają.
+- Poprawka dystansu w One idzie do licznika. Gdy ktoś poprawił bieg po obu stronach, decyduje człowiek.
+- Limit 100 km na osobę i dobę pilnuje stara baza.
 
-## Błędy znalezione przy składaniu
+## Błędy znalezione i naprawione przy składaniu
 
 | Błąd | Skutek dla ludzi | Gdzie był |
 |---|---|---|
-| Bieg zapisany w One, a osobno dostarczony do starej bazy z zegarka, wracał przy dogrywce jako drugi trening | podwójne kilometry w dzienniku i w społeczności | przejście, także `10d65d1d` |
-| W kopii danych własne wiadomości zawodnika były podpisane jako słowa trenera, a trener nie dostawał swoich | nieprawdziwa i niepełna kopia danych | One i Convergence, także RC2 |
-| Trwająca akcja miała w One liczbę z dnia przejścia podpisaną jak wynik organizatora | dwie różne liczby dla tej samej akcji | Heritage Complete w złożeniu |
-| Zdjęć i awatarów nie dało się przenieść poleceniem przejścia, tylko z kodu | w dniu przejścia zniknęłyby zdjęcia | styk Heritage Complete i przejścia |
+| Po aktualizacji zmieniającej budowę baz powrót do starszego wydania zatrzymywał One | w razie kłopotów Beta stoi, zamiast wrócić | serwer, także RC2 |
+| W kopiach zrobionych przed taką aktualizacją zostawało usunięte konto, a kopii nie dało się odtworzyć | złamana obietnica usunięcia danych | serwer w złożeniu z RA III |
+| Bieg zapisany w One i osobno dostarczony do starej bazy z zegarka wracał przy dogrywce drugi raz | podwójne kilometry | przejście, także `10d65d1d` |
+| W kopii danych słowa zawodnika były podpisane jako słowa trenera, a trener nie dostawał swoich | nieprawdziwa kopia danych | One i Convergence, także RC2 |
+| Bieg wpisany w starej aplikacji nie zaliczał zadanego treningu w One | trener widzi „niewykonane” | kalendarz × przejście |
+| Trwająca akcja miała w One liczbę z dnia przejścia podpisaną jak wynik organizatora | dwie liczby dla jednej akcji | Heritage Complete w złożeniu |
+| Zdjęć i awatarów nie dało się przenieść poleceniem | w dniu przejścia zniknęłyby zdjęcia | Heritage Complete × przejście |
 | Tester nigdzie nie widział regulaminu ani polityki prywatności | wejście bez informacji o danych | wejście do One, także RC2 |
-| Serwer Bety zainstalowany przed zgodą nie przechodził na wydanie ze zgodą, a odrzucona aktualizacja nie mówiła dlaczego | w dniu otwarcia Filip stałby przed niejasnym komunikatem | instalator, także `10d65d1d` |
+| Odrzucona aktualizacja nie mówiła dlaczego, a serwer Bety sprzed zgody nie przechodził na wydanie ze zgodą | niejasny komunikat w dniu otwarcia | instalator, także `10d65d1d` |
 
-## Miejsca styku dla dalszych prac
+## Braki funkcjonalne względem BiegaMy.run
 
-- **Ręczny wpis biegu.** One go nie ma: jest zegarek, plik i telefon. Nowy wpis ma iść przez `one/bramka-fit.mjs`, tak jak `gpx`, z własnym `dostawca` i zmianą nazwy tylko w `ZEWNETRZNE` i liście w `popraw`. Licznik, powrót i dogrywka przyjmują każdego dostawcę bez zmian. Podobny bieg tego samego dnia ma czekać na decyzję osoby.
-- **Kopia plików zamiast scalenia.** Real Athlete III ma w gałęzi ręczne kopie plików Convergence. Następna praca lokalnej Astry powinna wyrastać z tej gałęzi. Wtedy konfliktów nie będzie.
-- **Nowa kolumna lub tabela** wymaga wpisu w `one/convergence/mapa-danych.mjs` i podniesienia `WERSJA_MAPY`. Pilnuje tego `convergence-usuwanie.test.mjs`.
-- **Zdjęcia do przejścia.** Pobiera je człowiek, wybiera `one/migracja/obrazy.mjs`, wczytuje `one/heritage/import-obrazow.mjs`.
+Stara aplikacja działa w czasie Bety obok, więc żaden brak nikomu niczego nie odbiera. Kolumna „Beta” to moja propozycja, a decyduje Filip.
 
-## Zmiany w plikach innych właścicieli, do przyjęcia
-
-| Plik | Zmiana | Kto |
+| Czego nie ma w RC3 | Beta bez tego? | Kto |
 |---|---|---|
-| `one/heritage/wspolny.mjs` | trwająca akcja: odnośnik do żywego licznika, a liczba podpisana dniem przejścia | Astra Cloud |
-| `one/styl.css` | kolor odnośników w treści | lokalna Astra |
+| Ręczny wpis biegu | **nie.** Kto biega bez zegarka, nie zapisze treningu | lokalna Astra |
+| Zadany trening inny niż bieg (siła, rower, dzień wolny) i słowny opis do planu | **raczej nie.** Trener nie przekaże całego tygodnia | lokalna Astra |
+| Powiadomienia na telefon. Jest tylko skrzynka w aplikacji | tak, jeśli testerzy o tym wiedzą | lokalna Astra i Klaudiusz, po decyzji |
+| Zgoda na dane o zdrowiu | **nie**, dopóki One przyjmuje tętno, odczucia albo posiłki | decyzja Filipa, potem Klaudiusz |
+| Zapis wygenerowanego planu w kalendarzu | tak, jest plik JSON | lokalna Astra |
+| Forma i obciążenie, raporty tygodniowe trenera | tak | lokalna Astra |
+| Rozmowa z Czesławem | tak. One nie wysyła danych do modeli sztucznej inteligencji | decyzja Filipa |
+| Biblioteka przepisów ze zdjęciami i dawne posiłki | tak | lokalna Astra |
+| Zapisy na zawody. Są tylko do odczytu | tak | Astra Cloud |
+| Nowe rekordy życiowe. Dawne są w historii | tak | Astra Cloud |
+| Prywatne wiadomości między zawodnikami. Dawne są w historii | tak | Astra Cloud |
 
-## Jak odebrać
+## Czego brakuje do nominacji
 
-```bash
-export TZ=Europe/Warsaw BM_CHROMIUM=/ścieżka/do/chrome
-node one/instaluj.mjs
-node one/convergence/kandydat.mjs --mutacje --logi /katalog/poza/repo
-node --test one/rc3-wspolne.test.mjs one/migracja-licznik.test.mjs one/migracja-obrazy.test.mjs one/convergence-regulamin.test.mjs one/hosting-gotowosc.test.mjs
-node one/hosting/vps/proba-instalatora.mjs
-```
+1. Niezależny odbiór tego SHA przez Astrę Cloud (`ODBIOR-RC3.md`).
+2. Przebieg na Windows przez lokalną Astrę.
+3. Ręczny wpis biegu i decyzja Filipa o pozostałych brakach z tabeli wyżej.
+4. Przyjęcie zmian w cudzych plikach, lista w `ODBIOR-RC3.md`.
 
 ## Czego to nie dowodzi
 

@@ -157,7 +157,16 @@ async function zapis(){
   // Iga cofnęła i ponowiła samą zgodę na treningi. Convergence III nie zaczynało przez to nowego okresu.
   for(const typ of ['cofnij','udziel'])await s.ok('genesis',{typ,odbiorca:'marta',zakresy:['treningi'],klucz:'z-'+typ},await s.zaloguj('iga','las','zawodnik'))
   const wlascicielka=await s.zaloguj('marta','las','wlasciciel')
-  for(const typ of ['rezerwuj','obecnosc'])await s.ok(typ,{zajecia:'wieczor',klient:'iga'},wlascicielka)
+  let termin='wieczor'
+  // Do Zero Ghosts nowe studio dostawało przykładowy grafik. Od RC2 jest puste i właścicielka układa własny.
+  if(!(await s.ok('studio',{},wlascicielka)).zajecia.some(z=>z.id===termin)){
+    const dzis=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw'}).format(Date.now())
+    const {zajecia}=await s.ok('noweZajecia',{nazwa:'Stabilizacja',godzina:'18:00',limit:6,miejsce:'a'},wlascicielka)
+    await s.ok('cyklGrafiku',{wzor:zajecia,od:dzis,tygodnie:1,wyjatki:[]},wlascicielka)
+    await s.ok('przyznajWejscia',{klient:'iga',ile:4,wejscia:0},wlascicielka)
+    termin=zajecia+'-'+dzis
+  }
+  for(const typ of ['rezerwuj','obecnosc'])await s.ok(typ,{zajecia:termin,klient:'iga'},wlascicielka)
   await s.ok('importuj',{},ela)
   await s.ok('rozstrzygnij',{wersja:1,decyzja:'duplikat'},ela)
   await s.ok('koryguj',{wersja:2,dostawca:'telefon',operacja:'dystans',metry:5200},ela)
@@ -170,7 +179,7 @@ async function zapis(){
   await s.her(ela,{typ:'komentarz',id:(await s.her(ania,{typ:'stan'})).wpisy[0].id,tresc:'Dziękuję',klucz:'k'})
   const w=await widok(s)
   const rozmowa=['Dobry bieg',['Równe tempo']]
-  assert.deepEqual([w.studio[0].map(z=>[z[0],z[3]]),w.studio[1]],[[['rano',[]],['wieczor',['iga']]],[['iga',3]]])
+  assert.deepEqual([w.studio[0].filter(z=>z[3].length).map(z=>[z[0],z[3]]),w.studio[1]],[[[termin,['iga']]],[['iga',3]]])
   assert.deepEqual([w.szkice.ela,w.osoby.ania.fit.length,w.osoby.ela.dziennik.length,w.osoby.ania.wpisy.length,w.osoby.ania.rozmowa,w.osoby.ania.uwagiTrenera],
     ['ela',1,1,1,rozmowa,1],'próba musi mieć co przenosić')
   // Convergence III zostawiało rozmowę po cofnięciu i ponowieniu zgody. RC1 zamyka ją od razu.
