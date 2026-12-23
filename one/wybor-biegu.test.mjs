@@ -29,6 +29,8 @@ test('Dwa spokojne biegi: decyzja właściciela, konflikt, restart i zmiana plan
     a=await x.wejdz('ania')
     tr=await x.wejdz('piotr','trener')
     for(const wynik of [await historia(),await s.ok('historiaSerii',{cel:'ania'},tr)]){
+      assert.deepEqual(wynik.importy.wyniki.map(r=>[r.utc,r.domkniecie]),[
+        [Date.parse(data+'T08:00Z'),'bieg-2'],[Date.parse(data+'T16:00Z'),'bieg-1']])
       assert.deepEqual(wynik.realizacja.map(r=>r.wykonanie?.id),[v.id,w.id])
     }
     assert.equal((await s.ok('historiaSerii',{cel:'ania'},tr)).wybory,undefined)

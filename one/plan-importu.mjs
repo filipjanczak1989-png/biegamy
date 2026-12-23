@@ -1,5 +1,6 @@
 // Serwerowy podgląd na podstawie aktywnych wpisów dziennika i zatwierdzonego
 // kalendarza. Nie aktualizuje trainings, logów, odznak ani planu trenera.
+import {start} from './ten-sam-bieg.mjs'
 import {czasPlanu} from './odcinki.mjs'
 import {kluczDnia,wybierzPlanDoDomkniecia,wiarygodneWykonanie} from '../supabase/functions/_shared/domknij-plan.mjs'
 
@@ -53,7 +54,7 @@ export function zestaw(plany,wpisy){
     const data=dzien(w.utc)
     if(Object.hasOwn(w,'przypisanie')&&w.dostawca!=='fit'){
       const id=wybrane.get(w)??null
-      return {id:w.id,dostawca:w.dostawca,data,metry:w.metry,domkniecie:id,planned_training_id:id,
+      return {id:w.id,dostawca:w.dostawca,data,utc:start(w)==='dzien'?null:w.utc,metry:w.metry,domkniecie:id,planned_training_id:id,
         decyzja:id?'wybrano':w.przypisanie?'nieaktualne':'bez planu'}
     }
     // Bieg z zegarka i ze starej aplikacji przychodzi bez wskazania planu. Dzień i reguła wyboru są te same co w domknij-plan.

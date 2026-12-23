@@ -777,21 +777,23 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     }
     if(h.importy&&h.importy.stan!=='brak wpisów'){
       const biegi=el(root,'section','','zapis')
-      el(biegi,'h2',beta||h.wybory?'Zapisane biegi a plan':'Import próbny a plan')
+      el(biegi,'h2',beta||h.wybory||h.importy.wyniki.some(w=>w.decyzja)?'Zapisane biegi a plan':'Import próbny a plan')
       if(h.importy.stan==='awaria')el(biegi,'p','Nie udało się odczytać kalendarza. Odśwież widok, żeby spróbować ponownie.')
       if(h.importy.stan==='konflikt')el(biegi,'p','Najpierw trzeba rozstrzygnąć, czy oba urządzenia zapisały ten sam bieg.')
       if(h.importy.stan==='brak źródła')el(biegi,'p','Brak kalendarza z dnia importu. Bieg nie zmienia realizacji planu.')
       for(const w of h.importy.wyniki){
         const km=(w.metry/1000).toLocaleString('pl-PL',{maximumFractionDigits:3})
-        el(biegi,'strong',w.data+' · '+km+' km · '+w.dostawca)
         const wybor=h.wybory?.find(x=>x.id===w.id&&x.dostawca===w.dostawca)
+        const utc=wybor?.utc??w.utc
+        const godzina=Number.isSafeInteger(utc)?new Date(utc).toLocaleTimeString('pl-PL',{timeZone:'Europe/Warsaw',hour:'2-digit',minute:'2-digit'}):''
+        const zrodlo=w.dostawca==='reczny'?'Wpis ręczny':w.dostawca
+        el(biegi,'strong',w.data+(godzina?' · '+godzina:'')+' · '+km+' km · '+zrodlo)
         if(wybor){
-          const godzina=new Date(wybor.utc).toLocaleTimeString('pl-PL',{timeZone:'Europe/Warsaw',hour:'2-digit',minute:'2-digit'})
           const opcje=wybor.plany.map(id=>{
             const b=h.biegi.plan.find(x=>x.id===id&&!x.dawny)
             return [id,'Nr '+id+' · '+b.typ+' · '+celBiegu(b.metry)+(b.opis?' · '+b.opis:'')]
           })
-          const wyborPlanu=lista(biegi,'Plan dla biegu o '+godzina+' (czas polski)',
+          const wyborPlanu=lista(biegi,godzina?'Plan dla biegu o '+godzina+' (czas polski)':'Plan dla biegu bez godziny startu',
             [['','Wybierz jednostkę'],...opcje,['brak','Bez przypisania']],w.decyzja==='wybrano'?w.domkniecie.slice(5):'')
           wyborPlanu.style.maxWidth='100%'
           przycisk(biegi,'Zapisz przypisanie',async()=>{

@@ -211,11 +211,11 @@ export function bramka(db,terminy,{dopuszczona}={}){
     const stan=createHash('sha256').update(JSON.stringify([org,konto,odbiorca,p.okresPlanu(s),plan.wersja,m.wersja])).digest('hex')
     const opcje=[]
     wpisy.forEach((w,i)=>{
-      if(w.odbiorca!==odbiorca||!['reczny','telefon','gpx','intervals','biegamy'].includes(w.dostawca))return
+      if(w.odbiorca!==odbiorca||(w.rodzaj??'bieg')!=='bieg'||!['reczny','telefon','gpx','intervals','biegamy'].includes(w.dostawca))return
       const tegoDnia=poDacie.get(wynik[i].data)??[]
       if(tegoDnia.length<2&&!Object.hasOwn(w,'przypisanie'))return
       const wolne=tegoDnia.filter(b=>!zajete.has(b.id)||zajete.get(b.id)===i)
-      opcje.push({dostawca:w.dostawca,id:w.id,utc:w.utc,wersja:m.wersja,stan,
+      opcje.push({dostawca:w.dostawca,id:w.id,utc:start(w)==='dzien'?null:w.utc,wersja:m.wersja,stan,
         plany:wolne.map(b=>Number(b.id.slice(5)))})
     })
     return opcje
