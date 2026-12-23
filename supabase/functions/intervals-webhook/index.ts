@@ -154,12 +154,12 @@ Deno.serve(async (req) => {
       if (Number.isFinite(t0)) {
         const dzien = kluczDnia((row as any).logged_at);
         const { data: dnia, error: eDnia } = await svc.from('training_logs')
-          .select('id, logged_at, distance_km, training_type, duration, external_id, external_source, source')
+          .select('id, logged_at, created_at, distance_km, training_type, duration, external_id, external_source, source')
           .eq('athlete_id', ath.id)
           .gte('logged_at', new Date(t0 - 36 * 3600e3).toISOString()).lte('logged_at', new Date(t0 + 36 * 3600e3).toISOString());
         if (!eDnia) {
           const kandydaci = (dnia || []).filter((k: any) => kluczDnia(k.logged_at) === dzien);
-          const d = rozstrzygnijKolizje({ distance_km: (row as any).distance_km, isRun: (row as any).pace != null, duration: (row as any).duration }, kandydaci);
+          const d = rozstrzygnijKolizje({ distance_km: (row as any).distance_km, isRun: (row as any).pace != null, duration: (row as any).duration, start: (row as any).logged_at }, kandydaci);   // start + created_at: K2, blizna-638
           if (d.akcja === 'wzbogac' && d.cel) {
             const wzb = zbudujWzbogacenie(row as any);
             const { data: zm, error: eW } = await svc.from('training_logs').update(wzb).eq('id', d.cel).eq('athlete_id', ath.id).select('id');

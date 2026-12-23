@@ -1,0 +1,53 @@
+# K2: dwa równe treningi jednego dnia (23.12.2026)
+
+Gałąź `codex/biegamy-run-k2`, podstawa `main` 81b6d790. Nie scalona, nie wdrożona. Test: `tests/blizna-638-dwa-rowne-treningi.test.js`.
+
+## Co się działo
+
+Rano ktoś wpisuje z ręki albo ze zrzutu 5 km w 30:00. Wieczorem biegnie z zegarkiem drugie 5 km w podobnym czasie. Import łączył oba w jeden wiersz: wieczorny bieg
+znikał, a poranny wpis dostawał jego tętno i przewyższenie. Winna jest reguła z 8.12 (blizna-541): ten sam dzień, dystans i czas uznawała za ten sam trening.
+
+Odtworzone na prawdziwym kodzie `intervals-webhook` i `intervals-sync` z main, na lokalnym Postgresie z funkcjami bazy z repo i danymi zmyślonymi:
+
+| Gdzie | Było | Ma być i jest po poprawce |
+|---|---|---|
+| Dziennik | 1 trening, poranny z wieczornym tętnem | 2 treningi, każdy ze swoim |
+| Tydzień w Formie (`forma_statystyki`) | 1 bieg, 5 km, 30 min | 2 biegi, 10 km, 60 min |
+| Licznik Dla Fabianka (`akcja_licznik`, `akcja_moj_wklad`) | 5 km | 10 km |
+| Dwa zadane treningi tego dnia | drugi zostawał otwarty | oba zamknięte |
+| Ponowna dostawa z zegarka | odrzucana jako znana, bieg nie wracał | drugi raz się nie dopisuje |
+
+Licznik i kwota od Filipa liczą się na żywo z `training_logs`, więc brakujący bieg zaniżał je tak samo jak dziennik.
+
+## Poprawka
+
+`logged_at` wpisu człowieka to dzień z doklejonym południem, więc o porze nic nie mówi. Mówi o niej `created_at`, czyli chwila zapisu. Trening wpisuje się po nim, dlatego wpis
+starszy niż koniec biegu z zegarka opisuje inny trening i bieg wchodzi osobno (`wpis_sprzed_biegu`). Zapas na różnicę zegarów: 2 minuty.
+
+- Warunek jest ostatni i może tylko odmówić scalenia. Tam, gdzie reguła z 8.12 nie łączyła, dalej nie łączy.
+- Bez `created_at` (wpisy sprzed 16.08.2026), bez startu ze strefą albo bez czasu nie ma dowodu i wszystko działa jak dotąd.
+- Zmienione: `_shared/kolizja-importu.mjs` oraz po dwa miejsca w `intervals-sync` i `intervals-webhook`. Bez migracji, bez zmian w stronach.
+
+## Co zostaje
+
+1. **Wpis zrobiony przed biegiem.** Kto wpisze trening z góry, a potem pobiegnie z zegarkiem, zobaczy dwa wiersze. Podwójny wiersz widać i można go usunąć, zniknięcia nie było widać.
+2. **Nie do rozróżnienia:** poranny bieg z zegarka dosłany dopiero po tym, jak ktoś wpisał z ręki wieczorny. Dalej się połączą.
+3. **Odwrotny błąd, poza K2:** dwa wpisy z ręki (rano i wieczorem) i zegarek tylko z wieczoru dają trzy treningi i 15 km zamiast 10. Tak każe decyzja z 8.12 („dwa podobne wpisy,
+   importuj osobno”). Chwila zapisu pozwoliłaby wskazać właściwy wpis, ale to osobna decyzja.
+
+## Historia
+
+Niczego nie przeliczono i nie odczytano z produkcji. Poprawka działa tylko dla nowych importów. Sklejony bieg sam nie wróci, bo jego numer siedzi już przy porannym wpisie.
+Straty mogły powstać od 8.12.2026, kiedy webhook zaczął łączyć wpisy. Baza nie pamięta startu wchłoniętego biegu, więc z niej samej da się policzyć tylko górną granicę: wpisy
+człowieka z numerem z intervals zapisane od 8.12. Rozstrzygnięcie, które z nich to K2, wymaga odczytania tych aktywności z intervals.icu. Jedno i drugie dopiero po osobnej zgodzie.
+
+## Wdrożenie i wycofanie (po zgodzie, ręką Filipa)
+
+Push na main nie wdraża funkcji. Po scaleniu, z aktualnego main:
+
+```bash
+supabase functions deploy intervals-webhook --project-ref afqojgkaveykxbltxzwm --use-api --no-verify-jwt
+supabase functions deploy intervals-sync --project-ref afqojgkaveykxbltxzwm --use-api
+```
+
+Wycofanie: te same dwie komendy z katalogu `git worktree add ../biegamy-przed-k2 81b6d790`. Kolejność dowolna, obie funkcje działają też w różnych wersjach.

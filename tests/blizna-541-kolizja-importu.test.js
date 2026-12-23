@@ -73,16 +73,16 @@ test('(5) granice: dystans co do 0,1 km, czas max(2 min, 10 %), klasa bieg / nie
 
 test('(6) sync i webhook wołają tę samą regułę z czasem; webhook bierze dobę warszawską, update tylko własnego wpisu, przy 0 wierszy insert', () => {
   const s = czytaj('supabase/functions/intervals-sync/index.ts');
-  assert.match(s, /\.select\('id, logged_at, distance_km, training_type, duration, external_id, external_source, source'\)/);
-  assert.match(s, /\{ distance_km: r\.distance_km, isRun: r\.pace != null, duration: r\.duration \}/);
+  assert.match(s, /\.select\('id, logged_at, created_at, distance_km, training_type, duration, external_id, external_source, source'\)/);
+  assert.match(s, /\{ distance_km: r\.distance_km, isRun: r\.pace != null, duration: r\.duration, start: r\.logged_at \}/);
   const w = czytaj('supabase/functions/intervals-webhook/index.ts');
   assert.match(w, /import \{ rozstrzygnijKolizje, zbudujWzbogacenie \} from '\.\.\/_shared\/kolizja-importu\.mjs';/);
   assert.match(w, /import \{ domknijPlanyPoImporcie, kluczDnia \} from '\.\.\/_shared\/domknij-plan\.mjs';/);
   const b = w.slice(w.indexOf('// ── 4b) KOLIZJA'), w.indexOf('// ── 5) IDEMPOTENCJA'));
   assert.ok(b.length > 0 && w.indexOf('// ── 4b) KOLIZJA') < w.indexOf("const { data: wstawiony, error } = await svc.from('training_logs').insert(row as any)"));
-  assert.match(b, /\.select\('id, logged_at, distance_km, training_type, duration, external_id, external_source, source'\)\n\s+\.eq\('athlete_id', ath\.id\)/);
+  assert.match(b, /\.select\('id, logged_at, created_at, distance_km, training_type, duration, external_id, external_source, source'\)\n\s+\.eq\('athlete_id', ath\.id\)/);
   assert.match(b, /\.filter\(\(k: any\) => kluczDnia\(k\.logged_at\) === dzien\)/);
-  assert.match(b, /rozstrzygnijKolizje\(\{ distance_km: \(row as any\)\.distance_km, isRun: \(row as any\)\.pace != null, duration: \(row as any\)\.duration \}, kandydaci\)/);
+  assert.match(b, /rozstrzygnijKolizje\(\{ distance_km: \(row as any\)\.distance_km, isRun: \(row as any\)\.pace != null, duration: \(row as any\)\.duration, start: \(row as any\)\.logged_at \}, kandydaci\)/);
   assert.match(b, /\.update\(wzb\)\.eq\('id', d\.cel\)\.eq\('athlete_id', ath\.id\)\.select\('id'\)/);
   assert.match(b, /if \(!eW && zm && zm\.length === 1\) \{ wzbogacone\+\+; continue; \}/);
   assert.match(b, /if \(eW && eW\.code === '23505'\) \{ dup\+\+; continue; \}/);

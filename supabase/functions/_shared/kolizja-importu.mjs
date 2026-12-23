@@ -36,6 +36,12 @@
    do tego intervals-webhook w ogóle jej nie wołał. Raport dubli 8.12: 99 ze 100 par zegarek + człowiek to import PO
    wpisie człowieka. Przy KAŻDEJ wątpliwości (brak czasu, czas różny, dwóch podobnych, wpis już w parze z zegarkiem)
    import idzie osobno jak dotąd. */
+/* K2 (23.12.2026, blizna-638): DWA RÓWNE TRENINGI JEDNEGO DNIA. Rano ktoś wpisał z ręki 5 km, wieczorem pobiegł z zegarkiem drugie 5 km. Dzień,
+   dystans i czas się zgadzały, więc wieczorny bieg wsiąkał w poranny wpis: znikał z dziennika, statystyk i licznika akcji, a poranek dostawał
+   wieczorne tętno. `logged_at` wpisu człowieka tego nie rozstrzygnie, bo to dzień treningu z doklejonym południem. Rozstrzyga `created_at`:
+   trening wpisuje się po nim, więc wpis starszy niż KONIEC biegu z zegarka opisuje inny trening. Bez którejś z tych chwil (wpisy sprzed
+   16.08.2026 nie mają created_at) nie ma dowodu i reguła działa jak dotąd. Warunek może tylko ODMÓWIĆ scalenia, nigdy go nie dodaje.
+   Zostaje jeden przypadek nie do rozróżnienia: zegarek dosłał poranny bieg dopiero po tym, jak człowiek wpisał z ręki wieczorny. */
 export const TOLERANCJA_CZASU_S = 120;
 export const TOLERANCJA_CZASU_UDZIAL = 0.1;
 
@@ -59,6 +65,19 @@ export function km01(x) {
   return n > 0 ? Math.round(n * 10) : null;
 }
 
+/* Chwila tylko z jawną strefą. Napis bez strefy znaczyłby co innego w Deno i co innego na laptopie, więc niczego nie dowodzi. */
+const ZE_STREFA = /(?:[zZ]|[+-]\d{2}:?\d{2})$/;
+const chwilaMs = (v) => {
+  const s = String(v == null ? '' : v).trim(), t = ZE_STREFA.test(s) ? Date.parse(s) : NaN;
+  return Number.isFinite(t) ? t : null;
+};
+
+/* Czy wpis człowieka powstał, zanim ten bieg się skończył. TOLERANCJA_CZASU_S to zapas na różnicę zegarów zegarka i bazy. */
+export function wpisanyPrzedKoncem(wpis, akt) {
+  const kiedy = chwilaMs(wpis && wpis.created_at), start = chwilaMs(akt && akt.start), czas = czasS(akt && akt.duration);
+  return kiedy != null && start != null && czas != null && kiedy < start + (czas - TOLERANCJA_CZASU_S) * 1000;
+}
+
 const zZegarka = (k) => String(k.source || '') === 'intervals' || String(k.external_source || '') === 'intervals';
 
 /* 07.10.2026: lista biegowa NIE jest już kopią — idzie z reguly-treningow.mjs (jedyna kopia
@@ -76,7 +95,8 @@ export function jestBiegiem(typ) {
 }
 
 /**
- * @param akt        {{ distance_km:number|null, isRun:boolean, duration:string|null }} aktywność z zegarka
+ * @param akt        {{ distance_km:number|null, isRun:boolean, duration:string|null, start:string|null }} aktywność z zegarka; start to chwila
+ *                   ze strefą (training_logs.logged_at importu)
  * @param kandydaci  wpisy zawodnika z TEJ SAMEJ doby warszawskiej, dowolnego źródła (także z zegarka: po nich
  *                   rozpoznajemy wpis człowieka, który już ma parę z zegarka — starych par nie ruszamy)
  * @returns {{akcja:'wzbogac'|'wstaw', cel?:string, powod:string}}
@@ -109,6 +129,7 @@ export function rozstrzygnijKolizje(akt, kandydaci) {
   }
   if (czasS(k.duration) == null) return { akcja: 'wstaw', powod: 'brak_czasu_wpisu' };
   if (!czasZgodny(akt.duration, k.duration)) return { akcja: 'wstaw', powod: 'czas_rozny' };
+  if (wpisanyPrzedKoncem(k, akt)) return { akcja: 'wstaw', powod: 'wpis_sprzed_biegu' };   // K2
   return { akcja: 'wzbogac', cel: k.id, powod: 'jednoznaczna' };
 }
 
