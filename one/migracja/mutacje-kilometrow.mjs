@@ -80,7 +80,7 @@ const lista=[
   ['biegi.mjs',"t.odpada=!t.x.aktywny&&","t.odpada=",R,'przywrócony później'],
   ['biegi.mjs',"const relacja=(t,z)=>t.wersje.reduce(","const relacja=(t,z)=>t.wersje.slice(-1).reduce(",L],
   ['biegi.mjs',"!z.wzial&&!z.odpada&&!z.wDzienniku","!z.odpada&&!z.wDzienniku",R,'pary'],
-  ['biegi.mjs',"&&!pytano(t,z))",")",R,'próba losowa'],
+  ['biegi.mjs',"z.l.id!==t.stary&&!pytano(t,z))","z.l.id!==t.stary)",R,'próba losowa'],
   ['biegi.mjs',".sort((a,b)=>b.x.aktywny-a.x.aktywny)","",R,'pary'],
   ['biegi.mjs',"if(relacja(t,z)==='ten sam')polacz(t,z)","if(false)polacz(t,z)",R,'audyt K1'],
   ['biegi.mjs',"{z.wzial=true;znany(z);w.ukryte.push(z.l.id)}","{}",R,'pary'],

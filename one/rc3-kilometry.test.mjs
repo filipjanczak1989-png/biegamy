@@ -242,6 +242,17 @@ test('pary: każdy stary rekord zastępuje jeden bieg z One, a przydział obejmu
     await odpowiedz(k,z=>!z.klucz.startsWith('stary/')||z.dzien<'2026-12-20')
     assert.deepEqual(await doliczone(k,przed),[0,0,20])
   })
+  await t.test('dwa równe dystanse: wpis z ręki odpowiada biegowi o tym samym czasie',async t=>{
+    czysto(t)
+    const k=await przejscie()
+    await osoba(k,'ala',({telefon})=>{telefon('a',D+6*H,10000,3300);telefon('b',D+17*H,10000,3900)})
+    doLicznika(k)
+    const reka=stary({km:10,czas:'1:05:10',start:D+20*H})
+    await dogrywka(k)
+    await odpowiedz(k,z=>z.klucz!=='stary/'+reka)
+    doLicznika(k)
+    assert.deepEqual(s.pg.zapytaj("select external_id nr,external_type typ from public.training_logs where external_source='one' order by logged_at"),[{nr:'telefon-a',typ:null},{nr:'telefon-b',typ:POWTORZENIE}])
+  })
   await t.test('zegarek jednego biegu i wpis z ręki drugiego',async t=>{
     czysto(t)
     const k=await przejscie(),przed=wklad()
