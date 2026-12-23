@@ -330,6 +330,23 @@ test('pary: każdy stary rekord zastępuje jeden bieg z One, a przydział obejmu
     const {raport}=doLicznika(k)
     assert.deepEqual([raport.poprawione,raport.doDecyzji.zmienioneWObuMiejscach,Math.round((wklad()-przed)*100)],[1,[],38])
   })
+  await t.test('jedna aktywność w starej bazie dwa razy pod tym samym numerem, w tym raz z innym dystansem: pytanie i spójna odpowiedź w obie strony',async t=>{
+    for(const [zostaje,metry] of [['stara',12000],['telefon',10000]])await t.test('prawdziwy jest zapis: '+zostaje,async t=>{
+      czysto(t)
+      const k=await przejscie()
+      await osoba(k,'ala',({telefon})=>telefon('t',D+6*H,10000,3300))
+      const kopia=(km,zapis)=>{const id=uid(++numer);s.pg.zapytaj(`insert into public.training_logs(id,athlete_id,training_type,distance_km,duration,logged_at,created_at,source,external_source,external_id,external_type)
+        values('${id}','${ath('ala')}','Spokojny',${km},'55:00','${iso(D+6*H)}','${iso(zapis)}','intervals','intervals','i-dwa-razy','Run')`);return id}
+      const poprawiona=kopia(12,D+8*H),surowa=kopia(10,D+9*H),stan=()=>[poprawiona,surowa].map(x=>klub(k,'SELECT stan FROM dawne WHERE id=?',x)[0].stan)
+      await dogrywka(k)
+      zgodne(k)
+      assert.deepEqual([stan(),(await pytania(k)).filter(p=>p.dzien==='2026-12-20').map(p=>p.zapisy.map(z=>z.klucz))],[['pytanie','historia'],[['bieg/telefon/t','stary/'+poprawiona]]])
+      await odpowiedz(k,z=>z.dzien!=='2026-12-20'||z.klucz===(zostaje==='stara'?'stary/'+poprawiona:'bieg/telefon/t'))
+      await dogrywka(k,T+2*MIN)
+      zgodne(k)
+      assert.deepEqual([await biegi(k,D),doLicznika(k).raport.dopisane],[[metry],0])
+    })
+  })
   await t.test('podpowiedź dostaje tylko niemal dokładna kopia z ręki',async t=>{
     czysto(t)
     const k=await przejscie()
@@ -436,13 +453,15 @@ test('sąsiedni dzień: wieczorny bieg wpisany następnego dnia rano czeka na sw
   zgodne(k)
 })
 
-test('bliźniaki: jeden wpis z ręki pasuje do dwóch równych biegów, a drugi z nich ma swój wpis dopiero pod następnym dniem',{skip:pomin},async t=>{
+// Wieczorny bieg pasuje do daty następnego dnia, bo kto kończy przed północą, siada do wpisu już po niej. Raz sam zahacza o północ, raz nie.
+for(const [nazwa,wieczorem] of [['bieg kończy się po północy',D+22*H+30*MIN],['bieg kończy się przed północą',D+21*H+30*MIN]])
+test('bliźniaki: jeden wpis z ręki pasuje do dwóch równych biegów, a drugi z nich ma swój wpis dopiero pod następnym dniem, '+nazwa,{skip:pomin},async t=>{
   czysto(t)
   const k=await przejscie(),przed=wklad(),nowe=async()=>(await pytania(k)).filter(p=>p.dzien>='2026-12-20').map(p=>p.zapisy.map(z=>z.klucz))
-  await osoba(k,'ala',({telefon})=>{telefon('przez-polnoc',D+22*H+30*MIN,10100,3400);telefon('nazajutrz',D+DOBA+17*H,10000,3300)})
-  const [z1,z2]=[['z1',10,null,D+DOBA+12*H],['z2',10,'55:10',D+2*DOBA+8*H]].map(([,km,czas,start])=>'stary/'+stary({km,czas,start}))
+  await osoba(k,'ala',({telefon})=>{telefon('wieczorem',wieczorem,10100,3400);telefon('nazajutrz',D+DOBA+17*H,10000,3300)})
+  const [z1,z2]=[[10,null,D+DOBA+12*H],[10,'55:10',D+2*DOBA+8*H]].map(([km,czas,start])=>'stary/'+stary({km,czas,start}))
   await dogrywka(k)
-  assert.deepEqual(await nowe(),[['bieg/telefon/przez-polnoc',z1,'bieg/telefon/nazajutrz']])
+  assert.deepEqual(await nowe(),[['bieg/telefon/wieczorem',z1,'bieg/telefon/nazajutrz']])
   await odpowiedz(k,z=>z.klucz!==z1)
   // Wpis z1 dostał parę, ale nie wiadomo na pewno którą. Dopóki drugi bieg ma otwarte pytanie, licznik nie dopisuje żadnego.
   const {raport}=doLicznika(k)
@@ -469,10 +488,11 @@ test('strefy czasowe: Nowy Jork i Tokio, telefon i plik bez strefy, a w starej a
 test('godzina dawnego biegu nie zmienia się od wpisów, które doszły później, ani od poprawki godzin w starej bazie',{skip:pomin},async t=>{
   czysto(t)
   // Trener zapisał ten bieg z zegarka w godzinach, w których stara aplikacja właśnie przestawała mylić strefy. Granicę odgadujemy z danych.
-  const id=uid(500091),wiersz=()=>s.pg.zapytaj(`select logged_at from public.training_logs where id='${id}'`)[0].logged_at,bylo=wiersz()
-  t.after(()=>s.pg.zapytaj(`update public.training_logs set logged_at='${bylo}' where id='${id}'`))
-  const rower=stary({km:20,czas:'50:00',start:D+8*H,zegarek:true,typ:'Rower'}),k=await przejscie(),jest=(x=id)=>klub(k,"SELECT dane,dzien FROM dawne WHERE id=?",x).map(r=>[JSON.parse(r.dane).utc,r.dzien])[0],przed=jest()
-  assert.equal(przed[0],chwila(bylo)-H)
+  const id=uid(500091),wiersz=x=>s.pg.zapytaj(`select logged_at from public.training_logs where id='${x}'`)[0].logged_at,ustaw=(x,ms)=>s.pg.zapytaj(`update public.training_logs set logged_at='${iso(ms)}' where id='${x}'`),bylo=wiersz(id)
+  const listopad=s.pg.zapytaj(`select id from public.training_logs where athlete_id='${ath('ala')}' and source='intervals' and created_at<'2026-11-30' order by logged_at desc limit 1`)[0].id,bylo11=wiersz(listopad)
+  t.after(()=>{ustaw(id,chwila(bylo));ustaw(listopad,chwila(bylo11))})
+  const rower=stary({km:20,czas:'50:00',start:D+8*H,zegarek:true,typ:'Rower'}),k=await przejscie(),jest=(x=id)=>klub(k,"SELECT dane,dzien FROM dawne WHERE id=?",x).map(r=>[JSON.parse(r.dane).utc,r.dzien])[0],przed=jest(),przed11=jest(listopad)
+  assert.deepEqual([przed[0],przed11[0]],[chwila(bylo)-H,chwila(bylo11)-H])
   // Ala ma swój bieg z tamtego popołudnia w One z telefonu, a w starej aplikacji z zegarka. To jeden trening i nikt o nic nie pyta.
   const dzien=chwila('2026-11-30T23:00:00Z'),ala=async()=>[(await pytania(k)).length-DAWNE,await biegi(k,dzien)]
   await osoba(k,'ala',({telefon})=>telefon('t',chwila('2026-12-01T15:30:00Z'),7000,2100))
@@ -485,12 +505,14 @@ test('godzina dawnego biegu nie zmienia się od wpisów, które doszły późnie
   await dogrywka(k,T+2*MIN)
   zgodne(k)
   assert.deepEqual([jest(),await ala()],[przed,pierwszy])
-  s.pg.zapytaj(`update public.training_logs set logged_at='${iso(przed[0])}' where id='${id}'`)
+  // Dyrektor poprawia w starej bazie dwa zapisy, a pozostałe nadal mają godzinę bez strefy.
+  ustaw(id,przed[0])
+  ustaw(listopad,przed11[0])
   // Kto naprawdę przestawił godzinę zapisu, ten ją zmienił.
-  s.pg.zapytaj(`update public.training_logs set logged_at='${iso(D+20*H)}' where id='${rower}'`)
+  ustaw(rower,D+20*H)
   await dogrywka(k,T+3*MIN)
   zgodne(k)
-  assert.deepEqual([jest(),jest(rower)],[przed,[D+20*H,'2026-12-20']],'poprawiony zapis mówi to samo, co One wie od początku')
+  assert.deepEqual([jest(),jest(listopad),jest(rower)],[przed,przed11,[D+20*H,'2026-12-20']],'poprawiony zapis mówi to samo, co One wie od początku')
   assert.deepEqual([doLicznika(k).raport.dopisane,powrot({paczka:s.eksportuj(T).paczka,katalog:k,zegar:()=>T}).raport.dopisane.training_logs],[0,0])
 })
 

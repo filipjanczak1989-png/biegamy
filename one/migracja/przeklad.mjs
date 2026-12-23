@@ -196,13 +196,10 @@ export function przeklad(paczka,{teraz=Date.parse(paczka.manifest.wykonano),godz
       if(numery.has(x.l.external_id))dubel.set(x.l.id,lista.find(y=>y!==x&&y.l.external_id===x.l.external_id).l.id)
       else numery.add(x.l.external_id)
     }
-    // Razem z powtórką w starej bazie: gdy One zna jeden z pary, zna oba.
-    const wspolne=new Set(lista.map(x=>x.l.id).filter(id=>wOne.has(id)||wOne.has(dubel.get(id))))
-    for(const [a,b] of dubel)if(wOne.has(a))wspolne.add(b)
     const doDziennika=[]
     for(const x of lista){
       const {l,utc,dz,metry,czas,zTempa}=x,naKm=czas&&metry?czas*1000/metry:null
-      const wynik=wspolne.has(l.id)?'juz-w-one':dubel.has(l.id)?'duplikat':zeStravy(l)?'ze-stravy':!isRunType(l.training_type)?'nie-bieg':!metry?'bez-dystansu':!czas?'bez-czasu':naKm<90||naKm>3600?'czas-watpliwy':
+      const wynik=wOne.has(l.id)?'juz-w-one':dubel.has(l.id)?'duplikat':zeStravy(l)?'ze-stravy':!isRunType(l.training_type)?'nie-bieg':!metry?'bez-dystansu':!czas?'bez-czasu':naKm<90||naKm>3600?'czas-watpliwy':
         utc===null||utc>teraz?'przyszlosc':pyta.has(l.id)?'pytanie':'bieg'
       if(wynik==='ze-stravy')uwagi.treningiZeStravy++
       zapisz('training_logs',l,wynik,ath)
