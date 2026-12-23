@@ -39,7 +39,7 @@ Jedna dla dziennika, zegarka, GPX, FIT, ręcznego wpisu, przejścia, licznika i 
 | Wpis z sąsiedniego dnia, zgodny dystans i czas | pytanie |
 | Dwa rozdzielne biegi z urządzeń, choćby co do metra równe | dwa biegi |
 
-Odpowiada tylko zawodnik. Przed odpowiedzią trening liczy się raz. Odpowiedź można zmienić, a o rozstrzygniętą parę nikt nie pyta drugi raz.
+Odpowiada tylko zawodnik. O pytaniu mówi mu ekran tygodnia w One i Moje konto. Przed odpowiedzią trening liczy się raz. Odpowiedź można zmienić, a o rozstrzygniętą parę nikt nie pyta drugi raz.
 
 ## 4. Co znalazłem poza Twoją listą
 
@@ -79,7 +79,7 @@ Trzy rzeczy zostawiam świadomie:
 |---|---|---|
 | `one/heritage/wspolny.mjs` | opis migawki akcji: zawsze „Stan z” i dzień | Astra Cloud |
 | `one/bramka-fit.mjs` | wspólna zasada, odmowa 409 z listą własnych podobnych wpisów, zapis `osobny`, także w `reczny` z RA3-tydzien | lokalna Astra |
-| `one/panel.mjs`, `one/widok.mjs`, `one/widok-fit.mjs` | pytanie „Masz już podobny trening” | lokalna Astra |
+| `one/panel.mjs`, `one/widok.mjs`, `one/widok-fit.mjs` | pytanie „Masz już podobny trening”, informacja o czekającym pytaniu na ekranie tygodnia | lokalna Astra |
 | `one/serwer.mjs` | podobne wpisy w odmowie | lokalna Astra |
 | `one/terminy.mjs` | kopia tygodnia przyjmuje dwa równe treningi jednego dnia i rozróżnia treningi po minutach | lokalna Astra |
 | `one/styl.css` | opis trenera w tygodniu tak, jak go napisał, a nie wersalikami | lokalna Astra |

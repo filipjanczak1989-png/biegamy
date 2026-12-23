@@ -18,7 +18,7 @@ Dla Astry i audytorki. Plan dnia dla Filipa: `one/hosting/przejscie/DZIEN-PRZEJS
 - **Konto** rozpoznajemy po numerze logowania, którego One zna tylko skrót. Kto usunął konto w One, nie wraca z żadnej paczki.
 - **Trener** widzi plan i treningi tylko wtedy, gdy zawodnik ma w starej bazie przyjętą prośbę do tego trenera. Bez niej One pyta zawodnika raz. Tętno, odczucia, żywienie i wizyty zawsze czekają na osobną zgodę.
 - **Ten sam trening** ma jedną definicję dla dziennika, zegarka, przejścia, licznika i powrotu (`one/ten-sam-bieg.mjs`). Pewność dają trzy rzeczy: numer aktywności, start i czas trwania z dwóch urządzeń przy tym samym dystansie albo słowo zawodnika. **Sam dzień i dystans niczego nie przesądzają**, bo kto trenuje dwa razy dziennie, miewa dwa równe biegi.
-- **Wątpliwość to pytanie do zawodnika** (`one/convergence/powtorzenia.mjs`, zakładka „Historia BiegaMy.run”). Historia przechodzi co do metra taka, jaka była w starej aplikacji. Nowy zapis ze starej aplikacji, który może powtarzać bieg z One, czeka obok dziennika. Do odpowiedzi trening liczy się raz i nic nie ginie. Odpowiedź można zmienić.
+- **Wątpliwość to pytanie do zawodnika** (`one/convergence/powtorzenia.mjs`, zakładka „Historia BiegaMy.run”, a na co dzień informacja na ekranie tygodnia w One). Historia przechodzi co do metra taka, jaka była w starej aplikacji. Nowy zapis ze starej aplikacji, który może powtarzać bieg z One, czeka obok dziennika. Do odpowiedzi trening liczy się raz i nic nie ginie. Odpowiedź można zmienić.
 - **Trening w obu aplikacjach** liczy się raz. Powrót, licznik i dogrywka korzystają z jednego modułu (`biegi.mjs`). Wiersz, który dopisało One, jest tylko odbiciem biegu z One: ustępuje, gdy stara baza dostanie ten trening od siebie, choćby później. Rozliczenie sprawdza to niezależnie.
 - **Wynik zakończonej akcji jest historią.** Ostatnia chwila na zmiany to dzień po jej końcu. Potem nie zmienia go licznik, powrót, poprawka w One ani następne wczytanie, a różnica trafia do raportu.
 - **Pierwszeństwo.** Zmiana w One wygrywa z późniejszą zmianą w starej aplikacji, a połączony w One zegarek z jednym i drugim.
@@ -31,7 +31,7 @@ Dla Astry i audytorki. Plan dnia dla Filipa: `one/hosting/przejscie/DZIEN-PRZEJS
 |---|---|---|
 | `one/klub.mjs` | moduł historii obok adaptera zegarka | lokalna Astra |
 | `one/bramka-fit.mjs` | źródło `biegamy`; jedna zasada „ten sam trening”, odmowa z listą podobnych wpisów i odpowiedź „osobny”, FIT przy kilku podobnych wpisach | lokalna Astra |
-| `one/panel.mjs`, `widok-fit.mjs`, `widok.mjs` | pytanie „Masz już podobny trening” przy GPX, FIT, ręcznym biegu i przywracaniu wpisu | lokalna Astra |
+| `one/panel.mjs`, `widok-fit.mjs`, `widok.mjs` | pytanie „Masz już podobny trening” przy GPX, FIT, ręcznym biegu i przywracaniu wpisu. Na ekranie tygodnia informacja o pytaniu, które czeka w Moim koncie | lokalna Astra |
 | `one/serwer.mjs` | trasa `dawne`, porty zawodów i akcji dla Heritage, kompozycja dla narzędzia wczytania, podobne wpisy w odmowie | lokalna Astra |
 | `one/heritage/wspolny.mjs` | opis migawki akcji: zawsze „Stan z dnia”, bez słów o zestawieniu organizatora | Astra Cloud |
 
