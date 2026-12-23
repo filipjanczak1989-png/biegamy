@@ -52,6 +52,7 @@ Znalazła to głównie próba losowa: 240 prawdziwych biegów, zapisywanych w ob
 | Wieczorny bieg z zegarka mógł w starej aplikacji wpaść w wiersz dopisany przez One z porannego | zgubiony bieg. Dopisane wiersze nie mają teraz czasu, więc reguła starej aplikacji ich nie łączy |
 | Poprawka dystansu nie szła dalej, gdy stara baza ma dystans co do metra | zła suma |
 | Listopadowe biegi za granicą mają w starej bazie godzinę przesuniętą o strefę | zgubione albo podwójne |
+| Godzina dawnego biegu z zegarka była odgadywana przy każdym wczytaniu od nowa | jeden nowy wpis w starej bazie mógł przesunąć bieg, który jest już w One, i zatrzymać rozliczenie w środku Bety |
 | Para odłożona do czasu cudzej odpowiedzi nie dostawała swojego pytania | trening czeka bez końca |
 | Zmiana odpowiedzi działała tylko dla biegów, które są w dzienniku | ekran obiecywał więcej, niż robił |
 | Powrót i ponowne wczytanie zmieniały wynik zakończonej akcji | zmieniona historia |
