@@ -254,3 +254,4 @@ main summary:focus-visible,main button:focus-visible,main select:focus-visible{o
 
 .wiadomosc-tekst{white-space:pre-wrap;overflow-wrap:anywhere}
 .wiersz textarea{font:inherit;background:#16161d;color:inherit;padding:.75rem;max-width:100%;border-radius:.5rem}
+main p>a,main section>a{color:#f6b393}

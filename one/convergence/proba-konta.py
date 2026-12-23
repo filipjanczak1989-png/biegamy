@@ -61,13 +61,26 @@ def foto(p, nazwa):
     if zrzuty:
         p.screenshot(path=str(Path(zrzuty) / (nazwa + '.png')), full_page=True)
 
+def regulamin(p):
+    p.get_by_label('Akceptuję regulamin Bety').check()
+
+def dokument(p, nazwa, tytul):
+    # Otwiera się w nowej karcie, więc to, co osoba już wpisała, zostaje.
+    with p.context.expect_page() as nowa:
+        p.get_by_role('link', name=nazwa, exact=True).click()
+    d = nowa.value
+    expect(d.locator('h1')).to_have_text(tytul)
+    assert d.evaluate('document.documentElement.scrollWidth <= innerWidth'), nazwa
+    foto(d, 'konta-' + d.url.rsplit('/', 1)[1])
+    d.close()
+
 def numer(p):
     zakladka(p, 'Konto')
     t = p.locator('#widok p').first.inner_text()
     assert t.startswith('Konto k'), t
     return t.split()[1]
 
-with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta', '--beta'], cwd=Path(__file__).parent, stdin=PIPE, stdout=PIPE, text=True) as serwer:
+with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta', '--beta', '--regulamin'], cwd=Path(__file__).parent, stdin=PIPE, stdout=PIPE, text=True) as serwer:
     try:
         url = serwer.stdout.readline().strip()
         assert url.startswith('http://127.0.0.1:'), url
@@ -94,12 +107,21 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta', '--beta'], c
             a.get_by_label('Hasło').press('Enter')
             expect(a.locator('#widok')).to_contain_text('Pierwsze wejście do One')
             expect(a.get_by_label('Jak mamy Cię nazywać w One?')).to_have_value('Ania Zawodniczka')
+            a.get_by_label('Kod zaproszenia').fill(kod_ani)
+            klik(a, 'Utwórz profil One')
+            komunikat(a, 'Zaznacz, że akceptujesz regulamin.')
+            dokument(a, 'regulamin Bety', 'Regulamin zamkniętej Bety BiegaMy One')
+            dokument(a, 'politykę prywatności', 'Polityka prywatności BiegaMy One, zamknięta Beta')
+            expect(a.get_by_label('Kod zaproszenia')).to_have_value(kod_ani)
+            regulamin(a)
             # Zamknięta Beta: samo konto nie wystarcza, a błędny kod nie każe logować się od nowa.
             for zly in ('', 'aaaa-bbbb-cccc-dddd'):
                 a.get_by_label('Kod zaproszenia').fill(zly)
+                regulamin(a)
                 klik(a, 'Utwórz profil One')
                 komunikat(a, 'To zaproszenie jest nieważne albo już wykorzystane. Sprawdź kod albo poproś o nowy.')
             a.get_by_label('Kod zaproszenia').fill(kod_ani.upper().replace('-', ' '))
+            regulamin(a)
             foto(a, 'konta-pierwsze-wejscie')
             klik(a, 'Utwórz profil One')
             komunikat(a, 'Profil One gotowy.')
@@ -119,6 +141,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta', '--beta'], c
             dane_konta(w, wiola, kod=totp(wiola['totp']))
             klik(w, 'Zaloguj się')
             expect(w.get_by_label('Kod zaproszenia')).to_have_value(kod_wioli)
+            regulamin(w)
             klik(w, 'Utwórz profil One')
             assert w.url == url + '/genesis', w.url
             zakladka(w, 'Nowa organizacja')
@@ -274,9 +297,11 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta', '--beta'], c
             klik(a, 'Zaloguj się')
             expect(a.locator('#widok')).to_contain_text('Pierwsze wejście do One')
             a.get_by_label('Kod zaproszenia').fill(kod_ani)
+            regulamin(a)
             klik(a, 'Utwórz profil One')
             komunikat(a, 'To zaproszenie jest nieważne albo już wykorzystane. Sprawdź kod albo poproś o nowy.')
             a.get_by_label('Kod zaproszenia').fill(kod_nowy)
+            regulamin(a)
             klik(a, 'Utwórz profil One')
             assert numer(a) != nr_ani
             expect(a.locator('#widok')).to_contain_text('Nie masz jeszcze żadnej roli.')
@@ -298,6 +323,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta', '--beta'], c
             dane_konta(e, ela)
             klik(e, 'Zaloguj się')
             e.get_by_label('Kod zaproszenia').fill(kod_eli)
+            regulamin(e)
             klik(e, 'Utwórz profil One')
             klik(e, 'Wyloguj')
             e.reload()

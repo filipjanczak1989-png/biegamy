@@ -1,6 +1,6 @@
 # Polityka prywatności BiegaMy One, zamknięta Beta
 
-> **PROJEKT z 22.12.2026, niezatwierdzony.** Opisuje to, co kod RC2 naprawdę robi. Miejsca do uzupełnienia są w nawiasach kwadratowych. Przed zaproszeniem pierwszej osoby tekst musi przeczytać prawnik albo inspektor ochrony danych i zatwierdzić Filip. Nie jest to deklaracja zgodności z prawem.
+> **PROJEKT z 23.12.2026, niezatwierdzony.** Opisuje to, co kod RC3 naprawdę robi. Miejsca do uzupełnienia są w nawiasach kwadratowych. Przed zaproszeniem pierwszej osoby tekst musi przeczytać prawnik albo inspektor ochrony danych i zatwierdzić Filip. Nie jest to deklaracja zgodności z prawem.
 
 ## 1. Kto odpowiada za Twoje dane
 
@@ -17,12 +17,12 @@ BiegaMy One to nowa aplikacja pod adresem one.biegamy.run. Logujesz się tym sam
 | Nazwa, którą wybierasz, i losowy numer konta | od Ciebie, numer nadaje One | żeby trener i organizacja wiedzieli, kto jest kim |
 | Skrót Twojego identyfikatora z BiegaMy.run | z logowania | żeby rozpoznać Cię przy następnym wejściu. Samego identyfikatora nie zapisujemy |
 | Role, organizacje, trener, zgody i ich historia | od Ciebie i osób zarządzających organizacją | żeby każdy widział tylko to, do czego ma prawo |
-| Treningi: data, godzina, dystans, czas, urządzenie | zegarek przez intervals.icu, plik FIT lub GPX, telefon, ręczny wpis | dziennik, porównanie z planem, odznaki |
+| Treningi: data, godzina, dystans, czas, urządzenie | zegarek przez intervals.icu, plik FIT lub GPX, telefon | dziennik, porównanie z planem, odznaki |
 | Okrążenia z pliku FIT, także tętno, moc i kadencja, jeśli plik je zawiera | plik, który sam dodajesz | analiza treningu |
 | Plan, oceny, komentarze i wiadomości z trenerem | od Ciebie i trenera | współpraca z trenerem |
 | Posiłki i ich wartości, samopoczucie po treningu | od Ciebie | jeśli chcesz je zapisywać |
 | Rezerwacje i wizyty w studiu | od Ciebie i studia | zajęcia w studiu |
-| Profil społeczności, wpisy, komentarze, zdjęcia, brawa, znajomi, pojedynki, odznaki | od Ciebie | społeczność |
+| Profil społeczności, awatar, wpisy, komentarze, zdjęcia, brawa, znajomi, pojedynki, odznaki | od Ciebie | społeczność |
 
 **Czego One nie dostaje i nie zapisuje:** adresu e-mail, hasła, numeru telefonu, trasy ani położenia, snu, danych płatniczych. Hasło wpisujesz na stronie One, ale przeglądarka wysyła je wprost do logowania BiegaMy.run. Nasz serwer go nie widzi.
 
@@ -30,7 +30,7 @@ Nie ma reklam, śledzenia ani statystyk zewnętrznych firm. Serwer One nie wysy�
 
 ## 4. Dane o zdrowiu
 
-Tętno, samopoczucie i posiłki mogą mówić o Twoim zdrowiu. Podajesz je dobrowolnie. Bez nich reszta One działa normalnie. Przetwarzamy je wyłącznie za Twoją wyraźną zgodą, którą możesz w każdej chwili cofnąć. [Do zrobienia przed Betą: osobny ekran tej zgody. RC2 go jeszcze nie ma, patrz `RETENCJA.md`.]
+Tętno, samopoczucie i posiłki mogą mówić o Twoim zdrowiu. Podajesz je dobrowolnie. Bez nich reszta One działa normalnie. Przetwarzamy je wyłącznie za Twoją wyraźną zgodą, którą możesz w każdej chwili cofnąć. [Do rozstrzygnięcia przed Betą: osobny ekran tej zgody albo Beta bez tych danych.]
 
 One nie jest usługą medyczną i nie zastępuje lekarza.
 
@@ -65,9 +65,9 @@ Umowy powierzenia z dostawcami serwera i kopii trzeba zawrzeć przed Betą. [Do 
 
 ## 8. Jak długo
 
-Dopóki masz konto. Dokładna tabela jest w `RETENCJA.md`. Najważniejsze:
+Dopóki masz konto. Kopie zapasowe trzymamy najwyżej 14 dni. Po usunięciu konta:
 
-- Po usunięciu konta dane znikają od razu z działającej aplikacji, z kopii na serwerze zwykle w kilka minut, a z zaszyfrowanych kopii w drugiej lokalizacji najpóźniej przy następnej wysyłce, czyli zwykle w ciągu godziny.
+- Dane znikają od razu z działającej aplikacji, z kopii na serwerze zwykle w kilka minut, a z zaszyfrowanych kopii w drugiej lokalizacji najpóźniej przy następnej wysyłce, czyli zwykle w ciągu godziny.
 - Zostaje jedna rzecz: zaszyfrowany skrót losowego numeru i dzień usunięcia, przez [90] dni. Dzięki temu stara kopia zapasowa nie przywróci Twojego konta.
 - Zostaje też historia ról i zgód pod losowym numerem, którego nic już nie łączy z Tobą. [Okres do ustalenia.]
 
@@ -86,7 +86,7 @@ Twoje wpisy, komentarze i wiadomości znikają w całości, także u innych. Zos
 
 ## 10. Zdjęcia
 
-Z każdego zdjęcia usuwamy metadane, na przykład miejsce i model telefonu. Przed publikacją ogląda je moderator. Zobaczą je tylko osoby, które widzą Twój wpis. Jeśli zdjęcie zostanie odrzucone, zobaczysz powód i możesz się raz odwołać. Odwołanie rozpatruje inna osoba.
+Z każdego zdjęcia i awatara usuwamy metadane, na przykład miejsce i model telefonu. Przed publikacją ogląda je moderator. Zobaczą je tylko osoby, które widzą Twój wpis albo profil. Jeśli zdjęcie zostanie odrzucone, zobaczysz powód i możesz się raz odwołać. Odwołanie rozpatruje inna osoba.
 
 ## 11. Pamięć przeglądarki
 

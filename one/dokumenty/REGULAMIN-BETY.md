@@ -1,6 +1,6 @@
 # Regulamin zamkniętej Bety BiegaMy One
 
-> **PROJEKT z 22.12.2026, niezatwierdzony.** Do przeczytania przez prawnika i zatwierdzenia przez Filipa. Nawiasy kwadratowe oznaczają decyzje.
+> **PROJEKT z 23.12.2026, niezatwierdzony.** Do przeczytania przez prawnika i zatwierdzenia przez Filipa. Nawiasy kwadratowe oznaczają decyzje.
 
 **1. Co to jest.** BiegaMy One to wersja próbna nowej aplikacji dla biegaczy, trenerów i studiów, pod adresem one.biegamy.run. Prowadzi ją Filip Jańczak (biegamy.run@gmail.com). Beta jest bezpłatna i trwa do [data], chyba że wcześniej powiemy inaczej.
 
@@ -14,7 +14,7 @@
 
 **6. Społeczność.** Nie publikuj treści obraźliwych, niezgodnych z prawem ani cudzych danych i zdjęć bez zgody. Nie publikuj zdjęć dzieci. Nie pokazuj, gdzie ktoś mieszka.
 
-- Zdjęcia ogląda moderator przed publikacją, a wpisy i komentarze po zgłoszeniu.
+- Zdjęcia i awatary ogląda moderator przed publikacją, a wpisy i komentarze po zgłoszeniu.
 - Pierwszym moderatorem jest Filip. Może wyznaczyć innych.
 - Autor dowiaduje się, co i dlaczego zostało ukryte. Może się raz odwołać w aplikacji. Odwołanie rozpatruje ktoś inny niż osoba, która podjęła decyzję. [Druga osoba do odwołań: imię. Bez niej odwołania od decyzji Filipa nie ma kto rozpatrzyć.]
 - Na zgłoszenia odpowiadamy w ciągu [48 godzin].

@@ -91,7 +91,7 @@ Własne zajęcia są wzorem dla istniejącego `cyklGrafiku`. Rezerwuje się dopi
 
 **Dawne plany (A9, B15).** `terminy.dawne(p, sesja)`. W odpowiedzi `historiaSerii` dla zawodnika jednostki bez zatwierdzonego FIT są w `biegi.plan` z polem `dawny:true`, a wykonane w `dawneWykonane` z polem `wykonano`. Dzięki temu przechodzą zarówno testy One, jak i próba B15 Astry Cloud. Trener nie dostaje żadnego z tych pól. Dawne jednostki nie biorą udziału w dopasowaniu wykonania, bo numery biegów powtarzają się u kolejnych trenerów.
 
-**Zgody w odpowiedziach (A4, A23).** `genesis.przytnijOdpowiedz` usuwa tętno bez zgody na tętno, a cel, numery zleceń i porównanie z planem bez zgody na plan. Docelowo powinno to robić samo One.
+**Zgody w odpowiedziach (A4, A23).** Od RC3 pilnuje ich samo One: `zakresyRaportu` w `platforma.mjs` i `prawa` w `pomiar-biegu.mjs` usuwają tętno bez zgody na tętno, a cel, numery zleceń i porównanie z planem bez zgody na plan. Genesis podaje tylko zakresy (`zakresyTrenera`). Dawne przycinanie gotowych odpowiedzi zniknęło.
 
 **Tryb Bety.** `tozsamosc(..., {beta:'Zamknięta Beta'})` daje `data-beta` na stronie, zamyka `importuj` (403) i włącza instalację na telefonie (`convergence/aplikacja.mjs`). Przy logowaniu kontem BiegaMy.run w nagłówku jest link „Moje konto”. W laboratorium nic się nie zmienia.
 
@@ -104,7 +104,7 @@ Lokalna Astra (One). Przyjęte w `900aaa12`: A1, A2, A12, A13, A14, A18, A19, A2
 - **A5, A9, A21.** Gotowe próby powyżej, z testami `convergence-cel` i `convergence-studio`. Przyjąć albo zastąpić.
 - **A24. Błąd w One.** `treningWizyty` odrzucał każdy termin z cyklu, więc rozpoczęta wizyta zamykała klientowi ekran „Moje wizyty”. Poprawka w `klub.mjs`.
 - **A25.** Zmyślone biegi i słowa laboratoryjne w trybie Bety: `probki` i `data-beta`.
-- **A4, A23.** Zakresy zgód w samym One zamiast przycinania gotowych odpowiedzi.
+- **A4, A23.** Zamknięte w Real Athlete II: zakresy zgód pilnuje samo One.
 - **A26.** Grafik studia ma granicę 250 pozycji razem z terminami minionymi. Przy 30 zajęciach w tygodniu wystarcza na 8 tygodni. Potrzebne archiwum minionych terminów.
 - **A27.** Nowe studio nie ma stanowisk i nie ma polecenia, żeby je dodać. Do Bety nie jest to potrzebne.
 - **A28.** Tempo docelowe nie ma polecenia. Dopóki go nie ma, ekran go nie pokazuje.

@@ -1,6 +1,6 @@
 # Serwer One krok po kroku
 
-Instrukcja dla Filipa. Instalator robi prawie wszystko sam, Ty odpowiadasz na kilka pytań. **Nic nie zostało kupione ani uruchomione.** Zaczynamy od środowiska testowego bez prawdziwych osób. Beta czeka na Twoją osobną zgodę i osobny commit.
+Instrukcja dla Filipa. Kolejność od zgody do pierwszych zaproszeń: `BETA.md`. Instalator robi prawie wszystko sam, Ty odpowiadasz na kilka pytań. **Nic nie zostało kupione ani uruchomione.** Zaczynamy od środowiska testowego bez prawdziwych osób. Beta czeka na Twoją osobną zgodę i osobny commit.
 
 ## Jaki serwer
 
@@ -37,7 +37,7 @@ Ceny z 22.12.2026 są w `HOSTING.md`: od około 20 zł brutto miesięcznie.
 
 ## Instalacja
 
-Zaloguj się na serwer (`ssh root@ADRES`) i wpisz, podstawiając numer wydania podany w raporcie RC2:
+Zaloguj się na serwer (`ssh root@ADRES`) i wpisz, podstawiając numer wydania podany w raporcie:
 
 ```bash
 SHA=<40 znaków numeru wydania>
@@ -65,7 +65,7 @@ Otwórz link, zaloguj się i utwórz profil. Numer konta zobaczysz na ekranie Ko
 ```bash
 biegamy-one operator test <numer konta> # jesteś operatorem platformy
 biegamy-one proba-odtworzenia test      # czy kopia spoza serwera naprawdę działa
-biegamy-one stan
+biegamy-one gotowosc test               # czego jeszcze brakuje i co z tym zrobić
 ```
 
 Na koniec w dowolnej usłudze sprawdzającej strony ustaw co minutę adres `https://test.one.biegamy.run/zdrowie`, z powiadomieniem, gdy odpowiedź jest inna niż 200.
@@ -87,6 +87,7 @@ Raz na Androidzie, raz na iPhonie, na serwerze testowym:
 | Chcę | Polecenie |
 |---|---|
 | sprawdzić, czy wszystko działa | `biegamy-one stan` |
+| zobaczyć, czego brakuje przed zaproszeniem ludzi | `biegamy-one gotowosc beta` |
 | zaprosić pięciu testerów | `biegamy-one zapros beta 5` |
 | zobaczyć, ile miejsc zostało | `biegamy-one zaproszenia beta` |
 | cofnąć link, który poszedł nie tam, gdzie miał | `biegamy-one cofnij-zaproszenie beta <kod>` |
@@ -104,7 +105,7 @@ Raz na Androidzie, raz na iPhonie, na serwerze testowym:
 
 Plików bazy na działającym serwerze nie otwieraj innym programem. One czeka wtedy z zapisem i staje dla wszystkich. Do obejrzenia danych służy kopia.
 
-Aktualizacja najpierw uruchamia nowe wydanie na kopii danych. Gdy tam nie wstanie, działające One nie jest nawet zatrzymywane. Gdy zawiedzie później, wraca poprzednie. Samo.
+Aktualizacja najpierw uruchamia nowe wydanie na kopii danych. Gdy tam nie wstanie, polecenie wypisuje powód, a działające One nie jest nawet zatrzymywane. Gdy zawiedzie później, wraca poprzednie. Samo.
 
 ## Gdy coś się stanie
 
@@ -118,11 +119,12 @@ Raz na kwartał: `biegamy-one proba-odtworzenia beta`. Kopia, której nikt nie o
 
 ## Co sprawdziłem, a czego nie
 
-| Sprawdzone na tym komputerze (`vps/proba-instalatora.mjs`, 14 kroków) | Dopiero na prawdziwym serwerze |
+| Sprawdzone na tym komputerze (`vps/proba-instalatora.mjs`, 18 kroków) | Dopiero na prawdziwym serwerze |
 |---|---|
 | Cała instalacja, powtórna instalacja, dwa środowiska obok siebie | Kupiony serwer i jego system |
 | Pytania w prawdziwym terminalu, prawdziwe SSH i rsync, świadek przez HTTPS | Drugi dostawca i Twój telefon |
 | Zaproszenia, aktualizacja, odrzucenie zepsutego wydania, powrót | Certyfikat dla prawdziwej domeny |
+| Beta w swoim prawdziwym trybie: przed zgodą odmawia, po jednym commicie rusza, wpuszcza z zaproszeniem i regulaminem, aktualizuje się i cofa | Prawdziwi testerzy |
 | Usługa, która żyje i nie odpowiada; wniosek o usunięcie konta | Sam systemd. One działa za to w tych samych ograniczeniach, które on nakłada: osobne konto, żadnych uprawnień, system tylko do odczytu, ten sam filtr wywołań (`vps/proba-piaskownicy.mjs`) |
 | Utrata serwera i przeniesienie na nowy: usunięte konto nie wraca | Prawdziwy projekt logowania |
 | Podmieniony albo obcy Node nie zostaje zainstalowany | Repozytorium Caddy (tu pakiet podstawiony) |

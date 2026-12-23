@@ -15,7 +15,7 @@ Fundament na gałęzi `codex/biegamy-genesis-foundation`, baza `9a166b78` (integ
 | `uwierzytelnienie.mjs` | Kontrakt dostawcy logowania i sesje tożsamości |
 | `dostawca-biegamy.mjs` | Adapter istniejącego logowania BiegaMy.run. Żeton potwierdza wydawca (każdy klucz podpisu, także HS256) albo lokalnie klucz publiczny |
 | `baza-v4.mjs` | Baza zapisana poprzednim kodem, do testów podnoszenia wersji |
-| `mutacje.mjs` | 173 mutacje reguł, wszystkie muszą być wykryte przez testy. Argument zawęża przebieg do pliku albo zakresu |
+| `mutacje.mjs` | mutacje reguł, wszystkie muszą być wykryte przez testy. Liczbę wypisuje program. Argument zawęża przebieg do pliku albo zakresu |
 
 ## Zasady modelu
 
@@ -186,6 +186,8 @@ Decyzja dyrekcji: Beta dla najwyżej 20 zaproszonych osób. Do tej pory w trybie
 - Kod przepada w tej samej transakcji, w której powstaje konto. Zły dowód logowania albo zajęte konto go nie zużywają.
 - Liczbę miejsc podaje gospodarz: `sesje(g,{miejsca:20})`. Bez niej rejestracja jest otwarta. Tak działa tylko laboratorium.
 
-Schemat bazy w wersji 6 (`g_wstepy`), z podniesieniem z wersji 1 do 5 bez zmiany ani jednego starego wpisu.
+Schemat bazy w wersji 7 (`g_dokumenty`), z podniesieniem z wersji 1 do 6 bez zmiany ani jednego starego wpisu.
+
+**Regulamin.** Zdarzenie `dokument.przyjety {dokument, wersja}` zapisuje wyłącznie sama osoba. Operator, serwer ani przejście ze starej aplikacji nie przyjmą go za nią. Wersja to skrót treści z `one/dokumenty`. Bez przyjętej bieżącej wersji wejście odmawia (428) założenia profilu, organizacji, odpowiedzi na zaproszenie i otwarcia One, a wylogowanie, kopia danych i usunięcie konta działają zawsze. W laboratorium dokumentów nie ma i nic się nie zmienia.
 
 Most do One oddaje nowe studio puste: bez przykładowego grafiku, bez stanowisk i bez wejść na karnetach. Zajęcia i wejścia dodaje obsługa w One. Dawne studio laboratoryjne, którego dziennik wizyt powstał na grafiku przykładowym, zachowuje go (`przyklady`), bo inaczej jego historia by się nie odtworzyła. Testy 84, mutacje 223.

@@ -1,12 +1,13 @@
 # Tabela retencji BiegaMy One
 
-> **PROJEKT z 22.12.2026.** Kolumna „Dziś w kodzie" opisuje RC2. Kolumna „Propozycja" czeka na zatwierdzenie. Pełna lista tabel z decyzją dla każdej kolumny leży w `one/convergence/mapa-danych.mjs`. Nowa tabela bez decyzji zatrzymuje testy.
+> **PROJEKT z 23.12.2026.** Kolumna „Dziś w kodzie" opisuje RC3. Kolumna „Propozycja" czeka na zatwierdzenie. Pełna lista tabel z decyzją dla każdej kolumny leży w `one/convergence/mapa-danych.mjs`. Nowa tabela bez decyzji zatrzymuje testy.
 
 ## Dopóki konto istnieje
 
 | Dane | Dziś w kodzie | Propozycja |
 |---|---|---|
-| Treningi, plany, oceny, wiadomości, posiłki, wizyty, społeczność | do usunięcia konta albo wpisu | bez zmian |
+| Treningi, plany, oceny, wiadomości, posiłki, wizyty, społeczność, awatar | do usunięcia konta albo wpisu | bez zmian |
+| Przyjęcie regulaminu: numer konta, skrót treści i data | tak długo jak historia zgód | bez zmian |
 | Poprzednie wersje poprawionego treningu | razem z treningiem | bez zmian: zawodnik widzi, co się zmieniło |
 | Token zegarka | do rozłączenia, zaszyfrowany | bez zmian |
 | Żeton do odwołania po rozłączeniu | do potwierdzenia przez intervals.icu, najwyżej 30 dni, bez wskazania osoby | bez zmian |
@@ -45,7 +46,7 @@ Co 6 godzin. Wszystkie z ostatnich dwóch dób, potem jedna na dobę do 14 dni. 
 1. **Wyraźna zgoda na dane o zdrowiu.** One jej nie zbiera, a przyjmuje tętno z pliku FIT, samopoczucie i posiłki. Są dwie drogi:
    - osobny ekran zgody przy pierwszym takim zapisie (Genesis zapisuje zgodę i jej cofnięcie, One bez niej nie przyjmuje tych danych). **Polecam tę**, bo tętno i samopoczucie to sedno pracy z trenerem;
    - w pierwszej Becie One odrzuca tętno z pliku i ukrywa posiłki oraz samopoczucie.
-2. **Akceptacja regulaminu i polityki** przy pierwszym wejściu, z zapisaną wersją dokumentu. Ekran powstanie, gdy treść będzie zatwierdzona.
+2. **Zatwierdzona treść regulaminu i polityki.** Ekran jest gotowy (RC3): bez przyjętego regulaminu nie powstaje profil i nie otwiera się One, a wersję i datę pamięta dziennik tożsamości. Zmiana treści pyta każdego jeszcze raz. Dopóki w plikach zostaje oznaczenie projektu albo nawias do uzupełnienia, serwer nie uruchomi Bety.
 3. **Umowy powierzenia** z dostawcą serwera i drugiej lokalizacji.
 4. **Rejestr czynności przetwarzania** i krótka ocena ryzyka. Dane o zdrowiu mogą wymagać pełnej oceny skutków. Rozstrzyga prawnik.
 5. **Kto odpowiada na wnioski**, gdy Filip nie może. Termin z RODO to miesiąc.

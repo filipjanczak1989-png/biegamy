@@ -32,6 +32,13 @@ with Popen(['node', '--no-warnings', 'one/migracja/serwer-probny.mjs'], cwd=Path
                 p.get_by_label('E-mail').fill(opis['konta'][kto]['email'])
                 p.get_by_label('Hasło').fill(opis['konta'][kto]['haslo'])
                 klik(p, 'Zaloguj się')
+                # Konto przeszło ze starej aplikacji, ale regulaminu nikt za tę osobę nie przyjął. Do tej chwili dostępne są tylko jej dane.
+                expect(p.locator('#widok h2')).to_have_text('Regulamin zamkniętej Bety')
+                assert p.locator('#zakladki button').all_text_contents() == ['Regulamin', 'Moje dane']
+                if kto == 'bartek':
+                    foto(p, 'historia-regulamin')
+                p.get_by_label('Akceptuję regulamin Bety').check()
+                klik(p, 'Akceptuję i wchodzę')
                 expect(p.locator('#zakladki')).to_contain_text('Historia BiegaMy.run', timeout=15000)
                 return p
 

@@ -58,3 +58,9 @@ input[type=checkbox]{width:22px;height:22px;min-height:22px;padding:0;accent-col
 .dokument .tabela{overflow-x:auto}
 .dokument table{border-collapse:collapse;width:100%;font-size:15px}
 .dokument th,.dokument td{border:1px solid var(--linia);padding:8px;text-align:left;vertical-align:top}
+@media(max-width:600px){
+  .dokument thead{display:none}
+  .dokument tr{display:block;border:1px solid var(--linia);border-radius:10px;padding:8px 10px;margin:8px 0}
+  .dokument td{display:block;border:0;padding:2px 0}
+  .dokument td:first-child{font-weight:600}
+}

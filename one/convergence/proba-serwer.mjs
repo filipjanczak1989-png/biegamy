@@ -2,6 +2,7 @@
 // Druga linia wyjścia to dowody logowania dla kont próbnych i dwóch nowych osób. Każdy dowód działa raz.
 // Z argumentem --konta działa logowanie kontem BiegaMy.run u próbnego wydawcy, w trybie docelowym, bez dostawcy testowego.
 // Z argumentem --beta ekrany i dziennik zachowują się jak w Becie: bez próbnych biegów i bez słów o danych testowych.
+// Z argumentem --regulamin wejście wymaga przyjęcia regulaminu Bety, a oba dokumenty są na stronach.
 // Z argumentem --zegarek działa próbny intervals.icu na tym komputerze, ze zmyślonymi treningami. Trzecia linia to jego adres.
 import {mkdtempSync,rmSync} from 'node:fs'
 import net from 'node:net'
@@ -29,6 +30,7 @@ import {wydawcaProbny,nowySekret} from './wydawca-probny.mjs'
 import {daneOsobowe} from './dane-osobowe.mjs'
 import {odlozOdwolanie,zegarekIntervals} from './intervals.mjs'
 import {intervalsProbny,treningiProbne} from './intervals-probny.mjs'
+import {dokumenty} from './dokumenty.mjs'
 
 const konta=process.argv.includes('--konta')
 // Z kontami rejestracja jest zamknięta, jak w Becie: opis niesie cztery zaproszenia, po jednym dla każdej próbnej osoby.
@@ -70,7 +72,7 @@ if(process.argv.includes('--zegarek')){
 }
 const heritage=new DatabaseSync(pliki.heritage)
 var http=serwer(archiwum(pliki.proba),seriaSQLite(pliki.serie),undefined,undefined,klub(pliki.klub,{dopuszczona:k=>decyzjaImportu(g,k).ok,...(ustawienia?{zegarek:h=>straznik=zegarekIntervals(ustawienia,{laboratorium:true})(h)}:{})}),null,heritage,
-  tozsamosc(g,dane,{demo:true,beta:process.argv.includes('--beta')?'Zamknięta Beta':null,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(),pakiety:pakietyOrganizacji(heritage,dane.katalog),osobowe:daneOsobowe(g,{pliki,przedUsunieciem:k=>ustawienia&&odlozOdwolanie(pliki.klub,ustawienia.klucz,k)}),
+  tozsamosc(g,dane,{demo:true,beta:process.argv.includes('--beta')?'Zamknięta Beta':null,dokumenty:process.argv.includes('--regulamin')?dokumenty():null,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(),pakiety:pakietyOrganizacji(heritage,dane.katalog),osobowe:daneOsobowe(g,{pliki,przedUsunieciem:k=>ustawienia&&odlozOdwolanie(pliki.klub,ustawienia.klucz,k)}),
     uwierzytelnienie:sesje(g,{dostawcy:[dostawca],laboratorium:!konta,miejsca})}))
 http.listen(port,'127.0.0.1',()=>console.log('http://127.0.0.1:'+http.address().port+'\n'+JSON.stringify(opis)+(icu?'\n'+icu.adresy().zgoda.replace('/oauth/authorize',''):'')))
 process.stdin.once('end',async()=>{await straznik?.zatrzymaj();http.closeAllConnections();http.close(async()=>{await wydawca?.zamknij();await icu?.zamknij();rmSync(dir,{recursive:true,force:true});process.exit(0)})})

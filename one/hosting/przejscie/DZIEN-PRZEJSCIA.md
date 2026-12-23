@@ -7,6 +7,7 @@
 | Kto | Co się dzieje |
 |---|---|
 | Zawodnik z aplikacją na telefonie | Ta sama ikona i ten sam adres. Otwiera się One, bez hasła i bez nowej instalacji |
+| Każdy przy pierwszym wejściu | Regulamin i polityka prywatności One do przyjęcia. Bez tego otwiera się tylko zakładka Moje dane |
 | Zawodnik z trenerem | Najwyżej jedno pytanie: czy trener ma widzieć Twój plan i treningi, także te sprzed przejścia. Do odpowiedzi biegi czekają w historii. Kto kiedyś sam poprosił o tego trenera w aplikacji, pytania nie zobaczy |
 | Trener | Loguje się kodem z aplikacji. Kto go jeszcze nie ma, ustawia go w One: Moje konto, Kod z aplikacji |
 | Osoba z zegarkiem | Raz łączy go ponownie w One. Treningi, które już przeszły, nie powtórzą się |
@@ -23,7 +24,7 @@
 4. **Przełączenie na One.**
 5. **Zapis do starej bazy przy powrocie.** Plik SQL, który uruchamiasz sam.
 
-**Kiedy.** Najprościej po zebraniu 12 500 km dla Fabianka. Licznik akcji liczy treningi ze starej bazy, więc kilometry zapisane już w One trzeba by do niej codziennie dopisywać narzędziem powrotu. Zamkniętej Bety dla 20 osób to nie dotyczy: stara aplikacja działa obok, a zegarki dalej zasilają licznik.
+**Kiedy.** Najprościej po zebraniu 12 500 km dla Fabianka. Licznik prowadzi stara baza i tak zostaje do końca akcji. Zegarek połączony w starej aplikacji zasila go sam, także po przełączeniu na One, bo trening zgłasza serwer intervals.icu, a nie strona. Brakować będzie tylko tego, co zna samo One: biegu z telefonu, z pliku GPX i z zegarka połączonego wyłącznie w One. Dopisuje je `biegamy-one przejscie beta licznik`, każdy trening raz. Odznaki akcji przyznają za to tylko ekrany starej aplikacji, dlatego mimo wszystko polecam zaczekać.
 
 ## Tydzień wcześniej
 
@@ -45,6 +46,16 @@ Serwer z Betą już działa według `one/hosting/VPS.md`, z plikiem logowania zr
    biegamy-one przejscie beta eksport
    biegamy-one przejscie beta wczytaj --wlasciciel <Twój numer z tabeli athletes>
    ```
+
+   Zdjęcia i awatary leżą poza bazą, więc pobiera się je osobno, na przykład programem Supabase na Twoim komputerze. Tego jednego polecenia nie uruchamiałem, bo łączy się z produkcją. Sprawdź tylko, czy w katalogu `pobrane` powstały `wpisy-zdjecia` i `biegamy-assets/avatars`, i skopiuj go na serwer:
+
+   ```bash
+   supabase storage cp -r ss:///wpisy-zdjecia pobrane --linked --experimental
+   supabase storage cp -r ss:///biegamy-assets/avatars pobrane/biegamy-assets --linked --experimental
+   biegamy-one przejscie beta obrazy /root/pobrane     # wybiera zatwierdzone, resztę pomija
+   ```
+
+   Następne `wczytaj` weźmie je samo. Zdjęcia przy wpisach widać od razu, awatary czekają na moderatora.
 
    Chcesz zacząć od samych testerów? Dopisz `--fala testerzy.txt`: jeden numer z tabeli `athletes` w wierszu. Reszta dojdzie przy następnym wczytaniu, już bez tej opcji.
 
@@ -89,7 +100,7 @@ biegamy-one strona stara               # od razu, nikt się nie loguje od nowa
 biegamy-one przejscie beta powrot      # plik SQL z tym, co powstało w One
 ```
 
-Plik SQL dopisuje do starej bazy biegi, plany, wpisy, znajomych i odznaki z One. Drugie uruchomienie nie dopisze nic. Stary rekord poprawia tylko wtedy, gdy od przejścia nikt go nie ruszył, a niczego nie kasuje. Listę spraw do decyzji wypisuje na ekranie, w tym osoby, które usunęły konto w One. Zadania z crona włącz tym samym poleceniem z `active := true`.
+Plik SQL dopisuje do starej bazy biegi, plany, wpisy, znajomych i odznaki z One. Drugie uruchomienie nie dopisze nic. Stary rekord poprawia tylko wtedy, gdy od przejścia nikt go nie ruszył, a niczego nie kasuje. Listę spraw do decyzji wypisuje na ekranie, w tym osoby, które usunęły konto w One. Zadania z crona włącz tym samym poleceniem z `active := true`. Nowych zdjęć i awatarów z One ten plik nie zawiera.
 
 Gdy One zostaje na stałe: `biegamy-one przejscie beta posprzataj` i ostatnia sekcja z polecenia `rola`.
 
@@ -102,7 +113,8 @@ Gdy One zostaje na stałe: `biegamy-one przejscie beta posprzataj` i ostatnia se
 | Plany, wyniki, rekordy, cele, zapisy na zawody, rozmowy z trenerem | historia osoby, tylko dla niej |
 | Odznaki | profil, z dawną datą, nic nie jest przyznawane drugi raz |
 | Znajomi, obserwowani, blokady, wpisy, komentarze, brawa | Społeczność |
-| Akcje i biegi charytatywne | historia osoby i Miasto Dobra |
+| Zdjęcia przy wpisach i awatary | Społeczność i profil, awatar po ocenie moderatora |
+| Akcje i biegi charytatywne | historia osoby i Miasto Dobra. Trwająca akcja prowadzi do żywego licznika na swojej stronie |
 | Połączenie z intervals.icu | numery treningów przechodzą, samo połączenie osoba zakłada w One na nowo |
 
 ## Czego One jeszcze nie ma
@@ -110,11 +122,11 @@ Gdy One zostaje na stałe: `biegamy-one przejscie beta posprzataj` i ostatnia se
 **Po przełączeniu wszystkich te rzeczy znikną ludziom z oczu, choć ich dane zostaną w starej bazie.** Trzeba je rozstrzygnąć wcześniej. Zamkniętej Bety to nie blokuje, bo stara aplikacja działa wtedy obok.
 
 - Wejście bez zaproszenia. One zna dziś tylko zamkniętą Betę. Osoby przeniesione wchodzą normalnie, ale ktoś zupełnie nowy zobaczy prośbę o kod.
-- Pisanie z trenerem. Dawna rozmowa jest tylko do czytania.
+- Ręczne wpisanie biegu. W One bieg wchodzi z zegarka, z pliku albo z telefonu. Zadanie dla lokalnej Astry.
+- Dawna rozmowa z trenerem jest tylko do czytania, w historii. Nowa zaczyna się w Wiadomościach.
 - Powiadomienia na telefon. Zgoda na nie zostaje zachowana.
-- Generator planów, Czesław, raporty trenera i Jedzenie.
-- Opis i tempo zadanego treningu w kalendarzu. Są tylko w historii. Zadanie dla lokalnej Astry.
-- Awatary i zdjęcia przy wpisach.
+- Raporty trenera i rozmowa z Czesławem w dotychczasowym kształcie. Generator planów i Jedzenie są, ale dawne zapisy jedzenia nie przechodzą.
+- Tempo i opis dawnych, zadanych treningów w kalendarzu. Są w historii.
 - Strona powitalna dla kogoś, kto trafia na biegamy.run pierwszy raz.
 
 Dopóki stara baza istnieje, usunięcie konta to dwa kroki: w One i na stronie `usun-dane.html`. Narzędzie powrotu wypisuje osoby, które zrobiły tylko pierwszy.
@@ -122,9 +134,9 @@ Dopóki stara baza istnieje, usunięcie konta to dwa kroki: w One i na stronie `
 ## Dowody
 
 ```bash
-node one/migracja/polecenie.mjs proba                    # całe przejście tam i z powrotem, 13 kroków
+node one/migracja/polecenie.mjs proba                    # całe przejście tam i z powrotem, 15 kroków
 node one/migracja/polecenie.mjs proba --osob 300         # to samo na 300 osobach
-node --test one/migracja-zrodlo.test.mjs one/migracja-one.test.mjs one/migracja-powrot.test.mjs one/migracja-polecenie.test.mjs one/migracja-przejscie.test.mjs one/migracja-zamek.test.mjs
+node --test one/migracja-zrodlo.test.mjs one/migracja-one.test.mjs one/migracja-powrot.test.mjs one/migracja-licznik.test.mjs one/migracja-obrazy.test.mjs one/migracja-polecenie.test.mjs one/migracja-przejscie.test.mjs one/migracja-zamek.test.mjs
 python3 one/hosting/przejscie/proba-pwa.py               # telefon: stara aplikacja, One, powrót, drugie przejście
 python3 one/convergence/proba-historii.py                # jedno pytanie i historia na ekranie
 node one/hosting/vps/proba-instalatora.mjs               # te same polecenia na próbnym serwerze
