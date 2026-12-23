@@ -21,10 +21,10 @@ export const podobnyDystans=(a,b)=>wGranicy(a,b,500,.1)
 const miary=w=>[w.czas,w.ruch].filter(x=>x>0)
 const zgodnyCzas=(a,b,min,udzial)=>miary(a).some(x=>miary(b).some(y=>Math.abs(x-y)<=Math.max(min,udzial*Math.max(x,y))))
 // Dni, pod którymi człowiek mógł ten bieg zapisać: w strefie biegu i w Warszawie, od startu do mety, a na zawodach wielodniowych także pomiędzy.
-// Zapas: zegary różnią się o chwilę, a kto kończy przed północą, siada do wpisu godzinę później i zostawia już nową datę.
+// Zapas: zegary różnią się o chwilę, pamięć o więcej, a kto kończy przed północą, siada do wpisu godzinę później i zostawia już nową datę.
 function dni(w,zapas=0){
   if(start(w)==='dzien')return new Set([dataLokalna(w.utc,WARSZAWA)])
-  const wynik=new Set(),od=w.utc-Math.min(zapas,2*MIN),do_=Math.min(koniec(w)+zapas,w.utc+10*DOBA)
+  const wynik=new Set(),od=w.utc-(start(w)==='podany'?zapas:Math.min(zapas,2*MIN)),do_=Math.min(koniec(w)+zapas,w.utc+10*DOBA)
   for(let t=od;;t=Math.min(t+DOBA/2,do_)){
     for(const strefa of [w.strefa??WARSZAWA,WARSZAWA])wynik.add(dataLokalna(t,strefa))
     if(t>=do_)return wynik
