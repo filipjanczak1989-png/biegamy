@@ -451,7 +451,12 @@ const lista=[
   // Wynik pojedynku w kopii danych.
   ["mapa-danych.mjs","d.wygrana===(autor?'autor':'adresat')","d.wygrana===(autor?'a':'b')",U],
   ["mapa-danych.mjs","!d.wygrana?'remis':","",U],
-  ["mapa-danych.mjs","wynik:d.stan!=='koniec'?null:","wynik:",U]
+  ["mapa-danych.mjs","wynik:d.stan!=='koniec'?null:","wynik:",U],
+  // Poprawka treningu, który osoba uznała za osobny.
+  ["../bramka-fit.mjs","&&!osobne(w,x)","",I],
+  ["../bramka-fit.mjs","&&!osobne(x,w)","",I],
+  ["../bramka-fit.mjs","w.decyzja.kolizje??[w.decyzja]","w.decyzja.kolizje??[]",I],
+  ["../bramka-fit.mjs","pokrycie(nowy,x)&&!osobne","false&&!osobne",I]
 ]
 // Poza listą, bo usunięcie nie zmienia wyniku:
 // - kontrola roli w otworz i przelacz oraz usunięcie starego uchwytu (powielają odmowę platformy One),
@@ -463,6 +468,7 @@ const lista=[
 // - kontrola kształtu pól utc, strefa i dzien w adapterze Heritage (zły kształt odrzuca też porównanie rewizji),
 // - rejestr zapisywany przed każdą kopią (powtarza zapis przy starcie i przy usunięciu, na wypadek nowej drogi usuwania),
 // - pozostałości po ponowionym usunięciu (wykonawca czyszczenia sprawdza to samo wcześniej),
+// - słowo 'osobny' przy porównaniu decyzji w bramka-fit (wpis z inną decyzją nigdy nie trafia do dziennika),
 // - drugi zamek przy rozstrzyganiu kolizji FIT (odkąd bramka One pyta o tę samą decyzję operatora, sama daje tę odmowę).
 const testy=[R,F,K,L,B,O,C,T,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs',S,W,Q,U,Z,Y,D,P,I,J,'convergence-rc2.test.mjs',G,V,X]
 // Opcjonalny zakres numerów, np. 101-120.

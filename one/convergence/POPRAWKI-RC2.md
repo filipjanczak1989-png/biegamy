@@ -81,22 +81,26 @@ Sprawdzone wyłącznie na osobnej kopii: te poprawki połączone z `fc318fe2`. N
 
 W trakcie pracy pojawiły się dwie nowsze gałęzie: `3b90f72d` lokalnej Astry (osobne powiadomienia dla każdej karty) i `bb0d0302` Astry Cloud (nowy wygląd „Signature”). Połączyłem je na próbę z tymi poprawkami. Konflikt jest jeden, w sumach kontrolnych `one/wersje.json`, i wystarczy je przeliczyć. Regresja całości 5564 z 5566, 0 błędów, próby Chromium 21 z 21. To sprawdzian zgodności, nie odbiór tych gałęzi.
 
-## 6. Dodatkowo: wynik pojedynku w kopii danych
+## 6. Dodatkowo: dwa błędy, których nie było na liście
 
-Błąd mój, jest też w `a6ebcaa7`. W pliku z kopią danych osoby każdy zakończony pojedynek był przegrany, także wygrany i remis. Na ekranie wynik był dobry. Teraz kopia mówi: wygrana, przegrana albo remis. Mój wcześniejszy test tego nie widział, bo miał zmyślone wartości, dlatego wynik liczy w nim teraz funkcja z modułu społeczności.
+Oba są w `a6ebcaa7`.
+
+**Trening uznany za osobny był zamrożony.** Gdy zegarek dosłał bieg, który nakładał się na inny, i osoba zdecydowała, że to dwa treningi, One nie pozwalało już poprawić, opisać ani ukryć żadnego z nich. Znalazłem to przy próbie przejścia ze starego BiegaMy, bo tam takich par jest więcej. Teraz takie dwa treningi nie blokują się nawzajem. Poprawka, która wchodziłaby na trzeci trening, i przywrócenie na zajęte miejsce nadal są odmową. Plik `one/bramka-fit.mjs`, do przyjęcia przez lokalną Astrę.
+
+**Wynik pojedynku w kopii danych.** Błąd mój. W pliku z kopią danych osoby każdy zakończony pojedynek był przegrany, także wygrany i remis. Na ekranie wynik był dobry. Teraz kopia mówi: wygrana, przegrana albo remis. Mój wcześniejszy test tego nie widział, bo miał zmyślone wartości, dlatego wynik liczy w nim teraz funkcja z modułu społeczności.
 
 ## Jak powtórzyć
 
 ```bash
 export TZ=Europe/Warsaw BM_CHROMIUM=/ścieżka/do/chrome
 node one/instaluj.mjs
-node --test one/world/test.mjs one/pokaz.test.mjs one/convergence-zdjecia.test.mjs one/convergence-usuwanie.test.mjs
+node --test one/world/test.mjs one/pokaz.test.mjs one/convergence-zdjecia.test.mjs one/convergence-usuwanie.test.mjs one/convergence-intervals.test.mjs
 node one/convergence/proby.mjs --world
 node one/convergence/proby.mjs --pokaz
 node one/convergence/proby.mjs pelny-ekran
 node one/convergence/proby.mjs zdjecia
 python3 one/convergence/proba-zdjec.py --telefon       # procesor 6 razy wolniejszy
-node one/convergence/mutacje.mjs 392-418               # mutacje tych poprawek
+node one/convergence/mutacje.mjs 392-422               # mutacje tych poprawek
 ```
 
 Próby `pelny-ekran` i `zdjecia` uruchomione na `a6ebcaa7` mają pokazać błędy. Wystarczy skopiować tam same pliki `proba-pokazu.py` i `proba-zdjec.py`.

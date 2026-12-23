@@ -6,6 +6,8 @@ function wymagaj(ok,kod=400){
 const pokrycie=(w,v)=>Math.abs(w.utc-v.utc)<=120000||
   (w.utc<v.utc+v.czas*1000&&v.utc<w.utc+w.czas*1000)
 const tenSam=(w,v)=>w.id===v.id&&w.dostawca===v.dostawca
+// Decyzja z zegarka zna wszystkie kolizje, decyzja przy pliku FIT jeden wpis.
+const osobne=(w,v)=>w.decyzja?.wybor==='osobny'&&(w.decyzja.kolizje??[w.decyzja]).some(x=>x.dostawca===v.dostawca&&x.wpis===v.id)
 // Źródła z własnymi identyfikatorami i poprawkami pomiaru. Listę zna bramka, nie adapter.
 const ZEWNETRZNE=['intervals']
 
@@ -131,7 +133,8 @@ export function bramka(db,terminy,{dopuszczona}={}){
       try{z=poKorekcie(w,q.operacja,q.metry,q.opis)}catch{wymagaj(false,409)}
       wymagaj(w.aktywny?q.operacja!=='przywroc':q.operacja==='przywroc',409)
       const nowy={...w,...z,nazwa:q.opis?.nazwa??w.nazwa??'',wersja:w.wersja+1}
-      wymagaj(!m.wpisy.some(x=>!tenSam(w,x)&&pokrycie(nowy,x)),409)
+      // Treningi, które osoba uznała za osobne, nie blokują się nawzajem. Każde inne nakładanie nadal jest odmową.
+      wymagaj(!m.wpisy.some(x=>!tenSam(w,x)&&pokrycie(nowy,x)&&!osobne(w,x)&&!osobne(x,w)),409)
       zapisz(k,nowy)
       return {wersja:m.wersja+1}
     })

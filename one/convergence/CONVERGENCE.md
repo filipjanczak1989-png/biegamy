@@ -36,7 +36,7 @@ Lista policzona z porównania ze scaleniem ich gałęzi (`1eba3cb1` i `a63a5f5f`
 | `one/mutacje.mjs` | `cele.mjs` na liście kopiowanych plików, bo `platforma.mjs` go importuje | lokalna Astra |
 | `one/klub.mjs` | adapter zegarka, program ćwiczeń dla terminów z cyklu i jego brak dla własnych zajęć, czekanie na cudzy odczyt pliku | lokalna Astra |
 | `one/port-heritage.mjs` | wycofanie całej transakcji po nieudanym zatwierdzeniu (A31) | lokalna Astra |
-| `one/bramka-fit.mjs`, `one/plan-importu.mjs` | źródło `intervals` w dzienniku i dopasowaniu do planu | lokalna Astra |
+| `one/bramka-fit.mjs`, `one/plan-importu.mjs` | źródło `intervals` w dzienniku i dopasowaniu do planu; dwa treningi uznane za osobne można dalej poprawiać i ukrywać | lokalna Astra |
 | `one/panel.mjs`, `one/widok.mjs` | ekrany: cel, puste studio, karnet, dawne plany, dziennik z datami, słowa i komunikaty o błędach w trybie Bety, opis zgody przy przycisku | lokalna Astra |
 | `one/okres.mjs`, `one/widok-fit.mjs` | słowa w trybie Bety | lokalna Astra |
 | `one/wznow.mjs`, `one/oryginal.mjs` | rozwiązanie konfliktu; kopia próbna bez `preconnect` | lokalna Astra |
