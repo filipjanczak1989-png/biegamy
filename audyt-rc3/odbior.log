@@ -1,0 +1,153 @@
+postgres (PostgreSQL) 16.16
+psql (PostgreSQL) 17.12 (Debian 17.12-0+deb13u1)
+TAP version 13
+# Rekonstrukcje RC3 1d0ff4d3cecdb96df4ef210ac246df26cccacde2 v24.12.0 Europe/Warsaw
+# K1 {"oczekiwane":{"biegi":1,"km":5,"dopisaneKm":0},"faktyczne":{"biegi":2,"km":10,"dopisaneKm":5},"kmWierszy":10,"juzLiczone":0}
+# Subtest: K1
+not ok 1 - K1
+  ---
+  duration_ms: 4804.093664
+  type: 'test'
+  location: 'audyt-rc3/rekonstrukcje.mjs:55:41'
+  failureType: 'testCodeFailure'
+  error: |-
+    K1 • rozliczenie po wykonaniu SQL
+    + actual - expected
+
+      {
+    +   biegi: 2,
+    +   dopisaneKm: 5,
+    +   km: 10
+    -   biegi: 1,
+    -   dopisaneKm: 0,
+    -   km: 5
+      }
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    biegi: 1
+    km: 5
+    dopisaneKm: 0
+  actual:
+    biegi: 2
+    km: 10
+    dopisaneKm: 5
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://audyt-rc3/rekonstrukcje.mjs:80:10)
+    async Test.run (node:internal/test_runner/test:1113:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+  ...
+# K2 {"oczekiwane":{"biegi":2,"km":10,"dopisaneKm":5},"faktyczne":{"biegi":1,"km":5,"dopisaneKm":0},"kmWierszy":5,"juzLiczone":1}
+# Subtest: K2
+not ok 2 - K2
+  ---
+  duration_ms: 4257.911684
+  type: 'test'
+  location: 'audyt-rc3/rekonstrukcje.mjs:55:41'
+  failureType: 'testCodeFailure'
+  error: |-
+    K2 • rozliczenie po wykonaniu SQL
+    + actual - expected
+
+      {
+    +   biegi: 1,
+    +   dopisaneKm: 0,
+    +   km: 5
+    -   biegi: 2,
+    -   dopisaneKm: 5,
+    -   km: 10
+      }
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    biegi: 2
+    km: 10
+    dopisaneKm: 5
+  actual:
+    biegi: 1
+    km: 5
+    dopisaneKm: 0
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://audyt-rc3/rekonstrukcje.mjs:80:10)
+    async Test.run (node:internal/test_runner/test:1113:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:788:7)
+  ...
+# K3 {"oczekiwane":{"biegi":1,"km":5.6,"dopisaneKm":0,"doDecyzji":1},"faktyczne":{"biegi":2,"km":10.6,"dopisaneKm":5,"doDecyzji":0},"kmWierszy":10.6,"juzLiczone":0}
+# Subtest: K3
+not ok 3 - K3
+  ---
+  duration_ms: 5095.807265
+  type: 'test'
+  location: 'audyt-rc3/rekonstrukcje.mjs:55:41'
+  failureType: 'testCodeFailure'
+  error: |-
+    K3 • rozliczenie po wykonaniu SQL
+    + actual - expected
+
+      {
+    +   biegi: 2,
+    +   doDecyzji: 0,
+    +   dopisaneKm: 5,
+    +   km: 10.6
+    -   biegi: 1,
+    -   doDecyzji: 1,
+    -   dopisaneKm: 0,
+    -   km: 5.6
+      }
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    biegi: 1
+    km: 5.6
+    dopisaneKm: 0
+    doDecyzji: 1
+  actual:
+    biegi: 2
+    km: 10.6
+    dopisaneKm: 5
+    doDecyzji: 0
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://audyt-rc3/rekonstrukcje.mjs:80:10)
+    async Test.run (node:internal/test_runner/test:1113:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:788:7)
+  ...
+# H1 {"pierwszy":{"naDzien":"2026-12-23","metry":1186850,"stan":"trwa","link":true,"opis":"Stan z 2026-12-23 · 1186,85 km · cel 5000 km"},"drugi":{"naDzien":"2026-12-23","metry":1186850,"stan":"trwa","link":false,"opis":"Zestawienie organizatora · 1186,85 km · cel 5000 km"},"niezmienionaBaza":true}
+# Subtest: H1
+not ok 4 - H1
+  ---
+  duration_ms: 4379.696253
+  type: 'test'
+  location: 'audyt-rc3/rekonstrukcje.mjs:103:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    H1 • upływ czasu bez nowego importu nie zmienia opisu migawki
+    + actual - expected
+
+    + 'Zestawienie organizatora · 1186,85 km · cel 5000 km'
+    - 'Stan z 2026-12-23 · 1186,85 km · cel 5000 km'
+
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'Stan z 2026-12-23 · 1186,85 km · cel 5000 km'
+  actual: 'Zestawienie organizatora · 1186,85 km · cel 5000 km'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file://audyt-rc3/rekonstrukcje.mjs:124:10)
+    async Test.run (node:internal/test_runner/test:1113:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:788:7)
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 0
+# fail 4
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 19062.348207
