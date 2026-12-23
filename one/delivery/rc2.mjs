@@ -8,6 +8,7 @@ import {setTimeout as wait} from 'node:timers/promises'
 
 export const sha='a6ebcaa7bc4d451ff2f3b6e4f1a1883d41b1f4da'
 export const atletaSha='3b90f72d9741fa2834be507c5e201a9394cc826c'
+export const worldSha='c00d8326e68544cc50f4811eabca2ad1615c21a9'
 function kopia(folder){
   const repo=fileURLToPath(new URL('../.odbior/'+folder+'/',import.meta.url))
   return existsSync(join(repo,'.git'))?repo:fileURLToPath(new URL('../../../'+folder+'/',import.meta.url))
@@ -21,7 +22,7 @@ export async function sprawdz(dir=katalog,oczekiwany=sha){
   if(await git('rev-parse','HEAD')!==oczekiwany||await git('status','--porcelain','--untracked-files=all'))throw Error('Zmieniona kopia RC2')
 }
 function przegladarka(profil,test,adres){
-  const program=join(process.env.ProgramFiles,'Google/Chrome/Application/chrome.exe')
+  const program=test&&process.platform!=='win32'&&process.env.BM_CHROMIUM||join(process.env.ProgramFiles,'Google/Chrome/Application/chrome.exe')
   const chrome=spawn(program,[...(test?['--headless=new','--window-size=1280,920']:[]),
     '--no-first-run','--disable-sync','--disable-background-networking','--disable-extensions',
     '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1','--remote-debugging-pipe',
@@ -81,19 +82,38 @@ function przegladarka(profil,test,adres){
     })()`))throw Error('Nieznane konto')
     await czekaj(()=>js("!document.querySelector('form.logowanie')&&!!document.querySelector('header select')&&!!document.querySelector('main h1,main h2')"))
   }
-  return {chrome,cdp,js,wejdz}
+  async function trasa(){
+    const gotowy="!document.querySelector('nav').inert&&!document.querySelector('main').inert"
+    await czekaj(()=>js(gotowy))
+    if(!await js(`(()=>{
+      const e=document.querySelector('header select')
+      const profil=[...e.options].find(o=>o.textContent.endsWith('/ Zawodnik'))
+      if(!profil)return false
+      if(e.selectedIndex!==profil.index){
+        e.selectedIndex=profil.index
+        e.dispatchEvent(new Event('change'))
+      }
+      return true
+    })()`))throw Error('Brak profilu zawodnika')
+    await czekaj(()=>js(gotowy+"&&[...document.querySelectorAll('main button')].some(b=>b.textContent==='World')"))
+    await js("[...document.querySelectorAll('main button')].find(b=>b.textContent==='World').click()")
+    await czekaj(()=>js(gotowy+"&&!!document.querySelector('iframe[title=World][src]')"))
+    await js("document.querySelector('iframe[title=World]').scrollIntoView({block:'center'})")
+  }
+  return {chrome,cdp,js,wejdz,trasa}
 }
-export function laboratorium(profil,test=false,atleta=false){
-  const dir=atleta?kopia('astra-rc2'):katalog
+export function laboratorium(profil,test=false,atleta=false,world=false){
+  if(atleta&&world)throw Error('Wybierz jedno wydanie')
+  const dir=world?kopia('world2'):atleta?kopia('astra-rc2'):katalog
   let dziecko,okno,zegarek=false
   async function otworz(){
     if(okno){await okno.cdp('Page.bringToFront');return okno}
     if(dziecko)throw Error('Trwa uruchamianie lub zamykanie RC2')
-    await sprawdz(dir,atleta?atletaSha:sha)
+    await sprawdz(dir,world?worldSha:atleta?atletaSha:sha)
     const sciezka=join(dir,'one/convergence/centrum-lokalne.sqlite')
     const blokada=new DatabaseSync(sciezka)
     try{blokada.exec('BEGIN EXCLUSIVE')}catch{blokada.close();throw Error('Inne okno prowadzi RC2')}
-    zegarek=await wolny()
+    zegarek=!world&&await wolny()
     const node=spawn(process.execPath,['one/convergence/start.mjs','--demo',...(zegarek?['--zegarek','--port-8191']:[])],{
       cwd:dir,windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,TZ:'Europe/Warsaw',NODE_OPTIONS:'',NODE_PATH:''}})
     dziecko=node
@@ -115,10 +135,11 @@ export function laboratorium(profil,test=false,atleta=false){
           if(adres&&m){clearTimeout(timer);ok({adres,kod:m[1]})}
         })
       })
-      const w=przegladarka(join(profil,'BiegaMy-Delivery',atleta?'atleta-chrome':'rc2-chrome'),test,adres)
+      const w=przegladarka(join(profil,'BiegaMy-Delivery',world?'world2-chrome':atleta?'atleta-chrome':'rc2-chrome'),test,adres)
       okno=w
       w.chrome.once('close',()=>{okno=null;node.stdin.end()})
       await w.wejdz(kod)
+      if(world)await w.trasa()
       return w
     }catch(e){
       if(okno)await okno.cdp('Browser.close',{},null).catch(()=>{})
