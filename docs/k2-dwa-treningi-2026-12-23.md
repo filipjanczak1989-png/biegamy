@@ -32,14 +32,22 @@ starszy niż koniec biegu z zegarka opisuje inny trening i bieg wchodzi osobno (
 
 1. **Wpis zrobiony przed biegiem.** Kto wpisze trening z góry, a potem pobiegnie z zegarkiem, zobaczy dwa wiersze. Podwójny wiersz widać i można go usunąć, zniknięcia nie było widać.
 2. **Nie do rozróżnienia:** poranny bieg z zegarka dosłany dopiero po tym, jak ktoś wpisał z ręki wieczorny. Dalej się połączą.
-3. **Odwrotny błąd, poza K2:** dwa wpisy z ręki (rano i wieczorem) i zegarek tylko z wieczoru dają trzy treningi i 15 km zamiast 10. Tak każe decyzja z 8.12 („dwa podobne wpisy,
+3. **Wpisy bez chwili zapisu, sprzed 16.08.2026.** Kto dopiero podłączy zegarek i wczyta starą historię, może zobaczyć tam ten sam błąd. Odmowa scalania bez dowodu podwoiłaby
+   za to każdy stary bieg wpisany z ręki.
+4. **Odwrotny błąd, poza K2:** dwa wpisy z ręki (rano i wieczorem) i zegarek tylko z wieczoru dają trzy treningi i 15 km zamiast 10. Tak każe decyzja z 8.12 („dwa podobne wpisy,
    importuj osobno”). Chwila zapisu pozwoliłaby wskazać właściwy wpis, ale to osobna decyzja.
 
 ## Historia
 
 Niczego nie przeliczono i nie odczytano z produkcji. Poprawka działa tylko dla nowych importów. Sklejony bieg sam nie wróci, bo jego numer siedzi już przy porannym wpisie.
-Straty mogły powstać od 8.12.2026, kiedy webhook zaczął łączyć wpisy. Baza nie pamięta startu wchłoniętego biegu, więc z niej samej da się policzyć tylko górną granicę: wpisy
-człowieka z numerem z intervals zapisane od 8.12. Rozstrzygnięcie, które z nich to K2, wymaga odczytania tych aktywności z intervals.icu. Jedno i drugie dopiero po osobnej zgodzie.
+
+Straty mogły powstać w dwóch okresach:
+
+- **Od 8.12.2026**, odkąd oba importy łączą wpisy z aplikacji. Tylko ten okres mógł zaniżyć licznik Dla Fabianka.
+- **Od 18.08 do 8.12.2026** tylko w synchronizacji i tylko na wpisach bez klucza aplikacji, czyli sprzed 16.08. Reguła patrzyła wtedy na sam dystans, z dokładnością do 5 %.
+
+Baza nie pamięta startu wchłoniętego biegu, więc z niej samej da się policzyć tylko górną granicę: wpisy człowieka z numerem z intervals. Rozstrzygnięcie, które z nich to K2,
+wymaga odczytania tych aktywności z intervals.icu. Jedno i drugie dopiero po osobnej zgodzie.
 
 ## Wdrożenie i wycofanie (po zgodzie, ręką Filipa)
 
