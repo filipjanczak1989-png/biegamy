@@ -60,17 +60,19 @@ Straty mogły powstać w dwóch okresach:
 - **Od 8.12.2026**, odkąd oba importy łączą wpisy z aplikacji. Tylko ten okres mógł zaniżyć licznik Dla Fabianka.
 - **Od 18.08 do 8.12.2026** tylko w synchronizacji i tylko na wpisach bez klucza aplikacji, czyli sprzed 16.08. Reguła patrzyła wtedy na sam dystans, z dokładnością do 5 %.
 
-Baza nie pamięta startu wchłoniętego biegu, więc z niej samej da się policzyć tylko górną granicę: wpisy człowieka z numerem z intervals. Rozstrzygnięcie, które z nich to K2,
-wymaga odczytania tych aktywności z intervals.icu. Jedno i drugie dopiero po osobnej zgodzie.
+Baza nie pamięta startu wchłoniętego biegu, więc z niej samej widać tylko wpisy człowieka z numerem z intervals, a nie straty. Rozstrzygnięcie, które z nich to K2,
+wymaga odczytania tych aktywności z intervals.icu albo pytania do zawodnika. Jedno i drugie dopiero po osobnej zgodzie.
 
 ## Skala: zapytanie tylko do odczytu
 
-`tools/k2-skala.sql` liczy, ile biegów mogło zniknąć i ile stoi obok wpisu, który mógł je opisywać. Nie było uruchomione na produkcji. Uruchamia je Filip: `bash tools/k2-skala.sh`.
+`tools/k2-skala.sql` liczy wpisy, przy których bieg mógł zniknąć, i biegi stojące obok wpisu, który mógł je opisywać. Nie było uruchomione na produkcji. Uruchamia je Filip: `bash tools/k2-skala.sh`.
 
 - Transakcja `read only`, limit 30 sekund, na końcu `rollback`. W wyniku same liczby: bez kont, nazw, treningów i dat. Na 20 000 zmyślonych wpisów trwa ćwierć sekundy.
-- **Pewne straty** widać tylko tam, gdzie ktoś otworzył szczegóły treningu, bo wtedy baza zna godzinę startu. Reszta to górna granica.
-- Wpis zapisany po dniu treningu nie mógł nic zgubić, więc odpada z górnej granicy.
-- Szacunek bierze się stąd, jak często zegarek zapisuje jednego dnia dwa równe biegi od 2 km. To przeciętna, a nie wynik dla konkretnych osób.
+- **Raport nie podaje pewnych strat, bo baza nie ma na nie dowodu.** Nazwy grup mówią, co widać: wpis zapisany przed końcem biegu, start nieznany, wpis zapisany po biegu.
+- Wpis zapisany przed końcem biegu to przesłanka. Zniknął drugi trening albo ktoś wpisał ten sam bieg z góry.
+- Wpis zapisany po biegu najpewniej opisuje ten bieg. Przy dwóch biegach jednego dnia mógł jednak opisywać drugi, więc i tej grupy raport nie nazywa pewną.
+- Szacunek bierze się stąd, jak często zegarek zapisuje jednego dnia dwa równe biegi od 2 km. To założenie, a nie pomiar.
+- Gdy baza nie odda raportu, skrypt podaje powód z krótkiej listy i długość odpowiedzi. Samej odpowiedzi nie wypisuje, bo może zawierać dane osób (`tools/raport-bazy.cjs`).
 - Test: `tests/blizna-639-k2-skala.test.js`, na pustym PostgreSQL uruchomionym lokalnie (`tools/lokalny-postgres.cjs`).
 
 ## Wdrożenie i wycofanie (po zgodzie, ręką Filipa)
