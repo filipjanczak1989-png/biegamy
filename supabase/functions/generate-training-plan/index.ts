@@ -40,7 +40,7 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { formaSeria, monotoniaIStrain, trendEfPct } from "../_shared/reguly-treningow.mjs";
 import { wierszZuzyciaPlanu } from "../_shared/zuzycie-planu.mjs";
-import { maZgodeAI, maska, wyslij, wymagajBezZdrowia, formaImienia, oZnacznikach, O_ZAKRESIE_BEZ_ZDROWIA } from "../_shared/ai-brama.mjs";   // blizna-645
+import { maZgodeAI, maska, opisBledu, rodzajBleduAI, wyslij, wymagajBezZdrowia, formaImienia, oZnacznikach, O_ZAKRESIE_BEZ_ZDROWIA } from "../_shared/ai-brama.mjs";   // blizna-645
 import { bolCzego as bolCzegoZeSlownika } from "../_shared/bol-trener.mjs";
 
 /* blizna-645: zrzutów ekranu do modelu nie wysyłamy, także za zgodą (nazwisko, mapa domu, wynik badań; obrazu nie da się zamaskować). Włączenie to osobna decyzja. */
@@ -1819,7 +1819,7 @@ async function fetchImageAsBase64(url: string): Promise<{ data: string; mediaTyp
     const buffer = await resp.arrayBuffer();
     // Early bail — raw > 4.5 MB na pewno > 5 MB w base64
     if (buffer.byteLength > 4.5 * 1024 * 1024) {
-      console.warn(`[fetchImageAsBase64] Skip — raw ${(buffer.byteLength / 1024 / 1024).toFixed(2)} MB > 4.5 MB threshold. URL: ${url.substring(0, 80)}...`);
+      console.warn(`[fetchImageAsBase64] Skip — raw ${(buffer.byteLength / 1024 / 1024).toFixed(2)} MB > 4.5 MB threshold`);
       return null;
     }
     
@@ -1832,13 +1832,13 @@ async function fetchImageAsBase64(url: string): Promise<{ data: string; mediaTyp
     
     // KLUCZOWY FIX: real base64.length check (Anthropic limit 5 MB)
     if (base64.length > 5 * 1024 * 1024) {
-      console.warn(`[fetchImageAsBase64] Skip — base64 ${(base64.length / 1024 / 1024).toFixed(2)} MB > 5 MB Anthropic limit (raw ${(buffer.byteLength / 1024 / 1024).toFixed(2)} MB). URL: ${url.substring(0, 80)}...`);
+      console.warn(`[fetchImageAsBase64] Skip — base64 ${(base64.length / 1024 / 1024).toFixed(2)} MB > 5 MB Anthropic limit (raw ${(buffer.byteLength / 1024 / 1024).toFixed(2)} MB)`);
       return null;
     }
     
     return { data: base64, mediaType: contentType };
   } catch (e) {
-    console.error("fetchImageAsBase64 error:", e);
+    console.error("fetchImageAsBase64 error:", opisBledu(e));
     return null;
   }
 }
@@ -1859,7 +1859,7 @@ async function callClaude(prompt: string, imageMessages: any[], zuzycie: { usage
 
   if (!response.ok) {
     const errText = await response.text();
-    throw new Error(`Claude API error ${response.status}: ${errText}`);
+    throw new Error(`Claude API error ${response.status}: ${rodzajBleduAI(errText)}`);
   }
 
   const data = await response.json();
@@ -1881,7 +1881,7 @@ async function callClaude(prompt: string, imageMessages: any[], zuzycie: { usage
     // PROZĄ przed JSON-em ("Analizuję screeny z MP 6h... { summary...").
     const firstBrace = cleaned.indexOf('{');
     if (firstBrace === -1) {
-      console.error("Failed to parse (no { found):", cleaned.substring(0, 800));
+      console.error("Failed to parse (no { found), length:", cleaned.length);
       throw new Error("Claude zwrócił nieprawidłowy JSON (brak otwierającego nawiasu)");
     }
     let depth = 0, inString = false, escaped = false, lastBrace = -1;
@@ -1895,8 +1895,7 @@ async function callClaude(prompt: string, imageMessages: any[], zuzycie: { usage
       else if (ch === '}') { depth--; if (depth === 0) { lastBrace = i; break; } }
     }
     if (lastBrace === -1) {
-      console.error("Failed to parse (unbalanced braces):", cleaned.substring(0, 800));
-      console.error("Full length:", cleaned.length, "firstBrace:", firstBrace);
+      console.error("Failed to parse (unbalanced braces), length:", cleaned.length, "firstBrace:", firstBrace);
       throw new Error("Claude zwrócił nieprawidłowy JSON (niezamknięte nawiasy — odpowiedź obcięta na max_tokens?)");
     }
     const extracted = cleaned.substring(firstBrace, lastBrace + 1);
@@ -1905,9 +1904,7 @@ async function callClaude(prompt: string, imageMessages: any[], zuzycie: { usage
       console.log(`[callClaude] ⚠️ JSON wyciągnięty z body (preambuła ${firstBrace} znaków, postambuła ${cleaned.length - lastBrace - 1} znaków)`);
       return parsed;
     } catch (e2) {
-      console.error("Failed extracted JSON:", extracted.substring(0, 500));
-      console.error("Full text first 300:", cleaned.substring(0, 300));
-      console.error("Full text last 300:", cleaned.substring(Math.max(0, cleaned.length - 300)));
+      console.error("Failed extracted JSON, length:", extracted.length, "of", cleaned.length);
       throw new Error("Claude zwrócił nieprawidłowy JSON (parse failed nawet po bracket matching)");
     }
   }
@@ -2330,7 +2327,7 @@ To MA PRIORYTET nad innymi screenami — trener wybrał to celowo.`,
       console.log(`[generate-training-plan] 📸 Wstrzyknięto ${coachScreensIncluded} screenów OD TRENERA`);
     }
     
-    console.log(`[generate-training-plan] Calling Claude — athlete:${athlete_id} plan_type:${plan_type} weeks:${weeks}`);
+    console.log(`[generate-training-plan] Calling Claude — plan_type:${plan_type} weeks:${weeks}`);
     const zuzycie: { usage?: any; model?: string } = {};
     let aiResponse: any;
     try {
@@ -2381,14 +2378,14 @@ To MA PRIORYTET nad innymi screenami — trener wybrał to celowo.`,
       for (const race of detectedRaces) {
         const w = workoutsByDate[race.date];
         if (w && w.workout_type !== "Start") {
-          console.warn(`[generate-training-plan] ⚠️ AI nie ustawił "Start" dla ${race.date} (${race.name}). Nadpisuję workout_type="Start"`);
+          console.warn(`[generate-training-plan] ⚠️ AI nie ustawił "Start" w dniu zawodów. Nadpisuję workout_type="Start"`);
           w.workout_type = "Start";
           w.title = race.name + (race.location ? ` — ${race.location}` : '');
           w.description = w.description || `${race.name} — start zawodów. Standardowa rozgrzewka 15-20min, dobre nawodnienie, śniadanie 2-3h przed.`;
           if (race.distance && !w.target_distance_km) w.target_distance_km = race.distance;
           overrideCount++;
         } else if (!w) {
-          console.warn(`[generate-training-plan] ⚠️ Brak workout dla daty startu ${race.date} (${race.name})`);
+          console.warn(`[generate-training-plan] ⚠️ Brak workout w dniu zawodów`);
         }
       }
       if (overrideCount > 0) {
@@ -2475,8 +2472,7 @@ To MA PRIORYTET nad innymi screenami — trener wybrał to celowo.`,
     }
     
     if (narrativeIssues.length > 0) {
-      console.warn(`[generate-training-plan] ⚠️ NARRATIVE INCONSISTENCIES (${narrativeIssues.length}):`);
-      narrativeIssues.forEach(i => console.warn(`  - ${i}`));
+      console.warn(`[generate-training-plan] ⚠️ NARRATIVE INCONSISTENCIES: ${narrativeIssues.length}`);
       
       // Dodaj do warnings (żeby trener widział w panelu)
       const existingWarnings = aiResponse.warnings || '';
@@ -2500,7 +2496,7 @@ To MA PRIORYTET nad innymi screenami — trener wybrał to celowo.`,
       if (v.ok) {
         stepsOkCount++;
       } else {
-        console.warn(`[generate-training-plan] ⚠️ Odrzucone steps [${w.date} ${w.workout_type}]: ${v.errors.join('; ')}`);
+        console.warn(`[generate-training-plan] ⚠️ Odrzucone steps, błędów: ${v.errors.length}`);
         w.steps = null; // anti-fabrication — nie ufamy modelowi w ciemno
         stepsRejectedCount++;
       }
@@ -2640,7 +2636,7 @@ To MA PRIORYTET nad innymi screenami — trener wybrał to celowo.`,
     });
 
   } catch (err) {
-    console.error("[generate-training-plan] ERROR:", err);
+    console.error("[generate-training-plan] ERROR:", opisBledu(err));
     return new Response(JSON.stringify({
       error: err instanceof Error ? err.message : String(err),
     }), {

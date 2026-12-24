@@ -19,7 +19,7 @@ import { formaSeria, monotoniaIStrain, sumaKmBiegowych } from "../_shared/reguly
 import { zdanieZmianPlanu, GODZIN as GODZIN_ZMIAN } from "../_shared/zmiany-planu-zdanie.mjs";   // blizna-457
 import { najgorszeZgloszenie, bolPoLudzku, dopiszBolDoBriefu } from "../_shared/bol-trener.mjs";   // blizna-605
 import { wierszZuzycia, opisBleduZuzycia } from "../_shared/zuzycie.mjs";   // blizna-613: jeden kształt wiersza kosztu, błąd zapisu widoczny w logach
-import { kontaZeZgodaAI, maska, wyslij, wymagajBezZdrowia, formaImienia } from "../_shared/ai-brama.mjs";   // blizna-645
+import { kontaZeZgodaAI, maska, opisBledu, rodzajBleduAI, wyslij, wymagajBezZdrowia, formaImienia } from "../_shared/ai-brama.mjs";   // blizna-645
 import { dzienWarszawa, zajmijBrief, zwolnijBrief, MODEL_W_TOKU } from "../_shared/brief-dnia.mjs";   // blizna-470
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
@@ -158,7 +158,7 @@ Deno.serve(async (req) => {
       try {
         const zdanie = await zmianyPlanuDlaTrenera(admin, coach.id, context.athletes);
         if (zdanie) brief.zmiany_planu = zdanie; else delete brief.zmiany_planu;
-      } catch (e) { console.error('[Klaudiusz] zmiany planu:', (e as Error)?.message); }
+      } catch (e) { console.error('[Klaudiusz] zmiany planu:', opisBledu(e)); }
     }
     await saveBrief(admin, coach.id, brief, tokens_in, tokens_out, dzien);
 
@@ -175,7 +175,7 @@ Deno.serve(async (req) => {
     return jsonResp({ success: true, brief });
 
   } catch (e) {
-    console.error("[Klaudiusz] Błąd:", e);
+    console.error("[Klaudiusz] Błąd:", opisBledu(e));
     if (zajetyPrzez) await zwolnijBrief(zajetyPrzez);
     return jsonResp({ error: (e as Error)?.message || String(e) }, (e as any)?.kod === "zgody-baza" ? 503 : 500);
   }
@@ -196,7 +196,7 @@ function resolveAthleteId(brokenId: string, athleteName: string, athletes: any[]
   if (typeof brokenId === "string" && brokenId.length === 37) {
     const stripped = brokenId.slice(1);
     if (isValidUUID(stripped) && athletes.some(a => a.id === stripped)) {
-      console.warn(`[Klaudiusz] Naprawiono UUID (strip pierwszy znak): ${brokenId} → ${stripped}`);
+      console.warn("[Klaudiusz] Naprawiono numer osoby (zbędny znak)");
       return stripped;
     }
   }
@@ -205,7 +205,7 @@ function resolveAthleteId(brokenId: string, athleteName: string, athletes: any[]
   if (typeof brokenId === "string" && brokenId.length === 35) {
     const match = athletes.find(a => a.id.endsWith(brokenId.slice(1)));
     if (match) {
-      console.warn(`[Klaudiusz] Naprawiono UUID (przywrócono prefix): ${brokenId} → ${match.id}`);
+      console.warn("[Klaudiusz] Naprawiono numer osoby (brakujący znak)");
       return match.id;
     }
   }
@@ -217,12 +217,12 @@ function resolveAthleteId(brokenId: string, athleteName: string, athletes: any[]
       a.full_name && a.full_name.toLowerCase().trim() === normalized
     );
     if (match) {
-      console.warn(`[Klaudiusz] Znaleziono UUID po nazwie: "${athleteName}" → ${match.id}`);
+      console.warn("[Klaudiusz] Naprawiono numer osoby (po nazwie)");
       return match.id;
     }
   }
 
-  console.error(`[Klaudiusz] Nie udało się rozwiązać UUID: ${brokenId} (nazwa: ${athleteName})`);
+  console.error("[Klaudiusz] Pozycja briefu bez znanej osoby, pominięta");
   return null;
 }
 
@@ -266,7 +266,6 @@ function validateBriefNames(brief: any, athletes: any[]): any {
     const actualName = item.name || item.to || '';
     
     if (actualName && actualName.toLowerCase().trim() !== expectedName.toLowerCase().trim()) {
-      console.warn(`[Klaudiusz] NAME MISMATCH: id ${item.athlete_id.slice(0,8)} — AI napisało "${actualName}", powinno być "${expectedName}". Koryguję.`);
       corrections++;
       // Korekta: name w urgent/warning, to w actions
       const fixed = { ...item };
@@ -431,7 +430,7 @@ async function collectCoachContext(admin: any, coachId: string) {
   try {
     const { data: bolData } = await admin.from("injuries").select("athlete_id, poziom, miejsce, created_at, resolved_at").in("athlete_id", athleteIds).is("resolved_at", null);
     bolRows = bolData || [];
-  } catch (e) { console.error("[Klaudiusz] injuries:", (e as Error)?.message); }
+  } catch (e) { console.error("[Klaudiusz] injuries:", opisBledu(e)); }
 
   // ━━ ANKIETY (intake) — ZAAKCEPTOWANE ━━
   const { data: intakes } = await admin
@@ -1041,7 +1040,7 @@ ZADANIE: Wygeneruj brief dnia dla ${coachFirstName} zgodnie z instrukcjami z sys
 
   if (!res.ok) {
     const errText = await res.text();
-    throw new Error(`Claude API error ${res.status}: ${errText}`);
+    throw new Error(`Claude API error ${res.status}: ${rodzajBleduAI(errText)}`);
   }
 
   const data = await res.json();
@@ -1052,7 +1051,7 @@ ZADANIE: Wygeneruj brief dnia dla ${coachFirstName} zgodnie z instrukcjami z sys
   try {
     brief = JSON.parse(extractJson(text));
   } catch (e) {
-    console.error("[Klaudiusz] JSON parse error. Raw:", text.slice(0, 500));
+    console.error("[Klaudiusz] Odpowiedź modelu nie jest JSON-em, znaków:", text.length);
   }
   brief = odkryjBrief(brief, ctx.athletes, M);
 

@@ -22,7 +22,7 @@ const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY");
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
 const SUPABASE_SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 
-import { maZgodeAI, wyslij } from "../_shared/ai-brama.mjs";   // blizna-645
+import { maZgodeAI, opisBledu, rodzajBleduAI, wyslij } from "../_shared/ai-brama.mjs";   // blizna-645
 import { wierszZuzycia, opisBleduZuzycia } from "../_shared/zuzycie.mjs";   // blizna-613: jeden kształt wiersza kosztu, błąd zapisu widoczny w logach
 const MODEL = "claude-haiku-4-5-20251001";
 const MODEL_FALLBACK = "claude-haiku-4-5";  // alias jeśli wersjonowany ID nie działa
@@ -176,16 +176,16 @@ async function callClaude(
 
   if (!res.ok) {
     const errText = await res.text();
-    console.error("Anthropic API error:", res.status, errText);
+    console.error("Anthropic API error:", res.status, rodzajBleduAI(errText));
     // Spróbuj fallback model jeśli main nie istnieje
     if (res.status === 404) {
       const fallback = await zapytaj(MODEL_FALLBACK);
       if (!fallback.ok) {
-        throw new Error(`Anthropic ${fallback.status}: ${(await fallback.text()).slice(0, 200)}`);
+        throw new Error(`Anthropic ${fallback.status}: ${rodzajBleduAI(await fallback.text())}`);
       }
       res = fallback;
     } else {
-      throw new Error(`Anthropic ${res.status}: ${errText.slice(0, 200)}`);
+      throw new Error(`Anthropic ${res.status}: ${rodzajBleduAI(errText)}`);
     }
   }
 
@@ -200,7 +200,7 @@ async function callClaude(
   try {
     parsed = JSON.parse(extractJson(text));
   } catch (e) {
-    console.error("Failed to parse Claude response:", text.slice(0, 500));
+    console.error("Odpowiedź modelu nie jest JSON-em, znaków:", text.length);
   }
 
   return { result: parsed, tokens_in, tokens_out };
@@ -222,7 +222,7 @@ async function cacheLookup(supa: any, key: string): Promise<any | null> {
     .from("ai_cache")
     .update({ hits: (data.hits || 0) + 1, last_hit_at: new Date().toISOString() })
     .eq("cache_key", key)
-    .then(({ error: e }: any) => { if (e) console.warn("cache hit update:", e); });
+    .then(({ error: e }: any) => { if (e) console.warn("cache hit update:", opisBledu(e)); });
   return data.result;
 }
 
@@ -240,7 +240,7 @@ async function cacheSave(
     result,
   });
   if (error && error.code !== "23505") {  // 23505 = unique violation = race condition (OK)
-    console.warn("cache save:", error);
+    console.warn("cache save:", opisBledu(error));
   }
 }
 
@@ -451,7 +451,7 @@ Deno.serve(async (req) => {
       { headers: { ...CORS, "Content-Type": "application/json" } }
     );
   } catch (err) {
-    console.error("Handler error:", err);
+    console.error("Handler error:", opisBledu(err));
     return new Response(
       JSON.stringify({ error: String((err as Error).message || err) }),
       { status: (err as any)?.kod === "zgody-baza" ? 503 : 500, headers: { ...CORS, "Content-Type": "application/json" } }

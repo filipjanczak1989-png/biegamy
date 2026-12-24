@@ -3,8 +3,11 @@
 'use strict';
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { wywolaj, WERSJA } = require('./_ai-funkcje.js');
+const { wywolaj: uruchom, WERSJA } = require('./_ai-funkcje.js');
 const { TRENER, JA, JA_KONTO, DRUGI, DRUGI_KONTO, chwila, dzien, TOKENY, ZGODY, baza } = require('./_ai-dane.js');
+/* Logi funkcji żyją poza kontem osoby. Każde wywołanie w tym pliku, udane i nie, kończy się sprawdzeniem, że nie ma w nich jej danych, imienia ani numeru. */
+const czysteLogi = (r, opis) => assert.doesNotMatch(r.dziennik.join('\n'), /K\d_[A-Z]|KANDYDAT_|Kwiatkowsk|Zieli[nń]sk|Zofi|Gerwaz|\b19[12]\b|[0-9a-f]{8}-0000-4000-8000/, opis + ': dane osoby w logu');
+const wywolaj = async (nazwa, o) => { const r = await uruchom(nazwa, o); czysteLogi(r, nazwa); return r; };
 const kanarki = (r) => [...new Set(r.wyslane.map((w) => w.tekst).join(' ').match(/K\d_[A-Z_]+|KANDYDAT_\w+/g) || [])].sort();
 /* Nigdy, z zgodą i bez: nazwisko, imię w danych, e-mail, identyfikator konta, zrzut, miasto, nazwa biegu, cudza osoba, kandydat. */
 function bezOsoby(r, opis) {
@@ -15,7 +18,7 @@ function bezOsoby(r, opis) {
 const kolumny = (r, tabela) => [...new Set(r.zapytania.filter((q) => q.tabela === tabela).flatMap((q) => q.kolumny || []))].sort();
 
 const RAPORT = '## Wstęp\nHej [IMIE], po [BIEG_2] idzie dobrze.\nPRIORYTET: zielony';
-const raport = (o = {}) => wywolaj('generate-athlete-report', { tabele: baza(o.zmien), tokeny: TOKENY, token: o.token || 'trener', tryb: o.tryb || 'main', bledy: o.bledy, cale: o.cale, ai: o.ai || RAPORT, body: { athlete_id: JA, period_days: 7, coach_note: 'K9_DOPISEK', coach_attachments: ['https://atrapa.invalid/K9_ZRZUT.png'] } });
+const raport = (o = {}) => wywolaj('generate-athlete-report', { tabele: baza(o.zmien), tokeny: TOKENY, token: o.token || 'trener', tryb: o.tryb || 'main', bledy: o.bledy, cale: o.cale, ai: o.ai || RAPORT, statusAI: o.statusAI, body: { athlete_id: JA, period_days: 7, coach_note: 'K9_DOPISEK', coach_attachments: ['https://atrapa.invalid/K9_ZRZUT.png'] } });
 
 test('(1) raport bez zgody: plan, dystans, czas i tempo; ani jednego kanarka, ani jednej kolumny o zdrowiu z treningów; ból podnosi priorytet w kodzie', async () => {
   const r = await raport({ zmien: (t) => t.injuries.push({ athlete_id: JA, poziom: 2, miejsce: 'kolano', created_at: chwila(2), resolved_at: null }) });
@@ -50,7 +53,7 @@ test('(3) raport: drugie wywołanie modelu (poprawka) też idzie ze znacznikami'
 });
 
 const BRIEF = { greeting: 'Hej [TRENER], [OS1] i [OS2] biegają', urgent: [{ athlete_id: 'OS2', name: '[OS2]', meta: 'X', desc: '[OS2] ma [BIEG_2]', suggested_msg: 'Hej [OS2]' }, { athlete_id: 'OS99', name: '[OS99]' }], warning: [], ok_chips: ['[OS1]', '[OS2]'], actions: [{ athlete_id: 'OS1', to: '[OS1]', icon: '[', text: 'Hej [OS1]' }], stats: {} };
-const brief = (o = {}) => wywolaj('generate-coach-brief', { tabele: baza(o.zmien), tokeny: TOKENY, tryb: o.tryb || 'main', bledy: o.bledy, cale: o.cale, ai: BRIEF, body: o.body || {} });
+const brief = (o = {}) => wywolaj('generate-coach-brief', { tabele: baza(o.zmien), tokeny: TOKENY, tryb: o.tryb || 'main', bledy: o.bledy, cale: o.cale, ai: o.ai || BRIEF, statusAI: o.statusAI, body: o.body || {} });
 
 test('(4) brief: każda osoba według własnej zgody, kandydaci tylko jako liczba, prawdziwe imiona wstawia kod', async () => {
   const bol = (t) => t.injuries.push({ athlete_id: JA, poziom: 3, miejsce: 'kolano', created_at: chwila(2), resolved_at: null });
@@ -73,8 +76,8 @@ test('(4) brief: każda osoba według własnej zgody, kandydaci tylko jako liczb
 
 const PLAN = { summary: '[IMIE], idziemy na [BIEG_1]', rationale: 'ok', warnings: 'uważaj', target_volume_km: 30, workouts: Array.from({ length: 7 }, (_, i) => ({ date: dzien(-1 - i), week_number: 1, workout_type: i % 2 ? 'Odpoczynek' : 'Spokojny', title: 'Bieg', description: 'Lekko, [IMIE]', target_distance_km: i % 2 ? 0 : 8, target_pace: '6:00' })) };
 const pogoda = async (a) => (a.includes('get-weather') ? new Response(JSON.stringify({ ok: true, city: 'K1_MIASTO', days: [{ date: dzien(-1), temp_min: 1, temp_max: 5, label: 'chmury', precip_mm: 0, precip_pct: 0, wind_kmh: 5 }] }), { status: 200 }) : null);
-const plan = (o = {}) => wywolaj('generate-training-plan', { tabele: baza((t) => { if (o.bol) t.injuries.push({ athlete_id: JA, poziom: o.bol, miejsce: 'kolano', notatka: 'K1_BOL', created_at: chwila(2), resolved_at: null }); if (o.zmien) o.zmien(t); }), tokeny: TOKENY, inne: pogoda,
-  tryb: o.tryb || 'main', bledy: o.bledy, cale: o.cale, ai: PLAN, body: { athlete_id: JA, plan_type: 'weekly', start_date: dzien(-1), coach_note: 'K9_DOPISEK', coach_attachments: ['https://atrapa.invalid/K9_ZRZUT.png'] } });
+const plan = (o = {}) => wywolaj('generate-training-plan', { tabele: baza((t) => { if (o.bol) t.injuries.push({ athlete_id: JA, poziom: o.bol, miejsce: 'kolano', notatka: 'K1_BOL', created_at: chwila(2), resolved_at: null }); if (o.zmien) o.zmien(t); }), tokeny: TOKENY, statusAI: o.statusAI, inne: pogoda,
+  tryb: o.tryb || 'main', bledy: o.bledy, cale: o.cale, ai: o.ai || PLAN, body: { athlete_id: JA, plan_type: 'weekly', start_date: dzien(-1), coach_note: 'K9_DOPISEK', coach_attachments: ['https://atrapa.invalid/K9_ZRZUT.png'] } });
 
 test('(5) plan bez zgody: zero kanarków, a zgłoszony ból działa jako ograniczenie bez podania powodu', async () => {
   for (const bol of [0, 1, 2]) {
@@ -125,4 +128,33 @@ test('(9) nie da się odczytać zgody = 503 i nic nie wychodzi', async () => {
   for (const r of [await raport({ tryb: 'zgoda', bledy }), await brief({ tryb: 'zgoda', bledy }), await plan({ tryb: 'zgoda', bledy }), await wywolaj('ocr-training-screen', { ...tab, token: 'zawodnik', body: OBRAZ }), await wywolaj('food-recognize', { ...tab, token: 'zawodnik', body: { mode: 'text', text: 'ryż' } })]) {
     assert.deepEqual([r.status, r.wyslane.length], [503, 0]);
   }
+});
+
+test('(11) logi przy błędach: zła odpowiedź modelu, błąd dostawcy i błąd bazy zostawiają kod i długość, bez treści', async () => {
+  const TRESC = 'Zofia Kwiatkowska ma tętno 191, K1_KOMENTARZ', zgoda = (t) => { t.zgody = [...ZGODY(JA_KONTO, DRUGI_KONTO), { konto: JA_KONTO, nr: 7, wersja: WERSJA, wycofana: null }]; };
+  const BLAD = { type: 'error', error: { type: 'invalid_request_error', message: 'messages.0: ' + TRESC } }, wspolne = { tryb: 'zgoda', tokeny: TOKENY };
+  const wolania = {
+    raport: (o) => raport({ tryb: 'zgoda', zmien: zgoda, ...o }), brief: (o) => brief({ tryb: 'zgoda', zmien: zgoda, ...o }), plan: (o) => plan({ tryb: 'zgoda', zmien: zgoda, ...o }),
+    zrzut: (o) => wywolaj('ocr-training-screen', { ...wspolne, tabele: baza(zgoda), token: 'zawodnik', body: OBRAZ, ...o }), posilek: (o) => wywolaj('food-recognize', { ...wspolne, tabele: baza(zgoda), token: 'zawodnik', body: { mode: 'text', text: 'ryż' }, ...o }),
+    przepis: (o) => wywolaj('generate-recipe', { ...wspolne, tabele: baza(zgoda), token: 'zawodnik', body: { context: { remaining_kcal: 600 } }, ...o }),
+  };
+  const wpisy = {};
+  for (const [nazwa, wolaj] of Object.entries(wolania)) {
+    for (const ai of [TRESC, '{"summary": "' + TRESC, '{ ' + TRESC + ' } }']) { const r = await wolaj({ ai }); if (nazwa !== 'raport') assert.ok(r.dziennik.some((l) => /znaków|length/.test(l)), nazwa + ': zła odpowiedź bez śladu w logu'); }
+    const r = await wolaj({ ai: BLAD, statusAI: 400 }); wpisy[nazwa] = r.dziennik.filter((l) => /invalid_request_error/.test(l)).length;
+    assert.doesNotMatch(JSON.stringify(r.cialo), /Kwiatkowsk|K1_/, nazwa + ': treść błędu dostawcy w odpowiedzi');
+    for (const tabela of ['training_logs', 'training_plans', 'ai_reports', 'daily_briefs', 'ai_cache', 'recipes', 'injuries']) await wolaj({ bledy: { [tabela]: 'invalid input syntax: "' + TRESC + '"' }, ai: TRESC });
+  }
+  assert.deepEqual(wpisy, { raport: 1, brief: 1, plan: 1, zrzut: 1, posilek: 2, przepis: 1 }, 'rodzaj błędu zostaje w logu, żeby było z czego szukać przyczyny');
+});
+
+test('(12) opis błędu do logu: swój komunikat zostaje, cytaty wartości i treść parsera odpadają', async () => {
+  const { opisBledu, rodzajBleduAI, BladBramy } = await import('../supabase/functions/_shared/ai-brama.mjs');
+  assert.equal(opisBledu(new Error('Brak planu')), 'Brak planu'); assert.equal(opisBledu(new BladBramy('zgody-baza')), 'zgody-baza');
+  assert.equal(opisBledu(new Error('invalid input syntax for type integer: "191 Zofia"')), 'invalid input syntax for type integer: […]');
+  let zly; try { JSON.parse('Zofia'); } catch (e) { zly = e; }
+  assert.equal(opisBledu(zly), 'SyntaxError', 'parser JSON cytuje początek tekstu');
+  assert.equal(opisBledu({ code: '23514', message: 'x', details: 'Failing row contains (Zofia, 191)' }), '23514');
+  assert.deepEqual([null, undefined, {}, 'tekst Zofii'].map(opisBledu), ['nieznany', 'nieznany', 'nieznany', 'nieznany']); assert.ok(opisBledu(new Error('a'.repeat(999))).length <= 160);
+  assert.deepEqual(['{"error":{"type":"overloaded_error","message":"Zofia"}}', '{"error":{"type":"Zofia 191"}}', 'Zofia', ''].map(rodzajBleduAI), ['overloaded_error', 'nieznany', 'nieznany', 'nieznany']);
 });

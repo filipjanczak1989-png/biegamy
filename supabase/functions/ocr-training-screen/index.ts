@@ -5,7 +5,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { wymagajUsera } from "../_shared/wymagaj-usera.mjs";
-import { maZgodeAI, wyslij } from "../_shared/ai-brama.mjs";   // blizna-645
+import { maZgodeAI, opisBledu, rodzajBleduAI, wyslij } from "../_shared/ai-brama.mjs";   // blizna-645
 
 const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY")!;
 const MODEL = "claude-haiku-4-5-20251001";
@@ -163,7 +163,7 @@ serve(async (req) => {
 
     if (!anthropicRes.ok) {
       const errText = await anthropicRes.text();
-      console.error("[ocr] Anthropic API error:", anthropicRes.status, errText);
+      console.error("[ocr] Anthropic API error:", anthropicRes.status, rodzajBleduAI(errText));
       return new Response(
         JSON.stringify({ ok: false, error: "api_error", detail: anthropicRes.status }),
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -177,7 +177,7 @@ serve(async (req) => {
     try {
       parsed = JSON.parse(extractJson(rawText));
     } catch (e) {
-      console.error("[ocr] JSON parse error:", e.message, "raw(500):", rawText.slice(0, 500));
+      console.error("[ocr] odpowiedź modelu nie jest JSON-em, znaków:", rawText.length);
       return new Response(
         JSON.stringify({ ok: false, error: "parse_error" }),
         { status: 200, headers: { ...corsHeaders, "Content-Type": "application/json" } }
@@ -212,7 +212,7 @@ serve(async (req) => {
     );
 
   } catch (e) {
-    console.error("[ocr] handler error:", e.message);
+    console.error("[ocr] handler error:", opisBledu(e));
     return new Response(
       JSON.stringify({ ok: false, error: "server_error", message: e.message }),
       { status: e?.kod === "zgody-baza" ? 503 : 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }

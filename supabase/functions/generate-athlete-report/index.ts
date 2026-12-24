@@ -23,7 +23,7 @@ import {
 
 import { wierszZuzycia, opisBleduZuzycia } from "../_shared/zuzycie.mjs";   // blizna-613: jeden kształt wiersza kosztu, błąd zapisu widoczny w logach
 import { najgorszeZgloszenie, sekcjaBoluDlaPromptu, priorytetRaportuZBolu } from "../_shared/bol-trener.mjs";   // blizna-605
-import { maZgodeAI, maska, wyslij, wymagajBezZdrowia, formaImienia, oZnacznikach, O_ZAKRESIE_BEZ_ZDROWIA } from "../_shared/ai-brama.mjs";   // blizna-645
+import { maZgodeAI, maska, opisBledu, rodzajBleduAI, wyslij, wymagajBezZdrowia, formaImienia, oZnacznikach, O_ZAKRESIE_BEZ_ZDROWIA } from "../_shared/ai-brama.mjs";   // blizna-645
 
 /* blizna-645: zrzutów ekranu do modelu nie wysyłamy, także za zgodą. Bywa na nich nazwisko, mapa domu albo wynik badań, a obrazu nie da się zamaskować.
    Włączenie to osobna decyzja; liczby ze zrzutu i tak są już w treningu. */
@@ -393,7 +393,7 @@ async function fetchCoachStyleExamples(supabase: any, athleteId: string, limit: 
     .limit(limit);
   
   if (ownErr) {
-    console.warn('fetchCoachStyleExamples (own) error:', ownErr.message);
+    console.warn('fetchCoachStyleExamples (own) error:', opisBledu(ownErr));
     return [];
   }
   
@@ -507,7 +507,7 @@ async function fetchImageAsBase64(url: string): Promise<{ data: string; mediaTyp
     const base64 = btoa(binary);
     return { data: base64, mediaType: contentType };
   } catch (e) {
-    console.error("fetchImageAsBase64 error:", e);
+    console.error("fetchImageAsBase64 error:", opisBledu(e));
     return null;
   }
 }
@@ -800,7 +800,7 @@ Deno.serve(async (req) => {
     try {
       const { data: bolRows } = await supabase.from("injuries").select("poziom, miejsce, created_at, resolved_at").eq("athlete_id", athlete_id).is("resolved_at", null);
       bolAktywny = najgorszeZgloszenie(bolRows || []);
-    } catch (e) { console.error("injuries:", (e as Error)?.message); }
+    } catch (e) { console.error("injuries:", opisBledu(e)); }
 
     const { data: prevReportsWithReactions } = zgoda ? await supabase
       .from("ai_reports")
@@ -1203,9 +1203,9 @@ ${screensIncluded > 0 ? `\nPoniżej dołączam ${screensIncluded} screen(ów) z 
 
     if (!anthropicResp.ok) {
       const errText = await anthropicResp.text();
-      console.error("Anthropic error:", anthropicResp.status, errText);
+      console.error("Anthropic error:", anthropicResp.status, rodzajBleduAI(errText));
       return new Response(
-        JSON.stringify({ error: "Anthropic API failed", status: anthropicResp.status, details: errText }),
+        JSON.stringify({ error: "Anthropic API failed", status: anthropicResp.status, details: rodzajBleduAI(errText) }),
         { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
       );
     }
@@ -1302,7 +1302,6 @@ ${screensIncluded > 0 ? `\nPoniżej dołączam ${screensIncluded} screen(ów) z 
 
     if (violations.length > 0 && reportMarkdown.length > 100) {
       console.log(`🛡️ Post-validator: ${violations.length} naruszeń, regeneruję raport`);
-      console.log(`   ${violations.join("\n   ")}`);
       
       const fixPrompt = `Twój poprzedni raport zawiera BŁĘDY które musisz poprawić:
 
@@ -1422,7 +1421,7 @@ ${reportMarkdown}
       { headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   } catch (err: any) {
-    console.error("generate-athlete-report error:", err);
+    console.error("generate-athlete-report error:", opisBledu(err));
     return new Response(
       JSON.stringify({ error: err.message }),
       { status: err?.kod === "zgody-baza" ? 503 : 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }

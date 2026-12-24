@@ -4,7 +4,7 @@
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-import { wyslij } from "../_shared/ai-brama.mjs";   // blizna-645
+import { opisBledu, rodzajBleduAI, wyslij } from "../_shared/ai-brama.mjs";   // blizna-645
 import { wymagajUsera } from "../_shared/wymagaj-usera.mjs";
 
 const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY")!;
@@ -148,7 +148,7 @@ serve(async (req) => {
           return jsonResponse({ ok: true, cached: true, recipe }, 200);
         }
       } catch (e) {
-        console.warn("[recipe] cache lookup skip:", (e as Error)?.message);
+        console.warn("[recipe] cache lookup skip:", opisBledu(e));
       }
     }
 
@@ -163,7 +163,7 @@ serve(async (req) => {
         return jsonResponse({ ok: false, error: "rate_limited", detail: `${RECIPE_DAILY_LIMIT}/24h` }, 200);
       }
     } catch (e) {
-      console.warn("[recipe] rate check skip:", (e as Error)?.message);
+      console.warn("[recipe] rate check skip:", opisBledu(e));
     }
 
     // ── BUDOWA PROMPTU per tryb ──
@@ -185,7 +185,7 @@ serve(async (req) => {
 
     if (!anthropicRes.ok) {
       const errText = await anthropicRes.text();
-      console.error("[recipe] Anthropic API error:", anthropicRes.status, errText);
+      console.error("[recipe] Anthropic API error:", anthropicRes.status, rodzajBleduAI(errText));
       return jsonResponse({ ok: false, error: "api_error", detail: anthropicRes.status }, 200);
     }
 
@@ -195,7 +195,7 @@ serve(async (req) => {
     let parsed: any;
     try { parsed = JSON.parse(extractJson(rawText)); }
     catch (e) {
-      console.error("[recipe] JSON parse error:", (e as Error)?.message, "raw(500):", rawText.slice(0, 500));
+      console.error("[recipe] odpowiedź modelu nie jest JSON-em, znaków:", rawText.length);
       return jsonResponse({ ok: false, error: "parse_error" }, 200);
     }
 
@@ -210,7 +210,7 @@ serve(async (req) => {
     const kcal = Number.isFinite(Number(parsed.kcal)) ? Math.round(Number(parsed.kcal)) : null;
     const emoji = (typeof parsed.emoji === "string" && parsed.emoji.trim()) ? parsed.emoji.trim() : "🍽️";
     if (!title || kcal === null || kcal <= 0) {
-      console.warn("[recipe] invalid recipe (brak title/kcal):", { title, kcal });
+      console.warn("[recipe] przepis bez tytułu albo kalorii");
       return jsonResponse({ ok: false, error: "invalid_recipe" }, 200);
     }
 
@@ -235,14 +235,14 @@ serve(async (req) => {
     const { data: inserted, error: insErr } = await supabase.from("recipes").insert(row).select().single();
 
     if (insErr) {
-      console.error("[recipe] insert error:", insErr.message);
+      console.error("[recipe] insert error:", opisBledu(insErr));
       return jsonResponse({ ok: true, cached: false, saved: false, recipe: row }, 200);
     }
     // Zdjęcie dania robi osobna kolejka (EF zdjecia-przepisow-kolejka, cron co 2 min, migracja 20261269); tu tylko zapis przepisu (zdjęcie w tle po odpowiedzi nie dochodziło do końca).
     return jsonResponse({ ok: true, cached: false, saved: true, recipe: inserted }, 200);
 
   } catch (e) {
-    console.error("[recipe] handler error:", (e as Error)?.message);
+    console.error("[recipe] handler error:", opisBledu(e));
     return jsonResponse({ ok: false, error: "server_error", message: (e as Error)?.message }, 500);
   }
 });

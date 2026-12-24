@@ -36,6 +36,16 @@ export async function kontaZeZgodaAI(admin, konta, rodzaj) {
 }
 export async function maZgodeAI(admin, konto, rodzaj) { return (await kontaZeZgodaAI(admin, [konto], rodzaj)).has(konto); }
 
+/* LOGI. Odpowiedź modelu, błąd bazy i błąd dostawcy potrafią nieść dane osoby, a logi funkcji żyją poza jej kontem i nie znikają razem z nim.
+   Do logu idzie więc rodzaj i kod błędu. Treść w cudzysłowie (tam bazy i parsery cytują wartości) odpada, a z odpowiedzi modelu zostaje sama długość. */
+export function opisBledu(e) {
+  const swoj = e instanceof Error && !(e instanceof SyntaxError);
+  return String((swoj ? e.kod || e.message : e && (e.code || e.kod || e.name)) || "nieznany").replace(/["„'`][^"”'`]*["”'`]/g, "[…]").slice(0, 160);
+}
+export function rodzajBleduAI(tekst) {
+  try { const t = JSON.parse(tekst).error.type; return /^[a-z_]{3,40}$/.test(t) ? t : "nieznany"; } catch { return "nieznany"; }
+}
+
 /* Pola o zdrowiu i teksty ludzi, w których zdrowie bywa. Liczy się nazwa pola na dowolnej głębokości i to, czy ma wartość. */
 const POLE_ZDROWIA = new RegExp("^(heart_rate|hr|avg_hr|max_hr|tetno|srednie_tetno|feel|feel_distribution|samopoczucie|srednie_samopoczucie|hrv|resting_hr|rhr|sleep\\w*|sen(_\\w+)?|readiness|wellness|gotowosc"
   + "|bol(_\\w+)?|injur\\w*|prior_injuries\\w*|chronic\\w*|medications|stress_level|intakes?(_\\w+)?|motivation|main_blocker|blocker|avoid_topics|topics_to_avoid"

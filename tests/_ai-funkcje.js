@@ -4,6 +4,7 @@
 const { registerHooks } = require('node:module');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
+const { inspect } = require('node:util');
 const KORZEN = process.env.BM_DRZEWO || path.join(__dirname, '..');   // BM_DRZEWO: inny katalog z kodem, do porównania (tools/ai-co-wychodzi.js)
 const WERSJA = 'proba-testu-1';
 const kopia = (x) => (x === undefined ? undefined : JSON.parse(JSON.stringify(x)));
@@ -57,7 +58,7 @@ const HAKI = registerHooks({ resolve(s, c, dalej) {
 const gotowe = new Map(), ZEWN = /^https:\/\/(api\.anthropic\.com|generativelanguage\.googleapis\.com|api\.elevenlabs\.io)\//;
 /** Uruchamia funkcję raz. tryb: 'main' (jak w repozytorium) albo 'zgoda'. ai: odpowiedź modelu albo lista odpowiedzi po kolei. 
     cale: baza oddaje całe wiersze mimo listy kolumn (sprawdza ostatnie sito). Zwraca { status, cialo, wyslane, tabele, zapytania, dziennik }. */
-async function wywolaj(nazwa, { tryb = 'main', tabele, tokeny = {}, token = 'trener', body = {}, ai = '', bledy = {}, inne = null, cale = false }) {
+async function wywolaj(nazwa, { tryb = 'main', tabele, tokeny = {}, token = 'trener', body = {}, ai = '', statusAI = 200, bledy = {}, inne = null, cale = false }) {
   stan = { tabele: kopia(tabele), tokeny, wyslane: [], zapytania: [], bledy, cale }; const moj = stan;
   const przed = { Deno: globalThis.Deno, fetch: globalThis.fetch }, dziennik = [], konsola = { log: console.log, error: console.error, warn: console.warn };
   let uchwyt; const env = { SUPABASE_URL: 'https://atrapa.invalid', SUPABASE_SERVICE_ROLE_KEY: 'serwer', SB_SECRET_KEY: 'serwer', SUPABASE_ANON_KEY: 'anon', ANTHROPIC_API_KEY: 'klucz-atrapa', GEMINI_API_KEY: 'klucz-atrapa' };
@@ -68,12 +69,13 @@ async function wywolaj(nazwa, { tryb = 'main', tabele, tokeny = {}, token = 'tre
     if (ZEWN.test(adres)) {
       moj.wyslane.push({ adres, cialo: JSON.parse(o.body), tekst: String(o.body), naglowki: o.headers });
       const t = odpowiedzi.length > 1 ? odpowiedzi.shift() : odpowiedzi[0];
+      if (statusAI !== 200) return new Response(typeof t === 'string' ? t : JSON.stringify(t), { status: statusAI });
       return new Response(JSON.stringify(adres.includes('googleapis') ? t : { content: [{ type: 'text', text: typeof t === 'string' ? t : JSON.stringify(t) }], usage: { input_tokens: 1, output_tokens: 1 }, stop_reason: 'end_turn' }), { status: 200 });
     }
     const w = inne && (await inne(adres, o)); if (w) return w;
     moj.zapytania.push({ tabela: '(sieć)', adres }); return new Response('brak', { status: 404 });
   };
-  for (const k of Object.keys(konsola)) console[k] = (...a) => { dziennik.push(a.map((x) => (x instanceof Error ? x.message : String(x))).join(' ')); };
+  for (const k of Object.keys(konsola)) console[k] = (...a) => { dziennik.push(a.map((x) => (typeof x === 'string' ? x : inspect(x, { depth: 6 }))).join(' ')); };
   try {
     const klucz = nazwa + ':' + tryb;
     if (!gotowe.has(klucz)) { await import(pathToFileURL(path.join(KORZEN, 'supabase/functions', nazwa, 'index.ts')).href + '?tryb=' + tryb); gotowe.set(klucz, uchwyt); }
