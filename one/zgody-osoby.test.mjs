@@ -232,45 +232,45 @@ test('każdy cel bramy AI ma swoją zgodę w Genesis',()=>{
 })
 
 // Operation Genesis, Consent Lifecycle: początek bieżącego okresu każdego zakresu liczy Genesis z historii decyzji.
-test('początek okresu zakresu: zero w pierwszej zgodzie, chwila ponownego nadania po cofnięciu, a u kolejnego trenera chwila jego pierwszej zgody',async()=>{
+// Liczba całkowita to granica ostra (ponowne nadanie), z połówką milisekundy: dane z chwili zgody są już nowe (pierwsze nadanie).
+test('początek okresu zakresu: pierwsze nadanie liczy od swojej chwili, ponowne nadanie ostro od swojej, a kolejny trener nie sięga przed swoją pierwszą zgodę',async()=>{
   const {genesis}=await import('./genesis/genesis.mjs'),{zOne,wykonaj}=await import('./genesis/migracja.mjs'),{daneOne}=await import('./genesis/most-one.mjs'),{dane}=await import('./dane.mjs')
   let teraz=1_800_000_000_000
   const g=genesis(':memory:',{zegar:()=>teraz})
   wykonaj(g,{...zOne(dane,{wlasciciele:{klub:'solo'}}),syntetyczne:true})
   const osoba=()=>daneOne(g,dane).organizacje.find(o=>o.id==='bm').osoby.find(a=>a.id==='b2'),q={org:'bm',odbiorca:'demo'}
   const zera=Object.fromEntries([...ZDROWIE,'treningi'].map(z=>[z,0]))
-  assert.deepEqual(osoba().poczatki,zera,'pierwsza, nieprzerwana zgoda')
+  assert.deepEqual(osoba().poczatki,zera,'trener ma plan i treningi z nieprzerwanej zgody, żadnego zakresu zdrowotnego')
   assert.deepEqual(Object.keys(osoba().okresy).sort(),['plan','treningi'],'numery okresów bez zmian')
-  // Pierwsze nadanie zakresu zdrowotnego pierwszemu trenerowi: nadal zero.
+  for(const z of ZDROWIE)assert.ok(Object.hasOwn(osoba().poczatki,z),'każdy zakres zdrowotny ma wpis: '+z)
+  // Pierwsze nadanie: od chwili zgody, a nie od zawsze.
   teraz+=1000
+  const pierwsze=teraz
   g.udzielZgody('b2',{...q,zakresy:['odczucia','bol'],tekst:'proba'})
-  assert.deepEqual(osoba().poczatki,zera)
-  // Cofnięcie i ponowne nadanie jednego zakresu: tylko on dostaje nowy początek.
+  assert.deepEqual(osoba().poczatki,{...zera,odczucia:pierwsze-.5,bol:pierwsze-.5})
+  // Cofnięcie zabiera okres od razu, ponowne nadanie daje granicę ostrą. Drugi zakres bez zmian.
   teraz+=1000
   g.cofnijZgody('b2',{...q,zakresy:['bol']})
-  assert.equal(osoba().poczatki.bol,0,'cofnięty zakres nie ma okresu')
+  assert.deepEqual(osoba().poczatki,{...zera,odczucia:pierwsze-.5})
   teraz+=1000
   const ponownie=teraz
   g.udzielZgody('b2',{...q,zakresy:['bol'],tekst:'proba'})
-  assert.deepEqual(osoba().poczatki,{...zera,bol:ponownie})
-  // Każdy zakres z listy ZDROWIE ma swój wpis, także taki, którego jeszcze nikt nie czyta.
-  for(const z of ZDROWIE)assert.ok(Object.hasOwn(osoba().poczatki,z),z)
-  // Kolejny trener: granicą jest jego pierwsza zgoda, także dla zakresów nadanych później.
+  assert.deepEqual(osoba().poczatki,{...zera,odczucia:pierwsze-.5,bol:ponownie})
+  // Kolejny trener: zgoda na treningi nie sięga przed jego pierwszą zgodę, zakresy zdrowotne liczą od własnego nadania.
   g.nadajRole('demo',{org:'bm',konto:'solo',rola:'trener'})
   teraz+=1000
   g.zmienTrenera('demo',{org:'bm',zawodnik:'b2',z:'demo',na:'solo'})
   assert.deepEqual(osoba().poczatki,zera,'bez zgody dla nowego trenera nie ma okresów')
   teraz+=1000
-  const pierwsza=teraz
+  const uNowego=teraz
   g.udzielZgody('b2',{org:'bm',odbiorca:'solo',zakresy:['treningi'],tekst:'proba'})
   teraz+=5000
   g.udzielZgody('b2',{org:'bm',odbiorca:'solo',zakresy:['zywienie'],tekst:'proba'})
-  assert.deepEqual(osoba().poczatki,{...zera,treningi:pierwsza,zywienie:pierwsza})
-  // Powrót do poprzedniego trenera: nowe nadanie, nowy początek.
+  assert.deepEqual(osoba().poczatki,{...zera,treningi:uNowego-.5,zywienie:teraz-.5})
+  // Powrót do poprzedniego trenera: nowe nadanie, granica ostra.
   teraz+=1000
   g.zmienTrenera('demo',{org:'bm',zawodnik:'b2',z:'solo',na:'demo'})
   teraz+=1000
-  const powrot=teraz
   g.udzielZgody('b2',{...q,zakresy:['treningi','odczucia'],tekst:'proba'})
-  assert.deepEqual(osoba().poczatki,{...zera,treningi:powrot,odczucia:powrot})
+  assert.deepEqual(osoba().poczatki,{...zera,treningi:teraz,odczucia:teraz})
 })

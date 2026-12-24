@@ -50,9 +50,15 @@ Do wykonania po zatwierdzeniu (dziś niezrobione): dopisanie kategorii `regenera
 
 ## Ból i dyskomfort (nowa kategoria)
 
-Projekt tekstu tej zgody jest w osobnym pliku: `PROJEKT-ZGODY-BOL.md` (Klaudiusz III, 24.12.2026), razem z pytaniami do prawnika. To jedyny projekt tej zgody. Wersję, którą dopisałem tutaj tego samego wieczoru, usunąłem, żeby nie było dwóch tekstów do zatwierdzenia.
+Jeden projekt tej zgody, z pytaniami do prawnika: `PROJEKT-ZGODY-BOL.md`. Tutaj nie ma drugiego tekstu.
 
-Pytanie z tamtego pliku o rozjazd z polityką prywatności (ponowne nadanie zakresu odsłaniało dawne zgłoszenia) jest zamknięte w kodzie dla wszystkich zakresów zdrowotnych: `CYKL-ZGODY.md`.
+## Zdanie o zakresach dla trenera (do części wspólnej albo do polityki prywatności)
+
+Po decyzji Dyrektora z 24.12.2026 obowiązuje w kodzie jedna zasada dla wszystkich zakresów zdrowotnych (`CYKL-ZGODY.md`). Proponowane brzmienie dla zawodnika, do oceny prawnika:
+
+Zakres, który dajesz trenerowi, obejmuje dane zapisane od tej chwili. Wcześniejszych trener nie zobaczy, także gdy zakres cofniesz i dasz ponownie. Wcześniejszą notatkę albo zgłoszenie możesz mu pokazać, zapisując je jeszcze raz.
+
+Obowiązująca polityka prywatności mówi dziś tylko o ponownej zgodzie. Kod jest od niej ostrożniejszy, więc nie jest z nią sprzeczny, ale zdanie warto uzupełnić przy najbliższej zmianie tekstów.
 
 ## Analiza przez model AI (nowa, osobna zgoda, na przyszłość)
 

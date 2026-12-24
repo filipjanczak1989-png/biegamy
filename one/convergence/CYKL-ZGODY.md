@@ -1,94 +1,82 @@
-# Cykl życia zakresu zdrowotnego: cofnięcie i ponowne nadanie
+# Cykl życia zakresu zdrowotnego: nadanie, cofnięcie, ponowne nadanie
 
-Operation Genesis, Consent Lifecycle. 24.12.2026. Dla Klaudiusza I (wspólne złożenie), Klaudiusza III (funkcje sportowe) i Astry Cloud (audyt).
+Operation Genesis, Final Consent Fix. 24.12.2026. Dla Klaudiusza I (wspólne wydanie), Klaudiusza III (funkcje sportowe) i Astry Cloud (audyt).
+
+## Zasady (decyzja Dyrektora)
+
+1. Pierwsze nadanie zakresu obejmuje nowe dane. Wcześniejszą historię zawodnik udostępnia świadomie.
+2. Cofnięcie odbiera dostęp natychmiast.
+3. Ponowne nadanie nie odsłania wcześniejszych danych.
+4. Zawodnik zachowuje własną historię i może świadomie udostępnić jej wybrane elementy.
+5. To samo obowiązuje raporty, statystyki pochodne, pamięć podręczną i przyszłe integracje AI.
 
 ## Co było nie tak
 
-Polityka prywatności mówi: „Ponowna zgoda nie odsłania tego, co było przed jej cofnięciem”. Dla zgody na treningi i plan to była prawda. Dla zakresów zdrowotnych nie. Klaudiusz III zauważył to przy bólu (`PROJEKT-ZGODY-BOL.md`). Reprodukcja na danych syntetycznych pokazała, że dotyczy to czterech zakresów:
+Polityka prywatności mówi: „Ponowna zgoda nie odsłania tego, co było przed jej cofnięciem”. Dla zgody na treningi i plan to była prawda. Dla zakresów zdrowotnych nie: zawodnik cofał trenerowi sam zakres, nadawał go znowu, a trener znów widział dane sprzed cofnięcia. Klaudiusz III wykrył to przy bólu i przygotował cztery reprodukcje. Dotyczyło odczuć, tętna, żywienia i bólu. Regeneracji trener nie czyta żadną drogą. Do tego nowy trener z zakresem żywienia dostawał posiłki z czasu poprzedniego trenera, a pierwsze nadanie każdego zakresu odsłaniało całą wcześniejszą historię.
 
-| Zakres | Zawodnik cofa trenerowi sam ten zakres i nadaje go znowu | Przyczyna |
+## Jedna reguła, istniejący mechanizm
+
+Genesis już prowadził okresy zgody dla planu i treningów (`genesis/most-one.mjs`, numer ostatniej decyzji na zakres). Ten sam mechanizm obejmuje teraz zakresy zdrowotne: z tej samej historii decyzji Genesis liczy **początek bieżącego okresu** każdego zakresu z listy `ZDROWIE` (`poczatkiZakresow`).
+
+Trener dostaje dane zakresu zdrowotnego tylko wtedy, gdy zostały zapisane **od początku bieżącego okresu tego zakresu**:
+
+- zakres nadany pierwszy raz: początek to chwila nadania,
+- zakres cofnięty: okresu nie ma,
+- zakres nadany ponownie: początek to chwila ponownego nadania, a dane zapisane w tej samej milisekundzie liczą się jeszcze jako dawne,
+- do tego zgoda na treningi: po jej ponownym nadaniu i u kolejnego trenera dane zdrowotne nie sięgają przed jej początek.
+
+One pyta o to jedną funkcją, `p.poczatekZakresu(sesja,konto,zakres)` (`platforma.mjs`). Pyta trener i pyta zawodnik, żeby ekran zawodnika mówił to samo, co zobaczy trener. Brama AI pyta tą samą funkcją Genesis (`poczatekZGenesis`).
+
+Nowy zakres zdrowotny dostaje regułę z samego wpisania do `ZDROWIE`. Autor nowej drogi odczytu musi zapytać o `poczatekZakresu` w miejscu, w którym wydaje dane trenerowi.
+
+## Per zakres
+
+| Zakres | Co trener widzi | Jak zawodnik świadomie pokazuje wcześniejszą rzecz |
 |---|---|---|
-| odczucia | trener znów widział dawne oceny i notatki | pokazanie było związane z okresem zgody na treningi, nie z okresem zakresu |
-| tętno | trener znów widział tętno dawnych biegów | tętno nie miało żadnego okresu, decydował sam zakres |
-| żywienie | trener znów widział dawne posiłki | jak wyżej |
-| ból | trener znów widział dawne zgłoszenia | jak odczucia |
-| regeneracja | nic, bo trener nie czyta regeneracji żadną drogą | — |
-
-Ta sama dziura w innym miejscu: nowy trener, który dostał zakres żywienia, widział posiłki z czasu poprzedniego trenera. Treningów i notatek nie dziedziczył, posiłki tak.
-
-## Jedna reguła
-
-Trener dostaje dane zakresu zdrowotnego tylko wtedy, gdy zostały zapisane **po początku bieżącego okresu tego zakresu**.
-
-Początek okresu liczy Genesis z historii decyzji zawodnika (`genesis/most-one.mjs`, `poczatki`), osobno dla każdego zakresu z `ZDROWIE` i dla zgody na treningi:
-
-- pierwsza, nieprzerwana zgoda dla pierwszego trenera tej osoby: początek to zero, czyli wszystko z okresu zgody na treningi, jak dotąd,
-- zakres był cofnięty i nadany ponownie: początek to chwila ostatniego nadania,
-- osoba miała wcześniej innego trenera: początek to chwila pierwszej zgody, jaką dała obecnemu trenerowi. Dane z czasu poprzedniego trenera zostają zakryte, a to, co powstało już u obecnego, zachowuje się jak u pierwszego.
-
-One pyta o to jedną funkcją, `p.poczatekZakresu(sesja,konto,zakres)` (`platforma.mjs`). Zwraca późniejszą z dwóch chwil: początku zakresu i początku zgody na treningi. Pyta trener i pyta zawodnik, żeby ekran zawodnika mówił to samo, co zobaczy trener.
-
-Nowy zakres zdrowotny dostaje tę regułę z samego wpisania do `ZDROWIE` w Genesis. Autor nowej drogi odczytu musi tylko zapytać o `poczatekZakresu` w miejscu, w którym wydaje dane trenerowi.
-
-## Świadome ponowne pokazanie
-
-Jest dozwolone i nie wymaga nowego mechanizmu: zawodnik zapisuje rzecz jeszcze raz w bieżącym okresie.
-
-| Zakres | Co trener widzi po ponownym nadaniu | Jak zawodnik pokazuje dawną rzecz ponownie |
-|---|---|---|
-| odczucia | oceny i notatki zapisane po nadaniu | zapisuje ocenę jeszcze raz z zaznaczeniem „dla trenera” |
-| ból | wersje zgłoszeń zapisane po nadaniu, bez wcześniejszej historii | zapisuje zgłoszenie jeszcze raz z zaznaczeniem „dla trenera” |
-| tętno | tętno biegów, które odbyły się po nadaniu | nie ma takiej drogi: tętno dawnych biegów zostaje zakryte |
-| żywienie | posiłki z dni późniejszych niż dzień nadania | nie ma takiej drogi: dawne dni zostają puste |
-| regeneracja | nic (brak drogi odczytu) | — |
+| odczucia | oceny i notatki zapisane od nadania | zapisuje ocenę jeszcze raz z zaznaczeniem „dla trenera” |
+| ból | wersje zgłoszeń zapisane od nadania, bez wcześniejszej historii zgłoszenia | zapisuje zgłoszenie jeszcze raz z zaznaczeniem „dla trenera” |
+| tętno | tętno okrążeń zapisanych w One od nadania (liczy się chwila importu, nie dzień biegu) | importuje plik biegu ponownie; osobnego przycisku nie ma |
+| żywienie | posiłki z dni od dnia nadania; po ponownym nadaniu od następnego dnia | nie ma takiej drogi |
+| regeneracja | nic: trener nie ma drogi odczytu | — |
 
 ## Gdzie reguła jest zastosowana
 
 | Plik | Co |
 |---|---|
-| `genesis/most-one.mjs` | liczy początek okresu każdego zakresu z historii decyzji |
-| `platforma.mjs` | `poczatekZakresu` |
+| `genesis/most-one.mjs` | `poczatkiZakresow`: początek okresu każdego zakresu z historii decyzji |
+| `platforma.mjs` | `poczatekZakresu`; przenosi początki przy każdej zmianie w Genesis |
+| `convergence/tozsamosc.mjs` | początki, tak jak numery okresów, nie wychodzą do trenera w profilu osoby |
 | `rozmowa-treningu.mjs` | ocena i notatka pod treningiem, odpowiedzi trenera, „czekają na odpowiedź”. Stąd biorą dane sygnały formy, analiza i raport okresu |
 | `pomiar-biegu.mjs` | ocena przy biegu z planu (okrążenia zostają, ocena pusta) i tętno okrążeń |
 | `historia-serii.mjs` | ocena serii mobilności |
-| `bol.mjs` | zgłoszenia, ich historia, licznik nowych, sygnał w Zespole |
-| `dziennik-jedzenia.mjs` | dni posiłków w widoku trenera, pole `widocznePo` z dniem granicznym |
-| `zespol-trenera.mjs` | znacznik pamięci panelu zawiera początek zakresów odczuć i bólu, więc pamięć nie odda wyniku sprzed cofnięcia |
+| `bol.mjs` | zgłoszenia, ich historia, licznik nowych, sygnał w Zespole, potwierdzenie przeczytania |
+| `dziennik-jedzenia.mjs` | dni posiłków w widoku trenera, pole `widoczneOd` z pierwszym widocznym dniem |
+| `zespol-trenera.mjs` | znacznik pamięci panelu zawiera początek zakresów odczuć i bólu |
+| `brama-ai.mjs` | trener nie przekaże modelowi rekordów zdrowotnych sprzed dnia nadania zakresu (`dane-sprzed-zgody`) |
+| `widok-treningow.mjs` | ekran zawodnika nie obiecuje, że notatka sprzed zgody dojdzie do trenera sama |
 
 ## Sprawdzone
 
-`privacy-odbior.test.mjs`, odbiór 15 i 15b, świat z prawdziwym serwerem HTTP:
+- `zakres-ponowny.test.mjs`: cztery reprodukcje Klaudiusza III, bez zmiany treści prób, w stałym zestawie.
+- `privacy-odbior.test.mjs`, odbiór 15: pięć zakresów po kolei, cofnięcie, ponowne nadanie, otwarta strona trenera, restart, raporty pochodne, pamięć panelu, ekran zawodnika, świadome ponowne pokazanie, kopia danych, zmiana trenera, były trener.
+- odbiór 15b: tętno nowego i dawnego biegu po ponownym nadaniu.
+- odbiór 15c: pierwsze nadanie wszystkich zakresów naraz nie odsłania wcześniejszej historii; nowe dane w każdym zakresie są widoczne od razu.
+- `zgody-osoby.test.mjs`: początki liczone w Genesis, krok po kroku.
+- `brama-ai.test.mjs`: dwie próby okresu zakresu.
+- Próba Chromium `dziennik`: notatka sprzed zgody zostaje zakryta, ekran zawodnika mówi „Ten wpis widzisz tylko Ty”, po ponownym zapisaniu trener ją widzi; wczorajszy posiłek zakryty, posiłek po zgodzie widoczny.
+- Mutacje: wzorce w `convergence/mutacje-zgod.mjs`. Wyniki w `ODBIOR-PRYWATNOSC.md`.
 
-- pięć zakresów po kolei: cofnięcie, ponowne nadanie, brak danych sprzed cofnięcia,
-- otwarta strona trenera sprzed cofnięcia dostaje odmowę,
-- restart serwera po każdym cyklu: ten sam wynik,
-- raporty pochodne (panel, poranny przegląd, analiza, raport okresu): sygnał z dawnych ocen nie wraca,
-- pamięć panelu: znacznik rozróżnia okresy,
-- ekran zawodnika: dawna notatka i dawne zgłoszenie nie są oznaczone jako pokazane,
-- świadome ponowne pokazanie notatki i zgłoszenia działa, a historia zgłoszenia sprzed cofnięcia nie wraca z nową wersją,
-- nowy posiłek i nowy bieg po ponownym nadaniu są widoczne, dawne nie,
-- kopia danych zawodnika ma wszystko, niezależnie od tego, co widzi trener,
-- zmiana trenera: nowa trenerka z kompletem zakresów nie dostaje niczego sprzed swojej zgody, były trener nie dostaje niczego,
-- treningi z nieprzerwanej zgody zostają widoczne: cykl jednego zakresu nie zabiera reszty.
+## Ograniczenia
 
-Mutacje: 18 wzorców w `convergence/mutacje-zgod.mjs`. Wynik w `ODBIOR-PRYWATNOSC.md`.
-
-## Ograniczenia, które trzeba znać
-
-1. **Żywienie ma granicę co do dnia.** Posiłek nie niesie godziny zapisu, więc trener nie widzi także posiłków z dnia ponownego nadania, również tych wpisanych po nadaniu. Widzi od następnego dnia. Dokładna granica wymaga godziny zapisu przy posiłku: zmiana w `dziennik-jedzenia.mjs`, do decyzji Klaudiusza III.
-2. **Tętno idzie za czasem biegu, nie importu.** Bieg sprzed ponownego nadania, zaimportowany po nim, zostaje bez tętna dla trenera.
-3. **Ta sama milisekunda.** Dane zapisane w tej samej milisekundzie co nadanie zakresu są zakryte. To celowe: w razie wątpliwości reguła zakrywa.
-4. **Ekran biegu z planu.** Przy biegu z pliku jedno zaznaczenie pokazuje trenerowi okrążenia i ocenę. Po ponownym nadaniu odczuć okrążenia są pokazane, a dawna ocena zakryta, i ekran zawodnika tego nie rozróżnia. Ekrany dziennika treningów i bólu rozróżniają.
-5. **Ekran trenera przy żywieniu** dostaje pole `widocznePo`, ale `widok-zywienia.mjs` go jeszcze nie pokazuje. Trener widzi puste dni bez wyjaśnienia.
-6. **Oceny serii mobilności** mają regułę w kodzie, ale nie mają własnej próby z ponownym nadaniem ani mutacji.
-7. **Pierwsze nadanie nie jest ponownym.** Zawodnik, który najpierw zaznaczył notatkę „dla trenera”, a potem pierwszy raz dał zakres odczuć, pokazuje tę notatkę. To zachowanie zapowiedziane na ekranie („Trener zobaczy ten wpis, gdy dasz mu zgodę na odczucia”) i zostaje. U kolejnego trenera działa to tak samo dla notatek zapisanych już za jego czasów.
-8. **Zegar.** Reguła porównuje czas decyzji w Genesis z czasem zapisu w One. Oba pochodzą z tego samego zegara serwera. Cofnięcie zegara serwera mogłoby odsłonić albo zakryć dane z okolic zmiany.
-
-## Odpowiedzi na pytania z `PROJEKT-ZGODY-BOL.md`
-
-1. *Czy okres każdego zakresu zdrowotnego ma prowadzić Genesis, czy One?* Genesis. Historia decyzji już tam jest, One dostaje gotową chwilę początku i tylko porównuje.
-2. *Czy wgląd trenera w ból ma wymagać dosłownej zapowiedzi w przyjętym tekście, jak żywienie?* Tak, proponuję dopisać ból do `ZAPOWIEDZ_TRENERA` w tym samym wydaniu, w którym rozdział zostanie zatwierdzony, ze zdaniem o trenerze z projektu. Dziś tego nie zmieniam: wymaga zatwierdzonego brzmienia, a projektów nie aktywuję.
+1. **Żywienie ma granicę co do dnia.** Posiłek nie niesie godziny zapisu. Przy pierwszym nadaniu trener widzi także posiłki z dnia zgody wpisane przed nią, czyli kilka godzin wcześniejszych danych. Po ponownym nadaniu nie widzi dnia zgody wcale, także posiłków wpisanych po niej. Dokładna granica wymaga godziny zapisu przy posiłku w `dziennik-jedzenia.mjs`. To jedyne miejsce, w którym zasada 1 nie jest spełniona co do minuty.
+2. **Świadome udostępnienie wybranych elementów** istnieje dla ocen i zgłoszeń bólu (ponowny zapis). Dla tętna wymaga ponownego importu pliku. Dla posiłków nie istnieje. Osobny ekran „pokaż trenerowi wcześniejszą historię” byłby nową funkcją i nie powstał.
+3. **Ekran biegu z planu.** Jedno zaznaczenie pokazuje trenerowi okrążenia i ocenę. Ocena sprzed zgody na odczucia jest dla trenera zakryta, a ekran zawodnika tego nie rozróżnia. Ekrany dziennika treningów i bólu rozróżniają.
+4. **Ekran trenera przy żywieniu** dostaje `widoczneOd`, ale `widok-zywienia.mjs` go nie pokazuje. Trener widzi puste dni bez wyjaśnienia.
+5. **Oceny serii mobilności** mają regułę w kodzie, bez własnej próby i mutacji.
+6. **Brama AI pilnuje granicy co do dnia**, bo zna tylko dzień rekordu. Dokładnej granicy pilnuje moduł, który ma czytać dane tą samą drogą co trener (kontrakt, rozdział o okresie zakresu). Brama nie jest podłączona do produktu.
+7. **Zegar.** Reguła porównuje czas decyzji w Genesis z czasem zapisu w One. Oba pochodzą z zegara serwera. Cofnięcie zegara mogłoby odsłonić albo zakryć dane z okolic zmiany.
+8. **Dane z migracji i z laboratorium.** Zgoda przeniesiona ze starej aplikacji ma w Genesis chwilę przeniesienia. Dane zdrowotne przeniesione przed tą chwilą trener zobaczy dopiero po ponownym zapisie. Dotyczy tylko zakresów zdrowotnych, których migracja nie przenosi (przenosi plan i treningi), więc dziś nie ma takich danych.
 
 ## Czego nie zmieniłem
 
-Tekstów zgód, polityki prywatności, regulaminu. Zdanie polityki było prawdziwe dla treningów i jest teraz prawdziwe dla zakresów zdrowotnych. Projekty zgód pozostają nieaktywne.
+Tekstów zgód, polityki prywatności, regulaminu. Projekty zgód pozostają nieaktywne. Proponowane zdanie dla zawodnika o nowej zasadzie jest w `PROJEKT-ZGODY-FAZA2.md`.

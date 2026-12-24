@@ -12,6 +12,7 @@ const KLUCZ=/^[a-f0-9]{32}$/
 const dzis=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
 // Konto, którego nie ma: odczyt dnia dla niego daje pusty dzień o właściwym kształcie.
 const NIKT='\u0000'
+const nastepny=d=>new Date(Date.parse(d)+86400000).toISOString().slice(0,10)
 const cofnij=(d,n)=>new Date(Date.parse(d)-n*86400000).toISOString().slice(0,10)
 const autorEtykiety=k=>'etykieta/'+k
 
@@ -51,13 +52,15 @@ export function dziennikJedzenia(db,{dzien}){
     wymagaj(klucze(q,'data',...(t?['cel']:[])),t?400:403)
     if(t)wymagaj(p.zakresyRaportu(s,q.cel).zywienie===true,403)
     const konto=t?q.cel:k.konto,data=dataPosilkow({data:q.data},dzis()),dni=dniPosilkow({data},dzis())
-    // Ponowne nadanie zakresu „żywienie” nie odsłania dawnych posiłków. Posiłek nie niesie godziny zapisu, więc granicą jest dzień:
-    // trener widzi dni późniejsze niż dzień ponownej zgody. Wcześniejsze i ten sam są dla niego puste.
-    const od=t?p.poczatekZakresu?.(s,konto,'zywienie')??0:0,granica=od?new Date(od).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'}):''
-    const pelne=dni.map(d=>dzienZOpisem(k.org,d<=granica?NIKT:konto,d,!t)),bilans=bilansPosilkow(dni,pelne),w=kuchnia.get(k.org,konto),cele=w?JSON.parse(w.dane):{cele:[]}
+    // Nadanie zakresu „żywienie” obejmuje nowe posiłki, nie wcześniejsze. Posiłek nie niesie godziny zapisu, więc granicą jest dzień.
+    // Pierwsze nadanie: trener widzi od dnia zgody. Ponowne nadanie po cofnięciu: od następnego dnia, bo posiłki z dnia zgody
+    // mogły powstać przed cofnięciem. Wcześniejsze dni są dla niego puste.
+    const od=t?p.poczatekZakresu?.(s,konto,'zywienie')??0:0,dzienZgody=od?new Date(Math.ceil(od)).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'}):''
+    const zakryty=d=>Number.isInteger(od)?d<=dzienZgody:d<dzienZgody
+    const pelne=dni.map(d=>dzienZOpisem(k.org,zakryty(d)?NIKT:konto,d,!t)),bilans=bilansPosilkow(dni,pelne),w=kuchnia.get(k.org,konto),cele=w?JSON.parse(w.dane):{cele:[]}
     return {dzis:dzis(),posilki,dzien:pelne.at(-1),cel:{kcal:celEnergii(cele,data),makro:celMakro(cele,data)},
       tydzien:{...bilans,dni:bilans.dni.map(d=>({...d,cel:celEnergii(cele,d.data)})),mikro:sumaMikro(pelne.flatMap(d=>d.lista)),energia:porownajEnergie(cele,bilans.dni),porownanieMakro:porownajMakro(cele,bilans.dni)},
-      ...(t?{podopieczny:p.nazwaPodopiecznego(s,q.cel),...(granica?{widocznePo:granica}:{})}:{})}
+      ...(t?{podopieczny:p.nazwaPodopiecznego(s,q.cel),...(dzienZgody?{widoczneOd:Number.isInteger(od)?nastepny(dzienZgody):dzienZgody}:{})}:{})}
   }
   function tresc(q,wersja){
     wymagaj(typeof q.nazwa==='string'&&q.nazwa.trim()===q.nazwa&&q.nazwa.length<=80&&!/[\u0000-\u001f\u007f]/.test(q.nazwa))

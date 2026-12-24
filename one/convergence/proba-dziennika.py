@@ -115,7 +115,7 @@ def rozmowa_pod_treningiem(tr, a):
     k.get_by_label('Pokaż ocenę i notatkę trenerowi').check()
     klik(a, 'Zapisz zmianę')
     # Samo zaznaczenie nie wystarcza. Trener ma zgodę na plan i treningi, a słowa zawodnika wymagają osobnego zakresu, i ekran mówi to wprost.
-    expect(k).to_contain_text('Trener zobaczy ten wpis, gdy dasz mu zgodę na odczucia.')
+    expect(k).to_contain_text('Trener nie ma dziś zgody na odczucia. Gdy mu ją dasz, zapisz ten wpis jeszcze raz, żeby go zobaczył.')
     klik(tr, 'Odśwież widok')
     expect(tr.locator('main')).to_contain_text('Zawodnik nie dał Ci zgody na odczucia')
     expect(tr.locator('main')).not_to_contain_text('marszem')
@@ -126,11 +126,20 @@ def rozmowa_pod_treningiem(tr, a):
     # Zmiana zgody zamyka otwarte karty obu kont. Ich 401 jest spodziewane.
     tydzien(a, 'Zawodnik 02')
     klik(a, 'Dziennik treningów')
-    expect(k).to_contain_text('Trener widzi ten wpis.')
+    # Pierwsze nadanie zakresu obejmuje nowe dane. Notatka sprzed zgody zostaje zakryta, a ekran zawodnika mówi to samo, co widzi trener.
+    expect(k).to_contain_text('Ten wpis widzisz tylko Ty.')
     tydzien(tr, 'Studio • trzy role')
     klik(tr, 'Zawodnik 02')
     klik(tr, 'Dziennik treningów')
     bledy[:] = [b for b in bledy if not b.startswith('401 ')]
+    expect(tr.locator('[data-trening]')).to_contain_text('Zawodnik nie pokazał Ci odczuć')
+    expect(tr.locator('main')).not_to_contain_text('marszem')
+    # Świadome pokazanie wcześniejszej notatki: zawodnik zapisuje ją jeszcze raz, już przy zgodzie.
+    k.get_by_text('Zmień wpis', exact=True).click()
+    k.get_by_label('Pokaż ocenę i notatkę trenerowi').check()
+    klik(a, 'Zapisz zmianę')
+    expect(k).to_contain_text('Trener widzi ten wpis.')
+    klik(tr, 'Odśwież widok')
     t = tr.locator('[data-trening]')
     expect(t).to_contain_text('<b>ostatnie dwa km</b> marszem')
     expect(tr.locator('main')).to_contain_text('Czekają na Twoją odpowiedź · 1')
@@ -785,18 +794,23 @@ def zywienie(tr, a):
     a.close()
     tr.close()
     bledy[:] = [b for b in bledy if not b.startswith('401 ')]
+    # Pierwsze nadanie zakresu obejmuje nowe posiłki. Wczorajsza owsianka zostaje zakryta, posiłek zapisany po zgodzie trener widzi.
+    a2 = konto('Zawodnik 02', 360)
+    nasluch(a2)
+    klik(a2, 'Jedzenie')
+    w = polecenie(a2, 'wpisPosilku', {'data': dzis.isoformat(), 'klucz': 'b' * 32, 'wersja': None, 'pora': 1, 'nazwa': 'Banan po zgodzie', 'kcal': 105, 'etykieta': None, 'mikro': None})
+    assert w['s'] == 200, w
     nowy = konto('Studio • trzy role', 390)
     klik(nowy, 'Zawodnik 02')
     klik(nowy, 'Dieta zawodnika')
+    expect(nowy.locator('[data-posilek="Banan po zgodzie"]')).to_have_count(1)
     klik(nowy, 'Poprzedni dzień')
-    expect(nowy.locator('[data-posilek="Owsianka z bananem i masłem orzechowym"]')).to_contain_text('Białko')
+    expect(nowy.locator('[data-posilek]')).to_have_count(0)
     for nazwa in ('Popraw', 'Usuń', 'Zapisz posiłek'):
         expect(nowy.get_by_role('button', name=nazwa)).to_have_count(0)
     expect(nowy.locator('main')).to_contain_text('Widzisz te dane za zgodą zawodnika')
     foto(nowy, 'zywienie-trener')
     # Szukanie w dotychczasowej kuchni także działa.
-    a2 = konto('Zawodnik 02', 360)
-    klik(a2, 'Jedzenie')
     a2.get_by_text('Produkty, przepisy i cel').click()
     a2.get_by_label('Szukaj').fill('owsiank')
     expect(a2.locator('main')).to_contain_text('Owsianka z bananem i masłem orzechowym')

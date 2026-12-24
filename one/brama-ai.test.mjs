@@ -5,7 +5,7 @@ import {cpSync,mkdtempSync,readFileSync,readdirSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
-import {bramaAI,uprawnieniaZGenesis,CELE,ZAKAZANE_POLA} from './brama-ai.mjs'
+import {bramaAI,poczatekZGenesis,uprawnieniaZGenesis,CELE,ZAKAZANE_POLA} from './brama-ai.mjs'
 import {zgodyAI,tekstyAI} from './convergence/zgody-ai.mjs'
 import {zgodyZdrowotne} from './convergence/zdrowie.mjs'
 import {dokumenty} from './convergence/dokumenty.mjs'
@@ -370,3 +370,39 @@ test('kontrakt dla pozostałych agentów istnieje i mówi to samo co kod',()=>{
     assert.ok(k.includes('`'+powod+'`'),'kontrakt nie wymienia odmowy: '+powod)
   assert.match(k,/dlaSesji/)
 })
+
+// Operation Genesis, Consent Lifecycle: zasady okresu zakresu obowiązują także model.
+test('okres zakresu: model nie dostaje od trenera danych zdrowotnych sprzed nadania zakresu, a zawodnik we własnej sprawie dostaje swoje',async()=>{
+  const T=Date.parse('2026-12-20T10:00:00Z'),model=atrapa()
+  const brama=od=>bramaAI({uprawnienia:()=>true,poczatek:()=>od,dostawcy:{atrapa:model}})
+  const wynik=async(b,o)=>{try{await b.wywolaj(q(o));return 'ok'}catch(e){return e.powod}}
+  const odczucia=(dzien,kto=PIOTR)=>({kto,cel:'analiza-treningu-z-odczuciami',dane:[bieg({dzien,feel:'bad',notatka:'Ciężko'}),bieg({dzien:'2026-12-23',feel:'good',notatka:'Lekko'})]})
+  // Pierwsze nadanie: dzień zgody jest już nowy, wcześniejszy nie.
+  assert.deepEqual([await wynik(brama(T-.5),odczucia('2026-12-19')),await wynik(brama(T-.5),odczucia('2026-12-20'))],['dane-sprzed-zgody','ok'])
+  // Ponowne nadanie po cofnięciu: także dzień zgody jest zakryty.
+  assert.deepEqual([await wynik(brama(T),odczucia('2026-12-20')),await wynik(brama(T),odczucia('2026-12-21'))],['dane-sprzed-zgody','ok'])
+  // Jeden dawny rekord zatrzymuje całość: model nie dostał niczego z odrzuconych wywołań.
+  assert.equal(model.dostala.length,2)
+  assert.ok(model.dostala.every(z=>z.rekordy.every(r=>r.dzien>='2026-12-20')))
+  // Zawodnik pyta o własne dane: jego historia jest jego.
+  assert.equal(await wynik(brama(T),odczucia('2026-01-05',ANIA)),'ok')
+  // Cel bez danych o zdrowiu idzie za zgodą na treningi, którą pilnuje moduł czytający dziennik. Granica zakresu zdrowotnego go nie dotyczy.
+  assert.equal(await wynik(brama(T),{kto:PIOTR,cel:'raport-trenera',dane:[bieg({dzien:'2026-01-05'})]}),'ok')
+  // Początek, którego nie da się policzyć, zamyka bramę.
+  assert.equal(await wynik(brama(NaN),odczucia('2026-12-23')),'brak-zgody')
+})
+
+test('okres zakresu z Genesis: brama liczy początek tą samą funkcją co One',async t=>{
+  const x=await swiat(t,{zakresy:['plan','treningi'],srodowisko:{beta:'Zamknięta Beta'}}),poczatek=poczatekZGenesis(x.g),o={konto:'piotr',org:'bm',podmiot:'ania',kategoria:'odczucia'}
+  assert.equal(poczatek(o),0,'bez zakresu nie ma okresu')
+  x.czas(Date.now()+60000)
+  const pierwsze=Date.now()
+  x.g.udzielZgody('ania',{org:'bm',odbiorca:'piotr',zakresy:['odczucia'],tekst:'proba-zgody'})
+  assert.equal(poczatek(o),pierwsze-.5,'pierwsze nadanie')
+  x.g.cofnijZgody('ania',{org:'bm',odbiorca:'piotr',zakresy:['odczucia']})
+  x.czas(Date.now()+60000)
+  x.g.udzielZgody('ania',{org:'bm',odbiorca:'piotr',zakresy:['odczucia'],tekst:'proba-zgody'})
+  assert.equal(poczatek(o),Date.now(),'ponowne nadanie')
+  assert.equal(poczatek({...o,kategoria:'tetno'}),0,'inny zakres bez zmian')
+})
+

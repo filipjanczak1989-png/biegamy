@@ -389,9 +389,11 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu,wycofajImport,wlasnyFit){
       for(const [i,w] of przypisz(lapy,bloki,mapa).entries()){
         if(format==='gpx')w.typ='segment GPX'
         else if(w.kadencja!=null)Object.assign(w,{sport:'bieg',jednostkaKadencji:'cykle/min'})
-        if(!prawa.tetno||trener&&!(Date.UTC(1989,11,31)+w.start*1000>odTetna))w.tetno=null
+        // Liczy się chwila zapisu okrążenia w One, nie dzień biegu: bieg sprzed zgody zaimportowany po niej jest nową daną.
+        const wiersz=historia[partia.pierwszy-1+i]
+        if(!prawa.tetno||trener&&!(wiersz.czas>odTetna))w.tetno=null
         if(trener)delete w.start
-        Object.assign(historia[partia.pierwszy-1+i],w,{partia:partia.pierwszy})
+        Object.assign(wiersz,w,{partia:partia.pierwszy})
       }
     }
     for(const w of historia.slice((importy.at(-1)?.pierwszy??1)-1))stan.set(w.etap+'/'+w.raz,ocen(w,bloki))

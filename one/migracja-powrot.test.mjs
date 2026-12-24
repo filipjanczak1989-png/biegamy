@@ -146,6 +146,13 @@ test('powrót: stara baza dostaje wszystko, co powstało w One, dokładnie raz, 
     assert.deepEqual([ocena,znacznik],[null,undefined])
   },'trener')
   o.g.udzielZgody(ala,{org:'biegamy',odbiorca:trener,zakresy:['odczucia'],tekst:'proba-zgody'})
+  // Zakres obejmuje nowe dane. Ocenę sprzed zgody zawodniczka pokazuje świadomie, zapisując ją jeszcze raz.
+  await sesja(o,trener,async id=>assert.equal(podBiegiem(id).ocena,null,'pierwsze nadanie zakresu odsłoniło ocenę sprzed zgody'),'trener')
+  await sesja(o,ala,async id=>{
+    const ocena=(wersja,dlaTrenera)=>o.uslugi.rozmowy.ocenaTreningu(o.p,id,{dostawca:'intervals',id:'i8800001',feel:'good',comment:TAJNE+' samopoczucie',wersja,dlaTrenera})
+    ocena(1,false)
+    ocena(2,true)
+  })
   await sesja(o,trener,async id=>{
     const w=o.uslugi.terminy.czytaj(o.p,id,ala),[pierwszy,drugi]=w.plan
     let wersja=o.uslugi.terminy.zapisz(o.p,id,{cel:ala,data:'2027-01-12',id:null,metry:15000,typ:'Długi bieg',wersja:w.wersja}).wersja

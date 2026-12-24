@@ -8,7 +8,7 @@ Przekazanie z 24.12.2026. **Wszystko w tym pakiecie jest projektem. Nic nie jest
 |---|---|---|---|
 | 1 | `one/dokumenty/ZGODY-ZDROWIE.md` | Zgody na dane o zdrowiu, które obowiązują dziś: tętno, odczucia, żywienie | obowiązuje, bez zmian |
 | 2 | `one/convergence/PROJEKT-ZGODY-FAZA2.md` | Nowe brzmienia: część wspólna, odczucia, żywienie, nowa kategoria Regeneracja | projekt |
-| 2a | `one/convergence/PROJEKT-ZGODY-BOL.md` | Zgoda „Ból i dyskomfort” z pytaniami do prawnika (Klaudiusz III) | projekt |
+| 2a | `one/convergence/PROJEKT-ZGODY-BOL.md` | Zgoda „Ból i dyskomfort” z pytaniami do prawnika. Jeden ujednolicony projekt z dwóch wersji | projekt |
 | 2b | `one/convergence/CYKL-ZGODY.md` | Jak działa cofnięcie i ponowne nadanie zakresu trenerowi. Tło do zdania polityki „Ponowna zgoda nie odsłania tego, co było przed jej cofnięciem” | opis techniczny |
 | 3 | `one/convergence/PROJEKT-ZGODY-AI.md` | Siedem zgód na przekazanie danych modelowi AI, po jednej na cel | projekt, z miejscami do uzupełnienia |
 | 4 | `one/convergence/DO-KONSULTACJI-PRAWNEJ.md` | Pytania do prawnika w ośmiu rozdziałach, ze stanem faktycznym przy każdym | lista pytań |

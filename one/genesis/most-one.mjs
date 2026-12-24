@@ -33,6 +33,23 @@ const nowyProfil=({cel=null,tempo=null}={})=>({plan:Array(7).fill('Odpoczynek'),
 // numer(org,konto) przydziela trwały numer profilu po stronie One. Bez niego obsługiwane są
 // tylko profile próbne o stałych numerach.
 // przyklady(org): czy organizacja spoza wzorca pracowała na jego grafiku. Dziennik takich wizyt odtworzy się tylko z tymi samymi zajęciami.
+// Początek bieżącego okresu każdego zakresu zdrowotnego i zgody na treningi, liczony z historii decyzji zawodnika w Genesis.
+// One pokazuje trenerowi tylko dane zdrowotne zapisane od tej chwili. Jedna reguła dla wszystkich zakresów:
+//   pierwsze nadanie zakresu obejmuje dane nowe, nie wcześniejszą historię;
+//   ponowne nadanie po cofnięciu nie odsłania niczego sprzed cofnięcia;
+//   kolejny trener nie dziedziczy danych z czasu poprzedniego.
+// Wcześniejszą rzecz zawodnik pokazuje świadomie, zapisując ją ponownie w bieżącym okresie.
+// Połówka milisekundy rozróżnia dwa przypadki tej samej chwili: przy pierwszym nadaniu dane zapisane w milisekundzie zgody są już
+// „nowe”, przy ponownym nadaniu jeszcze „dawne”, bo mogły powstać przed cofnięciem. Liczba całkowita znaczy więc: granica ostra.
+// wszystkie: g.zgody(SYSTEM,{org,zawodnik}). Z tej samej funkcji korzysta brama AI, żeby model nie dostał więcej niż trener.
+export function poczatkiZakresow(wszystkie,trener){
+  const decyzje=wszystkie.filter(z=>z.odbiorca===trener),chwila=o=>o.wersja>1?o.czas:o.czas-.5
+  const odTrenera=wszystkie.some(z=>z.odbiorca!==trener)&&decyzje.length?decyzje.reduce((m,z)=>z.czas<m.czas?z:m).czas-.5:0
+  return Object.fromEntries([...ZDROWIE,'treningi'].map(z=>{
+    const o=decyzje.filter(x=>x.zakres===z).at(-1)
+    return [z,o?.stan!=='udzielona'?0:z==='treningi'?(o.wersja>1?o.czas:odTrenera):chwila(o)]
+  }))
+}
 export function daneOne(g,wzorzec,{numer=null,pakiet='plus',przyklady=()=>false}={}){
   wymagaj(wzorzec&&Array.isArray(wzorzec.organizacje)&&Array.isArray(wzorzec.konta)&&wzorzec.katalog)
   // Pakiet należy do One: stała nazwa albo funkcja org -> pakiet dostarczona przez One.
@@ -71,17 +88,7 @@ export function daneOne(g,wzorzec,{numer=null,pakiet='plus',przyklady=()=>false}
       // Każde udzielenie i cofnięcie daje nowy numer, więc ponowna zgoda nie odsłania starych danych.
       const wszystkieDecyzje=g.zgody(SYSTEM,{org:id,zawodnik:a.id}),decyzje=wszystkieDecyzje.filter(z=>z.odbiorca===a.trener)
       a.okresy=Object.fromEntries(ZAKRESY_TRENERSKIE.map(z=>[z,decyzje.filter(x=>x.zakres===z).at(-1)?.wersja??0]))
-      // Zakresy zdrowotne i zgoda na treningi: chwila, od której trwa bieżący okres. One pokazuje trenerowi tylko dane zdrowotne zapisane
-      // po tej chwili, więc ponowne nadanie zakresu nie odsłania niczego sprzed cofnięcia, a nowy trener nie dziedziczy danych z czasu
-      // poprzedniego. Zero znaczy: pierwsza, nieprzerwana zgoda dla pierwszego trenera tej osoby, czyli wszystko z okresu zgody na treningi.
-      // Jedna reguła dla wszystkich zakresów, liczona tutaj, z historii decyzji w Genesis.
-      // U kolejnego trenera granicą jest jego pierwsza zgoda od tej osoby, a nie każde nadanie z osobna: notatka zaznaczona „dla trenera”
-      // już za jego czasów staje się widoczna, gdy zawodnik pierwszy raz da mu zakres odczuć, tak jak zapowiada ekran.
-      const odTrenera=wszystkieDecyzje.some(z=>z.odbiorca!==a.trener)?Math.min(...decyzje.map(z=>z.czas)):0
-      a.poczatki=Object.fromEntries([...ZDROWIE,'treningi'].map(z=>{
-        const o=decyzje.filter(x=>x.zakres===z).at(-1)
-        return [z,o?.stan==='udzielona'?(o.wersja>1?o.czas:odTrenera):0]
-      }))
+      a.poczatki=poczatkiZakresow(wszystkieDecyzje,a.trener)
       o.klienci.find(k=>k.id===a.id).nazwa=a.nazwa
       if(numer)wynik.zakresy.push([id+'/'+a.id,numer(id,a.id)])
     }

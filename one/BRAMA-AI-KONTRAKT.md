@@ -61,6 +61,15 @@ Wszystko naraz, sprawdzane przed każdym wywołaniem i drugi raz po odpowiedzi m
 
 Zgody na AI żyją w Genesis, w tym samym mechanizmie co zgody o zdrowiu: decyduje wyłącznie osoba, osobno dla każdej zgody, wersja to skrót tekstu, zmiana tekstu wymaga ponownego potwierdzenia, cofnięcie działa od razu, historia leży w dzienniku. Moduł nie pyta o zgodę sam i nie trzyma własnej kopii decyzji.
 
+## Okres zakresu: model nie dostaje więcej niż trener
+
+Zakres zdrowotny, który zawodnik daje trenerowi, obejmuje dane zapisane od chwili nadania. Pierwsze nadanie nie odsłania wcześniejszej historii, ponowne nadanie nie odsłania danych sprzed cofnięcia (`convergence/CYKL-ZGODY.md`). To samo dotyczy każdego wywołania modelu przez trenera:
+
+- Moduł bierze dane dla trenera tą samą drogą, którą trener je czyta (te same polecenia, po `poczatekZakresu`). Nie sięga do tabel obok tej drogi.
+- Brama dostaje `poczatek` (`poczatekZGenesis(g)`) i odrzuca całe wywołanie trenera, jeśli w celu ze zdrowiem jest rekord sprzed dnia nadania zakresu: `dane-sprzed-zgody`, 403. Brama zna tylko dzień rekordu, więc to druga linia, nie pierwsza.
+- Wyniki modelu zapisane w tabeli modułu podlegają tej samej regule przy odczycie przez trenera: analiza policzona z danych, do których trener stracił dostęp, nie może do niego wrócić po ponownym nadaniu zakresu.
+- Zawodnik we własnej sprawie dostaje całą swoją historię.
+
 ## Co dostaje model
 
 Zamrożony obiekt i nic więcej:
@@ -99,6 +108,7 @@ Każda odmowa to błąd z polami `kod` i `powod`. Moduł pokazuje człowiekowi z
 | `zle-pytanie` | 400 | Pytanie w celu, który go nie przewiduje, puste, za długie albo ze znakami sterującymi |
 | `brak-zgody` | 403 | Któryś z warunków z rozdziału wyżej nie jest spełniony. Brama nie mówi który |
 | `cudze-dane` | 403 | W danych jest rekord innej osoby |
+| `dane-sprzed-zgody` | 403 | Trener przekazuje rekord zdrowotny sprzed dnia, w którym dostał zakres |
 | `zly-rekord`, `zly-ksztalt` | 400 | Rekord nie jest obiektem albo dozwolone pole ma niedozwoloną wartość |
 | `limit` | 429 | Za dużo wywołań tej osoby w tym celu |
 | `blad-dostawcy` | 502 | Dostawca rzucił błąd. Jego treść nie wychodzi |
