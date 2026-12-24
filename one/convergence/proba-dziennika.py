@@ -156,7 +156,7 @@ def prawda_na_ekranie(tr, a):
         klik(a, 'Wróć do tygodnia')
     a.get_by_role('link', name='Co działa w Becie, a czego jeszcze nie ma').click()
     expect(a.locator('h1')).to_have_text('Co działa w Becie, a czego jeszcze nie ma')
-    expect(a.locator('main')).to_contain_text('Powiadomienia na telefon. One nie wysyła powiadomień.')
+    expect(a.locator('main')).to_contain_text('Powiadomienia na telefon. One ich nie wysyła.')
     foto(a, 'ograniczenia')
     a.get_by_role('link', name='Wróć do BiegaMy One').click()
     a.locator('.konta button').filter(has_text='Zawodnik 02').click()
@@ -608,7 +608,7 @@ def zawody(tr, a):
     expect(tr.locator('[data-zawody-nazwa="Bieg Miejski"]')).to_contain_text('(10 km, zapisany)')
     foto(tr, 'zawody-trener')
     # Dwa minione starty z wynikiem dają historię, rekord i porównanie.
-    for nazwa, dni, wynik in (('Dycha Wiosenna', 200, '47:30'), ('Dycha Jesienna', 40, '45:50')):
+    for nazwa, dni, wynik in (('Dycha Wiosenna', 200, '47:00'), ('Dycha Jesienna', 40, '45:20')):
         d = a.locator('details').filter(has=a.locator('summary', has_text='Dodaj start')).first
         d.locator('summary').click()
         d.get_by_label('Nazwa zawodów').fill(nazwa)
@@ -622,7 +622,7 @@ def zawody(tr, a):
         s.get_by_role('button', name='Zapisz stan startu').click()
         gotowe(a)
     st = a.locator('[data-statystyki]')
-    expect(st.locator('[data-rekordy-zyciowe]')).to_contain_text('10 km · 45:50')
+    expect(st.locator('[data-rekordy-zyciowe]')).to_contain_text('10 km · 45:20')
     expect(st.locator('[data-dystans-startow="10000"]')).to_contain_text('−1:40 do poprzedniego')
     st.locator('summary', has_text='Porównaj dwa starty').click()
     st.get_by_role('button', name='Porównaj', exact=True).click()
