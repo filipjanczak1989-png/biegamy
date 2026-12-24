@@ -103,7 +103,7 @@ const lista=[
   ['plan-dawny.mjs',"n==='regeneracja'&&!metry?undefined:BIEG.get(n)","BIEG.get(n)",Z],
   ['plan-dawny.mjs',"bieg&&Z_NAZWA.includes(n)&&nazwa","false",Z],
   ['plan-dawny.mjs',"  if(!wolny&&!minuty&&!(bieg&&metry))return {powod:'bez-miary'}\n","",Z],
-  ['plan-dawny.mjs',"czysty(t.description),rozpiska(t.steps)]","czysty(t.description)]",O],
+  ['plan-dawny.mjs',"czysty(t.description),(!odcinki||nazwyMowiaWiecej(t.steps))&&rozpiska(t.steps)]","czysty(t.description)]",O],
   ['plan-dawny.mjs',"bieg&&metry&&minuty&&'Czas: '+minuty+' min',","",Z],
   ['plan-dawny.mjs',"krotki(t.pace)&&'Tempo: '+krotki(t.pace),","",Z],
   ['plan-dawny.mjs',"+RESZTA,ogon]",",ogon]",Z],

@@ -135,14 +135,20 @@ test('powrót: stara baza dostaje wszystko, co powstało w One, dokładnie raz, 
   await sesja(o,celina,async(id,rew,her)=>her({typ:'post',tresc:TAJNE+' z prywatnego profilu',widok:'publiczny',klucz:kl()}))
   await sesja(o,bartek,async(id,rew,her)=>her({typ:'profil',nazwa:'Bartek',widok:'prywatny',klucz:kl()}))
   o.g.rozlaczZTrenerem(bartek,{org:'biegamy',zawodnik:bartek,trener,powod:'koniec współpracy'})
+  // Przeniesiona zgoda to plan i treningi. Oceny pod treningiem trener nie widzi, dopóki zawodniczka sama nie włączy odczuć.
+  const podBiegiem=id=>o.uslugi.rozmowy.treningi(o.p,id,{cel:ala,dostawca:'intervals',id:'i8800001'}).wpisy[0]
+  await sesja(o,trener,async id=>{
+    const {ocena,znacznik}=podBiegiem(id)
+    assert.deepEqual([ocena,znacznik],[null,undefined])
+  },'trener')
+  o.g.udzielZgody(ala,{org:'biegamy',odbiorca:trener,zakresy:['odczucia'],tekst:'proba-zgody'})
   await sesja(o,trener,async id=>{
     const w=o.uslugi.terminy.czytaj(o.p,id,ala),[pierwszy,drugi]=w.plan
     let wersja=o.uslugi.terminy.zapisz(o.p,id,{cel:ala,data:'2027-01-12',id:null,metry:15000,typ:'Długi bieg',wersja:w.wersja}).wersja
     wersja=o.uslugi.terminy.zapisz(o.p,id,{cel:ala,data:'2027-01-13',id:null,metry:7000,typ:'Podbiegi',wersja}).wersja
     wersja=o.uslugi.terminy.zapisz(o.p,id,{cel:ala,data:'2026-12-25',id:pierwszy.id,metry:9900,typ:pierwszy.typ,wersja}).wersja
     o.uslugi.terminy.decyzjaBiegu(o.p,id,{cel:ala,id:drugi.id,decyzja:'odwołano',wersja})
-    const bieg=o.uslugi.rozmowy.treningi(o.p,id,{cel:ala,dostawca:'intervals',id:'i8800001'}).wpisy[0]
-    o.uslugi.rozmowy.odpowiedzTreningu(o.p,id,{cel:ala,dostawca:'intervals',id:'i8800001',znacznik:bieg.znacznik,tekst:TAJNE+' odpowiedź'})
+    o.uslugi.rozmowy.odpowiedzTreningu(o.p,id,{cel:ala,dostawca:'intervals',id:'i8800001',znacznik:podBiegiem(id).znacznik,tekst:TAJNE+' odpowiedź'})
     o.uslugi.trener.zapiszNotatke(o.p,id,{cel:ala,id:'3'.repeat(32),wersja:0,dzien:'2026-12-23',tekst:TAJNE+' notatka trenera'})
     o.uslugi.trener.zapiszBlok(o.p,id,{cel:ala,id:'4'.repeat(32),wersja:0,nazwa:'Baza',rodzaj:'Baza',od:'2027-01-11',do:'2027-02-07',metryTygodnia:null})
     for(const [nr,aktywny] of [['5',true],['6',false]]){const w=o.uslugi.trener.nowySzkic(o.p,id,{id:nr.repeat(32),nazwa:'Szkic '+nr});if(!aktywny)o.uslugi.trener.usunSzkic(o.p,id,{id:w.id,wersja:w.wersja,aktywny})}
