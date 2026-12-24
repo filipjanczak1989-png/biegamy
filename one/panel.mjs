@@ -242,7 +242,7 @@ async function api(typ,q){
   if(!r.ok)throw Object.assign(Error(String(r.status)),r.status===409?await r.json().catch(()=>({})):{})
   const dane=await r.json()
   // Podczas pobierania danych inna karta mogła wycofać zgodę.
-  if(['rozmowy','rozmowa','zdjecieRozmowy','zgloszoneWiadomosci','ustawieniaPowiadomien','telefon','mojePlany','podgladPlanu','mojeStarty','kalendarzZawodow','planPosilkow','listaZakupow','statystykiStartow','porownajStarty','zywienie','analiza','raportOkresu','regeneracja','warsztat','podgladWdrozenia','wdrozenia','panelTrenera','notatkiTrenera','blokiPlanu','treningi','tydzienPlanu','raportTreningow','podgladFit','rozstrzygnijFit','porownaj','medale','seria','wpisyGrupy','probaAkcji','wyzwania','dzien','heritage','rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','generator','etykietaPorcji','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
+  if(['rozmowy','rozmowa','zdjecieRozmowy','zgloszoneWiadomosci','ustawieniaPowiadomien','telefon','mojePlany','podgladPlanu','mojeStarty','kalendarzZawodow','planPosilkow','listaZakupow','statystykiStartow','porownajStarty','zywienie','analiza','raportOkresu','regeneracja','warsztat','podgladWdrozenia','wdrozenia','panelTrenera','porannyBrief','notatkiTrenera','blokiPlanu','treningi','tydzienPlanu','raportTreningow','podgladFit','rozstrzygnijFit','porownaj','medale','seria','wpisyGrupy','probaAkcji','wyzwania','dzien','heritage','rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','generator','etykietaPorcji','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
     const aktualny=()=>start.sesja===sesja&&start.generacja===generacja&&start.rewizja===rewizja
     if(!aktualny())throw Error('409')
     const k=await api('kontekst')
@@ -499,13 +499,22 @@ async function trener(){
   const {osoby,biblioteka,dni,profil:a,liczba,stron,raport}=wynik
   if(!lokalny&&document.documentElement.hasAttribute('data-heritage')){
     const praca=el(root,'div','','wiersz')
-    przycisk(praca,'Zespół',()=>sekcja('Zespół'),'glowny')
+    przycisk(praca,'Poranny przegląd',()=>sekcja('Poranny przegląd'),'glowny')
+    przycisk(praca,'Zespół',()=>sekcja('Zespół'))
     przycisk(praca,'Warsztat planów',()=>sekcja('Warsztat planów'))
     if(beta){
       const {nowe}=await api('rozmowy',{})
       przycisk(praca,'Rozmowy',()=>sekcja('Rozmowy'))
       przycisk(praca,'Zawody',()=>sekcja('Zawody'))
       if(nowe)el(root,'p','Nowe wiadomości od podopiecznych · '+nowe,'uwaga')
+    }
+    const skrot=el(root,'p','','uwaga')
+    skrot.dataset.przeglad='skrót'
+    // Przegląd jest dodatkiem do planowania. Gdy się nie wczyta, ekran działa dalej, a odmowa dostępu zamyka go jak każda inna.
+    try{skrot.textContent=(await import('./widok-trenera.mjs')).skrotBriefu(await api('porannyBrief',{}))}
+    catch(e){
+      if(['401','403','409'].includes(e.message))throw e
+      skrot.textContent='Nie udało się przygotować porannego przeglądu. Otwórz go przyciskiem powyżej.'
     }
   }
   strona=wynik.strona

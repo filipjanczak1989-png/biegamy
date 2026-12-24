@@ -7,9 +7,16 @@ import {kluczDnia,wybierzPlanDoDomkniecia,wiarygodneWykonanie} from '../supabase
 function wymagaj(ok,kod=503){
   if(!ok)throw Object.assign(Error('Nie można potwierdzić wykonania planu.'),{kod})
 }
+// Dzień chwili nigdy się nie zmienia, a formatowanie w strefie kosztuje najwięcej z całego zestawienia.
+const dniUtc=new Map()
 function dzien(utc){
-  wymagaj(Number.isSafeInteger(utc)&&Number.isFinite(new Date(utc).getTime()))
-  return kluczDnia(new Date(utc).toISOString())
+  let d=dniUtc.get(utc)
+  if(d===undefined){
+    wymagaj(Number.isSafeInteger(utc)&&Number.isFinite(new Date(utc).getTime()))
+    if(dniUtc.size>=50000)dniUtc.clear()
+    dniUtc.set(utc,d=kluczDnia(new Date(utc).toISOString()))
+  }
+  return d
 }
 export function zestaw(plany,wpisy){
   const dni=new Map()

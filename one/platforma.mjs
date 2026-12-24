@@ -545,11 +545,12 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
         lista.push(z)
       }
       let widoczne=0
+      const odbiorca=idSesjiImportu&&grupy.size?odbiorcaOceny(idSesjiImportu,a.id):null
       for(const lista of grupy.values()){
         // "typ" zdarzenia opisuje rewizję (import, korekta FIT), nie rodzaj treningu. Zostaje w historii.
         // Na aktywnym wpisie konsument czytałby go jako rodzaj biegu, jak pojedynki Heritage.
         const {id,dostawca,zrodlo,dzien,aktywny,typ:rewizja,...reszta}=lista.at(-1)
-        if(idSesjiImportu&&lista.some(z=>z.odbiorca!==odbiorcaOceny(idSesjiImportu,a.id)))continue
+        if(idSesjiImportu&&lista.some(z=>z.odbiorca!==odbiorca))continue
         widoczne+=lista.length
         // Każda rewizja One niesie czas, ruch i nazwę. Bramka FIT i adapter telefonu zapisują pierwszą
         // rewizję bez nazwy, więc projekcja uzupełnia ją pustą. Zapis w dzienniku pozostaje bez zmian.
@@ -1030,6 +1031,22 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     const trener=poOsobie.get(s.org)?.get(s.konto)?.trener
     if(trener)odswiezRelacje(s.org,trener,undefined)
   }
+  // Lista zespołu bez profili: kto dał temu trenerowi choć jeden zakres i ile przypisanych osób nie dało żadnego. Bez zgody nie podajemy nazwy.
+  function podopieczni(id){
+    const s=sesje.get(id),{o}=dostep(s)
+    wymagaj(s.rola==='trener')
+    const moi=o.osoby.filter(a=>a.trener===s.konto)
+    return {osoby:moi.filter(a=>a.zgoda).map(({id,nazwa})=>({id,nazwa})),bezZgody:moi.filter(a=>!a.zgoda).length}
+  }
+  // Co spoza bazy klubu zmienia dziennik i serie osoby: próbny import oraz ukończona mobilność. Znacznik dla pamięci wyników panelu.
+  function sladDziennika(id,konto){
+    const s=sesje.get(id)
+    wymagaj(s?.rola==='trener'&&rozmowa(id,konto)===s.konto,403)
+    const o=znajdz(poOrganizacji,s.org),zakres=zakresy.get(o.id+'/'+konto)
+    wymagaj(zakres)
+    const {nr,decyzja}=importy.stan(zakres),{tydzien,serie}=trening.stan(zakres,zKalendarza(o,znajdz(poOsobie.get(o.id),konto)),zegar())
+    return JSON.stringify([nr,decyzja,tydzien,serie])
+  }
   // Nazwę zwracamy tylko aktualnemu trenerowi po sprawdzeniu relacji.
   function nazwaPodopiecznego(id,konto){
     const s=sesje.get(id)
@@ -1181,5 +1198,5 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     if(i>=0)konta.splice(i,1)
     poKoncie.delete(konto)
   }
-  return {okresPlanu,zakresyRaportu,przedluz,zapomnij,przyjmij,wynikiPojedynku,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,celeTygodni,rozmowa}
+  return {podopieczni,sladDziennika,okresPlanu,zakresyRaportu,przedluz,zapomnij,przyjmij,wynikiPojedynku,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,celeTygodni,rozmowa}
 }

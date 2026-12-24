@@ -109,13 +109,14 @@ export function planZawodnika(db,{terminy,rozmowy}){
 
   // Zestawienie jednego okresu: ile czego, z podziałem na rodzaje. Grup nie sumujemy ze sobą.
   function zestaw(wpisy,jednostki){
+    const t=dzis()
     const grupy=Object.fromEntries(Object.keys(GRUPY).map(g=>{
       const w=wpisy.filter(x=>x.grupa===g),rodzaje=new Map()
       for(const x of w){const n=x.rodzaj??null;rodzaje.set(n,[...(rodzaje.get(n)??[]),x])}
       const licz=l=>({ile:l.length,czas:suma(l,x=>x.czas),metry:suma(l,x=>x.metry),bezDystansu:l.filter(x=>x.metry==null).length})
       const p=jednostki.filter(x=>x.stan!=='odpoczynek'&&grupaPlanu(x.typ)===g)
       const plan=l=>({jednostek:l.length,metry:suma(l,x=>x.cel.metry),sekundy:suma(l,x=>x.cel.sekundy)})
-      return [g,{...licz(w),plan:plan(p),doDzis:plan(p.filter(x=>x.data<=dzis())),rodzaje:[...rodzaje].map(([rodzaj,l])=>({rodzaj,...licz(l)})).sort((a,b)=>b.czas-a.czas)}]
+      return [g,{...licz(w),plan:plan(p),doDzis:plan(p.filter(x=>x.data<=t)),rodzaje:[...rodzaje].map(([rodzaj,l])=>({rodzaj,...licz(l)})).sort((a,b)=>b.czas-a.czas)}]
     }))
     const j=jednostki.filter(x=>x.stan!=='odpoczynek'),stan=n=>j.filter(x=>x.stan===n),wyk=stan('wykonany')
     // Plan i wykonanie porównujemy tylko na jednostkach z tą samą miarą po obu stronach.

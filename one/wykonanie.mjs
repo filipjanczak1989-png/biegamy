@@ -6,7 +6,17 @@ import {wiarygodneWykonanie} from '../supabase/functions/_shared/domknij-plan.mj
 // Czysta projekcja planu i dziennika. Nic nie zapisuje i niczego nie zgaduje: przy dwóch możliwościach pyta zawodnika.
 export const para=w=>w.dostawca+'/'+w.id
 export const DNI_WYBORU=7
-const odleglosc=(a,b)=>Math.abs(Date.parse(a)-Date.parse(b))/86400000
+// Te same daty wracają setki razy przy każdej jednostce planu.
+const chwile=new Map()
+function chwila(d){
+  let n=chwile.get(d)
+  if(n===undefined){
+    if(chwile.size>=20000)chwile.clear()
+    chwile.set(d,n=Date.parse(d))
+  }
+  return n
+}
+const odleglosc=(a,b)=>Math.abs(chwila(a)-chwila(b))/86400000
 export const pozabiegowa=j=>POZABIEGOWE.includes(j.typ)
 // Czy wpis z dziennika może być wykonaniem tej jednostki, niezależnie od dnia i dystansu.
 export function moze(j,w){
