@@ -218,6 +218,78 @@ def pelny_dziennik(tr, a):
     klik(a, 'Dziennik treningów')
     expect(sila).to_contain_text('Super, zostajemy przy tym ciężarze.')
 
+def plan_i_wykonanie(tr, a):
+    klik(a, 'Wróć do tygodnia')
+    klik(a, 'Plan i wykonanie')
+    glowny = a.locator('main')
+    dzien = lambda p, d: p.locator('[data-dzien="' + d.isoformat() + '"]')
+    def dodaj(typ, minuty=None, km=None):
+        nowy = a.locator('details').filter(has_text='Zaplanuj własny trening').last
+        nowy.locator('summary').first.click()
+        nowy.get_by_label('Dzień', exact=True).fill(dzis.isoformat())
+        nowy.get_by_label('Rodzaj treningu').select_option(typ)
+        nowy.get_by_label('Czas w minutach' if minuty else 'Dystans w km').fill(minuty or km)
+        nowy.get_by_role('button', name='Dodaj do planu').click()
+        gotowe(a)
+    # Rower jest już w dzienniku, więc plan rozlicza się sam. Pływanie zapisuje się z planu do dziennika.
+    dodaj('Rower', minuty='60')
+    rower = dzien(a, dzis).locator('[data-jednostka]').filter(has_text='Rower · 60 min')
+    expect(rower).to_contain_text('Wykonany · 31,2 km · 1:15:00 (125% czasu) · rozpoznany po dniu i rodzaju')
+    dodaj('Pływanie', minuty='30')
+    basen = dzien(a, dzis).locator('[data-jednostka]').filter(has_text='Pływanie · 30 min')
+    expect(basen).to_contain_text('Zaplanowany')
+    basen.get_by_text('Zrobione, zapisz w dzienniku', exact=True).click()
+    basen.get_by_label('Faktyczny czas (minuty)').fill('35')
+    basen.get_by_role('button', name='Zapisz wykonanie').click()
+    gotowe(a)
+    expect(basen).to_contain_text('Wykonany · 35:00')
+    expect(basen).to_contain_text('wskazany przez zawodnika')
+    dodaj('Bieg ciągły', km='8')
+    tempo = dzien(a, dzis).locator('[data-jednostka]').filter(has_text='Bieg ciągły · 8 km')
+    # Bieg jest z wczoraj, więc łączy go dopiero zawodnik. Jeśli wczoraj stał bieg w planie, najpierw go zwalnia.
+    zajety = dzien(a, dzis - timedelta(days=1)).get_by_role('button', name='To nie był ten trening')
+    if zajety.count():
+        zajety.click()
+        gotowe(a)
+    expect(tempo).to_contain_text('Zaplanowany')
+    tempo.get_by_text('Wskaż wykonanie w dzienniku · 1', exact=True).click()
+    tempo.get_by_role('button', name='To jest ten trening').click()
+    gotowe(a)
+    expect(tempo).to_contain_text('Wykonany · 8,4 km (105% dystansu)')
+    rower.get_by_role('button', name='To nie był ten trening').click()
+    gotowe(a)
+    expect(rower).to_contain_text('Niewykonany')
+    rower.get_by_role('button', name='Cofnij moją decyzję').click()
+    gotowe(a)
+    expect(rower).to_contain_text('Wykonany · 31,2 km')
+    foto(a, 'plan-i-wykonanie-zawodnik')
+    # Trening trenera zmienia dzień, a trener widzi skąd.
+    nr = 5 if dzis.weekday() != 5 else 6
+    stary, nowy = start + timedelta(days=nr), start + timedelta(days=nr + 7)
+    od_trenera = dzien(a, stary).locator('[data-jednostka]').filter(has_text='Wskazówka ' + str(nr))
+    od_trenera.get_by_text('Przesuń na inny dzień', exact=True).click()
+    od_trenera.get_by_label('Nowy dzień').fill(nowy.isoformat())
+    od_trenera.get_by_role('button', name='Przesuń trening').click()
+    gotowe(a)
+    expect(dzien(a, stary)).not_to_contain_text('Wskazówka')
+    klik(a, 'Następny tydzień')
+    expect(dzien(a, nowy)).to_contain_text('Przesunięto z dnia')
+    raport = a.locator('[data-raport]')
+    for t in ('Rower · 1', 'Siła · 1', 'Pozostałe · 1', 'wykonane · '):
+        expect(raport).to_contain_text(t)
+    a.get_by_label('Okres raportu').select_option('miesiac')
+    klik(a, 'Pokaż raport')
+    expect(raport).to_contain_text('Tydzień po tygodniu')
+    foto(a, 'raport-zawodnik')
+    klik(tr, 'Wróć do planowania')
+    klik(tr, 'Plan i wykonanie')
+    expect(dzien(tr, dzis).locator('[data-jednostka]').filter(has_text='Rower · 60 min')).to_contain_text('Własny trening zawodnika · Wykonany')
+    for nazwa in ('Przesuń trening', 'Zapisz wykonanie', 'Dodaj do planu', 'Usuń z planu'):
+        expect(tr.get_by_role('button', name=nazwa)).to_have_count(0)
+    klik(tr, 'Następny tydzień')
+    expect(dzien(tr, nowy)).to_contain_text('Zawodnik przesunął z dnia')
+    foto(tr, 'plan-i-wykonanie-trener')
+
 with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta', '--bez-plikow'], cwd=Path(__file__).parent, stdin=PIPE, stdout=PIPE, text=True) as server:
     try:
         url = server.stdout.readline().strip()
@@ -230,7 +302,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta', '--bez-plikow
             try:
                 dzis = date.fromisoformat(tr.evaluate("new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw'}).format(new Date())"))
                 start = dzis - timedelta(days=dzis.weekday())
-                for etap in (jeden_plan, rozmowa_pod_treningiem, prawda_na_ekranie, pelny_dziennik):
+                for etap in (jeden_plan, rozmowa_pod_treningiem, prawda_na_ekranie, pelny_dziennik, plan_i_wykonanie):
                     etap(tr, a)
                     assert not bledy, bledy
                     print('OK ·', etap.__name__.replace('_', ' '))

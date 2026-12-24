@@ -47,10 +47,13 @@ test('strona z ograniczeniami otwiera się przed zalogowaniem i nie obiecuje wi�
   // Gdy któreś z tych zdań przestanie być prawdą, ten test każe poprawić stronę.
   const ania=await x.wejdz('ania'),piotr=await x.wejdz('piotr','trener')
   assert.notEqual((await fetch(x.s.adres()+'/sw.js')).status,200,'powiadomienia i praca bez internetu')
-  assert.equal(await x.st('zlecBieg',{cel:'ania',id:null,data:'2026-12-23',typ:'Rower',metry:null,minuty:30,wersja:0},ania),403,'własny plan zawodnika')
+  assert.equal(await x.st('zlecBieg',{cel:'ania',id:null,data:'2026-12-23',typ:'Rower',metry:null,minuty:30,wersja:0},ania),403,'planu trenera nie zapisuje zawodnik')
   assert.equal(await x.st('posilkiDnia',{data:'2026-12-23',cel:'ania'},piotr),403,'dieta u trenera')
   const rower={cel:'ania',id:null,data:'2026-12-23',typ:'Rower',metry:null,minuty:30,wersja:0}
   await x.s.ok('zlecBieg',rower,piotr)
   await x.s.ok('zapiszAktywnosc',{id:'a'.repeat(32),wersja:0,rodzaj:'Rower',dzien:'2026-12-23',minuty:30,metry:null},ania)
-  assert.doesNotMatch(JSON.stringify((await x.s.ok('historiaSerii',{},ania)).realizacja),/"typ":"Rower","wykonanie":\{/,'wykonanie roweru z planu')
+  const tydzien=await x.s.ok('tydzienPlanu',{},ania)
+  assert.deepEqual([tydzien.jednostki[0].autor,tydzien.jednostki[0].wykonanie.sposob],['trener','automat'],'wykonanie roweru z planu')
+  assert.equal(await x.st('przesunTrening',{id:1,wersja:1,data:'2027-01-24'},ania),400,'najwyżej 31 dni')
+  assert.equal(await x.st('przesunTrening',{id:1,wersja:1,data:'2026-12-25'},ania),409,'wykonanego się nie przesuwa')
 })

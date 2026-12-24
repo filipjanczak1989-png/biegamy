@@ -7,6 +7,7 @@ import {AKTYWNOSCI,BIEGI,zZegarka} from './rodzaje.mjs'
 import {treningiProbne,intervalsProbny} from './convergence/intervals-probny.mjs'
 import {UJAWNIENIE} from './convergence/intervals.mjs'
 import {srodowisko} from './convergence/srodowisko.mjs'
+import {typBiegu} from './heritage/typ.mjs'
 import {swiat,utc} from './convergence/swiat-fit.mjs'
 import {randomBytes} from 'node:crypto'
 
@@ -84,7 +85,7 @@ test('rodzaj biegu podaje zawodnik, a bez niego bieg jest nieoznaczony, a nie sp
 test('słowniki zgadzają się ze starą aplikacją: każdy rodzaj z zegarka ma swoje miejsce, a biegi są biegami',()=>{
   for(const n of [...Object.values(ACT_MAP),'Zastępczy'])assert.ok(Object.hasOwn(AKTYWNOSCI,zZegarka(n)??''),n)
   assert.equal(zZegarka('Bieg bez czasu'),null)
-  for(const r of BIEGI)assert.ok(isRunType(r),r)
+  for(const r of BIEGI)assert.ok(isRunType(typBiegu({typTreningu:r})),r)
   for(const r of Object.keys(AKTYWNOSCI))assert.ok(!isRunType(r),r)
 })
 

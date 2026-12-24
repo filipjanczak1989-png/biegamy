@@ -58,7 +58,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
     el(d,'summary',w.rodzaj?'Zmień rodzaj biegu':'Oznacz rodzaj biegu')
     const wybor=lista(d,'Rodzaj biegu',BIEGI.map(x=>[x,x]),BIEGI.includes(w.rodzaj)?w.rodzaj:BIEGI[0])
     przycisk(d,'Zapisz rodzaj',async()=>{
-      if(wybor.value===w.rodzaj)return 'Rodzaj bez zmian.'
+      if(wybor.value===w.rodzaj&&w.skad==='zawodnik')return 'Rodzaj bez zmian.'
       return zmien('rodzajBiegu',{dostawca:w.dostawca,id:w.id,rodzaj:wybor.value,wersja:w.rewizja},'Rodzaj biegu zapisany.')
     })
   }
@@ -139,7 +139,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
     const dzien=new Date(w.dzien+'T12:00:00Z').toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})
     el(blok,'h2',dzien+(w.nazwa?' · '+w.nazwa:''))
     blok.dataset.grupa=w.grupa
-    el(blok,'p',[w.grupa==='bieg'?'Bieg · '+(w.rodzaj??'rodzaj nieoznaczony'):w.rodzaj,w.metry?km(w.metry):'',czas(w.czas),w.zegarek?'zegarek':ZRODLA[w.dostawca]??'zegarek'].filter(Boolean).join(' · '))
+    el(blok,'p',[w.grupa==='bieg'?'Bieg · '+(w.rodzaj?w.rodzaj+(w.skad==='plan'?' (z planu)':''):'rodzaj nieoznaczony'):w.rodzaj,w.metry?km(w.metry):'',czas(w.czas),w.zegarek?'zegarek':ZRODLA[w.dostawca]??'zegarek'].filter(Boolean).join(' · '))
     if(!cel&&w.grupa==='bieg'&&w.dostawca!=='fit')rodzajBiegu(blok,w)
     if(w.odcinki){
       el(blok,'p','Ten bieg jest przypisany do planu z odcinkami. Odczucia i odpowiedź są przy odcinkach.','sub')

@@ -69,7 +69,7 @@ export function tydzienImportu(biegi){
 }
 export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
   utworzTabeleOdznak(db)
-  const one=dziennikOne(db,p,zegar)
+  const one=dziennikOne(db,p,zegar,porty.rodzaje)
   const grupa=spolecznosc(db,{zegar,polityka:porty.limity,porownanie:(podmiot,d,t)=>
     paraWynikow(porty.pojedynek,podmiot.sesja,podmiot,d,t),logi:(org,kto,zakres,podmiot)=>{
     const m=podmiot.migawka

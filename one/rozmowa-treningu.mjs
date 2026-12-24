@@ -10,7 +10,7 @@ function wymagaj(ok,kod=400){
 const klucze=(q,...pola)=>Object.keys(q??{}).sort().join()===pola.sort().join()
 const bezSterujacych=t=>!/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(t)
 
-export function rozmowaTreningu(db,{jednostka},aktywnosci){
+export function rozmowaTreningu(db,{jednostka},aktywnosci,plan){
   // Każda zmiana to nowa wersja. „dla” wskazuje trenera i okres zgody, więc udostępnienie wygasa razem z nią.
   db.exec(`CREATE TABLE IF NOT EXISTS odczucia_treningu(
     org TEXT NOT NULL,konto TEXT NOT NULL,dostawca TEXT NOT NULL,wpis TEXT NOT NULL,wersja INTEGER NOT NULL,
@@ -49,10 +49,14 @@ export function rozmowaTreningu(db,{jednostka},aktywnosci){
     const inne=aktywnosci.lista(k.org,konto).filter(w=>!trener||!!odbiorca&&w.odbiorca===odbiorca)
     const biegi=dziennik.wpisy.map(w=>{
       const o=oznaczenia.get(w.dostawca+'/'+w.id)
-      return {...w,grupa:'bieg',rodzaj:o?.rodzaj??w.typTreningu??null,rewizja:o?.rewizja??0}
+      return {...w,grupa:'bieg',rodzaj:o?.rodzaj??w.typTreningu??null,skad:o?'zawodnik':w.typTreningu?'plik':null,rewizja:o?.rewizja??0}
     })
-    return {k,trener,konto,wpisy:[...biegi,...inne.filter(w=>w.aktywna)],inne,dziennik,odbiorca,relacja:p.rozmowa(s,konto),
+    const z={k,trener,konto,wpisy:[...biegi,...inne.filter(w=>w.aktywna)],inne,dziennik,odbiorca,relacja:p.rozmowa(s,konto),
       ukryte:trener&&zakresy.odczucia===false}
+    // Rodzaj biegu: najpierw słowo zawodnika, potem plik, na końcu jednostka planu, którą ten bieg wykonał. Inaczej zostaje nieoznaczony.
+    const zPlanem=plan().projekcja(p,s,z),wynik=plan().licz(zPlanem.wejscie)
+    for(const w of biegi)if(!w.rodzaj&&wynik.rodzaje.has(w.dostawca+'/'+w.id))Object.assign(w,{rodzaj:wynik.rodzaje.get(w.dostawca+'/'+w.id),skad:'plan'})
+    return {...z,plan:{...zPlanem,wynik}}
   }
   const klucz=(z,w)=>[z.k.org,z.konto,w.dostawca,w.id]
   // Bieg z pliku FIT przypisany do planu obecnego trenera ma już rozmowę przy odcinkach. Druga obok niej tylko by myliła.
@@ -76,7 +80,7 @@ export function rozmowaTreningu(db,{jednostka},aktywnosci){
   function opis(z,w){
     const b=przyOdcinkach(z,w)
     return {dostawca:w.dostawca,id:w.id,dzien:w.dzien,utc:w.start==='dzien'?null:w.utc,metry:w.metry,czas:w.czas,ruch:w.ruch,nazwa:w.nazwa??'',
-      grupa:w.grupa,rodzaj:w.rodzaj,rewizja:w.rewizja,...(w.zegarek?{zegarek:true}:{}),
+      grupa:w.grupa,rodzaj:w.rodzaj,...(w.skad?{skad:w.skad}:{}),rewizja:w.rewizja,...(w.zegarek?{zegarek:true}:{}),
       ...(b?{odcinki:b}:{mozna:!!z.odbiorca,...rozmowa(z,w)})}
   }
   const znajdz=(z,q)=>{
@@ -157,5 +161,5 @@ export function rozmowaTreningu(db,{jednostka},aktywnosci){
     const k=p.kontekst(s)
     return k.rola==='zawodnik'&&nieprzeczytane.get(k.org,k.konto)?nowe(strona(p,s)).length:0
   }
-  return {treningi,ocenaTreningu,odpowiedzTreningu,odczytTreningu,noweOdpowiedzi}
+  return {strona,treningi,ocenaTreningu,odpowiedzTreningu,odczytTreningu,noweOdpowiedzi}
 }
