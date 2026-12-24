@@ -148,3 +148,11 @@ Minimalny zakres samodzielnego eksportu, gdyby miał powstać: przycisk w Ustawi
 - Reguły dostępu: `supabase/schema/rls/` (migawka z produkcji, do odświeżenia: T2).
 - Brama AI: gałąź `codex/biegamy-run-prywatnosc-ai`.
 - Bramka prywatności i lista otwartych spraw: `node tools/bramka-prywatnosc.js`.
+
+## 10. Uzupełnienie po Fazie II
+
+- **Zgoda nr 4** (wgląd trenera) ma już szkic tekstu i mechanizm w bazie: `zgoda-trenera-projekt.md`. Do oceny: sam tekst, to, czy kliknięcie „Coś boli” wystarcza jako zgoda na powiadomienie trenera o bólu, oraz to, że raport dla trenera z danymi o zdrowiu wymaga dwóch zgód naraz (nr 4: człowiek widzi, nr 6: model AI dostaje).
+- **Akcje charytatywne:** po usuniętym uczestniku zostają liczby bez osoby (kilometry na dzień, zapis na bieg bez imienia). Pytanie o numer startowy na liście ukończonych: `akcje-usuwanie-kont.md`.
+- **Komentarze i wiadomości po usunięciu konta:** trzy warianty w `komentarze-warianty.md`; pytanie 11 z części 8 dotyczy wyboru między nimi.
+- **Retencja:** mechanizm w 20261294, terminy z części 6 pozostają propozycją.
+- **Eksport:** zakres pliku w `eksport-i-retencja.md`. Pytanie 12 (notatki trenera i alerty AI) rozstrzyga, czy mają do niego wejść.

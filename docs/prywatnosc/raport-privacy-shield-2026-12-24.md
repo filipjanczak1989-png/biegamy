@@ -139,3 +139,34 @@ Do decyzji przy okazji: polityka mówi, że komentarze „celowo pozostają” j
 ## 9. Wyniki testów
 
 Wpisane w instrukcji odbioru (`docs/prywatnosc/odbior-privacy-shield.md`), razem z poleceniami do samodzielnego powtórzenia.
+
+## 10. Faza II (24.12.2026, po poleceniu Dyrektora)
+
+Nowe ustalenie z Fazy II:
+
+**K1, krytyczne, rozwiązanie gotowe (migracja 20261293, niezastosowana).** Licznik akcji charytatywnej sumuje na żywo treningi, a usunięcie konta je kasuje, więc kilometry usuniętego konta znikają z sumy akcji z mocą wsteczną. Potwierdzone testem na zrzutach funkcji z produkcji: 118 km przed, 10 km po usunięciu jednego konta. Razem z nim: K2 (znika deklaracja sponsora, do decyzji) i K3 (imiona w zapisach na bieg, także dzieci, zostają do 90 dni; to rozwinięcie U2). Opis: `akcje-usuwanie-kont.md`.
+
+Co powstało w Fazie II, punkt po punkcie polecenia:
+
+| Pkt | Wynik | Gdzie |
+|---|---|---|
+| 1 | zapytanie tylko do odczytu katalogu bazy i instrukcja dla Dyrektora; nie uruchamiane | `tools/kontrola-athletes-read-public.sql`, `kontrola-athletes-read-public.md` |
+| 2 | brama AI zmierzona (bramka, testy, pomiar wyjścia), cztery uwagi rozliczone, propozycja podziału zakresu z pierwszym Klaudiuszem | `brama-ai-rozliczenie.md` |
+| 3 | zgoda nr 4: migracje 20261291 (infrastruktura) i 20261292 (egzekwowanie z bezpiecznikiem), moduł karty z blokadą do zatwierdzenia tekstu | `zgoda-trenera-projekt.md`, `rejestr-zgod.md` |
+| 4 | moduł eksportu własnych danych; retencja jako lista terminów, wszystkie wyłączone (20261294) | `eksport-i-retencja.md` |
+| 5 | migracja 20261293: kilometry akcji zostają bez osoby, zapis na bieg traci imię | `akcje-usuwanie-kont.md` |
+| 6 | trzy warianty usuwania komentarzy i wiadomości z rekomendacją | `komentarze-warianty.md` |
+| 7 | pakiet do niezależnego audytu migracji 20261290 | `audyt-20261290.md` |
+
+Rozdzielenie zgód: `status-wdrozen.md` ma osobne pola „Audyt niezależny” i „Zgoda Dyrektora na produkcję”; wszystkie stoją na `brak`. Trailer `Bramka-zatwierdzona` jest opisany tam wprost jako wymóg bramki commita, nie zgoda.
+
+Zmiany względem stanu z Fazy I: żaden istniejący plik spoza tej gałęzi nie został zmieniony; nic nie jest podpięte do stron; nic nie zostało zastosowane w bazie.
+
+Uzupełnienie ustaleń z Fazy I:
+
+- **U1.** Migracja 20261290 sprawdzona dodatkowo na pełnej treści funkcji ze zrzutu z produkcji, w obu kolejnościach z 20261293 (`blizna-657`).
+- **U2.** Rozwiązanie w 20261293 (patrz K3).
+- **T1.** Rozwiązanie dla `wellness` i `injuries` w 20261291 i 20261292; kolumny zdrowotne w treningach i funkcje serwera opisane jako kolejne etapy.
+- **R1.** Mechanizm w 20261294; terminy do decyzji.
+- **E1.** Moduł gotowy, niepodpięty.
+- **T2.** Zapytanie kontrolne gotowe; obejmuje też starą politykę komentarzy z tej samej migracji.

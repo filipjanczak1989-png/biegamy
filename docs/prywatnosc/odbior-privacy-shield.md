@@ -13,7 +13,7 @@ git diff --stat origin/main...origin/codex/biegamy-privacy-shield
 git diff --diff-filter=MDR --name-only origin/main...origin/codex/biegamy-privacy-shield   # ma być pusto
 ```
 
-Oczekiwane: 11 nowych plików, zero zmienionych, usuniętych i przeniesionych. Żadnego pliku pierwszego Klaudiusza (import, `intervals-sync`, `sb.js`, `zawodnik.html`) ani gałęzi `codex/biegamy-run-prywatnosc-ai`.
+Oczekiwane: tylko nowe pliki (11 z Fazy I, reszta z Fazy II), zero zmienionych, usuniętych i przeniesionych względem `main`. Żadnego pliku pierwszego Klaudiusza (import, `intervals-sync`, `sb.js`, `zawodnik.html`) ani gałęzi `codex/biegamy-run-prywatnosc-ai`.
 
 ## 2. Bramka prywatności
 
@@ -94,6 +94,41 @@ Na tej gałęzi nic nie zostało zastosowane w bazie. Kolejność:
 5. Wycofanie w razie potrzeby: plik `20261290_WYCOFANIE_usuwanie_konta_spolecznosc.sql` tą samą komendą.
 
 Wdrożenie nie wymaga zmian w kodzie strony ani funkcji Edge.
+
+## 7a. Faza II: odbiór
+
+Wszystko poniżej działa bez produkcji. Testy bazy potrzebują lokalnego PostgreSQL w `/usr/lib/postgresql` (Linux, GitHub Actions); gdzie go nie ma, pomijają się z komunikatem i trzeba je uruchomić tam, gdzie jest.
+
+```bash
+node --test tests/blizna-652-zgoda-trenera-baza.test.js tests/blizna-653-zgoda-trenera-i-eksport.test.js \
+  tests/blizna-654-akcje-po-usunieciu-konta.test.js tests/blizna-655-retencja.test.js \
+  tests/blizna-656-kontrola-i-status.test.js tests/blizna-657-migracje-razem.test.js
+```
+
+Co który test dowodzi:
+
+| Test | Dowód |
+|---|---|
+| 652 | trener widzi `wellness` i `injuries` tylko zawodnika ze zgodą nr 4; wycofanie i zmiana trenera odbierają wgląd; 20261292 odmawia, gdy nikt nie ma zgody; wycofania działają w wymuszonej kolejności |
+| 653 | moduł karty nie zapisze zgody na niezatwierdzony tekst; eksport pyta tylko o własne wiersze, wycina sekrety, nie jest podpięty do stron |
+| 654 | bez migracji usunięcie konta cofa licznik akcji (118 → 10 km) i zostawia imiona; z 20261293 suma i liczby biegu zostają, imiona znikają |
+| 655 | retencja po migracji niczego nie kasuje; włączony termin kasuje tylko swoją tabelę; literówki i wstrzyknięcia nie przechodzą |
+| 656 | zapytanie kontrolne czyta tylko katalog bazy i odróżnia stan dobry od złego; każda migracja ma wiersz w rejestrze zgód |
+| 657 | 20261290 i 20261293 razem, na pełnej treści `delete_my_account` ze zrzutu, w obu kolejnościach |
+
+Próby zepsucia dla Fazy II (każda osobno, potem `git checkout -- <plik>`):
+
+| Zepsucie | Co ma się zaczerwienić |
+|---|---|
+| w 20261292 zamień `trener_ma_zgode_zdrowie(athlete_id)` na `true` w polityce `wellness_coach` | 652 |
+| w 20261291 usuń wyzwalacz `athletes_wycofaj_zgode_trenera` | 652 (zmiana trenera) |
+| w `js/zgoda-trenera.mjs` zmień `ZATWIERDZONA` na `true` | 653 |
+| w `js/eksport-danych.mjs` usuń `.eq(z.kolumna, wartosc)` | 653 |
+| w 20261293 usuń `not a.testowa` z funkcji pomocniczej | 654 |
+| w 20261294 zmień `default false` na `default true` | 655 |
+| w `status-wdrozen.md` wpisz `tak` bez daty w kolumnie Dyrektora | 656 |
+
+Zapytanie z punktu 1 polecenia (`tools/kontrola-athletes-read-public.sql`) uruchamia wyłącznie Dyrektor, według `kontrola-athletes-read-public.md`.
 
 ## 8. Czego ten odbiór nie potwierdza
 

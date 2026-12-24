@@ -22,7 +22,7 @@ const FUNKCJA_ZRZUT = 'supabase/schema/funkcje/delete_my_account.sql';
 /* ───────────── 1. USUWANIE KONTA ───────────── */
 /* Tabela wskazująca na osobę, której delete_my_account nie dotyka i żadna kaskada z kasowanej tabeli jej nie sięga. `otwarte` = sprawa do decyzji. */
 const WYJATKI = {
-  akcja_bieg_uczestnicy: { powod: 'bieg wirtualny: własne sprzątanie 90 dni po biegu (akcja_bieg_sprzatanie) i liczniki zbiorcze', otwarte: 'U2: zapis usuniętego konta (imię, także imię dziecka) zostaje do sprzątania po biegu; decyzja Filipa po końcu akcji' },
+  akcja_bieg_uczestnicy: { powod: 'bieg wirtualny: własne sprzątanie 90 dni po biegu (akcja_bieg_sprzatanie) i liczniki zbiorcze', otwarte: 'U2: zapis usuniętego konta (imię, także imię dziecka) zostaje do sprzątania po biegu; rozwiązanie gotowe w migracji 20261293 (imię znika od razu, liczby zostają), czeka na audyt i zgodę Dyrektora' },
   akcja_bieg_maile: { powod: 'jak akcja_bieg_uczestnicy', otwarte: 'U2' },
   akcja_bieg_zgody: { powod: 'jak akcja_bieg_uczestnicy', otwarte: 'U2' },
   akcja_bieg_treningi_po_koncu: { powod: 'zamrożone wyniki biegu; wskazuje trening, nie osobę (log_id bez kaskady)', otwarte: 'U2' },
