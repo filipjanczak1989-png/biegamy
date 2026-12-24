@@ -10,6 +10,148 @@ Dla Astry Cloud. Niezależny odbiór istniejących mechanizmów prywatności w B
 | Środowisko | Node 24.12.0, prawdziwy serwer HTTP One w trybie Bety z tekstami zgód, dane wyłącznie syntetyczne |
 | Wynik etapu 1 | 10 prób: 8 zielonych, 2 oznaczone `todo` (ustalenia F1 i F2). Identyczny na obu złożeniach. Oba ustalenia zamknięte w fazie II, opisanej niżej |
 
+## Faza III (24.12.2026): raport dla niezależnego audytora
+
+Zakres: notatki trenera, Regeneracja i zgody na AI w Genesis, pełna droga zachowania wkładu do akcji, brama AI dla wszystkich planowanych funkcji, pełny odbiór bezpieczeństwa z próbami Chromium. Gałąź `codex/one-privacy-security`, zawiera wspólne złożenie `7c20967c` (etapy 5 do 8 Operation One).
+
+| Etap | SHA po etapie | Co powstało |
+|---|---|---|
+| 1. Notatki trenera | `a7c0978916f8e27a5e8c67a596798bb98604e755` | informacja dla trenera, `DO-KONSULTACJI-PRAWNEJ.md` |
+| 2. Zgody | `aac9aab16a0f9939ac0ff46fd2e72138135dcdcd` | Regeneracja i zgody na AI w Genesis, `convergence/zgody-ai.mjs`, `zgody-osoby.test.mjs` |
+| 3. Miasto Dobra | `963011c7e02f1a243edaf5672ae134f9bad64229` | pełna droga F2, próba 6g |
+| 4. Brama AI | `2f2e30425816a1d6a4a6c53714d125dc7b221a5c` | cele, odporność, `BRAMA-AI-KONTRAKT.md` |
+| 5. Pełny odbiór | głowa gałęzi, podana w wiadomości do Dyrektora | `privacy-odbior-pelny.test.mjs`, odbiór 11, Chromium, scalenie złożenia `7c20967c` (commit `13baff91`) |
+
+### Sprostowanie do fazy II
+
+Napisałem wtedy (F4), że trener nigdzie nie jest uprzedzony o tym, że notatki trafiają do kopii danych zawodnika. To była nieprawda: Klaudiusz III miał już nad polem notatki zdanie o kopii danych. Szukałem go z wielką literą nie tam, gdzie trzeba. W tej fazie zdanie zostało rozszerzone, a nie dodane.
+
+### Etap 1. Notatki trenera
+
+- Notatki zostają w kopii danych zawodnika. Nic nie jest z niej wyłączane automatycznie.
+- Nad polem notatki trener czyta: „Zawodnik nie widzi notatek na ekranie. Ma jednak prawo dostępu do danych o sobie, więc może je otrzymać: trafiają do kopii jego danych. Nie zapisuj tu informacji o zdrowiu ani danych innych osób.”
+- Ochrona innych osób: w kopii danych zawodnika trener występuje jako „trener 1”, a w kopii trenera zawodnik jako „zawodnik 1”. Bez numerów kont i nazw z profilu. Sprawdza to odbiór 10. Wolnego tekstu notatki One nie potrafi przejrzeć, stąd ostrzeżenie.
+- Sześć pytań do prawnika: `DO-KONSULTACJI-PRAWNEJ.md`, rozdział 1.
+
+### Etap 2. Zgody
+
+- **Regeneracja** jest w Genesis jako rodzaj danych o zdrowiu i jako zakres dla trenera. Jej tekst nie jest zatwierdzony, więc nie ma jej w wydaniu. Rodzaj danych bez rozdziału w zatwierdzonym tekście jest zamknięty na każdej drodze: nie ma go na ekranie zgód, nie da się na niego zgodzić, nie da się dać go trenerowi, a One go nie przyjmuje. Otworzyć go można tylko przez dopisanie rozdziału do `dokumenty/ZGODY-ZDROWIE.md`.
+- **Zgody na AI**: siedem zgód (`ai-czeslaw`, `ai-plan`, `ai-analiza`, `ai-raport`, `ai-zywienie`, `ai-zdjecia`, `ai-studio`) w tym samym mechanizmie Genesis co zgody o zdrowiu. Nie ma drugiego systemu zgód. Tekstów w wydaniu nie ma, więc żadna zgoda nie jest ważna, a HTTP nie przyjmuje ani udzielenia, ani cofnięcia.
+- **Mechanizmy**, wszystkie z Genesis i wszystkie z próbami w `zgody-osoby.test.mjs` na tekstach próbnych, które istnieją tylko w katalogu tymczasowym prób:
+  - wersjonowanie: zgoda niesie skrót tekstu, który osoba widziała,
+  - ponowne potwierdzenie: po zmianie tekstu stan to „do potwierdzenia”, nowe dane nie wchodzą, stare zostają do decyzji osoby,
+  - cofnięcie: od razu, dla Regeneracji z usunięciem danych i wygaszeniem zakresu trenera,
+  - ponowna zgoda po cofnięciu: dopiero gdy One potwierdzi, że po poprzedniej nic nie zostało,
+  - historia: `historiaZgody` z dziennika Genesis, dostępna osobie i systemowi, nikomu innemu.
+- **Migracje** ze starej aplikacji liczą na zamrożonej liście zakresów sprzed zmiany (`ZAKRESY_MIGRACJI`). Bez tego dodanie zakresu zmieniłoby skróty dawnych rekordów i zatrzymało korektę wcześniejszej migracji. Wyszło to na istniejącej próbie G6.
+- **Zmiany w cudzych próbach**: 11 prób Genesis, Convergence i hostingu miało listy trzech rodzajów danych i sześciu zakresów. Dostały czwarty i siódmy element. Żadna nie zmieniła znaczenia.
+- **Mutacje zgód** (`mutacje-zgod.mjs`): zestawu nie dało się uruchomić w całości od etapu 3 Operation One, bo dwa wzorce stały się niejednoznaczne. Naprawione, dopisane 7 nowych, dwie zdjęte z opisem (po decyzji o twardym zakresie stały się nieodróżnialne). Wynik pełnego przebiegu na `963011c7`: 79 z 79 wykrytych.
+- **Ustalenie**: po usunięciu konta Genesis zostawia zapis zgód osoby pod numerem konta. Zgoda na AI usuniętego konta niczego nie otwiera (strażnik w `zgody-ai.mjs`, z mutacją).
+
+### Etap 3. Miasto Dobra (F2)
+
+Jeden licznik, ten z `heritage/akcje.mjs`. Bez drugiego.
+
+- Tabele licznika powstają przy starcie serwera i są w mapie danych jako nieosobowe. Wcześniej powstawały przy pierwszym odczycie akcji, a tabela spoza mapy zatrzymuje kopię danych i usuwanie kont.
+- Wkład jest zachowywany w tej samej chwili na obu drogach usuwania: przy pierwszym usunięciu (hak `przedUsunieciem` w `daneOsobowe`) i przy każdym ponowionym (ten sam hak w `hosting/kopie.mjs`: oczyszczenie zachowanych kopii, odtworzenie, wyjście z kwarantanny, start po awarii).
+- Próba 6g idzie całą drogą na prawdziwym serwerze: usunięcie konta przez HTTP, ponowienie, restart, oczyszczenie zachowanej kopii, odtworzenie dalekiej kopii sprzed usunięcia. Suma zostaje 10 km w każdym punkcie. Kontrola: ta sama kopia odtworzona bez haka daje 3 km.
+- Sześć mutacji tej drogi, wszystkie wykryte.
+
+Współpraca z właścicielem Heritage. Jego gałęzie (`codex/heritage-complete`, `codex/heritage-integration-preview`) są w całości w tej gałęzi i nie mają nowszej pracy nad akcjami, więc nie było z czym uzgadniać kodu. Zostawiam mu trzy rzeczy do zrobienia przy podłączaniu licznika do serwera, bo dziś organizatora akcji w One nie ma i w próbie gra go sama próba:
+
+1. `akcjeOsoby(konto,{pliki})`: lista trwających akcji osoby, podana do `zachowajPrzyUsunieciu`. Hak trzeba przekazać w `gospodarz.mjs` do `daneOsobowe` oraz do `oczyscKopie`, `odtworz`, `zwolnij` i `przedStartem`. Próba 6f pada, jeśli licznik zostanie podłączony bez tego.
+2. `odczytOdchodzacego`: odczyt aktywności konta, które jest już zamknięte, a dane jeszcze ma. Zwykły odczyt takiemu kontu odmawia i wtedy usuwanie zatrzymuje się z błędem, zamiast zgubić wkład.
+3. `heritage_rewizje` (tabela portu aktywności, z numerem konta) nie jest w mapie danych. Dziś serwer One jej nie tworzy. Po podłączeniu portu musi do mapy trafić, inaczej usuwanie kont stanie.
+
+### Etap 4. Brama AI
+
+Opis i kontrakt: `BRAMA-AI-KONTRAKT.md`. Nadal bez zewnętrznego modelu, bez sieci i bez podłączenia do serwera.
+
+| Zagrożenie | Co robi brama | Próba |
+|---|---|---|
+| Wstrzyknięta instrukcja | Polecenie należy do celu i nie zawiera danych. Tekst człowieka idzie osobno, oznaczony jako niezaufany. Żądanie ma zamknięty kształt, więc nie da się dołożyć własnego polecenia, roli ani uprawnień | „wstrzyknięta instrukcja” |
+| Wyłudzanie cudzych danych | Model dostaje dane jednej osoby. Rekord innej osoby zatrzymuje wywołanie. Brama związana z sesją nie przyjmie cudzej tożsamości | „wyłudzanie cudzych danych” |
+| Manipulowanie uprawnieniami | Uprawnienia pyta brama, nie model, przed wywołaniem i po odpowiedzi. Model nie dostaje sesji, konta, Genesis ani funkcji | „model nie ma czym działać” |
+| Model „nadaje uprawnienia” | Odpowiedź jest tekstem. Stan Genesis po takiej odpowiedzi jest identyczny co do zdarzenia | „model, który nadał uprawnienia” |
+| Ujawnianie przez odpowiedź | Adres e-mail, telefon, żeton, znacznik HTML, znaki sterujące i słowa zgłoszone jako chronione zatrzymują odpowiedź | „ujawnianie przez odpowiedź” |
+| Wyciąganie porcjami | Limit wywołań na osobę i cel | „limit wywołań” |
+| Polecenie w zdjęciu | Obraz tylko w celu, który go przewiduje. Polecenie mówi wprost, że tekst ze zdjęcia nie jest poleceniem | „zdjęcia” |
+
+18 prób, 21 mutacji bramy, wszystkie wykryte.
+
+Granica tego, co sprawdziłem: naiwny model w próbach to atrapa, która robi, co znajdzie w danych. Dowodzi, że podejście modelu niczego nie daje. Nie dowodzi niczego o zachowaniu prawdziwego modelu. Kontrola odpowiedzi łapie wzorce i podane słowa, nie rozumie treści.
+
+### Etap 5. Pełny odbiór bezpieczeństwa
+
+`privacy-odbior-pelny.test.mjs` (konta zakładane tak jak poza laboratorium) i odbiór 11 w `privacy-odbior.test.mjs`.
+
+| Obszar | Wynik | Dowód |
+|---|---|---|
+| Studio, rezerwacje, karnety | DZIAŁA | pełny odbiór 2: inna klientka tego samego studia, trenerka bez relacji oraz właściciel, trener i pracownica obcego studia nie dostają nazwy, numeru ani wizyt klienta. Obsługa własnego studia zna klienta, ale nie czyta jego rozmów ani wpisów |
+| Warsztat trenera | DZIAŁA | pełny odbiór 2 i 4: szkice widzi tylko autor, także nie jego podopieczny |
+| Etapy 1 do 8 Operation One | DZIAŁA | odbiór 8 do 11: notatki, bloki, grupy, rekordy, żywienie, regeneracja, forma, raporty, własne starty, jadłospis, zakupy, rozmowy zawodników |
+| Wiadomości i zdjęcia | DZIAŁA | pełny odbiór 2 do 4: rozmowę z trenerem widzą dwie osoby, zdjęcia prywatnego wpisu nie pobierze nikt poza autorem, także znając numer wpisu |
+| Powiadomienia | DZIAŁA | w przeglądzie: skrzynka i powiadomienia nie niosą cudzych treści. Powiadomienia na telefon (`push.mjs`) są nieaktywne. Przeczytałem kod: adres tylko z listy serwerów przeglądarek, treść zaszyfrowana, do telefonu idzie sam rodzaj zdarzenia |
+| Kopia danych i usuwanie | DZIAŁA | pełny odbiór 4, odbiór 10 i 11: komplet własnych danych ze zdjęciem i wizytami, nic cudzego, po usunięciu nic w bazach |
+| Sesje i role | DZIAŁA | pełny odbiór 3: wylogowanie zamyka tę jedną sesję, zgadywana sesja i stara rewizja nie dostają danych, żeton nie otwiera cudzej organizacji ani cudzej roli, odebrana rola i zakończona relacja zamykają otwarte strony od razu |
+| Kopie zapasowe | DZIAŁA | pełny odbiór 4: zachowana kopia po oczyszczeniu i daleka kopia po odtworzeniu nie mają niczego po usuniętym koncie, także zdjęcia, a dane drugiej osoby są całe |
+
+Przegląd w tym etapie to ponad 12 000 żądań w jednej próbie studia. Dwie mutacje: szkice innych trenerów (wykryta) i rozmowa bez okresu współpracy (niewykryta, bo zapytanie ma drugi, niezależny warunek po autorze).
+
+Ustalenia bez wady, do wiadomości właścicieli modułów i prawnika:
+
+- Po zmianie trenera zawodnik nie widzi w skrzynce rozmowy z poprzednim trenerem. Ma ją w kopii danych.
+- Usunięcie konta kasuje całą rozmowę dwóch zawodników, także słowa drugiej osoby.
+- Po usunięciu konta właściciel organizacji widzi w Genesis numer konta z rolą i datami członkostwa. Bez nazwy i treści.
+
+### Próby Chromium
+
+Uruchomione w tym kontenerze z zainstalowanym Chrome. Wynik jest w dwóch częściach, bo część prób zależy od plików, których tu nie ma.
+
+- **Zakres odczuć na ekranie (F1)**: sprawdzony. `proba-zdrowia.py` przechodzi i teraz dowodzi na telefonie 390 px, że bez zakresu Odczucia formularz mówi zawodniczce, że trener oceny nie zobaczy, trenerka jej nie dostaje, a po nadaniu zakresu w zakładce Zgody zdanie znika i trenerka ocenę widzi.
+- **Stan zestawu**: wynik pełnego przebiegu na złożeniu po scaleniu jest w tabeli niżej.
+
+| Wynik | Próby |
+|---|---|
+| Przechodzi (21) | zdrowie, studio, konta, heritage, control-center, zegarek, aplikacja, fit, tydzien, pelny-ekran, zdjecia, historia, biegi i fit, cykl, pokaz, beta-relacje, beta-foto, atleta-kalendarz, atleta-gpx, atleta-wiadomosci, atleta-generator |
+| Pada (10) | domyslna, telefon, wizyta i kolejka, podcast, world, ekrany, https, przejscie, atleta, dziennik |
+
+Te same 10 prób pada w tym kontenerze na niezmienionym `052fe703` i na niezmienionym `7c20967c`, więc nie są skutkiem moich zmian. Przyczyny, które widać w dzienniku:
+
+- brak lokalnych plików Czesław Next (`next-lokalny/`) i modułu World: telefon, world, ekrany, zapewne podcast,
+- brak programu caddy, więc nie ma lokalnego HTTPS: https, przejscie,
+- domyslna, wizyta i kolejka, atleta, dziennik: próba nie doczekała się elementu na ekranie. Przyczyny nie ustaliłem.
+
+**Niezweryfikowane w Chromium**: ekrany objęte tymi dziesięcioma próbami, w tym pełna próba dziennika po etapach 6 i 7. Wymagają uruchomienia na komputerze z kompletem lokalnych zależności (Czesław Next, World, caddy). Poza tą listą żadna próba nie zgłosiła żądania pod nieoczekiwany adres.
+
+### Pełny zestaw prób
+
+Na złożeniu po scaleniu z `7c20967c`: 963 próby, 956 zielonych, 4 czerwone, 3 pominięte, żadnej odłożonej. Cztery czerwone to te same co wcześniej: brak lokalnych plików Czesław Next i pakietu Android w kontenerze. Trzy pominięte wymagają caddy albo Windows.
+
+Scalenie wymagało trzech zmian po stronie złożenia, wszystkie wynikają z decyzji o twardym zakresie odczuć albo z zamknięcia ustaleń:
+
+- `convergence/kandydat.mjs`: lista otwartych ustaleń niezależnego odbioru jest pusta. Odbiór 6b i odbiór 7 przechodzą bez odłożenia.
+- `migracja-powrot.test.mjs`: zawodniczka nadaje trenerowi zakres odczuć w One, zanim trener odpowie na jej ocenę. Ze starej aplikacji przechodzą tylko plan i treningi.
+- `mutacje-zgod.mjs`: wzorzec generatora stał się niejednoznaczny po dodaniu poleceń planu.
+
+Mutacje zgód (`mutacje-zgod.mjs`) na złożeniu po scaleniu, `21343824`: 79 z 79 wykrytych.
+
+### Jak powtórzyć
+
+```bash
+git fetch origin codex/one-privacy-security && git checkout codex/one-privacy-security
+node --test one/privacy-odbior.test.mjs one/privacy-odbior-pelny.test.mjs one/zgody-osoby.test.mjs one/brama-ai.test.mjs
+node one/convergence/mutacje-zgod.mjs            # 79 wzorców, około 25 minut
+BM_CHROMIUM=/usr/bin/google-chrome node one/convergence/proby.mjs zdrowie
+```
+
+### Czego ta faza nie dowodzi
+
+- Prawdziwego modelu, prawdziwego organizatora akcji, prawdziwego Supabase, telefonu i zegarka.
+- Ekranów, których próby Chromium padają w tym kontenerze z braku plików (lista wyżej).
+- Zapisów na zawody z kalendarza i statystyk startów nie podkładałem znacznikami. Są w przeglądzie jako polecenia, a własne próby izolacji ma dla nich Klaudiusz III.
+- Karnetów i rezerwacji po stronie płatności: w One ich nie ma.
+
 ## Faza II (24.12.2026, po decyzji Dyrektora)
 
 Złożenie: `052fe703478fb2aacb92cef415c42c27442734c2`. Gałąź `codex/one-privacy-security` stoi na nim. Wszystko poniżej ma próby w `privacy-odbior.test.mjs` (16 prób) i `brama-ai.test.mjs` (10 prób). Pełny zestaw One: 891 prób, 884 zielone, 4 czerwone, 3 pominięte. Cztery czerwone to brak lokalnych plików Czesław Next i pakietu Android w kontenerze, te same co przed moimi zmianami.

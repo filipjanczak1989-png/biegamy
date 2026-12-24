@@ -25,7 +25,7 @@ Gałąź `codex/biegamy-rc3-zlozenie`: **jedno wspólne złożenie One**. **RC3 
 | Operation One, etap 5: plan bez trenera, kopia tygodnia, cele startowe | claude/sweet-hamilton-fh9lie | `6da44a52`, zbudowany już na wspólnym `35a00f30` | w całym RC3 |
 | Operation One, etapy 6 i 7: rozmowy, ustawienia powiadomień, zawody i statystyki | claude/sweet-hamilton-fh9lie | `1451e249` | w całym RC3 |
 | Operation One, etap 8: 303 produkty, 34 przepisy, jadłospis i lista zakupów | claude/sweet-hamilton-fh9lie | `7c20967c` | w całym RC3 |
-| Niezależny odbiór prywatności, faza II: zakres odczuć jako warunek dla trenera, akcja odporna na usunięcie konta, brama AI na atrapach | codex/one-privacy-security | `bba3fe8f` | w całym RC3 |
+| Niezależny odbiór prywatności, fazy II i III: zakres odczuć jako warunek dla trenera, akcja odporna na usunięcie konta także w kopiach, zgoda na regenerację i na AI w Genesis (zamknięte bez zatwierdzonego tekstu), brama AI na atrapach | codex/one-privacy-security | `861c4d58` | w całym RC3 |
 | Dawny plan, rower, siła, zapisy i cele przy przejściu, plan na zegarek | to złożenie | commity po `35a00f30` | w całym RC3 |
 
 Co świadomie zostaje poza złożeniem:

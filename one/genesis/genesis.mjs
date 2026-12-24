@@ -1,6 +1,6 @@
 import {DatabaseSync} from 'node:sqlite'
 import {randomBytes} from 'node:crypto'
-import {dziennik,wymagaj,blad,skrot,kanon,idKonta,idOrg,nazwa,etykieta,ROLE,ZAKRESY,PLATFORMA,SCHEMAT,DECYZJE,BRAMKI,TRYBY,POWODY_USUNIECIA,ZAKRESY_MODERACJI,DOKUMENTY,ZDROWIE,POWODY_COFNIECIA,wpisCofniecia} from './zdarzenia.mjs'
+import {dziennik,wymagaj,blad,skrot,kanon,idKonta,idOrg,nazwa,etykieta,ROLE,ZAKRESY,PLATFORMA,SCHEMAT,DECYZJE,BRAMKI,TRYBY,POWODY_USUNIECIA,ZAKRESY_MODERACJI,DOKUMENTY,ZDROWIE,ZGODY_AI,ZGODY_OSOBY,POWODY_COFNIECIA,wpisCofniecia} from './zdarzenia.mjs'
 
 // Wspólna tożsamość One. Każda zmiana to: sprawdzenie uprawnień, zdarzenie w dzienniku
 // i projekcja, w jednej transakcji. Projekcje są wyłącznie funkcją dziennika.
@@ -87,6 +87,12 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
   const operator=konto=>aktywne(PLATFORMA,konto,'operator')
   const czynne=konto=>s.konto.get(konto)?.stan==='aktywne'
   const usuniete=konto=>!!db.prepare('SELECT 1 FROM g_usuniecia WHERE konto=?').get(konto)
+  // Stan zgód osoby dla podanej listy: brak (nikt nie pytał albo osoba nie odpowiedziała), udzielona z wersją tekstu, cofnieta.
+  const stanyZgod=(konto,lista)=>{
+    const jest=new Map(s.zdrowie.all(konto).map(z=>[z.kategoria,z]))
+    return Object.fromEntries(lista.map(k=>[k,{stan:jest.get(k)?.stan??'brak',wersja:jest.get(k)?.wersja??null,czas:jest.get(k)?.czas??null}]))
+  }
+  const stanZgody=(konto,kategoria)=>stanyZgod(konto,[kategoria])[kategoria]
 
   function zastosuj(z){
     const {typ,org,podmiot,czas,dane}=z
@@ -590,8 +596,8 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
       const {kategoria,wersja}=q??{}
       return operacja(autor,klucz,['udzielZdrowie',q],emituj=>{
         wymagaj(autor!==SYSTEM,403)
-        wymagaj(ZDROWIE.includes(kategoria)&&Object.keys(q).length===2)
-        regula(api.zdrowie(autor)[kategoria].wersja!==wersja,409,'Ta zgoda już obowiązuje')
+        wymagaj(ZGODY_OSOBY.includes(kategoria)&&Object.keys(q).length===2)
+        regula(stanZgody(autor,kategoria).wersja!==wersja,409,'Ta zgoda już obowiązuje')
         // Dane zapisane po nowej zgodzie nie mogą wpaść w usuwanie, które jeszcze trwa po poprzednim cofnięciu.
         regula(!db.prepare('SELECT 1 FROM g_zdrowie_cofniecia WHERE konto=? AND kategoria=? AND wyczyszczone IS NULL').get(autor,kategoria),409,'Usuwanie poprzednich danych jeszcze trwa')
         regula(db.prepare('SELECT count(*) n FROM g_zdrowie_cofniecia WHERE konto=? AND kategoria=? AND czas>?').get(autor,kategoria,zegar()-DOBA).n<LIMIT_COFNIEC,429,'Tę zgodę można znowu udzielić jutro')
@@ -603,11 +609,11 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
     cofnijZdrowie(autor,q,klucz){
       const {kategoria,konto=autor,powod='decyzja-osoby'}=q??{}
       return operacja(autor,klucz,['cofnijZdrowie',q],emituj=>{
-        wymagaj(ZDROWIE.includes(kategoria)&&idKonta(konto)&&POWODY_COFNIECIA.includes(powod)&&Object.keys(q).every(k=>['kategoria','konto','powod'].includes(k)))
+        wymagaj(ZGODY_OSOBY.includes(kategoria)&&idKonta(konto)&&POWODY_COFNIECIA.includes(powod)&&Object.keys(q).every(k=>['kategoria','konto','powod'].includes(k)))
         regula(autor===SYSTEM?powod!=='decyzja-osoby':autor===konto&&powod==='decyzja-osoby',403,'Zgodę cofa sama osoba')
         regula(s.konto.get(konto)&&!usuniete(konto),404)
         // Po odtworzeniu kopii powtarzamy cofnięcia po kolei, aż baza zna wszystkie. Stan zgody nie ma wtedy znaczenia.
-        regula(powod==='odtworzenie-kopii'||api.zdrowie(konto)[kategoria].stan!=='cofnieta',409,'Zgoda jest już cofnięta')
+        regula(powod==='odtworzenie-kopii'||stanZgody(konto,kategoria).stan!=='cofnieta',409,'Zgoda jest już cofnięta')
         for(const r of db.prepare("SELECT org,zawodnik,trener FROM g_relacje WHERE stan='aktywna' AND zawodnik=? ORDER BY org,trener").all(konto)){
           const z=s.zgoda.get(r.org,konto,r.trener,kategoria)
           if(z?.stan==='udzielona')emituj('zgoda.cofnieta',r.org,konto,{odbiorca:r.trener,zakres:kategoria,wersja:z.wersja+1,powod:'cofnięta zgoda na dane o zdrowiu'})
@@ -616,9 +622,15 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
       })
     },
     // Stan każdego rodzaju: brak (nikt nie pytał albo osoba nie odpowiedziała), udzielona z wersją tekstu, cofnieta.
-    zdrowie(konto){
-      const jest=new Map(s.zdrowie.all(konto).map(z=>[z.kategoria,z]))
-      return Object.fromEntries(ZDROWIE.map(k=>[k,{stan:jest.get(k)?.stan??'brak',wersja:jest.get(k)?.wersja??null,czas:jest.get(k)?.czas??null}]))
+    zdrowie:konto=>stanyZgod(konto,ZDROWIE),
+    // Zgody na przekazanie danych modelowi AI, po jednej na cel. Ten sam zapis i te same stany co przy danych o zdrowiu.
+    zgodyAI:konto=>stanyZgod(konto,ZGODY_AI),
+    // Pełna historia decyzji osoby o danej zgodzie, z dziennika: kiedy udzieliła, której wersji tekstu, kiedy i dlaczego cofnęła.
+    historiaZgody(autor,q){
+      const {konto=autor,kategoria}=q??{}
+      wymagaj((autor===SYSTEM||autor===konto)&&idKonta(konto)&&ZGODY_OSOBY.includes(kategoria),403)
+      return [...log.wszystkie()].filter(z=>z.podmiot===konto&&['zdrowie.udzielona','zdrowie.cofnieta'].includes(z.typ)&&z.dane.kategoria===kategoria)
+        .map(z=>z.typ==='zdrowie.udzielona'?{stan:'udzielona',wersja:z.dane.wersja,czas:z.czas}:{stan:'cofnieta',nr:z.dane.nr,powod:z.dane.powod,czas:z.czas})
     },
     cofnieciaZdrowia:(konto,kategoria)=>db.prepare('SELECT count(*) n FROM g_zdrowie_cofniecia WHERE konto=? AND kategoria=?').get(konto,kategoria).n,
     // Wszystkie cofnięcia w postaci, w jakiej idą do rejestru usunięć. Bez niego starsza kopia przywróciłaby dane, na które nie ma już zgody.

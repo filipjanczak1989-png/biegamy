@@ -9,6 +9,7 @@
 //             numery innych osób na "trener 1", "zawodnik 2" itd. Niczyja nazwa nie wychodzi.
 //   osobowe   false z powodem, gdy tabela nie dotyczy osób.
 import {bezTetna} from '../lapy.mjs'
+import {ZGODY_AI} from '../genesis/zdarzenia.mjs'
 export const WERSJA_MAPY=5
 
 // Pole, które nie jest dokumentem, trafia do kopii takie, jakie jest.
@@ -183,6 +184,11 @@ export const MAPA={
     one_profile:{kolumny:'org,konto,nr',zamien:"UPDATE one_profile SET konto='-usuniete-'||nr WHERE konto=:k",technika:'Numer klucza składowania, zostaje zajęty bez wskazania osoby'},
     one_pakiety:{kolumny:'org,rodzaj,pakiet',osobowe:false,powod:'Pakiet organizacji'},
     one_przejecie:{kolumny:'wersja',osobowe:false,powod:'Znacznik przejęcia celów przez One'},
+    // Licznik akcji (heritage/akcje.mjs). Powstają dopiero przy pierwszym odczycie akcji, więc muszą być tu, zanim ktokolwiek go podłączy:
+    // tabela spoza mapy zatrzymałaby kopię danych i usuwanie kont.
+    heritage_zamkniete:{kolumny:'org,id,metry,progi',osobowe:false,powod:'Wynik zamkniętej akcji: jedna suma i progi, bez osób'},
+    heritage_akcja_odeszli:{kolumny:'org,id,metry',osobowe:false,powod:'Wkład osób, które usunęły konto w trakcie akcji: jedna suma na akcję, bez osób, dat i biegów'},
+    heritage_akcja_pokwitowania:{kolumny:'org,id,znak',osobowe:false,powod:'Skrót znaku usunięcia, żeby ponowione usunięcie nie dodało wkładu drugi raz. Bez metrów i bez numeru konta'},
     hv_migracje:{kolumny:'org,czas',osobowe:false,powod:'Znacznik migracji organizacji'}
   }
 }
@@ -193,6 +199,9 @@ export const MAPA={
 const bezTetnaWPliku=r=>{const [hash,lapy,...reszta]=JSON.parse(r.dane);return {dane:JSON.stringify([hash,bezTetna(lapy),...reszta])}}
 const bezNotatki=r=>({dane:JSON.stringify(bez(JSON.parse(r.dane),'komentarz','trener'))})
 export const DANE_O_ZDROWIU={
+  // Zgody na AI. One nie przechowuje dziś niczego, co wygenerował model, więc cofnięcie nie ma czego usuwać i kończy się od razu.
+  // Moduł, który zacznie zapisywać wyniki modelu, dopisuje tu swoją tabelę: cofnięcie zgody ma je usuwać tak jak dane o zdrowiu.
+  ...Object.fromEntries(ZGODY_AI.map(k=>[k,{}])),
   // Gotowe na dzień, w którym Genesis dostanie tę kategorię. Dziś w Becie tych danych nie da się zapisać.
   regeneracja:{klub:[{tabela:'regeneracja',gdzie:'konto=:k'}]},
   tetno:{klub:[{tabela:'partie_fit',gdzie:"konto=:k AND EXISTS(SELECT 1 FROM json_each(dane,'$[1]') WHERE json_extract(value,'$[4]') IS NOT NULL)",popraw:bezTetnaWPliku}]},

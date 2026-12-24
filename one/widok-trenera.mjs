@@ -293,7 +293,7 @@ export async function widokNotatek(cel,{root,el,przycisk,lista,api}){
     el(nb,'summary','Nowy blok')
     edytorBloku(nb,null)
     el(miejsce,'h2','Notatki')
-    el(miejsce,'p','Zawodnik nie widzi ich na ekranie, ale dostanie je w kopii swoich danych. Nie zapisuj tu informacji o zdrowiu.','sub')
+    el(miejsce,'p','Zawodnik nie widzi notatek na ekranie. Ma jednak prawo dostępu do danych o sobie, więc może je otrzymać: trafiają do kopii jego danych. Nie zapisuj tu informacji o zdrowiu ani danych innych osób.','sub')
     function edytorNotatki(d,x){
       const id=x?.id??klucz(),dzien=poleW(d,el)('Dzień notatki','date',{value:x?.dzien??dzis()}),t=Object.assign(el(el(d,'label','Treść notatki'),'textarea'),{maxLength:1500,rows:4,value:x?.tekst??'',required:true})
       przycisk(d,x?'Zapisz zmianę notatki':'Dodaj notatkę',()=>dzien.reportValidity()&&t.value.trim()?zmien('zapiszNotatke',{id,wersja:x?.wersja??0,dzien:dzien.value,tekst:t.value.trim()},x?'Zmieniono notatkę.':'Dodano notatkę.'):'Wpisz treść notatki.','glowny')

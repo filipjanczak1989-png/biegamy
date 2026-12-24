@@ -6,22 +6,28 @@ import {wymagaj} from './reguly.mjs'
 
 // Organizator przekazuje zatwierdzone okno oraz uchwyty autoryzacji uczestników.
 // Nigdy nie wystawiamy listy uczestników ani samego portu w HTTP.
-export function odczytAkcji(db,{wydarzenie,odczyt,zegar=Date.now}){
-  db.exec(`CREATE TABLE IF NOT EXISTS heritage_zamkniete(
-    org TEXT,id TEXT,metry INTEGER,progi TEXT NOT NULL,PRIMARY KEY(org,id))`)
+// Tabele licznika akcji. Zakłada je też most One przy starcie serwera, żeby mapa danych znała je od początku: tabela, która pojawia się
+// dopiero przy pierwszym odczycie akcji, zatrzymałaby kopię danych i usuwanie kont.
+// heritage_akcja_odeszli: wkład osób, które usunęły konto w trakcie akcji. Jedna liczba na akcję: bez osoby, bez daty, bez pojedynczych biegów.
+// heritage_akcja_pokwitowania: skrót znaku usunięcia, bez metrów. Pilnuje, żeby ponowione usunięcie nie dodało wkładu drugi raz.
+export function tabeleAkcji(db){
+  db.exec(`CREATE TABLE IF NOT EXISTS heritage_zamkniete(org TEXT,id TEXT,metry INTEGER,progi TEXT NOT NULL,PRIMARY KEY(org,id));
+    CREATE TABLE IF NOT EXISTS heritage_akcja_odeszli(org TEXT,id TEXT,metry INTEGER NOT NULL,PRIMARY KEY(org,id));
+    CREATE TABLE IF NOT EXISTS heritage_akcja_pokwitowania(org TEXT,id TEXT,znak TEXT,PRIMARY KEY(org,id,znak))`)
+}
+// odczytOdchodzacego: odczyt aktywności osoby, której konto jest już zamknięte, a dane jeszcze nie zniknęły. Bez niego używamy zwykłego
+// odczytu, który dla zamkniętego konta odmówi, i wtedy usunięcie zatrzyma się z błędem, zamiast po cichu zgubić wkład.
+export function odczytAkcji(db,{wydarzenie,odczyt,odczytOdchodzacego=odczyt,zegar=Date.now}){
+  tabeleAkcji(db)
   const zamkniete=db.prepare('SELECT metry,progi FROM heritage_zamkniete WHERE org=? AND id=?')
   const zapisz=db.prepare('INSERT OR IGNORE INTO heritage_zamkniete VALUES(?,?,?,?)')
-  // Wkład osób, które usunęły konto w trakcie akcji. Jedna liczba na akcję: bez osoby, bez daty, bez pojedynczych biegów.
-  // Pokwitowanie pilnuje, żeby ponowione usunięcie nie dodało wkładu drugi raz. To skrót jednorazowego znaku usunięcia, bez metrów,
-  // więc z tabeli nie da się odczytać, kto odszedł ani ile przebiegł.
-  db.exec(`CREATE TABLE IF NOT EXISTS heritage_akcja_odeszli(org TEXT,id TEXT,metry INTEGER NOT NULL,PRIMARY KEY(org,id));
-    CREATE TABLE IF NOT EXISTS heritage_akcja_pokwitowania(org TEXT,id TEXT,znak TEXT,PRIMARY KEY(org,id,znak))`)
   const odeszli=db.prepare('SELECT metry FROM heritage_akcja_odeszli WHERE org=? AND id=?')
   const dopisz=db.prepare('INSERT INTO heritage_akcja_odeszli VALUES(?,?,?) ON CONFLICT(org,id) DO UPDATE SET metry=metry+excluded.metry')
   const pokwituj=db.prepare('INSERT OR IGNORE INTO heritage_akcja_pokwitowania VALUES(?,?,?)')
   const zachowane=klucz=>odeszli.get(...klucz)?.metry??0
   // Wołane przy usuwaniu konta, zanim znikną aktywności osoby i zanim organizator zdejmie ją z listy uczestników.
-  // znak: jednorazowy identyfikator tego usunięcia (na przykład wpis rejestru usunięć). Nigdy numer konta ani nic, co z niego wynika.
+  // znak: identyfikator tego usunięcia, ten sam przy pierwszym usunięciu i przy każdym ponowieniu z kopii: odcisk konta z rejestru usunięć
+  // (hosting/usuniecia.mjs, z kluczem serwera). Nigdy sam numer konta.
   // Liczy się wkład po limitach i korektach, dokładnie ten, który osoba wnosiła do sumy w chwili odejścia.
   function zachowaj(upowaznienie,uchwyt,znak){
     wymagaj(typeof znak==='string'&&/^[A-Za-z0-9_-]{16,128}$/.test(znak))
@@ -31,7 +37,7 @@ export function odczytAkcji(db,{wydarzenie,odczyt,zegar=Date.now}){
     wymagaj(typeof o.zamknieta==='boolean'&&typeof o.wystartowala==='boolean')
     // Przed startem nie ma czego zachować, a po zamknięciu obowiązuje licznik końcowy organizatora.
     if(zamkniete.get(...klucz)||rozlicz(o,[],teraz).stan!=='otwarte')return {zachowano:0,powtorka:false}
-    const m=odczyt(uchwyt,'akcja')
+    const m=odczytOdchodzacego(uchwyt,'akcja')
     wymagaj(m.zakres==='akcja'&&m.org===e.org&&typeof m.konto==='string'&&!znak.includes(m.konto))
     const metry=rozlicz(o,m.zmiany,teraz).metry
     wymagaj(Number.isSafeInteger(metry)&&metry>=0)
@@ -132,4 +138,16 @@ export function mojWklad(m,okno,teraz,k){
   wymagaj(suma===wynik.metry)
   m.sprawdzAktualnosc()
   return {stan:wynik.stan,metry:suma,pozycje}
+}
+
+// Jedno miejsce dla obu dróg usuwania: pierwszego (daneOsobowe, przedUsunieciem) i ponowionego na kopii (hosting/kopie.mjs, przedUsunieciem).
+// akcjeOsoby(konto,{pliki}) zwraca trwające akcje, w których osoba bierze udział: [{raport,upowaznienie,uchwyt}], gdzie raport to wynik
+// odczytAkcji otwarty na pliku heritage z podanych plików. znak(konto) daje odcisk z rejestru usunięć.
+// Błąd przerywa usuwanie przed skasowaniem danych, więc wkład nie zginie: usuwanie zostanie ponowione.
+export function zachowajPrzyUsunieciu({akcjeOsoby,znak}){
+  return (konto,kontekst)=>{
+    let metry=0
+    for(const {raport,upowaznienie,uchwyt} of akcjeOsoby(konto,kontekst))metry+=raport.zachowaj(upowaznienie,uchwyt,znak(konto)).zachowano
+    return metry
+  }
 }

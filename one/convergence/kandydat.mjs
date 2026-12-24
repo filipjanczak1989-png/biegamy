@@ -29,7 +29,7 @@ export const ZRODLA=[
   {nazwa:'Feature Parity II',galaz:'claude/sweet-hamilton-fh9lie',sha:'6ca7f9805eda1a5e238d604f8c25d68ee8dcefea'},
   {nazwa:'Signature i World 2.0',galaz:'codex/world-2',sha:'c00d8326e68544cc50f4811eabca2ad1615c21a9'},
   {nazwa:'Operation One, etapy 1–8',galaz:'claude/sweet-hamilton-fh9lie',sha:'7c20967ccf0a7ffeee66c641aae90caf99435757'},
-  {nazwa:'odbiór prywatności, faza II',galaz:'codex/one-privacy-security',sha:'bba3fe8f45c09d0c7d317c4e737c69942fc0c21c'},
+  {nazwa:'odbiór prywatności, faza III',galaz:'codex/one-privacy-security',sha:'861c4d580ccb840eed88964ccce06da7b56367c8'},
   {nazwa:'Heritage Cloud Lab',galaz:'codex/biegamy-cloud-lab',sha:'67dc08d47f9e9cc82e27887a980fef994ebcbff2',obcy:true}
 ]
 
@@ -57,6 +57,8 @@ export const BLOKADY=[
 
 // Ustalenia niezależnego odbioru, które czekają na decyzję albo na właściciela modułu. Próba każdego jest w zestawie i dziś pada, więc nie da się o nim
 // zapomnieć. Odłożony test spoza tej listy zatrzymuje odbiór tak jak dotąd, a ustalenie, którego próba zniknęła, też go zatrzymuje.
+// 24.12.2026: oba ustalenia etapu 1 (odbiór 6b, suma akcji po usunięciu uczestnika, i odbiór 7, zakres „odczucia”) są zamknięte. Ich próby
+// przechodzą bez odłożenia, więc lista jest pusta. Nowe ustalenie trafia tu razem z odłożoną próbą.
 export const USTALENIA=[]
 
 const liczba=(log,nazwa)=>Number(log.match(new RegExp('^ℹ '+nazwa+' (\\d+)$','m'))?.[1]??NaN)

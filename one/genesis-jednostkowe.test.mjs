@@ -192,7 +192,7 @@ test('kontrakt zdarzeń: zamknięty katalog, stała koperta, kanoniczna postać'
   assert.deepEqual(g.zdarzenia({org:'studio',podmiot:'ola'}).map(e=>e.typ),['czlonkostwo.nadane','relacja.utworzona'])
   assert.equal(g.zdarzenia({od:lista.at(-1).nr}).length,0)
   assert.equal(AKCJE.length,16)
-  assert.equal(ZAKRESY.length,6)
+  assert.equal(ZAKRESY.length,7)
 })
 
 test('mapa źródeł: każda domena ma jednego właściciela zgodnie z decyzją dyrekcji',()=>{
@@ -488,13 +488,13 @@ test('regulamin przyjmuje tylko sama osoba, każdą wersję raz, a jej kopia dan
 const TETNO1='1'.repeat(16),TETNO2='2'.repeat(16),MAPA5=5
 test('dane o zdrowiu: trzy osobne zgody, każdej udziela wyłącznie sama osoba, a jedna nie pociąga innych',()=>{
   const g=swiat(),stany=kto=>Object.values(g.zdrowie(kto)).map(z=>z.stan)
-  assert.deepEqual(stany('ola'),['brak','brak','brak'],'nikt niczego nie zakłada')
+  assert.deepEqual(stany('ola'),['brak','brak','brak','brak'],'nikt niczego nie zakłada')
   assert.throws(()=>g.udzielZdrowie(SYSTEM,{kategoria:'tetno',wersja:TETNO1}),kod(403),'przejście ani serwer nie zrobią tego za nikogo')
   for(const q of [{kategoria:'plan',wersja:TETNO1},{kategoria:'tetno',wersja:'v1'},{kategoria:'tetno'},{kategoria:'tetno',wersja:TETNO1,konto:'ola'},undefined])assert.throws(()=>g.udzielZdrowie('ewa',q),kod(400),JSON.stringify(q))
   g.udzielZdrowie('ola',{kategoria:'tetno',wersja:TETNO1},'z1')
   assert.equal(g.udzielZdrowie('ola',{kategoria:'tetno',wersja:TETNO1},'z1').powtorzenie,true)
   assert.throws(()=>g.udzielZdrowie('ola',{kategoria:'tetno',wersja:TETNO1}),kod(409))
-  assert.deepEqual([stany('ola'),g.zdrowie('ola').tetno.wersja,stany('tomek')],[['udzielona','brak','brak'],TETNO1,['brak','brak','brak']])
+  assert.deepEqual([stany('ola'),g.zdrowie('ola').tetno.wersja,stany('tomek')],[['udzielona','brak','brak','brak'],TETNO1,['brak','brak','brak','brak']])
   g.udzielZdrowie('ola',{kategoria:'tetno',wersja:TETNO2})
   assert.equal(g.zdrowie('ola').tetno.wersja,TETNO2,'nowy tekst to nowa zgoda')
   assert.deepEqual(g.eksport('ola',{konto:'ola'}).zdrowie.map(({kategoria,stan,wersja})=>[kategoria,stan,wersja]),[['tetno','udzielona',TETNO2]])
@@ -516,7 +516,7 @@ test('cofnięcie zgody na dane o zdrowiu: jeden rodzaj, razem z pokazywaniem go 
   g.cofnijZdrowie('ola',{kategoria:'tetno'},'c1')
   assert.equal(g.cofnijZdrowie('ola',{kategoria:'tetno'},'c1').powtorzenie,true)
   assert.throws(()=>g.cofnijZdrowie('ola',{kategoria:'tetno'}),kod(409),'drugi raz nie ma czego cofać')
-  assert.deepEqual(Object.values(g.zdrowie('ola')).map(z=>[z.stan,z.wersja]),[['cofnieta',null],['udzielona',TETNO1],['brak',null]])
+  assert.deepEqual(Object.values(g.zdrowie('ola')).map(z=>[z.stan,z.wersja]),[['cofnieta',null],['udzielona',TETNO1],['brak',null],['brak',null]])
   assert.deepEqual(['treningi','tetno','odczucia'].map(z=>czyta(g,z)),[true,false,true],'trener traci tylko ten jeden zakres')
   assert.deepEqual(rewizje().map((r,i)=>r>przed[i]),[true,true,false],'otwarte strony osoby i trenera zamykają się')
   assert.throws(()=>g.udzielZgody('ola',{org:'studio',odbiorca:'tomek',zakresy:['tetno'],tekst:'zgoda-v1'}),kod(409),'trenerowi nie da się pokazać czegoś, czego One nie przechowuje')

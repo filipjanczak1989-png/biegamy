@@ -208,12 +208,15 @@ with tempfile.TemporaryDirectory() as dir, Popen(['node', '--no-warnings', 'prob
             klik(a, 'Historia')
             klik(a, 'Odcinki z biegu nr 1')
             a.locator('.odczucia summary').first.click()
+            # Zgoda na zapisywanie odczuć to jeszcze nie zgoda dla trenera. Formularz mówi to wprost, tym samym zdaniem, którym kieruje się serwer.
+            BEZ_ZAKRESU = 'Trener nie ma dziś Twojej zgody na odczucia'
+            expect(a.locator('.odczucia').first).to_contain_text(BEZ_ZAKRESU)
+            foto(a, 'zdrowie-trener-bez-odczuc')
             a.locator('.odczucia select').select_option('good')
             a.locator('.odczucia textarea').fill('Lekko do końca')
-            expect(a.locator('.odczucia')).to_contain_text('Trener nie ma dziś Twojej zgody na odczucia')
-            foto(a, 'zdrowie-bez-zakresu')
             a.locator('.odczucia').get_by_role('button', name='Zapisz zmianę').click()
-            expect(a.locator('.odczucia summary').first).to_contain_text('Dobrze', timeout=15000)
+            expect(a.locator('[role=status]').first).to_contain_text('Samopoczucie zapisane.')
+            a.wait_for_timeout(500)
 
             # Zapis dla siebie to jedno, a pokazanie trenerce drugie. Bez zakresu „odczucia” trenerka nie widzi słów, mimo zaznaczonego pola.
             assert widzi()['ocena'] == {'feel': None, 'comment': ''}, widzi()['ocena']
@@ -229,6 +232,15 @@ with tempfile.TemporaryDirectory() as dir, Popen(['node', '--no-warnings', 'prob
             assert widzi()['ocena'] == {'feel': 'good', 'comment': 'Lekko do końca'}, widzi()['ocena']
             zakladka(a, 'Zgody')
             expect(a.get_by_role('button', name='Cofnij: Odczucia', exact=True)).to_be_visible()
+            # Po nadaniu zakresu formularz przestaje ostrzegać.
+            do_one(a)
+            klik(a, 'Historia')
+            klik(a, 'Odcinki z biegu nr 1')
+            a.locator('.odczucia summary').first.click()
+            expect(a.locator('.odczucia textarea').first).to_have_value('Lekko do końca')
+            expect(a.locator('.odczucia').first).not_to_contain_text(BEZ_ZAKRESU)
+            a.get_by_role('link', name='Moje konto').click()
+            expect(a.locator('#zakladki')).to_contain_text('Dane o zdrowiu', timeout=15000)
 
             # Cofnięcie: jedno kliknięcie otwiera wyjaśnienie, drugie usuwa. Zostaje to, na co osoba się nie skarży.
             zakladka(a, 'Dane o zdrowiu')

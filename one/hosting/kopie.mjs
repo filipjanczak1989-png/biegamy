@@ -210,6 +210,9 @@ function usunPonownie(pliki,usuniete,zegar,o={}){
   try{
     for(const konto of konta)if(g.kontekst(konto).stan!=='usuniete')g.usunKonto(SYSTEM,{konto,powod:'odtworzenie-kopii'})
     for(const konto of g.doWyczyszczenia(SYSTEM,{mapa:WERSJA_MAPY})){
+      // Ta sama chwila co przy pierwszym usunięciu: konto jest już zamknięte, dane jeszcze są. Kto musi coś z nich zachować bez osoby
+      // (wkład do trwającej akcji), robi to tutaj, na plikach tej kopii. Błąd zatrzymuje ponowienie, zanim cokolwiek zniknie.
+      o.przedUsunieciem?.(konto,{pliki})
       wyczyscPliki(pliki,konto)
       g.odnotujWyczyszczenie(SYSTEM,{konto,mapa:WERSJA_MAPY})
       ile++
@@ -244,7 +247,7 @@ const zaleglosci=(pliki,usuniete,o)=>duchy(pliki.genesis,usuniete).length>0||cof
 
 // Usunięte konta i dane bez zgody znikają z zachowanych kopii. Każda kopia jest przebudowywana obok i podmieniana gotowa.
 // Kopia, której nie da się sprawdzić, nie jest po cichu pomijana. konta: numery z bazy, rejestr: odczytany czytajRejestr().
-export function oczyscKopie({cel,konta=[],rejestr=pusty(),zegar=Date.now,klucz=null}){
+export function oczyscKopie({cel,konta=[],rejestr=pusty(),zegar=Date.now,klucz=null,przedUsunieciem=null}){
   const wynik={oczyszczone:0,bez:0,bledy:[]},lista=new Set(konta),znane=zRejestru(rejestr,klucz),usuniete=id=>lista.has(id)||znane(id)
   for(const k of spisKopii(cel)){
     const stara=sprawdzKopie(k.katalog,{klucz})
@@ -253,7 +256,7 @@ export function oczyscKopie({cel,konta=[],rejestr=pusty(),zegar=Date.now,klucz=n
     const tmp=roboczy(cel)
     try{
       for(const n of BAZY)copyFileSync(join(k.katalog,n+'.sqlite'),join(tmp,n+'.sqlite'))
-      usunPonownie(plikiW(tmp),usuniete,zegar,KOPIA)
+      usunPonownie(plikiW(tmp),usuniete,zegar,{...KOPIA,przedUsunieciem})
       const {czas,commit,powod,zrodlo,usuniecia}=stara.manifest
       zapiszManifest(tmp,opisz(tmp,{czas,commit,powod,zrodlo,...(usuniecia?{usuniecia}:{}),oczyszczono:zegar()}),klucz)
       const w=sprawdzKopie(tmp,{klucz})
@@ -275,7 +278,7 @@ export function oczyscKopie({cel,konta=[],rejestr=pusty(),zegar=Date.now,klucz=n
       try{db.prepare('SELECT count(*) FROM sqlite_master').get()}finally{db.close()}
     }
     if(zaleglosci(plikiW(katalog),usuniete,KOPIA)){
-      usunPonownie(plikiW(katalog),usuniete,zegar,KOPIA)
+      usunPonownie(plikiW(katalog),usuniete,zegar,{...KOPIA,przedUsunieciem})
       wynik.oczyszczone++
     }
   }catch(e){wynik.bledy.push(basename(katalog)+': '+e.message)}
@@ -295,7 +298,7 @@ const odlozone=cel=>existsSync(cel)?readdirSync(cel).filter(n=>n.startsWith('odl
 //   kwarantanna  true: brak dowodu nie jest odmową, ale bazy trafiają do podkatalogu, którego żaden serwer nie otwiera.
 // Dowodem aktualności jest świadek albo pierwotne bazy, które poszły dalej niż kopia. Bez jednego i drugiego: odmowa, zanim cokolwiek
 // zostanie wgrane.
-export function odtworz({kopia,cel,rejestr,dowod=null,kwarantanna=false,zegar=Date.now,klucz=null}){
+export function odtworz({kopia,cel,rejestr,dowod=null,kwarantanna=false,zegar=Date.now,klucz=null,przedUsunieciem=null}){
   const w=sprawdzKopie(kopia,{klucz})
   wymagaj(w.ok,409,'Nie odtwarzam: '+w.powod)
   const {aktualny,pierwotne}=znajdzRejestr({kopia,rejestr,klucz,manifest:w.manifest})
@@ -317,7 +320,7 @@ export function odtworz({kopia,cel,rejestr,dowod=null,kwarantanna=false,zegar=Da
     // Praca zawsze zaczyna się w kwarantannie. Pod właściwe nazwy trafiają dopiero bazy, w których ponowiono i sprawdzono usunięcia.
     opiszKwarantanne(cel,{od:zegar(),powod:pewny?'odtwarzanie w toku':'nie da się potwierdzić, że rejestr usunięć jest aktualny',kopia:basename(kopia),rejestr:napis(glowa(aktualny))})
     for(const n of BAZY)copyFileSync(join(kopia,n+'.sqlite'),plikiW(obok)[n])
-    const ponowione=usunPonownie(plikiW(obok),zRejestru(aktualny,klucz),zegar)
+    const ponowione=usunPonownie(plikiW(obok),zRejestru(aktualny,klucz),zegar,{przedUsunieciem})
     if(pewny)przenies(cel)
     return {czas:w.manifest.czas,commit:w.manifest.commit,ponowioneUsuniecia:ponowione,kwarantanna:!pewny}
   }catch(e){
@@ -373,19 +376,19 @@ function przenies(katalog){
 const zdanie=t=>typeof t==='string'&&t.trim().length>=20
 const oswiadcz=(kopie,wpis)=>writeFileSync(join(kopie,OSWIADCZENIA),JSON.stringify(wpis)+'\n',{flag:'a',mode:0o600})
 // Koniec kwarantanny: świadek potwierdza rejestr albo człowiek bierze decyzję na siebie. Oświadczenie zostaje obok kopii.
-export function zwolnij({katalog,kopie,klucz=null,rejestr=czytajRejestr(kopie,{klucz}),dowod=null,oswiadczenie=null,zegar=Date.now}){
+export function zwolnij({katalog,kopie,klucz=null,rejestr=czytajRejestr(kopie,{klucz}),dowod=null,oswiadczenie=null,zegar=Date.now,przedUsunieciem=null}){
   const k=wKwarantannie(katalog)
   wymagaj(k,409,'Te bazy nie są w kwarantannie')
   if(dowod)sprawdzDowod(rejestr,dowod)
   else wymagaj(zdanie(oswiadczenie),409,'Podaj świadka albo oświadczenie: skąd wiadomo, że nikt więcej nie usunął konta')
-  const ponowione=usunPonownie(plikiW(join(katalog,KWARANTANNA)),zRejestru(rejestr,klucz),zegar)
+  const ponowione=usunPonownie(plikiW(join(katalog,KWARANTANNA)),zRejestru(rejestr,klucz),zegar,{przedUsunieciem})
   if(!dowod)oswiadcz(kopie,{czas:zegar(),kwarantanna:k,rejestr:napis(glowa(rejestr)),oswiadczenie:oswiadczenie.trim()})
   przenies(katalog)
   return {ponowioneUsuniecia:ponowione,podstawa:dowod?'świadek':'oświadczenie'}
 }
 // Przed otwarciem baz. Kwarantanna i brak rejestru zatrzymują start. Usunięcia, których bazy nie znają, są ponawiane, zanim ktokolwiek
 // wejdzie. Dotyczy też baz wgranych ręcznie, z pominięciem odtworz().
-export function przedStartem({katalog,kopie,klucz=null,zegar=Date.now}){
+export function przedStartem({katalog,kopie,klucz=null,zegar=Date.now,przedUsunieciem=null}){
   if(wKwarantannie(katalog)?.etap==='przenoszenie')przenies(katalog)
   const k=wKwarantannie(katalog),pliki=plikiW(katalog)
   wymagaj(!k,503,'Bazy są w kwarantannie: '+k?.powod)
@@ -399,7 +402,7 @@ export function przedStartem({katalog,kopie,klucz=null,zegar=Date.now}){
   wymagaj(!konta||jestRejestr(kopie),503,'Bazy zawierają konta, a obok nie ma rejestru usunięć. Nie wiadomo, czy ktoś z nich nie usunął konta.')
   if(!jestRejestr(kopie))zapiszRejestr(kopie,[],{zegar,klucz})
   const usuniete=zRejestru(czytajRejestr(kopie,{klucz}),klucz)
-  return konta&&zaleglosci(pliki,usuniete,{naStart:true})?usunPonownie(pliki,usuniete,zegar,{naStart:true}):0
+  return konta&&zaleglosci(pliki,usuniete,{naStart:true})?usunPonownie(pliki,usuniete,zegar,{naStart:true,przedUsunieciem}):0
 }
 // Rejestr w pierwszej postaci: lista {konto,czas} bez podpisu, sprzed tej poprawki. Przyjmujemy go tylko z własnego katalogu kopii.
 function przepiszStary(kopie,{klucz,zegar}){
