@@ -244,11 +244,13 @@ test('powrót planu: tylko pola zmienione w One, odcinki słowami, a rekordu rus
       ['Długi',{date:dz(4)}],['Interwały',{distance_km:9,pace:null,heart_rate:null,description:'7 x 1 km',steps:null}],['Siłownia',{duration_min:50}],['Tempo',{date:dz(2)}]],'słowa i tempo trenera zostają tam, gdzie nikt ich nie zmienił')
     assert.deepEqual(po.filter(t=>!stary(t)).map(t=>[String(t.date).slice(0,10),t.type,t.distance_km,t.duration_min,t.description,t.plan_source,t.coach_id===null]).sort((a,b)=>a[0]<b[0]?-1:1),[
       [dz(5),'Rower',null,60,null,null,true],[dz(8),'Interwały',5.6,null,'Żwawo · Interwał · 5 × 800 m · 3:45 min/km · między nimi 400 m truchtu','coach',false],[dz(9),'Siłownia',null,45,null,'coach',false],[dz(10),'Spokojny',null,45,null,'coach',false]])
+    const drugi=powrot({paczka:z.eksportuj(TERAZ+H+MIN).paczka,katalog:k,zegar:()=>TERAZ+H+MIN}).raport
+    assert.deepEqual([drugi.dopisane.trainings,drugi.poprawione,drugi.doDecyzji.zmienioneWObuMiejscach],[0,0,[]],'następny plik wie, co zapisał poprzedni')
     // Kto w tym czasie zrobił albo zmienił trening w starej aplikacji, temu plik niczego nie nadpisze.
     for(const zmiana of ["status='done'","description='Jednak inaczej'"]){
       z.pg.zapytaj(`update public.trainings set date='${dz(1)}',${zmiana} where date='${dz(2)}' and athlete_id='${ath('ala')}'`)
       const r=powrot({paczka:z.eksportuj(TERAZ+2*H).paczka,katalog:k,zegar:()=>TERAZ+2*H}).raport
-      assert.ok(r.doDecyzji.zmienioneWObuMiejscach.some(x=>x.tabela==='trainings'),zmiana)
+      assert.deepEqual([r.poprawione,r.doDecyzji.zmienioneWObuMiejscach.length],[0,1],zmiana)
       z.pg.zapytaj(`update public.trainings set date='${dz(2)}',status='planned',description='2 km rozgrzewki, 5 km w 4:50, 2 km schłodzenia' where date='${dz(1)}' and athlete_id='${ath('ala')}'`)
     }
     // Ponowne przejście tej samej osoby: One poznaje swoje zmiany i swoje dopisane jednostki.

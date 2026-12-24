@@ -305,6 +305,7 @@ test('plan ze starej aplikacji: cały tydzień ze słowami trenera, własny osob
   const wlasny=nowy(5,'ala',11,'Spokojny',{coach_id:null,plan_source:'generator',distance_km:5}),wlasnyBartka=nowy(6,'bartek',3,'Regeneracja',{coach_id:null,plan_source:null,duration_min:30}),drugiBartka=nowy(8,'bartek',4,'Spokojny',{coach_id:null,plan_source:null,distance_km:4})
   const dawnaTrenerka=nowy(9,'ala',14,'Spokojny',{distance_km:6,coach_id:uid(100000+OSOBY.trenerka)}),wolnyCeliny=nowy(10,'celina',5,'Odpoczynek',{coach_id:null,plan_source:'generator'}),dlugiCeliny=plany.find(t=>t.athlete_id===ath('celina')&&t.date===dz(2))
   nowy(11,'ala',13,'Spokojny',{distance_km:6,coach_id:uid(100000+OSOBY.darek)})
+  const [wolny2,bieg2]=[nowy(12,'celina',20,'Odpoczynek',{coach_id:null,plan_source:'generator'}),nowy(13,'celina',21,'Spokojny',{coach_id:null,plan_source:'generator',distance_km:7})]
   let w=await wczytajDo(k,B)
   assert.deepEqual(w.uwagi.planBezMiejsca,{'bez-miary':1,'zajety-dzien':1})
   let p=await plan(ala)
@@ -321,17 +322,18 @@ test('plan ze starej aplikacji: cały tydzień ze słowami trenera, własny osob
     const {wersja}=o.uslugi.terminy.zapisz(o.p,id,{cel:ala,data:i.data,id:i.id,metry:8500,typ:i.typ,opis:i.opis,wersja:z.wersja})
     o.uslugi.terminy.zapisz(o.p,id,{cel:ala,data:dz(12),id:null,metry:null,minuty:null,typ:'Dzień wolny',wersja})
   },'trener')
-  await jako(celina,(o,id)=>o.uslugi.plan.wlasnyTrening(o.p,id,{id:null,wersja:o.uslugi.terminy.wlasne(o.p,id).wersja,data:dz(2),typ:'Rower',metry:null,minuty:60}))
+  for(const [dzien,typ,minuty] of [[2,'Rower',60],[22,'Dzień wolny',null]])await jako(celina,(o,id)=>o.uslugi.plan.wlasnyTrening(o.p,id,{id:null,wersja:o.uslugi.terminy.wlasne(o.p,id).wersja,data:dz(dzien),typ,metry:null,minuty}))
   await jako(ala,(o,id)=>{const z=o.uslugi.terminy.czytaj(o.p,id),i=z.plan.find(x=>x.data===dz(9));o.uslugi.plan.przesunTrening(o.p,id,{id:i.id,wersja:z.wersja,data:dz(10)})})
   // W tym czasie w starej aplikacji: nowy opis, zamienione dni, skasowane wybieganie, interwały bez kilometrów i bieg w dniu, który w One jest wolny.
   const C=structuredClone(B),c=C.dane.trainings,wC=t=>c.find(x=>x.id===t.id)
   wC(na(1)).description='Dziś lżej';wC(na(3)).distance_km=12;[wC(na(4)).date,wC(na(5)).date]=[dz(5),dz(4)];wC(interwaly).distance_km=null;wC(naCzas).duration_min=50;wC(wlasny).distance_km=7
-  wC(dawnaTrenerka).coach_id=null;[wC(wolnyCeliny).date,wC(dlugiCeliny).date]=[dz(2),dz(5)]
+  wC(dawnaTrenerka).coach_id=null;[wC(wolnyCeliny).date,wC(dlugiCeliny).date]=[dz(2),dz(5)];[wC(wolny2).date,wC(bieg2).date]=[dz(21),dz(22)]
   C.dane.trainings=c.filter(t=>![na(6).id,drugiBartka.id].includes(t.id))
   C.dane.trainings.push({...wC(na(1)),id:uid(910007),date:dz(12),description:null})
   w=await wczytajDo(k,C)
   assert.deepEqual([w.uwagi.zmienionePoPrzejsciu,w.uwagi.odwolanePlany,w.uwagi.planBezMiejsca],[2,2,{'bez-miary':2,'zajety-dzien':2}])
-  assert.deepEqual((await plan(celina)).wlasny,[[dz(2),'Rower',60,''],[dz(5),'Długi bieg',15000,'Z generatora']],'odpoczynek nie zostaje obok biegu, który wszedł na jego dzień')
+  assert.deepEqual((await plan(celina)).wlasny,[[dz(2),'Rower',60,''],[dz(5),'Długi bieg',15000,'Z generatora'],[dz(21),'Spokojny bieg',7000,''],[dz(22),'Dzień wolny',null,'']],
+    'odpoczynek nie zostaje obok biegu: ani tego, który wszedł na jego dzień, ani tego, który ze swojego dnia nie mógł się ruszyć')
   p=await plan(ala)
   assert.deepEqual(p.trenera,wgDni([[dz(1),'Bieg ciągły',9000,'Dziś lżej\nTempo: 4:50 · Tętno: 160-168'],[dz(3),'Interwały',8500,INTERWALY],[dz(4),'Trening siłowy',40,'Przysiady <b>i deska</b> 🏋️‍♀️ "cytat" \\ukośnik\nnowy wiersz'],[dz(5),'Dzień wolny',null,''],
     [dz(10),'Spokojny bieg',3600,''],[dz(12),'Dzień wolny',null,'']]),'poprawki trenera przeszły, zmiany z One zostały, a dni wymieniły się miejscami')
@@ -339,7 +341,7 @@ test('plan ze starej aplikacji: cały tydzień ze słowami trenera, własny osob
   assert.equal(p.nowe,8,'zmian, które trener zrobił w One, wczytanie nie oznacza jako przeczytane')
   assert.deepEqual(await dawne(),[[dz(14),'Spokojny bieg',6000,'']],'trenerka usunęła konto w starej aplikacji, a plan nie przeskoczył do innego kalendarza')
   l=zgodne(C)
-  assert.deepEqual([l.zmienioneWOne,l.skasowane,l.bezMiary],[3,2,2])
+  assert.deepEqual([l.zmienioneWOne,l.skasowane,l.bezMiary],[4,2,2])
   const przed=zrzut(k),trzeci=await wczytajDo(k,C)
   assert.deepEqual([trzeci.historia.nowe,trzeci.historia.zmienione,trzeci.uwagi.odwolanePlany],[0,0,0])
   assert.deepEqual(zrzut(k),przed,'ta sama paczka niczego nie zmienia')

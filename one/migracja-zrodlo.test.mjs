@@ -71,9 +71,9 @@ test('plan trenera: słowa i liczby wchodzą do kalendarza bez poprawiania, a cz
   assert.deepEqual([j('Siłownia'),j('Interwały',{description:'wg uznania'}),j('Regeneracja'),j('Spokojny',{duration_min:5000}),j('Kajaki',{duration_min:50}),j(null,{distance_km:5})].map(w=>w.powod),
     ['bez-miary','bez-miary','bez-miary','bez-miary','nieznana-nazwa','nieznana-nazwa'])
   // Długie słowa skracamy na granicy wyrazu i mówimy, gdzie jest całość. Liczby zostają.
-  const dlugi=j('Tempo',{distance_km:9,pace:'4:50',description:'spokojnie '.repeat(90)}),znaki=j('Tempo',{distance_km:9,description:'🏃'.repeat(400)}).jednostka.opis
+  const dlugi=j('Tempo',{distance_km:9,pace:'4:50',description:'spokojnie '.repeat(90)}),znaki=['','a'].map(x=>j('Tempo',{distance_km:9,description:x+'🏃'.repeat(400)}).jednostka.opis)
   assert.ok(dlugi.skrocony&&dlugi.jednostka.opis.length<=600&&/spokojnie… Całość: Moje konto, zakładka Historia BiegaMy\.run\.\nTempo: 4:50$/.test(dlugi.jednostka.opis),dlugi.jednostka.opis)
-  assert.ok(znaki.length<=600&&!/[\ud800-\udbff](?![\udc00-\udfff])/.test(znaki),'znak nie jest przecięty na pół')
+  assert.ok(znaki.every(x=>x.length<=600&&!/[\ud800-\udbff](?![\udc00-\udfff])/.test(x)),'znak nie jest przecięty na pół')
   assert.equal(j('Tempo',{distance_km:9,pace:'szybko '.repeat(30)}).jednostka.opis.length<=70,true)
 })
 

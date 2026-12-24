@@ -68,6 +68,8 @@ export function powrot({paczka,katalog,org='biegamy',godziny=null,zegar=Date.now
           ...(!innaMiara?{}:w.metry?{distance_km:dystans,...(byla.metry?{}:{duration_min:null})}:{duration_min:minuty,...(byla.metry?{distance_km:null}:{})}),
           ...(innyOpis?{description:slowa,pace:null,heart_rate:null}:{})}
         const teraz=jednostkaPlanu(s,{wlasna:konto===trener}).jednostka,gdy=Object.fromEntries(Object.keys(pola).map(k=>[k,s[k]??null]))
+        // Poprzedni plik już to zapisał.
+        if(Object.entries(pola).every(([k,v])=>v===null||gdy[k]===null?v===gdy[k]:typeof v==='number'?v===Number(gdy[k]):k==='date'?v===String(gdy[k]).slice(0,10):v===gdy[k]))continue
         if(s.steps&&(innyOpis||innaMiara))Object.assign(pola,{steps:null,steps_version:null})
         zmiany.push({tabela:'trainings',id:z.id,pola,gdy,zgodne:!!teraz&&s.status==='planned'&&tresc({...teraz,data:String(s.date).slice(0,10)})===tresc(byla)})
         continue
