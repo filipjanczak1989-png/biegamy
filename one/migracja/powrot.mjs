@@ -97,6 +97,7 @@ export function powrot({paczka,katalog,org='biegamy',godziny=null,zegar=Date.now
     }
     const starePojedynki=new Set(d.duels.map(p=>p.id))
     dec.pojedynki=hv('pojedynki').filter(p=>!starePojedynki.has(p.id)).length
+    Object.assign(dec,tylkoWOne(czytaj,org,osoba))
 
     // Prywatność idzie za osobą: ukryty profil i zakończona współpraca z trenerem obowiązują także po powrocie.
     const ludzie=new Map(hv('osoby').map(o=>[o.id,o.widok])),trenerPrzejscia=new Map(czytaj('klub','SELECT konto,trener FROM dawne_osoby WHERE org=?',org).map(r=>[r.konto,r.trener]))
@@ -115,6 +116,17 @@ export function powrot({paczka,katalog,org='biegamy',godziny=null,zegar=Date.now
   raport.poprawione=zmiany.filter(z=>z.zgodne).length
   raport.doDecyzji.zmienioneWObuMiejscach=zmiany.filter(z=>!z.zgodne).map(({tabela,id})=>({tabela,id}))
   return {sql:zapiszSql(nowe,zmiany.filter(z=>z.zgodne),{teraz,paczka}),raport}
+}
+
+// Dziennik One ma więcej, niż umie przyjąć ten plik. Dyrektor ma to zobaczyć przed powrotem, a nie dowiedzieć się od zawodnika.
+// Aktywność przyjęta z zegarka wraca razem z zapisem zegarka, więc tu liczą się tylko wpisane ręką. Treść odczuć zostaje w One: to dane o zdrowiu.
+function tylkoWOne(czytaj,org,osoba){
+  const wiersze=(t,sql)=>czytaj('klub',"SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",t).length?czytaj('klub',sql,org).filter(r=>osoba.has(r.konto)).length:0
+  const ostatnia=t=>`FROM ${t} AS a WHERE org=? AND wersja=(SELECT max(wersja) FROM ${t} WHERE org=a.org AND konto=a.konto`
+  return {aktywnosciInneNizBieg:wiersze('aktywnosci','SELECT konto '+ostatnia('aktywnosci')+' AND id=a.id) AND aktywna=1 AND zegarek IS NULL'),
+    rodzajeBiegow:wiersze('rodzaje_biegow',"SELECT konto FROM rodzaje_biegow WHERE org=? AND rodzaj<>'Spokojny'"),
+    odczuciaPodTreningami:wiersze('odczucia_treningu','SELECT konto '+ostatnia('odczucia_treningu')+" AND dostawca=a.dostawca AND wpis=a.wpis) AND (feel<>'' OR comment<>'')"),
+    odpowiedziPodTreningami:wiersze('odpowiedzi_treningu','SELECT konto FROM odpowiedzi_treningu WHERE org=?')}
 }
 
 const cytat=s=>"'"+String(s).replaceAll("'","''")+"'"

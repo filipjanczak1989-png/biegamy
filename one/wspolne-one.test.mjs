@@ -1,0 +1,132 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync,readdirSync} from 'node:fs'
+import {fileURLToPath} from 'node:url'
+import {dokumenty} from './convergence/dokumenty.mjs'
+import {SYSTEM} from './genesis/genesis.mjs'
+import {okrazenia,plik} from './convergence/fit-probny.mjs'
+import {swiat,utc} from './convergence/swiat-fit.mjs'
+
+// Wspólne złożenie One: zachowanie na styku dostaw, którego żadna z nich sama nie sprawdza.
+const DZIS='2026-12-23',nr=n=>String(n).repeat(32).slice(0,32)
+const zrodlo=p=>readFileSync(new URL(p,import.meta.url),'utf8')
+
+// Nazwy wszystkich poleceń, które zna serwer. Nowe polecenie samo wchodzi do próby.
+function polecenia(){
+  const s=zrodlo('serwer.mjs'),obsluga=s.slice(s.indexOf('let wynik\n'),s.lastIndexOf('res.end(JSON.stringify(')),p=zrodlo('platforma.mjs')
+  const listy=[...obsluga.matchAll(/\[([^\]]+)\]\.includes\(typ\)/g),...p.slice(p.indexOf('const zdolnosci={'),p.indexOf('const historiaCelu')).matchAll(/:\[([^\]]+)\]/g)]
+  return [...new Set([...obsluga.matchAll(/typ==='([a-zA-Z]+)'/g)].map(m=>m[1]).concat(listy.flatMap(m=>[...m[1].matchAll(/'([a-zA-Z]+)'/g)].map(x=>x[1]))))]
+}
+const HERITAGE=['stan','strona','sport','skrzynka','akcje','starty','profil']
+// Te polecenia zmieniają wejście, sesję albo rolę, a danych o treningu nie oddają.
+const WEJSCIA=['wyjdz','zmien','demo','wejscie','obserwuj','odwolaj']
+// Każde polecenie z każdym rozsądnym adresem. Zwraca, co odpowiedziało i z jaką treścią.
+async function wszystko(x,sesja){
+  const odpowiedzi=[],adresy=[{},{cel:'ania'},{cel:'ania',plan:1},{cel:'ania',data:DZIS},{cel:'ania',kalendarz:true},{cel:'ania',od:0},{data:DZIS},{plan:1},{konto:'ania'},{id:'ania'}]
+  const {rewizja}=await x.s.ok('kontekst',{},sesja)
+  const pytaj=async(typ,q)=>{const r=await x.s.surowe(typ,q,sesja,rewizja);if(r.s===200)odpowiedzi.push([typ,JSON.stringify(r.j)])}
+  for(const typ of polecenia())if(!WEJSCIA.includes(typ))for(const q of adresy)await pytaj(typ,q)
+  for(const typ of HERITAGE)for(const q of [{typ},{typ,id:'ania'},{typ,lista:'wpisy'},{typ,osoba:'ania'}])await pytaj('heritage',q)
+  for(const typ of ['ja','zgody','podopieczni','zdrowie'])for(const q of [{typ},{typ,konto:'ania'},{typ,zawodnik:'ania'}])await pytaj('genesis',q)
+  assert.equal((await x.s.ok('kontekst',{},sesja)).rewizja,rewizja,'próba niczego nie zmieniła')
+  return odpowiedzi
+}
+const gdzie=(odp,wzor)=>[...new Set(odp.filter(([,t])=>wzor.test(t)).map(([typ])=>typ))].sort()
+
+test('dane o zdrowiu nie wychodzą do trenera ani do nikogo innego żadnym poleceniem serwera, dopóki zawodnik sam ich nie pokaże',{timeout:300000},async t=>{
+  const x=await swiat(t,{srodowisko:{dokumenty}}),{s}=x,{ok}=s,zeton={}
+  for(const k of ['ania','piotr'])x.g.powiazKonto(SYSTEM,{konto:k,dostawca:'test',podmiot:'sub-'+k})
+  for(const k of ['ania','piotr']){
+    zeton[k]=await s.zetonDla('sub-'+k)
+    if((await s.toz(zeton[k],{typ:'ja'})).regulamin===false)await s.toz(zeton[k],{typ:'przyjmij',regulamin:(await s.wejscie({typ:'dostawcy'})).j.regulamin})
+  }
+  for(const {kategoria,wersja} of (await s.toz(zeton.ania,{typ:'zdrowie'})).kategorie)await s.toz(zeton.ania,{typ:'udzielZdrowie',kategoria,wersja,klucz:'u-'+kategoria})
+  let ania=await x.wejdz('ania')
+  // Bieg z pliku z tętnem, bieg z ręki o rozpoznawalnym dystansie i rower, każdy z prywatną notatką, do tego posiłek i własny produkt.
+  await x.bieg('ania',ania,utc(DZIS+'T07:00:00Z'))
+  await ok('zapiszReczny',{utc:utc('2026-12-22T07:00:00Z'),metry:7391,czas:2400,wersja:0,potwierdzam:true},ania)
+  await ok('zapiszAktywnosc',{id:nr(1),wersja:0,rodzaj:'Rower',dzien:'2026-12-21',minuty:47,metry:21573},ania)
+  const zapis=(await ok('treningi',{},ania)).wpisy
+  const notatka=(w,wersja,dlaTrenera)=>ok('ocenaTreningu',{dostawca:w.dostawca,id:w.id,feel:'bad',comment:'KANAREK-NOTATKA-'+w.dostawca,wersja,dlaTrenera},ania)
+  for(const w of zapis)if(!w.odcinki)await notatka(w,0,false)
+  await ok('ocenaBiegu',{plan:1,nr:13,wersja:0,feel:'bad',comment:'KANAREK-ODCINKI',dlaTrenera:false},ania)
+  await ok('posilek',{data:DZIS,pora:1,kcal:1234,klucz:nr(2)},ania)
+  await ok('kuchnia',{title:'KANAREK-PRODUKT',kcal:100,bialko:10,tluszcz:5,wegle:20,data:DZIS,wersja:0},ania)
+  const tajne=/KANAREK|"tetno":\d|"kcal":1234/,cudze=/KANAREK|"tetno":\d|"kcal":1234|7391|21573/
+  const moje=await wszystko(x,ania)
+  assert.ok(moje.length>=40&&['dzien','kuchnia','pomiary','treningi'].every(n=>gdzie(moje,tajne).includes(n)),'próba widzi dane tam, gdzie są: '+gdzie(moje,tajne))
+  const piotr=()=>x.wejdz('piotr','trener')
+  let u=await wszystko(x,await piotr())
+  assert.ok(gdzie(u,/7391/).includes('treningi')&&gdzie(u,/21573/).includes('treningi'),'trener ze zgodą na treningi widzi same treningi')
+  assert.deepEqual(gdzie(u,tajne),[],'trener')
+  for(const [kto,rola] of [['tola','trener'],['ela','zawodnik'],['ewa','wlasciciel']]){
+    const o=await wszystko(x,await x.wejdz(kto,rola))
+    assert.ok(o.length>0,kto)
+    assert.deepEqual(gdzie(o,cudze),[],rola+' '+kto)
+  }
+  // Pokazana notatka dociera do trenera jedną drogą, a cofnięcie zgody zamyka także ją.
+  const reczny=(await ok('treningi',{},ania)).wpisy.find(w=>w.dostawca==='reczny')
+  await notatka(reczny,1,true)
+  u=await wszystko(x,await piotr())
+  assert.deepEqual(gdzie(u,tajne),['treningi'])
+  assert.deepEqual([...new Set(u.flatMap(([,t])=>t.match(/KANAREK-[A-Z]+-?[a-z]*/g)??[]))],['KANAREK-NOTATKA-reczny'],'tylko ta jedna notatka')
+  await s.toz(zeton.ania,{typ:'cofnijZdrowie',kategoria:'odczucia'})
+  assert.deepEqual(gdzie(await wszystko(x,await piotr()),tajne),[])
+  ania=await x.wejdz('ania')
+  assert.deepEqual(gdzie(await wszystko(x,ania),/KANAREK-(NOTATKA|ODCINKI)/),[],'cofnięcie usuwa notatki także właścicielce')
+  assert.deepEqual((await ok('treningi',{},ania)).wpisy.map(w=>w.metry),[7391,21573],'treningi zostają')
+})
+
+test('dwa zadane biegi, wybór zawodnika, rozmowa pod biegiem, wycofanie i zmiana trenera działają razem',async t=>{
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{ok}=x.s,D='2026-12-22'
+  let ania=await x.wejdz('ania'),piotr=await x.wejdz('piotr','trener')
+  await ok('zlecBieg',{cel:'ania',id:null,wersja:0,data:D,metry:8000,typ:'Spokojny bieg'},piotr)
+  await ok('zlecBieg',{cel:'ania',id:null,wersja:1,data:D,metry:6000,typ:'Interwały'},piotr)
+  // Kolejność w dzienniku jest odwrotna niż w planie, więc dopasowanie po kolejności dałoby zły wynik.
+  for(const [i,[g,metry,czas]] of [['06',6000,1700],['16',8000,2700]].entries())await ok('zapiszReczny',{utc:utc(D+'T'+g+':00:00Z'),metry,czas,wersja:i,potwierdzam:true},ania)
+  const historia=()=>ok('historiaSerii',{},ania),dziennik=async()=>(await ok('porownaj',{},ania)).wpisy
+  const przypisz=async(metry,plan)=>{const w=(await dziennik()).find(w=>w.metry===metry),o=(await historia()).wybory.find(o=>o.id===w.id);await ok('koryguj',{operacja:'przypisz',dostawca:w.dostawca,id:w.id,wersja:o.wersja,plan,stan:o.stan},ania);return w}
+  const wykonane=async h=>(h??await historia()).realizacja.map(r=>[r.typ,r.wykonanie?.metry??null])
+  assert.deepEqual(await wykonane(),[['Spokojny bieg',null],['Interwały',null]],'One nie zgaduje')
+  const szybki=await przypisz(6000,2)
+  await przypisz(8000,1)
+  assert.deepEqual(await wykonane(),[['Spokojny bieg',8000],['Interwały',6000]])
+  assert.deepEqual(await wykonane(await ok('historiaSerii',{cel:'ania'},piotr)),[['Spokojny bieg',8000],['Interwały',6000]],'trener widzi to samo')
+  const wpis=async(kto,q={})=>(await ok('treningi',q,kto)).wpisy.find(w=>w.id===szybki.id)
+  await ok('ocenaTreningu',{dostawca:'reczny',id:szybki.id,feel:'good',comment:'Równo',wersja:0,dlaTrenera:true},ania)
+  await ok('odpowiedzTreningu',{cel:'ania',dostawca:'reczny',id:szybki.id,znacznik:(await wpis(piotr,{cel:'ania'})).znacznik,tekst:'Za tydzień dłuższe odcinki'},piotr)
+  // Rozmowa jest przy biegu, a nie przy jednostce planu: zmiana wyboru jej nie gubi.
+  await przypisz(6000,null)
+  assert.deepEqual([(await wpis(ania)).ocena.comment,(await wpis(ania)).odpowiedzi.map(o=>o.tekst)],['Równo',['Za tydzień dłuższe odcinki']])
+  const koryguj=async operacja=>ok('koryguj',{operacja,dostawca:'reczny',id:szybki.id,wersja:(await ok('porownaj',{},ania)).wersja},ania)
+  await koryguj('wycofaj')
+  const po=await ok('treningi',{},ania)
+  assert.deepEqual(po.wycofane.map(w=>[w.id,w.comment,w.odpowiedzi.map(o=>o.tekst)]),[[szybki.id,'Równo',['Za tydzień dłuższe odcinki']]],'słowa obojga zostają przy wycofanym biegu')
+  assert.equal(await wpis(piotr,{cel:'ania'}),undefined,'trener nie widzi wycofanego biegu')
+  await koryguj('przywroc')
+  assert.deepEqual((await wpis(ania)).odpowiedzi.map(o=>o.tekst),['Za tydzień dłuższe odcinki'])
+  x.g.zmienTrenera('ewa',{org:'bm',zawodnik:'ania',z:'piotr',na:'tola'})
+  x.g.udzielZgody('ania',{org:'bm',odbiorca:'tola',zakresy:['plan','treningi'],tekst:'proba-zgody'})
+  ania=await x.wejdz('ania')
+  assert.notEqual(await x.st('treningi',{cel:'ania'},await x.wejdz('piotr','trener')),200,'poprzedni trener')
+  assert.deepEqual((await ok('treningi',{cel:'ania'},await x.wejdz('tola','trener'))).wpisy,[],'nowa trenerka nie dostaje treningów ani rozmowy z poprzedniej współpracy')
+  assert.deepEqual([(await wpis(ania)).ocena.comment,(await wpis(ania)).odpowiedzi.map(o=>o.tekst)],['Równo',['Za tydzień dłuższe odcinki']],'zawodniczka zachowuje całą rozmowę')
+})
+
+// Lekcja ze starej aplikacji: dane potrafią wyjść do nowego dostawcy razem z nową funkcją, zanim ktokolwiek zapyta o zgodę.
+// Dopisanie adresu poniżej jest decyzją o danych: kto je dostaje, za jaką zgodą i co o tym mówi polityka prywatności.
+const DOSTAWCY=new Map([['intervals.icu','zegarek, po połączeniu przez zawodnika'],['biegamy.run','stara aplikacja: konto i odnośniki'],['www.w3.org','przestrzeń nazw SVG, bez połączenia'],['www.topografix.com','przestrzeń nazw GPX, bez połączenia']])
+// Narzędzia, których używa się przed uruchomieniem One. Nie mają dostępu do danych osób.
+const NARZEDZIA=/^(instaluj\.mjs|syntetyczny-fit\.mjs|android\/build\.mjs|supabase-test\/)/
+test('One nie łączy się z żadnym zewnętrznym dostawcą spoza listy, także z modelami sztucznej inteligencji',()=>{
+  const katalog=fileURLToPath(new URL('./',import.meta.url)),obce=[]
+  const pliki=readdirSync(katalog,{recursive:true,withFileTypes:true}).filter(f=>f.isFile()&&/\.(mjs|js|html|css)$/.test(f.name)).map(f=>(f.parentPath+'/'+f.name).slice(katalog.length).replaceAll('\\','/').replace(/^\//,''))
+    .filter(p=>!/node_modules|^next-lokalny|\.test\.mjs$|(^|\/)(proba|proby|mutacje|odbior|audyt|qa|swiat-|[a-z-]*-prob(ny|na)|black-box)/.test(p)&&!NARZEDZIA.test(p))
+  assert.ok(pliki.length>150&&['serwer.mjs','world/start.mjs','convergence/intervals.mjs'].every(p=>pliki.includes(p)))
+  for(const p of pliki){
+    const kod=zrodlo(p)
+    for(const [,host] of kod.matchAll(/https?:\/\/([a-z0-9.-]+)/gi))if(![...DOSTAWCY.keys()].some(d=>host===d||host.endsWith('.'+d))&&!/^(127\.0\.0\.1|localhost)$|\.example(\.|$)|\.test$/.test(host))obce.push(p+' '+host)
+    if(/anthropic|openai|generativelanguage|gemini|mistral|x-api-key/i.test(kod))obce.push(p+' model sztucznej inteligencji')
+  }
+  assert.deepEqual(obce,[],'nowy dostawca: najpierw decyzja, zgoda i polityka prywatności, potem wpis na listę')
+})

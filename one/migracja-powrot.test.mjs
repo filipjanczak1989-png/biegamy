@@ -110,6 +110,12 @@ test('powrót: stara baza dostaje wszystko, co powstało w One, dokładnie raz, 
     o.uslugi.importy.telefon(o.p,id,{id:'tel-2',utc:T-12*H,strefa:'Europe/Warsaw',metry:2500,czas:900,ruch:900})
     const schowany=o.p.wykonaj(id,'porownaj',{})
     await o.uslugi.koryguj(o.p,id,{id:'tel-2',dostawca:schowany.wpisy.find(w=>w.id==='tel-2').dostawca,operacja:'wycofaj',wersja:schowany.wersja})
+    // To, co zna tylko dziennik One: aktywności z ręki (jedna wycofana), rodzaj biegu i rozmowa pod treningiem.
+    const {aktywnosci,rozmowy}=o.uslugi,dzien='2026-12-20'
+    for(const [i,rodzaj] of ['Rower','Trening siłowy'].entries())aktywnosci.zapiszAktywnosc(o.p,id,{id:String(i).repeat(32),wersja:0,rodzaj,dzien,minuty:40,metry:null})
+    aktywnosci.wycofajAktywnosc(o.p,id,{id:'1'.repeat(32),wersja:1,aktywna:false})
+    aktywnosci.rodzajBiegu(o.p,id,{dostawca:'intervals',id:'i8800001',rodzaj:'Interwały',wersja:0})
+    rozmowy.ocenaTreningu(o.p,id,{dostawca:'intervals',id:'i8800001',feel:'good',comment:TAJNE+' samopoczucie',wersja:0,dlaTrenera:true})
     await her({typ:'post',tresc:'Z One, dla "wszystkich" \' i \\ tak',widok:'publiczny',klucz:kl()})
     await her({typ:'post',tresc:TAJNE+' dla znajomych',widok:'znajomi',klucz:kl()})
     const wpisBartka=(await her({typ:'strona',lista:'wpisy'})).wpisy.find(w=>w.autor===trener)
@@ -127,6 +133,8 @@ test('powrót: stara baza dostaje wszystko, co powstało w One, dokładnie raz, 
     wersja=o.uslugi.terminy.zapisz(o.p,id,{cel:ala,data:'2027-01-13',id:null,metry:7000,typ:'Podbiegi',wersja}).wersja
     wersja=o.uslugi.terminy.zapisz(o.p,id,{cel:ala,data:'2026-12-25',id:pierwszy.id,metry:9900,typ:pierwszy.typ,wersja}).wersja
     o.uslugi.terminy.decyzjaBiegu(o.p,id,{cel:ala,id:drugi.id,decyzja:'odwołano',wersja})
+    const bieg=o.uslugi.rozmowy.treningi(o.p,id,{cel:ala,dostawca:'intervals',id:'i8800001'}).wpisy[0]
+    o.uslugi.rozmowy.odpowiedzTreningu(o.p,id,{cel:ala,dostawca:'intervals',id:'i8800001',znacznik:bieg.znacznik,tekst:TAJNE+' odpowiedź'})
   },'trener')
   o.zamknij()
   // Osoba usunięta w One i zegarek, który równolegle dosłał jeden bieg także do starej bazy.
@@ -153,6 +161,8 @@ test('powrót: stara baza dostaje wszystko, co powstało w One, dokładnie raz, 
     assert.equal(raport.doDecyzji.ukryteBiegi.length,1)
     assert.equal(raport.doDecyzji.odwolanePlany.length,1)
     assert.equal(raport.doDecyzji.wezszyWidok,2,'wpis dla znajomych i wpis z prywatnego profilu zostają w One')
+    const {aktywnosciInneNizBieg,rodzajeBiegow,odczuciaPodTreningami,odpowiedziPodTreningami}=raport.doDecyzji
+    assert.deepEqual([aktywnosciInneNizBieg,rodzajeBiegow,odczuciaPodTreningami,odpowiedziPodTreningami],[1,1,1,1],'raport mówi, czego plik nie przenosi, a wycofanej aktywności nie liczy')
     assert.ok(!plik.includes(TAJNE))
     assert.ok(!/\bdelete\b|\btruncate\b|\bdrop\b/i.test(plik.replace(/'(?:[^']|'')*'/g,"''")),'plik niczego nie kasuje')
     const wykonaj=()=>s.pg.zapytaj(plik)

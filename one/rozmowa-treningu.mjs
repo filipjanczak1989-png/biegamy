@@ -102,7 +102,7 @@ export function rozmowaTreningu(db,{jednostka},aktywnosci){
         wynik.wycofaneAktywnosci=z.inne.filter(w=>!w.aktywna).map(({id,dzien,rodzaj,rewizja})=>({id,dzien,rodzaj,rewizja}))
       }
       if(!od)wynik.wycofane=[...z.dziennik.historia.filter(w=>w.wersje.at(-1).aktywny===false),...z.inne.filter(w=>!w.aktywna)].map(w=>({w,n:wersje.get(...klucz(z,w))})).filter(x=>x.n)
-        .map(({w,n})=>({dostawca:w.dostawca,id:w.id,dzien:w.dzien,feel:n.feel||null,comment:n.comment}))
+        .map(({w,n})=>({dostawca:w.dostawca,id:w.id,dzien:w.dzien,feel:n.feel||null,comment:n.comment,odpowiedzi:odpowiedzi.all(...klucz(z,w)).map(({tekst,czas})=>({tekst,czas}))}))
     }
     return wynik
   }
