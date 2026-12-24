@@ -237,14 +237,12 @@ const lista=[
   ["porownywarka.mjs","metry:zDystansem.length?suma(zDystansem,w=>w.metry):null","metry:suma(zDystansem,w=>w.metry)",N],
   ["porownywarka.mjs","    wymagaj(byla.wersja===q.wersja,409)\n","",N],
   ["profil-sportowy.mjs","    wymagaj((byl?.wersja??0)===q.wersja,409)\n","",N],
-  ["profil-sportowy.mjs","    wymagaj(k.rola==='zawodnik'&&!k.zablokowane,403)\n","",N],
   ["profil-sportowy.mjs","lubBrak(q.dlugiBieg,x=>q.dni.includes(x))","lubBrak(q.dlugiBieg,x=>DNI.includes(x))",N],
   ["profil-sportowy.mjs","z.wpisy.filter(x=>x.grupa==='bieg'&&","z.wpisy.filter(x=>",N],
   ["zespol-trenera.mjs","!ZDROWOTNE.includes(x.rodzaj)&&","",M],
   ["zespol-trenera.mjs","z.bol===true,p.odbiorcaOceny(s,a.id)","p.odbiorcaOceny(s,a.id)",M],
   ["zespol-trenera.mjs","z.odczucia===true,","",O],
   ["zespol-trenera.mjs",",p.sladDziennika(s,a.id)]","]",O],
-  ["zespol-trenera.mjs","    else pamiec.zapomnij(k.org,a.id)\n","",O],
   ["pamiec-osob.mjs","['UPDATE',['OLD','NEW']]","",O],
   ["pamiec-osob.mjs","    if(o!==obce){\n      obce=o\n      osoby.clear()\n    }\n","",O],
   ["pamiec-osob.mjs","    for(const {org,konto} of l)osoby.delete(org+'/'+konto)\n","",O],
@@ -259,7 +257,9 @@ const lista=[
 // - wersja jednostki przy zapisie decyzji i rola przy tej samej operacji (powtarzają odmowę projekcji i strony dziennika),
 // - relacja z trenerem w terminy.wlasne, okresPlanu i kluczOsoby (wcześniej odmawia zakres zgody),
 // - zgoda na plan przy liście odbiorców szkicu (lista osób trenera już ją uwzględnia) i grupa wpisu przy jednostce innej niż bieg,
-// - zakres „żywienie” w dziennik-jedzenia.mjs (wcześniej odmawia bramka Genesis).
+// - zakres „żywienie” w dziennik-jedzenia.mjs (wcześniej odmawia bramka Genesis),
+// - rola przy zapisie profilu sportowego (trenerowi wcześniej odmawia bramka Genesis),
+// - zapominanie wyniku osoby bez zgody na treningi (dostęp i tak sprawdzamy przy każdym odczycie, to tylko mniej danych w pamięci).
 const testy=[A,D,E,C,P,B,W,G,V,Z,U,F,J,S,K,X,L,M,N,O],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 for(const n of testy)if(!(await przebieg([adresTestu(n)])).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)

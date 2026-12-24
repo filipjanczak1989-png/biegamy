@@ -95,6 +95,9 @@ test('trener porównuje od dwóch do sześciu podopiecznych ze zgodą, a plan po
   assert.deepEqual((await ok('porownajOsoby',{},piotr)).osoby.map(o=>o.id),['ela'])
   assert.equal(await x.st('porownajOsoby',{osoby:['ania','ela']},piotr),403)
   assert.deepEqual((await ok('porownajOsoby',{},await x.wejdz('tola','trener'))).osoby,[])
+  // Sam plan bez treningów nie wystarcza do porównania.
+  x.g.udzielZgody('ania',{org:'bm',odbiorca:'piotr',zakresy:['plan'],tekst:'proba-zgody'})
+  assert.deepEqual((await ok('porownajOsoby',{},await x.wejdz('piotr','trener'))).osoby.map(o=>o.id),['ela'])
   for(const [kto,rola] of [['ania','zawodnik'],['ewa','wlasciciel']])assert.equal(await x.st('porownajOsoby',{},await x.wejdz(kto,rola)),403)
 })
 

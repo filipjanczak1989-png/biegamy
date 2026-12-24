@@ -297,6 +297,15 @@ Baza: wspólne złożenie `f796a42fd0fddfb9a9e7c2f581530b960bbefd12`.
 - Zgłoszenie bólu nie dociera do trenera, który nie otworzy One.
 - Wszystko sprawdzono na danych wymyślonych, w Chromium. Prawdziwego telefonu i osób w tym etapie nie było.
 
+### Checkpointy
+
+| Zakres | SHA | Odbiór |
+|---|---|---|
+| Panel i poranny przegląd | `41bf2d25dc08eb9c72568689c9e789d9177e93eb` | 1008 testów bez błędów, próba dziennika |
+| Ból, profil, porównywarka, nawigacja, jednostki, całe dni | `545f0182091787fec8cc93b44c63a62242a548f9` | 1018 testów bez błędów, próby 31/31 |
+
+Następny commit dodaje tylko testy, usterki kontrolne i ten zapis. Usterki kontrolne tej części: 34, wszystkie wykryte, w tym pięć po dopisaniu testów.
+
 ## Checkpointy etapów 4–8
 
 | Etap | SHA | Pełny odbiór |

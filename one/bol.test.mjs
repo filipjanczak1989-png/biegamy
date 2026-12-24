@@ -75,7 +75,14 @@ test('granice: bez pokazania, bez zakresu, po cofnięciu, u innego trenera i u i
   await ok('zapiszBol',Z({wersja:1,opis:'Teraz pokazuję'}),x.ania)
   assert.doesNotMatch(await widzi(piotr),/PRYWATNE/)
   // Odznaczenie zabiera trenerowi całe zgłoszenie, a otwarta sesja dowiaduje się od razu.
+  const otwarty=async()=>(await ok('kontekst',{},piotr)).rewizja
+  let przed=await otwarty()
   await ok('zapiszBol',Z({id:ID(2),miejsce:'Łydka',opis:'POKAZANE',wersja:1,dlaTrenera:false}),x.ania)
+  assert.notEqual(await otwarty(),przed,'otwarty ekran trenera traci ważność')
+  await ok('zapiszBol',Z({id:ID(5),opis:'Do usunięcia'}),x.ania)
+  przed=await otwarty()
+  await ok('usunBol',{id:ID(5),wersja:1},x.ania)
+  assert.notEqual(await otwarty(),przed,'usunięcie pokazanego zgłoszenia też')
   piotr=await x.trener()
   assert.doesNotMatch(await widzi(piotr),/POKAZANE|Łydka/)
   assert.equal(await x.st('odczytBolu',{cel:'ania',id:ID(2),wersja:2},piotr),404)
@@ -85,6 +92,10 @@ test('granice: bez pokazania, bez zakresu, po cofnięciu, u innego trenera i u i
   }
   for(const [typ,q] of [['zapiszBol',Z({id:ID(3)})],['usunBol',{id:ID(1),wersja:2}]])assert.equal(await x.st(typ,q,piotr),403,'trener nie pisze za zawodnika')
   assert.equal(await x.st('noweBole',{},x.ania),403)
+  // Do bólu nie potrzeba zgody na plan.
+  x.g.cofnijZgody('ania',{org:'bm',odbiorca:'piotr',zakresy:['plan']})
+  assert.equal(await x.st('bol',{cel:'ania'},await x.trener()),200)
+  x.g.udzielZgody('ania',{org:'bm',odbiorca:'piotr',zakresy:['plan'],tekst:'proba-zgody'})
   // Samo cofnięcie zakresu „bol” zamyka wgląd. Plan i treningi działają dalej.
   x.g.cofnijZgody('ania',{org:'bm',odbiorca:'piotr',zakresy:['bol']})
   piotr=await x.trener()
