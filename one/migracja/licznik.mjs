@@ -30,7 +30,7 @@ export function licznik({paczka,katalog,org='biegamy',akcja=null,godziny=null,ze
     // Spacer wpisany w One z ręki zna tylko dzień, a czy stara aplikacja też go ma, wie sama osoba. Plik go nie dopisuje, ale nikt nie może myśleć,
     // że licznik ma już wszystko.
     const zReki=czytaj('klub',"SELECT 1 FROM sqlite_master WHERE type='table' AND name='aktywnosci'").length?czytaj('klub',`SELECT konto,rodzaj,dzien,metry FROM aktywnosci AS x WHERE org=? AND aktywna=1 AND zegarek IS NULL AND metry>0
-      AND wersja=(SELECT max(wersja) FROM aktywnosci WHERE org=x.org AND konto=x.konto AND id=x.id)`,org).filter(x=>osoby.has(x.konto)&&doAkcji(x.rodzaj)&&x.dzien>=String(a.start)&&x.dzien<=ostatni):[]
+      AND wersja=(SELECT max(wersja) FROM aktywnosci WHERE org=x.org AND konto=x.konto AND id=x.id)`,org).filter(x=>osoby.has(x.konto)&&liczySie(x.rodzaj,x.dzien+'T12:00:00Z')):[]
     const w={akcja:a.slug,nazwa:a.nazwa,koniec:a.koniec??null,licznikKm:Number(paczka.wyliczenia.akcje.find(x=>x.akcja===a.id)?.km??0),dopisane:nowe.length,osoby:new Set(nowe.map(x=>x.athlete_id)).size,
       dopisaneKm:suma(nowe),wylaczone:zmiany.filter(z=>z.znacznik).length,wlaczone:zmiany.filter(z=>z.znacznik===null).length,poprawione:zmiany.filter(z=>z.zgodne&&z.znacznik===undefined).length,juzLiczone:t.polaczone,czekaKm:suma(niepewne),czekaOsob:new Set(niepewne.map(x=>x.athlete_id)).size,bezPytania:niepewne.filter(x=>bezPytania.has(x.id)).length,
       spaceryZReki:{ile:zReki.length,osob:new Set(zReki.map(x=>x.konto)).size,km:zReki.reduce((n,x)=>n+Math.round(x.metry/10),0)/100},
