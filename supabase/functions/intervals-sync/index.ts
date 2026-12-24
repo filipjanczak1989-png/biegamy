@@ -1,5 +1,5 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
-import { rozstrzygnijKolizje, zbudujWzbogacenie } from '../_shared/kolizja-importu.mjs';
+import { rozstrzygnijKolizje, WPIS_NADAL_WOLNY, zbudujWzbogacenie } from '../_shared/kolizja-importu.mjs';
 import { wstawZOdzyskiem } from '../_shared/wstaw-z-odzyskiem.mjs';
 
 const SB_URL = Deno.env.get('SUPABASE_URL')!;
@@ -178,7 +178,7 @@ Deno.serve(async (req) => {
        z wpisem recznym -> UPDATE tamtego wiersza. Przy watpliwosci INSERT,
        bo duplikat jest widoczny, a bledne scalenie nie jest. */
     const doWstawienia: any[] = [];
-    const doWzbogacenia: { cel: string; dane: any }[] = [];
+    const doWzbogacenia: { cel: string; dane: any; wiersz: any }[] = [];
     const zajeteCele = new Set<string>();
     for (const r of rows) {
       if (seen.has(r.external_id)) continue;   // K2-B: ta sama aktywność drugi raz w jednej odpowiedzi; bez tego jedna wzbogacała wpis, a druga stawała obok
@@ -192,7 +192,7 @@ Deno.serve(async (req) => {
       const cel = d && d.akcja === 'wzbogac' ? String(d.cel || '') : '';
       if (cel) {
         zajeteCele.add(cel);                      // jeden wpis reczny wchlania JEDNA aktywnosc
-        doWzbogacenia.push({ cel, dane: zbudujWzbogacenie(r) });
+        doWzbogacenia.push({ cel, dane: zbudujWzbogacenie(r), wiersz: r });
       } else {
         doWstawienia.push(r);
       }
@@ -200,6 +200,13 @@ Deno.serve(async (req) => {
 
     for (const w of wydmuszki) doWstawienia.push(w);   // wydmuszki nigdy nie wzbogacają wpisu ręcznego — zawsze osobny wiersz
     let synced = 0, wzbogacone = 0, trasy = 0;
+    /* Wzbogacenia przed wstawianiem (blizna-638): kto w tej samej chwili czyta ten dzień, ma zobaczyć wpis już zajęty, a nie wolny wpis obok cudzego biegu.
+       Wpis dostaje ten, kto zastał go wolnym. Spóźniony bieg (0 wierszy) albo błąd zapisu = zwykłe wstawienie niżej, bieg nie ginie. 23505 = ten bieg już jest w bazie. */
+    for (const w of doWzbogacenia) {
+      const { data: zm, error } = await svc.from('training_logs').update(w.dane).eq('id', w.cel).or(WPIS_NADAL_WOLNY).select('id');
+      if (!error && zm && zm.length === 1) wzbogacone++;
+      else if (!error || error.code !== '23505') doWstawienia.push(w.wiersz);
+    }
     let pominiete: { external_id: string; data: string; powod: string; powodCzytelny: string }[] = [];
     let domkniete = 0;   // plany domknięte logami z tej paczki (06.10)
     if (doWstawienia.length) {
@@ -213,11 +220,12 @@ Deno.serve(async (req) => {
          RAZ, po liste aktywnosci (ok. linii 150). Odzysk dotyka wylacznie Supabase. */
       const w = await wstawZOdzyskiem(svc, 'training_logs', doWstawienia);
       synced = w.wstawione;
-      pominiete = w.pominiete;
+      /* Bieg, który w tej samej chwili zapisał drugi kanał, to nie pominięcie ani awaria: jest w dzienniku. Do 24.12 cała synchronizacja kończyła się wtedy błędem. */
+      pominiete = w.pominiete.filter((p) => !/training_logs_external_uniq/.test(p.powod));
       /* Nie przeszlo NIC = awaria systemowa, nie „import z pominieciami".
          Oddajemy PIERWOTNY blad batcha — inaczej „zsynchronizowano 0 z 452"
          wygladaloby na spokojny wynik. */
-      if (!w.ok) return J(200, { ok: false, error: w.bladBatcha, pominietych: pominiete.length });
+      if (!w.ok && pominiete.length) return J(200, { ok: false, error: w.bladBatcha, pominietych: pominiete.length });
       /* 06.10.2026 (paczka 2): import DOMYKA plan jak ręczny zapis logu. Do tego dnia sync
          nie dotykał trainings — plan zostawał `planned` mimo wykonania (główne źródło 293
          wiszących planów z logiem tego samego dnia). Reguła i pomiary: _shared/domknij-plan.mjs.
@@ -256,12 +264,6 @@ Deno.serve(async (req) => {
           }
         } catch (e) { console.error('intervals-sync trasy', (e as Error)?.message); }
       }
-    }
-    for (const w of doWzbogacenia) {
-      /* Blad wzbogacenia NIE przerywa syncu — gorszy skutek to brak telemetrii
-         na jednym wpisie, a nie utrata calego importu. */
-      const { error } = await svc.from('training_logs').update(w.dane).eq('id', w.cel);
-      if (!error) wzbogacone++;
     }
     /* ═ E3-K3 WELLNESS: rura HRV/RHR/sen/gotowość (nazwy potwierdzone dumpem 23.07).
        Gate: intervals_can_wellness (flaga z probe'a K1b). 403 mimo flagi = cofnieta

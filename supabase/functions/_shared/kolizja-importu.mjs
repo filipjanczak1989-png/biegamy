@@ -80,6 +80,10 @@ export function wpisanyPrzedKoncem(wpis, akt) {
 
 const zZegarka = (k) => String(k.source || '') === 'intervals' || String(k.external_source || '') === 'intervals';
 
+/* Warunek zapisu wzbogacenia (filtr .or w supabase-js): wpis nadal nie ma pary z zegarkiem. Webhook i synchronizacja działają w tej samej chwili, więc od odczytu
+   dnia do zapisu wpis mógł dostać inny bieg. Bez tego warunku drugi zapis nadpisywał pierwszy i bieg znikał. Zero zmienionych wierszy = spóźnieni, bieg idzie osobno. */
+export const WPIS_NADAL_WOLNY = 'external_source.is.null,external_source.neq.intervals';
+
 /* K2-A (24.12.2026, audyt Astry): wieczorny bieg z zegarka doszedł przed porannym i stał obok porannego wpisu jako „stara para”, więc poranny bieg
    nie trafiał już do swojego wpisu i dzień miał 15 km zamiast 10. Ten sam dowód co wyżej: wpis starszy niż koniec biegu, który zegarek dodał osobno,
    nie jest jego parą. Do 1.12.2026 18:00 UTC import zapisywał start z przesuniętą strefą (blizna-444, zimą o godzinę), więc starszym wierszom nie ufamy. */

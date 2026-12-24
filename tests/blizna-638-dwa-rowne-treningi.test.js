@@ -117,6 +117,29 @@ test('(7) dowolna kolejność i podział dostaw w obu importach: dwa treningi, 1
   } finally { I.koniec(); }
 });
 
+test('(9) dwie dostawy naraz, wszystkie przeploty poleceń: żaden bieg nie ginie i żaden nie liczy się dwa razy', async () => {
+  const { importy, wszystkiePrzeploty } = require('./_importy.js'), I = await importy(), O = '2026-12-23T19:30:00Z';
+  const bieg = (id, start) => ({ id, type: 'Run', distance: 5000, moving_time: 1800, elapsed_time: 1800, average_heartrate: 140, start_date: start, start_date_local: new Date(Date.parse(start) + 3600e3).toISOString().slice(0, 19), timezone: 'Europe/Warsaw' });
+  const R = bieg('i1', '2026-12-23T06:00:00Z'), W = bieg('i2', '2026-12-23T18:00:00Z'), s = (...a) => () => I.sync(a, O), w = (...a) => () => I.webhook(a, O);
+  const uklady = [['webhook rano, webhook wieczór', [w(R), w(W)]], ['webhook wieczór, webhook rano', [w(W), w(R)]], ['sync obu, webhook rano', [s(R, W), w(R)]], ['sync obu, webhook wieczór', [s(R, W), w(W)]],
+    ['sync obu, webhook obu', [s(R, W), w(R, W)]], ['dwa razy sync obu', [s(R, W), s(R, W)]], ['trzy naraz: sync obu i dwa webhooki', [s(R, W), w(R), w(W)]]];
+  let ile = 0;
+  try {
+    // Wpis z rana opisuje tylko poranny bieg, wpis z wieczora mógł opisać każdy z nich. Tak czy inaczej są to dwa treningi.
+    for (const zapisany of ['2026-12-23T06:31:00Z', '2026-12-23T19:00:00Z']) for (const [nazwa, dostawy] of uklady) {
+      ile += await wszystkiePrzeploty(() => I.ustaw([{ ...wpis('A', zapisany), athlete_id: I.KONTO }]), dostawy, (kolejnosc) => {
+        const d = I.dziennik(), opis = [nazwa, zapisany, kolejnosc].join(' | ');
+        assert.deepEqual(d.map((x) => x.external_id).sort(), ['i1', 'i2'], opis);
+        assert.equal(d.reduce((a, x) => a + Number(x.distance_km), 0), 10, opis);
+      });
+    }
+    for (const [nazwa, dostawy] of [['sync i webhook', [s(R), w(R)]], ['dwa webhooki', [w(R), w(R)]], ['dwa sync', [s(R), s(R)]]]) for (const wpisy of [[{ ...wpis('A', '2026-12-23T06:31:00Z'), athlete_id: I.KONTO }], []]) {
+      ile += await wszystkiePrzeploty(() => I.ustaw(wpisy), dostawy, (kolejnosc) => assert.deepEqual(I.dziennik().map((x) => x.external_id), ['i1'], [nazwa, wpisy.length, kolejnosc].join(' | ')));
+    }
+  } finally { I.koniec(); }
+  assert.ok(ile > 3000, 'przeplotów: ' + ile);
+});
+
 test('(8) sync i webhook podają regule obie chwile: start importu i chwilę zapisu wpisu', () => {
   const s = czytaj('supabase/functions/intervals-sync/index.ts'), w = czytaj('supabase/functions/intervals-webhook/index.ts');
   for (const [ef, src, start] of [['sync', s, 'start: r.logged_at }'], ['webhook', w, 'start: (row as any).logged_at }']]) {
