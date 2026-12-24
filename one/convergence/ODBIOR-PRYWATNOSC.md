@@ -53,7 +53,14 @@ Tego nie złapał żaden z moich wcześniejszych odbiorów. Odbiór 3 cofał i n
 
 **Najważniejsze ograniczenie:** żywienie ma granicę co do dnia. Przy pierwszym nadaniu trener widzi posiłki z dnia zgody wpisane przed nią. Pozostałe siedem w `CYKL-ZGODY.md`.
 
-**Wyniki.** WYNIKI_CYKLU
+**Wyniki na końcowym drzewie, kompletne środowisko:**
+
+- Testy: 1018, zielonych 1017, czerwonych 0, pominięty 1 („Izolacja POSIX na Windows”).
+- Mutacje zgód: 99 z 99 wykrytych (`convergence/mutacje-zgod.mjs`, w tym 17 wzorców cyklu zgody). Cztery mutacje reguły w bramie AI uruchomione ręcznie, wszystkie wykryte. Po drodze przeżyły cztery mutacje: dwie pokazały brak prób (potwierdzenie przeczytania dawnego zgłoszenia bólu, pamięć panelu przy cofnięciu i nadaniu bez odczytu pomiędzy) i dostały próby; dwie pokazały zbędny kod (granica ze zgody na treningi, usunięta; filtr decyzji wobec bieżącego trenera, zostawiony jako drugi zamek i opisany w pliku mutacji).
+- Chromium: **30 z 31.** Próba `historia` nie przechodzi: `AssertionError: podpowiedź: zostaje zegarek`. Nie liczę jej jako zaliczonej. Co wiem: ta sama próba na tym samym kodzie przeszła 24.12 przed północą (pełny przebieg 31 prób na `e9c80c4` z jedną czerwoną, `zdrowie`, naprawioną potem w tej dostawie), a 25.12 o 00:23 nie przechodzi ani na końcowym drzewie, ani na niezmienionym `e9c80c4`. Dane próbne tej próby są zakotwiczone w dniu 22.12.2026 (`migracja/stara-probna.mjs`), a próba liczy od dzisiejszej daty. Przyczyny w kodzie nie ustaliłem dalej: to próba i dane Klaudiusza III, poza zakresem tej poprawki. Pozostałe 30 prób, w tym zmienione `dziennik` i `zdrowie`, przechodzi.
+- Mutacji nie uruchamiałem dla ocen serii mobilności (brak próby).
+
+Dla Klaudiusza I: wszystkie liczby wyżej dotyczą commitu zamrożenia tej gałęzi. Stany pośrednie `827aa6ae` i `e9c80c47` nie są dostawą.
 
 ## Finalizacja (24.12.2026): raport dla wspólnego złożenia i niezależnego audytu
 

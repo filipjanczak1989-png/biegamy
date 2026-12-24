@@ -956,6 +956,8 @@ test('odbiór 15 · ponowne nadanie zakresu zdrowotnego nie odsłania trenerowi 
   // Raporty pochodne i pamięć panelu: sygnał z dawnych ocen nie wraca.
   for(const typ of ['panelTrenera','porannyBrief','analiza','raportOkresu'])
     assert.doesNotMatch(JSON.stringify((await s.post(typ,typ==='analiza'?{cel:'ania'}:typ==='raportOkresu'?{rodzaj:'tydzien',dzien:DZIS,cel:'ania'}:{},await x.piotr())).j),/ciężkich|"bad":[1-9]|ANIA-NOTATKA|ANIA-BOL|Kolano/,typ)
+  // Dawnego zgłoszenia trener nie może nawet oznaczyć jako przeczytane: dla niego ono nie istnieje.
+  assert.equal((await s.post('odczytBolu',{cel:'ania',id:NR32(140),wersja:1},await x.piotr())).s,404,'trener potwierdza przeczytanie zgłoszenia sprzed cofnięcia')
   // Ekran Ani mówi to samo: dawna notatka i dawne zgłoszenie nie są już oznaczone jako pokazane trenerowi.
   let ania=await x.ania()
   const wpis=()=>s.ok('treningi',{},ania).then(r=>r.wpisy.find(w=>w.ocena?.comment===NOTATKA_DLA_TRENERA))
@@ -1000,25 +1002,30 @@ test('odbiór 15 · ponowne nadanie zakresu zdrowotnego nie odsłania trenerowi 
   assert.deepEqual((await przeglad(x,await x.piotr(),'były trener Piotr po cyklach',{tylko:/ANIA-|"tetno":\d/})).przecieki,[])
 })
 
-test('odbiór 15b · tętno: bieg zaimportowany po ponownym nadaniu zakresu trener widzi z tętnem, bieg sprzed cofnięcia bez tętna',async t=>{
-  const x=await swiat(t,{zakresy:['plan','treningi','tetno'],srodowisko:{beta:'Zamknięta Beta'}}),{s}=x
-  const tetnoBiegu=async plan=>tetna(await s.ok('pomiary',{cel:'ania',plan},await x.wejdz('piotr','trener'))).length
+test('odbiór 15b · bieg z pliku: po ponownym nadaniu zakresu trener widzi tętno i ocenę tylko z tego, co zapisano w nowym okresie',async t=>{
+  const x=await swiat(t,{zakresy:['plan','treningi','tetno','odczucia'],srodowisko:{beta:'Zamknięta Beta'}}),{s}=x
+  const uTrenera=async plan=>s.ok('pomiary',{cel:'ania',plan},await x.wejdz('piotr','trener'))
+  const tetnoBiegu=async plan=>tetna(await uTrenera(plan)).length,ocenaBiegu=async plan=>(await uTrenera(plan)).ocena
   let ania=await x.wejdz('ania')
   await x.bieg('ania',ania,START)
-  await s.ok('ocenaBiegu',{plan:1,nr:13,wersja:0,feel:null,comment:'',dlaTrenera:true},ania)
+  await s.ok('ocenaBiegu',{plan:1,nr:13,wersja:0,feel:'good',comment:'ANIA-OCENA-BIEGU',dlaTrenera:true},ania)
   assert.ok(await tetnoBiegu(1)>0,'pierwszy okres zakresu: tętno widoczne')
-  await s.ok('genesis',{typ:'cofnij',odbiorca:'piotr',zakresy:['tetno'],klucz:'c-tetno'},await x.wejdz('ania'))
-  assert.equal(await tetnoBiegu(1),0,'po cofnięciu')
+  assert.deepEqual(await ocenaBiegu(1),{feel:'good',comment:'ANIA-OCENA-BIEGU'},'pierwszy okres zakresu: ocena widoczna')
+  await s.ok('genesis',{typ:'cofnij',odbiorca:'piotr',zakresy:['tetno','odczucia'],klucz:'c-bieg'},await x.wejdz('ania'))
+  assert.deepEqual([await tetnoBiegu(1),await ocenaBiegu(1)],[0,{feel:null,comment:''}],'po cofnięciu')
   x.czas(Date.now()+60000)
-  await s.ok('genesis',{typ:'udziel',odbiorca:'piotr',zakresy:['tetno'],klucz:'u-tetno'},await x.wejdz('ania'))
-  assert.equal(await tetnoBiegu(1),0,'ponowne nadanie odsłoniło tętno dawnego biegu')
-  // Nowy bieg, już w nowym okresie zakresu.
+  await s.ok('genesis',{typ:'udziel',odbiorca:'piotr',zakresy:['tetno','odczucia'],klucz:'u-bieg'},await x.wejdz('ania'))
+  assert.deepEqual([await tetnoBiegu(1),await ocenaBiegu(1)],[0,{feel:null,comment:''}],'ponowne nadanie odsłoniło tętno albo ocenę dawnego biegu')
+  // Okrążenia, które Ania pokazała, trener widzi dalej: zakryte są tylko dane zdrowotne.
+  assert.equal((await uTrenera(1)).nr,13)
+  // Nowy bieg, już w nowym okresie zakresów.
   x.czas(Date.now()+86400000)
   ania=await x.wejdz('ania')
-  const nowy=await x.bieg('ania',ania,START+86400000,{wersja:1,plan:2})
-  await s.ok('ocenaBiegu',{plan:2,nr:13,wersja:0,feel:null,comment:'',dlaTrenera:true},ania)
+  await x.bieg('ania',ania,START+86400000,{wersja:1,plan:2})
+  await s.ok('ocenaBiegu',{plan:2,nr:13,wersja:0,feel:'bad',comment:'ANIA-NOWA-OCENA',dlaTrenera:true},ania)
   assert.ok(await tetnoBiegu(2)>0,'bieg z nowego okresu zakresu trener widzi z tętnem')
-  assert.equal(await tetnoBiegu(1),0,'dawny bieg nadal bez tętna')
+  assert.deepEqual(await ocenaBiegu(2),{feel:'bad',comment:'ANIA-NOWA-OCENA'})
+  assert.deepEqual([await tetnoBiegu(1),await ocenaBiegu(1)],[0,{feel:null,comment:''}],'dawny bieg nadal bez tętna i bez oceny')
 })
 
 test('odbiór 15c · pierwsze nadanie zakresu zdrowotnego obejmuje nowe dane: wcześniejszej historii trener nie dostaje, dopóki zawodnik nie pokaże jej świadomie',async t=>{
@@ -1064,4 +1071,26 @@ test('odbiór 15c · pierwsze nadanie zakresu zdrowotnego obejmuje nowe dane: wc
   // Ania ma u siebie wszystko.
   assert.match(JSON.stringify(await s.ok('zywienie',{data:DZIS},ania)),/ANIA-POSILEK-SKYR/)
   assert.match(JSON.stringify(await s.ok('bol',{},ania)),/ANIA-BOL-TAJNY/)
+})
+
+test('odbiór 15d · pamięć panelu: cofnięcie i ponowne nadanie zakresu bez odczytu pomiędzy nie zostawia trenerowi sygnału policzonego przed cofnięciem',async t=>{
+  const x=await swiat(t,{zakresy:['plan','treningi','odczucia','bol'],srodowisko:{beta:'Zamknięta Beta'}}),{s}=x,q={org:'bm',odbiorca:'piotr'}
+  const ania=await x.wejdz('ania')
+  await s.ok('zapiszBol',BOL(),ania)
+  for(const n of [1,2,3]){
+    await s.ok('zapiszAktywnosc',{id:NR32(160+n),wersja:0,rodzaj:'Rower',dzien:DZIS,minuty:60+n,metry:null},ania)
+    await s.ok('ocenaTreningu',{dostawca:'aktywnosc',id:NR32(160+n),feel:'bad',comment:'ANIA-CIEZKO-'+n,wersja:0,dlaTrenera:true},ania)
+  }
+  const sygnaly=async()=>JSON.stringify((await s.ok('panelTrenera',{},await x.wejdz('piotr','trener'))).osoby.find(o=>o.id==='ania').sygnaly)
+  // Rozgrzana pamięć: oba sygnały są policzone i zapamiętane.
+  await sygnaly()
+  assert.match(await sygnaly(),/zgłoszony ból/)
+  assert.match(await sygnaly(),/ciężkich/)
+  // Obie decyzje zapadają, zanim trener zapyta ponownie. Zakresy są takie same jak przed chwilą, zmienił się tylko okres.
+  x.g.cofnijZgody('ania',{...q,zakresy:['bol','odczucia']})
+  x.czas(Date.now()+60000)
+  x.g.udzielZgody('ania',{...q,zakresy:['bol','odczucia'],tekst:'proba-zgody'})
+  const po=await sygnaly()
+  assert.doesNotMatch(po,/zgłoszony ból/,'pamięć panelu oddała sygnał bólu sprzed cofnięcia')
+  assert.doesNotMatch(po,/ciężkich/,'pamięć panelu oddała sygnał z ocen sprzed cofnięcia')
 })

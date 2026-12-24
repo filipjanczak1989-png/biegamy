@@ -33,7 +33,7 @@ const nowyProfil=({cel=null,tempo=null}={})=>({plan:Array(7).fill('Odpoczynek'),
 // numer(org,konto) przydziela trwały numer profilu po stronie One. Bez niego obsługiwane są
 // tylko profile próbne o stałych numerach.
 // przyklady(org): czy organizacja spoza wzorca pracowała na jego grafiku. Dziennik takich wizyt odtworzy się tylko z tymi samymi zajęciami.
-// Początek bieżącego okresu każdego zakresu zdrowotnego i zgody na treningi, liczony z historii decyzji zawodnika w Genesis.
+// Początek bieżącego okresu każdego zakresu zdrowotnego, liczony z historii decyzji zawodnika w Genesis.
 // One pokazuje trenerowi tylko dane zdrowotne zapisane od tej chwili. Jedna reguła dla wszystkich zakresów:
 //   pierwsze nadanie zakresu obejmuje dane nowe, nie wcześniejszą historię;
 //   ponowne nadanie po cofnięciu nie odsłania niczego sprzed cofnięcia;
@@ -43,11 +43,11 @@ const nowyProfil=({cel=null,tempo=null}={})=>({plan:Array(7).fill('Odpoczynek'),
 // „nowe”, przy ponownym nadaniu jeszcze „dawne”, bo mogły powstać przed cofnięciem. Liczba całkowita znaczy więc: granica ostra.
 // wszystkie: g.zgody(SYSTEM,{org,zawodnik}). Z tej samej funkcji korzysta brama AI, żeby model nie dostał więcej niż trener.
 export function poczatkiZakresow(wszystkie,trener){
-  const decyzje=wszystkie.filter(z=>z.odbiorca===trener),chwila=o=>o.wersja>1?o.czas:o.czas-.5
-  const odTrenera=wszystkie.some(z=>z.odbiorca!==trener)&&decyzje.length?decyzje.reduce((m,z)=>z.czas<m.czas?z:m).czas-.5:0
-  return Object.fromEntries([...ZDROWIE,'treningi'].map(z=>{
+  // Decyzje liczą się tylko wobec bieżącego trenera, więc kolejny trener zaczyna od własnego nadania i niczego nie dziedziczy.
+  const decyzje=wszystkie.filter(z=>z.odbiorca===trener)
+  return Object.fromEntries(ZDROWIE.map(z=>{
     const o=decyzje.filter(x=>x.zakres===z).at(-1)
-    return [z,o?.stan!=='udzielona'?0:z==='treningi'?(o.wersja>1?o.czas:odTrenera):chwila(o)]
+    return [z,o?.stan!=='udzielona'?0:o.wersja>1?o.czas:o.czas-.5]
   }))
 }
 export function daneOne(g,wzorzec,{numer=null,pakiet='plus',przyklady=()=>false}={}){

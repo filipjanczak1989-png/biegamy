@@ -229,7 +229,8 @@ with tempfile.TemporaryDirectory() as dir, Popen(['node', '--no-warnings', 'prob
             expect(a.locator('#komunikat')).to_have_text('Udzielono zgody. Trener widzi: Odczucia.')
             expect(karta_zgody(a, 'Odczucia')).to_contain_text('Trener Wiola Trenerka widzi te dane.')
             foto(a, 'zdrowie-zakres-odczuc')
-            assert widzi()['ocena'] == {'feel': 'good', 'comment': 'Lekko do końca'}, widzi()['ocena']
+            # Pierwsze nadanie zakresu obejmuje nowe dane. Ocena zapisana przed zgodą zostaje dla trenerki zakryta.
+            assert widzi()['ocena'] == {'feel': None, 'comment': ''}, widzi()['ocena']
             zakladka(a, 'Zgody')
             expect(a.get_by_role('button', name='Cofnij: Odczucia', exact=True)).to_be_visible()
             # Po nadaniu zakresu formularz przestaje ostrzegać.
@@ -239,6 +240,12 @@ with tempfile.TemporaryDirectory() as dir, Popen(['node', '--no-warnings', 'prob
             a.locator('.odczucia summary').first.click()
             expect(a.locator('.odczucia textarea').first).to_have_value('Lekko do końca')
             expect(a.locator('.odczucia').first).not_to_contain_text(BEZ_ZAKRESU)
+            # Świadome pokazanie wcześniejszej oceny: zawodnik zapisuje ją jeszcze raz, już przy zgodzie.
+            a.locator('.odczucia textarea').first.fill('Lekko do końca, pokazuję')
+            a.locator('.odczucia').get_by_role('button', name='Zapisz zmianę').click()
+            expect(a.locator('[role=status]').first).to_contain_text('Samopoczucie zapisane.')
+            a.wait_for_timeout(500)
+            assert widzi()['ocena'] == {'feel': 'good', 'comment': 'Lekko do końca, pokazuję'}, widzi()['ocena']
             a.get_by_role('link', name='Moje konto').click()
             expect(a.locator('#zakladki')).to_contain_text('Dane o zdrowiu', timeout=15000)
 

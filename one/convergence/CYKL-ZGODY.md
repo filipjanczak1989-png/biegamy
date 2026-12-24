@@ -23,7 +23,7 @@ Trener dostaje dane zakresu zdrowotnego tylko wtedy, gdy zostały zapisane **od 
 - zakres nadany pierwszy raz: początek to chwila nadania,
 - zakres cofnięty: okresu nie ma,
 - zakres nadany ponownie: początek to chwila ponownego nadania, a dane zapisane w tej samej milisekundzie liczą się jeszcze jako dawne,
-- do tego zgoda na treningi: po jej ponownym nadaniu i u kolejnego trenera dane zdrowotne nie sięgają przed jej początek.
+- kolejny trener: liczą się tylko decyzje wobec niego, więc każdy zakres zaczyna od jego własnego nadania i niczego nie dziedziczy.
 
 One pyta o to jedną funkcją, `p.poczatekZakresu(sesja,konto,zakres)` (`platforma.mjs`). Pyta trener i pyta zawodnik, żeby ekran zawodnika mówił to samo, co zobaczy trener. Brama AI pyta tą samą funkcją Genesis (`poczatekZGenesis`).
 
@@ -64,7 +64,7 @@ Nowy zakres zdrowotny dostaje regułę z samego wpisania do `ZDROWIE`. Autor now
 - `zgody-osoby.test.mjs`: początki liczone w Genesis, krok po kroku.
 - `brama-ai.test.mjs`: dwie próby okresu zakresu.
 - Próba Chromium `dziennik`: notatka sprzed zgody zostaje zakryta, ekran zawodnika mówi „Ten wpis widzisz tylko Ty”, po ponownym zapisaniu trener ją widzi; wczorajszy posiłek zakryty, posiłek po zgodzie widoczny.
-- Mutacje: wzorce w `convergence/mutacje-zgod.mjs`. Wyniki w `ODBIOR-PRYWATNOSC.md`.
+- Mutacje: 17 wzorców cyklu w `convergence/mutacje-zgod.mjs` (cały zestaw 99 z 99) i cztery ręczne w bramie AI. Wyniki i to, co przeżyło po drodze: `ODBIOR-PRYWATNOSC.md`.
 
 ## Ograniczenia
 

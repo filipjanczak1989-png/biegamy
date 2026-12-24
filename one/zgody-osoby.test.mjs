@@ -239,7 +239,7 @@ test('początek okresu zakresu: pierwsze nadanie liczy od swojej chwili, ponowne
   const g=genesis(':memory:',{zegar:()=>teraz})
   wykonaj(g,{...zOne(dane,{wlasciciele:{klub:'solo'}}),syntetyczne:true})
   const osoba=()=>daneOne(g,dane).organizacje.find(o=>o.id==='bm').osoby.find(a=>a.id==='b2'),q={org:'bm',odbiorca:'demo'}
-  const zera=Object.fromEntries([...ZDROWIE,'treningi'].map(z=>[z,0]))
+  const zera=Object.fromEntries(ZDROWIE.map(z=>[z,0]))
   assert.deepEqual(osoba().poczatki,zera,'trener ma plan i treningi z nieprzerwanej zgody, żadnego zakresu zdrowotnego')
   assert.deepEqual(Object.keys(osoba().okresy).sort(),['plan','treningi'],'numery okresów bez zmian')
   for(const z of ZDROWIE)assert.ok(Object.hasOwn(osoba().poczatki,z),'każdy zakres zdrowotny ma wpis: '+z)
@@ -256,21 +256,21 @@ test('początek okresu zakresu: pierwsze nadanie liczy od swojej chwili, ponowne
   const ponownie=teraz
   g.udzielZgody('b2',{...q,zakresy:['bol'],tekst:'proba'})
   assert.deepEqual(osoba().poczatki,{...zera,odczucia:pierwsze-.5,bol:ponownie})
-  // Kolejny trener: zgoda na treningi nie sięga przed jego pierwszą zgodę, zakresy zdrowotne liczą od własnego nadania.
+  // Kolejny trener: liczą się tylko decyzje wobec niego, więc zakresy zdrowotne zaczynają od jego własnego nadania.
   g.nadajRole('demo',{org:'bm',konto:'solo',rola:'trener'})
   teraz+=1000
   g.zmienTrenera('demo',{org:'bm',zawodnik:'b2',z:'demo',na:'solo'})
   assert.deepEqual(osoba().poczatki,zera,'bez zgody dla nowego trenera nie ma okresów')
   teraz+=1000
-  const uNowego=teraz
   g.udzielZgody('b2',{org:'bm',odbiorca:'solo',zakresy:['treningi'],tekst:'proba'})
+  assert.deepEqual(osoba().poczatki,zera,'zgoda na treningi nie daje żadnego zakresu zdrowotnego')
   teraz+=5000
   g.udzielZgody('b2',{org:'bm',odbiorca:'solo',zakresy:['zywienie'],tekst:'proba'})
-  assert.deepEqual(osoba().poczatki,{...zera,treningi:uNowego-.5,zywienie:teraz-.5})
+  assert.deepEqual(osoba().poczatki,{...zera,zywienie:teraz-.5})
   // Powrót do poprzedniego trenera: nowe nadanie, granica ostra.
   teraz+=1000
   g.zmienTrenera('demo',{org:'bm',zawodnik:'b2',z:'solo',na:'demo'})
   teraz+=1000
   g.udzielZgody('b2',{...q,zakresy:['treningi','odczucia'],tekst:'proba'})
-  assert.deepEqual(osoba().poczatki,{...zera,treningi:teraz,odczucia:teraz})
+  assert.deepEqual(osoba().poczatki,{...zera,odczucia:teraz},'powrót: zakres nadany ponownie ma granicę ostrą')
 })

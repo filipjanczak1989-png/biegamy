@@ -169,8 +169,7 @@ export function bramaAI({uprawnienia,poczatek=null,dostawcy={},zegar=Date.now,dz
 // Początek okresu zakresu zdrowotnego dla trenera, z tej samej funkcji, z której korzysta One. Podaje się go bramie jako „poczatek”.
 export function poczatekZGenesis(g){
   return ({konto,org,podmiot,kategoria})=>{
-    const {[kategoria]:od=0,treningi=0}=poczatkiZakresow(g.zgody(SYSTEM,{org,zawodnik:podmiot}),konto)
-    return Math.max(od,treningi)
+    return poczatkiZakresow(g.zgody(SYSTEM,{org,zawodnik:podmiot}),konto)[kategoria]??0
   }
 }
 export function uprawnieniaZGenesis({g,zdrowie,ai=null}){

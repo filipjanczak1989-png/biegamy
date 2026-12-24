@@ -1033,14 +1033,14 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     const a=znajdz(poOsobie.get(sesje.get(id).org),konto)
     return JSON.stringify([trener,a.okresZgody??0])
   }
-  // Od kiedy trener osoby może czytać dane danego zakresu zdrowotnego: chwila nadania tego zakresu albo, jeśli późniejsza, zgody na treningi.
+  // Od kiedy trener osoby może czytać dane danego zakresu zdrowotnego: chwila nadania tego zakresu obecnemu trenerowi.
   // Źródłem jest Genesis (most-one, poczatki). Trener dostaje dane, których czas zapisu jest większy od tej liczby. Wcześniejszych nie dostaje,
   // dopóki zawodnik nie zapisze ich ponownie. Pyta o to trener i sam zawodnik, żeby jego ekran mówił to samo, co zobaczy trener.
   // W laboratorium bez Genesis zgoda jest jedna i nie ma okresów: zero.
   function poczatekZakresu(id,konto,zakres){
     if(!zewnetrzna||!rozmowa(id,konto))return 0
     const z=znajdz(poOsobie.get(sesje.get(id).org),konto).poczatki
-    return Math.max(z?.[zakres]??0,z?.treningi??0)
+    return z?.[zakres]??0
   }
   function zmienionoOcene(id){
     const s=sesje.get(id)
