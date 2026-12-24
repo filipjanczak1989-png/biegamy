@@ -21,6 +21,8 @@ Gałąź `codex/biegamy-rc3-zlozenie`: **jedno wspólne złożenie One**. **RC3 
 | Wspólna nawigacja Signature i World 2.0 | codex/world-2 | `c00d8326`, zawiera `bb0d0302` | w całym RC3 |
 | Operation One, etap 1: pełny dziennik, własny plan zawodnika, wykonanie wszystkich treningów | claude/sweet-hamilton-fh9lie | `d0ca79d0` | w całym RC3 |
 | Operation One, etap 2: Coach Pro | claude/sweet-hamilton-fh9lie | `da12efda` | w całym RC3 |
+| Operation One, etapy 3 i 4: Forma i analiza, dziennik żywieniowy | claude/sweet-hamilton-fh9lie | `052fe703` | w całym RC3 |
+| Niezależny odbiór prywatności, etap 1: próby i raport, bez zmian w produkcie | codex/one-privacy-security | `4408c517` | w całym RC3 |
 
 Co świadomie zostaje poza złożeniem:
 

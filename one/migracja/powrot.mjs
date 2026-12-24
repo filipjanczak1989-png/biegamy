@@ -120,7 +120,7 @@ export function powrot({paczka,katalog,org='biegamy',godziny=null,zegar=Date.now
 }
 
 // Dziennik One ma więcej, niż umie przyjąć ten plik. Dyrektor ma to zobaczyć przed powrotem, a nie dowiedzieć się od zawodnika.
-// Aktywność przyjęta z zegarka wraca razem z zapisem zegarka, więc tu liczą się tylko wpisane ręką. Treść odczuć zostaje w One: to dane o zdrowiu.
+// Aktywność przyjęta z zegarka wraca razem z zapisem zegarka, więc tu liczą się tylko wpisane ręką. Odczucia i posiłki to dane o zdrowiu, więc jest sama liczba.
 function tylkoWOne(czytaj,org,osoba){
   const wiersze=(t,sql)=>czytaj('klub',"SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",t).length?czytaj('klub',sql,org).filter(r=>osoba.has(r.konto)).length:0
   const ostatnia=t=>`FROM ${t} AS a WHERE org=? AND wersja=(SELECT max(wersja) FROM ${t} WHERE org=a.org AND konto=a.konto`
@@ -130,7 +130,9 @@ function tylkoWOne(czytaj,org,osoba){
     odpowiedziPodTreningami:wiersze('odpowiedzi_treningu','SELECT konto FROM odpowiedzi_treningu WHERE org=?'),
     notatkiTrenera:wiersze('notatki_trenera','SELECT konto FROM notatki_trenera WHERE org=?'),
     blokiPlanu:wiersze('bloki_planu','SELECT konto FROM bloki_planu WHERE org=?'),
-    szkicePlanow:wiersze('warsztat_trenera','SELECT trener AS konto FROM warsztat_trenera WHERE org=? AND aktywny=1')}
+    szkicePlanow:wiersze('warsztat_trenera','SELECT trener AS konto FROM warsztat_trenera WHERE org=? AND aktywny=1'),
+    rekordyWpisane:wiersze('rekordy_osobiste','SELECT konto FROM rekordy_osobiste WHERE org=? AND czas IS NOT NULL'),
+    wpisyZywienia:wiersze('zdarzenia',"SELECT konto FROM zdarzenia WHERE org=? AND rodzaj IN ('posilek','porcja')")}
 }
 
 const cytat=s=>"'"+String(s).replaceAll("'","''")+"'"

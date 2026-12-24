@@ -28,7 +28,8 @@ export const ZRODLA=[
   {nazwa:'mutacje z asercją',galaz:'codex/rc3-mutacje-asercje',sha:'d791b6ed21666f46db0c49557b0f99f237c0de70'},
   {nazwa:'Feature Parity II',galaz:'claude/sweet-hamilton-fh9lie',sha:'6ca7f9805eda1a5e238d604f8c25d68ee8dcefea'},
   {nazwa:'Signature i World 2.0',galaz:'codex/world-2',sha:'c00d8326e68544cc50f4811eabca2ad1615c21a9'},
-  {nazwa:'Operation One, etapy 1 i 2',galaz:'claude/sweet-hamilton-fh9lie',sha:'da12efda0b77f5d1726e9b33645cf2d86732168d'},
+  {nazwa:'Operation One, etapy 1–4',galaz:'claude/sweet-hamilton-fh9lie',sha:'052fe703478fb2aacb92cef415c42c27442734c2'},
+  {nazwa:'odbiór prywatności, etap 1',galaz:'codex/one-privacy-security',sha:'4408c517ead5ca37bf8e23046738f2df5580a40d'},
   {nazwa:'Heritage Cloud Lab',galaz:'codex/biegamy-cloud-lab',sha:'67dc08d47f9e9cc82e27887a980fef994ebcbff2',obcy:true}
 ]
 
@@ -54,11 +55,20 @@ export const BLOKADY=[
   {id:'B15',opis:'zawodnik zachowuje plany po zmianie trenera',kto:'lokalna Astra (przyjęcie)',stopien:LAB}
 ]
 
+// Ustalenia niezależnego odbioru, które czekają na decyzję albo na właściciela modułu. Próba każdego jest w zestawie i dziś pada, więc nie da się o nim
+// zapomnieć. Odłożony test spoza tej listy zatrzymuje odbiór tak jak dotąd, a ustalenie, którego próba zniknęła, też go zatrzymuje.
+export const USTALENIA=[
+  {proba:'odbiór 6b',opis:'suma trwającej akcji spada, gdy uczestnik usunie konto. Akcje nie są jeszcze podłączone do serwera',kto:'Astra Cloud'},
+  {proba:'odbiór 7',opis:'zakres „odczucia” na ekranie zgód niczego nie zamyka: o notatce decyduje znacznik przy wpisie',kto:'decyzja Filipa, potem Klaudiusz'}
+]
+
 const liczba=(log,nazwa)=>Number(log.match(new RegExp('^ℹ '+nazwa+' (\\d+)$','m'))?.[1]??NaN)
-export function testy(log,najmniej){
+export function testy(log,najmniej,ustalenia=[]){
   const w=Object.fromEntries(['tests','pass','fail','cancelled','skipped','todo'].map(n=>[n,liczba(log,n)]))
-  const ok=w.tests>=najmniej&&w.fail===0&&w.cancelled===0&&w.todo===0&&w.pass+w.skipped===w.tests
-  return {ok,wynik:w.pass+'/'+w.tests+(w.skipped?', pominięte '+w.skipped:''),pominiete:[...log.matchAll(/^\s*﹣ (.+?)(?: \([\d.]+ms\))?(?: # .*)?$/gm)].map(x=>x[1])}
+  const odlozone=[...new Set([...log.matchAll(/^\s*[✔✖⚠] (.+?) \([\d.]+ms\) # .+$/gm)].map(x=>x[1]))]
+  const znane=odlozone.length===ustalenia.length&&ustalenia.every(u=>odlozone.some(n=>n.startsWith(u.proba+' · ')))
+  const ok=w.tests>=najmniej&&w.fail===0&&w.cancelled===0&&w.todo===ustalenia.length&&znane&&w.pass+w.skipped+w.todo===w.tests
+  return {ok,wynik:w.pass+'/'+w.tests+(w.skipped?', pominięte '+w.skipped:'')+(w.todo?', otwarte ustalenia '+w.todo:''),pominiete:[...log.matchAll(/^\s*﹣ (.+?)(?: \([\d.]+ms\))?(?: # .*)?$/gm)].map(x=>x[1])}
 }
 const zawiera=(wzor,wynik)=>log=>({ok:wzor.test(log),wynik:wynik??(log.match(wzor)?.[0]??'brak dowodu').trim().slice(0,160)})
 const kroki=(log,ile)=>{
@@ -75,7 +85,7 @@ const ZAKRES=ZRODLA.find(z=>z.nazwa.startsWith('Zero Ghosts')).sha+'..HEAD'
 export const BRAMKI=[
   {nazwa:'bramka commita jak na GitHubie',polecenie:node('tools/bramka-commit.js','--ci','--zakres',ZAKRES),
     dowod:log=>({ok:log.includes('BRAMKA — zakres '+ZAKRES+' ')&&/^\s*✅ /m.test(log)&&!log.includes('✖'),wynik:log.match(/\((\d+ plik[^)]*)\)/)?.[1]??'brak dowodu'})},
-  {nazwa:'pełna regresja',polecenie:node('--test','--test-concurrency=2','--test-timeout=180000','tests/*.test.js','one/*.test.mjs','one/world/test.mjs','one/next/test.mjs'),dowod:log=>testy(log,5300)},
+  {nazwa:'pełna regresja',polecenie:node('--test','--test-concurrency=2','--test-timeout=180000','tests/*.test.js','one/*.test.mjs','one/world/test.mjs','one/next/test.mjs'),dowod:log=>testy(log,5300,USTALENIA)},
   {nazwa:'20 kroków, organizacja syntetyczna',polecenie:node('--test','--test-reporter=spec','one/convergence-odbior.test.mjs'),
     dowod:log=>komplet(log,20)},
   {nazwa:'15 kroków, dowolna nowa organizacja',polecenie:node('--test','--test-reporter=spec','one/convergence-final.test.mjs'),
@@ -181,6 +191,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   raport.werdykt=werdykt(raport,wymagane)
   const {kandydat,brak}=raport.werdykt
   console.log(kandydat?'KANDYDAT: komplet prób laboratoryjnych przeszedł. Można przekazać do odbioru.':'TO NIE JEST KANDYDAT. Brakuje: '+brak.join(', '))
+  if(USTALENIA.length)console.log('Otwarte ustalenia niezależnego odbioru: '+USTALENIA.length+'\n'+USTALENIA.map(u=>'  '+u.proba+' · '+u.opis+' · '+u.kto).join('\n'))
   console.log('WYDANIE: nie. Otwarte blokady: '+BLOKADY.length+' (KANDYDAT-BETA.md)')
   if(process.argv.includes('--zapisz'))writeFileSync(new URL('./KANDYDAT.json',import.meta.url),JSON.stringify(raport,null,1)+'\n')
   process.exitCode=kandydat?0:1

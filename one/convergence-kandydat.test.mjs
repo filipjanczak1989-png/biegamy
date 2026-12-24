@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {spawnSync} from 'node:child_process'
-import {BRAMKI,MUTACJE,BLOKADY,STOPNIE,ZRODLA,doWznowienia,ocen,testy,wSkladzie,werdykt} from './convergence/kandydat.mjs'
+import {BRAMKI,MUTACJE,BLOKADY,STOPNIE,USTALENIA,ZRODLA,doWznowienia,ocen,testy,wSkladzie,werdykt} from './convergence/kandydat.mjs'
 
 const podsumowanie=(w={})=>Object.entries({tests:5400,suites:0,pass:5398,fail:0,cancelled:0,skipped:2,todo:0,...w}).map(([n,v])=>'ℹ '+n+' '+v).join('\n')
 
@@ -24,6 +24,13 @@ test('regresja: liczy się próg, każdy błąd i każde pominięcie z nazwy',()
   for(const zle of [{fail:1,pass:5397},{cancelled:1,pass:5397},{todo:1},{tests:5200,pass:5198},{pass:5000}])
     assert.equal(testy(podsumowanie(zle),5300).ok,false,JSON.stringify(zle))
   assert.equal(testy(podsumowanie().replace('ℹ fail 0\n',''),5300).ok,false,'urwane podsumowanie')
+  // Odłożony test przechodzi tylko wtedy, gdy jest znanym ustaleniem odbioru. Ani nowy, ani zamieniony, ani brakujący nie prześlizgnie się po liczbie.
+  const u=[{proba:'odbiór 7'}],wiersz=n=>'✖ '+n+' (12.5ms) # DECYZJA: opis\n',dziennik=(...n)=>n.map(wiersz).join('')+podsumowanie({todo:n.length,pass:5398-n.length})+'\n'+n.map(wiersz).join('')
+  assert.deepEqual([testy(dziennik('odbiór 7 · zakres'),5300,u).ok,testy(dziennik('odbiór 7 · zakres'),5300,u).wynik],[true,'5397/5400, pominięte 2, otwarte ustalenia 1'])
+  for(const zly of [dziennik('inny test'),dziennik('odbiór 7 · zakres','inny test'),dziennik('odbiór 77 · inny'),podsumowanie()])assert.equal(testy(zly,5300,u).ok,false)
+  assert.equal(testy(dziennik('odbiór 7 · zakres'),5300).ok,false)
+  const zrodlo=readFileSync(new URL('privacy-odbior.test.mjs',import.meta.url),'utf8')
+  for(const {proba} of USTALENIA)assert.match(zrodlo,new RegExp("test\\('"+proba+" · [^\\n]*\\{todo:"))
 })
 
 test('scenariusze 20 i 15 kroków przechodzą tylko w komplecie, krok częściowy zatrzymuje kandydata',()=>{

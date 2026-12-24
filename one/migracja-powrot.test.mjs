@@ -118,6 +118,8 @@ test('powrót: stara baza dostaje wszystko, co powstało w One, dokładnie raz, 
     aktywnosci.rodzajBiegu(o.p,id,{dostawca:'telefon',id:'tel-1',rodzaj:'Podbiegi',wersja:0})
     aktywnosci.rodzajBiegu(o.p,id,{dostawca:'biegamy',id:poprawiony.id,rodzaj:'Tempo',wersja:0})
     rozmowy.ocenaTreningu(o.p,id,{dostawca:'intervals',id:'i8800001',feel:'good',comment:TAJNE+' samopoczucie',wersja:0,dlaTrenera:true})
+    o.uslugi.trener.zapiszRekord(o.p,id,{dystans:'5 km',wersja:0,czas:1500,dzien:null})
+    o.uslugi.trener.wpisPosilku(o.p,id,{data:new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'}),klucz:'7'.repeat(32),wersja:null,pora:1,nazwa:TAJNE+' posiłek',kcal:500,etykieta:null,mikro:null})
     await her({typ:'post',tresc:'Z One, dla "wszystkich" \' i \\ tak',widok:'publiczny',klucz:kl()})
     await her({typ:'post',tresc:TAJNE+' dla znajomych',widok:'znajomi',klucz:kl()})
     const wpisBartka=(await her({typ:'strona',lista:'wpisy'})).wpisy.find(w=>w.autor===trener)
@@ -166,9 +168,10 @@ test('powrót: stara baza dostaje wszystko, co powstało w One, dokładnie raz, 
     assert.equal(raport.doDecyzji.ukryteBiegi.length,1)
     assert.equal(raport.doDecyzji.odwolanePlany.length,1)
     assert.equal(raport.doDecyzji.wezszyWidok,2,'wpis dla znajomych i wpis z prywatnego profilu zostają w One')
-    const {aktywnosciInneNizBieg,decyzjeOWykonaniuPlanu,odczuciaPodTreningami,odpowiedziPodTreningami,notatkiTrenera,blokiPlanu,szkicePlanow,innyRodzajBiegu}=raport.doDecyzji
+    const {aktywnosciInneNizBieg,decyzjeOWykonaniuPlanu,odczuciaPodTreningami,odpowiedziPodTreningami,notatkiTrenera,blokiPlanu,szkicePlanow,rekordyWpisane,wpisyZywienia,innyRodzajBiegu}=raport.doDecyzji
     assert.deepEqual([aktywnosciInneNizBieg,decyzjeOWykonaniuPlanu,odczuciaPodTreningami,odpowiedziPodTreningami],[1,0,1,1],'raport mówi, czego plik nie przenosi, a wycofanej aktywności nie liczy')
     assert.deepEqual([notatkiTrenera,blokiPlanu,szkicePlanow],[1,1,1],'praca trenera zapisana tylko w One, bez usuniętego szkicu')
+    assert.deepEqual([rekordyWpisane,wpisyZywienia],[1,1])
     assert.deepEqual(innyRodzajBiegu,[poprawiony.id],'rodzaju starego rekordu plik nie zmienia, tylko go wskazuje')
     assert.ok(!plik.includes(TAJNE))
     assert.ok(!/\bdelete\b|\btruncate\b|\bdrop\b/i.test(plik.replace(/'(?:[^']|'')*'/g,"''")),'plik niczego nie kasuje')

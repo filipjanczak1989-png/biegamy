@@ -48,6 +48,7 @@ test('dane o zdrowiu nie wychodzą do trenera ani do nikogo innego żadnym polec
   await ok('ocenaBiegu',{plan:1,nr:13,wersja:0,feel:'bad',comment:'KANAREK-ODCINKI',dlaTrenera:false},ania)
   await ok('posilek',{data:DZIS,pora:1,kcal:1234,klucz:nr(2)},ania)
   await ok('kuchnia',{title:'KANAREK-PRODUKT',kcal:100,bialko:10,tluszcz:5,wegle:20,data:DZIS,wersja:0},ania)
+  await ok('wpisPosilku',{data:DZIS,klucz:nr(5),wersja:null,pora:2,nazwa:'KANAREK-POSILEK',kcal:650,etykieta:null,mikro:null},ania)
   const tajne=/KANAREK|"tetno":\d|"kcal":1234/,cudze=/KANAREK|"tetno":\d|"kcal":1234|7391|21573/
   const moje=await wszystko(x,ania)
   assert.ok(moje.length>=40&&['dzien','kuchnia','pomiary','treningi'].every(n=>gdzie(moje,tajne).includes(n)),'próba widzi dane tam, gdzie są: '+gdzie(moje,tajne))
@@ -62,6 +63,8 @@ test('dane o zdrowiu nie wychodzą do trenera ani do nikogo innego żadnym polec
   assert.deepEqual(gdzie(await wszystko(x,await x.wejdz('ania')),PRYWATNE),[],'zawodniczka')
   for(const typ of ['treningi','raportTreningow','tydzienPlanu'])assert.ok(gdzie(u,/21573/).includes(typ),'trener ze zgodą na treningi widzi same treningi: '+typ)
   assert.deepEqual(gdzie(u,tajne),[],'trener')
+  // Trzy oceny „ciężko” nie są pokazane trenerowi, więc nie może ich zdradzić także wniosek z nich. Zawodniczka swój sygnał widzi.
+  assert.deepEqual([gdzie(moje,/kilka ciężkich treningów/),gdzie(u,/kilka ciężkich treningów/)],[['analiza'],[]])
   for(const [kto,rola] of [['tola','trener'],['ela','zawodnik'],['ewa','wlasciciel']]){
     const o=await wszystko(x,await x.wejdz(kto,rola))
     assert.ok(o.length>0,kto)
