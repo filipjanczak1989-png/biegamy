@@ -55,7 +55,7 @@ const lista=[
   ['../convergence/dawne.mjs',"    wymagaj(k.rola==='zawodnik',403)\n","",O],
   ['../convergence/dawne.mjs',"    if(q.trener)p.wykonaj(sesja,'zgoda',{tak:true})\n","    p.wykonaj(sesja,'zgoda',{tak:true})\n",O],
   ['../convergence/dawne.mjs',"    wymagaj(sql.osoba.get(k.org,k.konto).stan==='czeka',409)\n","",O],
-  ['../convergence/dawne.mjs',"dane:{bieg,aktywnosc,kalendarz,...dane}","dane:{aktywnosc,kalendarz,...dane}",O],
+  ['../convergence/dawne.mjs',"dane:{bieg,aktywnosc,kalendarz,start,...dane}","dane:{aktywnosc,kalendarz,start,...dane}",O],
   // Stary adres: oba tryby, następca service workera, samoczynny powrót, DNS.
   ['../hosting/przejscie/strona.mjs',"redir @dawne / 302","redir @dawne / 301",X],
   ['../hosting/przejscie/strona.mjs',"@brak status 403 404","@brak status 404",X],
