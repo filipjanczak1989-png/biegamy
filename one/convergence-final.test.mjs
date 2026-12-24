@@ -132,7 +132,7 @@ test('scenariusz końcowy · 15 kroków, trzy oceny',async t=>{
     assert.notEqual(await st('heritage',{...q,zgoda:false},ania),200,'bez zgody nie ma publikacji')
     await s.her(ania,{...q,zgoda:true})
     wpis=(await s.her(ela,{typ:'stan'})).wpisy[0]
-    assert.equal(wpis.tresc,'Trening · 5000 m')
+    assert.equal(wpis.tresc,'Trening · 5 km')
     await s.ok('importuj',{},ela)
     await s.ok('rozstrzygnij',{wersja:1,decyzja:'duplikat'},ela)
     await s.her(ela,{typ:'komentarz',id:wpis.id,tresc:'Dobra robota <b>!</b>',klucz:'k1'})

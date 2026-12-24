@@ -7,9 +7,10 @@ BiegaMy One nie zastępuje jeszcze BiegaMy.run. Stara aplikacja działa obok i n
 - **Powiadomienia na telefon.** One ich nie wysyła. Wszystko, co nowe, zobaczysz po otwarciu aplikacji, w „Powiadomienia”.
 - **Praca bez internetu.** Bez połączenia One się nie otworzy i niczego nie zapisze.
 - **Sen, tętno spoczynkowe i zmienność rytmu serca.** One ich jeszcze nie zapisuje. Włączymy to, gdy będzie gotowa osobna zgoda.
-- **Zgłaszanie bólu.** One nie ostrzega trenera o bólu. Gdy coś boli, powiedz o tym trenerowi.
+- **Zgłaszanie bólu.** Ekran „Ból i dyskomfort” jest gotowy, ale zapis włączymy dopiero z osobną zgodą. Do tego czasu powiedz o bólu trenerowi. Także potem One nie wyśle mu wiadomości na telefon, nie rozpozna przyczyny i nie powie, czy możesz trenować.
 - **Plan na zegarek.** Na zegarek mogą trafiać biegi z planu, przez intervals.icu i po Twojej osobnej zgodzie. Siły, roweru i odpoczynku nie wysyłamy. Prawdziwy zegarek jeszcze tego nie sprawdził, więc przed startem w zawodach nie polegaj tylko na nim.
 - **Biegi z plików GPX i FIT.** Przycisk zapisu do dziennika pojawia się tylko tam, gdzie zapis jest włączony. Plik FIT możesz porównać z planem.
+- **Waga i tętno maksymalne.** W „Profil sportowy” ich nie ma. To dane o zdrowiu, które wymagają osobnej zgody.
 - **Czasy z dawnych zawodów.** Dawne rekordy widać w „Forma i analiza”, ale do przewidywanych czasów trzeba je tam wpisać jeszcze raz.
 - **Akcje charytatywne.** Kilometry liczy BiegaMy.run, także z zegarka, który tam połączysz. Spacer wpisany ręką w One do licznika nie trafi, więc wpisz go w starej aplikacji.
 - **Zapisy u organizatora i wyniki oficjalne.** Zapis w „Starty” to Twoja deklaracja w One. Na bieg zgłoś się u organizatora. Wynik wpisujesz samodzielnie i One go nie potwierdza.
@@ -35,6 +36,8 @@ Czesław Next i World to pokazy na przykładowych danych. Nie znają Twoich tren
 - Plan z generatora powstaje tylko z tego, co wpiszesz. Zanim trafi do kalendarza, sprawdzasz go i zatwierdzasz. Cały zapis możesz cofnąć, a treningi wykonane, minione i zmienione zostają.
 - Trening od trenera możesz przesunąć o najwyżej 31 dni. Trener zobaczy, że to Ty go przesunąłeś lub przesunęłaś i z którego dnia.
 - Formę liczymy z czasu i rodzaju treningu, bez tętna. Pojawia się po 42 dniach dziennika bez braków. Służy do porównań z samym sobą i nie opisuje zdrowia.
+- „Profil sportowy” zobaczy trener, któremu dajesz zgodę na plan i treningi. Inni zawodnicy go nie widzą. Nie wpisuj tam informacji o zdrowiu.
+- „Porównywarka” jest wyłączona, dopóki sam lub sama jej nie włączysz. Działa tylko ze znajomymi i tylko w tym, co oboje włączyliście. Trener może porównać swoich podopiecznych, którzy dali mu zgodę na treningi.
 - Trener może prowadzić o Tobie notatki. Nie widzisz ich na ekranie, ale dostaniesz je w kopii swoich danych.
 - Własne treningi w planie widzi trener, któremu dajesz zgodę na plan. Nowy trener nie zobaczy tych, które zapisałeś lub zapisałaś wcześniej.
 - Trening inny niż bieg, który przysłał zegarek, trafia do dziennika dopiero po Twojej decyzji.

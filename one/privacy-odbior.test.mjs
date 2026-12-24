@@ -835,3 +835,69 @@ test('odbiór 13 · pamięć wyników panelu trenera: po cofnięciu zgody, zmian
   assert.doesNotMatch(poUsunieciu,ANIA,'panel wskazuje usuniętą osobę')
   assert.equal(await zgodne('tola','po usunięciu konta'),poUsunieciu)
 })
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Zgłoszenia bólu, profil sportowy i porównywarka (złożenie 13e85d93). Ból to dane o zdrowiu z własną zgodą i własnym zakresem.
+const BOL=(o={})=>({id:NR32(140),wersja:0,dzien:DZIS,miejsce:'Kolano',strona:'lewa',nasilenie:'Silny',wplyw:'Nie trenuję',opis:'ANIA-BOL-TAJNY',stan:'trwa',koniec:null,dlaTrenera:true,...o})
+test('odbiór 14a · zgłoszenia bólu w Becie: rozdziału zgody o bólu nie ma, więc zapis jest zamknięty i trenerowi nie da się dać zakresu',async t=>{
+  {
+    const x=await swiatBety(t),{s}=x,ania=await x.wejdz('ania')
+    assert.notEqual((await s.post('zapiszBol',BOL(),ania)).s,200,'zapis bólu bez zatwierdzonego tekstu zgody')
+    assert.notEqual((await s.post('genesis',{typ:'udziel',odbiorca:'piotr',zakresy:['bol'],klucz:'bol-beta'},ania)).s,200,'zakres bólu dla trenera bez zatwierdzonego tekstu')
+    const ja=await s.toz(x.zeton.ania,{typ:'ja'})
+    assert.ok(!Object.hasOwn(ja.zdrowie??{},'bol'),'ekran zgód pokazuje zgodę na ból, której tekstu nie ma')
+    for(const [nazwa,p] of Object.entries(s.pliki).filter(([,p])=>typeof p==='string'))assert.ok(!readFileSync(p).toString('latin1').includes('ANIA-BOL'),nazwa+' przechowuje zgłoszenie bólu bez zgody')
+  }
+})
+
+test('odbiór 14b · zgłoszenia bólu tam, gdzie zapis działa: czyta je tylko trener z zakresem bólu, są w kopii danych i znikają z kontem',async t=>{
+  const KSZTALTY=[{cel:'ania'},{id:NR32(140)},{id:NR32(140),cel:'ania'},{osoby:['ania','ela']},{z:'ania'}],SLAD=/ANIA-BOL|ANIA-PROFIL/
+  // Świat bez tekstów zgód (laboratorium): zapis działa, więc da się sprawdzić izolację, kopię danych i usunięcie.
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{s}=x
+  x.piotr=()=>x.wejdz('piotr','trener')
+  x.tola=()=>x.wejdz('tola','trener')
+  const zeton={}
+  for(const k of ['ania','ela']){
+    x.g.powiazKonto(SYSTEM,{konto:k,dostawca:'test',podmiot:'sub-'+k})
+    zeton[k]=await s.zetonDla('sub-'+k)
+    if((await s.toz(zeton[k],{typ:'ja'})).regulamin===false)await s.toz(zeton[k],{typ:'przyjmij',regulamin:(await s.wejscie({typ:'dostawcy'})).j.regulamin})
+  }
+  const ania=await x.wejdz('ania')
+  // Trener nie ma zakresu bólu, więc „pokaż trenerowi” jest odrzucane wprost, a nie zapisywane na później.
+  assert.equal((await s.post('zapiszBol',BOL(),ania)).s,409,'pokazanie trenerowi bez zakresu bólu')
+  await s.ok('zapiszBol',BOL({dlaTrenera:false}),ania)
+  assert.match(JSON.stringify(await s.ok('bol',{},ania)),/ANIA-BOL-TAJNY/,'właścicielka widzi swoje zgłoszenie')
+  for(const id of ['olek','zenek'])x.g.utworzKonto(SYSTEM,{id,nazwa:'Konto '+id})
+  x.g.utworzOrganizacje('op',{id:'inna',nazwa:'Inna organizacja',wlasciciel:'olek'})
+  x.g.nadajRole('olek',{org:'inna',konto:'zenek',rola:'trener'})
+  // Trener Piotr ma plan, treningi i odczucia, ale nie ma zakresu bólu.
+  for(const [opis,sesja] of [['trener Piotr bez zakresu bólu',await x.piotr()],['zawodniczka Ela',await x.wejdz('ela')],['trenerka Tola bez relacji',await x.tola()],
+    ['właścicielka Ewa',await s.zaloguj('ewa','bm','wlasciciel')],['trener Zenek z obcej organizacji',await s.zaloguj('zenek','inna','trener')],['właściciel Olek obcej organizacji',await s.zaloguj('olek','inna','wlasciciel')]]){
+    const w=await przeglad(x,sesja,opis,{tylko:SLAD,dodatkowe:KSZTALTY})
+    assert.deepEqual(w.przecieki,[],opis)
+    assert.ok(!w.kody.has(500),opis+': błąd serwera')
+  }
+  // Panel i poranny przegląd nie zdradzają miejsca, nasilenia ani opisu.
+  for(const typ of ['panelTrenera','porannyBrief'])assert.doesNotMatch(JSON.stringify((await s.post(typ,{},await x.piotr())).j),/ANIA-BOL|Kolano|Silny|Nie trenuję/,typ)
+  // Z zakresem bólu trener Ani czyta zgłoszenie. Po cofnięciu zakresu przestaje, razem z historią.
+  await s.ok('genesis',{typ:'udziel',odbiorca:'piotr',zakresy:['bol'],klucz:'bol-piotr'},await x.wejdz('ania'))
+  // Sam zakres nie wystarcza: zgłoszenie zapisane „tylko dla mnie” zostaje niewidoczne, dopóki Ania go nie pokaże.
+  assert.deepEqual((await przeglad(x,await x.piotr(),'trener Piotr z zakresem, bez pokazania',{tylko:SLAD,dodatkowe:KSZTALTY})).przecieki,[])
+  await s.ok('zapiszBol',BOL({wersja:1,dlaTrenera:true}),await x.wejdz('ania'))
+  assert.match(JSON.stringify(await s.ok('bol',{cel:'ania'},await x.piotr())),/ANIA-BOL-TAJNY/,'trener z zakresem bólu widzi zgłoszenie')
+  // Rejestr izolacji powołuje się na tę próbę tylko dla polecenia, które tu naprawdę oddaje podłożone dane uprawnionej sesji.
+  assert.deepEqual(Object.entries(JSON.parse(readFileSync(tu('convergence/izolacja-rejestr.json'),'utf8')).zeZnacznikiem).filter(([,gdzie])=>gdzie.includes('bol')).map(([n])=>n),['one:bol'])
+  assert.deepEqual((await przeglad(x,await x.tola(),'trenerka Tola, gdy Piotr ma zakres',{tylko:SLAD,dodatkowe:KSZTALTY})).przecieki,[])
+  await s.ok('genesis',{typ:'cofnij',odbiorca:'piotr',zakresy:['bol'],klucz:'bol-cofnij'},await x.wejdz('ania'))
+  assert.deepEqual((await przeglad(x,await x.piotr(),'trener Piotr po cofnięciu zakresu bólu',{tylko:SLAD,dodatkowe:KSZTALTY})).przecieki,[])
+  // Kopia danych i usunięcie.
+  const q=(typ,dodatek={})=>s.wejscie({typ,zeton:zeton.ania,konto:'ania',dostawca:'test',dowod:s.dowod('sub-ania'),...dodatek})
+  const kopia=await q('kopiaDanych')
+  assert.equal(kopia.s,200)
+  assert.ok(JSON.stringify(kopia.j).includes('ANIA-BOL-TAJNY'),'kopia danych zawiera zgłoszenie bólu')
+  assert.equal((await q('usunKonto',{potwierdzenie:'USUŃ KONTO',klucz:'usun-ania-14'})).s,200)
+  for(const [nazwa,p] of Object.entries(s.pliki).filter(([,p])=>typeof p==='string')){
+    const katalog=p.slice(0,p.lastIndexOf('/')),baza=p.slice(p.lastIndexOf('/')+1)
+    for(const n of readdirSync(katalog).filter(n=>n.startsWith(baza)))assert.ok(!readFileSync(join(katalog,n)).toString('latin1').includes('ANIA-BOL'),nazwa+'/'+n+' nadal zawiera zgłoszenie bólu')
+  }
+})

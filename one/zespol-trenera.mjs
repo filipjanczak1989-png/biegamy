@@ -14,10 +14,10 @@ export const NA_STRONIE=12,OKNO=14,CISZA=7,STARTY_DNI=14
 // Najdłuższe zatrzymanie serwera przy liczeniu dużej grupy, w milisekundach.
 const KAWALEK=25
 // Sygnały z danych o zdrowiu nie wchodzą do porannego przeglądu, nawet gdy trener ma na nie zgodę.
-export const ZDROWOTNE=['kilka ciężkich treningów']
+export const ZDROWOTNE=['kilka ciężkich treningów','zgłoszony ból']
 const PROG_BRIEFU=3
 
-export function zespol(db,{terminy,plan,rozmowy,trener,kluczOsoby,sygnalyFormy,starty,pamiec=pamiecOsob(db)}){
+export function zespol(db,{terminy,plan,rozmowy,trener,kluczOsoby,sygnalyFormy,starty,bol,pamiec=pamiecOsob(db)}){
   db.exec(`CREATE TABLE IF NOT EXISTS grupy_trenera(
     org TEXT NOT NULL,konto TEXT NOT NULL,trener TEXT NOT NULL,grupa TEXT NOT NULL,PRIMARY KEY(org,trener,konto,grupa)
   ) STRICT;
@@ -126,7 +126,7 @@ export function zespol(db,{terminy,plan,rozmowy,trener,kluczOsoby,sygnalyFormy,s
   // Uprawnienia czytamy przy każdym pytaniu. Z pamięci pochodzą tylko liczby policzone dla dokładnie tych zakresów, tego okresu zgody i tego dnia.
   function dostep(p,s,k,a){
     const z=p.zakresyRaportu(s,a.id),t=dzis(),zakresy={plan:z.plan===true,treningi:z.treningi===true}
-    return {t,zakresy,znacznik:zakresy.treningi?JSON.stringify([t,zakresy.plan,z.odczucia===true,p.odbiorcaOceny(s,a.id),zakresy.plan?p.okresPlanu(s,a.id):null,p.sladDziennika(s,a.id)]):null}
+    return {t,zakresy,znacznik:zakresy.treningi?JSON.stringify([t,zakresy.plan,z.odczucia===true,z.bol===true,p.odbiorcaOceny(s,a.id),zakresy.plan?p.okresPlanu(s,a.id):null,p.sladDziennika(s,a.id)]):null}
   }
   const tydzien=(x,od)=>{
     const koniec=dodaj(od,6),r=plan.zestaw(x.wpisy.filter(v=>v.dzien>=od&&v.dzien<=koniec),x.wynik.jednostki.filter(v=>v.data>=od&&v.data<=koniec))
@@ -152,6 +152,9 @@ export function zespol(db,{terminy,plan,rozmowy,trener,kluczOsoby,sygnalyFormy,s
   function policz(p,s,x,t,zPlanem){
     const sygnaly=[],sygnal=(rodzaj,waga,o={})=>sygnaly.push({rodzaj,waga,...o}),granica=dodaj(t,-OKNO),wczoraj=dodaj(t,-1)
     const j=x.wynik.jednostki,dni=x.wpisy.map(v=>v.dzien).sort(),ostatni=dni.at(-1)??null,planDo=j.filter(v=>!v.wlasny).map(v=>v.data).sort().at(-1)??null
+    // Sam fakt i dzień. Miejsce i opis trener czyta na ekranie osoby. Bez zakresu „bol” nie ma tu nic, nawet informacji, że czegoś nie widać.
+    const b=bol(p,s,x.k.org,x.konto)
+    if(b.nowe||b.trwa)sygnal('zgłoszony ból',6,{nowe:b.nowe,trwa:b.trwa,od:b.od})
     const czeka=rozmowy.czekaja(x)
     if(czeka.length)sygnal('czeka na odpowiedź',5,{ile:czeka.length,od:czeka.at(-1).dzien})
     if(zPlanem){

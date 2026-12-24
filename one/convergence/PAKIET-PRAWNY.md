@@ -7,7 +7,7 @@ Przekazanie z 24.12.2026. **Wszystko w tym pakiecie jest projektem. Nic nie jest
 | Nr | Plik | Co to jest | Stan |
 |---|---|---|---|
 | 1 | `one/dokumenty/ZGODY-ZDROWIE.md` | Zgody na dane o zdrowiu, które obowiązują dziś: tętno, odczucia, żywienie | obowiązuje, bez zmian |
-| 2 | `one/convergence/PROJEKT-ZGODY-FAZA2.md` | Nowe brzmienia: część wspólna, odczucia, żywienie, nowa kategoria Regeneracja, ból i kontuzje | projekt |
+| 2 | `one/convergence/PROJEKT-ZGODY-FAZA2.md` | Nowe brzmienia: część wspólna, odczucia, żywienie, nowe kategorie Regeneracja oraz Ból i dyskomfort | projekt |
 | 3 | `one/convergence/PROJEKT-ZGODY-AI.md` | Siedem zgód na przekazanie danych modelowi AI, po jednej na cel | projekt, z miejscami do uzupełnienia |
 | 4 | `one/convergence/DO-KONSULTACJI-PRAWNEJ.md` | Pytania do prawnika w ośmiu rozdziałach, ze stanem faktycznym przy każdym | lista pytań |
 | 5 | `one/dokumenty/POLITYKA-PRYWATNOSCI.md`, `REGULAMIN-BETY.md`, `RETENCJA.md` | Dokumenty Bety, do których projekty się odnoszą | obowiązują, bez zmian |
@@ -16,7 +16,7 @@ Przekazanie z 24.12.2026. **Wszystko w tym pakiecie jest projektem. Nic nie jest
 ## Co się stanie po zatwierdzeniu, a co nie
 
 - Zmiana tekstu zgody zmienia jej wersję. Nikt nie dostaje nowej zgody automatycznie i żadna wcześniejsza zgoda się nie rozszerza. Osoba zobaczy nowy tekst i zdecyduje od nowa. Do tego czasu One nie przyjmuje nowych danych tej kategorii i nie pokazuje ich trenerowi.
-- Regeneracja (sen, HRV, tętno spoczynkowe) jest dziś zamknięta w Becie, bo nie ma zatwierdzonego rozdziału.
+- Regeneracja (sen, HRV, tętno spoczynkowe) oraz zgłoszenia bólu są dziś zamknięte w Becie, bo nie mają zatwierdzonych rozdziałów.
 - Zgody na AI nie mają dziś ekranu, serwer ich nie przyjmuje, a brama AI odmawia wszystkim. Zatwierdzenie tekstu tego nie zmienia. Potrzebne są jeszcze: decyzja o dostawcy, umowa powierzenia, zmiana zdania „nie przekazujemy modelom AI” w obowiązujących zgodach, ekran i niezależny audyt.
 
 ## Zabezpieczenia przed przypadkową aktywacją

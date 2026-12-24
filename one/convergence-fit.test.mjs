@@ -59,7 +59,7 @@ test('pełny przepływ: FIT, zatwierdzenie, dziennik, plan, cele, odznaki, społ
   assert.notEqual(await st('heritage',{...pub,zgoda:false},ania),200)
   await s.her(ania,{...pub,zgoda:true})
   const tablica=(await s.her(ela,{typ:'stan'})).wpisy
-  assert.deepEqual(tablica.map(p=>p.tresc),['Trening · 12000 m'])
+  assert.deepEqual(tablica.map(p=>p.tresc),['Trening · 12 km'])
   assert.ok(!JSON.stringify(tablica).includes(w.id)&&!JSON.stringify(tablica).includes(String(CZAS)),'bez identyfikatora importu i czasu')
 
   // Druga zawodniczka zatwierdza własny bieg i dopiero z dowodem aktywności komentuje.
@@ -203,7 +203,7 @@ test('korekty dystansu, czasu i daty: nowa wersja pliku wymaga nowej decyzji, He
     [3,'korekta FIT',METRY+3,CZAS+60,'2026-12-23'],[4,'korekta FIT',METRY+3,CZAS+60,'2026-12-22'],[5,'korekta FIT',METRY+3,CZAS+60,'2026-12-20'],
     [6,'korekta FIT',METRY+3,CZAS+60,'2026-12-21'],[7,'korekta FIT',METRY+1,CZAS,'2026-12-23']])
   assert.ok(historia.every(z=>z.nazwa===''),'każda rewizja niesie nazwę')
-  assert.equal((await s.her(ania,{typ:'stan'})).wpisy[0].tresc,'Trening · 12000 m','korekta niczego nie publikuje')
+  assert.equal((await s.her(ania,{typ:'stan'})).wpisy[0].tresc,'Trening · 12 km','korekta niczego nie publikuje')
   // Przyznane odznaki nie są nadawane ponownie ani odbierane. Korekta startu na porę nocną mogła dodać
   // nowe: zostają w historii zgodnie z polityką Heritage, ale nie jako bieżąco spełnione.
   assert.equal(new Set(sport.historia.map(h=>h.id)).size,sport.historia.length)

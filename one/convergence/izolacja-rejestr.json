@@ -1,5 +1,5 @@
 {
- "opis": "Rejestr izolacji poleceń serwera One. zeZnacznikiem: polecenie oddaje uprawnionej sesji dane podłożone w próbach odbioru (beta: privacy-odbior.test.mjs, pelny: privacy-odbior-pelny.test.mjs), więc przegląd przez niepowołane sesje dowodzi jego izolacji. bezZnacznika: polecenie jest w przeglądzie, ale próby nie mają dla niego podłożonych danych. „zmienia” oznacza polecenie zapisujące, „bez-znacznika” odczyt albo nazwę, dla której izolacja nie jest dowiedziona znacznikiem. Nowe polecenie musi tu trafić, inaczej izolacja-polecen.test.mjs pada.",
+ "opis": "Rejestr izolacji poleceń serwera One. zeZnacznikiem: polecenie oddaje uprawnionej sesji dane podłożone w próbach odbioru (beta: privacy-odbior.test.mjs odbiór 12, pelny: privacy-odbior-pelny.test.mjs pełny odbiór 5, bol: privacy-odbior.test.mjs odbiór 14b), więc przegląd przez niepowołane sesje dowodzi jego izolacji. bezZnacznika: polecenie jest w przeglądzie, ale próby nie mają dla niego podłożonych danych. „zmienia” oznacza polecenie zapisujące, „bez-znacznika” odczyt albo nazwę, dla której izolacja nie jest dowiedziona znacznikiem. Nowe polecenie musi tu trafić, inaczej izolacja-polecen.test.mjs pada.",
  "zeZnacznikiem": {
   "genesis:czlonkowie": [
    "pelny"
@@ -26,6 +26,9 @@
   "one:blokiPlanu": [
    "beta",
    "pelny"
+  ],
+  "one:bol": [
+   "bol"
   ],
   "one:celTygodnia": [
    "beta"
@@ -72,6 +75,13 @@
   ],
   "one:porownaj": [
    "beta"
+  ],
+  "one:porownajOsoby": [
+   "pelny"
+  ],
+  "one:profilSportowy": [
+   "beta",
+   "pelny"
   ],
   "one:pulpit": [
    "beta",
@@ -262,6 +272,7 @@
   "one:napisz": "zmienia",
   "one:nazwijSzkic": "zmienia",
   "one:nieCzekaj": "zmienia",
+  "one:noweBole": "bez-znacznika",
   "one:noweZajecia": "zmienia",
   "one:nowySzkic": "zmienia",
   "one:obecnosc": "zmienia",
@@ -272,6 +283,7 @@
   "one:ocenaTreningu": "zmienia",
   "one:odcinek": "bez-znacznika",
   "one:odczytBiegow": "bez-znacznika",
+  "one:odczytBolu": "zmienia",
   "one:odczytRozmowy": "zmienia",
   "one:odczytTreningu": "bez-znacznika",
   "one:odhaczZakup": "zmienia",
@@ -292,6 +304,7 @@
   "one:pomiar": "bez-znacznika",
   "one:porcja": "bez-znacznika",
   "one:porownajStarty": "bez-znacznika",
+  "one:porownanie": "bez-znacznika",
   "one:posilek": "bez-znacznika",
   "one:posilkiDnia": "bez-znacznika",
   "one:powiadomienia": "bez-znacznika",
@@ -334,8 +347,10 @@
   "one:tydzienSzkicu": "bez-znacznika",
   "one:uniewaznij": "zmienia",
   "one:ustawGrupe": "zmienia",
+  "one:ustawPorownania": "zmienia",
   "one:ustawieniaPowiadomien": "zmienia",
   "one:usunBlok": "zmienia",
+  "one:usunBol": "zmienia",
   "one:usunNotatke": "zmienia",
   "one:usunPosilek": "zmienia",
   "one:usunRegeneracje": "zmienia",
@@ -373,10 +388,12 @@
   "one:zapisSerii": "zmienia",
   "one:zapiszAktywnosc": "zmienia",
   "one:zapiszBlok": "zmienia",
+  "one:zapiszBol": "zmienia",
   "one:zapiszGpx": "zmienia",
   "one:zapiszMnie": "zmienia",
   "one:zapiszNotatke": "zmienia",
   "one:zapiszPlan": "zmienia",
+  "one:zapiszProfilSportowy": "zmienia",
   "one:zapiszReczny": "zmienia",
   "one:zapiszRegeneracje": "zmienia",
   "one:zapiszRekord": "zmienia",

@@ -257,7 +257,7 @@ export function rozmowy(db,{skrzynka,wyslij,poWiadomosci=()=>{},wyciszona=()=>fa
     if(z.rodzaj==='zawodnik')wymagaj(poKluczu.get(k.org,z.autor,z.klucz)?.stan==='jest',404)
     return {k,z}
   }
-  return {polecenia,zdjecieDla,polacz(port){znajomiOsoby=port},
+  return {polecenia,zdjecieDla,znajomi:lista,polacz(port){znajomiOsoby=port},
     noweOdZnajomych(p,s){
       const k=zawodnik(p,s)
       return lista(p,k).reduce((n,o)=>n+nowaOd(k,o),0)

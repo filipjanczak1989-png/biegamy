@@ -217,7 +217,7 @@ test('operacje listowe trenera są przycinane do zakresów zgody każdej osoby',
   assert.deepEqual([pIgor.profil.id,pIgor.profil.plan.length,pIgor.profil.tempo,pIgor.raport],['igor',7,null,null])
   assert.deepEqual([pKuba.profil.id,pKuba.profil.plan,pKuba.profil.cel,pKuba.profil.zlecenia,pKuba.profil.tetno],['kuba',null,null,null,null])
   assert.ok(pKuba.raport&&pKuba.profil.tempo>0,'zgoda na treningi odsłania raport i tempo')
-  assert.deepEqual(pKuba.profil.zakresy,{plan:false,treningi:true,tetno:false,odczucia:false,zywienie:false,regeneracja:false,wizyty:false})
+  assert.deepEqual(pKuba.profil.zakresy,{plan:false,treningi:true,tetno:false,odczucia:false,zywienie:false,regeneracja:false,bol:false,wizyty:false})
   assert.equal((await s.ok('pulpit',{cel:null},piotr)).profil.id,'igor','panel One wysyła cel równy null')
   // Osoba bez żadnego zakresu albo spoza listy: odmowa, nie profil kogoś innego.
   for(const cel of ['wera','piotr','nikt',5,{}])assert.equal(await st(s,'pulpit',{cel},piotr),403,'pulpit z celem bez zgody: '+JSON.stringify(cel))

@@ -801,6 +801,171 @@ def zywienie(tr, a):
     a2.get_by_label('Szukaj').fill('owsiank')
     expect(a2.locator('main')).to_contain_text('Owsianka z bananem i masłem orzechowym')
 
+def swieze_karty(*nazwy):
+    # Dzień zaczyna się od nowego wejścia. Dawne karty tych samych kont zamykamy, a ich spodziewane 401 nie jest błędem.
+    for c in list(browser.contexts):
+        c.close()
+    bledy[:] = [b for b in bledy if not b.startswith('401 ')]
+    return [konto(n, s) for n, s in nazwy]
+
+def caly_dzien_zawodnika(tr, a):
+    a, = swieze_karty(('Zawodnik 02', 360))
+    nasluch(a)
+    glowny = a.locator('main')
+    klik(a, 'Całe menu')
+    for grupa in ('Na dziś', 'Plan i trening', 'Wyniki', 'Zdrowie i jedzenie', 'Ludzie'):
+        expect(a.locator('.sig-grupa').get_by_text(grupa, exact=True)).to_be_visible()
+    foto(a, 'dzien-zawodnika-menu')
+    # Rano: co dziś w planie i kim jestem dla trenera.
+    klik(a, 'Mój dzień')
+    expect(glowny).to_contain_text('Dziś')
+    do_tygodnia(a)
+    klik(a, 'Profil sportowy')
+    a.get_by_text('Wypełnij profil', exact=True).click()
+    a.get_by_label('Mój cel').select_option('Poprawa wyniku')
+    a.get_by_label('Główny dystans').select_option('10 km')
+    a.get_by_label('Biegam od roku').fill('2019')
+    a.get_by_label('Cel własnymi słowami').fill('Złamać 50 minut')
+    for d in ('Wt', 'Czw', 'Sob'):
+        a.get_by_label(d, exact=True).check()
+    a.get_by_label('Dzień długiego biegu').select_option('Ndz')
+    klik(a, 'Zapisz profil sportowy')
+    expect(a.locator('body')).to_contain_text('musi być jednym z dni')
+    a.get_by_label('Dzień długiego biegu').select_option('Sob')
+    klik(a, 'Zapisz profil sportowy')
+    expect(a.locator('[data-profil-sportowy="od zawodnika"]')).to_contain_text('Długi bieg · Sob')
+    foto(a, 'profil-sportowy')
+    # Powrót prowadzi tam, skąd się przyszło.
+    klik(a, 'Starty')
+    klik(a, 'Wróć · Profil sportowy')
+    expect(a.locator('h1')).to_have_text('Profil sportowy')
+    expect(a.get_by_role('button', name='Wróć · Profil sportowy')).to_have_count(0)
+    klik(a, 'Wróć do tygodnia')
+    # Po treningu: bieg, ocena i ból pokazany trenerowi za osobnym zakresem.
+    a.get_by_text('Dodaj bieg ręcznie', exact=True).click()
+    a.get_by_label('Data biegu').fill((dzis - timedelta(days=1)).isoformat())
+    a.get_by_label('Start biegu').fill('18:10')
+    a.get_by_label('Dystans biegu (km)').fill('10')
+    a.get_by_label('Czas (minuty)').fill('61')
+    klik(a, 'Sprawdź bieg')
+    expect(glowny).to_contain_text('10 km · 1:01:00 · 6:06 min/km')
+    klik(a, 'Zapisz bieg ręczny')
+    klik(a, 'Ból i dyskomfort')
+    expect(glowny).to_contain_text('Niczego nie rozpoznaje i nie doradza leczenia')
+    expect(glowny).to_contain_text('Trener tego nie zobaczy')
+    w = polecenie(a, 'genesis', {'typ': 'udziel', 'odbiorca': 'demo', 'zakresy': ['bol'], 'klucz': 'bol-w-probie'})
+    assert w['s'] == 200, w
+    a, = swieze_karty(('Zawodnik 02', 360))
+    glowny = a.locator('main')
+    klik(a, 'Ból i dyskomfort')
+    a.get_by_text('Zgłoś ból lub dyskomfort', exact=True).click()
+    a.get_by_label('Miejsce').select_option('Kolano')
+    a.get_by_label('Strona ciała').select_option('lewa')
+    a.get_by_label('Opis (opcjonalny)').fill('Od <b>zbiegu</b>, przy schodach')
+    a.get_by_label('Pokaż to zgłoszenie trenerowi').check()
+    klik(a, 'Zapisz zgłoszenie')
+    z = a.locator('[data-zgloszenie="Kolano"]')
+    expect(z).to_contain_text('Od <b>zbiegu</b>, przy schodach')
+    expect(z).to_contain_text('Pokazane trenerowi, jeszcze nieprzeczytane')
+    foto(a, 'bol-zawodnik')
+    # Wieczorem: porównanie ze znajomą. Najpierw nic nie widać, bo nikt niczego nie włączył.
+    klik(a, 'Wróć do tygodnia')
+    klik(a, 'Porównywarka')
+    expect(glowny).to_contain_text('Włącz co najmniej jedną kategorię')
+    a.get_by_label('Kilometry, liczba biegów i najdłuższy bieg').check()
+    a.get_by_label('Rekordy na 5 km').check()
+    klik(a, 'Zapisz wybór')
+    expect(glowny).to_contain_text('Żaden znajomy nie włączył jeszcze tych samych kategorii.')
+    b = konto('Studio • trzy role', 390)
+    b.get_by_label('Kontekst').select_option(label='BiegaMy Studio / Zawodnik')
+    gotowe(b)
+    klik(b, 'Całe menu')
+    klik(b, 'Porównywarka')
+    b.get_by_label('Kilometry, liczba biegów i najdłuższy bieg').check()
+    klik(b, 'Zapisz wybór')
+    klik(a, 'Odśwież widok')
+    klik(a, 'Porównaj · Ela')
+    expect(a.locator('[data-miara="Ten rok"]')).to_contain_text('Ela')
+    expect(a.locator('[data-miara^="Rekord"]')).to_have_count(0)
+    foto(a, 'porownywarka')
+    b.get_by_label('Kilometry, liczba biegów i najdłuższy bieg').uncheck()
+    klik(b, 'Zapisz wybór')
+    klik(a, 'Odśwież widok')
+    expect(a.get_by_role('button', name='Porównaj · Ela')).to_have_count(0)
+    # Wszystko zostaje po ponownym wejściu.
+    tydzien(a, 'Zawodnik 02')
+    klik(a, 'Forma i analiza')
+    expect(a.locator('[data-rekordy]')).to_contain_text('1:01:00')
+    klik(a, 'Wróć do tygodnia')
+    klik(a, 'Profil sportowy')
+    expect(a.locator('[data-profil-sportowy="od zawodnika"]')).to_contain_text('Złamać 50 minut')
+
+def caly_dzien_trenera(tr, a):
+    tr, a = swieze_karty(('Studio • trzy role', 390), ('Zawodnik 02', 360))
+    glowny = tr.locator('main')
+    # Rano: skrót na starcie i pełny przegląd.
+    expect(tr.locator('[data-przeglad="skrót"]')).to_contain_text('wczoraj')
+    foto(tr, 'dzien-trenera-start')
+    klik(tr, 'Poranny przegląd')
+    for nazwa in ('Wymagają uwagi', 'Dziś w planie', 'Wczoraj', 'Starty w najbliższych 14 dniach'):
+        expect(tr.locator('[data-przeglad="' + nazwa + '"]')).to_be_visible()
+    # Przegląd nie mówi o bólu ani innych danych o zdrowiu.
+    expect(glowny).not_to_contain_text('Kolano')
+    expect(glowny).not_to_contain_text('zgłoszony ból')
+    foto(tr, 'poranny-przeglad')
+    klik(tr, 'Wróć do planowania')
+    klik(tr, 'Zgłoszenia bólu · 1')
+    klik(tr, 'Zgłoszenia · Zawodnik 02')
+    z = tr.locator('[data-zgloszenie="Kolano"]')
+    expect(z).to_contain_text('Kolano · strona lewa')
+    expect(z).to_contain_text('Od <b>zbiegu</b>, przy schodach')
+    expect(glowny).to_contain_text('a nie rozpoznanie')
+    foto(tr, 'bol-trener')
+    klik(tr, 'Przeczytane · Kolano')
+    klik(tr, 'Wróć · Zgłoszenia bólu')
+    expect(tr.locator('[data-osoba="Zawodnik 02"]')).to_contain_text('przeczytane')
+    klik(tr, 'Wróć do planowania')
+    # W ciągu dnia: zespół, profil osoby, plan, porównanie i rozmowa.
+    klik(tr, 'Zespół')
+    klik(tr, 'Profil sportowy · Zawodnik 02')
+    expect(glowny).to_contain_text('Złamać 50 minut')
+    expect(tr.get_by_text('Zmień profil', exact=True)).to_have_count(0)
+    foto(tr, 'profil-sportowy-trener')
+    klik(tr, 'Forma i analiza')
+    klik(tr, 'Wróć · Profil sportowy')
+    klik(tr, 'Wróć · Zespół')
+    expect(tr.locator('h1')).to_have_text('Zespół')
+    klik(tr, 'Wróć do planowania')
+    klik(tr, 'Porównanie zawodników')
+    osoby = tr.locator('fieldset input')
+    assert osoby.count() >= 2, 'do porównania potrzeba dwóch osób'
+    klik(tr, 'Porównaj wybrane')
+    expect(tr.locator('body')).to_contain_text('Wybierz od 2 do 6 osób.')
+    osoby.nth(0).check()
+    osoby.nth(1).check()
+    klik(tr, 'Porównaj wybrane')
+    expect(tr.locator('[data-miara="Ten tydzień"]')).to_be_visible()
+    expect(tr.locator('[data-miara="Rekord · 10 km"]')).to_be_visible()
+    foto(tr, 'porownanie-zawodnikow')
+    klik(tr, 'Wróć do planowania')
+    klik(tr, 'Zawodnik 02')
+    klik(tr, 'Kalendarz treningowy')
+    klik(tr, 'Wróć do planowania')
+    klik(tr, 'Dziennik treningów')
+    expect(glowny).to_contain_text('10 km · 1:01:00')
+    klik(tr, 'Wróć do planowania')
+    # Wieczorem zawodnik widzi, że trener przeczytał zgłoszenie. Kończy je i odbiera trenerowi dostęp.
+    klik(a, 'Ból i dyskomfort')
+    k = a.locator('[data-zgloszenie="Kolano"]')
+    expect(k).to_contain_text('Trener przeczytał')
+    k.get_by_text('Zmień albo zakończ', exact=True).click()
+    k.get_by_label('Teraz').select_option('ustąpił')
+    k.get_by_label('Pokaż to zgłoszenie trenerowi').uncheck()
+    klik(a, 'Zapisz zmianę zgłoszenia')
+    expect(k).to_contain_text('Widzisz tylko Ty')
+    tydzien(tr, 'Studio • trzy role')
+    expect(tr.get_by_role('button', name='Zgłoszenia bólu')).to_have_count(0)
+
 with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta', '--bez-plikow'], cwd=Path(__file__).parent, stdin=PIPE, stdout=PIPE, text=True) as server:
     try:
         url = server.stdout.readline().strip()
@@ -816,14 +981,14 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta', '--bez-plikow
                 nasluch(a)
                 # BM_ETAPY=zywienie uruchamia tylko wskazane etapy, które nie zależą od wcześniejszych.
                 tylko = os.getenv('BM_ETAPY', '').split()
-                for etap in (jeden_plan, rozmowa_pod_treningiem, prawda_na_ekranie, pelny_dziennik, plan_i_wykonanie, warsztat_trenera, forma_i_analiza, samodzielnosc, komunikacja, zawody, jadlospis, zywienie):
+                for etap in (jeden_plan, rozmowa_pod_treningiem, prawda_na_ekranie, pelny_dziennik, plan_i_wykonanie, warsztat_trenera, forma_i_analiza, samodzielnosc, komunikacja, zawody, jadlospis, zywienie, caly_dzien_zawodnika, caly_dzien_trenera):
                     if tylko and etap.__name__ not in tylko:
                         continue
                     etap(tr, a)
                     assert not bledy, bledy
                     print('OK ·', etap.__name__.replace('_', ' '))
             except BaseException:
-                for p in [p for p in (tr, a) if not p.is_closed()]:
+                for p in [p for c in browser.contexts for p in c.pages]:
                     print('-----', p.locator('body').inner_text()[:1500])
                 print(bledy)
                 raise

@@ -9,6 +9,7 @@ const poniedzialekPo=d=>{const n=(new Date(d+'T00:00:00Z').getUTCDay()+6)%7;retu
 const poleW=(r,el)=>(nazwa,typ,o={})=>Object.assign(el(el(r,'label',nazwa),'input'),{type:typ,required:true,...o})
 
 const SYGNALY={...SYGNALY_FORMY,
+  'zgłoszony ból':x=>['Zgłoszenie bólu lub dyskomfortu',x.nowe?'nowe · '+x.nowe:'',x.trwa?'trwa od '+dzienPl(x.od):''].filter(Boolean).join(' · '),
   'czeka na odpowiedź':x=>'Czeka na odpowiedź · '+x.ile+' · najstarszy trening '+dzienPl(x.od),
   'brak planu na 7 dni':x=>'Brak planu na 7 dni'+(x.do?' · ostatni trening w planie '+dzienPl(x.do):''),
   'niewykonane treningi':x=>'Niewykonane w ostatnich 14 dniach · '+x.ile+' · od '+dzienPl(x.od),
@@ -103,9 +104,11 @@ export async function widokZespolu({root,el,przycisk,lista,api},otworz){
       }
       const r=el(b,'div','','wiersz')
       if(a.zakresy.treningi)przycisk(r,'Dziennik',()=>otworz('Dziennik treningów',a.id)).setAttribute('aria-label','Dziennik · '+a.nazwa)
+      if(a.sygnaly.some(x=>x.rodzaj==='zgłoszony ból'))przycisk(r,'Zgłoszenia bólu',()=>otworz('Ból i dyskomfort',a.id)).setAttribute('aria-label','Zgłoszenia bólu · '+a.nazwa)
       if(a.zakresy.plan&&a.zakresy.treningi){
         przycisk(r,'Plan',()=>otworz('Plan i wykonanie',a.id)).setAttribute('aria-label','Plan · '+a.nazwa)
         przycisk(r,'Forma i analiza',()=>otworz('Forma i analiza',a.id)).setAttribute('aria-label','Forma i analiza · '+a.nazwa)
+        przycisk(r,'Profil sportowy',()=>otworz('Profil sportowy',a.id)).setAttribute('aria-label','Profil sportowy · '+a.nazwa)
         przycisk(r,'Notatki i bloki',()=>otworz('Notatki i bloki',a.id)).setAttribute('aria-label','Notatki i bloki · '+a.nazwa)
       }
     }

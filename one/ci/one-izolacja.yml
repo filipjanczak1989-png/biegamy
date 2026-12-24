@@ -17,7 +17,8 @@
 #    (pilnuje tego one/inwentaryzacja.test.mjs). Włączenie to decyzja Dyrektora i jedna komenda:
 #        cp one/ci/one-izolacja.yml .github/workflows/one-izolacja.yml
 #    razem z dopisaniem tego pliku do wyjątków w inwentaryzacja.test.mjs.
-#    Dowód, że działa: przebieg 51650152483 na commicie 828c10c (24.12.2026), wszystkie kroki zielone.
+#    Dowód, że działa: przebieg 51650152483 na commicie 828c10c (24.12.2026, złożenie 41bf2d25), wszystkie kroki zielone.
+#    Po scaleniu 13e85d93 te same kroki przeszły lokalnie; na GitHubie nie były powtarzane.
 #    Dwa wcześniejsze przebiegi były czerwone z powodu środowiska runnera (brak Pillow) i są opisane w SRODOWISKO-ODBIORU.md.
 name: one-izolacja
 

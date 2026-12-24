@@ -21,6 +21,8 @@ export const NIESIE=Object.freeze({
   zapiszZakupy:()=>'zywienie',
   // Kategoria „regeneracja” jest w Genesis, ale jej tekst nie jest zatwierdzony. Tam, gdzie obowiązują zgody, zapis jest zamknięty, dopóki nie powstanie jej rozdział.
   zapiszRegeneracje:()=>'regeneracja',
+  // Tak samo „bol”. Zgłoszenie bólu ma własną zgodę i własny zakres, bo to dane o innym ciężarze niż ocena treningu.
+  zapiszBol:()=>'bol',
   kuchnia:q=>q&&!Object.keys(q).length?null:'zywienie'
 })
 

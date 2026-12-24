@@ -77,9 +77,7 @@ Stan „brak danych” oznacza brak powiązanego zapisu. Nie zamieniamy go na �
 
 - Ocena biegu FIT z odcinkami (`ocenaBiegu`) ma własną ścieżkę i nie wchodzi do licznika „czeka na odpowiedź”.
 - Jedno zatwierdzenie obejmuje do 30 osób i 400 treningów na osobę.
-- Panel dla 52 osób z planem na 17 tygodni liczył się na maszynie prób ok. 270 ms. Większych zespołów nie mierzono.
-- Po etapie 3 panel liczy też formę każdej osoby. Przy 22 zawodnikach z 300 biegami trwa to ok. 0,9 s i przez ten czas serwer nikomu nie odpowiada. Na Betę do 20 osób wystarczy, ale przed większą grupą trzeba to skrócić, na przykład zapamiętać wynik do zmiany dziennika.
-- Osoba, która dała trenerowi zgodę na same treningi, bez planu, nie pojawia się w panelu wcale. Powinna być z opisem „brak zgody na plan”.
+- Wydajność panelu i osoby bez zgody na plan: rozwiązane, patrz „Final Functional Polish”.
 
 ## Etap 3: Forma i analiza
 
@@ -239,6 +237,74 @@ Stan „brak danych” oznacza brak powiązanego zapisu. Nie zamieniamy go na �
 - Wartości USDA dotyczą żywności z rynku amerykańskiego. Witamin i minerałów biblioteka nie podaje.
 - Lista nie przelicza produktów ugotowanych na suche ani gramów na opakowania.
 - One nie proponuje jadłospisu ani kalorii. Cel ustawia zawodnik.
+
+## Final Functional Polish
+
+Baza: wspólne złożenie `f796a42fd0fddfb9a9e7c2f581530b960bbefd12`.
+
+### Ból i dyskomfort
+
+- `bol.mjs`: tabela `zgloszenia_bolu`, każda zmiana to nowa wersja. Zawodnik wybiera miejsce, stronę, nasilenie i wpływ na trening, dopisuje opis i sam decyduje, czy pokazać zgłoszenie trenerowi.
+- Trener widzi zgłoszenie tylko z zakresem „Ból i dyskomfort”, zgodą na treningi i decyzją zawodnika przy tym wpisie. Odebranie którejkolwiek z nich zamyka całość, razem z historią.
+- Powiadomienie jest wewnątrz One: przycisk „Zgłoszenia bólu” z liczbą nowych na starcie trenera i sygnał w Zespole, oba bez miejsca i opisu. Nic nie wychodzi na zewnątrz. Zawodnik widzi, że trener przeczytał.
+- One nie ocenia, nie rozpoznaje i nie doradza. Ekran odsyła do lekarza lub fizjoterapeuty, a przy objawach nagłych pod 112.
+
+### Profil sportowy
+
+- `profil-sportowy.mjs`: osobno to, co mówi zawodnik (cel, dystans, staż, dni, pora, nawierzchnie, sprzęt, uwagi), i to, co wynika z dziennika (rok, średnia z pełnych tygodni, rekordy, starty). Liczby pochodzą z tych samych funkcji co „Forma i analiza”.
+- Trener czyta go przy zgodzie na plan i treningi. Wagi i tętna maksymalnego nie ma, bo zatwierdzony tekst zgody ich nie obejmuje.
+
+### Porównywarka
+
+- Między zawodnikami: domyślnie wyłączona, tylko wzajemni znajomi, tylko kategorie włączone przez obie strony (kilometry, rekordy). Brak znajomości, blokada, prywatny profil i brak decyzji drugiej strony dają tę samą odmowę, więc niczego nie zdradza.
+- Trener porównuje od 2 do 6 podopiecznych ze zgodą na treningi, od początku bieżącego okresu zgody. Wykonanie planu widać tylko przy zgodzie na plan. Zawodnicy tego zestawienia nie widzą.
+- Danych o zdrowiu nie ma w żadnym z nich. Brak biegów to „brak biegów”, a nie zero kilometrów.
+
+### Poranny przegląd i wydajność panelu
+
+- `porannyBrief` powstaje z planu i dziennika, bez modelu AI i bez wysyłki. Dane o zdrowiu są w nim pominięte.
+- `pamiec-osob.mjs` trzyma policzony wynik osoby do najbliższej zmiany jej danych. Zmianę wykrywają wyzwalacze w bazie, więc nowa tabela z polami `org` i `konto` jest objęta sama. Uprawnienia sprawdzamy na żywo przy każdym odczycie.
+- Pierwsze liczenie dużej grupy idzie porcjami i oddaje serwer innym. Pomiar: `node convergence/pomiar-panelu.mjs`, dane syntetyczne, 300 biegów na osobę.
+
+| Osób | Pierwsze wejście przed → po | Następne przed → po | Po zapisie jednej osoby | Najdłuższe zatrzymanie serwera przed → po | Poranny przegląd | Zgłoszenia bólu | Porównanie 6 osób |
+|---|---|---|---|---|---|---|---|
+| 22 | 976 → 233 ms | 813 → 17 ms | 22 ms | 944 → 60 ms | 20 ms | 7 ms | 44 ms |
+| 50 | 1462 → 425 ms | 1526 → 59 ms | 40 ms | 1710 → 65 ms | 33 ms | 12 ms | 49 ms |
+| 100 | 3414 → 820 ms | 3328 → 56 ms | 67 ms | 3373 → 74 ms | 61 ms | 35 ms | 62 ms |
+| 200 | 6724 → 1801 ms | 6118 → 119 ms | 123 ms | 6689 → 118 ms | 117 ms | 45 ms | 78 ms |
+
+### Nawigacja, nazwy i jednostki
+
+- Ekran otwarty z innego ekranu ma „Wróć · nazwa”, a powrót do tygodnia lub planowania zostaje obok. Menu zawodnika ma pięć stałych grup.
+- Dystans treningu to wszędzie kilometry, czas `min:s` lub `h:min:s`, a tempo `min/km`. Metry i sekundy zostają przy odcinkach, bo tak się je zadaje.
+- `profil-porownanie.test.mjs` pilnuje, że tydzień zawodnika, panel trenera, raport, profil i porównanie podają te same kilometry.
+
+### Styki z innymi
+
+| Obszar | Co zmieniono | Dla kogo |
+|---|---|---|
+| Zgoda „Ból i dyskomfort” | Nowa kategoria i zakres `bol` w Genesis. W Becie zapis jest zamknięty (428), dopóki `ZGODY-ZDROWIE.md` nie ma zatwierdzonego rozdziału o tytule „Ból i dyskomfort”. Potem otworzy się sam. Do napisania w tekście: co zapisujemy (miejsce, strona, nasilenie, wpływ, opis, dni), po co, kto widzi, cofnięcie usuwa wszystko | Klaudiusz II, Dyrektor, prawnik |
+| Porównywarka | Zgoda na widoczność jest osobną decyzją w `zgody_porownan`, nie zakresem Genesis, bo dotyczy znajomych, a nie trenera. Do przejrzenia razem z polityką prywatności | Klaudiusz II |
+| Profil sportowy | Pole „Co trener powinien wiedzieć” jest tekstem swobodnym. Ekran prosi, żeby nie wpisywać zdrowia, ale tego nie wymusza | Klaudiusz II |
+| Mapa danych | Nowe tabele `zgloszenia_bolu`, `profile_sportowe`, `zgody_porownan`: kopia, usunięcie konta i raport powrotu | Klaudiusz I i II |
+| Wpisy na tablicy | Nowy wpis z treningu brzmi „Trening · 12 km”, dawne zostają w metrach | Klaudiusz I |
+| Czesław | Może czytać `profilSportowy` i `porannyBrief`, ale dopiero przez bramę AI i jej zgody. Dziś nic nie jest podłączone | integracja Czesława |
+
+### Ograniczenia
+
+- Pamięć panelu żyje w procesie. Po restarcie i przy pierwszym wejściu dnia panel liczy się od nowa.
+- Porównanie nie uwzględnia wieku, trasy ani warunków. Rekord wpisany ręcznie jest tylko oznaczony.
+- Zgłoszenie bólu nie dociera do trenera, który nie otworzy One.
+- Wszystko sprawdzono na danych wymyślonych, w Chromium. Prawdziwego telefonu i osób w tym etapie nie było.
+
+### Checkpointy
+
+| Zakres | SHA | Odbiór |
+|---|---|---|
+| Panel i poranny przegląd | `41bf2d25dc08eb9c72568689c9e789d9177e93eb` | 1008 testów bez błędów, próba dziennika |
+| Ból, profil, porównywarka, nawigacja, jednostki, całe dni | `545f0182091787fec8cc93b44c63a62242a548f9` | 1018 testów bez błędów, próby 31/31 |
+
+Następny commit dodaje tylko testy, usterki kontrolne i ten zapis. Usterki kontrolne tej części: 34, wszystkie wykryte, w tym pięć po dopisaniu testów.
 
 ## Checkpointy etapów 4–8
 

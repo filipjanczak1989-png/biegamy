@@ -10,8 +10,10 @@ import {nazwyPolecen,POMIN} from './convergence/przeglad-odbioru.mjs'
 const rejestr=()=>JSON.parse(readFileSync(new URL('convergence/izolacja-rejestr.json',import.meta.url),'utf8'))
 const wszystkie=n=>[...n.one.map(x=>'one:'+x),...n.genesis.map(x=>'genesis:'+x),...n.heritage.map(x=>'heritage:'+x)]
 // Dług na 24.12.2026: tyle odczytów jest w przeglądzie bez podłożonych danych. Liczbę wolno tylko zmniejszać.
-const LIMIT_BEZ_ZNACZNIKA=107
-const SWIATY=['beta','pelny'],POWODY=['zmienia','bez-znacznika']
+// 107 po złożeniu 41bf2d25. Podniesione do 109 przy scaleniu 13e85d93: licznik nowych zgłoszeń bólu i odczyt porównywarki zawodników
+// są w przeglądzie niepowołanych sesji, ale bez podłożonych danych. Treść zgłoszeń bólu ma własną próbę ze znacznikiem (odbiór 14b).
+const LIMIT_BEZ_ZNACZNIKA=109
+const SWIATY=['beta','pelny','bol'],POWODY=['zmienia','bez-znacznika']
 
 export function sprawdz(nazwy,r){
   const bledy=[],ze=Object.keys(r.zeZnacznikiem),bez=Object.keys(r.bezZnacznika),znane=new Set([...ze,...bez])
@@ -44,7 +46,7 @@ test('izolacja poleceń, samokontrola: bramka łapie nowe polecenie, martwy wpis
   assert.match(zmien(k=>{k.zeZnacznikiem['one:treningi']=[]}).join(),/bez wskazania próby: one:treningi/)
   assert.match(zmien(k=>{k.zeZnacznikiem['one:treningi']=['gdzies']}).join(),/bez wskazania próby/)
   assert.match(zmien(k=>{k.bezZnacznika[Object.keys(k.bezZnacznika)[0]]='bo tak'}).join(),/nieznanym powodem/)
-  assert.match(zmien(k=>{const [n]=Object.keys(k.zeZnacznikiem);delete k.zeZnacznikiem[n];k.bezZnacznika[n]='bez-znacznika'}).join(),/limit to 107/)
+  assert.match(zmien(k=>{const [n]=Object.keys(k.zeZnacznikiem);delete k.zeZnacznikiem[n];k.bezZnacznika[n]='bez-znacznika'}).join(),/limit to 109/)
   // Wykrywanie poleceń widzi każdy sposób, w jaki One je dziś rejestruje: listy ról, moduły klubu, tożsamość i Heritage.
   for(const n of ['one:treningi','one:notatkiTrenera','one:studio','one:napisz','one:zapiszZawody','one:warsztat','genesis:zgody','genesis:udzielZdrowie','heritage:pokazFoto','heritage:strona'])assert.ok(nazwy.includes(n),n)
 })

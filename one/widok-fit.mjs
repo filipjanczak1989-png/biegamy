@@ -1,5 +1,6 @@
 import {czyProbka,podsumujGpx,czytajGpx,czytajFit,limitPliku,miary,kroki,analizujLapy,przypisz,zgodnosc,bezTetna} from './lapy.mjs'
 import {prosbaOZgode} from './odczucia.mjs'
+import {km,czas} from './widok-planu.mjs'
 
 const fmt=n=>Number(n.toFixed(2)).toLocaleString('pl-PL')
 const wartosc=(n,j)=>n==null?'':fmt(n)+' '+j
@@ -238,7 +239,7 @@ export function samodzielnyGpx(root,{api,el,przycisk,poZapisie=()=>{}}){
     try{wersja=(await api('porownaj')).wersja}
     catch{if(nr===proba)panel.textContent='Brak dostępu do dziennika. Wybierz plik ponownie po połączeniu.';return}
     if(nr!==proba||!panel.isConnected)return
-    panel.textContent=new Date(w.utc).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'})+' (Warszawa) · około '+w.metry+' m · '+w.czas+' s łącznie z postojami. Czas ruchu nieznany.'
+    panel.textContent=new Date(w.utc).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'})+' (Warszawa) · około '+km(w.metry)+' · '+czas(Math.round(w.czas))+' łącznie z postojami. Czas ruchu nieznany.'
     if(w.lukaMs)el(panel,'p','Czas obejmuje '+fmt(w.lukaMs/1000)+' s bez zapisu między segmentami.')
     const wynik=el(panel,'div')
     const zapisz=async osobny=>{
@@ -246,7 +247,7 @@ export function samodzielnyGpx(root,{api,el,przycisk,poZapisie=()=>{}}){
       plik.disabled=true
       try{
         const r=await api('zapiszGpx',{lapy,wersja,potwierdzam:true,...(osobny?{osobny}:{})})
-        panel.textContent=r.powtorzenie?'Ten ślad jest już w dzienniku.':'Bieg GPX zapisany w dzienniku · '+w.metry+' m.'
+        panel.textContent=r.powtorzenie?'Ten ślad jest już w dzienniku.':'Bieg GPX zapisany w dzienniku · '+km(w.metry)+'.'
         plik.value=''
         await poZapisie()
       }catch(e){

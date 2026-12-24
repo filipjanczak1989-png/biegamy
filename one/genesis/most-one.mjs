@@ -12,7 +12,7 @@ export const OPERACJE=Object.freeze({
   historiaBiegow:'plan',decyzjaBiegu:'plan',
   raportSerii:'treningi',raportBiegu:'treningi',historiaSerii:'treningi',pomiary:'treningi',pomiar:'treningi',ocenaBiegu:'treningi',
   uwagaBiegu:'treningi',ocenaSerii:'treningi',sezon:'treningi',komentuj:'treningi',rejestrFit:'treningi',
-  treningi:'treningi',odpowiedzTreningu:'treningi',zywienie:'zywienie'})
+  treningi:'treningi',odpowiedzTreningu:'treningi',zywienie:'zywienie',bol:'bol',odczytBolu:'bol'})
 // Decyzja dla operacji trenera wskazującej zawodnika. Operacja spoza mapy wymaga obu zakresów.
 export function decyzjaTrenera(g,{konto,org,rola},typ,cel){
   const zakresy=Object.hasOwn(OPERACJE,typ)?[OPERACJE[typ]]:ZAKRESY_TRENERSKIE
