@@ -577,6 +577,67 @@ def komunikacja(tr, a):
     expect(a.get_by_label('Zaproszenia, komentarze i pojedynki')).not_to_be_checked()
     b.context.close()
 
+def zawody(tr, a):
+    do_tygodnia(tr, 'Wróć do planowania')
+    klik(tr, 'Zawody')
+    tr.get_by_text('Dodaj zawody', exact=True).first.click()
+    bieg, za_miesiac = 'Bieg Miejski', (dzis + timedelta(days=30)).isoformat()
+    def pola(p, miejsce):
+        miejsce.get_by_label('Nazwa zawodów').fill(bieg)
+        miejsce.get_by_label('Dzień zawodów').fill(za_miesiac)
+        miejsce.get_by_label('Strona organizatora').fill('https://bieg.example.com/')
+        miejsce.get_by_label('Dystanse w km').fill('5, 10, 21,098')
+        miejsce.get_by_role('button', name='Dodaj zawody').click()
+        gotowe(p)
+    pola(tr, tr.locator('[data-zawody] > details'))
+    expect(tr.locator('[data-zawody-nazwa="Bieg Miejski"]')).to_contain_text('5 km, 10 km, Półmaraton')
+    # Zawodnik zapisuje się i start trafia na jego listę razem z przygotowaniami.
+    do_tygodnia(a)
+    klik(a, 'Starty')
+    k = a.locator('[data-zawody-nazwa="Bieg Miejski"]')
+    expect(k.get_by_role('link')).to_have_attribute('rel', 'noopener noreferrer')
+    k.locator('summary').click()
+    k.get_by_label('Dystans').select_option('10000')
+    k.get_by_label('Docelowy czas').fill('45:00')
+    k.get_by_role('button', name='Zapisz się').click()
+    gotowe(a)
+    expect(a.locator('[data-start="Bieg Miejski"]')).to_contain_text('Zapisany')
+    expect(k).to_contain_text('Twój start · zapisany')
+    foto(a, 'zawody-zapis')
+    klik(tr, 'Odśwież widok')
+    expect(tr.locator('[data-zawody-nazwa="Bieg Miejski"]')).to_contain_text('(10 km, zapisany)')
+    foto(tr, 'zawody-trener')
+    # Dwa minione starty z wynikiem dają historię, rekord i porównanie.
+    for nazwa, dni, wynik in (('Dycha Wiosenna', 200, '47:30'), ('Dycha Jesienna', 40, '45:50')):
+        d = a.locator('details').filter(has=a.locator('summary', has_text='Dodaj start')).first
+        d.locator('summary').click()
+        d.get_by_label('Nazwa zawodów').fill(nazwa)
+        d.get_by_label('Dzień startu').fill((dzis - timedelta(days=dni)).isoformat())
+        d.get_by_role('button', name='Dodaj start').click()
+        gotowe(a)
+        a.locator('summary', has_text='Historia startów').click()
+        s = a.locator('[data-start="' + nazwa + '"]')
+        s.locator('summary', has_text='Wpisz wynik').click()
+        s.get_by_label('Wynik (opcjonalny)').fill(wynik)
+        s.get_by_role('button', name='Zapisz stan startu').click()
+        gotowe(a)
+    st = a.locator('[data-statystyki]')
+    expect(st.locator('[data-rekordy-zyciowe]')).to_contain_text('10 km · 45:50')
+    expect(st.locator('[data-dystans-startow="10000"]')).to_contain_text('−1:40 do poprzedniego')
+    st.locator('summary', has_text='Porównaj dwa starty').click()
+    st.get_by_role('button', name='Porównaj', exact=True).click()
+    expect(st.locator('[data-porownanie]')).to_contain_text('−1:40 w późniejszym starcie')
+    expect(st.locator('[data-porownanie]')).to_contain_text('dziennik nie obejmuje tego okresu')
+    a.locator('summary', has_text='Historia startów').click()
+    foto(a, 'zawody-statystyki')
+    # Trener odwołuje zawody. Zawodnik widzi to przy swoim starcie.
+    t = tr.locator('[data-zawody-nazwa="Bieg Miejski"]')
+    t.locator('summary').click()
+    t.get_by_role('button', name='Oznacz jako odwołane').click()
+    gotowe(tr)
+    klik(a, 'Odśwież widok')
+    expect(a.locator('[data-start="Bieg Miejski"]')).to_contain_text('odwołane')
+
 def zywienie(tr, a):
     if a.get_by_role('button', name='Wróć do tygodnia').count():
         klik(a, 'Wróć do tygodnia')
@@ -668,7 +729,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta', '--bez-plikow
                 nasluch(a)
                 # BM_ETAPY=zywienie uruchamia tylko wskazane etapy, które nie zależą od wcześniejszych.
                 tylko = os.getenv('BM_ETAPY', '').split()
-                for etap in (jeden_plan, rozmowa_pod_treningiem, prawda_na_ekranie, pelny_dziennik, plan_i_wykonanie, warsztat_trenera, forma_i_analiza, samodzielnosc, komunikacja, zywienie):
+                for etap in (jeden_plan, rozmowa_pod_treningiem, prawda_na_ekranie, pelny_dziennik, plan_i_wykonanie, warsztat_trenera, forma_i_analiza, samodzielnosc, komunikacja, zawody, zywienie):
                     if tylko and etap.__name__ not in tylko:
                         continue
                     etap(tr, a)

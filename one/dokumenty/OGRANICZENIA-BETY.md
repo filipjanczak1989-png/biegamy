@@ -11,7 +11,7 @@ BiegaMy One nie zastępuje jeszcze BiegaMy.run. Stara aplikacja działa obok i n
 - **Plan na zegarek.** One nie wysyła treningów do zegarka.
 - **Biegi z plików GPX i FIT.** Przycisk zapisu do dziennika pojawia się tylko tam, gdzie zapis jest włączony. Plik FIT możesz porównać z planem.
 - **Czasy z dawnych zawodów.** Dawne rekordy widać w „Forma i analiza”, ale do przewidywanych czasów trzeba je tam wpisać jeszcze raz.
-- **Zapisy na zawody i wyniki.** W „Starty” dodasz zawody, do których się przygotowujesz. One nie zapisuje Cię na bieg u organizatora i nie przyjmuje jeszcze wyników.
+- **Zapisy u organizatora i wyniki oficjalne.** Zapis w „Starty” to Twoja deklaracja w One. Na bieg zgłoś się u organizatora. Wynik wpisujesz samodzielnie i One go nie potwierdza.
 - **Filmy, GIF-y i rozmowy grupowe.** W rozmowie wyślesz tekst i zdjęcie. Dawne rozmowy zostają w historii.
 - **Dieta u trenera.** Trener nie widzi Twoich posiłków, także gdy zaznaczysz dla niego żywienie w zgodach.
 - **Produkty ze sklepu.** Biblioteka ma podstawowe produkty, bez marek i kodów kreskowych. Skład produktu ze sklepu przepisz z etykiety. Witamin i minerałów biblioteka nie podaje, możesz je wpisać do własnych produktów.

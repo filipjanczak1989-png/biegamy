@@ -18,7 +18,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   const dalej=()=>otworz(przed)
   root.replaceChildren()
   const pasek=el(root,'div','','wiersz')
-  przycisk(pasek,cel||['Zespół','Warsztat planów','Rozmowy'].includes(typ)?'Wróć do planowania':'Wróć do tygodnia',pokaz)
+  przycisk(pasek,cel||['Zespół','Warsztat planów','Rozmowy','Zawody'].includes(typ)?'Wróć do planowania':'Wróć do tygodnia',pokaz)
   if(typ!=='Odznaki')przycisk(pasek,'Odśwież widok',dalej)
   root.dataset.ekran=typ
   el(root,'h1',typ)
@@ -27,6 +27,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     await (await import('./widok-startow.mjs')).widokStartow(cel,{root,el,przycisk,lista,api},generator)
     if(cel)return
   }
+  if(beta&&typ==='Zawody')return (await import('./widok-startow.mjs')).widokZawodow({root,el,przycisk,lista,api})
   if(rozszerzony&&!cel&&['Moderacja','Profil','Cele','Wyzwania','Pojedynki','Starty','Miasto Dobra','Społeczność','Odznaki'].includes(typ)){
     const {wspolny}=await import('./heritage/wspolny.mjs')
     await wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed,dni,odznaki})

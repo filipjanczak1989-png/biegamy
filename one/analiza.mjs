@@ -1,5 +1,5 @@
 import {dzis,data,dodaj,poniedzialek} from './plan-zawodnika.mjs'
-import {forma,obciazenie,tygodnie,profil,zDziennika,prognozy,sygnaly,trendPomiaru,wagi,DYSTANSE} from './forma.mjs'
+import {forma,obciazenie,tygodnie,profil,zDziennika,prognozy,sygnaly,trendPomiaru,wagi,DYSTANSE,ZAPAS} from './forma.mjs'
 
 // Forma i analiza na tej samej stronie dziennika, którą osoba widzi w Dzienniku treningów. Trener dostaje wyłącznie okres swojej zgody.
 // Obliczenia są w forma.mjs. Tutaj dochodzą rekordy wpisane przez zawodnika i pomiary regeneracji.
@@ -18,7 +18,7 @@ export function czasZTekstu(t,dystans){
   return tempoMozliwe(dystans,s)?s:null
 }
 
-export function analiza(db,{plan,rozmowy}){
+export function analiza(db,{plan,rozmowy,starty=()=>[]}){
   db.exec(`CREATE TABLE IF NOT EXISTS rekordy_osobiste(
     org TEXT NOT NULL,konto TEXT NOT NULL,dystans TEXT NOT NULL,wersja INTEGER NOT NULL,czas INTEGER,dzien TEXT,zapisano INTEGER NOT NULL,PRIMARY KEY(org,konto,dystans)
   ) STRICT;
@@ -41,12 +41,14 @@ export function analiza(db,{plan,rozmowy}){
     return k
   }
   // Rekord z dziennika i rekord wpisany stoją obok siebie. Lepszy czas jest rekordem, a źródło zawsze widać.
-  function rekordy(z){
+  function rekordy(p,s,z){
+    const zawody=starty(p,s,z).filter(w=>w.stan==='ukończony'&&w.wynik)
     const biegi=zDziennika(z.wpisy),reczne=new Map(wpisane.all(z.k.org,z.konto).map(w=>[w.dystans,w]))
     const dawne=z.trener||!maDawne.get()?[]:db.prepare("SELECT dane FROM dawne WHERE org=? AND konto=? AND rodzaj='rekord'").all(z.k.org,z.konto).map(w=>JSON.parse(w.dane))
     return Object.keys(DYSTANSE).map(dystans=>{
-      const w=reczne.get(dystans),d=dawne.find(x=>x.dystans===dystans),b=biegi[dystans]
-      const l=[...(b?[{skad:'dziennik',czas:b.czas,dzien:b.dzien,metry:b.metry}]:[]),...(w?.czas?[{skad:'wpisany',czas:w.czas,dzien:w.dzien}]:[])].sort((x,y)=>x.czas-y.czas)
+      const w=reczne.get(dystans),d=dawne.find(x=>x.dystans===dystans),b=biegi[dystans],m=DYSTANSE[dystans]
+      const x=zawody.filter(v=>v.metry>=Math.floor(m)&&v.metry<=m*ZAPAS).sort((u,v)=>u.wynik-v.wynik||(u.dzien<v.dzien?-1:1))[0]
+      const l=[...(x?[{skad:'zawody',czas:x.wynik,dzien:x.dzien,metry:x.metry,nazwa:x.nazwa}]:[]),...(b?[{skad:'dziennik',czas:b.czas,dzien:b.dzien,metry:b.metry}]:[]),...(w?.czas?[{skad:'wpisany',czas:w.czas,dzien:w.dzien}]:[])].sort((x,y)=>x.czas-y.czas)
       return {dystans,...(z.trener?{}:{wersja:w?.wersja??0}),wyniki:l,...(d?{dawny:{wynik:d.wynik,rok:d.rok??null,czas:czasZTekstu(d.wynik,dystans)}}:{})}
     })
   }
@@ -56,7 +58,7 @@ export function analiza(db,{plan,rozmowy}){
   function analizaOsoby(p,s,q){
     const {cel,...reszta}=q??{}
     wymagaj(klucze(reszta))
-    const z=plan.strona(p,s,cel),t=dzis(),f=formaOsoby(z,t),r=rekordy(z)
+    const z=plan.strona(p,s,cel),t=dzis(),f=formaOsoby(z,t),r=rekordy(p,s,z)
     return {dzis:t,forma:f,tygodnie:tygodnie(z.wpisy,t),profil:profil(z.wpisy,t),rekordy:r,wagi:wagi(),sygnaly:sygnalyOsoby(z,f),
       prognozy:prognozyZ(r),...(z.trener?{podopieczny:p.nazwaPodopiecznego(s,z.konto)}:{})}
   }
@@ -116,5 +118,5 @@ export function analiza(db,{plan,rozmowy}){
       return {usunieto:usunP.run(k.org,k.konto,q.dzien).changes>0}
     })
   }
-  return {sygnalyOsoby,prognozyOsoby:z=>prognozyZ(rekordy(z)),polecenia:{analiza:analizaOsoby,raportOkresu,zapiszRekord,regeneracja,zapiszRegeneracje,usunRegeneracje}}
+  return {sygnalyOsoby,rekordy,prognozyOsoby:(p,s,z)=>prognozyZ(rekordy(p,s,z)),polecenia:{analiza:analizaOsoby,raportOkresu,zapiszRekord,regeneracja,zapiszRegeneracje,usunRegeneracje}}
 }

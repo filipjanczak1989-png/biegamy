@@ -184,3 +184,27 @@ Stan „brak danych” oznacza brak powiązanego zapisu. Nie zamieniamy go na �
 - Nie ma filmów, GIF-ów, rozmów grupowych ani wyszukiwania w rozmowach.
 - Zgłosić można wiadomość od zawodnika. Rozmowy z trenerem moderator nie ogląda.
 - Powiadomienia na telefon sprawdzono na podstawionym odbiorcy i przykładzie z RFC. Nie na prawdziwym telefonie.
+
+## Etap 7: Zawody i statystyki
+
+- `zawody.mjs` prowadzi kalendarz zawodów organizacji. Dodają i zmieniają go trenerzy, a widzą go wszyscy zawodnicy. Zawody przeniesione z BiegaMy.run stoją w tym samym kalendarzu, tylko do odczytu. Tabela `zawody` nie ma autora ani uczestników, więc usunięcie konta niczego w niej nie zostawia.
+- Zapis i wynik to pola startu w `starty_zawodnika` z etapu 5. Drugiej listy startów nie ma. Zapis z kalendarza ma od razu przygotowania, cel i „Ułóż plan do startu”.
+- Zapis jest deklaracją w One i nie zgłasza nikogo u organizatora. Wynik wpisuje zawodnik, dlatego nigdzie nie nazywamy go oficjalnym. Czas potwierdzony przez organizatora mają tylko dawne wyniki z BiegaMy.run.
+- Listy uczestników nie ma. Trener widzi zapisanych podopiecznych z okresu ich obecnej zgody na plan, a zawodnik widzi tylko siebie. To świadoma zmiana wobec starej aplikacji.
+- Zmiana terminu lub odwołanie nie przestawia startu samo. Zawodnik widzi to przy starcie i przyjmuje nowy termin.
+- Rekord życiowy to teraz najlepszy z trzech źródeł: wynik z zawodów, bieg z dziennika, wpis ręczny. Źródło zawsze widać. Wynik z zawodów liczy się na dystansie od pełnego do 2% dłuższego, jak bieg z dziennika. Wag obciążenia i wzorów prognozy nie zmieniono.
+- Statystyki porównują tylko starty na tym samym dystansie. Kilometry sprzed startu pokazujemy, gdy dziennik obejmuje całe osiem tygodni. Okres sprzed pierwszego wpisu to „brak danych”, a nie zero.
+
+### Styki z innymi
+
+| Obszar | Co zmieniono | Dla kogo |
+|---|---|---|
+| Mapa danych | Tabela `zawody` bez danych osób. Wynik jest w kopii danych i znika z kontem | Klaudiusz II |
+| Zgoda na plan | Trener ze zgodą widzi też wynik startu. Do oceny, czy tekst zgody powinien to nazwać | Klaudiusz II |
+| `migracja/powrot.mjs` | Bez zmian. Zapisy i wyniki nie wracają do starej aplikacji, a raport podaje liczbę startów tylko w One | Klaudiusz I |
+
+### Ograniczenia
+
+- Nie ma importu zawodów z zewnętrznych kalendarzy ani wyników od organizatorów.
+- O zmianie lub odwołaniu zawodów zawodnik dowiaduje się w „Starty”. Osobnego powiadomienia nie ma.
+- Porównywarki różnych zawodników nie ma. Wymaga decyzji o zgodach.

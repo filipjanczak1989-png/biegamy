@@ -47,7 +47,7 @@ function osoba(pliki,k,druga,nr){
     wiersze(db,'bloki_planu',[{...o,trener:TOM,id:String(nr).repeat(32),wersja:1,nazwa:K('blok'),rodzaj:'Baza',od:'2026-12-01',do:'2026-12-20',metry_tygodnia:30000,zapisano:1}])
     wiersze(db,'rekordy_osobiste',[{...o,dystans:'10 km',wersja:1,czas:2700,dzien:'2026-12-20',zapisano:1}])
     wiersze(db,'plany_wlasne',[{...o,nr:1,klucz:'c'.repeat(32),podpis:'p',nazwa:K('własny plan'),od_wersji:0,do_wersji:1,od:'2026-12-20',do:'2026-12-27',czas:1}])
-    wiersze(db,'starty_zawodnika',[{...o,id:String(nr).repeat(32),wersja:1,nazwa:K('start'),dzien:'2027-03-21',metry:10000,stan:'plan',odbiorca:JSON.stringify([TOM,1]),zapisano:1}])
+    wiersze(db,'starty_zawodnika',[{...o,id:String(nr).repeat(32),wersja:1,zawody:'z'.repeat(32),nazwa:K('start'),dzien:'2027-03-21',metry:10000,stan:'plan',odbiorca:JSON.stringify([TOM,1]),zapisano:1}])
     wiersze(db,'wiadomosci_zawodnikow',[{org:ORG,autor:k,adresat:ZOSIA,relacja:'r'+nr,klucz:String(nr).repeat(32),tekst:K('do zawodnika'),czas:1,odczyt:0,stan:'jest'},
       {org:ORG,autor:ZOSIA,adresat:k,relacja:'r'+nr,klucz:String(nr+2).repeat(32),tekst:K('od zawodnika'),czas:2,odczyt:0,stan:'jest'}])
     const moja=db.prepare('SELECT nr FROM wiadomosci_zawodnikow WHERE autor=?').get(k).nr
