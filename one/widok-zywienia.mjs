@@ -29,14 +29,14 @@ function sumy(r,d,cel,{el}){
     el(s,'p','Liczymy tylko to, co jest podane przy produkcie. Brak wartości nie oznacza zera ani niedoboru.','sub')
   }
 }
-function tydzienJedzenia(r,t,{el}){
+function tydzienJedzenia(r,t,{el},od=''){
   const b=el(r,'details','','zapis')
   b.dataset.tydzien=''
   el(b,'summary','Siedem dni do wybranego dnia · dni z wpisami '+t.dni.filter(d=>d.wpisy).length)
   for(const d of t.dni){
     const w=el(b,'div','','linia')
     el(w,'b',dzienPl(d.data))
-    el(w,'span',d.kcal===null?'brak wpisów':l(d.kcal)+' kcal'+(d.cel?' z '+l(d.cel):'')+(d.makro?' · '+makro(d.makro)+(d.porcje<d.wpisy?' (niepełny skład)':''):''))
+    el(w,'span',d.data<od?'poza zgodą':d.kcal===null?'brak wpisów':l(d.kcal)+' kcal'+(d.cel?' z '+l(d.cel):'')+(d.makro?' · '+makro(d.makro)+(d.porcje<d.wpisy?' (niepełny skład)':''):''))
   }
   if(t.energia.ile)el(b,'p','Dni z wpisem i celem · '+t.energia.ile+' · zapisano '+l(t.energia.zapis)+' kcal, suma celów '+l(t.energia.cel)+' kcal')
   if(t.porownanieMakro.ile)el(b,'p','Dni z celem i pełnym składem · '+t.porownanieMakro.ile+' · zapisano '+makro(t.porownanieMakro.zapis)+' · cele '+makro(t.porownanieMakro.cel))
@@ -63,9 +63,13 @@ export async function widokDiety(cel,n){
     const r=el(miejsce,'div','','wiersz')
     przycisk(r,'Poprzedni dzień',()=>{data=dodaj(data,-1);return pokaz()})
     if(data<x.dzis)przycisk(r,'Następny dzień',()=>{data=dodaj(data,1);return pokaz()})
-    sumy(miejsce,x.dzien,x.cel,n)
-    wpisy(miejsce,x.dzien,n)
-    tydzienJedzenia(miejsce,x.tydzien,n)
+    // Zgoda obejmuje nowe dane. Dzień sprzed niej jest zakryty, a nie pusty, i trener ma to wiedzieć.
+    if(data<x.widoczneOd)el(miejsce,'p','Tego dnia nie obejmuje zgoda zawodnika. Posiłki widzisz od: '+dzienPl(x.widoczneOd)+'.','uwaga')
+    else{
+      sumy(miejsce,x.dzien,x.cel,n)
+      wpisy(miejsce,x.dzien,n)
+    }
+    tydzienJedzenia(miejsce,x.tydzien,n,x.widoczneOd)
     el(miejsce,'p','Widzisz te dane za zgodą zawodnika. Może ją cofnąć w każdej chwili. Dziennik nie musi być pełny.','sub')
   }
   await pokaz()

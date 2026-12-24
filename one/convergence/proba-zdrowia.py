@@ -223,15 +223,16 @@ with tempfile.TemporaryDirectory() as dir, Popen(['node', '--no-warnings', 'prob
             a.get_by_role('link', name='Moje konto').click()
             expect(a.locator('#zakladki')).to_contain_text('Dane o zdrowiu', timeout=15000)
             zakladka(a, 'Dane o zdrowiu')
-            expect(karta_zgody(a, 'Odczucia')).to_contain_text('Trener Wiola Trenerka tych danych nie widzi. To osobna decyzja.')
+            expect(karta_zgody(a, 'Odczucia')).to_contain_text('Trener Wiola Trenerka tych danych nie widzi. To osobna decyzja i obejmie tylko nowe zapisy.')
             assert a.get_by_role('button', name='Pokaż też trenerowi: Żywienie').count() == 0, 'tekst zgody nie zapowiada, że trener zobaczy posiłki'
             klik(a, 'Pokaż też trenerowi: Odczucia')
-            expect(a.locator('#komunikat')).to_have_text('Udzielono zgody. Trener widzi: Odczucia.')
-            expect(karta_zgody(a, 'Odczucia')).to_contain_text('Trener Wiola Trenerka widzi te dane.')
+            expect(a.locator('#komunikat')).to_have_text('Udzielono zgody. Trener zobaczy nowe zapisy: Odczucia.')
+            expect(karta_zgody(a, 'Odczucia')).to_contain_text('Trener Wiola Trenerka widzi dane zapisane od chwili, gdy mu na to pozwalasz.')
             foto(a, 'zdrowie-zakres-odczuc')
-            # Pierwsze nadanie zakresu obejmuje nowe dane. Ocena zapisana przed zgodą zostaje dla trenerki zakryta.
+            # Pierwsze nadanie obejmuje nowe dane. Dawna ocena zostaje zakryta, a zawodnik dowiaduje się o tym przy samym biegu.
             assert widzi()['ocena'] == {'feel': None, 'comment': ''}, widzi()['ocena']
             zakladka(a, 'Zgody')
+            expect(a.locator('main')).to_contain_text('Wcześniejszych danych trener nie zobaczy, także gdy zgodę cofniesz i dasz ponownie.')
             expect(a.get_by_role('button', name='Cofnij: Odczucia', exact=True)).to_be_visible()
             # Po nadaniu zakresu formularz przestaje ostrzegać.
             do_one(a)
@@ -241,11 +242,14 @@ with tempfile.TemporaryDirectory() as dir, Popen(['node', '--no-warnings', 'prob
             expect(a.locator('.odczucia textarea').first).to_have_value('Lekko do końca')
             expect(a.locator('.odczucia').first).not_to_contain_text(BEZ_ZAKRESU)
             # Świadome pokazanie wcześniejszej oceny: zawodnik zapisuje ją jeszcze raz, już przy zgodzie.
-            a.locator('.odczucia textarea').first.fill('Lekko do końca, pokazuję')
+            DAWNA = 'Trener widzi ten bieg, ale nie tę ocenę ani notatkę'
+            expect(a.locator('.odczucia').first).to_contain_text(DAWNA)
+            foto(a, 'zdrowie-dawna-ocena')
             a.locator('.odczucia').get_by_role('button', name='Zapisz zmianę').click()
             expect(a.locator('[role=status]').first).to_contain_text('Samopoczucie zapisane.')
-            a.wait_for_timeout(500)
-            assert widzi()['ocena'] == {'feel': 'good', 'comment': 'Lekko do końca, pokazuję'}, widzi()['ocena']
+            assert widzi()['ocena'] == {'feel': 'good', 'comment': 'Lekko do końca'}, widzi()['ocena']
+            a.locator('.odczucia summary').first.click()
+            expect(a.locator('.odczucia').first).not_to_contain_text(DAWNA)
             a.get_by_role('link', name='Moje konto').click()
             expect(a.locator('#zakladki')).to_contain_text('Dane o zdrowiu', timeout=15000)
 

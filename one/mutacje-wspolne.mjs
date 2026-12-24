@@ -5,7 +5,7 @@ import {przebieg,sprawdz} from './genesis/przebieg.mjs'
 
 // Celowe usterki w tym, co doszło po Feature Parity II: rozmowa pod treningiem, dziennik aktywności, wykonanie planu, warsztat trenera,
 // forma, żywienie i styki między nimi. Testy muszą wykryć każdą. Czwarty element wskazuje plik testów uruchamiany najpierw.
-const A='beta-odczucia.test.mjs',D='beta-dziennik.test.mjs',E='beta-plan-wykonanie.test.mjs',C='coach-pro.test.mjs',P='beta-jeden-plan.test.mjs',B='beta-prawda.test.mjs',W='wspolne-one.test.mjs',G='wspolne-granice.test.mjs',V='migracja-powrot.test.mjs',Z='convergence-zdrowie.test.mjs',U='convergence-usuwanie.test.mjs',F='forma-analiza.test.mjs',J='dziennik-jedzenia.test.mjs',S='samodzielny.test.mjs',K='komunikacja.test.mjs',X='zawody.test.mjs',L='jadlospis.test.mjs',M='bol.test.mjs',N='profil-porownanie.test.mjs',O='panel-zespolu.test.mjs'
+const A='beta-odczucia.test.mjs',D='beta-dziennik.test.mjs',E='beta-plan-wykonanie.test.mjs',C='coach-pro.test.mjs',P='beta-jeden-plan.test.mjs',B='beta-prawda.test.mjs',W='wspolne-one.test.mjs',G='wspolne-granice.test.mjs',V='migracja-powrot.test.mjs',Z='convergence-zdrowie.test.mjs',U='convergence-usuwanie.test.mjs',F='forma-analiza.test.mjs',J='dziennik-jedzenia.test.mjs',S='samodzielny.test.mjs',K='komunikacja.test.mjs',X='zawody.test.mjs',L='jadlospis.test.mjs',M='bol.test.mjs',N='profil-porownanie.test.mjs',O='panel-zespolu.test.mjs',Q='pierwsze-nadanie.test.mjs'
 const lista=[
   // Rozmowa pod treningiem: kto co widzi i czego nie da się zapisać.
   ["rozmowa-treningu.mjs","widoczna=!!z.odbiorca&&n?.dla===z.odbiorca","widoczna=!!n",A],
@@ -124,7 +124,7 @@ const lista=[
   ["analiza.mjs","wymagaj(k.rola==='zawodnik'&&!k.zablokowane,403)","wymagaj(!k.zablokowane,403)",F],
   ["analiza.mjs","const przed=trwa?[dodaj(pop,dni),popKoniec].sort()[0]:popKoniec","const przed=popKoniec",F],
   // Dziennik żywieniowy.
-  ["dziennik-jedzenia.mjs","dzienZOpisem(k.org,konto,d,!t)","dzienZOpisem(k.org,konto,d,true)",J],
+  ["dziennik-jedzenia.mjs","dzienZOpisem(k.org,zakryty(d)?NIKT:konto,d,!t)","dzienZOpisem(k.org,zakryty(d)?NIKT:konto,d,true)",J],
   ["dziennik-jedzenia.mjs","    mozna(q.data)\n","",J],
   ["dziennik-jedzenia.mjs","wymagaj(w&&w.data===q.data&&opis(w.tresc).wersja===q.wersja,409)","wymagaj(w&&w.data===q.data,409)",J],
   ["dziennik-jedzenia.mjs","      wymagaj(opis(w.tresc).wersja===q.wersja,409)\n      usunWiersz","      usunWiersz",J],
@@ -216,8 +216,8 @@ const lista=[
   ["convergence/mapa-danych.mjs",",{tabela:'zakupy',gdzie:'konto=:k'}","",Z],
   // Ból, profil sportowy, porównywarka i pamięć panelu trenera.
   ["bol.mjs","return z.bol===true&&z.treningi===true?","return z.treningi===true?",M],
-  ["bol.mjs",".filter(([w])=>w.dla===dla)","",M],
-  ["bol.mjs","h.filter(v=>v.dla===dla).map","h.map",M],
+  ["bol.mjs",".filter(([w])=>w.dla===dla&&w.zapisano>od)",".filter(([w])=>w.zapisano>od)",M],
+  ["bol.mjs","h.filter(v=>v.dla===dla&&v.zapisano>od).map","h.filter(v=>v.zapisano>od).map",M],
   ["bol.mjs","    wymagaj(!q.dlaTrenera||dla!==null,409)\n","",M],
   ["bol.mjs","      wymagaj((byl?.wersja??0)===q.wersja,409)\n","",M],
   ["bol.mjs","    if(w.odebrano)p.zmienionoOcene(s)\n","",M],
@@ -240,7 +240,7 @@ const lista=[
   ["profil-sportowy.mjs","lubBrak(q.dlugiBieg,x=>q.dni.includes(x))","lubBrak(q.dlugiBieg,x=>DNI.includes(x))",N],
   ["profil-sportowy.mjs","z.wpisy.filter(x=>x.grupa==='bieg'&&","z.wpisy.filter(x=>",N],
   ["zespol-trenera.mjs","!ZDROWOTNE.includes(x.rodzaj)&&","",M],
-  ["zespol-trenera.mjs","z.bol===true,p.odbiorcaOceny(s,a.id)","p.odbiorcaOceny(s,a.id)",M],
+  ["zespol-trenera.mjs","z.bol===true,p.poczatekZakresu?.(s,a.id,'odczucia')??0,p.poczatekZakresu?.(s,a.id,'bol')??0,","p.poczatekZakresu?.(s,a.id,'odczucia')??0,",M],
   ["zespol-trenera.mjs","z.odczucia===true,","",O],
   ["zespol-trenera.mjs",",p.sladDziennika(s,a.id)]","]",O],
   ["pamiec-osob.mjs","['UPDATE',['OLD','NEW']]","",O],
@@ -248,7 +248,16 @@ const lista=[
   ["pamiec-osob.mjs","    for(const {org,konto} of l)osoby.delete(org+'/'+konto)\n","",O],
   ["platforma.mjs","osoby:moi.filter(a=>a.zgoda).map","osoby:moi.map",O],
   ["convergence/mapa-danych.mjs","    zgody_porownan:{kolumny:'org,konto,wersja,kategorie,zapisano',usun:'konto=:k'","    zgody_porownan:{kolumny:'org,konto,wersja,kategorie,zapisano',usun:'0 AND konto=:k'",U],
-  ["convergence/mapa-danych.mjs","    profile_sportowe:{kolumny:'org,konto,wersja,dane,zapisano',usun:'konto=:k'","    profile_sportowe:{kolumny:'org,konto,wersja,dane,zapisano',usun:'0 AND konto=:k'",U]
+  ["convergence/mapa-danych.mjs","    profile_sportowe:{kolumny:'org,konto,wersja,dane,zapisano',usun:'konto=:k'","    profile_sportowe:{kolumny:'org,konto,wersja,dane,zapisano',usun:'0 AND konto=:k'",U],
+  // Pierwsze nadanie zakresu zdrowotnego obejmuje nowe dane: cele żywieniowe, ocena przy biegu z planu, ocena serii mobilności.
+  ["dziennik-jedzenia.mjs","const cel=d=>zakryty(d)?null:celEnergii(cele,d)","const cel=d=>celEnergii(cele,d)",Q],
+  ["dziennik-jedzenia.mjs","makro:zakryty(data)?null:celMakro(cele,data)","makro:celMakro(cele,data)",Q],
+  ["dziennik-jedzenia.mjs","jawne=bilans.dni.filter(d=>!zakryty(d.data))","jawne=bilans.dni",Q],
+  ["pomiar-biegu.mjs","return dawna&&w.ocena?.dlaTrenera&&(w.ocena.feel||w.ocena.comment)?","return false?",Q],
+  ["pomiar-biegu.mjs","w.ocena?.dlaTrenera&&(w.ocena.feel||w.ocena.comment)?","w.ocena?.dlaTrenera?",Q],
+  ["pomiar-biegu.mjs","return dawna&&w.ocena?.dlaTrenera","return w.ocena?.dlaTrenera",Q],
+  ["historia-serii.mjs","||r.dla!==odbiorca||!(r.czas>odOdczuc))))return null","||r.dla!==odbiorca)))return null",Q],
+  ["historia-serii.mjs","mozna(w)&&r.dla===odbiorca&&r.czas>odOdczuc}","mozna(w)&&r.dla===odbiorca}",Q]
 ]
 // Świadomie poza listą, bo zepsuty kod zachowuje się tak samo. To drugi zamek za innym albo warunek, którego nic dziś nie spełnia:
 // - autor i okres zgody przy odpowiedziach trenera (treningu z innej współpracy trener i tak nie dostaje),
@@ -260,7 +269,7 @@ const lista=[
 // - zakres „żywienie” w dziennik-jedzenia.mjs (wcześniej odmawia bramka Genesis),
 // - rola przy zapisie profilu sportowego (trenerowi wcześniej odmawia bramka Genesis),
 // - zapominanie wyniku osoby bez zgody na treningi (dostęp i tak sprawdzamy przy każdym odczycie, to tylko mniej danych w pamięci).
-const testy=[A,D,E,C,P,B,W,G,V,Z,U,F,J,S,K,X,L,M,N,O],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
+const testy=[A,D,E,C,P,B,W,G,V,Z,U,F,J,S,K,X,L,M,N,O,Q],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 for(const n of testy)if(!(await przebieg([adresTestu(n)])).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)
 let przezyly=0

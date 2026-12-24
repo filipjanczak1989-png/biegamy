@@ -58,8 +58,10 @@ export function dziennikJedzenia(db,{dzien}){
     const od=t?p.poczatekZakresu?.(s,konto,'zywienie')??0:0,dzienZgody=od?new Date(Math.ceil(od)).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'}):''
     const zakryty=d=>Number.isInteger(od)?d<=dzienZgody:d<dzienZgody
     const pelne=dni.map(d=>dzienZOpisem(k.org,zakryty(d)?NIKT:konto,d,!t)),bilans=bilansPosilkow(dni,pelne),w=kuchnia.get(k.org,konto),cele=w?JSON.parse(w.dane):{cele:[]}
-    return {dzis:dzis(),posilki,dzien:pelne.at(-1),cel:{kcal:celEnergii(cele,data),makro:celMakro(cele,data)},
-      tydzien:{...bilans,dni:bilans.dni.map(d=>({...d,cel:celEnergii(cele,d.data)})),mikro:sumaMikro(pelne.flatMap(d=>d.lista)),energia:porownajEnergie(cele,bilans.dni),porownanieMakro:porownajMakro(cele,bilans.dni)},
+    // Cel z zakrytego dnia to też historia żywienia. Cel obowiązujący od dnia zgody trener widzi, także ustawiony wcześniej, bo dotyczy nowych posiłków.
+    const cel=d=>zakryty(d)?null:celEnergii(cele,d),jawne=bilans.dni.filter(d=>!zakryty(d.data))
+    return {dzis:dzis(),posilki,dzien:pelne.at(-1),cel:{kcal:cel(data),makro:zakryty(data)?null:celMakro(cele,data)},
+      tydzien:{...bilans,dni:bilans.dni.map(d=>({...d,cel:cel(d.data)})),mikro:sumaMikro(pelne.flatMap(d=>d.lista)),energia:porownajEnergie(cele,jawne),porownanieMakro:porownajMakro(cele,jawne)},
       ...(t?{podopieczny:p.nazwaPodopiecznego(s,q.cel),...(dzienZgody?{widoczneOd:Number.isInteger(od)?nastepny(dzienZgody):dzienZgody}:{})}:{})}
   }
   function tresc(q,wersja){

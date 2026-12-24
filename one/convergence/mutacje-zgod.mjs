@@ -74,7 +74,7 @@ const lista=[
   ['tozsamosc.mjs',"return {...w,...(zdrowie.wlaczone?{zdrowie:zdrowie.zgody(k.konto)}:{}),...(jest?","return {...w,...(jest?",Z],
   ['tozsamosc.mjs',"    if(k.rola!=='zawodnik')return w\n","    return w\n",Z],
   ['../historia-serii.mjs',"trener&&(ukryte||!mozna(w)","trener&&(!mozna(w)",Z],
-  ['../pomiar-biegu.mjs',"trener&&(prawa.odczucia===false||","trener&&(false||",Z],
+  ['../pomiar-biegu.mjs',"(prawa.odczucia===false||dawna)&&w.ocena?","dawna&&w.ocena?",Z],
   ['../pomiar-biegu.mjs',"!!zaZgoda&&bezA===bezB","bezA===bezB",Z],
   ['../pomiar-biegu.mjs',"&&[jak(a),jak(b)].includes(bezA)","",Z],
   // Usuwanie po cofnięciu: całe, tylko tego rodzaju i nie do przywrócenia.
@@ -122,7 +122,7 @@ const lista=[
   ['../rozmowa-treningu.mjs',"widoczna=!!z.odbiorca&&n?.dla===z.odbiorca&&n.czas>z.odOdczuc","widoczna=!!z.odbiorca&&n?.dla===z.odbiorca",C],
   ['../pomiar-biegu.mjs',"||trener&&!(wiersz.czas>odTetna))w.tetno=null",")w.tetno=null",C],
   ['../pomiar-biegu.mjs',"!(wiersz.czas>odTetna)","!(wiersz.czas>0)",C],
-  ['../pomiar-biegu.mjs',"||!(ostatnia.get(...args)?.czas>odOdczuc))&&w.ocena?",")&&w.ocena?",C],
+  ['../pomiar-biegu.mjs',"(prawa.odczucia===false||dawna)&&w.ocena?","prawa.odczucia===false&&w.ocena?",C],
   ['../dziennik-jedzenia.mjs',"dzienZOpisem(k.org,zakryty(d)?NIKT:konto,d,!t)","dzienZOpisem(k.org,konto,d,!t)",C],
   ['../dziennik-jedzenia.mjs',"Number.isInteger(od)?d<=dzienZgody:d<dzienZgody","d<dzienZgody",C],
   ['../zespol-trenera.mjs',"p.poczatekZakresu?.(s,a.id,'odczucia')??0,p.poczatekZakresu?.(s,a.id,'bol')??0,","",C],

@@ -80,3 +80,17 @@ Nowy zakres zdrowotny dostaje regułę z samego wpisania do `ZDROWIE`. Autor now
 ## Czego nie zmieniłem
 
 Tekstów zgód, polityki prywatności, regulaminu. Projekty zgód pozostają nieaktywne. Proponowane zdanie dla zawodnika o nowej zasadzie jest w `PROJEKT-ZGODY-FAZA2.md`.
+
+## Uzupełnienie ze wspólnego wydania (25.12.2026, Klaudiusz I)
+
+Reguła bez zmian. Zmieniło się to, co ją otacza. Próby: `pierwsze-nadanie.test.mjs`, `zdrowie` i `dziennik` w Chrome.
+
+| Czego dotyczy | Stan we wspólnym wydaniu |
+|---|---|
+| Żywienie, cele | trener nie dostaje celów kalorycznych ani makro z dni sprzed zgody. Cel obowiązujący od dnia zgody widzi, także ustawiony wcześniej, bo dotyczy nowych posiłków |
+| Ograniczenie 3, ekran biegu z planu | zamknięte. Zawodnik czyta, że trener widzi bieg, ale nie dawną ocenę, i że pokaże ją ponowny zapis |
+| Ograniczenie 4, ekran trenera przy żywieniu | zamknięte. Dzień sprzed zgody jest opisany jako nieobjęty zgodą, a nie jako dzień bez wpisów |
+| Ograniczenie 5, oceny serii mobilności | zamknięte. Mają własną próbę i dwie usterki |
+| Moje konto | zakładki „Dane o zdrowiu” i „Zgody” mówią, że zgoda obejmuje nowe dane |
+
+Sprostowanie do tabeli „Per zakres”: ponowny import tego samego pliku z tym samym przypisaniem okrążeń One uznaje za powtórzenie, więc tętno zostaje zakryte. Odsłania je dopiero import z innym przypisaniem i ponowne udostępnienie. Prostej drogi do pokazania dawnego tętna i dawnych posiłków dziś nie ma.
