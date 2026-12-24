@@ -32,3 +32,18 @@ Obowiązujący tekst mówi, że danych nie przekazujemy modelom AI. Zanim to si�
 ## 4. Akcje charytatywne
 
 Po usunięciu konta w trakcie akcji zostaje jedna suma metrów na akcję, bez osoby, dat i pojedynczych biegów. Pytanie: czy przy bardzo małej liczbie uczestników (jedna albo dwie osoby) taka suma nadal jest anonimowa, czy trzeba wtedy postąpić inaczej, na przykład zaokrąglać albo zachować ją dopiero od określonej liczby uczestników.
+
+## 5. Co zostaje po usunięciu konta
+
+Stan w kodzie:
+
+- Dane osoby znikają z baz i z kopii zapasowych. Sprawdzone co do bajtu.
+- W historii organizacji w Genesis zostaje numer konta z rolą i datami: kiedy konto dołączyło i kiedy odeszło. Bez nazwy, adresu i treści. Właściciel organizacji widzi ten wpis.
+- Rozmowa dwóch zawodników znika w całości, także słowa drugiej osoby.
+- Odpowiedzi trenera na oceny zawodnika znikają razem z ocenami.
+
+Pytania:
+
+1. Czy numer konta z rolą i datami członkostwa, pozostawiony po usunięciu, jest jeszcze daną osobową, skoro właściciel organizacji pamięta, kogo zapraszał? Jeśli tak, jaki jest cel i termin przechowywania?
+2. Czy usunięcie konta jednej osoby może kasować wiadomości, które napisała druga osoba? Druga osoba traci własne słowa bez swojej decyzji. Wariant przeciwny: jej wiadomości zostają bez wskazania rozmówcy.
+3. Po zmianie trenera zawodnik nie widzi już w aplikacji rozmowy z poprzednim trenerem, ale dostaje ją w kopii danych. Czy to wystarcza jako dostęp do własnych danych?

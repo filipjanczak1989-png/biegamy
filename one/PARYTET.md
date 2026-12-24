@@ -245,7 +245,7 @@ Kolumna „Blokuje”: **Beta**, **Migracja**, **—** (nie blokuje), **Decyzja*
 
 ### 3.11 Prywatność i bezpieczeństwo: niezależny odbiór (Operation One, Privacy & Security)
 
-Odbiór drugiego agenta. Etap 1 na `4c837545` i `8bf4ccf9`, faza II na `052fe703`. Dowód: `privacy-odbior.test.mjs`, `brama-ai.test.mjs`, raport `convergence/ODBIOR-PRYWATNOSC.md`. Kolumna „BiegaMy.run” pusta, bo to odbiór One, nie porównanie.
+Odbiór drugiego agenta. Etap 1 na `4c837545` i `8bf4ccf9`, faza II na `052fe703`, faza III na złożeniu z `7c20967c` (etapy 5 do 8). Dowód: `privacy-odbior.test.mjs`, `privacy-odbior-pelny.test.mjs`, `zgody-osoby.test.mjs`, `brama-ai.test.mjs`, raport `convergence/ODBIOR-PRYWATNOSC.md`. Kolumna „BiegaMy.run” pusta, bo to odbiór One, nie porównanie.
 
 | Funkcja | Stan | BiegaMy.run | One | Blokuje |
 |---|---|---|---|---|
@@ -255,12 +255,19 @@ Odbiór drugiego agenta. Etap 1 na `4c837545` i `8bf4ccf9`, faza II na `052fe703
 | Usunięcie konta, wszystkie dane | DZIAŁA | — | [P] odbiór 5: pliki baz co do bajtu, także po restarcie | — |
 | Odtworzenie kopii bez wskrzeszania kont | DZIAŁA | — | [P] odbiór 5b, plus 35 istniejących prób | — |
 | Kompletność kopii danych użytkownika | DZIAŁA | — | [P] odbiór 5, w zakresie danych z RC3 i fazy II. Dane z etapów 1 do 3 (notatki trenera, regeneracja, rekordy) jeszcze bez własnej próby | — |
-| Licznik trwającej akcji po usunięciu uczestnika | DZIAŁA w porcie | — | [P] odbiór 6a do 6f: anonimowa suma na akcję, korekty, duplikaty, limit, restart, kopia. Port nadal niepodłączony do serwera; 6f pilnuje, żeby podłączenie objęło usuwanie konta | Migracja |
+| Licznik trwającej akcji po usunięciu uczestnika | DZIAŁA w porcie | — | [P] odbiór 6a do 6g: anonimowa suma na akcję. Pełna droga na prawdziwym serwerze: usunięcie przez HTTP, restart, oczyszczenie i odtworzenie kopii. Organizatora akcji gra próba, bo w One go jeszcze nie ma. Przed podłączeniem: `heritage_rewizje` musi trafić do mapy danych | Migracja |
 | Zakres „odczucia” dla trenera | DZIAŁA | — | [P] odbiór 7: zakres w Genesis jest warunkiem, ekran i serwer mówią to samo, stare zgody się nie rozszerzają | — |
-| Notatki trenera, bloki, grupy, rekordy: izolacja, kopia, usunięcie | DZIAŁA | — | [P] odbiór 8 i 10. Notatki trenera trafiają do kopii danych zawodnika (decyzja 8) | Decyzja |
+| Notatki trenera, bloki, grupy, rekordy: izolacja, kopia, usunięcie | DZIAŁA | — | [P] odbiór 8 i 10. Notatki zostają w kopii danych zawodnika, trener czyta o tym nad polem notatki (decyzja 8 wykonana). Szczegóły do prawnika | — |
 | Żywienie dla trenera | DZIAŁA | — | [P] odbiór 8: tylko z zakresem żywienia, bez kuchni | — |
-| Regeneracja: sen, HRV, tętno spoczynkowe | CZĘŚCIOWO | — | [P] odbiór 9 i 10: tam, gdzie obowiązują zgody, zapis zamknięty do czasu kategorii i tekstu w Genesis. Trener nie dostaje jej żadną drogą | Decyzja |
-| Brama AI | CZĘŚCIOWO | — | [P] `brama-ai.test.mjs`: fundament na lokalnych atrapach, 7 zasad, 15 mutacji. Niepodłączona, bez zewnętrznego modelu, zamknięta do czasu zgody na AI w Genesis | Decyzja |
+| Regeneracja: sen, HRV, tętno spoczynkowe | CZĘŚCIOWO | — | [P] `zgody-osoby.test.mjs`: kategoria i zakres są w Genesis, zamknięte do czasu rozdziału w zatwierdzonym tekście. Z rozdziałem próbnym: zgoda z wersją, ponowne potwierdzenie, cofnięcie z usunięciem, historia | Decyzja |
+| Brama AI | CZĘŚCIOWO | — | [P] `brama-ai.test.mjs`: 11 celów, zgody na AI w Genesis, odporność na wstrzykiwanie i wyłudzanie sprawdzona na naiwnym modelu, kontrola odpowiedzi, limit, kontrakt `BRAMA-AI-KONTRAKT.md`. 18 prób, 21 mutacji. Niepodłączona, bez zewnętrznego modelu, zamknięta do czasu tekstu zgody | Decyzja |
+| Studio, rezerwacje, karnety | DZIAŁA | — | [P] pełny odbiór 2 i 4: inna klientka, obce studio i trenerzy nie dostają nazwy, numeru ani wizyt klienta. Po usunięciu konta studio go nie zna | — |
+| Warsztat trenera | DZIAŁA | — | [P] pełny odbiór 2 i 4: szkice widzi tylko autor, są w jego kopii danych | — |
+| Wiadomości z trenerem, powiadomienia, zdjęcia | DZIAŁA | — | [P] pełny odbiór 2 do 4. Po zmianie trenera zawodnik nie widzi w skrzynce rozmowy z poprzednim (ma ją w kopii danych): do oceny przez właściciela komunikacji | — |
+| Własne starty, jadłospis, zakupy, rozmowy zawodników | DZIAŁA | — | [P] odbiór 11. Usunięcie konta kasuje całą rozmowę, także słowa drugiej osoby: do prawnika | — |
+| Sesje i role | DZIAŁA | — | [P] pełny odbiór 3: wylogowanie, zgadywana sesja, stara rewizja, cudza organizacja, odebrana rola, zakończona relacja | — |
+| Kopie zapasowe | DZIAŁA | — | [P] pełny odbiór 4, odbiór 5b i 6g, plus istniejące próby kopii | — |
+| Próby Chromium | CZĘŚCIOWO | — | [P] zakres odczuć sprawdzony na ekranie (`proba-zdrowia.py`). Z 31 prób 10 pada w tym kontenerze tak samo na niezmienionym `052fe703`: brak plików Czesław Next i World, brak caddy. Te obszary są niezweryfikowane | — |
 
 ## 4. Blokady
 
@@ -334,7 +341,7 @@ Formy nie warto robić przed etapem 4. Dopóki dziennik jest niekompletny, wykre
 5. Rozmowa z Czesławem w One: po zamknięciu prac nad bramą prywatności AI.
 6. Radio, GIF, gra, porównywarka, odczyt zrzutów i zdjęć: przenieść czy świadomie pożegnać?
 7. Zakresy zdrowotne dla trenera: warunek w Genesis czy zniknąć z ekranu zgód? **Decyzja z 24.12.2026: twardy warunek w Genesis, bez rozszerzania wcześniejszych zgód.** Wykonane dla odczuć (tętno i żywienie już tak działały).
-8. Notatki trenera w kopii danych zawodnika: zostawić i uprzedzić trenera, czy wyłączyć? **Rekomendacja: zostawić i uprzedzić.** (`ODBIOR-PRYWATNOSC.md` F4)
+8. Notatki trenera w kopii danych zawodnika. **Decyzja z 24.12.2026: zostają w kopii, trener jest o tym uprzedzony.** Wykonane. Szczegóły w `convergence/DO-KONSULTACJI-PRAWNEJ.md`
 9. Nowe wersje tekstów zgód i kategoria Regeneracja: `convergence/PROJEKT-ZGODY-FAZA2.md` czeka na prawnika i zatwierdzenie. Do tego czasu regeneracja w Becie jest zamknięta.
 10. Zgoda na AI: potrzebny dostawca, umowa powierzenia i zmiana zdania „nie przekazujemy modelom AI”. Do tego czasu brama AI odmawia wszystkim.
 
