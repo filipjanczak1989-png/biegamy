@@ -50,11 +50,11 @@ const NAZWY=nazwyPolecen()
 // „obserwuj” to długie oczekiwanie (25 s na żądanie), więc idzie osobno, raz na sesję, równolegle do reszty.
 const POMIN=new Set(['obserwuj','wyjdz','odwolaj','wyloguj','zmien','demo','kontekst','wejscie','heritage','genesis','zamknijOrganizacje','opusc','usunKonto'])
 
-async function swiatBety(t){
+async function swiatBety(t,{zakresy=['plan','treningi','odczucia']}={}){
   const dir=mkdtempSync(join(tmpdir(),'ps-zgody-'))
   cpSync(tu('dokumenty/'),dir,{recursive:true})
   t.after(()=>rmSync(dir,{recursive:true,force:true}))
-  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta',dokumenty:()=>dokumenty(dir)}}),{s}=x
+  const x=await swiat(t,{zakresy,srodowisko:{beta:'Zamknięta Beta',dokumenty:()=>dokumenty(dir)}}),{s}=x
   const zeton={}
   for(const k of LUDZIE){
     x.g.powiazKonto(SYSTEM,{konto:k,dostawca:'test',podmiot:'sub-'+k})
@@ -71,7 +71,7 @@ async function swiatBety(t){
 }
 
 // Ania zostawia w One wszystko, co da się zostawić: bieg z ręki, dwie notatki (jedną pokazaną trenerowi), kuchnię, bieg z pliku z tętnem pokazany trenerowi.
-async function daneAni(x){
+async function daneAni(x,{odpowiedz=true}={}){
   const {s}=x
   await x.udzielZdrowie('ania',...ZDROWIE)
   let ania=await x.wejdz('ania')
@@ -90,13 +90,15 @@ async function daneAni(x){
   await x.bieg('ania',ania,START)
   await s.ok('ocenaBiegu',{plan:1,nr:13,wersja:0,feel:null,comment:'',dlaTrenera:true},ania)
   // Trener odpowiada pod notatką, którą dostał. Odpowiedź należy do rozmowy Ani: ma ją w kopii danych, nikt trzeci jej nie widzi.
-  const piotr=await x.wejdz('piotr','trener'),u=(await s.ok('treningi',{cel:'ania'},piotr)).wpisy.find(v=>v.id===w.id)
-  await s.ok('odpowiedzTreningu',{cel:'ania',dostawca:u.dostawca,id:u.id,znacznik:u.znacznik,tekst:ODPOWIEDZ},piotr)
+  if(odpowiedz){
+    const piotr=await x.wejdz('piotr','trener'),u=(await s.ok('treningi',{cel:'ania'},piotr)).wpisy.find(v=>v.id===w.id)
+    await s.ok('odpowiedzTreningu',{cel:'ania',dostawca:u.dostawca,id:u.id,znacznik:u.znacznik,tekst:ODPOWIEDZ},piotr)
+  }
   return {wpis:w,ocena}
 }
 
 // Przegląd: sesja woła każde polecenie w kilku kształtach. Zwraca listę przecieków i liczbę wykonanych żądań.
-async function przeglad(x,sesja,opis,{obcy=false}={}){
+async function przeglad(x,sesja,opis,{obcy=false,tylko=null}={}){
   const {s}=x,przecieki=[],kody=new Map(),wolne=[]
   let ile=0,rewizja
   const sprawdz=async(typ,q,etykieta)=>{
@@ -109,7 +111,7 @@ async function przeglad(x,sesja,opis,{obcy=false}={}){
     ile++
     kody.set(r.s,(kody.get(r.s)??0)+1)
     // Sesja z obcej organizacji nie powinna dostać nawet tego, że Ania istnieje: żadnej odpowiedzi z jej identyfikatorem ani nazwą.
-    const co=slad(r.j)??(obcy&&/"ania"|Konto ania/.test(JSON.stringify(r.j??null))?'tożsamość Ani':null)
+    const co=tylko?(tylko.test(JSON.stringify(r.j??null))?tylko.source:null):slad(r.j)??(obcy&&/"ania"|Konto ania/.test(JSON.stringify(r.j??null))?'tożsamość Ani':null)
     if(co)przecieki.push(opis+' · '+etykieta+' → '+r.s+' · '+co)
   }
   for(const typ of NAZWY.one.filter(n=>!POMIN.has(n)))
@@ -218,8 +220,12 @@ test('odbiór 4 · zmiana trenera: były trener traci wszystko, nowy nie dziedzi
   await s.ok('zapiszReczny',{utc:PRZEDWCZORAJ,metry:5432,czas:1818,wersja:2,potwierdzam:true},ania)
   const nowy=(await s.ok('treningi',{},ania)).wpisy.find(w=>w.metry===5432)
   await s.ok('ocenaTreningu',{dostawca:nowy.dostawca,id:nowy.id,feel:'good',comment:'ANIA-NOTATKA-DLA-NOWEJ',wersja:0,dlaTrenera:true},ania)
+  // Zakres odczuć jest osobny. Nowa trenerka ma plan i treningi: widzi nowy bieg, ale notatki oznaczonej „dla trenera” nie dostaje.
   widzi=JSON.stringify(await s.ok('treningi',{cel:'ania'},await x.tola()))
-  assert.deepEqual([/\b5432\b/.test(widzi),/ANIA-NOTATKA-DLA-NOWEJ/.test(widzi),/ANIA-NOTATKA-DLA-TRENERA/.test(widzi),/\b4321\b/.test(widzi)],[true,true,false,false],'nowa trenerka widzi nowy bieg i nową notatkę, starych nie')
+  assert.deepEqual([/\b5432\b/.test(widzi),/ANIA-NOTATKA/.test(widzi)],[true,false],'bez zakresu odczuć: bieg tak, notatka nie')
+  await s.ok('genesis',{typ:'udziel',odbiorca:'tola',zakresy:['odczucia'],klucz:'odczucia-tola'},await x.wejdz('ania'))
+  widzi=JSON.stringify(await s.ok('treningi',{cel:'ania'},await x.tola()))
+  assert.deepEqual([/\b5432\b/.test(widzi),/ANIA-NOTATKA-DLA-NOWEJ/.test(widzi),/ANIA-NOTATKA-DLA-TRENERA/.test(widzi),/\b4321\b/.test(widzi)],[true,true,false,false],'po zgodzie na odczucia: nowy bieg i nowa notatka, starych nie')
   const byly=await przeglad(x,await x.piotr(),'były trener Piotr po nowej notatce')
   assert.deepEqual(byly.przecieki,[])
   assert.doesNotMatch(JSON.stringify(await s.post('treningi',{cel:'ania'},await x.piotr())),/5432|DLA-NOWEJ/,'były trener nie widzi niczego nowego')
@@ -349,10 +355,27 @@ test('odbiór 6c · akcja zamknięta: wynik pochodzi z licznika końcowego organ
   assert.deepEqual([raport().stan,raport().metry],['archiwum',10000])
 })
 
-test('odbiór 7 · zakres „odczucia” dla trenera: notatkę widzi tylko trener, który ma ten zakres',{todo:'DECYZJA: dziś o widoczności notatki decyduje zgoda zdrowotna zawodnika i znacznik przy wpisie; zakres odczucia w Genesis nie jest sprawdzany, a ekran zgód pokazuje go jako wyłączony (PARYTET 3.11)'},async t=>{
-  const x=await swiatBety(t),{s}=x
-  await daneAni(x)
-  const zakresy=(await s.ok('genesis',{typ:'zgody'},await x.wejdz('ania'))).trenerzy[0].zakresy
-  assert.equal(zakresy.odczucia,false,'ekran zgód Ani: trener nie ma zakresu odczucia')
-  assert.doesNotMatch(JSON.stringify(await s.ok('treningi',{cel:'ania'},await x.piotr())),/ANIA-NOTATKA/,'trener bez zakresu odczucia czyta notatkę')
+test('odbiór 7 · zakres „odczucia” dla trenera: ekran i serwer mówią to samo, a zgoda sprzed zmiany nie rozszerza się sama',async t=>{
+  // Zgoda taka, jaką zawodnicy dali przed tą zmianą: plan i treningi.
+  const x=await swiatBety(t,{zakresy:['plan','treningi']}),{s}=x
+  await daneAni(x,{odpowiedz:false})
+  const stan=async()=>{
+    const ania=await x.wejdz('ania'),moje=await s.ok('treningi',{},ania),trener=await s.ok('treningi',{cel:'ania'},await x.piotr())
+    return {ekranZgod:(await s.ok('genesis',{typ:'zgody'},ania)).trenerzy[0].zakresy.odczucia,formularz:moje.wgladTrenera.odczucia,
+      trenerCzyta:maNotatke(trener),trenerWidziBieg:maBieg(trener),czekaja:trener.czekaja.length,
+      forma:(await s.post('analiza',{cel:'ania'},await x.piotr())).j?.odczucia??null}
+  }
+  const przed=await stan()
+  assert.deepEqual([przed.ekranZgod,przed.formularz,przed.trenerCzyta,przed.trenerWidziBieg,przed.czekaja],[false,false,false,true,0],'bez zakresu: ekran zgód, formularz i serwer zgodnie mówią nie')
+  assert.equal(przed.forma,null,'analiza formy nie zdradza trenerowi odczuć')
+  assert.deepEqual((await przeglad(x,await x.piotr(),'trener z planem i treningami',{tylko:/ANIA-NOTATKA/})).przecieki,[])
+  // Ania sama włącza zakres. Od tej chwili wszystkie trzy miejsca mówią tak.
+  await s.ok('genesis',{typ:'udziel',odbiorca:'piotr',zakresy:['odczucia'],klucz:'odczucia-piotr'},await x.wejdz('ania'))
+  const po=await stan()
+  assert.deepEqual([po.ekranZgod,po.formularz,po.trenerCzyta,po.czekaja],[true,true,true,1])
+  // Cofnięcie samego zakresu: notatka znika trenerowi, zostaje Ani (to nie jest cofnięcie zgody na przechowywanie).
+  await s.ok('genesis',{typ:'cofnij',odbiorca:'piotr',zakresy:['odczucia'],klucz:'cofnij-odczucia'},await x.wejdz('ania'))
+  const cofniete=await stan()
+  assert.deepEqual([cofniete.ekranZgod,cofniete.formularz,cofniete.trenerCzyta],[false,false,false])
+  assert.ok(maNotatke(await s.ok('treningi',{},await x.wejdz('ania'))),'Ania nadal ma swoje notatki')
 })

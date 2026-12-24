@@ -160,7 +160,7 @@ export function rozwinPomiar(root,b,cel,archiwum,{el,lista,przycisk,api,zmianaFi
     }
     if(r.nr&&!cel&&!wSkrzynce){
       const zapiszOcene=(_,q)=>api('ocenaBiegu',{...q,plan})
-      formularzOceny(panel,{nr:r.nr,ocena:r.ocena,mozna:!r.plik||r.plik.mapa.some(Boolean),fit:!!r.plik,gpx:r.plik?.format==='gpx',zgoda:r.zdrowie?.odczucia},
+      formularzOceny(panel,{nr:r.nr,ocena:r.ocena,mozna:!r.plik||r.plik.mapa.some(Boolean),fit:!!r.plik,gpx:r.plik?.format==='gpx',zgoda:r.zdrowie?.odczucia,wglad:r.wgladTrenera},
         {el,lista,przycisk,api:zapiszOcene},()=>pokaz(wybor))
     }
     przycisk(panel,'Zamknij odcinki',()=>{panel.style.flexBasis='';panel.replaceChildren(otworz);requestAnimationFrame(()=>otworz.focus())})
