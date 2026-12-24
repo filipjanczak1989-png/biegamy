@@ -10,6 +10,9 @@ import {zawody} from './zawody.mjs'
 import {jadlospis} from './jadlospis.mjs'
 import {warsztat} from './warsztat.mjs'
 import {zespol} from './zespol-trenera.mjs'
+import {dziennikBolu} from './bol.mjs'
+import {porownywarka} from './porownywarka.mjs'
+import {profilSportowy} from './profil-sportowy.mjs'
 import {analiza} from './analiza.mjs'
 import {rozmowy} from './rozmowy.mjs'
 import {ustawieniaPowiadomien} from './ustawienia-powiadomien.mjs'
@@ -166,7 +169,8 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona,telefon=null}={})
     const dziennikRozmow=rozmowaTreningu(db,kalendarz,aktywnosci,()=>planOsoby)
     const planOsoby=planZawodnika(db,{terminy:kalendarz,rozmowy:()=>dziennikRozmow})
     const analizy=analiza(db,{plan:planOsoby,rozmowy:dziennikRozmow,starty:(...a)=>samemu.starty.widoczne(...a)})
-    const szkice=warsztat(db,{terminy:kalendarz,plan:planOsoby}),grupaTrenera=zespol(db,{terminy:kalendarz,plan:planOsoby,rozmowy:dziennikRozmow,trener:szkice.trener,kluczOsoby:szkice.kluczOsoby,sygnalyFormy:analizy.sygnalyOsoby,starty:(...a)=>samemu.starty.widoczne(...a)})
+    const bole=dziennikBolu(db)
+    const szkice=warsztat(db,{terminy:kalendarz,plan:planOsoby}),grupaTrenera=zespol(db,{terminy:kalendarz,plan:planOsoby,rozmowy:dziennikRozmow,trener:szkice.trener,kluczOsoby:szkice.kluczOsoby,sygnalyFormy:analizy.sygnalyOsoby,starty:(...a)=>samemu.starty.widoczne(...a),bol:bole.stanOsoby})
     const samemu=samodzielny(db,{terminy:kalendarz,plan:planOsoby,szkice,prognozy:analizy.prognozyOsoby,zmianaZawodow:w=>oZawodach.zmiana(w),dawneCele:celeBezDystansu(db)})
     const oZawodach=zawody(db,{terminy:kalendarz,plan:planOsoby,starty:samemu.starty,rekordy:analizy.rekordy})
     const importy=bramka(db,kalendarz,{dopuszczona})
@@ -184,6 +188,7 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona,telefon=null}={})
         const l=stronaSkrzynki(k.org,konto,autor,druga,p.odbiorcaOceny(s,konto)),w=l[0]
         return {nowe:l.slice(0,30).filter(x=>x.autor===druga&&!x.odczyt).length,ostatnia:w?{nr:w.nr,dzien:w.data,wlasna:w.autor===autor,tekst:(w.tresc??zdania[w.wartosc]).slice(0,80)}:null}
       }})
+    const porownania=porownywarka(db,{plan:planOsoby,znajomi:rozmowyOsob.znajomi,rekordy:analizy.rekordy}),oSobie=profilSportowy(db,{plan:planOsoby,rekordy:analizy.rekordy,starty:samemu.starty.widoczne})
     function wykonaj(p,s,typ,q){
       if(typ==='odcinek')return podcast(p,s,q)
       const k=p.kontekst(s)
@@ -458,6 +463,6 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona,telefon=null}={})
         return {zapisano:true,powtorzenie:!wynik.changes}
       }
     }
-    return {zegarek:zegarek&&(host=>zegarek({db,importy,terminy:kalendarz,...host})),dawne:host=>dawne({db,importy,aktywnosci,terminy:kalendarz,starty:samemu.starty,...host}),importy,wyniki,wykonaj,medale,koryguj,korekty,terminy:kalendarz,rozmowy:dziennikRozmow,plan:planOsoby,rozmowyOsob,ustawienia,telefon:naTelefon.aktywne,trener:{...szkice.polecenia,...grupaTrenera.polecenia,...analizy.polecenia,...samemu.polecenia,...oZawodach.polecenia,...rozmowyOsob.polecenia,...ustawienia.polecenia,...naTelefon.polecenia,...dziennikJedzenia(db,{dzien:dzienJedzenia}).polecenia,...jadlospis(db).polecenia},aktywnosci,sesje:historiaSerii(db,wpis,medal),zamknij(){grupaTrenera.zamknij();db.close()}}
+    return {zegarek:zegarek&&(host=>zegarek({db,importy,terminy:kalendarz,...host})),dawne:host=>dawne({db,importy,aktywnosci,terminy:kalendarz,starty:samemu.starty,...host}),importy,wyniki,wykonaj,medale,koryguj,korekty,terminy:kalendarz,rozmowy:dziennikRozmow,plan:planOsoby,rozmowyOsob,ustawienia,telefon:naTelefon.aktywne,trener:{...szkice.polecenia,...grupaTrenera.polecenia,...bole.polecenia,...porownania.polecenia,...oSobie.polecenia,...analizy.polecenia,...samemu.polecenia,...oZawodach.polecenia,...rozmowyOsob.polecenia,...ustawienia.polecenia,...naTelefon.polecenia,...dziennikJedzenia(db,{dzien:dzienJedzenia}).polecenia,...jadlospis(db).polecenia},aktywnosci,sesje:historiaSerii(db,wpis,medal),zamknij(){grupaTrenera.zamknij();db.close()}}
   }catch(e){db.close();throw e}
 }

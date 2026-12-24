@@ -6,7 +6,7 @@ export const SCHEMAT=2
 // Schemat 1 powstawał wyłącznie w laboratorium (do 22.12.2026). Czytamy go, ale już nie piszemy.
 const SCHEMATY=[1,SCHEMAT]
 export const ROLE=['zawodnik','trener','wlasciciel','pracownik','administrator','klub','operator']
-export const ZAKRESY=['plan','treningi','tetno','odczucia','zywienie','regeneracja','wizyty']
+export const ZAKRESY=['plan','treningi','tetno','odczucia','zywienie','regeneracja','bol','wizyty']
 // Zakresy, które istniały, gdy dane przechodziły ze starej aplikacji i z laboratorium. Migracje liczą na tej liście: skróty dawnych
 // rekordów i decyzje „wymaga potwierdzenia” nie mogą się zmienić dlatego, że One dostał później nowy zakres. Tej listy się nie rusza.
 export const ZAKRESY_MIGRACJI=Object.freeze(['plan','treningi','tetno','odczucia','zywienie','wizyty'])
@@ -21,7 +21,7 @@ export const ZAKRESY_MODERACJI=['zdjecia','wszystko']
 export const DOKUMENTY=['regulamin']
 // Rodzaje danych o zdrowiu. O każdy pytamy osobno i o każdym osoba decyduje sama, dla całego One, a nie dla organizacji. To nie jest zakres
 // dla trenera o tej samej nazwie: tu chodzi o to, czy One w ogóle przechowuje takie dane, a tam o to, czy zobaczy je trener.
-export const ZDROWIE=['tetno','odczucia','zywienie','regeneracja']
+export const ZDROWIE=['tetno','odczucia','zywienie','regeneracja','bol']
 // Zgody na przekazanie danych modelowi AI, osobno dla każdego celu. Ten sam mechanizm co przy danych o zdrowiu: decyduje wyłącznie osoba,
 // wersja to skrót tekstu, który widziała, cofnięcia są numerowane, a historia leży w dzienniku. Genesis zna same cele. Udzielić zgody da się
 // dopiero wtedy, gdy One ma zatwierdzony tekst dla danego celu (convergence/zgody-ai.mjs). Dziś nie ma żadnego.

@@ -46,8 +46,8 @@ async function swiatZgod(t,{zRegeneracja=false}={}){
 const pomiar={dzien:DZIS,wersja:0,sen:451,hrv:67,tetno:49}
 
 test('Genesis zna Regenerację jako rodzaj danych i jako zakres dla trenera, a migracje liczą na dawnej liście',()=>{
-  assert.deepEqual(ZDROWIE,['tetno','odczucia','zywienie','regeneracja'])
-  assert.ok(ZAKRESY.includes('regeneracja'))
+  assert.deepEqual(ZDROWIE,['tetno','odczucia','zywienie','regeneracja','bol'])
+  assert.ok(ZAKRESY.includes('regeneracja')&&ZAKRESY.includes('bol'))
   assert.deepEqual([...ZAKRESY_MIGRACJI],['plan','treningi','tetno','odczucia','zywienie','wizyty'],'lista migracji się nie zmienia')
   assert.ok(Object.isFrozen(ZAKRESY_MIGRACJI))
   assert.deepEqual(ZGODY_OSOBY,[...ZDROWIE,...ZGODY_AI])

@@ -61,7 +61,8 @@ export async function pomiar(n){
     await s.ok('zapiszReczny',{wersja:301,utc:Date.now()-3600000,metry:5000,czas:1500,potwierdzam:true},probny)
     await raz()
     for(const typ of ['porannyBrief','pulpit','rozmowy','warsztat'])await raz({},typ)
-    const nazwy=['pierwszy','drugi','strona2','poZapisie','brief','pulpit','rozmowy','warsztat']
+    await raz({},'noweBole');await raz({osoby:osoby(6)},'porownajOsoby')
+    const nazwy=['pierwszy','drugi','strona2','poZapisie','brief','pulpit','rozmowy','warsztat','bol','porownanie']
     return {osob:n,liczba:w.liczba,ostatni:w.osoby[0]?.ostatni,razem:w.razem,ms:Object.fromEntries(nazwy.map((x,i)=>[x,czasy[i][0]])),postoj:Object.fromEntries(nazwy.map((x,i)=>[x,czasy[i][1]])),bajty:JSON.stringify(w).length}
   }finally{for(const f of sprzatanie)await f()}
 }

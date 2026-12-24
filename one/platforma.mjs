@@ -581,6 +581,14 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       return {org:k.org,konto,id:d.id,dostep:true,...punkty(m,d,teraz)}
     })
   }
+  // Dla porównywarki, po sprawdzeniu decyzji obu stron. Wychodzi tylko dzień, dystans i czas biegu, bez nazw, tętna i źródeł.
+  function biegiDoPorownania(id,konto){
+    const s=sesje.get(id),{o}=dostep(s)
+    wymagaj(s.rola==='zawodnik')
+    const a=znajdz(poOsobie.get(o.id),konto),zakres=zakresy.get(o.id+'/'+konto)
+    wymagaj(zakres&&znajdz(poKoncie,konto).role.some(r=>r.org===o.id&&r.rola==='zawodnik'))
+    return obrazImportu(o,a,importy.stan(zakres),korekty(o.id,a.id),'porownaj',{}).wpisy.map(({dzien,metry,czas})=>({dzien,metry,czas}))
+  }
   // W laboratorium obowiązuje jedna zgoda. Przy zewnętrznej tożsamości brak zakresu oznacza odmowę.
   function zakresyRaportu(id,cel){
     const s=sesje.get(id)
@@ -1198,5 +1206,5 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     if(i>=0)konta.splice(i,1)
     poKoncie.delete(konto)
   }
-  return {podopieczni,sladDziennika,okresPlanu,zakresyRaportu,przedluz,zapomnij,przyjmij,wynikiPojedynku,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,celeTygodni,rozmowa}
+  return {podopieczni,sladDziennika,biegiDoPorownania,okresPlanu,zakresyRaportu,przedluz,zapomnij,przyjmij,wynikiPojedynku,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,celeTygodni,rozmowa}
 }

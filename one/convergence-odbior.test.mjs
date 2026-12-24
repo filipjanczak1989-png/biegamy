@@ -66,7 +66,7 @@ test('wspólny scenariusz odbiorowy · 20 kroków, organizacja syntetyczna i now
     trener=await zaloguj('tomasz',ORG,'trener')
     await s.ok('raportSerii',{cel:'ania'},trener)
     const z=(await s.ok('genesis',{typ:'zgody'},ania)).trenerzy[0].zakresy
-    assert.deepEqual(z,{plan:true,treningi:true,tetno:false,odczucia:false,zywienie:false,regeneracja:false,wizyty:false})
+    assert.deepEqual(z,{plan:true,treningi:true,tetno:false,odczucia:false,zywienie:false,regeneracja:false,bol:false,wizyty:false})
   })
   await krok(6,'Przygotowanie planu treningowego',async()=>{
     await s.ok('zlecBieg',zlecenie('ania','2026-12-23'),trener)
@@ -137,7 +137,7 @@ test('wspólny scenariusz odbiorowy · 20 kroków, organizacja syntetyczna i now
     assert.notEqual((await s.post('heritage',{...q,zgoda:false},ania)).s,200,'bez zgody nie ma publikacji')
     await s.her(ania,{...q,zgoda:true})
     wpis=(await s.her(ela,{typ:'stan'})).wpisy[0]
-    assert.equal(wpis.tresc,'Trening · '+METRY+' m')
+    assert.equal(wpis.tresc,'Trening · '+(METRY/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km')
   })
   await krok(13,'Komentarz znajomego',async()=>{
     // Druga zawodniczka przechodzi starszą drogę: próbny import One i decyzja o duplikacie.
@@ -181,7 +181,7 @@ test('wspólny scenariusz odbiorowy · 20 kroków, organizacja syntetyczna i now
     assert.equal(sport.biegi[0].metry,9500)
     assert.ok(!sport.spelnione.includes('dwucyfrowy'),'warunek bieżący przeliczony')
     assert.ok(sport.historia.some(h=>h.id==='dwucyfrowy'),'historia przyznania zostaje')
-    assert.equal((await s.her(ela,{typ:'stan'})).wpisy[0].tresc,'Trening · '+METRY+' m','korekta nie publikuje nowych danych')
+    assert.equal((await s.her(ela,{typ:'stan'})).wpisy[0].tresc,'Trening · '+(METRY/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km','korekta nie publikuje nowych danych')
   })
   await krok(16,'Cofnięcie zgody trenerowi',async()=>{
     trener=await zaloguj('tomasz',ORG,'trener')
@@ -194,7 +194,7 @@ test('wspólny scenariusz odbiorowy · 20 kroków, organizacja syntetyczna i now
     await s.ok('zlecBieg',{cel:'ania',data:jutro,typ:'Rytmy',metry:6000,id:null,wersja:2},trener)
     const plan=JSON.stringify((await s.ok('historiaSerii',{},ania)).biegi)
     assert.ok(plan.includes('8000')&&plan.includes('6000'),'zgoda na plan obowiązuje: zawodnik widzi stary i nowy bieg')
-    assert.deepEqual((await s.ok('genesis',{typ:'zgody'},ania)).trenerzy[0].zakresy,{plan:true,treningi:false,tetno:false,odczucia:false,zywienie:false,regeneracja:false,wizyty:false})
+    assert.deepEqual((await s.ok('genesis',{typ:'zgody'},ania)).trenerzy[0].zakresy,{plan:true,treningi:false,tetno:false,odczucia:false,zywienie:false,regeneracja:false,bol:false,wizyty:false})
     assert.deepEqual((await s.ok('genesis',{typ:'podopieczni'},trener)).map(p=>[p.zawodnik,p.zakresy]),[['ania',['plan']]])
   })
   await krok(17,'Cofnięcie publikacji',async()=>{

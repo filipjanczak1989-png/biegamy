@@ -75,6 +75,9 @@ export const MAPA={
     urzadzenia_push:{kolumny:'org,konto,id,skrot,adres,p256dh,auth,od,bledy',usun:'konto=:k',
       kopia:{etykieta:'Telefony z powiadomieniami',gdzie:'konto=:k',wiersz:r=>({od:r.od,serwer_przegladarki:new URL(r.adres).hostname})}},
     regeneracja:{kolumny:'org,konto,dzien,wersja,sen,hrv,tetno,zapisano',usun:'konto=:k',kopia:zwykla('Sen, HRV i tętno spoczynkowe','konto=:k')},
+    zgody_porownan:{kolumny:'org,konto,wersja,kategorie,zapisano',usun:'konto=:k',kopia:zwykla('Co pokazujesz znajomym w porównywarce','konto=:k',{json:['kategorie']})},
+    profile_sportowe:{kolumny:'org,konto,wersja,dane,zapisano',usun:'konto=:k',kopia:zwykla('Profil sportowy','konto=:k',{json:['dane']})},
+    zgloszenia_bolu:{kolumny:'org,konto,id,wersja,dzien,miejsce,strona,nasilenie,wplyw,opis,stan,koniec,dla,odczyt,zapisano',usun:'konto=:k',zostaje:{dla:PLAN},kopia:zwykla('Zgłoszenia bólu i dyskomfortu','konto=:k',{pomin:['dla']})},
     kopie_planow:{kolumny:'nr,org,trener,zrodlo,parametry,cofnieto',usun:'trener=:k OR zrodlo=:k',zostaje:{parametry:'Lista odbiorców cudzej operacji trenera, same numery kont i wersji'},
       kopia:{etykieta:'Kopiowanie planów wykonane jako trener',gdzie:'trener=:k',wiersz:(r,m)=>({nr:r.nr,zrodlo:m(r.zrodlo,'zawodnik'),odbiorcow:j(r.parametry).doKogo.length,cofnieto:!!r.cofnieto})}},
     pomiary_biegu:{kolumny:'org,konto,trener,plan,nr,etap,raz,metry,sekundy,czas',usun:'konto=:k',zostaje:{trener:PLAN},kopia:zwykla('Pomiary biegów','konto=:k',{trener:['trener']})},
@@ -204,6 +207,7 @@ export const DANE_O_ZDROWIU={
   ...Object.fromEntries(ZGODY_AI.map(k=>[k,{}])),
   // Gotowe na dzień, w którym Genesis dostanie tę kategorię. Dziś w Becie tych danych nie da się zapisać.
   regeneracja:{klub:[{tabela:'regeneracja',gdzie:'konto=:k'}]},
+  bol:{klub:[{tabela:'zgloszenia_bolu',gdzie:'konto=:k'}]},
   tetno:{klub:[{tabela:'partie_fit',gdzie:"konto=:k AND EXISTS(SELECT 1 FROM json_each(dane,'$[1]') WHERE json_extract(value,'$[4]') IS NOT NULL)",popraw:bezTetnaWPliku}]},
   odczucia:{klub:[
     // Odpowiedź na samo udostępnienie okrążeń, bez oceny, nie dotyczy samopoczucia. Zostaje.

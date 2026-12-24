@@ -202,8 +202,9 @@ async function odczyt(){
   // Zakres, którego poprzedni kod nie znał, pojawia się wyłączony: aktualizacja niczego nikomu nie udziela.
   for(const [id,o] of Object.entries(po.osoby))for(const [i,z] of o.zgody.entries()){
     const znane=przed.osoby[id].zgody[i].zakresy
-    assert.deepEqual(Object.entries(z.zakresy).filter(([n])=>!Object.hasOwn(znane,n)),[['regeneracja',false]])
+    assert.deepEqual(Object.entries(z.zakresy).filter(([n])=>!Object.hasOwn(znane,n)),[['regeneracja',false],['bol',false]])
     delete z.zakresy.regeneracja
+    delete z.zakresy.bol
   }
   assert.deepEqual(po,{...przed,osoby:{...przed.osoby,ania:ania0,iga}})
   assert.deepEqual(JSON.parse(JSON.stringify(s.g.stan())),genesis)

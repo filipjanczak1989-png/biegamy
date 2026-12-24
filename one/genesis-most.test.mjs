@@ -80,7 +80,7 @@ test('straż sesji: zakresy zgody Genesis obowiązują w operacjach trenera One'
   assert.throws(()=>s.wykonaj(nowa,'raportSerii',{cel:'f1'}),kod(403))
   assert.throws(()=>s.wykonaj(nowa,'raportSerii',{}),kod(403))
   assert.throws(()=>s.wykonaj(nowa,'raportSerii',null),kod(403))
-  assert.deepEqual(Object.keys(OPERACJE).filter(t=>!['plan','treningi'].includes(OPERACJE[t])).map(t=>[t,OPERACJE[t]]),[['zywienie','zywienie']],'dieta ma własny zakres')
+  assert.deepEqual(Object.keys(OPERACJE).filter(t=>!['plan','treningi'].includes(OPERACJE[t])).map(t=>[t,OPERACJE[t]]),[['zywienie','zywienie'],['bol','bol'],['odczytBolu','bol']],'dieta i ból mają własne zakresy')
   assert.equal(decyzjaTrenera(g,{konto:'demo',org:'bm',rola:'trener'},'nieznanaOperacja','b2').ok,false,'operacja spoza mapy wymaga obu zakresów')
   g.udzielZgody('b2',{org:'bm',odbiorca:'demo',zakresy:['plan'],tekst:'zgoda-v2'})
   assert.equal(decyzjaTrenera(g,{konto:'demo',org:'bm',rola:'trener'},'nieznanaOperacja','b2').ok,true)

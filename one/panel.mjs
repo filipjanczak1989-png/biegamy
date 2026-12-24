@@ -107,6 +107,12 @@ const znaki={
   Profil:'M4 21a8 7 0 0 1 16 0M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0',
   Cele:'M21 12a9 9 0 1 1-9-9m4 9a4 4 0 1 1-4-4m0 4L22 2',
   Wyzwania:'M3 21V3l17 5-17 6',
+  'Plan i wykonanie':'M4 5h16v16H4ZM8 3v4m8-4v4M8 14l3 3 5-6',
+  'Forma i analiza':'M3 19V9m6 10V4m6 15v-7m6 7V6',
+  'Dziennik żywieniowy':'M4 3v6q3 6 6 0V3M7 3v18m12 0V3q-6 4-5 11h5',
+  'Ból i dyskomfort':'M12 3v10m0 5v.5M3 21h18L12 3Z',
+  'Profil sportowy':'M4 21a8 7 0 0 1 16 0M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0',
+  Porównywarka:'M4 20V10h5v10m6 0V4h5v16M2 20h20',
   Pojedynki:'M3 4l17 16M4 20 21 3M3 9V3h6m6 0h6v6',
   Starty:'M2 20 12 3l10 17ZM7 12l5 3 5-3',
   'Moje wizyty':'M4 4h16v16H4ZM8 12l3 3 5-6',
@@ -122,6 +128,20 @@ function znak(b){
   svg.setAttribute('aria-hidden','true')
   svg.append(path)
   b.prepend(svg)
+}
+// Menu w stałych grupach. Nazwa spoza listy (na przykład nowa wizyta albo seria mobilności) trafia na początek, do spraw na dziś.
+const GRUPY_MENU=[['Na dziś',['Mój dzień']],['Plan i trening',['Kalendarz','Plan i wykonanie','Dziennik treningów','Generator planu','Starty','Historia']],['Wyniki',['Forma i analiza','Profil sportowy','Porównywarka','Cele','Wyzwania','Odznaki']],
+  ['Zdrowie i jedzenie',['Jedzenie','Dziennik żywieniowy','Ból i dyskomfort']],['Ludzie',['Wiadomości','Powiadomienia','Społeczność','Pojedynki','Miasto Dobra','Profil']]]
+function grupujMenu(menu){
+  const wszystkie=[...menu.children],znane=GRUPY_MENU.flatMap(g=>g[1])
+  menu.replaceChildren()
+  for(const [i,[nazwa,typy]] of GRUPY_MENU.entries()){
+    const l=typy.flatMap(t=>wszystkie.filter(b=>b.textContent===t))
+    if(!i)l.push(...wszystkie.filter(b=>!znane.includes(b.textContent)))
+    if(!l.length)continue
+    el(menu,'small',nazwa,'sig-grupa')
+    menu.append(...l)
+  }
 }
 async function sciezki(a,datowane){
   const stan=await api('seria')
@@ -148,7 +168,7 @@ async function sciezki(a,datowane){
   if(!lokalny)for(const typ of ['Mój dzień','Historia','Jedzenie','Odznaki','Miasto Dobra','Społeczność']){
     przycisk(menu,typ,()=>sekcja(typ))
   }
-  if(!lokalny&&document.documentElement.hasAttribute('data-heritage'))for(const t of ['Plan i wykonanie','Dziennik treningów','Forma i analiza','Dziennik żywieniowy','Profil','Cele','Wyzwania','Pojedynki','Starty'])przycisk(menu,t,()=>sekcja(t))
+  if(!lokalny&&document.documentElement.hasAttribute('data-heritage'))for(const t of ['Plan i wykonanie','Dziennik treningów','Forma i analiza','Dziennik żywieniowy','Ból i dyskomfort','Profil sportowy','Porównywarka','Profil','Cele','Wyzwania','Pojedynki','Starty'])przycisk(menu,t,()=>sekcja(t))
   if(!lokalny&&a.studio)przycisk(menu,'Moje wizyty',()=>sekcja('Moje wizyty'))
   if(!lokalny&&(a.zgoda||beta)){
     const info=await api('powiadomienia').catch(e=>{
@@ -185,7 +205,10 @@ async function sciezki(a,datowane){
     const akcja=n===16?'Podsumowanie':n?'Wznów':'Ćwicz'
     przycisk(menu,akcja+' · '+dzien+' · '+n+'/16',()=>pokazModul(t,a,stan,i),'glowny')
   }
-  if(!lokalny)for(const b of menu.children)znak(b)
+  if(!lokalny){
+    for(const b of menu.children)znak(b)
+    grupujMenu(menu)
+  }
   if(!lokalny)(await import('./laboratorium.mjs')).laboratorium(root,{el,przycisk},['Czesław Next','World'],t=>pokazModul(t,a,stan))
   if(lokalny){
     el(root,'p','Potwierdzenia zostają na tym urządzeniu. Zmiana tygodnia rozpoczyna nową serię.','sub')
@@ -242,7 +265,7 @@ async function api(typ,q){
   if(!r.ok)throw Object.assign(Error(String(r.status)),r.status===409?await r.json().catch(()=>({})):{})
   const dane=await r.json()
   // Podczas pobierania danych inna karta mogła wycofać zgodę.
-  if(['rozmowy','rozmowa','zdjecieRozmowy','zgloszoneWiadomosci','ustawieniaPowiadomien','telefon','mojePlany','podgladPlanu','mojeStarty','kalendarzZawodow','planPosilkow','listaZakupow','statystykiStartow','porownajStarty','zywienie','analiza','raportOkresu','regeneracja','warsztat','podgladWdrozenia','wdrozenia','panelTrenera','porannyBrief','notatkiTrenera','blokiPlanu','treningi','tydzienPlanu','raportTreningow','podgladFit','rozstrzygnijFit','porownaj','medale','seria','wpisyGrupy','probaAkcji','wyzwania','dzien','heritage','rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','generator','etykietaPorcji','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
+  if(['rozmowy','rozmowa','zdjecieRozmowy','zgloszoneWiadomosci','ustawieniaPowiadomien','telefon','mojePlany','podgladPlanu','mojeStarty','kalendarzZawodow','planPosilkow','listaZakupow','statystykiStartow','porownajStarty','zywienie','analiza','raportOkresu','regeneracja','warsztat','podgladWdrozenia','wdrozenia','panelTrenera','porannyBrief','bol','noweBole','profilSportowy','porownanie','porownajOsoby','notatkiTrenera','blokiPlanu','treningi','tydzienPlanu','raportTreningow','podgladFit','rozstrzygnijFit','porownaj','medale','seria','wpisyGrupy','probaAkcji','wyzwania','dzien','heritage','rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','generator','etykietaPorcji','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
     const aktualny=()=>start.sesja===sesja&&start.generacja===generacja&&start.rewizja===rewizja
     if(!aktualny())throw Error('409')
     const k=await api('kontekst')
@@ -375,8 +398,9 @@ function miara(p,opis,w){
   el(d,'span',opis)
   el(d,'strong',w)
 }
-const km=m=>(m/1000).toLocaleString('pl-PL')+' km'
-const tempo=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' /km'
+const km=m=>(m/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km'
+const czas=s=>s>=3600?Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'):Math.floor(s/60)+':'+String(s%60).padStart(2,'0')
+const tempo=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' min/km'
 function karta(a){
   const cel=celTygodnia(a)
   if(!cel){
@@ -502,12 +526,16 @@ async function trener(){
     przycisk(praca,'Poranny przegląd',()=>sekcja('Poranny przegląd'),'glowny')
     przycisk(praca,'Zespół',()=>sekcja('Zespół'))
     przycisk(praca,'Warsztat planów',()=>sekcja('Warsztat planów'))
+    przycisk(praca,'Porównanie zawodników',()=>sekcja('Porównanie zawodników'))
     if(beta){
       const {nowe}=await api('rozmowy',{})
       przycisk(praca,'Rozmowy',()=>sekcja('Rozmowy'))
       przycisk(praca,'Zawody',()=>sekcja('Zawody'))
       if(nowe)el(root,'p','Nowe wiadomości od podopiecznych · '+nowe,'uwaga')
     }
+    // Bez zakresu „Ból i dyskomfort” od choćby jednej osoby tego przycisku nie ma.
+    const zgloszenia=await api('noweBole',{})
+    if(zgloszenia.osoby.length)przycisk(praca,'Zgłoszenia bólu'+(zgloszenia.nowe?' · '+zgloszenia.nowe:''),()=>sekcja('Zgłoszenia bólu'),zgloszenia.nowe?'glowny':'')
     const skrot=el(root,'p','','uwaga')
     skrot.dataset.przeglad='skrót'
     // Przegląd jest dodatkiem do planowania. Gdy się nie wczyta, ekran działa dalej, a odmowa dostępu zamyka go jak każda inna.
@@ -554,6 +582,8 @@ async function trener(){
   if(raport&&a.zakresy?.plan!==false&&document.documentElement.hasAttribute('data-heritage'))przycisk(root,'Notatki i bloki',()=>sekcja('Notatki i bloki',a.id))
   if(raport&&beta&&a.zakresy?.plan!==false&&a.zakresy?.treningi!==false)przycisk(root,'Starty zawodnika',()=>sekcja('Starty zawodnika',a.id))
   if(raport&&a.zakresy?.zywienie===true&&document.documentElement.hasAttribute('data-heritage'))przycisk(root,'Dieta zawodnika',()=>sekcja('Dieta zawodnika',a.id))
+  if(raport&&a.zakresy?.bol===true&&a.zakresy?.treningi!==false&&document.documentElement.hasAttribute('data-heritage'))przycisk(root,'Ból i dyskomfort',()=>sekcja('Ból i dyskomfort',a.id))
+  if(raport&&a.zakresy?.plan!==false&&a.zakresy?.treningi!==false&&document.documentElement.hasAttribute('data-heritage'))przycisk(root,'Profil sportowy',()=>sekcja('Profil sportowy',a.id))
   if(raport&&a.zakresy?.plan!==false&&document.documentElement.hasAttribute('data-heritage'))przycisk(root,'Forma i analiza',()=>sekcja('Forma i analiza',a.id))
   if(raport&&document.documentElement.hasAttribute('data-heritage'))przycisk(root,'Dziennik treningów',()=>sekcja('Dziennik treningów',a.id))
   if(raport)przycisk(root,'Raport sezonu',()=>sekcja('Raport sezonu',a.id))
@@ -913,7 +943,7 @@ function podsumowanieBiegu(kontener,{cel,wpisy,raport,para}){
     return
   }
   el(opis,'p','Dystans · '+km(raport.metry)+'   /   Tempo w ruchu · '+(raport.tempo===null?'brak danych':tempo(Math.round(raport.tempo))))
-  for(const w of wpisy)if(w.nazwa)el(opis,'p',w.nazwa+' · '+w.czas+' s łącznie · '+(w.ruch===null?'brak czasu ruchu':w.ruch+' s ruchu'))
+  for(const w of wpisy)if(w.nazwa)el(opis,'p',w.nazwa+' · '+czas(w.czas)+' łącznie · '+(w.ruch===null?'brak czasu ruchu':czas(w.ruch)+' ruchu'))
   if(wynik&&wpisy.some(w=>!w.wersja))el(opis,'p','Wkład do celu w tygodniu importu · '+wynik.procent+'% z '+km(cel))
 }
 // Prawdziwy dziennik rośnie z każdym biegiem: najnowsze na górze, po dziesięć, z datą. Próbki mają stały układ.
@@ -925,7 +955,7 @@ function edytujImport(d,{historia,wersja},od=0){
     const blok=el(d,'details')
     if(w.dostawca==='fit'){
       el(blok,'summary','FIT · '+w.dzien+' · '+(stan.aktywny?km(stan.metry):'wycofano'))
-      for(const z of w.wersje)el(blok,'p',z.wersja+'. '+z.typ+' · '+km(z.metry)+' · '+z.czas+' s · plan '+z.bieg+' · wersja '+z.plan)
+      for(const z of w.wersje)el(blok,'p',z.wersja+'. '+z.typ+' · '+km(z.metry)+' · '+czas(z.czas)+' · plan '+z.bieg+' · wersja '+z.plan)
       el(blok,'p','Korektę lub wycofanie przypisania wykonasz w historii, w odcinkach biegu.')
       continue
     }
@@ -936,7 +966,7 @@ function edytujImport(d,{historia,wersja},od=0){
       const przypisanie=z.przypisanie?'Przypisanie do biegu nr '+z.przypisanie.id+' · wersja '+z.przypisanie.wersja:'Odłączenie od planu'
       const opis={przypisanie,import:'Import',wycofaj:'Wycofanie',przywroc:'Przywrócenie',dystans:'Korekta',opis:'Nazwa i czas'}
       el(blok,'p',z.wersja+'. '+opis[z.typ]+' · '+km(z.metry)+(z.nazwa?' · '+z.nazwa:'')+
-        ' · '+z.czas+' s łącznie · '+(z.ruch===null?'brak czasu ruchu':z.ruch+' s ruchu'))
+        ' · '+czas(z.czas)+' łącznie · '+(z.ruch===null?'brak czasu ruchu':czas(z.ruch)+' ruchu'))
     }
     const wiersz=el(blok,'div','','wiersz')
     const popraw=(operacja,dane={})=>zmien('koryguj',{wersja,id:w.id,dostawca:w.dostawca,operacja,...dane},beta?'Zaktualizowano dziennik.':'Zaktualizowano raport i ocenę odznak próbnych.')
@@ -1020,20 +1050,20 @@ function wpisReczny(d,wersja){
   przycisk(r,'Sprawdź bieg',()=>{
     decyzja.replaceChildren()
     if(![data,godzina,dystans,min,sek].every(x=>x.reportValidity()))return 'Uzupełnij dane biegu.'
-    const czas=min.valueAsNumber*60+sek.valueAsNumber,metry=Math.round(dystans.valueAsNumber*1000)
+    const czasBiegu=min.valueAsNumber*60+sek.valueAsNumber,metry=Math.round(dystans.valueAsNumber*1000)
     const start=data.value+' '+godzina.value
     const lokalnie=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})
     const chwile=['+02:00','+01:00'].map(z=>Date.parse(data.value+'T'+godzina.value+z)).filter(t=>lokalnie.format(t)===start)
     if(!chwile.length)return 'Ta godzina nie istnieje w Polsce w dniu zmiany czasu.'
-    if(!czas||czas>172800)return 'Podaj czas od jednej sekundy do 48 godzin.'
-    el(decyzja,'p',start+' · '+km(metry)+' · '+min.value+' min '+sek.value+' s · '+tempo(Math.round(czas*1000/metry)))
+    if(!czasBiegu||czasBiegu>172800)return 'Podaj czas od jednej sekundy do 48 godzin.'
+    el(decyzja,'p',start+' · '+km(metry)+' · '+czas(czasBiegu)+' · '+tempo(Math.round(czasBiegu*1000/metry)))
     if(chwile.length===2)el(decyzja,'p','Godzina występuje dwa razy. Wybierz właściwy czas startu.')
     for(const utc of chwile){
       const etykieta=chwile.length===1?'Zapisz bieg ręczny':'Zapisz · czas '+(utc===chwile[0]?'letni':'zimowy')
       const zapisz=async osobny=>{
-        if(utc+czas*1000>Date.now())return 'Nie można zapisać biegu, który jeszcze się nie zakończył.'
+        if(utc+czasBiegu*1000>Date.now())return 'Nie można zapisać biegu, który jeszcze się nie zakończył.'
         try{
-          const w=await api('zapiszReczny',{utc,metry,czas,wersja,potwierdzam:true,...(osobny?{osobny}:{})})
+          const w=await api('zapiszReczny',{utc,metry,czas:czasBiegu,wersja,potwierdzam:true,...(osobny?{osobny}:{})})
           await pokaz()
           return w.powtorzenie?'Ten bieg jest już w dzienniku.':'Zapisano ręczny wpis biegu.'
         }catch(e){
@@ -1089,11 +1119,11 @@ async function importy(){
     const r=el(d,'div','','linia')
     const godzina=new Date(w.utc).toLocaleTimeString('pl-PL',{timeZone:w.strefa})
     el(r,'b',w.dostawca==='telefon'?'Telefon':'Zegarek')
-    el(r,'span',godzina+' · '+Math.floor(w.czas/60)+' min '+w.czas%60+' s')
+    el(r,'span',godzina+' · '+czas(w.czas))
     el(r,'span','Z importu · '+km(w.metry))
     if(w.stan.metry!==w.metry)el(r,'strong','Po korekcie · '+km(w.stan.metry))
     if(w.stan.nazwa)el(r,'span',w.stan.nazwa)
-    if(w.stan.czas!==w.czas||w.stan.ruch!==w.ruch)el(r,'span','Po korekcie czasu · '+w.stan.czas+' s łącznie · '+(w.stan.ruch===null?'brak czasu ruchu':w.stan.ruch+' s ruchu'))
+    if(w.stan.czas!==w.czas||w.stan.ruch!==w.ruch)el(r,'span','Po korekcie czasu · '+czas(w.stan.czas)+' łącznie · '+(w.stan.ruch===null?'brak czasu ruchu':czas(w.stan.ruch)+' ruchu'))
     if(!w.stan.aktywny)el(r,'strong','Wycofano z raportu. Dystans nie będzie doliczony.')
 
   }

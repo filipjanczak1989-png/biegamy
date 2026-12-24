@@ -159,6 +159,8 @@ function tylkoWOne(czytaj,org,osoba){
     startyZawodnika:wiersze('starty_zawodnika',`SELECT konto FROM starty_zawodnika s WHERE org=? AND NOT(wersja=1 AND EXISTS(SELECT 1 FROM dawne d
       WHERE d.org=s.org AND d.konto=s.konto AND d.rodzaj IN ('zapis','cel') AND d.stan='start' AND json_extract(d.dane,'$.start.id')=s.id))`),
     wpisyZywienia:wiersze('zdarzenia',"SELECT konto FROM zdarzenia WHERE org=? AND rodzaj IN ('posilek','porcja')"),
+    profileSportowe:wiersze('profile_sportowe','SELECT konto FROM profile_sportowe WHERE org=?'),
+    zgloszeniaBolu:wiersze('zgloszenia_bolu','SELECT DISTINCT konto,id FROM zgloszenia_bolu WHERE org=?'),
     zaplanowanePosilki:wiersze('jadlospis','SELECT konto FROM jadlospis WHERE org=?')}
 }
 
