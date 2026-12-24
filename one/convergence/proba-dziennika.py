@@ -282,6 +282,9 @@ def plan_i_wykonanie(tr, a):
     expect(raport).to_contain_text('Tydzień po tygodniu')
     foto(a, 'raport-zawodnik')
     klik(tr, 'Wróć do planowania')
+    # Start trenera nie pokazuje pustego dnia tam, gdzie zawodnik już coś zaplanował.
+    expect(tr.locator('.tydzien > div').nth(dzis.weekday())).to_contain_text('Pływanie · 30 min')
+    expect(tr.locator('.tydzien > div').nth(dzis.weekday())).to_contain_text('Dopisany przez zawodnika')
     klik(tr, 'Plan i wykonanie')
     expect(dzien(tr, dzis).locator('[data-jednostka]').filter(has_text='Rower · 60 min')).to_contain_text('Własny trening zawodnika · Wykonany')
     for nazwa in ('Przesuń trening', 'Zapisz wykonanie', 'Dodaj do planu', 'Usuń z planu'):

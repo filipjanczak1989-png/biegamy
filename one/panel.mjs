@@ -601,15 +601,18 @@ async function trener(){
 // Przy prawdziwych kontach trener ma jeden plan. Ten ekran tylko go pokazuje, a zmiany wprowadza się w kalendarzu.
 async function tydzienKalendarza(a,dni,od){
   const {plan,wersja}=(await api('historiaBiegow',{cel:a.id,kalendarz:true})).biegi
+  // Dzień, w którym zawodnik zaplanował coś sam, nie może wyglądać na pusty. Bez zgody na plan i treningi trener tego nie dostaje.
+  const wlasne=await api('tydzienPlanu',{cel:a.id,od}).then(t=>t.jednostki.filter(j=>j.autor==='zawodnik'),e=>{if(e.message!=='403')throw e;return []})
   const wpisy=dni.map((_,i)=>{
     const data=new Date(Date.parse(od)+i*86400000).toISOString().slice(0,10)
-    return plan.filter(w=>w.data===data)
+    return [...plan.filter(w=>w.data===data),...wlasne.filter(w=>w.data===data).map(w=>({...w,opis:['Dopisany przez zawodnika',w.opis].filter(Boolean).join(' · ')}))]
   })
   const h=el(root,'div','','wiersz')
   el(h,'h2','Plan tygodnia')
   el(h,'span','Od '+od+' · wersja '+wersja)
   tydzien(a,dni,null,null,wpisy)
-  el(root,'p',wpisy.some(d=>d.length)?'To ten sam plan, który widzi zawodnik. Zmienisz go w kalendarzu treningowym.':
+  el(root,'p',wlasne.length?'Plan od Ciebie i treningi, które zawodnik dopisał sobie sam. Swój plan zmienisz w kalendarzu treningowym.':
+    wpisy.some(d=>d.length)?'Zawodnik widzi ten plan w swoim tygodniu. Zmienisz go w kalendarzu treningowym.':
     'Ten tydzień jest pusty. Zaplanuj go w kalendarzu treningowym, a zawodnik zobaczy to samo.','sub')
 }
 // Moderatorem jest osoba wyznaczona, w dowolnej roli. Bez wyznaczenia przycisku nie ma nikt.

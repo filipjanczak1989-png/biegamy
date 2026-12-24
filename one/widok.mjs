@@ -1091,7 +1091,8 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     const wolny=i=>biegowy[i].some(w=>w.typ==='Dzień wolny')
     const opisBiegu=w=>[w.typ,w.typ==='Dzień wolny'?null:w.minuty?w.minuty+' min':celBiegu(w.metry,czasPlanu(w)).replace(' km','\u00a0km'),w.opis].filter(Boolean).join(' · ')
     if(biegowy[indeks].length){
-      el(lewa,'p','Dziś w kalendarzu trenera')
+      const moje=biegowy[indeks].filter(w=>w.wlasny).length
+      el(lewa,'p',!moje?'Dziś w kalendarzu trenera':moje===biegowy[indeks].length?'Dziś w Twoim planie':'Dziś w planie')
       for(const w of biegowy[indeks]){
         el(lewa,'h2',opisBiegu(w))
         if(w.odcinki)el(lewa,'p',rozpisz(w.odcinki).opis)
