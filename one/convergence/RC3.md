@@ -63,7 +63,7 @@ W złożeniu Feature Parity II z wyborem biegu konfliktów nie było. World 2.0 
 | `styl.css`, `tydzien.css`, `centrum.css` | style obu stron. Pola ręcznego wpisu mieszczą się w telefonie 390 px |
 | `wersje.json` | sumy plików World policzone od nowa, doszedł `world/portret.mjs` |
 
-Na styku wyszło sześć rzeczy, których żadna dostawa sama nie widziała. Wszystkie są poprawione, a testy są w `wspolne-one.test.mjs` i `migracja-powrot.test.mjs`:
+Na styku wyszło siedem rzeczy, których żadna dostawa sama nie widziała. Wszystkie są poprawione, a testy są w `wspolne-one.test.mjs`, `wspolne-granice.test.mjs` i `migracja-powrot.test.mjs`:
 
 | Co było źle | Skutek dla ludzi |
 |---|---|
@@ -71,6 +71,7 @@ Na styku wyszło sześć rzeczy, których żadna dostawa sama nie widziała. Wsz
 | odpowiedź trenera znikała zawodnikowi razem z wycofanym treningiem | słowa trenera przepadały po uznaniu biegu za powtórzenie |
 | raport powrotu do starej aplikacji milczał o tym, co zna tylko One | dyrektor nie wiedziałby, że aktywności, decyzje, rozmowy i notatki trenera zostają w One |
 | cofnięcie albo zastąpienie całego planu odwoływało też treningi, które zawodnik już zrobił | zrobiony trening tracił swój plan, a trener widział dzień bez wykonania |
+| polecenie trenera z nieaktualnej strony zapisywało się, a dopiero potem dostawało odmowę | ekran pisał „nic nie zapisano”, a plan był już u zawodnika |
 | start trenera pokazywał jako puste dni, które zawodnik zaplanował sam | trener dokładał trening tam, gdzie zawodnik już coś miał |
 | polecenia trenera z etapu 2 omijały spis, z którego korzystają próby prywatności | nowe polecenie mogło oddać dane o zdrowiu, a testy byłyby zielone |
 

@@ -185,7 +185,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       if(req.url==='/v1/foto'&&(typ!=='heritage'||q?.typ!=='dodajFoto'))return res.writeHead(400).end('{}')
       if(typ==='obserwuj')return obserwuj(sesja,rewizja,res,karta)
       // Wysłany przed cofnięciem dostęp nie odżywa po kolejnej zgodzie.
-      if(['zapiszAktywnosc','przyjmijZZegarka','wycofajAktywnosc','rodzajBiegu','treningi','ocenaTreningu','odpowiedzTreningu','odczytTreningu','zapiszReczny','zapiszGpx','czekaj','nieCzekaj','rejestrFit','importFit','sygnaly','otworzUwage','uwagaBiegu','ocenaBiegu','pomiar','pomiary','odcinek','treningWizyty','grupaBiegow','kopiujBiegi','cofnijKopie','historiaBiegow','odczytBiegow','decyzjaBiegu','zlecBieg','zapiszMnie','wypiszMnie','ocenaSerii','sezon','raportSerii','raportBiegu','koryguj','heritage','podgladFit','rozstrzygnijFit','decyzjePlanu','historiaSerii','komentuj','wiadomosc','przeczytano','skrzynka','powiadomienia'].includes(typ)||(typ==='zgoda'&&q.tak===true)){
+      if(uslugi.trener&&Object.hasOwn(uslugi.trener,typ)||['tydzienPlanu','wlasnyTrening','decyzjaWlasna','przesunTrening','wykonanieTreningu','raportTreningow','zapiszAktywnosc','przyjmijZZegarka','wycofajAktywnosc','rodzajBiegu','treningi','ocenaTreningu','odpowiedzTreningu','odczytTreningu','zapiszReczny','zapiszGpx','czekaj','nieCzekaj','rejestrFit','importFit','sygnaly','otworzUwage','uwagaBiegu','ocenaBiegu','pomiar','pomiary','odcinek','treningWizyty','grupaBiegow','kopiujBiegi','cofnijKopie','historiaBiegow','odczytBiegow','decyzjaBiegu','zlecBieg','zapiszMnie','wypiszMnie','ocenaSerii','sezon','raportSerii','raportBiegu','koryguj','heritage','podgladFit','rozstrzygnijFit','decyzjePlanu','historiaSerii','komentuj','wiadomosc','przeczytano','skrzynka','powiadomienia'].includes(typ)||(typ==='zgoda'&&q.tak===true)){
         if(p.kontekst(sesja).rewizja!==rewizja)return res.writeHead(409).end('{}')
       }
       let wynik
@@ -283,7 +283,6 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       else if(uslugi.trener&&Object.hasOwn(uslugi.trener,typ)){
         if(!tozsamosc)return res.writeHead(403).end('{}')
         wynik=uslugi.trener[typ](p,sesja,q)
-        if(p.kontekst(sesja).rewizja!==rewizja)return res.writeHead(409).end('{}')
       }
       else if(['tydzienPlanu','wlasnyTrening','decyzjaWlasna','przesunTrening','wykonanieTreningu','raportTreningow'].includes(typ)){
         if(!tozsamosc)return res.writeHead(403).end('{}')

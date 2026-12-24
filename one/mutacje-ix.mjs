@@ -104,7 +104,7 @@ const grupy=[
     ['w.data<od||w.data>doDnia','w.data>doDnia'],
     ['znane.has(w.id)||',''],
     ['wykonano/razem','wykonano/plan'],
-    ['powiazane?wykonano:null','wykonano'],
+    ['zDystansem?wykonano:null','wykonano'],
     ['metry<0','metry<=0']
   ]],
   ['zywienie.test.mjs','posilki.mjs',[
@@ -195,8 +195,8 @@ const grupy=[
   ]],
   ['world/test.mjs','world/gra.mjs',[
     ['gl.clientWaitSync(znacznik,0,0)','gl.clientWaitSync(znacznik,0,1)'],
-    ['dt>.5','dt>=.5'],
-    ['dt>.5','dt>1'],
+    ['dt<0||dt>.5','dt<0||dt>=.5'],
+    ['dt<0||dt>.5','dt<0||dt>1'],
     ['if(meta)dt=(petla-s.m)/s.v','']
   ]]
 ]

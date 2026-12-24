@@ -214,6 +214,9 @@ test('zmieniony tekst zgody: nic nowego nie wpada i trener przestaje widzieć, a
   let ania=await x.wejdz('ania')
   await x.bieg('ania',ania,START)
   await s.ok('ocenaBiegu',{plan:1,nr:13,wersja:0,feel:'great',comment:'Lekko',dlaTrenera:true},ania)
+  // Ta sama zasada obejmuje rozmowę pod każdym innym treningiem.
+  await s.ok('zapiszReczny',{utc:utc('2026-12-19T07:00:00Z'),metry:5000,czas:1500,wersja:(await s.ok('porownaj',{},ania)).wersja,potwierdzam:true},ania)
+  await s.ok('ocenaTreningu',{dostawca:'reczny',id:(await s.ok('treningi',{},ania)).wpisy.find(w=>w.dostawca==='reczny').id,feel:'good',comment:'Rozbieganie',wersja:0,dlaTrenera:true},ania)
   await s.ok('genesis',{typ:'udziel',odbiorca:'piotr',zakresy:['tetno'],klucz:'t'},ania)
   await x.trener('szkic',{cel:'ania',z:'ania',dzien:2,trening:'Mobilność',wersja:1,wersjaZ:1})
   await x.trener('zatwierdz',{cel:'ania',wersja:2})
@@ -226,16 +229,17 @@ test('zmieniony tekst zgody: nic nowego nie wpada i trener przestaje widzieć, a
   // Bieg, ocena biegu, ocena serii i lista danych, które trener ma przy nazwisku.
   const widzi=async()=>{
     const u=await x.trener('pomiary',{cel:'ania',plan:1}),serie=await x.trener('historiaSerii',{cel:'ania'}),{zakresy}=(await x.trener('genesis',{typ:'podopieczni'})).find(o=>o.zawodnik==='ania')
-    return [u.nr,tetna(u).length>0,u.ocena.comment,serie.wyniki[0].ocena?.comment??'',zakresy.includes('tetno')]
+    const reczny=(await x.trener('treningi',{cel:'ania'})).wpisy.find(w=>w.dostawca==='reczny')
+    return [u.nr,tetna(u).length>0,u.ocena.comment,serie.wyniki[0].ocena?.comment??'',reczny.ocena?.comment??'',zakresy.includes('tetno')]
   }
-  assert.deepEqual(await widzi(),[13,true,'Lekko','Seria lekka',true])
+  assert.deepEqual(await widzi(),[13,true,'Lekko','Seria lekka','Rozbieganie',true])
   await s.stop()
   // Zmienia się tylko rozdział o tętnie. Pozostałe dwie zgody obowiązują dalej.
   x.d.zmien('Dystans, czas i tempo zostaną.','Dystans, czas, tempo i moc zostaną.')
   x.g=await s.start(x.zasiej)
   await x.wpusc()
   assert.deepEqual([await x.stany('ania'),(await s.toz(x.zeton.ania,{typ:'ja'})).zdrowie.tetno],[{tetno:'do-potwierdzenia',odczucia:'udzielona',zywienie:'udzielona'},'do-potwierdzenia'])
-  assert.deepEqual(await widzi(),[13,false,'Lekko','Seria lekka',false])
+  assert.deepEqual(await widzi(),[13,false,'Lekko','Seria lekka','Rozbieganie',false])
   ania=await x.wejdz('ania')
   assert.equal(tetna(await s.ok('pomiary',{plan:1},ania)).length>0,true,'własne dane osoba widzi cały czas')
   await x.bieg('ania',ania,utc('2026-12-21T07:00:00Z'),{wersja:1,plan:2})
@@ -246,14 +250,14 @@ test('zmieniony tekst zgody: nic nowego nie wpada i trener przestaje widzieć, a
   x.g=await s.start(x.zasiej)
   await x.wpusc()
   assert.deepEqual(await x.stany('ania'),{tetno:'do-potwierdzenia',odczucia:'do-potwierdzenia',zywienie:'do-potwierdzenia'})
-  assert.deepEqual(await widzi(),[13,false,'','',false],'oceny czekają razem ze zgodą, pokazane okrążenia zostają')
+  assert.deepEqual(await widzi(),[13,false,'','','',false],'oceny czekają razem ze zgodą, pokazane okrążenia zostają')
   ania=await x.wejdz('ania')
   assert.equal(await x.st(...ZAPISY.zywienie[1],ania),428)
   await s.ok('ocenaBiegu',{plan:1,nr:13,wersja:1,feel:null,comment:'',dlaTrenera:false},ania)
   assert.deepEqual((({feel,comment,dlaTrenera})=>[feel,comment,dlaTrenera])((await s.ok('pomiary',{plan:1},ania)).ocena),['great','Lekko',false],'sama decyzja o pokazaniu nie rusza oceny')
   await s.ok('ocenaBiegu',{plan:1,nr:13,wersja:2,feel:null,comment:'',dlaTrenera:true},ania)
   await x.udziel('ania','tetno','odczucia','zywienie')
-  assert.deepEqual(await widzi(),[13,true,'Lekko','Seria lekka',true],'po nowej zgodzie wszystko jest tak, jak było')
+  assert.deepEqual(await widzi(),[13,true,'Lekko','Seria lekka','Rozbieganie',true],'po nowej zgodzie wszystko jest tak, jak było')
   ania=await x.wejdz('ania')
   await s.ok(...ZAPISY.zywienie[1],ania)
 })

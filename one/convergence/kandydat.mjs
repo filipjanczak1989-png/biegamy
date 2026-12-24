@@ -28,6 +28,7 @@ export const ZRODLA=[
   {nazwa:'mutacje z asercją',galaz:'codex/rc3-mutacje-asercje',sha:'d791b6ed21666f46db0c49557b0f99f237c0de70'},
   {nazwa:'Feature Parity II',galaz:'claude/sweet-hamilton-fh9lie',sha:'6ca7f9805eda1a5e238d604f8c25d68ee8dcefea'},
   {nazwa:'Signature i World 2.0',galaz:'codex/world-2',sha:'c00d8326e68544cc50f4811eabca2ad1615c21a9'},
+  {nazwa:'Operation One, etapy 1 i 2',galaz:'claude/sweet-hamilton-fh9lie',sha:'da12efda0b77f5d1726e9b33645cf2d86732168d'},
   {nazwa:'Heritage Cloud Lab',galaz:'codex/biegamy-cloud-lab',sha:'67dc08d47f9e9cc82e27887a980fef994ebcbff2',obcy:true}
 ]
 
@@ -106,7 +107,7 @@ export const MUTACJE=[
   ['mutacje Genesis','one/genesis/mutacje.mjs'],
   ...CZESCI.map((c,i)=>['mutacje Convergence, część '+(i+1),'one/convergence/mutacje.mjs',czesc(c),c.join('-')]),
   ['mutacje Heritage','one/heritage/mutacje.mjs',heritage],
-  ['mutacje One','one/mutacje.mjs'],['mutacje akcji One','one/mutacje-akcji.mjs'],['mutacje IX One','one/mutacje-ix.mjs'],['mutacje przejścia','one/migracja/mutacje.mjs'],['mutacje kilometrów','one/migracja/mutacje-kilometrow.mjs'],['mutacje zgód','one/convergence/mutacje-zgod.mjs']
+  ['mutacje One','one/mutacje.mjs'],['mutacje akcji One','one/mutacje-akcji.mjs'],['mutacje IX One','one/mutacje-ix.mjs'],['mutacje przejścia','one/migracja/mutacje.mjs'],['mutacje kilometrów','one/migracja/mutacje-kilometrow.mjs'],['mutacje zgód','one/convergence/mutacje-zgod.mjs'],['mutacje wspólnego złożenia','one/mutacje-wspolne.mjs']
 ].map(([nazwa,plik,dowod=wszystkie,...args])=>({nazwa,polecenie:node(plik,...args),dowod}))
 
 // Wynik `git merge-base --is-ancestor`: 0 jest w historii, 1 nie ma, 128 nieznany commit. W płytkiej kopii
