@@ -17,7 +17,12 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
   el(root,'p',cel?'Treningi z okresu bieżącej zgody. Odczucia widzisz tylko pod tymi, które zawodnik Ci pokazał.':
     'Bieganie, rower, siła i pozostałe treningi. Pod każdym możesz zapisać, jak poszło, i pokazać to trenerowi.')
   const skroty=el(root,'div'),spis=el(root,'div','','treningi'),stopka=el(root,'div','','wiersz')
-  let zdrowie
+  let zdrowie,czekaja
+  function pokazCzekajace(lista){
+    if(!cel||!lista)return
+    czekaja.replaceChildren()
+    if(lista.length)el(czekaja,'p','Czekają na Twoją odpowiedź · '+lista.length+' · '+lista.slice(0,5).map(w=>dzienMiesiaca(w.dzien)).join(', ')+(lista.length>5?' i wcześniejsze':''),'uwaga')
+  }
   // Dziennik zmienił się w innej karcie albo wpis już wycofano: pokazujemy stan z serwera i mówimy o tym.
   const zmien=async(typ,q,co)=>{
     try{await api(typ,q)}catch(e){
@@ -150,6 +155,8 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
     const r=await api('treningi',{...zakres,dostawca:w.dostawca,id:w.id})
     zdrowie=r.zdrowie
     if(blok.isConnected)karta(blok,r.wpisy[0])
+    // Odpowiedź skraca listę czekających od razu, bez odświeżania ekranu.
+    if(cel)pokazCzekajace((await api('treningi',{cel})).czekaja)
   }
   async function strona(od){
     const r=await api('treningi',{...zakres,...(od?{od}:{})})
@@ -158,7 +165,8 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
     skroty.replaceChildren()
     spis.replaceChildren()
     stopka.replaceChildren()
-    if(r.czekaja?.length)el(skroty,'p','Czekają na Twoją odpowiedź · '+r.czekaja.length+' · '+r.czekaja.slice(0,5).map(w=>dzienMiesiaca(w.dzien)).join(', ')+(r.czekaja.length>5?' i wcześniejsze':''),'uwaga')
+    if(cel)czekaja=el(skroty,'div')
+    pokazCzekajace(r.czekaja)
     if(r.nowe)el(skroty,'p','Nowe odpowiedzi trenera · '+r.nowe+(r.noweDni?.length?' · '+r.noweDni.map(dzienMiesiaca).join(', '):''),'uwaga')
     if(r.tydzien)podsumowanie(r.tydzien)
     if(!cel&&!od){
