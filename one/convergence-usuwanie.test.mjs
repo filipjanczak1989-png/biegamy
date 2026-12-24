@@ -13,7 +13,7 @@ import {zwyciezca} from './heritage/postep.mjs'
 // Usuwana osoba ma znikać co do bajtu, pozostałe nie mogą stracić ani jednego wiersza.
 // Zegarek włączony na sucho: tabele powstają, a z niczym się nie łączy.
 const ZEGAREK={ustawienia:{klient:'proba',sekret:'sekret-proby',powrot:'http://127.0.0.1:1/zegarek',klucz:Buffer.alloc(32,7),adresy:{zgoda:'http://127.0.0.1:1/z',zeton:'http://127.0.0.1:1/t',api:'http://127.0.0.1:1/api'}}}
-const OLA='kx7oiaoiaoia2',EWA='ky7ewaewaewa2',TOM='kz7tomtomtom2',ORG='studio'
+const OLA='kx7oiaoiaoia2',ZOSIA='kq7zoszoszos2',EWA='ky7ewaewaewa2',TOM='kz7tomtomtom2',ORG='studio'
 const kan=(kto,co)=>'KANAREK-'+kto.slice(1,3)+'-'+co,imie=kto=>'Imię '+kto.slice(1,3)
 const baza=(plik,fn)=>{const db=new DatabaseSync(plik);try{return fn(db)}finally{db.close()}}
 const wiersze=(db,t,w)=>{for(const x of w){const k=Object.keys(x);db.prepare(`INSERT INTO ${t}(${k.join()}) VALUES(${k.map(()=>'?').join()})`).run(...Object.values(x))}}
@@ -47,7 +47,14 @@ function osoba(pliki,k,druga,nr){
     wiersze(db,'bloki_planu',[{...o,trener:TOM,id:String(nr).repeat(32),wersja:1,nazwa:K('blok'),rodzaj:'Baza',od:'2026-12-01',do:'2026-12-20',metry_tygodnia:30000,zapisano:1}])
     wiersze(db,'rekordy_osobiste',[{...o,dystans:'10 km',wersja:1,czas:2700,dzien:'2026-12-20',zapisano:1}])
     wiersze(db,'plany_wlasne',[{...o,nr:1,klucz:'c'.repeat(32),podpis:'p',nazwa:K('własny plan'),od_wersji:0,do_wersji:1,od:'2026-12-20',do:'2026-12-27',czas:1}])
-    wiersze(db,'starty_zawodnika',[{...o,id:String(nr).repeat(32),wersja:1,nazwa:K('start'),dzien:'2027-03-21',metry:10000,stan:'plan',odbiorca:JSON.stringify([TOM,1]),zapisano:1}])
+    wiersze(db,'starty_zawodnika',[{...o,id:String(nr).repeat(32),wersja:1,zawody:'z'.repeat(32),nazwa:K('start'),dzien:'2027-03-21',metry:10000,stan:'plan',odbiorca:JSON.stringify([TOM,1]),zapisano:1}])
+    wiersze(db,'wiadomosci_zawodnikow',[{org:ORG,autor:k,adresat:ZOSIA,relacja:'r'+nr,klucz:String(nr).repeat(32),tekst:K('do zawodnika'),czas:1,odczyt:0,stan:'jest'},
+      {org:ORG,autor:ZOSIA,adresat:k,relacja:'r'+nr,klucz:String(nr+2).repeat(32),tekst:K('od zawodnika'),czas:2,odczyt:0,stan:'jest'}])
+    const moja=db.prepare('SELECT nr FROM wiadomosci_zawodnikow WHERE autor=?').get(k).nr
+    wiersze(db,'zgloszenia_wiadomosci',[{org:ORG,wiadomosc:moja,kto:ZOSIA,powod:'spam',czas:3,decyzja:'zostaje',uzasadnienie:K('decyzja'),moderator:TOM}])
+    wiersze(db,'zdjecia_rozmow',[{org:ORG,id:'foto-'+nr,autor:k,adresat:TOM,rodzaj:'trener',watek:'w',klucz:String(nr).repeat(32),skrot:'s',czas:1,szerokosc:1,wysokosc:1,obraz:Buffer.from(K('zdjęcie')),mini:Buffer.from(K('miniatura'))}])
+    wiersze(db,'ustawienia_powiadomien',[{...o,wersja:1,wyciszone:'["osiagniecia"]',zapisano:1}])
+    wiersze(db,'urzadzenia_push',[{...o,id:'tel-'+nr,skrot:'s'+nr,adres:'https://fcm.googleapis.com/'+K('telefon'),p256dh:'p',auth:'a',od:1}])
     wiersze(db,'regeneracja',[{...o,dzien:'2026-12-20',wersja:1,sen:450,hrv:55,tetno:48,zapisano:1}])
     wiersze(db,'dopiski_planu',[{...o,trener:TOM,wersja:nr,z_dnia:'2026-12-20',odbiorca:JSON.stringify([TOM,1])}])
     wiersze(db,'wykonania_planu',[{...o,trener:TOM,jednostka:nr,plan:nr,nr:1,stan:'wykonany',dostawca:'aktywnosc',wpis:K('wykonanie'),odbiorca:JSON.stringify([TOM,1]),zapisano:1}])
@@ -237,7 +244,7 @@ test('przerwane czyszczenie da się wznowić w każdym pliku: numer profilu znik
 
 test('każda reguła mapy jest potrzebna: bez niej zostają dane, a wykonawca albo test to zauważa',async t=>{
   // Wiersze bez numeru konta w treści. Wykonawca sam ich nie rozpozna, więc pilnuje ich tylko ta lista.
-  const bezNumeru=new Set(['heritage.heritage_podstawy','proba.proba','serie.kroki','heritage.hv_historia','heritage.hv_moderacja','heritage.hv_zgloszenia'])
+  const bezNumeru=new Set(['heritage.heritage_podstawy','proba.proba','serie.kroki','heritage.hv_historia','heritage.hv_moderacja','heritage.hv_zgloszenia','klub.zgloszenia_wiadomosci'])
   const wzor=await swiat(t)
   wyczyscPliki(wzor.pliki,OLA)
   const dobrze=spis(wzor.pliki)

@@ -74,7 +74,7 @@ function czescRekordow(r,x,cel,{el,przycisk,lista,api},odswiez){
     const l=el(b,'div','','linia'),[pierwszy,...reszta]=w.wyniki,p=x.prognozy.find(z=>z.dystans===w.dystans)
     l.dataset.dystans=w.dystans
     el(l,'b',w.dystans+' · '+(pierwszy?czas(pierwszy.czas):'brak wyniku'))
-    const opis=z=>[z.skad==='dziennik'?'z dziennika, bieg '+km(z.metry):cel?'wpisany przez zawodnika':'wpisany przez Ciebie',z.dzien?dzienPl(z.dzien)+' '+z.dzien.slice(0,4):'bez daty'].join(', ')
+    const opis=z=>[z.skad==='zawody'?'z zawodów, '+z.nazwa:z.skad==='dziennik'?'z dziennika, bieg '+km(z.metry):cel?'wpisany przez zawodnika':'wpisany przez Ciebie',z.dzien?dzienPl(z.dzien)+' '+z.dzien.slice(0,4):'bez daty'].join(', ')
     if(pierwszy)el(l,'span',opis(pierwszy))
     for(const z of reszta)el(l,'span','drugi wynik '+czas(z.czas)+' · '+opis(z))
     if(w.dawny)el(l,'span','W poprzedniej aplikacji · '+w.dawny.wynik+(w.dawny.rok?' · '+w.dawny.rok:''))

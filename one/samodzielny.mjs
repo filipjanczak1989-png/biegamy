@@ -18,7 +18,9 @@ const NAZWY={'5k':'5 km','10k':'10 km',half:'Półmaraton',marathon:'Maraton'}
 const skrot=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex')
 export const nazwaOk=(t,max)=>typeof t==='string'&&t.trim()===t&&t.length>0&&t.length<=max&&!/[\u0000-\u001f\u007f]/.test(t)
 
-export function samodzielny(db,{terminy,plan,szkice,prognozy}){
+export const tempoOk=(metry,czas)=>czas/metry*1000>=120&&czas/metry*1000<=1800
+
+export function samodzielny(db,{terminy,plan,szkice,prognozy,zmianaZawodow=()=>null}){
   const T=terminy.warsztat
   db.exec(`CREATE TABLE IF NOT EXISTS plany_wlasne(
     org TEXT NOT NULL,konto TEXT NOT NULL,nr INTEGER NOT NULL,klucz TEXT NOT NULL,podpis TEXT NOT NULL,nazwa TEXT NOT NULL,
@@ -122,13 +124,16 @@ export function samodzielny(db,{terminy,plan,szkice,prognozy}){
   }
 
   // Start docelowy. Trener widzi go od zapisu w okresie obecnej zgody na plan, tak samo jak własny trening zawodnika.
+  const widoczne=(p,s,z)=>{
+    const odbiorca=z.trener?terminy.odbiorcaPlanu(p,s,z.konto):null
+    return starty.all(z.k.org,z.konto).filter(w=>!z.trener||odbiorca&&w.odbiorca===odbiorca)
+  }
   function mojeStarty(p,s,q){
     const {cel,...reszta}=q??{}
     wymagaj(klucze(reszta))
-    const z=plan.strona(p,s,cel),t=dzis(),odbiorca=z.trener?terminy.odbiorcaPlanu(p,s,z.konto):null
-    const l=starty.all(z.k.org,z.konto).filter(w=>!z.trener||odbiorca&&w.odbiorca===odbiorca)
+    const z=plan.strona(p,s,cel),t=dzis(),l=widoczne(p,s,z)
     const czeka=l.filter(w=>w.dzien>=t&&['plan','zapisany'].includes(w.stan))
-    return {dzis:t,starty:l.map(({org,konto,odbiorca:_,zapisano,...w})=>w),przygotowania:czeka.slice(0,3).map(w=>przygotowanie(z,w,t)),prognozy:prognozy(z),
+    return {dzis:t,starty:l.map(({org,konto,odbiorca:_,zapisano,...w})=>{const zmiana=zmianaZawodow({org,...w});return zmiana?{...w,zmiana}:w}),przygotowania:czeka.slice(0,3).map(w=>przygotowanie(z,w,t)),prognozy:prognozy(p,s,z),
       ...(z.trener?{podopieczny:p.nazwaPodopiecznego(s,z.konto)}:{})}
   }
   // Tydzień po tygodniu do startu: ile zaplanowano i ile jest w dzienniku. Tygodnia, który dopiero nadejdzie, nie opisujemy zerem.
@@ -149,7 +154,6 @@ export function samodzielny(db,{terminy,plan,szkice,prognozy}){
     wymagaj(k.rola==='zawodnik'&&!k.zablokowane,403)
     return k
   }
-  const tempoOk=(metry,czas)=>czas/metry*1000>=120&&czas/metry*1000<=1800
   function zapiszStart(p,s,q){
     const k=zawodnik(p,s)
     wymagaj(klucze(q,'id','wersja',...TRESC)&&typeof q.id==='string'&&ID.test(q.id)&&liczba(q.wersja,0,1e9))
@@ -159,6 +163,7 @@ export function samodzielny(db,{terminy,plan,szkice,prognozy}){
       if(byl&&byl.wersja===q.wersja+1&&TRESC.every(n=>byl[n]===q[n]))return {wersja:byl.wersja,ponowienie:true}
       wymagaj((byl?.wersja??0)===q.wersja,409)
       wymagaj(byl||l.length<STARTOW,413)
+      wymagaj(!['ukończony','DNF','DNS'].includes(byl?.stan)||q.dzien<=dzis()&&(!byl.wynik||tempoOk(q.metry,byl.wynik)))
       zapiszS.run(k.org,k.konto,q.id,q.wersja+1,byl?.zawody??null,q.nazwa,q.dzien,q.metry,q.cel,byl?.stan??'plan',byl?.wynik??null,terminy.odbiorcaPlanu(p,s,k.konto),Date.now())
       return {wersja:q.wersja+1,ponowienie:false}
     })
@@ -172,5 +177,8 @@ export function samodzielny(db,{terminy,plan,szkice,prognozy}){
       return {usunieto:usunS.run(k.org,k.konto,q.id).changes>0}
     })
   }
-  return {polecenia:{mojePlany,podgladPlanu,zapiszPlan,kopiujTydzien,cofnijPlan,mojeStarty,zapiszStart,usunStart}}
+  // Wspólny dostęp do tej samej listy dla kalendarza zawodów i rekordów. Drugiej tabeli startów nie ma.
+  const lista={LIMIT:STARTOW,transakcja,zawodnik,widoczne,wiersze:(org,konto)=>starty.all(org,konto),
+    zapisz:w=>zapiszS.run(w.org,w.konto,w.id,w.wersja,w.zawody,w.nazwa,w.dzien,w.metry,w.cel,w.stan,w.wynik,w.odbiorca,Date.now())}
+  return {starty:lista,polecenia:{mojePlany,podgladPlanu,zapiszPlan,kopiujTydzien,cofnijPlan,mojeStarty,zapiszStart,usunStart}}
 }

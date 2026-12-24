@@ -145,6 +145,70 @@ Stan „brak danych” oznacza brak powiązanego zapisu. Nie zamieniamy go na �
 - Osoba, która jest swoim trenerem, planuje w roli trenera, bo jej plan jest w kalendarzu trenera.
 - Dystanse generatora: 5 km, 10 km, półmaraton, maraton.
 
+## Etap 6: Komunikacja
+
+### Jedna skrzynka
+
+- Rozmowa trener–zawodnik zostaje w `zdarzenia` i w dotychczasowych poleceniach (`skrzynka`, `wiadomosc`, `przeczytano`). Doszły do niej tylko zdjęcia i lista rozmów trenera (`rozmowy`), liczona z tej samej tabeli i tego samego stanu odczytu.
+- Rozmowy zawodników (`rozmowy.mjs`) otwiera znajomość. O znajomości, blokadach i widoczności profilu decyduje Heritage, a One pyta przez `heritage/znajomi.mjs`, który tylko czyta. Wiadomość należy do jednej znajomości, tak jak wiadomość z trenerem do jednego okresu zgody.
+- Pisać można tylko ze znajomym, który nadal jest zawodnikiem tej organizacji i oboje widzą swoje profile.
+
+### Zdjęcia
+
+- Idą przez `/v1/foto` do tego samego dekodera co zdjęcia Heritage. Serwer zapisuje obraz od nowa, bez metadanych. Prawo do rozmowy sprawdzamy przed dekodowaniem, po nim i przy każdym odczycie. Numer zdjęcia nic nie daje osobie spoza rozmowy.
+- Zdjęcia w rozmowie nie przechodzą przez moderatora, bo nie są publikacją. Odbiorca może zgłosić wiadomość, a moderator widzi wtedy tę jedną wiadomość bez nazw. Do decyzji autor jej nie skasuje.
+- Limity na dobę: 100 wiadomości do zawodników i 20 zdjęć na osobę.
+
+### Powiadomienia
+
+- „Powiadomienia” zbierają to, co One już liczył: `powiadomienia` i `zdarzenia`. Nowego stanu odczytu nie ma. Ustawienia zmieniają liczniki. Kategorii „Konto, trener i zgody” nie da się wyciszyć.
+- `push.mjs` i `powiadomienia-sw.js` to gotowy, **nieaktywny** mechanizm. `klub(plik,{telefon})` dostaje port wysyłki, a gospodarz go nie podaje. Bez portu nie zapisujemy telefonów, nie podajemy pracownika powiadomień i nic nie wychodzi na zewnątrz.
+- Do telefonu poszedłby sam rodzaj zdarzenia, zaszyfrowany (RFC 8291). Zdanie układa telefon ze stałej listy. Adres telefonu musi należeć do serwera powiadomień Google, Mozilli, Apple albo Microsoftu.
+
+### Styki z innymi
+
+| Obszar | Co zmieniono | Dla kogo |
+|---|---|---|
+| Polityka prywatności | Projekt mówi tylko o wiadomościach z trenerem. Przed Betą trzeba dopisać wiadomości i zdjęcia między zawodnikami oraz wgląd moderatora w zgłoszoną wiadomość. Tekstu nie ruszałem | Klaudiusz II |
+| Dane o zdrowiu | Tekst i zdjęcie w rozmowie mogą je zawierać, tak jak dotąd wiadomość do trenera. Nie da się tego rozpoznać, więc nie obejmują ich zgody kategorii. Do oceny | Klaudiusz II |
+| Mapa danych | Pięć nowych tabel. Usunięcie konta kasuje obie strony rozmowy | Klaudiusz II |
+| `serwer.mjs` | `wyslijZdjecie` przez `/v1/foto`, `powiadomienia` z licznikiem `znajomi` i filtrem ustawień | Klaudiusz I |
+| `heritage/spolecznosc.mjs` | Wyłącznie eksport funkcji `bezpieczna` | Klaudiusz I |
+
+### Włączenie telefonu: co musi się wydarzyć
+
+1. Decyzja Dyrektora. 2. Klucze VAPID w konfiguracji serwera, poza repozytorium. 3. Zgoda na ruch wychodzący do serwerów powiadomień przeglądarek (dziś `siec.mjs` go nie wpuszcza). 4. Wpis w polityce prywatności. 5. Próba na prawdziwym iPhonie i Androidzie.
+
+### Ograniczenia
+
+- Nie ma filmów, GIF-ów, rozmów grupowych ani wyszukiwania w rozmowach.
+- Zgłosić można wiadomość od zawodnika. Rozmowy z trenerem moderator nie ogląda.
+- Powiadomienia na telefon sprawdzono na podstawionym odbiorcy i przykładzie z RFC. Nie na prawdziwym telefonie.
+
+## Etap 7: Zawody i statystyki
+
+- `zawody.mjs` prowadzi kalendarz zawodów organizacji. Dodają i zmieniają go trenerzy, a widzą go wszyscy zawodnicy. Zawody przeniesione z BiegaMy.run stoją w tym samym kalendarzu, tylko do odczytu. Tabela `zawody` nie ma autora ani uczestników, więc usunięcie konta niczego w niej nie zostawia.
+- Zapis i wynik to pola startu w `starty_zawodnika` z etapu 5. Drugiej listy startów nie ma. Zapis z kalendarza ma od razu przygotowania, cel i „Ułóż plan do startu”.
+- Zapis jest deklaracją w One i nie zgłasza nikogo u organizatora. Wynik wpisuje zawodnik, dlatego nigdzie nie nazywamy go oficjalnym. Czas potwierdzony przez organizatora mają tylko dawne wyniki z BiegaMy.run.
+- Listy uczestników nie ma. Trener widzi zapisanych podopiecznych z okresu ich obecnej zgody na plan, a zawodnik widzi tylko siebie. To świadoma zmiana wobec starej aplikacji.
+- Zmiana terminu lub odwołanie nie przestawia startu samo. Zawodnik widzi to przy starcie i przyjmuje nowy termin.
+- Rekord życiowy to teraz najlepszy z trzech źródeł: wynik z zawodów, bieg z dziennika, wpis ręczny. Źródło zawsze widać. Wynik z zawodów liczy się na dystansie od pełnego do 2% dłuższego, jak bieg z dziennika. Wag obciążenia i wzorów prognozy nie zmieniono.
+- Statystyki porównują tylko starty na tym samym dystansie. Kilometry sprzed startu pokazujemy, gdy dziennik obejmuje całe osiem tygodni. Okres sprzed pierwszego wpisu to „brak danych”, a nie zero.
+
+### Styki z innymi
+
+| Obszar | Co zmieniono | Dla kogo |
+|---|---|---|
+| Mapa danych | Tabela `zawody` bez danych osób. Wynik jest w kopii danych i znika z kontem | Klaudiusz II |
+| Zgoda na plan | Trener ze zgodą widzi też wynik startu. Do oceny, czy tekst zgody powinien to nazwać | Klaudiusz II |
+| `migracja/powrot.mjs` | Bez zmian. Zapisy i wyniki nie wracają do starej aplikacji, a raport podaje liczbę startów tylko w One | Klaudiusz I |
+
+### Ograniczenia
+
+- Nie ma importu zawodów z zewnętrznych kalendarzy ani wyników od organizatorów.
+- O zmianie lub odwołaniu zawodów zawodnik dowiaduje się w „Starty”. Osobnego powiadomienia nie ma.
+- Porównywarki różnych zawodników nie ma. Wymaga decyzji o zgodach.
+
 ## Plan na zegarek (Klaudiusz I)
 
 - `convergence/plan-zegarka.mjs` nie ma własnego planu. Co minutę porównuje kalendarz One z tym, co wysłał, i dosyła różnicę. Ekrany i polecenia planu nie muszą o nim wiedzieć: wystarczy, że zapis trafi do `plan_biegow`.

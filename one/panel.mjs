@@ -111,6 +111,7 @@ const znaki={
   Starty:'M2 20 12 3l10 17ZM7 12l5 3 5-3',
   'Moje wizyty':'M4 4h16v16H4ZM8 12l3 3 5-6',
   Wiadomości:'M3 4h18v13H9l-6 4ZM7 9h10m-10 4h7',
+  Powiadomienia:'M6 17V10a6 6 0 0 1 12 0v7l2 2H4ZM10 21h4',
   Kalendarz:'M3 5h18v16H3ZM3 10h18M8 3v4m8-4v4M8 15h2'
 }
 function znak(b){
@@ -149,14 +150,16 @@ async function sciezki(a,datowane){
   }
   if(!lokalny&&document.documentElement.hasAttribute('data-heritage'))for(const t of ['Plan i wykonanie','Dziennik treningów','Forma i analiza','Dziennik żywieniowy','Profil','Cele','Wyzwania','Pojedynki','Starty'])przycisk(menu,t,()=>sekcja(t))
   if(!lokalny&&a.studio)przycisk(menu,'Moje wizyty',()=>sekcja('Moje wizyty'))
-  if(!lokalny&&a.zgoda){
+  if(!lokalny&&(a.zgoda||beta)){
     const info=await api('powiadomienia').catch(e=>{
       if(['401','403'].includes(e.message))throw e
       return null
     })
     if(!info)el(root,'p','Nie udało się odczytać powiadomień. Spróbuj ponownie po powrocie do tygodnia.')
-    else if(info.dostepne){
+    else if(info.dostepne||beta){
       przycisk(menu,'Wiadomości',()=>sekcja('Wiadomości'))
+      if(beta)przycisk(menu,'Powiadomienia',()=>sekcja('Powiadomienia'))
+      if(info.znajomi)el(root,'p','Nowe wiadomości od zawodników · '+info.znajomi,'uwaga')
       if(info.spolecznosc)el(root,'p','Nowe zdarzenia · '+info.spolecznosc,'uwaga')
       if(info.odpowiedzi)el(root,'p','Nowe odpowiedzi trenera · '+info.odpowiedzi,'uwaga')
       if(info.podTreningami)el(root,'p','Nowe odpowiedzi trenera pod treningami · '+info.podTreningami,'uwaga')
@@ -231,13 +234,13 @@ async function api(typ,q){
     return lokalnie(typ,q)
   }
   const start={sesja,rewizja,generacja}
-  const foto=typ==='heritage'&&q?.typ==='dodajFoto'
+  const foto=typ==='wyslijZdjecie'||typ==='heritage'&&q?.typ==='dodajFoto'
   const r=await fetch(foto?'/v1/foto':'/v1',{signal:AbortSignal.timeout(foto?12000:4500),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ,q,sesja,rewizja})})
   // Odmowa bywa pytaniem: przy podobnym treningu serwer mówi, o który wpis chodzi.
   if(!r.ok)throw Object.assign(Error(String(r.status)),r.status===409?await r.json().catch(()=>({})):{})
   const dane=await r.json()
   // Podczas pobierania danych inna karta mogła wycofać zgodę.
-  if(['mojePlany','podgladPlanu','mojeStarty','zywienie','analiza','raportOkresu','regeneracja','warsztat','podgladWdrozenia','wdrozenia','panelTrenera','notatkiTrenera','blokiPlanu','treningi','tydzienPlanu','raportTreningow','podgladFit','rozstrzygnijFit','porownaj','medale','seria','wpisyGrupy','probaAkcji','wyzwania','dzien','heritage','rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','generator','etykietaPorcji','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
+  if(['rozmowy','rozmowa','zdjecieRozmowy','zgloszoneWiadomosci','ustawieniaPowiadomien','telefon','mojePlany','podgladPlanu','mojeStarty','kalendarzZawodow','statystykiStartow','porownajStarty','zywienie','analiza','raportOkresu','regeneracja','warsztat','podgladWdrozenia','wdrozenia','panelTrenera','notatkiTrenera','blokiPlanu','treningi','tydzienPlanu','raportTreningow','podgladFit','rozstrzygnijFit','porownaj','medale','seria','wpisyGrupy','probaAkcji','wyzwania','dzien','heritage','rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','generator','etykietaPorcji','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
     const aktualny=()=>start.sesja===sesja&&start.generacja===generacja&&start.rewizja===rewizja
     if(!aktualny())throw Error('409')
     const k=await api('kontekst')
@@ -496,6 +499,12 @@ async function trener(){
     const praca=el(root,'div','','wiersz')
     przycisk(praca,'Zespół',()=>sekcja('Zespół'),'glowny')
     przycisk(praca,'Warsztat planów',()=>sekcja('Warsztat planów'))
+    if(beta){
+      const {nowe}=await api('rozmowy',{})
+      przycisk(praca,'Rozmowy',()=>sekcja('Rozmowy'))
+      przycisk(praca,'Zawody',()=>sekcja('Zawody'))
+      if(nowe)el(root,'p','Nowe wiadomości od podopiecznych · '+nowe,'uwaga')
+    }
   }
   strona=wynik.strona
   if(stron>1||filtr){
