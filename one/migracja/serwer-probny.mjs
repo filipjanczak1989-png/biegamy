@@ -10,7 +10,9 @@ import {OSOBY,uid} from './stara-probna.mjs'
 import {ath,scena} from './swiat-probny.mjs'
 import {wczytaj} from './wczytaj.mjs'
 
-const teraz=Date.now()-3600000,s=scena({teraz}),katalog=s.nowy(),kopie=join(s.dir,'kopie')
+// Paczka sprzed godziny, ale z tego samego dnia: po północy plan „na jutro” wypadałby dla próby dzisiaj.
+const [godz,min,sek]=new Date().toLocaleTimeString('sv-SE',{timeZone:'Europe/Warsaw'}).split(':').map(Number)
+const teraz=Date.now()-Math.min(3600,godz*3600+min*60+sek)*1000,s=scena({teraz}),katalog=s.nowy(),kopie=join(s.dir,'kopie')
 let usluga=null,wydawca=null
 try{
   przedStartem({katalog,kopie})

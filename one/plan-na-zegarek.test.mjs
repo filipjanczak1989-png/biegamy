@@ -26,6 +26,9 @@ test('zapis kroków: te same kilometry co w planie, składnia sprawdzona na zega
 
 async function scena(t){
   const x=await swiat(t),{s,icu}=x
+  // Zegar próby rusza w południe, żeby minuty i godziny między przebiegami nie przechodziły przez północ, gdy testy idą wieczorem.
+  const [g,m]=new Date().toLocaleTimeString('sv-SE',{timeZone:'Europe/Warsaw'}).split(':').map(Number)
+  x.czas.skok=(12*60-g*60-m)*MIN
   await x.zgoda()
   x.icu.osoba('i7')
   x.dz=n=>new Date(Date.now()+x.czas.skok+n*D).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
@@ -201,21 +204,23 @@ test('wyłączenie planu i utrata roli: przyszłe treningi znikają także po aw
   assert.deepEqual(x.kalendarz().map(w=>w[0]),[dz(0),dz(4)],'trening przełożony poza 14 dni wróci na zegarek w swoim czasie')
   await x.restart()
   await x.tura(D)
-  assert.deepEqual([x.kalendarz().map(w=>w[0]),wierszy()],[[dz(-1),dz(3)],1])
+  // Dzień minionego treningu zapisany raz: następne przebiegi mogą przejść przez północ.
+  const miniony=dz(-1)
+  assert.deepEqual([x.kalendarz().map(w=>w[0]),wierszy()],[[miniony,dz(3)],1])
   ola=await x.wejdz('ola')
   x.icu.awaria({kod:503})
   const {uwaga,...w}=await x.zeg(ola,{typ:'planWylacz'})
   assert.deepEqual([w,/usunąć.*Spróbujemy ponownie/.test(uwaga)],[{planWlaczony:false,usuniete:false},true])
   assert.equal(x.kalendarz().length,2)
   await x.tura(16*MIN)
-  assert.deepEqual([x.kalendarz().map(w=>w[0]),wierszy(),(await x.zeg(ola,{typ:'stan'})).plan.blad],[[dz(-1)],0,null])
+  assert.deepEqual([x.kalendarz().map(w=>w[0]),wierszy(),(await x.zeg(ola,{typ:'stan'})).plan.blad],[[miniony],0,null])
   // Rola odebrana w One: plan przestaje wychodzić, choć zegarek nadal jest połączony.
   await x.zeg(ola,{typ:'planWlacz',ujawnienie:PLAN})
   await s.zegarek().gotowe()
   assert.equal(x.kalendarz().length,2)
   await s.cmd(x.zetony.aga,'studio','wlasciciel',{typ:'odbierz',konto:'ola',rola:'zawodnik',powod:'koniec',klucz:'odb'})
   await x.tura(H+MIN)
-  assert.deepEqual([x.kalendarz().map(w=>w[0]),wierszy()],[[dz(-1)],0])
+  assert.deepEqual([x.kalendarz().map(w=>w[0]),wierszy()],[[miniony],0])
 })
 
 test('wyłączenie po odebraniu prawa do kalendarza mówi wprost, że treningi trzeba usunąć tam samemu',async t=>{
