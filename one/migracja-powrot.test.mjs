@@ -210,6 +210,55 @@ test('powrót: stara baza dostaje wszystko, co powstało w One, dokładnie raz, 
   }finally{s.pg.zapytaj('drop trigger proba_powiadom on public.training_logs;drop function one_proba.powiadom();drop table one_proba.powiadomienia')}
 })
 
+test('powrót planu: tylko pola zmienione w One, odcinki słowami, a rekordu ruszonego w obu miejscach plik nie zmienia',{skip:pomin,timeout:120000},async()=>{
+  jest(TERAZ)
+  const z=scena(),dz=n=>new Date(TERAZ+n*DOBA).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
+  try{
+    const dlugi='Bieg przez las, '.repeat(60).trim(),wiersz=(n,kto)=>`where athlete_id='${ath(kto)}' and date='${dz(n)}'`
+    z.pg.zapytaj(`update public.trainings set description='${dlugi}' ${wiersz(6,'ala')};update public.trainings set pace='3:45',heart_rate='170' ${wiersz(3,'ala')}`)
+    const przed=z.pg.zapytaj('select * from public.trainings order by id'),A=z.eksportuj(),k=z.nowy()
+    await wczytajDo(k,A.paczka)
+    zgodne(A.paczka,k)
+    const bez=powrot({paczka:A.paczka,katalog:k}).raport
+    assert.deepEqual([bez.dopisane.trainings,bez.poprawione,bez.doDecyzji.zmienioneWObuMiejscach],[0,0,[]],'plan, którego nikt w One nie ruszył, nie wraca wcale')
+    const ala=konto(k,'ala'),celina=konto(k,'celina'),trener=konto(k,'trener'),o=otworzOne(k,{zegar:()=>TERAZ+20*MIN}),odcinki=[{rodzaj:'Interwał',metry:800,powtorzenia:5,przerwa:400,tempo:225}]
+    await sesja(o,trener,async id=>{
+      const w=o.uslugi.terminy.czytaj(o.p,id,ala)
+      let {wersja}=w
+      const zmien=(dzien,pola)=>{const {id:nr,data,typ,metry,minuty,odcinki,opis}=w.plan.find(x=>x.data===dz(dzien)),b={data,typ,metry,...(minuty===undefined?{}:{minuty}),...(odcinki?{odcinki}:{}),...(opis?{opis}:{}),...pola};wersja=o.uslugi.terminy.zapisz(o.p,id,{cel:ala,id:nr,wersja,...b}).wersja}
+      zmien(1,{data:dz(2)});zmien(3,{metry:9000,opis:'7 x 1 km'});zmien(5,{minuty:50});zmien(6,{opis:'Krócej, bo wyścig'})
+      const nowy=q=>{wersja=o.uslugi.terminy.zapisz(o.p,id,{cel:ala,id:null,wersja,...q}).wersja}
+      nowy({data:dz(8),typ:'Interwały',metry:5600,odcinki,opis:'Żwawo'});nowy({data:dz(9),typ:'Trening siłowy',metry:null,minuty:45});nowy({data:dz(10),typ:'Spokojny bieg',metry:null,odcinki:[{rodzaj:'Bieg',sekundy:2700,powtorzenia:1,przerwa:0,tempo:null}]})
+    },'trener')
+    await sesja(o,celina,async id=>{
+      const w=o.uslugi.terminy.wlasne(o.p,id),[g]=w.plan
+      const {wersja}=o.uslugi.plan.przesunTrening(o.p,id,{id:g.id,wersja:w.wersja,data:dz(4)})
+      o.uslugi.plan.wlasnyTrening(o.p,id,{id:null,wersja,data:dz(5),typ:'Rower',metry:null,minuty:60})
+    })
+    o.zamknij()
+    const B=z.eksportuj(TERAZ+H),{sql:plik,raport}=powrot({paczka:B.paczka,katalog:k,zegar:()=>TERAZ+H})
+    assert.deepEqual([raport.dopisane.trainings,raport.poprawione,raport.doDecyzji.skroconePlany.length,raport.doDecyzji.odwolanePlany.length],[4,4,1,0])
+    z.pg.zapytaj(plik)
+    const po=z.pg.zapytaj('select * from public.trainings order by id'),stary=t=>przed.find(x=>x.id===t.id),roznice=t=>Object.fromEntries(Object.keys(t).filter(x=>JSON.stringify(t[x])!==JSON.stringify(stary(t)[x])).map(x=>[x,t[x]]))
+    assert.deepEqual(po.filter(t=>stary(t)&&Object.keys(roznice(t)).length).map(t=>[stary(t).type,roznice(t)]).sort((a,b)=>a[0]<b[0]?-1:1),[
+      ['Długi',{date:dz(4)}],['Interwały',{distance_km:9,pace:null,heart_rate:null,description:'7 x 1 km',steps:null}],['Siłownia',{duration_min:50}],['Tempo',{date:dz(2)}]],'słowa i tempo trenera zostają tam, gdzie nikt ich nie zmienił')
+    assert.deepEqual(po.filter(t=>!stary(t)).map(t=>[String(t.date).slice(0,10),t.type,t.distance_km,t.duration_min,t.description,t.plan_source,t.coach_id===null]).sort((a,b)=>a[0]<b[0]?-1:1),[
+      [dz(5),'Rower',null,60,null,null,true],[dz(8),'Interwały',5.6,null,'Żwawo · Interwał · 5 × 800 m · 3:45 min/km · między nimi 400 m truchtu','coach',false],[dz(9),'Siłownia',null,45,null,'coach',false],[dz(10),'Spokojny',null,45,null,'coach',false]])
+    // Kto w tym czasie zrobił albo zmienił trening w starej aplikacji, temu plik niczego nie nadpisze.
+    for(const zmiana of ["status='done'","description='Jednak inaczej'"]){
+      z.pg.zapytaj(`update public.trainings set date='${dz(1)}',${zmiana} where date='${dz(2)}' and athlete_id='${ath('ala')}'`)
+      const r=powrot({paczka:z.eksportuj(TERAZ+2*H).paczka,katalog:k,zegar:()=>TERAZ+2*H}).raport
+      assert.ok(r.doDecyzji.zmienioneWObuMiejscach.some(x=>x.tabela==='trainings'),zmiana)
+      z.pg.zapytaj(`update public.trainings set date='${dz(2)}',status='planned',description='2 km rozgrzewki, 5 km w 4:50, 2 km schłodzenia' where date='${dz(1)}' and athlete_id='${ath('ala')}'`)
+    }
+    // Ponowne przejście tej samej osoby: One poznaje swoje zmiany i swoje dopisane jednostki.
+    const ile=()=>sql(k,'klub','SELECT count(*) n FROM plan_biegow')[0].n,bylo=ile(),C=z.eksportuj(TERAZ+3*H)
+    await wczytajDo(k,C.paczka,TERAZ+3*H)
+    assert.equal(ile(),bylo)
+    zgodne(C.paczka,k)
+  }finally{z.zamknij()}
+})
+
 test('prawdziwy serwer: stare hasło otwiera konto z całym dorobkiem, a dogrywka działa przy pracującym One',{skip:pomin,timeout:120000},async t=>{
   // Scena w czasie rzeczywistym, bo serwer i logowanie używają prawdziwego zegara.
   mock.timers.reset()

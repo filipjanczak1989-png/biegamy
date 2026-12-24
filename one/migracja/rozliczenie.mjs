@@ -19,6 +19,21 @@ const ZNACZNIK='__badge__'
 const INNE=new Map([['rower','Rower',1],['spacer','Spacer',1],['pływanie','Pływanie',1],['siłownia','Trening siłowy'],['trening siłowy','Trening siłowy'],['wzmacniający','Trening siłowy'],['joga','Joga i mobilność'],
   ['joga i mobilność','Joga i mobilność'],['narty','Narty',1],['ergometr','Ergometr',1],['orbitrek','Orbitrek'],['zastępczy','Inna aktywność',1],['inna aktywność','Inna aktywność',1]].map(([n,r,d])=>[n,{rodzaj:r,dystans:!!d}]))
 
+// To samo dla planu. Odpoczynek nie ma miary, bieg ma dystans albo czas, reszta czas.
+const BIEGI_PLANU=new Map([['spokojny','Spokojny bieg'],['bieg spokojny','Spokojny bieg'],['spokojny bieg','Spokojny bieg'],['regeneracja','Spokojny bieg'],['wybieganie','Długi bieg'],['długi','Długi bieg'],['długi bieg','Długi bieg'],['tempo','Bieg ciągły'],
+  ['bieg ciągły','Bieg ciągły'],['progresja','Progresja'],['interwały','Interwały'],['interwaly','Interwały'],['start','Trening mieszany'],['wyścig','Trening mieszany'],['trening mieszany','Trening mieszany'],['rytmy','Rytmy'],['podbiegi','Podbiegi'],['fartlek','Fartlek']])
+const ODPOCZYNEK=['odpoczynek','dzień wolny','wolne'],slowa=x=>String(x??'').replace(/[\p{Cc}]/gu,' ').replace(/\s+/g,' ').trim()
+function oczekiwana(t,wlasna){
+  const n=slowa(t.type).toLowerCase(),m=metry(t.distance_km),min=Math.round(Number(t.duration_min??0)),czas=min>0&&min<=1440
+  if(ODPOCZYNEK.includes(n))return {typ:'Dzień wolny',minuty:null}
+  if(BIEGI_PLANU.has(n)&&m>0)return {typ:BIEGI_PLANU.get(n),metry:m}
+  if(!czas)return null
+  if(n==='regeneracja')return {typ:'Regeneracja',minuty:min}
+  if(BIEGI_PLANU.has(n))return {typ:BIEGI_PLANU.get(n),sekundy:min*60}
+  const inna=n==='mobilność'?wlasna?'Joga i mobilność':'Mobilność':INNE.get(n)?.rodzaj
+  return inna?{typ:inna,minuty:min}:null
+}
+
 export function rozlicz({paczka,katalog,org='biegamy',fala=null}){
   const d=paczka.dane,teraz=Date.parse(paczka.manifest.wykonano),problemy=new Map(),liczby={}
   const problem=(kod,przyklad)=>{const p=problemy.get(kod)??{kod,ile:0,przyklady:[]};p.ile++;if(p.przyklady.length<5)p.przyklady.push(przyklad);problemy.set(kod,p)}
@@ -180,9 +195,12 @@ export function rozlicz({paczka,katalog,org='biegamy',fala=null}){
 
     // 3. Plany.
     const poniedzialek=(x=>{const n=new Date(x+'T12:00Z');n.setUTCDate(n.getUTCDate()-(n.getUTCDay()+6)%7);return n.toISOString().slice(0,10)})(dzienW(teraz))
-    const kalendarz=new Map(czytaj('klub','SELECT konto,trener,id,wersja,data,typ,metry,decyzja FROM plan_biegow WHERE org=? ORDER BY wersja',org).map(r=>[r.konto+'\n'+r.trener+'\n'+r.id,r]))
-    const p0=liczby.plany={wPaczce:0,wKalendarzu:0,tylkoHistoria:0}
-    const planWierszy=new Map()
+    const kalendarz=grupy(czytaj('klub',`SELECT b.konto,b.trener,b.id,b.wersja,b.data,b.typ,b.metry,b.decyzja,o.plan FROM plan_biegow b
+      LEFT JOIN odcinki_biegu o ON (o.org,o.konto,o.trener,o.wersja)=(b.org,b.konto,b.trener,b.wersja) WHERE b.org=? ORDER BY b.wersja`,org).map(({plan,...r})=>{
+      const x=plan===null?{}:JSON.parse(plan),{opis='',minuty,odcinki}=Array.isArray(x)?{odcinki:x}:x
+      return {...r,opis,minuty,sekundy:odcinki?suma(odcinki,o=>(o.sekundy??0)*o.powtorzenia):null}
+    }),r=>r.konto+'\n'+r.trener+'\n'+r.id)
+    const p0=liczby.plany={wPaczce:0,wKalendarzu:0,czeka:0,tylkoHistoria:0,bezMiary:0,zmienioneWOne:0,skasowane:0},planWierszy=new Map(),plany=[]
     for(const t of d.trainings){
       const k=konto.get(t.athlete_id)
       if(!k||wlasne.has(t.id))continue
@@ -192,16 +210,46 @@ export function rozlicz({paczka,katalog,org='biegamy',fala=null}){
       planWierszy.set(k,(planWierszy.get(k)??0)+1)
       sprawdz((r.dane.metry??0)===metry(t.distance_km)&&tekst(t.description)===(r.dane.opis??'')&&tekst(t.pace)===(r.dane.tempo??'')&&r.dzien===String(t.date).slice(0,10),'zmieniona treść planu',t.id)
       const autor=konto.get(wedlugLogowania.get(t.coach_id))??(t.plan_source==='coach'&&!t.coach_id?konto.get(wedlugLogowania.get(profil.get(t.athlete_id).coach_id)):null)
-      const powinien=autor&&autor!==k&&(trenerzy.has(t.coach_id)||!t.coach_id)&&String(t.date).slice(0,10)>=poniedzialek&&t.status==='planned'&&isRunType(t.type)&&metry(t.distance_km)>0
-      const nr=/^kalendarz\/(\d+)$/.exec(r.stan)?.[1]
-      if(powinien){
-        const w=nr&&kalendarz.get(k+'\n'+autor+'\n'+nr)
-        if(!w){problem('plan nie trafił do kalendarza One',t.id);continue}
-        p0.wKalendarzu++
-        sprawdz(w.wersja!==w.id||w.data===r.dzien&&w.metry===metry(t.distance_km),'inny bieg w kalendarzu One',t.id)
-      }else{p0.tylkoHistoria++;sprawdz(!nr,'w kalendarzu One jest bieg, którego nie powinno być',t.id)}
+      const trener=autor&&autor!==k&&(trenerzy.has(t.coach_id)||!t.coach_id)?autor:null,wlasna=!trener&&(autor===k||!t.coach_id&&t.plan_source!=='coach')
+      const aktualny=r.dzien>=poniedzialek&&t.status==='planned'&&(trener||wlasna)
+      plany.push({t,r,k,czyj:trener??k,wlasna,aktualny,ma:aktualny?oczekiwana(t,wlasna):null})
     }
-    for(const [k,l] of wHistorii)sprawdz(l.filter(r=>r.rodzaj==='plan').length===(planWierszy.get(k)??0),'plan, którego nie było w starej bazie',skad.get(k)?.zrodlo)
+    // Dzień wolny ustępuje treningowi, a z dwóch dni wolnych albo dwóch mobilności zostaje jedna. Ustępuje też temu, co w tym dniu stoi już w One.
+    const dni=grupy(plany.filter(x=>x.ma),x=>x.k+'\n'+x.czyj+'\n'+x.r.dzien),numer=r=>/^(kalendarz|wlasny)\/(\d+)$/.exec(r.stan)
+    const samotna=x=>['Dzień wolny','Mobilność'].includes(x.ma.typ)
+    for(const l of dni.values())for(const x of l)x.ustepuje=samotna(x)&&(x.ma.typ==='Dzień wolny'&&l.some(y=>y.ma.typ!=='Dzień wolny')||l.some(y=>y!==x&&y.ma.typ===x.ma.typ&&numer(y.r)))
+    const wOneTegoDnia=(x,nr)=>[...kalendarz].some(([kl,w])=>kl.startsWith(x.k+'\n'+x.czyj+'\n')&&w.at(-1).id!==nr&&w.at(-1).data===x.r.dzien&&w.at(-1).decyzja!=='odwołano'&&(samotna(x)||w.at(-1).typ==='Dzień wolny'))
+    const zgodna=(w,{t,r,ma})=>w.data===r.dzien&&w.typ===ma.typ&&w.metry===(ma.metry??0)&&(ma.sekundy===undefined||w.sekundy===ma.sekundy)&&(ma.minuty===undefined||(w.minuty??null)===ma.minuty)&&
+      [slowa(t.description).slice(0,300),slowa(t.pace).slice(0,60),slowa(t.heart_rate).slice(0,60)].every(s=>slowa(w.opis).includes(s))
+    const tresc=w=>w&&JSON.stringify([w.data,w.typ,w.metry??0,w.minuty??null,w.opis??'']),miejsca=new Set(),wgNumeru=grupy([...kalendarz.keys()],kl=>kl.split('\n')[0]+'\n'+kl.split('\n')[2])
+    // Plan trenera, którego numer zniknął ze starej bazy razem z jego kontem, zostaje w kalendarzu, do którego wszedł.
+    const gdzie=({t,r,k,czyj,wlasna},[,miejsce,nr],weszla)=>miejsce==='wlasny'?k+'\n'+k+'\n'+nr:t.coach_id&&!wlasna&&czyj!==k?k+'\n'+czyj+'\n'+nr:
+      (wgNumeru.get(k+'\n'+nr)??[]).find(kl=>kl.split('\n')[1]!==k&&kalendarz.get(kl).some(w=>tresc(w)===weszla))??null
+    for(const x of plany){
+      const {t,r,k,wlasna,aktualny,ma,ustepuje}=x,wpis=numer(r),weszla=tresc(r.dane.kalendarz),miejsce=wpis&&gdzie(x,wpis,weszla),wersje=miejsce&&kalendarz.get(miejsce),ostatnia=wersje?.at(-1)
+      if(miejsce)sprawdz(!miejsca.has(miejsce),'dwa dawne treningi w jednym miejscu kalendarza One',t.id)
+      miejsca.add(miejsce)
+      if(!aktualny||!ma||ustepuje){
+        p0.tylkoHistoria++
+        if(aktualny&&!ma)p0.bezMiary++
+        // Zrobiony albo sprzed tego tygodnia mógł wejść do kalendarza wcześniej. Ten, którego kalendarz już nie pokaże, jest odwołany albo zmieniony w One.
+        sprawdz(r.stan!=='plan-czeka'&&(!wpis||wersje?.some(w=>tresc(w)===weszla)&&(!aktualny||ostatnia.wersja>ostatnia.id)),'w kalendarzu One jest trening, którego nie powinno być',t.id)
+        continue
+      }
+      if(wlasna&&r.stan==='plan-czeka'){p0.czeka++;sprawdz(skad.get(k).stan==='czeka','plan nie trafił do kalendarza One',t.id);continue}
+      if(!wpis&&r.dane.powod==='zajety-dzien'&&wOneTegoDnia(x)){p0.tylkoHistoria++;continue}
+      if(!wersje||wlasna!==(wpis[1]==='wlasny')){problem('plan nie trafił do kalendarza One',t.id);continue}
+      p0.wKalendarzu++
+      // Zmiana w One dopisuje nową wersję, więc wśród starszych musi być ta, która tu weszła. Inaczej ktoś zmienił zapis po cichu.
+      const zmieniona=tresc(ostatnia)!==weszla||ostatnia.decyzja!=='zapis'
+      if(zmieniona)p0.zmienioneWOne++
+      sprawdz(zmieniona?wersje.slice(0,-1).some(w=>tresc(w)===weszla):zgodna(ostatnia,x)||wOneTegoDnia(x,ostatnia.id),'inny trening w kalendarzu One',t.id)
+    }
+    for(const [k,l] of wHistorii){
+      const plan=l.filter(r=>r.rodzaj==='plan'),skasowane=plan.filter(r=>r.stan==='skasowany')
+      p0.skasowane+=skasowane.length
+      sprawdz(plan.length-skasowane.length===(planWierszy.get(k)??0)&&!skasowane.some(r=>d.trainings.some(t=>t.id===r.id)),'plan, którego nie było w starej bazie',skad.get(k)?.zrodlo)
+    }
 
     // 4. Odznaki: ta sama data, żadnej zgubionej i żadnej dodanej przy okazji.
     const medale=new Map(czytaj('heritage','SELECT konto,id,nr,czas FROM heritage_medale WHERE org=?',org).map(r=>[r.konto+'\n'+r.id,r])),oczekiwane=new Map(),o0=liczby.odznaki={zDawnaData:0,dawne:0}
@@ -332,7 +380,8 @@ export function opis(r){
   for(const p of r.problemy)w.push('  ✗ '+p.kod+': '+p.ile+' (np. '+p.przyklady.slice(0,3).join(', ')+')')
   w.push('Osoby w One: '+l.osoby.wOne+'. Do decyzji: bez logowania '+l.osoby.bezLogowania+', drugi profil '+l.osoby.drugiProfil+', zawieszone '+l.osoby.zawieszone+', inna fala '+l.osoby.innaFala+', usunięte w One '+l.osoby.usunieteWOne)
   w.push('Treningi: '+l.treningi.wPaczce+' = w dzienniku '+l.treningi.wDzienniku+' + czeka na decyzję osoby '+l.treningi.czeka+(l.treningi.pytania?' + czeka na odpowiedź, czy to nie powtórzenie '+l.treningi.pytania:'')+' + tylko w historii '+l.treningi.tylkoHistoria+' + powtórzenia '+l.treningi.duplikaty+(l.treningi.juzWOne?' + znane One z innego źródła '+l.treningi.juzWOne:'')+(l.treningi.zOne?' + powstałe w One '+l.treningi.zOne:'')+'. Pary do sprawdzenia: '+l.paryDoSprawdzenia)
-  w.push('Plany: '+l.plany.wPaczce+' = w kalendarzu '+l.plany.wKalendarzu+' + w historii '+l.plany.tylkoHistoria)
+  w.push('Plany: '+l.plany.wPaczce+' = w kalendarzu '+l.plany.wKalendarzu+(l.plany.czeka?' + czeka na decyzję osoby '+l.plany.czeka:'')+' + w historii '+l.plany.tylkoHistoria+(l.plany.zmienioneWOne?'. Zmienione potem w One: '+l.plany.zmienioneWOne:'')+(l.plany.skasowane?'. Skasowane w starej aplikacji: '+l.plany.skasowane:''))
+  if(l.plany.bezMiary)w.push('  Bez dystansu i czasu albo o nieznanej nazwie, do uzupełnienia przez trenera: '+l.plany.bezMiary)
   w.push('Odznaki z dawną datą: '+l.odznaki.zDawnaData+', spoza dzisiejszego katalogu: '+l.odznaki.dawne)
   w.push('Społeczność: '+Object.entries(l.spolecznosc).map(([k,v])=>k+' '+v).join(', '))
   const {zmienioneWyniki,...wydarzenia}=l.wydarzenia

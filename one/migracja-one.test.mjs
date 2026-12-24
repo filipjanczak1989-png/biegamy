@@ -84,7 +84,18 @@ test('rozliczenie wykrywa każde celowe uszkodzenie',{skip:pomin},()=>{
     ['trening pominięty bez powodu','klub',`UPDATE dawne SET stan='historia',dane=${j('powod',"'bez-czasu'")} WHERE rodzaj='trening' AND stan='czeka' AND konto='${bartek}'`],
     ['trening uznany za duplikat bez pary','klub',`UPDATE dawne SET dane=${j('duplikat',`'${uid(1)}'`)} WHERE json_extract(dane,'$.powod')='duplikat'`],
     ['plan nie trafił do kalendarza One','klub',`DELETE FROM plan_biegow WHERE konto='${ala}' AND id=1`],
-    ['inny bieg w kalendarzu One','klub',`UPDATE plan_biegow SET metry=metry+1000 WHERE konto='${ala}' AND id=1`],
+    ['inny trening w kalendarzu One','klub',`UPDATE plan_biegow SET metry=metry+1000 WHERE konto='${ala}' AND id=1`],
+    ['inny trening w kalendarzu One','klub',`UPDATE plan_biegow SET data=date(data,'+1 day') WHERE konto='${ala}' AND id=1`],
+    ['inny trening w kalendarzu One','klub',`UPDATE odcinki_biegu SET plan=${"json_set(plan,'$.opis','Luźno')"} WHERE konto='${ala}' AND wersja=1`],
+    ['inny trening w kalendarzu One','klub',`UPDATE odcinki_biegu SET plan=json_set(plan,'$.opis','Luźno') WHERE konto='${ala}' AND wersja=1;UPDATE dawne SET dane=${j('kalendarz.opis',"'Luźno'")} WHERE konto='${ala}' AND stan='kalendarz/1'`],
+    ['inny trening w kalendarzu One','klub',"UPDATE odcinki_biegu SET plan=json_set(plan,'$.minuty',45) WHERE json_extract(plan,'$.minuty')=40"],
+    ['inny trening w kalendarzu One','klub',`UPDATE plan_biegow SET typ='Mobilność' WHERE konto='${ala}' AND typ='Dzień wolny'`],
+    ['plan nie trafił do kalendarza One','klub',`DELETE FROM plan_biegow WHERE konto='${celina}'`],
+    ['plan nie trafił do kalendarza One','klub',"UPDATE dawne SET stan='plan-czeka' WHERE stan LIKE 'wlasny/%'"],
+    ['plan nie trafił do kalendarza One','klub',"UPDATE dawne SET stan='historia' WHERE stan LIKE 'wlasny/%'"],
+    ['dwa dawne treningi w jednym miejscu kalendarza One','klub',`UPDATE dawne SET stan='kalendarz/1' WHERE konto='${ala}' AND stan='kalendarz/2'`],
+    ['w kalendarzu One jest trening, którego nie powinno być','klub',`UPDATE dawne SET stan='kalendarz/1' WHERE rodzaj='plan' AND konto='${ala}' AND stan='historia'`],
+    ['plan, którego nie było w starej bazie','klub',`UPDATE dawne SET stan='skasowany' WHERE rodzaj='plan' AND konto='${ala}' AND stan='historia'`],
     ['brakujący plan','klub',`DELETE FROM dawne WHERE rodzaj='plan' AND konto='${ala}' AND stan='historia'`],
     ['brakująca odznaka','heritage',`DELETE FROM heritage_medale WHERE konto='${ala}' AND id='dystans_100'`],
     ['odznaka z inną datą','heritage',`UPDATE heritage_medale SET czas=czas+86400000 WHERE konto='${ala}' AND id='pierwszy_krok'`],
@@ -274,6 +285,83 @@ test('rower i siła ze starej aplikacji: wchodzą raz, poprawka przechodzi, zmia
     assert.equal(o.uslugi.aktywnosci.lista('biegamy',ala).every(w=>w.odbiorca!==null),true)
   },'trener')}finally{o.zamknij()}
   assert.ok([basen,joga].every(l=>logi.includes(l)))
+})
+
+test('plan ze starej aplikacji: cały tydzień ze słowami trenera, własny osobno, a kto zmienił go w One, ten ma pierwszeństwo',{skip:pomin},async()=>{
+  const k=s.kopia(baza),ala=konto(k,'ala'),bartek=konto(k,'bartek'),celina=konto(k,'celina'),trener=konto(k,'trener'),B=structuredClone(A.paczka),plany=B.dane.trainings
+  const dz=n=>dzienW(TERAZ+n*DOBA),wzor=plany.find(t=>t.athlete_id===ath('ala')&&t.date===dz(1)),na=n=>plany.find(t=>t.athlete_id===ath('ala')&&t.date===dz(n))
+  const nowy=(n,kto,dni,type,o={})=>{const t={...wzor,id:uid(910000+n),athlete_id:ath(kto),date:dz(dni),type,distance_km:null,duration_min:null,pace:null,heart_rate:null,description:null,steps:null,...o};plany.push(t);return t}
+  const jako=async(kto,fn,rola='zawodnik')=>{const o=otworzOne(k,{zegar});try{return await sesja(o,kto,async id=>fn(o,id),rola)}finally{o.zamknij()}}
+  const skrot=w=>[w.data,w.typ,w.metry??w.minuty??w.odcinki?.[0].sekundy??null,w.opis??''],plan=kto=>jako(kto,(o,id)=>({trenera:o.uslugi.terminy.czytaj(o.p,id)?.plan.map(skrot),odwolane:o.uslugi.terminy.czytaj(o.p,id)?.odwolane.map(skrot),wlasny:o.uslugi.terminy.wlasne(o.p,id).plan.map(skrot),nowe:o.uslugi.terminy.powiadomienie(o.p,id)?.nieprzeczytane}))
+  const wgDni=l=>[...l].sort((a,b)=>a[0]<b[0]?-1:a[0]>b[0]?1:0),zgodne=paczka=>{const r=rozlicz({paczka,katalog:k});assert.ok(r.ok,opis(r));return r.liczby.plany}
+  const INTERWALY='6 x 1 km, przerwa 2 min\nRozgrzewka 2 km, strefa tętna 2 / 6 × (1 km mocno, 3:45 do 3:50 min/km + Trucht 2 min)'
+  assert.deepEqual(await plan(ala),{trenera:[[dz(1),'Bieg ciągły',9000,'2 km rozgrzewki, 5 km w 4:50, 2 km schłodzenia\nTempo: 4:50 · Tętno: 160-168'],[dz(3),'Interwały',8000,INTERWALY],[dz(4),'Dzień wolny',null,''],
+    [dz(5),'Trening siłowy',40,'Przysiady <b>i deska</b> 🏋️‍♀️ "cytat" \\ukośnik\nnowy wiersz'],[dz(6),'Długi bieg',18000,'']],odwolane:[],wlasny:[],nowe:0},'plan trenera co do słowa i bez udawania nowości')
+  assert.deepEqual((await plan(celina)).wlasny,[[dz(2),'Długi bieg',15000,'Z generatora']],'plan z generatora stoi we własnym kalendarzu')
+
+  // Drugi dzień w starej aplikacji: nowe jednostki, w tym takie, których kalendarz One nie pokaże.
+  const interwaly=nowy(1,'ala',8,'Interwaly',{distance_km:10}),naCzas=nowy(2,'ala',9,'Spokojny',{duration_min:60})
+  nowy(3,'ala',9,'Odpoczynek');nowy(4,'ala',10,'Siłownia',{description:'wg kartki'})
+  const wlasny=nowy(5,'ala',11,'Spokojny',{coach_id:null,plan_source:'generator',distance_km:5}),wlasnyBartka=nowy(6,'bartek',3,'Regeneracja',{coach_id:null,plan_source:null,duration_min:30}),drugiBartka=nowy(8,'bartek',4,'Spokojny',{coach_id:null,plan_source:null,distance_km:4})
+  const dawnaTrenerka=nowy(9,'ala',14,'Spokojny',{distance_km:6,coach_id:uid(100000+OSOBY.trenerka)}),wolnyCeliny=nowy(10,'celina',5,'Odpoczynek',{coach_id:null,plan_source:'generator'}),dlugiCeliny=plany.find(t=>t.athlete_id===ath('celina')&&t.date===dz(2))
+  nowy(11,'ala',13,'Spokojny',{distance_km:6,coach_id:uid(100000+OSOBY.darek)})
+  let w=await wczytajDo(k,B)
+  assert.deepEqual(w.uwagi.planBezMiejsca,{'bez-miary':1,'zajety-dzien':1})
+  let p=await plan(ala)
+  assert.deepEqual([p.trenera.slice(5),p.wlasny,p.nowe],[[[dz(8),'Interwały',10000,''],[dz(9),'Spokojny bieg',3600,'']],[[dz(11),'Spokojny bieg',5000,'']],0],'plan trenera, którego w One nie ma, zostaje w historii')
+  const dawne=()=>jako(ala,(o,id)=>o.uslugi.terminy.dawne(o.p,id).map(skrot))
+  assert.deepEqual(await dawne(),[[dz(14),'Spokojny bieg',6000,'']],'plan od poprzedniej trenerki stoi osobno')
+  let l=zgodne(B)
+  assert.deepEqual([l.czeka,l.bezMiary,l.zmienioneWOne,l.skasowane],[2,1,0,0],'własny plan Bartka czeka na jego decyzję o trenerze')
+  assert.deepEqual(await jako(trener,(o,id)=>o.uslugi.terminy.wlasne(o.p,id,ala).plan.map(skrot),'trener'),[[dz(11),'Spokojny bieg',5000,'']],'trener widzi własną jednostkę na udokumentowanej zgodzie')
+
+  // W One trener zmienił interwały i dołożył dzień wolny. Ala przesunęła bieg na czas.
+  await jako(trener,(o,id)=>{
+    const z=o.uslugi.terminy.czytaj(o.p,id,ala),i=z.plan.find(x=>x.data===dz(3))
+    const {wersja}=o.uslugi.terminy.zapisz(o.p,id,{cel:ala,data:i.data,id:i.id,metry:8500,typ:i.typ,opis:i.opis,wersja:z.wersja})
+    o.uslugi.terminy.zapisz(o.p,id,{cel:ala,data:dz(12),id:null,metry:null,minuty:null,typ:'Dzień wolny',wersja})
+  },'trener')
+  await jako(celina,(o,id)=>o.uslugi.plan.wlasnyTrening(o.p,id,{id:null,wersja:o.uslugi.terminy.wlasne(o.p,id).wersja,data:dz(2),typ:'Rower',metry:null,minuty:60}))
+  await jako(ala,(o,id)=>{const z=o.uslugi.terminy.czytaj(o.p,id),i=z.plan.find(x=>x.data===dz(9));o.uslugi.plan.przesunTrening(o.p,id,{id:i.id,wersja:z.wersja,data:dz(10)})})
+  // W tym czasie w starej aplikacji: nowy opis, zamienione dni, skasowane wybieganie, interwały bez kilometrów i bieg w dniu, który w One jest wolny.
+  const C=structuredClone(B),c=C.dane.trainings,wC=t=>c.find(x=>x.id===t.id)
+  wC(na(1)).description='Dziś lżej';wC(na(3)).distance_km=12;[wC(na(4)).date,wC(na(5)).date]=[dz(5),dz(4)];wC(interwaly).distance_km=null;wC(naCzas).duration_min=50;wC(wlasny).distance_km=7
+  wC(dawnaTrenerka).coach_id=null;[wC(wolnyCeliny).date,wC(dlugiCeliny).date]=[dz(2),dz(5)]
+  C.dane.trainings=c.filter(t=>![na(6).id,drugiBartka.id].includes(t.id))
+  C.dane.trainings.push({...wC(na(1)),id:uid(910007),date:dz(12),description:null})
+  w=await wczytajDo(k,C)
+  assert.deepEqual([w.uwagi.zmienionePoPrzejsciu,w.uwagi.odwolanePlany,w.uwagi.planBezMiejsca],[2,2,{'bez-miary':2,'zajety-dzien':2}])
+  assert.deepEqual((await plan(celina)).wlasny,[[dz(2),'Rower',60,''],[dz(5),'Długi bieg',15000,'Z generatora']],'odpoczynek nie zostaje obok biegu, który wszedł na jego dzień')
+  p=await plan(ala)
+  assert.deepEqual(p.trenera,wgDni([[dz(1),'Bieg ciągły',9000,'Dziś lżej\nTempo: 4:50 · Tętno: 160-168'],[dz(3),'Interwały',8500,INTERWALY],[dz(4),'Trening siłowy',40,'Przysiady <b>i deska</b> 🏋️‍♀️ "cytat" \\ukośnik\nnowy wiersz'],[dz(5),'Dzień wolny',null,''],
+    [dz(10),'Spokojny bieg',3600,''],[dz(12),'Dzień wolny',null,'']]),'poprawki trenera przeszły, zmiany z One zostały, a dni wymieniły się miejscami')
+  assert.deepEqual([wgDni(p.odwolane),p.wlasny],[[[dz(6),'Długi bieg',18000,''],[dz(8),'Interwały',10000,'']],[[dz(11),'Spokojny bieg',7000,'']]])
+  assert.equal(p.nowe,8,'zmian, które trener zrobił w One, wczytanie nie oznacza jako przeczytane')
+  assert.deepEqual(await dawne(),[[dz(14),'Spokojny bieg',6000,'']],'trenerka usunęła konto w starej aplikacji, a plan nie przeskoczył do innego kalendarza')
+  l=zgodne(C)
+  assert.deepEqual([l.zmienioneWOne,l.skasowane,l.bezMiary],[3,2,2])
+  const przed=zrzut(k),trzeci=await wczytajDo(k,C)
+  assert.deepEqual([trzeci.historia.nowe,trzeci.historia.zmienione,trzeci.uwagi.odwolanePlany],[0,0,0])
+  assert.deepEqual(zrzut(k),przed,'ta sama paczka niczego nie zmienia')
+  // Po przeczytaniu następna poprawka ze starej aplikacji wchodzi po cichu.
+  await jako(ala,(o,id)=>o.uslugi.terminy.odczytano(o.p,id,{wersja:o.uslugi.terminy.czytaj(o.p,id).wersja}))
+  C.dane.trainings.find(t=>t.id===na(1).id).description='Jednak mocno'
+  await wczytajDo(k,C)
+  p=await plan(ala)
+  assert.deepEqual([p.trenera[0][3].split('\n')[0],p.nowe],['Jednak mocno',0])
+  // Historia mówi, czego kalendarz nie pokazał i dlaczego, a danych technicznych nie pokazuje.
+  const historia=await jako(ala,async(o,id)=>(await o.historia.polecenie(id,o.p.kontekst(id).rewizja,{typ:'lista',rodzaj:'plan'})).lista)
+  assert.deepEqual(historia.filter(x=>x.powod).map(x=>[x.dzien,x.powod]),[[dz(12),'zajety-dzien'],[dz(10),'bez-miary'],[dz(9),'zajety-dzien'],[dz(8),'bez-miary']])
+  assert.ok(historia.every(x=>!('kalendarz' in x)))
+  assert.match(zdanie('plan',historia.find(x=>x.dzien===dz(3))).reszta.join('\n'),/6 × \(1 km mocno/)
+
+  // Bartek decyduje o trenerze i dopiero wtedy jego własny plan staje w One.
+  assert.deepEqual((await plan(bartek)).wlasny,[])
+  await jako(bartek,(o,id)=>o.historia.polecenie(id,o.p.kontekst(id).rewizja,{typ:'decyzja',trener:false}))
+  assert.deepEqual((await plan(bartek)).wlasny,[[dz(3),'Regeneracja',30,'']])
+  assert.equal(sql(k,'klub','SELECT odbiorca FROM dopiski_planu WHERE konto=?',bartek)[0].odbiorca,null,'bez zgody trener go nie zobaczy')
+  assert.equal(zgodne(C).czeka,0)
+  assert.ok(plany.includes(wlasnyBartka))
 })
 
 test('decyzja zawodnika: jedno pytanie, potem cała historia w dzienniku, a trener widzi ją tylko po zgodzie',{skip:pomin},async()=>{

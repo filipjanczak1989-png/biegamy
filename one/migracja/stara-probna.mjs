@@ -125,7 +125,7 @@ export function daneProbne({teraz=Date.parse('2026-12-22T12:00:00Z'),zwyklych=IL
   const plan=(n,dni,type,km,{trener=O.trener,zrodlo='coach',status=dni<0?'done':'planned',...r}={})=>dodaj('trainings',{id:nowy(),athlete_id:uid(n),coach_id:trener&&konto(trener),date:dzienW(teraz+dni*DOBA),type,distance_km:km,
     status,plan_source:zrodlo,created_at:iso(teraz-20*DOBA),...r})
   plan(O.ala,1,'Tempo',9,{pace:'4:50',heart_rate:'160-168',description:'2 km rozgrzewki, 5 km w 4:50, 2 km schłodzenia'})
-  plan(O.ala,3,'Interwały',8,{description:'6 x 1 km, przerwa 2 min',steps:[{km:1,ile:6}]})
+  plan(O.ala,3,'Interwały',8,{description:'6 x 1 km, przerwa 2 min',steps:[{kind:'warmup',duration:{type:'distance',m:2000},target:{type:'hr_zone',zone:2},note:'Rozgrzewka'},{kind:'repeat',count:6,steps:[{kind:'run',duration:{type:'distance',m:1000},target:{type:'pace',min_s_per_km:225,max_s_per_km:230},note:'1 km mocno'},{kind:'recovery',duration:{type:'time',s:120},target:{type:'none'}}]}]})
   plan(O.ala,4,'Odpoczynek',null)
   plan(O.ala,5,'Siłownia',null,{duration_min:40,description:'Przysiady <b>i deska</b> 🏋️‍♀️ "cytat" \\ukośnik\nnowy wiersz'})
   plan(O.ala,6,'Wybieganie',18)
