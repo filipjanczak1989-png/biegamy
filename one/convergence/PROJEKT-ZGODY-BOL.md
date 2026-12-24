@@ -37,7 +37,7 @@ Zgadzam się, żeby BiegaMy One zapisywał moje zgłoszenia bólu i dyskomfortu.
 
 ## Pytania do Klaudiusza II
 
-1. **Rozjazd z polityką prywatności, do usunięcia przed zatwierdzeniem.** Polityka mówi: „Ponowna zgoda nie odsłania tego, co było przed jej cofnięciem”. Przy bólu jest inaczej: gdy zawodnik cofnie trenerowi sam zakres „Ból i dyskomfort”, a potem da go znowu, trener znów zobaczy dawne, zaznaczone zgłoszenia (sprawdzone 24.12.2026 na danych syntetycznych). Pokazanie jest związane z okresem zgody na treningi, a nie z okresem zakresu „bol”. Cofnięcie zgody na treningi działa zgodnie z polityką. Czy okres każdego zakresu zdrowotnego ma prowadzić Genesis, czy One?
+1. **Rozjazd z polityką prywatności, do usunięcia przed zatwierdzeniem.** Polityka mówi: „Ponowna zgoda nie odsłania tego, co było przed jej cofnięciem”. Ponowne nadanie samego zakresu zdrowotnego dziś to robi, i to nie tylko przy bólu: także przy odczuciach, tętnie i żywieniu. Dyrektor zdecydował 24.12.2026, że ma nie odsłaniać, a naprawa należy do wspólnych zasad Genesis. Reprodukcja i przyczyna: `PRZEKAZANIE-FINAL.md`.
 2. Czy wgląd trenera w ból ma wymagać dosłownej zapowiedzi w przyjętym tekście, tak jak żywienie (`ZAPOWIEDZ_TRENERA`)? Dziś pilnuje tego sama wersja rozdziału, w którym zdanie o trenerze już jest.
 
 ## Co zmienić przy zatwierdzeniu
