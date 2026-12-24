@@ -16,24 +16,10 @@ Commity późniejsze niż dostawa zawierają tylko ten dokument, reprodukcję i 
 
 ### Próbne scalenie z `codex/one-privacy-security`
 
-Wykonane lokalnie i niewypchnięte: `05b62087` z `828c10c6d9`. Tekstowych konfliktów nie ma, składniki 28/28. Tamta gałąź zawiera już wcześniejszy checkpoint `41bf2d25`.
-Pełne testy scalenia: 1029, w tym 1023 zielone, 5 czerwonych, 1 pominięty. Prób Chromium na scaleniu nie uruchamiano. Żadna próba przecieku nie jest czerwona.
+Wykonane lokalnie i niewypchnięte: ta gałąź z `e4053bc9a19b8d95adc12d48a686032458b0e366`, które zawiera już kod dostawy (`13e85d93`; `05b62087` dodaje do niego same dokumenty).
+Konfliktów nie ma, składniki 28/28, testy 1031: 1030 zielonych, 0 czerwonych, 1 pominięty. Prób Chromium na scaleniu nie uruchamiano, należą do odbioru wspólnego wydania.
 
-| Czerwony test | Przyczyna | Kto |
-|---|---|---|
-| `izolacja-polecen` (2 testy) | 10 nowych poleceń dostawy nie ma w `convergence/izolacja-rejestr.json` | Klaudiusz II, propozycja niżej |
-| `privacy-odbior` odbiór 12, `privacy-odbior-pelny` odbiór 5 | ten sam rejestr: `porownajOsoby` i `profilSportowy` oddają znacznik uprawnionej sesji | jak wyżej |
-| `inwentaryzacja` | plik `.github/workflows/one-izolacja.yml`. Czerwony także na samej gałęzi `codex/one-privacy-security`, bez tej dostawy | Klaudiusz II |
-
-Propozycja wpisów do rejestru:
-
-| Lista | Polecenia |
-|---|---|
-| `zeZnacznikiem` | `one:porownajOsoby` (`pelny`), `one:profilSportowy` (`beta`, `pelny`) |
-| `bezZnacznika`, `zmienia` | `one:zapiszBol`, `one:usunBol`, `one:odczytBolu`, `one:ustawPorownania`, `one:zapiszProfilSportowy` |
-| `bezZnacznika`, `bez-znacznika` | `one:bol`, `one:noweBole`, `one:porownanie` |
-
-Propozycja sprawdzona na próbnym scaleniu: oba odbiory (12 i 5) robią się zielone. `izolacja-polecen` zostaje czerwony z jednego powodu: trzy nowe odczyty bez podłożonych danych podnoszą dług do 110 przy limicie 107. Lepiej podłożyć w próbach zgłoszenie bólu i włączoną porównywarkę niż podnosić limit. Limitu ani rejestru autor dostawy nie zmienia.
+Wcześniejsza głowa `828c10c6` nie pasuje do dostawy: jej rejestr izolacji nie zna 10 nowych poleceń. Do złożenia brać `e4053bc9` albo nowszą.
 
 ## Dla Klaudiusza II: ponowny zakres odsłania dawne dane
 
