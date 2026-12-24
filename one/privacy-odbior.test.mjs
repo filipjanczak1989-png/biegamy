@@ -557,10 +557,17 @@ test('odbiór 10 · kopia danych i usunięcie po etapach 1 do 3: komplet własny
   const tekst=JSON.stringify(kopia.j)
   for(const co of ['ANIA-BLOK-ZIMOWY','ANIA-GRUPA-PORANNA','ANIA-POSILEK-SKYR','2611','451','TRENER-NOTATKA-O-ANI'])assert.ok(tekst.includes(co),'kopia danych Ani zawiera: '+co)
   for(const co of ['2722','TRENER-NOTATKA-O-ELI'])assert.ok(!tekst.includes(co),'kopia danych Ani nie zawiera cudzego: '+co)
+  // Inne osoby występują w kopii pod umowną nazwą („trener 1”), bez numeru konta i bez nazwy z profilu.
+  for(const co of ['"piotr"','Konto piotr','"ela"','Konto ela'])assert.ok(!tekst.includes(co),'kopia danych Ani wskazuje inną osobę: '+co)
+  assert.match(tekst,/trener 1/)
   // Kopia danych trenera: jego notatki o obu osobach, bez ich posiłków i regeneracji.
   const kopiaTrenera=JSON.stringify((await q('kopiaDanych','piotr')).j)
   for(const co of ['TRENER-NOTATKA-O-ANI','TRENER-NOTATKA-O-ELI'])assert.ok(kopiaTrenera.includes(co),'kopia trenera zawiera: '+co)
   for(const co of ['ANIA-POSILEK','451','2611'])assert.ok(!kopiaTrenera.includes(co),'kopia trenera zawiera cudze: '+co)
+  for(const co of ['"ania"','Konto ania','"ela"','Konto ela'])assert.ok(!kopiaTrenera.includes(co),'kopia trenera wskazuje zawodnika: '+co)
+  // Trener wie o tym, zanim cokolwiek zapisze: informacja stoi nad polem notatki.
+  const ekran=readFileSync(tu('widok-trenera.mjs'),'utf8')
+  assert.match(ekran,/el\(miejsce,'h2','Notatki'\)\n\s*el\(miejsce,'p','[^']*prawo dostępu do danych o sobie[^']*kopii jego danych[^']*danych innych osób[^']*'/,'informacja dla trenera nad notatkami')
   // Usunięcie Ani.
   assert.equal((await q('usunKonto','ania',{potwierdzenie:'USUŃ KONTO',klucz:'usun-ania'})).s,200)
   const bajty=()=>Object.entries(s.pliki).filter(([,p])=>typeof p==='string').flatMap(([nazwa,p])=>{
