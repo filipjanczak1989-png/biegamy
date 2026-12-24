@@ -360,6 +360,8 @@ export function terminy(db,wycofajImport,wlasnyFit){
       return nr
     }
   }
+  // Własny plan zapisany naraz: każda wersja mówi też, komu wtedy była pokazana.
+  const dopiszWlasny=(klucz,w,decyzja,odbiorca)=>zapiszDopisek.run(...klucz,warsztat.dopisz(klucz,w,decyzja),null,odbiorca)
   // Plan z BiegaMy.run: ta sama kontrola, te same zasady dnia i ten sam zapis co przy trenerze. Transakcję prowadzi narzędzie przejścia.
   // dawna: treść, z jaką jednostka weszła poprzednio. Kto zmienił ją od tego czasu w One, ten ma pierwszeństwo.
   const trescDawnej=w=>JSON.stringify([w.data,w.typ,w.metry??null,w.minuty??null,w.odcinki??null,w.opis??''])
@@ -554,7 +556,7 @@ export function terminy(db,wycofajImport,wlasnyFit){
   }
   const poWersji=zapytanie(`SELECT id,typ,metry,decyzja,${aktualny} AS aktualna,${dodatkowe} FROM plan_biegow AS b
     WHERE org=? AND konto=? AND trener=? AND wersja=?`)
-  return {...dziennikOdcinkow(db,zakres,poWersji,wycofajImport,wlasnyFit),kopiuj,cofnij,grupa,czytaj,dawne,zapisz,decyzjaBiegu,historiaBiegow,ostatniaWersja,jednostka:(...q)=>poWersji.get(...q),tydzien,siatka,powiadomienie,odczytano,wlasne,zapiszWlasny,decyzjaWlasna,przesunTrening,wersje,odbiorcaPlanu,warsztat,zDawnych}
+  return {...dziennikOdcinkow(db,zakres,poWersji,wycofajImport,wlasnyFit),mojKlucz,dopiszWlasny,kopiuj,cofnij,grupa,czytaj,dawne,zapisz,decyzjaBiegu,historiaBiegow,ostatniaWersja,jednostka:(...q)=>poWersji.get(...q),tydzien,siatka,powiadomienie,odczytano,wlasne,zapiszWlasny,decyzjaWlasna,przesunTrening,wersje,odbiorcaPlanu,warsztat,zDawnych}
 }
 
 // Identyfikatory są lokalne dla jednej relacji, nie są identyfikatorami kont.

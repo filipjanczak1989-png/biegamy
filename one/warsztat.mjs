@@ -17,6 +17,12 @@ const liczba=(n,a,b)=>Number.isSafeInteger(n)&&n>=a&&n<=b
 const PLAN_Z_GENERATORA={'Bieg spokojny':'Spokojny bieg','Wybieganie':'Długi bieg','Tempo':'Bieg ciągły','Interwały':'Interwały','Podbiegi':'Podbiegi','Rytmy':'Rytmy','Progresja':'Progresja','Fartlek':'Fartlek'}
 const tresc=({typ,metry,minuty,opis,odcinki})=>({typ,metry:metry??null,...(minuty===undefined?{}:{minuty}),...(opis?{opis}:{}),...(odcinki?{odcinki}:{})})
 
+// Inna objętość tej samej jednostki. Rozpis na odcinki zostaje bez zmian, bo przestałby się zgadzać.
+export const skaluj=(j,procent)=>{
+  const skala=(n,krok)=>Math.max(krok,Math.round(n*procent/100/krok)*krok)
+  return {...j,...(j.odcinki||procent===100?{}:{metry:j.metry?skala(j.metry,100):j.metry,...(j.minuty?{minuty:skala(j.minuty,1)}:{})})}
+}
+
 export function warsztat(db,{terminy,plan}){
   const T=terminy.warsztat
   db.exec(`CREATE TABLE IF NOT EXISTS warsztat_trenera(
@@ -135,9 +141,7 @@ export function warsztat(db,{terminy,plan}){
       if(q.do===null)return {jednostki:w.jednostki.filter(j=>!w1(j,q.z))}
       wymagaj(!w.jednostki.some(j=>w1(j,q.do)),409)
       let nr=nowyNr(w.jednostki)
-      const skala=(n,krok)=>Math.max(krok,Math.round(n*q.procent/100/krok)*krok)
-      return {jednostki:[...w.jednostki,...zrodlo.map(j=>({...j,nr:nr++,dzien:j.dzien+7*(q.do-q.z),
-        ...(j.odcinki||q.procent===100?{}:{metry:j.metry?skala(j.metry,100):j.metry,...(j.minuty?{minuty:skala(j.minuty,1)}:{})})}))]}
+      return {jednostki:[...w.jednostki,...zrodlo.map(j=>({...skaluj(j,q.procent),nr:nr++,dzien:j.dzien+7*(q.do-q.z)}))]}
     })
   }
   function wstawSzablon(p,s,q){
@@ -150,13 +154,11 @@ export function warsztat(db,{terminy,plan}){
       return {jednostki:[...w.jednostki,...z.jednostki.map(j=>({...j,nr:nr++,dzien:j.dzien-pierwszy+q.dzien}))]}
     })
   }
-  // Generator układa szkic. Pytania o ból tu nie ma: to dana o zdrowiu zawodnika, a trener podaje wyłącznie parametry planu.
-  function generujSzkic(p,s,q){
-    const k=trener(p,s)
-    wymagaj(klucze(q,'id','nazwa','dystans','dataStartu','dniWTygodniu','tempo','km','czas')&&nazwaOk(q.nazwa))
+  // Plan z generatora jako zwykłe jednostki. Korzysta z niego warsztat trenera i własny plan zawodnika (samodzielny.mjs).
+  function zGeneratora(q){
     wymagaj(['5k','10k','half','marathon'].includes(q.dystans)&&[3,4,5,6].includes(q.dniWTygodniu)&&data(q.dataStartu)&&liczba(q.tempo,120,1200))
     wymagaj(Number.isFinite(q.km)&&q.km>0&&q.km<=500&&(q.czas===null||liczba(q.czas,1,86400)))
-    const w=generator.uloz({today:dzis(),dystans:q.dystans,dataStartu:q.dataStartu,dniWTygodniu:q.dniWTygodniu,poziom:{p10sec:q.tempo,objetoscTygodniowa:q.km},bol:null,celCzasowy:q.czas})
+    const w=generator.uloz({today:dzis(),dystans:q.dystans,dataStartu:q.dataStartu,dniWTygodniu:q.dniWTygodniu,poziom:{p10sec:q.tempo,objetoscTygodniowa:q.km},bol:q.bol??null,celCzasowy:q.czas})
     if(!w.ok)return {ok:false,powod:w.sciana.komunikat}
     const start=w.plan.start_date,poza=new Set(),jednostki=[]
     for(const t of w.treningi){
@@ -166,8 +168,17 @@ export function warsztat(db,{terminy,plan}){
       const opisT=[t.target_pace&&'Tempo '+t.target_pace,t.description??t.title].filter(Boolean).join('. ').replace(/[\u0000-\u001f\u007f]+/g,' ').trim().slice(0,600).trim()
       jednostki.push({nr:jednostki.length+1,dzien:Math.round((Date.parse(t.date)-Date.parse(start))/86400000),typ:typ??'Spokojny bieg',metry:Math.round(t.target_distance_km*1000),opis:opisT})
     }
-    const uwagi=[w.plan.ai_summary,'Propozycja generatora. Sprawdź każdy tydzień przed zatwierdzeniem. Generator nie zna historii, zdrowia ani kalendarza zawodnika.',
-      ...w.meta.zalozenia,...(poza.size?['Rodzaje zapisane jako spokojny bieg: '+[...poza].join(', ')+'.']:[])].filter(Boolean)
+    return {ok:true,start,jednostki,poza:[...poza],opis:w.plan.ai_summary,zalozenia:w.meta.zalozenia}
+  }
+  // Generator układa szkic. Pytania o ból tu nie ma: to dana o zdrowiu zawodnika, a trener podaje wyłącznie parametry planu.
+  function generujSzkic(p,s,q){
+    const k=trener(p,s)
+    wymagaj(klucze(q,'id','nazwa','dystans','dataStartu','dniWTygodniu','tempo','km','czas')&&nazwaOk(q.nazwa))
+    const g=zGeneratora({dystans:q.dystans,dataStartu:q.dataStartu,dniWTygodniu:q.dniWTygodniu,tempo:q.tempo,km:q.km,czas:q.czas})
+    if(!g.ok)return g
+    const {start,jednostki,poza}=g
+    const uwagi=[g.opis,'Propozycja generatora. Sprawdź każdy tydzień przed zatwierdzeniem. Generator nie zna historii, zdrowia ani kalendarza zawodnika.',
+      ...g.zalozenia,...(poza.length?['Rodzaje zapisane jako spokojny bieg: '+poza.join(', ')+'.']:[])].filter(Boolean)
     return {ok:true,szkic:transakcja(()=>utworz(k,q.id,()=>({nazwa:q.nazwa,zrodlo:'generator',start,jednostki,uwagi})))}
   }
   // Plan zawodnika jako szkic. Przechodzi sam plan trenera: bez wykonania, odczuć, własnych treningów i nazwiska zawodnika.
@@ -264,6 +275,17 @@ export function warsztat(db,{terminy,plan}){
     }
     return {wdrozenia:[...nry.values()].slice(0,20)}
   }
+  function cofnijWersje(klucz,w,dotkniety,dopisz){
+    const wersje=[],wynik={odwolano:0,przywrocono:0,zostalo:0}
+    for(let nr=w.od_wersji+1;nr<=w.do_wersji;nr++)wersje.push(T.zapisana(klucz,nr))
+    for(const [decyzja,odwrotna] of [['zapis','odwołano'],['odwołano','przywrócono']])for(const v of wersje.filter(v=>v.decyzja===decyzja)){
+      const x=T.data(klucz,v.id)
+      if(!v.aktualna||dotkniety(x)||odwrotna==='przywrócono'&&kolizjaDnia(T.aktywne(klucz),x)){wynik.zostalo++;continue}
+      dopisz(x,odwrotna)
+      wynik[odwrotna==='odwołano'?'odwolano':'przywrocono']++
+    }
+    return wynik
+  }
   // Cofnięcie rusza tylko to, czego nikt od zatwierdzenia nie zmienił i co jeszcze przed nami. Wykonanych i dawnych dni nie kasuje.
   function cofnijWdrozenie(p,s,q){
     const k=trener(p,s)
@@ -278,18 +300,11 @@ export function warsztat(db,{terminy,plan}){
         // Osoby, która odeszła albo cofnęła zgodę, nie zmieniamy.
         try{klucz=kluczOsoby(p,s,k,w.konto)}catch(e){if(e.kod!==403)throw e;continue}
         wynik.ponowienie=false
-        const wersje=[],dotkniety=dotkniete(p,s,w.konto)
-        for(let nr=w.od_wersji+1;nr<=w.do_wersji;nr++)wersje.push(T.zapisana(klucz,nr))
-        for(const [decyzja,odwrotna] of [['zapis','odwołano'],['odwołano','przywrócono']])for(const v of wersje.filter(v=>v.decyzja===decyzja)){
-          const x=T.data(klucz,v.id)
-          if(!v.aktualna||dotkniety(x)||odwrotna==='przywrócono'&&kolizjaDnia(T.aktywne(klucz),x)){wynik.zostalo++;continue}
-          T.dopisz(klucz,x,odwrotna)
-          wynik[odwrotna==='odwołano'?'odwolano':'przywrocono']++
-        }
+        for(const [n,ile] of Object.entries(cofnijWersje(klucz,w,dotkniete(p,s,w.konto),(x,decyzja)=>T.dopisz(klucz,x,decyzja))))wynik[n]+=ile
         oznaczCofniete.run(k.org,k.konto,q.nr,w.konto)
       }
       return wynik
     })
   }
-  return {polecenia:{warsztat:lista,nowySzkic,nazwijSzkic,usunSzkic,jednostkaSzkicu,tydzienSzkicu,wstawSzablon,generujSzkic,szkicZPlanu,podgladWdrozenia,wdrozPlan,wdrozenia,cofnijWdrozenie},kluczOsoby,trener}
+  return {polecenia:{warsztat:lista,nowySzkic,nazwijSzkic,usunSzkic,jednostkaSzkicu,tydzienSzkicu,wstawSzablon,generujSzkic,szkicZPlanu,podgladWdrozenia,wdrozPlan,wdrozenia,cofnijWdrozenie},kluczOsoby,trener,uloz,zGeneratora,cofnijWersje}
 }

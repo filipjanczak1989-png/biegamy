@@ -37,6 +37,8 @@ Od najbardziej ryzykownych:
 13. **Warsztat trenera** (`warsztat.mjs`, `zespol-trenera.mjs`). Plan dla wielu osób naraz, cofnięcie, zastąpienie, dwa urządzenia trenera, zawodnik, który w tym czasie coś zrobił albo cofnął zgodę. Kto poza autorem zobaczy notatkę, także w kopii danych i w błędach serwera.
 14. **Forma i sygnały** (`forma.mjs`, `analiza.mjs`, `METODOLOGIA-FORMY.md`). Policz CTL, ATL i TSB własnym programem na tym samym dzienniku. Czy z liczb albo sygnałów trener odczyta ocenę, której mu nie pokazano. Czy brak danych gdzieś udaje zero.
 15. **Dziennik żywieniowy** (`dziennik-jedzenia.mjs`, `mikro.mjs`). Wpis za dawny dzień, zmiana z dwóch urządzeń, usunięcie, cofnięcie zgody i kopia danych. Czy trener może dostać cokolwiek, zanim zapowie to treść zgody.
+16. **Plan bez trenera** (`samodzielny.mjs`). Generator, kopia tygodnia i cofnięcie całości, gdy w tym czasie coś zmienił trener, drugie urządzenie albo import. Czy trener widzi start zapisany przed jego zgodą.
+17. **Dawny plan i dawne treningi inne niż bieg** (`migracja/plan-dawny.mjs`, `terminy.mjs`: `zDawnych`, `dziennik-aktywnosci.mjs`: `zDawnych`). Dwa wczytania, między nimi zmiana w obu aplikacjach, zamiana dni, skasowany trening, zmiana trenera. Czy słowa trenera mogą zginąć, a rozliczenie i tak być zielone.
 
 ## 3. Moje zmiany w cudzych plikach, do przyjęcia albo odrzucenia
 
@@ -53,6 +55,7 @@ Od najbardziej ryzykownych:
 | `one/wykonanie.mjs`, `one/plan-zawodnika.mjs`, `one/okres.mjs`, `one/widok.mjs` | Historia i raport okresu biorą wynik z projekcji „Plan i wykonanie”. Automat nie poprawia wyboru zawodnika w bramce importów | Operation One, etap 1 |
 | `one/warsztat.mjs`, `one/widok-trenera.mjs` | cofnięcie i zastąpienie całego planu omija treningi już zrobione | Operation One, etap 2 |
 | `one/panel.mjs` | start trenera pokazuje też treningi dopisane przez zawodnika | lokalna Astra, Operation One |
+| `one/terminy.mjs`, `one/dziennik-aktywnosci.mjs`, `one/widok-treningow.mjs` | wejście dla dawnego planu i dawnych treningów innych niż bieg. Zasady dnia, wersji i zgody te same, co przy zwykłym zapisie | lokalna Astra, Operation One |
 | `one/dziennik.mjs`, `one/bramka-fit.mjs`, `one/heritage/one.mjs` | przypisanie do planu nie jest poprawką pomiaru i nie wchodzi do społeczności (`PROBA-WYBOR-BIEGU.md`) | lokalna Astra, Astra Cloud |
 
 ## 4. Co jest warunkiem PASS

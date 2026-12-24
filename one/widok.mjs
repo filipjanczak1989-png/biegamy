@@ -13,8 +13,8 @@ import {odznaki} from '/katalog.js'
 const dni=['Pon','Wt','Śr','Czw','Pt','Sob','Ndz']
 const klucz=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
 
-export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal},przed=null){
-  const otworz=nr=>widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal},nr)
+export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,od,generator},przed=null){
+  const otworz=nr=>widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,od,generator},nr)
   const dalej=()=>otworz(przed)
   root.replaceChildren()
   const pasek=el(root,'div','','wiersz')
@@ -23,6 +23,10 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   root.dataset.ekran=typ
   el(root,'h1',typ)
   const rozszerzony=document.documentElement.hasAttribute('data-heritage'),beta=document.documentElement.hasAttribute('data-beta')
+  if(beta&&['Starty','Starty zawodnika'].includes(typ)){
+    await (await import('./widok-startow.mjs')).widokStartow(cel,{root,el,przycisk,lista,api},generator)
+    if(cel)return
+  }
   if(rozszerzony&&!cel&&['Moderacja','Profil','Cele','Wyzwania','Pojedynki','Starty','Miasto Dobra','Społeczność','Odznaki'].includes(typ)){
     const {wspolny}=await import('./heritage/wspolny.mjs')
     return wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed,dni,odznaki})
@@ -37,7 +41,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     return cel?m.widokDiety(cel,n):m.widokZywienia(n)
   }
   if(typ==='Forma i analiza')return (await import('./widok-analizy.mjs')).widokAnalizy(cel,{root,el,przycisk,lista,api},(t,kto)=>widok(t,kto,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal}))
-  if(typ==='Plan i wykonanie')return (await import('./widok-planu.mjs')).widokPlanu(cel,{root,el,przycisk,lista,api},()=>widok('Dziennik treningów',cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal}))
+  if(typ==='Plan i wykonanie')return (await import('./widok-planu.mjs')).widokPlanu(cel,{root,el,przycisk,lista,api},()=>widok('Dziennik treningów',cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal}),od)
   if(typ==='Moje wizyty'){
     const {wpisy,wejscia,terminy}=await api('mojeWizyty',{grafik:true})
     el(root,'p','Pozostałe wejścia na karnecie · '+wejscia,'uwaga')

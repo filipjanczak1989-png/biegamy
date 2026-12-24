@@ -17,7 +17,7 @@ Raport powstał na `30755e3e`. Po decyzji Filipa („odczucia i odpowiedź pod k
 | B-4 Przycisk GPX | REGRESJA | Widoczny tylko, gdy serwer przyjmie zapis | `beta-prawda.test.mjs` |
 | B-5 Lista ograniczeń dla testera | BRAK | Strona `/ograniczenia` | `dokumenty/OGRANICZENIA-BETY.md` |
 
-Rzeczywisty obieg w Chromium: `convergence/proba-dziennika.py`. Stany w 61 wierszach części 3.1–3.10 (DZIAŁA, CZĘŚCIOWO, BRAK, REGRESJA, NIEZWERYFIKOWANE): przed fazą II 14, 9, 30, 6, 2. Po fazie II 17, 13, 29, 0, 2. Po etapie 1 Operation One 23, 10, 26, 0, 2. Po etapach 1–4 i wspólnym złożeniu **32, 13, 14, 0, 2**.
+Rzeczywisty obieg w Chromium: `convergence/proba-dziennika.py`. Stany w 61 wierszach części 3.1–3.10 (DZIAŁA, CZĘŚCIOWO, BRAK, REGRESJA, NIEZWERYFIKOWANE): przed fazą II 14, 9, 30, 6, 2. Po fazie II 17, 13, 29, 0, 2. Po etapie 1 Operation One 23, 10, 26, 0, 2. Po etapach 1–4 i wspólnym złożeniu 32, 12, 15, 0, 2. Po etapie 5 i przeniesieniu dawnego roweru, siły i planu **33, 13, 13, 0, 2**.
 
 ### Operation One, etap 1: pełny dziennik treningowy
 
@@ -65,10 +65,19 @@ Metodologia i progi: [`dokumenty/METODOLOGIA-FORMY.md`](dokumenty/METODOLOGIA-FO
 | Przepisy i ulubione | BRAK | CZĘŚCIOWO. Własne, dziesięć gotowych i ulubione. Bez zdjęć i dawnej biblioteki | jw. |
 | Wgląd trenera w dietę | BRAK | CZĘŚCIOWO. Gotowy, w Becie zamknięty, bo treść zgody mówi, że trener posiłków nie widzi | `convergence-zdrowie.test.mjs` |
 
+### Operation One, etap 5: Samodzielność zawodnika
+
+| Funkcja | Przed | Teraz | Dowód |
+|---|---|---|---|
+| Generator z zapisem do własnego kalendarza | CZĘŚCIOWO, tylko ekran | DZIAŁA. Podgląd, zapis, cofnięcie całości | `samodzielny.test.mjs`, `proba-dziennika.py` |
+| Edycja, przesuwanie, kopiowanie jednostek i tygodnia | CZĘŚCIOWO, bez kopiowania | DZIAŁA. Kopia tygodnia także z inną objętością | jw. |
+| Cele startowe i przygotowania | BRAK | DZIAŁA. Odliczanie, plan i dziennik tydzień po tygodniu | jw. |
+| Planowanie bez trenera | DZIAŁA | DZIAŁA, także z generatorem | jw., osoba bez relacji z trenerem |
+
 ## 1. Wniosek
 
 - **Zamknięta Beta:** parytet jej nie blokuje, bo stara aplikacja działa obok. **5 rzeczy w produkcie** (B-1 do B-5) wykonano w fazie II i czekają na audyt. Osobno pozostają bramki odbiorowe B1–B15 z `KANDYDAT-BETA.md`.
-- **Pełna migracja:** dziś **nie**. Z 13 blokad (M-1 do M-13) zamknięte są cztery: M-1, M-2, M-4 i M-8. Zostaje **9**, z czego M-6, M-7 i M-11 są w części zrobione. Najcięższe: powiadomienia na telefon, zawody i Miasto Dobra na żywo oraz zdrowotna historia zawodnika.
+- **Pełna migracja:** dziś **nie**. Z 13 blokad (M-1 do M-13) zamkniętych jest pięć: M-1, M-2, M-3, M-4 i M-8. Zostaje **8**, z czego M-6, M-7 i M-11 są w części zrobione. Najcięższe: powiadomienia na telefon, zawody i Miasto Dobra na żywo oraz zdrowotna historia zawodnika.
 - **Czego brakuje w spisie `RC3.md`:** sześciu ustaleń z części 5. Cztery z nich zamknęła faza II.
 
 ## 2. Jak sprawdzano
@@ -107,7 +116,7 @@ Kolumna „Blokuje”: **Beta**, **Migracja**, **—** (nie blokuje), **Decyzja*
 | Oznaczenie wykonania treningu innego niż bieg | DZIAŁA | `kalendarz.html:2730` | [P] `wykonanieTreningu`: wskazanie wpisu, „niewykonany”, cofnięcie | — |
 | Rodzaj biegu (interwały, tempo, długi) bez planu | DZIAŁA | `zawodnik.html:9400` | [P] `rodzajBiegu`, a bez oznaczenia plik i plan. Tak samo w odznakach. Do starej aplikacji wraca rodzaj od zawodnika i z pliku (`migracja-powrot.test.mjs`) | — |
 | Przesunięcie treningu przez zawodnika | DZIAŁA | `kalendarz.html:4318` | [P] `przesunTrening`, do 31 dni, z historią u trenera | — |
-| Własny plan zawodnika bez trenera | DZIAŁA | `zawodnik.html:6925` | [P] `wlasnyTrening`, `decyzjaWlasna`. Bez podpowiedzi generatora | — |
+| Własny plan zawodnika bez trenera | DZIAŁA | `zawodnik.html:6925` | [P] `wlasnyTrening`, `decyzjaWlasna`, generator i kopia tygodnia (`samodzielny.mjs`) | — |
 | Dodanie pliku GPX/FIT do dziennika | CZĘŚCIOWO | nie ustalałem | [P] przycisk zgodny z uprawnieniem (`prawoImportu`). Sam zapis w Becie nadal zamknięty (`hosting/decyzje.mjs`) | Decyzja |
 | Odczyt treningu ze zrzutu ekranu | BRAK | `zawodnik.html:2870` | [K] | Decyzja |
 
@@ -115,7 +124,7 @@ Kolumna „Blokuje”: **Beta**, **Migracja**, **—** (nie blokuje), **Decyzja*
 
 | Funkcja | Stan | BiegaMy.run | One | Blokuje |
 |---|---|---|---|---|
-| Generator dla zawodnika | CZĘŚCIOWO | `zawodnik.html:6925` (z zapisem) | [P] układa plan, ale tylko na ekran i do JSON (`panel.mjs:1143`) | Migracja |
+| Generator dla zawodnika | DZIAŁA | `zawodnik.html:6925` (z zapisem) | [P] `podgladPlanu`, `zapiszPlan`, `cofnijPlan`. Do tego samego kalendarza, po zatwierdzeniu | — |
 | Generator dla trenera, z zatwierdzaniem | DZIAŁA | `trener.html:1613`, `:2075` | [P] `generujSzkic`, zmiany w szkicu, `wdrozPlan` | — |
 | Ekran „Plan tygodnia” trenera | DZIAŁA | `trener.html` | [P] pokazuje kalendarz, osobna siatka nie przyjmuje zmian przy prawdziwych kontach (`platforma.mjs`) | — |
 | Kopiowanie planu, w tym na grupę | DZIAŁA | `kalendarz.html:4934` | [P] 31 biegów na 12 osób | — |
@@ -178,7 +187,7 @@ Kolumna „Blokuje”: **Beta**, **Migracja**, **—** (nie blokuje), **Decyzja*
 | Znajomi, posty, brawa, komentarze, zdjęcia, blokady | DZIAŁA | `zawodnik.html` | [P] pisanie po pierwszym biegu co najmniej 1 km (`heritage/spolecznosc.mjs:46`) | — |
 | Odznaki (130) i wyzwania | DZIAŁA | `zawodnik.html` | [P] zależą od poprawnego rodzaju biegu, zob. 3.1 | — |
 | Pojedynki | DZIAŁA | `wyzwania.html:85` | [P] kilometry, liczba biegów, tempo 5 km | — |
-| Zawody: dodanie, zapis, wynik | BRAK | `races.html:853`, `:897` | [P] tylko odczyt, zapis 400. Nowa osoba widzi „nie jest jeszcze połączony” (`heritage/wspolny.mjs:172`) | Migracja |
+| Zawody: dodanie, zapis, wynik | CZĘŚCIOWO | `races.html:853`, `:897` | [P] własne starty i cele (`zapiszStart`). Bez zapisów i wyników | Migracja |
 | Miasto Dobra i akcje: zapisy, wkład, drużyny, firmy | CZĘŚCIOWO | `bieg.html:441`, `miasto*.html`, `firma-*` | [P] migawka i link do starego licznika, przykładowe ulice, bez zapisów | Migracja |
 | Dostęp trenera do społeczności | BRAK | nie ustalałem | [P] 403 | Decyzja |
 | Radio, GIF, gra „Wyzwanie” | BRAK | `radio.html`, `gra.html` | [K] | Decyzja |
@@ -243,9 +252,9 @@ Pełna lista to B1–B15 w `convergence/KANDYDAT-BETA.md`. Najważniejsze: audyt
 
 | Nr | Blokada | Od czego zależy |
 |---|---|---|
-| M-1 | Zamknięte. Dawny rower, siła i reszta wchodzą do dziennika przy przejściu, a rozliczenie sprawdza każdy z osobna | — |
+| M-1 | Zamknięte. Przy przejściu dawny rower, siła i reszta wchodzą do dziennika, a plan zadany w starej aplikacji do kalendarza, ze słowami trenera, tempem, siłą i odpoczynkiem. Rozliczenie sprawdza każdą pozycję z osobna | — |
 | M-2 | Zamknięte. Rodzaj biegu jest w dzienniku, odznakach i powrocie do starej aplikacji | — |
-| M-3 | Generator z zapisem do kalendarza zawodnika. Własny plan i przesuwanie są | — |
+| M-3 | Zamknięte w etapie 5. Zawodnik zapisuje plan z generatora we własnym kalendarzu | — |
 | M-4 | Zamknięte w etapie 2. Trener ma generator z zatwierdzaniem, własne szablony, notatki, bloki i panel zespołu | — |
 | M-5 | Tętno, sen i samopoczucie z zegarka, zgłaszanie bólu | zgody zdrowotne |
 | M-6 | Waga i tętno maksymalne w profilu. Forma, obciążenie i profil z dziennika są | M-5 |
@@ -276,7 +285,7 @@ Stan z `30755e3e`. Punkty 1, 2 i 6 zamknęła faza II, punkt 4 częściowo.
 | **1. Prawda na ekranie** (wykonane) | B-2, B-3, B-4, B-5 | Beta niczego nie udaje |
 | **2. Rozmowa po treningu** (wykonane) | B-1 | Trener może prowadzić człowieka w One |
 | **3. Odbiór i start Bety** | Nowy SHA, audyt, prawdziwe logowanie, telefon, zegarek | Pierwsi testerzy |
-| **4. Pełny dziennik** (M-1 i M-2 zamknięte) | M-3 | Dane, na których można liczyć formę |
+| **4. Pełny dziennik** (M-1, M-2 i M-3 zamknięte) | — | Dane, na których można liczyć formę |
 | **5. Powiadomienia** | M-9, po decyzji | Ludzie wracają bez starej aplikacji |
 | **6. Warsztat trenera** (M-4 i M-8 zamknięte, M-6 i M-7 w części) | M-5, M-6, M-7 | Trener nie potrzebuje starego panelu |
 | **7. Reszta parytetu** | M-10, M-11, M-12 | Zawodnik nie potrzebuje starej aplikacji |
