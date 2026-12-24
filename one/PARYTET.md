@@ -1,0 +1,238 @@
+# Operation Feature Parity: BiegaMy One a BiegaMy.run
+
+Stan na 24.12.2026. One: `30755e3e` (złożenie RC3, nienominowane). BiegaMy.run: `main` `81b6d790`.
+Raport powstał na `30755e3e`. Po decyzji Filipa („odczucia i odpowiedź pod każdym biegiem są warunkiem Bety”) wykonano fazę II na gałęzi `claude/sweet-hamilton-fh9lie`, a macierz pokazuje stan **po niej**. `main` i produkcja bez zmian. Wszystkie dane w próbach były syntetyczne.
+
+**To wspólna lista braków dla całej ekipy.** Kto zamyka wiersz, zmienia jego stan w tym samym commicie i podaje dowód. Faza II nie przeszła jeszcze niezależnego audytu.
+
+## 0. Co zmieniła faza II
+
+| Blokada Bety | Przed | Teraz | Dowód |
+|---|---|---|---|
+| B-1 Odczucia i odpowiedź trenera pod każdym biegiem | REGRESJA | DZIAŁA. Także pod rowerem, siłą i pozostałymi | `beta-odczucia.test.mjs`, `beta-dziennik.test.mjs` |
+| B-2 Jeden plan | REGRESJA | DZIAŁA. Tydzień trenera i zawodnika liczy się z kalendarza | `beta-jeden-plan.test.mjs` |
+| B-3 Czesław Next i World | REGRESJA | Oznaczone jako Laboratorium. Kod bez zmian | `beta-prawda.test.mjs` |
+| B-4 Przycisk GPX | REGRESJA | Widoczny tylko, gdy serwer przyjmie zapis | `beta-prawda.test.mjs` |
+| B-5 Lista ograniczeń dla testera | BRAK | Strona `/ograniczenia` | `dokumenty/OGRANICZENIA-BETY.md` |
+
+Rzeczywisty obieg w Chromium dla wszystkich pięciu: `convergence/proba-dziennika.py`. Stany w 61 wierszach: **DZIAŁA 17, CZĘŚCIOWO 13, BRAK 29, REGRESJA 0, NIEZWERYFIKOWANE 2**. Przed fazą II: 14, 9, 30, 6, 2.
+
+## 1. Wniosek
+
+- **Zamknięta Beta:** parytet jej nie blokuje, bo stara aplikacja działa obok. **5 rzeczy w produkcie** (B-1 do B-5) wykonano w fazie II i czekają na audyt. Osobno pozostają bramki odbiorowe B1–B15 z `KANDYDAT-BETA.md`.
+- **Pełna migracja:** dziś **nie**. Jest **13 blokad** (M-1 do M-13), a B-1 blokuje także migrację. Najcięższe: treningi inne niż bieg, forma z obciążeniem i raportami, powiadomienia na telefon oraz zdrowotna historia zawodnika.
+- **Czego brakuje w spisie `RC3.md`:** sześciu ustaleń z części 5. Cztery z nich zamknęła faza II.
+
+## 2. Jak sprawdzano
+
+| Stan | Znaczenie |
+|---|---|
+| **DZIAŁA** | Odpowiednik funkcji przeszedł próbę na One. To nie jest odbiór na prawdziwym środowisku |
+| **CZĘŚCIOWO** | Główna droga działa, brakuje istotnej części |
+| **BRAK** | Nie ma odpowiednika |
+| **REGRESJA** | Funkcja w One istnieje, ale wprowadza w błąd albo odcina drogę, z której użytkownik dziś korzysta |
+| **NIEZWERYFIKOWANE** | Kod jest, ale wynik zależy od prawdziwego urządzenia lub usługi |
+
+- **One, próby [P]:** prawdziwy serwer HTTP w trybie Bety, prawdziwe polecenia `POST /v1`, ekrany w Chromium 390 px.
+- **One, kod [K]:** ustalenie z czytania kodu.
+- **BiegaMy.run:** wyłącznie z kodu. Starej aplikacji nie uruchamiałem, więc jej strona macierzy mówi „funkcja jest w kodzie”, a nie „działa bez błędów”.
+- **Testy One:** 809 testów, 804 przeszły, 3 nie przeszły, 2 pominięte. Trzy porażki wynikały z braku programu `rsync` w kontenerze. Po doinstalowaniu te same 3 testy przeszły. Dwa pominięte wymagają programu `caddy`.
+
+Ścieżki w kolumnie One są względem katalogu `one/`.
+
+## 3. Macierz
+
+Kolumna „Blokuje”: **Beta**, **Migracja**, **—** (nie blokuje), **Decyzja** (najpierw rozstrzyga Filip). To, co blokuje Betę, blokuje też migrację.
+
+### 3.1 Kalendarz, dziennik, analiza treningów
+
+| Funkcja | Stan | BiegaMy.run | One | Blokuje |
+|---|---|---|---|---|
+| Plan w kalendarzu: bieg, siła, rower, wolne, etapy z tempem | DZIAŁA | `kalendarz.html` | [P] `zlecBieg`, tydzień naraz, zmiana i odwołanie z historią, `terminy.mjs` | — |
+| Ręczny wpis biegu, korekta, wycofanie, przywrócenie | DZIAŁA | `zawodnik.html:9400` | [P] `zapiszReczny`, `koryguj` | — |
+| Zaliczenie planu przez bieg | DZIAŁA | `kalendarz.html:2730` | [P] ręczne 10 km zaliczyło plan 10 km | — |
+| Dwa zadane biegi jednego dnia | CZĘŚCIOWO | nie rozstrzyga (wg `RC3.md`) | [P] oba bez wyniku. Poprawka czeka na `codex/rc3-wybor-biegu` | — (w toku) |
+| Odczucie i notatka po każdym treningu | DZIAŁA | `kalendarz.html:4028`, `zawodnik.html:9400` | [P] `ocenaTreningu`, `rozmowa-treningu.mjs`. Bieg FIT z odcinkami zostaje przy `ocenaBiegu` | — |
+| Odpowiedź trenera pod treningiem | DZIAŁA | `zawodnik.html:11312` | [P] `odpowiedzTreningu`. Jedna odpowiedź na wersję wpisu, w okresie bieżącej zgody | — |
+| Siła, rower, regeneracja w dzienniku zawodnika | CZĘŚCIOWO | `zawodnik.html:9400` | [P] zapis, korekta, wycofanie i trening z zegarka po decyzji zawodnika (`dziennik-aktywnosci.mjs`). Bez wykonania planu, raportów i dawnej historii | Migracja |
+| Oznaczenie wykonania treningu innego niż bieg | BRAK | `kalendarz.html:2730` | [P] 403, raport też ich nie liczy | Migracja |
+| Rodzaj biegu (interwały, tempo, długi) bez planu | CZĘŚCIOWO | `zawodnik.html:9400` | [P] zawodnik podaje rodzaj w dzienniku. Odznaki i powrót do starej aplikacji jeszcze go nie czytają (`heritage/typ.mjs:7`) | Migracja |
+| Przesunięcie treningu przez zawodnika | BRAK | `kalendarz.html:4318` | [P] 403 | Migracja |
+| Własny plan zawodnika bez trenera | BRAK | `zawodnik.html:6925` | [P] zawodnik nie dodaje niczego do kalendarza (403) | Migracja |
+| Dodanie pliku GPX/FIT do dziennika | CZĘŚCIOWO | nie ustalałem | [P] przycisk zgodny z uprawnieniem (`prawoImportu`). Sam zapis w Becie nadal zamknięty (`hosting/decyzje.mjs`) | Decyzja |
+| Odczyt treningu ze zrzutu ekranu | BRAK | `zawodnik.html:2870` | [K] | Decyzja |
+
+### 3.2 Generator planów i panel trenera
+
+| Funkcja | Stan | BiegaMy.run | One | Blokuje |
+|---|---|---|---|---|
+| Generator dla zawodnika | CZĘŚCIOWO | `zawodnik.html:6925` (z zapisem) | [P] układa plan, ale tylko na ekran i do JSON (`panel.mjs:1143`) | Migracja |
+| Generator dla trenera, z zatwierdzaniem | BRAK | `trener.html:1613`, `:2075` | [P] 403 (`klub.mjs:261`) | Migracja |
+| Ekran „Plan tygodnia” trenera | DZIAŁA | `trener.html` | [P] pokazuje kalendarz, osobna siatka nie przyjmuje zmian przy prawdziwych kontach (`platforma.mjs`) | — |
+| Kopiowanie planu, w tym na grupę | DZIAŁA | `kalendarz.html:4934` | [P] 31 biegów na 12 osób | — |
+| Własne szablony trenera | CZĘŚCIOWO | `kalendarz.html:4934`, `:5150` | [K] jest biblioteka gotowych treningów, nie ma własnych szablonów tygodni | Migracja |
+| Notatki trenera o zawodniku | BRAK | `trener.html:7644` | [K] | Migracja |
+
+### 3.3 Forma, obciążenia, regeneracja, raporty
+
+| Funkcja | Stan | BiegaMy.run | One | Blokuje |
+|---|---|---|---|---|
+| Forma, zmęczenie, świeżość (CTL/ATL/TSB) | BRAK | `js/forma-zakladka.mjs`, `trener.html:2555` | [K] `obciazenie.mjs` to test obciążenia serwera, nie zawodnika | Migracja |
+| Sen, HRV, tętno spoczynkowe, samopoczucie | BRAK | `zawodnik.html:5050`, `trener.html:5082` | [K] zegarek ich nie pobiera | Migracja |
+| Zgłaszanie bólu i kontuzji, sygnał dla trenera | BRAK | `trener.html:3235`, `:4403` | [K] ból występuje tylko w formularzu generatora | Migracja |
+| Raport realizacji planu | CZĘŚCIOWO | `raporty.html` | [P] dzień, tydzień, miesiąc, rok, sezon. Tylko biegi, plik JSON | Migracja |
+| Tygodniowy raport i poranny brief trenera | BRAK | `trener.html:5741`, `:6153`, `:8304` | [K] | Migracja |
+
+### 3.4 Rekordy i statystyki
+
+| Funkcja | Stan | BiegaMy.run | One | Blokuje |
+|---|---|---|---|---|
+| Rekordy życiowe | CZĘŚCIOWO | `zawodnik.html:3736` | [P] dawne tylko do odczytu (`convergence/dawne.mjs`), nowe nie powstają | Migracja |
+| Przewidywane czasy | BRAK | `zawodnik.html:5104` | [K] | Migracja |
+| Kilometry tygodnia, miesiąca, roku, cele | DZIAŁA | `zawodnik.html` | [P] poprawne, ale surowo: „15000 m · 4200 s” | — |
+| Porównywarka zawodników | BRAK | `compare.html` | [K] | Decyzja |
+
+### 3.5 Żywienie i przepisy
+
+| Funkcja | Stan | BiegaMy.run | One | Blokuje |
+|---|---|---|---|---|
+| Posiłki, porcje z etykiety, cele, podsumowanie 7 dni | DZIAŁA | `nutrition.html` | [P] po udzieleniu zgody | — |
+| Własne produkty i przepisy | DZIAŁA | `nutrition.html:1988` | [P] | — |
+| Wpis za wczoraj, usunięcie posiłku | BRAK | `nutrition.html:3265` (usuwanie) | [P] wczoraj 409 (`posilki.mjs:15`), usuwania nie ma | Migracja |
+| Wyszukiwarka produktów, mikroskładniki | BRAK | funkcje `food-search-*`, `food-micronutrients` | [K] | Migracja |
+| Biblioteka przepisów ze zdjęciami, ulubione | BRAK | `nutrition.html` (`recipes`, `przepisy_ulubione`) | [K] | Migracja |
+| Wgląd trenera w dietę | BRAK | `trener.html:7730` | [P] 403, mimo że ekran zgód ma zakres „żywienie” | Migracja |
+| Rozpoznawanie zdjęcia posiłku, przepisy z AI | BRAK | `food-recognize`, `generate-recipe` | [K] One nie wysyła danych do modeli | Decyzja |
+
+### 3.6 Powiadomienia i komunikacja
+
+| Funkcja | Stan | BiegaMy.run | One | Blokuje |
+|---|---|---|---|---|
+| Wiadomości trener–zawodnik | CZĘŚCIOWO | `zawodnik.html:11289` (media, GIF) | [P] tekst w obie strony, do 1000 znaków. Bez zdjęć, wideo i GIF | Migracja |
+| Skrzynka i licznik nieprzeczytanych | DZIAŁA | nie porównywałem | [P] | — |
+| Powiadomienia na telefon | BRAK | `sw.js:500`, `send-push` | [P] `/sw.js` 403, celowo bez service workera (`convergence/aplikacja.mjs:2`) | Migracja |
+| Działanie bez internetu | BRAK | `sw.js`, `offline.html` | [P] jak wyżej | Migracja |
+| Wiadomości między zawodnikami | BRAK | `zawodnik.html:12184` | [P] 400, dawne tylko w historii | Migracja |
+
+### 3.7 Zegarki
+
+| Funkcja | Stan | BiegaMy.run | One | Blokuje |
+|---|---|---|---|---|
+| Import biegów z intervals.icu | NIEZWERYFIKOWANE | `intervals-sync` | [P] laboratorium na atrapie. Prawdziwego konta i zegarka nie było | Beta (odbiór B11) |
+| Tętno i trasa z zegarka, niebiegowe w dzienniku | BRAK | `intervals-sync`, `_shared/typ-aktywnosci.mjs:23` (rodzaje) | [P] podane tętno i obciążenie nie trafiły do opisu aktywności | Migracja |
+| Wysłanie planu na zegarek | BRAK | `trener.html:2026`, `intervals-push` | [K] | Migracja |
+
+### 3.8 Społeczność, zawody, odznaki, Miasto Dobra
+
+| Funkcja | Stan | BiegaMy.run | One | Blokuje |
+|---|---|---|---|---|
+| Znajomi, posty, brawa, komentarze, zdjęcia, blokady | DZIAŁA | `zawodnik.html` | [P] pisanie po pierwszym biegu co najmniej 1 km (`heritage/spolecznosc.mjs:46`) | — |
+| Odznaki (130) i wyzwania | DZIAŁA | `zawodnik.html` | [P] zależą od poprawnego rodzaju biegu, zob. 3.1 | — |
+| Pojedynki | DZIAŁA | `wyzwania.html:85` | [P] kilometry, liczba biegów, tempo 5 km | — |
+| Zawody: dodanie, zapis, wynik | BRAK | `races.html:853`, `:897` | [P] tylko odczyt, zapis 400. Nowa osoba widzi „nie jest jeszcze połączony” (`heritage/wspolny.mjs:172`) | Migracja |
+| Miasto Dobra i akcje: zapisy, wkład, drużyny, firmy | CZĘŚCIOWO | `bieg.html:441`, `miasto*.html`, `firma-*` | [P] migawka i link do starego licznika, przykładowe ulice, bez zapisów | Migracja |
+| Dostęp trenera do społeczności | BRAK | nie ustalałem | [P] 403 | Decyzja |
+| Radio, GIF, gra „Wyzwanie” | BRAK | `radio.html`, `gra.html` | [K] | Decyzja |
+
+### 3.9 Profil, ustawienia, konto
+
+| Funkcja | Stan | BiegaMy.run | One | Blokuje |
+|---|---|---|---|---|
+| Logowanie istniejącym kontem | NIEZWERYFIKOWANE | wspólny klient Supabase | [P] działa na atrapie, nie na prawdziwym Supabase | Beta (odbiór B3) |
+| Zgody, eksport danych, usunięcie konta | DZIAŁA | `profil.html` | [P] trzy zgody zdrowotne i zakresy dla trenera | — |
+| Druga metoda logowania, role, organizacje, zaproszenia | DZIAŁA | `profil.html:593` (MFA trenera) | [P] | — |
+| Profil biegowy: waga, tętno maksymalne, rekordy | BRAK | `profil.html:1294` | [K] | Migracja (z formą) |
+| Ustawienia prywatności i powiadomień | CZĘŚCIOWO | `profil.html:891`, `:2539` | [P] widoczność i zgody są, ustawień powiadomień nie ma | Migracja |
+| Dawna historia zdrowotna: odczucia, notatki, tętno, posiłki | BRAK | baza BiegaMy.run | [K] świadomie nie przechodzi (`migracja/MIGRACJA.md`) | Migracja, Decyzja |
+| Nawigacja na telefonie | CZĘŚCIOWO | nie porównywałem | [P] ok. 17 równorzędnych przycisków w menu zawodnika. Prace na `codex/rc2-signature-ui` | — |
+
+### 3.10 Czesław
+
+| Funkcja | Stan | BiegaMy.run | One | Blokuje |
+|---|---|---|---|---|
+| Rozmowa z Czesławem o własnych treningach | BRAK | `js/okienko.js:427`, `okienko-v2` | [K] nie znalazłem w One żadnego wywołania modelu | Migracja, Decyzja |
+| Analizy i głos | BRAK | `czeslaw-analiza`, `czeslaw-glos` | [K] | Decyzja |
+| „Czesław Next” i „World” w menu Bety | CZĘŚCIOWO | demo na osobnej stronie `czeslaw-demo.html` | [P] pokaz w sekcji Laboratorium, na przykładowych danych, bez integracji z treningami | Decyzja |
+| Ręczne prowadzenie mobilności i zajęć | DZIAŁA | nie porównywałem | [P] | — |
+
+**Nowe w One względem starej aplikacji:** studio (zajęcia, rezerwacje, karnety, stanowiska), wiele organizacji z rolami, moderacja z odwołaniami, historia wersji planu.
+
+## 4. Blokady
+
+### 4.1 Zamknięta Beta: w produkcie (wykonane w fazie II, czeka na audyt)
+
+| Nr | Co | Dlaczego przed Betą | Warunek zamknięcia |
+|---|---|---|---|
+| B-1 | Odczucie, notatka i odpowiedź trenera pod **każdym** biegiem | To rdzeń pracy trenera. Bez tego Beta nie sprawdzi One jako narzędzia trenerskiego | Ręczny bieg i bieg z zegarka: zawodnik pisze, trener odpowiada, obaj widzą. Bez zgody nic nie widać |
+| B-2 | Jeden plan na ekranie trenera | Trener może uznać tydzień za pusty i zadać go drugi raz | Zadany tydzień wygląda tak samo na starcie trenera, w kalendarzu i u zawodnika |
+| B-3 | „Czesław Next” i „World” poza menu Bety albo z wyraźnym napisem „pokaz” | Tester weźmie dane demonstracyjne za swoje | W trybie Bety brak wejścia albo jednoznaczny opis przed otwarciem |
+| B-4 | Ukryty przycisk pliku GPX, dopóki funkcja jest zamknięta | Widoczna droga kończy się odmową | Przycisk pojawia się tylko przy ważnym dopuszczeniu |
+| B-5 | Lista braków w ręku testera: powiadomienia, treningi inne niż bieg, forma, dieta u trenera | `RC3.md` sam stawia ten warunek przy powiadomieniach | Jedna strona pokazana przed wejściem do Bety |
+
+B-1 do B-4 to moja ocena. `RC3.md` dopuszcza Betę z zadeklarowanymi tam brakami, ale tych czterech spraw w spisie braków nie wymienia.
+
+### 4.2 Zamknięta Beta: odbiór, już prowadzony gdzie indziej
+
+Pełna lista to B1–B15 w `convergence/KANDYDAT-BETA.md`. Najważniejsze: audyt nominowanego SHA (B1, B2), prawdziwe logowanie (B3), serwer (B4), dokumenty i prywatność (B10), telefon i zegarek (B11) oraz świadoma zmiana `BETA_DOZWOLONA=false`. Nie powtarzałem tych prac.
+
+### 4.3 Pełna migracja użytkowników
+
+| Nr | Blokada | Od czego zależy |
+|---|---|---|
+| M-1 | Treningi inne niż bieg: wykonanie planu, raport, dawna historia. Zapis i decyzja o treningu z zegarka są | — |
+| M-2 | Rodzaj biegu w odznakach i w powrocie do starej aplikacji. Zawodnik może go już podać | właścicielka Heritage |
+| M-3 | Samodzielność zawodnika: przesuwanie, własny plan, generator z zapisem | M-1 |
+| M-4 | Narzędzia trenera: generator z zatwierdzaniem, szablony, notatki | M-1 |
+| M-5 | Tętno, sen i samopoczucie z zegarka, zgłaszanie bólu | zgody zdrowotne |
+| M-6 | Forma i obciążenie, profil biegowy | M-1, M-2, M-5 |
+| M-7 | Raport tygodniowy i brief trenera | M-5, M-6 |
+| M-8 | Nowe rekordy i przewidywane czasy | M-2 |
+| M-9 | Powiadomienia na telefon, praca bez internetu, ustawienia | decyzja o service workerze |
+| M-10 | Plan na zegarek | M-1, prawdziwy odbiór zegarka |
+| M-11 | Żywienie: wczoraj, usuwanie, wyszukiwarka, przepisy, wgląd trenera | zgody zdrowotne |
+| M-12 | Zawody z zapisami i wynikami, Miasto Dobra na żywo, wiadomości zawodników i media | — |
+| M-13 | Dawna historia zdrowotna oraz los rozmowy z Czesławem | decyzje Filipa, brama prywatności AI |
+
+## 5. Ustalenia, których nie było w spisie braków `RC3.md`
+
+Stan z `30755e3e`. Punkty 1, 2 i 6 zamknęła faza II, punkt 4 częściowo.
+
+1. Odczucia i odpowiedź trenera działają tylko przy biegach z etapami i pomiarem.
+2. Trener ma dwa plany, które mogą sobie przeczyć.
+3. Treningu innego niż bieg nie da się oznaczyć jako wykonanego. `RC3.md` mówi tylko o treningach przeniesionych ze starej aplikacji.
+4. Biegi z zegarka i ręczne zawsze są „Spokojne”.
+5. Zakres zgody „żywienie” dla trenera niczego trenerowi nie otwiera.
+6. Czesław Next i World są w menu Bety jako dane demonstracyjne.
+
+## 6. Proponowana kolejność
+
+| Etap | Zakres | Wynik |
+|---|---|---|
+| **0. Złożenie** | Przyjąć po audycie `rc3-wybor-biegu` i wyniki audytu RC3. Potem dopiero nowe zmiany | Jedna baza, bez konfliktów w `panel.mjs`, `widok.mjs`, `platforma.mjs` |
+| **1. Prawda na ekranie** (wykonane) | B-2, B-3, B-4, B-5 | Beta niczego nie udaje |
+| **2. Rozmowa po treningu** (wykonane) | B-1 | Trener może prowadzić człowieka w One |
+| **3. Odbiór i start Bety** | Nowy SHA, audyt, prawdziwe logowanie, telefon, zegarek | Pierwsi testerzy |
+| **4. Pełny dziennik** (fundament gotowy) | M-1, M-2, potem M-3 | Dane, na których można liczyć formę |
+| **5. Powiadomienia** | M-9, po decyzji | Ludzie wracają bez starej aplikacji |
+| **6. Warsztat trenera** | M-5, M-6, M-7, M-4, M-8 | Trener nie potrzebuje starego panelu |
+| **7. Reszta parytetu** | M-10, M-11, M-12 | Zawodnik nie potrzebuje starej aplikacji |
+| **8. Przenosiny** | M-13, próba migracji na kopii, praca równoległa, dopiero potem zamknięcie starej aplikacji | Pełna migracja |
+
+Formy nie warto robić przed etapem 4. Dopóki dziennik jest niekompletny, wykres byłby fałszywy.
+
+## 7. Decyzje Filipa
+
+1. Czy B-1 jest warunkiem Bety? **Decyzja: tak.** Wykonane.
+2. Czesław Next i World w Becie: ukryć czy oznaczyć? **Decyzja: oznaczyć jako laboratoryjne, kod zostaje.** Wykonane.
+3. Powiadomienia wymagają cofnięcia zasady „bez service workera”. Kiedy? **Rekomendacja: zaraz po starcie Bety.**
+4. Dawne dane zdrowotne: przeniesienie za osobną zgodą czy plik dla zawodnika? Potrzebne dopiero przed etapem 8.
+5. Rozmowa z Czesławem w One: po zamknięciu prac nad bramą prywatności AI.
+6. Radio, GIF, gra, porównywarka, odczyt zrzutów i zdjęć: przenieść czy świadomie pożegnać?
+
+## 8. Czego nie zweryfikowano
+
+- Prawdziwego Supabase, serwera, telefonu, zegarka i konta intervals.icu.
+- Działania BiegaMy.run w przeglądarce. Jej stronę oparto na kodzie. Pliku `sb.js` nie czytałem, bo odczyt zatrzymała ochrona prywatności.
+- Pełnego zestawu prób Chromium (`proby.mjs`) po fazie II. Trwa, wynik zostanie dopisany. `kandydat.mjs` nie uruchamiano.
+- Dwóch testów wymagających programu `caddy`.
+- Jakości prac na gałęziach innych agentów. Czytałem tylko ich zakres.
