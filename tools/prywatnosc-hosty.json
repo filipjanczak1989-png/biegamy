@@ -1,0 +1,86 @@
+{
+  "_opis": "Zewnętrzne adresy wołane przez funkcje Edge (tools/bramka-prywatnosc.js, część DOSTAWCY). dane: co dostaje adres. polityka: słowo, które musi stać w privacy.html, gdy adres dostaje dane osób; null = bez danych osób. otwarte: sprawa do decyzji, opis w docs/prywatnosc/.",
+  "hosty": {
+    "www.w3.org": {
+      "dane": "nazwa przestrzeni SVG w kodzie karty; to nie jest wywołanie sieciowe",
+      "polityka": null
+    },
+    "esm.sh": {
+      "dane": "pobranie bibliotek przy starcie funkcji; bez danych osób",
+      "polityka": null
+    },
+    "deno.land": {
+      "dane": "pobranie bibliotek przy starcie funkcji; bez danych osób",
+      "polityka": null
+    },
+    "biegamy.run": {
+      "dane": "własna domena (adresy w mailach, CORS)",
+      "polityka": null
+    },
+    "api.biegamy.run": {
+      "dane": "własna domena",
+      "polityka": null
+    },
+    "run.biegamy.app": {
+      "dane": "własna domena aplikacji",
+      "polityka": null
+    },
+    "filipjanczak1989-png.github.io": {
+      "dane": "własny hosting plików statycznych",
+      "polityka": "GitHub Pages"
+    },
+    "afqojgkaveykxbltxzwm.supabase.co": {
+      "dane": "własny projekt Supabase",
+      "polityka": "Supabase"
+    },
+    "api.anthropic.com": {
+      "dane": "raporty, plany, brief, analizy, zrzuty treningów, zdjęcia posiłków i wpisów",
+      "polityka": "Anthropic"
+    },
+    "generativelanguage.googleapis.com": {
+      "dane": "pytania do Okienka i dane z aplikacji potrzebne do odpowiedzi; opisy do obrazków",
+      "polityka": "Gemini"
+    },
+    "intervals.icu": {
+      "dane": "identyfikator i token połączenia; pobranie treningów, tętna spoczynkowego, HRV, snu i gotowości",
+      "polityka": "intervals.icu",
+      "otwarte": "P2: polityka (sekcja 4) nie wymienia snu, HRV, tętna spoczynkowego i gotowości z intervals.icu ani zgłoszeń bólu"
+    },
+    "api.resend.com": {
+      "dane": "adres e-mail i treść wiadomości (także raport treningowy)",
+      "polityka": "Resend"
+    },
+    "api.giphy.com": {
+      "dane": "fraza wyszukiwania",
+      "polityka": "Giphy"
+    },
+    "api.open-meteo.com": {
+      "dane": "współrzędne miasta do prognozy",
+      "polityka": "prognozy pogody"
+    },
+    "geocoding-api.open-meteo.com": {
+      "dane": "nazwa miasta",
+      "polityka": "prognozy pogody"
+    },
+    "api.elevenlabs.io": {
+      "dane": "tekst do przeczytania na głos na stanowisku Czesława (trener i testerzy)",
+      "polityka": null,
+      "otwarte": "P3: ElevenLabs nie stoi w polityce (sekcja 5); do decyzji, czy tekst wpisany przez trenera lub testera to dane osób"
+    },
+    "api.unsplash.com": {
+      "dane": "fraza do wyszukania zdjęcia potrawy; bez konta",
+      "polityka": null,
+      "otwarte": "P3: dostawca niewymieniony w polityce (fraza bez osoby)"
+    },
+    "world.openfoodfacts.org": {
+      "dane": "kod kreskowy albo nazwa produktu; bez konta",
+      "polityka": null,
+      "otwarte": "P3: dostawca niewymieniony w polityce (fraza bez osoby)"
+    },
+    "api.nal.usda.gov": {
+      "dane": "nazwa produktu; bez konta",
+      "polityka": null,
+      "otwarte": "P3: dostawca niewymieniony w polityce (fraza bez osoby)"
+    }
+  }
+}

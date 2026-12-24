@@ -5,7 +5,7 @@
  *   1. USUWANIE KONTA. delete_my_account konta nie kasuje, tylko je anonimizuje, więc kaskady kluczy obcych do athletes i auth.users
  *      nigdy się nie odpalają. Każda tabela z migracji, która wskazuje na osobę, musi więc: stać w delete_my_account, wisieć kaskadą
  *      na tabeli, którą delete_my_account kasuje, albo stać na liście WYJATKI z powodem. Nowa tabela bez żadnego z trzech = czerwono.
- *   2. DOSTAWCY. Każdy zewnętrzny adres w funkcjach Edge stoi na liście HOSTY z opisem danych. Gdy dostawca dostaje dane osób,
+ *   2. DOSTAWCY. Każdy zewnętrzny adres w funkcjach Edge stoi na liście tools/prywatnosc-hosty.json z opisem danych. Gdy dostawca dostaje dane osób,
  *      jego nazwa musi stać w privacy.html. Nowy adres spoza listy = czerwono.
  *   3. ODCZYT DANYCH O ZDROWIU. Kto czyta tabele z danymi o zdrowiu według migawki supabase/schema/rls: lista CZYTELNICY zapisuje stan
  *      i decyzję. Nowa droga odczytu (np. trener albo każdy zalogowany) = czerwono, dopóki ktoś świadomie nie dopisze jej tutaj.
@@ -95,29 +95,8 @@ const istniejePozaMigracjami = (czytaj, nazwa) => { try { czytaj('supabase/schem
 
 /* ───────────── 2. DOSTAWCY ───────────── */
 /* dane: co dostaje. polityka: słowo, które musi stać w privacy.html, gdy dostawca dostaje dane osób; null = bez danych osób. */
-const HOSTY = {
-  'www.w3.org': { dane: 'nazwa przestrzeni SVG w kodzie karty; to nie jest wywołanie sieciowe', polityka: null },
-  'esm.sh': { dane: 'pobranie bibliotek przy starcie funkcji; bez danych osób', polityka: null },
-  'deno.land': { dane: 'pobranie bibliotek przy starcie funkcji; bez danych osób', polityka: null },
-  'biegamy.run': { dane: 'własna domena (adresy w mailach, CORS)', polityka: null },
-  'api.biegamy.run': { dane: 'własna domena', polityka: null },
-  'run.biegamy.app': { dane: 'własna domena aplikacji', polityka: null },
-  'filipjanczak1989-png.github.io': { dane: 'własny hosting plików statycznych', polityka: 'GitHub Pages' },
-  'afqojgkaveykxbltxzwm.supabase.co': { dane: 'własny projekt Supabase', polityka: 'Supabase' },
-  'api.anthropic.com': { dane: 'raporty, plany, brief, analizy, zrzuty treningów, zdjęcia posiłków i wpisów', polityka: 'Anthropic' },
-  'generativelanguage.googleapis.com': { dane: 'pytania do Okienka i dane z aplikacji potrzebne do odpowiedzi; opisy do obrazków', polityka: 'Gemini' },
-  'intervals.icu': { dane: 'identyfikator i token połączenia; pobranie treningów, tętna spoczynkowego, HRV, snu i gotowości', polityka: 'intervals.icu',
-    otwarte: 'P2: polityka (sekcja 4) nie wymienia snu, HRV, tętna spoczynkowego i gotowości z intervals.icu ani zgłoszeń bólu' },
-  'api.resend.com': { dane: 'adres e-mail i treść wiadomości (także raport treningowy)', polityka: 'Resend' },
-  'api.giphy.com': { dane: 'fraza wyszukiwania', polityka: 'Giphy' },
-  'api.open-meteo.com': { dane: 'współrzędne miasta do prognozy', polityka: 'prognozy pogody' },
-  'geocoding-api.open-meteo.com': { dane: 'nazwa miasta', polityka: 'prognozy pogody' },
-  'api.elevenlabs.io': { dane: 'tekst do przeczytania na głos na stanowisku Czesława (trener i testerzy)', polityka: null,
-    otwarte: 'P3: ElevenLabs nie stoi w polityce (sekcja 5); do decyzji, czy tekst wpisany przez trenera lub testera to dane osób' },
-  'api.unsplash.com': { dane: 'fraza do wyszukania zdjęcia potrawy; bez konta', polityka: null, otwarte: 'P3: dostawca niewymieniony w polityce (fraza bez osoby)' },
-  'world.openfoodfacts.org': { dane: 'kod kreskowy albo nazwa produktu; bez konta', polityka: null, otwarte: 'P3: dostawca niewymieniony w polityce (fraza bez osoby)' },
-  'api.nal.usda.gov': { dane: 'nazwa produktu; bez konta', polityka: null, otwarte: 'P3: dostawca niewymieniony w polityce (fraza bez osoby)' },
-};
+/* Lista stoi w pliku danych, nie w kodzie: tools/bramka-ai.js (gałąź bramy AI) szuka adresów dostawców AI w plikach kodu i słusznie uznałaby je tu za wywołanie. */
+const HOSTY = require('./prywatnosc-hosty.json').hosty;
 const kodBezKomentarzy = (s) => s.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:"'`])\/\/.*$/gm, '$1');
 function sprawdzDostawcow(czytaj, plikiFunkcji) {
   const bledy = [], otwarte = [], widziane = new Map();
@@ -130,11 +109,11 @@ function sprawdzDostawcow(czytaj, plikiFunkcji) {
   const polityka = czytaj('privacy.html');
   for (const [host, plik] of widziane) {
     const wpis = Object.hasOwn(HOSTY, host) ? HOSTY[host] : null;
-    if (!wpis) { bledy.push(`${host} (${plik}): zewnętrzny adres spoza listy HOSTY (tools/bramka-prywatnosc.js). Dopisz go z opisem danych, a gdy dostaje dane osób, najpierw do polityki prywatności.`); continue; }
+    if (!wpis) { bledy.push(`${host} (${plik}): zewnętrzny adres spoza listy (tools/prywatnosc-hosty.json). Dopisz go z opisem danych, a gdy dostaje dane osób, najpierw do polityki prywatności.`); continue; }
     if (wpis.polityka && !polityka.includes(wpis.polityka)) bledy.push(`${host}: dostaje dane osób, a w privacy.html nie ma słowa „${wpis.polityka}”.`);
     if (wpis.otwarte) otwarte.push(`dostawca ${host}: ${wpis.otwarte}`);
   }
-  for (const host of Object.keys(HOSTY)) if (!widziane.has(host)) bledy.push(`${host}: stoi na liście HOSTY, a żadna funkcja go nie woła. Usuń wpis.`);
+  for (const host of Object.keys(HOSTY)) if (!widziane.has(host)) bledy.push(`${host}: stoi na liście w tools/prywatnosc-hosty.json, a żadna funkcja go nie woła. Usuń wpis.`);
   return { bledy, otwarte };
 }
 

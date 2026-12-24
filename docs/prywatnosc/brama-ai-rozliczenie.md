@@ -12,6 +12,7 @@ Stan gałęzi: commit `fae7579ae8dcd476030aceeac94ccafb355132c8`, jeden commit p
 | pełna suita | 4960 z 4965, 2 pominięte, 3 czerwone: te same trzy co na czystym `main` w moim środowisku (brak rsync, Node 22, katalog `_dane`) |
 | `node tools/ai-co-wychodzi.js` (co faktycznie idzie do modelu bez zgody) | raport, brief, plan, przepis: żadnego pola o zdrowiu ani danych osoby; zrzut treningu i zdjęcie posiłku: odpowiedź 403, zero żądań do AI |
 | próbne scalenie z gałęzią pierwszego Klaudiusza i z moją | bez konfliktów w każdej parze |
+| wszystkie trzy gałęzie scalone próbnie w jednym katalogu (nic nie wypchnięte) | bramka prywatności, bramka AI i testy trzech gałęzi (638 do 646, 650 do 657) zielone, po jednej poprawce opisanej niżej |
 
 Wniosek: gałąź robi to, co deklaruje, i zamyka ustalenie A1 z raportu (dane o zdrowiu do AI bez zgody).
 
@@ -38,6 +39,10 @@ To jest poprawne i bezpieczne, tylko nie może być niespodzianką. Trzy drogi d
 
 **A5. Konflikty plików. Brak.**
 Gałąź zmienia `trener.html`, `nutrition.html`, `kalendarz.html`, sześć funkcji Edge i pliki Okienka. Gałęzie pierwszego Klaudiusza zmieniają `zawodnik.html`, `sw.js`, `intervals-sync`, `intervals-webhook`, `_shared/kolizja-importu.mjs`. Moja gałąź dodaje wyłącznie nowe pliki. Żaden plik nie występuje w dwóch gałęziach. Próbne scalenie każdej pary przechodzi bez konfliktu.
+
+## Co wyszło przy próbnym scaleniu trzech gałęzi
+
+Tekstowo konfliktów nie ma, ale przy pierwszej próbie bramka AI zaczerwieniła się na moim pliku: `tools/bramka-prywatnosc.js` miał w sobie listę zewnętrznych adresów, w tym adresy dostawców AI, a bramka AI szuka takich adresów w plikach kodu i traktuje je jako wywołanie spoza listy. Bramka miała rację co do zasady, więc poprawiłem swoją stronę: lista adresów jest teraz plikiem danych `tools/prywatnosc-hosty.json`, a w kodzie bramki prywatności nie ma żadnego adresu dostawcy. Po poprawce scalone drzewo przechodzi obie bramki z samokontrolą. Bez tej próby wyszłoby to dopiero na `main`.
 
 ## Jedna rzecz nowa, wynikająca z Fazy II
 
