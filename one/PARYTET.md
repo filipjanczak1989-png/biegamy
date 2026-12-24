@@ -206,7 +206,7 @@ Kolumna „Blokuje”: **Beta**, **Migracja**, **—** (nie blokuje), **Decyzja*
 
 ### 3.11 Prywatność i bezpieczeństwo: niezależny odbiór (Operation One, Privacy & Security)
 
-Odbiór drugiego agenta, bez zmian w kodzie produktu. Złożenia `4c837545` i `8bf4ccf9`, wynik identyczny. Dowód: `privacy-odbior.test.mjs`, raport `convergence/ODBIOR-PRYWATNOSC.md`. Kolumna „BiegaMy.run” pusta, bo to odbiór One, nie porównanie.
+Odbiór drugiego agenta. Etap 1 na `4c837545` i `8bf4ccf9`, faza II na `052fe703`. Dowód: `privacy-odbior.test.mjs`, `brama-ai.test.mjs`, raport `convergence/ODBIOR-PRYWATNOSC.md`. Kolumna „BiegaMy.run” pusta, bo to odbiór One, nie porównanie.
 
 | Funkcja | Stan | BiegaMy.run | One | Blokuje |
 |---|---|---|---|---|
@@ -216,8 +216,12 @@ Odbiór drugiego agenta, bez zmian w kodzie produktu. Złożenia `4c837545` i `8
 | Usunięcie konta, wszystkie dane | DZIAŁA | — | [P] odbiór 5: pliki baz co do bajtu, także po restarcie | — |
 | Odtworzenie kopii bez wskrzeszania kont | DZIAŁA | — | [P] odbiór 5b, plus 35 istniejących prób | — |
 | Kompletność kopii danych użytkownika | DZIAŁA | — | [P] odbiór 5, w zakresie danych z RC3 i fazy II. Dane z etapów 1 do 3 (notatki trenera, regeneracja, rekordy) jeszcze bez własnej próby | — |
-| Licznik trwającej akcji po usunięciu uczestnika | BRAK | — | [P] odbiór 6b: 10 km spada do 3 km. Akcja zamknięta jest odporna (6c). Do zamknięcia, zanim akcje trafią do HTTP | Migracja |
-| Zakres „odczucia” dla trenera | REGRESJA | — | [P] odbiór 7: ekran zgód pokazuje zakres wyłączony, a trener czyta notatkę oznaczoną „dla trenera”. Zakres w Genesis nie jest sprawdzany, tak samo jak `zywienie` (sekcja 5, punkt 5) | Decyzja |
+| Licznik trwającej akcji po usunięciu uczestnika | DZIAŁA w porcie | — | [P] odbiór 6a do 6f: anonimowa suma na akcję, korekty, duplikaty, limit, restart, kopia. Port nadal niepodłączony do serwera; 6f pilnuje, żeby podłączenie objęło usuwanie konta | Migracja |
+| Zakres „odczucia” dla trenera | DZIAŁA | — | [P] odbiór 7: zakres w Genesis jest warunkiem, ekran i serwer mówią to samo, stare zgody się nie rozszerzają | — |
+| Notatki trenera, bloki, grupy, rekordy: izolacja, kopia, usunięcie | DZIAŁA | — | [P] odbiór 8 i 10. Notatki trenera trafiają do kopii danych zawodnika (decyzja 8) | Decyzja |
+| Żywienie dla trenera | DZIAŁA | — | [P] odbiór 8: tylko z zakresem żywienia, bez kuchni | — |
+| Regeneracja: sen, HRV, tętno spoczynkowe | CZĘŚCIOWO | — | [P] odbiór 9 i 10: tam, gdzie obowiązują zgody, zapis zamknięty do czasu kategorii i tekstu w Genesis. Trener nie dostaje jej żadną drogą | Decyzja |
+| Brama AI | CZĘŚCIOWO | — | [P] `brama-ai.test.mjs`: fundament na lokalnych atrapach, 7 zasad, 15 mutacji. Niepodłączona, bez zewnętrznego modelu, zamknięta do czasu zgody na AI w Genesis | Decyzja |
 
 ## 4. Blokady
 
@@ -289,7 +293,10 @@ Formy nie warto robić przed etapem 4. Dopóki dziennik jest niekompletny, wykre
 4. Dawne dane zdrowotne: przeniesienie za osobną zgodą czy plik dla zawodnika? Potrzebne dopiero przed etapem 8.
 5. Rozmowa z Czesławem w One: po zamknięciu prac nad bramą prywatności AI.
 6. Radio, GIF, gra, porównywarka, odczyt zrzutów i zdjęć: przenieść czy świadomie pożegnać?
-7. Zakresy zdrowotne dla trenera (`odczucia`, `zywienie`, a zaraz sen, HRV, ból): mają być warunkiem w Genesis czy zniknąć z ekranu zgód? **Rekomendacja: warunek w Genesis, jedna zasada dla wszystkich kategorii.** Potrzebne przed rozszerzeniem zgód (3.11, `convergence/ODBIOR-PRYWATNOSC.md` F1).
+7. Zakresy zdrowotne dla trenera: warunek w Genesis czy zniknąć z ekranu zgód? **Decyzja z 24.12.2026: twardy warunek w Genesis, bez rozszerzania wcześniejszych zgód.** Wykonane dla odczuć (tętno i żywienie już tak działały).
+8. Notatki trenera w kopii danych zawodnika: zostawić i uprzedzić trenera, czy wyłączyć? **Rekomendacja: zostawić i uprzedzić.** (`ODBIOR-PRYWATNOSC.md` F4)
+9. Nowe wersje tekstów zgód i kategoria Regeneracja: `convergence/PROJEKT-ZGODY-FAZA2.md` czeka na prawnika i zatwierdzenie. Do tego czasu regeneracja w Becie jest zamknięta.
+10. Zgoda na AI: potrzebny dostawca, umowa powierzenia i zmiana zdania „nie przekazujemy modelom AI”. Do tego czasu brama AI odmawia wszystkim.
 
 ## 8. Czego nie zweryfikowano
 

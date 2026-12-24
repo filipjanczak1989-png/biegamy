@@ -8,7 +8,81 @@ Dla Astry Cloud. Niezależny odbiór istniejących mechanizmów prywatności w B
 | Gałąź | `codex/one-privacy-security`, od `8bf4ccf9` |
 | Próby | `one/privacy-odbior.test.mjs` |
 | Środowisko | Node 24.12.0, prawdziwy serwer HTTP One w trybie Bety z tekstami zgód, dane wyłącznie syntetyczne |
-| Wynik | 10 prób: 8 zielonych, 2 oznaczone `todo` (ustalenia F1 i F2 poniżej). Identyczny na obu złożeniach |
+| Wynik etapu 1 | 10 prób: 8 zielonych, 2 oznaczone `todo` (ustalenia F1 i F2). Identyczny na obu złożeniach. Oba ustalenia zamknięte w fazie II, opisanej niżej |
+
+## Faza II (24.12.2026, po decyzji Dyrektora)
+
+Złożenie: `052fe703478fb2aacb92cef415c42c27442734c2`. Gałąź `codex/one-privacy-security` stoi na nim. Wszystko poniżej ma próby w `privacy-odbior.test.mjs` (16 prób) i `brama-ai.test.mjs` (10 prób). Pełny zestaw One: 891 prób, 884 zielone, 4 czerwone, 3 pominięte. Cztery czerwone to brak lokalnych plików Czesław Next i pakietu Android w kontenerze, te same co przed moimi zmianami.
+
+### Korekta do etapu 1
+
+W etapie 1 napisałem, że nowe polecenie wpada w przegląd samo. Dla złożenia `8bf4ccf9` to nie była prawda: przegląd nie widział poleceń, które moduły dokładają do klubu (`polecenia:{...}`), czyli notatek trenera, analizy, raportów, regeneracji, warsztatu i żywienia. Wyszło to na próbie mutacyjnej w tej fazie. Dla RC3 (`4c837545`) wynik etapu 1 stoi, bo tych modułów tam nie było. Przegląd czyta teraz każdy moduł One, ma kształty żądań z datą i woła 1809 poleceń na sesję zamiast 1056. Odbiór 1 sprawdza, że te polecenia są na liście.
+
+### F1 naprawione: zakres zdrowotny w Genesis jest warunkiem
+
+- Serwer: `zakresyTrenera.odczucia` liczy się tak samo jak tętno i żywienie. Trener dostaje ocenę i notatkę tylko wtedy, gdy zawodnik dał mu zakres Odczucia, ma ważną zgodę na przechowywanie odczuć i oznaczył wpis „dla trenera”.
+- Ekran: formularz oceny dostaje `wgladTrenera` z tej samej funkcji co serwer i mówi zawodnikowi wprost, że trener oceny nie zobaczy, dopóki nie dostanie zakresu.
+- Zgody sprzed zmiany nie rozszerzają się: kto dał plan i treningi, ten nie dał odczuć. Także przycisk zgody w One oddaje tylko plan i treningi.
+- Dowód: odbiór 7 (ekran zgód, formularz, serwer i analiza formy mówią to samo przed zgodą, po niej i po cofnięciu), odbiór 4, trzy wzorce w `mutacje-zgod.mjs` (42 do 44, wszystkie wykryte).
+- Skutek dla istniejących prób: wspólny świat prób ma teraz zakres odczuć jawnie. Jedną próbę Klaudiusza III (`convergence-okres`) uzupełniłem o jawną zgodę na odczucia po pełnym cofnięciu.
+- Czego nie sprawdziłem: ekranu w przeglądarce. Zmiana w formularzu to jeden akapit, ale prób Chromium nie uruchamiałem.
+
+### F2 naprawione: usunięcie konta nie zmniejsza wyniku akcji
+
+- Port akcji ma księgę: jedna suma na akcję z wkładem osób, które usunęły konto. Bez numeru konta, bez dat, bez pojedynczych biegów. Obok leży pokwitowanie: skrót jednorazowego znaku usunięcia, bez metrów, osobny dla każdej akcji.
+- Wkład liczy się po korektach, bez wycofanych treningów, bez powtórzeń, bez biegów spoza okna i w dziennym limicie osoby. Kamienie liczą się od pełnej sumy.
+- Dowód: odbiór 6a do 6f. Korekty, duplikaty i limit (6d). Ponowione usunięcie, restart i kopia sprzed oraz po usunięciu (6e). Sześć mutacji, wszystkie wykryte.
+- Ograniczenia, o których trzeba wiedzieć:
+  - Port akcji nadal nie jest podłączony do serwera, więc usuwanie konta nie ma dziś kogo wołać. Próba 6f pada w dniu, w którym ktoś podłączy licznik bez drugiej połowy.
+  - Odtworzenie kopii sprawdziłem na pliku bazy z księgą, nie na pełnej drodze `hosting/kopie.mjs`. Zasada jest ta sama co przy pierwszym usunięciu: ponowione usunięcie musi zawołać `zachowaj` z tym samym znakiem z rejestru usunięć, zanim skasuje dane. Do wpięcia razem z podłączeniem portu.
+  - Między zachowaniem wkładu a zdjęciem osoby z listy uczestników suma przez chwilę liczy ją dwa razy. Usuwanie zawsze dochodzi do końca, więc to okno jest krótkie, ale istnieje.
+
+### Odbiór funkcji z etapów 1 do 3
+
+| Funkcja | Wynik | Dowód |
+|---|---|---|
+| Notatki trenera | DZIAŁA, z jedną decyzją (F4) | odbiór 8: nikt poza autorem ich nie czyta, także nowy trener po zmianie. Odbiór 10: znikają z usunięciem zawodnika i z usunięciem trenera |
+| Bloki, grupy, rekordy | DZIAŁA | odbiór 8 i 10 |
+| Dziennik żywieniowy | DZIAŁA | odbiór 8: trener bez zakresu żywienia nie widzi posiłków ani kuchni. Są tu dwie niezależne warstwy kontroli: zepsucie jednej nie otwiera danych, dopiero obu |
+| Regeneracja | DZIAŁA, zamknięta tam, gdzie obowiązują zgody | odbiór 9: zapis odrzucony (428), dopóki nie ma kategorii i tekstu. Odbiór 10: trener nie dostaje jej żadną drogą |
+| Analiza formy i raporty | DZIAŁA | odbiór 7 i 10: bez zakresu odczuć analiza nie zdradza ocen, a regeneracji nie zdradza nigdy |
+| Kopia danych | DZIAŁA | odbiór 10: komplet nowych danych Ani, nic z danych drugiej osoby. Kopia trenera ma jego notatki, bez posiłków i regeneracji podopiecznych |
+| Usunięcie | DZIAŁA | odbiór 10: pliki baz co do bajtu, dane drugiej osoby zostają |
+
+### F4. Notatki trenera trafiają do kopii danych zawodnika
+
+Zawodnik nie widzi notatek trenera w aplikacji (403), ale dostaje je w kopii swoich danych. To jest do obrony, bo to dane o nim. Trener jednak nigdzie nie jest o tym uprzedzony, a próba Klaudiusza III nazywa się „notatki widzi tylko ich autor”. Do decyzji: zostawić i napisać to trenerowi przy polu notatki oraz w polityce prywatności (rekomenduję), albo wyłączyć notatki z kopii zawodnika.
+
+### Brama AI: fundament na atrapach
+
+`brama-ai.mjs`, niepodłączona do serwera, bez sieci, bez żadnego zewnętrznego modelu.
+
+| Zasada | Jak działa | Próba |
+|---|---|---|
+| Domyślna odmowa | nieznany cel, nieznany dostawca albo cokolwiek innego niż dosłowne „tak” od uprawnień zatrzymuje wywołanie. Dostawca, który nie jest lokalną atrapą, nie zostanie przyjęty | 1 |
+| Minimalizacja | cel ma zamkniętą listę pól z kontrolą kształtu. Do modelu nie idzie numer konta, nazwa ani nic spoza listy | 2, 3 |
+| Zakres przed każdym wywołaniem | osobne pytanie o cel i o każdą kategorię zdrowia, za każdym razem od nowa | 4 |
+| Cudze dane | rekord innej osoby zatrzymuje całość | 5 |
+| Dziennik bez danych | cel, dostawca, wynik i liczby. Bez numeru konta, treści i odpowiedzi modelu | 6 |
+| Cofnięcie w trakcie | po odpowiedzi modelu drugie pytanie o zgodę. Jeśli zniknęła, odpowiedź przepada | 7 |
+| Oznaczenie | wynik zawsze niesie znacznik treści wygenerowanej, zamrożony | 8 |
+| Zgody z Genesis | bez drugiego systemu zgód. Zgody na AI w Genesis jeszcze nie ma, więc domyślnie brama odmawia wszystkim. Z nią obowiązują zgody zdrowotne i zakresy trenera | 9 |
+| Kontrola integracji | żaden plik One nie ma adresu ani biblioteki dostawcy modeli, brama nie ma sieci i nic poza próbami jej nie woła | 10 |
+
+Piętnaście mutacji bramy, wszystkie wykryte.
+
+Czego brama jeszcze nie ma: zgody na AI w Genesis (wymaga zatwierdzonego tekstu), limitów i kosztów, kolejki, obsługi zdjęć poza samym wzorem pola, podłączenia do Czesława. Obowiązujący tekst zgód mówi, że danych nie przekazujemy modelom AI, więc brama musi zostać zamknięta do zmiany tego tekstu.
+
+### Teksty do zatwierdzenia
+
+`convergence/PROJEKT-ZGODY-FAZA2.md`: nowe wersje Odczuć i Żywienia, nowa kategoria Regeneracja, uwaga o bólu, szkic zgody na AI, notatki trenera. Plik jest nieaktywny i niczego w One nie zmienia.
+
+### Czego ta faza nie dowodzi
+
+- Warsztatu trenera i szkiców nie podkładałem znacznikami. Są w przeglądzie jako polecenia.
+- Studia, zapisów i karnetów nadal nie sprawdzałem poza izolacją organizacji.
+- Zdjęć posiłków i plików poza bazami nie sprawdzałem.
+- Ekranów w przeglądarce nie uruchamiałem.
 
 ## Jak sprawdzałem
 
@@ -85,4 +159,10 @@ node --version                      # 24.x
 node --test one/privacy-odbior.test.mjs
 ```
 
-Oczekiwany wynik: `pass 8`, `fail 0`, `todo 2`. Około 40 sekund.
+node --test one/brama-ai.test.mjs
+```
+
+Oczekiwany wynik po fazie II: `pass 16` i `pass 10`, bez `fail` i bez `todo`. Około minuty.
+
+```bash
+node one/convergence/mutacje-zgod.mjs 42-44   # trzy wzorce F1, wszystkie wykryte
