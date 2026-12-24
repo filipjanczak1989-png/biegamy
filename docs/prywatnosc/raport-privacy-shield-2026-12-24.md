@@ -90,7 +90,7 @@ Stan według migawki `supabase/schema/rls` (kto czyta):
 
 ## 5. Retencja, eksport i usuwanie
 
-**U1, krytyczne, naprawione na tej gałęzi.** `delete_my_account` nie kasuje wiersza `athletes` ani `auth.users`, tylko je anonimizuje. Tabele dodane od listopada mają klucz obcy z kaskadą i na tę kaskadę liczą, a ona nigdy się nie odpala (ten sam błąd naprawiały już 20261268 i 20261281 dla innych tabel). Po usunięciu konta zostawały: `wpisy` z treścią, pliki zdjęć wpisów (plik kasuje wyzwalacz dopiero przy usunięciu wiersza wpisu), `wpisy_komentarze`, `spolecznosc_brawa`, `blokady`, `zgloszenia`, `komentarze_zgloszenia`, `prosby_trenera`, `moderatorzy`, `wpisy_zdjecia_log`, `czeslaw_zgloszenia`, `czeslaw_testerzy`. Polityka w sekcji 9 obiecuje trwałe usunięcie postów, a komentarz w `delete-account/index.ts` zakłada kaskadę „konto → wpisy”.
+**U1, krytyczne, naprawione na tej gałęzi.** `delete_my_account` nie kasuje wiersza `athletes` ani `auth.users`, tylko je anonimizuje. Tabele dodane od listopada mają klucz obcy z kaskadą i na tę kaskadę liczą, a ona nigdy się nie odpala (ten sam błąd naprawiały już 20261268 i 20261281 dla innych tabel). Po usunięciu konta zostawały: `wpisy` z treścią, `wpisy_komentarze`, `spolecznosc_brawa`, `blokady`, `zgloszenia`, `komentarze_zgloszenia`, `prosby_trenera`, `moderatorzy`, `wpisy_zdjecia_log`, `czeslaw_zgloszenia`, `czeslaw_testerzy`. Polityka w sekcji 9 obiecuje trwałe usunięcie postów, a komentarz w `delete-account/index.ts` zakłada kaskadę „konto → wpisy”.
 Naprawa: migracja `20261290_usuwanie_konta_spolecznosc.sql` z plikiem wycofania. Sprawdzona na lokalnej bazie w siedmiu trybach. **Nie jest zastosowana na produkcji**, robi to Filip ręcznie. Zastrzeżenie: wniosek o luce opiera się na zrzucie funkcji i migracjach w repo; gdyby funkcja na produkcji miała te linie z innego źródła, migracja niczego nie zepsuje, tylko odmówi albo nic nie zmieni.
 Do decyzji przy okazji: polityka mówi, że komentarze „celowo pozostają” jako „Usunięty użytkownik”. Funkcja od dawna kasuje `log_comments` i wiadomości, więc poszedłem tą samą drogą i kasuję też komentarze pod wpisami. Trzeba wyrównać tekst polityki z praktyką.
 
@@ -170,3 +170,22 @@ Uzupełnienie ustaleń z Fazy I:
 - **R1.** Mechanizm w 20261294; terminy do decyzji.
 - **E1.** Moduł gotowy, niepodpięty.
 - **T2.** Zapytanie kontrolne gotowe; obejmuje też starą politykę komentarzy z tej samej migracji.
+
+## 11. Sprostowanie i stan po decyzji „Operation One” (24.12.2026, południe)
+
+**Sprostowanie do U1.** Napisałem wcześniej, że po usunięciu konta zostają także pliki zdjęć wpisów. To nieprawda. Funkcja `delete-account` (linie 159 do 166) wypisuje cały katalog osoby w magazynie `wpisy-zdjecia` i dopisuje każdy plik do kolejki kasowania, niezależnie od tego, czy wiersz wpisu istnieje. Zostaje wiersz wpisu z treścią i ze ścieżką do skasowanego pliku, a nie sam plik. Reszta ustalenia U1 stoi. Poprawione też w nagłówku migracji 20261290 i w pakiecie do audytu.
+
+**Uzupełnienie do U1: tej luki nie znalazłem pierwszy i moja naprawa nie jest jedyna.** W drzewie One, na gałęzi `codex/biegamy-rc3-zlozenie`, jest katalog `one/naprawa-usuwania/` z naprawą tej samej luki, przygotowaną wcześniej i sprawdzoną na syntetycznej bazie. Nie widziałem jej, bo nie ma jej na `main`. Porównanie:
+
+| | `one/naprawa-usuwania/` | moja 20261290 |
+|---|---|---|
+| wpisy, brawa, blokady, prośby o trenera, moderator, dziennik zdjęć, tabele Czesława | tak | tak |
+| powiadomienia u innych osób z imieniem usuniętego i początkiem komentarza | **tak** | **nie, przeoczyłem** |
+| konta usunięte wcześniej (zaległości) | tak, osobny plik | nie |
+| zapytanie kontrolne tylko do odczytu | tak | nie |
+| komentarze pod cudzymi wpisami | zostają (jak mówi polityka) | kasowane (wariant A) |
+| zgłoszenia złożone przez usuniętą osobę | zostają | kasowane |
+
+Obie zmieniają `delete_my_account` przy tej samej kotwicy, więc **nie wolno stosować obu**. Rekomendacja: jedna naprawa, na bazie `one/naprawa-usuwania/` (jest pełniejsza o powiadomienia i zaległości), z ewentualnym dopisaniem komentarzy po decyzji o wariancie z `komentarze-warianty.md`. Moją 20261290 oznaczyłem w `status-wdrozen.md` jako wstrzymaną do tego rozstrzygnięcia.
+
+**Co z tej gałęzi kwalifikuje się jako poprawka krytycznej luki, a co przechodzi do One:** `one-przekazanie.md`.

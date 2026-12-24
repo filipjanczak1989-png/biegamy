@@ -2,7 +2,9 @@
 --   prośby o trenera, rolę moderatora, dziennik sprawdzania zdjęć i zgłoszenia testera Czesława.
 -- PO CO: te tabele mają klucz obcy z kaskadą do athletes albo auth.users, ale delete_my_account nie usuwa żadnego z tych wierszy (konto jest
 --   anonimizowane, patrz 20261268 i 20261281), więc kaskada nigdy się nie odpala. Po „usunięciu” konta zostawały: treść wpisów i komentarzy,
---   zdjęcia wpisów (plik kasuje dopiero wyzwalacz przy usunięciu wiersza wpisu, więc też zostawał), brawa, blokady i reszta.
+--   brawa, blokady i reszta. (Pliki zdjęć wpisów znikały już wcześniej: funkcja delete-account dopisuje do kolejki cały katalog osoby.)
+-- ⚠️ WSTRZYMANA 24.12.2026: w drzewie One jest wcześniejsza naprawa tej samej luki przy tej samej kotwicy (one/naprawa-usuwania/, gałąź
+--   codex/biegamy-rc3-zlozenie), pełniejsza o powiadomienia u innych osób i konta usunięte wcześniej. NIE STOSOWAĆ OBU. Wybór jednej: audyt.
 --   Polityka prywatności, sekcja 9, obiecuje trwałe usunięcie postów. Zwiad: docs/prywatnosc/raport-privacy-shield-2026-12-24.md, punkt U1.
 -- CO KASUJE (jedenaście linii przed kotwicą client_errors):
 --   po athletes.id: komentarze_zgloszenia i zgloszenia (zgłaszający), wpisy_komentarze (autor), wpisy (autor; kaskada zabiera komentarze pod wpisem,
