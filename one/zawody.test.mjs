@@ -159,6 +159,7 @@ test('dawne zawody stoją w tym samym kalendarzu, a czas potwierdzony przez orga
   await ok('zapiszSie',{id:ID(5),zawody:'dawne/r1',metry:42195,cel:null},ania)
   const s=await ok('statystykiStartow',{},ania)
   assert.deepEqual(s.dystanse.map(d=>d.starty.map(w=>[w.nazwa,w.wynik,w.skad])),[[['Maraton',14400,'organizator']]],'czasu niepotwierdzonego nie bierzemy')
+  assert.deepEqual([s.lata.map(w=>[w.rok,w.ukonczone]),s.bezCzasu],[[['2025',1]],0],'ani jako startu, ani jako ukończenia bez czasu')
   assert.deepEqual((await ok('statystykiStartow',{},ela)).dystanse,[])
 })
 

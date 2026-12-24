@@ -52,9 +52,10 @@ Osobna zgoda na ekranie Zegarek, z własną wersją tekstu, i osobne prawo do ka
 |---|---|
 | Co wysyłamy | biegi z planu trenera i z własnego, od dziś na 14 dni: dzień, rodzaj, dystans albo czas, odcinki i opis. Siły, roweru i odpoczynku nie |
 | Trener poprawia plan | minutę po ostatniej zmianie idzie jedna wysyłka. Bez zmian w planie nie ma żadnego zapytania |
-| Zmiana, inny dzień, odwołanie | ten sam wpis w kalendarzu się zmienia albo znika. Drugi nie powstaje |
+| Zmiana, inny dzień, odwołanie | ten sam wpis w kalendarzu się zmienia albo znika. Drugi nie powstaje. Trening przełożony poza 14 dni znika i wraca w swoim czasie |
+| Odpowiedź zginęła w drodze | numer treningu zapisujemy przed wysłaniem, więc wpis, którego nikt nie potwierdził, też potrafimy poprawić albo usunąć |
 | Koniec współpracy z trenerem | jego przyszłe treningi schodzą z zegarka najpóźniej po godzinie, własne zostają |
-| Wyłączenie, rozłączenie, usunięcie konta | przyszłe treningi znikają z kalendarza, dopiero potem odwołujemy dostęp. Po awarii ponawiamy to jak samo odwołanie |
+| Wyłączenie, rozłączenie, usunięcie konta | przyszłe treningi znikają z kalendarza, dopiero potem odwołujemy dostęp. Po awarii ponawiamy to jak samo odwołanie. Gdy osoba odebrała nam prawo do kalendarza w intervals.icu, ekran mówi, że wpisy trzeba usunąć tam samodzielnie |
 | Własne wpisy osoby i treningi z innych aplikacji | nietknięte |
 | Trening wysłany dawniej z BiegaMy.run | po przejściu usuwamy go, bo to samo wysyła już One. Rozpoznajemy go po numerze dawnego treningu, a intervals.icu nadpisuje wpisy tylko w obrębie jednej aplikacji |
 

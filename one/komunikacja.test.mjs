@@ -179,6 +179,12 @@ test('ustawienia powiadomień: wyciszenie zmienia liczniki, nie treść, a zmian
   assert.deepEqual((await s.ok('ustawieniaPowiadomien',{},ania)).wyciszone,[],'ustawienia jednej osoby nie zmieniają drugiej')
   assert.deepEqual((await s.ok('ustawieniaPowiadomien',{},await x.wejdz('piotr','trener'))).kategorie.map(k=>k.id),['trener'])
   assert.equal(await x.st('ustawieniaPowiadomien',{},await x.wejdz('ewa','wlasciciel')),403)
+  // Ania dostała też zdarzenie społeczności: przyjęte zaproszenie. Po wyciszeniu z licznika znika ono, a zmiany konta zostają.
+  const nowe=(await s.ok('zdarzenia',{},ania)).zdarzenia.filter(z=>z.nowa),stale=nowe.filter(z=>kategoria(z.typ)==='konto').length,ile=async()=>(await s.ok('powiadomienia',{},ania)).spolecznosc
+  assert.ok(nowe.length>stale)
+  assert.equal(await ile(),nowe.length)
+  await s.ok('ustawieniaPowiadomien',{wersja:0,wyciszone:['spolecznosc']},ania)
+  assert.equal(await ile(),stale)
 })
 
 test('osoba bez trenera ma wiadomości i powiadomienia tak samo jak osoba z trenerem',async t=>{
