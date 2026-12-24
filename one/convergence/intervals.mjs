@@ -440,16 +440,20 @@ export const zegarekIntervals=(ustawienia,{laboratorium=false,zegar=Date.now,pob
           if(!(pol.zakres??'').includes(ZAKRES_PLANU))return polacz(k,q,ZAKRES+','+ZAKRES_PLANU,UJAWNIENIE_PLANU)
           wymagaj(q.ujawnienie===UJAWNIENIE_PLANU.wersja,409,'Informacja o danych zmieniła się. Przeczytaj ją ponownie.')
           return wlaczPlan(pol)
-        case 'planWylacz':
+        case 'planWylacz':{
           wymagaj(pol?.stan==='czynne'&&pol.plan,409,'Plan nie trafia na zegarek')
           await praca.get('plan/'+k.konto)
           osoba(sesja,rewizja)
           zmien(k.konto,pol.od,{plan:null,plan_blad:null,plan_odcisk:null})
           await wyslijPlan(k.konto)
-          return {planWlaczony:false,usuniete:!naZegarek.stan(sql.polaczenie.get(k.konto)).ile}
+          const uwaga=sql.polaczenie.get(k.konto)?.plan_blad
+          return {planWlaczony:false,usuniete:!uwaga,...(uwaga?{uwaga}:{})}
+        }
         case 'odlacz':{
           const {bylo,nr}=porzuc(k.konto)
           wymagaj(bylo,409,'Zegarek nie jest połączony')
+          // Trening, który jest właśnie w drodze, musi dojść, zanim posprzątamy kalendarz.
+          await praca.get('plan/'+k.konto)
           await odwolaj()
           return {odlaczone:true,odwolane:nr===null||!db.prepare('SELECT 1 FROM intervals_odwolania WHERE nr=?').get(nr)}
         }
@@ -481,6 +485,7 @@ export const zegarekIntervals=(ustawienia,{laboratorium=false,zegar=Date.now,pob
     async function tura(){
       if(koniec.signal.aborted)return 0
       db.prepare('DELETE FROM intervals_zgody WHERE wygasa<=?').run(zegar())
+      for(const [klucz,w] of [...praca])if(klucz.startsWith('plan/'))await w
       await odwolaj()
       if(zegar()<Math.max(przerwaDo,oszczednieDo))return 0
       const lista=db.prepare("SELECT konto FROM intervals_polaczenia WHERE stan='czynne' AND nastepna<=? ORDER BY nastepna").all(zegar())

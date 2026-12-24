@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url'
 // Czwarty element wskazuje plik testów uruchamiany najpierw. Mutacja przeżywa dopiero po wszystkich.
 const W='convergence-wizyty.test.mjs',Q='convergence-moderacja.test.mjs',U='convergence-usuwanie.test.mjs',Z='hosting-kopie.test.mjs',Y='hosting-gospodarz.test.mjs',I='convergence-intervals.test.mjs',J='convergence-sesje.test.mjs',D='convergence-duchy.test.mjs',P='convergence-pojemnosc.test.mjs'
 const F='convergence-fit.test.mjs',K='convergence-fit-kontrakt.test.mjs',L='convergence-live.test.mjs',R='convergence-router.test.mjs',B='convergence-kandydat.test.mjs',S='convergence-siec.test.mjs',O='convergence-okres.test.mjs',C='convergence-cel.test.mjs',T='convergence-studio.test.mjs',A='convergence-aplikacja.test.mjs',E='convergence-regulamin.test.mjs',H='hosting-gotowosc.test.mjs',$='rc3-wspolne.test.mjs'
-const G='world/test.mjs',V='pokaz.test.mjs',X='convergence-zdjecia.test.mjs',N='convergence-logowanie.test.mjs',M='rc3-plan-tygodnia.test.mjs'
+const G='world/test.mjs',V='pokaz.test.mjs',X='convergence-zdjecia.test.mjs',N='convergence-logowanie.test.mjs',M='rc3-plan-tygodnia.test.mjs',PZ='plan-na-zegarek.test.mjs'
 const lista=[
   // Bramka FIT i jej drugi zamek.
   ['../serwer.mjs',"{...(portFit?{import:portFit}:{}),...(historia?","{...(historia?",F],
@@ -287,6 +287,37 @@ const lista=[
   ["../hosting/polecenie.mjs","  if(!dowod&&tekst!=='bez-swiadka')throw Error('Podaj świadka w postaci liczba:skrót albo słowo bez-swiadka')\n","",Y],
   ["../hosting/polecenie.mjs","  if(k)throw Error('Bazy są w kwarantannie: '+k.powod)\n","",D],
   ["../hosting/polecenie.mjs","kwarantanna:!dowod","kwarantanna:false",Y],
+  // Plan na zegarek: co wychodzi, kiedy i co zostaje w kalendarzu osoby.
+  ["plan-zegarka.mjs","if(Object.hasOwn(w,'minuty')||!w.odcinki&&!(w.metry>0))return null","if(!w.odcinki&&!(w.metry>0)&&!w.minuty)return null",PZ],
+  ["plan-zegarka.mjs","metry+'mtr'","metry+'m'",PZ],
+  ["plan-zegarka.mjs","o.powtorzenia-1+'x'","o.powtorzenia+'x'",PZ],
+  ["plan-zegarka.mjs",".replace(/^\\s*[-–—*+]+\\s*/,'• ')","",PZ],
+  ["plan-zegarka.mjs",".replace(/(\\d)\\s*x(?![a-ząćęłńóśźż])/gi,'$1 ×')","",PZ],
+  ["plan-zegarka.mjs","w.data>=dzis&&w.data<=ostatni?","w.data>=dzis?",PZ],
+  ["plan-zegarka.mjs","w.data>=dzis&&w.data<=ostatni?","w.data<=ostatni?",PZ],
+  ["plan-zegarka.mjs","if(pol.plan&&p.jestZawodnikiem(konto,pol.org))","if(p.jestZawodnikiem(konto,pol.org))",PZ],
+  ["plan-zegarka.mjs","if(pol.plan&&p.jestZawodnikiem(konto,pol.org))","if(pol.plan)",PZ],
+  ["plan-zegarka.mjs","jest.get(e.external_id)?.podpis!==podpis(e)","!jest.has(e.external_id)",PZ],
+  ["plan-zegarka.mjs","zbedne=[...jest.values()].filter(w=>w.dzien>=dzis&&!ma.has(w.numer))","zbedne=[...jest.values()].filter(w=>!ma.has(w.numer))",PZ],
+  ["plan-zegarka.mjs","    for(const w of minione)usun.run(konto,w.numer)\n","",PZ],
+  ["plan-zegarka.mjs","        if(r.status!==403||pol.plan)return blad(r)\n","        return blad(r)\n",PZ],
+  ["plan-zegarka.mjs","plan_blad:uwaga,","plan_blad:null,",PZ],
+  ["plan-zegarka.mjs","      transakcja(()=>{for(const e of partia)zapisz.run(konto,e.external_id,[jest.get(e.external_id)?.dzien??'',e.start_date_local.slice(0,10)].sort()[1],'',teraz)})\n","",PZ],
+  ["plan-zegarka.mjs","filter(w=>w.podpis&&w.dzien>=dzien(zegar()))","filter(w=>w.dzien>=dzien(zegar()))",PZ],
+  ["plan-zegarka.mjs","!Array.isArray(lista)||lista.length!==partia.length","!Array.isArray(lista)",PZ],
+  ["plan-zegarka.mjs","if(r.status===403)return koniec({plan:null,","if(r.status===403)return koniec({",PZ],
+  ["plan-zegarka.mjs","ma.size&&pol.plan_przejecie!==dzis","ma.size",PZ],
+  ["plan-zegarka.mjs","dawne.has(String(e?.external_id))&&e.id!=null","e?.id!=null",PZ],
+  ["plan-zegarka.mjs","      if(pol.plan_blad&&pol.plan_nastepna>teraz)return false\n","",PZ],
+  ["plan-zegarka.mjs","return !w.some(x=>x.c>teraz-MIN&&x.c<=teraz)","return true",PZ],
+  ["plan-zegarka.mjs","return (pol.plan_nastepna??0)<=teraz","return false",PZ],
+  ["plan-zegarka.mjs","(plan IS NOT NULL OR konto IN (SELECT konto FROM intervals_plan))","plan IS NOT NULL",PZ],
+  ["plan-zegarka.mjs","JSON.stringify([org,konto,trener,id])","JSON.stringify([org,konto,id])",PZ],
+  ["intervals.mjs","        wymagaj(pol.atleta===atleta,409,'To inne konto intervals.icu niż połączony zegarek')\n","",PZ],
+  ["intervals.mjs","wymagaj(zakresy.includes(ZAKRES_PLANU)&&/ACTIVITY","wymagaj(/ACTIVITY",PZ],
+  ["intervals.mjs","          wymagaj(q.ujawnienie===UJAWNIENIE_PLANU.wersja,409,'Informacja o danych zmieniła się. Przeczytaj ją ponownie.')\n          return wlaczPlan(pol)","          return wlaczPlan(pol)",PZ],
+  ["intervals.mjs","if(zeton&&o.plan){","if(false){",PZ],
+  ["intervals.mjs","          await praca.get('plan/'+k.konto)\n          await odwolaj()\n","          await odwolaj()\n",PZ],
   // Zegarek przez intervals.icu.
   ["../bramka-fit.mjs","ZEWNETRZNE.includes(dostawca)&&Array.isArray(partia)","Array.isArray(partia)",I],
   ["../bramka-fit.mjs","          if(inne.length&&!decyzja)return wynik('kolizja',{kolizje:inne})\n","",I],
@@ -570,7 +601,7 @@ const lista=[
 // - słowo 'osobny' przy porównaniu decyzji w bramka-fit (wpis z inną decyzją nigdy nie trafia do dziennika),
 // - rola przy planowaniu tygodnia i w kalendarzu trenera (powielają odmowę platformy i zakresu planu),
 // - drugi zamek przy rozstrzyganiu kolizji FIT i przy zapisie GPX (bramka One pyta o tę samą decyzję operatora i sama daje tę odmowę).
-const testy=[R,F,K,L,B,O,C,T,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs',S,W,Q,U,Z,Y,D,P,I,J,E,H,$,M,'ra3-tydzien.test.mjs','rc3-dziennik.test.mjs','rc3-tydzien.test.mjs','plan-importu.test.mjs','convergence-rc2.test.mjs',G,V,X,N]
+const testy=[R,F,K,L,B,O,C,T,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs',S,W,Q,U,Z,Y,D,P,I,J,E,H,$,M,'ra3-tydzien.test.mjs','rc3-dziennik.test.mjs','rc3-tydzien.test.mjs','plan-importu.test.mjs','convergence-rc2.test.mjs',G,V,X,N,PZ]
 // Opcjonalne numery, np. 101-120 albo 180,184,252.
 const zakresy=/^\d+(-\d+)?(,\d+(-\d+)?)*$/.test(process.argv[2]??'')?process.argv[2].split(',').map(z=>z.split('-').map(Number)):[[1,Infinity]]
 const wybrane=lista.map((m,i)=>[i+1,m]).filter(([nr])=>zakresy.some(([od,po=od])=>nr>=od&&nr<=po))

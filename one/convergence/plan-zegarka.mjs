@@ -76,7 +76,7 @@ export function wysylkaPlanu({db,terminy,p,zegar,dzien,zapytaj,zJson,api,polacze
     if(!klucz)return 'brak połączenia'
     const jest=new Map(wyslane.all(konto).map(w=>[w.numer,w])),slad=odcisk(pol,dzis,wersje.all(pol.org,konto)),ma=new Map(),ostatni=dzien(teraz+(DNI_PLANU-1)*DOBA)
     if(pol.plan&&p.jestZawodnikiem(konto,pol.org))for(const w of plan(pol)){
-      const e=w.data>=dzis&&(w.data<=ostatni||jest.has(w.numer))?naZegarek(w):null
+      const e=w.data>=dzis&&w.data<=ostatni?naZegarek(w):null
       if(e)ma.set(w.numer,{...e,external_id:w.numer})
     }
     const podpis=e=>skrot(JSON.stringify(e)),nowe=[...ma.values()].filter(e=>jest.get(e.external_id)?.podpis!==podpis(e))
@@ -84,19 +84,26 @@ export function wysylkaPlanu({db,terminy,p,zegar,dzien,zapytaj,zJson,api,polacze
     const nadal=()=>polaczenie(konto)?.od===pol.od,koniec=pola=>{zmien(konto,pol.od,pola);return pola.plan_blad?'błąd':'gotowe'}
     function blad(r){
       if(r.status===403)return koniec({plan:null,plan_blad:'intervals.icu odmówił zapisu w kalendarzu. Włącz wysyłanie planu ponownie.',plan_nastepna:teraz+DOBA})
-      return koniec({plan_blad:r.status===429?'intervals.icu prosi o przerwę. Wyślemy plan później.':'Nie udało się wysłać planu. Spróbujemy ponownie.',
+      const co=pol.plan?['Wyślemy plan później.','Nie udało się wysłać planu.']:['Przyszłe treningi usuniemy później.','Nie udało się jeszcze usunąć przyszłych treningów z intervals.icu.']
+      return koniec({plan_blad:r.status===429?'intervals.icu prosi o przerwę. '+co[0]:co[1]+' Spróbujemy ponownie.',
         plan_nastepna:r.status===429?Math.max(przerwaDo(),teraz+15*MIN):teraz+(r.status===401?H:15*MIN)})
     }
+    let uwaga=null
     for(const w of minione)usun.run(konto,w.numer)
     for(let i=0;i<zbedne.length;i+=PACZKA){
       const partia=zbedne.slice(i,i+PACZKA),r=await usunZdarzenia(zapytaj,api,konto,klucz,partia.map(external_id=>({external_id})))
       if(!nadal())return 'brak połączenia'
-      // Bez prawa do kalendarza już niczego tam nie usuniemy. Zapominamy, zamiast pytać bez końca.
-      if(!r.ok&&!(r.status===403&&!pol.plan))return blad(r)
+      // Bez prawa do kalendarza już niczego tam nie usuniemy. Zapominamy, zamiast pytać bez końca, i mówimy to osobie wprost.
+      if(!r.ok){
+        if(r.status!==403||pol.plan)return blad(r)
+        uwaga='intervals.icu nie pozwala nam już zmieniać kalendarza. Przyszłe treningi z BiegaMy usuń tam samodzielnie.'
+      }
       transakcja(()=>{for(const n of partia)usun.run(konto,n)})
     }
     for(let i=0;i<nowe.length;i+=PACZKA){
       const partia=nowe.slice(i,i+PACZKA)
+      // Numer zapisujemy przed wysłaniem, bez podpisu. Gdy odpowiedź zginie, a trening zostanie odwołany albo osoba się rozłączy, wiemy, co usunąć.
+      transakcja(()=>{for(const e of partia)zapisz.run(konto,e.external_id,[jest.get(e.external_id)?.dzien??'',e.start_date_local.slice(0,10)].sort()[1],'',teraz)})
       const r=await zapytaj(konto,api+'/athlete/0/events/bulk?upsert=true',{method:'POST',auth:'Bearer '+klucz,naglowki:{'content-type':'application/json'},body:JSON.stringify(partia)})
       if(!nadal())return 'brak połączenia'
       if(!r.ok)return blad(r)
@@ -121,10 +128,10 @@ export function wysylkaPlanu({db,terminy,p,zegar,dzien,zapytaj,zJson,api,polacze
         if(!u.ok)return blad(u)
       }
     }
-    return koniec({plan_odcisk:slad,plan_nastepna:teraz+H,plan_blad:null,...(ma.size?{plan_przejecie:dzis}:{}),...(nowe.length||zbedne.length?{plan_ostatnio:teraz}:{})})
+    return koniec({plan_odcisk:slad,plan_nastepna:teraz+H,plan_blad:uwaga,...(ma.size?{plan_przejecie:dzis}:{}),...(nowe.length||zbedne.length?{plan_ostatnio:teraz}:{})})
   }
   const stan=pol=>{
-    const l=pol?wyslane.all(pol.konto).filter(w=>w.dzien>=dzien(zegar())):[]
+    const l=pol?wyslane.all(pol.konto).filter(w=>w.podpis&&w.dzien>=dzien(zegar())):[]
     return {ujawnienie:UJAWNIENIE_PLANU,prawo:(pol?.zakres??'').includes(ZAKRES_PLANU),wlaczony:!!pol?.plan,od:pol?.plan_od??null,ostatnio:pol?.plan_ostatnio??null,blad:pol?.plan_blad??null,ile:l.length,do:l.map(w=>w.dzien).sort().at(-1)??null}
   }
   return {czekaja,wyslij,stan}

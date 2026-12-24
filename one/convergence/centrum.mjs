@@ -257,7 +257,7 @@ function planNaZegarek(s,plan){
   if(plan.ostatnio)el(s,'p','Ostatnia zmiana '+kiedy(plan.ostatnio)+'.','cichy')
   przycisk(s,'Przestań wysyłać plan',async()=>{
     const w=await one('zegarek',{typ:'planWylacz'})
-    return w.usuniete?'Wyłączono. Przyszłe treningi zniknęły z kalendarza intervals.icu.':'Wyłączono. Przyszłe treningi usuniemy z intervals.icu, gdy tylko odpowie.'
+    return 'Wyłączono. '+(w.uwaga??'Przyszłe treningi zniknęły z kalendarza intervals.icu.')
   },'drugi')
 }
 const zakresyModeracji={zdjecia:'Tylko zdjęcia',wszystko:'Zdjęcia i zgłoszenia'}
