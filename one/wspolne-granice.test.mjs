@@ -176,3 +176,14 @@ test('nieaktualny ekran niczego nie zapisuje: odmowa przychodzi przed zapisem, a
     assert.equal((await surowe(typ,q,ania,moja+1)).s,409,typ)
   assert.deepEqual(await stan(),przed)
 })
+
+test('usunięty posiłek znika razem ze składem, a ten sam numer można zapisać od nowa',async t=>{
+  const x=await swiat(t,BETA),{ok}=x.s,ania=await x.wejdz('ania')
+  const q={data:SR,klucz:nr(1),wersja:null,pora:1,nazwa:'Owsianka',kcal:null,etykieta:{gramy:250,kcal:120,bialko:4,tluszcz:3,wegle:18},mikro:{blonnik:2}}
+  const wiersze=()=>baza(x.s.pliki.klub,db=>db.prepare("SELECT count(*) AS n FROM zdarzenia WHERE konto='ania' AND rodzaj IN ('posilek','porcja','etykieta')").get().n)
+  await ok('wpisPosilku',q,ania)
+  assert.equal(wiersze(),2)
+  assert.deepEqual([await ok('usunPosilek',{klucz:nr(1),wersja:1},ania),wiersze()],[{usunieto:true},0])
+  await ok('wpisPosilku',{...q,kcal:300,etykieta:null,mikro:null},ania)
+  assert.deepEqual([wiersze(),(await ok('zywienie',{data:SR},ania)).dzien.kcal],[1,300])
+})

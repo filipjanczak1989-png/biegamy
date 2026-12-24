@@ -3,9 +3,9 @@ import {readFileSync,writeFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {przebieg,sprawdz} from './genesis/przebieg.mjs'
 
-// Celowe usterki w tym, co doszło po Feature Parity II: rozmowa pod treningiem, dziennik aktywności, wykonanie planu, warsztat trenera
-// i styki między nimi. Testy muszą wykryć każdą. Czwarty element wskazuje plik testów uruchamiany najpierw.
-const A='beta-odczucia.test.mjs',D='beta-dziennik.test.mjs',E='beta-plan-wykonanie.test.mjs',C='coach-pro.test.mjs',P='beta-jeden-plan.test.mjs',B='beta-prawda.test.mjs',W='wspolne-one.test.mjs',G='wspolne-granice.test.mjs',V='migracja-powrot.test.mjs',Z='convergence-zdrowie.test.mjs',U='convergence-usuwanie.test.mjs'
+// Celowe usterki w tym, co doszło po Feature Parity II: rozmowa pod treningiem, dziennik aktywności, wykonanie planu, warsztat trenera,
+// forma, żywienie i styki między nimi. Testy muszą wykryć każdą. Czwarty element wskazuje plik testów uruchamiany najpierw.
+const A='beta-odczucia.test.mjs',D='beta-dziennik.test.mjs',E='beta-plan-wykonanie.test.mjs',C='coach-pro.test.mjs',P='beta-jeden-plan.test.mjs',B='beta-prawda.test.mjs',W='wspolne-one.test.mjs',G='wspolne-granice.test.mjs',V='migracja-powrot.test.mjs',Z='convergence-zdrowie.test.mjs',U='convergence-usuwanie.test.mjs',F='forma-analiza.test.mjs',J='dziennik-jedzenia.test.mjs'
 const lista=[
   // Rozmowa pod treningiem: kto co widzi i czego nie da się zapisać.
   ["rozmowa-treningu.mjs","widoczna=!!z.odbiorca&&n?.dla===z.odbiorca","widoczna=!!n",A],
@@ -113,17 +113,38 @@ const lista=[
   ["zespol-trenera.mjs","FROM notatki_trenera WHERE org=? AND konto=? AND trener=? ORDER","FROM notatki_trenera WHERE org=? AND konto=? AND trener<>'' AND ?<>'' ORDER",C],
   ["zespol-trenera.mjs","FROM bloki_planu WHERE org=? AND konto=? AND trener=? ORDER","FROM bloki_planu WHERE org=? AND konto=? AND ?<>'' ORDER",C],
   ["zespol-trenera.mjs","grupy.all(k.org,k.konto),pon=","db.prepare('SELECT konto,grupa FROM grupy_trenera').all(),pon=",G],
+  // Forma, obciążenie, rekordy, regeneracja.
+  ["forma.mjs","  if(braki.length)return wynik({stan:'braki'})\n","",F],
+  ["forma.mjs","  return k===null||!(s>0)?null:Math.round(s/60*WAGI[k])","  return !(s>0)?null:Math.round(s/60*(WAGI[k]??1.5))",F],
+  ["forma.mjs","if(dni(ostatni,doDnia)>CISZA)return wynik({stan:'cisza',ostatni})","",F],
+  ["forma.mjs","w.metry>=m&&w.metry<=m*ZAPAS","w.metry>=m*.98&&w.metry<=m*ZAPAS",F],
+  ["forma.mjs","dni(w.dzien,dzis)<=SWIEZY","true",F],
+  ["analiza.mjs","byl.czas===q.czas&&byl.dzien===q.dzien)return {wersja:byl.wersja,ponowienie:true}\n      wymagaj((byl?.wersja??0)===q.wersja,409)\n","byl.czas===q.czas&&byl.dzien===q.dzien)return {wersja:byl.wersja,ponowienie:true}\n",F],
+  ["analiza.mjs","pola.every(n=>byl[n]===q[n]))return {wersja:byl.wersja,ponowienie:true}\n      wymagaj((byl?.wersja??0)===q.wersja,409)\n","pola.every(n=>byl[n]===q[n]))return {wersja:byl.wersja,ponowienie:true}\n",F],
+  ["analiza.mjs","wymagaj(k.rola==='zawodnik'&&!k.zablokowane,403)","wymagaj(!k.zablokowane,403)",F],
+  ["analiza.mjs","const przed=trwa?[dodaj(pop,dni),popKoniec].sort()[0]:popKoniec","const przed=popKoniec",F],
+  // Dziennik żywieniowy.
+  ["dziennik-jedzenia.mjs","dzienZOpisem(k.org,konto,d,!t)","dzienZOpisem(k.org,konto,d,true)",J],
+  ["dziennik-jedzenia.mjs","    mozna(q.data)\n","",J],
+  ["dziennik-jedzenia.mjs","wymagaj(w&&w.data===q.data&&opis(w.tresc).wersja===q.wersja,409)","wymagaj(w&&w.data===q.data,409)",J],
+  ["dziennik-jedzenia.mjs","      wymagaj(opis(w.tresc).wersja===q.wersja,409)\n      usunWiersz","      usunWiersz",J],
+  ["dziennik-jedzenia.mjs","      usunEtykiete.run(k.org,k.konto,autorEtykiety(q.klucz))\n      return {usunieto:true}","      return {usunieto:true}",G],
+  ["mikro.mjs","filter(n=>l.every(x=>x.mikro[n]!==undefined))","filter(n=>l.some(x=>x.mikro[n]!==undefined))",J],
   // Rodzaj biegu a odznaki.
   ["heritage/one.mjs","  const e=etykiety?.get(para)\n  if(e)return","  const e=null\n  if(e)return",E],
   ["heritage/one.mjs","if((dostawca==='fit'||etykiety)&&z.typTreningu===undefined)","if(dostawca==='fit'&&z.typTreningu===undefined)",G],
   // Dane o zdrowiu.
   ["convergence/zdrowie.mjs","  ocenaTreningu:q=>q?.feel===null&&q.comment===''?null:'odczucia',\n","  ocenaTreningu:()=>null,\n",A],
+  ["convergence/zdrowie.mjs","  wpisPosilku:()=>'zywienie',\n","",Z],
+  ["convergence/zdrowie.mjs","  zapiszRegeneracje:()=>'regeneracja',\n","",Z],
+  ["convergence/tozsamosc.mjs","&&zdrowie.zapowiedziane(zakres)","",Z],
   ["convergence/mapa-danych.mjs","    {tabela:'odpowiedzi_treningu',gdzie:'konto=:k'},\n","",A],
   ["convergence/mapa-danych.mjs","    {tabela:'odczucia_treningu',gdzie:'konto=:k'},\n","",A],
   // Powrót do starej aplikacji.
   ["migracja/powrot.mjs"," AND id=a.id) AND aktywna=1 AND zegarek IS NULL"," AND id=a.id) AND zegarek IS NULL",V],
   ["migracja/powrot.mjs","    Object.assign(dec,tylkoWOne(czytaj,org,osoba))\n","",V],
   ["migracja/powrot.mjs","FROM warsztat_trenera WHERE org=? AND aktywny=1","FROM warsztat_trenera WHERE org=?",V],
+  ["migracja/powrot.mjs","FROM rekordy_osobiste WHERE org=? AND czas IS NOT NULL","FROM rekordy_osobiste WHERE org=? AND czas IS NULL",V],
   ["migracja/biegi.mjs","isRunType(t)?t:'Wybieganie'","t",V],
   ["migracja/biegi.mjs","rodzajStary(nazwane.get(klucz)??x.typTreningu)","rodzajStary(x.typTreningu)",V],
   ["migracja/biegi.mjs","    if(t.nazwany)w.innyRodzaj.push(...rekordy.filter(s=>s.training_type!==wiersz.training_type).map(s=>s.id))\n","",V]
@@ -134,8 +155,9 @@ const lista=[
 // - pole `zablokowane` (kontekst One go nie zwraca, konto zawieszone traci sesję),
 // - wersja jednostki przy zapisie decyzji i rola przy tej samej operacji (powtarzają odmowę projekcji i strony dziennika),
 // - relacja z trenerem w terminy.wlasne, okresPlanu i kluczOsoby (wcześniej odmawia zakres zgody),
-// - zgoda na plan przy liście odbiorców szkicu (lista osób trenera już ją uwzględnia) i grupa wpisu przy jednostce innej niż bieg.
-const testy=[A,D,E,C,P,B,W,G,V,Z,U],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
+// - zgoda na plan przy liście odbiorców szkicu (lista osób trenera już ją uwzględnia) i grupa wpisu przy jednostce innej niż bieg,
+// - zakres „żywienie” w dziennik-jedzenia.mjs (wcześniej odmawia bramka Genesis).
+const testy=[A,D,E,C,P,B,W,G,V,Z,U,F,J],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 for(const n of testy)if(!(await przebieg([adresTestu(n)])).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)
 let przezyly=0

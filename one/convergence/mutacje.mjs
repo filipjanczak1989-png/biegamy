@@ -54,7 +54,7 @@ const lista=[
   // Program kandydata: zielony wynik wymaga dowodu, a wydania nie ogłasza.
   ['kandydat.mjs',":d.ok?null:'brak dowodu'",":null",B],
   ['kandydat.mjs',"r.signal?'przerwano: '+r.signal:","",B],
-  ['kandydat.mjs',"&&w.pass+w.skipped===w.tests","",B],
+  ['kandydat.mjs',"&&w.pass+w.skipped+w.todo===w.tests","",B],
   ['kandydat.mjs',"ok:k.ile&&k.zaliczone===ile&&testy(log,1).ok","ok:k.zaliczone>=ile-1&&testy(log,1).ok",B],
   ['kandydat.mjs',"k.zaliczone===ile&&testy(log,1).ok","k.zaliczone===ile",B],
   ['kandydat.mjs',"if(!commit||stan?.commit!==commit||stan.node!==node)return []","if(!stan)return []",B],
@@ -552,7 +552,10 @@ const lista=[
   ["../bramka-fit.mjs","      if(w.dostawca==='reczny'&&z.aktywny)wymagaj(z.metry>0&&z.czas<=172800&&w.utc+z.czas*1000<=Date.now())\n","",M],
   ["../terminy.mjs","w.typ,w.minuty,w.metry,czasPlanu(w)].join('/')","w.typ,w.metry,czasPlanu(w)].join('/')",M],
   ["../terminy.mjs","          wymagaj(!zajete.has(sygnatura(w)),409)\n","          wymagaj(!zajete.has(sygnatura(w)),409)\n          zajete.add(sygnatura(w))\n",M],
-  ["../plan-importu.mjs","w.dostawca!=='reczny'&&!['intervals'","!['intervals'",M]
+  ["../plan-importu.mjs","w.dostawca!=='reczny'&&!['intervals'","!['intervals'",M],
+  // Odłożone testy: tylko znane ustalenia odbioru, każde z nazwy.
+  ["kandydat.mjs","w.todo===ustalenia.length&&znane","true",B],
+  ["kandydat.mjs","&&znane&&","&&",B]
 ]
 // Poza listą, bo usunięcie nie zmienia wyniku:
 // - kontrola roli w otworz i przelacz oraz usunięcie starego uchwytu (powielają odmowę platformy One),
