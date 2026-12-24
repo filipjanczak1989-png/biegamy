@@ -7,6 +7,7 @@ import {formularzOceny,odczucia} from './odczucia.mjs'
 import {listaTygodnia} from '/lista-tygodnia.mjs'
 import {celTygodnia} from '/cele.mjs'
 import {jadlo} from './jadlo.mjs'
+import {laboratorium} from './laboratorium.mjs'
 import {odznaki} from '/katalog.js'
 const dni=['Pon','Wt','Śr','Czw','Pt','Sob','Ndz']
 const klucz=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
@@ -239,7 +240,9 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     const wynikiFit=historiaFit&&el(historiaFit,'div')
     const zmianaFit=()=>{if(wynikiFit)wynikiFit.replaceChildren()}
     let odswiezFit=()=>{}
-    if(historiaFit&&rozszerzony)samodzielnyGpx(historiaFit,{api,el,przycisk,poZapisie:()=>odswiezFit()})
+    // Przycisk pokazuje się tylko temu, komu serwer zapis przyjmie. Do odpowiedzi serwera uznajemy, że nie przyjmie.
+    const zapisPliku=!!historiaFit&&rozszerzony&&(await api('prawoImportu')).zapis
+    if(zapisPliku)samodzielnyGpx(historiaFit,{api,el,przycisk,poZapisie:()=>odswiezFit()})
     if(historiaFit){
       const strona=async(przed=null)=>{
         wynikiFit.replaceChildren()
@@ -256,7 +259,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         }
         if(bezPlanu.length)el(wynikiFit,'p',(bezPlanu.length>20?'Wcześniejszych biegów bez planu · '+(bezPlanu.length-20)+'. ':'')+'Bieg bez planu poprawisz albo wycofasz w Moim tygodniu, w dzienniku biegów.')
         if(wynik.wpisy.length)el(wynikiFit,'p','Daty według czasu w Warszawie. Suma okrążeń obejmuje trucht i przerwy. Czas stopera nie określa czasu ruchu. '+(beta?'Do dziennika trafia dopiero bieg, który zatwierdzisz.':'Dane próbne poza statystykami sportowymi.'))
-        else if(!bezPlanu.length)el(wynikiFit,'p','Nie masz jeszcze wpisów FIT ani GPX. Otwórz odcinki biegu w kalendarzu i wybierz plik'+(rozszerzony?' albo dodaj bieg GPX bez planu':'')+'.')
+        else if(!bezPlanu.length)el(wynikiFit,'p','Nie masz jeszcze wpisów FIT ani GPX. Otwórz odcinki biegu w kalendarzu i wybierz plik'+(zapisPliku?' albo dodaj bieg GPX bez planu':'')+'.')
         for(const x of wynik.wpisy){
           const r=el(wynikiFit,'div','','linia')
           el(r,'b',x.data+' · '+x.typ+' · '+(x.dostawca==='gpx'?'GPX · szacunek':x.proba?'Próba syntetyczna':'Niezweryfikowany FIT'))
@@ -264,7 +267,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
           if(x.dostawca==='gpx'){
             el(r,'span','Segmenty GPX · '+x.segmenty+' · czas między punktami z postojami · '+x.czasSegmentow.toLocaleString('pl-PL')+' s')
             if(x.przerwyZapisu)el(r,'span','Poza segmentami · '+x.przerwyZapisu.toLocaleString('pl-PL')+' s bez zapisu')
-            el(r,'span','Przypisanie segmentów nie zapisuje biegu. Aby go zapisać osobno, wybierz „Dodaj bieg GPX bez planu”.')
+            el(r,'span','Przypisanie segmentów nie zapisuje biegu.'+(zapisPliku?' Aby go zapisać osobno, wybierz „Dodaj bieg GPX bez planu”.':''))
           }
           el(r,'span','Wersja wpisu '+x.wersja+' · '+(x.aktywna?'Przypisano ręcznie':'Wycofano przypisanie'))
           el(r,'span','Plan nr '+x.bieg+' · wersja '+x.plan+' · '+x.termin+(x.aktualna?'':' · archiwalna'))
@@ -280,7 +283,8 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
               edytujFit(panel,{wersja:x.plan,data:x.termin,odcinki:m.odcinki},m,{el,lista,przycisk,api},()=>strona(przed))
             })
           }
-          if(x.dostawca==='fit'&&x.aktywna&&(x.dostep&&x.aktualna||x.przyjeta&&x.przyjeta!==x.wersja)){
+          if(rozszerzony&&!zapisPliku&&x.dostawca==='fit'&&x.aktywna&&!x.przyjeta)el(r,'span','Plik służy tu do porównania z planem. Zapis biegów z plików do dziennika nie jest włączony w tej organizacji. Dodaj bieg ręcznie albo z zegarka.')
+          else if(x.dostawca==='fit'&&x.aktywna&&(x.dostep&&x.aktualna||x.przyjeta&&x.przyjeta!==x.wersja)){
             const pole=el(r,'div')
             const ref={id:x.id,plan:x.plan,wersja:x.wersja}
             const sprawdz=async()=>{
@@ -1058,7 +1062,6 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       przycisk(akcje,przyc,()=>uruchom('Mobilność',d),'glowny')
     }
     przycisk(akcje,'Kalendarz',()=>uruchom('Kalendarz',d))
-    przycisk(akcje,'Czesław Next',()=>uruchom('Czesław Next',d))
     el(lewa,'p','Mobilność w tygodniu · '+d.wykonane+' z '+d.zaplanowane+' ukończonych zajęć.')
     const wynik=celTygodnia({cel,metry})
     el(prawa,'h2','Cel tygodnia')
@@ -1078,6 +1081,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     przycisk(prawa,'Miasto Dobra',()=>otworz('Miasto Dobra'))
     const r=el(lewa,'div','','wiersz')
     for(const temat of [...(rozszerzony?['Dziennik treningów']:[]),'Historia','Odznaki','Społeczność'])przycisk(r,temat,()=>otworz(temat))
+    laboratorium(lewa,{el,przycisk},['Czesław Next'],t=>uruchom(t,d))
     if(d.tydzien.zgoda){
       let info
       try{info=await api('powiadomienia')}

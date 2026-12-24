@@ -133,7 +133,31 @@ def rozmowa_pod_treningiem(tr, a):
     expect(k.get_by_role('button', name='Przeczytane')).to_have_count(0)
     expect(k).to_contain_text('Odpowiedź trenera · ')
 
-with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta'], cwd=Path(__file__).parent, stdin=PIPE, stdout=PIPE, text=True) as server:
+def prawda_na_ekranie(tr, a):
+    # Bez dopuszczenia przez operatora nie ma przycisku, który kończyłby się odmową.
+    tydzien(a, 'Zawodnik 02')
+    klik(a, 'Historia')
+    expect(a.get_by_role('button', name='Moje wpisy FIT i GPX')).to_be_visible()
+    expect(a.get_by_text('Dodaj bieg GPX bez planu')).to_have_count(0)
+    klik(a, 'Moje wpisy FIT i GPX')
+    expect(a.locator('main')).to_contain_text('Nie masz jeszcze wpisów FIT ani GPX.')
+    expect(a.locator('main')).not_to_contain_text('bieg GPX bez planu')
+    klik(a, 'Wróć do tygodnia')
+    lab = a.locator('.laboratorium')
+    expect(lab).to_contain_text('Działają na przykładowych danych')
+    foto(a, 'laboratorium-menu')
+    for nazwa in ('Czesław Next', 'World'):
+        expect(a.get_by_role('button', name=nazwa)).to_have_count(1)
+        lab.get_by_role('button', name=nazwa).click()
+        gotowe(a)
+        expect(a.locator('main')).to_contain_text('Laboratorium · dane przykładowe')
+        expect(a.locator('iframe')).to_be_visible()
+        foto(a, 'laboratorium-' + nazwa.split()[0], False)
+        klik(a, 'Wróć do tygodnia')
+    klik(a, 'Mój dzień')
+    expect(a.locator('.laboratorium').get_by_role('button', name='Czesław Next')).to_be_visible()
+
+with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta', '--bez-plikow'], cwd=Path(__file__).parent, stdin=PIPE, stdout=PIPE, text=True) as server:
     try:
         url = server.stdout.readline().strip()
         assert url.startswith('http://127.0.0.1:')
@@ -145,7 +169,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta'], cwd=Path(__f
             try:
                 dzis = date.fromisoformat(tr.evaluate("new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw'}).format(new Date())"))
                 start = dzis - timedelta(days=dzis.weekday())
-                for etap in (jeden_plan, rozmowa_pod_treningiem):
+                for etap in (jeden_plan, rozmowa_pod_treningiem, prawda_na_ekranie):
                     etap(tr, a)
                     assert not bledy, bledy
                     print('OK ·', etap.__name__.replace('_', ' '))

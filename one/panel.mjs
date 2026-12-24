@@ -40,6 +40,13 @@ async function pokazModul(nazwa,a,postep,dzien){
     if(!sygnal.aborted)prowadz({kontener:panel,el,postep,lokalny,pomoc,dzien,zapisz:q=>api('krok',q),zamknij:wroc,sygnal})
     return
   }
+  const {LABORATORIUM}=lokalny?{}:await import('./laboratorium.mjs')
+  if(sygnal.aborted)return
+  if(LABORATORIUM?.[nazwa]){
+    const o=el(root,'section','','uwaga')
+    el(o,'b','Laboratorium · dane przykładowe')
+    el(o,'p',LABORATORIUM[nazwa])
+  }
   const gra=nazwa==='World'
   const tydzien=nazwa==='Kalendarz'
   let biegi
@@ -119,7 +126,7 @@ async function sciezki(a,datowane){
     el(p,'a','Sprawdź w Moim koncie').href=konto
   }
   if(!lokalny)przycisk(menu,'Generator planu',generatorPlanu)
-  if(!lokalny)for(const t of ['Kalendarz','Czesław Next','World'])przycisk(menu,t,()=>pokazModul(t,a,stan))
+  if(!lokalny)przycisk(menu,'Kalendarz',()=>pokazModul('Kalendarz',a,stan))
   for(const [i,t] of a.plan.entries()){
     if(t!=='Mobilność'||datowane?.[i]?.some(w=>w.typ==='Dzień wolny'))continue
     const n=stan.serie[i]
@@ -127,6 +134,7 @@ async function sciezki(a,datowane){
     const akcja=n===16?'Podsumowanie':n?'Wznów':'Ćwicz'
     przycisk(menu,akcja+' · '+dzien+' · '+n+'/16',()=>pokazModul(t,a,stan,i),'glowny')
   }
+  if(!lokalny)(await import('./laboratorium.mjs')).laboratorium(root,{el,przycisk},['Czesław Next','World'],t=>pokazModul(t,a,stan))
   if(lokalny){
     el(root,'p','Potwierdzenia zostają na tym urządzeniu. Zmiana tygodnia rozpoczyna nową serię.','sub')
     return
@@ -961,7 +969,7 @@ async function importy(){
     }
   }
   if(beta){
-    el(d,'p','Nie masz jeszcze biegów w dzienniku. Zegarek połączysz w Moim koncie, a bieg z pliku FIT dodasz w historii.')
+    el(d,'p','Nie masz jeszcze biegów w dzienniku. Zegarek połączysz w Moim koncie, a pojedynczy bieg dodasz ręcznie powyżej.')
     return
   }
   el(d,'p','Osobna próba z 1 stycznia 2026. Lokalne odznaki próbne nie wpływają na profil sportowy ani akcje.')

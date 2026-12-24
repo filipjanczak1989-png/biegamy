@@ -2,6 +2,7 @@
 // Druga linia wyjścia to dowody logowania dla kont próbnych i dwóch nowych osób. Każdy dowód działa raz.
 // Z argumentem --konta działa logowanie kontem BiegaMy.run u próbnego wydawcy, w trybie docelowym, bez dostawcy testowego.
 // Z argumentem --beta ekrany i dziennik zachowują się jak w Becie: bez próbnych biegów i bez słów o danych testowych.
+// Z argumentem --bez-plikow operator nie dopuścił zapisu z plików do dziennika. Tak dziś startuje Beta.
 // Z argumentem --regulamin wejście wymaga przyjęcia regulaminu Bety, a dokumenty są na stronach. Są też trzy osobne pytania o dane o zdrowiu.
 // Z argumentem --zegarek działa próbny intervals.icu na tym komputerze, ze zmyślonymi treningami. Trzecia linia to jego adres.
 import {mkdtempSync,rmSync} from 'node:fs'
@@ -40,7 +41,7 @@ const g=genesis(join(dir,'genesis.sqlite'))
 wykonaj(g,{...zOne(dane,{wlasciciele:{klub:'solo'}}),syntetyczne:true})
 g.nadajRole('demo',{org:'bm',konto:'solo',rola:'trener'})
 // Dopuszczona jest tylko organizacja bm. Panel musi pokazać oba stany.
-g.dopusc(SYSTEM,{org:'bm',bramka:'import-fit',tryb:'syntetyczny',powod:'próba panelu'})
+if(!process.argv.includes('--bez-plikow'))g.dopusc(SYSTEM,{org:'bm',bramka:'import-fit',tryb:'syntetyczny',powod:'próba panelu'})
 const znane=['demo','b2','solo','f1','operator']
 const pliki=Object.fromEntries(['klub','heritage','proba','serie'].map(n=>[n,join(dir,n+'.sqlite')]))
 let dostawca,opis,wydawca=null
