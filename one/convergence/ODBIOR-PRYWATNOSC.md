@@ -20,7 +20,7 @@ Zakres: notatki trenera, Regeneracja i zgody na AI w Genesis, pełna droga zacho
 | 2. Zgody | `aac9aab16a0f9939ac0ff46fd2e72138135dcdcd` | Regeneracja i zgody na AI w Genesis, `convergence/zgody-ai.mjs`, `zgody-osoby.test.mjs` |
 | 3. Miasto Dobra | `963011c7e02f1a243edaf5672ae134f9bad64229` | pełna droga F2, próba 6g |
 | 4. Brama AI | `2f2e30425816a1d6a4a6c53714d125dc7b221a5c` | cele, odporność, `BRAMA-AI-KONTRAKT.md` |
-| 5. Pełny odbiór | na końcu tego rozdziału | `privacy-odbior-pelny.test.mjs`, odbiór 11, Chromium, scalenie złożenia |
+| 5. Pełny odbiór | głowa gałęzi, podana w wiadomości do Dyrektora | `privacy-odbior-pelny.test.mjs`, odbiór 11, Chromium, scalenie złożenia `7c20967c` (commit `13baff91`) |
 
 ### Sprostowanie do fazy II
 
@@ -134,7 +134,7 @@ Scalenie wymagało trzech zmian po stronie złożenia, wszystkie wynikają z dec
 - `migracja-powrot.test.mjs`: zawodniczka nadaje trenerowi zakres odczuć w One, zanim trener odpowie na jej ocenę. Ze starej aplikacji przechodzą tylko plan i treningi.
 - `mutacje-zgod.mjs`: wzorzec generatora stał się niejednoznaczny po dodaniu poleceń planu.
 
-Mutacje zgód: WYNIK_MUTACJI
+Mutacje zgód (`mutacje-zgod.mjs`) na złożeniu po scaleniu, `21343824`: 79 z 79 wykrytych.
 
 ### Jak powtórzyć
 
