@@ -1,7 +1,7 @@
 # Ten sam bieg policzony dwa razy (24.12.2026)
 
 Gałąź `codex/biegamy-run-powtorki`, na poprawce K2 i zapytaniu o skalę. Nie scalona, nie wdrożona, migracji nikt nie uruchomił na produkcji.
-Testy: `tests/blizna-640` (import), `641` (baza), `642` (karta na Dziś), `643` (odznaki). Poprawione po audycie Astry (gałąź `codex/audyt-k2-46102326`).
+Testy: `tests/blizna-640` (import), `641` (baza), `642` (karta na Dziś), `643` (odznaki), `644` (cofnięcie i usuwanie kopii). Poprawione po audycie Astry (gałąź `codex/audyt-k2-46102326`).
 
 ## Co się działo
 
@@ -26,8 +26,8 @@ Tak samo liczyły się tydzień w Formie i licznik Dla Fabianka. Ręczne usunię
 
 ## Rozwiązanie
 
-**1. Import sam rozstrzyga to, co ma dowód** (`_shared/kolizja-importu.mjs`). Wpis zapisany przed końcem biegu na pewno go nie opisuje, więc nie konkuruje o dopasowanie
-i nie blokuje go jako „stara para”. W dniu z kilkoma równymi biegami łączymy tylko wtedy, gdy zostaje dokładnie jeden wpis i powstał najwyżej 2 godziny po biegu.
+**1. Import łączy tylko wtedy, gdy zostaje jedna możliwość** (`_shared/kolizja-importu.mjs`). Wpis zapisany przed końcem biegu zwykle opisuje coś innego, więc import go nie łączy,
+nie liczy go do dopasowania i nie uznaje za „starą parę”. O wpis zrobiony z góry pyta potem karta. W dniu z kilkoma równymi biegami łączymy tylko wtedy, gdy zostaje dokładnie jeden wpis i powstał najwyżej 2 godziny po biegu.
 Synchronizacja rozdziela biegi od najpóźniejszego, bo ostatni bieg mógł opisać tylko wpis zrobiony po nim.
 
 **2. O resztę pyta zawodnika** karta „To ten sam trening?” nad ekranem Dziś (`js/powtorki.mjs`, migracja `20261285`).
@@ -38,7 +38,8 @@ Synchronizacja rozdziela biegi od najpóźniejszego, bo ostatni bieg mógł opis
 - „To ten sam trening”: zostaje jego wpis i dostaje dane z zegarka. Dystans, czas, typ i samopoczucie się nie zmieniają. Notatka, zdjęcie, komentarze, reakcje, brawa i trasa
   przechodzą z biegu z zegarka do wpisu. Bieg nie wraca przy następnej synchronizacji.
 - „To osobny trening”: zostają oba, pytanie nie wraca.
-- Przycisk „Cofnij” stoi na karcie przez dobę i przywraca oba treningi co do pola. Baza przyjmuje cofnięcie przez 14 dni, na wypadek zgłoszenia błędu później.
+- Przycisk „Cofnij” stoi na karcie przez dobę i przywraca oba treningi co do pola, razem ze wszystkim, co na nich wisi (tabela niżej). Baza przyjmuje cofnięcie przez 14 dni,
+  na wypadek zgłoszenia błędu później.
 - Odpowiada tylko zawodnik. Trener widzi treningi jak dotąd, pytań nie.
 
 **3. Odznaki czekają na odpowiedź.** Odznaka raz przyznana już nie znika, więc bieg, o który stoi pytanie, nie liczy się do odznak z historii ani do odznak akcji
@@ -46,7 +47,25 @@ Synchronizacja rozdziela biegi od najpóźniejszego, bo ostatni bieg mógł opis
 
 **Historia zostaje.** Pytania dotyczą tylko importów po wdrożeniu i treningów z ostatnich 14 dni. Datę startu trzyma `powtorki_ustawienia.od`; cofnięcie jej to osobna decyzja.
 
-**Dane.** Żeby dało się cofnąć, baza trzyma kopię usuniętego wiersza (z tętnem) przez 14 dni. Kopia znika też razem z wpisem albo kontem. Tabel nie widać z przeglądarki.
+**Dane.** Żeby dało się cofnąć, baza trzyma kopię usuniętego wiersza (z tętnem) przez 14 dni. Usuwa ją zadanie w bazie `powtorki-kopie-14d`, co godzinę, bez udziału strony.
+Bez pg_cron migracja w ogóle nie wchodzi. Kopia znika też razem z wpisem albo kontem. Tabel nie widać z przeglądarki.
+
+## Co oddaje cofnięcie (blizna 644)
+
+Do poprawki cofnięcie oddawało dwa wiersze dziennika, a resztę zostawiało przy wpisie albo gubiło. Dziewięć testów odtwarzało to przed poprawką, wszystkie były czerwone na `2e3ced62`.
+
+| Co wisi na treningu | Przy połączeniu | Po cofnięciu |
+|---|---|---|
+| Komentarze | przechodzą do wpisu | te z biegu z zegarka wracają do niego, dodane po połączeniu zostają przy wpisie |
+| Reakcje i brawa | przechodzą; dane przez tę samą osobę przy obu liczą się raz | wracają, także te podwójne; wycofane w międzyczasie nie wracają |
+| Powiadomienie o brawach | idzie za brawami | wraca, bez drugiego sygnału w telefonie |
+| Trasa i linia mapy | własna trasa wpisu zostaje, trasa z zegarka czeka w kopii; gdy wpis nie ma własnej, dostaje tę z zegarka | każdy trening ma swoją, nawet jeśli dociąganie po drodze zastąpiło trasę wpisu |
+| Podgląd z zegarka, znacznik „zmieniony po końcu biegu wirtualnego” | podgląd przechodzi, znacznik czeka w kopii | wracają do biegu z zegarka |
+
+- Zasada jest jedna: co wpis miał przed połączeniem, zostaje jego. Co ludzie dodali po połączeniu, też zostaje przy wpisie. Reszta wraca do biegu z zegarka.
+- Kopia nie trzyma identyfikatorów innych osób ani treści ich komentarzy, tylko numery wierszy.
+- Kto cofnie zgodę na mapę albo ukryje profil, temu linia mapy znika od razu także z kopii i po cofnięciu nie wraca.
+- Link, tło karty i „start treningowy”, ustawione przy biegu z zegarka, też przechodzą do wpisu.
 
 ## Co zostaje
 
@@ -67,6 +86,9 @@ Synchronizacja rozdziela biegi od najpóźniejszego, bo ostatni bieg mógł opis
   różni się o 12 % i pytania nie ma. Trzy ostatnie to bieg dopisany do cudzego wpisu (punkt 1 wyżej), brak chwili zapisu i historia sprzed poprawki, której nie ruszamy.
 - **300 losowych dni** z celowo dużymi opóźnieniami zegarka i wpisów. Po samym imporcie nadmiar był w 58, każdy miał pytanie i po prawdziwych odpowiedziach zniknął.
   W 8 dniach bieg trafił do cudzego wpisu, w 2 z nich brakuje przez to treningu (punkty 1 i 2 wyżej). Sama poprawka K2 daje tu tyle samo, a `main` 15.
+- **Cofnięcie**: 80 losowych dni z komentarzami, reakcjami i brawami sześciu osób, z kasowaniem, wycofywaniem i dodawaniem po połączeniu. Stan każdej osoby zgadza się z regułą.
+  Cofnięcie zaraz po połączeniu oddaje dziewięć tabel co do wiersza, z numerami i datami.
+- **Dostawy w tej samej chwili**: webhook i synchronizacja naraz, wszystkie przeploty poleceń (notatka K2). Zły wynik w 0 z 5976.
 - **Karta w Chrome** na prawdziwym `zawodnik.html`, z atrapą serwera i prawdziwymi funkcjami migracji, w nowym i starym Dziś. Bez migracji się nie pokazuje.
 - 113 celowych uszkodzeń kodu, każde wykryte przez testy. Pytanie na bazie z 90 000 treningów trwa do 60 ms, a z indeksem, który baza ma w migracjach, kilka.
 
@@ -86,5 +108,6 @@ supabase functions deploy intervals-sync --project-ref afqojgkaveykxbltxzwm --us
 
 Pierwszy i trzeci krok działają w transakcji, która zawsze się wycofuje. Kolejność reszty jest dowolna: bez migracji karta się nie pokazuje, a funkcje jej nie potrzebują.
 
-Wycofanie: `supabase/migrations/20261285_WYCOFANIE_powtorki_treningow.sql` wyłącza pytania i zostawia kopie do cofnięcia. Funkcje wracają tymi samymi dwiema komendami
+Wycofanie: `supabase/migrations/20261285_WYCOFANIE_powtorki_treningow.sql` wyłącza pytania. Gdy są kopie do cofnięcia, zostawia je razem
+z zadaniem, które usunie je po 14 dniach; drugie uruchomienie po tym czasie usuwa resztę. Funkcje wracają tymi samymi dwiema komendami
 z katalogu z wcześniejszą wersją: `git worktree add ../biegamy-przed-powtorkami 32c98ec3` (z poprawką K2) albo `81b6d790` (bez niej). Połączonych treningów to nie rozdziela.

@@ -101,3 +101,21 @@ test('(7) synchronizacja rozdziela biegi od najpóźniejszego startu, a obie fun
   assert.deepEqual(rows.map((r) => r.logged_at), [utc(7, 30), utc(18), utc(12)], 'kolejność zapisu do bazy bez zmian');
   for (const src of [s, w]) assert.match(src, /\.select\('id, logged_at, created_at, distance_km, training_type, duration, external_id, external_source, source'\)/);
 });
+
+test('(8) dwa wpisy i dostawy w tej samej chwili: każdy bieg jest w dzienniku dokładnie raz i żaden wpis nie dostaje dwóch', async () => {
+  const { importy, wszystkiePrzeploty } = require('./_importy.js'), I = await importy(), O = '2026-12-23T19:30:00Z';
+  const bieg = (id, start) => ({ id, type: 'Run', distance: 5000, moving_time: 1800, elapsed_time: 1800, average_heartrate: 140, start_date: start, start_date_local: new Date(Date.parse(start) + 3600e3).toISOString().slice(0, 19), timezone: 'Europe/Warsaw' });
+  const R = bieg('i1', '2026-12-23T06:00:00Z'), W = bieg('i2', '2026-12-23T18:00:00Z'), s = (...a) => () => I.sync(a, O), w = (...a) => () => I.webhook(a, O);
+  const wpis = (id, kiedy) => ({ id, athlete_id: I.KONTO, training_type: 'Spokojny', distance_km: 5, duration: '30:00', logged_at: '2026-12-23T11:00:00Z', created_at: kiedy, source: 'manual', external_source: 'app', external_id: id });
+  let ile = 0;
+  try {
+    for (const [rano, wieczor] of [['06:31', '18:31'], ['06:31', '06:40'], ['19:00', '19:01']]) for (const dostawy of [[w(R), w(W)], [s(R, W), w(W)], [s(R, W), w(R)], [s(R, W), s(R, W)]]) {
+      ile += await wszystkiePrzeploty(() => I.ustaw([wpis('A', `2026-12-23T${rano}:00Z`), wpis('B', `2026-12-23T${wieczor}:00Z`)]), dostawy, (kolejnosc) => {
+        const d = I.dziennik(), opis = [rano, wieczor, kolejnosc].join(' | ');
+        assert.deepEqual(d.map((x) => x.external_id).filter((x) => /^i/.test(x)).sort(), ['i1', 'i2'], opis);
+        assert.deepEqual(d.filter((x) => x.source === 'manual').map((x) => x.id).sort(), ['A', 'B'], opis);
+      });
+    }
+  } finally { I.koniec(); }
+  assert.ok(ile > 500, 'przeplotów: ' + ile);
+});
