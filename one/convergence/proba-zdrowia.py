@@ -208,9 +208,29 @@ with tempfile.TemporaryDirectory() as dir, Popen(['node', '--no-warnings', 'prob
             klik(a, 'Historia')
             klik(a, 'Odcinki z biegu nr 1')
             a.locator('.odczucia summary').first.click()
+            # Zgoda na zapisywanie odczuć to jeszcze nie zgoda dla trenera. Formularz mówi to wprost, tym samym zdaniem, którym kieruje się serwer.
+            BEZ_ZAKRESU = 'Trener nie ma dziś Twojej zgody na odczucia'
+            expect(a.locator('.odczucia').first).to_contain_text(BEZ_ZAKRESU)
+            foto(a, 'zdrowie-trener-bez-odczuc')
             a.locator('.odczucia select').select_option('good')
             a.locator('.odczucia textarea').fill('Lekko do końca')
             a.locator('.odczucia').get_by_role('button', name='Zapisz zmianę').click()
+            expect(a.locator('[role=status]').first).to_contain_text('Samopoczucie zapisane.')
+            a.wait_for_timeout(500)
+            assert widzi()['ocena'] == {'feel': None, 'comment': ''}, 'trenerka bez zakresu Odczucia dostała ocenę: ' + str(widzi()['ocena'])
+            # Ania sama włącza zakres Odczucia w zakładce Zgody. Dopiero teraz zdanie znika, a trenerka widzi ocenę.
+            a.get_by_role('link', name='Moje konto').click()
+            expect(a.locator('#zakladki')).to_contain_text('Zgody', timeout=15000)
+            zakladka(a, 'Zgody')
+            klik(a, 'Udziel: Odczucia')
+            expect(a.get_by_role('button', name='Cofnij: Odczucia')).to_be_visible()
+            foto(a, 'zdrowie-zakres-odczucia')
+            do_one(a)
+            klik(a, 'Historia')
+            klik(a, 'Odcinki z biegu nr 1')
+            a.locator('.odczucia summary').first.click()
+            expect(a.locator('.odczucia textarea').first).to_have_value('Lekko do końca')
+            expect(a.locator('.odczucia').first).not_to_contain_text(BEZ_ZAKRESU)
             for _ in range(50):
                 if widzi()['ocena']['comment']:
                     break
