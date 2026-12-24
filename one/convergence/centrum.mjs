@@ -436,6 +436,9 @@ const sekcje={
     dokumenty(s,'Cały tekst: ',[['/zdrowie','zgody na dane o zdrowiu',' i '],['/prywatnosc','polityka prywatności','.']]).className='cichy'
     // Kto nie chce się na nic zgadzać, nie musi przewijać przez trzy pytania.
     if(z.kategorie.every(k=>k.stan==='brak'&&!k.saDane))przycisk(s,'Pomiń, dalej bez zgód',async()=>{aktywna='Konto'},'drugi')
+    // Zapisywanie dla siebie i pokazanie trenerowi to dwie decyzje. Druga stoi od razu pod pierwszą, bo bez niej trener nie zobaczy słów zawodnika.
+    // Żywienia tu nie ma, dopóki treść zgody nie zapowiada, że trener je zobaczy.
+    const {trenerzy}=kontekst?.rola==='zawodnik'&&ja.regulamin!==false?await gen({typ:'zgody'}).catch(()=>({trenerzy:[]})):{trenerzy:[]}
     for(const k of z.kategorie){
       const r=el(widok,'section'),jest=['udzielona','do-potwierdzenia'].includes(k.stan),nazwa=nazwyZakresow[k.kategoria]
       el(r,'h2',k.nazwa)
@@ -450,6 +453,13 @@ const sekcje={
         catch(e){throw e.kod===409?Object.assign(Error('Nie zapisano zgody: jej tekst właśnie się zmienił albo trwa jeszcze usuwanie poprzednich danych. Odśwież stronę i spróbuj ponownie.'),{kod:409}):e}
         return 'Zapisano zgodę: '+nazwa+'.'
       })
+      if(k.stan==='udzielona'&&k.kategoria!=='zywienie')for(const t of trenerzy){
+        el(r,'p',t.zakresy[k.kategoria]?'Trener '+t.nazwa+' widzi te dane. Zmienisz to w zakładce Zgody.':'Trener '+t.nazwa+' tych danych nie widzi. To osobna decyzja.')
+        if(!t.zakresy[k.kategoria])przycisk(r,'Pokaż też trenerowi: '+nazwa,async()=>{
+          await gen({typ:'udziel',odbiorca:t.konto,zakresy:[k.kategoria],klucz:klucz()})
+          return 'Udzielono zgody. Trener widzi: '+nazwa+'.'
+        },'drugi')
+      }
       if(!jest&&!k.saDane)continue
       // Usuwania nie da się cofnąć, więc jedno kliknięcie to za mało.
       const pewne=el(r,'details'),bez=jest?'Cofnij zgodę: '+nazwa:'Nie zgadzam się: '+nazwa

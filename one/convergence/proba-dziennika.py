@@ -109,7 +109,7 @@ def rozmowa_pod_treningiem(tr, a):
     tydzien(tr, 'Studio • trzy role')
     klik(tr, 'Zawodnik 02')
     klik(tr, 'Dziennik treningów')
-    expect(tr.locator('[data-trening]')).to_contain_text('Zawodnik nie pokazał Ci odczuć')
+    expect(tr.locator('main')).to_contain_text('Zawodnik nie dał Ci zgody na odczucia')
     expect(tr.locator('main')).not_to_contain_text('marszem')
     k.get_by_text('Zmień wpis', exact=True).click()
     k.get_by_label('Pokaż ocenę i notatkę trenerowi').check()
@@ -117,8 +117,10 @@ def rozmowa_pod_treningiem(tr, a):
     # Samo zaznaczenie nie wystarcza. Trener ma zgodę na plan i treningi, a słowa zawodnika wymagają osobnego zakresu, i ekran mówi to wprost.
     expect(k).to_contain_text('Trener zobaczy ten wpis, gdy dasz mu zgodę na odczucia.')
     klik(tr, 'Odśwież widok')
-    expect(tr.locator('[data-trening]')).to_contain_text('Zawodnik nie pokazał Ci odczuć')
+    expect(tr.locator('main')).to_contain_text('Zawodnik nie dał Ci zgody na odczucia')
+    expect(tr.locator('main')).not_to_contain_text('marszem')
     foto(a, 'rozmowa-bez-zakresu')
+    foto(tr, 'rozmowa-bez-zakresu-trener')
     w = polecenie(a, 'genesis', {'typ': 'udziel', 'odbiorca': 'demo', 'zakresy': ['odczucia'], 'klucz': 'odczucia-w-probie'})
     assert w['s'] == 200, w
     # Zmiana zgody zamyka otwarte karty obu kont. Ich 401 jest spodziewane.

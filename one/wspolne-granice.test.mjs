@@ -36,6 +36,22 @@ test('rozmowa pod treningiem: odpowiedź tylko na to, co pokazano, i tylko w tej
   assert.deepEqual((await wpis(await x.wejdz('ania'))).odpowiedzi.map(o=>o.aktualna),[false,false],'bez zgody odpowiedź nie jest rozmową w toku')
 })
 
+test('zakres odczuć: obie strony wiedzą, czego brakuje, a trener nie dostaje ani słowa, choć zawodnik zaznaczył pole',async t=>{
+  const x=await swiat(t,{...BETA,zakresy:['plan','treningi']}),{ok}=x.s
+  let ania=await x.wejdz('ania'),piotr=await x.wejdz('piotr','trener')
+  await ok('zapiszReczny',{utc:utc(WT+'T07:00:00Z'),metry:5000,czas:1500,wersja:0,potwierdzam:true},ania)
+  const u=()=>ok('treningi',{cel:'ania'},piotr),moje=()=>ok('treningi',{},ania),[{id}]=(await moje()).wpisy
+  await ok('ocenaTreningu',{dostawca:'reczny',id,feel:'good',comment:'Słowa dla trenera',wersja:0,dlaTrenera:true},ania)
+  const bez=await u(),swoje=await moje()
+  assert.deepEqual([bez.odczucia,bez.wpisy[0].ocena,bez.czekaja,JSON.stringify(bez).includes('Słowa')],[false,null,[],false])
+  assert.deepEqual([swoje.wpisy[0].ocena.dlaTrenera,swoje.wgladTrenera.odczucia,Object.hasOwn(swoje,'odczucia')],[true,false,false])
+  x.g.udzielZgody('ania',{org:'bm',odbiorca:'piotr',zakresy:['odczucia'],tekst:'proba-zgody'})
+  ania=await x.wejdz('ania')
+  piotr=await x.wejdz('piotr','trener')
+  const po=await u()
+  assert.deepEqual([po.odczucia,po.wpisy[0].ocena.comment,po.czekaja.length,(await moje()).wgladTrenera.odczucia],[true,'Słowa dla trenera',1,true])
+})
+
 test('bieg z pliku ma rozmowę przy odcinkach tylko dopóki te odcinki są w planie obecnego trenera',async t=>{
   const x=await swiat(t,BETA),{ok}=x.s
   let ania=await x.wejdz('ania')

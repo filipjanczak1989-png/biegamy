@@ -14,10 +14,10 @@ const oddech=(w,brak)=>w.feel?odczucia[w.feel]:brak
 // Dziennik zawodnika: każdy trening z odczuciami i rozmową. Trener (cel) widzi to samo bez tego, czego zawodnik mu nie pokazał.
 export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
   const zakres=cel?{cel}:{},narzedzia={el,lista,przycisk,api}
-  el(root,'p',cel?'Treningi z okresu bieżącej zgody. Odczucia widzisz tylko pod tymi, które zawodnik Ci pokazał.':
+  const wstep=el(root,'p',cel?'Treningi z okresu bieżącej zgody. Odczucia widzisz tylko pod tymi, które zawodnik Ci pokazał.':
     'Bieganie, rower, siła i pozostałe treningi. Pod każdym możesz zapisać, jak poszło, i pokazać to trenerowi.')
   const skroty=el(root,'div'),spis=el(root,'div','','treningi'),stopka=el(root,'div','','wiersz')
-  let zdrowie,wglad,czekaja
+  let zdrowie,wglad,czekaja,bezOdczuc=false
   function pokazCzekajace(lista){
     if(!cel||!lista)return
     czekaja.replaceChildren()
@@ -88,7 +88,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
   }
   function tekst(pole,t){el(pole,'p',t).style.overflowWrap='anywhere'}
   function rozmowaTrenera(blok,w,odswiez){
-    if(!w.ocena)return el(blok,'p','Zawodnik nie pokazał Ci odczuć po tym treningu.','sub')
+    if(!w.ocena)return bezOdczuc?null:el(blok,'p','Zawodnik nie pokazał Ci odczuć po tym treningu.','sub')
     el(blok,'b','Samopoczucie · '+oddech(w.ocena,'bez oceny'))
     if(w.ocena.comment)tekst(blok,w.ocena.comment)
     for(const o of w.odpowiedzi)tekst(blok,(o.aktualna?'Twoja odpowiedź · ':'Twoja odpowiedź do wcześniejszego wpisu · ')+kiedy(o.czas)+' · '+o.tekst)
@@ -164,6 +164,8 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
     if(!spis.isConnected)return
     zdrowie=r.zdrowie
     wglad=r.wgladTrenera
+    bezOdczuc=!!cel&&r.odczucia===false
+    if(bezOdczuc)wstep.textContent='Treningi z okresu bieżącej zgody. Zawodnik nie dał Ci zgody na odczucia, więc nie widzisz ocen ani notatek. Może ją włączyć w Moim koncie, w zakładce Zgody.'
     skroty.replaceChildren()
     spis.replaceChildren()
     stopka.replaceChildren()

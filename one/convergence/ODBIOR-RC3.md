@@ -49,7 +49,7 @@ Od najbardziej ryzykownych:
 | Plik | Zmiana | Czyj |
 |---|---|---|
 | `one/heritage/wspolny.mjs` | przy trwającej akcji odnośnik do żywego licznika, a liczba podpisana dniem przejścia. W Becie dawne zawody pokazują tylko to, co minęło | Astra Cloud |
-| `one/widok-treningow.mjs`, `one/convergence/tozsamosc.mjs` | bez zakresu odczuć ekran nie mówi już „Trener widzi ten wpis” | Feature Parity II, prywatność |
+| `one/widok-treningow.mjs`, `one/rozmowa-treningu.mjs`, `one/convergence/tozsamosc.mjs` | bez zakresu odczuć ekran nie mówi już „Trener widzi ten wpis”, a trener dowiaduje się, że nie ma tej zgody. Zawodnik może ją dać od razu pod zgodą na zapisywanie (`centrum.mjs`) | Feature Parity II, prywatność |
 | `one/plan-importu.mjs` | bieg ze starej aplikacji zalicza zadany trening tak samo jak bieg z zegarka | lokalna Astra |
 | `one/widok.mjs`, `one/widok-fit.mjs` | lista „Moje wpisy FIT i GPX” pokazuje też biegi GPX bez planu, prosto z dziennika (RA3-WIN-01) | lokalna Astra |
 | `one/styl.css` | kolor odnośników w treści | lokalna Astra |

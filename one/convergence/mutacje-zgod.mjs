@@ -6,7 +6,7 @@ import {przebieg,sprawdz} from '../genesis/przebieg.mjs'
 // Mutacje zgód na dane o zdrowiu: decyzja osoby, bramka przed zapisem, widok trenera, usuwanie po cofnięciu, kopie zapasowe i wersje tekstu.
 // Element: plik, wzorzec, zamiana, plik testów uruchamiany najpierw. Mutacja przeżywa dopiero po wszystkich.
 // node one/convergence/mutacje-zgod.mjs [od-do]
-const Z='convergence-zdrowie.test.mjs',P='privacy-odbior.test.mjs',K='hosting-zdrowie.test.mjs',J='genesis-jednostkowe.test.mjs',T='genesis-trwalosc.test.mjs',R='convergence-regulamin.test.mjs',H='hosting-gospodarz.test.mjs'
+const Z='convergence-zdrowie.test.mjs',P='privacy-odbior.test.mjs',K='hosting-zdrowie.test.mjs',J='genesis-jednostkowe.test.mjs',T='genesis-trwalosc.test.mjs',R='convergence-regulamin.test.mjs',H='hosting-gospodarz.test.mjs',G='wspolne-granice.test.mjs'
 const gen='../genesis/genesis.mjs',zda='../genesis/zdarzenia.mjs',kopie='../hosting/kopie.mjs'
 const lista=[
   // Genesis: kto decyduje, o czym i w jakiej kolejności.
@@ -56,6 +56,8 @@ const lista=[
   ['tozsamosc.mjs',"odczucia:ma(s,cel,'odczucia')","odczucia:true",Z],
   // Zakres w Genesis jest warunkiem: sama zgoda na przechowywanie odczuć nie otwiera ich trenerowi.
   ['tozsamosc.mjs',"odczucia:ma(s,cel,'odczucia')","odczucia:zdrowie.wazna(cel,'odczucia')",P],
+  ['tozsamosc.mjs',"    if(!Z_PYTANIEM.has(typ))return w\n","    if(!zdrowie.wlaczone||!Z_PYTANIEM.has(typ))return w\n",G],
+  ['../rozmowa-treningu.mjs',"wynik.odczucia=!z.ukryte","wynik.odczucia=true",G],
   ['tozsamosc.mjs',"wgladTrenera:Object.fromEntries(ZDROWIE.map(n=>[n,z[n]===true]))","wgladTrenera:Object.fromEntries(ZDROWIE.map(n=>[n,true]))",P],
   ['tozsamosc.mjs',"saDane:!!osobowe?.saDaneOZdrowiu(konto,kategoria)","saDane:false",Z],
   ['tozsamosc.mjs',"return {...w,...(zdrowie.wlaczone?{zdrowie:zdrowie.zgody(k.konto)}:{}),...(jest?","return {...w,...(jest?",Z],
@@ -92,7 +94,7 @@ const lista=[
   ['dokumenty.mjs',"  wymagaj(ZDROWIE.every(k=>kategorie[k]),503,'Brakuje zgody na któryś rodzaj danych o zdrowiu')\n","",Z],
   ['dokumenty.mjs',"!kategorie[kategoria]&&","",Z]
 ]
-const testy=[Z,K,J,T,R,H],adresTestu=n=>fileURLToPath(new URL('../'+n,import.meta.url))
+const testy=[Z,K,J,T,R,H,P,G],adresTestu=n=>fileURLToPath(new URL('../'+n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 for(const n of testy)if(!(await przebieg([adresTestu(n)])).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)
 let przezyly=0

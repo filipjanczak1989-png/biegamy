@@ -219,11 +219,16 @@ with tempfile.TemporaryDirectory() as dir, Popen(['node', '--no-warnings', 'prob
             assert widzi()['ocena'] == {'feel': None, 'comment': ''}, widzi()['ocena']
             a.get_by_role('link', name='Moje konto').click()
             expect(a.locator('#zakladki')).to_contain_text('Dane o zdrowiu', timeout=15000)
-            zakladka(a, 'Zgody')
-            klik(a, 'Udziel: Odczucia')
-            expect(a.get_by_role('button', name='Cofnij: Odczucia', exact=True)).to_be_visible()
+            zakladka(a, 'Dane o zdrowiu')
+            expect(karta_zgody(a, 'Odczucia')).to_contain_text('Trener Wiola Trenerka tych danych nie widzi. To osobna decyzja.')
+            assert a.get_by_role('button', name='Pokaż też trenerowi: Żywienie').count() == 0, 'tekst zgody nie zapowiada, że trener zobaczy posiłki'
+            klik(a, 'Pokaż też trenerowi: Odczucia')
+            expect(a.locator('#komunikat')).to_have_text('Udzielono zgody. Trener widzi: Odczucia.')
+            expect(karta_zgody(a, 'Odczucia')).to_contain_text('Trener Wiola Trenerka widzi te dane.')
             foto(a, 'zdrowie-zakres-odczuc')
             assert widzi()['ocena'] == {'feel': 'good', 'comment': 'Lekko do końca'}, widzi()['ocena']
+            zakladka(a, 'Zgody')
+            expect(a.get_by_role('button', name='Cofnij: Odczucia', exact=True)).to_be_visible()
 
             # Cofnięcie: jedno kliknięcie otwiera wyjaśnienie, drugie usuwa. Zostaje to, na co osoba się nie skarży.
             zakladka(a, 'Dane o zdrowiu')

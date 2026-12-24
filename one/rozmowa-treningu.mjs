@@ -98,8 +98,11 @@ export function rozmowaTreningu(db,{jednostka},aktywnosci,plan){
     wymagaj(klucze(reszta)||klucze(reszta,'od')&&Number.isSafeInteger(reszta.od)&&reszta.od>=0)
     const od=reszta.od??0,wszystkie=[...z.wpisy].sort((a,b)=>b.utc-a.utc||(a.id<b.id?1:-1))
     const wynik={wpisy:wszystkie.slice(od,od+STRONA).map(w=>opis(z,w)),od,ile:wszystkie.length,...(od+STRONA<wszystkie.length?{dalej:od+STRONA}:{}),...(od?{}:{tydzien:aktywnosci.tydzien(z.wpisy)})}
-    if(z.trener)wynik.czekaja=czekaja(z)
-    else{
+    if(z.trener){
+      wynik.czekaja=czekaja(z)
+      // Własne uprawnienie trenera, nie dane zawodnika: bez zakresu „odczucia” ekran ma powiedzieć, czego brakuje, zamiast milczeć.
+      wynik.odczucia=!z.ukryte
+    }else{
       const n=nowe(z)
       wynik.nowe=n.length
       wynik.noweDni=[...new Set(n.map(w=>w.dzien))]
