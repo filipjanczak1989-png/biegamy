@@ -33,7 +33,7 @@ export function powrot({paczka,katalog,org='biegamy',godziny=null,zegar=Date.now
     const t=treningiZOne({d,czytaj,osoby:osoba,org,teraz,godziny}),zamkniete=zamknieteAkcje(d,dzienW(teraz)),poAkcji=x=>x.distance_km>0&&zamkniete(x.logged_at).length>0,sa=new Set(d.training_logs.map(l=>l.id))
     nowe.training_logs=[...t.nowe.map(x=>poAkcji(x)?{...x,external_type:PO_AKCJI}:x),...t.podobne.filter(x=>!sa.has(x.id)).map(x=>({...x,external_type:DO_DECYZJI}))]
     zmiany.push(...t.zmiany.filter(z=>!zamkniete(z.kiedy).length),...t.czasy)
-    Object.assign(dec,{ukryteBiegi:t.ukryte,podobneBiegi:t.podobne.map(x=>x.id),innaSuma:t.innaSuma,zakonczonaAkcja:[...t.nowe.filter(poAkcji),...t.zmiany.filter(z=>zamkniete(z.kiedy).length)].map(x=>x.id)})
+    Object.assign(dec,{ukryteBiegi:t.ukryte,podobneBiegi:t.podobne.map(x=>x.id),innaSuma:t.innaSuma,innyRodzajBiegu:t.innyRodzaj,zakonczonaAkcja:[...t.nowe.filter(poAkcji),...t.zmiany.filter(z=>zamkniete(z.kiedy).length)].map(x=>x.id)})
 
     // Plany od trenera.
     const planZrodlo=new Map(czytaj('klub',"SELECT konto,id,stan,dane,dzien FROM dawne WHERE org=? AND rodzaj='plan' AND stan LIKE 'kalendarz/%'",org).map(r=>[r.konto+'\n'+r.stan.slice(10),r])),stareP=new Map(d.trainings.map(t=>[t.id,t]))
@@ -125,7 +125,7 @@ function tylkoWOne(czytaj,org,osoba){
   const wiersze=(t,sql)=>czytaj('klub',"SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",t).length?czytaj('klub',sql,org).filter(r=>osoba.has(r.konto)).length:0
   const ostatnia=t=>`FROM ${t} AS a WHERE org=? AND wersja=(SELECT max(wersja) FROM ${t} WHERE org=a.org AND konto=a.konto`
   return {aktywnosciInneNizBieg:wiersze('aktywnosci','SELECT konto '+ostatnia('aktywnosci')+' AND id=a.id) AND aktywna=1 AND zegarek IS NULL'),
-    rodzajeBiegow:wiersze('rodzaje_biegow',"SELECT konto FROM rodzaje_biegow WHERE org=? AND rodzaj<>'Spokojny'"),
+    decyzjeOWykonaniuPlanu:wiersze('wykonania_planu',"SELECT konto FROM wykonania_planu WHERE org=? AND stan<>'cofnij'"),
     odczuciaPodTreningami:wiersze('odczucia_treningu','SELECT konto '+ostatnia('odczucia_treningu')+" AND dostawca=a.dostawca AND wpis=a.wpis) AND (feel<>'' OR comment<>'')"),
     odpowiedziPodTreningami:wiersze('odpowiedzi_treningu','SELECT konto FROM odpowiedzi_treningu WHERE org=?')}
 }

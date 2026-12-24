@@ -22,7 +22,7 @@ const HERITAGE=['stan','strona','sport','skrzynka','akcje','starty','profil']
 const WEJSCIA=['wyjdz','zmien','demo','wejscie','obserwuj','odwolaj']
 // Każde polecenie z każdym rozsądnym adresem. Zwraca, co odpowiedziało i z jaką treścią.
 async function wszystko(x,sesja){
-  const odpowiedzi=[],adresy=[{},{cel:'ania'},{cel:'ania',plan:1},{cel:'ania',data:DZIS},{cel:'ania',kalendarz:true},{cel:'ania',od:0},{data:DZIS},{plan:1},{konto:'ania'},{id:'ania'}]
+  const odpowiedzi=[],adresy=[{},{cel:'ania'},{cel:'ania',plan:1},{cel:'ania',data:DZIS},{cel:'ania',kalendarz:true},{cel:'ania',od:0},{cel:'ania',od:'2026-12-01',do:DZIS},{od:'2026-12-01',do:DZIS},{data:DZIS},{plan:1},{konto:'ania'},{id:'ania'}]
   const {rewizja}=await x.s.ok('kontekst',{},sesja)
   const pytaj=async(typ,q)=>{const r=await x.s.surowe(typ,q,sesja,rewizja);if(r.s===200)odpowiedzi.push([typ,JSON.stringify(r.j)])}
   for(const typ of polecenia())if(!WEJSCIA.includes(typ))for(const q of adresy)await pytaj(typ,q)
@@ -57,7 +57,7 @@ test('dane o zdrowiu nie wychodzą do trenera ani do nikogo innego żadnym polec
   assert.ok(moje.length>=40&&['dzien','kuchnia','pomiary','treningi'].every(n=>gdzie(moje,tajne).includes(n)),'próba widzi dane tam, gdzie są: '+gdzie(moje,tajne))
   const piotr=()=>x.wejdz('piotr','trener')
   let u=await wszystko(x,await piotr())
-  assert.ok(gdzie(u,/7391/).includes('treningi')&&gdzie(u,/21573/).includes('treningi'),'trener ze zgodą na treningi widzi same treningi')
+  for(const typ of ['treningi','raportTreningow','tydzienPlanu'])assert.ok(gdzie(u,/21573/).includes(typ),'trener ze zgodą na treningi widzi same treningi: '+typ)
   assert.deepEqual(gdzie(u,tajne),[],'trener')
   for(const [kto,rola] of [['tola','trener'],['ela','zawodnik'],['ewa','wlasciciel']]){
     const o=await wszystko(x,await x.wejdz(kto,rola))
