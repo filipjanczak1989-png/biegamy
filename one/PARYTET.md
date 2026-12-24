@@ -17,7 +17,7 @@ Raport powstał na `30755e3e`. Po decyzji Filipa („odczucia i odpowiedź pod k
 | B-4 Przycisk GPX | REGRESJA | Widoczny tylko, gdy serwer przyjmie zapis | `beta-prawda.test.mjs` |
 | B-5 Lista ograniczeń dla testera | BRAK | Strona `/ograniczenia` | `dokumenty/OGRANICZENIA-BETY.md` |
 
-Rzeczywisty obieg w Chromium: `convergence/proba-dziennika.py`. Stany w 61 wierszach części 3.1–3.10 (DZIAŁA, CZĘŚCIOWO, BRAK, REGRESJA, NIEZWERYFIKOWANE): przed fazą II 14, 9, 30, 6, 2. Po fazie II 17, 13, 29, 0, 2. Po etapie 1 Operation One 23, 10, 26, 0, 2. Po etapach 1–4 i wspólnym złożeniu 32, 12, 15, 0, 2. Po etapie 5 **33, 12, 14, 0, 2**.
+Rzeczywisty obieg w Chromium: `convergence/proba-dziennika.py`. Stany w 61 wierszach części 3.1–3.10 (DZIAŁA, CZĘŚCIOWO, BRAK, REGRESJA, NIEZWERYFIKOWANE): przed fazą II 14, 9, 30, 6, 2. Po fazie II 17, 13, 29, 0, 2. Po etapie 1 Operation One 23, 10, 26, 0, 2. Po etapach 1–4 i wspólnym złożeniu 32, 12, 15, 0, 2. Po etapie 5 33, 12, 14, 0, 2. Po etapie 6 **35, 11, 13, 0, 2**.
 
 ### Operation One, etap 1: pełny dziennik treningowy
 
@@ -73,6 +73,16 @@ Metodologia i progi: [`dokumenty/METODOLOGIA-FORMY.md`](dokumenty/METODOLOGIA-FO
 | Edycja, przesuwanie, kopiowanie jednostek i tygodnia | CZĘŚCIOWO, bez kopiowania | DZIAŁA. Kopia tygodnia także z inną objętością | jw. |
 | Cele startowe i przygotowania | BRAK | DZIAŁA. Odliczanie, plan i dziennik tydzień po tygodniu | jw. |
 | Planowanie bez trenera | DZIAŁA | DZIAŁA, także z generatorem | jw., osoba bez relacji z trenerem |
+
+### Operation One, etap 6: Komunikacja
+
+| Funkcja | Przed | Teraz | Dowód |
+|---|---|---|---|
+| Wiadomości między zawodnikami | BRAK | DZIAŁA. Tylko znajomi, z odczytem, wycofaniem i zgłoszeniem do moderatora | `komunikacja.test.mjs`, `proba-dziennika.py` |
+| Rozmowa trener–zawodnik | CZĘŚCIOWO | CZĘŚCIOWO. Doszły zdjęcia i lista rozmów trenera. Bez filmów i GIF-ów | jw. |
+| Załączniki z kontrolą dostępu | BRAK | DZIAŁA dla zdjęć. Prawo sprawdzane przy każdym odczycie, bez metadanych | jw. |
+| Centrum powiadomień i ustawienia | BRAK | DZIAŁA. Wyciszanie według rodzaju | jw. |
+| Powiadomienia na telefon | BRAK | BRAK dla użytkownika. Mechanizm gotowy i **nieaktywny** | jw., przykład z RFC 8291 |
 
 ## 1. Wniosek
 
@@ -166,11 +176,11 @@ Kolumna „Blokuje”: **Beta**, **Migracja**, **—** (nie blokuje), **Decyzja*
 
 | Funkcja | Stan | BiegaMy.run | One | Blokuje |
 |---|---|---|---|---|
-| Wiadomości trener–zawodnik | CZĘŚCIOWO | `zawodnik.html:11289` (media, GIF) | [P] tekst w obie strony, do 1000 znaków. Bez zdjęć, wideo i GIF | Migracja |
+| Wiadomości trener–zawodnik | CZĘŚCIOWO | `zawodnik.html:11289` (media, GIF) | [P] tekst i zdjęcia w obie strony, lista rozmów trenera. Bez wideo i GIF | Migracja |
 | Skrzynka i licznik nieprzeczytanych | DZIAŁA | nie porównywałem | [P] | — |
-| Powiadomienia na telefon | BRAK | `sw.js:500`, `send-push` | [P] `/sw.js` 403, celowo bez service workera (`convergence/aplikacja.mjs:2`) | Migracja |
+| Powiadomienia na telefon | BRAK | `sw.js:500`, `send-push` | [P] mechanizm gotowy, nieaktywny (`push.mjs`). `/sw.js` nadal 403 | Decyzja |
 | Działanie bez internetu | BRAK | `sw.js`, `offline.html` | [P] jak wyżej | Migracja |
-| Wiadomości między zawodnikami | BRAK | `zawodnik.html:12184` | [P] 400, dawne tylko w historii | Migracja |
+| Wiadomości między zawodnikami | DZIAŁA | `zawodnik.html:12184` | [P] `rozmowy.mjs`, tylko znajomi. Dawne rozmowy w historii | — |
 
 ### 3.7 Zegarki
 
@@ -200,7 +210,7 @@ Kolumna „Blokuje”: **Beta**, **Migracja**, **—** (nie blokuje), **Decyzja*
 | Zgody, eksport danych, usunięcie konta | DZIAŁA | `profil.html` | [P] trzy zgody zdrowotne i zakresy dla trenera | — |
 | Druga metoda logowania, role, organizacje, zaproszenia | DZIAŁA | `profil.html:593` (MFA trenera) | [P] | — |
 | Profil biegowy: waga, tętno maksymalne, rekordy | CZĘŚCIOWO | `profil.html:1294` | [P] profil z dziennika i rekordy. Bez wagi i tętna maksymalnego | Migracja |
-| Ustawienia prywatności i powiadomień | CZĘŚCIOWO | `profil.html:891`, `:2539` | [P] widoczność i zgody są, ustawień powiadomień nie ma | Migracja |
+| Ustawienia prywatności i powiadomień | DZIAŁA | `profil.html:891`, `:2539` | [P] widoczność, zgody i wyciszanie według rodzaju (`ustawienia-powiadomien.mjs`) | — |
 | Dawna historia zdrowotna: odczucia, notatki, tętno, posiłki | BRAK | baza BiegaMy.run | [K] świadomie nie przechodzi (`migracja/MIGRACJA.md`) | Migracja, Decyzja |
 | Nawigacja na telefonie | DZIAŁA | nie porównywałem | [P] wspólna nawigacja Signature: ikony, przewijany pasek i „Całe menu”. Każda rola na 390 px bez przewijania strony w bok (`proba-ekranow.py`). Wygląd do odbioru na prawdziwym telefonie | — |
 
@@ -260,10 +270,10 @@ Pełna lista to B1–B15 w `convergence/KANDYDAT-BETA.md`. Najważniejsze: audyt
 | M-6 | Waga i tętno maksymalne w profilu. Forma, obciążenie i profil z dziennika są | M-1, M-5 |
 | M-7 | Poranny brief trenera i wysyłka raportu. Raport tygodnia i miesiąca na ekranie jest | M-5, M-9 |
 | M-8 | Zamknięte w etapie 3. Rekordy z dziennika i wpisane, przewidywane czasy jako przedział | — |
-| M-9 | Powiadomienia na telefon, praca bez internetu, ustawienia | decyzja o service workerze |
+| M-9 | Włączenie powiadomień na telefon (mechanizm gotowy, nieaktywny) i praca bez internetu. Ustawienia są | decyzja Dyrektora |
 | M-10 | Plan na zegarek | M-1, prawdziwy odbiór zegarka |
 | M-11 | Żywienie: większa baza produktów, dawne przepisy ze zdjęciami, włączenie wglądu trenera | treść zgody zdrowotnej |
-| M-12 | Zawody z zapisami i wynikami, Miasto Dobra na żywo, wiadomości zawodników i media | — |
+| M-12 | Zawody z zapisami i wynikami, Miasto Dobra na żywo, filmy w rozmowach | — |
 | M-13 | Dawna historia zdrowotna oraz los rozmowy z Czesławem | decyzje Filipa, brama prywatności AI |
 
 ## 5. Ustalenia, których nie było w spisie braków `RC3.md`

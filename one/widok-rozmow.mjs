@@ -1,0 +1,287 @@
+import {zmniejsz} from './heritage/aparat.mjs'
+const klucz=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
+const kiedy=t=>new Date(t).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Warsaw'})
+const src=jpeg=>'data:image/jpeg;base64,'+jpeg
+const POWODY=[['spam','Spam'],['obraza','Obraźliwa treść'],['nieodpowiednie','Nieodpowiednia treść'],['prywatnosc','Narusza prywatność'],['inne','Inny powód']]
+const ODMOWY={'415':'Tego pliku nie da się wysłać. Wybierz zdjęcie JPEG.','413':'Zdjęcie jest za duże.','429':'Osiągnięto dzienny limit. Spróbuj jutro.','423':'Ta wiadomość czeka na decyzję moderatora.','503':'Serwer jest zajęty zdjęciami. Spróbuj za chwilę.'}
+async function zOdmowa(f){
+  try{return await f()}catch(e){
+    if(ODMOWY[e.message])return {odmowa:ODMOWY[e.message]}
+    throw e
+  }
+}
+
+// Zdjęcie w rozmowie. Miniatura od razu, całość po kliknięciu, a prawo do obejrzenia serwer sprawdza za każdym razem.
+export async function pokazZdjecie(d,w,cel,{el,przycisk,api},dalej){
+  if(!w.zdjecie)return
+  if(w.zdjecie.usuniete){el(d,'p','Zdjęcie usunięte przez nadawcę.','sub');return}
+  const zakres={id:w.zdjecie.id,...(cel?{cel}:{})},img=el(d,'img','','foto-hv')
+  img.alt=w.wlasna?'Zdjęcie wysłane przez Ciebie':'Zdjęcie od rozmówcy'
+  const pokaz=async mini=>{
+    try{
+      img.src=src((await api('zdjecieRozmowy',{...zakres,mini})).jpeg)
+      img.classList.toggle('pelne',!mini)
+    }catch(e){
+      if(['401','409'].includes(e.message))throw e
+      img.removeAttribute('src')
+      img.alt='Zdjęcie niedostępne'
+    }
+  }
+  await pokaz(true)
+  const b=przycisk(d,'Powiększ zdjęcie',async()=>{
+    await pokaz(img.classList.contains('pelne'))
+    b.textContent=img.classList.contains('pelne')?'Pokaż miniaturę':'Powiększ zdjęcie'
+  })
+  if(w.wlasna)przycisk(d,'Usuń zdjęcie',async()=>{
+    const r=await zOdmowa(()=>api('usunZdjecieRozmowy',zakres))
+    if(r.odmowa)return r.odmowa
+    await dalej()
+    return 'Zdjęcie usunięte.'
+  })
+}
+// Wybór zdjęcia do wysłania. Przeglądarka zmniejsza je na telefonie, więc oryginał nie wychodzi.
+export function poleZdjecia(r,{el}){
+  const plik=Object.assign(el(el(r,'label','Zdjęcie (opcjonalnie)'),'input'),{type:'file',accept:'image/*'}),info=el(r,'p','','sub'),img=el(r,'img','','foto-hv')
+  img.hidden=true
+  img.alt='Podgląd zdjęcia do wysłania'
+  let jpeg=null,trwa=null
+  plik.onchange=()=>{
+    const f=plik.files[0]
+    jpeg=null
+    img.hidden=true
+    info.textContent=f?'Przygotowuję zdjęcie…':''
+    trwa=f&&zmniejsz(f).then(g=>{
+      if(f!==plik.files[0])return
+      jpeg=g.jpeg.slice('data:image/jpeg;base64,'.length)
+      img.src=g.jpeg
+      img.hidden=false
+      info.textContent='Bez danych o miejscu i aparacie · '+g.szerokosc+' × '+g.wysokosc
+    },e=>{if(f===plik.files[0])info.textContent=e.powod??'Nie udało się przygotować zdjęcia.'})
+  }
+  return {wybrane:()=>!!plik.files[0],jpeg:async()=>{await trwa;return jpeg}}
+}
+// Pole wiadomości wspólne dla obu rodzajów rozmów. adres: {do} zawodnika, {cel} dla trenera albo nic, gdy zawodnik pisze do trenera.
+export function wyslijZeZdjeciem(r,adres,pole,{el,api}){
+  const foto=poleZdjecia(r,{el})
+  let podpis,token
+  return {foto,async wyslij(typTekstu){
+    const tekst=pole.value.trim(),jpeg=foto.wybrane()?await foto.jpeg():null
+    if(foto.wybrane()&&!jpeg)return {odmowa:'Wybierz inne zdjęcie albo wyczyść pole zdjęcia.'}
+    if(!tekst&&!jpeg)return {odmowa:'Wpisz wiadomość albo wybierz zdjęcie.'}
+    const p=JSON.stringify([tekst,jpeg])
+    if(p!==podpis){podpis=p;token=klucz()}
+    return zOdmowa(()=>jpeg?api('wyslijZdjecie',{...adres,klucz:token,tekst,jpeg}):api(typTekstu,{...adres,klucz:token,tekst}))
+  }}
+}
+
+const skrot=o=>!o.ostatnia?'Bez wiadomości':(o.ostatnia.wlasna?'Ty: ':'')+(o.ostatnia.tekst||'Wiadomość usunięta')
+export function listaZawodnikow(root,dane,{el,przycisk},otworz){
+  const s=el(root,'section')
+  s.dataset.rozmowy='zawodnicy'
+  el(s,'h2','Zawodnicy')
+  if(!dane.zawodnicy.length)el(s,'p','Pisać możesz ze znajomymi. Zaprosisz ich w „Profil”, w części „Osoby w organizacji”.')
+  for(const o of dane.zawodnicy){
+    const a=el(s,'div','','wiersz'),opis=el(a,'div')
+    el(opis,'strong',o.nazwa+(o.nowe?' · nowe: '+o.nowe:''))
+    el(opis,'p',skrot(o),'sub')
+    przycisk(a,'Rozmowa · '+o.nazwa,()=>otworz({z:o.id}))
+  }
+}
+export async function widokRozmowy({z,przed},{root,el,przycisk,lista,api,sygnal},otworz){
+  const zakres={z,...(przed?{przed}:{})}
+  let w
+  try{w=await api('rozmowa',zakres)}catch(e){
+    if(e.message!=='403')throw e
+    el(root,'p','Ta rozmowa jest zamknięta. Pisać możecie tylko jako znajomi, którzy widzą swoje profile.','uwaga')
+    przycisk(root,'Wszystkie rozmowy',()=>otworz(null))
+    return
+  }
+  przycisk(root,'Wszystkie rozmowy',()=>otworz(null))
+  el(root,'h2',w.nazwa)
+  el(root,'p','Rozmowę widzicie tylko Wy. Zgłoszoną wiadomość zobaczy moderator.','sub')
+  const r=el(root,'div','','wiersz'),pole=el(el(r,'label','Wiadomość (do 1000 znaków)'),'textarea')
+  pole.maxLength=1000
+  pole.rows=3
+  const nadaj=wyslijZeZdjeciem(r,{do:z},pole,{el,api})
+  przycisk(r,'Wyślij',async()=>{
+    const o=await nadaj.wyslij('napisz')
+    if(o.odmowa)return o.odmowa
+    await otworz({z})
+    return 'Wiadomość wysłana.'
+  },'glowny')
+  const miejsce=el(root,'section')
+  miejsce.dataset.rozmowa=z
+  async function rysuj(w){
+    miejsce.replaceChildren()
+    if(!w.wiadomosci.length)el(miejsce,'p','W tej rozmowie nie ma jeszcze wiadomości.')
+    for(const m of w.wiadomosci){
+      const d=el(miejsce,'section','','uwaga')
+      el(d,'small',kiedy(m.czas)+' · '+(m.wlasna?'Ty · '+(m.przeczytana?'przeczytana':'nieprzeczytana'):w.nazwa+(m.nowa?' · nowa':'')))
+      if(m.stan!=='jest'){el(d,'p',m.stan==='wycofana'?'Wiadomość wycofana.':'Wiadomość ukryta przez moderatora.','sub');continue}
+      el(d,'p',m.tekst,'wiadomosc-tekst')
+      await pokazZdjecie(d,m,null,{el,przycisk,api},()=>otworz({z,przed}))
+      if(m.wlasna)przycisk(d,'Wycofaj wiadomość',async()=>{
+        const o=await zOdmowa(()=>api('wycofajWiadomosc',{z,nr:m.nr}))
+        if(o.odmowa)return o.odmowa
+        await otworz({z,przed})
+        return 'Wiadomość wycofana u Was obojga.'
+      })
+      else if(m.zgloszona)el(d,'small','Zgłoszona do moderatora')
+      else{
+        const f=el(d,'details')
+        el(f,'summary','Zgłoś wiadomość')
+        const powod=lista(f,'Powód',POWODY)
+        przycisk(f,'Wyślij zgłoszenie',async()=>{
+          await api('zglosWiadomosc',{z,nr:m.nr,powod:powod.value})
+          await otworz({z,przed})
+          return 'Zgłoszono do moderatora.'
+        })
+      }
+    }
+  }
+  await rysuj(w)
+  const odczytaj=async w=>{
+    const nowa=w.wiadomosci.find(m=>m.nowa)
+    if(nowa)await api('odczytRozmowy',{z,nr:nowa.nr})
+  }
+  await odczytaj(w)
+  if(przed)przycisk(root,'Najnowsze wiadomości',()=>otworz({z}))
+  if(w.przed)przycisk(root,'Starsze wiadomości',()=>otworz({z,przed:w.przed}))
+  // Nowe wiadomości przychodzą same, gdy rozmowa jest na ekranie. Pisany tekst i otwarte pola zostają.
+  if(przed)return
+  const obraz=w=>JSON.stringify(w.wiadomosci.map(({nr,stan,przeczytana,wlasna,zdjecie,zgloszona})=>[nr,stan,wlasna&&przeczytana,zdjecie,zgloszona]))
+  let ostatni=obraz(w)
+  const aktywny=()=>miejsce.isConnected&&!sygnal?.aborted
+  const sprawdz=async()=>{
+    if(!aktywny())return
+    if(!document.hidden&&!miejsce.contains(document.activeElement))try{
+      const teraz=await api('rozmowa',{z})
+      if(aktywny()&&obraz(teraz)!==ostatni){ostatni=obraz(teraz);await rysuj(teraz);await odczytaj(teraz)}
+    }catch(e){if(['401','403'].includes(e.message)){miejsce.replaceChildren();el(miejsce,'p','Rozmowa jest już niedostępna. Odśwież widok.');return}}
+    if(aktywny())setTimeout(sprawdz,5000)
+  }
+  setTimeout(sprawdz,5000)
+}
+
+// Lista rozmów trenera: najpierw te, które czekają na odpowiedź.
+export async function widokRozmowTrenera({root,el,przycisk,api},otworz){
+  const {podopieczni}=await api('rozmowy',{})
+  if(!podopieczni.length)el(root,'p','Nie masz jeszcze podopiecznych ze zgodą na plan i treningi.')
+  for(const o of podopieczni){
+    const a=el(root,'div','','wiersz'),opis=el(a,'div')
+    opis.dataset.rozmowca=o.nazwa
+    el(opis,'strong',o.nazwa+(o.nowe?' · nowe: '+o.nowe:''))
+    el(opis,'p',skrot(o)+(o.ostatnia?' · '+o.ostatnia.dzien:''),'sub')
+    przycisk(a,'Rozmowa · '+o.nazwa,()=>otworz('Wiadomości',o.id))
+  }
+  await ustawienia(root,{el,przycisk,api},()=>otworz('Rozmowy',null))
+}
+
+async function ustawienia(root,{el,przycisk,api},dalej){
+  const u=await api('ustawieniaPowiadomien',{}),d=el(root,'details'),pola=[]
+  el(d,'summary','Ustawienia powiadomień')
+  el(d,'p','Wyciszenie usuwa licznik. Wiadomości i zdarzenia zostają na swoim miejscu, a druga strona o tym nie wie.','sub')
+  for(const k of u.kategorie){
+    const p=el(el(d,'label',k.nazwa+(k.stala?' · zawsze włączone':'')),'input')
+    p.type='checkbox'
+    p.checked=!u.wyciszone.includes(k.id)
+    p.disabled=k.stala
+    pola.push([k.id,p])
+  }
+  przycisk(d,'Zapisz ustawienia',async()=>{
+    try{await api('ustawieniaPowiadomien',{wersja:u.wersja,wyciszone:pola.filter(([,p])=>!p.checked).map(([id])=>id)})}
+    catch(e){
+      if(e.message!=='409')throw e
+      await dalej()
+      return 'Ustawienia zmieniły się na innym urządzeniu. Sprawdź je i zapisz jeszcze raz.'
+    }
+    await dalej()
+    return 'Zapisano ustawienia.'
+  },'glowny')
+  const t=await api('telefon',{})
+  el(d,'h3','Powiadomienia na telefon')
+  if(!t.dostepne){el(d,'p','Nie są jeszcze dostępne. Nowości zobaczysz po otwarciu One.');return u}
+  el(d,'p','Na ekranie blokady pojawi się tylko rodzaj nowości, bez nazwiska i bez treści.')
+  for(const x of t.urzadzenia)przycisk(d,'Wyłącz na telefonie dodanym '+kiedy(x.od),async()=>{await api('usunTelefon',{id:x.id});await dalej();return 'Wyłączono.'})
+  przycisk(d,'Włącz na tym telefonie',async()=>{
+    const o=await wlaczTelefon(t.klucz,api)
+    if(o.odmowa)return o.odmowa
+    await dalej()
+    return 'Włączono powiadomienia na tym telefonie.'
+  })
+  return u
+}
+// Przeglądarka pyta o zgodę sama. Bez niej niczego nie wysyłamy na serwer.
+export async function wlaczTelefon(kluczSerwera,api,{nawigator=navigator,powiadomienia=globalThis.Notification}={}){
+  if(!nawigator.serviceWorker||!powiadomienia)return {odmowa:'Ta przeglądarka nie obsługuje powiadomień. Na iPhonie dodaj One do ekranu początkowego.'}
+  if(await powiadomienia.requestPermission()!=='granted')return {odmowa:'Przeglądarka nie pozwoliła na powiadomienia. Zmienisz to w jej ustawieniach.'}
+  const r=await nawigator.serviceWorker.register('/powiadomienia-sw.js'),b=atob(kluczSerwera.replaceAll('-','+').replaceAll('_','/'))
+  const s=(await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(b,c=>c.charCodeAt(0))})).toJSON()
+  return api('dodajTelefon',{adres:s.endpoint,p256dh:s.keys.p256dh,auth:s.keys.auth})
+}
+
+// Centrum powiadomień zawodnika: wszystko, co nowe, w jednym miejscu, z przejściem tam, gdzie się to załatwia.
+export async function widokPowiadomien(n,otworz,dalej){
+  const {root,el,przycisk,api}=n,info=await api('powiadomienia'),{zdarzenia,wstrzymane}=await api('zdarzenia',{}),nowe=zdarzenia.filter(z=>z.nowa)
+  if(wstrzymane)el(root,'p','Zdarzenia oczekują na decyzję o imporcie.','uwaga')
+  const s=el(root,'section')
+  s.dataset.centrum='nowe'
+  el(s,'h2','Do zobaczenia')
+  const wpisy=[[info.nowe,'Wiadomości od trenera','Wiadomości'],[info.znajomi,'Wiadomości od zawodników','Wiadomości'],[info.odpowiedzi,'Odpowiedzi trenera na oceny biegów','Wiadomości'],
+    [info.podTreningami,'Odpowiedzi trenera pod treningami','Dziennik treningów'],[info.biegi?.nieprzeczytane,'Zmiany w planie od trenera','Historia']].filter(w=>w[0])
+  for(const [ile,nazwa,ekran] of wpisy){
+    const a=el(s,'div','','wiersz')
+    el(a,'p',nazwa+' · '+ile)
+    przycisk(a,'Otwórz · '+nazwa,()=>otworz(ekran))
+  }
+  for(const z of nowe){
+    const a=el(s,'div','','wiersz')
+    el(a,'p',z.typ+(z.czas?' · '+kiedy(z.czas):''))
+    przycisk(a,'Przeczytano · '+z.typ,async()=>{await api('zdarzenia',{nr:z.nr});await dalej()})
+  }
+  if(nowe.length>1)przycisk(s,'Oznacz zdarzenia jako przeczytane · '+nowe.length,async()=>{
+    for(const z of nowe)await api('zdarzenia',{nr:z.nr})
+    await dalej()
+    return 'Oznaczono jako przeczytane.'
+  })
+  if(!wpisy.length&&!nowe.length)el(s,'p','Nie ma nic nowego.')
+  const stare=zdarzenia.filter(z=>!z.nowa)
+  if(stare.length){
+    const d=el(root,'details')
+    el(d,'summary','Wcześniejsze zdarzenia · '+stare.length)
+    for(const z of stare.slice(0,50))el(d,'p',z.typ+(z.czas?' · '+kiedy(z.czas):''))
+  }
+  await ustawienia(root,n,dalej)
+}
+
+// Zgłoszone wiadomości w ekranie „Moderacja”.
+export async function zgloszoneWiadomosci({root,el,przycisk,api},dalej){
+  let dane
+  try{dane=await api('zgloszoneWiadomosci',{})}catch(e){if(e.message==='403')return;throw e}
+  const s=el(root,'section')
+  s.dataset.zgloszone='wiadomosci'
+  el(s,'h2','Zgłoszone wiadomości')
+  if(!dane.lista.length)el(s,'p','Brak zgłoszonych wiadomości.')
+  for(const z of dane.lista){
+    const a=el(s,'article')
+    if(z.wylaczony){el(a,'p','Ta sprawa dotyczy Twojej rozmowy. Rozstrzygnie ją inny moderator.');continue}
+    el(a,'small',kiedy(z.czas)+' · '+(POWODY.find(p=>p[0]===z.powod)?.[1]??z.powod))
+    el(a,'p',z.tekst,'wiadomosc-tekst')
+    if(z.zdjecie){
+      const b=przycisk(a,'Pokaż zgłoszone zdjęcie',async()=>{
+        const img=el(a,'img','','foto-hv')
+        img.alt='Zgłoszone zdjęcie'
+        img.src=src((await api('zdjecieZgloszone',{nr:z.nr})).jpeg)
+        b.remove()
+      })
+    }
+    const powod=el(el(a,'label','Uzasadnienie decyzji'),'input')
+    powod.maxLength=280
+    for(const ukryj of [true,false])przycisk(a,ukryj?'Ukryj wiadomość':'Zostaw wiadomość',async()=>{
+      if(!powod.value.trim()){powod.focus();return 'Podaj uzasadnienie decyzji.'}
+      await api('rozstrzygnijZgloszenie',{nr:z.nr,ukryj,powod:powod.value.trim()})
+      await dalej()
+      return 'Zapisano decyzję.'
+    })
+  }
+}

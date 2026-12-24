@@ -18,7 +18,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   const dalej=()=>otworz(przed)
   root.replaceChildren()
   const pasek=el(root,'div','','wiersz')
-  przycisk(pasek,cel||['Zespół','Warsztat planów'].includes(typ)?'Wróć do planowania':'Wróć do tygodnia',pokaz)
+  przycisk(pasek,cel||['Zespół','Warsztat planów','Rozmowy'].includes(typ)?'Wróć do planowania':'Wróć do tygodnia',pokaz)
   if(typ!=='Odznaki')przycisk(pasek,'Odśwież widok',dalej)
   root.dataset.ekran=typ
   el(root,'h1',typ)
@@ -29,7 +29,13 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   }
   if(rozszerzony&&!cel&&['Moderacja','Profil','Cele','Wyzwania','Pojedynki','Starty','Miasto Dobra','Społeczność','Odznaki'].includes(typ)){
     const {wspolny}=await import('./heritage/wspolny.mjs')
-    return wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed,dni,odznaki})
+    await wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed,dni,odznaki})
+    if(typ==='Moderacja'&&beta)await (await import('./widok-rozmow.mjs')).zgloszoneWiadomosci({root,el,przycisk,api},dalej)
+    return
+  }
+  if(['Rozmowy','Powiadomienia'].includes(typ)){
+    const m=await import('./widok-rozmow.mjs'),n={root,el,przycisk,lista,api},idz=(t,kto)=>widok(t,kto,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal})
+    return typ==='Rozmowy'?m.widokRozmowTrenera(n,idz):m.widokPowiadomien(n,t=>idz(t,null),dalej)
   }
   if(typ==='Dziennik treningów')return (await import('./widok-treningow.mjs')).widokTreningow(cel,{root,el,przycisk,lista,api})
   if(['Zespół','Warsztat planów','Notatki i bloki'].includes(typ)){
@@ -948,21 +954,28 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     return
   }
   if(typ==='Wiadomości'){
+    const m=beta?await import('./widok-rozmow.mjs'):null
+    if(przed?.z)return m.widokRozmowy(przed,{root,el,przycisk,lista,api,sygnal},otworz)
+    if(m&&!cel)m.listaZawodnikow(root,await api('rozmowy',{}),{el,przycisk},otworz)
     const zakres=cel?{cel}:{}
     const stronaRozmowy=przed?{...zakres,przed}:zakres
     const w=await api('skrzynka',stronaRozmowy)
-    if(w.wstrzymane)el(root,'p','Zdarzenia oczekują na decyzję o imporcie.')
-    if(w.zdarzenia?.length){
-      el(root,'h2','Sport i społeczność')
-      for(const z of w.zdarzenia){
-        const r=el(root,'div','','wiersz')
-        el(r,'p',z.typ+(z.nowa?' · nowe':' · przeczytane'))
-        if(z.nowa)przycisk(r,'Przeczytano · '+z.typ,async()=>{
-          await api('heritage',{typ:'przeczytano',nr:z.nr})
-          await dalej()
-        })
+    // W Becie najpierw rozmowy, a zdarzenia pod nimi. Pełne centrum ma osobny ekran „Powiadomienia”.
+    const zdarzenia=()=>{
+      if(w.wstrzymane)el(root,'p','Zdarzenia oczekują na decyzję o imporcie.')
+      if(w.zdarzenia?.length){
+        el(root,'h2','Sport i społeczność')
+        for(const z of w.zdarzenia){
+          const r=el(root,'div','','wiersz')
+          el(r,'p',z.typ+(z.nowa?' · nowe':' · przeczytane'))
+          if(z.nowa)przycisk(r,'Przeczytano · '+z.typ,async()=>{
+            await api('heritage',{typ:'przeczytano',nr:z.nr})
+            await dalej()
+          })
+        }
       }
     }
+    if(!beta)zdarzenia()
     if(!cel){
       const box=el(root,'section','','uwaga')
       const licznik=el(box,'h2','Odpowiedzi trenera')
@@ -1042,6 +1055,8 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       }
       if(aktywny())setTimeout(sprawdz,5000)
     }
+    if(w.rozmowa===false){el(root,'p','Rozmowa z trenerem otworzy się, gdy będziesz mieć trenera i dasz mu zgodę na plan lub treningi.','sub');zdarzenia();return}
+    if(m)el(root,'h2',cel?'Rozmowa':'Trener')
     el(root,'p',(beta?'Rozmowa · ':'Rozmowa testowa · ')+(cel?'z podopiecznym':'z trenerem')+'. Oznaczenie odczytu zobaczy rozmówca.')
     const r=el(root,'div','','wiersz')
     const pole=el(el(r,'label','Własna wiadomość (do 1000 znaków)'),'textarea')
@@ -1049,7 +1064,14 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     pole.rows=3
     const tekst=lista(r,'Wiadomość',w.zdania.map((x,i)=>[i,x]))
     let poprzednia,token
+    const nadaj=m?.wyslijZeZdjeciem(r,zakres,pole,{el,api})
     const wyslij=przycisk(r,'Wyślij',async()=>{
+      if(nadaj?.foto.wybrane()){
+        const o=await nadaj.wyslij('wiadomosc')
+        if(o.odmowa)return o.odmowa
+        await otworz(null)
+        return 'Wiadomość wysłana.'
+      }
       if(pole.value&&!pole.value.trim())return 'Wpisz treść lub wyczyść pole, aby wysłać gotowe zdanie.'
       const dane=pole.value?{tekst:pole.value.trim()}:{wybor:+tekst.value}
       const podpis=JSON.stringify(dane)
@@ -1064,10 +1086,12 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     }
     if(!w.wiadomosci.length)el(root,'p','W tej rozmowie nie ma jeszcze wiadomości.')
     if(przed)przycisk(root,'Najnowsze wiadomości',()=>otworz(null))
+    const zdjeciaRozmowy=m?.pokazZdjecie
     for(const m of w.wiadomosci){
       const d=el(root,'section','','uwaga')
       el(d,'small',m.dzien+' · '+(m.wlasna?(m.przeczytana?'Ty · oznaczona jako przeczytana':'Ty · bez potwierdzenia odczytu'):cel?'Zawodnik':'Trener'))
       el(d,'p',m.tekst,'wiadomosc-tekst')
+      await zdjeciaRozmowy?.(d,m,cel,{el,przycisk,api},dalej)
       if(m.nowa)przycisk(d,'Oznacz jako przeczytaną',async()=>{
         await api('przeczytano',{...stronaRozmowy,nr:m.nr})
         await dalej()
@@ -1075,6 +1099,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       })
     }
     if(w.przed)przycisk(root,'Starsze wiadomości',()=>otworz(w.przed))
+    if(beta)zdarzenia()
     return
   }
   if(typ==='Społeczność')return mobilnosc({root,el,przycisk,api,dalej,dni})
@@ -1161,15 +1186,16 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     const r=el(kolumna,'div','','wiersz')
     for(const temat of [...(rozszerzony?['Dziennik treningów']:[]),'Historia','Odznaki','Społeczność'])przycisk(r,temat,()=>otworz(temat))
     laboratorium(kolumna,{el,przycisk},['Czesław Next'],t=>uruchom(t,d))
-    if(d.tydzien.zgoda){
+    if(d.tydzien.zgoda||beta){
       let info
       try{info=await api('powiadomienia')}
       catch(e){
         if(['401','403'].includes(e.message))throw e
         el(kolumna,'p','Brak połączenia ze skrzynką. Odśwież widok.')
       }
-      if(info?.dostepne){
+      if(info&&(info.dostepne||beta)){
         przycisk(r,'Wiadomości',()=>otworz('Wiadomości'))
+        if(info.znajomi)przycisk(akcje,'Wiadomości od zawodników · '+info.znajomi,()=>otworz('Wiadomości'),'glowny')
         if(info.odpowiedzi)el(kolumna,'p','Nowe odpowiedzi trenera · '+info.odpowiedzi)
         if(info.podTreningami)przycisk(akcje,'Odpowiedź trenera pod treningiem · '+info.podTreningami,()=>otworz('Dziennik treningów'),'glowny')
         if(info.biegi)przycisk(akcje,'Zmiany w planie · '+info.biegi.nieprzeczytane,()=>otworz('Historia'),'glowny')

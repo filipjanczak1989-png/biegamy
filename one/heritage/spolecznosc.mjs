@@ -21,7 +21,7 @@ function nazwa(s){
   sprawdz(!/[\p{Default_Ignorable_Code_Point}\p{Cf}\u2800\p{Cs}]/u.test(test)&&/[\p{L}\p{N}\p{Extended_Pictographic}]/u.test(n))
   return n
 }
-function bezpieczna(s){
+export function bezpieczna(s){
   try{return nazwa(s)}catch{return 'Biegacz'}
 }
 const para=(r,a,b)=>r.od===a&&r.do===b||r.od===b&&r.do===a

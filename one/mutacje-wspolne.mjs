@@ -5,7 +5,7 @@ import {przebieg,sprawdz} from './genesis/przebieg.mjs'
 
 // Celowe usterki w tym, co doszło po Feature Parity II: rozmowa pod treningiem, dziennik aktywności, wykonanie planu, warsztat trenera,
 // forma, żywienie i styki między nimi. Testy muszą wykryć każdą. Czwarty element wskazuje plik testów uruchamiany najpierw.
-const A='beta-odczucia.test.mjs',D='beta-dziennik.test.mjs',E='beta-plan-wykonanie.test.mjs',C='coach-pro.test.mjs',P='beta-jeden-plan.test.mjs',B='beta-prawda.test.mjs',W='wspolne-one.test.mjs',G='wspolne-granice.test.mjs',V='migracja-powrot.test.mjs',Z='convergence-zdrowie.test.mjs',U='convergence-usuwanie.test.mjs',F='forma-analiza.test.mjs',J='dziennik-jedzenia.test.mjs',S='samodzielny.test.mjs'
+const A='beta-odczucia.test.mjs',D='beta-dziennik.test.mjs',E='beta-plan-wykonanie.test.mjs',C='coach-pro.test.mjs',P='beta-jeden-plan.test.mjs',B='beta-prawda.test.mjs',W='wspolne-one.test.mjs',G='wspolne-granice.test.mjs',V='migracja-powrot.test.mjs',Z='convergence-zdrowie.test.mjs',U='convergence-usuwanie.test.mjs',F='forma-analiza.test.mjs',J='dziennik-jedzenia.test.mjs',S='samodzielny.test.mjs',K='komunikacja.test.mjs'
 const lista=[
   // Rozmowa pod treningiem: kto co widzi i czego nie da się zapisać.
   ["rozmowa-treningu.mjs","widoczna=!!z.odbiorca&&n?.dla===z.odbiorca","widoczna=!!n",A],
@@ -161,7 +161,27 @@ const lista=[
   ["samodzielny.mjs","TRESC.every(n=>byl[n]===q[n]))return {wersja:byl.wersja,ponowienie:true}\n      wymagaj((byl?.wersja??0)===q.wersja,409)\n","TRESC.every(n=>byl[n]===q[n]))return {wersja:byl.wersja,ponowienie:true}\n",S],
   ["terminy.mjs","warsztat.dopisz(klucz,w,decyzja),null,odbiorca)","warsztat.dopisz(klucz,w,decyzja),null,null)",S],
   ["convergence/zdrowie.mjs","  zapiszPlan:q=>q?.bol===null?null:'odczucia',\n","",Z],
-  ["convergence/zdrowie.mjs","  podgladPlanu:q=>q?.bol===null?null:'odczucia',\n","",Z]
+  ["convergence/zdrowie.mjs","  podgladPlanu:q=>q?.bol===null?null:'odczucia',\n","",Z],
+  // Rozmowy, zdjęcia, ustawienia i nieaktywny telefon.
+  ["heritage/znajomi.mjs","AND NOT EXISTS(SELECT 1 FROM hv_relacje b","AND EXISTS(SELECT 1 WHERE 1) OR EXISTS(SELECT 1 FROM hv_relacje b",K],
+  ["heritage/znajomi.mjs"," AND json_extract(ja.dane,'$.widok') IN ('publiczny','znajomi')","",K],
+  ["rozmowy.mjs","    wymagaj(st.watek===z.watek&&","    wymagaj(",K],
+  ["rozmowy.mjs","wymagaj(byla.relacja===st.watek&&byla.tekst===tekst,409)","",K],
+  ["rozmowy.mjs","wymagaj(w&&w.relacja===o.relacja&&w.autor===k.konto,404)","wymagaj(w&&w.relacja===o.relacja,404)",K],
+  ["rozmowy.mjs","        wymagaj(!z||z.decyzja,423)\n","",K],
+  ["rozmowy.mjs","zmienStan.run('wycofana','',k.org,w.nr)","zmienStan.run('wycofana',w.tekst,k.org,w.nr)",K],
+  ["rozmowy.mjs","    wymagaj(![w.autor,w.adresat].includes(u.konto),403)\n","",K],
+  ["rozmowy.mjs","wymagaj(u&&!u.tylkoFoto,403)","wymagaj(u,403)",K],
+  ["rozmowy.mjs","        wymagaj(z.autor===k.konto,403)\n","",K],
+  ["rozmowy.mjs","if(b)wymagaj(b.skrot===skrot&&b.watek===st.watek,409)","",K],
+  ["ustawienia-powiadomien.mjs","dozwolone.includes(x)&&!STALE.includes(x)","dozwolone.includes(x)",K],
+  ["ustawienia-powiadomien.mjs","z.nowa&&!w.has(kategoria(z.typ))","z.nowa",K],
+  ["push.mjs","!u.port&&","",K],
+  ["push.mjs","      wymagaj(port,503)\n","",K],
+  ["push.mjs","!port||wyciszona(org,konto,rodzaj)","!port",K],
+  ["push.mjs","        db.prepare('DELETE FROM urzadzenia_push WHERE skrot=?').run(skrot)\n","        db.prepare('UPDATE urzadzenia_push SET skrot=id WHERE skrot=?').run(skrot)\n",K],
+  ["serwer.mjs","if(uslugi.telefon)pliki.set('/powiadomienia-sw.js'","if(true)pliki.set('/powiadomienia-sw.js'",K],
+  ["convergence/mapa-danych.mjs","tekst,czas,odczyt,stan',usun:'autor=:k OR adresat=:k'","tekst,czas,odczyt,stan',usun:'autor=:k'",U]
 ]
 // Świadomie poza listą, bo zepsuty kod zachowuje się tak samo. To drugi zamek za innym albo warunek, którego nic dziś nie spełnia:
 // - autor i okres zgody przy odpowiedziach trenera (treningu z innej współpracy trener i tak nie dostaje),
@@ -171,7 +191,7 @@ const lista=[
 // - relacja z trenerem w terminy.wlasne, okresPlanu i kluczOsoby (wcześniej odmawia zakres zgody),
 // - zgoda na plan przy liście odbiorców szkicu (lista osób trenera już ją uwzględnia) i grupa wpisu przy jednostce innej niż bieg,
 // - zakres „żywienie” w dziennik-jedzenia.mjs (wcześniej odmawia bramka Genesis).
-const testy=[A,D,E,C,P,B,W,G,V,Z,U,F,J,S],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
+const testy=[A,D,E,C,P,B,W,G,V,Z,U,F,J,S,K],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 for(const n of testy)if(!(await przebieg([adresTestu(n)])).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)
 let przezyly=0

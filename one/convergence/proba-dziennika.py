@@ -504,6 +504,79 @@ def samodzielnosc(tr, a):
         expect(tr.get_by_role('button', name=nazwa)).to_have_count(0)
     foto(tr, 'samodzielnosc-trener')
 
+def komunikacja(tr, a):
+    zdjecie = str(Path(__file__).parent.parent / 'widoki' / 'konta.jpg')
+    # Druga osoba pisze jako zawodnik, w osobnej karcie. Znajomość powstaje na ekranie „Profil”.
+    b = konto('Studio • trzy role', 390)
+    b.get_by_label('Kontekst').select_option(label='BiegaMy Studio / Zawodnik')
+    gotowe(b)
+    def menu(p, nazwa):
+        do_tygodnia(p)
+        if p.get_by_role('button', name='Całe menu').count():
+            klik(p, 'Całe menu')
+        klik(p, nazwa)
+    for p, nazwa in ((a, 'Ania'), (b, 'Ela')):
+        menu(p, 'Profil')
+        p.get_by_label('Moja nazwa').fill(nazwa)
+        p.get_by_label('Widoczność').select_option('publiczny')
+        klik(p, 'Zapisz profil')
+    klik(a, 'Odśwież widok')
+    klik(a, 'Zaproś')
+    menu(b, 'Powiadomienia')
+    expect(b.locator('[data-centrum]')).to_contain_text('Zaproszenie do znajomych')
+    foto(b, 'komunikacja-centrum')
+    klik(b, 'Przeczytano · Zaproszenie do znajomych')
+    expect(b.locator('[data-centrum]')).not_to_contain_text('Zaproszenie do znajomych')
+    menu(b, 'Profil')
+    klik(b, 'Przyjmij')
+    # Wiadomość ze zdjęciem i odpowiedź, która przychodzi bez odświeżania.
+    menu(a, 'Wiadomości')
+    klik(a, 'Rozmowa · Ela')
+    a.get_by_label('Wiadomość (do 1000 znaków)').fill('Biegniemy w sobotę?')
+    a.get_by_label('Zdjęcie (opcjonalnie)').set_input_files(zdjecie)
+    expect(a.locator('main')).to_contain_text('Bez danych o miejscu i aparacie')
+    klik(a, 'Wyślij')
+    expect(a.locator('[data-rozmowa] img')).to_have_js_property('complete', True)
+    foto(a, 'komunikacja-rozmowa')
+    do_tygodnia(b)
+    expect(b.locator('main')).to_contain_text('Nowe wiadomości od zawodników · 1')
+    menu(b, 'Wiadomości')
+    expect(b.locator('[data-rozmowy]')).to_contain_text('Ania · nowe: 1')
+    foto(b, 'komunikacja-lista')
+    klik(b, 'Rozmowa · Ania')
+    expect(b.locator('[data-rozmowa]')).to_contain_text('Biegniemy w sobotę?')
+    klik(b, 'Powiększ zdjęcie')
+    b.get_by_label('Wiadomość (do 1000 znaków)').fill('Tak, o dziewiątej.')
+    klik(b, 'Wyślij')
+    expect(a.locator('[data-rozmowa]')).to_contain_text('Tak, o dziewiątej.', timeout=12000)
+    expect(a.locator('[data-rozmowa]')).to_contain_text('Ty · przeczytana')
+    klik(b, 'Wycofaj wiadomość')
+    expect(b.locator('[data-rozmowa]')).to_contain_text('Wiadomość wycofana.')
+    # Trener: lista rozmów, zdjęcie od zawodnika i odpowiedź ze zdjęciem w tej samej skrzynce co dotąd.
+    menu(a, 'Wiadomości')
+    a.get_by_label('Własna wiadomość').fill('Mój nowy but')
+    a.get_by_label('Zdjęcie (opcjonalnie)').set_input_files(zdjecie)
+    klik(a, 'Wyślij tekst')
+    expect(a.locator('main')).to_contain_text('Mój nowy but')
+    do_tygodnia(tr, 'Wróć do planowania')
+    klik(tr, 'Rozmowy')
+    expect(tr.locator('[data-rozmowca="Zawodnik 02"]')).to_contain_text('nowe: 1')
+    foto(tr, 'komunikacja-trener-lista')
+    klik(tr, 'Rozmowa · Zawodnik 02')
+    expect(tr.locator('main section img.foto-hv').first).to_be_visible()
+    foto(tr, 'komunikacja-trener')
+    # Ustawienia: wyciszenie usuwa licznik, wiadomości zostają.
+    menu(a, 'Powiadomienia')
+    a.get_by_text('Ustawienia powiadomień').click()
+    a.get_by_label('Zaproszenia, komentarze i pojedynki').uncheck()
+    expect(a.get_by_label('Konto, trener i zgody')).to_be_disabled()
+    expect(a.locator('main')).to_contain_text('Nie są jeszcze dostępne')
+    foto(a, 'komunikacja-ustawienia')
+    klik(a, 'Zapisz ustawienia')
+    a.get_by_text('Ustawienia powiadomień').click()
+    expect(a.get_by_label('Zaproszenia, komentarze i pojedynki')).not_to_be_checked()
+    b.context.close()
+
 def zywienie(tr, a):
     if a.get_by_role('button', name='Wróć do tygodnia').count():
         klik(a, 'Wróć do tygodnia')
@@ -595,7 +668,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta', '--bez-plikow
                 nasluch(a)
                 # BM_ETAPY=zywienie uruchamia tylko wskazane etapy, które nie zależą od wcześniejszych.
                 tylko = os.getenv('BM_ETAPY', '').split()
-                for etap in (jeden_plan, rozmowa_pod_treningiem, prawda_na_ekranie, pelny_dziennik, plan_i_wykonanie, warsztat_trenera, forma_i_analiza, samodzielnosc, zywienie):
+                for etap in (jeden_plan, rozmowa_pod_treningiem, prawda_na_ekranie, pelny_dziennik, plan_i_wykonanie, warsztat_trenera, forma_i_analiza, samodzielnosc, komunikacja, zywienie):
                     if tylko and etap.__name__ not in tylko:
                         continue
                     etap(tr, a)

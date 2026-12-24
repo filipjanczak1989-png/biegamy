@@ -144,3 +144,43 @@ Stan „brak danych” oznacza brak powiązanego zapisu. Nie zamieniamy go na �
 - Generator nie zna historii ani zdrowia osoby. Dane z dziennika podpowiada dopiero po kliknięciu.
 - Osoba, która jest swoim trenerem, planuje w roli trenera, bo jej plan jest w kalendarzu trenera.
 - Dystanse generatora: 5 km, 10 km, półmaraton, maraton.
+
+## Etap 6: Komunikacja
+
+### Jedna skrzynka
+
+- Rozmowa trener–zawodnik zostaje w `zdarzenia` i w dotychczasowych poleceniach (`skrzynka`, `wiadomosc`, `przeczytano`). Doszły do niej tylko zdjęcia i lista rozmów trenera (`rozmowy`), liczona z tej samej tabeli i tego samego stanu odczytu.
+- Rozmowy zawodników (`rozmowy.mjs`) otwiera znajomość. O znajomości, blokadach i widoczności profilu decyduje Heritage, a One pyta przez `heritage/znajomi.mjs`, który tylko czyta. Wiadomość należy do jednej znajomości, tak jak wiadomość z trenerem do jednego okresu zgody.
+- Pisać można tylko ze znajomym, który nadal jest zawodnikiem tej organizacji i oboje widzą swoje profile.
+
+### Zdjęcia
+
+- Idą przez `/v1/foto` do tego samego dekodera co zdjęcia Heritage. Serwer zapisuje obraz od nowa, bez metadanych. Prawo do rozmowy sprawdzamy przed dekodowaniem, po nim i przy każdym odczycie. Numer zdjęcia nic nie daje osobie spoza rozmowy.
+- Zdjęcia w rozmowie nie przechodzą przez moderatora, bo nie są publikacją. Odbiorca może zgłosić wiadomość, a moderator widzi wtedy tę jedną wiadomość bez nazw. Do decyzji autor jej nie skasuje.
+- Limity na dobę: 100 wiadomości do zawodników i 20 zdjęć na osobę.
+
+### Powiadomienia
+
+- „Powiadomienia” zbierają to, co One już liczył: `powiadomienia` i `zdarzenia`. Nowego stanu odczytu nie ma. Ustawienia zmieniają liczniki. Kategorii „Konto, trener i zgody” nie da się wyciszyć.
+- `push.mjs` i `powiadomienia-sw.js` to gotowy, **nieaktywny** mechanizm. `klub(plik,{telefon})` dostaje port wysyłki, a gospodarz go nie podaje. Bez portu nie zapisujemy telefonów, nie podajemy pracownika powiadomień i nic nie wychodzi na zewnątrz.
+- Do telefonu poszedłby sam rodzaj zdarzenia, zaszyfrowany (RFC 8291). Zdanie układa telefon ze stałej listy. Adres telefonu musi należeć do serwera powiadomień Google, Mozilli, Apple albo Microsoftu.
+
+### Styki z innymi
+
+| Obszar | Co zmieniono | Dla kogo |
+|---|---|---|
+| Polityka prywatności | Projekt mówi tylko o wiadomościach z trenerem. Przed Betą trzeba dopisać wiadomości i zdjęcia między zawodnikami oraz wgląd moderatora w zgłoszoną wiadomość. Tekstu nie ruszałem | Klaudiusz II |
+| Dane o zdrowiu | Tekst i zdjęcie w rozmowie mogą je zawierać, tak jak dotąd wiadomość do trenera. Nie da się tego rozpoznać, więc nie obejmują ich zgody kategorii. Do oceny | Klaudiusz II |
+| Mapa danych | Pięć nowych tabel. Usunięcie konta kasuje obie strony rozmowy | Klaudiusz II |
+| `serwer.mjs` | `wyslijZdjecie` przez `/v1/foto`, `powiadomienia` z licznikiem `znajomi` i filtrem ustawień | Klaudiusz I |
+| `heritage/spolecznosc.mjs` | Wyłącznie eksport funkcji `bezpieczna` | Klaudiusz I |
+
+### Włączenie telefonu: co musi się wydarzyć
+
+1. Decyzja Dyrektora. 2. Klucze VAPID w konfiguracji serwera, poza repozytorium. 3. Zgoda na ruch wychodzący do serwerów powiadomień przeglądarek (dziś `siec.mjs` go nie wpuszcza). 4. Wpis w polityce prywatności. 5. Próba na prawdziwym iPhonie i Androidzie.
+
+### Ograniczenia
+
+- Nie ma filmów, GIF-ów, rozmów grupowych ani wyszukiwania w rozmowach.
+- Zgłosić można wiadomość od zawodnika. Rozmowy z trenerem moderator nie ogląda.
+- Powiadomienia na telefon sprawdzono na podstawionym odbiorcy i przykładzie z RFC. Nie na prawdziwym telefonie.

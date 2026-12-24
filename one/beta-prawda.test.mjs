@@ -47,6 +47,7 @@ test('strona z ograniczeniami otwiera się przed zalogowaniem i nie obiecuje wi�
   // Gdy któreś z tych zdań przestanie być prawdą, ten test każe poprawić stronę.
   const ania=await x.wejdz('ania'),piotr=await x.wejdz('piotr','trener')
   assert.notEqual((await fetch(x.s.adres()+'/sw.js')).status,200,'powiadomienia i praca bez internetu')
+  assert.deepEqual(await x.s.ok('telefon',{},ania),{dostepne:false})
   assert.equal(await x.st('zlecBieg',{cel:'ania',id:null,data:'2026-12-23',typ:'Rower',metry:null,minuty:30,wersja:0},ania),403,'planu trenera nie zapisuje zawodnik')
   assert.equal(await x.st('zapiszStart',{id:'b'.repeat(32),wersja:0,nazwa:'Bieg',dzien:'2027-03-21',metry:5000,cel:null,wynik:1500},ania),400,'wyniku startu jeszcze nie przyjmujemy')
   assert.equal(await x.st('posilkiDnia',{data:'2026-12-23',cel:'ania'},piotr),403,'dieta u trenera')
