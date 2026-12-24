@@ -14,9 +14,9 @@ import {SYSTEM} from './genesis/genesis.mjs'
 import {ZDROWIE} from './genesis/zdarzenia.mjs'
 import {dokumenty,PODSTAWOWE} from './convergence/dokumenty.mjs'
 import {swiat,utc} from './convergence/swiat-fit.mjs'
-import {czytajRejestr,odtworz,sprawdzKopie,spisKopii,zapiszRejestr,zrobKopie} from './hosting/kopie.mjs'
-import {glowa,pusty} from './hosting/usuniecia.mjs'
-import {odczytAkcji} from './heritage/akcje.mjs'
+import {czytajRejestr,oczyscKopie,odtworz,plikiW,sprawdzKopie,spisKopii,zapiszRejestr,zrobKopie} from './hosting/kopie.mjs'
+import {glowa,odcisk,pusty} from './hosting/usuniecia.mjs'
+import {odczytAkcji,zachowajPrzyUsunieciu} from './heritage/akcje.mjs'
 import {portAktywnosci} from './heritage/aktywnosci.mjs'
 
 const tu=n=>fileURLToPath(new URL(n,import.meta.url))
@@ -53,11 +53,11 @@ const NAZWY=nazwyPolecen()
 // „obserwuj” to długie oczekiwanie (25 s na żądanie), więc idzie osobno, raz na sesję, równolegle do reszty.
 const POMIN=new Set(['obserwuj','wyjdz','odwolaj','wyloguj','zmien','demo','kontekst','wejscie','heritage','genesis','zamknijOrganizacje','opusc','usunKonto'])
 
-async function swiatBety(t,{zakresy=['plan','treningi','odczucia']}={}){
+async function swiatBety(t,{zakresy=['plan','treningi','odczucia'],przedUsunieciem=null}={}){
   const dir=mkdtempSync(join(tmpdir(),'ps-zgody-'))
   cpSync(tu('dokumenty/'),dir,{recursive:true})
   t.after(()=>rmSync(dir,{recursive:true,force:true}))
-  const x=await swiat(t,{zakresy,srodowisko:{beta:'Zamknięta Beta',dokumenty:()=>dokumenty(dir)}}),{s}=x
+  const x=await swiat(t,{zakresy,srodowisko:{beta:'Zamknięta Beta',dokumenty:()=>dokumenty(dir),przedUsunieciem}}),{s}=x
   const zeton={}
   for(const k of LUDZIE){
     x.g.powiazKonto(SYSTEM,{konto:k,dostawca:'test',podmiot:'sub-'+k})
@@ -436,12 +436,93 @@ test('odbiór 6e · powtórzone usunięcie, restart i odtworzenie kopii nie doda
   db.close()
 })
 
-test('odbiór 6f · zamek na przyszłość: gdy licznik akcji trafi do serwera, usuwanie konta musi najpierw zachować wkład',()=>{
+test('odbiór 6f · zamek na przyszłość: gdy licznik akcji trafi do serwera, obie drogi usuwania muszą najpierw zachować wkład',()=>{
   // Dziś port akcji nie jest podłączony, więc nie ma kogo wołać. Ta próba pada w dniu, w którym ktoś go podłączy bez drugiej połowy.
   const zrodla=readdirSync(tu('./'),{recursive:true}).filter(n=>n.endsWith('.mjs')&&!n.includes('node_modules')&&!n.endsWith('.test.mjs')&&!/mutacje/.test(n))
-  const wola=wzor=>zrodla.filter(n=>n!==join('heritage','akcje.mjs')&&wzor.test(readFileSync(tu(n),'utf8')))
-  const licznik=wola(/odczytAkcji\(/),zachowanie=wola(/\.zachowaj\(/)
-  assert.ok(licznik.length===0||zachowanie.length>0,'licznik akcji podłączony w '+licznik.join(', ')+', a nikt nie woła zachowaj przy usuwaniu konta')
+  const tresc=n=>readFileSync(tu(n),'utf8'),wola=wzor=>zrodla.filter(n=>n!==join('heritage','akcje.mjs')&&wzor.test(tresc(n)))
+  const licznik=wola(/odczytAkcji\(/)
+  if(licznik.length){
+    assert.ok(wola(/zachowajPrzyUsunieciu\(/).length>0,'licznik akcji podłączony w '+licznik.join(', ')+', a usuwanie konta nie zachowuje wkładu')
+    // Odtwarzanie, czyszczenie kopii, wyjście z kwarantanny i start po awarii: każda z tych dróg kasuje dane osoby na nowo.
+    const gospodarz=tresc(join('hosting','gospodarz.mjs'))
+    for(const droga of ['oczyscKopie','odtworz','zwolnij','przedStartem'])if(new RegExp('\\b'+droga+'\\(').test(gospodarz))
+      assert.match(gospodarz,new RegExp('\\b'+droga+'\\(\\{[^}]*przedUsunieciem'),droga+' bez przedUsunieciem')
+  }
+  // Tabele licznika powstają przy starcie serwera i są w mapie danych jako nieosobowe.
+  for(const t of ['heritage_zamkniete','heritage_akcja_odeszli','heritage_akcja_pokwitowania'])assert.match(tresc(join('convergence','mapa-danych.mjs')),new RegExp(t+':\\{kolumny:\'[^\']+\',osobowe:false'),t)
+})
+
+// Pełna droga na prawdziwym serwerze: usunięcie konta przez HTTP, restart, oczyszczenie zachowanej kopii i odtworzenie kopii sprzed usunięcia.
+// Organizatora akcji w One jeszcze nie ma, więc gra go ta próba: zna okno, uczestników i ich aktywności. Wszystko inne jest prawdziwe:
+// plik heritage serwera, usuwanie według mapy danych, rejestr usunięć i hosting/kopie.mjs.
+test('odbiór 6g · pełna droga: usunięcie konta, restart, oczyszczenie kopii i odtworzenie kopii sprzed usunięcia zostawiają tę samą sumę akcji',async t=>{
+  const UCZESTNICY=['ania','ela'],wklad={ania:[biegAkcji('1',7000)],ela:[biegAkcji('2',3000)]}
+  const migawka=konto=>({zakres:'akcja',org:'bm',konto,zmiany:wklad[konto].map(z=>({ext:null,...z})),sprawdzAktualnosc(){}})
+  // Licznik otwarty na wskazanym pliku heritage. zywi: kogo organizator ma dziś na liście. Zwykły odczyt odmawia zamkniętemu kontu.
+  const naPliku=(plik,zywi,fn)=>{
+    const db=new DatabaseSync(plik,{timeout:5000})
+    try{
+      return fn(odczytAkcji(db,{zegar:()=>TERAZ_AKCJI,wydarzenie:()=>({zatwierdzone:true,org:'bm',id:'akcja-proby',okno:OKNO,uczestnicy:zywi,wersja:1}),
+        odczyt:konto=>{if(!zywi.includes(konto))throw Object.assign(new Error('konto zamknięte'),{kod:401});return migawka(konto)},odczytOdchodzacego:migawka}),db)
+    }finally{db.close()}
+  }
+  const suma=(plik,zywi)=>naPliku(plik,zywi,r=>{const w=r();return [w.metry,w.odeszli??0]})
+  const wywolania=[]
+  const zachowaj=zachowajPrzyUsunieciu({znak:konto=>odcisk(konto),
+    akcjeOsoby:(konto,{pliki})=>UCZESTNICY.includes(konto)?[{upowaznienie:null,uchwyt:konto,raport:{zachowaj:(u,uchwyt,znak)=>naPliku(pliki.heritage,UCZESTNICY.filter(k=>k!==konto),r=>r.zachowaj(u,uchwyt,znak))}}]:[]})
+  const hak=(konto,kontekst)=>{const metry=zachowaj(konto,kontekst);wywolania.push([konto,metry]);return metry}
+  const x=await swiatBety(t,{przedUsunieciem:hak}),{s}=x,cel=mkdtempSync(join(tmpdir(),'ps-akcja-kopie-'))
+  t.after(()=>rmSync(cel,{recursive:true,force:true}))
+  const pliki={genesis:join(s.katalog,'genesis.sqlite'),...s.pliki}
+  assert.deepEqual(suma(pliki.heritage,UCZESTNICY),[10000,0],'akcja trwa, oboje biegają')
+  // Dwie kopie sprzed usunięcia: jedna zostaje w zasięgu serwera, druga leży tam, gdzie w chwili usunięcia nie było dostępu.
+  zrobKopie({pliki,cel})
+  const daleka=join(cel,'daleko')
+  cpSync(spisKopii(cel)[0].katalog,daleka,{recursive:true})
+  // 1. Usunięcie konta przez HTTP. Serwer woła hak, zanim skasuje dane.
+  assert.equal((await s.wejscie({typ:'usunKonto',zeton:x.zeton.ania,konto:'ania',dostawca:'test',dowod:s.dowod('sub-ania'),potwierdzenie:'USUŃ KONTO',klucz:'usun-ania'})).s,200)
+  assert.deepEqual(wywolania,[['ania',7000]])
+  assert.deepEqual(suma(pliki.heritage,['ela']),[10000,7000],'po usunięciu: suma ta sama, 7 km jako anonimowy wkład')
+  // Dopóki organizator nie zdejmie zamkniętego konta z listy, odczyt odmawia w całości, zamiast policzyć kogoś dwa razy albo pominąć.
+  const zHonorowymPortem=uczestnicy=>naPliku(pliki.heritage,['ela'],(r,db)=>odczytAkcji(db,{zegar:()=>TERAZ_AKCJI,
+    wydarzenie:()=>({zatwierdzone:true,org:'bm',id:'akcja-proby',okno:OKNO,uczestnicy,wersja:1}),
+    odczyt:k=>{if(k==='ania')throw Object.assign(new Error('konto zamknięte'),{kod:401});return migawka(k)}})().metry)
+  assert.throws(()=>zHonorowymPortem(UCZESTNICY),e=>e.kod===401)
+  assert.equal(zHonorowymPortem(['ela']),10000)
+  // 2. Ponowienie (wznowione czyszczenie po awarii woła hak drugi raz) niczego nie dodaje.
+  assert.equal(hak('ania',{pliki}),0)
+  assert.deepEqual(suma(pliki.heritage,['ela']),[10000,7000])
+  // 3. Restart serwera.
+  await x.restart()
+  assert.deepEqual(suma(pliki.heritage,['ela']),[10000,7000],'po restarcie')
+  assert.equal((await s.wejscie({typ:'zaloguj',dostawca:'test',dowod:s.dowod('sub-ania')})).s>=400,true,'konto nie wraca')
+  zapiszRejestr(cel,x.g.usuniecia(SYSTEM))
+  const rejestr=czytajRejestr(cel)
+  await s.stop()
+  const bezOsoby=katalog=>{
+    const b=Buffer.concat(readdirSync(katalog,{recursive:true,withFileTypes:true}).filter(f=>f.isFile()&&f.name.endsWith('.sqlite')).map(f=>readFileSync(join(f.parentPath,f.name)))).toString('latin1')
+    return !b.includes('Konto ania')&&!b.includes('sub-ania')
+  }
+  // 4. Zachowana kopia sprzed usunięcia zostaje oczyszczona na miejscu. Jej księga też dostaje wkład, więc późniejsze odtworzenie nie gubi sumy.
+  wywolania.length=0
+  assert.deepEqual(oczyscKopie({cel,konta:['ania'],rejestr,przedUsunieciem:hak}),{oczyszczone:1,bez:0,bledy:[]})
+  const zachowana=spisKopii(cel)[0].katalog
+  assert.deepEqual([wywolania,suma(plikiW(zachowana).heritage,['ela']),sprawdzKopie(zachowana).ok,bezOsoby(zachowana)],[[['ania',7000]],[10000,7000],true,true])
+  // 5. Odtworzenie dalekiej kopii, która o usunięciu nie wie: ponowione usunięcie idzie tą samą drogą i tym samym znakiem.
+  wywolania.length=0
+  const nowy=join(cel,'nowy')
+  assert.equal(odtworz({kopia:daleka,cel:nowy,rejestr,dowod:glowa(rejestr),przedUsunieciem:hak}).ponowioneUsuniecia,1)
+  assert.deepEqual([wywolania,suma(plikiW(nowy).heritage,['ela']),bezOsoby(nowy)],[[['ania',7000]],[10000,7000],true],'po odtworzeniu kopii sprzed usunięcia')
+  // W księdze odtworzonej bazy jest jedna liczba i jeden skrót. Numeru konta ani odcisku z rejestru w niej nie ma.
+  naPliku(plikiW(nowy).heritage,['ela'],(r,db)=>{
+    assert.deepEqual(db.prepare('SELECT org,id,metry FROM heritage_akcja_odeszli').all().map(w=>({...w})),[{org:'bm',id:'akcja-proby',metry:7000}])
+    const znaki=db.prepare('SELECT znak FROM heritage_akcja_pokwitowania').all().map(w=>w.znak)
+    assert.deepEqual([znaki.length,znaki.includes(odcisk('ania')),znaki.some(z=>z.includes('ania'))],[1,false,false])
+  })
+  // 6. Kontrola: ta sama kopia odtworzona bez haka gubi wkład. Dlatego próba 6f pilnuje, żeby podłączenie licznika objęło wszystkie drogi.
+  const bezHaka=join(cel,'bez-haka')
+  odtworz({kopia:daleka,cel:bezHaka,rejestr,dowod:glowa(rejestr)})
+  assert.deepEqual(suma(plikiW(bezHaka).heritage,['ela']),[3000,0])
 })
 
 test('odbiór 7 · zakres „odczucia” dla trenera: ekran i serwer mówią to samo, a zgoda sprzed zmiany nie rozszerza się sama',async t=>{

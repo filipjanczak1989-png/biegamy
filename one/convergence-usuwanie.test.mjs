@@ -146,9 +146,7 @@ test('mapa danych obejmuje każdą tabelę i kolumnę działającego One, bez ma
 // Tabela tworzona dopiero przy pierwszym użyciu nie istnieje przy starcie i powyższy test jej nie widzi. Tak umknęły tabele
 // odznak: po pierwszej ocenie eksport i usunięcie konta stawały (znalazła to Astra Cloud, black-box B10/C13).
 // Dlatego czytamy też źródła wszystkich modułów, do których działający serwer ma drogę.
-const POZA_MAPA={heritage_zamkniete:'tworzy ją tylko odczytAkcji, którego serwer nie wywołuje. Zawiera sumy akcji, bez osób',
-  heritage_akcja_odeszli:'tworzy ją tylko odczytAkcji. Jedna suma na akcję: wkład osób, które usunęły konto. Bez osób, dat i biegów',
-  heritage_akcja_pokwitowania:'tworzy ją tylko odczytAkcji. Skrót jednorazowego znaku usunięcia, bez metrów i bez numeru konta'}
+const POZA_MAPA={}
 test('każda tabela, którą serwer może utworzyć, jest w mapie danych',()=>{
   const katalog=import.meta.dirname,kolej=[join(katalog,'hosting','gospodarz.mjs')],widziane=new Set(),tabele=new Map()
   while(kolej.length){

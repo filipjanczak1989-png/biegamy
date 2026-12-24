@@ -164,6 +164,11 @@ export const MAPA={
     one_profile:{kolumny:'org,konto,nr',zamien:"UPDATE one_profile SET konto='-usuniete-'||nr WHERE konto=:k",technika:'Numer klucza składowania, zostaje zajęty bez wskazania osoby'},
     one_pakiety:{kolumny:'org,rodzaj,pakiet',osobowe:false,powod:'Pakiet organizacji'},
     one_przejecie:{kolumny:'wersja',osobowe:false,powod:'Znacznik przejęcia celów przez One'},
+    // Licznik akcji (heritage/akcje.mjs). Powstają dopiero przy pierwszym odczycie akcji, więc muszą być tu, zanim ktokolwiek go podłączy:
+    // tabela spoza mapy zatrzymałaby kopię danych i usuwanie kont.
+    heritage_zamkniete:{kolumny:'org,id,metry,progi',osobowe:false,powod:'Wynik zamkniętej akcji: jedna suma i progi, bez osób'},
+    heritage_akcja_odeszli:{kolumny:'org,id,metry',osobowe:false,powod:'Wkład osób, które usunęły konto w trakcie akcji: jedna suma na akcję, bez osób, dat i biegów'},
+    heritage_akcja_pokwitowania:{kolumny:'org,id,znak',osobowe:false,powod:'Skrót znaku usunięcia, żeby ponowione usunięcie nie dodało wkładu drugi raz. Bez metrów i bez numeru konta'},
     hv_migracje:{kolumny:'org,czas',osobowe:false,powod:'Znacznik migracji organizacji'}
   }
 }

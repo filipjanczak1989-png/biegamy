@@ -1,6 +1,6 @@
 import {wybor} from './ciaglosc.mjs'
 import {publikacje} from './publikacje.mjs'
-import {mojWklad} from './akcje.mjs'
+import {mojWklad,tabeleAkcji} from './akcje.mjs'
 import {portOne} from '../port-heritage.mjs'
 import {kluczDaty} from '../../supabase/functions/_shared/reguly-treningow.mjs'
 import {polityka} from './polityka.mjs'
@@ -69,6 +69,7 @@ export function tydzienImportu(biegi){
 }
 export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
   utworzTabeleOdznak(db)
+  tabeleAkcji(db)
   const one=dziennikOne(db,p,zegar,porty.rodzaje)
   const grupa=spolecznosc(db,{zegar,polityka:porty.limity,porownanie:(podmiot,d,t)=>
     paraWynikow(porty.pojedynek,podmiot.sesja,podmiot,d,t),logi:(org,kto,zakres,podmiot)=>{
