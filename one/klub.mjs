@@ -5,6 +5,7 @@ import {terminy} from './terminy.mjs'
 import {dziennikAktywnosci} from './dziennik-aktywnosci.mjs'
 import {planZawodnika} from './plan-zawodnika.mjs'
 import {rozmowaTreningu} from './rozmowa-treningu.mjs'
+import {samodzielny} from './samodzielny.mjs'
 import {warsztat} from './warsztat.mjs'
 import {zespol} from './zespol-trenera.mjs'
 import {analiza} from './analiza.mjs'
@@ -161,6 +162,7 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona}={}){
     const planOsoby=planZawodnika(db,{terminy:kalendarz,rozmowy:()=>dziennikRozmow})
     const analizy=analiza(db,{plan:planOsoby,rozmowy:dziennikRozmow})
     const szkice=warsztat(db,{terminy:kalendarz,plan:planOsoby}),grupaTrenera=zespol(db,{terminy:kalendarz,plan:planOsoby,rozmowy:dziennikRozmow,trener:szkice.trener,kluczOsoby:szkice.kluczOsoby,sygnalyFormy:analizy.sygnalyOsoby})
+    const samemu=samodzielny(db,{terminy:kalendarz,plan:planOsoby,szkice,prognozy:analizy.prognozyOsoby})
     const importy=bramka(db,kalendarz,{dopuszczona})
     function wykonaj(p,s,typ,q){
       if(typ==='odcinek')return podcast(p,s,q)
@@ -438,6 +440,6 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona}={}){
         return {zapisano:true,powtorzenie:!wynik.changes}
       }
     }
-    return {zegarek:zegarek&&(host=>zegarek({db,importy,...host})),dawne:host=>dawne({db,importy,...host}),importy,wyniki,wykonaj,medale,koryguj,korekty,terminy:kalendarz,rozmowy:dziennikRozmow,plan:planOsoby,trener:{...szkice.polecenia,...grupaTrenera.polecenia,...analizy.polecenia,...dziennikJedzenia(db,{dzien:dzienJedzenia}).polecenia},aktywnosci,sesje:historiaSerii(db,wpis,medal),zamknij:()=>db.close()}
+    return {zegarek:zegarek&&(host=>zegarek({db,importy,...host})),dawne:host=>dawne({db,importy,...host}),importy,wyniki,wykonaj,medale,koryguj,korekty,terminy:kalendarz,rozmowy:dziennikRozmow,plan:planOsoby,trener:{...szkice.polecenia,...grupaTrenera.polecenia,...analizy.polecenia,...samemu.polecenia,...dziennikJedzenia(db,{dzien:dzienJedzenia}).polecenia},aktywnosci,sesje:historiaSerii(db,wpis,medal),zamknij:()=>db.close()}
   }catch(e){db.close();throw e}
 }

@@ -52,12 +52,13 @@ export function analiza(db,{plan,rozmowy}){
   }
   const formaOsoby=(z,dzien)=>forma(z.wpisy,z.wynik.jednostki,dzien)
   const sygnalyOsoby=(z,f=formaOsoby(z,dzis()))=>sygnaly({wpisy:z.wpisy.filter(w=>w.dzien<=dzis()),oceny:rozmowy.oceny(z),forma:f,dzis:dzis()})
+  const prognozyZ=r=>prognozy(r.flatMap(x=>x.wyniki.map(w=>({...w,dystans:x.dystans}))),dzis())
   function analizaOsoby(p,s,q){
     const {cel,...reszta}=q??{}
     wymagaj(klucze(reszta))
     const z=plan.strona(p,s,cel),t=dzis(),f=formaOsoby(z,t),r=rekordy(z)
     return {dzis:t,forma:f,tygodnie:tygodnie(z.wpisy,t),profil:profil(z.wpisy,t),rekordy:r,wagi:wagi(),sygnaly:sygnalyOsoby(z,f),
-      prognozy:prognozy(r.flatMap(x=>x.wyniki.map(w=>({...w,dystans:x.dystans}))),t),...(z.trener?{podopieczny:p.nazwaPodopiecznego(s,z.konto)}:{})}
+      prognozy:prognozyZ(r),...(z.trener?{podopieczny:p.nazwaPodopiecznego(s,z.konto)}:{})}
   }
   const granice=(rodzaj,dzien)=>rodzaj==='tydzien'?[poniedzialek(dzien),dodaj(poniedzialek(dzien),6)]:[dzien.slice(0,7)+'-01',dodaj(dodaj(dzien.slice(0,7)+'-01',32).slice(0,7)+'-01',-1)]
   // Raport okresu obok poprzedniego. Trwający okres porównujemy z tą samą liczbą dni poprzedniego, a nie z całym.
@@ -115,5 +116,5 @@ export function analiza(db,{plan,rozmowy}){
       return {usunieto:usunP.run(k.org,k.konto,q.dzien).changes>0}
     })
   }
-  return {sygnalyOsoby,polecenia:{analiza:analizaOsoby,raportOkresu,zapiszRekord,regeneracja,zapiszRegeneracje,usunRegeneracje}}
+  return {sygnalyOsoby,prognozyOsoby:z=>prognozyZ(rekordy(z)),polecenia:{analiza:analizaOsoby,raportOkresu,zapiszRekord,regeneracja,zapiszRegeneracje,usunRegeneracje}}
 }

@@ -438,6 +438,72 @@ def forma_i_analiza(tr, a):
     assert 'Tętno spoczynkowe' not in tekst and 'Wpisz lub usuń rekord' not in tekst
     foto(tr, 'forma-trener')
 
+def do_tygodnia(p, powrot='Wróć do tygodnia'):
+    if p.get_by_role('button', name=powrot).count():
+        klik(p, powrot)
+
+def samodzielnosc(tr, a):
+    do_tygodnia(a)
+    klik(a, 'Starty')
+    glowny = a.locator('main')
+    expect(glowny).to_contain_text('Nie ma zaplanowanych startów.')
+    a.get_by_text('Dodaj start', exact=True).first.click()
+    a.get_by_label('Nazwa zawodów').first.fill('Bieg Wiosny')
+    a.get_by_label('Dzień startu').fill((dzis + timedelta(days=84)).isoformat())
+    a.get_by_label('Docelowy czas startu').fill('52:30')
+    klik(a, 'Dodaj start')
+    karta = a.locator('[data-start="Bieg Wiosny"]')
+    expect(karta).to_contain_text('10 km · cel 52:30')
+    expect(karta).to_contain_text('Do startu · 84 dni (12 pełnych tygodni)')
+    foto(a, 'samodzielnosc-start')
+    # Generator dostaje dane startu, a plan trafia do tego samego kalendarza dopiero po sprawdzeniu i zapisie.
+    klik(a, 'Ułóż plan do startu · Bieg Wiosny')
+    expect(a.get_by_label('Data zawodów')).to_have_value((dzis + timedelta(days=84)).isoformat())
+    expect(a.get_by_label('Docelowy czas')).to_have_value('52:30')
+    a.get_by_label('Treningi w tygodniu').select_option('4')
+    a.get_by_label('Obecne tempo na 10 km').fill('5:30')
+    a.get_by_label('Obecna objętość').fill('30')
+    if a.get_by_label('Odczuwany ból').count():
+        a.get_by_label('Odczuwany ból').select_option('0')
+    klik(a, 'Ułóż plan')
+    a.get_by_label('Gdy dzień jest już zajęty').select_option('pomin')
+    klik(a, 'Sprawdź przed zapisem')
+    expect(a.locator('[data-zapis-planu]')).to_contain_text('nowe treningi · ')
+    foto(a, 'samodzielnosc-generator', False)
+    klik(a, 'Zapisz plan w kalendarzu')
+    expect(a.locator('h1')).to_have_text('Plan i wykonanie')
+    expect(a.locator('[role=status]').first).to_contain_text('Plan jest w kalendarzu')
+    jednostki = a.locator('[data-jednostka]').filter(has_text='Własny trening')
+    ile = jednostki.count()
+    assert ile >= 3, ile
+    foto(a, 'samodzielnosc-kalendarz')
+    # Pojedyncza jednostka na inny dzień, potem cały tydzień i cofnięcie całego zapisu.
+    j = jednostki.first
+    j.get_by_text('Skopiuj na inny dzień').click()
+    dzien_kopii = date.fromisoformat(j.locator('xpath=ancestor::*[@data-dzien]').get_attribute('data-dzien')) + timedelta(days=1)
+    j.get_by_label('Dzień kopii').fill(dzien_kopii.isoformat())
+    j.get_by_role('button', name='Skopiuj trening').click()
+    gotowe(a)
+    expect(jednostki).to_have_count(ile + 1)
+    a.get_by_text('Skopiuj ten tydzień', exact=True).click()
+    a.get_by_label('Do tygodnia od').select_option(index=14)
+    a.get_by_label('Objętość w procentach').fill('80')
+    klik(a, 'Skopiuj tydzień')
+    expect(a.get_by_text('Zapisane plany i kopie · 2')).to_be_visible()
+    a.get_by_text('Zapisane plany i kopie · 2').click()
+    foto(a, 'samodzielnosc-plany')
+    a.locator('[data-plan-wlasny="1"]').get_by_role('button').click()
+    gotowe(a)
+    expect(jednostki).to_have_count(1)
+    # Trener ze zgodą na plan widzi start i niczego w nim nie zmienia.
+    do_tygodnia(tr, 'Wróć do planowania')
+    klik(tr, 'Zawodnik 02')
+    klik(tr, 'Starty zawodnika')
+    expect(tr.locator('[data-start="Bieg Wiosny"]')).to_contain_text('Do startu · 84 dni')
+    for nazwa in ('Zapisz start', 'Usuń start', 'Dodaj start', 'Ułóż plan do startu'):
+        expect(tr.get_by_role('button', name=nazwa)).to_have_count(0)
+    foto(tr, 'samodzielnosc-trener')
+
 def zywienie(tr, a):
     if a.get_by_role('button', name='Wróć do tygodnia').count():
         klik(a, 'Wróć do tygodnia')
@@ -529,7 +595,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta', '--bez-plikow
                 nasluch(a)
                 # BM_ETAPY=zywienie uruchamia tylko wskazane etapy, które nie zależą od wcześniejszych.
                 tylko = os.getenv('BM_ETAPY', '').split()
-                for etap in (jeden_plan, rozmowa_pod_treningiem, prawda_na_ekranie, pelny_dziennik, plan_i_wykonanie, warsztat_trenera, forma_i_analiza, zywienie):
+                for etap in (jeden_plan, rozmowa_pod_treningiem, prawda_na_ekranie, pelny_dziennik, plan_i_wykonanie, warsztat_trenera, forma_i_analiza, samodzielnosc, zywienie):
                     if tylko and etap.__name__ not in tylko:
                         continue
                     etap(tr, a)

@@ -55,6 +55,8 @@ export const MAPA={
     bloki_planu:{kolumny:'org,konto,trener,id,wersja,nazwa,rodzaj,od,do,metry_tygodnia,zapisano',usun:'konto=:k',zostaje:{trener:PLAN},
       kopia:zwykla('Bloki planu','konto=:k',{trener:['trener']})},
     rekordy_osobiste:{kolumny:'org,konto,dystans,wersja,czas,dzien,zapisano',usun:'konto=:k',kopia:zwykla('Rekordy wpisane przez zawodnika','konto=:k')},
+    plany_wlasne:{kolumny:'org,konto,nr,klucz,podpis,nazwa,od_wersji,do_wersji,od,do,czas,cofnieto',usun:'konto=:k',kopia:zwykla('Plany ułożone przez zawodnika','konto=:k',{pomin:['klucz','podpis']})},
+    starty_zawodnika:{kolumny:'org,konto,id,wersja,zawody,nazwa,dzien,metry,cel,stan,wynik,odbiorca,zapisano',usun:'konto=:k',zostaje:{odbiorca:PLAN},kopia:zwykla('Starty i cele startowe','konto=:k',{pomin:['odbiorca']})},
     regeneracja:{kolumny:'org,konto,dzien,wersja,sen,hrv,tetno,zapisano',usun:'konto=:k',kopia:zwykla('Sen, HRV i tętno spoczynkowe','konto=:k')},
     kopie_planow:{kolumny:'nr,org,trener,zrodlo,parametry,cofnieto',usun:'trener=:k OR zrodlo=:k',zostaje:{parametry:'Lista odbiorców cudzej operacji trenera, same numery kont i wersji'},
       kopia:{etykieta:'Kopiowanie planów wykonane jako trener',gdzie:'trener=:k',wiersz:(r,m)=>({nr:r.nr,zrodlo:m(r.zrodlo,'zawodnik'),odbiorcow:j(r.parametry).doKogo.length,cofnieto:!!r.cofnieto})}},

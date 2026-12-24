@@ -1,6 +1,6 @@
 import {celTygodnia} from '/cele.mjs'
 import {prosbaOZgode} from '/odczucia.mjs'
-async function sekcja(typ,cel=null){
+async function sekcja(typ,cel=null,od=null){
   const {widok}=await import('/widok.mjs')
   async function uruchom(nazwa,d){
     const a=await api('wlasne')
@@ -13,7 +13,7 @@ async function sekcja(typ,cel=null){
   }
   zamknijModul()
   otwarty=new AbortController()
-  await widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal:otwarty.signal})
+  await widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal:otwarty.signal,od,generator:generatorPlanu})
 }
 let otwarty
 function zamknijModul(){
@@ -237,7 +237,7 @@ async function api(typ,q){
   if(!r.ok)throw Object.assign(Error(String(r.status)),r.status===409?await r.json().catch(()=>({})):{})
   const dane=await r.json()
   // Podczas pobierania danych inna karta mogła wycofać zgodę.
-  if(['zywienie','analiza','raportOkresu','regeneracja','warsztat','podgladWdrozenia','wdrozenia','panelTrenera','notatkiTrenera','blokiPlanu','treningi','tydzienPlanu','raportTreningow','podgladFit','rozstrzygnijFit','porownaj','medale','seria','wpisyGrupy','probaAkcji','wyzwania','dzien','heritage','rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','generator','etykietaPorcji','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
+  if(['mojePlany','podgladPlanu','mojeStarty','zywienie','analiza','raportOkresu','regeneracja','warsztat','podgladWdrozenia','wdrozenia','panelTrenera','notatkiTrenera','blokiPlanu','treningi','tydzienPlanu','raportTreningow','podgladFit','rozstrzygnijFit','porownaj','medale','seria','wpisyGrupy','probaAkcji','wyzwania','dzien','heritage','rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','generator','etykietaPorcji','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
     const aktualny=()=>start.sesja===sesja&&start.generacja===generacja&&start.rewizja===rewizja
     if(!aktualny())throw Error('409')
     const k=await api('kontekst')
@@ -532,6 +532,7 @@ async function trener(){
   }
   if(raport&&a.zakresy?.plan!==false&&document.documentElement.hasAttribute('data-heritage'))przycisk(root,'Plan i wykonanie',()=>sekcja('Plan i wykonanie',a.id))
   if(raport&&a.zakresy?.plan!==false&&document.documentElement.hasAttribute('data-heritage'))przycisk(root,'Notatki i bloki',()=>sekcja('Notatki i bloki',a.id))
+  if(raport&&beta&&a.zakresy?.plan!==false&&a.zakresy?.treningi!==false)przycisk(root,'Starty zawodnika',()=>sekcja('Starty zawodnika',a.id))
   if(raport&&a.zakresy?.zywienie===true&&document.documentElement.hasAttribute('data-heritage'))przycisk(root,'Dieta zawodnika',()=>sekcja('Dieta zawodnika',a.id))
   if(raport&&a.zakresy?.plan!==false&&document.documentElement.hasAttribute('data-heritage'))przycisk(root,'Forma i analiza',()=>sekcja('Forma i analiza',a.id))
   if(raport&&document.documentElement.hasAttribute('data-heritage'))przycisk(root,'Dziennik treningów',()=>sekcja('Dziennik treningów',a.id))
@@ -1234,51 +1235,10 @@ window.addEventListener('pagehide',()=>{sesja=null;wyczysc()})
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 wykonaj(wejscie)
 
-async function generatorPlanu(){
-  const bezBolu=(await api('kontekst')).zdrowie?.odczucia===false
+async function generatorPlanu(start={}){
+  const {widokGeneratora}=await import('./widok-samodzielny.mjs')
   root.replaceChildren()
+  root.dataset.ekran='Generator planu'
   przycisk(root,'Wróć do tygodnia',pokaz)
-  el(root,'h1','Generator planu')
-  el(root,'p','Pobierz własny plan do konsultacji. Plan w kalendarzu pozostanie bez zmian.')
-  const r=el(root,'div','','wiersz')
-  const dystans=lista(r,'Dystans',[['5k','5 km'],['10k','10 km'],['half','Półmaraton'],['marathon','Maraton']])
-  const dni=lista(r,'Treningi w tygodniu',[3,4,5,6].map(n=>[n,n]))
-  function pole(n,typ,opcje={}){
-    return Object.assign(el(el(r,'label',n),'input'),{type:typ,required:true,...opcje})
-  }
-  const data=pole('Data zawodów','date')
-  const tempo=pole('Obecne tempo na 10 km (min:ss/km)','text',{pattern:'[0-9]{1,2}:[0-5][0-9]',placeholder:'5:00'})
-  const km=pole('Obecna objętość (km/tydzień)','number',{min:0.1,max:500,step:'any'})
-  const cel=pole('Cel w sekundach (opcjonalny)','number',{required:false,min:1,max:86400})
-  const bol=bezBolu?null:lista(r,'Odczuwany ból',[['','Wybierz'],[0,'Brak'],[1,'Lekki'],[2,'Umiarkowany'],[3,'Silny']])
-  if(bol)bol.required=true
-  else prosbaOZgode(r,el,'bol')
-  const wynik=el(root,'section')
-  let wersja=0
-  r.oninput=()=>{wersja++;wynik.replaceChildren()}
-  przycisk(r,'Ułóż plan',async()=>{
-    wynik.replaceChildren()
-    if(![data,tempo,km,cel,bol].every(p=>!p||p.reportValidity()))return 'Sprawdź dane planu.'
-    const [m,s]=tempo.value.split(':').map(Number)
-    if(m*60+s<120||m*60+s>1200)return 'Sprawdź tempo na 10 km.'
-    const v=++wersja
-    const plan=await api('generator',{dataStartu:data.value,dystans:dystans.value,dniWTygodniu:+dni.value,km:+km.value,tempo:m*60+s,cel:cel.value?+cel.value:null,bol:bol?+bol.value:null})
-    if(v!==wersja||!wynik.isConnected)return
-    if(!plan.ok){el(wynik,'p',plan.sciana.komunikat);return}
-    el(wynik,'p',plan.plan.ai_warnings)
-    el(wynik,'p',plan.plan.ai_summary)
-    const link=el(wynik,'a','Pobierz plan (JSON)')
-    link.download='BiegaMy-'+data.value+'.json'
-    link.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(plan,null,2))
-    for(const z of plan.meta.zalozenia)el(wynik,'p',z)
-    let tydzien
-    for(const w of plan.treningi){
-      if(tydzien!==w.week_number){
-        tydzien=w.week_number
-        el(wynik,'h2','Tydzień '+tydzien)
-      }
-      el(wynik,'strong',[w.date,w.workout_type,w.target_distance_km?w.target_distance_km+' km':'',w.target_pace].filter(Boolean).join(' · '))
-      el(wynik,'p',w.description??w.title??'')
-    }
-  })
+  await widokGeneratora({root,el,przycisk,lista,api},{start,beta,prosbaOZgode,naPlan:od=>sekcja('Plan i wykonanie',null,od)})
 }

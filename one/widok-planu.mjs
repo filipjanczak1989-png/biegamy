@@ -50,13 +50,13 @@ export function edytorJednostki(r,w,typy,{el,lista,przycisk}){
 }
 
 // Plan trenera i własny plan zawodnika w jednym tygodniu, z tym, co z niego zostało zrobione.
-export async function widokPlanu(cel,{root,el,przycisk,lista,api},otworzDziennik){
+export async function widokPlanu(cel,{root,el,przycisk,lista,api},otworzDziennik,odDnia=null){
   const zakres=cel?{cel}:{}
   el(root,'p',cel?'Plan i jego wykonanie. Własne treningi zawodnika widzisz od chwili, gdy ma Twoją zgodę na plan. Brak danych nie oznacza opuszczonego treningu.':
-    'Plan od trenera i Twoje własne treningi. Możesz je przesunąć, oznaczyć jako zrobione albo dopisać własny.')
+    'Plan od trenera i Twoje własne treningi. Możesz je przesunąć, skopiować, oznaczyć jako zrobione albo dopisać własny. Trener nie jest do tego potrzebny.')
   const belka=el(root,'div','','wiersz'),blad=el(root,'p'),spis=el(root,'div'),raport=el(root,'section','','zapis')
   blad.setAttribute('role','status')
-  let od=null,odswiezRaport
+  let od=odDnia,odswiezRaport
   const zmien=async(typ,q,co)=>{
     try{await api(typ,q)}catch(e){
       if(!['404','409'].includes(e.message))throw e
@@ -117,6 +117,15 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api},otworzDziennik
       return zmien('przesunTrening',{id:j.id,wersja:j.autor==='trener'?t.wersje.trener:t.wersje.wlasny,data:data.value},'Przesunięto na '+dzienPl(data.value)+'.')
     })
   }
+  // Kopia idzie zwykłym zapisem własnego treningu. Mobilność prowadzi trener, więc jej nie kopiujemy.
+  function kopiuj(blok,t,j){
+    if(j.typ==='Mobilność')return
+    const d=el(blok,'details','','reczny')
+    el(d,'summary',j.autor==='trener'?'Skopiuj do własnego planu':'Skopiuj na inny dzień')
+    const data=Object.assign(el(el(d,'label','Dzień kopii'),'input'),{type:'date',required:true,min:'2000-01-01',max:'2099-12-31',value:dodaj(j.data<t.dzis?t.dzis:j.data,7)})
+    const {typ,metry,minuty,opis,odcinki}=j
+    przycisk(d,'Skopiuj trening',()=>data.reportValidity()?zmien('wlasnyTrening',{id:null,wersja:t.wersje.wlasny,data:data.value,typ,metry,...(minuty===undefined?{}:{minuty}),...(opis?{opis}:{}),...(odcinki?{odcinki}:{})},'Skopiowano na '+dzienPl(data.value)+'.'):'Wybierz dzień.')
+  }
   function jednostka(dzien,t,j){
     const b=el(dzien,'div','','uwaga')
     b.dataset.jednostka=j.id
@@ -138,6 +147,7 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api},otworzDziennik
       if(!j.wykonanie)wykonaj(b,j)
     }
     if(!j.wykonanie&&!t.sam)przesun(b,t,j)
+    if(!t.sam)kopiuj(b,t,j)
     if(j.autor!=='zawodnik')return
     formularzWlasny(b,t,j)
     przycisk(b,'Usuń z planu',()=>zmien('decyzjaWlasna',{id:j.id,wersja:t.wersje.wlasny,decyzja:'odwołano'},'Usunięto własny trening z planu. Możesz go przywrócić pod tygodniem.'))
@@ -170,6 +180,8 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api},otworzDziennik
         el(r,'span',dzienPl(j.data)+' · '+opis(j)+' · usunięty z planu')
         przycisk(r,'Przywróć trening',()=>zmien('decyzjaWlasna',{id:j.id,wersja:t.wersje.wlasny,decyzja:'przywrócono'},'Przywrócono własny trening.'))
       }
+      const {kopieIplany}=await import('./widok-samodzielny.mjs')
+      await kopieIplany(spis,t,{el,przycisk,lista,api},async()=>{await pokaz();await odswiezRaport?.()})
     }
     if(otworzDziennik)przycisk(spis,'Otwórz dziennik treningów',otworzDziennik)
   }

@@ -80,7 +80,6 @@ Stan „brak danych” oznacza brak powiązanego zapisu. Nie zamieniamy go na �
 - Panel dla 52 osób z planem na 17 tygodni liczył się na maszynie prób ok. 270 ms. Większych zespołów nie mierzono.
 - Po etapie 3 panel liczy też formę każdej osoby. Przy 22 zawodnikach z 300 biegami trwa to ok. 0,9 s i przez ten czas serwer nikomu nie odpowiada. Na Betę do 20 osób wystarczy, ale przed większą grupą trzeba to skrócić, na przykład zapamiętać wynik do zmiany dziennika.
 - Osoba, która dała trenerowi zgodę na same treningi, bez planu, nie pojawia się w panelu wcale. Powinna być z opisem „brak zgody na plan”.
-- Zawodnik nie zapisze jeszcze planu z generatora we własnym kalendarzu.
 
 ## Etap 3: Forma i analiza
 
@@ -122,3 +121,26 @@ Stan „brak danych” oznacza brak powiązanego zapisu. Nie zamieniamy go na �
 - Źródło biblioteki nie podaje witamin ani minerałów. Pojawią się tylko z produktów, do których osoba wpisze je z etykiety.
 - Węglowodany w bibliotece obejmują błonnik, inaczej niż na etykietach w Unii Europejskiej. Ekran o tym mówi.
 - Nie ma marek, kodów kreskowych, zdjęć ani rozpoznawania posiłku. One nie mówi o niedoborach i nie wylicza celu za osobę.
+
+## Etap 5: Samodzielność zawodnika
+
+- `samodzielny.mjs` zapisuje plan z generatora i kopie tygodnia do własnego planu zawodnika (`plan_biegow`, `trener = konto`). Nowego kalendarza nie ma. Po zapisie każdy trening zmienia się tymi samymi poleceniami co dotąd: `wlasnyTrening`, `przesunTrening`, `decyzjaWlasna`. Kopia jednej jednostki to zwykły `wlasnyTrening`.
+- Podgląd i zapis liczą to samo. Zapis wymaga podpisu z podglądu i bieżącej wersji planu, a powtórzone kliknięcie rozpoznaje po kluczu. `plany_wlasne` pamięta zakres wersji, żeby całość dało się cofnąć.
+- Nie ruszamy dni minionych, treningów wykonanych i oznaczonych jako niewykonane, treningów zmienionych po zapisie ani planu trenera. „Pomiń zajęty dzień” omija też dni zajęte przez trenera.
+- `starty_zawodnika` to jedna lista startów osoby. Etap 7 dokłada do niej zapis i wynik, więc kolumny już są. Trener widzi start zapisany w okresie jego obecnej zgody na plan, tak jak własny trening zawodnika.
+- Przygotowania to zestawienie planu i dziennika z 12 tygodni przed startem, bez oceny gotowości. Tydzień, który nie nadszedł, nie ma zera. Przewidywany czas jest ten sam co w „Forma i analiza”.
+
+### Styki z innymi
+
+| Obszar | Co zmieniono | Dla kogo |
+|---|---|---|
+| Zgoda na odczucia | Pytanie o ból w `podgladPlanu` i `zapiszPlan` jest w `NIESIE`, jak w `generator`. Odpowiedzi nie zapisujemy | Klaudiusz II |
+| Mapa danych | Dwie nowe tabele: `plany_wlasne`, `starty_zawodnika`. Są w kopii danych i w usuwaniu konta | Klaudiusz II |
+| `warsztat.mjs` | Wydzielone `zGeneratora`, `skaluj`, `cofnijWersje`. Zachowanie warsztatu trenera bez zmian | Klaudiusz I |
+| `migracja/powrot.mjs` | Własny plan wraca jak dotąd. Raport podaje liczbę startów, które są tylko w One | Klaudiusz I |
+
+### Ograniczenia
+
+- Generator nie zna historii ani zdrowia osoby. Dane z dziennika podpowiada dopiero po kliknięciu.
+- Osoba, która jest swoim trenerem, planuje w roli trenera, bo jej plan jest w kalendarzu trenera.
+- Dystanse generatora: 5 km, 10 km, półmaraton, maraton.

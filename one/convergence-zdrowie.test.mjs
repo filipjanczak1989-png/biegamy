@@ -50,12 +50,13 @@ async function osoby(t,{bezDokumentow=false}={}){
 // Wszystko, co One zapisuje w trzech rodzajach danych o zdrowiu, oraz to, co wygląda podobnie, a zgody nie wymaga.
 const ZAPISY={
   odczucia:[['ocenaBiegu',{plan:1,nr:13,wersja:0,feel:'good',comment:'TAJNA-NOTATKA',dlaTrenera:true}],['ocenaBiegu',{plan:1,nr:13,wersja:0,feel:null,comment:'TAJNA-NOTATKA',dlaTrenera:false}],
-    ['ocenaSerii',{nr:1,wersja:0,feel:'bad',comment:'TAJNA-SERIA',dlaTrenera:false}],...[0,1,3].map(bol=>['generator',{dystans:'10k',dataStartu:'2027-03-21',dniWTygodniu:4,km:30,tempo:300,cel:null,bol}])],
+    ['ocenaSerii',{nr:1,wersja:0,feel:'bad',comment:'TAJNA-SERIA',dlaTrenera:false}],...[0,1,3].map(bol=>['generator',{dystans:'10k',dataStartu:'2027-03-21',dniWTygodniu:4,km:30,tempo:300,cel:null,bol}]),['podgladPlanu',{dystans:'10k',dataStartu:'2027-03-21',dniWTygodniu:4,km:30,tempo:300,cel:null,bol:2,kolizje:'dodaj'}],
+    ['zapiszPlan',{dystans:'10k',dataStartu:'2027-03-21',dniWTygodniu:4,km:30,tempo:300,cel:null,bol:2,kolizje:'dodaj',klucz:klucz(7),wersja:0,podpis:'x'}]],
   zywienie:[['posilek',{data:DZIS,pora:1,kcal:1234,klucz:klucz(1)}],['porcja',{data:DZIS,pora:1,klucz:klucz(2),gramy:200,kcal:100,bialko:10,tluszcz:5,wegle:20}],
     ['kuchnia',{title:'TAJNY-PRODUKT',kcal:100,bialko:10,tluszcz:5,wegle:20,data:DZIS,wersja:0}],['kuchnia',{celKcal:2000,data:DZIS,wersja:0}],['wpisPosilku',{data:DZIS,klucz:klucz(4),wersja:null,pora:1,nazwa:'TAJNY-POSILEK',kcal:500,etykieta:null,mikro:null}]]
 }
 const BEZ_ZGODY=[['kuchnia',{}],['dzien',{}],['posilkiDnia',{data:DZIS}],['tydzienPosilkow',{data:DZIS}],['generator',{dystans:'10k',dataStartu:'2027-03-21',dniWTygodniu:4,km:30,tempo:300,cel:null,bol:null}],
-  ['pomiary',{plan:1}],['historiaSerii',{}],['rejestrFit',{}],['porownaj',{}]]
+  ['podgladPlanu',{dystans:'10k',dataStartu:'2027-03-21',dniWTygodniu:4,km:30,tempo:300,cel:null,bol:null,kolizje:'dodaj'}],['pomiary',{plan:1}],['historiaSerii',{}],['rejestrFit',{}],['porownaj',{}]]
 
 test('bez zgody One nie przyjmuje danych o zdrowiu, a reszta działa: plik zapisuje się bez tętna, bieg można pokazać trenerowi bez oceny',async t=>{
   const x=await osoby(t),{s}=x,ania=await x.wejdz('ania')
@@ -353,7 +354,7 @@ test('tekst zgód: trzy rozdziały o stałych nazwach, zdanie zgody w pierwszej 
 })
 
 // Nowe polecenie One nie może wejść bez odpowiedzi na pytanie, czy przekazuje dane o zdrowiu. Ta lista to ta odpowiedź.
-const NIE_NIESIE=`zywienie usunPosilek analiza raportOkresu zapiszRekord regeneracja usunRegeneracje warsztat nowySzkic nazwijSzkic usunSzkic jednostkaSzkicu tydzienSzkicu wstawSzablon generujSzkic szkicZPlanu podgladWdrozenia wdrozPlan wdrozenia cofnijWdrozenie panelTrenera ustawGrupe notatkiTrenera zapiszNotatke usunNotatke blokiPlanu zapiszBlok usunBlok tydzienPlanu wlasnyTrening decyzjaWlasna przesunTrening wykonanieTreningu raportTreningow zapiszAktywnosc przyjmijZZegarka wycofajAktywnosc rodzajBiegu prawoImportu treningi odpowiedzTreningu odczytTreningu kontekst obserwuj wejscie wyjdz zmien demo czyKod wyzwania genesis zdarzenia zegarek dawne wygaszanie heritage glos historiaBiegow odczytBiegow decyzjaBiegu grupaBiegow kopiujBiegi
+const NIE_NIESIE=`mojePlany kopiujTydzien cofnijPlan mojeStarty zapiszStart usunStart zywienie usunPosilek analiza raportOkresu zapiszRekord regeneracja usunRegeneracje warsztat nowySzkic nazwijSzkic usunSzkic jednostkaSzkicu tydzienSzkicu wstawSzablon generujSzkic szkicZPlanu podgladWdrozenia wdrozPlan wdrozenia cofnijWdrozenie panelTrenera ustawGrupe notatkiTrenera zapiszNotatke usunNotatke blokiPlanu zapiszBlok usunBlok tydzienPlanu wlasnyTrening decyzjaWlasna przesunTrening wykonanieTreningu raportTreningow zapiszAktywnosc przyjmijZZegarka wycofajAktywnosc rodzajBiegu prawoImportu treningi odpowiedzTreningu odczytTreningu kontekst obserwuj wejscie wyjdz zmien demo czyKod wyzwania genesis zdarzenia zegarek dawne wygaszanie heritage glos historiaBiegow odczytBiegow decyzjaBiegu grupaBiegow kopiujBiegi
   cofnijKopie zapiszGpx zapiszReczny podgladFit rozstrzygnijFit rejestrFit importFit sygnaly otworzUwage pomiar pomiary uwagaBiegu zlecBieg historiaSerii sezon komentuj zapisSerii ocenSerie koryguj medale symuluj odcinek
   treningWizyty dzien etykietaPorcji tydzienPosilkow posilkiDnia probaAkcji zamknijProbe skrzynka wiadomosc powiadomienia przeczytano publikacja wycofaj tablica wpisyGrupy reakcja wsparcie konta podgladKorekty
   celTygodnia importuj rozstrzygnij czekaj nieCzekaj zapiszMnie wypiszMnie mojeWizyty historiaGry wynikGry seria krok wlasne zgoda gra porownaj`.trim().split(/\s+/)

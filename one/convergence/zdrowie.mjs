@@ -10,6 +10,8 @@ export const NIESIE=Object.freeze({
   ocenaTreningu:q=>q?.feel===null&&q.comment===''?null:'odczucia',
   ocenaSerii:()=>'odczucia',
   generator:q=>q?.bol===null?null:'odczucia',
+  podgladPlanu:q=>q?.bol===null?null:'odczucia',
+  zapiszPlan:q=>q?.bol===null?null:'odczucia',
   posilek:()=>'zywienie',
   porcja:()=>'zywienie',
   wpisPosilku:()=>'zywienie',
