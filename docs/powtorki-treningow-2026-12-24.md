@@ -90,7 +90,7 @@ Do poprawki cofnięcie oddawało dwa wiersze dziennika, a resztę zostawiało pr
   Cofnięcie zaraz po połączeniu oddaje dziewięć tabel co do wiersza, z numerami i datami.
 - **Dostawy w tej samej chwili**: webhook i synchronizacja naraz, wszystkie przeploty poleceń (notatka K2). Zły wynik w 0 z 5976.
 - **Karta w Chrome** na prawdziwym `zawodnik.html`, z atrapą serwera i prawdziwymi funkcjami migracji, w nowym i starym Dziś. Bez migracji się nie pokazuje.
-- 113 celowych uszkodzeń kodu, każde wykryte przez testy. Pytanie na bazie z 90 000 treningów trwa do 60 ms, a z indeksem, który baza ma w migracjach, kilka.
+- 172 celowe uszkodzenia kodu, każde wykryte przez testy. Pytanie na bazie z 90 000 treningów trwa do 60 ms, a z indeksem, który baza ma w migracjach, kilka.
 
 Wszystko na Linuksie i danych zmyślonych. Telefonu, Safari i produkcji nikt nie sprawdzał.
 
@@ -106,8 +106,8 @@ supabase functions deploy intervals-webhook --project-ref afqojgkaveykxbltxzwm -
 supabase functions deploy intervals-sync --project-ref afqojgkaveykxbltxzwm --use-api
 ```
 
-Pierwszy i trzeci krok działają w transakcji, która zawsze się wycofuje. Kolejność reszty jest dowolna: bez migracji karta się nie pokazuje, a funkcje jej nie potrzebują.
+Pierwszy i trzeci krok działają w transakcji, która zawsze się wycofuje. Czerwony wynik podaje numer asercji, bez treści z bazy. Kolejność reszty jest dowolna: bez migracji karta się nie pokazuje, a funkcje jej nie potrzebują.
 
 Wycofanie: `supabase/migrations/20261285_WYCOFANIE_powtorki_treningow.sql` wyłącza pytania. Gdy są kopie do cofnięcia, zostawia je razem
 z zadaniem, które usunie je po 14 dniach; drugie uruchomienie po tym czasie usuwa resztę. Funkcje wracają tymi samymi dwiema komendami
-z katalogu z wcześniejszą wersją: `git worktree add ../biegamy-przed-powtorkami 32c98ec3` (z poprawką K2) albo `81b6d790` (bez niej). Połączonych treningów to nie rozdziela.
+z katalogu z wcześniejszą wersją: `git worktree add ../biegamy-przed-powtorkami 5a84dc9b` (z poprawką K2) albo `81b6d790` (bez niej). Połączonych treningów to nie rozdziela.

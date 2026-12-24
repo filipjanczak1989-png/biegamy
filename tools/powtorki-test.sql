@@ -44,9 +44,9 @@ begin
   j := public.powtorki_moje();
   p := jsonb_path_query_first(j -> 'pytania', '$[*] ? (@.id == $id)', jsonb_build_object('id', z));
   if p is null then raise exception 'FAIL 1a: nie ma pytania'; end if;
-  if p #>> '{wpisy,0,id}' is distinct from a::text or p #>> '{wpisy,1,id}' is distinct from b::text or jsonb_array_length(p -> 'wpisy') <> 2 then raise exception 'FAIL 1b: wpisy %', p; end if;
+  if p #>> '{wpisy,0,id}' is distinct from a::text or p #>> '{wpisy,1,id}' is distinct from b::text or jsonb_array_length(p -> 'wpisy') <> 2 then raise exception 'FAIL 1b: inne wpisy w pytaniu, liczba %', jsonb_array_length(p -> 'wpisy'); end if;
   if (p ->> 'km')::numeric is distinct from 77.72 or p ->> 'czas' is distinct from '7:31:00' or (p ->> 'bieg')::boolean is distinct from true or (p ->> 'start')::timestamptz is distinct from d0 + interval '4 hours'
-     or p #>> '{wpisy,0,opis}' is distinct from 'próba' or (p #>> '{wpisy,1,zapisany}')::timestamptz is distinct from d0 + interval '20 hours' then raise exception 'FAIL 1c: treść %', p; end if;
+     or p #>> '{wpisy,0,opis}' is distinct from 'próba' or (p #>> '{wpisy,1,zapisany}')::timestamptz is distinct from d0 + interval '20 hours' then raise exception 'FAIL 1c: treść pytania'; end if;
   begin perform 1 from public.powtorki_decyzje; raise exception 'FAIL 1d: tabela widoczna'; exception when insufficient_privilege then null; end;
   begin update public.powtorki_ustawienia set od = now(); raise exception 'FAIL 1e: data startu do zmiany z przeglądarki'; exception when insufficient_privilege then null; end;
   begin perform 1 from public.powtorki__pary(k1); raise exception 'FAIL 1f: funkcja pomocnicza dostępna'; exception when insufficient_privilege then null; end;
@@ -79,7 +79,7 @@ begin
   j := public.powtorki_moje();
   p := jsonb_path_query_first(j -> 'cofnij', '$[*] ? (@.id == $id)', jsonb_build_object('id', z));
   if jsonb_path_exists(j -> 'pytania', '$[*] ? (@.id == $id)', jsonb_build_object('id', z)) or p ->> 'decyzja' is distinct from 'ten_sam' or (p ->> 'km')::numeric is distinct from 77.72
-     or (p ->> 'start')::timestamptz is distinct from d0 + interval '4 hours' then raise exception 'FAIL 3c: %', j; end if;
+     or (p ->> 'start')::timestamptz is distinct from d0 + interval '4 hours' then raise exception 'FAIL 3c: odpowiedź do cofnięcia'; end if;
   perform set_config('request.jwt.claims', json_build_object('sub', u2, 'role', 'authenticated')::text, true);
   if jsonb_path_exists(public.powtorki_moje(), '$.**.id ? (@ == $id)', jsonb_build_object('id', z)) or public.powtorka_odpowiedz(z, a) is distinct from 'nieaktualne'
      or public.powtorka_cofnij(z) is distinct from 'nieaktualne' then raise exception 'FAIL 3i: drugie konto widzi albo cofa cudzą odpowiedź'; end if;
@@ -94,7 +94,7 @@ begin
   foreach f in array array['heart_rate', 'pace', 'elevation_gain', 'external_id', 'external_source', 'icu_urzadzenie'] loop
     if a1 -> f is distinct from z0 -> f then raise exception 'FAIL 3f: brak danych z zegarka %', f; end if;
   end loop;
-  if a1 ->> 'comment' is distinct from E'próba\nnogi lekkie' then raise exception 'FAIL 3g: notatka %', a1 ->> 'comment'; end if;
+  if a1 ->> 'comment' is distinct from E'próba\nnogi lekkie' then raise exception 'FAIL 3g: notatka'; end if;
   if not exists (select 1 from public.trasy t where t.log_id = a) or (select count(*) from public.log_comments q where q.log_id = a) is distinct from 1::bigint
      or (select count(*) from public.log_reactions q where q.log_id = a) is distinct from 2::bigint or not exists (select 1 from public.spolecznosc_brawa q where q.klucz = 't:' || a::text) then
     raise exception 'FAIL 3h: trasa, komentarz, reakcja albo brawo'; end if;
@@ -137,7 +137,7 @@ begin
   j := public.powtorki_moje();
   if jsonb_path_exists(j -> 'pytania', '$[*] ? (@.id == $id)', jsonb_build_object('id', z))
      or jsonb_path_query_first(j -> 'cofnij', '$[*] ? (@.id == $id)', jsonb_build_object('id', z)) ->> 'decyzja' is distinct from 'osobny'
-     or (select count(*) from public.training_logs l where l.id in (a, b, z)) <> 3 then raise exception 'FAIL 6b: %', j; end if;
+     or (select count(*) from public.training_logs l where l.id in (a, b, z)) <> 3 then raise exception 'FAIL 6b: odpowiedź do cofnięcia albo liczba treningów'; end if;
   if public.powtorka_cofnij(z) is distinct from 'cofniety' or not jsonb_path_exists(public.powtorki_moje() -> 'pytania', '$[*] ? (@.id == $id)', jsonb_build_object('id', z)) then
     raise exception 'FAIL 6c'; end if;
   execute 'reset role';

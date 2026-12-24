@@ -4,6 +4,8 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs'), os = require('node:os'), path = require('node:path');
+const { spawnSync } = require('node:child_process');
 const { jest, KORZEN, MIG, WYC, TEST_SQL, TEST_SH, kod, bezTx, konto, user, jako, wiersz, zegarek, blad, nowaBaza, odWczoraj } = require('./_powtorki-baza.js');
 
 test('(1) pliki: transakcja, komenda dla Filipa, pola z zegarka te same co w imporcie, żadnego usuwania poza wierszem wskazanym przez zawodnika', async () => {
@@ -190,4 +192,23 @@ test('(6) 300 losowych dni od importu do odpowiedzi: nadmiar zawsze ma pytanie, 
     }
     assert.ok(licz.nadmiar > 30 && licz.pytania > 40 && licz.osobne > 0 && obce.length < 15, JSON.stringify({ ...licz, obce: obce.length }));
   } finally { pg.zamknij(); }
+});
+
+test('(8) czerwony wynik testu bazy nie pokazuje danych zawodników', { skip: process.platform === 'win32' && 'skrypt powłoki' }, () => {
+  // Czerwony wynik mówi, która asercja padła, a nie co było w bazie: ani w treści asercji, ani w surowej odpowiedzi.
+  assert.deepStrictEqual([...TEST_SQL.matchAll(/raise exception '(FAIL [^']*%[^']*)', (.*?);/g)].map((m) => [m[1].slice(0, 7), m[2]]), [['FAIL 1b', "jsonb_array_length(p -> 'wpisy')"], ['FAIL 3e', 'f'], ['FAIL 3f', 'f']]);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'powtorki-sh-')), sekret = 'TAJNE bolało kolano 7f2c';
+  try {
+    const zOdpowiedzia = (tresc) => {
+      fs.writeFileSync(path.join(dir, 'supabase'), '#!/bin/sh\ncat <<\'KONIEC\'\n' + tresc + '\nKONIEC\nexit 1\n', { mode: 0o755 });
+      const r = spawnSync('bash', [path.join(KORZEN, 'tools/powtorki-test.sh')], { encoding: 'utf8', env: { ...process.env, PATH: dir + ':' + process.env.PATH } });
+      return [r.status, r.stdout + r.stderr];
+    };
+    const [k1, padla] = zOdpowiedzia('{"message":"ERROR: P0001: FAIL 3c: odpowiedź do cofnięcia","detail":"' + sekret + '"}\n' + sekret);
+    assert.strictEqual(k1, 1); assert.match(padla, /FAIL 3c: odpowiedź do cofnięcia/); assert.ok(!padla.includes('TAJNE'), padla);
+    const [k2, nieznana] = zOdpowiedzia('połączenie zerwane: ' + sekret);
+    assert.strictEqual(k2, 1); assert.match(nieznana, /^Baza nie podała wyniku testu \(\d+ znaków odpowiedzi\)/); assert.ok(!nieznana.includes('TAJNE'), nieznana);
+    const [k3, dobra] = zOdpowiedzia('{"message":"ERROR: P0001: TESTY POWTOREK ZIELONE: 55 asercji (transakcja wycofana)"}');
+    assert.strictEqual(k3, 0); assert.match(dobra, /TESTY POWTOREK ZIELONE: 55/);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

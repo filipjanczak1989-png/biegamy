@@ -16,7 +16,7 @@ bez_tx() { tr -d '\r' < "$1" | sed -e '/^begin;$/d' -e '/^commit;$/d'; }
   echo 'rollback;'; } > "$TMP"
 OUT="$(supabase db query --linked --workdir "${BM_SB_WORKDIR:-$HOME/.cache/sb-audit}" -o json -f "$TMP" 2>&1 || true)"
 WYNIK="$(grep -o 'TESTY POWTOREK ZIELONE[^"\\]*\|FAIL[^"\\]*\|ERROR:[^"\\]*' <<< "$OUT" || true)"
-sed -n '1,3p' <<< "$WYNIK"
+[ -z "$WYNIK" ] || sed -n '1,3p' <<< "$WYNIK"
 case "$OUT" in *"TESTY POWTOREK ZIELONE"*) exit 0 ;; esac
-tail -5 <<< "$OUT"
+[ -n "$WYNIK" ] || echo "Baza nie podała wyniku testu (${#OUT} znaków odpowiedzi). Treści nie pokazujemy, bo mogą w niej być dane zawodników."
 exit 1
