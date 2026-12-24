@@ -48,6 +48,11 @@ export const MAPA={
         wiersz:(r,m)=>({...bez(r,'org','konto','trener','znacznik'),zawodnik:m(r.konto,'zawodnik'),trener:m(r.trener,'trener')})}},
     sygnaly_biegu:{kolumny:'nr,org,konto,trener,plan,odpowiedz,okres,ocena,czas,odczyt',usun:'konto=:k OR trener=:k',
       kopia:{etykieta:'Powiadomienia o ocenach biegów',gdzie:'konto=:k OR trener=:k',wiersz:(r,m)=>({plan:r.plan,ocena:r.ocena,czas:r.czas,odczyt:r.odczyt,zawodnik:m(r.konto,'zawodnik'),trener:m(r.trener,'trener')})}},
+    odczucia_treningu:{kolumny:'org,konto,dostawca,wpis,wersja,feel,comment,dla,czas',usun:'konto=:k',zostaje:{dla:PLAN},
+      kopia:zwykla('Odczucia i notatki pod treningami','konto=:k',{pomin:['dla']})},
+    odpowiedzi_treningu:{kolumny:'nr,org,konto,dostawca,wpis,wersja,trener,tekst,czas,odczyt',usun:'konto=:k',zostaje:{trener:PLAN},
+      kopia:{etykieta:'Odpowiedzi trenera pod treningami (otrzymane i napisane)',gdzie:'konto=:k OR trener=:k',
+        wiersz:(r,m)=>({...bez(r,'org','konto','trener','odczyt'),zawodnik:m(r.konto,'zawodnik'),trener:m(r.trener,'trener')})}},
     partie_fit:{kolumny:'org,konto,trener,plan,pierwszy,start,dane',usun:'konto=:k',zostaje:{trener:PLAN},kopia:zwykla('Pliki FIT przypisane do planu','konto=:k',{trener:['trener'],json:['dane']})},
     przyjete_importy:{kolumny:'nr,org,konto,dostawca,id,wersja,zapis',usun:'konto=:k',kopia:zwykla('Przyjęte importy','konto=:k',{json:['zapis']})},
     decyzje_fit:{kolumny:'org,konto,klucz,podpis,wynik',usun:'konto=:k',kopia:zwykla('Decyzje o importach','konto=:k',{pomin:['podpis'],json:['wynik']})},
@@ -158,6 +163,9 @@ export const DANE_O_ZDROWIU={
     // Wiersz zostaje bez oceny i notatki, bo niesie też decyzję o pokazaniu okrążeń trenerowi. Bez niego wróciłaby starsza decyzja.
     {tabela:'oceny_biegu',gdzie:"konto=:k AND (feel<>'' OR comment<>'')",popraw:()=>({feel:'',comment:''})},
     {tabela:'oceny_serii',gdzie:'konto=:k'},
+    // Tu odpowiada się wyłącznie na odczucia, więc odpowiedź znika razem z nimi.
+    {tabela:'odpowiedzi_treningu',gdzie:'konto=:k'},
+    {tabela:'odczucia_treningu',gdzie:'konto=:k'},
     // Przejście nie przenosi notatek po treningach. Ma je tylko baza wczytana wcześniejszym wydaniem, zanim One pytał o zgodę.
     {tabela:'dawne',gdzie:"konto=:k AND rodzaj='trening' AND coalesce(json_extract(dane,'$.komentarz'),json_extract(dane,'$.trener')) IS NOT NULL",popraw:bezNotatki}]},
   zywienie:{klub:[{tabela:'zdarzenia',gdzie:"konto=:k AND rodzaj IN ('posilek','porcja','etykieta')"},{tabela:'prywatna_kuchnia',gdzie:'konto=:k'}]}

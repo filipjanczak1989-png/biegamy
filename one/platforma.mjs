@@ -1004,6 +1004,11 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     if(!a.zgoda||!p.moduly.includes('coach')||!ma(a.id,'zawodnik')||!ma(a.trener,'trener'))return null
     return a.trener
   }
+  // Czy trener tej osoby może dziś czytać jej treningi. Sama zgoda na plan nie wystarcza, więc ekran nie obiecuje, że trener coś zobaczy.
+  function trenerCzytaTreningi(id,konto){
+    const trener=rozmowa(id,konto)
+    return !!trener&&(!zewnetrzna||zgodyTrenera?.({org:sesje.get(id).org,konto:trener},konto)?.treningi===true)
+  }
   // Zakres odczytu jest ustalany wyłącznie w usłudze, nigdy z treści żądania.
   function odbiorcaOceny(id,konto){
     const trener=rozmowa(id,konto)
@@ -1168,5 +1173,5 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     if(i>=0)konta.splice(i,1)
     poKoncie.delete(konto)
   }
-  return {podlaczPlan(f){siatka=f},zakresyRaportu,przedluz,zapomnij,przyjmij,wynikiPojedynku,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,celeTygodni,rozmowa}
+  return {podlaczPlan(f){siatka=f},trenerCzytaTreningi,zakresyRaportu,przedluz,zapomnij,przyjmij,wynikiPojedynku,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,celeTygodni,rozmowa}
 }

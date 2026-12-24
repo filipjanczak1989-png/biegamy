@@ -7,6 +7,7 @@ import {bezTetna} from '../lapy.mjs'
 // odczyt kuchni i generator bez pytania o ból niczego o zdrowiu nie mówią. Własne zapisane dane osoba czyta, pobiera i usuwa zawsze.
 export const NIESIE=Object.freeze({
   ocenaBiegu:q=>q?.feel===null&&q.comment===''?null:'odczucia',
+  ocenaTreningu:q=>q?.feel===null&&q.comment===''?null:'odczucia',
   ocenaSerii:()=>'odczucia',
   generator:q=>q?.bol===null?null:'odczucia',
   posilek:()=>'zywienie',

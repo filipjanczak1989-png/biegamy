@@ -2,6 +2,7 @@ import generator from '../js/generator-planu.js'
 import {odcinek} from './odcinek.mjs'
 import {bramka} from './bramka-fit.mjs'
 import {terminy} from './terminy.mjs'
+import {rozmowaTreningu} from './rozmowa-treningu.mjs'
 import {kuchnia,dniPosilkow,bilansPosilkow,dataPosilkow,posilki,sprawdzPosilek,przelicz} from './posilki.mjs'
 import {dziennikMedali} from './los-medalu.mjs'
 import {rozlicz} from './akcje.mjs'
@@ -137,6 +138,7 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona}={}){
     db.exec('CREATE TABLE IF NOT EXISTS prywatna_kuchnia(org TEXT,konto TEXT,dane TEXT NOT NULL,PRIMARY KEY(org,konto)) STRICT')
     const podcast=odcinek(db)
     const kalendarz=terminy(db,(...args)=>importy.wycofaj(...args),(...args)=>importy.wlasny(...args))
+    const dziennikRozmow=rozmowaTreningu(db,kalendarz)
     const importy=bramka(db,kalendarz,{dopuszczona})
     function wykonaj(p,s,typ,q){
       if(typ==='odcinek')return podcast(p,s,q)
@@ -224,6 +226,8 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona}={}){
         if(!trener){
           const liczba=kalendarz.sygnaly(p,s)
           if(liczba)info.odpowiedzi=liczba
+          const podTreningami=dziennikRozmow.noweOdpowiedzi(p,s)
+          if(podTreningami)info.podTreningami=podTreningami
           const zmiany=kalendarz.powiadomienie(p,s)
           if(zmiany?.nieprzeczytane)info.biegi=zmiany
         }
@@ -421,6 +425,6 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona}={}){
         return {zapisano:true,powtorzenie:!wynik.changes}
       }
     }
-    return {zegarek:zegarek&&(host=>zegarek({db,importy,...host})),dawne:host=>dawne({db,importy,...host}),importy,wyniki,wykonaj,medale,koryguj,korekty,terminy:kalendarz,sesje:historiaSerii(db,wpis,medal),zamknij:()=>db.close()}
+    return {zegarek:zegarek&&(host=>zegarek({db,importy,...host})),dawne:host=>dawne({db,importy,...host}),importy,wyniki,wykonaj,medale,koryguj,korekty,terminy:kalendarz,rozmowy:dziennikRozmow,sesje:historiaSerii(db,wpis,medal),zamknij:()=>db.close()}
   }catch(e){db.close();throw e}
 }

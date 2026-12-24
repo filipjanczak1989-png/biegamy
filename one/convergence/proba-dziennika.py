@@ -82,6 +82,57 @@ def jeden_plan(tr, a):
     expect(a.locator('.prowadzenie')).to_be_visible()
     klik(a, 'Wróć do tygodnia')
 
+def tydzien(p, nazwa):
+    p.reload()
+    p.locator('.konta button').filter(has_text=nazwa).click()
+    gotowe(p)
+
+def rozmowa_pod_treningiem(tr, a):
+    # Bieg wpisany z ręki: bez planu, bez pliku i bez odcinków.
+    tydzien(a, 'Zawodnik 02')
+    a.get_by_text('Dodaj bieg ręcznie', exact=True).click()
+    a.get_by_label('Data biegu').fill((dzis - timedelta(days=1)).isoformat())
+    a.get_by_label('Start biegu').fill('07:30')
+    a.get_by_label('Dystans biegu (km)').fill('8.4')
+    a.get_by_label('Czas (minuty)').fill('44')
+    klik(a, 'Sprawdź bieg')
+    klik(a, 'Zapisz bieg ręczny')
+    klik(a, 'Dziennik treningów')
+    k = a.locator('[data-trening]')
+    expect(k).to_have_count(1)
+    expect(k).to_contain_text('8,4 km · 44:00 · wpis ręczny')
+    k.get_by_text('Jak poszło?', exact=True).click()
+    k.get_by_label('Samopoczucie').select_option(label='Ciężko')
+    k.get_by_label('Notatka po treningu (opcjonalna)').fill('Upał, <b>ostatnie dwa km</b> marszem')
+    klik(a, 'Zapisz ocenę')
+    expect(k).to_contain_text('Ten wpis widzisz tylko Ty.')
+    tydzien(tr, 'Studio • trzy role')
+    klik(tr, 'Zawodnik 02')
+    klik(tr, 'Dziennik treningów')
+    expect(tr.locator('[data-trening]')).to_contain_text('Zawodnik nie pokazał Ci odczuć')
+    expect(tr.locator('main')).not_to_contain_text('marszem')
+    k.get_by_text('Zmień wpis', exact=True).click()
+    k.get_by_label('Pokaż ocenę i notatkę trenerowi').check()
+    klik(a, 'Zapisz zmianę')
+    expect(k).to_contain_text('Trener widzi ten wpis.')
+    klik(tr, 'Odśwież widok')
+    t = tr.locator('[data-trening]')
+    expect(t).to_contain_text('<b>ostatnie dwa km</b> marszem')
+    expect(tr.locator('main')).to_contain_text('Czekają na Twoją odpowiedź · 1')
+    t.get_by_label('Odpowiedz zawodnikowi').fill('W upale skracaj. Jutro spokojnie.')
+    foto(tr, 'rozmowa-trener')
+    klik(tr, 'Wyślij odpowiedź')
+    expect(t).to_contain_text('Twoja odpowiedź · ')
+    expect(t.get_by_role('button', name='Wyślij odpowiedź')).to_have_count(0)
+    tydzien(a, 'Zawodnik 02')
+    klik(a, 'Mój dzień')
+    klik(a, 'Odpowiedź trenera pod treningiem · 1')
+    expect(k).to_contain_text('W upale skracaj. Jutro spokojnie.')
+    foto(a, 'rozmowa-zawodnik')
+    klik(a, 'Przeczytane')
+    expect(k.get_by_role('button', name='Przeczytane')).to_have_count(0)
+    expect(k).to_contain_text('Odpowiedź trenera · ')
+
 with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta'], cwd=Path(__file__).parent, stdin=PIPE, stdout=PIPE, text=True) as server:
     try:
         url = server.stdout.readline().strip()
@@ -94,7 +145,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta'], cwd=Path(__f
             try:
                 dzis = date.fromisoformat(tr.evaluate("new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw'}).format(new Date())"))
                 start = dzis - timedelta(days=dzis.weekday())
-                for etap in (jeden_plan,):
+                for etap in (jeden_plan, rozmowa_pod_treningiem):
                     etap(tr, a)
                     assert not bledy, bledy
                     print('OK ·', etap.__name__.replace('_', ' '))

@@ -421,7 +421,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   }
   // Na tych ekranach One pyta o tętno, samopoczucie, ból albo posiłki. Decyzje jadą razem z danymi, żeby formularz wiedział, o co wolno zapytać.
   // Rozstrzyga i tak bramka powyżej.
-  const Z_PYTANIEM=new Set(['kontekst','pomiary','historiaSerii','dzien'])
+  const Z_PYTANIEM=new Set(['kontekst','pomiary','historiaSerii','dzien','treningi'])
   function dolacz(p,id,typ,w){
     if(!zdrowie.wlaczone||!Z_PYTANIEM.has(typ))return w
     const k=p.kontekst(id)
@@ -430,7 +430,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   // Port importu FIT z drugim zamkiem po stronie Genesis. trybFit: na jakich danych musi być wydane dopuszczenie organizacji.
   const importFit=(p,port)=>portImportu(g,{sesja:id=>p.genesis.sprawdz(id),port,tryb:trybFit})
   // beta: nazwa środowiska z prawdziwym logowaniem. Tam nie ma próbnych biegów, a ekrany nie mówią o danych testowych.
-  return {zakresyTrenera:(s,cel)=>({plan:ma(s,cel,'plan'),tetno:ma(s,cel,'tetno'),odczucia:zdrowie.wazna(cel,'odczucia')}),dane,oslona,polecenie,wejscie,brama,dolacz,importFit,demo,wygaszanie,beta,aplikacja:aplikacja(beta,dokumenty),
+  return {zakresyTrenera:(s,cel)=>({plan:ma(s,cel,'plan'),treningi:ma(s,cel,'treningi'),tetno:ma(s,cel,'tetno'),odczucia:zdrowie.wazna(cel,'odczucia')}),dane,oslona,polecenie,wejscie,brama,dolacz,importFit,demo,wygaszanie,beta,aplikacja:aplikacja(beta,dokumenty),
     // Pytanie do wydawcy, jeśli tak sprawdza się dowód. Sieć tylko tutaj, reszta wejścia jest synchroniczna.
     przedWejsciem:async q=>{if(typeof q?.dowod==='string'&&zwykly(q,polaWejscia))await uwierzytelnienie?.przygotuj(q)},
     // Strona logowania łączy się wprost z dostawcą. Tylko te adresy dopuszcza jej polityka bezpieczeństwa.

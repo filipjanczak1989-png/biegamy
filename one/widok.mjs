@@ -24,6 +24,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     const {wspolny}=await import('./heritage/wspolny.mjs')
     return wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed,dni,odznaki})
   }
+  if(typ==='Dziennik treningów')return (await import('./widok-treningow.mjs')).widokTreningow(cel,{root,el,przycisk,lista,api})
   if(typ==='Moje wizyty'){
     const {wpisy,wejscia,terminy}=await api('mojeWizyty',{grafik:true})
     el(root,'p','Pozostałe wejścia na karnecie · '+wejscia,'uwaga')
@@ -1076,7 +1077,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     el(prawa,'p',d.wyzwanie.opis+' · Podgląd bez naliczania.')
     przycisk(prawa,'Miasto Dobra',()=>otworz('Miasto Dobra'))
     const r=el(lewa,'div','','wiersz')
-    for(const temat of ['Historia','Odznaki','Społeczność'])przycisk(r,temat,()=>otworz(temat))
+    for(const temat of [...(rozszerzony?['Dziennik treningów']:[]),'Historia','Odznaki','Społeczność'])przycisk(r,temat,()=>otworz(temat))
     if(d.tydzien.zgoda){
       let info
       try{info=await api('powiadomienia')}
@@ -1087,6 +1088,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       if(info?.dostepne){
         przycisk(r,'Wiadomości',()=>otworz('Wiadomości'))
         if(info.odpowiedzi)el(lewa,'p','Nowe odpowiedzi trenera · '+info.odpowiedzi)
+        if(info.podTreningami)przycisk(akcje,'Odpowiedź trenera pod treningiem · '+info.podTreningami,()=>otworz('Dziennik treningów'),'glowny')
         if(info.biegi)przycisk(akcje,'Zmiany w planie · '+info.biegi.nieprzeczytane,()=>otworz('Historia'),'glowny')
         if(info.nowe)el(lewa,'p','Nieprzeczytane wśród ostatnich 30 wiadomości · '+info.nowe)
       }
