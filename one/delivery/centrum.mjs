@@ -1,3 +1,4 @@
+import {startCentrum,jedenStart} from './start-centrum.mjs'
 import {laboratorium,sha,atletaSha,atleta2Sha,atleta3Sha,tydzienSha,rc3Sha,wyborSha,worldSha} from './rc2.mjs'
 import {createServer} from 'node:http'
 import {randomBytes} from 'node:crypto'
@@ -81,6 +82,8 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
     }
     return {rc3:{sha:rc3Sha,dziala:rc3.dziala()},wybor:{sha:wyborSha,dziala:wybor.dziala()},tydzien:{sha:tydzienSha,dziala:tydzien.dziala()},world2:{sha:worldSha,dziala:world2.dziala()},atleta3:{sha:atleta3Sha,dziala:atleta3.dziala()},atleta2:{sha:atleta2Sha,dziala:atleta2.dziala()},atleta:{sha:atletaSha,dziala:atleta.dziala(),zegarek:atleta.zegarek()},rc2:{sha,dziala:lab.dziala(),zegarek:lab.zegarek()},otwarta:otwartaRev===mag.stan().rev,wyniki,telefon,hosting,prototyp:!!prototyp,katalog,lista,sprawdzono:data,...mag.stan()}
   }
+  const wydania=new Map(Object.entries({world2,wybor,rc3,tydzien,atleta3,atleta2,atleta,rc2:lab})
+    .map(([id,w])=>['/'+id,jedenStart(()=>w.otworz())]))
   const statyczne=new Map([
     ['/',['text/html',plik('index.html').toString().replace('TOKEN',token)]],
     ['/app.js',['text/javascript',plik('app.js')]],['/styl.css',['text/css',plik('styl.css')]],
@@ -105,16 +108,12 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
     try{
       const s=mag.stan()
       if(req.url!=='/stan'&&req.headers['x-rev']!==String(s.rev))return res.writeHead(409).end()
-      switch(req.url){
+      if(wydania.has(req.url))await wydania.get(req.url)()
+      else switch(req.url){
         case '/stan':break
-        case '/world2':await world2.otworz();break
-        case '/wybor':await wybor.otworz();break
-        case '/rc3':await rc3.otworz();break
-        case '/tydzien':await tydzien.otworz();break
-        case '/atleta3':await atleta3.otworz();break
-        case '/atleta2':await atleta2.otworz();break
-        case '/atleta':await atleta.otworz();break
-        case '/rc2':await lab.otworz();break
+        case '/diagnostyka':
+          for(const start of wydania.values())start.odblokuj()
+          break
         case '/one':await uruchom(s.aktywny,s.aktywny==='one'?'/':'/dzien.html');break
         case '/live':await uruchom('live','/');break
         case '/world':await uruchom('live','/world/index.html');break
@@ -135,16 +134,16 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
       }
       res.end(JSON.stringify(await diagnoza()))
     }catch(e){
-      res.writeHead(e.code==='EEXIST'?409:422).end()
+      res.writeHead(e.code==='WSTRZYMANO'?423:e.code==='EEXIST'?409:422).end()
     }finally{blokada=false}
   })
   const adres=url(await nasluch(http,0))
   const timer=setTimeout(()=>http.close(),600000)
   http.on('request',()=>timer.refresh())
   http.on('close',()=>clearTimeout(timer))
-  return {adres,zamknij(){for(const s of serwisy)s.close();http.close()}}
+  return {adres,poZamknieciu:fn=>http.once('close',fn),zamknij(){for(const s of serwisy)s.close();http.close()}}
 }
 if(resolve(process.argv[1]??'')===fileURLToPath(import.meta.url)){
-  const panel=await centrum()
-  try{await otworz(panel.adres)}catch{panel.zamknij();process.exitCode=1}
+  const profil=join(process.env.LOCALAPPDATA,'BiegaMy-Delivery','centrum-ii')
+  process.exitCode=(await startCentrum({utworz:centrum,otworz,profil})).kod
 }

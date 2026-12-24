@@ -81,21 +81,22 @@ async function wykonaj(akcja,cicho=false){
   btn.forEach(b=>b.disabled=true);if(!cicho)msg.textContent=akcja==='rc2'?'Sprawdzam RC2 i loguję konto próbne…':'Sprawdzam…'
   try{
     const r=await fetch('/'+akcja,{method:'POST',headers:{'X-Centrum':stan,'X-Rev':String(rev)}})
-    if(!r.ok&&akcja==='world2'&&r.status===422)throw Error('Sprawdź instalację world2, wersję Node i pozostałe okna Centrum.')
-    if(!r.ok&&akcja==='rc2'&&r.status===422)throw Error('Sprawdź, czy RC2 jest już otwarty w innym Centrum. Po zamknięciu odczekaj chwilę i spróbuj ponownie.')
+    if(!r.ok&&[422,423].includes(r.status)&&['rc3','wybor','rc2','atleta','atleta2','atleta3','tydzien','world2'].includes(akcja)){
+      throw Error('Start zatrzymany. Sprawdź kopię wydania, Chrome i inne otwarte okna. Kliknij „Wykonaj diagnostykę”, aby odblokować ręczny start.')
+    }
     if(!r.ok)throw Error(({409:'Inne okno zmieniło wybór. Wykonaj diagnostykę.',503:'Brak połączenia z GitHubem. Lokalne wersje pozostają dostępne.'})[r.status]??'Nie udało się wykonać operacji. Sprawdź pliki i dostępność serwera.')
     const s=await r.json()
     widok(s)
     if(!cicho){
       msg.className=''
-      msg.textContent=({stan:'Sprawdzono lokalne pliki i serwery · '+data(Date.now()),sprawdz:'Odczytano checkpointy. Wersja lokalna bez zmian.',pobierz:'Kopia gotowa do odbioru. Domyślna wersja bez zmian.',zatwierdz:'Ustawiono Live jako domyślne wydanie.',przywroc:'Przywrócono One Demo.'})[akcja]??'Otwarto osobne okno.'
+      msg.textContent=({diagnostyka:'Diagnostyka zakończona. Możesz ponownie wybrać wydanie.',stan:'Sprawdzono lokalne pliki i serwery · '+data(Date.now()),sprawdz:'Odczytano checkpointy. Wersja lokalna bez zmian.',pobierz:'Kopia gotowa do odbioru. Domyślna wersja bez zmian.',zatwierdz:'Ustawiono Live jako domyślne wydanie.',przywroc:'Przywrócono One Demo.'})[akcja]??'Otwarto osobne okno.'
     }
   }catch(e){
     msg.className='blad'
     msg.textContent=e instanceof TypeError?'Brak połączenia z centrum. Otwórz skrót ponownie.':e.message
-    if(e instanceof TypeError){$('status').className='blad';$('status').textContent='Centrum offline'}
+    if(e instanceof TypeError){clearInterval(odczyt);$('status').className='blad';$('status').textContent='Centrum offline'}
   }finally{wTrakcie=false;btn.forEach(b=>b.disabled=false)}
 }
-document.querySelectorAll('button').forEach(b=>b.onclick=()=>wykonaj(b.id))
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>wykonaj(b.id==='stan'?'diagnostyka':b.id))
 wykonaj('stan')
-setInterval(()=>{if(!document.hidden)wykonaj('stan',true)},60000)
+const odczyt=setInterval(()=>{if(!document.hidden)wykonaj('stan',true)},60000)

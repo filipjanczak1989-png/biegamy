@@ -140,7 +140,7 @@ export function laboratorium(profil,test=false,atleta=false,world=false){
         let adres
         rl.on('line',l=>{
           const hit=l.match(/^(http:\/\/127\.0\.0\.1:\d+) • wspólna sesja/)
-          if(hit){adres=hit[1]+'/';node.stdin.write('demo\n')}
+          if(hit&&!adres){adres=hit[1]+'/';node.stdin.write('demo\n')}
           const m=l.match(/^Kod jednorazowy ([a-f0-9]{24})$/)
           if(adres&&m){clearTimeout(timer);ok({adres,kod:m[1]})}
         })
@@ -153,7 +153,16 @@ export function laboratorium(profil,test=false,atleta=false,world=false){
       return w
     }catch(e){
       if(okno)await okno.cdp('Browser.close',{},null).catch(()=>{})
+      // Tylko uchwyt własnego, nieudanego startu. Najpierw daj serwerowi
+      // czas na zamknięcie przez EOF. Nie szukaj procesów po nazwie ani porcie.
       node.stdin.end()
+      if(node.exitCode===null&&node.signalCode===null&&node.pid){
+        const limit=setTimeout(()=>{
+          if(dziecko===node&&node.exitCode===null&&node.signalCode===null)node.kill()
+        },5000)
+        limit.unref()
+        node.once('close',()=>clearTimeout(limit))
+      }
       throw e
     }
   }
