@@ -249,7 +249,7 @@ test('rower i siła ze starej aplikacji: wchodzą raz, poprawka przechodzi, zmia
     o.uslugi.aktywnosci.zapiszAktywnosc(o.p,id,{id:nr(1),wersja:0,rodzaj:'Pływanie',dzien:dzienW(TERAZ-3*DOBA),minuty:30,metry:1000})
   })
   Object.assign(rower,{distance_km:33,duration:'1:35:00'});sila.duration='1:00:00'
-  const basen=nowy(1,'ala','Pływanie',3,{duration:'31:00',distance_km:1}),joga=nowy(2,'ala','Joga',4,{duration:'40:00'})
+  const basen=nowy(1,'ala','Pływanie',3,{duration:'31:00',distance_km:1}),joga=nowy(2,'ala','Joga',4,{duration:'40:00',distance_km:2})
   nowy(3,'ala','Odpoczynek',5,{duration:'10:00'});nowy(4,'bartek','Rower',6,{duration:'50:00',distance_km:20})
   const w=await wczytajDo(k,B),t=await moje()
   assert.deepEqual([w.dziennik.aktywnosci,w.dziennik.podobneAktywnosci],[2,1])
