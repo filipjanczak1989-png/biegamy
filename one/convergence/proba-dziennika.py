@@ -694,10 +694,10 @@ def zywienie(tr, a):
     # Dopiero osobny zakres „żywienie” otwiera dietę. Trener czyta, niczego nie zmienia.
     w = polecenie(a, 'genesis', {'typ': 'udziel', 'odbiorca': 'demo', 'zakresy': ['zywienie'], 'klucz': 'dieta-w-probie'})
     assert w['s'] == 200, w
-    bledy[:] = [b for b in bledy if not b.startswith('401 ')]
-    # Zmiana zgody i nowe wejście zamykają dawne karty tych samych kont. Ich 401 jest spodziewane.
+    # Zmiana zgody i nowe wejście zamykają dawne karty tych samych kont. Ich 401 jest spodziewane i może przyjść do chwili zamknięcia karty.
     a.close()
     tr.close()
+    bledy[:] = [b for b in bledy if not b.startswith('401 ')]
     nowy = konto('Studio • trzy role', 390)
     klik(nowy, 'Zawodnik 02')
     klik(nowy, 'Dieta zawodnika')
