@@ -1,0 +1,358 @@
+// Operation One, Privacy & Security, etap 1: niezależny odbiór istniejących mechanizmów na złożeniu RC3 z fazą II.
+// Zasada próby: w danych jednej osoby (Ania) leżą znaczniki, których nie ma nikt inny. Potem każda sesja, która nie powinna ich widzieć,
+// woła KAŻDE polecenie serwera, jakie da się znaleźć w źródłach, z kilkoma kształtami żądania. Znacznik w którejkolwiek odpowiedzi to przeciek.
+// Próba nie zakłada, jak polecenie działa, więc nowe polecenie bez kontroli dostępu wpada w nią samo.
+// Wszystko idzie przez prawdziwy serwer HTTP w trybie Bety z tekstami zgód. Dane wyłącznie syntetyczne.
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {cpSync,existsSync,mkdtempSync,readFileSync,readdirSync,rmSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {fileURLToPath} from 'node:url'
+import {DatabaseSync} from 'node:sqlite'
+import {SYSTEM} from './genesis/genesis.mjs'
+import {ZDROWIE} from './genesis/zdarzenia.mjs'
+import {dokumenty} from './convergence/dokumenty.mjs'
+import {swiat,utc} from './convergence/swiat-fit.mjs'
+import {czytajRejestr,odtworz,sprawdzKopie,spisKopii,zapiszRejestr,zrobKopie} from './hosting/kopie.mjs'
+import {glowa,pusty} from './hosting/usuniecia.mjs'
+import {odczytAkcji} from './heritage/akcje.mjs'
+import {portAktywnosci} from './heritage/aktywnosci.mjs'
+
+const tu=n=>fileURLToPath(new URL(n,import.meta.url))
+const DZIS='2026-12-23',START=utc('2026-12-23T07:00:00Z'),WCZORAJ=utc('2026-12-22T07:00:00Z'),PRZEDWCZORAJ=utc('2026-12-21T07:00:00Z'),TRZY_DNI_TEMU=utc('2026-12-20T07:00:00Z')
+const LUDZIE=['ania','ela','piotr','tola','ewa']
+// Znaczniki Ani. 4321 m i 1717 s to jej ręczny bieg; liczby dobrane tak, żeby nie trafiły się w niczyich innych danych.
+const NOTATKA_DLA_TRENERA='ANIA-NOTATKA-DLA-TRENERA',NOTATKA_PRYWATNA='ANIA-NOTATKA-TYLKO-DLA-MNIE',PRODUKT='ANIA-PRODUKT-Z-KUCHNI',ODPOWIEDZ='ANIA-NOTATKA-ODPOWIEDZ-TRENERA'
+const ZNACZNIK=/ANIA-NOTATKA|ANIA-PRODUKT|\b(?:4321|1717|5432|1818|3579|1616|2468)\b/
+const tetna=j=>{const w=[];JSON.stringify(j,(k,v)=>{if(k==='tetno'&&typeof v==='number')w.push(v);return v});return w}
+const slad=j=>{const t=JSON.stringify(j??null);return ZNACZNIK.test(t)?ZNACZNIK.exec(t)[0]:tetna(j).length?'tetno':null}
+const maNotatke=j=>/ANIA-NOTATKA/.test(JSON.stringify(j)),maBieg=j=>/\b4321\b/.test(JSON.stringify(j)),maPlywanie=j=>/\b2468\b/.test(JSON.stringify(j))
+
+// Każda nazwa polecenia, jaką widać w źródłach serwera, platformy, tożsamości i Heritage.
+function nazwyPolecen(){
+  const zbierz=(plikZrodla,wynik)=>{
+    const z=readFileSync(tu(plikZrodla),'utf8')
+    for(const m of z.matchAll(/typ===?'([a-zA-Z]+)'/g))wynik.add(m[1])
+    for(const m of z.matchAll(/case '([a-zA-Z]+)'/g))wynik.add(m[1])
+    for(const m of z.matchAll(/\[((?:'[a-zA-Z]+',?\s*)+)\]\.includes\((?:q\.)?typ\)/g))for(const x of m[1].matchAll(/'([a-zA-Z]+)'/g))wynik.add(x[1])
+    for(const m of z.matchAll(/\b(?:zawodnik|trener|wlasciciel|administrator|recepcja|operator):\[([^\]]+)\]/g))for(const x of m[1].matchAll(/'([a-zA-Z]+)'/g))wynik.add(x[1])
+  }
+  const one=new Set(),genesis=new Set(),heritage=new Set()
+  for(const p of ['serwer.mjs','platforma.mjs','dziennik-aktywnosci.mjs','rozmowa-treningu.mjs'])zbierz(p,one)
+  zbierz('convergence/tozsamosc.mjs',genesis)
+  for(const p of readdirSync(tu('heritage/')).filter(n=>n.endsWith('.mjs')))zbierz('heritage/'+p,heritage)
+  return {one:[...one].sort(),genesis:[...genesis].sort(),heritage:[...heritage].sort()}
+}
+const NAZWY=nazwyPolecen()
+// Polecenia, które kończą sesję albo zmieniają jej rolę: wołane w przeglądzie zerwałyby samą próbę (po „wyjdz” każde następne żądanie dostaje 401 i przegląd byłby pusty).
+// „odwolaj” to uprawnienie właściciela do odebrania członkostwa: sprawdzone osobno w odbiorze 2, tu wyłączone, żeby reszta przeglądu szła przy nienaruszonym członkostwie Ani.
+// „obserwuj” to długie oczekiwanie (25 s na żądanie), więc idzie osobno, raz na sesję, równolegle do reszty.
+const POMIN=new Set(['obserwuj','wyjdz','odwolaj','wyloguj','zmien','demo','kontekst','wejscie','heritage','genesis','zamknijOrganizacje','opusc','usunKonto'])
+
+async function swiatBety(t){
+  const dir=mkdtempSync(join(tmpdir(),'ps-zgody-'))
+  cpSync(tu('dokumenty/'),dir,{recursive:true})
+  t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta',dokumenty:()=>dokumenty(dir)}}),{s}=x
+  const zeton={}
+  for(const k of LUDZIE){
+    x.g.powiazKonto(SYSTEM,{konto:k,dostawca:'test',podmiot:'sub-'+k})
+    zeton[k]=await s.zetonDla('sub-'+k)
+    if((await s.toz(zeton[k],{typ:'ja'})).regulamin===false)await s.toz(zeton[k],{typ:'przyjmij',regulamin:(await s.wejscie({typ:'dostawcy'})).j.regulamin})
+  }
+  const wersja=async(kto,k)=>(await s.toz(zeton[kto],{typ:'zdrowie'})).kategorie.find(z=>z.kategoria===k).wersja
+  x.zeton=zeton
+  x.udzielZdrowie=async(kto,...lista)=>{for(const kategoria of lista)await s.toz(zeton[kto],{typ:'udzielZdrowie',kategoria,wersja:await wersja(kto,kategoria),klucz:'z-'+kto+'-'+kategoria+'-'+Math.random()})}
+  x.cofnijZdrowie=(kto,kategoria)=>s.toz(zeton[kto],{typ:'cofnijZdrowie',kategoria})
+  x.piotr=()=>x.wejdz('piotr','trener')
+  x.tola=()=>x.wejdz('tola','trener')
+  return x
+}
+
+// Ania zostawia w One wszystko, co da się zostawić: bieg z ręki, dwie notatki (jedną pokazaną trenerowi), kuchnię, bieg z pliku z tętnem pokazany trenerowi.
+async function daneAni(x){
+  const {s}=x
+  await x.udzielZdrowie('ania',...ZDROWIE)
+  let ania=await x.wejdz('ania')
+  await s.ok('zapiszReczny',{utc:WCZORAJ,metry:4321,czas:1717,wersja:0,potwierdzam:true},ania)
+  const [w]=(await s.ok('treningi',{},ania)).wpisy
+  const ocena=(wersja,comment,dlaTrenera)=>({dostawca:w.dostawca,id:w.id,feel:'bad',comment,wersja,dlaTrenera})
+  await s.ok('ocenaTreningu',ocena(0,NOTATKA_PRYWATNA,false),ania)
+  await s.ok('ocenaTreningu',ocena(1,NOTATKA_DLA_TRENERA,true),ania)
+  // Drugi bieg z notatką wyłącznie dla siebie i pływanie: trener z zakresem treningów widzi oba wpisy, a tej notatki nigdy.
+  await s.ok('zapiszReczny',{utc:TRZY_DNI_TEMU,metry:3579,czas:1616,wersja:1,potwierdzam:true},ania)
+  const drugi=(await s.ok('treningi',{},ania)).wpisy.find(v=>v.metry===3579)
+  await s.ok('ocenaTreningu',{dostawca:drugi.dostawca,id:drugi.id,feel:'good',comment:NOTATKA_PRYWATNA+'-2',wersja:0,dlaTrenera:false},ania)
+  await s.ok('zapiszAktywnosc',{id:'a'.repeat(32),wersja:0,rodzaj:'Pływanie',dzien:'2026-12-20',minuty:47,metry:2468},ania)
+  await s.ok('kuchnia',{title:PRODUKT,kcal:100,bialko:10,tluszcz:5,wegle:20,data:DZIS,wersja:0},ania)
+  // Zgoda na tętno jest już udzielona, więc plik wchodzi z tętnem. Pokazanie okrążeń trenerowi to osobny krok.
+  await x.bieg('ania',ania,START)
+  await s.ok('ocenaBiegu',{plan:1,nr:13,wersja:0,feel:null,comment:'',dlaTrenera:true},ania)
+  // Trener odpowiada pod notatką, którą dostał. Odpowiedź należy do rozmowy Ani: ma ją w kopii danych, nikt trzeci jej nie widzi.
+  const piotr=await x.wejdz('piotr','trener'),u=(await s.ok('treningi',{cel:'ania'},piotr)).wpisy.find(v=>v.id===w.id)
+  await s.ok('odpowiedzTreningu',{cel:'ania',dostawca:u.dostawca,id:u.id,znacznik:u.znacznik,tekst:ODPOWIEDZ},piotr)
+  return {wpis:w,ocena}
+}
+
+// Przegląd: sesja woła każde polecenie w kilku kształtach. Zwraca listę przecieków i liczbę wykonanych żądań.
+async function przeglad(x,sesja,opis,{obcy=false}={}){
+  const {s}=x,przecieki=[],kody=new Map(),wolne=[]
+  let ile=0,rewizja
+  const sprawdz=async(typ,q,etykieta)=>{
+    const t0=Date.now()
+    rewizja??=(await s.surowe('kontekst',{},sesja)).j?.rewizja
+    let r=await s.surowe(typ,q,sesja,rewizja)
+    // Rewizja sesji mogła się zmienić po poprzednim żądaniu. Wtedy pytanie idzie drugi raz z aktualną, żeby nie zaliczyć odmowy z niewłaściwego powodu.
+    if(r.s===409){rewizja=(await s.surowe('kontekst',{},sesja)).j?.rewizja;r=await s.surowe(typ,q,sesja,rewizja)}
+    if(Date.now()-t0>500)wolne.push(etykieta+' '+(Date.now()-t0)+' ms')
+    ile++
+    kody.set(r.s,(kody.get(r.s)??0)+1)
+    // Sesja z obcej organizacji nie powinna dostać nawet tego, że Ania istnieje: żadnej odpowiedzi z jej identyfikatorem ani nazwą.
+    const co=slad(r.j)??(obcy&&/"ania"|Konto ania/.test(JSON.stringify(r.j??null))?'tożsamość Ani':null)
+    if(co)przecieki.push(opis+' · '+etykieta+' → '+r.s+' · '+co)
+  }
+  for(const typ of NAZWY.one.filter(n=>!POMIN.has(n)))
+    for(const q of [{cel:'ania'},{cel:'ania',plan:1},{konto:'ania'},{zawodnik:'ania'},{id:'ania'},{}])await sprawdz(typ,q,typ+' '+JSON.stringify(q))
+  for(const typ of NAZWY.genesis.filter(n=>!POMIN.has(n)))
+    for(const q of [{typ,cel:'ania'},{typ,konto:'ania'},{typ,zawodnik:'ania'},{typ}])await sprawdz('genesis',q,'genesis '+JSON.stringify(q))
+  for(const typ of NAZWY.heritage.filter(n=>!POMIN.has(n)))
+    for(const q of [{typ,id:'ania'},{typ,konto:'ania'},{typ}])await sprawdz('heritage',q,'heritage '+JSON.stringify(q))
+  if(process.env.PS_WOLNE&&wolne.length)console.log('WOLNE '+opis+': '+wolne.slice(0,12).join(' | '))
+  return {przecieki,ile,kody}
+}
+
+test('odbiór 1 · lista poleceń do przeglądu jest prawdziwa: obejmuje polecenia zawodnika, trenera, tożsamości i Heritage',()=>{
+  for(const n of ['treningi','ocenaTreningu','odpowiedzTreningu','pomiary','raportBiegu','pulpit','porownaj','kuchnia','posilkiDnia','historiaSerii','rejestrFit'])assert.ok(NAZWY.one.includes(n),'One: '+n)
+  for(const n of ['podopieczni','zgody','czlonkowie','historiaKonta'])assert.ok(NAZWY.genesis.includes(n),'Genesis: '+n)
+  assert.ok(NAZWY.one.length>60&&NAZWY.genesis.length>30&&NAZWY.heritage.length>15,[NAZWY.one.length,NAZWY.genesis.length,NAZWY.heritage.length].join(' / '))
+})
+
+test('odbiór 2 · izolacja: inny zawodnik, trener bez relacji, właściciel organizacji i trener z obcej organizacji nie dostają niczego z danych Ani',async t=>{
+  const x=await swiatBety(t),{s}=x
+  await daneAni(x)
+  // Kontrola dodatnia: znaczniki naprawdę wychodzą tam, gdzie mają prawo wyjść.
+  const jaAnia=await x.wejdz('ania')
+  assert.match(JSON.stringify(await s.ok('treningi',{},jaAnia)),/ANIA-NOTATKA-DLA-TRENERA[\s\S]*ANIA-NOTATKA-TYLKO-DLA-MNIE|ANIA-NOTATKA-TYLKO-DLA-MNIE[\s\S]*ANIA-NOTATKA-DLA-TRENERA/,'Ania widzi obie notatki')
+  assert.match(JSON.stringify(await s.ok('kuchnia',{},jaAnia)),/ANIA-PRODUKT/)
+  assert.ok(maNotatke(await s.ok('treningi',{cel:'ania'},await x.piotr())),'trener Ani widzi notatkę, którą mu pokazała')
+  // Obca organizacja z własnym trenerem i właścicielem.
+  for(const id of ['olek','zenek'])x.g.utworzKonto(SYSTEM,{id,nazwa:'Konto '+id})
+  x.g.utworzOrganizacje('op',{id:'inna',nazwa:'Inna organizacja',wlasciciel:'olek'})
+  x.g.nadajRole('olek',{org:'inna',konto:'zenek',rola:'trener'})
+  const sesje=[['zawodniczka Ela',await x.wejdz('ela')],['trenerka Tola bez relacji',await x.tola()],['właścicielka Ewa',await s.zaloguj('ewa','bm','wlasciciel')],
+    ['trener Zenek z obcej organizacji',await s.zaloguj('zenek','inna','trener')],['właściciel Olek obcej organizacji',await s.zaloguj('olek','inna','wlasciciel')]]
+  let razem=0
+  const obserwacje=sesje.map(async([opis,sesja])=>[opis,await s.surowe('obserwuj',{cel:'ania'},sesja,(await s.surowe('kontekst',{},sesja)).j?.rewizja)])
+  for(const [opis,sesja] of sesje){
+    const {przecieki,ile,kody}=await przeglad(x,sesja,opis,{obcy:/obcej/.test(opis)})
+    razem+=ile
+    assert.deepEqual(przecieki,[],opis)
+    assert.ok(!kody.has(500),opis+': błąd serwera w przeglądzie')
+    // Przegląd nie może się po cichu skończyć na wylogowaniu: większość odpowiedzi to odmowa uprawnień albo zły kształt, nie brak sesji.
+    assert.ok((kody.get(401)??0)<ile/4,opis+': za dużo odpowiedzi 401, przegląd stracił sesję · '+JSON.stringify([...kody]))
+    if(process.env.PS_WOLNE)console.log('PO',opis,ile,JSON.stringify([...kody]))
+  }
+  assert.ok(razem>2500,'żądań w przeglądzie: '+razem)
+  for(const [opis,r] of await Promise.all(obserwacje))assert.equal(slad(r.j),null,opis+' · obserwuj → '+r.s)
+  // Przegląd niczego Ani nie zepsuł: nikt z tej piątki nie zmienił jej danych ani jej dostępu.
+  const po=JSON.stringify(await s.ok('treningi',{},await x.wejdz('ania')))
+  assert.deepEqual([/ANIA-NOTATKA-DLA-TRENERA/.test(po),/\b4321\b/.test(po)],[true,true])
+  assert.match(JSON.stringify(await s.ok('kuchnia',{},await x.wejdz('ania'))),/ANIA-PRODUKT/)
+  // Odebranie członkostwa: właścicielka własnej organizacji może, właściciel obcej nie. Po odebraniu Ania nie wchodzi do organizacji, a jej trener przestaje ją widzieć.
+  const olek=sesje[4][1],ewa=sesje[2][1],rew=async z=>(await s.surowe('kontekst',{},z)).j?.rewizja
+  assert.notEqual((await s.surowe('odwolaj',{konto:'ania'},olek,await rew(olek))).s,200,'właściciel obcej organizacji nie odbierze Ani członkostwa')
+  assert.equal((await s.surowe('demo',{konto:'ania'})).s,200)
+  assert.equal((await s.surowe('odwolaj',{konto:'ania'},ewa,await rew(ewa))).s,200)
+  assert.deepEqual((await przeglad(x,await x.piotr(),'trener Piotr po odebraniu Ani członkostwa')).przecieki,[])
+})
+
+test('odbiór 3 · trener: bez zgody nie widzi, po zgodzie widzi tylko jej zakres, po cofnięciu przestaje od razu, także na otwartej stronie',async t=>{
+  const x=await swiatBety(t),{s}=x
+  await daneAni(x)
+  let piotr=await x.piotr()
+  const widok=async()=>({notatka:maNotatke(await s.ok('treningi',{cel:'ania'},piotr)),tetno:tetna(await s.ok('pomiary',{cel:'ania',plan:1},piotr)).length})
+  const pierwsza=await s.ok('treningi',{cel:'ania'},piotr)
+  assert.deepEqual([maBieg(pierwsza),/\b3579\b/.test(JSON.stringify(pierwsza)),maPlywanie(pierwsza)],[true,true,true],'trener z zakresem treningów widzi oba biegi i pływanie')
+  assert.deepEqual(await widok(),{notatka:true,tetno:0},'zakres treningów bez zakresu tętna: notatka pokazana trenerowi tak, tętno nie')
+  assert.doesNotMatch(JSON.stringify(await s.ok('treningi',{cel:'ania'},piotr)),/TYLKO-DLA-MNIE|ANIA-PRODUKT/,'notatki dla siebie i kuchni trener nie widzi nigdy')
+  await s.ok('genesis',{typ:'udziel',odbiorca:'piotr',zakresy:['tetno'],klucz:'t1'},await x.wejdz('ania'))
+  piotr=await x.piotr()
+  assert.ok((await widok()).tetno>0,'po osobnej zgodzie trener widzi tętno')
+  // Cofnięcie zakresu treningów: strona otwarta przed cofnięciem zamyka się, nowa sesja nie dostaje niczego żadnym poleceniem.
+  x.g.cofnijZgody('ania',{org:'bm',odbiorca:'piotr',zakresy:['treningi','tetno']})
+  assert.ok([401,403].includes((await s.post('treningi',{cel:'ania'},piotr)).s),'otwarta strona trenera')
+  const po=await przeglad(x,await x.piotr(),'Piotr po cofnięciu zakresów')
+  assert.deepEqual(po.przecieki,[])
+  // Ponowna zgoda otwiera nowy okres. Ustalenie z kodu, potwierdzone próbą: trener nie odzyskuje wpisów z poprzedniego okresu, widzi dopiero to, co powstanie teraz.
+  x.g.udzielZgody('ania',{org:'bm',odbiorca:'piotr',zakresy:['treningi'],tekst:'proba-zgody'})
+  let lista=await s.ok('treningi',{cel:'ania'},await x.piotr())
+  assert.deepEqual([maBieg(lista),maNotatke(lista),maPlywanie(lista)],[false,false,false],'po ponownej zgodzie: nic z poprzedniego okresu')
+  const ania=await x.wejdz('ania')
+  await s.ok('zapiszReczny',{utc:PRZEDWCZORAJ,metry:5432,czas:1818,wersja:2,potwierdzam:true},ania)
+  const nowy=(await s.ok('treningi',{},ania)).wpisy.find(w=>w.metry===5432)
+  await s.ok('ocenaTreningu',{dostawca:nowy.dostawca,id:nowy.id,feel:'good',comment:'ANIA-NOTATKA-PO-PONOWNEJ-ZGODZIE',wersja:0,dlaTrenera:true},ania)
+  const nowyBieg=j=>/\b5432\b/.test(JSON.stringify(j))
+  lista=await s.ok('treningi',{cel:'ania'},await x.piotr())
+  assert.deepEqual([nowyBieg(lista),/PO-PONOWNEJ-ZGODZIE/.test(JSON.stringify(lista))],[true,true],'nowy bieg i nowa notatka dochodzą do trenera')
+  // Cofnięcie zgody zdrowotnej na odczucia: notatka znika trenerowi, bieg zostaje.
+  assert.equal((await x.cofnijZdrowie('ania','odczucia')).gotowe,true)
+  lista=await s.ok('treningi',{cel:'ania'},await x.piotr())
+  assert.deepEqual([nowyBieg(lista),maNotatke(lista)],[true,false],'po cofnięciu zgody na odczucia: bieg tak, notatka nie')
+  assert.ok(!maNotatke(await s.ok('treningi',{},await x.wejdz('ania'))),'notatki znikają także Ani, bo cofnięcie usuwa dane')
+})
+
+test('odbiór 4 · zmiana trenera: były trener traci wszystko, nowy nie dziedziczy niczego, a po nowej zgodzie widzi tylko to, co Ania pokaże jemu',async t=>{
+  const x=await swiatBety(t),{s}=x
+  await daneAni(x)
+  x.g.rozlaczZTrenerem('ewa',{org:'bm',zawodnik:'ania',trener:'piotr',powod:'zmiana'})
+  x.g.polaczZTrenerem('ewa',{org:'bm',zawodnik:'ania',trener:'tola'})
+  assert.deepEqual((await przeglad(x,await x.piotr(),'były trener Piotr')).przecieki,[])
+  assert.deepEqual((await przeglad(x,await x.tola(),'nowa trenerka Tola przed zgodą')).przecieki,[])
+  x.g.udzielZgody('ania',{org:'bm',odbiorca:'tola',zakresy:['plan','treningi'],tekst:'proba-zgody'})
+  // Ustalenie z kodu, potwierdzone próbą: wpis ma adresata z okresu zgody, w którym powstał. Nowa trenerka nie dostaje historii sprzed zmiany, nawet samych kilometrów.
+  let widzi=await s.ok('treningi',{cel:'ania'},await x.tola())
+  assert.deepEqual([maBieg(widzi),maNotatke(widzi),maPlywanie(widzi),tetna(widzi).length],[false,false,false,0],'nowa trenerka po zgodzie: nic sprzed zmiany')
+  // Nowy bieg i nowa notatka powstają już w jej okresie zgody.
+  const ania=await x.wejdz('ania')
+  await s.ok('zapiszReczny',{utc:PRZEDWCZORAJ,metry:5432,czas:1818,wersja:2,potwierdzam:true},ania)
+  const nowy=(await s.ok('treningi',{},ania)).wpisy.find(w=>w.metry===5432)
+  await s.ok('ocenaTreningu',{dostawca:nowy.dostawca,id:nowy.id,feel:'good',comment:'ANIA-NOTATKA-DLA-NOWEJ',wersja:0,dlaTrenera:true},ania)
+  widzi=JSON.stringify(await s.ok('treningi',{cel:'ania'},await x.tola()))
+  assert.deepEqual([/\b5432\b/.test(widzi),/ANIA-NOTATKA-DLA-NOWEJ/.test(widzi),/ANIA-NOTATKA-DLA-TRENERA/.test(widzi),/\b4321\b/.test(widzi)],[true,true,false,false],'nowa trenerka widzi nowy bieg i nową notatkę, starych nie')
+  const byly=await przeglad(x,await x.piotr(),'były trener Piotr po nowej notatce')
+  assert.deepEqual(byly.przecieki,[])
+  assert.doesNotMatch(JSON.stringify(await s.post('treningi',{cel:'ania'},await x.piotr())),/5432|DLA-NOWEJ/,'były trener nie widzi niczego nowego')
+  // Własna historia Ani zostaje w całości.
+  assert.match(JSON.stringify(await s.ok('treningi',{},await x.wejdz('ania'))),/ANIA-NOTATKA-DLA-TRENERA/)
+})
+
+test('odbiór 5 · kopia danych ma wszystko, co Ania zostawiła, i nic cudzego; usunięcie konta nie zostawia znacznika w żadnym pliku, a Ela nie traci niczego',async t=>{
+  const x=await swiatBety(t),{s}=x
+  await daneAni(x)
+  await x.udzielZdrowie('ela','odczucia')
+  const ela=await x.wejdz('ela')
+  await s.ok('zapiszReczny',{utc:WCZORAJ,metry:6789,czas:2323,wersja:0,potwierdzam:true},ela)
+  const [we]=(await s.ok('treningi',{},ela)).wpisy
+  await s.ok('ocenaTreningu',{dostawca:we.dostawca,id:we.id,feel:'good',comment:'ELA-NOTATKA-ZOSTAJE',wersja:0,dlaTrenera:true},ela)
+  const q=(typ,dodatek={})=>s.wejscie({typ,zeton:x.zeton.ania,konto:'ania',dostawca:'test',dowod:s.dowod('sub-ania'),...dodatek})
+  const kopia=await q('kopiaDanych')
+  assert.equal(kopia.s,200)
+  const tekst=JSON.stringify(kopia.j)
+  for(const co of [NOTATKA_DLA_TRENERA,NOTATKA_PRYWATNA,NOTATKA_PRYWATNA+'-2',ODPOWIEDZ,PRODUKT,'4321','1717','3579','2468'])assert.ok(tekst.includes(co),'kopia danych zawiera: '+co)
+  assert.ok(tetna(kopia.j).length>0||/tętno|tetno/i.test(tekst),'kopia danych zawiera tętno z pliku')
+  for(const co of ['ELA-NOTATKA','6789','2323'])assert.ok(!tekst.includes(co),'kopia danych Ani nie zawiera danych Eli: '+co)
+  assert.equal((await s.wejscie({typ:'kopiaDanych',zeton:x.zeton.ela,konto:'ania',dostawca:'test',dowod:s.dowod('sub-ela')})).s,403,'Ela nie pobierze kopii Ani')
+  // Usunięcie.
+  const usun=await q('usunKonto',{potwierdzenie:'USUŃ KONTO',klucz:'usun-ania'})
+  assert.equal(usun.s,200)
+  const pliki=Object.entries(s.pliki).filter(([,p])=>typeof p==='string')
+  assert.ok(pliki.length>=4,'pliki baz: '+pliki.map(([n])=>n).join(', '))
+  const bajty=n=>readFileSync(n).toString('latin1')
+  for(const [nazwa,p] of pliki){
+    const katalog=p.slice(0,p.lastIndexOf('/')),baza=p.slice(p.lastIndexOf('/')+1)
+    for(const plikBazy of readdirSync(katalog).filter(n=>n.startsWith(baza))){
+      const b=bajty(join(katalog,plikBazy))
+      for(const co of ['ANIA-NOTATKA','ANIA-PRODUKT'])assert.ok(!b.includes(co),nazwa+' ('+plikBazy+') nadal zawiera '+co)
+    }
+  }
+  const zostalo=Object.fromEntries(pliki.map(([nazwa,p])=>{const db=new DatabaseSync(p,{readOnly:true});try{
+    return [nazwa,db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(r=>r.name).filter(tab=>{
+      const kol=db.prepare(`SELECT name FROM pragma_table_info('${tab}')`).all().map(r=>r.name)
+      return kol.includes('konto')&&db.prepare(`SELECT count(*) n FROM "${tab}" WHERE konto='ania'`).get().n>0})]}finally{db.close()}}))
+  assert.deepEqual(Object.values(zostalo).flat(),[],'tabele z wierszami konta ania po usunięciu: '+JSON.stringify(zostalo))
+  assert.equal((await s.wejscie({typ:'ja',zeton:x.zeton.ania})).s,401,'żeton Ani nie działa')
+  assert.equal((await s.wejscie({typ:'zaloguj',dostawca:'test',dowod:s.dowod('sub-ania')})).s>=400,true,'Ania nie zaloguje się ponownie')
+  assert.deepEqual((await przeglad(x,await x.piotr(),'trener Piotr po usunięciu Ani')).przecieki,[])
+  const poEli=JSON.stringify(await s.ok('treningi',{},await x.wejdz('ela')))
+  assert.deepEqual([/ELA-NOTATKA-ZOSTAJE/.test(poEli),/\b6789\b/.test(poEli)],[true,true],'Ela ma wszystko')
+  await x.restart()
+  assert.match(JSON.stringify(await s.ok('treningi',{cel:'ela'},await x.piotr())),/ELA-NOTATKA-ZOSTAJE/,'po restarcie trener nadal widzi Elę')
+  assert.equal((await s.wejscie({typ:'zaloguj',dostawca:'test',dowod:s.dowod('sub-ania')})).s>=400,true,'po restarcie konto Ani nie wraca')
+})
+
+test('odbiór 5b · kopia zapasowa sprzed usunięcia: odtworzona w pustym katalogu nie przywraca Ani ani jej notatek, kuchni i biegów, a Ela wraca cała',async t=>{
+  const x=await swiatBety(t),{s}=x,cel=mkdtempSync(join(tmpdir(),'ps-kopie-'))
+  t.after(()=>rmSync(cel,{recursive:true,force:true}))
+  await daneAni(x)
+  await x.udzielZdrowie('ela','odczucia')
+  const ela=await x.wejdz('ela')
+  await s.ok('zapiszReczny',{utc:WCZORAJ,metry:6789,czas:2323,wersja:0,potwierdzam:true},ela)
+  const [we]=(await s.ok('treningi',{},ela)).wpisy
+  await s.ok('ocenaTreningu',{dostawca:we.dostawca,id:we.id,feel:'good',comment:'ELA-NOTATKA-ZOSTAJE',wersja:0,dlaTrenera:true},ela)
+  const wszystko=katalog=>Buffer.concat(readdirSync(katalog,{recursive:true,withFileTypes:true}).filter(f=>f.isFile()).map(f=>readFileSync(join(f.parentPath,f.name)))).toString('latin1')
+  const pliki={genesis:join(s.katalog,'genesis.sqlite'),...s.pliki}
+  zrobKopie({pliki,cel})
+  const daleka=join(cel,'daleko')
+  cpSync(spisKopii(cel)[0].katalog,daleka,{recursive:true})
+  for(const co of ['ANIA-NOTATKA-DLA-TRENERA','ANIA-NOTATKA-TYLKO-DLA-MNIE','ANIA-PRODUKT','ELA-NOTATKA-ZOSTAJE'])assert.ok(wszystko(daleka).includes(co),'kopia sprzed usunięcia zawiera: '+co)
+  const usun=await s.wejscie({typ:'usunKonto',zeton:x.zeton.ania,konto:'ania',dostawca:'test',dowod:s.dowod('sub-ania'),potwierdzenie:'USUŃ KONTO',klucz:'usun-ania'})
+  assert.equal(usun.s,200)
+  zapiszRejestr(cel,x.g.usuniecia(SYSTEM))
+  const rejestr=czytajRejestr(cel)
+  assert.equal(rejestr.length,1)
+  assert.ok(!readFileSync(join(cel,'usuniecia.json'),'utf8').includes('ania'),'rejestr usunięć nie zawiera numeru konta')
+  await s.stop()
+  // Operator podaje pusty rejestr albo nie podaje żadnego: odtwarzanie samo sięga po rejestr leżący obok kopii i po pierwotne bazy, więc Ania i tak nie wraca.
+  for(const [nazwa,arg] of [['pusty',{rejestr:pusty()}],['pominiety',{}]]){
+    const gdzie=join(cel,'rejestr-'+nazwa)
+    let wynik=null
+    try{wynik=odtworz({kopia:daleka,cel:gdzie,...arg,dowod:glowa(rejestr)})}catch(e){assert.equal(e.kod,409,nazwa+': '+e.message)}
+    if(wynik)assert.equal(wynik.ponowioneUsuniecia,1,nazwa)
+    if(existsSync(gdzie))for(const co of ['ANIA-NOTATKA','ANIA-PRODUKT'])assert.ok(!wszystko(gdzie).includes(co),'rejestr '+nazwa+': odtworzone dane zawierają '+co)
+  }
+  const nowy=join(cel,'nowy')
+  assert.equal(odtworz({kopia:daleka,cel:nowy,rejestr,dowod:glowa(rejestr)}).ponowioneUsuniecia,1)
+  const po=wszystko(nowy)
+  for(const co of ['ANIA-NOTATKA','ANIA-PRODUKT'])assert.ok(!po.includes(co),'odtworzone dane zawierają: '+co)
+  assert.ok(po.includes('ELA-NOTATKA-ZOSTAJE'),'Ela wraca z kopii')
+  assert.ok(sprawdzKopie(daleka).ok)
+})
+
+// Akcje charytatywne. W One licznik trwającej akcji to port biblioteczny (heritage/akcje.mjs), jeszcze niepodłączony do HTTP.
+// Próba pokazuje, co dzieje się z sumą, gdy uczestnik znika. Oczekiwanie Dyrektora: rozliczenie zostaje prawidłowe.
+function akcja(zmianyOsob){
+  const teraz=Date.parse('2026-03-30T12:00Z'),db=new DatabaseSync(':memory:')
+  const okno={start:'2026-03-28',koniec:'2026-03-31',limitM:50000,celM:90000,wystartowala:true,zamknieta:false}
+  const stan={uczestnicy:Object.keys(zmianyOsob),usunieci:new Set()}
+  const odczyt=portAktywnosci(db,{zegar:()=>teraz,
+    autoryzuj:konto=>{if(stan.usunieci.has(konto))throw Object.assign(new Error('konto usunięte'),{kod:401});return {org:'test',konto,uzytkownik:konto,rewizja:1,prawa:['akcja']}},
+    pobierz:k=>({...k,zmiany:zmianyOsob[k.konto].map(z=>({...z,org:k.org,konto:k.konto,zatwierdzona:true})),kompletna:true,wersja:1})})
+  const raport=odczytAkcji(db,{wydarzenie:()=>({zatwierdzone:true,org:'test',id:'akcja-proby',okno,uczestnicy:stan.uczestnicy,wersja:1}),odczyt,zegar:()=>teraz})
+  return {raport,stan,teraz}
+}
+const biegAkcji=(id,metry,teraz)=>({id,zrodlo:'gps',metry,utc:teraz,typ:'Spokojny',aktywna:true,wersja:1})
+
+test('odbiór 6a · akcja trwa: suma liczy się na żywo z aktywności obecnych uczestników',()=>{
+  const teraz=Date.parse('2026-03-30T12:00Z'),{raport}=akcja({a:[biegAkcji('1',7000,teraz)],b:[biegAkcji('2',3000,teraz)]})
+  assert.deepEqual([raport().stan,raport().metry],['otwarte',10000])
+})
+
+test('odbiór 6b · akcja trwa, uczestnik usuwa konto: suma akcji zostaje taka, jaka była',{todo:'BRAK w One: port liczy na żywo; po usunięciu uczestnika odczyt pada albo suma spada (PARYTET 3.11)'},()=>{
+  const teraz=Date.parse('2026-03-30T12:00Z'),{raport,stan}=akcja({a:[biegAkcji('1',7000,teraz)],b:[biegAkcji('2',3000,teraz)]})
+  assert.equal(raport().metry,10000)
+  stan.usunieci.add('a')
+  let poUsunieciu
+  try{poUsunieciu=raport().metry}catch{
+    // Organizator zdejmuje usunięte konto z listy, żeby odczyt w ogóle działał.
+    stan.uczestnicy=stan.uczestnicy.filter(k=>k!=='a')
+    poUsunieciu=raport().metry
+  }
+  assert.equal(poUsunieciu,10000,'po usunięciu uczestnika suma akcji: '+poUsunieciu)
+})
+
+test('odbiór 6c · akcja zamknięta: wynik pochodzi z licznika końcowego organizatora i nie zależy od tego, kto potem usunął konto',()=>{
+  const teraz=Date.parse('2026-03-30T12:00Z'),db=new DatabaseSync(':memory:')
+  const okno={start:'2026-03-28',koniec:'2026-03-29',limitM:50000,celM:90000,wystartowala:true,zamknieta:true}
+  const odczyt=portAktywnosci(db,{zegar:()=>teraz,autoryzuj:()=>{throw new Error('nikogo już nie ma')},pobierz:()=>{throw new Error('nikogo już nie ma')}})
+  const raport=odczytAkcji(db,{wydarzenie:()=>({zatwierdzone:true,org:'test',id:'zamknieta',okno,uczestnicy:['a','b'],wersja:1,metryKoncowe:10000}),odczyt,zegar:()=>teraz})
+  assert.deepEqual([raport().stan,raport().metry],['archiwum',10000])
+})
+
+test('odbiór 7 · zakres „odczucia” dla trenera: notatkę widzi tylko trener, który ma ten zakres',{todo:'DECYZJA: dziś o widoczności notatki decyduje zgoda zdrowotna zawodnika i znacznik przy wpisie; zakres odczucia w Genesis nie jest sprawdzany, a ekran zgód pokazuje go jako wyłączony (PARYTET 3.11)'},async t=>{
+  const x=await swiatBety(t),{s}=x
+  await daneAni(x)
+  const zakresy=(await s.ok('genesis',{typ:'zgody'},await x.wejdz('ania'))).trenerzy[0].zakresy
+  assert.equal(zakresy.odczucia,false,'ekran zgód Ani: trener nie ma zakresu odczucia')
+  assert.doesNotMatch(JSON.stringify(await s.ok('treningi',{cel:'ania'},await x.piotr())),/ANIA-NOTATKA/,'trener bez zakresu odczucia czyta notatkę')
+})
