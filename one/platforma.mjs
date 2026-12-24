@@ -44,6 +44,11 @@ function numeryProfili(dodatkowe=[]){
 export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],wyniki,przyjete=()=>[],zgodyTrenera){
   const zewnetrzna=dane.tozsamosc===true,probki=dane.probki!==false
   const zakresy=numeryProfili(zewnetrzna?dane.zakresy:[])
+  // Przy prawdziwych kontach plan jest jeden: kalendarz trenera. Tydzień liczymy z niego przy każdym odczycie, a stara siatka nie przyjmuje zmian.
+  const jedenPlan=zewnetrzna&&!probki
+  let siatka=null
+  const zKalendarza=(o,a)=>jedenPlan?{...a,szkic:null,historia:[],...(siatka&&a.zgoda&&a.trener?siatka(o.id,a.id,a.trener,dzienTreningu(zegar()).tydzien):
+    {plan:Array(7).fill(''),zlecenia:Array(7).fill(0),wersja:0})}:a
   const trening=postep(bazaSerii)
   const importy=archiwum??pamiec()
   const {organizacje,katalog,konta}=structuredClone(dane)
@@ -610,7 +615,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     const biegiTygodnia=(a,trener)=>a.metry.length?a.metry:zDziennika(a,trener).find(w=>w.od===dzienTreningu(zegar()).tydzien)?.metry??[]
     const przypisani=()=>o.osoby.filter(a=>a.trener===s.konto&&a.zgoda)
     if(['seria','krok','raportSerii'].includes(typ)){
-      const a=typ==='raportSerii'?znajdz(przypisani(),q.cel):wlasny()
+      const a=zKalendarza(o,typ==='raportSerii'?znajdz(przypisani(),q.cel):wlasny())
       const zakres=zakresy.get(o.id+'/'+a.id)
       wymagaj(zakres)
       if(typ==='krok')return trening.potwierdz(zakres,a,zegar(),q)
@@ -654,10 +659,10 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       return {wejscia:k.wejscia,wpisy}
     }
     if(typ==='wlasne'){
-      const a=wlasny(),{id,nazwa,tempo,plan,zgoda,cel,tetno,celNr=0}=a
+      const a=wlasny(),{id,nazwa,tempo,zgoda,cel,tetno,celNr=0}=a,{plan}=zKalendarza(o,a)
       const studio=dostepDoWizyt(o.klienci.find(x=>x.id===id))
       // Kilometry z dziennika liczy tylko ekran główny. Inne usługi pytają o profil przy każdym żądaniu.
-      return structuredClone({id,nazwa,tempo,plan,zgoda,cel,metry:q.tydzien===true?biegiTygodnia(a):a.metry,tetno,studio,wersjaCelu:celNr,maTrenera:Boolean(a.trener)})
+      return structuredClone({id,nazwa,tempo,plan,zgoda,cel,metry:q.tydzien===true?biegiTygodnia(a):a.metry,tetno,studio,wersjaCelu:celNr,maTrenera:Boolean(a.trener),...(jedenPlan?{jedenPlan}:{})})
     }
     // Próba kontraktu w Convergence, do przyjęcia przez właściciela One.
     // Cel ustala właściciel profilu. Zmiana obowiązuje od bieżącego tygodnia w Polsce, a wcześniejsze tygodnie zachowują swój cel.
@@ -752,8 +757,8 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       return {wersja:1,zrodlo:q.zrodlo,punkty:q.punkty,doSportu:false,doAkcji:false}
     }
     if(typ==='wydarzenia') return structuredClone(o.wydarzenia)
-    const widokPlanu=a=>{
-      const szkic=a.szkic
+    const widokPlanu=osoba=>{
+      const a=zKalendarza(o,osoba),szkic=a.szkic
       const dostepny=szkic&&szkic.autor===s.konto&&przypisani().some(x=>x.id===szkic.z)
       // Trener widzi bieżący cel. Kiedy i jak osoba go zmieniała, wie tylko ona.
       const {cele,celNr,...reszta}=a
@@ -761,7 +766,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     }
     if(typ==='decyzjePlanu'){
       wymagaj(Object.keys(q).length===1,400)
-      const a=znajdz(przypisani(),q.cel)
+      const a=zKalendarza(o,znajdz(przypisani(),q.cel))
       return {nazwa:a.nazwa,plan:a.plan.slice(),wersja:a.wersja,szkic:!!a.szkic,
         decyzje:structuredClone(widokPlanu(a).historia)}
     }
@@ -778,14 +783,15 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       const a=wiersze.find(x=>x.id===cel)??wiersze[0]
       if(!a)return {osoby,stron,strona:indeks,liczba:0}
       const zakres=zakresy.get(o.id+'/'+a.id)
-      const raport=zakres?trening.stan(zakres,a,zegar()):null
+      const raport=zakres?trening.stan(zakres,zKalendarza(o,a),zegar()):null
       const profil=widokPlanu(a)
       profil.historia=profil.historia.slice(-4)
       profil.metry=biegiTygodnia(a,true)
-      return structuredClone({osoby,profil,stron,strona:indeks,liczba:lista.length,biblioteka,dni,raport})
+      return structuredClone({osoby,profil,stron,strona:indeks,liczba:lista.length,biblioteka,dni,raport,...(jedenPlan?{jedenPlan:dzienTreningu(zegar()).tydzien}:{})})
     }
     if(typ==='plan') return structuredClone({osoby:przypisani().map(widokPlanu),biblioteka,dni})
     if(['szkic','zatwierdz','odrzuc'].includes(typ)){
+      wymagaj(!jedenPlan)
       const oryginal=znajdz(przypisani(),q.cel)
       const cel=structuredClone(oryginal)
       wymagaj(q.wersja===cel.wersja,409)
@@ -970,8 +976,8 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     const {o}=dostep(s)
     wymagaj(s.rola==='zawodnik')
     const widoczne=new Set()
-    for(const a of o.osoby){
-      const zakres=zakresy.get(o.id+'/'+a.id)
+    for(const osoba of o.osoby){
+      const a=zKalendarza(o,osoba),zakres=zakresy.get(o.id+'/'+a.id)
       if(!zakres||!poKoncie.get(a.id)?.role.some(r=>r.org===o.id&&r.rola==='zawodnik'))continue
       const stan=trening.stan(zakres,a,zegar())
       stan.serie.forEach((n,i)=>{
@@ -1162,5 +1168,5 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     if(i>=0)konta.splice(i,1)
     poKoncie.delete(konto)
   }
-  return {zakresyRaportu,przedluz,zapomnij,przyjmij,wynikiPojedynku,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,celeTygodni,rozmowa}
+  return {podlaczPlan(f){siatka=f},zakresyRaportu,przedluz,zapomnij,przyjmij,wynikiPojedynku,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,celeTygodni,rozmowa}
 }

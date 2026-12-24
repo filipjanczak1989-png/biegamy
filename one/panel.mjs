@@ -87,7 +87,7 @@ async function pokazModul(nazwa,a,postep,dzien){
 async function sciezki(a,datowane){
   const stan=await api('seria')
   const dzis=datowane?.[stan.dzien]?.map(w=>w.typ).join(' + ')
-  el(root,'p','Dziś · '+(dzis||a.plan[stan.dzien])+' · '+stan.data)
+  el(root,'p','Dziś · '+(dzis||a.plan[stan.dzien]||'Bez planu')+' · '+stan.data)
   const menu=el(root,'div','','wiersz')
   if(!lokalny)for(const typ of ['Mój dzień','Historia','Jedzenie','Odznaki','Miasto Dobra','Społeczność']){
     przycisk(menu,typ,()=>sekcja(typ))
@@ -375,7 +375,7 @@ function tydzien(a,dni,zmienDzien,zamien,datowane){
     const pole=zamien?el(d,'button'):d
     el(pole,'small',dni[i])
     const wpisy=datowane?.[i]??[]
-    if(!wpisy.length||t==='Mobilność'&&!wpisy.some(w=>w.typ==='Dzień wolny'))el(pole,'b',t)
+    if(!wpisy.length||t==='Mobilność'&&!wpisy.some(w=>['Dzień wolny',t].includes(w.typ)))el(pole,'b',t||'Bez planu')
     if(wpisy.length)d.classList.add('datowany')
     for(const w of wpisy){
       el(pole,'b',w.typ+(w.minuty?' · '+w.minuty+' min':w.metry?' · '+w.metry/1000+' km':''))
@@ -474,6 +474,7 @@ async function trener(){
     return
   }
   if(!lokalny)przycisk(root,'Kalendarz treningowy',()=>sekcja('Plan treningowy',a.id),'glowny')
+  if(wynik.jedenPlan)return tydzienKalendarza(a,dni,wynik.jedenPlan)
   const h=el(root,'div','','wiersz')
   el(h,'h2',a.szkic?'Podgląd zmiany':'Plan tygodnia')
   el(h,'span','Wersja '+a.wersja)
@@ -533,6 +534,20 @@ async function trener(){
   const uwaga=!realizacja?'Nie można obliczyć postępu.':a.tetno===null?'Brakuje tętna z ostatniego treningu. Porównaj odczucia przed zmianą planu.':realizacja.pozostalo===0?'Cel tygodnia osiągnięty.':'W tym tygodniu do celu brakuje '+km(realizacja.pozostalo)+'. To podsumowanie, nie dodatkowe zadanie.'
   el(root,'p','Czesław  /  '+uwaga,'uwaga')
   for(const h of a.historia.slice(-4).reverse()) el(root,'p','Wersja '+h.wersja+' · '+(h.typ==='zatwierdz'?'Zatwierdzono':'Odrzucono')+' · '+h.propozycja.join(' / '),'sub')
+}
+// Przy prawdziwych kontach trener ma jeden plan. Ten ekran tylko go pokazuje, a zmiany wprowadza się w kalendarzu.
+async function tydzienKalendarza(a,dni,od){
+  const {plan,wersja}=(await api('historiaBiegow',{cel:a.id,kalendarz:true})).biegi
+  const wpisy=dni.map((_,i)=>{
+    const data=new Date(Date.parse(od)+i*86400000).toISOString().slice(0,10)
+    return plan.filter(w=>w.data===data)
+  })
+  const h=el(root,'div','','wiersz')
+  el(h,'h2','Plan tygodnia')
+  el(h,'span','Od '+od+' · wersja '+wersja)
+  tydzien(a,dni,null,null,wpisy)
+  el(root,'p',wpisy.some(d=>d.length)?'To ten sam plan, który widzi zawodnik. Zmienisz go w kalendarzu treningowym.':
+    'Ten tydzień jest pusty. Zaplanuj go w kalendarzu treningowym, a zawodnik zobaczy to samo.','sub')
 }
 // Moderatorem jest osoba wyznaczona, w dowolnej roli. Bez wyznaczenia przycisku nie ma nikt.
 async function wejscieModeracji(){

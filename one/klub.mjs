@@ -401,7 +401,7 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona}={}){
       // Wpis z konkretną datą zastępuje ogólną sugestię biegu, ale nie odwołuje mobilności.
       const biegowy=kalendarz.tydzien(p,s,stan.tydzien)
       const biegi=biegowy[stan.dzien]
-      const typy=biegi.length?biegi.map(w=>w.typ):[a.plan[stan.dzien]]
+      const typy=biegi.length?biegi.map(w=>w.typ):[a.plan[stan.dzien]].filter(Boolean)
       const kat=paliwo.kategoria(stan.data,typy.map(type=>({date:stan.data,type,status:'planned'})),[])
       const {id,opis,cel}=globalThis.BM_CEGIELKI.wyzwanieDnia(stan.data)
       return {tydzien:{biegowy,plan:a.plan,indeks:stan.dzien,serie:stan.serie,cel:a.cel,metry:a.metry,zgoda:a.zgoda,wersja:stan.wersja},

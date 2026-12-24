@@ -9,7 +9,7 @@ import {dzienW} from './przeklad.mjs'
 //   poprawia stary rekord tylko wtedy, gdy od przejścia nikt go nie ruszył
 //   nigdy niczego nie kasuje i niczego nie pokazuje szerzej niż w One. Resztę wymienia w raporcie do decyzji
 //   nie zmienia wyniku zakończonej akcji ani nie dolicza do trwającej treningu, o który zawodnik nie odpowiedział
-const TYP_PLANU={'Trening siłowy':'Siłownia','Dzień wolny':'Odpoczynek','Rower':'Rower','Regeneracja':'Regeneracja','Spokojny bieg':'Spokojny','Długi bieg':'Wybieganie','Bieg ciągły':'Tempo','Progresja':'Progresja','Interwały':'Interwały'}
+const TYP_PLANU={'Trening siłowy':'Siłownia','Dzień wolny':'Odpoczynek','Rower':'Rower','Mobilność':'Mobilność','Regeneracja':'Regeneracja','Spokojny bieg':'Spokojny','Długi bieg':'Wybieganie','Bieg ciągły':'Tempo','Progresja':'Progresja','Interwały':'Interwały'}
 const iso=ms=>new Date(ms).toISOString()
 // Numery biegów i planów, które powrót mógł dopisać do starej bazy. Ponowne przejście rozpoznaje je i nie wczytuje drugi raz.
 export function numeryPowrotu(db,org){

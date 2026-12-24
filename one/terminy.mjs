@@ -6,7 +6,7 @@ const biegi=[...new Set([...biblioteka.filter(x=>!['Mobilność','Odpoczynek'].i
 function wymagaj(ok,kod=400){
   if(!ok)throw Object.assign(Error('Sprawdź termin i wersję planu.'),{kod})
 }
-const inne=['Trening siłowy','Rower','Regeneracja','Dzień wolny']
+const inne=['Trening siłowy','Rower','Mobilność','Regeneracja','Dzień wolny']
 const pozabiegowy=w=>inne.includes(w.typ)
 function sprawdz(q){
   wymagaj(q&&typeof q==='object')
@@ -195,7 +195,7 @@ export function terminy(db,wycofajImport,wlasnyFit){
   }
   function wolnyDzien(plan,w){
     wymagaj(!plan.some(x=>x.data===w.data&&x.id!==w.id&&x.decyzja!=='odwołano'&&
-      (x.typ==='Dzień wolny'||w.typ==='Dzień wolny')),409)
+      (x.typ==='Dzień wolny'||w.typ==='Dzień wolny'||x.typ==='Mobilność'&&w.typ==='Mobilność')),409)
   }
   function zapiszTydzien(p,s,q){
     wymagaj(Object.keys(q).sort().join()==='cel,tydzien,wersja'&&Array.isArray(q.tydzien)&&q.tydzien.length===7)
@@ -396,9 +396,22 @@ export function terminy(db,wycofajImport,wlasnyFit){
     }
     return dni
   }
+  // Tydzień dla ekranów, które znają siedem nazw: prowadzenie mobilności, tablica grupy i żywienie. Numerem zlecenia jest chwila
+  // zaplanowania, bo numery biegów powtarzają się u kolejnych trenerów. Dzień bez wpisu zostaje pusty, a nie „odpoczynek”.
+  const zaplanowano=db.prepare('SELECT czas FROM plan_biegow WHERE org=? AND konto=? AND trener=? AND wersja=?')
+  function siatka(org,konto,trener,poniedzialek){
+    const klucz=[org,konto,trener],plan=Array(7).fill(''),zlecenia=Array(7).fill(0)
+    for(const w of wTygodniu.all(...klucz,poniedzialek,poniedzialek)){
+      const i=(Date.parse(w.data)-Date.parse(poniedzialek))/86400000
+      if(plan[i]&&w.typ!=='Mobilność')continue
+      plan[i]=w.typ
+      zlecenia[i]=zaplanowano.get(...klucz,w.id).czas
+    }
+    return {plan,zlecenia,wersja:lista.get(...klucz)?.wersja??0}
+  }
   const poWersji=zapytanie(`SELECT id,typ,metry,decyzja,${aktualny} AS aktualna,${dodatkowe} FROM plan_biegow AS b
     WHERE org=? AND konto=? AND trener=? AND wersja=?`)
-  return {...dziennikOdcinkow(db,zakres,poWersji,wycofajImport,wlasnyFit),kopiuj,cofnij,grupa,czytaj,dawne,zapisz,decyzjaBiegu,historiaBiegow,ostatniaWersja,tydzien,powiadomienie,odczytano}
+  return {...dziennikOdcinkow(db,zakres,poWersji,wycofajImport,wlasnyFit),kopiuj,cofnij,grupa,czytaj,dawne,zapisz,decyzjaBiegu,historiaBiegow,ostatniaWersja,tydzien,siatka,powiadomienie,odczytano}
 }
 
 // Identyfikatory są lokalne dla jednej relacji, nie są identyfikatorami kont.

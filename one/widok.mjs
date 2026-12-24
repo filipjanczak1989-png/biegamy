@@ -349,7 +349,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       if(cel)przycisk(belka,'Zaplanuj bieg',()=>edytuj(),'glowny')
       if(!plan.length)el(blok,'p',tylkoPlan?'Wybierz tydzień od poniedziałku do niedzieli lub dodaj jeden trening.':'Nie ma jeszcze zaplanowanych biegów.')
       const edytor=el(blok,'div')
-      const inne=['Trening siłowy','Rower','Regeneracja','Dzień wolny']
+      const inne=['Trening siłowy','Rower','Mobilność','Regeneracja','Dzień wolny']
       function notatka(r,w){
         const x=el(el(r,'label','Opis trenera'),'textarea')
         x.maxLength=600
@@ -1040,7 +1040,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         el(lewa,'h2',opisBiegu(w))
         if(w.odcinki)el(lewa,'p',rozpisz(w.odcinki).opis)
       }
-      if(d.plan==='Mobilność'&&!wolny(indeks))el(lewa,'p','Dodatkowo · Mobilność')
+      if(d.plan==='Mobilność'&&!wolny(indeks)&&!biegowy[indeks].some(w=>w.typ===d.plan))el(lewa,'p','Dodatkowo · Mobilność')
     }else{
       const wolne=d.plan==='Odpoczynek'
       el(lewa,'p',wolne?'Dziś odpoczywasz.':d.plan?'Cześć! Dziś w planie':'Cześć!')
@@ -1050,7 +1050,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     const rozpiska=plan.map((typ,i)=>!biegowy[i].length||typ==='Mobilność'&&!wolny(i)?typ:biegowy[i].map(opisBiegu).join(' + '))
     listaTygodnia(lewa,el,dni,rozpiska,indeks,serie)
     for(const [i,t] of plan.entries())if(t==='Mobilność'&&!wolny(i)&&biegowy[i].length){
-      lewa.querySelectorAll('.dni-planu li span')[i].textContent+=' + '+biegowy[i].map(opisBiegu).join(' + ')
+      lewa.querySelectorAll('.dni-planu li span')[i].textContent=[...biegowy[i].some(w=>w.typ===t)?[]:[t],...biegowy[i].map(opisBiegu)].join(' + ')
     }
     if(d.plan==='Mobilność'&&!wolny(indeks)){
       const przyc=serie[indeks]===16?'Zobacz podsumowanie':serie[indeks]?'Wznów z Czesławem':'Ćwicz z Czesławem'
