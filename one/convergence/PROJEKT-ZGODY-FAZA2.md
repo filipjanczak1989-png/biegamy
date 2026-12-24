@@ -48,20 +48,11 @@ Zgadzam się, żeby BiegaMy One zapisywał mój sen, zmienność rytmu serca (HR
 
 Do wykonania po zatwierdzeniu (dziś niezrobione): dopisanie kategorii `regeneracja` do Genesis (`ZDROWIE`, `ZAKRESY`), rozdziału do `dokumenty.mjs` i nazwy na ekran zgód. Do tego czasu tam, gdzie obowiązują zgody, One odmawia zapisu regeneracji (próba `odbiór 9`).
 
-## Ból i dyskomfort (nowa kategoria, dopisana 24.12.2026 po powstaniu zgłoszeń bólu)
+## Ból i dyskomfort (nowa kategoria)
 
-Zgadzam się, żeby BiegaMy One zapisywał moje zgłoszenia bólu i dyskomfortu.
+Projekt tekstu tej zgody jest w osobnym pliku: `PROJEKT-ZGODY-BOL.md` (Klaudiusz III, 24.12.2026), razem z pytaniami do prawnika. To jedyny projekt tej zgody. Wersję, którą dopisałem tutaj tego samego wieczoru, usunąłem, żeby nie było dwóch tekstów do zatwierdzenia.
 
-- Co zapisujemy: dzień, miejsce i stronę ciała, nasilenie, wpływ na trening, Twój opis oraz to, czy ból trwa, czy ustąpił. Wszystko wpisujesz sam.
-- Po co: żebyś miał historię tego, co i kiedy bolało, i mógł pokazać ją trenerowi.
-- Trener: zobaczy zgłoszenie tylko wtedy, gdy dasz mu zakres Ból i dyskomfort i przy tym zgłoszeniu zaznaczysz, że chcesz mu je pokazać. Jedno bez drugiego nie wystarcza. Zobaczysz, kiedy trener je przeczytał.
-- Czego One nie robi: nie rozpoznaje przyczyny, nie ocenia, czy możesz trenować, i nie wysyła trenerowi wiadomości poza aplikację. To nie jest porada lekarska. Z bólem, który niepokoi, idź do lekarza albo fizjoterapeuty, a przy objawach nagłych dzwoń pod 112.
-- Bez zgody: tej części One po prostu nie ma. O bólu możesz powiedzieć trenerowi sam.
-- Po cofnięciu usuwamy wszystkie zgłoszenia, a trener traci do nich dostęp.
-
-Stan w kodzie: kategoria `bol` i zakres `bol` są w Genesis, rozdział nazywa się „Ból i dyskomfort” (`convergence/dokumenty.mjs`). Tam, gdzie obowiązują zgody, zapis jest zamknięty, dopóki tego rozdziału nie ma w zatwierdzonym tekście (próba `odbiór 14a`, próby w `bol.test.mjs`). Generator planu nadal pyta o ból osobno i od razu zapomina odpowiedź, co obejmuje zgoda na Odczucia.
-
-Do sprawdzenia przez prawnika: czy opis wpisywany przez zawodnika może zawierać rozpoznanie lekarskie, jak długo przechowywać zgłoszenia, które ustąpiły, oraz czy zakres dla trenera wymaga osobnego oświadczenia.
+Pytanie z tamtego pliku o rozjazd z polityką prywatności (ponowne nadanie zakresu odsłaniało dawne zgłoszenia) jest zamknięte w kodzie dla wszystkich zakresów zdrowotnych: `CYKL-ZGODY.md`.
 
 ## Analiza przez model AI (nowa, osobna zgoda, na przyszłość)
 

@@ -102,7 +102,26 @@ const lista=[
   ['dokumenty.mjs',"wersja:skrot(wspolna.trim()+'\\n'+r.trim())","wersja:skrot(tekst)",Z],
   ['dokumenty.mjs',"&&/^Zgadzam się/.test(oswiadczenie??'')","",Z],
   ['dokumenty.mjs',"  wymagaj(PODSTAWOWE.every(k=>kategorie[k]),503,'Brakuje zgody na któryś rodzaj danych o zdrowiu')\n","",Z],
-  ['dokumenty.mjs',"!kategorie[kategoria]&&","",Z]
+  ['dokumenty.mjs',"!kategorie[kategoria]&&","",Z],
+  // Cykl życia zakresu zdrowotnego (Operation Genesis, Consent Lifecycle): ponowne nadanie zakresu nie odsłania danych sprzed cofnięcia,
+  // nowy trener nie dziedziczy danych z czasu poprzedniego. Jedna reguła w Genesis (most-one), stosowana w każdym miejscu odczytu.
+  ['../genesis/most-one.mjs',"o?.stan==='udzielona'?(o.wersja>1?o.czas:odTrenera):0","0",P],
+  ['../genesis/most-one.mjs',"(o.wersja>1?o.czas:odTrenera)","odTrenera",P],
+  ['../genesis/most-one.mjs',"(o.wersja>1?o.czas:odTrenera)","(o.wersja>1?o.czas:0)",P],
+  ['../genesis/most-one.mjs',"?Math.min(...decyzje.map(z=>z.czas)):0","?0:0",P],
+  ['../platforma.mjs',"            a.okresy=na.okresy\n            a.poczatki=na.poczatki\n","            a.okresy=na.okresy\n",P],
+  ['../bol.mjs',"const w=dlaTrenera(k.org,q.cel,dla,od(p,s,q.cel)).find(","const w=dlaTrenera(k.org,q.cel,dla,-1).find(",P],
+  ['../platforma.mjs',"return Math.max(z?.[zakres]??0,z?.treningi??0)","return 0",P],
+  ['tozsamosc.mjs',"const {okresy,poczatki,okresZgody,...reszta}=a","const {okresy,okresZgody,...reszta}=a",P],
+  ['../bol.mjs',".filter(([w])=>w.dla===dla&&w.zapisano>od).map(",".filter(([w])=>w.dla===dla).map(",P],
+  ['../bol.mjs',"historia:h.filter(v=>v.dla===dla&&v.zapisano>od).map(","historia:h.filter(v=>v.dla===dla).map(",P],
+  ['../bol.mjs',"pokazane=w=>dla!==null&&w.dla===dla&&w.zapisano>od(p,s,k.konto)","pokazane=w=>dla!==null&&w.dla===dla",P],
+  ['../rozmowa-treningu.mjs',"widoczna=!!z.odbiorca&&n?.dla===z.odbiorca&&n.czas>z.odOdczuc","widoczna=!!z.odbiorca&&n?.dla===z.odbiorca",P],
+  ['../pomiar-biegu.mjs',"||trener&&!(Date.UTC(1989,11,31)+w.start*1000>odTetna))w.tetno=null",")w.tetno=null",P],
+  ['../pomiar-biegu.mjs',"+w.start*1000>odTetna","+w.start*1000>=0",P],
+  ['../dziennik-jedzenia.mjs',"dzienZOpisem(k.org,d<=granica?NIKT:konto,d,!t)","dzienZOpisem(k.org,konto,d,!t)",P],
+  ['../dziennik-jedzenia.mjs',"d<=granica?NIKT:konto","d<granica?NIKT:konto",P],
+  ['../zespol-trenera.mjs',"p.poczatekZakresu?.(s,a.id,'odczucia')??0,p.poczatekZakresu?.(s,a.id,'bol')??0,","",P],
 ]
 const testy=[Z,K,J,T,R,H,P,G],adresTestu=n=>fileURLToPath(new URL('../'+n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)

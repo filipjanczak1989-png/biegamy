@@ -1,5 +1,5 @@
 import {SYSTEM} from './genesis.mjs'
-import {wymagaj,blad,PLATFORMA} from './zdarzenia.mjs'
+import {wymagaj,blad,PLATFORMA,ZDROWIE} from './zdarzenia.mjs'
 
 // Most do platformy One bez zmian w jej plikach. Genesis jest źródłem tożsamości,
 // ról, relacji i zgód. One zachowuje plan, serie, wizyty i sesje.
@@ -69,8 +69,19 @@ export function daneOne(g,wzorzec,{numer=null,pakiet='plus',przyklady=()=>false}
       a.zgoda=trenerzy.length===1&&ktorykolwiek(g,id,a.trener,a.id)
       // Okres zgody per zakres: numer ostatniej decyzji zawodnika wobec bieżącego trenera.
       // Każde udzielenie i cofnięcie daje nowy numer, więc ponowna zgoda nie odsłania starych danych.
-      const decyzje=g.zgody(SYSTEM,{org:id,zawodnik:a.id}).filter(z=>z.odbiorca===a.trener)
+      const wszystkieDecyzje=g.zgody(SYSTEM,{org:id,zawodnik:a.id}),decyzje=wszystkieDecyzje.filter(z=>z.odbiorca===a.trener)
       a.okresy=Object.fromEntries(ZAKRESY_TRENERSKIE.map(z=>[z,decyzje.filter(x=>x.zakres===z).at(-1)?.wersja??0]))
+      // Zakresy zdrowotne i zgoda na treningi: chwila, od której trwa bieżący okres. One pokazuje trenerowi tylko dane zdrowotne zapisane
+      // po tej chwili, więc ponowne nadanie zakresu nie odsłania niczego sprzed cofnięcia, a nowy trener nie dziedziczy danych z czasu
+      // poprzedniego. Zero znaczy: pierwsza, nieprzerwana zgoda dla pierwszego trenera tej osoby, czyli wszystko z okresu zgody na treningi.
+      // Jedna reguła dla wszystkich zakresów, liczona tutaj, z historii decyzji w Genesis.
+      // U kolejnego trenera granicą jest jego pierwsza zgoda od tej osoby, a nie każde nadanie z osobna: notatka zaznaczona „dla trenera”
+      // już za jego czasów staje się widoczna, gdy zawodnik pierwszy raz da mu zakres odczuć, tak jak zapowiada ekran.
+      const odTrenera=wszystkieDecyzje.some(z=>z.odbiorca!==a.trener)?Math.min(...decyzje.map(z=>z.czas)):0
+      a.poczatki=Object.fromEntries([...ZDROWIE,'treningi'].map(z=>{
+        const o=decyzje.filter(x=>x.zakres===z).at(-1)
+        return [z,o?.stan==='udzielona'?(o.wersja>1?o.czas:odTrenera):0]
+      }))
       o.klienci.find(k=>k.id===a.id).nazwa=a.nazwa
       if(numer)wynik.zakresy.push([id+'/'+a.id,numer(id,a.id)])
     }

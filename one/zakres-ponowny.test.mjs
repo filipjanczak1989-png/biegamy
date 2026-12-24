@@ -1,9 +1,9 @@
-// Reprodukcja dla Klaudiusza II: cofnięcie i ponowne nadanie samego zakresu zdrowotnego odsłania trenerowi dane sprzed cofnięcia.
-// Uruchomienie: node --test one/convergence/reprodukcja-zakresu.mjs
-// Dopóki usterka trwa, próby są czerwone, dlatego plik nie należy do zestawu *.test.mjs. Po naprawie w Genesis można go tam przenieść.
+// Reprodukcja Klaudiusza III (24.12.2026): cofnięcie i ponowne nadanie samego zakresu zdrowotnego odsłaniało trenerowi dane sprzed cofnięcia.
+// Naprawione w Genesis (most-one, poczatki) i w miejscach odczytu: convergence/CYKL-ZGODY.md. Próby są zielone, więc plik należy do zestawu.
+// Treść prób bez zmian. Szersza próba, z restartem, pamięcią panelu, ponownym pokazaniem i zmianą trenera: privacy-odbior.test.mjs, odbiór 15.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {swiat,utc} from './swiat-fit.mjs'
+import {swiat,utc} from './convergence/swiat-fit.mjs'
 
 const DZIS='2026-12-23',ID='1'.repeat(32)
 const DANE={

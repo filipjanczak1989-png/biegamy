@@ -48,8 +48,10 @@ export function dziennikBolu(db){
   }
   const tresc=w=>Object.fromEntries(POLA.map(n=>[n,w[n]]))
   // Zgłoszenie znika trenerowi w całości, gdy zawodnik przestaje je pokazywać. Wcześniejszych wersji, których mu nie pokazał, też nie zobaczy.
-  const dlaTrenera=(org,konto,dla)=>dla===null?[]:poId(wszystkie.all(org,konto)).filter(([w])=>w.dla===dla).map(([w,...h])=>({id:w.id,wersja:w.wersja,...tresc(w),zapisano:w.zapisano,nowe:w.odczyt===null,
-    historia:h.filter(v=>v.dla===dla).map(v=>({...tresc(v),zapisano:v.zapisano}))}))
+  // Po ponownym nadaniu zakresu „bol” trener nie odzyskuje zgłoszeń sprzed cofnięcia: liczą się wersje zapisane w bieżącym okresie zakresu.
+  const od=(p,s,konto)=>p.poczatekZakresu?.(s,konto,'bol')??0
+  const dlaTrenera=(org,konto,dla,od)=>dla===null?[]:poId(wszystkie.all(org,konto)).filter(([w])=>w.dla===dla&&w.zapisano>od).map(([w,...h])=>({id:w.id,wersja:w.wersja,...tresc(w),zapisano:w.zapisano,nowe:w.odczyt===null,
+    historia:h.filter(v=>v.dla===dla&&v.zapisano>od).map(v=>({...tresc(v),zapisano:v.zapisano}))}))
   function bol(p,s,q){
     const k=p.kontekst(s),{cel,...reszta}=q??{}
     wymagaj(klucze(reszta))
@@ -58,12 +60,12 @@ export function dziennikBolu(db){
       wymagaj(typeof cel==='string')
       const dla=odbiorca(p,s,cel)
       wymagaj(dla!==null,403)
-      return {dzis:slownik.dzis,podopieczny:p.nazwaPodopiecznego(s,cel),zgloszenia:dlaTrenera(k.org,cel,dla)}
+      return {dzis:slownik.dzis,podopieczny:p.nazwaPodopiecznego(s,cel),zgloszenia:dlaTrenera(k.org,cel,dla,od(p,s,cel))}
     }
     wymagaj(k.rola==='zawodnik'&&cel===undefined,403)
-    const dla=odbiorca(p,s,k.konto)
+    const dla=odbiorca(p,s,k.konto),pokazane=w=>dla!==null&&w.dla===dla&&w.zapisano>od(p,s,k.konto)
     return {...slownik,trener:dla!==null,zgloszenia:poId(wszystkie.all(k.org,k.konto)).map(([w,...h])=>({id:w.id,wersja:w.wersja,...tresc(w),zapisano:w.zapisano,
-      dlaTrenera:dla!==null&&w.dla===dla,odczyt:dla!==null&&w.dla===dla?w.odczyt:null,historia:h.map(v=>({...tresc(v),zapisano:v.zapisano}))}))}
+      dlaTrenera:pokazane(w),odczyt:pokazane(w)?w.odczyt:null,historia:h.map(v=>({...tresc(v),zapisano:v.zapisano}))}))}
   }
   function zapiszBol(p,s,q){
     const k=zawodnik(p,s)
@@ -103,7 +105,7 @@ export function dziennikBolu(db){
     wymagaj(klucze(q,'cel','id','wersja')&&[q.cel,q.id].every(x=>typeof x==='string')&&liczba(q.wersja,1,1e6))
     const dla=odbiorca(p,s,q.cel)
     wymagaj(dla!==null,403)
-    const w=dlaTrenera(k.org,q.cel,dla).find(x=>x.id===q.id)
+    const w=dlaTrenera(k.org,q.cel,dla,od(p,s,q.cel)).find(x=>x.id===q.id)
     wymagaj(w,404)
     wymagaj(w.wersja===q.wersja,409)
     przeczytaj.run(Date.now(),k.org,q.cel,q.id,q.wersja,dla)
@@ -118,7 +120,7 @@ export function dziennikBolu(db){
     return {osoby:osoby.sort((a,b)=>b.nowe-a.nowe||a.nazwa.localeCompare(b.nazwa,'pl')),nowe:osoby.reduce((n,a)=>n+a.nowe,0)}
   }
   function stanOsoby(p,s,org,konto){
-    const l=dlaTrenera(org,konto,odbiorca(p,s,konto)),trwa=l.filter(w=>w.stan==='trwa')
+    const l=dlaTrenera(org,konto,odbiorca(p,s,konto),od(p,s,konto)),trwa=l.filter(w=>w.stan==='trwa')
     return {ile:l.length,nowe:l.filter(w=>w.nowe).length,trwa:trwa.length,od:trwa.map(w=>w.dzien).sort()[0]??null}
   }
   return {stanOsoby,polecenia:{bol,zapiszBol,usunBol,odczytBolu,noweBole}}

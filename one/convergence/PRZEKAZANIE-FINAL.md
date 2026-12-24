@@ -28,7 +28,7 @@ Wcześniejsza głowa `828c10c6` nie pasuje do dostawy: jej rejestr izolacji nie 
 **Reprodukcja:** cztery próby na danych syntetycznych, dziś wszystkie czerwone na ostatniej asercji.
 
 ```bash
-node --test one/convergence/reprodukcja-zakresu.mjs
+node --test one/zakres-ponowny.test.mjs      # po naprawie w Genesis plik przeniesiony do zestawu, wszystkie cztery próby zielone (Klaudiusz II)
 ```
 
 Kroki: zawodnik zapisuje dane i pokazuje je trenerowi, cofa sam jeden zakres (trener nie widzi nic), daje ten sam zakres ponownie, a trener znów widzi dane sprzed cofnięcia.

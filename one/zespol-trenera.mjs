@@ -126,7 +126,7 @@ export function zespol(db,{terminy,plan,rozmowy,trener,kluczOsoby,sygnalyFormy,s
   // Uprawnienia czytamy przy każdym pytaniu. Z pamięci pochodzą tylko liczby policzone dla dokładnie tych zakresów, tego okresu zgody i tego dnia.
   function dostep(p,s,k,a){
     const z=p.zakresyRaportu(s,a.id),t=dzis(),zakresy={plan:z.plan===true,treningi:z.treningi===true}
-    return {t,zakresy,znacznik:zakresy.treningi?JSON.stringify([t,zakresy.plan,z.odczucia===true,z.bol===true,p.odbiorcaOceny(s,a.id),zakresy.plan?p.okresPlanu(s,a.id):null,p.sladDziennika(s,a.id)]):null}
+    return {t,zakresy,znacznik:zakresy.treningi?JSON.stringify([t,zakresy.plan,z.odczucia===true,z.bol===true,p.poczatekZakresu?.(s,a.id,'odczucia')??0,p.poczatekZakresu?.(s,a.id,'bol')??0,p.odbiorcaOceny(s,a.id),zakresy.plan?p.okresPlanu(s,a.id):null,p.sladDziennika(s,a.id)]):null}
   }
   const tydzien=(x,od)=>{
     const koniec=dodaj(od,6),r=plan.zestaw(x.wpisy.filter(v=>v.dzien>=od&&v.dzien<=koniec),x.wynik.jednostki.filter(v=>v.data>=od&&v.data<=koniec))

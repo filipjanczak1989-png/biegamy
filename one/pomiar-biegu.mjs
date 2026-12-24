@@ -379,7 +379,9 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu,wycofajImport,wlasnyFit){
       return {nr:0,historia:[],wpisy:[],serie:[],ocena:null,znacznik:null,uwagi:[]}
     const prawa=trener?p.zakresyRaportu(s,args[1]):{plan:true,tetno:true}
     // Bez zgody zawodnika na zapisywanie odczuć trener widzi okrążenia, które mu pokazano, ale nie ocenę.
-    const rozmowaDla=()=>{const w=rozmowa(args,historia.length,odbiorca,trener);return trener&&prawa.odczucia===false&&w.ocena?{...w,ocena:{feel:null,comment:''}}:w}
+    // Ponowne nadanie zakresu nie odsłania dawnych danych: ocena i tętno sprzed bieżącego okresu zakresu zostają dla trenera puste, okrążenia nie.
+    const odOdczuc=trener?p.poczatekZakresu?.(s,args[1],'odczucia')??0:0,odTetna=trener?p.poczatekZakresu?.(s,args[1],'tetno')??0:0
+    const rozmowaDla=()=>{const w=rozmowa(args,historia.length,odbiorca,trener);return trener&&(prawa.odczucia===false||!(ostatnia.get(...args)?.czas>odOdczuc))&&w.ocena?{...w,ocena:{feel:null,comment:''}}:w}
     let plik
     for(const partia of trener?importy.slice(-1):importy){
       const [hash,lapy,mapa,format='fit']=JSON.parse(partia.dane)
@@ -387,8 +389,8 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu,wycofajImport,wlasnyFit){
       for(const [i,w] of przypisz(lapy,bloki,mapa).entries()){
         if(format==='gpx')w.typ='segment GPX'
         else if(w.kadencja!=null)Object.assign(w,{sport:'bieg',jednostkaKadencji:'cykle/min'})
+        if(!prawa.tetno||trener&&!(Date.UTC(1989,11,31)+w.start*1000>odTetna))w.tetno=null
         if(trener)delete w.start
-        if(!prawa.tetno)w.tetno=null
         Object.assign(historia[partia.pierwszy-1+i],w,{partia:partia.pierwszy})
       }
     }

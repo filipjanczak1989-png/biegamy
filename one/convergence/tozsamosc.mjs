@@ -161,7 +161,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
     }
     function przytnij(u,a){
       // Numery okresów zgody zdradzałyby trenerowi, ile razy zawodnik zmieniał decyzję.
-      const {okresy,okresZgody,...reszta}=a
+      const {okresy,poczatki,okresZgody,...reszta}=a
       const w={...reszta,zakresy:Object.fromEntries(ZAKRESY.map(z=>[z,ma(u,a.id,z)]))}
       if(!w.zakresy.plan)Object.assign(w,{plan:null,szkic:null,historia:[],zlecenia:null,cel:null})
       if(!w.zakresy.treningi)Object.assign(w,{tempo:null,metry:null})

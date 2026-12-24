@@ -63,7 +63,9 @@ export function rozmowaTreningu(db,{jednostka},aktywnosci,plan){
       return {...w,grupa:'bieg',rodzaj:o?.rodzaj??w.typTreningu??null,skad:o?'zawodnik':w.typTreningu?'plik':null,rewizja:o?.rewizja??0}
     })
     const z={k,trener,konto,wpisy:[...biegi,...inne.filter(w=>w.aktywna)],inne,dziennik,odbiorca,relacja:p.rozmowa(s,konto),
-      ukryte:trener&&zakresy.odczucia===false}
+      ukryte:trener&&zakresy.odczucia===false,
+      // Ocena zapisana przed ponownym nadaniem zakresu „odczucia” nie wraca do trenera sama. Zawodnik może ją zapisać jeszcze raz.
+      odOdczuc:p.poczatekZakresu?.(s,konto,'odczucia')??0}
     // Rodzaj biegu: najpierw słowo zawodnika, potem plik, na końcu jednostka planu, którą ten bieg wykonał. Inaczej zostaje nieoznaczony.
     z.slowa=poWpisie(wszystkieWersje.all(k.org,konto))
     z.odpowiedzi=poWpisie(wszystkieOdpowiedzi.all(k.org,konto))
@@ -79,10 +81,10 @@ export function rozmowaTreningu(db,{jednostka},aktywnosci,plan){
   }
   const znacznik=(kl,n)=>createHash('sha256').update(JSON.stringify([...kl,n.wersja,n.czas,n.dla])).digest('hex')
   function rozmowa(z,w){
-    const kl=klucz(z,w),wpis=w.dostawca+'/'+w.id,lista=z.slowa.get(wpis)??[],odp=z.odpowiedzi.get(wpis)??[],n=lista[0],widoczna=!!z.odbiorca&&n?.dla===z.odbiorca
+    const kl=klucz(z,w),wpis=w.dostawca+'/'+w.id,lista=z.slowa.get(wpis)??[],odp=z.odpowiedzi.get(wpis)??[],n=lista[0],widoczna=!!z.odbiorca&&n?.dla===z.odbiorca&&n.czas>z.odOdczuc
     if(z.trener){
       if(!widoczna||z.ukryte)return {ocena:null,odpowiedzi:[]}
-      const moje=odp.filter(x=>x.trener===z.k.konto&&lista.some(v=>v.wersja===x.wersja&&v.dla===z.odbiorca))
+      const moje=odp.filter(x=>x.trener===z.k.konto&&lista.some(v=>v.wersja===x.wersja&&v.dla===z.odbiorca&&v.czas>z.odOdczuc))
       return {ocena:{feel:n.feel||null,comment:n.comment,czas:n.czas},...(moje.some(x=>x.wersja===n.wersja)?{}:{znacznik:znacznik(kl,n)}),
         odpowiedzi:moje.map(x=>({tekst:x.tekst,czas:x.czas,aktualna:x.wersja===n.wersja}))}
     }

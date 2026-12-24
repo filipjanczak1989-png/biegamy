@@ -10,6 +10,40 @@ Dla Astry Cloud. Niezależny odbiór istniejących mechanizmów prywatności w B
 | Środowisko | Node 24.12.0, prawdziwy serwer HTTP One w trybie Bety z tekstami zgód, dane wyłącznie syntetyczne |
 | Wynik etapu 1 | 10 prób: 8 zielonych, 2 oznaczone `todo` (ustalenia F1 i F2). Identyczny na obu złożeniach. Oba ustalenia zamknięte w fazie II, opisanej niżej |
 
+## Operation Genesis, Consent Lifecycle (24.12.2026): raport dla Klaudiusza I i Astry Cloud
+
+Punkt wyjścia: zamrożona finalizacja `e4053bc9a19b8d95adc12d48a686032458b0e366`. Scalone złożenie `claude/sweet-hamilton-fh9lie` na `e54a603` (po `05b62087` same dokumenty i reprodukcja). Bez produkcji, prawdziwych danych, `main`. Projekty zgód nieaktywne.
+
+**Usterka.** Zawodnik cofał trenerowi sam zakres zdrowotny i nadawał go znowu, a trener znów widział dane sprzed cofnięcia. Polityka prywatności obiecuje, że tak nie będzie. Klaudiusz III zgłosił to dla bólu. Moja reprodukcja i jego (`zakres-ponowny.test.mjs`) wykazały to samo dla odczuć, tętna i żywienia. Regeneracji trener nie czyta żadną drogą. Przy okazji wyszło, że nowy trener z zakresem żywienia dostawał posiłki z czasu poprzedniego trenera.
+
+Tego nie złapał żaden z moich wcześniejszych odbiorów. Odbiór 3 cofał i nadawał zgodę na treningi, nie sam zakres zdrowotny, i na tej podstawie zapisałem w raporcie, że ponowna zgoda nie odsłania dawnych danych. Dla zakresów zdrowotnych to zdanie było nieprawdziwe.
+
+**Rozwiązanie.** Jedna reguła w Genesis dla wszystkich zakresów: trener dostaje dane zakresu zdrowotnego tylko wtedy, gdy zostały zapisane po początku bieżącego okresu tego zakresu. Początek liczy Genesis z historii decyzji. Pełny opis, tabela per zakres, miejsca w kodzie i osiem ograniczeń: `CYKL-ZGODY.md`.
+
+**Sprawdzone** (odbiór 15, 15b, próba początków w `zgody-osoby.test.mjs`, cztery próby Klaudiusza III):
+
+| Co | Wynik |
+|---|---|
+| Odczucia, tętno, żywienie, ból: cofnięcie i ponowne nadanie | trener nie dostaje niczego sprzed cofnięcia |
+| Regeneracja | brak drogi odczytu dla trenera, zakres objęty regułą na przyszłość |
+| Raporty pochodne (panel, poranny przegląd, analiza, raport okresu) | sygnał z dawnych ocen nie wraca |
+| Pamięć panelu | znacznik zawiera początek zakresów; wynik sprzed cofnięcia nie wraca |
+| Otwarte sesje | strona trenera sprzed cofnięcia dostaje odmowę |
+| Restart | ten sam wynik po każdym cyklu |
+| Eksport | kopia danych zawodnika ma wszystko, niezależnie od widoku trenera |
+| Zmiana trenera | nowa trenerka z kompletem zakresów nie dostaje niczego sprzed swojej pierwszej zgody, były trener niczego |
+| Świadome ponowne pokazanie | notatka i zgłoszenie bólu zapisane jeszcze raz są widoczne; historia zgłoszenia sprzed cofnięcia nie wraca |
+| Ekran zawodnika | dawna notatka i dawne zgłoszenie nie są oznaczone jako pokazane trenerowi |
+| Brak skutków ubocznych | treningi z nieprzerwanej zgody zostają widoczne |
+
+**Błąd złapany po drodze.** Pierwsza wersja poprawki niosła początki okresów w profilu osoby i trener dostawał je poleceniem `plan` (czasy decyzji zawodnika, w tym pole o nazwie `tetno`). Wykrył to przegląd izolacji w odbiorze 3. Początki są teraz wycinane razem z numerami okresów i pilnuje tego osobna mutacja.
+
+**Zmienione próby istniejące.** Odbiór 3 i 4: po zgodzie zegar próby przesuwa się o minutę, bo dane zdrowotne zapisane w tej samej milisekundzie co zgoda są dla trenera zakryte. Reprodukcja Klaudiusza III przeniesiona do zestawu jako `zakres-ponowny.test.mjs`, zgodnie z jego uwagą w pliku, bez zmiany treści prób.
+
+**Wyniki.** WYNIKI_CYKLU (stan pośredni `PIERWSZA_REGULA`: 1014 testów, 1013 zielonych, 1 pominięty; Chromium 31 z 31; mutacji nie uruchamiano)
+
+**Nie zmienione:** teksty zgód, polityka prywatności, regulamin. Projekt zgody na ból jest jeden (`PROJEKT-ZGODY-BOL.md`); swój wariant usunąłem z `PROJEKT-ZGODY-FAZA2.md`.
+
 ## Finalizacja (24.12.2026): raport dla wspólnego złożenia i niezależnego audytu
 
 Punkt wyjścia: `861c4d580ccb840eed88964ccce06da7b56367c8`. Odbiór dotyczy wspólnego złożenia `claude/sweet-hamilton-fh9lie` na `13e85d93bf1e77c8c557c59c5ef900aa689b9c42` (24.12.2026, 20:22 czasu polskiego), scalonego do tej gałęzi. Klaudiusz III pracował przez cały czas tego odbioru: wszystko, co doda po `13e85d93`, jest poza nim. Bez produkcji, bez prawdziwych danych, bez `main`, bez zewnętrznych modeli.

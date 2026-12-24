@@ -177,6 +177,8 @@ test('odbiór 3 · trener: bez zgody nie widzi, po zgodzie widzi tylko jej zakre
   x.g.udzielZgody('ania',{org:'bm',odbiorca:'piotr',zakresy:['treningi'],tekst:'proba-zgody'})
   let lista=await s.ok('treningi',{cel:'ania'},await x.piotr())
   assert.deepEqual([maBieg(lista),maNotatke(lista),maPlywanie(lista)],[false,false,false],'po ponownej zgodzie: nic z poprzedniego okresu')
+  // Zegar prób stoi. Dane zdrowotne zapisane w tej samej milisekundzie co zgoda są dla trenera zakryte, więc próba przesuwa czas, jak życie.
+  x.czas(Date.now()+60000)
   const ania=await x.wejdz('ania')
   await s.ok('zapiszReczny',{utc:PRZEDWCZORAJ,metry:5432,czas:1818,wersja:2,potwierdzam:true},ania)
   const nowy=(await s.ok('treningi',{},ania)).wpisy.find(w=>w.metry===5432)
@@ -199,6 +201,7 @@ test('odbiór 4 · zmiana trenera: były trener traci wszystko, nowy nie dziedzi
   assert.deepEqual((await przeglad(x,await x.piotr(),'były trener Piotr')).przecieki,[])
   assert.deepEqual((await przeglad(x,await x.tola(),'nowa trenerka Tola przed zgodą')).przecieki,[])
   x.g.udzielZgody('ania',{org:'bm',odbiorca:'tola',zakresy:['plan','treningi'],tekst:'proba-zgody'})
+  x.czas(Date.now()+60000)
   // Ustalenie z kodu, potwierdzone próbą: wpis ma adresata z okresu zgody, w którym powstał. Nowa trenerka nie dostaje historii sprzed zmiany, nawet samych kilometrów.
   let widzi=await s.ok('treningi',{cel:'ania'},await x.tola())
   assert.deepEqual([maBieg(widzi),maNotatke(widzi),maPlywanie(widzi),tetna(widzi).length],[false,false,false,0],'nowa trenerka po zgodzie: nic sprzed zmiany')
@@ -900,4 +903,119 @@ test('odbiór 14b · zgłoszenia bólu tam, gdzie zapis działa: czyta je tylko 
     const katalog=p.slice(0,p.lastIndexOf('/')),baza=p.slice(p.lastIndexOf('/')+1)
     for(const n of readdirSync(katalog).filter(n=>n.startsWith(baza)))assert.ok(!readFileSync(join(katalog,n)).toString('latin1').includes('ANIA-BOL'),nazwa+'/'+n+' nadal zawiera zgłoszenie bólu')
   }
+})
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Cykl życia zakresu zdrowotnego (Operation Genesis, Consent Lifecycle). Polityka prywatności: „Ponowna zgoda nie odsłania tego,
+// co było przed jej cofnięciem”. Dotyczy każdego zakresu zdrowotnego z osobna, nie tylko zgody na treningi.
+async function swiatCyklu(t){
+  // Bez tekstów zgód, żeby dało się zapisać wszystkie pięć rodzajów danych. Zakresy trenera obowiązują tak samo.
+  const x=await swiat(t,{zakresy:['plan','treningi','odczucia','tetno','zywienie','regeneracja','bol'],srodowisko:{beta:'Zamknięta Beta'}}),{s}=x
+  x.piotr=()=>x.wejdz('piotr','trener')
+  x.tola=()=>x.wejdz('tola','trener')
+  x.ania=()=>x.wejdz('ania')
+  x.udzielZdrowie=async()=>{}
+  await daneAni(x)
+  await daneOperacji(x)
+  await s.ok('zapiszBol',BOL(),await x.ania())
+  return x
+}
+// Co trener dostaje z danych Ani w każdym zakresie zdrowotnym, wszystkimi poleceniami naraz.
+const WGLAD={odczucia:/ANIA-NOTATKA-DLA-TRENERA/,tetno:/"tetno":\d/,zywienie:/ANIA-POSILEK/,regeneracja:/"hrv"|"sen":\d/,bol:/ANIA-BOL/}
+async function wgladTrenera(x,kto='piotr'){
+  const sesja=await x.wejdz(kto,'trener'),teksty=[]
+  for(const [typ,q] of [['treningi',{cel:'ania'}],['pomiary',{cel:'ania',plan:1}],['zywienie',{cel:'ania',data:DZIS}],['bol',{cel:'ania'}],['analiza',{cel:'ania'}],
+    ['raportOkresu',{rodzaj:'tydzien',dzien:DZIS,cel:'ania'}],['panelTrenera',{}],['porannyBrief',{}],['historiaSerii',{cel:'ania'}],['regeneracja',{cel:'ania'}],['profilSportowy',{cel:'ania'}]])
+    teksty.push(JSON.stringify((await x.s.post(typ,q,sesja)).j??null))
+  const t=teksty.join('\n')
+  return Object.fromEntries(Object.entries(WGLAD).map(([z,w])=>[z,w.test(t)]))
+}
+const MINUTA=60000,DOBA=86400000
+test('odbiór 15 · ponowne nadanie zakresu zdrowotnego nie odsłania trenerowi danych sprzed cofnięcia, w żadnym z pięciu zakresów; świadome ponowne pokazanie działa',async t=>{
+  const x=await swiatCyklu(t),{s}=x,ZAKRESY_ZDROWIA=Object.keys(WGLAD)
+  const pelny={odczucia:true,tetno:true,zywienie:true,regeneracja:false,bol:true}
+  // Regeneracji trener nie czyta żadną drogą, więc nie ma czego odsłonić. Zostaje w próbie, żeby nowa droga odczytu nie ominęła reguły.
+  assert.deepEqual(await wgladTrenera(x),pelny,'przed zmianami trener z kompletem zakresów widzi cztery rodzaje danych')
+  for(const zakres of ZAKRESY_ZDROWIA){
+    const otwarta=await x.piotr()
+    await s.ok('genesis',{typ:'cofnij',odbiorca:'piotr',zakresy:[zakres],klucz:'c-'+zakres},await x.ania())
+    assert.ok([401,403].includes((await s.post('treningi',{cel:'ania'},otwarta)).s),zakres+': strona trenera otwarta przed cofnięciem')
+    const bez=await wgladTrenera(x)
+    assert.equal(bez[zakres],false,zakres+': po cofnięciu')
+    x.czas(Date.now()+MINUTA)
+    await s.ok('genesis',{typ:'udziel',odbiorca:'piotr',zakresy:[zakres],klucz:'u-'+zakres},await x.ania())
+    const po=await wgladTrenera(x)
+    assert.equal(po[zakres],false,zakres+': ponowne nadanie zakresu odsłoniło dane sprzed cofnięcia')
+    // To samo po restarcie: reguła nie żyje w pamięci procesu.
+    await x.restart()
+    assert.deepEqual(await wgladTrenera(x),po,zakres+': po restarcie')
+  }
+  // Każdy zakres ma własny okres: po pięciu cyklach nie widać niczego dawnego, ale treningi, których zgoda trwała bez przerwy, zostają.
+  assert.deepEqual(await wgladTrenera(x),{odczucia:false,tetno:false,zywienie:false,regeneracja:false,bol:false})
+  assert.ok(maBieg(await s.ok('treningi',{cel:'ania'},await x.piotr())),'treningi z nieprzerwanej zgody zostają')
+  // Raporty pochodne i pamięć panelu: sygnał z dawnych ocen nie wraca.
+  for(const typ of ['panelTrenera','porannyBrief','analiza','raportOkresu'])
+    assert.doesNotMatch(JSON.stringify((await s.post(typ,typ==='analiza'?{cel:'ania'}:typ==='raportOkresu'?{rodzaj:'tydzien',dzien:DZIS,cel:'ania'}:{},await x.piotr())).j),/ciężkich|"bad":[1-9]|ANIA-NOTATKA|ANIA-BOL|Kolano/,typ)
+  // Ekran Ani mówi to samo: dawna notatka i dawne zgłoszenie nie są już oznaczone jako pokazane trenerowi.
+  let ania=await x.ania()
+  const wpis=()=>s.ok('treningi',{},ania).then(r=>r.wpisy.find(w=>w.ocena?.comment===NOTATKA_DLA_TRENERA))
+  assert.equal((await wpis()).ocena.dlaTrenera,false,'ekran Ani nadal mówi, że trener widzi dawną notatkę')
+  assert.equal((await s.ok('bol',{},ania)).zgloszenia[0].dlaTrenera,false,'ekran Ani nadal mówi, że trener widzi dawne zgłoszenie bólu')
+  // Świadome ponowne pokazanie: Ania zapisuje notatkę i zgłoszenie jeszcze raz, z zaznaczeniem „dla trenera”.
+  x.czas(Date.now()+MINUTA)
+  const w=await wpis()
+  await s.ok('ocenaTreningu',{dostawca:w.dostawca,id:w.id,feel:'bad',comment:NOTATKA_DLA_TRENERA,wersja:w.ocena.wersja,dlaTrenera:false},ania)
+  await s.ok('ocenaTreningu',{dostawca:w.dostawca,id:w.id,feel:'bad',comment:NOTATKA_DLA_TRENERA,wersja:w.ocena.wersja+1,dlaTrenera:true},ania)
+  await s.ok('zapiszBol',BOL({wersja:1,dlaTrenera:true,nasilenie:'Umiarkowany'}),ania)
+  let teraz=await wgladTrenera(x)
+  assert.deepEqual([teraz.odczucia,teraz.bol],[true,true],'po świadomym ponownym pokazaniu trener widzi notatkę i zgłoszenie')
+  // Z historii zgłoszenia trener dostaje tylko wersje z bieżącego okresu.
+  const zgloszenie=(await s.ok('bol',{cel:'ania'},await x.piotr())).zgloszenia[0]
+  assert.deepEqual([zgloszenie.nasilenie,zgloszenie.historia.length],['Umiarkowany',0],'historia sprzed cofnięcia wróciła razem z nową wersją')
+  // Żywienie: nowy dzień po ponownej zgodzie jest widoczny, dawny posiłek nie.
+  x.czas(Date.now()+DOBA)
+  ania=await x.ania()
+  const JUTRO=new Date(Date.now()).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
+  await s.ok('wpisPosilku',{data:JUTRO,klucz:NR32(151),wersja:null,pora:0,nazwa:'ANIA-NOWY-POSILEK',kcal:300,etykieta:null,mikro:null},ania)
+  const dieta=async dzien=>JSON.stringify(await s.ok('zywienie',{cel:'ania',data:dzien},await x.piotr()))
+  assert.match(await dieta(JUTRO),/ANIA-NOWY-POSILEK/,'posiłek zapisany po ponownej zgodzie')
+  assert.doesNotMatch(await dieta(JUTRO),/ANIA-POSILEK-SKYR/,'dawny posiłek w tygodniu trenera')
+  assert.doesNotMatch(await dieta(DZIS),/ANIA-POSILEK-SKYR/,'dawny posiłek po wskazaniu dnia')
+  // Ania niczego nie traci: jej własny widok i kopia danych mają wszystko.
+  assert.match(JSON.stringify(await s.ok('zywienie',{data:DZIS},ania)),/ANIA-POSILEK-SKYR/)
+  x.g.powiazKonto(SYSTEM,{konto:'ania',dostawca:'test',podmiot:'sub-ania'})
+  const zeton=await s.zetonDla('sub-ania')
+  if((await s.toz(zeton,{typ:'ja'})).regulamin===false)await s.toz(zeton,{typ:'przyjmij',regulamin:(await s.wejscie({typ:'dostawcy'})).j.regulamin})
+  const kopia=JSON.stringify((await s.wejscie({typ:'kopiaDanych',zeton,konto:'ania',dostawca:'test',dowod:s.dowod('sub-ania')})).j)
+  for(const co of [NOTATKA_DLA_TRENERA,'ANIA-POSILEK-SKYR','ANIA-NOWY-POSILEK','ANIA-BOL-TAJNY'])assert.ok(kopia.includes(co),'kopia danych Ani zawiera: '+co)
+  // Zmiana trenera: nowa trenerka z kompletem zakresów nie dostaje niczego sprzed swojej zgody, także posiłków i tętna, które nie mają adresata.
+  x.g.rozlaczZTrenerem('ewa',{org:'bm',zawodnik:'ania',trener:'piotr',powod:'zmiana'})
+  x.g.polaczZTrenerem('ewa',{org:'bm',zawodnik:'ania',trener:'tola'})
+  x.czas(Date.now()+MINUTA)
+  x.g.udzielZgody('ania',{org:'bm',odbiorca:'tola',zakresy:['plan','treningi',...ZAKRESY_ZDROWIA],tekst:'proba-zgody'})
+  assert.deepEqual(await wgladTrenera(x,'tola'),{odczucia:false,tetno:false,zywienie:false,regeneracja:false,bol:false},'nowa trenerka dostała dane sprzed swojej zgody')
+  assert.doesNotMatch(JSON.stringify((await s.post('zywienie',{cel:'ania',data:JUTRO},await x.tola())).j),/ANIA-NOWY-POSILEK|ANIA-POSILEK/,'nowa trenerka widzi posiłki z czasu poprzedniego trenera')
+  // Były trener nie ma niczego.
+  assert.deepEqual((await przeglad(x,await x.piotr(),'były trener Piotr po cyklach',{tylko:/ANIA-|"tetno":\d/})).przecieki,[])
+})
+
+test('odbiór 15b · tętno: bieg zaimportowany po ponownym nadaniu zakresu trener widzi z tętnem, bieg sprzed cofnięcia bez tętna',async t=>{
+  const x=await swiat(t,{zakresy:['plan','treningi','tetno'],srodowisko:{beta:'Zamknięta Beta'}}),{s}=x
+  const tetnoBiegu=async plan=>tetna(await s.ok('pomiary',{cel:'ania',plan},await x.wejdz('piotr','trener'))).length
+  let ania=await x.wejdz('ania')
+  await x.bieg('ania',ania,START)
+  await s.ok('ocenaBiegu',{plan:1,nr:13,wersja:0,feel:null,comment:'',dlaTrenera:true},ania)
+  assert.ok(await tetnoBiegu(1)>0,'pierwszy okres zakresu: tętno widoczne')
+  await s.ok('genesis',{typ:'cofnij',odbiorca:'piotr',zakresy:['tetno'],klucz:'c-tetno'},await x.wejdz('ania'))
+  assert.equal(await tetnoBiegu(1),0,'po cofnięciu')
+  x.czas(Date.now()+60000)
+  await s.ok('genesis',{typ:'udziel',odbiorca:'piotr',zakresy:['tetno'],klucz:'u-tetno'},await x.wejdz('ania'))
+  assert.equal(await tetnoBiegu(1),0,'ponowne nadanie odsłoniło tętno dawnego biegu')
+  // Nowy bieg, już w nowym okresie zakresu.
+  x.czas(Date.now()+86400000)
+  ania=await x.wejdz('ania')
+  const nowy=await x.bieg('ania',ania,START+86400000,{wersja:1,plan:2})
+  await s.ok('ocenaBiegu',{plan:2,nr:13,wersja:0,feel:null,comment:'',dlaTrenera:true},ania)
+  assert.ok(await tetnoBiegu(2)>0,'bieg z nowego okresu zakresu trener widzi z tętnem')
+  assert.equal(await tetnoBiegu(1),0,'dawny bieg nadal bez tętna')
 })

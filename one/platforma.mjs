@@ -1033,6 +1033,14 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     const a=znajdz(poOsobie.get(sesje.get(id).org),konto)
     return JSON.stringify([trener,a.okresZgody??0])
   }
+  // Od kiedy trener osoby może czytać dane danego zakresu zdrowotnego: chwila ostatniego ponownego nadania tego zakresu albo zgody na treningi.
+  // Zero: od początku okresu zgody. Źródłem jest Genesis (most-one, poczatki). Dane zapisane najpóźniej w tej chwili trener nie dostaje,
+  // dopóki zawodnik nie zapisze ich ponownie. Pyta o to trener i sam zawodnik, żeby jego ekran mówił to samo, co zobaczy trener.
+  function poczatekZakresu(id,konto,zakres){
+    if(!zewnetrzna||!rozmowa(id,konto))return 0
+    const z=znajdz(poOsobie.get(sesje.get(id).org),konto).poczatki
+    return Math.max(z?.[zakres]??0,z?.treningi??0)
+  }
   function zmienionoOcene(id){
     const s=sesje.get(id)
     if(s?.rola!=='zawodnik')return
@@ -1130,6 +1138,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
           if(a.zgoda!==na.zgoda)flagi.push([o,a,na])
           else{
             a.okresy=na.okresy
+            a.poczatki=na.poczatki
             if(okresy?.treningi!==a.okresy?.treningi){
               nowyOkres(a)
               odswiezRelacje(o.id,a.trener,a.id)
@@ -1161,6 +1170,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     organizacje.forEach(zwolnijMiejsca)
     for(const [o,a,na] of flagi){
       a.okresy=na.okresy
+      a.poczatki=na.poczatki
       zgody(o,[a],na.zgoda,odwolane)
     }
     // Zmiana zgody na sam plan nie zmienia flagi, ale zamyka szkic tej osoby i szkice z jej planu.
@@ -1206,5 +1216,5 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     if(i>=0)konta.splice(i,1)
     poKoncie.delete(konto)
   }
-  return {podopieczni,sladDziennika,biegiDoPorownania,okresPlanu,zakresyRaportu,przedluz,zapomnij,przyjmij,wynikiPojedynku,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,celeTygodni,rozmowa}
+  return {podopieczni,sladDziennika,biegiDoPorownania,okresPlanu,zakresyRaportu,poczatekZakresu,przedluz,zapomnij,przyjmij,wynikiPojedynku,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,celeTygodni,rozmowa}
 }
