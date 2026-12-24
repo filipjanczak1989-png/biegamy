@@ -3,6 +3,7 @@ import {isRunType} from '../../supabase/functions/_shared/reguly-treningow.mjs'
 import {czasS,km01} from '../../supabase/functions/_shared/kolizja-importu.mjs'
 import {ODPOWIEDZI,odpowiedzi} from '../convergence/powtorzenia.mjs'
 import {porownaj,rodzaj,sasiedniDzien,tenSamDystans,wyrazne} from '../ten-sam-bieg.mjs'
+import {poprawiony} from '../dziennik.mjs'
 import {dzienW,godzinyZegarka,ustaloneStarty,zapisStary} from './przeklad.mjs'
 
 // Treningi z One w kształcie starej bazy. Wspólne dla powrotu (powrot.mjs) i licznika akcji (licznik.mjs), żeby jeden trening miał w obu ten sam los.
@@ -155,7 +156,6 @@ export function treningiZOne({d,czytaj,osoby,org,teraz,godziny=null}){
     const suma=t.polaczone?.reduce((a,z)=>a+z.metry,0),[s]=rekordy
     const zmiana=zgodne=>w.zmiany.push({tabela:'training_logs',id:s.id,pola:{distance_km:wiersz.distance_km,duration:wiersz.duration,pace:wiersz.pace},gdy:{distance_km:s.distance_km,duration:s.duration},zgodne,kiedy:s.logged_at,typ:s.training_type,...(wlasny===s?{wlasny:true}:{})})
     // Zawodnik wskazał zapis z One jako prawidłowy, a stara baza ma wyraźnie inny dystans: na przykład zegarek, który padł w połowie ultra.
-    const poprawiony=wersje.some(v=>v.wersja>1&&v.poprawkaZrodla!==v.wersja)
     if(rekordy.length>1){
       // Jeden bieg z One i kilka rekordów w starej bazie. Gdy ich suma się zgadza, to jego części. Inaczej coś liczy się tam podwójnie albo brakuje
       // kawałka, a tego nie poprawia żaden automat.
@@ -166,7 +166,7 @@ export function treningiZOne({d,czytaj,osoby,org,teraz,godziny=null}){
     // Dokładniejszy pomiar z zegarka nie jest zmianą, którą trzeba przenosić. Liczy się poprawka człowieka.
     // Stara baza trzyma czasem więcej miejsc po przecinku niż my, więc dystans porównujemy w metrach.
     const czas=czasS(s.duration),jak=v=>Math.abs(v.metry-1000*s.distance_km)<=10&&(czas===null||czas===sekundy(v)),dystans=wersje.some(v=>v!==x&&v.metry!==x.metry)
-    if(!poprawiony||jak(x)||!dystans&&!wersje.some(v=>v.czas!==x.czas))continue
+    if(!poprawiony(wersje)||jak(x)||!dystans&&!wersje.some(v=>v.czas!==x.czas))continue
     zmiana(wersje.some(v=>v!==x&&(jak(v)||!!t.polaczone&&tenSamDystans(v,t.polaczone[0]))))
   }
   return w

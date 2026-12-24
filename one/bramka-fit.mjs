@@ -3,7 +3,7 @@ import {zestaw} from './plan-importu.mjs'
 import {kluczDnia} from '../supabase/functions/_shared/domknij-plan.mjs'
 import {createHash} from 'node:crypto'
 import {podsumujGpx} from './lapy.mjs'
-import {dziennik,poKorekcie} from './dziennik.mjs'
+import {dziennik,poKorekcie,poprawiony} from './dziennik.mjs'
 import {nakladanie,porownaj,start} from './ten-sam-bieg.mjs'
 
 function wymagaj(ok,kod=400){
@@ -123,7 +123,7 @@ export function bramka(db,terminy,{dopuszczona}={}){
         if(!z.aktywny)return wynik('ukryta')
         if(Math.abs(w.utc-wersje[0].utc)>120000)return wynik('inny start')
         if(w.metry===z.metry&&w.czas===z.czas&&w.ruch===z.ruch)return wynik('bez zmian')
-        if(wersje.some(x=>x.wersja>1&&x.poprawkaZrodla!==x.wersja))return wynik('poprawka człowieka')
+        if(poprawiony(wersje))return wynik('poprawka człowieka')
         const inne=kolizje({...z,czas:w.czas})
         if(inne.length>kolizje(z).length)return wynik('kolizja',{kolizje:inne})
         const rewizja=(typ,...zmiana)=>{
@@ -249,8 +249,11 @@ export function bramka(db,terminy,{dopuszczona}={}){
       const nowy={...w,...z,nazwa:q.opis?.nazwa??w.nazwa??'',wersja:w.wersja+1}
       // Treningi, które osoba uznała za osobne, nie blokują się nawzajem. Każde inne nakładanie w czasie nadal jest odmową. Poprawka
       // dystansu, po której bieg tylko przypomina wpis znany z samej daty, jest decyzją zawodnika. Przywracany wpis to to samo pytanie co nowy.
-      if(q.operacja==='przywroc')Object.assign(nowy,osobnyTrening(m,nowy,osobny))
-      else wymagaj(!m.wpisy.some(x=>!tenSam(w,x)&&[w,x].every(y=>start(y)!=='dzien')&&nakladanie(nowy,x)&&!osobne(w,x)&&!osobne(x,w)),409)
+      // Przywrócony bieg nie odbiera jednostki planu, którą zawodnik oddał w międzyczasie innemu biegowi.
+      if(q.operacja==='przywroc'){
+        Object.assign(nowy,osobnyTrening(m,nowy,osobny))
+        if(nowy.przypisanie&&m.wpisy.some(x=>x.przypisanie&&JSON.stringify(x.przypisanie)===JSON.stringify(nowy.przypisanie)))nowy.przypisanie=null
+      }else wymagaj(!m.wpisy.some(x=>!tenSam(w,x)&&[w,x].every(y=>start(y)!=='dzien')&&nakladanie(nowy,x)&&!osobne(w,x)&&!osobne(x,w)),409)
       zapisz(k,nowy)
       return {wersja:m.wersja+1}
     })

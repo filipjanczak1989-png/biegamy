@@ -18,7 +18,15 @@ function zgodnaMigawka(m,h){
   if(m.historia.some(a=>a.wersje.some(z=>z.typ==='opis')))return false
   return hash([m.wpisy,m.historia.map(a=>({...a,wersje:dawne(a.wersje)}))])===h
 }
-// Próba kontraktu w Convergence, do przyjęcia przez właściciela Heritage.
+// Próba kontraktu w Convergence, do przyjęcia przez właściciela Heritage. Przypisanie do planu nie jest pomiarem: społeczność go nie dostaje,
+// a jego zmiana (zgoda na plan, nowy trener) nie zmienia podpisu dziennika. Wcześniejsze wydanie podpisywało wpisy razem z nim, więc przyjmujemy też tamten podpis.
+const bezPlanu=({przypisanie,...w})=>w
+const pomiary=m=>Array.isArray(m?.wpisy)&&Array.isArray(m.historia)?{...m,wpisy:m.wpisy.map(bezPlanu),historia:m.historia.map(a=>({...a,wersje:a.wersje.map(bezPlanu)}))}:m
+function podpisZPlanem(m,h){
+  const ostatnie=new Map(m.historia.map(a=>[klucz(a),a.wersje.at(-1)]))
+  const wpisy=m.wpisy.map(w=>Object.hasOwn(w,'przypisanie')?{...w,przypisanie:ostatnie.get(klucz(w)).przypisanie}:w)
+  return wpisy.some(w=>Object.hasOwn(w,'przypisanie'))&&[m.wpisy,wpisy].some(l=>hash([l,m.historia])===h)
+}
 // Wpisy z bramki One niosą start, strefę i dzień w każdej rewizji. Nowy pomiar tej samej aktywności
 // wnosi wyłącznie decyzja One "korekta FIT". Każda inna zmiana startu, dnia lub czasu to podmiana.
 const START=['utc','strefa','dzien']
@@ -71,8 +79,9 @@ export function dziennikOne(db,p,zegar=Date.now){
     return przyjmij(k,pobierz)
   }
   // Port wewnętrzny serwera. Dostawca obu stron weryfikuje zakres pojedynku.
-  function przyjmij(k,pobierz){
-    const args=[k.org,k.konto],m=pobierz(),h=hash([m.wpisy,m.historia]),wersja=m.wersja,cel=m.cel
+  function przyjmij(k,odbierz){
+    const pobierz=()=>pomiary(odbierz()),calosc=odbierz()
+    const args=[k.org,k.konto],m=pomiary(calosc),h=hash([m.wpisy,m.historia]),wersja=m.wersja,cel=m.cel
     function sprawdzAktualnosc(){
       const teraz=pobierz(),v=stan.get(...args)
       wymagaj(teraz.cel===cel&&v?.v===wersja&&v.h===h&&teraz.wersja===wersja&&hash([teraz.wpisy,teraz.historia])===h)
@@ -83,10 +92,10 @@ export function dziennikOne(db,p,zegar=Date.now){
     db.exec('SAVEPOINT import_one')
     try{
       const prev=stan.get(...args)
-      wymagaj(!prev||wersja>prev.v||wersja===prev.v&&(h===prev.h||zgodnaMigawka(m,prev.h)))
+      wymagaj(!prev||wersja>prev.v||wersja===prev.v&&(h===prev.h||zgodnaMigawka(m,prev.h)||podpisZPlanem(calosc,prev.h)))
       const mapa=new Map(m.wpisy.map(w=>[klucz(w),w])),znane=new Set()
       wymagaj(mapa.size===m.wpisy.length)
-      for(const a of m.historia){
+      for(const [i,a] of m.historia.entries()){
         const para=klucz(a),w=mapa.get(para),v=a.wersje
         wymagaj(!znane.has(para)&&[a.id,a.dostawca].every(x=>typeof x==='string'&&x.length)&&
           ['gps','sprzet','recznie'].includes(a.zrodlo)&&v.length>0&&
@@ -102,7 +111,7 @@ export function dziennikOne(db,p,zegar=Date.now){
         for(const z of v)if(z.typTreningu!==undefined)wymagaj(a.dostawca==='fit'&&typeof z.typTreningu==='string')
         if(stary){
           const prefiks=v.slice(0,stary.n)
-          wymagaj(v.length>=stary.n&&(podpis(prefiks)===stary.podpis||
+          wymagaj(v.length>=stary.n&&(podpis(prefiks)===stary.podpis||podpis(calosc.historia[i].wersje.slice(0,stary.n))===stary.podpis||
             prefiks.every(z=>Object.hasOwn(z,'czas')&&z.typ!=='opis')&&podpis(dawne(prefiks))===stary.podpis))
         }
         // Kotwicą jest pierwszy pomiar. Zgodność bieżącego z ostatnią rewizją sprawdza czasy().
