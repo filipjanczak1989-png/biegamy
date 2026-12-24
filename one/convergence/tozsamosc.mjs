@@ -377,7 +377,8 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
         return po(g.udzielZdrowie(konto,{kategoria:q.kategoria,wersja:q.wersja},q.klucz))
       // Cofnąć jest tak samo łatwo jak udzielić: bez hasła i także wtedy, gdy tekst zgody albo regulamin zmieniły się w międzyczasie.
       case 'cofnijZdrowie':
-        wymagaj(zdrowie.wlaczone&&osobowe,404)
+        // Tędy cofa się wyłącznie zgody na dane o zdrowiu. Zgody na AI nie mają jeszcze ekranu ani polecenia.
+        wymagaj(zdrowie.wlaczone&&osobowe&&ZDROWIE.includes(q.kategoria),404)
         g.cofnijZdrowie(konto,{kategoria:q.kategoria},q.klucz)
         odswiez()
         return {gotowe:osobowe.gotoweZdrowie(konto,q.kategoria)}

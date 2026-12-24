@@ -180,7 +180,12 @@ test('zgody na AI z tekstem próbnym: osobno dla celu, tylko sama osoba, wersja,
   // Cofnięcie działa od razu i zawsze, także gdy tekst zniknął z wydania.
   zgodyAI(x.g).cofnij('ania',{zgoda:'ai-plan'})
   assert.deepEqual([aiNowe.wazna('ania','plan'),aiNowe.stany('ania')['ai-plan'].stan],[false,'cofnieta'])
-  assert.deepEqual(ai.historia('ania','ai-plan').map(h=>[h.stan,h.wersja??h.nr]),[['udzielona',w],['udzielona',nowy.zgody['ai-plan'].wersja],['cofnieta',1]])
+  // Ponowna zgoda po cofnięciu: dopiero gdy One potwierdzi, że po poprzedniej nic nie zostało. Potem liczy się od nowa, z własnym wpisem w historii.
+  const swiezy=nowy.zgody['ai-plan'].wersja
+  assert.throws(()=>aiNowe.udziel('ania',{zgoda:'ai-plan',wersja:swiezy}),kod(409),'usuwanie po cofnięciu jeszcze trwa')
+  assert.deepEqual(x.g.zdrowieDoWyczyszczenia(SYSTEM,{mapa:1}).map(c=>[c.konto,c.kategoria,c.nr]),[['ania','ai-plan',1]])
+  x.g.odnotujWyczyszczenieZdrowia(SYSTEM,{konto:'ania',kategoria:'ai-plan',nr:1,mapa:1})
+    assert.deepEqual(ai.historia('ania','ai-plan').map(h=>[h.stan,h.wersja??h.nr]),[['udzielona',w],['udzielona',nowy.zgody['ai-plan'].wersja],['cofnieta',1]])
   // Usunięcie konta zabiera zgody i ich historię.
   aiNowe.udziel('ela',{zgoda:'ai-analiza',wersja:nowy.zgody['ai-analiza'].wersja})
   aiNowe.udziel('ania',{zgoda:'ai-analiza',wersja:nowy.zgody['ai-analiza'].wersja})
