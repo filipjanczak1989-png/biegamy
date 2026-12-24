@@ -11,7 +11,7 @@ const tekst=(t,max,wiersze=false)=>typeof t==='string'&&t.trim()===t&&t.length>0
 export const RODZAJE_BLOKU=['Baza','Budowa','Szczyt','Zejście z obciążenia','Start','Regeneracja','Przejściowy']
 export const NA_STRONIE=12,OKNO=14,CISZA=7
 
-export function zespol(db,{terminy,plan,rozmowy,trener,kluczOsoby}){
+export function zespol(db,{terminy,plan,rozmowy,trener,kluczOsoby,sygnalyFormy}){
   db.exec(`CREATE TABLE IF NOT EXISTS grupy_trenera(
     org TEXT NOT NULL,konto TEXT NOT NULL,trener TEXT NOT NULL,grupa TEXT NOT NULL,PRIMARY KEY(org,trener,konto,grupa)
   ) STRICT;
@@ -135,6 +135,7 @@ export function zespol(db,{terminy,plan,rozmowy,trener,kluczOsoby}){
     if(nie.length)sygnal('niewykonane treningi',3,{ile:nie.length,od:nie.map(v=>v.data).sort()[0]})
     if(bez.length)sygnal('brak danych o wykonaniu',2,{ile:bez.length,od:bez.map(v=>v.data).sort()[0]})
     if(!w.ostatni||w.ostatni<dodaj(t,-CISZA))sygnal('brak wpisów w dzienniku',2,{od:w.ostatni})
+    for(const {rodzaj,...o} of sygnalyFormy(x))sygnal(rodzaj,3,o)
     const bezRodzaju=x.wpisy.filter(v=>v.grupa==='bieg'&&!v.rodzaj&&v.dzien>=dodaj(t,-OKNO)).length
     if(bezRodzaju)sygnal('biegi bez rodzaju',1,{ile:bezRodzaju})
     return w

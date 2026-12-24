@@ -7,6 +7,8 @@ import {planZawodnika} from './plan-zawodnika.mjs'
 import {rozmowaTreningu} from './rozmowa-treningu.mjs'
 import {warsztat} from './warsztat.mjs'
 import {zespol} from './zespol-trenera.mjs'
+import {analiza} from './analiza.mjs'
+import {dziennikJedzenia} from './dziennik-jedzenia.mjs'
 import {kuchnia,dniPosilkow,bilansPosilkow,dataPosilkow,posilki,sprawdzPosilek,przelicz} from './posilki.mjs'
 import {dziennikMedali} from './los-medalu.mjs'
 import {rozlicz} from './akcje.mjs'
@@ -140,12 +142,25 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona}={}){
       return {nowe,historia:odczyt(),zmiany:medal.zmiany(zakres)}
     }
     db.exec('CREATE TABLE IF NOT EXISTS prywatna_kuchnia(org TEXT,konto TEXT,dane TEXT NOT NULL,PRIMARY KEY(org,konto)) STRICT')
+    const etykietyDnia=db.prepare("SELECT autor,klucz FROM zdarzenia WHERE org=? AND konto=? AND rodzaj='etykieta' AND data=?")
+    function dzienJedzenia(org,konto,data){
+      const dane=new Map(etykietyDnia.all(org,konto,data).map(w=>[w.autor,JSON.parse(w.klucz)]))
+      return {data,...przelicz(jedzenie.all(org,konto,data).map(w=>{
+        const wynik={nr:w.nr,pora:posilki[Math.floor(w.wartosc/10001)],kcal:w.wartosc%10001}
+        if(w.rodzaj==='porcja'){
+          wynik.etykieta=dane.get('etykieta/'+w.klucz)
+          wymagaj(wynik.etykieta,503)
+        }
+        return wynik
+      }))}
+    }
     const podcast=odcinek(db)
     const kalendarz=terminy(db,(...args)=>importy.wycofaj(...args),(...args)=>importy.wlasny(...args))
     const aktywnosci=dziennikAktywnosci(db)
     const dziennikRozmow=rozmowaTreningu(db,kalendarz,aktywnosci,()=>planOsoby)
     const planOsoby=planZawodnika(db,{terminy:kalendarz,rozmowy:()=>dziennikRozmow})
-    const szkice=warsztat(db,{terminy:kalendarz,plan:planOsoby}),grupaTrenera=zespol(db,{terminy:kalendarz,plan:planOsoby,rozmowy:dziennikRozmow,trener:szkice.trener,kluczOsoby:szkice.kluczOsoby})
+    const analizy=analiza(db,{plan:planOsoby,rozmowy:dziennikRozmow})
+    const szkice=warsztat(db,{terminy:kalendarz,plan:planOsoby}),grupaTrenera=zespol(db,{terminy:kalendarz,plan:planOsoby,rozmowy:dziennikRozmow,trener:szkice.trener,kluczOsoby:szkice.kluczOsoby,sygnalyFormy:analizy.sygnalyOsoby})
     const importy=bramka(db,kalendarz,{dopuszczona})
     function wykonaj(p,s,typ,q){
       if(typ==='odcinek')return podcast(p,s,q)
@@ -397,17 +412,8 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona}={}){
       wymagaj(archiwum||typ==='dzien')
       pola(archiwum?['data']:[])
       const dataPosilku=archiwum?dataPosilkow(q,stan.data):stan.data
-      const etykiety=db.prepare("SELECT autor,klucz FROM zdarzenia WHERE org=? AND konto=? AND rodzaj='etykieta' AND data=?")
-      const dane=new Map(etykiety.all(org,konto,dataPosilku).map(w=>[w.autor,JSON.parse(w.klucz)]))
-      const podsumowanie=przelicz(jedzenie.all(org,konto,dataPosilku).map(w=>{
-        const wynik={nr:w.nr,pora:posilki[Math.floor(w.wartosc/10001)],kcal:w.wartosc%10001}
-        if(w.rodzaj==='porcja'){
-          wynik.etykieta=dane.get('etykieta/'+w.klucz)
-          wymagaj(wynik.etykieta,503)
-        }
-        return wynik
-      }))
-      if(archiwum)return {data:dataPosilku,...podsumowanie}
+      const {data:dzienPosilkow,...podsumowanie}=dzienJedzenia(org,konto,dataPosilku)
+      if(archiwum)return {data:dzienPosilkow,...podsumowanie}
       const paliwo=globalThis.BM_JEDZENIE_PALIWO
       // Wpis z konkretną datą zastępuje ogólną sugestię biegu, ale nie odwołuje mobilności.
       const biegowy=kalendarz.tydzien(p,s,stan.tydzien)
@@ -432,6 +438,6 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona}={}){
         return {zapisano:true,powtorzenie:!wynik.changes}
       }
     }
-    return {zegarek:zegarek&&(host=>zegarek({db,importy,...host})),dawne:host=>dawne({db,importy,...host}),importy,wyniki,wykonaj,medale,koryguj,korekty,terminy:kalendarz,rozmowy:dziennikRozmow,plan:planOsoby,trener:{...szkice.polecenia,...grupaTrenera.polecenia},aktywnosci,sesje:historiaSerii(db,wpis,medal),zamknij:()=>db.close()}
+    return {zegarek:zegarek&&(host=>zegarek({db,importy,...host})),dawne:host=>dawne({db,importy,...host}),importy,wyniki,wykonaj,medale,koryguj,korekty,terminy:kalendarz,rozmowy:dziennikRozmow,plan:planOsoby,trener:{...szkice.polecenia,...grupaTrenera.polecenia,...analizy.polecenia,...dziennikJedzenia(db,{dzien:dzienJedzenia}).polecenia},aktywnosci,sesje:historiaSerii(db,wpis,medal),zamknij:()=>db.close()}
   }catch(e){db.close();throw e}
 }

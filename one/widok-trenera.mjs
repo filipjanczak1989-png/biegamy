@@ -1,5 +1,6 @@
 import {klucz,km,czas,dodaj,dzienPl,dzis,opis,edytorJednostki,planRaportu,porownanie,ile} from './widok-planu.mjs'
 import {POZABIEGOWE} from './rodzaje.mjs'
+import {SYGNALY_FORMY} from './widok-analizy.mjs'
 
 const odmowa=(e,tekst)=>{if(e.message!=='409')throw e;return tekst}
 const STARE='Plan lub szkic zmienił się w innym oknie. Wczytano aktualny stan.'
@@ -7,7 +8,7 @@ const ZRODLA={własny:'Własny',generator:'Z generatora',zawodnik:'Z planu zawod
 const poniedzialekPo=d=>{const n=(new Date(d+'T00:00:00Z').getUTCDay()+6)%7;return dodaj(d,n?7-n:0)}
 const poleW=(r,el)=>(nazwa,typ,o={})=>Object.assign(el(el(r,'label',nazwa),'input'),{type:typ,required:true,...o})
 
-const SYGNALY={
+const SYGNALY={...SYGNALY_FORMY,
   'czeka na odpowiedź':x=>'Czeka na odpowiedź · '+x.ile+' · najstarszy trening '+dzienPl(x.od),
   'brak planu na 7 dni':x=>'Brak planu na 7 dni'+(x.do?' · ostatni trening w planie '+dzienPl(x.do):''),
   'niewykonane treningi':x=>'Niewykonane w ostatnich 14 dniach · '+x.ile+' · od '+dzienPl(x.od),
@@ -47,6 +48,7 @@ export async function widokZespolu({root,el,przycisk,lista,api},otworz){
       if(a.zakresy.treningi)przycisk(r,'Dziennik',()=>otworz('Dziennik treningów',a.id)).setAttribute('aria-label','Dziennik · '+a.nazwa)
       if(a.zakresy.plan&&a.zakresy.treningi){
         przycisk(r,'Plan',()=>otworz('Plan i wykonanie',a.id)).setAttribute('aria-label','Plan · '+a.nazwa)
+        przycisk(r,'Forma i analiza',()=>otworz('Forma i analiza',a.id)).setAttribute('aria-label','Forma i analiza · '+a.nazwa)
         przycisk(r,'Notatki i bloki',()=>otworz('Notatki i bloki',a.id)).setAttribute('aria-label','Notatki i bloki · '+a.nazwa)
       }
     }

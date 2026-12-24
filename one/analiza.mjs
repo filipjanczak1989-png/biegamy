@@ -1,0 +1,119 @@
+import {dzis,data,dodaj,poniedzialek} from './plan-zawodnika.mjs'
+import {forma,obciazenie,tygodnie,profil,zDziennika,prognozy,sygnaly,trendPomiaru,wagi,DYSTANSE} from './forma.mjs'
+
+// Forma i analiza na tej samej stronie dziennika, którą osoba widzi w Dzienniku treningów. Trener dostaje wyłącznie okres swojej zgody.
+// Obliczenia są w forma.mjs. Tutaj dochodzą rekordy wpisane przez zawodnika i pomiary regeneracji.
+function wymagaj(ok,kod=400){
+  if(!ok)throw Object.assign(Error('Sprawdź dane analizy.'),{kod})
+}
+const klucze=(q,...pola)=>Object.keys(q??{}).sort().join()===pola.sort().join()
+const liczba=(n,a,b)=>Number.isSafeInteger(n)&&n>=a&&n<=b
+const tempoMozliwe=(dystans,czas)=>czas/DYSTANSE[dystans]*1000>=140&&czas/DYSTANSE[dystans]*1000<=900
+const ZAKRESY={sen:[0,1080],hrv:[5,300],tetno:[25,130]}
+// Czas z poprzedniej aplikacji był zwykłym tekstem. „1:45” przy półmaratonie nie wiadomo, czym jest, więc go nie zgadujemy.
+export function czasZTekstu(t,dystans){
+  const w=/^(?:(\d{1,2}):)?(\d{1,3}):([0-5]\d)$/.exec(String(t??'').trim())
+  if(!w||!Object.hasOwn(DYSTANSE,dystans))return null
+  const s=(Number(w[1]??0)*60+Number(w[2]))*60+Number(w[3])
+  return tempoMozliwe(dystans,s)?s:null
+}
+
+export function analiza(db,{plan,rozmowy}){
+  db.exec(`CREATE TABLE IF NOT EXISTS rekordy_osobiste(
+    org TEXT NOT NULL,konto TEXT NOT NULL,dystans TEXT NOT NULL,wersja INTEGER NOT NULL,czas INTEGER,dzien TEXT,zapisano INTEGER NOT NULL,PRIMARY KEY(org,konto,dystans)
+  ) STRICT;
+  CREATE TABLE IF NOT EXISTS regeneracja(
+    org TEXT NOT NULL,konto TEXT NOT NULL,dzien TEXT NOT NULL,wersja INTEGER NOT NULL,sen INTEGER,hrv INTEGER,tetno INTEGER,zapisano INTEGER NOT NULL,PRIMARY KEY(org,konto,dzien)
+  ) STRICT`)
+  const wpisane=db.prepare('SELECT dystans,wersja,czas,dzien FROM rekordy_osobiste WHERE org=? AND konto=?')
+  const zapiszR=db.prepare('INSERT OR REPLACE INTO rekordy_osobiste VALUES(?,?,?,?,?,?,?)')
+  const pomiary=db.prepare('SELECT dzien,wersja,sen,hrv,tetno FROM regeneracja WHERE org=? AND konto=? AND dzien>=? AND dzien<=? ORDER BY dzien DESC')
+  const zapiszP=db.prepare('INSERT OR REPLACE INTO regeneracja VALUES(?,?,?,?,?,?,?,?)')
+  const usunP=db.prepare('DELETE FROM regeneracja WHERE org=? AND konto=? AND dzien=?')
+  const maDawne=db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='dawne'")
+  const transakcja=fn=>{
+    db.exec('BEGIN IMMEDIATE')
+    try{const w=fn();db.exec('COMMIT');return w}catch(e){db.exec('ROLLBACK');throw e}
+  }
+  const zawodnik=(p,s)=>{
+    const k=p.kontekst(s)
+    wymagaj(k.rola==='zawodnik'&&!k.zablokowane,403)
+    return k
+  }
+  // Rekord z dziennika i rekord wpisany stoją obok siebie. Lepszy czas jest rekordem, a źródło zawsze widać.
+  function rekordy(z){
+    const biegi=zDziennika(z.wpisy),reczne=new Map(wpisane.all(z.k.org,z.konto).map(w=>[w.dystans,w]))
+    const dawne=z.trener||!maDawne.get()?[]:db.prepare("SELECT dane FROM dawne WHERE org=? AND konto=? AND rodzaj='rekord'").all(z.k.org,z.konto).map(w=>JSON.parse(w.dane))
+    return Object.keys(DYSTANSE).map(dystans=>{
+      const w=reczne.get(dystans),d=dawne.find(x=>x.dystans===dystans),b=biegi[dystans]
+      const l=[...(b?[{skad:'dziennik',czas:b.czas,dzien:b.dzien,metry:b.metry}]:[]),...(w?.czas?[{skad:'wpisany',czas:w.czas,dzien:w.dzien}]:[])].sort((x,y)=>x.czas-y.czas)
+      return {dystans,...(z.trener?{}:{wersja:w?.wersja??0}),wyniki:l,...(d?{dawny:{wynik:d.wynik,rok:d.rok??null,czas:czasZTekstu(d.wynik,dystans)}}:{})}
+    })
+  }
+  const formaOsoby=(z,dzien)=>forma(z.wpisy,z.wynik.jednostki,dzien)
+  const sygnalyOsoby=(z,f=formaOsoby(z,dzis()))=>sygnaly({wpisy:z.wpisy.filter(w=>w.dzien<=dzis()),oceny:rozmowy.oceny(z),forma:f,dzis:dzis()})
+  function analizaOsoby(p,s,q){
+    const {cel,...reszta}=q??{}
+    wymagaj(klucze(reszta))
+    const z=plan.strona(p,s,cel),t=dzis(),f=formaOsoby(z,t),r=rekordy(z)
+    return {dzis:t,forma:f,tygodnie:tygodnie(z.wpisy,t),profil:profil(z.wpisy,t),rekordy:r,wagi:wagi(),sygnaly:sygnalyOsoby(z,f),
+      prognozy:prognozy(r.flatMap(x=>x.wyniki.map(w=>({...w,dystans:x.dystans}))),t),...(z.trener?{podopieczny:p.nazwaPodopiecznego(s,z.konto)}:{})}
+  }
+  const granice=(rodzaj,dzien)=>rodzaj==='tydzien'?[poniedzialek(dzien),dodaj(poniedzialek(dzien),6)]:[dzien.slice(0,7)+'-01',dodaj(dodaj(dzien.slice(0,7)+'-01',32).slice(0,7)+'-01',-1)]
+  // Raport okresu obok poprzedniego. Trwający okres porównujemy z tą samą liczbą dni poprzedniego, a nie z całym.
+  function raportOkresu(p,s,q){
+    const {cel,...reszta}=q??{}
+    wymagaj(klucze(reszta,'rodzaj','dzien')&&['tydzien','miesiac'].includes(reszta.rodzaj)&&data(reszta.dzien)&&reszta.dzien<=dzis())
+    const z=plan.strona(p,s,cel),t=dzis(),[od,koniec]=granice(reszta.rodzaj,reszta.dzien),[pop,popKoniec]=granice(reszta.rodzaj,dodaj(od,-1)),trwa=koniec>t
+    const stan=trwa?t:koniec,dni=Math.round((Date.parse(stan)-Date.parse(od))/86400000),oceny=rozmowy.oceny(z)
+    const czesc=(a,b)=>{
+      const wpisy=z.wpisy.filter(w=>w.dzien>=a&&w.dzien<=b),biegi=wpisy.filter(w=>w.grupa==='bieg'&&w.metry>0).sort((x,y)=>y.metry-x.metry),o=oceny?.filter(x=>x.dzien>=a&&x.dzien<=b)
+      const {braki,seria,...f}=formaOsoby(z,b)
+      return {od:a,do:b,...plan.zestaw(wpisy,z.wynik.jednostki.filter(j=>j.data>=a&&j.data<=b)),obciazenie:obciazenie(wpisy,a,b),najdluzszy:biegi[0]?{dzien:biegi[0].dzien,metry:biegi[0].metry}:null,
+        forma:{stan:f.stan,...(f.dzis?{dzis:f.dzis}:{}),brakow:f.brakow},odczucia:o?Object.fromEntries(['great','good','mid','bad'].map(n=>[n,o.filter(x=>x.feel===n).length])):null}
+    }
+    const przed=trwa?[dodaj(pop,dni),popKoniec].sort()[0]:popKoniec
+    return {rodzaj:reszta.rodzaj,trwa,koniec,okres:czesc(od,stan),poprzedni:czesc(pop,przed),poprzedniPelny:przed===popKoniec,...(z.trener?{podopieczny:p.nazwaPodopiecznego(s,z.konto)}:{})}
+  }
+  function zapiszRekord(p,s,q){
+    const k=zawodnik(p,s)
+    wymagaj(klucze(q,'dystans','wersja','czas','dzien')&&Object.hasOwn(DYSTANSE,q.dystans)&&liczba(q.wersja,0,1e9))
+    wymagaj(q.czas===null&&q.dzien===null||Number.isSafeInteger(q.czas)&&tempoMozliwe(q.dystans,q.czas)&&(q.dzien===null||data(q.dzien)&&q.dzien<=dzis()))
+    return transakcja(()=>{
+      const byl=wpisane.all(k.org,k.konto).find(w=>w.dystans===q.dystans)
+      if(byl&&byl.wersja===q.wersja+1&&byl.czas===q.czas&&byl.dzien===q.dzien)return {wersja:byl.wersja,ponowienie:true}
+      wymagaj((byl?.wersja??0)===q.wersja,409)
+      zapiszR.run(k.org,k.konto,q.dystans,q.wersja+1,q.czas,q.dzien,Date.now())
+      return {wersja:q.wersja+1,ponowienie:false}
+    })
+  }
+  // Sen, HRV i tętno spoczynkowe widzi wyłącznie zawodnik. Zakresu dla trenera Genesis jeszcze nie zna.
+  function regeneracja(p,s,q){
+    const k=zawodnik(p,s),t=dzis()
+    wymagaj(klucze(q))
+    const l=pomiary.all(k.org,k.konto,dodaj(t,-34),t)
+    return {dzis:t,dni:l,trendy:Object.fromEntries(Object.keys(ZAKRESY).map(n=>[n,trendPomiaru(l,n,t)]))}
+  }
+  function zapiszRegeneracje(p,s,q){
+    const k=zawodnik(p,s),pola=Object.keys(ZAKRESY)
+    wymagaj(klucze(q,'dzien','wersja',...pola)&&data(q.dzien)&&q.dzien<=dzis()&&q.dzien>=dodaj(dzis(),-34)&&liczba(q.wersja,0,1e9))
+    wymagaj(pola.every(n=>q[n]===null||liczba(q[n],...ZAKRESY[n]))&&pola.some(n=>q[n]!==null))
+    return transakcja(()=>{
+      const byl=pomiary.all(k.org,k.konto,q.dzien,q.dzien)[0]
+      if(byl&&byl.wersja===q.wersja+1&&pola.every(n=>byl[n]===q[n]))return {wersja:byl.wersja,ponowienie:true}
+      wymagaj((byl?.wersja??0)===q.wersja,409)
+      zapiszP.run(k.org,k.konto,q.dzien,q.wersja+1,q.sen,q.hrv,q.tetno,Date.now())
+      return {wersja:q.wersja+1,ponowienie:false}
+    })
+  }
+  function usunRegeneracje(p,s,q){
+    const k=zawodnik(p,s)
+    wymagaj(klucze(q,'dzien','wersja')&&data(q.dzien)&&liczba(q.wersja,1,1e9))
+    return transakcja(()=>{
+      const byl=pomiary.all(k.org,k.konto,q.dzien,q.dzien)[0]
+      wymagaj(!byl||byl.wersja===q.wersja,409)
+      return {usunieto:usunP.run(k.org,k.konto,q.dzien).changes>0}
+    })
+  }
+  return {sygnalyOsoby,polecenia:{analiza:analizaOsoby,raportOkresu,zapiszRekord,regeneracja,zapiszRegeneracje,usunRegeneracje}}
+}

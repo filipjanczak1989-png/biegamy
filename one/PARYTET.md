@@ -17,7 +17,7 @@ Raport powstał na `30755e3e`. Po decyzji Filipa („odczucia i odpowiedź pod k
 | B-4 Przycisk GPX | REGRESJA | Widoczny tylko, gdy serwer przyjmie zapis | `beta-prawda.test.mjs` |
 | B-5 Lista ograniczeń dla testera | BRAK | Strona `/ograniczenia` | `dokumenty/OGRANICZENIA-BETY.md` |
 
-Rzeczywisty obieg w Chromium: `convergence/proba-dziennika.py`. Stany w 61 wierszach (DZIAŁA, CZĘŚCIOWO, BRAK, REGRESJA, NIEZWERYFIKOWANE): przed fazą II 14, 9, 30, 6, 2. Po fazie II 17, 13, 29, 0, 2. Po etapie 1 Operation One 23, 10, 26, 0, 2. Po etapie 2 i wspólnym złożeniu **28, 7, 24, 0, 2**.
+Rzeczywisty obieg w Chromium: `convergence/proba-dziennika.py`. Stany w 61 wierszach części 3.1–3.10 (DZIAŁA, CZĘŚCIOWO, BRAK, REGRESJA, NIEZWERYFIKOWANE): przed fazą II 14, 9, 30, 6, 2. Po fazie II 17, 13, 29, 0, 2. Po etapie 1 Operation One 23, 10, 26, 0, 2. Po etapach 1–4 i wspólnym złożeniu **32, 12, 15, 0, 2**.
 
 ### Operation One, etap 1: pełny dziennik treningowy
 
@@ -42,10 +42,33 @@ Rzeczywisty obieg w Chromium: `convergence/proba-dziennika.py`. Stany w 61 wiers
 | Panel całej grupy z zaległościami | BRAK | DZIAŁA | jw. |
 | Obciążenie zaplanowane i wykonane | BRAK | DZIAŁA jako dystans i czas. Punkty obciążenia to etap 3 | jw. |
 
+### Operation One, etap 3: Forma i analiza
+
+Metodologia i progi: [`dokumenty/METODOLOGIA-FORMY.md`](dokumenty/METODOLOGIA-FORMY.md).
+
+| Funkcja | Przed | Teraz | Dowód |
+|---|---|---|---|
+| CTL, ATL, TSB, obciążenie i trendy | BRAK | DZIAŁA. Przy brakach w dzienniku mówi, czego brakuje, zamiast liczyć | `forma-analiza.test.mjs`, `forma.mjs` |
+| Profil biegowy | BRAK | CZĘŚCIOWO. Z dziennika. Bez wagi i tętna maksymalnego | jw. |
+| Rekordy i przewidywane czasy | CZĘŚCIOWO | DZIAŁA. Z dziennika i wpisane ręcznie, przewidywanie jako przedział | jw. |
+| Raport tygodnia i miesiąca | BRAK | CZĘŚCIOWO. Na ekranie, z porównaniem do poprzedniego okresu. Bez wysyłki i porannego briefu | `raportOkresu` |
+| Sygnały dla trenera | BRAK | DZIAŁA. Pięć sygnałów, także w panelu zespołu | `forma.mjs` |
+| Sen, HRV, tętno spoczynkowe | BRAK | CZĘŚCIOWO. Gotowe, w Becie zamknięte do czasu osobnej zgody | `analiza.mjs` |
+
+### Operation One, etap 4: Żywienie
+
+| Funkcja | Przed | Teraz | Dowód |
+|---|---|---|---|
+| Wcześniejsze dni, zmiana i usunięcie posiłku | BRAK | DZIAŁA. Do roku wstecz, z kontrolą wersji | `dziennik-jedzenia.test.mjs`, `proba-dziennika.py` |
+| Wyszukiwarka produktów | BRAK | CZĘŚCIOWO. 122 podstawowe produkty, bez marek i kodów kreskowych | `biblioteka-jedzenia.mjs` |
+| Mikroskładniki | BRAK | CZĘŚCIOWO. Biblioteka zna błonnik, cukry, tłuszcze nasycone i sól. Witaminy i minerały z etykiety | `mikro.mjs` |
+| Przepisy i ulubione | BRAK | CZĘŚCIOWO. Własne, dziesięć gotowych i ulubione. Bez zdjęć i dawnej biblioteki | jw. |
+| Wgląd trenera w dietę | BRAK | CZĘŚCIOWO. Gotowy, w Becie zamknięty, bo treść zgody mówi, że trener posiłków nie widzi | `convergence-zdrowie.test.mjs` |
+
 ## 1. Wniosek
 
 - **Zamknięta Beta:** parytet jej nie blokuje, bo stara aplikacja działa obok. **5 rzeczy w produkcie** (B-1 do B-5) wykonano w fazie II i czekają na audyt. Osobno pozostają bramki odbiorowe B1–B15 z `KANDYDAT-BETA.md`.
-- **Pełna migracja:** dziś **nie**. Z 13 blokad (M-1 do M-13) zamknięte są dwie: M-2 i M-4. Zostaje **11**. Najcięższe: forma z obciążeniem i raportami, powiadomienia na telefon oraz zdrowotna historia zawodnika.
+- **Pełna migracja:** dziś **nie**. Z 13 blokad (M-1 do M-13) zamknięte są trzy: M-2, M-4 i M-8. Zostaje **10**, z czego M-6, M-7 i M-11 są w części zrobione. Najcięższe: powiadomienia na telefon, zawody i Miasto Dobra na żywo oraz zdrowotna historia zawodnika.
 - **Czego brakuje w spisie `RC3.md`:** sześciu ustaleń z części 5. Cztery z nich zamknęła faza II.
 
 ## 2. Jak sprawdzano
@@ -103,18 +126,18 @@ Kolumna „Blokuje”: **Beta**, **Migracja**, **—** (nie blokuje), **Decyzja*
 
 | Funkcja | Stan | BiegaMy.run | One | Blokuje |
 |---|---|---|---|---|
-| Forma, zmęczenie, świeżość (CTL/ATL/TSB) | BRAK | `js/forma-zakladka.mjs`, `trener.html:2555` | [K] `obciazenie.mjs` to test obciążenia serwera, nie zawodnika | Migracja |
-| Sen, HRV, tętno spoczynkowe, samopoczucie | BRAK | `zawodnik.html:5050`, `trener.html:5082` | [K] zegarek ich nie pobiera | Migracja |
+| Forma, zmęczenie, świeżość (CTL/ATL/TSB) | DZIAŁA | `js/forma-zakladka.mjs`, `trener.html:2555` | [P] `forma.mjs`, tylko na kompletnych danych z 42 dni | — |
+| Sen, HRV, tętno spoczynkowe, samopoczucie | CZĘŚCIOWO | `zawodnik.html:5050`, `trener.html:5082` | [P] samopoczucie działa. Reszta gotowa, w Becie 428 do czasu osobnej zgody | Decyzja |
 | Zgłaszanie bólu i kontuzji, sygnał dla trenera | BRAK | `trener.html:3235`, `:4403` | [K] ból występuje tylko w formularzu generatora | Migracja |
 | Raport realizacji planu | DZIAŁA | `raporty.html` | [P] `raportTreningow`: wszystkie aktywności, tydzień, miesiąc, rok. Plik JSON ma nadal tylko biegi | — |
-| Tygodniowy raport i poranny brief trenera | BRAK | `trener.html:5741`, `:6153`, `:8304` | [K] | Migracja |
+| Tygodniowy raport i poranny brief trenera | CZĘŚCIOWO | `trener.html:5741`, `:6153`, `:8304` | [P] raport tygodnia i miesiąca na ekranie. Bez porannego briefu | Migracja |
 
 ### 3.4 Rekordy i statystyki
 
 | Funkcja | Stan | BiegaMy.run | One | Blokuje |
 |---|---|---|---|---|
-| Rekordy życiowe | CZĘŚCIOWO | `zawodnik.html:3736` | [P] dawne tylko do odczytu (`convergence/dawne.mjs`), nowe nie powstają | Migracja |
-| Przewidywane czasy | BRAK | `zawodnik.html:5104` | [K] | Migracja |
+| Rekordy życiowe | DZIAŁA | `zawodnik.html:3736` | [P] z dziennika i wpisane przez zawodnika. Dawne widać obok | — |
+| Przewidywane czasy | DZIAŁA | `zawodnik.html:5104` | [P] przedział z wyniku z ostatniego półrocza, a bez podstawy nic (`forma-analiza.test.mjs`) | — |
 | Kilometry tygodnia, miesiąca, roku, cele | DZIAŁA | `zawodnik.html` | [P] poprawne, ale surowo: „15000 m · 4200 s” | — |
 | Porównywarka zawodników | BRAK | `compare.html` | [K] | Decyzja |
 
@@ -124,10 +147,10 @@ Kolumna „Blokuje”: **Beta**, **Migracja**, **—** (nie blokuje), **Decyzja*
 |---|---|---|---|---|
 | Posiłki, porcje z etykiety, cele, podsumowanie 7 dni | DZIAŁA | `nutrition.html` | [P] po udzieleniu zgody | — |
 | Własne produkty i przepisy | DZIAŁA | `nutrition.html:1988` | [P] | — |
-| Wpis za wczoraj, usunięcie posiłku | BRAK | `nutrition.html:3265` (usuwanie) | [P] wczoraj 409 (`posilki.mjs:15`), usuwania nie ma | Migracja |
-| Wyszukiwarka produktów, mikroskładniki | BRAK | funkcje `food-search-*`, `food-micronutrients` | [K] | Migracja |
-| Biblioteka przepisów ze zdjęciami, ulubione | BRAK | `nutrition.html` (`recipes`, `przepisy_ulubione`) | [K] | Migracja |
-| Wgląd trenera w dietę | BRAK | `trener.html:7730` | [P] 403, mimo że ekran zgód ma zakres „żywienie” | Migracja |
+| Wpis za wczoraj, usunięcie posiłku | DZIAŁA | `nutrition.html:3265` (usuwanie) | [P] do roku wstecz: dodanie, poprawa i usunięcie | — |
+| Wyszukiwarka produktów, mikroskładniki | CZĘŚCIOWO | funkcje `food-search-*`, `food-micronutrients` | [P] 122 podstawowe produkty. Witaminy i minerały tylko z etykiety | Migracja |
+| Biblioteka przepisów ze zdjęciami, ulubione | CZĘŚCIOWO | `nutrition.html` (`recipes`, `przepisy_ulubione`) | [P] własne, dziesięć gotowych i ulubione. Bez zdjęć | Migracja |
+| Wgląd trenera w dietę | CZĘŚCIOWO | `trener.html:7730` | [P] gotowy, w Becie 403 do czasu nowej treści zgody | Decyzja |
 | Rozpoznawanie zdjęcia posiłku, przepisy z AI | BRAK | `food-recognize`, `generate-recipe` | [K] One nie wysyła danych do modeli | Decyzja |
 
 ### 3.6 Powiadomienia i komunikacja
@@ -167,7 +190,7 @@ Kolumna „Blokuje”: **Beta**, **Migracja**, **—** (nie blokuje), **Decyzja*
 | Logowanie istniejącym kontem | NIEZWERYFIKOWANE | wspólny klient Supabase | [P] działa na atrapie, nie na prawdziwym Supabase | Beta (odbiór B3) |
 | Zgody, eksport danych, usunięcie konta | DZIAŁA | `profil.html` | [P] trzy zgody zdrowotne i zakresy dla trenera | — |
 | Druga metoda logowania, role, organizacje, zaproszenia | DZIAŁA | `profil.html:593` (MFA trenera) | [P] | — |
-| Profil biegowy: waga, tętno maksymalne, rekordy | BRAK | `profil.html:1294` | [K] | Migracja (z formą) |
+| Profil biegowy: waga, tętno maksymalne, rekordy | CZĘŚCIOWO | `profil.html:1294` | [P] profil z dziennika i rekordy. Bez wagi i tętna maksymalnego | Migracja |
 | Ustawienia prywatności i powiadomień | CZĘŚCIOWO | `profil.html:891`, `:2539` | [P] widoczność i zgody są, ustawień powiadomień nie ma | Migracja |
 | Dawna historia zdrowotna: odczucia, notatki, tętno, posiłki | BRAK | baza BiegaMy.run | [K] świadomie nie przechodzi (`migracja/MIGRACJA.md`) | Migracja, Decyzja |
 | Nawigacja na telefonie | DZIAŁA | nie porównywałem | [P] wspólna nawigacja Signature: ikony, przewijany pasek i „Całe menu”. Każda rola na 390 px bez przewijania strony w bok (`proba-ekranow.py`). Wygląd do odbioru na prawdziwym telefonie | — |
@@ -210,12 +233,12 @@ Pełna lista to B1–B15 w `convergence/KANDYDAT-BETA.md`. Najważniejsze: audyt
 | M-3 | Generator z zapisem do kalendarza zawodnika. Własny plan i przesuwanie są | — |
 | M-4 | Zamknięte w etapie 2. Trener ma generator z zatwierdzaniem, własne szablony, notatki, bloki i panel zespołu | — |
 | M-5 | Tętno, sen i samopoczucie z zegarka, zgłaszanie bólu | zgody zdrowotne |
-| M-6 | Forma i obciążenie, profil biegowy | M-1, M-2, M-5 |
-| M-7 | Raport tygodniowy i brief trenera | M-5, M-6 |
-| M-8 | Nowe rekordy i przewidywane czasy | M-2 |
+| M-6 | Waga i tętno maksymalne w profilu. Forma, obciążenie i profil z dziennika są | M-1, M-5 |
+| M-7 | Poranny brief trenera i wysyłka raportu. Raport tygodnia i miesiąca na ekranie jest | M-5, M-9 |
+| M-8 | Zamknięte w etapie 3. Rekordy z dziennika i wpisane, przewidywane czasy jako przedział | — |
 | M-9 | Powiadomienia na telefon, praca bez internetu, ustawienia | decyzja o service workerze |
 | M-10 | Plan na zegarek | M-1, prawdziwy odbiór zegarka |
-| M-11 | Żywienie: wczoraj, usuwanie, wyszukiwarka, przepisy, wgląd trenera | zgody zdrowotne |
+| M-11 | Żywienie: większa baza produktów, dawne przepisy ze zdjęciami, włączenie wglądu trenera | treść zgody zdrowotnej |
 | M-12 | Zawody z zapisami i wynikami, Miasto Dobra na żywo, wiadomości zawodników i media | — |
 | M-13 | Dawna historia zdrowotna oraz los rozmowy z Czesławem | decyzje Filipa, brama prywatności AI |
 
@@ -240,7 +263,7 @@ Stan z `30755e3e`. Punkty 1, 2 i 6 zamknęła faza II, punkt 4 częściowo.
 | **3. Odbiór i start Bety** | Nowy SHA, audyt, prawdziwe logowanie, telefon, zegarek | Pierwsi testerzy |
 | **4. Pełny dziennik** (fundament gotowy, M-2 zamknięte) | M-1, potem M-3 | Dane, na których można liczyć formę |
 | **5. Powiadomienia** | M-9, po decyzji | Ludzie wracają bez starej aplikacji |
-| **6. Warsztat trenera** (M-4 zamknięte) | M-5, M-6, M-7, M-8 | Trener nie potrzebuje starego panelu |
+| **6. Warsztat trenera** (M-4 i M-8 zamknięte, M-6 i M-7 w części) | M-5, M-6, M-7 | Trener nie potrzebuje starego panelu |
 | **7. Reszta parytetu** | M-10, M-11, M-12 | Zawodnik nie potrzebuje starej aplikacji |
 | **8. Przenosiny** | M-13, próba migracji na kopii, praca równoległa, dopiero potem zamknięcie starej aplikacji | Pełna migracja |
 

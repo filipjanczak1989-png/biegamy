@@ -79,3 +79,44 @@ Stan „brak danych” oznacza brak powiązanego zapisu. Nie zamieniamy go na �
 - Jedno zatwierdzenie obejmuje do 30 osób i 400 treningów na osobę.
 - Panel dla 52 osób z planem na 17 tygodni liczył się na maszynie prób ok. 270 ms. Większych zespołów nie mierzono.
 - Zawodnik nie zapisze jeszcze planu z generatora we własnym kalendarzu.
+
+## Etap 3: Forma i analiza
+
+- `forma.mjs` to same obliczenia, `analiza.mjs` dokłada bazę i dostęp. Wejściem jest ta sama strona dziennika, którą osoba już widzi. Metodologia: `METODOLOGIA-FORMY.md`.
+- Trener potrzebuje zgody na plan i treningi. Odczucia wchodzą do sygnałów tylko z ocen pokazanych temu trenerowi.
+
+### Styki z innymi
+
+| Obszar | Co zmieniono | Dla kogo |
+|---|---|---|
+| Zgoda na sen, HRV i tętno spoczynkowe | `NIESIE.zapiszRegeneracje` wskazuje kategorię `regeneracja`, której Genesis jeszcze nie ma. `wazna()` dla nieznanej kategorii odpowiada „nie”. Tabela i czyszczenie w `mapa-danych.mjs` czekają. Po dodaniu kategorii do `ZDROWIE` i treści do `ZGODY-ZDROWIE.md` zapis otworzy się sam | Klaudiusz II, Dyrektor |
+| Wgląd trenera w te pomiary | Nie istnieje. Wymaga nowego zakresu w Genesis | Klaudiusz II |
+
+### Ograniczenia
+
+- Oceny biegów FIT z odcinkami nie wchodzą do sygnału o ciężkich treningach.
+- Czasy zawodów z poprzedniej aplikacji nie zasilają rekordów. Dawne rekordy widać obok, trzeba je potwierdzić wpisem.
+- Obliczenia sprawdzono na danych wymyślonych. Porównania z prawdziwymi zawodnikami nie było.
+
+## Etap 4: Żywienie
+
+- `dziennik-jedzenia.mjs`: jeden odczyt (`zywienie`) i dwa zapisy (`wpisPosilku`, `usunPosilek`). Wpisy stoją dalej w tabeli `zdarzenia`, a nazwa, składniki i wersja w jej kolumnie `tresc`. Drugiego dziennika nie ma, dawny ekran Jedzenie czyta te same wpisy.
+- Można uzupełnić, poprawić i usunąć każdy dzień z ostatniego roku. Zmiana i usunięcie wymagają aktualnej wersji, a ponowienie niczego nie dubluje.
+- `mikro.mjs`: błonnik, cukry, tłuszcze nasycone, sól, wapń, żelazo, magnez, potas oraz witaminy C, D i B12. Brak wartości nie jest zerem. Suma mówi, z ilu wpisów pochodzi, a przepis podaje składnik tylko wtedy, gdy znają go wszystkie produkty.
+- `biblioteka-jedzenia.mjs`: 122 produkty z USDA SR Legacy (domena publiczna) w zestawieniu tempo-food-db 1.0.0, CC BY 4.0. Źródło widać na ekranie. Dziesięć przepisów napisano dla One, a ich wartości wynikają tylko z tych produktów.
+- Kuchnia pozwala usunąć produkt i przepis. Produkt użyty w przepisie zostaje, dopóki przepis istnieje. Zapisane posiłki się nie zmieniają.
+- Poprawiono wyszukiwarkę w dotychczasowym ekranie Jedzenie. Nie ładowała `js/tekst.mjs`, więc kończyła się błędem.
+
+### Styki z innymi
+
+| Obszar | Co zmieniono | Dla kogo |
+|---|---|---|
+| Dieta u trenera | Ekran i serwer są gotowe i wymagają zakresu `zywienie`. Treść zgody mówi jednak „Trener dziś tych danych w One nie widzi”, więc tam, gdzie obowiązują zgody, wgląd jest zamknięty. Otworzy się po wstawieniu do rozdziału Żywienie zdania z `ZAPOWIEDZ_TRENERA` (`convergence/zdrowie.mjs`) i przyjęciu nowej treści przez osobę. Treści zgody nie zmieniono | Klaudiusz II, Dyrektor |
+| Zakres zapisu | Zgoda wymienia posiłki, porcje, produkty, przepisy i cele. Doszły nazwy posiłków i składniki z etykiety. Do oceny, czy dopisać je do treści | Klaudiusz II |
+| Pakiet Android | Doszły `mikro.mjs` i `js/tekst.mjs`. Dziennik żywieniowy działa tylko z serwerem | Klaudiusz I |
+
+### Ograniczenia
+
+- Źródło biblioteki nie podaje witamin ani minerałów. Pojawią się tylko z produktów, do których osoba wpisze je z etykiety.
+- Węglowodany w bibliotece obejmują błonnik, inaczej niż na etykietach w Unii Europejskiej. Ekran o tym mówi.
+- Nie ma marek, kodów kreskowych, zdjęć ani rozpoznawania posiłku. One nie mówi o niedoborach i nie wylicza celu za osobę.
