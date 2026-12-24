@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto'
 import {kluczDaty} from './dzien.mjs'
 import {rozlicz,kamienie} from '../akcje.mjs'
 import {licznik} from './postep.mjs'
@@ -10,7 +11,46 @@ export function odczytAkcji(db,{wydarzenie,odczyt,zegar=Date.now}){
     org TEXT,id TEXT,metry INTEGER,progi TEXT NOT NULL,PRIMARY KEY(org,id))`)
   const zamkniete=db.prepare('SELECT metry,progi FROM heritage_zamkniete WHERE org=? AND id=?')
   const zapisz=db.prepare('INSERT OR IGNORE INTO heritage_zamkniete VALUES(?,?,?,?)')
-  return function raport(upowaznienie){
+  // Wkład osób, które usunęły konto w trakcie akcji. Jedna liczba na akcję: bez osoby, bez daty, bez pojedynczych biegów.
+  // Pokwitowanie pilnuje, żeby ponowione usunięcie nie dodało wkładu drugi raz. To skrót jednorazowego znaku usunięcia, bez metrów,
+  // więc z tabeli nie da się odczytać, kto odszedł ani ile przebiegł.
+  db.exec(`CREATE TABLE IF NOT EXISTS heritage_akcja_odeszli(org TEXT,id TEXT,metry INTEGER NOT NULL,PRIMARY KEY(org,id));
+    CREATE TABLE IF NOT EXISTS heritage_akcja_pokwitowania(org TEXT,id TEXT,znak TEXT,PRIMARY KEY(org,id,znak))`)
+  const odeszli=db.prepare('SELECT metry FROM heritage_akcja_odeszli WHERE org=? AND id=?')
+  const dopisz=db.prepare('INSERT INTO heritage_akcja_odeszli VALUES(?,?,?) ON CONFLICT(org,id) DO UPDATE SET metry=metry+excluded.metry')
+  const pokwituj=db.prepare('INSERT OR IGNORE INTO heritage_akcja_pokwitowania VALUES(?,?,?)')
+  const zachowane=klucz=>odeszli.get(...klucz)?.metry??0
+  // Wołane przy usuwaniu konta, zanim znikną aktywności osoby i zanim organizator zdejmie ją z listy uczestników.
+  // znak: jednorazowy identyfikator tego usunięcia (na przykład wpis rejestru usunięć). Nigdy numer konta ani nic, co z niego wynika.
+  // Liczy się wkład po limitach i korektach, dokładnie ten, który osoba wnosiła do sumy w chwili odejścia.
+  function zachowaj(upowaznienie,uchwyt,znak){
+    wymagaj(typeof znak==='string'&&/^[A-Za-z0-9_-]{16,128}$/.test(znak))
+    const e=wydarzenie(upowaznienie)
+    wymagaj(e?.zatwierdzone===true&&[e.org,e.id].every(x=>typeof x==='string'&&x.trim()))
+    const klucz=[e.org,e.id],teraz=zegar(),o=e.okno
+    wymagaj(typeof o.zamknieta==='boolean'&&typeof o.wystartowala==='boolean')
+    // Przed startem nie ma czego zachować, a po zamknięciu obowiązuje licznik końcowy organizatora.
+    if(zamkniete.get(...klucz)||rozlicz(o,[],teraz).stan!=='otwarte')return {zachowano:0,powtorka:false}
+    const m=odczyt(uchwyt,'akcja')
+    wymagaj(m.zakres==='akcja'&&m.org===e.org&&typeof m.konto==='string'&&!znak.includes(m.konto))
+    const metry=rozlicz(o,m.zmiany,teraz).metry
+    wymagaj(Number.isSafeInteger(metry)&&metry>=0)
+    m.sprawdzAktualnosc()
+    const skrot=createHash('sha256').update(JSON.stringify([e.org,e.id,znak])).digest('hex')
+    db.exec('BEGIN IMMEDIATE')
+    try{
+      const nowe=pokwituj.run(...klucz,skrot).changes===1
+      if(nowe&&metry)dopisz.run(...klucz,metry)
+      db.exec('COMMIT')
+      return {zachowano:nowe?metry:0,powtorka:!nowe}
+    }catch(err){
+      db.exec('ROLLBACK')
+      throw err
+    }
+  }
+  raport.zachowaj=zachowaj
+  return raport
+  function raport(upowaznienie){
     const e=wydarzenie(upowaznienie)
     wymagaj(e?.zatwierdzone===true&&[e.org,e.id].every(x=>typeof x==='string'&&x.trim()))
     const klucz=[e.org,e.id]
@@ -48,12 +88,15 @@ export function odczytAkcji(db,{wydarzenie,odczyt,zegar=Date.now}){
         wymagaj(Number.isSafeInteger(brutto[zrodlo]))
       }
     }
-    const wynik=licznik(o,osoby,teraz,progi)
+    const zywi=licznik(o,osoby,teraz,progi),poOdejsciu=zachowane(klucz),razem=zywi.metry+poOdejsciu
+    wymagaj(Number.isSafeInteger(razem))
+    // Kamienie liczą się od pełnej sumy, razem z wkładem osób, których już nie ma.
+    const wynik={...zywi,metry:razem,progi:kamienie(o.celM,razem,progi)}
     for(const m of migawki)m.sprawdzAktualnosc()
     const po=wydarzenie(upowaznienie)
     wymagaj(po?.zatwierdzone===true&&po.org===e.org&&po.id===e.id&&
       Number.isSafeInteger(e.wersja)&&po.wersja===e.wersja&&rozlicz(po.okno,[],zegar()).stan==='otwarte')
-    return {...wynik,brutto}
+    return {...wynik,brutto,...(poOdejsciu?{odeszli:poOdejsciu}:{})}
   }
 }
 
@@ -61,9 +104,10 @@ export function odczytAkcji(db,{wydarzenie,odczyt,zegar=Date.now}){
 export function wyjasnij(raport){
   const {stan,brutto,metry}=raport
   if(stan!=='otwarte')return {stan,metry,zrodlo:stan==='archiwum'?'archiwum organizatora':'brak',wplata:null}
-  const suma=brutto.gps+brutto.sprzet+brutto.recznie
-  wymagaj(Number.isSafeInteger(suma)&&Number.isSafeInteger(metry)&&metry>=0&&metry<=suma)
-  return {stan,brutto,ponadLimity:suma-metry,metry,wplata:null}
+  // odeszli: zachowany wkład osób, które usunęły konto. Brutto opisuje tylko obecnych uczestników.
+  const suma=brutto.gps+brutto.sprzet+brutto.recznie,odeszli=raport.odeszli??0,obecni=metry-odeszli
+  wymagaj(Number.isSafeInteger(suma)&&Number.isSafeInteger(metry)&&Number.isSafeInteger(odeszli)&&odeszli>=0&&obecni>=0&&obecni<=suma)
+  return {stan,brutto,ponadLimity:suma-obecni,metry,...(odeszli?{odeszli}:{}),wplata:null}
 }
 
 // Tylko własny wkład. Ewidencja kolejności rozdziela wspólny limit między

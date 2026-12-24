@@ -6,7 +6,7 @@ import {przebieg,sprawdz} from '../genesis/przebieg.mjs'
 // Mutacje zgód na dane o zdrowiu: decyzja osoby, bramka przed zapisem, widok trenera, usuwanie po cofnięciu, kopie zapasowe i wersje tekstu.
 // Element: plik, wzorzec, zamiana, plik testów uruchamiany najpierw. Mutacja przeżywa dopiero po wszystkich.
 // node one/convergence/mutacje-zgod.mjs [od-do]
-const Z='convergence-zdrowie.test.mjs',K='hosting-zdrowie.test.mjs',J='genesis-jednostkowe.test.mjs',T='genesis-trwalosc.test.mjs',R='convergence-regulamin.test.mjs',H='hosting-gospodarz.test.mjs'
+const Z='convergence-zdrowie.test.mjs',P='privacy-odbior.test.mjs',K='hosting-zdrowie.test.mjs',J='genesis-jednostkowe.test.mjs',T='genesis-trwalosc.test.mjs',R='convergence-regulamin.test.mjs',H='hosting-gospodarz.test.mjs'
 const gen='../genesis/genesis.mjs',zda='../genesis/zdarzenia.mjs',kopie='../hosting/kopie.mjs'
 const lista=[
   // Genesis: kto decyduje, o czym i w jakiej kolejności.
@@ -53,7 +53,10 @@ const lista=[
   ['tozsamosc.mjs',"        wymagaj(q.wersja===dokumenty.zdrowie.kategorie[q.kategoria].wersja,409,'Tekst zgody zmienił się w międzyczasie')\n","",Z],
   ['tozsamosc.mjs',"wymagaj(zdrowie.wlaczone&&ZDROWIE.includes(q.kategoria),404)","wymagaj(zdrowie.wlaczone,404)",Z],
   ['tozsamosc.mjs',"if(u?.rola==='zawodnik')return zdrowie.przepusc(u.konto,typ,q)","if(u?.rola==='zawodnik')return",Z],
-  ['tozsamosc.mjs',"odczucia:zdrowie.wazna(cel,'odczucia')","odczucia:true",Z],
+  ['tozsamosc.mjs',"odczucia:ma(s,cel,'odczucia')","odczucia:true",Z],
+  // Zakres w Genesis jest warunkiem: sama zgoda na przechowywanie odczuć nie otwiera ich trenerowi.
+  ['tozsamosc.mjs',"odczucia:ma(s,cel,'odczucia')","odczucia:zdrowie.wazna(cel,'odczucia')",P],
+  ['tozsamosc.mjs',"wgladTrenera:Object.fromEntries(ZDROWIE.map(n=>[n,z[n]===true]))","wgladTrenera:Object.fromEntries(ZDROWIE.map(n=>[n,true]))",P],
   ['tozsamosc.mjs',"saDane:!!osobowe?.saDaneOZdrowiu(konto,kategoria)","saDane:false",Z],
   ['tozsamosc.mjs',"return k.rola==='zawodnik'?{...w,zdrowie:zdrowie.zgody(k.konto)}:w","return w",Z],
   ['../historia-serii.mjs',"trener&&(ukryte||!mozna(w)","trener&&(!mozna(w)",Z],

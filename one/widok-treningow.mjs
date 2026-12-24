@@ -17,7 +17,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
   el(root,'p',cel?'Treningi z okresu bieżącej zgody. Odczucia widzisz tylko pod tymi, które zawodnik Ci pokazał.':
     'Bieganie, rower, siła i pozostałe treningi. Pod każdym możesz zapisać, jak poszło, i pokazać to trenerowi.')
   const skroty=el(root,'div'),spis=el(root,'div','','treningi'),stopka=el(root,'div','','wiersz')
-  let zdrowie,czekaja
+  let zdrowie,wglad,czekaja
   function pokazCzekajace(lista){
     if(!cel||!lista)return
     czekaja.replaceChildren()
@@ -125,7 +125,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
         await odswiez()
       })
     }
-    formularzOceny(blok,{ocena:w.ocena,mozna:w.mozna,zgoda:zdrowie?.odczucia,trening:true},{...narzedzia,
+    formularzOceny(blok,{ocena:w.ocena,mozna:w.mozna,zgoda:zdrowie?.odczucia,wglad,trening:true},{...narzedzia,
       api:(_,q)=>api('ocenaTreningu',{dostawca:w.dostawca,id:w.id,feel:q.feel,comment:q.comment,wersja:q.wersja,dlaTrenera:q.dlaTrenera})},odswiez)
     if(w.historia.length){
       const h=el(blok,'details')
@@ -154,6 +154,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
   async function jeden(blok,w){
     const r=await api('treningi',{...zakres,dostawca:w.dostawca,id:w.id})
     zdrowie=r.zdrowie
+    wglad=r.wgladTrenera
     if(blok.isConnected)karta(blok,r.wpisy[0])
     // Odpowiedź skraca listę czekających od razu, bez odświeżania ekranu.
     if(cel)pokazCzekajace((await api('treningi',{cel})).czekaja)
@@ -162,6 +163,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
     const r=await api('treningi',{...zakres,...(od?{od}:{})})
     if(!spis.isConnected)return
     zdrowie=r.zdrowie
+    wglad=r.wgladTrenera
     skroty.replaceChildren()
     spis.replaceChildren()
     stopka.replaceChildren()

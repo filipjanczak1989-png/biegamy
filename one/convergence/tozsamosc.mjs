@@ -425,12 +425,15 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   function dolacz(p,id,typ,w){
     if(!zdrowie.wlaczone||!Z_PYTANIEM.has(typ))return w
     const k=p.kontekst(id)
-    return k.rola==='zawodnik'?{...w,zdrowie:zdrowie.zgody(k.konto)}:w
+    if(k.rola!=='zawodnik')return w
+    // Ekran pyta o to samo, co sprawdza serwer: czy obecny trener ma dziś zakres na dane o zdrowiu. Bez trenera nie ma o czym mówić.
+    const z=p.zakresyRaportu(id,k.konto),jest=Object.keys(z).length>0
+    return {...w,zdrowie:zdrowie.zgody(k.konto),...(jest?{wgladTrenera:Object.fromEntries(ZDROWIE.map(n=>[n,z[n]===true]))}:{})}
   }
   // Port importu FIT z drugim zamkiem po stronie Genesis. trybFit: na jakich danych musi być wydane dopuszczenie organizacji.
   const importFit=(p,port)=>portImportu(g,{sesja:id=>p.genesis.sprawdz(id),port,tryb:trybFit})
   // beta: nazwa środowiska z prawdziwym logowaniem. Tam nie ma próbnych biegów, a ekrany nie mówią o danych testowych.
-  return {zakresyTrenera:(s,cel)=>({plan:ma(s,cel,'plan'),treningi:ma(s,cel,'treningi'),tetno:ma(s,cel,'tetno'),odczucia:zdrowie.wazna(cel,'odczucia'),zywienie:ma(s,cel,'zywienie')}),dane,oslona,polecenie,wejscie,brama,dolacz,importFit,demo,wygaszanie,beta,aplikacja:aplikacja(beta,dokumenty),
+  return {zakresyTrenera:(s,cel)=>({plan:ma(s,cel,'plan'),treningi:ma(s,cel,'treningi'),tetno:ma(s,cel,'tetno'),odczucia:ma(s,cel,'odczucia'),zywienie:ma(s,cel,'zywienie')}),dane,oslona,polecenie,wejscie,brama,dolacz,importFit,demo,wygaszanie,beta,aplikacja:aplikacja(beta,dokumenty),
     // Pytanie do wydawcy, jeśli tak sprawdza się dowód. Sieć tylko tutaj, reszta wejścia jest synchroniczna.
     przedWejsciem:async q=>{if(typeof q?.dowod==='string'&&zwykly(q,polaWejscia))await uwierzytelnienie?.przygotuj(q)},
     // Strona logowania łączy się wprost z dostawcą. Tylko te adresy dopuszcza jej polityka bezpieczeństwa.

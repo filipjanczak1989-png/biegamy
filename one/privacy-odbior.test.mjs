@@ -37,9 +37,12 @@ function nazwyPolecen(){
     for(const m of z.matchAll(/case '([a-zA-Z]+)'/g))wynik.add(m[1])
     for(const m of z.matchAll(/\[((?:'[a-zA-Z]+',?\s*)+)\]\.includes\((?:q\.)?typ\)/g))for(const x of m[1].matchAll(/'([a-zA-Z]+)'/g))wynik.add(x[1])
     for(const m of z.matchAll(/\b(?:zawodnik|trener|wlasciciel|administrator|recepcja|operator):\[([^\]]+)\]/g))for(const x of m[1].matchAll(/'([a-zA-Z]+)'/g))wynik.add(x[1])
+    // Moduły dokładane do klubu wystawiają polecenia jako klucze obiektu: polecenia:{analiza:analizaOsoby,raportOkresu,...}.
+    for(const m of z.matchAll(/\bpolecenia:\{([^}]+)\}/g))for(const x of m[1].split(','))if(/^[a-zA-Z]+(:[a-zA-Z]+)?$/.test(x.trim()))wynik.add(x.trim().split(':')[0])
   }
   const one=new Set(),genesis=new Set(),heritage=new Set()
-  for(const p of ['serwer.mjs','platforma.mjs','dziennik-aktywnosci.mjs','rozmowa-treningu.mjs'])zbierz(p,one)
+  // Każdy moduł One poza próbami, ekranami i narzędziami. Nowy plik z poleceniami wpada tu sam.
+  for(const p of readdirSync(tu('./')).filter(n=>n.endsWith('.mjs')&&!n.endsWith('.test.mjs')&&!/^(widok|proba|mutacje|scenariusz|bramka-mutacji)/.test(n)))zbierz(p,one)
   zbierz('convergence/tozsamosc.mjs',genesis)
   for(const p of readdirSync(tu('heritage/')).filter(n=>n.endsWith('.mjs')))zbierz('heritage/'+p,heritage)
   return {one:[...one].sort(),genesis:[...genesis].sort(),heritage:[...heritage].sort()}
@@ -50,11 +53,11 @@ const NAZWY=nazwyPolecen()
 // „obserwuj” to długie oczekiwanie (25 s na żądanie), więc idzie osobno, raz na sesję, równolegle do reszty.
 const POMIN=new Set(['obserwuj','wyjdz','odwolaj','wyloguj','zmien','demo','kontekst','wejscie','heritage','genesis','zamknijOrganizacje','opusc','usunKonto'])
 
-async function swiatBety(t){
+async function swiatBety(t,{zakresy=['plan','treningi','odczucia']}={}){
   const dir=mkdtempSync(join(tmpdir(),'ps-zgody-'))
   cpSync(tu('dokumenty/'),dir,{recursive:true})
   t.after(()=>rmSync(dir,{recursive:true,force:true}))
-  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta',dokumenty:()=>dokumenty(dir)}}),{s}=x
+  const x=await swiat(t,{zakresy,srodowisko:{beta:'Zamknięta Beta',dokumenty:()=>dokumenty(dir)}}),{s}=x
   const zeton={}
   for(const k of LUDZIE){
     x.g.powiazKonto(SYSTEM,{konto:k,dostawca:'test',podmiot:'sub-'+k})
@@ -71,7 +74,7 @@ async function swiatBety(t){
 }
 
 // Ania zostawia w One wszystko, co da się zostawić: bieg z ręki, dwie notatki (jedną pokazaną trenerowi), kuchnię, bieg z pliku z tętnem pokazany trenerowi.
-async function daneAni(x){
+async function daneAni(x,{odpowiedz=true}={}){
   const {s}=x
   await x.udzielZdrowie('ania',...ZDROWIE)
   let ania=await x.wejdz('ania')
@@ -90,13 +93,15 @@ async function daneAni(x){
   await x.bieg('ania',ania,START)
   await s.ok('ocenaBiegu',{plan:1,nr:13,wersja:0,feel:null,comment:'',dlaTrenera:true},ania)
   // Trener odpowiada pod notatką, którą dostał. Odpowiedź należy do rozmowy Ani: ma ją w kopii danych, nikt trzeci jej nie widzi.
-  const piotr=await x.wejdz('piotr','trener'),u=(await s.ok('treningi',{cel:'ania'},piotr)).wpisy.find(v=>v.id===w.id)
-  await s.ok('odpowiedzTreningu',{cel:'ania',dostawca:u.dostawca,id:u.id,znacznik:u.znacznik,tekst:ODPOWIEDZ},piotr)
+  if(odpowiedz){
+    const piotr=await x.wejdz('piotr','trener'),u=(await s.ok('treningi',{cel:'ania'},piotr)).wpisy.find(v=>v.id===w.id)
+    await s.ok('odpowiedzTreningu',{cel:'ania',dostawca:u.dostawca,id:u.id,znacznik:u.znacznik,tekst:ODPOWIEDZ},piotr)
+  }
   return {wpis:w,ocena}
 }
 
 // Przegląd: sesja woła każde polecenie w kilku kształtach. Zwraca listę przecieków i liczbę wykonanych żądań.
-async function przeglad(x,sesja,opis,{obcy=false}={}){
+async function przeglad(x,sesja,opis,{obcy=false,tylko=null}={}){
   const {s}=x,przecieki=[],kody=new Map(),wolne=[]
   let ile=0,rewizja
   const sprawdz=async(typ,q,etykieta)=>{
@@ -109,11 +114,11 @@ async function przeglad(x,sesja,opis,{obcy=false}={}){
     ile++
     kody.set(r.s,(kody.get(r.s)??0)+1)
     // Sesja z obcej organizacji nie powinna dostać nawet tego, że Ania istnieje: żadnej odpowiedzi z jej identyfikatorem ani nazwą.
-    const co=slad(r.j)??(obcy&&/"ania"|Konto ania/.test(JSON.stringify(r.j??null))?'tożsamość Ani':null)
+    const co=tylko?(tylko.test(JSON.stringify(r.j??null))?tylko.source:null):slad(r.j)??(obcy&&/"ania"|Konto ania/.test(JSON.stringify(r.j??null))?'tożsamość Ani':null)
     if(co)przecieki.push(opis+' · '+etykieta+' → '+r.s+' · '+co)
   }
   for(const typ of NAZWY.one.filter(n=>!POMIN.has(n)))
-    for(const q of [{cel:'ania'},{cel:'ania',plan:1},{konto:'ania'},{zawodnik:'ania'},{id:'ania'},{}])await sprawdz(typ,q,typ+' '+JSON.stringify(q))
+    for(const q of [{cel:'ania'},{cel:'ania',plan:1},{cel:'ania',data:DZIS},{cel:'ania',dzien:DZIS},{cel:'ania',rodzaj:'tydzien',dzien:DZIS},{konto:'ania'},{zawodnik:'ania'},{id:'ania'},{}])await sprawdz(typ,q,typ+' '+JSON.stringify(q))
   for(const typ of NAZWY.genesis.filter(n=>!POMIN.has(n)))
     for(const q of [{typ,cel:'ania'},{typ,konto:'ania'},{typ,zawodnik:'ania'},{typ}])await sprawdz('genesis',q,'genesis '+JSON.stringify(q))
   for(const typ of NAZWY.heritage.filter(n=>!POMIN.has(n)))
@@ -123,7 +128,8 @@ async function przeglad(x,sesja,opis,{obcy=false}={}){
 }
 
 test('odbiór 1 · lista poleceń do przeglądu jest prawdziwa: obejmuje polecenia zawodnika, trenera, tożsamości i Heritage',()=>{
-  for(const n of ['treningi','ocenaTreningu','odpowiedzTreningu','pomiary','raportBiegu','pulpit','porownaj','kuchnia','posilkiDnia','historiaSerii','rejestrFit'])assert.ok(NAZWY.one.includes(n),'One: '+n)
+  for(const n of ['treningi','ocenaTreningu','odpowiedzTreningu','pomiary','raportBiegu','pulpit','porownaj','kuchnia','posilkiDnia','historiaSerii','rejestrFit',
+    'notatkiTrenera','zapiszNotatke','blokiPlanu','panelTrenera','analiza','raportOkresu','regeneracja','zapiszRekord','zywienie','wpisPosilku','warsztat'])assert.ok(NAZWY.one.includes(n),'One: '+n)
   for(const n of ['podopieczni','zgody','czlonkowie','historiaKonta'])assert.ok(NAZWY.genesis.includes(n),'Genesis: '+n)
   assert.ok(NAZWY.one.length>60&&NAZWY.genesis.length>30&&NAZWY.heritage.length>15,[NAZWY.one.length,NAZWY.genesis.length,NAZWY.heritage.length].join(' / '))
 })
@@ -153,7 +159,7 @@ test('odbiór 2 · izolacja: inny zawodnik, trener bez relacji, właściciel org
     assert.ok((kody.get(401)??0)<ile/4,opis+': za dużo odpowiedzi 401, przegląd stracił sesję · '+JSON.stringify([...kody]))
     if(process.env.PS_WOLNE)console.log('PO',opis,ile,JSON.stringify([...kody]))
   }
-  assert.ok(razem>2500,'żądań w przeglądzie: '+razem)
+  assert.ok(razem>4000,'żądań w przeglądzie: '+razem)
   for(const [opis,r] of await Promise.all(obserwacje))assert.equal(slad(r.j),null,opis+' · obserwuj → '+r.s)
   // Przegląd niczego Ani nie zepsuł: nikt z tej piątki nie zmienił jej danych ani jej dostępu.
   const po=JSON.stringify(await s.ok('treningi',{},await x.wejdz('ania')))
@@ -218,8 +224,12 @@ test('odbiór 4 · zmiana trenera: były trener traci wszystko, nowy nie dziedzi
   await s.ok('zapiszReczny',{utc:PRZEDWCZORAJ,metry:5432,czas:1818,wersja:2,potwierdzam:true},ania)
   const nowy=(await s.ok('treningi',{},ania)).wpisy.find(w=>w.metry===5432)
   await s.ok('ocenaTreningu',{dostawca:nowy.dostawca,id:nowy.id,feel:'good',comment:'ANIA-NOTATKA-DLA-NOWEJ',wersja:0,dlaTrenera:true},ania)
+  // Zakres odczuć jest osobny. Nowa trenerka ma plan i treningi: widzi nowy bieg, ale notatki oznaczonej „dla trenera” nie dostaje.
   widzi=JSON.stringify(await s.ok('treningi',{cel:'ania'},await x.tola()))
-  assert.deepEqual([/\b5432\b/.test(widzi),/ANIA-NOTATKA-DLA-NOWEJ/.test(widzi),/ANIA-NOTATKA-DLA-TRENERA/.test(widzi),/\b4321\b/.test(widzi)],[true,true,false,false],'nowa trenerka widzi nowy bieg i nową notatkę, starych nie')
+  assert.deepEqual([/\b5432\b/.test(widzi),/ANIA-NOTATKA/.test(widzi)],[true,false],'bez zakresu odczuć: bieg tak, notatka nie')
+  await s.ok('genesis',{typ:'udziel',odbiorca:'tola',zakresy:['odczucia'],klucz:'odczucia-tola'},await x.wejdz('ania'))
+  widzi=JSON.stringify(await s.ok('treningi',{cel:'ania'},await x.tola()))
+  assert.deepEqual([/\b5432\b/.test(widzi),/ANIA-NOTATKA-DLA-NOWEJ/.test(widzi),/ANIA-NOTATKA-DLA-TRENERA/.test(widzi),/\b4321\b/.test(widzi)],[true,true,false,false],'po zgodzie na odczucia: nowy bieg i nowa notatka, starych nie')
   const byly=await przeglad(x,await x.piotr(),'były trener Piotr po nowej notatce')
   assert.deepEqual(byly.przecieki,[])
   assert.doesNotMatch(JSON.stringify(await s.post('treningi',{cel:'ania'},await x.piotr())),/5432|DLA-NOWEJ/,'były trener nie widzi niczego nowego')
@@ -310,49 +320,257 @@ test('odbiór 5b · kopia zapasowa sprzed usunięcia: odtworzona w pustym katalo
 })
 
 // Akcje charytatywne. W One licznik trwającej akcji to port biblioteczny (heritage/akcje.mjs), jeszcze niepodłączony do HTTP.
-// Próba pokazuje, co dzieje się z sumą, gdy uczestnik znika. Oczekiwanie Dyrektora: rozliczenie zostaje prawidłowe.
-function akcja(zmianyOsob){
-  const teraz=Date.parse('2026-03-30T12:00Z'),db=new DatabaseSync(':memory:')
-  const okno={start:'2026-03-28',koniec:'2026-03-31',limitM:50000,celM:90000,wystartowala:true,zamknieta:false}
-  const stan={uczestnicy:Object.keys(zmianyOsob),usunieci:new Set()}
-  const odczyt=portAktywnosci(db,{zegar:()=>teraz,
+// Zasada po decyzji Dyrektora: usunięcie konta nie zmniejsza prawidłowo naliczonego wyniku. Zostaje jedna anonimowa suma na akcję.
+const TERAZ_AKCJI=Date.parse('2026-03-30T12:00Z')
+const OKNO={start:'2026-03-28',koniec:'2026-03-31',limitM:50000,celM:90000,wystartowala:true,zamknieta:false}
+const ZNAK='usuniecie-0000000001',ZNAK_2='usuniecie-0000000002'
+function akcja(zmianyOsob,{db=new DatabaseSync(':memory:'),okno=OKNO,id='akcja-proby'}={}){
+  const stan={uczestnicy:Object.keys(zmianyOsob),usunieci:new Set(),okno}
+  const odczyt=portAktywnosci(db,{zegar:()=>TERAZ_AKCJI,
     autoryzuj:konto=>{if(stan.usunieci.has(konto))throw Object.assign(new Error('konto usunięte'),{kod:401});return {org:'test',konto,uzytkownik:konto,rewizja:1,prawa:['akcja']}},
-    pobierz:k=>({...k,zmiany:zmianyOsob[k.konto].map(z=>({...z,org:k.org,konto:k.konto,zatwierdzona:true})),kompletna:true,wersja:1})})
-  const raport=odczytAkcji(db,{wydarzenie:()=>({zatwierdzone:true,org:'test',id:'akcja-proby',okno,uczestnicy:stan.uczestnicy,wersja:1}),odczyt,zegar:()=>teraz})
-  return {raport,stan,teraz}
+    pobierz:k=>({...k,zmiany:zmianyOsob[k.konto].map(z=>({...z,org:k.org,konto:k.konto,zatwierdzona:true})),kompletna:true,wersja:zmianyOsob[k.konto].length})})
+  const raport=odczytAkcji(db,{wydarzenie:()=>({zatwierdzone:true,org:'test',id,okno:stan.okno,uczestnicy:stan.uczestnicy,wersja:1,...(stan.metryKoncowe===undefined?{}:{metryKoncowe:stan.metryKoncowe})}),odczyt,zegar:()=>TERAZ_AKCJI})
+  // Kolejność z usuwania konta: najpierw zachowanie wkładu, potem konto znika, a organizator zdejmuje je z listy.
+  const usun=(konto,znak)=>{
+    const w=raport.zachowaj(null,konto,znak)
+    stan.usunieci.add(konto)
+    stan.uczestnicy=stan.uczestnicy.filter(k=>k!==konto)
+    delete zmianyOsob[konto]
+    return w
+  }
+  return {raport,stan,usun,db}
 }
-const biegAkcji=(id,metry,teraz)=>({id,zrodlo:'gps',metry,utc:teraz,typ:'Spokojny',aktywna:true,wersja:1})
+const biegAkcji=(id,metry,dodatek={})=>({id,zrodlo:'gps',metry,utc:TERAZ_AKCJI,typ:'Spokojny',aktywna:true,wersja:1,...dodatek})
+const tresc=db=>JSON.stringify(db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'heritage_akcja%' ORDER BY name").all().map(t=>[t.name,db.prepare('SELECT * FROM '+t.name).all()]))
 
 test('odbiór 6a · akcja trwa: suma liczy się na żywo z aktywności obecnych uczestników',()=>{
-  const teraz=Date.parse('2026-03-30T12:00Z'),{raport}=akcja({a:[biegAkcji('1',7000,teraz)],b:[biegAkcji('2',3000,teraz)]})
-  assert.deepEqual([raport().stan,raport().metry],['otwarte',10000])
+  const {raport}=akcja({a:[biegAkcji('1',7000)],b:[biegAkcji('2',3000)]})
+  assert.deepEqual([raport().stan,raport().metry,raport().odeszli],['otwarte',10000,undefined])
 })
 
-test('odbiór 6b · akcja trwa, uczestnik usuwa konto: suma akcji zostaje taka, jaka była',{todo:'BRAK w One: port liczy na żywo; po usunięciu uczestnika odczyt pada albo suma spada (PARYTET 3.11)'},()=>{
-  const teraz=Date.parse('2026-03-30T12:00Z'),{raport,stan}=akcja({a:[biegAkcji('1',7000,teraz)],b:[biegAkcji('2',3000,teraz)]})
+test('odbiór 6b · akcja trwa, uczestnik usuwa konto: suma akcji zostaje taka, jaka była, a po osobie zostaje tylko liczba',()=>{
+  const {raport,usun,db}=akcja({a:[biegAkcji('1',7000)],b:[biegAkcji('2',3000)]})
   assert.equal(raport().metry,10000)
-  stan.usunieci.add('a')
-  let poUsunieciu
-  try{poUsunieciu=raport().metry}catch{
-    // Organizator zdejmuje usunięte konto z listy, żeby odczyt w ogóle działał.
-    stan.uczestnicy=stan.uczestnicy.filter(k=>k!=='a')
-    poUsunieciu=raport().metry
-  }
-  assert.equal(poUsunieciu,10000,'po usunięciu uczestnika suma akcji: '+poUsunieciu)
+  assert.deepEqual(usun('a',ZNAK),{zachowano:7000,powtorka:false})
+  const po=raport()
+  assert.deepEqual([po.metry,po.odeszli,po.brutto.gps],[10000,7000,3000],'suma bez zmian, żywe 3 km, zachowane 7 km')
+  // W bazie nie ma numeru konta, znaku usunięcia, identyfikatora biegu ani daty. Jest suma akcji i skrót pokwitowania.
+  const zapis=tresc(db)
+  for(const co of ['"a"',ZNAK,'"1"',String(TERAZ_AKCJI)])assert.ok(!zapis.includes(co),'w księdze akcji jest: '+co)
+  assert.deepEqual(db.prepare('SELECT org,id,metry FROM heritage_akcja_odeszli').all().map(w=>({...w})),[{org:'test',id:'akcja-proby',metry:7000}])
+  assert.deepEqual(Object.keys(db.prepare('SELECT * FROM heritage_akcja_pokwitowania').get()),['org','id','znak'],'pokwitowanie nie niesie metrów')
+  // Ta sama osoba w drugiej akcji, to samo usunięcie: pokwitowania obu akcji są różne, więc nie da się ich ze sobą powiązać.
+  const druga=akcja({a:[biegAkcji('1',7000)]},{db,id:'druga-akcja'})
+  druga.usun('a',ZNAK)
+  const znaki=db.prepare('SELECT znak FROM heritage_akcja_pokwitowania').all().map(w=>w.znak)
+  assert.deepEqual([znaki.length,new Set(znaki).size],[2,2])
+  // Drugi uczestnik odchodzi: nadal jedna liczba, nie lista.
+  usun('b',ZNAK_2)
+  assert.deepEqual([raport().metry,db.prepare("SELECT count(*) n FROM heritage_akcja_odeszli WHERE id='akcja-proby'").get().n],[10000,1])
 })
 
 test('odbiór 6c · akcja zamknięta: wynik pochodzi z licznika końcowego organizatora i nie zależy od tego, kto potem usunął konto',()=>{
-  const teraz=Date.parse('2026-03-30T12:00Z'),db=new DatabaseSync(':memory:')
-  const okno={start:'2026-03-28',koniec:'2026-03-29',limitM:50000,celM:90000,wystartowala:true,zamknieta:true}
-  const odczyt=portAktywnosci(db,{zegar:()=>teraz,autoryzuj:()=>{throw new Error('nikogo już nie ma')},pobierz:()=>{throw new Error('nikogo już nie ma')}})
-  const raport=odczytAkcji(db,{wydarzenie:()=>({zatwierdzone:true,org:'test',id:'zamknieta',okno,uczestnicy:['a','b'],wersja:1,metryKoncowe:10000}),odczyt,zegar:()=>teraz})
+  const {raport,stan,usun}=akcja({a:[biegAkcji('1',7000)],b:[biegAkcji('2',3000)]},{id:'zamknieta'})
+  stan.okno={...OKNO,zamknieta:true}
+  stan.metryKoncowe=10000
+  assert.deepEqual([raport().stan,raport().metry],['archiwum',10000])
+  assert.deepEqual(usun('a',ZNAK),{zachowano:0,powtorka:false},'po zamknięciu nie ma czego dopisywać')
   assert.deepEqual([raport().stan,raport().metry],['archiwum',10000])
 })
 
-test('odbiór 7 · zakres „odczucia” dla trenera: notatkę widzi tylko trener, który ma ten zakres',{todo:'DECYZJA: dziś o widoczności notatki decyduje zgoda zdrowotna zawodnika i znacznik przy wpisie; zakres odczucia w Genesis nie jest sprawdzany, a ekran zgód pokazuje go jako wyłączony (PARYTET 3.11)'},async t=>{
+test('odbiór 6d · korekty, duplikaty i limit: zachowany wkład to dokładnie to, co osoba wnosiła do sumy w chwili odejścia',()=>{
+  // Korekta w dół, wycofany trening, ten sam bieg dwa razy, bieg spoza okna i dzień ponad limit.
+  const a=[biegAkcji('1',7000),biegAkcji('1',6500,{wersja:2}),biegAkcji('2',4000),biegAkcji('2',4000,{wersja:2,aktywna:false}),
+    biegAkcji('3',2000),biegAkcji('3',2000),biegAkcji('4',9000,{utc:Date.parse('2026-03-20T12:00Z')}),biegAkcji('5',1000,{zrodlo:'symulacja'})]
+  const {raport,usun}=akcja({a,b:[biegAkcji('9',3000)]})
+  const przed=raport().metry
+  assert.equal(przed,6500+2000+3000,'przed odejściem: po korekcie, bez wycofanego, bez powtórki, bez biegu spoza okna i bez symulacji')
+  assert.equal(usun('a',ZNAK).zachowano,8500)
+  assert.equal(raport().metry,przed)
+  // Limit dzienny na osobę działa także na zachowany wkład.
+  const ciasne=akcja({a:[biegAkcji('1',7000),biegAkcji('2',7000)],b:[biegAkcji('9',3000)]},{okno:{...OKNO,limitM:10000}})
+  assert.equal(ciasne.raport().metry,13000)
+  assert.equal(ciasne.usun('a',ZNAK).zachowano,10000)
+  assert.equal(ciasne.raport().metry,13000)
+  // Kamienie liczą się od pełnej sumy.
+  const kamien=akcja({a:[biegAkcji('1',40000)],b:[biegAkcji('9',50000)]},{okno:{...OKNO,limitM:60000}})
+  assert.deepEqual(kamien.raport().progi,[90000])
+  kamien.usun('a',ZNAK)
+  assert.deepEqual([kamien.raport().metry,kamien.raport().progi],[90000,[90000]],'cel osiągnięty wspólnie zostaje osiągnięty')
+})
+
+test('odbiór 6e · powtórzone usunięcie, restart i odtworzenie kopii nie dodają wkładu drugi raz ani go nie gubią',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'ps-akcja-'))
+  t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  const plik=join(dir,'heritage.sqlite'),kopia=join(dir,'kopia-sprzed-usuniecia.sqlite')
+  const osoby=()=>({a:[biegAkcji('1',7000)],b:[biegAkcji('2',3000)]})
+  let db=new DatabaseSync(plik),x=akcja(osoby(),{db})
+  assert.equal(x.raport().metry,10000)
+  db.exec('PRAGMA wal_checkpoint(TRUNCATE)')
+  cpSync(plik,kopia)
+  // Usunięcie przerwane po zachowaniu wkładu i ponowione z tym samym znakiem: wkład liczy się raz.
+  assert.deepEqual(x.raport.zachowaj(null,'a',ZNAK),{zachowano:7000,powtorka:false})
+  assert.deepEqual(x.raport.zachowaj(null,'a',ZNAK),{zachowano:0,powtorka:true})
+  assert.deepEqual(x.usun('a',ZNAK),{zachowano:0,powtorka:true})
+  assert.equal(x.raport().metry,10000)
+  // Zły znak nie przechodzi: numer konta w znaku, znak za krótki.
+  for(const zly of ['b','usuniecie-konta-b-000001',''])assert.throws(()=>x.raport.zachowaj(null,'b',zly),'znak: '+zly)
+  db.close()
+  // Restart: nowa instancja na tym samym pliku.
+  db=new DatabaseSync(plik)
+  x=akcja({b:[biegAkcji('2',3000)]},{db})
+  assert.deepEqual([x.raport().metry,x.raport().odeszli],[10000,7000],'po restarcie')
+  db.close()
+  // Kopia sprzed usunięcia: osoba jest w niej jeszcze z danymi. Ponowione usunięcie idzie tą samą drogą i tym samym znakiem z rejestru.
+  db=new DatabaseSync(kopia)
+  x=akcja(osoby(),{db})
+  assert.equal(x.raport().metry,10000,'w kopii osoba jeszcze biega')
+  assert.deepEqual(x.usun('a',ZNAK),{zachowano:7000,powtorka:false})
+  assert.equal(x.raport().metry,10000,'po odtworzeniu i ponowionym usunięciu')
+  db.close()
+  // Kopia zrobiona po usunięciu niesie księgę i pokwitowanie, więc ponowienie niczego nie dodaje.
+  cpSync(plik,kopia)
+  db=new DatabaseSync(kopia)
+  x=akcja({b:[biegAkcji('2',3000)]},{db})
+  assert.equal(x.raport().metry,10000)
+  db.close()
+})
+
+test('odbiór 6f · zamek na przyszłość: gdy licznik akcji trafi do serwera, usuwanie konta musi najpierw zachować wkład',()=>{
+  // Dziś port akcji nie jest podłączony, więc nie ma kogo wołać. Ta próba pada w dniu, w którym ktoś go podłączy bez drugiej połowy.
+  const zrodla=readdirSync(tu('./'),{recursive:true}).filter(n=>n.endsWith('.mjs')&&!n.includes('node_modules')&&!n.endsWith('.test.mjs')&&!/mutacje/.test(n))
+  const wola=wzor=>zrodla.filter(n=>n!==join('heritage','akcje.mjs')&&wzor.test(readFileSync(tu(n),'utf8')))
+  const licznik=wola(/odczytAkcji\(/),zachowanie=wola(/\.zachowaj\(/)
+  assert.ok(licznik.length===0||zachowanie.length>0,'licznik akcji podłączony w '+licznik.join(', ')+', a nikt nie woła zachowaj przy usuwaniu konta')
+})
+
+test('odbiór 7 · zakres „odczucia” dla trenera: ekran i serwer mówią to samo, a zgoda sprzed zmiany nie rozszerza się sama',async t=>{
+  // Zgoda taka, jaką zawodnicy dali przed tą zmianą: plan i treningi.
+  const x=await swiatBety(t,{zakresy:['plan','treningi']}),{s}=x
+  await daneAni(x,{odpowiedz:false})
+  const stan=async()=>{
+    const ania=await x.wejdz('ania'),moje=await s.ok('treningi',{},ania),trener=await s.ok('treningi',{cel:'ania'},await x.piotr())
+    return {ekranZgod:(await s.ok('genesis',{typ:'zgody'},ania)).trenerzy[0].zakresy.odczucia,formularz:moje.wgladTrenera.odczucia,
+      trenerCzyta:maNotatke(trener),trenerWidziBieg:maBieg(trener),czekaja:trener.czekaja.length,
+      forma:(await s.post('analiza',{cel:'ania'},await x.piotr())).j?.odczucia??null}
+  }
+  const przed=await stan()
+  assert.deepEqual([przed.ekranZgod,przed.formularz,przed.trenerCzyta,przed.trenerWidziBieg,przed.czekaja],[false,false,false,true,0],'bez zakresu: ekran zgód, formularz i serwer zgodnie mówią nie')
+  assert.equal(przed.forma,null,'analiza formy nie zdradza trenerowi odczuć')
+  assert.deepEqual((await przeglad(x,await x.piotr(),'trener z planem i treningami',{tylko:/ANIA-NOTATKA/})).przecieki,[])
+  // Ania sama włącza zakres. Od tej chwili wszystkie trzy miejsca mówią tak.
+  await s.ok('genesis',{typ:'udziel',odbiorca:'piotr',zakresy:['odczucia'],klucz:'odczucia-piotr'},await x.wejdz('ania'))
+  const po=await stan()
+  assert.deepEqual([po.ekranZgod,po.formularz,po.trenerCzyta,po.czekaja],[true,true,true,1])
+  // Cofnięcie samego zakresu: notatka znika trenerowi, zostaje Ani (to nie jest cofnięcie zgody na przechowywanie).
+  await s.ok('genesis',{typ:'cofnij',odbiorca:'piotr',zakresy:['odczucia'],klucz:'cofnij-odczucia'},await x.wejdz('ania'))
+  const cofniete=await stan()
+  assert.deepEqual([cofniete.ekranZgod,cofniete.formularz,cofniete.trenerCzyta],[false,false,false])
+  assert.ok(maNotatke(await s.ok('treningi',{},await x.wejdz('ania'))),'Ania nadal ma swoje notatki')
+})
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Odbiór funkcji z etapów 1 do 3 Operation One na 052fe703: notatki trenera, bloki, grupy, rekordy, dziennik żywieniowy, regeneracja,
+// analiza formy i raporty. Te same pytania co wyżej: kto to widzi, co jest w kopii danych, co znika przy usunięciu.
+const NR32=n=>String(n).padStart(32,'0')
+const NOWE=/TRENER-NOTATKA|ANIA-BLOK|ANIA-GRUPA|ANIA-POSILEK|\b2611\b/
+const SKYR={gramy:200,kcal:60,bialko:11,tluszcz:0,wegle:4}
+async function daneOperacji(x){
+  const {s}=x,piotr=await x.piotr()
+  await s.ok('zapiszNotatke',{cel:'ania',id:NR32(1),wersja:0,dzien:DZIS,tekst:'TRENER-NOTATKA-O-ANI'},piotr)
+  await s.ok('zapiszBlok',{cel:'ania',id:NR32(2),wersja:0,nazwa:'ANIA-BLOK-ZIMOWY',rodzaj:'Baza',od:'2026-12-21',do:'2027-01-17',metryTygodnia:40000},piotr)
+  await s.ok('ustawGrupe',{cel:'ania',grupa:'ANIA-GRUPA-PORANNA',nalezy:true},piotr)
+  const ania=await x.wejdz('ania')
+  await s.ok('zapiszRekord',{dystans:'10 km',wersja:0,czas:2611,dzien:'2026-10-04'},ania)
+  await s.ok('wpisPosilku',{data:DZIS,klucz:NR32(7),wersja:null,pora:0,nazwa:'ANIA-POSILEK-SKYR',kcal:null,etykieta:SKYR,mikro:null},ania)
+}
+
+test('odbiór 8 · notatki trenera, bloki, grupy, rekordy i posiłki Ani: nikt niepowołany ich nie dostaje, a trener bez zakresu żywienia nie widzi posiłków',async t=>{
   const x=await swiatBety(t),{s}=x
   await daneAni(x)
-  const zakresy=(await s.ok('genesis',{typ:'zgody'},await x.wejdz('ania'))).trenerzy[0].zakresy
-  assert.equal(zakresy.odczucia,false,'ekran zgód Ani: trener nie ma zakresu odczucia')
-  assert.doesNotMatch(JSON.stringify(await s.ok('treningi',{cel:'ania'},await x.piotr())),/ANIA-NOTATKA/,'trener bez zakresu odczucia czyta notatkę')
+  await daneOperacji(x)
+  // Kontrola dodatnia: dane naprawdę są i wychodzą tam, gdzie mają prawo.
+  const piotr=await x.piotr(),ania=await x.wejdz('ania')
+  assert.match(JSON.stringify(await s.ok('notatkiTrenera',{cel:'ania'},piotr)),/TRENER-NOTATKA-O-ANI/)
+  assert.match(JSON.stringify(await s.ok('blokiPlanu',{},ania)),/ANIA-BLOK-ZIMOWY/)
+  assert.match(JSON.stringify(await s.ok('zywienie',{data:DZIS},ania)),/ANIA-POSILEK-SKYR/)
+  assert.match(JSON.stringify(await s.ok('analiza',{},ania)),/\b2611\b/)
+  for(const id of ['olek','zenek'])x.g.utworzKonto(SYSTEM,{id,nazwa:'Konto '+id})
+  x.g.utworzOrganizacje('op',{id:'inna',nazwa:'Inna organizacja',wlasciciel:'olek'})
+  x.g.nadajRole('olek',{org:'inna',konto:'zenek',rola:'trener'})
+  const obcy=[['zawodniczka Ela',await x.wejdz('ela')],['trenerka Tola bez relacji',await x.tola()],['właścicielka Ewa',await s.zaloguj('ewa','bm','wlasciciel')],
+    ['trener Zenek z obcej organizacji',await s.zaloguj('zenek','inna','trener')],['właściciel Olek obcej organizacji',await s.zaloguj('olek','inna','wlasciciel')]]
+  for(const [opis,sesja] of obcy){
+    const w=await przeglad(x,sesja,opis,{tylko:NOWE})
+    assert.deepEqual(w.przecieki,[],opis)
+    assert.ok(!w.kody.has(500),opis+': błąd serwera')
+  }
+  // Notatki trenera są jego: Ania nie dostaje ich żadnym poleceniem.
+  assert.deepEqual((await przeglad(x,await x.wejdz('ania'),'Ania o notatkach trenera',{tylko:/TRENER-NOTATKA/})).przecieki,[])
+  // Trener z planem, treningami i odczuciami, bez zakresu żywienia: posiłków nie widzi żadnym poleceniem.
+  assert.deepEqual((await przeglad(x,await x.piotr(),'Piotr bez zakresu żywienia',{tylko:/ANIA-POSILEK|ANIA-PRODUKT/})).przecieki,[])
+  // Zmiana trenera: nowa trenerka nie dostaje notatek poprzedniego ani niczego bez własnej zgody.
+  x.g.rozlaczZTrenerem('ewa',{org:'bm',zawodnik:'ania',trener:'piotr',powod:'zmiana'})
+  x.g.polaczZTrenerem('ewa',{org:'bm',zawodnik:'ania',trener:'tola'})
+  x.g.udzielZgody('ania',{org:'bm',odbiorca:'tola',zakresy:['plan','treningi'],tekst:'proba-zgody'})
+  assert.deepEqual((await przeglad(x,await x.tola(),'nowa trenerka Tola',{tylko:/TRENER-NOTATKA|ANIA-POSILEK|ANIA-GRUPA/})).przecieki,[])
+  assert.deepEqual((await przeglad(x,await x.piotr(),'były trener Piotr',{tylko:/ANIA-BLOK|ANIA-POSILEK|\b2611\b|ANIA-NOTATKA/})).przecieki,[])
+})
+
+test('odbiór 9 · regeneracja (sen, HRV, tętno spoczynkowe): tam, gdzie obowiązują zgody, zapis jest zamknięty, dopóki nie ma tekstu tej zgody',async t=>{
+  const x=await swiatBety(t),{s}=x
+  await x.udzielZdrowie('ania',...ZDROWIE)
+  const ania=await x.wejdz('ania'),p={dzien:DZIS,wersja:0,sen:451,hrv:67,tetno:49}
+  assert.equal(await x.st('zapiszRegeneracje',p,ania),428,'bez kategorii zgody One nie przyjmuje snu, HRV ani tętna spoczynkowego')
+  assert.deepEqual((await s.ok('regeneracja',{},ania)).dni,[])
+  for(const typ of ['regeneracja','zapiszRegeneracje'])assert.equal(await x.st(typ,typ==='regeneracja'?{cel:'ania'}:{...p,cel:'ania'},await x.piotr())>=400,true,typ+' dla trenera')
+})
+
+test('odbiór 10 · kopia danych i usunięcie po etapach 1 do 3: komplet własnych danych, nic cudzego, a po usunięciu nie zostaje nic, także u trenera',async t=>{
+  // Bez tekstów zgód, żeby dało się zapisać regenerację. Tożsamość i zakresy trenera obowiązują tak samo.
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{s}=x
+  x.piotr=()=>x.wejdz('piotr','trener')
+  const zeton={}
+  for(const k of ['ania','ela','piotr']){
+    x.g.powiazKonto(SYSTEM,{konto:k,dostawca:'test',podmiot:'sub-'+k})
+    zeton[k]=await s.zetonDla('sub-'+k)
+    if((await s.toz(zeton[k],{typ:'ja'})).regulamin===false)await s.toz(zeton[k],{typ:'przyjmij',regulamin:(await s.wejscie({typ:'dostawcy'})).j.regulamin})
+  }
+  await daneOperacji(x)
+  const ania=await x.wejdz('ania')
+  await s.ok('zapiszRegeneracje',{dzien:DZIS,wersja:0,sen:451,hrv:67,tetno:49},ania)
+  // Trener nie dostaje regeneracji żadną drogą, także w analizie formy i raportach.
+  const piotr=await x.piotr()
+  for(const [typ,q] of [['analiza',{cel:'ania'}],['raportOkresu',{rodzaj:'tydzien',dzien:DZIS,cel:'ania'}],['panelTrenera',{}]]){
+    const r=await s.post(typ,q,piotr)
+    assert.equal(r.s,200,typ)
+    assert.doesNotMatch(JSON.stringify(r.j),/"hrv"|"sen"|\b451\b/,typ+' zdradza regenerację')
+  }
+  for(const typ of ['regeneracja','zapiszRegeneracje','usunRegeneracje'])assert.equal((await s.post(typ,{cel:'ania'},piotr)).s>=400,true,typ)
+  // Druga osoba ma własne dane, które muszą zostać.
+  const ela=await x.wejdz('ela')
+  await s.ok('zapiszRekord',{dystans:'10 km',wersja:0,czas:2722,dzien:'2026-10-04'},ela)
+  await s.ok('zapiszNotatke',{cel:'ela',id:NR32(3),wersja:0,dzien:DZIS,tekst:'TRENER-NOTATKA-O-ELI'},piotr)
+  const q=(typ,kto,dodatek={})=>s.wejscie({typ,zeton:zeton[kto],konto:kto,dostawca:'test',dowod:s.dowod('sub-'+kto),...dodatek})
+  const kopia=await q('kopiaDanych','ania')
+  assert.equal(kopia.s,200)
+  const tekst=JSON.stringify(kopia.j)
+  for(const co of ['ANIA-BLOK-ZIMOWY','ANIA-GRUPA-PORANNA','ANIA-POSILEK-SKYR','2611','451','TRENER-NOTATKA-O-ANI'])assert.ok(tekst.includes(co),'kopia danych Ani zawiera: '+co)
+  for(const co of ['2722','TRENER-NOTATKA-O-ELI'])assert.ok(!tekst.includes(co),'kopia danych Ani nie zawiera cudzego: '+co)
+  // Kopia danych trenera: jego notatki o obu osobach, bez ich posiłków i regeneracji.
+  const kopiaTrenera=JSON.stringify((await q('kopiaDanych','piotr')).j)
+  for(const co of ['TRENER-NOTATKA-O-ANI','TRENER-NOTATKA-O-ELI'])assert.ok(kopiaTrenera.includes(co),'kopia trenera zawiera: '+co)
+  for(const co of ['ANIA-POSILEK','451','2611'])assert.ok(!kopiaTrenera.includes(co),'kopia trenera zawiera cudze: '+co)
+  // Usunięcie Ani.
+  assert.equal((await q('usunKonto','ania',{potwierdzenie:'USUŃ KONTO',klucz:'usun-ania'})).s,200)
+  const bajty=()=>Object.entries(s.pliki).filter(([,p])=>typeof p==='string').flatMap(([nazwa,p])=>{
+    const katalog=p.slice(0,p.lastIndexOf('/')),baza=p.slice(p.lastIndexOf('/')+1)
+    return readdirSync(katalog).filter(n=>n.startsWith(baza)).map(n=>[nazwa+'/'+n,readFileSync(join(katalog,n)).toString('latin1')])})
+  for(const [nazwa,b] of bajty())for(const co of ['TRENER-NOTATKA-O-ANI','ANIA-BLOK','ANIA-GRUPA','ANIA-POSILEK'])assert.ok(!b.includes(co),nazwa+' nadal zawiera '+co)
+  assert.match(JSON.stringify(await s.ok('notatkiTrenera',{cel:'ela'},await x.piotr())),/TRENER-NOTATKA-O-ELI/,'notatka o Eli zostaje')
+  assert.match(JSON.stringify(await s.ok('analiza',{},await x.wejdz('ela'))),/\b2722\b/,'rekord Eli zostaje')
+  // Usunięcie trenera: jego notatki o Eli znikają, jej dane zostają.
+  assert.equal((await q('usunKonto','piotr',{potwierdzenie:'USUŃ KONTO',klucz:'usun-piotr'})).s,200)
+  for(const [nazwa,b] of bajty())assert.ok(!b.includes('TRENER-NOTATKA'),nazwa+' nadal zawiera notatkę usuniętego trenera')
+  assert.match(JSON.stringify(await s.ok('analiza',{},await x.wejdz('ela'))),/\b2722\b/)
 })

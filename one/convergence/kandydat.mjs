@@ -28,8 +28,8 @@ export const ZRODLA=[
   {nazwa:'mutacje z asercją',galaz:'codex/rc3-mutacje-asercje',sha:'d791b6ed21666f46db0c49557b0f99f237c0de70'},
   {nazwa:'Feature Parity II',galaz:'claude/sweet-hamilton-fh9lie',sha:'6ca7f9805eda1a5e238d604f8c25d68ee8dcefea'},
   {nazwa:'Signature i World 2.0',galaz:'codex/world-2',sha:'c00d8326e68544cc50f4811eabca2ad1615c21a9'},
-  {nazwa:'Operation One, etapy 1–5',galaz:'claude/sweet-hamilton-fh9lie',sha:'6da44a527cce17da6212432e4c0e0604f48d643e'},
-  {nazwa:'odbiór prywatności, etap 1',galaz:'codex/one-privacy-security',sha:'4408c517ead5ca37bf8e23046738f2df5580a40d'},
+  {nazwa:'Operation One, etapy 1–7',galaz:'claude/sweet-hamilton-fh9lie',sha:'1451e2492b0b3ed9c8fd8b4a24dcdbfa4b51aba3'},
+  {nazwa:'odbiór prywatności, faza II',galaz:'codex/one-privacy-security',sha:'bba3fe8f45c09d0c7d317c4e737c69942fc0c21c'},
   {nazwa:'Heritage Cloud Lab',galaz:'codex/biegamy-cloud-lab',sha:'67dc08d47f9e9cc82e27887a980fef994ebcbff2',obcy:true}
 ]
 
@@ -57,10 +57,7 @@ export const BLOKADY=[
 
 // Ustalenia niezależnego odbioru, które czekają na decyzję albo na właściciela modułu. Próba każdego jest w zestawie i dziś pada, więc nie da się o nim
 // zapomnieć. Odłożony test spoza tej listy zatrzymuje odbiór tak jak dotąd, a ustalenie, którego próba zniknęła, też go zatrzymuje.
-export const USTALENIA=[
-  {proba:'odbiór 6b',opis:'suma trwającej akcji spada, gdy uczestnik usunie konto. Akcje nie są jeszcze podłączone do serwera',kto:'Astra Cloud'},
-  {proba:'odbiór 7',opis:'zakres „odczucia” na ekranie zgód niczego nie zamyka: o notatce decyduje znacznik przy wpisie',kto:'decyzja Filipa, potem Klaudiusz'}
-]
+export const USTALENIA=[]
 
 const liczba=(log,nazwa)=>Number(log.match(new RegExp('^ℹ '+nazwa+' (\\d+)$','m'))?.[1]??NaN)
 export function testy(log,najmniej,ustalenia=[]){

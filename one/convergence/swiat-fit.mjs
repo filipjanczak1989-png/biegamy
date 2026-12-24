@@ -7,7 +7,9 @@ import {okrazenia,plik,zlecenie,DOPUSZCZENIE} from './fit-probny.mjs'
 // sprawdzić granice doby i tygodnia.
 export const SRODA=Date.parse('2026-12-23T17:00:00Z')
 export const utc=t=>Date.parse(t)
-export async function swiat(t,{teraz=SRODA,dopusc=true,srodowisko:opcje}={}){
+// zakresy: na co zawodnicy pozwolili trenerowi. Odczucia są osobnym zakresem i bez niego trener nie dostaje ocen ani notatek,
+// więc próby rozmowy o treningu mają go w zestawie. Próby odmowy podają własną, węższą listę.
+export async function swiat(t,{teraz=SRODA,dopusc=true,srodowisko:opcje,zakresy=['plan','treningi','odczucia']}={}){
   t.mock.timers.enable({apis:['Date'],now:teraz})
   const s=srodowisko(t,opcje)
   const zasiej=g=>{
@@ -17,7 +19,7 @@ export async function swiat(t,{teraz=SRODA,dopusc=true,srodowisko:opcje}={}){
     g.utworzOrganizacje('op',{id:'bm',nazwa:'Organizacja syntetyczna',wlasciciel:'ewa'})
     for(const [konto,rola] of [['piotr','trener'],['tola','trener'],['ania','zawodnik'],['ela','zawodnik']])g.nadajRole('ewa',{org:'bm',konto,rola})
     for(const zawodnik of ['ania','ela'])g.polaczZTrenerem('ewa',{org:'bm',zawodnik,trener:'piotr'})
-    for(const konto of ['ania','ela'])g.udzielZgody(konto,{org:'bm',odbiorca:'piotr',zakresy:['plan','treningi'],tekst:'proba-zgody'})
+    for(const konto of ['ania','ela'])g.udzielZgody(konto,{org:'bm',odbiorca:'piotr',zakresy,tekst:'proba-zgody'})
     if(dopusc)g.dopusc('op',{org:'bm',...DOPUSZCZENIE})
   }
   const x={s,zasiej,g:await s.start(zasiej)}
