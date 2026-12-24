@@ -453,7 +453,7 @@ Deno.serve(async (req) => {
   } catch (err) {
     console.error("Handler error:", opisBledu(err));
     return new Response(
-      JSON.stringify({ error: String((err as Error).message || err) }),
+      JSON.stringify({ error: opisBledu(err) }),
       { status: (err as any)?.kod === "zgody-baza" ? 503 : 500, headers: { ...CORS, "Content-Type": "application/json" } }
     );
   }

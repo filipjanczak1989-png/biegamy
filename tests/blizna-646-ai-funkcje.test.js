@@ -118,7 +118,7 @@ test('(8) przepis: model dostaje wielkość posiłku zaokrągloną do 50 kcal i 
 });
 
 test('(10) ostatnie sito: gdy baza odda więcej, niż prosiliśmy, dane o zdrowiu bez zgody zatrzymują całe żądanie', async () => {
-  for (const f of [raport, plan]) { const r = await f({ cale: true }); assert.deepEqual([r.status, r.wyslane.length], [500, 0]); assert.match(r.cialo.error, /^brama-ai: zdrowie-bez-zgody:/); }
+  for (const f of [raport, plan]) { const r = await f({ cale: true }); assert.deepEqual([r.status, r.wyslane.length], [500, 0]); assert.match(r.cialo.error, /^zdrowie-bez-zgody:/); }
   const b = await brief({ cale: true }); assert.equal(b.status, 200); assert.deepEqual(kanarki(b), [], 'brief składa dane osoby bez zgody z listy pól, więc nadmiar z bazy nie ma którędy wyjść'); bezOsoby(b, 'brief');
   assert.match(require('node:fs').readFileSync(require('node:path').join(__dirname, '../supabase/functions/generate-coach-brief/index.ts'), 'utf8'), /\n      wymagajBezZdrowia\(dane\);\n      return dane;/);
 });
@@ -143,6 +143,8 @@ test('(11) logi przy błędach: zła odpowiedź modelu, błąd dostawcy i błąd
     for (const ai of [TRESC, '{"summary": "' + TRESC, '{ ' + TRESC + ' } }']) { const r = await wolaj({ ai }); if (nazwa !== 'raport') assert.ok(r.dziennik.some((l) => /znaków|length/.test(l)), nazwa + ': zła odpowiedź bez śladu w logu'); }
     const r = await wolaj({ ai: BLAD, statusAI: 400 }); wpisy[nazwa] = r.dziennik.filter((l) => /invalid_request_error/.test(l)).length;
     assert.doesNotMatch(JSON.stringify(r.cialo), /Kwiatkowsk|K1_/, nazwa + ': treść błędu dostawcy w odpowiedzi');
+    const zerwane = await wolaj({ ai: Object.assign(new Error('połączenie zerwane: "' + TRESC + '"'), { details: TRESC }) });
+    assert.ok(zerwane.status >= 500 && zerwane.dziennik.some((l) => /połączenie zerwane: \[…\]/.test(l)), nazwa + ': wyjątek bez śladu w logu'); assert.doesNotMatch(JSON.stringify(zerwane.cialo), /Kwiatkowsk|K1_/, nazwa + ': treść wyjątku w odpowiedzi');
     for (const tabela of ['training_logs', 'training_plans', 'ai_reports', 'daily_briefs', 'ai_cache', 'recipes', 'injuries']) await wolaj({ bledy: { [tabela]: 'invalid input syntax: "' + TRESC + '"' }, ai: TRESC });
   }
   assert.deepEqual(wpisy, { raport: 1, brief: 1, plan: 1, zrzut: 1, posilek: 2, przepis: 1 }, 'rodzaj błędu zostaje w logu, żeby było z czego szukać przyczyny');

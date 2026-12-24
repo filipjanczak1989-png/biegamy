@@ -214,7 +214,7 @@ serve(async (req) => {
   } catch (e) {
     console.error("[ocr] handler error:", opisBledu(e));
     return new Response(
-      JSON.stringify({ ok: false, error: "server_error", message: e.message }),
+      JSON.stringify({ ok: false, error: "server_error", message: opisBledu(e) }),
       { status: e?.kod === "zgody-baza" ? 503 : 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }

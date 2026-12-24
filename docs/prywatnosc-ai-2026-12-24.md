@@ -19,7 +19,7 @@ dozwolony zakres, zamienia osobę na znacznik i czyści całe żądanie tuż prz
 
 - Zgłoszony ból działa zawsze. Bez zgody model dostaje samo ograniczenie, a ostrzeżenie dopisuje kod. Przy bólu na poziomie 3 plan bez zgody nie powstaje (409).
 - Błąd odczytu zgody to 503. Nic wtedy nie wychodzi.
-- Logi tych funkcji nie niosą danych osób. Przy błędzie zostaje rodzaj, kod i długość odpowiedzi, bez treści, imion i numerów kont.
+- Logi tych funkcji nie niosą danych osób. Przy błędzie zostaje rodzaj, kod i długość odpowiedzi, bez treści, imion i numerów kont. Tak samo odpowiedź na ekranie: przy nieoczekiwanym błędzie mówi, co się stało, bez cytowania danych.
 - Okienko na pytania o zdrowie odpowiada stałym zdaniem przed modelem i siecią, a treści takiego pytania nie zapisuje. Wyniki narzędzi idą do modelu bez nazwisk, opisów i formy.
 
 ## Zgody

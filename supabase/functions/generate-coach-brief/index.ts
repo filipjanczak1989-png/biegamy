@@ -177,7 +177,7 @@ Deno.serve(async (req) => {
   } catch (e) {
     console.error("[Klaudiusz] Błąd:", opisBledu(e));
     if (zajetyPrzez) await zwolnijBrief(zajetyPrzez);
-    return jsonResp({ error: (e as Error)?.message || String(e) }, (e as any)?.kod === "zgody-baza" ? 503 : 500);
+    return jsonResp({ error: opisBledu(e) }, (e as any)?.kod === "zgody-baza" ? 503 : 500);
   }
 });
 

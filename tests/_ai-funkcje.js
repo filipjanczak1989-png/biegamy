@@ -56,7 +56,7 @@ const HAKI = registerHooks({ resolve(s, c, dalej) {
 } });
 
 const gotowe = new Map(), ZEWN = /^https:\/\/(api\.anthropic\.com|generativelanguage\.googleapis\.com|api\.elevenlabs\.io)\//;
-/** Uruchamia funkcję raz. tryb: 'main' (jak w repozytorium) albo 'zgoda'. ai: odpowiedź modelu albo lista odpowiedzi po kolei. 
+/** Uruchamia funkcję raz. tryb: 'main' (jak w repozytorium) albo 'zgoda'. ai: odpowiedź modelu, lista odpowiedzi po kolei albo błąd, którym kończy się połączenie.
     cale: baza oddaje całe wiersze mimo listy kolumn (sprawdza ostatnie sito). Zwraca { status, cialo, wyslane, tabele, zapytania, dziennik }. */
 async function wywolaj(nazwa, { tryb = 'main', tabele, tokeny = {}, token = 'trener', body = {}, ai = '', statusAI = 200, bledy = {}, inne = null, cale = false }) {
   stan = { tabele: kopia(tabele), tokeny, wyslane: [], zapytania: [], bledy, cale }; const moj = stan;
@@ -69,6 +69,7 @@ async function wywolaj(nazwa, { tryb = 'main', tabele, tokeny = {}, token = 'tre
     if (ZEWN.test(adres)) {
       moj.wyslane.push({ adres, cialo: JSON.parse(o.body), tekst: String(o.body), naglowki: o.headers });
       const t = odpowiedzi.length > 1 ? odpowiedzi.shift() : odpowiedzi[0];
+      if (t instanceof Error) throw t;
       if (statusAI !== 200) return new Response(typeof t === 'string' ? t : JSON.stringify(t), { status: statusAI });
       return new Response(JSON.stringify(adres.includes('googleapis') ? t : { content: [{ type: 'text', text: typeof t === 'string' ? t : JSON.stringify(t) }], usage: { input_tokens: 1, output_tokens: 1 }, stop_reason: 'end_turn' }), { status: 200 });
     }

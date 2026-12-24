@@ -243,6 +243,6 @@ serve(async (req) => {
 
   } catch (e) {
     console.error("[recipe] handler error:", opisBledu(e));
-    return jsonResponse({ ok: false, error: "server_error", message: (e as Error)?.message }, 500);
+    return jsonResponse({ ok: false, error: "server_error", message: opisBledu(e) }, 500);
   }
 });

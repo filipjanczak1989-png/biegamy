@@ -37,6 +37,7 @@ test('(2) z zatwierdzoną wersją: liczy się numer, wersja, brak wycofania i ko
   assert.deepEqual([...await P.kontaZeZgodaAI(kilka, [KTO, INNY, KTO, null, 'x'], 'trener')], [KTO]);
   assert.deepEqual(kilka.pytania[0].f, [['konto', [KTO, INNY]], ['nr', 6], ['wycofana', null]], 'baza oddaje tylko te konta, o które pytamy');
   assert.equal(await P.maZgodeAI(baza([], { data: [{ konto: INNY, wersja: 't-2' }], error: null }), KTO, 'trener'), false, 'cudzy wiersz w odpowiedzi bazy nie jest zgodą tej osoby');
+  assert.equal((await P.kontaZeZgodaAI(baza([], { data: [{ konto: INNY, wersja: 't-2' }], error: null }), [KTO], 'trener')).size, 0, 'ani zgodą kogoś, o kogo nie pytaliśmy');
   for (const zle of [{ data: null, error: { message: 'x' } }, { data: null, error: null }, null]) await assert.rejects(P.maZgodeAI(baza([], zle || {}), KTO, 'trener'), (e) => e.kod === 'zgody-baza');
   await assert.rejects(P.maZgodeAI({ from: () => { throw new Error('sieć'); } }, KTO, 'trener'), (e) => e.kod === 'zgody-baza');
   const pusta = baza([w({})]); assert.equal(await P.maZgodeAI(pusta, 'nie-uuid', 'trener'), false); assert.equal(pusta.pytania.length, 0);

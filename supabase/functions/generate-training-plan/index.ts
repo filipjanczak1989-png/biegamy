@@ -2638,7 +2638,7 @@ To MA PRIORYTET nad innymi screenami — trener wybrał to celowo.`,
   } catch (err) {
     console.error("[generate-training-plan] ERROR:", opisBledu(err));
     return new Response(JSON.stringify({
-      error: err instanceof Error ? err.message : String(err),
+      error: opisBledu(err),
     }), {
       status: (err as any)?.kod === "zgody-baza" ? 503 : 500,
       headers: { ...CORS, "Content-Type": "application/json" },

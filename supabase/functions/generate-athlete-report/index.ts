@@ -1423,7 +1423,7 @@ ${reportMarkdown}
   } catch (err: any) {
     console.error("generate-athlete-report error:", opisBledu(err));
     return new Response(
-      JSON.stringify({ error: err.message }),
+      JSON.stringify({ error: opisBledu(err) }),
       { status: err?.kod === "zgody-baza" ? 503 : 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
