@@ -121,3 +121,33 @@ test('(7) Okienko: pytanie o zdrowie dostaje stałe zdanie, zanim cokolwiek pój
   assert.equal(wyslane.length, 2); assert.doesNotMatch(wyslane.join(' '), /cukrzyc|Trenersk/); assert.match(wyslane[0], /ile km w tym tygodniu/);
   assert.equal(r.uzyte[0].wynik.trener.nazwa, 'Filip Trenerski', 'karta ma pełny wynik');
 });
+
+test('(8) Okienko: każde narzędzie na bazie pełnej danych o zdrowiu i nazwisk oddaje modelowi wynik bez nich; nowe narzędzie wchodzi do testu samo', async () => {
+  const N = await mjs('supabase/functions/okienko/narzedzia.mjs'), M = await mjs('supabase/functions/okienko/model.mjs');
+  const teraz = new Date('2026-12-24T10:00:00Z'), dzis = '2026-12-24';
+  // Kolumny bez danych wrażliwych mają zwykłe wartości. Każda inna, także dopisana kiedyś do zapytania, wraca jako TAJNE.
+  const ZWYKLE = { id: 'r1', 'athletes.id': 'z1', athlete_id: 'z1', requester_id: 'ja', addressee_id: 'z1', coach_id: 'c1', is_public: true, plan_source: 'generator', badge_id: 'pierwszy_krok', earned_at: '2026-12-20T10:00:00Z',
+    logged_at: '2026-12-22T10:00:00Z', date: dzis, training_type: 'Spokojny', type: 'Tempo', distance_km: 8, duration: '45:00', duration_min: 45, pace: '5:37', status: 'planned',
+    'races.city': 'Wymyślin', race_goals: [{ name: 'Bieg Zmyślony', date: '2027-02-01', race_id: 'r1', distance_km: 10 }], ...Object.fromEntries(['5k', '10k', 'half', 'marathon'].flatMap((d) => [['pb_' + d, '45:00'], ['pb_' + d + '_year', 2025]])) };
+  const czytane = new Set();
+  const sb = { from: (tabela) => { let kolumny = []; const wiersz = () => Object.fromEntries(kolumny.map((k) => [k, ZWYKLE[tabela + '.' + k] ?? ZWYKLE[k] ?? 'TAJNE ' + k]));
+    const z = new Proxy({}, { get: (_, m) => {
+      if (m === 'select') return (k) => { kolumny = k.split(',').map((x) => x.trim()); kolumny.forEach((x) => czytane.add(tabela + '.' + x)); return z; };
+      if (m === 'maybeSingle') return async () => ({ data: wiersz(), error: null });
+      if (m === 'then') return (ok, nie) => Promise.resolve({ data: [wiersz(), wiersz()], count: 2, error: null }).then(ok, nie);
+      return () => z; } }); return z; } };
+  const ARGUMENTY = { moj_plan: { data: dzis }, moje_treningi: { od: '2026-12-01', do: dzis }, moje_rekordy: { szanse: true } };
+  const Z_MASZYNY = ['moje_wyniki', 'biegi_nadchodzace'];   // czytają maszynę wyników, nie bazę: wynik zawodów po czyszczeniu sprawdza (7), kalendarz imprez nie zna osób
+  const OPIS_ZE_SLOWNIKA = ['odznaki_moje'];               // opis odznaki jest z listy w kodzie, taki sam dla wszystkich
+  const surowe = [];
+  for (const nazwa of N.NAZWY) {
+    if (Z_MASZYNY.includes(nazwa)) { await assert.rejects(N.wykonaj(sb, 'ja', nazwa, {}, teraz), /brak tokenu F6/); continue; }
+    const pelny = await N.wykonaj(sb, 'ja', nazwa, ARGUMENTY[nazwa] || {}, teraz), dla = M.dlaModelu(nazwa, pelny), tekst = JSON.stringify(dla);
+    if (/TAJNE/.test(JSON.stringify(pelny))) surowe.push(nazwa);
+    assert.ok(!/TAJNE/.test(tekst), nazwa + ' oddaje modelowi: ' + tekst);
+    const bez = OPIS_ZE_SLOWNIKA.includes(nazwa) ? { ...dla, ostatnie: dla.ostatnie.map(({ opis, ...o }) => o) } : dla;
+    assert.equal(B.poleZdrowia(bez), null, nazwa + ' oddaje modelowi pole o zdrowiu');
+  }
+  assert.deepEqual(surowe.sort(), ['moj_plan', 'moj_trener', 'osoby_z_miasta', 'znajomi_tydzien'], 'baza testu naprawdę podaje TAJNE');
+  assert.ok(czytane.has('training_logs.feel') && czytane.has('trainings.description') && czytane.has('athletes.full_name'), [...czytane].join());
+});

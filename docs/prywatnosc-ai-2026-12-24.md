@@ -31,6 +31,9 @@ dozwolony zakres, zamienia osobę na znacznik i czyści całe żądanie tuż prz
 
 **Listy zatwierdzonych wersji są puste, więc dziś nikt nie ma tych zgód.** Zgoda na Analizę Czesława (1 i 2) mówi tylko o analizie i tu nie wystarcza.
 
+Zgoda nr 6 mówi o wysłaniu do modelu. Czy trener może te dane zobaczyć, rozstrzyga zgoda nr 4 z gałęzi `codex/biegamy-privacy-shield`. Po scaleniu obu gałęzi raport, brief i plan ze zdrowiem
+powinny wymagać obu: 6 i 4. To jedna zmiana w miejscu, w którym funkcja wybiera zakres.
+
 Włączenie po decyzji prawnika i Filipa:
 
 1. Potwierdzić, że numery 6 i 7 są wolne (rezerwacja 3 do 7 stoi w migracji 20261280).
@@ -43,7 +46,7 @@ Włączenie po decyzji prawnika i Filipa:
 **Nr 6, „Pomoc AI dla Twojego trenera”**
 
 > Gdy trener przygotowuje raport, plan albo przegląd dnia, może mu w tym pomóc AI. Za Twoją zgodą wyślemy wtedy firmie Anthropic (USA) Twoje tętno, sen, HRV, odczucia, zgłoszenia bólu, komentarze
-> i rozmowy z trenerem oraz urazy, choroby i leki z ankiety startowej. Bez Twojego imienia i nazwiska, bez zdjęć.
+> i rozmowy z trenerem, jego notatki o Tobie oraz urazy, choroby i leki z ankiety startowej. Bez Twojego imienia i nazwiska, bez zdjęć.
 > Bez zgody trener prowadzi Cię tak samo, a AI dostaje tylko plan, kilometry, czas i tempo. Zgodę wycofasz w każdej chwili w Profilu.
 >
 > [Zgadzam się] [Nie teraz] Więcej
@@ -88,5 +91,6 @@ Wycofanie: te same polecenia z katalogu `git worktree add ../biegamy-przed-brama
 ## Sprawdzone
 
 - Prawdziwy kod siedmiu wywołań na danych zmyślonych, z przechwyconym żądaniem do modelu: bez zgody żadnego pola o zdrowiu, imienia ani identyfikatora; ze zgodą tylko dane tej osoby.
+- Każde narzędzie Okienka, także dopisane później, przechodzi przez test na bazie pełnej danych o zdrowiu i nazwisk (`blizna-645`, test 8).
 - Każde celowe uszkodzenie bramy i funkcji ma test, który je łapie. Liczby stoją w karcie odbioru.
 - Nie sprawdzano: wdrożonych wersji funkcji, produkcyjnej bazy, jakości raportów bez danych o zdrowiu w rękach trenera.
