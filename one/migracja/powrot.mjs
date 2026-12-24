@@ -133,7 +133,8 @@ function tylkoWOne(czytaj,org,osoba){
     szkicePlanow:wiersze('warsztat_trenera','SELECT trener AS konto FROM warsztat_trenera WHERE org=? AND aktywny=1'),
     rekordyWpisane:wiersze('rekordy_osobiste','SELECT konto FROM rekordy_osobiste WHERE org=? AND czas IS NOT NULL'),
     startyZawodnika:wiersze('starty_zawodnika','SELECT konto FROM starty_zawodnika WHERE org=?'),
-    wpisyZywienia:wiersze('zdarzenia',"SELECT konto FROM zdarzenia WHERE org=? AND rodzaj IN ('posilek','porcja')")}
+    wpisyZywienia:wiersze('zdarzenia',"SELECT konto FROM zdarzenia WHERE org=? AND rodzaj IN ('posilek','porcja')"),
+    zaplanowanePosilki:wiersze('jadlospis','SELECT konto FROM jadlospis WHERE org=?')}
 }
 
 const cytat=s=>"'"+String(s).replaceAll("'","''")+"'"

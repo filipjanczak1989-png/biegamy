@@ -53,9 +53,10 @@ const ZAPISY={
     ['ocenaSerii',{nr:1,wersja:0,feel:'bad',comment:'TAJNA-SERIA',dlaTrenera:false}],...[0,1,3].map(bol=>['generator',{dystans:'10k',dataStartu:'2027-03-21',dniWTygodniu:4,km:30,tempo:300,cel:null,bol}]),['podgladPlanu',{dystans:'10k',dataStartu:'2027-03-21',dniWTygodniu:4,km:30,tempo:300,cel:null,bol:2,kolizje:'dodaj'}],
     ['zapiszPlan',{dystans:'10k',dataStartu:'2027-03-21',dniWTygodniu:4,km:30,tempo:300,cel:null,bol:2,kolizje:'dodaj',klucz:klucz(7),wersja:0,podpis:'x'}]],
   zywienie:[['posilek',{data:DZIS,pora:1,kcal:1234,klucz:klucz(1)}],['porcja',{data:DZIS,pora:1,klucz:klucz(2),gramy:200,kcal:100,bialko:10,tluszcz:5,wegle:20}],
-    ['kuchnia',{title:'TAJNY-PRODUKT',kcal:100,bialko:10,tluszcz:5,wegle:20,data:DZIS,wersja:0}],['kuchnia',{celKcal:2000,data:DZIS,wersja:0}],['wpisPosilku',{data:DZIS,klucz:klucz(4),wersja:null,pora:1,nazwa:'TAJNY-POSILEK',kcal:500,etykieta:null,mikro:null}]]
+    ['kuchnia',{title:'TAJNY-PRODUKT',kcal:100,bialko:10,tluszcz:5,wegle:20,data:DZIS,wersja:0}],['kuchnia',{celKcal:2000,data:DZIS,wersja:0}],['wpisPosilku',{data:DZIS,klucz:klucz(4),wersja:null,pora:1,nazwa:'TAJNY-POSILEK',kcal:500,etykieta:null,mikro:null}],
+    ['zapiszWJadlospisie',{id:klucz(8),wersja:0,dzien:DZIS,pora:1,nazwa:'TAJNY-PLAN',gramy:null,etykieta:null,skladniki:[]}],['kopiujJadlospis',{z:DZIS,do:'2026-12-24',dni:1}],['odhaczZakup',{nazwa:'x',posilki:[klucz(8)],kupione:true}],['zapiszZakupy',{wersja:0,wlasne:[{nazwa:'TAJNY-ZAKUP',kupione:false}]}]]
 }
-const BEZ_ZGODY=[['kuchnia',{}],['dzien',{}],['posilkiDnia',{data:DZIS}],['tydzienPosilkow',{data:DZIS}],['generator',{dystans:'10k',dataStartu:'2027-03-21',dniWTygodniu:4,km:30,tempo:300,cel:null,bol:null}],
+const BEZ_ZGODY=[['planPosilkow',{od:DZIS}],['listaZakupow',{od:DZIS,dni:7}],['usunZJadlospisu',{id:klucz(8),wersja:1}],['kuchnia',{}],['dzien',{}],['posilkiDnia',{data:DZIS}],['tydzienPosilkow',{data:DZIS}],['generator',{dystans:'10k',dataStartu:'2027-03-21',dniWTygodniu:4,km:30,tempo:300,cel:null,bol:null}],
   ['podgladPlanu',{dystans:'10k',dataStartu:'2027-03-21',dniWTygodniu:4,km:30,tempo:300,cel:null,bol:null,kolizje:'dodaj'}],['pomiary',{plan:1}],['historiaSerii',{}],['rejestrFit',{}],['porownaj',{}]]
 
 test('bez zgody One nie przyjmuje danych o zdrowiu, a reszta działa: plik zapisuje się bez tętna, bieg można pokazać trenerowi bez oceny',async t=>{
@@ -198,6 +199,7 @@ test('żywienie: cofnięcie zabiera posiłki, porcje i kuchnię jednej osoby, a 
   for(const k of ['ania','ela'])await x.udziel(k,'zywienie')
   const sesja={ania:await x.wejdz('ania'),ela:await x.wejdz('ela')}
   for(const k of ['ania','ela'])for(const [typ,q] of ZAPISY.zywienie.slice(0,3))await s.ok(typ,q,sesja[k])
+  for(const k of ['ania','ela'])for(const [typ,q] of ZAPISY.zywienie.filter(([typ])=>['zapiszWJadlospisie','zapiszZakupy'].includes(typ)))await s.ok(typ,q,sesja[k])
   await s.ok('wiadomosc',{klucz:klucz(5),tekst:'Zostaje w rozmowie'},sesja.ania)
   // Trener widzi dietę dopiero z zakresem „żywienie”, a cofnięcie zgody na dane zamyka mu ją razem z nimi.
   const dieta=async()=>x.st('zywienie',{cel:'ania',data:DZIS},await x.wejdz('piotr','trener'))
@@ -212,6 +214,8 @@ test('żywienie: cofnięcie zabiera posiłki, porcje i kuchnię jednej osoby, a 
   assert.equal(await dieta(),403)
   sesja.ania=await x.wejdz('ania')
   const d=await s.ok('dzien',{},sesja.ania)
+  const plany=async k=>[(await s.ok('planPosilkow',{od:DZIS},sesja[k])).dni[0].lista.length,(await s.ok('listaZakupow',{od:DZIS,dni:1},sesja[k])).wlasne.length]
+  assert.deepEqual([await plany('ania'),await plany('ela')],[[0,0],[1,1]],'jadłospis i zakupy znikają razem z posiłkami')
   assert.deepEqual([d.lista,d.kcal,d.zdrowie.zywienie,(await s.ok('kuchnia',{},sesja.ania)).produkty],[[],0,false,[]])
   assert.equal((await s.ok('dzien',{},sesja.ela)).lista.length,2)
   assert.deepEqual((await s.ok('skrzynka',{},sesja.ania)).wiadomosci.map(w=>w.tekst),['Zostaje w rozmowie'])
@@ -354,7 +358,7 @@ test('tekst zgód: trzy rozdziały o stałych nazwach, zdanie zgody w pierwszej 
 })
 
 // Nowe polecenie One nie może wejść bez odpowiedzi na pytanie, czy przekazuje dane o zdrowiu. Ta lista to ta odpowiedź.
-const NIE_NIESIE=`kalendarzZawodow zapiszZawody zapiszSie zapiszWynik przyjmijTermin statystykiStartow porownajStarty rozmowy rozmowa napisz odczytRozmowy wycofajWiadomosc zglosWiadomosc zgloszoneWiadomosci zdjecieZgloszone rozstrzygnijZgloszenie wyslijZdjecie zdjecieRozmowy usunZdjecieRozmowy ustawieniaPowiadomien telefon dodajTelefon usunTelefon mojePlany kopiujTydzien cofnijPlan mojeStarty zapiszStart usunStart zywienie usunPosilek analiza raportOkresu zapiszRekord regeneracja usunRegeneracje warsztat nowySzkic nazwijSzkic usunSzkic jednostkaSzkicu tydzienSzkicu wstawSzablon generujSzkic szkicZPlanu podgladWdrozenia wdrozPlan wdrozenia cofnijWdrozenie panelTrenera ustawGrupe notatkiTrenera zapiszNotatke usunNotatke blokiPlanu zapiszBlok usunBlok tydzienPlanu wlasnyTrening decyzjaWlasna przesunTrening wykonanieTreningu raportTreningow zapiszAktywnosc przyjmijZZegarka wycofajAktywnosc rodzajBiegu prawoImportu treningi odpowiedzTreningu odczytTreningu kontekst obserwuj wejscie wyjdz zmien demo czyKod wyzwania genesis zdarzenia zegarek dawne wygaszanie heritage glos historiaBiegow odczytBiegow decyzjaBiegu grupaBiegow kopiujBiegi
+const NIE_NIESIE=`planPosilkow listaZakupow usunZJadlospisu kalendarzZawodow zapiszZawody zapiszSie zapiszWynik przyjmijTermin statystykiStartow porownajStarty rozmowy rozmowa napisz odczytRozmowy wycofajWiadomosc zglosWiadomosc zgloszoneWiadomosci zdjecieZgloszone rozstrzygnijZgloszenie wyslijZdjecie zdjecieRozmowy usunZdjecieRozmowy ustawieniaPowiadomien telefon dodajTelefon usunTelefon mojePlany kopiujTydzien cofnijPlan mojeStarty zapiszStart usunStart zywienie usunPosilek analiza raportOkresu zapiszRekord regeneracja usunRegeneracje warsztat nowySzkic nazwijSzkic usunSzkic jednostkaSzkicu tydzienSzkicu wstawSzablon generujSzkic szkicZPlanu podgladWdrozenia wdrozPlan wdrozenia cofnijWdrozenie panelTrenera ustawGrupe notatkiTrenera zapiszNotatke usunNotatke blokiPlanu zapiszBlok usunBlok tydzienPlanu wlasnyTrening decyzjaWlasna przesunTrening wykonanieTreningu raportTreningow zapiszAktywnosc przyjmijZZegarka wycofajAktywnosc rodzajBiegu prawoImportu treningi odpowiedzTreningu odczytTreningu kontekst obserwuj wejscie wyjdz zmien demo czyKod wyzwania genesis zdarzenia zegarek dawne wygaszanie heritage glos historiaBiegow odczytBiegow decyzjaBiegu grupaBiegow kopiujBiegi
   cofnijKopie zapiszGpx zapiszReczny podgladFit rozstrzygnijFit rejestrFit importFit sygnaly otworzUwage pomiar pomiary uwagaBiegu zlecBieg historiaSerii sezon komentuj zapisSerii ocenSerie koryguj medale symuluj odcinek
   treningWizyty dzien etykietaPorcji tydzienPosilkow posilkiDnia probaAkcji zamknijProbe skrzynka wiadomosc powiadomienia przeczytano publikacja wycofaj tablica wpisyGrupy reakcja wsparcie konta podgladKorekty
   celTygodnia importuj rozstrzygnij czekaj nieCzekaj zapiszMnie wypiszMnie mojeWizyty historiaGry wynikGry seria krok wlasne zgoda gra porownaj`.trim().split(/\s+/)

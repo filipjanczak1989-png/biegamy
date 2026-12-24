@@ -5,7 +5,7 @@ import {przebieg,sprawdz} from './genesis/przebieg.mjs'
 
 // Celowe usterki w tym, co doszło po Feature Parity II: rozmowa pod treningiem, dziennik aktywności, wykonanie planu, warsztat trenera,
 // forma, żywienie i styki między nimi. Testy muszą wykryć każdą. Czwarty element wskazuje plik testów uruchamiany najpierw.
-const A='beta-odczucia.test.mjs',D='beta-dziennik.test.mjs',E='beta-plan-wykonanie.test.mjs',C='coach-pro.test.mjs',P='beta-jeden-plan.test.mjs',B='beta-prawda.test.mjs',W='wspolne-one.test.mjs',G='wspolne-granice.test.mjs',V='migracja-powrot.test.mjs',Z='convergence-zdrowie.test.mjs',U='convergence-usuwanie.test.mjs',F='forma-analiza.test.mjs',J='dziennik-jedzenia.test.mjs',S='samodzielny.test.mjs',K='komunikacja.test.mjs',X='zawody.test.mjs'
+const A='beta-odczucia.test.mjs',D='beta-dziennik.test.mjs',E='beta-plan-wykonanie.test.mjs',C='coach-pro.test.mjs',P='beta-jeden-plan.test.mjs',B='beta-prawda.test.mjs',W='wspolne-one.test.mjs',G='wspolne-granice.test.mjs',V='migracja-powrot.test.mjs',Z='convergence-zdrowie.test.mjs',U='convergence-usuwanie.test.mjs',F='forma-analiza.test.mjs',J='dziennik-jedzenia.test.mjs',S='samodzielny.test.mjs',K='komunikacja.test.mjs',X='zawody.test.mjs',L='jadlospis.test.mjs'
 const lista=[
   // Rozmowa pod treningiem: kto co widzi i czego nie da się zapisać.
   ["rozmowa-treningu.mjs","widoczna=!!z.odbiorca&&n?.dla===z.odbiorca","widoczna=!!n",A],
@@ -196,7 +196,24 @@ const lista=[
   ["zawody.mjs","u.protocol==='https:'&&","",X],
   ["analiza.mjs","w.stan==='ukończony'&&w.wynik","w.wynik||w.stan==='DNF'",X],
   ["analiza.mjs","v.metry>=Math.floor(m)&&","",X],
-  ["samodzielny.mjs","!z.trener||odbiorca&&w.odbiorca===odbiorca","true",X]
+  ["samodzielny.mjs","!z.trener||odbiorca&&w.odbiorca===odbiorca","true",X],
+  // Jadłospis i zakupy.
+  ["jadlospis.mjs","wymagaj(k.rola==='zawodnik'&&!k.zablokowane,403)","wymagaj(!k.zablokowane,403)",L],
+  ["jadlospis.mjs","AND klucz=? AND rodzaj IN","AND ?<>'' AND rodzaj IN",L],
+  ["jadlospis.mjs","kcal:znane.length?znane.reduce((n,w)=>n+kcal(w),0):null","kcal:znane.reduce((n,w)=>n+kcal(w),0)",L],
+  ["jadlospis.mjs","bezWartosci:x.length-znane.length","bezWartosci:0",L],
+  ["jadlospis.mjs","&&!(byl&&zjedzony(byl)),409)",",409)",L],
+  ["jadlospis.mjs","      wymagaj(!byl||byl.wersja===q.wersja,409)\n","",L],
+  ["jadlospis.mjs","        if(jeden.get(k.org,k.konto,id))continue\n","",L],
+  ["jadlospis.mjs",".filter(w=>!zjedzony(w)).map(czytaj),razem",".map(czytaj),razem",L],
+  ["jadlospis.mjs","const n=maly(x.nazwa),b=","const n=x.nazwa,b=",L],
+  ["jadlospis.mjs","        wymagaj(x?.skladniki.some(v=>maly(v.nazwa)===n),409)\n","        if(!x)continue\n",L],
+  ["jadlospis.mjs","w.etykieta,w.skladniki,'[]',Date.now())","w.etykieta,w.skladniki,w.kupione,Date.now())",L],
+  ["jadlospis.mjs","      wymagaj((z?.wersja??0)===q.wersja,409)\n","",L],
+  ["convergence/zdrowie.mjs","  zapiszWJadlospisie:()=>'zywienie',\n","",Z],
+  ["convergence/zdrowie.mjs","  zapiszZakupy:()=>'zywienie',\n","",Z],
+  ["convergence/mapa-danych.mjs",",{tabela:'jadlospis',gdzie:'konto=:k'}","",Z],
+  ["convergence/mapa-danych.mjs",",{tabela:'zakupy',gdzie:'konto=:k'}","",Z]
 ]
 // Świadomie poza listą, bo zepsuty kod zachowuje się tak samo. To drugi zamek za innym albo warunek, którego nic dziś nie spełnia:
 // - autor i okres zgody przy odpowiedziach trenera (treningu z innej współpracy trener i tak nie dostaje),
@@ -206,7 +223,7 @@ const lista=[
 // - relacja z trenerem w terminy.wlasne, okresPlanu i kluczOsoby (wcześniej odmawia zakres zgody),
 // - zgoda na plan przy liście odbiorców szkicu (lista osób trenera już ją uwzględnia) i grupa wpisu przy jednostce innej niż bieg,
 // - zakres „żywienie” w dziennik-jedzenia.mjs (wcześniej odmawia bramka Genesis).
-const testy=[A,D,E,C,P,B,W,G,V,Z,U,F,J,S,K,X],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
+const testy=[A,D,E,C,P,B,W,G,V,Z,U,F,J,S,K,X,L],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 for(const n of testy)if(!(await przebieg([adresTestu(n)])).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)
 let przezyly=0

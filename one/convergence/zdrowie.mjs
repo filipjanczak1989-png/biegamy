@@ -15,6 +15,10 @@ export const NIESIE=Object.freeze({
   posilek:()=>'zywienie',
   porcja:()=>'zywienie',
   wpisPosilku:()=>'zywienie',
+  zapiszWJadlospisie:()=>'zywienie',
+  kopiujJadlospis:()=>'zywienie',
+  odhaczZakup:()=>'zywienie',
+  zapiszZakupy:()=>'zywienie',
   // Kategorii „regeneracja” jeszcze nie ma, więc tam, gdzie obowiązują zgody, zapis jest zamknięty, dopóki nie powstanie jej treść.
   zapiszRegeneracje:()=>'regeneracja',
   kuchnia:q=>q&&!Object.keys(q).length?null:'zywienie'

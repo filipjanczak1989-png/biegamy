@@ -27,6 +27,8 @@ function osoba(pliki,k,druga,nr){
       {...o,rodzaj:'etykieta',data:'2026-12-20',autor:'etykieta/'+'e'.repeat(32),klucz:'[100,200,1,2,3]',wartosc:1}])
     wiersze(db,'wyniki_world',[{...o,kanal:K('gra'),nr:1,zrodlo:'gra',metry:100,punkty:5}])
     wiersze(db,'prywatna_kuchnia',[{...o,dane:JSON.stringify({przepis:K('kuchnia')})}])
+    wiersze(db,'jadlospis',[{...o,id:String(nr).repeat(32),wersja:1,dzien:'2026-12-27',pora:0,nazwa:K('jadłospis'),skladniki:'[]',kupione:'[]',zapisano:1}])
+    wiersze(db,'zakupy',[{...o,wersja:1,dane:JSON.stringify([{nazwa:K('zakupy'),kupione:false}]),zapisano:1}])
     wiersze(db,'odcinki',[{...o,dane:JSON.stringify({tytul:K('odcinek')})}])
     wiersze(db,'plan_biegow',[{...b,wersja:1,id:1,data:'2026-12-21',typ:K('plan'),metry:5000,czas:1}])
     wiersze(db,'odcinki_biegu',[{...b,wersja:1,plan:JSON.stringify([{opis:K('interwal')}])}])
