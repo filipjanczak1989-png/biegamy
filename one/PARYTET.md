@@ -15,7 +15,18 @@ Raport powstał na `30755e3e`. Po decyzji Filipa („odczucia i odpowiedź pod k
 | B-4 Przycisk GPX | REGRESJA | Widoczny tylko, gdy serwer przyjmie zapis | `beta-prawda.test.mjs` |
 | B-5 Lista ograniczeń dla testera | BRAK | Strona `/ograniczenia` | `dokumenty/OGRANICZENIA-BETY.md` |
 
-Rzeczywisty obieg w Chromium dla wszystkich pięciu: `convergence/proba-dziennika.py`. Stany w 61 wierszach: **DZIAŁA 17, CZĘŚCIOWO 13, BRAK 29, REGRESJA 0, NIEZWERYFIKOWANE 2**. Przed fazą II: 14, 9, 30, 6, 2.
+Rzeczywisty obieg w Chromium: `convergence/proba-dziennika.py`. Stany w 61 wierszach (DZIAŁA, CZĘŚCIOWO, BRAK, REGRESJA, NIEZWERYFIKOWANE): przed fazą II 14, 9, 30, 6, 2. Po fazie II 17, 13, 29, 0, 2. Po etapie 1 Operation One **23, 10, 26, 0, 2**.
+
+### Operation One, etap 1: pełny dziennik treningowy
+
+| Funkcja | Przed | Teraz | Dowód |
+|---|---|---|---|
+| Wykonanie roweru, siły i pozostałych według planu | BRAK | DZIAŁA. Samo przy jednej możliwości dnia, w innych przypadkach z wyboru zawodnika | `beta-plan-wykonanie.test.mjs`, `wykonanie.mjs` |
+| Własny plan zawodnika, także bez trenera | BRAK | DZIAŁA. Ten sam kalendarz (`terminy.mjs`), osobny autor | jw., `plan-zawodnika.mjs` |
+| Przesuwanie treningów przez zawodnika | BRAK | DZIAŁA. Do 31 dni, trener widzi kto i z jakiego dnia | jw. |
+| Rodzaj biegu | CZĘŚCIOWO | DZIAŁA. Zawodnik, potem plik, potem plan. Bez podstawy bieg jest nieoznaczony | jw. |
+| Rodzaj treningu a odznaki | CZĘŚCIOWO | DZIAŁA. Odznaki czytają ten sam rodzaj co dziennik | jw., `dokumenty/OPERATION-ONE.md` |
+| Raport wszystkich aktywności | CZĘŚCIOWO | DZIAŁA. Tydzień, miesiąc, rok, plan obok wykonania | jw. |
 
 ## 1. Wniosek
 
@@ -55,11 +66,11 @@ Kolumna „Blokuje”: **Beta**, **Migracja**, **—** (nie blokuje), **Decyzja*
 | Dwa zadane biegi jednego dnia | CZĘŚCIOWO | nie rozstrzyga (wg `RC3.md`) | [P] oba bez wyniku. Poprawka czeka na `codex/rc3-wybor-biegu` | — (w toku) |
 | Odczucie i notatka po każdym treningu | DZIAŁA | `kalendarz.html:4028`, `zawodnik.html:9400` | [P] `ocenaTreningu`, `rozmowa-treningu.mjs`. Bieg FIT z odcinkami zostaje przy `ocenaBiegu` | — |
 | Odpowiedź trenera pod treningiem | DZIAŁA | `zawodnik.html:11312` | [P] `odpowiedzTreningu`. Jedna odpowiedź na wersję wpisu, w okresie bieżącej zgody | — |
-| Siła, rower, regeneracja w dzienniku zawodnika | CZĘŚCIOWO | `zawodnik.html:9400` | [P] zapis, korekta, wycofanie i trening z zegarka po decyzji zawodnika (`dziennik-aktywnosci.mjs`). Bez wykonania planu, raportów i dawnej historii | Migracja |
-| Oznaczenie wykonania treningu innego niż bieg | BRAK | `kalendarz.html:2730` | [P] 403, raport też ich nie liczy | Migracja |
-| Rodzaj biegu (interwały, tempo, długi) bez planu | CZĘŚCIOWO | `zawodnik.html:9400` | [P] zawodnik podaje rodzaj w dzienniku. Odznaki i powrót do starej aplikacji jeszcze go nie czytają (`heritage/typ.mjs:7`) | Migracja |
-| Przesunięcie treningu przez zawodnika | BRAK | `kalendarz.html:4318` | [P] 403 | Migracja |
-| Własny plan zawodnika bez trenera | BRAK | `zawodnik.html:6925` | [P] zawodnik nie dodaje niczego do kalendarza (403) | Migracja |
+| Siła, rower, regeneracja w dzienniku zawodnika | DZIAŁA | `zawodnik.html:9400` | [P] zapis, korekta, wycofanie, wykonanie planu i raport. Dawna historia zostaje w starej aplikacji | Migracja (dawna historia) |
+| Oznaczenie wykonania treningu innego niż bieg | DZIAŁA | `kalendarz.html:2730` | [P] `wykonanieTreningu`: wskazanie wpisu, „niewykonany”, cofnięcie | — |
+| Rodzaj biegu (interwały, tempo, długi) bez planu | DZIAŁA | `zawodnik.html:9400` | [P] `rodzajBiegu`, a bez oznaczenia plik i plan. Tak samo w odznakach. Powrót do starej aplikacji nadal zapisuje rodzaj z pliku | Migracja (powrót) |
+| Przesunięcie treningu przez zawodnika | DZIAŁA | `kalendarz.html:4318` | [P] `przesunTrening`, do 31 dni, z historią u trenera | — |
+| Własny plan zawodnika bez trenera | DZIAŁA | `zawodnik.html:6925` | [P] `wlasnyTrening`, `decyzjaWlasna`. Bez podpowiedzi generatora | — |
 | Dodanie pliku GPX/FIT do dziennika | CZĘŚCIOWO | nie ustalałem | [P] przycisk zgodny z uprawnieniem (`prawoImportu`). Sam zapis w Becie nadal zamknięty (`hosting/decyzje.mjs`) | Decyzja |
 | Odczyt treningu ze zrzutu ekranu | BRAK | `zawodnik.html:2870` | [K] | Decyzja |
 
@@ -81,7 +92,7 @@ Kolumna „Blokuje”: **Beta**, **Migracja**, **—** (nie blokuje), **Decyzja*
 | Forma, zmęczenie, świeżość (CTL/ATL/TSB) | BRAK | `js/forma-zakladka.mjs`, `trener.html:2555` | [K] `obciazenie.mjs` to test obciążenia serwera, nie zawodnika | Migracja |
 | Sen, HRV, tętno spoczynkowe, samopoczucie | BRAK | `zawodnik.html:5050`, `trener.html:5082` | [K] zegarek ich nie pobiera | Migracja |
 | Zgłaszanie bólu i kontuzji, sygnał dla trenera | BRAK | `trener.html:3235`, `:4403` | [K] ból występuje tylko w formularzu generatora | Migracja |
-| Raport realizacji planu | CZĘŚCIOWO | `raporty.html` | [P] dzień, tydzień, miesiąc, rok, sezon. Tylko biegi, plik JSON | Migracja |
+| Raport realizacji planu | DZIAŁA | `raporty.html` | [P] `raportTreningow`: wszystkie aktywności, tydzień, miesiąc, rok. Plik JSON ma nadal tylko biegi | — |
 | Tygodniowy raport i poranny brief trenera | BRAK | `trener.html:5741`, `:6153`, `:8304` | [K] | Migracja |
 
 ### 3.4 Rekordy i statystyki
@@ -180,9 +191,9 @@ Pełna lista to B1–B15 w `convergence/KANDYDAT-BETA.md`. Najważniejsze: audyt
 
 | Nr | Blokada | Od czego zależy |
 |---|---|---|
-| M-1 | Treningi inne niż bieg: wykonanie planu, raport, dawna historia. Zapis i decyzja o treningu z zegarka są | — |
-| M-2 | Rodzaj biegu w odznakach i w powrocie do starej aplikacji. Zawodnik może go już podać | właścicielka Heritage |
-| M-3 | Samodzielność zawodnika: przesuwanie, własny plan, generator z zapisem | M-1 |
+| M-1 | Dawna historia treningów innych niż bieg. Zapis, wykonanie planu i raport są | — |
+| M-2 | Rodzaj biegu w powrocie do starej aplikacji. W dzienniku i odznakach jest | — |
+| M-3 | Generator z zapisem do kalendarza. Własny plan i przesuwanie są | — |
 | M-4 | Narzędzia trenera: generator z zatwierdzaniem, szablony, notatki | M-1 |
 | M-5 | Tętno, sen i samopoczucie z zegarka, zgłaszanie bólu | zgody zdrowotne |
 | M-6 | Forma i obciążenie, profil biegowy | M-1, M-2, M-5 |

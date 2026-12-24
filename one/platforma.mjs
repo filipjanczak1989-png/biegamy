@@ -1011,11 +1011,12 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     return a.trener
   }
   // Zakres odczytu jest ustalany wyłącznie w usłudze, nigdy z treści żądania.
-  function okresPlanu(id){
+  // Trener pyta wyłącznie o podopiecznego, z którym ma czynną relację.
+  function okresPlanu(id,cel){
     const s=sesje.get(id)
     const {o}=dostep(s)
-    wymagaj(s.rola==='zawodnik')
-    return znajdz(poOsobie.get(o.id),s.konto).okresy?.plan??0
+    wymagaj(s.rola==='zawodnik'||rozmowa(id,cel)===s.konto)
+    return znajdz(poOsobie.get(o.id),s.rola==='zawodnik'?s.konto:cel).okresy?.plan??0
   }
   function odbiorcaOceny(id,konto){
     const trener=rozmowa(id,konto)

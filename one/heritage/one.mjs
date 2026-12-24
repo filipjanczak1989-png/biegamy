@@ -4,8 +4,11 @@ import {aktywnosci,wymagaj} from './reguly.mjs'
 
 // Dawny kontrakt odczytu prezentował domyślną nazwę. Nie jest to dowód typu
 // dla reguł odznak. Odróżniamy brak informacji od świadomie wybranego biegu.
-function rodzaj(z,dostawca){
-  if(dostawca==='fit'&&z.typTreningu===undefined)return {typ:'Spokojny',bezTypuFIT:true}
+// Etykieta to rodzaj z dziennika One: słowo zawodnika albo jednostka planu. Gdy One ją podaje, jej brak też jest odpowiedzią.
+function rodzaj(z,dostawca,etykiety,para){
+  const e=etykiety?.get(para)
+  if(e)return {typ:typBiegu({dostawca,typTreningu:e})}
+  if((dostawca==='fit'||etykiety)&&z.typTreningu===undefined)return {typ:'Spokojny',bezTypuFIT:true}
   return {typ:typBiegu({...z,dostawca})}
 }
 const hash=x=>createHash('sha256').update(JSON.stringify(x)).digest('hex')
@@ -51,7 +54,7 @@ function czasy(v,w,dostawca){
 }
 // One może wycofać całe źródło przy ponownej decyzji o duplikacie.
 // Sprawdzamy prefiksy osobno dla każdego importu, nie kolejność między nimi.
-export function dziennikOne(db,p,zegar=Date.now){
+export function dziennikOne(db,p,zegar=Date.now,rodzaje=null){
   db.exec(`CREATE TABLE IF NOT EXISTS heritage_import(
     nr INTEGER PRIMARY KEY, org TEXT,konto TEXT,para TEXT,n INTEGER,podpis TEXT,pomiar TEXT,
     UNIQUE(org,konto,para));
@@ -76,10 +79,10 @@ export function dziennikOne(db,p,zegar=Date.now){
       wymagaj(Number.isSafeInteger(m.wersja)&&m.wersja>=0)
       return m
     }
-    return przyjmij(k,pobierz)
+    return przyjmij(k,pobierz,rodzaje?.(s.id))
   }
   // Port wewnętrzny serwera. Dostawca obu stron weryfikuje zakres pojedynku.
-  function przyjmij(k,odbierz){
+  function przyjmij(k,odbierz,etykiety){
     const pobierz=()=>pomiary(odbierz()),calosc=odbierz()
     const args=[k.org,k.konto],m=pomiary(calosc),h=hash([m.wpisy,m.historia]),wersja=m.wersja,cel=m.cel
     function sprawdzAktualnosc(){
@@ -123,7 +126,7 @@ export function dziennikOne(db,p,zegar=Date.now){
           Number.isSafeInteger(w.czas)&&w.czas>0)
         mapa.delete(para)
         for(const z of v)zmiany.push(Object.freeze({id:'o'+nr,wersja:z.wersja,aktywna:z.aktywny,
-          metry:z.metry,sekundy:z.czas??w.czas,...rodzaj(z,a.dostawca),utc:z.utc??w.utc,zrodlo:w.zrodlo}))
+          metry:z.metry,sekundy:z.czas??w.czas,...rodzaj(z,a.dostawca,etykiety,para),utc:z.utc??w.utc,zrodlo:w.zrodlo}))
       }
       // Brak pozycji nie jest decyzją o wycofaniu. Kontrola w tym samym SAVEPOINT.
       const poprzednie=db.prepare('SELECT para FROM heritage_import WHERE org=? AND konto=?').all(...args)

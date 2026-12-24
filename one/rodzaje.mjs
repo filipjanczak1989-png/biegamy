@@ -5,6 +5,12 @@ export const AKTYWNOSCI={
   'Spacer':{grupa:'inne',metry:true},'Pływanie':{grupa:'inne',metry:true},'Joga i mobilność':{grupa:'inne'},
   'Narty':{grupa:'inne',metry:true},'Ergometr':{grupa:'inne',metry:true},'Orbitrek':{grupa:'inne'},'Inna aktywność':{grupa:'inne',metry:true}}
 // Rodzaj biegu podaje zawodnik. Bez tego bieg jest „nieoznaczony”, a nie „spokojny”.
-export const BIEGI=['Spokojny','Regeneracja','Długi','Progresja','Tempo','Interwały','Start']
+export const BIEGI=['Spokojny','Regeneracja','Długi','Progresja','Tempo','Interwały','Rytmy','Podbiegi','Fartlek','Trening mieszany','Start']
+// Bieg z planu ma w dzienniku swoją nazwę. Tylko trzy nazwy planu brzmią inaczej niż w dzienniku.
+export const zPlanu=typ=>({'Spokojny bieg':'Spokojny','Długi bieg':'Długi','Bieg ciągły':'Tempo'})[typ]??typ
+// Jednostki planu na czas, bez kilometrów. Trener i zawodnik planują z tej samej listy.
+export const POZABIEGOWE=[...new Set(['Trening siłowy','Rower','Mobilność','Regeneracja',...Object.keys(AKTYWNOSCI),'Dzień wolny'])]
+// Co z dziennika może być wykonaniem jednostki pozabiegowej.
+export const WYKONUJE={'Mobilność':['Joga i mobilność'],'Regeneracja':['Spacer','Joga i mobilność','Regeneracja']}
 // Nazwy, pod którymi zegarek odkłada treningi inne niż bieg (ACT_MAP starej aplikacji).
 export const zZegarka=nazwa=>({'Siłownia':'Trening siłowy','Joga':'Joga i mobilność','Zastępczy':'Inna aktywność'})[nazwa]??(Object.hasOwn(AKTYWNOSCI,nazwa)?nazwa:null)

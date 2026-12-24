@@ -15,7 +15,7 @@ import {adapter} from './piper.mjs'
 import {ADRES,strona as ograniczenia} from './ograniczenia.mjs'
 import {SPORTOWE,wyciszSkrzynke} from './convergence/dawne.mjs'
 // ciaglosc.mjs to ekrany grupy i akcji One w układzie Heritage. Potrzebuje ich także samo One, bez bazy Heritage.
-const podstawowe=new Map([['/heritage/ciaglosc.mjs','heritage/ciaglosc.mjs'],['/lapy.mjs','lapy.mjs'],['/widok-fit.mjs','widok-fit.mjs'],['/widok-treningow.mjs','widok-treningow.mjs'],['/laboratorium.mjs','laboratorium.mjs'],['/rodzaje.mjs','rodzaje.mjs'],['/pokaz.mjs','pokaz.mjs'],['/widok-pomiaru.mjs','widok-pomiaru.mjs'],['/odcinki.mjs','odcinki.mjs'],['/okres.mjs','okres.mjs'],['/glos.mjs','glos.mjs'],['/odcinek.mjs','odcinek.mjs'],['/podcast.mjs','podcast.mjs'],['/posilki.mjs','posilki.mjs'],['/js/przepisy-szukaj.mjs','../js/przepisy-szukaj.mjs'],['/odczucia.mjs','odczucia.mjs'],['/lista-tygodnia.mjs','lista-tygodnia.mjs'],['/jadlo.mjs','jadlo.mjs'],['/cele.mjs','cele.mjs'],['/widok.mjs','widok.mjs'],['/','index.html'],['/styl.css','styl.css'],['/panel.mjs','panel.mjs'],['/znak.png','../logo_transparent.png']])
+const podstawowe=new Map([['/heritage/ciaglosc.mjs','heritage/ciaglosc.mjs'],['/lapy.mjs','lapy.mjs'],['/widok-fit.mjs','widok-fit.mjs'],['/widok-treningow.mjs','widok-treningow.mjs'],['/widok-planu.mjs','widok-planu.mjs'],['/laboratorium.mjs','laboratorium.mjs'],['/rodzaje.mjs','rodzaje.mjs'],['/pokaz.mjs','pokaz.mjs'],['/widok-pomiaru.mjs','widok-pomiaru.mjs'],['/odcinki.mjs','odcinki.mjs'],['/okres.mjs','okres.mjs'],['/glos.mjs','glos.mjs'],['/odcinek.mjs','odcinek.mjs'],['/podcast.mjs','podcast.mjs'],['/posilki.mjs','posilki.mjs'],['/js/przepisy-szukaj.mjs','../js/przepisy-szukaj.mjs'],['/odczucia.mjs','odczucia.mjs'],['/lista-tygodnia.mjs','lista-tygodnia.mjs'],['/jadlo.mjs','jadlo.mjs'],['/cele.mjs','cele.mjs'],['/widok.mjs','widok.mjs'],['/','index.html'],['/styl.css','styl.css'],['/panel.mjs','panel.mjs'],['/znak.png','../logo_transparent.png']])
 function dodajHeritage(pliki){
 for(const f of ['aparat.mjs','galeria.mjs','wspolny.mjs'])pliki.set('/heritage/'+f,'heritage/'+f)
 pliki.set('/assets/ulica/koparka.webp','../assets/ulica/koparka.webp')
@@ -35,7 +35,9 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
   const {punkty}=bazaHeritage?wymagany('./heritage/pojedynek.mjs'):{}
   const {most}=bazaHeritage?wymagany('./heritage/most.mjs'):{}
   const {portOne}=bazaHeritage&&tozsamosc?wymagany('./port-heritage.mjs'):{}
-  const kontrola=bazaHeritage&&dziennikOne(bazaHeritage,p)
+  // Rodzaj biegu dla odznak: ten sam, który zawodnik widzi w dzienniku.
+  const rodzaje=tozsamosc&&uslugi.plan?s=>uslugi.plan.rodzajeBiegow(p,s):undefined
+  const kontrola=bazaHeritage&&dziennikOne(bazaHeritage,p,Date.now,rodzaje)
   // Rzeczywisty port zatwierdzania FIT z One. Ze wspólną tożsamością pyta też o dopuszczenie w Genesis.
   const portOneFit=uslugi.importy?.port(p),portFit=portOneFit&&tozsamosc?tozsamosc.importFit(p,portOneFit):portOneFit
   // Convergence: jeden stan przeczytania zdarzeń w tabeli One, wspólny dla Heritage i Genesis.
@@ -45,7 +47,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
     const s=p.otworz(k.konto,k.org,'zawodnik')
     try{await wyciszSkrzynke(heritage,{id:s,rewizja:p.kontekst(s).rewizja},{tylko:SPORTOWE})}finally{p.zamknij(s)}
   }})??null:null
-  const heritage=bazaHeritage&&most(bazaHeritage,p,Date.now,async s=>(await uslugi.medale(p,s,{})).zmiany,{...(portFit?{import:portFit}:{}),...(historia?{starty:historia.starty,akcje:historia.akcje}:{}),pojedynek:(s,d,t)=>p.wynikiPojedynku(s,d,t,punkty,kontrola.sprawdzWynik),...(portSkrzynki?{one:portSkrzynki}:{})})
+  const heritage=bazaHeritage&&most(bazaHeritage,p,Date.now,async s=>(await uslugi.medale(p,s,{})).zmiany,{...(portFit?{import:portFit}:{}),...(historia?{starty:historia.starty,akcje:historia.akcje}:{}),...(rodzaje?{rodzaje}:{}),pojedynek:(s,d,t)=>p.wynikiPojedynku(s,d,t,punkty,kontrola.sprawdzWynik),...(portSkrzynki?{one:portSkrzynki}:{})})
   // Próba kontraktu w Convergence, do przyjęcia przez właściciela One. Adapter zegarka działa za tą samą osłoną co reszta.
   const zegarek=tozsamosc?uslugi.zegarek?.({p,poZapisie:k=>heritage?.uniewaznij(k)})??null:null
   async function zdarzeniaSkrzynki(sesja,uchwyt,nr){
@@ -278,6 +280,10 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         if(!tozsamosc)return res.writeHead(403).end('{}')
         wynik=uslugi.aktywnosci[typ](p,sesja,q)
       }
+      else if(['tydzienPlanu','wlasnyTrening','decyzjaWlasna','przesunTrening','wykonanieTreningu','raportTreningow'].includes(typ)){
+        if(!tozsamosc)return res.writeHead(403).end('{}')
+        wynik=uslugi.plan[typ](p,sesja,q)
+      }
       // Samo pytanie, czy zapis z pliku do dziennika jest tej osobie dostępny. Rozstrzyga ta sama bramka, która potem przyjmuje albo odrzuca zapis.
       else if(typ==='prawoImportu'){
         if(Object.keys(q??{}).length)return res.writeHead(400).end('{}')
@@ -371,7 +377,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       }else wynik=p.wykonaj(sesja,typ,q)
       // Każda zmiana dziennika One unieważnia zapisane sygnały sportowe. Dotyczy też decyzji FIT, celu tygodnia
       // i wycofania przypisania, które cofa wpis w tej samej transakcji.
-      if(heritage&&(['zapiszGpx','celTygodnia','importuj','rozstrzygnij','koryguj','rozstrzygnijFit','importFit','zapiszReczny'].includes(typ)||typ==='heritage'&&q.typ==='zatwierdzImport'))heritage.uniewaznij(p.kontekst(sesja))
+      if(heritage&&(['zapiszGpx','celTygodnia','importuj','rozstrzygnij','rodzajBiegu','wykonanieTreningu','przesunTrening','wlasnyTrening','decyzjaWlasna','koryguj','rozstrzygnijFit','importFit','zapiszReczny'].includes(typ)||typ==='heritage'&&q.typ==='zatwierdzImport'))heritage.uniewaznij(p.kontekst(sesja))
       // Ekrany, które pytają o tętno, samopoczucie albo posiłki, dostają razem z danymi odpowiedź, czy osoba się na to zgodziła.
       res.end(JSON.stringify(tozsamosc?.dolacz?.(p,sesja,typ,wynik)??wynik))
     }catch(e){res.writeHead(e.kod??400).end(JSON.stringify(e.kolizje?{kolizje:e.kolizje}:{}))}

@@ -9,7 +9,8 @@ import {dzienW} from './przeklad.mjs'
 //   poprawia stary rekord tylko wtedy, gdy od przejścia nikt go nie ruszył
 //   nigdy niczego nie kasuje i niczego nie pokazuje szerzej niż w One. Resztę wymienia w raporcie do decyzji
 //   nie zmienia wyniku zakończonej akcji ani nie dolicza do trwającej treningu, o który zawodnik nie odpowiedział
-const TYP_PLANU={'Trening siłowy':'Siłownia','Dzień wolny':'Odpoczynek','Rower':'Rower','Mobilność':'Mobilność','Regeneracja':'Regeneracja','Spokojny bieg':'Spokojny','Długi bieg':'Wybieganie','Bieg ciągły':'Tempo','Progresja':'Progresja','Interwały':'Interwały'}
+const TYP_PLANU={'Trening siłowy':'Siłownia','Dzień wolny':'Odpoczynek','Rower':'Rower','Mobilność':'Mobilność','Regeneracja':'Regeneracja','Spokojny bieg':'Spokojny','Długi bieg':'Wybieganie','Bieg ciągły':'Tempo','Progresja':'Progresja','Interwały':'Interwały',
+  'Spacer':'Spacer','Pływanie':'Pływanie','Joga i mobilność':'Joga','Narty':'Narty','Ergometr':'Ergometr','Orbitrek':'Orbitrek','Inna aktywność':'Zastępczy'}
 const iso=ms=>new Date(ms).toISOString()
 // Numery biegów i planów, które powrót mógł dopisać do starej bazy. Ponowne przejście rozpoznaje je i nie wczytuje drugi raz.
 export function numeryPowrotu(db,org){
@@ -56,7 +57,7 @@ export function powrot({paczka,katalog,org='biegamy',godziny=null,zegar=Date.now
       }
       const numer=numerZOne('plan',org,konto,trener,id)
       if(w.decyzja==='odwołano'||stareP.has(numer))continue
-      nowe.trainings.push({id:numer,athlete_id:o.ath,coach_id:t.sub,date:w.data,type:TYP_PLANU[w.typ]??'Interwały',distance_km:dystans,...minuty,status:'planned',plan_source:'coach',description:[TYP_PLANU[w.typ]?null:w.typ,opis].filter(Boolean).join(' · ')||null,created_at:iso(w.czas>1e11?w.czas:teraz)})
+      nowe.trainings.push({id:numer,athlete_id:o.ath,coach_id:trener===konto?null:t.sub,date:w.data,type:TYP_PLANU[w.typ]??'Interwały',distance_km:dystans,...minuty,status:'planned',plan_source:trener===konto?null:'coach',description:[TYP_PLANU[w.typ]?null:w.typ,opis].filter(Boolean).join(' · ')||null,created_at:iso(w.czas>1e11?w.czas:teraz)})
     }
 
     // Społeczność. Stara aplikacja zna tylko wpisy widoczne dla wszystkich, więc węższe zostają w One.

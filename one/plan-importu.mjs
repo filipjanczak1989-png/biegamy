@@ -74,6 +74,20 @@ export function zestaw(plany,wpisy){
   })
 }
 
+function doPlanu(p,sesja,konto,wpisy){
+  return wpisy.map(w=>{
+    if(w.dostawca==='fit'&&p.rozmowa(sesja,konto)!==w.trener)return {...w,bieg:null}
+    if(w.przypisanie&&(!w.odbiorca||w.odbiorca!==p.odbiorcaOceny(sesja,konto)))return {...w,przypisanie:null}
+    return w
+  })
+}
+// Te same powiązania co w podglądzie, od razu i z kalendarza One. Dla projekcji wykonania obok jednostek, których podgląd nie obejmuje.
+export function powiazania(p,sesja,konto,raport,kalendarz){
+  if(raport.para)return []
+  const wpisy=doPlanu(p,sesja,konto,raport.wpisy),daty=[...new Set(wpisy.map(w=>dzien(w.utc)))]
+  return zestaw(kalendarz({org:p.kontekst(sesja).org,konto,daty})?.plany??[],wpisy)
+}
+
 // Odczyt kalendarza wstrzykuje host. Brak danych nie oznacza pustego planu.
 export async function podgladImportu(p,sesja,odczyt,cel){
   const k=p.kontekst(sesja)
@@ -85,11 +99,7 @@ export async function podgladImportu(p,sesja,odczyt,cel){
   const raport=stan()
   if(raport.para)return {stan:'konflikt',wyniki:[]}
   if(!raport.wpisy.length)return {stan:'brak wpisów',wyniki:[]}
-  const wpisy=raport.wpisy.map(w=>{
-    if(w.dostawca==='fit'&&p.rozmowa(sesja,konto)!==w.trener)return {...w,bieg:null}
-    if(w.przypisanie&&(!w.odbiorca||w.odbiorca!==p.odbiorcaOceny(sesja,konto)))return {...w,przypisanie:null}
-    return w
-  })
+  const wpisy=doPlanu(p,sesja,konto,raport.wpisy)
   const daty=[...new Set(wpisy.map(w=>dzien(w.utc)))]
   // Zostaw czas na wyświetlenie historii przed limitem klienta HTTP.
   const kontrola=new AbortController()

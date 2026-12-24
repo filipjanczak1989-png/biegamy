@@ -9,8 +9,7 @@ BiegaMy One nie zastępuje jeszcze BiegaMy.run. Stara aplikacja działa obok i n
 - **Forma i obciążenie.** One ich nie liczy. Dziennik nie jest jeszcze pełny, więc taki wykres wprowadzałby w błąd.
 - **Sen, tętno spoczynkowe, zmienność rytmu serca i zgłaszanie bólu.** One ich nie zbiera i nie ostrzega o nich trenera. Gdy coś boli, powiedz o tym trenerowi.
 - **Plan na zegarek.** One nie wysyła treningów do zegarka.
-- **Własny plan zawodnika.** Plan w kalendarzu układa trener. Zawodnik nie przesuwa treningów, a plan z generatora nie zapisuje się w kalendarzu.
-- **Wykonanie roweru, siły i pozostałych treningów.** Zapiszesz je w dzienniku, ale One nie zaliczy nimi treningu z planu. Raporty realizacji obejmują tylko biegi.
+- **Plan z generatora.** Generator pokazuje plan na ekranie, ale nie zapisuje go w kalendarzu.
 - **Biegi z plików GPX i FIT.** Przycisk zapisu do dziennika pojawia się tylko tam, gdzie zapis jest włączony. Plik FIT możesz porównać z planem.
 - **Rekordy i przewidywane czasy.** Dawne rekordy są w historii. Nowe się nie dopisują.
 - **Zawody i zapisy na biegi.** Są tylko do odczytu.
@@ -26,7 +25,11 @@ Czesław Next i World to pokazy na przykładowych danych. Nie znają Twoich tren
 
 - Pod każdym treningiem możesz zapisać samopoczucie i notatkę. To dane o zdrowiu, więc zapiszemy je dopiero po Twojej zgodzie. Trener widzi je tylko wtedy, gdy to zaznaczysz.
 - Do kilometrów biegowych liczą się wyłącznie biegi.
-- Bieg bez podanego rodzaju jest nieoznaczony. Odznaki nadal traktują bieg z zegarka i wpis ręczny jak spokojny, nawet gdy oznaczysz inny rodzaj.
+- Rodzaj biegu bierze się z Twojego oznaczenia, a gdy go nie ma, z pliku lub z treningu w planie, który tym biegiem wykonałeś lub wykonałaś. Bez tego bieg jest nieoznaczony: liczy się do kilometrów, ale nie do odznak za rodzaj treningu.
+- Odznaki są za bieganie. Rower, siła i pozostałe treningi ich nie dają. Przyznanej odznaki One nie zabiera, gdy zmienisz rodzaj biegu.
+- One łączy trening z planem sam tylko wtedy, gdy tego dnia pasuje do siebie dokładnie jeden plan i jeden wpis. W pozostałych przypadkach wskazujesz go w „Plan i wykonanie”. „Brak danych” nie znaczy, że trening przepadł.
+- Trening od trenera możesz przesunąć o najwyżej 31 dni. Trener zobaczy, że to Ty go przesunąłeś lub przesunęłaś i z którego dnia.
+- Własne treningi w planie widzi trener, któremu dajesz zgodę na plan. Nowy trener nie zobaczy tych, które zapisałeś lub zapisałaś wcześniej.
 - Trening inny niż bieg, który przysłał zegarek, trafia do dziennika dopiero po Twojej decyzji.
 - Dawne odczucia, notatki, tętno i posiłki zostają w BiegaMy.run.
 - One nie stawia diagnoz i nie zastępuje lekarza.

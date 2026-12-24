@@ -40,6 +40,8 @@ function osoba(pliki,k,druga,nr){
     wiersze(db,'oceny_serii',[{...o,seria:1,wersja:1,feel:'dobrze',comment:K('seria'),dla:TOM,czas:1}])
     wiersze(db,'aktywnosci',[{...o,id:String(nr).repeat(32),wersja:1,rodzaj:'Rower',dzien:'2026-12-20',czas:4500,metry:31200,zegarek:K('aktywność'),aktywna:1,odbiorca:JSON.stringify([TOM,1]),zapisano:1}])
     wiersze(db,'rodzaje_biegow',[{...o,dostawca:'reczny',wpis:K('rodzaj biegu'),wersja:1,rodzaj:'Tempo',zapisano:1}])
+    wiersze(db,'dopiski_planu',[{...o,trener:TOM,wersja:nr,z_dnia:'2026-12-20',odbiorca:JSON.stringify([TOM,1])}])
+    wiersze(db,'wykonania_planu',[{...o,trener:TOM,jednostka:nr,plan:nr,nr:1,stan:'wykonany',dostawca:'aktywnosc',wpis:K('wykonanie'),odbiorca:JSON.stringify([TOM,1]),zapisano:1}])
     wiersze(db,'odczucia_treningu',[{...o,dostawca:'reczny',wpis:'bieg-'+nr,wersja:1,feel:'good',comment:K('odczucie'),dla:JSON.stringify([TOM,1]),czas:1}])
     wiersze(db,'odpowiedzi_treningu',[{...o,dostawca:'reczny',wpis:'bieg-'+nr,wersja:1,trener:TOM,tekst:K('odpowiedź'),czas:1}])
     wiersze(db,'intervals_polaczenia',[{konto:k,org:ORG,atleta:'70'+nr,zeton:K('token'),stan:'czynne',ujawnienie:'intervals-1',od:1,nastepna:1}])
@@ -200,7 +202,7 @@ test('usunięcie trenera: zawodnicy zachowują otrzymane plany i oceny, znika to
   const s=await swiat(t),przed=spis(s.pliki)
   wyczyscPliki(s.pliki,TOM)
   const po=spis(s.pliki)
-  for(const tab of ['plan_biegow','odcinki_biegu','pomiary_biegu','oceny_biegu','uwagi_biegu','partie_fit','oceny_serii','przyjete_importy','aktywnosci','odczucia_treningu','odpowiedzi_treningu'])assert.deepEqual(po['klub.'+tab],przed['klub.'+tab],tab)
+  for(const tab of ['plan_biegow','odcinki_biegu','pomiary_biegu','oceny_biegu','uwagi_biegu','partie_fit','oceny_serii','przyjete_importy','aktywnosci','odczucia_treningu','odpowiedzi_treningu','dopiski_planu','wykonania_planu'])assert.deepEqual(po['klub.'+tab],przed['klub.'+tab],tab)
   for(const tab of ['kopie_planow','sygnaly_biegu'])assert.deepEqual(po['klub.'+tab],[],tab)
   assert.ok(!po['klub.zdarzenia'].some(x=>x.includes(TOM)),'wiadomości trenera znikają')
   assert.ok(!po['heritage.hv_wpisy'].some(x=>x.includes('Wpis trenera')))
@@ -245,7 +247,7 @@ test('każda reguła mapy jest potrzebna: bez niej zostają dane, a wykonawca al
 test('kopia danych: komplet własnych treści, niczyich numerów ani treści innych osób',async t=>{
   const s=await swiat(t),kopia=kopiaPlikow(s.pliki,OLA,id=>id===ORG?'Studio próbne':id),tekst=JSON.stringify(kopia)
   for(const co of ['posilek','od-trenera','do-trenera','gra','kuchnia','odcinek','plan','interwal','ocena','uwaga','fit','import','decyzja','seria','propozycja','nazwa','cel','wpis','komentarz u innej osoby',
-    'decyzja o wpisie','decyzja o komentarzu','para','sygnal sportowy','zegarek','dawny trening','dawna od trenera','dawny komentarz','dawny profil','pytanie o trening','tekst od trenera','tekst do trenera','aktywność','rodzaj biegu','odczucie','odpowiedź'])assert.ok(tekst.includes(kan(OLA,co)),co)
+    'decyzja o wpisie','decyzja o komentarzu','para','sygnal sportowy','zegarek','dawny trening','dawna od trenera','dawny komentarz','dawny profil','pytanie o trening','tekst od trenera','tekst do trenera','aktywność','wykonanie','rodzaj biegu','odczucie','odpowiedź'])assert.ok(tekst.includes(kan(OLA,co)),co)
   assert.ok(!tekst.includes(kan(OLA,'token')),'token zegarka nie trafia do kopii danych')
   assert.ok(tekst.includes(Buffer.from(kan(OLA,'obraz')).toString('base64')),'zdjęcie')
   const sekcjaWpisow=(lista,co)=>lista.find(x=>x.sekcja.startsWith('Dziennik:')).wiersze.filter(r=>r.tresc?.includes(co)).map(r=>[r.autor,r.zawodnik??null])

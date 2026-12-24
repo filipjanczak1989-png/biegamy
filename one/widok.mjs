@@ -4,6 +4,7 @@ import {rozwinPomiar} from './widok-pomiaru.mjs'
 import {wzorceBiegow,rozpisz,edytorOdcinkow,czasPlanu,celBiegu} from './odcinki.mjs'
 import {panelOkresu,miesiacPlanu} from './okres.mjs'
 import {formularzOceny,odczucia} from './odczucia.mjs'
+import {POZABIEGOWE as inne} from './rodzaje.mjs'
 import {listaTygodnia} from '/lista-tygodnia.mjs'
 import {celTygodnia} from '/cele.mjs'
 import {jadlo} from './jadlo.mjs'
@@ -26,6 +27,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     return wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed,dni,odznaki})
   }
   if(typ==='Dziennik treningów')return (await import('./widok-treningow.mjs')).widokTreningow(cel,{root,el,przycisk,lista,api})
+  if(typ==='Plan i wykonanie')return (await import('./widok-planu.mjs')).widokPlanu(cel,{root,el,przycisk,lista,api},()=>widok('Dziennik treningów',cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal}))
   if(typ==='Moje wizyty'){
     const {wpisy,wejscia,terminy}=await api('mojeWizyty',{grafik:true})
     el(root,'p','Pozostałe wejścia na karnecie · '+wejscia,'uwaga')
@@ -354,7 +356,6 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       if(cel)przycisk(belka,'Zaplanuj bieg',()=>edytuj(),'glowny')
       if(!plan.length)el(blok,'p',tylkoPlan?'Wybierz tydzień od poniedziałku do niedzieli lub dodaj jeden trening.':'Nie ma jeszcze zaplanowanych biegów.')
       const edytor=el(blok,'div')
-      const inne=['Trening siłowy','Rower','Mobilność','Regeneracja','Dzień wolny']
       function notatka(r,w){
         const x=el(el(r,'label','Opis trenera'),'textarea')
         x.maxLength=600
