@@ -43,6 +43,8 @@ Od najbardziej ryzykownych:
 19. **Rozmowy i zdjęcia** (`rozmowy.mjs`). Dostęp po zerwanej znajomości, blokadzie i zmianie profilu, zdjęcie po numerze, metadane, zgłoszenie i decyzja moderatora we własnej sprawie, limity.
 20. **Starty** (`zawody.mjs`, `samodzielny.mjs`, `migracja/wczytaj.mjs`). Zapis z dwóch miejsc, zmiana terminu i odwołanie, wypisanie w starej aplikacji między dwoma wczytaniami. Czy ktoś dostanie dwa starty na te same zawody albo straci swój.
 21. **Zakres odczuć.** Konta sprzed fazy II mają zgodę na plan i treningi. Czy na każdym ekranie i w każdym poleceniu trener przestał widzieć oceny i notatki, a zawodnik wie, dlaczego i gdzie to zmienić.
+22. **Dane bez zatwierdzonego tekstu** (`convergence/zdrowie.mjs`: `dostepna`, `convergence/zgody-ai.mjs`, `brama-ai.mjs`, `genesis/zdarzenia.mjs`: `ZAKRESY_MIGRACJI`). Regeneracja i AI mają zgody w Genesis, ale w wydaniu są zamknięte. Czy jakąkolwiek drogą da się taką zgodę udzielić, zapisać takie dane, pokazać je trenerowi albo zawołać model. Czy przejście ze starej aplikacji dalej liczy te same skróty.
+23. **Wkład do akcji po usunięciu konta** (`heritage/akcje.mjs`, hak `przedUsunieciem` w `convergence/dane-osobowe.mjs` i `hosting/kopie.mjs`). Usunięcie, ponowienie, przerwanie w połowie, odtworzenie dalekiej kopii. Czy suma może się zmienić albo wskazać osobę. Licznik nie jest jeszcze podłączony do serwera (M-12).
 
 ## 3. Moje zmiany w cudzych plikach, do przyjęcia albo odrzucenia
 

@@ -107,7 +107,7 @@ const wszystkie=zawiera(/^Wykryto wszystkie \d+/m)
 // Zestaw Heritage nie wypisuje podsumowania, więc liczymy jego wiersze.
 const heritage=log=>{const n=(log.match(/^wykryta /gm)??[]).length;return {ok:n>=25&&!/^sprawdź /m.test(log),wynik:'wykryte '+n}}
 // Najdłuższy zestaw idzie w częściach, żeby przerwanie nie kasowało całej pracy. Dowód sprawdza, że części pokrywają całość.
-const CZESCI=[[1,100],[101,200],[201,300],[301,9999]]
+const CZESCI=[[1,100],[101,200],[201,300],[301,400],[401,500],[501,9999]]
 const czesc=([od,po])=>log=>{
   const m=log.match(/^Wykryto wszystkie (\d+) z wybranych \(całość: (\d+)\)$/m),n=Number(m?.[1]),calosc=Number(m?.[2])
   return {ok:n>0&&n===Math.min(calosc,po)-od+1&&(po<9999?calosc>po:true),wynik:m?m[0]:'brak dowodu'}

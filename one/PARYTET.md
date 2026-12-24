@@ -267,7 +267,7 @@ Odbiór drugiego agenta. Etap 1 na `4c837545` i `8bf4ccf9`, faza II na `052fe703
 | Własne starty, jadłospis, zakupy, rozmowy zawodników | DZIAŁA | — | [P] odbiór 11. Usunięcie konta kasuje całą rozmowę, także słowa drugiej osoby: do prawnika | — |
 | Sesje i role | DZIAŁA | — | [P] pełny odbiór 3: wylogowanie, zgadywana sesja, stara rewizja, cudza organizacja, odebrana rola, zakończona relacja | — |
 | Kopie zapasowe | DZIAŁA | — | [P] pełny odbiór 4, odbiór 5b i 6g, plus istniejące próby kopii | — |
-| Próby Chromium | CZĘŚCIOWO | — | [P] zakres odczuć sprawdzony na ekranie (`proba-zdrowia.py`). Z 31 prób 10 pada w tym kontenerze tak samo na niezmienionym `052fe703`: brak plików Czesław Next i World, brak caddy. Te obszary są niezweryfikowane | — |
+| Próby Chromium | DZIAŁA | — | [P] zakres odczuć sprawdzony na ekranie (`proba-zdrowia.py`). W kontenerze odbiorcy 10 z 31 prób nie miało plików Czesław Next i World ani caddy. W bramce wspólnego złożenia (`convergence/kandydat.mjs`) są wszystkie: 31 z 31 czystych na `03967916`. Linux i emulacja telefonu, nie prawdziwy telefon | — |
 
 ## 4. Blokady
 
@@ -360,14 +360,14 @@ Błędy i luki, na których już się sparzyliśmy, zebrane z prac nad dzienniki
 | Bieg z zegarka i ten sam wpisany ręką to nie zawsze jeden trening | jest: nic nie łączy się samo, o niepewną parę pytamy zawodnika | `rc3-kilometry.test.mjs`, `ten-sam-bieg.test.mjs`, `convergence-intervals.test.mjs` |
 | Cofnięcie decyzji oddaje wszystko, także rozmowę pod treningiem | jest: wycofanie to kolejna wersja, a słowa zawodnika i trenera zostają | `wspolne-one.test.mjs`, `beta-odczucia.test.mjs` |
 | Trener nie dostaje danych o zdrowiu tylko dlatego, że jest trenerem | jest: osobna zgoda dla One i osobna dla trenera | `wspolne-one.test.mjs` pyta każdym poleceniem serwera, `convergence-zdrowie.test.mjs` |
-| Notatki i raporty dla trenera czyta wyłącznie trener | notatki są i widzi je tylko autor, raportów jeszcze nie ma (M-7) | `wspolne-one.test.mjs` pyta każdym poleceniem serwera, `coach-pro.test.mjs`. Nowe polecenie wchodzi do tej próby samo (`convergence/polecenia-serwera.mjs`) |
-| Dane wychodzą do modelu AI dopiero po zgodzie, w najmniejszym zakresie, bez nazwiska | jest zakaz: One nie łączy się z żadnym dostawcą spoza listy | `wspolne-one.test.mjs`. Przed Czesławem: jedna brama, zgoda, test „bez zgody nic nie wychodzi” |
+| Notatki i raporty dla trenera czyta wyłącznie trener | notatki widzi na ekranie tylko autor. Raport tygodnia i miesiąca to same liczby z dziennika, widzi go zawodnik i trener z jego zgodą. Porannego briefu jeszcze nie ma (M-7) | `wspolne-one.test.mjs` pyta każdym poleceniem serwera, `coach-pro.test.mjs`. Nowe polecenie wchodzi do tej próby samo (`convergence/polecenia-serwera.mjs`) |
+| Dane wychodzą do modelu AI dopiero po zgodzie, w najmniejszym zakresie, bez nazwiska | jest zakaz i jedna brama: osobna zgoda na każdy cel w Genesis, stała lista pól, brak pól wskazujących osobę. Brama nie jest podłączona i odmawia wszystkim, dopóki nie ma zatwierdzonego tekstu | `wspolne-one.test.mjs`, `brama-ai.test.mjs`, `zgody-osoby.test.mjs`, `BRAMA-AI-KONTRAKT.md` |
 | Tekst od maszyny jest podpisany jako propozycja, a zatwierdza go człowiek | jest dla generatora: powstaje szkic, a do kalendarza trafia dopiero po zatwierdzeniu | `coach-pro.test.mjs`. Ten sam warunek obowiązuje raporty (M-7) i Czesława |
-| Sen, HRV, tętno spoczynkowe i ból to też dane o zdrowiu | One ich nie zbiera | przed M-5 decyzja: która zgoda je obejmuje i jaki ma tekst |
+| Sen, HRV, tętno spoczynkowe i ból to też dane o zdrowiu | jest: osobna zgoda „Regeneracja” w Genesis. W Becie zamknięta, bo jej tekst nie jest zatwierdzony. Bólu One nie zbiera | `zgody-osoby.test.mjs`. Przed M-5: zatwierdzony tekst (`convergence/PROJEKT-ZGODY-FAZA2.md`) |
 | Dawna zgoda nie rozszerza się przy przejściu | jest: One pyta od nowa, dowód starej zgody zostaje w starej bazie | `migracja/mapa-zrodla.mjs`, `migracja-zrodlo.test.mjs` |
 | Usunięcie konta sięga każdej tabeli i każdego pliku | jest: nowa tabela bez wpisu w mapie zatrzymuje testy | `convergence-usuwanie.test.mjs`, `hosting-kopie.test.mjs` |
 | Osoba sama pobiera kopię swoich danych | jest: Moje konto, zakładka Moje dane, HTML i JSON | `convergence-b10.test.mjs` |
 | Terminy przechowywania są jawne | jest tabela, część terminów czeka na zatwierdzenie | `dokumenty/RETENCJA.md` |
-| Usunięcie konta nie zmienia sumy trwającej akcji | One nie prowadzi własnego licznika | warunek dla M-12: suma przed usunięciem uczestnika i po nim jest ta sama |
+| Usunięcie konta nie zmienia sumy trwającej akcji | jest w porcie: po osobie zostaje jedna anonimowa suma na akcję, także po odtworzeniu kopii. One nie prowadzi jeszcze własnego licznika | `privacy-odbior.test.mjs` (6a do 6g). Warunek dla M-12: podłączyć port razem z hakiem usuwania |
 | Po usuniętym uczestniku nie zostaje imię, zwłaszcza dziecka | jest: kalendarz zawodów nie przechowuje osób, a zapis i wynik znikają z kontem | `zawody.test.mjs`, `convergence-usuwanie.test.mjs`. Warunek wraca, gdyby powstała lista ukończonych |
 | Zgoda techniczna to nie zgoda na produkcję | jest: stopnie w macierzy i zamknięte zamki | `convergence/KANDYDAT-BETA.md`, `hosting/decyzje.mjs` |
