@@ -40,6 +40,25 @@ Astra zablokowała `46102326` (gałąź `codex/audyt-k2-46102326`). Obie usterki
 Wpis starszy niż koniec biegu, który zegarek dodał osobno, nie jest jego parą. Synchronizacja bierze każdą aktywność z paczki raz. Test (7) w bliźnie 638 puszcza prawdziwy kod
 obu importów przez 11 układów dostaw, dwie pory wpisu i cztery układy kanałów. Wynik jest zawsze ten sam.
 
+### Dwie dostawy w tej samej chwili (K2-C, ten sam dzień)
+
+Webhook i synchronizacja działają niezależnie. Zegarek oddaje dwa biegi naraz, przychodzą dwa webhooki, a zawodnik otwiera w tym czasie aplikację i rusza synchronizacja.
+Każda dostawa czytała dzień, widziała wolny wpis i dopisywała do niego swój bieg bez sprawdzenia, czy nadal jest wolny. Drugi zapis nadpisywał pierwszy i bieg znikał do następnej
+synchronizacji. Zdarzał się też bieg stojący dwa razy, a synchronizacja kończyła się błędem, gdy ten sam bieg zapisał właśnie webhook.
+
+- Wpis dostaje tylko ten, kto zastał go wolnym (`WPIS_NADAL_WOLNY`, warunek w samym poleceniu zapisu). Spóźniony bieg wchodzi osobno, a powtórkę zatrzymuje indeks niepowtarzalności.
+- Synchronizacja najpierw łączy, potem wstawia, żeby druga dostawa nie zobaczyła wolnego wpisu obok biegu, który do niego trafi.
+- Bieg zapisany w tej chwili przez drugi kanał nie jest już pominięciem ani błędem synchronizacji.
+
+Test (9) w bliźnie 638 puszcza prawdziwy kod obu importów przez **wszystkie** przeploty poleceń: dwie i trzy dostawy naraz, wpis z rana, wpis z wieczora i dzień bez wpisu.
+
+| Kod | Przeplotów | Zły wynik | Synchronizacja zakończona błędem |
+|---|---|---|---|
+| `main` 81b6d790 | 2455 | 524 | 573 |
+| po poprawce | 5942 | 0 | 0 |
+
+Liczby przeplotów są różne, bo po poprawce polecenia idą w innej kolejności. Że drugi zapis czeka na pierwszy i nie zmienia nic, sprawdzone na prawdziwym PostgreSQL w dwóch sesjach.
+
 Pozostałe odchylenia z jej macierzy to znane granice z listy niżej i progi reguły z 8.12 (dystans co do 0,1 km, czas do 2 minut albo 10 %, wpis pod dniem mety po północy).
 
 ## Co zostaje
