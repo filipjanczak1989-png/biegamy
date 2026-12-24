@@ -36,7 +36,8 @@ Rzeczywisty obieg w Chromium dla wszystkich pięciu: `convergence/proba-dziennik
 - **One, próby [P]:** prawdziwy serwer HTTP w trybie Bety, prawdziwe polecenia `POST /v1`, ekrany w Chromium 390 px.
 - **One, kod [K]:** ustalenie z czytania kodu.
 - **BiegaMy.run:** wyłącznie z kodu. Starej aplikacji nie uruchamiałem, więc jej strona macierzy mówi „funkcja jest w kodzie”, a nie „działa bez błędów”.
-- **Testy One:** 809 testów, 804 przeszły, 3 nie przeszły, 2 pominięte. Trzy porażki wynikały z braku programu `rsync` w kontenerze. Po doinstalowaniu te same 3 testy przeszły. Dwa pominięte wymagają programu `caddy`.
+- **Testy One na `30755e3e`:** 809 testów, 804 przeszły, 3 nie przeszły, 2 pominięte. Trzy porażki wynikały z braku programu `rsync` w kontenerze. Po doinstalowaniu te same 3 testy przeszły. Dwa pominięte wymagają programu `caddy`.
+- **Po fazie II:** 847 testów, 847 przeszło, 0 pominiętych (z `rsync` i `caddy`). Przeszło też wszystkie 31 prób Chromium z `proby.mjs`, w tym nowa `dziennik`. Trzy starsze (`fit`, `ekrany`, `https`) dostosowano do nowych zasad: ukryty zapis z pliku, napis Laboratorium, brak zmyślonego odpoczynku.
 
 Ścieżki w kolumnie One są względem katalogu `one/`.
 
@@ -233,6 +234,5 @@ Formy nie warto robić przed etapem 4. Dopóki dziennik jest niekompletny, wykre
 
 - Prawdziwego Supabase, serwera, telefonu, zegarka i konta intervals.icu.
 - Działania BiegaMy.run w przeglądarce. Jej stronę oparto na kodzie. Pliku `sb.js` nie czytałem, bo odczyt zatrzymała ochrona prywatności.
-- Pełnego zestawu prób Chromium (`proby.mjs`) po fazie II. Trwa, wynik zostanie dopisany. `kandydat.mjs` nie uruchamiano.
-- Dwóch testów wymagających programu `caddy`.
+- `kandydat.mjs` i zestawów mutacyjnych po fazie II. Sprawdzono tylko, że wszystkie 290 wzorców mutacji nadal trafia w kod.
 - Jakości prac na gałęziach innych agentów. Czytałem tylko ich zakres.
