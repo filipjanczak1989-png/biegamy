@@ -36,9 +36,9 @@ Błąd pod próbą `dziennik` (mój, z F1): zawodnik zaznaczał „pokaż ocenę
 
 Naprawił to Klaudiusz III w `50dfa74` (17:18), po scaleniu mojej fazy III, zanim ja to znalazłem. Ja doszedłem do tej samej poprawki niezależnie, na starym złożeniu: zakresy trenera jadą do ekranu zawodnika także bez włączonych tekstów zgód, ekran mówi wprost o braku zgody na odczucia, a próba najpierw sprawdza odmowę, potem zgodę. Przy scalaniu przyjąłem jego wersję trzech plików (`tozsamosc.mjs`, `widok-treningow.mjs`, `proba-dziennika.py`) w całości. Mojej zmiany w jego plikach w dostawie nie ma.
 
-Wynik w kompletnym środowisku: 31 prób z `convergence/proby.mjs`, 31 z kodem 0, bez nieoczekiwanych połączeń sieciowych.
+Wynik w kompletnym środowisku, na scalonym drzewie: 31 prób z `convergence/proby.mjs`, 31 z kodem 0, bez nieoczekiwanych połączeń sieciowych.
 
-Wynik testów w kompletnym środowisku: 972 testy, 971 przeszło, 0 porażek, 1 pominięty („Izolacja POSIX na Windows”, próba tylko dla Windows).
+Wynik testów w kompletnym środowisku, na scalonym drzewie: 994 testy, 993 przeszły, 0 porażek, 1 pominięty („Izolacja POSIX na Windows”, próba tylko dla Windows). W przebiegu pełnego zestawu jedna próba była czerwona: `inwentaryzacja.test.mjs` wykryła mój plik workflow poza `one/`. Po przeniesieniu pliku do `one/ci/` przechodzi; pełnego zestawu po tym przeniesieniu nie powtarzałem, powtórzyłem tę próbę i próby odbioru.
 
 ### 2. Powtarzalne środowisko odbiorowe
 
@@ -80,7 +80,8 @@ Próby mutacyjne dla nowych sprawdzeń: zdjęcie rozmowy wydawane każdemu (wykr
 - `convergence/izolacja-rejestr.json`: każde z 310 poleceń ma wpis. 36 oddaje uprawnionej sesji podłożone dane, więc przegląd niepowołanych sesji dowodzi ich izolacji. 167 zapisuje. 107 to odczyty w przeglądzie bez podłożonych danych: to jawny dług, nie dowód.
 - `izolacja-polecen.test.mjs`: nowe polecenie bez wpisu, martwy wpis i wzrost długu ponad 107 zatrzymują test. Ma samokontrolę.
 - Odbiór 12 i pełny odbiór 5 sprawdzają na prawdziwym serwerze, że wpisy „z podłożonymi danymi” są prawdziwe.
-- `.github/workflows/one-izolacja.yml`: na każdy push dotykający `one/`, najpierw samokontrola, potem rejestr, potem próby izolacji. Tylko odczyt, bez sekretów. Workflow nie był jeszcze uruchomiony na GitHubie w chwili pisania raportu: jego pierwszy przebieg to push tej gałęzi i trzeba go sprawdzić w zakładce Actions.
+- `one/ci/one-izolacja.yml`: gotowy workflow GitHub Actions. Najpierw samokontrola, potem rejestr, potem próby izolacji. Tylko odczyt, bez sekretów. **Nie jest aktywny.** Gałąź One nie może zmieniać niczego poza `one/` (`inwentaryzacja.test.mjs`), więc włączenie to decyzja Dyrektora: skopiowanie pliku do `.github/workflows/`.
+- Dowód działania: workflow był przez trzy commity w `.github/workflows/` na tej gałęzi. Przebieg 1 (`66192068`): czerwony, 6 prób padło na wysłaniu zdjęcia, bo runner nie miał Pillow. Przebieg 2 (`f0c8876e`): czerwony, `pip` zainstalował Pillow tam, gdzie `python3 -I` go nie widzi. Przebieg 3 (`828c10c`, numer 51650152483): zielony, wszystkie kroki. Dwa czerwone przebiegi były błędami środowiska i tak je liczę: nie jako zaliczone, tylko jako powód dopisania Pillow do wymagań.
 
 ### 6. Kontrakt bramy AI dla Czesława
 
@@ -99,8 +100,8 @@ Drugiego mechanizmu nie ma. Wymagania dla właściciela Heritage: `convergence/W
 - Plan na zegarek (intervals.icu) nie ma mojego odbioru treści wysyłanej na zewnątrz.
 - 107 odczytów nie ma podłożonych danych. Niepowołane sesje je wołają i nie dostają znaczników, ale dla nich to słaby dowód.
 - Przegląd nadal nie zna poprawnego kształtu każdego żądania.
-- Workflow CI nie obejmuje pełnego zestawu ani prób Chromium.
-- Próby mutacyjne: 79 wzorców zgód powtórzone na końcowym drzewie, wykryte wszystkie 79. 21 wzorców bramy AI nie powtarzałem, bo `brama-ai.mjs` i `zgody-ai.mjs` się nie zmieniły. Nowa zmiana w `tozsamosc.mjs` (zakresy trenera dla ekranu) i komunikat w `widok-treningow.mjs` nie mają własnej mutacji: pilnuje ich próba Chromium `dziennik`.
+- Workflow CI nie jest włączony i nie obejmuje pełnego zestawu ani prób Chromium.
+- Próby mutacyjne: 82 wzorce zgód (79 moich i 3 dodane przez Klaudiusza III) powtórzone na scalonym drzewie, wykryte wszystkie 82. 21 wzorców bramy AI nie powtarzałem, bo `brama-ai.mjs` i `zgody-ai.mjs` się nie zmieniły. Nowa zmiana w `tozsamosc.mjs` (zakresy trenera dla ekranu) i komunikat w `widok-treningow.mjs` nie mają własnej mutacji: pilnuje ich próba Chromium `dziennik`.
 
 ### Jak powtórzyć
 

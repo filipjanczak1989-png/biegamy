@@ -40,7 +40,7 @@ Jeżeli dodasz własną drogę usuwania albo zmienisz podpis haka, pominięcie k
 ## 5. Każda nowa tabela i każde nowe polecenie Heritage
 
 - Nowa tabela: wpis w mapie danych w tym samym commicie. Pilnuje tego `convergence-usuwanie.test.mjs`.
-- Nowe polecenie: wpis w `convergence/izolacja-rejestr.json`. Pilnuje tego `izolacja-polecen.test.mjs` i workflow `one-izolacja`. Jeżeli polecenie zwraca dane osoby, podłóż je w `privacy-odbior-pelny.test.mjs` i wpisz polecenie do `zeZnacznikiem`.
+- Nowe polecenie: wpis w `convergence/izolacja-rejestr.json`. Pilnuje tego `izolacja-polecen.test.mjs` (w pełnym zestawie) i, po włączeniu, workflow z `ci/one-izolacja.yml`. Jeżeli polecenie zwraca dane osoby, podłóż je w `privacy-odbior-pelny.test.mjs` i wpisz polecenie do `zeZnacznikiem`.
 - Dziś w rejestrze jest 107 odczytów bez podłożonych danych, w tym polecenia Heritage. Liczba może tylko maleć.
 
 ## 6. Czego nie ruszałem
