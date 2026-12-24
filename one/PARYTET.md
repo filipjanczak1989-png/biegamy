@@ -206,6 +206,21 @@ Kolumna „Blokuje”: **Beta**, **Migracja**, **—** (nie blokuje), **Decyzja*
 
 **Nowe w One względem starej aplikacji:** studio (zajęcia, rezerwacje, karnety, stanowiska), wiele organizacji z rolami, moderacja z odwołaniami, historia wersji planu.
 
+### 3.11 Prywatność i bezpieczeństwo: niezależny odbiór (Operation One, Privacy & Security)
+
+Odbiór drugiego agenta, bez zmian w kodzie produktu. Złożenia `4c837545` i `8bf4ccf9`, wynik identyczny. Dowód: `privacy-odbior.test.mjs`, raport `convergence/ODBIOR-PRYWATNOSC.md`. Kolumna „BiegaMy.run” pusta, bo to odbiór One, nie porównanie.
+
+| Funkcja | Stan | BiegaMy.run | One | Blokuje |
+|---|---|---|---|---|
+| Izolacja zawodników, trenerów, organizacji | DZIAŁA | — | [P] odbiór 2: pięć niepowołanych sesji woła każde polecenie ze źródeł (ponad 5000 żądań), zero danych cudzej osoby | — |
+| Trener bez zgody i po jej cofnięciu | DZIAŁA | — | [P] odbiór 3, także otwarta strona | — |
+| Zmiana trenera, ponowna zgoda | DZIAŁA | — | [P] odbiór 3 i 4. Nowy okres zgody nie otwiera historii sprzed niego, także temu samemu trenerowi | — |
+| Usunięcie konta, wszystkie dane | DZIAŁA | — | [P] odbiór 5: pliki baz co do bajtu, także po restarcie | — |
+| Odtworzenie kopii bez wskrzeszania kont | DZIAŁA | — | [P] odbiór 5b, plus 35 istniejących prób | — |
+| Kompletność kopii danych użytkownika | DZIAŁA | — | [P] odbiór 5, w zakresie danych z RC3 i fazy II. Dane z etapów 1 do 3 (notatki trenera, regeneracja, rekordy) jeszcze bez własnej próby | — |
+| Licznik trwającej akcji po usunięciu uczestnika | BRAK | — | [P] odbiór 6b: 10 km spada do 3 km. Akcja zamknięta jest odporna (6c). Do zamknięcia, zanim akcje trafią do HTTP | Migracja |
+| Zakres „odczucia” dla trenera | REGRESJA | — | [P] odbiór 7: ekran zgód pokazuje zakres wyłączony, a trener czyta notatkę oznaczoną „dla trenera”. Zakres w Genesis nie jest sprawdzany, tak samo jak `zywienie` (sekcja 5, punkt 5) | Decyzja |
+
 ## 4. Blokady
 
 ### 4.1 Zamknięta Beta: w produkcie (wykonane w fazie II, czeka na audyt)
@@ -277,6 +292,7 @@ Formy nie warto robić przed etapem 4. Dopóki dziennik jest niekompletny, wykre
 4. Dawne dane zdrowotne: przeniesienie za osobną zgodą czy plik dla zawodnika? Potrzebne dopiero przed etapem 8.
 5. Rozmowa z Czesławem w One: po zamknięciu prac nad bramą prywatności AI.
 6. Radio, GIF, gra, porównywarka, odczyt zrzutów i zdjęć: przenieść czy świadomie pożegnać?
+7. Zakresy zdrowotne dla trenera (`odczucia`, `zywienie`, a zaraz sen, HRV, ból): mają być warunkiem w Genesis czy zniknąć z ekranu zgód? **Rekomendacja: warunek w Genesis, jedna zasada dla wszystkich kategorii.** Potrzebne przed rozszerzeniem zgód (3.11, `convergence/ODBIOR-PRYWATNOSC.md` F1).
 
 ## 8. Czego nie zweryfikowano
 
