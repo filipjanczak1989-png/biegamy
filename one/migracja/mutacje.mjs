@@ -85,6 +85,8 @@ const lista=[
   ['licznik.mjs',"a.testowa!==true&&","",L],
   ['licznik.mjs',"if(trwa.length!==1)","if(!trwa.length)",L],
   ['licznik.mjs',"zmiany.filter(z=>z.zgodne),{teraz,paczka}","zmiany,{teraz,paczka}",L],
+  ['polecenie.mjs',"podobne.length||reka.ile?''","podobne.length?''",C],
+  ['polecenie.mjs',"return tekst+spacery+'\\nNie ma czego","return tekst+'\\nNie ma czego",C],
   // Rower, siła i reszta: do dziennika, raz, bez nadpisywania zmian z One i bez zgadywania powtórzeń.
   ['przeklad.mjs',"!isRunType(l.training_type)?inna?'aktywnosc':'nie-bieg':","!isRunType(l.training_type)?'nie-bieg':",Z],
   ['przeklad.mjs',"klucz:zNumerem?l.external_id:'stara/'+l.id,rodzaj:inna","klucz:'stara/'+l.id,rodzaj:inna",O],

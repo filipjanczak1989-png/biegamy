@@ -27,8 +27,13 @@ export function licznik({paczka,katalog,org='biegamy',akcja=null,godziny=null,ze
     // Pytanie powstaje przy wczytaniu. Czego zawodnik jeszcze nie widzi, na to nie odpowie.
     const zadane=new Set(czytaj('klub',"SELECT 1 FROM sqlite_master WHERE type='table' AND name='dawne_pytania'").length?czytaj('klub',"SELECT konto,zapisy FROM dawne_pytania WHERE org=? AND stan='czeka'",org).flatMap(r=>JSON.parse(r.zapisy).flatMap(z=>z.klucze.map(k=>r.konto+' '+k))):[])
     const bezPytania=new Set(t.pytania.filter(p=>!zadane.has(p.konto+' '+p.one.klucz)||!zadane.has(p.konto+' '+p.stary.klucze[0])).map(p=>p.one.wiersz.id))
+    // Spacer wpisany w One z ręki zna tylko dzień, a czy stara aplikacja też go ma, wie sama osoba. Plik go nie dopisuje, ale nikt nie może myśleć,
+    // że licznik ma już wszystko.
+    const zReki=czytaj('klub',"SELECT 1 FROM sqlite_master WHERE type='table' AND name='aktywnosci'").length?czytaj('klub',`SELECT konto,rodzaj,dzien,metry FROM aktywnosci AS x WHERE org=? AND aktywna=1 AND zegarek IS NULL AND metry>0
+      AND wersja=(SELECT max(wersja) FROM aktywnosci WHERE org=x.org AND konto=x.konto AND id=x.id)`,org).filter(x=>osoby.has(x.konto)&&doAkcji(x.rodzaj)&&x.dzien>=String(a.start)&&x.dzien<=ostatni):[]
     const w={akcja:a.slug,nazwa:a.nazwa,koniec:a.koniec??null,licznikKm:Number(paczka.wyliczenia.akcje.find(x=>x.akcja===a.id)?.km??0),dopisane:nowe.length,osoby:new Set(nowe.map(x=>x.athlete_id)).size,
       dopisaneKm:suma(nowe),wylaczone:zmiany.filter(z=>z.znacznik).length,wlaczone:zmiany.filter(z=>z.znacznik===null).length,poprawione:zmiany.filter(z=>z.zgodne&&z.znacznik===undefined).length,juzLiczone:t.polaczone,czekaKm:suma(niepewne),czekaOsob:new Set(niepewne.map(x=>x.athlete_id)).size,bezPytania:niepewne.filter(x=>bezPytania.has(x.id)).length,
+      spaceryZReki:{ile:zReki.length,osob:new Set(zReki.map(x=>x.konto)).size,km:zReki.reduce((n,x)=>n+Math.round(x.metry/10),0)/100},
       doDecyzji:{podobne:niepewne.map(x=>x.id),zmienioneWObuMiejscach:zmiany.filter(z=>!z.zgodne).map(z=>z.id),innaSuma:t.innaSuma.filter(stary),ukryteWOne:t.ukryte.filter(stary),
         zakonczonaAkcja:[...wAkcji,...wOkresie].filter(x=>zamkniete(x.logged_at??x.kiedy).length).map(x=>x.id)}}
     // Ostatnie zdanie pliku pokazuje licznik po dopisaniu, policzony funkcją starej bazy.

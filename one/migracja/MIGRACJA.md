@@ -55,7 +55,7 @@ Heritage dostaje zawody i akcje przez porty `starty` i `akcje`, które już mia�
 
 ## Zadania
 
-- **Klaudiusz:** spacer wpisany ręką w One nie wchodzi do licznika trwającej akcji, choć stara aplikacja liczy marsze. Biegi i marsze z zegarka wchodzą. Do zrobienia przed pierwszą akcją, która trafi na okres przejścia.
+- **Klaudiusz:** spacer wpisany ręką w One nie wchodzi do pliku licznika, choć stara aplikacja liczy marsze. Biegi i marsze z zegarka wchodzą. Polecenie `licznik` podaje, ile takich spacerów jest, a tester wpisuje je w starej aplikacji. Przed przełączeniem wszystkich w czasie trwającej akcji plik musi dopisywać je sam, z tym samym pytaniem o powtórzenia, co przy biegach.
 - **Lokalna Astra:** strona powitalna dla kogoś bez konta.
 - **Astra Cloud:** odbiór RC3 na dokładnym SHA.
 

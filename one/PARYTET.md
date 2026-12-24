@@ -407,7 +407,7 @@ Każdy zaczyna od głowy `codex/biegamy-rc3-zlozenie`, pracuje na własnej gał�
 1. Pełny przebieg wszystkich zestawów mutacji na opublikowanym SHA. Usterka, która przeżyje, dostaje próbę.
 2. Przyjmowanie dostaw i jedna bramka na dokładnym SHA każdego złożenia.
 3. Po zgodach Filipa: projekt testowy Supabase, serwer testowy, odbiór z prawdziwym logowaniem.
-4. Marsz wpisany w One z ręki w liczniku trwającej akcji (`migracja/MIGRACJA.md`).
+4. Spacer wpisany w One z ręki w pliku licznika akcji. W Becie polecenie podaje, ile ich jest, a tester wpisuje je w starej aplikacji (`migracja/MIGRACJA.md`).
 
 ### Filip: decyzje, od najpilniejszej
 

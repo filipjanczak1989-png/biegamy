@@ -67,10 +67,11 @@ Brakować może tylko tego, co zna samo One, na przykład biegu z pliku GPX. Co 
 biegamy-one przejscie beta licznik
 ```
 
-Polecenie zapisuje plik SQL i nic nie wykonuje. Plik uruchamiasz sam w edytorze SQL, drugi raz nie dopisze nic. Polecenie mówi trzy rzeczy:
+Polecenie zapisuje plik SQL i nic nie wykonuje. Plik uruchamiasz sam w edytorze SQL, drugi raz nie dopisze nic. Polecenie mówi cztery rzeczy:
 
 - **ile dopisze** i ile wyłączy, bo stara aplikacja dostała ten sam bieg z zegarka później,
 - **ile czeka.** Bieg podobny do wpisu ze starej aplikacji może być tym samym treningiem albo drugim tego dnia. Wie to tylko zawodnik. Pytanie dostaje przy `przejscie beta wczytaj`, a do odpowiedzi trening liczy się raz,
+- **ile jest spacerów wpisanych w One z ręki.** Plik ich nie dopisuje, bo tylko ta osoba wie, czy stara aplikacja już je ma. Do akcji wpisuje je tam sama, a tester czyta o tym przed wejściem,
 - **co widzi podwójnie w starej bazie.** To Twoja decyzja, plik tego nie rusza.
 
 Gdy na końcu pliku jest mniej wierszy, niż miało być, ktoś w tym czasie dopisał trening. Uruchom `licznik` jeszcze raz.
