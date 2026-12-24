@@ -80,6 +80,14 @@ export function wpisanyPrzedKoncem(wpis, akt) {
 
 const zZegarka = (k) => String(k.source || '') === 'intervals' || String(k.external_source || '') === 'intervals';
 
+/* K2-A (24.12.2026, audyt Astry): wieczorny bieg z zegarka doszedł przed porannym i stał obok porannego wpisu jako „stara para”, więc poranny bieg
+   nie trafiał już do swojego wpisu i dzień miał 15 km zamiast 10. Ten sam dowód co wyżej: wpis starszy niż koniec biegu, który zegarek dodał osobno,
+   nie jest jego parą. Do 1.12.2026 18:00 UTC import zapisywał start z przesuniętą strefą (blizna-444, zimą o godzinę), więc starszym wierszom nie ufamy. */
+const STREFA_POPRAWIONA = Date.UTC(2026, 11, 1, 18);
+const innyBieg = (z, wpis) => String(z.source || '') === 'intervals'
+  && (chwilaMs(z.created_at) >= STREFA_POPRAWIONA || chwilaMs(z.logged_at) >= STREFA_POPRAWIONA + 3600e3)
+  && wpisanyPrzedKoncem(wpis, { start: z.logged_at, duration: z.duration });
+
 /* 07.10.2026: lista biegowa NIE jest już kopią — idzie z reguly-treningow.mjs (jedyna kopia
    po stronie Deno, porównywana z sb.js przez tools/bramka-reguly.js). Do tego dnia była tu
    TRZECIA kopia, a komentarz twierdził „pilnuje jej tools/sprawdz-run-types.py" — nieprawda:
@@ -124,7 +132,7 @@ export function rozstrzygnijKolizje(akt, kandydaci) {
   const k = podobne[0];
   /* Stara para: tego dnia jest już wiersz z zegarka zgodny z tym wpisem. Nowa aktywność nie jest wtedy jego
      brakującą połową; wpisu nie ruszamy (decyzja Filipa 8.12: istniejących par nie dotykamy). */
-  if (lista.some((z) => zZegarka(z) && z !== k && tenSamRodzaj(z) && czasZgodny(z.duration, k.duration))) {
+  if (lista.some((z) => zZegarka(z) && z !== k && tenSamRodzaj(z) && czasZgodny(z.duration, k.duration) && !innyBieg(z, k))) {
     return { akcja: 'wstaw', powod: 'wpis_ma_juz_pare' };
   }
   if (czasS(k.duration) == null) return { akcja: 'wstaw', powod: 'brak_czasu_wpisu' };
