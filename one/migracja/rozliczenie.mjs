@@ -198,7 +198,7 @@ export function rozlicz({paczka,katalog,org='biegamy',fala=null}){
     const kalendarz=grupy(czytaj('klub',`SELECT b.konto,b.trener,b.id,b.wersja,b.data,b.typ,b.metry,b.decyzja,o.plan FROM plan_biegow b
       LEFT JOIN odcinki_biegu o ON (o.org,o.konto,o.trener,o.wersja)=(b.org,b.konto,b.trener,b.wersja) WHERE b.org=? ORDER BY b.wersja`,org).map(({plan,...r})=>{
       const x=plan===null?{}:JSON.parse(plan),{opis='',minuty,odcinki}=Array.isArray(x)?{odcinki:x}:x
-      return {...r,opis,minuty,sekundy:odcinki?suma(odcinki,o=>(o.sekundy??0)*o.powtorzenia):null}
+      return {...r,opis,minuty,sekundy:odcinki?suma(odcinki,o=>(o.sekundy??0)*o.powtorzenia+(o.truchtSek??o.postojSek??0)*(o.powtorzenia-1)):null}
     }),r=>r.konto+'\n'+r.trener+'\n'+r.id)
     const p0=liczby.plany={wPaczce:0,wKalendarzu:0,czeka:0,tylkoHistoria:0,bezMiary:0,zmienioneWOne:0,skasowane:0},planWierszy=new Map(),plany=[]
     for(const t of d.trainings){

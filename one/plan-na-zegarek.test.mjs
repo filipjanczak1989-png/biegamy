@@ -1,0 +1,188 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {DatabaseSync} from 'node:sqlite'
+import {swiat} from './convergence/swiat-zegarka.mjs'
+import {UJAWNIENIE} from './convergence/intervals.mjs'
+import {UJAWNIENIE_PLANU,naZegarek} from './convergence/plan-zegarka.mjs'
+
+// Plan na zegarek: bieg z kalendarza One w kalendarzu intervals.icu tej osoby. Próbny intervals.icu na tym komputerze,
+// więc próby mówią, co i kiedy wysyłamy, a nie jak wygląda to na tarczy prawdziwego zegarka.
+const D=86400000,MIN=60000,H=60*MIN,PLAN=UJAWNIENIE_PLANU.wersja
+const odc=(rodzaj,o)=>({rodzaj,powtorzenia:1,przerwa:0,tempo:null,...o})
+
+test('zapis kroków: te same kilometry co w planie, składnia sprawdzona na zegarku, a słowa trenera nie udają kroków',()=>{
+  const kroki=(odcinki,o={})=>naZegarek({data:'2027-01-12',typ:'Interwały',metry:null,odcinki,...o}).description.split('\n')
+  assert.deepEqual(naZegarek({data:'2027-01-12',typ:'Długi bieg',metry:21098}),{category:'WORKOUT',type:'Run',target:'PACE',start_date_local:'2027-01-12T00:00:00',name:'Długi bieg · BiegaMy',description:'- Bieg 21.098km'})
+  assert.deepEqual(kroki([odc('Rozgrzewka',{metry:2000,strefa:2}),odc('Interwał',{metry:800,powtorzenia:5,przerwa:400,tempo:225,tempoDo:230}),odc('Schłodzenie',{sekundy:600})]),
+    ['- Rozgrzewka 2km Z2 HR','','4x','- Interwał 800mtr 3:45-3:50/km Pace','- Trucht 400mtr','','- Interwał 800mtr 3:45-3:50/km Pace','- Schłodzenie 10m'],'pięć odcinków i cztery przerwy, tak jak liczy to One')
+  assert.deepEqual(kroki([odc('Interwał',{sekundy:90,powtorzenia:2,truchtSek:45})]),['- Interwał 1m30s','- Trucht 45s','- Interwał 1m30s'])
+  assert.deepEqual(kroki([odc('Podbieg',{metry:200,powtorzenia:3,postojSek:125,tempo:240})]),['2x','- Podbieg 200mtr 4:00/km Pace','- Przerwa 2m05s','','- Podbieg 200mtr 4:00/km Pace'])
+  assert.deepEqual(kroki([odc('Bieg',{metry:1500,powtorzenia:3})]),['3x','- Bieg 1.5km'])
+  const {description}=naZegarek({data:'2027-01-12',typ:'Interwały',metry:8000,opis:'- 2 km spokojnie\n6x 1 km, 3 x 200 m\n– luźno na koniec\nTempo: 4:50 · Tętno: 160-168'})
+  assert.equal(description,'• 2 km spokojnie\n6 × 1 km, 3 × 200 m\n• luźno na koniec\nTempo: 4:50 · Tętno: 160-168\n\n- Bieg 8km')
+  assert.equal(description.split('\n').filter(w=>/^\s*-|\d+x/.test(w)).length,1,'krok jest jeden: nasz')
+  for(const w of [{typ:'Trening siłowy',metry:null,minuty:40},{typ:'Rower',metry:null,minuty:90},{typ:'Dzień wolny',metry:null,minuty:null},{typ:'Regeneracja',metry:null,minuty:30}])assert.equal(naZegarek({data:'2027-01-12',...w}),null,w.typ)
+})
+
+async function scena(t){
+  const x=await swiat(t),{s,icu}=x
+  await x.zgoda()
+  x.icu.osoba('i7')
+  x.dz=n=>new Date(Date.now()+x.czas.skok+n*D).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
+  x.plan=async()=>{const tom=await x.wejdz('tom','trener');return s.ok('czytajBiegi',{cel:'ola'},tom).catch(()=>null)}
+  x.wersja=0
+  x.zlec=async(data,typ,metry,o={})=>{const w=await s.ok('zlecBieg',{cel:'ola',data,id:null,metry,typ,wersja:x.wersja,...o},await x.wejdz('tom','trener'));x.wersja=w.wersja;return w.id}
+  x.decyzja=async(id,decyzja)=>{x.wersja=(await s.ok('decyzjaBiegu',{cel:'ola',id,decyzja,wersja:x.wersja},await x.wejdz('tom','trener'))).wersja}
+  // Wysyłanie prowadzi serwer: minutę po zmianie i w turze gospodarza.
+  x.tura=async(ile=2*MIN)=>{x.czas.skok+=ile;await s.zegarek().tura();await s.zegarek().gotowe()}
+  x.wlacz=async(sesja,atleta='i7',zakres='ACTIVITY:READ,CALENDAR:WRITE')=>{
+    const {adres}=await x.zeg(sesja,{typ:'planWlacz',ujawnienie:PLAN}),q=new URL(adres).searchParams
+    const w=await x.zeg(sesja,{typ:'powrot',kod:icu.wydaj(atleta,zakres),stan:q.get('state')})
+    await s.zegarek().gotowe()
+    return {...w,scope:q.get('scope')}
+  }
+  x.kalendarz=(atleta='i7')=>icu.kalendarz(atleta).map(e=>[e.start_date_local.slice(0,10),e.name.replace(' · BiegaMy',''),e.description.split('\n').at(-1)])
+  x.zdarzen=()=>icu.dziennik.filter(q=>q.sciezka.includes('/events')).length
+  return x
+}
+
+test('włączenie: osobna zgoda i osobny zakres, potem biegi na 14 dni idą za planem trenera i własnym',async t=>{
+  const x=await scena(t),{s,dz}=x,ola=await x.wejdz('ola')
+  assert.equal(await x.kod(ola,{typ:'planWlacz',ujawnienie:PLAN}),409,'najpierw zegarek')
+  await x.polacz(ola,'i7')
+  const dlugi=await x.zlec(dz(3),'Długi bieg',18000,{opis:'Ostatnie 2 km szybciej'}),interwaly=await x.zlec(dz(1),'Interwały',4000,{odcinki:[odc('Interwał',{metry:800,powtorzenia:5,przerwa:0})]})
+  await x.zlec(dz(2),'Trening siłowy',null,{minuty:40});await x.zlec(dz(4),'Dzień wolny',null,{minuty:null});await x.zlec(dz(13),'Spokojny bieg',7000);await x.zlec(dz(14),'Spokojny bieg',9000);await x.zlec(dz(-1),'Spokojny bieg',5000)
+  await x.tura()
+  assert.deepEqual([x.zdarzen(),(await x.zeg(ola,{typ:'stan'})).plan.wlaczony],[0,false],'bez zgody nic nie wychodzi z One')
+  assert.equal(await x.kod(ola,{typ:'planWlacz',ujawnienie:'starsza'}),409)
+  // Bez zaznaczonego kalendarza i z innego konta nic się nie zmienia, a zegarek dalej działa.
+  for(const [atleta,zakres,kod] of [['i7','ACTIVITY:READ',403],['i8','ACTIVITY:READ,CALENDAR:WRITE',409]]){
+    const {adres}=await x.zeg(ola,{typ:'planWlacz',ujawnienie:PLAN})
+    assert.equal(await x.kod(ola,{typ:'powrot',kod:x.icu.wydaj(atleta,zakres),stan:new URL(adres).searchParams.get('state')}),kod)
+  }
+  assert.equal((await x.pobierz(ola)).polaczenie.stan,'czynne')
+  assert.deepEqual(await x.wlacz(ola),{planWlaczony:true,scope:'ACTIVITY:READ,CALENDAR:WRITE'})
+  assert.deepEqual(x.kalendarz(),[[dz(1),'Interwały','- Interwał 800mtr'],[dz(3),'Długi bieg','- Bieg 18km'],[dz(13),'Spokojny bieg','- Bieg 7km']],'same biegi, od dziś na 14 dni')
+  assert.match(x.icu.kalendarz('i7')[1].description,/^Ostatnie 2 km szybciej\n\n- /)
+  let {plan}=await x.zeg(ola,{typ:'stan'})
+  assert.deepEqual([plan.wlaczony,plan.ile,plan.do,plan.blad],[true,3,dz(13),null])
+  const spokoj=x.zdarzen()
+  await x.tura();await x.tura(H)
+  assert.equal(x.zdarzen(),spokoj,'bez zmian w planie nie ma ani jednego zapytania')
+
+  // Zmiana trenera, przesunięcie przez zawodniczkę, własny bieg i odwołanie. Seria zmian to jedno wysłanie.
+  await x.zlec(dz(3),'Długi bieg',16000,{id:dlugi})
+  await x.tura(-x.czas.skok)
+  assert.equal(x.zdarzen(),spokoj,'minuta spokoju, bo trener może jeszcze poprawiać')
+  x.wersja=(await s.ok('przesunTrening',{id:interwaly,wersja:x.wersja,data:dz(5)},ola)).wersja
+  await s.ok('wlasnyTrening',{id:null,wersja:0,data:dz(6),typ:'Spokojny bieg',metry:6000},ola)
+  const byly=x.icu.kalendarz('i7').map(e=>e.id)
+  await x.tura()
+  assert.deepEqual(x.kalendarz(),[[dz(3),'Długi bieg','- Bieg 16km'],[dz(5),'Interwały','- Interwał 800mtr'],[dz(6),'Spokojny bieg','- Bieg 6km'],[dz(13),'Spokojny bieg','- Bieg 7km']])
+  assert.equal(x.zdarzen(),spokoj+1)
+  assert.ok(byly.every(id=>x.icu.kalendarz('i7').some(e=>e.id===id)),'zmieniony trening to ten sam wpis, a nie drugi')
+  await x.decyzja(dlugi,'odwołano')
+  await x.tura()
+  assert.deepEqual(x.kalendarz().map(w=>w[0]),[dz(5),dz(6),dz(13)])
+  // Następnego dnia dochodzi trening z nowego, czternastego dnia, a restart niczego nie powtarza.
+  await x.restart()
+  await x.tura(D)
+  assert.deepEqual(x.kalendarz().map(w=>[w[0],w[2]]),[[dz(4),'- Interwał 800mtr'],[dz(5),'- Bieg 6km'],[dz(12),'- Bieg 7km'],[dz(13),'- Bieg 9km']])
+  // Własny wpis osoby i trening z innej aplikacji zostają nietknięte także po wyłączeniu.
+  const wlasnyWpis=x.icu.zaplanuj('i7',{start_date_local:dz(2)+'T00:00:00',name:'Basen',description:'Moje'}),ola2=await x.wejdz('ola')
+  assert.deepEqual(await x.zeg(ola2,{typ:'planWylacz'}),{planWlaczony:false,usuniete:true})
+  assert.deepEqual(x.icu.kalendarz('i7').map(e=>e.id),[wlasnyWpis])
+  assert.equal((await x.pobierz(ola2)).polaczenie.stan,'czynne','wyłączenie planu nie rozłącza zegarka')
+  // Prawo do kalendarza już jest, więc ponowne włączenie nie prowadzi przez intervals.icu.
+  assert.equal(await x.kod(ola2,{typ:'planWlacz',ujawnienie:'starsza'}),409)
+  assert.deepEqual(await x.zeg(ola2,{typ:'planWlacz',ujawnienie:PLAN}),{planWlaczony:true})
+  await s.zegarek().gotowe()
+  assert.equal(x.kalendarz().length,5)
+  assert.equal(await x.kod(await x.wejdz('tom','trener'),{typ:'planWlacz',ujawnienie:PLAN}),403,'włącza tylko zawodnik, na swoim koncie')
+})
+
+test('koniec współpracy, rozłączenie i usunięcie konta: przyszłe treningi znikają z zegarka, zanim odwołamy dostęp',async t=>{
+  for(const droga of ['rozstanie','rozłączenie','usunięcie']){
+    const x=await scena(t),{s,dz}=x,ola=await x.wejdz('ola')
+    await x.polacz(ola,'i7')
+    await x.zlec(dz(2),'Spokojny bieg',8000)
+    await s.ok('wlasnyTrening',{id:null,wersja:0,data:dz(3),typ:'Spokojny bieg',metry:6000},ola)
+    await x.wlacz(ola)
+    const swoj=x.icu.zaplanuj('i7',{start_date_local:dz(4)+'T00:00:00',name:'Moje',description:''})
+    assert.equal(x.kalendarz().length,3)
+    if(droga==='rozstanie'){
+      await s.cmd(x.zetony.ola,'studio','zawodnik',{typ:'rozlacz',zawodnik:'ola',trener:'tom',klucz:'roz'})
+      await x.tura(H+MIN)
+      assert.deepEqual(x.kalendarz().map(w=>w[0]),[dz(3),dz(4)],'plan byłego trenera schodzi z zegarka, własny zostaje')
+      continue
+    }
+    // Pierwsza próba trafia na awarię. Dostępu nie odwołujemy, dopóki kalendarz nie jest czysty.
+    x.icu.awaria({kod:503})
+    if(droga==='rozłączenie')assert.deepEqual(await x.zeg(ola,{typ:'odlacz'}),{odlaczone:true,odwolane:false})
+    else await s.toz(x.zetony.ola,{typ:'usunKonto',konto:'ola',dostawca:'test',dowod:s.dowod('sub-ola'),potwierdzenie:'USUŃ KONTO',klucz:'us'})
+    await s.zegarek().tura()
+    const odwolania=x.baza(db=>db.prepare('SELECT * FROM intervals_odwolania').all())
+    assert.equal(odwolania.length,1)
+    assert.ok(!JSON.stringify(odwolania).includes('ola')&&JSON.parse(odwolania[0].plan).every(n=>/^one-[0-9a-f]{32}$/.test(n)),'same numery, bez osoby i bez treści')
+    await x.tura(H+MIN)
+    assert.deepEqual(x.icu.kalendarz('i7').map(e=>e.id),[swoj])
+    assert.equal(x.icu.zetony.size,0,'dostęp odwołany na końcu')
+    assert.equal(x.baza(db=>db.prepare('SELECT count(*) n FROM intervals_plan').get().n+db.prepare('SELECT count(*) n FROM intervals_odwolania').get().n),0)
+  }
+})
+
+test('awarie: nic nie ginie i nic się nie dubluje, a odmowa zapisu wyłącza wysyłanie z wyjaśnieniem',async t=>{
+  const x=await scena(t),{s,dz}=x,ola=await x.wejdz('ola')
+  await x.polacz(ola,'i7')
+  await x.zlec(dz(2),'Spokojny bieg',8000)
+  await x.wlacz(ola)
+  for(const [awaria,czekaj] of [[{kod:500},16*MIN],[{kod:200,tresc:{}},16*MIN],['cisza',16*MIN],[{kod:401},H+MIN],[{kod:429,naglowki:{'retry-after':'1800'}},31*MIN]]){
+    x.icu.awaria(awaria)
+    await x.zlec(dz(3),'Spokojny bieg',9000+Math.round(Math.random()*1000))
+    await x.tura()
+    const {plan}=await x.zeg(ola,{typ:'stan'})
+    assert.ok(plan.blad&&plan.wlaczony,JSON.stringify(awaria))
+    const ile=x.zdarzen()
+    await x.tura(MIN)
+    assert.equal(x.zdarzen(),ile,'po awarii nie pytamy od razu')
+    await x.tura(czekaj)
+    assert.equal((await x.zeg(ola,{typ:'stan'})).plan.blad,null)
+  }
+  const biegi=x.kalendarz()
+  assert.deepEqual([biegi.length,new Set(biegi.map(w=>w[2])).size],[6,6],'każdy raz, choć odpowiedzi ginęły w drodze')
+  x.icu.awaria({kod:403})
+  await x.zlec(dz(4),'Spokojny bieg',5000)
+  await x.tura()
+  const {plan,polaczenie}=await x.zeg(ola,{typ:'stan'})
+  assert.deepEqual([plan.wlaczony,polaczenie.stan],[false,'czynne'])
+  assert.match(plan.blad,/Włącz wysyłanie planu ponownie/)
+})
+
+test('trening wysłany dawniej z BiegaMy.run nie zostaje na zegarku obok tego z One',async t=>{
+  const x=await scena(t),{s,dz}=x,ola=await x.wejdz('ola')
+  await x.polacz(ola,'i7')
+  await x.zlec(dz(2),'Spokojny bieg',8000)
+  const nr=n=>'00000000-0000-4000-8000-'+String(n).padStart(12,'0')
+  await s.stop()
+  const db=new DatabaseSync(s.pliki.klub)
+  // Trzy dawne treningi z przejścia: przeniesiony, odwołany potem w One i taki, którego kalendarz One nie pokazuje.
+  for(const [n,stan] of [[1,'kalendarz/1'],[2,'kalendarz/2'],[3,'historia']])db.prepare("INSERT INTO dawne(org,konto,rodzaj,id,dzien,inny,stan,odcisk,dane) VALUES('studio','ola','plan',?,?,NULL,?,'x','{}')").run(nr(n),dz(2),stan)
+  db.close()
+  await s.start()
+  x.zetony.ola=await s.zetonDla('sub-ola')
+  for(const n of [1,2])x.icu.zaplanuj('i7',{external_id:nr(n),oauth_client_id:'biegamy-run',start_date_local:dz(n)+'T00:00:00',name:'Spokojny · BiegaMy',description:'- Bieg 8km'})
+  const obcy=x.icu.zaplanuj('i7',{external_id:nr(9),oauth_client_id:'inna',start_date_local:dz(2)+'T00:00:00',name:'Inny',description:'x'})
+  await x.wlacz(await x.wejdz('ola'))
+  assert.deepEqual(x.icu.kalendarz('i7').map(e=>[e.oauth_client_id,e.external_id===nr(9)]),[['inna',true],[x.icu.klient,false]],'każdy bieg jest na zegarku raz')
+  assert.ok(x.icu.kalendarz('i7').some(e=>e.id===obcy))
+})
+
+test('kopia danych mówi, co wysłaliśmy i na jakiej zgodzie',async t=>{
+  const x=await scena(t),{dz}=x,ola=await x.wejdz('ola')
+  await x.polacz(ola,'i7')
+  await x.zlec(dz(2),'Spokojny bieg',8000)
+  await x.wlacz(ola)
+  const kopia=JSON.stringify(await x.s.toz(x.zetony.ola,{typ:'kopiaDanych',konto:'ola',dostawca:'test',dowod:x.s.dowod('sub-ola')}))
+  assert.ok(kopia.includes(PLAN)&&kopia.includes('Biegi z planu wysłane do intervals.icu'))
+  assert.notEqual(PLAN,UJAWNIENIE.wersja)
+})

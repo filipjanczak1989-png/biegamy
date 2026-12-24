@@ -1,8 +1,9 @@
+import {rozpisz} from '../odcinki.mjs'
 import {RODZAJE_BIEGU} from '../terminy.mjs'
 import {AKTYWNOSCI,zZegarka} from '../rodzaje.mjs'
 
-// Jednostka planu ze starej aplikacji w języku kalendarza One. Słów i liczb trenera nie poprawiamy. Tempo, tętno, czas przy dystansie i rozpiska
-// na kroki nie mają w One własnych pól albo znaczą tam co innego, więc stoją w opisie tak, jak były. Czego kalendarz nie umie pokazać, nie zgadujemy.
+// Jednostka planu ze starej aplikacji w języku kalendarza One. Słów i liczb trenera nie poprawiamy. Tempo, tętno i czas przy dystansie nie mają
+// w One własnych pól, więc stoją w opisie tak, jak były. Czego kalendarz nie umie pokazać, nie zgadujemy.
 const BIEG=new Map([...RODZAJE_BIEGU.map(n=>[n.toLowerCase(),n]),['spokojny','Spokojny bieg'],['bieg spokojny','Spokojny bieg'],['regeneracja','Spokojny bieg'],['wybieganie','Długi bieg'],['długi','Długi bieg'],
   ['tempo','Bieg ciągły'],['interwaly','Interwały'],['start','Trening mieszany'],['wyścig','Trening mieszany']])
 const INNE=new Map([...Object.keys(AKTYWNOSCI).map(n=>[n.toLowerCase(),n]),...['Siłownia','Joga','Zastępczy'].map(n=>[n.toLowerCase(),zZegarka(n)]),['wzmacniający','Trening siłowy'],['mobilność','Mobilność'],
@@ -38,6 +39,33 @@ export function rozpiska(kroki){
   return czesci.includes(null)?null:czesci.join(' / ')
 }
 
+// Te same kroki jako odcinki One, ale tylko wtedy, gdy ich suma to dokładnie zadany dystans albo czas. Przerwa po ostatnim powtórzeniu jest w One
+// osobnym odcinkiem. Gdy bez niej zgadza się dystans od trenera, to on jej nie liczył. W każdym innym razie kroki zostają słowami.
+const ZWYKLE=new Set(Object.values(CO).map(n=>n.toLowerCase()))
+const miara=({type,m,s})=>type==='distance'&&calkowita(m)?{metry:m}:type==='time'&&calkowita(s)?{sekundy:s}:null
+function odcinek(rodzaj,k,powtorzenia=1){
+  const d=miara(k.duration??{}),t=k.target??{}
+  if(!d||!['none','pace','hr_zone'].includes(t.type))return null
+  return {rodzaj,...d,powtorzenia,przerwa:0,tempo:t.type==='pace'?t.min_s_per_km:null,...(t.type==='pace'&&t.max_s_per_km>t.min_s_per_km?{tempoDo:t.max_s_per_km}:{}),...(t.type==='hr_zone'?{strefa:t.zone}:{})}
+}
+export function odcinkiZKrokow(kroki,{metry,sekundy}){
+  if(!rozpiska(kroki))return null
+  const uloz=zOstatnia=>kroki.flatMap(k=>{
+    if(k.kind!=='repeat')return [k.kind==='rest'?null:odcinek({warmup:'Rozgrzewka',cooldown:'Schłodzenie'}[k.kind]??'Bieg',k)]
+    const [praca,pauza,...wiecej]=k.steps,p=pauza&&miara(pauza.duration??{})
+    if(wiecej.length||praca.kind!=='run'||pauza&&(!['recovery','rest'].includes(pauza.kind)||pauza.target.type!=='none'||!p||pauza.kind==='rest'&&!p.sekundy))return [null]
+    const seria=odcinek(k.count>1?'Interwał':'Bieg',praca,k.count)
+    if(seria&&p&&k.count>1)Object.assign(seria,p.metry?{przerwa:p.metry}:pauza.kind==='rest'?{postojSek:p.sekundy}:{truchtSek:p.sekundy})
+    return [seria,...(p&&zOstatnia&&pauza.kind==='recovery'?[odcinek('Bieg',pauza)]:[])]
+  })
+  for(const zOstatnia of [true,false])try{
+    const lista=uloz(zOstatnia),suma=rozpisz(lista)
+    if(metry?suma.metry===metry:suma.metry===null&&suma.sekundy===sekundy)return lista
+  }catch{}
+  return null
+}
+const nazwyMowiaWiecej=kroki=>kroki.flatMap(k=>k.steps??[k]).some(k=>{const n=krotki(k.note).toLowerCase().replace(/\d+([.,]\d+)?\s*(km|m|min|s|sek)?\b/g,'').trim();return n&&!ZWYKLE.has(n)})
+
 // Liczby zostają w całości, skracamy tylko słowa. Reszta słów jest w historii osoby.
 function zloz(slowa,liczby){
   const tresc=slowa.filter(Boolean).join('\n'),ogon=liczby.filter(Boolean).join(' · '),calosc=[tresc,ogon].filter(Boolean).join('\n')
@@ -54,9 +82,10 @@ export function jednostkaPlanu(t,{wlasna=false}={}){
   const bieg=n==='regeneracja'&&!metry?undefined:BIEG.get(n),inna=bieg?undefined:n==='regeneracja'?'Regeneracja':INNE.get(n),wolny=inna==='Dzień wolny'
   if(!bieg&&!inna)return {powod:'nieznana-nazwa'}
   if(!wolny&&!minuty&&!(bieg&&metry))return {powod:'bez-miary'}
-  const {opis,skrocony}=zloz([bieg&&Z_NAZWA.includes(n)&&nazwa,czysty(t.description),rozpiska(t.steps)],
+  const odcinki=bieg?odcinkiZKrokow(t.steps,{metry,sekundy:minuty&&minuty*60}):null
+  const {opis,skrocony}=zloz([bieg&&Z_NAZWA.includes(n)&&nazwa,czysty(t.description),(!odcinki||nazwyMowiaWiecej(t.steps))&&rozpiska(t.steps)],
     [bieg&&metry&&minuty&&'Czas: '+minuty+' min',!bieg&&metry&&'Dystans: '+(metry/1000).toLocaleString('pl-PL',{maximumFractionDigits:3})+' km',
       krotki(t.pace)&&'Tempo: '+krotki(t.pace),krotki(t.heart_rate)&&'Tętno: '+krotki(t.heart_rate)])
   return {...(skrocony?{skrocony}:{}),jednostka:{typ:bieg??(wlasna&&inna==='Mobilność'?'Joga i mobilność':inna),metry:bieg?metry:null,
-    ...(bieg?metry?{}:{odcinki:[{rodzaj:'Bieg',sekundy:minuty*60,powtorzenia:1,przerwa:0,tempo:null}]}:{minuty:wolny?null:minuty}),...(opis?{opis}:{})}}
+    ...(!bieg?{minuty:wolny?null:minuty}:odcinki?{odcinki}:metry?{}:{odcinki:[{rodzaj:'Bieg',sekundy:minuty*60,powtorzenia:1,przerwa:0,tempo:null}]}),...(opis?{opis}:{})}}
 }

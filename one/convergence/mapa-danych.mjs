@@ -80,8 +80,9 @@ export const MAPA={
     decyzje_fit:{kolumny:'org,konto,klucz,podpis,wynik',usun:'konto=:k',kopia:zwykla('Decyzje o importach','konto=:k',{pomin:['podpis'],json:['wynik']})},
     oceny_serii:{kolumny:'org,konto,seria,wersja,feel,comment,dla,czas',usun:'konto=:k',zostaje:{dla:PLAN},kopia:zwykla('Oceny serii','konto=:k',{pomin:['dla']})},
     // Token nie trafia do kopii danych. Przed usunięciem konta przechodzi do odwołań (odlozOdwolanie), już bez wskazania osoby.
-    intervals_polaczenia:{kolumny:'konto,org,atleta,zeton,stan,ujawnienie,od,ostatnio,nastepna,historia,odmowa,blad',usun:'konto=:k',
-      kopia:{etykieta:'Połączenie z zegarkiem (intervals.icu)',gdzie:'konto=:k',wiersz:r=>({konto_w_intervals:r.atleta,stan:r.stan,polaczono:r.od,ostatnie_pobranie:r.ostatnio,informacja_o_danych:r.ujawnienie})}},
+    intervals_polaczenia:{kolumny:'konto,org,atleta,zeton,stan,ujawnienie,od,ostatnio,nastepna,historia,odmowa,blad,zakres,plan,plan_od,plan_ostatnio,plan_nastepna,plan_odcisk,plan_przejecie,plan_blad',usun:'konto=:k',
+      kopia:{etykieta:'Połączenie z zegarkiem (intervals.icu)',gdzie:'konto=:k',wiersz:r=>({konto_w_intervals:r.atleta,stan:r.stan,polaczono:r.od,ostatnie_pobranie:r.ostatnio,informacja_o_danych:r.ujawnienie,...(r.plan?{plan_na_zegarek_od:r.plan_od,plan_ostatnio_wyslany:r.plan_ostatnio,informacja_o_planie:r.plan}:{})})}},
+    intervals_plan:{kolumny:'konto,numer,dzien,podpis,kiedy',usun:'konto=:k',kopia:zwykla('Biegi z planu wysłane do intervals.icu','konto=:k',{pomin:['podpis']})},
     intervals_aktywnosci:{kolumny:'org,konto,id,stan,podpis,dzien,dane,kolizje,brak',usun:'konto=:k',kopia:zwykla('Aktywności z zegarka','konto=:k',{pomin:['podpis'],json:['dane','kolizje']})},
     intervals_zgody:{kolumny:'stan,konto,org,ujawnienie,wygasa',usun:'konto=:k',technika:'Jednorazowy znak łączenia zegarka, ważny dziesięć minut'},
     // Rekord, w którym występuje druga osoba, znika razem z jej kontem.
@@ -101,7 +102,7 @@ export const MAPA={
       kopia:{etykieta:'Pytania o powtórzone treningi',gdzie:'konto=:k',wiersz:r=>{const licza=r.licza&&j(r.licza);return {dzien:r.dzien,stan:r.stan,zapisy:j(r.zapisy).map(({klucze,stoi,dawny,...z})=>({...z,...(licza?{osobny_trening:klucze.some(x=>licza.includes(x))}:{})}))}}}},
     dawne_rekordy:{kolumny:'org,tabela,klucz,konto,los,odcisk',usun:'konto=:k',technika:'Numery i skróty przeniesionych rekordów, bez treści'},
     dawne_wydarzenia:{kolumny:'org,rodzaj,id,dzien,dane',osobowe:false,powod:'Kalendarz zawodów i historia akcji, bez danych osób'},
-    intervals_odwolania:{kolumny:'nr,zeton,od,nastepna',osobowe:false,powod:'Zaszyfrowany token do odwołania w intervals.icu, bez wskazania osoby. Znika po odwołaniu, najpóźniej po 30 dniach'}
+    intervals_odwolania:{kolumny:'nr,zeton,od,nastepna,plan',osobowe:false,powod:'Zaszyfrowany token do odwołania w intervals.icu i numery treningów, które mają zniknąć z tamtego kalendarza. Bez treści i bez wskazania osoby. Znika po odwołaniu, najpóźniej po 30 dniach'}
   },
   // Klucze tych dwóch plików to numery profili z one_profile, a nie numery kont.
   proba:{

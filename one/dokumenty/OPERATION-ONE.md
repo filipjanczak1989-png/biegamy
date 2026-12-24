@@ -144,3 +144,15 @@ Stan „brak danych” oznacza brak powiązanego zapisu. Nie zamieniamy go na �
 - Generator nie zna historii ani zdrowia osoby. Dane z dziennika podpowiada dopiero po kliknięciu.
 - Osoba, która jest swoim trenerem, planuje w roli trenera, bo jej plan jest w kalendarzu trenera.
 - Dystanse generatora: 5 km, 10 km, półmaraton, maraton.
+
+## Plan na zegarek (Klaudiusz I)
+
+- `convergence/plan-zegarka.mjs` nie ma własnego planu. Co minutę porównuje kalendarz One z tym, co wysłał, i dosyła różnicę. Ekrany i polecenia planu nie muszą o nim wiedzieć: wystarczy, że zapis trafi do `plan_biegow`.
+- Czyta tę samą listę, którą widzi osoba: `terminy.czytaj` i `terminy.wlasne` w sesji zawodnika. Relacja, rola i zgody działają więc bez osobnych zasad.
+- Nowy rodzaj biegu albo nowe pole odcinka trzeba dodać w `naZegarek`, inaczej na zegarek pójdzie bez niego.
+
+| Obszar | Co zmieniono | Dla kogo |
+|---|---|---|
+| Wyjście danych | Nowe: biegi z planu z opisem trenera do intervals.icu, po osobnej zgodzie `intervals-plan-1`. Opis może zawierać wszystko, co trener napisze | Klaudiusz II, do odbioru prywatności |
+| Mapa danych | Nowa tabela `intervals_plan`, kolumny planu w `intervals_polaczenia` i `intervals_odwolania` | Klaudiusz II |
+| Dawny plan z przejścia | Kroki ze starej aplikacji wchodzą jako odcinki One, gdy ich suma to dokładnie dystans od trenera. Inaczej stoją słowami w opisie | Klaudiusz III |

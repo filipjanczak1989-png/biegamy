@@ -440,6 +440,6 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona}={}){
         return {zapisano:true,powtorzenie:!wynik.changes}
       }
     }
-    return {zegarek:zegarek&&(host=>zegarek({db,importy,...host})),dawne:host=>dawne({db,importy,aktywnosci,terminy:kalendarz,...host}),importy,wyniki,wykonaj,medale,koryguj,korekty,terminy:kalendarz,rozmowy:dziennikRozmow,plan:planOsoby,trener:{...szkice.polecenia,...grupaTrenera.polecenia,...analizy.polecenia,...samemu.polecenia,...dziennikJedzenia(db,{dzien:dzienJedzenia}).polecenia},aktywnosci,sesje:historiaSerii(db,wpis,medal),zamknij:()=>db.close()}
+    return {zegarek:zegarek&&(host=>zegarek({db,importy,terminy:kalendarz,...host})),dawne:host=>dawne({db,importy,aktywnosci,terminy:kalendarz,...host}),importy,wyniki,wykonaj,medale,koryguj,korekty,terminy:kalendarz,rozmowy:dziennikRozmow,plan:planOsoby,trener:{...szkice.polecenia,...grupaTrenera.polecenia,...analizy.polecenia,...samemu.polecenia,...dziennikJedzenia(db,{dzien:dzienJedzenia}).polecenia},aktywnosci,sesje:historiaSerii(db,wpis,medal),zamknij:()=>db.close()}
   }catch(e){db.close();throw e}
 }

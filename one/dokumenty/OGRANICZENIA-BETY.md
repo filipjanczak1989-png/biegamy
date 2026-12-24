@@ -8,7 +8,7 @@ BiegaMy One nie zastępuje jeszcze BiegaMy.run. Stara aplikacja działa obok i n
 - **Praca bez internetu.** Bez połączenia One się nie otworzy i niczego nie zapisze.
 - **Sen, tętno spoczynkowe i zmienność rytmu serca.** One ich jeszcze nie zapisuje. Włączymy to, gdy będzie gotowa osobna zgoda.
 - **Zgłaszanie bólu.** One nie ostrzega trenera o bólu. Gdy coś boli, powiedz o tym trenerowi.
-- **Plan na zegarek.** One nie wysyła treningów do zegarka.
+- **Plan na zegarek.** Na zegarek mogą trafiać biegi z planu, przez intervals.icu i po Twojej osobnej zgodzie. Siły, roweru i odpoczynku nie wysyłamy. Prawdziwy zegarek jeszcze tego nie sprawdził, więc przed startem w zawodach nie polegaj tylko na nim.
 - **Biegi z plików GPX i FIT.** Przycisk zapisu do dziennika pojawia się tylko tam, gdzie zapis jest włączony. Plik FIT możesz porównać z planem.
 - **Czasy z dawnych zawodów.** Dawne rekordy widać w „Forma i analiza”, ale do przewidywanych czasów trzeba je tam wpisać jeszcze raz.
 - **Zapisy na zawody i wyniki.** W „Starty” dodasz zawody, do których się przygotowujesz. One nie zapisuje Cię na bieg u organizatora i nie przyjmuje jeszcze wyników.

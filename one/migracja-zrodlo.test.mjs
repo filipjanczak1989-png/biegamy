@@ -6,7 +6,7 @@ import {jestPostgres,postgres} from './supabase-test/postgres.mjs'
 import {LOSY,TABELE,WIDOKI,WYCHODZACE,rozbieznosci} from './migracja/mapa-zrodla.mjs'
 import {czytajPaczke,eksport,odtworz,porownajPaczki,psql,rolaEksportu,sprawdzPaczke,sprawdzZrodlo} from './migracja/paczka.mjs'
 import {LOSY_REKORDU,POPRAWKA_GODZIN,godzinyZegarka,imieSpolecznosci,nazwaKonta,przeklad,zestawienie} from './migracja/przeklad.mjs'
-import {jednostkaPlanu,rozpiska} from './migracja/plan-dawny.mjs'
+import {jednostkaPlanu,odcinkiZKrokow,rozpiska} from './migracja/plan-dawny.mjs'
 import {OGRANICZENIA,OSOBY,TAJNE,schemat,uid} from './migracja/stara-probna.mjs'
 import {TERAZ,ath,scena} from './migracja/swiat-probny.mjs'
 
@@ -77,11 +77,26 @@ test('plan trenera: słowa i liczby wchodzą do kalendarza bez poprawiania, a cz
   assert.equal(j('Tempo',{distance_km:9,pace:'szybko '.repeat(30)}).jednostka.opis.length<=70,true)
 })
 
-test('rozpiska kroków: słowami, z nazwami od trenera, a nieznany kształt zostaje tylko w oryginale',()=>{
+test('kroki treningu: odcinki One tylko przy zgodnej sumie, inaczej słowa, a nieznany kształt zostaje w oryginale',()=>{
   const bieg=(kind,duration,target={type:'none'},note)=>({kind,duration,target,...(note?{note}:{})}),m=m=>({type:'distance',m}),s=s=>({type:'time',s})
   assert.equal(rozpiska([bieg('warmup',m(2000),{type:'hr_zone',zone:2}),{kind:'repeat',count:5,steps:[bieg('run',m(800),{type:'pace',min_s_per_km:225,max_s_per_km:230},'800 m mocno'),bieg('recovery',s(90))]},bieg('rest',s(120)),
     bieg('run',{type:'open'},{type:'hr',min_bpm:150,max_bpm:160},'Do domu'),bieg('cooldown',m(1500),{type:'pace',min_s_per_km:330,max_s_per_km:330})]),
     'Rozgrzewka 2 km, strefa tętna 2 / 5 × (800 m mocno, 3:45 do 3:50 min/km + Trucht 90 s) / Postój 2 min / Do domu, tętno 150 do 160 / Schłodzenie 1500 m, 5:30 min/km')
+  // 5 × 800 m z przerwą 400 m: One liczy przerwy między powtórzeniami, a stara aplikacja także po ostatnim. O tym, które kilometry są prawdziwe, mówi dystans od trenera.
+  const seria=(pauza,koniec={type:'none'})=>[bieg('warmup',m(2000),{type:'hr_zone',zone:2}),{kind:'repeat',count:5,steps:[bieg('run',m(800),{type:'pace',min_s_per_km:225,max_s_per_km:230}),...(pauza?[pauza]:[])]},bieg('cooldown',m(2000),koniec)]
+  const trucht=bieg('recovery',m(400)),odcinek=(rodzaj,metry,o={})=>({rodzaj,metry,powtorzenia:1,przerwa:0,tempo:null,...o}),osiemset={powtorzenia:5,przerwa:400,tempo:225,tempoDo:230}
+  assert.deepEqual(odcinkiZKrokow(seria(trucht),{metry:10000}),[odcinek('Rozgrzewka',2000,{strefa:2}),odcinek('Interwał',800,osiemset),odcinek('Bieg',400),odcinek('Schłodzenie',2000)])
+  assert.deepEqual(odcinkiZKrokow(seria(trucht),{metry:9600}),[odcinek('Rozgrzewka',2000,{strefa:2}),odcinek('Interwał',800,osiemset),odcinek('Schłodzenie',2000)])
+  const czasem=odcinkiZKrokow(seria(bieg('rest',s(60))),{metry:8000})
+  assert.deepEqual([czasem.length,czasem[1].postojSek,czasem[1].przerwa],[3,60,0],'postoju po ostatnim powtórzeniu nie zamieniamy w bieg')
+  assert.equal(odcinkiZKrokow(seria(bieg('recovery',s(90))),{metry:8000})[1].truchtSek,90)
+  const minuty=[bieg('warmup',s(600)),{kind:'repeat',count:8,steps:[bieg('run',s(60),undefined,'1 min mocno'),bieg('recovery',s(120))]}]
+  assert.deepEqual([odcinkiZKrokow(minuty,{metry:null,sekundy:2040})?.length,odcinkiZKrokow(minuty,{metry:null,sekundy:1800}),odcinkiZKrokow(minuty,{metry:7000,sekundy:2040})],[3,null,null],'suma czasu też musi się zgadzać, a kilometrów z samego czasu nie ma')
+  for(const [kroki,metry] of [[seria(trucht),11000],[seria(trucht,{type:'hr',min_bpm:150,max_bpm:160}),10000],[seria(bieg('recovery',{type:'open'})),8000],[seria(bieg('recovery',m(400),{type:'hr_zone',zone:1})),10000],[[bieg('rest',s(60)),bieg('run',m(5000))],5000],
+    [[{kind:'repeat',count:2,steps:[bieg('run',m(500)),bieg('recovery',m(100)),bieg('run',m(400))]}],2000]])assert.equal(odcinkiZKrokow(kroki,{metry}),null,JSON.stringify(kroki).slice(0,80))
+  const zOdcinkami=jednostkaPlanu({type:'Interwały',distance_km:10,description:'Równo',steps:seria(trucht)}).jednostka,zNazwami=jednostkaPlanu({type:'Fartlek',duration_min:34,steps:minuty}).jednostka
+  assert.deepEqual([zOdcinkami.metry,zOdcinkami.odcinki.length,zOdcinkami.opis],[10000,4,'Równo'],'odcinki mówią to samo, więc rozpiski w opisie nie powtarzamy')
+  assert.match(zNazwami.opis,/8 × \(1 min mocno/,'nazwa kroku mówi więcej niż liczba, więc zostaje')
   for(const zle of [null,[],'x',[{km:1,ile:6}],[bieg('run',m(0))],[bieg('run',m(100),{type:'moc'})],[{kind:'repeat',count:0,steps:[bieg('run',m(100))]}],[{kind:'repeat',count:2,steps:[]}],[bieg('skok',m(100))]])assert.equal(rozpiska(zle),null)
 })
 

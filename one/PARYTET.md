@@ -17,7 +17,7 @@ Raport powstał na `30755e3e`. Po decyzji Filipa („odczucia i odpowiedź pod k
 | B-4 Przycisk GPX | REGRESJA | Widoczny tylko, gdy serwer przyjmie zapis | `beta-prawda.test.mjs` |
 | B-5 Lista ograniczeń dla testera | BRAK | Strona `/ograniczenia` | `dokumenty/OGRANICZENIA-BETY.md` |
 
-Rzeczywisty obieg w Chromium: `convergence/proba-dziennika.py`. Stany w 61 wierszach części 3.1–3.10 (DZIAŁA, CZĘŚCIOWO, BRAK, REGRESJA, NIEZWERYFIKOWANE): przed fazą II 14, 9, 30, 6, 2. Po fazie II 17, 13, 29, 0, 2. Po etapie 1 Operation One 23, 10, 26, 0, 2. Po etapach 1–4 i wspólnym złożeniu 32, 12, 15, 0, 2. Po etapie 5 i przeniesieniu dawnego roweru, siły i planu **33, 13, 13, 0, 2**.
+Rzeczywisty obieg w Chromium: `convergence/proba-dziennika.py`. Stany w 61 wierszach części 3.1–3.10 (DZIAŁA, CZĘŚCIOWO, BRAK, REGRESJA, NIEZWERYFIKOWANE): przed fazą II 14, 9, 30, 6, 2. Po fazie II 17, 13, 29, 0, 2. Po etapie 1 Operation One 23, 10, 26, 0, 2. Po etapach 1–4 i wspólnym złożeniu 32, 12, 15, 0, 2. Po etapie 5 i przeniesieniu dawnego roweru, siły i planu **33, 13, 12, 0, 3**.
 
 ### Operation One, etap 1: pełny dziennik treningowy
 
@@ -77,7 +77,7 @@ Metodologia i progi: [`dokumenty/METODOLOGIA-FORMY.md`](dokumenty/METODOLOGIA-FO
 ## 1. Wniosek
 
 - **Zamknięta Beta:** parytet jej nie blokuje, bo stara aplikacja działa obok. **5 rzeczy w produkcie** (B-1 do B-5) wykonano w fazie II i czekają na audyt. Osobno pozostają bramki odbiorowe B1–B15 z `KANDYDAT-BETA.md`.
-- **Pełna migracja:** dziś **nie**. Z 13 blokad (M-1 do M-13) zamkniętych jest pięć: M-1, M-2, M-3, M-4 i M-8. Zostaje **8**, z czego M-6, M-7 i M-11 są w części zrobione. Najcięższe: powiadomienia na telefon, zawody i Miasto Dobra na żywo oraz zdrowotna historia zawodnika.
+- **Pełna migracja:** dziś **nie**. Z 13 blokad (M-1 do M-13) zamkniętych jest pięć: M-1, M-2, M-3, M-4 i M-8. Zostaje **8**, z czego M-6, M-7 i M-11 są w części zrobione, a M-10 czeka tylko na prawdziwy zegarek. Najcięższe: powiadomienia na telefon, zawody i Miasto Dobra na żywo oraz zdrowotna historia zawodnika.
 - **Czego brakuje w spisie `RC3.md`:** sześciu ustaleń z części 5. Cztery z nich zamknęła faza II.
 
 ## 2. Jak sprawdzano
@@ -178,7 +178,7 @@ Kolumna „Blokuje”: **Beta**, **Migracja**, **—** (nie blokuje), **Decyzja*
 |---|---|---|---|---|
 | Import biegów z intervals.icu | NIEZWERYFIKOWANE | `intervals-sync` | [P] laboratorium na atrapie. Prawdziwego konta i zegarka nie było | Beta (odbiór B11) |
 | Tętno i trasa z zegarka, niebiegowe w dzienniku | CZĘŚCIOWO | `intervals-sync`, `_shared/typ-aktywnosci.mjs:23` (rodzaje) | [P] rower, siła i reszta wchodzą z zegarka po decyzji osoby, a z BiegaMy.run przy przejściu (`beta-dziennik.test.mjs`, `migracja-one.test.mjs`). Tętna i trasy One nie zapisuje | Migracja |
-| Wysłanie planu na zegarek | BRAK | `trener.html:2026`, `intervals-push` | [K] | Migracja |
+| Wysłanie planu na zegarek | NIEZWERYFIKOWANE | `trener.html:2026`, `intervals-push` | [P] biegi z planu trenera i własnego na 14 dni, po osobnej zgodzie zawodnika. Zmiana, przesunięcie i odwołanie idą za planem same (`plan-na-zegarek.test.mjs`, `proba-zegarka.py`) | Migracja (odbiór B11) |
 
 ### 3.8 Społeczność, zawody, odznaki, Miasto Dobra
 
@@ -261,7 +261,7 @@ Pełna lista to B1–B15 w `convergence/KANDYDAT-BETA.md`. Najważniejsze: audyt
 | M-7 | Poranny brief trenera i wysyłka raportu. Raport tygodnia i miesiąca na ekranie jest | M-5, M-9 |
 | M-8 | Zamknięte w etapie 3. Rekordy z dziennika i wpisane, przewidywane czasy jako przedział | — |
 | M-9 | Powiadomienia na telefon, praca bez internetu, ustawienia | decyzja o service workerze |
-| M-10 | Plan na zegarek | prawdziwy odbiór zegarka |
+| M-10 | Zrobione na próbnym intervals.icu. Zostaje odbiór na prawdziwym zegarku i drugi zakres w zgłoszeniu aplikacji (`convergence/INTERVALS.md`) | prawdziwy odbiór zegarka |
 | M-11 | Żywienie: większa baza produktów, dawne przepisy ze zdjęciami, włączenie wglądu trenera | treść zgody zdrowotnej |
 | M-12 | Zawody z zapisami i wynikami, Miasto Dobra na żywo, wiadomości zawodników i media | — |
 | M-13 | Dawna historia zdrowotna oraz los rozmowy z Czesławem | decyzje Filipa, brama prywatności AI |

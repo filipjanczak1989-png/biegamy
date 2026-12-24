@@ -102,6 +102,28 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--zegarek', '--beta'],
                 foto(o, 'zegarek-one-' + ekran)
             klik(a, 'Pobierz teraz')
             expect(widok).to_contain_text('Ostatnio sprawdzono', timeout=20000)
+            # Plan na zegarek: osobna zgoda i osobne prawo do kalendarza. Rezygnacja w połowie drogi zostawia połączenie bez zmian.
+            expect(widok).to_contain_text('Siły, roweru i odpoczynku nie wysyłamy.')
+            with a.context.expect_page():
+                a.get_by_role('button', name='Zgadzam się, wysyłaj plan na zegarek').click()
+            a.get_by_role('button', name='Przerwij').click()
+            expect(a.locator('#komunikat')).to_have_text('Plan nie trafia na zegarek. Połączenie zegarka zostało bez zmian.')
+            expect(widok).to_contain_text('Ostatnio sprawdzono')
+            foto(a, 'zegarek-plan-przed')
+            with a.context.expect_page() as nowa:
+                a.get_by_role('button', name='Zgadzam się, wysyłaj plan na zegarek').click()
+            z = nowa.value
+            expect(z.locator('body')).to_contain_text('Aplikacja prosi o: ACTIVITY:READ,CALENDAR:WRITE')
+            z.get_by_role('link', name='Zezwól jako').first.click()
+            expect(a.locator('#komunikat')).to_have_text('Włączono. Biegi z planu trafią na zegarek przy najbliższej synchronizacji.')
+            expect(a.get_by_role('button', name='Przestań wysyłać plan')).to_be_visible()
+            expect(widok).to_contain_text(re.compile('Wysłane biegi: |nie ma biegów do wysłania'))
+            assert a.evaluate('document.documentElement.scrollWidth<=innerWidth'), 'strona nie wystaje poza telefon'
+            foto(a, 'zegarek-plan')
+            klik(a, 'Przestań wysyłać plan')
+            expect(a.locator('#komunikat')).to_have_text('Wyłączono. Przyszłe treningi zniknęły z kalendarza intervals.icu.')
+            klik(a, 'Zgadzam się, wysyłaj plan na zegarek')
+            expect(a.locator('#komunikat')).to_have_text('Włączono. Biegi z planu trafią na zegarek przy najbliższej synchronizacji.')
             klik(a, 'Rozłącz zegarek')
             expect(a.locator('#komunikat')).to_have_text('Rozłączono zegarek.')
             expect(widok).to_contain_text('Zanim się zgodzisz')
@@ -133,7 +155,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--zegarek', '--beta'],
         # Token i sekret aplikacji nie przechodzą przez przeglądarkę.
         assert not [u for u in adresy if 'sekret' in u[0] + u[1] or 'zt-' in u[0] + u[1]]
         assert not [u for u in adresy if u[0].startswith(icu) and '/api/' in u[0]], 'przeglądarka rozmawia z intervals.icu tylko na stronie zgody'
-        print('PROBA zegarek: zgoda, powrót, lista, decyzja, biegi w One, kod ręczny, rozłączenie · obce żądania 0 · błędy strony 0')
+        print('PROBA zegarek: zgoda, powrót, lista, decyzja, biegi w One, plan na zegarek, kod ręczny, rozłączenie · obce żądania 0 · błędy strony 0')
     finally:
         serwer.stdin.close()
         serwer.wait(timeout=20)

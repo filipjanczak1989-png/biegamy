@@ -226,7 +226,7 @@ test('powrót planu: tylko pola zmienione w One, odcinki słowami, a rekordu rus
     await sesja(o,trener,async id=>{
       const w=o.uslugi.terminy.czytaj(o.p,id,ala)
       let {wersja}=w
-      const zmien=(dzien,pola)=>{const {id:nr,data,typ,metry,minuty,odcinki,opis}=w.plan.find(x=>x.data===dz(dzien)),b={data,typ,metry,...(minuty===undefined?{}:{minuty}),...(odcinki?{odcinki}:{}),...(opis?{opis}:{}),...pola};wersja=o.uslugi.terminy.zapisz(o.p,id,{cel:ala,id:nr,wersja,...b}).wersja}
+      const zmien=(dzien,pola)=>{const {id:nr,data,typ,metry,minuty,odcinki,opis}=w.plan.find(x=>x.data===dz(dzien)),b={data,typ,metry,...(minuty===undefined?{}:{minuty}),...(odcinki&&!pola.metry?{odcinki}:{}),...(opis?{opis}:{}),...pola};wersja=o.uslugi.terminy.zapisz(o.p,id,{cel:ala,id:nr,wersja,...b}).wersja}
       zmien(1,{data:dz(2)});zmien(3,{metry:9000,opis:'7 x 1 km'});zmien(5,{minuty:50});zmien(6,{opis:'Krócej, bo wyścig'})
       const nowy=q=>{wersja=o.uslugi.terminy.zapisz(o.p,id,{cel:ala,id:null,wersja,...q}).wersja}
       nowy({data:dz(8),typ:'Interwały',metry:5600,odcinki,opis:'Żwawo'});nowy({data:dz(9),typ:'Trening siłowy',metry:null,minuty:45});nowy({data:dz(10),typ:'Spokojny bieg',metry:null,odcinki:[{rodzaj:'Bieg',sekundy:2700,powtorzenia:1,przerwa:0,tempo:null}]})

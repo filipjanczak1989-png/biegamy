@@ -8,6 +8,7 @@ import {RUN_ACT,ACT_MAP,rawActivityType,strumienieAktywnosci,trenazerAktywnosci}
 import {czyWydmuszka,wydmuszkaGarmina,zeStravy} from '../../supabase/functions/_shared/wydmuszka.mjs'
 import {DNI_OKNA,DNI_PELNY} from '../../supabase/functions/_shared/okno-syncu.mjs'
 import '../../js/zrodlo-zegarka.mjs'
+import {UJAWNIENIE_PLANU,ZAKRES_PLANU,przedNami,tabelePlanu,usunZdarzenia,wysylkaPlanu} from './plan-zegarka.mjs'
 
 // Zegarek przez intervals.icu we wspólnym dzienniku One. Próba w Convergence, właścicielem importów jest One.
 //   dane     wchodzą wyłącznie z API intervals.icu, tokenem tej osoby. Webhook tylko mówi "zajrzyj", niczego nie wpisuje;
@@ -101,8 +102,11 @@ async function zJson(odpowiedz){
 function doOdwolania(db,kasa,konto,teraz){
   const pol=db.prepare('SELECT zeton FROM intervals_polaczenia WHERE konto=?').get(konto),zeton=pol?.zeton?kasa.otworz(pol.zeton,konto):null
   if(!zeton)return null
+  // Wysłane treningi, które dopiero będą, znikają z kalendarza osoby razem z dostępem. To same numery, bez treści i bez wskazania osoby.
+  tabelePlanu(db)
+  const plan=przedNami(db,konto,dzien(teraz))
   db.prepare('UPDATE intervals_polaczenia SET zeton=NULL WHERE konto=?').run(konto)
-  return db.prepare('INSERT INTO intervals_odwolania(zeton,od,nastepna) VALUES(?,?,?)').run(kasa.zamknij(zeton,'odwolanie'),teraz,teraz).lastInsertRowid
+  return db.prepare('INSERT INTO intervals_odwolania(zeton,od,nastepna,plan) VALUES(?,?,?,?)').run(kasa.zamknij(zeton,'odwolanie'),teraz,teraz,plan.length?JSON.stringify(plan):null).lastInsertRowid
 }
 // Dla usuwania kont: działa na pliku, więc także przy starcie serwera, zanim powstanie adapter.
 export function odlozOdwolanie(plik,klucz,konto,teraz=Date.now()){
@@ -128,7 +132,7 @@ export function sprawdzUstawienia(u,{laboratorium=false}={}){
 
 export const zegarekIntervals=(ustawienia,{laboratorium=false,zegar=Date.now,pobierz=fetch,zglos=()=>{}}={})=>{
   const u=sprawdzUstawienia(ustawienia,{laboratorium}),kasa=sejf(u.klucz)
-  return ({db,importy,p,poZapisie=()=>{}})=>{
+  return ({db,importy,terminy,p,poZapisie=()=>{}})=>{
     db.exec(`CREATE TABLE IF NOT EXISTS intervals_polaczenia(
       konto TEXT PRIMARY KEY,org TEXT NOT NULL,atleta TEXT NOT NULL UNIQUE,zeton TEXT,stan TEXT NOT NULL CHECK(stan IN ('czynne','wygaslo')),
       ujawnienie TEXT NOT NULL,od INTEGER NOT NULL,ostatnio INTEGER,nastepna INTEGER NOT NULL,historia TEXT,odmowa INTEGER,blad TEXT) STRICT;
@@ -139,6 +143,7 @@ export const zegarekIntervals=(ustawienia,{laboratorium=false,zegar=Date.now,pob
       stan TEXT PRIMARY KEY,konto TEXT NOT NULL,org TEXT NOT NULL,ujawnienie TEXT NOT NULL,wygasa INTEGER NOT NULL) STRICT;
       CREATE TABLE IF NOT EXISTS intervals_odwolania(
       nr INTEGER PRIMARY KEY,zeton TEXT NOT NULL,od INTEGER NOT NULL,nastepna INTEGER NOT NULL) STRICT`)
+    tabelePlanu(db)
     const sql={
       polaczenie:db.prepare('SELECT * FROM intervals_polaczenia WHERE konto=?'),
       poAtlecie:db.prepare('SELECT konto FROM intervals_polaczenia WHERE atleta=?'),
@@ -269,26 +274,37 @@ export const zegarekIntervals=(ustawienia,{laboratorium=false,zegar=Date.now,pob
       zmien(konto,pol.od,{ostatnio:teraz,nastepna:teraz+CO_ILE,odmowa:null,blad:null})
       return 'gotowe'
     }
-    // Jedna synchronizacja naraz. Druga prośba o tę samą osobę dołącza do trwającej.
+    const naZegarek=wysylkaPlanu({db,terminy,p,zegar,dzien,zapytaj,zJson,api:u.adresy.api,polaczenie:konto=>sql.polaczenie.get(konto),zmien,transakcja,zeton:pol=>kasa.otworz(pol.zeton,pol.konto),przerwaDo:()=>przerwaDo})
+    // Jedna synchronizacja naraz. Druga prośba o tę samą osobę dołącza do trwającej. Plan ma własną pozycję w tej samej kolejce.
     const praca=new Map()
     let kolej=Promise.resolve()
-    function synchronizuj(konto){
-      if(praca.has(konto))return praca.get(konto)
-      const w=kolej.then(()=>koniec.signal.aborted?'zamykanie':pracuj(konto)).catch(e=>{
+    const wKolejce=(klucz,konto,robota,termin)=>{
+      if(praca.has(klucz))return praca.get(klucz)
+      const w=kolej.then(()=>koniec.signal.aborted?'zamykanie':robota(konto)).catch(e=>{
         if(!koniec.signal.aborted){
           zglos('intervals: '+(e.message||'błąd'))
-          db.prepare('UPDATE intervals_polaczenia SET nastepna=? WHERE konto=?').run(zegar()+H,konto)
+          db.prepare('UPDATE intervals_polaczenia SET '+termin+'=? WHERE konto=?').run(zegar()+H,konto)
         }
         return 'błąd'
-      }).finally(()=>praca.delete(konto))
+      }).finally(()=>praca.delete(klucz))
       kolej=w
-      praca.set(konto,w)
+      praca.set(klucz,w)
       return w
     }
+    const synchronizuj=konto=>wKolejce(konto,konto,pracuj,'nastepna'),wyslijPlan=konto=>wKolejce('plan/'+konto,konto,naZegarek.wyslij,'plan_nastepna')
     async function odwolaj(){
       const teraz=zegar()
       for(const o of db.prepare('SELECT * FROM intervals_odwolania WHERE nastepna<=? ORDER BY nr').all(teraz)){
         const zeton=kasa.otworz(o.zeton,'odwolanie')
+        if(zeton&&o.plan){
+          const r=await usunZdarzenia(zapytaj,u.adresy.api,null,zeton,JSON.parse(o.plan).map(external_id=>({external_id})))
+          if(koniec.signal.aborted)return
+          if(r.ok||[401,403].includes(r.status)||o.od<=teraz-ODWOLANIE_DNI*DOBA)db.prepare('UPDATE intervals_odwolania SET plan=NULL WHERE nr=?').run(o.nr)
+          else{
+            db.prepare('UPDATE intervals_odwolania SET nastepna=? WHERE nr=?').run(r.status===429?Math.max(przerwaDo,teraz+15*MIN):teraz+H,o.nr)
+            continue
+          }
+        }
         const r=zeton?await zapytaj(null,u.adresy.api+'/disconnect-app',{method:'DELETE',auth:'Bearer '+zeton}):{status:401}
         if(koniec.signal.aborted)return
         const stary=o.od<=teraz-ODWOLANIE_DNI*DOBA
@@ -300,7 +316,7 @@ export const zegarekIntervals=(ustawienia,{laboratorium=false,zegar=Date.now,pob
     function porzuc(konto){
       return transakcja(()=>{
         const bylo=!!sql.polaczenie.get(konto),nr=doOdwolania(db,kasa,konto,zegar())
-        for(const t of ['intervals_polaczenia','intervals_aktywnosci','intervals_zgody'])db.prepare(`DELETE FROM ${t} WHERE konto=?`).run(konto)
+        for(const t of ['intervals_polaczenia','intervals_aktywnosci','intervals_zgody','intervals_plan'])db.prepare(`DELETE FROM ${t} WHERE konto=?`).run(konto)
         return {bylo,nr}
       })
     }
@@ -320,6 +336,7 @@ export const zegarekIntervals=(ustawienia,{laboratorium=false,zegar=Date.now,pob
       return {wlaczone:true,ujawnienie:UJAWNIENIE,trwa:praca.has(k.konto),
         polaczenie:pol?{stan:pol.stan,tu,od:pol.od,ostatnio:pol.ostatnio,blad:pol.blad,przerwaDo:przerwaDo>zegar()?przerwaDo:null,
           historia:pol.historia!==null&&pol.historia<=dzien(zegar()-(DNI_PELNY-2)*DOBA)}:null,
+        plan:naZegarek.stan(pol?.stan==='czynne'?pol:null),
         dziennik:tu?p.wykonaj(sesja,'porownaj',{}).wersja:null,
         liczby:{wDzienniku:ile(['zapisana','poprawka człowieka','inny start']),inne:ile(['inna']),bezSzczegolow:ile(['bez szczegółów'])},
         czekaja:nowsze(wiersze.filter(w=>w.stan==='kolizja')).map(w=>({...pokaz(w),kolizje:w.kolizje})),
@@ -327,16 +344,16 @@ export const zegarekIntervals=(ustawienia,{laboratorium=false,zegar=Date.now,pob
           .map(w=>({...pokaz(w),uwaga:w.brak!==null?'zniknęła u źródła':w.stan})),
         ostatnie:nowsze(wiersze.filter(w=>['zapisana','inna','bez szczegółów'].includes(w.stan))).map(w=>({...pokaz(w),stan:w.stan}))}
     }
-    function polacz(k,q){
-      wymagaj(q.ujawnienie===UJAWNIENIE.wersja,409,'Informacja o danych zmieniła się. Przeczytaj ją ponownie.')
-      wymagaj(sql.polaczenie.get(k.konto)?.stan!=='czynne',409,'Zegarek jest już połączony')
+    function polacz(k,q,zakres=ZAKRES,info=UJAWNIENIE){
+      wymagaj(q.ujawnienie===info.wersja,409,'Informacja o danych zmieniła się. Przeczytaj ją ponownie.')
+      if(info===UJAWNIENIE)wymagaj(sql.polaczenie.get(k.konto)?.stan!=='czynne',409,'Zegarek jest już połączony')
       const znak=randomBytes(32).toString('base64url'),teraz=zegar()
       transakcja(()=>{
         db.prepare('DELETE FROM intervals_zgody WHERE konto=? OR wygasa<=?').run(k.konto,teraz)
         db.prepare('INSERT INTO intervals_zgody VALUES(?,?,?,?,?)').run(skrot(znak),k.konto,k.org,q.ujawnienie,teraz+10*MIN)
       })
       const a=new URL(u.adresy.zgoda)
-      a.search=new URLSearchParams({client_id:u.klient,redirect_uri:u.powrot,scope:ZAKRES,state:znak})
+      a.search=new URLSearchParams({client_id:u.klient,redirect_uri:u.powrot,scope:zakres,state:znak})
       return {adres:a.href}
     }
     async function powrot(k,q,nadal){
@@ -357,19 +374,34 @@ export const zegarekIntervals=(ustawienia,{laboratorium=false,zegar=Date.now,pob
       const inny=sql.poAtlecie.get(atleta)
       wymagaj(!inny||inny.konto===k.konto,409,'To konto intervals.icu jest już połączone z inną osobą')
       const teraz=zegar()
+      // Zgoda na plan dokłada się do czynnego połączenia tego samego konta. Bez zaznaczonego kalendarza wszystko zostaje po staremu.
+      if(z.ujawnienie===UJAWNIENIE_PLANU.wersja){
+        const pol=sql.polaczenie.get(k.konto)
+        wymagaj(pol?.stan==='czynne'&&pol.org===k.org,409,'Najpierw połącz zegarek')
+        wymagaj(pol.atleta===atleta,409,'To inne konto intervals.icu niż połączony zegarek')
+        wymagaj(zakresy.includes(ZAKRES_PLANU)&&/ACTIVITY:(READ|WRITE)/.test(zakresy),403,'Zaznacz w intervals.icu zgodę na kalendarz i aktywności')
+        zmien(k.konto,pol.od,{zeton:kasa.zamknij(o.access_token,k.konto),zakres:zakresy,odmowa:null})
+        return wlaczPlan(sql.polaczenie.get(k.konto))
+      }
       transakcja(()=>{
         if(!/ACTIVITY:(READ|WRITE)/.test(zakresy))db.prepare('INSERT INTO intervals_odwolania(zeton,od,nastepna) VALUES(?,?,?)').run(kasa.zamknij(o.access_token,'odwolanie'),teraz,teraz)
-        else db.prepare(`INSERT INTO intervals_polaczenia(konto,org,atleta,zeton,stan,ujawnienie,od,nastepna) VALUES(?,?,?,?,'czynne',?,?,?)
+        else db.prepare(`INSERT INTO intervals_polaczenia(konto,org,atleta,zeton,stan,ujawnienie,od,nastepna,zakres) VALUES(?,?,?,?,'czynne',?,?,?,?)
           ON CONFLICT(konto) DO UPDATE SET org=excluded.org,atleta=excluded.atleta,zeton=excluded.zeton,stan='czynne',ujawnienie=excluded.ujawnienie,
-          od=excluded.od,nastepna=excluded.nastepna,ostatnio=NULL,historia=NULL,odmowa=NULL,blad=NULL`).run(k.konto,k.org,atleta,kasa.zamknij(o.access_token,k.konto),z.ujawnienie,teraz,teraz)
+          od=excluded.od,nastepna=excluded.nastepna,zakres=excluded.zakres,ostatnio=NULL,historia=NULL,odmowa=NULL,blad=NULL,plan=NULL,plan_blad=NULL,plan_odcisk=NULL`)
+          .run(k.konto,k.org,atleta,kasa.zamknij(o.access_token,k.konto),z.ujawnienie,teraz,teraz,zakresy)
         db.prepare('DELETE FROM intervals_aktywnosci WHERE konto=? AND org<>?').run(k.konto,k.org)
       })
       wymagaj(/ACTIVITY:(READ|WRITE)/.test(zakresy),403,'Zaznacz w intervals.icu zgodę na odczyt aktywności')
       void synchronizuj(k.konto)
       return {polaczone:true}
     }
+    function wlaczPlan(pol){
+      zmien(pol.konto,pol.od,{plan:UJAWNIENIE_PLANU.wersja,plan_od:zegar(),plan_blad:null,plan_odcisk:null,plan_przejecie:null})
+      void wyslijPlan(pol.konto)
+      return {planWlaczony:true}
+    }
     async function polecenie(sesja,rewizja,q){
-      const k=osoba(sesja,rewizja),pola={stan:'',polacz:'ujawnienie',powrot:'kod stan',synchronizuj:'',historia:'',przelacz:'',odlacz:'',rozstrzygnij:'id wybor dziennik'}
+      const k=osoba(sesja,rewizja),pola={stan:'',polacz:'ujawnienie',powrot:'kod stan',synchronizuj:'',historia:'',przelacz:'',odlacz:'',rozstrzygnij:'id wybor dziennik',planWlacz:'ujawnienie',planWylacz:''}
       wymagaj(q&&Object.getPrototypeOf(q)===Object.prototype&&typeof q.typ==='string'&&Object.hasOwn(pola,q.typ)&&
         Object.keys(q).filter(x=>x!=='typ').sort().join(' ')===pola[q.typ].split(' ').filter(Boolean).sort().join(' '))
       const pol=sql.polaczenie.get(k.konto)
@@ -401,6 +433,20 @@ export const zegarekIntervals=(ustawienia,{laboratorium=false,zegar=Date.now,pob
           db.prepare('DELETE FROM intervals_aktywnosci WHERE konto=? AND org<>?').run(k.konto,k.org)
           void synchronizuj(k.konto)
           return {trwa:true}
+        // Prawo do kalendarza osoba daje w intervals.icu raz. Kto je już dał, włącza wysyłanie od ręki.
+        case 'planWlacz':
+          wymagaj(pol?.stan==='czynne'&&pol.org===k.org,409,'Najpierw połącz zegarek')
+          wymagaj(!pol.plan,409,'Plan już trafia na zegarek')
+          if(!(pol.zakres??'').includes(ZAKRES_PLANU))return polacz(k,q,ZAKRES+','+ZAKRES_PLANU,UJAWNIENIE_PLANU)
+          wymagaj(q.ujawnienie===UJAWNIENIE_PLANU.wersja,409,'Informacja o danych zmieniła się. Przeczytaj ją ponownie.')
+          return wlaczPlan(pol)
+        case 'planWylacz':
+          wymagaj(pol?.stan==='czynne'&&pol.plan,409,'Plan nie trafia na zegarek')
+          await praca.get('plan/'+k.konto)
+          osoba(sesja,rewizja)
+          zmien(k.konto,pol.od,{plan:null,plan_blad:null,plan_odcisk:null})
+          await wyslijPlan(k.konto)
+          return {planWlaczony:false,usuniete:!naZegarek.stan(sql.polaczenie.get(k.konto)).ile}
         case 'odlacz':{
           const {bylo,nr}=porzuc(k.konto)
           wymagaj(bylo,409,'Zegarek nie jest połączony')
@@ -439,9 +485,13 @@ export const zegarekIntervals=(ustawienia,{laboratorium=false,zegar=Date.now,pob
       if(zegar()<Math.max(przerwaDo,oszczednieDo))return 0
       const lista=db.prepare("SELECT konto FROM intervals_polaczenia WHERE stan='czynne' AND nastepna<=? ORDER BY nastepna").all(zegar())
       for(const {konto} of lista)await synchronizuj(konto)
+      for(const konto of naZegarek.czekaja()){
+        if(zegar()<Math.max(przerwaDo,oszczednieDo))break
+        await wyslijPlan(konto)
+      }
       return lista.length
     }
-    return {polecenie,powiadomienie,tura,synchronizuj,
+    return {polecenie,powiadomienie,tura,synchronizuj,wyslijPlan,
       zaleglosci:()=>({odwolania:db.prepare('SELECT COUNT(*) AS n FROM intervals_odwolania').get().n,wygasle:db.prepare("SELECT COUNT(*) AS n FROM intervals_polaczenia WHERE stan='wygaslo'").get().n}),
       gotowe:async()=>{while(praca.size)await Promise.all(praca.values())},
       async zatrzymaj(){koniec.abort();await kolej}}
