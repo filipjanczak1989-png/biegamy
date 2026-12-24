@@ -367,7 +367,7 @@ const lista=[
   ["../platforma.mjs","    dostep(s)\n    wymagaj(s.rola==='zawodnik')\n    return structuredClone(historiaCelu(","    dostep(s)\n    return structuredClone(historiaCelu(",C],
   ["../cele.mjs","cele.findLast(([kiedy])=>kiedy<=od)","cele.findLast(([kiedy])=>kiedy<od)",C],
   ["../cele.mjs",".slice(0,ile)","",C],
-  ["../serwer.mjs","(['zapiszGpx','celTygodnia','importuj',","(['zapiszGpx','importuj',",C],
+  ["../serwer.mjs","'cofnijPlan','zapiszGpx','celTygodnia','importuj',","'cofnijPlan','zapiszGpx','importuj',",C],
   ["../heritage/most.mjs","celImportu:celTygodnia({cel:celDawny,","celImportu:celTygodnia({cel:m.cel,",C],
   ["../terminy.mjs","trener<>? AND ${aktualny} AND decyzja IN ('zapis','przywrócono') ORDER BY data,trener,id","trener<>? AND ${aktualny} ORDER BY data,trener,id",C],
   ["../terminy.mjs","trener<>? AND ${aktualny} AND decyzja IN ('zapis','przywrócono') ORDER BY data,trener,id","trener<>? AND decyzja IN ('zapis','przywrócono') ORDER BY data,trener,id",C],

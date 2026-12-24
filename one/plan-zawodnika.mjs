@@ -72,7 +72,7 @@ export function planZawodnika(db,{terminy,rozmowy}){
     return {od,do:koniec,dzis:dzis(),trener:!!z.relacja,sam:z.relacja===z.konto,typy:RODZAJE_BIEGU,wersje:{trener:z.trenera?.wersja??0,wlasny:z.wlasne.wersja},jednostki,
       pozaPlanem:w.pozaPlanem.filter(x=>wTygodniu(x.dzien)).sort((a,b)=>a.utc-b.utc).map(skrot),
       ...(z.trener?{podopieczny:p.nazwaPodopiecznego(s,z.konto)}:{odwolane:z.wlasne.odwolane.filter(j=>wTygodniu(j.data)),
-        dawne:terminy.dawne(p,s).filter(j=>wTygodniu(j.data)).map(({data,typ,metry,minuty,wykonano})=>({data,typ,metry,minuty,wykonano}))})}
+        dawne:terminy.dawne(p,s).filter(j=>wTygodniu(j.data)).map(({data,typ,metry,minuty,odcinki,opis,wykonano})=>({data,typ,metry,minuty,odcinki,opis,wykonano}))})}
   }
   function wykonanieTreningu(p,s,q){
     const k=p.kontekst(s)

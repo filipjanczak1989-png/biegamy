@@ -39,7 +39,7 @@ const lista=[
   ['zdrowie.mjs',"  ocenaBiegu:q=>q?.feel===null&&q.comment===''?null:'odczucia'","  ocenaBiegu:q=>q?.feel===null?null:'odczucia'",Z],
   ['zdrowie.mjs',"  ocenaBiegu:q=>q?.feel===null&&q.comment===''?null:'odczucia'","  ocenaBiegu:()=>'odczucia'",Z],
   ['zdrowie.mjs',"  ocenaSerii:()=>'odczucia',\n","",Z],
-  ['zdrowie.mjs',"q?.bol===null?null:'odczucia'","null",Z],
+  ['zdrowie.mjs',"generator:q=>q?.bol===null?null:'odczucia'","generator:()=>null",Z],
   ['zdrowie.mjs',"  posilek:()=>'zywienie',\n","",Z],
   ['zdrowie.mjs',"  porcja:()=>'zywienie',\n","",Z],
   ['zdrowie.mjs',"q&&!Object.keys(q).length?null:'zywienie'","null",Z],

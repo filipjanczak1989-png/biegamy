@@ -4,6 +4,7 @@ from pathlib import Path
 from subprocess import Popen, PIPE
 from playwright.sync_api import sync_playwright, expect
 import json, os
+from datetime import date, timedelta
 
 zrzuty = os.environ.get('BM_ZRZUTY')
 obce, bledy = [], []
@@ -160,6 +161,31 @@ with Popen(['node', '--no-warnings', 'one/migracja/serwer-probny.mjs'], cwd=Path
             def ekran(nazwa):
                 ala.get_by_role('button', name=nazwa, exact=True).click(timeout=10000)
                 expect(ala.locator('[inert]')).to_have_count(0)
+            # Plan zadany jeszcze w BiegaMy.run: słowa trenera, tempo, siła i odpoczynek, dzień po dniu.
+            ekran('Plan i wykonanie')
+            za = lambda n: (date.today() + timedelta(days=n))
+            tydzien = za(0) - timedelta(days=za(0).weekday())
+            def dzien(n):
+                global tydzien
+                while za(n) > tydzien + timedelta(days=6):
+                    ala.get_by_role('button', name='Następny tydzień', exact=True).click()
+                    tydzien += timedelta(days=7)
+                d = ala.locator('[data-dzien="%s"]' % za(n).isoformat())
+                expect(d).to_be_visible(timeout=10000)
+                return d
+            for n, slowa in ((1, ('Bieg ciągły', '2 km rozgrzewki, 5 km w 4:50', 'Tempo: 4:50', 'Tętno: 160-168')), (3, ('Interwały', '6 x 1 km, przerwa 2 min', '6 × (1 km mocno')),
+                             (4, ('Dzień wolny',)), (5, ('Trening siłowy', '40 min', 'Przysiady <b>i deska</b>')), (6, ('Długi bieg', '18 km'))):
+                d = dzien(n)
+                for s in slowa:
+                    expect(d).to_contain_text(s)
+                foto(ala, 'plan-ze-starej-%d' % n)
+            czysto(ala)
+            ala.set_viewport_size({'width': 390, 'height': 844})
+            czysto(ala)
+            foto(ala, 'plan-ze-starej-telefon')
+            ala.set_viewport_size({'width': 1100, 'height': 900})
+            ekran('Wróć do tygodnia')
+            foto(ala, 'plan-ze-starej-start')
             ekran('Miasto Dobra')
             wybor = ala.get_by_label('Wybierz akcję')
             wybor.select_option(label='Dla Fabianka', timeout=8000)

@@ -136,6 +136,7 @@ const lista=[
   ['powrot.mjs',"&&s.status==='planned'&&tresc(","&&tresc(",P],
   ['powrot.mjs',"tresc({...teraz,data:String(s.date).slice(0,10)})===tresc(byla)","true",P],
   ['powrot.mjs',"(w.metry||w.odcinki.length>1||w.odcinki[0].powtorzenia>1)?etapy.opis:null","false?etapy.opis:null",P],
+  ['../plan-zawodnika.mjs',"=>({data,typ,metry,minuty,odcinki,opis,wykonano}))","=>({data,typ,metry,minuty,wykonano}))",O],
   // Zdjęcia: zatwierdzone, widoczne, własne i zwykły plik.
   ['obrazy.mjs',"w.zdjecie_status==='zatwierdzone'&&","",Q],
   ['obrazy.mjs',"w.ukryty_at==null&&","",Q],
