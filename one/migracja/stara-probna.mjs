@@ -40,7 +40,7 @@ export function daneProbne({teraz=Date.parse('2026-12-22T12:00:00Z'),zwyklych=IL
   osoba(O.trenerka,'Katarzyna Druga')
   for(const [n,imie] of [[O.trener,'Filomena Trenerska'],[O.trenerka,'Katarzyna Druga']])dodaj('coaches',{id:konto(n),full_name:imie,created_at:iso(teraz-400*DOBA)})
   osoba(O.ala,'Ala Kowalska-Żółć',{trener:O.trener,pb_10k:'45:10',pb_10k_year:2025,goal:'Maraton',target_date:'2027-04-18',intervals_connected_at:iso(teraz-200*DOBA),
-    race_goals:JSON.stringify([{name:'Maraton Wiosenny',date:'2027-04-18'},{name:'Bieg „Dziesiątka”',date:'2026-11-11'}])})
+    race_goals:JSON.stringify([{name:'Maraton Wiosenny',date:'2027-04-18'},{name:'Bieg „Dziesiątka”',date:'2026-11-11'},{name:'Ultra nad rzeką',date:'2027-06-12'}])})
   osoba(O.bartek,'Bartek Ręczny',{trener:O.trener,race_goals:'{uszkodzone'})
   osoba(O.celina,'Celina Bez Trenera',{publiczny:false,intervals_connected_at:iso(teraz-100*DOBA)})
   osoba(O.darek,'Usunięty użytkownik',{aktywny:false,publiczny:false})

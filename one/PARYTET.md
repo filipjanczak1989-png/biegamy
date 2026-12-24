@@ -131,7 +131,7 @@ Kolumna „Blokuje”: **Beta**, **Migracja**, **—** (nie blokuje), **Decyzja*
 | Dwa zadane biegi jednego dnia | DZIAŁA | nie rozstrzyga (wg `RC3.md`) | [P] zawodnik wskazuje, który bieg zalicza którą jednostkę, trener widzi to samo (`wybor-biegu.test.mjs`, `wspolne-one.test.mjs`) | — |
 | Odczucie i notatka po każdym treningu | DZIAŁA | `kalendarz.html:4028`, `zawodnik.html:9400` | [P] `ocenaTreningu`, `rozmowa-treningu.mjs`. Bieg FIT z odcinkami zostaje przy `ocenaBiegu` | — |
 | Odpowiedź trenera pod treningiem | DZIAŁA | `zawodnik.html:11312` | [P] `odpowiedzTreningu`. Jedna odpowiedź na wersję wpisu, w okresie bieżącej zgody | — |
-| Siła, rower, regeneracja w dzienniku zawodnika | DZIAŁA | `zawodnik.html:9400` | [P] zapis, korekta, wycofanie, wykonanie planu i raport. Dawna historia zostaje w starej aplikacji | Migracja (dawna historia) |
+| Siła, rower, regeneracja w dzienniku zawodnika | DZIAŁA | `zawodnik.html:9400` | [P] zapis, korekta, wycofanie, wykonanie planu i raport. Dawna historia wchodzi do dziennika przy przejściu (`migracja-one.test.mjs`) | — |
 | Oznaczenie wykonania treningu innego niż bieg | DZIAŁA | `kalendarz.html:2730` | [P] `wykonanieTreningu`: wskazanie wpisu, „niewykonany”, cofnięcie | — |
 | Rodzaj biegu (interwały, tempo, długi) bez planu | DZIAŁA | `zawodnik.html:9400` | [P] `rodzajBiegu`, a bez oznaczenia plik i plan. Tak samo w odznakach. Do starej aplikacji wraca rodzaj od zawodnika i z pliku (`migracja-powrot.test.mjs`) | — |
 | Przesunięcie treningu przez zawodnika | DZIAŁA | `kalendarz.html:4318` | [P] `przesunTrening`, do 31 dni, z historią u trenera | — |
@@ -206,7 +206,7 @@ Kolumna „Blokuje”: **Beta**, **Migracja**, **—** (nie blokuje), **Decyzja*
 | Znajomi, posty, brawa, komentarze, zdjęcia, blokady | DZIAŁA | `zawodnik.html` | [P] pisanie po pierwszym biegu co najmniej 1 km (`heritage/spolecznosc.mjs:46`) | — |
 | Odznaki (130) i wyzwania | DZIAŁA | `zawodnik.html` | [P] zależą od poprawnego rodzaju biegu, zob. 3.1 | — |
 | Pojedynki | DZIAŁA | `wyzwania.html:85` | [P] kilometry, liczba biegów, tempo 5 km | — |
-| Zawody: dodanie, zapis, wynik | DZIAŁA | `races.html:853`, `:897` | [P] `zawody.mjs`. Dodaje trener, zapis i wynik wpisuje zawodnik. Bez publicznej listy uczestników | — |
+| Zawody: dodanie, zapis, wynik | DZIAŁA | `races.html:853`, `:897` | [P] `zawody.mjs`. Dodaje trener, zapis i wynik wpisuje zawodnik. Bez publicznej listy uczestników. Przyszły zapis i cel ze starej aplikacji są na liście startów, a bez dystansu One o niego pyta (`migracja-powrot.test.mjs`, `proba-historii.py`) | — |
 | Miasto Dobra i akcje: zapisy, wkład, drużyny, firmy | CZĘŚCIOWO | `bieg.html:441`, `miasto*.html`, `firma-*` | [P] migawka i link do starego licznika, przykładowe ulice, bez zapisów | Migracja |
 | Dostęp trenera do społeczności | BRAK | nie ustalałem | [P] 403 | Decyzja |
 | Radio, GIF, gra „Wyzwanie” | BRAK | `radio.html`, `gra.html` | [K] | Decyzja |

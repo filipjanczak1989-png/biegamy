@@ -113,6 +113,10 @@ test('rozliczenie wykrywa każde celowe uszkodzenie',{skip:pomin},()=>{
     ['zgubiony albo zmieniony pojedynek','heritage',`UPDATE hv_pojedynki SET dane=${j('wygrana',"'adresat'")}`],
     ['brakujące zawody','klub',"DELETE FROM dawne_wydarzenia WHERE rodzaj='zawody'"],
     ['brakujący zapis na zawody','klub',"DELETE FROM dawne WHERE rodzaj='zapis'"],
+    ['brakujący albo zmieniony start','klub',"UPDATE starty_zawodnika SET metry=metry+100"],
+    ['brakujący albo zmieniony start','klub',"UPDATE starty_zawodnika SET stan='plan'"],
+    ['brakujący albo zmieniony start','klub',"INSERT INTO starty_zawodnika SELECT org,konto,'f'||substr(id,2),wersja,zawody,nazwa,dzien,metry,cel,stan,wynik,odbiorca,zapisano FROM starty_zawodnika"],
+    ['brakujący albo zmieniony start','klub',"DELETE FROM starty_zawodnika;UPDATE dawne SET stan='historia' WHERE stan='start'"],
     ['brakujący albo zmieniony wynik','klub',`UPDATE dawne SET dane=${j('oficjalny',2000)} WHERE rodzaj='wynik'`],
     ['brakujący rekord życiowy','klub',`UPDATE dawne SET dane=${j('wynik',"'39:59'")} WHERE rodzaj='rekord'`],
     ['akcja bez historii albo z inną sumą','klub',`UPDATE dawne_wydarzenia SET dane=${j('metry',1)} WHERE rodzaj='akcja'`],
@@ -424,7 +428,7 @@ test('historia osoby: strony, porty zawodów i akcji, cisza w skrzynce i nic cud
       const starty=await her({typ:'starty'})
       assert.equal(starty.dostepne,true)
       assert.deepEqual(starty.starty.map(x=>[x.nazwa,x.zgloszenie,x.wynikMs]),[['Maraton Wiosenny',true,null]])
-      assert.deepEqual(starty.cele.map(c=>c.nazwa),['Bieg „Dziesiątka”','Maraton Wiosenny'])
+      assert.deepEqual(starty.cele.map(c=>c.nazwa),['Bieg „Dziesiątka”','Maraton Wiosenny','Ultra nad rzeką'])
       const akcje=await her({typ:'akcje'})
       assert.deepEqual([akcje.ulica,akcje.historiaAkcji.map(a=>[a.nazwa,a.stan,a.naDzien])],[null,[['Bieg Mikołajkowy','zakończona','2026-12-22'],['Dla Fabianka','trwa','2026-12-22']]],'suma ze starej bazy nie udaje zestawienia zatwierdzonego przez organizatora')
       const nowe=(await her({typ:'skrzynka'})).filter(z=>z.nowa)

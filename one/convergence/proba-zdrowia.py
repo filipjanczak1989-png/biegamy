@@ -210,16 +210,22 @@ with tempfile.TemporaryDirectory() as dir, Popen(['node', '--no-warnings', 'prob
             a.locator('.odczucia summary').first.click()
             a.locator('.odczucia select').select_option('good')
             a.locator('.odczucia textarea').fill('Lekko do końca')
+            expect(a.locator('.odczucia')).to_contain_text('Trener nie ma dziś Twojej zgody na odczucia')
+            foto(a, 'zdrowie-bez-zakresu')
             a.locator('.odczucia').get_by_role('button', name='Zapisz zmianę').click()
-            for _ in range(50):
-                if widzi()['ocena']['comment']:
-                    break
-                a.wait_for_timeout(100)
+            expect(a.locator('.odczucia summary').first).to_contain_text('Dobrze', timeout=15000)
+
+            # Zapis dla siebie to jedno, a pokazanie trenerce drugie. Bez zakresu „odczucia” trenerka nie widzi słów, mimo zaznaczonego pola.
+            assert widzi()['ocena'] == {'feel': None, 'comment': ''}, widzi()['ocena']
+            a.get_by_role('link', name='Moje konto').click()
+            expect(a.locator('#zakladki')).to_contain_text('Dane o zdrowiu', timeout=15000)
+            zakladka(a, 'Zgody')
+            klik(a, 'Udziel: Odczucia')
+            expect(a.get_by_role('button', name='Cofnij: Odczucia', exact=True)).to_be_visible()
+            foto(a, 'zdrowie-zakres-odczuc')
             assert widzi()['ocena'] == {'feel': 'good', 'comment': 'Lekko do końca'}, widzi()['ocena']
 
             # Cofnięcie: jedno kliknięcie otwiera wyjaśnienie, drugie usuwa. Zostaje to, na co osoba się nie skarży.
-            a.get_by_role('link', name='Moje konto').click()
-            expect(a.locator('#zakladki')).to_contain_text('Dane o zdrowiu', timeout=15000)
             zakladka(a, 'Dane o zdrowiu')
             for nazwa in ('Odczucia', 'Żywienie'):
                 pytanie = karta_zgody(a, nazwa)

@@ -144,9 +144,16 @@ function historiaOsoby({db,w,o,konta,org,zegarekWOne,uwagi,zamkniete,kalendarz,t
       plany.set(x.id,!powod||powod==='bez-zmian'?{stan:'kalendarz/'+id,dane:x.dane}:zostaje??{stan:'historia',dane:{...bez,powod}})
     })
   }
+  // Zapis albo cel wycofany w starej aplikacji. Start, którego nikt nie ruszył w One, idzie za nią. Ruszony jest już sprawą osoby.
+  const naStart=(x,stan)=>stan==='start'?JSON.parse(x.dane).start.id:null,saRekordy=new Set(wiersze.map(x=>x.rodzaj+'/'+x.id))
+  for(const r of jest.values())if(['zapis','cel'].includes(r.rodzaj)&&r.stan!=='skasowany'&&!saRekordy.has(r.rodzaj+'/'+r.id)){
+    const nr=naStart(r,r.stan),zostal=nr&&wiersze.some(x=>x.dane.start?.id===nr)
+    if(nr)uwagi.wycofaneStarty+=db.prepare(zostal?"UPDATE starty_zawodnika SET stan='plan' WHERE org=? AND konto=? AND id=? AND wersja=1":'DELETE FROM starty_zawodnika WHERE org=? AND konto=? AND id=? AND wersja=1').run(org,konto,nr).changes
+    db.prepare("UPDATE dawne SET stan='skasowany' WHERE org=? AND konto=? AND rodzaj=? AND id=?").run(org,konto,r.rodzaj,r.id)
+  }
   for(const x of wiersze){
     const stary=jest.get(x.rodzaj+'/'+x.id)
-    if(bezZmian(x)){ile.bezZmian++;continue}
+    if(bezZmian(x)&&(stary.stan!=='skasowany'||x.rodzaj==='plan')){ile.bezZmian++;continue}
     // Druga osoba rekordu nie przechodzi albo usunęła konto w One. Jej słowa nie wchodzą bez niej.
     if(x.inny&&!konta.has(x.inny))continue
     let {stan,dane}=x
@@ -172,6 +179,11 @@ function historiaOsoby({db,w,o,konta,org,zegarekWOne,uwagi,zamkniete,kalendarz,t
       }
     }
     if(x.rodzaj==='plan')({stan,dane}=plany.get(x.id))
+    // Start jest już na liście i idzie za starą aplikacją, dopóki nikt nie ruszył go w One. Potem nowy termin osoba widzi przy nim i sama go przyjmuje.
+    if(stary?.stan==='start'&&naStart(stary,stary.stan)===dane.start?.id){
+      stan='start'
+      if(dane.start.metry)db.prepare('UPDATE starty_zawodnika SET nazwa=?,dzien=?,metry=? WHERE org=? AND konto=? AND id=? AND wersja=1').run(dane.start.nazwa,dane.start.dzien,dane.start.metry,org,konto,dane.start.id)
+    }
     zapisz.run(org,konto,x.rodzaj,x.id,x.dzien,x.inny?konta.get(x.inny):null,stan,odciski.get(x),JSON.stringify(dane))
     ile[stary?'zmienione':'nowe']++
   }
@@ -271,7 +283,7 @@ export async function wczytaj({paczka,katalog,odczytajMedia,org='biegamy',nazwaO
     zglos('Konta gotowe: nowych '+nowe.length)
     const ksiega=new Map(db.prepare('SELECT tabela,klucz,los,odcisk FROM dawne_rekordy WHERE org=?').all(org).map(r=>[r.tabela+'\n'+r.klucz,r]))
     const znane=new Map([...ksiega].map(([k,r])=>[k,r.los]))
-    const uwagi={...w.uwagi,zmienionePoPrzejsciu:0,odwolanePlany:0,zmienioneWyniki:[]},historia={nowe:0,zmienione:0,bezZmian:0}
+    const uwagi={...w.uwagi,zmienionePoPrzejsciu:0,odwolanePlany:0,wycofaneStarty:0,zmienioneWyniki:[]},historia={nowe:0,zmienione:0,bezZmian:0}
     const polaczenie=db.prepare("SELECT name FROM sqlite_master WHERE name='intervals_polaczenia'").get()&&db.prepare('SELECT 1 FROM intervals_polaczenia WHERE konto=?')
     const wydarzenie=db.prepare('INSERT INTO dawne_wydarzenia(org,rodzaj,id,dzien,dane) VALUES(?,?,?,?,?) ON CONFLICT(org,rodzaj,id) DO UPDATE SET dzien=excluded.dzien,dane=excluded.dane')
     // Wynik zakończonej akcji jest ostateczny od chwili, gdy One poznało go po dniu rozliczenia. Późniejsza zmiana w starej bazie trafia do raportu.

@@ -155,7 +155,9 @@ function tylkoWOne(czytaj,org,osoba){
     blokiPlanu:wiersze('bloki_planu','SELECT konto FROM bloki_planu WHERE org=?'),
     szkicePlanow:wiersze('warsztat_trenera','SELECT trener AS konto FROM warsztat_trenera WHERE org=? AND aktywny=1'),
     rekordyWpisane:wiersze('rekordy_osobiste','SELECT konto FROM rekordy_osobiste WHERE org=? AND czas IS NOT NULL'),
-    startyZawodnika:wiersze('starty_zawodnika','SELECT konto FROM starty_zawodnika WHERE org=?'),
+    // Start przeniesiony i nieruszony stara baza ma u siebie jako zapis albo cel.
+    startyZawodnika:wiersze('starty_zawodnika',`SELECT konto FROM starty_zawodnika s WHERE org=? AND NOT(wersja=1 AND EXISTS(SELECT 1 FROM dawne d
+      WHERE d.org=s.org AND d.konto=s.konto AND d.rodzaj IN ('zapis','cel') AND d.stan='start' AND json_extract(d.dane,'$.start.id')=s.id))`),
     wpisyZywienia:wiersze('zdarzenia',"SELECT konto FROM zdarzenia WHERE org=? AND rodzaj IN ('posilek','porcja')")}
 }
 

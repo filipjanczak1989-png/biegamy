@@ -114,7 +114,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
     if(w.ocena){
       el(blok,'b','Samopoczucie · '+oddech(w.ocena,'bez oceny'))
       if(w.ocena.comment)tekst(blok,w.ocena.comment)
-      el(blok,'p',w.ocena.dlaTrenera?'Trener widzi ten wpis.':'Ten wpis widzisz tylko Ty.','sub')
+      el(blok,'p',!w.ocena.dlaTrenera?'Ten wpis widzisz tylko Ty.':wglad?.odczucia===false?'Trener zobaczy ten wpis, gdy dasz mu zgodę na odczucia.':'Trener widzi ten wpis.','sub')
     }
     for(const o of w.odpowiedzi){
       const r=el(blok,'div','','uwaga')

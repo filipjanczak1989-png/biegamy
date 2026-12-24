@@ -23,7 +23,7 @@ try{
   const konta=Object.fromEntries(nowe.map(([n,nr])=>[n,{id:uid(100000+nr),email:n+'@example.test',haslo:'proba-'+randomBytes(9).toString('base64url'),nazwa:n,rola:'zawodnik',...(n==='trener'?{totp:nowySekret()}:{})}]))
   wydawca=wydawcaProbny(Object.values(konta),{dozwolone:o=>o==='http://127.0.0.1:'+usluga?.port})
   const adres=await wydawca.start()
-  usluga=await gospodarz({tryb:'proba',zDokumentami:true,katalog,kopie,logowanie:{wydawca:adres,klucz:wydawca.kluczPubliczny},pisz:()=>{}})
+  usluga=await gospodarz({tryb:'proba',beta:'Zamknięta Beta',zDokumentami:true,katalog,kopie,logowanie:{wydawca:adres,klucz:wydawca.kluczPubliczny},pisz:()=>{}})
   console.log('http://127.0.0.1:'+usluga.port)
   console.log(JSON.stringify({wydawca:adres,konta}))
 }catch(e){s.zamknij();throw e}

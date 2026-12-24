@@ -45,12 +45,19 @@ Dla Astry i audytorki. Plan dnia dla Filipa: `one/hosting/przejscie/DZIEN-PRZEJS
 
 Heritage dostaje zawody i akcje przez porty `starty` i `akcje`, które już miał.
 
+## Zapisy i cele startowe
+
+- Zapis i cel na zawody, które dopiero będą, wchodzą na listę startów One (`starty_zawodnika`), razem z przygotowaniami i „Ułóż plan do startu”. Zapis i cel na te same zawody to jeden start.
+- Trener widzi je na tej samej zgodzie co plan. Dlatego czekają na decyzję osoby razem z biegami.
+- Stara aplikacja zna dystans tylko z kalendarza zawodów. Celu wpisanego ręcznie nie zgadujemy z nazwy: ekran Starty pokazuje go jako „Uzupełnij dystans”.
+- Do czasu przejścia nietknięty start idzie za starą aplikacją: nowy termin, wypisanie i skasowany cel. Zmieniony albo usunięty w One jest już sprawą osoby.
+- Dawne wyniki i cele, które minęły, zostają w historii. Czasu niepotwierdzonego przez organizatora One nie liczy do statystyk.
+
 ## Zadania
 
 - **Klaudiusz:** spacer wpisany ręką w One nie wchodzi do licznika trwającej akcji, choć stara aplikacja liczy marsze. Biegi i marsze z zegarka wchodzą. Do zrobienia przed pierwszą akcją, która trafi na okres przejścia.
 - **Lokalna Astra:** strona powitalna dla kogoś bez konta.
 - **Astra Cloud:** odbiór RC3 na dokładnym SHA.
-- **Klaudiusz:** dawne cele startowe na listę „Starty”, po etapie 7. Stara aplikacja zna nazwę i dzień, a dystans tylko przy zawodach z kalendarza, więc bez niego osoba uzupełnia go sama. Do tego czasu widać je w kalendarzu zawodów, tylko do odczytu.
 
 ## Dowody
 

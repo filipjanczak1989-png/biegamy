@@ -300,6 +300,12 @@ export function przeklad(paczka,{teraz=Date.parse(paczka.manifest.wykonano),godz
     }
   }
   const wydarzenia=[],zawody=new Map()
+  // Zapis i cel na zawody, które dopiero będą, wchodzą do jedynej listy startów One. Stara aplikacja zna dystans tylko z kalendarza zawodów.
+  // Z nazwy go nie zgadujemy: taki cel One pokazuje przy startach i pyta osobę.
+  const start=(ath,rekord,nazwa,dzien,r,stan)=>{
+    const m=wymiar(r?.distance_km),metry=m>=100&&m<=1000000?m:null,n=napis(nazwa)?.replace(/[\s\u0000-\u001f\u007f]+/g,' ').slice(0,120).trim()
+    return n&&dzien>=dzis?[{...rekord,start:zwiezle({id:skrot(['start',ath,r?.id??[n.toLowerCase(),dzien]]).slice(0,32),zawody:r?'dawne/'+r.id:null,nazwa:n,dzien,metry,stan})},metry?{stan:'start-czeka'}:{}]:[rekord]
+  }
   for(const r of d.races){
     const dz=data(r.date),ok=r.status==='approved'&&dz&&napis(r.name)
     zapisz('races',r,ok?'zawody':'niezatwierdzone')
@@ -310,7 +316,7 @@ export function przeklad(paczka,{teraz=Date.parse(paczka.manifest.wykonano),godz
   for(const s of d.race_signups){
     const o=osoby.get(s.athlete_id),r=zawody.get(s.race_id)
     zapisz('race_signups',s,!o?brak(s.athlete_id):r?'zapis':'niezatwierdzone',o?.ath??null)
-    if(o&&r)dopisz(o.ath,'zapis',s.id,data(r.date),{nazwa:napis(r.name),zawody:r.id,metry:wymiar(r.distance_km)||null})
+    if(o&&r)dopisz(o.ath,'zapis',s.id,data(r.date),...start(o.ath,{nazwa:napis(r.name),zawody:r.id,metry:wymiar(r.distance_km)||null},r.name,data(r.date),r,'zapisany'))
   }
   for(const w of d.wyniki_zgloszone){
     const o=osoby.get(w.athlete_id)
@@ -333,7 +339,8 @@ export function przeklad(paczka,{teraz=Date.parse(paczka.manifest.wykonano),godz
       const id=skrot([napis(c.name),data(c.date)]).slice(0,24)
       if(byly.has(id))continue
       byly.add(id)
-      dopisz(o.ath,'cel',id,data(c.date),{nazwa:napis(c.name),data:data(c.date),zawody:zawody.has(c.race_id)?c.race_id:null})
+      const r=zawody.get(c.race_id)
+      dopisz(o.ath,'cel',id,data(c.date),...start(o.ath,{nazwa:napis(c.name),data:data(c.date),zawody:r?r.id:null},r?.name??c.name,data(r?.date??c.date),r,'plan'))
     }
     if(o.zegarek)dopisz(o.ath,'zegarek','intervals',dzienW(ms(a.intervals_connected_at)??teraz),{od:ms(a.intervals_connected_at)})
   }

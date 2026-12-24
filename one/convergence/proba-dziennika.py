@@ -114,8 +114,21 @@ def rozmowa_pod_treningiem(tr, a):
     k.get_by_text('Zmień wpis', exact=True).click()
     k.get_by_label('Pokaż ocenę i notatkę trenerowi').check()
     klik(a, 'Zapisz zmianę')
-    expect(k).to_contain_text('Trener widzi ten wpis.')
+    # Samo zaznaczenie nie wystarcza. Trener ma zgodę na plan i treningi, a słowa zawodnika wymagają osobnego zakresu, i ekran mówi to wprost.
+    expect(k).to_contain_text('Trener zobaczy ten wpis, gdy dasz mu zgodę na odczucia.')
     klik(tr, 'Odśwież widok')
+    expect(tr.locator('[data-trening]')).to_contain_text('Zawodnik nie pokazał Ci odczuć')
+    foto(a, 'rozmowa-bez-zakresu')
+    w = polecenie(a, 'genesis', {'typ': 'udziel', 'odbiorca': 'demo', 'zakresy': ['odczucia'], 'klucz': 'odczucia-w-probie'})
+    assert w['s'] == 200, w
+    # Zmiana zgody zamyka otwarte karty obu kont. Ich 401 jest spodziewane.
+    tydzien(a, 'Zawodnik 02')
+    klik(a, 'Dziennik treningów')
+    expect(k).to_contain_text('Trener widzi ten wpis.')
+    tydzien(tr, 'Studio • trzy role')
+    klik(tr, 'Zawodnik 02')
+    klik(tr, 'Dziennik treningów')
+    bledy[:] = [b for b in bledy if not b.startswith('401 ')]
     t = tr.locator('[data-trening]')
     expect(t).to_contain_text('<b>ostatnie dwa km</b> marszem')
     expect(tr.locator('main')).to_contain_text('Czekają na Twoją odpowiedź · 1')

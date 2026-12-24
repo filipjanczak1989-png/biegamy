@@ -209,6 +209,15 @@ Stan „brak danych” oznacza brak powiązanego zapisu. Nie zamieniamy go na �
 - O zmianie lub odwołaniu zawodów zawodnik dowiaduje się w „Starty”. Osobnego powiadomienia nie ma.
 - Porównywarki różnych zawodników nie ma. Wymaga decyzji o zgodach.
 
+## Dawne zapisy i cele startowe (Klaudiusz I)
+
+- Przy przejściu przyszły zapis i cel ze starej aplikacji stają się zwykłym startem w `starty_zawodnika`. Zapis idzie przez listę z `samodzielny.mjs`, więc limit, okres zgody i ekran są wspólne.
+- Cel wpisany ręcznie nie ma w starej aplikacji dystansu. `mojeStarty` oddaje taki cel zawodnikowi w polu `dawneCele`, a ekran pyta o dystans. Trener tego pola nie dostaje.
+
+| Obszar | Co zmieniono | Dla kogo |
+|---|---|---|
+| `samodzielny.mjs`, `widok-startow.mjs` | Port `dawneCele` i formularz „Uzupełnij dystans”. Zapisują dotychczasowe `zapiszStart` i `zapiszSie` | Klaudiusz III |
+
 ## Plan na zegarek (Klaudiusz I)
 
 - `convergence/plan-zegarka.mjs` nie ma własnego planu. Co minutę porównuje kalendarz One z tym, co wysłał, i dosyła różnicę. Ekrany i polecenia planu nie muszą o nim wiedzieć: wystarczy, że zapis trafi do `plan_biegow`.

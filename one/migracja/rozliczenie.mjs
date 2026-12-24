@@ -322,10 +322,25 @@ export function rozlicz({paczka,katalog,org='biegamy',fala=null}){
 
     // 6. Zawody, wyniki, rozmowy, akcje. Kilometry akcji policzyła stara baza własną funkcją.
     const wydarzenia=new Map(czytaj('klub','SELECT rodzaj,id,dzien,dane FROM dawne_wydarzenia WHERE org=?',org).map(r=>[r.rodzaj+'/'+r.id,j(r)])),ma1=(ath,rodzaj,id)=>(wHistorii.get(konto.get(ath))??[]).find(r=>r.rodzaj===rodzaj&&r.id===String(id))
-    const w0=liczby.wydarzenia={zawody:0,zapisy:0,wyniki:0,rekordy:0,akcje:0,udzialy:0,rozmowy:0,zmienioneWyniki:0}
+    const w0=liczby.wydarzenia={zawody:0,zapisy:0,starty:0,startyUsunieteWOne:0,wyniki:0,rekordy:0,akcje:0,udzialy:0,rozmowy:0,zmienioneWyniki:0}
     const zawody=new Set()
     for(const r of d.races)if(r.status==='approved'){const x=wydarzenia.get('zawody/'+r.id);w0.zawody++;zawody.add(r.id);sprawdz(x?.dzien===String(r.date).slice(0,10)&&x.dane.nazwa===tekst(r.name),'brakujące zawody',r.id)}
     for(const z of d.race_signups)if(konto.has(z.athlete_id)&&zawody.has(z.race_id)){w0.zapisy++;sprawdz(ma1(z.athlete_id,'zapis',z.id)?.dane.zawody===z.race_id,'brakujący zapis na zawody',z.id)}
+    // Zapis i cel na zawody, które dopiero będą, stoją na liście startów One raz, z dniem i dystansem ze starego kalendarza. Do decyzji osoby czekają.
+    // Startu, który osoba usunęła w One, nie przywracamy, więc go liczymy, zamiast nazywać błędem.
+    const starty=grupy(czytaj('klub','SELECT konto,id,wersja,zawody,dzien,metry,stan FROM starty_zawodnika WHERE org=?',org),r=>r.konto+'\n'+r.zawody)
+    const przyszle=new Map(d.races.filter(r=>zawody.has(r.id)&&String(r.date).slice(0,10)>=dzienW(teraz)&&metry(r.distance_km)>=100&&metry(r.distance_km)<=1000000).map(r=>[r.id,r]))
+    const cele=a=>{try{const l=typeof a.race_goals==='string'?JSON.parse(a.race_goals):a.race_goals;return Array.isArray(l)?l:[]}catch{return []}}
+    const zapisani=new Set(d.race_signups.map(z=>z.athlete_id+'\n'+z.race_id)),chce=new Set([...zapisani,...d.athletes.flatMap(a=>cele(a).map(c=>a.id+'\n'+c?.race_id))])
+    for(const para of chce){
+      const [ath,nr]=para.split('\n'),r=przyszle.get(nr),k=konto.get(ath)
+      if(!r||!k)continue
+      const rekordy=(wHistorii.get(k)??[]).filter(x=>['zapis','cel'].includes(x.rodzaj)&&x.dane.zawody===nr&&x.stan!=='skasowany'),l=starty.get(k+'\n'+'dawne/'+nr)??[],nasz=rekordy.some(x=>x.stan==='start')
+      w0.starty++
+      if(skad.get(k).stan==='czeka'){sprawdz(rekordy.length&&rekordy.every(x=>x.stan==='start-czeka')&&!l.length,'start nie czeka na decyzję osoby',nr);continue}
+      if(!l.length&&nasz){w0.startyUsunieteWOne++;continue}
+      sprawdz(l.length===1&&rekordy.every(x=>x.stan!=='start-czeka')&&(l[0].wersja>1||!nasz||l[0].metry===metry(r.distance_km)&&l[0].dzien===String(r.date).slice(0,10)&&l[0].stan===(zapisani.has(para)?'zapisany':'plan')),'brakujący albo zmieniony start',nr)
+    }
     for(const w of d.wyniki_zgloszone)if(konto.has(w.athlete_id)){const x=ma1(w.athlete_id,'wynik',w.id);w0.wyniki++;sprawdz(x&&(x.dane.czas??null)===(w.czas_s??null)&&(x.dane.oficjalny??null)===(w.oficjalny_czas_s??null),'brakujący albo zmieniony wynik',w.id)}
     for(const ath of konto.keys())for(const pole of ['pb_5k','pb_10k','pb_half','pb_marathon']){const v=tekst(profil.get(ath)[pole]);if(v){w0.rekordy++;sprawdz(ma1(ath,'rekord',pole)?.dane.wynik===v,'brakujący rekord życiowy',ath+' '+pole)}}
     const kmAkcji=new Map(paczka.wyliczenia.akcje.map(a=>[a.akcja,a.km]))

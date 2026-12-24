@@ -58,7 +58,7 @@ const lista=[
   ['tozsamosc.mjs',"odczucia:ma(s,cel,'odczucia')","odczucia:zdrowie.wazna(cel,'odczucia')",P],
   ['tozsamosc.mjs',"wgladTrenera:Object.fromEntries(ZDROWIE.map(n=>[n,z[n]===true]))","wgladTrenera:Object.fromEntries(ZDROWIE.map(n=>[n,true]))",P],
   ['tozsamosc.mjs',"saDane:!!osobowe?.saDaneOZdrowiu(konto,kategoria)","saDane:false",Z],
-  ['tozsamosc.mjs',"return {...w,zdrowie:zdrowie.zgody(k.konto),...(jest?","return {...w,...(jest?",Z],
+  ['tozsamosc.mjs',"return {...w,...(zdrowie.wlaczone?{zdrowie:zdrowie.zgody(k.konto)}:{}),...(jest?","return {...w,...(jest?",Z],
   ['../historia-serii.mjs',"trener&&(ukryte||!mozna(w)","trener&&(!mozna(w)",Z],
   ['../pomiar-biegu.mjs',"trener&&prawa.odczucia===false&&w.ocena?","false?",Z],
   ['../pomiar-biegu.mjs',"!!zaZgoda&&bezA===bezB","bezA===bezB",Z],

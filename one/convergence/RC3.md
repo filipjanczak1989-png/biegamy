@@ -25,7 +25,7 @@ Gałąź `codex/biegamy-rc3-zlozenie`: **jedno wspólne złożenie One**. **RC3 
 | Operation One, etap 5: plan bez trenera, kopia tygodnia, cele startowe | claude/sweet-hamilton-fh9lie | `6da44a52`, zbudowany już na wspólnym `35a00f30` | w całym RC3 |
 | Operation One, etapy 6 i 7: rozmowy, ustawienia powiadomień, zawody i statystyki | claude/sweet-hamilton-fh9lie | `1451e249` | w całym RC3 |
 | Niezależny odbiór prywatności, faza II: zakres odczuć jako warunek dla trenera, akcja odporna na usunięcie konta, brama AI na atrapach | codex/one-privacy-security | `bba3fe8f` | w całym RC3 |
-| Dawny plan, rower i siła przy przejściu, plan na zegarek | to złożenie | commity po `35a00f30` | w całym RC3 |
+| Dawny plan, rower, siła, zapisy i cele przy przejściu, plan na zegarek | to złożenie | commity po `35a00f30` | w całym RC3 |
 
 Co świadomie zostaje poza złożeniem:
 
@@ -99,6 +99,20 @@ Listy tego, co wolno poszczególnym rolom w One, są takie same jak w RC2. Żadn
 | `zlecBieg` z całym tygodniem i opisem | tylko obecny trener tego zawodnika | relacja i zgoda na plan |
 | `historiaBiegow` z kalendarzem | tylko obecny trener tego zawodnika | relacja i zgoda na plan. Pokazuje sam plan, bez wykonanych biegów |
 | pytania o powtórzone treningi w `dawne` | tylko zawodnik, tylko swoje | najpierw jego decyzja o trenerze |
+| `treningi`, `ocenaTreningu`, `odpowiedzTreningu` | zawodnik swoje, obecny trener czyta i odpowiada | relacja, zgoda na treningi, a dla ocen i notatek także zakres `odczucia` |
+| `zapiszAktywnosc`, `przyjmijZZegarka`, `wycofajAktywnosc`, `rodzajBiegu`, `wykonanieTreningu` | tylko zawodnik, tylko swój dziennik | |
+| `wlasnyTrening`, `przesunTrening`, `decyzjaWlasna`, `podgladPlanu`, `zapiszPlan`, `kopiujTydzien`, `cofnijPlan`, `mojePlany` | tylko zawodnik, tylko swój plan | trening trenera można tylko przesunąć, do 31 dni, i trener to widzi |
+| szkice, szablony, wdrożenia, grupy, notatki i bloki (`warsztat`, `wdrozPlan`, `panelTrenera`, `zapiszNotatke` i pozostałe) | tylko trener | plan trafia wyłącznie do osób, które dały mu zgodę na plan. Notatkę widzi jej autor |
+| `analiza`, `raportOkresu`, `zapiszRekord` | zawodnik swoje, trener czyta | okres obecnej zgody. Rekord wpisuje tylko zawodnik |
+| `regeneracja`, `zapiszRegeneracje` | tylko zawodnik | w Becie zamknięte do czasu osobnej zgody |
+| `zywienie`, `wpisPosilku`, `usunPosilek` | zawodnik swoje, trener czyta | trener tylko z zakresem `zywienie`. W Becie zamknięte, dopóki nie zapowie tego treść zgody |
+| `rozmowy`, `rozmowa`, `napisz`, `odczytRozmowy`, `wycofajWiadomosc`, `zglosWiadomosc` | dwaj zawodnicy | obecna znajomość, bez blokady, oba profile widoczne |
+| `wyslijZdjecie`, `zdjecieRozmowy`, `usunZdjecieRozmowy` | strony rozmowy | prawo do rozmowy przy każdym odczycie |
+| `zgloszoneWiadomosci`, `zdjecieZgloszone`, `rozstrzygnijZgloszenie` | moderator pełny | jedna zgłoszona wiadomość bez nazw, nigdy we własnej sprawie |
+| `ustawieniaPowiadomien` | zawodnik i trener, tylko swoje | `telefon`, `dodajTelefon` i `usunTelefon` są nieaktywne |
+| `kalendarzZawodow`, `zapiszZawody` | zapis: trenerzy organizacji. Odczyt: zawodnicy i trenerzy | zapisanych podopiecznych widzi tylko ich trener ze zgodą na plan |
+| `zapiszSie`, `zapiszWynik`, `przyjmijTermin`, `zapiszStart`, `usunStart`, `mojeStarty`, `statystykiStartow`, `porownajStarty` | zawodnik swoje, trener czyta | okres obecnej zgody na plan |
+| `planWlacz`, `planWylacz` w `zegarek` | tylko zawodnik, tylko swój zegarek | osobna zgoda i osobne prawo do kalendarza w intervals.icu |
 
 Dowód: siedem ról i dziewięć poleceń w `rc3-wspolne.test.mjs`. Dopuszczenie organizacji nie daje nikomu cudzego dziennika.
 

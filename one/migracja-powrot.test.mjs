@@ -9,6 +9,7 @@ import {wyczyscPliki} from './convergence/dane-osobowe.mjs'
 import {gospodarz} from './hosting/gospodarz.mjs'
 import {nowySekret,totp,wydawcaProbny} from './convergence/wydawca-probny.mjs'
 import {dowodBiegaMy} from './convergence/logowanie.mjs'
+import {celeBezDystansu} from './convergence/dawne.mjs'
 import {otworzOne,wczytaj} from './migracja/wczytaj.mjs'
 import {opis,rozlicz} from './migracja/rozliczenie.mjs'
 import {powrot} from './migracja/powrot.mjs'
@@ -266,6 +267,87 @@ test('powrót planu: tylko pola zmienione w One, odcinki słowami, a rekordu rus
     assert.equal(ile(),bylo)
     zgodne(C.paczka,k)
   }finally{z.zamknij()}
+})
+
+test('starty: przyszły zapis i cel są na liście startów One, bez dystansu czekają na osobę, a wycofane w starej aplikacji znikają',{skip:pomin},async()=>{
+  jest(TERAZ)
+  const maraton=s.pg.zapytaj("select id from public.races where name='Maraton Wiosenny'")[0].id,bez=uid(730001)
+  const cele=(kto,lista)=>s.pg.zapytaj(`update public.athletes set race_goals='${JSON.stringify(lista)}' where id='${ath(kto)}'`)
+  s.pg.zapytaj(`insert into public.races(id,name,date,distance_km,status,created_at) values('${bez}','Festiwal Biegowy','2027-02-14',null,'approved',now());insert into public.race_signups(id,race_id,athlete_id,created_at) values('${uid(730002)}','${bez}','${ath('ala')}',now())`)
+  const zMaratonem={name:'Maraton Wiosenny',date:'2027-04-18',race_id:maraton},ultra={name:'Ultra nad  rzeką',date:'2027-06-12'}
+  cele('ala',[zMaratonem,ultra,{name:'Zeszłoroczny',date:'2025-06-12'}])
+  cele('bartek',[zMaratonem])
+  // Bartka przypisał trener, bez prośby. Powrót z wcześniejszej próby zakończył tę współpracę, więc ją przywracamy.
+  s.pg.zapytaj(`update public.athletes set coach_id='${login('trener')}' where id='${ath('bartek')}'`)
+  const A=s.eksportuj(),k=s.nowy()
+  await wczytajDo(k,A.paczka)
+  const ala=konto(k,'ala'),bartek=konto(k,'bartek'),trener=konto(k,'trener'),lista=kto=>sql(k,'klub','SELECT zawody,nazwa,dzien,metry,cel,stan,wersja FROM starty_zawodnika WHERE konto=? ORDER BY dzien,id',kto).map(w=>({...w}))
+  const wejdz=async(kto,fn,rola)=>{const o=otworzOne(k,{zegar:()=>TERAZ+20*MIN});try{return await sesja(o,kto,(id,rew)=>fn(o,id,rew),rola)}finally{o.zamknij()}}
+  const start=o=>({zawody:'dawne/'+maraton,nazwa:'Maraton Wiosenny',dzien:'2027-04-18',metry:42195,cel:null,stan:'zapisany',wersja:1,...o})
+  assert.deepEqual([lista(ala),lista(bartek)],[[start()],[]],'Ala prosiła o trenera w starej aplikacji, a Bartek dopiero zdecyduje, tak jak o planie i biegach')
+  zgodne(A.paczka,k)
+  await wejdz(bartek,(o,id,rew)=>o.historia.polecenie(id,rew(),{typ:'decyzja',trener:false}))
+  assert.deepEqual([lista(ala),lista(bartek)],[[start()],[start({stan:'plan'})]],'zapis i cel na te same zawody to jeden start')
+  zgodne(A.paczka,k)
+  // Trener widzi start na tej samej zgodzie co plan. Kto jej nie dał, tego startu nie pokazujemy.
+  await wejdz(trener,(o,id)=>{
+    assert.deepEqual(o.uslugi.trener.mojeStarty(o.p,id,{cel:ala}).starty.map(w=>w.nazwa),['Maraton Wiosenny'])
+    assert.equal(Object.hasOwn(o.uslugi.trener.mojeStarty(o.p,id,{cel:ala}),'dawneCele'),false,'cel bez dystansu to rozmowa z osobą, nie z trenerem')
+    assert.throws(()=>o.uslugi.trener.mojeStarty(o.p,id,{cel:bartek}),e=>e.kod===403)
+  },'trener')
+  await wejdz(ala,(o,id)=>{
+    const {mojeStarty,zapiszSie,zapiszStart,kalendarzZawodow}=o.uslugi.trener,x=()=>mojeStarty(o.p,id,{}).dawneCele,[festiwal,rzeka]=x()
+    assert.deepEqual(celeBezDystansu(new DatabaseSync(plikiW(k).klub,{readOnly:true}))('biegamy',ala,'2027-03-01').map(c=>c.nazwa),['Ultra nad rzeką'],'po dniu zawodów cel już o nic nie pyta')
+    assert.deepEqual([festiwal,rzeka].map(({id:_,...c})=>c),[{zawody:'dawne/'+bez,nazwa:'Festiwal Biegowy',dzien:'2027-02-14',stan:'zapisany'},{nazwa:'Ultra nad rzeką',dzien:'2027-06-12',stan:'plan'}],'dystansu nie zgadujemy, a przeszły cel zostaje w historii')
+    zapiszSie(o.p,id,{id:festiwal.id,zawody:festiwal.zawody,metry:15000,cel:null})
+    zapiszStart(o.p,id,{id:rzeka.id,wersja:0,nazwa:rzeka.nazwa,dzien:rzeka.dzien,metry:62000,cel:null})
+    assert.deepEqual([x(),kalendarzZawodow(o.p,id,{}).zawody.map(w=>w.moj?.stan)],[[],['zapisany','zapisany']])
+  })
+  zgodne(A.paczka,k)
+  assert.equal(powrot({paczka:A.paczka,katalog:k,zegar:()=>TERAZ+30*MIN}).raport.doDecyzji.startyZawodnika,2,'do decyzji idą tylko starty, których stara baza nie zna')
+  // Bartek dopisał w One docelowy czas. Potem stara aplikacja zmieniła termin zawodów: nietknięty start idzie za nią, a zmieniony mówi o tym osobie.
+  await wejdz(bartek,(o,id)=>o.uslugi.trener.zapiszStart(o.p,id,{id:o.uslugi.trener.mojeStarty(o.p,id,{}).starty[0].id,wersja:1,nazwa:'Maraton Wiosenny',dzien:'2027-04-18',metry:42195,cel:14400}))
+  s.pg.zapytaj(`update public.races set date='2027-04-25' where id='${maraton}'`)
+  const B=s.eksportuj()
+  await wczytajDo(k,B.paczka)
+  zgodne(B.paczka,k)
+  assert.deepEqual([lista(ala).length,lista(ala).find(w=>w.metry===42195)],[3,start({dzien:'2027-04-25'})],'drugie wczytanie niczego nie dubluje')
+  await wejdz(bartek,(o,id)=>assert.deepEqual(o.uslugi.trener.mojeStarty(o.p,id,{}).starty.map(w=>[w.dzien,w.cel,w.zmiana]),[['2027-04-18',14400,{stan:'ogłoszone',dzien:'2027-04-25'}]]))
+  // Ala wypisała się w starej aplikacji, ale cel zostaje, więc start zostaje już nie jako zapis. Bartek skasował cel, który zdążył zmienić w One.
+  s.pg.zapytaj(`delete from public.race_signups where race_id='${maraton}'`)
+  cele('bartek',[])
+  const C=s.eksportuj()
+  await wczytajDo(k,C.paczka)
+  zgodne(C.paczka,k)
+  assert.deepEqual(lista(ala).find(w=>w.metry===42195),start({dzien:'2027-04-25',stan:'plan'}))
+  assert.deepEqual(lista(bartek),[start({stan:'plan',cel:14400,wersja:2})],'zmieniony w One jest już sprawą osoby')
+  cele('ala',[ultra])
+  const D=s.eksportuj()
+  await wczytajDo(k,D.paczka)
+  assert.deepEqual(lista(ala).map(w=>w.metry),[15000,62000],'nietknięty start znika razem z celem, a dodane w One zostają')
+  // Cel wraca i dopiero potem dochodzi zapis: to dalej jeden start. Usunięty w One nie wraca z kolejnym wczytaniem.
+  cele('ala',[zMaratonem])
+  await wczytajDo(k,s.eksportuj().paczka)
+  assert.equal(lista(ala).find(w=>w.metry===42195)?.stan,'plan')
+  const zapis=n=>s.pg.zapytaj(`insert into public.race_signups(id,race_id,athlete_id,created_at) values('${uid(n)}','${maraton}','${ath('ala')}',now())`)
+  zapis(730003)
+  const E=s.eksportuj()
+  await wczytajDo(k,E.paczka)
+  zgodne(E.paczka,k)
+  assert.deepEqual([lista(ala).length,lista(ala).find(w=>w.metry===42195)?.stan],[3,'zapisany'])
+  await wejdz(ala,(o,id)=>{const w=o.uslugi.trener.mojeStarty(o.p,id,{}).starty.find(w=>w.metry===42195);o.uslugi.trener.usunStart(o.p,id,{id:w.id,wersja:w.wersja})})
+  s.pg.zapytaj(`update public.races set city='Inny las',date='2027-04-26' where id='${maraton}'`)
+  const F=s.eksportuj()
+  await wczytajDo(k,F.paczka)
+  assert.equal(lista(ala).length,2)
+  assert.deepEqual(zgodne(F.paczka,k).liczby.wydarzenia.startyUsunieteWOne,1)
+  // Kto zapisał się w One sam, zanim przyszedł jego dawny zapis, ma jeden start: swój.
+  await wejdz(ala,(o,id)=>o.uslugi.trener.zapiszSie(o.p,id,{id:'e'.repeat(32),zawody:'dawne/'+maraton,metry:42195,cel:13000}))
+  s.pg.zapytaj(`delete from public.race_signups where race_id='${maraton}'`)
+  await wczytajDo(k,s.eksportuj().paczka)
+  zapis(730004)
+  await wczytajDo(k,s.eksportuj().paczka)
+  assert.deepEqual(lista(ala).filter(w=>w.metry===42195).map(w=>w.cel),[13000])
 })
 
 test('prawdziwy serwer: stare hasło otwiera konto z całym dorobkiem, a dogrywka działa przy pracującym One',{skip:pomin,timeout:120000},async t=>{
