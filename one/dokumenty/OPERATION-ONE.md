@@ -78,6 +78,8 @@ Stan „brak danych” oznacza brak powiązanego zapisu. Nie zamieniamy go na �
 - Ocena biegu FIT z odcinkami (`ocenaBiegu`) ma własną ścieżkę i nie wchodzi do licznika „czeka na odpowiedź”.
 - Jedno zatwierdzenie obejmuje do 30 osób i 400 treningów na osobę.
 - Panel dla 52 osób z planem na 17 tygodni liczył się na maszynie prób ok. 270 ms. Większych zespołów nie mierzono.
+- Po etapie 3 panel liczy też formę każdej osoby. Przy 22 zawodnikach z 300 biegami trwa to ok. 0,9 s i przez ten czas serwer nikomu nie odpowiada. Na Betę do 20 osób wystarczy, ale przed większą grupą trzeba to skrócić, na przykład zapamiętać wynik do zmiany dziennika.
+- Osoba, która dała trenerowi zgodę na same treningi, bez planu, nie pojawia się w panelu wcale. Powinna być z opisem „brak zgody na plan”.
 - Zawodnik nie zapisze jeszcze planu z generatora we własnym kalendarzu.
 
 ## Etap 3: Forma i analiza

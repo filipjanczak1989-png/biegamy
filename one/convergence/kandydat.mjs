@@ -4,7 +4,7 @@
 // Zielony wynik znaczy wyłącznie „można przekazać do odbioru”. Ten program nigdy nie ogłasza wydania.
 // Bramka przechodzi dopiero z dowodem w wyjściu. Kod 0 bez dowodu, przerwanie i brak narzędzia to niezaliczenie.
 import {spawnSync} from 'node:child_process'
-import {existsSync,mkdirSync,mkdtempSync,readFileSync,writeFileSync} from 'node:fs'
+import {appendFileSync,closeSync,existsSync,mkdirSync,mkdtempSync,openSync,readFileSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join,resolve,sep} from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -178,9 +178,12 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
       console.log('wcześniej    '+wczesniej.nazwa+' · '+wczesniej.wynik+' · '+wczesniej.sekundy+' s · '+wczesniej.zakonczono)
       continue
     }
-    const start=Date.now()
-    const r=spawnSync(b.polecenie[0],b.polecenie.slice(1),{cwd:glowny,encoding:'utf8',maxBuffer:1e9,timeout:3e6,env:{...process.env,TZ:'Europe/Warsaw'}})
-    writeFileSync(plikLogu(b.nazwa),[r.stdout,r.stderr,r.error].join('\n'))
+    // Wyjście idzie prosto do pliku. Przez potok program, który kończy się od razu po wypisaniu wyniku, potrafił zgubić ostatnie wiersze, a z nimi dowód.
+    const start=Date.now(),log=plikLogu(b.nazwa),wyjscie=openSync(log,'w')
+    const r=spawnSync(b.polecenie[0],b.polecenie.slice(1),{cwd:glowny,encoding:'utf8',maxBuffer:1e9,timeout:3e6,env:{...process.env,TZ:'Europe/Warsaw'},stdio:['ignore',wyjscie,'pipe']})
+    closeSync(wyjscie)
+    r.stdout=readFileSync(log,'utf8')
+    appendFileSync(log,['',r.stderr,r.error].join('\n'))
     const w={...ocen(b,r),sekundy:Math.round((Date.now()-start)/1000),zakonczono:new Date().toISOString()}
     raport.bramki.push(w)
     writeFileSync(plikStanu,JSON.stringify({commit:raport.commit,node:wersja,bramki:[...raport.bramki]},null,1)+'\n')

@@ -1,6 +1,6 @@
 # Niezależny odbiór RC3
 
-Dla Astry Cloud. Odbiór dotyczy jednego commita, którego numer podaje Filip. Poprawki po BLOCK dla `1d0ff4d3` i tydzień trenera mają osobną kartę: `ODBIOR-KILOMETRY.md`. Zgody na dane o zdrowiu też: `ODBIOR-ZGODY.md`. Każda zmiana kodu wymaga nowego odbioru. **Autor złożenia nie przyjmuje własnego kodu**, więc moje wyniki traktuj jako twierdzenia do sprawdzenia, a nie dowody.
+Dla Astry Cloud. Odbiór dotyczy jednego commita, którego numer podaje Filip. Poprawki po BLOCK dla `1d0ff4d3` i tydzień trenera mają osobną kartę: `ODBIOR-KILOMETRY.md`. Zgody na dane o zdrowiu też: `ODBIOR-ZGODY.md`. Prywatność obejrzał już drugi agent, a jego dwa otwarte ustalenia opisuje `ODBIOR-PRYWATNOSC.md`. Każda zmiana kodu wymaga nowego odbioru. **Autor złożenia nie przyjmuje własnego kodu**, więc moje wyniki traktuj jako twierdzenia do sprawdzenia, a nie dowody.
 
 Bez produkcji, prawdziwych osób i kluczy. Kodu RC3 nie poprawiaj. Usterkę opisz próbą, którą da się powtórzyć: kroki, oczekiwanie, wynik, SHA.
 
@@ -35,6 +35,8 @@ Od najbardziej ryzykownych:
 11. **Inne aktywności** (`dziennik-aktywnosci.mjs`). Czy rower albo siła mogą trafić do kilometrów biegowych, odznak albo akcji.
 12. **Jedno wykonanie planu** (`wykonanie.mjs`, `plan-zawodnika.mjs`: `realizacja`). Czy da się doprowadzić do tego, że Historia, raport okresu i „Plan i wykonanie” mówią o jednym treningu co innego: zawodnikowi, trenerowi, po zmianie zgody i po wycofaniu biegu.
 13. **Warsztat trenera** (`warsztat.mjs`, `zespol-trenera.mjs`). Plan dla wielu osób naraz, cofnięcie, zastąpienie, dwa urządzenia trenera, zawodnik, który w tym czasie coś zrobił albo cofnął zgodę. Kto poza autorem zobaczy notatkę, także w kopii danych i w błędach serwera.
+14. **Forma i sygnały** (`forma.mjs`, `analiza.mjs`, `METODOLOGIA-FORMY.md`). Policz CTL, ATL i TSB własnym programem na tym samym dzienniku. Czy z liczb albo sygnałów trener odczyta ocenę, której mu nie pokazano. Czy brak danych gdzieś udaje zero.
+15. **Dziennik żywieniowy** (`dziennik-jedzenia.mjs`, `mikro.mjs`). Wpis za dawny dzień, zmiana z dwóch urządzeń, usunięcie, cofnięcie zgody i kopia danych. Czy trener może dostać cokolwiek, zanim zapowie to treść zgody.
 
 ## 3. Moje zmiany w cudzych plikach, do przyjęcia albo odrzucenia
 
