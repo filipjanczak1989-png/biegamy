@@ -109,9 +109,6 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
       q('DELETE FROM g_powiazania WHERE konto=?').run(podmiot)
       q("UPDATE g_migracje SET skrot=? WHERE instr('/'||klucz||'/','/'||?||'/')>0").run(WYMAZANE,podmiot)
       q('INSERT INTO g_usuniecia VALUES(?,?,?,NULL,NULL)').run(podmiot,dane.powod,czas)
-      // Po usunięciu konta żadna zgoda osoby nie może dalej obowiązywać: ani na dane o zdrowiu, ani na przekazanie danych modelowi AI.
-      // Numerowane cofnięcia zostają, bo po nich starsza kopia zapasowa poznaje, czego nie wolno jej przywrócić.
-      q('DELETE FROM g_zdrowie WHERE konto=?').run(podmiot)
       rewizja(podmiot)
     }
     else if(typ==='konto.wyczyszczone')q('UPDATE g_usuniecia SET mapa=?,wyczyszczone=? WHERE konto=?').run(dane.mapa,czas,podmiot)

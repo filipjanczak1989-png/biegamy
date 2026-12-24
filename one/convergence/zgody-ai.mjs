@@ -34,7 +34,8 @@ export function zgodyAI(g,tekst=null){
   // Czy dane tej osoby wolno w tym celu przekazać modelowi. Zgoda na wcześniejszy tekst nie wystarcza: osoba musi zobaczyć nowy.
   const wazna=(konto,cel)=>{
     const zgoda=Object.hasOwn(ZGODA_CELU,cel)?ZGODA_CELU[cel]:null
-    return !!zgoda&&obowiazuje(g.zgodyAI(konto)[zgoda],zgoda)
+    // Genesis zostawia po usuniętym koncie zapis jego zgód pod numerem, którego nic już nie wiąże z osobą. Taka zgoda niczego nie otwiera.
+    return !!zgoda&&!g.usuniete(konto)&&obowiazuje(g.zgodyAI(konto)[zgoda],zgoda)
   }
   return {
     dostepna,wazna,

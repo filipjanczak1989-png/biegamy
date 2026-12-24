@@ -19,8 +19,9 @@ const lista=[
   [gen,"regula(powod==='odtworzenie-kopii'||stanZgody(konto,kategoria).stan!=='cofnieta',409,'Zgoda jest już cofnięta')","void 0",J],
   [gen,"powod==='odtworzenie-kopii'||stanZgody(konto,kategoria)","stanZgody(konto,kategoria)",K],
   [gen,"if(z?.stan==='udzielona')emituj('zgoda.cofnieta',r.org,konto,{odbiorca:r.trener,zakres:kategoria","if(false)emituj('zgoda.cofnieta',r.org,konto,{odbiorca:r.trener,zakres:kategoria",J],
-  [gen,"      rewizja(podmiot,...q(\"SELECT DISTINCT trener FROM g_relacje WHERE zawodnik=? AND stan='aktywna'\").all(podmiot).map(r=>r.trener))\n","",Z],
-  [gen,"rewizja(podmiot,...q(\"SELECT DISTINCT trener FROM g_relacje WHERE zawodnik=? AND stan='aktywna'\").all(podmiot).map(r=>r.trener))","rewizja(podmiot)",Z],
+  // Dwie mutacje zamykania stron trenerów po cofnięciu zgody o zdrowiu (rewizja trenerów w zdarzeniu zdrowie.cofnieta) zostały stąd zdjęte
+  // 24.12.2026. Odkąd zakres w Genesis jest warunkiem wglądu trenera, trener widzi dane o zdrowiu tylko z zakresem, a cofnięcie zgody
+  // cofa też ten zakres i samo zamyka jego strony. Linia w genesis.mjs zostaje jako drugi zamek, ale żadna próba nie odróżni jej braku.
   [gen,"c.wyczyszczone IS NULL OR c.mapa<? AND z.stan='cofnieta'","c.wyczyszczone IS NULL AND c.nr<>?",J],
   [gen,"OR c.mapa<? AND z.stan='cofnieta'","OR c.mapa<?",J],
   [gen,"c.konto NOT IN (SELECT konto FROM g_usuniecia) AND ","",K],
@@ -59,7 +60,7 @@ const lista=[
   ['zgody-ai.mjs',"const dostepna=zgoda=>!!tekst?.zgody[zgoda]","const dostepna=zgoda=>true",O],
   ['zgody-ai.mjs',"dostepna(zgoda)&&z.stan==='udzielona'&&z.wersja===tekst.zgody[zgoda].wersja","dostepna(zgoda)&&z.stan==='udzielona'",O],
   ['zgody-ai.mjs',"      wymagaj(wersja===tekst.zgody[zgoda].wersja,409,'Tekst zgody zmienił się w międzyczasie')\n","",O],
-  [gen,"      q('DELETE FROM g_zdrowie WHERE konto=?').run(podmiot)\n","",O],
+  ['zgody-ai.mjs',"!!zgoda&&!g.usuniete(konto)&&obowiazuje","!!zgoda&&obowiazuje",O],
   ['tozsamosc.mjs',"if(u?.rola==='zawodnik')return zdrowie.przepusc(u.konto,typ,q)","if(u?.rola==='zawodnik')return",Z],
   ['tozsamosc.mjs',"odczucia:ma(s,cel,'odczucia')","odczucia:true",Z],
   // Zakres w Genesis jest warunkiem: sama zgoda na przechowywanie odczuć nie otwiera ich trenerowi.

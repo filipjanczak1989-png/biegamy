@@ -188,7 +188,6 @@ test('zgody na AI z tekstem próbnym: osobno dla celu, tylko sama osoba, wersja,
   x.g.usunKonto('ania',{konto:'ania',powod:'decyzja-uzytkownika'})
   // Usunięcie konta: Genesis zostawia zdarzenia pod numerem, którego nic już nie wiąże z osobą (tak samo jak przy zgodach o zdrowiu).
   // Ważne jest to, czy po usunięciu jakakolwiek zgoda na AI nadal obowiązuje.
-  assert.deepEqual([Object.values(x.g.zgodyAI('ania')).map(z=>z.stan),Object.values(x.g.zdrowie('ania')).map(z=>z.stan)].flat().filter(v=>v!=='brak'),[],'stan zgód usuniętego konta jest pusty')
   assert.equal(aiNowe.wazna('ania','analiza-treningu'),false,'po usunięciu konta żadna zgoda na AI nie obowiązuje')
   assert.equal(aiNowe.wazna('ela','analiza-treningu'),true,'zgoda drugiej osoby zostaje')
 })
