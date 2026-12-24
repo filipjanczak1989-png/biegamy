@@ -1,6 +1,6 @@
 import {readFileSync,writeFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
-import {przebieg} from '../genesis/przebieg.mjs'
+import {przebieg,sprawdz} from '../genesis/przebieg.mjs'
 
 // Mutacje zasady „ten sam trening” i wszystkiego, co z niej korzysta: dziennika, pytań do zawodnika, licznika akcji, powrotu i opisu migawki.
 // Element: plik, wzorzec, zamiana, plik testów, wzór nazwy testu uruchamianego najpierw. Mutacja przeżywa dopiero po wszystkich plikach testów.
@@ -154,13 +154,11 @@ for(const [i,[plik,z,na,najpierw,wzor]] of wybrane.entries()){
   const adres=new URL(plik,import.meta.url),oryginal=readFileSync(adres,'utf8')
   if(oryginal.split(z).length!==2)throw Error('Wzorzec mutacji niejednoznaczny: '+plik+' '+z.slice(0,60))
   writeFileSync(adres,oryginal.replace(z,()=>na))
-  let wykryta=false
-  try{
-    wykryta=!!wzor&&!(await przebieg([adresTestu(najpierw)],{wzor})).czysty
-    if(!wykryta)for(const n of [najpierw,...testy.filter(x=>x!==najpierw)])if(!(await przebieg([adresTestu(n)])).czysty){wykryta=true;break}
-  }finally{writeFileSync(adres,oryginal)}
-  if(!wykryta)przezyly++
-  console.log(od+i,wykryta?'wykryta ':'PRZEŻYŁA',plik,z.slice(0,80).replace(/\n/g,' '))
+  let w
+  try{w=await sprawdz([...(wzor?[()=>przebieg([adresTestu(najpierw)],{wzor})]:[]),...[najpierw,...testy.filter(x=>x!==najpierw)].map(n=>()=>przebieg([adresTestu(n)]))])}
+  finally{writeFileSync(adres,oryginal)}
+  if(!w.wykryta)przezyly++
+  console.log(od+i,w.opis,plik,z.slice(0,80).replace(/\n/g,' '))
 }
 console.log(przezyly?'Niewykryte mutacje: '+przezyly:'Wykryto wszystkie '+wybrane.length+(wybrane.length<lista.length?' z wybranych (całość: '+lista.length+')':''))
 process.exitCode=przezyly?1:0
