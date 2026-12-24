@@ -71,7 +71,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
     }
     if(!Object.values(t.grupy).some(x=>x.ile))el(s,'p','Brak treningów w dzienniku.')
     if(t.bezRodzaju)el(s,'p','Biegi bez oznaczonego rodzaju · '+t.bezRodzaju)
-    el(s,'p','Do kilometrów biegowych liczą się tylko biegi. Formy i obciążenia nie liczymy, bo dziennik nie jest jeszcze pełny.','sub')
+    el(s,'p','Do kilometrów biegowych liczą się tylko biegi. Formę i obciążenie znajdziesz w „Forma i analiza”.','sub')
   }
   function zZegarka(lista){
     const d=el(skroty,'details','','zapis')

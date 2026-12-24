@@ -99,7 +99,7 @@ async function sciezki(a,datowane){
   if(!lokalny)for(const typ of ['Mój dzień','Historia','Jedzenie','Odznaki','Miasto Dobra','Społeczność']){
     przycisk(menu,typ,()=>sekcja(typ))
   }
-  if(!lokalny&&document.documentElement.hasAttribute('data-heritage'))for(const t of ['Plan i wykonanie','Dziennik treningów','Profil','Cele','Wyzwania','Pojedynki','Starty'])przycisk(menu,t,()=>sekcja(t))
+  if(!lokalny&&document.documentElement.hasAttribute('data-heritage'))for(const t of ['Plan i wykonanie','Dziennik treningów','Forma i analiza','Profil','Cele','Wyzwania','Pojedynki','Starty'])przycisk(menu,t,()=>sekcja(t))
   if(!lokalny&&a.studio)przycisk(menu,'Moje wizyty',()=>sekcja('Moje wizyty'))
   if(!lokalny&&a.zgoda){
     const info=await api('powiadomienia').catch(e=>{
@@ -187,7 +187,7 @@ async function api(typ,q){
   if(!r.ok)throw Object.assign(Error(String(r.status)),r.status===409?await r.json().catch(()=>({})):{})
   const dane=await r.json()
   // Podczas pobierania danych inna karta mogła wycofać zgodę.
-  if(['warsztat','podgladWdrozenia','wdrozenia','panelTrenera','notatkiTrenera','blokiPlanu','treningi','tydzienPlanu','raportTreningow','podgladFit','rozstrzygnijFit','porownaj','medale','seria','wpisyGrupy','probaAkcji','wyzwania','dzien','heritage','rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','generator','etykietaPorcji','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
+  if(['analiza','raportOkresu','regeneracja','warsztat','podgladWdrozenia','wdrozenia','panelTrenera','notatkiTrenera','blokiPlanu','treningi','tydzienPlanu','raportTreningow','podgladFit','rozstrzygnijFit','porownaj','medale','seria','wpisyGrupy','probaAkcji','wyzwania','dzien','heritage','rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','generator','etykietaPorcji','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
     const aktualny=()=>start.sesja===sesja&&start.generacja===generacja&&start.rewizja===rewizja
     if(!aktualny())throw Error('409')
     const k=await api('kontekst')
@@ -480,6 +480,7 @@ async function trener(){
   }
   if(raport&&a.zakresy?.plan!==false&&document.documentElement.hasAttribute('data-heritage'))przycisk(root,'Plan i wykonanie',()=>sekcja('Plan i wykonanie',a.id))
   if(raport&&a.zakresy?.plan!==false&&document.documentElement.hasAttribute('data-heritage'))przycisk(root,'Notatki i bloki',()=>sekcja('Notatki i bloki',a.id))
+  if(raport&&a.zakresy?.plan!==false&&document.documentElement.hasAttribute('data-heritage'))przycisk(root,'Forma i analiza',()=>sekcja('Forma i analiza',a.id))
   if(raport&&document.documentElement.hasAttribute('data-heritage'))przycisk(root,'Dziennik treningów',()=>sekcja('Dziennik treningów',a.id))
   if(raport)przycisk(root,'Raport sezonu',()=>sekcja('Raport sezonu',a.id))
   if(raport)przycisk(root,'Analiza serii',()=>sekcja('Historia',a.id))

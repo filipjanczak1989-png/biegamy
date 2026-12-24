@@ -54,6 +54,8 @@ export const MAPA={
       kopia:{etykieta:'Notatki trenera o zawodniku',gdzie:'konto=:k OR trener=:k',wiersz:(r,m)=>({dzien:r.dzien,tekst:r.tekst,zapisano:r.zapisano,zawodnik:m(r.konto,'zawodnik'),trener:m(r.trener,'trener')})}},
     bloki_planu:{kolumny:'org,konto,trener,id,wersja,nazwa,rodzaj,od,do,metry_tygodnia,zapisano',usun:'konto=:k',zostaje:{trener:PLAN},
       kopia:zwykla('Bloki planu','konto=:k',{trener:['trener']})},
+    rekordy_osobiste:{kolumny:'org,konto,dystans,wersja,czas,dzien,zapisano',usun:'konto=:k',kopia:zwykla('Rekordy wpisane przez zawodnika','konto=:k')},
+    regeneracja:{kolumny:'org,konto,dzien,wersja,sen,hrv,tetno,zapisano',usun:'konto=:k',kopia:zwykla('Sen, HRV i tętno spoczynkowe','konto=:k')},
     kopie_planow:{kolumny:'nr,org,trener,zrodlo,parametry,cofnieto',usun:'trener=:k OR zrodlo=:k',zostaje:{parametry:'Lista odbiorców cudzej operacji trenera, same numery kont i wersji'},
       kopia:{etykieta:'Kopiowanie planów wykonane jako trener',gdzie:'trener=:k',wiersz:(r,m)=>({nr:r.nr,zrodlo:m(r.zrodlo,'zawodnik'),odbiorcow:j(r.parametry).doKogo.length,cofnieto:!!r.cofnieto})}},
     pomiary_biegu:{kolumny:'org,konto,trener,plan,nr,etap,raz,metry,sekundy,czas',usun:'konto=:k',zostaje:{trener:PLAN},kopia:zwykla('Pomiary biegów','konto=:k',{trener:['trener']})},
@@ -172,6 +174,8 @@ export const MAPA={
 const bezTetnaWPliku=r=>{const [hash,lapy,...reszta]=JSON.parse(r.dane);return {dane:JSON.stringify([hash,bezTetna(lapy),...reszta])}}
 const bezNotatki=r=>({dane:JSON.stringify(bez(JSON.parse(r.dane),'komentarz','trener'))})
 export const DANE_O_ZDROWIU={
+  // Gotowe na dzień, w którym Genesis dostanie tę kategorię. Dziś w Becie tych danych nie da się zapisać.
+  regeneracja:{klub:[{tabela:'regeneracja',gdzie:'konto=:k'}]},
   tetno:{klub:[{tabela:'partie_fit',gdzie:"konto=:k AND EXISTS(SELECT 1 FROM json_each(dane,'$[1]') WHERE json_extract(value,'$[4]') IS NOT NULL)",popraw:bezTetnaWPliku}]},
   odczucia:{klub:[
     // Odpowiedź na samo udostępnienie okrążeń, bez oceny, nie dotyczy samopoczucia. Zostaje.

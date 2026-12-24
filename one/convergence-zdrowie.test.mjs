@@ -59,6 +59,7 @@ const BEZ_ZGODY=[['kuchnia',{}],['dzien',{}],['posilkiDnia',{data:DZIS}],['tydzi
 test('bez zgody One nie przyjmuje danych o zdrowiu, a reszta działa: plik zapisuje się bez tętna, bieg można pokazać trenerowi bez oceny',async t=>{
   const x=await osoby(t),{s}=x,ania=await x.wejdz('ania')
   assert.deepEqual(await x.stany('ania'),{tetno:'brak',odczucia:'brak',zywienie:'brak'},'nikt niczego nie zaznaczył za osobę')
+  assert.equal(await x.st('zapiszRegeneracje',{dzien:'2026-12-23',wersja:0,sen:450,hrv:null,tetno:48},ania),428,'sen, HRV i tętno spoczynkowe nie mają jeszcze swojej zgody')
   assert.deepEqual([(await s.ok('kontekst',{},ania)).zdrowie,(await s.ok('kontekst',{},await x.wejdz('piotr','trener'))).zdrowie],[{tetno:false,odczucia:false,zywienie:false},undefined])
   const w=await x.bieg('ania',ania,START)
   assert.deepEqual(wBazie(s.pliki.klub,'ania'),[Array(13).fill(null)],'tętno nie trafia do bazy')
@@ -340,7 +341,7 @@ test('tekst zgód: trzy rozdziały o stałych nazwach, zdanie zgody w pierwszej 
 })
 
 // Nowe polecenie One nie może wejść bez odpowiedzi na pytanie, czy przekazuje dane o zdrowiu. Ta lista to ta odpowiedź.
-const NIE_NIESIE=`warsztat nowySzkic nazwijSzkic usunSzkic jednostkaSzkicu tydzienSzkicu wstawSzablon generujSzkic szkicZPlanu podgladWdrozenia wdrozPlan wdrozenia cofnijWdrozenie panelTrenera ustawGrupe notatkiTrenera zapiszNotatke usunNotatke blokiPlanu zapiszBlok usunBlok tydzienPlanu wlasnyTrening decyzjaWlasna przesunTrening wykonanieTreningu raportTreningow zapiszAktywnosc przyjmijZZegarka wycofajAktywnosc rodzajBiegu prawoImportu treningi odpowiedzTreningu odczytTreningu kontekst obserwuj wejscie wyjdz zmien demo czyKod wyzwania genesis zdarzenia zegarek dawne wygaszanie heritage glos historiaBiegow odczytBiegow decyzjaBiegu grupaBiegow kopiujBiegi
+const NIE_NIESIE=`analiza raportOkresu zapiszRekord regeneracja usunRegeneracje warsztat nowySzkic nazwijSzkic usunSzkic jednostkaSzkicu tydzienSzkicu wstawSzablon generujSzkic szkicZPlanu podgladWdrozenia wdrozPlan wdrozenia cofnijWdrozenie panelTrenera ustawGrupe notatkiTrenera zapiszNotatke usunNotatke blokiPlanu zapiszBlok usunBlok tydzienPlanu wlasnyTrening decyzjaWlasna przesunTrening wykonanieTreningu raportTreningow zapiszAktywnosc przyjmijZZegarka wycofajAktywnosc rodzajBiegu prawoImportu treningi odpowiedzTreningu odczytTreningu kontekst obserwuj wejscie wyjdz zmien demo czyKod wyzwania genesis zdarzenia zegarek dawne wygaszanie heritage glos historiaBiegow odczytBiegow decyzjaBiegu grupaBiegow kopiujBiegi
   cofnijKopie zapiszGpx zapiszReczny podgladFit rozstrzygnijFit rejestrFit importFit sygnaly otworzUwage pomiar pomiary uwagaBiegu zlecBieg historiaSerii sezon komentuj zapisSerii ocenSerie koryguj medale symuluj odcinek
   treningWizyty dzien etykietaPorcji tydzienPosilkow posilkiDnia probaAkcji zamknijProbe skrzynka wiadomosc powiadomienia przeczytano publikacja wycofaj tablica wpisyGrupy reakcja wsparcie konta podgladKorekty
   celTygodnia importuj rozstrzygnij czekaj nieCzekaj zapiszMnie wypiszMnie mojeWizyty historiaGry wynikGry seria krok wlasne zgoda gra porownaj`.trim().split(/\s+/)
@@ -355,8 +356,9 @@ test('każde polecenie zawodnika ma decyzję: niesie dane o zdrowiu albo nie',()
 })
 
 test('mapa danych o zdrowiu: każda tabela istnieje w mapie osobowej, a każda kolumna z oceną albo notatką ma swoje miejsce',()=>{
-  const miejsca=ZDROWIE.flatMap(k=>Object.entries(DANE_O_ZDROWIU[k]).flatMap(([p,kroki])=>kroki.map(o=>p+'.'+o.tabela)))
+  const miejsca=Object.keys(DANE_O_ZDROWIU).flatMap(k=>Object.entries(DANE_O_ZDROWIU[k]).flatMap(([p,kroki])=>kroki.map(o=>p+'.'+o.tabela)))
   for(const m of miejsca){const [p,tabela]=m.split('.');assert.ok(MAPA[p][tabela],m)}
+  assert.deepEqual(ZDROWIE.filter(k=>!DANE_O_ZDROWIU[k]),[])
   const podejrzane=Object.entries(MAPA).flatMap(([p,tab])=>Object.entries(tab).filter(([,o])=>/\b(feel|comment|tetno|kcal)\b/.test(o.kolumny)).map(([n])=>p+'.'+n))
   assert.deepEqual(podejrzane.filter(m=>!miejsca.includes(m)),[])
 })

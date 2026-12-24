@@ -2,7 +2,7 @@ import {AKTYWNOSCI,BIEGI,GRUPY,zZegarka} from './rodzaje.mjs'
 
 // Fundament pełnego dziennika: rower, siła i pozostałe aktywności oraz rodzaj biegu podany przez zawodnika.
 // Osobne tabele. Biegi, ich import i rozstrzyganie powtórzeń zostają tam, gdzie były, a ten moduł tylko je czyta.
-// Niczego stąd nie bierze licznik kilometrów, odznaki ani akcje. Formy i obciążenia nie liczymy: dziennik nie jest jeszcze kompletny.
+// Niczego stąd nie bierze licznik kilometrów, odznaki ani akcje. Formę i obciążenie liczy forma.mjs.
 function wymagaj(ok,kod=400){
   if(!ok)throw Object.assign(Error('Sprawdź trening.'),{kod})
 }

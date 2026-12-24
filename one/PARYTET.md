@@ -15,7 +15,7 @@ Raport powstał na `30755e3e`. Po decyzji Filipa („odczucia i odpowiedź pod k
 | B-4 Przycisk GPX | REGRESJA | Widoczny tylko, gdy serwer przyjmie zapis | `beta-prawda.test.mjs` |
 | B-5 Lista ograniczeń dla testera | BRAK | Strona `/ograniczenia` | `dokumenty/OGRANICZENIA-BETY.md` |
 
-Rzeczywisty obieg w Chromium: `convergence/proba-dziennika.py`. Stany w 61 wierszach (DZIAŁA, CZĘŚCIOWO, BRAK, REGRESJA, NIEZWERYFIKOWANE): przed fazą II 14, 9, 30, 6, 2. Po fazie II 17, 13, 29, 0, 2. Po etapie 1 Operation One 23, 10, 26, 0, 2. Po etapie 2 **26, 9, 24, 0, 2**.
+Rzeczywisty obieg w Chromium: `convergence/proba-dziennika.py`. Stany w 61 wierszach (DZIAŁA, CZĘŚCIOWO, BRAK, REGRESJA, NIEZWERYFIKOWANE): przed fazą II 14, 9, 30, 6, 2. Po fazie II 17, 13, 29, 0, 2. Po etapie 1 Operation One 23, 10, 26, 0, 2. Po etapie 2 26, 9, 24, 0, 2. Po etapie 3 **28, 11, 20, 0, 2**.
 
 ### Operation One, etap 1: pełny dziennik treningowy
 
@@ -39,6 +39,19 @@ Rzeczywisty obieg w Chromium: `convergence/proba-dziennika.py`. Stany w 61 wiers
 | Bloki i sezon | BRAK | DZIAŁA. Cel, plan i wykonanie bloku. Zawodnik je widzi | jw. |
 | Panel całej grupy z zaległościami | BRAK | DZIAŁA | jw. |
 | Obciążenie zaplanowane i wykonane | BRAK | DZIAŁA jako dystans i czas. Punkty obciążenia to etap 3 | jw. |
+
+### Operation One, etap 3: Forma i analiza
+
+Metodologia i progi: [`dokumenty/METODOLOGIA-FORMY.md`](dokumenty/METODOLOGIA-FORMY.md).
+
+| Funkcja | Przed | Teraz | Dowód |
+|---|---|---|---|
+| CTL, ATL, TSB, obciążenie i trendy | BRAK | DZIAŁA. Przy brakach w dzienniku mówi, czego brakuje, zamiast liczyć | `forma-analiza.test.mjs`, `forma.mjs` |
+| Profil biegowy | BRAK | CZĘŚCIOWO. Z dziennika. Bez wagi i tętna maksymalnego | jw. |
+| Rekordy i przewidywane czasy | CZĘŚCIOWO | DZIAŁA. Z dziennika i wpisane ręcznie, przewidywanie jako przedział | jw. |
+| Raport tygodnia i miesiąca | BRAK | CZĘŚCIOWO. Na ekranie, z porównaniem do poprzedniego okresu. Bez wysyłki i porannego briefu | `raportOkresu` |
+| Sygnały dla trenera | BRAK | DZIAŁA. Pięć sygnałów, także w panelu zespołu | `forma.mjs` |
+| Sen, HRV, tętno spoczynkowe | BRAK | CZĘŚCIOWO. Gotowe, w Becie zamknięte do czasu osobnej zgody | `analiza.mjs` |
 
 ## 1. Wniosek
 
@@ -101,17 +114,17 @@ Kolumna „Blokuje”: **Beta**, **Migracja**, **—** (nie blokuje), **Decyzja*
 
 | Funkcja | Stan | BiegaMy.run | One | Blokuje |
 |---|---|---|---|---|
-| Forma, zmęczenie, świeżość (CTL/ATL/TSB) | BRAK | `js/forma-zakladka.mjs`, `trener.html:2555` | [K] `obciazenie.mjs` to test obciążenia serwera, nie zawodnika | Migracja |
-| Sen, HRV, tętno spoczynkowe, samopoczucie | BRAK | `zawodnik.html:5050`, `trener.html:5082` | [K] zegarek ich nie pobiera | Migracja |
+| Forma, zmęczenie, świeżość (CTL/ATL/TSB) | DZIAŁA | `js/forma-zakladka.mjs`, `trener.html:2555` | [P] `forma.mjs`, tylko na kompletnych danych z 42 dni | — |
+| Sen, HRV, tętno spoczynkowe, samopoczucie | CZĘŚCIOWO | `zawodnik.html:5050`, `trener.html:5082` | [P] samopoczucie działa. Reszta gotowa, w Becie 428 do czasu osobnej zgody | Decyzja |
 | Zgłaszanie bólu i kontuzji, sygnał dla trenera | BRAK | `trener.html:3235`, `:4403` | [K] ból występuje tylko w formularzu generatora | Migracja |
 | Raport realizacji planu | DZIAŁA | `raporty.html` | [P] `raportTreningow`: wszystkie aktywności, tydzień, miesiąc, rok. Plik JSON ma nadal tylko biegi | — |
-| Tygodniowy raport i poranny brief trenera | BRAK | `trener.html:5741`, `:6153`, `:8304` | [K] | Migracja |
+| Tygodniowy raport i poranny brief trenera | CZĘŚCIOWO | `trener.html:5741`, `:6153`, `:8304` | [P] raport tygodnia i miesiąca na ekranie. Bez porannego briefu | Migracja |
 
 ### 3.4 Rekordy i statystyki
 
 | Funkcja | Stan | BiegaMy.run | One | Blokuje |
 |---|---|---|---|---|
-| Rekordy życiowe | CZĘŚCIOWO | `zawodnik.html:3736` | [P] dawne tylko do odczytu (`convergence/dawne.mjs`), nowe nie powstają | Migracja |
+| Rekordy życiowe | DZIAŁA | `zawodnik.html:3736` | [P] z dziennika i wpisane przez zawodnika. Dawne widać obok | — |
 | Przewidywane czasy | BRAK | `zawodnik.html:5104` | [K] | Migracja |
 | Kilometry tygodnia, miesiąca, roku, cele | DZIAŁA | `zawodnik.html` | [P] poprawne, ale surowo: „15000 m · 4200 s” | — |
 | Porównywarka zawodników | BRAK | `compare.html` | [K] | Decyzja |
@@ -165,7 +178,7 @@ Kolumna „Blokuje”: **Beta**, **Migracja**, **—** (nie blokuje), **Decyzja*
 | Logowanie istniejącym kontem | NIEZWERYFIKOWANE | wspólny klient Supabase | [P] działa na atrapie, nie na prawdziwym Supabase | Beta (odbiór B3) |
 | Zgody, eksport danych, usunięcie konta | DZIAŁA | `profil.html` | [P] trzy zgody zdrowotne i zakresy dla trenera | — |
 | Druga metoda logowania, role, organizacje, zaproszenia | DZIAŁA | `profil.html:593` (MFA trenera) | [P] | — |
-| Profil biegowy: waga, tętno maksymalne, rekordy | BRAK | `profil.html:1294` | [K] | Migracja (z formą) |
+| Profil biegowy: waga, tętno maksymalne, rekordy | CZĘŚCIOWO | `profil.html:1294` | [P] profil z dziennika i rekordy. Bez wagi i tętna maksymalnego | Migracja |
 | Ustawienia prywatności i powiadomień | CZĘŚCIOWO | `profil.html:891`, `:2539` | [P] widoczność i zgody są, ustawień powiadomień nie ma | Migracja |
 | Dawna historia zdrowotna: odczucia, notatki, tętno, posiłki | BRAK | baza BiegaMy.run | [K] świadomie nie przechodzi (`migracja/MIGRACJA.md`) | Migracja, Decyzja |
 | Nawigacja na telefonie | CZĘŚCIOWO | nie porównywałem | [P] ok. 17 równorzędnych przycisków w menu zawodnika. Prace na `codex/rc2-signature-ui` | — |

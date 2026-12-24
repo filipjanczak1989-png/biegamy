@@ -12,6 +12,8 @@ export const NIESIE=Object.freeze({
   generator:q=>q?.bol===null?null:'odczucia',
   posilek:()=>'zywienie',
   porcja:()=>'zywienie',
+  // Kategorii „regeneracja” jeszcze nie ma, więc tam, gdzie obowiązują zgody, zapis jest zamknięty, dopóki nie powstanie jej treść.
+  zapiszRegeneracje:()=>'regeneracja',
   kuchnia:q=>q&&!Object.keys(q).length?null:'zywienie'
 })
 
@@ -19,7 +21,7 @@ export const NIESIE=Object.freeze({
 export function zgodyZdrowotne(g,tekst=null){
   const obowiazuje=(z,kategoria)=>z.stan==='udzielona'&&z.wersja===tekst.kategorie[kategoria].wersja
   // Czy wolno te dane przyjąć i pokazać komuś poza osobą. Zgoda na wcześniejszy tekst nie wystarcza: osoba musi zobaczyć nowy.
-  const wazna=(konto,kategoria)=>!tekst||obowiazuje(g.zdrowie(konto)[kategoria],kategoria)
+  const wazna=(konto,kategoria)=>!tekst||obowiazuje(g.zdrowie(konto)[kategoria]??{},kategoria)
   function stany(konto){
     if(!tekst)return null
     const z=g.zdrowie(konto)

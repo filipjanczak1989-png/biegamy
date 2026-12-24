@@ -156,7 +156,7 @@ def prawda_na_ekranie(tr, a):
         klik(a, 'Wróć do tygodnia')
     a.get_by_role('link', name='Co działa w Becie, a czego jeszcze nie ma').click()
     expect(a.locator('h1')).to_have_text('Co działa w Becie, a czego jeszcze nie ma')
-    expect(a.locator('main')).to_contain_text('Forma i obciążenie. One ich nie liczy.')
+    expect(a.locator('main')).to_contain_text('Powiadomienia na telefon. One nie wysyła powiadomień.')
     foto(a, 'ograniczenia')
     a.get_by_role('link', name='Wróć do BiegaMy One').click()
     a.locator('.konta button').filter(has_text='Zawodnik 02').click()
@@ -183,7 +183,7 @@ def pelny_dziennik(tr, a):
         pole.fill(dystans) if dystans else expect(pole).to_be_hidden()
         klik(a, 'Zapisz trening')
     glowny = a.locator('main')
-    for t in ('Rower · 1 · 31,2 km · 1:15:00', 'Siła · 1 · 40:00', 'Pozostałe · 1 · 20:00', 'Formy i obciążenia nie liczymy'):
+    for t in ('Rower · 1 · 31,2 km · 1:15:00', 'Siła · 1 · 40:00', 'Pozostałe · 1 · 20:00', 'Formę i obciążenie znajdziesz'):
         expect(glowny).to_contain_text(t)
     expect(a.locator('[data-trening]')).to_have_count(4)
     sila = a.locator('[data-grupa=sila]')
@@ -369,6 +369,70 @@ def warsztat_trenera(tr, a):
     klik(a, 'Następny tydzień')
     expect(dni(1)).to_contain_text('Bez planu')
 
+def polecenie(p, typ, q):
+    # Uzupełnia dziennik tą samą drogą co ekran: sesją otwartej karty, przez to samo polecenie.
+    return p.evaluate("""async([dane,typ,q])=>{const r=await fetch('/v1',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...dane,typ,q})});return {s:r.status,j:await r.json()}}""",
+        [{k: v for k, v in p.ostatnie.items() if k not in ('typ', 'q')}, typ, q])
+
+def forma_i_analiza(tr, a):
+    def zapamietaj(r):
+        if r.url.endswith('/v1') and r.post_data_json.get('typ') != 'wejscie':
+            a.ostatnie = r.post_data_json
+    a.on('request', zapamietaj)
+    def ekran(p):
+        klik(p, 'Odśwież widok')
+        expect(p.locator('[data-forma]')).to_have_count(1)
+        return p.locator('[data-forma]')
+    klik(a, 'Wróć do tygodnia')
+    klik(a, 'Forma i analiza')
+    expect(a.locator('[data-forma]')).to_have_attribute('data-forma', 'za krótko')
+    assert 'CTL 0' not in a.locator('main').inner_text(), 'brak danych to nie zero'
+    foto(a, 'forma-za-krotko')
+    for n in range(45):
+        w = polecenie(a, 'zapiszAktywnosc', {'id': str(n + 1).zfill(32), 'wersja': 0, 'rodzaj': 'Rower', 'dzien': (dzis - timedelta(days=n)).isoformat(), 'minuty': 40 + n % 3 * 10, 'metry': None})
+        assert w['s'] == 200, w
+    expect(ekran(a)).to_have_attribute('data-forma', 'braki')
+    a.get_by_text('Czego brakuje').click()
+    foto(a, 'forma-braki')
+    braki = polecenie(a, 'analiza', {})['j']['forma']['braki']
+    assert braki
+    for b in braki:
+        if b['co'] == 'plan':
+            t = polecenie(a, 'tydzienPlanu', {'od': b['dzien']})['j']
+            j = next(j for j in t['jednostki'] if j['id'] == b['jednostka'])
+            w = polecenie(a, 'wykonanieTreningu', {'id': j['id'], 'wersja': j['wersja'], 'nr': j['decyzja'], 'stan': 'niewykonany', 'dostawca': None, 'wpis': None})
+        else:
+            w = polecenie(a, 'rodzajBiegu', {'dostawca': b['dostawca'], 'id': b['id'], 'wersja': 0, 'rodzaj': 'Spokojny'})
+        assert w['s'] == 200, (b, w)
+    expect(ekran(a)).to_have_attribute('data-forma', 'policzona')
+    expect(a.locator('[data-forma]')).to_contain_text('CTL')
+    a.get_by_text('Wpisz lub usuń rekord').click()
+    a.get_by_label('Dzień biegu (opcjonalnie)').fill((dzis - timedelta(days=30)).isoformat())
+    a.get_by_label('Czas (gg:mm:ss albo mm:ss)').fill('4:30')
+    klik(a, 'Zapisz rekord')
+    expect(a.locator('main')).to_contain_text('Potrzebny wynik')
+    a.get_by_label('Czas (gg:mm:ss albo mm:ss)').fill('45:30')
+    klik(a, 'Zapisz rekord')
+    expect(a.locator('[data-dystans="10 km"]')).to_contain_text('45:30')
+    expect(a.locator('[data-dystans="półmaraton"]')).to_contain_text('Przewidywany czas · 1:40:')
+    expect(a.locator('[data-dystans="maraton"]')).to_contain_text('Bez przewidywania')
+    a.get_by_label('Sen w godzinach').fill('7.5')
+    klik(a, 'Zapisz pomiar')
+    expect(a.locator('[data-regeneracja]')).to_contain_text('sen 7 h 30 min')
+    expect(a.locator('[data-regeneracja]')).to_contain_text('HRV · 7 dni: za mało pomiarów (0 z 4)')
+    a.get_by_label('Raport za').select_option('miesiac')
+    klik(a, 'Pokaż okres')
+    expect(a.locator('[data-raport-okresu]')).to_contain_text('Obciążenie')
+    foto(a, 'forma-policzona')
+    klik(tr, 'Wróć do planowania')
+    klik(tr, 'Zespół')
+    klik(tr, 'Forma i analiza · Zawodnik 02')
+    expect(tr.locator('[data-forma]')).to_have_count(1)
+    expect(tr.locator('[data-dystans="10 km"]')).to_contain_text('wpisany przez zawodnika')
+    tekst = tr.locator('main').inner_text()
+    assert 'Tętno spoczynkowe' not in tekst and 'Wpisz lub usuń rekord' not in tekst
+    foto(tr, 'forma-trener')
+
 with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta', '--bez-plikow'], cwd=Path(__file__).parent, stdin=PIPE, stdout=PIPE, text=True) as server:
     try:
         url = server.stdout.readline().strip()
@@ -381,7 +445,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta', '--bez-plikow
             try:
                 dzis = date.fromisoformat(tr.evaluate("new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw'}).format(new Date())"))
                 start = dzis - timedelta(days=dzis.weekday())
-                for etap in (jeden_plan, rozmowa_pod_treningiem, prawda_na_ekranie, pelny_dziennik, plan_i_wykonanie, warsztat_trenera):
+                for etap in (jeden_plan, rozmowa_pod_treningiem, prawda_na_ekranie, pelny_dziennik, plan_i_wykonanie, warsztat_trenera, forma_i_analiza):
                     etap(tr, a)
                     assert not bledy, bledy
                     print('OK ·', etap.__name__.replace('_', ' '))

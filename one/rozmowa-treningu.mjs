@@ -90,6 +90,8 @@ export function rozmowaTreningu(db,{jednostka},aktywnosci,plan){
     return w
   }
   const czekaja=z=>[...z.wpisy].sort((a,b)=>b.utc-a.utc||(a.id<b.id?1:-1)).filter(w=>!przyOdcinkach(z,w)&&rozmowa(z,w).znacznik).map(({dostawca,id,dzien})=>({dostawca,id,dzien}))
+  // Oceny, które ta osoba może tu zobaczyć: zawodnik swoje, trener udostępnione jemu. null to brak dostępu, a nie brak ocen.
+  const oceny=z=>z.ukryte?null:z.wpisy.filter(w=>!przyOdcinkach(z,w)).map(w=>({dzien:w.dzien,feel:rozmowa(z,w).ocena?.feel??null})).filter(o=>o.feel)
   function treningi(p,s,q){
     const {cel,...reszta}=q??{},z=strona(p,s,cel)
     if(klucze(reszta,'dostawca','id'))return {wpisy:[opis(z,znajdz(z,reszta))],od:0,ile:1}
@@ -162,5 +164,5 @@ export function rozmowaTreningu(db,{jednostka},aktywnosci,plan){
     const k=p.kontekst(s)
     return k.rola==='zawodnik'&&nieprzeczytane.get(k.org,k.konto)?nowe(strona(p,s)).length:0
   }
-  return {strona,czekaja,treningi,ocenaTreningu,odpowiedzTreningu,odczytTreningu,noweOdpowiedzi}
+  return {strona,czekaja,oceny,treningi,ocenaTreningu,odpowiedzTreningu,odczytTreningu,noweOdpowiedzi}
 }

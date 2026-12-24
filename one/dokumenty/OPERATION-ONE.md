@@ -74,3 +74,21 @@ Stan „brak danych” oznacza brak powiązanego zapisu. Nie zamieniamy go na �
 - Jedno zatwierdzenie obejmuje do 30 osób i 400 treningów na osobę.
 - Panel dla 52 osób z planem na 17 tygodni liczył się na maszynie prób ok. 270 ms. Większych zespołów nie mierzono.
 - Zawodnik nie zapisze jeszcze planu z generatora we własnym kalendarzu.
+
+## Etap 3: Forma i analiza
+
+- `forma.mjs` to same obliczenia, `analiza.mjs` dokłada bazę i dostęp. Wejściem jest ta sama strona dziennika, którą osoba już widzi. Metodologia: `METODOLOGIA-FORMY.md`.
+- Trener potrzebuje zgody na plan i treningi. Odczucia wchodzą do sygnałów tylko z ocen pokazanych temu trenerowi.
+
+### Styki z innymi
+
+| Obszar | Co zmieniono | Dla kogo |
+|---|---|---|
+| Zgoda na sen, HRV i tętno spoczynkowe | `NIESIE.zapiszRegeneracje` wskazuje kategorię `regeneracja`, której Genesis jeszcze nie ma. `wazna()` dla nieznanej kategorii odpowiada „nie”. Tabela i czyszczenie w `mapa-danych.mjs` czekają. Po dodaniu kategorii do `ZDROWIE` i treści do `ZGODY-ZDROWIE.md` zapis otworzy się sam | Klaudiusz II, Dyrektor |
+| Wgląd trenera w te pomiary | Nie istnieje. Wymaga nowego zakresu w Genesis | Klaudiusz II |
+
+### Ograniczenia
+
+- Oceny biegów FIT z odcinkami nie wchodzą do sygnału o ciężkich treningach.
+- Czasy zawodów z poprzedniej aplikacji nie zasilają rekordów. Dawne rekordy widać obok, trzeba je potwierdzić wpisem.
+- Obliczenia sprawdzono na danych wymyślonych. Porównania z prawdziwymi zawodnikami nie było.
