@@ -1,7 +1,7 @@
 import {createHash} from 'node:crypto'
 import {SYSTEM} from '../genesis/genesis.mjs'
 import {daneOne,OPERACJE,ZAKRESY_TRENERSKIE,decyzjaTrenera} from '../genesis/most-one.mjs'
-import {wymagaj,blad,ZAKRESY,ROLE,PLATFORMA,ZDROWIE} from '../genesis/zdarzenia.mjs'
+import {wymagaj,blad,ZAKRESY,ROLE,PLATFORMA,ZDROWIE,ZGODY_AI} from '../genesis/zdarzenia.mjs'
 import {portImportu} from '../genesis/most-fit.mjs'
 import {aplikacja} from './aplikacja.mjs'
 import {RODZAJE} from './pakiety.mjs'
@@ -378,7 +378,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
       // Cofnąć jest tak samo łatwo jak udzielić: bez hasła i także wtedy, gdy tekst zgody albo regulamin zmieniły się w międzyczasie.
       case 'cofnijZdrowie':
         // Tędy cofa się wyłącznie zgody na dane o zdrowiu. Zgody na AI nie mają jeszcze ekranu ani polecenia.
-        wymagaj(zdrowie.wlaczone&&osobowe&&ZDROWIE.includes(q.kategoria),404)
+        wymagaj(zdrowie.wlaczone&&osobowe&&!ZGODY_AI.includes(q.kategoria),404)
         g.cofnijZdrowie(konto,{kategoria:q.kategoria},q.klucz)
         odswiez()
         return {gotowe:osobowe.gotoweZdrowie(konto,q.kategoria)}

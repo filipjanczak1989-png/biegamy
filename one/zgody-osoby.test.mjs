@@ -64,6 +64,10 @@ test('obowiązujący tekst nie ma Regeneracji: nie ma jej na ekranie, nie da si�
   assert.equal(await x.st('genesis',{typ:'udziel',odbiorca:'piotr',zakresy:['regeneracja'],klucz:'r1'},ania),428)
   assert.equal(await x.st('zapiszRegeneracje',pomiar,ania),428)
   assert.equal(x.g.zdrowie('ania').regeneracja.stan,'brak')
+  // Zgody na AI nie mają jeszcze polecenia w HTTP: ani udzielenia, ani cofnięcia.
+  assert.equal((await s.wejscie({typ:'udzielZdrowie',zeton:x.zeton.ania,kategoria:'ai-plan',wersja:'1'.repeat(16),klucz:'ai-udziel'})).s,404)
+  assert.equal((await s.wejscie({typ:'cofnijZdrowie',zeton:x.zeton.ania,kategoria:'ai-plan'})).s,404)
+  assert.equal(x.g.zgodyAI('ania')['ai-plan'].stan,'brak')
   // Nawet zgoda zapisana wprost w Genesis, z pominięciem ekranu, niczego nie otwiera, bo nie ma tekstu, na który mogłaby wskazywać.
   x.g.udzielZdrowie('ania',{kategoria:'regeneracja',wersja:'1'.repeat(16)})
   assert.equal(await x.st('zapiszRegeneracje',pomiar,await x.wejdz('ania')),428)
