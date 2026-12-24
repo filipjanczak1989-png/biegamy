@@ -1,6 +1,6 @@
 # RC3: jeden produkt, jeszcze bez nominacji
 
-Gałąź `codex/biegamy-zgody-zdrowie`: złożenie z `codex/biegamy-rc3-tydzien` i mechanizm zgód na dane o zdrowiu. **RC3 nie jest nominowany.** Poprzednie złożenie `1d0ff4d3` dostało od Astry Cloud BLOCK za cztery błędy (K1, K2, K3, H1) i zostaje bez zmian na gałęzi `codex/biegamy-rc3-convergence`. To złożenie ma ich poprawki i dostawę RA3-tydzien. Czeka na niezależny odbiór (`ODBIOR-RC3.md`, `ODBIOR-KILOMETRY.md`, `ODBIOR-ZGODY.md`) i na decyzje o brakach z tej strony. Nominowany RC2 to nadal `a6ebcaa7`. Poza katalogiem `one` nie zmienił się ani jeden plik. Wyniki dla dokładnego SHA podaje raport, bo commit nie może zawierać wyniku własnego odbioru.
+Gałąź `codex/biegamy-rc3-zlozenie`: **jedno wspólne złożenie One**. **RC3 nie jest nominowany.** Nominowany RC2 to nadal `a6ebcaa7`. Wcześniejsze złożenia zostają bez zmian na swoich gałęziach: `1d0ff4d3` (BLOCK od Astry Cloud za K1, K2, K3 i H1) i `30755e3e` (poprawki, tydzień trenera i zgody na dane o zdrowiu). To złożenie czeka na niezależny odbiór (`ODBIOR-RC3.md`, `ODBIOR-KILOMETRY.md`, `ODBIOR-ZGODY.md`) i na decyzje o brakach z tej strony. Poza katalogiem `one` nie zmienił się ani jeden plik. Wyniki dla dokładnego SHA podaje raport, bo commit nie może zawierać wyniku własnego odbioru.
 
 ## Skład
 
@@ -14,10 +14,20 @@ Gałąź `codex/biegamy-zgody-zdrowie`: złożenie z `codex/biegamy-rc3-tydzien`
 | Testy Real Athlete III na Windows | codex/real-athlete-iii-tests | `234374c3` | w całym RC3 |
 | Poprawki K1, K2, K3 i H1 | codex/biegamy-rc3-kilometry | `91ca7723` | w całym RC3 |
 | Tydzień trenera i ręczny bieg | codex/ra3-tydzien | `827e8972` | w całym RC3 |
+| Osobne zgody na tętno, odczucia i żywienie | codex/biegamy-zgody-zdrowie | `30755e3e` | w całym RC3 |
+| Wybór biegu i stabilność Windows | codex/rc3-windows-stability | `42a2a66c`, zawiera `2792ae53` | w całym RC3 |
+| Mutacje: limit czasu nie jest wykryciem | codex/rc3-mutacje-asercje | `d791b6ed` | w całym RC3 |
+| Feature Parity II: rozmowa pod treningiem, jeden plan, inne aktywności | claude/sweet-hamilton-fh9lie | `6ca7f980` | w całym RC3 |
+| Wspólna nawigacja Signature i World 2.0 | codex/world-2 | `c00d8326`, zawiera `bb0d0302` | w całym RC3 |
 
-Mechanizm osobnych zgód na tętno, odczucia i żywienie jest tylko na tej gałęzi. Złożenie bez niego: `codex/biegamy-rc3-tydzien`.
+Co świadomie zostaje poza złożeniem:
 
-Poza RC3 zostają `codex/rc2-signature-ui` (`bb0d0302`, wspólna nawigacja) i `codex/world-2` (`c00d8326`). Nikt nie zlecił ich do tego złożenia, a oba ścierają się z nim w stylach. Centrum uruchamiania na Windows (`codex/delivery-*`) to osobny program.
+| Gałąź | Co to jest | Dlaczego obok |
+|---|---|---|
+| `codex/delivery-real-athlete-iii` (`ca8678c0`) | Centrum uruchamiania na Windows i demo PWA | uruchamia gotowe, przypięte wersje. Lokalna Astra przypina w nim SHA tego złożenia |
+| `codex/biegamy-cloud-lab` (`7c65c761`) | zestaw odbiorowy Astry Cloud | narzędzie niezależnego audytu nie może być częścią tego, co audytuje |
+| `codex/rc3-audyt-*`, `codex/real-athlete-ii-audit`, `codex/odbior-danych-karta` | raporty i dowody | dokumenty, bez kodu produktu |
+| `czeslaw/636-kamera`, `639-wykresy`, `640-zamiar`, `641-oddech`, `czeslaw/cwiczenia-animacje` | moduły pisane dla starej aplikacji | materiał na etap Czesława. One bierze Czesława Next z przypiętego `1b1c0a40` |
 
 ## Pliki zmieniane przez kilka zespołów
 
@@ -41,6 +51,17 @@ RA3-tydzien zmienia 13 plików, z czego pięć zmieniły także poprawki licznik
 | `bramka-fit.mjs` | `reczny` lokalnej Astry zostaje. Podobny trening zamiast odmowy bez wyjścia dostaje to samo pytanie co GPX i FIT |
 | `migracja/powrot.mjs` | pełna lista rodzajów treningów i opis od Astry, zasady zakończonej akcji i niepewnych treningów ode mnie |
 | `migracja/wczytaj.mjs` | bez konfliktu, ale z błędem na styku: następne wczytanie nadpisywało wskazówkę, którą trener dodał już w One. Teraz jego zmiana ma pierwszeństwo, tak jak zmiana dystansu |
+
+W złożeniu Feature Parity II z wyborem biegu konfliktów nie było. World 2.0 i Signature miały ich siedem:
+
+| Plik | Rozstrzygnięcie |
+|---|---|
+| `world/swiat.mjs` | bez karty graficznej każda jakość rysuje się jak Low (poprawka po audycie RC2). Z World 2.0 zostaje płynne schodzenie z rozdzielczości, a limit 500 ms się nie zmienia |
+| `panel.mjs`, `widok.mjs` | układ Signature, a w nim plan z kalendarza trenera i odpowiedzi pod treningami. Czesław Next i World otwiera wyłącznie sekcja Laboratorium |
+| `styl.css`, `tydzien.css`, `centrum.css` | style obu stron. Pola ręcznego wpisu mieszczą się w telefonie 390 px |
+| `wersje.json` | sumy plików World policzone od nowa, doszedł `world/portret.mjs` |
+
+Na styku wyszły dwie rzeczy, których żadna dostawa sama nie widziała. Odpowiedź trenera znikała zawodnikowi razem z wycofanym treningiem, a raport powrotu do starej aplikacji nie mówił o aktywnościach, rodzajach biegów i rozmowach zapisanych tylko w One. Obie są poprawione (`wspolne-one.test.mjs`, `migracja-powrot.test.mjs`).
 
 Sprawdzone maszynowo linia po linii, dla `1d0ff4d3`: **żadna linia usunięta przez którykolwiek zespół nie wróciła.** Linie, które zespół dodał, a których w RC3 nie ma w tej samej postaci, mają następcę: późniejszą wersję tej samej linii albo nowe miejsce w kodzie.
 
@@ -116,7 +137,7 @@ To naśladowanie, a nie Windows. **Odbiór na Windows należy do lokalnej Astry.
 | Ręczny bieg | ta sama zasada „ten sam trening” co dla zegarka, GPX i FIT, w dzienniku, liczniku i powrocie |
 | Tydzień trenera | siedem dni naraz albo wcale, siła, rower, regeneracja i dzień wolny, opis widoczny w tygodniu zawodnika. Trening bez biegu nie dodaje kilometrów |
 
-Ekrany kalendarza, generatora, GPX, wiadomości i studia od lokalnej Astry przechodzą w Chrome i należą teraz do wspólnej bramki (30 prób).
+Ekrany kalendarza, generatora, GPX, wiadomości i studia od lokalnej Astry oraz dziennik treningów z Feature Parity II przechodzą w Chrome i należą do wspólnej bramki (31 prób).
 
 ## Licznik „Dla Fabianka”
 
@@ -157,11 +178,12 @@ Licznik jest jeden, w starej bazie, i liczy go jej własna funkcja. Zegarek poł
 
 ## Braki funkcjonalne względem BiegaMy.run
 
+Pełna, bieżąca lista to `one/PARYTET.md`. Poniżej są tylko braki istotne dla decyzji o Becie.
+
 Stara aplikacja działa w czasie Bety obok, więc żaden brak nikomu niczego nie odbiera. Kolumna „Beta” to moja propozycja, a decyduje Filip.
 
 | Czego nie ma w RC3 | Beta bez tego? | Kto |
 |---|---|---|
-| Wskazanie, który zadany bieg zalicza ten trening, gdy trener zadał dwa jednego dnia. One nie zgaduje i oba pokazuje bez wyniku, tak jak stara aplikacja | tak, kilometry liczą się oba | lokalna Astra |
 | Opis i treningi bez biegu w planach, które trener zadał jeszcze w starej aplikacji. Do kalendarza One wchodzi z nich dzień, rodzaj i dystans, reszta jest w historii | tak, trener zadaje następny tydzień już w One | Klaudiusz |
 | Powiadomienia na telefon. Jest tylko skrzynka w aplikacji | tak, jeśli testerzy o tym wiedzą | lokalna Astra i Klaudiusz, po decyzji |
 | Zapis wygenerowanego planu w kalendarzu | tak, jest plik JSON | lokalna Astra |
@@ -175,7 +197,7 @@ Stara aplikacja działa w czasie Bety obok, więc żaden brak nikomu niczego nie
 
 ## Czego brakuje do nominacji
 
-1. Niezależny odbiór tego SHA przez Astrę Cloud (`ODBIOR-RC3.md`, a dla K1–K3 i H1 `ODBIOR-KILOMETRY.md`).
+1. Niezależny odbiór tego SHA przez Astrę Cloud (`ODBIOR-RC3.md`, a dla K1–K3 i H1 `ODBIOR-KILOMETRY.md`). Nowe w tym złożeniu: rozmowa pod treningiem, dziennik innych aktywności, jeden plan, wybór biegu, Signature i World 2.0.
 2. Przebieg na Windows przez lokalną Astrę.
 3. Zatwierdzenie treści trzech zgód na dane o zdrowiu i decyzja Filipa o pozostałych brakach z tabeli wyżej.
 4. Przyjęcie zmian w cudzych plikach, listy w `ODBIOR-RC3.md`, `ODBIOR-KILOMETRY.md` i `ODBIOR-ZGODY.md`.

@@ -1,6 +1,6 @@
 # Macierz wydania zamkniętej Bety
 
-Stan na 23.12.2026, dla RC3 (`RC3.md`), które nie jest jeszcze nominowane. **To nie jest wydanie.** Zielony przebieg programu `kandydat.mjs` pozwala przekazać commit do odbioru i nie podnosi żadnego stopnia w tej tabeli. Wydanie ogłasza wyłącznie Filip.
+Stan na 24.12.2026, dla wspólnego złożenia (`RC3.md`), które nie jest jeszcze nominowane. **To nie jest wydanie.** Zielony przebieg programu `kandydat.mjs` pozwala przekazać commit do odbioru i nie podnosi żadnego stopnia w tej tabeli. Wydanie ogłasza wyłącznie Filip.
 
 ## Stopnie
 

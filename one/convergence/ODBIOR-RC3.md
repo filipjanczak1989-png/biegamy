@@ -30,6 +30,9 @@ Od najbardziej ryzykownych:
 6. **GPX.** Plik nakładający się z zegarkiem, telefonem i starą aplikacją. Ujemne i ogromne wartości. Organizacja, której operator cofnął dopuszczenie w trakcie.
 7. **Awatar.** Widoczność przy profilu prywatnym, blokadzie i po odrzuceniu. Podmiana pliku w paczce z przejścia.
 8. **Studio a treningi.** Czy wizyta, karnet albo World mogą dodać kilometry, odznakę albo postęp akcji?
+9. **Rozmowa pod treningiem** (`rozmowa-treningu.mjs`). Kto widzi notatkę po zmianie trenera, cofnięciu i ponowieniu zgody, wycofaniu i przywróceniu treningu, w kopii danych i po usunięciu konta każdej ze stron.
+10. **Jeden plan** (`platforma.mjs`, `terminy.mjs`). Czy da się jeszcze zapisać drugi plan starą drogą i czy trener, grupa, żywienie i prowadzenie mobilności widzą ten sam tydzień.
+11. **Inne aktywności** (`dziennik-aktywnosci.mjs`). Czy rower albo siła mogą trafić do kilometrów biegowych, odznak albo akcji.
 
 ## 3. Moje zmiany w cudzych plikach, do przyjęcia albo odrzucenia
 
@@ -39,6 +42,11 @@ Od najbardziej ryzykownych:
 | `one/plan-importu.mjs` | bieg ze starej aplikacji zalicza zadany trening tak samo jak bieg z zegarka | lokalna Astra |
 | `one/widok.mjs`, `one/widok-fit.mjs` | lista „Moje wpisy FIT i GPX” pokazuje też biegi GPX bez planu, prosto z dziennika (RA3-WIN-01) | lokalna Astra |
 | `one/styl.css` | kolor odnośników w treści | lokalna Astra |
+| `one/world/swiat.mjs` | World 2.0 bez karty graficznej rysuje się jak Low, wykrywanie z poprawki RC2 | Astra Cloud |
+| `one/panel.mjs`, `one/widok.mjs` | menu Signature bez Czesława Next i World, bo otwiera je wyłącznie Laboratorium. Ikony dla Dziennika treningów i Generatora planu | Astra Cloud |
+| `one/styl.css` | pola ręcznego wpisu mieszczą się w telefonie 390 px razem z czcionką Signature | Astra Cloud, lokalna Astra |
+| `one/rozmowa-treningu.mjs`, `one/widok-treningow.mjs` | odpowiedź trenera zostaje przy wycofanym treningu | Feature Parity II |
+| `one/dziennik.mjs`, `one/bramka-fit.mjs`, `one/heritage/one.mjs` | przypisanie do planu nie jest poprawką pomiaru i nie wchodzi do społeczności (`PROBA-WYBOR-BIEGU.md`) | lokalna Astra, Astra Cloud |
 
 ## 4. Co jest warunkiem PASS
 

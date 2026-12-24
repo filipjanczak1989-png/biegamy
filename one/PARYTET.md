@@ -1,9 +1,11 @@
 # Operation Feature Parity: BiegaMy One a BiegaMy.run
 
-Stan na 24.12.2026. One: `30755e3e` (złożenie RC3, nienominowane). BiegaMy.run: `main` `81b6d790`.
-Raport powstał na `30755e3e`. Po decyzji Filipa („odczucia i odpowiedź pod każdym biegiem są warunkiem Bety”) wykonano fazę II na gałęzi `claude/sweet-hamilton-fh9lie`, a macierz pokazuje stan **po niej**. `main` i produkcja bez zmian. Wszystkie dane w próbach były syntetyczne.
+Stan na 24.12.2026, po wspólnym złożeniu One na gałęzi `codex/biegamy-rc3-zlozenie`. BiegaMy.run: `main` `81b6d790`.
+Raport powstał na `30755e3e`. Po decyzji Filipa („odczucia i odpowiedź pod każdym biegiem są warunkiem Bety”) wykonano fazę II, a macierz pokazuje stan **po niej i po złożeniu**. `main` i produkcja bez zmian. Wszystkie dane w próbach były syntetyczne.
 
-**To wspólna lista braków dla całej ekipy.** Kto zamyka wiersz, zmienia jego stan w tym samym commicie i podaje dowód. Faza II nie przeszła jeszcze niezależnego audytu.
+**To wspólna lista braków dla całej ekipy.** Kto zamyka wiersz, zmienia jego stan w tym samym commicie i podaje dowód. Ani faza II, ani złożenie nie przeszły jeszcze niezależnego audytu.
+
+**Nowa praca zaczyna się od wspólnego złożenia i do niego wraca.** Co weszło, a co świadomie zostało obok: `convergence/RC3.md`.
 
 ## 0. Co zmieniła faza II
 
@@ -15,7 +17,7 @@ Raport powstał na `30755e3e`. Po decyzji Filipa („odczucia i odpowiedź pod k
 | B-4 Przycisk GPX | REGRESJA | Widoczny tylko, gdy serwer przyjmie zapis | `beta-prawda.test.mjs` |
 | B-5 Lista ograniczeń dla testera | BRAK | Strona `/ograniczenia` | `dokumenty/OGRANICZENIA-BETY.md` |
 
-Rzeczywisty obieg w Chromium dla wszystkich pięciu: `convergence/proba-dziennika.py`. Stany w 61 wierszach: **DZIAŁA 17, CZĘŚCIOWO 13, BRAK 29, REGRESJA 0, NIEZWERYFIKOWANE 2**. Przed fazą II: 14, 9, 30, 6, 2.
+Rzeczywisty obieg w Chromium dla wszystkich pięciu: `convergence/proba-dziennika.py`. Stany w 61 wierszach: **DZIAŁA 19, CZĘŚCIOWO 11, BRAK 29, REGRESJA 0, NIEZWERYFIKOWANE 2**. Przed złożeniem: 17, 13, 29, 0, 2. Przed fazą II: 14, 9, 30, 6, 2.
 
 ## 1. Wniosek
 
@@ -52,7 +54,7 @@ Kolumna „Blokuje”: **Beta**, **Migracja**, **—** (nie blokuje), **Decyzja*
 | Plan w kalendarzu: bieg, siła, rower, wolne, etapy z tempem | DZIAŁA | `kalendarz.html` | [P] `zlecBieg`, tydzień naraz, zmiana i odwołanie z historią, `terminy.mjs` | — |
 | Ręczny wpis biegu, korekta, wycofanie, przywrócenie | DZIAŁA | `zawodnik.html:9400` | [P] `zapiszReczny`, `koryguj` | — |
 | Zaliczenie planu przez bieg | DZIAŁA | `kalendarz.html:2730` | [P] ręczne 10 km zaliczyło plan 10 km | — |
-| Dwa zadane biegi jednego dnia | CZĘŚCIOWO | nie rozstrzyga (wg `RC3.md`) | [P] oba bez wyniku. Poprawka czeka na `codex/rc3-wybor-biegu` | — (w toku) |
+| Dwa zadane biegi jednego dnia | DZIAŁA | nie rozstrzyga (wg `RC3.md`) | [P] zawodnik wskazuje, który bieg zalicza którą jednostkę, trener widzi to samo (`wybor-biegu.test.mjs`, `wspolne-one.test.mjs`) | — |
 | Odczucie i notatka po każdym treningu | DZIAŁA | `kalendarz.html:4028`, `zawodnik.html:9400` | [P] `ocenaTreningu`, `rozmowa-treningu.mjs`. Bieg FIT z odcinkami zostaje przy `ocenaBiegu` | — |
 | Odpowiedź trenera pod treningiem | DZIAŁA | `zawodnik.html:11312` | [P] `odpowiedzTreningu`. Jedna odpowiedź na wersję wpisu, w okresie bieżącej zgody | — |
 | Siła, rower, regeneracja w dzienniku zawodnika | CZĘŚCIOWO | `zawodnik.html:9400` | [P] zapis, korekta, wycofanie i trening z zegarka po decyzji zawodnika (`dziennik-aktywnosci.mjs`). Bez wykonania planu, raportów i dawnej historii | Migracja |
@@ -145,7 +147,7 @@ Kolumna „Blokuje”: **Beta**, **Migracja**, **—** (nie blokuje), **Decyzja*
 | Profil biegowy: waga, tętno maksymalne, rekordy | BRAK | `profil.html:1294` | [K] | Migracja (z formą) |
 | Ustawienia prywatności i powiadomień | CZĘŚCIOWO | `profil.html:891`, `:2539` | [P] widoczność i zgody są, ustawień powiadomień nie ma | Migracja |
 | Dawna historia zdrowotna: odczucia, notatki, tętno, posiłki | BRAK | baza BiegaMy.run | [K] świadomie nie przechodzi (`migracja/MIGRACJA.md`) | Migracja, Decyzja |
-| Nawigacja na telefonie | CZĘŚCIOWO | nie porównywałem | [P] ok. 17 równorzędnych przycisków w menu zawodnika. Prace na `codex/rc2-signature-ui` | — |
+| Nawigacja na telefonie | DZIAŁA | nie porównywałem | [P] wspólna nawigacja Signature: ikony, przewijany pasek i „Całe menu”. Każda rola na 390 px bez przewijania strony w bok (`proba-ekranow.py`). Wygląd do odbioru na prawdziwym telefonie | — |
 
 ### 3.10 Czesław
 
@@ -209,7 +211,7 @@ Stan z `30755e3e`. Punkty 1, 2 i 6 zamknęła faza II, punkt 4 częściowo.
 
 | Etap | Zakres | Wynik |
 |---|---|---|
-| **0. Złożenie** | Przyjąć po audycie `rc3-wybor-biegu` i wyniki audytu RC3. Potem dopiero nowe zmiany | Jedna baza, bez konfliktów w `panel.mjs`, `widok.mjs`, `platforma.mjs` |
+| **0. Złożenie** (wykonane, czeka na audyt) | Wybór biegu, stabilność Windows, faza II, Signature i World 2.0 na jednej gałęzi | Jedna baza, bez konfliktów w `panel.mjs`, `widok.mjs`, `platforma.mjs` |
 | **1. Prawda na ekranie** (wykonane) | B-2, B-3, B-4, B-5 | Beta niczego nie udaje |
 | **2. Rozmowa po treningu** (wykonane) | B-1 | Trener może prowadzić człowieka w One |
 | **3. Odbiór i start Bety** | Nowy SHA, audyt, prawdziwe logowanie, telefon, zegarek | Pierwsi testerzy |
@@ -234,5 +236,25 @@ Formy nie warto robić przed etapem 4. Dopóki dziennik jest niekompletny, wykre
 
 - Prawdziwego Supabase, serwera, telefonu, zegarka i konta intervals.icu.
 - Działania BiegaMy.run w przeglądarce. Jej stronę oparto na kodzie. Pliku `sb.js` nie czytałem, bo odczyt zatrzymała ochrona prywatności.
-- `kandydat.mjs` i zestawów mutacyjnych po fazie II. Sprawdzono tylko, że wszystkie 290 wzorców mutacji nadal trafia w kod.
 - Jakości prac na gałęziach innych agentów. Czytałem tylko ich zakres.
+
+## 9. Lekcje ze starej aplikacji
+
+Błędy i luki, na których już się sparzyliśmy, zebrane z prac nad dziennikiem i prywatnością BiegaMy.run. „Jest” znaczy: mechanizm stoi w One, a podany test by go zauważył, gdyby zniknął.
+
+| Lekcja | W One | Dowód albo czego brakuje |
+|---|---|---|
+| Bieg z zegarka i ten sam wpisany ręką to nie zawsze jeden trening | jest: nic nie łączy się samo, o niepewną parę pytamy zawodnika | `rc3-kilometry.test.mjs`, `ten-sam-bieg.test.mjs`, `convergence-intervals.test.mjs` |
+| Cofnięcie decyzji oddaje wszystko, także rozmowę pod treningiem | jest: wycofanie to kolejna wersja, a słowa zawodnika i trenera zostają | `wspolne-one.test.mjs`, `beta-odczucia.test.mjs` |
+| Trener nie dostaje danych o zdrowiu tylko dlatego, że jest trenerem | jest: osobna zgoda dla One i osobna dla trenera | `wspolne-one.test.mjs` pyta każdym poleceniem serwera, `convergence-zdrowie.test.mjs` |
+| Notatki i raporty dla trenera czyta wyłącznie trener | funkcji jeszcze nie ma (M-4, M-7) | nowe polecenie samo wejdzie do próby z `wspolne-one.test.mjs`. Do niej trzeba dopisać ślad w treści notatki |
+| Dane wychodzą do modelu AI dopiero po zgodzie, w najmniejszym zakresie, bez nazwiska | jest zakaz: One nie łączy się z żadnym dostawcą spoza listy | `wspolne-one.test.mjs`. Przed Czesławem: jedna brama, zgoda, test „bez zgody nic nie wychodzi” |
+| Tekst od AI jest podpisany jako propozycja, a zatwierdza go człowiek | funkcji nie ma | warunek dla generatora z zatwierdzaniem (M-4), raportów (M-7) i Czesława |
+| Sen, HRV, tętno spoczynkowe i ból to też dane o zdrowiu | One ich nie zbiera | przed M-5 decyzja: która zgoda je obejmuje i jaki ma tekst |
+| Dawna zgoda nie rozszerza się przy przejściu | jest: One pyta od nowa, dowód starej zgody zostaje w starej bazie | `migracja/mapa-zrodla.mjs`, `migracja-zrodlo.test.mjs` |
+| Usunięcie konta sięga każdej tabeli i każdego pliku | jest: nowa tabela bez wpisu w mapie zatrzymuje testy | `convergence-usuwanie.test.mjs`, `hosting-kopie.test.mjs` |
+| Osoba sama pobiera kopię swoich danych | jest: Moje konto, zakładka Moje dane, HTML i JSON | `convergence-b10.test.mjs` |
+| Terminy przechowywania są jawne | jest tabela, część terminów czeka na zatwierdzenie | `dokumenty/RETENCJA.md` |
+| Usunięcie konta nie zmienia sumy trwającej akcji | One nie prowadzi własnego licznika | warunek dla M-12: suma przed usunięciem uczestnika i po nim jest ta sama |
+| Po usuniętym uczestniku nie zostaje imię, zwłaszcza dziecka | One nie ma zapisów na biegi | warunek dla M-12: lista ukończonych i ranking po usunięciu konta |
+| Zgoda techniczna to nie zgoda na produkcję | jest: stopnie w macierzy i zamknięte zamki | `convergence/KANDYDAT-BETA.md`, `hosting/decyzje.mjs` |
