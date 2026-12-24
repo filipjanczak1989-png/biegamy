@@ -42,7 +42,7 @@ else for(const poprzedni of polecenie?[polecenie]:POPRZEDNIE){
     etap('odczyt',glowny,bazy)
     assert.equal(etap('powrot',stary,bazy),'odmowa 503','poprzedni kod nie może pisać do nowego schematu')
     assert.equal(etap('powrot',stary,kopia),'otwarta','powrót z kopii sprzed aktualizacji')
-    console.log('OK · bazy z '+sha.slice(0,8)+' otwarte bieżącym kodem: dziennik, plan, szkic, zgody, wizyty i karnety studia, odznaki, społeczność, skrzynka i rozmowa o biegu bez zmian, słowa zawodnika dla trenera dopiero po zgodzie na odczucia, niejednoznaczny okres zgody zamknięty, powrót tylko z kopii')
+    console.log('OK · bazy z '+sha.slice(0,8)+' otwarte bieżącym kodem: dziennik, plan, szkic, zgody, wizyty i karnety studia, odznaki, społeczność, skrzynka i rozmowa o biegu bez zmian, słowa zawodnika dla trenera dopiero po zgodzie na odczucia, niejednoznaczny okres zgody zamknięty, nowy zakres wyłączony, powrót tylko z kopii')
   }finally{rmSync(roboczy,{recursive:true,force:true})}
 }
 
@@ -199,6 +199,12 @@ async function odczyt(){
   // Słowa zawodniczki wymagają dziś osobnego zakresu „odczucia”, a dawna zgoda sama się nie rozszerza. Trener widzi swoją uwagę, a jej słowa wracają,
   // gdy ona włączy ten zakres.
   const ania0={...przed.osoby.ania,rozmowa:['',przed.osoby.ania.rozmowa[1]]}
+  // Zakres, którego poprzedni kod nie znał, pojawia się wyłączony: aktualizacja niczego nikomu nie udziela.
+  for(const [id,o] of Object.entries(po.osoby))for(const [i,z] of o.zgody.entries()){
+    const znane=przed.osoby[id].zgody[i].zakresy
+    assert.deepEqual(Object.entries(z.zakresy).filter(([n])=>!Object.hasOwn(znane,n)),[['regeneracja',false]])
+    delete z.zakresy.regeneracja
+  }
   assert.deepEqual(po,{...przed,osoby:{...przed.osoby,ania:ania0,iga}})
   assert.deepEqual(JSON.parse(JSON.stringify(s.g.stan())),genesis)
   assert.ok(s.g.sprawdz().ok)
