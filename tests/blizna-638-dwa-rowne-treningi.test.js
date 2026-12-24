@@ -77,7 +77,47 @@ test('(5) nowy warunek nigdy nie dodaje scalenia: na 4000 losowych dni tylko odm
   assert.ok(odmowy > 100 && scalenia > 100, odmowy + ' odmów, ' + scalenia + ' scaleń');
 });
 
-test('(6) sync i webhook podają regule obie chwile: start importu i chwilę zapisu wpisu', () => {
+/* K2-A i K2-B z audytu Astry (codex/audyt-k2-46102326, 24.12.2026): wieczorny bieg doszedł przed porannym i stał się „parą” porannego wpisu, a ta sama
+   aktywność dwa razy w jednej odpowiedzi trafiała raz do wpisu i raz obok niego. */
+test('(6) bieg dodany osobno blokuje wpis tylko wtedy, gdy wpis mógł go opisywać', () => {
+  const rano = wpis('A', '2026-12-23T06:31:00Z'), poranny = zegarek('2026-12-23T06:00:00Z');
+  const osobny = (o) => ({ ...rano, id: 'W', source: 'intervals', external_source: 'intervals', external_id: 'i2', logged_at: '2026-12-23T17:00:00+00:00', created_at: '2026-12-23T17:31:00Z', ...o });
+  const BLOKADA = { akcja: 'wstaw', powod: 'wpis_ma_juz_pare' };
+  assert.deepEqual(M.rozstrzygnijKolizje(poranny, [rano, osobny()]), RAZEM('A'));
+  assert.deepEqual(M.rozstrzygnijKolizje(poranny, [rano, osobny({ created_at: null })]), RAZEM('A'), 'start po poprawce strefy wystarcza bez chwili importu');
+  assert.deepEqual(M.rozstrzygnijKolizje(poranny, [rano, osobny({ logged_at: '2026-12-23T06:02:00Z' })]), BLOKADA, 'drugi zapis tego samego poranka to nadal stara para');
+  assert.deepEqual(M.rozstrzygnijKolizje(poranny, [wpis('A', null), osobny()]), BLOKADA, 'bez chwili zapisu wpisu nie ma dowodu');
+  assert.deepEqual(M.rozstrzygnijKolizje(poranny, [rano, osobny({ source: 'manual' })]), BLOKADA, 'wpis już połączony z zegarkiem: bez zmian');
+  // Dzień sprzed 1.12: start zapisany z przesuniętą strefą niczego nie dowodzi, chyba że sam import był już po poprawce.
+  const dawny = (o) => [{ ...rano, created_at: '2026-11-20T07:00:00Z' }, osobny({ logged_at: '2026-11-20T17:00:00Z', ...o })], bieg = zegarek('2026-11-20T06:00:00Z');
+  assert.deepEqual(M.rozstrzygnijKolizje(bieg, dawny({ created_at: '2026-12-01T17:59:59Z' })), BLOKADA);
+  assert.deepEqual(M.rozstrzygnijKolizje(bieg, dawny({ created_at: '2026-12-01T18:00:00Z' })), RAZEM('A'));
+  const granica = (logged_at) => M.rozstrzygnijKolizje(zegarek('2026-12-01T06:00:00Z'), [{ ...rano, created_at: '2026-12-01T06:31:00Z' }, osobny({ created_at: null, logged_at })]);
+  assert.deepEqual([granica('2026-12-01T18:59:59Z'), granica('2026-12-01T19:00:00Z')], [BLOKADA, RAZEM('A')]);
+});
+
+test('(7) dowolna kolejność i podział dostaw w obu importach: dwa treningi, 10 km, poranny bieg w porannym wpisie', async () => {
+  const I = await require('./_importy.js').importy();
+  const bieg = (id, start, tetno) => ({ id, type: 'Run', distance: 5000, moving_time: 1800, elapsed_time: 1800, average_heartrate: tetno, start_date: start, start_date_local: new Date(Date.parse(start) + 3600e3).toISOString().slice(0, 19), timezone: 'Europe/Warsaw' });
+  const R = bieg('i1', '2026-12-23T06:00:00Z', 139), W = bieg('i2', '2026-12-23T18:00:00Z', 152);
+  const dostawy = [[[R], [W]], [[W], [R]], [[R, W]], [[W, R]], [[W], [W, R]], [[W], [R, W]], [[R], [W, R]], [[R, R], [W]], [[W, W], [R, R]], [[R, W, R, W]], [[W, R], [R, W], [W]]];
+  try {
+    for (const zapisany of ['2026-12-23T06:31:00Z', '2026-12-23T12:00:00Z']) for (const dostawa of dostawy) for (const kanaly of [['sync'], ['webhook'], ['sync', 'webhook'], ['webhook', 'sync']]) {
+      I.ustaw([{ ...wpis('A', zapisany), athlete_id: I.KONTO }]);
+      for (let i = 0; i < dostawa.length; i++) await I[kanaly[i % kanaly.length]](dostawa[i], '2026-12-23T19:0' + i + ':00Z');
+      const d = I.dziennik(), opis = JSON.stringify([zapisany, dostawa.map((p) => p.map((a) => a.id)), kanaly]);
+      assert.deepEqual(d.map((w) => [w.source, w.external_id, w.heart_rate, Number(w.distance_km)]).sort(), [['intervals', 'i2', 152, 5], ['manual', 'i1', 139, 5]], opis);
+    }
+    // Sam wpis i ta sama aktywność dwa razy w jednej odpowiedzi: jeden trening.
+    for (const kanal of ['sync', 'webhook']) {
+      I.ustaw([{ ...wpis('A', '2026-12-23T06:31:00Z'), athlete_id: I.KONTO }]); await I[kanal]([R, R], '2026-12-23T19:00:00Z');
+      assert.deepEqual(I.dziennik().map((w) => [w.source, w.external_id]), [['manual', 'i1']], kanal);
+      I.ustaw([]); await I[kanal]([R, R], '2026-12-23T19:00:00Z'); assert.equal(I.dziennik().length, 1, kanal + ' bez wpisu');
+    }
+  } finally { I.koniec(); }
+});
+
+test('(8) sync i webhook podają regule obie chwile: start importu i chwilę zapisu wpisu', () => {
   const s = czytaj('supabase/functions/intervals-sync/index.ts'), w = czytaj('supabase/functions/intervals-webhook/index.ts');
   for (const [ef, src, start] of [['sync', s, 'start: r.logged_at }'], ['webhook', w, 'start: (row as any).logged_at }']]) {
     assert.match(src, /\.select\('id, logged_at, created_at, /, ef + ': wpisy dnia bez created_at');
