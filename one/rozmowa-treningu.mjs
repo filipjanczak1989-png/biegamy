@@ -42,7 +42,9 @@ export function rozmowaTreningu(db,{jednostka},aktywnosci){
     wymagaj(trener||k.rola==='zawodnik',403)
     wymagaj(trener?typeof cel==='string':cel===undefined,403)
     const konto=trener?cel:k.konto,dziennik=p.wykonaj(s,trener?'raportBiegu':'porownaj',trener?{cel}:{})
-    const odbiorca=p.trenerCzytaTreningi(s,konto)?p.odbiorcaOceny(s,konto):null,oznaczenia=aktywnosci.oznaczenia(k.org,konto)
+    // Sama zgoda na plan nie wystarcza. Ekran nie obiecuje, że trener coś zobaczy, dopóki nie może czytać treningów.
+    const zakresy=p.zakresyRaportu(s,konto)
+    const odbiorca=zakresy.treningi===true?p.odbiorcaOceny(s,konto):null,oznaczenia=aktywnosci.oznaczenia(k.org,konto)
     // Aktywność spoza biegania ma tego samego adresata co bieg: trenera z okresu zgody, w którym powstała.
     const inne=aktywnosci.lista(k.org,konto).filter(w=>!trener||!!odbiorca&&w.odbiorca===odbiorca)
     const biegi=dziennik.wpisy.map(w=>{
@@ -50,7 +52,7 @@ export function rozmowaTreningu(db,{jednostka},aktywnosci){
       return {...w,grupa:'bieg',rodzaj:o?.rodzaj??w.typTreningu??null,rewizja:o?.rewizja??0}
     })
     return {k,trener,konto,wpisy:[...biegi,...inne.filter(w=>w.aktywna)],inne,dziennik,odbiorca,relacja:p.rozmowa(s,konto),
-      ukryte:trener&&p.zakresyRaportu?.(s,konto).odczucia===false}
+      ukryte:trener&&zakresy.odczucia===false}
   }
   const klucz=(z,w)=>[z.k.org,z.konto,w.dostawca,w.id]
   // Bieg z pliku FIT przypisany do planu obecnego trenera ma już rozmowę przy odcinkach. Druga obok niej tylko by myliła.

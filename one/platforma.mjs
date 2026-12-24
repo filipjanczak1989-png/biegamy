@@ -41,12 +41,11 @@ function numeryProfili(dodatkowe=[]){
   }
   return mapa
 }
-export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],wyniki,przyjete=()=>[],zgodyTrenera){
+export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],wyniki,przyjete=()=>[],zgodyTrenera,siatka=null){
   const zewnetrzna=dane.tozsamosc===true,probki=dane.probki!==false
   const zakresy=numeryProfili(zewnetrzna?dane.zakresy:[])
   // Przy prawdziwych kontach plan jest jeden: kalendarz trenera. Tydzień liczymy z niego przy każdym odczycie, a stara siatka nie przyjmuje zmian.
   const jedenPlan=zewnetrzna&&!probki
-  let siatka=null
   const zKalendarza=(o,a)=>jedenPlan?{...a,szkic:null,historia:[],...(siatka&&a.zgoda&&a.trener?siatka(o.id,a.id,a.trener,dzienTreningu(zegar()).tydzien):
     {plan:Array(7).fill(''),zlecenia:Array(7).fill(0),wersja:0})}:a
   const trening=postep(bazaSerii)
@@ -580,8 +579,10 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
   function zakresyRaportu(id,cel){
     const s=sesje.get(id)
     dostep(s)
-    wymagaj(s.rola==='trener')
-    return zewnetrzna?(zgodyTrenera?.(s,cel)??{}):{plan:true,tetno:true}
+    // Zawodnik pyta o to samo wyłącznie we własnej sprawie: co jego trener może dziś zobaczyć.
+    const trener=s.rola==='trener'?s.konto:rozmowa(id,cel)
+    if(!trener)return {}
+    return zewnetrzna?(zgodyTrenera?.({org:s.org,konto:trener},cel)??{}):{plan:true,tetno:true}
   }
   function wykonaj(id,typ,q={}){
     const s=sesje.get(id)
@@ -1004,11 +1005,6 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     if(!a.zgoda||!p.moduly.includes('coach')||!ma(a.id,'zawodnik')||!ma(a.trener,'trener'))return null
     return a.trener
   }
-  // Czy trener tej osoby może dziś czytać jej treningi. Sama zgoda na plan nie wystarcza, więc ekran nie obiecuje, że trener coś zobaczy.
-  function trenerCzytaTreningi(id,konto){
-    const trener=rozmowa(id,konto)
-    return !!trener&&(!zewnetrzna||zgodyTrenera?.({org:sesje.get(id).org,konto:trener},konto)?.treningi===true)
-  }
   // Zakres odczytu jest ustalany wyłącznie w usłudze, nigdy z treści żądania.
   function odbiorcaOceny(id,konto){
     const trener=rozmowa(id,konto)
@@ -1173,5 +1169,5 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     if(i>=0)konta.splice(i,1)
     poKoncie.delete(konto)
   }
-  return {podlaczPlan(f){siatka=f},trenerCzytaTreningi,zakresyRaportu,przedluz,zapomnij,przyjmij,wynikiPojedynku,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,celeTygodni,rozmowa}
+  return {zakresyRaportu,przedluz,zapomnij,przyjmij,wynikiPojedynku,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,celeTygodni,rozmowa}
 }
