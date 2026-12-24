@@ -76,9 +76,9 @@ test('(6) rodzaje planu = te, które zna funkcja (weekly, micro, meso, macro)', 
 
 test('(7) EF: import, przekazanie zuzycie do callClaude i zapis w finally do ai_usage_log', () => {
   assert.match(EF, /import \{ wierszZuzyciaPlanu \} from "\.\.\/_shared\/zuzycie-planu\.mjs";/);
-  assert.match(EF, /async function callClaude\(prompt: string, imageMessages: any\[\] = \[\], zuzycie\?:/);
+  assert.match(EF, /async function callClaude\(prompt: string, imageMessages: any\[\], zuzycie:/);
   assert.match(EF, /zuzycie\.usage = data\.usage; zuzycie\.model = data\.model \|\| CLAUDE_MODEL;/);
-  assert.match(EF, /aiResponse = await callClaude\(prompt, imageMessages, zuzycie\);\s*\} finally \{/);
+  assert.match(EF, /aiResponse = M\.odkryj\(await callClaude\(prompt, imageMessages, zuzycie, zgoda, M\)\);[^\n]*\s*\} finally \{/);
   assert.match(EF, /\.from\("ai_usage_log"\)\.insert\(wiersz\)/);
 });
 

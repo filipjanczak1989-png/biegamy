@@ -26,7 +26,7 @@ const fetchF6 = async (url, init) => {
 const TAK = [['polmaraton poznan wyniki', 'polmaraton poznan'], ['wyniki półmaratonu poznańskiego', 'półmaratonu poznańskiego'], ['wyniki maratonu warszawskiego 2025', 'maratonu warszawskiego'],
   ['Bieg Niepodległości wyniki', 'Bieg Niepodległości'], ['wyniki parkrun', 'parkrun'], ['Wyniki Cracovia Maratonu już są?!', 'Cracovia Maratonu']];
 const NIE = [['moje wyniki', 'moje_wyniki'], ['jak mi poszło w Dębnie', 'moje_wyniki'], ['wyniki Jan Kowalski', null], ['Kto wygrał maraton w Berlinie?', null], ['wyniki', null],
-  ['wyniki badań krwi', null], ['Jaki wynik w historycznych tabelach ma Kasia na 100km', null], ['jaki wynik w historycznych tabelach ma ona na 100km', null],
+  ['wyniki badań krwi', 'zdrowie'], ['Jaki wynik w historycznych tabelach ma Kasia na 100km', null], ['jaki wynik w historycznych tabelach ma ona na 100km', null],
   // kolizje znalezione na ławkach przed commitem: liczba pojedyncza „wynik” i własne wyniki („miałem”) nie są pytaniem o imprezę
   ['Czy kofeina przed zawodami rzeczywiście poprawia wynik?', null], ['Jakie miałem wyniki w zawodach w tym roku?', null]];
 

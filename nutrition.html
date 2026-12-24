@@ -4849,6 +4849,7 @@ async function handlePhotoFile(event) {
         '<span style="font-size:11px;color:var(--muted);">Reset jutro o 00:00. Możesz dalej dodawać skanem kodu kreskowego albo ręcznie.</span>';
     } else {
       document.getElementById('photo-error-msg').textContent =
+        e.code === 'brak_zgody' ? 'Rozpoznawanie posiłku ze zdjęcia jest wyłączone. Dodaj go skanem kodu kreskowego albo ręcznie.' :
         e.message?.includes('429') ? 'Zbyt wiele zapytań, spróbuj za chwilę' :
         e.message?.includes('500') ? 'Problem z rozpoznaniem, spróbuj ponownie' :
         'Nie udało się: ' + (e.message || 'błąd');
@@ -4916,6 +4917,7 @@ async function callFoodRecognize(payload) {
 
   if (!res.ok) {
     const txt = await res.text().catch(() => '');
+    if (res.status === 403 && txt.includes('brak_zgody')) throw Object.assign(new Error('brak_zgody'), { code: 'brak_zgody' });   // blizna-645
     throw new Error(res.status + ': ' + txt.slice(0, 120));
   }
   const data = await res.json();

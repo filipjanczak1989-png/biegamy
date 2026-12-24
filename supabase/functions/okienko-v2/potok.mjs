@@ -5,7 +5,7 @@
 // między routerem a modelem, i jest mierzony ławką przed wdrożeniem.
 // Wynik: { status, body } — body w kształcie v1 (zdania, karty, akcja, zrodla, narzedzia, tryb, koszt_tok, chipy?); index.ts dokłada wersję.
 import { waliduj, wykonaj, nawigacja } from "../okienko/narzedzia.mjs";
-import { dopasuj, normalizuj, czyOboz, zagadkaKandydat, czyNiepewne, ODP_NIEPEWNE, CHIPY_WYBORU, przeciekAkcji, kartyBezDanychDziecka, ODP_CEL_TAJNY, ODP_ZDROWIE_INNYCH, czyPytanieOMiejsce } from "../okienko/router.mjs";
+import { dopasuj, normalizuj, czyOboz, zagadkaKandydat, czyNiepewne, ODP_NIEPEWNE, CHIPY_WYBORU, przeciekAkcji, kartyBezDanychDziecka, ODP_CEL_TAJNY, ODP_ZDROWIE_INNYCH, czyPytanieOMiejsce, czyZdrowie } from "../okienko/router.mjs";
 import { ODP_NIE_WIEM, kartaStrony, rodzajBiegaMy, ODP_PLAN_TRENER, KARTA_PLAN_TRENER, ODP_WYNIKI_IMPREZY } from "../okienko/router.mjs";   // 21.11: pytania o BiegaMy bez sieci, „nie wiem” + link; 22.11: plan z trenerem, wyniki imprezy
 import { wynikiImprezy } from "../okienko/impreza.mjs";   // 22.11 (krok 2): wyniki imprezy z kalendarza maszyny, bez sieci; 24.11: + „Szukaj wyników w Google ›”
 import { odpowiedzBiegu } from "../okienko/bieg-odp.mjs";   // 21.11: ustępy regulaminu biegu z js/bieg.mjs (ten sam moduł co v1)
@@ -281,7 +281,7 @@ export async function potok(we, nadpisz = {}) {
   // ── E2: ROZUMIENIE PRZED NARZĘDZIEM — model widzi tylko tekst + 3 poprzednie pytania; decyzja należy do kodu (intencje.mjs).
   //    Błąd/timeout → ścieżka v1 niżej (powód 'v2-awaria' w logu). Niska pewność → chipy, 0 narzędzi. ──
   if (d.rozumienie) {
-    const poprzednie = rozmowa.length ? kontekstDlaModelu(rozmowa) : (Array.isArray(historia) ? historia : []).slice(-3).map((h) => ({ q: h && h.q, intencja: h && h.intencja }));
+    const poprzednie = rozmowa.length ? kontekstDlaModelu(rozmowa) : (Array.isArray(historia) ? historia : []).slice(-3).filter((h) => !czyZdrowie(h && h.q)).map((h) => ({ q: h && h.q, intencja: h && h.intencja }));   // blizna-645: bez pytań o zdrowie
     try { roz = await d.rozumienie({ fetchFn, klucz: gemini, tekst, dzis, poprzednie }); }
     catch (e) { awaria = "v2-awaria: rozumienie " + String(e && e.message).slice(0, 60); }
   }

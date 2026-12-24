@@ -19,12 +19,9 @@ test('celZywieniowy: maintain i surplus przechodzą, reszta to maintain', async 
   }
 });
 
-test('generate-recipe bierze cel tylko przez celZywieniowy i nie wkleja ctx.goal do promptu', () => {
+test('generate-recipe nie bierze celu diety wcale (blizna-645: model dostaje samą wielkość posiłku i nastawienie)', () => {
   const t = czytaj('supabase/functions/generate-recipe/index.ts');
-  assert.ok(t.includes('import { celZywieniowy } from "../_shared/cel-zywieniowy.mjs";'));
-  assert.ok(t.includes('const goal = celZywieniowy(ctx.goal);'));
-  assert.equal((t.match(/ctx\.goal/g) || []).length, 1);
-  assert.ok(t.includes('Cel diety: ${goal}.'));
+  assert.doesNotMatch(t, /ctx\.goal|celZywieniowy|Cel diety/);
 });
 
 test('pliki bez danych osób (UUID, e-mail)', () => {

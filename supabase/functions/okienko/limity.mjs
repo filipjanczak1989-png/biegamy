@@ -9,6 +9,7 @@
 import { poczatekDniaWaw } from "./narzedzia.mjs";
 import { kosztUsd } from "./model.mjs";
 import { CENA_ZAPYTANIA_USD } from "./siec.mjs";
+import { doDziennika } from "./router.mjs";   // blizna-645: pytanie o zdrowie zapisuje się bez treści
 
 export const LIMIT_DZIENNY = 60;
 export const LIMIT_SIEC = 20;   // M2a: osobny licznik pytań z sieci / osobę / dobę Warszawy
@@ -58,7 +59,7 @@ export async function sprawdzLimity(adm, athleteId, dzis, budzetUsd) {
 /** Jedyny zapis okienka. Błąd logu NIE psuje odpowiedzi (log to kontrola, nie warunek), ale wraca do wołającego. */
 export async function zapiszLog(adm, w) {
   const { error } = await adm.from("okienko_log").insert({
-    athlete_id: w.athlete_id, tekst: String(w.tekst || "").slice(0, 300), narzedzia: w.narzedzia || [], tryb: w.tryb,
-    tok_we: w.tok_we || 0, tok_wy: w.tok_wy || 0, zapytania_sieci: w.zapytania_sieci || 0, ok: w.ok !== false, powod_odrzucenia: w.powod_odrzucenia || null });
+    athlete_id: w.athlete_id, tekst: doDziennika(w.tekst).slice(0, 300), narzedzia: w.narzedzia || [], tryb: w.tryb,
+    tok_we: w.tok_we || 0, tok_wy: w.tok_wy || 0, zapytania_sieci: w.zapytania_sieci || 0, ok: w.ok !== false, powod_odrzucenia: w.powod_odrzucenia ? doDziennika(w.powod_odrzucenia) : null });
   return !error;
 }

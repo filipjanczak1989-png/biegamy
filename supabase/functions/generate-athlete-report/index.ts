@@ -23,6 +23,11 @@ import {
 
 import { wierszZuzycia, opisBleduZuzycia } from "../_shared/zuzycie.mjs";   // blizna-613: jeden kształt wiersza kosztu, błąd zapisu widoczny w logach
 import { najgorszeZgloszenie, sekcjaBoluDlaPromptu, priorytetRaportuZBolu } from "../_shared/bol-trener.mjs";   // blizna-605
+import { maZgodeAI, maska, wyslij, wymagajBezZdrowia, formaImienia, oZnacznikach, O_ZAKRESIE_BEZ_ZDROWIA } from "../_shared/ai-brama.mjs";   // blizna-645
+
+/* blizna-645: zrzutów ekranu do modelu nie wysyłamy, także za zgodą. Bywa na nich nazwisko, mapa domu albo wynik badań, a obrazu nie da się zamaskować.
+   Włączenie to osobna decyzja; liczby ze zrzutu i tak są już w treningu. */
+const ZRZUTY_DO_RAPORTU = false;
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -392,23 +397,9 @@ async function fetchCoachStyleExamples(supabase: any, athleteId: string, limit: 
     return [];
   }
   
-  let examples = ownEdits || [];
+  const examples = ownEdits || [];
   
-  if (examples.length < limit) {
-    const remaining = limit - examples.length;
-    const { data: otherEdits, error: otherErr } = await supabase
-      .from('ai_reports')
-      .select('content_markdown, content_markdown_edited, edited_at, report_type')
-      .neq('athlete_id', athleteId)
-      .not('content_markdown_edited', 'is', null)
-      .order('edited_at', { ascending: false })
-      .limit(remaining);
-    
-    if (!otherErr && otherEdits) {
-      examples = examples.concat(otherEdits);
-    }
-  }
-  
+  /* blizna-645: wzorem stylu są wyłącznie raporty tej samej osoby; gdy ich brakuje, model dostaje mniej przykładów */
   return examples;
 }
 
@@ -604,7 +595,7 @@ Deno.serve(async (req) => {
                        : period_days === 28 ? "monthly"
                        : "on_demand";
 
-    const maxScreens = MAX_SCREENS_PER_REPORT[period_days] || 5;
+    const maxScreens = ZRZUTY_DO_RAPORTU ? (MAX_SCREENS_PER_REPORT[period_days] || 5) : 0;
 
     // ✨ v7: TODAY (dla annotacji race goals + system prompt)
     const TODAY_ISO = new Date().toISOString().split('T')[0];
@@ -630,6 +621,13 @@ Deno.serve(async (req) => {
       );
     }
 
+    /* blizna-645: bez zgody zawodnika na AI z danymi o zdrowiu (ai-zgody.mjs) z bazy idą tylko plan, dystans, czas i tempo. Notatki trenera
+       i jego dopiski są w żądaniu wyłącznie wtedy, gdy raport robi trener. */
+    const wolaTrener = athlete.coach_id === caller.id;
+    const zgoda = await maZgodeAI(supabase, athlete.user_id, "trener");
+    const M = maska([{ znak: "IMIE", nazwa: athlete.full_name }]);
+    const NIC = { data: [] as any[] };
+
     const periodEnd = parsedTargetDate ? new Date(parsedTargetDate) : new Date();
     const periodStart = new Date(periodEnd);
     periodStart.setDate(periodStart.getDate() - period_days);
@@ -639,7 +637,7 @@ Deno.serve(async (req) => {
 
     const { data: plannedTrainings } = await supabase
       .from("trainings")
-      .select("date, type, distance_km, duration_min, pace, notes")
+      .select("date, type, distance_km, duration_min, pace" + (zgoda ? ", notes" : ""))
       .eq("athlete_id", athlete_id)
       .or("status.is.null,status.neq.excused")   /* odpuszczony za zgodą trenera nie jest „niewykonanym planem” */
       .gte("date", periodStartIso)
@@ -648,7 +646,7 @@ Deno.serve(async (req) => {
 
     const { data: logs } = await supabase
       .from("training_logs")
-      .select("id, logged_at, training_type, distance_km, duration, pace, heart_rate, feel, comment, elevation_gain, attachment_url")
+      .select("id, logged_at, training_type, distance_km, duration, pace, elevation_gain" + (zgoda ? ", heart_rate, feel, comment, attachment_url" : ""))
       .eq("athlete_id", athlete_id)
       .gte("logged_at", periodStart.toISOString())
       .lte("logged_at", periodEnd.toISOString())
@@ -660,14 +658,14 @@ Deno.serve(async (req) => {
        stala tu wlasna EMA BEZ seeda, przez co u 10 z 23 zawodnikow raport nazywal
        stan formy inna kategoria niz wykres, ktory widzi ten sam czlowiek.
        Bramka tools/bramka-reguly.js pilnuje, zeby kopia nie wrocila. ═══ */
-    let _analityka: any = null;
+    let _analityka: any = null, _postep: any = null;   // _postep (blizna-645): bez zgody same kilometry i godziny, 30 dni do 30 dni
     try {
       const _durMin = (d: any) => { const t=String(d||'').trim(); if(!t) return 0;
         const p=t.split(':').map(Number); if(p.some(isNaN)) return 0;
         return p.length===3 ? p[0]*60+p[1]+p[2]/60 : p.length===2 ? p[0]+p[1]/60 : (+t||0); };
       const od90 = new Date(Date.now() - 90*864e5).toISOString();
       const { data: l90 } = await supabase.from("training_logs")
-        .select("logged_at,training_type,duration,feel,heart_rate,gap_pace,pace,distance_km")
+        .select("logged_at,training_type,duration,distance_km" + (zgoda ? ",feel,heart_rate,gap_pace,pace" : ""))
         .eq("athlete_id", athlete_id).gte("logged_at", od90)
         .not("training_type","like","__badge__%");
       /* `dni`/`_EFF`/`_FEEL` zdjete 16.08.2026 — dzienny TRIMP liczy teraz
@@ -691,9 +689,9 @@ Deno.serve(async (req) => {
       let wellnessInfo: any = null;
       try {
         const odW=new Date(Date.now()-7*864e5).toISOString().slice(0,10);
-        const { data: wel } = await supabase.from("wellness")
+        const { data: wel } = zgoda ? await supabase.from("wellness")
           .select("date,resting_hr,hrv,sleep_secs").eq("athlete_id",athlete_id)
-          .gte("date",odW).order("date",{ascending:false});
+          .gte("date",odW).order("date",{ascending:false}) : NIC;
         if (wel && wel.length) { const o=wel[0];
           wellnessInfo={ ostatni_dzien:o.date, resting_hr:o.resting_hr, hrv:o.hrv,
             sen_h:o.sleep_secs!=null?Math.round(o.sleep_secs/360)/10:null, dni_z_danymi:wel.length }; }
@@ -723,7 +721,8 @@ Deno.serve(async (req) => {
         _opis: "porownaj OBA okresy w tekscie: czy km/objetosc rosnie, czy EF (ekonomia) sie poprawia. Wzrost EF = lepsza baza tlenowa. null = za malo danych."
       };
 
-      _analityka = {
+      if (!zgoda) _postep = [_ost30, _poprz30].map(({ km, biegi, godziny }, i) => ({ okres: i ? "poprzednie 30 dni" : "ostatnie 30 dni", km, biegi, godziny }));
+      else _analityka = {
         ctl: _forma.ctl, atl: _forma.atl, tsb: _forma.tsb,
         /* ⚠️ GOTOWA INTERPRETACJA, nie sama liczba. Model nie ma zgadywac, gdzie
            lezy granica przeciazenia — `forma` niesie te sama etykiete, ktora
@@ -779,7 +778,7 @@ Deno.serve(async (req) => {
 
     const { data: races } = await supabase
       .from("races")
-      .select("date, name, distance_km, time, place")
+      .select("date, name, distance_km, time")
       .eq("athlete_id", athlete_id)
       .gte("date", new Date(Date.now() - 365 * 86400000).toISOString().split("T")[0])
       .order("date", { ascending: false })
@@ -787,41 +786,41 @@ Deno.serve(async (req) => {
 
     const cutoff90Days = new Date();
     cutoff90Days.setDate(cutoff90Days.getDate() - 90);
-    const { data: coachNotes } = await supabase
+    const { data: coachNotes } = zgoda && wolaTrener ? await supabase
       .from("coach_athlete_notes")
       .select("id, tag, note, event_date, is_resolved, created_at")
       .eq("athlete_id", athlete_id)
       .eq("is_resolved", false)
       .gte("created_at", cutoff90Days.toISOString())
       .order("created_at", { ascending: false })
-      .limit(20);
+      .limit(20) : NIC;
 
-    /* blizna-605: aktywne zgłoszenie bólu zawodnika (injuries) — do promptu i do minimalnego priorytetu raportu */
+    /* blizna-605: aktywne zgłoszenie bólu zawodnika (injuries) — do promptu (tylko za zgodą, blizna-645) i do minimalnego priorytetu raportu, który liczy kod */
     let bolAktywny: any = null;
     try {
       const { data: bolRows } = await supabase.from("injuries").select("poziom, miejsce, created_at, resolved_at").eq("athlete_id", athlete_id).is("resolved_at", null);
       bolAktywny = najgorszeZgloszenie(bolRows || []);
     } catch (e) { console.error("injuries:", (e as Error)?.message); }
 
-    const { data: prevReportsWithReactions } = await supabase
+    const { data: prevReportsWithReactions } = zgoda ? await supabase
       .from("ai_reports")
       .select("id, generated_at, report_type, summary, athlete_feedback, athlete_reaction, content_markdown_edited")
       .eq("athlete_id", athlete_id)
       .eq("visible_to_athlete", true)
       .gte("generated_at", cutoff90Days.toISOString())
       .order("generated_at", { ascending: false })
-      .limit(8);
+      .limit(8) : NIC;
 
     const chatStart = new Date(periodStart);
     chatStart.setDate(chatStart.getDate() - 14);
-    const { data: chatMessages } = await supabase
+    const { data: chatMessages } = zgoda ? await supabase
       .from("messages")
       .select("sender, body, sent_at")
       .eq("athlete_id", athlete_id)
       .gte("sent_at", chatStart.toISOString())
       .lte("sent_at", periodEnd.toISOString())
       .order("sent_at", { ascending: false })
-      .limit(60);
+      .limit(60) : NIC;
 
     const totalPlanned = plannedTrainings?.length || 0;
     const totalLogged = logs?.length || 0;
@@ -893,7 +892,7 @@ WERDYKT do raportu:
     }
 
     let coachScreensIncluded = 0;
-    if (Array.isArray(coach_attachments) && coach_attachments.length > 0) {
+    if (ZRZUTY_DO_RAPORTU && zgoda && wolaTrener && Array.isArray(coach_attachments) && coach_attachments.length > 0) {
       const coachAttachmentsTrimmed = coach_attachments.slice(0, 3);
       for (let idx = 0; idx < coachAttachmentsTrimmed.length; idx++) {
         const url = coachAttachmentsTrimmed[idx];
@@ -936,20 +935,20 @@ To MA PRIORYTET nad screenami z logów — trener wybrał to celowo.`,
       console.log(`Coach screens included: ${coachScreensIncluded}`);
     }
 
-    const styleExamples = await fetchCoachStyleExamples(supabase, athlete_id, COACH_STYLE_EXAMPLES_LIMIT);
-    const coachStyleSection = formatCoachStyleSection(styleExamples);
+    const styleExamples = zgoda && wolaTrener ? await fetchCoachStyleExamples(supabase, athlete_id, COACH_STYLE_EXAMPLES_LIMIT) : [];
+    const coachStyleSection = M.tekst(formatCoachStyleSection(styleExamples));
     console.log(`Coach style examples used: ${styleExamples.length}`);
 
-    const coachNoteSection = formatCoachNoteSection(sanitizedCoachNote);
-    if (sanitizedCoachNote) {
+    const coachNoteSection = zgoda && wolaTrener ? formatCoachNoteSection(M.tekst(sanitizedCoachNote)) : "";
+    if (coachNoteSection) {
       console.log(`Coach note included (${sanitizedCoachNote.length} chars)`);
     }
     if (parsedTargetDate) {
       console.log(`Target date specified: ${parsedTargetDate.toISOString().split('T')[0]}`);
     }
 
-    const klaudiuszBriefSection = formatKlaudiuszBriefSection(athlete.klaudiusz_brief || '');
-    if (athlete.klaudiusz_brief) {
+    const klaudiuszBriefSection = zgoda && wolaTrener ? formatKlaudiuszBriefSection(M.tekst(athlete.klaudiusz_brief || '')) : "";
+    if (klaudiuszBriefSection) {
       console.log(`🌟 Klaudiusz brief included (${athlete.klaudiusz_brief.length} chars)`);
     }
     
@@ -980,7 +979,7 @@ To MA PRIORYTET nad screenami z logów — trener wybrał to celowo.`,
         groupedText += byTag[tag].map((n: any) => {
           const created = new Date(n.created_at).toISOString().slice(0, 10);
           const eventStr = n.event_date ? ` (event: ${n.event_date})` : '';
-          return `  • [${created}${eventStr}] ${n.note}`;
+          return `  • [${created}${eventStr}] ${M.tekst(n.note)}`;
         }).join('\n');
       }
       
@@ -1018,7 +1017,7 @@ ${groupedText}
         const reactEmoji = r.athlete_reaction === 'thumbs_up' ? '👍'
           : r.athlete_reaction === 'thumbs_down' ? '👎'
           : r.athlete_reaction === 'love' ? '❤️' : '';
-        const fbStr = r.athlete_feedback ? `\n     💬 "${r.athlete_feedback.substring(0, 200)}"` : '';
+        const fbStr = r.athlete_feedback ? `\n     💬 "${M.tekst(r.athlete_feedback.substring(0, 200))}"` : '';
         return `   • [${r.generated_at?.slice(0, 10) || '?'}] ${r.report_type}: ${reactEmoji} ${r.athlete_reaction || 'brak reakcji'}${fbStr}`;
       }).join("\n");
       learningSignals.push(`🎯 REAKCJE ZAWODNIKA NA POPRZEDNIE RAPORTY:
@@ -1058,7 +1057,7 @@ ${reactText}
         const date = m.sent_at?.slice(0, 10) || '?';
         const time = m.sent_at?.slice(11, 16) || '';
         const who = m.sender === 'athlete' ? '🏃 ZAWODNIK' : '👤 TRENER';
-        const bodyText = (m.body || '').substring(0, 200);
+        const bodyText = M.tekst((m.body || '').substring(0, 200));
         return `   [${date} ${time}] ${who}: "${bodyText}"`;
       }).reverse().join("\n");
       
@@ -1094,8 +1093,12 @@ ${learningSignals.join("\n\n")}
     }
 
     // ✨ v7: Annotacja race_goals z _status (ZAKOŃCZONY/PLANOWANY) + _dni_offset
-    const annotatedRaceGoals = annotateRaceGoals(athlete.race_goals, TODAY_ISO);
-    const racesAnnotated = (races || []).map((r: any) => {
+    /* blizna-645: nazwa biegu z datą i czasem prowadzi prosto do nazwiska w wynikach, więc model dostaje znacznik; pola z listy, reszta wpisu zostaje w bazie */
+    const annotatedRaceGoals = annotateRaceGoals(athlete.race_goals, TODAY_ISO).map((g: any) => ({
+      race_name: M.nazwa("BIEG", g.race_name || g.name), distance: g.distance ?? g.distance_km ?? null, race_type: g.race_type ?? null, target_time: g.target_time ?? null,
+      date: g.date || g.race_date || g.target_date || null, _status: g._status, _dni_offset: g._dni_offset,
+    }));
+    const racesAnnotated = (races || []).map((r: any) => ({ ...r, name: M.nazwa("BIEG", r.name) })).map((r: any) => {
       const date = r.date || null;
       const daysOffset = date 
         ? Math.floor((new Date(date + 'T12:00:00Z').getTime() - new Date(TODAY_ISO + 'T12:00:00Z').getTime()) / 86400000)
@@ -1117,8 +1120,8 @@ ${learningSignals.join("\n\n")}
         period_days,
       },
       zawodnik: {
-        imie: athlete.full_name,
-        cel: athlete.goal,
+        imie: "[IMIE]",
+        cel: zgoda ? M.tekst(athlete.goal) : null,
         data_celu: athlete.target_date,
         // ✨ v7: race_goals z _status oznaczonym
         starty_planowane: annotatedRaceGoals,
@@ -1128,7 +1131,7 @@ ${learningSignals.join("\n\n")}
           "10km": athlete.pb_10k,
           "5km": athlete.pb_5k,
         },
-        wiek: athlete.date_of_birth ? Math.floor((Date.now() - new Date(athlete.date_of_birth).getTime()) / (365.25 * 86400000)) : null,
+        wiek: zgoda && athlete.date_of_birth ? Math.floor((Date.now() - new Date(athlete.date_of_birth).getTime()) / (3652.5 * 86400000)) * 10 + "+" : null,   // blizna-645: dziesiątka lat zamiast wieku
       },
       okres: {
         od: periodStartIso,
@@ -1147,34 +1150,38 @@ ${learningSignals.join("\n\n")}
       },
       plan: (plannedTrainings || []).map(t => ({
         data: t.date, typ: t.type, dystans_km: t.distance_km,
-        czas_min: t.duration_min, tempo: t.pace, notatki: t.notes,
+        czas_min: t.duration_min, tempo: t.pace, notatki: M.tekst(t.notes),
       })),
       logi: (logs || []).map(l => ({
         data: l.logged_at?.split("T")[0],
         typ: l.training_type, dystans_km: l.distance_km, czas: l.duration,
         tempo: l.pace, tetno: l.heart_rate, samopoczucie: l.feel,
-        przewyzszenie_m: l.elevation_gain, komentarz: l.comment,
-        ma_screen: !!l.attachment_url,
+        przewyzszenie_m: l.elevation_gain, komentarz: M.tekst(l.comment),
+        ma_screen: ZRZUTY_DO_RAPORTU && !!l.attachment_url,
       })),
       dopasowania_plan_log: dopasowania,   // ✨ policzone w kodzie — źródło prawdy (fix „bez planu")
       inicjatywy_bez_planu: inicjatywy,
       // ✨ v7: starty_ostatnie z _dni_temu (zawsze PRZESZŁOŚĆ — sprawdzone przez .gte filter)
       starty_ostatnie: racesAnnotated.map((r: any) => ({
         data: r.date, nazwa: r.name, dystans_km: r.distance_km, 
-        czas: r.time, miejsce: r.place,
+        czas: r.time,
         _status: r._status, _dni_temu: r._dni_temu,
       })),
       analityka: _analityka,   /* RAPORT-AI+ */
+      postep_30dni: _postep,
     };
+    if (!zgoda) wymagajBezZdrowia(context);
 
     // ✨ v7: System prompt z TODAY i okresem
     const systemPrompt = getSystemPrompt(period_days, TODAY_ISO, periodStartIso, periodEndIso) 
       + coachStyleSection 
       + klaudiuszBriefSection 
       + persistentNotesSection 
-      + sekcjaBoluDlaPromptu(bolAktywny)
+      + sekcjaBoluDlaPromptu(zgoda ? bolAktywny : null)
       + learningLoopSection 
-      + coachNoteSection;
+      + coachNoteSection
+      + oZnacznikach(formaImienia(athlete.full_name))
+      + (zgoda ? "" : O_ZAKRESIE_BEZ_ZDROWIA);
     
     const userContent: any[] = [
       {
@@ -1191,22 +1198,8 @@ ${screensIncluded > 0 ? `\nPoniżej dołączam ${screensIncluded} screen(ów) z 
       ...imageMessages,
     ];
 
-    const anthropicResp = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-api-key": ANTHROPIC_API_KEY,
-        "anthropic-version": "2023-06-01",
-      },
-      body: JSON.stringify({
-        model: ANTHROPIC_MODEL,
-        max_tokens: maxTokens,
-        system: systemPrompt,
-        messages: [
-          { role: "user", content: userContent }
-        ],
-      }),
-    });
+    const anthropicResp = await wyslij({ cel: "raport", zgoda, klucz: ANTHROPIC_API_KEY, maskaOsob: M,
+      cialo: { model: ANTHROPIC_MODEL, max_tokens: maxTokens, system: systemPrompt, messages: [{ role: "user", content: userContent }] } });
 
     if (!anthropicResp.ok) {
       const errText = await anthropicResp.text();
@@ -1336,19 +1329,8 @@ Oryginalny raport:
 ${reportMarkdown}
 ---`;
 
-      const fixResp = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: {
-          "x-api-key": Deno.env.get("ANTHROPIC_API_KEY") || "",
-          "anthropic-version": "2023-06-01",
-          "content-type": "application/json",
-        },
-        body: JSON.stringify({
-          model: MODEL_POPRAWKI,
-          max_tokens: period_days === 1 ? 1000 : period_days <= 7 ? 2000 : 4000,
-          messages: [{ role: "user", content: fixPrompt }],
-        }),
-      });
+      const fixResp = await wyslij({ cel: "raport", zgoda, klucz: ANTHROPIC_API_KEY, maskaOsob: M,   // raport ma tu jeszcze znaczniki zamiast imienia i nazw biegów
+        cialo: { model: MODEL_POPRAWKI, max_tokens: period_days === 1 ? 1000 : period_days <= 7 ? 2000 : 4000, messages: [{ role: "user", content: fixPrompt + oZnacznikach(formaImienia(athlete.full_name)) }] } });
 
       if (fixResp.ok) {
         const fixData = await fixResp.json();
@@ -1360,6 +1342,8 @@ ${reportMarkdown}
         }
       }
     }
+
+    reportMarkdown = M.odkryj(reportMarkdown);   // blizna-645: prawdziwe imię i nazwy biegów wracają dopiero u nas
 
     let priority = "green";
     const priorityMatchPL = reportMarkdown.match(/PRIORYTET:\s*(zielony|żółty|czerwony)/i);
@@ -1398,8 +1382,9 @@ ${reportMarkdown}
           screens_analyzed: screensIncluded,
           coach_style_examples_used: styleExamples.length,
           coach_note: sanitizedCoachNote || null,
+          zakres: zgoda ? "pelny" : "bez_zdrowia",
           target_date: parsedTargetDate ? parsedTargetDate.toISOString().split("T")[0] : null,
-          klaudiusz_brief_used: !!athlete.klaudiusz_brief,
+          klaudiusz_brief_used: !!klaudiuszBriefSection,
           today_iso: TODAY_ISO, // ✨ v7: audit
         },
       })
@@ -1423,8 +1408,9 @@ ${reportMarkdown}
         summary,
         screens_analyzed: screensIncluded,
         coach_style_examples_used: styleExamples.length,
-        coach_note_included: !!sanitizedCoachNote,
-        klaudiusz_brief_included: !!athlete.klaudiusz_brief,
+        coach_note_included: !!coachNoteSection,
+        klaudiusz_brief_included: !!klaudiuszBriefSection,
+        zakres: zgoda ? "pelny" : "bez_zdrowia",   // blizna-645: panel mówi trenerowi, z czego powstał raport
         target_date_used: parsedTargetDate ? parsedTargetDate.toISOString().split("T")[0] : null,
         today_iso: TODAY_ISO, // ✨ v7
         markdown: reportMarkdown,
@@ -1439,7 +1425,7 @@ ${reportMarkdown}
     console.error("generate-athlete-report error:", err);
     return new Response(
       JSON.stringify({ error: err.message }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      { status: err?.kod === "zgody-baza" ? 503 : 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
 });

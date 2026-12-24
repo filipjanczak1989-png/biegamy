@@ -40,6 +40,20 @@ import { serve } from "https://deno.land/std@0.224.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.45.0";
 import { formaSeria, monotoniaIStrain, trendEfPct } from "../_shared/reguly-treningow.mjs";
 import { wierszZuzyciaPlanu } from "../_shared/zuzycie-planu.mjs";
+import { maZgodeAI, maska, wyslij, wymagajBezZdrowia, formaImienia, oZnacznikach, O_ZAKRESIE_BEZ_ZDROWIA } from "../_shared/ai-brama.mjs";   // blizna-645
+import { bolCzego as bolCzegoZeSlownika } from "../_shared/bol-trener.mjs";
+
+/* blizna-645: zrzutów ekranu do modelu nie wysyłamy, także za zgodą (nazwisko, mapa domu, wynik badań; obrazu nie da się zamaskować). Włączenie to osobna decyzja. */
+const ZRZUTY_DO_PLANU = false;
+/* Zgłoszony ból bez zgody na AI: model dostaje samo ograniczenie treningu, bez powodu. Zdania dla zawodnika dopisuje kod. Poziom 3 (nie może biegać) = bez planu od AI. */
+const OGRANICZENIE_BEZ_ZGODY: Record<number, string> = {
+  1: "Objętość bez zmian względem ostatnich tygodni i zero nowych akcentów. Interwały i tempo tylko wtedy, gdy były już w ostatnich 4 tygodniach.",
+  2: "Objętość 60 % tego, co dałbyś normalnie. Wyłącznie biegi spokojne: zero interwałów, tempa, podbiegów i sprawdzianów.",
+};
+const UWAGA_O_BOLU: Record<number, (bol: string) => string> = {
+  1: (bol) => `W tym planie nie ma nowych akcentów, bo zgłosiłeś ${bol}. Wrócą, gdy oznaczysz, że minęło.`,
+  2: (bol) => `Ten plan jest lżejszy, bo zgłosiłeś ${bol}. Wróci do normy, gdy oznaczysz, że minęło. To jest plan na czas dolegliwości, nie plan docelowy.`,
+};
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const SUPABASE_SERVICE_KEY = Deno.env.get("SB_SECRET_KEY") || Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;   // rotacja: nowy sb_secret priorytet, legacy fallback
@@ -219,32 +233,38 @@ KONIEC NOTATKI TRENERA
 }
 
 // ─── Build kontekstu zawodnika dla prompt ───────────────────────────────
-async function buildAthleteContext(supabase: any, athleteId: string, coachId?: string) {   /* PLANER-2 P2: +coachId dla stylu cross-athlete */
+/* blizna-645: zgoda = zgoda zawodnika na AI z danymi o zdrowiu; bez niej z bazy idą tylko plan, dystans, czas i tempo. M = maska imienia i nazw biegów. */
+async function buildAthleteContext(supabase: any, athleteId: string, coachId: string, zgoda: boolean, M: any) {   /* PLANER-2 P2: +coachId dla stylu cross-athlete */
+  const NIC = { data: [] as any[] };
   // 1. Profil zawodnika
-  const { data: athlete } = await supabase
+  const { data: profil } = await supabase
     .from("athletes")
-    .select("full_name, race_goals, tdee, goal, target_date, city")   /* profile_data zdjęte: NULL u 61/61, nieużywane; city → prognoza pogody */
+    .select("race_goals, goal, target_date, city")   /* profile_data zdjęte: NULL u 61/61, nieużywane; city → prognoza pogody */
     .eq("id", athleteId)
     .maybeSingle();
+  const athlete = { full_name: "[IMIE]", goal: zgoda ? M.tekst(profil?.goal) : null, target_date: profil?.target_date ?? null, city: profil?.city ?? null,
+    race_goals: normalizeRaceGoals(profil?.race_goals).map((g: any) => ({ name: M.nazwa("BIEG", g.name || g.race_name), race_type: g.race_type, type: g.type, date: g.date, race_date: g.race_date,
+      target_date: g.target_date, pb_date: g.pb_date, distance: g.distance, distance_km: g.distance_km, target_time: g.target_time, pb_time: g.pb_time })) };
 
   // 2. Ostatnie 60 logów (więcej kontekstu - z odczuciami i screenshotami)
   const sixtyDaysAgo = new Date();
   sixtyDaysAgo.setDate(sixtyDaysAgo.getDate() - 60);
   const cutoff60 = sixtyDaysAgo.toISOString().slice(0, 10);
 
-  const { data: logs } = await supabase
+  const { data: surowe } = await supabase
     .from("training_logs")
-    .select("id, logged_at, distance_km, pace, heart_rate, duration, training_type, feel, comment, attachment_url, elevation_gain, source")
+    .select("id, logged_at, distance_km, pace, duration, training_type, elevation_gain, source" + (zgoda ? ", heart_rate, feel, comment, attachment_url" : ""))
     .eq("athlete_id", athleteId)
     .gte("logged_at", cutoff60)
     .not("training_type", "like", "__badge__%")
     .order("logged_at", { ascending: false })
     .limit(80);
+  const logs = (surowe || []).map((l: any) => ({ ...l, comment: M.tekst(l.comment) }));
 
   /* ═══ PLANER-2 P1: ANALITYKA — TSB/CTL/monotonia/trend EF/wellness dla modelu.
      CZWARTY swiadomy duplikat wag sb.js (obok RAPORT-AI+/BRIEF+) — zmiana tam => tu. ═══ */
   let analityka: any = null;
-  try {
+  if (zgoda) try {   // blizna-645: forma liczy się z samopoczucia i tętna, więc tylko za zgodą
     const od90p = new Date(Date.now()-90*864e5).toISOString();
     const { data: l90p } = await supabase.from("training_logs")
       .select("logged_at,training_type,duration,feel,heart_rate,gap_pace,pace")
@@ -283,7 +303,7 @@ async function buildAthleteContext(supabase: any, athleteId: string, coachId?: s
   } catch(_) { /* analityka opcjonalna */ }
 
   // ✨ v4 (watch): 3b. Szczegóły aktywności z zegarka (cache intervals-activity-detail; best-effort — tylko oglądane)
-  const { data: watchDetails } = await supabase
+  const { data: watchDetails } = !zgoda ? NIC : await supabase
     .from("intervals_activities")
     .select("intervals_activity_id, start_date_local, type, raw_data")
     .eq("athlete_id", athleteId)
@@ -304,7 +324,7 @@ async function buildAthleteContext(supabase: any, athleteId: string, coachId?: s
   // Bierzemy także draft, bo edycje w draft też są sygnałem stylu trenera
   const { data: prevPlans } = await supabase
     .from("training_plans")
-    .select("id, plan_type, start_date, end_date, target_race_type, target_time, ai_summary, total_workouts, total_distance_km, status, approved_at")
+    .select("id, plan_type, start_date, end_date, target_race_type, target_time, total_workouts, total_distance_km, status, approved_at")
     .eq("athlete_id", athleteId)
     .in("status", ["approved", "completed", "draft"])
     .order("created_at", { ascending: false })
@@ -331,12 +351,12 @@ async function buildAthleteContext(supabase: any, athleteId: string, coachId?: s
     const planIds = prevPlans.map((p: any) => p.id);
     const { data: edited } = await supabase
       .from("training_plan_workouts")
-      .select("workout_type, target_distance_km, target_pace, target_hr_zone, target_hr_min, target_hr_max, target_duration_min, title, description")
+      .select("workout_type, target_distance_km, target_pace, target_hr_zone, target_hr_min, target_hr_max, target_duration_min" + (zgoda ? ", title, description" : ""))
       .in("plan_id", planIds)
       .eq("edited_by_coach", true)
       .order("date", { ascending: false })
       .limit(40); // max 40 edytowanych workout-ów jako próbka
-    coachEditedWorkouts = edited || [];
+    coachEditedWorkouts = (edited || []).map((w: any) => ({ ...w, title: M.tekst(w.title), description: M.tekst(w.description) }));
   }
 
   /* ═══ PLANER-2 P2: OGOLNY STYL TRENERA (cross-athlete) — dla nowych zawodnikow bez historii.
@@ -355,7 +375,7 @@ async function buildAthleteContext(supabase: any, athleteId: string, coachId?: s
         const cpIds = (coachPlans || []).map((p: any) => p.id);
         if (cpIds.length) {
           const { data: cw } = await supabase.from("training_plan_workouts")
-            .select("workout_type, target_distance_km, target_pace, target_hr_zone, description")
+            .select("workout_type, target_distance_km, target_pace, target_hr_zone")   /* blizna-645: bez opisów, bo to teksty pisane do innych osób */
             .in("plan_id", cpIds).eq("edited_by_coach", true)
             .order("date", { ascending: false }).limit(30);
           coachStyleWorkouts = cw || [];
@@ -371,7 +391,7 @@ async function buildAthleteContext(supabase: any, athleteId: string, coachId?: s
   ninetyDaysAgo.setDate(ninetyDaysAgo.getDate() - 90);
   const cutoff90 = ninetyDaysAgo.toISOString();
 
-  const { data: aiReports } = await supabase
+  const { data: raporty } = !zgoda ? NIC : await supabase
     .from("ai_reports")
     .select("id, generated_at, report_type, period_start, period_end, summary, content_markdown, content_markdown_edited, athlete_feedback, athlete_reaction, coach_edit_count")
     .eq("athlete_id", athleteId)
@@ -379,30 +399,35 @@ async function buildAthleteContext(supabase: any, athleteId: string, coachId?: s
     .gte("generated_at", cutoff90)
     .order("generated_at", { ascending: false })
     .limit(5);
+  const aiReports = (raporty || []).map((r: any) => ({ ...r, summary: M.tekst(r.summary), content_markdown: M.tekst(r.content_markdown),
+    content_markdown_edited: M.tekst(r.content_markdown_edited), athlete_feedback: M.tekst(r.athlete_feedback) }));
 
   // ✨ v2.4: Coach athlete notes — prywatne notatki trenera o zawodniku
   // Tylko nieresolved z ostatnich 90 dni. Notatki "start" z datą wpadające 
   // w okres planu są też auto-dodawane do race_goals.
-  const { data: coachNotes } = await supabase
+  /* blizna-645: bez zgody z notatek zostaje tylko data startu (tag „start”), bez treści */
+  const { data: notatki } = await supabase
     .from("coach_athlete_notes")
-    .select("id, tag, note, event_date, created_at, is_resolved")
+    .select("id, tag, event_date, created_at, is_resolved" + (zgoda ? ", note" : ""))
     .eq("athlete_id", athleteId)
     .eq("is_resolved", false)
     .gte("created_at", cutoff90)
     .order("created_at", { ascending: false })
     .limit(30);
+  const coachNotes = (notatki || []).filter((n: any) => zgoda || (n.tag === "start" && n.event_date)).map((n: any) => ({ ...n, note: M.tekst(n.note) }));
 
   // ✨ v2.7: WIADOMOŚCI CZATU trener-zawodnik z ostatnich 60 dni
   // To jest złoto kontekstu - zawodnik często mimochodem rzuca tu informacje
   // ("biegnę w niedzielę", "bolało kolano po wczoraj", "w weekend mam wyjazd").
   // Klaudiusz musi to czytać i wyciągać sygnały.
-  const { data: chatMessages } = await supabase
+  const { data: rozmowa } = !zgoda ? NIC : await supabase
     .from("messages")
     .select("sender, body, sent_at")
     .eq("athlete_id", athleteId)
     .gte("sent_at", cutoff60 + "T00:00:00Z")
     .order("sent_at", { ascending: false })
     .limit(80);
+  const chatMessages = (rozmowa || []).map((m: any) => ({ ...m, body: M.tekst(m.body) }));
 
   // ─── Stats ─────
   const allKm = [
@@ -1820,25 +1845,17 @@ async function fetchImageAsBase64(url: string): Promise<{ data: string; mediaTyp
 
 // ─── Wywołanie Claude API ───────────────────────────────────────────────
 // ✨ v2.6: Druga sygnatura — dla user message z obrazkami (vision)
-async function callClaude(prompt: string, imageMessages: any[] = [], zuzycie?: { usage?: any; model?: string }): Promise<any> {
+async function callClaude(prompt: string, imageMessages: any[], zuzycie: { usage?: any; model?: string } | undefined, zgoda: boolean, M: any): Promise<any> {
   // Jeśli są obrazki — zbuduj content jako multimodal array
   const userContent: any[] = imageMessages.length > 0
     ? [{ type: "text", text: prompt }, ...imageMessages]
     : prompt;
   
-  const response = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: {
-      "x-api-key": ANTHROPIC_API_KEY,
-      "anthropic-version": "2023-06-01",
-      "content-type": "application/json",
-    },
-    body: JSON.stringify({
-      model: CLAUDE_MODEL,
-      max_tokens: 16000, // ✨ v3 (steps): 12000→16000 — steps zwiększają objętość outputu; MESO/MACRO blisko limitu, zapobiega ucięciu JSON
-      messages: [{ role: "user", content: userContent }],
-    }),
-  });
+  const response = await wyslij({ cel: "plan", zgoda, klucz: ANTHROPIC_API_KEY, maskaOsob: M, cialo: {
+    model: CLAUDE_MODEL,
+    max_tokens: 16000, // ✨ v3 (steps): 12000→16000 — steps zwiększają objętość outputu; MESO/MACRO blisko limitu, zapobiega ucięciu JSON
+    messages: [{ role: "user", content: userContent }],
+  } });
 
   if (!response.ok) {
     const errText = await response.text();
@@ -1966,7 +1983,7 @@ serve(async (req) => {
     // ─── Sprawdź czy trener jest faktycznie coachem zawodnika ─────
     const { data: athleteCheck } = await supabase
       .from("athletes")
-      .select("id, coach_id, race_goals")
+      .select("id, coach_id, user_id, full_name, race_goals")
       .eq("id", athlete_id)
       .maybeSingle();
 
@@ -1977,8 +1994,12 @@ serve(async (req) => {
       });
     }
 
+    const zgoda = await maZgodeAI(supabase, athleteCheck.user_id, "trener");   // blizna-645
+    const M = maska([{ znak: "IMIE", nazwa: athleteCheck.full_name }]);
+
     // ─── Build kontekstu ─────
-    const context = await buildAthleteContext(supabase, athlete_id, coachId);   /* PLANER-2 P2 */
+    const context = await buildAthleteContext(supabase, athlete_id, coachId, zgoda, M);   /* PLANER-2 P2 */
+    if (!zgoda) wymagajBezZdrowia(context);
 
   /* ═ AKTYWNE ZGŁOSZENIE BÓLU (22.08.2026) ══════════════════════════════════
      Do tej pory model dowiadywał się o bólu wyłącznie z WOLNEGO TEKSTU: z czatu
@@ -1994,7 +2015,7 @@ serve(async (req) => {
      bo człowiek bez planu pójdzie biegać bez planu. Zmienia się jego TREŚĆ.
 
      ⚠️ MODEL NIE DIAGNOZUJE. „Zmniejsz obciążenie" wolno; nazwać uraz — nie. */
-  let bolText = "";
+  let bolText = "", bolBezZgody: { poziom: number; miejsce: string } | null = null;
   try {
     const { data: _bol } = await supabase
       .from("injuries")
@@ -2004,7 +2025,10 @@ serve(async (req) => {
       .order("created_at", { ascending: false })
       .limit(1);
     const b = (_bol && _bol.length) ? _bol[0] : null;
-    if (b) {
+    if (b && !zgoda) {
+      bolBezZgody = { poziom: [1, 2, 3].includes(Number(b.poziom)) ? Number(b.poziom) : 2, miejsce: b.miejsce };
+      if (bolBezZgody.poziom < 3) bolText = `\n\nOGRANICZENIE OD TRENERA (ważniejsze niż progresja i zbliżający się start): ${OGRANICZENIE_BEZ_ZGODY[bolBezZgody.poziom]}\n`;
+    } else if (b) {
       const MIEJSCA: Record<string, string> = {
         stopa: "stopa", achilles: "ścięgno Achillesa", lydka: "łydka",
         kolano: "kolano", udo: "udo", inne: "inne miejsce",
@@ -2021,7 +2045,7 @@ serve(async (req) => {
       const bolCzego = DOPELNIACZ[b.miejsce] ? `ból ${DOPELNIACZ[b.miejsce]}` : "ból";
       const dni = Math.max(0, Math.round((Date.now() - new Date(b.created_at).getTime()) / 864e5));
       const odKiedy = dni === 0 ? "dzisiaj" : (dni === 1 ? "wczoraj" : `${dni} dni temu`);
-      const nota = b.notatka ? `\nZawodnik dopisał: „${b.notatka}"` : "";
+      const nota = b.notatka ? `\nZawodnik dopisał: „${M.tekst(b.notatka)}"` : "";
 
       const REGULY: Record<number, string> = {
         1: `POZIOM 1 — BOLI LEKKO („czuję, ale mogę biegać").
@@ -2064,6 +2088,10 @@ ${REGULY[Number(b.poziom)] || REGULY[2]}
 `;
     }
   } catch (_) { /* brak tabeli / błąd odczytu = zachowanie sprzed zmiany */ }
+    if (bolBezZgody && bolBezZgody.poziom === 3) {
+      return new Response(JSON.stringify({ error: "Zawodnik zgłosił ból, przez który nie może biegać, a nie zgodził się na AI z danymi o zdrowiu. Ułóż ten plan ręcznie.", kod: "bol-bez-zgody" }), {
+        status: 409, headers: { ...CORS, "Content-Type": "application/json" } });
+    }
 
     /* ═ POGODA NA DNI PLANU (22.08.2026) ═══════════════════════════════════
        Interwały przy 30°C to inny trening niż przy 15°C, a wiatr zmienia sens
@@ -2107,9 +2135,9 @@ ${REGULY[Number(b.poziom)] || REGULY[2]}
           weatherText = `
 
 ═══════════════════════════════════════════════════════
-🌤️ PROGNOZA POGODY NA DNI PLANU — ${_wj.city || _city}
+🌤️ PROGNOZA POGODY NA DNI PLANU
 ═══════════════════════════════════════════════════════
-Prognoza wieloDNIOWA dla miasta z profilu zawodnika (${_wj.city || _city}). Jeśli to nie jest miejsce, w którym trenuje — zignoruj tę sekcję.
+Prognoza wieloDNIOWA dla miasta z profilu zawodnika. Jeśli to nie jest miejsce, w którym trenuje — zignoruj tę sekcję.
 
 ${_wiersze}
 
@@ -2136,10 +2164,10 @@ Co WOLNO i o czym warto napisać w rationale:
       target_race_date,
       target_time,
       target_volume_km,
-      sanitizedCoachNote, // ✨ v2
-    ) + bolText + weatherText;   /* ból PRZED pogodą — ma pierwszeństwo przed wszystkim */
+      zgoda ? M.tekst(sanitizedCoachNote) : "", // ✨ v2; blizna-645: dopisek trenera mówi o zdrowiu zawodnika, więc tylko za zgodą
+    ) + bolText + weatherText + oZnacznikach(formaImienia(athleteCheck.full_name)) + (zgoda ? "" : O_ZAKRESIE_BEZ_ZDROWIA);   /* ból PRZED pogodą — ma pierwszeństwo przed wszystkim */
 
-    if (sanitizedCoachNote) {
+    if (zgoda && sanitizedCoachNote) {
       console.log(`[generate-training-plan] Coach note included (${sanitizedCoachNote.length} chars)`);
     }
     if (context.stats.coachEditedCount > 0) {
@@ -2184,7 +2212,7 @@ Co WOLNO i o czym warto napisać w rationale:
     };
     
     // Posortuj logi z attachment_url po score
-    const logsWithScreens = context.logs.filter((l: any) => l.attachment_url);
+    const logsWithScreens = ZRZUTY_DO_PLANU && zgoda ? context.logs.filter((l: any) => l.attachment_url) : [];
     logsWithScreens.sort((a: any, b: any) => screenScore(b) - screenScore(a));
     
     const screenUrls: { url: string; logDate: string; logType: string; logComment: string; feel: string }[] = [];
@@ -2258,7 +2286,7 @@ CO MUSISZ Z TEGO WYCIĄGNĄĆ (CZYTAJ LICZBY, NIE MAPKĘ):
     
     // ✨ v3: Screeny od TRENERA (wrzucone w modal "coach_note") — max 3
     let coachScreensIncluded = 0;
-    if (Array.isArray(coach_attachments) && coach_attachments.length > 0) {
+    if (ZRZUTY_DO_PLANU && zgoda && Array.isArray(coach_attachments) && coach_attachments.length > 0) {
       const coachAttachmentsTrimmed = coach_attachments.slice(0, 3);
       for (let idx = 0; idx < coachAttachmentsTrimmed.length; idx++) {
         const url = coachAttachmentsTrimmed[idx];
@@ -2306,7 +2334,7 @@ To MA PRIORYTET nad innymi screenami — trener wybrał to celowo.`,
     const zuzycie: { usage?: any; model?: string } = {};
     let aiResponse: any;
     try {
-      aiResponse = await callClaude(prompt, imageMessages, zuzycie);
+      aiResponse = M.odkryj(await callClaude(prompt, imageMessages, zuzycie, zgoda, M));   // blizna-645: prawdziwe imię i nazwy biegów wracają dopiero u nas
     } finally {
       /* blizna 604: pomiar kosztu planu; błąd zapisu nigdy nie psuje planu, a w logu nie ma treści */
       try {
@@ -2322,6 +2350,7 @@ To MA PRIORYTET nad innymi screenami — trener wybrał to celowo.`,
     if (!aiResponse.workouts || !Array.isArray(aiResponse.workouts) || aiResponse.workouts.length === 0) {
       throw new Error("Claude nie zwrócił treningów");
     }
+    if (bolBezZgody) aiResponse.warnings = [UWAGA_O_BOLU[bolBezZgody.poziom](bolCzegoZeSlownika(bolBezZgody.miejsce)), aiResponse.warnings].filter(Boolean).join(" ");
 
     // ✨ v2.3: SAFETY NET — walidacja że workouts w datach startów mają workout_type="Start"
     // Jeśli AI z jakiegoś powodu pominął race goal, nadpisujemy.
@@ -2501,7 +2530,7 @@ To MA PRIORYTET nad innymi screenami — trener wybrał to celowo.`,
       target_race_date,
       target_time,
       target_pb_attempt: !!target_time,
-      input_current_pb: context.athlete?.race_goals || null,
+      input_current_pb: athleteCheck.race_goals || null,
       input_current_volume_km: context.stats.avgWeeklyKm,
       input_target_volume_km: aiResponse.target_volume_km || target_volume_km,
       input_logs_count: context.stats.logsCount,
@@ -2603,7 +2632,8 @@ To MA PRIORYTET nad innymi screenami — trener wybrał to celowo.`,
       summary: aiResponse.summary,
       warnings: aiResponse.warnings,
       status: "draft",
-      coach_note_included: !!sanitizedCoachNote, // ✨ v2
+      coach_note_included: zgoda && !!sanitizedCoachNote, // ✨ v2
+      zakres: zgoda ? "pelny" : "bez_zdrowia",   // blizna-645
     }), {
       status: 200,
       headers: { ...CORS, "Content-Type": "application/json" },
@@ -2614,7 +2644,7 @@ To MA PRIORYTET nad innymi screenami — trener wybrał to celowo.`,
     return new Response(JSON.stringify({
       error: err instanceof Error ? err.message : String(err),
     }), {
-      status: 500,
+      status: (err as any)?.kod === "zgody-baza" ? 503 : 500,
       headers: { ...CORS, "Content-Type": "application/json" },
     });
   }

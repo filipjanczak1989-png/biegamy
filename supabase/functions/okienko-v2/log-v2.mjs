@@ -6,6 +6,7 @@
 import { poczatekDniaWaw } from "../okienko/narzedzia.mjs";
 import { kosztUsd } from "../okienko/model.mjs";
 import { CENA_ZAPYTANIA_USD } from "../okienko/siec.mjs";
+import { doDziennika } from "../okienko/router.mjs";   // blizna-645
 import { LIMIT_DZIENNY, LIMIT_SIEC, PROG_OSTRZEZENIA, kosztMiesiaca as kosztMiesiacaV1 } from "../okienko/limity.mjs";
 
 export const TABELA = "okienko_v2_log";
@@ -64,9 +65,9 @@ export async function uzyteRozmowDzisV2(adm, athleteId, dzis) {
     Zwraca id wpisu (kciuki 3.11: klient ocenia wpis przez RPC okienko_ocena) albo true, gdy klient nie umie `.select` (atrapa ławki), albo false. */
 export async function zapiszLogV2(adm, w) {
   const q = adm.from("okienko_v2_log").insert({
-    athlete_id: w.athlete_id, tekst: String(w.tekst || "").slice(0, 300), narzedzia: w.narzedzia || [], tryb: w.tryb,
+    athlete_id: w.athlete_id, tekst: doDziennika(w.tekst).slice(0, 300), narzedzia: w.narzedzia || [], tryb: w.tryb,
     tok_we: w.tok_we || 0, tok_wy: w.tok_wy || 0, zapytania_sieci: w.zapytania_sieci || 0, ok: w.ok !== false,
-    powod_odrzucenia: w.powod_odrzucenia ? String(w.powod_odrzucenia).slice(0, 500) : null,
+    powod_odrzucenia: w.powod_odrzucenia ? doDziennika(w.powod_odrzucenia).slice(0, 500) : null,
     intencja: w.intencja || null, pewnosc: typeof w.pewnosc === "number" ? Math.max(0, Math.min(1, Math.round(w.pewnosc * 100) / 100)) : null,
     plan: w.plan || [], ms: typeof w.ms === "number" ? Math.max(0, Math.round(w.ms)) : null,
     samosprawdzenie: typeof w.samosprawdzenie === "boolean" ? w.samosprawdzenie : null });

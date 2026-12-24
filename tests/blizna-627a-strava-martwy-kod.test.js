@@ -150,15 +150,16 @@ test('627a: moduły _shared, które importują brief i plan (także pośrednio),
   for (const nazwa of FUNKCJE) {
     const moduly = modulyShared(kodFunkcji(nazwa), czytajShared);
     assert.ok(moduly.includes('reguly-treningow.mjs'), nazwa + ': nie widzę importów z _shared, kontrola nic by nie sprawdziła: ' + moduly.join(', '));
-    for (const m of moduly) assert.deepEqual(stravaWFunkcji(czytajShared(m)), [], nazwa + ' → _shared/' + m);
+    // anonimizuj.mjs (blizna-645) ma słowo „strava” na liście wyrazów, które nie są nazwiskiem; niczego ze Stravy nie czyta
+    for (const m of moduly) assert.deepEqual(stravaWFunkcji(czytajShared(m).replace(/^const PYTAJNE_BIEGOWE = .*$/m, '')), [], nazwa + ' → _shared/' + m);
   }
 });
 
-test('627a: przykład kopiowania athlete_id w prompcie briefu jest atrapą, bez identyfikatora konta', () => {
+test('627a: przykład kopiowania athlete_id w prompcie briefu bez identyfikatora konta (od blizny 645 znacznik OS7)', () => {
   const brief = kodFunkcji('generate-coach-brief');
   assert.match(brief, /athlete_id w odpowiedzi MUSI być DOKŁADNIE skopiowany z pola "id"/, 'nie ma zdania o kopiowaniu athlete_id: kontrola nic by nie sprawdziła');
-  assert.equal(brief.split(ATRAPA_ID).length - 1, 2, 'atrapa w obu miejscach przykładu');
-  assert.deepEqual(identyfikatory(brief), [ATRAPA_ID]);
+  assert.match(brief, /skopiowany z pola "id" z danych wejściowych zawodnika, np\. "OS7"/);
+  assert.deepEqual(identyfikatory(brief), []);
 });
 
 test('samokontrola: detektory łapią usunięty kod Stravy, a przepuszczają to, co zostaje', () => {

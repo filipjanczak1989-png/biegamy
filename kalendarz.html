@@ -3985,7 +3985,7 @@ async function runLogOcr(input) {
       body: JSON.stringify({ images: [{ image_base64: base64, media_type: 'image/jpeg' }], today_iso })
     });
     const json = await resp.json();
-    if (!resp.ok || !json.ok) { setStatus('Pola niewczytane — uzupełnij ręcznie'); input.value = ''; return; }
+    if (!resp.ok || !json.ok) { setStatus(json.error === 'brak_zgody' ? 'Odczyt zrzutów jest wyłączony. Uzupełnij ręcznie.' : 'Pola niewczytane — uzupełnij ręcznie'); input.value = ''; return; }
     // Pre-fill 4 pól log-modal
     let filled = 0;
     for (const [id, val] of [['lm-dist', json.distance_km], ['lm-time', json.duration], ['lm-pace', json.pace], ['lm-hr', json.heart_rate]]) {

@@ -22,6 +22,7 @@ const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY");
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL");
 const SUPABASE_SERVICE_KEY = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
 
+import { maZgodeAI, wyslij } from "../_shared/ai-brama.mjs";   // blizna-645
 import { wierszZuzycia, opisBleduZuzycia } from "../_shared/zuzycie.mjs";   // blizna-613: jeden kształt wiersza kosztu, błąd zapisu widoczny w logach
 const MODEL = "claude-haiku-4-5-20251001";
 const MODEL_FALLBACK = "claude-haiku-4-5";  // alias jeśli wersjonowany ID nie działa
@@ -154,7 +155,8 @@ function extractJson(text: string): string {
 
 async function callClaude(
   systemPrompt: string,
-  userContent: any[]
+  userContent: any[],
+  zgoda: boolean
 ): Promise<{ result: any; tokens_in: number; tokens_out: number }> {
   if (!ANTHROPIC_API_KEY) {
     throw new Error("ANTHROPIC_API_KEY not set");
@@ -169,40 +171,15 @@ async function callClaude(
     },
   ];
 
-  let res = await fetch("https://api.anthropic.com/v1/messages", {
-    method: "POST",
-    headers: {
-      "x-api-key": ANTHROPIC_API_KEY,
-      "anthropic-version": "2023-06-01",
-      "content-type": "application/json",
-    },
-    body: JSON.stringify({
-      model: MODEL,
-      max_tokens: 1024,
-      system: systemArr,
-      messages: [{ role: "user", content: userContent }],
-    }),
-  });
+  const zapytaj = (model: string) => wyslij({ cel: "posilek", zgoda, klucz: ANTHROPIC_API_KEY!, cialo: { model, max_tokens: 1024, system: systemArr, messages: [{ role: "user", content: userContent }] } });
+  let res = await zapytaj(MODEL);
 
   if (!res.ok) {
     const errText = await res.text();
     console.error("Anthropic API error:", res.status, errText);
     // Spróbuj fallback model jeśli main nie istnieje
     if (res.status === 404) {
-      const fallback = await fetch("https://api.anthropic.com/v1/messages", {
-        method: "POST",
-        headers: {
-          "x-api-key": ANTHROPIC_API_KEY,
-          "anthropic-version": "2023-06-01",
-          "content-type": "application/json",
-        },
-        body: JSON.stringify({
-          model: MODEL_FALLBACK,
-          max_tokens: 1024,
-          system: systemArr,
-          messages: [{ role: "user", content: userContent }],
-        }),
-      });
+      const fallback = await zapytaj(MODEL_FALLBACK);
       if (!fallback.ok) {
         throw new Error(`Anthropic ${fallback.status}: ${(await fallback.text()).slice(0, 200)}`);
       }
@@ -359,6 +336,11 @@ Deno.serve(async (req) => {
     }
     // Service-role client dla bypassu RLS przy cache + log
     const supa = createClient(SUPABASE_URL!, SUPABASE_SERVICE_KEY!);
+    /* blizna-645: posiłek to dane o zdrowiu (polityka prywatności, sekcja 4), a na zdjęciu bywa więcej niż talerz. Bez zgody tej osoby nic nie wychodzi. */
+    const zgoda = await maZgodeAI(supa, user.id, "zdjecia");
+    if (!zgoda) {
+      return new Response(JSON.stringify({ error: "brak_zgody" }), { status: 403, headers: { ...CORS, "Content-Type": "application/json" } });
+    }
 
     const body = await req.json();
     const { mode, image_base64, text } = body;
@@ -434,14 +416,14 @@ Deno.serve(async (req) => {
           source: { type: "base64", media_type: mediaType, data: pureB64 },
         },
         { type: "text", text: "Rozpoznaj ten posiłek. Zwróć JSON." },
-      ]);
+      ], zgoda);
       result = out.result;
       tokensIn = out.tokens_in;
       tokensOut = out.tokens_out;
     } else {
       const out = await callClaude(SYSTEM_PROMPT_TEXT, [
         { type: "text", text: `Posiłek: "${text.trim()}". Zwróć JSON.` },
-      ]);
+      ], zgoda);
       result = out.result;
       tokensIn = out.tokens_in;
       tokensOut = out.tokens_out;
@@ -472,7 +454,7 @@ Deno.serve(async (req) => {
     console.error("Handler error:", err);
     return new Response(
       JSON.stringify({ error: String((err as Error).message || err) }),
-      { status: 500, headers: { ...CORS, "Content-Type": "application/json" } }
+      { status: (err as any)?.kod === "zgody-baza" ? 503 : 500, headers: { ...CORS, "Content-Type": "application/json" } }
     );
   }
 });

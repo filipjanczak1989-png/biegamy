@@ -3,7 +3,9 @@
 // Model: Haiku 4.5. v6: prose-tolerant JSON parse + graceful 200. v7: cross-training auto-tag.
 
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
+import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 import { wymagajUsera } from "../_shared/wymagaj-usera.mjs";
+import { maZgodeAI, wyslij } from "../_shared/ai-brama.mjs";   // blizna-645
 
 const ANTHROPIC_API_KEY = Deno.env.get("ANTHROPIC_API_KEY")!;
 const MODEL = "claude-haiku-4-5-20251001";
@@ -117,6 +119,11 @@ serve(async (req) => {
   }
 
   try {
+    /* blizna-645: na zrzucie jest tętno, a bywa nazwisko i mapa. Bez zgody tej osoby na odczyt zdjęć przez AI obraz nie wychodzi. */
+    const zgoda = await maZgodeAI(createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!), user.id, "zdjecia");
+    if (!zgoda) {
+      return new Response(JSON.stringify({ ok: false, error: "brak_zgody" }), { status: 403, headers: { ...corsHeaders, "Content-Type": "application/json" } });
+    }
     const body = await req.json();
     const today_iso = body.today_iso || new Date().toISOString().slice(0, 10);
 
@@ -152,20 +159,7 @@ serve(async (req) => {
       text: `Today's date is ${today_iso}. Number of screenshots: ${images.length}. Extract and aggregate training data from all screenshots into one training log.`,
     });
 
-    const anthropicRes = await fetch("https://api.anthropic.com/v1/messages", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-        "x-api-key": ANTHROPIC_API_KEY,
-        "anthropic-version": "2023-06-01",
-      },
-      body: JSON.stringify({
-        model: MODEL,
-        max_tokens: 2048,
-        system: SYSTEM_PROMPT,
-        messages: [{ role: "user", content }],
-      }),
-    });
+    const anthropicRes = await wyslij({ cel: "zrzut", zgoda, klucz: ANTHROPIC_API_KEY, cialo: { model: MODEL, max_tokens: 2048, system: SYSTEM_PROMPT, messages: [{ role: "user", content }] } });
 
     if (!anthropicRes.ok) {
       const errText = await anthropicRes.text();
@@ -221,7 +215,7 @@ serve(async (req) => {
     console.error("[ocr] handler error:", e.message);
     return new Response(
       JSON.stringify({ ok: false, error: "server_error", message: e.message }),
-      { status: 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      { status: e?.kod === "zgody-baza" ? 503 : 500, headers: { ...corsHeaders, "Content-Type": "application/json" } }
     );
   }
 });

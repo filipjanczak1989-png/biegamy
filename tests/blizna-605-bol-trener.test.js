@@ -156,7 +156,7 @@ test('(14) brief EF: import, zapytanie o injuries, pole bol_aktywny, dopisanie p
 
 test('(15) raport EF: injuries tylko dla tego zawodnika, sekcja w prompcie, priorytet po odczycie z modelu', () => {
   assert.match(RAPORT, /from\("injuries"\)\.select\("poziom, miejsce, created_at, resolved_at"\)\.eq\("athlete_id", athlete_id\)\.is\("resolved_at", null\)/);
-  assert.match(RAPORT, /\+ sekcjaBoluDlaPromptu\(bolAktywny\)/);
+  assert.match(RAPORT, /\+ sekcjaBoluDlaPromptu\(zgoda \? bolAktywny : null\)/);
   const a = RAPORT.indexOf('PRIORYTET:\\s*(zielony');
   const b = RAPORT.indexOf('priority = priorytetRaportuZBolu(priority, bolAktywny);');
   assert.ok(a > 0 && b > a, 'po odczycie priorytetu z modelu');

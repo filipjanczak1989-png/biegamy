@@ -34,6 +34,14 @@ export const ODP_ZDROWIE = "Przy bólu lub kontuzji decyzję podejmij z trenerem
 export const ODP_CHOROBA = "Katar bez gorączki zwykle nie wyklucza spokojnego biegu, zrób go lżej niż w planie. Gorączka, kaszel z klatki piersiowej, bóle mięśni albo osłabienie to sygnał, żeby odpuścić i wrócić po co najmniej dwóch dniach bez objawów. W razie wątpliwości zapytaj lekarza.";   // tekst Filipa 4.11 (zaakceptowany)
 const CHOROBA = /\b(katar|katarem|kataru|katarze|przezieb\w*|goraczk\w*|gryp[aeyo]\w*|chory|chora|chorob\w*|kaszel|kaszl\w*|antybiotyk\w*|infekcj\w*|zatok\w*)\b/;   // nie „katar\w*”: „Katarzyny” (ławka v2)   // etap 5 (c): bez porad medycznych
 const ZDROWIE = /\b(skrecil\w*|zlamal\w*|naderwal\w*|naciagnal\w*|stlukl\w*|zwichnal\w*|kontuzj\w*|boli|bola|bolal\w*|bol|bolu|bolem|uraz\w*|naciagn\w*|naderwan\w*|skrecon\w*|zwichn\w*|stluczon\w*|zapalen\w*|shin splint\w*|piszczel\w* boli)\b/;
+/* blizna-645: choroba przewlekła, leki, ciąża, wyniki badań → stałe zdanie w routerze, przed modelem i wyszukiwarką. */
+export const ODP_LEKARZ = "O choroby, leki, ciążę i wyniki badań zapytaj lekarza. Takich pytań nie wysyłam do AI.";
+const PRZEWLEKLE = /\b(cukrzyc\w*|insulin\w*|nadcisnieni\w*|niedocisnieni\w*|cisnieni\w* krwi|astm\w*|padaczk\w*|epileps\w*|depresj\w*|nerwic\w*|zaburzeni\w* odzywiani\w*|anoreksj\w*|bulimi\w*|adhd|arytmi\w*|migotani\w*|zawal\w*|udar\w*|rozrusznik\w*|tarczyc\w*|hashimoto|anemi\w*|cholesterol\w*|zakrzep\w*|przepuklin\w*|dyskopati\w*|rwa kulszow\w*|rwe kulszow\w*|artretyzm\w*|reumat\w*|celiaki\w*|alergi\w*|migren\w*|bezsennosc\w*|nowotwor\w*|onkolog\w*|chemioterapi\w*|operacj\w*|szpital\w*|ciaz\w*|ciaza|w ciazy|karmi\w* piersia|menopauz\w*|miesiaczk\w*|leki|lekow|lekami|lekarstw\w*|recept\w*|wynik\w* badan|badani\w* krwi|morfologi\w*|ferrytyn\w*)\b/;
+/** Czy tekst mówi o zdrowiu: ból i uraz, infekcja, choroba przewlekła, leki, badania. Dla bramy przed modelem, historii rozmowy i dziennika. */
+export function czyZdrowie(tekst) { const t = normalizuj(tekst); return ZDROWIE.test(t) || CHOROBA.test(t) || PRZEWLEKLE.test(t); }
+export const PYTANIE_O_ZDROWIE = "[pytanie o zdrowie]";
+/** Tekst do dziennika: pytanie o zdrowie zostaje samym znacznikiem, bo dziennik czyta potem raport nocny i sędzia AI. */
+export function doDziennika(tekst) { const t = String(tekst || ""); return czyZdrowie(t) ? PYTANIE_O_ZDROWIE : t; }
 export const ODP_KALKULATOR_PUSTY = "Napisz tempo (np. 5:30/km), prędkość w km/h albo czas i dystans — przeliczę.";   // M3-2 (d)
 const EKRAN_SLOWO = [
   [/\b(log|dziennik)\b/, "log"], [/\bplan\b/, "plan"], [/\bform\w*/, "forma"], [/\bspolecznos\w*/, "spolecznosc"],
@@ -441,6 +449,7 @@ export function dopasuj(tekst, dzis) {
   // etap 5 (c): ból / kontuzja → stałe zdanie, 0 tokenów, bez porad; EF dokłada „Napisz do trenera", gdy jest trener
   if (ZDROWIE.test(t) && !/\bodzna\w*|\bpowrot po kontuzji\b.*\bodzna/.test(t)) return { zdanie: ODP_ZDROWIE, log: "zdrowie", trener: true };
   if (CHOROBA.test(t)) return { zdanie: ODP_CHOROBA, log: "zdrowie" };
+  if (PRZEWLEKLE.test(t)) return { zdanie: ODP_LEKARZ, log: "zdrowie" };   // blizna-645: przed modelem i siecią
   // M3-2 (a): forma („jaka mam formę", „mój TSB"), znajomi („moi znajomi co biegali" — nie „dodaj X do znajomych", to osoba),
   // miasto („kto biega z mojego miasta") — 0 tokenów; „co to jest forma / jak działa TSB" zostaje dla katalogu pojęć
   if (/\bmoj\w* tsb\b|\bmam tsb\b|\b(jaka|jaką|moja|mam|sprawdz|ocen)\b[^.]*\bform[aey]\b|\bform[aey]\b[^.]*\b(mam|moja)\b/.test(t)) return { narzedzie: "moja_forma", args: {} };

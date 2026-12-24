@@ -167,7 +167,7 @@ test('(8) raport zawodnika: koszt obu wywołań modelu, konto wywołującego, ta
   assert.match(RAPORT, /await zapiszZuzycieRaportu\(ANTHROPIC_MODEL, anthropicData\.usage\);/);
   assert.match(RAPORT, /await zapiszZuzycieRaportu\(MODEL_POPRAWKI, fixData\.usage\);/);
   assert.match(RAPORT, /const MODEL_POPRAWKI = "claude-sonnet-4-5-20250929";/);
-  assert.match(RAPORT, /model: MODEL_POPRAWKI,\n\s*max_tokens: period_days === 1 \? 1000/);
+  assert.match(RAPORT, /model: MODEL_POPRAWKI, max_tokens: period_days === 1 \? 1000/);
   assert.strictEqual((RAPORT.match(/"claude-sonnet-4-5-20250929"/g) || []).length, 1, 'nazwa modelu poprawki w jednym miejscu');
   const iDane = RAPORT.indexOf('const anthropicData = await anthropicResp.json();');
   const iZapis = RAPORT.indexOf('await zapiszZuzycieRaportu(ANTHROPIC_MODEL');

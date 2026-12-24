@@ -1007,7 +1007,7 @@ async function generateAIReportFromPanel(periodDays) {
     }
     
     const typeLabel = periodDays === 1 ? 'Dzienny' : periodDays === 7 ? 'Tygodniowy' : 'Miesięczny';
-    showToast('Raport ' + typeLabel + ' wygenerowany!');
+    showToast(data.zakres === 'bez_zdrowia' ? BEZ_ZDROWIA_AI : 'Raport ' + typeLabel + ' wygenerowany!');
     await loadPanelAI();
     if (data.report_id) {
       openAIReportModal(data.report_id);
@@ -1668,7 +1668,7 @@ async function generateTrainingPlan() {
     const data = await resp.json();
     if (!resp.ok) throw new Error(data.error || 'Błąd generowania');
 
-    statusEl.innerHTML = `<div style="color:var(--st-ok);"><span class="ik ik-ok-kolo" aria-hidden="true"></span> Plan wygenerowany — ${data.workouts_count} treningów, ${data.total_distance_km} km</div>`;
+    statusEl.innerHTML = `<div style="color:var(--st-ok);"><span class="ik ik-ok-kolo" aria-hidden="true"></span> Plan wygenerowany — ${data.workouts_count} treningów, ${data.total_distance_km} km</div>${data.zakres === 'bez_zdrowia' ? `<div style="margin-top:6px;">${BEZ_ZDROWIA_AI}</div>` : ''}`;
 
     // v6.5: Auto-save tygodni jako szablony (fire-and-forget, non-blocking)
     autoSaveAIWeekTemplates(data.plan_id, athleteId).then(result => {
@@ -2898,6 +2898,8 @@ function calcP(){
   el.style.display='grid';
   el.innerHTML=zn.map(z=>{const s=Math.round(pps*z.m);const m=Math.floor(s/60);const ss=String(s%60).padStart(2,'0');return`<div class="pz"><div class="pz-v">${m}:${ss}</div><div class="pz-n">${z.n}</div></div>`;}).join('');
 }
+/* blizna-645: raport albo plan powstał bez danych o zdrowiu, bo zawodnik nie dał zgody na przekazanie ich modelowi */
+const BEZ_ZDROWIA_AI = 'Gotowe bez tętna, odczuć i notatek: brak zgody zawodnika na użycie danych o zdrowiu.';
 function showToast(msg){const el=document.getElementById('t-el');el.textContent=msg;el.classList.add('on');setTimeout(()=>el.classList.remove('on'),3000);}
 
 // ── SUPABASE ──────────────────────────────────────────────────────
@@ -5758,7 +5760,7 @@ async function generateAIReport() {
       return;
     }
     
-    showToast('Raport wygenerowany!');
+    showToast(data.zakres === 'bez_zdrowia' ? BEZ_ZDROWIA_AI : 'Raport wygenerowany!');
     // Odśwież listę
     await loadAthleteAIReports(_currentAthleteIdForAI);
     // Otwórz nowy raport od razu
