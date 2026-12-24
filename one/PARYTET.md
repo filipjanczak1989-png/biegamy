@@ -371,3 +371,49 @@ Błędy i luki, na których już się sparzyliśmy, zebrane z prac nad dzienniki
 | Usunięcie konta nie zmienia sumy trwającej akcji | jest w porcie: po osobie zostaje jedna anonimowa suma na akcję, także po odtworzeniu kopii. One nie prowadzi jeszcze własnego licznika | `privacy-odbior.test.mjs` (6a do 6g). Warunek dla M-12: podłączyć port razem z hakiem usuwania |
 | Po usuniętym uczestniku nie zostaje imię, zwłaszcza dziecka | jest: kalendarz zawodów nie przechowuje osób, a zapis i wynik znikają z kontem | `zawody.test.mjs`, `convergence-usuwanie.test.mjs`. Warunek wraca, gdyby powstała lista ukończonych |
 | Zgoda techniczna to nie zgoda na produkcję | jest: stopnie w macierzy i zamknięte zamki | `convergence/KANDYDAT-BETA.md`, `hosting/decyzje.mjs` |
+
+## 10. Kto co robi teraz
+
+Każdy zaczyna od głowy `codex/biegamy-rc3-zlozenie`, pracuje na własnej gałęzi i oddaje dostawę do wspólnego złożenia. Kto zmienia ekran, uruchamia próby tego ekranu (`node one/convergence/proby.mjs <nazwa>`), zanim odda pracę.
+
+### Astra Cloud: niezależny odbiór, potem Miasto Dobra
+
+1. Odbiór dokładnego SHA według `convergence/ODBIOR-RC3.md`, od punktów 15–23, bo tego kodu nie oglądał nikt poza autorami. Potem `kandydat.mjs --mutacje` i własne zestawy bez zmian.
+2. Wynik to PASS albo BLOCK dla tego SHA. Każda usterka ma próbę, którą da się powtórzyć. Kodu w czasie odbioru nie poprawia.
+3. Dopiero potem M-12: licznik akcji (`heritage/akcje.mjs`) podłączony do serwera razem z zachowaniem wkładu po usunięciu konta. Trzy warunki są w `convergence/ODBIOR-PRYWATNOSC.md`, faza III, etap 3. Trwającą akcję do końca prowadzi stara aplikacja.
+
+### Lokalna Astra: Windows i przyjęcie zmian
+
+1. Pełny zestaw i start dokładnego SHA na Windows (`convergence/odbior-windows.py`).
+2. Część 3 `convergence/ODBIOR-RC3.md`: przy każdym swoim pliku „przyjmuję” albo „odrzucam, bo”.
+3. Centrum uruchamiania z przypiętym nowym SHA, żeby Filip mógł przejść całą aplikację.
+
+### Klaudiusz II: prywatność
+
+1. Odbiór planu na zegarek (`convergence/plan-zegarka.mjs`, zgoda `intervals-plan-1`). To jedyne miejsce, w którym treść z One wychodzi na zewnątrz: dzień, rodzaj, dystans, odcinki i opis od trenera.
+2. Przycisk „Pokaż też trenerowi” w zakładce „Dane o zdrowiu”: czy zapis dla siebie i pokazanie trenerowi są dla zawodnika wyraźnie dwiema decyzjami.
+3. Polityka prywatności i retencja dla tego, co doszło: rozmowy zawodników i zdjęcia, wgląd moderatora, jadłospis i zakupy, starty widoczne dla trenera, plan w intervals.icu.
+4. Po każdej zmianie zgód: `proby.mjs zdrowie`, `proby.mjs dziennik` i `convergence/proba-aktualizacji.mjs`.
+
+### Klaudiusz III: Operation One
+
+1. Panel zespołu liczy się 0,9 s przy 22 zawodnikach z 300 biegami i przez ten czas serwer nikomu nie odpowiada. Przed większą grupą trzeba to skrócić.
+2. Zawodnik, który nie dał zgody na plan, jest w panelu niewidoczny. Ma być z opisem „brak zgody na plan”.
+3. M-7 w części, która nie czeka na zgody: poranny przegląd na starcie trenera z planu i dziennika, bez danych o zdrowiu i bez wysyłki.
+4. M-11: produkty z markami i kodami kreskowymi oraz dawna biblioteka przepisów.
+
+### Klaudiusz I: złożenie, przejście, serwer
+
+1. Pełny przebieg wszystkich zestawów mutacji na opublikowanym SHA. Usterka, która przeżyje, dostaje próbę.
+2. Przyjmowanie dostaw i jedna bramka na dokładnym SHA każdego złożenia.
+3. Po zgodach Filipa: projekt testowy Supabase, serwer testowy, odbiór z prawdziwym logowaniem.
+4. Marsz wpisany w One z ręki w liczniku trwającej akcji (`migracja/MIGRACJA.md`).
+
+### Filip: decyzje, od najpilniejszej
+
+1. Serwer, subdomena i druga lokalizacja kopii (B4). Kolejność i koszty: `hosting/BETA.md`.
+2. Trzeci, pusty projekt Supabase do prób logowania (B3).
+3. Regulamin, polityka prywatności i treść trzech zgód po przeczytaniu przez prawnika (B10).
+4. Druga osoba do odwołań od decyzji moderatora (B9).
+5. Telefon i prawdziwy zegarek na serwerze testowym (B11).
+6. Sprawy z części 7 tej strony, które nie blokują Bety: powiadomienia, dawne dane o zdrowiu, radio, gra i pozostałe.
