@@ -219,7 +219,10 @@ test('limity: zalew żetonów nie obciąża wydawcy, a po minucie miejsce wraca'
   let pusc
   x.auth.awaria(()=>new Promise(ok=>{pusc=()=>ok(new Response('{}',{status:403}))}))
   const pierwszy=x.d.potwierdz(x.auth.zeton(ola,{phone:'1'})),pusc1=pusc,drugi=x.d.potwierdz(x.auth.zeton(ola,{phone:'2'})),pusc2=pusc
-  await assert.rejects(x.d.potwierdz(x.auth.zeton(ola,{phone:'3'})),kod(429),'najwyżej dwa pytania naraz')
+  // Trzecie ma dostać odmowę od razu. Gdyby poszło do wydawcy, nikt by mu nie odpowiedział, więc test nie czeka na limit czasu.
+  let budzik
+  const cisza=new Promise(ok=>{budzik=setTimeout(ok,2000,'pytanie poszło do wydawcy')})
+  try{await assert.rejects(Promise.race([x.d.potwierdz(x.auth.zeton(ola,{phone:'3'})),cisza]),kod(429),'najwyżej dwa pytania naraz')}finally{clearTimeout(budzik)}
   pusc1();pusc2()
   await Promise.all([pierwszy,drugi])
   x.auth.awaria(null)
