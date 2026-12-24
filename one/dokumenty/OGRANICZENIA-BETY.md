@@ -24,7 +24,7 @@ Czesław Next i World to pokazy na przykładowych danych. Nie znają Twoich tren
 
 ## O czym pamiętać w dzienniku
 
-- Pod każdym treningiem możesz zapisać samopoczucie i notatkę. To dane o zdrowiu, więc zapiszemy je dopiero po Twojej zgodzie. Trener widzi je tylko wtedy, gdy to zaznaczysz.
+- Pod każdym treningiem możesz zapisać samopoczucie i notatkę. To dane o zdrowiu, więc zapiszemy je dopiero po Twojej zgodzie. Trener widzi je tylko wtedy, gdy zaznaczysz to przy wpisie i dasz mu zgodę na odczucia, w zakładce Zgody w Moim koncie.
 - Do kilometrów biegowych liczą się wyłącznie biegi.
 - Rodzaj biegu bierze się z Twojego oznaczenia, a gdy go nie ma, z pliku lub z treningu w planie, który tym biegiem wykonałeś lub wykonałaś. Bez tego bieg jest nieoznaczony: liczy się do kilometrów, ale nie do odznak za rodzaj treningu.
 - Odznaki są za bieganie. Rower, siła i pozostałe treningi ich nie dają. Przyznanej odznaki One nie zabiera, gdy zmienisz rodzaj biegu.
