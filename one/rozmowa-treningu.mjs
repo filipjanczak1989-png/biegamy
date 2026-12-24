@@ -80,7 +80,7 @@ export function rozmowaTreningu(db,{jednostka},aktywnosci,plan){
   function opis(z,w){
     const b=przyOdcinkach(z,w)
     return {dostawca:w.dostawca,id:w.id,dzien:w.dzien,utc:w.start==='dzien'?null:w.utc,metry:w.metry,czas:w.czas,ruch:w.ruch,nazwa:w.nazwa??'',
-      grupa:w.grupa,rodzaj:w.rodzaj,...(w.skad?{skad:w.skad}:{}),rewizja:w.rewizja,...(w.zegarek?{zegarek:true}:{}),
+      grupa:w.grupa,rodzaj:w.rodzaj,...(w.skad?{skad:w.skad}:{}),rewizja:w.rewizja,...(w.zegarek?.startsWith('stara/')?{dawny:true}:w.zegarek?{zegarek:true}:{}),
       ...(b?{odcinki:b}:{mozna:!!z.odbiorca,...rozmowa(z,w)})}
   }
   const znajdz=(z,q)=>{

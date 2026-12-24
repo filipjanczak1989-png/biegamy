@@ -15,6 +15,9 @@ const suma=(l,f)=>l.reduce((a,x)=>a+f(x),0)
 const wgKlucza=(l,k)=>new Map(l.map(x=>[k(x),x]))
 const grupy=(l,k)=>{const m=new Map();for(const x of l)m.has(k(x))?m.get(k(x)).push(x):m.set(k(x),[x]);return m}
 const ZNACZNIK='__badge__'
+// Własna lista nazw, niezależna od przekładu: dawny rodzaj, rodzaj w One i czy One trzyma przy nim dystans.
+const INNE=new Map([['rower','Rower',1],['spacer','Spacer',1],['pływanie','Pływanie',1],['siłownia','Trening siłowy'],['trening siłowy','Trening siłowy'],['wzmacniający','Trening siłowy'],['joga','Joga i mobilność'],
+  ['joga i mobilność','Joga i mobilność'],['narty','Narty',1],['ergometr','Ergometr',1],['orbitrek','Orbitrek'],['zastępczy','Inna aktywność',1],['inna aktywność','Inna aktywność',1]].map(([n,r,d])=>[n,{rodzaj:r,dystans:!!d}]))
 
 export function rozlicz({paczka,katalog,org='biegamy',fala=null}){
   const d=paczka.dane,teraz=Date.parse(paczka.manifest.wykonano),problemy=new Map(),liczby={}
@@ -74,7 +77,8 @@ export function rozlicz({paczka,katalog,org='biegamy',fala=null}){
     const stareTreningi=grupy(d.training_logs,l=>l.athlete_id),stareSumy=wgKlucza(paczka.wyliczenia.biegi,b=>b.zawodnik),bilans=[]
     // Rekordy, które powstały w One i wróciły do starej bazy: w One żyją dalej u siebie, więc nie mają drugiego zapisu w historii.
     const wlasne=numeryPowrotu(bazy.klub,org)
-    const uzyte=new Set(),t0=liczby.treningi={wPaczce:0,wDzienniku:0,czeka:0,pytania:0,tylkoHistoria:0,duplikaty:0,juzWOne:0,zOne:0}
+    const uzyte=new Set(),t0=liczby.treningi={wPaczce:0,wDzienniku:0,czeka:0,pytania:0,tylkoHistoria:0,duplikaty:0,juzWOne:0,zOne:0,inneWDzienniku:0,inneCzekaja:0,innePodobne:0}
+    const inneWOne=grupy(czytaj('klub','SELECT konto,id,wersja,rodzaj,dzien,czas,metry,zegarek,aktywna FROM aktywnosci WHERE org=? ORDER BY konto,id,wersja',org),r=>r.konto+'\n'+r.zegarek),uzyteInne=new Set()
     // Pytania do osób: o co pytamy i co odpowiedziały. Klucz zapisu to stary/<numer> albo bieg/<dostawca>/<numer>.
     const pytania=grupy(czytaj('klub','SELECT konto,stan,zapisy,licza FROM dawne_pytania WHERE org=?',org).map(r=>({...r,klucze:new Set(JSON.parse(r.zapisy).flatMap(z=>z.klucze)),powtorzenia:new Set(r.licza?JSON.parse(r.zapisy).filter(z=>!z.klucze.some(x=>JSON.parse(r.licza).includes(x))).flatMap(z=>z.klucze):[])})),r=>r.konto)
     const zapytano=(k,...klucze)=>(pytania.get(k)??[]).some(p=>klucze.every(x=>p.klucze.has(x)))
@@ -92,6 +96,7 @@ export function rozlicz({paczka,katalog,org='biegamy',fala=null}){
         if(!r){problem('brakujący trening',l.id);continue}
         nowe.delete(l.id)
         const m=metry(l.distance_km),s=sekundy(l.duration),bieg=r.dane.bieg,run=isRunType(l.training_type)&&m>0
+        const inny=isRunType(l.training_type)?null:INNE.get(tekst(l.training_type).toLowerCase()),liczySie=!!inny&&r.dane.czas>0&&r.dane.czas<=172800&&Date.parse(l.logged_at)<=teraz
         sprawdz((r.dane.metry??0)===m&&tekst(l.training_type)===(r.dane.typ??'')&&(s===null||s===0||r.dane.czas===s),'zmieniona treść treningu',l.id)
         sprawdz(!r.dane.komentarz&&!r.dane.trener,'notatka po treningu w One',l.id)
         if(run)b.staraKm+=m
@@ -111,9 +116,25 @@ export function rozlicz({paczka,katalog,org='biegamy',fala=null}){
           uzyte.add(k+'\n'+bieg.dostawca+'\n'+bieg.id)
           const w=wersje[0]
           sprawdz(wersje.length>1||w.metry===m&&w.czas===bieg.czas&&Math.abs(w.utc-bieg.utc)<=120000&&w.dzien===r.dzien,'bieg w dzienniku ma inne liczby',l.id)
+        }else if(r.stan.startsWith('aktywnosc')){
+          // Rower, siła i reszta. Nie mają kilometrów biegowych, ale mają swój dzień, czas i dystans.
+          const klucz=k+'\n'+(l.external_source==='intervals'&&l.external_id?l.external_id:'stara/'+l.id),wersje=inneWOne.get(klucz)
+          sprawdz(liczySie,'trening bez biegania w dzienniku bez podstawy',l.id)
+          sprawdz(Math.abs(Date.parse(r.dzien)-Date.parse(dzienW(Date.parse(l.logged_at))))<=DOBA,'trening bez biegania w złym dniu',l.id)
+          if(r.stan==='aktywnosc-czeka'){t0.inneCzekaja++;sprawdz(skad.get(k)?.stan==='czeka','trening czeka, choć osoba zdecydowała już o trenerze',l.id);continue}
+          if(r.stan==='aktywnosc-podobna'){
+            t0.innePodobne++
+            sprawdz((inneWOne.get(k+'\nnull')??[]).some(w=>w.dzien===r.dzien&&w.rodzaj===inny?.rodzaj),'trening uznany za podobny bez podobnego wpisu',l.id)
+            continue
+          }
+          t0.inneWDzienniku++
+          uzyteInne.add(klucz)
+          if(!wersje){problem('trening bez biegania zniknął z dziennika',l.id);continue}
+          const w=wersje[0],stad=w.id===createHash('sha256').update('aktywnosc\n'+org+'\n'+l.id).digest('hex').slice(0,32)
+          sprawdz(!stad||wersje.length>1||w.rodzaj===inny?.rodzaj&&w.dzien===r.dzien&&w.czas===(s||r.dane.czas)&&w.metry===(inny.dystans&&m>0&&m<=1000000?m:null),'trening bez biegania ma w dzienniku inne liczby',l.id)
         }else{
           const p=r.dane.powod,naKm=m&&(r.dane.czas??0)*1000/m
-          const slusznie={'nie-bieg':!isRunType(l.training_type),'bez-dystansu':isRunType(l.training_type)&&!m,'bez-czasu':run&&!r.dane.czas,'czas-watpliwy':run&&(naKm<90||naKm>3600),przyszlosc:run&&Date.parse(l.logged_at)>teraz,'ze-stravy':/strava/i.test((l.source??'')+(l.external_source??''))}[p]
+          const slusznie={'nie-bieg':!isRunType(l.training_type)&&!liczySie,'bez-dystansu':isRunType(l.training_type)&&!m,'bez-czasu':run&&!r.dane.czas,'czas-watpliwy':run&&(naKm<90||naKm>3600),przyszlosc:run&&Date.parse(l.logged_at)>teraz,'ze-stravy':/strava/i.test((l.source??'')+(l.external_source??''))}[p]
           if(p==='duplikat'){
             t0.duplikaty++
             const para=stare.find(x=>x.id===r.dane.duplikat),druga=para&&moje.find(x=>x.rodzaj==='trening'&&x.id===para.id)
@@ -135,6 +156,7 @@ export function rozlicz({paczka,katalog,org='biegamy',fala=null}){
       if(b.staraKm)bilans.push(b)
     }
     const dostawcy=grupy([...importy.keys()],k=>k.split('\n')[1])
+    for(const k of inneWOne.keys())if(k.includes('\nstara/'))sprawdz(uzyteInne.has(k),'trening bez biegania w dzienniku bez źródła',k.split('\n')[1])
     for(const k of dostawcy.get('biegamy')??[])sprawdz(uzyte.has(k),'bieg w dzienniku bez źródła',k.split('\n')[2])
     liczby.zegarekWOne=(dostawcy.get('intervals')??[]).filter(k=>!uzyte.has(k)).length
     // Podobne biegi, które zostały w dzienniku. Każdą taką parę osoba sama uznała za dwa treningi albo ma o nią pytanie.

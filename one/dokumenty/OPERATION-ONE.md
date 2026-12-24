@@ -41,7 +41,7 @@ Stan „brak danych” oznacza brak powiązanego zapisu. Nie zamieniamy go na �
 
 ### Ograniczenia
 
-- Dawne treningi inne niż bieg zostają w starej aplikacji.
+- Dawne treningi inne niż bieg wchodzą do dziennika przy przejściu ze starej aplikacji (`zDawnych` w `dziennik-aktywnosci.mjs`). Kolumna `zegarek` trzyma wtedy numer z zegarka albo `stara/<numer>`. Pusta znaczy: wpisane ręką w One.
 - Trener nie może zablokować przesuwania. Dzień wolny od trenera odrzuca jednak przesunięcie na ten dzień.
 - Mobilność z Czesławem rozlicza się przez jej własny zapis i nie da się jej dopisać we własnym planie.
 

@@ -114,6 +114,9 @@ test('powrót: stara baza dostaje wszystko, co powstało w One, dokładnie raz, 
     const {aktywnosci,rozmowy}=o.uslugi,dzien='2026-12-20'
     for(const [i,rodzaj] of ['Rower','Trening siłowy'].entries())aktywnosci.zapiszAktywnosc(o.p,id,{id:String(i).repeat(32),wersja:0,rodzaj,dzien,minuty:40,metry:null})
     aktywnosci.wycofajAktywnosc(o.p,id,{id:'1'.repeat(32),wersja:1,aktywna:false})
+    // Rower, który stara baza ma, poprawiony dopiero w One.
+    const dawny=aktywnosci.lista('biegamy',ala).find(w=>w.rodzaj==='Rower'&&w.zegarek)
+    aktywnosci.zapiszAktywnosc(o.p,id,{id:dawny.id,wersja:dawny.rewizja,rodzaj:'Rower',dzien:dawny.dzien,minuty:95,metry:32000})
     aktywnosci.rodzajBiegu(o.p,id,{dostawca:'intervals',id:'i8800001',rodzaj:'Interwały',wersja:0})
     aktywnosci.rodzajBiegu(o.p,id,{dostawca:'telefon',id:'tel-1',rodzaj:'Podbiegi',wersja:0})
     aktywnosci.rodzajBiegu(o.p,id,{dostawca:'biegamy',id:poprawiony.id,rodzaj:'Tempo',wersja:0})
@@ -168,8 +171,8 @@ test('powrót: stara baza dostaje wszystko, co powstało w One, dokładnie raz, 
     assert.equal(raport.doDecyzji.ukryteBiegi.length,1)
     assert.equal(raport.doDecyzji.odwolanePlany.length,1)
     assert.equal(raport.doDecyzji.wezszyWidok,2,'wpis dla znajomych i wpis z prywatnego profilu zostają w One')
-    const {aktywnosciInneNizBieg,decyzjeOWykonaniuPlanu,odczuciaPodTreningami,odpowiedziPodTreningami,notatkiTrenera,blokiPlanu,szkicePlanow,rekordyWpisane,wpisyZywienia,innyRodzajBiegu}=raport.doDecyzji
-    assert.deepEqual([aktywnosciInneNizBieg,decyzjeOWykonaniuPlanu,odczuciaPodTreningami,odpowiedziPodTreningami],[1,0,1,1],'raport mówi, czego plik nie przenosi, a wycofanej aktywności nie liczy')
+    const {aktywnosciInneNizBieg,zmienioneAktywnosci,decyzjeOWykonaniuPlanu,odczuciaPodTreningami,odpowiedziPodTreningami,notatkiTrenera,blokiPlanu,szkicePlanow,rekordyWpisane,wpisyZywienia,innyRodzajBiegu}=raport.doDecyzji
+    assert.deepEqual([aktywnosciInneNizBieg,zmienioneAktywnosci,decyzjeOWykonaniuPlanu,odczuciaPodTreningami,odpowiedziPodTreningami],[1,1,0,1,1],'raport mówi, czego plik nie przenosi, a wycofanej aktywności i dawnej bez zmian nie liczy')
     assert.deepEqual([notatkiTrenera,blokiPlanu,szkicePlanow],[1,1,1],'praca trenera zapisana tylko w One, bez usuniętego szkicu')
     assert.deepEqual([rekordyWpisane,wpisyZywienia],[1,1])
     assert.deepEqual(innyRodzajBiegu,[poprawiony.id],'rodzaju starego rekordu plik nie zmienia, tylko go wskazuje')

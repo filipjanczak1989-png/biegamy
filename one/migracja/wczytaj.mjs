@@ -110,6 +110,14 @@ function historiaOsoby({db,w,o,konta,org,zegarekWOne,uwagi,zamkniete}){
     let {stan,dane}=x
     // Wkład w zakończoną akcję jest historią. Treningi dopisane później do starej bazy niczego w niej nie zmieniają.
     if(x.rodzaj==='akcja'&&stary&&zamkniete.has(x.id))continue
+    // Trening inny niż bieg jest już w dzienniku. Zmianę ze starej aplikacji przyjmie dziennik, o ile osoba nie poprawiła go w One.
+    if(x.rodzaj==='trening'&&stary?.stan==='aktywnosc'){
+      const dawna=JSON.parse(stary.dane).aktywnosc,ta=['rodzaj','dzien','czas','metry'].every(k=>dawna[k]===dane.aktywnosc?.[k])
+      if(ta||!dane.aktywnosc||dane.aktywnosc.klucz!==dawna.klucz){
+        stan='aktywnosc'
+        if(!ta){const {bieg:_,...reszta}=dane;dane={...reszta,aktywnosc:dawna};uwagi.zmienionePoPrzejsciu++}
+      }else dane={...dane,aktywnosc:{...dane.aktywnosc,dawna}}
+    }
     if(x.rodzaj==='trening'&&stary){
       const dawny=JSON.parse(stary.dane).bieg
       if(stary.stan==='dziennik'){
@@ -269,7 +277,7 @@ export async function wczytaj({paczka,katalog,odczytajMedia,org='biegamy',nazwaO
     const wPaczce=new Set(w.los.map(l=>l.tabela+'\n'+l.klucz)),zniknely=[...ksiega.values()].filter(r=>!wPaczce.has(r.tabela+'\n'+r.klucz)).map(({tabela,klucz})=>({tabela,klucz}))
     zglos('Historia i społeczność gotowe')
     one=otworzOne(katalog,{zegar})
-    const dziennik={zapisane:0,osobne:0,byly:0},stan=db.prepare('SELECT stan FROM dawne_osoby WHERE org=? AND konto=?')
+    const dziennik={zapisane:0,osobne:0,byly:0,aktywnosci:0,podobneAktywnosci:0},stan=db.prepare('SELECT stan FROM dawne_osoby WHERE org=? AND konto=?')
     let czekaOsob=0
     for(const o of w.osoby){
       const konto=konta.get(o.ath)

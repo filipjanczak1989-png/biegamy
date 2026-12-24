@@ -75,12 +75,12 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
   }
   function zZegarka(lista){
     const d=el(skroty,'details','','zapis')
-    el(d,'summary','Z zegarka, poza dziennikiem · '+lista.length)
-    el(d,'p','Zegarek przysłał też treningi inne niż bieg. Do dziennika trafią dopiero, gdy je dodasz. Trener ich do tego czasu nie widzi.')
+    el(d,'summary','Poza dziennikiem · '+lista.length)
+    el(d,'p','Treningi inne niż bieg z zegarka albo z BiegaMy.run. Do dziennika trafią dopiero, gdy je dodasz. Trener ich do tego czasu nie widzi.')
     for(const w of lista.slice(0,20)){
       const r=el(d,'div','','linia')
       el(r,'b',w.dzien+' · '+w.rodzaj)
-      el(r,'span',[w.metry&&AKTYWNOSCI[w.rodzaj].metry?km(w.metry):'',czas(w.czas),w.podobna?'masz już podobny wpis tego dnia':''].filter(Boolean).join(' · '))
+      el(r,'span',[w.metry&&AKTYWNOSCI[w.rodzaj].metry?km(w.metry):'',czas(w.czas),w.dawna?'z BiegaMy.run':'z zegarka',w.podobna?'masz już podobny wpis tego dnia':''].filter(Boolean).join(' · '))
       const id=klucz()
       przycisk(r,'Dodaj do dziennika',()=>zmien('przyjmijZZegarka',{id,zegarek:w.id},'Trening dodany do dziennika.'))
     }
@@ -139,7 +139,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
     const dzien=new Date(w.dzien+'T12:00:00Z').toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})
     el(blok,'h2',dzien+(w.nazwa?' · '+w.nazwa:''))
     blok.dataset.grupa=w.grupa
-    el(blok,'p',[w.grupa==='bieg'?'Bieg · '+(w.rodzaj?w.rodzaj+(w.skad==='plan'?' (z planu)':''):'rodzaj nieoznaczony'):w.rodzaj,w.metry?km(w.metry):'',czas(w.czas),w.zegarek?'zegarek':ZRODLA[w.dostawca]??'zegarek'].filter(Boolean).join(' · '))
+    el(blok,'p',[w.grupa==='bieg'?'Bieg · '+(w.rodzaj?w.rodzaj+(w.skad==='plan'?' (z planu)':''):'rodzaj nieoznaczony'):w.rodzaj,w.metry?km(w.metry):'',czas(w.czas),w.zegarek?'zegarek':w.dawny?'BiegaMy.run':ZRODLA[w.dostawca]??'zegarek'].filter(Boolean).join(' · '))
     if(!cel&&w.grupa==='bieg'&&w.dostawca!=='fit')rodzajBiegu(blok,w)
     if(w.odcinki){
       el(blok,'p','Ten bieg jest przypisany do planu z odcinkami. Odczucia i odpowiedź są przy odcinkach.','sub')

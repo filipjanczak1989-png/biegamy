@@ -32,7 +32,7 @@ export async function wyciszSkrzynke(heritage,uchwyt,{zostaw=['Zaproszenie do zn
 }
 export const SPORTOWE=Object.freeze(['Zdobyta odznaka','Osiągnięty cel','Ukończone wyzwanie'])
 
-export const dawne=({db,importy,p,poZapisie=()=>{},poImporcie=async()=>{},zegar=Date.now})=>{
+export const dawne=({db,importy,aktywnosci,p,poZapisie=()=>{},poImporcie=async()=>{},zegar=Date.now})=>{
   tabeleDawne(db)
   const sql={
     osoba:db.prepare('SELECT stan,czas FROM dawne_osoby WHERE org=? AND konto=?'),
@@ -40,6 +40,8 @@ export const dawne=({db,importy,p,poZapisie=()=>{},poImporcie=async()=>{},zegar=
     liczby:db.prepare('SELECT rodzaj,count(*) n FROM dawne WHERE org=? AND konto=? GROUP BY rodzaj'),
     czekaja:db.prepare("SELECT id,json_extract(dane,'$.bieg') bieg FROM dawne WHERE org=? AND konto=? AND rodzaj='trening' AND stan='czeka' ORDER BY json_extract(dane,'$.bieg.dostawca') DESC,json_extract(dane,'$.bieg.utc'),id LIMIT ?"),
     wDzienniku:db.prepare("UPDATE dawne SET stan='dziennik' WHERE org=? AND konto=? AND rodzaj='trening' AND id=?"),
+    inne:db.prepare("SELECT id,json_extract(dane,'$.aktywnosc') a FROM dawne WHERE org=? AND konto=? AND rodzaj='trening' AND stan='aktywnosc-czeka' ORDER BY dzien,id LIMIT ?"),
+    inna:db.prepare("UPDATE dawne SET stan=?,dane=json_remove(dane,'$.aktywnosc.dawna') WHERE org=? AND konto=? AND rodzaj='trening' AND id=?"),
     strona:db.prepare(`SELECT id,dzien,stan,dane FROM dawne WHERE org=? AND konto=? AND rodzaj=?
       ORDER BY dzien DESC,coalesce(json_extract(dane,'$.kiedy'),json_extract(dane,'$.utc'),0) DESC,id LIMIT ? OFFSET ?`),
     moje:db.prepare('SELECT id,dzien,dane FROM dawne WHERE org=? AND konto=? AND rodzaj=? ORDER BY dzien,id'),
@@ -52,7 +54,13 @@ export const dawne=({db,importy,p,poZapisie=()=>{},poImporcie=async()=>{},zegar=
   // w historii to jedna transakcja, więc przerwane wczytywanie dokończy następna próba. Podobnych nie łączymy: każdy wchodzi osobno, tak jak
   // był w starej aplikacji, a o powtórzenia pytamy osobę. kto: czyja to decyzja, narzędzia przejścia czy zawodnika.
   async function doDziennika({org,konto},kto='przejscie'){
-    const wynik={zapisane:0,osobne:0,byly:0}
+    const wynik={zapisane:0,osobne:0,byly:0,aktywnosci:0,podobneAktywnosci:0}
+    // Rower, siła i reszta. Nie liczą się do kilometrów biegowych, odznak ani akcji, więc wchodzą obok bramki biegów.
+    for(let l;(l=sql.inne.all(org,konto,PARTIA)).length;await new Promise(setImmediate))p.wTle(konto,org,s=>{
+      const r=aktywnosci.zDawnych(p,s,l.map(w=>({trening:w.id,...JSON.parse(w.a)})),(id,stan)=>sql.inna.run(stan,org,konto,id))
+      wynik.aktywnosci+=r.zapisane+r.poprawione
+      wynik.podobneAktywnosci+=r.podobne
+    })
     for(;;){
       const wiersze=sql.czekaja.all(org,konto,PARTIA).map(w=>({trening:w.id,...JSON.parse(w.bieg)}))
       if(!wiersze.length)return wynik
@@ -99,7 +107,7 @@ export const dawne=({db,importy,p,poZapisie=()=>{},poImporcie=async()=>{},zegar=
       const od=q.od??0
       wymagaj(Object.hasOwn(RODZAJE_DAWNYCH,q.rodzaj)&&Number.isSafeInteger(od)&&od>=0&&od<=1000000,400)
       const lista=sql.strona.all(k.org,k.konto,q.rodzaj,STRONA+1,od).map(czytaj)
-      return {lista:lista.slice(0,STRONA).map(({id,dzien,stan,dane:{bieg,...dane}})=>({id,dzien,wDzienniku:stan==='dziennik',...dane})),dalej:lista.length>STRONA?od+STRONA:null}
+      return {lista:lista.slice(0,STRONA).map(({id,dzien,stan,dane:{bieg,aktywnosc,...dane}})=>({id,dzien,wDzienniku:['dziennik','aktywnosc'].includes(stan),...dane})),dalej:lista.length>STRONA?od+STRONA:null}
     }
     if(['pytania','powtorzenia'].includes(q.typ)){
       // Najpierw decyzja o trenerze, bo z nią biegi wchodzą do dziennika.

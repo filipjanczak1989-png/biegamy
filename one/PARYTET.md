@@ -17,7 +17,7 @@ Raport powstał na `30755e3e`. Po decyzji Filipa („odczucia i odpowiedź pod k
 | B-4 Przycisk GPX | REGRESJA | Widoczny tylko, gdy serwer przyjmie zapis | `beta-prawda.test.mjs` |
 | B-5 Lista ograniczeń dla testera | BRAK | Strona `/ograniczenia` | `dokumenty/OGRANICZENIA-BETY.md` |
 
-Rzeczywisty obieg w Chromium: `convergence/proba-dziennika.py`. Stany w 61 wierszach części 3.1–3.10 (DZIAŁA, CZĘŚCIOWO, BRAK, REGRESJA, NIEZWERYFIKOWANE): przed fazą II 14, 9, 30, 6, 2. Po fazie II 17, 13, 29, 0, 2. Po etapie 1 Operation One 23, 10, 26, 0, 2. Po etapach 1–4 i wspólnym złożeniu **32, 12, 15, 0, 2**.
+Rzeczywisty obieg w Chromium: `convergence/proba-dziennika.py`. Stany w 61 wierszach części 3.1–3.10 (DZIAŁA, CZĘŚCIOWO, BRAK, REGRESJA, NIEZWERYFIKOWANE): przed fazą II 14, 9, 30, 6, 2. Po fazie II 17, 13, 29, 0, 2. Po etapie 1 Operation One 23, 10, 26, 0, 2. Po etapach 1–4 i wspólnym złożeniu **32, 13, 14, 0, 2**.
 
 ### Operation One, etap 1: pełny dziennik treningowy
 
@@ -68,7 +68,7 @@ Metodologia i progi: [`dokumenty/METODOLOGIA-FORMY.md`](dokumenty/METODOLOGIA-FO
 ## 1. Wniosek
 
 - **Zamknięta Beta:** parytet jej nie blokuje, bo stara aplikacja działa obok. **5 rzeczy w produkcie** (B-1 do B-5) wykonano w fazie II i czekają na audyt. Osobno pozostają bramki odbiorowe B1–B15 z `KANDYDAT-BETA.md`.
-- **Pełna migracja:** dziś **nie**. Z 13 blokad (M-1 do M-13) zamknięte są trzy: M-2, M-4 i M-8. Zostaje **10**, z czego M-6, M-7 i M-11 są w części zrobione. Najcięższe: powiadomienia na telefon, zawody i Miasto Dobra na żywo oraz zdrowotna historia zawodnika.
+- **Pełna migracja:** dziś **nie**. Z 13 blokad (M-1 do M-13) zamknięte są cztery: M-1, M-2, M-4 i M-8. Zostaje **9**, z czego M-6, M-7 i M-11 są w części zrobione. Najcięższe: powiadomienia na telefon, zawody i Miasto Dobra na żywo oraz zdrowotna historia zawodnika.
 - **Czego brakuje w spisie `RC3.md`:** sześciu ustaleń z części 5. Cztery z nich zamknęła faza II.
 
 ## 2. Jak sprawdzano
@@ -168,7 +168,7 @@ Kolumna „Blokuje”: **Beta**, **Migracja**, **—** (nie blokuje), **Decyzja*
 | Funkcja | Stan | BiegaMy.run | One | Blokuje |
 |---|---|---|---|---|
 | Import biegów z intervals.icu | NIEZWERYFIKOWANE | `intervals-sync` | [P] laboratorium na atrapie. Prawdziwego konta i zegarka nie było | Beta (odbiór B11) |
-| Tętno i trasa z zegarka, niebiegowe w dzienniku | BRAK | `intervals-sync`, `_shared/typ-aktywnosci.mjs:23` (rodzaje) | [P] podane tętno i obciążenie nie trafiły do opisu aktywności | Migracja |
+| Tętno i trasa z zegarka, niebiegowe w dzienniku | CZĘŚCIOWO | `intervals-sync`, `_shared/typ-aktywnosci.mjs:23` (rodzaje) | [P] rower, siła i reszta wchodzą z zegarka po decyzji osoby, a z BiegaMy.run przy przejściu (`beta-dziennik.test.mjs`, `migracja-one.test.mjs`). Tętna i trasy One nie zapisuje | Migracja |
 | Wysłanie planu na zegarek | BRAK | `trener.html:2026`, `intervals-push` | [K] | Migracja |
 
 ### 3.8 Społeczność, zawody, odznaki, Miasto Dobra
@@ -243,16 +243,16 @@ Pełna lista to B1–B15 w `convergence/KANDYDAT-BETA.md`. Najważniejsze: audyt
 
 | Nr | Blokada | Od czego zależy |
 |---|---|---|
-| M-1 | Dawna historia treningów innych niż bieg. Zapis, wykonanie planu i raport są | — |
+| M-1 | Zamknięte. Dawny rower, siła i reszta wchodzą do dziennika przy przejściu, a rozliczenie sprawdza każdy z osobna | — |
 | M-2 | Zamknięte. Rodzaj biegu jest w dzienniku, odznakach i powrocie do starej aplikacji | — |
 | M-3 | Generator z zapisem do kalendarza zawodnika. Własny plan i przesuwanie są | — |
 | M-4 | Zamknięte w etapie 2. Trener ma generator z zatwierdzaniem, własne szablony, notatki, bloki i panel zespołu | — |
 | M-5 | Tętno, sen i samopoczucie z zegarka, zgłaszanie bólu | zgody zdrowotne |
-| M-6 | Waga i tętno maksymalne w profilu. Forma, obciążenie i profil z dziennika są | M-1, M-5 |
+| M-6 | Waga i tętno maksymalne w profilu. Forma, obciążenie i profil z dziennika są | M-5 |
 | M-7 | Poranny brief trenera i wysyłka raportu. Raport tygodnia i miesiąca na ekranie jest | M-5, M-9 |
 | M-8 | Zamknięte w etapie 3. Rekordy z dziennika i wpisane, przewidywane czasy jako przedział | — |
 | M-9 | Powiadomienia na telefon, praca bez internetu, ustawienia | decyzja o service workerze |
-| M-10 | Plan na zegarek | M-1, prawdziwy odbiór zegarka |
+| M-10 | Plan na zegarek | prawdziwy odbiór zegarka |
 | M-11 | Żywienie: większa baza produktów, dawne przepisy ze zdjęciami, włączenie wglądu trenera | treść zgody zdrowotnej |
 | M-12 | Zawody z zapisami i wynikami, Miasto Dobra na żywo, wiadomości zawodników i media | — |
 | M-13 | Dawna historia zdrowotna oraz los rozmowy z Czesławem | decyzje Filipa, brama prywatności AI |
@@ -276,7 +276,7 @@ Stan z `30755e3e`. Punkty 1, 2 i 6 zamknęła faza II, punkt 4 częściowo.
 | **1. Prawda na ekranie** (wykonane) | B-2, B-3, B-4, B-5 | Beta niczego nie udaje |
 | **2. Rozmowa po treningu** (wykonane) | B-1 | Trener może prowadzić człowieka w One |
 | **3. Odbiór i start Bety** | Nowy SHA, audyt, prawdziwe logowanie, telefon, zegarek | Pierwsi testerzy |
-| **4. Pełny dziennik** (fundament gotowy, M-2 zamknięte) | M-1, potem M-3 | Dane, na których można liczyć formę |
+| **4. Pełny dziennik** (M-1 i M-2 zamknięte) | M-3 | Dane, na których można liczyć formę |
 | **5. Powiadomienia** | M-9, po decyzji | Ludzie wracają bez starej aplikacji |
 | **6. Warsztat trenera** (M-4 i M-8 zamknięte, M-6 i M-7 w części) | M-5, M-6, M-7 | Trener nie potrzebuje starego panelu |
 | **7. Reszta parytetu** | M-10, M-11, M-12 | Zawodnik nie potrzebuje starej aplikacji |

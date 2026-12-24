@@ -55,7 +55,7 @@ const lista=[
   ['../convergence/dawne.mjs',"    wymagaj(k.rola==='zawodnik',403)\n","",O],
   ['../convergence/dawne.mjs',"    if(q.trener)p.wykonaj(sesja,'zgoda',{tak:true})\n","    p.wykonaj(sesja,'zgoda',{tak:true})\n",O],
   ['../convergence/dawne.mjs',"    wymagaj(sql.osoba.get(k.org,k.konto).stan==='czeka',409)\n","",O],
-  ['../convergence/dawne.mjs',"dane:{bieg,...dane}","dane:{...dane}",O],
+  ['../convergence/dawne.mjs',"dane:{bieg,aktywnosc,...dane}","dane:{...dane}",O],
   // Stary adres: oba tryby, następca service workera, samoczynny powrót, DNS.
   ['../hosting/przejscie/strona.mjs',"redir @dawne / 302","redir @dawne / 301",X],
   ['../hosting/przejscie/strona.mjs',"@brak status 403 404","@brak status 404",X],
@@ -85,6 +85,19 @@ const lista=[
   ['licznik.mjs',"a.testowa!==true&&","",L],
   ['licznik.mjs',"if(trwa.length!==1)","if(!trwa.length)",L],
   ['licznik.mjs',"zmiany.filter(z=>z.zgodne),{teraz,paczka}","zmiany,{teraz,paczka}",L],
+  // Rower, siła i reszta: do dziennika, raz, bez nadpisywania zmian z One i bez zgadywania powtórzeń.
+  ['przeklad.mjs',"!isRunType(l.training_type)?inna?'aktywnosc':'nie-bieg':","!isRunType(l.training_type)?'nie-bieg':",Z],
+  ['przeklad.mjs',"klucz:zNumerem?l.external_id:'stara/'+l.id,rodzaj:inna","klucz:'stara/'+l.id,rodzaj:inna",O],
+  ['przeklad.mjs',"metry:AKTYWNOSCI[inna].metry&&metry>0&&metry<=1000000?metry:null","metry:metry||null",O],
+  ['wczytaj.mjs',"else dane={...dane,aktywnosc:{...dane.aktywnosc,dawna}}","else stan='aktywnosc'",O],
+  ['../dziennik-aktywnosci.mjs',"        if(!ten&&zReki.has(w.dzien+w.rodzaj)){wynik.podobne++;zanotuj(trening,'aktywnosc-podobna');continue}\n","",O],
+  ['../dziennik-aktywnosci.mjs',"&&dawna&&tresc(ten)===tresc(dawna)&&","&&",O],
+  ['../dziennik-aktywnosci.mjs',"1,ten?ten.odbiorca:odbiorca,Date.now())\n        wynik","1,null,Date.now())\n        wynik",O],
+  ['../dziennik-aktywnosci.mjs',"stan='aktywnosc-podobna' AND json_extract(dane,'$.aktywnosc.klucz')=?\").run(k.org,k.konto,w.id)","stan='aktywnosc-podobna' AND 0=?\").run(k.org,k.konto,w.id)",O],
+  ['../convergence/dawne.mjs',"['dziennik','aktywnosc'].includes(stan)","stan==='dziennik'",O],
+  ['powrot.mjs',"AND (a.aktywna=0 OR json_array(","AND (1 OR json_array(",P],
+  ['rozliczenie.mjs',"'nie-bieg':!isRunType(l.training_type)&&!liczySie","'nie-bieg':!isRunType(l.training_type)",O],
+  ['rozliczenie.mjs',"          uzyteInne.add(klucz)\n","",O],
   // Zdjęcia: zatwierdzone, widoczne, własne i zwykły plik.
   ['obrazy.mjs',"w.zdjecie_status==='zatwierdzone'&&","",Q],
   ['obrazy.mjs',"w.ukryty_at==null&&","",Q],

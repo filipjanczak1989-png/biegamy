@@ -5,6 +5,7 @@ import {lokalnyNaChwile} from '../../supabase/functions/_shared/chwila-startu.mj
 import {definicje} from '../heritage/reguly.mjs'
 import {podpisUrzadzenia} from '../convergence/intervals.mjs'
 import {porownaj,rodzaj,wyrazne} from '../ten-sam-bieg.mjs'
+import {AKTYWNOSCI,zZegarka as nazwaWOne} from '../rodzaje.mjs'
 import {TABELE,WYCHODZACE} from './mapa-zrodla.mjs'
 import {blad} from './paczka.mjs'
 
@@ -17,10 +18,10 @@ import {blad} from './paczka.mjs'
 //   decyzja    potrzebna decyzja dyrektora albo osoby
 export const LOSY_REKORDU=Object.freeze({
   konto:['one','konto z tym samym logowaniem'],trener:['one','rola trenera'],zgoda:['one','udokumentowana zgoda na trenera'],bieg:['one','bieg do dziennika One'],
-  kalendarz:['one','bieg w kalendarzu One'],odznaka:['one','odznaka z dawną datą'],znajomi:['one','znajomość'],zaproszenie:['one','oczekujące zaproszenie'],obserwacja:['one','obserwowanie'],
+  aktywnosc:['one','rower, siła albo inny trening w dzienniku One'],  kalendarz:['one','bieg w kalendarzu One'],odznaka:['one','odznaka z dawną datą'],znajomi:['one','znajomość'],zaproszenie:['one','oczekujące zaproszenie'],obserwacja:['one','obserwowanie'],
   blokada:['one','blokada osoby'],wpis:['one','wpis społeczności'],komentarz:['one','komentarz'],brawo:['one','brawo za wpis'],pojedynek:['one','zakończony pojedynek'],
   zawody:['one','zawody z kalendarza'],akcja:['one','akcja charytatywna'],
-  'nie-bieg':['historia','trening bez biegania'],'bez-dystansu':['historia','bieg bez dystansu'],'bez-czasu':['historia','bieg bez czasu'],'czas-watpliwy':['historia','czas nie pasuje do dystansu'],
+  'nie-bieg':['historia','trening bez biegania i bez czasu albo o nieznanej nazwie'],'bez-dystansu':['historia','bieg bez dystansu'],'bez-czasu':['historia','bieg bez czasu'],'czas-watpliwy':['historia','czas nie pasuje do dystansu'],
   przyszlosc:['historia','data z przyszłości'],'ze-stravy':['historia','dane ze Stravy widzi tylko osoba'],plan:['historia','plan już zrealizowany albo bez miejsca w kalendarzu One'],
   cykl:['historia','plan z generatora'],szablon:['historia','szablon trenera'],'odznaka-dawna':['historia','odznaka spoza dzisiejszego katalogu'],zapis:['historia','zapis na zawody'],
   wynik:['historia','wynik z zawodów'],start:['historia','udział w biegu akcji'],wiadomosc:['historia','rozmowa'],'komentarz-treningu':['historia','komentarz pod treningiem'],
@@ -49,6 +50,10 @@ const napis=x=>typeof x==='string'&&x.trim()?x.trim():null
 // Puste pola nie trafiają do historii.
 const zwiezle=o=>Object.fromEntries(Object.entries(o).filter(([,v])=>v!==null&&v!==undefined&&v!==false&&v!==''))
 const grupuj=(lista,klucz)=>{const m=new Map();for(const x of lista){const k=klucz(x);if(!m.has(k))m.set(k,[]);m.get(k).push(x)}return m}
+
+// Treningi inne niż bieg mają w dzienniku One własne rodzaje. Nazwy, której dziennik nie zna, i odpoczynku nie zgadujemy: zostają w samej historii.
+const AKTYWNOSC=new Map([...['Siłownia','Joga','Zastępczy',...Object.keys(AKTYWNOSCI)].map(n=>[n.toLowerCase(),nazwaWOne(n)]),['wzmacniający','Trening siłowy']])
+const rodzajAktywnosci=typ=>AKTYWNOSC.get(String(typ??'').toLowerCase().trim())??null
 
 // Nazwa konta: to, co osoba wpisała, bez znaków sterujących. Adres e-mail, telefon albo link w polu nazwy nie przechodzi.
 export function nazwaKonta(pelna){
@@ -199,19 +204,22 @@ export function przeklad(paczka,{teraz=Date.parse(paczka.manifest.wykonano),godz
     const doDziennika=[]
     for(const x of lista){
       const {l,utc,dz,metry,czas,zTempa}=x,naKm=czas&&metry?czas*1000/metry:null
-      const wynik=wOne.has(l.id)?'juz-w-one':dubel.has(l.id)?'duplikat':zeStravy(l)?'ze-stravy':!isRunType(l.training_type)?'nie-bieg':!metry?'bez-dystansu':!czas?'bez-czasu':naKm<90||naKm>3600?'czas-watpliwy':
+      const inna=!isRunType(l.training_type)&&czas>0&&czas<=2*DOBA/1000&&utc!==null&&utc<=teraz?rodzajAktywnosci(l.training_type):null
+      const wynik=wOne.has(l.id)?'juz-w-one':dubel.has(l.id)?'duplikat':zeStravy(l)?'ze-stravy':!isRunType(l.training_type)?inna?'aktywnosc':'nie-bieg':!metry?'bez-dystansu':!czas?'bez-czasu':naKm<90||naKm>3600?'czas-watpliwy':
         utc===null||utc>teraz?'przyszlosc':pyta.has(l.id)?'pytanie':'bieg'
       if(wynik==='ze-stravy')uwagi.treningiZeStravy++
       zapisz('training_logs',l,wynik,ath)
       const urzadzenie=l.icu_zrodlo||l.icu_urzadzenie?podpisUrzadzenia({zrodlo:l.icu_zrodlo,urzadzenie:l.icu_urzadzenie})||null:null
       const zNumerem=l.external_source==='intervals'&&/^[a-z0-9_-]{1,48}$/.test(l.external_id??'')
       const bieg=['bieg','pytanie'].includes(wynik)?{dostawca:zNumerem?'intervals':'biegamy',id:zNumerem?l.external_id:l.id,utc,metry,czas,zrodlo:zZegarka(l)?'sprzet':'recznie',...(urzadzenie?{urzadzenie}:{}),...(zNumerem&&x.start==='dzien'?{start:'dzien'}:{})}:null
+      // Klucz mówi, że to ten sam trening, także gdy przyśle go później zegarek połączony z One.
+      const aktywnosc=wynik==='aktywnosc'?{klucz:zNumerem?l.external_id:'stara/'+l.id,rodzaj:inna,dzien:dz,czas,metry:AKTYWNOSCI[inna].metry&&metry>0&&metry<=1000000?metry:null}:null
       if(wynik==='bieg')doDziennika.push({...bieg,start:x.start,ruch:x.ruch,rodzaj:x.rodzaj,trening:l.id,dz})
       const reakcje={}
       for(const r of reakcjeZa.get(l.id)??[])reakcje[r.reaction_type]=(reakcje[r.reaction_type]??0)+1
       dopisz(ath,'trening',l.id,dz,{typ:napis(l.training_type),metry:metry||null,czas:czas||null,czasZTempa:zTempa,zapisanyCzas:czas?null:napis(l.duration),tempo:napis(l.pace),
-        wznios:liczba(l.elevation_gain),skad:skad(l),urzadzenie,utc,powod:wynik==='bieg'?null:wynik,duplikat:wynik==='duplikat'?dubel.get(l.id):null,
-        brawa:brawaZa.get(l.id)?.length??null,reakcje:Object.keys(reakcje).length?reakcje:null,bieg},{stan:wynik==='pytanie'?wynik:bieg?'czeka':'historia'})
+        wznios:liczba(l.elevation_gain),skad:skad(l),urzadzenie,utc,powod:['bieg','aktywnosc'].includes(wynik)?null:wynik,duplikat:wynik==='duplikat'?dubel.get(l.id):null,
+        brawa:brawaZa.get(l.id)?.length??null,reakcje:Object.keys(reakcje).length?reakcje:null,bieg,aktywnosc},{stan:wynik==='pytanie'?wynik:bieg?'czeka':aktywnosc?'aktywnosc-czeka':'historia'})
     }
     // Historia przechodzi co do kilometra taka, jaka była w starej aplikacji. O zapisy, które wyglądają na powtórzenie, pytamy osobę.
     doDziennika.sort((a,b)=>a.utc-b.utc)

@@ -168,7 +168,7 @@ test('przekład: każdy rekord ma dokładnie jeden los, a trudne przypadki trafi
   const wDzienniku=new Set(w.biegi.get(ath('bartek')).map(b=>b.trening))
   assert.ok(!A.paczka.dane.training_logs.some(l=>(l.duration==='5:00'||l.source==='strava')&&wDzienniku.has(l.id)))
   assert.equal(los('training_logs',l=>l.athlete_id===ath('bartek')&&Date.parse(l.logged_at)>TERAZ),'przyszlosc')
-  assert.equal(los('training_logs',l=>l.training_type==='Rower'),'nie-bieg')
+  assert.deepEqual(['Rower','Siłownia'].map(n=>los('training_logs',l=>l.training_type===n)),['aktywnosc','aktywnosc'])
   assert.equal(los('akcja_bieg_uczestnicy',u=>u.rodzaj==='dziecko'),'dziecko')
   assert.equal(los('akcja_bieg_uczestnicy',u=>u.wycofany_at),'odrzucone')
   assert.equal(los('follows',f=>f.follower_id===ath('grazyna')),'obserwacja')

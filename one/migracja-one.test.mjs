@@ -10,6 +10,7 @@ import {otworzOne,wczytaj} from './migracja/wczytaj.mjs'
 import {opis,rozlicz} from './migracja/rozliczenie.mjs'
 import {MIGRACJA_DOZWOLONA} from './migracja/decyzje.mjs'
 import {RODZAJE_DAWNYCH} from './convergence/dawne.mjs'
+import {dzienW} from './migracja/przeklad.mjs'
 import {zdanie} from './convergence/widok-historii.mjs'
 import {OSOBY,TAJNE,uid} from './migracja/stara-probna.mjs'
 import {DOBA,MIN,TERAZ,ath,scena} from './migracja/swiat-probny.mjs'
@@ -50,6 +51,7 @@ test('wczytanie: rozliczenie zgodne, drugi raz bez jednej zmiany w bazach',{skip
   assert.deepEqual([raport.osoby.nowe,raport.osoby.czekaNaDecyzje,raport.dziennik.osobne],[15,4,3])
   assert.deepEqual(r.liczby.ksiega,{rekordow:468,rozliczonych:453,usunieteKonta:10,doDecyzji:5},'rekordy, które czekają na decyzję, nie udają rozliczonych')
   assert.match(opis(r),/^ROZLICZENIE: ZGODNE/)
+  assert.deepEqual([r.liczby.treningi.inneWDzienniku,r.liczby.treningi.inneCzekaja,r.liczby.treningi.innePodobne],[2,0,0],'rower i siła są w dzienniku, a nie tylko w historii')
   const przed=zrzut(baza),drugi=await wczytajDo(baza)
   assert.ok(!JSON.stringify(przed).includes(TAJNE),'samopoczucie, notatki i odpowiedzi trenera na nie zostają w starej bazie')
   assert.deepEqual([drugi.osoby.nowe,drugi.historia.nowe,drugi.historia.zmienione,drugi.dziennik.zapisane,drugi.ksiega.nowych],[0,0,0,0,0])
@@ -71,6 +73,13 @@ test('rozliczenie wykrywa każde celowe uszkodzenie',{skip:pomin},()=>{
     ['zmieniona treść treningu','klub',`UPDATE dawne SET dane=${j('typ',"'Inny'")} WHERE rodzaj='trening' AND json_extract(dane,'$.typ')='Rower'`],
     ['notatka po treningu w One','klub',`UPDATE dawne SET dane=${j('komentarz',"'Łydka ciągnęła'")} WHERE rodzaj='trening' AND json_extract(dane,'$.typ')='Rower'`],
     ['notatka po treningu w One','klub',`UPDATE dawne SET dane=${j('trener',"'Następnym razem wolniej'")} WHERE rodzaj='trening' AND json_extract(dane,'$.typ')='Rower'`],
+    ['trening bez biegania zniknął z dziennika','klub',"DELETE FROM aktywnosci WHERE rodzaj='Rower'"],
+    ['trening bez biegania ma w dzienniku inne liczby','klub',"UPDATE aktywnosci SET czas=czas+60 WHERE rodzaj='Rower'"],
+    ['trening bez biegania ma w dzienniku inne liczby','klub',"UPDATE aktywnosci SET rodzaj='Spacer' WHERE rodzaj='Trening siłowy'"],
+    ['trening bez biegania w dzienniku bez źródła','klub',"INSERT INTO aktywnosci SELECT org,konto,'obcy',1,rodzaj,dzien,czas,metry,'stara/obcy',1,odbiorca,1 FROM aktywnosci WHERE rodzaj='Rower'"],
+    ['trening uznany za podobny bez podobnego wpisu','klub',"UPDATE dawne SET stan='aktywnosc-podobna' WHERE stan='aktywnosc'"],
+    ['trening czeka, choć osoba zdecydowała już o trenerze','klub',"UPDATE dawne SET stan='aktywnosc-czeka' WHERE stan='aktywnosc'"],
+    ['trening pominięty bez powodu','klub',`UPDATE dawne SET stan='historia',dane=${j('powod',"'nie-bieg'")} WHERE stan='aktywnosc'`],
     ['przesunięty start biegu','klub',`UPDATE dawne SET dane=${j('bieg.utc',"json_extract(dane,'$.bieg.utc')+3600000")} WHERE rodzaj='trening' AND stan='dziennik' AND konto='${ala}'`],
     ['trening pominięty bez powodu','klub',`UPDATE dawne SET stan='historia',dane=${j('powod',"'bez-czasu'")} WHERE rodzaj='trening' AND stan='czeka' AND konto='${bartek}'`],
     ['trening uznany za duplikat bez pary','klub',`UPDATE dawne SET dane=${j('duplikat',`'${uid(1)}'`)} WHERE json_extract(dane,'$.powod')='duplikat'`],
@@ -220,6 +229,53 @@ test('poprawka w starej aplikacji zmienia dziennik, ale nie wtedy, gdy ten bieg 
   }
 })
 
+test('rower i siła ze starej aplikacji: wchodzą raz, poprawka przechodzi, zmiana z One zostaje, a taki sam trening wpisany w One jest pytaniem',{skip:pomin},async()=>{
+  const k=s.kopia(baza),ala=konto(k,'ala'),bartek=konto(k,'bartek'),trener=konto(k,'trener'),B=structuredClone(A.paczka),logi=B.dane.training_logs
+  const rower=logi.find(l=>l.training_type==='Rower'),sila=logi.find(l=>l.training_type==='Siłownia'),dzien=l=>dzienW(Date.parse(l.logged_at)),nr=n=>String(n).repeat(32)
+  const nowy=(n,kto,typ,dni,o={})=>{const l={...sila,id:uid(900000+n),athlete_id:ath(kto),training_type:typ,logged_at:new Date(TERAZ-dni*DOBA).toISOString(),source:'manual',external_source:'app',external_id:null,external_type:null,...o};logi.push(l);return l}
+  const moje=async(kto=ala)=>{const o=otworzOne(k,{zegar});try{return await sesja(o,kto,async id=>({propozycje:o.uslugi.rozmowy.treningi(o.p,id,{}).propozycje,
+    wpisy:o.uslugi.aktywnosci.lista('biegamy',kto).filter(w=>w.aktywna).map(w=>o.uslugi.rozmowy.treningi(o.p,id,{dostawca:'aktywnosc',id:w.id}).wpisy[0])}))}finally{o.zamknij()}}
+  const zmien=async(fn,kto=ala)=>{const o=otworzOne(k,{zegar});try{return await sesja(o,kto,async id=>fn(o,id))}finally{o.zamknij()}}
+  assert.deepEqual(sql(k,'klub','SELECT rodzaj,dzien,czas,metry,zegarek FROM aktywnosci WHERE konto=? ORDER BY rodzaj',ala).map(w=>({...w})),[
+    {rodzaj:'Rower',dzien:dzien(rower),czas:5400,metry:31500,zegarek:rower.external_id},{rodzaj:'Trening siłowy',dzien:dzien(sila),czas:2700,metry:null,zegarek:sila.external_id}])
+  // Zegarek połączony w One zna te same numery, więc nie proponuje ich drugi raz.
+  sql(k,'klub','CREATE TABLE IF NOT EXISTS intervals_aktywnosci(org TEXT,konto TEXT,id TEXT,stan TEXT,podpis TEXT,dzien TEXT,dane TEXT,kolizje TEXT,brak INTEGER)')
+  sql(k,'klub','INSERT INTO intervals_aktywnosci VALUES(?,?,?,?,?,?,?,?,?)','biegamy',ala,rower.external_id,'inna','',dzien(rower),JSON.stringify({nazwa:'Rower',utc:Date.parse(rower.logged_at),czas:5400,ruch:5400,metry:31500,zrodlo:'GARMIN_CONNECT'}),null,null)
+  assert.deepEqual((await moje()).propozycje,[])
+  // Ala poprawia siłę w One i dopisuje basen. W starej aplikacji zmieniły się obie dawne pozycje i doszły trzy nowe.
+  await zmien((o,id)=>{
+    const w=o.uslugi.aktywnosci.lista('biegamy',ala).find(w=>w.rodzaj==='Trening siłowy')
+    o.uslugi.aktywnosci.zapiszAktywnosc(o.p,id,{id:w.id,wersja:w.rewizja,rodzaj:w.rodzaj,dzien:w.dzien,minuty:50,metry:null})
+    o.uslugi.aktywnosci.zapiszAktywnosc(o.p,id,{id:nr(1),wersja:0,rodzaj:'Pływanie',dzien:dzienW(TERAZ-3*DOBA),minuty:30,metry:1000})
+  })
+  Object.assign(rower,{distance_km:33,duration:'1:35:00'});sila.duration='1:00:00'
+  const basen=nowy(1,'ala','Pływanie',3,{duration:'31:00',distance_km:1}),joga=nowy(2,'ala','Joga',4,{duration:'40:00'})
+  nowy(3,'ala','Odpoczynek',5,{duration:'10:00'});nowy(4,'bartek','Rower',6,{duration:'50:00',distance_km:20})
+  const w=await wczytajDo(k,B),t=await moje()
+  assert.deepEqual([w.dziennik.aktywnosci,w.dziennik.podobneAktywnosci],[2,1])
+  assert.deepEqual(t.wpisy.map(w=>[w.rodzaj,w.czas,w.metry]).sort(),[['Joga i mobilność',2400,null],['Pływanie',1800,1000],['Rower',5700,33000],['Trening siłowy',3000,null]],'poprawka roweru przeszła, siła poprawiona w One została')
+  assert.deepEqual(t.propozycje.map(p=>[p.rodzaj,p.czas,p.podobna,p.dawna]),[['Pływanie',1860,true,true]])
+  assert.deepEqual([t.wpisy.find(w=>w.rodzaj==='Rower').zegarek,t.wpisy.find(w=>w.rodzaj==='Joga i mobilność').dawny],[true,true],'widać, skąd jest wpis')
+  let r=rozlicz({paczka:B,katalog:k})
+  assert.ok(r.ok,opis(r))
+  assert.deepEqual([r.liczby.treningi.inneWDzienniku,r.liczby.treningi.inneCzekaja,r.liczby.treningi.innePodobne],[3,1,1],'rower Bartka czeka na jego decyzję o trenerze')
+  await zmien((o,id)=>o.uslugi.aktywnosci.przyjmijZZegarka(o.p,id,{id:nr(2),zegarek:t.propozycje[0].id}))
+  assert.equal((await moje()).wpisy.filter(w=>w.rodzaj==='Pływanie').length,2,'osoba uznała, że to dwa treningi')
+  const przed=zrzut(k),drugi=await wczytajDo(k,B)
+  assert.deepEqual([drugi.dziennik.aktywnosci,drugi.historia.zmienione],[0,0])
+  assert.deepEqual(zrzut(k),przed)
+  r=rozlicz({paczka:B,katalog:k})
+  assert.ok(r.ok&&r.liczby.treningi.innePodobne===0,opis(r))
+  // Bartek decyduje o trenerze. Dopiero wtedy jego rower wchodzi do dziennika, a trener widzi go tylko po zgodzie.
+  await zmien(async(o,id)=>o.historia.polecenie(id,o.p.kontekst(id).rewizja,{typ:'decyzja',trener:true}),bartek)
+  const o=otworzOne(k,{zegar})
+  try{await sesja(o,trener,async id=>{
+    assert.deepEqual(o.uslugi.rozmowy.treningi(o.p,id,{cel:bartek}).wpisy.filter(w=>w.grupa==='rower').map(w=>[w.czas,w.metry]),[[3000,20000]])
+    assert.equal(o.uslugi.aktywnosci.lista('biegamy',ala).every(w=>w.odbiorca!==null),true)
+  },'trener')}finally{o.zamknij()}
+  assert.ok([basen,joga].every(l=>logi.includes(l)))
+})
+
 test('decyzja zawodnika: jedno pytanie, potem cała historia w dzienniku, a trener widzi ją tylko po zgodzie',{skip:pomin},async()=>{
   for(const zgoda of [true,false]){
     const k=s.kopia(baza),o=otworzOne(k,{zegar}),bartek=konto(k,'bartek'),trener=konto(k,'trener')
@@ -270,7 +326,8 @@ test('historia osoby: strony, porty zawodów i akcji, cisza w skrzynce i nic cud
       assert.equal(wszystkie.length,stan.liczby.trening)
       assert.equal(new Set(wszystkie.map(w=>w.id)).size,wszystkie.length)
       assert.deepEqual(wszystkie.map(w=>w.dzien),wszystkie.map(w=>w.dzien).toSorted().reverse())
-      assert.ok(wszystkie.every(w=>!('bieg' in w)&&!('inny' in w)))
+      assert.ok(wszystkie.every(w=>!('bieg' in w)&&!('aktywnosc' in w)&&!('inny' in w)))
+      assert.deepEqual(wszystkie.filter(w=>['Rower','Siłownia'].includes(w.typ)).map(w=>w.wDzienniku),[true,true])
       const rozmowa=(await q({typ:'lista',rodzaj:'wiadomosc'})).lista
       assert.deepEqual(rozmowa.map(w=>[w.od,w.tresc]),[['ja','Dobrze, dzięki!'],['trener','Jutro odpocznij.']])
       for(const zle of [{typ:'lista',rodzaj:'obcy'},{typ:'lista',rodzaj:'trening',od:-1},{typ:'lista',rodzaj:'trening',konto:'x'},{typ:'usun'},{}])await assert.rejects(async()=>q(zle),kod(400))

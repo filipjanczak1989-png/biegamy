@@ -125,6 +125,10 @@ function tylkoWOne(czytaj,org,osoba){
   const wiersze=(t,sql)=>czytaj('klub',"SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",t).length?czytaj('klub',sql,org).filter(r=>osoba.has(r.konto)).length:0
   const ostatnia=t=>`FROM ${t} AS a WHERE org=? AND wersja=(SELECT max(wersja) FROM ${t} WHERE org=a.org AND konto=a.konto`
   return {aktywnosciInneNizBieg:wiersze('aktywnosci','SELECT konto '+ostatnia('aktywnosci')+' AND id=a.id) AND aktywna=1 AND zegarek IS NULL'),
+    // Rower albo siła, które stara baza ma, a osoba poprawiła je albo wycofała dopiero w One.
+    zmienioneAktywnosci:wiersze('aktywnosci',`SELECT a.konto FROM dawne AS d JOIN aktywnosci AS a ON a.org=d.org AND a.konto=d.konto AND a.zegarek=json_extract(d.dane,'$.aktywnosc.klucz')
+      WHERE d.org=? AND d.rodzaj='trening' AND d.stan='aktywnosc' AND a.wersja=(SELECT max(wersja) FROM aktywnosci WHERE org=a.org AND konto=a.konto AND id=a.id)
+      AND (a.aktywna=0 OR json_array(a.rodzaj,a.dzien,a.czas,a.metry)<>json_array(json_extract(d.dane,'$.aktywnosc.rodzaj'),json_extract(d.dane,'$.aktywnosc.dzien'),json_extract(d.dane,'$.aktywnosc.czas'),json_extract(d.dane,'$.aktywnosc.metry')))`),
     decyzjeOWykonaniuPlanu:wiersze('wykonania_planu',"SELECT konto FROM wykonania_planu WHERE org=? AND stan<>'cofnij'"),
     odczuciaPodTreningami:wiersze('odczucia_treningu','SELECT konto '+ostatnia('odczucia_treningu')+" AND dostawca=a.dostawca AND wpis=a.wpis) AND (feel<>'' OR comment<>'')"),
     odpowiedziPodTreningami:wiersze('odpowiedzi_treningu','SELECT konto FROM odpowiedzi_treningu WHERE org=?'),
