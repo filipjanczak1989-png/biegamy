@@ -136,8 +136,19 @@ export function planZawodnika(db,{terminy,rozmowy}){
     return {od,do:koniec,dzis:dzis(),...czesc(od,koniec),tygodnie,pozaPlanem:w.pozaPlanem.filter(x=>x.dzien>=od&&x.dzien<=koniec).length,
       bezRodzaju:z.wpisy.filter(x=>x.grupa==='bieg'&&!x.rodzaj&&x.dzien>=od&&x.dzien<=koniec).length,...(z.trener?{podopieczny:p.nazwaPodopiecznego(s,z.konto)}:{})}
   }
+  // Historia, raport okresu i „Plan i wykonanie” mówią to samo o każdym biegu z planu trenera. Wiersze przychodzą z planu, wynik z projekcji.
+  // Jednostka na czas nie ma wyniku w kilometrach, więc jej wykonanie stoi osobno i nie wchodzi do porównania dystansów.
+  function realizacja(p,s,cel,wiersze){
+    const jednostki=new Map(strona(p,s,cel).wynik.jednostki.map(j=>[j.id,j]))
+    return wiersze.map(({wykonanie:_,...r})=>{
+      const j=jednostki.get(r.id),w=j?.wykonanie,skad=w&&{dostawca:w.dostawca,id:w.id,...(w.dzien!==r.data?{dzien:w.dzien}:{})}
+      return {...r,...(j?.stan==='niewykonany'?{niewykonany:true}:{}),
+        wykonanie:w&&!r.sekundy?{metry:w.metry,roznica:w.metry-r.plan,procent:w.procent.metry,...skad}:null,
+        ...(w&&r.sekundy?{naCzas:{sekundy:w.sekundy,procent:w.procent.sekundy,metry:w.metry,...skad}}:{})}
+    })
+  }
   // Dla reguł odznak: rodzaj biegu podany przez zawodnika albo wynikający z planu. Wpis bez rodzaju nie ma tu pozycji.
   const rodzajeBiegow=(p,s)=>new Map(strona(p,s).wpisy.filter(w=>w.grupa==='bieg'&&w.rodzaj).map(w=>[JSON.stringify([w.dostawca,w.id]),w.rodzaj]))
-  return {projekcja,licz,strona,tydzienPlanu,wykonanieTreningu,przesunTrening,raportTreningow,rodzajeBiegow,zestaw,
+  return {projekcja,licz,strona,realizacja,tydzienPlanu,wykonanieTreningu,przesunTrening,raportTreningow,rodzajeBiegow,zestaw,
     wlasnyTrening:(...a)=>terminy.zapiszWlasny(...a),decyzjaWlasna:(...a)=>terminy.decyzjaWlasna(...a)}
 }

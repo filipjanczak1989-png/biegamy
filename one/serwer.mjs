@@ -327,7 +327,10 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
             const wybory=uslugi.importy.wybory(p,sesja,stan)
             if(wybory.length)wynik.wybory=wybory
           }
-          if(!kalendarz)wynik.realizacja=realizacjaBiegow(stan,wynik.importy)
+          if(!kalendarz){
+            const wiersze=realizacjaBiegow(stan,wynik.importy)
+            wynik.realizacja=wiersze&&tozsamosc?uslugi.plan.realizacja(p,sesja,q.cel,wiersze):wiersze
+          }
           if(uslugi.terminy.ostatniaWersja(p,sesja,q.cel)!==stan?.wersja)return res.writeHead(409).end('{}')
           // Próba kontraktu w Convergence, do przyjęcia przez właściciela One: plan otrzymany od poprzednich trenerów widzi tylko zawodnik.
           // Bieg z zatwierdzonym FIT jest historią wykonania, więc stoi osobno.

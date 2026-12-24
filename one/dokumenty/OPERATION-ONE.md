@@ -16,7 +16,9 @@ Dokument dla agentów pracujących równolegle. Opisuje, co z czym się łączy 
 
 1. wybór z importu FIT i bramki powiązań (`kalendarzBiegow`, `plan-importu.mjs`), łącznie z „bez planu”,
 2. decyzja zawodnika do tej wersji jednostki (`wykonania_planu`),
-3. automat: jedna jednostka i jeden pasujący wpis tego dnia. Bieg z zadanym dystansem musi mieć od połowy do dwukrotności tego dystansu.
+3. automat: jedna jednostka i jeden pasujący wpis tego dnia. Bieg z zadanym dystansem musi mieć od połowy do dwukrotności tego dystansu. O planie trenera na kilometry rozstrzyga bramka importów i automat jej nie poprawia: wybór jednego z dwóch biegów nie dopasowuje po cichu drugiego, a plik dodany bez planu zostaje bez planu.
+
+Ten sam wynik pokazują „Plan i wykonanie”, Historia i raport okresu, zawodnikowi i trenerowi (`realizacja` w `plan-zawodnika.mjs`). Nowy ekran bierze wykonanie stąd, a nie liczy go sam. Pilnuje tego `wspolne-one.test.mjs`.
 
 Stan „brak danych” oznacza brak powiązanego zapisu. Nie zamieniamy go na „niewykonany”, bo to może powiedzieć tylko zawodnik.
 

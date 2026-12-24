@@ -6,6 +6,7 @@ import {dokumenty} from './convergence/dokumenty.mjs'
 import {SYSTEM} from './genesis/genesis.mjs'
 import {okrazenia,plik} from './convergence/fit-probny.mjs'
 import {swiat,utc} from './convergence/swiat-fit.mjs'
+import {raport} from './okres.mjs'
 
 // Wspólne złożenie One: zachowanie na styku dostaw, którego żadna z nich sama nie sprawdza.
 const DZIS='2026-12-23',nr=n=>String(n).repeat(32).slice(0,32)
@@ -111,6 +112,51 @@ test('dwa zadane biegi, wybór zawodnika, rozmowa pod biegiem, wycofanie i zmian
   assert.notEqual(await x.st('treningi',{cel:'ania'},await x.wejdz('piotr','trener')),200,'poprzedni trener')
   assert.deepEqual((await ok('treningi',{cel:'ania'},await x.wejdz('tola','trener'))).wpisy,[],'nowa trenerka nie dostaje treningów ani rozmowy z poprzedniej współpracy')
   assert.deepEqual([(await wpis(ania)).ocena.comment,(await wpis(ania)).odpowiedzi.map(o=>o.tekst)],['Równo',['Za tydzień dłuższe odcinki']],'zawodniczka zachowuje całą rozmowę')
+})
+
+test('Historia, raport okresu i „Plan i wykonanie” mówią to samo o każdym biegu z planu, zawodnikowi i trenerowi',async t=>{
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{ok}=x.s,PON='2026-12-21',WT='2026-12-22',SR='2026-12-23'
+  const ania=await x.wejdz('ania'),piotr=await x.wejdz('piotr','trener')
+  const plan=[[PON,'Długi bieg',{metry:10000}],[WT,'Spokojny bieg',{metry:5000}],[WT,'Interwały',{metry:6000}],[SR,'Bieg ciągły',{metry:8000}],['2026-12-16','Spokojny bieg',{metry:null,odcinki:[{rodzaj:'Bieg',sekundy:2700,powtorzenia:1,przerwa:0,tempo:null}]}],['2026-12-17','Spokojny bieg',{metry:7000}]]
+  for(const [wersja,[data,typ,o]] of plan.entries())await ok('zlecBieg',{cel:'ania',id:null,wersja,data,typ,...o},piotr)
+  const wersja=async()=>(await ok('porownaj',{},ania)).wersja
+  const reczny=async(d,metry,czas,wiecej={})=>{const {id}=await ok('zapiszReczny',{utc:utc(d+':00Z'),metry,czas,wersja:await wersja(),potwierdzam:true,...wiecej},ania);return id}
+  const gpx=async(d,metry,czas)=>(await ok('zapiszGpx',{lapy:[[utc(d+':00Z')/1000-Date.UTC(1989,11,31)/1000,czas*1000,null,metry*100,null,null,null,null,null]],potwierdzam:true,wersja:await wersja()},ania)).id
+  // Oba ekrany, obie osoby. Zwraca wspólną odpowiedź: numer jednostki, stan i bieg, który ją wykonał.
+  const prawda=async()=>{
+    const wynik=[]
+    for(const [kto,cel] of [[ania,{}],[piotr,{cel:'ania'}]]){
+      const h=await ok('historiaSerii',cel,kto),tygodnie=[]
+      for(const od of [PON,'2026-12-14'])tygodnie.push(...(await ok('tydzienPlanu',{...cel,od},kto)).jednostki)
+      const zPlanu=tygodnie.filter(j=>j.autor==='trener').sort((a,b)=>a.id-b.id).map(j=>[j.id,j.stan==='niewykonany',j.wykonanie?.id??null,j.wykonanie?.metry??null])
+      const zHistorii=[...h.realizacja].sort((a,b)=>a.id-b.id).map(r=>{const w=r.wykonanie??r.naCzas;return [r.id,!!r.niewykonany,w?.id??null,w?.metry??null]})
+      assert.deepEqual(zHistorii,zPlanu,cel.cel?'trener':'zawodnik')
+      wynik.push(zPlanu)
+    }
+    assert.deepEqual(wynik[0],wynik[1],'zawodnik i trener')
+    return wynik[0].map(w=>w[1]?'nie':w[2])
+  }
+  const srodowy=await reczny(SR+'T06:00',8050,2400),dlugi=await reczny(WT+'T05:00',10100,3400),krotki=await reczny(WT+'T15:00',5100,1700)
+  assert.deepEqual(await prawda(),[null,null,null,srodowy,null,null])
+  // Wybór jednego z dwóch wtorkowych biegów nie dopasowuje po cichu drugiego.
+  const {wybory}=await ok('historiaSerii',{},ania),w=wybory.find(o=>o.id===krotki)
+  await ok('koryguj',{operacja:'przypisz',dostawca:'reczny',id:krotki,wersja:w.wersja,plan:2,stan:w.stan},ania)
+  assert.deepEqual(await prawda(),[null,krotki,null,srodowy,null,null])
+  // Wtorkowe 10 km było poniedziałkowym długim biegiem. Wybór dnia sięga dalej niż bramka importów.
+  const jednostka=async id=>(await ok('tydzienPlanu',{},ania)).jednostki.find(j=>j.id===id)
+  const zdecyduj=async(id,o)=>{const j=await jednostka(id);await ok('wykonanieTreningu',{id,wersja:j.wersja,nr:j.decyzja,dostawca:null,wpis:null,...o},ania)}
+  await zdecyduj(1,{stan:'wykonany',dostawca:'reczny',wpis:dlugi})
+  assert.deepEqual(await prawda(),[dlugi,krotki,null,srodowy,null,null])
+  await zdecyduj(4,{stan:'niewykonany'})
+  assert.deepEqual(await prawda(),[dlugi,krotki,null,'nie',null,null])
+  // Jednostka na czas: wynik w minutach, bez udawania dystansu. Plik dodany bez planu zostaje bez planu.
+  const naCzas=await reczny('2026-12-16T06:00',7600,2640)
+  await gpx('2026-12-17T06:00',7000,2300)
+  assert.deepEqual(await prawda(),[dlugi,krotki,null,'nie',naCzas,null])
+  const h=await ok('historiaSerii',{},ania),czasowa=h.realizacja.find(r=>r.id===5)
+  assert.deepEqual([czasowa.wykonanie,czasowa.naCzas.sekundy,czasowa.naCzas.procent],[null,2640,97.8])
+  const r=raport(h.realizacja,PON,'miesiac')
+  assert.deepEqual([r.liczba,r.powiazane,r.powiazanyPlanMetry,r.wykonanoMetry],[6,3,15000,15200],'raport okresu liczy to samo, a biegu na czas nie dodaje do kilometrów')
 })
 
 // Lekcja ze starej aplikacji: dane potrafią wyjść do nowego dostawcy razem z nową funkcją, zanim ktokolwiek zapyta o zgodę.

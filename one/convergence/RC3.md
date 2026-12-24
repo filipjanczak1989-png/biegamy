@@ -19,6 +19,7 @@ Gałąź `codex/biegamy-rc3-zlozenie`: **jedno wspólne złożenie One**. **RC3 
 | Mutacje: limit czasu nie jest wykryciem | codex/rc3-mutacje-asercje | `d791b6ed` | w całym RC3 |
 | Feature Parity II: rozmowa pod treningiem, jeden plan, inne aktywności | claude/sweet-hamilton-fh9lie | `6ca7f980` | w całym RC3 |
 | Wspólna nawigacja Signature i World 2.0 | codex/world-2 | `c00d8326`, zawiera `bb0d0302` | w całym RC3 |
+| Operation One, etap 1: pełny dziennik, własny plan zawodnika, wykonanie wszystkich treningów | claude/sweet-hamilton-fh9lie | `d0ca79d0` | w całym RC3 |
 
 Co świadomie zostaje poza złożeniem:
 
@@ -61,7 +62,13 @@ W złożeniu Feature Parity II z wyborem biegu konfliktów nie było. World 2.0 
 | `styl.css`, `tydzien.css`, `centrum.css` | style obu stron. Pola ręcznego wpisu mieszczą się w telefonie 390 px |
 | `wersje.json` | sumy plików World policzone od nowa, doszedł `world/portret.mjs` |
 
-Na styku wyszły dwie rzeczy, których żadna dostawa sama nie widziała. Odpowiedź trenera znikała zawodnikowi razem z wycofanym treningiem, a raport powrotu do starej aplikacji nie mówił o aktywnościach, rodzajach biegów i rozmowach zapisanych tylko w One. Obie są poprawione (`wspolne-one.test.mjs`, `migracja-powrot.test.mjs`).
+Na styku wyszły trzy rzeczy, których żadna dostawa sama nie widziała. Wszystkie są poprawione, a testy są w `wspolne-one.test.mjs` i `migracja-powrot.test.mjs`:
+
+| Co było źle | Skutek dla ludzi |
+|---|---|
+| „Plan i wykonanie” i Historia liczyły wykonanie osobno | ten sam bieg był na jednym ekranie wykonany, a na drugim bez wyniku, także u trenera |
+| odpowiedź trenera znikała zawodnikowi razem z wycofanym treningiem | słowa trenera przepadały po uznaniu biegu za powtórzenie |
+| raport powrotu do starej aplikacji milczał o tym, co zna tylko One | dyrektor nie wiedziałby, że aktywności, decyzje i rozmowy zostają w One |
 
 Sprawdzone maszynowo linia po linii, dla `1d0ff4d3`: **żadna linia usunięta przez którykolwiek zespół nie wróciła.** Linie, które zespół dodał, a których w RC3 nie ma w tej samej postaci, mają następcę: późniejszą wersję tej samej linii albo nowe miejsce w kodzie.
 

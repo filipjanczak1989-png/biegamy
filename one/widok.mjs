@@ -773,11 +773,14 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         el(r,'span','Bieg nr '+b.id+' · wersja '+b.wersja)
         const pomiar=pomiaryWersji.get(b.wersja)
         if(pomiar)przycisk(r,'Sprawdź odcinki nr '+b.id,pomiar)
+        const dnia=x=>x.dzien?' · bieg z dnia '+x.dzien:''
         if(!w){
-          el(r,'span',b.sekundy?'Plan zawiera czas. Sam dystans nie potwierdza wykonania.':'Brak powiązanego wyniku')
+          const c=b.naCzas
+          if(c)el(r,'strong','Wykonano '+Math.round(c.sekundy/60)+' min · '+c.procent.toLocaleString('pl-PL')+'% czasu'+dnia(c))
+          else el(r,'span',b.niewykonany?'Oznaczony przez zawodnika jako niewykonany.':b.sekundy?'Plan zawiera czas. Sam dystans nie potwierdza wykonania.':'Brak powiązanego wyniku')
           continue
         }
-        el(r,'strong','Wykonano '+km(w.metry)+' · '+w.procent.toLocaleString('pl-PL')+'%')
+        el(r,'strong','Wykonano '+km(w.metry)+' · '+w.procent.toLocaleString('pl-PL')+'%'+dnia(w))
         el(r,'span',w.roznica===0?'Zgodnie z dystansem':km(Math.abs(w.roznica))+(w.roznica>0?' ponad plan':' poniżej planu'))
         el(r,'span',w.dostawca==='reczny'?'Wpis ręczny':(beta?'Z dziennika · ':'Import próbny · ')+w.dostawca)
       }
@@ -817,7 +820,10 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
             return plan===null?'Bieg pozostał w dzienniku bez przypisania.':'Przypisano bieg do jednostki nr '+plan+'.'
           })
         }
+        const wskazany=h.realizacja?.find(r=>[r.wykonanie,r.naCzas].some(x=>x?.id===w.id&&x.dostawca===w.dostawca))
         const opis=w.decyzja==='wybrano'?'Wybór zawodnika: bieg nr '+w.domkniecie.slice(5)+'.':
+          beta&&wskazany&&'bieg-'+wskazany.id!==w.planned_training_id?'Wykonuje bieg nr '+wskazany.id+' z dnia '+wskazany.data+'.':
+          beta&&w.planned_training_id&&!wskazany?'Ten bieg nie zalicza planu. Tak zdecydował zawodnik.':
           w.decyzja==='bez planu'?'Bez przypisania.':
           w.decyzja==='nieaktualne'?'Poprzednie przypisanie jest nieaktualne.':
           w.planned_training_id?'Dystans pozwala powiązać bieg z planem.':
