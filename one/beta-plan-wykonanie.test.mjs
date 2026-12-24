@@ -166,3 +166,17 @@ test('rodzaj biegu: słowo zawodnika, potem plan, a brak wiedzy zostaje brakiem.
   x.g.cofnijZgody('ania',{org:'bm',odbiorca:'piotr',zakresy:['plan']})
   assert.deepEqual((await rodzaje(await x.wejdz('piotr','trener'),{cel:'ania'})).slice(1),[['Tempo','zawodnik'],[null,null]])
 })
+
+test('kto jest własnym trenerem, ma jeden plan, a nie dwa',async t=>{
+  const x=await swiat(t,BETA),{ok}=x.s
+  x.g.nadajRole('ewa',{org:'bm',konto:'ania',rola:'trener'})
+  x.g.rozlaczZTrenerem('ewa',{org:'bm',zawodnik:'ania',trener:'piotr',powod:'zmiana'})
+  x.g.polaczZTrenerem('ewa',{org:'bm',zawodnik:'ania',trener:'ania'})
+  x.g.udzielZgody('ania',{org:'bm',odbiorca:'ania',zakresy:['plan','treningi'],tekst:'proba-zgody'})
+  await ok('zlecBieg',{cel:'ania',id:null,data:SR,typ:'Rower',metry:null,minuty:30,wersja:0},await x.wejdz('ania','trener'))
+  const ania=await x.wejdz('ania')
+  assert.equal((await ok('dzien',{},ania)).tydzien.biegowy[2].length,1)
+  const w=await ok('tydzienPlanu',{},ania)
+  assert.deepEqual([w.sam,w.jednostki.length],[true,1])
+  assert.equal(await x.st('wlasnyTrening',wlasny(),ania),403)
+})

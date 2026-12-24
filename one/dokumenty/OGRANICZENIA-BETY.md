@@ -9,7 +9,7 @@ BiegaMy One nie zastępuje jeszcze BiegaMy.run. Stara aplikacja działa obok i n
 - **Forma i obciążenie.** One ich nie liczy. Dziennik nie jest jeszcze pełny, więc taki wykres wprowadzałby w błąd.
 - **Sen, tętno spoczynkowe, zmienność rytmu serca i zgłaszanie bólu.** One ich nie zbiera i nie ostrzega o nich trenera. Gdy coś boli, powiedz o tym trenerowi.
 - **Plan na zegarek.** One nie wysyła treningów do zegarka.
-- **Plan z generatora.** Generator pokazuje plan na ekranie, ale nie zapisuje go w kalendarzu.
+- **Własny plan z generatora.** Zawodnikowi generator pokazuje plan tylko na ekranie. Trener może ułożyć generatorem szkic, poprawić go i zatwierdzić.
 - **Biegi z plików GPX i FIT.** Przycisk zapisu do dziennika pojawia się tylko tam, gdzie zapis jest włączony. Plik FIT możesz porównać z planem.
 - **Rekordy i przewidywane czasy.** Dawne rekordy są w historii. Nowe się nie dopisują.
 - **Zawody i zapisy na biegi.** Są tylko do odczytu.
@@ -29,6 +29,7 @@ Czesław Next i World to pokazy na przykładowych danych. Nie znają Twoich tren
 - Odznaki są za bieganie. Rower, siła i pozostałe treningi ich nie dają. Przyznanej odznaki One nie zabiera, gdy zmienisz rodzaj biegu.
 - One łączy trening z planem sam tylko wtedy, gdy tego dnia pasuje do siebie dokładnie jeden plan i jeden wpis. W pozostałych przypadkach wskazujesz go w „Plan i wykonanie”. „Brak danych” nie znaczy, że trening przepadł.
 - Trening od trenera możesz przesunąć o najwyżej 31 dni. Trener zobaczy, że to Ty go przesunąłeś lub przesunęłaś i z którego dnia.
+- Trener może prowadzić o Tobie notatki. Nie widzisz ich na ekranie, ale dostaniesz je w kopii swoich danych.
 - Własne treningi w planie widzi trener, któremu dajesz zgodę na plan. Nowy trener nie zobaczy tych, które zapisałeś lub zapisałaś wcześniej.
 - Trening inny niż bieg, który przysłał zegarek, trafia do dziennika dopiero po Twojej decyzji.
 - Dawne odczucia, notatki, tętno i posiłki zostają w BiegaMy.run.

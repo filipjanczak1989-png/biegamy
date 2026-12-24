@@ -1,7 +1,7 @@
 import {kalendarzBiegow,RODZAJE_BIEGU} from './terminy.mjs'
 import {powiazania} from './plan-importu.mjs'
 import {wykonanie,para,moze} from './wykonanie.mjs'
-import {GRUPY} from './rodzaje.mjs'
+import {GRUPY,grupaPlanu} from './rodzaje.mjs'
 
 // Tydzień z planem trenera i własnym planem zawodnika obok wykonania, decyzje zawodnika o wykonaniu oraz raport wszystkich aktywności.
 // Plan trzyma terminy.mjs, treningi dziennik i bramka importów. Tutaj dochodzi wyłącznie słowo zawodnika: to zrobiłem, tego nie.
@@ -69,7 +69,7 @@ export function planZawodnika(db,{terminy,rozmowy}){
         ...(z.trener?{kandydaci:undefined}:{decyzja:nr.get(j.id)?.nr??0,reczna:!!nr.get(j.id)&&nr.get(j.id).stan!=='cofnij'&&nr.get(j.id).wersja===j.wersja,
           kandydaci:j.kandydaci?.map(k=>skrot(dziennik.get(k)))})}
     }).sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:a.id-b.id)
-    return {od,do:koniec,dzis:dzis(),trener:!!z.relacja,typy:RODZAJE_BIEGU,wersje:{trener:z.trenera?.wersja??0,wlasny:z.wlasne.wersja},jednostki,
+    return {od,do:koniec,dzis:dzis(),trener:!!z.relacja,sam:z.relacja===z.konto,typy:RODZAJE_BIEGU,wersje:{trener:z.trenera?.wersja??0,wlasny:z.wlasne.wersja},jednostki,
       pozaPlanem:w.pozaPlanem.filter(x=>wTygodniu(x.dzien)).sort((a,b)=>a.utc-b.utc).map(skrot),
       ...(z.trener?{podopieczny:p.nazwaPodopiecznego(s,z.konto)}:{odwolane:z.wlasne.odwolane.filter(j=>wTygodniu(j.data)),
         dawne:terminy.dawne(p,s).filter(j=>wTygodniu(j.data)).map(({data,typ,metry,minuty,wykonano})=>({data,typ,metry,minuty,wykonano}))})}
@@ -113,7 +113,9 @@ export function planZawodnika(db,{terminy,rozmowy}){
       const w=wpisy.filter(x=>x.grupa===g),rodzaje=new Map()
       for(const x of w){const n=x.rodzaj??null;rodzaje.set(n,[...(rodzaje.get(n)??[]),x])}
       const licz=l=>({ile:l.length,czas:suma(l,x=>x.czas),metry:suma(l,x=>x.metry),bezDystansu:l.filter(x=>x.metry==null).length})
-      return [g,{...licz(w),rodzaje:[...rodzaje].map(([rodzaj,l])=>({rodzaj,...licz(l)})).sort((a,b)=>b.czas-a.czas)}]
+      const p=jednostki.filter(x=>x.stan!=='odpoczynek'&&grupaPlanu(x.typ)===g)
+      const plan=l=>({jednostek:l.length,metry:suma(l,x=>x.cel.metry),sekundy:suma(l,x=>x.cel.sekundy)})
+      return [g,{...licz(w),plan:plan(p),doDzis:plan(p.filter(x=>x.data<=dzis())),rodzaje:[...rodzaje].map(([rodzaj,l])=>({rodzaj,...licz(l)})).sort((a,b)=>b.czas-a.czas)}]
     }))
     const j=jednostki.filter(x=>x.stan!=='odpoczynek'),stan=n=>j.filter(x=>x.stan===n),wyk=stan('wykonany')
     // Plan i wykonanie porównujemy tylko na jednostkach z tą samą miarą po obu stronach.

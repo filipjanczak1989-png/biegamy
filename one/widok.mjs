@@ -18,7 +18,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   const dalej=()=>otworz(przed)
   root.replaceChildren()
   const pasek=el(root,'div','','wiersz')
-  przycisk(pasek,cel?'Wróć do planowania':'Wróć do tygodnia',pokaz)
+  przycisk(pasek,cel||['Zespół','Warsztat planów'].includes(typ)?'Wróć do planowania':'Wróć do tygodnia',pokaz)
   if(typ!=='Odznaki')przycisk(pasek,'Odśwież widok',dalej)
   el(root,'h1',typ)
   const rozszerzony=document.documentElement.hasAttribute('data-heritage'),beta=document.documentElement.hasAttribute('data-beta')
@@ -27,6 +27,10 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     return wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed,dni,odznaki})
   }
   if(typ==='Dziennik treningów')return (await import('./widok-treningow.mjs')).widokTreningow(cel,{root,el,przycisk,lista,api})
+  if(['Zespół','Warsztat planów','Notatki i bloki'].includes(typ)){
+    const m=await import('./widok-trenera.mjs'),n={root,el,przycisk,lista,api}
+    return typ==='Zespół'?m.widokZespolu(n,(t,kto)=>widok(t,kto,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal})):typ==='Warsztat planów'?m.widokWarsztatu(n):m.widokNotatek(cel,n)
+  }
   if(typ==='Plan i wykonanie')return (await import('./widok-planu.mjs')).widokPlanu(cel,{root,el,przycisk,lista,api},()=>widok('Dziennik treningów',cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal}))
   if(typ==='Moje wizyty'){
     const {wpisy,wejscia,terminy}=await api('mojeWizyty',{grafik:true})

@@ -89,13 +89,14 @@ export function rozmowaTreningu(db,{jednostka},aktywnosci,plan){
     wymagaj(w,404)
     return w
   }
+  const czekaja=z=>[...z.wpisy].sort((a,b)=>b.utc-a.utc||(a.id<b.id?1:-1)).filter(w=>!przyOdcinkach(z,w)&&rozmowa(z,w).znacznik).map(({dostawca,id,dzien})=>({dostawca,id,dzien}))
   function treningi(p,s,q){
     const {cel,...reszta}=q??{},z=strona(p,s,cel)
     if(klucze(reszta,'dostawca','id'))return {wpisy:[opis(z,znajdz(z,reszta))],od:0,ile:1}
     wymagaj(klucze(reszta)||klucze(reszta,'od')&&Number.isSafeInteger(reszta.od)&&reszta.od>=0)
     const od=reszta.od??0,wszystkie=[...z.wpisy].sort((a,b)=>b.utc-a.utc||(a.id<b.id?1:-1))
     const wynik={wpisy:wszystkie.slice(od,od+STRONA).map(w=>opis(z,w)),od,ile:wszystkie.length,...(od+STRONA<wszystkie.length?{dalej:od+STRONA}:{}),...(od?{}:{tydzien:aktywnosci.tydzien(z.wpisy)})}
-    if(z.trener)wynik.czekaja=wszystkie.filter(w=>!przyOdcinkach(z,w)&&rozmowa(z,w).znacznik).map(({dostawca,id,dzien})=>({dostawca,id,dzien}))
+    if(z.trener)wynik.czekaja=czekaja(z)
     else{
       const n=nowe(z)
       wynik.nowe=n.length
@@ -161,5 +162,5 @@ export function rozmowaTreningu(db,{jednostka},aktywnosci,plan){
     const k=p.kontekst(s)
     return k.rola==='zawodnik'&&nieprzeczytane.get(k.org,k.konto)?nowe(strona(p,s)).length:0
   }
-  return {strona,treningi,ocenaTreningu,odpowiedzTreningu,odczytTreningu,noweOdpowiedzi}
+  return {strona,czekaja,treningi,ocenaTreningu,odpowiedzTreningu,odczytTreningu,noweOdpowiedzi}
 }
