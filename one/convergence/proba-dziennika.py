@@ -374,11 +374,13 @@ def polecenie(p, typ, q):
     return p.evaluate("""async([dane,typ,q])=>{const r=await fetch('/v1',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...dane,typ,q})});return {s:r.status,j:await r.json()}}""",
         [{k: v for k, v in p.ostatnie.items() if k not in ('typ', 'q')}, typ, q])
 
-def forma_i_analiza(tr, a):
+def nasluch(p):
     def zapamietaj(r):
         if r.url.endswith('/v1') and r.post_data_json.get('typ') != 'wejscie':
-            a.ostatnie = r.post_data_json
-    a.on('request', zapamietaj)
+            p.ostatnie = r.post_data_json
+    p.on('request', zapamietaj)
+
+def forma_i_analiza(tr, a):
     def ekran(p):
         klik(p, 'Odśwież widok')
         expect(p.locator('[data-forma]')).to_have_count(1)
@@ -433,6 +435,82 @@ def forma_i_analiza(tr, a):
     assert 'Tętno spoczynkowe' not in tekst and 'Wpisz lub usuń rekord' not in tekst
     foto(tr, 'forma-trener')
 
+def zywienie(tr, a):
+    if a.get_by_role('button', name='Wróć do tygodnia').count():
+        klik(a, 'Wróć do tygodnia')
+    klik(a, 'Dziennik żywieniowy')
+    glowny = a.locator('main')
+    expect(glowny).to_contain_text('Brak wpisów w tym dniu. To nie znaczy zero kalorii.')
+    # Przepis z biblioteki trafia do własnej kuchni, a potem do wczorajszego śniadania.
+    a.get_by_label('Szukaj produktu lub składnika').fill('owsianka')
+    poz = a.locator('[data-pozycja="Owsianka z bananem i masłem orzechowym"]')
+    poz.locator('summary').first.click()
+    poz.get_by_role('button', name='Dodaj do moich').click()
+    gotowe(a)
+    a.get_by_label('Szukaj produktu lub składnika').fill('')
+    a.locator('[data-zbior]').select_option('przepisy')
+    poz.locator('summary').first.click()
+    poz.get_by_role('button', name='Dodaj do ulubionych').click()
+    gotowe(a)
+    a.locator('[data-zbior]').select_option('ulubione')
+    expect(poz).to_have_count(1)
+    foto(a, 'zywienie-biblioteka')
+    klik(a, 'Poprzedni dzień')
+    poz.locator('summary').first.click()
+    poz.get_by_role('button', name='Wstaw do posiłku').click()
+    gotowe(a)
+    klik(a, 'Zapisz posiłek')
+    wpis = a.locator('[data-posilek="Owsianka z bananem i masłem orzechowym"]')
+    expect(wpis).to_contain_text('Śniadanie')
+    a.get_by_text('Dodaj posiłek na ten dzień').click()
+    a.get_by_label('Pora posiłku').select_option(label='Obiad')
+    a.get_by_label('Nazwa (opcjonalnie)').fill('Obiad u mamy')
+    a.get_by_label('Co znasz').select_option('kcal')
+    a.get_by_role('spinbutton', name='Kalorie całości').fill('650')
+    klik(a, 'Zapisz posiłek')
+    expect(a.locator('[data-suma]')).to_contain_text('skład znany w 1 z 2 wpisów')
+    a.get_by_text('Błonnik, sól, witaminy i minerały', exact=True).click()
+    expect(a.locator('[data-suma]')).to_contain_text('Błonnik co najmniej')
+    klik(a, 'Popraw · Obiad u mamy')
+    a.get_by_role('spinbutton', name='Kalorie całości').fill('700')
+    klik(a, 'Zapisz zmianę')
+    expect(a.locator('[data-posilek="Obiad u mamy"]')).to_contain_text('700 kcal')
+    foto(a, 'zywienie-dzien')
+    klik(a, 'Usuń · Obiad u mamy')
+    expect(a.locator('[data-posilek="Obiad u mamy"]')).to_have_count(1)
+    klik(a, 'Usuń · Obiad u mamy')
+    expect(a.locator('[data-posilek="Obiad u mamy"]')).to_have_count(0)
+    klik(a, 'Następny dzień')
+    expect(glowny).to_contain_text('Brak wpisów w tym dniu')
+    # Zgoda na plan i treningi nie otwiera trenerowi diety: nie ma przycisku, a polecenie dostaje odmowę.
+    if tr.get_by_role('button', name='Wróć do planowania').count():
+        klik(tr, 'Wróć do planowania')
+    else:
+        klik(tr, 'Zawodnik 02')
+    expect(tr.get_by_role('button', name='Dieta zawodnika')).to_have_count(0)
+    # Dopiero osobny zakres „żywienie” otwiera dietę. Trener czyta, niczego nie zmienia.
+    w = polecenie(a, 'genesis', {'typ': 'udziel', 'odbiorca': 'demo', 'zakresy': ['zywienie'], 'klucz': 'dieta-w-probie'})
+    assert w['s'] == 200, w
+    bledy[:] = [b for b in bledy if not b.startswith('401 ')]
+    # Zmiana zgody i nowe wejście zamykają dawne karty tych samych kont. Ich 401 jest spodziewane.
+    a.close()
+    tr.close()
+    nowy = konto('Studio • trzy role', 390)
+    klik(nowy, 'Zawodnik 02')
+    klik(nowy, 'Dieta zawodnika')
+    klik(nowy, 'Poprzedni dzień')
+    expect(nowy.locator('[data-posilek="Owsianka z bananem i masłem orzechowym"]')).to_contain_text('Białko')
+    for nazwa in ('Popraw', 'Usuń', 'Zapisz posiłek'):
+        expect(nowy.get_by_role('button', name=nazwa)).to_have_count(0)
+    expect(nowy.locator('main')).to_contain_text('Widzisz te dane za zgodą zawodnika')
+    foto(nowy, 'zywienie-trener')
+    # Szukanie w dotychczasowej kuchni także działa.
+    a2 = konto('Zawodnik 02', 360)
+    klik(a2, 'Jedzenie')
+    a2.get_by_text('Produkty, przepisy i cel').click()
+    a2.get_by_label('Szukaj').fill('owsiank')
+    expect(a2.locator('main')).to_contain_text('Owsianka z bananem i masłem orzechowym')
+
 with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta', '--bez-plikow'], cwd=Path(__file__).parent, stdin=PIPE, stdout=PIPE, text=True) as server:
     try:
         url = server.stdout.readline().strip()
@@ -445,12 +523,17 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta', '--bez-plikow
             try:
                 dzis = date.fromisoformat(tr.evaluate("new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw'}).format(new Date())"))
                 start = dzis - timedelta(days=dzis.weekday())
-                for etap in (jeden_plan, rozmowa_pod_treningiem, prawda_na_ekranie, pelny_dziennik, plan_i_wykonanie, warsztat_trenera, forma_i_analiza):
+                nasluch(a)
+                # BM_ETAPY=zywienie uruchamia tylko wskazane etapy, które nie zależą od wcześniejszych.
+                tylko = os.getenv('BM_ETAPY', '').split()
+                for etap in (jeden_plan, rozmowa_pod_treningiem, prawda_na_ekranie, pelny_dziennik, plan_i_wykonanie, warsztat_trenera, forma_i_analiza, zywienie):
+                    if tylko and etap.__name__ not in tylko:
+                        continue
                     etap(tr, a)
                     assert not bledy, bledy
                     print('OK ·', etap.__name__.replace('_', ' '))
             except BaseException:
-                for p in (tr, a):
+                for p in [p for p in (tr, a) if not p.is_closed()]:
                     print('-----', p.locator('body').inner_text()[:1500])
                 print(bledy)
                 raise

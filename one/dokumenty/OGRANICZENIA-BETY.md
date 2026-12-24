@@ -15,6 +15,7 @@ BiegaMy One nie zastępuje jeszcze BiegaMy.run. Stara aplikacja działa obok i n
 - **Zawody i zapisy na biegi.** Są tylko do odczytu.
 - **Wiadomości między zawodnikami, zdjęcia i filmy w rozmowie.** Zostają w BiegaMy.run. Z trenerem piszesz tekstem.
 - **Dieta u trenera.** Trener nie widzi Twoich posiłków, także gdy zaznaczysz dla niego żywienie w zgodach.
+- **Produkty ze sklepu.** Biblioteka ma podstawowe produkty, bez marek i kodów kreskowych. Skład produktu ze sklepu przepisz z etykiety. Witamin i minerałów biblioteka nie podaje, możesz je wpisać do własnych produktów.
 - **Rozmowa z Czesławem.** W One nie ma sztucznej inteligencji, która zna Twoje treningi.
 
 ## Laboratorium

@@ -71,7 +71,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   }
 
   // Zakres o zdrowiu wymaga dwóch decyzji osoby: że One może te dane trzymać i że trener może je zobaczyć.
-  const ma=(u,cel,zakres)=>g.moze({konto:u.konto,org:u.org,rola:'trener',akcja:zakres==='plan'?'podopieczny.plan':'podopieczny.czytaj',cel,zakres}).ok&&(!ZDROWIE.includes(zakres)||zdrowie.wazna(cel,zakres))
+  const ma=(u,cel,zakres)=>g.moze({konto:u.konto,org:u.org,rola:'trener',akcja:zakres==='plan'?'podopieczny.plan':'podopieczny.czytaj',cel,zakres}).ok&&(!ZDROWIE.includes(zakres)||zdrowie.wazna(cel,zakres))&&zdrowie.zapowiedziane(zakres)
   function oslona(p){
     surowa=p
     glowa=g.glowa()
@@ -430,7 +430,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   // Port importu FIT z drugim zamkiem po stronie Genesis. trybFit: na jakich danych musi być wydane dopuszczenie organizacji.
   const importFit=(p,port)=>portImportu(g,{sesja:id=>p.genesis.sprawdz(id),port,tryb:trybFit})
   // beta: nazwa środowiska z prawdziwym logowaniem. Tam nie ma próbnych biegów, a ekrany nie mówią o danych testowych.
-  return {zakresyTrenera:(s,cel)=>({plan:ma(s,cel,'plan'),treningi:ma(s,cel,'treningi'),tetno:ma(s,cel,'tetno'),odczucia:zdrowie.wazna(cel,'odczucia')}),dane,oslona,polecenie,wejscie,brama,dolacz,importFit,demo,wygaszanie,beta,aplikacja:aplikacja(beta,dokumenty),
+  return {zakresyTrenera:(s,cel)=>({plan:ma(s,cel,'plan'),treningi:ma(s,cel,'treningi'),tetno:ma(s,cel,'tetno'),odczucia:zdrowie.wazna(cel,'odczucia'),zywienie:ma(s,cel,'zywienie')}),dane,oslona,polecenie,wejscie,brama,dolacz,importFit,demo,wygaszanie,beta,aplikacja:aplikacja(beta,dokumenty),
     // Pytanie do wydawcy, jeśli tak sprawdza się dowód. Sieć tylko tutaj, reszta wejścia jest synchroniczna.
     przedWejsciem:async q=>{if(typeof q?.dowod==='string'&&zwykly(q,polaWejscia))await uwierzytelnienie?.przygotuj(q)},
     // Strona logowania łączy się wprost z dostawcą. Tylko te adresy dopuszcza jej polityka bezpieczeństwa.

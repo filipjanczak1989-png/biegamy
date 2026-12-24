@@ -8,7 +8,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {SYSTEM} from './genesis/genesis.mjs'
 import {ZDROWIE} from './genesis/zdarzenia.mjs'
 import {dokumenty,zgody} from './convergence/dokumenty.mjs'
-import {NIESIE} from './convergence/zdrowie.mjs'
+import {NIESIE,ZAPOWIEDZ_TRENERA} from './convergence/zdrowie.mjs'
 import {DANE_O_ZDROWIU,MAPA} from './convergence/mapa-danych.mjs'
 import {sladyZdrowia} from './convergence/dane-osobowe.mjs'
 import {okrazenia,plik} from './convergence/fit-probny.mjs'
@@ -51,7 +51,7 @@ const ZAPISY={
   odczucia:[['ocenaBiegu',{plan:1,nr:13,wersja:0,feel:'good',comment:'TAJNA-NOTATKA',dlaTrenera:true}],['ocenaBiegu',{plan:1,nr:13,wersja:0,feel:null,comment:'TAJNA-NOTATKA',dlaTrenera:false}],
     ['ocenaSerii',{nr:1,wersja:0,feel:'bad',comment:'TAJNA-SERIA',dlaTrenera:false}],...[0,1,3].map(bol=>['generator',{dystans:'10k',dataStartu:'2027-03-21',dniWTygodniu:4,km:30,tempo:300,cel:null,bol}])],
   zywienie:[['posilek',{data:DZIS,pora:1,kcal:1234,klucz:klucz(1)}],['porcja',{data:DZIS,pora:1,klucz:klucz(2),gramy:200,kcal:100,bialko:10,tluszcz:5,wegle:20}],
-    ['kuchnia',{title:'TAJNY-PRODUKT',kcal:100,bialko:10,tluszcz:5,wegle:20,data:DZIS,wersja:0}],['kuchnia',{celKcal:2000,data:DZIS,wersja:0}]]
+    ['kuchnia',{title:'TAJNY-PRODUKT',kcal:100,bialko:10,tluszcz:5,wegle:20,data:DZIS,wersja:0}],['kuchnia',{celKcal:2000,data:DZIS,wersja:0}],['wpisPosilku',{data:DZIS,klucz:klucz(4),wersja:null,pora:1,nazwa:'TAJNY-POSILEK',kcal:500,etykieta:null,mikro:null}]]
 }
 const BEZ_ZGODY=[['kuchnia',{}],['dzien',{}],['posilkiDnia',{data:DZIS}],['tydzienPosilkow',{data:DZIS}],['generator',{dystans:'10k',dataStartu:'2027-03-21',dniWTygodniu:4,km:30,tempo:300,cel:null,bol:null}],
   ['pomiary',{plan:1}],['historiaSerii',{}],['rejestrFit',{}],['porownaj',{}]]
@@ -197,10 +197,17 @@ test('żywienie: cofnięcie zabiera posiłki, porcje i kuchnię jednej osoby, a 
   const sesja={ania:await x.wejdz('ania'),ela:await x.wejdz('ela')}
   for(const k of ['ania','ela'])for(const [typ,q] of ZAPISY.zywienie.slice(0,3))await s.ok(typ,q,sesja[k])
   await s.ok('wiadomosc',{klucz:klucz(5),tekst:'Zostaje w rozmowie'},sesja.ania)
+  // Trener widzi dietę dopiero z zakresem „żywienie”, a cofnięcie zgody na dane zamyka mu ją razem z nimi.
+  const dieta=async()=>x.st('zywienie',{cel:'ania',data:DZIS},await x.wejdz('piotr','trener'))
+  assert.equal(await dieta(),403)
+  await s.ok('genesis',{typ:'udziel',odbiorca:'piotr',zakresy:['zywienie'],klucz:'z'},sesja.ania)
+  sesja.ania=await x.wejdz('ania')
+  assert.equal(await dieta(),403,'dzisiejsza treść zgody mówi, że trener posiłków nie widzi')
   const wierszy=k=>baza(s.pliki.klub,db=>[db.prepare('SELECT count(*) n FROM zdarzenia WHERE konto=?').get(k).n,db.prepare('SELECT count(*) n FROM prywatna_kuchnia WHERE konto=?').get(k).n])
   assert.deepEqual([wierszy('ania'),wierszy('ela')],[[4,1],[3,1]])
   await x.cofnij('ania','zywienie')
   assert.deepEqual([wierszy('ania'),wierszy('ela')],[[1,0],[3,1]])
+  assert.equal(await dieta(),403)
   sesja.ania=await x.wejdz('ania')
   const d=await s.ok('dzien',{},sesja.ania)
   assert.deepEqual([d.lista,d.kcal,d.zdrowie.zywienie,(await s.ok('kuchnia',{},sesja.ania)).produkty],[[],0,false,[]])
@@ -341,7 +348,7 @@ test('tekst zgód: trzy rozdziały o stałych nazwach, zdanie zgody w pierwszej 
 })
 
 // Nowe polecenie One nie może wejść bez odpowiedzi na pytanie, czy przekazuje dane o zdrowiu. Ta lista to ta odpowiedź.
-const NIE_NIESIE=`analiza raportOkresu zapiszRekord regeneracja usunRegeneracje warsztat nowySzkic nazwijSzkic usunSzkic jednostkaSzkicu tydzienSzkicu wstawSzablon generujSzkic szkicZPlanu podgladWdrozenia wdrozPlan wdrozenia cofnijWdrozenie panelTrenera ustawGrupe notatkiTrenera zapiszNotatke usunNotatke blokiPlanu zapiszBlok usunBlok tydzienPlanu wlasnyTrening decyzjaWlasna przesunTrening wykonanieTreningu raportTreningow zapiszAktywnosc przyjmijZZegarka wycofajAktywnosc rodzajBiegu prawoImportu treningi odpowiedzTreningu odczytTreningu kontekst obserwuj wejscie wyjdz zmien demo czyKod wyzwania genesis zdarzenia zegarek dawne wygaszanie heritage glos historiaBiegow odczytBiegow decyzjaBiegu grupaBiegow kopiujBiegi
+const NIE_NIESIE=`zywienie usunPosilek analiza raportOkresu zapiszRekord regeneracja usunRegeneracje warsztat nowySzkic nazwijSzkic usunSzkic jednostkaSzkicu tydzienSzkicu wstawSzablon generujSzkic szkicZPlanu podgladWdrozenia wdrozPlan wdrozenia cofnijWdrozenie panelTrenera ustawGrupe notatkiTrenera zapiszNotatke usunNotatke blokiPlanu zapiszBlok usunBlok tydzienPlanu wlasnyTrening decyzjaWlasna przesunTrening wykonanieTreningu raportTreningow zapiszAktywnosc przyjmijZZegarka wycofajAktywnosc rodzajBiegu prawoImportu treningi odpowiedzTreningu odczytTreningu kontekst obserwuj wejscie wyjdz zmien demo czyKod wyzwania genesis zdarzenia zegarek dawne wygaszanie heritage glos historiaBiegow odczytBiegow decyzjaBiegu grupaBiegow kopiujBiegi
   cofnijKopie zapiszGpx zapiszReczny podgladFit rozstrzygnijFit rejestrFit importFit sygnaly otworzUwage pomiar pomiary uwagaBiegu zlecBieg historiaSerii sezon komentuj zapisSerii ocenSerie koryguj medale symuluj odcinek
   treningWizyty dzien etykietaPorcji tydzienPosilkow posilkiDnia probaAkcji zamknijProbe skrzynka wiadomosc powiadomienia przeczytano publikacja wycofaj tablica wpisyGrupy reakcja wsparcie konta podgladKorekty
   celTygodnia importuj rozstrzygnij czekaj nieCzekaj zapiszMnie wypiszMnie mojeWizyty historiaGry wynikGry seria krok wlasne zgoda gra porownaj`.trim().split(/\s+/)
@@ -361,4 +368,24 @@ test('mapa danych o zdrowiu: każda tabela istnieje w mapie osobowej, a każda k
   assert.deepEqual(ZDROWIE.filter(k=>!DANE_O_ZDROWIU[k]),[])
   const podejrzane=Object.entries(MAPA).flatMap(([p,tab])=>Object.entries(tab).filter(([,o])=>/\b(feel|comment|tetno|kcal)\b/.test(o.kolumny)).map(([n])=>p+'.'+n))
   assert.deepEqual(podejrzane.filter(m=>!miejsca.includes(m)),[])
+})
+
+test('dieta u trenera otwiera się dopiero, gdy zapowie ją treść zgody, osoba ją przyjmie i sama nada zakres',async t=>{
+  const x=await osoby(t),{s}=x,dieta=async()=>x.st('zywienie',{cel:'ania',data:DZIS},await x.wejdz('piotr','trener'))
+  await x.udziel('ania','zywienie')
+  await s.ok(...ZAPISY.zywienie[0],await x.wejdz('ania'))
+  await s.ok('genesis',{typ:'udziel',odbiorca:'piotr',zakresy:['zywienie'],klucz:'z'},await x.wejdz('ania'))
+  assert.equal(await dieta(),403)
+  assert.equal((await x.trener('plan',{})).osoby.find(o=>o.id==='ania').zakresy.zywienie,false,'ekran nie pokazuje wejścia, które odmówi')
+  await s.stop()
+  x.d.zmien('Trener dziś tych danych w One nie widzi.',ZAPOWIEDZ_TRENERA.zywienie)
+  x.g=await s.start(x.zasiej)
+  await x.wpusc()
+  assert.equal((await x.stany('ania')).zywienie,'do-potwierdzenia')
+  assert.equal(await dieta(),403,'dawny zakres nie wystarcza, dopóki osoba nie przyjmie nowej treści')
+  await x.udziel('ania','zywienie')
+  assert.equal(await dieta(),200)
+  assert.equal((await x.trener('zywienie',{cel:'ania',data:DZIS})).dzien.kcal,1234)
+  await x.cofnij('ania','zywienie')
+  assert.equal(await dieta(),403)
 })

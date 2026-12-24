@@ -31,6 +31,10 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     const m=await import('./widok-trenera.mjs'),n={root,el,przycisk,lista,api}
     return typ==='Zespół'?m.widokZespolu(n,(t,kto)=>widok(t,kto,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal})):typ==='Warsztat planów'?m.widokWarsztatu(n):m.widokNotatek(cel,n)
   }
+  if(['Dziennik żywieniowy','Dieta zawodnika'].includes(typ)){
+    const m=await import('./widok-zywienia.mjs'),n={root,el,przycisk,lista,api}
+    return cel?m.widokDiety(cel,n):m.widokZywienia(n)
+  }
   if(typ==='Forma i analiza')return (await import('./widok-analizy.mjs')).widokAnalizy(cel,{root,el,przycisk,lista,api},(t,kto)=>widok(t,kto,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal}))
   if(typ==='Plan i wykonanie')return (await import('./widok-planu.mjs')).widokPlanu(cel,{root,el,przycisk,lista,api},()=>widok('Dziennik treningów',cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal}))
   if(typ==='Moje wizyty'){

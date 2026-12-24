@@ -1,3 +1,4 @@
+import {sprawdzMikro,mikroPrzepisu} from './mikro.mjs'
 export const posilki=['Śniadanie','Obiad','Kolacja','Przekąska']
 function sprawdz(ok,kod=400){
   if(!ok)throw Object.assign(Error(String(kod)),{kod})
@@ -103,6 +104,17 @@ export function kuchnia(stan,q,dzis){
     nowy.ulubione=q.ulubiony?[{rodzaj,przepis_id},...pozostale]:pozostale
     return nowy
   }
+  if(q.usun!==undefined){
+    pola('usun,rodzaj')
+    sprawdz(['produkt','przepis'].includes(q.rodzaj))
+    const czego=q.rodzaj==='produkt'?'produkty':'przepisy',ten=k[czego].find(x=>x.id===q.usun)
+    sprawdz(ten,409)
+    // Produkt z przepisu zostaje, dopóki przepis z niego korzysta. Zapisane porcje nie zależą od kuchni.
+    if(q.rodzaj==='produkt')sprawdz(!k.przepisy.some(p=>p.ingredients.some(x=>x.id===ten.id||x.id==null&&x.item===ten.title)),409)
+    nowy[czego]=k[czego].filter(x=>x!==ten)
+    if(q.rodzaj==='przepis')nowy.ulubione=(k.ulubione??[]).filter(f=>f.przepis_id!==ten.id)
+    return nowy
+  }
   if(q.celMakro!==undefined){
     pola('celMakro')
     const m=q.celMakro
@@ -126,10 +138,11 @@ export function kuchnia(stan,q,dzis){
   sprawdz((zmiana||k[pole].length<500)&&!k[pole].some(x=>x.id!==id&&x.title.toLowerCase()===q.title.toLowerCase()),409)
   const wpis={title:q.title,id:nowy.wersja}
   if(pole==='produkty'){
-    pola('title,kcal,bialko,tluszcz,wegle'+(zmiana?',produktId':''))
+    pola('title,kcal,bialko,tluszcz,wegle'+(zmiana?',produktId':'')+(q.mikro===undefined?'':',mikro'))
     const {kcal,bialko,tluszcz,wegle}=q
     sprawdzEtykiete(q)
-    Object.assign(wpis,{kcal,bialko,tluszcz,wegle})
+    const mikro=q.mikro===undefined?null:sprawdzMikro(q.mikro,q)
+    Object.assign(wpis,{kcal,bialko,tluszcz,wegle,...(mikro?{mikro}:{})})
   }else{
     const aktualizacja=stary?.zmianaEtykiety===true
     if(aktualizacja)sprawdz(q.przelicz===true,409)
@@ -148,6 +161,8 @@ export function kuchnia(stan,q,dzis){
       return {item:produkt.title,gramy:x.gramy,id:x.id}
     })
     for(const n of Object.keys(suma))wpis[n]=suma[n]/masa
+    const mikro=mikroPrzepisu(wpis.ingredients,id=>k.produkty.find(p=>p.id===id))
+    if(mikro)wpis.mikro=mikro
     wpis.instrukcja=q.instrukcja
     wpis.gramy=masa
   }
@@ -157,7 +172,7 @@ export function kuchnia(stan,q,dzis){
     nowy.produkty=k.produkty.map(x=>x.id===wpis.id?wpis:x)
     // Starsze przepisy mogły przechowywać wyłącznie nazwę. Ustal powiązanie
     // przed zmianą nazwy, bez przeliczania zapisanych wartości odżywczych.
-    if(['title','kcal','bialko','tluszcz','wegle'].some(n=>stary[n]!==wpis[n])){
+    if(['title','kcal','bialko','tluszcz','wegle'].some(n=>stary[n]!==wpis[n])||JSON.stringify(stary.mikro)!==JSON.stringify(wpis.mikro)){
       nowy.przepisy=k.przepisy.map(p=>{
         const dotyczy=x=>x.id===id||(x.id==null&&x.item===stary.title)
         if(!p.ingredients.some(dotyczy))return p

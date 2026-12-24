@@ -12,10 +12,15 @@ export const NIESIE=Object.freeze({
   generator:q=>q?.bol===null?null:'odczucia',
   posilek:()=>'zywienie',
   porcja:()=>'zywienie',
+  wpisPosilku:()=>'zywienie',
   // Kategorii „regeneracja” jeszcze nie ma, więc tam, gdzie obowiązują zgody, zapis jest zamknięty, dopóki nie powstanie jej treść.
   zapiszRegeneracje:()=>'regeneracja',
   kuchnia:q=>q&&!Object.keys(q).length?null:'zywienie'
 })
+
+// Trener dostaje te dane dopiero wtedy, gdy przyjęta przez osobę treść sama to zapowiada, dokładnie tym zdaniem. Dopóki treść mówi co innego,
+// wgląd jest zamknięty, także przy zaznaczonym zakresie. Zmiana treści zmienia jej wersję, więc każdy decyduje od nowa.
+export const ZAPOWIEDZ_TRENERA=Object.freeze({zywienie:'Trener zobaczy Twoje posiłki, sumy i cele, gdy osobno mu na to pozwolisz.'})
 
 // tekst: dokumenty.zdrowie z tego wydania. Bez dokumentów (laboratorium) nikt o nic nie pyta i nic się nie zmienia.
 export function zgodyZdrowotne(g,tekst=null){
@@ -29,6 +34,7 @@ export function zgodyZdrowotne(g,tekst=null){
   }
   return {
     wlaczone:!!tekst,wazna,stany,
+    zapowiedziane:k=>!tekst||!Object.hasOwn(ZAPOWIEDZ_TRENERA,k)||tekst.kategorie[k].punkty.some(p=>p.includes(ZAPOWIEDZ_TRENERA[k])),
     zgody:konto=>tekst?Object.fromEntries(ZDROWIE.map(k=>[k,wazna(konto,k)])):null,
     // Ostatnia chwila przed zapisem. Oceny i posiłki bez zgody odpadają w całości. Plik FIT przechodzi, ale bez tętna, bo bieg jest wart zapisania.
     przepusc(konto,typ,q){
