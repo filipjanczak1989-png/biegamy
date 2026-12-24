@@ -2,7 +2,7 @@
 // Oznaczenie znika dopiero razem z prawdziwą integracją.
 export const LABORATORIUM={
   'Czesław Next':'Pokaz przyszłego asystenta na przykładowych danych. Nie zna Twoich treningów, niczego nie zapisuje i nie daje porad dla Ciebie.',
-  'World':'Gra próbna. Punkty i metry są wirtualne: nie trafiają do dziennika, odznak, planu ani Miasta Dobra.'}
+  'World':'Gra. Punkty i metry są wirtualne: nie trafiają do dziennika, odznak, planu ani Miasta Dobra.'}
 export function laboratorium(root,{el,przycisk},moduly,otworz){
   const s=el(root,'section','','laboratorium')
   el(s,'h2','Laboratorium')

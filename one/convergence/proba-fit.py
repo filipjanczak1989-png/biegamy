@@ -4,7 +4,7 @@ Każde żądanie poza adres lokalny jest blokowane i kończy próbę błędem.""
 from pathlib import Path
 from subprocess import Popen, PIPE, run
 from playwright.sync_api import sync_playwright, expect
-import json, os, tempfile, urllib.request
+import json, os, tempfile, urllib.error, urllib.request
 
 ONE = Path(__file__).parent.parent
 zrzuty = os.environ.get('BM_ZRZUTY')
@@ -237,10 +237,21 @@ with tempfile.TemporaryDirectory() as dir, Popen(['node', '--no-warnings', 'prob
             # Organizacja z listy One, ale bez dopuszczenia w Genesis: zapis odrzucony, dziennik pusty.
             k = karta('Zawodnik klubu')
             wczytaj(k, str(plik), 1)
-            otworz_fit(k)
-            klik(k, 'Potwierdzam dodanie FIT do dziennika')
-            expect(k.locator('body')).not_to_contain_text('Zatwierdzono w dzienniku One')
-            assert odmowy == [(403, 'heritage')], odmowy
+            klik(k, 'Moje wpisy FIT i GPX')
+            # Ekran nie proponuje zapisu, którego serwer nie przyjmie, a serwer pytany wprost nadal odmawia.
+            expect(k.locator('body')).to_contain_text('Zapis biegów z plików do dziennika nie jest włączony w tej organizacji.')
+            expect(k.get_by_role('button', name='Sprawdź zapis FIT w dzienniku')).to_have_count(0)
+            expect(k.get_by_text('Dodaj bieg GPX bez planu')).to_have_count(0)
+            assert not odmowy, odmowy
+            sesja = api('demo', {'konto': 's1'})
+            assert api('prawoImportu', {}, sesja) == {'zapis': False}
+            [wpis] = api('rejestrFit', {}, sesja)['wpisy']
+            for typ, q in (('zapiszGpx', {}), ('heritage', {'typ': 'zatwierdzImport', 'id': wpis['id'], 'plan': wpis['plan'], 'wersja': wpis['wersja'], 'klucz': 'wprost'})):
+                try:
+                    api(typ, q, sesja)
+                    raise AssertionError('serwer przyjął zapis bez dopuszczenia: ' + typ)
+                except urllib.error.HTTPError as e:
+                    assert e.code == 403, (typ, e.code)
             foto(k, 'fit-bez-dopuszczenia')
             assert api('porownaj', {}, api('demo', {'konto': 's1'}))['wpisy'] == []
             b.close()
