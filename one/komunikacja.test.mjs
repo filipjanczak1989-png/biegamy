@@ -7,7 +7,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {swiat,znajomosc} from './convergence/swiat-fit.mjs'
 import {kopiaPlikow} from './convergence/dane-osobowe.mjs'
 import {szyfruj,podpis,adresOk,push,ODSTEP} from './push.mjs'
-import {kategoria,KATEGORIE} from './ustawienia-powiadomien.mjs'
+import {kategoria,KATEGORIE,ustawieniaPowiadomien} from './ustawienia-powiadomien.mjs'
 import {klub} from './klub.mjs'
 
 const klucz=n=>n.toString(16).padStart(32,'0'),BETA={srodowisko:{beta:'Zamknięta Beta'}}
@@ -179,6 +179,17 @@ test('ustawienia powiadomień: wyciszenie zmienia liczniki, nie treść, a zmian
   assert.deepEqual((await s.ok('ustawieniaPowiadomien',{},ania)).wyciszone,[],'ustawienia jednej osoby nie zmieniają drugiej')
   assert.deepEqual((await s.ok('ustawieniaPowiadomien',{},await x.wejdz('piotr','trener'))).kategorie.map(k=>k.id),['trener'])
   assert.equal(await x.st('ustawieniaPowiadomien',{},await x.wejdz('ewa','wlasciciel')),403)
+})
+
+test('wyciszona społeczność znika z licznika, a odznaki, konto i nieznane zdarzenia zostają',()=>{
+  const db=new DatabaseSync(':memory:')
+  try{
+    const u=ustawieniaPowiadomien(db),k={org:'bm',konto:'ela'}
+    const zdarzenia=[['Komentarz',true],['Komentarz',false],['Zdobyta odznaka',true],['Coś nowego',true]].map(([typ,nowa])=>({typ,nowa})),ile=()=>u.przefiltruj(k,{},zdarzenia).spolecznosc
+    assert.equal(ile(),3)
+    db.prepare("INSERT INTO ustawienia_powiadomien VALUES('bm','ela',1,'[\"spolecznosc\"]',1)").run()
+    assert.equal(ile(),2)
+  }finally{db.close()}
 })
 
 test('osoba bez trenera ma wiadomości i powiadomienia tak samo jak osoba z trenerem',async t=>{

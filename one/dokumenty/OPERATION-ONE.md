@@ -239,3 +239,15 @@ Stan „brak danych” oznacza brak powiązanego zapisu. Nie zamieniamy go na �
 - Wartości USDA dotyczą żywności z rynku amerykańskiego. Witamin i minerałów biblioteka nie podaje.
 - Lista nie przelicza produktów ugotowanych na suche ani gramów na opakowania.
 - One nie proponuje jadłospisu ani kalorii. Cel ustawia zawodnik.
+
+## Checkpointy etapów 4–8
+
+| Etap | SHA | Pełny odbiór |
+|---|---|---|
+| 4 | `052fe703478fb2aacb92cef415c42c27442734c2` | testy bez błędów, próby 31/31 |
+| 5 | `6da44a527cce17da6212432e4c0e0604f48d643e` | 920 testów bez błędów, próby 31/31 |
+| 6 | `ee8203f878eb6f511b3b49daf108089617848bba` | 933 testy bez błędów, próby 30/31: próba dziennika szukała dawnego zdania. Poprawiona w następnym wierszu |
+| 6 i 7 | `b6f23ad0226521e5abf6a11d1a01a9896b133c03` | 943 testy bez błędów, próby 31/31 |
+| 8 | `6cdca8274b54cdd64fb4afe4ab5cee6ec3516711` | 949 testów bez błędów, próby 31/31 |
+
+Dwa testy oznaczone `todo` (odbiór 6b i 7) czekają na decyzje i nie są błędami tych etapów. Usterki kontrolne 144–188: 41 wykrytych od razu, dla czterech dopisano brakujące testy.
