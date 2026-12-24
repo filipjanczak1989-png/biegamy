@@ -316,43 +316,128 @@ test('odbiór 5b · kopia zapasowa sprzed usunięcia: odtworzona w pustym katalo
 })
 
 // Akcje charytatywne. W One licznik trwającej akcji to port biblioteczny (heritage/akcje.mjs), jeszcze niepodłączony do HTTP.
-// Próba pokazuje, co dzieje się z sumą, gdy uczestnik znika. Oczekiwanie Dyrektora: rozliczenie zostaje prawidłowe.
-function akcja(zmianyOsob){
-  const teraz=Date.parse('2026-03-30T12:00Z'),db=new DatabaseSync(':memory:')
-  const okno={start:'2026-03-28',koniec:'2026-03-31',limitM:50000,celM:90000,wystartowala:true,zamknieta:false}
-  const stan={uczestnicy:Object.keys(zmianyOsob),usunieci:new Set()}
-  const odczyt=portAktywnosci(db,{zegar:()=>teraz,
+// Zasada po decyzji Dyrektora: usunięcie konta nie zmniejsza prawidłowo naliczonego wyniku. Zostaje jedna anonimowa suma na akcję.
+const TERAZ_AKCJI=Date.parse('2026-03-30T12:00Z')
+const OKNO={start:'2026-03-28',koniec:'2026-03-31',limitM:50000,celM:90000,wystartowala:true,zamknieta:false}
+const ZNAK='usuniecie-0000000001',ZNAK_2='usuniecie-0000000002'
+function akcja(zmianyOsob,{db=new DatabaseSync(':memory:'),okno=OKNO,id='akcja-proby'}={}){
+  const stan={uczestnicy:Object.keys(zmianyOsob),usunieci:new Set(),okno}
+  const odczyt=portAktywnosci(db,{zegar:()=>TERAZ_AKCJI,
     autoryzuj:konto=>{if(stan.usunieci.has(konto))throw Object.assign(new Error('konto usunięte'),{kod:401});return {org:'test',konto,uzytkownik:konto,rewizja:1,prawa:['akcja']}},
-    pobierz:k=>({...k,zmiany:zmianyOsob[k.konto].map(z=>({...z,org:k.org,konto:k.konto,zatwierdzona:true})),kompletna:true,wersja:1})})
-  const raport=odczytAkcji(db,{wydarzenie:()=>({zatwierdzone:true,org:'test',id:'akcja-proby',okno,uczestnicy:stan.uczestnicy,wersja:1}),odczyt,zegar:()=>teraz})
-  return {raport,stan,teraz}
+    pobierz:k=>({...k,zmiany:zmianyOsob[k.konto].map(z=>({...z,org:k.org,konto:k.konto,zatwierdzona:true})),kompletna:true,wersja:zmianyOsob[k.konto].length})})
+  const raport=odczytAkcji(db,{wydarzenie:()=>({zatwierdzone:true,org:'test',id,okno:stan.okno,uczestnicy:stan.uczestnicy,wersja:1,...(stan.metryKoncowe===undefined?{}:{metryKoncowe:stan.metryKoncowe})}),odczyt,zegar:()=>TERAZ_AKCJI})
+  // Kolejność z usuwania konta: najpierw zachowanie wkładu, potem konto znika, a organizator zdejmuje je z listy.
+  const usun=(konto,znak)=>{
+    const w=raport.zachowaj(null,konto,znak)
+    stan.usunieci.add(konto)
+    stan.uczestnicy=stan.uczestnicy.filter(k=>k!==konto)
+    delete zmianyOsob[konto]
+    return w
+  }
+  return {raport,stan,usun,db}
 }
-const biegAkcji=(id,metry,teraz)=>({id,zrodlo:'gps',metry,utc:teraz,typ:'Spokojny',aktywna:true,wersja:1})
+const biegAkcji=(id,metry,dodatek={})=>({id,zrodlo:'gps',metry,utc:TERAZ_AKCJI,typ:'Spokojny',aktywna:true,wersja:1,...dodatek})
+const tresc=db=>JSON.stringify(db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'heritage_akcja%' ORDER BY name").all().map(t=>[t.name,db.prepare('SELECT * FROM '+t.name).all()]))
 
 test('odbiór 6a · akcja trwa: suma liczy się na żywo z aktywności obecnych uczestników',()=>{
-  const teraz=Date.parse('2026-03-30T12:00Z'),{raport}=akcja({a:[biegAkcji('1',7000,teraz)],b:[biegAkcji('2',3000,teraz)]})
-  assert.deepEqual([raport().stan,raport().metry],['otwarte',10000])
+  const {raport}=akcja({a:[biegAkcji('1',7000)],b:[biegAkcji('2',3000)]})
+  assert.deepEqual([raport().stan,raport().metry,raport().odeszli],['otwarte',10000,undefined])
 })
 
-test('odbiór 6b · akcja trwa, uczestnik usuwa konto: suma akcji zostaje taka, jaka była',{todo:'BRAK w One: port liczy na żywo; po usunięciu uczestnika odczyt pada albo suma spada (PARYTET 3.11)'},()=>{
-  const teraz=Date.parse('2026-03-30T12:00Z'),{raport,stan}=akcja({a:[biegAkcji('1',7000,teraz)],b:[biegAkcji('2',3000,teraz)]})
+test('odbiór 6b · akcja trwa, uczestnik usuwa konto: suma akcji zostaje taka, jaka była, a po osobie zostaje tylko liczba',()=>{
+  const {raport,usun,db}=akcja({a:[biegAkcji('1',7000)],b:[biegAkcji('2',3000)]})
   assert.equal(raport().metry,10000)
-  stan.usunieci.add('a')
-  let poUsunieciu
-  try{poUsunieciu=raport().metry}catch{
-    // Organizator zdejmuje usunięte konto z listy, żeby odczyt w ogóle działał.
-    stan.uczestnicy=stan.uczestnicy.filter(k=>k!=='a')
-    poUsunieciu=raport().metry
-  }
-  assert.equal(poUsunieciu,10000,'po usunięciu uczestnika suma akcji: '+poUsunieciu)
+  assert.deepEqual(usun('a',ZNAK),{zachowano:7000,powtorka:false})
+  const po=raport()
+  assert.deepEqual([po.metry,po.odeszli,po.brutto.gps],[10000,7000,3000],'suma bez zmian, żywe 3 km, zachowane 7 km')
+  // W bazie nie ma numeru konta, znaku usunięcia, identyfikatora biegu ani daty. Jest suma akcji i skrót pokwitowania.
+  const zapis=tresc(db)
+  for(const co of ['"a"',ZNAK,'"1"',String(TERAZ_AKCJI)])assert.ok(!zapis.includes(co),'w księdze akcji jest: '+co)
+  assert.deepEqual(db.prepare('SELECT org,id,metry FROM heritage_akcja_odeszli').all().map(w=>({...w})),[{org:'test',id:'akcja-proby',metry:7000}])
+  assert.deepEqual(Object.keys(db.prepare('SELECT * FROM heritage_akcja_pokwitowania').get()),['org','id','znak'],'pokwitowanie nie niesie metrów')
+  // Ta sama osoba w drugiej akcji, to samo usunięcie: pokwitowania obu akcji są różne, więc nie da się ich ze sobą powiązać.
+  const druga=akcja({a:[biegAkcji('1',7000)]},{db,id:'druga-akcja'})
+  druga.usun('a',ZNAK)
+  const znaki=db.prepare('SELECT znak FROM heritage_akcja_pokwitowania').all().map(w=>w.znak)
+  assert.deepEqual([znaki.length,new Set(znaki).size],[2,2])
+  // Drugi uczestnik odchodzi: nadal jedna liczba, nie lista.
+  usun('b',ZNAK_2)
+  assert.deepEqual([raport().metry,db.prepare("SELECT count(*) n FROM heritage_akcja_odeszli WHERE id='akcja-proby'").get().n],[10000,1])
 })
 
 test('odbiór 6c · akcja zamknięta: wynik pochodzi z licznika końcowego organizatora i nie zależy od tego, kto potem usunął konto',()=>{
-  const teraz=Date.parse('2026-03-30T12:00Z'),db=new DatabaseSync(':memory:')
-  const okno={start:'2026-03-28',koniec:'2026-03-29',limitM:50000,celM:90000,wystartowala:true,zamknieta:true}
-  const odczyt=portAktywnosci(db,{zegar:()=>teraz,autoryzuj:()=>{throw new Error('nikogo już nie ma')},pobierz:()=>{throw new Error('nikogo już nie ma')}})
-  const raport=odczytAkcji(db,{wydarzenie:()=>({zatwierdzone:true,org:'test',id:'zamknieta',okno,uczestnicy:['a','b'],wersja:1,metryKoncowe:10000}),odczyt,zegar:()=>teraz})
+  const {raport,stan,usun}=akcja({a:[biegAkcji('1',7000)],b:[biegAkcji('2',3000)]},{id:'zamknieta'})
+  stan.okno={...OKNO,zamknieta:true}
+  stan.metryKoncowe=10000
   assert.deepEqual([raport().stan,raport().metry],['archiwum',10000])
+  assert.deepEqual(usun('a',ZNAK),{zachowano:0,powtorka:false},'po zamknięciu nie ma czego dopisywać')
+  assert.deepEqual([raport().stan,raport().metry],['archiwum',10000])
+})
+
+test('odbiór 6d · korekty, duplikaty i limit: zachowany wkład to dokładnie to, co osoba wnosiła do sumy w chwili odejścia',()=>{
+  // Korekta w dół, wycofany trening, ten sam bieg dwa razy, bieg spoza okna i dzień ponad limit.
+  const a=[biegAkcji('1',7000),biegAkcji('1',6500,{wersja:2}),biegAkcji('2',4000),biegAkcji('2',4000,{wersja:2,aktywna:false}),
+    biegAkcji('3',2000),biegAkcji('3',2000),biegAkcji('4',9000,{utc:Date.parse('2026-03-20T12:00Z')}),biegAkcji('5',1000,{zrodlo:'symulacja'})]
+  const {raport,usun}=akcja({a,b:[biegAkcji('9',3000)]})
+  const przed=raport().metry
+  assert.equal(przed,6500+2000+3000,'przed odejściem: po korekcie, bez wycofanego, bez powtórki, bez biegu spoza okna i bez symulacji')
+  assert.equal(usun('a',ZNAK).zachowano,8500)
+  assert.equal(raport().metry,przed)
+  // Limit dzienny na osobę działa także na zachowany wkład.
+  const ciasne=akcja({a:[biegAkcji('1',7000),biegAkcji('2',7000)],b:[biegAkcji('9',3000)]},{okno:{...OKNO,limitM:10000}})
+  assert.equal(ciasne.raport().metry,13000)
+  assert.equal(ciasne.usun('a',ZNAK).zachowano,10000)
+  assert.equal(ciasne.raport().metry,13000)
+  // Kamienie liczą się od pełnej sumy.
+  const kamien=akcja({a:[biegAkcji('1',40000)],b:[biegAkcji('9',50000)]},{okno:{...OKNO,limitM:60000}})
+  assert.deepEqual(kamien.raport().progi,[90000])
+  kamien.usun('a',ZNAK)
+  assert.deepEqual([kamien.raport().metry,kamien.raport().progi],[90000,[90000]],'cel osiągnięty wspólnie zostaje osiągnięty')
+})
+
+test('odbiór 6e · powtórzone usunięcie, restart i odtworzenie kopii nie dodają wkładu drugi raz ani go nie gubią',t=>{
+  const dir=mkdtempSync(join(tmpdir(),'ps-akcja-'))
+  t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  const plik=join(dir,'heritage.sqlite'),kopia=join(dir,'kopia-sprzed-usuniecia.sqlite')
+  const osoby=()=>({a:[biegAkcji('1',7000)],b:[biegAkcji('2',3000)]})
+  let db=new DatabaseSync(plik),x=akcja(osoby(),{db})
+  assert.equal(x.raport().metry,10000)
+  db.exec('PRAGMA wal_checkpoint(TRUNCATE)')
+  cpSync(plik,kopia)
+  // Usunięcie przerwane po zachowaniu wkładu i ponowione z tym samym znakiem: wkład liczy się raz.
+  assert.deepEqual(x.raport.zachowaj(null,'a',ZNAK),{zachowano:7000,powtorka:false})
+  assert.deepEqual(x.raport.zachowaj(null,'a',ZNAK),{zachowano:0,powtorka:true})
+  assert.deepEqual(x.usun('a',ZNAK),{zachowano:0,powtorka:true})
+  assert.equal(x.raport().metry,10000)
+  // Zły znak nie przechodzi: numer konta w znaku, znak za krótki.
+  for(const zly of ['b','usuniecie-konta-b-000001',''])assert.throws(()=>x.raport.zachowaj(null,'b',zly),'znak: '+zly)
+  db.close()
+  // Restart: nowa instancja na tym samym pliku.
+  db=new DatabaseSync(plik)
+  x=akcja({b:[biegAkcji('2',3000)]},{db})
+  assert.deepEqual([x.raport().metry,x.raport().odeszli],[10000,7000],'po restarcie')
+  db.close()
+  // Kopia sprzed usunięcia: osoba jest w niej jeszcze z danymi. Ponowione usunięcie idzie tą samą drogą i tym samym znakiem z rejestru.
+  db=new DatabaseSync(kopia)
+  x=akcja(osoby(),{db})
+  assert.equal(x.raport().metry,10000,'w kopii osoba jeszcze biega')
+  assert.deepEqual(x.usun('a',ZNAK),{zachowano:7000,powtorka:false})
+  assert.equal(x.raport().metry,10000,'po odtworzeniu i ponowionym usunięciu')
+  db.close()
+  // Kopia zrobiona po usunięciu niesie księgę i pokwitowanie, więc ponowienie niczego nie dodaje.
+  cpSync(plik,kopia)
+  db=new DatabaseSync(kopia)
+  x=akcja({b:[biegAkcji('2',3000)]},{db})
+  assert.equal(x.raport().metry,10000)
+  db.close()
+})
+
+test('odbiór 6f · zamek na przyszłość: gdy licznik akcji trafi do serwera, usuwanie konta musi najpierw zachować wkład',()=>{
+  // Dziś port akcji nie jest podłączony, więc nie ma kogo wołać. Ta próba pada w dniu, w którym ktoś go podłączy bez drugiej połowy.
+  const zrodla=readdirSync(tu('./'),{recursive:true}).filter(n=>n.endsWith('.mjs')&&!n.includes('node_modules')&&!n.endsWith('.test.mjs')&&!/mutacje/.test(n))
+  const wola=wzor=>zrodla.filter(n=>n!==join('heritage','akcje.mjs')&&wzor.test(readFileSync(tu(n),'utf8')))
+  const licznik=wola(/odczytAkcji\(/),zachowanie=wola(/\.zachowaj\(/)
+  assert.ok(licznik.length===0||zachowanie.length>0,'licznik akcji podłączony w '+licznik.join(', ')+', a nikt nie woła zachowaj przy usuwaniu konta')
 })
 
 test('odbiór 7 · zakres „odczucia” dla trenera: ekran i serwer mówią to samo, a zgoda sprzed zmiany nie rozszerza się sama',async t=>{
