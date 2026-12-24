@@ -123,7 +123,7 @@ test('(4) funkcja: zamek tylko dla żądań samoczynnych, przed zebraniem danych
   for (const op of ['wstaw', 'czytaj', 'przejmij', 'zwolnij']) assert.match(bz, new RegExp(op + ': [^\\n]*coachId[^\\n]*dzien|' + op + ': [^\\n]*coach_id: coachId, brief_date: dzien'), op + ': zawężone do trenera i dnia');
   assert.equal(EF.split('zajmijBrief(').length - 1, 1, 'ręczne „↻” (bez auto) nie przechodzi przez zamek i generuje zawsze');
   assert.match(EF, /const dzien = dzienWarszawa\(\);/); assert.equal(EF.split('zwolnijBrief(').length - 1, 2, 'zwolnienie po złej odpowiedzi modelu i po wyjątku');
-  assert.match(EF, /if \(!brief\) \{\n\s*if \(zajetyPrzez\) await zwolnijBrief\(/); assert.match(EF, /console\.error\("\[Klaudiusz\] Błąd:", e\);\n\s*if \(zajetyPrzez\) await zwolnijBrief\(/);
+  assert.match(EF, /if \(!brief\) \{\n\s*if \(zajetyPrzez\) await zwolnijBrief\(/); assert.match(EF, /console\.error\("\[Klaudiusz\] Błąd:", opisBledu\(e\)\);\n\s*if \(zajetyPrzez\) await zwolnijBrief\(/);
   const zapis = EF.slice(gdzie('async function saveBrief('), gdzie('if (error) throw new Error(`Zapis briefa nieudany'));
   assert.match(zapis, /tokens_out: number, dzien: string\) \{\n\s*const today = dzien;/); assert.doesNotMatch(zapis, /toISOString\(\)\.slice\(0, 10\)/, 'data briefu nie z UTC');
   assert.match(zapis, /onConflict: "coach_id,brief_date"/, 'zapis nadpisuje znacznik gotowym briefem');
