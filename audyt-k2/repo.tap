@@ -1,0 +1,667 @@
+TAP version 13
+# Subtest: (0) reguły dają się wyciąć i uruchomić; inne odznaki działają jak dotąd
+ok 1 - (0) reguły dają się wyciąć i uruchomić; inne odznaki działają jak dotąd
+  ---
+  duration_ms: 2.934948
+  type: 'test'
+  ...
+# Subtest: (1) wejście w grudniu bez treningu w grudniu: żadnej odznaki sezonowej (trening z listopada nie wystarcza)
+ok 2 - (1) wejście w grudniu bez treningu w grudniu: żadnej odznaki sezonowej (trening z listopada nie wystarcza)
+  ---
+  duration_ms: 2.573313
+  type: 'test'
+  ...
+# Subtest: (2) trening w grudniu daje „Zimowego wojownika”; „Świąteczny” dopiero za trening 24–26 grudnia
+ok 3 - (2) trening w grudniu daje „Zimowego wojownika”; „Świąteczny” dopiero za trening 24–26 grudnia
+  ---
+  duration_ms: 5.490194
+  type: 'test'
+  ...
+# Subtest: (3) liczy się doba warszawska treningu, nie UTC
+ok 4 - (3) liczy się doba warszawska treningu, nie UTC
+  ---
+  duration_ms: 1.94688
+  type: 'test'
+  ...
+# Subtest: (4) zima = grudzień, styczeń, luty; lato = czerwiec, lipiec, sierpień; liczy się data treningu, nie data wejścia
+ok 5 - (4) zima = grudzień, styczeń, luty; lato = czerwiec, lipiec, sierpień; liczy się data treningu, nie data wejścia
+  ---
+  duration_ms: 5.647059
+  type: 'test'
+  ...
+# Subtest: (5) „Nowy rok”: trening 1 stycznia, nie wejście 1 stycznia
+ok 6 - (5) „Nowy rok”: trening 1 stycznia, nie wejście 1 stycznia
+  ---
+  duration_ms: 3.850977
+  type: 'test'
+  ...
+# Subtest: (6) w regułach nie ma już odznaki zależnej wyłącznie od dzisiejszej daty
+ok 7 - (6) w regułach nie ma już odznaki zależnej wyłącznie od dzisiejszej daty
+  ---
+  duration_ms: 0.783839
+  type: 'test'
+  ...
+# Subtest: (1) jedna reguła w dwóch kopiach: treść identyczna, wynik ten sam dla każdego typu
+ok 8 - (1) jedna reguła w dwóch kopiach: treść identyczna, wynik ten sam dla każdego typu
+  ---
+  duration_ms: 14.784422
+  type: 'test'
+  ...
+# Subtest: (2) karta wyzwania: „Bieg spokojny” i „spokojny” liczą się do „Mieszanego ognia”; „Dwa akcenty” z tej samej reguły
+ok 9 - (2) karta wyzwania: „Bieg spokojny” i „spokojny” liczą się do „Mieszanego ognia”; „Dwa akcenty” z tej samej reguły
+  ---
+  duration_ms: 13.652308
+  type: 'test'
+  ...
+# Subtest: (3) odznaka: tydzień z „Bieg spokojny” + Tempo + Interwały daje „Mieszany ogień” (było: tylko z typem „Spokojny”)
+ok 10 - (3) odznaka: tydzień z „Bieg spokojny” + Tempo + Interwały daje „Mieszany ogień” (było: tylko z typem „Spokojny”)
+  ---
+  duration_ms: 17.568032
+  type: 'test'
+  ...
+# Subtest: (4) stara kopia pliku klienta (bez rodzajBiegu): reguły nie wywracają się, odznaki zależne od rodzaju czekają
+ok 11 - (4) stara kopia pliku klienta (bez rodzajBiegu): reguły nie wywracają się, odznaki zależne od rodzaju czekają
+  ---
+  duration_ms: 0.687195
+  type: 'test'
+  ...
+# Subtest: (5) żadna reguła odznak nie porównuje już napisu typu
+ok 12 - (5) żadna reguła odznak nie porównuje już napisu typu
+  ---
+  duration_ms: 0.483257
+  type: 'test'
+  ...
+# Subtest: (1) zima i lato: czas lokalny bez strefy staje się prawdziwą chwilą (−1 h zimą, −2 h latem)
+ok 13 - (1) zima i lato: czas lokalny bez strefy staje się prawdziwą chwilą (−1 h zimą, −2 h latem)
+  ---
+  duration_ms: 54.22198
+  type: 'test'
+  ...
+# Subtest: (2) trening po 23:00 zostaje w swoim dniu: chwila w UTC, dzień po polsku
+ok 14 - (2) trening po 23:00 zostaje w swoim dniu: chwila w UTC, dzień po polsku
+  ---
+  duration_ms: 8.815043
+  type: 'test'
+  ...
+# Subtest: (3) pole start_date ze strefą wygrywa; niezgodna para liczy się z lokalnego; bez strefy to UTC; inna strefa aktywności
+ok 15 - (3) pole start_date ze strefą wygrywa; niezgodna para liczy się z lokalnego; bez strefy to UTC; inna strefa aktywności
+  ---
+  duration_ms: 5.329932
+  type: 'test'
+  ...
+# Subtest: (4) zmiana czasu i złe dane: wynik zawsze określony, nigdy wyjątek ani „Invalid Date”
+ok 16 - (4) zmiana czasu i złe dane: wynik zawsze określony, nigdy wyjątek ani „Invalid Date”
+  ---
+  duration_ms: 8.655849
+  type: 'test'
+  ...
+# Subtest: (5) oba importy i wydmuszka zapisują prawdziwą chwilę; nigdzie nie zostało „czas lokalny do logged_at”
+ok 17 - (5) oba importy i wydmuszka zapisują prawdziwą chwilę; nigdzie nie zostało „czas lokalny do logged_at”
+  ---
+  duration_ms: 2.768987
+  type: 'test'
+  ...
+# Subtest: (6) dzień w imporcie: do planu z napisu lokalnego, do kolizji z wpisem ręcznym w dobie warszawskiej
+ok 18 - (6) dzień w imporcie: do planu z napisu lokalnego, do kolizji z wpisem ręcznym w dobie warszawskiej
+  ---
+  duration_ms: 0.237648
+  type: 'test'
+  ...
+# Subtest: (1) OCR przed importem: jednoznaczny wpis z kluczem aplikacji dostaje telemetrię, wkład człowieka zostaje
+ok 19 - (1) OCR przed importem: jednoznaczny wpis z kluczem aplikacji dostaje telemetrię, wkład człowieka zostaje
+  ---
+  duration_ms: 2.486833
+  type: 'test'
+  ...
+# Subtest: (2) dwa prawdziwe treningi dnia: import zawsze osobno
+ok 20 - (2) dwa prawdziwe treningi dnia: import zawsze osobno
+  ---
+  duration_ms: 0.3126
+  type: 'test'
+  ...
+# Subtest: (3) odcinki interwałów z zegarka nie są kandydatami; wpis „Interwały 8 km” nie wchłania odcinka
+ok 21 - (3) odcinki interwałów z zegarka nie są kandydatami; wpis „Interwały 8 km” nie wchłania odcinka
+  ---
+  duration_ms: 0.209295
+  type: 'test'
+  ...
+# Subtest: (4) brak czasu po którejkolwiek stronie albo nieczytelny czas: osobno
+ok 22 - (4) brak czasu po którejkolwiek stronie albo nieczytelny czas: osobno
+  ---
+  duration_ms: 0.19295
+  type: 'test'
+  ...
+# Subtest: (5) granice: dystans co do 0,1 km, czas max(2 min, 10 %), klasa bieg / nie-bieg
+ok 23 - (5) granice: dystans co do 0,1 km, czas max(2 min, 10 %), klasa bieg / nie-bieg
+  ---
+  duration_ms: 0.394293
+  type: 'test'
+  ...
+# Subtest: (6) sync i webhook wołają tę samą regułę z czasem; webhook bierze dobę warszawską, update tylko własnego wpisu, przy 0 wierszy insert
+ok 24 - (6) sync i webhook wołają tę samą regułę z czasem; webhook bierze dobę warszawską, update tylko własnego wpisu, przy 0 wierszy insert
+  ---
+  duration_ms: 0.587775
+  type: 'test'
+  ...
+# Subtest: (1) nagłówek i ścieżka: OAuth = Bearer i zero, stary klucz = Basic i numer, brak poświadczeń = null
+ok 25 - (1) nagłówek i ścieżka: OAuth = Bearer i zero, stary klucz = Basic i numer, brak poświadczeń = null
+  ---
+  duration_ms: 7.012495
+  type: 'test'
+  ...
+# Subtest: (2) Retry-After: sekundy, data HTTP, brak albo śmieci = 900 s, zawsze od 1 s do doby
+ok 26 - (2) Retry-After: sekundy, data HTTP, brak albo śmieci = 900 s, zawsze od 1 s do doby
+  ---
+  duration_ms: 1.317753
+  type: 'test'
+  ...
+# Subtest: (3) zapytajIntervals: nie rzuca; 429 oddaje czekajS; błąd sieci = status 0; nagłówek tylko z auth
+ok 27 - (3) zapytajIntervals: nie rzuca; 429 oddaje czekajS; błąd sieci = status 0; nagłówek tylko z auth
+  ---
+  duration_ms: 1.336823
+  type: 'test'
+  ...
+# Subtest: (4) odwołanie tokena: DELETE disconnect-app z Bearer; 200 i 401 = odwołany; klucz API i brak tokena bez zapytania
+ok 28 - (4) odwołanie tokena: DELETE disconnect-app z Bearer; 200 i 401 = odwołany; klucz API i brak tokena bez zapytania
+  ---
+  duration_ms: 0.873895
+  type: 'test'
+  ...
+# Subtest: (5) rozlacz: odwołanie, poświadczenia, zerowanie pól, status; usunDane dokłada wellness i kopię szczegółów; treningi nietknięte
+ok 29 - (5) rozlacz: odwołanie, poświadczenia, zerowanie pól, status; usunDane dokłada wellness i kopię szczegółów; treningi nietknięte
+  ---
+  duration_ms: 1.213767
+  type: 'test'
+  ...
+# Subtest: (6) oznaczMartwyToken: pierwsze wykrycie = flaga i dwa powiadomienia; zawsze kasuje poświadczenia; athlete_id zostaje
+ok 30 - (6) oznaczMartwyToken: pierwsze wykrycie = flaga i dwa powiadomienia; zawsze kasuje poświadczenia; athlete_id zostaje
+  ---
+  duration_ms: 4.861607
+  type: 'test'
+  ...
+# Subtest: (7) wydmuszka tylko z Garmina, Strava pominięta (także z urządzeniem Garmina)
+ok 31 - (7) wydmuszka tylko z Garmina, Strava pominięta (także z urządzeniem Garmina)
+  ---
+  duration_ms: 2.689618
+  type: 'test'
+  ...
+# Subtest: (8) ogniwo: zaślepki Stravy nie są źródłem ani „nowe w intervals”; liczone w szczegółach
+ok 32 - (8) ogniwo: zaślepki Stravy nie są źródłem ani „nowe w intervals”; liczone w szczegółach
+  ---
+  duration_ms: 2.357067
+  type: 'test'
+  ...
+# Subtest: (9) strażnik: nagłówek Basic składa tylko intervals-zapytanie.mjs; markIntervalsDead zniknął z funkcji
+ok 33 - (9) strażnik: nagłówek Basic składa tylko intervals-zapytanie.mjs; markIntervalsDead zniknął z funkcji
+  ---
+  duration_ms: 93.430487
+  type: 'test'
+  ...
+# Subtest: (10) intervals-odlacz: tylko właściciel, rozlacz po stronie serwera, bez tokena w odpowiedzi; config verify_jwt
+ok 34 - (10) intervals-odlacz: tylko właściciel, rozlacz po stronie serwera, bez tokena w odpowiedzi; config verify_jwt
+  ---
+  duration_ms: 2.566923
+  type: 'test'
+  ...
+# Subtest: (11) delete-account: token czytany przed rpc, odwołanie i zerowanie pól po udanym rpc, przed kolejką zdjęć
+ok 35 - (11) delete-account: token czytany przed rpc, odwołanie i zerowanie pól po udanym rpc, przed kolejką zdjęć
+  ---
+  duration_ms: 0.942418
+  type: 'test'
+  ...
+# Subtest: (12) webhook: import tylko z wierszem poświadczeń, Strava pominięta, wydmuszka tylko Garmina, 401 przy trasie kasuje token
+ok 36 - (12) webhook: import tylko z wierszem poświadczeń, Strava pominięta, wydmuszka tylko Garmina, 401 przy trasie kasuje token
+  ---
+  duration_ms: 0.340452
+  type: 'test'
+  ...
+# Subtest: (13) sync: bez nowych kluczy API, wellness 4 pola, Strava pominięta i policzona, 429 i 401 przez wspólny moduł
+ok 37 - (13) sync: bez nowych kluczy API, wellness 4 pola, Strava pominięta i policzona, 429 i 401 przez wspólny moduł
+  ---
+  duration_ms: 4.721726
+  type: 'test'
+  ...
+# Subtest: (14) status: bez tokena ogniwo token bez zapytania; 401 kasuje token; wszyscy z przerwą i stopem na 429; klucz_api w szczegółach
+ok 38 - (14) status: bez tokena ogniwo token bez zapytania; 401 kasuje token; wszyscy z przerwą i stopem na 429; klucz_api w szczegółach
+  ---
+  duration_ms: 0.437579
+  type: 'test'
+  ...
+# Subtest: (15) wyprawa: cron tylko trwające wyprawy, webhook także zakończone, próba testowa jak dotąd; 429 kończy przebieg
+ok 39 - (15) wyprawa: cron tylko trwające wyprawy, webhook także zakończone, próba testowa jak dotąd; 429 kończy przebieg
+  ---
+  duration_ms: 0.426882
+  type: 'test'
+  ...
+# Subtest: (16) profil: bez formularza klucza API, odłączenie przez serwer z pytaniem o dane (domyślnie usuń), prośba o ponowne połączenie
+ok 40 - (16) profil: bez formularza klucza API, odłączenie przez serwer z pytaniem o dane (domyślnie usuń), prośba o ponowne połączenie
+  ---
+  duration_ms: 15.841614
+  type: 'test'
+  ...
+# Subtest: (19) prośba o ponowne połączenie: jedno powiadomienie na konto ze starym kluczem, bez duplikatów, błąd odczytu = bez wpisu
+ok 41 - (19) prośba o ponowne połączenie: jedno powiadomienie na konto ze starym kluczem, bez duplikatów, błąd odczytu = bez wpisu
+  ---
+  duration_ms: 1.191073
+  type: 'test'
+  ...
+# Subtest: (17) trasy: nagłówek ze wspólnego modułu, zapiszTrase oddaje kod, 401 w dociąganiu kasuje token
+ok 42 - (17) trasy: nagłówek ze wspólnego modułu, zapiszTrase oddaje kod, 401 w dociąganiu kasuje token
+  ---
+  duration_ms: 1.868312
+  type: 'test'
+  ...
+# Subtest: (18) wspólny moduł: linie import/export bez napisów (wdrożenie --use-api bierze napis ze ścieżką za plik)
+ok 43 - (18) wspólny moduł: linie import/export bez napisów (wdrożenie --use-api bierze napis ze ścieżką za plik)
+  ---
+  duration_ms: 0.437679
+  type: 'test'
+  ...
+# Subtest: 627a: generate-coach-brief nie czyta Stravy i nie podaje jej modelowi
+ok 44 - 627a: generate-coach-brief nie czyta Stravy i nie podaje jej modelowi
+  ---
+  duration_ms: 3.521711
+  type: 'test'
+  ...
+# Subtest: 627a: generate-training-plan nie czyta Stravy i nie podaje jej modelowi
+ok 45 - 627a: generate-training-plan nie czyta Stravy i nie podaje jej modelowi
+  ---
+  duration_ms: 20.394566
+  type: 'test'
+  ...
+# Subtest: 627a: input_strava_activities_count zostaje w zapisie planu i jest zawsze 0
+ok 46 - 627a: input_strava_activities_count zostaje w zapisie planu i jest zawsze 0
+  ---
+  duration_ms: 3.090932
+  type: 'test'
+  ...
+# Subtest: 627a: panel trenera bez zakładki i panelu Stravy; pasek zakładek kończy się na Planach
+ok 47 - 627a: panel trenera bez zakładki i panelu Stravy; pasek zakładek kończy się na Planach
+  ---
+  duration_ms: 2.120792
+  type: 'test'
+  ...
+# Subtest: 627a: kalendarz bez aktywności Stravy (także u trenera); link wpisany przez zawodnika zostaje
+ok 48 - 627a: kalendarz bez aktywności Stravy (także u trenera); link wpisany przez zawodnika zostaje
+  ---
+  duration_ms: 8.454415
+  type: 'test'
+  ...
+# Subtest: 627a: zakładki panelu trenera spójne: każdy przycisk ma wpis w ptab(), każdy wpis panel, każdy panel wpis
+ok 49 - 627a: zakładki panelu trenera spójne: każdy przycisk ma wpis w ptab(), każdy wpis panel, każdy panel wpis
+  ---
+  duration_ms: 1.123531
+  type: 'test'
+  ...
+# Subtest: 627a: numerowane punkty promptu planu idą po kolei (punkt o Stravie usunięty, dalsze przenumerowane)
+ok 50 - 627a: numerowane punkty promptu planu idą po kolei (punkt o Stravie usunięty, dalsze przenumerowane)
+  ---
+  duration_ms: 3.738416
+  type: 'test'
+  ...
+# Subtest: 627a: moduły _shared, które importują brief i plan (także pośrednio), też nie czytają Stravy
+ok 51 - 627a: moduły _shared, które importują brief i plan (także pośrednio), też nie czytają Stravy
+  ---
+  duration_ms: 2.370107
+  type: 'test'
+  ...
+# Subtest: 627a: przykład kopiowania athlete_id w prompcie briefu jest atrapą, bez identyfikatora konta
+ok 52 - 627a: przykład kopiowania athlete_id w prompcie briefu jest atrapą, bez identyfikatora konta
+  ---
+  duration_ms: 1.518185
+  type: 'test'
+  ...
+# Subtest: samokontrola: detektory łapią usunięty kod Stravy, a przepuszczają to, co zostaje
+ok 53 - samokontrola: detektory łapią usunięty kod Stravy, a przepuszczają to, co zostaje
+  ---
+  duration_ms: 1.300767
+  type: 'test'
+  ...
+# Subtest: (1) wpis z rana i równy bieg z zegarka wieczorem to dwa treningi, tak samo ręczny jak ze zrzutu
+ok 54 - (1) wpis z rana i równy bieg z zegarka wieczorem to dwa treningi, tak samo ręczny jak ze zrzutu
+  ---
+  duration_ms: 5.808253
+  type: 'test'
+  ...
+# Subtest: (2) ten sam trening nadal jest jeden: wpis minutę po mecie, godzinę później i dopiero wieczorem
+ok 55 - (2) ten sam trening nadal jest jeden: wpis minutę po mecie, godzinę później i dopiero wieczorem
+  ---
+  duration_ms: 0.348775
+  type: 'test'
+  ...
+# Subtest: (3) granica to koniec biegu, z zapasem dwóch minut na różnicę zegarów
+ok 56 - (3) granica to koniec biegu, z zapasem dwóch minut na różnicę zegarów
+  ---
+  duration_ms: 0.35888
+  type: 'test'
+  ...
+# Subtest: (4) bez dowodu reguła z 8.12 działa jak dotąd
+ok 57 - (4) bez dowodu reguła z 8.12 działa jak dotąd
+  ---
+  duration_ms: 0.461985
+  type: 'test'
+  ...
+# Subtest: (5) nowy warunek nigdy nie dodaje scalenia: na 4000 losowych dni tylko odmawia
+ok 58 - (5) nowy warunek nigdy nie dodaje scalenia: na 4000 losowych dni tylko odmawia
+  ---
+  duration_ms: 66.137575
+  type: 'test'
+  ...
+# Subtest: (6) sync i webhook podają regule obie chwile: start importu i chwilę zapisu wpisu
+ok 59 - (6) sync i webhook podają regule obie chwile: start importu i chwilę zapisu wpisu
+  ---
+  duration_ms: 0.79724
+  type: 'test'
+  ...
+# Subtest: zestaw: 6 slugów w kolejności Filipa, bez imienia, plik assets/odznaki/<slug>.webp, zaślepka SVG; usunięte nie wracają
+ok 60 - zestaw: 6 slugów w kolejności Filipa, bez imienia, plik assets/odznaki/<slug>.webp, zaślepka SVG; usunięte nie wracają
+  ---
+  duration_ms: 4.215145
+  type: 'test'
+  ...
+# Subtest: okno: przed startem i po zamknięciu nic; dzień startu i dzień zamknięcia włącznie
+ok 61 - okno: przed startem i po zamknięciu nic; dzień startu i dzień zamknięcia włącznie
+  ---
+  duration_ms: 28.880869
+  type: 'test'
+  ...
+# Subtest: progi i sponsor (zapas z wkładu; właściwie przyznaje RPC deklaracji)
+ok 62 - progi i sponsor (zapas z wkładu; właściwie przyznaje RPC deklaracji)
+  ---
+  duration_ms: 1.148709
+  type: 'test'
+  ...
+# Subtest: „7 dni z rzędu": blizny Filipa — 6 + przerwa + 7 = raz; seria od 6.11 = brak; wstecz po zamknięciu = brak
+ok 63 - „7 dni z rzędu": blizny Filipa — 6 + przerwa + 7 = raz; seria od 6.11 = brak; wstecz po zamknięciu = brak
+  ---
+  duration_ms: 38.036179
+  type: 'test'
+  ...
+# Subtest: zawodnik.html: bramka okna w awardBadge i w paczce; \#100kmDlaKasi dziś nie przechodzi (naprawa przyznawania wstecz)
+ok 64 - zawodnik.html: bramka okna w awardBadge i w paczce; \#100kmDlaKasi dziś nie przechodzi (naprawa przyznawania wstecz)
+  ---
+  duration_ms: 23.817698
+  type: 'test'
+  ...
+# Subtest: odznaki.html: katalog akcji dopiero po starcie, obraz z assets/odznaki z zaślepką; okienko zna nazwy akcji
+ok 65 - odznaki.html: katalog akcji dopiero po starcie, obraz z assets/odznaki z zaślepką; okienko zna nazwy akcji
+  ---
+  duration_ms: 1.870625
+  type: 'test'
+  ...
+# Subtest: ŚCIEŻKA 1 — kolizja jednoznaczna → wzbogacenie
+    # Subtest: ten sam dystans co do metra (przypadek Damiana 16.08)
+    ok 1 - ten sam dystans co do metra (przypadek Damiana 16.08)
+      ---
+      duration_ms: 6.002304
+      type: 'test'
+      ...
+    # Subtest: od 8.12 dystans co do 0,1 km: 5 % różnicy (10,0 vs 9,5) już NIE scala
+    ok 2 - od 8.12 dystans co do 0,1 km: 5 % różnicy (10,0 vs 9,5) już NIE scala
+      ---
+      duration_ms: 0.2591
+      type: 'test'
+      ...
+    # Subtest: wzbogacenie NIE dotyka wkładu człowieka
+    ok 3 - wzbogacenie NIE dotyka wkładu człowieka
+      ---
+      duration_ms: 0.575386
+      type: 'test'
+      ...
+    1..3
+ok 66 - ŚCIEŻKA 1 — kolizja jednoznaczna → wzbogacenie
+  ---
+  duration_ms: 9.625338
+  type: 'test'
+  ...
+# Subtest: ŚCIEŻKA 2 — dwa wpisy ręczne tego samego dnia → import obok
+    # Subtest: ⚠️ dwa pasujące → NIE zgadujemy, który
+    ok 1 - ⚠️ dwa pasujące → NIE zgadujemy, który
+      ---
+      duration_ms: 0.394794
+      type: 'test'
+      ...
+    # Subtest: …nawet gdy tylko jeden ma zgodny czas — to zgadywanie
+    ok 2 - …nawet gdy tylko jeden ma zgodny czas — to zgadywanie
+      ---
+      duration_ms: 0.210607
+      type: 'test'
+      ...
+    # Subtest: dwa ręczne, ale tylko jeden w tolerancji → wzbogacenie
+    ok 3 - dwa ręczne, ale tylko jeden w tolerancji → wzbogacenie
+      ---
+      duration_ms: 0.341263
+      type: 'test'
+      ...
+    1..3
+ok 67 - ŚCIEŻKA 2 — dwa wpisy ręczne tego samego dnia → import obok
+  ---
+  duration_ms: 3.820961
+  type: 'test'
+  ...
+# Subtest: ŚCIEŻKA 3 — dystans różny o 15% → import obok
+    # Subtest: 15% poza tolerancją
+    ok 1 - 15% poza tolerancją
+      ---
+      duration_ms: 0.416026
+      type: 'test'
+      ...
+    # Subtest: przypadek Damiana 18.08 (9,8%) — świadomie NIE scalamy
+    ok 2 - przypadek Damiana 18.08 (9,8%) — świadomie NIE scalamy
+      ---
+      duration_ms: 0.229736
+      type: 'test'
+      ...
+    1..2
+ok 68 - ŚCIEŻKA 3 — dystans różny o 15% → import obok
+  ---
+  duration_ms: 2.672723
+  type: 'test'
+  ...
+# Subtest: BARIERY, bez których reguła szkodzi
+    # Subtest: ⚠️ rower NIE scala się z biegiem mimo identycznego dystansu
+    ok 1 - ⚠️ rower NIE scala się z biegiem mimo identycznego dystansu
+      ---
+      duration_ms: 0.217959
+      type: 'test'
+      ...
+    # Subtest: brak dystansu (siłownia) → zawsze osobno
+    ok 2 - brak dystansu (siłownia) → zawsze osobno
+      ---
+      duration_ms: 0.45189
+      type: 'test'
+      ...
+    # Subtest: wpis już wzbogacony (external_source=intervals) nie jest ruszany drugi raz
+    ok 3 - wpis już wzbogacony (external_source=intervals) nie jest ruszany drugi raz
+      ---
+      duration_ms: 0.163626
+      type: 'test'
+      ...
+    # Subtest: 8.12: klucz formularza aplikacji (external_source=app) NIE znaczy „wzbogacony”
+    ok 4 - 8.12: klucz formularza aplikacji (external_source=app) NIE znaczy „wzbogacony”
+      ---
+      duration_ms: 0.332501
+      type: 'test'
+      ...
+    # Subtest: wiersz z importu nie jest kandydatem (dedup robi to piętro wyżej)
+    ok 5 - wiersz z importu nie jest kandydatem (dedup robi to piętro wyżej)
+      ---
+      duration_ms: 0.149845
+      type: 'test'
+      ...
+    # Subtest: brak kandydatów → zwykły import
+    ok 6 - brak kandydatów → zwykły import
+      ---
+      duration_ms: 1.576132
+      type: 'test'
+      ...
+    1..6
+ok 69 - BARIERY, bez których reguła szkodzi
+  ---
+  duration_ms: 3.78079
+  type: 'test'
+  ...
+# Subtest: lista typów biegowych zgadza się z sb.js (przez re-eksport z reguly-treningow.mjs, nie własną kopię)
+ok 70 - lista typów biegowych zgadza się z sb.js (przez re-eksport z reguly-treningow.mjs, nie własną kopię)
+  ---
+  duration_ms: 22.609139
+  type: 'test'
+  ...
+# Subtest: atrapa mierzy, a nie połyka (przyrząd pomiarowy też ma test)
+    # Subtest: upsert zapisuje wiersze i oddaje je w .select()
+    ok 1 - upsert zapisuje wiersze i oddaje je w .select()
+      ---
+      duration_ms: 1.81374
+      type: 'test'
+      ...
+    # Subtest: insert zapisuje wiersze i odnotowuje wywołanie
+    ok 2 - insert zapisuje wiersze i odnotowuje wywołanie
+      ---
+      duration_ms: 0.343226
+      type: 'test'
+      ...
+    # Subtest: nietkniętа tabela ma ZERO wierszy i ZERO wywołań
+    ok 3 - nietkniętа tabela ma ZERO wierszy i ZERO wywołań
+      ---
+      duration_ms: 0.20553
+      type: 'test'
+      ...
+    1..3
+ok 71 - atrapa mierzy, a nie połyka (przyrząd pomiarowy też ma test)
+  ---
+  duration_ms: 3.416022
+  type: 'suite'
+  ...
+# Subtest: filtr WYZW — trzy liczby, każda osobno
+    # Subtest: cicho=true + odznaka wyzwania w paczce -> DOKŁADNIE 1 powiadomienie
+    ok 1 - cicho=true + odznaka wyzwania w paczce -> DOKŁADNIE 1 powiadomienie
+      ---
+      duration_ms: 2.019049
+      type: 'test'
+      ...
+    # Subtest: cicho=true bez odznaki wyzwania -> DOKŁADNIE 0 powiadomień
+    ok 2 - cicho=true bez odznaki wyzwania -> DOKŁADNIE 0 powiadomień
+      ---
+      duration_ms: 0.431579
+      type: 'test'
+      ...
+    # Subtest: cicho=false -> tyle powiadomień, ile odznak
+    ok 3 - cicho=false -> tyle powiadomień, ile odznak
+      ---
+      duration_ms: 0.906675
+      type: 'test'
+      ...
+    1..3
+ok 72 - filtr WYZW — trzy liczby, każda osobno
+  ---
+  duration_ms: 3.622372
+  type: 'suite'
+  ...
+# Subtest: cisza filtruje POWIADOMIENIA, nie ZAPIS
+    # Subtest: cicho=true, z wyzwaniem: achievements = KOMPLET 41, notifications = 1
+    ok 1 - cicho=true, z wyzwaniem: achievements = KOMPLET 41, notifications = 1
+      ---
+      duration_ms: 0.800104
+      type: 'test'
+      ...
+    # Subtest: cicho=true, bez wyzwania: achievements = KOMPLET 41, notifications = 0
+    ok 2 - cicho=true, bez wyzwania: achievements = KOMPLET 41, notifications = 0
+      ---
+      duration_ms: 0.368916
+      type: 'test'
+      ...
+    # Subtest: cicho=false: achievements = KOMPLET 41, notifications = 41
+    ok 3 - cicho=false: achievements = KOMPLET 41, notifications = 41
+      ---
+      duration_ms: 0.690599
+      type: 'test'
+      ...
+    # Subtest: liczba w achievements NIE zależy od cicho — porównanie wprost
+    ok 4 - liczba w achievements NIE zależy od cicho — porównanie wprost
+      ---
+      duration_ms: 1.209971
+      type: 'test'
+      ...
+    1..4
+ok 73 - cisza filtruje POWIADOMIENIA, nie ZAPIS
+  ---
+  duration_ms: 3.427709
+  type: 'suite'
+  ...
+# Subtest: pusta kolejka — zero wszystkiego, bez pustego zapytania
+    # Subtest: brak nowych odznak nie dotyka ŻADNEJ tabeli
+    ok 1 - brak nowych odznak nie dotyka ŻADNEJ tabeli
+      ---
+      duration_ms: 0.289335
+      type: 'test'
+      ...
+    1..1
+ok 74 - pusta kolejka — zero wszystkiego, bez pustego zapytania
+  ---
+  duration_ms: 0.388294
+  type: 'suite'
+  ...
+# Subtest: okno wyzwania liczy DOBĘ WARSZAWSKĄ, nie UTC
+    # Subtest: stary slice(0,10) FAKTYCZNIE wykluczał ten log — założenie testu
+    ok 1 - stary slice(0,10) FAKTYCZNIE wykluczał ten log — założenie testu
+      ---
+      duration_ms: 0.966815
+      type: 'test'
+      ...
+    # Subtest: bieg o 22:51 UTC 14.08 WPADA do okna (00:51 czasu polskiego 15.08)
+    ok 2 - bieg o 22:51 UTC 14.08 WPADA do okna (00:51 czasu polskiego 15.08)
+      ---
+      duration_ms: 2.973025
+      type: 'test'
+      ...
+    # Subtest: bieg o 20:00 UTC 14.08 NIE wpada (22:00 czasu polskiego, wciąż 14.08)
+    ok 3 - bieg o 20:00 UTC 14.08 NIE wpada (22:00 czasu polskiego, wciąż 14.08)
+      ---
+      duration_ms: 1.146516
+      type: 'test'
+      ...
+    # Subtest: ostatnia godzina okna po stronie warszawskiej też się liczy
+    ok 4 - ostatnia godzina okna po stronie warszawskiej też się liczy
+      ---
+      duration_ms: 1.174268
+      type: 'test'
+      ...
+    # Subtest: dzień po zamknięciu okna nie liczy się mimo bliskiej godziny UTC
+    ok 5 - dzień po zamknięciu okna nie liczy się mimo bliskiej godziny UTC
+      ---
+      duration_ms: 1.134026
+      type: 'test'
+      ...
+    # Subtest: próg 100 km liczy tylko biegi Z OKNA
+    ok 6 - próg 100 km liczy tylko biegi Z OKNA
+      ---
+      duration_ms: 2.308995
+      type: 'test'
+      ...
+    # Subtest: 200 km sprzed okna NIE daje odznaki wyzwania
+    ok 7 - 200 km sprzed okna NIE daje odznaki wyzwania
+      ---
+      duration_ms: 1.045844
+      type: 'test'
+      ...
+    # Subtest: trening nie-biegowy w oknie nie dolicza kilometrów
+    ok 8 - trening nie-biegowy w oknie nie dolicza kilometrów
+      ---
+      duration_ms: 1.279756
+      type: 'test'
+      ...
+    1..8
+ok 75 - okno wyzwania liczy DOBĘ WARSZAWSKĄ, nie UTC
+  ---
+  duration_ms: 12.501707
+  type: 'suite'
+  ...
+1..75
+# tests 103
+# suites 5
+# pass 103
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 687.178188

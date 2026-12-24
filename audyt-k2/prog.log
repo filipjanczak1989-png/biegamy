@@ -1,0 +1,24 @@
+PM-potem-obydwa sync km 50 oczekiwano 45, dystans_50 oczekiwano false, jest true
+PM-potem-obydwa webhook km 50 oczekiwano 45, dystans_50 oczekiwano false, jest true
+osobno-PM-AM sync km 50 oczekiwano 45, dystans_50 oczekiwano false, jest true
+osobno-PM-AM webhook km 50 oczekiwano 45, dystans_50 oczekiwano false, jest true
+osobno-AM-PM sync km 45 oczekiwano 45, dystans_50 oczekiwano false, jest false
+osobno-AM-PM webhook km 45 oczekiwano 45, dystans_50 oczekiwano false, jest false
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Przedwczesne zakwalifikowanie do odznaki dystans_50
+
+4 !== 0
+
+    at file://audit/prog.mjs:17:8 {
+  generatedMessage: false,
+  code: 'ERR_ASSERTION',
+  actual: 4,
+  expected: 0,
+  operator: 'strictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.12.0
