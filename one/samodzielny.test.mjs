@@ -83,6 +83,7 @@ test('zajęte dni: pominięcie, zastąpienie i dzień wolny, a plan trenera zost
   assert.equal(pomin.pominiete,3,'pomijamy też dzień trenera')
   const [z,q]=await x.zapisz(ania,{kolizje:'zastap'})
   assert.deepEqual([z.zastapione,z.nowe],[2,wzor.nowe])
+  assert.equal(await x.st('zapiszPlan',{...q,wersja:q.wersja-1},ania),409,'podgląd sprzed zmiany planu na drugim urządzeniu')
   await ok('zapiszPlan',q,ania)
   const tydzien=await x.tydzien(NAST,ania)
   assert.deepEqual(tydzien.jednostki.filter(j=>j.autor==='trener').map(j=>[j.data,j.typ,j.metry]),[[dzienTrenera,'Długi bieg',12000]])
