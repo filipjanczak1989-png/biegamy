@@ -1,0 +1,22 @@
+SHA 2396d98054af23326b8a07be76e241e395e52899
+drzewo czyste: tak
+node v24.12.0, Linux 6.18.44-fc-v5705, postgres (PostgreSQL) 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
+testy: kod 0
+# tests 4976
+# pass 4974
+# fail 0
+# cancelled 0
+# skipped 2
+# duration_ms 279572.109773
+ok 428 - baza: sam fakt z zegarka, jeden bonus na dzień, tylko tabele gry, nic w rankingu # SKIP migracja poza commitem
+ok 3261 - (4) prawdziwy Deno: import _shared/general-serwer.mjs liczy tak samo jak Node # SKIP brak deno w tym środowisku (CI); wariant (2) pokrywa moduł ESM
+bramka-reguly: kod 0
+bramka-reguly --samokontrola: kod 0
+bramka-commit: kod 0
+bramka-commit --samokontrola: kod 0
+bramka-karta: kod 0
+bramka-cdn: kod 0
+bramka-commit --ci origin/main..HEAD: kod 0
+  ✅ Same ostrzeżenia — przechodzi.
+sprawdz-run-types: kod 0
+KONIEC

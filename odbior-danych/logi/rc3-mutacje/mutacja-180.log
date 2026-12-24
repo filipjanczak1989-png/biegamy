@@ -1,0 +1,150 @@
+Mutacja Convergence nr 180
+SHA 30755e3e196acd20b1cb3954a8e95dbf554c2ff0
+Środowisko: Linux, node v24.12.0
+Polecenie (katalog one): node --no-warnings --test --test-timeout=60000 --test-force-exit --test-reporter=tap hosting-gospodarz.test.mjs
+Ten sam plik testów bez mutacji: kod 0, tests 15, pass 15, fail 0, cancelled 0, skipped 0, 18.6 s
+Wynik: WYKRYTA asercją albo wyjątkiem
+Kod 1, tests 15, pass 14, fail 1, cancelled 0, skipped 0, 18.6 s, limit całego biegu nie
+Rodzaje porażek: testCodeFailure 1
+
+Zmiana:
+diff --git a/one/hosting/nadzor.mjs b/one/hosting/nadzor.mjs
+index 5c8689f5..bda7ad14 100644
+--- a/one/hosting/nadzor.mjs
++++ b/one/hosting/nadzor.mjs
+@@ -26,3 +26,2 @@ export function nadzor({zegar=Date.now,commit,katalog,kopie,zalegle,klucze,dzien
+       if(k.wynik!=='ok')return 'kopia zapasowa: '+k.wynik
+-      if(teraz-k.ostatnia>p.kopia)return 'kopia zapasowa jest za stara'
+       return k.nieoczyszczone?'kopie czekają na usunięcie danych: '+k.nieoczyszczone:null
+
+Pełny zapis testów:
+TAP version 13
+# Subtest: gospodarz: tryb docelowy bez dróg laboratoryjnych, usunięcie konta sprząta też kopie, zdrowie bez danych osób
+not ok 1 - gospodarz: tryb docelowy bez dróg laboratoryjnych, usunięcie konta sprząta też kopie, zdrowie bez danych osób
+  ---
+  duration_ms: 1698.969402
+  type: 'test'
+  location: '/home/claude/rc3base/one/hosting-gospodarz.test.mjs:44:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    +   'ok',
+    +   []
+    -   'uwaga',
+    -   [
+    -     'kopia zapasowa jest za stara'
+    -   ]
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'uwaga'
+    1:
+      0: 'kopia zapasowa jest za stara'
+  actual:
+    0: 'ok'
+    1:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/claude/rc3base/one/hosting-gospodarz.test.mjs:136:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1113:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+  ...
+# Subtest: cofnięta zgoda na dane o zdrowiu przy pracującym serwerze: najpierw wpis poza bazami, potem czyste bazy i kopie, a dziennik usługi milczy o tym, kogo i czego dotyczy
+ok 2 - cofnięta zgoda na dane o zdrowiu przy pracującym serwerze: najpierw wpis poza bazami, potem czyste bazy i kopie, a dziennik usługi milczy o tym, kogo i czego dotyczy
+  ---
+  duration_ms: 478.450859
+  type: 'test'
+  ...
+# Subtest: zamknięta Beta: samo konto BiegaMy.run nie wystarcza, zaproszenia wydaje obsługa przy pracującym serwerze
+ok 3 - zamknięta Beta: samo konto BiegaMy.run nie wystarcza, zaproszenia wydaje obsługa przy pracującym serwerze
+  ---
+  duration_ms: 617.934485
+  type: 'test'
+  ...
+# Subtest: poza laboratorium nie ma zmyślonych biegów ani ekranów, które mówią o danych testowych
+ok 4 - poza laboratorium nie ma zmyślonych biegów ani ekranów, które mówią o danych testowych
+  ---
+  duration_ms: 148.7194
+  type: 'test'
+  ...
+# Subtest: operator przy pracującym serwerze: dopuszczenie do FIT, zawieszenie konta i drugi operator
+ok 5 - operator przy pracującym serwerze: dopuszczenie do FIT, zawieszenie konta i drugi operator
+  ---
+  duration_ms: 976.442323
+  type: 'test'
+  ...
+# Subtest: inny program czyta bazy przy pracującym serwerze: zapis czeka na niego i zostaje po restarcie
+ok 6 - inny program czyta bazy przy pracującym serwerze: zapis czeka na niego i zostaje po restarcie
+  ---
+  duration_ms: 1411.001824
+  type: 'test'
+  ...
+# Subtest: gospodarz nie startuje poza uzgodnionymi warunkami
+ok 7 - gospodarz nie startuje poza uzgodnionymi warunkami
+  ---
+  duration_ms: 8.971392
+  type: 'test'
+  ...
+# Subtest: otwarty zamek Bety nie wystarcza: potrzebne są jeszcze zatwierdzone dokumenty, a poza próbą tylko Linux
+ok 8 - otwarty zamek Bety nie wystarcza: potrzebne są jeszcze zatwierdzone dokumenty, a poza próbą tylko Linux
+  ---
+  duration_ms: 226.877451
+  type: 'test'
+  ...
+# Subtest: pliki systemd: jedna usługa, te same zabezpieczenia, a poza One nikt nie dostaje jego uprawnień
+ok 9 - pliki systemd: jedna usługa, te same zabezpieczenia, a poza One nikt nie dostaje jego uprawnień
+  ---
+  duration_ms: 0.651858
+  type: 'test'
+  ...
+# Subtest: zegar serwera cofnięty przed początek rejestru: usunięcie czeka, zamiast po cichu wypaść z rejestru
+ok 10 - zegar serwera cofnięty przed początek rejestru: usunięcie czeka, zamiast po cichu wypaść z rejestru
+  ---
+  duration_ms: 281.054146
+  type: 'test'
+  ...
+# Subtest: nadzór mówi wprost, gdy serwer nie umie przerabiać zdjęć
+ok 11 - nadzór mówi wprost, gdy serwer nie umie przerabiać zdjęć
+  ---
+  duration_ms: 780.617676
+  type: 'test'
+  ...
+# Subtest: nadzór: druga lokalizacja i świadek usunięć mają swoje terminy
+ok 12 - nadzór: druga lokalizacja i świadek usunięć mają swoje terminy
+  ---
+  duration_ms: 1.651015
+  type: 'test'
+  ...
+# Subtest: aktualizacja: próba na kopii, kopia przed zmianą, wycofanie samym przełączeniem kodu
+ok 13 - aktualizacja: próba na kopii, kopia przed zmianą, wycofanie samym przełączeniem kodu
+  ---
+  duration_ms: 7050.370487
+  type: 'test'
+  ...
+# Subtest: powrót po zmianie budowy baz: najpierw pytanie o zapisy i próba starego wydania, dopiero potem zatrzymanie
+ok 14 - powrót po zmianie budowy baz: najpierw pytanie o zapisy i próba starego wydania, dopiero potem zatrzymanie
+  ---
+  duration_ms: 2456.946316
+  type: 'test'
+  ...
+# Subtest: wydanie, którego mapa danych nie zna baz, odpada przy próbie, a powrót na takie bazy mówi, co czeka
+ok 15 - wydanie, którego mapa danych nie zna baz, odpada przy próbie, a powrót na takie bazy mówi, co czeka
+  ---
+  duration_ms: 2304.048046
+  type: 'test'
+  ...
+1..15
+# tests 15
+# suites 0
+# pass 14
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 18588.711276

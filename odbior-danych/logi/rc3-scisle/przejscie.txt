@@ -1,0 +1,79 @@
+SHA 32ea29b6ab645e36f050c84ff61e1957f932277b (kod aplikacji taki sam jak na 30755e3e). Sam limit czasu nie jest wykryciem.
+wykryta  paczka.mjs s.syntetyczna===true||MIGRACJA_DOZWOLONA
+wykryta  paczka.mjs wymagaj(!s.roznice.length,409,
+wykryta  paczka.mjs ||skrot(readFileSync(p))!==o.sha256
+wykryta  paczka.mjs if(m.mapa!==WERSJA_MAPY_ZRODLA)
+wykryta  paczka.mjs if(Object.keys(m.tabele).sort().join()!==[...WYCHODZACE].sort().join()
+wykryta  paczka.mjs  overriding system value
+wykryta  paczka.mjs Object.values(s.liczby).every(n=>Number(n)===0)
+wykryta  paczka.mjs setval(s,n+1,false)
+wykryta  rozliczenie.mjs         sprawdz(!r.dane.komentarz&&!r.dane.trener,'notatka po treningu
+wykryta  rozliczenie.mjs sprawdz(!r.dane.komentarz&&!r.dane.trener,
+wykryta  przeklad.mjs u.banned_until==='infinity'||(ms(u.banned_until)??0)>Date.UTC(3000,0,1
+wykryta  przeklad.mjs else if(poLogowaniu.has(a.user_id))l='drugi-profil'
+wykryta  przeklad.mjs t&&o.trener===t.ath&&p.status==='przyjeta'
+wykryta  przeklad.mjs       if(numery.has(x.l.external_id))dubel.set(
+wykryta  przeklad.mjs zeStravy(l)?'ze-stravy':
+wykryta  przeklad.mjs utc===null||utc>teraz?'przyszlosc'
+wykryta  przeklad.mjs naKm<90||naKm>3600
+wykryta  przeklad.mjs if(wlasne.has(l.id)){
+wykryta  wczytaj.mjs paczka.manifest.syntetyczna!==true&&!MIGRACJA_DOZWOLONA
+wykryta  wczytaj.mjs if(byla&&(!powiazane||powiazane!==rezerwacja)){usuniete.push(o.ath);co
+wykryta  wczytaj.mjs o.trener&&!o.zgoda?'czeka':'gotowe'
+wykryta  wczytaj.mjs if(o.zgoda)rekordy.push
+wykryta  wczytaj.mjs     if(x.inny&&!konta.has(x.inny))continue 
+wykryta  wczytaj.mjs dawny.dostawca==='intervals'&&zegarekWOne
+wykryta  wczytaj.mjs !nr||w1.decyzja==='zapis'&&!w1.zOne&&w1.metry===dawny.metry&&(
+wykryta  wczytaj.mjs &&!w1.zOne
+wykryta  wczytaj.mjs nazwa:o.imie,widok:o.widok
+wykryta  wczytaj.mjs widok:x.widok,...(x.ukryty?{ukryty:true}:{})
+wykryta  wczytaj.mjs grupaLosu(l.los)==='decyzja'||
+wykryta  wczytaj.mjs WHERE excluded.czas<czas OR nr<0 AND nr<>excluded.nr
+wykryta  wczytaj.mjs syntetyczne:paczka.manifest.syntetyczna===true
+wykryta  biegi.mjs       if(!x.aktywny)continue 
+wykryta  biegi.mjs dostawca==='intervals'?poNumerze.get(ath+'\n'+id):undefined
+wykryta  powrot.mjs w.widok!=='publiczny'||
+wykryta  powrot.mjs ||o.a.is_public!==true){
+wykryta  powrot.mjs widok&&widok!=='publiczny'&&o.a.is_public===true
+wykryta  powrot.mjs &&(wazna.get(m.konto+'\n'+m.id)??'ważna')==='ważna'
+wykryta  powrot.mjs zapiszSql(nowe,zmiany.filter(z=>z.zgodne),
+wykryta  powrot.mjs dawny&&dawny!==obecny&&o.a.coach_id===dawny.sub
+wykryta  ../convergence/dawne.mjs     wymagaj(k.rola==='zawodnik',403) 
+wykryta  ../convergence/dawne.mjs     if(q.trener)p.wykonaj(sesja,'zgoda',{tak:true}) 
+wykryta  ../convergence/dawne.mjs     wymagaj(sql.osoba.get(k.org,k.konto).stan==='czeka',409) 
+wykryta  ../convergence/dawne.mjs dane:{bieg,...dane}
+wykryta  ../hosting/przejscie/strona.mjs redir @dawne / 302
+wykryta  ../hosting/przejscie/strona.mjs @brak status 403 404
+wykryta  ../hosting/przejscie/sw.js setTimeout(()=>self.skipWaiting(),3000);
+wykryta  ../hosting/przejscie/sw.js &&!ZOSTAJE.includes(n)
+wykryta  ../hosting/przejscie/strona.mjs if(t.match(po)?.length!==1)throw
+wykryta  ../hosting/przejscie/strona.mjs if(!/^[\w./:-]+$/.test(s[k]??''))throw
+wykryta  ../hosting/vps/obsluga.mjs if(await trybStrony(s,adres)===oczekiwany)return null
+wykryta  ../hosting/vps/obsluga.mjs   await postaw(przed) 
+wykryta  ../hosting/vps/obsluga.mjs if(teraz.length&&!obce.length)return
+wykryta  ../hosting/vps/obsluga.mjs   if(pierwszyRaz)await czekajNaDomene(s.domena,d,pisz) 
+wykryta  ../hosting/vps/obsluga.mjs www=obok.length?obok.every(a=>d.moje.includes(a)):s.www===true
+wykryta  ../hosting/vps/obsluga.mjs obok.length?obok.every(a=>d.moje.includes(a)):s.www===true
+wykryta  ../hosting/vps/obsluga.mjs   if(powod===null||pierwszyRaz)zapisz(STRONA
+wykryta  ../hosting/vps/obsluga.mjs   if(pierwszyRaz&&tryb!=='stara')throw Error('Najpierw: biegamy-one st
+wykryta  ../hosting/vps/obsluga.mjs     adresZegarka(tryb==='one'?s.domena:json(join(gdzie('beta').etc,'ko
+wykryta  ../hosting/vps/obsluga.mjs   if(!z||z.powrot===powrot)return 
+wykryta  biegi.mjs dostawca==='biegamy'?id:
+wykryta  biegi.mjs zmiana(wersje.some(v=>v!==x&&(
+wykryta  biegi.mjs AND stan='inna' AND brak IS NULL
+wykryta  biegi.mjs   for(const k of [...osoby.keys()])if(!wOrg.has(k))osoby.delete(k) 
+wykryta  przeklad.mjs wOne.has(l.id)?'juz-w-one':
+wykryta  licznik.mjs t.nowe.filter(x=>x.distance_km>0&&liczySie(x.training_type,x.logged_at
+wykryta  licznik.mjs dzien>=String(a.start)&&
+wykryta  licznik.mjs a.testowa!==true&&
+wykryta  licznik.mjs if(trwa.length!==1)
+wykryta  licznik.mjs zmiany.filter(z=>z.zgodne),{teraz,paczka}
+wykryta  obrazy.mjs w.zdjecie_status==='zatwierdzone'&&
+wykryta  obrazy.mjs w.ukryty_at==null&&
+wykryta  obrazy.mjs osoby.has(w.athlete_id)&&
+wykryta  obrazy.mjs &&w.zdjecie_sciezka.startsWith(w.athlete_id+'/')
+wykryta  obrazy.mjs |(constants.O_NOFOLLOW??0)
+wykryta  obrazy.mjs     if(!b||!jpeg(b)){w.odrzucone++;continue} 
+wykryta  ../convergence/dawne.mjs dane.od<=dzis&&(!dane.do||dane.do>=dzis)?stronaAkcji(dane.skrot):null
+wykryta  ../convergence/dawne.mjs dane.od<=dzis&&(!dane.do||dane.do>=dzis)?stronaAkcji(dane.skrot):null
+Wykryto wszystkie 77

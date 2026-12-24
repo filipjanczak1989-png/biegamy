@@ -1,0 +1,74 @@
+SHA 32ea29b6ab645e36f050c84ff61e1957f932277b (kod aplikacji taki sam jak na 30755e3e). Sam limit czasu nie jest wykryciem.
+1 wykryta  ../genesis/genesis.mjs         regula(api.zdrowie(autor)[kategoria].wersja!==wersja,409,'Ta zgoda już o
+2 wykryta  ../genesis/genesis.mjs         regula(!db.prepare('SELECT 1 FROM g_zdrowie_cofniecia WHERE konto=? AND 
+3 wykryta  ../genesis/genesis.mjs .n<LIMIT_COFNIEC,429
+4 wykryta  ../genesis/genesis.mjs         wymagaj(autor!==SYSTEM,403)         wymagaj(ZDROWIE.includes(kategoria)&
+5 wykryta  ../genesis/genesis.mjs ZDROWIE.includes(kategoria)&&Object.keys(q).length===2
+6 wykryta  ../genesis/genesis.mjs regula(autor===SYSTEM?powod!=='decyzja-osoby':autor===konto&&powod==='decyzja-os
+7 wykryta  ../genesis/genesis.mjs regula(powod==='odtworzenie-kopii'||api.zdrowie(konto)[kategoria].stan!=='cofnie
+8 wykryta  ../genesis/genesis.mjs powod==='odtworzenie-kopii'||api.zdrowie(konto)[kategoria]
+9 wykryta  ../genesis/genesis.mjs if(z?.stan==='udzielona')emituj('zgoda.cofnieta',r.org,konto,{odbiorca:r.trener,
+10 wykryta  ../genesis/genesis.mjs       rewizja(podmiot,...q("SELECT DISTINCT trener FROM g_relacje WHERE zawodnik
+11 wykryta  ../genesis/genesis.mjs rewizja(podmiot,...q("SELECT DISTINCT trener FROM g_relacje WHERE zawodnik=? AND
+12 wykryta  ../genesis/genesis.mjs c.wyczyszczone IS NULL OR c.mapa<? AND z.stan='cofnieta'
+13 wykryta  ../genesis/genesis.mjs OR c.mapa<? AND z.stan='cofnieta'
+14 wykryta  ../genesis/genesis.mjs c.konto NOT IN (SELECT konto FROM g_usuniecia) AND 
+15 wykryta  ../genesis/genesis.mjs           regula(!ZDROWIE.includes(zakres)||api.zdrowie(autor)[zakres].stan!=='c
+16 wykryta  ../genesis/genesis.mjs         regula(c&&!(c.mapa>=mapa),409,'To cofnięcie nie czeka na wyczyszczenie')
+17 wykryta  ../genesis/genesis.mjs         zdrowie:s.zdrowie.all(konto).map(d=>({...d})), 
+18 wykryta  ../genesis/zdarzenia.mjs ['dokument.przyjety','zdrowie.udzielona'].includes(z.typ)||z.autor===z.podmiot
+19 wykryta  ../genesis/zdarzenia.mjs !['konto.wyczyszczone','zdrowie.wyczyszczone'].includes(z.typ)
+20 wykryta  zdrowie.mjs z.stan==='udzielona'&&z.wersja===tekst.kategorie[kategoria].wersja
+21 wykryta  zdrowie.mjs !tekst||obowiazuje(
+22 wykryta  zdrowie.mjs z[k].stan==='udzielona'&&!obowiazuje(z[k],k)?'do-potwierdzenia':z[k].stan
+23 wykryta  zdrowie.mjs       wymagaj(!kategoria||wazna(konto,kategoria),428,'Brak zgody na dane o zdrow
+24 wykryta  zdrowie.mjs q.lapy=bezTetna(q.lapy)
+25 wykryta  zdrowie.mjs typ==='importFit'&&!wazna(konto,'tetno')&&
+26 wykryta  zdrowie.mjs q?.feel===null&&q.comment===''?null:'odczucia'
+27 wykryta  zdrowie.mjs q?.feel===null&&q.comment===''?null:'odczucia'
+28 wykryta  zdrowie.mjs   ocenaSerii:()=>'odczucia', 
+29 wykryta  zdrowie.mjs q?.bol===null?null:'odczucia'
+30 wykryta  zdrowie.mjs   posilek:()=>'zywienie', 
+31 wykryta  zdrowie.mjs   porcja:()=>'zywienie', 
+32 wykryta  zdrowie.mjs q&&!Object.keys(q).length?null:'zywienie'
+33 wykryta  zdrowie.mjs q&&!Object.keys(q).length?null:'zywienie'
+34 wykryta  tozsamosc.mjs &&(!ZDROWIE.includes(zakres)||zdrowie.wazna(cel,zakres))
+35 wykryta  tozsamosc.mjs .filter(z=>!ZDROWIE.includes(x)||zdrowie.wazna(z,x))
+36 wykryta  tozsamosc.mjs wymagaj(!Array.isArray(q.zakresy)||q.zakresy.every(z=>!ZDROWIE.includes(z)||zdro
+37 wykryta  tozsamosc.mjs 'polecenie','udzielZdrowie'].includes(q.typ),428
+38 wykryta  tozsamosc.mjs 'polecenie','udzielZdrowie'].includes(q.typ),428
+39 wykryta  tozsamosc.mjs         wymagaj(q.wersja===dokumenty.zdrowie.kategorie[q.kategoria].wersja,409,'
+40 wykryta  tozsamosc.mjs wymagaj(zdrowie.wlaczone&&ZDROWIE.includes(q.kategoria),404)
+41 wykryta  tozsamosc.mjs if(u?.rola==='zawodnik')return zdrowie.przepusc(u.konto,typ,q)
+42 wykryta  tozsamosc.mjs odczucia:zdrowie.wazna(cel,'odczucia')
+43 wykryta  tozsamosc.mjs saDane:!!osobowe?.saDaneOZdrowiu(konto,kategoria)
+44 wykryta  tozsamosc.mjs return k.rola==='zawodnik'?{...w,zdrowie:zdrowie.zgody(k.konto)}:w
+45 wykryta  ../historia-serii.mjs trener&&(ukryte||!mozna(w)
+46 wykryta  ../pomiar-biegu.mjs trener&&prawa.odczucia===false&&w.ocena?
+47 wykryta  ../pomiar-biegu.mjs !!zaZgoda&&bezA===bezB
+48 wykryta  ../pomiar-biegu.mjs &&[jak(a),jak(b)].includes(bezA)
+49 wykryta  dane-osobowe.mjs     try{zarejestruj(wpisCofniecia({konto,kategoria,nr}))}catch(e){blad=e} 
+50 wykryta  dane-osobowe.mjs     wyczyscZdrowie(pliki,konto,kategoria)     if(blad)throw blad 
+51 wykryta  dane-osobowe.mjs       if(zmiany)db.exec('VACUUM') 
+52 wykryta  dane-osobowe.mjs ...cofniecia().map(c=>[wpisCofniecia(c),()=>wyczyscJedno(c)])
+53 wykryta  dane-osobowe.mjs .length+cofniecia().length
+54 wykryta  dane-osobowe.mjs gotoweZdrowie:(konto,kategoria)=>!cofniecia().some(
+55 wykryta  mapa-danych.mjs AND NOT EXISTS(SELECT 1 FROM sygnaly_biegu n JOIN oceny_biegu o
+56 wykryta  mapa-danych.mjs konto=:k AND NOT EXISTS(SELECT 1 FROM uwagi_biegu u WHERE u.znacznik=sygnaly_bie
+57 wykryta  mapa-danych.mjs ,popraw:()=>({feel:'',comment:''})
+58 wykryta  mapa-danych.mjs     {tabela:'oceny_serii',gdzie:'konto=:k'}, 
+59 wykryta  mapa-danych.mjs rodzaj IN ('posilek','porcja','etykieta')
+60 wykryta  mapa-danych.mjs ,{tabela:'prywatna_kuchnia',gdzie:'konto=:k'}
+61 wykryta  mapa-danych.mjs ,popraw:bezTetnaWPliku
+62 wykryta  mapa-danych.mjs coalesce(json_extract(dane,'$.komentarz'),json_extract(dane,'$.trener')) IS NOT 
+63 wykryta  mapa-danych.mjs ,popraw:bezNotatki}
+64 wykryta  mapa-danych.mjs 'komentarz','trener'))})
+65 wykryta  ../hosting/kopie.mjs if(!zaleglosci(plikiW(k.katalog),usuniete,KOPIA)){
+66 wykryta  ../hosting/kopie.mjs     if(zaleglosci(plikiW(katalog),usuniete,KOPIA)){
+67 wykryta  ../hosting/kopie.mjs zaleglosci(pliki,usuniete,{naStart:true})?
+68 wykryta  dokumenty.mjs wersja:skrot(wspolna.trim()+'\n'+r.trim())
+69 wykryta  dokumenty.mjs wersja:skrot(wspolna.trim()+'\n'+r.trim())
+70 wykryta  dokumenty.mjs &&/^Zgadzam się/.test(oswiadczenie??'')
+71 wykryta  dokumenty.mjs   wymagaj(ZDROWIE.every(k=>kategorie[k]),503,'Brakuje zgody na któryś rodzaj dan
+72 wykryta  dokumenty.mjs !kategorie[kategoria]&&
+Wykryto wszystkie 72

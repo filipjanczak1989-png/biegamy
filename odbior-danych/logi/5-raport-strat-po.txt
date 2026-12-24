@@ -1,0 +1,18 @@
+SHA kodu: a3800088fa61d6b40c3df66dcd3bcbdc70fdcc68
+node v24.12.0, Linux, postgres (PostgreSQL) 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
+
+ok 1 - (1) zapytanie: transakcja read only zakończona rollback, bez zapisu, powtarzalna kolejność par
+ok 2 - (2) tekst raportu: same liczby, odmiana, werdykty, bez id
+ok 3 - (3) wejście z CLI: napis przed JSON-em, brak raportu = null
+ok 4 - (4) runnery: raport przez node.exe, test w wycofanej transakcji z podmianą pliku dla mutacji
+ok 5 - (1) zapytanie: transakcja read only z limitem czasu, na końcu rollback, żadnego zapisu, bez id w wyniku
+ok 6 - (2) runner: tylko produkcyjna komenda odczytu z repozytorium, bez zapisu na dysk
+ok 7 - (3) klasy wpisów połączonych z zegarkiem, licznik akcji i strefa czasu
+ok 8 - (4) częstość dwóch równych biegów i odwrotny błąd, także dla startów sprzed poprawki z 1.12
+ok 9 - (5) tekst raportu: przesłanki zamiast wyroków, bez id
+ok 10 - (6) błąd bazy: powód z listy i długość, nigdy treść odpowiedzi
+ok 11 - (7) runner od początku do końca z podstawionym programem supabase
+# tests 11
+# pass 11
+# fail 0
+# skipped 0

@@ -1,0 +1,3 @@
+SHA d791b6ed21666f46db0c49557b0f99f237c0de70
+bez mutacji convergence-duchy.test.mjs: kod 0, tests 14, pass 14, fail 0, cancelled 0, skipped 0, 9.6 s
+254 | WYKRYTA asercją albo wyjątkiem | testCodeFailure 1 | 12.3 s

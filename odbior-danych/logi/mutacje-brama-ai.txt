@@ -1,0 +1,158 @@
+SHA 4d9f24ea0df42a72361be9065a80d4fb6da5d260
+wykryta 1 _shared/ai-brama.mjs <- (1) w repozytorium nie ma ani jednej zatwierdzonej wersji zgody, więc 
+wykryta 2 _shared/ai-brama.mjs <- (2) z zatwierdzoną wersją: liczy się numer, wersja, brak wycofania i k
+wykryta 3 _shared/ai-brama.mjs <- (2) z zatwierdzoną wersją: liczy się numer, wersja, brak wycofania i k
+wykryta 4 _shared/ai-brama.mjs <- (2) z zatwierdzoną wersją: liczy się numer, wersja, brak wycofania i k
+wykryta 5 _shared/ai-brama.mjs <- (2) z zatwierdzoną wersją: liczy się numer, wersja, brak wycofania i k
+wykryta 6 _shared/ai-brama.mjs <- (2) z zatwierdzoną wersją: liczy się numer, wersja, brak wycofania i k
+wykryta 7 _shared/ai-brama.mjs <- (2) z zatwierdzoną wersją: liczy się numer, wersja, brak wycofania i k
+wykryta 8 _shared/ai-brama.mjs <- (1) w repozytorium nie ma ani jednej zatwierdzonej wersji zgody, więc 
+wykryta 9 _shared/ai-brama.mjs <- (3) sito: pole o zdrowiu na dowolnej głębokości zatrzymuje wysłanie, p
+wykryta 10 _shared/ai-brama.mjs <- (3) sito: pole o zdrowiu na dowolnej głębokości zatrzymuje wysłanie, p
+wykryta 11 _shared/ai-brama.mjs <- (3) sito: pole o zdrowiu na dowolnej głębokości zatrzymuje wysłanie, p
+wykryta 12 _shared/ai-brama.mjs <- (3) sito: pole o zdrowiu na dowolnej głębokości zatrzymuje wysłanie, p
+wykryta 13 _shared/ai-brama.mjs <- (5) wyjście: czyści całe żądanie, bez zgody nie puszcza obrazu, niezna
+wykryta 14 _shared/ai-brama.mjs <- (5) wyjście: czyści całe żądanie, bez zgody nie puszcza obrazu, niezna
+wykryta 15 _shared/ai-brama.mjs <- (5) wyjście: czyści całe żądanie, bez zgody nie puszcza obrazu, niezna
+wykryta 16 _shared/ai-brama.mjs <- (5) wyjście: czyści całe żądanie, bez zgody nie puszcza obrazu, niezna
+wykryta 17 _shared/ai-brama.mjs <- (5) wyjście: czyści całe żądanie, bez zgody nie puszcza obrazu, niezna
+wykryta 18 _shared/ai-brama.mjs <- (5) wyjście: czyści całe żądanie, bez zgody nie puszcza obrazu, niezna
+wykryta 19 _shared/ai-brama.mjs <- (5) wyjście: czyści całe żądanie, bez zgody nie puszcza obrazu, niezna
+wykryta 20 _shared/ai-brama.mjs <- (5) wyjście: czyści całe żądanie, bez zgody nie puszcza obrazu, niezna
+wykryta 21 _shared/ai-brama.mjs <- (5) wyjście: czyści całe żądanie, bez zgody nie puszcza obrazu, niezna
+wykryta 22 _shared/ai-brama.mjs <- (4) maska: imię w odmianie, nazwisko, nazwy biegów i cudze osoby; po o
+wykryta 23 _shared/ai-brama.mjs <- (4) maska: imię w odmianie, nazwisko, nazwy biegów i cudze osoby; po o
+wykryta 24 _shared/ai-brama.mjs <- (4) maska: imię w odmianie, nazwisko, nazwy biegów i cudze osoby; po o
+wykryta 25 _shared/ai-brama.mjs <- (4) maska: imię w odmianie, nazwisko, nazwy biegów i cudze osoby; po o
+wykryta 26 _shared/ai-brama.mjs <- (4) maska: imię w odmianie, nazwisko, nazwy biegów i cudze osoby; po o
+wykryta 27 _shared/ai-brama.mjs <- (4) maska: imię w odmianie, nazwisko, nazwy biegów i cudze osoby; po o
+wykryta 28 _shared/ai-brama.mjs <- (4) maska: imię w odmianie, nazwisko, nazwy biegów i cudze osoby; po o
+wykryta 29 _shared/ai-brama.mjs <- (4) maska: imię w odmianie, nazwisko, nazwy biegów i cudze osoby; po o
+wykryta 30 _shared/ai-brama.mjs <- (4) maska: imię w odmianie, nazwisko, nazwy biegów i cudze osoby; po o
+wykryta 31 _shared/ai-brama.mjs <- (4) maska: imię w odmianie, nazwisko, nazwy biegów i cudze osoby; po o
+wykryta 32 _shared/ai-brama.mjs <- (4) maska: imię w odmianie, nazwisko, nazwy biegów i cudze osoby; po o
+wykryta 33 _shared/ai-zgody.mjs <- (1) w repozytorium nie ma ani jednej zatwierdzonej wersji zgody, więc 
+wykryta 34 _shared/ai-zgody.mjs <- (1) w repozytorium nie ma ani jednej zatwierdzonej wersji zgody, więc 
+wykryta 35 tools/bramka-ai.js <- (6) brama w CI: lista drzwi zgadza się z kodem, a celowe naruszenia są
+wykryta 36 tools/bramka-ai.js <- (6) brama w CI: lista drzwi zgadza się z kodem, a celowe naruszenia są
+wykryta 37 tools/bramka-ai.js <- (6) brama w CI: lista drzwi zgadza się z kodem, a celowe naruszenia są
+wykryta 38 tools/bramka-ai.js <- (6) brama w CI: lista drzwi zgadza się z kodem, a celowe naruszenia są
+wykryta 39 generate-athlete-report/index.ts <- (6) brama w CI: lista drzwi zgadza się z kodem, a celowe naruszenia są
+wykryta 40 generate-athlete-report/index.ts <- (2) raport ze zgodą: własne dane tej osoby, bez nazwiska i cudzych rap
+wykryta 41 generate-athlete-report/index.ts <- (2) raport ze zgodą: własne dane tej osoby, bez nazwiska i cudzych rap
+wykryta 42 generate-athlete-report/index.ts <- (1) raport bez zgody: plan, dystans, czas i tempo; ani jednego kanarka
+wykryta 43 generate-athlete-report/index.ts <- (1) raport bez zgody: plan, dystans, czas i tempo; ani jednego kanarka
+wykryta 44 generate-athlete-report/index.ts <- (1) raport bez zgody: plan, dystans, czas i tempo; ani jednego kanarka
+wykryta 45 generate-athlete-report/index.ts <- (2) raport ze zgodą: własne dane tej osoby, bez nazwiska i cudzych rap
+wykryta 46 generate-athlete-report/index.ts <- (1) raport bez zgody: plan, dystans, czas i tempo; ani jednego kanarka
+wykryta 47 generate-athlete-report/index.ts <- (2) raport ze zgodą: własne dane tej osoby, bez nazwiska i cudzych rap
+wykryta 48 generate-athlete-report/index.ts <- (1) raport bez zgody: plan, dystans, czas i tempo; ani jednego kanarka
+wykryta 49 generate-athlete-report/index.ts <- (1) raport bez zgody: plan, dystans, czas i tempo; ani jednego kanarka
+wykryta 50 generate-athlete-report/index.ts <- (2) raport ze zgodą: własne dane tej osoby, bez nazwiska i cudzych rap
+wykryta 51 generate-athlete-report/index.ts <- (2) raport ze zgodą: własne dane tej osoby, bez nazwiska i cudzych rap
+wykryta 52 generate-athlete-report/index.ts <- (1) raport bez zgody: plan, dystans, czas i tempo; ani jednego kanarka
+wykryta 53 generate-athlete-report/index.ts <- (1) raport bez zgody: plan, dystans, czas i tempo; ani jednego kanarka
+wykryta 54 generate-athlete-report/index.ts <- (1) raport bez zgody: plan, dystans, czas i tempo; ani jednego kanarka
+wykryta 55 generate-athlete-report/index.ts <- (1) raport bez zgody: plan, dystans, czas i tempo; ani jednego kanarka
+wykryta 56 generate-athlete-report/index.ts <- (10) ostatnie sito: gdy baza odda więcej, niż prosiliśmy, dane o zdrow
+wykryta 57 generate-athlete-report/index.ts <- (1) raport bez zgody: plan, dystans, czas i tempo; ani jednego kanarka
+wykryta 58 generate-athlete-report/index.ts <- (2) raport ze zgodą: własne dane tej osoby, bez nazwiska i cudzych rap
+wykryta 59 generate-athlete-report/index.ts <- (1) raport bez zgody: plan, dystans, czas i tempo; ani jednego kanarka
+wykryta 60 generate-athlete-report/index.ts <- (1) raport bez zgody: plan, dystans, czas i tempo; ani jednego kanarka
+wykryta 61 generate-athlete-report/index.ts <- (1) raport bez zgody: plan, dystans, czas i tempo; ani jednego kanarka
+wykryta 62 generate-athlete-report/index.ts <- (1) raport bez zgody: plan, dystans, czas i tempo; ani jednego kanarka
+wykryta 63 generate-athlete-report/index.ts <- (2) raport ze zgodą: własne dane tej osoby, bez nazwiska i cudzych rap
+wykryta 64 generate-athlete-report/index.ts <- (9) nie da się odczytać zgody = 503 i nic nie wychodzi
+wykryta 65 generate-coach-brief/index.ts <- (4) brief: każda osoba według własnej zgody, kandydaci tylko jako licz
+wykryta 66 generate-coach-brief/index.ts <- (4) brief: każda osoba według własnej zgody, kandydaci tylko jako licz
+wykryta 67 generate-coach-brief/index.ts <- (4) brief: każda osoba według własnej zgody, kandydaci tylko jako licz
+wykryta 68 generate-coach-brief/index.ts <- (4) brief: każda osoba według własnej zgody, kandydaci tylko jako licz
+wykryta 69 generate-coach-brief/index.ts <- (10) ostatnie sito: gdy baza odda więcej, niż prosiliśmy, dane o zdrow
+wykryta 70 generate-coach-brief/index.ts <- (4) brief: każda osoba według własnej zgody, kandydaci tylko jako licz
+wykryta 71 generate-coach-brief/index.ts <- (4) brief: każda osoba według własnej zgody, kandydaci tylko jako licz
+wykryta 72 generate-coach-brief/index.ts <- (4) brief: każda osoba według własnej zgody, kandydaci tylko jako licz
+wykryta 73 generate-coach-brief/index.ts <- (4) brief: każda osoba według własnej zgody, kandydaci tylko jako licz
+wykryta 74 generate-coach-brief/index.ts <- (4) brief: każda osoba według własnej zgody, kandydaci tylko jako licz
+wykryta 75 generate-coach-brief/index.ts <- (4) brief: każda osoba według własnej zgody, kandydaci tylko jako licz
+wykryta 76 generate-coach-brief/index.ts <- (4) brief: każda osoba według własnej zgody, kandydaci tylko jako licz
+wykryta 77 generate-coach-brief/index.ts <- (4) brief: każda osoba według własnej zgody, kandydaci tylko jako licz
+wykryta 78 generate-coach-brief/index.ts <- (9) nie da się odczytać zgody = 503 i nic nie wychodzi
+wykryta 79 generate-coach-brief/index.ts <- (4) brief: każda osoba według własnej zgody, kandydaci tylko jako licz
+wykryta 80 generate-coach-brief/index.ts <- (4) brief: każda osoba według własnej zgody, kandydaci tylko jako licz
+wykryta 81 generate-training-plan/index.ts <- (6) brama w CI: lista drzwi zgadza się z kodem, a celowe naruszenia są
+wykryta 82 generate-training-plan/index.ts <- (5) plan bez zgody: zero kanarków, a zgłoszony ból działa jako ogranic
+wykryta 83 generate-training-plan/index.ts <- (5) plan bez zgody: zero kanarków, a zgłoszony ból działa jako ogranic
+wykryta 84 generate-training-plan/index.ts <- (5) plan bez zgody: zero kanarków, a zgłoszony ból działa jako ogranic
+wykryta 85 generate-training-plan/index.ts <- (5) plan bez zgody: zero kanarków, a zgłoszony ból działa jako ogranic
+wykryta 86 generate-training-plan/index.ts <- (5) plan bez zgody: zero kanarków, a zgłoszony ból działa jako ogranic
+wykryta 87 generate-training-plan/index.ts <- (5) plan bez zgody: zero kanarków, a zgłoszony ból działa jako ogranic
+wykryta 88 generate-training-plan/index.ts <- (5) plan bez zgody: zero kanarków, a zgłoszony ból działa jako ogranic
+wykryta 89 generate-training-plan/index.ts <- (5) plan bez zgody: zero kanarków, a zgłoszony ból działa jako ogranic
+wykryta 90 generate-training-plan/index.ts <- (5) plan bez zgody: zero kanarków, a zgłoszony ból działa jako ogranic
+wykryta 91 generate-training-plan/index.ts <- (10) ostatnie sito: gdy baza odda więcej, niż prosiliśmy, dane o zdrow
+wykryta 92 generate-training-plan/index.ts <- (5) plan bez zgody: zero kanarków, a zgłoszony ból działa jako ogranic
+wykryta 93 generate-training-plan/index.ts <- (5) plan bez zgody: zero kanarków, a zgłoszony ból działa jako ogranic
+wykryta 94 generate-training-plan/index.ts <- (5) plan bez zgody: zero kanarków, a zgłoszony ból działa jako ogranic
+wykryta 95 generate-training-plan/index.ts <- (5) plan bez zgody: zero kanarków, a zgłoszony ból działa jako ogranic
+wykryta 96 generate-training-plan/index.ts <- (5) plan bez zgody: zero kanarków, a zgłoszony ból działa jako ogranic
+wykryta 97 generate-training-plan/index.ts <- (5) plan bez zgody: zero kanarków, a zgłoszony ból działa jako ogranic
+wykryta 98 generate-training-plan/index.ts <- (5) plan bez zgody: zero kanarków, a zgłoszony ból działa jako ogranic
+wykryta 99 generate-training-plan/index.ts <- (5) plan bez zgody: zero kanarków, a zgłoszony ból działa jako ogranic
+wykryta 100 generate-training-plan/index.ts <- (5) plan bez zgody: zero kanarków, a zgłoszony ból działa jako ogranic
+wykryta 101 generate-training-plan/index.ts <- (9) nie da się odczytać zgody = 503 i nic nie wychodzi
+wykryta 102 generate-training-plan/index.ts <- (6) plan ze zgodą: własne dane tej osoby; opisy pisane do innych zawod
+wykryta 103 ocr-training-screen/index.ts <- (7) zrzut i posiłek: bez zgody 403 i nic nie wychodzi; ze zgodą sam ob
+wykryta 104 ocr-training-screen/index.ts <- (7) zrzut i posiłek: bez zgody 403 i nic nie wychodzi; ze zgodą sam ob
+wykryta 105 ocr-training-screen/index.ts <- (9) nie da się odczytać zgody = 503 i nic nie wychodzi
+wykryta 106 food-recognize/index.ts <- (7) zrzut i posiłek: bez zgody 403 i nic nie wychodzi; ze zgodą sam ob
+wykryta 107 food-recognize/index.ts <- (7) zrzut i posiłek: bez zgody 403 i nic nie wychodzi; ze zgodą sam ob
+wykryta 108 food-recognize/index.ts <- (9) nie da się odczytać zgody = 503 i nic nie wychodzi
+wykryta 109 generate-recipe/index.ts <- (8) przepis: model dostaje wielkość posiłku zaokrągloną do 50 kcal i n
+wykryta 110 generate-recipe/index.ts <- (8) przepis: model dostaje wielkość posiłku zaokrągloną do 50 kcal i n
+wykryta 111 okienko/router.mjs <- (7) Okienko: pytanie o zdrowie dostaje stałe zdanie, zanim cokolwiek p
+wykryta 112 okienko/router.mjs <- (7) Okienko: pytanie o zdrowie dostaje stałe zdanie, zanim cokolwiek p
+wykryta 113 okienko/router.mjs <- (7) Okienko: pytanie o zdrowie dostaje stałe zdanie, zanim cokolwiek p
+wykryta 114 okienko/model.mjs <- (7) Okienko: pytanie o zdrowie dostaje stałe zdanie, zanim cokolwiek p
+wykryta 115 okienko/model.mjs <- (7) Okienko: pytanie o zdrowie dostaje stałe zdanie, zanim cokolwiek p
+wykryta 116 okienko/model.mjs <- (7) Okienko: pytanie o zdrowie dostaje stałe zdanie, zanim cokolwiek p
+wykryta 117 okienko/model.mjs <- (7) Okienko: pytanie o zdrowie dostaje stałe zdanie, zanim cokolwiek p
+wykryta 118 okienko/model.mjs <- (7) Okienko: pytanie o zdrowie dostaje stałe zdanie, zanim cokolwiek p
+wykryta 119 okienko/limity.mjs <- (7) Okienko: pytanie o zdrowie dostaje stałe zdanie, zanim cokolwiek p
+wykryta 120 okienko/limity.mjs <- (7) Okienko: pytanie o zdrowie dostaje stałe zdanie, zanim cokolwiek p
+wykryta 121 okienko-v2/log-v2.mjs <- (7) Okienko: pytanie o zdrowie dostaje stałe zdanie, zanim cokolwiek p
+wykryta 122 okienko-v2/log-v2.mjs <- (7) Okienko: pytanie o zdrowie dostaje stałe zdanie, zanim cokolwiek p
+wykryta 123 okienko-v2/potok.mjs <- (7) Okienko: pytanie o zdrowie dostaje stałe zdanie, zanim cokolwiek p
+wykryta 124 _shared/ai-brama.mjs <- (12) opis błędu do logu: swój komunikat zostaje, cytaty wartości i tre
+wykryta 125 _shared/ai-brama.mjs <- (11) logi przy błędach: zła odpowiedź modelu, błąd dostawcy i błąd baz
+wykryta 126 _shared/ai-brama.mjs <- (12) opis błędu do logu: swój komunikat zostaje, cytaty wartości i tre
+wykryta 127 _shared/ai-brama.mjs <- (10) ostatnie sito: gdy baza odda więcej, niż prosiliśmy, dane o zdrow
+wykryta 128 _shared/ai-brama.mjs <- (12) opis błędu do logu: swój komunikat zostaje, cytaty wartości i tre
+wykryta 129 _shared/ai-brama.mjs <- (12) opis błędu do logu: swój komunikat zostaje, cytaty wartości i tre
+wykryta 130 generate-athlete-report/index.ts <- (11) logi przy błędach: zła odpowiedź modelu, błąd dostawcy i błąd baz
+wykryta 131 generate-athlete-report/index.ts <- (11) logi przy błędach: zła odpowiedź modelu, błąd dostawcy i błąd baz
+wykryta 132 generate-athlete-report/index.ts <- (11) logi przy błędach: zła odpowiedź modelu, błąd dostawcy i błąd baz
+wykryta 133 generate-coach-brief/index.ts <- (11) logi przy błędach: zła odpowiedź modelu, błąd dostawcy i błąd baz
+wykryta 134 generate-coach-brief/index.ts <- (11) logi przy błędach: zła odpowiedź modelu, błąd dostawcy i błąd baz
+wykryta 135 generate-coach-brief/index.ts <- (4) brief: każda osoba według własnej zgody, kandydaci tylko jako licz
+wykryta 136 generate-coach-brief/index.ts <- (11) logi przy błędach: zła odpowiedź modelu, błąd dostawcy i błąd baz
+wykryta 137 generate-training-plan/index.ts <- (11) logi przy błędach: zła odpowiedź modelu, błąd dostawcy i błąd baz
+wykryta 138 generate-training-plan/index.ts <- (11) logi przy błędach: zła odpowiedź modelu, błąd dostawcy i błąd baz
+wykryta 139 generate-training-plan/index.ts <- (11) logi przy błędach: zła odpowiedź modelu, błąd dostawcy i błąd baz
+wykryta 140 generate-training-plan/index.ts <- (11) logi przy błędach: zła odpowiedź modelu, błąd dostawcy i błąd baz
+wykryta 141 generate-training-plan/index.ts <- (11) logi przy błędach: zła odpowiedź modelu, błąd dostawcy i błąd baz
+wykryta 142 generate-training-plan/index.ts <- (5) plan bez zgody: zero kanarków, a zgłoszony ból działa jako ogranic
+wykryta 143 ocr-training-screen/index.ts <- (11) logi przy błędach: zła odpowiedź modelu, błąd dostawcy i błąd baz
+wykryta 144 ocr-training-screen/index.ts <- (11) logi przy błędach: zła odpowiedź modelu, błąd dostawcy i błąd baz
+wykryta 145 ocr-training-screen/index.ts <- (11) logi przy błędach: zła odpowiedź modelu, błąd dostawcy i błąd baz
+wykryta 146 food-recognize/index.ts <- (11) logi przy błędach: zła odpowiedź modelu, błąd dostawcy i błąd baz
+wykryta 147 food-recognize/index.ts <- (11) logi przy błędach: zła odpowiedź modelu, błąd dostawcy i błąd baz
+wykryta 148 food-recognize/index.ts <- (11) logi przy błędach: zła odpowiedź modelu, błąd dostawcy i błąd baz
+wykryta 149 generate-recipe/index.ts <- (11) logi przy błędach: zła odpowiedź modelu, błąd dostawcy i błąd baz
+wykryta 150 generate-recipe/index.ts <- (11) logi przy błędach: zła odpowiedź modelu, błąd dostawcy i błąd baz
+wykryta 151 generate-athlete-report/index.ts <- (10) ostatnie sito: gdy baza odda więcej, niż prosiliśmy, dane o zdrow
+wykryta 152 generate-coach-brief/index.ts <- (11) logi przy błędach: zła odpowiedź modelu, błąd dostawcy i błąd baz
+wykryta 153 generate-training-plan/index.ts <- (10) ostatnie sito: gdy baza odda więcej, niż prosiliśmy, dane o zdrow
+wykryta 154 ocr-training-screen/index.ts <- (11) logi przy błędach: zła odpowiedź modelu, błąd dostawcy i błąd baz
+wykryta 155 food-recognize/index.ts <- (11) logi przy błędach: zła odpowiedź modelu, błąd dostawcy i błąd baz
+wykryta 156 generate-recipe/index.ts <- (11) logi przy błędach: zła odpowiedź modelu, błąd dostawcy i błąd baz
+uruchomionych 156 z 156 , niewykrytych albo nierozstrzygniętych 0

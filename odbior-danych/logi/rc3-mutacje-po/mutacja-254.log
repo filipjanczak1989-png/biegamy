@@ -1,0 +1,158 @@
+Mutacja Convergence nr 254
+SHA d791b6ed21666f46db0c49557b0f99f237c0de70
+Środowisko: Linux, node v24.12.0
+Polecenie (katalog one): node --no-warnings --test --test-timeout=60000 --test-force-exit --test-reporter=tap convergence-duchy.test.mjs
+Ten sam plik testów bez mutacji: kod 0, tests 14, pass 14, fail 0, cancelled 0, skipped 0, 9.6 s
+Wynik: WYKRYTA asercją albo wyjątkiem
+Kod 1, tests 14, pass 13, fail 1, cancelled 0, skipped 0, 12.3 s, limit całego biegu nie
+Rodzaje porażek: testCodeFailure 1
+
+Zmiana:
+diff --git a/one/hosting/gospodarz.mjs b/one/hosting/gospodarz.mjs
+index b3cf1609..b46a811f 100644
+--- a/one/hosting/gospodarz.mjs
++++ b/one/hosting/gospodarz.mjs
+@@ -135,3 +135,3 @@ export async function gospodarz({tryb,beta=tryb==='proba'?null:tryb==='beta'?'Za
+     const teraz=pewnosc()
+-    if(teraz.ok||teraz.czekaj)return wspolna.odswiez()
++    return wspolna.odswiez()
+     if(zamykam)return
+
+Pełny zapis testów:
+TAP version 13
+# Subtest: dokładny atak z raportów: kopia sprzed usunięcia i rejestr aktualny, pominięty, pusty oraz prawdziwy starszy
+ok 1 - dokładny atak z raportów: kopia sprzed usunięcia i rejestr aktualny, pominięty, pusty oraz prawdziwy starszy
+  ---
+  duration_ms: 1122.016814
+  type: 'test'
+  ...
+# Subtest: sesje i dowody wydane przed usunięciem nie działają po usunięciu, restarcie ani po odtworzeniu
+ok 2 - sesje i dowody wydane przed usunięciem nie działają po usunięciu, restarcie ani po odtworzeniu
+  ---
+  duration_ms: 388.300829
+  type: 'test'
+  ...
+# Subtest: kwarantanna na żądanie: bazy leżą osobno i żadna droga do nich nie prowadzi
+ok 3 - kwarantanna na żądanie: bazy leżą osobno i żadna droga do nich nie prowadzi
+  ---
+  duration_ms: 477.601128
+  type: 'test'
+  ...
+# Subtest: awaria w trakcie odtwarzania i w trakcie wyjścia z kwarantanny nie zostawia otwartych danych
+ok 4 - awaria w trakcie odtwarzania i w trakcie wyjścia z kwarantanny nie zostawia otwartych danych
+  ---
+  duration_ms: 359.105035
+  type: 'test'
+  ...
+# Subtest: pliki wgrane ręcznie, z pominięciem odtworzenia: usunięcia wracają przed otwarciem portu
+ok 5 - pliki wgrane ręcznie, z pominięciem odtworzenia: usunięcia wracają przed otwarciem portu
+  ---
+  duration_ms: 437.82879
+  type: 'test'
+  ...
+# Subtest: cały serwer cofnięty do starego obrazu: druga lokalizacja nie pozwala go otworzyć
+ok 6 - cały serwer cofnięty do starego obrazu: druga lokalizacja nie pozwala go otworzyć
+  ---
+  duration_ms: 925.431802
+  type: 'test'
+  ...
+# Subtest: potwierdzenie z drugiej lokalizacji traci ważność, a pracujący serwer zamyka się, gdy dane okażą się cofnięte
+not ok 7 - potwierdzenie z drugiej lokalizacji traci ważność, a pracujący serwer zamyka się, gdy dane okażą się cofnięte
+  ---
+  duration_ms: 5828.713632
+  type: 'test'
+  location: '/home/claude/mut5/one/convergence-duchy.test.mjs:332:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    +   false,
+    +   'The input did not match the regular expression /Dane są cofnięte/. Input:\n' +
+    +     '\n' +
+    +     "'serwer działa dalej'\n",
+    -   true,
+        undefined,
+    +   false
+    -   [
+    -     null,
+    -     null
+    -   ],
+    -   true
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: true
+    2:
+      0: ~
+      1: ~
+    3: true
+  actual:
+    0: false
+    1: |-
+      The input did not match the regular expression /Dane są cofnięte/. Input:
+      
+      'serwer działa dalej'
+      
+    3: false
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/claude/mut5/one/convergence-duchy.test.mjs:374:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1113:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:788:7)
+  ...
+# Subtest: usunięcie przerwane w połowie jest w rejestrze, zanim zacznie się czyszczenie
+ok 8 - usunięcie przerwane w połowie jest w rejestrze, zanim zacznie się czyszczenie
+  ---
+  duration_ms: 347.063445
+  type: 'test'
+  ...
+# Subtest: zatrzymanie serwera między usunięciem a rejestrem i kopiami: start nadrabia wszystko
+ok 9 - zatrzymanie serwera między usunięciem a rejestrem i kopiami: start nadrabia wszystko
+  ---
+  duration_ms: 490.003011
+  type: 'test'
+  ...
+# Subtest: wycofanie aktualizacji: konto usunięte po aktualizacji nie wraca z danymi sprzed niej
+ok 10 - wycofanie aktualizacji: konto usunięte po aktualizacji nie wraca z danymi sprzed niej
+  ---
+  duration_ms: 365.887843
+  type: 'test'
+  ...
+# Subtest: migracja: stary rejestr, starsza mapa danych i kopia ze starszym dziennikiem
+ok 11 - migracja: stary rejestr, starsza mapa danych i kopia ze starszym dziennikiem
+  ---
+  duration_ms: 414.205915
+  type: 'test'
+  ...
+# Subtest: jednoczesne operacje: zdjęcie w drodze, podwójne usunięcie, eksport i kopia z innego procesu
+ok 12 - jednoczesne operacje: zdjęcie w drodze, podwójne usunięcie, eksport i kopia z innego procesu
+  ---
+  duration_ms: 559.445709
+  type: 'test'
+  ...
+# Subtest: retencja: rejestr nie zawiera numerów kont, a po terminie zapomina i nie przyjmuje starszych kopii
+ok 13 - retencja: rejestr nie zawiera numerów kont, a po terminie zapomina i nie przyjmuje starszych kopii
+  ---
+  duration_ms: 271.989722
+  type: 'test'
+  ...
+# Subtest: konto usunięte po odejściu z organizacji: uśpiony profil nie wraca do migawki przy zapisie kogoś innego
+ok 14 - konto usunięte po odejściu z organizacji: uśpiony profil nie wraca do migawki przy zapisie kogoś innego
+  ---
+  duration_ms: 94.853867
+  type: 'test'
+  ...
+1..14
+# tests 14
+# suites 0
+# pass 13
+# fail 1
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 12227.861485

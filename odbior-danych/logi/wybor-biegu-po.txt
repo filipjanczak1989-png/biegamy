@@ -1,0 +1,15 @@
+SHA 68b72dad26b08b91c04e43bdab78c7659f088182
+
+ok 1 - kilometry i odznaki w społeczności nie zależą od przypisania, zgody na plan ani zmiany trenera
+ok 2 - baza z wydania 2792ae53, w którym podpis obejmował przypisanie, otwiera się bez utraty odznak
+ok 3 - przywrócony bieg nie odbiera jednostki planu, którą zawodnik oddał w międzyczasie innemu biegowi, wcześniejszy w dzienniku
+ok 4 - przywrócony bieg nie odbiera jednostki planu, którą zawodnik oddał w międzyczasie innemu biegowi, późniejszy w dzienniku
+ok 5 - poprawka ze źródła dochodzi także po przypisaniu biegu do planu, a przypisanie zostaje
+ok 6 - zatwierdzony FIT ma pierwszeństwo przed wyborem zawodnika, a po wycofaniu oddaje jednostkę
+ok 7 - wybór z poprzedniej współpracy widzi tylko zawodnik i nie ożywa przy nowym planie
+ok 8 - powrót do starej aplikacji: przypisanie do planu nie przepisuje tam treningu, poprawka człowieka tak
+ok 9 - Dwa spokojne biegi: decyzja właściciela, konflikt, restart i zmiana planu
+ok 10 - GPX i równoczesne przypisania do tej samej jednostki
+# tests 10
+# pass 10
+# fail 0

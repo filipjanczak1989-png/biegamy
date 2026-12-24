@@ -1,0 +1,23 @@
+SHA 68b72dad26b08b91c04e43bdab78c7659f088182
+1 wykryta dziennik.mjs "z.typ!=='przypisanie'&&" <- poprawka ze źródła dochodzi także po przypisaniu biegu do pl | powrót do starej aplikacji: przypisanie do planu nie przepis
+2 wykryta dziennik.mjs "&&z.poprawkaZrodla!==z.wersja" <- powrót do starej aplikacji: przypisanie do planu nie przepis
+3 wykryta bramka-fit.mjs "if(poprawiony(wersje))return wynik('poprawka człowieka')" <- poprawka ze źródła dochodzi także po przypisaniu biegu do pl
+4 wykryta bramka-fit.mjs "if(nowy.przypisanie&&m.wpisy.some(" <- przywrócony bieg nie odbiera jednostki planu, którą zawodnik
+5 wykryta bramka-fit.mjs "JSON.stringify(x.przypisanie)===JSON.stringify(nowy.przypisanie)" <- przywrócony bieg nie odbiera jednostki planu, którą zawodnik | przywrócony bieg nie odbiera jednostki planu, którą zawodnik
+6 wykryta migracja/biegi.mjs "!poprawiony(wersje)||" <- powrót do starej aplikacji: przypisanie do planu nie przepis
+7 wykryta heritage/one.mjs "const bezPlanu=({przypisanie,...w})=>w" <- baza z wydania 2792ae53, w którym podpis obejmował przypisan
+8 wykryta heritage/one.mjs "||podpisZPlanem(calosc,prev.h)" <- baza z wydania 2792ae53, w którym podpis obejmował przypisan
+9 wykryta heritage/one.mjs "podpis(calosc.historia[i].wersje.slice(0,stary.n))===stary.podpis||" <- baza z wydania 2792ae53, w którym podpis obejmował przypisan
+10 wykryta heritage/one.mjs "przypisanie:ostatnie.get(klucz(w)).przypisanie" <- baza z wydania 2792ae53, w którym podpis obejmował przypisan
+11 wykryta heritage/one.mjs "wpisy:m.wpisy.map(bezPlanu)" <- kilometry i odznaki w społeczności nie zależą od przypisania
+12 wykryta plan-importu.mjs "      p.wersja===w.przypisanie.wersja&&p.status==='planned')\n    if(!p" <- Dwa spokojne biegi: decyzja właściciela, konflikt, restart i
+13 PRZEŻYŁA plan-importu.mjs "    if(!w.przypisanie||w.dostawca==='fit')continue" 
+14 PRZEŻYŁA plan-importu.mjs "&&!wybierzPlanDoDomkniecia(tegoDnia,w.training_type)" 
+15 wykryta platforma.mjs "zapis.przypisanie.okres!==(a.okresy?.plan??0)" <- Dwa spokojne biegi: decyzja właściciela, konflikt, restart i
+16 wykryta platforma.mjs "if(reszta.przypisanie&&reszta.przypisanie.okres!==(a.okresy?.plan??0))" <- kilometry i odznaki w społeczności nie zależą od przypisania
+17 wykryta bramka-fit.mjs "w.odbiorca===odbiorca?w:{...w,bieg:null,przypisanie:null}" <- wybór z poprzedniej współpracy widzi tylko zawodnik i nie oż
+18 wykryta bramka-fit.mjs "if(w.odbiorca!==odbiorca||" <- wybór z poprzedniej współpracy widzi tylko zawodnik i nie oż
+19 wykryta bramka-fit.mjs "wymagaj(opcja&&opcja.stan===q.stan&&" <- Dwa spokojne biegi: decyzja właściciela, konflikt, restart i
+20 wykryta bramka-fit.mjs "(q.plan===null||opcja.plany.includes(q.plan)),409)" <- zatwierdzony FIT ma pierwszeństwo przed wyborem zawodnika, a | Dwa spokojne biegi: decyzja właściciela, konflikt, restart i
+21 wykryta bramka-fit.mjs "if(tegoDnia.length<2&&!Object.hasOwn(w,'przypisanie'))return" <- zatwierdzony FIT ma pierwszeństwo przed wyborem zawodnika, a
+NIEWYKRYTE: 2

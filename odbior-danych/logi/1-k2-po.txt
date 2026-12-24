@@ -1,0 +1,22 @@
+SHA kodu: 5a84dc9b92ea0485deabfa299ad3ae413df5a404
+node v24.12.0, Linux, postgres (PostgreSQL) 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
+
+ok 1 - (1) OCR przed importem: jednoznaczny wpis z kluczem aplikacji dostaje telemetrię, wkład człowieka zostaje
+ok 2 - (2) dwa prawdziwe treningi dnia: import zawsze osobno
+ok 3 - (3) odcinki interwałów z zegarka nie są kandydatami; wpis „Interwały 8 km” nie wchłania odcinka
+ok 4 - (4) brak czasu po którejkolwiek stronie albo nieczytelny czas: osobno
+ok 5 - (5) granice: dystans co do 0,1 km, czas max(2 min, 10 %), klasa bieg / nie-bieg
+ok 6 - (6) sync i webhook wołają tę samą regułę z czasem; webhook bierze dobę warszawską, update tylko własnego wpisu, przy 0 wierszy insert
+ok 7 - (1) wpis z rana i równy bieg z zegarka wieczorem to dwa treningi, tak samo ręczny jak ze zrzutu
+ok 8 - (2) ten sam trening nadal jest jeden: wpis minutę po mecie, godzinę później i dopiero wieczorem
+ok 9 - (3) granica to koniec biegu, z zapasem dwóch minut na różnicę zegarów
+ok 10 - (4) bez dowodu reguła z 8.12 działa jak dotąd
+ok 11 - (5) nowy warunek nigdy nie dodaje scalenia: na 4000 losowych dni tylko odmawia
+ok 12 - (6) bieg dodany osobno blokuje wpis tylko wtedy, gdy wpis mógł go opisywać
+ok 13 - (7) dowolna kolejność i podział dostaw w obu importach: dwa treningi, 10 km, poranny bieg w porannym wpisie
+ok 14 - (9) dwie dostawy naraz, wszystkie przeploty poleceń: żaden bieg nie ginie i żaden nie liczy się dwa razy
+ok 15 - (8) sync i webhook podają regule obie chwile: start importu i chwilę zapisu wpisu
+# tests 15
+# pass 15
+# fail 0
+# skipped 0

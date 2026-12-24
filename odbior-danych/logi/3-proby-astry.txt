@@ -1,0 +1,48 @@
+Próba Astry Cloud (audyt-k2/proba.mjs, gałąź codex/audyt-k2-46102326), kilometry po imporcie: synchronizacja/webhook.
+Przypadki i oczekiwane liczby bez zmian. Atrapa bazy zna dodatkowo .or(), bo poprawka zapisuje warunkowo: proby/proba-astry-dopisek.diff.
+✗ = odchylenie od faktycznie przebiegniętych kilometrów albo niespójność według jej skryptu.
+
+przypadek                  ma być  main 81b6d790      46102326           k2 5a84dc9b        powtórki 2396d980 
+K2                         10      5/5  ✗             10/10              10/10              10/10             
+K2-OCR                     10      5/5  ✗             10/10              10/10              10/10             
+ten-sam                    5       5/5                5/5                5/5                5/5               
+ten-sam-pozny-zapis        5       5/5                5/5                5/5                5/5               
+dwa-zegarek                10      10/10              10/10              10/10              10/10             
+L1-przed                   5       5/5                10/10  ✗           10/10  ✗           10/10  ✗          
+L2-opozniony               10      5/5  ✗             5/5  ✗             5/5  ✗             5/5  ✗            
+L3-bez-zapisu              10      5/5  ✗             5/5  ✗             5/5  ✗             5/5  ✗            
+L4-dwa-reczne              10      15/15  ✗           15/15  ✗           15/15  ✗           10/10             
+noc-start                  5       5/5                5/5                5/5                5/5               
+noc-meta                   5       10/10  ✗           10/10  ✗           10/10  ✗           10/10  ✗          
+noc-osobne                 10      5/5  ✗             10/10              10/10              10/10             
+dystans-5040               5       5/5                5/5                5/5                5/5               
+dystans-5050               5       10.05/10.05  ✗     10.05/10.05  ✗     10.05/10.05  ✗     10.05/10.05  ✗    
+dystans-5600               5       10.6/10.6  ✗       10.6/10.6  ✗       10.6/10.6  ✗       10.6/10.6  ✗      
+czas-27                    5       5/5                5/5                5/5                5/5               
+czas-26-59                 5       10/10  ✗           10/10  ✗           10/10  ✗           10/10  ✗          
+bufor-120                  5       5/5                5/5                5/5                5/5               
+bufor-121                  5       5/5                10/10  ✗           10/10  ✗           10/10  ✗          
+bez-czasu                  5       10/10  ✗           10/10  ✗           10/10  ✗           10/10  ✗          
+powtorka-w-paczce          5       10/5  ✗            10/5  ✗            5/5                5/5               
+PM-potem-obydwa            10      10/10              15/15  ✗           10/10              10/10             
+bez-strefy-lokalny         10      5/5  ✗             10/10              10/10              10/10             
+L3-null-zapisu-ten-sam     5       5/5                5/5                5/5                5/5               
+osobno-PM-AM               10      10/10              15/15  ✗           10/10              10/10             
+osobno-AM-PM               10      10/10              10/10              10/10              10/10             
+zegar-przed-wpisem         5       10/10  ✗           10/10  ✗           10/10  ✗           10/10  ✗          
+ponowienie-historyczne     10      5/5  ✗             5/5  ✗             5/5  ✗             5/5  ✗            
+K2-dwa-importy             10      10/10              10/10              10/10              10/10             
+K2-odwrotnie               10      10/10              10/15  ✗           10/10              10/10             
+
+main 81b6d790        odchylenia od zadeklarowanej liczby faktycznych km lub niespójności: 29 / 60
+46102326             odchylenia od zadeklarowanej liczby faktycznych km lub niespójności: 30 / 60
+k2 5a84dc9b          odchylenia od zadeklarowanej liczby faktycznych km lub niespójności: 24 / 60
+powtórki 2396d980    odchylenia od zadeklarowanej liczby faktycznych km lub niespójności: 22 / 60
+
+Co znaczą krzyżyki w ostatniej kolumnie (stan zaraz po imporcie, przed odpowiedzią zawodnika):
+  L1-przed, noc-meta, dystans-5050, czas-26-59, bufor-121, bez-czasu   zawodnik dostaje pytanie „To ten sam trening?”, po odpowiedzi 5 km
+  zegar-przed-wpisem                                                   pyta formularz przy zapisie, zanim powstanie drugi trening
+  dystans-5600                                                         dystans różni się o 12 %, pytania nie ma
+  L2-opozniony                                                         dane takie same jak w ten-sam-pozny-zapis, a prawda inna; bez pytania do człowieka nie do rozróżnienia
+  L3-bez-zapisu                                                        wpis sprzed 16.08.2026 nie ma chwili zapisu
+  ponowienie-historyczne                                               bieg wchłonięty przed poprawką; historii nie przeliczamy

@@ -1,0 +1,24 @@
+SHA kodu: 2396d98054af23326b8a07be76e241e395e52899
+node v24.12.0, Linux, postgres (PostgreSQL) 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
+
+✔ wpis z rana, dwa biegi: webhook R | webhook W        przeplotów     6  brak biegu    0  nadmiar    0  odmowa synchronizacji    0
+✔ wpis z rana, dwa biegi: webhook W | webhook R        przeplotów     6  brak biegu    0  nadmiar    0  odmowa synchronizacji    0
+✔ wpis z rana, dwa biegi: sync RW | webhook R          przeplotów    30  brak biegu    0  nadmiar    0  odmowa synchronizacji    0
+✔ wpis z rana, dwa biegi: sync RW | webhook W          przeplotów    21  brak biegu    0  nadmiar    0  odmowa synchronizacji    0
+✔ wpis z rana, dwa biegi: sync RW | webhook RW         przeplotów   180  brak biegu    0  nadmiar    0  odmowa synchronizacji    0
+✔ wpis z rana, dwa biegi: sync RW | sync RW            przeplotów   482  brak biegu    0  nadmiar    0  odmowa synchronizacji    0
+✔ wpis z rana, dwa biegi: sync RW | webhook R | webhook W przeplotów  1498  brak biegu    0  nadmiar    0  odmowa synchronizacji    0
+✔ wpis z wieczora, dwa biegi: webhook R | webhook W    przeplotów     6  brak biegu    0  nadmiar    0  odmowa synchronizacji    0
+✔ wpis z wieczora, dwa biegi: webhook W | webhook R    przeplotów     6  brak biegu    0  nadmiar    0  odmowa synchronizacji    0
+✔ wpis z wieczora, dwa biegi: sync RW | webhook R      przeplotów    30  brak biegu    0  nadmiar    0  odmowa synchronizacji    0
+✔ wpis z wieczora, dwa biegi: sync RW | webhook W      przeplotów    30  brak biegu    0  nadmiar    0  odmowa synchronizacji    0
+✔ wpis z wieczora, dwa biegi: sync RW | webhook RW     przeplotów   196  brak biegu    0  nadmiar    0  odmowa synchronizacji    0
+✔ wpis z wieczora, dwa biegi: sync RW | sync RW        przeplotów   464  brak biegu    0  nadmiar    0  odmowa synchronizacji    0
+✔ wpis z wieczora, dwa biegi: sync RW | webhook R | webhook W przeplotów  2880  brak biegu    0  nadmiar    0  odmowa synchronizacji    0
+✔ wpis, jeden bieg: sync R | webhook R                 przeplotów    10  brak biegu    0  nadmiar    0  odmowa synchronizacji    0
+✔ bez wpisu, jeden bieg: sync R | webhook R            przeplotów    15  brak biegu    0  nadmiar    0  odmowa synchronizacji    0
+✔ wpis, jeden bieg: webhook R | webhook R              przeplotów     6  brak biegu    0  nadmiar    0  odmowa synchronizacji    0
+✔ bez wpisu, jeden bieg: webhook R | webhook R         przeplotów     6  brak biegu    0  nadmiar    0  odmowa synchronizacji    0
+✔ wpis, jeden bieg: sync R | sync R                    przeplotów    20  brak biegu    0  nadmiar    0  odmowa synchronizacji    0
+✔ bez wpisu, jeden bieg: sync R | sync R               przeplotów    84  brak biegu    0  nadmiar    0  odmowa synchronizacji    0
+RAZEM 5976 przeplotów, zły wynik 0 , odmowa synchronizacji 0

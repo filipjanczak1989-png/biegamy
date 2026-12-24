@@ -1,0 +1,4 @@
+SHA d791b6ed21666f46db0c49557b0f99f237c0de70
+Mutacje Genesis w one/genesis/dostawca-biegamy.mjs, test one/genesis-wydawca.test.mjs
+WYKRYTA asercją: trwa<naraz&&czasy.length<naMinute  →  czasy.length<naMinute
+WYKRYTA asercją: trwa<naraz&&czasy.length<naMinute  →  trwa<naraz

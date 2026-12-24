@@ -1,0 +1,17 @@
+Commit 68b72dad26b08b91c04e43bdab78c7659f088182
+zaliczona    bramka commita jak na GitHubie · 318 plików, 24941 dodanych linii · 0 s
+zaliczona    pełna regresja · 5762/5765, pominięte 3 · 352 s
+zaliczona    20 kroków, organizacja syntetyczna · 20/20 zaliczonych, częściowe 0, niezaliczone 0 · 1 s
+zaliczona    15 kroków, dowolna nowa organizacja · 15/15 zaliczonych, częściowe 0, niezaliczone 0 · 1 s
+zaliczona    C1 i C2 · 3/3 · 1 s
+zaliczona    Heritage z wymaganym zatwierdzeniem FIT · 16–17 · drugi proces, stare sesje odcięte, identyczny klucz, stan odczytu i cofnięcie trwałe, po zmianie zgody historia bez zmian · 1 s
+zaliczona    bramka Beta Astry Cloud · 8/8 · 21 s
+zaliczona    restart trzech procesów · OK: trzy procesy, FIT z dwóch kart i zmiana tygodnia, odwołanie i przywrócenie, jednorazowe kody, stara sesja, posiłek, cztery medale, historia World, wizyta po · 2 s
+zaliczona    aktualizacja z Convergence III, RC1, Zero Ghosts i RC2, powrót · 4/4 · 9 s
+zaliczona    docelowy kontrakt FIT · OK · docelowy kontrakt: dowolna nowa organizacja przechodzi wyłącznie po decyzji operatora, dawna lista nie wystarcza, błąd zamyka, cofnięcie zostawia historię
+ · 4 s
+zaliczona    hosting: HTTPS, kopie, lustro, nadzór · Hosting: 13 z 13 · 7 s
+zaliczona    Chromium pod izolacją · Wszystkie próby czyste: 30 · 469 s
+zaliczona    przejście ze starego BiegaMy.run i powrót · PRZEJŚCIE: 15 z 15 kroków, osób 17, 7.5 s · 8 s
+KANDYDAT: komplet prób laboratoryjnych przeszedł. Można przekazać do odbioru.
+WYDANIE: nie. Otwarte blokady: 15 (KANDYDAT-BETA.md)

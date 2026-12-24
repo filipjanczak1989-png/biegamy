@@ -1,0 +1,5 @@
+SHA 68b72dad26b08b91c04e43bdab78c7659f088182
+120 losowych dni: przypisania, zmiany planu, zgód, wycofania, restarty; po każdym kroku dziennik, społeczność, zawodnik i trener muszą widzieć to samo
+# tests 120
+# pass 120
+# fail 0

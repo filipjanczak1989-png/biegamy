@@ -1,0 +1,6 @@
+Drzewo: main 81b6d790 + powtórki 2396d980 + brama AI 4d9f24ea + Privacy Shield 133bbbe6, złożone próbnie na jednym komputerze.
+Migracje: 20261285 (powtórki) oraz 20261290, 20261291, 20261293 i 20261294 (Privacy Shield), funkcja delete_my_account ze zrzutu w repozytorium.
+
+✔ powtórki pierwsze    odpowiedź polaczony | kopia z tętnem przed usunięciem konta 1/1 | usunięcie przeszło | kopia po 0/0 | treningi po 0
+✔ powtórki ostatnie    odpowiedź polaczony | kopia z tętnem przed usunięciem konta 1/1 | usunięcie przeszło | kopia po 0/0 | treningi po 0
+✔ powtórki w środku    odpowiedź polaczony | kopia z tętnem przed usunięciem konta 1/1 | usunięcie przeszło | kopia po 0/0 | treningi po 0

@@ -1,0 +1,547 @@
+Mutacja Convergence nr 277
+SHA 30755e3e196acd20b1cb3954a8e95dbf554c2ff0
+Środowisko: Linux, node v24.12.0
+Polecenie (katalog one): node --no-warnings --test --test-timeout=60000 --test-force-exit --test-reporter=tap convergence-intervals.test.mjs
+Ten sam plik testów bez mutacji: kod 0, tests 23, pass 23, fail 0, cancelled 0, skipped 0, 5.3 s
+Wynik: WYKRYTA asercją albo wyjątkiem
+Kod 1, tests 23, pass 5, fail 17, cancelled 1, skipped 0, 63.0 s, limit całego biegu nie
+Rodzaje porażek: testCodeFailure 17, testTimeoutFailure 1
+
+Zmiana:
+diff --git a/one/convergence/intervals.mjs b/one/convergence/intervals.mjs
+index 6364acd6..9c241a5b 100644
+--- a/one/convergence/intervals.mjs
++++ b/one/convergence/intervals.mjs
+@@ -82,3 +82,3 @@ function sejf(klucz){
+       try{
+-        const d=createDecipheriv('aes-256-gcm',klucz,Buffer.from(iv,'base64url')).setAAD(Buffer.from(czyj)).setAuthTag(Buffer.from(znacznik,'base64url'))
++        const d=createDecipheriv('aes-256-gcm',klucz,Buffer.from(iv,'base64url')).setAuthTag(Buffer.from(znacznik,'base64url'))
+         return Buffer.concat([d.update(Buffer.from(tresc,'base64url')),d.final()]).toString('utf8')
+
+Pełny zapis testów:
+TAP version 13
+# Subtest: łączenie: informacja o danych, znak jednorazowy, tylko własna sesja i jedno konto intervals.icu na osobę
+not ok 1 - łączenie: informacja o danych, znak jednorazowy, tylko własna sesja i jedno konto intervals.icu na osobę
+  ---
+  duration_ms: 483.633729
+  type: 'test'
+  location: '/home/claude/rc3base/one/convergence-intervals.test.mjs:54:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    niepotrzebny token odwołany u źródła
+    
+    1 !== 0
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 0
+  actual: 1
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/claude/rc3base/one/convergence-intervals.test.mjs:75:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1113:7)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3)
+  ...
+# Subtest: import: cała historia, identyfikatory i urządzenie ze źródła, powtórka niczego nie dodaje
+not ok 2 - import: cała historia, identyfikatory i urządzenie ze źródła, powtórka niczego nie dodaje
+  ---
+  duration_ms: 122.151697
+  type: 'test'
+  location: '/home/claude/rc3base/one/convergence-intervals.test.mjs:88:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    osiem lat historii, starsze zostaje u źródła
+    + actual - expected
+    
+    + []
+    - [
+    -   'i1001',
+    -   'i1002',
+    -   'i1003',
+    -   'i1004',
+    -   'i1005'
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'i1001'
+    1: 'i1002'
+    2: 'i1003'
+    3: 'i1004'
+    4: 'i1005'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/claude/rc3base/one/convergence-intervals.test.mjs:94:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1113:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:788:7)
+  ...
+# Subtest: odsiew i chwila startu takie jak w produkcji
+ok 3 - odsiew i chwila startu takie jak w produkcji
+  ---
+  duration_ms: 5.165463
+  type: 'test'
+  ...
+# Subtest: korekty: zmiana u źródła jest rewizją, decyzja człowieka wygrywa, zaślepka i zniknięcie niczego nie kasują
+not ok 4 - korekty: zmiana u źródła jest rewizją, decyzja człowieka wygrywa, zaślepka i zniknięcie niczego nie kasują
+  ---
+  duration_ms: 96.269362
+  type: 'test'
+  location: '/home/claude/rc3base/one/convergence-intervals.test.mjs:150:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    zegarek {"typ":"synchronizuj"} → 409
+    
+    409 !== 200
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 200
+  actual: 409
+  operator: 'strictEqual'
+  stack: |-
+    Object.ok (file:///home/claude/rc3base/one/convergence/srodowisko.mjs:89:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async x.pobierz (file:///home/claude/rc3base/one/convergence-intervals.test.mjs:43:27)
+    async TestContext.<anonymous> (file:///home/claude/rc3base/one/convergence-intervals.test.mjs:157:3)
+    async Test.run (node:internal/test_runner/test:1113:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:788:7)
+  ...
+# Subtest: nakładanie się treningów czeka na decyzję zawodnika
+not ok 5 - nakładanie się treningów czeka na decyzję zawodnika
+  ---
+  duration_ms: 93.404226
+  type: 'test'
+  location: '/home/claude/rc3base/one/convergence-intervals.test.mjs:193:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + []
+    - [
+    -   'i1001',
+    -   'i1003'
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 'i1001'
+    1: 'i1003'
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/claude/rc3base/one/convergence-intervals.test.mjs:198:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1113:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:788:7)
+  ...
+# Subtest: dwa treningi uznane za osobne można potem poprawić i ukryć, a nowe nakładanie nadal jest odmową
+not ok 6 - dwa treningi uznane za osobne można potem poprawić i ukryć, a nowe nakładanie nadal jest odmową
+  ---
+  duration_ms: 134.956595
+  type: 'test'
+  location: '/home/claude/rc3base/one/convergence-intervals.test.mjs:222:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    zegarek {"typ":"rozstrzygnij","id":"i1002","wybor":"osobny","dziennik":0} → 409
+    
+    409 !== 200
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 200
+  actual: 409
+  operator: 'strictEqual'
+  stack: |-
+    Object.ok (file:///home/claude/rc3base/one/convergence/srodowisko.mjs:89:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (file:///home/claude/rc3base/one/convergence-intervals.test.mjs:226:20)
+    async Test.run (node:internal/test_runner/test:1113:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:788:7)
+  ...
+# Subtest: uprawnienia: własny zegarek, trener według zgód, bez roli nie ma pobierania
+not ok 7 - uprawnienia: własny zegarek, trener według zgód, bez roli nie ma pobierania
+  ---
+  duration_ms: 128.952159
+  type: 'test'
+  location: '/home/claude/rc3base/one/convergence-intervals.test.mjs:247:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+    + []
+    - [
+    -   [
+    -     'intervals',
+    -     10000
+    -   ]
+    - ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      0: 'intervals'
+      1: 10000
+  actual:
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/claude/rc3base/one/convergence-intervals.test.mjs:255:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1113:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:788:7)
+  ...
+# Subtest: limity i awarie: jedna przerwa dla wszystkich, historia wraca od miejsca, pojedyncza odmowa niczego nie rozłącza
+not ok 8 - limity i awarie: jedna przerwa dla wszystkich, historia wraca od miejsca, pojedyncza odmowa niczego nie rozłącza
+  ---
+  duration_ms: 119.718794
+  type: 'test'
+  location: '/home/claude/rc3base/one/convergence-intervals.test.mjs:283:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    +   0,
+    -   2,
+        false,
+    +   'wygaslo'
+    -   'czynne'
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 2
+    1: false
+    2: 'czynne'
+  actual:
+    0: 0
+    1: false
+    2: 'wygaslo'
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/claude/rc3base/one/convergence-intervals.test.mjs:294:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1113:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:788:7)
+  ...
+# Subtest: limit dzienny osoby nie zabiera dnia innym
+not ok 9 - limit dzienny osoby nie zabiera dnia innym
+  ---
+  duration_ms: 87.806737
+  type: 'test'
+  location: '/home/claude/rc3base/one/convergence-intervals.test.mjs:352:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    token, dziewięć okien pierwszego pobrania i reszta limitu
+    
+    0 !== 50
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 50
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/claude/rc3base/one/convergence-intervals.test.mjs:358:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1113:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:788:7)
+  ...
+# Subtest: powiadomienia: sekret w treści, tylko sygnał do pobrania, burza to jedno pobranie
+not ok 10 - powiadomienia: sekret w treści, tylko sygnał do pobrania, burza to jedno pobranie
+  ---
+  duration_ms: 124.00468
+  type: 'test'
+  location: '/home/claude/rc3base/one/convergence-intervals.test.mjs:366:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    dwadzieścia powiadomień, jedno zapytanie
+    
+    0 !== 1
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 1
+  actual: 0
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/claude/rc3base/one/convergence-intervals.test.mjs:384:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1113:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:788:7)
+  ...
+# Subtest: sekret powiadomień nieustawiony: powiadomienia wyłączone, reszta działa
+ok 11 - sekret powiadomień nieustawiony: powiadomienia wyłączone, reszta działa
+  ---
+  duration_ms: 131.622429
+  type: 'test'
+  ...
+# Subtest: rozłączenie i usunięcie konta: dostęp odwołany u źródła do skutku, dane osoby znikają
+not ok 12 - rozłączenie i usunięcie konta: dostęp odwołany u źródła do skutku, dane osoby znikają
+  ---
+  duration_ms: 116.48883
+  type: 'test'
+  location: '/home/claude/rc3base/one/convergence-intervals.test.mjs:399:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(readFileSync(s.pliki.klub).includes('KANAREK-ewa'))
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///home/claude/rc3base/one/convergence-intervals.test.mjs:405:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1113:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:788:7)
+  ...
+# Subtest: konto usunięte przy wyłączonym serwerze: odwołanie dostępu nie ginie
+not ok 13 - konto usunięte przy wyłączonym serwerze: odwołanie dostępu nie ginie
+  ---
+  duration_ms: 104.256395
+  type: 'test'
+  location: '/home/claude/rc3base/one/convergence-intervals.test.mjs:433:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        0,
+    +   0
+    -   1
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 0
+    1: 1
+  actual:
+    0: 0
+    1: 0
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/claude/rc3base/one/convergence-intervals.test.mjs:442:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1113:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:788:7)
+  ...
+# Subtest: odwołanie, którego nie da się wykonać, znika po 30 dniach i zostawia ślad w nadzorze
+not ok 14 - odwołanie, którego nie da się wykonać, znika po 30 dniach i zostawia ślad w nadzorze
+  ---
+  duration_ms: 76.205844
+  type: 'test'
+  location: '/home/claude/rc3base/one/convergence-intervals.test.mjs:447:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    The expression evaluated to a falsy value:
+    
+      assert.ok(s.zgloszenia.some(z=>/nie udało się odwołać/.test(z)))
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: true
+  actual: false
+  operator: '=='
+  stack: |-
+    TestContext.<anonymous> (file:///home/claude/rc3base/one/convergence-intervals.test.mjs:456:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1113:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:788:7)
+  ...
+# Subtest: rozłączenie w trakcie pobierania nie zostawia spóźnionych wpisów
+not ok 15 - rozłączenie w trakcie pobierania nie zostawia spóźnionych wpisów
+  ---
+  duration_ms: 60002.816692
+  type: 'test'
+  location: '/home/claude/rc3base/one/convergence-intervals.test.mjs:459:1'
+  failureType: 'testTimeoutFailure'
+  error: 'test timed out after 60000ms'
+  code: 'ERR_TEST_FAILURE'
+  ...
+# Subtest: sesje techniczne importu nie zostają: sto kolejnych pobrań nie zajmuje miejsc ludziom
+not ok 16 - sesje techniczne importu nie zostają: sto kolejnych pobrań nie zajmuje miejsc ludziom
+  ---
+  duration_ms: 77.833121
+  type: 'test'
+  location: '/home/claude/rc3base/one/convergence-intervals.test.mjs:472:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    pobranie 0
+    + actual - expected
+    
+    + 'brak połączenia'
+    - 'gotowe'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'gotowe'
+  actual: 'brak połączenia'
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/claude/rc3base/one/convergence-intervals.test.mjs:478:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1113:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:788:7)
+  ...
+# Subtest: zmieniony klucz tokenów: osoba łączy zegarek od nowa, serwer działa
+not ok 17 - zmieniony klucz tokenów: osoba łączy zegarek od nowa, serwer działa
+  ---
+  duration_ms: 88.617758
+  type: 'test'
+  location: '/home/claude/rc3base/one/convergence-intervals.test.mjs:483:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    zegarek {"typ":"synchronizuj"} → 409
+    
+    409 !== 200
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 200
+  actual: 409
+  operator: 'strictEqual'
+  stack: |-
+    Object.ok (file:///home/claude/rc3base/one/convergence/srodowisko.mjs:89:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async x.pobierz (file:///home/claude/rc3base/one/convergence-intervals.test.mjs:43:27)
+    async TestContext.<anonymous> (file:///home/claude/rc3base/one/convergence-intervals.test.mjs:491:17)
+    async Test.run (node:internal/test_runner/test:1113:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:788:7)
+  ...
+# Subtest: bieg z zegarka przy planie dnia, jak w produkcji: jeden plan pasuje, dwa różne nie są zgadywane
+not ok 18 - bieg z zegarka przy planie dnia, jak w produkcji: jeden plan pasuje, dwa różne nie są zgadywane
+  ---
+  duration_ms: 136.255691
+  type: 'test'
+  location: '/home/claude/rc3base/one/convergence-intervals.test.mjs:497:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+        [
+          8000,
+    +     undefined,
+    +     undefined
+    -     8200,
+    -     'intervals'
+        ]
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0:
+      0: 8000
+      1: 8200
+      2: 'intervals'
+  actual:
+    0:
+      0: 8000
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/claude/rc3base/one/convergence-intervals.test.mjs:508:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1113:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:788:7)
+  ...
+# Subtest: zegarek nie odblokowuje bramki FIT ani źródeł spoza listy
+ok 19 - zegarek nie odblokowuje bramki FIT ani źródeł spoza listy
+  ---
+  duration_ms: 134.092519
+  type: 'test'
+  ...
+# Subtest: ustawienia: poza laboratorium tylko prawdziwy intervals.icu i adres HTTPS
+ok 20 - ustawienia: poza laboratorium tylko prawdziwy intervals.icu i adres HTTPS
+  ---
+  duration_ms: 0.716448
+  type: 'test'
+  ...
+# Subtest: mapa danych zna każdą tabelę i kolumnę zegarka, a baza bez zegarka działa jak dotąd
+ok 21 - mapa danych zna każdą tabelę i kolumnę zegarka, a baza bez zegarka działa jak dotąd
+  ---
+  duration_ms: 124.990387
+  type: 'test'
+  ...
+# Subtest: duża historia: 2500 biegów i 500 innych zajęć bez zatrzymywania serwera
+not ok 22 - duża historia: 2500 biegów i 500 innych zajęć bez zatrzymywania serwera
+  ---
+  duration_ms: 241.55076
+  type: 'test'
+  location: '/home/claude/rc3base/one/convergence-intervals.test.mjs:549:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly deep-equal:
+    + actual - expected
+    
+      [
+    +   0,
+    +   0
+    -   2500,
+    -   500
+      ]
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected:
+    0: 2500
+    1: 500
+  actual:
+    0: 0
+    1: 0
+  operator: 'deepStrictEqual'
+  stack: |-
+    TestContext.<anonymous> (file:///home/claude/rc3base/one/convergence-intervals.test.mjs:563:10)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1113:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:788:7)
+  ...
+# Subtest: odbiór według INTERVALS_RC2: te same kilometry i różne ID, powiadomienie przed, w trakcie i po, FIT obok zegarka, obca organizacja, restart
+not ok 23 - odbiór według INTERVALS_RC2: te same kilometry i różne ID, powiadomienie przed, w trakcie i po, FIT obok zegarka, obca organizacja, restart
+  ---
+  duration_ms: 135.058455
+  type: 'test'
+  location: '/home/claude/rc3base/one/convergence-intervals.test.mjs:571:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    zegarek {"typ":"synchronizuj"} → 409
+    
+    409 !== 200
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 200
+  actual: 409
+  operator: 'strictEqual'
+  stack: |-
+    Object.ok (file:///home/claude/rc3base/one/convergence/srodowisko.mjs:89:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async TestContext.<anonymous> (file:///home/claude/rc3base/one/convergence-intervals.test.mjs:589:3)
+    async Test.run (node:internal/test_runner/test:1113:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:788:7)
+  ...
+1..23
+# tests 23
+# suites 0
+# pass 5
+# fail 17
+# cancelled 1
+# skipped 0
+# todo 0
+# duration_ms 62931.77836

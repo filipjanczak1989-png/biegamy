@@ -1,0 +1,131 @@
+SHA 32ea29b6ab645e36f050c84ff61e1957f932277b (kod aplikacji taki sam jak na 30755e3e). Sam limit czasu nie jest wykryciem.
+1 wykryta  ../ten-sam-bieg.mjs Math.abs(a.utc-b.utc)<=2*MIN||
+2 wykryta  ../ten-sam-bieg.mjs return x==='urzadzenie'&&y==='urzadzenie'&&
+3 wykryta  ../ten-sam-bieg.mjs &&zgodnaGodzina(a,b)
+4 wykryta  ../ten-sam-bieg.mjs &&zgodnaGodzina(b,a)
+5 wykryta  ../ten-sam-bieg.mjs czasMiejscowy(b.utc,b.strefa)===czasMiejscowy(b.utc,WARSZAWA)
+6 wykryta  ../ten-sam-bieg.mjs &&tenSamDystans(a,b)&&krotszy>0
+7 wykryta  ../ten-sam-bieg.mjs &&wspolne>=krotszy/2
+8 wykryta  ../ten-sam-bieg.mjs &&Math.abs(a.utc-b.utc)<=Math.max(10*MIN,Math.min(dluzszy,2*krotszy)/10)
+9 wykryta  ../ten-sam-bieg.mjs Math.min(dluzszy,2*krotszy)/10
+10 wykryta  ../ten-sam-bieg.mjs if(!podobnyDystans(a,b)||jaki(a)!==jaki(b))return 'inny'
+11 wykryta  ../ten-sam-bieg.mjs if(!podobnyDystans(a,b)||jaki(a)!==jaki(b))return 'inny'
+12 wykryta  ../ten-sam-bieg.mjs !!a.bezStrefy!==!!b.bezStrefy?
+13 wykryta  ../ten-sam-bieg.mjs !!a.bezStrefy!==!!b.bezStrefy?
+14 wykryta  ../ten-sam-bieg.mjs some(d=>drugi.has(d))?'moze':'inny'
+15 wykryta  ../ten-sam-bieg.mjs some(d=>drugi.has(d))?'moze':'inny'
+16 wykryta  ../ten-sam-bieg.mjs if(x!==y&&podobnyDystans(a,b)&&
+17 wykryta  ../ten-sam-bieg.mjs -Math.min(koniec(a),koniec(b))<=H)
+18 wykryta  ../ten-sam-bieg.mjs Math.min(zapas,2*MIN)
+19 wykryta  ../ten-sam-bieg.mjs start(w)==='podany'?zapas:
+20 wykryta  ../ten-sam-bieg.mjs dni(b,H)
+21 wykryta  ../ten-sam-bieg.mjs [...dni(a,H)]
+22 wykryta  ../ten-sam-bieg.mjs t=Math.min(t+DOBA/2,do_)
+23 wykryta  ../ten-sam-bieg.mjs for(const strefa of [w.strefa??WARSZAWA,WARSZAWA])
+24 wykryta  ../ten-sam-bieg.mjs for(const strefa of [w.strefa??WARSZAWA,WARSZAWA])
+25 wykryta  ../ten-sam-bieg.mjs w.start??(
+26 wykryta  ../ten-sam-bieg.mjs w.dostawca==='biegamy'&&w.zrodlo==='recznie'?'dzien':
+27 wykryta  ../ten-sam-bieg.mjs zgodnyCzas(a,b,120,.1))||podobnyDystans(a,b)&&
+28 wykryta  ../ten-sam-bieg.mjs zgodnyCzas(a,b,120,.2):Math
+29 wykryta  ../ten-sam-bieg.mjs Math.min(a.metry,b.metry)>=30000||
+30 wykryta  ../ten-sam-bieg.mjs !tenSamDystans(a,b)||Math
+31 wykryta  ../ten-sam-bieg.mjs start(w)==='dzien'||!!w.bezStrefy
+32 wykryta  ../bramka-fit.mjs kolizje.length&&osobny!==true
+33 wykryta  ../bramka-fit.mjs pokrycie(w,x)&&!osobne(w,x)&&!osobne(x,w)).map(opisWpisu)
+34 wykryta  ../bramka-fit.mjs kolizje:[...uznaneZaOsobne(w),...kolizje]
+35 wykryta  ../bramka-fit.mjs Number.isSafeInteger(q.wersja)&&[undefined,true].includes(osobny))
+36 wykryta  ../bramka-fit.mjs (osobny===undefined||osobny===true&&q.operacja==='przywroc')
+37 wykryta  ../bramka-fit.mjs Object.assign(nowy,osobnyTrening(m,nowy,osobny))
+38 wykryta  ../bramka-fit.mjs [w,x].every(y=>start(y)!=='dzien')&&
+39 wykryta  ../bramka-fit.mjs       if(kolizje.length>1)wybor={...wybor,kolizje:kolizje.map(opisWpisu)} 
+40 wykryta  ../bramka-fit.mjs wybor?.dostawca===x.dostawca&&wybor.wpis===x.id
+41 wykryta  ../bramka-fit.mjs         if(znany)w.start=znany 
+42 wykryta  ../bramka-fit.mjs     return transakcja(p,s,(k,m)=>{       wymagaj(wersja===m.wersja,409) 
+43 wykryta  ../bramka-fit.mjs if(w.aktywny===(typ==='wycofaj'))zapisz
+44 wykryta  ../serwer.mjs JSON.stringify(e.kolizje?{kolizje:e.kolizje}:{})
+45 wykryta  ../convergence/powtorzenia.mjs       wymagaj(w,409,'To pytanie jest już nieaktualne.') 
+46 wykryta  ../convergence/powtorzenia.mjs !byly.has(o.nr)&&
+47 wykryta  ../convergence/powtorzenia.mjs licza.size===o.licza.length&&
+48 wykryta  ../convergence/powtorzenia.mjs o.licza.every(x=>zapisy.some(z=>glowny(z)===x))&&
+49 wykryta  ../convergence/powtorzenia.mjs &&(licza.size||zapisy.some(z=>jest(z)===false))
+50 wykryta  ../convergence/powtorzenia.mjs       wymagaj(zapisy.every(z=>!z.stoi||licza.has(glowny(z))===(jest(z)===true)),
+51 wykryta  ../convergence/powtorzenia.mjs if(!z.stoi)(liczy?
+52 wykryta  ../convergence/powtorzenia.mjs (liczy?przywroc:wycofaj).push
+53 wykryta  ../convergence/powtorzenia.mjs liczy?z.dawny??{}:{powod:'juz-w-one'}
+54 wykryta  ../convergence/powtorzenia.mjs JSON.stringify({...dane,powod,duplikat,brawa,reakcje,bieg})
+55 wykryta  ../convergence/powtorzenia.mjs some(liczy=>!liczy)
+56 wykryta  ../convergence/powtorzenia.mjs some(nr=>x.has(nr))}
+57 wykryta  ../convergence/powtorzenia.mjs   for(const nr of stare.values())db.prepare('DELETE FROM dawne_pytania WHERE nr=
+58 wykryta  ../convergence/powtorzenia.mjs     if(stare.delete(tresc))continue 
+59 wykryta  ../convergence/powtorzenia.mjs     rodzic.set(korzen(glowny(p[0])),korzen(glowny(p[1]))) 
+60 wykryta  ../convergence/powtorzenia.mjs x.start==='dzien'&&wyrazne(x,z))
+61 wykryta  ../convergence/powtorzenia.mjs ...(teraz===false?{ukryty:true}:{})
+62 wykryta  ../convergence/dawne.mjs       wymagaj(sql.osoba.get(k.org,k.konto).stan==='gotowe',409,'Najpierw zdecydu
+63 wykryta  biegi.mjs zZegarka===numer?undefined:zZegarka
+64 wykryta  biegi.mjs wlasny:stary===undefined?stare.get(numer):undefined
+65 wykryta  biegi.mjs wlasne.has(l.id)||
+66 wykryta  biegi.mjs t.odpada=!t.x.aktywny&&
+67 wykryta  biegi.mjs const relacja=(t,z)=>t.wersje.reduce(
+68 wykryta  biegi.mjs !z.wzial&&!z.odpada&&!z.wDzienniku
+69 wykryta  biegi.mjs z.l.id!==t.stary&&!pytano(t,z))
+70 wykryta  biegi.mjs .sort((a,b)=>b.x.aktywny-a.x.aktywny)
+71 wykryta  biegi.mjs if(relacja(t,z)==='ten sam')polacz(t,z)
+72 wykryta  biegi.mjs {z.wzial=true;znany(z);w.ukryte.push(z.l.id)}
+73 wykryta  biegi.mjs {z.wzial=true;znany(z);w.ukryte.push(z.l.id)}
+74 wykryta  biegi.mjs z.odpada&&pytano(t,z)&&poszlaka(t,z)
+75 wykryta  biegi.mjs z.odpada&&pytano(t,z)&&poszlaka(t,z)
+76 wykryta  biegi.mjs (!przydzial.has(t)||przydziel(przydzial.get(t),byly))
+77 wykryta  biegi.mjs new Set(samotne.filter(t=>t.polaczone))
+78 wykryta  biegi.mjs /z.metry+Math.min(
+79 wykryta  biegi.mjs {znany(z);if(!zajete.has(z.l.id))w.ukryte.push(z.l.id)}
+80 wykryta  biegi.mjs &&relacja(t,z)==='moze')zapytaj(t,z)
+81 wykryta  biegi.mjs if(z.watpliwy)t.poczeka=true;else zapytaj(t,z)
+82 wykryta  biegi.mjs if(z.watpliwy)t.poczeka=true;else zapytaj(t,z)
+83 wykryta  biegi.mjs if(z.watpliwy)t.poczeka=true;else zapytaj(t,z)
+84 wykryta  biegi.mjs ...poOdpowiedzi(t)]
+85 wykryta  biegi.mjs (!t.polaczone||blizniaki.has(t))
+86 wykryta  biegi.mjs     for(const b of blizniaki.get(t)??[])b.poczeka=true 
+87 wykryta  biegi.mjs z.wDzienniku&&(z.pytany||t.pytany)&&
+88 wykryta  biegi.mjs relacja(t,z)==='moze'&&wyrazne(t.x,z))zapytaj(t,z)
+89 wykryta  biegi.mjs relacja(t,z)==='moze'&&wyrazne(t.x,z))zapytaj(t,z)
+90 wykryta  biegi.mjs ma=!x.aktywny?SCHOWANY:
+91 wykryta  biegi.mjs t.polaczone?POWTORZENIE:t.watpliwy
+92 wykryta  biegi.mjs t.watpliwy?DO_DECYZJI:null
+93 wykryta  biegi.mjs jest!==PO_AKCJI:NASZE.includes(jest)
+94 wykryta  biegi.mjs &&wlasny.duration===null&&wiersz.duration)
+95 wykryta  biegi.mjs if(t.watpliwy)w.podobne.push(wiersz)
+96 wykryta  biegi.mjs .filter(id=>!przejete.has(id))
+97 wykryta  biegi.mjs if(!tenSamDystans(x,{metry:suma}))w.innaSuma
+98 wykryta  biegi.mjs if(!tenSamDystans(x,{metry:suma}))w.innaSuma
+99 wykryta  biegi.mjs     if(t.zeSlowa&&!tenSamDystans(x,{metry:suma})){zmiana(true);continue} 
+100 wykryta  biegi.mjs Math.abs(v.metry-1000*s.distance_km)<=10
+101 wykryta  biegi.mjs +DOBA).toISOString().slice(0,10)<dzis
+102 wykryta  biegi.mjs &&a.testowa!==true&&ostateczna(a,dzis)
+103 wykryta  przeklad.mjs pyta.has(l.id)?'pytanie':'bieg'
+104 wykryta  przeklad.mjs bezStrefy:przesuniete&&zapisano<godz.granica+DOBA
+105 wykryta  licznik.mjs   if(ostateczna(a,dzis))throw
+106 wykryta  licznik.mjs nowe=wAkcji.filter(x=>!zamkniete(x.logged_at).length)
+107 wykryta  licznik.mjs zmiany=wOkresie.filter(z=>!zamkniete(z.kiedy).length)
+108 wykryta  licznik.mjs x.external_source==='one'?{...x,duration:null,pace:null}:x
+109 wykryta  licznik.mjs z.wlasny?{...z,pola:{distance_km:z.pola.distance_km}}:z
+110 wykryta  licznik.mjs !zadane.has(p.konto+' '+p.one.klucz)||
+111 wykryta  powrot.mjs poAkcji(x)?{...x,external_type:PO_AKCJI}:x
+112 wykryta  powrot.mjs {...x,external_type:DO_DECYZJI}
+113 wykryta  powrot.mjs t.zmiany.filter(z=>!zamkniete(z.kiedy).length),...t.czasy
+114 wykryta  powrot.mjs ,...t.czasy)
+115 wykryta  powrot.mjs ...(t==='training_logs'?[swieze]:[])
+116 wykryta  powrot.mjs  and substr(s.id::text, 15, 1) <> '8'
+117 wykryta  wczytaj.mjs a.do&&ostateczna({koniec:a.do},a.naDzien)
+118 wykryta  rozliczenie.mjs sprawdz(swiadomie(a,b)||swiadomie(b,a)||zapytano(k,klucz(a),klucz(b))
+119 wykryta  rozliczenie.mjs p.stan==='czeka'&&p.klucze.has('stary/'+l.id)
+120 wykryta  rozliczenie.mjs p.powtorzenia.has('stary/'+l.id)
+121 wykryta  przeklad.mjs zegarek&&[zapis,miejscowa].includes(ustalony)?ustalony:
+122 wykryta  przeklad.mjs [zapis,miejscowa].includes(ustalony)
+123 wykryta  przeklad.mjs [zapis,miejscowa].includes(ustalony)
+124 wykryta  wczytaj.mjs starty:ustaloneStarty((_,q,...a)=>db.prepare(q).all(...a),org),
+125 wykryta  biegi.mjs zapisStary(l,godz,starty)
+126 wykryta  ../convergence/dawne.mjs ...(dane.do<dzis&&dane.naDzien<=dane.do?{poKoncu:true}:{}),
+127 wykryta  ../convergence/dawne.mjs dane.do<dzis&&dane.naDzien<=dane.do?
+128 wykryta  ../heritage/wspolny.mjs el(opis,'p','Stan z '+a.naDzien+' · '
+129 wykryta  ../convergence/mapa-danych.mjs map(({klucze,stoi,dawny,...z})=>
+Wykryto wszystkie 129

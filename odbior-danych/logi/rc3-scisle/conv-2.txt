@@ -1,0 +1,129 @@
+SHA 32ea29b6ab645e36f050c84ff61e1957f932277b (kod aplikacji taki sam jak na 30755e3e). Sam limit czasu nie jest wykryciem.
+128 wykryta  tozsamosc.mjs port,tryb:trybFit})
+129 wykryta  ../hosting/decyzje.mjs srodowisko==='beta'?'rzeczywisty':'syntetyczny'
+130 wykryta  ../hosting/polecenie.mjs     if(!TRYBY.includes(tryb))throw Error(
+131 wykryta  ../hosting/polecenie.mjs     if(!['test','beta'].includes(srodowisko))throw Error('Podaj środow
+132 wykryta  ../hosting/polecenie.mjs if(kolejny!=='kolejny'&&g.czlonkowie
+133 wykryta  ../hosting/polecenie.mjs if(kolejny!=='kolejny'&&g.czlonkowie
+134 wykryta  ../hosting/polecenie.mjs .filter(o=>o.stan==='aktywna')
+135 wykryta  ../hosting/polecenie.mjs new Set(g.czlonkowie(SYSTEM,id).map(c=>c.konto)).size
+136 wykryta  ../hosting/polecenie.mjs d.bramka===BRAMKA_FIT&&d.stan==='aktywne'
+137 wykryta  ../serwer.mjs              .replace('</nav></header>','</nav><a href="/genesis#konto
+138 wykryta  ../platforma.mjs ,maTrenera:Boolean(a.trener)}
+139 wykryta  aplikacja.mjs srodowisko==='Zamknięta Beta'?'BiegaMy One':'One · test'
+140 wykryta  aplikacja.mjs ikona('/ikona-512.png',512,'any')
+141 wykryta  ../serwer.mjs     if(zPwa)return res.writeHead(200,{'Content-Type':zPwa.typ}).end(zP
+142 wykryta  ../serwer.mjs ?tozsamosc.aplikacja.strona(tresc):tresc)
+143 wykryta  ../serwer.mjs wynik=(tozsamosc.aplikacja?.strona(wynik)??wynik).toString()
+144 wykryta  tozsamosc.mjs         wymagaj(q.potwierdzenie===POTWIERDZENIE,400,'Brak potwierdzeni
+145 wykryta  tozsamosc.mjs         wymagaj(q.konto===konto,403,'To nie jest konto z tej sesji')  
+146 wykryta  tozsamosc.mjs         wymagaj(q.konto===konto,403,'To nie jest konto z tej sesji')  
+147 wykryta  tozsamosc.mjs         a.potwierdzPonownie(q.zeton,{dostawca:q.dostawca,dowod:q.dowod
+148 wykryta  tozsamosc.mjs osobowe.kopia(a.potwierdzPonownie(q.zeton,{dostawca:q.dostawca,dowod:q
+149 wykryta  tozsamosc.mjs     dokoncz()     // wzmocniona:
+150 wykryta  tozsamosc.mjs gotowe:osobowe.gotowe(konto)}
+151 wykryta  ../platforma.mjs wizyty.map(w=>w.klient===konto?{...w,klient:znak(w.org)}:w)     const 
+152 wykryta  ../platforma.mjs     for(const [,nr] of dawne)uspione.delete(nr) 
+153 wykryta  dane-osobowe.mjs   wymagaj(!slady.length,500,'Numer konta nadal występuje: '+slady.join
+154 wykryta  dane-osobowe.mjs       db.exec('VACUUM') 
+155 wykryta  dane-osobowe.mjs       wymagaj(!nieznane.length,503,'Mapa danych nie zna: '+nieznane.jo
+156 wykryta  dane-osobowe.mjs       wymagaj(!nieznane.length,503,'Mapa danych nie zna: '+nieznane.jo
+157 wykryta  dane-osobowe.mjs             if(zmiana)db.prepare(
+158 wykryta  dane-osobowe.mjs         if(zegar()-(nieudane.get(co)??-Infinity)<PONOWIENIE)continue 
+159 wykryta  tozsamosc.mjs       glowa=n       zalegle=!!osobowe?.zalegle() 
+160 wykryta  dane-osobowe.mjs     if(id===konto)return 'Ty'     if(!inni
+161 wykryta  dane-osobowe.mjs     if(!inni.has(id))inni.set(id,rola+' '+
+162 wykryta  mapa-danych.mjs const PLIKI=['klub','proba','serie','heritage']
+163 wykryta  mapa-danych.mjs od=:k OR adresat=:k AND typ<>'blok'
+164 wykryta  mapa-danych.mjs bez(d,'id','od','do','a','b',
+165 wykryta  mapa-danych.mjs dane.profile.filter(p=>!nr.has(p.zakres))
+166 wykryta  mapa-danych.mjs dane.odmowy.filter(o=>o.konto!==konto)
+167 wykryta  ../hosting/kopie.mjs {const m=NAZWA.exec(nazwa);return m?Date.UTC(m[1],m[2]-1,m[3],m[4],m[5
+168 wykryta  ../hosting/kopie.mjs NAZWA.test(n)).sort().map
+169 wykryta  ../hosting/kopie.mjs     if(statSync(p).size!==o.bajty||skrotPliku(p)!==o.sha256)return nie
+170 wykryta  ../hosting/kopie.mjs   if(!l.ok||l.nr!==m.dziennik.nr||l.skrot!==m.dziennik.skrot)return ni
+171 wykryta  ../hosting/kopie.mjs   if(Object.values(pliki).some(p=>existsSync(p)||existsSync(p+'-journa
+172 wykryta  ../hosting/kopie.mjs   try{mkdirSync(obok,{mode:0o700})}catch(e){throw e.code==='EEXIST'?za
+173 wykryta  ../hosting/kopie.mjs const ponowione=usunPonownie(plikiW(obok),zRejestru(aktualny,klucz),ze
+174 wykryta  ../hosting/kopie.mjs       usunPonownie(plikiW(tmp),usuniete,zegar,KOPIA) 
+175 wykryta  ../hosting/kopie.mjs       rmSync(k.katalog,{recursive:true,force:true})       wynik.oczysz
+176 wykryta  ../hosting/kopie.mjs if(!stara.ok){wynik.bledy.push(k.nazwa+': '+stara.powod);continue}
+177 wykryta  ../hosting/kopie.mjs   }catch(e){wynik.bledy.push(basename(katalog)+': '+e.message)} 
+178 wykryta  ../hosting/kopie.mjs if(k.nazwa===ostatnia||wiek<=
+179 wykryta  ../hosting/kopie.mjs     rmSync(tmp,{recursive:true,force:true})     throw e 
+180 wykryta  ../hosting/nadzor.mjs       if(teraz-k.ostatnia>p.kopia)return 'kopia zapasowa jest za stara
+181 wykryta  ../hosting/nadzor.mjs       return k.nieoczyszczone?'kopie czekają na usunięcie danych: '+k.
+182 wykryta  ../hosting/nadzor.mjs &&!req.headers['x-forwarded-for']
+183 wykryta  ../hosting/gospodarz.mjs   wymagaj(tryb!=='beta'||BETA_DOZWOLONA,503,'Tryb beta czeka na zgodę 
+184 wykryta  ../hosting/gospodarz.mjs   wymagaj(pytaj?await pytaj.zdrowie():await zrodlo.odswiez(),503,pytaj
+185 wykryta  ../hosting/gospodarz.mjs     if(spisKopii(kopie).length)void oczysc() 
+186 wykryta  ../hosting/gospodarz.mjs zegar,zglos:powod=>log('czyszczenie-wstrzymane',{powod}),zarejestruj:r
+187 wykryta  ../hosting/wydania.mjs   if(poprzednie&&!await probuj(
+188 wykryta  ../hosting/wydania.mjs   wymagaj(w.ok&&w.manifest.commit===sha,409,'Kopia nie pochodzi z tego
+189 wykryta  ../hosting/wydania.mjs   if(zmienione.length){
+190 wykryta  ../hosting/usuniecia.mjs skrot+'\n'+u.odcisk+'\n'+u.dzien
+191 wykryta  ../hosting/usuniecia.mjs (klucz?createHmac('sha256',klucz):createHash('sha256')).update('konto\
+192 wykryta  ../hosting/usuniecia.mjs n>=0&&n<=r.length&&glowaPo(r,n).skrot===g.skrot
+193 wykryta  ../hosting/usuniecia.mjs znane.has(u.odcisk)||od.dzien!==null&&u.dzien<od.dzien
+194 wykryta  ../hosting/usuniecia.mjs   return n?rejestrZ(r.slice(n),{...glowaPo(r,n),dzien:granica}):r 
+195 wykryta  ../hosting/usuniecia.mjs   return obejmuje(dl,glowa(kr))?dl:null 
+196 wykryta  ../hosting/usuniecia.mjs   return timingSafeEqual(Buffer.from(podpis,'hex'),Buffer.from(podpisz
+197 wykryta  ../hosting/kopie.mjs   if(klucz&&!zgodnyPodpis(klucz,FORMAT,JSON.stringify(tresc),podpis))r
+198 wykryta  ../hosting/kopie.mjs   wymagaj(!klucz||zgodnyPodpis(klucz,FORMAT_REJESTRU,JSON.stringify(tr
+199 wykryta  ../hosting/kopie.mjs   wymagaj(existsSync(p),409,'Brak rejestru usunięć. Bez niego nie wiad
+200 wykryta  ../hosting/kopie.mjs &&poprawnaGlowa(r)&&napis(glowa(rejestr))===napis(r),409
+201 wykryta  ../hosting/kopie.mjs     wymagaj(od===null||dzien(teraz)>=od,503,'Zegar serwera wskazuje dz
+202 wykryta  ../hosting/kopie.mjs u.konto===wlasnie?{...u,czas:Math.max(u.czas,teraz)}:u
+203 wykryta  ../hosting/kopie.mjs oczyszczono:zegar()}),klucz)
+204 wykryta  ../hosting/kopie.mjs   if(jestRejestr(kopie))renameSync(join(kopie,REJESTR),join(kopie,'zas
+205 wykryta  ../hosting/kopie.mjs   wymagaj(od===null||dzien(w.manifest.czas)>=od,409,'Kopia jest starsz
+206 wykryta  ../hosting/kopie.mjs   wymagaj(!w.manifest.usuniecia||obejmuje(aktualny,w.manifest.usunieci
+207 wykryta  ../hosting/kopie.mjs   if(dowod)sprawdzDowod(aktualny,dowod) 
+208 wykryta  ../hosting/kopie.mjs   const pewny=!!dowod||pierwotne 
+209 wykryta  ../hosting/kopie.mjs   wymagaj(pewny||kwarantanna===true,409,'Nie odtwarzam: nie da się pot
+210 wykryta  ../hosting/kopie.mjs     if(pewny)przenies(cel) 
+211 wykryta  ../hosting/kopie.mjs ?.skrot===d.skrot&&db.prepare('SELECT max(nr) n FROM g_zdarzenia').get
+212 wykryta  ../hosting/kopie.mjs db.prepare('SELECT skrot FROM g_zdarzenia WHERE nr=?').get(d.nr)?.skro
+213 wykryta  ../hosting/kopie.mjs podany&&obok?nowszy(podany,obok):podany??obok??pusty()
+214 wykryta  ../hosting/kopie.mjs   wymagaj(obejmuje(rejestr,dowod),409,'Rejestr nie zgadza się ze świad
+215 wykryta  ../hosting/kopie.mjs   else wymagaj(zdanie(oswiadczenie),409,'Podaj świadka albo oświadczen
+216 wykryta  ../hosting/kopie.mjs   const ponowione=usunPonownie(plikiW(join(katalog,KWARANTANNA)),zReje
+217 wykryta  ../hosting/kopie.mjs   wymagaj(!k,503,'Bazy są w kwarantannie: '+k?.powod) 
+218 wykryta  ../hosting/kopie.mjs   if(wKwarantannie(katalog)?.etap==='przenoszenie')przenies(katalog) 
+219 wykryta  ../hosting/kopie.mjs   wymagaj(!konta||jestRejestr(kopie),503,'Bazy zawierają konta, a obok
+220 wykryta  ../hosting/kopie.mjs   return konta&&zaleglosci(pliki,usuniete,{naStart:true})?usunPonownie
+221 wykryta  ../hosting/kopie.mjs   przepiszStary(kopie,{klucz,zegar}) 
+222 wykryta  ../hosting/gospodarz.mjs   const ponowione=przedStartem({katalog,kopie,klucz,zegar}) 
+223 wykryta  ../hosting/gospodarz.mjs   if(!p.ok)throw Object.assign(blad(503,p.powod),{czekaj:p.czekaj}) 
+224 wykryta  ../hosting/gospodarz.mjs   rejestruj()   const stan=
+225 wykryta  ../hosting/gospodarz.mjs   else nadrob() 
+226 wykryta  ../hosting/gospodarz.mjs BIEGAMY_ONE_KLUCZ_KOPII:klucz?.toString('hex')??''
+227 wykryta  dane-osobowe.mjs będzie ponowione.     if(blad)throw blad 
+228 wykryta  dane-osobowe.mjs     try{zarejestruj(konto)}catch(e){blad=e}     przedUsunieciem(konto)
+229 wykryta  tozsamosc.mjs     if(zalegle)dokoncz() 
+230 wykryta  tozsamosc.mjs       if(moje.length>=SESJI_ONE_NA_KONTO)zamknij(moje[0][0]) 
+231 wykryta  ../platforma.mjs if(x.konto===konto&&id!==zastepowana)liczba++
+232 wykryta  ../platforma.mjs     sprawdzPoUsunieciu=Boolean(bazaSerii) 
+233 wykryta  ../archiwum.mjs Number.isSafeInteger(zakres)&&zakres>0,400
+234 wykryta  ../hosting/lustro.mjs     wymagaj(cale,409,
+235 wykryta  ../hosting/lustro.mjs &&!nieznane(rejestr,zdalne??[]).length]
+236 wykryta  ../hosting/lustro.mjs     if(zbedne.length)await rsync(
+237 wykryta  ../hosting/lustro.mjs m&&m[3]===podpisNazwy(klucz,Number(m[1]),m[2])
+238 wykryta  ../hosting/lustro.mjs   wymagaj(zdalne.length||nowa,503,
+239 wykryta  ../hosting/lustro.mjs   if(zdalne?.obce)bledy.push('rejestr: obce pliki w drugiej lokalizacj
+240 wykryta  ../hosting/lustro.mjs     wymagaj(!daleki.some(ms=>zegar()-ms<PELNE_GODZINY*3600000&&!nasze.
+241 wykryta  ../hosting/lustro.mjs zegar()-ms<PELNE_GODZINY*3600000&&!nasze.has(ms)
+242 wykryta  ../hosting/lustro.mjs     wymagaj(dobre.length,409,'brak sprawnej kopii na serwerze, drugiej
+243 wykryta  ../hosting/lustro.mjs     wymagaj(r.ok,503,'odpowiedź '+r.status) 
+244 wykryta  ../hosting/lustro.mjs     await wyslij('rejestr','--ignore-existing') 
+245 wykryta  ../hosting/lustro.mjs     wymagaj(u.protocol==='https:'||laboratorium&&u.protocol==='http:'&
+246 wykryta  ../hosting/lustro.mjs '\n'+readFileSync(arkusz,'utf8')
+247 wykryta  ../hosting/lustro.mjs   wymagaj(lista||lista===null&&nowa,503,
+248 wykryta  ../hosting/lustro.mjs   return n>=0&&(n>rejestr.length||!glowaPo(rejestr,n).skrot.startsWith
+249 wykryta  ../hosting/lustro.mjs nowa=pierwszy&&stan.rejestr?.cel!==cel
+250 wykryta  ../hosting/lustro.mjs   if(!s||s.rozruch!==rozruch)return
+251 wykryta  ../hosting/lustro.mjs   if(s.wynik!=='zgodny'||!obejmuje(rejestr,s))return
+252 wykryta  ../hosting/lustro.mjs   if(s.wynik!=='zgodny'||!obejmuje(rejestr,s))return
+253 wykryta  ../hosting/lustro.mjs   if(teraz-s.czas>WAZNOSC_POTWIERDZENIA)return
+254 wykryta  ../hosting/gospodarz.mjs     if(teraz.ok||teraz.czekaj)return wspolna.odswiez() 
+Wykryto wszystkie 127 z wybranych (całość: 508)

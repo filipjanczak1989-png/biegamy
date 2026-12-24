@@ -1,0 +1,23 @@
+SHA kodu: 42a2a66c5fd7634fe2806aa14ea29686e277b372 (Astra), testy z 68b72dad
+
+not ok 1 - kilometry i odznaki w społeczności nie zależą od przypisania, zgody na plan ani zmiany trenera
+  error: |-
+  code: 'ERR_ASSERTION'
+not ok 2 - baza z wydania 2792ae53, w którym podpis obejmował przypisanie, otwiera się bez utraty odznak
+  error: |-
+  code: 'ERR_ASSERTION'
+not ok 3 - przywrócony bieg nie odbiera jednostki planu, którą zawodnik oddał w międzyczasie innemu biegowi, wcześniejszy w dzienniku
+  error: |-
+  code: 'ERR_ASSERTION'
+ok 4 - przywrócony bieg nie odbiera jednostki planu, którą zawodnik oddał w międzyczasie innemu biegowi, późniejszy w dzienniku
+not ok 5 - poprawka ze źródła dochodzi także po przypisaniu biegu do planu, a przypisanie zostaje
+  error: |-
+  code: 'ERR_ASSERTION'
+ok 6 - zatwierdzony FIT ma pierwszeństwo przed wyborem zawodnika, a po wycofaniu oddaje jednostkę
+ok 7 - wybór z poprzedniej współpracy widzi tylko zawodnik i nie ożywa przy nowym planie
+not ok 8 - powrót do starej aplikacji: przypisanie do planu nie przepisuje tam treningu, poprawka człowieka tak
+  error: |-
+  code: 'ERR_ASSERTION'
+# tests 8
+# pass 3
+# fail 5

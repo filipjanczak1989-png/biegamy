@@ -1,0 +1,40 @@
+SHA kodu: 81b6d790b23fcf7d2c2e5f08b1e6cfef87e7485c, testy z 5a84dc9b
+node v24.12.0, Linux, postgres (PostgreSQL) 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
+
+not ok 1 - (1) wpis z rana i równy bieg z zegarka wieczorem to dwa treningi, tak samo ręczny jak ze zrzutu
+  failureType: 'testCodeFailure'
+  error: |-
+  code: 'ERR_ASSERTION'
+ok 2 - (2) ten sam trening nadal jest jeden: wpis minutę po mecie, godzinę później i dopiero wieczorem
+not ok 3 - (3) granica to koniec biegu, z zapasem dwóch minut na różnicę zegarów
+  failureType: 'testCodeFailure'
+  error: |-
+  code: 'ERR_ASSERTION'
+not ok 4 - (4) bez dowodu reguła z 8.12 działa jak dotąd
+  failureType: 'testCodeFailure'
+  error: 'M.wpisanyPrzedKoncem is not a function'
+  code: 'ERR_TEST_FAILURE'
+not ok 5 - (5) nowy warunek nigdy nie dodaje scalenia: na 4000 losowych dni tylko odmawia
+  failureType: 'testCodeFailure'
+  error: '0 odmów, 953 scaleń'
+  code: 'ERR_ASSERTION'
+not ok 6 - (6) bieg dodany osobno blokuje wpis tylko wtedy, gdy wpis mógł go opisywać
+  failureType: 'testCodeFailure'
+  error: |-
+  code: 'ERR_ASSERTION'
+not ok 7 - (7) dowolna kolejność i podział dostaw w obu importach: dwa treningi, 10 km, poranny bieg w porannym wpisie
+  failureType: 'testCodeFailure'
+  error: |-
+  code: 'ERR_ASSERTION'
+not ok 8 - (9) dwie dostawy naraz, wszystkie przeploty poleceń: żaden bieg nie ginie i żaden nie liczy się dwa razy
+  failureType: 'testCodeFailure'
+  error: |-
+  code: 'ERR_ASSERTION'
+not ok 9 - (8) sync i webhook podają regule obie chwile: start importu i chwilę zapisu wpisu
+  failureType: 'testCodeFailure'
+  error: 'sync: wpisy dnia bez created_at'
+  code: 'ERR_ASSERTION'
+# tests 9
+# pass 1
+# fail 8
+# skipped 0

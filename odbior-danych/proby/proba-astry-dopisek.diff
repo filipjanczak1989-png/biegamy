@@ -1,0 +1,11 @@
+--- audyt-k2/proba.mjs (gałąź codex/audyt-k2-46102326)
++++ ta sama próba z atrapą, która zna .or()
+@@ -92,6 +92,8 @@
+  }}
+  for(const [op,f] of Object.entries({eq:(x,y)=>x===y,neq:(x,y)=>x!==y,in:(x,y)=>y.includes(x),gte:(x,y)=>x>=y,lte:(x,y)=>x<=y,not:x=>x!=null}))
+  q[op]=(k,v)=>{where.push(r=>k==='logged_at'?f(Date.parse(r[k]),Date.parse(v)):f(r[k],v));return q}
++ // Dopisek do atrapy: poprawka zapisuje warunkowo (.or), więc atrapa musi znać dwa warunki PostgREST. Same przypadki bez zmian.
++ q.or=t=>{const w=t.split(',').map(x=>{const [k,op,...v]=x.split('.');return r=>op==='is'?r[k]==null:op==='neq'?r[k]!=null&&r[k]!==v.join('.'):assert.fail(x)});where.push(r=>w.some(f=>f(r)));return q}
+  return q
+ }}
+ const api={}

@@ -1,0 +1,129 @@
+SHA 32ea29b6ab645e36f050c84ff61e1957f932277b (kod aplikacji taki sam jak na 30755e3e). Sam limit czasu nie jest wykryciem.
+382 wykryta  ../heritage/spolecznosc.mjs
+383 wykryta  ../heritage/magazyn.mjs
+384 wykryta  ../heritage/one.mjs
+385 wykryta  ../port-heritage.mjs
+386 wykryta  ../heritage/spolecznosc.mjs db.exec(zewnatrz?'ROLLBACK':'ROLLBACK TO odczyt_hv; RELEASE odczyt_hv'
+387 wykryta  ../heritage/one.mjs db.exec(zewnatrz?'ROLLBACK':'ROLLBACK TO import_one; RELEASE import_on
+388 wykryta  ../hosting/gospodarz.mjs new DatabaseSync(pliki.heritage,{timeout:5000})
+389 wykryta  ../klub.mjs new DatabaseSync(plik,{timeout:5000})
+390 wykryta  kandydat.mjs ZRODLA.find(z=>z.nazwa.startsWith('Zero Ghosts')).sha+'..HEAD'
+391 wykryta  kandydat.mjs &&!log.includes('✖')
+392 wykryta  ../world/gra.mjs   if(!gl)return true 
+393 wykryta  ../world/gra.mjs   gl.getExtension('WEBGL_lose_context')?.loseContext() 
+394 wykryta  ../world/gra.mjs swiftshader|llvmpipe|
+395 wykryta  ../world/gra.mjs |basic render/i
+396 wykryta  ../world/gra.mjs d?d.UNMASKED_RENDERER_WEBGL:gl.RENDERER
+397 wykryta  ../world/gra.mjs dt>.5
+398 wykryta  ../pokaz.mjs       if(stan==='strona')oddaj()       else if(stan==='okno')
+399 wykryta  ../pokaz.mjs       else if(stan==='okno')ustaw('pelny') 
+400 wykryta  ../pokaz.mjs     zegar=timer(()=>zostajeOkno('cisza'),2000) 
+401 wykryta  ../pokaz.mjs catch{zostajeOkno('odmowa')}
+402 wykryta  ../pokaz.mjs     if(stan!=='strona')return     ustaw('okno')
+403 wykryta  ../pokaz.mjs     if(pelny())oddaj() 
+404 wykryta  ../pokaz.mjs       ustaw('strona')       poWyjsciu() 
+405 wykryta  ../pokaz.mjs !dokument.fullscreenEnabled||
+406 wykryta  ../pokaz.mjs   sygnal.addEventListener('abort',()=>anuluj(zegar),{once:true}) 
+407 wykryta  ../heritage/aparat.mjs   if(plik.size>granice.plik)throw
+408 wykryta  ../heritage/aparat.mjs   if(w*h>granice.piksele)throw
+409 wykryta  ../heritage/aparat.mjs (?!svg)
+410 wykryta  ../heritage/aparat.mjs Math.min(1,bok/Math.max(w,h))
+411 wykryta  ../heritage/aparat.mjs &&jpeg.length*.75<=granice.wynik
+412 wykryta  ../heritage/aparat.mjs jpeg.startsWith('data:image/jpeg;base64,')&&
+413 wykryta  ../heritage/aparat.mjs Math.max(1,Math.round(h*skala))
+414 wykryta  ../heritage/aparat.mjs     rys.fillRect(0,0,c.width,c.height) 
+415 wykryta  ../serwer.mjs ['aparat.mjs','galeria.mjs'
+416 wykryta  mapa-danych.mjs d.wygrana===(autor?'autor':'adresat')
+417 wykryta  mapa-danych.mjs !d.wygrana?'remis':
+418 wykryta  mapa-danych.mjs wynik:d.stan!=='koniec'?null:
+419 wykryta  ../bramka-fit.mjs nakladanie(nowy,x)&&!osobne(w,x)
+420 wykryta  ../bramka-fit.mjs &&nakladanie(nowy,x)&&!osobne(w,x)&&!osobne(x,w)
+421 wykryta  ../bramka-fit.mjs w.decyzja.kolizje??[w.decyzja]
+422 wykryta  ../bramka-fit.mjs &&nakladanie(nowy,x)&&!osobne
+423 wykryta  logowanie.mjs e.powod!=='mfa_verification_failed'||i===urzadzenia.length-1
+424 wykryta  logowanie.mjs ||i===urzadzenia.length-1)throw e
+425 wykryta  logowanie.mjs   throw blad('To konto nie ma jeszcze aplikacji z kodami.') 
+426 wykryta  logowanie.mjs f.factor_type==='totp'&&f.status==='verified'
+427 wykryta  logowanie.mjs if(ostatni?.zeton===z)ostatni=przed;
+428 wykryta  logowanie.mjs     await navigator.locks.request(MAGAZYN,()=>gdzie(d)?.zapisz(s)) 
+429 wykryta  logowanie.mjs     await poKodzie((await swiezyDowod(d))?.dowod??s.access_token) 
+430 wykryta  logowanie.mjs (await swiezyDowod(d))?.dowod??s.access_token
+431 wykryta  logowanie.mjs w.data.totp.qr_code='data:image/svg+xml;utf-8,'+w.data.totp.qr_code
+432 wykryta  logowanie.mjs code:e.powod,message:e.message
+433 wykryta  logowanie.mjs currentLevel:poziom(await biezacy())
+434 wykryta  logowanie.mjs null,'DELETE'
+435 wykryta  logowanie.mjs     for(const k of Object.keys(urzadzenie??{}).filter(k=>DAWNA.test(k)
+436 wykryta  logowanie.mjs (d?[kluczDawnej(d)]:Object.keys(urzadzenie).filter(k=>DAWNA.test(k)))
+437 wykryta  logowanie.mjs typeof odczyt(urzadzenie,k)?.refresh_token==='string'
+438 wykryta  mapa-danych.mjs           if(d.od==='inna osoba')delete d.tresc 
+439 wykryta  mapa-danych.mjs ...(z?{z:'inna osoba'}:{})
+440 wykryta  mapa-danych.mjs usun:'konto=:k OR inny=:k'
+441 wykryta  tozsamosc.mjs       wymagaj(q.regulamin===regulamin,428,'Najpierw regulamin') 
+442 wykryta  tozsamosc.mjs       if(regulamin)g.przyjmijDokument(
+443 wykryta  tozsamosc.mjs     wymagaj(przyjety(konto)||!['odpowiedz','zaloz','wejdz','polecenie'
+444 wykryta  tozsamosc.mjs !['odpowiedz','zaloz','wejdz','polecenie','udzielZdrowie'].includes(q.
+445 wykryta  tozsamosc.mjs !['odpowiedz','zaloz','wejdz','polecenie','udzielZdrowie'].includes(q.
+446 wykryta  tozsamosc.mjs wymagaj(regulamin&&q.regulamin===regulamin,409,
+447 wykryta  dokumenty.mjs const wiersz=t=>bezpieczny(t)
+448 wykryta  dokumenty.mjs /\bPROJEKT\b/.test(tekst)?['oznaczenie PROJEKT']:[]
+449 wykryta  ../hosting/gospodarz.mjs   wymagaj(tryb!=='beta'||!dokumenty.braki.length,503,
+450 wykryta  ../hosting/gospodarz.mjs   wymagaj(tryb==='proba'||process.platform==='linux',503,
+451 wykryta  mapa-danych.mjs return rola==='trener'&&trener?m(trener,'trener'):
+452 wykryta  mapa-danych.mjs  OR autor='trener:'||:k",
+453 wykryta  mapa-danych.mjs (r.wpis.startsWith('awatar:')?{rodzaj:'awatar'}:{wpis:r.wpis})
+454 wykryta  dane-osobowe.mjs rozbieznosci(db,nazwa,{starsza:true})       wymagaj(!nieznane.length,5
+455 wykryta  dane-osobowe.mjs starsza?m.kolumny.split(',').filter(k=>jest.has(k)).join():m.kolumny
+456 wykryta  ../hosting/kopie.mjs   oddajBudowe(pliki.genesis,przed) 
+457 wykryta  ../hosting/wydania.mjs   if(zmienione.length&&!zDanymi)return
+458 wykryta  ../hosting/wydania.mjs   if(zmienione.length&&probaNaKopii&&!await probuj(
+459 wykryta  ../hosting/wydania.mjs ...(zmienione.length?[]:[NIEZNANE])
+460 wykryta  ../hosting/nadzor.mjs return n.length?NIEZNANE+n.join(', '):null
+461 wykryta  ../hosting/vps/gotowosc.mjs lista.push({ok:ok===true,
+462 wykryta  ../hosting/vps/gotowosc.mjs logowanie.includes(PRODUKCJA)===beta
+463 wykryta  ../hosting/vps/gotowosc.mjs f.certyfikat>teraz+7*DOBA&&
+464 wykryta  ../hosting/vps/gotowosc.mjs f.wydanie===f.naTescie
+465 wykryta  ../hosting/nadzor.mjs s.monitoring=zZewnatrz.length===5&&teraz-zZewnatrz[0]<H
+466 wykryta  ../hosting/nadzor.mjs if(skad&&!/^(127\.|::1$)/.test(skad)&&
+467 wykryta  ../plan-importu.mjs !['intervals','biegamy'].includes(w.dostawca)
+468 wykryta  ../plan-importu.mjs !['intervals','biegamy'].includes(w.dostawca)
+469 wykryta  ../serwer.mjs         if(!tozsamosc)return res.writeHead(403).end('{}')         wyni
+470 wykryta  ../serwer.mjs ||Object.keys(q).sort().join()!=='cel,kalendarz')
+471 wykryta  ../serwer.mjs 'importFit','zapiszReczny'].includes(typ)||typ==='heritage'
+472 wykryta  ../serwer.mjs if(['zapiszReczny','zapiszGpx',
+473 wykryta  ../terminy.mjs x.data===w.data&&x.id!==w.id&&x.decyzja!=='odwołano'&& 
+474 wykryta  ../terminy.mjs x.data===w.data&&x.id!==w.id&&x.decyzja!=='odwołano'&& 
+475 wykryta  ../terminy.mjs (x.typ==='Dzień wolny'||w.typ==='Dzień wolny')
+476 wykryta  ../terminy.mjs (x.typ==='Dzień wolny'||w.typ==='Dzień wolny')
+477 wykryta  ../terminy.mjs         if(decyzja!=='odwołano')wolnyDzien(aktywne.all(...klucz),wpis)
+478 wykryta  ../terminy.mjs         if(decyzja!=='odwołano')wolnyDzien(aktywne.all(...klucz),wpis)
+479 wykryta  ../terminy.mjs new Date(dni[0].data).getUTCDay()===1&&
+480 wykryta  ../terminy.mjs &&dni.every((w,i)=>w.data===przesun(dni[0].data,i)))
+481 wykryta  ../terminy.mjs wymagaj(nr===q.wersja&&!obecne.some(
+482 wykryta  ../terminy.mjs &&!obecne.some(x=>x.decyzja!=='odwołano'&&x.data>=dni[0].data&&x.data<
+483 wykryta  ../terminy.mjs !obecne.some(x=>x.decyzja!=='odwołano'&&x.data>=
+484 wykryta  ../terminy.mjs x.metry===w.metry&&x.minuty===w.minuty&&(x.opis??'')===(w.opis??'')
+485 wykryta  ../terminy.mjs &&w.minuty===q.minuty&&(w.opis??'')===(q.opis??'')
+486 wykryta  ../terminy.mjs q.opis.length<=600&&
+487 wykryta  ../terminy.mjs q.opis.trim()===q.opis&&
+488 wykryta  ../terminy.mjs &&!/[\u0000-\u0009\u000b-\u001f\u007f]/u.test(q.opis)
+489 wykryta  ../terminy.mjs     wymagaj(q.metry===null&&!Object.hasOwn(q,'odcinki')) 
+490 wykryta  ../terminy.mjs q.typ==='Dzień wolny'?q.minuty===null:
+491 wykryta  ../terminy.mjs q.minuty>0&&q.minuty<=1440
+492 wykryta  ../terminy.mjs           if(dane.opis)reszta.opis=dane.opis 
+493 wykryta  ../terminy.mjs !pozabiegowy(w)&&daty.includes
+494 wykryta  ../terminy.mjs           wolnyDzien(aktywne.all(...a.klucz),{...w,id:null}) 
+495 wykryta  ../terminy.mjs           szczegoly(a.klucz,nr,w) 
+496 wykryta  ../terminy.mjs           szczegoly(a.klucz,wersja,w) 
+497 wykryta  ../terminy.mjs wymagaj(w&&Object.keys(w).every(k=>['data','typ','opis','metry','minut
+498 wykryta  ../bramka-fit.mjs czas>0&&czas<=172800&&utc>=Date.UTC(2000,0,1)-3600000&&utc+czas*1000<=
+499 wykryta  ../bramka-fit.mjs czas>0&&czas<=172800&&utc>=Date.UTC
+500 wykryta  ../bramka-fit.mjs czas<=172800&&utc>=Date.UTC(2000,0,1)-3600000&&
+501 wykryta  ../bramka-fit.mjs q.potwierdzam===true&&[undefined,true].includes(osobny))
+502 wykryta  ../bramka-fit.mjs q.potwierdzam===true&&[undefined,true].includes(osobny))
+503 wykryta  ../bramka-fit.mjs       if(znany){         wymagaj(znany.wersje.at(-1).aktywny,409)     
+504 wykryta  ../bramka-fit.mjs         return {id,powtorzenie:true}       }       wymagaj(wersja===m.
+505 wykryta  ../bramka-fit.mjs       if(w.dostawca==='reczny'&&z.aktywny)wymagaj(z.metry>0&&z.czas<=1
+506 wykryta  ../terminy.mjs w.typ,w.minuty,w.metry,czasPlanu(w)].join('/')
+507 wykryta  ../terminy.mjs           wymagaj(!zajete.has(sygnatura(w)),409) 
+508 wykryta  ../plan-importu.mjs w.dostawca!=='reczny'&&!['intervals'
+Wykryto wszystkie 127 z wybranych (całość: 508)

@@ -1,0 +1,129 @@
+SHA 32ea29b6ab645e36f050c84ff61e1957f932277b (kod aplikacji taki sam jak na 30755e3e). Sam limit czasu nie jest wykryciem.
+255 wykryta  ../hosting/nadzor.mjs       if(!obejmuje(lista,l.swiadek))return 'świadek zna usunięcia, któ
+256 wykryta  ../hosting/nadzor.mjs       if(l.swiadek.numer<g.numer&&teraz-zapisano>p.swiadek)return 'świ
+257 wykryta  ../hosting/nadzor.mjs teraz-l.swiadek.czas>p.lustro||teraz-l.kopie.czas>p.lustro?
+258 wykryta  ../hosting/wydania.mjs   zapiszRejestr(kopie,usunieciaZBazy(plikiW(bazy).genesis),{klucz}) 
+259 wykryta  ../hosting/polecenie.mjs   if(!dowod&&tekst!=='bez-swiadka')throw Error('Podaj świadka w postac
+260 wykryta  ../hosting/polecenie.mjs   if(k)throw Error('Bazy są w kwarantannie: '+k.powod) 
+261 wykryta  ../hosting/polecenie.mjs kwarantanna:!dowod
+262 wykryta  ../bramka-fit.mjs ZEWNETRZNE.includes(dostawca)&&Array.isArray(partia)
+263 wykryta  ../bramka-fit.mjs           if(inne.length&&!decyzja)return wynik('kolizja',{kolizje:inn
+264 wykryta  ../bramka-fit.mjs         if(!z.aktywny)return wynik('ukryta') 
+265 wykryta  ../bramka-fit.mjs         if(Math.abs(w.utc-wersje[0].utc)>120000)return wynik('inny sta
+266 wykryta  ../bramka-fit.mjs         if(wersje.some(x=>x.wersja>1&&x.poprawkaZrodla!==x.wersja))ret
+267 wykryta  ../bramka-fit.mjs &&decyzja.dziennik===m.wersja,409)
+268 wykryta  ../bramka-fit.mjs ['telefon','gpx',...ZEWNETRZNE].includes(w.dostawca)
+269 wykryta  ../plan-importu.mjs w.wersja&&w.dostawca!=='reczny'&&!['intervals','biegamy'].includes(w.d
+270 wykryta  tozsamosc.mjs         try{return fn(id)}finally{zamknij(id)} 
+271 wykryta  tozsamosc.mjs {odswiez();return rola(konto,org,'zawodnik')}
+272 wykryta  ../serwer.mjs     if(zegarek&&req.method==='POST'&&req.url==='/v1/zegarek'){
+273 wykryta  ../serwer.mjs poZapisie:k=>heritage?.uniewaznij(k)
+274 wykryta  intervals.mjs utc>teraz)return null
+275 wykryta  intervals.mjs   if((ruch??czas)<60&&metry<300)return null 
+276 wykryta  intervals.mjs   if(!czas)return {...wspolne,rodzaj:'inna',nazwa:'Bieg bez czasu'} 
+277 wykryta  intervals.mjs .setAAD(Buffer.from(czyj)).setAuthTag(
+278 wykryta  intervals.mjs redirect:'error',
+279 wykryta  intervals.mjs         if(r.rodzaj==='bez szczegółów'&&bylo&&bylo.stan!=='bez szczegó
+280 wykryta  intervals.mjs &&bylo?.stan!=='duplikat')doDziennika
+281 wykryta  intervals.mjs         wymagaj(pol2?.stan==='czynne'&&pol2.od===pol.od&&pol2.org===po
+282 wykryta  intervals.mjs if(r.status===429)przerwaDo=Math.max(
+283 wykryta  intervals.mjs (konto===null||uzycie.filter(x=>x.konto===konto).length<LIMITY.osoba)
+284 wykryta  intervals.mjs if(zostalo.length&&Math.min(...zostalo)<LIMITY.zapas)
+285 wykryta  intervals.mjs       if(!p.jestZawodnikiem(konto,pol.org)){
+286 wykryta  intervals.mjs if(powod===401&&pol.odmowa!==null&&teraz-pol.odmowa>=H)return wygas()
+287 wykryta  intervals.mjs         if(!zmien(konto,pol.od,{historia:od}))return 'brak połączenia'
+288 wykryta  intervals.mjs z&&z.wygasa>zegar()&&z.konto===k.konto&&z.org===k.org
+289 wykryta  intervals.mjs z&&z.wygasa>zegar()&&
+290 wykryta  intervals.mjs       wymagaj(!inny||inny.konto===k.konto,409,'To konto intervals.icu 
+291 wykryta  intervals.mjs       wymagaj(q.ujawnienie===UJAWNIENIE.wersja,409,'Informacja o danyc
+292 wykryta  intervals.mjs       wymagaj(k.rola==='zawodnik',403) 
+293 wykryta  intervals.mjs u.sekretWebhooka&&typeof tresc?.secret==='string'&&rowne(
+294 wykryta  intervals.mjs MIN(nastepna,MAX(?,COALESCE(ostatnio,0)+?))
+295 wykryta  intervals.mjs   return db.prepare('INSERT INTO intervals_odwolania(zeton,od,nastepna
+296 wykryta  intervals.mjs if(r.ok||r.status===401||stary)
+297 wykryta  intervals.mjs (powrot.protocol==='https:'||laboratorium&&lokalny(u.powrot))
+298 wykryta  intervals.mjs adresy[k]===ADRESY[k]||laboratorium&&lokalny(adresy[k])
+299 wykryta  dane-osobowe.mjs     przedUsunieciem(konto) 
+300 wykryta  mapa-danych.mjs ostatnie_pobranie:r.ostatnio,
+301 wykryta  ../hosting/gospodarz.mjs   wymagaj(tryb!=='test'||!String(logowanie?.wydawca).toLowerCase().inc
+302 wykryta  ../hosting/gospodarz.mjs   wymagaj(laboratorium||kluczKopii&&lustro,503,'Poza laboratorium potr
+303 wykryta  tozsamosc.mjs         p.logowanie.zakoncz(odcisk(q.zeton)) 
+304 wykryta  tozsamosc.mjs         p.logowanie.przedluz(odcisk(q.zeton),wygasa) 
+305 wykryta  tozsamosc.mjs await uwierzytelnienie?.przygotuj(q)
+306 wykryta  ../hosting/gospodarz.mjs   wymagaj(laboratorium||Number.isSafeInteger(miejsca)&&miejsca>0&&miej
+307 wykryta  ../hosting/gospodarz.mjs sesje(g,{zegar,miejsca,dostawcy:
+308 wykryta  tozsamosc.mjs ,kod:q.kod})
+309 wykryta  tozsamosc.mjs zaproszenia:a.zaproszenia,
+310 wykryta  ../hosting/polecenie.mjs wolne=Math.min(Number(miejsca),MIEJSCA)-zajete-czekaja
+311 wykryta  ../hosting/polecenie.mjs     if(!(Number(ile)<=wolne))throw Error('Wolnych miejsc: '+Math.max(0
+312 wykryta  ../hosting/polecenie.mjs   if(!konto)throw Error('To konto BiegaMy.run nie ma profilu One') 
+313 wykryta  ../hosting/polecenie.mjs kto.toLowerCase()):kto
+314 wykryta  ../hosting/lustro.mjs stan.swiadek?.numer===g.numer&&stan.swiadek.skrot===g.skrot&&zegar()-s
+315 wykryta  ../hosting/lustro.mjs stan.swiadek?.numer===g.numer&&stan.swiadek.skrot===g.skrot&&
+316 wykryta  ../hosting/lustro.mjs headers:{'content-type':'text/plain',title:napis(g)}
+317 wykryta  ../hosting/nadzor.mjs zdjecia()===false?
+318 wykryta  ../hosting/gospodarz.mjs const zegarDekodera=setInterval(sprawdzDekoder,coKopia)
+319 wykryta  ../platforma.mjs const historiaCelu=a=>a.cele??(a.cel===null?[]:[['2000-01-03',a.cel]])
+320 wykryta  ../platforma.mjs wymagaj(Object.keys(q).sort().join()==='metry,wersja'&&Number.isSafeIn
+321 wykryta  ../platforma.mjs q.metry>=1000&&q.metry<=500000
+322 wykryta  ../platforma.mjs q.metry>=1000&&q.metry<=500000
+323 wykryta  ../platforma.mjs if(nr&&q.wersja===nr-1&&q.metry===a.cel&&dawne.at(-1)[0]===tydzien)ret
+324 wykryta  ../platforma.mjs if(nr&&q.wersja===nr-1&&q.metry===a.cel&&dawne.at(-1)[0]===tydzien)ret
+325 wykryta  ../platforma.mjs wymagaj(q.wersja===nr&&(dawne.at(-1)?.[0]??'')<=tydzien,409)
+326 wykryta  ../platforma.mjs wymagaj(q.wersja===nr&&(dawne.at(-1)?.[0]??'')<=tydzien,409)
+327 wykryta  ../platforma.mjs [...dawne.filter(([od])=>od<tydzien),[tydzien,q.metry]]
+328 wykryta  ../platforma.mjs       utrwal(new Map([[a,zmiana]]))       Object.assign(a,zmiana)
+329 wykryta  ../platforma.mjs ...(w.cele?{cele:w.cele,celNr:w.celNr}:{})
+330 wykryta  ../platforma.mjs       const {cele,celNr,...reszta}=a 
+331 wykryta  ../platforma.mjs wymagaj(Array.isArray(w.cele)&&w.cele.length&&Number.isSafeInteger(w.c
+332 wykryta  ../platforma.mjs (!i||od>w.cele[i-1][0])
+333 wykryta  ../platforma.mjs &&(m===null||Number.isSafeInteger(m)&&m>0))
+334 wykryta  ../platforma.mjs 'porownaj',{},trener?id:null).wpisy)
+335 wykryta  ../platforma.mjs zDziennika(a,trener).find(w=>w.od===dzienTreningu(zegar()).tydzien)?.m
+336 wykryta  ../platforma.mjs     dostep(s)     wymagaj(s.rola==='zawodnik')     return structuredCl
+337 wykryta  ../cele.mjs cele.findLast(([kiedy])=>kiedy<=od)
+338 wykryta  ../cele.mjs .slice(0,ile)
+339 wykryta  ../serwer.mjs (['zapiszGpx','celTygodnia','importuj',
+340 wykryta  ../heritage/most.mjs celImportu:celTygodnia({cel:celDawny,
+341 wykryta  ../terminy.mjs trener<>? AND ${aktualny} AND decyzja IN ('zapis','przywrócono') ORDER
+342 wykryta  ../terminy.mjs trener<>? AND ${aktualny} AND decyzja IN ('zapis','przywrócono') ORDER
+343 wykryta  ../terminy.mjs p.rozmowa(s,k.konto)??''
+344 wykryta  ../terminy.mjs wykonane.get(JSON.stringify([trener,w.id]))
+345 wykryta  ../serwer.mjs dawne.filter(w=>w.wykonano===undefined)
+346 wykryta  ../serwer.mjs wynik.dawneWykonane=dawne.filter(w=>w.wykonano!==undefined)
+347 wykryta  ../platforma.mjs /^[\p{L}\p{N}][\p{L}\p{N} .,()+/-]{0,59}$/u.test(z.nazwa)
+348 wykryta  ../platforma.mjs &&z.nazwa.trim()===z.nazwa&&
+349 wykryta  ../platforma.mjs /^([01]\d|2[0-3]):[0-5]\d$/.test(z.godzina)&&Number.isSafeInteger(z.li
+350 wykryta  ../platforma.mjs &&z.limit>0&&z.limit<=200&&
+351 wykryta  ../platforma.mjs       o.miejsca.some(m=>m.id===z.miejsce),400)
+352 wykryta  ../platforma.mjs wymagaj(zajete(o,warszawa.format(czas))<250&&!o.zajecia.some(
+353 wykryta  ../platforma.mjs x.id===z.id||!x.data&&x.nazwa===z.nazwa&&x.godzina===z.godzina&&x.miej
+354 wykryta  ../platforma.mjs !x.data&&x.nazwa===z.nazwa&&x.godzina===z.godzina&&x.miejsce===z.miejs
+355 wykryta  ../platforma.mjs o.zajecia.push({...z,wzor:true,lista:[],obecni:[]})
+356 wykryta  ../platforma.mjs     wymagaj(z?.wzor) 
+357 wykryta  ../platforma.mjs wymagaj(Number.isSafeInteger(ile)&&ile!==0&&Math.abs(ile)<=100,400)
+358 wykryta  ../platforma.mjs wymagaj(Number.isSafeInteger(ile)&&ile!==0&&Math.abs(ile)<=100,400)
+359 wykryta  ../platforma.mjs wymagaj(k.wejscia+ile>=0&&k.wejscia+ile<=1000,409)
+360 wykryta  ../platforma.mjs wymagaj(k.wejscia+ile>=0&&k.wejscia+ile<=1000,409)
+361 wykryta  ../platforma.mjs     wymagaj(!z.wzor,409) 
+362 wykryta  ../platforma.mjs z=>!z.wzor&&z.miejsce===k.miejsce&&
+363 wykryta  ../platforma.mjs         wymagaj(q.wejscia===k.wejscia,409) 
+364 wykryta  ../platforma.mjs         wymagaj(przydzial.miejsca.includes(q.miejsce)) 
+365 wykryta  ../platforma.mjs         znajdz(zajecia,q.zajecia)         zastosuj=przygotujUsuniecie
+366 wykryta  ../platforma.mjs pracownik:['studio','przyznajWejscia',
+367 wykryta  ../platforma.mjs           wymagaj(Object.keys(wpis).sort().join()===(typ==='wejscia'?'
+368 wykryta  ../platforma.mjs else wymagaj(zewnetrzna&&typeof klient==='string'&&Number.isSafeIntege
+369 wykryta  ../platforma.mjs else wymagaj(zewnetrzna&&typeof klient==='string'&&Number.isSafeIntege
+370 wykryta  ../platforma.mjs w.typ==='obecnosc'?n-1:w.typ==='wejscia'?n+w.ile:n,k.wejscia)
+371 wykryta  ../klub.mjs           wymagaj(!zapis,409)           return {etapy:[]
+372 wykryta  ../klub.mjs const wzor=w.data?zajecia.slice(0,-w.data.length-1):zajecia
+373 wykryta  tozsamosc.mjs wzorcowe.has(w.zajecia)||wzorcowe.has(w.q?.wzor)
+374 wykryta  tozsamosc.mjs wzorcowe.has(w.zajecia)||wzorcowe.has(w.q?.wzor)
+375 wykryta  tozsamosc.mjs przyklady:org=>zPrzykladow.has(org),
+376 wykryta  tozsamosc.mjs przyklady:org=>zPrzykladow.has(org),
+377 wykryta  ../platforma.mjs         wymagaj(probki||typ!=='importuj') 
+378 wykryta  tozsamosc.mjs probki:beta===null}
+379 wykryta  ../serwer.mjs if(tozsamosc?.beta&&f==='index.html')
+380 wykryta  ../hosting/gospodarz.mjs   wymagaj(tryb==='proba'||beta,503,'Zmyślone biegi istnieją tylko w tr
+381 wykryta  ../serwer.mjs ['/heritage/ciaglosc.mjs','heritage/ciaglosc.mjs'],
+Wykryto wszystkie 127 z wybranych (całość: 508)

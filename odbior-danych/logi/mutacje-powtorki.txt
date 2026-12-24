@@ -1,0 +1,177 @@
+SHA 2396d98054af23326b8a07be76e241e395e52899
+Numery 73, 80 i 85 uruchomione osobno: ich wzorce pochodziły sprzed przebudowy cofania i nie pasowały do dzisiejszego kodu, więc zostały zastąpione odpowiednikami.
+wykryta 1 kolizja-importu.mjs | podobne.length > 1 ? podobne.filter((k) => !wpisanyPrzedKoncem(k, akt) <- (7) dowolna kolejność i podział dostaw w obu importach: dwa 
+wykryta 2 kolizja-importu.mjs | if (!mozliwe.length) return { akcja: 'wstaw', powod: 'wpis_sprzed_bieg <- (7) dowolna kolejność i podział dostaw w obu importach: dwa 
+wykryta 3 kolizja-importu.mjs | if (mozliwe.length > 1) <- (2) dwa prawdziwe treningi dnia: import zawsze osobno
+wykryta 4 kolizja-importu.mjs | String(z.source || '') === 'intervals'⏎  && <- (7) dowolna kolejność i podział dostaw w obu importach: dwa 
+wykryta 5 kolizja-importu.mjs | chwilaMs(z.created_at) >= STREFA_POPRAWIONA ||  <- (6) bieg dodany osobno blokuje wpis tylko wtedy, gdy wpis mó
+wykryta 6 kolizja-importu.mjs | chwilaMs(z.created_at) >= STREFA_POPRAWIONA <- (6) bieg dodany osobno blokuje wpis tylko wtedy, gdy wpis mó
+wykryta 7 kolizja-importu.mjs |  || chwilaMs(z.logged_at) >= STREFA_POPRAWIONA + 3600e3 <- (6) bieg dodany osobno blokuje wpis tylko wtedy, gdy wpis mó
+wykryta 8 kolizja-importu.mjs | STREFA_POPRAWIONA + 3600e3 <- (6) bieg dodany osobno blokuje wpis tylko wtedy, gdy wpis mó
+wykryta 9 kolizja-importu.mjs |   && (chwilaMs(z.created_at) >= STREFA_POPRAWIONA || chwilaMs(z.logged <- (6) bieg dodany osobno blokuje wpis tylko wtedy, gdy wpis mó
+wykryta 10 kolizja-importu.mjs |  && !innyBieg(z, k) <- (6) bieg dodany osobno blokuje wpis tylko wtedy, gdy wpis mó
+wykryta 11 kolizja-importu.mjs | if (rowne.some((z) => String(z.source || '') === 'intervals')) <- (2) dwa prawdziwe treningi dnia: import zawsze osobno
+wykryta 12 kolizja-importu.mjs | if (rowne.some((z) => String(z.source || '') === 'intervals')) <- (6) bieg dodany osobno blokuje wpis tylko wtedy, gdy wpis mó
+wykryta 13 index.ts | if (seen.has(r.external_id)) continue; <- (7) dowolna kolejność i podział dostaw w obu importach: dwa 
+wykryta 14 index.ts |       seen.add(r.external_id);⏎ <- (7) dowolna kolejność i podział dostaw w obu importach: dwa 
+wykryta 15 zawodnik.html | l.source === 'intervals' && Date.parse(l.logged_at) >= od <- (2) baza jest pytana tylko wtedy, gdy zegarek przysłał coś w
+wykryta 16 zawodnik.html | l.source === 'intervals' && Date.parse(l.logged_at) >= od <- (2) baza jest pytana tylko wtedy, gdy zegarek przysłał coś w
+wykryta 17 zawodnik.html | if (error && error.code !== 'PGRST202') { console.error('[odznaki] pow <- (1) odznaka z historii czeka na odpowiedź: 50 km z wpisu i 5
+wykryta 18 zawodnik.html | if (error && error.code !== 'PGRST202') <- (1) odznaka z historii czeka na odpowiedź: 50 km z wpisu i 5
+wykryta 19 zawodnik.html | return logi.filter(l => !sporne.has(l.id)); <- (1) odznaka z historii czeka na odpowiedź: 50 km z wpisu i 5
+wykryta 20 zawodnik.html | const hist = await window._bezSpornychPowtorek(wszystkie); <- (1) odznaka z historii czeka na odpowiedź: 50 km z wpisu i 5
+wykryta 21 odznaki-akcji.mjs | return znajdz(id).km && !(mam && mam.has(id)); <- (3) odznaki akcji: kilometry, o które pytamy, nie przyznają 
+wykryta 22 odznaki-akcji.mjs | return znajdz(id).km && !(mam && mam.has(id)); <- (3) odznaki akcji: kilometry, o które pytamy, nie przyznają 
+wykryta 23 odznaki-akcji.mjs | if (r.error && r.error.code === "PGRST202") return ids; <- (3) odznaki akcji: kilometry, o które pytamy, nie przyznają 
+wykryta 24 odznaki-akcji.mjs | if (r.error && r.error.code === "PGRST202") return ids; <- (3) odznaki akcji: kilometry, o które pytamy, nie przyznają 
+wykryta 25 odznaki-akcji.mjs | try { r = await sb.rpc("powtorki_sporne"); } catch (e) { r = { error:  <- (3) odznaki akcji: kilometry, o które pytamy, nie przyznają 
+wykryta 26 odznaki-akcji.mjs | return suma - (Number(s.km) || 0); <- (3) odznaki akcji: kilometry, o które pytamy, nie przyznają 
+wykryta 27 odznaki-akcji.mjs | var ids = await doPrzyznaniaPewne(sb, d, w.data, dni, null, teraz); <- (3) odznaki akcji: kilometry, o które pytamy, nie przyznają 
+wykryta 28 kolizja-importu.mjs | zZegarka(z) && tenSamRodzaj(z) && czasZgodny(z.duration, k.duration) <- (7) dowolna kolejność i podział dostaw w obu importach: dwa 
+wykryta 29 kolizja-importu.mjs | zZegarka(z) && tenSamRodzaj(z) && czasZgodny(z.duration, k.duration) <- (7) dowolna kolejność i podział dostaw w obu importach: dwa 
+wykryta 30 kolizja-importu.mjs | (podobne.length > 1 || rowne.length) &&  <- (7) dowolna kolejność i podział dostaw w obu importach: dwa 
+wykryta 31 kolizja-importu.mjs | (podobne.length > 1 || rowne.length) &&  <- (7) dowolna kolejność i podział dostaw w obu importach: dwa 
+wykryta 32 kolizja-importu.mjs | (podobne.length > 1 || rowne.length) &&  <- (1) OCR przed importem: jednoznaczny wpis z kluczem aplikacj
+wykryta 33 kolizja-importu.mjs | !(po != null && po <= KROTKO_PO_BIEGU_S) <- (7) dowolna kolejność i podział dostaw w obu importach: dwa 
+wykryta 34 kolizja-importu.mjs | po <= KROTKO_PO_BIEGU_S <- (7) dowolna kolejność i podział dostaw w obu importach: dwa 
+wykryta 35 kolizja-importu.mjs | KROTKO_PO_BIEGU_S = 2 * 3600 <- (7) dowolna kolejność i podział dostaw w obu importach: dwa 
+wykryta 36 kolizja-importu.mjs | po < -TOLERANCJA_CZASU_S <- (3) granica to koniec biegu, z zapasem dwóch minut na różnic
+wykryta 37 index.ts | String(b.logged_at).localeCompare(String(a.logged_at)) <- (7) dowolna kolejność i podział dostaw w obu importach: dwa 
+wykryta 38 index.ts | [...rows].sort <- (7) dowolna kolejność i podział dostaw w obu importach: dwa 
+wykryta 39 20261285_powtorki_treningow.sql | z.created_at >= u.od and  <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 40 20261285_powtorki_treningow.sql | z.created_at >= u.od and  <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 41 20261285_powtorki_treningow.sql |  and z.logged_at >= now() - interval '14 days' <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 42 20261285_powtorki_treningow.sql | w.source is distinct from 'intervals' and w.external_source is distinc <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 43 20261285_powtorki_treningow.sql | ((z.logged_at at time zone 'Europe/Warsaw')::date,⏎ <- (7) o co pytamy: zaokrąglony dystans i czas, wpis zrobiony z
+wykryta 44 20261285_powtorki_treningow.sql | ((z.logged_at at time zone 'Europe/Warsaw')::date,⏎ <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 45 20261285_powtorki_treningow.sql | ((z.logged_at + coalesce(zc.sek, 0) * interval '1 second') at time zon <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 46 20261285_powtorki_treningow.sql | case when wc.przed then round(w.distance_km::numeric, 1) = round(z.dis <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 47 20261285_powtorki_treningow.sql | case when wc.przed then round(w.distance_km::numeric, 1) = round(z.dis <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 48 20261285_powtorki_treningow.sql | else abs(w.distance_km::numeric - z.distance_km::numeric) <= greatest( <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 49 20261285_powtorki_treningow.sql | greatest(0.3, 0.05 * z.distance_km::numeric) <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 50 20261285_powtorki_treningow.sql | greatest(0.3, 0.05 * z.distance_km::numeric) <- (7) o co pytamy: zaokrąglony dystans i czas, wpis zrobiony z
+wykryta 51 20261285_powtorki_treningow.sql | case when wc.przed then greatest(120, 0.1 * greatest(wc.sek, zc.sek))  <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 52 20261285_powtorki_treningow.sql | case when wc.przed then greatest(120, 0.1 * greatest(wc.sek, zc.sek))  <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 53 20261285_powtorki_treningow.sql | greatest(300, 0.2 * greatest(wc.sek, zc.sek)) <- (7) o co pytamy: zaokrąglony dystans i czas, wpis zrobiony z
+wykryta 54 20261285_powtorki_treningow.sql | w.created_at < z.logged_at + coalesce(zc.sek - 120, 0) * interval '1 s <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 55 20261285_powtorki_treningow.sql | w.created_at < z.logged_at + coalesce(zc.sek - 120, 0) * interval '1 s <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 56 20261285_powtorki_treningow.sql | coalesce(zc.sek - 120, 0) * interval '1 second' as przed <- (7) o co pytamy: zaokrąglony dystans i czas, wpis zrobiony z
+wykryta 57 20261285_powtorki_treningow.sql |   select z.id, z.distance_km::numeric⏎    from public.training_logs z⏎ <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 58 20261285_powtorki_treningow.sql | where a.user_id = auth.uid() order by a.created_at limit 1)) p); <- (4) kto i o co: najwyżej 5 pytań od najnowszego, bez wyników
+wykryta 59 20261285_powtorki_treningow.sql |      and coalesce(public.is_run_type(w.training_type), false) = coales <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 60 20261285_powtorki_treningow.sql |      and w.created_at < z.created_at⏎ <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 61 20261285_powtorki_treningow.sql | * greatest(wc.sek, zc.sek)) end, true) <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 62 20261285_powtorki_treningow.sql |      and not exists (select 1 from public.powtorki_decyzje d where d.z <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 63 20261285_powtorki_treningow.sql |      and not exists (select 1 from public.akcja_bieg_uczestnicy b wher <- (4) kto i o co: najwyżej 5 pytań od najnowszego, bez wyników
+wykryta 64 20261285_powtorki_treningow.sql |   delete from public.powtorki_decyzje d where d.kiedy < now() - interv <- (1) pliki: transakcja, komenda dla Filipa, pola z zegarka te
+wykryta 65 20261285_powtorki_treningow.sql |      limit 5) <- (4) kto i o co: najwyżej 5 pytań od najnowszego, bez wyników
+wykryta 66 20261285_powtorki_treningow.sql | where d.athlete_id = v_konto and d.kiedy > now() - interval '24 hours' <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 67 20261285_powtorki_treningow.sql | where x.zegarek_id = p_zegarek and x.athlete_id = v_konto; <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 68 20261285_powtorki_treningow.sql | where p.zegarek_id = p_zegarek and (p_wpis is null or p.wpis_id = p_wp <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 69 20261285_powtorki_treningow.sql |   n.heart_rate := coalesce(z.heart_rate, w.heart_rate);⏎ <- (1) pliki: transakcja, komenda dla Filipa, pola z zegarka te
+wykryta 70 20261285_powtorki_treningow.sql | n.pace := coalesce(z.pace, w.pace); <- (1) pliki: transakcja, komenda dla Filipa, pola z zegarka te
+wykryta 71 20261285_powtorki_treningow.sql |   n.feel := coalesce(w.feel, z.feel); <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 72 20261285_powtorki_treningow.sql |                     when strpos(z.comment, E'\n') > 0 then concat_ws(E <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 73 20261285_powtorki_treningow.sql |     if v_slad ->> 'wpis' is null then execute format('update public.%I <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 74 20261285_powtorki_treningow.sql |   update public.log_comments c set log_id = w.id where c.log_id = z.id <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 75 20261285_powtorki_treningow.sql |   update public.log_reactions r set log_id = w.id where r.log_id = z.i <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 76 20261285_powtorki_treningow.sql |   update public.spolecznosc_brawa b set klucz = 't:' || w.id::text whe <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 77 20261285_powtorki_treningow.sql |   delete from public.training_logs l where l.id = z.id; <- (1) pliki: transakcja, komenda dla Filipa, pola z zegarka te
+wykryta 78 20261285_powtorki_treningow.sql | where v_teraz -> p.key is not distinct from d.kopia -> 'po' -> p.key <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 79 20261285_powtorki_treningow.sql |     insert into public.training_logs select r.* from jsonb_populate_re <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 80 20261285_powtorki_treningow.sql |         execute format('update public.%I x set log_id = $1 where x.log <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 81 20261285_powtorki_treningow.sql |  and x.kiedy >= now() - interval '14 days'; <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 82 20261285_powtorki_treningow.sql |   if d.decyzja = 'ten_sam' then <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 83 20261285_powtorki_treningow.sql | references public.training_logs(id) on delete cascade <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 84 20261285_powtorki_treningow.sql | alter table public.powtorki_decyzje enable row level security;⏎ <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 85 20261285_powtorki_treningow.sql | public.powtorka_cofnij(uuid) from public, anon, authenticated, service <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+
+create or replace function publ
+wykryta 86 20261285_powtorki_treningow.sql |   public.powtorki_sporne(), public.powtorka_odpowiedz(uuid, uuid), pub <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 87 20261285_powtorki_treningow.sql |  on conflict (jeden) do nothing <- (3) historia: pytania dotyczą tylko importów po wdrożeniu; p
+wykryta 88 20261285_powtorki_treningow.sql | a.attgenerated <> '' or  <- (5) wycofanie: bez kopii znika wszystko, z kopiami tabele zo
+wykryta 89 20261285_WYCOFANIE_powtorki_treningow.sql | where kopia is not null <- (5) wycofanie: bez kopii znika wszystko, z kopiami tabele zo
+wykryta 90 20261285_WYCOFANIE_powtorki_treningow.sql |   if v_kopie = 0 then <- (5) wycofanie: bez kopii znika wszystko, z kopiami tabele zo
+wykryta 91 powtorki.mjs | b.disabled = true; });⏎      return wolaj <- (3) jeden podobny wpis: pytanie z obiema stronami, „To ten s
+wykryta 92 powtorki.mjs |       if (zajete) return Promise.resolve();⏎ <- (3) jeden podobny wpis: pytanie z obiema stronami, „To ten s
+wykryta 93 powtorki.mjs | if (moj === nr && !zajete) rysuj(dane) <- (3) jeden podobny wpis: pytanie z obiema stronami, „To ten s
+wykryta 94 powtorki.mjs | if (moj === nr && !zajete) rysuj(dane) <- (7) spóźniona odpowiedź bazy nie podmienia nowszej, a tekst 
+wykryta 95 powtorki.mjs | p_wpis: wpis } <- (4) kilka wpisów: każdy ma swój przycisk, „Żaden” to osobny 
+wykryta 96 powtorki.mjs | odpowiedz(null)));⏎      } else <- (6) nieudany zapis mówi o tym i pozwala spróbować znowu; zmi
+wykryta 97 powtorki.mjs | if (wynik !== "osobny" && o.poZmianie) o.poZmianie(); <- (3) jeden podobny wpis: pytanie z obiema stronami, „To ten s
+wykryta 98 powtorki.mjs | wynik !== "osobny" &&  <- (4) kilka wpisów: każdy ma swój przycisk, „Żaden” to osobny 
+wykryta 99 powtorki.mjs |         naKarte = true;   // po odpowiedzi <- (3) jeden podobny wpis: pytanie z obiema stronami, „To ten s
+wykryta 100 powtorki.mjs |       if (kontener.contains(dok.activeElement)) naKarte = true; <- (3) jeden podobny wpis: pytanie z obiema stronami, „To ten s
+wykryta 101 powtorki.mjs |       if (kontener.contains(dok.activeElement)) naKarte = true; <- (3) jeden podobny wpis: pytanie z obiema stronami, „To ten s
+wykryta 102 powtorki.mjs | if (dobre.indexOf(wynik) < 0 && wynik !== "nieaktualne") <- (6) nieudany zapis mówi o tym i pozwala spróbować znowu; zmi
+wykryta 103 powtorki.mjs | if (dobre.indexOf(wynik) < 0 && wynik !== "nieaktualne") <- (6) nieudany zapis mówi o tym i pozwala spróbować znowu; zmi
+wykryta 104 powtorki.mjs | filter(function (d) { return ukryte.indexOf(d.id) < 0; }) <- (5) „Cofnij” wraca do pytania, „OK” chowa odpowiedź na stałe
+wykryta 105 powtorki.mjs | filter(function (p) { return lista(p.wpisy).length > 0; }) <- (2) bez migracji, bez sieci, bez pytań i przy dziwnej odpowi
+wykryta 106 powtorki.mjs | timeZone: STREFA,  <- (1) chwile po polsku i w czasie polskim, także przy zmianie 
+wykryta 107 powtorki.mjs | ile === 1 ? "wczoraj" <- (1) chwile po polsku i w czasie polskim, także przy zmianie 
+wykryta 108 powtorki.mjs | r && !r.error ? r.data : null <- (2) bez migracji, bez sieci, bez pytań i przy dziwnej odpowi
+wykryta 109 powtorki.mjs | (jeden ? "oba" : "wszystkie") <- (4) kilka wpisów: każdy ma swój przycisk, „Żaden” to osobny 
+wykryta 110 zawodnik.html | { try { _odswiezPowtorki(); } catch (e) { console.error('powtorki:', e <- (8) zawodnik.html i sw.js: karta nad Dziś, tylko na Dziś, od
+wykryta 111 zawodnik.html | name === 'home' ? '' : 'none'; }   // blizna-642 <- (8) zawodnik.html i sw.js: karta nad Dziś, tylko na Dziś, od
+wykryta 112 zawodnik.html | poZmianie: () => window._onWatchSynced() <- (8) zawodnik.html i sw.js: karta nad Dziś, tylko na Dziś, od
+wykryta 113 zawodnik.html | <div id="powtorki" hidden></div> <- (8) zawodnik.html i sw.js: karta nad Dziś, tylko na Dziś, od
+wykryta 114 20261285_powtorki_treningow.sql | raise exception '20261285: brak pg_cron, więc kopie z tętnem nie znika <- (8) wycofanie nie zostawia kopii bez sprzątania, a bez pg_cr
+wykryta 115 20261285_powtorki_treningow.sql | where kiedy < now() - interval '14 days' $job$ <- (1) pliki: transakcja, komenda dla Filipa, pola z zegarka te
+wykryta 116 20261285_powtorki_treningow.sql | where kiedy < now() - interval '14 days' $job$ <- (1) pliki: transakcja, komenda dla Filipa, pola z zegarka te
+wykryta 117 20261285_powtorki_treningow.sql | '23 * * * *' <- (7) retencja: kopie z tętnem znikają po 14 dniach same, bez 
+wykryta 118 20261285_powtorki_treningow.sql |  or new.is_public is not true) execute <- (4) cofnięcie zgody na mapę: linia znika też z kopii i nie w
+wykryta 119 20261285_powtorki_treningow.sql | when (new.trasy_publiczne is not true or new.is_public is not true) <- (4) cofnięcie zgody na mapę: linia znika też z kopii i nie w
+wykryta 120 20261285_powtorki_treningow.sql | where d.athlete_id = new.id and d.kopia ? 'trasy_mapa' <- (4) cofnięcie zgody na mapę: linia znika też z kopii i nie w
+wykryta 121 20261285_powtorki_treningow.sql | set kopia = d.kopia - 'trasy_mapa' <- (4) cofnięcie zgody na mapę: linia znika też z kopii i nie w
+wykryta 122 20261285_powtorki_treningow.sql | from public.log_comments c where c.log_id = z.id), <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 123 20261285_powtorki_treningow.sql |  and c.id::text in (select jsonb_array_elements_text(d.kopia -> 'komen <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 124 20261285_powtorki_treningow.sql | update public.log_comments c set log_id = p_zegarek <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 125 20261285_powtorki_treningow.sql | and x.athlete_id = r.athlete_id and x.reaction_type = r.reaction_type  <- (1) P2: komentarze, reakcje i brawa wracają do właściwego tr
+wykryta 126 20261285_powtorki_treningow.sql | and x.athlete_id = r.athlete_id and x.reaction_type = r.reaction_type  <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 127 20261285_powtorki_treningow.sql | to_jsonb(r) - 'athlete_id' end <- (1) P2: komentarze, reakcje i brawa wracają do właściwego tr
+wykryta 128 20261285_powtorki_treningow.sql |   delete from public.log_reactions r where r.log_id = z.id;⏎ <- (1) pliki: transakcja, komenda dla Filipa, pola z zegarka te
+wykryta 129 20261285_powtorki_treningow.sql | on r.log_id = d.log_id and r.id::text = k.wpis, <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 130 20261285_powtorki_treningow.sql | where r.log_id = d.log_id and r.id::text = k.id; <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 131 20261285_powtorki_treningow.sql | update public.log_reactions r set log_id = p_zegarek <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 132 20261285_powtorki_treningow.sql | left join public.spolecznosc_brawa x on x.kto = b.kto and x.klucz = 't <- (1) P2: komentarze, reakcje i brawa wracają do właściwego tr
+wykryta 133 20261285_powtorki_treningow.sql | where b.id::text = k.id and k.wpis is not null⏎ <- (1) pliki: transakcja, komenda dla Filipa, pola z zegarka te
+wykryta 134 20261285_powtorki_treningow.sql | ⏎       and not exists (select 1 from public.spolecznosc_brawa x where <- (1) pliki: transakcja, komenda dla Filipa, pola z zegarka te
+wykryta 135 20261285_powtorki_treningow.sql | where b.klucz = 't:' || d.log_id::text and b.id::text = k.id; <- (1) P2: komentarze, reakcje i brawa wracają do właściwego tr
+wykryta 136 20261285_powtorki_treningow.sql | where b.klucz = 't:' || d.log_id::text and b.id::text = k.id; <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 137 20261285_powtorki_treningow.sql | ⏎     and not exists (select 1 from public.notifications x where x.ath <- (1) P2: komentarze, reakcje i brawa wracają do właściwego tr
+wykryta 138 20261285_powtorki_treningow.sql | update public.notifications p set klucz = 't:' || w.id::text where p.a <- (2) P2: powiadomienie o brawach idzie za brawami i nie dzwon
+wykryta 139 20261285_powtorki_treningow.sql |  and p.id::text = d.kopia ->> 'powiadomienie'; <- (1) P2: komentarze, reakcje i brawa wracają do właściwego tr
+wykryta 140 20261285_powtorki_treningow.sql | update public.notifications p set klucz = 't:' || p_zegarek::text wher <- (2) P2: powiadomienie o brawach idzie za brawami i nie dzwon
+wykryta 141 20261285_powtorki_treningow.sql | foreach v_klucz in array array['t:' || p_zegarek::text, 't:' || d.log_ <- (2) P2: powiadomienie o brawach idzie za brawami i nie dzwon
+wykryta 142 20261285_powtorki_treningow.sql | foreach v_klucz in array array['t:' || p_zegarek::text, 't:' || d.log_ <- (2) P2: powiadomienie o brawach idzie za brawami i nie dzwon
+wykryta 143 20261285_powtorki_treningow.sql | if exists (select 1 from public.spolecznosc_zdarzenie(v_klucz)) then <- (2) P2: powiadomienie o brawach idzie za brawami i nie dzwon
+wykryta 144 20261285_powtorki_treningow.sql | spolecznosc_brawa_powiadom(v_konto, v_klucz, false) <- (1) P2: komentarze, reakcje i brawa wracają do właściwego tr
+wykryta 145 20261285_powtorki_treningow.sql | from public.akcja_bieg_treningi_po_koncu k where k.log_id = z.id) <- (5) podgląd z zegarka i znacznik „zmieniony po końcu biegu” 
+wykryta 146 20261285_powtorki_treningow.sql | ⏎     where exists (select 1 from public.akcja_biegi b where b.id = r. <- (5) podgląd z zegarka i znacznik „zmieniony po końcu biegu” 
+wykryta 147 20261285_powtorki_treningow.sql |  and a.intervals_activity_id = d.kopia -> 'zegarek' ->> 'external_id' <- (5) podgląd z zegarka i znacznik „zmieniony po końcu biegu” 
+wykryta 148 20261285_powtorki_treningow.sql | update public.intervals_activities a set linked_training_log_id = w.id <- (5) podgląd z zegarka i znacznik „zmieniony po końcu biegu” 
+wykryta 149 20261285_powtorki_treningow.sql | foreach t in array array['trasy', 'trasy_mapa'] loop⏎    execute <- (3) P3: trasa i linia mapy — każdy trening odzyskuje swoje, 
+wykryta 150 20261285_powtorki_treningow.sql | foreach t in array array['trasy', 'trasy_mapa'] loop⏎    execute <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 151 20261285_powtorki_treningow.sql | foreach t in array array['trasy', 'trasy_mapa'] loop⏎      if d.kopia <- (3) P3: trasa i linia mapy — każdy trening odzyskuje swoje, 
+wykryta 152 20261285_powtorki_treningow.sql | foreach t in array array['trasy', 'trasy_mapa'] loop⏎      if d.kopia <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 153 20261285_powtorki_treningow.sql | if v_slad ->> 'wpis' is null then <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 154 20261285_powtorki_treningow.sql |       if d.kopia ? t then <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 155 20261285_powtorki_treningow.sql | execute format('delete from public.%I x where x.log_id in ($1, $2)', t <- (1) pliki: transakcja, komenda dla Filipa, pola z zegarka te
+wykryta 156 20261285_powtorki_treningow.sql |  where jsonb_typeof(k.value) = ''object'' <- (3) P3: trasa i linia mapy — każdy trening odzyskuje swoje, 
+wykryta 157 20261285_powtorki_treningow.sql | n.strava_link := coalesce(nullif(w.strava_link, ''), z.strava_link); <- (9) link, tło karty i „start treningowy” dodane przy biegu z
+wykryta 158 20261285_powtorki_treningow.sql | n.card_bg_url := coalesce(w.card_bg_url, z.card_bg_url); <- (9) link, tło karty i „start treningowy” dodane przy biegu z
+wykryta 159 20261285_powtorki_treningow.sql | case when z.casual_effort then true else w.casual_effort end <- (9) link, tło karty i „start treningowy” dodane przy biegu z
+wykryta 160 20261285_powtorki_treningow.sql | n.athlete_reaction := coalesce(w.athlete_reaction, z.athlete_reaction) <- (9) link, tło karty i „start treningowy” dodane przy biegu z
+wykryta 161 20261285_powtorki_treningow.sql | 'public.log_reactions'::regclass, 'public.trasy'::regclass, 'public.tr <- (8) wycofanie nie zostawia kopii bez sprzątania, a bez pg_cr
+wykryta 162 20261285_WYCOFANIE_powtorki_treningow.sql | perform cron.unschedule(j.jobname) from cron.job j where j.jobname = ' <- (8) wycofanie nie zostawia kopii bez sprzątania, a bez pg_cr
+wykryta 163 20261285_WYCOFANIE_powtorki_treningow.sql |     drop trigger if exists powtorki_mapa_bez_zgody on public.athletes; <- (2) test po skutku: zielony przed wdrożeniem (w transakcji, 
+wykryta 164 20261285_WYCOFANIE_powtorki_treningow.sql |     drop function if exists public.powtorki__mapa_bez_zgody();⏎ <- (8) wycofanie nie zostawia kopii bez sprzątania, a bez pg_cr
+wykryta 165 20261285_WYCOFANIE_powtorki_treningow.sql |  and p.proname <> 'powtorki__mapa_bez_zgody' <- (5) wycofanie: bez kopii znika wszystko, z kopiami tabele zo
+wykryta 166 index.ts | .eq('id', w.cel).or(WPIS_NADAL_WOLNY) <- (7) dowolna kolejność i podział dostaw w obu importach: dwa 
+wykryta 167 index.ts | .or(WPIS_NADAL_WOLNY) <- (7) dowolna kolejność i podział dostaw w obu importach: dwa 
+wykryta 168 index.ts |       else if (!error || error.code !== '23505') doWstawienia.push(w.w <- (7) dowolna kolejność i podział dostaw w obu importach: dwa 
+wykryta 169 index.ts | if (!w.ok && pominiete.length) return <- (7) dowolna kolejność i podział dostaw w obu importach: dwa 
+wykryta 170 index.ts | w.pominiete.filter((p) => !/training_logs_external_uniq/.test(p.powod) <- (7) dowolna kolejność i podział dostaw w obu importach: dwa 
+wykryta 171 kolizja-importu.mjs | 'external_source.is.null,external_source.neq.intervals' <- (7) dowolna kolejność i podział dostaw w obu importach: dwa 
+wykryta 172 kolizja-importu.mjs | 'external_source.is.null,external_source.neq.intervals' <- (7) dowolna kolejność i podział dostaw w obu importach: dwa 
+uruchomionych 172 z 172, wykrytych 172

@@ -1,0 +1,129 @@
+SHA 32ea29b6ab645e36f050c84ff61e1957f932277b (kod aplikacji taki sam jak na 30755e3e). Sam limit czasu nie jest wykryciem.
+1 wykryta  ../serwer.mjs {...(portFit?{import:portFit}:{}),...(historia?
+2 wykryta  ../serwer.mjs uslugi.wyniki,uslugi.importy?.odczyt,
+3 wykryta  ../serwer.mjs 'koryguj','rozstrzygnijFit','importFit','zapiszReczny'].includes(typ)|
+4 wykryta  tozsamosc.mjs const importFit=(p,port)=>portImportu(g,{sesja:id=>p.genesis.sprawdz(i
+5 wykryta  tozsamosc.mjs     wymagaj(!zastrzezone.has(q.id),409,'Identyfikator zastrzeżony') 
+6 wykryta  ../bramka-fit.mjs     wymagaj(ok,403) 
+7 wykryta  ../bramka-fit.mjs ok=odpowiedz===true
+8 wykryta  ../klub.mjs bramka(db,kalendarz,{dopuszczona})
+9 wykryta  ../platforma.mjs wersje:lista.map(z=>({...z,nazwa:z.nazwa??''}))
+10 wykryta  ../platforma.mjs aktywny,typ:rewizja,...reszta}=lista.at(-1)
+11 wykryta  ../platforma.mjs               nowyOkres(a) 
+12 wykryta  ../platforma.mjs     if(zewnetrzna&&!tenSamOkres(w.okresTreningow,a,'treningi'))nowyOkr
+13 wykryta  ../platforma.mjs       if(!w&&!tenSamOkres(undefined,a,'treningi'))nowyOkres(a) 
+14 wykryta  ../platforma.mjs   if(okresyDoZapisu)utrwal(new Map()) 
+15 wykryta  ../platforma.mjs zapisany===undefined?(a.okresy?.[z]??0)<=1:
+16 wykryta  ../platforma.mjs zapisany===undefined?(a.okresy?.[z]??0)<=1:
+17 wykryta  ../platforma.mjs       a.okresy=na.okresy       zgody(
+18 wykryta  ../platforma.mjs zrodlo.a.trener!==a.szkic.autor||
+19 wykryta  ../platforma.mjs ||!tenSamOkres(w.okresPlanu,zrodlo.a,'plan')
+20 wykryta  ../platforma.mjs if(trener!==a.trener||okresy?.plan
+21 wykryta  ../platforma.mjs           if(trener!==a.trener||okresy?.plan!==na.okresy?.plan)planowe
+22 wykryta  ../platforma.mjs b.szkic&&(b===a||b.szkic.z===a.id)
+23 wykryta  ../platforma.mjs (!zewnetrzna||tenSamOkres(w.okresPlanu,a,'plan'))
+24 wykryta  tozsamosc.mjs if(q?.cel!=null)wymagaj(typeof q.cel==='string'&&ZAKRESY_TRENERSKIE.so
+25 wykryta  tozsamosc.mjs       const {okresy,okresZgody,...reszta}=a 
+26 wykryta  tozsamosc.mjs       if(!w.zakresy.tetno)w.tetno=null 
+27 wykryta  ../heritage/one.mjs wymagaj(dostawca==='fit'&&wlasny&&
+28 wykryta  ../heritage/one.mjs wlasny&&z.aktywny&&z.ruch===a.ruch&&z.nazwa===a.nazwa)
+29 wykryta  ../heritage/one.mjs z.ruch===a.ruch&&z.nazwa===a.nazwa)
+30 wykryta  ../heritage/one.mjs wymagaj(zmiana&&!przesuniety&&
+31 wykryta  ../heritage/one.mjs else wymagaj(!zmiana&&!przesuniety)
+32 wykryta  ../heritage/one.mjs else wymagaj(!zmiana&&!przesuniety)
+33 wykryta  ../heritage/one.mjs &&(!wlasny||START.every(k=>w[k]===z[k]))
+34 wykryta  ../heritage/one.mjs v[0].dzien??a.dzien
+35 wykryta  ../heritage/one.mjs v[0].utc??w.utc
+36 wykryta  ../heritage/one.mjs utc:z.utc??w.utc
+37 wykryta  ../heritage/most.mjs metry:tydzienImportu(biegi).map
+38 wykryta  ../heritage/most.mjs d.setUTCDate(d.getUTCDate()-(d.getUTCDay()+6)%7)
+39 wykryta  kandydat.mjs :d.ok?null:'brak dowodu'
+40 wykryta  kandydat.mjs r.signal?'przerwano: '+r.signal:
+41 wykryta  kandydat.mjs &&w.pass+w.skipped===w.tests
+42 wykryta  kandydat.mjs ok:k.ile&&k.zaliczone===ile&&testy(log,1).ok
+43 wykryta  kandydat.mjs k.zaliczone===ile&&testy(log,1).ok
+44 wykryta  kandydat.mjs if(!commit||stan?.commit!==commit||stan.node!==node)return []
+45 wykryta  kandydat.mjs     return r?.ok?[{...w,...r}]:[]
+46 wykryta  kandydat.mjs x=>x.nazwa===b.nazwa&&x.ok===true)     const r=w&&
+47 wykryta  kandydat.mjs n>0&&n===Math.min(calosc,po)-od+1&&(po<9999?calosc>po:true)
+48 wykryta  kandydat.mjs   if(czyste!==true)brak.push('drzewo robocze z niezatwierdzonymi zmian
+49 wykryta  kandydat.mjs status===128&&!plytkie
+50 wykryta  kandydat.mjs wydanie:false,brak
+51 wykryta  siec.mjs process.kill(-proces.pid,'SIGKILL')
+52 wykryta  siec.mjs     if(proces?.pid)zabij() 
+53 wykryta  siec.mjs BM_CHROMIUM:opakowanie,PATH:dir+':'+process.env.PATH}
+54 wykryta  tozsamosc.mjs     surowa.przyjmij(dane()) 
+55 wykryta  tozsamosc.mjs     function sprawdz(id){       odswiez() 
+56 wykryta  tozsamosc.mjs       if(u.rola==='trener'&&LISTY.has(typ))return lista(id,u,typ,q) 
+57 wykryta  tozsamosc.mjs       if(typ==='plan')w.osoby=w.osoby.filter(a=>ma(u,a.id,'plan')).map
+58 wykryta  tozsamosc.mjs         if(!ma(u,w.profil.id,'treningi'))w.raport=null 
+59 wykryta  tozsamosc.mjs       if(!w.zakresy.plan)Object.assign(w,{plan:null,szkic:null,histori
+60 wykryta  tozsamosc.mjs       if(!w.zakresy.treningi)Object.assign(w,{tempo:null,metry:null}) 
+61 wykryta  tozsamosc.mjs wymagaj(typeof q.z==='string'&&ma(u,q.z,'plan'),403,'brak zgody źródła
+62 wykryta  tozsamosc.mjs wymagaj(czlonek(q.konto),409,'Nowa osoba dołącza przez zaproszenie');
+63 wykryta  tozsamosc.mjs &&g.kontekst(konto).role.some(r=>r.org===q.org&&r.rola===q.rola),403,'
+64 wykryta  tozsamosc.mjs     const s=a.sprawdz(q.zeton),konto=s.konto
+65 wykryta  tozsamosc.mjs   Object.keys(q).every(k=>k==='typ'||wzor[q.typ].split(' ').includes(k
+66 wykryta  tozsamosc.mjs       if(nowa&&!g.spis(SYSTEM).organizacje.includes(q.id))pakiety.usun
+67 wykryta  tozsamosc.mjs trener:RODZAJE[q.rodzaj].trener}
+68 wykryta  ../serwer.mjs       else if(typ==='demo'&&tozsamosc&&!tozsamosc.laboratorium)return 
+69 wykryta  ../platforma.mjs             odtworzProfil(a,w)             uspione.delete(zakres)
+70 wykryta  ../platforma.mjs         if(zakres)uspione.set(zakres,zapisProfilu(zakres,{...a,zgoda:f
+71 wykryta  ../platforma.mjs zapisProfilu(zakres,{...a,...zmiany.get(a)})).concat([...uspione.value
+72 wykryta  ../platforma.mjs       if(jest)jest.role=k.role 
+73 wykryta  ../platforma.mjs             a.trener=na.trener 
+74 wykryta  ../platforma.mjs if(a.zgoda!==na.zgoda)flagi.push([o,a,na])
+75 wykryta  ../platforma.mjs       o.nazwa=no.nazwa       o.pakiet=no.pakiet
+76 wykryta  wejscie.mjs return konto&&bilety.sprawdz(konto,dowod.slice(i+1))?
+77 wykryta  tozsamosc.mjs if(!rola(u.konto,u.org,u.rola)||g.kontekst(u.konto).rewizja!==u.rewizj
+78 wykryta  tozsamosc.mjs         const d=decyzjaTrenera(g,u,typ,q?.cel)         wymagaj(d.ok,40
+79 wykryta  tozsamosc.mjs     const d=decyzjaTrenera(g,u,typ,q?.cel)     wymagaj(d.ok,403,d.powo
+80 wykryta  tozsamosc.mjs       wymagaj(typ!=='przywrocDemo',403,'Role przywraca wyłącznie Genes
+81 wykryta  tozsamosc.mjs if(dane.length)g.cofnijZgody(u.konto
+82 wykryta  tozsamosc.mjs if(brak.length)g.udzielZgody(u.konto
+83 wykryta  tozsamosc.mjs         g.odbierzRole(u.konto,{org:u.org,konto:q.konto,rola:r.rola,pow
+84 wykryta  tozsamosc.mjs     wymagaj(u.rola==='zawodnik',403)     if(q.typ==='zgody'){
+85 wykryta  tozsamosc.mjs       case 'nadaj':wymagaj(zarzadca,403);wymagaj(czlonek
+86 wykryta  tozsamosc.mjs       case 'czlonkowie':{         wymagaj(zarzadca,403)
+87 wykryta  tozsamosc.mjs wymagaj(zarzadca||u.rola==='zawodnik'&&q.zawodnik===konto||u.rola==='t
+88 wykryta  tozsamosc.mjs         wymagaj(u.rola==='trener',403)         const maja=new Map
+89 wykryta  ../serwer.mjs const p=tozsamosc?tozsamosc.oslona(surowa):surowa
+90 wykryta  ../serwer.mjs platforma(tozsamosc?tozsamosc.dane(bazaSerii?.migawka?.wizyty):dane,
+91 wykryta  ../serwer.mjs       tozsamosc?.brama(p,sesja,typ,q) 
+92 wykryta  ../serwer.mjs       tozsamosc?.wygaszanie?.bramka(typ) 
+93 wykryta  ../serwer.mjs     lista=lista.concat(tozsamosc.powiadomienia(k.konto,k.org)) 
+94 wykryta  ../serwer.mjs if(!(portSkrzynki&&typ==='skrzynka'&&e.kod===403&&p.kontekst(sesja).ro
+95 wykryta  ../serwer.mjs     return {zdarzenia:portSkrzynki.skrzynka({org:k.org,konto:k.konto},
+96 wykryta  ../platforma.mjs     wymagaj(!mapa.has(klucz)&&!zajete.has(nr),503) 
+97 wykryta  ../platforma.mjs a.zgoda=zewnetrzna?zgodaZewnetrzna:w.zgoda
+98 wykryta  ../platforma.mjs for(const {org,konto} of zewnetrzna?[]:migawka.odmowy){
+99 wykryta  profile.mjs     if(jest)return jest.nr 
+100 wykryta  profile.mjs const nr=Math.max(STALE,db.prepare('SELECT coalesce(max(nr),0) n FROM 
+101 wykryta  wygaszanie.mjs       if(m.zapis?.includes(typ))odmowa(nazwa,m) 
+102 wykryta  wygaszanie.mjs if(etap==='wygaszony'&&(m.odczyt?.includes(typ)||m.ochronne?.includes(
+103 wykryta  wygaszanie.mjs if(!m||m.etap||!ETAPY.includes(etap))throw Error('Nieznany mechanizm l
+104 wykryta  ../oryginal.mjs .replace(/<link\b[^>]*\brel=["'](?:preconnect|dns-prefetch|preload|pre
+105 wykryta  ../genesis/most-heritage.mjs if(k.stan!=='aktywne'||k.rewizja!==s.rewizja)return null
+106 wykryta  ../genesis/most-heritage.mjs if(!s||!(s.wygasa>zegar()))return null
+107 wykryta  ../platforma.mjs   if(zewnetrzna)organizacje.forEach(zwolnijMiejsca) 
+108 wykryta  ../platforma.mjs     organizacje.forEach(zwolnijMiejsca)     for(const [o,a,na] of flag
+109 wykryta  ../platforma.mjs ??(zewnetrzna&&z&&typeof klient==='string'?bylyKlient(klient,z):undefi
+110 wykryta  ../platforma.mjs w.koniec===null&&w.start<=zegar()&&byly(w.klient)
+111 wykryta  ../platforma.mjs       if(z.odwolany||z.data&&z.data<dzis)continue 
+112 wykryta  ../platforma.mjs for(const id of [...z.kolejka??[]])if(byly(id))zapisz(id,'nieCzekaj')
+113 wykryta  ../platforma.mjs ??zHistorii(klienci.find(k=>k.id===a.id))
+114 wykryta  tozsamosc.mjs       wymagaj(u.wzmocniona||!ROLE_WZMOCNIONE.includes(r),403,'Ta rola 
+115 wykryta  tozsamosc.mjs       wymagaj(a.dopuszczaRole(q.zeton,q.rola),403,'Ta rola wymaga logo
+116 wykryta  tozsamosc.mjs q.rola,a.dopuszczaRole(q.zeton,ROLE_WZMOCNIONE[0]),odcisk(q.zeton))}
+117 wykryta  tozsamosc.mjs         wymagaj(d.ok,403,d.powod)         return {...u,tylkoFoto
+118 wykryta  tozsamosc.mjs moze('moderacja.zdjecia')
+119 wykryta  tozsamosc.mjs tylkoFoto:!moze('moderacja.zgloszenia').ok
+120 wykryta  tozsamosc.mjs         if(w.raport&&!w.profil.zakresy.plan)w.raport={...w.raport,zlec
+121 wykryta  ../serwer.mjs ,tozsamosc?.zakresyTrenera)
+122 wykryta  ../platforma.mjs if(typ==='raportSerii'&&!zakresyRaportu(id,a.id).plan)raport.zlecenia=
+123 wykryta  ../platforma.mjs if(typ==='raportBiegu'&&!zakresyRaportu(id,a.id).plan)return {...rapor
+124 wykryta  ../pomiar-biegu.mjs if(!prawa.tetno)w.tetno=null
+125 wykryta  ../pomiar-biegu.mjs if(!prawa.plan){
+126 wykryta  ../pomiar-biegu.mjs typTreningu:({'Spokojny bieg':'Spokojny','Długi bieg':'Długi','Bieg ci
+127 wykryta  ../heritage/typ.mjs   if(t==='Długi bieg')return 'Długi' 
+Wykryto wszystkie 127 z wybranych (całość: 508)

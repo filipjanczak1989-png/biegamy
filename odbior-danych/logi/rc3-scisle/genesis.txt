@@ -1,0 +1,235 @@
+SHA 32ea29b6ab645e36f050c84ff61e1957f932277b (kod aplikacji taki sam jak na 30755e3e). Sam limit czasu nie jest wykryciem.
+wykryta  genesis.mjs regula(autor===SYSTEM||operator(autor),403,'Dopuszcza wyłącznie operat
+wykryta  genesis.mjs regula(autor===SYSTEM||!s.roleWOrg.all(org,autor).length,403,'Operator
+wykryta  genesis.mjs regula(dopuszczenie(org,bramka)?.stan!=='aktywne',409,'Organizacja już
+wykryta  genesis.mjs regula(autor===SYSTEM||operator(autor)||aktywne(org,autor,'wlasciciel'
+wykryta  genesis.mjs if(cel!==konto)return nie('cudze dane')
+wykryta  genesis.mjs return d?.stan==='aktywne'&&d.tryb===tryb?
+wykryta  genesis.mjs return d?.stan==='aktywne'&&d.tryb===tryb?
+wykryta  most-fit.mjs     const d=decyzjaImportu(g,u,tryb) 
+wykryta  most-fit.mjs cel:u.konto,tryb})
+wykryta  genesis.mjs         emituj('czlonkostwo.nadane',id,autor,{rola:'wlasciciel'})     
+wykryta  most-fit.mjs       const zakres=prawo(id) 
+wykryta  most-fit.mjs         wymagaj(prawo(id)===zakres,409,'Uprawnienie zmieniło się w tra
+wykryta  most-fit.mjs         const wynik=potwierdz() 
+wykryta  most-fit.mjs     wymagaj(d.ok,403,d.powod) 
+wykryta  most-one.mjs decyzje.filter(x=>x.zakres===z).at(-1)?.wersja??0
+wykryta  most-one.mjs .filter(z=>z.odbiorca===a.trener) 
+wykryta  most-one.mjs     wymagaj(wzorzec.katalog.some(p=>p.id===o.pakiet),503,'Nieznany pak
+wykryta  most-one.mjs id,pakiet:pakietOrg(id),osoby
+wykryta  uwierzytelnienie.mjs wymagaj(laboratorium||!d.laboratoryjny,503,'Dostawca laboratoryjny poz
+wykryta  uwierzytelnienie.mjs if(Object.hasOwn(w,'konto')&&!d.laboratoryjny)throw odmowa()
+wykryta  uwierzytelnienie.mjs if(!konto||!czynne(konto))throw odmowa()
+wykryta  uwierzytelnienie.mjs if(!s||s.wygasa<=zegar()||!czynne(s.konto)){
+wykryta  uwierzytelnienie.mjs if(!s||s.wygasa<=zegar()||!czynne(s.konto)){
+wykryta  uwierzytelnienie.mjs wygasa:Math.min(w.wygasa,teraz+zycie)}
+wykryta  uwierzytelnienie.mjs if(!w||!poprawnyWynik(w,zegar()))throw odmowa()
+wykryta  uwierzytelnienie.mjs     try{w=d.sprawdz(q.dowod)}catch{w=undefined}
+wykryta  uwierzytelnienie.mjs wymagaj(!Object.hasOwn(w,'konto'),403,'Dostawca laboratoryjny nie reje
+wykryta  uwierzytelnienie.mjs if(a.length!==b.length||!timingSafeEqual(a,b))return null
+wykryta  uwierzytelnienie.mjs if(!d||d.aud!==odbiorca||
+wykryta  uwierzytelnienie.mjs ||!Number.isSafeInteger(d.exp)||d.exp<=zegar())return null
+wykryta  genesis.mjs regula(autor!==SYSTEM&&s.relacja.get(org,autor,odbiorca)?.stan==='akty
+wykryta  genesis.mjs if(s.zgoda.get(org,cel,konto,z)?.stan!=='udzielona')return nie('brak z
+wykryta  genesis.mjs if(!zdolnosci[rola].includes(akcja))return nie('rola bez tej zdolności
+wykryta  genesis.mjs if(!aktywne(org,konto,rola))return nie('brak roli')
+wykryta  genesis.mjs wymagaj(z?.stan==='udzielona'&&z.tekst===tekst,409,'Zgoda nie pochodzi
+wykryta  most-heritage.mjs     if(s.rola!=='zawodnik'||!g.moze({konto:s.konto,org:s.org,rola:s.ro
+wykryta  migracja.mjs if(z?.stan==='udzielona'&&z.tekst===TEKST_ONE){
+wykryta  migracja.mjs       if(stary!==dawny)continue 
+wykryta  migracja.mjs for(const zakres of ZAKRESY.filter(z=>!r.zakresy.includes(z))){
+wykryta  genesis.mjs if(s.relacja.get(org,cel,konto)?.stan!=='aktywna')return nie('brak rel
+wykryta  genesis.mjs       if(!czynne(konto))return nie('konto niedostępne') 
+wykryta  genesis.mjs regula(rola!=='wlasciciel'||s.wlasciciele.get(org).n>1,409,'Ostatni wł
+wykryta  genesis.mjs regula(aktywne(org,autor,'administrator')&&!UPRZYWILEJOWANE.includes(r
+wykryta  genesis.mjs cofnijZgody(emituj,org,zawodnik,trener,powod)     emituj('relacja.zako
+wykryta  genesis.mjs if(rola==='trener')for(const r of s.relacjeTrenera.all(org,konto))zako
+wykryta  genesis.mjs wymagaj(toSamo,409,'Klucz użyty dla innej operacji')
+wykryta  genesis.mjs rewizja(podmiot,dane.odbiorca)
+wykryta  genesis.mjs wymagaj(przed===po,500,'Projekcja niezgodna z dziennikiem')
+wykryta  genesis.mjs WERSJA].includes(wersja),503,
+wykryta  genesis.mjs regula(zaproszenie(org,autor,rola)?.stan==='oczekuje'&&czynnaOrg(org),
+wykryta  genesis.mjs return z&&{stan:z.stan==='oczekuje'&&z.czas+WAZNOSC_ZAPROSZENIA<=zegar
+wykryta  genesis.mjs         emituj('zaproszenie.przyjete',org,autor,{rola})         emituj
+wykryta  genesis.mjs         if(!tak)return emituj('zaproszenie.odrzucone',org,autor,{rola}
+wykryta  genesis.mjs         regula(!powiazanie(dostawca,podmiot),409,'Podmiot już powiązan
+wykryta  genesis.mjs       return p&&czynne(p.konto)?p.konto:null
+wykryta  genesis.mjs return skrot('podmiot\n'+dostawca+'\n'+podmiot)
+wykryta  genesis.mjs regula(autor===SYSTEM||operator(autor)||aktywne(org,autor,'wlasciciel'
+wykryta  genesis.mjs regula(!role.includes('wlasciciel')||s.wlasciciele.get(org).n>1,409,'O
+wykryta  genesis.mjs zakonczRelacje(emituj,org,zawodnik,z,'zmiana trenera')
+wykryta  genesis.mjs ,429,'Limit organizacji na konto')
+wykryta  genesis.mjs .filter(x=>s.relacja.get(org,autor,x.odbiorca)?.stan==='aktywna'&&!s.z
+wykryta  migracja.mjs zakresy:[...ZAKRESY_ONE],tekst:TEKST_ONE})
+wykryta  genesis.mjs if(akcja.startsWith('wlasne.')||akcja==='zgoda.zarzadzaj'){         re
+wykryta  genesis.mjs wymagaj(autor===SYSTEM||czynne(autor)&&autor===zawodnik,403)
+wykryta  zdarzenia.mjs wymagaj(!p||z.czas>=p.czas,409,'Zegar cofnął się względem dziennika')
+wykryta  zdarzenia.mjs if(w.poprzedni!==poprzedni||w.czas<czas||w.dane!==kanon(zapisane)||   
+wykryta  zdarzenia.mjs wymagaj(tylko(z.dane,t.pola)&&t.ok(dane))
+wykryta  zdarzenia.mjs wymagaj(typeof x==='string'&&!niewidoczne.test(x))
+wykryta  migracja.mjs paczka?.syntetyczne===true||paczka?.syntetyczne===false&&MIGRACJA_DOZW
+wykryta  migracja.mjs paczka?.syntetyczne===false&&MIGRACJA_DOZWOLONA
+wykryta  migracja.mjs export function plan(g,paczka){   dozwolone(paczka)
+wykryta  migracja.mjs export function korektaNadmiaru(g,paczka){   dozwolone(paczka)
+wykryta  migracja.mjs   syntetyczne(paczka) 
+wykryta  migracja.mjs stary===null?'nowy':stary===odcisk?'przeniesiony':'konflikt'
+wykryta  migracja.mjs if(!role.has(o.id+'/'+a.id+'/zawodnik')||!role.has(o.id+'/'+a.trener+'
+wykryta  most-one.mjs if(!k||k.rewizja!==u.rewizja||k.stan!=='aktywne'){
+wykryta  most-one.mjs       wymagaj(d.ok,403,d.powod) 
+wykryta  most-one.mjs const zakresy=Object.hasOwn(OPERACJE,typ)?[OPERACJE[typ]]:ZAKRESY_TREN
+wykryta  most-one.mjs if(numer)wynik.zakresy.push([id+'/'+a.id,numer(id,a.id)])
+wykryta  genesis.mjs         if(z.autor===konto)continue 
+wykryta  genesis.mjs if(!czynne(konto)||!s.roleWOrg.all(org,konto).length)return []
+wykryta  most-one.mjs     const wynik=p.wykonaj(id,typ,q)     sprawdz(id)
+wykryta  most-one.mjs wymagaj(trenerzy.length<=1,409,'One obsługuje jednego trenera na zawod
+wykryta  most-one.mjs wymagaj(k.stan==='aktywne'&&k.role.some(r=>r.org===org&&r.rola===rola)
+wykryta  most-one.mjs     uchwyty.delete(id)     p.zamknij(id)
+wykryta  zrodla.mjs export const mozePisac=(modul,domena)=>zrodlo(domena).wlasciciel===mod
+wykryta  genesis.mjs regula(autor===SYSTEM?powod!=='decyzja-uzytkownika':autor===konto?powo
+wykryta  genesis.mjs autor===konto?powod==='decyzja-uzytkownika':operator(autor)&&powod==='
+wykryta  genesis.mjs         regula(!przeszkoda,409,przeszkoda?.powod) 
+wykryta  genesis.mjs         log.wymaz(konto,log.stan().nr) 
+wykryta  genesis.mjs zakonczRelacje(emituj,r.org,r.zawodnik,r.trener,'usunięcie konta')
+wykryta  genesis.mjs for(const r of s.roleKonta.all(konto))emituj('czlonkostwo.odebrane',r.
+wykryta  genesis.mjs for(const z of db.prepare("SELECT org,rola FROM g_zaproszenia WHERE ko
+wykryta  genesis.mjs       q('DELETE FROM g_powiazania WHERE konto=?').run(podmiot) 
+wykryta  genesis.mjs       q("UPDATE g_migracje SET skrot=? WHERE instr('/'||klucz||'/','/'
+wykryta  genesis.mjs ; PRAGMA secure_delete=ON'
+wykryta  genesis.mjs regula(s.konto.get(id)&&!usuniete(id),404)
+wykryta  genesis.mjs regula(s.konto.get(id)?.stan==='zawieszone'&&!usuniete(id),409)
+wykryta  genesis.mjs regula(s.konto.get(konto)&&!usuniete(konto),404)         regula(!powia
+wykryta  genesis.mjs regula(s.konto.get(konto)&&!usuniete(konto),404,'Nie znaleziono konta'
+wykryta  genesis.mjs stan:usuniete(konto)?'usuniete':k.stan
+wykryta  genesis.mjs  WHERE id NOT IN (SELECT konto FROM g_usuniecia) ORDER BY id
+wykryta  genesis.mjs if(powod!=='odtworzenie-kopii')for(
+wykryta  genesis.mjs if(rola==='operator'&&db.prepare("SELECT count(*) n FROM g_czlonkostwa
+wykryta  genesis.mjs     if(log.stareWpisy(konto))lista.push(
+wykryta  genesis.mjs wymagaj(autor===SYSTEM||czynne(autor)&&autor===konto,403)
+wykryta  genesis.mjs           if(z.podmiot!==konto&&z.autor!==konto)delete reszta.powod 
+wykryta  genesis.mjs const z2=druga(z),{trener,odbiorca,odcisk,skrot:kod,...reszta}=z.dane
+wykryta  genesis.mjs if(id===konto)return 'Ty'         if(id==='system')return 'system'
+wykryta  genesis.mjs         regula(!db.prepare("SELECT 1 FROM g_czlonkostwa WHERE org=? AN
+wykryta  genesis.mjs regula(aktywne(org,autor,'wlasciciel')&&s.org.get(org).stan==='aktywna
+wykryta  genesis.mjs   const czynnaOrg=org=>s.org.get(org)?.stan==='aktywna'
+wykryta  genesis.mjs         regula(u&&!(u.mapa>=mapa),409,'Konto nie czeka na wyczyszczeni
+wykryta  genesis.mjs WHERE mapa IS NULL OR mapa<? ORDER
+wykryta  migracja.mjs const usuniete=stary==='usuniete'||kontaRekordu(r).some(g.usuniete)
+wykryta  migracja.mjs stan:usuniete?'usuniety':stary===null
+wykryta  zdarzenia.mjs return !t||w.zadanie===
+wykryta  zdarzenia.mjs podmiot=?1 OR autor=?1 OR
+wykryta  zdarzenia.mjs json_extract(dane,'$.trener')=?1 OR json_extract(dane,'$.odbiorca')=?1
+wykryta  zdarzenia.mjs OR typ LIKE 'migracja.%' AND instr(
+wykryta  zdarzenia.mjs const sol=randomBytes(24).toString('base64url')
+wykryta  zdarzenia.mjs zadanie===null?null:zobowiaz('zadanie',zadanie,'')
+wykryta  zdarzenia.mjs       if(nowe.some(([p,t])=>t&&zobowiazanie(p,t.sol,t.wartosc)!==zapis
+wykryta  zdarzenia.mjs if(![...kto].some(k=>usuniete.get(k)>n))return
+wykryta  zdarzenia.mjs if(![...kto].some(k=>usuniete.get(k)>n))return
+wykryta  zdarzenia.mjs if(zyje.get(konto)<n)return
+wykryta  zdarzenia.mjs if(db.prepare('SELECT count(*) n FROM g_tresci').get().n!==tresci)retu
+wykryta  zdarzenia.mjs idKonta(z.autor)&&!['konto.wyczyszczone','zdrowie.wyczyszczone'].inclu
+wykryta  uwierzytelnienie.mjs     if(zuzyte.get(znak)>zegar())throw odmowa() 
+wykryta  uwierzytelnienie.mjs     zuzyj(znak,w.wygasa) 
+wykryta  uwierzytelnienie.mjs       zuzyj(dowod.znak,dowod.w.wygasa)       return s.konto 
+wykryta  uwierzytelnienie.mjs (w.znak??skrot(q.dowod))
+wykryta  uwierzytelnienie.mjs       if(kontoDowodu(dowod)!==s.konto)throw odmowa() 
+wykryta  uwierzytelnienie.mjs       wymagaj(dowod.w.kiedy>zegar()-SWIEZE,401,'Podaj hasło jeszcze ra
+wykryta  uwierzytelnienie.mjs ||laboratorium&&poziom===null
+wykryta  uwierzytelnienie.mjs return !ROLE_WZMOCNIONE.includes(rola)||poziom==='aal2'||
+wykryta  uwierzytelnienie.mjs (laboratorium?q.id===undefined||idKonta(q.id):q.id===undefined)
+wykryta  uwierzytelnienie.mjs kiedy>0&&kiedy<=teraz))return false
+wykryta  uwierzytelnienie.mjs if(Object.hasOwn(w,'poziom')&&!POZIOMY.includes(poziom))return false
+wykryta  dostawca-biegamy.mjs     if(naglowek.alg!==k.alg)return false 
+wykryta  dostawca-biegamy.mjs     return verify('sha256',Buffer.from(dane),opcje,podpis) 
+wykryta  dostawca-biegamy.mjs !d||d.iss!==wydawca||
+wykryta  dostawca-biegamy.mjs d.aud!=='authenticated'||
+wykryta  dostawca-biegamy.mjs ||d.role!=='authenticated')
+wykryta  dostawca-biegamy.mjs     if(d.is_anonymous!==undefined&&d.is_anonymous!==false)return null 
+wykryta  dostawca-biegamy.mjs ||!UUID.test(d.sub)
+wykryta  dostawca-biegamy.mjs ||!['aal1','aal2'].includes(d.aal)
+wykryta  dostawca-biegamy.mjs wygasa<=teraz||
+wykryta  dostawca-biegamy.mjs wydany>teraz+tolerancja||
+wykryta  dostawca-biegamy.mjs d.nbf*1000>teraz+tolerancja||
+wykryta  dostawca-biegamy.mjs wygasa-wydany>maksZycie||
+wykryta  dostawca-biegamy.mjs ||teraz-wydany>swiezosc
+wykryta  dostawca-biegamy.mjs ||Object.hasOwn(naglowek,'crit')
+wykryta  dostawca-biegamy.mjs   return b.toString('base64url')===x?b:null
+wykryta  dostawca-biegamy.mjs a?.method==='password'&&
+wykryta  dostawca-biegamy.mjs &&a.timestamp*1000<=teraz+tolerancja
+wykryta  dostawca-biegamy.mjs k.kty!=='oct'&&!TAJNE.some(p=>Object.hasOwn(k,p))
+wykryta  dostawca-biegamy.mjs &&!wynik.has(k.kid)
+wykryta  dostawca-biegamy.mjs ||klucz.asymmetricKeyDetails.modulusLength>=2048
+wykryta  dostawca-biegamy.mjs   wymagaj(wynik.size>0,503,'Brak klucza ES256 lub RS256. Projekt logow
+wykryta  dostawca-biegamy.mjs (laboratorium?lokalny:u.protocol==='https:')
+wykryta  dostawca-biegamy.mjs (laboratorium?lokalny:u.protocol==='https:')
+wykryta  dostawca-biegamy.mjs const r=await pobierz(adres,{redirect:'error'
+wykryta  dostawca-biegamy.mjs     wymagaj(tekst.length<=65536,503,'Zestaw kluczy jest za duży') 
+wykryta  dostawca-biegamy.mjs     wymagaj(r.status===200,503,'Klucze niedostępne') 
+wykryta  dostawca-biegamy.mjs return zestaw&&zegar()-udane<=maksWiek?zestaw:null
+wykryta  dostawca-biegamy.mjs brakuje(){if(wolno())void odswiez()}
+wykryta  dostawca-biegamy.mjs const wolno=()=>proba===null||zegar()-proba>=odstep
+wykryta  dostawca-biegamy.mjs new TextDecoder('utf-8',{fatal:true})
+wykryta  dostawca-biegamy.mjs dowod.length>LIMIT
+wykryta  dostawca-biegamy.mjs wymagaj(k.kty===a.kty&&k.crv===a.crv&&
+wykryta  genesis.mjs if(!zakres)return nie('osoba niewyznaczona')
+wykryta  genesis.mjs return moderacja[akcja].includes(zakres)?
+wykryta  genesis.mjs 'moderacja.zgloszenia':['wszystko']
+wykryta  genesis.mjs regula(moderator(org,konto)!==zakres,409
+wykryta  genesis.mjs SET zakres=excluded.zakres,stan='aktywny'
+wykryta  genesis.mjs idKonta(konto)&&ZAKRESY_MODERACJI.includes(zakres)&&
+wykryta  genesis.mjs         regula(autor===SYSTEM||operator(autor)||aktywne(org,autor,'wla
+wykryta  genesis.mjs czynnaOrg(org)&&czynne(konto)&&s.roleWOrg.all(org,konto).length,404,'O
+wykryta  genesis.mjs       if(stan==='odebrane'&&!s.roleWOrg.all(org,podmiot).length)q("UPD
+wykryta  genesis.mjs regula(autor===SYSTEM||autor===konto||operator(autor)||aktywne(org,aut
+wykryta  uwierzytelnienie.mjs     if(moje.length>=SESJI_NA_KONTO)otwarte.delete(moje[0][0]) 
+wykryta  most-one.mjs ,wersja:1,...nowyProfil(wzorzec.nowaOsoba)})
+wykryta  most-one.mjs cel,tempo,metry:[],tetno:null})
+wykryta  dostawca-biegamy.mjs r=await pobierz(adres+sciezka,{redirect:'error'
+wykryta  dostawca-biegamy.mjs !/^sb_secret_/i.test(k)&&
+wykryta  dostawca-biegamy.mjs &&rola!=='service_role'
+wykryta  dostawca-biegamy.mjs     wymagaj([200,400,401,403].includes(r?.status),503,'Logowanie nie o
+NIEROZSTRZYGNIĘTA (tylko limit czasu) dostawca-biegamy.mjs trwa<naraz&&czasy.length<naMinute
+wykryta  dostawca-biegamy.mjs trwa<naraz&&czasy.length<naMinute
+wykryta  dostawca-biegamy.mjs         if(r.status!==200)return null 
+wykryta  dostawca-biegamy.mjs tekst.length>0&&tekst.length<=262144
+wykryta  dostawca-biegamy.mjs &&o.is_anonymous!==true?o.id:null
+wykryta  dostawca-biegamy.mjs   if(kluczPubliczny!==null)sprawdzKluczPubliczny(kluczPubliczny) 
+wykryta  dostawca-biegamy.mjs   wymagaj(!pytaj!==!zrodlo,503,'Potrzebny jest zestaw kluczy albo pyta
+wykryta  dostawca-biegamy.mjs !['HS256',...Object.keys(ALGORYTMY)].includes(naglowek.alg)||
+wykryta  dostawca-biegamy.mjs return z&&(pytaj?potwierdzone.get(dowod)>zegar():podpisany(z))?z.wynik
+wykryta  dostawca-biegamy.mjs potwierdzone.get(dowod)>zegar():podpisany(z)
+wykryta  dostawca-biegamy.mjs     if(!z||potwierdzone.get(dowod)>zegar())return 
+wykryta  dostawca-biegamy.mjs     if(await pytaj.kto(dowod)!==z.wynik.podmiot)return 
+wykryta  dostawca-biegamy.mjs new RegExp(laboratorium?'^https?://':'^https://').test(adres)
+wykryta  uwierzytelnienie.mjs ||s.poziom==='aal2'&&dowod.w.poziom!=='aal2')throw
+wykryta  uwierzytelnienie.mjs dowod.d.nazwa!==s.dostawca||kontoDowodu(dowod)!==s.konto||
+wykryta  uwierzytelnienie.mjs       zuzyj(dowod.znak,dowod.w.wygasa)       s.wygasa=
+wykryta  uwierzytelnienie.mjs Math.min(dowod.w.wygasa,zegar()+zycie,s.od+NAJDLUZEJ)
+wykryta  uwierzytelnienie.mjs ...(miejsca===null?{}:{zaproszenie:{skrot:skrotKodu(q.kod),miejsca}})
+wykryta  uwierzytelnienie.mjs miejsca===null?q.kod===undefined:q.kod===undefined||
+wykryta  uwierzytelnienie.mjs String(kod).toLowerCase().replace(/[^a-z0-9]/g,'')
+wykryta  uwierzytelnienie.mjs   wymagaj(miejsca===null||Number.isSafeInteger(miejsca)&&miejsca>0,503
+wykryta  genesis.mjs           regula(wstep(kod.skrot)==='czeka',403,'Zaproszenie nieważne 
+wykryta  genesis.mjs           regula(zajete()<kod.miejsca,409,'Brak wolnych miejsc') 
+wykryta  genesis.mjs         if(kod!==undefined)emituj('wstep.uzyty',null,id,{skrot:kod.skr
+wykryta  genesis.mjs return operacja(autor,klucz,['wydajWstep',q],emituj=>{         regula(
+wykryta  genesis.mjs         regula(!wstep(odcisk),409,'Kod już wydano') 
+wykryta  genesis.mjs zajete()+czekajace()<miejsca
+wykryta  genesis.mjs return operacja(autor,klucz,['cofnijWstep',q],emituj=>{         regula
+wykryta  genesis.mjs         regula(wstep(odcisk)==='czeka',404,'Kod nie czeka na użycie') 
+wykryta  genesis.mjs w.stan==='czeka'&&w.czas+WAZNOSC_ZAPROSZENIA<=zegar()?'wygasl':w.stan
+wykryta  genesis.mjs WHERE stan='czeka' AND czas>?").get(zegar()-WAZNOSC_ZAPROSZENIA)
+wykryta  genesis.mjs WHERE id NOT IN (SELECT konto FROM g_usuniecia)     AND id NOT IN
+wykryta  genesis.mjs rola='operator' AND stan='aktywne')`).get(PLATFORMA).n   const wstep
+wykryta  genesis.mjs ,skrot:kod,...reszta}=z.dane
+wykryta  genesis.mjs         if(wersja<5)db.exec(`CREATE TABLE g_usuniecia
+wykryta  zdarzenia.mjs     ['wstep.wydany','wstep.cofniety'].includes(z.typ)?z.podmiot==='sys
+wykryta  most-one.mjs const probne=!!w||przyklady(id)
+wykryta  most-one.mjs const probne=!!w||przyklady(id)
+wykryta  most-one.mjs ...(probne?{}:{zajecia:[],stanowiska:[]})
+wykryta  most-one.mjs wejscia:probne?4:0
+wykryta  zdarzenia.mjs   wymagaj(!['dokument.przyjety','zdrowie.udzielona'].includes(z.typ)||
+wykryta  zdarzenia.mjs DOKUMENTY.includes(d.dokument)&&/^[a-f0-9]{16}$/.test(d.wersja)
+wykryta  genesis.mjs         regula(api.przyjety(autor,dokument)!==wersja,409,'Ta wersja je
+wykryta  genesis.mjs ON CONFLICT(konto,dokument) DO UPDATE SET wersja=excluded.wersja,czas=
+wykryta  genesis.mjs dokumenty:db.prepare('SELECT dokument,wersja,czas FROM g_dokumenty WHE
+Niewykryte mutacje: 1

@@ -1,0 +1,44 @@
+SHA kodu: 2396d98054af23326b8a07be76e241e395e52899
+node v24.12.0, Linux, postgres (PostgreSQL) 16.15 (Ubuntu 16.15-0ubuntu0.24.04.1)
+
+ok 1 - (1) dwa równe wpisy, zegarek z wieczora: poranny wpis odpada, więc bieg trafia do wieczornego, w dowolnej kolejności listy
+ok 2 - (2) zwykły dzień z dwoma biegami: poranny wpis z danymi z zegarka nie jest parą wieczornego
+ok 3 - (3) bieg dodany osobno blokuje wpis tylko wtedy, gdy wpis mógł go opisywać
+ok 4 - (4) wątpliwość zostaje wątpliwością: bez dowodu, bez czasu i z innym czasem import idzie osobno
+ok 5 - (5) w dniu z kilkoma równymi biegami wpis musi powstać najwyżej 2 godziny po tym biegu; przy jednym wpisie i jednym biegu zostaje reguła z 8.12
+ok 6 - (6) 6000 losowych dni: łączymy dokładnie wtedy, gdy został jeden możliwy wpis, a w dniu z kilkoma równymi biegami także świeży; wpis zapisany przed końcem biegu nigdy nie dostaje jego danych
+ok 7 - (7) synchronizacja rozdziela biegi od najpóźniejszego startu, a obie funkcje czytają start i chwilę importu wierszy dnia
+ok 8 - (8) dwa wpisy i dostawy w tej samej chwili: każdy bieg jest w dzienniku dokładnie raz i żaden wpis nie dostaje dwóch
+ok 9 - (1) pliki: transakcja, komenda dla Filipa, pola z zegarka te same co w imporcie, żadnego usuwania poza wierszem wskazanym przez zawodnika
+ok 10 - (2) test po skutku: zielony przed wdrożeniem (w transakcji, bez śladu) i po nim, czerwony po wycofaniu
+ok 11 - (3) historia: pytania dotyczą tylko importów po wdrożeniu; ponowna migracja nie przesuwa daty
+ok 12 - (4) kto i o co: najwyżej 5 pytań od najnowszego, bez wyników biegu akcji, trener nie odpowiada, drugi profil tej samej osoby nie miesza
+ok 13 - (7) o co pytamy: zaokrąglony dystans i czas, wpis zrobiony z góry, bieg przez północ
+ok 14 - (5) wycofanie: bez kopii znika wszystko, z kopiami tabele zostają, a po ponownej migracji odpowiedź nadal da się cofnąć
+ok 15 - (6) 300 losowych dni od importu do odpowiedzi: nadmiar zawsze ma pytanie, a po prawdziwych odpowiedziach liczba treningów się zgadza
+ok 16 - (8) czerwony wynik testu bazy nie pokazuje danych zawodników
+ok 17 - (1) chwile po polsku i w czasie polskim, także przy zmianie czasu; złe dane nie dają „Invalid Date”
+ok 18 - (2) bez migracji, bez sieci, bez pytań i przy dziwnej odpowiedzi karty nie ma
+ok 19 - (3) jeden podobny wpis: pytanie z obiema stronami, „To ten sam trening” zapisuje raz, odświeża ekran i zostawia „Cofnij”
+ok 20 - (4) kilka wpisów: każdy ma swój przycisk, „Żaden” to osobny trening i nie przeładowuje ekranu; kolejne pytanie czeka
+ok 21 - (5) „Cofnij” wraca do pytania, „OK” chowa odpowiedź na stałe, a zablokowana pamięć przeglądarki niczego nie psuje
+ok 22 - (6) nieudany zapis mówi o tym i pozwala spróbować znowu; zmienione dane tylko odświeżają kartę
+ok 23 - (7) spóźniona odpowiedź bazy nie podmienia nowszej, a tekst z bazy nigdy nie jest kodem strony
+ok 24 - (8) zawodnik.html i sw.js: karta nad Dziś, tylko na Dziś, odświeżana z dziennikiem; awaria karty nie zatrzymuje ekranu
+ok 25 - (1) odznaka z historii czeka na odpowiedź: 50 km z wpisu i 5 km z zegarka, o które pytamy
+ok 26 - (2) baza jest pytana tylko wtedy, gdy zegarek przysłał coś w ostatnich 15 dniach
+ok 27 - (3) odznaki akcji: kilometry, o które pytamy, nie przyznają odznaki ani na Dziś, ani w kalendarzu
+ok 28 - (1) P2: komentarze, reakcje i brawa wracają do właściwego treningu
+ok 29 - (1) P2: komentarze, reakcje i brawa wracają do właściwego treningu (tabele bez kaskady)
+ok 30 - (2) P2: powiadomienie o brawach idzie za brawami i nie dzwoni drugi raz
+ok 31 - (3) P3: trasa i linia mapy — każdy trening odzyskuje swoje, także gdy obie strony miały własne
+ok 32 - (4) cofnięcie zgody na mapę: linia znika też z kopii i nie wraca, trasa prywatna wraca
+ok 33 - (5) podgląd z zegarka i znacznik „zmieniony po końcu biegu” wracają do swojego treningu
+ok 34 - (9) link, tło karty i „start treningowy” dodane przy biegu z zegarka przechodzą do wpisu, a po cofnięciu wracają
+ok 35 - (6) 80 losowych dni: stan po cofnięciu zgadza się z regułą, osoba po osobie
+ok 36 - (7) retencja: kopie z tętnem znikają po 14 dniach same, bez otwierania ekranu pytań
+ok 37 - (8) wycofanie nie zostawia kopii bez sprzątania, a bez pg_cron migracja nie wchodzi
+# tests 37
+# pass 37
+# fail 0
+# skipped 0
