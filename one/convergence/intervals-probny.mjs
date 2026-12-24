@@ -21,7 +21,7 @@ export function intervalsProbny({klient='probny-klient',sekret='probny-sekret-ap
   const atleci=new Map(),kody=new Map(),zetony=new Map(),dziennik=[],awarie=[],wstrzymane=[]
   let http1=null,adres=null,nr=1000
   const osoba=id=>{
-    if(!atleci.has(id))atleci.set(id,{id,nazwa:'Osoba '+id,aktywnosci:new Map()})
+    if(!atleci.has(id))atleci.set(id,{id,nazwa:'Osoba '+id,aktywnosci:new Map(),kalendarz:new Map()})
     return atleci.get(id)
   }
   function wydaj(atleta,zakres='ACTIVITY:READ'){
@@ -39,10 +39,12 @@ export function intervalsProbny({klient='probny-klient',sekret='probny-sekret-ap
   const zmien=(atleta,id,pola)=>Object.assign(osoba(atleta).aktywnosci.get(id),pola)
   const usun=(atleta,id)=>osoba(atleta).aktywnosci.delete(id)
   async function obsluz(req,res){
-    const a=new URL(req.url,'http://x'),wyslij=(kod,tresc,naglowki={})=>res.writeHead(kod,{'content-type':'application/json',...naglowki}).end(tresc===undefined?'':JSON.stringify(tresc))
+    let urwana=false
+    const a=new URL(req.url,'http://x'),wyslij=(kod,tresc,naglowki={})=>urwana?res.destroy():res.writeHead(kod,{'content-type':'application/json',...naglowki}).end(tresc===undefined?'':JSON.stringify(tresc))
     dziennik.push({metoda:req.method,sciezka:a.pathname,pytanie:a.search})
     const awaria=awarie.shift()
-    if(awaria)return awaria(req,res,wyslij)
+    if(awaria==='urwana')urwana=true
+    else if(awaria)return awaria(req,res,wyslij)
     if(req.method==='GET'&&a.pathname==='/oauth/authorize'){
       const q=Object.fromEntries(a.searchParams)
       if(q.client_id!==klient)return wyslij(400,{error:'client_id'})
@@ -77,13 +79,40 @@ export function intervalsProbny({klient='probny-klient',sekret='probny-sekret-ap
       await wstrzymane.shift()
       return wyslij(200,lista)
     }
+    // Kalendarz. Własny numer (external_id) działa tylko w obrębie jednej aplikacji, numer zdarzenia u każdego. Nieznanych przy usuwaniu nie zgłasza.
+    if(a.pathname.startsWith('/api/v1/athlete/0/events')){
+      if(!z.zakres.includes('CALENDAR:WRITE'))return wyslij(403,{error:'Forbidden'})
+      const kalendarz=osoba(z.atleta).kalendarz
+      if(req.method==='GET'){
+        const od=a.searchParams.get('oldest'),doDnia=a.searchParams.get('newest')
+        return wyslij(200,[...kalendarz.values()].filter(e=>e.start_date_local.slice(0,10)>=od&&e.start_date_local.slice(0,10)<=doDnia))
+      }
+      let t=''
+      for await(const c of req)t+=c
+      await wstrzymane.shift()
+      const lista=JSON.parse(t),moje=numer=>[...kalendarz.values()].find(e=>e.external_id===numer&&e.oauth_client_id===klient)
+      if(req.method==='POST'&&a.pathname.endsWith('/bulk')&&a.searchParams.get('upsert')==='true')return wyslij(200,lista.map(e=>{
+        const stare=moje(e.external_id),w={...stare,...e,id:stare?.id??++nr,oauth_client_id:klient}
+        kalendarz.set(w.id,w)
+        return w
+      }))
+      if(req.method==='PUT'&&a.pathname.endsWith('/bulk-delete')){
+        let ile=0
+        for(const x of lista){const e=x.id?kalendarz.get(x.id):moje(x.external_id);if(e&&kalendarz.delete(e.id))ile++}
+        return wyslij(200,{deleted:ile})
+      }
+    }
     wyslij(404,{error:'Not found'})
   }
   return {
     klient,sekret,dziennik,zetony,osoba,wydaj,dodaj,zmien,usun,
-    // Kolejne żądania dostaną podane odpowiedzi zamiast właściwych. null przepuszcza, 'cisza' zrywa połączenie.
-    awaria:(...lista)=>awarie.push(...lista.map(x=>x===null?null:x==='cisza'?(q,r)=>r.destroy():(q,r,wyslij)=>wyslij(x.kod,x.tresc??{},x.naglowki))),
-    // Następna lista aktywności, już przygotowana, czeka z wysłaniem na zwróconą funkcję.
+    // Wpis, który w kalendarzu osoby zostawił ktoś inny: ona sama albo inna aplikacja.
+    zaplanuj(atleta,o){const e={id:++nr,category:'WORKOUT',type:'Run',oauth_client_id:null,external_id:null,...o};osoba(atleta).kalendarz.set(e.id,e);return e.id},
+    kalendarz:atleta=>[...osoba(atleta).kalendarz.values()].sort((x,y)=>x.start_date_local<y.start_date_local?-1:x.start_date_local>y.start_date_local?1:x.id-y.id),
+    // Kolejne żądania dostaną podane odpowiedzi zamiast właściwych. null przepuszcza, 'cisza' zrywa połączenie od razu, a 'urwana' dopiero
+    // po wykonaniu żądania: zmiana jest, odpowiedzi nie ma.
+    awaria:(...lista)=>awarie.push(...lista.map(x=>x===null||x==='urwana'?x:x==='cisza'?(q,r)=>r.destroy():(q,r,wyslij)=>wyslij(x.kod,x.tresc??{},x.naglowki))),
+    // Następna lista aktywności, już przygotowana, albo następna zmiana w kalendarzu, jeszcze niewykonana, czeka na zwróconą funkcję.
     wstrzymaj(){
       let pusc
       const brama=new Promise(ok=>{pusc=ok})

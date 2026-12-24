@@ -429,7 +429,6 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
     if(k.rola!=='zawodnik')return w
     // Ekran pyta o to samo, co sprawdza serwer: czy obecny trener ma dziś zakres na dane o zdrowiu. Bez trenera nie ma o czym mówić.
     const z=p.zakresyRaportu(id,k.konto),jest=Object.keys(z).length>0
-    // Zakres trenera obowiązuje także tam, gdzie tekst zgód na dane o zdrowiu nie jest włączony, więc ekran dostaje go zawsze.
     return {...w,...(zdrowie.wlaczone?{zdrowie:zdrowie.zgody(k.konto)}:{}),...(jest?{wgladTrenera:Object.fromEntries(ZDROWIE.filter(zdrowie.dostepna).map(n=>[n,z[n]===true]))}:{})}
   }
   // Port importu FIT z drugim zamkiem po stronie Genesis. trybFit: na jakich danych musi być wydane dopuszczenie organizacji.

@@ -68,8 +68,8 @@ test('pierwszy tydzień po przejściu: jedna osoba przez kalendarz, generator, G
   assert.ok(biegow>40&&odznaki>0,'dawne biegi i odznaki są od pierwszego wejścia')
 
   // 2. Kalendarz: plan zadany w starej aplikacji czeka, a trener dodaje na dziś nowy, z tempem i przerwami.
-  const zadane=(await kalendarz(a)).biegi.plan.map(w=>[w.data,w.typ,w.metry])
-  assert.deepEqual(zadane,[['2026-12-23','Bieg ciągły',9000],['2026-12-25','Interwały',8000],['2026-12-28','Długi bieg',18000]])
+  const zadane=(await kalendarz(a)).biegi.plan.map(w=>[w.data,w.typ,w.metry??w.minuty])
+  assert.deepEqual(zadane,[['2026-12-23','Bieg ciągły',9000],['2026-12-25','Interwały',8000],['2026-12-26','Dzień wolny',null],['2026-12-27','Trening siłowy',40],['2026-12-28','Długi bieg',18000]])
   const blok=(rodzaj,metry,powtorzenia=1,tempo=null,przerwa=0)=>({rodzaj,metry,powtorzenia,tempo,przerwa})
   await ok('zlecBieg',{cel:mojNumer,data:dzis,typ:'Interwały',metry:10800,odcinki:[blok('Bieg',3000),blok('Interwał',1000,5,240,200),blok('Bieg',2000)],id:null,wersja:(await kalendarz(c)).biegi.wersja},c)
   const nowy=(await kalendarz(a)).biegi.plan.find(w=>w.data===dzis)
@@ -133,7 +133,7 @@ test('pierwszy tydzień po przejściu: jedna osoba przez kalendarz, generator, G
   a=await wejdz(zeton.ala,'zawodnik');c=await wejdz(zeton.trener,'trener')
   assert.equal((await dziennik()).length,biegow+2)
   for(const sesja of [a,c])assert.deepEqual((({metry,dostawca})=>[metry,dostawca])(await wykonanie(sesja)),[10900,'intervals'],'plan zaliczony tak samo u obojga')
-  assert.deepEqual([(await listy(a)).length,(await sport()).historia.filter(b=>b.nr<0).length,(await kalendarz(a)).biegi.plan.length],[2,odznaki,4],'po restarcie i dogrywce wszystko jest na miejscu')
+  assert.deepEqual([(await listy(a)).length,(await sport()).historia.filter(b=>b.nr<0).length,(await kalendarz(a)).biegi.plan.length],[2,odznaki,6],'po restarcie i dogrywce wszystko jest na miejscu')
 
   // 9. Usunięcie konta: znika ze wszystkiego naraz, także z kopii, trafia do rejestru usunięć i nie wraca z następną dogrywką.
   assert.ok(u.kopia())

@@ -9,7 +9,7 @@ Przekazanie z 24.12.2026. **Wszystko w tym pakiecie jest projektem. Nic nie jest
 | 1 | `one/dokumenty/ZGODY-ZDROWIE.md` | Zgody na dane o zdrowiu, które obowiązują dziś: tętno, odczucia, żywienie | obowiązuje, bez zmian |
 | 2 | `one/convergence/PROJEKT-ZGODY-FAZA2.md` | Nowe brzmienia: część wspólna, odczucia, żywienie, nowa kategoria Regeneracja, ból i kontuzje | projekt |
 | 3 | `one/convergence/PROJEKT-ZGODY-AI.md` | Siedem zgód na przekazanie danych modelowi AI, po jednej na cel | projekt, z miejscami do uzupełnienia |
-| 4 | `one/convergence/DO-KONSULTACJI-PRAWNEJ.md` | Pytania do prawnika w siedmiu rozdziałach, ze stanem faktycznym przy każdym | lista pytań |
+| 4 | `one/convergence/DO-KONSULTACJI-PRAWNEJ.md` | Pytania do prawnika w ośmiu rozdziałach, ze stanem faktycznym przy każdym | lista pytań |
 | 5 | `one/dokumenty/POLITYKA-PRYWATNOSCI.md`, `REGULAMIN-BETY.md`, `RETENCJA.md` | Dokumenty Bety, do których projekty się odnoszą | obowiązują, bez zmian |
 | 6 | `one/BRAMA-AI-KONTRAKT.md` | Co technicznie dostaje model i czego nie może. Tło do punktu 3 | opis techniczny |
 

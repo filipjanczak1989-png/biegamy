@@ -41,7 +41,7 @@ Stan „brak danych” oznacza brak powiązanego zapisu. Nie zamieniamy go na �
 
 ### Ograniczenia
 
-- Dawne treningi inne niż bieg zostają w starej aplikacji.
+- Dawne treningi inne niż bieg wchodzą do dziennika przy przejściu ze starej aplikacji (`zDawnych` w `dziennik-aktywnosci.mjs`). Kolumna `zegarek` trzyma wtedy numer z zegarka albo `stara/<numer>`. Pusta znaczy: wpisane ręką w One.
 - Trener nie może zablokować przesuwania. Dzień wolny od trenera odrzuca jednak przesunięcie na ten dzień.
 - Mobilność z Czesławem rozlicza się przez jej własny zapis i nie da się jej dopisać we własnym planie.
 
@@ -90,8 +90,8 @@ Stan „brak danych” oznacza brak powiązanego zapisu. Nie zamieniamy go na �
 
 | Obszar | Co zmieniono | Dla kogo |
 |---|---|---|
-| Zgoda na sen, HRV i tętno spoczynkowe | `NIESIE.zapiszRegeneracje` wskazuje kategorię `regeneracja`, której Genesis jeszcze nie ma. `wazna()` dla nieznanej kategorii odpowiada „nie”. Tabela i czyszczenie w `mapa-danych.mjs` czekają. Po dodaniu kategorii do `ZDROWIE` i treści do `ZGODY-ZDROWIE.md` zapis otworzy się sam | Klaudiusz II, Dyrektor |
-| Wgląd trenera w te pomiary | Nie istnieje. Wymaga nowego zakresu w Genesis | Klaudiusz II |
+| Zgoda na sen, HRV i tętno spoczynkowe | Kategoria `regeneracja` jest w Genesis od fazy III prywatności. Zapis jest zamknięty, dopóki `ZGODY-ZDROWIE.md` nie ma jej zatwierdzonego rozdziału, i wtedy otworzy się sam. Cofnięcie zgody czyści tabelę | Dyrektor, prawnik |
+| Wgląd trenera w te pomiary | Zakres jest w Genesis, polecenia i ekranu dla trenera nie ma. Powstaną, gdy zapowie je zatwierdzona treść zgody | Klaudiusz III, po decyzji |
 
 ### Ograniczenia
 
@@ -251,3 +251,24 @@ Stan „brak danych” oznacza brak powiązanego zapisu. Nie zamieniamy go na �
 | 8 | `6cdca8274b54cdd64fb4afe4ab5cee6ec3516711` | 949 testów bez błędów, próby 31/31 |
 
 Dwa testy oznaczone `todo` (odbiór 6b i 7) czekają na decyzje i nie są błędami tych etapów. Usterki kontrolne 144–188: 41 wykrytych od razu, dla czterech dopisano brakujące testy.
+
+## Dawne zapisy i cele startowe (Klaudiusz I)
+
+- Przy przejściu przyszły zapis i cel ze starej aplikacji stają się zwykłym startem w `starty_zawodnika`. Zapis idzie przez listę z `samodzielny.mjs`, więc limit, okres zgody i ekran są wspólne.
+- Cel wpisany ręcznie nie ma w starej aplikacji dystansu. `mojeStarty` oddaje taki cel zawodnikowi w polu `dawneCele`, a ekran pyta o dystans. Trener tego pola nie dostaje.
+
+| Obszar | Co zmieniono | Dla kogo |
+|---|---|---|
+| `samodzielny.mjs`, `widok-startow.mjs` | Port `dawneCele` i formularz „Uzupełnij dystans”. Zapisują dotychczasowe `zapiszStart` i `zapiszSie` | Klaudiusz III |
+
+## Plan na zegarek (Klaudiusz I)
+
+- `convergence/plan-zegarka.mjs` nie ma własnego planu. Co minutę porównuje kalendarz One z tym, co wysłał, i dosyła różnicę. Ekrany i polecenia planu nie muszą o nim wiedzieć: wystarczy, że zapis trafi do `plan_biegow`.
+- Czyta tę samą listę, którą widzi osoba: `terminy.czytaj` i `terminy.wlasne` w sesji zawodnika. Relacja, rola i zgody działają więc bez osobnych zasad.
+- Nowy rodzaj biegu albo nowe pole odcinka trzeba dodać w `naZegarek`, inaczej na zegarek pójdzie bez niego.
+
+| Obszar | Co zmieniono | Dla kogo |
+|---|---|---|
+| Wyjście danych | Nowe: biegi z planu z opisem trenera do intervals.icu, po osobnej zgodzie `intervals-plan-1`. Opis może zawierać wszystko, co trener napisze | Klaudiusz II, do odbioru prywatności |
+| Mapa danych | Nowa tabela `intervals_plan`, kolumny planu w `intervals_polaczenia` i `intervals_odwolania` | Klaudiusz II |
+| Dawny plan z przejścia | Kroki ze starej aplikacji wchodzą jako odcinki One, gdy ich suma to dokładnie dystans od trenera. Inaczej stoją słowami w opisie | Klaudiusz III |

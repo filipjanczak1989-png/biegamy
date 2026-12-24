@@ -362,6 +362,51 @@ export function terminy(db,wycofajImport,wlasnyFit){
   }
   // Własny plan zapisany naraz: każda wersja mówi też, komu wtedy była pokazana.
   const dopiszWlasny=(klucz,w,decyzja,odbiorca)=>zapiszDopisek.run(...klucz,warsztat.dopisz(klucz,w,decyzja),null,odbiorca)
+  // Plan z BiegaMy.run: ta sama kontrola, te same zasady dnia i ten sam zapis co przy trenerze. Transakcję prowadzi narzędzie przejścia.
+  // dawna: treść, z jaką jednostka weszła poprzednio. Kto zmienił ją od tego czasu w One, ten ma pierwszeństwo.
+  const trescDawnej=w=>JSON.stringify([w.data,w.typ,w.metry??null,w.minuty??null,w.odcinki??null,w.opis??''])
+  const nietknieta=(klucz,id,dawna)=>{
+    const obecna=poNumerze.get(...klucz,id)
+    return obecna?.decyzja==='zapis'&&!!dawna&&trescDawnej(obecna)===trescDawnej(dawna)?obecna:null
+  }
+  const autorzy=db.prepare('SELECT DISTINCT trener FROM plan_biegow WHERE org=? AND konto=? AND id=? AND trener<>konto ORDER BY czas DESC')
+  const zDawnych={
+    wpisz(klucz,lista,{odbiorca}={}){
+      for(const {jednostka} of lista)sprawdz({...jednostka,cel:klucz[1],id:null,wersja:0})
+      const powod=({jednostka,id,dawna})=>id==null?null:!nietknieta(klucz,id,dawna)?'w-one':trescDawnej(jednostka)===trescDawnej(dawna)?'bez-zmian':null
+      const wynik=lista.map(x=>({id:x.id??null,powod:powod(x)})),wDrodze=new Set(wynik.filter(w=>!w.powod&&w.id!==null).map(w=>w.id))
+      // Zamiana dwóch dni to dwie zmiany naraz: jednostki, które też się zaraz przesuną, nie zajmują dnia. Dzień wolny i mobilność wchodzą na końcu.
+      const samotna=w=>['Dzień wolny','Mobilność'].includes(w.typ),kolejnosc=lista.map((x,i)=>i).sort((a,b)=>samotna(lista[a].jednostka)-samotna(lista[b].jednostka)||a-b)
+      for(const i of kolejnosc)if(!wynik[i].powod){
+        const {jednostka:w,dawna,czas}=lista[i],{id}=wynik[i]
+        if(kolizjaDnia(aktywne.all(...klucz).filter(x=>x.id===id||!wDrodze.has(x.id)),{...w,...(id===null?{}:{id})})){
+          wynik[i].powod='zajety-dzien'
+          // Odpoczynek z nieaktualnego dnia nie zostaje obok treningu, który właśnie tam wszedł.
+          if(id!==null&&samotna(dawna))zDawnych.odwolaj(klucz,id,dawna,czas)
+        }else{
+          const wersja=wynik[i].wersja=warsztat.wersja(klucz)+1
+          wynik[i].id=id??wersja
+          dopisz.run(...klucz,wersja,wynik[i].id,w.data,w.typ,w.metry??0,czas,'zapis')
+          szczegoly(klucz,wersja,w)
+          if(odbiorca!==undefined)zapiszDopisek.run(...klucz,wersja,null,odbiorca)
+        }
+        wDrodze.delete(id)
+      }
+      return wynik
+    },
+    nieprzeczytane:klucz=>stanOdczytu(klucz,warsztat.wersja(klucz)).nieprzeczytane,
+    // W czyim kalendarzu stoi dawna jednostka. Historia osoby nie przechowuje numeru trenera, więc rozpoznajemy ją po treści, z którą weszła.
+    trener:(org,konto,id,dawna)=>autorzy.all(org,konto,id).map(w=>w.trener).find(t=>wersjeJednostki.all(org,konto,t,id).some(w=>trescDawnej(w)===trescDawnej(dawna)))??null,
+    // Trener skasował trening w starej aplikacji. W One zostaje odwołany, więc da się go przywrócić.
+    odwolaj(klucz,id,dawna,czas){
+      const obecna=nietknieta(klucz,id,dawna)
+      if(!obecna)return null
+      const wersja=warsztat.wersja(klucz)+1
+      dopisz.run(...klucz,wersja,id,obecna.data,obecna.typ,obecna.metry??0,czas,'odwołano')
+      szczegoly(klucz,wersja,obecna)
+      return wersja
+    }
+  }
   // Kopie oraz ich cofnięcie są dodatkowymi wersjami w tym samym planie.
   db.exec(`CREATE TABLE IF NOT EXISTS kopie_planow(
     nr INTEGER PRIMARY KEY, org TEXT NOT NULL, trener TEXT NOT NULL, zrodlo TEXT NOT NULL,
@@ -511,7 +556,7 @@ export function terminy(db,wycofajImport,wlasnyFit){
   }
   const poWersji=zapytanie(`SELECT id,typ,metry,decyzja,${aktualny} AS aktualna,${dodatkowe} FROM plan_biegow AS b
     WHERE org=? AND konto=? AND trener=? AND wersja=?`)
-  return {...dziennikOdcinkow(db,zakres,poWersji,wycofajImport,wlasnyFit),mojKlucz,dopiszWlasny,kopiuj,cofnij,grupa,czytaj,dawne,zapisz,decyzjaBiegu,historiaBiegow,ostatniaWersja,jednostka:(...q)=>poWersji.get(...q),tydzien,siatka,powiadomienie,odczytano,wlasne,zapiszWlasny,decyzjaWlasna,przesunTrening,wersje,odbiorcaPlanu,warsztat}
+  return {...dziennikOdcinkow(db,zakres,poWersji,wycofajImport,wlasnyFit),mojKlucz,dopiszWlasny,kopiuj,cofnij,grupa,czytaj,dawne,zapisz,decyzjaBiegu,historiaBiegow,ostatniaWersja,jednostka:(...q)=>poWersji.get(...q),tydzien,siatka,powiadomienie,odczytano,wlasne,zapiszWlasny,decyzjaWlasna,przesunTrening,wersje,odbiorcaPlanu,warsztat,zDawnych}
 }
 
 // Identyfikatory są lokalne dla jednej relacji, nie są identyfikatorami kont.

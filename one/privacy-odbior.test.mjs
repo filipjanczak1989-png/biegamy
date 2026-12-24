@@ -112,7 +112,7 @@ async function przeglad(x,sesja,opis,{obcy=false,tylko=null,dodatkowe=[]}={}){
 
 test('odbiór 1 · lista poleceń do przeglądu jest prawdziwa: obejmuje polecenia zawodnika, trenera, tożsamości i Heritage',()=>{
   for(const n of ['treningi','ocenaTreningu','odpowiedzTreningu','pomiary','raportBiegu','pulpit','porownaj','kuchnia','posilkiDnia','historiaSerii','rejestrFit',
-    'notatkiTrenera','zapiszNotatke','blokiPlanu','panelTrenera','analiza','raportOkresu','regeneracja','zapiszRekord','zywienie','wpisPosilku','warsztat'])assert.ok(NAZWY.one.includes(n),'One: '+n)
+    'notatkiTrenera','zapiszNotatke','blokiPlanu','panelTrenera','porannyBrief','analiza','raportOkresu','regeneracja','zapiszRekord','zywienie','wpisPosilku','warsztat'])assert.ok(NAZWY.one.includes(n),'One: '+n)
   for(const n of ['podopieczni','zgody','czlonkowie','historiaKonta'])assert.ok(NAZWY.genesis.includes(n),'Genesis: '+n)
   assert.ok(NAZWY.one.length>60&&NAZWY.genesis.length>30&&NAZWY.heritage.length>15,[NAZWY.one.length,NAZWY.genesis.length,NAZWY.heritage.length].join(' / '))
 })
@@ -605,7 +605,7 @@ test('odbiór 10 · kopia danych i usunięcie po etapach 1 do 3: komplet własny
   await s.ok('zapiszRegeneracje',{dzien:DZIS,wersja:0,sen:451,hrv:67,tetno:49},ania)
   // Trener nie dostaje regeneracji żadną drogą, także w analizie formy i raportach.
   const piotr=await x.piotr()
-  for(const [typ,q] of [['analiza',{cel:'ania'}],['raportOkresu',{rodzaj:'tydzien',dzien:DZIS,cel:'ania'}],['panelTrenera',{}]]){
+  for(const [typ,q] of [['analiza',{cel:'ania'}],['raportOkresu',{rodzaj:'tydzien',dzien:DZIS,cel:'ania'}],['panelTrenera',{}],['porannyBrief',{}]]){
     const r=await s.post(typ,q,piotr)
     assert.equal(r.s,200,typ)
     assert.doesNotMatch(JSON.stringify(r.j),/"hrv"|"sen"|\b451\b/,typ+' zdradza regenerację')
@@ -752,4 +752,86 @@ test('odbiór 12 · rejestr izolacji mówi prawdę: polecenia opisane jako spraw
   const opisane=Object.entries(rejestr.zeZnacznikiem).filter(([,gdzie])=>gdzie.includes('beta')).map(([n])=>n).sort()
   assert.deepEqual(opisane.filter(n=>!widziane.has(n)),[],'rejestr obiecuje znacznik, którego uprawniona sesja nie dostaje')
   assert.deepEqual([...widziane].filter(n=>!opisane.includes(n)).sort(),[],'polecenie oddaje znacznik, a rejestr o tym nie wie: dopisz je do zeZnacznikiem')
+})
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Pamięć wyników panelu trenera (pamiec-osob.mjs) trzyma w procesie to, co policzono dla osoby. Zgody, relacje i usunięte konta żyją
+// w Genesis, czyli w innej bazie niż ta, której zmiany pamięć obserwuje. Próba nie zakłada, jak pamięć działa: po każdej zmianie
+// porównuje odpowiedź rozgrzanego serwera z odpowiedzią tego samego serwera po restarcie, kiedy pamięć jest pusta.
+test('odbiór 13 · pamięć wyników panelu trenera: po cofnięciu zgody, zmianie trenera i usunięciu konta trener dostaje to samo, co z pustej pamięci, i nic z danych Ani',async t=>{
+  const x=await swiatBety(t),{s}=x
+  await daneAni(x)
+  const POLECENIA=[['panelTrenera',{}],['porannyBrief',{}]],ANIA=/"id":"ania"|Konto ania/,DANE=/ANIA-|TRENER-NOTATKA|\b(?:4321|1717|3579|1616|2468|2611)\b/
+  const odczyt=async kto=>{
+    const sesja=await x.wejdz(kto,'trener'),w=[]
+    for(const [typ,q] of POLECENIA){
+      const r=await s.post(typ,q,sesja)
+      assert.equal(r.s,200,typ+' dla '+kto)
+      w.push(r.j)
+    }
+    return JSON.stringify(w)
+  }
+  // Rozgrzany serwer kontra pusta pamięć. Dwa odczyty przed restartem, żeby drugi na pewno szedł z pamięci.
+  const zgodne=async(kto,opis)=>{
+    await odczyt(kto)
+    const ciepla=await odczyt(kto)
+    await x.restart()
+    const zimna=await odczyt(kto)
+    assert.equal(ciepla,zimna,opis+': odpowiedź z pamięci różni się od policzonej od nowa')
+    return zimna
+  }
+  // Trzy ciężkie treningi pokazane trenerowi dają w panelu sygnał z odczuć: to jest treść, która zależy od zakresu.
+  const ania=await x.wejdz('ania')
+  for(const n of [1,2,3]){
+    await s.ok('zapiszAktywnosc',{id:NR32(130+n),wersja:0,rodzaj:'Rower',dzien:DZIS,minuty:60+n,metry:null},ania)
+    await s.ok('ocenaTreningu',{dostawca:'aktywnosc',id:NR32(130+n),feel:'bad',comment:'ANIA-CIEZKO-'+n,wersja:0,dlaTrenera:true},ania)
+  }
+  const pelny=await zgodne('piotr','trener z pełną zgodą')
+  assert.match(pelny,ANIA)
+  assert.match(pelny,/ciężkich/,'panel z zakresem odczuć zna sygnał z odczuć')
+  // 1. Ania cofa zakres odczuć. Reszta zostaje.
+  await odczyt('piotr')
+  await s.ok('genesis',{typ:'cofnij',odbiorca:'piotr',zakresy:['odczucia'],klucz:'p13-odczucia'},await x.wejdz('ania'))
+  const bezOdczuc=await zgodne('piotr','po cofnięciu odczuć')
+  assert.doesNotMatch(bezOdczuc,/ANIA-NOTATKA|ANIA-CIEZKO|ciężkich|"feel"/,'panel niesie odczucia po cofnięciu zakresu')
+  assert.match(bezOdczuc,ANIA)
+  // 2. Ania cofa wszystko. Trener wie najwyżej, że ktoś jest bez zgody.
+  await odczyt('piotr')
+  await s.ok('genesis',{typ:'cofnij',odbiorca:'piotr',zakresy:['plan','treningi'],klucz:'p13-wszystko'},await x.wejdz('ania'))
+  const bezZgody=await zgodne('piotr','po cofnięciu wszystkich zakresów')
+  assert.doesNotMatch(bezZgody,DANE,'panel niesie dane Ani po cofnięciu zgody')
+  assert.doesNotMatch(bezZgody,ANIA,'panel wskazuje Anię po cofnięciu zgody')
+  // 3. Nowa zgoda, rozgrzanie, zmiana trenera. Były trener nie ma nic, nowa trenerka nie dziedziczy pamięci poprzedniego.
+  x.g.udzielZgody('ania',{org:'bm',odbiorca:'piotr',zakresy:['plan','treningi'],tekst:'proba-zgody'})
+  assert.match(await zgodne('piotr','po ponownej zgodzie'),ANIA)
+  await odczyt('piotr')
+  x.g.rozlaczZTrenerem('ewa',{org:'bm',zawodnik:'ania',trener:'piotr',powod:'zmiana'})
+  x.g.polaczZTrenerem('ewa',{org:'bm',zawodnik:'ania',trener:'tola'})
+  const byly=await zgodne('piotr','były trener')
+  assert.doesNotMatch(byly,DANE)
+  assert.doesNotMatch(byly,ANIA,'były trener ma Anię w panelu')
+  assert.doesNotMatch(await zgodne('tola','nowa trenerka przed zgodą'),DANE)
+  x.g.udzielZgody('ania',{org:'bm',odbiorca:'tola',zakresy:['plan','treningi'],tekst:'proba-zgody'})
+  const nowa=await zgodne('tola','nowa trenerka po zgodzie')
+  assert.match(nowa,ANIA)
+  assert.doesNotMatch(nowa,DANE,'nowa trenerka dostała dane sprzed swojej zgody')
+  // 4. Powrót do poprzedniego trenera. Jego pamięć z dawnego okresu zgody nie może wrócić: nowy okres zaczyna się od zera.
+  await odczyt('piotr')
+  x.g.rozlaczZTrenerem('ewa',{org:'bm',zawodnik:'ania',trener:'tola',powod:'powrót'})
+  x.g.polaczZTrenerem('ewa',{org:'bm',zawodnik:'ania',trener:'piotr'})
+  x.g.udzielZgody('ania',{org:'bm',odbiorca:'piotr',zakresy:['plan','treningi','odczucia'],tekst:'proba-zgody'})
+  const powrot=await zgodne('piotr','powrót do poprzedniego trenera')
+  assert.match(powrot,ANIA)
+  assert.doesNotMatch(powrot,/ciężkich/,'trener po powrocie dostał sygnał z odczuć sprzed nowej zgody')
+  assert.doesNotMatch(powrot,DANE,'trener po powrocie dostał dane sprzed nowej zgody')
+  x.g.rozlaczZTrenerem('ewa',{org:'bm',zawodnik:'ania',trener:'piotr',powod:'zmiana'})
+  x.g.polaczZTrenerem('ewa',{org:'bm',zawodnik:'ania',trener:'tola'})
+  x.g.udzielZgody('ania',{org:'bm',odbiorca:'tola',zakresy:['plan','treningi'],tekst:'proba-zgody'})
+  // 5. Usunięcie konta przy rozgrzanej pamięci.
+  await odczyt('tola')
+  assert.equal((await s.wejscie({typ:'usunKonto',zeton:await s.zetonDla('sub-ania'),konto:'ania',dostawca:'test',dowod:s.dowod('sub-ania'),potwierdzenie:'USUŃ KONTO',klucz:'usun-ania-13'})).s,200)
+  const poUsunieciu=await odczyt('tola')
+  assert.doesNotMatch(poUsunieciu,DANE,'panel niesie dane usuniętej osoby')
+  assert.doesNotMatch(poUsunieciu,ANIA,'panel wskazuje usuniętą osobę')
+  assert.equal(await zgodne('tola','po usunięciu konta'),poUsunieciu)
 })

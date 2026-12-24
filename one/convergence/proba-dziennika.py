@@ -109,28 +109,28 @@ def rozmowa_pod_treningiem(tr, a):
     tydzien(tr, 'Studio • trzy role')
     klik(tr, 'Zawodnik 02')
     klik(tr, 'Dziennik treningów')
-    expect(tr.locator('[data-trening]')).to_contain_text('Zawodnik nie pokazał Ci odczuć')
+    expect(tr.locator('main')).to_contain_text('Zawodnik nie dał Ci zgody na odczucia')
     expect(tr.locator('main')).not_to_contain_text('marszem')
     k.get_by_text('Zmień wpis', exact=True).click()
     k.get_by_label('Pokaż ocenę i notatkę trenerowi').check()
     klik(a, 'Zapisz zmianę')
-    # Zaznaczenie wpisu nie zastępuje zgody na odczucia: ekran zawodnika mówi to wprost, a trener nadal nie widzi oceny ani notatki.
-    expect(k).to_contain_text('trener nie ma dziś Twojej zgody na odczucia, więc go nie widzi')
+    # Samo zaznaczenie nie wystarcza. Trener ma zgodę na plan i treningi, a słowa zawodnika wymagają osobnego zakresu, i ekran mówi to wprost.
+    expect(k).to_contain_text('Trener zobaczy ten wpis, gdy dasz mu zgodę na odczucia.')
     klik(tr, 'Odśwież widok')
-    expect(tr.locator('[data-trening]')).to_contain_text('Zawodnik nie pokazał Ci odczuć')
+    expect(tr.locator('main')).to_contain_text('Zawodnik nie dał Ci zgody na odczucia')
     expect(tr.locator('main')).not_to_contain_text('marszem')
+    foto(a, 'rozmowa-bez-zakresu')
+    foto(tr, 'rozmowa-bez-zakresu-trener')
     w = polecenie(a, 'genesis', {'typ': 'udziel', 'odbiorca': 'demo', 'zakresy': ['odczucia'], 'klucz': 'odczucia-w-probie'})
     assert w['s'] == 200, w
-    # Zmiana zgody unieważnia otwarte karty obu kont, więc obie wchodzą od nowa.
+    # Zmiana zgody zamyka otwarte karty obu kont. Ich 401 jest spodziewane.
     tydzien(a, 'Zawodnik 02')
     klik(a, 'Dziennik treningów')
     expect(k).to_contain_text('Trener widzi ten wpis.')
     tydzien(tr, 'Studio • trzy role')
     klik(tr, 'Zawodnik 02')
     klik(tr, 'Dziennik treningów')
-    # Dawne sesje dostają 401 przy ponownym wejściu. To skutek zmiany zgody, nie błąd.
-    assert all(b.startswith('401 ') and '"typ":"kontekst"' in b for b in bledy), bledy
-    bledy.clear()
+    bledy[:] = [b for b in bledy if not b.startswith('401 ')]
     t = tr.locator('[data-trening]')
     expect(t).to_contain_text('<b>ostatnie dwa km</b> marszem')
     expect(tr.locator('main')).to_contain_text('Czekają na Twoją odpowiedź · 1')

@@ -39,7 +39,7 @@ One nie jest usługą medyczną i nie zastępuje lekarza.
 ## 5. Podstawy prawne
 
 - Umowa o korzystanie z One (art. 6 ust. 1 lit. b RODO): konto, dziennik, plan, współpraca z trenerem, społeczność.
-- Zgoda (art. 6 ust. 1 lit. a): połączenie z intervals.icu, udostępnienie danych trenerowi w wybranych zakresach.
+- Zgoda (art. 6 ust. 1 lit. a): połączenie z intervals.icu, osobno wysyłanie tam planu, udostępnienie danych trenerowi w wybranych zakresach.
 - Wyraźna zgoda (art. 9 ust. 2 lit. a): dane o zdrowiu, osobno tętno, odczucia i żywienie.
 - Uzasadniony interes (art. 6 ust. 1 lit. f): bezpieczeństwo, kopie zapasowe, rejestr usuniętych kont, moderacja.
 
@@ -61,7 +61,7 @@ One nie jest usługą medyczną i nie zastępuje lekarza.
 | [Dostawca serwera, UE] | serwer One z bazami i kopiami z ostatnich dwóch tygodni |
 | [Dostawca drugiej lokalizacji, UE] | te same kopie, zaszyfrowane. Dostawca nie ma klucza |
 | Supabase (UE) | logowanie kontem BiegaMy.run |
-| intervals.icu | tylko jeśli połączysz zegarek. My czytamy Twoje aktywności, niczego tam nie wysyłamy |
+| intervals.icu | tylko jeśli połączysz zegarek. Czytamy stamtąd Twoje aktywności. Biegi z planu (dzień, rodzaj, dystans albo czas, odcinki, opis od trenera) wysyłamy tam tylko wtedy, gdy osobno to włączysz |
 
 Umowy powierzenia z dostawcami serwera i kopii trzeba zawrzeć przed Betą. [Do uzupełnienia po wyborze.]
 

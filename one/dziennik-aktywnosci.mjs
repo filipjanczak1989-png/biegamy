@@ -1,3 +1,4 @@
+import {createHash} from 'node:crypto'
 import {AKTYWNOSCI,BIEGI,GRUPY,zZegarka} from './rodzaje.mjs'
 
 // Fundament pełnego dziennika: rower, siła i pozostałe aktywności oraz rodzaj biegu podany przez zawodnika.
@@ -10,6 +11,7 @@ const klucze=(q,...pola)=>Object.keys(q??{}).sort().join()===pola.sort().join()
 const dzis=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
 const data=d=>typeof d==='string'&&/^20\d\d-\d\d-\d\d$/.test(d)&&new Date(d+'T00:00:00Z').toJSON()?.slice(0,10)===d
 const nrWpisu=x=>typeof x==='string'&&/^[a-f0-9]{32}$/.test(x)
+const numerDawnej=(org,trening)=>createHash('sha256').update('aktywnosc\n'+org+'\n'+trening).digest('hex').slice(0,32)
 
 export function dziennikAktywnosci(db){
   db.exec(`CREATE TABLE IF NOT EXISTS aktywnosci(
@@ -30,6 +32,10 @@ export function dziennikAktywnosci(db){
   const jestZegarek=()=>!!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='intervals_aktywnosci'").get()
   const zZegara=(org,konto)=>jestZegarek()?db.prepare("SELECT id,dzien,dane FROM intervals_aktywnosci WHERE org=? AND konto=? AND stan='inna' AND brak IS NULL ORDER BY dzien DESC,id").all(org,konto)
     .map(w=>{const d=JSON.parse(w.dane);return {id:w.id,dzien:w.dzien,rodzaj:zZegarka(d.nazwa),czas:d.czas,metry:d.metry||null}}).filter(w=>w.rodzaj&&w.czas>0):[]
+  // Podobne wpisy z poprzedniej aplikacji (convergence/dawne.mjs) czekają na decyzję tak samo jak treningi z zegarka.
+  const jestDawna=()=>!!db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='dawne'").get()
+  const zDawnejHistorii=(org,konto)=>jestDawna()?db.prepare("SELECT json_extract(dane,'$.aktywnosc') AS a FROM dawne WHERE org=? AND konto=? AND rodzaj='trening' AND stan='aktywnosc-podobna' ORDER BY dzien DESC,id").all(org,konto)
+    .map(w=>{const {klucz,...a}=JSON.parse(w.a);return {id:klucz,...a,metry:a.metry??null,dawna:true}}):[]
   function transakcja(fn){
     db.exec('BEGIN IMMEDIATE')
     try{
@@ -56,8 +62,25 @@ export function dziennikAktywnosci(db){
   // Aktywności, które zegarek przysłał, a zawodnik jeszcze o nich nie zdecydował. Widzi je tylko on.
   function propozycje(org,konto,moje=lista(org,konto)){
     const wziete=new Set(moje.map(w=>w.zegarek).filter(Boolean))
-    return zZegara(org,konto).filter(w=>!wziete.has(w.id))
+    return [...zZegara(org,konto),...zDawnejHistorii(org,konto)].filter(w=>!wziete.has(w.id))
       .map(w=>({...w,podobna:moje.some(m=>m.aktywna&&m.dzien===w.dzien&&m.grupa===AKTYWNOSCI[w.rodzaj].grupa)}))
+  }
+  // Treningi z poprzedniej aplikacji. Klucz źródła mówi, że to ten sam trening, także gdy przysłał go zegarek. Zmiana zrobiona w One ma pierwszeństwo,
+  // a taki sam rodzaj tego samego dnia, wpisany ręką w One, zostaje propozycją: o powtórzeniu decyduje osoba. zanotuj: stan w dawnej historii.
+  function zDawnych(p,s,treningi,zanotuj){
+    const k=p.kontekst(s),odbiorca=p.odbiorcaOceny(s,k.konto),tresc=w=>JSON.stringify([w.rodzaj,w.dzien,w.czas,w.metry??null])
+    return transakcja(()=>{
+      const moje=lista(k.org,k.konto),poKluczu=new Map(moje.filter(w=>w.zegarek).map(w=>[w.zegarek,w])),zReki=new Set(moje.filter(w=>w.aktywna&&!w.zegarek).map(w=>w.dzien+w.rodzaj)),wynik={zapisane:0,poprawione:0,podobne:0,byly:0}
+      for(const {trening,dawna=null,...w} of treningi){
+        const ten=poKluczu.get(w.klucz)
+        if(!ten&&zReki.has(w.dzien+w.rodzaj)){wynik.podobne++;zanotuj(trening,'aktywnosc-podobna');continue}
+        const zmieniona=ten?.aktywna&&dawna&&tresc(ten)===tresc(dawna)&&tresc(ten)!==tresc(w)
+        if(!ten||zmieniona)dopisz.run(k.org,k.konto,ten?.id??numerDawnej(k.org,trening),(ten?.rewizja??0)+1,w.rodzaj,w.dzien,w.czas,w.metry??null,w.klucz,1,ten?ten.odbiorca:odbiorca,Date.now())
+        wynik[!ten?'zapisane':zmieniona?'poprawione':'byly']++
+        zanotuj(trening,'aktywnosc')
+      }
+      return wynik
+    })
   }
   const pola=w=>JSON.stringify([w.rodzaj,w.dzien,w.czas,w.metry??null,w.zegarek??null])
   function zapiszWersje(p,s,k,id,wersja,w){
@@ -88,6 +111,7 @@ export function dziennikAktywnosci(db){
     if(jest)return {id:jest.id,nowy:false}
     const w=propozycje(k.org,k.konto).find(w=>w.id===q.zegarek)
     wymagaj(w,404)
+    if(w.dawna)db.prepare("UPDATE dawne SET stan='aktywnosc' WHERE org=? AND konto=? AND rodzaj='trening' AND stan='aktywnosc-podobna' AND json_extract(dane,'$.aktywnosc.klucz')=?").run(k.org,k.konto,w.id)
     return zapiszWersje(p,s,k,q.id,0,{rodzaj:w.rodzaj,dzien:w.dzien,czas:w.czas,metry:AKTYWNOSCI[w.rodzaj].metry?w.metry:null,zegarek:w.id})
   }
   function wycofajAktywnosc(p,s,q){
@@ -123,5 +147,5 @@ export function dziennikAktywnosci(db){
       return [g,{ile:z.length,czas:z.reduce((n,x)=>n+x.czas,0),...(['bieg','rower'].includes(g)?{metry:z.reduce((n,x)=>n+(x.metry??0),0)}:{})}]
     }))}
   }
-  return {lista,oznaczenia,propozycje,tydzien,zapiszAktywnosc,przyjmijZZegarka,wycofajAktywnosc,rodzajBiegu}
+  return {lista,oznaczenia,propozycje,tydzien,zDawnych,zapiszAktywnosc,przyjmijZZegarka,wycofajAktywnosc,rodzajBiegu}
 }

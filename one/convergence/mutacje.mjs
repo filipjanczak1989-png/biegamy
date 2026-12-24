@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url'
 // Czwarty element wskazuje plik testów uruchamiany najpierw. Mutacja przeżywa dopiero po wszystkich.
 const W='convergence-wizyty.test.mjs',Q='convergence-moderacja.test.mjs',U='convergence-usuwanie.test.mjs',Z='hosting-kopie.test.mjs',Y='hosting-gospodarz.test.mjs',I='convergence-intervals.test.mjs',J='convergence-sesje.test.mjs',D='convergence-duchy.test.mjs',P='convergence-pojemnosc.test.mjs'
 const F='convergence-fit.test.mjs',K='convergence-fit-kontrakt.test.mjs',L='convergence-live.test.mjs',R='convergence-router.test.mjs',B='convergence-kandydat.test.mjs',S='convergence-siec.test.mjs',O='convergence-okres.test.mjs',C='convergence-cel.test.mjs',T='convergence-studio.test.mjs',A='convergence-aplikacja.test.mjs',E='convergence-regulamin.test.mjs',H='hosting-gotowosc.test.mjs',$='rc3-wspolne.test.mjs'
-const G='world/test.mjs',V='pokaz.test.mjs',X='convergence-zdjecia.test.mjs',N='convergence-logowanie.test.mjs',M='rc3-plan-tygodnia.test.mjs'
+const G='world/test.mjs',V='pokaz.test.mjs',X='convergence-zdjecia.test.mjs',N='convergence-logowanie.test.mjs',M='rc3-plan-tygodnia.test.mjs',PZ='plan-na-zegarek.test.mjs'
 const lista=[
   // Bramka FIT i jej drugi zamek.
   ['../serwer.mjs',"{...(portFit?{import:portFit}:{}),...(historia?","{...(historia?",F],
@@ -197,8 +197,8 @@ const lista=[
   ["../hosting/kopie.mjs","  if(!l.ok||l.nr!==m.dziennik.nr||l.skrot!==m.dziennik.skrot)return nie('dziennik Genesis niezgodny z manifestem')\n","",Z],
   ["../hosting/kopie.mjs","  if(Object.values(pliki).some(p=>existsSync(p)||existsSync(p+'-journal'))){\n    rmdirSync(obok)\n    throw zajete()\n  }\n","",Z],
   ["../hosting/kopie.mjs","  try{mkdirSync(obok,{mode:0o700})}catch(e){throw e.code==='EEXIST'?zajete():e}\n","  mkdirSync(obok,{recursive:true,mode:0o700})\n",D],
-  ["../hosting/kopie.mjs","const ponowione=usunPonownie(plikiW(obok),zRejestru(aktualny,klucz),zegar)","const ponowione=0",Z],
-  ["../hosting/kopie.mjs","      usunPonownie(plikiW(tmp),usuniete,zegar,KOPIA)\n","",Z],
+  ["../hosting/kopie.mjs","const ponowione=usunPonownie(plikiW(obok),zRejestru(aktualny,klucz),zegar,{przedUsunieciem})","const ponowione=0",Z],
+  ["../hosting/kopie.mjs","      usunPonownie(plikiW(tmp),usuniete,zegar,{...KOPIA,przedUsunieciem})\n","",Z],
   ["../hosting/kopie.mjs","      rmSync(k.katalog,{recursive:true,force:true})\n      wynik.oczyszczone++","      wynik.oczyszczone++",Z],
   ["../hosting/kopie.mjs","if(!stara.ok){wynik.bledy.push(k.nazwa+': '+stara.powod);continue}","if(!stara.ok)continue",Z],
   ["../hosting/kopie.mjs","  }catch(e){wynik.bledy.push(basename(katalog)+': '+e.message)}\n","  }catch{}\n",Z],
@@ -241,11 +241,11 @@ const lista=[
   ["../hosting/kopie.mjs","podany&&obok?nowszy(podany,obok):podany??obok??pusty()","podany??obok??pusty()",D],
   ["../hosting/kopie.mjs","  wymagaj(obejmuje(rejestr,dowod),409,'Rejestr nie zgadza się ze świadkiem. Pochodzi z innego serwera albo ktoś go zmienił.')\n","",Z],
   ["../hosting/kopie.mjs","  else wymagaj(zdanie(oswiadczenie),409,'Podaj świadka albo oświadczenie: skąd wiadomo, że nikt więcej nie usunął konta')\n","",D],
-  ["../hosting/kopie.mjs","  const ponowione=usunPonownie(plikiW(join(katalog,KWARANTANNA)),zRejestru(rejestr,klucz),zegar)\n","  const ponowione=0\n",D],
+  ["../hosting/kopie.mjs","  const ponowione=usunPonownie(plikiW(join(katalog,KWARANTANNA)),zRejestru(rejestr,klucz),zegar,{przedUsunieciem})\n","  const ponowione=0\n",D],
   ["../hosting/kopie.mjs","  wymagaj(!k,503,'Bazy są w kwarantannie: '+k?.powod)\n","",D],
   ["../hosting/kopie.mjs","  if(wKwarantannie(katalog)?.etap==='przenoszenie')przenies(katalog)\n","",D],
   ["../hosting/kopie.mjs","  wymagaj(!konta||jestRejestr(kopie),503,'Bazy zawierają konta, a obok nie ma rejestru usunięć. Nie wiadomo, czy ktoś z nich nie usunął konta.')\n","",D],
-  ["../hosting/kopie.mjs","  return konta&&zaleglosci(pliki,usuniete,{naStart:true})?usunPonownie(pliki,usuniete,zegar,{naStart:true}):0\n","  return 0\n",D],
+  ["../hosting/kopie.mjs","  return konta&&zaleglosci(pliki,usuniete,{naStart:true})?usunPonownie(pliki,usuniete,zegar,{naStart:true,przedUsunieciem}):0\n","  return 0\n",D],
   ["../hosting/kopie.mjs","  przepiszStary(kopie,{klucz,zegar})\n","",D],
   ["../hosting/gospodarz.mjs","  const ponowione=przedStartem({katalog,kopie,klucz,zegar})\n","  const ponowione=0\n",D],
   ["../hosting/gospodarz.mjs","  if(!p.ok)throw Object.assign(blad(503,p.powod),{czekaj:p.czekaj})\n","",D],
@@ -287,6 +287,37 @@ const lista=[
   ["../hosting/polecenie.mjs","  if(!dowod&&tekst!=='bez-swiadka')throw Error('Podaj świadka w postaci liczba:skrót albo słowo bez-swiadka')\n","",Y],
   ["../hosting/polecenie.mjs","  if(k)throw Error('Bazy są w kwarantannie: '+k.powod)\n","",D],
   ["../hosting/polecenie.mjs","kwarantanna:!dowod","kwarantanna:false",Y],
+  // Plan na zegarek: co wychodzi, kiedy i co zostaje w kalendarzu osoby.
+  ["plan-zegarka.mjs","if(Object.hasOwn(w,'minuty')||!w.odcinki&&!(w.metry>0))return null","if(!w.odcinki&&!(w.metry>0)&&!w.minuty)return null",PZ],
+  ["plan-zegarka.mjs","metry+'mtr'","metry+'m'",PZ],
+  ["plan-zegarka.mjs","o.powtorzenia-1+'x'","o.powtorzenia+'x'",PZ],
+  ["plan-zegarka.mjs",".replace(/^\\s*[-–—*+]+\\s*/,'• ')","",PZ],
+  ["plan-zegarka.mjs",".replace(/(\\d)\\s*x(?![a-ząćęłńóśźż])/gi,'$1 ×')","",PZ],
+  ["plan-zegarka.mjs","w.data>=dzis&&w.data<=ostatni?","w.data>=dzis?",PZ],
+  ["plan-zegarka.mjs","w.data>=dzis&&w.data<=ostatni?","w.data<=ostatni?",PZ],
+  ["plan-zegarka.mjs","if(pol.plan&&p.jestZawodnikiem(konto,pol.org))","if(p.jestZawodnikiem(konto,pol.org))",PZ],
+  ["plan-zegarka.mjs","if(pol.plan&&p.jestZawodnikiem(konto,pol.org))","if(pol.plan)",PZ],
+  ["plan-zegarka.mjs","jest.get(e.external_id)?.podpis!==podpis(e)","!jest.has(e.external_id)",PZ],
+  ["plan-zegarka.mjs","zbedne=[...jest.values()].filter(w=>w.dzien>=dzis&&!ma.has(w.numer))","zbedne=[...jest.values()].filter(w=>!ma.has(w.numer))",PZ],
+  ["plan-zegarka.mjs","    for(const w of minione)usun.run(konto,w.numer)\n","",PZ],
+  ["plan-zegarka.mjs","        if(r.status!==403||pol.plan)return blad(r)\n","        return blad(r)\n",PZ],
+  ["plan-zegarka.mjs","plan_blad:uwaga,","plan_blad:null,",PZ],
+  ["plan-zegarka.mjs","      transakcja(()=>{for(const e of partia)zapisz.run(konto,e.external_id,[jest.get(e.external_id)?.dzien??'',e.start_date_local.slice(0,10)].sort()[1],'',teraz)})\n","",PZ],
+  ["plan-zegarka.mjs","filter(w=>w.podpis&&w.dzien>=dzien(zegar()))","filter(w=>w.dzien>=dzien(zegar()))",PZ],
+  ["plan-zegarka.mjs","!Array.isArray(lista)||lista.length!==partia.length","!Array.isArray(lista)",PZ],
+  ["plan-zegarka.mjs","if(r.status===403)return koniec({plan:null,","if(r.status===403)return koniec({",PZ],
+  ["plan-zegarka.mjs","ma.size&&pol.plan_przejecie!==dzis","ma.size",PZ],
+  ["plan-zegarka.mjs","dawne.has(String(e?.external_id))&&e.id!=null","e?.id!=null",PZ],
+  ["plan-zegarka.mjs","      if(pol.plan_blad&&pol.plan_nastepna>teraz)return false\n","",PZ],
+  ["plan-zegarka.mjs","return !w.some(x=>x.c>teraz-MIN&&x.c<=teraz)","return true",PZ],
+  ["plan-zegarka.mjs","return (pol.plan_nastepna??0)<=teraz","return false",PZ],
+  ["plan-zegarka.mjs","(plan IS NOT NULL OR konto IN (SELECT konto FROM intervals_plan))","plan IS NOT NULL",PZ],
+  ["plan-zegarka.mjs","JSON.stringify([org,konto,trener,id])","JSON.stringify([org,konto,id])",PZ],
+  ["intervals.mjs","        wymagaj(pol.atleta===atleta,409,'To inne konto intervals.icu niż połączony zegarek')\n","",PZ],
+  ["intervals.mjs","wymagaj(zakresy.includes(ZAKRES_PLANU)&&/ACTIVITY","wymagaj(/ACTIVITY",PZ],
+  ["intervals.mjs","          wymagaj(q.ujawnienie===UJAWNIENIE_PLANU.wersja,409,'Informacja o danych zmieniła się. Przeczytaj ją ponownie.')\n          return wlaczPlan(pol)","          return wlaczPlan(pol)",PZ],
+  ["intervals.mjs","if(zeton&&o.plan){","if(false){",PZ],
+  ["intervals.mjs","          await praca.get('plan/'+k.konto)\n          await odwolaj()\n","          await odwolaj()\n",PZ],
   // Zegarek przez intervals.icu.
   ["../bramka-fit.mjs","ZEWNETRZNE.includes(dostawca)&&Array.isArray(partia)","Array.isArray(partia)",I],
   ["../bramka-fit.mjs","          if(inne.length&&!decyzja)return wynik('kolizja',{kolizje:inne})\n","",I],
@@ -317,11 +348,11 @@ const lista=[
   ["intervals.mjs","z&&z.wygasa>zegar()&&z.konto===k.konto&&z.org===k.org","z&&z.wygasa>zegar()",I],
   ["intervals.mjs","z&&z.wygasa>zegar()&&","z&&",I],
   ["intervals.mjs","      wymagaj(!inny||inny.konto===k.konto,409,'To konto intervals.icu jest już połączone z inną osobą')\n","",I],
-  ["intervals.mjs","      wymagaj(q.ujawnienie===UJAWNIENIE.wersja,409,'Informacja o danych zmieniła się. Przeczytaj ją ponownie.')\n","",I],
+  ["intervals.mjs","      wymagaj(q.ujawnienie===info.wersja,409,'Informacja o danych zmieniła się. Przeczytaj ją ponownie.')\n","",I],
   ["intervals.mjs","      wymagaj(k.rola==='zawodnik',403)\n","",I],
   ["intervals.mjs","u.sekretWebhooka&&typeof tresc?.secret==='string'&&rowne(","typeof tresc?.secret==='string'&&rowne(",I],
   ["intervals.mjs","MIN(nastepna,MAX(?,COALESCE(ostatnio,0)+?))","MIN(nastepna,?,?)",I],
-  ["intervals.mjs","  return db.prepare('INSERT INTO intervals_odwolania(zeton,od,nastepna) VALUES(?,?,?)').run(kasa.zamknij(zeton,'odwolanie'),teraz,teraz).lastInsertRowid\n","  return null\n",I],
+  ["intervals.mjs","  return db.prepare('INSERT INTO intervals_odwolania(zeton,od,nastepna,plan) VALUES(?,?,?,?)').run(kasa.zamknij(zeton,'odwolanie'),teraz,teraz,plan.length?JSON.stringify(plan):null).lastInsertRowid\n","  return null\n",I],
   ["intervals.mjs","if(r.ok||r.status===401||stary)","if(r.ok||r.status===401)",I],
   ["intervals.mjs","(powrot.protocol==='https:'||laboratorium&&lokalny(u.powrot))","true",I],
   ["intervals.mjs","adresy[k]===ADRESY[k]||laboratorium&&lokalny(adresy[k])","true",I],
@@ -367,7 +398,7 @@ const lista=[
   ["../platforma.mjs","    dostep(s)\n    wymagaj(s.rola==='zawodnik')\n    return structuredClone(historiaCelu(","    dostep(s)\n    return structuredClone(historiaCelu(",C],
   ["../cele.mjs","cele.findLast(([kiedy])=>kiedy<=od)","cele.findLast(([kiedy])=>kiedy<od)",C],
   ["../cele.mjs",".slice(0,ile)","",C],
-  ["../serwer.mjs","(['zapiszGpx','celTygodnia','importuj',","(['zapiszGpx','importuj',",C],
+  ["../serwer.mjs","'cofnijPlan','zapiszGpx','celTygodnia','importuj',","'cofnijPlan','zapiszGpx','importuj',",C],
   ["../heritage/most.mjs","celImportu:celTygodnia({cel:celDawny,","celImportu:celTygodnia({cel:m.cel,",C],
   ["../terminy.mjs","trener<>? AND ${aktualny} AND decyzja IN ('zapis','przywrócono') ORDER BY data,trener,id","trener<>? AND ${aktualny} ORDER BY data,trener,id",C],
   ["../terminy.mjs","trener<>? AND ${aktualny} AND decyzja IN ('zapis','przywrócono') ORDER BY data,trener,id","trener<>? AND decyzja IN ('zapis','przywrócono') ORDER BY data,trener,id",C],
@@ -570,7 +601,7 @@ const lista=[
 // - słowo 'osobny' przy porównaniu decyzji w bramka-fit (wpis z inną decyzją nigdy nie trafia do dziennika),
 // - rola przy planowaniu tygodnia i w kalendarzu trenera (powielają odmowę platformy i zakresu planu),
 // - drugi zamek przy rozstrzyganiu kolizji FIT i przy zapisie GPX (bramka One pyta o tę samą decyzję operatora i sama daje tę odmowę).
-const testy=[R,F,K,L,B,O,C,T,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs',S,W,Q,U,Z,Y,D,P,I,J,E,H,$,M,'ra3-tydzien.test.mjs','rc3-dziennik.test.mjs','rc3-tydzien.test.mjs','plan-importu.test.mjs','convergence-rc2.test.mjs',G,V,X,N]
+const testy=[R,F,K,L,B,O,C,T,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs',S,W,Q,U,Z,Y,D,P,I,J,E,H,$,M,'ra3-tydzien.test.mjs','rc3-dziennik.test.mjs','rc3-tydzien.test.mjs','plan-importu.test.mjs','convergence-rc2.test.mjs',G,V,X,N,PZ]
 // Opcjonalne numery, np. 101-120 albo 180,184,252.
 const zakresy=/^\d+(-\d+)?(,\d+(-\d+)?)*$/.test(process.argv[2]??'')?process.argv[2].split(',').map(z=>z.split('-').map(Number)):[[1,Infinity]]
 const wybrane=lista.map((m,i)=>[i+1,m]).filter(([nr])=>zakresy.some(([od,po=od])=>nr>=od&&nr<=po))

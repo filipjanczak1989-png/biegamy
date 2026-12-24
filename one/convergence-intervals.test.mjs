@@ -10,47 +10,12 @@ import {ADRESY,LIMITY,UJAWNIENIE,opisAktywnosci,podpisUrzadzenia,sprawdzUstawien
 import {rozbieznosci} from './convergence/dane-osobowe.mjs'
 import {DOPUSZCZENIE,okrazenia,plik,zatwierdzenie,zlecenie} from './convergence/fit-probny.mjs'
 import {klub} from './klub.mjs'
+import {swiat} from './convergence/swiat-zegarka.mjs'
 
 // Zegarek przez intervals.icu we wspólnym dzienniku. Prawdziwy serwer One, Genesis i Heritage, próbny intervals.icu
 // na tym komputerze, zmyślone treningi. Produkcyjna integracja i prawdziwy intervals.icu nie biorą udziału.
 const D=86400000,H=3600000
 const rano=(dni,godz=7)=>{const d=new Date(Date.now()-dni*D);d.setUTCHours(godz,0,0,0);return d.getTime()}
-async function swiat(t,opcje={}){
-  const icu=intervalsProbny(),czas={skok:0}
-  await icu.start()
-  t.after(()=>icu.zamknij())
-  const ustawienia={klient:icu.klient,sekret:icu.sekret,sekretWebhooka:'sekret-powiadomien',powrot:'http://127.0.0.1:1/zegarek',klucz:randomBytes(32),adresy:icu.adresy(),...opcje}
-  const zegarek={ustawienia,zegar:()=>Date.now()+czas.skok}
-  const s=srodowisko(t,{docelowy:true,zegarek})
-  const x={icu,czas,s,ustawienia,zegarek,zetony:{},g:await s.start()}
-  for(const id of ['aga','tom','ola','ewa'])x.zetony[id]=await s.zarejestruj(id,id[0].toUpperCase()+id.slice(1))
-  await s.toz(x.zetony.aga,{typ:'zaloz',id:'studio',nazwa:'Studio',rodzaj:'studio',klucz:'o'})
-  x.dolacz=async(org,zarzadca,konto,rola)=>{
-    await s.cmd(x.zetony[zarzadca],org,'wlasciciel',{typ:'zapros',konto,rola,klucz:'z'+org+konto+rola})
-    await s.toz(x.zetony[konto],{typ:'odpowiedz',org,rola,tak:true,klucz:'o'+org+konto+rola})
-  }
-  await x.dolacz('studio','aga','tom','trener')
-  for(const id of ['ola','ewa'])await x.dolacz('studio','aga',id,'zawodnik')
-  x.wejdz=async(id,rola='zawodnik',org='studio')=>(await s.toz(x.zetony[id],{typ:'wejdz',org,rola})).sesja
-  x.zeg=(sesja,q)=>s.ok('zegarek',q,sesja)
-  x.kod=async(sesja,q)=>(await s.post('zegarek',q,sesja)).s
-  x.znak=async sesja=>new URL((await x.zeg(sesja,{typ:'polacz',ujawnienie:UJAWNIENIE.wersja})).adres).searchParams.get('state')
-  x.polacz=async(sesja,atleta)=>{
-    const stan=await x.znak(sesja)
-    assert.deepEqual(await x.zeg(sesja,{typ:'powrot',kod:icu.wydaj(atleta),stan}),{polaczone:true})
-    await s.zegarek().gotowe()
-  }
-  x.pobierz=async sesja=>{await x.zeg(sesja,{typ:'synchronizuj'});await s.zegarek().gotowe();return x.zeg(sesja,{typ:'stan'})}
-  x.dziennik=async sesja=>s.ok('porownaj',{},sesja)
-  x.restart=async()=>{await s.stop();x.g=await s.start();for(const id of Object.keys(x.zetony))if(!x.g.usuniete(id))x.zetony[id]=await s.zetonDla('sub-'+id)}
-  x.baza=fn=>{const db=new DatabaseSync(s.pliki.klub,{readOnly:true});try{return fn(db)}finally{db.close()}}
-  x.zgoda=async()=>{
-    await s.cmd(x.zetony.aga,'studio','wlasciciel',{typ:'polacz',zawodnik:'ola',trener:'tom',klucz:'rel'})
-    await s.cmd(x.zetony.ola,'studio','zawodnik',{typ:'udziel',odbiorca:'tom',zakresy:['plan','treningi'],klucz:'zg'})
-  }
-  return x
-}
-
 test('łączenie: informacja o danych, znak jednorazowy, tylko własna sesja i jedno konto intervals.icu na osobę',async t=>{
   const x=await swiat(t),{s,icu}=x,ola=await x.wejdz('ola'),ewa=await x.wejdz('ewa')
   const przed=await x.zeg(ola,{typ:'stan'})

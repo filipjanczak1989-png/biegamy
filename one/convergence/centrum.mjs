@@ -210,10 +210,10 @@ function pobierz(nazwa,tresc,typ){
 }
 // Zgoda w intervals.icu otwiera się w nowej karcie, bo sesja tej osoby żyje tylko w pamięci tej strony. Karta powrotu
 // oddaje kod kanałem widocznym wyłącznie dla tego samego adresu. Gdy kanał nie działa, kod można wkleić.
-async function polaczZegarek(ujawnienie){
+async function polaczZegarek(pytanie,udane='Połączono zegarek. Pobieramy treningi.',nieudane='Nie połączono zegarka.'){
   const karta=window.open('about:blank','_blank')
   let adres
-  try{adres=(await one('zegarek',{typ:'polacz',ujawnienie})).adres}catch(e){karta?.close();throw e}
+  try{adres=(await one('zegarek',pytanie)).adres}catch(e){karta?.close();throw e}
   const znak=new URL(adres).searchParams.get('state')
   widok.replaceChildren()
   const s=el(widok,'section'),kanal=new BroadcastChannel('biegamy-zegarek')
@@ -237,9 +237,28 @@ async function polaczZegarek(ujawnienie){
     b.addEventListener('click',()=>gotowe({odmowa:true}))
   })
   kanal.close()
-  if(odmowa||!kod)return 'Nie połączono zegarka.'
+  if(odmowa||!kod)return nieudane
   await one('zegarek',{typ:'powrot',kod,stan})
-  return 'Połączono zegarek. Pobieramy treningi.'
+  return udane
+}
+// Biegi z planu w kalendarzu intervals.icu. Osobna zgoda, bo tu dane wychodzą z One, a przy łączeniu zegarka tylko przychodzą.
+function planNaZegarek(s,plan){
+  el(s,'h3','Plan na zegarek')
+  if(plan.blad)el(s,'p',plan.blad)
+  if(!plan.wlaczony){
+    el(s,'p','Biegi z planu mogą same trafiać na zegarek. Zanim się zgodzisz:')
+    const lista=el(s,'ul')
+    for(const t of plan.ujawnienie.punkty)el(lista,'li',t)
+    const q={typ:'planWlacz',ujawnienie:plan.ujawnienie.wersja},gotowe='Włączono. Biegi z planu trafią na zegarek przy najbliższej synchronizacji.'
+    przycisk(s,'Zgadzam się, wysyłaj plan na zegarek',async()=>plan.prawo?(await one('zegarek',q),gotowe):polaczZegarek(q,gotowe,'Plan nie trafia na zegarek. Połączenie zegarka zostało bez zmian.'))
+    return
+  }
+  el(s,'p',plan.ile?'Wysłane biegi: '+plan.ile+', ostatni '+plan.do+'. Zegarek pobierze je przy synchronizacji.':'W planie na najbliższe 14 dni nie ma biegów do wysłania.')
+  if(plan.ostatnio)el(s,'p','Ostatnia zmiana '+kiedy(plan.ostatnio)+'.','cichy')
+  przycisk(s,'Przestań wysyłać plan',async()=>{
+    const w=await one('zegarek',{typ:'planWylacz'})
+    return 'Wyłączono. '+(w.uwaga??'Przyszłe treningi zniknęły z kalendarza intervals.icu.')
+  },'drugi')
 }
 const zakresyModeracji={zdjecia:'Tylko zdjęcia',wszystko:'Zdjęcia i zgłoszenia'}
 const nazwyZdarzen={'konto.utworzone':'utworzono profil','konto.zmienione':'zmieniono nazwę','konto.zawieszone':'zawieszono konto','konto.przywrocone':'przywrócono konto','konto.powiazane':'powiązano z logowaniem','dokument.przyjety':'przyjęto regulamin',
@@ -417,6 +436,9 @@ const sekcje={
     dokumenty(s,'Cały tekst: ',[['/zdrowie','zgody na dane o zdrowiu',' i '],['/prywatnosc','polityka prywatności','.']]).className='cichy'
     // Kto nie chce się na nic zgadzać, nie musi przewijać przez trzy pytania.
     if(z.kategorie.every(k=>k.stan==='brak'&&!k.saDane))przycisk(s,'Pomiń, dalej bez zgód',async()=>{aktywna='Konto'},'drugi')
+    // Zapisywanie dla siebie i pokazanie trenerowi to dwie decyzje. Druga stoi od razu pod pierwszą, bo bez niej trener nie zobaczy słów zawodnika.
+    // Żywienia tu nie ma, dopóki treść zgody nie zapowiada, że trener je zobaczy.
+    const {trenerzy}=kontekst?.rola==='zawodnik'&&ja.regulamin!==false?await gen({typ:'zgody'}).catch(()=>({trenerzy:[]})):{trenerzy:[]}
     for(const k of z.kategorie){
       const r=el(widok,'section'),jest=['udzielona','do-potwierdzenia'].includes(k.stan),nazwa=nazwyZakresow[k.kategoria]
       el(r,'h2',k.nazwa)
@@ -431,6 +453,13 @@ const sekcje={
         catch(e){throw e.kod===409?Object.assign(Error('Nie zapisano zgody: jej tekst właśnie się zmienił albo trwa jeszcze usuwanie poprzednich danych. Odśwież stronę i spróbuj ponownie.'),{kod:409}):e}
         return 'Zapisano zgodę: '+nazwa+'.'
       })
+      if(k.stan==='udzielona'&&k.kategoria!=='zywienie')for(const t of trenerzy){
+        el(r,'p',t.zakresy[k.kategoria]?'Trener '+t.nazwa+' widzi te dane. Zmienisz to w zakładce Zgody.':'Trener '+t.nazwa+' tych danych nie widzi. To osobna decyzja.')
+        if(!t.zakresy[k.kategoria])przycisk(r,'Pokaż też trenerowi: '+nazwa,async()=>{
+          await gen({typ:'udziel',odbiorca:t.konto,zakresy:[k.kategoria],klucz:klucz()})
+          return 'Udzielono zgody. Trener widzi: '+nazwa+'.'
+        },'drugi')
+      }
       if(!jest&&!k.saDane)continue
       // Usuwania nie da się cofnąć, więc jedno kliknięcie to za mało.
       const pewne=el(r,'details'),bez=jest?'Cofnij zgodę: '+nazwa:'Nie zgadzam się: '+nazwa
@@ -686,7 +715,7 @@ const sekcje={
       el(s,'p','Garmin, Coros, Polar, Suunto i inne zegarki łączą się przez intervals.icu. Zanim się zgodzisz:')
       const lista=el(s,'ul')
       for(const t of z.ujawnienie.punkty)el(lista,'li',t)
-      przycisk(s,'Zgadzam się i łączę zegarek',()=>polaczZegarek(z.ujawnienie.wersja))
+      przycisk(s,'Zgadzam się i łączę zegarek',()=>polaczZegarek({typ:'polacz',ujawnienie:z.ujawnienie.wersja}))
       return
     }
     if(!pol.tu){
@@ -702,6 +731,7 @@ const sekcje={
       przycisk(a,'Pobierz teraz',async()=>{await one('zegarek',{typ:'synchronizuj'});return 'Pobieramy treningi.'})
       przycisk(a,'Pobierz całą historię',async()=>{await one('zegarek',{typ:'historia'});return 'Pobieramy treningi z ośmiu lat.'},'drugi')
       if(z.trwa)setTimeout(()=>{if(aktywna==='Zegarek'&&widok.getAttribute('aria-busy')==='false')void rysuj().catch(()=>{})},1500)
+      planNaZegarek(s,z.plan)
     }
     if(z.czekaja.length)el(s,'h3','Czekają na Twoją decyzję')
     for(const w of z.czekaja){
@@ -723,7 +753,7 @@ const sekcje={
       const lista=el(s,'ul')
       for(const w of z.ostatnie)el(lista,'li',opis(w)+(w.stan==='inna'?' · poza dziennikiem biegów':''))
     }
-    el(s,'p','Rozłączenie kończy pobieranie i odwołuje dostęp w intervals.icu. Treningi, które już masz, zostają.','cichy')
+    el(s,'p','Rozłączenie kończy pobieranie i odwołuje dostęp w intervals.icu. Treningi, które już masz, zostają.'+(z.plan.wlaczony?' Wysłany plan zniknie z zegarka.':''),'cichy')
     przycisk(s,'Rozłącz zegarek',async()=>{
       const w=await one('zegarek',{typ:'odlacz'})
       return w.odwolane?'Rozłączono zegarek.':'Rozłączono. Odwołanie w intervals.icu ponowimy automatycznie.'

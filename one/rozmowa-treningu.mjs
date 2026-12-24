@@ -23,11 +23,22 @@ export function rozmowaTreningu(db,{jednostka},aktywnosci,plan){
     UNIQUE(org,konto,dostawca,wpis,wersja)
   ) STRICT`)
   const wersje=db.prepare('SELECT wersja,feel,comment,dla,czas FROM odczucia_treningu WHERE org=? AND konto=? AND dostawca=? AND wpis=? ORDER BY wersja DESC')
+  const wszystkieWersje=db.prepare('SELECT dostawca,wpis,wersja,feel,comment,dla,czas FROM odczucia_treningu WHERE org=? AND konto=? ORDER BY wersja DESC')
+  const wszystkieOdpowiedzi=db.prepare('SELECT dostawca,wpis,nr,wersja,trener,tekst,czas,odczyt FROM odpowiedzi_treningu WHERE org=? AND konto=? ORDER BY nr')
   const dopisz=db.prepare('INSERT INTO odczucia_treningu VALUES(?,?,?,?,?,?,?,?,?)')
   const odpowiedzi=db.prepare('SELECT nr,wersja,trener,tekst,czas,odczyt FROM odpowiedzi_treningu WHERE org=? AND konto=? AND dostawca=? AND wpis=? ORDER BY nr')
   const odpowiedz=db.prepare('INSERT INTO odpowiedzi_treningu(org,konto,dostawca,wpis,wersja,trener,tekst,czas) VALUES(?,?,?,?,?,?,?,?)')
   const nieprzeczytane=db.prepare('SELECT dostawca,wpis FROM odpowiedzi_treningu WHERE org=? AND konto=? AND odczyt IS NULL')
   const przeczytaj=db.prepare('UPDATE odpowiedzi_treningu SET odczyt=? WHERE org=? AND konto=? AND dostawca=? AND wpis=? AND nr<=? AND odczyt IS NULL')
+  const poWpisie=l=>{
+    const m=new Map()
+    for(const {dostawca,wpis,...x} of l){
+      const k=dostawca+'/'+wpis
+      if(m.has(k))m.get(k).push(x)
+      else m.set(k,[x])
+    }
+    return m
+  }
   function transakcja(fn){
     db.exec('BEGIN IMMEDIATE')
     try{
@@ -54,6 +65,8 @@ export function rozmowaTreningu(db,{jednostka},aktywnosci,plan){
     const z={k,trener,konto,wpisy:[...biegi,...inne.filter(w=>w.aktywna)],inne,dziennik,odbiorca,relacja:p.rozmowa(s,konto),
       ukryte:trener&&zakresy.odczucia===false}
     // Rodzaj biegu: najpierw słowo zawodnika, potem plik, na końcu jednostka planu, którą ten bieg wykonał. Inaczej zostaje nieoznaczony.
+    z.slowa=poWpisie(wszystkieWersje.all(k.org,konto))
+    z.odpowiedzi=poWpisie(wszystkieOdpowiedzi.all(k.org,konto))
     const zPlanem=plan().projekcja(p,s,z),wynik=plan().licz(zPlanem.wejscie)
     for(const w of biegi)if(!w.rodzaj&&wynik.rodzaje.has(w.dostawca+'/'+w.id))Object.assign(w,{rodzaj:wynik.rodzaje.get(w.dostawca+'/'+w.id),skad:'plan'})
     return {...z,plan:{...zPlanem,wynik}}
@@ -66,21 +79,21 @@ export function rozmowaTreningu(db,{jednostka},aktywnosci,plan){
   }
   const znacznik=(kl,n)=>createHash('sha256').update(JSON.stringify([...kl,n.wersja,n.czas,n.dla])).digest('hex')
   function rozmowa(z,w){
-    const kl=klucz(z,w),lista=wersje.all(...kl),n=lista[0],widoczna=!!z.odbiorca&&n?.dla===z.odbiorca
+    const kl=klucz(z,w),wpis=w.dostawca+'/'+w.id,lista=z.slowa.get(wpis)??[],odp=z.odpowiedzi.get(wpis)??[],n=lista[0],widoczna=!!z.odbiorca&&n?.dla===z.odbiorca
     if(z.trener){
       if(!widoczna||z.ukryte)return {ocena:null,odpowiedzi:[]}
-      const moje=odpowiedzi.all(...kl).filter(x=>x.trener===z.k.konto&&lista.some(v=>v.wersja===x.wersja&&v.dla===z.odbiorca))
+      const moje=odp.filter(x=>x.trener===z.k.konto&&lista.some(v=>v.wersja===x.wersja&&v.dla===z.odbiorca))
       return {ocena:{feel:n.feel||null,comment:n.comment,czas:n.czas},...(moje.some(x=>x.wersja===n.wersja)?{}:{znacznik:znacznik(kl,n)}),
         odpowiedzi:moje.map(x=>({tekst:x.tekst,czas:x.czas,aktualna:x.wersja===n.wersja}))}
     }
     return {ocena:n?{feel:n.feel||null,comment:n.comment,wersja:n.wersja,dlaTrenera:widoczna}:null,
       historia:lista.slice(1).filter((v,i)=>v.feel!==lista[i].feel||v.comment!==lista[i].comment).map(({feel,comment,czas})=>({feel:feel||null,comment,czas})),
-      odpowiedzi:odpowiedzi.all(...kl).map(x=>({nr:x.nr,tekst:x.tekst,czas:x.czas,nowa:!x.odczyt,aktualna:widoczna&&x.wersja===n?.wersja}))}
+      odpowiedzi:odp.map(x=>({nr:x.nr,tekst:x.tekst,czas:x.czas,nowa:!x.odczyt,aktualna:widoczna&&x.wersja===n?.wersja}))}
   }
   function opis(z,w){
     const b=przyOdcinkach(z,w)
     return {dostawca:w.dostawca,id:w.id,dzien:w.dzien,utc:w.start==='dzien'?null:w.utc,metry:w.metry,czas:w.czas,ruch:w.ruch,nazwa:w.nazwa??'',
-      grupa:w.grupa,rodzaj:w.rodzaj,...(w.skad?{skad:w.skad}:{}),rewizja:w.rewizja,...(w.zegarek?{zegarek:true}:{}),
+      grupa:w.grupa,rodzaj:w.rodzaj,...(w.skad?{skad:w.skad}:{}),rewizja:w.rewizja,...(w.zegarek?.startsWith('stara/')?{dawny:true}:w.zegarek?{zegarek:true}:{}),
       ...(b?{odcinki:b}:{mozna:!!z.odbiorca,...rozmowa(z,w)})}
   }
   const znajdz=(z,q)=>{
@@ -98,8 +111,11 @@ export function rozmowaTreningu(db,{jednostka},aktywnosci,plan){
     wymagaj(klucze(reszta)||klucze(reszta,'od')&&Number.isSafeInteger(reszta.od)&&reszta.od>=0)
     const od=reszta.od??0,wszystkie=[...z.wpisy].sort((a,b)=>b.utc-a.utc||(a.id<b.id?1:-1))
     const wynik={wpisy:wszystkie.slice(od,od+STRONA).map(w=>opis(z,w)),od,ile:wszystkie.length,...(od+STRONA<wszystkie.length?{dalej:od+STRONA}:{}),...(od?{}:{tydzien:aktywnosci.tydzien(z.wpisy)})}
-    if(z.trener)wynik.czekaja=czekaja(z)
-    else{
+    if(z.trener){
+      wynik.czekaja=czekaja(z)
+      // Własne uprawnienie trenera, nie dane zawodnika: bez zakresu „odczucia” ekran ma powiedzieć, czego brakuje, zamiast milczeć.
+      wynik.odczucia=!z.ukryte
+    }else{
       const n=nowe(z)
       wynik.nowe=n.length
       wynik.noweDni=[...new Set(n.map(w=>w.dzien))]

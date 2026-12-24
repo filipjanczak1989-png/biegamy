@@ -41,6 +41,11 @@ jobs:
         with:
           node-version: '24.12.0'
 
+      # Serwer dekoduje zdjęcia przez python3 i Pillow (one/heritage/jpeg.py). Bez Pillow każde zdjęcie dostaje 415
+      # i próby padają z powodu środowiska, nie kodu: tak skończył się pierwszy przebieg tego workflow.
+      - name: Pillow do dekodowania zdjęć
+        run: python3 -m pip install --quiet 'pillow>=10' && python3 -I -c "import PIL; print('Pillow', PIL.__version__)"
+
       - name: Samokontrola bramki
         run: node --test --test-name-pattern="samokontrola" one/izolacja-polecen.test.mjs
 

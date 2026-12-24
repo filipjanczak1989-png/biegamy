@@ -22,7 +22,11 @@ Gałąź `codex/biegamy-rc3-zlozenie`: **jedno wspólne złożenie One**. **RC3 
 | Operation One, etap 1: pełny dziennik, własny plan zawodnika, wykonanie wszystkich treningów | claude/sweet-hamilton-fh9lie | `d0ca79d0` | w całym RC3 |
 | Operation One, etap 2: Coach Pro | claude/sweet-hamilton-fh9lie | `da12efda` | w całym RC3 |
 | Operation One, etapy 3 i 4: Forma i analiza, dziennik żywieniowy | claude/sweet-hamilton-fh9lie | `052fe703` | w całym RC3 |
-| Niezależny odbiór prywatności, etap 1: próby i raport, bez zmian w produkcie | codex/one-privacy-security | `4408c517` | w całym RC3 |
+| Operation One, etap 5: plan bez trenera, kopia tygodnia, cele startowe | claude/sweet-hamilton-fh9lie | `6da44a52`, zbudowany już na wspólnym `35a00f30` | w całym RC3 |
+| Operation One, etapy 6 i 7: rozmowy, ustawienia powiadomień, zawody i statystyki | claude/sweet-hamilton-fh9lie | `1451e249` | w całym RC3 |
+| Operation One, etap 8: 303 produkty, 34 przepisy, jadłospis i lista zakupów | claude/sweet-hamilton-fh9lie | `7c20967c` | w całym RC3 |
+| Niezależny odbiór prywatności, fazy II i III: zakres odczuć jako warunek dla trenera, akcja odporna na usunięcie konta także w kopiach, zgoda na regenerację i na AI w Genesis (zamknięte bez zatwierdzonego tekstu), brama AI na atrapach | codex/one-privacy-security | `861c4d58` | w całym RC3 |
+| Dawny plan, rower, siła, zapisy i cele przy przejściu, plan na zegarek | to złożenie | commity po `35a00f30` | w całym RC3 |
 
 Co świadomie zostaje poza złożeniem:
 
@@ -77,6 +81,17 @@ Na styku wyszło siedem rzeczy, których żadna dostawa sama nie widziała. Wszy
 | start trenera pokazywał jako puste dni, które zawodnik zaplanował sam | trener dokładał trening tam, gdzie zawodnik już coś miał |
 | polecenia trenera z etapu 2 omijały spis, z którego korzystają próby prywatności | nowe polecenie mogło oddać dane o zdrowiu, a testy byłyby zielone |
 
+Na stykach etapów 5–8, prywatności i przejścia wyszło sześć kolejnych. Też są poprawione i mają próby:
+
+| Co było źle | Skutek dla ludzi |
+|---|---|
+| formularz oceny mówił „Trener widzi ten wpis” także wtedy, gdy zawodnik nie dał mu zgody na odczucia | zawodnik czekałby na odpowiedź na słowa, których trener nigdy nie zobaczył |
+| trener bez tej zgody widział puste miejsce, a nie powód | trener uznałby, że zawodnik nic nie napisał |
+| zawodnik mógł dać tę zgodę tylko w innej zakładce niż zgodę na zapisywanie | zapis bez pokazania trenerowi, wbrew zamiarowi |
+| trening wysłany na zegarek przy zerwanym połączeniu i potem odwołany zostawał w kalendarzu zegarka | bieg na zegarku, którego nie ma w planie |
+| rozłączenie zegarka w trakcie wysyłki zostawiało trening, o którym One już nie wiedziało | jak wyżej, bez możliwości usunięcia z One |
+| zapis i cel na te same zawody ze starej aplikacji były w historii, a lista startów One o nich nie wiedziała | dwa miejsca, dwie prawdy o jednym starcie |
+
 Sprawdzone maszynowo linia po linii, dla `1d0ff4d3`: **żadna linia usunięta przez którykolwiek zespół nie wróciła.** Linie, które zespół dodał, a których w RC3 nie ma w tej samej postaci, mają następcę: późniejszą wersję tej samej linii albo nowe miejsce w kodzie.
 
 ## Uprawnienia
@@ -96,6 +111,21 @@ Listy tego, co wolno poszczególnym rolom w One, są takie same jak w RC2. Żadn
 | `zlecBieg` z całym tygodniem i opisem | tylko obecny trener tego zawodnika | relacja i zgoda na plan |
 | `historiaBiegow` z kalendarzem | tylko obecny trener tego zawodnika | relacja i zgoda na plan. Pokazuje sam plan, bez wykonanych biegów |
 | pytania o powtórzone treningi w `dawne` | tylko zawodnik, tylko swoje | najpierw jego decyzja o trenerze |
+| `treningi`, `ocenaTreningu`, `odpowiedzTreningu` | zawodnik swoje, obecny trener czyta i odpowiada | relacja, zgoda na treningi, a dla ocen i notatek także zakres `odczucia` |
+| `zapiszAktywnosc`, `przyjmijZZegarka`, `wycofajAktywnosc`, `rodzajBiegu`, `wykonanieTreningu` | tylko zawodnik, tylko swój dziennik | |
+| `wlasnyTrening`, `przesunTrening`, `decyzjaWlasna`, `podgladPlanu`, `zapiszPlan`, `kopiujTydzien`, `cofnijPlan`, `mojePlany` | tylko zawodnik, tylko swój plan | trening trenera można tylko przesunąć, do 31 dni, i trener to widzi |
+| szkice, szablony, wdrożenia, grupy, notatki i bloki (`warsztat`, `wdrozPlan`, `panelTrenera`, `zapiszNotatke` i pozostałe) | tylko trener | plan trafia wyłącznie do osób, które dały mu zgodę na plan. Notatkę widzi jej autor |
+| `analiza`, `raportOkresu`, `zapiszRekord` | zawodnik swoje, trener czyta | okres obecnej zgody. Rekord wpisuje tylko zawodnik |
+| `regeneracja`, `zapiszRegeneracje` | tylko zawodnik | w Becie zamknięte do czasu osobnej zgody |
+| `zywienie`, `wpisPosilku`, `usunPosilek` | zawodnik swoje, trener czyta | trener tylko z zakresem `zywienie`. W Becie zamknięte, dopóki nie zapowie tego treść zgody |
+| `planPosilkow`, `zapiszWJadlospisie`, `kopiujJadlospis`, `usunZJadlospisu`, `listaZakupow`, `odhaczZakup`, `zapiszZakupy` | tylko zawodnik, tylko swoje | zapis za zgodą na żywienie. Trener nie widzi ich także z zakresem `zywienie` |
+| `rozmowy`, `rozmowa`, `napisz`, `odczytRozmowy`, `wycofajWiadomosc`, `zglosWiadomosc` | dwaj zawodnicy | obecna znajomość, bez blokady, oba profile widoczne |
+| `wyslijZdjecie`, `zdjecieRozmowy`, `usunZdjecieRozmowy` | strony rozmowy | prawo do rozmowy przy każdym odczycie |
+| `zgloszoneWiadomosci`, `zdjecieZgloszone`, `rozstrzygnijZgloszenie` | moderator pełny | jedna zgłoszona wiadomość bez nazw, nigdy we własnej sprawie |
+| `ustawieniaPowiadomien` | zawodnik i trener, tylko swoje | `telefon`, `dodajTelefon` i `usunTelefon` są nieaktywne |
+| `kalendarzZawodow`, `zapiszZawody` | zapis: trenerzy organizacji. Odczyt: zawodnicy i trenerzy | zapisanych podopiecznych widzi tylko ich trener ze zgodą na plan |
+| `zapiszSie`, `zapiszWynik`, `przyjmijTermin`, `zapiszStart`, `usunStart`, `mojeStarty`, `statystykiStartow`, `porownajStarty` | zawodnik swoje, trener czyta | okres obecnej zgody na plan |
+| `planWlacz`, `planWylacz` w `zegarek` | tylko zawodnik, tylko swój zegarek | osobna zgoda i osobne prawo do kalendarza w intervals.icu |
 
 Dowód: siedem ról i dziewięć poleceń w `rc3-wspolne.test.mjs`. Dopuszczenie organizacji nie daje nikomu cudzego dziennika.
 
@@ -103,12 +133,14 @@ Dowód: siedem ról i dziewięć poleceń w `rc3-wspolne.test.mjs`. Dopuszczenie
 
 | Co | RC2 | RC3 | Podniesienie |
 |---|---|---|---|
-| Baza Genesis | 6 | 8: przyjęte regulaminy, zgody na dane o zdrowiu i ich cofnięcia | sama się dodaje, dziennik bez zmian, nikt nie dostaje zgody |
+| Baza Genesis | 6 | 8: przyjęte regulaminy, zgody na dane o zdrowiu i ich cofnięcia. Rodzaje zgód: także regeneracja i siedem celów AI, w wydaniu zamknięte | sama się dodaje, dziennik bez zmian, nikt nie dostaje zgody. Przejście ze starej aplikacji liczy na zamrożonej liście sześciu zakresów (`ZAKRESY_MIGRACJI`) |
 | `klub.zdarzenia` | 8 kolumn | dochodzą `tresc` i `watek` | sama się dodaje |
 | Mapa danych osobowych | 3 | 5 | konta usunięte wcześniej są czyszczone jeszcze raz według nowej mapy |
 | `hv_media` | zdjęcia wpisów | także awatary | bez zmiany budowy |
 | `klub.dawne_pytania` | nie było | pytania o powtórzone treningi i odpowiedzi | nowa tabela, jest w mapie danych, w kopii danych i w usuwaniu konta |
 | `klub.odcinki_biegu` | same odcinki | także opis trenera i minuty | dawne wiersze czytane bez zmian. Wydanie sprzed RA3-tydzien nie otworzy planu z opisem. Żadne nie zostało nigdzie wdrożone |
+| Tabele w `klub` | 19 | 48: dziennik innych aktywności, oceny i odpowiedzi, warsztat trenera, własne plany, żywienie, rozmowy, zawody i starty, plan na zegarek, historia ze starej aplikacji | nowe tabele, powstają puste. Każda jest w mapie danych, a tabela spoza mapy zatrzymuje testy |
+| Tabele w `heritage` | 26 | 29: suma zamkniętej akcji i anonimowy wkład osób, które usunęły konto | powstają puste, bez danych osób. Licznik nie jest jeszcze podłączony |
 
 - Bazy zapisane przez RC2 i trzy starsze wersje otwiera bieżący kod, a dziennik, plany, zgody, wizyty, karnety, odznaki i rozmowy są bez zmian (`proba-aktualizacji.mjs`).
 - Zero Ghosts obowiązuje w całym RC3. Usunięte konto znika z pięciu baz, z kopii, także zrobionych przed aktualizacją, trafia do rejestru usunięć i nie wraca z kopii, z powrotu do starego wydania ani z następnego przejścia.
@@ -198,20 +230,25 @@ Stara aplikacja działa w czasie Bety obok, więc żaden brak nikomu niczego nie
 
 | Czego nie ma w RC3 | Beta bez tego? | Kto |
 |---|---|---|
-| Opis i treningi bez biegu w planach, które trener zadał jeszcze w starej aplikacji. Do kalendarza One wchodzi z nich dzień, rodzaj i dystans, reszta jest w historii | tak, trener zadaje następny tydzień już w One | Klaudiusz |
-| Powiadomienia na telefon. Jest tylko skrzynka w aplikacji | tak, jeśli testerzy o tym wiedzą | lokalna Astra i Klaudiusz, po decyzji |
-| Zapis wygenerowanego planu w kalendarzu | tak, jest plik JSON | lokalna Astra |
-| Forma i obciążenie, raporty tygodniowe trenera | tak | lokalna Astra |
-| Rozmowa z Czesławem | tak. One nie wysyła danych do modeli sztucznej inteligencji | decyzja Filipa |
-| Biblioteka przepisów ze zdjęciami | tak | lokalna Astra |
-| Dawne tętno, samopoczucie, notatki po treningach z odpowiedziami trenera i posiłki. To dane o zdrowiu, zostają w BiegaMy.run | tak. Przed zamknięciem starej aplikacji trzeba je przenieść za zgodą albo oddać w pliku | decyzja Filipa, potem Klaudiusz |
-| Zapisy na zawody. Są tylko do odczytu | tak | Astra Cloud |
-| Nowe rekordy życiowe. Dawne są w historii | tak | Astra Cloud |
-| Prywatne wiadomości między zawodnikami. Dawne są w historii | tak | Astra Cloud |
+| Powiadomienia na telefon i praca bez internetu. Jest skrzynka w aplikacji, a wysyłka jest gotowa i nieaktywna | tak, jeśli testerzy o tym wiedzą | decyzja Filipa (M-9) |
+| Zapis biegu z pliku GPX i FIT. Mechanizm jest, zamek zamknięty | tak, biegi przychodzą z zegarka albo z ręki | decyzja Filipa (B6) |
+| Sen, HRV i tętno spoczynkowe. Gotowe, zamknięte do czasu zatwierdzonego tekstu zgody | tak | prawnik, potem Filip (M-5) |
+| Zgłaszanie bólu i sygnał dla trenera | tak, tester czyta o tym przed wejściem | M-5 |
+| Tętno i trasa z zegarka, waga i tętno maksymalne w profilu | tak | M-5, M-6 |
+| Poranny brief trenera i wysyłka raportu. Raport tygodnia i miesiąca jest na ekranie | tak | M-7 |
+| Trener nie widzi posiłków zawodnika. Podgląd gotowy, zamyka go treść zgody | tak | prawnik, potem Filip (M-11) |
+| Produkty z markami i kodami kreskowymi, dawna biblioteka przepisów ze zdjęciami | tak | M-11 |
+| Miasto Dobra na żywo, zapisy do akcji, drużyny i firmy. Jest migawka i odnośnik do żywego licznika starej aplikacji | tak | Astra Cloud (M-12) |
+| Filmy i GIF-y w rozmowach | tak | M-12 |
+| Rozmowa z Czesławem, analizy i głos. One nie wysyła danych do modeli sztucznej inteligencji, a brama AI odmawia wszystkim | tak | decyzja Filipa (M-13) |
+| Dawne tętno, samopoczucie, notatki po treningach z odpowiedziami trenera i posiłki. To dane o zdrowiu, zostają w BiegaMy.run | tak. Przed zamknięciem starej aplikacji trzeba je przenieść za zgodą albo oddać w pliku | decyzja Filipa (M-13) |
+| Porównywarka zawodników, odczyt treningu ze zrzutu ekranu, posiłek ze zdjęcia, radio, gra, społeczność dla trenera | tak | decyzja Filipa: przenieść czy pożegnać |
+
+Osobno, bo to nie braki, tylko rzeczy bez próby na prawdziwym sprzęcie: logowanie istniejącym kontem (B3), import z prawdziwego zegarka i plan na prawdziwy zegarek (B11).
 
 ## Czego brakuje do nominacji
 
-1. Niezależny odbiór tego SHA przez Astrę Cloud (`ODBIOR-RC3.md`, a dla K1–K3 i H1 `ODBIOR-KILOMETRY.md`). Nowe w tym złożeniu: rozmowa pod treningiem, dziennik innych aktywności, jeden plan, wybór biegu, Signature i World 2.0.
+1. Niezależny odbiór tego SHA przez Astrę Cloud (`ODBIOR-RC3.md`, a dla K1–K3 i H1 `ODBIOR-KILOMETRY.md`). Najnowsze części to punkty 15–23 karty: Operation One od etapu 4, dawny plan i starty, plan na zegarek, rozmowy, zakres odczuć, zgody zamknięte bez tekstu i wkład do akcji.
 2. Przebieg na Windows przez lokalną Astrę.
 3. Zatwierdzenie treści trzech zgód na dane o zdrowiu i decyzja Filipa o pozostałych brakach z tabeli wyżej.
 4. Przyjęcie zmian w cudzych plikach, listy w `ODBIOR-RC3.md`, `ODBIOR-KILOMETRY.md` i `ODBIOR-ZGODY.md`.

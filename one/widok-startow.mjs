@@ -2,8 +2,8 @@ import {klucz,czas,km,dzienPl,ile} from './widok-planu.mjs'
 import {DYSTANSE,nazwaDystansu,zCzasu,poleCzasu,dzienRok,przygotowanie,naglowekPrzygotowan} from './widok-samodzielny.mjs'
 
 // Wybór dystansu startu. Zwraca metry albo null, gdy pole jest niepełne.
-export function wyborDystansu(r,metry,{el,lista}){
-  const znany=DYSTANSE.some(d=>d[0]===String(metry)),w=lista(r,'Dystans startu',DYSTANSE.map(d=>[d[0],d[1]]),metry?znany?String(metry):'':'10000')
+export function wyborDystansu(r,metry,{el,lista},domyslny='10000'){
+  const znany=DYSTANSE.some(d=>d[0]===String(metry)),w=lista(r,'Dystans startu',DYSTANSE.map(d=>[d[0],d[1]]),metry?znany?String(metry):'':domyslny)
   const inny=Object.assign(el(el(r,'label','Dystans w km'),'input'),{type:'number',min:.1,max:1000,step:.001,value:metry&&!znany?metry/1000:''})
   const ustaw=()=>{inny.parentElement.hidden=w.value!==''}
   w.onchange=ustaw
@@ -216,6 +216,19 @@ export async function widokStartow(cel,{root,el,przycisk,lista,api},generator){
     })
     u.setAttribute('aria-label','Usuń start · '+w.nazwa)
   }
+  // Zapis albo cel z BiegaMy.run bez dystansu. Pola nie podpowiadamy, bo z nazwy nie wiadomo, ile to kilometrów.
+  function uzupelnij(c){
+    const d=el(miejsce,'details','','reczny')
+    d.dataset.dawnyCel=c.nazwa
+    el(d,'summary','Uzupełnij dystans · '+c.nazwa+' · '+dzienRok(c.dzien)).style.overflowWrap='anywhere'
+    el(d,'p',(c.stan==='zapisany'?'To Twój zapis':'To Twój cel')+' z BiegaMy.run. Nie było przy nim dystansu, a bez niego start nie ma przygotowań ani porównań.','sub')
+    const dystans=wyborDystansu(el(d,'div','','wiersz'),null,{el,lista},'')
+    przycisk(d,'Dodaj do moich startów',()=>{
+      const metry=dystans()
+      if(!metry)return 'Podaj dystans.'
+      return c.zawody?zmien('zapiszSie',{id:c.id,zawody:c.zawody,metry,cel:null},'Dodano start.'):zmien('zapiszStart',{id:c.id,wersja:0,nazwa:c.nazwa,dzien:c.dzien,metry,cel:null},'Dodano start.')
+    },'glowny')
+  }
   async function pokaz(){
     const x=await api('mojeStarty',cel?{cel}:{})
     if(!miejsce.isConnected)return
@@ -225,6 +238,7 @@ export async function widokStartow(cel,{root,el,przycisk,lista,api},generator){
     const przed=x.starty.filter(w=>w.dzien>=x.dzis),po=x.starty.filter(w=>w.dzien<x.dzis).reverse()
     for(const w of przed)karta(miejsce,w,x)
     if(!przed.length)el(miejsce,'p','Nie ma zaplanowanych startów.')
+    for(const c of x.dawneCele??[])uzupelnij(c)
     if(!cel){const d=el(miejsce,'details','','reczny');el(d,'summary','Dodaj start');edytor(d,null)}
     if(po.length){
       const d=el(miejsce,'details')

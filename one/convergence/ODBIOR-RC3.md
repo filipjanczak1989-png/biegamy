@@ -1,6 +1,6 @@
 # Niezależny odbiór RC3
 
-Dla Astry Cloud. Odbiór dotyczy jednego commita, którego numer podaje Filip. Poprawki po BLOCK dla `1d0ff4d3` i tydzień trenera mają osobną kartę: `ODBIOR-KILOMETRY.md`. Zgody na dane o zdrowiu też: `ODBIOR-ZGODY.md`. Prywatność obejrzał już drugi agent, a jego dwa otwarte ustalenia opisuje `ODBIOR-PRYWATNOSC.md`. Każda zmiana kodu wymaga nowego odbioru. **Autor złożenia nie przyjmuje własnego kodu**, więc moje wyniki traktuj jako twierdzenia do sprawdzenia, a nie dowody.
+Dla Astry Cloud. Odbiór dotyczy jednego commita, którego numer podaje Filip. Poprawki po BLOCK dla `1d0ff4d3` i tydzień trenera mają osobną kartę: `ODBIOR-KILOMETRY.md`. Zgody na dane o zdrowiu też: `ODBIOR-ZGODY.md`. Prywatność obejrzał już drugi agent (`ODBIOR-PRYWATNOSC.md`), a ustalenia F1 i F2 są zamknięte i mają próby 6 i 7 w `privacy-odbior.test.mjs`. Każda zmiana kodu wymaga nowego odbioru. **Autor złożenia nie przyjmuje własnego kodu**, więc moje wyniki traktuj jako twierdzenia do sprawdzenia, a nie dowody.
 
 Bez produkcji, prawdziwych osób i kluczy. Kodu RC3 nie poprawiaj. Usterkę opisz próbą, którą da się powtórzyć: kroki, oczekiwanie, wynik, SHA.
 
@@ -36,13 +36,22 @@ Od najbardziej ryzykownych:
 12. **Jedno wykonanie planu** (`wykonanie.mjs`, `plan-zawodnika.mjs`: `realizacja`). Czy da się doprowadzić do tego, że Historia, raport okresu i „Plan i wykonanie” mówią o jednym treningu co innego: zawodnikowi, trenerowi, po zmianie zgody i po wycofaniu biegu.
 13. **Warsztat trenera** (`warsztat.mjs`, `zespol-trenera.mjs`). Plan dla wielu osób naraz, cofnięcie, zastąpienie, dwa urządzenia trenera, zawodnik, który w tym czasie coś zrobił albo cofnął zgodę. Kto poza autorem zobaczy notatkę, także w kopii danych i w błędach serwera.
 14. **Forma i sygnały** (`forma.mjs`, `analiza.mjs`, `METODOLOGIA-FORMY.md`). Policz CTL, ATL i TSB własnym programem na tym samym dzienniku. Czy z liczb albo sygnałów trener odczyta ocenę, której mu nie pokazano. Czy brak danych gdzieś udaje zero.
-15. **Dziennik żywieniowy** (`dziennik-jedzenia.mjs`, `mikro.mjs`). Wpis za dawny dzień, zmiana z dwóch urządzeń, usunięcie, cofnięcie zgody i kopia danych. Czy trener może dostać cokolwiek, zanim zapowie to treść zgody.
+15. **Dziennik żywieniowy i jadłospis** (`dziennik-jedzenia.mjs`, `mikro.mjs`, `jadlospis.mjs`). Wpis za dawny dzień, zmiana z dwóch urządzeń, usunięcie, cofnięcie zgody i kopia danych. Czy trener może dostać cokolwiek, zanim zapowie to treść zgody.
+16. **Plan bez trenera** (`samodzielny.mjs`). Generator, kopia tygodnia i cofnięcie całości, gdy w tym czasie coś zmienił trener, drugie urządzenie albo import. Czy trener widzi start zapisany przed jego zgodą.
+17. **Dawny plan i dawne treningi inne niż bieg** (`migracja/plan-dawny.mjs`, `terminy.mjs`: `zDawnych`, `dziennik-aktywnosci.mjs`: `zDawnych`). Dwa wczytania, między nimi zmiana w obu aplikacjach, zamiana dni, skasowany trening, zmiana trenera. Czy słowa trenera mogą zginąć, a rozliczenie i tak być zielone.
+18. **Plan na zegarek** (`plan-zegarka.mjs`, `intervals.mjs`). Zerwane połączenie w każdym miejscu wysyłki, odwołanie, przełożenie i rozłączenie w tej samej chwili, dwie organizacje, drugi trener. Czy w kalendarzu osoby może zostać trening, o którym One nie wie, i czy ruszamy cokolwiek, czego nie wysłaliśmy.
+19. **Rozmowy i zdjęcia** (`rozmowy.mjs`). Dostęp po zerwanej znajomości, blokadzie i zmianie profilu, zdjęcie po numerze, metadane, zgłoszenie i decyzja moderatora we własnej sprawie, limity.
+20. **Starty** (`zawody.mjs`, `samodzielny.mjs`, `migracja/wczytaj.mjs`). Zapis z dwóch miejsc, zmiana terminu i odwołanie, wypisanie w starej aplikacji między dwoma wczytaniami. Czy ktoś dostanie dwa starty na te same zawody albo straci swój.
+21. **Zakres odczuć.** Konta sprzed fazy II mają zgodę na plan i treningi. Czy na każdym ekranie i w każdym poleceniu trener przestał widzieć oceny i notatki, a zawodnik wie, dlaczego i gdzie to zmienić.
+22. **Dane bez zatwierdzonego tekstu** (`convergence/zdrowie.mjs`: `dostepna`, `convergence/zgody-ai.mjs`, `brama-ai.mjs`, `genesis/zdarzenia.mjs`: `ZAKRESY_MIGRACJI`). Regeneracja i AI mają zgody w Genesis, ale w wydaniu są zamknięte. Czy jakąkolwiek drogą da się taką zgodę udzielić, zapisać takie dane, pokazać je trenerowi albo zawołać model. Czy przejście ze starej aplikacji dalej liczy te same skróty.
+23. **Wkład do akcji po usunięciu konta** (`heritage/akcje.mjs`, hak `przedUsunieciem` w `convergence/dane-osobowe.mjs` i `hosting/kopie.mjs`). Usunięcie, ponowienie, przerwanie w połowie, odtworzenie dalekiej kopii. Czy suma może się zmienić albo wskazać osobę. Licznik nie jest jeszcze podłączony do serwera (M-12).
 
 ## 3. Moje zmiany w cudzych plikach, do przyjęcia albo odrzucenia
 
 | Plik | Zmiana | Czyj |
 |---|---|---|
-| `one/heritage/wspolny.mjs` | przy trwającej akcji odnośnik do żywego licznika, a liczba podpisana dniem przejścia | Astra Cloud |
+| `one/heritage/wspolny.mjs` | przy trwającej akcji odnośnik do żywego licznika, a liczba podpisana dniem przejścia. W Becie dawne zawody pokazują tylko to, co minęło | Astra Cloud |
+| `one/widok-treningow.mjs`, `one/rozmowa-treningu.mjs`, `one/convergence/tozsamosc.mjs` | bez zakresu odczuć ekran nie mówi już „Trener widzi ten wpis”, a trener dowiaduje się, że nie ma tej zgody. Zawodnik może ją dać od razu pod zgodą na zapisywanie (`centrum.mjs`) | Feature Parity II, prywatność |
 | `one/plan-importu.mjs` | bieg ze starej aplikacji zalicza zadany trening tak samo jak bieg z zegarka | lokalna Astra |
 | `one/widok.mjs`, `one/widok-fit.mjs` | lista „Moje wpisy FIT i GPX” pokazuje też biegi GPX bez planu, prosto z dziennika (RA3-WIN-01) | lokalna Astra |
 | `one/styl.css` | kolor odnośników w treści | lokalna Astra |
@@ -53,6 +62,9 @@ Od najbardziej ryzykownych:
 | `one/wykonanie.mjs`, `one/plan-zawodnika.mjs`, `one/okres.mjs`, `one/widok.mjs` | Historia i raport okresu biorą wynik z projekcji „Plan i wykonanie”. Automat nie poprawia wyboru zawodnika w bramce importów | Operation One, etap 1 |
 | `one/warsztat.mjs`, `one/widok-trenera.mjs` | cofnięcie i zastąpienie całego planu omija treningi już zrobione | Operation One, etap 2 |
 | `one/panel.mjs` | start trenera pokazuje też treningi dopisane przez zawodnika | lokalna Astra, Operation One |
+| `one/terminy.mjs`, `one/dziennik-aktywnosci.mjs`, `one/widok-treningow.mjs` | wejście dla dawnego planu i dawnych treningów innych niż bieg. Zasady dnia, wersji i zgody te same, co przy zwykłym zapisie | lokalna Astra, Operation One |
+| `one/samodzielny.mjs`, `one/widok-startow.mjs` | dawny cel bez dystansu na ekranie Starty (`dawneCele`, „Uzupełnij dystans”) | Operation One, etapy 5 i 7 |
+| `one/convergence/proba-aktualizacji.mjs` | po aktualizacji słowa zawodnika dla trenera czekają na zgodę na odczucia. Próba to nazywa i sprawdza, że po zgodzie wracają | prywatność, faza II |
 | `one/dziennik.mjs`, `one/bramka-fit.mjs`, `one/heritage/one.mjs` | przypisanie do planu nie jest poprawką pomiaru i nie wchodzi do społeczności (`PROBA-WYBOR-BIEGU.md`) | lokalna Astra, Astra Cloud |
 
 ## 4. Co jest warunkiem PASS

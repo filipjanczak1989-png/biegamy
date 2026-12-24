@@ -28,6 +28,7 @@ export const WYMAGANIA=[
   ['age',()=>program('age',['--version']),'szyfrowanie kopii (hosting-kopie)'],
   ['Postgres 15, 16 lub 17',()=>({ok:!!POSTGRES,opis:POSTGRES??'brak initdb w /usr/lib/postgresql/*/bin'}),'testy migracja-* i rc3-*; bez niego są pomijane'],
   ['BM_CHROMIUM',()=>!chromium||!existsSync(chromium)?{ok:false,opis:chromium?'brak pliku '+chromium:'zmienna nieustawiona'}:program(chromium,['--version']),'wszystkie próby Chromium'],
+  ['python3 z Pillow',()=>program('python3',['-I','-c','import PIL;print("Pillow",PIL.__version__)']),'każde zdjęcie: serwer dekoduje JPEG przez heritage/jpeg.py. Bez Pillow każde wysłanie zdjęcia kończy się kodem 415'],
   ['python3 z playwright',()=>program('python3',['-c','import playwright.sync_api,sys;print("python",sys.version.split()[0])']),'próby Chromium pisane w Pythonie'],
 ]
 export function sprawdz(wymagania=WYMAGANIA){

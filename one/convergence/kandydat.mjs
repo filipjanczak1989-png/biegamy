@@ -28,8 +28,8 @@ export const ZRODLA=[
   {nazwa:'mutacje z asercją',galaz:'codex/rc3-mutacje-asercje',sha:'d791b6ed21666f46db0c49557b0f99f237c0de70'},
   {nazwa:'Feature Parity II',galaz:'claude/sweet-hamilton-fh9lie',sha:'6ca7f9805eda1a5e238d604f8c25d68ee8dcefea'},
   {nazwa:'Signature i World 2.0',galaz:'codex/world-2',sha:'c00d8326e68544cc50f4811eabca2ad1615c21a9'},
-  {nazwa:'Operation One, etapy 1–4',galaz:'claude/sweet-hamilton-fh9lie',sha:'052fe703478fb2aacb92cef415c42c27442734c2'},
-  {nazwa:'odbiór prywatności, etap 1',galaz:'codex/one-privacy-security',sha:'4408c517ead5ca37bf8e23046738f2df5580a40d'},
+  {nazwa:'Operation One, etapy 1–8',galaz:'claude/sweet-hamilton-fh9lie',sha:'7c20967ccf0a7ffeee66c641aae90caf99435757'},
+  {nazwa:'odbiór prywatności, faza III',galaz:'codex/one-privacy-security',sha:'861c4d580ccb840eed88964ccce06da7b56367c8'},
   {nazwa:'Heritage Cloud Lab',galaz:'codex/biegamy-cloud-lab',sha:'67dc08d47f9e9cc82e27887a980fef994ebcbff2',obcy:true}
 ]
 
@@ -107,7 +107,7 @@ const wszystkie=zawiera(/^Wykryto wszystkie \d+/m)
 // Zestaw Heritage nie wypisuje podsumowania, więc liczymy jego wiersze.
 const heritage=log=>{const n=(log.match(/^wykryta /gm)??[]).length;return {ok:n>=25&&!/^sprawdź /m.test(log),wynik:'wykryte '+n}}
 // Najdłuższy zestaw idzie w częściach, żeby przerwanie nie kasowało całej pracy. Dowód sprawdza, że części pokrywają całość.
-const CZESCI=[[1,100],[101,200],[201,300],[301,9999]]
+const CZESCI=[[1,100],[101,200],[201,300],[301,400],[401,500],[501,9999]]
 const czesc=([od,po])=>log=>{
   const m=log.match(/^Wykryto wszystkie (\d+) z wybranych \(całość: (\d+)\)$/m),n=Number(m?.[1]),calosc=Number(m?.[2])
   return {ok:n>0&&n===Math.min(calosc,po)-od+1&&(po<9999?calosc>po:true),wynik:m?m[0]:'brak dowodu'}

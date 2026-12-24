@@ -30,9 +30,13 @@ export async function wyciszSkrzynke(heritage,uchwyt,{zostaw=['Zaproszenie do zn
   await heritage(uchwyt,{typ:'sport'})
   for(const z of await heritage(uchwyt,{typ:'skrzynka'}))if(z.nowa&&!zostaw.includes(z.typ)&&(!tylko||tylko.includes(z.typ)))await heritage(uchwyt,{typ:'przeczytano',nr:z.nr})
 }
+// Przyszłe zawody, którym stara aplikacja nie podała dystansu. Uzupełnia je osoba na ekranie Starty.
+export const celeBezDystansu=db=>(org,konto,dzis)=>db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='dawne'").get()?
+  [...new Map(db.prepare("SELECT json_extract(dane,'$.start') s FROM dawne WHERE org=? AND konto=? AND rodzaj IN ('zapis','cel') AND stan='historia' AND dzien>=? AND json_extract(dane,'$.start') IS NOT NULL AND json_extract(dane,'$.start.metry') IS NULL ORDER BY dzien,rodzaj,id")
+    .all(org,konto,dzis).map(w=>JSON.parse(w.s)).map(s=>[s.id,s])).values()]:[]
 export const SPORTOWE=Object.freeze(['Zdobyta odznaka','Osiągnięty cel','Ukończone wyzwanie'])
 
-export const dawne=({db,importy,p,poZapisie=()=>{},poImporcie=async()=>{},zegar=Date.now})=>{
+export const dawne=({db,importy,aktywnosci,terminy,starty:lista,p,poZapisie=()=>{},poImporcie=async()=>{},zegar=Date.now})=>{
   tabeleDawne(db)
   const sql={
     osoba:db.prepare('SELECT stan,czas FROM dawne_osoby WHERE org=? AND konto=?'),
@@ -40,19 +44,67 @@ export const dawne=({db,importy,p,poZapisie=()=>{},poImporcie=async()=>{},zegar=
     liczby:db.prepare('SELECT rodzaj,count(*) n FROM dawne WHERE org=? AND konto=? GROUP BY rodzaj'),
     czekaja:db.prepare("SELECT id,json_extract(dane,'$.bieg') bieg FROM dawne WHERE org=? AND konto=? AND rodzaj='trening' AND stan='czeka' ORDER BY json_extract(dane,'$.bieg.dostawca') DESC,json_extract(dane,'$.bieg.utc'),id LIMIT ?"),
     wDzienniku:db.prepare("UPDATE dawne SET stan='dziennik' WHERE org=? AND konto=? AND rodzaj='trening' AND id=?"),
+    inne:db.prepare("SELECT id,json_extract(dane,'$.aktywnosc') a FROM dawne WHERE org=? AND konto=? AND rodzaj='trening' AND stan='aktywnosc-czeka' ORDER BY dzien,id LIMIT ?"),
+    inna:db.prepare("UPDATE dawne SET stan=?,dane=json_remove(dane,'$.aktywnosc.dawna') WHERE org=? AND konto=? AND rodzaj='trening' AND id=?"),
+    plany:db.prepare("SELECT id,json_extract(dane,'$.kalendarz') k FROM dawne WHERE org=? AND konto=? AND rodzaj='plan' AND stan='plan-czeka' ORDER BY dzien,id"),
+    plan:db.prepare("UPDATE dawne SET stan=?,dane=json_remove(dane,'$.kalendarz.id','$.kalendarz.dawna') WHERE org=? AND konto=? AND rodzaj='plan' AND id=?"),
+    planZostaje:db.prepare("UPDATE dawne SET stan=?,dane=json_set(dane,'$.kalendarz',json(?),'$.powod',?) WHERE org=? AND konto=? AND rodzaj='plan' AND id=?"),
     strona:db.prepare(`SELECT id,dzien,stan,dane FROM dawne WHERE org=? AND konto=? AND rodzaj=?
       ORDER BY dzien DESC,coalesce(json_extract(dane,'$.kiedy'),json_extract(dane,'$.utc'),0) DESC,id LIMIT ? OFFSET ?`),
-    moje:db.prepare('SELECT id,dzien,dane FROM dawne WHERE org=? AND konto=? AND rodzaj=? ORDER BY dzien,id'),
+    starty:db.prepare("SELECT rodzaj,id,stan,json_extract(dane,'$.start') s FROM dawne WHERE org=? AND konto=? AND rodzaj IN ('zapis','cel') AND stan IN ('start','start-czeka') ORDER BY rodzaj DESC,id"),
+    start:db.prepare('UPDATE dawne SET stan=? WHERE org=? AND konto=? AND rodzaj=? AND id=?'),
+    moje:db.prepare("SELECT id,dzien,dane FROM dawne WHERE org=? AND konto=? AND rodzaj=? AND stan<>'skasowany' ORDER BY dzien,id"),
     wydarzenie:db.prepare('SELECT id,dzien,dane FROM dawne_wydarzenia WHERE org=? AND rodzaj=? AND id=?'),
     nadchodzace:db.prepare('SELECT id,dzien,dane FROM dawne_wydarzenia WHERE org=? AND rodzaj=? AND dzien>=? ORDER BY dzien,id LIMIT ?'),
     wydarzenia:db.prepare('SELECT id,dzien,dane FROM dawne_wydarzenia WHERE org=? AND rodzaj=? ORDER BY dzien DESC,id')
   }
   const czytaj=w=>({...w,dane:JSON.parse(w.dane)})
+  // Własny plan ze starej aplikacji wchodzi do własnego planu w One. Trener widzi go na tej samej zgodzie, co każdą inną własną jednostkę.
+  function doPlanu({org,konto}){
+    const lista=sql.plany.all(org,konto).map(w=>({trening:w.id,...JSON.parse(w.k)}))
+    if(lista.length)p.wTle(konto,org,s=>{
+      db.exec('BEGIN IMMEDIATE')
+      try{
+        const wynik=terminy.zDawnych.wpisz([org,konto,konto],lista.map(({trening,id,dawna,czas,...jednostka})=>({id,dawna,czas,jednostka})),{odbiorca:terminy.odbiorcaPlanu(p,s,konto)})
+        wynik.forEach(({id,powod},i)=>{
+          const {trening,dawna}=lista[i],stan=id===null?'historia':'wlasny/'+id
+          if(!powod||powod==='bez-zmian')sql.plan.run(stan,org,konto,trening)
+          else sql.planZostaje.run(stan,JSON.stringify(dawna??null),powod,org,konto,trening)
+        })
+        db.exec('COMMIT')
+      }catch(e){db.exec('ROLLBACK');throw e}
+    })
+  }
+  // Zapis i cel na przyszłe zawody wchodzą do listy startów One. Trener widzi je na tej samej zgodzie, co każdy inny start. Zapis dodany po celu
+  // zmienia nietknięty jeszcze start, a kto zapisał się w One sam, temu drugiego nie dokładamy.
+  function doStartow({org,konto}){
+    const wszystkie=sql.starty.all(org,konto).map(w=>({rodzaj:w.rodzaj,rekord:w.id,jest:w.stan==='start',...JSON.parse(w.s)})),nasze=new Set(wszystkie.filter(w=>w.jest).map(w=>w.id))
+    if(wszystkie.some(w=>!w.jest))p.wTle(konto,org,s=>lista.transakcja(()=>{
+      const odbiorca=terminy.odbiorcaPlanu(p,s,konto)
+      for(const {rodzaj,rekord,jest,id,zawody,nazwa,dzien,metry,stan} of wszystkie)if(!jest){
+        const moje=lista.wiersze(org,konto),byl=moje.find(w=>w.id===id||w.zawody===zawody)
+        if(!byl&&moje.length>=lista.LIMIT)continue
+        if(!byl){
+          lista.zapisz({org,konto,id,wersja:1,zawody,nazwa,dzien,metry,cel:null,stan,wynik:null,odbiorca})
+          nasze.add(id)
+        }else if(nasze.has(byl.id)&&byl.wersja===1&&byl.stan==='plan'&&stan==='zapisany')lista.zapisz({...byl,stan})
+        sql.start.run(nasze.has(id)?'start':'historia',org,konto,rodzaj,rekord)
+      }
+    }))
+  }
   // Biegi wchodzą do dziennika przez tę samą bramkę co zegarek, partiami, żeby nie zatrzymać innych osób. Zapis w dzienniku i zmiana stanu
   // w historii to jedna transakcja, więc przerwane wczytywanie dokończy następna próba. Podobnych nie łączymy: każdy wchodzi osobno, tak jak
   // był w starej aplikacji, a o powtórzenia pytamy osobę. kto: czyja to decyzja, narzędzia przejścia czy zawodnika.
   async function doDziennika({org,konto},kto='przejscie'){
-    const wynik={zapisane:0,osobne:0,byly:0}
+    const wynik={zapisane:0,osobne:0,byly:0,aktywnosci:0,podobneAktywnosci:0}
+    doPlanu({org,konto})
+    doStartow({org,konto})
+    // Rower, siła i reszta. Nie liczą się do kilometrów biegowych, odznak ani akcji, więc wchodzą obok bramki biegów.
+    for(let l;(l=sql.inne.all(org,konto,PARTIA)).length;await new Promise(setImmediate))p.wTle(konto,org,s=>{
+      const r=aktywnosci.zDawnych(p,s,l.map(w=>({trening:w.id,...JSON.parse(w.a)})),(id,stan)=>sql.inna.run(stan,org,konto,id))
+      wynik.aktywnosci+=r.zapisane+r.poprawione
+      wynik.podobneAktywnosci+=r.podobne
+    })
     for(;;){
       const wiersze=sql.czekaja.all(org,konto,PARTIA).map(w=>({trening:w.id,...JSON.parse(w.bieg)}))
       if(!wiersze.length)return wynik
@@ -99,7 +151,7 @@ export const dawne=({db,importy,p,poZapisie=()=>{},poImporcie=async()=>{},zegar=
       const od=q.od??0
       wymagaj(Object.hasOwn(RODZAJE_DAWNYCH,q.rodzaj)&&Number.isSafeInteger(od)&&od>=0&&od<=1000000,400)
       const lista=sql.strona.all(k.org,k.konto,q.rodzaj,STRONA+1,od).map(czytaj)
-      return {lista:lista.slice(0,STRONA).map(({id,dzien,stan,dane:{bieg,...dane}})=>({id,dzien,wDzienniku:stan==='dziennik',...dane})),dalej:lista.length>STRONA?od+STRONA:null}
+      return {lista:lista.slice(0,STRONA).map(({id,dzien,stan,dane:{bieg,aktywnosc,kalendarz,start,...dane}})=>({id,dzien,wDzienniku:['dziennik','aktywnosc'].includes(stan),...dane})),dalej:lista.length>STRONA?od+STRONA:null}
     }
     if(['pytania','powtorzenia'].includes(q.typ)){
       // Najpierw decyzja o trenerze, bo z nią biegi wchodzą do dziennika.

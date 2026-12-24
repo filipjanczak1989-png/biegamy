@@ -16,6 +16,7 @@ Powód jest w historii tej gałęzi. W fazie III zgłosiłem 4 porażki testów 
 | age | dowolna | pakiet systemu |
 | Postgres | 15, 16 albo 17 w `/usr/lib/postgresql/<wersja>/bin` | pakiet systemu. Bez niego testy `migracja-*` i `rc3-*` są pomijane |
 | Chrome albo Chromium | zmienna `BM_CHROMIUM` wskazuje plik | pakiet systemu albo Chrome for Testing |
+| Python 3 z `Pillow` | 10 lub nowszy | `pip install pillow`. Serwer dekoduje nim każde zdjęcie (`heritage/jpeg.py`). Bez niego wysłanie zdjęcia kończy się kodem 415 |
 | Python 3 z `playwright` | 1.4x lub nowszy | `pip install playwright` (bez `playwright install`, przeglądarkę wskazuje `BM_CHROMIUM`) |
 
 Caddy 2.10.2 dla Linuksa x86-64, z kontrolą sumy:
@@ -42,6 +43,10 @@ Pojedyncza próba: `node one/convergence/proby.mjs dziennik`. Wariant bez nazwy 
 - Próba Chromium z kodem innym niż 0 jest porażką, dopóki ktoś nie wskaże przyczyny w jej wyjściu. „Na kodzie bazowym też pada” jest dowodem tylko wtedy, gdy kod bazowy w tym samym środowisku przechodzi inne próby tego rodzaju.
 - Porażka, której przyczyną jest brak programu, nie jest ani zaliczeniem, ani błędem kodu. Uzupełnia się środowisko i powtarza całość.
 
+## Lekcja z pierwszego przebiegu CI
+
+Pierwszy przebieg workflow `one-izolacja` na GitHubie skończył się 6 porażkami: wszystkie na wysłaniu zdjęcia, kod 415. Runner nie miał Pillow. W moim kontenerze Pillow był, więc lokalnie wszystko przechodziło, a `INSTALACJA.md` o nim nie wspomina. Stąd wymaganie w tabeli, w skrypcie kontrolnym i krok instalacji w workflow.
+
 ## Środowisko, w którym zamknięto finalizację
 
-Node 24.12.0, rsync 3.4.1, caddy 2.10.2, age 1.3.2, Postgres 16.16, Google Chrome for Testing 159.0.8154.112, Python 3.13 z playwright 1.63.0, Linux x86-64, 2 rdzenie. To samo, co opisuje Klaudiusz III w `PARYTET.md` i `INSTALACJA.md` (Node 24.12.0, `instaluj.mjs`, rsync, caddy, strefa Europe/Warsaw). Różnica była po mojej stronie: brak `instaluj.mjs` i `caddy`.
+Node 24.12.0, rsync 3.4.1, caddy 2.10.2, age 1.3.2, Postgres 16.16, Google Chrome for Testing 159.0.8154.112, Python 3.13 z Pillow 13.0.0 i playwright 1.63.0, Linux x86-64, 2 rdzenie. To samo, co opisuje Klaudiusz III w `PARYTET.md` i `INSTALACJA.md` (Node 24.12.0, `instaluj.mjs`, rsync, caddy, strefa Europe/Warsaw). Różnica była po mojej stronie: brak `instaluj.mjs` i `caddy`.

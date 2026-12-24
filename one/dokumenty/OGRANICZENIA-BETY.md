@@ -8,9 +8,10 @@ BiegaMy One nie zastępuje jeszcze BiegaMy.run. Stara aplikacja działa obok i n
 - **Praca bez internetu.** Bez połączenia One się nie otworzy i niczego nie zapisze.
 - **Sen, tętno spoczynkowe i zmienność rytmu serca.** One ich jeszcze nie zapisuje. Włączymy to, gdy będzie gotowa osobna zgoda.
 - **Zgłaszanie bólu.** One nie ostrzega trenera o bólu. Gdy coś boli, powiedz o tym trenerowi.
-- **Plan na zegarek.** One nie wysyła treningów do zegarka.
+- **Plan na zegarek.** Na zegarek mogą trafiać biegi z planu, przez intervals.icu i po Twojej osobnej zgodzie. Siły, roweru i odpoczynku nie wysyłamy. Prawdziwy zegarek jeszcze tego nie sprawdził, więc przed startem w zawodach nie polegaj tylko na nim.
 - **Biegi z plików GPX i FIT.** Przycisk zapisu do dziennika pojawia się tylko tam, gdzie zapis jest włączony. Plik FIT możesz porównać z planem.
 - **Czasy z dawnych zawodów.** Dawne rekordy widać w „Forma i analiza”, ale do przewidywanych czasów trzeba je tam wpisać jeszcze raz.
+- **Akcje charytatywne.** Kilometry liczy BiegaMy.run, także z zegarka, który tam połączysz. Spacer wpisany ręką w One do licznika nie trafi, więc wpisz go w starej aplikacji.
 - **Zapisy u organizatora i wyniki oficjalne.** Zapis w „Starty” to Twoja deklaracja w One. Na bieg zgłoś się u organizatora. Wynik wpisujesz samodzielnie i One go nie potwierdza.
 - **Filmy, GIF-y i rozmowy grupowe.** W rozmowie wyślesz tekst i zdjęcie. Dawne rozmowy zostają w historii.
 - **Dieta u trenera.** Trener nie widzi Twoich posiłków, także gdy zaznaczysz dla niego żywienie w zgodach.
@@ -24,7 +25,7 @@ Czesław Next i World to pokazy na przykładowych danych. Nie znają Twoich tren
 
 ## O czym pamiętać w dzienniku
 
-- Pod każdym treningiem możesz zapisać samopoczucie i notatkę. To dane o zdrowiu, więc zapiszemy je dopiero po Twojej zgodzie. Trener widzi je tylko wtedy, gdy to zaznaczysz.
+- Pod każdym treningiem możesz zapisać samopoczucie i notatkę. To dane o zdrowiu, więc zapiszemy je dopiero po Twojej zgodzie. Trener widzi je tylko wtedy, gdy zaznaczysz to przy wpisie i dasz mu zgodę na odczucia, w zakładce Zgody w Moim koncie.
 - Do kilometrów biegowych liczą się wyłącznie biegi.
 - Rodzaj biegu bierze się z Twojego oznaczenia, a gdy go nie ma, z pliku lub z treningu w planie, który tym biegiem wykonałeś lub wykonałaś. Bez tego bieg jest nieoznaczony: liczy się do kilometrów, ale nie do odznak za rodzaj treningu.
 - Odznaki są za bieganie. Rower, siła i pozostałe treningi ich nie dają. Przyznanej odznaki One nie zabiera, gdy zmienisz rodzaj biegu.

@@ -20,7 +20,7 @@ export const nazwaOk=(t,max)=>typeof t==='string'&&t.trim()===t&&t.length>0&&t.l
 
 export const tempoOk=(metry,czas)=>czas/metry*1000>=120&&czas/metry*1000<=1800
 
-export function samodzielny(db,{terminy,plan,szkice,prognozy,zmianaZawodow=()=>null}){
+export function samodzielny(db,{terminy,plan,szkice,prognozy,zmianaZawodow=()=>null,dawneCele=()=>[]}){
   const T=terminy.warsztat
   db.exec(`CREATE TABLE IF NOT EXISTS plany_wlasne(
     org TEXT NOT NULL,konto TEXT NOT NULL,nr INTEGER NOT NULL,klucz TEXT NOT NULL,podpis TEXT NOT NULL,nazwa TEXT NOT NULL,
@@ -134,7 +134,9 @@ export function samodzielny(db,{terminy,plan,szkice,prognozy,zmianaZawodow=()=>n
     const z=plan.strona(p,s,cel),t=dzis(),l=widoczne(p,s,z)
     const czeka=l.filter(w=>w.dzien>=t&&['plan','zapisany'].includes(w.stan))
     return {dzis:t,starty:l.map(({org,konto,odbiorca:_,zapisano,...w})=>{const zmiana=zmianaZawodow({org,...w});return zmiana?{...w,zmiana}:w}),przygotowania:czeka.slice(0,3).map(w=>przygotowanie(z,w,t)),prognozy:prognozy(p,s,z),
-      ...(z.trener?{podopieczny:p.nazwaPodopiecznego(s,z.konto)}:{})}
+      ...(z.trener?{podopieczny:p.nazwaPodopiecznego(s,z.konto)}:
+        // Cel z BiegaMy.run bez dystansu czeka, aż osoba go uzupełni. Znika, gdy taki start już jest.
+        {dawneCele:dawneCele(z.k.org,z.konto,t).filter(c=>!l.some(w=>w.id===c.id||c.zawody&&w.zawody===c.zawody||w.dzien===c.dzien&&w.nazwa.toLowerCase()===c.nazwa.toLowerCase()))})}
   }
   // Tydzień po tygodniu do startu: ile zaplanowano i ile jest w dzienniku. Tygodnia, który dopiero nadejdzie, nie opisujemy zerem.
   function przygotowanie(z,w,t){

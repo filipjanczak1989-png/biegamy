@@ -18,7 +18,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   const dalej=()=>otworz(przed)
   root.replaceChildren()
   const pasek=el(root,'div','','wiersz')
-  przycisk(pasek,cel||['Zespół','Warsztat planów','Rozmowy','Zawody'].includes(typ)?'Wróć do planowania':'Wróć do tygodnia',pokaz)
+  przycisk(pasek,cel||['Poranny przegląd','Zespół','Warsztat planów','Rozmowy','Zawody'].includes(typ)?'Wróć do planowania':'Wróć do tygodnia',pokaz)
   if(typ!=='Odznaki')przycisk(pasek,'Odśwież widok',dalej)
   root.dataset.ekran=typ
   el(root,'h1',typ)
@@ -39,8 +39,9 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     return typ==='Rozmowy'?m.widokRozmowTrenera(n,idz):m.widokPowiadomien(n,t=>idz(t,null),dalej)
   }
   if(typ==='Dziennik treningów')return (await import('./widok-treningow.mjs')).widokTreningow(cel,{root,el,przycisk,lista,api})
-  if(['Zespół','Warsztat planów','Notatki i bloki'].includes(typ)){
+  if(['Poranny przegląd','Zespół','Warsztat planów','Notatki i bloki'].includes(typ)){
     const m=await import('./widok-trenera.mjs'),n={root,el,przycisk,lista,api}
+    if(typ==='Poranny przegląd')return m.widokPrzegladu(n,(t,kto)=>widok(t,kto,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal}),{wiadomosci:beta})
     return typ==='Zespół'?m.widokZespolu(n,(t,kto)=>widok(t,kto,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal})):typ==='Warsztat planów'?m.widokWarsztatu(n):m.widokNotatek(cel,n)
   }
   if(['Dziennik żywieniowy','Dieta zawodnika'].includes(typ)){

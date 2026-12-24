@@ -4,6 +4,7 @@ from pathlib import Path
 from subprocess import Popen, PIPE
 from playwright.sync_api import sync_playwright, expect
 import json, os
+from datetime import date, timedelta
 
 zrzuty = os.environ.get('BM_ZRZUTY')
 obce, bledy = [], []
@@ -160,6 +161,31 @@ with Popen(['node', '--no-warnings', 'one/migracja/serwer-probny.mjs'], cwd=Path
             def ekran(nazwa):
                 ala.get_by_role('button', name=nazwa, exact=True).click(timeout=10000)
                 expect(ala.locator('[inert]')).to_have_count(0)
+            # Plan zadany jeszcze w BiegaMy.run: słowa trenera, tempo, siła i odpoczynek, dzień po dniu.
+            ekran('Plan i wykonanie')
+            za = lambda n: (date.today() + timedelta(days=n))
+            tydzien = za(0) - timedelta(days=za(0).weekday())
+            def dzien(n):
+                global tydzien
+                while za(n) > tydzien + timedelta(days=6):
+                    ala.get_by_role('button', name='Następny tydzień', exact=True).click()
+                    tydzien += timedelta(days=7)
+                d = ala.locator('[data-dzien="%s"]' % za(n).isoformat())
+                expect(d).to_be_visible(timeout=10000)
+                return d
+            for n, slowa in ((1, ('Bieg ciągły', '2 km rozgrzewki, 5 km w 4:50', 'Tempo: 4:50', 'Tętno: 160-168')), (3, ('Interwały', '6 x 1 km, przerwa 2 min', '6 × (1 km mocno')),
+                             (4, ('Dzień wolny',)), (5, ('Trening siłowy', '40 min', 'Przysiady <b>i deska</b>')), (6, ('Długi bieg', '18 km'))):
+                d = dzien(n)
+                for s in slowa:
+                    expect(d).to_contain_text(s)
+                foto(ala, 'plan-ze-starej-%d' % n)
+            czysto(ala)
+            ala.set_viewport_size({'width': 390, 'height': 844})
+            czysto(ala)
+            foto(ala, 'plan-ze-starej-telefon')
+            ala.set_viewport_size({'width': 1100, 'height': 900})
+            ekran('Wróć do tygodnia')
+            foto(ala, 'plan-ze-starej-start')
             ekran('Miasto Dobra')
             wybor = ala.get_by_label('Wybierz akcję')
             wybor.select_option(label='Dla Fabianka', timeout=8000)
@@ -173,9 +199,32 @@ with Popen(['node', '--no-warnings', 'one/migracja/serwer-probny.mjs'], cwd=Path
             foto(ala, 'akcja-archiwum')
             ekran('Wróć do tygodnia')
             ekran('Starty')
-            ala.get_by_label('Nazwa zawodów lub data').fill('Maraton Wiosenny')
-            expect(ala.get_by_text('Maraton Wiosenny', exact=False).first).to_be_visible()
-            foto(ala, 'starty')
+            # Zapis ze starej aplikacji jest zwykłym startem w One, z przygotowaniami. Celowi bez dystansu osoba dopisuje go sama.
+            maraton = ala.locator('[data-start="Maraton Wiosenny"]')
+            expect(maraton).to_have_count(1, timeout=10000)
+            for s in ('Maraton', 'Zapisany', 'Ułóż plan do startu'):
+                expect(maraton).to_contain_text(s)
+            cel = ala.locator('[data-dawny-cel="Ultra nad rzeką"]')
+            expect(ala.locator('[data-dawny-cel]')).to_have_count(1)
+            cel.locator('summary').click()
+            expect(cel).to_contain_text('Nie było przy nim dystansu')
+            foto(ala, 'starty-uzupelnij')
+            cel.get_by_role('button', name='Dodaj do moich startów', exact=True).click()
+            expect(ala.locator('[data-start="Ultra nad rzeką"]')).to_have_count(0)
+            cel.get_by_label('Dystans w km').fill('62')
+            ala.set_viewport_size({'width': 390, 'height': 844})
+            czysto(ala)
+            foto(ala, 'starty-uzupelnij-telefon')
+            ala.set_viewport_size({'width': 1100, 'height': 900})
+            cel.get_by_role('button', name='Dodaj do moich startów', exact=True).click()
+            expect(ala.locator('[data-start="Ultra nad rzeką"]')).to_contain_text('62 km', timeout=10000)
+            expect(ala.locator('[data-dawny-cel]')).to_have_count(0)
+            expect(ala.locator('[data-zawody-nazwa="Maraton Wiosenny"]')).to_contain_text('Twój start · zapisany')
+            czysto(ala)
+            # W dawnych zawodach zostaje tylko to, co minęło. Przyszły start ma na ekranie jeden stan.
+            expect(ala.locator('main')).to_contain_text('2026-11-11 · cel · Bieg „Dziesiątka”')
+            expect(ala.locator('main')).not_to_contain_text('2027-04-18 · ')
+            foto(ala, 'starty-na-liscie')
             ekran('Wróć do tygodnia')
             ekran('Odznaki')
             ala.get_by_label('Szukaj odznaki').fill('pierwszy_krok')

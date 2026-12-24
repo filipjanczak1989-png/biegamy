@@ -14,10 +14,10 @@ const oddech=(w,brak)=>w.feel?odczucia[w.feel]:brak
 // Dziennik zawodnika: każdy trening z odczuciami i rozmową. Trener (cel) widzi to samo bez tego, czego zawodnik mu nie pokazał.
 export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
   const zakres=cel?{cel}:{},narzedzia={el,lista,przycisk,api}
-  el(root,'p',cel?'Treningi z okresu bieżącej zgody. Odczucia widzisz tylko pod tymi, które zawodnik Ci pokazał.':
+  const wstep=el(root,'p',cel?'Treningi z okresu bieżącej zgody. Odczucia widzisz tylko pod tymi, które zawodnik Ci pokazał.':
     'Bieganie, rower, siła i pozostałe treningi. Pod każdym możesz zapisać, jak poszło, i pokazać to trenerowi.')
   const skroty=el(root,'div'),spis=el(root,'div','','treningi'),stopka=el(root,'div','','wiersz')
-  let zdrowie,wglad,czekaja
+  let zdrowie,wglad,czekaja,bezOdczuc=false
   function pokazCzekajace(lista){
     if(!cel||!lista)return
     czekaja.replaceChildren()
@@ -75,12 +75,12 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
   }
   function zZegarka(lista){
     const d=el(skroty,'details','','zapis')
-    el(d,'summary','Z zegarka, poza dziennikiem · '+lista.length)
-    el(d,'p','Zegarek przysłał też treningi inne niż bieg. Do dziennika trafią dopiero, gdy je dodasz. Trener ich do tego czasu nie widzi.')
+    el(d,'summary','Poza dziennikiem · '+lista.length)
+    el(d,'p','Treningi inne niż bieg z zegarka albo z BiegaMy.run. Do dziennika trafią dopiero, gdy je dodasz. Trener ich do tego czasu nie widzi.')
     for(const w of lista.slice(0,20)){
       const r=el(d,'div','','linia')
       el(r,'b',w.dzien+' · '+w.rodzaj)
-      el(r,'span',[w.metry&&AKTYWNOSCI[w.rodzaj].metry?km(w.metry):'',czas(w.czas),w.podobna?'masz już podobny wpis tego dnia':''].filter(Boolean).join(' · '))
+      el(r,'span',[w.metry&&AKTYWNOSCI[w.rodzaj].metry?km(w.metry):'',czas(w.czas),w.dawna?'z BiegaMy.run':'z zegarka',w.podobna?'masz już podobny wpis tego dnia':''].filter(Boolean).join(' · '))
       const id=klucz()
       przycisk(r,'Dodaj do dziennika',()=>zmien('przyjmijZZegarka',{id,zegarek:w.id},'Trening dodany do dziennika.'))
     }
@@ -88,7 +88,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
   }
   function tekst(pole,t){el(pole,'p',t).style.overflowWrap='anywhere'}
   function rozmowaTrenera(blok,w,odswiez){
-    if(!w.ocena)return el(blok,'p','Zawodnik nie pokazał Ci odczuć po tym treningu.','sub')
+    if(!w.ocena)return bezOdczuc?null:el(blok,'p','Zawodnik nie pokazał Ci odczuć po tym treningu.','sub')
     el(blok,'b','Samopoczucie · '+oddech(w.ocena,'bez oceny'))
     if(w.ocena.comment)tekst(blok,w.ocena.comment)
     for(const o of w.odpowiedzi)tekst(blok,(o.aktualna?'Twoja odpowiedź · ':'Twoja odpowiedź do wcześniejszego wpisu · ')+kiedy(o.czas)+' · '+o.tekst)
@@ -114,7 +114,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
     if(w.ocena){
       el(blok,'b','Samopoczucie · '+oddech(w.ocena,'bez oceny'))
       if(w.ocena.comment)tekst(blok,w.ocena.comment)
-      el(blok,'p',!w.ocena.dlaTrenera?'Ten wpis widzisz tylko Ty.':wglad?.odczucia===false?'Pokazujesz ten wpis trenerowi, ale trener nie ma dziś Twojej zgody na odczucia, więc go nie widzi.':'Trener widzi ten wpis.','sub')
+      el(blok,'p',!w.ocena.dlaTrenera?'Ten wpis widzisz tylko Ty.':wglad?.odczucia===false?'Trener zobaczy ten wpis, gdy dasz mu zgodę na odczucia.':'Trener widzi ten wpis.','sub')
     }
     for(const o of w.odpowiedzi){
       const r=el(blok,'div','','uwaga')
@@ -139,7 +139,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
     const dzien=new Date(w.dzien+'T12:00:00Z').toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})
     el(blok,'h2',dzien+(w.nazwa?' · '+w.nazwa:''))
     blok.dataset.grupa=w.grupa
-    el(blok,'p',[w.grupa==='bieg'?'Bieg · '+(w.rodzaj?w.rodzaj+(w.skad==='plan'?' (z planu)':''):'rodzaj nieoznaczony'):w.rodzaj,w.metry?km(w.metry):'',czas(w.czas),w.zegarek?'zegarek':ZRODLA[w.dostawca]??'zegarek'].filter(Boolean).join(' · '))
+    el(blok,'p',[w.grupa==='bieg'?'Bieg · '+(w.rodzaj?w.rodzaj+(w.skad==='plan'?' (z planu)':''):'rodzaj nieoznaczony'):w.rodzaj,w.metry?km(w.metry):'',czas(w.czas),w.zegarek?'zegarek':w.dawny?'BiegaMy.run':ZRODLA[w.dostawca]??'zegarek'].filter(Boolean).join(' · '))
     if(!cel&&w.grupa==='bieg'&&w.dostawca!=='fit')rodzajBiegu(blok,w)
     if(w.odcinki){
       el(blok,'p','Ten bieg jest przypisany do planu z odcinkami. Odczucia i odpowiedź są przy odcinkach.','sub')
@@ -164,6 +164,8 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
     if(!spis.isConnected)return
     zdrowie=r.zdrowie
     wglad=r.wgladTrenera
+    bezOdczuc=!!cel&&r.odczucia===false
+    if(bezOdczuc)wstep.textContent='Treningi z okresu bieżącej zgody. Zawodnik nie dał Ci zgody na odczucia, więc nie widzisz ocen ani notatek. Może ją włączyć w Moim koncie, w zakładce Zgody.'
     skroty.replaceChildren()
     spis.replaceChildren()
     stopka.replaceChildren()

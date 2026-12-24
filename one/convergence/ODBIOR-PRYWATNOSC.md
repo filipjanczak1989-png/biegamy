@@ -12,7 +12,9 @@ Dla Astry Cloud. Niezależny odbiór istniejących mechanizmów prywatności w B
 
 ## Finalizacja (24.12.2026): raport dla wspólnego złożenia i niezależnego audytu
 
-Punkt wyjścia: `861c4d580ccb840eed88964ccce06da7b56367c8`. Głowa Klaudiusza III się nie zmieniła (`7c20967c`), więc „nowe funkcje” to jego etapy 5 do 8, które są już w tej gałęzi. Bez produkcji, bez prawdziwych danych, bez `main`, bez zewnętrznych modeli.
+Punkt wyjścia: `861c4d580ccb840eed88964ccce06da7b56367c8`. Odbiór dotyczy wspólnego złożenia `claude/sweet-hamilton-fh9lie` na `41bf2d25dc08eb9c72568689c9e789d9177e93eb` (24.12.2026, 19:42), scalonego do tej gałęzi. Klaudiusz III pracował jeszcze tego samego wieczoru: wszystko, co doda po `41bf2d25`, jest poza tym odbiorem. Bez produkcji, bez prawdziwych danych, bez `main`, bez zewnętrznych modeli.
+
+Uwaga o przebiegu: pierwszą część finalizacji (commit `66192068`) zrobiłem na złożeniu `7c20967c`, bo uznałem, że głowa Klaudiusza III się nie zmieniła. Sprawdzenie było wadliwe: lokalna kopia wskaźnika gałęzi się nie odświeżyła. Zauważyłem to przy wypychaniu, scaliłem `41bf2d25` i powtórzyłem cały odbiór na scalonym drzewie.
 
 ### Sprostowanie do raportu z fazy III
 
@@ -28,13 +30,11 @@ W fazie III napisałem, że 4 testy i 10 prób Chromium nie przechodzą „z pow
 |---|---|---|
 | `domyslna`, `--telefon`, `--wizyta --kolejka`, `--podcast`, `--world`, `ekrany`, `przejscie`, `atleta` | brak `node one/instaluj.mjs` | przechodzi bez zmiany kodu |
 | `https` | brak `caddy` | przechodzi bez zmiany kodu |
-| `dziennik` | brak `instaluj.mjs`, a pod spodem prawdziwy błąd | nie przechodziła. Naprawione, przechodzi |
+| `dziennik` | brak `instaluj.mjs`, a pod spodem prawdziwy błąd | nie przechodziła na `861c4d58`. Po naprawie przechodzi |
 
-Błąd pod próbą `dziennik` (mój, z F1): zawodnik zaznaczał „pokaż ocenę trenerowi”, ekran odpowiadał „Trener widzi ten wpis”, a trener bez zakresu odczuć w Genesis wpisu nie widział. Serwer odmawiał poprawnie, ekran zawodnika mówił nieprawdę. Działo się tak w każdym świecie bez włączonych tekstów zgód na dane o zdrowiu, bo informacja o zakresach trenera jechała do ekranu tylko razem z nimi. Poprawki:
+Błąd pod próbą `dziennik` (mój, z F1): zawodnik zaznaczał „pokaż ocenę trenerowi”, ekran odpowiadał „Trener widzi ten wpis”, a trener bez zakresu odczuć w Genesis wpisu nie widział. Serwer odmawiał poprawnie, ekran zawodnika mówił nieprawdę.
 
-- `convergence/tozsamosc.mjs`: zakresy trenera (`wgladTrenera`) trafiają do ekranu zawodnika zawsze, kiedy ma trenera.
-- `widok-treningow.mjs`: przy zaznaczonym wpisie i braku zakresu ekran mówi „Pokazujesz ten wpis trenerowi, ale trener nie ma dziś Twojej zgody na odczucia, więc go nie widzi.”
-- `convergence/proba-dziennika.py` (plik Klaudiusza III, zmiana do jego potwierdzenia): próba najpierw sprawdza ten komunikat i odmowę u trenera, potem zawodnik udziela zakresu odczuć i dopiero wtedy trener widzi wpis. Reszta próby bez zmian.
+Naprawił to Klaudiusz III w `50dfa74` (17:18), po scaleniu mojej fazy III, zanim ja to znalazłem. Ja doszedłem do tej samej poprawki niezależnie, na starym złożeniu: zakresy trenera jadą do ekranu zawodnika także bez włączonych tekstów zgód, ekran mówi wprost o braku zgody na odczucia, a próba najpierw sprawdza odmowę, potem zgodę. Przy scalaniu przyjąłem jego wersję trzech plików (`tozsamosc.mjs`, `widok-treningow.mjs`, `proba-dziennika.py`) w całości. Mojej zmiany w jego plikach w dostawie nie ma.
 
 Wynik w kompletnym środowisku: 31 prób z `convergence/proby.mjs`, 31 z kodem 0, bez nieoczekiwanych połączeń sieciowych.
 
@@ -42,11 +42,17 @@ Wynik testów w kompletnym środowisku: 972 testy, 971 przeszło, 0 porażek, 1 
 
 ### 2. Powtarzalne środowisko odbiorowe
 
-`one/SRODOWISKO-ODBIORU.md` i `one/odbior-srodowisko.mjs`. Skrypt sprawdza dziewięć wymagań (Node 24.12.0, strefa, `instaluj.mjs`, rsync, caddy, age, Postgres, przeglądarka, playwright) i kończy się kodem 1 ze słowem NIEWAŻNE, gdy czegoś brakuje. Reguła: wynik liczy się tylko ze środowiska, w którym skrypt kończy się kodem 0. Próba skryptu: `odbior-srodowisko.test.mjs` (pusty PATH daje kod 1).
+`one/SRODOWISKO-ODBIORU.md` i `one/odbior-srodowisko.mjs`. Skrypt sprawdza dziesięć wymagań (Node 24.12.0, strefa, `instaluj.mjs`, rsync, caddy, age, Postgres, przeglądarka, Pillow, playwright) i kończy się kodem 1 ze słowem NIEWAŻNE, gdy czegoś brakuje. Reguła: wynik liczy się tylko ze środowiska, w którym skrypt kończy się kodem 0. Próba skryptu: `odbior-srodowisko.test.mjs` (pusty PATH daje kod 1).
 
 ### 3. Komunikacja, załączniki, zawody, statystyki
 
-Najważniejsze ustalenie: przegląd izolacji z poprzednich faz **nie obejmował 9 poleceń**. Lista poleceń powstawała z czytania źródeł i nie widziała modułów rejestrujących polecenia wieloliniowo: `napisz`, `odczytRozmowy`, `wycofajWiadomosc`, `zglosWiadomosc`, `rozstrzygnijZgloszenie`, `zdjecieZgloszone`, `usunZdjecieRozmowy`, `dodajTelefon`, `usunTelefon`. Moje wcześniejsze zdanie „każde polecenie ze źródeł” było więc nieprawdziwe dla rozmów zawodników i telefonu. Lista pochodzi teraz z działającego serwera (`klub().trener`), razem 309 poleceń. Po objęciu ich przeglądem przecieku nie znalazłem.
+Nowe w `41bf2d25`: poranny przegląd trenera (`porannyBrief`) i pamięć wyników panelu (`pamiec-osob.mjs`). Bramka z punktu 5 zatrzymała scalenie na `porannyBrief` jako poleceniu bez wpisu, a pełny odbiór 5 wykazał, że oddaje ono podłożone dane uprawnionemu trenerowi. Jest w rejestrze i w przeglądzie: niepowołane sesje nie dostają z niego niczego.
+
+Pamięć wyników to miejsce, w którym dane mogłyby przeżyć cofnięcie zgody, bo zgody żyją w innej bazie niż ta, którą pamięć obserwuje. Nowy odbiór 13 nie zakłada, jak pamięć działa: po cofnięciu zakresu odczuć, cofnięciu wszystkich zakresów, zmianie trenera, powrocie do poprzedniego trenera i usunięciu konta porównuje odpowiedź rozgrzanego serwera z odpowiedzią po restarcie. Są identyczne i nie niosą danych Ani spoza bieżącej zgody. Próba mutacyjna: pamięć, która ignoruje znacznik zakresów i okresu zgody, jest wykrywana. Pierwsza wersja tej próby nie wykrywała niczego (dane w niej nie zależały od zakresu) i poprawiłem ją, zanim trafiła do dostawy.
+
+Plan biegów na zegarek przez intervals.icu (nowy przepływ danych do zewnętrznej usługi): sprawdziłem tylko, że jego tabele są w mapie danych, a polecenia w rejestrze. Treści wysyłanej na zewnątrz, w tym opisu od trenera, i tekstu ujawnienia nie odbierałem. Tekst ujawnienia jest w kodzie i jest aktywny: pytanie do prawnika, rozdział 8.
+
+Drugie ważne ustalenie: przegląd izolacji z poprzednich faz **nie obejmował 9 poleceń**. Lista poleceń powstawała z czytania źródeł i nie widziała modułów rejestrujących polecenia wieloliniowo: `napisz`, `odczytRozmowy`, `wycofajWiadomosc`, `zglosWiadomosc`, `rozstrzygnijZgloszenie`, `zdjecieZgloszone`, `usunZdjecieRozmowy`, `dodajTelefon`, `usunTelefon`. Moje wcześniejsze zdanie „każde polecenie ze źródeł” było więc nieprawdziwe dla rozmów zawodników i telefonu. Lista pochodzi teraz z działającego serwera (`klub().trener`), razem 310 poleceń. Po objęciu ich przeglądem przecieku nie znalazłem.
 
 Odbiór 11 rozszerzony o podłożone dane:
 
@@ -60,7 +66,7 @@ Odbiór 11 rozszerzony o podłożone dane:
 | Kopia danych Ani | zawiera start z wynikiem, zdjęcia, rozmowę |
 | Usunięcie konta | tekst rozmów i bajty zdjęć znikają z baz, także po restarcie |
 
-Próby mutacyjne dla nowych sprawdzeń: zdjęcie rozmowy wydawane każdemu (wykryte), lista zgłoszeń wydawana każdemu z organizacji (wykryte). Reguły zapisów na zawody i czyszczenia EXIF nie mutowałem: sprawdzają je próby wprost, ale dowodu mutacją nie ma.
+Próby mutacyjne dla nowych sprawdzeń: zdjęcie rozmowy wydawane każdemu (wykryte), lista zgłoszeń wydawana każdemu z organizacji (wykryte), pamięć panelu bez znacznika zgody (wykryte). Reguły zapisów na zawody i czyszczenia EXIF nie mutowałem: sprawdzają je próby wprost, ale dowodu mutacją nie ma.
 
 ### 4. Mapa danych, eksport, usuwanie, kopie
 
@@ -71,7 +77,7 @@ Próby mutacyjne dla nowych sprawdzeń: zdjęcie rozmowy wydawane każdemu (wykr
 
 ### 5. Bramka CI na nowe polecenia
 
-- `convergence/izolacja-rejestr.json`: każde z 309 poleceń ma wpis. 35 oddaje uprawnionej sesji podłożone dane, więc przegląd niepowołanych sesji dowodzi ich izolacji. 167 zapisuje. 107 to odczyty w przeglądzie bez podłożonych danych: to jawny dług, nie dowód.
+- `convergence/izolacja-rejestr.json`: każde z 310 poleceń ma wpis. 36 oddaje uprawnionej sesji podłożone dane, więc przegląd niepowołanych sesji dowodzi ich izolacji. 167 zapisuje. 107 to odczyty w przeglądzie bez podłożonych danych: to jawny dług, nie dowód.
 - `izolacja-polecen.test.mjs`: nowe polecenie bez wpisu, martwy wpis i wzrost długu ponad 107 zatrzymują test. Ma samokontrolę.
 - Odbiór 12 i pełny odbiór 5 sprawdzają na prawdziwym serwerze, że wpisy „z podłożonymi danymi” są prawdziwe.
 - `.github/workflows/one-izolacja.yml`: na każdy push dotykający `one/`, najpierw samokontrola, potem rejestr, potem próby izolacji. Tylko odczyt, bez sekretów. Workflow nie był jeszcze uruchomiony na GitHubie w chwili pisania raportu: jego pierwszy przebieg to push tej gałęzi i trzeba go sprawdzić w zakładce Actions.
@@ -90,6 +96,7 @@ Drugiego mechanizmu nie ma. Wymagania dla właściciela Heritage: `convergence/W
 
 ### Czego finalizacja nie dowodzi
 
+- Plan na zegarek (intervals.icu) nie ma mojego odbioru treści wysyłanej na zewnątrz.
 - 107 odczytów nie ma podłożonych danych. Niepowołane sesje je wołają i nie dostają znaczników, ale dla nich to słaby dowód.
 - Przegląd nadal nie zna poprawnego kształtu każdego żądania.
 - Workflow CI nie obejmuje pełnego zestawu ani prób Chromium.

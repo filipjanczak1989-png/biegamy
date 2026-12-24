@@ -68,3 +68,13 @@ Pytania:
 ## 7. Zgody na AI: komplet projektów
 
 Projekt siedmiu zgód, po jednej na cel: `PROJEKT-ZGODY-AI.md`. Do sprawdzenia w każdym rozdziale: nazwa i kraj dostawcy, okres przechowywania u dostawcy, zdanie o braku porady lekarskiej i dietetycznej, zgoda właściciela studia składana w imieniu organizacji, zdjęcia z innymi osobami. Osobno: czy zgoda na AI osoby niepełnoletniej w ogóle wchodzi w grę i kto ją składa.
+
+## 8. Plan biegów wysyłany do intervals.icu (zegarek)
+
+Stan w kodzie (`convergence/plan-zegarka.mjs`, praca Klaudiusza III, bez mojego odbioru treści): po osobnej zgodzie osoby One zapisuje w jej kalendarzu intervals.icu biegi z planu na 14 dni: dzień, rodzaj, dystans albo czas, odcinki i opis od trenera. Tekst ujawnienia (`intervals-plan-1`) jest w kodzie i działa. Nie przechodził konsultacji.
+
+Pytania:
+
+1. Czy tekst ujawnienia wystarcza jako podstawa przekazania danych do intervals.icu i czy potrzebna jest umowa albo wpis w polityce prywatności o tym odbiorcy?
+2. Opis treningu pisze trener i może w nim wspomnieć o zdrowiu zawodnika. Czy zgoda zawodnika obejmuje takie treści i czy trener powinien dostać ostrzeżenie przy polu opisu, tak jak przy notatkach?
+3. Po wyłączeniu przyszłe treningi znikają z intervals.icu. Co z treningami, które już minęły i tam zostały?

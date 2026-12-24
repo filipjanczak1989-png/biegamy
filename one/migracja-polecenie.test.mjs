@@ -4,6 +4,7 @@ import {spawnSync} from 'node:child_process'
 import {existsSync,mkdtempSync,readFileSync,readdirSync,rmSync,statSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
+import {DatabaseSync} from 'node:sqlite'
 import {jestPostgres} from './supabase-test/postgres.mjs'
 import {TAJNE,staraBaza} from './migracja/stara-probna.mjs'
 import {DOBA,ath} from './migracja/swiat-probny.mjs'
@@ -37,6 +38,14 @@ test('polecenia przejścia: cały dzień przejścia z wiersza poleceń, z falą,
   assert.equal(readdirSync(w('kopie')).filter(n=>statSync(join(w('kopie'),n)).isDirectory()).length,2,'kopia przed każdym wczytaniem do baz, w których są już ludzie')
   // Licznik akcji: w One nie ma jeszcze nic własnego, więc plik nie powstaje.
   assert.match(dobrze('licznik',w('paczka'),w('one'),w('licznik.sql')),/^Akcja dla-fabianka, licznik w starej bazie: [1-9][\d\s\u00a0,]* km\nTylko w One: treningów 0,[\s\S]*Licznik ma już wszystko/)
+  assert.equal(existsSync(w('licznik.sql')),false)
+  // Spacer wpisany w One z ręki: plik dalej nie powstaje, ale polecenie nie mówi już, że licznik ma wszystko.
+  const klub=new DatabaseSync(join(w('one'),'klub.sqlite'))
+  klub.prepare("INSERT INTO aktywnosci SELECT 'biegamy',konto,?,1,'Spacer',?,3600,4200,NULL,1,NULL,0 FROM dawne_osoby WHERE zrodlo=?").run('a'.repeat(32),new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'}),ath('ala'))
+  klub.close()
+  const reka=dobrze('licznik',w('paczka'),w('one'),w('licznik.sql'))
+  assert.match(reka,/\nSpacery wpisane w One z ręki: 1 u osób 1, razem 4,2 km\. Ten plik ich nie dopisuje[\s\S]*\nNie ma czego dopisać\.$/m)
+  assert.ok(!reka.includes('wszystko'))
   assert.equal(existsSync(w('licznik.sql')),false)
   assert.match(uruchom('licznik',w('paczka'),w('one'),w('licznik.sql'),'--akcja','inna').blad,/Nie ma takiej akcji/)
   // Droga powrotna to plik. Baza zmienia się dopiero, gdy ktoś go uruchomi.

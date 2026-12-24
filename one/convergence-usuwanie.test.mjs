@@ -62,7 +62,8 @@ function osoba(pliki,k,druga,nr){
     wiersze(db,'wykonania_planu',[{...o,trener:TOM,jednostka:nr,plan:nr,nr:1,stan:'wykonany',dostawca:'aktywnosc',wpis:K('wykonanie'),odbiorca:JSON.stringify([TOM,1]),zapisano:1}])
     wiersze(db,'odczucia_treningu',[{...o,dostawca:'reczny',wpis:'bieg-'+nr,wersja:1,feel:'good',comment:K('odczucie'),dla:JSON.stringify([TOM,1]),czas:1}])
     wiersze(db,'odpowiedzi_treningu',[{...o,dostawca:'reczny',wpis:'bieg-'+nr,wersja:1,trener:TOM,tekst:K('odpowiedź'),czas:1}])
-    wiersze(db,'intervals_polaczenia',[{konto:k,org:ORG,atleta:'70'+nr,zeton:K('token'),stan:'czynne',ujawnienie:'intervals-1',od:1,nastepna:1}])
+    wiersze(db,'intervals_polaczenia',[{konto:k,org:ORG,atleta:'70'+nr,zeton:K('token'),stan:'czynne',ujawnienie:'intervals-1',od:1,nastepna:1,plan:'intervals-plan-1',plan_od:1}])
+    wiersze(db,'intervals_plan',[{konto:k,numer:'one-'+String(nr).repeat(32),dzien:'2026-12-27',podpis:'p',kiedy:1}])
     wiersze(db,'intervals_aktywnosci',[{...o,id:'i'+nr,stan:'inna',podpis:'p',dzien:'2026-12-20',dane:JSON.stringify({nazwa:'Rower',urzadzenie:K('zegarek')})}])
     wiersze(db,'intervals_zgody',[{stan:'skrot-'+nr,...o,ujawnienie:'intervals-1',wygasa:1}])
     // Historia z BiegaMy.run: własny trening, wiadomość od drugiej osoby i komentarz u niej.

@@ -5,8 +5,10 @@ import {lokalnyNaChwile} from '../../supabase/functions/_shared/chwila-startu.mj
 import {definicje} from '../heritage/reguly.mjs'
 import {podpisUrzadzenia} from '../convergence/intervals.mjs'
 import {porownaj,rodzaj,wyrazne} from '../ten-sam-bieg.mjs'
+import {AKTYWNOSCI,zZegarka as nazwaWOne} from '../rodzaje.mjs'
 import {TABELE,WYCHODZACE} from './mapa-zrodla.mjs'
 import {blad} from './paczka.mjs'
+import {jednostkaPlanu,rozpiska} from './plan-dawny.mjs'
 
 // Przekład paczki na język One. Czysta funkcja: ta sama paczka daje ten sam wynik, niczego nie zapisuje.
 // Każdy stary rekord dostaje dokładnie jeden los. Rekord bez losu zatrzymuje przejście.
@@ -17,11 +19,11 @@ import {blad} from './paczka.mjs'
 //   decyzja    potrzebna decyzja dyrektora albo osoby
 export const LOSY_REKORDU=Object.freeze({
   konto:['one','konto z tym samym logowaniem'],trener:['one','rola trenera'],zgoda:['one','udokumentowana zgoda na trenera'],bieg:['one','bieg do dziennika One'],
-  kalendarz:['one','bieg w kalendarzu One'],odznaka:['one','odznaka z dawną datą'],znajomi:['one','znajomość'],zaproszenie:['one','oczekujące zaproszenie'],obserwacja:['one','obserwowanie'],
+  aktywnosc:['one','rower, siła albo inny trening w dzienniku One'],kalendarz:['one','trening w kalendarzu One'],odznaka:['one','odznaka z dawną datą'],znajomi:['one','znajomość'],zaproszenie:['one','oczekujące zaproszenie'],obserwacja:['one','obserwowanie'],
   blokada:['one','blokada osoby'],wpis:['one','wpis społeczności'],komentarz:['one','komentarz'],brawo:['one','brawo za wpis'],pojedynek:['one','zakończony pojedynek'],
   zawody:['one','zawody z kalendarza'],akcja:['one','akcja charytatywna'],
-  'nie-bieg':['historia','trening bez biegania'],'bez-dystansu':['historia','bieg bez dystansu'],'bez-czasu':['historia','bieg bez czasu'],'czas-watpliwy':['historia','czas nie pasuje do dystansu'],
-  przyszlosc:['historia','data z przyszłości'],'ze-stravy':['historia','dane ze Stravy widzi tylko osoba'],plan:['historia','plan już zrealizowany albo bez miejsca w kalendarzu One'],
+  'nie-bieg':['historia','trening bez biegania i bez czasu albo o nieznanej nazwie'],'bez-dystansu':['historia','bieg bez dystansu'],'bez-czasu':['historia','bieg bez czasu'],'czas-watpliwy':['historia','czas nie pasuje do dystansu'],
+  przyszlosc:['historia','data z przyszłości'],'ze-stravy':['historia','dane ze Stravy widzi tylko osoba'],plan:['historia','plan już zrealizowany, sprzed tego tygodnia albo bez miejsca w kalendarzu One'],
   cykl:['historia','plan z generatora'],szablon:['historia','szablon trenera'],'odznaka-dawna':['historia','odznaka spoza dzisiejszego katalogu'],zapis:['historia','zapis na zawody'],
   wynik:['historia','wynik z zawodów'],start:['historia','udział w biegu akcji'],wiadomosc:['historia','rozmowa'],'komentarz-treningu':['historia','komentarz pod treningiem'],
   reakcja:['historia','reakcja albo brawo za trening'],'pojedynek-dawny':['historia','pojedynek trwający w dniu przejścia'],udzial:['historia','udział w akcji'],
@@ -49,6 +51,10 @@ const napis=x=>typeof x==='string'&&x.trim()?x.trim():null
 // Puste pola nie trafiają do historii.
 const zwiezle=o=>Object.fromEntries(Object.entries(o).filter(([,v])=>v!==null&&v!==undefined&&v!==false&&v!==''))
 const grupuj=(lista,klucz)=>{const m=new Map();for(const x of lista){const k=klucz(x);if(!m.has(k))m.set(k,[]);m.get(k).push(x)}return m}
+
+// Treningi inne niż bieg mają w dzienniku One własne rodzaje. Nazwy, której dziennik nie zna, i odpoczynku nie zgadujemy: zostają w samej historii.
+const AKTYWNOSC=new Map([...['Siłownia','Joga','Zastępczy',...Object.keys(AKTYWNOSCI)].map(n=>[n.toLowerCase(),nazwaWOne(n)]),['wzmacniający','Trening siłowy']])
+const rodzajAktywnosci=typ=>AKTYWNOSC.get(String(typ??'').toLowerCase().trim())??null
 
 // Nazwa konta: to, co osoba wpisała, bez znaków sterujących. Adres e-mail, telefon albo link w polu nazwy nie przechodzi.
 export function nazwaKonta(pelna){
@@ -92,10 +98,6 @@ export function zapisStary(l,godz,starty=new Map()){
   // Chwilę wdrożenia poprawki znamy z danych, z dokładnością do kilku godzin, więc godzinie z zagranicy nie ufamy jeszcze przez dobę.
   return {utc,metry,czas,ruch:czas,zTempa:zTempa!==null,start:zegarek&&godz.stan!=='nieznane'?'urzadzenie':'dzien',bezStrefy:przesuniete&&zapisano<godz.granica+DOBA,rodzaj:rodzaj(l.training_type)}
 }
-
-const RODZAJ_PLANU={'spokojny':'Spokojny bieg','bieg spokojny':'Spokojny bieg','regeneracja':'Spokojny bieg','wybieganie':'Długi bieg','długi':'Długi bieg','tempo':'Bieg ciągły',
-  'progresja':'Progresja','interwały':'Interwały'}
-export const typPlanu=t=>RODZAJ_PLANU[String(t??'').trim().toLowerCase()]??'Trening mieszany'
 
 // wlasne: numery rekordów, które do starej bazy dopisał powrót z One. wOne: treningi, które osoba ma w One z innego źródła, a stara baza dostała osobno.
 // pyta: treningi, które mogą powtarzać bieg z One. Wejdą do dziennika dopiero po odpowiedzi osoby. starty: ustaloneStarty poprzednich wczytań.
@@ -148,7 +150,7 @@ export function przeklad(paczka,{teraz=Date.parse(paczka.manifest.wykonano),godz
     if(o)o.jestTrenerem=true
     zapisz('coaches',c,o?'trener':logowania.has(c.id)&&usuniete(logowania.get(c.id))?'usuniete-konto':poLogowaniu.has(c.id)?losOsoby.get(poLogowaniu.get(c.id)):'bez-profilu',o?.ath??null)
   }
-  const uwagi={trenerSam:0,trenerNieobecny:[],uszkodzoneCele:[],wpisyZeZdjeciem:0,treningiZeStravy:0,planBezMiejsca:0},pary=[]
+  const uwagi={trenerSam:0,trenerNieobecny:[],uszkodzoneCele:[],wpisyZeZdjeciem:0,treningiZeStravy:0,planBezMiejsca:{},skroconeOpisy:0},pary=[]
   for(const o of osoby.values()){
     const t=kim(o.wiersz.coach_id)
     if(o.wiersz.coach_id&&!t?.jestTrenerem)uwagi.trenerNieobecny.push(o.ath)
@@ -165,7 +167,7 @@ export function przeklad(paczka,{teraz=Date.parse(paczka.manifest.wykonano),godz
 
   // --- historia osoby ---
   const historia=new Map([...osoby.keys()].map(k=>[k,[]]))
-  const dopisz=(ath,rodzaj,id,dz,dane,{stan='historia',inny=null}={})=>historia.get(ath).push({rodzaj,id:String(id),dzien:dz??dzis,inny,stan,dane:zwiezle(dane)})
+  const dopisz=(ath,rodzaj,id,dz,dane,{stan='historia',inny=null,...reszta}={})=>historia.get(ath).push({rodzaj,id:String(id),dzien:dz??dzis,inny,stan,dane:zwiezle(dane),...reszta})
   const brawaZa=grupuj(d.spolecznosc_brawa.filter(b=>b.klucz.startsWith('t:')&&osoby.has(b.kto)),b=>b.klucz.slice(2))
   const reakcjeZa=grupuj(d.log_reactions.filter(r=>osoby.has(r.athlete_id)),r=>r.log_id)
   const godz=godzinyZegarka(d.training_logs,godziny)
@@ -199,19 +201,22 @@ export function przeklad(paczka,{teraz=Date.parse(paczka.manifest.wykonano),godz
     const doDziennika=[]
     for(const x of lista){
       const {l,utc,dz,metry,czas,zTempa}=x,naKm=czas&&metry?czas*1000/metry:null
-      const wynik=wOne.has(l.id)?'juz-w-one':dubel.has(l.id)?'duplikat':zeStravy(l)?'ze-stravy':!isRunType(l.training_type)?'nie-bieg':!metry?'bez-dystansu':!czas?'bez-czasu':naKm<90||naKm>3600?'czas-watpliwy':
+      const inna=!isRunType(l.training_type)&&czas>0&&czas<=2*DOBA/1000&&utc!==null&&utc<=teraz?rodzajAktywnosci(l.training_type):null
+      const wynik=wOne.has(l.id)?'juz-w-one':dubel.has(l.id)?'duplikat':zeStravy(l)?'ze-stravy':!isRunType(l.training_type)?inna?'aktywnosc':'nie-bieg':!metry?'bez-dystansu':!czas?'bez-czasu':naKm<90||naKm>3600?'czas-watpliwy':
         utc===null||utc>teraz?'przyszlosc':pyta.has(l.id)?'pytanie':'bieg'
       if(wynik==='ze-stravy')uwagi.treningiZeStravy++
       zapisz('training_logs',l,wynik,ath)
       const urzadzenie=l.icu_zrodlo||l.icu_urzadzenie?podpisUrzadzenia({zrodlo:l.icu_zrodlo,urzadzenie:l.icu_urzadzenie})||null:null
       const zNumerem=l.external_source==='intervals'&&/^[a-z0-9_-]{1,48}$/.test(l.external_id??'')
       const bieg=['bieg','pytanie'].includes(wynik)?{dostawca:zNumerem?'intervals':'biegamy',id:zNumerem?l.external_id:l.id,utc,metry,czas,zrodlo:zZegarka(l)?'sprzet':'recznie',...(urzadzenie?{urzadzenie}:{}),...(zNumerem&&x.start==='dzien'?{start:'dzien'}:{})}:null
+      // Klucz mówi, że to ten sam trening, także gdy przyśle go później zegarek połączony z One.
+      const aktywnosc=wynik==='aktywnosc'?{klucz:zNumerem?l.external_id:'stara/'+l.id,rodzaj:inna,dzien:dz,czas,metry:AKTYWNOSCI[inna].metry&&metry>0&&metry<=1000000?metry:null}:null
       if(wynik==='bieg')doDziennika.push({...bieg,start:x.start,ruch:x.ruch,rodzaj:x.rodzaj,trening:l.id,dz})
       const reakcje={}
       for(const r of reakcjeZa.get(l.id)??[])reakcje[r.reaction_type]=(reakcje[r.reaction_type]??0)+1
       dopisz(ath,'trening',l.id,dz,{typ:napis(l.training_type),metry:metry||null,czas:czas||null,czasZTempa:zTempa,zapisanyCzas:czas?null:napis(l.duration),tempo:napis(l.pace),
-        wznios:liczba(l.elevation_gain),skad:skad(l),urzadzenie,utc,powod:wynik==='bieg'?null:wynik,duplikat:wynik==='duplikat'?dubel.get(l.id):null,
-        brawa:brawaZa.get(l.id)?.length??null,reakcje:Object.keys(reakcje).length?reakcje:null,bieg},{stan:wynik==='pytanie'?wynik:bieg?'czeka':'historia'})
+        wznios:liczba(l.elevation_gain),skad:skad(l),urzadzenie,utc,powod:['bieg','aktywnosc'].includes(wynik)?null:wynik,duplikat:wynik==='duplikat'?dubel.get(l.id):null,
+        brawa:brawaZa.get(l.id)?.length??null,reakcje:Object.keys(reakcje).length?reakcje:null,bieg,aktywnosc},{stan:wynik==='pytanie'?wynik:bieg?'czeka':aktywnosc?'aktywnosc-czeka':'historia'})
     }
     // Historia przechodzi co do kilometra taka, jaka była w starej aplikacji. O zapisy, które wyglądają na powtórzenie, pytamy osobę.
     doDziennika.sort((a,b)=>a.utc-b.utc)
@@ -228,13 +233,28 @@ export function przeklad(paczka,{teraz=Date.parse(paczka.manifest.wykonano),godz
     const o=osoby.get(t.athlete_id)
     if(!o){zapisz('trainings',t,brak(t.athlete_id));continue}
     if(wlasne.has(t.id)){zapisz('trainings',t,'z-one',o.ath);continue}
-    const dz=data(t.date),autor=kim(t.coach_id)??(t.plan_source==='coach'&&!t.coach_id?osoby.get(o.trener):null),metry=wymiar(t.distance_km)
-    const nasz=autor?.jestTrenerem&&autor!==o,wKalendarzu=nasz&&dz&&dz>=biezacy&&t.status==='planned'&&isRunType(t.type)&&metry>0
-    if(nasz&&dz>=biezacy&&t.status==='planned'&&!wKalendarzu)uwagi.planBezMiejsca++
-    zapisz('trainings',t,wKalendarzu?'kalendarz':'plan',o.ath)
-    if(wKalendarzu)plan.get(o.ath).push({trening:t.id,trener:autor.ath,data:dz,typ:typPlanu(t.type),metry,czas:ms(t.created_at)??teraz})
-    dopisz(o.ath,'plan',t.id,dz,{typ:napis(t.type),metry:metry||null,minuty:liczba(t.duration_min),tempo:napis(t.pace),tetno:napis(t.heart_rate),opis:napis(t.description),notatki:napis(t.notes),
-      kroki:t.steps??null,stan:napis(t.status),autor:nasz?'trener':t.plan_source==='generator'?'generator':'własny'},{stan:wKalendarzu?'czeka':'historia'})
+    const dz=data(t.date),autor=kim(t.coach_id)??(t.plan_source==='coach'&&!t.coach_id?osoby.get(o.trener):null)
+    const nasz=autor?.jestTrenerem&&autor!==o,wlasna=!nasz&&(autor===o||!t.coach_id&&t.plan_source!=='coach')
+    // Plan trenera wchodzi do kalendarza trenera, a własny do własnego. Plan od trenera, którego w One nie ma, zostaje w historii.
+    const w=dz&&dz>=biezacy&&t.status==='planned'&&(nasz||wlasna)?jednostkaPlanu(t,{wlasna}):null
+    plan.get(o.ath).push({t,dz,nasz,wlasna,trener:nasz?autor.ath:null,...w})
+  }
+  for(const [ath,lista] of plan){
+    // Dzień wolny stoi w kalendarzu sam, a mobilność jest jedna. Trening ma pierwszeństwo przed odpoczynkiem, wcześniejszy zapis przed późniejszym.
+    const dni=grupuj(lista.filter(x=>x.jednostka),x=>x.trener+'\n'+x.dz)
+    for(const l of dni.values()){
+      const jeden=typ=>l.filter(x=>x.jednostka?.typ===typ).sort((a,b)=>(ms(a.t.created_at)??0)-(ms(b.t.created_at)??0)||a.t.id.localeCompare(b.t.id))
+      const wolne=jeden('Dzień wolny'),zbedne=[...(wolne.length<l.length?wolne:wolne.slice(1)),...jeden('Mobilność').slice(1)]
+      for(const x of zbedne){delete x.jednostka;x.powod='zajety-dzien'}
+    }
+    for(const {t,dz,nasz,wlasna,trener,jednostka,powod,skrocony} of lista){
+      if(powod)uwagi.planBezMiejsca[powod]=(uwagi.planBezMiejsca[powod]??0)+1
+      if(jednostka&&skrocony)uwagi.skroconeOpisy++
+      zapisz('trainings',t,jednostka?'kalendarz':'plan',ath)
+      dopisz(ath,'plan',t.id,dz,{typ:napis(t.type),metry:wymiar(t.distance_km)||null,minuty:liczba(t.duration_min),tempo:napis(t.pace),tetno:napis(t.heart_rate),opis:napis(t.description),notatki:napis(t.notes),
+        kroki:t.steps??null,rozpiska:rozpiska(t.steps),stan:napis(t.status),autor:nasz?'trener':t.plan_source==='generator'?'generator':'własny',powod,
+        kalendarz:jednostka&&{data:dz,...jednostka,czas:ms(t.created_at)??teraz}},{stan:jednostka?wlasna?'plan-czeka':'czeka':'historia',trener})
+    }
   }
   const jednostki=grupuj(d.training_plan_workouts,w=>w.plan_id),cykle=new Map(d.training_plans.map(p=>[p.id,p]))
   for(const p of d.training_plans){
@@ -280,6 +300,12 @@ export function przeklad(paczka,{teraz=Date.parse(paczka.manifest.wykonano),godz
     }
   }
   const wydarzenia=[],zawody=new Map()
+  // Zapis i cel na zawody, które dopiero będą, wchodzą do jedynej listy startów One. Stara aplikacja zna dystans tylko z kalendarza zawodów.
+  // Z nazwy go nie zgadujemy: taki cel One pokazuje przy startach i pyta osobę.
+  const start=(ath,rekord,nazwa,dzien,r,stan)=>{
+    const m=wymiar(r?.distance_km),metry=m>=100&&m<=1000000?m:null,n=napis(nazwa)?.replace(/[\s\u0000-\u001f\u007f]+/g,' ').slice(0,120).trim()
+    return n&&dzien>=dzis?[{...rekord,start:zwiezle({id:skrot(['start',ath,r?.id??[n.toLowerCase(),dzien]]).slice(0,32),zawody:r?'dawne/'+r.id:null,nazwa:n,dzien,metry,stan})},metry?{stan:'start-czeka'}:{}]:[rekord]
+  }
   for(const r of d.races){
     const dz=data(r.date),ok=r.status==='approved'&&dz&&napis(r.name)
     zapisz('races',r,ok?'zawody':'niezatwierdzone')
@@ -290,7 +316,7 @@ export function przeklad(paczka,{teraz=Date.parse(paczka.manifest.wykonano),godz
   for(const s of d.race_signups){
     const o=osoby.get(s.athlete_id),r=zawody.get(s.race_id)
     zapisz('race_signups',s,!o?brak(s.athlete_id):r?'zapis':'niezatwierdzone',o?.ath??null)
-    if(o&&r)dopisz(o.ath,'zapis',s.id,data(r.date),{nazwa:napis(r.name),zawody:r.id,metry:wymiar(r.distance_km)||null})
+    if(o&&r)dopisz(o.ath,'zapis',s.id,data(r.date),...start(o.ath,{nazwa:napis(r.name),zawody:r.id,metry:wymiar(r.distance_km)||null},r.name,data(r.date),r,'zapisany'))
   }
   for(const w of d.wyniki_zgloszone){
     const o=osoby.get(w.athlete_id)
@@ -313,7 +339,8 @@ export function przeklad(paczka,{teraz=Date.parse(paczka.manifest.wykonano),godz
       const id=skrot([napis(c.name),data(c.date)]).slice(0,24)
       if(byly.has(id))continue
       byly.add(id)
-      dopisz(o.ath,'cel',id,data(c.date),{nazwa:napis(c.name),data:data(c.date),zawody:zawody.has(c.race_id)?c.race_id:null})
+      const r=zawody.get(c.race_id)
+      dopisz(o.ath,'cel',id,data(c.date),...start(o.ath,{nazwa:napis(c.name),data:data(c.date),zawody:r?r.id:null},r?.name??c.name,data(r?.date??c.date),r,'plan'))
     }
     if(o.zegarek)dopisz(o.ath,'zegarek','intervals',dzienW(ms(a.intervals_connected_at)??teraz),{od:ms(a.intervals_connected_at)})
   }
@@ -436,7 +463,7 @@ export function przeklad(paczka,{teraz=Date.parse(paczka.manifest.wykonano),godz
 
   const ile=WYCHODZACE.reduce((s,t)=>s+d[t].length,0)
   if(los.length!==ile)throw blad(500,'Bez losu zostało rekordów: '+(ile-los.length))
-  return {teraz,dzis,godziny:godz,osoby:[...osoby.values()].map(({wiersz,...o})=>o),losOsoby,historia,biegi,plan,
+  return {teraz,dzis,godziny:godz,osoby:[...osoby.values()].map(({wiersz,...o})=>o),losOsoby,historia,biegi,
     odznaki:new Map([...odznaki].map(([k,m])=>[k,[...m].map(([id,czas])=>({id,czas})).sort((a,b)=>a.czas-b.czas||a.id.localeCompare(b.id))])),
     relacje,wpisy,komentarze,brawa,pojedynki,wydarzenia,los,uwagi,pary}
 }

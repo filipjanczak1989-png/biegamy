@@ -94,13 +94,14 @@ export function prognozy(wyniki,dzis){
 // Sygnały do rozmowy. Każdy niesie liczby, z których powstał. Żaden nie mówi o zdrowiu ani o ryzyku urazu.
 export const PROGI={wzrost:1.3,podstawa:10000,monotonia:2,odczucia:2}
 export function sygnaly({wpisy,oceny=null,forma:f,dzis}){
-  const l=[],b=wpisy.filter(w=>w.grupa==='bieg'),okres=(a,z)=>b.filter(w=>w.dzien>=dodaj(dzis,a)&&w.dzien<=dodaj(dzis,z))
+  const l=[],b=wpisy.filter(w=>w.grupa==='bieg'),okres=(a,z)=>{const od=dodaj(dzis,a),koniec=dodaj(dzis,z);return b.filter(w=>w.dzien>=od&&w.dzien<=koniec)}
   const teraz=okres(-6,0),cztery=[0,1,2,3].map(i=>okres(-13-7*i,-7-7*i)),baza=suma(cztery.flat(),w=>w.metry)/4,metry=suma(teraz,w=>w.metry)
   if(cztery.every(t=>t.length)&&baza>=PROGI.podstawa&&metry>baza*PROGI.wzrost)l.push({rodzaj:'szybki wzrost kilometrów',metry,srednia:Math.round(baza)})
-  const wczesniej=new Set(wpisy.filter(w=>w.dzien>=dodaj(dzis,-41)&&w.dzien<=dodaj(dzis,-14)).map(w=>w.dzien)).size,ostatni=wpisy.map(w=>w.dzien).sort().at(-1)
+  const przed=dodaj(dzis,-41),dwa=dodaj(dzis,-14),tydzien=dodaj(dzis,-13)
+  const wczesniej=new Set(wpisy.filter(w=>w.dzien>=przed&&w.dzien<=dwa).map(w=>w.dzien)).size,ostatni=wpisy.map(w=>w.dzien).sort().at(-1)
   if(wczesniej>=8&&ostatni<dodaj(dzis,-9))l.push({rodzaj:'nagła przerwa',ostatni})
-  const ciezkie=(oceny??[]).filter(o=>o.feel==='bad'&&o.dzien>=dodaj(dzis,-13)&&o.dzien<=dzis)
-  if(ciezkie.length>=PROGI.odczucia)l.push({rodzaj:'kilka ciężkich treningów',ile:ciezkie.length,ocen:oceny.filter(o=>o.feel&&o.dzien>=dodaj(dzis,-13)&&o.dzien<=dzis).length})
+  const ciezkie=(oceny??[]).filter(o=>o.feel==='bad'&&o.dzien>=tydzien&&o.dzien<=dzis)
+  if(ciezkie.length>=PROGI.odczucia)l.push({rodzaj:'kilka ciężkich treningów',ile:ciezkie.length,ocen:oceny.filter(o=>o.feel&&o.dzien>=tydzien&&o.dzien<=dzis).length})
   if(f?.stan==='policzona'){
     if(f.dzis.tsb<TSB_PROGI.przeciazenie)l.push({rodzaj:'zmęczenie wyraźnie nad formą',tsb:f.dzis.tsb,prog:TSB_PROGI.przeciazenie})
     if(f.monotonia_7d>PROGI.monotonia)l.push({rodzaj:'mało zróżnicowany tydzień',monotonia:f.monotonia_7d})

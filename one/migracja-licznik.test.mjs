@@ -47,6 +47,11 @@ test('licznik akcji: do starej bazy trafia tylko to, czego ona nie zna, i każdy
     const m=o.p.wykonaj(id,'porownaj',{})
     poprawiany=m.wpisy.filter(w=>w.dostawca==='biegamy'&&w.metry===6000&&w.dzien>='2026-11-10')[0]??m.wpisy.find(w=>w.dostawca==='intervals'&&w.dzien>='2026-11-10'&&w.id!=='i9100001')
     await o.uslugi.koryguj(o.p,id,{id:poprawiany.id,dostawca:poprawiany.dostawca,operacja:'dystans',metry:poprawiany.metry+400,wersja:m.wersja})
+    // Spacery z ręki: jeden w czasie akcji, jeden schowany, jeden bez dystansu i jeden sprzed akcji. Do tego rower.
+    const {zapiszAktywnosc,wycofajAktywnosc}=o.uslugi.aktywnosci
+    for(const [n,rodzaj,dzien,metry] of [['a','Spacer','2026-12-20',4200],['b','Spacer','2026-12-21',3000],['c','Spacer','2026-12-20',null],['d','Rower','2026-12-20',30000],['e','Spacer','2026-11-02',5000]])
+      zapiszAktywnosc(o.p,id,{id:n.repeat(32),wersja:0,rodzaj,dzien,minuty:60,metry})
+    wycofajAktywnosc(o.p,id,{id:'b'.repeat(32),wersja:1,aktywna:false})
   })
   // Bartek połączył zegarek tylko w One. Jednego dnia ma już w starej bazie 95 km, a licznik przyjmuje najwyżej 100 km na dobę.
   await sesja(o,bartek,async id=>{o.uslugi.importy.zrodlo(o.p,id,'intervals',[zZegarka('i9200001',D1+8*H,8000,2700),zZegarka('i9200002',D2+15*H,20000,7000)])})
@@ -62,6 +67,10 @@ test('licznik akcji: do starej bazy trafia tylko to, czego ona nie zna, i każdy
     db.exec("INSERT INTO intervals_aktywnosci(org,konto,id,stan,podpis,dzien,dane,brak) SELECT org,konto,'i9200006',stan,podpis,dzien,dane,1 FROM intervals_aktywnosci WHERE id='i9200003'")
     db.close()
   }
+  // Marsz z zegarka Bartek przyjął do dziennika. Nadal liczy się raz, z zapisu zegarka.
+  o=otworzOne(k,{zegar:()=>T})
+  await sesja(o,bartek,async id=>{o.uslugi.aktywnosci.przyjmijZZegarka(o.p,id,{id:'f'.repeat(32),zegarek:'i9200003'})})
+  o.zamknij()
   staryWpis(730001,'ala',10.02,'55:00',D1+7*H,{nr:'i9100001'})
   staryWpis(730002,'ala',7.2,'39:50',D2+6*H,{nr:'i9100002'})
   staryWpis(730003,'ala',12,'1:02:00',D1+16*H)
@@ -69,6 +78,7 @@ test('licznik akcji: do starej bazy trafia tylko to, czego ona nie zna, i każdy
   const przed=naLiczniku(),B=s.eksportuj(T),{sql,raport}=licznik({paczka:B.paczka,katalog:k,zegar:()=>T})
   assert.equal(Math.round(raport.licznikKm*100),Math.round(przed*100))
   assert.deepEqual([raport.akcja,raport.dopisane,raport.osoby,raport.dopisaneKm,raport.poprawione,raport.juzLiczone],['dla-fabianka',4,2,37.7,1,1],'5,5 + 8 + 20 + marsz 4,2')
+  assert.deepEqual(raport.spaceryZReki,{ile:1,osob:1,km:4.2},'spaceru wpisanego w One z ręki plik nie dopisuje, więc raport o nim mówi')
   assert.deepEqual([raport.doDecyzji.podobne.length,raport.doDecyzji.zmienioneWObuMiejscach,raport.doDecyzji.ukryteWOne],[1,[],[]])
   assert.ok(!/\bdelete\b|\btruncate\b|\bdrop\b/i.test(sql.replace(/'(?:[^']|'')*'/g,"''")),'plik niczego nie kasuje')
   assert.ok(![...sql.matchAll(/insert into public\.(\w+)/g)].some(x=>x[1]!=='training_logs'),'tylko treningi')

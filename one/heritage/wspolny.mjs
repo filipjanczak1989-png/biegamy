@@ -166,12 +166,17 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     return
   }
   if(typ==='Starty'){
-    const r=await czytaj('starty')
-    // W Becie własne starty stoją wyżej (widok-startow.mjs). Tu zostają zawody przeniesione z BiegaMy.run, o ile są.
+    const r={...await czytaj('starty')}
+    // W Becie własne starty i kalendarz stoją wyżej (widok-startow.mjs), także te z BiegaMy.run. Tu zostaje tylko to, co minęło, żeby jedne zawody
+    // nie miały na ekranie dwóch różnych stanów.
     const beta=document.documentElement.hasAttribute('data-beta')
-    if(!r.dostepne&&beta)return
-    el(root,'h2',beta?'Zawody z BiegaMy.run':'Kalendarz zawodów')
-    el(root,'p','Cel i zgłoszenie są osobnymi etapami. Wynik wymaga potwierdzenia.')
+    if(beta){
+      const dzis=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
+      for(const n of ['starty','cele'])r[n]=(r[n]??[]).filter(w=>w.data<dzis)
+      if(!r.dostepne||!r.starty.length&&!r.cele.length)return
+    }
+    el(root,'h2',beta?'Dawne zawody z BiegaMy.run':'Kalendarz zawodów')
+    if(!beta)el(root,'p','Cel i zgłoszenie są osobnymi etapami. Wynik wymaga potwierdzenia.')
     if(!r.dostepne)return el(root,'p','Kalendarz zawodów nie jest jeszcze połączony z One. Plan treningów pozostaje w Moim tygodniu.','uwaga')
     if(!r.starty.length&&!r.cele.length)el(root,'p','Brak zatwierdzonych wydarzeń i celów.')
     if(r.cele.length)el(root,'h3','Cele bez powiązanego startu')

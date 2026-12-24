@@ -69,9 +69,10 @@ const polecenia={
     const tekst='Akcja '+r.akcja+', licznik w starej bazie: '+liczba(r.licznikKm)+' km\nTylko w One: treningów '+r.dopisane+', osób '+r.osoby+', razem '+liczba(r.dopisaneKm)+' km. Poprawki dystansu: '+r.poprawione+
       '. Już policzone z innego źródła: '+r.juzLiczone+(r.wylaczone?'\nDopisane wcześniej, a teraz do wyłączenia, bo stara baza ma ten trening od siebie, czeka on na odpowiedź albo osoba go schowała: '+r.wylaczone+'.':'')+(r.wlaczone?'\nWyłączone wcześniej, a teraz znowu do policzenia: '+r.wlaczone+'.':'')+(podobne.length?'\nCzeka na odpowiedź zawodników, czy to nie powtórzenie: treningów '+podobne.length+' u osób '+r.czekaOsob+', najwyżej '+liczba(r.czekaKm)+' km.'+(r.bezPytania?' Jeszcze o to nie zapytano: '+r.bezPytania+'. Pytania zada następne wczytanie.':' Pytanie czeka na nich w Moim koncie.'):'')+
       (decyzje>podobne.length?'\nDo decyzji, bez wpływu na licznik: '+Object.entries(reszta).filter(([,l])=>l.length).map(([n,l])=>opisy[n]+' '+l.length).join(', '):'')
-    if(!r.dopisane&&!r.poprawione&&!r.wylaczone&&!r.wlaczone)return tekst+'\nNie ma czego dopisać. Licznik ma już wszystko.'
+    const reka=r.spaceryZReki,spacery=reka.ile?'\nSpacery wpisane w One z ręki: '+reka.ile+' u osób '+reka.osob+', razem '+liczba(reka.km)+' km. Ten plik ich nie dopisuje, bo tylko osoba wie, czy stara aplikacja już je ma. Do akcji wpisuje je tam sama.':''
+    if(!r.dopisane&&!r.poprawione&&!r.wylaczone&&!r.wlaczone)return tekst+spacery+'\nNie ma czego dopisać.'+(podobne.length||reka.ile?'':' Licznik ma już wszystko.')
     writeFileSync(plik,sql,{mode:0o600})
-    return tekst+'\nZapisano '+plik+'. Nic nie zostało wykonane.'
+    return tekst+spacery+'\nZapisano '+plik+'. Nic nie zostało wykonane.'
   }},
   proba:{uzycie:'[--osob <liczba>]',opis:'całe przejście tam i z powrotem na wymyślonych danych',async fn(){const {proba}=await import('./proba.mjs');const r=await proba({osob:Number(opcje.osob??20),pisz:t=>console.log(t)});return wynik(r.ok,r.podsumowanie)}}
 }
