@@ -140,7 +140,7 @@ async function odnow(){
     komunikat.textContent='Sesja w BiegaMy.run została zamknięta. Zaloguj się ponownie.'
   }
 }
-function dokumenty(rodzic,poczatek,lista=[['/regulamin','regulamin Bety',' i '],['/prywatnosc','politykę prywatności','.']]){
+function dokumenty(rodzic,poczatek,lista=[['/regulamin','regulamin Bety',', '],['/prywatnosc','politykę prywatności',' i '],['/ograniczenia','czego One jeszcze nie robi','.']]){
   const p=el(rodzic,'p',poczatek)
   for(const [adres,nazwa,po] of lista){
     Object.assign(el(p,'a',nazwa),{href:adres,target:'_blank',rel:'noopener'})

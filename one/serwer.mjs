@@ -12,6 +12,7 @@ import {fileURLToPath} from 'node:url'
 import {platforma} from './platforma.mjs'
 import {dane as domyslne} from './dane.mjs'
 import {adapter} from './piper.mjs'
+import {ADRES,strona as ograniczenia} from './ograniczenia.mjs'
 import {SPORTOWE,wyciszSkrzynke} from './convergence/dawne.mjs'
 // ciaglosc.mjs to ekrany grupy i akcji One w układzie Heritage. Potrzebuje ich także samo One, bez bazy Heritage.
 const podstawowe=new Map([['/heritage/ciaglosc.mjs','heritage/ciaglosc.mjs'],['/lapy.mjs','lapy.mjs'],['/widok-fit.mjs','widok-fit.mjs'],['/widok-treningow.mjs','widok-treningow.mjs'],['/laboratorium.mjs','laboratorium.mjs'],['/rodzaje.mjs','rodzaje.mjs'],['/pokaz.mjs','pokaz.mjs'],['/widok-pomiaru.mjs','widok-pomiaru.mjs'],['/odcinki.mjs','odcinki.mjs'],['/okres.mjs','okres.mjs'],['/glos.mjs','glos.mjs'],['/odcinek.mjs','odcinek.mjs'],['/podcast.mjs','podcast.mjs'],['/posilki.mjs','posilki.mjs'],['/js/przepisy-szukaj.mjs','../js/przepisy-szukaj.mjs'],['/odczucia.mjs','odczucia.mjs'],['/lista-tygodnia.mjs','lista-tygodnia.mjs'],['/jadlo.mjs','jadlo.mjs'],['/cele.mjs','cele.mjs'],['/widok.mjs','widok.mjs'],['/','index.html'],['/styl.css','styl.css'],['/panel.mjs','panel.mjs'],['/znak.png','../logo_transparent.png']])
@@ -122,6 +123,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
     // Instalacja na telefonie: manifest i ikony.
     const zPwa=req.method==='GET'&&tozsamosc?.aplikacja?.plik(req.url)
     if(zPwa)return res.writeHead(200,{'Content-Type':zPwa.typ}).end(zPwa.tresc)
+    if(req.method==='GET'&&tozsamosc&&req.url===ADRES)return res.writeHead(200,{'Content-Type':'text/html;charset=utf-8'}).end(ograniczenia())
     // Powrót z intervals.icu niesie kod w adresie. Strona sama go z niego usuwa.
     const strona=req.url.startsWith('/zegarek?')?'/zegarek':req.url
     if(req.method==='GET'&&strony.has(strona)){

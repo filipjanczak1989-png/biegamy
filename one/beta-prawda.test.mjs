@@ -3,6 +3,8 @@ import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {SYSTEM} from './genesis/genesis.mjs'
 import {swiat,utc} from './convergence/swiat-fit.mjs'
+import {braki} from './convergence/dokumenty.mjs'
+import {TEKST} from './ograniczenia.mjs'
 import {LABORATORIUM} from './laboratorium.mjs'
 
 const kod=n=>readFileSync(new URL(n,import.meta.url),'utf8')
@@ -34,4 +36,21 @@ test('Czesław Next i World mają oznaczenie laboratorium wszędzie, gdzie możn
   for(const plik of ['panel.mjs','widok.mjs'])for(const linia of kod(plik).split('\n').filter(l=>/'(Czesław Next|World)'/.test(l)&&!l.includes("nazwa==='World'")))
     assert.match(linia,/laboratorium\(/,plik+': '+linia)
   assert.match(kod('panel.mjs'),/LABORATORIUM\?\.\[nazwa\]/)
+})
+
+test('strona z ograniczeniami otwiera się przed zalogowaniem i nie obiecuje więcej, niż serwer potrafi',async t=>{
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),r=await fetch(x.s.adres()+'/ograniczenia'),strona=await r.text(),tekst=readFileSync(TEKST,'utf8')
+  assert.deepEqual([r.status,r.headers.get('content-type'),braki(tekst)],[200,'text/html;charset=utf-8',[]])
+  assert.match(strona,/<h1>Co działa w Becie, a czego jeszcze nie ma<\/h1>/)
+  assert.doesNotMatch(strona,/<script/)
+  for(const nazwa of Object.keys(LABORATORIUM))assert.ok(tekst.includes(nazwa),nazwa)
+  // Gdy któreś z tych zdań przestanie być prawdą, ten test każe poprawić stronę.
+  const ania=await x.wejdz('ania'),piotr=await x.wejdz('piotr','trener')
+  assert.notEqual((await fetch(x.s.adres()+'/sw.js')).status,200,'powiadomienia i praca bez internetu')
+  assert.equal(await x.st('zlecBieg',{cel:'ania',id:null,data:'2026-12-23',typ:'Rower',metry:null,minuty:30,wersja:0},ania),403,'własny plan zawodnika')
+  assert.equal(await x.st('posilkiDnia',{data:'2026-12-23',cel:'ania'},piotr),403,'dieta u trenera')
+  const rower={cel:'ania',id:null,data:'2026-12-23',typ:'Rower',metry:null,minuty:30,wersja:0}
+  await x.s.ok('zlecBieg',rower,piotr)
+  await x.s.ok('zapiszAktywnosc',{id:'a'.repeat(32),wersja:0,rodzaj:'Rower',dzien:'2026-12-23',minuty:30,metry:null},ania)
+  assert.doesNotMatch(JSON.stringify((await x.s.ok('historiaSerii',{},ania)).realizacja),/"typ":"Rower","wykonanie":\{/,'wykonanie roweru z planu')
 })

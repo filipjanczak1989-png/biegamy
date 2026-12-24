@@ -154,6 +154,13 @@ def prawda_na_ekranie(tr, a):
         expect(a.locator('iframe')).to_be_visible()
         foto(a, 'laboratorium-' + nazwa.split()[0], False)
         klik(a, 'Wróć do tygodnia')
+    a.get_by_role('link', name='Co działa w Becie, a czego jeszcze nie ma').click()
+    expect(a.locator('h1')).to_have_text('Co działa w Becie, a czego jeszcze nie ma')
+    expect(a.locator('main')).to_contain_text('Forma i obciążenie. One ich nie liczy.')
+    foto(a, 'ograniczenia')
+    a.get_by_role('link', name='Wróć do BiegaMy One').click()
+    a.locator('.konta button').filter(has_text='Zawodnik 02').click()
+    gotowe(a)
     klik(a, 'Mój dzień')
     expect(a.locator('.laboratorium').get_by_role('button', name='Czesław Next')).to_be_visible()
 
