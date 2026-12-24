@@ -4800,7 +4800,7 @@ window._sprawdzOdznakiAkcji = async function (d, wklad) {
       (data || []).forEach(x => dni.add(String(x).slice(0, 10)));
     } catch (e) {}
   }
-  for (const id of O.doPrzyznania(d, wklad, dni)) await awardBadge(id);
+  for (const id of await O.doPrzyznaniaPewne(sb, d, wklad, dni, window._earnedBadges)) await awardBadge(id);
 };
 
 window.loadWeather = async function() {
@@ -15164,16 +15164,28 @@ async function loadAchievements() {
       o wyzwaniu, a bezglosnie wejda wylacznie zaleglosci historyczne. */
 const BADGE_BACKFILL_KEY = 'bm_badges_backfill_v4_';
 
+/* blizna-643: bieg z zegarka, przy którym stoi pytanie „To ten sam trening?”, do odznak się nie liczy, bo przyznana odznaka już nie znika. Po odpowiedzi
+   loadLogs woła checkBadges jeszcze raz. Bez migracji 20261285 (PGRST202) liczymy jak dotąd; przy innym błędzie oddajemy null i odznaki czekają do następnego wczytania. */
+window._bezSpornychPowtorek = async function (logi) {
+  const od = Date.now() - 15 * 864e5;   // baza pyta o biegi z 14 dni
+  if (!logi || !logi.some(l => l.source === 'intervals' && Date.parse(l.logged_at) >= od)) return logi;
+  const { data, error } = await sb.rpc('powtorki_sporne');
+  if (error && error.code !== 'PGRST202') { console.error('[odznaki] powtórki:', error.message); return null; }
+  const sporne = new Set((data || []).map(s => s.id));
+  return logi.filter(l => !sporne.has(l.id));
+};
+
 async function checkBadges() {
   if (!_athleteId) return;
   await loadAchievements();
 
-  const { data: hist, error: histErr } = await sb.from('training_logs')
-    .select('logged_at,distance_km,training_type,pace,feel')   // dokładnie te pola, które czytają reguły
+  const { data: wszystkie, error: histErr } = await sb.from('training_logs')
+    .select('id,source,logged_at,distance_km,training_type,pace,feel')   // id i source: pytania o powtórki niżej; reszta to dokładnie pola, które czytają reguły
     .eq('athlete_id', _athleteId)
     .not('training_type', 'like', '__badge__%')
     .order('logged_at', { ascending: true });
   if (histErr) { console.error('[odznaki] historia:', histErr.message); return; }
+  const hist = await window._bezSpornychPowtorek(wszystkie);
   if (!hist || !hist.length) return;
 
   // Pierwszy przebieg po naprawie zgarnia zaległości z całej historii — cicho.

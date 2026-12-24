@@ -39,12 +39,13 @@ test('(3) bieg dodany osobno blokuje wpis tylko wtedy, gdy wpis mógł go opisyw
   const wieczor = wpis('B', utc(19));
   assert.deepEqual(M.rozstrzygnijKolizje(zegarek(utc(18)), [wieczor, osobny('R', utc(7, 30), utc(19, 30))]), OSOBNO('wpis_ma_juz_pare'), 'wieczorny wpis mógł opisywać oba biegi');
   assert.deepEqual(M.rozstrzygnijKolizje(pozny, [rano, osobny('W', utc(18), utc(18, 40), { duration: '45:00' })]), RAZEM('A'), 'inny czas to nie para');
-  // Import sprzed poprawki strefy (blizna-444) miał start przesunięty, więc niczego nie dowodzi. Bez startu i bez chwili importu też nie.
-  const dawny = { created_at: '2026-12-01T17:59:59Z' };
-  for (const o of [dawny, { created_at: null }, { logged_at: null }, { logged_at: '2026-12-23T18:00:00' }]) {
+  for (const o of [{ logged_at: null }, { logged_at: '2026-12-23T18:00:00' }]) {   // bez startu biegu nie ma dowodu; start sprzed poprawki strefy: blizna-638 (6)
     assert.deepEqual(M.rozstrzygnijKolizje(pozny, [rano, osobny('W', utc(18), utc(18, 40), o)]), OSOBNO('wpis_ma_juz_pare'), JSON.stringify(o));
   }
-  assert.deepEqual(M.rozstrzygnijKolizje(pozny, [rano, osobny('W', utc(18), '2026-12-01T18:00:00Z')]), RAZEM('A'), 'od poprawki strefy start jest wiarygodny');
+  // Wpis z południa o porannym biegu: wieczorny bieg obok niczego tu nie zmienia, więc wynik nie zależy od kolejności dostaw.
+  const poludnie = wpis('A', utc(13));
+  assert.deepEqual(M.rozstrzygnijKolizje(pozny, [poludnie]), RAZEM('A'));
+  assert.deepEqual(M.rozstrzygnijKolizje(pozny, [poludnie, osobny('W', utc(18), utc(18, 40))]), RAZEM('A'));
 });
 
 test('(4) wątpliwość zostaje wątpliwością: bez dowodu, bez czasu i z innym czasem import idzie osobno', () => {
@@ -81,9 +82,8 @@ test('(6) 6000 losowych dni: łączymy dokładnie wtedy, gdy został jeden możl
     const koniec = (start, t) => Date.parse(start) + (s(t) - 120) * 1000, km = (k) => k.distance_km === akt.distance_km;
     const sprzed = (w, start, t) => w.created_at != null && Date.parse(w.created_at) < koniec(start, t);
     const ludzkie = dzien.filter((k) => km(k) && k.source !== 'intervals' && k.external_source !== 'intervals'), mozliwe = ludzkie.filter((k) => !sprzed(k, akt.start, akt.duration));
-    const k = mozliwe[0], para = k && k.duration && dzien.some((z) => km(z) && z.source === 'intervals' && z.duration && zgodny(z.duration, k.duration)
-      && !(z.created_at != null && sprzed(k, z.logged_at, z.duration)));
-    const kilka = ludzkie.length > 1 || (k && k.duration && dzien.some((z) => km(z) && z.external_source === 'intervals' && z.duration && zgodny(z.duration, k.duration)));
+    const k = mozliwe[0], para = k && k.duration && dzien.some((z) => km(z) && z.source === 'intervals' && z.duration && zgodny(z.duration, k.duration) && !sprzed(k, z.logged_at, z.duration));
+    const kilka = ludzkie.length > 1 || (k && k.duration && dzien.some((z) => km(z) && z.source !== 'intervals' && z.external_source === 'intervals' && z.duration && zgodny(z.duration, k.duration)));
     const swiezy = k && k.created_at != null && Date.parse(k.created_at) <= Date.parse(akt.start) + (s(akt.duration) + 2 * 3600) * 1000;
     const pasuje = mozliwe.length === 1 && k.duration && zgodny(k.duration, akt.duration) && !para, ma = pasuje && (!kilka || swiezy) ? k.id : null, w = M.rozstrzygnijKolizje(akt, dzien);
     assert.equal(w.akcja === 'wzbogac' ? w.cel : null, ma, JSON.stringify({ akt, dzien, w }));

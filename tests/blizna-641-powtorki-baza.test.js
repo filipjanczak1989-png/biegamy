@@ -78,7 +78,7 @@ test('(2) test po skutku: zielony przed wdrożeniem (w transakcji, bez śladu) i
   try {
     const caly = (...s) => blad(() => pg.sql('begin;\n' + s.join('\n') + '\nrollback;'));
     assert.match(caly(TEST_SQL), /FAIL 0/);
-    assert.match(caly(bezTx(MIG), bezTx(MIG), TEST_SQL), /TESTY POWTOREK ZIELONE: 43 asercji/);
+    assert.match(caly(bezTx(MIG), bezTx(MIG), TEST_SQL), /TESTY POWTOREK ZIELONE: 49 asercji/);
     assert.match(caly(bezTx(MIG), bezTx(WYC), TEST_SQL), /FAIL 0/);
     assert.equal(pg.sql("select count(*) from pg_class where relname like 'powtorki%'"), '0', 'próba zostawiła ślad');
     assert.match(pg.sql(MIG), /^ZASTOSOWANO 20261285: pytania o importy od \d{4}-/);
@@ -120,7 +120,32 @@ test('(4) kto i o co: najwyżej 5 pytań od najnowszego, bez wyników biegu akcj
     // Młodszy profil tego samego konta: funkcje biorą najstarszy.
     pg.sql(`insert into public.athletes values ('${konto(950)}', '${user(1)}', null, now())`);
     assert.equal(moje().pytania.length, 5);
+    // Odznaki pomijają wszystkie wątpliwe biegi, nie tylko pięć pokazanych; to samo konto i ten sam profil.
+    const sporne = (n) => JSON.parse(pg.sql(jako(n) + "select coalesce(jsonb_agg(jsonb_build_array(s.id, s.km) order by s.km), '[]') from public.powtorki_sporne() s;"));
+    assert.deepEqual(sporne(1), [0, 1, 2, 3, 4, 5].map((i) => [konto(1100 + i), 10 + i]));
+    assert.deepEqual(sporne(2), []);
     assert.match(blad(() => pg.sql(`set role service_role; select public.powtorki__pary('${konto(1)}')`)), /permission denied/);
+  } finally { pg.zamknij(); }
+});
+
+/* Granice pytania: szerzej niż import, bo samo pytanie niczego nie zmienia. Bieg z zegarka 18:00 do 18:30, wpis pod dzisiejszym południem, import o 21:00. */
+test('(7) o co pytamy: zaokrąglony dystans i czas, wpis zrobiony z góry, bieg przez północ', { skip: !jest && 'brak PostgreSQL' }, () => {
+  const pg = nowaBaza();
+  const po = 1115, przed = 1000, TAK = 1, NIE = 0;   // chwila zapisu wpisu: 18:35 albo 16:40
+  const biegi = [
+    ['5,3 km po biegu', { km: 5.3, zapis: po }, {}, TAK], ['5,31 km po biegu', { km: 5.31, zapis: po }, {}, NIE],
+    ['20 i 21 km po biegu', { km: 20, zapis: po }, { km: 21 }, TAK], ['20 i 21,2 km po biegu', { km: 20, zapis: po }, { km: 21.2 }, NIE],
+    ['czas o 5 minut inny', { czas: '20:00', zapis: po }, { czas: '15:00' }, TAK], ['czas o 5 minut i sekundę inny', { czas: '20:01', zapis: po }, { czas: '15:00' }, NIE],
+    ['czas o 20 % inny', { czas: '60:00', zapis: 1150 }, { czas: '48:00' }, TAK], ['czas o ponad 20 % inny', { czas: '60:01', zapis: 1150 }, { czas: '48:00' }, NIE],
+    ['z góry, to samo', { zapis: przed }, {}, TAK], ['z góry, inny dystans', { km: 5.1, zapis: przed }, {}, NIE],
+    ['z góry, czas o 3 minuty', { czas: '33:00', zapis: przed }, {}, TAK], ['z góry, czas o 4 minuty', { czas: '34:00', zapis: przed }, {}, NIE],
+    ['dwie minuty przed metą liczymy jak po biegu', { km: 5.2, zapis: 1108 }, {}, TAK], ['trzy minuty przed metą już nie', { km: 5.2, zapis: 1107 }, {}, NIE],
+    ['przez północ, wpis pod dniem startu', { start: 720, zapis: 1475 }, { start: 1425, import: 1480 }, TAK], ['przez północ, wpis pod dniem mety', { start: 2160, zapis: 1475 }, { start: 1425, import: 1480 }, TAK],
+    ['wieczorny bieg, wpis pod następnym dniem', { start: 2160, zapis: po }, {}, NIE], ['wpis pod dniem wcześniejszym', { start: -720, zapis: po }, {}, NIE],
+  ];
+  try {
+    pg.sql(MIG + odWczoraj + biegi.map(([, w, z], i) => wiersz(i + 1, konto(2000 + i), w) + zegarek(i + 1, konto(3000 + i), z.start ?? 1080, z.import ?? 1260, z)).join('\n'));
+    for (let i = 0; i < biegi.length; i++) assert.equal(Number(pg.sql(`select count(*) from public.powtorki__pary('${konto(i + 1)}')`)), biegi[i][3], biegi[i][0]);
   } finally { pg.zamknij(); }
 });
 

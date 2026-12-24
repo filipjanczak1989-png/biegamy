@@ -24,9 +24,23 @@ Licznik i kwota od Filipa liczą się na żywo z `training_logs`, więc brakują
 `logged_at` wpisu człowieka to dzień z doklejonym południem, więc o porze nic nie mówi. Mówi o niej `created_at`, czyli chwila zapisu. Trening wpisuje się po nim, dlatego wpis
 starszy niż koniec biegu z zegarka opisuje inny trening i bieg wchodzi osobno (`wpis_sprzed_biegu`). Zapas na różnicę zegarów: 2 minuty.
 
-- Warunek jest ostatni i może tylko odmówić scalenia. Tam, gdzie reguła z 8.12 nie łączyła, dalej nie łączy.
+- Warunek jest ostatni i może tylko odmówić scalenia. Tam, gdzie reguła z 8.12 nie łączyła, dalej nie łączy, z jednym wyjątkiem opisanym niżej (K2-A).
 - Bez `created_at` (wpisy sprzed 16.08.2026), bez startu ze strefą albo bez czasu nie ma dowodu i wszystko działa jak dotąd.
-- Zmienione: `_shared/kolizja-importu.mjs` oraz po dwa miejsca w `intervals-sync` i `intervals-webhook`. Bez migracji, bez zmian w stronach.
+- Zmienione: `_shared/kolizja-importu.mjs` oraz po kilka miejsc w `intervals-sync` i `intervals-webhook`. Bez migracji, bez zmian w stronach.
+
+## Po audycie Astry (24.12.2026)
+
+Astra zablokowała `46102326` (gałąź `codex/audyt-k2-46102326`). Obie usterki potwierdzone i poprawione, każda z jej niezmienioną próbą:
+
+| Znalezisko | Było na 46102326 | Jest |
+|---|---|---|
+| **K2-A, regresja z tej poprawki.** Zegarek ma oba biegi, a wieczorny dochodzi przed porannym (opóźniona synchronizacja). Wieczorny stawał obok porannego wpisu jako „stara para” i blokował poranny | 3 treningi, 15 km, więcej w liczniku i za wcześnie odznaka za 50 km | 2 treningi, 10 km, poranny bieg w porannym wpisie |
+| **K2-B, stary błąd synchronizacji.** Ta sama aktywność dwa razy w jednej odpowiedzi: raz trafiała do wpisu, raz obok niego | 10 km | 5 km |
+
+Wpis starszy niż koniec biegu, który zegarek dodał osobno, nie jest jego parą. Synchronizacja bierze każdą aktywność z paczki raz. Test (7) w bliźnie 638 puszcza prawdziwy kod
+obu importów przez 11 układów dostaw, dwie pory wpisu i cztery układy kanałów. Wynik jest zawsze ten sam.
+
+Pozostałe odchylenia z jej macierzy to znane granice z listy niżej i progi reguły z 8.12 (dystans co do 0,1 km, czas do 2 minut albo 10 %, wpis pod dniem mety po północy).
 
 ## Co zostaje
 

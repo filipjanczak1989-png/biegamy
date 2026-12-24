@@ -133,24 +133,42 @@ begin
   -- 7. o co nie pytamy
   delete from public.training_logs where id in (a, b);
   if exists (select 1 from public.powtorki__pary(k1) q where q.zegarek_id = z) then raise exception 'FAIL 7a: pytanie bez wpisu'; end if;
-  perform pg_temp.wpis(k1, d0 + interval '6 hours');                                            -- zapisany w trakcie biegu
+  perform pg_temp.wpis(k1, d0 + interval '6 hours', '7:30:00', 'Spokojny', 77.9);               -- zapisany w trakcie biegu, dystans inny niż przyjmuje import
+  perform pg_temp.wpis(k1, d0 + interval '6 hours', '6:30:00');                                 -- to samo z czasem
   perform pg_temp.wpis(k1, d0 + interval '22 hours');                                           -- zapisany po imporcie
   perform pg_temp.wpis(k1, d0 + interval '20 hours', '5:00:00');                                -- inny czas
   perform pg_temp.wpis(k1, d0 + interval '20 hours', '7:30:00', 'Rower');                       -- inna klasa
-  perform pg_temp.wpis(k1, d0 + interval '20 hours', '7:30:00', 'Spokojny', 77.9);              -- inny dystans
+  perform pg_temp.wpis(k1, d0 + interval '20 hours', '7:30:00', 'Spokojny', 81.61);             -- dystans inny o ponad 5 %
   perform pg_temp.wpis(k1, d0 + interval '20 hours', '7:30:00', 'Spokojny', 77.7, d0 - interval '12 hours');   -- inny dzień
   perform pg_temp.wpis(k2, d0 + interval '20 hours');                                           -- cudzy
   b := pg_temp.wpis(k1, d0 + interval '19 hours'); update public.training_logs set external_source = 'intervals' where id = b;   -- połączony już z innym biegiem
   if exists (select 1 from public.powtorki__pary(k1) q where q.zegarek_id = z) then raise exception 'FAIL 7b: pytanie o inny trening'; end if;
   a := pg_temp.wpis(k1, d0 + interval '20 hours', null);                                        -- bez czasu: pytamy
   if (select count(*) from public.powtorki__pary(k1) q where q.zegarek_id = z and q.wpis_id = a) <> 1 then raise exception 'FAIL 7c: brak pytania przy wpisie bez czasu'; end if;
+  delete from public.training_logs where id = a;
+  a := pg_temp.wpis(k1, d0 + interval '6 hours');                                               -- odhaczony przed końcem biegu, dystans i czas zgodne
+  if (select count(*) from public.powtorki__pary(k1) q where q.zegarek_id = z and q.wpis_id = a) <> 1 then raise exception 'FAIL 7f: brak pytania przy wpisie zrobionym z góry'; end if;
+  delete from public.training_logs where id = a;
+  a := pg_temp.wpis(k1, d0 + interval '20 hours', '6:05:00', 'Spokojny', 81.6);                 -- wpisany po biegu na oko
+  if (select count(*) from public.powtorki__pary(k1) q where q.zegarek_id = z and q.wpis_id = a) <> 1 then raise exception 'FAIL 7g: brak pytania przy zaokrąglonym wpisie'; end if;
+  z2 := pg_temp.zegarek(k1, d0 - interval '3 hours', d0 + interval '21 hours', '3:01:00');      -- nocny: start o 21:00 dzień wcześniej, meta minutę po północy
+  b := pg_temp.wpis(k1, d0 + interval '10 minutes', '3:00:00');
+  if (select count(*) from public.powtorki__pary(k1) q where q.zegarek_id = z2 and q.wpis_id = b) <> 1 then raise exception 'FAIL 7h: brak pytania o bieg przez północ'; end if;
+  execute 'set local role authenticated';
+  if (select array_agg(s.id order by s.id) from public.powtorki_sporne() s where s.id in (z, z2)) is distinct from (select array_agg(x order by x) from unnest(array[z, z2]) x)
+     or (select s.km from public.powtorki_sporne() s where s.id = z) is distinct from 77.72 then raise exception 'FAIL 7i: sporne bez pytania albo bez kilometrów'; end if;
+  perform set_config('request.jwt.claims', json_build_object('sub', u2, 'role', 'authenticated')::text, true);
+  if exists (select 1 from public.powtorki_sporne() s where s.id in (z, z2)) then raise exception 'FAIL 7j: cudze sporne'; end if;
+  perform set_config('request.jwt.claims', json_build_object('sub', u1, 'role', 'authenticated')::text, true);
+  execute 'reset role';
+  delete from public.training_logs where id in (z2, b);
   update public.powtorki_ustawienia set od = d0 + interval '21 hours 1 second';
   if exists (select 1 from public.powtorki__pary(k1) q where q.zegarek_id = z) then raise exception 'FAIL 7d: pytanie o import sprzed daty startu'; end if;
   update public.powtorki_ustawienia set od = d0 + interval '20 hours 59 minutes';
   b := pg_temp.wpis(k1, d0 - interval '19 days 4 hours', '7:30:00', 'Spokojny', 77.7, d0 - interval '19 days 12 hours');   -- dawny trening, wczytany dopiero teraz
   z2 := pg_temp.zegarek(k1, d0 - interval '19 days 20 hours', d0 + interval '21 hours');
   if exists (select 1 from public.powtorki__pary(k1) q where q.zegarek_id = z2) then raise exception 'FAIL 7e: pytanie o trening sprzed 14 dni'; end if;
-  n := n + 5;
+  n := n + 10;
 
   -- 8. kopia do cofnięcia znika po 14 dniach i razem z wpisem
   execute 'set local role authenticated';
@@ -177,8 +195,9 @@ begin
   begin perform public.powtorki_moje(); raise exception 'FAIL 9a'; exception when insufficient_privilege then null; end;
   begin perform public.powtorka_odpowiedz(z, a); raise exception 'FAIL 9b'; exception when insufficient_privilege then null; end;
   begin perform public.powtorka_cofnij(z); raise exception 'FAIL 9c'; exception when insufficient_privilege then null; end;
+  begin perform public.powtorki_sporne(); raise exception 'FAIL 9d'; exception when insufficient_privilege then null; end;
   execute 'reset role';
-  n := n + 3;
+  n := n + 4;
 
   raise exception 'TESTY POWTOREK ZIELONE: % asercji (transakcja wycofana)', n;
 end $T$;

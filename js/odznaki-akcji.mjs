@@ -98,6 +98,17 @@
     return out;
   }
 
+  /** doPrzyznania bez kilometrów, o które stoi pytanie „To ten sam trening?” (blizna-643, migracja 20261285): przyznana odznaka już nie znika. Pyta bazę tylko wtedy,
+   *  gdy jest nowa odznaka za kilometry (mam = Set już zdobytych). Bez migracji (PGRST202) jak dotąd; przy innym błędzie odznaki za kilometry czekają do następnego razu. */
+  async function doPrzyznaniaPewne(sb, d, wklad, dniAktywne, mam, teraz) {
+    var ids = doPrzyznania(d, wklad, dniAktywne, teraz), r;
+    if (!ids.some(function (id) { return znajdz(id).km && !(mam && mam.has(id)); })) return ids;
+    try { r = await sb.rpc("powtorki_sporne"); } catch (e) { r = { error: e }; }
+    if (r.error && r.error.code === "PGRST202") return ids;
+    var km = r.error ? 0 : (r.data || []).reduce(function (suma, s) { return suma - (Number(s.km) || 0); }, Number(wklad.km));
+    return doPrzyznania(d, Object.assign({}, wklad, { km: km }), dniAktywne, teraz);
+  }
+
   /* POP-UP poza Dziś: kalendarz nie ma #badge-popup z zawodnik.html. Ten sam wygląd i czas, kolejka, gdy odznak jest kilka. */
   var KOLOR = { common: "#e8a040", rare: "#aac8ff", epic: "#c87ef0" }, _kolejka = [], _pokazuje = false;
   function nastepnyPopup() {
@@ -127,7 +138,7 @@
       var w = await sb.rpc("akcja_moj_wklad", { p_slug: slug }), r = await sb.rpc("akcja_moje_dni", { p_slug: slug }), dni = new Set();
       if (w.error) return nowe;
       ((r && r.data) || []).forEach(function (x) { dni.add(String(x).slice(0, 10)); });
-      var ids = doPrzyznania(d, w.data, dni, teraz);
+      var ids = await doPrzyznaniaPewne(sb, d, w.data, dni, null, teraz);
       if (!ids.length) return nowe;
       var ma = await sb.from("achievements").select("badge_id").eq("athlete_id", athleteId).in("badge_id", ids);
       if (ma.error) return nowe;
@@ -147,5 +158,5 @@
 
   g.BM_ODZNAKI_AKCJI = { przyznajPoLogu: przyznajPoLogu, get LISTA() { return listaZBiegami(); }, czyAkcyjna: czyAkcyjna, znajdz: znajdz, nazwa: nazwa, src: src, zaslepka: zaslepka, onerrorAttr: onerrorAttr, biegDef: biegDef,
     ustawObraz: ustawObraz, oknoOtwarte: oknoOtwarte, katalogWidoczny: katalogWidoczny, seria7: seria7,
-    doPrzyznania: doPrzyznania, dzienWaw: dzienWaw, KATALOG_PLIKOW: KATALOG_PLIKOW };
+    doPrzyznania: doPrzyznania, doPrzyznaniaPewne: doPrzyznaniaPewne, dzienWaw: dzienWaw, KATALOG_PLIKOW: KATALOG_PLIKOW };
 })(typeof globalThis !== "undefined" ? globalThis : this);

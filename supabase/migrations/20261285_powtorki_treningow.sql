@@ -7,10 +7,13 @@
 -- 1) powtorki_ustawienia: jeden wiersz z datą, od której importów dotyczą pytania. Domyślnie chwila zastosowania migracji, więc historii nie rusza.
 -- 2) powtorki_decyzje: jedna odpowiedź na wiersz z zegarka. Przy połączeniu trzyma kopię tego wiersza i pól wpisu sprzed połączenia, żeby dało się cofnąć.
 --    Kopia znika po 14 dniach (sprząta powtorki_moje) i razem z wpisem albo kontem (kaskada). Tabel nie widać z przeglądarki: RLS bez polityk, zero uprawnień.
--- 3) powtorki__pary(konto): wiersze z zegarka i wpisy, które mogą je opisywać: ten sam dzień w Warszawie, klasa (bieg / nie-bieg) i dystans co do 0,1 km,
---    czas zgodny albo nieznany, wpis zapisany po biegu i przed importem. Wpis zapisany po imporcie nie pyta, bo formularz zapytał przy zapisie.
+-- 3) powtorki__pary(konto): wiersze z zegarka i wpisy sprzed importu, które mogą je opisywać: ta sama klasa (bieg / nie-bieg), dzień startu albo mety w Warszawie.
+--    Pytanie nic samo nie zmienia, więc łapie szerzej niż import. Wpis zapisany po biegu: dystans różny najwyżej o 0,3 km albo 5 %, czas o 5 minut albo 20 %, albo nieznany.
+--    Wpis zapisany przed końcem biegu (ktoś odhaczył trening z góry albo to inny bieg): dystans i czas zgodne tak jak w imporcie.
+--    Wpis zapisany po imporcie nie pyta, bo formularz zapytał przy zapisie.
 --    Tylko treningi z ostatnich 14 dni, więc pierwsze wczytanie dawnej historii nie zasypuje pytaniami. Bez biegów, które są wynikiem w biegu akcji: tam obowiązuje osobna zasada wyniku.
 -- 4) powtorki_moje(): pytania zalogowanego (najwyżej 5, od najnowszego) i jego odpowiedzi z ostatniej doby, które może cofnąć.
+--    powtorki_sporne(): wszystkie wiersze z zegarka, o które jeszcze pytamy (numer, kilometry). Odznaki liczą bez nich, bo przyznana odznaka już nie znika.
 -- 5) powtorka_odpowiedz(zegarek, wpis): z wpisem = ten sam trening (wpis zostaje i dostaje dane z zegarka, osobny wiersz znika), bez wpisu = osobny trening.
 --    Zwraca 'polaczony' | 'osobny' | 'nieaktualne' | 'odmowa' | 'zle-dane'.
 -- 6) powtorka_cofnij(zegarek): przywraca stan sprzed odpowiedzi. Zmian, które zawodnik zrobił we wpisie później, nie cofa. 'cofniety' | 'nieaktualne' | 'odmowa' | 'zle-dane'.
@@ -83,14 +86,15 @@ as $f$
     join public.training_logs w
       on w.athlete_id = p_konto and w.source is distinct from 'intervals' and w.external_source is distinct from 'intervals'
      and w.logged_at between z.logged_at - interval '36 hours' and z.logged_at + interval '36 hours'
-     and (w.logged_at at time zone 'Europe/Warsaw')::date = (z.logged_at at time zone 'Europe/Warsaw')::date
-     and round(w.distance_km::numeric, 1) = round(z.distance_km::numeric, 1)
+     and (w.logged_at at time zone 'Europe/Warsaw')::date in ((z.logged_at at time zone 'Europe/Warsaw')::date,
+                                                               ((z.logged_at + coalesce(zc.sek, 0) * interval '1 second') at time zone 'Europe/Warsaw')::date)
      and coalesce(public.is_run_type(w.training_type), false) = coalesce(public.is_run_type(z.training_type), false)
      and coalesce(w.training_type, '') not like '\_\_badge\_\_%'
      and w.created_at < z.created_at
-   cross join lateral (select nullif(public.forma_czas_s(w.duration), 0) as sek) wc
-   where coalesce(abs(wc.sek - zc.sek) <= greatest(120, 0.1 * greatest(wc.sek, zc.sek)), true)
-     and coalesce(w.created_at >= z.logged_at + (zc.sek - 120) * interval '1 second', true)
+   cross join lateral (select nullif(public.forma_czas_s(w.duration), 0) as sek, w.created_at < z.logged_at + coalesce(zc.sek - 120, 0) * interval '1 second' as przed) wc
+   where case when wc.przed then round(w.distance_km::numeric, 1) = round(z.distance_km::numeric, 1)
+              else abs(w.distance_km::numeric - z.distance_km::numeric) <= greatest(0.3, 0.05 * z.distance_km::numeric) end
+     and coalesce(abs(wc.sek - zc.sek) <= case when wc.przed then greatest(120, 0.1 * greatest(wc.sek, zc.sek)) else greatest(300, 0.2 * greatest(wc.sek, zc.sek)) end, true)
      and not exists (select 1 from public.powtorki_decyzje d where d.zegarek_id = z.id)
      and not exists (select 1 from public.akcja_bieg_uczestnicy b where b.wynik_log_id = z.id);
 $f$;
@@ -156,6 +160,18 @@ begin
    where d.athlete_id = v_konto and d.kiedy > now() - interval '24 hours';
   return jsonb_build_object('pytania', coalesce(v_pytania, '[]'::jsonb), 'cofnij', coalesce(v_cofnij, '[]'::jsonb));
 end;
+$f$;
+
+create or replace function public.powtorki_sporne()
+returns table (id uuid, km numeric)
+language sql
+stable
+security definer
+set search_path = ''
+as $f$
+  select z.id, z.distance_km::numeric
+    from public.training_logs z
+   where z.id in (select p.zegarek_id from public.powtorki__pary((select a.id from public.athletes a where a.user_id = auth.uid() order by a.created_at limit 1)) p);
 $f$;
 
 create or replace function public.powtorka_odpowiedz(p_zegarek uuid, p_wpis uuid default null)
@@ -275,8 +291,8 @@ end;
 $f$;
 
 revoke all on function public.powtorki__pary(uuid), public.powtorki__pola(jsonb), public.powtorki__zapisz(uuid, jsonb), public.powtorki_moje(),
-  public.powtorka_odpowiedz(uuid, uuid), public.powtorka_cofnij(uuid) from public, anon, authenticated, service_role;
-grant execute on function public.powtorki_moje(), public.powtorka_odpowiedz(uuid, uuid), public.powtorka_cofnij(uuid) to authenticated;
+  public.powtorki_sporne(), public.powtorka_odpowiedz(uuid, uuid), public.powtorka_cofnij(uuid) from public, anon, authenticated, service_role;
+grant execute on function public.powtorki_moje(), public.powtorki_sporne(), public.powtorka_odpowiedz(uuid, uuid), public.powtorka_cofnij(uuid) to authenticated;
 
 do $$
 declare
@@ -297,12 +313,12 @@ begin
       raise exception '20261285: rola % może wołać funkcję pomocniczą; nic nie zapisane', f;
     end if;
   end loop;
-  foreach f in array array['public.powtorki_moje()', 'public.powtorka_odpowiedz(uuid, uuid)', 'public.powtorka_cofnij(uuid)'] loop
+  foreach f in array array['public.powtorki_moje()', 'public.powtorki_sporne()', 'public.powtorka_odpowiedz(uuid, uuid)', 'public.powtorka_cofnij(uuid)'] loop
     if has_function_privilege('anon', f, 'execute') or not has_function_privilege('authenticated', f, 'execute') then
       raise exception '20261285: złe uprawnienia do %; nic nie zapisane', f;
     end if;
   end loop;
-  foreach f in array array['public.powtorki__pary(uuid)', 'public.powtorki__zapisz(uuid, jsonb)', 'public.powtorki_moje()', 'public.powtorka_odpowiedz(uuid, uuid)', 'public.powtorka_cofnij(uuid)'] loop
+  foreach f in array array['public.powtorki__pary(uuid)', 'public.powtorki__zapisz(uuid, jsonb)', 'public.powtorki_moje()', 'public.powtorki_sporne()', 'public.powtorka_odpowiedz(uuid, uuid)', 'public.powtorka_cofnij(uuid)'] loop
     select coalesce(array_to_string(p.proconfig, ','), '') into d from pg_proc p where p.oid = f::regprocedure and p.prosecdef;
     if d is null or d not in ('search_path=', 'search_path=""') then
       raise exception '20261285: funkcja % bez uprawnień właściciela albo z niepustym search_path (%); nic nie zapisane', f, d;

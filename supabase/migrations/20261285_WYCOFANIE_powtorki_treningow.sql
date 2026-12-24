@@ -7,6 +7,7 @@ begin;
 drop function if exists public.powtorka_cofnij(uuid);
 drop function if exists public.powtorka_odpowiedz(uuid, uuid);
 drop function if exists public.powtorki_moje();
+drop function if exists public.powtorki_sporne();
 drop function if exists public.powtorki__zapisz(uuid, jsonb);
 drop function if exists public.powtorki__pola(jsonb);
 drop function if exists public.powtorki__pary(uuid);

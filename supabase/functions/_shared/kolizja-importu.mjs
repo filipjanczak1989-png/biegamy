@@ -92,11 +92,13 @@ export function wpisanyPrzedKoncem(wpis, akt) {
 
 const zZegarka = (k) => String(k.source || '') === 'intervals' || String(k.external_source || '') === 'intervals';
 
-/* Czy wpis człowieka może być tym samym treningiem co wiersz, który zegarek dodał osobno. Wpis już połączony (source inne niż 'intervals') jest swoją
-   własną parą, więc nią nie jest. Import sprzed 1.12.2026 18:00 UTC zapisywał godzinę startu z przesuniętą strefą (blizna-444): z niej nie ma dowodu. */
+/* K2-A (24.12.2026, audyt Astry): wieczorny bieg z zegarka doszedł przed porannym i stał obok porannego wpisu jako „stara para”, więc poranny bieg
+   nie trafiał już do swojego wpisu i dzień miał 15 km zamiast 10. Ten sam dowód co wyżej: wpis starszy niż koniec biegu, który zegarek dodał osobno,
+   nie jest jego parą. Do 1.12.2026 18:00 UTC import zapisywał start z przesuniętą strefą (blizna-444, zimą o godzinę), więc starszym wierszom nie ufamy. */
 const STREFA_POPRAWIONA = Date.UTC(2026, 11, 1, 18);
-const mozePara = (z, wpis) => String(z.source || '') === 'intervals'
-  && !(chwilaMs(z.created_at) >= STREFA_POPRAWIONA && wpisanyPrzedKoncem(wpis, { start: z.logged_at, duration: z.duration }));
+const innyBieg = (z, wpis) => String(z.source || '') === 'intervals'
+  && (chwilaMs(z.created_at) >= STREFA_POPRAWIONA || chwilaMs(z.logged_at) >= STREFA_POPRAWIONA + 3600e3)
+  && wpisanyPrzedKoncem(wpis, { start: z.logged_at, duration: z.duration });
 
 /* 07.10.2026: lista biegowa NIE jest już kopią — idzie z reguly-treningow.mjs (jedyna kopia
    po stronie Deno, porównywana z sb.js przez tools/bramka-reguly.js). Do tego dnia była tu
@@ -145,12 +147,12 @@ export function rozstrzygnijKolizje(akt, kandydaci) {
   const k = mozliwe[0];
   /* Stara para: tego dnia jest już wiersz z zegarka zgodny z tym wpisem. Nowa aktywność nie jest wtedy jego
      brakującą połową; wpisu nie ruszamy (decyzja Filipa 8.12: istniejących par nie dotykamy). */
-  const rowne = lista.filter((z) => zZegarka(z) && tenSamRodzaj(z) && czasZgodny(z.duration, k.duration));
-  if (rowne.some((z) => mozePara(z, k))) return { akcja: 'wstaw', powod: 'wpis_ma_juz_pare' };
+  const rowne = lista.filter((z) => zZegarka(z) && tenSamRodzaj(z) && czasZgodny(z.duration, k.duration) && !innyBieg(z, k));
+  if (rowne.some((z) => String(z.source || '') === 'intervals')) return { akcja: 'wstaw', powod: 'wpis_ma_juz_pare' };
   if (czasS(k.duration) == null) return { akcja: 'wstaw', powod: 'brak_czasu_wpisu' };
   if (!czasZgodny(akt.duration, k.duration)) return { akcja: 'wstaw', powod: 'czas_rozny' };
   if (wpisanyPrzedKoncem(k, akt)) return { akcja: 'wstaw', powod: 'wpis_sprzed_biegu' };   // K2
-  /* Kilka równych biegów jednego dnia: wpis zrobiony długo po tym biegu mógł opisywać inny z nich. Pyta o to karta na Dziś. */
+  /* Kilka równych wpisów jednego dnia, także już połączonych z zegarkiem: wpis zrobiony długo po tym biegu mógł opisywać inny z nich. Pyta o to karta na Dziś. */
   const po = poBieguS(k, akt);
   if ((podobne.length > 1 || rowne.length) && !(po != null && po <= KROTKO_PO_BIEGU_S)) return { akcja: 'wstaw', powod: 'wpis_dlugo_po_biegu' };
   return { akcja: 'wzbogac', cel: k.id, powod: 'jednoznaczna' };
