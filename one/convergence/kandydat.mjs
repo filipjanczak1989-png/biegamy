@@ -131,6 +131,8 @@ export function werdykt({czyste,zrodla,bramki},wymagane=BRAMKI){
 }
 
 if(process.argv[1]===fileURLToPath(import.meta.url)){
+  if(process.platform!=='linux')throw Error('Pełny odbiór wymaga Linux. Na Windows użyj odbior-windows.py.')
+  if(!(await import('../supabase-test/postgres.mjs')).jestPostgres)throw Error('Brak PostgreSQL. Odbiór zatrzymany przed pierwszą próbą.')
   const glowny=fileURLToPath(new URL('../../',import.meta.url))
   const git=(...a)=>spawnSync('git',a,{cwd:glowny,encoding:'utf8',maxBuffer:1e8})
   const wymagane=process.argv.includes('--mutacje')?[...BRAMKI,...MUTACJE]:BRAMKI

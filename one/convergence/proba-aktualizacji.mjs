@@ -24,16 +24,16 @@ else for(const poprzedni of polecenie?[polecenie]:POPRZEDNIE){
   try{
     const stary=join(roboczy,'stary'),bazy=join(roboczy,'bazy'),kopia=join(roboczy,'kopia')
     const git=(...args)=>{
-      const r=spawnSync('git',args,{cwd:glowny,encoding:'utf8',maxBuffer:1e8})
+      const r=spawnSync('git',args,{windowsHide:true,cwd:glowny,encoding:'utf8',maxBuffer:1e8})
       if(r.status!==0)throw Error('Poprzedni checkpoint niedostępny: '+(r.stderr||r.error))
       return r.stdout.trim()
     }
     const sha=git('rev-parse','--verify',poprzedni+'^{commit}')
     for(const d of [stary,bazy])mkdirSync(d)
     git('archive','--output',join(roboczy,'stary.tar'),sha)
-    assert.equal(spawnSync('tar',['-xf',join(roboczy,'stary.tar'),'-C',stary]).status,0)
+    assert.equal(spawnSync('tar',['-xf',join(roboczy,'stary.tar'),'-C',stary],{windowsHide:true}).status,0)
     const etap=(nazwa,kod,katalog)=>{
-      const r=spawnSync(process.execPath,['--no-warnings',plikProby,nazwa,kod,katalog],{encoding:'utf8',timeout:120000,env:{...process.env,TZ:'Europe/Warsaw'}})
+      const r=spawnSync(process.execPath,['--no-warnings',plikProby,nazwa,kod,katalog],{windowsHide:true,encoding:'utf8',timeout:120000,env:{...process.env,TZ:'Europe/Warsaw'}})
       if(r.status!==0)throw Error(nazwa+': '+(r.stderr||r.stdout||r.error).slice(0,1500))
       return r.stdout.trim()
     }

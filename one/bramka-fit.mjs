@@ -1,6 +1,9 @@
+import {kalendarzBiegow} from './terminy.mjs'
+import {zestaw} from './plan-importu.mjs'
+import {kluczDnia} from '../supabase/functions/_shared/domknij-plan.mjs'
 import {createHash} from 'node:crypto'
 import {podsumujGpx} from './lapy.mjs'
-import {dziennik,poKorekcie} from './dziennik.mjs'
+import {dziennik,poKorekcie,poprawiony} from './dziennik.mjs'
 import {nakladanie,porownaj,start} from './ten-sam-bieg.mjs'
 
 function wymagaj(ok,kod=400){
@@ -120,7 +123,7 @@ export function bramka(db,terminy,{dopuszczona}={}){
         if(!z.aktywny)return wynik('ukryta')
         if(Math.abs(w.utc-wersje[0].utc)>120000)return wynik('inny start')
         if(w.metry===z.metry&&w.czas===z.czas&&w.ruch===z.ruch)return wynik('bez zmian')
-        if(wersje.some(x=>x.wersja>1&&x.poprawkaZrodla!==x.wersja))return wynik('poprawka człowieka')
+        if(poprawiony(wersje))return wynik('poprawka człowieka')
         const inne=kolizje({...z,czas:w.czas})
         if(inne.length>kolizje(z).length)return wynik('kolizja',{kolizje:inne})
         const rewizja=(typ,...zmiana)=>{
@@ -186,9 +189,54 @@ export function bramka(db,terminy,{dopuszczona}={}){
       return {id,powtorzenie:false}
     })
   }
+  // Tę samą listę wyliczamy podczas wyświetlenia i pod blokadą zapisu.
+  function wybory(p,s,plan,m=p.wykonaj(s,'porownaj',{})){
+    if(!plan||m.para||!m.wpisy.length)return []
+    const {org,konto}=p.kontekst(s)
+    const odbiorca=p.odbiorcaOceny(s,konto)
+    if(!odbiorca)return []
+    const daty=[...new Set(m.wpisy.map(w=>kluczDnia(new Date(w.utc).toISOString())))]
+    const dni=kalendarzBiegow(plan)({org,konto,daty})?.plany??[]
+    const wpisy=m.wpisy.map(w=>w.odbiorca===odbiorca?w:{...w,bieg:null,przypisanie:null})
+    const poDacie=new Map()
+    for(const b of dni){
+      if(!poDacie.has(b.date))poDacie.set(b.date,[])
+      poDacie.get(b.date).push(b)
+    }
+    const wynik=zestaw(dni,wpisy)
+    const zajete=new Map()
+    wynik.forEach((w,i)=>{
+      if(w.domkniecie&&(w.dostawca==='fit'||w.decyzja==='wybrano'))zajete.set(w.domkniecie,i)
+    })
+    const stan=createHash('sha256').update(JSON.stringify([org,konto,odbiorca,p.okresPlanu(s),plan.wersja,m.wersja])).digest('hex')
+    const opcje=[]
+    wpisy.forEach((w,i)=>{
+      if(w.odbiorca!==odbiorca||(w.rodzaj??'bieg')!=='bieg'||!['reczny','telefon','gpx','intervals','biegamy'].includes(w.dostawca))return
+      const tegoDnia=poDacie.get(wynik[i].data)??[]
+      if(tegoDnia.length<2&&!Object.hasOwn(w,'przypisanie'))return
+      const wolne=tegoDnia.filter(b=>!zajete.has(b.id)||zajete.get(b.id)===i)
+      opcje.push({dostawca:w.dostawca,id:w.id,utc:start(w)==='dzien'?null:w.utc,wersja:m.wersja,stan,
+        plany:wolne.map(b=>Number(b.id.slice(5)))})
+    })
+    return opcje
+  }
   function popraw(p,s,q){
     return transakcja(p,s,(k,m)=>{
       wymagaj(q.wersja===m.wersja,409)
+      if(q.operacja==='przypisz'){
+        wymagaj(Object.keys(q).sort().join()==='dostawca,id,operacja,plan,stan,wersja'&&
+          (q.plan===null||Number.isSafeInteger(q.plan)))
+        const plan=terminy.czytaj(p,s)
+        const opcja=wybory(p,s,plan,m).find(w=>tenSam(w,q))
+        wymagaj(opcja&&opcja.stan===q.stan&&(q.plan===null||opcja.plany.includes(q.plan)),409)
+        const w=odczyt(k.org,k.konto).findLast(x=>tenSam(x,q))
+        wymagaj(w?.aktywny,409)
+        const b=plan.plan.find(x=>x.id===q.plan)
+        const przypisanie=b?{id:b.id,wersja:b.wersja,okres:p.okresPlanu(s)}:null
+        if(JSON.stringify(w.przypisanie)===JSON.stringify(przypisanie))return {wersja:m.wersja}
+        zapisz(k,{...w,typ:'przypisanie',wersja:w.wersja+1,przypisanie})
+        return {wersja:m.wersja+1}
+      }
       const pole=q.operacja==='opis'?'opis':q.operacja==='dystans'?'metry':null,{osobny,...reszta}=q
       wymagaj(Object.keys(reszta).sort().join()===['id','dostawca','operacja','wersja',...(pole?[pole]:[])].sort().join()&&
         (osobny===undefined||osobny===true&&q.operacja==='przywroc'))
@@ -201,8 +249,11 @@ export function bramka(db,terminy,{dopuszczona}={}){
       const nowy={...w,...z,nazwa:q.opis?.nazwa??w.nazwa??'',wersja:w.wersja+1}
       // Treningi, które osoba uznała za osobne, nie blokują się nawzajem. Każde inne nakładanie w czasie nadal jest odmową. Poprawka
       // dystansu, po której bieg tylko przypomina wpis znany z samej daty, jest decyzją zawodnika. Przywracany wpis to to samo pytanie co nowy.
-      if(q.operacja==='przywroc')Object.assign(nowy,osobnyTrening(m,nowy,osobny))
-      else wymagaj(!m.wpisy.some(x=>!tenSam(w,x)&&[w,x].every(y=>start(y)!=='dzien')&&nakladanie(nowy,x)&&!osobne(w,x)&&!osobne(x,w)),409)
+      // Przywrócony bieg nie odbiera jednostki planu, którą zawodnik oddał w międzyczasie innemu biegowi.
+      if(q.operacja==='przywroc'){
+        Object.assign(nowy,osobnyTrening(m,nowy,osobny))
+        if(nowy.przypisanie&&m.wpisy.some(x=>x.przypisanie&&JSON.stringify(x.przypisanie)===JSON.stringify(nowy.przypisanie)))nowy.przypisanie=null
+      }else wymagaj(!m.wpisy.some(x=>!tenSam(w,x)&&[w,x].every(y=>start(y)!=='dzien')&&nakladanie(nowy,x)&&!osobne(w,x)&&!osobne(x,w)),409)
       zapisz(k,nowy)
       return {wersja:m.wersja+1}
     })
@@ -305,5 +356,5 @@ export function bramka(db,terminy,{dopuszczona}={}){
     const w=ostatni.get(org,konto,id)
     return w&&JSON.parse(w.zapis)
   }
-  return {wlasny,odczyt,telefon,gpx,reczny,zrodlo,popraw,port,podglad,rozstrzygnij,powtorzenia,wycofaj}
+  return {wybory,wlasny,odczyt,telefon,gpx,reczny,zrodlo,popraw,port,podglad,rozstrzygnij,powtorzenia,wycofaj}
 }

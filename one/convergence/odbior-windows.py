@@ -5,6 +5,24 @@ from pathlib import Path
 kontrola = sys.argv[3:] == ['--kontrola-linux'] and sys.platform == 'linux'
 if (os.name != 'nt' and not kontrola) or len(sys.argv) != (4 if kontrola else 3) or not re.fullmatch('[a-f0-9]{40}', sys.argv[1]):
     sys.exit('Windows: py -3 odbior-windows.py PEŁNY_SHA NOWY_KATALOG')
+# Sprawdzenie przed utworzeniem katalogu, worktree i jakiegokolwiek procesu.
+if os.name == 'nt':
+    import ctypes, shutil
+    kernel = ctypes.WinDLL('kernel32', use_last_error=True)
+    kernel.CreateMutexW.restype = ctypes.c_void_p
+    kernel.CreateMutexW.argtypes = [ctypes.c_void_p, ctypes.c_int, ctypes.c_wchar_p]
+    blokada = kernel.CreateMutexW(None, False, r'Local\BiegaMy-Odbior-Windows')
+    if not blokada or ctypes.get_last_error() == 183:
+        sys.exit('Odbiór Windows jest zajęty lub blokada jest niedostępna.')
+    for program in ('git', 'node', 'npm.cmd'):
+        if not shutil.which(program):
+            sys.exit('Brak wymaganego programu: ' + program)
+    try:
+        from playwright.sync_api import sync_playwright, expect
+    except ImportError:
+        sys.exit('Brak Playwright dla tego Pythona. Zatrzymano odbiór przed startem Node.')
+    if os.getenv('BM_CHROMIUM') and not Path(os.environ['BM_CHROMIUM']).is_file():
+        sys.exit('Nie znaleziono przeglądarki BM_CHROMIUM.')
 sha = sys.argv[1]
 out = Path(sys.argv[2]).resolve()
 out.mkdir(parents=True, exist_ok=False)
@@ -18,7 +36,7 @@ with (out/'odbior.log').open('w', encoding='utf-8') as log:
         print(t, flush=True)
     def wykonaj(*cmd, cwd=kod):
         zapisz(' '.join(map(str, cmd)))
-        p = subprocess.run(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=360)
+        p = subprocess.run(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=360, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
         t = p.stdout.decode('utf-8', 'replace').replace(chr(13), '').strip()
         zapisz(t)
         p.check_returncode()

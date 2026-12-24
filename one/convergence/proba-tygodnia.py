@@ -1,5 +1,6 @@
 """Plan tygodnia i ręczny dziennik. Tylko lokalny serwer z danymi prób."""
 import os
+import subprocess
 from pathlib import Path
 from subprocess import Popen, PIPE
 from playwright.sync_api import sync_playwright, expect
@@ -32,7 +33,7 @@ def konto(nazwa, szer):
     return p
 
 bledy=[]
-with Popen(['node','--no-warnings','proba-serwer.mjs'],cwd=Path(__file__).parent,stdin=PIPE,stdout=PIPE,text=True) as server:
+with Popen(['node','--no-warnings','proba-serwer.mjs'],cwd=Path(__file__).parent,creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), stdin=PIPE,stdout=PIPE,text=True) as server:
     try:
         url=server.stdout.readline().strip()
         assert url.startswith('http://127.0.0.1:')

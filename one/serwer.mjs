@@ -317,6 +317,10 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
           if(stan&&!q.cel)wynik.odczytBiegow=uslugi.terminy.powiadomienie(p,sesja)
           if(q.cel)wynik.podopieczny=p.wykonaj(sesja,'decyzjePlanu',{cel:q.cel}).nazwa
           wynik.importy=await podgladImportu(p,sesja,kalendarz??kalendarzBiegow(stan),q.cel)
+          if(!kalendarz&&!q.cel&&stan&&tozsamosc){
+            const wybory=uslugi.importy.wybory(p,sesja,stan)
+            if(wybory.length)wynik.wybory=wybory
+          }
           if(!kalendarz)wynik.realizacja=realizacjaBiegow(stan,wynik.importy)
           if(uslugi.terminy.ostatniaWersja(p,sesja,q.cel)!==stan?.wersja)return res.writeHead(409).end('{}')
           // Próba kontraktu w Convergence, do przyjęcia przez właściciela One: plan otrzymany od poprzednich trenerów widzi tylko zawodnik.
@@ -331,7 +335,10 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         if(p.kontekst(sesja).rewizja!==rewizja)return res.writeHead(409).end('{}')
       }
       else if(['ocenaSerii','sezon','komentuj','zapisSerii','ocenSerie'].includes(typ))wynik=await uslugi.sesje(p,sesja,typ,q)
-      else if(typ==='koryguj')wynik=await uslugi.koryguj(p,sesja,q)
+      else if(typ==='koryguj'){
+        if(q.operacja==='przypisz'&&(kalendarz||!tozsamosc))return res.writeHead(403).end('{}')
+        wynik=await uslugi.koryguj(p,sesja,q)
+      }
       else if(typ==='medale')wynik=await uslugi.medale(p,sesja,q)
       else if(typ==='symuluj'){
         const para=p.wykonaj(sesja,'paruj',q)

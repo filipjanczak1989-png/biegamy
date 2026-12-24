@@ -533,7 +533,11 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       }
       const aktywne=d.wpisy()
       const grupy=new Map()
-      for(const z of zdarzenia){
+      for(const zapis of zdarzenia){
+        // Plan i pomiary mają niezależne okresy zgód. Własna historia pozostaje
+        // pełna, trener nie dostaje dawnych przypisań nawet w surowym raporcie.
+        const z=idSesjiImportu&&zapis.przypisanie&&zapis.przypisanie.okres!==(a.okresy?.plan??0)
+          ?{...zapis,przypisanie:null}:zapis
         const klucz=JSON.stringify([z.dostawca,z.id])
         if(!grupy.has(klucz))grupy.set(klucz,[])
         const lista=grupy.get(klucz)
@@ -550,6 +554,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
         // Każda rewizja One niesie czas, ruch i nazwę. Bramka FIT i adapter telefonu zapisują pierwszą
         // rewizję bez nazwy, więc projekcja uzupełnia ją pustą. Zapis w dzienniku pozostaje bez zmian.
         historia.push({id,dostawca,zrodlo,dzien,wersje:lista.map(z=>({...z,nazwa:z.nazwa??''}))})
+        if(reszta.przypisanie&&reszta.przypisanie.okres!==(a.okresy?.plan??0))reszta.przypisanie=null
         if(aktywny)aktywne.push({id,dostawca,zrodlo,dzien,...reszta})
       }
       const raport=d.raport('2026-01-01')
@@ -1006,6 +1011,12 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     return a.trener
   }
   // Zakres odczytu jest ustalany wyłącznie w usłudze, nigdy z treści żądania.
+  function okresPlanu(id){
+    const s=sesje.get(id)
+    const {o}=dostep(s)
+    wymagaj(s.rola==='zawodnik')
+    return znajdz(poOsobie.get(o.id),s.konto).okresy?.plan??0
+  }
   function odbiorcaOceny(id,konto){
     const trener=rozmowa(id,konto)
     if(!trener)return null
@@ -1169,5 +1180,5 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     if(i>=0)konta.splice(i,1)
     poKoncie.delete(konto)
   }
-  return {zakresyRaportu,przedluz,zapomnij,przyjmij,wynikiPojedynku,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,celeTygodni,rozmowa}
+  return {okresPlanu,zakresyRaportu,przedluz,zapomnij,przyjmij,wynikiPojedynku,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,celeTygodni,rozmowa}
 }

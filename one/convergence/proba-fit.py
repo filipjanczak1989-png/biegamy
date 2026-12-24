@@ -1,6 +1,7 @@
 """Pełny przepływ FIT w prawdziwym Chromium, w interfejsie One połączonym z Heritage i Genesis.
 Plik FIT jest dekodowany w przeglądarce. Serwer w katalogu tymczasowym, dane syntetyczne.
 Każde żądanie poza adres lokalny jest blokowane i kończy próbę błędem."""
+import subprocess
 from pathlib import Path
 from subprocess import Popen, PIPE, run
 from playwright.sync_api import sync_playwright, expect
@@ -11,7 +12,7 @@ zrzuty = os.environ.get('BM_ZRZUTY')
 obce, bledy, odmowy = [], [], []
 
 def node(kod):
-    return run(['node', '--no-warnings', '--input-type=module', '-e', kod], cwd=ONE, capture_output=True, check=True).stdout
+    return run(['node', '--no-warnings', '--input-type=module', '-e', kod], cwd=ONE, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0), capture_output=True, check=True).stdout
 
 def api(typ, q=None, sesja=None):
     def wyslij(typ, q, rewizja):
@@ -82,7 +83,7 @@ def zlec(konto, trener, org, data):
     q = json.loads(node("import {zlecenie} from './convergence/fit-probny.mjs';console.log(JSON.stringify(zlecenie('%s','%s')))" % (konto, data)))
     api('zlecBieg', q, api('zmien', {'org': org, 'rola': 'trener'}, api('demo', {'konto': trener})))
 
-with tempfile.TemporaryDirectory() as dir, Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=ONE / 'convergence', stdin=PIPE, stdout=PIPE, text=True) as serwer:
+with tempfile.TemporaryDirectory() as dir, Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=ONE / 'convergence', creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), stdin=PIPE, stdout=PIPE, text=True) as serwer:
     try:
         url = serwer.stdout.readline().strip()
         assert url.startswith('http://127.0.0.1:'), url

@@ -1,5 +1,6 @@
+import '../bramka-mutacji.mjs'
 import {readFileSync,writeFileSync} from 'node:fs'
-import {przebieg} from '../genesis/przebieg.mjs'
+import {przebieg,sprawdz} from '../genesis/przebieg.mjs'
 import {fileURLToPath} from 'node:url'
 
 // Mutacje spoiwa Convergence i prób kontraktu w plikach Astr. Testy muszą wykryć każdą.
@@ -567,26 +568,22 @@ const lista=[
 // - rola przy planowaniu tygodnia i w kalendarzu trenera (powielają odmowę platformy i zakresu planu),
 // - drugi zamek przy rozstrzyganiu kolizji FIT i przy zapisie GPX (bramka One pyta o tę samą decyzję operatora i sama daje tę odmowę).
 const testy=[R,F,K,L,B,O,C,T,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs',S,W,Q,U,Z,Y,D,P,I,J,E,H,$,M,'ra3-tydzien.test.mjs','rc3-dziennik.test.mjs','rc3-tydzien.test.mjs','plan-importu.test.mjs','convergence-rc2.test.mjs',G,V,X,N]
-// Opcjonalny zakres numerów, np. 101-120.
-const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity]
-const wybrane=lista.slice(od-1,po===Infinity?undefined:po)
+// Opcjonalne numery, np. 101-120 albo 180,184,252.
+const zakresy=/^\d+(-\d+)?(,\d+(-\d+)?)*$/.test(process.argv[2]??'')?process.argv[2].split(',').map(z=>z.split('-').map(Number)):[[1,Infinity]]
+const wybrane=lista.map((m,i)=>[i+1,m]).filter(([nr])=>zakresy.some(([od,po=od])=>nr>=od&&nr<=po))
 const adresTestu=n=>fileURLToPath(new URL('../'+n,import.meta.url))
 // Zestaw musi przejść bez zmian. Inaczej każda mutacja wyglądałaby na wykrytą.
 for(const n of testy)if(!(await przebieg([adresTestu(n)])).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)
 let przezyly=0
-for(const [plik,z,na,najpierw=R] of wybrane){
+for(const [nr,[plik,z,na,najpierw=R]] of wybrane){
   const adres=new URL(plik,import.meta.url),oryginal=readFileSync(adres,'utf8')
   if(oryginal.split(z).length!==2)throw Error('Wzorzec mutacji niejednoznaczny: '+plik+' '+z.slice(0,50))
   writeFileSync(adres,oryginal.replace(z,na))
-  let wykryta=false,poLimicie=false
-  try{
-    for(const n of [najpierw,...testy.filter(x=>x!==najpierw)]){
-      const wynik=await przebieg([adresTestu(n)])
-      if(!wynik.czysty){wykryta=true;poLimicie=wynik.poLimicie;break}
-    }
-  }finally{writeFileSync(adres,oryginal)}
-  if(!wykryta)przezyly++
-  console.log(wykryta?'wykryta ':'PRZEŻYŁA',plik,z.slice(0,70).replace(/\n/g,' ')+(poLimicie?' · limit czasu':''))
+  let w
+  try{w=await sprawdz([najpierw,...testy.filter(x=>x!==najpierw)].map(n=>()=>przebieg([adresTestu(n)])))}
+  finally{writeFileSync(adres,oryginal)}
+  if(!w.wykryta)przezyly++
+  console.log(nr,w.opis,plik,z.slice(0,70).replace(/\n/g,' '))
 }
 console.log(przezyly?'Niewykryte mutacje: '+przezyly:'Wykryto wszystkie '+wybrane.length+(wybrane.length<lista.length?' z wybranych (całość: '+lista.length+')':''))
 process.exitCode=przezyly?1:0

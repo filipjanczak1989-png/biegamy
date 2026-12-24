@@ -30,6 +30,8 @@ export function opisImportu(z){
     Number.isSafeInteger(z.czas)&&z.czas>0&&z.czas<=366*86400&&
     (z.ruch===null||Number.isSafeInteger(z.ruch)&&z.ruch>=0&&z.ruch<=z.czas)
 }
+// Czy człowiek zmienił pomiar. Poprawka ze źródła i przypisanie do planu to nie są jego poprawki pomiaru.
+export const poprawiony=wersje=>wersje.some(z=>z.wersja>1&&z.typ!=='przypisanie'&&z.poprawkaZrodla!==z.wersja)
 export function poKorekcie(stan,typ,metry,opis){
   sprawdz(typ==='opis'||opis===undefined)
   const nastepna={...stan,typ,wersja:stan.wersja+1}
