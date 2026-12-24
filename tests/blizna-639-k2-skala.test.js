@@ -6,7 +6,10 @@ const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
+const os = require('node:os');
+const { spawnSync } = require('node:child_process');
 const { formatuj } = require('../tools/k2-skala.cjs');
+const { wyjmij, powodBraku } = require('../tools/raport-bazy.cjs');
 const { jest, uruchom } = require('../tools/lokalny-postgres.cjs');
 
 const KORZEN = path.join(__dirname, '..');
@@ -77,11 +80,11 @@ test('(3) klasy wpisów połączonych z zegarkiem, licznik akcji i strefa czasu'
         wiersz(A, '2026-12-10', '2026-12-10 09:00', { km: 7 }), polaczony(A, '2026-12-10', '2026-12-10 09:00', 'i13', { typ: '__badge__x' }), polaczony(A, '2026-12-10', '2026-12-10 09:00', 'i14', { km: 0 }),
       ].join('\n'));
       const r = raport(pg);
-      assert.deepEqual(r.klasy, { zgubiony: { treningi: 2, konta: 2, km: 10 }, ten_sam: { treningi: 4, konta: 2, km: 20 }, mozliwy: { treningi: 5, konta: 2, km: 63 },
+      assert.deepEqual(r.klasy, { wpis_przed_koncem: { treningi: 2, konta: 2, km: 10 }, wpis_po_biegu: { treningi: 4, konta: 2, km: 20 }, start_nieznany: { treningi: 5, konta: 2, km: 63 },
         bez_chwili_zapisu: { treningi: 1, konta: 1, km: 12 } }, typ);
       assert.deepEqual(r.polaczone, { treningi: 12, konta: 3, km: 105 });
       assert.deepEqual(r.pory, { do_12: 1, od_12_do_17: 1, od_17_do_21: 1, po_21: 2 });
-      assert.deepEqual(r.akcja, { treningi: 5, km: 25 });
+      assert.deepEqual(r.akcja, { wpis_przed_koncem: { treningi: 2, km: 10 }, wpis_po_biegu: { treningi: 3, km: 15 }, start_nieznany: { treningi: 3, km: 15 } });
       assert.doesNotMatch(JSON.stringify(r), /[0-9a-f]{8}-[0-9a-f]{4}-|"i\d/);
     }
   } finally { pg.zamknij(); }
@@ -111,8 +114,8 @@ test('(4) częstość dwóch równych biegów i odwrotny błąd, także dla star
     ].join('\n'));
     const r = raport(pg);
     assert.deepEqual(r.czestosc, { dni: 12, dwa_rowne: 1 });
-    assert.deepEqual(r.powtorki, { od_8_12: { jednoznaczne: { treningi: 2, km: 10 }, niejednoznaczne: { treningi: 3, km: 15 }, osobne: { treningi: 2, km: 10 } },
-      wczesniej: { jednoznaczne: { treningi: 1, km: 5 } } });
+    assert.deepEqual(r.powtorki, { od_8_12: { jeden_wpis: { treningi: 2, km: 10 }, kilka_albo_bez_czasu: { treningi: 3, km: 15 }, wpis_przed_koncem_albo_inny_czas: { treningi: 2, km: 10 } },
+      wczesniej: { jeden_wpis: { treningi: 1, km: 5 } } });
     assert.deepEqual(r.polaczone, { treningi: 1, konta: 1, km: 5 });
     // Pusta baza też daje raport, a transakcja nie wpuszcza zapisu.
     pg.sql(schemat('timestamptz'));
@@ -121,15 +124,45 @@ test('(4) częstość dwóch równych biegów i odwrotny błąd, także dla star
   } finally { pg.zamknij(); }
 });
 
-test('(5) tekst raportu: górna granica, szacunek i odwrotny błąd, bez id', () => {
-  const t = formatuj({ wpisy: 9000, polaczone: { treningi: 120, konta: 14, km: 900 }, klasy: { zgubiony: { treningi: 1, konta: 1, km: 5 }, mozliwy: { treningi: 40, konta: 9, km: 310.5 },
-    ten_sam: { treningi: 70, konta: 12, km: 520 } }, pory: { do_12: 10, od_12_do_17: 5, od_17_do_21: 20, po_21: 5 }, akcja: { treningi: 30, km: 230 }, czestosc: { dni: 2000, dwa_rowne: 20 },
-    powtorki: { od_8_12: { jednoznaczne: { treningi: 1, km: 5 }, niejednoznaczne: { treningi: 3, km: 21 } } } });
-  assert.match(t, /drugi trening na pewno zniknął: 1 trening, 5 km, u 1 konta/);
-  assert.match(t, /Górna granica \(bez dawnych wpisów\): 41 treningów, 315,5 km\./);
-  assert.match(t, /Dla Fabianka brakuje najwyżej: 230 km \(30 treningów\)/);
-  assert.match(t, /w 20 z 2000 dni z biegiem, więc z 40 niepewnych zniknęło około 0,4\./);
-  assert.match(t, /od 8\.12\.2026: pasuje dokładnie jeden wpis 1 \(5 km\), musi zdecydować zawodnik 3 \(21 km\), prawdziwe dwa treningi 0/);
+test('(5) tekst raportu: przesłanki zamiast wyroków, bez id', () => {
+  const t = formatuj({ wpisy: 9000, polaczone: { treningi: 120, konta: 14, km: 900 }, klasy: { wpis_przed_koncem: { treningi: 1, konta: 1, km: 5 }, start_nieznany: { treningi: 40, konta: 9, km: 310.5 },
+    wpis_po_biegu: { treningi: 70, konta: 12, km: 520 } }, pory: { do_12: 10, od_12_do_17: 5, od_17_do_21: 20, po_21: 5 }, akcja: { wpis_przed_koncem: { treningi: 1, km: 5 }, start_nieznany: { treningi: 29, km: 225 },
+    wpis_po_biegu: { treningi: 50, km: 400 } }, czestosc: { dni: 2000, dwa_rowne: 20 }, powtorki: { od_8_12: { jeden_wpis: { treningi: 1, km: 5 }, kilka_albo_bez_czasu: { treningi: 3, km: 21 } } } });
+  assert.match(t, /Baza nie ma dowodu na żaden pojedynczy trening\./);
+  assert.match(t, /przesłanka straty, wpis zapisany przed końcem biegu: 1 trening, 5 km, u 1 konta\n\s+zniknął drugi trening albo ktoś wpisał ten sam bieg z góry/);
+  assert.match(t, /raczej nic nie zniknęło, wpis zapisany po biegu: 70 treningów[^\n]+\n\s+przy dwóch biegach jednego dnia pomyłki nie da się wykluczyć/);
+  assert.match(t, /dwie pierwsze grupy: 41 treningów, 315,5 km\. To zakres do sprawdzenia, a nie liczba strat\./);
+  assert.match(t, /Dla Fabianka: 30 treningów, 230 km\. Nie wiadomo, ile z tego naprawdę brakuje/);
+  assert.match(t, /w 20 z 2000 dni z biegiem\. Gdyby przy wpisach było tak samo, z 40 niewiadomych zniknęłoby około 0,4\. To założenie, a nie pomiar\./);
+  assert.match(t, /od 8\.12\.2026: pasuje jeden wpis 1 \(5 km\), kilka wpisów albo brak czasu 3 \(21 km\), wpis sprzed końca biegu albo z innym czasem 0 \(0 km\)/);
+  // Żaden wiersz nie może twierdzić więcej, niż baza wie. Nazwy klas też mówią, co widać, a nie co się stało.
+  for (const x of [t, formatuj({}), kod(ZAPYTANIE), czytaj('tools/k2-skala.cjs')]) assert.doesNotMatch(x, /na pewno|najwyżej|brakuje [0-9]|prawdziwe dwa|zgubion|ten_sam|jednoznaczn/i);
   assert.doesNotMatch(t, /[0-9a-f]{8}-[0-9a-f]{4}-|NaN|undefined/);
   assert.doesNotMatch(formatuj({}), /NaN|undefined/);
+});
+
+test('(6) błąd bazy: powód z listy i długość, nigdy treść odpowiedzi', () => {
+  const osoba = 'Jan Przykładowy, tętno 171, nogi ciężkie', bezOsoby = (x) => assert.doesNotMatch(x, /Przykładowy|171|ciężkie|full_name/);
+  for (const [tekst, powod] of [['ERROR: canceling statement due to statement timeout (SQLSTATE 57014) ' + osoba, 'przekroczyło limit czasu'], ['', 'pusta odpowiedź'],
+    ['[{"full_name":"' + osoba + '","heart_rate":171}]', 'nieznanym kształcie'], ['permission denied for table training_logs: ' + osoba, 'brak uprawnień'],
+    ['{"raport": "' + osoba, 'nieznanym kształcie'], ['Access token not provided. ' + osoba, 'nie jest zalogowane']]) {
+    assert.equal(wyjmij(tekst), null); assert.match(powodBraku(tekst), new RegExp(powod)); bezOsoby(powodBraku(tekst));
+  }
+  assert.deepEqual(wyjmij('Using workdir /x [stare]\n[{"raport":{"wpisy":3}}]\nA new version of Supabase CLI is available'), { wpisy: 3 });
+  assert.deepEqual(wyjmij('{"rows":[{"raport":"{\\"wpisy\\":3}"}]}'), { wpisy: 3 });
+  for (const p of ['tools/k2-skala.cjs', 'tools/treningi-duble-raport.cjs', 'tools/raport-bazy.cjs']) assert.doesNotMatch(czytaj(p), /dane\.slice|console\.error\((?!powodBraku)/, p);
+});
+
+test('(7) runner od początku do końca z podstawionym programem supabase', { skip: process.platform === 'win32' && 'skrypt powłoki' }, () => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'k2-skala-'));
+  const uruchomZ = (tresc) => { fs.writeFileSync(path.join(dir, 'supabase'), '#!/bin/sh\n' + tresc + '\n', { mode: 0o755 });
+    return spawnSync('bash', [path.join(KORZEN, 'tools/k2-skala.sh')], { encoding: 'utf8', env: { ...process.env, PATH: dir + ':' + process.env.PATH } }); };
+  try {
+    const dobrze = uruchomZ(`echo "Using workdir" >&2; echo '[{"raport":{"wpisy":3}}]'; echo "A new version is available" >&2`);
+    assert.equal(dobrze.status, 0, dobrze.stderr); assert.match(dobrze.stdout, /z 3 wszystkich/);
+    const zle = uruchomZ(`echo "ERROR: canceling statement due to statement timeout: Jan Przykładowy 171" >&2; exit 1`);
+    assert.equal(zle.status, 1); assert.equal(zle.stdout, ''); assert.match(zle.stderr, /^Brak raportu: zapytanie przekroczyło limit czasu\./); assert.doesNotMatch(zle.stderr, /Przykładowy|171/);
+    const obce = uruchomZ(`echo '[{"full_name":"Jan Przykładowy","heart_rate":171}]'`);
+    assert.equal(obce.status, 1); assert.doesNotMatch(obce.stdout + obce.stderr, /Przykładowy|171|heart_rate/);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

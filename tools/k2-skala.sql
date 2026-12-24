@@ -3,13 +3,14 @@
 --
 -- Import dopisywał bieg z zegarka do równego wpisu człowieka z tego dnia. Gdy wpis opisywał inny trening, bieg znikał. Taki wpis ma dziś numer z intervals
 -- (external_source 'intervals' przy innym source). Baza nie pamięta startu wchłoniętego biegu, chyba że ktoś otworzył szczegóły treningu (intervals_activities).
---   zgubiony           start znany, wpis zapisany przed końcem biegu (zapas 2 min): to był drugi trening
---   ten_sam            start znany i wpis zapisany po biegu albo wpis zapisany po całym dniu treningu: nic nie zniknęło
---   mozliwy            wpis zapisany w dniu treningu, start nieznany: górna granica
---   bez_chwili_zapisu  wpisy sprzed 16.08.2026: nie do rozstrzygnięcia
--- czestosc: jak często zegarek ma jednego dnia dwa równe biegi od 2 km. Z niej runner liczy szacunek dla klasy mozliwy.
--- powtorki: odwrotny błąd, czyli bieg z zegarka stojący obok wpisu, który mógł go opisywać. jednoznaczne = pasuje dokładnie jeden wpis, niejednoznaczne =
--- kilka albo brak czasu, osobne = wpisy powstały przed końcem biegu albo mają inny czas.
+-- Klasy mówią, co widać w bazie, a nie co się stało. Żadna nie jest dowodem:
+--   wpis_przed_koncem  start znany, wpis zapisany przed końcem biegu (zapas 2 min): zniknął drugi trening albo ktoś wpisał ten sam bieg z góry
+--   wpis_po_biegu      start znany i wpis zapisany po biegu albo wpis zapisany po całym dniu treningu: najpewniej ten sam trening, choć wpis mógł opisywać inny bieg tego dnia
+--   start_nieznany     wpis zapisany w dniu treningu, start biegu nieznany
+--   bez_chwili_zapisu  wpisy sprzed 16.08.2026: nie do oceny
+-- czestosc: jak często zegarek ma jednego dnia dwa równe biegi od 2 km. Z niej runner liczy orientacyjny szacunek dla klasy start_nieznany.
+-- powtorki: odwrotny błąd, czyli bieg z zegarka stojący obok wpisu o tym samym dystansie. jeden_wpis = pasuje dokładnie jeden, kilka_albo_bez_czasu = kilka albo
+-- brak czasu, wpis_przed_koncem_albo_inny_czas = wpisy powstały przed końcem biegu albo mają inny czas. O tym, czy to ten sam trening, wie tylko zawodnik.
 -- Do 1.12.2026 18:00 UTC import zapisywał czas lokalny jako UTC (blizna-444), stąd poprawka startu starszych wierszy.
 begin;
 set transaction read only;
@@ -45,10 +46,10 @@ klasy as (
   select p.*, floor(extract(epoch from p.created_at - (p.dzien::timestamp at time zone 'Europe/Warsaw')) / 3600)::int as godzina,   -- od północy dnia treningu
          case
            when created_at is null then 'bez_chwili_zapisu'
-           when start_biegu is not null and czas_biegu is not null and created_at < start_biegu + (czas_biegu - 120) * interval '1 second' then 'zgubiony'
-           when start_biegu is not null and czas_biegu is not null then 'ten_sam'
-           when created_at >= ((dzien + 1)::timestamp at time zone 'Europe/Warsaw') + coalesce(czas, 0) * interval '1 second' then 'ten_sam'
-           else 'mozliwy'
+           when start_biegu is not null and czas_biegu is not null and created_at < start_biegu + (czas_biegu - 120) * interval '1 second' then 'wpis_przed_koncem'
+           when start_biegu is not null and czas_biegu is not null then 'wpis_po_biegu'
+           when created_at >= ((dzien + 1)::timestamp at time zone 'Europe/Warsaw') + coalesce(czas, 0) * interval '1 second' then 'wpis_po_biegu'
+           else 'start_nieznany'
          end as klasa
     from polaczone p
 ),
@@ -62,9 +63,9 @@ dni as (
 ),
 powtorki as (
   select z.id, z.km, coalesce(z.created_at >= '2026-12-08 00:00+01', false) as nowe,
-         case when count(*) filter (where w.mozliwy) = 0 then 'osobne'
-              when count(*) filter (where w.mozliwy) = 1 and bool_or(w.mozliwy and w.pewny) then 'jednoznaczne'
-              else 'niejednoznaczne' end as klasa
+         case when count(*) filter (where w.mozliwy) = 0 then 'wpis_przed_koncem_albo_inny_czas'
+              when count(*) filter (where w.mozliwy) = 1 and bool_or(w.mozliwy and w.pewny) then 'jeden_wpis'
+              else 'kilka_albo_bez_czasu' end as klasa
     from t z
     join lateral (
       select coalesce(abs(c.czas - z.czas) <= greatest(120, 0.1 * greatest(c.czas, z.czas)), true)
@@ -84,11 +85,12 @@ select jsonb_build_object(
               select klasa, jsonb_build_object('treningi', count(*), 'konta', count(distinct athlete_id), 'km', round(sum(km), 1)) as x from klasy group by klasa) k),
   'pory', (select jsonb_build_object('do_12', count(*) filter (where godzina < 12), 'od_12_do_17', count(*) filter (where godzina between 12 and 16),
                                      'od_17_do_21', count(*) filter (where godzina between 17 and 20), 'po_21', count(*) filter (where godzina >= 21))
-             from klasy where klasa = 'mozliwy'),
-  'akcja', (select jsonb_build_object('treningi', count(*), 'km', round(coalesce(sum(k.km), 0), 1))
-              from klasy k join public.akcje a on a.slug = 'dla-fabianka'
-             where k.klasa in ('zgubiony', 'mozliwy') and k.dzien >= a.start and k.dzien <= coalesce(a.koniec, k.dzien)
-               and public.akcja_typ_liczy(k.training_type, k.external_type)),
+             from klasy where klasa = 'start_nieznany'),
+  'akcja', (select coalesce(jsonb_object_agg(klasa, x), '{}'::jsonb) from (
+              select k.klasa, jsonb_build_object('treningi', count(*), 'km', round(sum(k.km), 1)) as x
+                from klasy k join public.akcje a on a.slug = 'dla-fabianka'
+               where k.dzien >= a.start and k.dzien <= coalesce(a.koniec, k.dzien) and public.akcja_typ_liczy(k.training_type, k.external_type)
+               group by k.klasa) f),
   'czestosc', (select jsonb_build_object('dni', count(*), 'dwa_rowne', count(*) filter (where dwa_rowne)) from dni),
   'powtorki', (select coalesce(jsonb_object_agg(okres, x), '{}'::jsonb) from (
                  select okres, jsonb_object_agg(klasa, n) as x from (

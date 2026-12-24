@@ -40,6 +40,25 @@ Astra zablokowała `46102326` (gałąź `codex/audyt-k2-46102326`). Obie usterki
 Wpis starszy niż koniec biegu, który zegarek dodał osobno, nie jest jego parą. Synchronizacja bierze każdą aktywność z paczki raz. Test (7) w bliźnie 638 puszcza prawdziwy kod
 obu importów przez 11 układów dostaw, dwie pory wpisu i cztery układy kanałów. Wynik jest zawsze ten sam.
 
+### Dwie dostawy w tej samej chwili (K2-C, ten sam dzień)
+
+Webhook i synchronizacja działają niezależnie. Zegarek oddaje dwa biegi naraz, przychodzą dwa webhooki, a zawodnik otwiera w tym czasie aplikację i rusza synchronizacja.
+Każda dostawa czytała dzień, widziała wolny wpis i dopisywała do niego swój bieg bez sprawdzenia, czy nadal jest wolny. Drugi zapis nadpisywał pierwszy i bieg znikał do następnej
+synchronizacji. Zdarzał się też bieg stojący dwa razy, a synchronizacja kończyła się błędem, gdy ten sam bieg zapisał właśnie webhook.
+
+- Wpis dostaje tylko ten, kto zastał go wolnym (`WPIS_NADAL_WOLNY`, warunek w samym poleceniu zapisu). Spóźniony bieg wchodzi osobno, a powtórkę zatrzymuje indeks niepowtarzalności.
+- Synchronizacja najpierw łączy, potem wstawia, żeby druga dostawa nie zobaczyła wolnego wpisu obok biegu, który do niego trafi.
+- Bieg zapisany w tej chwili przez drugi kanał nie jest już pominięciem ani błędem synchronizacji.
+
+Test (9) w bliźnie 638 puszcza prawdziwy kod obu importów przez **wszystkie** przeploty poleceń: dwie i trzy dostawy naraz, wpis z rana, wpis z wieczora i dzień bez wpisu.
+
+| Kod | Przeplotów | Zły wynik | Synchronizacja zakończona błędem |
+|---|---|---|---|
+| `main` 81b6d790 | 2455 | 524 | 573 |
+| po poprawce | 5942 | 0 | 0 |
+
+Liczby przeplotów są różne, bo po poprawce polecenia idą w innej kolejności. Że drugi zapis czeka na pierwszy i nie zmienia nic, sprawdzone na prawdziwym PostgreSQL w dwóch sesjach.
+
 Pozostałe odchylenia z jej macierzy to znane granice z listy niżej i progi reguły z 8.12 (dystans co do 0,1 km, czas do 2 minut albo 10 %, wpis pod dniem mety po północy).
 
 ## Co zostaje
@@ -60,17 +79,19 @@ Straty mogły powstać w dwóch okresach:
 - **Od 8.12.2026**, odkąd oba importy łączą wpisy z aplikacji. Tylko ten okres mógł zaniżyć licznik Dla Fabianka.
 - **Od 18.08 do 8.12.2026** tylko w synchronizacji i tylko na wpisach bez klucza aplikacji, czyli sprzed 16.08. Reguła patrzyła wtedy na sam dystans, z dokładnością do 5 %.
 
-Baza nie pamięta startu wchłoniętego biegu, więc z niej samej da się policzyć tylko górną granicę: wpisy człowieka z numerem z intervals. Rozstrzygnięcie, które z nich to K2,
-wymaga odczytania tych aktywności z intervals.icu. Jedno i drugie dopiero po osobnej zgodzie.
+Baza nie pamięta startu wchłoniętego biegu, więc z niej samej widać tylko wpisy człowieka z numerem z intervals, a nie straty. Rozstrzygnięcie, które z nich to K2,
+wymaga odczytania tych aktywności z intervals.icu albo pytania do zawodnika. Jedno i drugie dopiero po osobnej zgodzie.
 
 ## Skala: zapytanie tylko do odczytu
 
-`tools/k2-skala.sql` liczy, ile biegów mogło zniknąć i ile stoi obok wpisu, który mógł je opisywać. Nie było uruchomione na produkcji. Uruchamia je Filip: `bash tools/k2-skala.sh`.
+`tools/k2-skala.sql` liczy wpisy, przy których bieg mógł zniknąć, i biegi stojące obok wpisu, który mógł je opisywać. Nie było uruchomione na produkcji. Uruchamia je Filip: `bash tools/k2-skala.sh`.
 
 - Transakcja `read only`, limit 30 sekund, na końcu `rollback`. W wyniku same liczby: bez kont, nazw, treningów i dat. Na 20 000 zmyślonych wpisów trwa ćwierć sekundy.
-- **Pewne straty** widać tylko tam, gdzie ktoś otworzył szczegóły treningu, bo wtedy baza zna godzinę startu. Reszta to górna granica.
-- Wpis zapisany po dniu treningu nie mógł nic zgubić, więc odpada z górnej granicy.
-- Szacunek bierze się stąd, jak często zegarek zapisuje jednego dnia dwa równe biegi od 2 km. To przeciętna, a nie wynik dla konkretnych osób.
+- **Raport nie podaje pewnych strat, bo baza nie ma na nie dowodu.** Nazwy grup mówią, co widać: wpis zapisany przed końcem biegu, start nieznany, wpis zapisany po biegu.
+- Wpis zapisany przed końcem biegu to przesłanka. Zniknął drugi trening albo ktoś wpisał ten sam bieg z góry.
+- Wpis zapisany po biegu najpewniej opisuje ten bieg. Przy dwóch biegach jednego dnia mógł jednak opisywać drugi, więc i tej grupy raport nie nazywa pewną.
+- Szacunek bierze się stąd, jak często zegarek zapisuje jednego dnia dwa równe biegi od 2 km. To założenie, a nie pomiar.
+- Gdy baza nie odda raportu, skrypt podaje powód z krótkiej listy i długość odpowiedzi. Samej odpowiedzi nie wypisuje, bo może zawierać dane osób (`tools/raport-bazy.cjs`).
 - Test: `tests/blizna-639-k2-skala.test.js`, na pustym PostgreSQL uruchomionym lokalnie (`tools/lokalny-postgres.cjs`).
 
 ## Wdrożenie i wycofanie (po zgodzie, ręką Filipa)

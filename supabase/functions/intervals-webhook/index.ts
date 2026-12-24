@@ -22,7 +22,7 @@ import { RUN_ACT, typeForActivity, rawActivityType, strumienieAktywnosci, trenaz
 import { trasyWlaczone, zapiszTrase, naglowekIntervals } from '../_shared/trasa-ksztalt.mjs';
 import { isRunType } from '../_shared/reguly-treningow.mjs';
 import { domknijPlanyPoImporcie, kluczDnia } from '../_shared/domknij-plan.mjs';
-import { rozstrzygnijKolizje, zbudujWzbogacenie } from '../_shared/kolizja-importu.mjs';   // blizna-541: ta sama reguła co intervals-sync
+import { rozstrzygnijKolizje, WPIS_NADAL_WOLNY, zbudujWzbogacenie } from '../_shared/kolizja-importu.mjs';   // blizna-541: ta sama reguła co intervals-sync
 import { chwilaStartu } from '../_shared/chwila-startu.mjs';
 import { sekretWebhookaOk } from '../_shared/sekret-webhooka.mjs';   // 12.11: jedna czysta funkcja, testowana w Node
 import "../../../js/zrodlo-zegarka.mjs";   // 627b: źródło i urządzenie przy treningu (warunki intervals 11.2, „Garmin <model>”), globalThis.BM_ZEGAREK
@@ -162,8 +162,8 @@ Deno.serve(async (req) => {
           const d = rozstrzygnijKolizje({ distance_km: (row as any).distance_km, isRun: (row as any).pace != null, duration: (row as any).duration, start: (row as any).logged_at }, kandydaci);   // start + created_at: K2, blizna-638
           if (d.akcja === 'wzbogac' && d.cel) {
             const wzb = zbudujWzbogacenie(row as any);
-            const { data: zm, error: eW } = await svc.from('training_logs').update(wzb).eq('id', d.cel).eq('athlete_id', ath.id).select('id');
-            if (!eW && zm && zm.length === 1) { wzbogacone++; continue; }   // 0 wierszy (wpis zniknął w międzyczasie) → insert niżej, import nie ginie
+            const { data: zm, error: eW } = await svc.from('training_logs').update(wzb).eq('id', d.cel).eq('athlete_id', ath.id).or(WPIS_NADAL_WOLNY).select('id');
+            if (!eW && zm && zm.length === 1) { wzbogacone++; continue; }   // 0 wierszy (wpis zniknął albo w tej samej chwili dostał inny bieg) → insert niżej, import nie ginie
             if (eW && eW.code === '23505') { dup++; continue; }
             console.error('intervals-webhook wzbogacenie', rawId, eW ? eW.message : '0 wierszy');   // nie wyszło → zwykły insert niżej
           }

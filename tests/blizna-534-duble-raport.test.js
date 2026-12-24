@@ -30,11 +30,11 @@ test('(2) tekst raportu: same liczby, odmiana, werdykty, bez id', () => {
     zrodlo_jedno_start_10min: { pary: 3, konta: 2, km_biegu: 15, ostatnie_90_dni: 1 },
     zrodlo_jedno_po_kolei: { pary: 106, konta: 14, km_biegu: 125.8, ostatnie_90_dni: 44 } } };
   const t = formatuj(r);
-  assert.match(t, /zegarek \+ ręczny\/OCR, czas zgodny: 86 par, 6 kont, 947,4 km biegu, z ostatnich 90 dni 13 {2}→ ten sam trening/);
+  assert.match(t, /zegarek \+ ręczny\/OCR, czas zgodny: 86 par, 6 kont, 947,4 km biegu, z ostatnich 90 dni 13 {2}→ najpewniej ten sam trening/);
   assert.match(t, /w jednym brak czasu: 1 para, 1 konto, 12 km biegu/);
   assert.match(t, /starty w ciągu 10 min: 3 pary, 2 konta, 15 km biegu/);
   assert.match(t, /czasy różne: 0 par, 0 kont, 0 km biegu/);
-  assert.match(t, /Razem: ten sam trening 90 par \(974,4 km biegu, 2,4 % km biegu\), niepewne 0 par \(0 km\), prawdziwe dwa treningi 106 par\./);
+  assert.match(t, /Razem: najpewniej ten sam trening 90 par \(974,4 km biegu, 2,4 % km biegu\), niepewne 0 par \(0 km\), najpewniej dwa treningi 106 par\./);
   assert.doesNotMatch(t, /[0-9a-f]{8}-[0-9a-f]{4}-/);
   assert.equal(odmiana(22, 'para', 'pary', 'par'), '22 pary');
   assert.equal(odmiana(12, 'para', 'pary', 'par'), '12 par');
