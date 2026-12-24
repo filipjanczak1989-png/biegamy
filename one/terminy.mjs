@@ -36,6 +36,10 @@ function sprawdz(q){
   wymagaj(RODZAJE_BIEGU.includes(q.typ)&&((q.metry===null&&!!q.odcinki)||(Number.isSafeInteger(q.metry)&&q.metry>0&&q.metry<=10000000)))
 }
 
+// Dzień wolny stoi sam, a mobilność jest jedna. Reszty nie ograniczamy.
+export const kolizjaDnia=(plan,w)=>plan.some(x=>x.data===w.data&&(x.id===undefined||x.id!==w.id)&&x.decyzja!=='odwołano'&&
+  (x.typ==='Dzień wolny'||w.typ==='Dzień wolny'||x.typ==='Mobilność'&&w.typ==='Mobilność'))
+
 // Jeden dziennik dla wersji zleceń i porównania z aktywnymi logami.
 export function terminy(db,wycofajImport,wlasnyFit){
   db.exec(`CREATE TABLE IF NOT EXISTS plan_biegow(
@@ -197,8 +201,7 @@ export function terminy(db,wycofajImport,wlasnyFit){
     return zmiana(p,s,q,'zapis')
   }
   function wolnyDzien(plan,w){
-    wymagaj(!plan.some(x=>x.data===w.data&&x.id!==w.id&&x.decyzja!=='odwołano'&&
-      (x.typ==='Dzień wolny'||w.typ==='Dzień wolny'||x.typ==='Mobilność'&&w.typ==='Mobilność')),409)
+    wymagaj(!kolizjaDnia(plan,w),409)
   }
   function zapiszTydzien(p,s,q){
     wymagaj(Object.keys(q).sort().join()==='cel,tydzien,wersja'&&Array.isArray(q.tydzien)&&q.tydzien.length===7)
@@ -285,7 +288,7 @@ export function terminy(db,wycofajImport,wlasnyFit){
   }
   const mojKlucz=(p,s)=>{
     const k=p.kontekst(s)
-    wymagaj(k.rola==='zawodnik'&&!k.zablokowane,403)
+    wymagaj(k.rola==='zawodnik'&&!k.zablokowane&&p.rozmowa(s,k.konto)!==k.konto,403)
     return [k.org,k.konto,k.konto]
   }
   // Własny plan zawodnika. Trener widzi tylko jednostki zapisane w okresie obecnej zgody na plan.
@@ -295,6 +298,7 @@ export function terminy(db,wycofajImport,wlasnyFit){
     wymagaj(trener?typeof cel==='string':cel===undefined,403)
     const konto=trener?cel:k.konto,klucz=[k.org,konto,konto]
     if(trener)wymagaj(p.rozmowa(s,konto)===k.konto,403)
+    if(p.rozmowa(s,konto)===konto)return {wersja:0,plan:[],odwolane:[]}
     const odbiorca=odbiorcaPlanu(p,s,konto),dla=new Map(dopiski.all(...klucz).map(w=>[w.wersja,w.odbiorca]))
     const widoczne=aktywne.all(...klucz).filter(w=>!trener||odbiorca&&dla.get(w.wersja)===odbiorca)
       .map(w=>({...zPrzesunieciem(w),...(trener?{}:{dlaTrenera:!!odbiorca&&dla.get(w.wersja)===odbiorca})}))
@@ -341,6 +345,20 @@ export function terminy(db,wycofajImport,wlasnyFit){
     const wlasna=id>WLASNE,klucz=[org,konto,wlasna?konto:trener],zmiany=new Map(dopiski.all(...klucz).map(w=>[w.wersja,w]))
     return wersjeJednostki.all(...klucz,wlasna?id-WLASNE:id).map(w=>({...w,id,autor:wlasna||zmiany.has(w.wersja)?'zawodnik':'trener',
       ...(zmiany.get(w.wersja)?.z_dnia?{zDnia:zmiany.get(w.wersja).z_dnia}:{}),...(wlasna?{odbiorca:zmiany.get(w.wersja)?.odbiorca??null}:{})}))
+  }
+  // Dla warsztatu trenera: te same wersje, te same zasady dnia wolnego i jeden zapis planu.
+  const warsztat={
+    sprawdz:w=>sprawdz({...w,id:null,cel:'-',data:'2026-01-01',wersja:0}),
+    aktywne:klucz=>aktywne.all(...klucz).filter(w=>w.decyzja!=='odwołano'),
+    wersja:klucz=>lista.get(...klucz)?.wersja??0,
+    zapisana:(klucz,nr)=>poWersji.get(...klucz,nr),
+    data:(klucz,id)=>poNumerze.get(...klucz,id),
+    dopisz(klucz,w,decyzja){
+      const nr=warsztat.wersja(klucz)+1,id=w.id??nr
+      dopisz.run(...klucz,nr,id,w.data,w.typ,w.metry??0,Date.now(),decyzja)
+      szczegoly(klucz,nr,w)
+      return nr
+    }
   }
   // Kopie oraz ich cofnięcie są dodatkowymi wersjami w tym samym planie.
   db.exec(`CREATE TABLE IF NOT EXISTS kopie_planow(
@@ -471,7 +489,8 @@ export function terminy(db,wycofajImport,wlasnyFit){
       dni[indeks].push(w)
     }
     const {org,konto}=p.kontekst(s)
-    for(const {data,...w} of wTygodniu.all(org,konto,konto,poniedzialek,poniedzialek))
+    // Osoba, która jest własnym trenerem (konto laboratoryjne), ma jeden plan, a nie dwa.
+    if(klucz?.[2]!==konto)for(const {data,...w} of wTygodniu.all(org,konto,konto,poniedzialek,poniedzialek))
       dni[(Date.parse(data)-Date.parse(poniedzialek))/86400000].push(zPrzesunieciem(w))
     return dni
   }
@@ -490,7 +509,7 @@ export function terminy(db,wycofajImport,wlasnyFit){
   }
   const poWersji=zapytanie(`SELECT id,typ,metry,decyzja,${aktualny} AS aktualna,${dodatkowe} FROM plan_biegow AS b
     WHERE org=? AND konto=? AND trener=? AND wersja=?`)
-  return {...dziennikOdcinkow(db,zakres,poWersji,wycofajImport,wlasnyFit),kopiuj,cofnij,grupa,czytaj,dawne,zapisz,decyzjaBiegu,historiaBiegow,ostatniaWersja,jednostka:(...q)=>poWersji.get(...q),tydzien,siatka,powiadomienie,odczytano,wlasne,zapiszWlasny,decyzjaWlasna,przesunTrening,wersje,odbiorcaPlanu}
+  return {...dziennikOdcinkow(db,zakres,poWersji,wycofajImport,wlasnyFit),kopiuj,cofnij,grupa,czytaj,dawne,zapisz,decyzjaBiegu,historiaBiegow,ostatniaWersja,jednostka:(...q)=>poWersji.get(...q),tydzien,siatka,powiadomienie,odczytano,wlasne,zapiszWlasny,decyzjaWlasna,przesunTrening,wersje,odbiorcaPlanu,warsztat}
 }
 
 // Identyfikatory są lokalne dla jednej relacji, nie są identyfikatorami kont.

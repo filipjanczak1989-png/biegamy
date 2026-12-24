@@ -14,3 +14,5 @@ export const POZABIEGOWE=[...new Set(['Trening siłowy','Rower','Mobilność','R
 export const WYKONUJE={'Mobilność':['Joga i mobilność'],'Regeneracja':['Spacer','Joga i mobilność','Regeneracja']}
 // Nazwy, pod którymi zegarek odkłada treningi inne niż bieg (ACT_MAP starej aplikacji).
 export const zZegarka=nazwa=>({'Siłownia':'Trening siłowy','Joga':'Joga i mobilność','Zastępczy':'Inna aktywność'})[nazwa]??(Object.hasOwn(AKTYWNOSCI,nazwa)?nazwa:null)
+// Grupa jednostki planu, żeby plan i wykonanie dało się zestawić w tej samej rubryce.
+export const grupaPlanu=typ=>AKTYWNOSCI[typ]?.grupa??(POZABIEGOWE.includes(typ)?'inne':'bieg')

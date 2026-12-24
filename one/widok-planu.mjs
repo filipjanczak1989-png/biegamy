@@ -13,6 +13,7 @@ const kiedy=ms=>new Date(ms).toLocaleString('pl-PL',{dateStyle:'short',timeStyle
 export const opis=j=>[j.typ,j.minuty?j.minuty+' min':celBiegu(j.metry,czasPlanu(j)),j.odcinki?rozpisz(j.odcinki).opis:'',j.opis].filter(Boolean).join(' · ')
 const STANY={wykonany:'Wykonany',niewykonany:'Niewykonany',zaplanowany:'Zaplanowany','brak danych':'Brak danych o wykonaniu',odpoczynek:''}
 const SPOSOBY={plik:'z pliku FIT',wybór:'wskazany przez zawodnika',automat:'rozpoznany po dniu i rodzaju',seria:'mobilność z Czesławem'}
+export const ile=(n,a,b,c)=>n+' '+(n===1?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c)
 const wpis=w=>[dzienPl(w.dzien),w.grupa==='bieg'?'Bieg'+(w.rodzaj?' '+w.rodzaj:''):w.rodzaj,w.metry?km(w.metry):'',czas(w.czas),
   w.utc?new Date(w.utc).toLocaleTimeString('pl-PL',{timeZone:'Europe/Warsaw',hour:'2-digit',minute:'2-digit'}):''].filter(Boolean).join(' · ')
 export const wynik=w=>[w.metry!=null&&w.metry>0?km(w.metry)+(w.procent.metry!=null?' ('+w.procent.metry.toLocaleString('pl-PL')+'% dystansu)':''):'',
@@ -136,7 +137,7 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api},otworzDziennik
       if(j.wykonanie?.sposob==='automat')przycisk(b,'To nie był ten trening',()=>zmien('wykonanieTreningu',{id:j.id,wersja:j.wersja,nr:j.decyzja,stan:'niewykonany',dostawca:null,wpis:null},'Rozłączono. Trening z dziennika zostaje poza planem.'))
       if(!j.wykonanie)wykonaj(b,j)
     }
-    if(!j.wykonanie)przesun(b,t,j)
+    if(!j.wykonanie&&!t.sam)przesun(b,t,j)
     if(j.autor!=='zawodnik')return
     formularzWlasny(b,t,j)
     przycisk(b,'Usuń z planu',()=>zmien('decyzjaWlasna',{id:j.id,wersja:t.wersje.wlasny,decyzja:'odwołano'},'Usunięto własny trening z planu. Możesz go przywrócić pod tygodniem.'))
@@ -161,7 +162,8 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api},otworzDziennik
       for(const w of (t.dawne??[]).filter(x=>x.data===dzien))el(d,'p','Z wcześniejszej współpracy · '+opis(w)+(w.wykonano===undefined?'':' · wykonano '+km(w.wykonano)),'sub')
       if(!j.length&&!poza.length)el(d,'p','Bez planu i bez wpisów.','sub')
     }
-    if(!cel){
+    if(t.sam&&!cel)el(spis,'p','Jesteś swoim trenerem lub trenerką. Plan zmienisz w kalendarzu, w roli trenera.')
+    if(!cel&&!t.sam){
       formularzWlasny(spis,t,null,t.dzis>=t.od&&t.dzis<=t.do?t.dzis:t.od)
       for(const j of t.odwolane??[]){
         const r=el(spis,'div','','linia')
@@ -172,7 +174,30 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api},otworzDziennik
     if(otworzDziennik)przycisk(spis,'Otwórz dziennik treningów',otworzDziennik)
   }
   await pokaz()
+  if(!cel){
+    const {bloki}=await api('blokiPlanu',{})
+    if(bloki.length){
+      const d=el(root,'details','','reczny')
+      el(d,'summary','Bloki planu od trenera · '+bloki.length)
+      const {blokiLista}=await import('./widok-trenera.mjs')
+      blokiLista(d,bloki,{el})
+    }
+  }
   odswiezRaport=await zestawienie(raport,cel,{el,przycisk,lista,api})
+}
+
+// Plan obok wykonania w tej samej mierze. Brak planu albo pomiaru jest opisany słowem, nie zerem.
+export function porownanie(r,grupy,{el}){
+  for(const [g,nazwa] of Object.entries(GRUPY)){
+    const w=grupy[g],p=w.plan
+    if(!w.ile&&!p.jednostek)continue
+    const l=el(r,'div','','linia')
+    l.dataset.porownanie=g
+    el(l,'b',nazwa)
+    const miara=(m,s)=>[m?km(m):'',s?czas(s):''].filter(Boolean).join(' i ')
+    el(l,'span','plan · '+(p.jednostek?ile(p.jednostek,'trening','treningi','treningów')+(miara(p.metry,p.sekundy)?' · '+miara(p.metry,p.sekundy):''):'brak'))
+    el(l,'span','wykonano · '+(w.ile?ile(w.ile,'trening','treningi','treningów')+' · '+miara(w.metry,w.czas):'brak wpisów'))
+  }
 }
 
 export function wierszeRaportu(r,x,{el}){
@@ -205,6 +230,7 @@ export async function zestawienie(root,cel,{el,przycisk,lista,api}){
     wynikRaportu.replaceChildren()
     el(wynikRaportu,'h3',od+' – '+koniec)
     wierszeRaportu(wynikRaportu,x,{el})
+    if(x.plan.jednostek){el(wynikRaportu,'h3','Plan i wykonanie');porownanie(wynikRaportu,x.grupy,{el})}
     planRaportu(wynikRaportu,x.plan,{el})
     if(x.pozaPlanem&&x.plan.jednostek)el(wynikRaportu,'p','Treningi poza planem · '+x.pozaPlanem)
     if(x.bezRodzaju)el(wynikRaportu,'p','Biegi bez oznaczonego rodzaju · '+x.bezRodzaju+'. Liczą się do kilometrów, ale nie do odznak za rodzaj treningu.')

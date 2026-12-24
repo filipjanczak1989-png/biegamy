@@ -237,7 +237,7 @@ async function api(typ,q){
   if(!r.ok)throw Object.assign(Error(String(r.status)),r.status===409?await r.json().catch(()=>({})):{})
   const dane=await r.json()
   // Podczas pobierania danych inna karta mogła wycofać zgodę.
-  if(['treningi','tydzienPlanu','raportTreningow','podgladFit','rozstrzygnijFit','porownaj','medale','seria','wpisyGrupy','probaAkcji','wyzwania','dzien','heritage','rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','generator','etykietaPorcji','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
+  if(['warsztat','podgladWdrozenia','wdrozenia','panelTrenera','notatkiTrenera','blokiPlanu','treningi','tydzienPlanu','raportTreningow','podgladFit','rozstrzygnijFit','porownaj','medale','seria','wpisyGrupy','probaAkcji','wyzwania','dzien','heritage','rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','generator','etykietaPorcji','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
     const aktualny=()=>start.sesja===sesja&&start.generacja===generacja&&start.rewizja===rewizja
     if(!aktualny())throw Error('409')
     const k=await api('kontekst')
@@ -492,6 +492,11 @@ async function trener(){
     return
   }
   const {osoby,biblioteka,dni,profil:a,liczba,stron,raport}=wynik
+  if(!lokalny&&document.documentElement.hasAttribute('data-heritage')){
+    const praca=el(root,'div','','wiersz')
+    przycisk(praca,'Zespół',()=>sekcja('Zespół'),'glowny')
+    przycisk(praca,'Warsztat planów',()=>sekcja('Warsztat planów'))
+  }
   strona=wynik.strona
   if(stron>1||filtr){
     const pasek=el(root,'div','','wiersz filtr')
@@ -526,6 +531,7 @@ async function trener(){
     if(biegi.wersja)podsumowanieBiegu(root,biegi)
   }
   if(raport&&a.zakresy?.plan!==false&&document.documentElement.hasAttribute('data-heritage'))przycisk(root,'Plan i wykonanie',()=>sekcja('Plan i wykonanie',a.id))
+  if(raport&&a.zakresy?.plan!==false&&document.documentElement.hasAttribute('data-heritage'))przycisk(root,'Notatki i bloki',()=>sekcja('Notatki i bloki',a.id))
   if(raport&&document.documentElement.hasAttribute('data-heritage'))przycisk(root,'Dziennik treningów',()=>sekcja('Dziennik treningów',a.id))
   if(raport)przycisk(root,'Raport sezonu',()=>sekcja('Raport sezonu',a.id))
   if(raport)przycisk(root,'Analiza serii',()=>sekcja('Historia',a.id))

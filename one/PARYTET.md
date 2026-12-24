@@ -17,7 +17,7 @@ Raport powstał na `30755e3e`. Po decyzji Filipa („odczucia i odpowiedź pod k
 | B-4 Przycisk GPX | REGRESJA | Widoczny tylko, gdy serwer przyjmie zapis | `beta-prawda.test.mjs` |
 | B-5 Lista ograniczeń dla testera | BRAK | Strona `/ograniczenia` | `dokumenty/OGRANICZENIA-BETY.md` |
 
-Rzeczywisty obieg w Chromium: `convergence/proba-dziennika.py`. Stany w 61 wierszach (DZIAŁA, CZĘŚCIOWO, BRAK, REGRESJA, NIEZWERYFIKOWANE): przed fazą II 14, 9, 30, 6, 2. Po fazie II 17, 13, 29, 0, 2. Po etapie 1 Operation One 23, 10, 26, 0, 2. Po wspólnym złożeniu **25, 8, 26, 0, 2**.
+Rzeczywisty obieg w Chromium: `convergence/proba-dziennika.py`. Stany w 61 wierszach (DZIAŁA, CZĘŚCIOWO, BRAK, REGRESJA, NIEZWERYFIKOWANE): przed fazą II 14, 9, 30, 6, 2. Po fazie II 17, 13, 29, 0, 2. Po etapie 1 Operation One 23, 10, 26, 0, 2. Po etapie 2 i wspólnym złożeniu **28, 7, 24, 0, 2**.
 
 ### Operation One, etap 1: pełny dziennik treningowy
 
@@ -30,10 +30,22 @@ Rzeczywisty obieg w Chromium: `convergence/proba-dziennika.py`. Stany w 61 wiers
 | Rodzaj treningu a odznaki | CZĘŚCIOWO | DZIAŁA. Odznaki czytają ten sam rodzaj co dziennik | jw., `dokumenty/OPERATION-ONE.md` |
 | Raport wszystkich aktywności | CZĘŚCIOWO | DZIAŁA. Tydzień, miesiąc, rok, plan obok wykonania | jw. |
 
+### Operation One, etap 2: Coach Pro
+
+| Funkcja | Przed | Teraz | Dowód |
+|---|---|---|---|
+| Generator trenera z edycją i zatwierdzaniem | BRAK | DZIAŁA. Szkic, zmiany, podgląd, zatwierdzenie, cofnięcie | `coach-pro.test.mjs`, `warsztat.mjs` |
+| Własne szablony, od treningu po sezon | CZĘŚCIOWO | DZIAŁA. Także wstawianie szablonu do szkicu i powielanie tygodnia z inną objętością | jw. |
+| Kopiowanie planu między zawodnikami i grupami | DZIAŁA | DZIAŁA. Dodatkowo całe bloki, do 30 osób naraz | jw. |
+| Notatki trenera | BRAK | DZIAŁA | `zespol-trenera.mjs` |
+| Bloki i sezon | BRAK | DZIAŁA. Cel, plan i wykonanie bloku. Zawodnik je widzi | jw. |
+| Panel całej grupy z zaległościami | BRAK | DZIAŁA | jw. |
+| Obciążenie zaplanowane i wykonane | BRAK | DZIAŁA jako dystans i czas. Punkty obciążenia to etap 3 | jw. |
+
 ## 1. Wniosek
 
 - **Zamknięta Beta:** parytet jej nie blokuje, bo stara aplikacja działa obok. **5 rzeczy w produkcie** (B-1 do B-5) wykonano w fazie II i czekają na audyt. Osobno pozostają bramki odbiorowe B1–B15 z `KANDYDAT-BETA.md`.
-- **Pełna migracja:** dziś **nie**. Jest **13 blokad** (M-1 do M-13), a B-1 blokuje także migrację. Najcięższe: treningi inne niż bieg, forma z obciążeniem i raportami, powiadomienia na telefon oraz zdrowotna historia zawodnika.
+- **Pełna migracja:** dziś **nie**. Z 13 blokad (M-1 do M-13) zamknięte są dwie: M-2 i M-4. Zostaje **11**. Najcięższe: forma z obciążeniem i raportami, powiadomienia na telefon oraz zdrowotna historia zawodnika.
 - **Czego brakuje w spisie `RC3.md`:** sześciu ustaleń z części 5. Cztery z nich zamknęła faza II.
 
 ## 2. Jak sprawdzano
@@ -81,11 +93,11 @@ Kolumna „Blokuje”: **Beta**, **Migracja**, **—** (nie blokuje), **Decyzja*
 | Funkcja | Stan | BiegaMy.run | One | Blokuje |
 |---|---|---|---|---|
 | Generator dla zawodnika | CZĘŚCIOWO | `zawodnik.html:6925` (z zapisem) | [P] układa plan, ale tylko na ekran i do JSON (`panel.mjs:1143`) | Migracja |
-| Generator dla trenera, z zatwierdzaniem | BRAK | `trener.html:1613`, `:2075` | [P] 403 (`klub.mjs:261`) | Migracja |
+| Generator dla trenera, z zatwierdzaniem | DZIAŁA | `trener.html:1613`, `:2075` | [P] `generujSzkic`, zmiany w szkicu, `wdrozPlan` | — |
 | Ekran „Plan tygodnia” trenera | DZIAŁA | `trener.html` | [P] pokazuje kalendarz, osobna siatka nie przyjmuje zmian przy prawdziwych kontach (`platforma.mjs`) | — |
 | Kopiowanie planu, w tym na grupę | DZIAŁA | `kalendarz.html:4934` | [P] 31 biegów na 12 osób | — |
-| Własne szablony trenera | CZĘŚCIOWO | `kalendarz.html:4934`, `:5150` | [K] jest biblioteka gotowych treningów, nie ma własnych szablonów tygodni | Migracja |
-| Notatki trenera o zawodniku | BRAK | `trener.html:7644` | [K] | Migracja |
+| Własne szablony trenera | DZIAŁA | `kalendarz.html:4934`, `:5150` | [P] `warsztat.mjs` | — |
+| Notatki trenera o zawodniku | DZIAŁA | `trener.html:7644` | [P] `zapiszNotatke`. W kopii danych zawodnika | — |
 
 ### 3.3 Forma, obciążenia, regeneracja, raporty
 
@@ -195,8 +207,8 @@ Pełna lista to B1–B15 w `convergence/KANDYDAT-BETA.md`. Najważniejsze: audyt
 |---|---|---|
 | M-1 | Dawna historia treningów innych niż bieg. Zapis, wykonanie planu i raport są | — |
 | M-2 | Zamknięte. Rodzaj biegu jest w dzienniku, odznakach i powrocie do starej aplikacji | — |
-| M-3 | Generator z zapisem do kalendarza. Własny plan i przesuwanie są | — |
-| M-4 | Narzędzia trenera: generator z zatwierdzaniem, szablony, notatki | M-1 |
+| M-3 | Generator z zapisem do kalendarza zawodnika. Własny plan i przesuwanie są | — |
+| M-4 | Zamknięte w etapie 2. Trener ma generator z zatwierdzaniem, własne szablony, notatki, bloki i panel zespołu | — |
 | M-5 | Tętno, sen i samopoczucie z zegarka, zgłaszanie bólu | zgody zdrowotne |
 | M-6 | Forma i obciążenie, profil biegowy | M-1, M-2, M-5 |
 | M-7 | Raport tygodniowy i brief trenera | M-5, M-6 |
@@ -226,9 +238,9 @@ Stan z `30755e3e`. Punkty 1, 2 i 6 zamknęła faza II, punkt 4 częściowo.
 | **1. Prawda na ekranie** (wykonane) | B-2, B-3, B-4, B-5 | Beta niczego nie udaje |
 | **2. Rozmowa po treningu** (wykonane) | B-1 | Trener może prowadzić człowieka w One |
 | **3. Odbiór i start Bety** | Nowy SHA, audyt, prawdziwe logowanie, telefon, zegarek | Pierwsi testerzy |
-| **4. Pełny dziennik** (fundament gotowy) | M-1, M-2, potem M-3 | Dane, na których można liczyć formę |
+| **4. Pełny dziennik** (fundament gotowy, M-2 zamknięte) | M-1, potem M-3 | Dane, na których można liczyć formę |
 | **5. Powiadomienia** | M-9, po decyzji | Ludzie wracają bez starej aplikacji |
-| **6. Warsztat trenera** | M-5, M-6, M-7, M-4, M-8 | Trener nie potrzebuje starego panelu |
+| **6. Warsztat trenera** (M-4 zamknięte) | M-5, M-6, M-7, M-8 | Trener nie potrzebuje starego panelu |
 | **7. Reszta parytetu** | M-10, M-11, M-12 | Zawodnik nie potrzebuje starej aplikacji |
 | **8. Przenosiny** | M-13, próba migracji na kopii, praca równoległa, dopiero potem zamknięcie starej aplikacji | Pełna migracja |
 
