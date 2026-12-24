@@ -13,7 +13,7 @@ Całą drogę przeszedłem na próbnym serwerze w tym samym trybie, w którym st
 | Świadek usunięć: prywatny temat w aplikacji ntfy na telefonie | 0 zł | jedna linijka po każdym usunięciu konta i raz na dobę |
 | Dwa rekordy A w panelu domeny: `test.one` i `one` | 0 zł | strona biegamy.run zostaje bez zmian |
 | Trzeci, pusty projekt Supabase do prób | 0 zł, jeśli wstrzymasz stary testowy | jedno polecenie: `one/supabase-test/SUPABASE-TEST.md` |
-| Osobna aplikacja w intervals.icu | 0 zł | stara obsługuje dzisiejszych użytkowników i zostaje nietknięta |
+| Osobna aplikacja w intervals.icu | 0 zł | w zgłoszeniu dwa zakresy: `ACTIVITY:READ` (treningi) i `CALENDAR:WRITE` (plan na zegarek). Stara obsługuje dzisiejszych użytkowników i zostaje nietknięta |
 | Regulamin i polityka prywatności | przegląd prawnika | listę pustych miejsc wypisuje `biegamy-one gotowosc beta` |
 | Druga osoba do odwołań | | nikt nie rozpatruje odwołania od własnej decyzji |
 

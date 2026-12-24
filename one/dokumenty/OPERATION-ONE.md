@@ -90,8 +90,8 @@ Stan „brak danych” oznacza brak powiązanego zapisu. Nie zamieniamy go na �
 
 | Obszar | Co zmieniono | Dla kogo |
 |---|---|---|
-| Zgoda na sen, HRV i tętno spoczynkowe | `NIESIE.zapiszRegeneracje` wskazuje kategorię `regeneracja`, której Genesis jeszcze nie ma. `wazna()` dla nieznanej kategorii odpowiada „nie”. Tabela i czyszczenie w `mapa-danych.mjs` czekają. Po dodaniu kategorii do `ZDROWIE` i treści do `ZGODY-ZDROWIE.md` zapis otworzy się sam | Klaudiusz II, Dyrektor |
-| Wgląd trenera w te pomiary | Nie istnieje. Wymaga nowego zakresu w Genesis | Klaudiusz II |
+| Zgoda na sen, HRV i tętno spoczynkowe | Kategoria `regeneracja` jest w Genesis od fazy III prywatności. Zapis jest zamknięty, dopóki `ZGODY-ZDROWIE.md` nie ma jej zatwierdzonego rozdziału, i wtedy otworzy się sam. Cofnięcie zgody czyści tabelę | Dyrektor, prawnik |
+| Wgląd trenera w te pomiary | Zakres jest w Genesis, polecenia i ekranu dla trenera nie ma. Powstaną, gdy zapowie je zatwierdzona treść zgody | Klaudiusz III, po decyzji |
 
 ### Ograniczenia
 

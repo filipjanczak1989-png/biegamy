@@ -9,7 +9,7 @@
 | Zawodnik z aplikacją na telefonie | Ta sama ikona i ten sam adres. Otwiera się One, bez hasła i bez nowej instalacji |
 | Każdy przy pierwszym wejściu | Regulamin i polityka prywatności One do przyjęcia. Bez tego otwiera się tylko zakładka Moje dane |
 | Zawodnik z trenerem | Najwyżej jedno pytanie: czy trener ma widzieć Twój plan i treningi, także te sprzed przejścia. Do odpowiedzi biegi czekają w historii. Kto kiedyś sam poprosił o tego trenera w aplikacji, pytania nie zobaczy |
-| Trener | Loguje się kodem z aplikacji. Kto go jeszcze nie ma, ustawia go w One: Moje konto, Kod z aplikacji |
+| Trener | Loguje się kodem z aplikacji. Kto go jeszcze nie ma, ustawia go w One: Moje konto, Kod z aplikacji. Plan i treningi podopiecznych widzi po ich odpowiedzi, a nowe oceny i notatki pod treningami dopiero po osobnej zgodzie na odczucia |
 | Osoba z zegarkiem | Raz łączy go ponownie w One. Treningi, które już przeszły, nie powtórzą się |
 | Ktoś, kto właśnie pisze w starym ekranie | Dokończy. Stara aplikacja sama pokaże pasek „Nowa wersja” |
 | Ktoś, komu tuż po przełączeniu ekran nie zareaguje | Wystarczy stuknąć jeszcze raz |
@@ -109,8 +109,10 @@ Gdy One zostaje na stałe: `biegamy-one przejscie beta posprzataj` i ostatnia se
 | Dorobek | Gdzie w One |
 |---|---|
 | Konta | to samo logowanie, bez rejestracji |
-| Treningi z czasem i dystansem | dziennik, po odpowiedzi na pytanie o trenera |
-| Plany, wyniki, rekordy, cele, zapisy na zawody, rozmowy z trenerem | historia osoby, tylko dla niej |
+| Biegi z czasem i dystansem, a także rower, siła i reszta | dziennik, po odpowiedzi na pytanie o trenera |
+| Plan na dziś i na później | kalendarz, ze słowami trenera, tempem, siłą i odpoczynkiem |
+| Przyszłe zapisy na zawody i cele | „Starty”. Gdy stara aplikacja nie zna dystansu, One pyta o niego osobę |
+| Minione plany, wyniki, cele, rekordy, rozmowy z trenerem | historia osoby, tylko dla niej |
 | Odznaki | profil, z dawną datą, nic nie jest przyznawane drugi raz |
 | Znajomi, obserwowani, blokady, wpisy, komentarze, brawa | Społeczność |
 | Zdjęcia przy wpisach i awatary | Społeczność i profil, awatar po ocenie moderatora |
@@ -125,8 +127,8 @@ Gdy One zostaje na stałe: `biegamy-one przejscie beta posprzataj` i ostatnia se
 - Dawne tętno, samopoczucie, notatki po treningach z odpowiedziami trenera i posiłki. To dane o zdrowiu, więc zostają w starej bazie. Zanim ona zniknie, trzeba zdecydować: przenieść je za zgodą każdej osoby czy oddać jej w pliku.
 - Dawna rozmowa z trenerem jest tylko do czytania, w historii. Nowa zaczyna się w Wiadomościach.
 - Powiadomienia na telefon. Zgoda na nie zostaje zachowana.
-- Raporty trenera i rozmowa z Czesławem w dotychczasowym kształcie. Generator planów i Jedzenie są.
-- Tempo i opis dawnych, zadanych treningów w kalendarzu. Są w historii.
+- Poranny brief trenera i rozmowa z Czesławem. Raport tygodnia i miesiąca, generator planów i Jedzenie są.
+- Pozostałe braki, każdy z właścicielem: `one/PARYTET.md`, część 4.3.
 - Strona powitalna dla kogoś, kto trafia na biegamy.run pierwszy raz.
 
 Dopóki stara baza istnieje, usunięcie konta to dwa kroki: w One i na stronie `usun-dane.html`. Narzędzie powrotu wypisuje osoby, które zrobiły tylko pierwszy.
