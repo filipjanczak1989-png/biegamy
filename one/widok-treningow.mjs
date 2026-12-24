@@ -1,7 +1,10 @@
 import {formularzOceny,odczucia} from './odczucia.mjs'
 import {rozwinPomiar} from './widok-pomiaru.mjs'
+import {AKTYWNOSCI,BIEGI,GRUPY} from './rodzaje.mjs'
 
-const ZRODLA={fit:'plik FIT',gpx:'GPX · szacunek',telefon:'telefon',reczny:'wpis ręczny',biegamy:'BiegaMy.run'}
+const ZRODLA={fit:'plik FIT',gpx:'GPX · szacunek',telefon:'telefon',reczny:'wpis ręczny',biegamy:'BiegaMy.run',aktywnosc:'wpis ręczny'}
+const klucz=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
+const km=m=>(m/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km'
 const kiedy=ms=>new Date(ms).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Warsaw'})
 const dzienMiesiaca=d=>d.slice(8)+'.'+d.slice(5,7)
 const dwa=n=>String(n).padStart(2,'0')
@@ -12,9 +15,72 @@ const oddech=(w,brak)=>w.feel?odczucia[w.feel]:brak
 export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
   const zakres=cel?{cel}:{},narzedzia={el,lista,przycisk,api}
   el(root,'p',cel?'Treningi z okresu bieżącej zgody. Odczucia widzisz tylko pod tymi, które zawodnik Ci pokazał.':
-    'Każdy zapisany trening. Pod każdym możesz zapisać, jak poszło, i pokazać to trenerowi.')
+    'Bieganie, rower, siła i pozostałe treningi. Pod każdym możesz zapisać, jak poszło, i pokazać to trenerowi.')
   const skroty=el(root,'div'),spis=el(root,'div','','treningi'),stopka=el(root,'div','','wiersz')
   let zdrowie
+  // Dziennik zmienił się w innej karcie albo wpis już wycofano: pokazujemy stan z serwera i mówimy o tym.
+  const zmien=async(typ,q,co)=>{
+    try{await api(typ,q)}catch(e){
+      if(!['404','409'].includes(e.message))throw e
+      await strona(0)
+      return 'Dziennik w międzyczasie się zmienił. Sprawdź go i spróbuj ponownie.'
+    }
+    await strona(0)
+    return co
+  }
+  function formularzAktywnosci(rodzic,tytul,w){
+    const d=el(rodzic,'details','','reczny')
+    el(d,'summary',tytul)
+    const r=el(d,'div','','wiersz'),rodzaj=lista(r,'Rodzaj treningu',Object.keys(AKTYWNOSCI).map(x=>[x,x]),w?.rodzaj??'Trening siłowy')
+    const pole=(opis,typ,atrybuty)=>Object.assign(el(el(r,'label',opis),'input'),{type:typ,...atrybuty})
+    const dzis=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
+    const dzien=pole('Dzień','date',{required:true,min:'2000-01-01',max:dzis,value:w?.dzien??dzis})
+    const minuty=pole('Czas trwania (minuty)','number',{required:true,min:1,max:2880,step:1,value:w?Math.max(1,Math.round(w.czas/60)):''})
+    const dystans=pole('Dystans (km, opcjonalnie)','number',{min:.01,max:1000,step:.01,value:w?.metry?w.metry/1000:''})
+    const zDystansem=()=>{dystans.parentElement.hidden=!AKTYWNOSCI[rodzaj.value].metry}
+    rodzaj.onchange=zDystansem
+    zDystansem()
+    // Numer powstaje raz na formularz, więc drugie kliknięcie po utracie sieci nie zapisze treningu drugi raz.
+    const id=w?.id??klucz()
+    przycisk(d,w?'Zapisz poprawkę':'Zapisz trening',()=>{
+      const m=dystans.parentElement.hidden||dystans.value===''?null:Math.round(dystans.valueAsNumber*1000)
+      if(![dzien,minuty,...(m===null?[]:[dystans])].every(x=>x.reportValidity()))return 'Uzupełnij dane treningu.'
+      return zmien('zapiszAktywnosc',{id,wersja:w?.rewizja??0,rodzaj:rodzaj.value,dzien:dzien.value,minuty:minuty.valueAsNumber,metry:m},w?'Poprawka zapisana.':'Trening zapisany.')
+    },'glowny')
+  }
+  function rodzajBiegu(blok,w){
+    const d=el(blok,'details')
+    el(d,'summary',w.rodzaj?'Zmień rodzaj biegu':'Oznacz rodzaj biegu')
+    const wybor=lista(d,'Rodzaj biegu',BIEGI.map(x=>[x,x]),BIEGI.includes(w.rodzaj)?w.rodzaj:BIEGI[0])
+    przycisk(d,'Zapisz rodzaj',async()=>{
+      if(wybor.value===w.rodzaj)return 'Rodzaj bez zmian.'
+      return zmien('rodzajBiegu',{dostawca:w.dostawca,id:w.id,rodzaj:wybor.value,wersja:w.rewizja},'Rodzaj biegu zapisany.')
+    })
+  }
+  function podsumowanie(t){
+    const s=el(skroty,'section','','uwaga')
+    el(s,'b','Ten tydzień · od '+dzienMiesiaca(t.od))
+    for(const [g,nazwa] of Object.entries(GRUPY)){
+      const x=t.grupy[g]
+      if(x.ile)el(s,'p',nazwa+' · '+x.ile+' · '+(x.metry?km(x.metry)+' · ':'')+czas(x.czas))
+    }
+    if(!Object.values(t.grupy).some(x=>x.ile))el(s,'p','Brak treningów w dzienniku.')
+    if(t.bezRodzaju)el(s,'p','Biegi bez oznaczonego rodzaju · '+t.bezRodzaju)
+    el(s,'p','Do kilometrów biegowych liczą się tylko biegi. Formy i obciążenia nie liczymy, bo dziennik nie jest jeszcze pełny.','sub')
+  }
+  function zZegarka(lista){
+    const d=el(skroty,'details','','zapis')
+    el(d,'summary','Z zegarka, poza dziennikiem · '+lista.length)
+    el(d,'p','Zegarek przysłał też treningi inne niż bieg. Do dziennika trafią dopiero, gdy je dodasz. Trener ich do tego czasu nie widzi.')
+    for(const w of lista.slice(0,20)){
+      const r=el(d,'div','','linia')
+      el(r,'b',w.dzien+' · '+w.rodzaj)
+      el(r,'span',[w.metry&&AKTYWNOSCI[w.rodzaj].metry?km(w.metry):'',czas(w.czas),w.podobna?'masz już podobny wpis tego dnia':''].filter(Boolean).join(' · '))
+      const id=klucz()
+      przycisk(r,'Dodaj do dziennika',()=>zmien('przyjmijZZegarka',{id,zegarek:w.id},'Trening dodany do dziennika.'))
+    }
+    if(lista.length>20)el(d,'p','Starszych · '+(lista.length-20)+'. Pokażą się, gdy dodasz te powyżej.')
+  }
   function tekst(pole,t){el(pole,'p',t).style.overflowWrap='anywhere'}
   function rozmowaTrenera(blok,w,odswiez){
     if(!w.ocena)return el(blok,'p','Zawodnik nie pokazał Ci odczuć po tym treningu.','sub')
@@ -67,13 +133,18 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
     blok.dataset.trening=w.dostawca+'/'+w.id
     const dzien=new Date(w.dzien+'T12:00:00Z').toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})
     el(blok,'h2',dzien+(w.nazwa?' · '+w.nazwa:''))
-    el(blok,'p',['Bieg',w.metry?(w.metry/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km':'',czas(w.czas),ZRODLA[w.dostawca]??'zegarek'].filter(Boolean).join(' · '))
+    blok.dataset.grupa=w.grupa
+    el(blok,'p',[w.grupa==='bieg'?'Bieg · '+(w.rodzaj??'rodzaj nieoznaczony'):w.rodzaj,w.metry?km(w.metry):'',czas(w.czas),w.zegarek?'zegarek':ZRODLA[w.dostawca]??'zegarek'].filter(Boolean).join(' · '))
+    if(!cel&&w.grupa==='bieg'&&w.dostawca!=='fit')rodzajBiegu(blok,w)
     if(w.odcinki){
       el(blok,'p','Ten bieg jest przypisany do planu z odcinkami. Odczucia i odpowiedź są przy odcinkach.','sub')
       rozwinPomiar(blok,w.odcinki,cel,false,narzedzia)
       return
     }
     ;(cel?rozmowaTrenera:rozmowaZawodnika)(blok,w,()=>jeden(blok,w))
+    if(cel||w.grupa==='bieg')return
+    formularzAktywnosci(blok,'Popraw trening',w)
+    przycisk(blok,'Wycofaj z dziennika',()=>zmien('wycofajAktywnosc',{id:w.id,wersja:w.rewizja,aktywna:false},'Trening wycofany. Możesz go przywrócić na dole dziennika.'))
   }
   async function jeden(blok,w){
     const r=await api('treningi',{...zakres,dostawca:w.dostawca,id:w.id})
@@ -89,6 +160,11 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
     stopka.replaceChildren()
     if(r.czekaja?.length)el(skroty,'p','Czekają na Twoją odpowiedź · '+r.czekaja.length+' · '+r.czekaja.slice(0,5).map(w=>dzienMiesiaca(w.dzien)).join(', ')+(r.czekaja.length>5?' i wcześniejsze':''),'uwaga')
     if(r.nowe)el(skroty,'p','Nowe odpowiedzi trenera · '+r.nowe+(r.noweDni?.length?' · '+r.noweDni.map(dzienMiesiaca).join(', '):''),'uwaga')
+    if(r.tydzien)podsumowanie(r.tydzien)
+    if(!cel&&!od){
+      formularzAktywnosci(skroty,'Dodaj trening inny niż bieg')
+      if(r.propozycje.length)zZegarka(r.propozycje)
+    }
     if(!r.ile)el(spis,'p',cel?'Brak treningów z okresu bieżącej zgody.':'Nie masz jeszcze zapisanych treningów.')
     for(const w of r.wpisy)karta(el(spis,'section','','zapis'),w)
     for(const w of r.wycofane??[]){
@@ -96,6 +172,11 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
       el(b,'summary','Notatka przy wycofanym wpisie · '+w.dzien)
       tekst(b,oddech(w,'bez oceny')+(w.comment?' · '+w.comment:''))
       el(b,'p','Ten trening jest wycofany z dziennika. Trener nie widzi ani jego, ani notatki.','sub')
+    }
+    for(const w of r.wycofaneAktywnosci??[]){
+      const b=el(spis,'div','','linia')
+      el(b,'span',w.dzien+' · '+w.rodzaj+' · wycofany')
+      przycisk(b,'Przywróć · '+w.rodzaj+' · '+w.dzien,()=>zmien('wycofajAktywnosc',{id:w.id,wersja:w.rewizja,aktywna:true},'Trening wrócił do dziennika.'))
     }
     if(od)przycisk(stopka,'Nowsze treningi',()=>strona(Math.max(0,od-10)))
     if(r.dalej)przycisk(stopka,'Wcześniejsze treningi · '+(r.ile-r.dalej),()=>strona(r.dalej))

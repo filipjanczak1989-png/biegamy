@@ -1,7 +1,7 @@
 import {createHash} from 'node:crypto'
 import {zmiana} from './odczucia.mjs'
 
-// Odczucia zawodnika i odpowiedź trenera pod każdym treningiem z dziennika: z zegarka, z pliku, z ręki, z planem i bez planu.
+// Odczucia zawodnika i odpowiedź trenera pod każdym treningiem z dziennika: bieg z zegarka, z pliku, z ręki, z planem i bez planu, rower, siła i pozostałe.
 // Kto widzi sam trening, rozstrzygają istniejące bramki One (porownaj, raportBiegu). Tutaj dochodzi wyłącznie rozmowa pod nim.
 const STRONA=10
 function wymagaj(ok,kod=400){
@@ -10,7 +10,7 @@ function wymagaj(ok,kod=400){
 const klucze=(q,...pola)=>Object.keys(q??{}).sort().join()===pola.sort().join()
 const bezSterujacych=t=>!/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(t)
 
-export function rozmowaTreningu(db,{jednostka}){
+export function rozmowaTreningu(db,{jednostka},aktywnosci){
   // Każda zmiana to nowa wersja. „dla” wskazuje trenera i okres zgody, więc udostępnienie wygasa razem z nią.
   db.exec(`CREATE TABLE IF NOT EXISTS odczucia_treningu(
     org TEXT NOT NULL,konto TEXT NOT NULL,dostawca TEXT NOT NULL,wpis TEXT NOT NULL,wersja INTEGER NOT NULL,
@@ -41,8 +41,15 @@ export function rozmowaTreningu(db,{jednostka}){
     const k=p.kontekst(s),trener=k.rola==='trener'
     wymagaj(trener||k.rola==='zawodnik',403)
     wymagaj(trener?typeof cel==='string':cel===undefined,403)
-    const konto=trener?cel:k.konto,dziennik=p.wykonaj(s,trener?'raportBiegu':'porownaj',trener?{cel}:{}),{wpisy}=dziennik
-    return {k,trener,konto,wpisy,dziennik,odbiorca:p.trenerCzytaTreningi(s,konto)?p.odbiorcaOceny(s,konto):null,relacja:p.rozmowa(s,konto),
+    const konto=trener?cel:k.konto,dziennik=p.wykonaj(s,trener?'raportBiegu':'porownaj',trener?{cel}:{})
+    const odbiorca=p.trenerCzytaTreningi(s,konto)?p.odbiorcaOceny(s,konto):null,oznaczenia=aktywnosci.oznaczenia(k.org,konto)
+    // Aktywność spoza biegania ma tego samego adresata co bieg: trenera z okresu zgody, w którym powstała.
+    const inne=aktywnosci.lista(k.org,konto).filter(w=>!trener||!!odbiorca&&w.odbiorca===odbiorca)
+    const biegi=dziennik.wpisy.map(w=>{
+      const o=oznaczenia.get(w.dostawca+'/'+w.id)
+      return {...w,grupa:'bieg',rodzaj:o?.rodzaj??w.typTreningu??null,rewizja:o?.rewizja??0}
+    })
+    return {k,trener,konto,wpisy:[...biegi,...inne.filter(w=>w.aktywna)],inne,dziennik,odbiorca,relacja:p.rozmowa(s,konto),
       ukryte:trener&&p.zakresyRaportu?.(s,konto).odczucia===false}
   }
   const klucz=(z,w)=>[z.k.org,z.konto,w.dostawca,w.id]
@@ -67,6 +74,7 @@ export function rozmowaTreningu(db,{jednostka}){
   function opis(z,w){
     const b=przyOdcinkach(z,w)
     return {dostawca:w.dostawca,id:w.id,dzien:w.dzien,utc:w.start==='dzien'?null:w.utc,metry:w.metry,czas:w.czas,ruch:w.ruch,nazwa:w.nazwa??'',
+      grupa:w.grupa,rodzaj:w.rodzaj,rewizja:w.rewizja,...(w.zegarek?{zegarek:true}:{}),
       ...(b?{odcinki:b}:{mozna:!!z.odbiorca,...rozmowa(z,w)})}
   }
   const znajdz=(z,q)=>{
@@ -80,14 +88,18 @@ export function rozmowaTreningu(db,{jednostka}){
     if(klucze(reszta,'dostawca','id'))return {wpisy:[opis(z,znajdz(z,reszta))],od:0,ile:1}
     wymagaj(klucze(reszta)||klucze(reszta,'od')&&Number.isSafeInteger(reszta.od)&&reszta.od>=0)
     const od=reszta.od??0,wszystkie=[...z.wpisy].sort((a,b)=>b.utc-a.utc||(a.id<b.id?1:-1))
-    const wynik={wpisy:wszystkie.slice(od,od+STRONA).map(w=>opis(z,w)),od,ile:wszystkie.length,...(od+STRONA<wszystkie.length?{dalej:od+STRONA}:{})}
+    const wynik={wpisy:wszystkie.slice(od,od+STRONA).map(w=>opis(z,w)),od,ile:wszystkie.length,...(od+STRONA<wszystkie.length?{dalej:od+STRONA}:{}),...(od?{}:{tydzien:aktywnosci.tydzien(z.wpisy)})}
     if(z.trener)wynik.czekaja=wszystkie.filter(w=>!przyOdcinkach(z,w)&&rozmowa(z,w).znacznik).map(({dostawca,id,dzien})=>({dostawca,id,dzien}))
     else{
       const n=nowe(z)
       wynik.nowe=n.length
       wynik.noweDni=[...new Set(n.map(w=>w.dzien))]
       // Wycofany trening (na przykład uznany za powtórzenie) znika z dziennika, ale słowa człowieka przy nim nie giną.
-      if(!od)wynik.wycofane=z.dziennik.historia.filter(w=>w.wersje.at(-1).aktywny===false).map(w=>({w,n:wersje.get(...klucz(z,w))})).filter(x=>x.n)
+      if(!od){
+        wynik.propozycje=aktywnosci.propozycje(z.k.org,z.konto,z.inne)
+        wynik.wycofaneAktywnosci=z.inne.filter(w=>!w.aktywna).map(({id,dzien,rodzaj,rewizja})=>({id,dzien,rodzaj,rewizja}))
+      }
+      if(!od)wynik.wycofane=[...z.dziennik.historia.filter(w=>w.wersje.at(-1).aktywny===false),...z.inne.filter(w=>!w.aktywna)].map(w=>({w,n:wersje.get(...klucz(z,w))})).filter(x=>x.n)
         .map(({w,n})=>({dostawca:w.dostawca,id:w.id,dzien:w.dzien,feel:n.feel||null,comment:n.comment}))
     }
     return wynik

@@ -157,6 +157,57 @@ def prawda_na_ekranie(tr, a):
     klik(a, 'Mój dzień')
     expect(a.locator('.laboratorium').get_by_role('button', name='Czesław Next')).to_be_visible()
 
+def pelny_dziennik(tr, a):
+    tydzien(a, 'Zawodnik 02')
+    przed = a.locator('.miary').inner_text()
+    klik(a, 'Dziennik treningów')
+    bieg = a.locator('[data-grupa=bieg]')
+    expect(bieg).to_contain_text('Bieg · rodzaj nieoznaczony · 8,4 km')
+    bieg.get_by_text('Oznacz rodzaj biegu', exact=True).click()
+    bieg.get_by_label('Rodzaj biegu').select_option('Interwały')
+    klik(a, 'Zapisz rodzaj')
+    expect(bieg).to_contain_text('Bieg · Interwały · 8,4 km')
+    nowy = a.locator('details').filter(has_text='Dodaj trening inny niż bieg').first
+    for rodzaj, minuty, dystans in (('Rower', '75', '31.2'), ('Trening siłowy', '40', None), ('Joga i mobilność', '20', None)):
+        nowy.locator('summary').click()
+        nowy.get_by_label('Rodzaj treningu').select_option(rodzaj)
+        nowy.get_by_label('Czas trwania (minuty)').fill(minuty)
+        pole = nowy.get_by_label('Dystans (km, opcjonalnie)')
+        pole.fill(dystans) if dystans else expect(pole).to_be_hidden()
+        klik(a, 'Zapisz trening')
+    glowny = a.locator('main')
+    for t in ('Rower · 1 · 31,2 km · 1:15:00', 'Siła · 1 · 40:00', 'Pozostałe · 1 · 20:00', 'Formy i obciążenia nie liczymy'):
+        expect(glowny).to_contain_text(t)
+    expect(a.locator('[data-trening]')).to_have_count(4)
+    sila = a.locator('[data-grupa=sila]')
+    sila.get_by_text('Jak poszło?', exact=True).click()
+    sila.get_by_label('Samopoczucie').select_option(label='Dobrze')
+    sila.get_by_label('Notatka po treningu (opcjonalna)').fill('Przysiady bez bólu')
+    sila.get_by_label('Pokaż ocenę i notatkę trenerowi').check()
+    sila.get_by_role('button', name='Zapisz ocenę').click()
+    gotowe(a)
+    foto(a, 'dziennik-zawodnik')
+    a.locator('[data-grupa=inne]').get_by_role('button', name='Wycofaj z dziennika').click()
+    gotowe(a)
+    expect(a.locator('[data-grupa=inne]')).to_have_count(0)
+    # Rower i siła nie dokładają ani metra do kilometrów biegowych.
+    klik(a, 'Wróć do tygodnia')
+    assert a.locator('.miary').inner_text() == przed
+    tydzien(tr, 'Studio • trzy role')
+    klik(tr, 'Zawodnik 02')
+    klik(tr, 'Dziennik treningów')
+    expect(tr.locator('[data-trening]')).to_have_count(3)
+    s = tr.locator('[data-grupa=sila]')
+    expect(s).to_contain_text('Przysiady bez bólu')
+    s.get_by_label('Odpowiedz zawodnikowi').fill('Super, zostajemy przy tym ciężarze.')
+    s.get_by_role('button', name='Wyślij odpowiedź').click()
+    gotowe(tr)
+    expect(s).to_contain_text('Twoja odpowiedź · ')
+    expect(tr.get_by_role('button', name='Wycofaj z dziennika')).to_have_count(0)
+    foto(tr, 'dziennik-trener')
+    klik(a, 'Dziennik treningów')
+    expect(sila).to_contain_text('Super, zostajemy przy tym ciężarze.')
+
 with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta', '--bez-plikow'], cwd=Path(__file__).parent, stdin=PIPE, stdout=PIPE, text=True) as server:
     try:
         url = server.stdout.readline().strip()
@@ -169,7 +220,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta', '--bez-plikow
             try:
                 dzis = date.fromisoformat(tr.evaluate("new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw'}).format(new Date())"))
                 start = dzis - timedelta(days=dzis.weekday())
-                for etap in (jeden_plan, rozmowa_pod_treningiem, prawda_na_ekranie):
+                for etap in (jeden_plan, rozmowa_pod_treningiem, prawda_na_ekranie, pelny_dziennik):
                     etap(tr, a)
                     assert not bledy, bledy
                     print('OK ·', etap.__name__.replace('_', ' '))
