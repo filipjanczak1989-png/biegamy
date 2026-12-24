@@ -4,18 +4,18 @@ BiegaMy One nie zastępuje jeszcze BiegaMy.run. Stara aplikacja działa obok i n
 
 ## Czego One jeszcze nie robi
 
-- **Powiadomienia na telefon.** One nie wysyła powiadomień. Wiadomości i odpowiedzi trenera zobaczysz dopiero po otwarciu aplikacji.
+- **Powiadomienia na telefon.** One ich nie wysyła. Wszystko, co nowe, zobaczysz po otwarciu aplikacji, w „Powiadomienia”.
 - **Praca bez internetu.** Bez połączenia One się nie otworzy i niczego nie zapisze.
 - **Sen, tętno spoczynkowe i zmienność rytmu serca.** One ich jeszcze nie zapisuje. Włączymy to, gdy będzie gotowa osobna zgoda.
 - **Zgłaszanie bólu.** One nie ostrzega trenera o bólu. Gdy coś boli, powiedz o tym trenerowi.
 - **Plan na zegarek.** One nie wysyła treningów do zegarka.
-- **Własny plan z generatora.** Zawodnikowi generator pokazuje plan tylko na ekranie. Trener może ułożyć generatorem szkic, poprawić go i zatwierdzić.
 - **Biegi z plików GPX i FIT.** Przycisk zapisu do dziennika pojawia się tylko tam, gdzie zapis jest włączony. Plik FIT możesz porównać z planem.
 - **Czasy z dawnych zawodów.** Dawne rekordy widać w „Forma i analiza”, ale do przewidywanych czasów trzeba je tam wpisać jeszcze raz.
-- **Zawody i zapisy na biegi.** Są tylko do odczytu.
-- **Wiadomości między zawodnikami, zdjęcia i filmy w rozmowie.** Zostają w BiegaMy.run. Z trenerem piszesz tekstem.
+- **Zapisy u organizatora i wyniki oficjalne.** Zapis w „Starty” to Twoja deklaracja w One. Na bieg zgłoś się u organizatora. Wynik wpisujesz samodzielnie i One go nie potwierdza.
+- **Filmy, GIF-y i rozmowy grupowe.** W rozmowie wyślesz tekst i zdjęcie. Dawne rozmowy zostają w historii.
 - **Dieta u trenera.** Trener nie widzi Twoich posiłków, także gdy zaznaczysz dla niego żywienie w zgodach.
-- **Produkty ze sklepu.** Biblioteka ma podstawowe produkty, bez marek i kodów kreskowych. Skład produktu ze sklepu przepisz z etykiety. Witamin i minerałów biblioteka nie podaje, możesz je wpisać do własnych produktów.
+- **Produkty ze sklepu.** Biblioteka ma ponad 300 podstawowych produktów z amerykańskiej bazy USDA, bez marek i kodów kreskowych. Polski odpowiednik może się nieco różnić. Skład produktu ze sklepu przepisz z etykiety. Witamin i minerałów biblioteka nie podaje, możesz je wpisać do własnych produktów.
+- **Jadłospis i zakupy.** Widzisz je tylko Ty, trener ich nie zobaczy. Lista zakupów zna jedynie posiłki ze składnikami, a ilości podaje w gramach z przepisu, bez wielkości opakowań.
 - **Rozmowa z Czesławem.** W One nie ma sztucznej inteligencji, która zna Twoje treningi.
 
 ## Laboratorium
@@ -29,6 +29,9 @@ Czesław Next i World to pokazy na przykładowych danych. Nie znają Twoich tren
 - Rodzaj biegu bierze się z Twojego oznaczenia, a gdy go nie ma, z pliku lub z treningu w planie, który tym biegiem wykonałeś lub wykonałaś. Bez tego bieg jest nieoznaczony: liczy się do kilometrów, ale nie do odznak za rodzaj treningu.
 - Odznaki są za bieganie. Rower, siła i pozostałe treningi ich nie dają. Przyznanej odznaki One nie zabiera, gdy zmienisz rodzaj biegu.
 - One łączy trening z planem sam tylko wtedy, gdy tego dnia pasuje do siebie dokładnie jeden plan i jeden wpis. W pozostałych przypadkach wskazujesz go w „Plan i wykonanie”. „Brak danych” nie znaczy, że trening przepadł.
+- Pisać możesz ze znajomymi z Twojej organizacji. Gdy zerwiecie znajomość albo ktoś kogoś zablokuje, rozmowa znika u obojga, a nowa znajomość zaczyna od pustej.
+- Zdjęcie w rozmowie widzi tylko rozmówca. Usuwamy z niego dane o miejscu i aparacie. Zgłoszoną wiadomość zobaczy moderator.
+- Plan z generatora powstaje tylko z tego, co wpiszesz. Zanim trafi do kalendarza, sprawdzasz go i zatwierdzasz. Cały zapis możesz cofnąć, a treningi wykonane, minione i zmienione zostają.
 - Trening od trenera możesz przesunąć o najwyżej 31 dni. Trener zobaczy, że to Ty go przesunąłeś lub przesunęłaś i z którego dnia.
 - Formę liczymy z czasu i rodzaju treningu, bez tętna. Pojawia się po 42 dniach dziennika bez braków. Służy do porównań z samym sobą i nie opisuje zdrowia.
 - Trener może prowadzić o Tobie notatki. Nie widzisz ich na ekranie, ale dostaniesz je w kopii swoich danych.

@@ -1,6 +1,7 @@
 import {MIKRO} from './mikro.mjs'
 import {PRODUKTY,PRZEPISY,ZRODLO} from './biblioteka-jedzenia.mjs'
 import {prosbaOZgode} from './odczucia.mjs'
+import {widokJadlospisu} from './widok-jadlospisu.mjs'
 import '../js/tekst.mjs'
 import '../js/przepisy-szukaj.mjs'
 
@@ -71,7 +72,8 @@ export async function widokDiety(cel,n){
 }
 
 export async function widokZywienia(n){
-  const {root,el,przycisk,lista,api}=n,miejsce=el(root,'div'),biblioteka=el(root,'div')
+  const {root,el,przycisk,lista,api}=n,miejsce=el(root,'div'),plan=el(root,'div'),biblioteka=el(root,'div')
+  let planowanie
   const {zdrowie}=await api('kontekst'),wolno=zdrowie?.zywienie!==false
   let data=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'}),formularz,k
   async function pokaz(){
@@ -93,6 +95,7 @@ export async function widokZywienia(n){
         if(!pewne){pewne=true;u.textContent='Potwierdź usunięcie';return 'Usuniętego wpisu nie da się przywrócić.'}
         try{await api('usunPosilek',{klucz:w.klucz,wersja:w.wersja})}catch(e){if(e.message!=='409')throw e;await pokaz();return 'Ten wpis zmienił się w innym oknie. Wczytano aktualny stan.'}
         await pokaz()
+        await planowanie?.odswiez()
         return 'Usunięto wpis.'
       })
       u.setAttribute('aria-label','Usuń · '+nazwa)
@@ -135,6 +138,7 @@ export async function widokZywienia(n){
       catch(b){if(b.message!=='409')throw b;await pokaz();return 'Ten wpis zmienił się w innym oknie. Wczytano aktualny stan.'}
       const zmiana=wersja!==null
       await pokaz()
+      await planowanie?.odswiez()
       return zmiana?'Zmieniono wpis.':'Dodano posiłek.'
     },'glowny')
     const otworz=()=>{f.open=true;f.scrollIntoView({block:'start'})}
@@ -151,6 +155,16 @@ export async function widokZywienia(n){
         if(w.na100){wartosci(w.na100,w.na100.mikro);pola.gramy.value=w.gramy}else kcal.value=w.kcal
         otworz()
         return 'Popraw dane i zapisz zmianę.'
+      },
+      // Zaplanowany posiłek bez wartości: ten sam klucz, więc po zapisie jadłospis pozna, że jest już w dzienniku.
+      zPlanu(w){
+        id=w.klucz
+        pora.value=String(w.pora)
+        nazwa.value=w.nazwa
+        rodzaj.value='kcal'
+        rodzaj.onchange()
+        otworz()
+        return 'Podaj kalorie albo skład i zapisz posiłek.'
       },
       zProduktu(p){
         nazwa.value=p.title
@@ -177,12 +191,70 @@ export async function widokZywienia(n){
     await zmienKuchnie({title:p.title,instrukcja:p.instrukcja,ingredients:p.ingredients.map(x=>({id:ma(x.item).id,gramy:x.gramy}))})
     return 'Dodano przepis razem z produktami.'
   }
-  async function pokazBiblioteke(){
+  // Źródło widać przy każdym produkcie. Kopia z biblioteki zachowuje je, dopóki nikt nie zmienił wartości.
+  const zrodloProduktu=p=>{
+    const b=p.zrodlo?p:PRODUKTY.find(x=>x.title===p.title&&['kcal','bialko','tluszcz','wegle'].every(n=>x[n]===p[n]))
+    return b?'Źródło · USDA SR Legacy, „'+b.zrodlo+'”':'Źródło · wartości wpisane przez Ciebie'
+  }
+  function nowyProdukt(r){
+    const d=el(r,'details','','reczny')
+    el(d,'summary','Nowy produkt')
+    el(d,'p','Przepisz wartości na 100 g z etykiety. Składniki dodatkowe uzupełnisz potem przy produkcie.')
+    const pole=(nazwa,o)=>Object.assign(el(el(d,'label',nazwa),'input'),o),nazwa=pole('Nazwa produktu',{type:'text',maxLength:60,required:true})
+    const pola=[['kcal','Kalorie na 100 g',1000],['bialko','Białko na 100 g',100],['tluszcz','Tłuszcz na 100 g',100],['wegle','Węglowodany na 100 g',100]].map(([k,t,max])=>[k,pole(t,{type:'number',min:0,max,step:'any',required:true})])
+    przycisk(d,'Zapisz produkt',async()=>{
+      if(![nazwa,...pola.map(p=>p[1])].every(p=>p.reportValidity())||!nazwa.value.trim())return 'Uzupełnij nazwę i wartości.'
+      const w=Object.fromEntries(pola.map(([k,p])=>[k,p.valueAsNumber]))
+      if(w.bialko+w.tluszcz+w.wegle>100.00001)return 'Białko, tłuszcz i węglowodany przekraczają razem 100 g.'
+      if(k.produkty.some(x=>x.title.toLowerCase()===nazwa.value.trim().toLowerCase()))return 'Masz już produkt o tej nazwie.'
+      await zmienKuchnie({title:nazwa.value.trim(),...w})
+      await pokazBiblioteke('produkty')
+      return 'Zapisano produkt.'
+    },'glowny')
+  }
+  // Przepis powstaje z produktów własnych i z biblioteki. Wartości liczy serwer ze składników.
+  function nowyPrzepis(r){
+    const d=el(r,'details','','reczny'),skladniki=[]
+    el(d,'summary','Nowy przepis')
+    const nazwa=Object.assign(el(el(d,'label','Nazwa przepisu'),'input'),{type:'text',maxLength:60,required:true})
+    const instrukcja=Object.assign(el(el(d,'label','Przygotowanie (opcjonalnie, do 500 znaków)'),'textarea'),{maxLength:500,rows:3})
+    const w=el(d,'div','','wiersz'),szukaj=Object.assign(el(el(w,'label','Znajdź składnik'),'input'),{type:'search',maxLength:60}),wybor=lista(w,'Składnik',[])
+    const gramy=Object.assign(el(el(w,'label','Masa składnika w gramach'),'input'),{type:'number',min:1,max:5000,step:1,value:100})
+    const wszystkie=()=>[...k.produkty,...PRODUKTY.filter(b=>!k.produkty.some(x=>x.title.toLowerCase()===b.title.toLowerCase()))]
+    const pokazWybor=()=>{
+      const x=(szukaj.value.trim()?globalThis.BM_SZUKAJ.szukajPrzepisow(wszystkie(),szukaj.value).map(v=>v.p):wszystkie()).slice(0,50)
+      wybor.replaceChildren()
+      for(const p of x)el(wybor,'option',p.title).value=p.title
+    }
+    szukaj.oninput=pokazWybor
+    pokazWybor()
+    const spis=el(d,'div'),rysujSpis=()=>{
+      spis.replaceChildren()
+      skladniki.forEach((s,i)=>{const c=el(spis,'div','','linia');el(c,'b',s.p.title+' · '+s.gramy+' g');przycisk(c,'Usuń składnik',()=>{skladniki.splice(i,1);rysujSpis()}).setAttribute('aria-label','Usuń składnik · '+s.p.title)})
+    }
+    przycisk(w,'Dodaj składnik',()=>{
+      const p=wszystkie().find(x=>x.title===wybor.value)
+      if(!p||!gramy.reportValidity())return 'Wybierz składnik i podaj masę.'
+      if(skladniki.some(s=>s.p.title===p.title))return 'Ten składnik już jest. Usuń go, żeby zmienić masę.'
+      if(skladniki.length===20)return 'Przepis może mieć najwyżej 20 składników.'
+      if(skladniki.reduce((n,s)=>n+s.gramy,gramy.valueAsNumber)>5000)return 'Przepis może ważyć najwyżej 5 kg.'
+      skladniki.push({p,gramy:gramy.valueAsNumber})
+      rysujSpis()
+    })
+    przycisk(d,'Zapisz przepis',async()=>{
+      if(!nazwa.reportValidity()||!nazwa.value.trim()||!skladniki.length)return 'Podaj nazwę i co najmniej jeden składnik.'
+      const t=await doKuchni({title:nazwa.value.trim(),instrukcja:instrukcja.value.trim(),ingredients:skladniki.map(s=>({item:s.p.title,gramy:s.gramy}))})
+      if(t.startsWith('Masz'))return t
+      await pokazBiblioteke('przepisy')
+      return 'Zapisano przepis.'
+    },'glowny')
+  }
+  async function pokazBiblioteke(zbiorPo){
     k=await api('kuchnia',{})
     if(!biblioteka.isConnected)return
     biblioteka.replaceChildren()
     el(biblioteka,'h2','Produkty i przepisy')
-    const r=el(biblioteka,'div','','wiersz'),zbior=lista(r,'Pokaż',[['ulubione','Ulubione przepisy'],['przepisy','Moje przepisy'],['produkty','Moje produkty'],['przepisyB','Przepisy z biblioteki'],['produktyB','Produkty z biblioteki']],k.przepisy.length||k.produkty.length?'przepisy':'przepisyB')
+    const r=el(biblioteka,'div','','wiersz'),zbior=lista(r,'Pokaż',[['ulubione','Ulubione przepisy'],['przepisy','Moje przepisy'],['produkty','Moje produkty'],['przepisyB','Przepisy z biblioteki'],['produktyB','Produkty z biblioteki']],zbiorPo??(k.przepisy.length||k.produkty.length?'przepisy':'przepisyB'))
     const szukane=Object.assign(el(el(r,'label','Szukaj produktu lub składnika'),'input'),{type:'search',maxLength:60}),wynik=el(biblioteka,'div')
     wynik.dataset.biblioteka=''
     zbior.dataset.zbior=''
@@ -191,13 +263,14 @@ export async function widokZywienia(n){
       wynik.replaceChildren()
       const wlasne=!zbior.value.endsWith('B'),l0={ulubione:k.przepisy.filter(ulubiony),przepisy:k.przepisy,produkty:k.produkty,przepisyB:PRZEPISY,produktyB:PRODUKTY}[zbior.value]
       const pasuja=szukane.value.trim()?globalThis.BM_SZUKAJ.szukajPrzepisow(l0,szukane.value).map(w=>w.p):l0
-      if(!pasuja.length)el(wynik,'p',szukane.value.trim()?'Nic nie pasuje.':'Tu jeszcze nic nie ma.')
+      if(!pasuja.length)el(wynik,'p',szukane.value.trim()?'W tym zbiorze nic nie pasuje.':'Tu jeszcze nic nie ma.')
       if(pasuja.length>20)el(wynik,'p','Pierwsze 20 z '+pasuja.length+'. Wpisz nazwę, aby zawęzić listę.')
       for(const p of pasuja.slice(0,20)){
         const b=el(wynik,'details','','zapis')
         b.dataset.pozycja=p.title
         el(b,'summary',p.title+' · '+l(p.kcal)+' kcal na 100 g'+(wlasne&&p.ingredients&&ulubiony(p)?' · ulubiony':''))
         el(b,'p','Na 100 g · '+makro([p.bialko,p.tluszcz,p.wegle]))
+        if(!p.ingredients)el(b,'p',zrodloProduktu(p),'sub')
         if(p.mikro&&Object.keys(p.mikro).length)el(b,'p',Object.entries(p.mikro).map(([n,x])=>MIKRO[n][0]+' '+l(x)+' '+MIKRO[n][1]).join(' · '))
         if(p.ingredients){
           el(b,'p','Całość · '+p.gramy+' g · '+l(Math.round(p.kcal*p.gramy/100))+' kcal')
@@ -208,6 +281,7 @@ export async function widokZywienia(n){
         if(!wolno)continue
         const a=el(b,'div','','wiersz')
         przycisk(a,'Wstaw do posiłku',()=>formularz.zProduktu(p))
+        planowanie.zaplanuj(b,p)
         if(!wlasne)przycisk(a,'Dodaj do moich',async()=>{const t=await doKuchni(p);rysuj();return t})
         else{
           if(p.ingredients)przycisk(a,ulubiony(p)?'Usuń z ulubionych':'Dodaj do ulubionych',async()=>{const bylo=ulubiony(p);await zmienKuchnie({rodzaj:'reczny',przepis_id:p.id,ulubiony:!bylo});rysuj();return bylo?'Usunięto z ulubionych.':'Dodano do ulubionych.'})
@@ -239,8 +313,10 @@ export async function widokZywienia(n){
     }
     zbior.onchange=szukane.oninput=rysuj
     rysuj()
-    el(biblioteka,'p','Własny produkt, przepis i cele dodasz w „Jedzenie”, w części „Produkty, przepisy i cel”.')
+    if(wolno){nowyProdukt(biblioteka);nowyPrzepis(biblioteka)}
+    el(biblioteka,'p','Cele kalorii i makroskładników ustawisz w „Jedzenie”, w części „Produkty, przepisy i cel”.')
   }
   await pokaz()
+  planowanie=await widokJadlospisu(plan,n,{wolno,poZapisie:d=>{data=d;return pokaz()},uzupelnij:async w=>{data=w.data;await pokaz();return formularz.zPlanu(w)}})
   await pokazBiblioteke()
 }

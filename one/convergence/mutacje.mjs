@@ -54,7 +54,7 @@ const lista=[
   // Program kandydata: zielony wynik wymaga dowodu, a wydania nie ogłasza.
   ['kandydat.mjs',":d.ok?null:'brak dowodu'",":null",B],
   ['kandydat.mjs',"r.signal?'przerwano: '+r.signal:","",B],
-  ['kandydat.mjs',"&&w.pass+w.skipped===w.tests","",B],
+  ['kandydat.mjs',"&&w.pass+w.skipped+w.todo===w.tests","",B],
   ['kandydat.mjs',"ok:k.ile&&k.zaliczone===ile&&testy(log,1).ok","ok:k.zaliczone>=ile-1&&testy(log,1).ok",B],
   ['kandydat.mjs',"k.zaliczone===ile&&testy(log,1).ok","k.zaliczone===ile",B],
   ['kandydat.mjs',"if(!commit||stan?.commit!==commit||stan.node!==node)return []","if(!stan)return []",B],
@@ -139,7 +139,7 @@ const lista=[
   ["tozsamosc.mjs","tylkoFoto:!moze('moderacja.zgloszenia').ok","tylkoFoto:false",Q],
   // Ślady planu w raportach treningów (B2) i typ treningu z planu (B8).
   ["tozsamosc.mjs","        if(w.raport&&!w.profil.zakresy.plan)w.raport={...w.raport,zlecenia:null}\n","",L],
-  ["../serwer.mjs",",tozsamosc?.zakresyTrenera)",",()=>({plan:true,tetno:true}))",L],
+  ["../serwer.mjs",",tozsamosc?.zakresyTrenera,uslugi",",()=>({plan:true,tetno:true}),uslugi",L],
   ["../platforma.mjs","if(typ==='raportSerii'&&!zakresyRaportu(id,a.id).plan)raport.zlecenia=null","",L],
   ["../platforma.mjs","if(typ==='raportBiegu'&&!zakresyRaportu(id,a.id).plan)return {...raport,cel:null}","",L],
   ["../pomiar-biegu.mjs","if(!prawa.tetno)w.tetno=null","",F],
@@ -159,7 +159,7 @@ const lista=[
   ["../hosting/polecenie.mjs","d.bramka===BRAMKA_FIT&&d.stan==='aktywne'","d.bramka===BRAMKA_FIT",Y],
   // Droga z One do zgód, zegarka i danych konta.
   ["../serwer.mjs","\n            .replace('</nav></header>','</nav><a href=\"/genesis#konto\">Moje konto</a></header>')","",Y],
-  ["../platforma.mjs",",maTrenera:Boolean(a.trener)}","}",C],
+  ["../platforma.mjs",",maTrenera:Boolean(a.trener),",",",C],
   // Instalacja na telefonie.
   ["aplikacja.mjs","srodowisko==='Zamknięta Beta'?'BiegaMy One':'One · test'","'BiegaMy One'",A],
   ["aplikacja.mjs","ikona('/ikona-512.png',512,'any')","ikona('/ikona-192.png',512,'any')",A],
@@ -292,7 +292,7 @@ const lista=[
   ["../bramka-fit.mjs","          if(inne.length&&!decyzja)return wynik('kolizja',{kolizje:inne})\n","",I],
   ["../bramka-fit.mjs","        if(!z.aktywny)return wynik('ukryta')\n","",I],
   ["../bramka-fit.mjs","        if(Math.abs(w.utc-wersje[0].utc)>120000)return wynik('inny start')\n","",I],
-  ["../bramka-fit.mjs","        if(wersje.some(x=>x.wersja>1&&x.poprawkaZrodla!==x.wersja))return wynik('poprawka człowieka')\n","",I],
+  ["../bramka-fit.mjs","        if(poprawiony(wersje))return wynik('poprawka człowieka')\n","",I],
   ["../bramka-fit.mjs","&&decyzja.dziennik===m.wersja,409)",",409)",I],
   ["../bramka-fit.mjs","['telefon','gpx',...ZEWNETRZNE].includes(w.dostawca)","w.dostawca==='telefon'",I],
   ["../plan-importu.mjs","w.wersja&&w.dostawca!=='reczny'&&!['intervals','biegamy'].includes(w.dostawca)","w.wersja",I],
@@ -428,7 +428,7 @@ const lista=[
   ["../world/gra.mjs","swiftshader|llvmpipe|","swiftshader|",G],
   ["../world/gra.mjs","|basic render/i","/i",G],
   ["../world/gra.mjs","d?d.UNMASKED_RENDERER_WEBGL:gl.RENDERER","gl.RENDERER",G],
-  ["../world/gra.mjs","dt>.5","dt>.8",G],
+  ["../world/gra.mjs","dt<0||dt>.5","dt<0||dt>.8",G],
   // Pełny ekran pokazu, gdy przeglądarka odmawia, milczy albo odpowiada za późno.
   ["../pokaz.mjs","      if(stan==='strona')oddaj()\n      else if(stan==='okno')","      if(stan==='okno')",V],
   ["../pokaz.mjs","      else if(stan==='okno')ustaw('pelny')\n","",V],
@@ -516,11 +516,11 @@ const lista=[
   ["../serwer.mjs","        if(!tozsamosc)return res.writeHead(403).end('{}')\n        wynik=uslugi.importy.reczny","        wynik=uslugi.importy.reczny",M],
   ["../serwer.mjs","||Object.keys(q).sort().join()!=='cel,kalendarz')",")",M],
   ["../serwer.mjs","'importFit','zapiszReczny'].includes(typ)||typ==='heritage'","'importFit'].includes(typ)||typ==='heritage'",M],
-  ["../serwer.mjs","if(['zapiszReczny','zapiszGpx',","if(['zapiszGpx',",M],
-  ["../terminy.mjs","x.data===w.data&&x.id!==w.id&&x.decyzja!=='odwołano'&&\n","x.data===w.data&&x.id!==w.id&&\n",M],
-  ["../terminy.mjs","x.data===w.data&&x.id!==w.id&&x.decyzja!=='odwołano'&&\n","x.data===w.data&&x.decyzja!=='odwołano'&&\n",M],
-  ["../terminy.mjs","(x.typ==='Dzień wolny'||w.typ==='Dzień wolny')","x.typ==='Dzień wolny'",M],
-  ["../terminy.mjs","(x.typ==='Dzień wolny'||w.typ==='Dzień wolny')","w.typ==='Dzień wolny'",M],
+  ["../serwer.mjs","'odczytTreningu','zapiszReczny','zapiszGpx',","'odczytTreningu','zapiszGpx',",M],
+  ["../terminy.mjs","x.id!==w.id)&&x.decyzja!=='odwołano'&&\n","x.id!==w.id)&&\n",M],
+  ["../terminy.mjs","(x.id===undefined||x.id!==w.id)&&x.decyzja!=='odwołano'&&\n","x.decyzja!=='odwołano'&&\n",M],
+  ["../terminy.mjs","(x.typ==='Dzień wolny'||w.typ==='Dzień wolny'||","(x.typ==='Dzień wolny'||",M],
+  ["../terminy.mjs","(x.typ==='Dzień wolny'||w.typ==='Dzień wolny'||","(w.typ==='Dzień wolny'||",M],
   ["../terminy.mjs","        if(decyzja!=='odwołano')wolnyDzien(aktywne.all(...klucz),wpis)\n","",M],
   ["../terminy.mjs","        if(decyzja!=='odwołano')wolnyDzien(aktywne.all(...klucz),wpis)\n","        if(decyzja==='zapis')wolnyDzien(aktywne.all(...klucz),wpis)\n",M],
   ["../terminy.mjs","new Date(dni[0].data).getUTCDay()===1&&","",M],
@@ -552,7 +552,10 @@ const lista=[
   ["../bramka-fit.mjs","      if(w.dostawca==='reczny'&&z.aktywny)wymagaj(z.metry>0&&z.czas<=172800&&w.utc+z.czas*1000<=Date.now())\n","",M],
   ["../terminy.mjs","w.typ,w.minuty,w.metry,czasPlanu(w)].join('/')","w.typ,w.metry,czasPlanu(w)].join('/')",M],
   ["../terminy.mjs","          wymagaj(!zajete.has(sygnatura(w)),409)\n","          wymagaj(!zajete.has(sygnatura(w)),409)\n          zajete.add(sygnatura(w))\n",M],
-  ["../plan-importu.mjs","w.dostawca!=='reczny'&&!['intervals'","!['intervals'",M]
+  ["../plan-importu.mjs","w.dostawca!=='reczny'&&!['intervals'","!['intervals'",M],
+  // Odłożone testy: tylko znane ustalenia odbioru, każde z nazwy.
+  ["kandydat.mjs","w.todo===ustalenia.length&&znane","true",B],
+  ["kandydat.mjs","&&znane&&","&&",B]
 ]
 // Poza listą, bo usunięcie nie zmienia wyniku:
 // - kontrola roli w otworz i przelacz oraz usunięcie starego uchwytu (powielają odmowę platformy One),

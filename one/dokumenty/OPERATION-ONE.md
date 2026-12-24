@@ -16,7 +16,9 @@ Dokument dla agentów pracujących równolegle. Opisuje, co z czym się łączy 
 
 1. wybór z importu FIT i bramki powiązań (`kalendarzBiegow`, `plan-importu.mjs`), łącznie z „bez planu”,
 2. decyzja zawodnika do tej wersji jednostki (`wykonania_planu`),
-3. automat: jedna jednostka i jeden pasujący wpis tego dnia. Bieg z zadanym dystansem musi mieć od połowy do dwukrotności tego dystansu.
+3. automat: jedna jednostka i jeden pasujący wpis tego dnia. Bieg z zadanym dystansem musi mieć od połowy do dwukrotności tego dystansu. O planie trenera na kilometry rozstrzyga bramka importów i automat jej nie poprawia: wybór jednego z dwóch biegów nie dopasowuje po cichu drugiego, a plik dodany bez planu zostaje bez planu.
+
+Ten sam wynik pokazują „Plan i wykonanie”, Historia i raport okresu, zawodnikowi i trenerowi (`realizacja` w `plan-zawodnika.mjs`). Nowy ekran bierze wykonanie stąd, a nie liczy go sam. Pilnuje tego `wspolne-one.test.mjs`.
 
 Stan „brak danych” oznacza brak powiązanego zapisu. Nie zamieniamy go na „niewykonany”, bo to może powiedzieć tylko zawodnik.
 
@@ -51,6 +53,9 @@ Stan „brak danych” oznacza brak powiązanego zapisu. Nie zamieniamy go na �
 - Zatwierdzenie (`wdrozPlan`) zapisuje zwykłe wersje w `plan_biegow`. Drugiego kalendarza nie ma. Zapis dla wielu osób jest jeden: albo wszystko, albo nic.
 - Podgląd i zapis liczą to samo jedną funkcją (`uloz`). Wersja planu z podglądu musi być aktualna przy zapisie.
 - Cofnięcie zmienia tylko treningi, które są jeszcze przed nami i których nikt nie zmienił. O pozostałych mówi, ile ich zostało.
+- Treningu zrobionego albo oznaczonego jako niewykonany nie rusza ani cofnięcie, ani zastąpienie planu (`dotkniete` w `warsztat.mjs`). Trener bez zgody na treningi nie dowiaduje się z tego, co zrobiono: przy nim nietykalny jest cały dzisiejszy dzień.
+- Strona z nieaktualną rewizją dostaje odmowę przed wykonaniem polecenia, nigdy po nim. Obejmuje to wszystkie polecenia z `uslugi.trener` i polecenia planu zawodnika (`serwer.mjs`).
+- Nowe polecenie trenera wystarczy dopisać do `uslugi.trener`. Próby prywatności i lista decyzji o danych zdrowotnych znajdą je same, a bez decyzji zatrzymają testy.
 - Generator (`js/generator-planu.js`) jest ten sam co dotąd. Trener nie podaje w nim bólu zawodnika, bo to dana o zdrowiu.
 
 ### Zespół
@@ -73,7 +78,8 @@ Stan „brak danych” oznacza brak powiązanego zapisu. Nie zamieniamy go na �
 - Ocena biegu FIT z odcinkami (`ocenaBiegu`) ma własną ścieżkę i nie wchodzi do licznika „czeka na odpowiedź”.
 - Jedno zatwierdzenie obejmuje do 30 osób i 400 treningów na osobę.
 - Panel dla 52 osób z planem na 17 tygodni liczył się na maszynie prób ok. 270 ms. Większych zespołów nie mierzono.
-- Zawodnik nie zapisze jeszcze planu z generatora we własnym kalendarzu.
+- Po etapie 3 panel liczy też formę każdej osoby. Przy 22 zawodnikach z 300 biegami trwa to ok. 0,9 s i przez ten czas serwer nikomu nie odpowiada. Na Betę do 20 osób wystarczy, ale przed większą grupą trzeba to skrócić, na przykład zapamiętać wynik do zmiany dziennika.
+- Osoba, która dała trenerowi zgodę na same treningi, bez planu, nie pojawia się w panelu wcale. Powinna być z opisem „brak zgody na plan”.
 
 ## Etap 3: Forma i analiza
 
@@ -115,3 +121,133 @@ Stan „brak danych” oznacza brak powiązanego zapisu. Nie zamieniamy go na �
 - Źródło biblioteki nie podaje witamin ani minerałów. Pojawią się tylko z produktów, do których osoba wpisze je z etykiety.
 - Węglowodany w bibliotece obejmują błonnik, inaczej niż na etykietach w Unii Europejskiej. Ekran o tym mówi.
 - Nie ma marek, kodów kreskowych, zdjęć ani rozpoznawania posiłku. One nie mówi o niedoborach i nie wylicza celu za osobę.
+
+## Etap 5: Samodzielność zawodnika
+
+- `samodzielny.mjs` zapisuje plan z generatora i kopie tygodnia do własnego planu zawodnika (`plan_biegow`, `trener = konto`). Nowego kalendarza nie ma. Po zapisie każdy trening zmienia się tymi samymi poleceniami co dotąd: `wlasnyTrening`, `przesunTrening`, `decyzjaWlasna`. Kopia jednej jednostki to zwykły `wlasnyTrening`.
+- Podgląd i zapis liczą to samo. Zapis wymaga podpisu z podglądu i bieżącej wersji planu, a powtórzone kliknięcie rozpoznaje po kluczu. `plany_wlasne` pamięta zakres wersji, żeby całość dało się cofnąć.
+- Nie ruszamy dni minionych, treningów wykonanych i oznaczonych jako niewykonane, treningów zmienionych po zapisie ani planu trenera. „Pomiń zajęty dzień” omija też dni zajęte przez trenera.
+- `starty_zawodnika` to jedna lista startów osoby. Etap 7 dokłada do niej zapis i wynik, więc kolumny już są. Trener widzi start zapisany w okresie jego obecnej zgody na plan, tak jak własny trening zawodnika.
+- Przygotowania to zestawienie planu i dziennika z 12 tygodni przed startem, bez oceny gotowości. Tydzień, który nie nadszedł, nie ma zera. Przewidywany czas jest ten sam co w „Forma i analiza”.
+
+### Styki z innymi
+
+| Obszar | Co zmieniono | Dla kogo |
+|---|---|---|
+| Zgoda na odczucia | Pytanie o ból w `podgladPlanu` i `zapiszPlan` jest w `NIESIE`, jak w `generator`. Odpowiedzi nie zapisujemy | Klaudiusz II |
+| Mapa danych | Dwie nowe tabele: `plany_wlasne`, `starty_zawodnika`. Są w kopii danych i w usuwaniu konta | Klaudiusz II |
+| `warsztat.mjs` | Wydzielone `zGeneratora`, `skaluj`, `cofnijWersje`. Zachowanie warsztatu trenera bez zmian | Klaudiusz I |
+| `migracja/powrot.mjs` | Własny plan wraca jak dotąd. Raport podaje liczbę startów, które są tylko w One | Klaudiusz I |
+
+### Ograniczenia
+
+- Generator nie zna historii ani zdrowia osoby. Dane z dziennika podpowiada dopiero po kliknięciu.
+- Osoba, która jest swoim trenerem, planuje w roli trenera, bo jej plan jest w kalendarzu trenera.
+- Dystanse generatora: 5 km, 10 km, półmaraton, maraton.
+
+## Etap 6: Komunikacja
+
+### Jedna skrzynka
+
+- Rozmowa trener–zawodnik zostaje w `zdarzenia` i w dotychczasowych poleceniach (`skrzynka`, `wiadomosc`, `przeczytano`). Doszły do niej tylko zdjęcia i lista rozmów trenera (`rozmowy`), liczona z tej samej tabeli i tego samego stanu odczytu.
+- Rozmowy zawodników (`rozmowy.mjs`) otwiera znajomość. O znajomości, blokadach i widoczności profilu decyduje Heritage, a One pyta przez `heritage/znajomi.mjs`, który tylko czyta. Wiadomość należy do jednej znajomości, tak jak wiadomość z trenerem do jednego okresu zgody.
+- Pisać można tylko ze znajomym, który nadal jest zawodnikiem tej organizacji i oboje widzą swoje profile.
+
+### Zdjęcia
+
+- Idą przez `/v1/foto` do tego samego dekodera co zdjęcia Heritage. Serwer zapisuje obraz od nowa, bez metadanych. Prawo do rozmowy sprawdzamy przed dekodowaniem, po nim i przy każdym odczycie. Numer zdjęcia nic nie daje osobie spoza rozmowy.
+- Zdjęcia w rozmowie nie przechodzą przez moderatora, bo nie są publikacją. Odbiorca może zgłosić wiadomość, a moderator widzi wtedy tę jedną wiadomość bez nazw. Do decyzji autor jej nie skasuje.
+- Limity na dobę: 100 wiadomości do zawodników i 20 zdjęć na osobę.
+
+### Powiadomienia
+
+- „Powiadomienia” zbierają to, co One już liczył: `powiadomienia` i `zdarzenia`. Nowego stanu odczytu nie ma. Ustawienia zmieniają liczniki. Kategorii „Konto, trener i zgody” nie da się wyciszyć.
+- `push.mjs` i `powiadomienia-sw.js` to gotowy, **nieaktywny** mechanizm. `klub(plik,{telefon})` dostaje port wysyłki, a gospodarz go nie podaje. Bez portu nie zapisujemy telefonów, nie podajemy pracownika powiadomień i nic nie wychodzi na zewnątrz.
+- Do telefonu poszedłby sam rodzaj zdarzenia, zaszyfrowany (RFC 8291). Zdanie układa telefon ze stałej listy. Adres telefonu musi należeć do serwera powiadomień Google, Mozilli, Apple albo Microsoftu.
+
+### Styki z innymi
+
+| Obszar | Co zmieniono | Dla kogo |
+|---|---|---|
+| Polityka prywatności | Projekt mówi tylko o wiadomościach z trenerem. Przed Betą trzeba dopisać wiadomości i zdjęcia między zawodnikami oraz wgląd moderatora w zgłoszoną wiadomość. Tekstu nie ruszałem | Klaudiusz II |
+| Dane o zdrowiu | Tekst i zdjęcie w rozmowie mogą je zawierać, tak jak dotąd wiadomość do trenera. Nie da się tego rozpoznać, więc nie obejmują ich zgody kategorii. Do oceny | Klaudiusz II |
+| Mapa danych | Pięć nowych tabel. Usunięcie konta kasuje obie strony rozmowy | Klaudiusz II |
+| `serwer.mjs` | `wyslijZdjecie` przez `/v1/foto`, `powiadomienia` z licznikiem `znajomi` i filtrem ustawień | Klaudiusz I |
+| `heritage/spolecznosc.mjs` | Wyłącznie eksport funkcji `bezpieczna` | Klaudiusz I |
+
+### Włączenie telefonu: co musi się wydarzyć
+
+1. Decyzja Dyrektora. 2. Klucze VAPID w konfiguracji serwera, poza repozytorium. 3. Zgoda na ruch wychodzący do serwerów powiadomień przeglądarek (dziś `siec.mjs` go nie wpuszcza). 4. Wpis w polityce prywatności. 5. Próba na prawdziwym iPhonie i Androidzie.
+
+### Ograniczenia
+
+- Nie ma filmów, GIF-ów, rozmów grupowych ani wyszukiwania w rozmowach.
+- Zgłosić można wiadomość od zawodnika. Rozmowy z trenerem moderator nie ogląda.
+- Powiadomienia na telefon sprawdzono na podstawionym odbiorcy i przykładzie z RFC. Nie na prawdziwym telefonie.
+
+## Etap 7: Zawody i statystyki
+
+- `zawody.mjs` prowadzi kalendarz zawodów organizacji. Dodają i zmieniają go trenerzy, a widzą go wszyscy zawodnicy. Zawody przeniesione z BiegaMy.run stoją w tym samym kalendarzu, tylko do odczytu. Tabela `zawody` nie ma autora ani uczestników, więc usunięcie konta niczego w niej nie zostawia.
+- Zapis i wynik to pola startu w `starty_zawodnika` z etapu 5. Drugiej listy startów nie ma. Zapis z kalendarza ma od razu przygotowania, cel i „Ułóż plan do startu”.
+- Zapis jest deklaracją w One i nie zgłasza nikogo u organizatora. Wynik wpisuje zawodnik, dlatego nigdzie nie nazywamy go oficjalnym. Czas potwierdzony przez organizatora mają tylko dawne wyniki z BiegaMy.run.
+- Listy uczestników nie ma. Trener widzi zapisanych podopiecznych z okresu ich obecnej zgody na plan, a zawodnik widzi tylko siebie. To świadoma zmiana wobec starej aplikacji.
+- Zmiana terminu lub odwołanie nie przestawia startu samo. Zawodnik widzi to przy starcie i przyjmuje nowy termin.
+- Rekord życiowy to teraz najlepszy z trzech źródeł: wynik z zawodów, bieg z dziennika, wpis ręczny. Źródło zawsze widać. Wynik z zawodów liczy się na dystansie od pełnego do 2% dłuższego, jak bieg z dziennika. Wag obciążenia i wzorów prognozy nie zmieniono.
+- Statystyki porównują tylko starty na tym samym dystansie. Kilometry sprzed startu pokazujemy, gdy dziennik obejmuje całe osiem tygodni. Okres sprzed pierwszego wpisu to „brak danych”, a nie zero.
+
+### Styki z innymi
+
+| Obszar | Co zmieniono | Dla kogo |
+|---|---|---|
+| Mapa danych | Tabela `zawody` bez danych osób. Wynik jest w kopii danych i znika z kontem | Klaudiusz II |
+| Zgoda na plan | Trener ze zgodą widzi też wynik startu. Do oceny, czy tekst zgody powinien to nazwać | Klaudiusz II |
+| `migracja/powrot.mjs` | Bez zmian. Zapisy i wyniki nie wracają do starej aplikacji, a raport podaje liczbę startów tylko w One | Klaudiusz I |
+
+### Ograniczenia
+
+- Nie ma importu zawodów z zewnętrznych kalendarzy ani wyników od organizatorów.
+- O zmianie lub odwołaniu zawodów zawodnik dowiaduje się w „Starty”. Osobnego powiadomienia nie ma.
+- Porównywarki różnych zawodników nie ma. Wymaga decyzji o zgodach.
+
+## Etap 8: Rozbudowa żywienia
+
+### Biblioteka
+
+- 303 produkty i 34 przepisy. Wartości każdego produktu pochodzą z USDA SR Legacy (domena publiczna) w zestawieniu tempo-food-db 1.0.0, CC BY 4.0. Skrypt brał je po dokładnej nazwie pozycji, a tę nazwę widać przy produkcie.
+- Pozycje, którym źródło podaje kilka różnych wartości kalorii lub makroskładników, pominięto. Gdy różni się tylko błonnik, cukier, tłuszcz nasycony lub sól, zostaje „brak danych”.
+- Przepisy napisano na potrzeby One. Ich wartości liczą się wyłącznie ze składników biblioteki. Nie skopiowano cudzych opisów ani zdjęć.
+- Własny produkt i przepis dodaje dotychczasowe polecenie `kuchnia`. Własny produkt jest podpisany „wartości wpisane przez Ciebie”.
+
+### Jadłospis i zakupy (`jadlospis.mjs`)
+
+- Jadłospis to zamiar, a dziennik jest jeden. „Zjedzone” zapisuje zwykły `wpisPosilku` pod kluczem zaplanowanego posiłku. Stan „zjedzony” wynika z istnienia wpisu, więc usunięcie z dziennika oddaje posiłek do planu, a dwa kliknięcia to jeden wpis.
+- Posiłek można zaplanować bez wartości. Suma dnia go nie zeruje, tylko podaje, ile posiłków pomija. „Zjedzone” prosi wtedy o wartości.
+- Lista zakupów liczy się z niezjedzonych posiłków przy każdym otwarciu. „Kupione” stoi przy składniku konkretnego posiłku, dlatego nie znika następnego dnia, a dodany później posiłek zostawia na liście samą różnicę.
+
+### Styki z innymi
+
+| Obszar | Co zmieniono | Dla kogo |
+|---|---|---|
+| Zgoda na żywienie | Jadłospis i zakupy zapisują się tylko ze zgodą „żywienie”, a jej cofnięcie je kasuje. Treść zgody nie wymienia jeszcze zaplanowanych posiłków ani listy zakupów | Klaudiusz II |
+| Wgląd trenera | Bez zmian. Zakres „żywienie” nie obejmuje jadłospisu ani zakupów | Klaudiusz II |
+| Mapa danych | Nowe tabele: `jadlospis`, `zakupy`. Są w kopii danych, usuwaniu konta i cofnięciu zgody | Klaudiusz II |
+| `migracja/powrot.mjs` | Jadłospis i zakupy nie wracają do starej aplikacji. Raport podaje liczbę zaplanowanych posiłków, które są tylko w One | Klaudiusz I |
+
+### Ograniczenia
+
+- Bez marek, kodów kreskowych, zdjęć i dawnej biblioteki przepisów. Potrzebują źródła z prawem do użycia i ruchu wychodzącego.
+- Wartości USDA dotyczą żywności z rynku amerykańskiego. Witamin i minerałów biblioteka nie podaje.
+- Lista nie przelicza produktów ugotowanych na suche ani gramów na opakowania.
+- One nie proponuje jadłospisu ani kalorii. Cel ustawia zawodnik.
+
+## Checkpointy etapów 4–8
+
+| Etap | SHA | Pełny odbiór |
+|---|---|---|
+| 4 | `052fe703478fb2aacb92cef415c42c27442734c2` | testy bez błędów, próby 31/31 |
+| 5 | `6da44a527cce17da6212432e4c0e0604f48d643e` | 920 testów bez błędów, próby 31/31 |
+| 6 | `ee8203f878eb6f511b3b49daf108089617848bba` | 933 testy bez błędów, próby 30/31: próba dziennika szukała dawnego zdania. Poprawiona w następnym wierszu |
+| 6 i 7 | `b6f23ad0226521e5abf6a11d1a01a9896b133c03` | 943 testy bez błędów, próby 31/31 |
+| 8 | `6cdca8274b54cdd64fb4afe4ab5cee6ec3516711` | 949 testów bez błędów, próby 31/31 |
+
+Dwa testy oznaczone `todo` (odbiór 6b i 7) czekają na decyzje i nie są błędami tych etapów. Usterki kontrolne 144–188: 41 wykrytych od razu, dla czterech dopisano brakujące testy.

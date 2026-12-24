@@ -13,7 +13,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {SYSTEM} from './genesis/genesis.mjs'
 import {ZDROWIE} from './genesis/zdarzenia.mjs'
 import {dokumenty,PODSTAWOWE} from './convergence/dokumenty.mjs'
-import {swiat,utc} from './convergence/swiat-fit.mjs'
+import {swiat,utc,znajomosc} from './convergence/swiat-fit.mjs'
 import {czytajRejestr,oczyscKopie,odtworz,plikiW,sprawdzKopie,spisKopii,zapiszRejestr,zrobKopie} from './hosting/kopie.mjs'
 import {glowa,odcisk,pusty} from './hosting/usuniecia.mjs'
 import {odczytAkcji,zachowajPrzyUsunieciu} from './heritage/akcje.mjs'
@@ -118,7 +118,7 @@ async function przeglad(x,sesja,opis,{obcy=false,tylko=null}={}){
     if(co)przecieki.push(opis+' · '+etykieta+' → '+r.s+' · '+co)
   }
   for(const typ of NAZWY.one.filter(n=>!POMIN.has(n)))
-    for(const q of [{cel:'ania'},{cel:'ania',plan:1},{cel:'ania',data:DZIS},{cel:'ania',dzien:DZIS},{cel:'ania',rodzaj:'tydzien',dzien:DZIS},{konto:'ania'},{zawodnik:'ania'},{id:'ania'},{}])await sprawdz(typ,q,typ+' '+JSON.stringify(q))
+    for(const q of [{cel:'ania'},{cel:'ania',plan:1},{cel:'ania',data:DZIS},{cel:'ania',dzien:DZIS},{cel:'ania',rodzaj:'tydzien',dzien:DZIS},{konto:'ania'},{zawodnik:'ania'},{id:'ania'},{z:'ania'},{do:'ania'},{cel:'ania',od:DZIS},{od:DZIS},{}])await sprawdz(typ,q,typ+' '+JSON.stringify(q))
   for(const typ of NAZWY.genesis.filter(n=>!POMIN.has(n)))
     for(const q of [{typ,cel:'ania'},{typ,konto:'ania'},{typ,zawodnik:'ania'},{typ}])await sprawdz('genesis',q,'genesis '+JSON.stringify(q))
   for(const typ of NAZWY.heritage.filter(n=>!POMIN.has(n)))
@@ -159,7 +159,7 @@ test('odbiór 2 · izolacja: inny zawodnik, trener bez relacji, właściciel org
     assert.ok((kody.get(401)??0)<ile/4,opis+': za dużo odpowiedzi 401, przegląd stracił sesję · '+JSON.stringify([...kody]))
     if(process.env.PS_WOLNE)console.log('PO',opis,ile,JSON.stringify([...kody]))
   }
-  assert.ok(razem>4000,'żądań w przeglądzie: '+razem)
+  assert.ok(razem>6000,'żądań w przeglądzie: '+razem)
   for(const [opis,r] of await Promise.all(obserwacje))assert.equal(slad(r.j),null,opis+' · obserwuj → '+r.s)
   // Przegląd niczego Ani nie zepsuł: nikt z tej piątki nie zmienił jej danych ani jej dostępu.
   const po=JSON.stringify(await s.ok('treningi',{},await x.wejdz('ania')))
@@ -661,4 +661,54 @@ test('odbiór 10 · kopia danych i usunięcie po etapach 1 do 3: komplet własny
   assert.equal((await q('usunKonto','piotr',{potwierdzenie:'USUŃ KONTO',klucz:'usun-piotr'})).s,200)
   for(const [nazwa,b] of bajty())assert.ok(!b.includes('TRENER-NOTATKA'),nazwa+' nadal zawiera notatkę usuniętego trenera')
   assert.match(JSON.stringify(await s.ok('analiza',{},await x.wejdz('ela'))),/\b2722\b/)
+})
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Etapy 5 do 8 Operation One (złożenie 7c20967c): własne plany i starty, rozmowy między zawodnikami, zawody, jadłospis i lista zakupów.
+const NOWSZE=/ANIA-START|ANIA-JADLOSPIS|ANIA-SKLADNIK|ANIA-ZAKUP|ANIA-ROZMOWA|ELA-ODPOWIEDZ/
+async function daneEtapow(x){
+  const {s}=x,ania=await x.wejdz('ania'),ela=await x.wejdz('ela')
+  await znajomosc(x,ania,ela)
+  await s.ok('zapiszStart',{id:NR32(11),wersja:0,nazwa:'ANIA-START-TAJNY',dzien:'2027-05-10',metry:10000,cel:null},ania)
+  await s.ok('zapiszWJadlospisie',{id:NR32(12),wersja:0,dzien:DZIS,pora:1,nazwa:'ANIA-JADLOSPIS-TAJNY',gramy:300,etykieta:{kcal:100,bialko:2,tluszcz:0,wegle:22},skladniki:[{nazwa:'ANIA-SKLADNIK-TAJNY',gramy:200}]},ania)
+  await s.ok('zapiszZakupy',{wersja:0,wlasne:[{nazwa:'ANIA-ZAKUP-TAJNY',kupione:false}]},ania)
+  await s.ok('napisz',{do:'ela',klucz:'a'.repeat(32),tekst:'ANIA-ROZMOWA-DO-ELI'},ania)
+  await s.ok('napisz',{do:'ania',klucz:'b'.repeat(32),tekst:'ELA-ODPOWIEDZ-DO-ANI'},ela)
+}
+
+test('odbiór 11 · własne starty, jadłospis, zakupy i rozmowy zawodników: tylko właścicielka i jej rozmówczyni, w kopii danych i do usunięcia',async t=>{
+  const x=await swiatBety(t),{s}=x
+  await daneAni(x)
+  await daneEtapow(x)
+  // Kontrola dodatnia.
+  const ania=await x.wejdz('ania'),ela=await x.wejdz('ela')
+  assert.match(JSON.stringify(await s.ok('mojeStarty',{},ania)),/ANIA-START-TAJNY/)
+  assert.match(JSON.stringify(await s.ok('planPosilkow',{od:DZIS},ania)),/ANIA-JADLOSPIS-TAJNY/)
+  assert.match(JSON.stringify(await s.ok('rozmowa',{z:'ania'},ela)),/ANIA-ROZMOWA-DO-ELI/,'rozmówczyni widzi rozmowę')
+  for(const id of ['olek','zenek'])x.g.utworzKonto(SYSTEM,{id,nazwa:'Konto '+id})
+  x.g.utworzOrganizacje('op',{id:'inna',nazwa:'Inna organizacja',wlasciciel:'olek'})
+  x.g.nadajRole('olek',{org:'inna',konto:'zenek',rola:'trener'})
+  for(const [opis,sesja] of [['trenerka Tola bez relacji',await x.tola()],['właścicielka Ewa',await s.zaloguj('ewa','bm','wlasciciel')],
+    ['trener Zenek z obcej organizacji',await s.zaloguj('zenek','inna','trener')],['właściciel Olek obcej organizacji',await s.zaloguj('olek','inna','wlasciciel')]]){
+    const w=await przeglad(x,sesja,opis,{tylko:NOWSZE})
+    assert.deepEqual(w.przecieki,[],opis)
+    assert.ok(!w.kody.has(500),opis+': błąd serwera')
+  }
+  // Ela zna rozmowę, ale nie starty, jadłospis ani zakupy Ani. Trener nie czyta rozmów zawodników ani, bez zakresu żywienia, jadłospisu i zakupów.
+  assert.deepEqual((await przeglad(x,await x.wejdz('ela'),'zawodniczka Ela',{tylko:/ANIA-START|ANIA-JADLOSPIS|ANIA-SKLADNIK|ANIA-ZAKUP/})).przecieki,[])
+  assert.deepEqual((await przeglad(x,await x.piotr(),'trener Piotr',{tylko:/ANIA-ROZMOWA|ELA-ODPOWIEDZ|ANIA-JADLOSPIS|ANIA-SKLADNIK|ANIA-ZAKUP/})).przecieki,[])
+  // Kopia danych: komplet, a z rozmowy to, co Ania napisała i dostała, bez wskazania drugiej osoby.
+  const q=(typ,dodatek={})=>s.wejscie({typ,zeton:x.zeton.ania,konto:'ania',dostawca:'test',dowod:s.dowod('sub-ania'),...dodatek})
+  const tekst=JSON.stringify((await q('kopiaDanych')).j)
+  for(const co of ['ANIA-START-TAJNY','ANIA-JADLOSPIS-TAJNY','ANIA-SKLADNIK-TAJNY','ANIA-ZAKUP-TAJNY','ANIA-ROZMOWA-DO-ELI'])assert.ok(tekst.includes(co),'kopia danych zawiera: '+co)
+  for(const co of ['"ela"','Konto ela'])assert.ok(!tekst.includes(co),'kopia danych wskazuje inną osobę: '+co)
+  // Usunięcie: nic Ani nie zostaje w bazach. To, co napisała Ela, należy do Eli.
+  assert.equal((await q('usunKonto',{potwierdzenie:'USUŃ KONTO',klucz:'usun-ania'})).s,200)
+  const bajty=Object.entries(s.pliki).filter(([,p])=>typeof p==='string').flatMap(([nazwa,p])=>{
+    const katalog=p.slice(0,p.lastIndexOf('/')),baza=p.slice(p.lastIndexOf('/')+1)
+    return readdirSync(katalog).filter(n=>n.startsWith(baza)).map(n=>[nazwa+'/'+n,readFileSync(join(katalog,n)).toString('latin1')])})
+  for(const [nazwa,b] of bajty)for(const co of ['ANIA-START','ANIA-JADLOSPIS','ANIA-SKLADNIK','ANIA-ZAKUP','ANIA-ROZMOWA'])assert.ok(!b.includes(co),nazwa+' nadal zawiera '+co)
+  const uEli=JSON.stringify(await s.post('rozmowa',{z:'ania'},await x.wejdz('ela')))
+  assert.doesNotMatch(uEli,/ANIA-ROZMOWA/,'Ela nie dostaje już słów usuniętej osoby')
+  if(process.env.PS_POKAZ)console.log('ELA PO USUNIECIU ANI',uEli.slice(0,300),'| w bazach ELA-ODPOWIEDZ:',bajty.some(([,b])=>b.includes('ELA-ODPOWIEDZ')))
 })

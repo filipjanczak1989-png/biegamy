@@ -33,7 +33,7 @@ export function powrot({paczka,katalog,org='biegamy',godziny=null,zegar=Date.now
     const t=treningiZOne({d,czytaj,osoby:osoba,org,teraz,godziny}),zamkniete=zamknieteAkcje(d,dzienW(teraz)),poAkcji=x=>x.distance_km>0&&zamkniete(x.logged_at).length>0,sa=new Set(d.training_logs.map(l=>l.id))
     nowe.training_logs=[...t.nowe.map(x=>poAkcji(x)?{...x,external_type:PO_AKCJI}:x),...t.podobne.filter(x=>!sa.has(x.id)).map(x=>({...x,external_type:DO_DECYZJI}))]
     zmiany.push(...t.zmiany.filter(z=>!zamkniete(z.kiedy).length),...t.czasy)
-    Object.assign(dec,{ukryteBiegi:t.ukryte,podobneBiegi:t.podobne.map(x=>x.id),innaSuma:t.innaSuma,zakonczonaAkcja:[...t.nowe.filter(poAkcji),...t.zmiany.filter(z=>zamkniete(z.kiedy).length)].map(x=>x.id)})
+    Object.assign(dec,{ukryteBiegi:t.ukryte,podobneBiegi:t.podobne.map(x=>x.id),innaSuma:t.innaSuma,innyRodzajBiegu:t.innyRodzaj,zakonczonaAkcja:[...t.nowe.filter(poAkcji),...t.zmiany.filter(z=>zamkniete(z.kiedy).length)].map(x=>x.id)})
 
     // Plany od trenera.
     const planZrodlo=new Map(czytaj('klub',"SELECT konto,id,stan,dane,dzien FROM dawne WHERE org=? AND rodzaj='plan' AND stan LIKE 'kalendarz/%'",org).map(r=>[r.konto+'\n'+r.stan.slice(10),r])),stareP=new Map(d.trainings.map(t=>[t.id,t]))
@@ -98,6 +98,7 @@ export function powrot({paczka,katalog,org='biegamy',godziny=null,zegar=Date.now
     }
     const starePojedynki=new Set(d.duels.map(p=>p.id))
     dec.pojedynki=hv('pojedynki').filter(p=>!starePojedynki.has(p.id)).length
+    Object.assign(dec,tylkoWOne(czytaj,org,osoba))
 
     // Prywatność idzie za osobą: ukryty profil i zakończona współpraca z trenerem obowiązują także po powrocie.
     const ludzie=new Map(hv('osoby').map(o=>[o.id,o.widok])),trenerPrzejscia=new Map(czytaj('klub','SELECT konto,trener FROM dawne_osoby WHERE org=?',org).map(r=>[r.konto,r.trener]))
@@ -116,6 +117,24 @@ export function powrot({paczka,katalog,org='biegamy',godziny=null,zegar=Date.now
   raport.poprawione=zmiany.filter(z=>z.zgodne).length
   raport.doDecyzji.zmienioneWObuMiejscach=zmiany.filter(z=>!z.zgodne).map(({tabela,id})=>({tabela,id}))
   return {sql:zapiszSql(nowe,zmiany.filter(z=>z.zgodne),{teraz,paczka}),raport}
+}
+
+// Dziennik One ma więcej, niż umie przyjąć ten plik. Dyrektor ma to zobaczyć przed powrotem, a nie dowiedzieć się od zawodnika.
+// Aktywność przyjęta z zegarka wraca razem z zapisem zegarka, więc tu liczą się tylko wpisane ręką. Odczucia i posiłki to dane o zdrowiu, więc jest sama liczba.
+function tylkoWOne(czytaj,org,osoba){
+  const wiersze=(t,sql)=>czytaj('klub',"SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",t).length?czytaj('klub',sql,org).filter(r=>osoba.has(r.konto)).length:0
+  const ostatnia=t=>`FROM ${t} AS a WHERE org=? AND wersja=(SELECT max(wersja) FROM ${t} WHERE org=a.org AND konto=a.konto`
+  return {aktywnosciInneNizBieg:wiersze('aktywnosci','SELECT konto '+ostatnia('aktywnosci')+' AND id=a.id) AND aktywna=1 AND zegarek IS NULL'),
+    decyzjeOWykonaniuPlanu:wiersze('wykonania_planu',"SELECT konto FROM wykonania_planu WHERE org=? AND stan<>'cofnij'"),
+    odczuciaPodTreningami:wiersze('odczucia_treningu','SELECT konto '+ostatnia('odczucia_treningu')+" AND dostawca=a.dostawca AND wpis=a.wpis) AND (feel<>'' OR comment<>'')"),
+    odpowiedziPodTreningami:wiersze('odpowiedzi_treningu','SELECT konto FROM odpowiedzi_treningu WHERE org=?'),
+    notatkiTrenera:wiersze('notatki_trenera','SELECT konto FROM notatki_trenera WHERE org=?'),
+    blokiPlanu:wiersze('bloki_planu','SELECT konto FROM bloki_planu WHERE org=?'),
+    szkicePlanow:wiersze('warsztat_trenera','SELECT trener AS konto FROM warsztat_trenera WHERE org=? AND aktywny=1'),
+    rekordyWpisane:wiersze('rekordy_osobiste','SELECT konto FROM rekordy_osobiste WHERE org=? AND czas IS NOT NULL'),
+    startyZawodnika:wiersze('starty_zawodnika','SELECT konto FROM starty_zawodnika WHERE org=?'),
+    wpisyZywienia:wiersze('zdarzenia',"SELECT konto FROM zdarzenia WHERE org=? AND rodzaj IN ('posilek','porcja')"),
+    zaplanowanePosilki:wiersze('jadlospis','SELECT konto FROM jadlospis WHERE org=?')}
 }
 
 const cytat=s=>"'"+String(s).replaceAll("'","''")+"'"

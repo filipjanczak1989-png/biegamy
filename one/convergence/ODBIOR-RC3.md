@@ -1,6 +1,6 @@
 # Niezależny odbiór RC3
 
-Dla Astry Cloud. Odbiór dotyczy jednego commita, którego numer podaje Filip. Poprawki po BLOCK dla `1d0ff4d3` i tydzień trenera mają osobną kartę: `ODBIOR-KILOMETRY.md`. Zgody na dane o zdrowiu też: `ODBIOR-ZGODY.md`. Każda zmiana kodu wymaga nowego odbioru. **Autor złożenia nie przyjmuje własnego kodu**, więc moje wyniki traktuj jako twierdzenia do sprawdzenia, a nie dowody.
+Dla Astry Cloud. Odbiór dotyczy jednego commita, którego numer podaje Filip. Poprawki po BLOCK dla `1d0ff4d3` i tydzień trenera mają osobną kartę: `ODBIOR-KILOMETRY.md`. Zgody na dane o zdrowiu też: `ODBIOR-ZGODY.md`. Prywatność obejrzał już drugi agent, a jego dwa otwarte ustalenia opisuje `ODBIOR-PRYWATNOSC.md`. Każda zmiana kodu wymaga nowego odbioru. **Autor złożenia nie przyjmuje własnego kodu**, więc moje wyniki traktuj jako twierdzenia do sprawdzenia, a nie dowody.
 
 Bez produkcji, prawdziwych osób i kluczy. Kodu RC3 nie poprawiaj. Usterkę opisz próbą, którą da się powtórzyć: kroki, oczekiwanie, wynik, SHA.
 
@@ -12,7 +12,7 @@ Czysty klon z pełną historią, Linux, Node 24.12.0, Chrome, PostgreSQL 16, Cad
 export TZ=Europe/Warsaw BM_CHROMIUM=/ścieżka/do/chrome
 git status --porcelain                                                   # pusto
 node one/instaluj.mjs
-node one/convergence/kandydat.mjs --mutacje --logi /katalog/poza/repo    # 13 bramek i dziewięć zestawów mutacji
+node one/convergence/kandydat.mjs --mutacje --logi /katalog/poza/repo    # 13 bramek i dziesięć zestawów mutacji
 node one/hosting/vps/proba-instalatora.mjs                               # 19 kroków, wymaga też root, sshd, gpg, age, rsync
 ```
 
@@ -30,6 +30,13 @@ Od najbardziej ryzykownych:
 6. **GPX.** Plik nakładający się z zegarkiem, telefonem i starą aplikacją. Ujemne i ogromne wartości. Organizacja, której operator cofnął dopuszczenie w trakcie.
 7. **Awatar.** Widoczność przy profilu prywatnym, blokadzie i po odrzuceniu. Podmiana pliku w paczce z przejścia.
 8. **Studio a treningi.** Czy wizyta, karnet albo World mogą dodać kilometry, odznakę albo postęp akcji?
+9. **Rozmowa pod treningiem** (`rozmowa-treningu.mjs`). Kto widzi notatkę po zmianie trenera, cofnięciu i ponowieniu zgody, wycofaniu i przywróceniu treningu, w kopii danych i po usunięciu konta każdej ze stron.
+10. **Jeden plan** (`platforma.mjs`, `terminy.mjs`). Czy da się jeszcze zapisać drugi plan starą drogą i czy trener, grupa, żywienie i prowadzenie mobilności widzą ten sam tydzień.
+11. **Inne aktywności** (`dziennik-aktywnosci.mjs`). Czy rower albo siła mogą trafić do kilometrów biegowych, odznak albo akcji.
+12. **Jedno wykonanie planu** (`wykonanie.mjs`, `plan-zawodnika.mjs`: `realizacja`). Czy da się doprowadzić do tego, że Historia, raport okresu i „Plan i wykonanie” mówią o jednym treningu co innego: zawodnikowi, trenerowi, po zmianie zgody i po wycofaniu biegu.
+13. **Warsztat trenera** (`warsztat.mjs`, `zespol-trenera.mjs`). Plan dla wielu osób naraz, cofnięcie, zastąpienie, dwa urządzenia trenera, zawodnik, który w tym czasie coś zrobił albo cofnął zgodę. Kto poza autorem zobaczy notatkę, także w kopii danych i w błędach serwera.
+14. **Forma i sygnały** (`forma.mjs`, `analiza.mjs`, `METODOLOGIA-FORMY.md`). Policz CTL, ATL i TSB własnym programem na tym samym dzienniku. Czy z liczb albo sygnałów trener odczyta ocenę, której mu nie pokazano. Czy brak danych gdzieś udaje zero.
+15. **Dziennik żywieniowy** (`dziennik-jedzenia.mjs`, `mikro.mjs`). Wpis za dawny dzień, zmiana z dwóch urządzeń, usunięcie, cofnięcie zgody i kopia danych. Czy trener może dostać cokolwiek, zanim zapowie to treść zgody.
 
 ## 3. Moje zmiany w cudzych plikach, do przyjęcia albo odrzucenia
 
@@ -39,6 +46,14 @@ Od najbardziej ryzykownych:
 | `one/plan-importu.mjs` | bieg ze starej aplikacji zalicza zadany trening tak samo jak bieg z zegarka | lokalna Astra |
 | `one/widok.mjs`, `one/widok-fit.mjs` | lista „Moje wpisy FIT i GPX” pokazuje też biegi GPX bez planu, prosto z dziennika (RA3-WIN-01) | lokalna Astra |
 | `one/styl.css` | kolor odnośników w treści | lokalna Astra |
+| `one/world/swiat.mjs` | World 2.0 bez karty graficznej rysuje się jak Low, wykrywanie z poprawki RC2 | Astra Cloud |
+| `one/panel.mjs`, `one/widok.mjs` | menu Signature bez Czesława Next i World, bo otwiera je wyłącznie Laboratorium. Ikony dla Dziennika treningów i Generatora planu | Astra Cloud |
+| `one/styl.css` | pola ręcznego wpisu mieszczą się w telefonie 390 px razem z czcionką Signature | Astra Cloud, lokalna Astra |
+| `one/rozmowa-treningu.mjs`, `one/widok-treningow.mjs` | odpowiedź trenera zostaje przy wycofanym treningu | Feature Parity II |
+| `one/wykonanie.mjs`, `one/plan-zawodnika.mjs`, `one/okres.mjs`, `one/widok.mjs` | Historia i raport okresu biorą wynik z projekcji „Plan i wykonanie”. Automat nie poprawia wyboru zawodnika w bramce importów | Operation One, etap 1 |
+| `one/warsztat.mjs`, `one/widok-trenera.mjs` | cofnięcie i zastąpienie całego planu omija treningi już zrobione | Operation One, etap 2 |
+| `one/panel.mjs` | start trenera pokazuje też treningi dopisane przez zawodnika | lokalna Astra, Operation One |
+| `one/dziennik.mjs`, `one/bramka-fit.mjs`, `one/heritage/one.mjs` | przypisanie do planu nie jest poprawką pomiaru i nie wchodzi do społeczności (`PROBA-WYBOR-BIEGU.md`) | lokalna Astra, Astra Cloud |
 
 ## 4. Co jest warunkiem PASS
 

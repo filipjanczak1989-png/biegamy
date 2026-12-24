@@ -110,6 +110,18 @@ test('powrót: stara baza dostaje wszystko, co powstało w One, dokładnie raz, 
     o.uslugi.importy.telefon(o.p,id,{id:'tel-2',utc:T-12*H,strefa:'Europe/Warsaw',metry:2500,czas:900,ruch:900})
     const schowany=o.p.wykonaj(id,'porownaj',{})
     await o.uslugi.koryguj(o.p,id,{id:'tel-2',dostawca:schowany.wpisy.find(w=>w.id==='tel-2').dostawca,operacja:'wycofaj',wersja:schowany.wersja})
+    // To, co zna tylko dziennik One: aktywności z ręki (jedna wycofana), rodzaj biegu i rozmowa pod treningiem.
+    const {aktywnosci,rozmowy}=o.uslugi,dzien='2026-12-20'
+    for(const [i,rodzaj] of ['Rower','Trening siłowy'].entries())aktywnosci.zapiszAktywnosc(o.p,id,{id:String(i).repeat(32),wersja:0,rodzaj,dzien,minuty:40,metry:null})
+    aktywnosci.wycofajAktywnosc(o.p,id,{id:'1'.repeat(32),wersja:1,aktywna:false})
+    aktywnosci.rodzajBiegu(o.p,id,{dostawca:'intervals',id:'i8800001',rodzaj:'Interwały',wersja:0})
+    aktywnosci.rodzajBiegu(o.p,id,{dostawca:'telefon',id:'tel-1',rodzaj:'Podbiegi',wersja:0})
+    aktywnosci.rodzajBiegu(o.p,id,{dostawca:'biegamy',id:poprawiony.id,rodzaj:'Tempo',wersja:0})
+    rozmowy.ocenaTreningu(o.p,id,{dostawca:'intervals',id:'i8800001',feel:'good',comment:TAJNE+' samopoczucie',wersja:0,dlaTrenera:true})
+    o.uslugi.trener.zapiszRekord(o.p,id,{dystans:'5 km',wersja:0,czas:1500,dzien:null})
+    o.uslugi.trener.zapiszStart(o.p,id,{id:'5'.repeat(32),wersja:0,nazwa:'Bieg Wiosny',dzien:'2027-03-21',metry:10000,cel:null})
+    o.uslugi.trener.wpisPosilku(o.p,id,{data:new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'}),klucz:'7'.repeat(32),wersja:null,pora:1,nazwa:TAJNE+' posiłek',kcal:500,etykieta:null,mikro:null})
+    o.uslugi.trener.zapiszWJadlospisie(o.p,id,{id:'8'.repeat(32),wersja:0,dzien:new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'}),pora:1,nazwa:TAJNE+' plan',gramy:null,etykieta:null,skladniki:[]})
     await her({typ:'post',tresc:'Z One, dla "wszystkich" \' i \\ tak',widok:'publiczny',klucz:kl()})
     await her({typ:'post',tresc:TAJNE+' dla znajomych',widok:'znajomi',klucz:kl()})
     const wpisBartka=(await her({typ:'strona',lista:'wpisy'})).wpisy.find(w=>w.autor===trener)
@@ -121,12 +133,19 @@ test('powrót: stara baza dostaje wszystko, co powstało w One, dokładnie raz, 
   await sesja(o,celina,async(id,rew,her)=>her({typ:'post',tresc:TAJNE+' z prywatnego profilu',widok:'publiczny',klucz:kl()}))
   await sesja(o,bartek,async(id,rew,her)=>her({typ:'profil',nazwa:'Bartek',widok:'prywatny',klucz:kl()}))
   o.g.rozlaczZTrenerem(bartek,{org:'biegamy',zawodnik:bartek,trener,powod:'koniec współpracy'})
+  // Ze starej aplikacji przechodzą zakresy plan i treningi. Odczucia są osobnym zakresem, który zawodniczka nadaje już w One.
+  o.g.udzielZgody(ala,{org:'biegamy',odbiorca:trener,zakresy:['odczucia'],tekst:'proba-zgody'})
   await sesja(o,trener,async id=>{
     const w=o.uslugi.terminy.czytaj(o.p,id,ala),[pierwszy,drugi]=w.plan
     let wersja=o.uslugi.terminy.zapisz(o.p,id,{cel:ala,data:'2027-01-12',id:null,metry:15000,typ:'Długi bieg',wersja:w.wersja}).wersja
     wersja=o.uslugi.terminy.zapisz(o.p,id,{cel:ala,data:'2027-01-13',id:null,metry:7000,typ:'Podbiegi',wersja}).wersja
     wersja=o.uslugi.terminy.zapisz(o.p,id,{cel:ala,data:'2026-12-25',id:pierwszy.id,metry:9900,typ:pierwszy.typ,wersja}).wersja
     o.uslugi.terminy.decyzjaBiegu(o.p,id,{cel:ala,id:drugi.id,decyzja:'odwołano',wersja})
+    const bieg=o.uslugi.rozmowy.treningi(o.p,id,{cel:ala,dostawca:'intervals',id:'i8800001'}).wpisy[0]
+    o.uslugi.rozmowy.odpowiedzTreningu(o.p,id,{cel:ala,dostawca:'intervals',id:'i8800001',znacznik:bieg.znacznik,tekst:TAJNE+' odpowiedź'})
+    o.uslugi.trener.zapiszNotatke(o.p,id,{cel:ala,id:'3'.repeat(32),wersja:0,dzien:'2026-12-23',tekst:TAJNE+' notatka trenera'})
+    o.uslugi.trener.zapiszBlok(o.p,id,{cel:ala,id:'4'.repeat(32),wersja:0,nazwa:'Baza',rodzaj:'Baza',od:'2027-01-11',do:'2027-02-07',metryTygodnia:null})
+    for(const [nr,aktywny] of [['5',true],['6',false]]){const w=o.uslugi.trener.nowySzkic(o.p,id,{id:nr.repeat(32),nazwa:'Szkic '+nr});if(!aktywny)o.uslugi.trener.usunSzkic(o.p,id,{id:w.id,wersja:w.wersja,aktywny})}
   },'trener')
   o.zamknij()
   // Osoba usunięta w One i zegarek, który równolegle dosłał jeden bieg także do starej bazy.
@@ -153,6 +172,11 @@ test('powrót: stara baza dostaje wszystko, co powstało w One, dokładnie raz, 
     assert.equal(raport.doDecyzji.ukryteBiegi.length,1)
     assert.equal(raport.doDecyzji.odwolanePlany.length,1)
     assert.equal(raport.doDecyzji.wezszyWidok,2,'wpis dla znajomych i wpis z prywatnego profilu zostają w One')
+    const {aktywnosciInneNizBieg,decyzjeOWykonaniuPlanu,odczuciaPodTreningami,odpowiedziPodTreningami,notatkiTrenera,blokiPlanu,szkicePlanow,rekordyWpisane,startyZawodnika,wpisyZywienia,zaplanowanePosilki,innyRodzajBiegu}=raport.doDecyzji
+    assert.deepEqual([aktywnosciInneNizBieg,decyzjeOWykonaniuPlanu,odczuciaPodTreningami,odpowiedziPodTreningami],[1,0,1,1],'raport mówi, czego plik nie przenosi, a wycofanej aktywności nie liczy')
+    assert.deepEqual([notatkiTrenera,blokiPlanu,szkicePlanow],[1,1,1],'praca trenera zapisana tylko w One, bez usuniętego szkicu')
+    assert.deepEqual([rekordyWpisane,startyZawodnika,wpisyZywienia,zaplanowanePosilki],[1,1,1,1])
+    assert.deepEqual(innyRodzajBiegu,[poprawiony.id],'rodzaju starego rekordu plik nie zmienia, tylko go wskazuje')
     assert.ok(!plik.includes(TAJNE))
     assert.ok(!/\bdelete\b|\btruncate\b|\bdrop\b/i.test(plik.replace(/'(?:[^']|'')*'/g,"''")),'plik niczego nie kasuje')
     const wykonaj=()=>s.pg.zapytaj(plik)
@@ -161,8 +185,9 @@ test('powrót: stara baza dostaje wszystko, co powstało w One, dokładnie raz, 
     assert.equal(Math.round((po.suma-przed.suma)*100),Math.round((10.23+3.21+4+.4+.2)*100),'nowe biegi, poprawka dystansu i bieg z zegarka, każdy raz')
     assert.equal(s.pg.zapytaj(`select distance_km from public.training_logs where id='${dwaRazy.id}'`)[0].distance_km,5.2,'zmianę zrobioną w obu miejscach rozstrzyga człowiek')
     assert.equal(po.ile,przed.ile+3)
-    const [z1]=s.pg.zapytaj(`select duration,pace,source,external_id from public.training_logs where external_id='i8800001'`)
-    assert.deepEqual(z1,{duration:'1:00:00',pace:'5:52',source:'intervals',external_id:'i8800001'})
+    const [z1]=s.pg.zapytaj(`select training_type,duration,pace,source,external_id from public.training_logs where external_id='i8800001'`)
+    assert.deepEqual(z1,{training_type:'Interwały',duration:'1:00:00',pace:'5:52',source:'intervals',external_id:'i8800001'})
+    assert.deepEqual(s.pg.zapytaj(`select training_type,public.is_run_type(training_type) biegowy from public.training_logs where external_id='telefon-tel-1'`),[{training_type:'Wybieganie',biegowy:true}],'nazwa nieznana starej aplikacji nie gubi kilometrów')
     assert.equal(s.pg.zapytaj('select count(*) n from one_proba.powiadomienia')[0].n,0,'nikt nie dostaje powiadomień o starych zdarzeniach')
     assert.deepEqual(s.pg.zapytaj(`select type,distance_km,description from public.trainings where date in ('2027-01-12','2027-01-13') and athlete_id='${ath('ala')}' order by date`),[{type:'Wybieganie',distance_km:15,description:null},{type:'Interwały',distance_km:7,description:'Podbiegi'}])
     assert.equal(s.pg.zapytaj(`select count(*) n from public.trainings where date='2026-12-25' and distance_km=9.9`)[0].n,1)

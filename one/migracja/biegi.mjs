@@ -18,6 +18,8 @@ const NASZE=[DO_DECYZJI,POWTORZENIE,SCHOWANY]
 const zegarek=s=>Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')
 const tempo=(m,s)=>{if(!(m>0))return null;const t=Math.round(s*1000/m);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
 const iso=ms=>new Date(ms).toISOString(),DOBA=86400000
+// Stara aplikacja zna mniej rodzajów biegu. Nieznanej nazwy nie liczyłaby do kilometrów, więc dostaje rodzaj bez własnych odznak, tak jak w Heritage.
+const rodzajStary=t=>t===undefined?'Spokojny':isRunType(t)?t:'Wybieganie'
 
 // Kto przeszedł: konto One -> profil w starej bazie. Rozpoznajemy po skrócie numeru logowania, tak jak przy wczytywaniu.
 export function osobyZOne({d,czytaj,org}){
@@ -47,22 +49,25 @@ export function osobyZOne({d,czytaj,org}){
 //   czasy     własne wiersze bez czasu, do uzupełnienia przy powrocie
 //   ukryte    stara baza je liczy, a One nie: osoba je schowała albo to drugi zapis biegu, który stara baza już ma
 //   innaSuma  kilka starych rekordów jednego biegu, których suma różni się od niego
+//   innyRodzaj  zawodnik nazwał w One bieg, który stara baza ma pod innym rodzajem. Sam rodzaj nie zmienia starego rekordu
 //   pytania   pary do rozstrzygnięcia przez zawodnika: zapis z One i stary rekord
 export function treningiZOne({d,czytaj,osoby,org,teraz,godziny=null}){
   const stare=new Map(d.training_logs.map(l=>[l.id,l])),poNumerze=new Map(d.training_logs.filter(l=>l.external_id).map(l=>[l.athlete_id+'\n'+l.external_id,l.id]))
   const przeniesione=new Map(czytaj('klub',"SELECT konto,id,dane FROM dawne WHERE org=? AND rodzaj='trening' AND stan='dziennik'",org).map(r=>{const b=JSON.parse(r.dane).bieg;return [r.konto+'\n'+b.dostawca+'\n'+b.id,r.id]}))
-  const sekundy=x=>(x.dostawca==='intervals'?x.ruch:null)??x.czas,biegi=new Map(),treningi=[],w={nowe:[],podobne:[],znane:[],polaczone:0,zmiany:[],czasy:[],ukryte:[],innaSuma:[],pytania:[]}
+  const sekundy=x=>(x.dostawca==='intervals'?x.ruch:null)??x.czas,biegi=new Map(),treningi=[],w={nowe:[],podobne:[],znane:[],polaczone:0,zmiany:[],czasy:[],ukryte:[],innaSuma:[],innyRodzaj:[],pytania:[]}
+  const nazwane=new Map(czytaj('klub',"SELECT 1 FROM sqlite_master WHERE type='table' AND name='rodzaje_biegow'").length?
+    czytaj('klub','SELECT konto,dostawca,wpis,rodzaj FROM rodzaje_biegow WHERE org=?',org).map(r=>[r.konto+'\n'+r.dostawca+'\n'+r.wpis,r.rodzaj]):[])
   for(const r of czytaj('klub','SELECT konto,dostawca,id,zapis FROM przyjete_importy WHERE org=? ORDER BY konto,dostawca,id,wersja',org)){const k=r.konto+'\n'+r.dostawca+'\n'+r.id;biegi.set(k,[...(biegi.get(k)??[]),JSON.parse(r.zapis)])}
   const dodaj=(ath,konto,dostawca,id,wersje,wiersz,przeniesiony,klucz)=>{
     // Dostawca biegamy: numer biegu w One to numer starego rekordu.
     const numer=numerZOne('bieg',org,konto,dostawca,id),x=wersje.at(-1),zZegarka=dostawca==='intervals'?poNumerze.get(ath+'\n'+id):undefined,stary=przeniesiony??(dostawca==='biegamy'?id:zZegarka===numer?undefined:zZegarka)
-    treningi.push({ath,konto,klucz,wersje,x,rodzaj:rodzaj(wiersz.training_type),stary,wlasny:stary===undefined?stare.get(numer):undefined,
+    treningi.push({ath,konto,klucz,nazwany:klucz.startsWith('bieg/')&&nazwane.has(konto+'\n'+dostawca+'\n'+id),wersje,x,rodzaj:rodzaj(wiersz.training_type),stary,wlasny:stary===undefined?stare.get(numer):undefined,
       wiersz:{id:numer,athlete_id:ath,...wiersz,logged_at:iso(x.utc),created_at:iso(teraz),
         ...(dostawca==='intervals'?{source:'intervals',external_source:'intervals',external_id:id}:{source:'manual',external_source:'one',external_id:dostawca+'-'+id})}})
   }
   for(const [klucz,wersje] of biegi){
     const [konto,dostawca,id]=klucz.split('\n'),o=osoby.get(konto),x=wersje.at(-1)
-    if(o)dodaj(o.ath,konto,dostawca,id,wersje,{training_type:isRunType(x.typTreningu)?x.typTreningu:'Spokojny',distance_km:km(x.metry),duration:zegarek(sekundy(x)),pace:tempo(x.metry,sekundy(x)),external_type:dostawca==='intervals'?'Run':null},przeniesione.get(klucz),'bieg/'+dostawca+'/'+id)
+    if(o)dodaj(o.ath,konto,dostawca,id,wersje,{training_type:rodzajStary(nazwane.get(klucz)??x.typTreningu),distance_km:km(x.metry),duration:zegarek(sekundy(x)),pace:tempo(x.metry,sekundy(x)),external_type:dostawca==='intervals'?'Run':null},przeniesione.get(klucz),'bieg/'+dostawca+'/'+id)
   }
   // Marsze, rower i siłownia z zegarka połączonego w One. Dziennik One ich nie liczy, ale stara aplikacja i licznik akcji znają je tak samo jak biegi.
   if(czytaj('klub',"SELECT 1 FROM sqlite_master WHERE type='table' AND name='intervals_aktywnosci'").length)
@@ -153,6 +158,7 @@ export function treningiZOne({d,czytaj,osoby,org,teraz,godziny=null}){
     const rekordy=t.polaczone?t.polaczone.map(z=>z.l):[wlasny??stare.get(t.stary)].filter(Boolean)
     if(!rekordy.length)continue
     if(!x.aktywny){w.ukryte.push(...rekordy.map(s=>s.id).filter(id=>!przejete.has(id)));continue}
+    if(t.nazwany)w.innyRodzaj.push(...rekordy.filter(s=>s.training_type!==wiersz.training_type).map(s=>s.id))
     const suma=t.polaczone?.reduce((a,z)=>a+z.metry,0),[s]=rekordy
     const zmiana=zgodne=>w.zmiany.push({tabela:'training_logs',id:s.id,pola:{distance_km:wiersz.distance_km,duration:wiersz.duration,pace:wiersz.pace},gdy:{distance_km:s.distance_km,duration:s.duration},zgodne,kiedy:s.logged_at,typ:s.training_type,...(wlasny===s?{wlasny:true}:{})})
     // Zawodnik wskazał zapis z One jako prawidłowy, a stara baza ma wyraźnie inny dystans: na przykład zegarek, który padł w połowie ultra.

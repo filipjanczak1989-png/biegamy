@@ -1,10 +1,27 @@
-import {gra,naped,ruch,petlaKlatek,sladKlatek,czasKlatki} from './gra.mjs'
+import {portret} from './portret.mjs'
+import {regulator,gra,naped,ruch,petlaKlatek,sladKlatek,czasKlatki} from './gra.mjs'
 const $=id=>document.getElementById(id)
 const canvas=document.querySelector('canvas')
 let swiat,g=gra(),biegnie=false,ostatni=0,klatki=0,od=0
 let komunikat='',gest='',waznyDo=0,ostatniaProba=0
 let brakObrazu=false
 const adapter=ruch()
+let sterownik=regulator('przygoda')
+const trzymane=new Set()
+function nastaw(v){
+  sterownik.ustaw(v)
+  $('nastawa').max=sterownik.max
+  $('nastawa').value=sterownik.cel
+  napis('cel',sterownik.cel.toFixed(1).replace('.',',')+' km/h')
+  $('minus').disabled=sterownik.cel<=1
+  $('plus').disabled=sterownik.cel>=sterownik.max
+}
+function zatrzymaj(){
+  trzymane.clear()
+  biegnie=false
+  sterownik.reset()
+  napis('kmh','0,0')
+}
 const petla=petlaKlatek(klatka)
 let pomiar,slad
 function resetPomiaru(){
@@ -14,6 +31,7 @@ function resetPomiaru(){
 resetPomiaru()
 function zapiszPomiar(){
   const {ostatnia,...wynik}=pomiar
+  if(swiat)canvas.dataset.scena=JSON.stringify(swiat.info())
   canvas.dataset.pomiar=JSON.stringify({...wynik,wzorzec:slad.wzorzec(),slad:slad.odczyt()})
 }
 // Tylko ostatnia ukończona klatka. Czas wywołania renderera nie mierzy czasu pracy GPU.
@@ -28,32 +46,90 @@ function opisPauzy(typ,ms=0){
   zapiszPomiar()
   canvas.dataset.pauza=typ
   canvas.dataset.opoznienie=String(Math.round(ms))
+  $('swiatlo').disabled=g.s.stan==='pauza'
   $('oszczedny').hidden=brakObrazu||g.s.stan!=='pauza'||$('grafika').value==='Low'
 }
 const przycisk=a=>document.querySelector('[data-akcja="'+a+'"]')
+// World wypowiada wyłącznie bieżące komunikaty gry, przy użyciu lokalnego polskiego głosu.
+const syn=window.speechSynthesis
+let glos,wypowiedz
+function glosy(){
+  glos=syn?.getVoices().find(v=>v.localService&&/^pl(-|$)/i.test(v.lang))
+  $('lekt').disabled=!glos
+  if(!glos)$('lekt').checked=false
+  napis('stanGlosu',glos?'Napisy · głos lokalny dostępny':'Napisy · brak polskiego głosu lokalnego')
+}
+glosy()
+syn?.addEventListener('voiceschanged',glosy)
+function cisza(){
+  if(!wypowiedz)return
+  wypowiedz=null
+  syn.cancel()
+  $('trener').classList.remove('mowa')
+  $('trener').querySelector('.cz-postac').dataset.usta='0'
+}
+$('lekt').onchange=cisza
+function powiedz(tekst){
+  if(!$('lekt').checked||!glos)return
+  const w=wypowiedz=new SpeechSynthesisUtterance(tekst)
+  const trener=$('trener'),twarz=trener.querySelector('.cz-postac')
+  w.voice=glos
+  w.lang=glos.lang
+  const poza=trener.dataset.stan
+  const usta=twarz.dataset.usta
+  w.onstart=()=>{
+    if(w!==wypowiedz)return
+    trener.classList.add('mowa')
+    if(poza==='skupienie')BM_NEXT_ALIVE.ustaw(trener,'mowi')
+    twarz.dataset.usta='2'
+  }
+  w.onboundary=e=>{
+    if(w!==wypowiedz)return
+    const c=tekst.slice(e.charIndex).match(/[aeiouyóąę]/i)?.[0]
+    twarz.dataset.usta=!c?'0':/[ouó]/i.test(c)?'3':/[aą]/i.test(c)?'4':'2'
+  }
+  w.onend=w.onerror=()=>{
+    if(w!==wypowiedz)return
+    wypowiedz=null
+    trener.classList.remove('mowa')
+    BM_NEXT_ALIVE.ustaw(trener,poza,Math.max(1,g.s.monety))
+    twarz.dataset.usta=usta
+  }
+  syn.speak(w)
+}
+portret($('trener'))
 function mow(t,stan='skupienie'){
+  cisza()
   $('tekst').textContent=t
   BM_NEXT_ALIVE.ustaw($('trener'),stan,Math.max(1,g.s.monety))
+  if(!document.hidden)powiedz(t)
 }
 function ustaw(){
   const rower=$('tryb').value==='rower'
   const sym=$('naped').options[1]
   sym.textContent=rower?'Trenażer • sym.':'Bieżnia • sym.'
   $('naped').options[2].disabled=rower
-  if(rower)$('naped').value='symulator'
+  if(rower&&$('naped').value==='ruch')$('naped').value='symulator'
   $('skoki').hidden=$('tryb').value!=='przygoda'
   $('kadencja').max=rower?120:190
   $('kadencja').value=rower?80:150
   g=gra($('tryb').value,$('bez').checked)
+  sterownik=regulator(g.s.tryb)
+  nastaw(sterownik.cel)
   $('info').textContent=$('naped').value==='klawisze'?
-    'Przytrzymaj ↑ lub W, żeby ruszyć. Zmień tor strzałkami. Spacja to skok, ↓ to przysiad.':
+    'Trzymaj W lub ↑, puść, by zwolnić. + / − zmienia cel do '+sterownik.max+' km/h. ← → zmieniają tor. Spacja to skok, ↓ to przysiad.':
     'Symulacja bez sprzętu. Suwak reguluje rytm. Strzałki zmieniają tor. Esc kończy grę.'
   if(rower||$('tryb').value==='dzieci'||$('bez').checked)$('info').textContent=$('info').textContent.split('Spacja')[0]+' Gra bez skoków.'
   if(canvas.dataset.obraz==='procesor')$('info').textContent+=' Tu obraz liczy procesor, więc jest uproszczony.'
   wyswietl()
   rysuj(0)
 }
-function rysuj(dt){if(!brakObrazu)swiat.rysuj(g,dt)}
+function rysuj(dt){
+  if(brakObrazu)return
+  swiat.rysuj(g,dt)
+  napis('skala',canvas.dataset.skala==='100'?'':' · obraz '+canvas.dataset.skala+'%')
+  if(dt===0)canvas.dataset.scena=JSON.stringify(swiat.info())
+}
 function wyswietl(){
   const s=g.s
   const metry=Math.floor(s.m)
@@ -73,9 +149,10 @@ function start(){
   $('fps').textContent=''
   adapter.reset()
   gest=''
-  biegnie=false
+  zatrzymaj()
   ostatni=0
   $('menu').hidden=true
+  napis('swiatlo',$('pora').selectedOptions[0].textContent)
   document.body.classList.add('gra')
   for(const id of ['pauza','stop','hud'])$(id).hidden=false
   $('pauza').textContent='Pauza'
@@ -84,9 +161,11 @@ function start(){
   przycisk('przysiad').hidden=jazda
   przycisk('bieg').hidden=$('naped').value!=='klawisze'
   przycisk('bieg').textContent=jazda?'Pedałuj':'Bieg'
+  $('regulator').hidden=przycisk('bieg').hidden
   $('suwak').hidden=!przycisk('bieg').hidden
   mow('Najpierw spokojnie. Zbieraj obręcze i mijaj bramki.','witaj')
   $('start').blur()
+  napis('liczby',$('naped').value==='klawisze'?'Gra · klawiatura':'Symulacja')
   petla.start()
   rysuj(0)
   $('dalej').textContent='Ruszamy!'
@@ -98,11 +177,12 @@ function koniec(){
   zapiszPomiar()
   g.akcja('stop')
   $('oszczedny').hidden=true
-  biegnie=false
+  zatrzymaj()
   adapter.reset()
   document.body.classList.remove('gra')
   for(const id of ['pauza','stop','hud'])$(id).hidden=true
   $('menu').hidden=false
+  $('menu').scrollTop=0
   $('fps').textContent=''
   $('info').textContent='Twój wynik w grze · '+$('metry').textContent+' · '+$('czas').textContent+' · '+g.s.wynik+' pkt · obręcze '+g.s.monety+' · bramki '+g.s.bramy
   $('start').textContent='Zagraj ponownie'
@@ -128,7 +208,7 @@ function pauza(powod,typ='reczna',ms=0){
   $('pauza').textContent=stop?'Wznów':'Pauza'
   $('dalej').textContent=stop?'Przerwa':'Wracamy'
   mow(powod||(stop?'Chwila przerwy. Trasa poczeka.':'Wracamy do gry.'),stop?'zegarek':'skupienie')
-  biegnie=false
+  zatrzymaj()
   gest=''
   komunikat=''
   adapter.reset()
@@ -136,7 +216,7 @@ function pauza(powod,typ='reczna',ms=0){
 }
 function steruj(a){
   if(g.s.stan!=='gra')return
-  if(a==='bieg'){biegnie=true;return}
+  if(a==='bieg'){if($('naped').value==='klawisze')biegnie=true;return}
   if($('naped').value==='ruch'){
     gest=a
     waznyDo=performance.now()+260
@@ -185,9 +265,10 @@ function klatka(t){
     const startKlatki=performance.now()
     const nap=$('naped').value
     const jazda=g.s.tryb==='rower'
-    const k=nap==='klawisze'?(biegnie?(jazda?82:158):0):+$('kadencja').value
-    const dane=naped(jazda?'rower':'bieg',k)
-    const v=nap==='ruch'?sygnal(t):dane.ms
+    const klaw=nap==='klawisze'
+    const dane=nap==='symulator'?naped(jazda?'rower':'bieg',+$('kadencja').value):null
+    const v=klaw?sterownik.krok(dt,biegnie||trzymane.size>0):nap==='ruch'?sygnal(t):dane?.ms
+
     const e=g.krok(dt,v)
     if(e==='przerwa'){
       const przyczyna=dt>.5?'klatka':'sygnal'
@@ -196,7 +277,7 @@ function klatka(t){
     }
     else{
       if(e==='moneta')mow('Obręcz złapana. Dziesięć punktów!','liczy')
-      if(e==='sukces')mow('Ładnie minięte!','brawo')
+      if(e==='sukces')mow('Ładnie minięte!','macha')
       if(e==='omin')mow('Następną przeszkodę możesz ominąć bokiem.','slucha')
       if(e==='brama'){
         zapiszPomiar()
@@ -211,8 +292,9 @@ function klatka(t){
       }
       const tekst={moneta:'Obręcz',skok:'Skok lub bok',unik:'Zmień tor',przysiad:'Przysiad lub bok',brama:'Brama'}[z.typ]
       napis('dalej',tekst+' · '+Math.ceil(z.m-g.s.m)+' m')
+      napis('kmh',(klaw?sterownik.predkosc:g.s.v*3.6).toFixed(1).replace('.',','))
       napis('liczby',nap==='ruch'&&komunikat!=='gra'?'Kalibracja symulatora':
-        (nap==='klawisze'?'Gra':'Symulacja')+' · '+(g.s.v*3.6).toFixed(1)+' km/h'+(jazda?' · '+dane.wat+' W':''))
+        (klaw?'Gra · klawiatura':'Symulacja')+(jazda&&dane?' · '+dane.wat+' W':''))
       wyswietl()
       if(g.s.stan==='koniec'){koniec();return}
     }
@@ -241,6 +323,12 @@ async function uruchom(){
   $('tryb').onchange=$('naped').onchange=$('bez').onchange=ustaw
   $('grafika').onchange=()=>{if(swiat.jakosc($('grafika').value))rysuj(0)}
   $('pora').onchange=()=>{swiat.pora($('pora').value);rysuj(0)}
+  $('swiatlo').onclick=()=>{
+    const pole=$('pora')
+    pole.selectedIndex=(pole.selectedIndex+1)%pole.length
+    swiat.pora(pole.value,false)
+    napis('swiatlo',pole.selectedOptions[0].textContent)
+  }
   $('stop').onclick=koniec
   $('pauza').onclick=()=>{pauza();$('pauza').blur()}
   window.addEventListener('resize',()=>{swiat.rozmiar();rysuj(0)})
@@ -276,15 +364,33 @@ async function uruchom(){
       mow('Nie udało się odzyskać obrazu. Zakończ grę.')
     }
   })
+  $('nastawa').oninput=e=>nastaw(e.target.valueAsNumber)
+  $('nastawa').onpointerup=()=> $('nastawa').blur()
+  $('minus').onclick=()=>nastaw(sterownik.cel-.5)
+  $('plus').onclick=()=>nastaw(sterownik.cel+.5)
   const klawisze={ArrowLeft:'lewo',ArrowRight:'prawo',ArrowDown:'przysiad',Space:'skok',ArrowUp:'bieg',KeyW:'bieg'}
   addEventListener('keydown',e=>{
     if(e.code==='Escape')koniec()
     if(e.code==='Space'&&document.activeElement?.tagName==='BUTTON')return
-    if(e.repeat||!$('menu').hidden||(e.target.tagName==='INPUT'&&e.code!=='KeyP'))return
+    if(e.ctrlKey||e.altKey||e.metaKey)return
+    if(g.s.stan==='gra'&&$('naped').value==='klawisze'){
+      const plus=['Equal','NumpadAdd'].includes(e.code)||e.key==='+'
+      if(plus||['Minus','NumpadSubtract'].includes(e.code)||e.key==='-'){
+        e.preventDefault()
+        nastaw(sterownik.cel+(plus?.5:-.5))
+        return
+      }
+      if(e.code==='KeyW'||(e.code==='ArrowUp'&&e.target.tagName!=='INPUT')){
+        e.preventDefault()
+        if(!e.repeat)trzymane.add(e.code)
+        return
+      }
+    }
+    if(e.repeat||!$('menu').hidden||(e.target.tagName==='INPUT'&&e.code!=='KeyP'&&e.code!=='Space'))return
     if(e.code==='KeyP')pauza()
     if(klawisze[e.code]){e.preventDefault();steruj(klawisze[e.code])}
   })
-  addEventListener('keyup',e=>{if(klawisze[e.code]==='bieg')biegnie=false})
+  addEventListener('keyup',e=>{trzymane.delete(e.code)})
   for(const b of document.querySelectorAll('[data-akcja]')){
     b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);steruj(b.dataset.akcja)}
     b.onlostpointercapture=()=>{if(b.dataset.akcja==='bieg')biegnie=false}

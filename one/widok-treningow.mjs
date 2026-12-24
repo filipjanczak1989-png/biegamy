@@ -181,6 +181,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
       const b=el(spis,'details','','zapis')
       el(b,'summary','Notatka przy wycofanym wpisie · '+w.dzien)
       tekst(b,oddech(w,'bez oceny')+(w.comment?' · '+w.comment:''))
+      for(const o of w.odpowiedzi)tekst(b,'Odpowiedź trenera · '+kiedy(o.czas)+' · '+o.tekst)
       el(b,'p','Ten trening jest wycofany z dziennika. Trener nie widzi ani jego, ani notatki.','sub')
     }
     for(const w of r.wycofaneAktywnosci??[]){

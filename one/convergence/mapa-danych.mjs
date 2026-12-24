@@ -35,6 +35,8 @@ export const MAPA={
         // We własnym dzienniku drugą stroną jest trener, a w cudzym zawodnik, do którego trener pisał.
         wiersz:(r,m)=>({...bez(r,'org','konto','autor','watek'),...(m(r.konto,'zawodnik')==='Ty'?{}:{zawodnik:m(r.konto,'zawodnik')}),autor:autorWpisu(r.autor,m)})}},
     wyniki_world:{kolumny:'wpis,org,konto,kanal,nr,zrodlo,metry,punkty',usun:'konto=:k',kopia:zwykla('Wyniki World','konto=:k')},
+    jadlospis:{kolumny:'org,konto,id,wersja,dzien,pora,nazwa,gramy,etykieta,skladniki,kupione,zapisano',usun:'konto=:k',kopia:zwykla('Zaplanowane posiłki','konto=:k',{json:['etykieta','skladniki','kupione']})},
+    zakupy:{kolumny:'org,konto,wersja,dane,zapisano',usun:'konto=:k',kopia:zwykla('Lista zakupów','konto=:k',{json:['dane']})},
     prywatna_kuchnia:{kolumny:'org,konto,dane',usun:'konto=:k',kopia:zwykla('Prywatna kuchnia','konto=:k',{json:['dane']})},
     odcinki:{kolumny:'org,konto,dane',usun:'konto=:k',kopia:zwykla('Odcinek audio','konto=:k',{json:['dane']})},
     plan_biegow:{kolumny:'org,konto,trener,wersja,id,data,typ,metry,czas,decyzja',usun:'konto=:k',zostaje:{trener:PLAN},
@@ -56,6 +58,22 @@ export const MAPA={
     bloki_planu:{kolumny:'org,konto,trener,id,wersja,nazwa,rodzaj,od,do,metry_tygodnia,zapisano',usun:'konto=:k',zostaje:{trener:PLAN},
       kopia:zwykla('Bloki planu','konto=:k',{trener:['trener']})},
     rekordy_osobiste:{kolumny:'org,konto,dystans,wersja,czas,dzien,zapisano',usun:'konto=:k',kopia:zwykla('Rekordy wpisane przez zawodnika','konto=:k')},
+    plany_wlasne:{kolumny:'org,konto,nr,klucz,podpis,nazwa,od_wersji,do_wersji,od,do,czas,cofnieto',usun:'konto=:k',kopia:zwykla('Plany ułożone przez zawodnika','konto=:k',{pomin:['klucz','podpis']})},
+    zawody:{kolumny:'org,id,wersja,nazwa,dzien,miejsce,dystanse,strona,stan,zapisano',osobowe:false,powod:'Kalendarz zawodów organizacji, bez autora i bez uczestników'},
+    starty_zawodnika:{kolumny:'org,konto,id,wersja,zawody,nazwa,dzien,metry,cel,stan,wynik,odbiorca,zapisano',usun:'konto=:k',zostaje:{odbiorca:PLAN},kopia:zwykla('Starty i cele startowe','konto=:k',{pomin:['odbiorca']})},
+    // Przed wiadomościami: zgłoszenie rozpoznajemy po zgłoszonej wiadomości.
+    zgloszenia_wiadomosci:{kolumny:'nr,org,wiadomosc,kto,powod,czas,decyzja,uzasadnienie,moderator',
+      usun:'kto=:k OR EXISTS(SELECT 1 FROM wiadomosci_zawodnikow w WHERE w.org=zgloszenia_wiadomosci.org AND w.nr=zgloszenia_wiadomosci.wiadomosc AND w.autor=:k)',
+      zostaje:{moderator:'Decyzja moderatora o cudzej treści jest częścią historii organizacji'},
+      kopia:{etykieta:'Twoje zgłoszenia wiadomości i decyzje o Twoich',gdzie:'kto=:k OR decyzja IS NOT NULL AND EXISTS(SELECT 1 FROM wiadomosci_zawodnikow w WHERE w.org=zgloszenia_wiadomosci.org AND w.nr=zgloszenia_wiadomosci.wiadomosc AND w.autor=:k)',
+        wiersz:(r,m)=>m(r.kto,'zawodnik')==='Ty'?{zgloszenie:'Twoje',powod:r.powod,czas:r.czas,decyzja:r.decyzja,uzasadnienie:r.uzasadnienie}:{zgloszenie:'Dotyczy Twojej wiadomości',decyzja:r.decyzja,uzasadnienie:r.uzasadnienie}}},
+    wiadomosci_zawodnikow:{kolumny:'nr,org,autor,adresat,relacja,klucz,tekst,czas,odczyt,stan',usun:'autor=:k OR adresat=:k',
+      kopia:{etykieta:'Wiadomości z innymi zawodnikami (wysłane)',gdzie:'autor=:k',wiersz:(r,m)=>({do:m(r.adresat,'zawodnik'),tekst:r.tekst,czas:r.czas,stan:r.stan})}},
+    zdjecia_rozmow:{kolumny:'org,id,autor,adresat,rodzaj,watek,klucz,skrot,czas,szerokosc,wysokosc,obraz,mini',usun:'autor=:k OR adresat=:k',
+      kopia:{etykieta:'Zdjęcia wysłane w rozmowach',gdzie:'autor=:k',wiersz:(r,m)=>({do:m(r.adresat,r.rodzaj==='trener'?'osoba':'zawodnik'),czas:r.czas,szerokosc:r.szerokosc,wysokosc:r.wysokosc,jpeg_base64:r.obraz?Buffer.from(r.obraz).toString('base64'):null})}},
+    ustawienia_powiadomien:{kolumny:'org,konto,wersja,wyciszone,zapisano',usun:'konto=:k',kopia:zwykla('Ustawienia powiadomień','konto=:k',{json:['wyciszone']})},
+    urzadzenia_push:{kolumny:'org,konto,id,skrot,adres,p256dh,auth,od,bledy',usun:'konto=:k',
+      kopia:{etykieta:'Telefony z powiadomieniami',gdzie:'konto=:k',wiersz:r=>({od:r.od,serwer_przegladarki:new URL(r.adres).hostname})}},
     regeneracja:{kolumny:'org,konto,dzien,wersja,sen,hrv,tetno,zapisano',usun:'konto=:k',kopia:zwykla('Sen, HRV i tętno spoczynkowe','konto=:k')},
     kopie_planow:{kolumny:'nr,org,trener,zrodlo,parametry,cofnieto',usun:'trener=:k OR zrodlo=:k',zostaje:{parametry:'Lista odbiorców cudzej operacji trenera, same numery kont i wersji'},
       kopia:{etykieta:'Kopiowanie planów wykonane jako trener',gdzie:'trener=:k',wiersz:(r,m)=>({nr:r.nr,zrodlo:m(r.zrodlo,'zawodnik'),odbiorcow:j(r.parametry).doKogo.length,cofnieto:!!r.cofnieto})}},
@@ -199,7 +217,7 @@ export const DANE_O_ZDROWIU={
     {tabela:'odczucia_treningu',gdzie:'konto=:k'},
     // Przejście nie przenosi notatek po treningach. Ma je tylko baza wczytana wcześniejszym wydaniem, zanim One pytał o zgodę.
     {tabela:'dawne',gdzie:"konto=:k AND rodzaj='trening' AND coalesce(json_extract(dane,'$.komentarz'),json_extract(dane,'$.trener')) IS NOT NULL",popraw:bezNotatki}]},
-  zywienie:{klub:[{tabela:'zdarzenia',gdzie:"konto=:k AND rodzaj IN ('posilek','porcja','etykieta')"},{tabela:'prywatna_kuchnia',gdzie:'konto=:k'}]}
+  zywienie:{klub:[{tabela:'zdarzenia',gdzie:"konto=:k AND rodzaj IN ('posilek','porcja','etykieta')"},{tabela:'prywatna_kuchnia',gdzie:'konto=:k'},{tabela:'jadlospis',gdzie:'konto=:k'},{tabela:'zakupy',gdzie:'konto=:k'}]}
 }
 // Kolejność plików: numery profili leżą w heritage, więc ten plik jest ostatni. Przerwane czyszczenie da się wznowić.
 export const PLIKI=['klub','proba','serie','heritage']

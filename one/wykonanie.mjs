@@ -41,12 +41,17 @@ export function wykonanie({plan,wpisy,biegi=[],reczne=[],serie=new Set(),dzis}){
     const w=mapa.get(r.dostawca+'/'+r.wpis)
     if(w&&moze(j,w)&&odleglosc(j.data,w.dzien)<=DNI_WYBORU)lacz(j,w,'wybór')
   }
+  // O planie trenera na kilometry rozstrzyga bramka importów. Gdy oceniła bieg i nie wskazała jednostki, automat jej nie poprawia: wybór
+  // jednego z dwóch biegów nie jest zgodą na dopasowanie drugiego, a plik dodany bez planu zostaje bez planu. Własnego planu i jednostek
+  // na czas bramka nie zna.
+  const ocenione=new Set(biegi.map(para))
+  const zostawia=(j,w)=>!j.wlasny&&!pozabiegowa(j)&&ocenione.has(para(w))&&(!!j.metry||['gpx','telefon'].includes(w.dostawca))
   // 3. Automat wyłącznie wtedy, gdy tego dnia jest jedna taka jednostka i jeden taki wpis.
   for(const b of biegi){
     const j=b.planned_training_id&&jednostki.find(x=>'bieg-'+x.id===b.planned_training_id)
     if(j&&!niewykonane.has(j.id))lacz(j,mapa.get(para(b)),'automat')
   }
-  const wolne=(j,wolneJ)=>wpisy.filter(w=>w.dzien===j.data&&!wziete.has(para(w))&&!bezPlanu.has(para(w))&&moze(j,w)&&
+  const wolne=(j,wolneJ)=>wpisy.filter(w=>w.dzien===j.data&&!wziete.has(para(w))&&!bezPlanu.has(para(w))&&moze(j,w)&&!zostawia(j,w)&&
     wolneJ.filter(x=>x.data===w.dzien&&moze(x,w)).length===1)
   const czekaja=jednostki.filter(j=>!wynik.has(j.id)&&!niewykonane.has(j.id))
   const pary=czekaja.map(j=>[j,wolne(j,czekaja)]).filter(([,k])=>k.length===1)

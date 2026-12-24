@@ -360,6 +360,8 @@ export function terminy(db,wycofajImport,wlasnyFit){
       return nr
     }
   }
+  // Własny plan zapisany naraz: każda wersja mówi też, komu wtedy była pokazana.
+  const dopiszWlasny=(klucz,w,decyzja,odbiorca)=>zapiszDopisek.run(...klucz,warsztat.dopisz(klucz,w,decyzja),null,odbiorca)
   // Kopie oraz ich cofnięcie są dodatkowymi wersjami w tym samym planie.
   db.exec(`CREATE TABLE IF NOT EXISTS kopie_planow(
     nr INTEGER PRIMARY KEY, org TEXT NOT NULL, trener TEXT NOT NULL, zrodlo TEXT NOT NULL,
@@ -509,7 +511,7 @@ export function terminy(db,wycofajImport,wlasnyFit){
   }
   const poWersji=zapytanie(`SELECT id,typ,metry,decyzja,${aktualny} AS aktualna,${dodatkowe} FROM plan_biegow AS b
     WHERE org=? AND konto=? AND trener=? AND wersja=?`)
-  return {...dziennikOdcinkow(db,zakres,poWersji,wycofajImport,wlasnyFit),kopiuj,cofnij,grupa,czytaj,dawne,zapisz,decyzjaBiegu,historiaBiegow,ostatniaWersja,jednostka:(...q)=>poWersji.get(...q),tydzien,siatka,powiadomienie,odczytano,wlasne,zapiszWlasny,decyzjaWlasna,przesunTrening,wersje,odbiorcaPlanu,warsztat}
+  return {...dziennikOdcinkow(db,zakres,poWersji,wycofajImport,wlasnyFit),mojKlucz,dopiszWlasny,kopiuj,cofnij,grupa,czytaj,dawne,zapisz,decyzjaBiegu,historiaBiegow,ostatniaWersja,jednostka:(...q)=>poWersji.get(...q),tydzien,siatka,powiadomienie,odczytano,wlasne,zapiszWlasny,decyzjaWlasna,przesunTrening,wersje,odbiorcaPlanu,warsztat}
 }
 
 // Identyfikatory są lokalne dla jednej relacji, nie są identyfikatorami kont.

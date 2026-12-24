@@ -10,9 +10,15 @@ export const NIESIE=Object.freeze({
   ocenaTreningu:q=>q?.feel===null&&q.comment===''?null:'odczucia',
   ocenaSerii:()=>'odczucia',
   generator:q=>q?.bol===null?null:'odczucia',
+  podgladPlanu:q=>q?.bol===null?null:'odczucia',
+  zapiszPlan:q=>q?.bol===null?null:'odczucia',
   posilek:()=>'zywienie',
   porcja:()=>'zywienie',
   wpisPosilku:()=>'zywienie',
+  zapiszWJadlospisie:()=>'zywienie',
+  kopiujJadlospis:()=>'zywienie',
+  odhaczZakup:()=>'zywienie',
+  zapiszZakupy:()=>'zywienie',
   // Kategoria „regeneracja” jest w Genesis, ale jej tekst nie jest zatwierdzony. Tam, gdzie obowiązują zgody, zapis jest zamknięty, dopóki nie powstanie jej rozdział.
   zapiszRegeneracje:()=>'regeneracja',
   kuchnia:q=>q&&!Object.keys(q).length?null:'zywienie'

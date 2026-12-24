@@ -167,7 +167,10 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
   }
   if(typ==='Starty'){
     const r=await czytaj('starty')
-    el(root,'h2','Kalendarz zawodów')
+    // W Becie własne starty stoją wyżej (widok-startow.mjs). Tu zostają zawody przeniesione z BiegaMy.run, o ile są.
+    const beta=document.documentElement.hasAttribute('data-beta')
+    if(!r.dostepne&&beta)return
+    el(root,'h2',beta?'Zawody z BiegaMy.run':'Kalendarz zawodów')
     el(root,'p','Cel i zgłoszenie są osobnymi etapami. Wynik wymaga potwierdzenia.')
     if(!r.dostepne)return el(root,'p','Kalendarz zawodów nie jest jeszcze połączony z One. Plan treningów pozostaje w Moim tygodniu.','uwaga')
     if(!r.starty.length&&!r.cele.length)el(root,'p','Brak zatwierdzonych wydarzeń i celów.')

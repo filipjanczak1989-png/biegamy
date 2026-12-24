@@ -1,6 +1,6 @@
 import {celTygodnia} from '/cele.mjs'
 import {prosbaOZgode} from '/odczucia.mjs'
-async function sekcja(typ,cel=null){
+async function sekcja(typ,cel=null,od=null){
   const {widok}=await import('/widok.mjs')
   async function uruchom(nazwa,d){
     const a=await api('wlasne')
@@ -13,7 +13,7 @@ async function sekcja(typ,cel=null){
   }
   zamknijModul()
   otwarty=new AbortController()
-  await widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal:otwarty.signal})
+  await widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal:otwarty.signal,od,generator:generatorPlanu})
 }
 let otwarty
 function zamknijModul(){
@@ -27,6 +27,7 @@ async function pokazModul(nazwa,a,postep,dzien){
   otwarty=sterowanie
   const sygnal=sterowanie.signal
   root.replaceChildren()
+  root.dataset.ekran=nazwa
   root.classList.add('modul')
   const gora=el(root,'div','','wiersz')
   const wroc=()=>wykonaj(pokaz)
@@ -91,24 +92,74 @@ async function pokazModul(nazwa,a,postep,dzien){
   },{signal:sygnal})
   okno.src=strona
 }
+// Znaki Signature są dekoracyjne. Dostępna nazwa i akcja pozostają na przycisku.
+const znaki={
+  'Mój tydzień':'M3 19V9m6 10V4m6 15v-7m6 7V6',
+  Planowanie:'M4 5h16v16H4ZM8 3v4m8-4v4M8 14l3 3 5-6',
+  'Mój dzień':'M2 12h5l3-9 4 18 3-9h5',
+  Historia:'M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l4 2',
+  'Dziennik treningów':'M5 3h14v18H5ZM9 8h6m-6 4h6m-6 4h4',
+  'Generator planu':'M12 3v4m0 10v4M3 12h4m10 0h4M6 6l3 3m6 6 3 3m0-12-3 3m-6 6-3 3',
+  Jedzenie:'M4 3v6q3 6 6 0V3M7 3v18m12 0V3q-6 4-5 11h5',
+  Odznaki:'M8 11 3 2h6l3 5 3-5h6l-5 9M6 16a6 6 0 1 0 12 0 6 6 0 1 0-12 0',
+  'Miasto Dobra':'M2 21V9h6V3h8v9h6v9ZM8 9v12m8-9v9',
+  Społeczność:'M2 21a7 7 0 0 1 14 0M5 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0M17 5a4 4 0 0 1 0 7m0 3q5 1 5 6',
+  Profil:'M4 21a8 7 0 0 1 16 0M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0',
+  Cele:'M21 12a9 9 0 1 1-9-9m4 9a4 4 0 1 1-4-4m0 4L22 2',
+  Wyzwania:'M3 21V3l17 5-17 6',
+  Pojedynki:'M3 4l17 16M4 20 21 3M3 9V3h6m6 0h6v6',
+  Starty:'M2 20 12 3l10 17ZM7 12l5 3 5-3',
+  'Moje wizyty':'M4 4h16v16H4ZM8 12l3 3 5-6',
+  Wiadomości:'M3 4h18v13H9l-6 4ZM7 9h10m-10 4h7',
+  Powiadomienia:'M6 17V10a6 6 0 0 1 12 0v7l2 2H4ZM10 21h4',
+  Kalendarz:'M3 5h18v16H3ZM3 10h18M8 3v4m8-4v4M8 15h2'
+}
+function znak(b){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+  const path=document.createElementNS(svg.namespaceURI,'path')
+  path.setAttribute('d',znaki[b.textContent]??'M7 4l10 8-10 8Z')
+  svg.setAttribute('viewBox','0 0 24 24')
+  svg.setAttribute('aria-hidden','true')
+  svg.append(path)
+  b.prepend(svg)
+}
 async function sciezki(a,datowane){
   const stan=await api('seria')
-  const dzis=datowane?.[stan.dzien]?.map(w=>w.typ).join(' + ')
-  el(root,'p','Dziś · '+(dzis||a.plan[stan.dzien]||'Bez planu')+' · '+stan.data)
+  const zadane=datowane?.[stan.dzien]?.map(w=>w.typ).join(' + ')
+  const dzis=el(root,'p','Dziś · '+(zadane||a.plan[stan.dzien]||'Bez planu')+' · '+stan.data,'sig-dzis')
+  root.querySelector('.tydzien')?.children[stan.dzien]?.setAttribute('aria-current','date')
   const menu=el(root,'div','','wiersz')
+  if(!lokalny){
+    const tytul=root.querySelector('h1')
+    menu.classList.add('sig-menu')
+    menu.setAttribute('role','group')
+    menu.setAttribute('aria-label','Nawigacja zawodnika')
+    const rozwin=el(root,'button','Całe menu','sig-rozwin')
+    menu.id='sciezki'
+    rozwin.setAttribute('aria-controls',menu.id)
+    rozwin.setAttribute('aria-expanded','false')
+    rozwin.onclick=()=>{
+      const pelne=menu.classList.toggle('sig-pelne')
+      rozwin.setAttribute('aria-expanded',String(pelne))
+      rozwin.textContent=pelne?'Zwiń menu':'Całe menu'
+    }
+    tytul.after(dzis,rozwin,menu)
+  }
   if(!lokalny)for(const typ of ['Mój dzień','Historia','Jedzenie','Odznaki','Miasto Dobra','Społeczność']){
     przycisk(menu,typ,()=>sekcja(typ))
   }
   if(!lokalny&&document.documentElement.hasAttribute('data-heritage'))for(const t of ['Plan i wykonanie','Dziennik treningów','Forma i analiza','Dziennik żywieniowy','Profil','Cele','Wyzwania','Pojedynki','Starty'])przycisk(menu,t,()=>sekcja(t))
   if(!lokalny&&a.studio)przycisk(menu,'Moje wizyty',()=>sekcja('Moje wizyty'))
-  if(!lokalny&&a.zgoda){
+  if(!lokalny&&(a.zgoda||beta)){
     const info=await api('powiadomienia').catch(e=>{
       if(['401','403'].includes(e.message))throw e
       return null
     })
     if(!info)el(root,'p','Nie udało się odczytać powiadomień. Spróbuj ponownie po powrocie do tygodnia.')
-    else if(info.dostepne){
+    else if(info.dostepne||beta){
       przycisk(menu,'Wiadomości',()=>sekcja('Wiadomości'))
+      if(beta)przycisk(menu,'Powiadomienia',()=>sekcja('Powiadomienia'))
+      if(info.znajomi)el(root,'p','Nowe wiadomości od zawodników · '+info.znajomi,'uwaga')
       if(info.spolecznosc)el(root,'p','Nowe zdarzenia · '+info.spolecznosc,'uwaga')
       if(info.odpowiedzi)el(root,'p','Nowe odpowiedzi trenera · '+info.odpowiedzi,'uwaga')
       if(info.podTreningami)el(root,'p','Nowe odpowiedzi trenera pod treningami · '+info.podTreningami,'uwaga')
@@ -134,6 +185,7 @@ async function sciezki(a,datowane){
     const akcja=n===16?'Podsumowanie':n?'Wznów':'Ćwicz'
     przycisk(menu,akcja+' · '+dzien+' · '+n+'/16',()=>pokazModul(t,a,stan,i),'glowny')
   }
+  if(!lokalny)for(const b of menu.children)znak(b)
   if(!lokalny)(await import('./laboratorium.mjs')).laboratorium(root,{el,przycisk},['Czesław Next','World'],t=>pokazModul(t,a,stan))
   if(lokalny){
     el(root,'p','Potwierdzenia zostają na tym urządzeniu. Zmiana tygodnia rozpoczyna nową serię.','sub')
@@ -160,6 +212,7 @@ function el(p,t,v='',c=''){
   const n=document.createElement(t)
   n.textContent=v
   if(c)n.className=c
+  if(t==='h1'&&Object.hasOwn(znaki,v))znak(n)
   p.append(n)
   return n
 }
@@ -168,6 +221,8 @@ function przycisk(p,v,akcja,c=''){
   b.onclick=()=>wykonaj(akcja)
   return b
 }
+// Pole wyboru zapisuje się od razu, tą samą drogą co przycisk.
+przycisk.wykonaj=wykonaj
 function lista(p,nazwa,opcje,v){
   const opis=el(p,'label',nazwa)
   const s=el(opis,'select')
@@ -181,13 +236,13 @@ async function api(typ,q){
     return lokalnie(typ,q)
   }
   const start={sesja,rewizja,generacja}
-  const foto=typ==='heritage'&&q?.typ==='dodajFoto'
+  const foto=typ==='wyslijZdjecie'||typ==='heritage'&&q?.typ==='dodajFoto'
   const r=await fetch(foto?'/v1/foto':'/v1',{signal:AbortSignal.timeout(foto?12000:4500),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ,q,sesja,rewizja})})
   // Odmowa bywa pytaniem: przy podobnym treningu serwer mówi, o który wpis chodzi.
   if(!r.ok)throw Object.assign(Error(String(r.status)),r.status===409?await r.json().catch(()=>({})):{})
   const dane=await r.json()
   // Podczas pobierania danych inna karta mogła wycofać zgodę.
-  if(['zywienie','analiza','raportOkresu','regeneracja','warsztat','podgladWdrozenia','wdrozenia','panelTrenera','notatkiTrenera','blokiPlanu','treningi','tydzienPlanu','raportTreningow','podgladFit','rozstrzygnijFit','porownaj','medale','seria','wpisyGrupy','probaAkcji','wyzwania','dzien','heritage','rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','generator','etykietaPorcji','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
+  if(['rozmowy','rozmowa','zdjecieRozmowy','zgloszoneWiadomosci','ustawieniaPowiadomien','telefon','mojePlany','podgladPlanu','mojeStarty','kalendarzZawodow','planPosilkow','listaZakupow','statystykiStartow','porownajStarty','zywienie','analiza','raportOkresu','regeneracja','warsztat','podgladWdrozenia','wdrozenia','panelTrenera','notatkiTrenera','blokiPlanu','treningi','tydzienPlanu','raportTreningow','podgladFit','rozstrzygnijFit','porownaj','medale','seria','wpisyGrupy','probaAkcji','wyzwania','dzien','heritage','rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','generator','etykietaPorcji','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
     const aktualny=()=>start.sesja===sesja&&start.generacja===generacja&&start.rewizja===rewizja
     if(!aktualny())throw Error('409')
     const k=await api('kontekst')
@@ -204,6 +259,8 @@ function wyczysc(){
   nasluch=null
   zamknijModul()
   generacja++
+  delete root.dataset.rola
+  delete root.dataset.ekran
   root.replaceChildren()
   pasek.replaceChildren()
   document.documentElement.style.removeProperty('--marka')
@@ -444,6 +501,12 @@ async function trener(){
     const praca=el(root,'div','','wiersz')
     przycisk(praca,'Zespół',()=>sekcja('Zespół'),'glowny')
     przycisk(praca,'Warsztat planów',()=>sekcja('Warsztat planów'))
+    if(beta){
+      const {nowe}=await api('rozmowy',{})
+      przycisk(praca,'Rozmowy',()=>sekcja('Rozmowy'))
+      przycisk(praca,'Zawody',()=>sekcja('Zawody'))
+      if(nowe)el(root,'p','Nowe wiadomości od podopiecznych · '+nowe,'uwaga')
+    }
   }
   strona=wynik.strona
   if(stron>1||filtr){
@@ -480,6 +543,7 @@ async function trener(){
   }
   if(raport&&a.zakresy?.plan!==false&&document.documentElement.hasAttribute('data-heritage'))przycisk(root,'Plan i wykonanie',()=>sekcja('Plan i wykonanie',a.id))
   if(raport&&a.zakresy?.plan!==false&&document.documentElement.hasAttribute('data-heritage'))przycisk(root,'Notatki i bloki',()=>sekcja('Notatki i bloki',a.id))
+  if(raport&&beta&&a.zakresy?.plan!==false&&a.zakresy?.treningi!==false)przycisk(root,'Starty zawodnika',()=>sekcja('Starty zawodnika',a.id))
   if(raport&&a.zakresy?.zywienie===true&&document.documentElement.hasAttribute('data-heritage'))przycisk(root,'Dieta zawodnika',()=>sekcja('Dieta zawodnika',a.id))
   if(raport&&a.zakresy?.plan!==false&&document.documentElement.hasAttribute('data-heritage'))przycisk(root,'Forma i analiza',()=>sekcja('Forma i analiza',a.id))
   if(raport&&document.documentElement.hasAttribute('data-heritage'))przycisk(root,'Dziennik treningów',()=>sekcja('Dziennik treningów',a.id))
@@ -557,15 +621,18 @@ async function trener(){
 // Przy prawdziwych kontach trener ma jeden plan. Ten ekran tylko go pokazuje, a zmiany wprowadza się w kalendarzu.
 async function tydzienKalendarza(a,dni,od){
   const {plan,wersja}=(await api('historiaBiegow',{cel:a.id,kalendarz:true})).biegi
+  // Dzień, w którym zawodnik zaplanował coś sam, nie może wyglądać na pusty. Bez zgody na plan i treningi trener tego nie dostaje.
+  const wlasne=await api('tydzienPlanu',{cel:a.id,od}).then(t=>t.jednostki.filter(j=>j.autor==='zawodnik'),e=>{if(e.message!=='403')throw e;return []})
   const wpisy=dni.map((_,i)=>{
     const data=new Date(Date.parse(od)+i*86400000).toISOString().slice(0,10)
-    return plan.filter(w=>w.data===data)
+    return [...plan.filter(w=>w.data===data),...wlasne.filter(w=>w.data===data).map(w=>({...w,opis:['Dopisany przez zawodnika',w.opis].filter(Boolean).join(' · ')}))]
   })
   const h=el(root,'div','','wiersz')
   el(h,'h2','Plan tygodnia')
   el(h,'span','Od '+od+' · wersja '+wersja)
   tydzien(a,dni,null,null,wpisy)
-  el(root,'p',wpisy.some(d=>d.length)?'To ten sam plan, który widzi zawodnik. Zmienisz go w kalendarzu treningowym.':
+  el(root,'p',wlasne.length?'Plan od Ciebie i treningi, które zawodnik dopisał sobie sam. Swój plan zmienisz w kalendarzu treningowym.':
+    wpisy.some(d=>d.length)?'Zawodnik widzi ten plan w swoim tygodniu. Zmienisz go w kalendarzu treningowym.':
     'Ten tydzień jest pusty. Zaplanuj go w kalendarzu treningowym, a zawodnik zobaczy to samo.','sub')
 }
 // Moderatorem jest osoba wyznaczona, w dowolnej roli. Bez wyznaczenia przycisku nie ma nikt.
@@ -633,6 +700,13 @@ async function studio(k){
     otwarty=new AbortController()
     await podcast({root,el,przycisk,lista,api,pokaz,sygnal:otwarty.signal})
   })
+  const skroty=el(root,'div','','sig-skroty')
+  const skrot=cel=>{
+    const link=el(skroty,'a',cel.textContent)
+    cel.id='studio-'+skroty.childElementCount
+    cel.tabIndex=-1
+    link.href='#'+cel.id
+  }
   const m=el(root,'div','','miary')
   if(s.obsluga)miara(m,'Karnety',s.klienci.length)
   if(s.obsluga)miara(m,'Obecności',s.zajecia.reduce((v,z)=>v+z.obecni.length,0))
@@ -646,7 +720,7 @@ async function studio(k){
       kto.onchange=()=>{wybrany=kto.value;wykonaj(pokaz)}
       karnet(s.klienci.find(x=>x.id===kto.value))
     }else el(root,'p','Brak klientów w tej lokalizacji. Grafik możesz przygotować wcześniej.')
-    el(root,'h2','Grafik zajęć')
+    skrot(el(root,'h2','Grafik zajęć'))
     el(root,'p',s.trwale?'Rezerwacje, wejścia i raporty wizyt zostają na tym serwerze.':'Rezerwacje i raporty próbne są dostępne do restartu serwera.')
     if(wl&&s.trwale)noweZajecia(s.miejsca)
     const wzory=s.zajecia.filter(x=>!x.data)
@@ -773,7 +847,7 @@ async function studio(k){
       else el(d,'span','Brak miejsc')
     }
   }else el(root,'p','Zarządzanie stanowiskami · rezerwacje i obsługę klientów prowadzi recepcja.')
-  el(root,'h2','Stanowiska')
+  skrot(el(root,'h2','Stanowiska'))
   for(const u of s.sprzet){
     const d=el(root,'div','','linia')
     el(d,'b',u.typ)
@@ -1041,6 +1115,7 @@ async function pokaz(){
   przycisk(pasek,'Zmień konto',wejscie)
   el(root,'small',k.nazwa+'   /   '+role[k.rola])
   const t=k.rola
+  root.dataset.rola=t
   el(root,'h1',t==='trener'?'Planowanie':t==='operator'?'Organizacje':t==='zawodnik'?'Mój tydzień':t==='klub'?'Wydarzenia':k.marka.powitanie)
   if(beta&&['trener','zawodnik'].includes(t))el(root,'a','Co działa w Becie, a czego jeszcze nie ma','centrum-link').href='/ograniczenia'
   if(t==='trener'){
@@ -1171,51 +1246,10 @@ window.addEventListener('pagehide',()=>{sesja=null;wyczysc()})
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 wykonaj(wejscie)
 
-async function generatorPlanu(){
-  const bezBolu=(await api('kontekst')).zdrowie?.odczucia===false
+async function generatorPlanu(start={}){
+  const {widokGeneratora}=await import('./widok-samodzielny.mjs')
   root.replaceChildren()
+  root.dataset.ekran='Generator planu'
   przycisk(root,'Wróć do tygodnia',pokaz)
-  el(root,'h1','Generator planu')
-  el(root,'p','Pobierz własny plan do konsultacji. Plan w kalendarzu pozostanie bez zmian.')
-  const r=el(root,'div','','wiersz')
-  const dystans=lista(r,'Dystans',[['5k','5 km'],['10k','10 km'],['half','Półmaraton'],['marathon','Maraton']])
-  const dni=lista(r,'Treningi w tygodniu',[3,4,5,6].map(n=>[n,n]))
-  function pole(n,typ,opcje={}){
-    return Object.assign(el(el(r,'label',n),'input'),{type:typ,required:true,...opcje})
-  }
-  const data=pole('Data zawodów','date')
-  const tempo=pole('Obecne tempo na 10 km (min:ss/km)','text',{pattern:'[0-9]{1,2}:[0-5][0-9]',placeholder:'5:00'})
-  const km=pole('Obecna objętość (km/tydzień)','number',{min:0.1,max:500,step:'any'})
-  const cel=pole('Cel w sekundach (opcjonalny)','number',{required:false,min:1,max:86400})
-  const bol=bezBolu?null:lista(r,'Odczuwany ból',[['','Wybierz'],[0,'Brak'],[1,'Lekki'],[2,'Umiarkowany'],[3,'Silny']])
-  if(bol)bol.required=true
-  else prosbaOZgode(r,el,'bol')
-  const wynik=el(root,'section')
-  let wersja=0
-  r.oninput=()=>{wersja++;wynik.replaceChildren()}
-  przycisk(r,'Ułóż plan',async()=>{
-    wynik.replaceChildren()
-    if(![data,tempo,km,cel,bol].every(p=>!p||p.reportValidity()))return 'Sprawdź dane planu.'
-    const [m,s]=tempo.value.split(':').map(Number)
-    if(m*60+s<120||m*60+s>1200)return 'Sprawdź tempo na 10 km.'
-    const v=++wersja
-    const plan=await api('generator',{dataStartu:data.value,dystans:dystans.value,dniWTygodniu:+dni.value,km:+km.value,tempo:m*60+s,cel:cel.value?+cel.value:null,bol:bol?+bol.value:null})
-    if(v!==wersja||!wynik.isConnected)return
-    if(!plan.ok){el(wynik,'p',plan.sciana.komunikat);return}
-    el(wynik,'p',plan.plan.ai_warnings)
-    el(wynik,'p',plan.plan.ai_summary)
-    const link=el(wynik,'a','Pobierz plan (JSON)')
-    link.download='BiegaMy-'+data.value+'.json'
-    link.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(plan,null,2))
-    for(const z of plan.meta.zalozenia)el(wynik,'p',z)
-    let tydzien
-    for(const w of plan.treningi){
-      if(tydzien!==w.week_number){
-        tydzien=w.week_number
-        el(wynik,'h2','Tydzień '+tydzien)
-      }
-      el(wynik,'strong',[w.date,w.workout_type,w.target_distance_km?w.target_distance_km+' km':'',w.target_pace].filter(Boolean).join(' · '))
-      el(wynik,'p',w.description??w.title??'')
-    }
-  })
+  await widokGeneratora({root,el,przycisk,lista,api},{start,beta,prosbaOZgode,naPlan:od=>sekcja('Plan i wykonanie',null,od)})
 }
