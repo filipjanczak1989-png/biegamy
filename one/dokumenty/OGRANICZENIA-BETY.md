@@ -14,7 +14,8 @@ BiegaMy One nie zastępuje jeszcze BiegaMy.run. Stara aplikacja działa obok i n
 - **Zapisy u organizatora i wyniki oficjalne.** Zapis w „Starty” to Twoja deklaracja w One. Na bieg zgłoś się u organizatora. Wynik wpisujesz samodzielnie i One go nie potwierdza.
 - **Filmy, GIF-y i rozmowy grupowe.** W rozmowie wyślesz tekst i zdjęcie. Dawne rozmowy zostają w historii.
 - **Dieta u trenera.** Trener nie widzi Twoich posiłków, także gdy zaznaczysz dla niego żywienie w zgodach.
-- **Produkty ze sklepu.** Biblioteka ma podstawowe produkty, bez marek i kodów kreskowych. Skład produktu ze sklepu przepisz z etykiety. Witamin i minerałów biblioteka nie podaje, możesz je wpisać do własnych produktów.
+- **Produkty ze sklepu.** Biblioteka ma ponad 300 podstawowych produktów z amerykańskiej bazy USDA, bez marek i kodów kreskowych. Polski odpowiednik może się nieco różnić. Skład produktu ze sklepu przepisz z etykiety. Witamin i minerałów biblioteka nie podaje, możesz je wpisać do własnych produktów.
+- **Jadłospis i zakupy.** Widzisz je tylko Ty, trener ich nie zobaczy. Lista zakupów zna jedynie posiłki ze składnikami, a ilości podaje w gramach z przepisu, bez wielkości opakowań.
 - **Rozmowa z Czesławem.** W One nie ma sztucznej inteligencji, która zna Twoje treningi.
 
 ## Laboratorium

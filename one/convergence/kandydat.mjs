@@ -28,7 +28,7 @@ export const ZRODLA=[
   {nazwa:'mutacje z asercją',galaz:'codex/rc3-mutacje-asercje',sha:'d791b6ed21666f46db0c49557b0f99f237c0de70'},
   {nazwa:'Feature Parity II',galaz:'claude/sweet-hamilton-fh9lie',sha:'6ca7f9805eda1a5e238d604f8c25d68ee8dcefea'},
   {nazwa:'Signature i World 2.0',galaz:'codex/world-2',sha:'c00d8326e68544cc50f4811eabca2ad1615c21a9'},
-  {nazwa:'Operation One, etapy 1–7',galaz:'claude/sweet-hamilton-fh9lie',sha:'1451e2492b0b3ed9c8fd8b4a24dcdbfa4b51aba3'},
+  {nazwa:'Operation One, etapy 1–8',galaz:'claude/sweet-hamilton-fh9lie',sha:'7c20967ccf0a7ffeee66c641aae90caf99435757'},
   {nazwa:'odbiór prywatności, faza II',galaz:'codex/one-privacy-security',sha:'bba3fe8f45c09d0c7d317c4e737c69942fc0c21c'},
   {nazwa:'Heritage Cloud Lab',galaz:'codex/biegamy-cloud-lab',sha:'67dc08d47f9e9cc82e27887a980fef994ebcbff2',obcy:true}
 ]

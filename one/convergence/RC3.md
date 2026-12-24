@@ -24,6 +24,7 @@ Gałąź `codex/biegamy-rc3-zlozenie`: **jedno wspólne złożenie One**. **RC3 
 | Operation One, etapy 3 i 4: Forma i analiza, dziennik żywieniowy | claude/sweet-hamilton-fh9lie | `052fe703` | w całym RC3 |
 | Operation One, etap 5: plan bez trenera, kopia tygodnia, cele startowe | claude/sweet-hamilton-fh9lie | `6da44a52`, zbudowany już na wspólnym `35a00f30` | w całym RC3 |
 | Operation One, etapy 6 i 7: rozmowy, ustawienia powiadomień, zawody i statystyki | claude/sweet-hamilton-fh9lie | `1451e249` | w całym RC3 |
+| Operation One, etap 8: 303 produkty, 34 przepisy, jadłospis i lista zakupów | claude/sweet-hamilton-fh9lie | `7c20967c` | w całym RC3 |
 | Niezależny odbiór prywatności, faza II: zakres odczuć jako warunek dla trenera, akcja odporna na usunięcie konta, brama AI na atrapach | codex/one-privacy-security | `bba3fe8f` | w całym RC3 |
 | Dawny plan, rower, siła, zapisy i cele przy przejściu, plan na zegarek | to złożenie | commity po `35a00f30` | w całym RC3 |
 
@@ -106,6 +107,7 @@ Listy tego, co wolno poszczególnym rolom w One, są takie same jak w RC2. Żadn
 | `analiza`, `raportOkresu`, `zapiszRekord` | zawodnik swoje, trener czyta | okres obecnej zgody. Rekord wpisuje tylko zawodnik |
 | `regeneracja`, `zapiszRegeneracje` | tylko zawodnik | w Becie zamknięte do czasu osobnej zgody |
 | `zywienie`, `wpisPosilku`, `usunPosilek` | zawodnik swoje, trener czyta | trener tylko z zakresem `zywienie`. W Becie zamknięte, dopóki nie zapowie tego treść zgody |
+| `planPosilkow`, `zapiszWJadlospisie`, `kopiujJadlospis`, `usunZJadlospisu`, `listaZakupow`, `odhaczZakup`, `zapiszZakupy` | tylko zawodnik, tylko swoje | zapis za zgodą na żywienie. Trener nie widzi ich także z zakresem `zywienie` |
 | `rozmowy`, `rozmowa`, `napisz`, `odczytRozmowy`, `wycofajWiadomosc`, `zglosWiadomosc` | dwaj zawodnicy | obecna znajomość, bez blokady, oba profile widoczne |
 | `wyslijZdjecie`, `zdjecieRozmowy`, `usunZdjecieRozmowy` | strony rozmowy | prawo do rozmowy przy każdym odczycie |
 | `zgloszoneWiadomosci`, `zdjecieZgloszone`, `rozstrzygnijZgloszenie` | moderator pełny | jedna zgłoszona wiadomość bez nazw, nigdy we własnej sprawie |

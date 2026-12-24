@@ -169,7 +169,7 @@ def prawda_na_ekranie(tr, a):
         klik(a, 'Wróć do tygodnia')
     a.get_by_role('link', name='Co działa w Becie, a czego jeszcze nie ma').click()
     expect(a.locator('h1')).to_have_text('Co działa w Becie, a czego jeszcze nie ma')
-    expect(a.locator('main')).to_contain_text('Powiadomienia na telefon. One nie wysyła powiadomień.')
+    expect(a.locator('main')).to_contain_text('Powiadomienia na telefon. One ich nie wysyła.')
     foto(a, 'ograniczenia')
     a.get_by_role('link', name='Wróć do BiegaMy One').click()
     a.locator('.konta button').filter(has_text='Zawodnik 02').click()
@@ -621,7 +621,7 @@ def zawody(tr, a):
     expect(tr.locator('[data-zawody-nazwa="Bieg Miejski"]')).to_contain_text('(10 km, zapisany)')
     foto(tr, 'zawody-trener')
     # Dwa minione starty z wynikiem dają historię, rekord i porównanie.
-    for nazwa, dni, wynik in (('Dycha Wiosenna', 200, '47:30'), ('Dycha Jesienna', 40, '45:50')):
+    for nazwa, dni, wynik in (('Dycha Wiosenna', 200, '47:00'), ('Dycha Jesienna', 40, '45:20')):
         d = a.locator('details').filter(has=a.locator('summary', has_text='Dodaj start')).first
         d.locator('summary').click()
         d.get_by_label('Nazwa zawodów').fill(nazwa)
@@ -635,7 +635,7 @@ def zawody(tr, a):
         s.get_by_role('button', name='Zapisz stan startu').click()
         gotowe(a)
     st = a.locator('[data-statystyki]')
-    expect(st.locator('[data-rekordy-zyciowe]')).to_contain_text('10 km · 45:50')
+    expect(st.locator('[data-rekordy-zyciowe]')).to_contain_text('10 km · 45:20')
     expect(st.locator('[data-dystans-startow="10000"]')).to_contain_text('−1:40 do poprzedniego')
     st.locator('summary', has_text='Porównaj dwa starty').click()
     st.get_by_role('button', name='Porównaj', exact=True).click()
@@ -651,6 +651,77 @@ def zawody(tr, a):
     klik(a, 'Odśwież widok')
     expect(a.locator('[data-start="Bieg Miejski"]')).to_contain_text('odwołane')
 
+def jadlospis(tr, a):
+    if a.get_by_role('button', name='Wróć do tygodnia').count():
+        klik(a, 'Wróć do tygodnia')
+    klik(a, 'Dziennik żywieniowy')
+    glowny, plan = a.locator('main'), a.locator('[data-jadlospis]')
+    # Własny produkt i przepis liczony ze składników własnych i z biblioteki.
+    a.get_by_text('Nowy produkt', exact=True).click()
+    a.get_by_label('Nazwa produktu').fill('Baton własny')
+    for pole, ile in (('Kalorie na 100 g', '400'), ('Białko na 100 g', '20'), ('Tłuszcz na 100 g', '10'), ('Węglowodany na 100 g', '55')):
+        a.get_by_label(pole).fill(ile)
+    klik(a, 'Zapisz produkt')
+    produkt = a.locator('[data-pozycja="Baton własny"]')
+    produkt.locator('summary').first.click()
+    expect(produkt).to_contain_text('Źródło · wartości wpisane przez Ciebie')
+    a.get_by_text('Nowy przepis', exact=True).click()
+    a.get_by_label('Nazwa przepisu').fill('Ryż po treningu')
+    for szukane, nazwa, ile in (('ryż biały got', 'Ryż biały gotowany', '200'), ('baton', 'Baton własny', '50')):
+        a.get_by_label('Znajdź składnik').fill(szukane)
+        a.get_by_role('combobox', name='Składnik', exact=True).select_option(nazwa)
+        a.get_by_label('Masa składnika w gramach').fill(ile)
+        klik(a, 'Dodaj składnik')
+    foto(a, 'jadlospis-przepis')
+    klik(a, 'Zapisz przepis')
+    przepis = a.locator('[data-pozycja="Ryż po treningu"]')
+    przepis.locator('summary').first.click()
+    # Posiłek na dziś, kopia na jutro i posiłek bez podanych wartości.
+    przepis.locator('summary', has_text='Zaplanuj').click()
+    przepis.get_by_role('button', name='Dodaj do jadłospisu').click()
+    gotowe(a)
+    dzien = lambda n: a.locator('[data-dzien-jadlospisu="%s"]' % (dzis + timedelta(days=n)))
+    expect(dzien(0)).to_contain_text('Ryż po treningu')
+    expect(glowny).to_contain_text('Brak wpisów w tym dniu')
+    dzien(0).get_by_role('button', name='Skopiuj na następny dzień').click()
+    gotowe(a)
+    expect(dzien(1)).to_contain_text('Ryż po treningu')
+    a.get_by_text('Zaplanuj posiłek bez składników').click()
+    a.get_by_label('Nazwa planowanego posiłku').fill('Kolacja u mamy')
+    plan.locator('details', has_text='Zaplanuj posiłek bez składników').get_by_role('button', name='Dodaj do jadłospisu').click()
+    gotowe(a)
+    expect(dzien(0)).to_contain_text('bez wartości 1')
+    # Zakupy sumują oba dni, a zjedzony posiłek znika z listy. Odhaczenie zostaje po odświeżeniu.
+    zakupy = a.locator('[data-zakupy]')
+    zakupy.locator('summary').click()
+    expect(zakupy.locator('[data-zakup="Ryż biały gotowany"]')).to_contain_text('400 g')
+    expect(zakupy).to_contain_text('nie ma ich na liście · Kolacja u mamy')
+    zakupy.locator('[data-zakup="Baton własny"] input').click()
+    gotowe(a)
+    expect(zakupy.locator('[data-zakup="Baton własny"] input')).to_be_checked()
+    zakupy.get_by_label('Dopisz do listy').fill('Woda')
+    zakupy.get_by_role('button', name='Dopisz', exact=True).click()
+    gotowe(a)
+    expect(zakupy).to_contain_text('Woda · dopisane')
+    foto(a, 'jadlospis')
+    dzien(0).get_by_role('button', name='Zjedzone · Ryż po treningu').click()
+    gotowe(a)
+    expect(a.locator('[data-posilek="Ryż po treningu"]')).to_have_count(1)
+    expect(dzien(0)).to_contain_text('zapisany w dzienniku')
+    expect(zakupy.locator('[data-zakup="Ryż biały gotowany"]')).to_contain_text('200 g')
+    # Posiłek bez wartości prosi o nie przed zapisem.
+    dzien(0).get_by_role('button', name='Zjedzone · Kolacja u mamy').click()
+    gotowe(a)
+    a.get_by_role('spinbutton', name='Kalorie całości').fill('500')
+    klik(a, 'Zapisz posiłek')
+    expect(a.locator('[data-posilek="Kolacja u mamy"]')).to_contain_text('500 kcal')
+    expect(dzien(0).locator('[data-planowany="Kolacja u mamy"]')).to_contain_text('zapisany w dzienniku')
+    # Sprzątanie dziennika, bo następny etap zaczyna od pustego dnia. Plan wraca wtedy do niezjedzonych.
+    for nazwa in ('Ryż po treningu', 'Kolacja u mamy'):
+        klik(a, 'Usuń · ' + nazwa)
+        klik(a, 'Usuń · ' + nazwa)
+    expect(dzien(0).get_by_role('button', name='Zjedzone · Ryż po treningu')).to_have_count(1)
+
 def zywienie(tr, a):
     if a.get_by_role('button', name='Wróć do tygodnia').count():
         klik(a, 'Wróć do tygodnia')
@@ -658,6 +729,7 @@ def zywienie(tr, a):
     glowny = a.locator('main')
     expect(glowny).to_contain_text('Brak wpisów w tym dniu. To nie znaczy zero kalorii.')
     # Przepis z biblioteki trafia do własnej kuchni, a potem do wczorajszego śniadania.
+    a.locator('[data-zbior]').select_option('przepisyB')
     a.get_by_label('Szukaj produktu lub składnika').fill('owsianka')
     poz = a.locator('[data-pozycja="Owsianka z bananem i masłem orzechowym"]')
     poz.locator('summary').first.click()
@@ -707,10 +779,10 @@ def zywienie(tr, a):
     # Dopiero osobny zakres „żywienie” otwiera dietę. Trener czyta, niczego nie zmienia.
     w = polecenie(a, 'genesis', {'typ': 'udziel', 'odbiorca': 'demo', 'zakresy': ['zywienie'], 'klucz': 'dieta-w-probie'})
     assert w['s'] == 200, w
-    bledy[:] = [b for b in bledy if not b.startswith('401 ')]
-    # Zmiana zgody i nowe wejście zamykają dawne karty tych samych kont. Ich 401 jest spodziewane.
+    # Zmiana zgody i nowe wejście zamykają dawne karty tych samych kont. Ich 401 jest spodziewane i może przyjść do chwili zamknięcia karty.
     a.close()
     tr.close()
+    bledy[:] = [b for b in bledy if not b.startswith('401 ')]
     nowy = konto('Studio • trzy role', 390)
     klik(nowy, 'Zawodnik 02')
     klik(nowy, 'Dieta zawodnika')
@@ -742,7 +814,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta', '--bez-plikow
                 nasluch(a)
                 # BM_ETAPY=zywienie uruchamia tylko wskazane etapy, które nie zależą od wcześniejszych.
                 tylko = os.getenv('BM_ETAPY', '').split()
-                for etap in (jeden_plan, rozmowa_pod_treningiem, prawda_na_ekranie, pelny_dziennik, plan_i_wykonanie, warsztat_trenera, forma_i_analiza, samodzielnosc, komunikacja, zawody, zywienie):
+                for etap in (jeden_plan, rozmowa_pod_treningiem, prawda_na_ekranie, pelny_dziennik, plan_i_wykonanie, warsztat_trenera, forma_i_analiza, samodzielnosc, komunikacja, zawody, jadlospis, zywienie):
                     if tylko and etap.__name__ not in tylko:
                         continue
                     etap(tr, a)

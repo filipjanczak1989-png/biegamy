@@ -17,7 +17,7 @@ Raport powstał na `30755e3e`. Po decyzji Filipa („odczucia i odpowiedź pod k
 | B-4 Przycisk GPX | REGRESJA | Widoczny tylko, gdy serwer przyjmie zapis | `beta-prawda.test.mjs` |
 | B-5 Lista ograniczeń dla testera | BRAK | Strona `/ograniczenia` | `dokumenty/OGRANICZENIA-BETY.md` |
 
-Rzeczywisty obieg w Chromium: `convergence/proba-dziennika.py`. Stany w 61 wierszach części 3.1–3.10 (DZIAŁA, CZĘŚCIOWO, BRAK, REGRESJA, NIEZWERYFIKOWANE): przed fazą II 14, 9, 30, 6, 2. Po fazie II 17, 13, 29, 0, 2. Po etapie 1 Operation One 23, 10, 26, 0, 2. Po etapach 1–4 i wspólnym złożeniu 32, 12, 15, 0, 2. Po etapie 5 33, 12, 14, 0, 2. Po etapie 6 35, 11, 13, 0, 2. Po etapie 7 36, 10, 13, 0, 2. Z dawnym planem, rowerem i siłą oraz planem na zegarek **36, 11, 11, 0, 3**.
+Rzeczywisty obieg w Chromium: `convergence/proba-dziennika.py`. Stany w 61 wierszach części 3.1–3.10 (DZIAŁA, CZĘŚCIOWO, BRAK, REGRESJA, NIEZWERYFIKOWANE): przed fazą II 14, 9, 30, 6, 2. Po fazie II 17, 13, 29, 0, 2. Po etapie 1 Operation One 23, 10, 26, 0, 2. Po etapach 1–4 i wspólnym złożeniu 32, 12, 15, 0, 2. Po etapie 5 33, 12, 14, 0, 2. Po etapie 6 35, 11, 13, 0, 2. Po etapach 7 i 8 36, 10, 13, 0, 2. Z dawnym planem, rowerem i siłą oraz planem na zegarek **36, 11, 11, 0, 3**.
 
 ### Operation One, etap 1: pełny dziennik treningowy
 
@@ -92,6 +92,15 @@ Metodologia i progi: [`dokumenty/METODOLOGIA-FORMY.md`](dokumenty/METODOLOGIA-FO
 | Zapis i wynik | BRAK | DZIAŁA. Zapis w One, wynik wpisuje zawodnik | jw. |
 | Rekordy życiowe | DZIAŁA | DZIAŁA. Doszły wyniki z zawodów | jw. |
 | Historia startów, statystyki, porównanie własnych wyników | BRAK | DZIAŁA | jw. |
+
+### Operation One, etap 8: Rozbudowa żywienia
+
+| Funkcja | Przed | Teraz | Dowód |
+|---|---|---|---|
+| Biblioteka produktów i przepisów | CZĘŚCIOWO. 122 produkty, 10 przepisów | CZĘŚCIOWO. 303 produkty z nazwą pozycji w USDA, 34 przepisy liczone ze składników. Bez marek, kodów kreskowych i zdjęć | `jadlospis.test.mjs`, `dziennik-jedzenia.test.mjs` |
+| Własne produkty i przepisy w dzienniku żywieniowym | DZIAŁA, tylko w „Jedzenie” | DZIAŁA. Przepis także ze składników biblioteki | `proba-dziennika.py` |
+| Planowanie posiłków | BRAK | DZIAŁA. Zjedzony posiłek to zwykły wpis dziennika | `jadlospis.test.mjs`, `proba-dziennika.py` |
+| Lista zakupów | BRAK | DZIAŁA. Liczona z jadłospisu, z odhaczaniem i dopiskami | jw. |
 
 ## 1. Wniosek
 
@@ -176,8 +185,8 @@ Kolumna „Blokuje”: **Beta**, **Migracja**, **—** (nie blokuje), **Decyzja*
 | Posiłki, porcje z etykiety, cele, podsumowanie 7 dni | DZIAŁA | `nutrition.html` | [P] po udzieleniu zgody | — |
 | Własne produkty i przepisy | DZIAŁA | `nutrition.html:1988` | [P] | — |
 | Wpis za wczoraj, usunięcie posiłku | DZIAŁA | `nutrition.html:3265` (usuwanie) | [P] do roku wstecz: dodanie, poprawa i usunięcie | — |
-| Wyszukiwarka produktów, mikroskładniki | CZĘŚCIOWO | funkcje `food-search-*`, `food-micronutrients` | [P] 122 podstawowe produkty. Witaminy i minerały tylko z etykiety | Migracja |
-| Biblioteka przepisów ze zdjęciami, ulubione | CZĘŚCIOWO | `nutrition.html` (`recipes`, `przepisy_ulubione`) | [P] własne, dziesięć gotowych i ulubione. Bez zdjęć | Migracja |
+| Wyszukiwarka produktów, mikroskładniki | CZĘŚCIOWO | funkcje `food-search-*`, `food-micronutrients` | [P] 303 podstawowe produkty ze źródłem. Witaminy i minerały tylko z etykiety | Migracja |
+| Biblioteka przepisów ze zdjęciami, ulubione | CZĘŚCIOWO | `nutrition.html` (`recipes`, `przepisy_ulubione`) | [P] własne, 34 gotowe i ulubione. Bez zdjęć | Migracja |
 | Wgląd trenera w dietę | CZĘŚCIOWO | `trener.html:7730` | [P] gotowy, w Becie 403 do czasu nowej treści zgody | Decyzja |
 | Rozpoznawanie zdjęcia posiłku, przepisy z AI | BRAK | `food-recognize`, `generate-recipe` | [K] One nie wysyła danych do modeli | Decyzja |
 
@@ -285,7 +294,7 @@ Pełna lista to B1–B15 w `convergence/KANDYDAT-BETA.md`. Najważniejsze: audyt
 | M-8 | Zamknięte w etapie 3. Rekordy z dziennika i wpisane, przewidywane czasy jako przedział | — |
 | M-9 | Włączenie powiadomień na telefon (mechanizm gotowy, nieaktywny) i praca bez internetu. Ustawienia są | decyzja Dyrektora |
 | M-10 | Zrobione na próbnym intervals.icu. Zostaje odbiór na prawdziwym zegarku i drugi zakres w zgłoszeniu aplikacji (`convergence/INTERVALS.md`) | prawdziwy odbiór zegarka |
-| M-11 | Żywienie: większa baza produktów, dawne przepisy ze zdjęciami, włączenie wglądu trenera | treść zgody zdrowotnej |
+| M-11 | Żywienie: produkty z markami i kodami kreskowymi, dawne przepisy ze zdjęciami, włączenie wglądu trenera | treść zgody zdrowotnej |
 | M-12 | Miasto Dobra na żywo i filmy w rozmowach. Zawody z zapisami i wynikami są | — |
 | M-13 | Dawna historia zdrowotna oraz los rozmowy z Czesławem | decyzje Filipa, brama prywatności AI |
 

@@ -158,7 +158,8 @@ function tylkoWOne(czytaj,org,osoba){
     // Start przeniesiony i nieruszony stara baza ma u siebie jako zapis albo cel.
     startyZawodnika:wiersze('starty_zawodnika',`SELECT konto FROM starty_zawodnika s WHERE org=? AND NOT(wersja=1 AND EXISTS(SELECT 1 FROM dawne d
       WHERE d.org=s.org AND d.konto=s.konto AND d.rodzaj IN ('zapis','cel') AND d.stan='start' AND json_extract(d.dane,'$.start.id')=s.id))`),
-    wpisyZywienia:wiersze('zdarzenia',"SELECT konto FROM zdarzenia WHERE org=? AND rodzaj IN ('posilek','porcja')")}
+    wpisyZywienia:wiersze('zdarzenia',"SELECT konto FROM zdarzenia WHERE org=? AND rodzaj IN ('posilek','porcja')"),
+    zaplanowanePosilki:wiersze('jadlospis','SELECT konto FROM jadlospis WHERE org=?')}
 }
 
 const cytat=s=>"'"+String(s).replaceAll("'","''")+"'"
