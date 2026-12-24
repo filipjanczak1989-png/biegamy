@@ -229,7 +229,10 @@ test('mechanizm telefonu z podstawionym odbiorcą: sam rodzaj zdarzenia, wycisze
   const [adres,z]=wyslane[0]
   assert.equal(adres,'https://fcm.googleapis.com/1')
   assert.deepEqual(tel.odczytaj(z.body),{rodzaj:'znajomi'},'bez nazw i bez treści')
-  assert.ok(!/ania|bm/.test(JSON.stringify(z.headers)),'pośrednik nie dostaje numeru osoby')
+  // Podpis jest losowy, więc porównujemy całą jawną treść nagłówków, a nie szukamy w nich skrótu.
+  const {authorization,...jawne}=z.headers,zeton=JSON.parse(Buffer.from(/t=[^.]+\.([^.]+)\./.exec(authorization)[1],'base64url'))
+  assert.deepEqual(jawne,{ttl:'86400',urgency:'normal',topic:'znajomi','content-encoding':'aes128gcm','content-type':'application/octet-stream'})
+  assert.deepEqual(zeton,{aud:'https://fcm.googleapis.com',exp:1e9+43200,sub:klucze.kontakt},'pośrednik nie dostaje numeru osoby')
   assert.equal(await m.wyslijTeraz('bm','ania','znajomi'),0,'seria wiadomości to jedno powiadomienie')
   teraz+=ODSTEP
   ciche.add('znajomi')
