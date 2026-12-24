@@ -27,6 +27,7 @@ async function pokazModul(nazwa,a,postep,dzien){
   otwarty=sterowanie
   const sygnal=sterowanie.signal
   root.replaceChildren()
+  root.dataset.ekran=nazwa
   root.classList.add('modul')
   const gora=el(root,'div','','wiersz')
   const wroc=()=>wykonaj(pokaz)
@@ -91,11 +92,58 @@ async function pokazModul(nazwa,a,postep,dzien){
   },{signal:sygnal})
   okno.src=strona
 }
+// Znaki Signature są dekoracyjne. Dostępna nazwa i akcja pozostają na przycisku.
+const znaki={
+  'Mój tydzień':'M3 19V9m6 10V4m6 15v-7m6 7V6',
+  Planowanie:'M4 5h16v16H4ZM8 3v4m8-4v4M8 14l3 3 5-6',
+  'Mój dzień':'M2 12h5l3-9 4 18 3-9h5',
+  Historia:'M3 11a9 9 0 1 1 2 7M3 5v6h6m3-4v6l4 2',
+  'Dziennik treningów':'M5 3h14v18H5ZM9 8h6m-6 4h6m-6 4h4',
+  'Generator planu':'M12 3v4m0 10v4M3 12h4m10 0h4M6 6l3 3m6 6 3 3m0-12-3 3m-6 6-3 3',
+  Jedzenie:'M4 3v6q3 6 6 0V3M7 3v18m12 0V3q-6 4-5 11h5',
+  Odznaki:'M8 11 3 2h6l3 5 3-5h6l-5 9M6 16a6 6 0 1 0 12 0 6 6 0 1 0-12 0',
+  'Miasto Dobra':'M2 21V9h6V3h8v9h6v9ZM8 9v12m8-9v9',
+  Społeczność:'M2 21a7 7 0 0 1 14 0M5 8a4 4 0 1 0 8 0 4 4 0 1 0-8 0M17 5a4 4 0 0 1 0 7m0 3q5 1 5 6',
+  Profil:'M4 21a8 7 0 0 1 16 0M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0',
+  Cele:'M21 12a9 9 0 1 1-9-9m4 9a4 4 0 1 1-4-4m0 4L22 2',
+  Wyzwania:'M3 21V3l17 5-17 6',
+  Pojedynki:'M3 4l17 16M4 20 21 3M3 9V3h6m6 0h6v6',
+  Starty:'M2 20 12 3l10 17ZM7 12l5 3 5-3',
+  'Moje wizyty':'M4 4h16v16H4ZM8 12l3 3 5-6',
+  Wiadomości:'M3 4h18v13H9l-6 4ZM7 9h10m-10 4h7',
+  Kalendarz:'M3 5h18v16H3ZM3 10h18M8 3v4m8-4v4M8 15h2'
+}
+function znak(b){
+  const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+  const path=document.createElementNS(svg.namespaceURI,'path')
+  path.setAttribute('d',znaki[b.textContent]??'M7 4l10 8-10 8Z')
+  svg.setAttribute('viewBox','0 0 24 24')
+  svg.setAttribute('aria-hidden','true')
+  svg.append(path)
+  b.prepend(svg)
+}
 async function sciezki(a,datowane){
   const stan=await api('seria')
-  const dzis=datowane?.[stan.dzien]?.map(w=>w.typ).join(' + ')
-  el(root,'p','Dziś · '+(dzis||a.plan[stan.dzien]||'Bez planu')+' · '+stan.data)
+  const zadane=datowane?.[stan.dzien]?.map(w=>w.typ).join(' + ')
+  const dzis=el(root,'p','Dziś · '+(zadane||a.plan[stan.dzien]||'Bez planu')+' · '+stan.data,'sig-dzis')
+  root.querySelector('.tydzien')?.children[stan.dzien]?.setAttribute('aria-current','date')
   const menu=el(root,'div','','wiersz')
+  if(!lokalny){
+    const tytul=root.querySelector('h1')
+    menu.classList.add('sig-menu')
+    menu.setAttribute('role','group')
+    menu.setAttribute('aria-label','Nawigacja zawodnika')
+    const rozwin=el(root,'button','Całe menu','sig-rozwin')
+    menu.id='sciezki'
+    rozwin.setAttribute('aria-controls',menu.id)
+    rozwin.setAttribute('aria-expanded','false')
+    rozwin.onclick=()=>{
+      const pelne=menu.classList.toggle('sig-pelne')
+      rozwin.setAttribute('aria-expanded',String(pelne))
+      rozwin.textContent=pelne?'Zwiń menu':'Całe menu'
+    }
+    tytul.after(dzis,rozwin,menu)
+  }
   if(!lokalny)for(const typ of ['Mój dzień','Historia','Jedzenie','Odznaki','Miasto Dobra','Społeczność']){
     przycisk(menu,typ,()=>sekcja(typ))
   }
@@ -134,6 +182,7 @@ async function sciezki(a,datowane){
     const akcja=n===16?'Podsumowanie':n?'Wznów':'Ćwicz'
     przycisk(menu,akcja+' · '+dzien+' · '+n+'/16',()=>pokazModul(t,a,stan,i),'glowny')
   }
+  if(!lokalny)for(const b of menu.children)znak(b)
   if(!lokalny)(await import('./laboratorium.mjs')).laboratorium(root,{el,przycisk},['Czesław Next','World'],t=>pokazModul(t,a,stan))
   if(lokalny){
     el(root,'p','Potwierdzenia zostają na tym urządzeniu. Zmiana tygodnia rozpoczyna nową serię.','sub')
@@ -160,6 +209,7 @@ function el(p,t,v='',c=''){
   const n=document.createElement(t)
   n.textContent=v
   if(c)n.className=c
+  if(t==='h1'&&Object.hasOwn(znaki,v))znak(n)
   p.append(n)
   return n
 }
@@ -204,6 +254,8 @@ function wyczysc(){
   nasluch=null
   zamknijModul()
   generacja++
+  delete root.dataset.rola
+  delete root.dataset.ekran
   root.replaceChildren()
   pasek.replaceChildren()
   document.documentElement.style.removeProperty('--marka')
@@ -624,6 +676,13 @@ async function studio(k){
     otwarty=new AbortController()
     await podcast({root,el,przycisk,lista,api,pokaz,sygnal:otwarty.signal})
   })
+  const skroty=el(root,'div','','sig-skroty')
+  const skrot=cel=>{
+    const link=el(skroty,'a',cel.textContent)
+    cel.id='studio-'+skroty.childElementCount
+    cel.tabIndex=-1
+    link.href='#'+cel.id
+  }
   const m=el(root,'div','','miary')
   if(s.obsluga)miara(m,'Karnety',s.klienci.length)
   if(s.obsluga)miara(m,'Obecności',s.zajecia.reduce((v,z)=>v+z.obecni.length,0))
@@ -637,7 +696,7 @@ async function studio(k){
       kto.onchange=()=>{wybrany=kto.value;wykonaj(pokaz)}
       karnet(s.klienci.find(x=>x.id===kto.value))
     }else el(root,'p','Brak klientów w tej lokalizacji. Grafik możesz przygotować wcześniej.')
-    el(root,'h2','Grafik zajęć')
+    skrot(el(root,'h2','Grafik zajęć'))
     el(root,'p',s.trwale?'Rezerwacje, wejścia i raporty wizyt zostają na tym serwerze.':'Rezerwacje i raporty próbne są dostępne do restartu serwera.')
     if(wl&&s.trwale)noweZajecia(s.miejsca)
     const wzory=s.zajecia.filter(x=>!x.data)
@@ -764,7 +823,7 @@ async function studio(k){
       else el(d,'span','Brak miejsc')
     }
   }else el(root,'p','Zarządzanie stanowiskami · rezerwacje i obsługę klientów prowadzi recepcja.')
-  el(root,'h2','Stanowiska')
+  skrot(el(root,'h2','Stanowiska'))
   for(const u of s.sprzet){
     const d=el(root,'div','','linia')
     el(d,'b',u.typ)
@@ -1032,6 +1091,7 @@ async function pokaz(){
   przycisk(pasek,'Zmień konto',wejscie)
   el(root,'small',k.nazwa+'   /   '+role[k.rola])
   const t=k.rola
+  root.dataset.rola=t
   el(root,'h1',t==='trener'?'Planowanie':t==='operator'?'Organizacje':t==='zawodnik'?'Mój tydzień':t==='klub'?'Wydarzenia':k.marka.powitanie)
   if(beta&&['trener','zawodnik'].includes(t))el(root,'a','Co działa w Becie, a czego jeszcze nie ma','centrum-link').href='/ograniczenia'
   if(t==='trener'){

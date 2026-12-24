@@ -73,7 +73,7 @@ with Popen(['node', '--no-warnings', 'strona-https.mjs'], cwd=Path(__file__).par
             expect(p.locator('#kto')).to_contain_text('Zawodnik ·')
             p.get_by_role('button', name='Otwórz One').click()
             one(p)
-            for nazwa, dowod in [('Kalendarz', re.compile(r'Pn.*Śr.*Nd', re.S)), ('World', 'żeby ruszyć'), ('Czesław Next', 'BiegaMy')]:
+            for nazwa, dowod in [('Kalendarz', re.compile(r'Pn.*Śr.*Nd', re.S)), ('World', 'Trzymaj W lub ↑, puść, by zwolnić.'), ('Czesław Next', 'BiegaMy')]:
                 p.get_by_role('button', name=nazwa, exact=True).click()
                 expect(p.frame_locator('main iframe').locator('body')).to_contain_text(dowod, timeout=20000)
                 if nazwa == 'Kalendarz':

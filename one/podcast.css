@@ -16,3 +16,16 @@ b{color:#ff8855;font-size:2.3vw;letter-spacing:.08em}
 .pokaz #postac{grid-column:1/-1}
 .pokaz #postac>svg{width:min(96vw,74.4167vh);height:94vh}
 .pokaz body>div,.pokaz>div{display:none}
+
+/* Barwy SVG Next • popiersie Czesława */
+.cz-postac[data-wariant] .cz-glowa ellipse.cz-skora{fill:url(#twarz)}
+.cz-postac[data-wariant] .cz-czapka{fill:url(#czapka)}
+.cz-postac[data-wariant] .cz-gwizdek{fill:url(#metal)}
+.cz-postac[data-wariant] .cz-dres{fill:url(#kurtka)}
+.cz-postac[data-wariant] .cz-dres-cien{fill:#152d53}
+.cz-postac[data-wariant] .cz-powieka{fill:#efb18a}
+.cz-postac[data-wariant] .cz-glowa{transform-box:fill-box;transform-origin:50% 85%}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes potakuj{0%,100%{rotate:-2deg}50%{rotate:3deg;translate:0 6px}}
+ [data-stan=liczy] .cz-glowa,[data-stan=brawo] .cz-glowa,[data-stan=witaj] .cz-glowa{animation:potakuj .65s ease-in-out 2}
+}

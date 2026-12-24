@@ -19,6 +19,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   const pasek=el(root,'div','','wiersz')
   przycisk(pasek,cel?'Wróć do planowania':'Wróć do tygodnia',pokaz)
   if(typ!=='Odznaki')przycisk(pasek,'Odśwież widok',dalej)
+  root.dataset.ekran=typ
   el(root,'h1',typ)
   const rozszerzony=document.documentElement.hasAttribute('data-heritage'),beta=document.documentElement.hasAttribute('data-beta')
   if(rozszerzony&&!cel&&['Moderacja','Profil','Cele','Wyzwania','Pojedynki','Starty','Miasto Dobra','Społeczność','Odznaki'].includes(typ)){
@@ -1063,8 +1064,22 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     const {plan,indeks,serie,cel,metry}=d.tydzien
     const otworz=temat=>widok(temat,null,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal})
     const widokDnia=el(root,'section','','przeglad')
-    const lewa=el(widokDnia,'div')
+    const kolumna=el(widokDnia,'div')
+    const lewa=el(kolumna,'div','','sig-start')
     const prawa=el(widokDnia,'div')
+    // Linie bieżni rysujemy raz, bez animacji i bez pobierania obrazu.
+    const tor=document.createElementNS('http://www.w3.org/2000/svg','svg')
+    tor.setAttribute('viewBox','0 0 360 200')
+    tor.setAttribute('aria-hidden','true')
+    tor.setAttribute('class','sig-tor')
+    for(let i=0;i<9;i++){
+      const linia=document.createElementNS(tor.namespaceURI,'path')
+      linia.setAttribute('d','M'+(365-i*19)+' -12 Q'+(335-i*18)+' 100 '+(205-i*14)+' 122 T'+(-50-i*15)+' 260')
+      linia.setAttribute('stroke',i===4?'#ff7335':'#e37e46')
+      linia.setAttribute('stroke-width',i===4?'7':'1')
+      tor.append(linia)
+    }
+    lewa.append(tor)
     const {biegowy}=d.tydzien
     const wolny=i=>biegowy[i].some(w=>w.typ==='Dzień wolny')
     const opisBiegu=w=>[w.typ,w.typ==='Dzień wolny'?null:w.minuty?w.minuty+' min':celBiegu(w.metry,czasPlanu(w)).replace(' km','\u00a0km'),w.opis].filter(Boolean).join(' · ')
@@ -1082,21 +1097,35 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     }
     const akcje=el(lewa,'div','','wiersz akcje-dnia')
     const rozpiska=plan.map((typ,i)=>!biegowy[i].length||typ==='Mobilność'&&!wolny(i)?typ:biegowy[i].map(opisBiegu).join(' + '))
-    listaTygodnia(lewa,el,dni,rozpiska,indeks,serie)
+    listaTygodnia(kolumna,el,dni,rozpiska,indeks,serie)
     for(const [i,t] of plan.entries())if(t==='Mobilność'&&!wolny(i)&&biegowy[i].length){
-      lewa.querySelectorAll('.dni-planu li span')[i].textContent=[...biegowy[i].some(w=>w.typ===t)?[]:[t],...biegowy[i].map(opisBiegu)].join(' + ')
+      kolumna.querySelectorAll('.dni-planu li span')[i].textContent=[...biegowy[i].some(w=>w.typ===t)?[]:[t],...biegowy[i].map(opisBiegu)].join(' + ')
     }
     if(d.plan==='Mobilność'&&!wolny(indeks)){
       const przyc=serie[indeks]===16?'Zobacz podsumowanie':serie[indeks]?'Wznów z Czesławem':'Ćwicz z Czesławem'
       przycisk(akcje,przyc,()=>uruchom('Mobilność',d),'glowny')
     }
     przycisk(akcje,'Kalendarz',()=>uruchom('Kalendarz',d))
-    el(lewa,'p','Mobilność w tygodniu · '+d.wykonane+' z '+d.zaplanowane+' ukończonych zajęć.')
+    el(kolumna,'p','Mobilność w tygodniu · '+d.wykonane+' z '+d.zaplanowane+' ukończonych zajęć.')
     const wynik=celTygodnia({cel,metry})
     el(prawa,'h2','Cel tygodnia')
     if(wynik){
       const km=m=>(m/1000).toLocaleString('pl-PL')
       el(prawa,'b',km(wynik.suma)+' z '+km(cel)+' km · '+wynik.procent+'%')
+      const obrecz=document.createElementNS(tor.namespaceURI,'svg')
+      obrecz.setAttribute('viewBox','0 0 64 64')
+      obrecz.setAttribute('aria-hidden','true')
+      obrecz.setAttribute('class','sig-obrecze')
+      for(const procent of [100,Math.min(100,100*wynik.suma/cel)]){
+        const c=document.createElementNS(tor.namespaceURI,'circle')
+        c.setAttribute('cx','32')
+        c.setAttribute('cy','32')
+        c.setAttribute('r','26')
+        c.setAttribute('pathLength','100')
+        c.setAttribute('stroke-dasharray',procent+' 100')
+        obrecz.append(c)
+      }
+      prawa.prepend(obrecz)
       const postep=el(prawa,'progress')
       postep.setAttribute('aria-label','Realizacja celu tygodniowego')
       postep.max=cel
@@ -1108,22 +1137,22 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     el(prawa,'h2','Wyzwanie dnia')
     el(prawa,'p',d.wyzwanie.opis+' · Podgląd bez naliczania.')
     przycisk(prawa,'Miasto Dobra',()=>otworz('Miasto Dobra'))
-    const r=el(lewa,'div','','wiersz')
+    const r=el(kolumna,'div','','wiersz')
     for(const temat of [...(rozszerzony?['Dziennik treningów']:[]),'Historia','Odznaki','Społeczność'])przycisk(r,temat,()=>otworz(temat))
-    laboratorium(lewa,{el,przycisk},['Czesław Next'],t=>uruchom(t,d))
+    laboratorium(kolumna,{el,przycisk},['Czesław Next'],t=>uruchom(t,d))
     if(d.tydzien.zgoda){
       let info
       try{info=await api('powiadomienia')}
       catch(e){
         if(['401','403'].includes(e.message))throw e
-        el(lewa,'p','Brak połączenia ze skrzynką. Odśwież widok.')
+        el(kolumna,'p','Brak połączenia ze skrzynką. Odśwież widok.')
       }
       if(info?.dostepne){
         przycisk(r,'Wiadomości',()=>otworz('Wiadomości'))
-        if(info.odpowiedzi)el(lewa,'p','Nowe odpowiedzi trenera · '+info.odpowiedzi)
+        if(info.odpowiedzi)el(kolumna,'p','Nowe odpowiedzi trenera · '+info.odpowiedzi)
         if(info.podTreningami)przycisk(akcje,'Odpowiedź trenera pod treningiem · '+info.podTreningami,()=>otworz('Dziennik treningów'),'glowny')
         if(info.biegi)przycisk(akcje,'Zmiany w planie · '+info.biegi.nieprzeczytane,()=>otworz('Historia'),'glowny')
-        if(info.nowe)el(lewa,'p','Nieprzeczytane wśród ostatnich 30 wiadomości · '+info.nowe)
+        if(info.nowe)el(kolumna,'p','Nieprzeczytane wśród ostatnich 30 wiadomości · '+info.nowe)
       }
     }
     return
