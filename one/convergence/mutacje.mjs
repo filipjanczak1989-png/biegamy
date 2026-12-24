@@ -36,7 +36,7 @@ const lista=[
   ['../platforma.mjs',"(!zewnetrzna||tenSamOkres(w.okresPlanu,a,'plan'))","true",L],
   // Listy trenera według odbioru C1 i C2.
   ['tozsamosc.mjs',"if(q?.cel!=null)wymagaj(typeof q.cel==='string'&&ZAKRESY_TRENERSKIE.some(z=>ma(u,q.cel,z)),403,'brak zgody')","",L],
-  ['tozsamosc.mjs',"      const {okresy,okresZgody,...reszta}=a\n","      const reszta=a\n",L],
+  ['tozsamosc.mjs',"      const {okresy,poczatki,okresZgody,...reszta}=a\n","      const reszta=a\n",L],
   ['tozsamosc.mjs',"      if(!w.zakresy.tetno)w.tetno=null\n","",R],
   // Próba kontraktu w adapterze Heritage: korekta czasu i daty.
   ['../heritage/one.mjs',"wymagaj(dostawca==='fit'&&wlasny&&","wymagaj(wlasny&&",K],

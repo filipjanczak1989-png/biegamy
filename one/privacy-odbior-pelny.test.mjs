@@ -223,3 +223,19 @@ test('pełny odbiór 4 · kopia danych, usunięcie konta i kopie zapasowe: kompl
   }
   assert.ok(wszystko(plikiW(nowy).genesis.replace(/\/[^/]+$/,'')).length>0)
 })
+
+test('pełny odbiór 5 · rejestr izolacji mówi prawdę o poleceniach studia, wiadomości i Heritage',async t=>{
+  const rejestr=JSON.parse(readFileSync(new URL('convergence/izolacja-rejestr.json',import.meta.url),'utf8'))
+  const x=await daneIgora(await swiat(t)),{s}=x,widziane=new Set()
+  const WSZYSTKO=/IGOR-TAJNY|IGOR-WIADOMOSC|IGOR-WPIS|PIOTR-ODPOWIEDZ|WARSZTAT-PIOTRA/
+  // Sesje, które mają prawo do tych danych: Igor, jego trener, obsługa i właścicielka jego studia. Polecenia zmieniające grafik pominięte.
+  const zmieniaja=['rezerwuj','zwolnij','obecnosc','rozpocznij','zakoncz','przyznajWejscia','usunZajecia','odwolajTermin','noweZajecia','cyklGrafiku','rozlicz','branding','paruj','uniewaznij','przywrocDemo','wypiszMnie','nieCzekaj','usunSzkic','usun','usunFoto','usunWpis']
+  for(const id of ['piotr','rita','wiola','igor']){
+    const w=await przeglad(s,await x.wejdz(id),id,{wzor:WSZYSTKO,cel:'igor',dzis:dzien(),dodatkowe:dodatkowe(x),pomin:zmieniaja})
+    for(const p of w.przecieki){const m=/ · (heritage|genesis) \{"typ":"([a-zA-Z]+)"| · ([a-zA-Z]+) \{/.exec(p);if(m)widziane.add(m[1]?m[1]+':'+m[2]:'one:'+m[3])}
+  }
+  if(process.env.PS_REJESTR)console.log('REJESTR-PELNY '+JSON.stringify([...widziane].sort()))
+  const opisane=Object.entries(rejestr.zeZnacznikiem).filter(([,gdzie])=>gdzie.includes('pelny')).map(([n])=>n).sort()
+  assert.deepEqual(opisane.filter(n=>!widziane.has(n)),[],'rejestr obiecuje znacznik, którego uprawniona sesja nie dostaje')
+  assert.deepEqual([...widziane].filter(n=>!opisane.includes(n)).sort(),[],'polecenie oddaje znacznik, a rejestr o tym nie wie: dopisz je do zeZnacznikiem')
+})

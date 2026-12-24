@@ -6,13 +6,13 @@ const POWODY={duplikat:'Powtórzenie innego wpisu, dlatego nie liczy się drugi 
   pytanie:'Czeka na Twoją odpowiedź, czy to nie powtórzenie biegu, który masz już w One.',przyszlosc:'Data z przyszłości, dlatego nie ma go w dzienniku One.','ze-stravy':'Ze Stravy, dlatego jest tylko tutaj.'}
 const POWODY_PLANU={'bez-miary':'Bez dystansu i czasu, dlatego nie ma go w kalendarzu One.','nieznana-nazwa':'Rodzaju, którego One nie zna, nie ma w kalendarzu One.','zajety-dzien':'Tego dnia w kalendarzu One stoi już co innego.'}
 const AUTORZY={trener:'Plan od trenera','własny':'Twój plan',generator:'Plan z generatora'},DNI=['','Poniedziałek','Wtorek','Środa','Czwartek','Piątek','Sobota','Niedziela']
-const dzienPlanu=d=>[d.data??DNI[d.dzien],d.tytul,d.typ,km(d.metry),d.minuty&&d.minuty+' min',d.tempo&&d.tempo+' /km',d.opis].filter(Boolean).join(' · ')
+const dzienPlanu=d=>[d.data??DNI[d.dzien],d.tytul,d.typ,km(d.metry),d.minuty&&d.minuty+' min',d.tempo&&d.tempo+' min/km',d.opis].filter(Boolean).join(' · ')
 const kto=od=>od==='ja'?'Ty':od==='trener'?'Trener':od
 const rozmowa=w=>[[w.kiedy,kto(w.od)+(w.z&&w.od==='ja'?' do '+w.z:'')],[w.tresc]]
 // Każdy rodzaj to pierwsza linia i kolejne pod nią. Puste pola znikają. Notatki przy treningu ma tylko historia wczytana, zanim One pytał o zgodę.
 const zdania={
   trening:w=>[[w.dzien,w.typ,km(w.metry),zegar(w.czas)||w.zapisanyCzas,w.urzadzenie],[w.komentarz&&'Twój komentarz: '+w.komentarz,w.trener&&'Trener: '+w.trener,w.brawa&&'Brawa: '+w.brawa,POWODY[w.powod]]],
-  plan:w=>[[w.dzien,w.typ,km(w.metry),w.minuty&&w.minuty+' min',w.tempo&&w.tempo+' /km',w.tetno&&'tętno '+w.tetno],[w.opis,w.rozpiska,w.notatki,AUTORZY[w.autor],POWODY_PLANU[w.powod]]],
+  plan:w=>[[w.dzien,w.typ,km(w.metry),w.minuty&&w.minuty+' min',w.tempo&&w.tempo+' min/km',w.tetno&&'tętno '+w.tetno],[w.opis,w.rozpiska,w.notatki,AUTORZY[w.autor],POWODY_PLANU[w.powod]]],
   wynik:w=>[[w.dzien,w.nazwa,km(w.metry),zegar(w.oficjalny??w.czas)],[w.miejsce,w.oficjalny&&'Czas potwierdzony przez organizatora']],
   start:w=>[[w.dzien,w.nazwa,km(w.przebiegnieto??w.metry),zegar(w.czas)],[w.numer&&'Numer startowy '+w.numer]],
   zapis:w=>[[w.dzien,w.nazwa,km(w.metry)],[]],

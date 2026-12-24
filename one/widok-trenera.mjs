@@ -9,13 +9,70 @@ const poniedzialekPo=d=>{const n=(new Date(d+'T00:00:00Z').getUTCDay()+6)%7;retu
 const poleW=(r,el)=>(nazwa,typ,o={})=>Object.assign(el(el(r,'label',nazwa),'input'),{type:typ,required:true,...o})
 
 const SYGNALY={...SYGNALY_FORMY,
+  'zgłoszony ból':x=>['Zgłoszenie bólu lub dyskomfortu',x.nowe?'nowe · '+x.nowe:'',x.trwa?'trwa od '+dzienPl(x.od):''].filter(Boolean).join(' · '),
   'czeka na odpowiedź':x=>'Czeka na odpowiedź · '+x.ile+' · najstarszy trening '+dzienPl(x.od),
   'brak planu na 7 dni':x=>'Brak planu na 7 dni'+(x.do?' · ostatni trening w planie '+dzienPl(x.do):''),
   'niewykonane treningi':x=>'Niewykonane w ostatnich 14 dniach · '+x.ile+' · od '+dzienPl(x.od),
   'brak danych o wykonaniu':x=>'Bez danych o wykonaniu w ostatnich 14 dniach · '+x.ile+' · od '+dzienPl(x.od),
   'brak wpisów w dzienniku':x=>x.od?'Ostatni wpis w dzienniku · '+dzienPl(x.od):'W dzienniku nie ma jeszcze wpisów',
   'biegi bez rodzaju':x=>'Biegi bez rodzaju w ostatnich 14 dniach · '+x.ile,
-  'brak zgody':x=>'Bez zgody · '+x.zakresy.map(n=>n==='plan'?'plan':'treningi').join(', ')+'. Tych danych nie pokazujemy'}
+  'brak zgody':x=>x.zakresy.map(n=>'Brak zgody na '+(n==='plan'?'plan':'treningi')).join(' · ')+'. Tych danych nie pokazujemy'}
+
+const pierwsze=(b,l,tresc,{el},limit=8)=>{
+  for(const x of l.slice(0,limit))el(b,'p',tresc(x))
+  if(l.length<=limit)return
+  const d=el(b,'details')
+  el(d,'summary','Pokaż pozostałe · '+(l.length-limit))
+  for(const x of l.slice(limit))el(d,'p',tresc(x))
+}
+const zadanie=x=>opis({typ:x.typ,...x.cel})+(x.wlasny?' · własny trening':'')
+// Dzień w jednym zdaniu: ile osób trenuje, ile z wczoraj zrobiono, kto startuje. „Bez danych” to nie to samo, co „nie zrobiono”.
+export const skrotBriefu=b=>{
+  const w=stan=>b.planWczoraj.filter(x=>x.stan===stan).length,dnia=new Set(b.planDzis.map(x=>x.id)).size
+  return [b.planDzis.length?'Dziś trenuje '+ile(dnia,'osoba','osoby','osób'):'Dziś nikt nie ma treningu w planie',
+    b.planWczoraj.length?'wczoraj wykonane '+w('wykonany')+' z '+b.planWczoraj.length+(w('brak danych')?', bez danych '+w('brak danych'):''):'wczoraj bez treningów w planie',
+    b.uwaga.length?'wymaga uwagi '+ile(b.uwaga.length,'osoba','osoby','osób'):'',b.starty.length?'starty w 14 dni '+b.starty.length:''].filter(Boolean).join(' · ')+'.'
+}
+export async function widokPrzegladu({root,el,przycisk,api},otworz,{wiadomosci=false}={}){
+  const b=await api('porannyBrief',{}),{nowe}=wiadomosci?await api('rozmowy',{}):{nowe:0}
+  el(root,'p',dzienPl(b.dzis)+'. Z planu i dziennika osób, które dały Ci dostęp. Bez odczuć, tętna i innych danych o zdrowiu: te sprawdzisz przy konkretnej osobie.')
+  el(root,'p',skrotBriefu(b),'uwaga')
+  const czesc=(nazwa,l,pusto,tresc)=>{
+    const s=el(root,'section','','zapis')
+    s.dataset.przeglad=nazwa
+    el(s,'h2',nazwa+(l.length?' · '+l.length:''))
+    if(!l.length)el(s,'p',pusto)
+    else if(tresc)pierwsze(s,l,tresc,{el})
+    return s
+  }
+  const u=czesc('Wymagają uwagi',b.uwaga,'Nikt nie czeka na odpowiedź ani na plan.')
+  for(const a of b.uwaga.slice(0,12)){
+    const w=el(u,'div','','linia')
+    el(w,'b',a.nazwa)
+    el(w,'span',a.sygnaly.map(x=>SYGNALY[x.rodzaj](x)).join(' · '))
+    const [cel,co]=a.sygnaly[0].rodzaj==='czeka na odpowiedź'?['Dziennik treningów','Dziennik']:['Plan i wykonanie','Plan']
+    if(a.plan||cel==='Dziennik treningów')przycisk(w,co,()=>otworz(cel,a.id)).setAttribute('aria-label',co+' · '+a.nazwa)
+  }
+  if(b.uwaga.length>12)el(u,'p','Pozostałe osoby zobaczysz w Zespole · '+(b.uwaga.length-12))
+  if(nowe)przycisk(el(u,'div','','wiersz'),'Nowe wiadomości · '+nowe,()=>otworz('Rozmowy',null),'glowny')
+  czesc('Dziś w planie',b.planDzis,'Na dziś nie ma żadnego treningu.',x=>x.nazwa+' · '+zadanie(x)+(x.stan==='wykonany'?' · już wykonany':''))
+  const w=czesc('Wczoraj',b.planWczoraj,'Na wczoraj nie było treningów w planie.')
+  for(const [stan,nazwa] of [['wykonany','Wykonane'],['niewykonany','Niewykonane'],['brak danych','Bez danych o wykonaniu']]){
+    const l=b.planWczoraj.filter(x=>x.stan===stan)
+    if(!l.length)continue
+    el(w,'h3',nazwa+' · '+l.length)
+    pierwsze(w,l,x=>x.nazwa+' · '+zadanie(x)+(x.wykonano?' · zrobione '+[x.wykonano.metry?km(x.wykonano.metry):'',czas(x.wykonano.sekundy)].filter(Boolean).join(' · '):''),{el})
+  }
+  if(b.pozaPlanem.length)el(w,'p','Poza planem trenowali · '+b.pozaPlanem.map(x=>x.nazwa).join(', '))
+  czesc('Starty w najbliższych 14 dniach',b.starty,'Nikt nie zapisał startu w tym czasie.',x=>dzienPl(x.dzien)+' · '+x.nazwa+' · '+x.start+' · '+km(x.metry))
+  if(b.bezPlanu.length||b.bezTreningow.length||b.bezZgody){
+    const s=czesc('Bez pełnego dostępu',[],'O tych osobach przegląd mówi mniej albo nic. To nie znaczy, że nie trenują.')
+    if(b.bezPlanu.length)el(s,'p','Brak zgody na plan · '+b.bezPlanu.map(x=>x.nazwa).join(', '))
+    if(b.bezTreningow.length)el(s,'p','Brak zgody na treningi · '+b.bezTreningow.map(x=>x.nazwa).join(', '))
+    if(b.bezZgody)el(s,'p','Przypisani do Ciebie, ale bez żadnej zgody · '+b.bezZgody)
+  }
+  przycisk(el(root,'div','','wiersz'),'Zespół',()=>otworz('Zespół',null))
+}
 
 export async function widokZespolu({root,el,przycisk,lista,api},otworz){
   el(root,'p','Najpierw osoby, które czekają na Ciebie. Podsumowanie obejmuje cały zespół, nie tylko tę stronę.')
@@ -33,6 +90,7 @@ export async function widokZespolu({root,el,przycisk,lista,api},otworz){
     el(belka,'b',dzienPl(p.od)+' – '+dzienPl(p.do))
     el(skrot,'b','Osoby · '+p.liczba)
     for(const [n,l] of Object.entries(p.razem))el(skrot,'p',n[0].toUpperCase()+n.slice(1)+' · '+ile(l,'osoba','osoby','osób'))
+    if(p.bezZgody)el(skrot,'p','Przypisani do Ciebie, ale bez żadnej zgody · '+p.bezZgody+'. Nie pokazujemy ich nazwisk ani danych.')
     if(p.liczba&&!Object.keys(p.razem).length)el(skrot,'p','Nikt nie czeka, plany i dzienniki są uzupełnione.')
     for(const a of p.osoby){
       const b=el(spis,'section','','zapis')
@@ -46,9 +104,11 @@ export async function widokZespolu({root,el,przycisk,lista,api},otworz){
       }
       const r=el(b,'div','','wiersz')
       if(a.zakresy.treningi)przycisk(r,'Dziennik',()=>otworz('Dziennik treningów',a.id)).setAttribute('aria-label','Dziennik · '+a.nazwa)
+      if(a.sygnaly.some(x=>x.rodzaj==='zgłoszony ból'))przycisk(r,'Zgłoszenia bólu',()=>otworz('Ból i dyskomfort',a.id)).setAttribute('aria-label','Zgłoszenia bólu · '+a.nazwa)
       if(a.zakresy.plan&&a.zakresy.treningi){
         przycisk(r,'Plan',()=>otworz('Plan i wykonanie',a.id)).setAttribute('aria-label','Plan · '+a.nazwa)
         przycisk(r,'Forma i analiza',()=>otworz('Forma i analiza',a.id)).setAttribute('aria-label','Forma i analiza · '+a.nazwa)
+        przycisk(r,'Profil sportowy',()=>otworz('Profil sportowy',a.id)).setAttribute('aria-label','Profil sportowy · '+a.nazwa)
         przycisk(r,'Notatki i bloki',()=>otworz('Notatki i bloki',a.id)).setAttribute('aria-label','Notatki i bloki · '+a.nazwa)
       }
     }
@@ -68,7 +128,7 @@ export async function widokWarsztatu({root,el,przycisk,lista,api}){
   const miejsce=el(root,'div')
   let typy=[],zespol={wszyscy:[],grupy:[]}
   async function spis(){
-    const w=await api('warsztat',{}),{wdrozenia}=await api('wdrozenia',{}),z=await api('panelTrenera',{})
+    const w=await api('warsztat',{}),{wdrozenia}=await api('wdrozenia',{}),z=await api('panelTrenera',{lista:true})
     if(!miejsce.isConnected)return
     typy=w.typy
     zespol=z

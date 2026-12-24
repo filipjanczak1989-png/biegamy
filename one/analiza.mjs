@@ -53,7 +53,7 @@ export function analiza(db,{plan,rozmowy,starty=()=>[]}){
     })
   }
   const formaOsoby=(z,dzien)=>forma(z.wpisy,z.wynik.jednostki,dzien)
-  const sygnalyOsoby=(z,f=formaOsoby(z,dzis()))=>sygnaly({wpisy:z.wpisy.filter(w=>w.dzien<=dzis()),oceny:rozmowy.oceny(z),forma:f,dzis:dzis()})
+  const sygnalyOsoby=(z,f=formaOsoby(z,dzis()),t=dzis())=>sygnaly({wpisy:z.wpisy.filter(w=>w.dzien<=t),oceny:rozmowy.oceny(z),forma:f,dzis:t})
   const prognozyZ=r=>prognozy(r.flatMap(x=>x.wyniki.map(w=>({...w,dystans:x.dystans}))),dzis())
   function analizaOsoby(p,s,q){
     const {cel,...reszta}=q??{}

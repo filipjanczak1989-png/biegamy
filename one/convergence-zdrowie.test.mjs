@@ -63,7 +63,7 @@ test('bez zgody One nie przyjmuje danych o zdrowiu, a reszta działa: plik zapis
   const x=await osoby(t),{s}=x,ania=await x.wejdz('ania')
   assert.deepEqual(await x.stany('ania'),{tetno:'brak',odczucia:'brak',zywienie:'brak'},'nikt niczego nie zaznaczył za osobę')
   assert.equal(await x.st('zapiszRegeneracje',{dzien:'2026-12-23',wersja:0,sen:450,hrv:null,tetno:48},ania),428,'sen, HRV i tętno spoczynkowe nie mają jeszcze swojej zgody')
-  assert.deepEqual([(await s.ok('kontekst',{},ania)).zdrowie,(await s.ok('kontekst',{},await x.wejdz('piotr','trener'))).zdrowie],[{tetno:false,odczucia:false,zywienie:false,regeneracja:false},undefined])
+  assert.deepEqual([(await s.ok('kontekst',{},ania)).zdrowie,(await s.ok('kontekst',{},await x.wejdz('piotr','trener'))).zdrowie],[{tetno:false,odczucia:false,zywienie:false,regeneracja:false,bol:false},undefined])
   const w=await x.bieg('ania',ania,START)
   assert.deepEqual(wBazie(s.pliki.klub,'ania'),[Array(13).fill(null)],'tętno nie trafia do bazy')
   const moje=await s.ok('pomiary',{plan:1},ania)
@@ -296,11 +296,11 @@ test('dane sprzed pierwszego pytania: osoba się o nich dowiaduje, nikt poza ni�
   assert.deepEqual((await s.toz(x.zeton.ela,{typ:'zdrowie'})).kategorie.map(k=>k.saDane),[false,false,false])
   const po=await x.trener('pomiary',{cel:'ania',plan:1})
   assert.deepEqual([po.nr,tetna(po),po.ocena],[13,[],{feel:null,comment:''}])
-  assert.deepEqual([(await s.ok('dzien',{},await x.wejdz('ania'))).kcal,ZDROWIE.map(k=>sladyZdrowia(s.pliki,'ania',k).length>0)],[1234,[true,true,true,false]],'nic nie zniknęło bez decyzji osoby')
+  assert.deepEqual([(await s.ok('dzien',{},await x.wejdz('ania'))).kcal,ZDROWIE.map(k=>sladyZdrowia(s.pliki,'ania',k).length>0)],[1234,[true,true,true,false,false]],'nic nie zniknęło bez decyzji osoby')
   await x.cofnij('ania','tetno')
   await x.udziel('ania','zywienie')
   await x.cofnij('ania','odczucia')
-  assert.deepEqual(ZDROWIE.map(k=>sladyZdrowia(s.pliki,'ania',k).length),[0,0,1,0])
+  assert.deepEqual(ZDROWIE.map(k=>sladyZdrowia(s.pliki,'ania',k).length),[0,0,1,0,0])
   assert.deepEqual(await x.stany('ania'),{tetno:'cofnieta',odczucia:'cofnieta',zywienie:'udzielona'})
   assert.equal((await s.wejscie({typ:'cofnijZdrowie',zeton:x.zeton.ania,kategoria:'tetno'})).s,409)
 })
@@ -358,7 +358,7 @@ test('tekst zgód: trzy rozdziały o stałych nazwach, zdanie zgody w pierwszej 
 })
 
 // Nowe polecenie One nie może wejść bez odpowiedzi na pytanie, czy przekazuje dane o zdrowiu. Ta lista to ta odpowiedź.
-const NIE_NIESIE=`planPosilkow listaZakupow usunZJadlospisu kalendarzZawodow zapiszZawody zapiszSie zapiszWynik przyjmijTermin statystykiStartow porownajStarty rozmowy rozmowa napisz odczytRozmowy wycofajWiadomosc zglosWiadomosc zgloszoneWiadomosci zdjecieZgloszone rozstrzygnijZgloszenie wyslijZdjecie zdjecieRozmowy usunZdjecieRozmowy ustawieniaPowiadomien telefon dodajTelefon usunTelefon mojePlany kopiujTydzien cofnijPlan mojeStarty zapiszStart usunStart zywienie usunPosilek analiza raportOkresu zapiszRekord regeneracja usunRegeneracje warsztat nowySzkic nazwijSzkic usunSzkic jednostkaSzkicu tydzienSzkicu wstawSzablon generujSzkic szkicZPlanu podgladWdrozenia wdrozPlan wdrozenia cofnijWdrozenie panelTrenera ustawGrupe notatkiTrenera zapiszNotatke usunNotatke blokiPlanu zapiszBlok usunBlok tydzienPlanu wlasnyTrening decyzjaWlasna przesunTrening wykonanieTreningu raportTreningow zapiszAktywnosc przyjmijZZegarka wycofajAktywnosc rodzajBiegu prawoImportu treningi odpowiedzTreningu odczytTreningu kontekst obserwuj wejscie wyjdz zmien demo czyKod wyzwania genesis zdarzenia zegarek dawne wygaszanie heritage glos historiaBiegow odczytBiegow decyzjaBiegu grupaBiegow kopiujBiegi
+const NIE_NIESIE=`planPosilkow listaZakupow usunZJadlospisu kalendarzZawodow zapiszZawody zapiszSie zapiszWynik przyjmijTermin statystykiStartow porownajStarty rozmowy rozmowa napisz odczytRozmowy wycofajWiadomosc zglosWiadomosc zgloszoneWiadomosci zdjecieZgloszone rozstrzygnijZgloszenie wyslijZdjecie zdjecieRozmowy usunZdjecieRozmowy ustawieniaPowiadomien telefon dodajTelefon usunTelefon mojePlany kopiujTydzien cofnijPlan mojeStarty zapiszStart usunStart zywienie usunPosilek analiza raportOkresu zapiszRekord regeneracja usunRegeneracje warsztat nowySzkic nazwijSzkic usunSzkic jednostkaSzkicu tydzienSzkicu wstawSzablon generujSzkic szkicZPlanu podgladWdrozenia wdrozPlan wdrozenia cofnijWdrozenie panelTrenera porannyBrief bol usunBol odczytBolu noweBole profilSportowy zapiszProfilSportowy porownanie ustawPorownania porownajOsoby ustawGrupe notatkiTrenera zapiszNotatke usunNotatke blokiPlanu zapiszBlok usunBlok tydzienPlanu wlasnyTrening decyzjaWlasna przesunTrening wykonanieTreningu raportTreningow zapiszAktywnosc przyjmijZZegarka wycofajAktywnosc rodzajBiegu prawoImportu treningi odpowiedzTreningu odczytTreningu kontekst obserwuj wejscie wyjdz zmien demo czyKod wyzwania genesis zdarzenia zegarek dawne wygaszanie heritage glos historiaBiegow odczytBiegow decyzjaBiegu grupaBiegow kopiujBiegi
   cofnijKopie zapiszGpx zapiszReczny podgladFit rozstrzygnijFit rejestrFit importFit sygnaly otworzUwage pomiar pomiary uwagaBiegu zlecBieg historiaSerii sezon komentuj zapisSerii ocenSerie koryguj medale symuluj odcinek
   treningWizyty dzien etykietaPorcji tydzienPosilkow posilkiDnia probaAkcji zamknijProbe skrzynka wiadomosc powiadomienia przeczytano publikacja wycofaj tablica wpisyGrupy reakcja wsparcie konta podgladKorekty
   celTygodnia importuj rozstrzygnij czekaj nieCzekaj zapiszMnie wypiszMnie mojeWizyty historiaGry wynikGry seria krok wlasne zgoda gra porownaj`.trim().split(/\s+/)

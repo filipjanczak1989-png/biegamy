@@ -1,0 +1,418 @@
+{
+ "opis": "Rejestr izolacji poleceń serwera One. zeZnacznikiem: polecenie oddaje uprawnionej sesji dane podłożone w próbach odbioru (beta: privacy-odbior.test.mjs odbiór 12, pelny: privacy-odbior-pelny.test.mjs pełny odbiór 5, bol: privacy-odbior.test.mjs odbiór 14b), więc przegląd przez niepowołane sesje dowodzi jego izolacji. bezZnacznika: polecenie jest w przeglądzie, ale próby nie mają dla niego podłożonych danych. „zmienia” oznacza polecenie zapisujące, „bez-znacznika” odczyt albo nazwę, dla której izolacja nie jest dowiedziona znacznikiem. Nowe polecenie musi tu trafić, inaczej izolacja-polecen.test.mjs pada.",
+ "zeZnacznikiem": {
+  "genesis:czlonkowie": [
+   "pelny"
+  ],
+  "genesis:ja": [
+   "pelny"
+  ],
+  "genesis:podopieczni": [
+   "pelny"
+  ],
+  "heritage:sport": [
+   "beta"
+  ],
+  "heritage:stan": [
+   "pelny"
+  ],
+  "heritage:strona": [
+   "pelny"
+  ],
+  "one:analiza": [
+   "beta",
+   "pelny"
+  ],
+  "one:blokiPlanu": [
+   "beta",
+   "pelny"
+  ],
+  "one:bol": [
+   "bol"
+  ],
+  "one:celTygodnia": [
+   "beta"
+  ],
+  "one:decyzjePlanu": [
+   "pelny"
+  ],
+  "one:dzien": [
+   "pelny"
+  ],
+  "one:grupaBiegow": [
+   "pelny"
+  ],
+  "one:historiaSerii": [
+   "beta",
+   "pelny"
+  ],
+  "one:kuchnia": [
+   "beta"
+  ],
+  "one:mojeStarty": [
+   "beta",
+   "pelny"
+  ],
+  "one:notatkiTrenera": [
+   "beta",
+   "pelny"
+  ],
+  "one:panelTrenera": [
+   "beta",
+   "pelny"
+  ],
+  "one:plan": [
+   "pelny"
+  ],
+  "one:planPosilkow": [
+   "beta"
+  ],
+  "one:pomiary": [
+   "beta"
+  ],
+  "one:porannyBrief": [
+   "pelny"
+  ],
+  "one:porownaj": [
+   "beta"
+  ],
+  "one:porownajOsoby": [
+   "pelny"
+  ],
+  "one:profilSportowy": [
+   "beta",
+   "pelny"
+  ],
+  "one:pulpit": [
+   "beta",
+   "pelny"
+  ],
+  "one:raportBiegu": [
+   "beta"
+  ],
+  "one:raportOkresu": [
+   "beta",
+   "pelny"
+  ],
+  "one:rozmowa": [
+   "beta"
+  ],
+  "one:rozmowy": [
+   "beta",
+   "pelny"
+  ],
+  "one:skrzynka": [
+   "beta",
+   "pelny"
+  ],
+  "one:statystykiStartow": [
+   "beta",
+   "pelny"
+  ],
+  "one:studio": [
+   "pelny"
+  ],
+  "one:treningi": [
+   "beta"
+  ],
+  "one:tydzienPlanu": [
+   "beta",
+   "pelny"
+  ],
+  "one:warsztat": [
+   "pelny"
+  ],
+  "one:wlasne": [
+   "pelny"
+  ],
+  "one:zdjecieRozmowy": [
+   "beta"
+  ],
+  "one:zywienie": [
+   "beta"
+  ]
+ },
+ "bezZnacznika": {
+  "genesis:cofnijZaproszenie": "zmienia",
+  "genesis:cofnijZdrowie": "zmienia",
+  "genesis:dopuszczenia": "bez-znacznika",
+  "genesis:dostawcy": "bez-znacznika",
+  "genesis:genesis": "bez-znacznika",
+  "genesis:historia": "bez-znacznika",
+  "genesis:historiaKonta": "bez-znacznika",
+  "genesis:kopiaDanych": "bez-znacznika",
+  "genesis:moderatorzy": "bez-znacznika",
+  "genesis:mojeDane": "bez-znacznika",
+  "genesis:nadaj": "zmienia",
+  "genesis:nazwa": "bez-znacznika",
+  "genesis:nazwaOrganizacji": "bez-znacznika",
+  "genesis:odbierz": "zmienia",
+  "genesis:odnow": "bez-znacznika",
+  "genesis:odpowiedz": "zmienia",
+  "genesis:odwolaj": "zmienia",
+  "genesis:odwolajModeratora": "zmienia",
+  "genesis:opusc": "zmienia",
+  "genesis:organizacja": "bez-znacznika",
+  "genesis:pakiet": "bez-znacznika",
+  "genesis:plan": "bez-znacznika",
+  "genesis:polacz": "zmienia",
+  "genesis:polecenie": "zmienia",
+  "genesis:powiadomienia": "bez-znacznika",
+  "genesis:przyjmij": "zmienia",
+  "genesis:rozlacz": "zmienia",
+  "genesis:szkic": "bez-znacznika",
+  "genesis:udziel": "zmienia",
+  "genesis:udzielZdrowie": "zmienia",
+  "genesis:usunKonto": "zmienia",
+  "genesis:wejdz": "zmienia",
+  "genesis:wyloguj": "zmienia",
+  "genesis:wyznaczModeratora": "zmienia",
+  "genesis:zaloguj": "zmienia",
+  "genesis:zaloz": "zmienia",
+  "genesis:zamknijOrganizacje": "zmienia",
+  "genesis:zapros": "zmienia",
+  "genesis:zaproszenia": "zmienia",
+  "genesis:zarejestruj": "bez-znacznika",
+  "genesis:zdrowie": "bez-znacznika",
+  "genesis:zgoda": "zmienia",
+  "genesis:zgody": "bez-znacznika",
+  "genesis:zmienTrenera": "zmienia",
+  "heritage:akceptuj": "zmienia",
+  "heritage:akcje": "bez-znacznika",
+  "heritage:anuluj": "bez-znacznika",
+  "heritage:blok": "zmienia",
+  "heritage:cele": "bez-znacznika",
+  "heritage:cofnij": "zmienia",
+  "heritage:count": "bez-znacznika",
+  "heritage:decyzja": "zmienia",
+  "heritage:dodajFoto": "zmienia",
+  "heritage:edytuj": "bez-znacznika",
+  "heritage:import": "zmienia",
+  "heritage:km": "bez-znacznika",
+  "heritage:kolejka": "bez-znacznika",
+  "heritage:komentarz": "zmienia",
+  "heritage:logo": "bez-znacznika",
+  "heritage:moderuj": "zmienia",
+  "heritage:mojeDecyzje": "bez-znacznika",
+  "heritage:obserwuj": "zmienia",
+  "heritage:ocenFoto": "zmienia",
+  "heritage:odblokuj": "zmienia",
+  "heritage:odrzuc": "zmienia",
+  "heritage:odwolanie": "zmienia",
+  "heritage:opis": "bez-znacznika",
+  "heritage:pojedynek": "zmienia",
+  "heritage:pokazFoto": "bez-znacznika",
+  "heritage:porownaj": "bez-znacznika",
+  "heritage:post": "zmienia",
+  "heritage:profil": "zmienia",
+  "heritage:przeczytano": "zmienia",
+  "heritage:przelicz": "zmienia",
+  "heritage:przestan": "zmienia",
+  "heritage:przyjmij": "zmienia",
+  "heritage:reakcja": "zmienia",
+  "heritage:rozlacz": "zmienia",
+  "heritage:rozpatrzFoto": "zmienia",
+  "heritage:skrzynka": "bez-znacznika",
+  "heritage:starty": "bez-znacznika",
+  "heritage:udostepnij": "zmienia",
+  "heritage:uprawnienia": "bez-znacznika",
+  "heritage:usun": "zmienia",
+  "heritage:usunFoto": "zmienia",
+  "heritage:usunKomentarz": "zmienia",
+  "heritage:wejdz": "zmienia",
+  "heritage:wycofajZgode": "zmienia",
+  "heritage:wyjdz": "zmienia",
+  "heritage:zapros": "zmienia",
+  "heritage:zatwierdzImport": "zmienia",
+  "heritage:zglos": "zmienia",
+  "heritage:znajomi": "bez-znacznika",
+  "one:archiwum": "bez-znacznika",
+  "one:branding": "zmienia",
+  "one:cofnijKopie": "zmienia",
+  "one:cofnijPlan": "zmienia",
+  "one:cofnijWdrozenie": "zmienia",
+  "one:cyklGrafiku": "zmienia",
+  "one:czekaj": "zmienia",
+  "one:czyKod": "bez-znacznika",
+  "one:dawne": "bez-znacznika",
+  "one:decyzjaBiegu": "zmienia",
+  "one:decyzjaWlasna": "zmienia",
+  "one:demo": "zmienia",
+  "one:dodajFoto": "zmienia",
+  "one:dodajTelefon": "zmienia",
+  "one:dystans": "bez-znacznika",
+  "one:etykietaPorcji": "bez-znacznika",
+  "one:generator": "bez-znacznika",
+  "one:generujSzkic": "zmienia",
+  "one:genesis": "bez-znacznika",
+  "one:glos": "bez-znacznika",
+  "one:gotowy": "bez-znacznika",
+  "one:gotowyOBS": "bez-znacznika",
+  "one:gra": "bez-znacznika",
+  "one:heritage": "bez-znacznika",
+  "one:historiaBiegow": "bez-znacznika",
+  "one:historiaGry": "bez-znacznika",
+  "one:importFit": "zmienia",
+  "one:importuj": "zmienia",
+  "one:jednostkaSzkicu": "zmienia",
+  "one:kalendarzZawodow": "bez-znacznika",
+  "one:komentuj": "zmienia",
+  "one:konta": "bez-znacznika",
+  "one:kontekst": "bez-znacznika",
+  "one:kopiujBiegi": "zmienia",
+  "one:kopiujJadlospis": "zmienia",
+  "one:kopiujTydzien": "zmienia",
+  "one:korekta": "bez-znacznika",
+  "one:koryguj": "zmienia",
+  "one:krok": "bez-znacznika",
+  "one:listaZakupow": "bez-znacznika",
+  "one:medale": "bez-znacznika",
+  "one:mojePlany": "bez-znacznika",
+  "one:mojeWizyty": "bez-znacznika",
+  "one:napisz": "zmienia",
+  "one:nazwijSzkic": "zmienia",
+  "one:nieCzekaj": "zmienia",
+  "one:noweBole": "bez-znacznika",
+  "one:noweZajecia": "zmienia",
+  "one:nowySzkic": "zmienia",
+  "one:obecnosc": "zmienia",
+  "one:obserwuj": "zmienia",
+  "one:ocenSerie": "zmienia",
+  "one:ocenaBiegu": "zmienia",
+  "one:ocenaSerii": "zmienia",
+  "one:ocenaTreningu": "zmienia",
+  "one:odcinek": "bez-znacznika",
+  "one:odczytBiegow": "bez-znacznika",
+  "one:odczytBolu": "zmienia",
+  "one:odczytRozmowy": "zmienia",
+  "one:odczytTreningu": "bez-znacznika",
+  "one:odhaczZakup": "zmienia",
+  "one:odpowiedzTreningu": "zmienia",
+  "one:odrzuc": "zmienia",
+  "one:odwolaj": "zmienia",
+  "one:odwolajTermin": "zmienia",
+  "one:opis": "bez-znacznika",
+  "one:otwarcie": "bez-znacznika",
+  "one:otworzUwage": "zmienia",
+  "one:pakiet": "bez-znacznika",
+  "one:paruj": "zmienia",
+  "one:platforma": "bez-znacznika",
+  "one:podgladFit": "bez-znacznika",
+  "one:podgladKorekty": "bez-znacznika",
+  "one:podgladPlanu": "bez-znacznika",
+  "one:podgladWdrozenia": "bez-znacznika",
+  "one:pomiar": "bez-znacznika",
+  "one:porcja": "bez-znacznika",
+  "one:porownajStarty": "bez-znacznika",
+  "one:porownanie": "bez-znacznika",
+  "one:posilek": "bez-znacznika",
+  "one:posilkiDnia": "bez-znacznika",
+  "one:powiadomienia": "bez-znacznika",
+  "one:prawoImportu": "bez-znacznika",
+  "one:probaAkcji": "zmienia",
+  "one:probaZapisu": "zmienia",
+  "one:przeczytano": "zmienia",
+  "one:przesunTrening": "zmienia",
+  "one:przyjmijTermin": "zmienia",
+  "one:przyjmijZZegarka": "zmienia",
+  "one:przywroc": "zmienia",
+  "one:przywrocDemo": "zmienia",
+  "one:przyznajWejscia": "zmienia",
+  "one:publikacja": "bez-znacznika",
+  "one:raportSerii": "bez-znacznika",
+  "one:raportTreningow": "bez-znacznika",
+  "one:reakcja": "zmienia",
+  "one:regeneracja": "bez-znacznika",
+  "one:rejestrFit": "bez-znacznika",
+  "one:rezerwuj": "zmienia",
+  "one:rodzajBiegu": "bez-znacznika",
+  "one:rozlicz": "zmienia",
+  "one:rozpocznij": "zmienia",
+  "one:rozstrzygnij": "zmienia",
+  "one:rozstrzygnijFit": "zmienia",
+  "one:rozstrzygnijZgloszenie": "zmienia",
+  "one:s": "bez-znacznika",
+  "one:seria": "bez-znacznika",
+  "one:sezon": "bez-znacznika",
+  "one:sygnaly": "bez-znacznika",
+  "one:symuluj": "zmienia",
+  "one:szkic": "bez-znacznika",
+  "one:szkicZPlanu": "zmienia",
+  "one:tablica": "bez-znacznika",
+  "one:telefon": "zmienia",
+  "one:trener": "bez-znacznika",
+  "one:treningWizyty": "bez-znacznika",
+  "one:tydzien": "bez-znacznika",
+  "one:tydzienPosilkow": "bez-znacznika",
+  "one:tydzienSzkicu": "bez-znacznika",
+  "one:uniewaznij": "zmienia",
+  "one:ustawGrupe": "zmienia",
+  "one:ustawPorownania": "zmienia",
+  "one:ustawieniaPowiadomien": "zmienia",
+  "one:usunBlok": "zmienia",
+  "one:usunBol": "zmienia",
+  "one:usunNotatke": "zmienia",
+  "one:usunPosilek": "zmienia",
+  "one:usunRegeneracje": "zmienia",
+  "one:usunStart": "zmienia",
+  "one:usunSzkic": "zmienia",
+  "one:usunTelefon": "zmienia",
+  "one:usunZJadlospisu": "zmienia",
+  "one:usunZajecia": "zmienia",
+  "one:usunZdjecieRozmowy": "zmienia",
+  "one:uwagaBiegu": "zmienia",
+  "one:wdrozPlan": "zmienia",
+  "one:wdrozenia": "bez-znacznika",
+  "one:wejscia": "bez-znacznika",
+  "one:wejscie": "bez-znacznika",
+  "one:wiadomosc": "zmienia",
+  "one:wlasnyTrening": "zmienia",
+  "one:wpisPosilku": "zmienia",
+  "one:wpisyGrupy": "bez-znacznika",
+  "one:wsparcie": "bez-znacznika",
+  "one:wstawSzablon": "zmienia",
+  "one:wycofaj": "zmienia",
+  "one:wycofajAktywnosc": "zmienia",
+  "one:wycofajWiadomosc": "zmienia",
+  "one:wydarzenia": "bez-znacznika",
+  "one:wygaszanie": "bez-znacznika",
+  "one:wyjdz": "zmienia",
+  "one:wykonanieTreningu": "bez-znacznika",
+  "one:wynik": "bez-znacznika",
+  "one:wynikGry": "zmienia",
+  "one:wypiszMnie": "zmienia",
+  "one:wyslijZdjecie": "zmienia",
+  "one:wyzwania": "bez-znacznika",
+  "one:zakoncz": "zmienia",
+  "one:zamknijProbe": "zmienia",
+  "one:zapisSerii": "zmienia",
+  "one:zapiszAktywnosc": "zmienia",
+  "one:zapiszBlok": "zmienia",
+  "one:zapiszBol": "zmienia",
+  "one:zapiszGpx": "zmienia",
+  "one:zapiszMnie": "zmienia",
+  "one:zapiszNotatke": "zmienia",
+  "one:zapiszPlan": "zmienia",
+  "one:zapiszProfilSportowy": "zmienia",
+  "one:zapiszReczny": "zmienia",
+  "one:zapiszRegeneracje": "zmienia",
+  "one:zapiszRekord": "zmienia",
+  "one:zapiszSie": "zmienia",
+  "one:zapiszStart": "zmienia",
+  "one:zapiszWJadlospisie": "zmienia",
+  "one:zapiszWynik": "zmienia",
+  "one:zapiszZakupy": "zmienia",
+  "one:zapiszZawody": "zmienia",
+  "one:zatwierdz": "zmienia",
+  "one:zatwierdzImport": "zmienia",
+  "one:zdarzenia": "bez-znacznika",
+  "one:zdjecieZgloszone": "bez-znacznika",
+  "one:zegarek": "bez-znacznika",
+  "one:zglosWiadomosc": "zmienia",
+  "one:zgloszoneWiadomosci": "bez-znacznika",
+  "one:zgoda": "zmienia",
+  "one:zlecBieg": "zmienia",
+  "one:zmien": "zmienia",
+  "one:zwolnij": "zmienia"
+ }
+}

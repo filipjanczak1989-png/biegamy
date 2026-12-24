@@ -2,6 +2,7 @@
 // Wzorzec w którejkolwiek odpowiedzi to przeciek. Narzędzie prób, nie część produktu: nic w One go nie importuje.
 import {readFileSync,readdirSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
+import {klub} from '../klub.mjs'
 
 const tu=n=>fileURLToPath(new URL('../'+n,import.meta.url))
 export function nazwyPolecen(){
@@ -17,9 +18,15 @@ export function nazwyPolecen(){
   }
   const one=new Set(),genesis=new Set(),heritage=new Set()
   for(const p of readdirSync(tu('./')).filter(n=>n.endsWith('.mjs')&&!n.endsWith('.test.mjs')&&!/^(widok|proba|mutacje|scenariusz|bramka-mutacji)/.test(n)))zbierz(p,one)
+  // Moduły klubu rejestrują polecenia na kilka sposobów zapisu, których czytanie źródeł nie złapie w komplecie.
+  // Dlatego ich lista pochodzi z działającego klubu: to ten sam obiekt, z którego serwer wybiera polecenie.
+  const uslugi=klub()
+  try{for(const n of Object.keys(uslugi.trener))one.add(n)}finally{uslugi.zamknij()}
   zbierz('convergence/tozsamosc.mjs',genesis)
   for(const p of readdirSync(tu('heritage/')).filter(n=>n.endsWith('.mjs')))zbierz('heritage/'+p,heritage)
-  return {one:[...one].sort(),genesis:[...genesis].sort(),heritage:[...heritage].sort()}
+  // Wzorce łapią też porównania typów (typeof x==='string') i nazwy klas. To nie są polecenia.
+  const polecenie=n=>!/^(string|number|object|boolean|function|undefined|bigint|symbol)$/.test(n)&&!/^[A-Z]/.test(n)
+  return {one:[...one].filter(polecenie).sort(),genesis:[...genesis].filter(polecenie).sort(),heritage:[...heritage].filter(polecenie).sort()}
 }
 export const NAZWY=nazwyPolecen()
 // Polecenia, które kończą sesję, zmieniają jej rolę albo czekają 25 sekund: wołane w przeglądzie zerwałyby samą próbę.

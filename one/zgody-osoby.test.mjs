@@ -2,7 +2,7 @@
 // Teksty używane niżej istnieją tylko w tych próbach, w katalogu tymczasowym. Żaden nie jest aktywny w One.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {appendFileSync,cpSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
+import {appendFileSync,cpSync,mkdtempSync,readFileSync,readdirSync,rmSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -46,8 +46,8 @@ async function swiatZgod(t,{zRegeneracja=false}={}){
 const pomiar={dzien:DZIS,wersja:0,sen:451,hrv:67,tetno:49}
 
 test('Genesis zna Regenerację jako rodzaj danych i jako zakres dla trenera, a migracje liczą na dawnej liście',()=>{
-  assert.deepEqual(ZDROWIE,['tetno','odczucia','zywienie','regeneracja'])
-  assert.ok(ZAKRESY.includes('regeneracja'))
+  assert.deepEqual(ZDROWIE,['tetno','odczucia','zywienie','regeneracja','bol'])
+  assert.ok(ZAKRESY.includes('regeneracja')&&ZAKRESY.includes('bol'))
   assert.deepEqual([...ZAKRESY_MIGRACJI],['plan','treningi','tetno','odczucia','zywienie','wizyty'],'lista migracji się nie zmienia')
   assert.ok(Object.isFrozen(ZAKRESY_MIGRACJI))
   assert.deepEqual(ZGODY_OSOBY,[...ZDROWIE,...ZGODY_AI])
@@ -209,8 +209,68 @@ test('tekst zgód na AI: projekt, miejsce do uzupełnienia, brak dostawcy i niez
     assert.throws(()=>tekstyAI(zly),kod(503),opis)
 })
 
+test('projekt zgód na AI dla prawnika: komplet siedmiu rozdziałów, a dopóki jest projektem, One go nie przyjmuje i nic go nie wczytuje',()=>{
+  const projekt=readFileSync(new URL('convergence/PROJEKT-ZGODY-AI.md',import.meta.url),'utf8')
+  assert.throws(()=>tekstyAI(projekt),kod(503),'projekt przeszedł jako zatwierdzony tekst')
+  // Samo zdjęcie oznaczenia nie wystarcza: zostają miejsca do uzupełnienia.
+  const bezOznaczenia=projekt.replace(/^(?:>.*\n)+\n/,'')
+  assert.doesNotMatch(bezOznaczenia,/PROJEKT/)
+  assert.throws(()=>tekstyAI(bezOznaczenia),kod(503),'tekst z pustymi miejscami przeszedł')
+  // Po uzupełnieniu jest kompletny: każda zgoda z Genesis ma swój rozdział. To dowód układu, nie zatwierdzenie.
+  const gotowy=tekstyAI(bezOznaczenia.replace(/\[[^\]]+\](?!\()/g,'Dostawca Próbny, Polska'))
+  assert.deepEqual(Object.keys(gotowy.zgody).sort(),[...ZGODY_AI].sort())
+  const katalog=new URL('./',import.meta.url)
+  const wczytujacy=readdirSync(katalog,{recursive:true}).filter(n=>/\.(mjs|js|html)$/.test(n)&&!/(^|\/)(node_modules|next-lokalny)\//.test(n)&&!n.endsWith('.test.mjs')&&/PROJEKT-ZGODY/.test(readFileSync(new URL(n,katalog),'utf8')))
+  assert.deepEqual(wczytujacy,[],'kod produktu sięga po projekt zgód')
+  assert.deepEqual(readdirSync(new URL('dokumenty/',import.meta.url)).filter(n=>/AI|PROJEKT/i.test(n)),[],'w dokumentach wydania leży tekst zgód na AI')
+})
+
 test('każdy cel bramy AI ma swoją zgodę w Genesis',()=>{
   for(const cel of Object.keys(CELE))assert.ok(ZGODY_AI.includes(ZGODA_CELU[cel]),'cel bez zgody: '+cel)
   for(const z of Object.values(ZGODA_CELU))assert.ok(ZGODY_AI.includes(z),z)
   assert.ok(Object.isFrozen(ZGODA_CELU))
+})
+
+// Operation Genesis, Consent Lifecycle: początek bieżącego okresu każdego zakresu liczy Genesis z historii decyzji.
+// Liczba całkowita to granica ostra (ponowne nadanie), z połówką milisekundy: dane z chwili zgody są już nowe (pierwsze nadanie).
+test('początek okresu zakresu: pierwsze nadanie liczy od swojej chwili, ponowne nadanie ostro od swojej, a kolejny trener nie sięga przed swoją pierwszą zgodę',async()=>{
+  const {genesis}=await import('./genesis/genesis.mjs'),{zOne,wykonaj}=await import('./genesis/migracja.mjs'),{daneOne}=await import('./genesis/most-one.mjs'),{dane}=await import('./dane.mjs')
+  let teraz=1_800_000_000_000
+  const g=genesis(':memory:',{zegar:()=>teraz})
+  wykonaj(g,{...zOne(dane,{wlasciciele:{klub:'solo'}}),syntetyczne:true})
+  const osoba=()=>daneOne(g,dane).organizacje.find(o=>o.id==='bm').osoby.find(a=>a.id==='b2'),q={org:'bm',odbiorca:'demo'}
+  const zera=Object.fromEntries(ZDROWIE.map(z=>[z,0]))
+  assert.deepEqual(osoba().poczatki,zera,'trener ma plan i treningi z nieprzerwanej zgody, żadnego zakresu zdrowotnego')
+  assert.deepEqual(Object.keys(osoba().okresy).sort(),['plan','treningi'],'numery okresów bez zmian')
+  for(const z of ZDROWIE)assert.ok(Object.hasOwn(osoba().poczatki,z),'każdy zakres zdrowotny ma wpis: '+z)
+  // Pierwsze nadanie: od chwili zgody, a nie od zawsze.
+  teraz+=1000
+  const pierwsze=teraz
+  g.udzielZgody('b2',{...q,zakresy:['odczucia','bol'],tekst:'proba'})
+  assert.deepEqual(osoba().poczatki,{...zera,odczucia:pierwsze-.5,bol:pierwsze-.5})
+  // Cofnięcie zabiera okres od razu, ponowne nadanie daje granicę ostrą. Drugi zakres bez zmian.
+  teraz+=1000
+  g.cofnijZgody('b2',{...q,zakresy:['bol']})
+  assert.deepEqual(osoba().poczatki,{...zera,odczucia:pierwsze-.5})
+  teraz+=1000
+  const ponownie=teraz
+  g.udzielZgody('b2',{...q,zakresy:['bol'],tekst:'proba'})
+  assert.deepEqual(osoba().poczatki,{...zera,odczucia:pierwsze-.5,bol:ponownie})
+  // Kolejny trener: liczą się tylko decyzje wobec niego, więc zakresy zdrowotne zaczynają od jego własnego nadania.
+  g.nadajRole('demo',{org:'bm',konto:'solo',rola:'trener'})
+  teraz+=1000
+  g.zmienTrenera('demo',{org:'bm',zawodnik:'b2',z:'demo',na:'solo'})
+  assert.deepEqual(osoba().poczatki,zera,'bez zgody dla nowego trenera nie ma okresów')
+  teraz+=1000
+  g.udzielZgody('b2',{org:'bm',odbiorca:'solo',zakresy:['treningi'],tekst:'proba'})
+  assert.deepEqual(osoba().poczatki,zera,'zgoda na treningi nie daje żadnego zakresu zdrowotnego')
+  teraz+=5000
+  g.udzielZgody('b2',{org:'bm',odbiorca:'solo',zakresy:['zywienie'],tekst:'proba'})
+  assert.deepEqual(osoba().poczatki,{...zera,zywienie:teraz-.5})
+  // Powrót do poprzedniego trenera: nowe nadanie, granica ostra.
+  teraz+=1000
+  g.zmienTrenera('demo',{org:'bm',zawodnik:'b2',z:'solo',na:'demo'})
+  teraz+=1000
+  g.udzielZgody('b2',{...q,zakresy:['treningi','odczucia'],tekst:'proba'})
+  assert.deepEqual(osoba().poczatki,{...zera,odczucia:teraz},'powrót: zakres nadany ponownie ma granicę ostrą')
 })

@@ -5,7 +5,7 @@ import {przebieg,sprawdz} from './genesis/przebieg.mjs'
 
 // Celowe usterki w tym, co doszło po Feature Parity II: rozmowa pod treningiem, dziennik aktywności, wykonanie planu, warsztat trenera,
 // forma, żywienie i styki między nimi. Testy muszą wykryć każdą. Czwarty element wskazuje plik testów uruchamiany najpierw.
-const A='beta-odczucia.test.mjs',D='beta-dziennik.test.mjs',E='beta-plan-wykonanie.test.mjs',C='coach-pro.test.mjs',P='beta-jeden-plan.test.mjs',B='beta-prawda.test.mjs',W='wspolne-one.test.mjs',G='wspolne-granice.test.mjs',V='migracja-powrot.test.mjs',Z='convergence-zdrowie.test.mjs',U='convergence-usuwanie.test.mjs',F='forma-analiza.test.mjs',J='dziennik-jedzenia.test.mjs',S='samodzielny.test.mjs',K='komunikacja.test.mjs',X='zawody.test.mjs',L='jadlospis.test.mjs'
+const A='beta-odczucia.test.mjs',D='beta-dziennik.test.mjs',E='beta-plan-wykonanie.test.mjs',C='coach-pro.test.mjs',P='beta-jeden-plan.test.mjs',B='beta-prawda.test.mjs',W='wspolne-one.test.mjs',G='wspolne-granice.test.mjs',V='migracja-powrot.test.mjs',Z='convergence-zdrowie.test.mjs',U='convergence-usuwanie.test.mjs',F='forma-analiza.test.mjs',J='dziennik-jedzenia.test.mjs',S='samodzielny.test.mjs',K='komunikacja.test.mjs',X='zawody.test.mjs',L='jadlospis.test.mjs',M='bol.test.mjs',N='profil-porownanie.test.mjs',O='panel-zespolu.test.mjs'
 const lista=[
   // Rozmowa pod treningiem: kto co widzi i czego nie da się zapisać.
   ["rozmowa-treningu.mjs","widoczna=!!z.odbiorca&&n?.dla===z.odbiorca","widoczna=!!n",A],
@@ -106,13 +106,13 @@ const lista=[
   ["warsztat.mjs","try{kluczOsoby(p,s,k,w.konto);nazwa=p.nazwaPodopiecznego(s,w.konto)}","try{nazwa=p.nazwaPodopiecznego(s,w.konto)}",C],
   ["warsztat.mjs","return {nazwa:q.nazwa,zrodlo:'zawodnik',jednostki:l.map((w,i)=>({nr:i+1,","return {nazwa:q.nazwa,zrodlo:'zawodnik',jednostki:l.map((w,i)=>({nr:i+1,dla:q.cel,",C],
   // Zespół, notatki, grupy, bloki.
-  ["zespol-trenera.mjs","if(!w.zakresy.plan||!w.zakresy.treningi){","if(!w.zakresy.plan){",C],
+  ["zespol-trenera.mjs","    if(!zPlanem)return {sygnaly,ostatni}\n","",O],
   ["zespol-trenera.mjs","      wymagaj((byl?.wersja??0)===q.wersja,409)\n","",C],
   ["zespol-trenera.mjs","        wymagaj(byl.wersja===q.wersja,409)\n","",C],
   ["zespol-trenera.mjs","    wymagaj(!inne.some(b=>b.od<=q.do&&b.do>=q.od),409)\n","",C],
   ["zespol-trenera.mjs","FROM notatki_trenera WHERE org=? AND konto=? AND trener=? ORDER","FROM notatki_trenera WHERE org=? AND konto=? AND trener<>'' AND ?<>'' ORDER",C],
   ["zespol-trenera.mjs","FROM bloki_planu WHERE org=? AND konto=? AND trener=? ORDER","FROM bloki_planu WHERE org=? AND konto=? AND ?<>'' ORDER",C],
-  ["zespol-trenera.mjs","grupy.all(k.org,k.konto),pon=","db.prepare('SELECT konto,grupa FROM grupy_trenera').all(),pon=",G],
+  ["zespol-trenera.mjs","const moje=grupy.all(k.org,k.konto),grupyOsoby=","const moje=db.prepare('SELECT konto,grupa FROM grupy_trenera').all(),grupyOsoby=",G],
   // Forma, obciążenie, rekordy, regeneracja.
   ["forma.mjs","  if(braki.length)return wynik({stan:'braki'})\n","",F],
   ["forma.mjs","  return k===null||!(s>0)?null:Math.round(s/60*WAGI[k])","  return !(s>0)?null:Math.round(s/60*(WAGI[k]??1.5))",F],
@@ -213,7 +213,42 @@ const lista=[
   ["convergence/zdrowie.mjs","  zapiszWJadlospisie:()=>'zywienie',\n","",Z],
   ["convergence/zdrowie.mjs","  zapiszZakupy:()=>'zywienie',\n","",Z],
   ["convergence/mapa-danych.mjs",",{tabela:'jadlospis',gdzie:'konto=:k'}","",Z],
-  ["convergence/mapa-danych.mjs",",{tabela:'zakupy',gdzie:'konto=:k'}","",Z]
+  ["convergence/mapa-danych.mjs",",{tabela:'zakupy',gdzie:'konto=:k'}","",Z],
+  // Ból, profil sportowy, porównywarka i pamięć panelu trenera.
+  ["bol.mjs","return z.bol===true&&z.treningi===true?","return z.treningi===true?",M],
+  ["bol.mjs",".filter(([w])=>w.dla===dla)","",M],
+  ["bol.mjs","h.filter(v=>v.dla===dla).map","h.map",M],
+  ["bol.mjs","    wymagaj(!q.dlaTrenera||dla!==null,409)\n","",M],
+  ["bol.mjs","      wymagaj((byl?.wersja??0)===q.wersja,409)\n","",M],
+  ["bol.mjs","    if(w.odebrano)p.zmienionoOcene(s)\n","",M],
+  ["bol.mjs","    if(w.pokazane)p.zmienionoOcene(s)\n","",M],
+  ["bol.mjs","    wymagaj(w.wersja===q.wersja,409)\n    przeczytaj","    przeczytaj",M],
+  ["bol.mjs","&&q.dzien<=dzis()&&(","&&(",M],
+  ["bol.mjs","const osoby=p.podopieczni(s).osoby.map(a=>({...a,...stanOsoby(p,s,k.org,a.id)})).filter(a=>a.ile)","const osoby=p.podopieczni(s).osoby.map(a=>({...a,...stanOsoby(p,s,k.org,a.id)}))",M],
+  ["convergence/zdrowie.mjs","  zapiszBol:()=>'bol',\n","",Z],
+  ["genesis/most-one.mjs","bol:'bol',","",M],
+  ["porownywarka.mjs","return {wersja:w?.wersja??0,kategorie:w?JSON.parse(w.kategorie):[]}","return {wersja:w?.wersja??0,kategorie:w?JSON.parse(w.kategorie):[...KATEGORIE]}",N],
+  ["porownywarka.mjs",".filter(n=>moje.kategorie.includes(n))","",N],
+  ["porownywarka.mjs","decyzja(k.org,id).kategorie.filter(","moje.kategorie.filter(",N],
+  ["porownywarka.mjs","    wymagaj(o,403)\n","",N],
+  ["porownywarka.mjs",".filter(a=>p.zakresyRaportu(s,a.id).treningi===true)","",N],
+  ["porownywarka.mjs","zPlanem?jed.map","true?jed.map",N],
+  ["porownywarka.mjs","z.wpisy.filter(w=>w.grupa==='bieg')","z.wpisy",N],
+  ["porownywarka.mjs","metry:zDystansem.length?suma(zDystansem,w=>w.metry):null","metry:suma(zDystansem,w=>w.metry)",N],
+  ["porownywarka.mjs","    wymagaj(byla.wersja===q.wersja,409)\n","",N],
+  ["profil-sportowy.mjs","    wymagaj((byl?.wersja??0)===q.wersja,409)\n","",N],
+  ["profil-sportowy.mjs","lubBrak(q.dlugiBieg,x=>q.dni.includes(x))","lubBrak(q.dlugiBieg,x=>DNI.includes(x))",N],
+  ["profil-sportowy.mjs","z.wpisy.filter(x=>x.grupa==='bieg'&&","z.wpisy.filter(x=>",N],
+  ["zespol-trenera.mjs","!ZDROWOTNE.includes(x.rodzaj)&&","",M],
+  ["zespol-trenera.mjs","z.bol===true,p.odbiorcaOceny(s,a.id)","p.odbiorcaOceny(s,a.id)",M],
+  ["zespol-trenera.mjs","z.odczucia===true,","",O],
+  ["zespol-trenera.mjs",",p.sladDziennika(s,a.id)]","]",O],
+  ["pamiec-osob.mjs","['UPDATE',['OLD','NEW']]","",O],
+  ["pamiec-osob.mjs","    if(o!==obce){\n      obce=o\n      osoby.clear()\n    }\n","",O],
+  ["pamiec-osob.mjs","    for(const {org,konto} of l)osoby.delete(org+'/'+konto)\n","",O],
+  ["platforma.mjs","osoby:moi.filter(a=>a.zgoda).map","osoby:moi.map",O],
+  ["convergence/mapa-danych.mjs","    zgody_porownan:{kolumny:'org,konto,wersja,kategorie,zapisano',usun:'konto=:k'","    zgody_porownan:{kolumny:'org,konto,wersja,kategorie,zapisano',usun:'0 AND konto=:k'",U],
+  ["convergence/mapa-danych.mjs","    profile_sportowe:{kolumny:'org,konto,wersja,dane,zapisano',usun:'konto=:k'","    profile_sportowe:{kolumny:'org,konto,wersja,dane,zapisano',usun:'0 AND konto=:k'",U]
 ]
 // Świadomie poza listą, bo zepsuty kod zachowuje się tak samo. To drugi zamek za innym albo warunek, którego nic dziś nie spełnia:
 // - autor i okres zgody przy odpowiedziach trenera (treningu z innej współpracy trener i tak nie dostaje),
@@ -222,8 +257,10 @@ const lista=[
 // - wersja jednostki przy zapisie decyzji i rola przy tej samej operacji (powtarzają odmowę projekcji i strony dziennika),
 // - relacja z trenerem w terminy.wlasne, okresPlanu i kluczOsoby (wcześniej odmawia zakres zgody),
 // - zgoda na plan przy liście odbiorców szkicu (lista osób trenera już ją uwzględnia) i grupa wpisu przy jednostce innej niż bieg,
-// - zakres „żywienie” w dziennik-jedzenia.mjs (wcześniej odmawia bramka Genesis).
-const testy=[A,D,E,C,P,B,W,G,V,Z,U,F,J,S,K,X,L],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
+// - zakres „żywienie” w dziennik-jedzenia.mjs (wcześniej odmawia bramka Genesis),
+// - rola przy zapisie profilu sportowego (trenerowi wcześniej odmawia bramka Genesis),
+// - zapominanie wyniku osoby bez zgody na treningi (dostęp i tak sprawdzamy przy każdym odczycie, to tylko mniej danych w pamięci).
+const testy=[A,D,E,C,P,B,W,G,V,Z,U,F,J,S,K,X,L,M,N,O],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 for(const n of testy)if(!(await przebieg([adresTestu(n)])).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)
 let przezyly=0

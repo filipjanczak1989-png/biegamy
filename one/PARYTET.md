@@ -17,7 +17,7 @@ Raport powstał na `30755e3e`. Po decyzji Filipa („odczucia i odpowiedź pod k
 | B-4 Przycisk GPX | REGRESJA | Widoczny tylko, gdy serwer przyjmie zapis | `beta-prawda.test.mjs` |
 | B-5 Lista ograniczeń dla testera | BRAK | Strona `/ograniczenia` | `dokumenty/OGRANICZENIA-BETY.md` |
 
-Rzeczywisty obieg w Chromium: `convergence/proba-dziennika.py`. Stany w 61 wierszach części 3.1–3.10 (DZIAŁA, CZĘŚCIOWO, BRAK, REGRESJA, NIEZWERYFIKOWANE): przed fazą II 14, 9, 30, 6, 2. Po fazie II 17, 13, 29, 0, 2. Po etapie 1 Operation One 23, 10, 26, 0, 2. Po etapach 1–4 i wspólnym złożeniu 32, 12, 15, 0, 2. Po etapie 5 33, 12, 14, 0, 2. Po etapie 6 35, 11, 13, 0, 2. Po etapach 7 i 8 36, 10, 13, 0, 2. Z dawnym planem, rowerem i siłą oraz planem na zegarek **36, 11, 11, 0, 3**.
+Rzeczywisty obieg w Chromium: `convergence/proba-dziennika.py`. Stany w 61 wierszach części 3.1–3.10 (DZIAŁA, CZĘŚCIOWO, BRAK, REGRESJA, NIEZWERYFIKOWANE): przed fazą II 14, 9, 30, 6, 2. Po fazie II 17, 13, 29, 0, 2. Po etapie 1 Operation One 23, 10, 26, 0, 2. Po etapach 1–4 i wspólnym złożeniu 32, 12, 15, 0, 2. Po etapie 5 33, 12, 14, 0, 2. Po etapie 6 35, 11, 13, 0, 2. Po etapach 7 i 8 36, 10, 13, 0, 2. Z dawnym planem, rowerem i siłą oraz planem na zegarek 36, 11, 11, 0, 3. Po Final Functional Polish **37, 12, 9, 0, 3**.
 
 ### Operation One, etap 1: pełny dziennik treningowy
 
@@ -102,6 +102,18 @@ Metodologia i progi: [`dokumenty/METODOLOGIA-FORMY.md`](dokumenty/METODOLOGIA-FO
 | Planowanie posiłków | BRAK | DZIAŁA. Zjedzony posiłek to zwykły wpis dziennika | `jadlospis.test.mjs`, `proba-dziennika.py` |
 | Lista zakupów | BRAK | DZIAŁA. Liczona z jadłospisu, z odhaczaniem i dopiskami | jw. |
 
+### Operation One, Final Functional Polish
+
+| Funkcja | Przed | Teraz | Dowód |
+|---|---|---|---|
+| Zgłaszanie bólu z sygnałem dla trenera | BRAK | CZĘŚCIOWO. Gotowe. W Becie zapis jest zamknięty do zatwierdzenia osobnej zgody. Sygnał tylko wewnątrz One | `bol.test.mjs`, `proba-dziennika.py` |
+| Profil sportowy | CZĘŚCIOWO | CZĘŚCIOWO. Cel, staż, dni, nawierzchnie, sprzęt, dziennik, rekordy i starty na jednym ekranie. Bez wagi i tętna maksymalnego | `profil-porownanie.test.mjs`, `proba-dziennika.py` |
+| Porównywarka zawodników | BRAK | DZIAŁA. Między znajomymi za decyzją obu stron, u trenera w granicach zgód | jw. |
+| Poranny przegląd trenera | BRAK | DZIAŁA. Z planu i dziennika, bez AI, bez danych o zdrowiu i bez wysyłki | `panel-zespolu.test.mjs`, `proba-dziennika.py` |
+| Panel trenera przy większej grupie | 200 osób: 6,7 s, serwer w tym czasie nie odpowiadał | 200 osób: ok. 2 s za pierwszym razem, potem poniżej 0,2 s | `convergence/pomiar-panelu.mjs`, tabela w `dokumenty/OPERATION-ONE.md` |
+| Nawigacja między modułami | CZĘŚCIOWO | DZIAŁA. „Wróć” prowadzi do poprzedniego ekranu, menu ma stałe grupy | `proba-dziennika.py` |
+| Jednostki i statystyki | CZĘŚCIOWO | DZIAŁA. Kilometry, min:s i min/km, te same sumy na każdym ekranie | `profil-porownanie.test.mjs` |
+
 ## 1. Wniosek
 
 - **Zamknięta Beta:** parytet jej nie blokuje, bo stara aplikacja działa obok. **5 rzeczy w produkcie** (B-1 do B-5) wykonano w fazie II i czekają na audyt. Osobno pozostają bramki odbiorowe B1–B15 z `KANDYDAT-BETA.md`.
@@ -165,9 +177,9 @@ Kolumna „Blokuje”: **Beta**, **Migracja**, **—** (nie blokuje), **Decyzja*
 |---|---|---|---|---|
 | Forma, zmęczenie, świeżość (CTL/ATL/TSB) | DZIAŁA | `js/forma-zakladka.mjs`, `trener.html:2555` | [P] `forma.mjs`, tylko na kompletnych danych z 42 dni | — |
 | Sen, HRV, tętno spoczynkowe, samopoczucie | CZĘŚCIOWO | `zawodnik.html:5050`, `trener.html:5082` | [P] samopoczucie działa. Reszta gotowa, w Becie 428 do czasu osobnej zgody | Decyzja |
-| Zgłaszanie bólu i kontuzji, sygnał dla trenera | BRAK | `trener.html:3235`, `:4403` | [K] ból występuje tylko w formularzu generatora | Migracja |
+| Zgłaszanie bólu i kontuzji, sygnał dla trenera | CZĘŚCIOWO | `trener.html:3235`, `:4403` | [P] gotowe, w Becie 428 do czasu osobnej zgody. Sygnał dla trenera wewnątrz One, bez diagnozy | Decyzja |
 | Raport realizacji planu | DZIAŁA | `raporty.html` | [P] `raportTreningow`: wszystkie aktywności, tydzień, miesiąc, rok. Plik JSON ma nadal tylko biegi | — |
-| Tygodniowy raport i poranny brief trenera | CZĘŚCIOWO | `trener.html:5741`, `:6153`, `:8304` | [P] raport tygodnia i miesiąca na ekranie. Bez porannego briefu | Migracja |
+| Tygodniowy raport i poranny brief trenera | CZĘŚCIOWO | `trener.html:5741`, `:6153`, `:8304` | [P] raport tygodnia i miesiąca oraz poranny przegląd na ekranie. Bez wysyłki | Migracja |
 
 ### 3.4 Rekordy i statystyki
 
@@ -175,8 +187,8 @@ Kolumna „Blokuje”: **Beta**, **Migracja**, **—** (nie blokuje), **Decyzja*
 |---|---|---|---|---|
 | Rekordy życiowe | DZIAŁA | `zawodnik.html:3736` | [P] z dziennika i wpisane przez zawodnika. Dawne widać obok | — |
 | Przewidywane czasy | DZIAŁA | `zawodnik.html:5104` | [P] przedział z wyniku z ostatniego półrocza, a bez podstawy nic (`forma-analiza.test.mjs`) | — |
-| Kilometry tygodnia, miesiąca, roku, cele | DZIAŁA | `zawodnik.html` | [P] poprawne, ale surowo: „15000 m · 4200 s” | — |
-| Porównywarka zawodników | BRAK | `compare.html` | [K] | Decyzja |
+| Kilometry tygodnia, miesiąca, roku, cele | DZIAŁA | `zawodnik.html` | [P] te same sumy na każdym ekranie, w kilometrach (`profil-porownanie.test.mjs`) | — |
+| Porównywarka zawodników | DZIAŁA | `compare.html` | [P] znajomi za decyzją obu stron, trener w granicach zgód (`profil-porownanie.test.mjs`) | — |
 
 ### 3.5 Żywienie i przepisy
 
@@ -227,10 +239,10 @@ Kolumna „Blokuje”: **Beta**, **Migracja**, **—** (nie blokuje), **Decyzja*
 | Logowanie istniejącym kontem | NIEZWERYFIKOWANE | wspólny klient Supabase | [P] działa na atrapie, nie na prawdziwym Supabase | Beta (odbiór B3) |
 | Zgody, eksport danych, usunięcie konta | DZIAŁA | `profil.html` | [P] trzy zgody zdrowotne i zakresy dla trenera | — |
 | Druga metoda logowania, role, organizacje, zaproszenia | DZIAŁA | `profil.html:593` (MFA trenera) | [P] | — |
-| Profil biegowy: waga, tętno maksymalne, rekordy | CZĘŚCIOWO | `profil.html:1294` | [P] profil z dziennika i rekordy. Bez wagi i tętna maksymalnego | Migracja |
+| Profil biegowy: waga, tętno maksymalne, rekordy | CZĘŚCIOWO | `profil.html:1294` | [P] „Profil sportowy”: cel, staż, dni, sprzęt, dziennik, rekordy, starty. Bez wagi i tętna maksymalnego | Migracja |
 | Ustawienia prywatności i powiadomień | DZIAŁA | `profil.html:891`, `:2539` | [P] widoczność, zgody i wyciszanie według rodzaju (`ustawienia-powiadomien.mjs`) | — |
 | Dawna historia zdrowotna: odczucia, notatki, tętno, posiłki | BRAK | baza BiegaMy.run | [K] świadomie nie przechodzi (`migracja/MIGRACJA.md`) | Migracja, Decyzja |
-| Nawigacja na telefonie | DZIAŁA | nie porównywałem | [P] wspólna nawigacja Signature: ikony, przewijany pasek i „Całe menu”. Każda rola na 390 px bez przewijania strony w bok (`proba-ekranow.py`). Wygląd do odbioru na prawdziwym telefonie | — |
+| Nawigacja na telefonie | DZIAŁA | nie porównywałem | [P] wspólna nawigacja Signature: ikony, przewijany pasek i „Całe menu”. Każda rola na 390 px bez przewijania strony w bok (`proba-ekranow.py`). „Wróć” prowadzi do poprzedniego ekranu. Wygląd do odbioru na prawdziwym telefonie | — |
 
 ### 3.10 Czesław
 
@@ -267,7 +279,15 @@ Odbiór drugiego agenta. Etap 1 na `4c837545` i `8bf4ccf9`, faza II na `052fe703
 | Własne starty, jadłospis, zakupy, rozmowy zawodników | DZIAŁA | — | [P] odbiór 11. Usunięcie konta kasuje całą rozmowę, także słowa drugiej osoby: do prawnika | — |
 | Sesje i role | DZIAŁA | — | [P] pełny odbiór 3: wylogowanie, zgadywana sesja, stara rewizja, cudza organizacja, odebrana rola, zakończona relacja | — |
 | Kopie zapasowe | DZIAŁA | — | [P] pełny odbiór 4, odbiór 5b i 6g, plus istniejące próby kopii | — |
-| Próby Chromium | DZIAŁA | — | [P] zakres odczuć sprawdzony na ekranie (`proba-zdrowia.py`). W kontenerze odbiorcy 10 z 31 prób nie miało plików Czesław Next i World ani caddy. W bramce wspólnego złożenia (`convergence/kandydat.mjs`) są wszystkie: 31 z 31 czystych na `03967916`. Linux i emulacja telefonu, nie prawdziwy telefon | — |
+| Zdjęcia w rozmowach, zgłoszenia wiadomości, zapisy na zawody, wyniki i statystyki startów | DZIAŁA | — | [P] odbiór 11 po finalizacji: zdjęcie widzi autor i adresat, miejsce wykonania z pliku nie wychodzi i nie leży w bazach, zgłoszenie czyta tylko moderator, zapis na zawody widzi tylko trener z relacją. W kopii danych i do usunięcia co do bajtu | — |
+| Bramka izolacji nowych poleceń | DZIAŁA | — | [P] `izolacja-polecen.test.mjs`, `convergence/izolacja-rejestr.json`, odbiór 12, pełny odbiór 5, gotowy workflow `ci/one-izolacja.yml` (nieaktywny, do decyzji Dyrektora; przebieg próbny zielony). 320 poleceń z działającego serwera. Bramka zatrzymała scalenie dwa razy: na `porannyBrief` (`41bf2d25`) i na 10 poleceniach bólu, profilu i porównywarki (`13e85d93`). Wcześniejsza lista ze źródeł gubiła 9 poleceń rozmów i telefonu. 109 odczytów bez podłożonych danych to jawny dług | — |
+| Pamięć wyników panelu trenera i poranny przegląd | DZIAŁA | — | [P] odbiór 13: po cofnięciu zakresu, zmianie trenera, powrocie do poprzedniego i usunięciu konta rozgrzany serwer odpowiada tak samo jak po restarcie i nie niesie danych spoza bieżącej zgody. Mutacja pamięci bez znacznika zgody wykryta | — |
+| Plan biegów na zegarek przez intervals.icu | NIEZWERYFIKOWANE | — | odbiór prywatności nie objął treści: tabele w mapie danych, polecenia w rejestrze izolacji. Treść wysyłana na zewnątrz i tekst ujawnienia bez odbioru prywatności; pytania u prawnika (rozdział 8) | — |
+| Zgłoszenia bólu: zgoda, zakres trenera, izolacja, kopia, usunięcie | DZIAŁA, zamknięte w Becie | — | [P] odbiór 14a: bez zatwierdzonego rozdziału zapis i zakres są zamknięte, w bazach nie ma śladu. Odbiór 14b: trener czyta tylko z zakresem bólu i tylko pokazane zgłoszenie, niepowołani nic, w kopii danych i do usunięcia co do bajtu. Dwie mutacje wykryte | zatwierdzenie tekstu zgody „Ból i dyskomfort” |
+| Profil sportowy, porównywarka | CZĘŚCIOWO | — | [P] profil i porównywarka trenera w przeglądzie z podłożonymi danymi (odbiór 12, pełny odbiór 5). Porównywarka między zawodnikami bez podłożonych danych odbioru prywatności | — |
+| Nadanie, cofnięcie i ponowne nadanie zakresu zdrowotnego | DZIAŁA | — | [P] odbiór 15, 15b, 15c, `zakres-ponowny.test.mjs`, próba Chromium `dziennik`: pierwsze nadanie obejmuje nowe dane, ponowne nie odsłania danych sprzed cofnięcia, nowy trener nie dziedziczy danych zdrowotnych, zawodnik pokazuje wcześniejszą notatkę albo zgłoszenie ponownym zapisem. Okresy liczy Genesis. Opis i ograniczenia: `convergence/CYKL-ZGODY.md`. Żywienie ma granicę co do dnia | — |
+| Środowisko odbiorowe | DZIAŁA | — | `SRODOWISKO-ODBIORU.md`, `odbior-srodowisko.mjs`: wynik liczy się tylko z kompletnego środowiska | — |
+| Próby Chromium | DZIAŁA | — | [P] wszystkie 31 prób z `proby.mjs` w kompletnym środowisku. 10 porażek z fazy III wynikało z braku `instaluj.mjs` i `caddy` po mojej stronie, a próba `dziennik` kryła prawdziwy błąd ekranu po F1. Naprawił go Klaudiusz III w `50dfa74`, zanim go znalazłem; w złożeniu jest jego wersja | — |
 
 ## 4. Blokady
 
@@ -295,9 +315,9 @@ Pełna lista to B1–B15 w `convergence/KANDYDAT-BETA.md`. Najważniejsze: audyt
 | M-2 | Zamknięte. Rodzaj biegu jest w dzienniku, odznakach i powrocie do starej aplikacji | — |
 | M-3 | Zamknięte w etapie 5. Zawodnik zapisuje plan z generatora we własnym kalendarzu | — |
 | M-4 | Zamknięte w etapie 2. Trener ma generator z zatwierdzaniem, własne szablony, notatki, bloki i panel zespołu | — |
-| M-5 | Tętno, sen i samopoczucie z zegarka, zgłaszanie bólu | zgody zdrowotne |
-| M-6 | Waga i tętno maksymalne w profilu. Forma, obciążenie i profil z dziennika są | M-5 |
-| M-7 | Poranny brief trenera i wysyłka raportu. Raport tygodnia i miesiąca na ekranie jest | M-5, M-9 |
+| M-5 | Tętno, sen i samopoczucie z zegarka. Zgłaszanie bólu jest gotowe i czeka na tekst zgody | zgody zdrowotne |
+| M-6 | Waga i tętno maksymalne w profilu. Reszta profilu sportowego jest | M-5 |
+| M-7 | Wysyłka porannego przeglądu i raportu. Na ekranie oba są | M-9 |
 | M-8 | Zamknięte w etapie 3. Rekordy z dziennika i wpisane, przewidywane czasy jako przedział | — |
 | M-9 | Włączenie powiadomień na telefon (mechanizm gotowy, nieaktywny) i praca bez internetu. Ustawienia są | decyzja Dyrektora |
 | M-10 | Zrobione na próbnym intervals.icu. Zostaje odbiór na prawdziwym zegarku i drugi zakres w zgłoszeniu aplikacji (`convergence/INTERVALS.md`) | prawdziwy odbiór zegarka |
@@ -339,11 +359,12 @@ Formy nie warto robić przed etapem 4. Dopóki dziennik jest niekompletny, wykre
 3. Powiadomienia wymagają cofnięcia zasady „bez service workera”. Kiedy? **Rekomendacja: zaraz po starcie Bety.**
 4. Dawne dane zdrowotne: przeniesienie za osobną zgodą czy plik dla zawodnika? Potrzebne dopiero przed etapem 8.
 5. Rozmowa z Czesławem w One: po zamknięciu prac nad bramą prywatności AI.
-6. Radio, GIF, gra, porównywarka, odczyt zrzutów i zdjęć: przenieść czy świadomie pożegnać?
+6. Radio, GIF, gra, odczyt zrzutów i zdjęć: przenieść czy świadomie pożegnać?
 7. Zakresy zdrowotne dla trenera: warunek w Genesis czy zniknąć z ekranu zgód? **Decyzja z 24.12.2026: twardy warunek w Genesis, bez rozszerzania wcześniejszych zgód.** Wykonane dla odczuć (tętno i żywienie już tak działały).
 8. Notatki trenera w kopii danych zawodnika. **Decyzja z 24.12.2026: zostają w kopii, trener jest o tym uprzedzony.** Wykonane. Szczegóły w `convergence/DO-KONSULTACJI-PRAWNEJ.md`
 9. Nowe wersje tekstów zgód i kategoria Regeneracja: `convergence/PROJEKT-ZGODY-FAZA2.md` czeka na prawnika i zatwierdzenie. Do tego czasu regeneracja w Becie jest zamknięta.
 10. Zgoda na AI: potrzebny dostawca, umowa powierzenia i zmiana zdania „nie przekazujemy modelom AI”. Do tego czasu brama AI odmawia wszystkim.
+11. Finalizacja 24.12.2026: komplet projektów zgód, w tym nowa „Ból i dyskomfort”, czeka na prawnika (`convergence/PAKIET-PRAWNY.md`), wymagania Miasta Dobra są u właściciela Heritage (`convergence/WYMAGANIA-HERITAGE.md`), kontrakt Czesława w `BRAMA-AI-KONTRAKT.md`.
 
 ## 8. Czego nie zweryfikowano
 
@@ -360,10 +381,10 @@ Błędy i luki, na których już się sparzyliśmy, zebrane z prac nad dzienniki
 | Bieg z zegarka i ten sam wpisany ręką to nie zawsze jeden trening | jest: nic nie łączy się samo, o niepewną parę pytamy zawodnika | `rc3-kilometry.test.mjs`, `ten-sam-bieg.test.mjs`, `convergence-intervals.test.mjs` |
 | Cofnięcie decyzji oddaje wszystko, także rozmowę pod treningiem | jest: wycofanie to kolejna wersja, a słowa zawodnika i trenera zostają | `wspolne-one.test.mjs`, `beta-odczucia.test.mjs` |
 | Trener nie dostaje danych o zdrowiu tylko dlatego, że jest trenerem | jest: osobna zgoda dla One i osobna dla trenera | `wspolne-one.test.mjs` pyta każdym poleceniem serwera, `convergence-zdrowie.test.mjs` |
-| Notatki i raporty dla trenera czyta wyłącznie trener | notatki widzi na ekranie tylko autor. Raport tygodnia i miesiąca to same liczby z dziennika, widzi go zawodnik i trener z jego zgodą. Porannego briefu jeszcze nie ma (M-7) | `wspolne-one.test.mjs` pyta każdym poleceniem serwera, `coach-pro.test.mjs`. Nowe polecenie wchodzi do tej próby samo (`convergence/polecenia-serwera.mjs`) |
+| Notatki i raporty dla trenera czyta wyłącznie trener | notatki widzi na ekranie tylko autor. Raport tygodnia i miesiąca to same liczby z dziennika, widzi go zawodnik i trener z jego zgodą. Poranny przegląd pomija dane o zdrowiu | `wspolne-one.test.mjs` pyta każdym poleceniem serwera, `coach-pro.test.mjs`. Nowe polecenie wchodzi do tej próby samo (`convergence/polecenia-serwera.mjs`) |
 | Dane wychodzą do modelu AI dopiero po zgodzie, w najmniejszym zakresie, bez nazwiska | jest zakaz i jedna brama: osobna zgoda na każdy cel w Genesis, stała lista pól, brak pól wskazujących osobę. Brama nie jest podłączona i odmawia wszystkim, dopóki nie ma zatwierdzonego tekstu | `wspolne-one.test.mjs`, `brama-ai.test.mjs`, `zgody-osoby.test.mjs`, `BRAMA-AI-KONTRAKT.md` |
 | Tekst od maszyny jest podpisany jako propozycja, a zatwierdza go człowiek | jest dla generatora: powstaje szkic, a do kalendarza trafia dopiero po zatwierdzeniu | `coach-pro.test.mjs`. Ten sam warunek obowiązuje raporty (M-7) i Czesława |
-| Sen, HRV, tętno spoczynkowe i ból to też dane o zdrowiu | jest: osobna zgoda „Regeneracja” w Genesis. W Becie zamknięta, bo jej tekst nie jest zatwierdzony. Bólu One nie zbiera | `zgody-osoby.test.mjs`. Przed M-5: zatwierdzony tekst (`convergence/PROJEKT-ZGODY-FAZA2.md`) |
+| Sen, HRV, tętno spoczynkowe i ból to też dane o zdrowiu | jest: osobna zgoda „Regeneracja” w Genesis. W Becie zamknięta, bo jej tekst nie jest zatwierdzony. Tak samo ból | `zgody-osoby.test.mjs`, `bol.test.mjs`. Przed M-5: zatwierdzony tekst (`convergence/PROJEKT-ZGODY-FAZA2.md`) |
 | Dawna zgoda nie rozszerza się przy przejściu | jest: One pyta od nowa, dowód starej zgody zostaje w starej bazie | `migracja/mapa-zrodla.mjs`, `migracja-zrodlo.test.mjs` |
 | Usunięcie konta sięga każdej tabeli i każdego pliku | jest: nowa tabela bez wpisu w mapie zatrzymuje testy | `convergence-usuwanie.test.mjs`, `hosting-kopie.test.mjs` |
 | Osoba sama pobiera kopię swoich danych | jest: Moje konto, zakładka Moje dane, HTML i JSON | `convergence-b10.test.mjs` |
@@ -397,10 +418,9 @@ Każdy zaczyna od głowy `codex/biegamy-rc3-zlozenie`, pracuje na własnej gał�
 
 ### Klaudiusz III: Operation One
 
-1. Panel zespołu liczy się 0,9 s przy 22 zawodnikach z 300 biegami i przez ten czas serwer nikomu nie odpowiada. Przed większą grupą trzeba to skrócić.
-2. Zawodnik, który nie dał zgody na plan, jest w panelu niewidoczny. Ma być z opisem „brak zgody na plan”.
-3. M-7 w części, która nie czeka na zgody: poranny przegląd na starcie trenera z planu i dziennika, bez danych o zdrowiu i bez wysyłki.
-4. M-11: produkty z markami i kodami kreskowymi oraz dawna biblioteka przepisów.
+1. Wykonane: szybki panel zespołu, osoby bez zgody na plan, poranny przegląd, ból, profil sportowy i porównywarka.
+2. Po zatwierdzeniu tekstów zgód: próba bólu i regeneracji z prawdziwymi dokumentami, waga i tętno maksymalne w profilu.
+3. M-11: produkty z markami i kodami kreskowymi oraz dawna biblioteka przepisów.
 
 ### Klaudiusz I: złożenie, przejście, serwer
 

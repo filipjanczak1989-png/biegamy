@@ -115,6 +115,8 @@ test('powrót: stara baza dostaje wszystko, co powstało w One, dokładnie raz, 
     const {aktywnosci,rozmowy}=o.uslugi,dzien='2026-12-20'
     for(const [i,rodzaj] of ['Rower','Trening siłowy'].entries())aktywnosci.zapiszAktywnosc(o.p,id,{id:String(i).repeat(32),wersja:0,rodzaj,dzien,minuty:40,metry:null})
     aktywnosci.wycofajAktywnosc(o.p,id,{id:'1'.repeat(32),wersja:1,aktywna:false})
+    o.uslugi.trener.zapiszProfilSportowy(o.p,id,{wersja:0,cel:null,opisCelu:'',dystans:null,odRoku:null,dni:[],dlugiBieg:null,pora:null,nawierzchnie:[],sprzet:'',uwagi:TAJNE+' profil'})
+    o.uslugi.trener.zapiszBol(o.p,id,{id:'9'.repeat(32),wersja:0,dzien:new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'}),miejsce:'Kolano',strona:'lewa',nasilenie:'Lekki',wplyw:'Trenuję normalnie',opis:TAJNE+' ból',stan:'trwa',koniec:null,dlaTrenera:false})
     // Rower, który stara baza ma, poprawiony dopiero w One.
     const dawny=aktywnosci.lista('biegamy',ala).find(w=>w.rodzaj==='Rower'&&w.zegarek)
     aktywnosci.zapiszAktywnosc(o.p,id,{id:dawny.id,wersja:dawny.rewizja,rodzaj:'Rower',dzien:dawny.dzien,minuty:95,metry:32000})
@@ -144,6 +146,13 @@ test('powrót: stara baza dostaje wszystko, co powstało w One, dokładnie raz, 
     assert.deepEqual([ocena,znacznik],[null,undefined])
   },'trener')
   o.g.udzielZgody(ala,{org:'biegamy',odbiorca:trener,zakresy:['odczucia'],tekst:'proba-zgody'})
+  // Zakres obejmuje nowe dane. Ocenę sprzed zgody zawodniczka pokazuje świadomie, zapisując ją jeszcze raz.
+  await sesja(o,trener,async id=>assert.equal(podBiegiem(id).ocena,null,'pierwsze nadanie zakresu odsłoniło ocenę sprzed zgody'),'trener')
+  await sesja(o,ala,async id=>{
+    const ocena=(wersja,dlaTrenera)=>o.uslugi.rozmowy.ocenaTreningu(o.p,id,{dostawca:'intervals',id:'i8800001',feel:'good',comment:TAJNE+' samopoczucie',wersja,dlaTrenera})
+    ocena(1,false)
+    ocena(2,true)
+  })
   await sesja(o,trener,async id=>{
     const w=o.uslugi.terminy.czytaj(o.p,id,ala),[pierwszy,drugi]=w.plan
     let wersja=o.uslugi.terminy.zapisz(o.p,id,{cel:ala,data:'2027-01-12',id:null,metry:15000,typ:'Długi bieg',wersja:w.wersja}).wersja
@@ -180,10 +189,10 @@ test('powrót: stara baza dostaje wszystko, co powstało w One, dokładnie raz, 
     assert.equal(raport.doDecyzji.ukryteBiegi.length,1)
     assert.equal(raport.doDecyzji.odwolanePlany.length,1)
     assert.equal(raport.doDecyzji.wezszyWidok,2,'wpis dla znajomych i wpis z prywatnego profilu zostają w One')
-    const {aktywnosciInneNizBieg,zmienioneAktywnosci,decyzjeOWykonaniuPlanu,odczuciaPodTreningami,odpowiedziPodTreningami,notatkiTrenera,blokiPlanu,szkicePlanow,rekordyWpisane,startyZawodnika,wpisyZywienia,zaplanowanePosilki,innyRodzajBiegu}=raport.doDecyzji
+    const {aktywnosciInneNizBieg,zmienioneAktywnosci,decyzjeOWykonaniuPlanu,odczuciaPodTreningami,odpowiedziPodTreningami,notatkiTrenera,blokiPlanu,szkicePlanow,rekordyWpisane,startyZawodnika,wpisyZywienia,zaplanowanePosilki,profileSportowe,zgloszeniaBolu,innyRodzajBiegu}=raport.doDecyzji
     assert.deepEqual([aktywnosciInneNizBieg,zmienioneAktywnosci,decyzjeOWykonaniuPlanu,odczuciaPodTreningami,odpowiedziPodTreningami],[1,1,0,1,1],'raport mówi, czego plik nie przenosi, a wycofanej aktywności i dawnej bez zmian nie liczy')
     assert.deepEqual([notatkiTrenera,blokiPlanu,szkicePlanow],[1,1,1],'praca trenera zapisana tylko w One, bez usuniętego szkicu')
-    assert.deepEqual([rekordyWpisane,startyZawodnika,wpisyZywienia,zaplanowanePosilki],[1,1,1,1])
+    assert.deepEqual([rekordyWpisane,startyZawodnika,wpisyZywienia,zaplanowanePosilki,profileSportowe,zgloszeniaBolu],[1,1,1,1,1,1])
     assert.deepEqual(innyRodzajBiegu,[poprawiony.id],'rodzaju starego rekordu plik nie zmienia, tylko go wskazuje')
     assert.ok(!plik.includes(TAJNE))
     assert.ok(!/\bdelete\b|\btruncate\b|\bdrop\b/i.test(plik.replace(/'(?:[^']|'')*'/g,"''")),'plik niczego nie kasuje')

@@ -12,7 +12,7 @@ export function historiaSerii(db,wpis,medal){
     PRIMARY KEY(org,konto,seria,wersja)
   ) STRICT;
   CREATE INDEX IF NOT EXISTS historia_osoby ON zdarzenia(org,konto,nr DESC)`)
-  const odczyt=db.prepare('SELECT wersja,feel,comment,dla FROM oceny_serii WHERE org=? AND konto=? AND seria=? ORDER BY wersja DESC LIMIT 1')
+  const odczyt=db.prepare('SELECT wersja,feel,comment,dla,czas FROM oceny_serii WHERE org=? AND konto=? AND seria=? ORDER BY wersja DESC LIMIT 1')
   const zapisz=db.prepare('INSERT INTO oceny_serii VALUES(?,?,?,?,?,?,?,?)')
   const lista=db.prepare("SELECT nr,data,klucz,wartosc,rodzaj FROM zdarzenia WHERE org=? AND konto=? AND rodzaj LIKE 'trening/%' ORDER BY nr DESC")
   const strona=db.prepare("SELECT nr,data,klucz,rodzaj FROM zdarzenia WHERE org=? AND konto=? AND rodzaj LIKE 'trening/%' AND nr<? ORDER BY nr DESC LIMIT 31")
@@ -69,11 +69,11 @@ export function historiaSerii(db,wpis,medal){
         tydzien:plan.tydzien,serie:plan.serie}
     }
     const mozna=w=>Boolean(relacja&&w.rodzaj==='trening/'+relacja&&aktywne(w))
-    const odbiorca=p.odbiorcaOceny(s,konto),ukryte=trener&&p.zakresyRaportu?.(s,konto).odczucia===false
+    const odbiorca=p.odbiorcaOceny(s,konto),ukryte=trener&&p.zakresyRaportu?.(s,konto).odczucia===false,odOdczuc=p.poczatekZakresu?.(s,konto,'odczucia')??0
     const ocenaWpisu=w=>{
       const r=odczyt.get(...zakres,w.nr)
-      if(!r||(trener&&(ukryte||!mozna(w)||r.dla!==odbiorca)))return null
-      return {wersja:r.wersja,feel:r.feel,comment:r.comment,dlaTrenera:mozna(w)&&r.dla===odbiorca}
+      if(!r||(trener&&(ukryte||!mozna(w)||r.dla!==odbiorca||!(r.czas>odOdczuc))))return null
+      return {wersja:r.wersja,feel:r.feel,comment:r.comment,dlaTrenera:mozna(w)&&r.dla===odbiorca&&r.czas>odOdczuc}
     }
     if(typ==='ocenaSerii'){
       wymagaj(!trener,403)

@@ -10,6 +10,175 @@ Dla Astry Cloud. Niezależny odbiór istniejących mechanizmów prywatności w B
 | Środowisko | Node 24.12.0, prawdziwy serwer HTTP One w trybie Bety z tekstami zgód, dane wyłącznie syntetyczne |
 | Wynik etapu 1 | 10 prób: 8 zielonych, 2 oznaczone `todo` (ustalenia F1 i F2). Identyczny na obu złożeniach. Oba ustalenia zamknięte w fazie II, opisanej niżej |
 
+## Operation Genesis, Final Consent Fix (24.12.2026): raport dla Klaudiusza I i Astry Cloud
+
+Punkt wyjścia: zamrożona finalizacja `e4053bc9a19b8d95adc12d48a686032458b0e366`. Scalone złożenie `claude/sweet-hamilton-fh9lie` na `e54a6032d000ea9a6079c0dd43f363c0fb79f530`. Bez produkcji, prawdziwych danych, `main`. Projekty zgód nieaktywne. Żadnych nowych funkcji.
+
+**Usterka.** Zawodnik cofał trenerowi sam zakres zdrowotny i nadawał go znowu, a trener znów widział dane sprzed cofnięcia. Klaudiusz III zgłosił to dla bólu i przygotował cztery reprodukcje (odczucia, tętno, żywienie, ból). Moja reprodukcja potwierdziła wszystkie cztery i dodała piąty przypadek: nowy trener z zakresem żywienia dostawał posiłki z czasu poprzedniego trenera.
+
+Tego nie złapał żaden z moich wcześniejszych odbiorów. Odbiór 3 cofał i nadawał zgodę na treningi, nie sam zakres zdrowotny, i na tej podstawie zapisałem, że ponowna zgoda nie odsłania dawnych danych. Dla zakresów zdrowotnych to zdanie było nieprawdziwe.
+
+**Rozwiązanie.** Istniejący mechanizm okresów zgody w Genesis rozszerzony na wszystkie zakresy zdrowotne. Genesis liczy początek bieżącego okresu każdego zakresu z historii decyzji, One i brama AI pytają o niego jedną funkcją. Zasady Dyrektora, tabela per zakres, miejsca w kodzie i osiem ograniczeń: `CYKL-ZGODY.md`.
+
+**Przebieg.** Dwa etapy, bo zasady doszły w dwóch poleceniach. Stan pośredni `827aa6ae` zamykał ponowne nadanie i dziedziczenie przez nowego trenera, ale pierwsze nadanie nadal odsłaniało historię. Commit końcowy wprowadza zasadę „pierwsze nadanie obejmuje nowe dane”.
+
+**Sprawdzone:**
+
+| Zasada | Dowód |
+|---|---|
+| Pierwsze nadanie obejmuje nowe dane | odbiór 15c: wszystkie zakresy naraz, dzień po zebraniu danych; trener nie dostaje niczego wcześniejszego, nowe dane widzi od razu. Próba Chromium `dziennik` |
+| Cofnięcie odbiera dostęp natychmiast | odbiór 15: każdy zakres z osobna, także strona trenera otwarta przed cofnięciem |
+| Ponowne nadanie nie odsłania wcześniejszych danych | odbiór 15, 15b, cztery próby `zakres-ponowny.test.mjs` |
+| Zawodnik zachowuje historię i może ją pokazać | odbiór 15 i 15c: własny widok i kopia danych mają wszystko; notatka i zgłoszenie bólu zapisane ponownie są widoczne, historia zgłoszenia sprzed cofnięcia nie wraca |
+| Raporty i statystyki pochodne | panel, poranny przegląd, analiza, raport okresu: sygnał z dawnych ocen nie wraca |
+| Pamięć podręczna | znacznik pamięci panelu zawiera początki zakresów; wynik po restarcie identyczny |
+| Przyszłe integracje AI | brama odrzuca rekordy zdrowotne trenera sprzed dnia nadania (`brama-ai.test.mjs`), kontrakt ma rozdział o okresie zakresu |
+| Zmiana trenera | nowa trenerka nie dostaje danych zdrowotnych sprzed swojej zgody, były trener niczego |
+| Brak skutków ubocznych | treningi z nieprzerwanej zgody zostają widoczne |
+
+**Błędy złapane po drodze przez istniejące próby:**
+
+- Pierwsza wersja niosła początki okresów w profilu osoby i trener dostawał je poleceniem `plan` (czasy decyzji zawodnika). Wykrył to przegląd izolacji w odbiorze 3. Początki są wycinane razem z numerami okresów, z własną mutacją.
+- Potwierdzenie przeczytania zgłoszenia bólu przestało działać, bo w jednym wywołaniu zabrakło początku okresu. Wykryła to próba Klaudiusza III w `bol.test.mjs`.
+
+**Zmiany w cudzych plikach, do wiadomości Klaudiusza III:**
+
+- `widok-treningow.mjs`: zdanie „Trener zobaczy ten wpis, gdy dasz mu zgodę na odczucia” obiecywało coś, co po decyzji Dyrektora nie jest prawdą. Nowe: „Trener nie ma dziś zgody na odczucia. Gdy mu ją dasz, zapisz ten wpis jeszcze raz, żeby go zobaczył.”
+- `convergence/proba-dziennika.py`: po zgodzie notatka zostaje zakryta, zawodnik zapisuje ją ponownie i dopiero wtedy trener ją widzi; w diecie wczorajszy posiłek zakryty, posiłek zapisany po zgodzie widoczny.
+- `convergence/reprodukcja-zakresu.mjs` przeniesiony do zestawu jako `zakres-ponowny.test.mjs`, treść prób bez zmian.
+- `bol.mjs`, `rozmowa-treningu.mjs`, `pomiar-biegu.mjs`, `historia-serii.mjs`, `dziennik-jedzenia.mjs`, `zespol-trenera.mjs`: po jednym warunku w miejscu odczytu.
+- Odbiór 3 i 4 (moje): po zgodzie zegar próby przesuwa się o minutę.
+
+**Zgoda na ból:** jeden nieaktywny dokument, `PROJEKT-ZGODY-BOL.md`, ujednolicony z dwóch wersji, z odpowiedziami na pytania do mnie i z nowym zdaniem o zakresie. Proponowane zdanie o zasadzie dla wszystkich zakresów: `PROJEKT-ZGODY-FAZA2.md`.
+
+**Najważniejsze ograniczenie:** żywienie ma granicę co do dnia. Przy pierwszym nadaniu trener widzi posiłki z dnia zgody wpisane przed nią. Pozostałe siedem w `CYKL-ZGODY.md`.
+
+**Wyniki na końcowym drzewie, kompletne środowisko:**
+
+- Testy: 1018, zielonych 1017, czerwonych 0, pominięty 1 („Izolacja POSIX na Windows”).
+- Mutacje zgód: 99 z 99 wykrytych (`convergence/mutacje-zgod.mjs`, w tym 17 wzorców cyklu zgody). Cztery mutacje reguły w bramie AI uruchomione ręcznie, wszystkie wykryte. Po drodze przeżyły cztery mutacje: dwie pokazały brak prób (potwierdzenie przeczytania dawnego zgłoszenia bólu, pamięć panelu przy cofnięciu i nadaniu bez odczytu pomiędzy) i dostały próby; dwie pokazały zbędny kod (granica ze zgody na treningi, usunięta; filtr decyzji wobec bieżącego trenera, zostawiony jako drugi zamek i opisany w pliku mutacji).
+- Chromium: **30 z 31.** Próba `historia` nie przechodzi: `AssertionError: podpowiedź: zostaje zegarek`. Nie liczę jej jako zaliczonej. Co wiem: ta sama próba na tym samym kodzie przeszła 24.12 przed północą (pełny przebieg 31 prób na `e9c80c4` z jedną czerwoną, `zdrowie`, naprawioną potem w tej dostawie), a 25.12 o 00:23 nie przechodzi ani na końcowym drzewie, ani na niezmienionym `e9c80c4`. Dane próbne tej próby są zakotwiczone w dniu 22.12.2026 (`migracja/stara-probna.mjs`), a próba liczy od dzisiejszej daty. Przyczyny w kodzie nie ustaliłem dalej: to próba i dane Klaudiusza III, poza zakresem tej poprawki. Pozostałe 30 prób, w tym zmienione `dziennik` i `zdrowie`, przechodzi.
+- Mutacji nie uruchamiałem dla ocen serii mobilności (brak próby).
+
+Dla Klaudiusza I: wszystkie liczby wyżej dotyczą commitu zamrożenia tej gałęzi. Stany pośrednie `827aa6ae` i `e9c80c47` nie są dostawą.
+
+## Finalizacja (24.12.2026): raport dla wspólnego złożenia i niezależnego audytu
+
+Punkt wyjścia: `861c4d580ccb840eed88964ccce06da7b56367c8`. Odbiór dotyczy wspólnego złożenia `claude/sweet-hamilton-fh9lie` na `13e85d93bf1e77c8c557c59c5ef900aa689b9c42` (24.12.2026, 20:22 czasu polskiego), scalonego do tej gałęzi. Klaudiusz III pracował przez cały czas tego odbioru: wszystko, co doda po `13e85d93`, jest poza nim. Bez produkcji, bez prawdziwych danych, bez `main`, bez zewnętrznych modeli.
+
+Uwaga o przebiegu. Złożenie zmieniało się pod odbiorem dwa razy, więc odbiór szedł w trzech rundach:
+
+| Runda | Złożenie | Co doszło | Commit tej gałęzi |
+|---|---|---|---|
+| 1 | `7c20967c` | nic nowego | `66192068` |
+| 2 | `41bf2d25` | poranny przegląd trenera, pamięć wyników panelu, plan na zegarek | `f0c8876e`, `828c10c6` |
+| 3 | `13e85d93` | zgłoszenia bólu, profil sportowy, porównywarka | commit zamrożenia |
+
+Rundę 1 zrobiłem na nieaktualnym złożeniu, bo uznałem, że głowa Klaudiusza III się nie zmieniła. Sprawdzenie było wadliwe: lokalna kopia wskaźnika gałęzi się nie odświeżyła. Zauważyłem to przy wypychaniu. Od tej chwili sprawdzam głowę na serwerze, nie lokalnie.
+
+### Sprostowanie do raportu z fazy III
+
+W fazie III napisałem, że 4 testy i 10 prób Chromium nie przechodzą „z powodów środowiskowych, tak samo na kodzie bez moich zmian”, a dla dwóch prób, że przyczyny nie ustaliłem. To było błędne w trzech miejscach:
+
+1. Przyczyną nie był kontener. Nie uruchomiłem `node one/instaluj.mjs` (brak `one/next-lokalny` i zależności World) i nie miałem programu `caddy`. Klaudiusz III opisał oba wymagania w `INSTALACJA.md` i `PARYTET.md`. Jego środowisko i moje nie różnią się niczym poza tym, że on je przygotował, a ja nie.
+2. Porównanie z kodem bazowym w tym samym niekompletnym środowisku niczego nie dowodziło.
+3. Jedna z dziesięciu prób, `dziennik`, po uzupełnieniu środowiska nadal nie przechodziła. To była prawdziwa porażka wywołana moją zmianą F1, opisana niżej.
+
+### 1. Rozliczenie 10 prób Chromium
+
+| Próba | Przyczyna w fazie III | Po uzupełnieniu środowiska |
+|---|---|---|
+| `domyslna`, `--telefon`, `--wizyta --kolejka`, `--podcast`, `--world`, `ekrany`, `przejscie`, `atleta` | brak `node one/instaluj.mjs` | przechodzi bez zmiany kodu |
+| `https` | brak `caddy` | przechodzi bez zmiany kodu |
+| `dziennik` | brak `instaluj.mjs`, a pod spodem prawdziwy błąd | nie przechodziła na `861c4d58`. Po naprawie przechodzi |
+
+Błąd pod próbą `dziennik` (mój, z F1): zawodnik zaznaczał „pokaż ocenę trenerowi”, ekran odpowiadał „Trener widzi ten wpis”, a trener bez zakresu odczuć w Genesis wpisu nie widział. Serwer odmawiał poprawnie, ekran zawodnika mówił nieprawdę.
+
+Naprawił to Klaudiusz III w `50dfa74` (17:18), po scaleniu mojej fazy III, zanim ja to znalazłem. Ja doszedłem do tej samej poprawki niezależnie, na starym złożeniu: zakresy trenera jadą do ekranu zawodnika także bez włączonych tekstów zgód, ekran mówi wprost o braku zgody na odczucia, a próba najpierw sprawdza odmowę, potem zgodę. Przy scalaniu przyjąłem jego wersję trzech plików (`tozsamosc.mjs`, `widok-treningow.mjs`, `proba-dziennika.py`) w całości. Mojej zmiany w jego plikach w dostawie nie ma.
+
+Wynik w kompletnym środowisku: na scalonym drzewie rundy 3 wszystkie 31 prób z `convergence/proby.mjs` ma kod 0, bez nieoczekiwanych połączeń sieciowych. Tak samo było w rundzie 1 i 2.
+
+Wynik testów w kompletnym środowisku: na scalonym drzewie rundy 3: 1007 testów, 1006 przeszło, 0 porażek, 1 pominięty („Izolacja POSIX na Windows”, próba tylko dla Windows). Runda 2: 994 testy, jedna czerwona (`inwentaryzacja.test.mjs` wykryła mój plik workflow poza `one/`; po przeniesieniu do `one/ci/` przechodzi). Runda 1: 972 testy, 0 czerwonych.
+
+### 2. Powtarzalne środowisko odbiorowe
+
+`one/SRODOWISKO-ODBIORU.md` i `one/odbior-srodowisko.mjs`. Skrypt sprawdza dziesięć wymagań (Node 24.12.0, strefa, `instaluj.mjs`, rsync, caddy, age, Postgres, przeglądarka, Pillow, playwright) i kończy się kodem 1 ze słowem NIEWAŻNE, gdy czegoś brakuje. Reguła: wynik liczy się tylko ze środowiska, w którym skrypt kończy się kodem 0. Próba skryptu: `odbior-srodowisko.test.mjs` (pusty PATH daje kod 1).
+
+### 3. Komunikacja, załączniki, zawody, statystyki
+
+**Runda 3, `13e85d93`: zgłoszenia bólu, profil sportowy, porównywarka.** Bramka zatrzymała scalenie na 10 nowych poleceniach. Ból to dane o zdrowiu i Klaudiusz III zbudował go w tej samej architekturze co Regenerację: własna kategoria i własny zakres w Genesis, zamknięte, dopóki nie ma zatwierdzonego rozdziału zgody. Mój odbiór 14a potwierdza to niezależnie w Becie: zapis odrzucony, zakresu nie da się dać trenerowi, zgody nie ma na ekranie zgód, w bazach nie ma śladu. Odbiór 14b sprawdza izolację tam, gdzie zapis działa (świat bez tekstów zgód): „pokaż trenerowi” bez zakresu bólu jest odrzucane, trener z zakresem nie widzi zgłoszenia niepokazanego, sześć niepowołanych sesji nie dostaje niczego, panel i poranny przegląd nie zdradzają miejsca ani nasilenia, zgłoszenie jest w kopii danych i znika z kontem co do bajtu. Próby mutacyjne: trener czyta ból bez zakresu (wykryte), trener z zakresem czyta też niepokazane (wykryte).
+
+Profil sportowy i porównywarka trenera oddają uprawnionym sesjom dane, które podkładam w odbiorze, co wykazały odbiór 12 i pełny odbiór 5; są w rejestrze jako sprawdzone ze znacznikiem i niepowołane sesje nie dostają z nich niczego. Porównywarka między zawodnikami (`porownanie`) i własne pola profilu nie mają moich podłożonych danych: tu polegam na próbach Klaudiusza III.
+
+Nazwa rozdziału w kodzie to „Ból i dyskomfort”. Projekt tekstu tej zgody dopisałem do `PROJEKT-ZGODY-FAZA2.md` na podstawie tego, co kod faktycznie zapisuje i pokazuje. Jest nieaktywny jak reszta pakietu.
+
+**Runda 2, `41bf2d25`:** poranny przegląd trenera (`porannyBrief`) i pamięć wyników panelu (`pamiec-osob.mjs`). Bramka z punktu 5 zatrzymała scalenie na `porannyBrief` jako poleceniu bez wpisu, a pełny odbiór 5 wykazał, że oddaje ono podłożone dane uprawnionemu trenerowi. Jest w rejestrze i w przeglądzie: niepowołane sesje nie dostają z niego niczego.
+
+Pamięć wyników to miejsce, w którym dane mogłyby przeżyć cofnięcie zgody, bo zgody żyją w innej bazie niż ta, którą pamięć obserwuje. Nowy odbiór 13 nie zakłada, jak pamięć działa: po cofnięciu zakresu odczuć, cofnięciu wszystkich zakresów, zmianie trenera, powrocie do poprzedniego trenera i usunięciu konta porównuje odpowiedź rozgrzanego serwera z odpowiedzią po restarcie. Są identyczne i nie niosą danych Ani spoza bieżącej zgody. Próba mutacyjna: pamięć, która ignoruje znacznik zakresów i okresu zgody, jest wykrywana. Pierwsza wersja tej próby nie wykrywała niczego (dane w niej nie zależały od zakresu) i poprawiłem ją, zanim trafiła do dostawy.
+
+Plan biegów na zegarek przez intervals.icu (nowy przepływ danych do zewnętrznej usługi): sprawdziłem tylko, że jego tabele są w mapie danych, a polecenia w rejestrze. Treści wysyłanej na zewnątrz, w tym opisu od trenera, i tekstu ujawnienia nie odbierałem. Tekst ujawnienia jest w kodzie i jest aktywny: pytanie do prawnika, rozdział 8.
+
+Drugie ważne ustalenie: przegląd izolacji z poprzednich faz **nie obejmował 9 poleceń**. Lista poleceń powstawała z czytania źródeł i nie widziała modułów rejestrujących polecenia wieloliniowo: `napisz`, `odczytRozmowy`, `wycofajWiadomosc`, `zglosWiadomosc`, `rozstrzygnijZgloszenie`, `zdjecieZgloszone`, `usunZdjecieRozmowy`, `dodajTelefon`, `usunTelefon`. Moje wcześniejsze zdanie „każde polecenie ze źródeł” było więc nieprawdziwe dla rozmów zawodników i telefonu. Lista pochodzi teraz z działającego serwera (`klub().trener`), razem 320 poleceń. Po objęciu ich przeglądem przecieku nie znalazłem.
+
+Odbiór 11 rozszerzony o podłożone dane:
+
+| Co | Wynik |
+|---|---|
+| Zdjęcie w rozmowie dwóch zawodniczek i w rozmowie z trenerem | widzi autor i adresat, trener tylko swoje. Cudze po numerze: odmowa. 6 niepowołanych sesji, zero przecieków |
+| Miejsce wykonania w pliku zdjęcia (EXIF) | nie wychodzi do adresata ani do kopii danych i nie leży w żadnej bazie |
+| Zgłoszenie wiadomości | treść widzi tylko moderator. Trenerka bez relacji, właścicielka i obca organizacja nie |
+| Zapis na zawody z kalendarza | trener Ani widzi jej zapis, druga zawodniczka i trenerka bez relacji nie |
+| Wynik startu, statystyki, porównanie | trener z zakresem widzi, pozostali nie |
+| Kopia danych Ani | zawiera start z wynikiem, zdjęcia, rozmowę |
+| Usunięcie konta | tekst rozmów i bajty zdjęć znikają z baz, także po restarcie |
+
+Próby mutacyjne dla nowych sprawdzeń: zdjęcie rozmowy wydawane każdemu (wykryte), lista zgłoszeń wydawana każdemu z organizacji (wykryte), pamięć panelu bez znacznika zgody (wykryte), dwie reguły wglądu trenera w ból (wykryte). Reguły zapisów na zawody i czyszczenia EXIF nie mutowałem: sprawdzają je próby wprost, ale dowodu mutacją nie ma.
+
+### 4. Mapa danych, eksport, usuwanie, kopie
+
+- Wszystkie tabele, które serwer może utworzyć, są w mapie danych, w tym nowe: zdjęcia rozmów, zgłoszenia wiadomości, urządzenia powiadomień, zawody. Wyjątków nie ma (`POZA_MAPA={}`).
+- Poza mapą jest `heritage_rewizje`. Serwer One jej dziś nie tworzy. Wymaganie przekazane właścicielowi Heritage.
+- Eksport i usunięcie sprawdzone na danych z etapów 5 do 8 (odbiór 11) i wcześniejszych (odbiór 5, 8, 10, pełny odbiór 4). Kopie zapasowe: odbiór 5b, 6g, pełny odbiór 4.
+- Bez zmian do decyzji: usunięcie konta kasuje całą rozmowę dwóch zawodników, także słowa i zdjęcia drugiej osoby (pytanie do prawnika, rozdział 6).
+
+### 5. Bramka CI na nowe polecenia
+
+- `convergence/izolacja-rejestr.json`: każde z 320 poleceń ma wpis. 39 oddaje uprawnionej sesji podłożone dane, więc przegląd niepowołanych sesji dowodzi ich izolacji. 172 zapisują. 109 to odczyty w przeglądzie bez podłożonych danych: to jawny dług, nie dowód. Dług wzrósł ze 107 do 109 przy scaleniu rundy 3 (licznik nowych zgłoszeń bólu i porównywarka zawodników) i podniosłem limit świadomie, z opisem w teście.
+- `izolacja-polecen.test.mjs`: nowe polecenie bez wpisu, martwy wpis i wzrost długu ponad 109 zatrzymują test. Bramka zadziałała dwa razy na prawdziwych zmianach: zatrzymała `porannyBrief` w rundzie 2 i 10 poleceń w rundzie 3. Ma samokontrolę.
+- Odbiór 12 i pełny odbiór 5 sprawdzają na prawdziwym serwerze, że wpisy „z podłożonymi danymi” są prawdziwe. W rundzie 3 poprawiły mój błąd: wpisałem profil sportowy i porównywarkę trenera jako odczyty bez danych, a próby wykazały, że oddają podłożone dane.
+- `one/ci/one-izolacja.yml`: gotowy workflow GitHub Actions. Najpierw samokontrola, potem rejestr, potem próby izolacji. Tylko odczyt, bez sekretów. **Nie jest aktywny.** Gałąź One nie może zmieniać niczego poza `one/` (`inwentaryzacja.test.mjs`), więc włączenie to decyzja Dyrektora: skopiowanie pliku do `.github/workflows/`.
+- Dowód działania: workflow był przez trzy commity w `.github/workflows/` na tej gałęzi. Przebieg 1 (`66192068`): czerwony, 6 prób padło na wysłaniu zdjęcia, bo runner nie miał Pillow. Przebieg 2 (`f0c8876e`): czerwony, `pip` zainstalował Pillow tam, gdzie `python3 -I` go nie widzi. Przebieg 3 (`828c10c`, numer 51650152483): zielony, wszystkie kroki. Dwa czerwone przebiegi były błędami środowiska i tak je liczę: nie jako zaliczone, tylko jako powód dopisania Pillow do wymagań.
+
+### 6. Kontrakt bramy AI dla Czesława
+
+`one/BRAMA-AI-KONTRAKT.md`, rozdział „Czesław: ostateczny kontrakt integracji”. Dziesięć warunków, lista rzeczy niemożliwych niezależnie od odpowiedzi modelu i warunki odbioru połączenia. Niczego nie włącza. Do wiadomości audytora: próba „kontrola integracji” nie czyta pobieranego katalogu `one/next-lokalny/`. Sprawdziłem go ręcznie tym samym wzorcem (czysto), ale w CI tego nie ma.
+
+### 7. Zgody do konsultacji prawnej
+
+`convergence/PAKIET-PRAWNY.md` (spis i kolejność czytania), `PROJEKT-ZGODY-FAZA2.md`, nowy `PROJEKT-ZGODY-AI.md` (siedem zgód na AI) i `DO-KONSULTACJI-PRAWNEJ.md` z dwoma nowymi rozdziałami. Nic nie jest aktywne. Projekt zgody „Ból i dyskomfort” powstał w ostatniej rundzie, razem z funkcją, i jest najmniej dojrzałym tekstem w pakiecie. Próba w `zgody-osoby.test.mjs` pada, gdy projekt przejdzie jako zatwierdzony tekst, gdy kod produktu po niego sięgnie albo gdy w `one/dokumenty/` pojawi się tekst zgód na AI.
+
+### Miasto Dobra
+
+Drugiego mechanizmu nie ma. Wymagania dla właściciela Heritage: `convergence/WYMAGANIA-HERITAGE.md`.
+
+### Czego finalizacja nie dowodzi
+
+- Plan na zegarek (intervals.icu) nie ma mojego odbioru treści wysyłanej na zewnątrz.
+- Porównywarka między zawodnikami i własne pola profilu sportowego nie mają moich podłożonych danych.
+- 109 odczytów nie ma podłożonych danych. Niepowołane sesje je wołają i nie dostają znaczników, ale dla nich to słaby dowód.
+- Przegląd nadal nie zna poprawnego kształtu każdego żądania.
+- Workflow CI nie jest włączony i nie obejmuje pełnego zestawu ani prób Chromium.
+- Próby mutacyjne: 82 wzorce zgód (79 moich i 3 dodane przez Klaudiusza III) powtórzone na scalonym drzewie rundy 3, wykryte wszystkie 82. 21 wzorców bramy AI nie powtarzałem, bo `brama-ai.mjs` i `zgody-ai.mjs` się nie zmieniły. Nowa zmiana w `tozsamosc.mjs` (zakresy trenera dla ekranu) i komunikat w `widok-treningow.mjs` nie mają własnej mutacji: pilnuje ich próba Chromium `dziennik`.
+
+### Jak powtórzyć
+
+    export TZ=Europe/Warsaw BM_CHROMIUM=/usr/bin/google-chrome
+    node one/instaluj.mjs && node one/odbior-srodowisko.mjs
+    node --test one/izolacja-polecen.test.mjs one/odbior-srodowisko.test.mjs
+    node --test --test-concurrency=2 one/privacy-odbior.test.mjs one/privacy-odbior-pelny.test.mjs one/zgody-osoby.test.mjs one/brama-ai.test.mjs
+    node --test --test-concurrency=2 "one/*.test.mjs"
+    node one/convergence/proby.mjs
+
 ## Faza III (24.12.2026): raport dla niezależnego audytora
 
 Zakres: notatki trenera, Regeneracja i zgody na AI w Genesis, pełna droga zachowania wkładu do akcji, brama AI dla wszystkich planowanych funkcji, pełny odbiór bezpieczeństwa z próbami Chromium. Gałąź `codex/one-privacy-security`, zawiera wspólne złożenie `7c20967c` (etapy 5 do 8 Operation One).

@@ -48,9 +48,17 @@ Zgadzam się, żeby BiegaMy One zapisywał mój sen, zmienność rytmu serca (HR
 
 Do wykonania po zatwierdzeniu (dziś niezrobione): dopisanie kategorii `regeneracja` do Genesis (`ZDROWIE`, `ZAKRESY`), rozdziału do `dokumenty.mjs` i nazwy na ekran zgód. Do tego czasu tam, gdzie obowiązują zgody, One odmawia zapisu regeneracji (próba `odbiór 9`).
 
-## Ból i kontuzje
+## Ból i dyskomfort (nowa kategoria)
 
-Dziś One nie zapisuje zgłoszeń bólu. Generator pyta o ból i od razu zapomina odpowiedź, co obejmuje zgoda na Odczucia. Jeżeli powstanie dziennik bólu albo kontuzji, powinien dostać własną kategorię i własny tekst, a nie rozszerzać Odczuć: to dane o innym ciężarze i trener nie powinien dostawać ich „przy okazji” notatek.
+Jeden projekt tej zgody, z pytaniami do prawnika: `PROJEKT-ZGODY-BOL.md`. Tutaj nie ma drugiego tekstu.
+
+## Zdanie o zakresach dla trenera (do części wspólnej albo do polityki prywatności)
+
+Po decyzji Dyrektora z 24.12.2026 obowiązuje w kodzie jedna zasada dla wszystkich zakresów zdrowotnych (`CYKL-ZGODY.md`). Proponowane brzmienie dla zawodnika, do oceny prawnika:
+
+Zakres, który dajesz trenerowi, obejmuje dane zapisane od tej chwili. Wcześniejszych trener nie zobaczy, także gdy zakres cofniesz i dasz ponownie. Wcześniejszą notatkę albo zgłoszenie możesz mu pokazać, zapisując je jeszcze raz.
+
+Obowiązująca polityka prywatności mówi dziś tylko o ponownej zgodzie. Kod jest od niej ostrożniejszy, więc nie jest z nią sprzeczny, ale zdanie warto uzupełnić przy najbliższej zmianie tekstów.
 
 ## Analiza przez model AI (nowa, osobna zgoda, na przyszłość)
 

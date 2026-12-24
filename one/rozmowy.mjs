@@ -102,7 +102,7 @@ export function rozmowy(db,{skrzynka,wyslij,poWiadomosci=()=>{},wyciszona=()=>fa
       const k=p.kontekst(s)
       wymagaj(['zawodnik','trener'].includes(k.rola),403)
       if(k.rola==='trener'){
-        const podopieczni=p.wykonaj(s,'plan',{}).osoby.flatMap(a=>{
+        const podopieczni=p.podopieczni(s).osoby.flatMap(a=>{
         const z=p.zakresyRaportu(s,a.id)
         if(z.plan!==true||z.treningi!==true||p.rozmowa(s,a.id)!==k.konto)return []
         return [{id:a.id,nazwa:a.nazwa,...skrzynka(p,s,a.id)}]
@@ -257,7 +257,7 @@ export function rozmowy(db,{skrzynka,wyslij,poWiadomosci=()=>{},wyciszona=()=>fa
     if(z.rodzaj==='zawodnik')wymagaj(poKluczu.get(k.org,z.autor,z.klucz)?.stan==='jest',404)
     return {k,z}
   }
-  return {polecenia,zdjecieDla,polacz(port){znajomiOsoby=port},
+  return {polecenia,zdjecieDla,znajomi:lista,polacz(port){znajomiOsoby=port},
     noweOdZnajomych(p,s){
       const k=zawodnik(p,s)
       return lista(p,k).reduce((n,o)=>n+nowaOd(k,o),0)

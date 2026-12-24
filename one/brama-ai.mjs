@@ -18,6 +18,8 @@
 // 11. Limit wywołań na osobę i cel ogranicza wyciąganie danych porcjami.
 // Kontrakt dla modułów, które chcą z bramy korzystać: BRAMA-AI-KONTRAKT.md.
 import {ZDROWIE} from './genesis/zdarzenia.mjs'
+import {SYSTEM} from './genesis/genesis.mjs'
+import {poczatkiZakresow} from './genesis/most-one.mjs'
 
 const blad=(kod,powod)=>Object.assign(new Error(powod),{kod,powod})
 const tekst=max=>v=>typeof v==='string'&&v.length<=max&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(v)
@@ -66,7 +68,7 @@ const W_ODPOWIEDZI=Object.freeze([
 // uprawnienia({konto,org,rola,podmiot,cel,kategoria}) → true albo cokolwiek innego. kategoria null oznacza samą zgodę na ten cel.
 // dostawcy: {nazwa:{lokalny:true,model,wywolaj(cel,rekordy)}}. Dostawca bez lokalny:true nie zostanie przyjęty.
 // limit: {ile,okno} wywołań na osobę i cel w oknie milisekund.
-export function bramaAI({uprawnienia,dostawcy={},zegar=Date.now,dziennik=[],limit={ile:20,okno:3600000}}){
+export function bramaAI({uprawnienia,poczatek=null,dostawcy={},zegar=Date.now,dziennik=[],limit={ile:20,okno:3600000}}){
   if(typeof uprawnienia!=='function')throw blad(500,'Brama bez uprawnień nie powstaje')
   if(!Number.isSafeInteger(limit?.ile)||limit.ile<1||!Number.isSafeInteger(limit.okno)||limit.okno<1)throw blad(500,'Brama bez limitu nie powstaje')
   const znani=new Map(),zuzycie=new Map()
@@ -124,6 +126,15 @@ export function bramaAI({uprawnienia,dostawcy={},zegar=Date.now,dziennik=[],limi
     if(!wolno(kto,podmiot,cel))throw odmow(cel,dostawca,403,'brak-zgody')
     let czyste
     try{czyste=oczysc(cel,podmiot,dane)}catch(e){throw odmow(cel,dostawca,e.kod??400,e.powod??'zle-dane')}
+    // Model nie dostaje od trenera więcej, niż trener sam może zobaczyć. Zakres zdrowotny obejmuje dane od chwili jego nadania
+    // (convergence/CYKL-ZGODY.md). Brama zna tylko dzień rekordu, więc pilnuje granicy co do dnia: rekord sprzed dnia zgody zatrzymuje
+    // całość, a po ponownym nadaniu także rekord z dnia zgody. Dokładnej granicy pilnuje moduł, który czyta dane tą samą drogą co trener.
+    if(kto.rola==='trener'&&poczatek&&CELE[cel].kategorie.length){
+      const granica=Math.max(...CELE[cel].kategorie.map(kategoria=>poczatek({konto:kto.konto,org:kto.org,podmiot,kategoria})))
+      const ostra=Number.isInteger(granica),dzienZgody=granica>0?new Date(Math.ceil(granica)).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'}):''
+      if(!(granica>=0))throw odmow(cel,dostawca,403,'brak-zgody')
+      if(granica>0&&czyste.rekordy.some(r=>ostra?r.dzien<=dzienZgody:r.dzien<dzienZgody))throw odmow(cel,dostawca,403,'dane-sprzed-zgody')
+    }
     if(!wLimicie(podmiot,cel))throw odmow(cel,dostawca,429,'limit')
     const d=znani.get(dostawca)
     // Model dostaje wyłącznie to: polecenie celu, dane po minimalizacji i ewentualne pytanie. Wszystko zamrożone. Wolny tekst od człowieka
@@ -155,6 +166,12 @@ export function bramaAI({uprawnienia,dostawcy={},zegar=Date.now,dziennik=[],limi
 //  b) osoba ma ważną zgodę na przechowywanie danej kategorii zdrowia,
 //  c) jeśli pyta trener, ma od tej osoby zakres na tę kategorię. Zawodnik pyta wyłącznie o siebie.
 // ai: wynik zgodyAI(g,tekst) z convergence/zgody-ai.mjs. Bez niego albo bez zatwierdzonego tekstu odpowiedź brzmi nie.
+// Początek okresu zakresu zdrowotnego dla trenera, z tej samej funkcji, z której korzysta One. Podaje się go bramie jako „poczatek”.
+export function poczatekZGenesis(g){
+  return ({konto,org,podmiot,kategoria})=>{
+    return poczatkiZakresow(g.zgody(SYSTEM,{org,zawodnik:podmiot}),konto)[kategoria]??0
+  }
+}
 export function uprawnieniaZGenesis({g,zdrowie,ai=null}){
   return ({konto,org,rola,podmiot,cel,kategoria})=>{
     if(rola==='zawodnik'){if(konto!==podmiot)return false}

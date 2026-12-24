@@ -8,7 +8,7 @@ import {join} from 'node:path'
 import {ZDROWIE,wymagaj} from '../genesis/zdarzenia.mjs'
 
 const PLIKI={regulamin:['/regulamin','REGULAMIN-BETY.md'],prywatnosc:['/prywatnosc','POLITYKA-PRYWATNOSCI.md'],zdrowie:['/zdrowie','ZGODY-ZDROWIE.md']}
-const ROZDZIALY={tetno:'Tętno',odczucia:'Odczucia',zywienie:'Żywienie',regeneracja:'Regeneracja'}
+const ROZDZIALY={tetno:'Tętno',odczucia:'Odczucia',zywienie:'Żywienie',regeneracja:'Regeneracja',bol:'Ból i dyskomfort'}
 // Bez tych trzech One nie ruszy. Pozostałe rodzaje danych są zamknięte, dopóki ich rozdział nie pojawi się w zatwierdzonym tekście:
 // dopisanie rozdziału do ZGODY-ZDROWIE.md jest jedynym sposobem, żeby je otworzyć.
 export const PODSTAWOWE=['tetno','odczucia','zywienie']

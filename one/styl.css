@@ -324,7 +324,7 @@ progress::-moz-progress-bar{background:var(--ogień)}
 .sig-menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(156px,1fr));gap:4px;margin:0 0 18px;align-items:stretch}
 .sig-menu button{display:flex;align-items:center;text-align:left;gap:10px;font-size:.9rem;line-height:1.28;padding:9px 12px;background:none;border-color:transparent;color:#dbdee4}
 .sig-menu svg{flex:none;width:20px;height:20px;fill:none;stroke:#ff975d;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
-.sig-menu button:first-child,.sig-menu button.glowny{background:#342118;color:#ffb387}
+.sig-menu button:first-of-type,.sig-menu button.glowny{background:#342118;color:#ffb387}
 .sig-menu button:hover{background:#2a2c31;color:white}
 @media(min-width:1180px){
  main:has(>.sig-menu){display:grid;grid-template-columns:216px minmax(0,1fr);column-gap:34px;justify-items:start;align-content:start}
@@ -424,10 +424,12 @@ main[data-ekran=Społeczność] .foto-hv{border-radius:8px}
 main[data-ekran="Czesław Next"]>p[role=status],.prowadzenie>small{padding:10px 14px;background:#1a1b20;border-left:3px solid #ff8248}
 main[data-ekran="Czesław Next"] iframe{border-radius:14px;outline:1px solid #46484c}
 main>.sig-rozwin{display:none}
+.sig-menu .sig-grupa{grid-column:1/-1;margin:8px 0 0;font-weight:700}
 @media(max-width:700px){
  main>.sig-rozwin{display:block;width:auto;min-height:44px;font-size:.88rem;color:#ffab7b;background:transparent;border:0;padding:6px 0;margin:-12px 0 2px}
+ .sig-menu:not(.sig-pelne) .sig-grupa{display:none}
  .sig-menu.sig-pelne{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}
- main[data-ekran]>.wiersz:first-child{display:flex;justify-content:space-between;align-items:center;gap:6px}
+ main[data-ekran]>.wiersz:first-child{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px}
  main[data-ekran]>.wiersz:first-child button{width:auto;padding-inline:9px;font-size:.85rem}
 }
 /* Sygnatury sekcji i hierarchia treści */

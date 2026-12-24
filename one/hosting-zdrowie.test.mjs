@@ -85,7 +85,7 @@ test('cofnięcie zgody czyści zachowane kopie z jednego rodzaju danych, a kopia
   const o=x.odtworz(daleka,'nowy')
   assert.deepEqual([o.ponowioneUsuniecia,slady(o.pliki),slady(o.pliki,'ela')],[1,['tetno','odczucia'],['zywienie']])
   assert.ok(!wDrzewie(o.katalog).includes('PRODUKT-ani'))
-  assert.deepEqual([stan(o.pliki),stan(o.pliki,'ela')],[['udzielona/0','udzielona/0','cofnieta/1','brak/0'],['brak/0','brak/0','udzielona/0','brak/0']])
+  assert.deepEqual([stan(o.pliki),stan(o.pliki,'ela')],[['udzielona/0','udzielona/0','cofnieta/1','brak/0','brak/0'],['brak/0','brak/0','udzielona/0','brak/0','brak/0']])
   const g=genesis(o.pliki.genesis)
   assert.ok(g.sprawdz().ok)
   g.odtworz()
@@ -145,7 +145,7 @@ test('kopia z wydania sprzed zgód: dane znikają, budowa bazy zostaje, a wpis o
   // Dawne wydanie mogło w międzyczasie zebrać dane bez pytania. Nowe zaczyna od rejestru.
   sql(o.pliki.klub,"INSERT INTO zdarzenia(org,konto,rodzaj,data,autor,klucz,wartosc) VALUES('bm','ania','posilek','2026-12-23','zawodnik','x',10700)")
   assert.equal(przedStartem({katalog:o.katalog,kopie:cel,klucz:KLUCZ}),2)
-  assert.deepEqual([wersja(o.pliki.genesis),slady(o.pliki),stan(o.pliki),stan(o.pliki,'ela')],[8,[],['brak/0','brak/0','cofnieta/1','brak/0'],['cofnieta/1','brak/0','brak/0','brak/0']])
+  assert.deepEqual([wersja(o.pliki.genesis),slady(o.pliki),stan(o.pliki),stan(o.pliki,'ela')],[8,[],['brak/0','brak/0','cofnieta/1','brak/0','brak/0'],['cofnieta/1','brak/0','brak/0','brak/0','brak/0']])
   assert.equal(przedStartem({katalog:o.katalog,kopie:cel,klucz:KLUCZ}),0)
 })
 
