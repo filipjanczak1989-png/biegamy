@@ -9,8 +9,14 @@ const { jest, KORZEN, MIG, WYC, TEST_SQL, TEST_SH, kod, bezTx, konto, user, jako
 test('(1) pliki: transakcja, komenda dla Filipa, pola z zegarka te same co w imporcie, żadnego usuwania poza wierszem wskazanym przez zawodnika', async () => {
   for (const s of [MIG, WYC]) { assert.equal((s.match(/^begin;$/gm) || []).length, 1); assert.equal((s.match(/^commit;$/gm) || []).length, 1); }
   assert.ok(MIG.includes('supabase db query --linked --workdir ~/.cache/sb-audit -f "$PWD/supabase/migrations/20261285_powtorki_treningow.sql"'));
-  assert.deepEqual(kod(MIG).match(/delete from [^;]+/g).map((x) => x.replace(/\s+/g, ' ')), ["delete from public.powtorki_decyzje d where d.kiedy < now() - interval '14 days'",
-    'delete from public.training_logs l where l.id = z.id', 'delete from public.powtorki_decyzje x where x.zegarek_id = p_zegarek']);
+  assert.deepEqual(kod(MIG).match(/delete from [^;]+/g).map((x) => x.replace(/\s+/g, ' ')), [
+    "delete from public.powtorki_decyzje where kiedy < now() - interval '14 days' $job$)",     // zadanie co godzinę
+    "delete from public.powtorki_decyzje d where d.kiedy < now() - interval '14 days'",
+    'delete from public.log_reactions r where r.log_id = z.id',                                 // powtórzona reakcja tej samej osoby; jest w kopii
+    'delete from public.training_logs l where l.id = z.id',
+    "delete from public.%I x where x.log_id in ($1, $2)', t) using p_zegarek, d.log_id",        // cofnięcie: trasy wracają z kopii
+    "delete from public.spolecznosc_brawa b using jsonb_to_recordset(d.kopia -> 'brawa') k(id text, wpis text) where b.id::text = k.id and k.wpis is not null and not exists (select 1 from public.spolecznosc_brawa x where x.id::text = k.wpis)",
+    'delete from public.powtorki_decyzje x where x.zegarek_id = p_zegarek']);
   assert.doesNotMatch(kod(WYC), /training_logs|delete from/);
   const { POLA_WZBOGACENIA } = await import('../supabase/functions/_shared/kolizja-importu.mjs');
   for (const pole of POLA_WZBOGACENIA) assert.ok(MIG.includes(`n.${pole} := coalesce(z.${pole}, w.${pole});`), pole + ': dane z zegarka nie przechodzą');
@@ -30,7 +36,7 @@ test('(2) test po skutku: zielony przed wdrożeniem (w transakcji, bez śladu) i
   try {
     const caly = (...s) => blad(() => pg.sql('begin;\n' + s.join('\n') + '\nrollback;'));
     assert.match(caly(TEST_SQL), /FAIL 0/);
-    assert.match(caly(bezTx(MIG), bezTx(MIG), TEST_SQL), /TESTY POWTOREK ZIELONE: 49 asercji/);
+    assert.match(caly(bezTx(MIG), bezTx(MIG), TEST_SQL), /TESTY POWTOREK ZIELONE: 55 asercji/);
     assert.match(caly(bezTx(MIG), bezTx(WYC), TEST_SQL), /FAIL 0/);
     assert.equal(pg.sql("select count(*) from pg_class where relname like 'powtorki%'"), '0', 'próba zostawiła ślad');
     assert.match(pg.sql(MIG), /^ZASTOSOWANO 20261285: pytania o importy od \d{4}-/);
@@ -119,7 +125,7 @@ test('(5) wycofanie: bez kopii znika wszystko, z kopiami tabele zostają, a po p
     pg.sql(WYC + 'alter table public.training_logs drop column icu_urzadzenie;');
     assert.match(blad(() => pg.sql(MIG)), /20261285: brak kolumny training_logs\.icu_urzadzenie; nic nie zapisane/);
     pg.sql('alter table public.training_logs add column icu_urzadzenie text; alter table public.training_logs add column licznik numeric generated always as (distance_km * 2) stored;');
-    assert.match(blad(() => pg.sql(MIG)), /kolumnę liczoną przez bazę/);
+    assert.match(blad(() => pg.sql(MIG)), /20261285: training_logs ma kolumnę liczoną przez bazę/);
     assert.equal(pg.sql("select count(*) from pg_class where relname like 'powtorki%'"), '0');
   } finally { pg.zamknij(); }
 });

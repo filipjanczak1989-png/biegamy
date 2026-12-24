@@ -41,6 +41,9 @@ for (const kaskada of [true, false]) {
 
       // Po połączeniu życie toczy się dalej: ktoś kasuje komentarz, ktoś wycofuje reakcję i brawo, ktoś dopisuje nowe.
       pg.sql(polacz(1));
+      const kopia = pg.sql('select kopia::text from public.powtorki_decyzje');
+      assert.deepEqual([101, 102, 103, 104].filter((k) => kopia.includes(konto(k))), [], 'kopia nie trzyma identyfikatorów innych osób');
+      assert.doesNotMatch(kopia, /"z1"|"z2"|"w1"/, 'ani treści ich komentarzy');
       assert.deepEqual(kto(W(1)), { kom: ['w1', 'z1', 'z2'], rea: ['101 fire', '102 fire', '102 serce', '103 fire', '104 fire'], bra: ['101', '102', '103', '104'] });
       pg.sql(`delete from public.log_comments where body = 'z2'; delete from public.log_reactions where log_id = '${W(1)}' and athlete_id in ('${konto(104)}', '${konto(101)}');\n`
         + komentarz(W(1), 105, 'nowy') + reakcja(W(1), 105, 'fire') + brawo(W(1), 104) + brawo(W(1), 101) + brawo(W(1), 105));
@@ -55,18 +58,21 @@ test('(2) P2: powiadomienie o brawach idzie za brawami i nie dzwoni drugi raz', 
   const pg = nowaBaza(widoczne);
   try {
     // Dzwonek dzwoni przy INSERT do notifications (wyzwalacz notifications_send_push), więc liczymy wstawienia.
-    pg.sql(MIG + odWczoraj + dzien(1) + dzien(2) + brawo(Z(1), 101) + brawo(Z(2), 101) + brawo(W(2), 102)
+    pg.sql(MIG + odWczoraj + dzien(1) + dzien(2) + dzien(3) + brawo(Z(1), 101) + brawo(Z(2), 101) + brawo(W(2), 102) + brawo(Z(3), 101) + 'update public.notifications set read = true;'
       + 'create table dzwonki (n int); create function dzwoni() returns trigger language plpgsql as $$ begin insert into dzwonki values (1); return new; end $$; create trigger dzwoni after insert on public.notifications for each row execute function dzwoni();');
     const przed = stan(pg), klucze = (n) => lista(pg, `select klucz || ' ' || message from public.notifications where athlete_id = '${konto(n)}'`);
     pg.sql(polacz(1) + polacz(2));
     assert.deepEqual(klucze(1), [`t:${W(1)} Osoba101 — brawa za Twój trening: Spokojny 5 km`], 'jedno powiadomienie, przy treningu, który został');
     pg.sql(brawo(W(1), 103));
     assert.match(klucze(1).join(), /^t:.{36} Osoba103 i Osoba101 — brawa/);
-    pg.sql(brawo(W(1), 103) + cofnij(1) + cofnij(2));
-    assert.equal(pg.sql('select count(*) from dzwonki'), '0');
-    const po = stan(pg), bezStanu = (s) => s.notifications.map(({ read, created_at, ...r }) => r);
-    assert.deepEqual(bezStanu(po), bezStanu(przed));
-    assert.deepEqual(po.spolecznosc_brawa, przed.spolecznosc_brawa);
+    pg.sql(polacz(3) + brawo(W(2), 103) + `update public.athletes set is_public = false where id = '${konto(3)}';` + brawo(W(1), 103) + brawo(W(1), 104) + cofnij(1) + cofnij(2) + cofnij(3));
+    assert.equal(pg.sql('select count(*) from dzwonki'), '0', 'ani jednego nowego powiadomienia');
+    // Konto 1 dostało po połączeniu brawo od 103 (wycofane) i 104 (zostaje przy wpisie), konto 2 od 103 (zostaje), konto 3 ukryło profil.
+    assert.deepEqual([1, 2, 3].map(klucze), [[`t:${Z(1)} Osoba101 — brawa za Twój trening: Spokojny 5 km`],
+      [`t:${Z(2)} Osoba101 — brawa za Twój trening: Spokojny 5 km`, `t:${W(2)} Osoba103 i Osoba102 — brawa za Twój trening: Spokojny 5 km`], [`t:${Z(3)} Osoba101 — brawa za Twój trening: Spokojny 5 km`]]);
+    const po = stan(pg), nr = (s) => s.spolecznosc_brawa.map((b) => b.id + ' ' + b.klucz), swoje = (s, n) => s.notifications.filter((x) => x.athlete_id === konto(n));
+    assert.deepEqual(nr(po).filter((x) => nr(przed).includes(x)), nr(przed));
+    assert.deepEqual(swoje(po, 3), swoje(przed, 3), 'przeczytane powiadomienie zostaje przeczytane, z tą samą datą');
   } finally { pg.zamknij(); }
 });
 
@@ -97,13 +103,14 @@ test('(4) cofnięcie zgody na mapę: linia znika też z kopii i nie wraca, trasa
   const pg = nowaBaza(widoczne);
   try {
     const T = (log, n, k) => trasa(log, n, 't-' + k) + linia(log, n, 'm-' + k), zgoda = (n, jest) => `update public.athletes set trasy_publiczne = ${jest} where id = '${konto(n)}';\n`;
-    pg.sql(MIG + odWczoraj + [1, 2, 3].map((n) => dzien(n) + T(Z(n), n, 'zegarek' + n) + T(W(n), n, 'moja' + n) + polacz(n)).join(''));
-    pg.sql(zgoda(1, false) + zgoda(2, false) + zgoda(2, true) + `update public.athletes set full_name = 'Inne Imię' where id = '${konto(3)}';`);
+    pg.sql(MIG + odWczoraj + [1, 2, 3, 4].map((n) => dzien(n) + T(Z(n), n, 'zegarek' + n) + T(W(n), n, 'moja' + n) + polacz(n)).join(''));
+    // 1: cofnięta zgoda, 2: cofnięta i dana od nowa, 3: zmiana czegoś innego, 4: ukryty profil
+    pg.sql(zgoda(1, false) + zgoda(2, false) + zgoda(2, true) + `update public.athletes set full_name = 'Inne Imię', trasy_publiczne = true where id = '${konto(3)}'; update public.athletes set is_public = false where id = '${konto(4)}';`);
     const kopie = pg.sql("select string_agg(kopia::text, ' ' order by zegarek_id) from public.powtorki_decyzje");
-    assert.deepEqual(['zegarek1', 'zegarek2', 'zegarek3', 'moja1', 'moja2', 'moja3'].map((k) => kopie.includes('m-' + k)), [false, false, true, false, false, true], 'w kopii są linie tylko tych kont, które nadal mają zgodę');
-    pg.sql([1, 2, 3].map((n) => cofnij(n)).join(''));
+    assert.deepEqual(['zegarek', 'moja'].flatMap((k) => [1, 2, 3, 4].filter((n) => kopie.includes('m-' + k + n))), [3, 3], 'w kopii są linie tylko tych kont, które nadal mają zgodę');
+    pg.sql([1, 2, 3, 4].map((n) => cofnij(n)).join(''));
     assert.deepEqual(lista(pg, 'select linia from public.trasy_mapa'), ['m-moja3', 'm-zegarek3']);
-    assert.equal(lista(pg, 'select ksztalt from public.trasy').length, 6);
+    assert.equal(lista(pg, 'select ksztalt from public.trasy').length, 8);
   } finally { pg.zamknij(); }
 });
 
@@ -111,11 +118,29 @@ test('(5) podgląd z zegarka i znacznik „zmieniony po końcu biegu” wracają
   const pg = nowaBaza(widoczne);
   try {
     const akt = (log, nr) => `insert into public.intervals_activities (athlete_id, intervals_activity_id, linked_training_log_id) values ('${konto(1)}', '${nr}', '${log}');\n`;
-    pg.sql(MIG + odWczoraj + dzien(1) + akt(Z(1), 'i1') + akt(W(1), 'dawny') + `insert into public.akcja_bieg_treningi_po_koncu (log_id, bieg_id) values ('${Z(1)}', '${konto(77)}'), ('${W(1)}', '${konto(78)}');`);
+    pg.sql(MIG + odWczoraj + dzien(1) + akt(Z(1), 'i1') + akt(W(1), 'dawny') + `insert into public.akcja_biegi values ('${konto(77)}'), ('${konto(78)}'); insert into public.akcja_bieg_treningi_po_koncu (log_id, bieg_id) values ('${Z(1)}', '${konto(77)}'), ('${W(1)}', '${konto(78)}');`);
     const przed = stan(pg);
     pg.sql(polacz(1));
     assert.equal(pg.sql(`select count(*) from public.intervals_activities where linked_training_log_id = '${W(1)}'`), '2');
     pg.sql(cofnij(1));
+    assert.deepEqual(stan(pg), przed);
+    // Bieg wirtualny usunięty w międzyczasie nie blokuje cofnięcia; podgląd dociągnięty po połączeniu należy do biegu z zegarka.
+    pg.sql(`delete from public.intervals_activities where intervals_activity_id = 'i1';` + polacz(1) + akt(W(1), 'i1') + `delete from public.akcja_biegi where id = '${konto(77)}';` + cofnij(1));
+    assert.deepEqual(lista(pg, "select intervals_activity_id || ' ' || linked_training_log_id from public.intervals_activities"), ['dawny ' + W(1), 'i1 ' + Z(1)]);
+    assert.deepEqual(lista(pg, 'select log_id::text from public.akcja_bieg_treningi_po_koncu'), [W(1)]);
+  } finally { pg.zamknij(); }
+});
+
+test('(9) link, tło karty i „start treningowy” dodane przy biegu z zegarka przechodzą do wpisu, a po cofnięciu wracają', tylkoBaza, () => {
+  const pg = nowaBaza(widoczne);
+  try {
+    const pola = (id) => pg.sql(`select concat_ws(' ', coalesce(strava_link, '-'), coalesce(card_bg_url, '-'), coalesce(casual_effort::text, '-'), coalesce(athlete_reaction, '-')) from public.training_logs where id = '${id}'`);
+    pg.sql(MIG + odWczoraj + dzien(1) + dzien(2) + `update public.training_logs set strava_link = 'z', card_bg_url = 'tlo-z', casual_effort = true, athlete_reaction = 'ok-z' where id in ('${Z(1)}', '${Z(2)}');
+      update public.training_logs set strava_link = '', casual_effort = false where id = '${W(1)}'; update public.training_logs set strava_link = 'w', card_bg_url = 'tlo-w', athlete_reaction = 'ok-w' where id = '${W(2)}';`);
+    const przed = stan(pg);
+    pg.sql(polacz(1) + polacz(2));
+    assert.deepEqual([pola(W(1)), pola(W(2))], ['z tlo-z true ok-z', 'w tlo-w true ok-w']);
+    pg.sql(cofnij(1) + cofnij(2));
     assert.deepEqual(stan(pg), przed);
   } finally { pg.zamknij(); }
 });
@@ -164,6 +189,9 @@ test('(7) retencja: kopie z tętnem znikają po 14 dniach same, bez otwierania e
     assert.deepEqual(lista(pg, 'select zegarek_id::text from public.powtorki_decyzje'), [Z(2), Z(3)]);
     assert.equal(pg.sql("select count(*) from public.powtorki_decyzje where kopia::text like '%heart_rate%'"), '2');
     pg.sql(cofnij(2) + wola(1, [`powtorka_cofnij('${Z(1)}')`, 'nieaktualne']));
+    // Drugie zabezpieczenie, gdyby zadanie stanęło: ekran pytań też usuwa stare kopie, wszystkich kont, a po 14 dniach cofnąć się nie da.
+    pg.sql(starsze(3, '14 days 1 minute') + wola(3, [`powtorka_cofnij('${Z(3)}')`, 'nieaktualne']) + jako(9) + 'select public.powtorki_moje(); reset role;');
+    assert.equal(pg.sql('select count(*) from public.powtorki_decyzje'), '0');
     pg.sql(MIG);
     assert.equal(pg.sql('select count(*) from cron.job'), '1', 'ponowna migracja nie dokłada drugiego zadania');
   } finally { pg.zamknij(); }
@@ -174,6 +202,11 @@ test('(8) wycofanie nie zostawia kopii bez sprzątania, a bez pg_cron migracja n
   try {
     assert.match(blad(() => bez.sql(MIG)), /20261285: .*pg_cron.*nic nie zapisane/);
     assert.equal(bez.sql("select count(*) from pg_class where relname like 'powtorki%'"), '0');
+    for (const t of ['log_reactions', 'trasy', 'trasy_mapa', 'akcja_bieg_treningi_po_koncu']) {   // z takiej kolumny kopia nie wróciłaby do tabeli
+      pg.sql(`alter table public.${t} add column liczona integer generated always as (1 + 1) stored`);
+      assert.match(blad(() => pg.sql(MIG)), new RegExp(`20261285: ${t} ma kolumnę liczoną przez bazę.*nic nie zapisane`));
+      pg.sql(`alter table public.${t} drop column liczona`);
+    }
     pg.sql(MIG + odWczoraj + dzien(1) + polacz(1));
     assert.match(pg.sql(WYC), /tabele zostały, kopii do cofnięcia: 1/);
     assert.equal(pg.sql('select count(*) from cron.job'), '1', 'tabele z kopiami zostały, więc sprzątanie też');
@@ -182,6 +215,6 @@ test('(8) wycofanie nie zostawia kopii bez sprzątania, a bez pg_cron migracja n
     assert.equal(pg.sql('select count(*) from public.powtorki_decyzje'), '0');
     assert.match(pg.sql(WYC), /tabele usunięte/);
     assert.equal(pg.sql('select count(*) from cron.job'), '0', 'zadanie nie może chodzić po usuniętej tabeli');
-    assert.equal(pg.sql("select count(*) from pg_trigger where tgname like 'powtorki%'"), '0');
+    assert.equal(pg.sql("select (select count(*) from pg_trigger where tgname like 'powtorki%') + (select count(*) from pg_proc where proname like 'powtork%')"), '0', 'po wycofaniu nie zostaje nic');
   } finally { pg.zamknij(); bez.zamknij(); }
 });

@@ -100,7 +100,7 @@ begin
     raise exception 'FAIL 3h: trasa, komentarz, reakcja albo brawo'; end if;
   n := n + 9;
 
-  -- 4. cofnięcie: oba wiersze wracają co do pola, trasa też, pytanie się pojawia
+  -- 4. cofnięcie: oba wiersze wracają co do pola, trasa, komentarz, reakcje i brawo też, pytanie się pojawia
   execute 'set local role authenticated';
   if public.powtorka_cofnij(z) is distinct from 'cofniety' or public.powtorka_cofnij(z) is distinct from 'nieaktualne' then raise exception 'FAIL 4a'; end if;
   if not jsonb_path_exists(public.powtorki_moje() -> 'pytania', '$[*] ? (@.id == $id)', jsonb_build_object('id', z)) then raise exception 'FAIL 4b: pytanie nie wróciło'; end if;
@@ -108,16 +108,29 @@ begin
   if (select to_jsonb(l) from public.training_logs l where l.id = a) is distinct from a0 or (select to_jsonb(l) from public.training_logs l where l.id = z) is distinct from z0 then
     raise exception 'FAIL 4c: wiersze inne niż przed połączeniem'; end if;
   if not exists (select 1 from public.trasy t where t.log_id = z) then raise exception 'FAIL 4d: trasa'; end if;
-  n := n + 4;
+  if (select array_agg(q.log_id) from public.log_comments q where q.log_id in (a, z)) is distinct from array[z] then raise exception 'FAIL 4e: komentarz został przy wpisie'; end if;
+  if (select count(*) from public.log_reactions q where q.log_id = z) is distinct from 2::bigint or (select count(*) from public.log_reactions q where q.log_id = a) is distinct from 1::bigint then
+    raise exception 'FAIL 4f: reakcje, także ta dana przy obu treningach'; end if;
+  if (select array_agg(q.klucz) from public.spolecznosc_brawa q where q.klucz in ('t:' || a::text, 't:' || z::text)) is distinct from array['t:' || z::text] then raise exception 'FAIL 4g: brawo'; end if;
+  n := n + 7;
 
-  -- 5. poprawka zrobiona po połączeniu przeżywa cofnięcie
+  -- 5. poprawka zrobiona po połączeniu przeżywa cofnięcie, a wpis z własną trasą odzyskuje własną
+  insert into public.trasy (log_id, athlete_id, ksztalt) values (a, k1, 'moja');
   execute 'set local role authenticated';
   perform public.powtorka_odpowiedz(z, a);
   update public.training_logs set heart_rate = 150, comment = 'poprawione' where id = a;
+  execute 'reset role';
+  insert into public.log_comments (log_id, athlete_id, body, created_at) values (a, k2, 'po połączeniu', now());
+  if (select t.ksztalt from public.trasy t where t.log_id = a) is distinct from 'moja' then raise exception 'FAIL 5b: trasa z zegarka zastąpiła własną'; end if;
+  execute 'set local role authenticated';
   perform public.powtorka_cofnij(z);
+  execute 'reset role';
+  if (select t.ksztalt from public.trasy t where t.log_id = a) is distinct from 'moja' or (select t.ksztalt from public.trasy t where t.log_id = z) is distinct from 'proba' then raise exception 'FAIL 5c: trasy po cofnięciu'; end if;
+  if (select q.log_id from public.log_comments q where q.body = 'po połączeniu' and q.athlete_id = k2 and q.log_id in (a, z)) is distinct from a then raise exception 'FAIL 5d: komentarz dodany po połączeniu'; end if;
+  execute 'set local role authenticated';
   if not exists (select 1 from public.training_logs l where l.id = a and l.heart_rate = 150 and l.comment = 'poprawione' and l.pace is not distinct from a0 ->> 'pace' and l.external_source = 'app') then
     raise exception 'FAIL 5a: poprawka zniknęła albo zostały dane z zegarka'; end if;
-  n := n + 1;
+  n := n + 4;
 
   -- 6. „To osobny trening”: nic nie znika, pytanie nie wraca, odpowiedź da się cofnąć
   if public.powtorka_odpowiedz(z) is distinct from 'osobny' or public.powtorka_odpowiedz(z) is distinct from 'osobny' then raise exception 'FAIL 6a'; end if;
@@ -170,15 +183,15 @@ begin
   if exists (select 1 from public.powtorki__pary(k1) q where q.zegarek_id = z2) then raise exception 'FAIL 7e: pytanie o trening sprzed 14 dni'; end if;
   n := n + 10;
 
-  -- 8. kopia do cofnięcia znika po 14 dniach i razem z wpisem
+  -- 8. kopia do cofnięcia znika po 14 dniach sama (zadanie co godzinę, bez udziału strony) i razem z wpisem
   execute 'set local role authenticated';
   if public.powtorka_odpowiedz(z, a) is distinct from 'polaczony' then raise exception 'FAIL 8a'; end if;
   execute 'reset role';
   update public.powtorki_decyzje set kiedy = now() - interval '15 days' where zegarek_id = z;
   execute 'set local role authenticated';
   if public.powtorka_cofnij(z) is distinct from 'nieaktualne' then raise exception 'FAIL 8b: cofnięcie po 14 dniach'; end if;
-  perform public.powtorki_moje();
   execute 'reset role';
+  execute (select j.command from cron.job j where j.jobname = 'powtorki-kopie-14d' and j.active);
   if exists (select 1 from public.powtorki_decyzje x where x.zegarek_id = z) then raise exception 'FAIL 8c: kopia starsza niż 14 dni została'; end if;
   delete from public.training_logs where id = a;
   z2 := pg_temp.zegarek(k1, d0 + interval '4 hours', d0 + interval '21 hours'); b := pg_temp.wpis(k1, d0 + interval '20 hours', null);

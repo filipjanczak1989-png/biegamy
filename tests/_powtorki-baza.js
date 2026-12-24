@@ -32,7 +32,8 @@ const schemat = ({ kaskada = true, cron = true } = {}) => `
   create table public.training_logs (id uuid primary key default gen_random_uuid(), athlete_id uuid references public.athletes(id), training_type text, distance_km numeric, duration text, pace text,
     heart_rate integer, feel text, comment text, coach_comment text, coach_gif text, read_by_coach boolean, attachment_url text, logged_at timestamptz default now(), elevation_gain numeric, source text,
     external_id text, external_source text, external_type text, calories integer, icu_load integer, cadence integer, gap_pace text, icu_intensity integer, created_at timestamptz default now(),
-    planned_training_id uuid, icu_stream_types text[], icu_trainer boolean, icu_zrodlo text, icu_urzadzenie text);
+    planned_training_id uuid, icu_stream_types text[], icu_trainer boolean, icu_zrodlo text, icu_urzadzenie text,
+    strava_link text, card_bg_url text, casual_effort boolean, athlete_reaction text);
   create unique index training_logs_external_uniq on public.training_logs (athlete_id, external_source, external_id) where external_source is not null and external_id is not null;
   alter table public.training_logs enable row level security;
   create policy swoje on public.training_logs for all to authenticated using (athlete_id in (select a.id from public.athletes a where a.user_id = auth.uid()));
@@ -55,7 +56,8 @@ const schemat = ({ kaskada = true, cron = true } = {}) => `
   ${['spolecznosc_zablokowani', 'spolecznosc_imie', 'spolecznosc_zdarzenie', 'spolecznosc_brawa_powiadom', 'spolecznosc_brawo'].map((f) => czytaj('supabase/schema/funkcje/' + f + '.sql').trim() + ';').join('\n  ')}
   create table public.intervals_activities (id uuid primary key default gen_random_uuid(), athlete_id uuid, intervals_activity_id text, linked_training_log_id uuid, unique (athlete_id, intervals_activity_id));
   create table public.akcja_bieg_uczestnicy (id uuid primary key default gen_random_uuid(), konto_id uuid, wynik_log_id uuid references public.training_logs(id) on delete set null);
-  create table public.akcja_bieg_treningi_po_koncu (log_id uuid not null references public.training_logs(id) on delete cascade, bieg_id uuid not null, zmieniono_at timestamptz not null default now(), primary key (log_id, bieg_id));
+  create table public.akcja_biegi (id uuid primary key);
+  create table public.akcja_bieg_treningi_po_koncu (log_id uuid not null references public.training_logs(id) on delete cascade, bieg_id uuid not null references public.akcja_biegi(id) on delete cascade, zmieniono_at timestamptz not null default now(), primary key (log_id, bieg_id));
   ${cron ? CRON : ''}
   ${czytaj('supabase/schema/funkcje/is_run_type.sql').trim()};
   ${czytaj('supabase/schema/funkcje/forma_czas_s.sql').trim()};
