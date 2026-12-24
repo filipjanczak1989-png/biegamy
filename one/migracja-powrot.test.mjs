@@ -275,6 +275,7 @@ test('starty: przyszły zapis i cel są na liście startów One, bez dystansu cz
   const maraton=s.pg.zapytaj("select id from public.races where name='Maraton Wiosenny'")[0].id,bez=uid(730001)
   const cele=(kto,lista)=>s.pg.zapytaj(`update public.athletes set race_goals='${JSON.stringify(lista)}' where id='${ath(kto)}'`)
   s.pg.zapytaj(`insert into public.races(id,name,date,distance_km,status,created_at) values('${bez}','Festiwal Biegowy','2027-02-14',null,'approved',now());insert into public.race_signups(id,race_id,athlete_id,created_at) values('${uid(730002)}','${bez}','${ath('ala')}',now())`)
+  s.pg.zapytaj(`delete from public.race_signups where race_id='${maraton}' and athlete_id='${ath('bartek')}'`)
   const zMaratonem={name:'Maraton Wiosenny',date:'2027-04-18',race_id:maraton},ultra={name:'Ultra nad  rzeką',date:'2027-06-12'}
   cele('ala',[zMaratonem,ultra,{name:'Zeszłoroczny',date:'2025-06-12'}])
   cele('bartek',[zMaratonem])
@@ -303,6 +304,8 @@ test('starty: przyszły zapis i cel są na liście startów One, bez dystansu cz
     zapiszSie(o.p,id,{id:festiwal.id,zawody:festiwal.zawody,metry:15000,cel:null})
     zapiszStart(o.p,id,{id:rzeka.id,wersja:0,nazwa:rzeka.nazwa,dzien:rzeka.dzien,metry:62000,cel:null})
     assert.deepEqual([x(),kalendarzZawodow(o.p,id,{}).zawody.map(w=>w.moj?.stan)],[[],['zapisany','zapisany']])
+    zapiszStart(o.p,id,{id:rzeka.id,wersja:1,nazwa:'Ultra, wersja nocna',dzien:rzeka.dzien,metry:62000,cel:null})
+    assert.deepEqual(x(),[],'zmiana nazwy nie przywraca pytania o dystans')
   })
   zgodne(A.paczka,k)
   assert.equal(powrot({paczka:A.paczka,katalog:k,zegar:()=>TERAZ+30*MIN}).raport.doDecyzji.startyZawodnika,2,'do decyzji idą tylko starty, których stara baza nie zna')
@@ -345,10 +348,13 @@ test('starty: przyszły zapis i cel są na liście startów One, bez dystansu cz
   // Kto zapisał się w One sam, zanim przyszedł jego dawny zapis, ma jeden start: swój.
   await wejdz(ala,(o,id)=>o.uslugi.trener.zapiszSie(o.p,id,{id:'e'.repeat(32),zawody:'dawne/'+maraton,metry:42195,cel:13000}))
   s.pg.zapytaj(`delete from public.race_signups where race_id='${maraton}'`)
+  cele('ala',[])
   await wczytajDo(k,s.eksportuj().paczka)
   zapis(730004)
   await wczytajDo(k,s.eksportuj().paczka)
   assert.deepEqual(lista(ala).filter(w=>w.metry===42195).map(w=>w.cel),[13000])
+  const [{metry}]=sql(k,'klub',"SELECT json_extract(dane,'$.start.metry') metry FROM dawne WHERE konto=? AND rodzaj='zapis' AND stan='historia' AND json_extract(dane,'$.start.zawody')=?",ala,'dawne/'+maraton)
+  assert.deepEqual([metry,celeBezDystansu(new DatabaseSync(plikiW(k).klub,{readOnly:true}))('biegamy',ala,'2026-12-24').some(c=>c.zawody==='dawne/'+maraton)],[42195,false],'o znany dystans nie pytamy')
 })
 
 test('prawdziwy serwer: stare hasło otwiera konto z całym dorobkiem, a dogrywka działa przy pracującym One',{skip:pomin,timeout:120000},async t=>{

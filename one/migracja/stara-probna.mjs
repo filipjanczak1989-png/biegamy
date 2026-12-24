@@ -151,7 +151,8 @@ export function daneProbne({teraz=Date.parse('2026-12-22T12:00:00Z'),zwyklych=IL
   dodaj('races',{id:bieg,name:'Maraton Wiosenny',date:'2027-04-18',distance_km:42.195,city:'Las',status:'approved',added_by:uid(O.ala),created_at:iso(teraz-60*DOBA)},
     {id:dawny,name:'Dycha Jesienna',date:'2026-10-11',distance_km:10,city:'Rzeka',status:'approved',created_at:iso(teraz-120*DOBA)},
     {id:nowy(),name:'Propozycja bez zgody',date:'2027-06-01',distance_km:5,status:'pending',created_at:iso(teraz-5*DOBA)})
-  dodaj('race_signups',{id:nowy(),race_id:bieg,athlete_id:uid(O.ala),created_at:iso(teraz-30*DOBA)},{id:nowy(),race_id:dawny,athlete_id:uid(O.bartek),created_at:iso(teraz-100*DOBA)})
+  dodaj('race_signups',{id:nowy(),race_id:bieg,athlete_id:uid(O.ala),created_at:iso(teraz-30*DOBA)},{id:nowy(),race_id:dawny,athlete_id:uid(O.bartek),created_at:iso(teraz-100*DOBA)},
+    {id:nowy(),race_id:bieg,athlete_id:uid(O.bartek),created_at:iso(teraz-20*DOBA)})
   dodaj('wyniki_zgloszone',{id:nowy(),athlete_id:uid(O.bartek),nazwa_imprezy:'Dycha Jesienna',data:'2026-10-11',dystans_km:10,czas_s:2710,race_id:dawny,zrodlo:'zawodnik',stan:'zgloszony',oficjalny_czas_s:2714,created_at:iso(teraz-70*DOBA)},
     {id:nowy(),athlete_id:uid(O.ala),nazwa_imprezy:'Bieg bez kalendarza',data:'2026-09-06',dystans_km:5,czas_s:1290,race_id:null,zrodlo:'zawodnik',stan:'zgloszony',oficjalny_czas_s:null,created_at:iso(teraz-100*DOBA)})
 

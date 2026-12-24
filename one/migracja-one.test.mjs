@@ -49,7 +49,7 @@ test('wczytanie: rozliczenie zgodne, drugi raz bez jednej zmiany w bazach',{skip
   assert.ok(r.ok,opis(r))
   assert.deepEqual([r.liczby.osoby.wOne,r.liczby.treningi.duplikaty,r.liczby.paryDoSprawdzenia],[15,1,2])
   assert.deepEqual([raport.osoby.nowe,raport.osoby.czekaNaDecyzje,raport.dziennik.osobne],[15,4,3])
-  assert.deepEqual(r.liczby.ksiega,{rekordow:468,rozliczonych:453,usunieteKonta:10,doDecyzji:5},'rekordy, które czekają na decyzję, nie udają rozliczonych')
+  assert.deepEqual(r.liczby.ksiega,{rekordow:469,rozliczonych:454,usunieteKonta:10,doDecyzji:5},'rekordy, które czekają na decyzję, nie udają rozliczonych')
   assert.match(opis(r),/^ROZLICZENIE: ZGODNE/)
   assert.deepEqual([r.liczby.treningi.inneWDzienniku,r.liczby.treningi.inneCzekaja,r.liczby.treningi.innePodobne],[2,0,0],'rower i siła są w dzienniku, a nie tylko w historii')
   const przed=zrzut(baza),drugi=await wczytajDo(baza)
@@ -115,6 +115,8 @@ test('rozliczenie wykrywa każde celowe uszkodzenie',{skip:pomin},()=>{
     ['brakujący zapis na zawody','klub',"DELETE FROM dawne WHERE rodzaj='zapis'"],
     ['brakujący albo zmieniony start','klub',"UPDATE starty_zawodnika SET metry=metry+100"],
     ['brakujący albo zmieniony start','klub',"UPDATE starty_zawodnika SET stan='plan'"],
+    ['start nie czeka na decyzję osoby','klub',`INSERT INTO starty_zawodnika SELECT org,'${bartek}','f'||substr(id,2),wersja,zawody,nazwa,dzien,metry,cel,stan,wynik,odbiorca,zapisano FROM starty_zawodnika WHERE konto='${ala}'`],
+    ['start nie czeka na decyzję osoby','klub',"UPDATE dawne SET stan='historia' WHERE stan='start-czeka'"],
     ['brakujący albo zmieniony start','klub',"INSERT INTO starty_zawodnika SELECT org,konto,'f'||substr(id,2),wersja,zawody,nazwa,dzien,metry,cel,stan,wynik,odbiorca,zapisano FROM starty_zawodnika"],
     ['brakujący albo zmieniony start','klub',"DELETE FROM starty_zawodnika;UPDATE dawne SET stan='historia' WHERE stan='start'"],
     ['brakujący albo zmieniony wynik','klub',`UPDATE dawne SET dane=${j('oficjalny',2000)} WHERE rodzaj='wynik'`],
