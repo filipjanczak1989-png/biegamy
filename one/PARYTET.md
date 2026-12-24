@@ -267,7 +267,10 @@ Odbiór drugiego agenta. Etap 1 na `4c837545` i `8bf4ccf9`, faza II na `052fe703
 | Własne starty, jadłospis, zakupy, rozmowy zawodników | DZIAŁA | — | [P] odbiór 11. Usunięcie konta kasuje całą rozmowę, także słowa drugiej osoby: do prawnika | — |
 | Sesje i role | DZIAŁA | — | [P] pełny odbiór 3: wylogowanie, zgadywana sesja, stara rewizja, cudza organizacja, odebrana rola, zakończona relacja | — |
 | Kopie zapasowe | DZIAŁA | — | [P] pełny odbiór 4, odbiór 5b i 6g, plus istniejące próby kopii | — |
-| Próby Chromium | CZĘŚCIOWO | — | [P] zakres odczuć sprawdzony na ekranie (`proba-zdrowia.py`). Z 31 prób 10 pada w tym kontenerze tak samo na niezmienionym `052fe703`: brak plików Czesław Next i World, brak caddy. Te obszary są niezweryfikowane | — |
+| Zdjęcia w rozmowach, zgłoszenia wiadomości, zapisy na zawody, wyniki i statystyki startów | DZIAŁA | — | [P] odbiór 11 po finalizacji: zdjęcie widzi autor i adresat, miejsce wykonania z pliku nie wychodzi i nie leży w bazach, zgłoszenie czyta tylko moderator, zapis na zawody widzi tylko trener z relacją. W kopii danych i do usunięcia co do bajtu | — |
+| Bramka izolacji nowych poleceń | DZIAŁA | — | [P] `izolacja-polecen.test.mjs`, `convergence/izolacja-rejestr.json`, odbiór 12, pełny odbiór 5, workflow `one-izolacja`. 309 poleceń z działającego serwera. Wcześniejsza lista ze źródeł gubiła 9 poleceń rozmów i telefonu. 107 odczytów bez podłożonych danych to jawny dług | — |
+| Środowisko odbiorowe | DZIAŁA | — | `SRODOWISKO-ODBIORU.md`, `odbior-srodowisko.mjs`: wynik liczy się tylko z kompletnego środowiska | — |
+| Próby Chromium | DZIAŁA | — | [P] wszystkie 31 prób z `proby.mjs` w kompletnym środowisku. 10 porażek z fazy III wynikało z braku `instaluj.mjs` i `caddy` po mojej stronie, a próba `dziennik` kryła prawdziwy błąd ekranu po F1, naprawiony w finalizacji | — |
 
 ## 4. Blokady
 
@@ -344,6 +347,7 @@ Formy nie warto robić przed etapem 4. Dopóki dziennik jest niekompletny, wykre
 8. Notatki trenera w kopii danych zawodnika. **Decyzja z 24.12.2026: zostają w kopii, trener jest o tym uprzedzony.** Wykonane. Szczegóły w `convergence/DO-KONSULTACJI-PRAWNEJ.md`
 9. Nowe wersje tekstów zgód i kategoria Regeneracja: `convergence/PROJEKT-ZGODY-FAZA2.md` czeka na prawnika i zatwierdzenie. Do tego czasu regeneracja w Becie jest zamknięta.
 10. Zgoda na AI: potrzebny dostawca, umowa powierzenia i zmiana zdania „nie przekazujemy modelom AI”. Do tego czasu brama AI odmawia wszystkim.
+11. Finalizacja 24.12.2026: komplet projektów zgód czeka na prawnika (`convergence/PAKIET-PRAWNY.md`), wymagania Miasta Dobra są u właściciela Heritage (`convergence/WYMAGANIA-HERITAGE.md`), kontrakt Czesława w `BRAMA-AI-KONTRAKT.md`. Zmiana w `convergence/proba-dziennika.py` czeka na potwierdzenie Klaudiusza III.
 
 ## 8. Czego nie zweryfikowano
 

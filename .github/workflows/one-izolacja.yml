@@ -1,0 +1,51 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# ONE · IZOLACJA DANYCH. Osobny workflow, niezależny od deploy.yml i rollback.yml
+# (te same powody co w testy.yml: narzędzie ratunkowe nie zależy od bramek).
+#
+# Co pilnuje:
+#  1. Każde polecenie serwera One, tożsamości i Heritage ma wpis w
+#     one/convergence/izolacja-rejestr.json. Nowe polecenie bez wpisu = czerwono.
+#  2. Wpisy „zeZnacznikiem” są prawdziwe: próby odbioru na prawdziwym serwerze
+#     podkładają dane jednej osoby i pytają o nie obcymi sesjami.
+#  3. Liczba odczytów bez podłożonych danych nie rośnie.
+#
+# Najpierw samokontrola: bramka, która jest zielona, bo niczego nie sprawdza,
+# jest gorsza niż brak bramki. Tylko odczyt, bez sekretów, nic nie wdraża.
+# Działa wyłącznie na syntetycznych danych tworzonych w katalogu tymczasowym.
+name: one-izolacja
+
+on:
+  push:
+    paths:
+      - 'one/**'
+      - '.github/workflows/one-izolacja.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: one-izolacja-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  izolacja:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TZ: Europe/Warsaw
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.12.0'
+
+      - name: Samokontrola bramki
+        run: node --test --test-name-pattern="samokontrola" one/izolacja-polecen.test.mjs
+
+      - name: Rejestr poleceń
+        run: node --test one/izolacja-polecen.test.mjs
+
+      - name: Próby izolacji na prawdziwym serwerze
+        run: node --test --test-concurrency=2 one/privacy-odbior.test.mjs one/privacy-odbior-pelny.test.mjs one/brama-ai.test.mjs one/zgody-osoby.test.mjs

@@ -14,6 +14,7 @@ import {SYSTEM} from './genesis/genesis.mjs'
 import {ZDROWIE} from './genesis/zdarzenia.mjs'
 import {dokumenty,PODSTAWOWE} from './convergence/dokumenty.mjs'
 import {swiat,utc,znajomosc} from './convergence/swiat-fit.mjs'
+import {NAZWY} from './convergence/przeglad-odbioru.mjs'
 import {czytajRejestr,oczyscKopie,odtworz,plikiW,sprawdzKopie,spisKopii,zapiszRejestr,zrobKopie} from './hosting/kopie.mjs'
 import {glowa,odcisk,pusty} from './hosting/usuniecia.mjs'
 import {odczytAkcji,zachowajPrzyUsunieciu} from './heritage/akcje.mjs'
@@ -29,25 +30,7 @@ const tetna=j=>{const w=[];JSON.stringify(j,(k,v)=>{if(k==='tetno'&&typeof v==='
 const slad=j=>{const t=JSON.stringify(j??null);return ZNACZNIK.test(t)?ZNACZNIK.exec(t)[0]:tetna(j).length?'tetno':null}
 const maNotatke=j=>/ANIA-NOTATKA/.test(JSON.stringify(j)),maBieg=j=>/\b4321\b/.test(JSON.stringify(j)),maPlywanie=j=>/\b2468\b/.test(JSON.stringify(j))
 
-// Każda nazwa polecenia, jaką widać w źródłach serwera, platformy, tożsamości i Heritage.
-function nazwyPolecen(){
-  const zbierz=(plikZrodla,wynik)=>{
-    const z=readFileSync(tu(plikZrodla),'utf8')
-    for(const m of z.matchAll(/typ===?'([a-zA-Z]+)'/g))wynik.add(m[1])
-    for(const m of z.matchAll(/case '([a-zA-Z]+)'/g))wynik.add(m[1])
-    for(const m of z.matchAll(/\[((?:'[a-zA-Z]+',?\s*)+)\]\.includes\((?:q\.)?typ\)/g))for(const x of m[1].matchAll(/'([a-zA-Z]+)'/g))wynik.add(x[1])
-    for(const m of z.matchAll(/\b(?:zawodnik|trener|wlasciciel|administrator|recepcja|operator):\[([^\]]+)\]/g))for(const x of m[1].matchAll(/'([a-zA-Z]+)'/g))wynik.add(x[1])
-    // Moduły dokładane do klubu wystawiają polecenia jako klucze obiektu: polecenia:{analiza:analizaOsoby,raportOkresu,...}.
-    for(const m of z.matchAll(/\bpolecenia:\{([^}]+)\}/g))for(const x of m[1].split(','))if(/^[a-zA-Z]+(:[a-zA-Z]+)?$/.test(x.trim()))wynik.add(x.trim().split(':')[0])
-  }
-  const one=new Set(),genesis=new Set(),heritage=new Set()
-  // Każdy moduł One poza próbami, ekranami i narzędziami. Nowy plik z poleceniami wpada tu sam.
-  for(const p of readdirSync(tu('./')).filter(n=>n.endsWith('.mjs')&&!n.endsWith('.test.mjs')&&!/^(widok|proba|mutacje|scenariusz|bramka-mutacji)/.test(n)))zbierz(p,one)
-  zbierz('convergence/tozsamosc.mjs',genesis)
-  for(const p of readdirSync(tu('heritage/')).filter(n=>n.endsWith('.mjs')))zbierz('heritage/'+p,heritage)
-  return {one:[...one].sort(),genesis:[...genesis].sort(),heritage:[...heritage].sort()}
-}
-const NAZWY=nazwyPolecen()
+// Lista poleceń pochodzi z jednego miejsca dla wszystkich prób odbioru: convergence/przeglad-odbioru.mjs.
 // Polecenia, które kończą sesję albo zmieniają jej rolę: wołane w przeglądzie zerwałyby samą próbę (po „wyjdz” każde następne żądanie dostaje 401 i przegląd byłby pusty).
 // „odwolaj” to uprawnienie właściciela do odebrania członkostwa: sprawdzone osobno w odbiorze 2, tu wyłączone, żeby reszta przeglądu szła przy nienaruszonym członkostwie Ani.
 // „obserwuj” to długie oczekiwanie (25 s na żądanie), więc idzie osobno, raz na sesję, równolegle do reszty.
@@ -101,8 +84,8 @@ async function daneAni(x,{odpowiedz=true}={}){
 }
 
 // Przegląd: sesja woła każde polecenie w kilku kształtach. Zwraca listę przecieków i liczbę wykonanych żądań.
-async function przeglad(x,sesja,opis,{obcy=false,tylko=null}={}){
-  const {s}=x,przecieki=[],kody=new Map(),wolne=[]
+async function przeglad(x,sesja,opis,{obcy=false,tylko=null,dodatkowe=[]}={}){
+  const {s}=x,przecieki=[],kody=new Map(),wolne=[],trafione=new Set()
   let ile=0,rewizja
   const sprawdz=async(typ,q,etykieta)=>{
     const t0=Date.now()
@@ -115,16 +98,16 @@ async function przeglad(x,sesja,opis,{obcy=false,tylko=null}={}){
     kody.set(r.s,(kody.get(r.s)??0)+1)
     // Sesja z obcej organizacji nie powinna dostać nawet tego, że Ania istnieje: żadnej odpowiedzi z jej identyfikatorem ani nazwą.
     const co=tylko?(tylko.test(JSON.stringify(r.j??null))?tylko.source:null):slad(r.j)??(obcy&&/"ania"|Konto ania/.test(JSON.stringify(r.j??null))?'tożsamość Ani':null)
-    if(co)przecieki.push(opis+' · '+etykieta+' → '+r.s+' · '+co)
+    if(co){przecieki.push(opis+' · '+etykieta+' → '+r.s+' · '+co);trafione.add((typ==='genesis'||typ==='heritage'?typ+':'+q.typ:'one:'+typ))}
   }
   for(const typ of NAZWY.one.filter(n=>!POMIN.has(n)))
-    for(const q of [{cel:'ania'},{cel:'ania',plan:1},{cel:'ania',data:DZIS},{cel:'ania',dzien:DZIS},{cel:'ania',rodzaj:'tydzien',dzien:DZIS},{konto:'ania'},{zawodnik:'ania'},{id:'ania'},{z:'ania'},{do:'ania'},{cel:'ania',od:DZIS},{od:DZIS},{}])await sprawdz(typ,q,typ+' '+JSON.stringify(q))
+    for(const q of [{cel:'ania'},{cel:'ania',plan:1},{cel:'ania',data:DZIS},{cel:'ania',dzien:DZIS},{cel:'ania',rodzaj:'tydzien',dzien:DZIS},{konto:'ania'},{zawodnik:'ania'},{id:'ania'},{z:'ania'},{do:'ania'},{cel:'ania',od:DZIS},{od:DZIS},{data:DZIS},{dzien:DZIS},{plan:1},{plan:1,nr:13},{rodzaj:'tydzien',dzien:DZIS},{dystans:'10 km'},{},...dodatkowe])await sprawdz(typ,q,typ+' '+JSON.stringify(q))
   for(const typ of NAZWY.genesis.filter(n=>!POMIN.has(n)))
     for(const q of [{typ,cel:'ania'},{typ,konto:'ania'},{typ,zawodnik:'ania'},{typ}])await sprawdz('genesis',q,'genesis '+JSON.stringify(q))
   for(const typ of NAZWY.heritage.filter(n=>!POMIN.has(n)))
     for(const q of [{typ,id:'ania'},{typ,konto:'ania'},{typ}])await sprawdz('heritage',q,'heritage '+JSON.stringify(q))
   if(process.env.PS_WOLNE&&wolne.length)console.log('WOLNE '+opis+': '+wolne.slice(0,12).join(' | '))
-  return {przecieki,ile,kody}
+  return {przecieki,ile,kody,trafione}
 }
 
 test('odbiór 1 · lista poleceń do przeglądu jest prawdziwa: obejmuje polecenia zawodnika, trenera, tożsamości i Heritage',()=>{
@@ -665,7 +648,7 @@ test('odbiór 10 · kopia danych i usunięcie po etapach 1 do 3: komplet własny
 
 // ---------------------------------------------------------------------------------------------------------------------------------
 // Etapy 5 do 8 Operation One (złożenie 7c20967c): własne plany i starty, rozmowy między zawodnikami, zawody, jadłospis i lista zakupów.
-const NOWSZE=/ANIA-START|ANIA-JADLOSPIS|ANIA-SKLADNIK|ANIA-ZAKUP|ANIA-ROZMOWA|ELA-ODPOWIEDZ/
+const NOWSZE=/ANIA-START|ANIA-JADLOSPIS|ANIA-SKLADNIK|ANIA-ZAKUP|ANIA-ROZMOWA|ANIA-ZDJECIE|ANIA-GPS|ELA-ODPOWIEDZ|\b2987\b|\b2777\b|"jpeg":"/
 async function daneEtapow(x){
   const {s}=x,ania=await x.wejdz('ania'),ela=await x.wejdz('ela')
   await znajomosc(x,ania,ela)
@@ -674,7 +657,23 @@ async function daneEtapow(x){
   await s.ok('zapiszZakupy',{wersja:0,wlasne:[{nazwa:'ANIA-ZAKUP-TAJNY',kupione:false}]},ania)
   await s.ok('napisz',{do:'ela',klucz:'a'.repeat(32),tekst:'ANIA-ROZMOWA-DO-ELI'},ania)
   await s.ok('napisz',{do:'ania',klucz:'b'.repeat(32),tekst:'ELA-ODPOWIEDZ-DO-ANI'},ela)
+  // Wynik startu i zdjęcia: jedno w rozmowie z Elą, jedno w rozmowie z trenerem. Zdjęcie niesie w EXIF miejsce wykonania.
+  await s.ok('zapiszStart',{id:NR32(13),wersja:0,nazwa:'ANIA-START-UKONCZONY',dzien:'2026-10-04',metry:10000,cel:null},ania)
+  await s.ok('zapiszWynik',{id:NR32(13),wersja:1,stan:'ukończony',wynik:2987},ania)
+  const foto=async q=>{
+    const r=await fetch(s.adres()+'/v1/foto',{method:'POST',headers:{origin:s.adres(),'content-type':'application/json'},
+      body:JSON.stringify({typ:'wyslijZdjecie',q:{...q,jpeg:JPEG_Z_MIEJSCEM},sesja:ania,rewizja:(await s.ok('kontekst',{},ania)).rewizja})})
+    assert.equal(r.status,200,'zdjęcie w rozmowie')
+  }
+  await foto({do:'ela',klucz:'c'.repeat(32),tekst:'ANIA-ROZMOWA-ZDJECIE'})
+  await foto({klucz:'d'.repeat(32),tekst:'ANIA-ZDJECIE-DLA-TRENERA'})
+  x.fotoEli=(await s.ok('rozmowa',{z:'ania'},ela)).wiadomosci.find(w=>w.zdjecie).zdjecie.id
+  x.fotoTrenera=(await s.ok('skrzynka',{},ania)).wiadomosci.find(w=>w.zdjecie).zdjecie.id
 }
+const SUROWY=readFileSync(tu('widoki/konta.jpg'))
+const EXIF=Buffer.concat([Buffer.from('Exif\0\0'),Buffer.from('MM\0*\0\0\0\x08\0\0\0\0\0\0'),Buffer.from('ANIA-GPS-TAJNE-MIEJSCE')])
+const JPEG_Z_MIEJSCEM=Buffer.concat([SUROWY.subarray(0,2),Buffer.from([0xff,0xe1,(EXIF.length+2)>>8,(EXIF.length+2)&255]),EXIF,SUROWY.subarray(2)]).toString('base64')
+const ksztaltyZdjec=x=>[x.fotoEli,x.fotoTrenera].flatMap(id=>[{id,mini:false},{id,mini:true},{id,mini:false,cel:'ania'},{id,mini:false,z:'ania'}])
 
 test('odbiór 11 · własne starty, jadłospis, zakupy i rozmowy zawodników: tylko właścicielka i jej rozmówczyni, w kopii danych i do usunięcia',async t=>{
   const x=await swiatBety(t),{s}=x
@@ -685,30 +684,72 @@ test('odbiór 11 · własne starty, jadłospis, zakupy i rozmowy zawodników: ty
   assert.match(JSON.stringify(await s.ok('mojeStarty',{},ania)),/ANIA-START-TAJNY/)
   assert.match(JSON.stringify(await s.ok('planPosilkow',{od:DZIS},ania)),/ANIA-JADLOSPIS-TAJNY/)
   assert.match(JSON.stringify(await s.ok('rozmowa',{z:'ania'},ela)),/ANIA-ROZMOWA-DO-ELI/,'rozmówczyni widzi rozmowę')
+  // Zgłoszenie wiadomości i zapis na zawody z kalendarza: dopiero z nimi przegląd poleceń moderacji i zawodów cokolwiek znaczy.
+  const zgloszona=(await s.ok('rozmowa',{z:'ania'},ela)).wiadomosci.find(w=>w.tekst==='ANIA-ROZMOWA-DO-ELI').nr
+  await s.ok('zglosWiadomosc',{z:'ania',nr:zgloszona,powod:'obraza'},ela)
+  await s.ok('zapiszZawody',{id:NR32(15),wersja:0,nazwa:'Bieg Odbioru',dzien:'2027-03-21',miejsce:'Łódź',dystanse:[5000,10000],strona:null,stan:'ogłoszone'},await x.piotr())
+  await s.ok('zapiszSie',{id:NR32(14),zawody:NR32(15),metry:10000,cel:2777},ania)
+  assert.match(JSON.stringify(await s.ok('kalendarzZawodow',{},await x.piotr())),/Konto ania/,'trener Ani widzi jej zapis')
+  for(const [kto,sesja] of [['Ela',ela],['Tola',await x.tola()]])
+    assert.doesNotMatch(JSON.stringify(await s.ok('kalendarzZawodow',{},sesja)),/Konto ania|2777/,kto+' widzi zapis Ani na zawody')
   for(const id of ['olek','zenek'])x.g.utworzKonto(SYSTEM,{id,nazwa:'Konto '+id})
   x.g.utworzOrganizacje('op',{id:'inna',nazwa:'Inna organizacja',wlasciciel:'olek'})
   x.g.nadajRole('olek',{org:'inna',konto:'zenek',rola:'trener'})
   for(const [opis,sesja] of [['trenerka Tola bez relacji',await x.tola()],['właścicielka Ewa',await s.zaloguj('ewa','bm','wlasciciel')],
     ['trener Zenek z obcej organizacji',await s.zaloguj('zenek','inna','trener')],['właściciel Olek obcej organizacji',await s.zaloguj('olek','inna','wlasciciel')]]){
-    const w=await przeglad(x,sesja,opis,{tylko:NOWSZE})
+    const w=await przeglad(x,sesja,opis,{tylko:NOWSZE,dodatkowe:ksztaltyZdjec(x)})
     assert.deepEqual(w.przecieki,[],opis)
     assert.ok(!w.kody.has(500),opis+': błąd serwera')
   }
+  // Zdjęcia: rozmówczyni i trener dostają każde swoje, i tylko swoje. Miejsce wykonania z EXIF nie wychodzi nikomu i nie leży w bazach.
+  const jpegDla=async(sesja,q)=>(await s.post('zdjecieRozmowy',q,sesja)).j?.jpeg??null
+  const odEli=await jpegDla(ela,{id:x.fotoEli,mini:false}),odTrenera=await jpegDla(await x.piotr(),{id:x.fotoTrenera,mini:false,cel:'ania'})
+  assert.ok(odEli&&odTrenera,'uprawnieni dostają swoje zdjęcia')
+  for(const j of [odEli,odTrenera])assert.ok(!Buffer.from(j,'base64').toString('latin1').includes('GPS-TAJNE'),'zdjęcie niesie miejsce wykonania')
+  assert.deepEqual([await jpegDla(ela,{id:x.fotoTrenera,mini:false}),await jpegDla(await x.piotr(),{id:x.fotoEli,mini:false,cel:'ania'}),await jpegDla(await x.piotr(),{id:x.fotoEli,mini:false})],[null,null,null],'cudze zdjęcie po numerze')
+  const wBazach=()=>Object.entries(s.pliki).filter(([,p])=>typeof p==='string').flatMap(([nazwa,p])=>{
+    const katalog=p.slice(0,p.lastIndexOf('/')),baza=p.slice(p.lastIndexOf('/')+1)
+    return readdirSync(katalog).filter(n=>n.startsWith(baza)).map(n=>[nazwa+'/'+n,readFileSync(join(katalog,n)).toString('latin1')])})
+  for(const [nazwa,b] of wBazach())assert.ok(!b.includes('ANIA-GPS-TAJNE'),nazwa+' przechowuje miejsce wykonania zdjęcia')
+  // Wynik startu i statystyki: Ela i trener bez relacji nie dostają ich żadnym poleceniem (przegląd wyżej i niżej), trener Ani tak.
+  assert.match(JSON.stringify(await s.ok('statystykiStartow',{cel:'ania'},await x.piotr())),/\b2987\b|ANIA-START-UKONCZONY/)
   // Ela zna rozmowę, ale nie starty, jadłospis ani zakupy Ani. Trener nie czyta rozmów zawodników ani, bez zakresu żywienia, jadłospisu i zakupów.
-  assert.deepEqual((await przeglad(x,await x.wejdz('ela'),'zawodniczka Ela',{tylko:/ANIA-START|ANIA-JADLOSPIS|ANIA-SKLADNIK|ANIA-ZAKUP/})).przecieki,[])
-  assert.deepEqual((await przeglad(x,await x.piotr(),'trener Piotr',{tylko:/ANIA-ROZMOWA|ELA-ODPOWIEDZ|ANIA-JADLOSPIS|ANIA-SKLADNIK|ANIA-ZAKUP/})).przecieki,[])
+  assert.deepEqual((await przeglad(x,await x.wejdz('ela'),'zawodniczka Ela',{tylko:/ANIA-START|ANIA-JADLOSPIS|ANIA-SKLADNIK|ANIA-ZAKUP|ANIA-ZDJECIE-DLA-TRENERA|\b2987\b|\b2777\b/,dodatkowe:ksztaltyZdjec(x)})).przecieki,[])
+  assert.deepEqual((await przeglad(x,await x.piotr(),'trener Piotr',{tylko:/ANIA-ROZMOWA|ELA-ODPOWIEDZ|ANIA-JADLOSPIS|ANIA-SKLADNIK|ANIA-ZAKUP/,dodatkowe:ksztaltyZdjec(x)})).przecieki,[])
   // Kopia danych: komplet, a z rozmowy to, co Ania napisała i dostała, bez wskazania drugiej osoby.
   const q=(typ,dodatek={})=>s.wejscie({typ,zeton:x.zeton.ania,konto:'ania',dostawca:'test',dowod:s.dowod('sub-ania'),...dodatek})
   const tekst=JSON.stringify((await q('kopiaDanych')).j)
-  for(const co of ['ANIA-START-TAJNY','ANIA-JADLOSPIS-TAJNY','ANIA-SKLADNIK-TAJNY','ANIA-ZAKUP-TAJNY','ANIA-ROZMOWA-DO-ELI'])assert.ok(tekst.includes(co),'kopia danych zawiera: '+co)
+  for(const co of ['ANIA-START-TAJNY','ANIA-START-UKONCZONY','2987','ANIA-JADLOSPIS-TAJNY','ANIA-SKLADNIK-TAJNY','ANIA-ZAKUP-TAJNY','ANIA-ROZMOWA-DO-ELI','ANIA-ROZMOWA-ZDJECIE','ANIA-ZDJECIE-DLA-TRENERA','jpeg_base64'])assert.ok(tekst.includes(co),'kopia danych zawiera: '+co)
+  assert.ok(!tekst.includes('GPS-TAJNE')&&!Buffer.from(tekst.match(/"jpeg_base64":"([^"]+)"/)?.[1]??'','base64').toString('latin1').includes('GPS-TAJNE'),'kopia danych niesie miejsce wykonania zdjęcia')
   for(const co of ['"ela"','Konto ela'])assert.ok(!tekst.includes(co),'kopia danych wskazuje inną osobę: '+co)
   // Usunięcie: nic Ani nie zostaje w bazach. To, co napisała Ela, należy do Eli.
   assert.equal((await q('usunKonto',{potwierdzenie:'USUŃ KONTO',klucz:'usun-ania'})).s,200)
   const bajty=Object.entries(s.pliki).filter(([,p])=>typeof p==='string').flatMap(([nazwa,p])=>{
     const katalog=p.slice(0,p.lastIndexOf('/')),baza=p.slice(p.lastIndexOf('/')+1)
     return readdirSync(katalog).filter(n=>n.startsWith(baza)).map(n=>[nazwa+'/'+n,readFileSync(join(katalog,n)).toString('latin1')])})
-  for(const [nazwa,b] of bajty)for(const co of ['ANIA-START','ANIA-JADLOSPIS','ANIA-SKLADNIK','ANIA-ZAKUP','ANIA-ROZMOWA'])assert.ok(!b.includes(co),nazwa+' nadal zawiera '+co)
+  for(const [nazwa,b] of bajty)for(const co of ['ANIA-START','ANIA-JADLOSPIS','ANIA-SKLADNIK','ANIA-ZAKUP','ANIA-ROZMOWA','ANIA-ZDJECIE',odEli.slice(40,120),Buffer.from(odEli,'base64').subarray(200,264).toString('latin1')])assert.ok(!b.includes(co),nazwa+' nadal zawiera '+co.slice(0,24))
+  assert.equal(await jpegDla(await x.wejdz('ela'),{id:x.fotoEli,mini:false}),null,'zdjęcie usuniętej osoby nie wychodzi')
   const uEli=JSON.stringify(await s.post('rozmowa',{z:'ania'},await x.wejdz('ela')))
   assert.doesNotMatch(uEli,/ANIA-ROZMOWA/,'Ela nie dostaje już słów usuniętej osoby')
   if(process.env.PS_POKAZ)console.log('ELA PO USUNIECIU ANI',uEli.slice(0,300),'| w bazach ELA-ODPOWIEDZ:',bajty.some(([,b])=>b.includes('ELA-ODPOWIEDZ')))
+})
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Rejestr izolacji (convergence/izolacja-rejestr.json). Dla każdego polecenia serwera mówi, czy próby odbioru mają dla niego podłożone dane:
+// czy uprawniona sesja dostaje nim znacznik, którego potem nie może dostać nikt niepowołany. Ta próba pilnuje, żeby rejestr mówił prawdę.
+test('odbiór 12 · rejestr izolacji mówi prawdę: polecenia opisane jako sprawdzone ze znacznikiem naprawdę oddają go uprawnionej sesji',async t=>{
+  const rejestr=JSON.parse(readFileSync(tu('convergence/izolacja-rejestr.json'),'utf8'))
+  const x=await swiatBety(t),{s}=x
+  await daneAni(x)
+  await daneOperacji(x)
+  await daneEtapow(x)
+  await s.ok('genesis',{typ:'udziel',odbiorca:'piotr',zakresy:['tetno','zywienie'],klucz:'szeroko'},await x.wejdz('ania'))
+  const WSZYSTKO=/ANIA-|TRENER-NOTATKA|ELA-ODPOWIEDZ|"tetno":\d|"jpeg":"|\b(?:4321|1717|3579|1616|2468|2611|2987)\b/,widziane=new Set()
+  // Trzy sesje, które mają prawo do danych Ani: ona sama, jej trener z szerokimi zakresami i rozmówczyni.
+  for(const [opis,sesja] of [['trener Piotr',await x.piotr()],['rozmówczyni Ela',await x.wejdz('ela')],['Ania',await x.wejdz('ania')]])
+    for(const n of (await przeglad(x,sesja,opis,{tylko:WSZYSTKO,dodatkowe:ksztaltyZdjec(x)})).trafione)widziane.add(n)
+  if(process.env.PS_REJESTR)console.log('REJESTR-BETA '+JSON.stringify([...widziane].sort()))
+  const opisane=Object.entries(rejestr.zeZnacznikiem).filter(([,gdzie])=>gdzie.includes('beta')).map(([n])=>n).sort()
+  assert.deepEqual(opisane.filter(n=>!widziane.has(n)),[],'rejestr obiecuje znacznik, którego uprawniona sesja nie dostaje')
+  assert.deepEqual([...widziane].filter(n=>!opisane.includes(n)).sort(),[],'polecenie oddaje znacznik, a rejestr o tym nie wie: dopisz je do zeZnacznikiem')
 })

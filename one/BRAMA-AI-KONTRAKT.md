@@ -113,6 +113,35 @@ Każda odmowa to błąd z polami `kod` i `powod`. Moduł pokazuje człowiekowi z
 - Nie liczy kosztów i nie kolejkuje.
 - Nie ocenia, czy rada modelu jest dobra. Porady zdrowotne i treningowe wymagają osobnej decyzji i osobnego oznaczenia.
 
+## Czesław: ostateczny kontrakt integracji
+
+Stan faktyczny na 24.12.2026. Czesław Next jest osobnym składnikiem pobieranym przez `instaluj.mjs` do `one/next-lokalny/`. Nie zawiera adresu ani biblioteki żadnego dostawcy modeli (sprawdzone tym samym wzorcem co reszta One) i jego jedyne żądanie sieciowe idzie do własnego serwera studia. One korzysta dziś z jego biblioteki ruchów, nie z modelu. Brama nie jest z nim połączona. Ten rozdział mówi, jak ma wyglądać połączenie, kiedy zapadną decyzje z następnego rozdziału. Niczego nie włącza.
+
+**Czesław jako rozmówca zawodnika (cel `czeslaw`)**
+
+1. Czesław nie woła modelu. Woła jedno polecenie serwera One, które serwer zamienia na `brama.dlaSesji(p.kontekst(sesja)).wywolaj({podmiot,cel:'czeslaw',dostawca,dane,pytanie,chronione})`. Nazwę polecenia i ekran wybiera właściciel Czesława, a polecenie trafia do `convergence/izolacja-rejestr.json` jak każde inne.
+2. `podmiot` to konto z sesji. Czesław nie przyjmuje numeru konta z żądania i nie odpowiada trenerowi o podopiecznym: cel `czeslaw` dopuszcza tylko rolę zawodnika.
+3. `dane` to treningi tej jednej osoby w polach `dzien, rodzaj, metry, czas`. Serwer czyta je sam, tym samym odczytem, którym pokazuje dziennik. Czesław nie przysyła danych z przeglądarki.
+4. `pytanie` to tekst wpisany przez zawodnika, do 1000 znaków. Trafia do modelu oznaczony jako niezaufany. Historii rozmowy brama nie przyjmuje: każde pytanie jest osobnym wywołaniem. Jeżeli rozmowa ma mieć pamięć, potrzebny jest nowy cel z własną listą pól i własnym odbiorem.
+5. `chronione` wypełnia serwer: nazwy pozostałych osób z organizacji zawodnika. Bez tej listy kontrola odpowiedzi nie zna cudzych nazwisk.
+6. Odpowiedź jest tekstem. Czesław pokazuje ją przez `textContent`, z oznaczeniem z `w.ai`, i nie wykonuje niczego, co w niej stoi. Głos (synteza mowy) dostaje ten sam tekst po kontroli bramy, nie surową odpowiedź modelu.
+7. Czesław nie zapisuje pytań ani odpowiedzi w przeglądarce (`localStorage`, IndexedDB) ani w logach. Jeżeli mają być przechowywane, tabela trafia do `MAPA` i do `DANE_O_ZDROWIU` pod `ai-czeslaw`, żeby eksport, usunięcie konta i cofnięcie zgody ją obejmowały.
+8. Odmowę (`brak-zgody`, `limit`, `odpowiedz-ujawnia` i pozostałe) Czesław pokazuje jednym zdaniem bez szczegółów. Przy `brak-zgody` kieruje do Mojego konta, zakładka Zgody. Sam nie pyta o zgodę i jej nie zapisuje.
+
+**Czesław na ekranie studia (wiele osób przed jednym ekranem)**
+
+9. Ekran studia nie jest sesją zawodnika. Dopóki nie powstanie osobny cel z osobnym odbiorem, Czesław na ekranie studia nie przekazuje modelowi danych żadnej osoby. Może użyć celu `asystent-studia`, który niesie wyłącznie grafik (dzień, zajęcia, limit, zapisanych) i wymaga zgody `ai-studio` właściciela.
+10. Obraz z kamery, pozycja ciała, nagranie głosu i rozpoznanie osoby nie mają celu w bramie. Bez nowego celu, nowej zgody i nowego odbioru nie wychodzą poza urządzenie.
+
+**Czego Czesław nie może, niezależnie od tego, co odpowie model**
+
+- nadać ani odebrać uprawnień, zmienić zgody, zapisać planu, treningu, wizyty ani wiadomości,
+- zapytać o inną osobę niż ta z sesji,
+- dostać sesji, żetonu, numeru konta, adresu e-mail, nazwy osoby,
+- wywołać modelu inną drogą niż brama. Pilnuje tego próba „kontrola integracji”. Uwaga dla audytora: ta próba nie czyta katalogu `one/next-lokalny/`, bo to kod pobierany. Przed połączeniem trzeba ją rozszerzyć o ten katalog albo przypiąć wydanie Czesława po sprawdzeniu.
+
+**Odbiór połączenia** (warunek złożenia, nie dziś): próby z `brama-ai.test.mjs` powtórzone przez prawdziwe polecenie serwera, w tym wstrzyknięcie w pytaniu, prośba o cudze dane, cofnięcie zgody w trakcie i limit, a polecenie w przeglądzie izolacji z podłożonymi danymi.
+
 ## Zanim ktokolwiek podłączy prawdziwy model
 
 1. Decyzja Dyrektora o dostawcy i miejscu przetwarzania, umowa powierzenia.

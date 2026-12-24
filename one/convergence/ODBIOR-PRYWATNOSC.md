@@ -10,6 +10,100 @@ Dla Astry Cloud. Niezależny odbiór istniejących mechanizmów prywatności w B
 | Środowisko | Node 24.12.0, prawdziwy serwer HTTP One w trybie Bety z tekstami zgód, dane wyłącznie syntetyczne |
 | Wynik etapu 1 | 10 prób: 8 zielonych, 2 oznaczone `todo` (ustalenia F1 i F2). Identyczny na obu złożeniach. Oba ustalenia zamknięte w fazie II, opisanej niżej |
 
+## Finalizacja (24.12.2026): raport dla wspólnego złożenia i niezależnego audytu
+
+Punkt wyjścia: `861c4d580ccb840eed88964ccce06da7b56367c8`. Głowa Klaudiusza III się nie zmieniła (`7c20967c`), więc „nowe funkcje” to jego etapy 5 do 8, które są już w tej gałęzi. Bez produkcji, bez prawdziwych danych, bez `main`, bez zewnętrznych modeli.
+
+### Sprostowanie do raportu z fazy III
+
+W fazie III napisałem, że 4 testy i 10 prób Chromium nie przechodzą „z powodów środowiskowych, tak samo na kodzie bez moich zmian”, a dla dwóch prób, że przyczyny nie ustaliłem. To było błędne w trzech miejscach:
+
+1. Przyczyną nie był kontener. Nie uruchomiłem `node one/instaluj.mjs` (brak `one/next-lokalny` i zależności World) i nie miałem programu `caddy`. Klaudiusz III opisał oba wymagania w `INSTALACJA.md` i `PARYTET.md`. Jego środowisko i moje nie różnią się niczym poza tym, że on je przygotował, a ja nie.
+2. Porównanie z kodem bazowym w tym samym niekompletnym środowisku niczego nie dowodziło.
+3. Jedna z dziesięciu prób, `dziennik`, po uzupełnieniu środowiska nadal nie przechodziła. To była prawdziwa porażka wywołana moją zmianą F1, opisana niżej.
+
+### 1. Rozliczenie 10 prób Chromium
+
+| Próba | Przyczyna w fazie III | Po uzupełnieniu środowiska |
+|---|---|---|
+| `domyslna`, `--telefon`, `--wizyta --kolejka`, `--podcast`, `--world`, `ekrany`, `przejscie`, `atleta` | brak `node one/instaluj.mjs` | przechodzi bez zmiany kodu |
+| `https` | brak `caddy` | przechodzi bez zmiany kodu |
+| `dziennik` | brak `instaluj.mjs`, a pod spodem prawdziwy błąd | nie przechodziła. Naprawione, przechodzi |
+
+Błąd pod próbą `dziennik` (mój, z F1): zawodnik zaznaczał „pokaż ocenę trenerowi”, ekran odpowiadał „Trener widzi ten wpis”, a trener bez zakresu odczuć w Genesis wpisu nie widział. Serwer odmawiał poprawnie, ekran zawodnika mówił nieprawdę. Działo się tak w każdym świecie bez włączonych tekstów zgód na dane o zdrowiu, bo informacja o zakresach trenera jechała do ekranu tylko razem z nimi. Poprawki:
+
+- `convergence/tozsamosc.mjs`: zakresy trenera (`wgladTrenera`) trafiają do ekranu zawodnika zawsze, kiedy ma trenera.
+- `widok-treningow.mjs`: przy zaznaczonym wpisie i braku zakresu ekran mówi „Pokazujesz ten wpis trenerowi, ale trener nie ma dziś Twojej zgody na odczucia, więc go nie widzi.”
+- `convergence/proba-dziennika.py` (plik Klaudiusza III, zmiana do jego potwierdzenia): próba najpierw sprawdza ten komunikat i odmowę u trenera, potem zawodnik udziela zakresu odczuć i dopiero wtedy trener widzi wpis. Reszta próby bez zmian.
+
+Wynik w kompletnym środowisku: 31 prób z `convergence/proby.mjs`, 31 z kodem 0, bez nieoczekiwanych połączeń sieciowych.
+
+Wynik testów w kompletnym środowisku: 972 testy, 971 przeszło, 0 porażek, 1 pominięty („Izolacja POSIX na Windows”, próba tylko dla Windows).
+
+### 2. Powtarzalne środowisko odbiorowe
+
+`one/SRODOWISKO-ODBIORU.md` i `one/odbior-srodowisko.mjs`. Skrypt sprawdza dziewięć wymagań (Node 24.12.0, strefa, `instaluj.mjs`, rsync, caddy, age, Postgres, przeglądarka, playwright) i kończy się kodem 1 ze słowem NIEWAŻNE, gdy czegoś brakuje. Reguła: wynik liczy się tylko ze środowiska, w którym skrypt kończy się kodem 0. Próba skryptu: `odbior-srodowisko.test.mjs` (pusty PATH daje kod 1).
+
+### 3. Komunikacja, załączniki, zawody, statystyki
+
+Najważniejsze ustalenie: przegląd izolacji z poprzednich faz **nie obejmował 9 poleceń**. Lista poleceń powstawała z czytania źródeł i nie widziała modułów rejestrujących polecenia wieloliniowo: `napisz`, `odczytRozmowy`, `wycofajWiadomosc`, `zglosWiadomosc`, `rozstrzygnijZgloszenie`, `zdjecieZgloszone`, `usunZdjecieRozmowy`, `dodajTelefon`, `usunTelefon`. Moje wcześniejsze zdanie „każde polecenie ze źródeł” było więc nieprawdziwe dla rozmów zawodników i telefonu. Lista pochodzi teraz z działającego serwera (`klub().trener`), razem 309 poleceń. Po objęciu ich przeglądem przecieku nie znalazłem.
+
+Odbiór 11 rozszerzony o podłożone dane:
+
+| Co | Wynik |
+|---|---|
+| Zdjęcie w rozmowie dwóch zawodniczek i w rozmowie z trenerem | widzi autor i adresat, trener tylko swoje. Cudze po numerze: odmowa. 6 niepowołanych sesji, zero przecieków |
+| Miejsce wykonania w pliku zdjęcia (EXIF) | nie wychodzi do adresata ani do kopii danych i nie leży w żadnej bazie |
+| Zgłoszenie wiadomości | treść widzi tylko moderator. Trenerka bez relacji, właścicielka i obca organizacja nie |
+| Zapis na zawody z kalendarza | trener Ani widzi jej zapis, druga zawodniczka i trenerka bez relacji nie |
+| Wynik startu, statystyki, porównanie | trener z zakresem widzi, pozostali nie |
+| Kopia danych Ani | zawiera start z wynikiem, zdjęcia, rozmowę |
+| Usunięcie konta | tekst rozmów i bajty zdjęć znikają z baz, także po restarcie |
+
+Próby mutacyjne dla nowych sprawdzeń: zdjęcie rozmowy wydawane każdemu (wykryte), lista zgłoszeń wydawana każdemu z organizacji (wykryte). Reguły zapisów na zawody i czyszczenia EXIF nie mutowałem: sprawdzają je próby wprost, ale dowodu mutacją nie ma.
+
+### 4. Mapa danych, eksport, usuwanie, kopie
+
+- Wszystkie tabele, które serwer może utworzyć, są w mapie danych, w tym nowe: zdjęcia rozmów, zgłoszenia wiadomości, urządzenia powiadomień, zawody. Wyjątków nie ma (`POZA_MAPA={}`).
+- Poza mapą jest `heritage_rewizje`. Serwer One jej dziś nie tworzy. Wymaganie przekazane właścicielowi Heritage.
+- Eksport i usunięcie sprawdzone na danych z etapów 5 do 8 (odbiór 11) i wcześniejszych (odbiór 5, 8, 10, pełny odbiór 4). Kopie zapasowe: odbiór 5b, 6g, pełny odbiór 4.
+- Bez zmian do decyzji: usunięcie konta kasuje całą rozmowę dwóch zawodników, także słowa i zdjęcia drugiej osoby (pytanie do prawnika, rozdział 6).
+
+### 5. Bramka CI na nowe polecenia
+
+- `convergence/izolacja-rejestr.json`: każde z 309 poleceń ma wpis. 35 oddaje uprawnionej sesji podłożone dane, więc przegląd niepowołanych sesji dowodzi ich izolacji. 167 zapisuje. 107 to odczyty w przeglądzie bez podłożonych danych: to jawny dług, nie dowód.
+- `izolacja-polecen.test.mjs`: nowe polecenie bez wpisu, martwy wpis i wzrost długu ponad 107 zatrzymują test. Ma samokontrolę.
+- Odbiór 12 i pełny odbiór 5 sprawdzają na prawdziwym serwerze, że wpisy „z podłożonymi danymi” są prawdziwe.
+- `.github/workflows/one-izolacja.yml`: na każdy push dotykający `one/`, najpierw samokontrola, potem rejestr, potem próby izolacji. Tylko odczyt, bez sekretów. Workflow nie był jeszcze uruchomiony na GitHubie w chwili pisania raportu: jego pierwszy przebieg to push tej gałęzi i trzeba go sprawdzić w zakładce Actions.
+
+### 6. Kontrakt bramy AI dla Czesława
+
+`one/BRAMA-AI-KONTRAKT.md`, rozdział „Czesław: ostateczny kontrakt integracji”. Dziesięć warunków, lista rzeczy niemożliwych niezależnie od odpowiedzi modelu i warunki odbioru połączenia. Niczego nie włącza. Do wiadomości audytora: próba „kontrola integracji” nie czyta pobieranego katalogu `one/next-lokalny/`. Sprawdziłem go ręcznie tym samym wzorcem (czysto), ale w CI tego nie ma.
+
+### 7. Zgody do konsultacji prawnej
+
+`convergence/PAKIET-PRAWNY.md` (spis i kolejność czytania), `PROJEKT-ZGODY-FAZA2.md`, nowy `PROJEKT-ZGODY-AI.md` (siedem zgód na AI) i `DO-KONSULTACJI-PRAWNEJ.md` z dwoma nowymi rozdziałami. Nic nie jest aktywne. Próba w `zgody-osoby.test.mjs` pada, gdy projekt przejdzie jako zatwierdzony tekst, gdy kod produktu po niego sięgnie albo gdy w `one/dokumenty/` pojawi się tekst zgód na AI.
+
+### Miasto Dobra
+
+Drugiego mechanizmu nie ma. Wymagania dla właściciela Heritage: `convergence/WYMAGANIA-HERITAGE.md`.
+
+### Czego finalizacja nie dowodzi
+
+- 107 odczytów nie ma podłożonych danych. Niepowołane sesje je wołają i nie dostają znaczników, ale dla nich to słaby dowód.
+- Przegląd nadal nie zna poprawnego kształtu każdego żądania.
+- Workflow CI nie obejmuje pełnego zestawu ani prób Chromium.
+- Próby mutacyjne: 79 wzorców zgód powtórzone na końcowym drzewie, wykryte wszystkie 79. 21 wzorców bramy AI nie powtarzałem, bo `brama-ai.mjs` i `zgody-ai.mjs` się nie zmieniły. Nowa zmiana w `tozsamosc.mjs` (zakresy trenera dla ekranu) i komunikat w `widok-treningow.mjs` nie mają własnej mutacji: pilnuje ich próba Chromium `dziennik`.
+
+### Jak powtórzyć
+
+    export TZ=Europe/Warsaw BM_CHROMIUM=/usr/bin/google-chrome
+    node one/instaluj.mjs && node one/odbior-srodowisko.mjs
+    node --test one/izolacja-polecen.test.mjs one/odbior-srodowisko.test.mjs
+    node --test --test-concurrency=2 one/privacy-odbior.test.mjs one/privacy-odbior-pelny.test.mjs one/zgody-osoby.test.mjs one/brama-ai.test.mjs
+    node --test --test-concurrency=2 "one/*.test.mjs"
+    node one/convergence/proby.mjs
+
 ## Faza III (24.12.2026): raport dla niezależnego audytora
 
 Zakres: notatki trenera, Regeneracja i zgody na AI w Genesis, pełna droga zachowania wkładu do akcji, brama AI dla wszystkich planowanych funkcji, pełny odbiór bezpieczeństwa z próbami Chromium. Gałąź `codex/one-privacy-security`, zawiera wspólne złożenie `7c20967c` (etapy 5 do 8 Operation One).

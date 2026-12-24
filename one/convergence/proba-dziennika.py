@@ -114,8 +114,23 @@ def rozmowa_pod_treningiem(tr, a):
     k.get_by_text('Zmień wpis', exact=True).click()
     k.get_by_label('Pokaż ocenę i notatkę trenerowi').check()
     klik(a, 'Zapisz zmianę')
-    expect(k).to_contain_text('Trener widzi ten wpis.')
+    # Zaznaczenie wpisu nie zastępuje zgody na odczucia: ekran zawodnika mówi to wprost, a trener nadal nie widzi oceny ani notatki.
+    expect(k).to_contain_text('trener nie ma dziś Twojej zgody na odczucia, więc go nie widzi')
     klik(tr, 'Odśwież widok')
+    expect(tr.locator('[data-trening]')).to_contain_text('Zawodnik nie pokazał Ci odczuć')
+    expect(tr.locator('main')).not_to_contain_text('marszem')
+    w = polecenie(a, 'genesis', {'typ': 'udziel', 'odbiorca': 'demo', 'zakresy': ['odczucia'], 'klucz': 'odczucia-w-probie'})
+    assert w['s'] == 200, w
+    # Zmiana zgody unieważnia otwarte karty obu kont, więc obie wchodzą od nowa.
+    tydzien(a, 'Zawodnik 02')
+    klik(a, 'Dziennik treningów')
+    expect(k).to_contain_text('Trener widzi ten wpis.')
+    tydzien(tr, 'Studio • trzy role')
+    klik(tr, 'Zawodnik 02')
+    klik(tr, 'Dziennik treningów')
+    # Dawne sesje dostają 401 przy ponownym wejściu. To skutek zmiany zgody, nie błąd.
+    assert all(b.startswith('401 ') and '"typ":"kontekst"' in b for b in bledy), bledy
+    bledy.clear()
     t = tr.locator('[data-trening]')
     expect(t).to_contain_text('<b>ostatnie dwa km</b> marszem')
     expect(tr.locator('main')).to_contain_text('Czekają na Twoją odpowiedź · 1')

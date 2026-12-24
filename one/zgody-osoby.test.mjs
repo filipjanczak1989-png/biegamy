@@ -2,7 +2,7 @@
 // Teksty używane niżej istnieją tylko w tych próbach, w katalogu tymczasowym. Żaden nie jest aktywny w One.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {appendFileSync,cpSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
+import {appendFileSync,cpSync,mkdtempSync,readFileSync,readdirSync,rmSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -207,6 +207,22 @@ test('tekst zgód na AI: projekt, miejsce do uzupełnienia, brak dostawcy i niez
     [TEKST_AI().replace(/- Dostawca: .+\n/,''),'brak dostawcy'],[TEKST_AI().replace('## Generator planów','## Coś innego'),'nieznany rozdział'],
     [TEKST_AI()+'\n## Generator planów\n\nZgadzam się.\n\n- Dostawca: X\n','powtórzony rozdział'],[null,'brak tekstu']])
     assert.throws(()=>tekstyAI(zly),kod(503),opis)
+})
+
+test('projekt zgód na AI dla prawnika: komplet siedmiu rozdziałów, a dopóki jest projektem, One go nie przyjmuje i nic go nie wczytuje',()=>{
+  const projekt=readFileSync(new URL('convergence/PROJEKT-ZGODY-AI.md',import.meta.url),'utf8')
+  assert.throws(()=>tekstyAI(projekt),kod(503),'projekt przeszedł jako zatwierdzony tekst')
+  // Samo zdjęcie oznaczenia nie wystarcza: zostają miejsca do uzupełnienia.
+  const bezOznaczenia=projekt.replace(/^(?:>.*\n)+\n/,'')
+  assert.doesNotMatch(bezOznaczenia,/PROJEKT/)
+  assert.throws(()=>tekstyAI(bezOznaczenia),kod(503),'tekst z pustymi miejscami przeszedł')
+  // Po uzupełnieniu jest kompletny: każda zgoda z Genesis ma swój rozdział. To dowód układu, nie zatwierdzenie.
+  const gotowy=tekstyAI(bezOznaczenia.replace(/\[[^\]]+\](?!\()/g,'Dostawca Próbny, Polska'))
+  assert.deepEqual(Object.keys(gotowy.zgody).sort(),[...ZGODY_AI].sort())
+  const katalog=new URL('./',import.meta.url)
+  const wczytujacy=readdirSync(katalog,{recursive:true}).filter(n=>/\.(mjs|js|html)$/.test(n)&&!/(^|\/)(node_modules|next-lokalny)\//.test(n)&&!n.endsWith('.test.mjs')&&/PROJEKT-ZGODY/.test(readFileSync(new URL(n,katalog),'utf8')))
+  assert.deepEqual(wczytujacy,[],'kod produktu sięga po projekt zgód')
+  assert.deepEqual(readdirSync(new URL('dokumenty/',import.meta.url)).filter(n=>/AI|PROJEKT/i.test(n)),[],'w dokumentach wydania leży tekst zgód na AI')
 })
 
 test('każdy cel bramy AI ma swoją zgodę w Genesis',()=>{
