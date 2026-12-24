@@ -6,18 +6,18 @@ import {przebieg,sprawdz} from '../genesis/przebieg.mjs'
 // Mutacje zgód na dane o zdrowiu: decyzja osoby, bramka przed zapisem, widok trenera, usuwanie po cofnięciu, kopie zapasowe i wersje tekstu.
 // Element: plik, wzorzec, zamiana, plik testów uruchamiany najpierw. Mutacja przeżywa dopiero po wszystkich.
 // node one/convergence/mutacje-zgod.mjs [od-do]
-const Z='convergence-zdrowie.test.mjs',P='privacy-odbior.test.mjs',K='hosting-zdrowie.test.mjs',J='genesis-jednostkowe.test.mjs',T='genesis-trwalosc.test.mjs',R='convergence-regulamin.test.mjs',H='hosting-gospodarz.test.mjs'
+const Z='convergence-zdrowie.test.mjs',P='privacy-odbior.test.mjs',O='zgody-osoby.test.mjs',K='hosting-zdrowie.test.mjs',J='genesis-jednostkowe.test.mjs',T='genesis-trwalosc.test.mjs',R='convergence-regulamin.test.mjs',H='hosting-gospodarz.test.mjs'
 const gen='../genesis/genesis.mjs',zda='../genesis/zdarzenia.mjs',kopie='../hosting/kopie.mjs'
 const lista=[
   // Genesis: kto decyduje, o czym i w jakiej kolejności.
-  [gen,"        regula(api.zdrowie(autor)[kategoria].wersja!==wersja,409,'Ta zgoda już obowiązuje')\n","",J],
+  [gen,"        regula(stanZgody(autor,kategoria).wersja!==wersja,409,'Ta zgoda już obowiązuje')\n","",J],
   [gen,"        regula(!db.prepare('SELECT 1 FROM g_zdrowie_cofniecia WHERE konto=? AND kategoria=? AND wyczyszczone IS NULL').get(autor,kategoria),409,'Usuwanie poprzednich danych jeszcze trwa')\n","",Z],
   [gen,".n<LIMIT_COFNIEC,429",".n<=LIMIT_COFNIEC,429",J],
-  [gen,"        wymagaj(autor!==SYSTEM,403)\n        wymagaj(ZDROWIE.includes(kategoria)&&Object.keys(q).length===2)","        wymagaj(ZDROWIE.includes(kategoria)&&Object.keys(q).length===2)",J],
-  [gen,"ZDROWIE.includes(kategoria)&&Object.keys(q).length===2","ZDROWIE.includes(kategoria)",J],
+  [gen,"        wymagaj(autor!==SYSTEM,403)\n        wymagaj(ZGODY_OSOBY.includes(kategoria)&&Object.keys(q).length===2)","        wymagaj(ZGODY_OSOBY.includes(kategoria)&&Object.keys(q).length===2)",J],
+  [gen,"ZGODY_OSOBY.includes(kategoria)&&Object.keys(q).length===2","ZGODY_OSOBY.includes(kategoria)",J],
   [gen,"regula(autor===SYSTEM?powod!=='decyzja-osoby':autor===konto&&powod==='decyzja-osoby',403,'Zgodę cofa sama osoba')","void 0",J],
-  [gen,"regula(powod==='odtworzenie-kopii'||api.zdrowie(konto)[kategoria].stan!=='cofnieta',409,'Zgoda jest już cofnięta')","void 0",J],
-  [gen,"powod==='odtworzenie-kopii'||api.zdrowie(konto)[kategoria]","api.zdrowie(konto)[kategoria]",K],
+  [gen,"regula(powod==='odtworzenie-kopii'||stanZgody(konto,kategoria).stan!=='cofnieta',409,'Zgoda jest już cofnięta')","void 0",J],
+  [gen,"powod==='odtworzenie-kopii'||stanZgody(konto,kategoria)","stanZgody(konto,kategoria)",K],
   [gen,"if(z?.stan==='udzielona')emituj('zgoda.cofnieta',r.org,konto,{odbiorca:r.trener,zakres:kategoria","if(false)emituj('zgoda.cofnieta',r.org,konto,{odbiorca:r.trener,zakres:kategoria",J],
   [gen,"      rewizja(podmiot,...q(\"SELECT DISTINCT trener FROM g_relacje WHERE zawodnik=? AND stan='aktywna'\").all(podmiot).map(r=>r.trener))\n","",Z],
   [gen,"rewizja(podmiot,...q(\"SELECT DISTINCT trener FROM g_relacje WHERE zawodnik=? AND stan='aktywna'\").all(podmiot).map(r=>r.trener))","rewizja(podmiot)",Z],
@@ -36,8 +36,8 @@ const lista=[
   ['zdrowie.mjs',"      wymagaj(!kategoria||wazna(konto,kategoria),428,'Brak zgody na dane o zdrowiu: '+kategoria)\n","",Z],
   ['zdrowie.mjs',"q.lapy=bezTetna(q.lapy)","void 0",Z],
   ['zdrowie.mjs',"typ==='importFit'&&!wazna(konto,'tetno')&&","typ==='importFit'&&",Z],
-  ['zdrowie.mjs',"q?.feel===null&&q.comment===''?null:'odczucia'","q?.feel===null?null:'odczucia'",Z],
-  ['zdrowie.mjs',"q?.feel===null&&q.comment===''?null:'odczucia'","'odczucia'",Z],
+  ['zdrowie.mjs',"ocenaBiegu:q=>q?.feel===null&&q.comment===''?null:'odczucia'","ocenaBiegu:q=>q?.feel===null?null:'odczucia'",Z],
+  ['zdrowie.mjs',"ocenaBiegu:q=>q?.feel===null&&q.comment===''?null:'odczucia'","ocenaBiegu:q=>'odczucia'",Z],
   ['zdrowie.mjs',"  ocenaSerii:()=>'odczucia',\n","",Z],
   ['zdrowie.mjs',"q?.bol===null?null:'odczucia'","null",Z],
   ['zdrowie.mjs',"  posilek:()=>'zywienie',\n","",Z],
@@ -51,14 +51,22 @@ const lista=[
   ['tozsamosc.mjs',"'polecenie','udzielZdrowie'].includes(q.typ),428","'polecenie'].includes(q.typ),428",Z],
   ['tozsamosc.mjs',"'polecenie','udzielZdrowie'].includes(q.typ),428","'polecenie','udzielZdrowie','cofnijZdrowie'].includes(q.typ),428",Z],
   ['tozsamosc.mjs',"        wymagaj(q.wersja===dokumenty.zdrowie.kategorie[q.kategoria].wersja,409,'Tekst zgody zmienił się w międzyczasie')\n","",Z],
-  ['tozsamosc.mjs',"wymagaj(zdrowie.wlaczone&&ZDROWIE.includes(q.kategoria),404)","wymagaj(zdrowie.wlaczone,404)",Z],
+  ['tozsamosc.mjs',"wymagaj(zdrowie.wlaczone&&ZDROWIE.includes(q.kategoria)&&zdrowie.dostepna(q.kategoria),404)","wymagaj(zdrowie.wlaczone,404)",Z],
+  // Rodzaj danych bez zatwierdzonego rozdziału jest zamknięty na każdej drodze.
+  ['tozsamosc.mjs',"wymagaj(zdrowie.wlaczone&&ZDROWIE.includes(q.kategoria)&&zdrowie.dostepna(q.kategoria),404)","wymagaj(zdrowie.wlaczone&&ZDROWIE.includes(q.kategoria),404)",O],
+  ['zdrowie.mjs',"const obowiazuje=(z,kategoria)=>dostepna(kategoria)&&z.stan==='udzielona'","const obowiazuje=(z,kategoria)=>z.stan==='udzielona'",O],
+  ['zdrowie.mjs',"const dostepna=kategoria=>!tekst||!!tekst.kategorie[kategoria]","const dostepna=kategoria=>true",O],
+  ['zgody-ai.mjs',"const dostepna=zgoda=>!!tekst?.zgody[zgoda]","const dostepna=zgoda=>true",O],
+  ['zgody-ai.mjs',"dostepna(zgoda)&&z.stan==='udzielona'&&z.wersja===tekst.zgody[zgoda].wersja","dostepna(zgoda)&&z.stan==='udzielona'",O],
+  ['zgody-ai.mjs',"      wymagaj(wersja===tekst.zgody[zgoda].wersja,409,'Tekst zgody zmienił się w międzyczasie')\n","",O],
+  [gen,"      q('DELETE FROM g_zdrowie WHERE konto=?').run(podmiot)\n","",O],
   ['tozsamosc.mjs',"if(u?.rola==='zawodnik')return zdrowie.przepusc(u.konto,typ,q)","if(u?.rola==='zawodnik')return",Z],
   ['tozsamosc.mjs',"odczucia:ma(s,cel,'odczucia')","odczucia:true",Z],
   // Zakres w Genesis jest warunkiem: sama zgoda na przechowywanie odczuć nie otwiera ich trenerowi.
   ['tozsamosc.mjs',"odczucia:ma(s,cel,'odczucia')","odczucia:zdrowie.wazna(cel,'odczucia')",P],
-  ['tozsamosc.mjs',"wgladTrenera:Object.fromEntries(ZDROWIE.map(n=>[n,z[n]===true]))","wgladTrenera:Object.fromEntries(ZDROWIE.map(n=>[n,true]))",P],
+  ['tozsamosc.mjs',"wgladTrenera:Object.fromEntries(ZDROWIE.filter(zdrowie.dostepna).map(n=>[n,z[n]===true]))","wgladTrenera:Object.fromEntries(ZDROWIE.filter(zdrowie.dostepna).map(n=>[n,true]))",P],
   ['tozsamosc.mjs',"saDane:!!osobowe?.saDaneOZdrowiu(konto,kategoria)","saDane:false",Z],
-  ['tozsamosc.mjs',"return k.rola==='zawodnik'?{...w,zdrowie:zdrowie.zgody(k.konto)}:w","return w",Z],
+  ['tozsamosc.mjs',"    if(k.rola!=='zawodnik')return w\n","    return w\n",Z],
   ['../historia-serii.mjs',"trener&&(ukryte||!mozna(w)","trener&&(!mozna(w)",Z],
   ['../pomiar-biegu.mjs',"trener&&prawa.odczucia===false&&w.ocena?","false?",Z],
   ['../pomiar-biegu.mjs',"!!zaZgoda&&bezA===bezB","bezA===bezB",Z],
@@ -89,7 +97,7 @@ const lista=[
   ['dokumenty.mjs',"wersja:skrot(wspolna.trim()+'\\n'+r.trim())","wersja:skrot(r.trim())",Z],
   ['dokumenty.mjs',"wersja:skrot(wspolna.trim()+'\\n'+r.trim())","wersja:skrot(tekst)",Z],
   ['dokumenty.mjs',"&&/^Zgadzam się/.test(oswiadczenie??'')","",Z],
-  ['dokumenty.mjs',"  wymagaj(ZDROWIE.every(k=>kategorie[k]),503,'Brakuje zgody na któryś rodzaj danych o zdrowiu')\n","",Z],
+  ['dokumenty.mjs',"  wymagaj(PODSTAWOWE.every(k=>kategorie[k]),503,'Brakuje zgody na któryś rodzaj danych o zdrowiu')\n","",Z],
   ['dokumenty.mjs',"!kategorie[kategoria]&&","",Z]
 ]
 const testy=[Z,K,J,T,R,H],adresTestu=n=>fileURLToPath(new URL('../'+n,import.meta.url))

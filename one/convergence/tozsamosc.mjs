@@ -290,8 +290,8 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
     if(q.typ==='zgody'){
       const trenerzy=g.trenerzy(konto,{org,zawodnik:konto}),historia=g.zgody(konto,{org,zawodnik:konto})
       return {trenerzy:trenerzy.map(t=>({konto:t,nazwa:nazwaKonta(t),
-        zakresy:Object.fromEntries(ZAKRESY.map(z=>[z,historia.filter(x=>x.odbiorca===t&&x.zakres===z).at(-1)?.stan==='udzielona']))})),
-        historia,doPotwierdzenia:g.doPotwierdzenia(konto,{org}),zakresy:ZAKRESY,...(zdrowie.wlaczone?{zdrowie:zdrowie.stany(konto)}:{})}
+        zakresy:Object.fromEntries(ZAKRESY.filter(z=>!ZDROWIE.includes(z)||zdrowie.dostepna(z)).map(z=>[z,historia.filter(x=>x.odbiorca===t&&x.zakres===z).at(-1)?.stan==='udzielona']))})),
+        historia,doPotwierdzenia:g.doPotwierdzenia(konto,{org}),zakresy:ZAKRESY.filter(z=>!ZDROWIE.includes(z)||zdrowie.dostepna(z)),...(zdrowie.wlaczone?{zdrowie:zdrowie.stany(konto)}:{})}
     }
     if(q.typ==='udziel')wymagaj(!Array.isArray(q.zakresy)||q.zakresy.every(z=>!ZDROWIE.includes(z)||zdrowie.wazna(konto,z)),428,'Najpierw zgoda na przechowywanie tych danych')
     return po(q.typ==='udziel'?g.udzielZgody(konto,{org,odbiorca:q.odbiorca,zakresy:q.zakresy,tekst:TEKST_ZGODY},q.klucz):
@@ -368,11 +368,11 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
       case 'zdrowie':{
         wymagaj(zdrowie.wlaczone,404)
         const {wspolne,kategorie}=dokumenty.zdrowie,stany=g.zdrowie(konto),widoczne=zdrowie.stany(konto)
-        return {wspolne,kategorie:ZDROWIE.map(kategoria=>({kategoria,...kategorie[kategoria],stan:widoczne[kategoria],kiedy:stany[kategoria].czas,
+        return {wspolne,kategorie:ZDROWIE.filter(zdrowie.dostepna).map(kategoria=>({kategoria,...kategorie[kategoria],stan:widoczne[kategoria],kiedy:stany[kategoria].czas,
           saDane:!!osobowe?.saDaneOZdrowiu(konto,kategoria)}))}
       }
       case 'udzielZdrowie':
-        wymagaj(zdrowie.wlaczone&&ZDROWIE.includes(q.kategoria),404)
+        wymagaj(zdrowie.wlaczone&&ZDROWIE.includes(q.kategoria)&&zdrowie.dostepna(q.kategoria),404)
         wymagaj(q.wersja===dokumenty.zdrowie.kategorie[q.kategoria].wersja,409,'Tekst zgody zmienił się w międzyczasie')
         return po(g.udzielZdrowie(konto,{kategoria:q.kategoria,wersja:q.wersja},q.klucz))
       // Cofnąć jest tak samo łatwo jak udzielić: bez hasła i także wtedy, gdy tekst zgody albo regulamin zmieniły się w międzyczasie.
@@ -428,12 +428,12 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
     if(k.rola!=='zawodnik')return w
     // Ekran pyta o to samo, co sprawdza serwer: czy obecny trener ma dziś zakres na dane o zdrowiu. Bez trenera nie ma o czym mówić.
     const z=p.zakresyRaportu(id,k.konto),jest=Object.keys(z).length>0
-    return {...w,zdrowie:zdrowie.zgody(k.konto),...(jest?{wgladTrenera:Object.fromEntries(ZDROWIE.map(n=>[n,z[n]===true]))}:{})}
+    return {...w,zdrowie:zdrowie.zgody(k.konto),...(jest?{wgladTrenera:Object.fromEntries(ZDROWIE.filter(zdrowie.dostepna).map(n=>[n,z[n]===true]))}:{})}
   }
   // Port importu FIT z drugim zamkiem po stronie Genesis. trybFit: na jakich danych musi być wydane dopuszczenie organizacji.
   const importFit=(p,port)=>portImportu(g,{sesja:id=>p.genesis.sprawdz(id),port,tryb:trybFit})
   // beta: nazwa środowiska z prawdziwym logowaniem. Tam nie ma próbnych biegów, a ekrany nie mówią o danych testowych.
-  return {zakresyTrenera:(s,cel)=>({plan:ma(s,cel,'plan'),treningi:ma(s,cel,'treningi'),tetno:ma(s,cel,'tetno'),odczucia:ma(s,cel,'odczucia'),zywienie:ma(s,cel,'zywienie')}),dane,oslona,polecenie,wejscie,brama,dolacz,importFit,demo,wygaszanie,beta,aplikacja:aplikacja(beta,dokumenty),
+  return {zakresyTrenera:(s,cel)=>({plan:ma(s,cel,'plan'),treningi:ma(s,cel,'treningi'),tetno:ma(s,cel,'tetno'),odczucia:ma(s,cel,'odczucia'),zywienie:ma(s,cel,'zywienie'),regeneracja:ma(s,cel,'regeneracja')}),dane,oslona,polecenie,wejscie,brama,dolacz,importFit,demo,wygaszanie,beta,aplikacja:aplikacja(beta,dokumenty),
     // Pytanie do wydawcy, jeśli tak sprawdza się dowód. Sieć tylko tutaj, reszta wejścia jest synchroniczna.
     przedWejsciem:async q=>{if(typeof q?.dowod==='string'&&zwykly(q,polaWejscia))await uwierzytelnienie?.przygotuj(q)},
     // Strona logowania łączy się wprost z dostawcą. Tylko te adresy dopuszcza jej polityka bezpieczeństwa.

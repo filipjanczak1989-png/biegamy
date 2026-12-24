@@ -12,7 +12,7 @@ import {fileURLToPath} from 'node:url'
 import {DatabaseSync} from 'node:sqlite'
 import {SYSTEM} from './genesis/genesis.mjs'
 import {ZDROWIE} from './genesis/zdarzenia.mjs'
-import {dokumenty} from './convergence/dokumenty.mjs'
+import {dokumenty,PODSTAWOWE} from './convergence/dokumenty.mjs'
 import {swiat,utc} from './convergence/swiat-fit.mjs'
 import {czytajRejestr,odtworz,sprawdzKopie,spisKopii,zapiszRejestr,zrobKopie} from './hosting/kopie.mjs'
 import {glowa,pusty} from './hosting/usuniecia.mjs'
@@ -76,7 +76,7 @@ async function swiatBety(t,{zakresy=['plan','treningi','odczucia']}={}){
 // Ania zostawia w One wszystko, co da się zostawić: bieg z ręki, dwie notatki (jedną pokazaną trenerowi), kuchnię, bieg z pliku z tętnem pokazany trenerowi.
 async function daneAni(x,{odpowiedz=true}={}){
   const {s}=x
-  await x.udzielZdrowie('ania',...ZDROWIE)
+  await x.udzielZdrowie('ania',...PODSTAWOWE)
   let ania=await x.wejdz('ania')
   await s.ok('zapiszReczny',{utc:WCZORAJ,metry:4321,czas:1717,wersja:0,potwierdzam:true},ania)
   const [w]=(await s.ok('treningi',{},ania)).wpisy
@@ -519,7 +519,7 @@ test('odbiór 8 · notatki trenera, bloki, grupy, rekordy i posiłki Ani: nikt n
 
 test('odbiór 9 · regeneracja (sen, HRV, tętno spoczynkowe): tam, gdzie obowiązują zgody, zapis jest zamknięty, dopóki nie ma tekstu tej zgody',async t=>{
   const x=await swiatBety(t),{s}=x
-  await x.udzielZdrowie('ania',...ZDROWIE)
+  await x.udzielZdrowie('ania',...PODSTAWOWE)
   const ania=await x.wejdz('ania'),p={dzien:DZIS,wersja:0,sen:451,hrv:67,tetno:49}
   assert.equal(await x.st('zapiszRegeneracje',p,ania),428,'bez kategorii zgody One nie przyjmuje snu, HRV ani tętna spoczynkowego')
   assert.deepEqual((await s.ok('regeneracja',{},ania)).dni,[])

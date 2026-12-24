@@ -66,7 +66,7 @@ test('wspólny scenariusz odbiorowy · 20 kroków, organizacja syntetyczna i now
     trener=await zaloguj('tomasz',ORG,'trener')
     await s.ok('raportSerii',{cel:'ania'},trener)
     const z=(await s.ok('genesis',{typ:'zgody'},ania)).trenerzy[0].zakresy
-    assert.deepEqual(z,{plan:true,treningi:true,tetno:false,odczucia:false,zywienie:false,wizyty:false})
+    assert.deepEqual(z,{plan:true,treningi:true,tetno:false,odczucia:false,zywienie:false,regeneracja:false,wizyty:false})
   })
   await krok(6,'Przygotowanie planu treningowego',async()=>{
     await s.ok('zlecBieg',zlecenie('ania','2026-12-23'),trener)
@@ -194,7 +194,7 @@ test('wspólny scenariusz odbiorowy · 20 kroków, organizacja syntetyczna i now
     await s.ok('zlecBieg',{cel:'ania',data:jutro,typ:'Rytmy',metry:6000,id:null,wersja:2},trener)
     const plan=JSON.stringify((await s.ok('historiaSerii',{},ania)).biegi)
     assert.ok(plan.includes('8000')&&plan.includes('6000'),'zgoda na plan obowiązuje: zawodnik widzi stary i nowy bieg')
-    assert.deepEqual((await s.ok('genesis',{typ:'zgody'},ania)).trenerzy[0].zakresy,{plan:true,treningi:false,tetno:false,odczucia:false,zywienie:false,wizyty:false})
+    assert.deepEqual((await s.ok('genesis',{typ:'zgody'},ania)).trenerzy[0].zakresy,{plan:true,treningi:false,tetno:false,odczucia:false,zywienie:false,regeneracja:false,wizyty:false})
     assert.deepEqual((await s.ok('genesis',{typ:'podopieczni'},trener)).map(p=>[p.zawodnik,p.zakresy]),[['ania',['plan']]])
   })
   await krok(17,'Cofnięcie publikacji',async()=>{

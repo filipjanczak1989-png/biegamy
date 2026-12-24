@@ -13,7 +13,7 @@ export const NIESIE=Object.freeze({
   posilek:()=>'zywienie',
   porcja:()=>'zywienie',
   wpisPosilku:()=>'zywienie',
-  // Kategorii „regeneracja” jeszcze nie ma, więc tam, gdzie obowiązują zgody, zapis jest zamknięty, dopóki nie powstanie jej treść.
+  // Kategoria „regeneracja” jest w Genesis, ale jej tekst nie jest zatwierdzony. Tam, gdzie obowiązują zgody, zapis jest zamknięty, dopóki nie powstanie jej rozdział.
   zapiszRegeneracje:()=>'regeneracja',
   kuchnia:q=>q&&!Object.keys(q).length?null:'zywienie'
 })
@@ -24,17 +24,19 @@ export const ZAPOWIEDZ_TRENERA=Object.freeze({zywienie:'Trener zobaczy Twoje pos
 
 // tekst: dokumenty.zdrowie z tego wydania. Bez dokumentów (laboratorium) nikt o nic nie pyta i nic się nie zmienia.
 export function zgodyZdrowotne(g,tekst=null){
-  const obowiazuje=(z,kategoria)=>z.stan==='udzielona'&&z.wersja===tekst.kategorie[kategoria].wersja
+  // Rodzaj danych bez rozdziału w zatwierdzonym tekście jest niedostępny: nie da się na niego zgodzić, więc One go nie przyjmuje i nikomu nie pokazuje.
+  const dostepna=kategoria=>!tekst||!!tekst.kategorie[kategoria]
+  const obowiazuje=(z,kategoria)=>dostepna(kategoria)&&z.stan==='udzielona'&&z.wersja===tekst.kategorie[kategoria].wersja
   // Czy wolno te dane przyjąć i pokazać komuś poza osobą. Zgoda na wcześniejszy tekst nie wystarcza: osoba musi zobaczyć nowy.
   const wazna=(konto,kategoria)=>!tekst||obowiazuje(g.zdrowie(konto)[kategoria]??{},kategoria)
   function stany(konto){
     if(!tekst)return null
     const z=g.zdrowie(konto)
-    return Object.fromEntries(ZDROWIE.map(k=>[k,z[k].stan==='udzielona'&&!obowiazuje(z[k],k)?'do-potwierdzenia':z[k].stan]))
+    return Object.fromEntries(ZDROWIE.filter(dostepna).map(k=>[k,z[k].stan==='udzielona'&&!obowiazuje(z[k],k)?'do-potwierdzenia':z[k].stan]))
   }
   return {
-    wlaczone:!!tekst,wazna,stany,
-    zapowiedziane:k=>!tekst||!Object.hasOwn(ZAPOWIEDZ_TRENERA,k)||tekst.kategorie[k].punkty.some(p=>p.includes(ZAPOWIEDZ_TRENERA[k])),
+    wlaczone:!!tekst,wazna,stany,dostepna,
+    zapowiedziane:k=>!tekst||!Object.hasOwn(ZAPOWIEDZ_TRENERA,k)||dostepna(k)&&tekst.kategorie[k].punkty.some(p=>p.includes(ZAPOWIEDZ_TRENERA[k])),
     zgody:konto=>tekst?Object.fromEntries(ZDROWIE.map(k=>[k,wazna(konto,k)])):null,
     // Ostatnia chwila przed zapisem. Oceny i posiłki bez zgody odpadają w całości. Plik FIT przechodzi, ale bez tętna, bo bieg jest wart zapisania.
     przepusc(konto,typ,q){

@@ -12,7 +12,7 @@ const dawna=new Map()
 async function sprawdzDawna(){
   if(kontekst?.rola==='zawodnik'&&(!dawna.has(kontekst.org)||dawna.get(kontekst.org).czeka||dawna.get(kontekst.org).pytan))dawna.set(kontekst.org,await one('dawne',{typ:'stan'}).catch(()=>({jest:false})))
 }
-const nazwyZakresow={plan:'Plan treningowy',treningi:'Treningi i raporty',tetno:'Tętno',odczucia:'Odczucia',zywienie:'Żywienie',wizyty:'Wizyty w studiu'}
+const nazwyZakresow={plan:'Plan treningowy',treningi:'Treningi i raporty',tetno:'Tętno',odczucia:'Odczucia',zywienie:'Żywienie',regeneracja:'Regeneracja',wizyty:'Wizyty w studiu'}
 const nazwyRol={zawodnik:'Zawodnik',trener:'Trener',wlasciciel:'Właściciel',pracownik:'Pracownik',administrator:'Administrator',klub:'Klub',operator:'Operator'}
 const stanyZaproszen={oczekuje:'Czeka na odpowiedź',przyjete:'Przyjęte',odrzucone:'Odrzucone',cofniete:'Cofnięte',wygaslo:'Wygasło'}
 const zmiany={'czlonkostwo.nadane':'rola nadana','czlonkostwo.odebrane':'rola odebrana'}
