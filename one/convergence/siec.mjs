@@ -40,6 +40,7 @@ export async function posrednik(){
   return {port:serwer.address().port,zadania,zamknij:()=>new Promise(r=>{serwer.closeAllConnections();serwer.close(r)})}
 }
 export async function izolowane(polecenie,{chrome=process.env.BM_CHROMIUM,dozwolone=[],env={},limit=900000}={}){
+  if(process.platform!=='linux')throw Error('Izolacja sieci wymaga Linux, powłoki sh i obsługi grup procesów.')
   if(!chrome)throw Error('Ustaw BM_CHROMIUM')
   const p=await posrednik()
   const dir=mkdtempSync(join(tmpdir(),'siec-'))

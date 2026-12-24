@@ -4,6 +4,25 @@ import {mkdtempSync,writeFileSync,readFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {przebieg} from './genesis/przebieg.mjs'
+import {izolowane} from './convergence/siec.mjs'
+import {spawnSync} from 'node:child_process'
+import {fileURLToPath} from 'node:url'
+
+test('Niepełny zestaw FIT zatrzymuje próbę przed startem Node z testami',()=>{
+  const skrypt=fileURLToPath(new URL('./convergence/proba-kontraktu-fit.mjs',import.meta.url))
+  const pusty=mkdtempSync(join(tmpdir(),'bm-brak-fit-'))
+  // Bez --allow-child-process próba uruchomienia testów dałaby ERR_ACCESS_DENIED.
+  const r=spawnSync(process.execPath,['--permission','--allow-fs-read=*',skrypt,'--zestaw',pusty],
+    {windowsHide:true,encoding:'utf8',timeout:8000})
+  assert.ifError(r.error)
+  assert.equal(r.status,1)
+  assert.match(r.stderr,/Brak pliku próby FIT: .*kontrakty\.mjs/)
+  assert.doesNotMatch(r.stderr,/ERR_ACCESS_DENIED/)
+})
+
+test('Izolacja POSIX na Windows odmawia przed przygotowaniem Chrome i procesu',{skip:process.platform!=='win32'},async()=>{
+  await assert.rejects(izolowane([],{chrome:''}),/Linux/)
+})
 
 test('Bez podwójnego startu, po limicie następna jawna próba jest możliwa',async()=>{
   const katalog=mkdtempSync(join(tmpdir(),'bm-nadzor-'))
