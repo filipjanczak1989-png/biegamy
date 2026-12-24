@@ -28,8 +28,8 @@ export const ZRODLA=[
   {nazwa:'mutacje z asercją',galaz:'codex/rc3-mutacje-asercje',sha:'d791b6ed21666f46db0c49557b0f99f237c0de70'},
   {nazwa:'Feature Parity II',galaz:'claude/sweet-hamilton-fh9lie',sha:'6ca7f9805eda1a5e238d604f8c25d68ee8dcefea'},
   {nazwa:'Signature i World 2.0',galaz:'codex/world-2',sha:'c00d8326e68544cc50f4811eabca2ad1615c21a9'},
-  {nazwa:'Operation One, etapy 1–8',galaz:'claude/sweet-hamilton-fh9lie',sha:'7c20967ccf0a7ffeee66c641aae90caf99435757'},
-  {nazwa:'odbiór prywatności, faza III',galaz:'codex/one-privacy-security',sha:'861c4d580ccb840eed88964ccce06da7b56367c8'},
+  {nazwa:'Operation One, przekazanie końcowe',galaz:'claude/sweet-hamilton-fh9lie',sha:'e54a6032d000ea9a6079c0dd43f363c0fb79f530'},
+  {nazwa:'bezpieczeństwo i cykl życia zgód',galaz:'codex/one-privacy-security',sha:'d176397910105059b9b695824ade04b5785f69ea'},
   {nazwa:'Heritage Cloud Lab',galaz:'codex/biegamy-cloud-lab',sha:'67dc08d47f9e9cc82e27887a980fef994ebcbff2',obcy:true}
 ]
 
@@ -84,7 +84,9 @@ const ZAKRES=ZRODLA.find(z=>z.nazwa.startsWith('Zero Ghosts')).sha+'..HEAD'
 export const BRAMKI=[
   {nazwa:'bramka commita jak na GitHubie',polecenie:node('tools/bramka-commit.js','--ci','--zakres',ZAKRES),
     dowod:log=>({ok:log.includes('BRAMKA — zakres '+ZAKRES+' ')&&/^\s*✅ /m.test(log)&&!log.includes('✖'),wynik:log.match(/\((\d+ plik[^)]*)\)/)?.[1]??'brak dowodu'})},
-  {nazwa:'pełna regresja',polecenie:node('--test','--test-concurrency=2','--test-timeout=180000','tests/*.test.js','one/*.test.mjs','one/world/test.mjs','one/next/test.mjs'),dowod:log=>testy(log,5300,USTALENIA)},
+  // Wynik liczy się tylko z kompletnego środowiska (SRODOWISKO-ODBIORU.md). Bez niego braki wyglądają jak błędy, a pominięcia jak sukces.
+  {nazwa:'środowisko odbioru kompletne',polecenie:node('one/odbior-srodowisko.mjs'),dowod:zawiera(/^Środowisko kompletne\. Testy na tym komputerze: \d+ plików.*$/m)},
+  {nazwa:'pełna regresja',polecenie:node('--test','--test-concurrency=2','--test-timeout=180000','tests/*.test.js','one/*.test.mjs','one/world/test.mjs','one/next/test.mjs'),dowod:log=>testy(log,5900,USTALENIA)},
   {nazwa:'20 kroków, organizacja syntetyczna',polecenie:node('--test','--test-reporter=spec','one/convergence-odbior.test.mjs'),
     dowod:log=>komplet(log,20)},
   {nazwa:'15 kroków, dowolna nowa organizacja',polecenie:node('--test','--test-reporter=spec','one/convergence-final.test.mjs'),

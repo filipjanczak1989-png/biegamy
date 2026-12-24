@@ -1,6 +1,14 @@
 # RC3: jeden produkt, jeszcze bez nominacji
 
-Gałąź `codex/biegamy-rc3-zlozenie`: **jedno wspólne złożenie One**. **RC3 nie jest nominowany.** Nominowany RC2 to nadal `a6ebcaa7`. Wcześniejsze złożenia zostają bez zmian na swoich gałęziach: `1d0ff4d3` (BLOCK od Astry Cloud za K1, K2, K3 i H1) i `30755e3e` (poprawki, tydzień trenera i zgody na dane o zdrowiu). To złożenie czeka na niezależny odbiór (`ODBIOR-RC3.md`, `ODBIOR-KILOMETRY.md`, `ODBIOR-ZGODY.md`) i na decyzje o brakach z tej strony. Poza katalogiem `one` nie zmienił się ani jeden plik. Wyniki dla dokładnego SHA podaje raport, bo commit nie może zawierać wyniku własnego odbioru.
+Gałąź `codex/biegamy-rc3-zlozenie`: **jedno wspólne wydanie One do odbioru** (Grand Convergence, 25.12.2026). Rozwój funkcji jest zamrożony decyzją Dyrektora. Od tego commita zmienia się tylko to, co zatrzyma odbiór. **RC3 nie jest nominowany.** Nominowany RC2 to nadal `a6ebcaa7`.
+
+| Dla kogo | Od czego zacząć |
+|---|---|
+| Astra Cloud, niezależny odbiór | `ODBIOR-RC3.md`, a dla kilometrów `ODBIOR-KILOMETRY.md` i zgód `ODBIOR-ZGODY.md` |
+| lokalna Astra, Windows i Centrum II | `PAKIET-WINDOWS.md` |
+| Filip | braki i ich właściciele: `../PARYTET.md`. Warunki Bety: `KANDYDAT-BETA.md` |
+
+Wcześniejsze złożenia zostają bez zmian: `1d0ff4d3` (BLOCK od Astry Cloud za K1, K2, K3 i H1), `30755e3e` (poprawki, tydzień trenera i zgody na dane o zdrowiu) i kolejne wspólne `35a00f30`, `03967916`, `f796a42f`. Poza katalogiem `one` nie zmienił się ani jeden plik. Wyniki dla dokładnego SHA podaje raport, bo commit nie może zawierać wyniku własnego odbioru.
 
 ## Skład
 
@@ -26,16 +34,24 @@ Gałąź `codex/biegamy-rc3-zlozenie`: **jedno wspólne złożenie One**. **RC3 
 | Operation One, etapy 6 i 7: rozmowy, ustawienia powiadomień, zawody i statystyki | claude/sweet-hamilton-fh9lie | `1451e249` | w całym RC3 |
 | Operation One, etap 8: 303 produkty, 34 przepisy, jadłospis i lista zakupów | claude/sweet-hamilton-fh9lie | `7c20967c` | w całym RC3 |
 | Niezależny odbiór prywatności, fazy II i III: zakres odczuć jako warunek dla trenera, akcja odporna na usunięcie konta także w kopiach, zgoda na regenerację i na AI w Genesis (zamknięte bez zatwierdzonego tekstu), brama AI na atrapach | codex/one-privacy-security | `861c4d58` | w całym RC3 |
+| Final Functional Polish: zgłaszanie bólu, profil sportowy, porównywarka, poranny przegląd, szybki panel dużej grupy | claude/sweet-hamilton-fh9lie | `05b62087`, przekazanie `e54a6032` | w całym RC3 |
+| Finalizacja bezpieczeństwa: rejestr 320 poleceń z bramką izolacji, kontrola środowiska odbioru, pakiet prawny | codex/one-privacy-security | `e4053bc9` | w całym RC3 |
+| Cykl życia zgód zdrowotnych: okres każdego zakresu liczony w Genesis, odbiór 15 do 15d, jeden projekt zgody na ból | codex/one-privacy-security | `d1763979`, zawiera dwa wiersze wyżej | w całym RC3 |
 | Dawny plan, rower, siła, zapisy i cele przy przejściu, plan na zegarek | to złożenie | commity po `35a00f30` | w całym RC3 |
 
-Co świadomie zostaje poza złożeniem:
+Rozliczone maszynowo 25.12.2026 na tym wydaniu: z 304 gałęzi repozytorium 274 są w całości w tym wydaniu. Poza nim świadomie zostają:
 
-| Gałąź | Co to jest | Dlaczego obok |
+| Gałęzie | Co to jest | Dlaczego obok |
 |---|---|---|
-| `codex/delivery-real-athlete-iii` (`ca8678c0`) | Centrum uruchamiania na Windows i demo PWA | uruchamia gotowe, przypięte wersje. Lokalna Astra przypina w nim SHA tego złożenia |
+| `codex/delivery-real-athlete-iii` (`ca8678c0`) i wcześniejsze `one-delivery-center`, `delivery-rc2`, `delivery-real-athlete-ii`, `delivery-real-athlete-ii-world2`, `world-2-centrum` | Centrum uruchamiania na Windows | uruchamia gotowe, przypięte wersje. To wydanie dostaje w nim własny przycisk (`PAKIET-WINDOWS.md`) |
+| `codex/one-pwa`, `codex/czeslaw-live-pwa` | One i Czesław Live jako pokazy bez serwera | demonstratory otwierane z Centrum. Wydanie ma własną instalację na telefonie |
+| `codex/czeslaw-next-1.0` (`1b1c0a40`) | Czesław Next | pobiera go `instaluj.mjs` z przypiętego commita i sprawdza sumy |
 | `codex/biegamy-cloud-lab` (`7c65c761`) | zestaw odbiorowy Astry Cloud | narzędzie niezależnego audytu nie może być częścią tego, co audytuje |
-| `codex/rc3-audyt-*`, `codex/real-athlete-ii-audit`, `codex/odbior-danych-karta` | raporty i dowody | dokumenty, bez kodu produktu |
-| `czeslaw/636-kamera`, `639-wykresy`, `640-zamiar`, `641-oddech`, `czeslaw/cwiczenia-animacje` | moduły pisane dla starej aplikacji | materiał na etap Czesława. One bierze Czesława Next z przypiętego `1b1c0a40` |
+| `codex/rc3-audyt-k1-k3-h1`, `codex/real-athlete-ii-audit`, `codex/audyt-k2-46102326`, `codex/odbior-danych-karta` | raporty i dowody | dokumenty, bez kodu produktu |
+| `czeslaw/636-kamera`, `639-wykresy`, `640-zamiar`, `641-oddech`, `czeslaw/cwiczenia-animacje` | moduły Czesława pisane dla starej aplikacji | materiał na etap Czesława |
+| `codex/biegamy-run-k2`, `-k2-skala`, `-powtorki`, `-prywatnosc-ai`, `codex/biegamy-privacy-shield`, `codex/sw-druga-prosba` | poprawki starego BiegaMy.run | mają osobny odbiór i osobną zgodę na wdrożenie. One bierze z nich lekcje (`../PARYTET.md`, część 9), nie kod |
+| `main` | dwa nocne raporty | bez kodu |
+| `test`, `fix/noc-xss-theme`, `v2/fazy`, `feat/zawodnik-asset-ur` | prace nad starą aplikacją sprzed One | poza zakresem |
 
 ## Pliki zmieniane przez kilka zespołów
 
@@ -92,7 +108,28 @@ Na stykach etapów 5–8, prywatności i przejścia wyszło sześć kolejnych. T
 | rozłączenie zegarka w trakcie wysyłki zostawiało trening, o którym One już nie wiedziało | jak wyżej, bez możliwości usunięcia z One |
 | zapis i cel na te same zawody ze starej aplikacji były w historii, a lista startów One o nich nie wiedziała | dwa miejsca, dwie prawdy o jednym starcie |
 
+Zasada „zgoda obejmuje nowe dane” (`CYKL-ZGODY.md`) spotkała się z czterema miejscami, które jeszcze jej nie znały. Próby: `pierwsze-nadanie.test.mjs`, `zdrowie` i `dziennik` w Chrome, `proba-aktualizacji.mjs`:
+
+| Co było źle | Skutek dla ludzi |
+|---|---|
+| trener dostawał od serwera cele kaloryczne i makro z dni sprzed zgody na żywienie | dawna historia wychodziła bez decyzji zawodnika |
+| przy biegu z planu jedno zaznaczenie pokazuje okrążenia i ocenę, a ekran nie mówił, że oceny sprzed zgody trener nie widzi | zawodnik czekałby na odpowiedź, której nie będzie |
+| dzień zakryty zgodą wyglądał u trenera jak dzień bez posiłków | trener uznałby, że zawodnik nie prowadzi dziennika |
+| Moje konto po zgodzie dla trenera pisało „Trener widzi te dane” | nieprawda o wszystkim, co powstało wcześniej |
+
 Sprawdzone maszynowo linia po linii, dla `1d0ff4d3`: **żadna linia usunięta przez którykolwiek zespół nie wróciła.** Linie, które zespół dodał, a których w RC3 nie ma w tej samej postaci, mają następcę: późniejszą wersję tej samej linii albo nowe miejsce w kodzie.
+
+### Scalenia po `35a00f30`
+
+Sześć scaleń, konflikty w czterech. Policzone ponownie z historii (`git merge-tree`). Końcowa dostawa weszła jednym scaleniem, bo gałąź prywatności miała już w sobie dostawę funkcjonalną.
+
+| Dostawa | Pliki w konflikcie | Rozstrzygnięcie |
+|---|---|---|
+| etap 5 | `PARYTET.md`, `klub.mjs`, `terminy.mjs`, `migracja-powrot.test.mjs` | plan własny zawodnika i plan przeniesiony ze starej aplikacji wchodzą do tego samego kalendarza, próby obu stron |
+| etapy 6 i 7 | `PARYTET.md`, `OPERATION-ONE.md`, `klub.mjs` | skład klubu ma moduły obu stron |
+| etap 8 | `PARYTET.md`, `OPERATION-ONE.md`, `klub.mjs`, `migracja/powrot.mjs`, `migracja-powrot.test.mjs`, `mutacje-wspolne.mjs`, `zawody.test.mjs` | przy testach i usterkach wersje autora. Raport powrotu liczy posiłki i tylko nowe starty |
+| prywatność, faza III | `kandydat.mjs`, `mutacje-zgod.mjs`, `proba-zdrowia.py`, `tozsamosc.mjs`, `migracja-powrot.test.mjs` | podpowiedź o wglądzie trenera korzysta z listy dostępnych kategorii, próba przechodzi obie drogi nadania zgody |
+| prywatność, faza II; końcowa dostawa bezpieczeństwa i funkcji | brak | poprawki na styku są w osobnych commitach po scaleniu |
 
 ## Uprawnienia
 
@@ -126,6 +163,12 @@ Listy tego, co wolno poszczególnym rolom w One, są takie same jak w RC2. Żadn
 | `kalendarzZawodow`, `zapiszZawody` | zapis: trenerzy organizacji. Odczyt: zawodnicy i trenerzy | zapisanych podopiecznych widzi tylko ich trener ze zgodą na plan |
 | `zapiszSie`, `zapiszWynik`, `przyjmijTermin`, `zapiszStart`, `usunStart`, `mojeStarty`, `statystykiStartow`, `porownajStarty` | zawodnik swoje, trener czyta | okres obecnej zgody na plan |
 | `planWlacz`, `planWylacz` w `zegarek` | tylko zawodnik, tylko swój zegarek | osobna zgoda i osobne prawo do kalendarza w intervals.icu |
+| `zapiszBol`, `usunBol`, `bol`, `odczytBolu`, `noweBole` | zapis i usunięcie: tylko zawodnik. Odczyt: on i jego trener | trener tylko z zakresem `bol`, ze zgodą na treningi i gdy zawodnik zaznaczył to przy zgłoszeniu. W Becie zamknięte do zatwierdzenia tekstu |
+| `profilSportowy`, `zapiszProfilSportowy` | zawodnik swoje, trener czyta | relacja oraz zgoda na plan i treningi |
+| `porownanie`, `ustawPorownania` | dwaj zawodnicy | znajomość i kategorie włączone przez obie strony. Domyślnie wyłączone |
+| `porownajOsoby`, `porannyBrief` | tylko trener | wyłącznie podopieczni ze zgodą na treningi, plan tylko ze zgodą na plan. Bez danych o zdrowiu |
+
+Każdy zakres zdrowotny (tętno, odczucia, żywienie, ból) obejmuje dane zapisane od chwili zgody, a żywienie od dnia zgody. Zasady i ograniczenia: `CYKL-ZGODY.md`.
 
 Dowód: siedem ról i dziewięć poleceń w `rc3-wspolne.test.mjs`. Dopuszczenie organizacji nie daje nikomu cudzego dziennika.
 
@@ -133,21 +176,40 @@ Dowód: siedem ról i dziewięć poleceń w `rc3-wspolne.test.mjs`. Dopuszczenie
 
 | Co | RC2 | RC3 | Podniesienie |
 |---|---|---|---|
-| Baza Genesis | 6 | 8: przyjęte regulaminy, zgody na dane o zdrowiu i ich cofnięcia. Rodzaje zgód: także regeneracja i siedem celów AI, w wydaniu zamknięte | sama się dodaje, dziennik bez zmian, nikt nie dostaje zgody. Przejście ze starej aplikacji liczy na zamrożonej liście sześciu zakresów (`ZAKRESY_MIGRACJI`) |
+| Baza Genesis | 6 | 8: przyjęte regulaminy, zgody na dane o zdrowiu i ich cofnięcia. Rodzaje zgód: także regeneracja, ból i siedem celów AI, w wydaniu zamknięte | sama się dodaje, dziennik bez zmian, nikt nie dostaje zgody. Przejście ze starej aplikacji liczy na zamrożonej liście sześciu zakresów (`ZAKRESY_MIGRACJI`) |
 | `klub.zdarzenia` | 8 kolumn | dochodzą `tresc` i `watek` | sama się dodaje |
 | Mapa danych osobowych | 3 | 5 | konta usunięte wcześniej są czyszczone jeszcze raz według nowej mapy |
 | `hv_media` | zdjęcia wpisów | także awatary | bez zmiany budowy |
 | `klub.dawne_pytania` | nie było | pytania o powtórzone treningi i odpowiedzi | nowa tabela, jest w mapie danych, w kopii danych i w usuwaniu konta |
 | `klub.odcinki_biegu` | same odcinki | także opis trenera i minuty | dawne wiersze czytane bez zmian. Wydanie sprzed RA3-tydzien nie otworzy planu z opisem. Żadne nie zostało nigdzie wdrożone |
-| Tabele w `klub` | 19 | 48: dziennik innych aktywności, oceny i odpowiedzi, warsztat trenera, własne plany, żywienie, rozmowy, zawody i starty, plan na zegarek, historia ze starej aplikacji | nowe tabele, powstają puste. Każda jest w mapie danych, a tabela spoza mapy zatrzymuje testy |
+| Tabele w `klub` | 19 | 51: dziennik innych aktywności, oceny i odpowiedzi, warsztat trenera, własne plany, żywienie, rozmowy, zawody i starty, ból, profil sportowy, porównywarka, plan na zegarek, historia ze starej aplikacji | nowe tabele, powstają puste. Każda jest w mapie danych, a tabela spoza mapy zatrzymuje testy |
 | Tabele w `heritage` | 26 | 29: suma zamkniętej akcji i anonimowy wkład osób, które usunęły konto | powstają puste, bez danych osób. Licznik nie jest jeszcze podłączony |
 
 - Bazy zapisane przez RC2 i trzy starsze wersje otwiera bieżący kod, a dziennik, plany, zgody, wizyty, karnety, odznaki i rozmowy są bez zmian (`proba-aktualizacji.mjs`).
 - Zero Ghosts obowiązuje w całym RC3. Usunięte konto znika z pięciu baz, z kopii, także zrobionych przed aktualizacją, trafia do rejestru usunięć i nie wraca z kopii, z powrotu do starego wydania ani z następnego przejścia.
 
-## Zależności
+## Zależności i brakujące zasoby
 
-Nie doszedł żaden pakiet npm, biblioteka Pythona ani program systemowy. Przejście potrzebuje klienta PostgreSQL, tak jak w `10d65d1d`.
+Od RC2 nie doszedł żaden pakiet npm, biblioteka Pythona ani program systemowy. Przejście potrzebuje klienta PostgreSQL, tak jak w `10d65d1d`. Repozytorium nie zawiera wszystkiego, czego One potrzebuje do pracy:
+
+| Zasób | Skąd | Bez niego |
+|---|---|---|
+| Node 24.12.0, dokładnie ta wersja | nvm albo npm | One nie startuje i mówi dlaczego |
+| Czesław Next i sumy składników | `node one/instaluj.mjs` z przypiętych commitów `1b1c0a40` i `08ee2340` na GitHubie | One nie startuje. 28 składników sprawdza ta sama komenda |
+| Three.js 0.180.0 | `npm ci` w `one/world`, suma z lockfile | World się nie otworzy |
+| Python 3 z Pillow | pakiet systemu, na Windows `python.exe` widoczny w PATH | zdjęcia i awatary dostają odmowę 415. Reszta działa |
+| polski głos Piper | lokalna usługa z wagami, których w repozytorium nie ma | podcast mówi głosem systemu |
+| PostgreSQL 16, Caddy 2.10, age, rsync | serwer i odbiór na Linuksie | bez nich próby się pomijają, dlatego `odbior-srodowisko.mjs` unieważnia taki wynik |
+| pakiet Android | budowany i podpisywany u lokalnej Astry | pierwsza Beta działa w przeglądarce i jako ikona na telefonie |
+
+Tego nie da się doinstalować, bo czeka na decyzję albo na świat zewnętrzny:
+
+| Brakuje | Na kogo czeka |
+|---|---|
+| zatwierdzonych tekstów zgód: regeneracja, ból i dyskomfort, wgląd trenera w żywienie, AI | prawnik, potem Filip (`PAKIET-PRAWNY.md`) |
+| prawdziwego logowania, serwera, subdomeny, drugiej lokalizacji kopii | Filip (B3, B4) |
+| zgłoszenia One w intervals.icu z dwoma zakresami | Filip, po zgodzie na serwer testowy |
+| prawdziwego telefonu, zegarka i Windows | Filip i lokalna Astra (B11) |
 
 ## 47 testów z Windows
 
@@ -233,23 +295,23 @@ Stara aplikacja działa w czasie Bety obok, więc żaden brak nikomu niczego nie
 | Powiadomienia na telefon i praca bez internetu. Jest skrzynka w aplikacji, a wysyłka jest gotowa i nieaktywna | tak, jeśli testerzy o tym wiedzą | decyzja Filipa (M-9) |
 | Zapis biegu z pliku GPX i FIT. Mechanizm jest, zamek zamknięty | tak, biegi przychodzą z zegarka albo z ręki | decyzja Filipa (B6) |
 | Sen, HRV i tętno spoczynkowe. Gotowe, zamknięte do czasu zatwierdzonego tekstu zgody | tak | prawnik, potem Filip (M-5) |
-| Zgłaszanie bólu i sygnał dla trenera | tak, tester czyta o tym przed wejściem | M-5 |
+| Zgłaszanie bólu i sygnał dla trenera. Gotowe, zamknięte do czasu zatwierdzonego tekstu zgody | tak, tester czyta o tym przed wejściem | prawnik, potem Filip (M-5) |
 | Tętno i trasa z zegarka, waga i tętno maksymalne w profilu | tak | M-5, M-6 |
-| Poranny brief trenera i wysyłka raportu. Raport tygodnia i miesiąca jest na ekranie | tak | M-7 |
+| Wysyłka porannego przeglądu i raportu. Oba są na ekranie | tak | M-7 |
 | Trener nie widzi posiłków zawodnika. Podgląd gotowy, zamyka go treść zgody | tak | prawnik, potem Filip (M-11) |
 | Produkty z markami i kodami kreskowymi, dawna biblioteka przepisów ze zdjęciami | tak | M-11 |
 | Miasto Dobra na żywo, zapisy do akcji, drużyny i firmy. Jest migawka i odnośnik do żywego licznika starej aplikacji | tak | Astra Cloud (M-12) |
 | Filmy i GIF-y w rozmowach | tak | M-12 |
 | Rozmowa z Czesławem, analizy i głos. One nie wysyła danych do modeli sztucznej inteligencji, a brama AI odmawia wszystkim | tak | decyzja Filipa (M-13) |
 | Dawne tętno, samopoczucie, notatki po treningach z odpowiedziami trenera i posiłki. To dane o zdrowiu, zostają w BiegaMy.run | tak. Przed zamknięciem starej aplikacji trzeba je przenieść za zgodą albo oddać w pliku | decyzja Filipa (M-13) |
-| Porównywarka zawodników, odczyt treningu ze zrzutu ekranu, posiłek ze zdjęcia, radio, gra, społeczność dla trenera | tak | decyzja Filipa: przenieść czy pożegnać |
+| Odczyt treningu ze zrzutu ekranu, posiłek ze zdjęcia, radio, gra, społeczność dla trenera | tak | decyzja Filipa: przenieść czy pożegnać |
 
 Osobno, bo to nie braki, tylko rzeczy bez próby na prawdziwym sprzęcie: logowanie istniejącym kontem (B3), import z prawdziwego zegarka i plan na prawdziwy zegarek (B11).
 
 ## Czego brakuje do nominacji
 
-1. Niezależny odbiór tego SHA przez Astrę Cloud (`ODBIOR-RC3.md`, a dla K1–K3 i H1 `ODBIOR-KILOMETRY.md`). Najnowsze części to punkty 15–23 karty: Operation One od etapu 4, dawny plan i starty, plan na zegarek, rozmowy, zakres odczuć, zgody zamknięte bez tekstu i wkład do akcji.
-2. Przebieg na Windows przez lokalną Astrę.
+1. Niezależny odbiór tego SHA przez Astrę Cloud (`ODBIOR-RC3.md`, a dla K1–K3 i H1 `ODBIOR-KILOMETRY.md`). Najnowsze części to punkty 15–27 karty.
+2. Przebieg na Windows i start z Centrum II przez lokalną Astrę (`PAKIET-WINDOWS.md`).
 3. Zatwierdzenie treści trzech zgód na dane o zdrowiu i decyzja Filipa o pozostałych brakach z tabeli wyżej.
 4. Przyjęcie zmian w cudzych plikach, listy w `ODBIOR-RC3.md`, `ODBIOR-KILOMETRY.md` i `ODBIOR-ZGODY.md`.
 

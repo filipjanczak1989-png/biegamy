@@ -1,20 +1,24 @@
 # Niezależny odbiór RC3
 
-Dla Astry Cloud. Odbiór dotyczy jednego commita, którego numer podaje Filip. Poprawki po BLOCK dla `1d0ff4d3` i tydzień trenera mają osobną kartę: `ODBIOR-KILOMETRY.md`. Zgody na dane o zdrowiu też: `ODBIOR-ZGODY.md`. Prywatność obejrzał już drugi agent (`ODBIOR-PRYWATNOSC.md`), a ustalenia F1 i F2 są zamknięte i mają próby 6 i 7 w `privacy-odbior.test.mjs`. Każda zmiana kodu wymaga nowego odbioru. **Autor złożenia nie przyjmuje własnego kodu**, więc moje wyniki traktuj jako twierdzenia do sprawdzenia, a nie dowody.
+Dla Astry Cloud. Lokalna Astra ma osobny pakiet: `PAKIET-WINDOWS.md`. Odbiór dotyczy jednego, zamrożonego commita, którego numer podaje Filip. Po nim nie dochodzą funkcje, tylko naprawy tego, co zatrzymasz. Poprawki po BLOCK dla `1d0ff4d3` i tydzień trenera mają osobną kartę: `ODBIOR-KILOMETRY.md`. Zgody na dane o zdrowiu też: `ODBIOR-ZGODY.md`. Prywatność obejrzał już drugi agent (`ODBIOR-PRYWATNOSC.md`), a ustalenia F1 i F2 są zamknięte i mają próby 6 i 7 w `privacy-odbior.test.mjs`. Każda zmiana kodu wymaga nowego odbioru. **Autor złożenia nie przyjmuje własnego kodu**, więc moje wyniki traktuj jako twierdzenia do sprawdzenia, a nie dowody.
 
 Bez produkcji, prawdziwych osób i kluczy. Kodu RC3 nie poprawiaj. Usterkę opisz próbą, którą da się powtórzyć: kroki, oczekiwanie, wynik, SHA.
 
 ## 1. Odtworzenie
 
-Czysty klon z pełną historią, Linux, Node 24.12.0, Chrome, PostgreSQL 16, Caddy.
+Czysty klon z pełną historią, Linux. Co musi być na komputerze, mówi `../SRODOWISKO-ODBIORU.md`. **Wynik z niekompletnego środowiska jest nieważny**, dlatego sprawdza je pierwsza komenda po instalacji i jedna z bramek.
 
 ```bash
 export TZ=Europe/Warsaw BM_CHROMIUM=/ścieżka/do/chrome
 git status --porcelain                                                   # pusto
-node one/instaluj.mjs
-node one/convergence/kandydat.mjs --mutacje --logi /katalog/poza/repo    # 13 bramek i dziesięć zestawów mutacji
+node one/instaluj.mjs                                                    # Sprawdzono składniki 28 Błędy 0
+node one/odbior-srodowisko.mjs                                           # Środowisko kompletne
+node one/convergence/kandydat.mjs --logi /katalog/poza/repo              # 14 bramek, około 25 minut na dwóch rdzeniach
+node one/convergence/kandydat.mjs --mutacje --logi /katalog/poza/repo    # ten sam katalog: dochodzi dziesięć zestawów mutacji, około 4 godzin
 node one/hosting/vps/proba-instalatora.mjs                               # 19 kroków, wymaga też root, sshd, gpg, age, rsync
 ```
+
+Przerwany przebieg wznawia ta sama komenda. Zestawów mutacji nie uruchamiaj równolegle z czymkolwiek: najdłuższe pliki prób przekraczają wtedy limit, a limit nie jest wynikiem.
 
 Potem Twoje własne zestawy, bez zmian: Zero Ghosts, `rc2-gate`, `black-box`, `heritage/odbior-complete.py`.
 
@@ -45,6 +49,11 @@ Od najbardziej ryzykownych:
 21. **Zakres odczuć.** Konta sprzed fazy II mają zgodę na plan i treningi. Czy na każdym ekranie i w każdym poleceniu trener przestał widzieć oceny i notatki, a zawodnik wie, dlaczego i gdzie to zmienić.
 22. **Dane bez zatwierdzonego tekstu** (`convergence/zdrowie.mjs`: `dostepna`, `convergence/zgody-ai.mjs`, `brama-ai.mjs`, `genesis/zdarzenia.mjs`: `ZAKRESY_MIGRACJI`). Regeneracja i AI mają zgody w Genesis, ale w wydaniu są zamknięte. Czy jakąkolwiek drogą da się taką zgodę udzielić, zapisać takie dane, pokazać je trenerowi albo zawołać model. Czy przejście ze starej aplikacji dalej liczy te same skróty.
 23. **Wkład do akcji po usunięciu konta** (`heritage/akcje.mjs`, hak `przedUsunieciem` w `convergence/dane-osobowe.mjs` i `hosting/kopie.mjs`). Usunięcie, ponowienie, przerwanie w połowie, odtworzenie dalekiej kopii. Czy suma może się zmienić albo wskazać osobę. Licznik nie jest jeszcze podłączony do serwera (M-12).
+24. **Zgłaszanie bólu** (`bol.mjs`, `widok-bol.mjs`). Bez zatwierdzonego tekstu zamknięte w Becie, w laboratorium otwarte. Trener bez zakresu, z zakresem, ale bez zgody na treningi, i po zmianie trenera. Czy panel, poranny przegląd, forma albo raport zdradzają komuś bez zakresu, że ktoś zgłosił ból. Czy jakikolwiek ekran ocenia, rozpoznaje albo doradza.
+25. **Profil sportowy i porównywarka** (`profil-sportowy.mjs`, `porownywarka.mjs`). Czy z odmowy da się odczytać decyzję drugiej osoby. Blokada, zerwana znajomość i prywatny profil przy otwartym porównaniu. Trener porównujący kogoś z okresu sprzed zgody. Porównywarka zawodników nie miała podłożonych danych w odbiorze prywatności.
+26. **Pamięć panelu trenera** (`pamiec-osob.mjs`, `zespol-trenera.mjs`). Czy wynik policzony przed cofnięciem zgody, zmianą trenera, usunięciem konta albo zapisem z drugiego procesu może zostać pokazany później. Północ, nowa tabela, dwieście osób naraz.
+
+27. **Cykl życia zgody zdrowotnej** (`genesis/most-one.mjs`: `poczatkiZakresow`, `platforma.mjs`: `poczatekZakresu`, opis i ograniczenia: `CYKL-ZGODY.md`). Pierwsze nadanie zakresu obejmuje nowe dane, ponowne nie odsłania dawnych, nowy trener niczego nie dziedziczy. Czy trener dostanie coś sprzed zgody inną drogą niż ekran tej osoby: panel, raport, analiza, cele żywieniowe, liczniki, odpowiedź serwera z dniem sprzed zgody. Czy ekran zawodnika mówi to samo, co trener naprawdę widzi. Co z danymi z tej samej milisekundy, po restarcie, po odtworzeniu kopii i po cofnięciu zegara serwera.
 
 ## 3. Moje zmiany w cudzych plikach, do przyjęcia albo odrzucenia
 
@@ -64,12 +73,17 @@ Od najbardziej ryzykownych:
 | `one/panel.mjs` | start trenera pokazuje też treningi dopisane przez zawodnika | lokalna Astra, Operation One |
 | `one/terminy.mjs`, `one/dziennik-aktywnosci.mjs`, `one/widok-treningow.mjs` | wejście dla dawnego planu i dawnych treningów innych niż bieg. Zasady dnia, wersji i zgody te same, co przy zwykłym zapisie | lokalna Astra, Operation One |
 | `one/samodzielny.mjs`, `one/widok-startow.mjs` | dawny cel bez dystansu na ekranie Starty (`dawneCele`, „Uzupełnij dystans”) | Operation One, etapy 5 i 7 |
-| `one/convergence/proba-aktualizacji.mjs` | po aktualizacji słowa zawodnika dla trenera czekają na zgodę na odczucia. Próba to nazywa i sprawdza, że po zgodzie wracają | prywatność, faza II |
+| `one/dziennik-jedzenia.mjs`, `one/widok-zywienia.mjs` | cele z dni sprzed zgody na żywienie nie wychodzą do trenera, a jego ekran odróżnia dzień zakryty od pustego | prywatność, Operation One |
+| `one/pomiar-biegu.mjs`, `one/odczucia.mjs` | przy biegu z planu zawodnik widzi, że trener nie ma oceny sprzed zgody i że pokaże ją ponowny zapis | prywatność, lokalna Astra |
+| `one/convergence/proba-aktualizacji.mjs` | po aktualizacji słowa zawodnika dla trenera czekają na zgodę na odczucia i na ponowny zapis. Próba to nazywa i sprawdza, że nic nie zginęło | prywatność |
+| `one/heritage/wspolny.mjs`, `one/heritage/spolecznosc.mjs` | kilometry i czas zamiast metrów i sekund. Nowy wpis z treningu brzmi „Trening · 12 km”, dawne zostają | Astra Cloud |
+| `one/panel.mjs`, `one/widok.mjs`, `one/widok-fit.mjs`, `one/styl.css` | menu w stałych grupach, „Wróć” do poprzedniego ekranu, poranny przegląd, ból, profil i porównywarka, jednostki | lokalna Astra, Astra Cloud |
+| `one/platforma.mjs`, `one/plan-importu.mjs`, `one/wykonanie.mjs` | trzy odczyty dla panelu i porównywarki, zapamiętane daty. Zasady bez zmian | lokalna Astra |
 | `one/dziennik.mjs`, `one/bramka-fit.mjs`, `one/heritage/one.mjs` | przypisanie do planu nie jest poprawką pomiaru i nie wchodzi do społeczności (`PROBA-WYBOR-BIEGU.md`) | lokalna Astra, Astra Cloud |
 
 ## 4. Co jest warunkiem PASS
 
-- Wszystkie bramki zielone na jednym SHA, z logami. Bramka bez dowodu w logu jest niezaliczona.
+- Wszystkie bramki zielone na jednym SHA, w kompletnym środowisku, z logami. Bramka bez dowodu w logu jest niezaliczona.
 - Usunięte konto nie wraca żadną drogą i nie zostaje w żadnej kopii, także zrobionej przez wcześniejsze wydanie.
 - Żaden trening nie liczy się dwa razy: w dzienniku, w społeczności i w liczniku akcji.
 - Nikt nie czyta cudzych danych: nowy trener, właściciel, operator, zawodnik z innej organizacji.
