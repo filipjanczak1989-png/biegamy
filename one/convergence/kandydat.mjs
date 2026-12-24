@@ -23,6 +23,11 @@ export const ZRODLA=[
   {nazwa:'przejście z BiegaMy.run',galaz:'codex/biegamy-migration-ready',sha:'10d65d1dc6519211ec317af05275019fc91229f9'},
   {nazwa:'Heritage Complete',galaz:'codex/heritage-complete',sha:'cdb18c33d9efd84ce556fa0a1cf448b7f4936f9e'},
   {nazwa:'Real Athlete III',galaz:'codex/real-athlete-iii-tests',sha:'234374c34a2b0702e268b54719da7bd76dc205a2'},
+  {nazwa:'zgody na dane o zdrowiu',galaz:'codex/biegamy-zgody-zdrowie',sha:'30755e3e196acd20b1cb3954a8e95dbf554c2ff0'},
+  {nazwa:'wybór biegu i stabilność Windows',galaz:'codex/rc3-windows-stability',sha:'42a2a66c5fd7634fe2806aa14ea29686e277b372'},
+  {nazwa:'mutacje z asercją',galaz:'codex/rc3-mutacje-asercje',sha:'d791b6ed21666f46db0c49557b0f99f237c0de70'},
+  {nazwa:'Feature Parity II',galaz:'claude/sweet-hamilton-fh9lie',sha:'6ca7f9805eda1a5e238d604f8c25d68ee8dcefea'},
+  {nazwa:'Signature i World 2.0',galaz:'codex/world-2',sha:'c00d8326e68544cc50f4811eabca2ad1615c21a9'},
   {nazwa:'Heritage Cloud Lab',galaz:'codex/biegamy-cloud-lab',sha:'67dc08d47f9e9cc82e27887a980fef994ebcbff2',obcy:true}
 ]
 
@@ -84,7 +89,7 @@ export const BRAMKI=[
   {nazwa:'docelowy kontrakt FIT',polecenie:node('one/convergence/proba-kontraktu-fit.mjs'),dowod:zawiera(/^OK · docelowy kontrakt[\s\S]+^OK · testy bramki One.+$/m)},
   {nazwa:'hosting: HTTPS, kopie, lustro, nadzór',polecenie:['unshare','-rn','python3','one/hosting/bez-sieci.py',...node('one/hosting/proba.mjs')],
     dowod:log=>({ok:/^Hosting: 13 z 13 kroków/m.test(log)&&/^Sieć zewnętrzna: niedostępna$/m.test(log),wynik:log.match(/^Hosting: \d+ z \d+/m)?.[0]??'brak dowodu'})},
-  {nazwa:'Chromium pod izolacją',polecenie:node('one/convergence/proby.mjs'),dowod:zawiera(/^Wszystkie próby czyste: 30$/m)},
+  {nazwa:'Chromium pod izolacją',polecenie:node('one/convergence/proby.mjs'),dowod:zawiera(/^Wszystkie próby czyste: 31$/m)},
   // Potrzebuje Postgresa 15, 16 albo 17 na tym komputerze. Baza powstaje na czas próby i znika.
   {nazwa:'przejście ze starego BiegaMy.run i powrót',polecenie:node('one/migracja/polecenie.mjs','proba'),dowod:zawiera(/^PRZEJŚCIE: 15 z 15 kroków.+$/m)}
 ]
