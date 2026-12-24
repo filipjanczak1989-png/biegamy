@@ -1,3 +1,4 @@
+import './bramka-mutacji.mjs'
 // Zmieniamy wyłącznie moduł w pamięci osobnego procesu Node. Bez edycji klonu.
 import {spawnSync} from 'node:child_process'
 import {readFileSync} from 'node:fs'

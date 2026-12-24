@@ -1,3 +1,4 @@
+import '../bramka-mutacji.mjs'
 import {readFileSync,writeFileSync} from 'node:fs'
 import {przebieg} from '../genesis/przebieg.mjs'
 import {fileURLToPath} from 'node:url'

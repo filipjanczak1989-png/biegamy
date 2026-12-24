@@ -1,3 +1,4 @@
+import '../bramka-mutacji.mjs'
 import {readFileSync,writeFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {przebieg} from '../genesis/przebieg.mjs'
@@ -146,6 +147,8 @@ const lista=[
   ['../convergence/mapa-danych.mjs',"map(({klucze,stoi,dawny,...z})=>","map(({klucze,stoi,...z})=>",R,'nie wierzy na słowo']
 ]
 // Poza listą, bo druga kontrola daje tę samą odmowę: cudze pytanie po numerze (wpisu z tego pytania osoba nie ma w swojej historii).
+if(!(await import('../supabase-test/postgres.mjs')).jestPostgres)
+  throw Error('Brak PostgreSQL dla prób migracji. Przerwano przed uruchomieniem testów i zapisem plików.')
 const testy=[S,D,B,R,L,P,O],adresTestu=n=>fileURLToPath(new URL('../'+n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 for(const n of testy)if(!(await przebieg([adresTestu(n)])).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)
