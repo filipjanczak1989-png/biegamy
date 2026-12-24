@@ -283,7 +283,7 @@ Baza: wspólne złożenie `f796a42fd0fddfb9a9e7c2f581530b960bbefd12`.
 
 | Obszar | Co zmieniono | Dla kogo |
 |---|---|---|
-| Zgoda „Ból i dyskomfort” | Nowa kategoria i zakres `bol` w Genesis. W Becie zapis jest zamknięty (428), dopóki `ZGODY-ZDROWIE.md` nie ma zatwierdzonego rozdziału o tytule „Ból i dyskomfort”. Potem otworzy się sam. Do napisania w tekście: co zapisujemy (miejsce, strona, nasilenie, wpływ, opis, dni), po co, kto widzi, cofnięcie usuwa wszystko | Klaudiusz II, Dyrektor, prawnik |
+| Zgoda „Ból i dyskomfort” | Nowa kategoria i zakres `bol` w Genesis. W Becie zapis jest zamknięty (428), dopóki `ZGODY-ZDROWIE.md` nie ma zatwierdzonego rozdziału o tytule „Ból i dyskomfort”. Potem otworzy się sam. Do napisania w tekście: co zapisujemy (miejsce, strona, nasilenie, wpływ, opis, dni), po co, kto widzi, cofnięcie usuwa wszystko | Klaudiusz II, Dyrektor, prawnik Projekt tekstu, pytania i jedno ustalenie: `convergence/PROJEKT-ZGODY-BOL.md`. |
 | Porównywarka | Zgoda na widoczność jest osobną decyzją w `zgody_porownan`, nie zakresem Genesis, bo dotyczy znajomych, a nie trenera. Do przejrzenia razem z polityką prywatności | Klaudiusz II |
 | Profil sportowy | Pole „Co trener powinien wiedzieć” jest tekstem swobodnym. Ekran prosi, żeby nie wpisywać zdrowia, ale tego nie wymusza | Klaudiusz II |
 | Mapa danych | Nowe tabele `zgloszenia_bolu`, `profile_sportowe`, `zgody_porownan`: kopia, usunięcie konta i raport powrotu | Klaudiusz I i II |
