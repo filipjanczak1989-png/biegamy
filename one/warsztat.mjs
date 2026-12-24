@@ -184,13 +184,20 @@ export function warsztat(db,{terminy,plan}){
 
   // Co się stanie z planem jednej osoby. Podgląd i zapis liczą to samo.
   const podpisJ=w=>JSON.stringify([w.data,w.typ,w.metry??null,w.minuty??null,w.odcinki??null])
-  function uloz(obecne,jednostki,od,tryb){
+  // Czego zawodnik już dotknął, tego operacja na całym planie nie rusza: trening zrobiony albo oznaczony jako niewykonany.
+  // Trener bez zgody na treningi nie dowiaduje się, co zrobiono, więc przy nim nietykalny jest cały dzisiejszy dzień.
+  function dotkniete(p,s,cel){
+    if(p.zakresyRaportu(s,cel).treningi!==true)return x=>x.data<=dzis()
+    const l=new Set(plan.strona(p,s,cel).wynik.jednostki.filter(j=>!j.wlasny&&(j.wykonanie||j.stan==='niewykonany')).map(j=>j.id))
+    return x=>x.data<dzis()||l.has(x.id)
+  }
+  function uloz(obecne,jednostki,od,tryb,dotkniety){
     const teraz=dzis(),wynik={wstaw:[],odwolaj:[],pominiete:[],twarde:[]}
     let zostaja=[...obecne]
     for(const j of jednostki){
       const w={...tresc(j),data:dodaj(od,j.dzien)},zajete=obecne.filter(x=>x.data===w.data)
       if(w.data<teraz){wynik.pominiete.push({data:w.data,typ:w.typ,powod:'dzień minął'});continue}
-      if(zajete.length&&(tryb==='pomin'||tryb==='zastap'&&w.data===teraz)){wynik.pominiete.push({data:w.data,typ:w.typ,powod:'zajęty dzień'});continue}
+      if(zajete.length&&(tryb==='pomin'||tryb==='zastap'&&(w.data===teraz||zajete.some(dotkniety)))){wynik.pominiete.push({data:w.data,typ:w.typ,powod:'zajęty dzień'});continue}
       if(tryb==='zastap')for(const x of zajete)if(zostaja.includes(x)){
         wynik.odwolaj.push(x)
         zostaja=zostaja.filter(y=>y!==x)
@@ -213,10 +220,11 @@ export function warsztat(db,{terminy,plan}){
     wymagaj(w.jednostki.length,409)
     wymagaj(new Set(q.osoby).size===q.osoby.length)
     return {wersja:w.wersja,od:q.od,do:dodaj(q.od,w.jednostki.at(-1).dzien),osoby:q.osoby.map(cel=>{
-      const klucz=kluczOsoby(p,s,k,cel),u=uloz(T.aktywne(klucz),w.jednostki,q.od,q.kolizje),dni=new Set(u.wstaw.map(x=>x.data))
+      const klucz=kluczOsoby(p,s,k,cel),u=uloz(T.aktywne(klucz),w.jednostki,q.od,q.kolizje,dotkniete(p,s,cel)),dni=new Set(u.wstaw.map(x=>x.data))
       const wlasne=terminy.wlasne(p,s,cel).plan.filter(x=>dni.has(x.data)).length
       return {cel,nazwa:p.nazwaPodopiecznego(s,cel),wersja:T.wersja(klucz),wstaw:u.wstaw.length,odwolaj:u.odwolaj.length,pominiete:u.pominiete.length,twarde:u.twarde.slice(0,10),
-        zajete:[...new Set(T.aktywne(klucz).filter(x=>dni.has(x.data)).map(x=>x.data))].slice(0,10),wlasne}
+        zajete:[...new Set(T.aktywne(klucz).filter(x=>dni.has(x.data)).map(x=>x.data))].slice(0,10),wlasne,
+        zostaja:q.kolizje==='zastap'?[...new Set(u.pominiete.filter(x=>x.powod==='zajęty dzień').map(x=>x.data))].slice(0,10):[]}
     })}
   }
   function wdrozPlan(p,s,q){
@@ -232,7 +240,7 @@ export function warsztat(db,{terminy,plan}){
       for(const o of osoby){
         const przed=T.wersja(o.klucz)
         wymagaj(przed===o.wersja,409)
-        const u=uloz(T.aktywne(o.klucz),w.jednostki,q.od,q.kolizje)
+        const u=uloz(T.aktywne(o.klucz),w.jednostki,q.od,q.kolizje,dotkniete(p,s,o.cel))
         wymagaj(!u.twarde.length,409)
         for(const x of u.odwolaj)T.dopisz(o.klucz,x,'odwołano')
         for(const x of u.wstaw)T.dopisz(o.klucz,x,'zapis')
@@ -270,11 +278,11 @@ export function warsztat(db,{terminy,plan}){
         // Osoby, która odeszła albo cofnęła zgodę, nie zmieniamy.
         try{klucz=kluczOsoby(p,s,k,w.konto)}catch(e){if(e.kod!==403)throw e;continue}
         wynik.ponowienie=false
-        const wersje=[]
+        const wersje=[],dotkniety=dotkniete(p,s,w.konto)
         for(let nr=w.od_wersji+1;nr<=w.do_wersji;nr++)wersje.push(T.zapisana(klucz,nr))
         for(const [decyzja,odwrotna] of [['zapis','odwołano'],['odwołano','przywrócono']])for(const v of wersje.filter(v=>v.decyzja===decyzja)){
           const x=T.data(klucz,v.id)
-          if(!v.aktualna||x.data<dzis()||odwrotna==='przywrócono'&&kolizjaDnia(T.aktywne(klucz),x)){wynik.zostalo++;continue}
+          if(!v.aktualna||dotkniety(x)||odwrotna==='przywrócono'&&kolizjaDnia(T.aktywne(klucz),x)){wynik.zostalo++;continue}
           T.dopisz(klucz,x,odwrotna)
           wynik[odwrotna==='odwołano'?'odwolano':'przywrocono']++
         }

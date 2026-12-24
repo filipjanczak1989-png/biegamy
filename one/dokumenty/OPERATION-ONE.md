@@ -53,6 +53,8 @@ Stan „brak danych” oznacza brak powiązanego zapisu. Nie zamieniamy go na �
 - Zatwierdzenie (`wdrozPlan`) zapisuje zwykłe wersje w `plan_biegow`. Drugiego kalendarza nie ma. Zapis dla wielu osób jest jeden: albo wszystko, albo nic.
 - Podgląd i zapis liczą to samo jedną funkcją (`uloz`). Wersja planu z podglądu musi być aktualna przy zapisie.
 - Cofnięcie zmienia tylko treningi, które są jeszcze przed nami i których nikt nie zmienił. O pozostałych mówi, ile ich zostało.
+- Treningu zrobionego albo oznaczonego jako niewykonany nie rusza ani cofnięcie, ani zastąpienie planu (`dotkniete` w `warsztat.mjs`). Trener bez zgody na treningi nie dowiaduje się z tego, co zrobiono: przy nim nietykalny jest cały dzisiejszy dzień.
+- Nowe polecenie trenera wystarczy dopisać do `uslugi.trener`. Próby prywatności i lista decyzji o danych zdrowotnych znajdą je same, a bez decyzji zatrzymają testy.
 - Generator (`js/generator-planu.js`) jest ten sam co dotąd. Trener nie podaje w nim bólu zawodnika, bo to dana o zdrowiu.
 
 ### Zespół

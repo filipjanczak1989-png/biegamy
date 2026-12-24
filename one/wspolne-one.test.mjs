@@ -6,18 +6,13 @@ import {dokumenty} from './convergence/dokumenty.mjs'
 import {SYSTEM} from './genesis/genesis.mjs'
 import {okrazenia,plik} from './convergence/fit-probny.mjs'
 import {swiat,utc} from './convergence/swiat-fit.mjs'
+import {poleceniaSerwera} from './convergence/polecenia-serwera.mjs'
 import {raport} from './okres.mjs'
 
 // Wspólne złożenie One: zachowanie na styku dostaw, którego żadna z nich sama nie sprawdza.
 const DZIS='2026-12-23',nr=n=>String(n).repeat(32).slice(0,32)
 const zrodlo=p=>readFileSync(new URL(p,import.meta.url),'utf8')
 
-// Nazwy wszystkich poleceń, które zna serwer. Nowe polecenie samo wchodzi do próby.
-function polecenia(){
-  const s=zrodlo('serwer.mjs'),obsluga=s.slice(s.indexOf('let wynik\n'),s.lastIndexOf('res.end(JSON.stringify(')),p=zrodlo('platforma.mjs')
-  const listy=[...obsluga.matchAll(/\[([^\]]+)\]\.includes\(typ\)/g),...p.slice(p.indexOf('const zdolnosci={'),p.indexOf('const historiaCelu')).matchAll(/:\[([^\]]+)\]/g)]
-  return [...new Set([...obsluga.matchAll(/typ==='([a-zA-Z]+)'/g)].map(m=>m[1]).concat(listy.flatMap(m=>[...m[1].matchAll(/'([a-zA-Z]+)'/g)].map(x=>x[1]))))]
-}
 const HERITAGE=['stan','strona','sport','skrzynka','akcje','starty','profil']
 // Te polecenia zmieniają wejście, sesję albo rolę, a danych o treningu nie oddają.
 const WEJSCIA=['wyjdz','zmien','demo','wejscie','obserwuj','odwolaj']
@@ -26,7 +21,7 @@ async function wszystko(x,sesja){
   const odpowiedzi=[],adresy=[{},{cel:'ania'},{cel:'ania',plan:1},{cel:'ania',data:DZIS},{cel:'ania',kalendarz:true},{cel:'ania',od:0},{cel:'ania',od:'2026-12-01',do:DZIS},{od:'2026-12-01',do:DZIS},{data:DZIS},{plan:1},{konto:'ania'},{id:'ania'}]
   const {rewizja}=await x.s.ok('kontekst',{},sesja)
   const pytaj=async(typ,q)=>{const r=await x.s.surowe(typ,q,sesja,rewizja);if(r.s===200)odpowiedzi.push([typ,JSON.stringify(r.j)])}
-  for(const typ of polecenia())if(!WEJSCIA.includes(typ))for(const q of adresy)await pytaj(typ,q)
+  for(const typ of poleceniaSerwera())if(!WEJSCIA.includes(typ))for(const q of adresy)await pytaj(typ,q)
   for(const typ of HERITAGE)for(const q of [{typ},{typ,id:'ania'},{typ,lista:'wpisy'},{typ,osoba:'ania'}])await pytaj('heritage',q)
   for(const typ of ['ja','zgody','podopieczni','zdrowie'])for(const q of [{typ},{typ,konto:'ania'},{typ,zawodnik:'ania'}])await pytaj('genesis',q)
   assert.equal((await x.s.ok('kontekst',{},sesja)).rewizja,rewizja,'próba niczego nie zmieniła')
@@ -57,13 +52,20 @@ test('dane o zdrowiu nie wychodzą do trenera ani do nikogo innego żadnym polec
   const moje=await wszystko(x,ania)
   assert.ok(moje.length>=40&&['dzien','kuchnia','pomiary','treningi'].every(n=>gdzie(moje,tajne).includes(n)),'próba widzi dane tam, gdzie są: '+gdzie(moje,tajne))
   const piotr=()=>x.wejdz('piotr','trener')
-  let u=await wszystko(x,await piotr())
+  // Warsztat trenera: notatka o zawodniczce, grupa i szkic są tylko dla niego. Zawodniczka dostaje notatkę w kopii swoich danych, nie na ekranie.
+  const p=await piotr(),PRYWATNE=/TYLKO-DLA-PIOTRA/
+  await ok('zapiszNotatke',{cel:'ania',id:nr(3),wersja:0,dzien:DZIS,tekst:'TYLKO-DLA-PIOTRA notatka'},p)
+  await ok('ustawGrupe',{cel:'ania',grupa:'TYLKO-DLA-PIOTRA grupa',nalezy:true},p)
+  await ok('nowySzkic',{id:nr(4),nazwa:'TYLKO-DLA-PIOTRA szkic'},p)
+  let u=await wszystko(x,p)
+  assert.deepEqual(gdzie(u,PRYWATNE),['notatkiTrenera','panelTrenera','warsztat'])
+  assert.deepEqual(gdzie(await wszystko(x,await x.wejdz('ania')),PRYWATNE),[],'zawodniczka')
   for(const typ of ['treningi','raportTreningow','tydzienPlanu'])assert.ok(gdzie(u,/21573/).includes(typ),'trener ze zgodą na treningi widzi same treningi: '+typ)
   assert.deepEqual(gdzie(u,tajne),[],'trener')
   for(const [kto,rola] of [['tola','trener'],['ela','zawodnik'],['ewa','wlasciciel']]){
     const o=await wszystko(x,await x.wejdz(kto,rola))
     assert.ok(o.length>0,kto)
-    assert.deepEqual(gdzie(o,cudze),[],rola+' '+kto)
+    assert.deepEqual([gdzie(o,cudze),gdzie(o,PRYWATNE)],[[],[]],rola+' '+kto)
   }
   // Pokazana notatka dociera do trenera jedną drogą, a cofnięcie zgody zamyka także ją.
   const reczny=(await ok('treningi',{},ania)).wpisy.find(w=>w.dostawca==='reczny')
@@ -157,6 +159,38 @@ test('Historia, raport okresu i „Plan i wykonanie” mówią to samo o każdym
   assert.deepEqual([czasowa.wykonanie,czasowa.naCzas.sekundy,czasowa.naCzas.procent],[null,2640,97.8])
   const r=raport(h.realizacja,PON,'miesiac')
   assert.deepEqual([r.liczba,r.powiazane,r.powiazanyPlanMetry,r.wykonanoMetry],[6,3,15000,15200],'raport okresu liczy to samo, a biegu na czas nie dodaje do kilometrów')
+})
+
+test('zatwierdzanie i cofanie planu w całości nie rusza treningów, które zawodnik już zrobił',async t=>{
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{ok}=x.s,JUTRO='2026-12-24'
+  const ania=await x.wejdz('ania')
+  let piotr=await x.wejdz('piotr','trener')
+  const szkic=async(id,jednostki)=>{let w=await ok('nowySzkic',{id,nazwa:'Blok'},piotr);for(const jednostka of jednostki)w=await ok('jednostkaSzkicu',{id,wersja:w.wersja,nr:null,jednostka},piotr);return w}
+  const a=await szkic(nr(1),[{dzien:0,typ:'Spokojny bieg',metry:8000},{dzien:1,typ:'Długi bieg',metry:15000},{dzien:2,typ:'Rower',metry:null,minuty:60}])
+  const wdroz=async(w,klucz,od,osoby,kolizje)=>ok('wdrozPlan',{klucz,id:w.id,wersja:w.wersja,od,osoby,kolizje},piotr)
+  await wdroz(a,nr(5),DZIS,[{cel:'ania',wersja:0},{cel:'ela',wersja:0}],'dodaj')
+  // Dzisiejszy bieg rozpoznaje automat, a jutrzejszy długi Ania zrobiła wczoraj i sama to wskazała.
+  await ok('zapiszReczny',{utc:utc(DZIS+'T06:00:00Z'),metry:8100,czas:2500,wersja:0,potwierdzam:true},ania)
+  await ok('zapiszReczny',{utc:utc('2026-12-22T06:00:00Z'),metry:15100,czas:5000,wersja:1,potwierdzam:true},ania)
+  const tydzien=async(kto=ania,q={})=>(await ok('tydzienPlanu',q,kto)).jednostki.map(j=>[j.typ,j.stan,j.wykonanie?.metry??null])
+  const jutrzejszy=(await ok('tydzienPlanu',{},ania)).jednostki[1],wpis=(await ok('treningi',{},ania)).wpisy.find(w=>w.metry===15100)
+  await ok('wykonanieTreningu',{id:jutrzejszy.id,wersja:jutrzejszy.wersja,nr:jutrzejszy.decyzja,stan:'wykonany',dostawca:'reczny',wpis:wpis.id},ania)
+  const zrobione=[['Spokojny bieg','wykonany',8100],['Długi bieg','wykonany',15100]]
+  assert.deepEqual(await tydzien(),[...zrobione,['Rower','zaplanowany',null]])
+  // Zamiana planu omija zrobiony dzień, a podgląd mówi o tym przed zatwierdzeniem.
+  const b=await szkic(nr(2),[{dzien:0,typ:'Spokojny bieg',metry:5000},{dzien:1,typ:'Fartlek',metry:7000}])
+  const podglad=(await ok('podgladWdrozenia',{id:b.id,od:JUTRO,osoby:['ania','ela'],kolizje:'zastap'},piotr)).osoby.map(o=>[o.cel,o.wstaw,o.odwolaj,o.pominiete,o.zostaja])
+  assert.deepEqual(podglad,[['ania',1,1,1,[JUTRO]],['ela',2,2,0,[]]])
+  await wdroz(b,nr(6),JUTRO,[{cel:'ania',wersja:3}],'zastap')
+  assert.deepEqual(await tydzien(),[...zrobione,['Fartlek','zaplanowany',null]])
+  assert.deepEqual(await ok('cofnijWdrozenie',{nr:2},piotr),{odwolano:1,przywrocono:1,zostalo:0,ponowienie:false})
+  // Cofnięcie całego planu zabiera tylko to, czego nikt jeszcze nie zrobił.
+  x.g.cofnijZgody('ela',{org:'bm',odbiorca:'piotr',zakresy:['treningi']})
+  piotr=await x.wejdz('piotr','trener')
+  assert.deepEqual(await ok('cofnijWdrozenie',{nr:1},piotr),{odwolano:2,przywrocono:0,zostalo:4,ponowienie:false})
+  assert.deepEqual([await tydzien(),await tydzien(piotr,{cel:'ania'})],[[...zrobione,['Rower','zaplanowany',null]],[...zrobione,['Rower','zaplanowany',null]]])
+  // Trener bez zgody na treningi nie dowie się z tej operacji, co Ela zrobiła: dzisiejszy dzień zostaje zawsze.
+  assert.deepEqual([await tydzien(await x.wejdz('ela')),await x.st('tydzienPlanu',{cel:'ela'},piotr)],[[['Spokojny bieg','zaplanowany',null]],403])
 })
 
 // Lekcja ze starej aplikacji: dane potrafią wyjść do nowego dostawcy razem z nową funkcją, zanim ktokolwiek zapyta o zgodę.

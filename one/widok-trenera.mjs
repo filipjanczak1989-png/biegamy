@@ -244,6 +244,7 @@ export async function widokWarsztatu({root,el,przycisk,lista,api}){
         el(b,'b',a.nazwa)
         el(b,'span',['nowe treningi · '+a.wstaw,a.odwolaj?'zastąpione · '+a.odwolaj:'',a.pominiete?'pominięte · '+a.pominiete:'',a.wlasne?'własne treningi zawodnika w tych dniach · '+a.wlasne:''].filter(Boolean).join(' · '))
         if(a.zajete.length)el(b,'span','Zajęte dni · '+a.zajete.map(dzienPl).join(', '))
+        if(a.zostaja.length)el(b,'span','Bez zmian, bo to dzisiejszy dzień albo zawodnik już to zrobił · '+a.zostaja.map(dzienPl).join(', '))
         if(a.twarde.length)el(b,'span','Nie da się dodać · '+a.twarde.map(x=>dzienPl(x.data)+' '+x.typ).join(', ')+'. W tym dniu jest dzień wolny, taka sama jednostka albo druga mobilność.')
       }
       if(p.osoby.some(a=>a.twarde.length))return 'Wybierz pominięcie albo zastąpienie zajętych dni.'

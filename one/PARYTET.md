@@ -270,9 +270,9 @@ Błędy i luki, na których już się sparzyliśmy, zebrane z prac nad dzienniki
 | Bieg z zegarka i ten sam wpisany ręką to nie zawsze jeden trening | jest: nic nie łączy się samo, o niepewną parę pytamy zawodnika | `rc3-kilometry.test.mjs`, `ten-sam-bieg.test.mjs`, `convergence-intervals.test.mjs` |
 | Cofnięcie decyzji oddaje wszystko, także rozmowę pod treningiem | jest: wycofanie to kolejna wersja, a słowa zawodnika i trenera zostają | `wspolne-one.test.mjs`, `beta-odczucia.test.mjs` |
 | Trener nie dostaje danych o zdrowiu tylko dlatego, że jest trenerem | jest: osobna zgoda dla One i osobna dla trenera | `wspolne-one.test.mjs` pyta każdym poleceniem serwera, `convergence-zdrowie.test.mjs` |
-| Notatki i raporty dla trenera czyta wyłącznie trener | funkcji jeszcze nie ma (M-4, M-7) | nowe polecenie samo wejdzie do próby z `wspolne-one.test.mjs`. Do niej trzeba dopisać ślad w treści notatki |
+| Notatki i raporty dla trenera czyta wyłącznie trener | notatki są i widzi je tylko autor, raportów jeszcze nie ma (M-7) | `wspolne-one.test.mjs` pyta każdym poleceniem serwera, `coach-pro.test.mjs`. Nowe polecenie wchodzi do tej próby samo (`convergence/polecenia-serwera.mjs`) |
 | Dane wychodzą do modelu AI dopiero po zgodzie, w najmniejszym zakresie, bez nazwiska | jest zakaz: One nie łączy się z żadnym dostawcą spoza listy | `wspolne-one.test.mjs`. Przed Czesławem: jedna brama, zgoda, test „bez zgody nic nie wychodzi” |
-| Tekst od AI jest podpisany jako propozycja, a zatwierdza go człowiek | funkcji nie ma | warunek dla generatora z zatwierdzaniem (M-4), raportów (M-7) i Czesława |
+| Tekst od maszyny jest podpisany jako propozycja, a zatwierdza go człowiek | jest dla generatora: powstaje szkic, a do kalendarza trafia dopiero po zatwierdzeniu | `coach-pro.test.mjs`. Ten sam warunek obowiązuje raporty (M-7) i Czesława |
 | Sen, HRV, tętno spoczynkowe i ból to też dane o zdrowiu | One ich nie zbiera | przed M-5 decyzja: która zgoda je obejmuje i jaki ma tekst |
 | Dawna zgoda nie rozszerza się przy przejściu | jest: One pyta od nowa, dowód starej zgody zostaje w starej bazie | `migracja/mapa-zrodla.mjs`, `migracja-zrodlo.test.mjs` |
 | Usunięcie konta sięga każdej tabeli i każdego pliku | jest: nowa tabela bez wpisu w mapie zatrzymuje testy | `convergence-usuwanie.test.mjs`, `hosting-kopie.test.mjs` |

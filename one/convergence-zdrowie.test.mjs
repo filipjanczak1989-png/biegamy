@@ -13,6 +13,7 @@ import {DANE_O_ZDROWIU,MAPA} from './convergence/mapa-danych.mjs'
 import {sladyZdrowia} from './convergence/dane-osobowe.mjs'
 import {okrazenia,plik} from './convergence/fit-probny.mjs'
 import {swiat,utc} from './convergence/swiat-fit.mjs'
+import {poleceniaSerwera} from './convergence/polecenia-serwera.mjs'
 
 const kod=k=>e=>e.kod===k,DZIS='2026-12-23',START=utc('2026-12-23T07:00:00Z')
 const klucz=n=>String(n).repeat(32).slice(0,32)
@@ -345,12 +346,9 @@ const NIE_NIESIE=`warsztat nowySzkic nazwijSzkic usunSzkic jednostkaSzkicu tydzi
   treningWizyty dzien etykietaPorcji tydzienPosilkow posilkiDnia probaAkcji zamknijProbe skrzynka wiadomosc powiadomienia przeczytano publikacja wycofaj tablica wpisyGrupy reakcja wsparcie konta podgladKorekty
   celTygodnia importuj rozstrzygnij czekaj nieCzekaj zapiszMnie wypiszMnie mojeWizyty historiaGry wynikGry seria krok wlasne zgoda gra porownaj`.trim().split(/\s+/)
 test('każde polecenie zawodnika ma decyzję: niesie dane o zdrowiu albo nie',()=>{
-  const zrodlo=readFileSync(new URL('serwer.mjs',import.meta.url),'utf8'),obsluga=zrodlo.slice(zrodlo.indexOf('let wynik\n'),zrodlo.lastIndexOf('res.end(JSON.stringify('))
-  const nazwy=new Set([...obsluga.matchAll(/typ==='([a-zA-Z]+)'/g)].map(m=>m[1]).concat([...obsluga.matchAll(/\[([^\]]+)\]\.includes\(typ\)/g)].flatMap(m=>[...m[1].matchAll(/'([a-zA-Z]+)'/g)].map(x=>x[1]))))
-  for(const [,n] of /\bzawodnik:\[([^\]]+)\]/.exec(readFileSync(new URL('platforma.mjs',import.meta.url),'utf8'))[1].matchAll(/'([a-zA-Z]+)'/g))nazwy.add(n)
-  const heritage=new Set(['zatwierdzImport'])
-  assert.ok(nazwy.size>50)
-  assert.deepEqual([...nazwy].filter(n=>!heritage.has(n)&&!Object.hasOwn(NIESIE,n)&&!NIE_NIESIE.includes(n)),[],'polecenie bez decyzji: dopisz je do NIESIE w convergence/zdrowie.mjs albo do listy w tym teście')
+  const nazwy=poleceniaSerwera(['zawodnik']),heritage=new Set(['zatwierdzImport'])
+  assert.ok(nazwy.length>50&&nazwy.includes('panelTrenera'),'spis obejmuje moduły podpięte całym obiektem')
+  assert.deepEqual(nazwy.filter(n=>!heritage.has(n)&&!Object.hasOwn(NIESIE,n)&&!NIE_NIESIE.includes(n)),[],'polecenie bez decyzji: dopisz je do NIESIE w convergence/zdrowie.mjs albo do listy w tym teście')
   assert.deepEqual(NIE_NIESIE.filter(n=>Object.hasOwn(NIESIE,n)),[])
 })
 

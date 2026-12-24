@@ -127,7 +127,10 @@ function tylkoWOne(czytaj,org,osoba){
   return {aktywnosciInneNizBieg:wiersze('aktywnosci','SELECT konto '+ostatnia('aktywnosci')+' AND id=a.id) AND aktywna=1 AND zegarek IS NULL'),
     decyzjeOWykonaniuPlanu:wiersze('wykonania_planu',"SELECT konto FROM wykonania_planu WHERE org=? AND stan<>'cofnij'"),
     odczuciaPodTreningami:wiersze('odczucia_treningu','SELECT konto '+ostatnia('odczucia_treningu')+" AND dostawca=a.dostawca AND wpis=a.wpis) AND (feel<>'' OR comment<>'')"),
-    odpowiedziPodTreningami:wiersze('odpowiedzi_treningu','SELECT konto FROM odpowiedzi_treningu WHERE org=?')}
+    odpowiedziPodTreningami:wiersze('odpowiedzi_treningu','SELECT konto FROM odpowiedzi_treningu WHERE org=?'),
+    notatkiTrenera:wiersze('notatki_trenera','SELECT konto FROM notatki_trenera WHERE org=?'),
+    blokiPlanu:wiersze('bloki_planu','SELECT konto FROM bloki_planu WHERE org=?'),
+    szkicePlanow:wiersze('warsztat_trenera','SELECT trener AS konto FROM warsztat_trenera WHERE org=? AND aktywny=1')}
 }
 
 const cytat=s=>"'"+String(s).replaceAll("'","''")+"'"

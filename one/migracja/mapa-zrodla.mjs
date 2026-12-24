@@ -90,7 +90,7 @@ export const TABELE=Object.freeze({
   wellness:bez('zostaje',ZDROWIE),injuries:bez('zostaje',ZDROWIE),nutrition_meals:bez('zostaje',ZDROWIE),nutrition_profiles:bez('zostaje',ZDROWIE),
   nutrition_profiles_cel_deficyt_kopia:bez('zostaje',ZDROWIE),athlete_intake_forms:bez('zostaje',ZDROWIE),daily_briefs:bez('zostaje',ZDROWIE),
   ai_reports:bez('zostaje','raporty modelu oparte także na zdrowiu: osoba może pobrać swoje przed zamknięciem starej bazy'),
-  coach_athlete_notes:bez('zostaje','prywatne notatki trenera, bywają o zdrowiu. One nie ma takiego miejsca'),
+  coach_athlete_notes:bez('zostaje','prywatne notatki trenera, bywają o zdrowiu. One ma na nie miejsce, ale przeniesienie czeka na decyzję o dawnych danych zdrowotnych'),
   zgody:bez('zostaje','dowód zgody zostaje przy systemie, w którym osoba ją wyraziła. One pyta od nowa'),
   trasy:bez('zostaje','ślad GPS zdradza miejsce zamieszkania. One tras nie zapisuje'),trasy_mapa:bez('zostaje','ślad GPS zdradza miejsce zamieszkania. One tras nie zapisuje'),
   strava_activities:bez('zostaje','dane pobrane ze Stravy nie wchodzą do One'),

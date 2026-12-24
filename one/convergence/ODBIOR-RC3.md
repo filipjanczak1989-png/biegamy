@@ -33,6 +33,8 @@ Od najbardziej ryzykownych:
 9. **Rozmowa pod treningiem** (`rozmowa-treningu.mjs`). Kto widzi notatkę po zmianie trenera, cofnięciu i ponowieniu zgody, wycofaniu i przywróceniu treningu, w kopii danych i po usunięciu konta każdej ze stron.
 10. **Jeden plan** (`platforma.mjs`, `terminy.mjs`). Czy da się jeszcze zapisać drugi plan starą drogą i czy trener, grupa, żywienie i prowadzenie mobilności widzą ten sam tydzień.
 11. **Inne aktywności** (`dziennik-aktywnosci.mjs`). Czy rower albo siła mogą trafić do kilometrów biegowych, odznak albo akcji.
+12. **Jedno wykonanie planu** (`wykonanie.mjs`, `plan-zawodnika.mjs`: `realizacja`). Czy da się doprowadzić do tego, że Historia, raport okresu i „Plan i wykonanie” mówią o jednym treningu co innego: zawodnikowi, trenerowi, po zmianie zgody i po wycofaniu biegu.
+13. **Warsztat trenera** (`warsztat.mjs`, `zespol-trenera.mjs`). Plan dla wielu osób naraz, cofnięcie, zastąpienie, dwa urządzenia trenera, zawodnik, który w tym czasie coś zrobił albo cofnął zgodę. Kto poza autorem zobaczy notatkę, także w kopii danych i w błędach serwera.
 
 ## 3. Moje zmiany w cudzych plikach, do przyjęcia albo odrzucenia
 
@@ -46,6 +48,9 @@ Od najbardziej ryzykownych:
 | `one/panel.mjs`, `one/widok.mjs` | menu Signature bez Czesława Next i World, bo otwiera je wyłącznie Laboratorium. Ikony dla Dziennika treningów i Generatora planu | Astra Cloud |
 | `one/styl.css` | pola ręcznego wpisu mieszczą się w telefonie 390 px razem z czcionką Signature | Astra Cloud, lokalna Astra |
 | `one/rozmowa-treningu.mjs`, `one/widok-treningow.mjs` | odpowiedź trenera zostaje przy wycofanym treningu | Feature Parity II |
+| `one/wykonanie.mjs`, `one/plan-zawodnika.mjs`, `one/okres.mjs`, `one/widok.mjs` | Historia i raport okresu biorą wynik z projekcji „Plan i wykonanie”. Automat nie poprawia wyboru zawodnika w bramce importów | Operation One, etap 1 |
+| `one/warsztat.mjs`, `one/widok-trenera.mjs` | cofnięcie i zastąpienie całego planu omija treningi już zrobione | Operation One, etap 2 |
+| `one/panel.mjs` | start trenera pokazuje też treningi dopisane przez zawodnika | lokalna Astra, Operation One |
 | `one/dziennik.mjs`, `one/bramka-fit.mjs`, `one/heritage/one.mjs` | przypisanie do planu nie jest poprawką pomiaru i nie wchodzi do społeczności (`PROBA-WYBOR-BIEGU.md`) | lokalna Astra, Astra Cloud |
 
 ## 4. Co jest warunkiem PASS

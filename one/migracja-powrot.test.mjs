@@ -137,6 +137,9 @@ test('powrót: stara baza dostaje wszystko, co powstało w One, dokładnie raz, 
     o.uslugi.terminy.decyzjaBiegu(o.p,id,{cel:ala,id:drugi.id,decyzja:'odwołano',wersja})
     const bieg=o.uslugi.rozmowy.treningi(o.p,id,{cel:ala,dostawca:'intervals',id:'i8800001'}).wpisy[0]
     o.uslugi.rozmowy.odpowiedzTreningu(o.p,id,{cel:ala,dostawca:'intervals',id:'i8800001',znacznik:bieg.znacznik,tekst:TAJNE+' odpowiedź'})
+    o.uslugi.trener.zapiszNotatke(o.p,id,{cel:ala,id:'3'.repeat(32),wersja:0,dzien:'2026-12-23',tekst:TAJNE+' notatka trenera'})
+    o.uslugi.trener.zapiszBlok(o.p,id,{cel:ala,id:'4'.repeat(32),wersja:0,nazwa:'Baza',rodzaj:'Baza',od:'2027-01-11',do:'2027-02-07',metryTygodnia:null})
+    for(const [nr,aktywny] of [['5',true],['6',false]]){const w=o.uslugi.trener.nowySzkic(o.p,id,{id:nr.repeat(32),nazwa:'Szkic '+nr});if(!aktywny)o.uslugi.trener.usunSzkic(o.p,id,{id:w.id,wersja:w.wersja,aktywny})}
   },'trener')
   o.zamknij()
   // Osoba usunięta w One i zegarek, który równolegle dosłał jeden bieg także do starej bazy.
@@ -163,8 +166,9 @@ test('powrót: stara baza dostaje wszystko, co powstało w One, dokładnie raz, 
     assert.equal(raport.doDecyzji.ukryteBiegi.length,1)
     assert.equal(raport.doDecyzji.odwolanePlany.length,1)
     assert.equal(raport.doDecyzji.wezszyWidok,2,'wpis dla znajomych i wpis z prywatnego profilu zostają w One')
-    const {aktywnosciInneNizBieg,decyzjeOWykonaniuPlanu,odczuciaPodTreningami,odpowiedziPodTreningami,innyRodzajBiegu}=raport.doDecyzji
+    const {aktywnosciInneNizBieg,decyzjeOWykonaniuPlanu,odczuciaPodTreningami,odpowiedziPodTreningami,notatkiTrenera,blokiPlanu,szkicePlanow,innyRodzajBiegu}=raport.doDecyzji
     assert.deepEqual([aktywnosciInneNizBieg,decyzjeOWykonaniuPlanu,odczuciaPodTreningami,odpowiedziPodTreningami],[1,0,1,1],'raport mówi, czego plik nie przenosi, a wycofanej aktywności nie liczy')
+    assert.deepEqual([notatkiTrenera,blokiPlanu,szkicePlanow],[1,1,1],'praca trenera zapisana tylko w One, bez usuniętego szkicu')
     assert.deepEqual(innyRodzajBiegu,[poprawiony.id],'rodzaju starego rekordu plik nie zmienia, tylko go wskazuje')
     assert.ok(!plik.includes(TAJNE))
     assert.ok(!/\bdelete\b|\btruncate\b|\bdrop\b/i.test(plik.replace(/'(?:[^']|'')*'/g,"''")),'plik niczego nie kasuje')
