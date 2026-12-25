@@ -13,6 +13,9 @@ function wiersz(t,opis,kolor=''){
 }
 function widok(s){
   rev=s.rev
+  $('wspolne').textContent=s.wspolne.dziala?'Wróć do wspólnego wydania ↗':'Uruchom wspólne wydanie ↗'
+  $('info-wspolne').textContent='Dane syntetyczne, nie nominacja RC3 · '+s.wspolne.sha.slice(0,8)+(s.wspolne.dziala?(s.wspolne.zegarek?' · symulator zegarka':' · bez symulatora zegarka, port 8191 zajęty'):'')
+  $('info-wspolne').title=s.wspolne.sha
   $('world2').textContent=s.world2.dziala?'Wróć do World 2.0 ↗':'Uruchom World 2.0 ↗'
   $('info-world2').textContent='Sterowanie W i + / − · tylko symulacja · '+s.world2.sha.slice(0,8)
   $('info-world2').title=s.world2.sha
@@ -81,7 +84,7 @@ async function wykonaj(akcja,cicho=false){
   btn.forEach(b=>b.disabled=true);if(!cicho)msg.textContent=akcja==='rc2'?'Sprawdzam RC2 i loguję konto próbne…':'Sprawdzam…'
   try{
     const r=await fetch('/'+akcja,{method:'POST',headers:{'X-Centrum':stan,'X-Rev':String(rev)}})
-    if(!r.ok&&[422,423].includes(r.status)&&['rc3','wybor','rc2','atleta','atleta2','atleta3','tydzien','world2'].includes(akcja)){
+    if(!r.ok&&[422,423].includes(r.status)&&['wspolne','rc3','wybor','rc2','atleta','atleta2','atleta3','tydzien','world2'].includes(akcja)){
       throw Error('Start zatrzymany. Sprawdź kopię wydania, Chrome i inne otwarte okna. Kliknij „Wykonaj diagnostykę”, aby odblokować ręczny start.')
     }
     if(!r.ok)throw Error(({409:'Inne okno zmieniło wybór. Wykonaj diagnostykę.',503:'Brak połączenia z GitHubem. Lokalne wersje pozostają dostępne.'})[r.status]??'Nie udało się wykonać operacji. Sprawdź pliki i dostępność serwera.')

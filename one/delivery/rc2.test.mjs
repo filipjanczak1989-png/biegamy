@@ -5,15 +5,15 @@ import {tmpdir} from 'node:os'
 import {mkdtempSync,writeFileSync} from 'node:fs'
 import {setTimeout as wait} from 'node:timers/promises'
 import {centrum} from './centrum.mjs'
-import {laboratorium,sprawdz,sha,atletaSha,atleta2Sha,atleta3Sha,tydzienSha,rc3Sha,wyborSha} from './rc2.mjs'
+import {laboratorium,sprawdz,sha,atletaSha,atleta2Sha,atleta3Sha,tydzienSha,rc3Sha,wyborSha,wspolneSha} from './rc2.mjs'
 test('RC2 • tylko czysta nominacja',async()=>{
   await assert.rejects(sprawdz(process.cwd()))
   await sprawdz()
 })
-for(const wersja of ['rc2','atleta','atleta2','atleta3','tydzien','rc3','wybor'])test(wersja+' • Centrum, autoryzacja jednorazowa i konteksty konta demo',{timeout:90000},async t=>{
+for(const wersja of ['rc2','atleta','atleta2','atleta3','tydzien','rc3','wybor','wspolne'])test(wersja+' • Centrum, autoryzacja jednorazowa i konteksty konta demo',{timeout:90000},async t=>{
   const profil=mkdtempSync(join(tmpdir(),'one-rc2-'))
   console.log(profil)
-  const lab=laboratorium(profil,true,['atleta2','atleta3','tydzien','rc3','wybor'].includes(wersja)?wersja:wersja==='atleta')
+  const lab=laboratorium(profil,true,['atleta2','atleta3','tydzien','rc3','wybor','wspolne'].includes(wersja)?wersja:wersja==='atleta')
   const c=await centrum(wersja==='rc2'?{profil,lab}:{profil,[wersja]:lab})
   t.after(()=>c.zamknij())
   const html=await (await fetch(c.adres)).text()
@@ -34,7 +34,7 @@ for(const wersja of ['rc2','atleta','atleta2','atleta3','tydzien','rc3','wybor']
   const {cdp,js}=okno
   t.after(()=>cdp('Browser.close',{},null))
   const s=await r.json()
-  assert.equal(s[wersja].sha,wersja==='wybor'?wyborSha:wersja==='rc3'?rc3Sha:wersja==='tydzien'?tydzienSha:wersja==='atleta3'?atleta3Sha:wersja==='atleta2'?atleta2Sha:wersja==='atleta'?atletaSha:sha)
+  assert.equal(s[wersja].sha,wersja==='wspolne'?wspolneSha:wersja==='wybor'?wyborSha:wersja==='rc3'?rc3Sha:wersja==='tydzien'?tydzienSha:wersja==='atleta3'?atleta3Sha:wersja==='atleta2'?atleta2Sha:wersja==='atleta'?atletaSha:sha)
   assert.ok(s[wersja].dziala)
   if(['wybor','rc3'].includes(wersja)){
     assert.equal(s.rc3.sha,'30755e3e196acd20b1cb3954a8e95dbf554c2ff0')
@@ -43,6 +43,8 @@ for(const wersja of ['rc2','atleta','atleta2','atleta3','tydzien','rc3','wybor']
     assert.equal(s.world2.dziala,false)
     assert.equal(lab.zegarek(),false)
   }
+  // Wspólne wydanie pokazuje ekrany Bety, a nie starsze ekrany laboratorium.
+  if(wersja==='wspolne')assert.deepEqual(await js("[document.documentElement.hasAttribute('data-beta'),document.querySelector('header').innerText.toLowerCase().includes('laboratorium')]"),[true,true])
   if(wersja==='tydzien'){
     assert.equal(s.tydzien.sha,'827e8972903b868a3112d0ba1c2743fa49c2d5d1')
     assert.equal(s.atleta3.sha,'f93149603160838ddf00e5c086bc0d44db98e6d4')
@@ -54,7 +56,7 @@ for(const wersja of ['rc2','atleta','atleta2','atleta3','tydzien','rc3','wybor']
     assert.equal(s.atleta2.sha,'f25ef11e8588801380e1c3efa0e6d0565962db58')
     assert.equal(s.world2.dziala,false)
   }
-  for(const id of ['rc2','atleta','atleta2','atleta3','tydzien','rc3','wybor'])if(id!==wersja)assert.equal(s[id].dziala,false)
+  for(const id of ['rc2','atleta','atleta2','atleta3','tydzien','rc3','wybor','wspolne'])if(id!==wersja)assert.equal(s[id].dziala,false)
   assert.equal(await lab.otworz(),okno)
   for(const [i,nazwa] of ['Trener','Właściciel','Zawodnik'].entries()){
     if(i)await js("(()=>{const e=document.querySelector('header select');e.selectedIndex="+i+";e.dispatchEvent(new Event('change'))})()")

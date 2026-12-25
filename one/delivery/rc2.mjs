@@ -8,6 +8,9 @@ import {setTimeout as wait} from 'node:timers/promises'
 
 export const sha='a6ebcaa7bc4d451ff2f3b6e4f1a1883d41b1f4da'
 export const worldSha='c00d8326e68544cc50f4811eabca2ad1615c21a9'
+// Wspólne wydanie One. Katalog i profil Chrome mają w nazwie początek SHA, więc następne wydanie nie dotknie danych poprzedniego.
+export const wspolneSha='56d0ecc995a8d22c4798af25c575d54e959e11d0'
+export const wspolneFolder='wspolne-'+wspolneSha.slice(0,8)
 export const rc3Sha='30755e3e196acd20b1cb3954a8e95dbf554c2ff0'
 export const wyborSha='2792ae535ddd858514b2d6165668df8f2da09552'
 export const tydzienSha='827e8972903b868a3112d0ba1c2743fa49c2d5d1'
@@ -109,22 +112,22 @@ function przegladarka(profil,test,adres){
 }
 export function laboratorium(profil,test=false,atleta=false,world=false){
   if(typeof world!=='boolean'||world&&atleta)throw Error('Wybierz jedno wydanie')
-  if(![false,true,'atleta2','atleta3','tydzien','rc3','wybor'].includes(atleta))throw Error('Nieznane wydanie')
-  const rc3=atleta==='rc3',wybor=atleta==='wybor'
+  if(![false,true,'atleta2','atleta3','tydzien','rc3','wybor','wspolne'].includes(atleta))throw Error('Nieznane wydanie')
+  const rc3=atleta==='rc3',wybor=atleta==='wybor',wspolne=atleta==='wspolne'
   const tydzien=atleta==='tydzien'
   const trzecia=atleta==='atleta3'
   const druga=atleta==='atleta2'
-  const dir=wybor?kopia('rc3-2792ae53'):rc3?kopia('rc3-oryginal'):tydzien?kopia('ra3-tydzien'):world?kopia('world2'):trzecia?kopia('real-athlete-iii'):druga?kopia('real-athlete-ii'):atleta?kopia('astra-rc2'):katalog
+  const dir=wspolne?kopia(wspolneFolder):wybor?kopia('rc3-2792ae53'):rc3?kopia('rc3-oryginal'):tydzien?kopia('ra3-tydzien'):world?kopia('world2'):trzecia?kopia('real-athlete-iii'):druga?kopia('real-athlete-ii'):atleta?kopia('astra-rc2'):katalog
   let dziecko,okno,zegarek=false
   async function otworz(){
     if(okno){await okno.cdp('Page.bringToFront');return okno}
     if(dziecko)throw Error('Trwa uruchamianie lub zamykanie RC2')
-    await sprawdz(dir,wybor?wyborSha:rc3?rc3Sha:tydzien?tydzienSha:world?worldSha:trzecia?atleta3Sha:druga?atleta2Sha:atleta?atletaSha:sha)
+    await sprawdz(dir,wspolne?wspolneSha:wybor?wyborSha:rc3?rc3Sha:tydzien?tydzienSha:world?worldSha:trzecia?atleta3Sha:druga?atleta2Sha:atleta?atletaSha:sha)
     const sciezka=join(dir,'one/convergence/centrum-lokalne.sqlite')
     const blokada=new DatabaseSync(sciezka)
     try{blokada.exec('BEGIN EXCLUSIVE')}catch{blokada.close();throw Error('Inne okno prowadzi RC2')}
     zegarek=!wybor&&!rc3&&!tydzien&&!world&&!druga&&!trzecia&&await wolny()
-    const node=spawn(process.execPath,['one/convergence/start.mjs','--demo',...(zegarek?['--zegarek','--port-8191']:[])],{
+    const node=spawn(process.execPath,['one/convergence/start.mjs','--demo',...(wspolne?['--beta']:[]),...(zegarek?['--zegarek','--port-8191']:[])],{
       cwd:dir,windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,TZ:'Europe/Warsaw',NODE_OPTIONS:'',NODE_PATH:''}})
     dziecko=node
     node.stderr.resume()
@@ -145,7 +148,7 @@ export function laboratorium(profil,test=false,atleta=false,world=false){
           if(adres&&m){clearTimeout(timer);ok({adres,kod:m[1]})}
         })
       })
-      const w=przegladarka(join(profil,'BiegaMy-Delivery',wybor?'rc3-2792ae53-chrome':rc3?'rc3-30755e3e-chrome':tydzien?'ra3-tydzien-chrome':world?'world2-chrome':trzecia?'atleta3-chrome':druga?'atleta2-chrome':atleta?'atleta-chrome':'rc2-chrome'),test,adres)
+      const w=przegladarka(join(profil,'BiegaMy-Delivery',wspolne?wspolneFolder+'-chrome':wybor?'rc3-2792ae53-chrome':rc3?'rc3-30755e3e-chrome':tydzien?'ra3-tydzien-chrome':world?'world2-chrome':trzecia?'atleta3-chrome':druga?'atleta2-chrome':atleta?'atleta-chrome':'rc2-chrome'),test,adres)
       okno=w
       w.chrome.once('close',()=>{okno=null;node.stdin.end()})
       await w.wejdz(kod)
