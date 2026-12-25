@@ -267,7 +267,7 @@ const lista=[
   ["kalendarz-osoby.mjs","if(tydzien(w.dzien))wpisy.push({co:'start'","wpisy.push({co:'start'",KA],
   ["kalendarz-osoby.mjs","if(z.pozycja&&z.data&&tydzien(z.data))","if(z.data&&tydzien(z.data))",KA],
   ["kalendarz-osoby.mjs","if(tydzien(r.dzien))wpisy.push({co:'stanowisko'","wpisy.push({co:'stanowisko'",KA],
-  ["serwer.mjs","'studioOs','mojKalendarz'].includes(typ)","'studioOs'].includes(typ)",JK],
+  ["serwer.mjs","'studioOs','mojKalendarz'].includes(typ)","'studioOs'].includes(typ)",KA],
   ["serwer.mjs","stanowiska:uslugi.studioOs&&!moduly.polecenie('studioOs')?","stanowiska:uslugi.studioOs?",KA],
   ["platforma.mjs","    poOdejsciu(o.id,o.klienci.map(k=>k.id))\n","",JK],
   ["studio/karnety.mjs","if(!klienci.includes(konto))db.prepare","db.prepare",JK],
