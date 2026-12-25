@@ -9,7 +9,7 @@ BiegaMy One nie zastępuje jeszcze BiegaMy.run. Stara aplikacja działa obok i n
 - **Sen, tętno spoczynkowe i zmienność rytmu serca.** One ich jeszcze nie zapisuje. Włączymy to, gdy będzie gotowa osobna zgoda.
 - **Zgłaszanie bólu.** Ekran „Ból i dyskomfort” jest gotowy, ale zapis włączymy dopiero z osobną zgodą. Do tego czasu powiedz o bólu trenerowi. Także potem One nie wyśle mu wiadomości na telefon, nie rozpozna przyczyny i nie powie, czy możesz trenować.
 - **Plan na zegarek.** Na zegarek mogą trafiać biegi z planu, przez intervals.icu i po Twojej osobnej zgodzie. Siły, roweru i odpoczynku nie wysyłamy. Prawdziwy zegarek jeszcze tego nie sprawdził, więc przed startem w zawodach nie polegaj tylko na nim.
-- **Biegi z plików GPX i FIT.** Przycisk zapisu do dziennika pojawia się tylko tam, gdzie zapis jest włączony. Plik FIT możesz porównać z planem.
+- **Biegi z plików GPX, TCX i FIT.** Przycisk zapisu do dziennika pojawia się tylko tam, gdzie zapis jest włączony. Plik FIT możesz porównać z planem.
 - **Waga i tętno maksymalne.** W „Profil sportowy” ich nie ma. To dane o zdrowiu, które wymagają osobnej zgody.
 - **Czasy z dawnych zawodów.** Dawne rekordy widać w „Forma i analiza”, ale do przewidywanych czasów trzeba je tam wpisać jeszcze raz.
 - **Akcje charytatywne.** Kilometry liczy BiegaMy.run, także z zegarka, który tam połączysz. Spacer wpisany ręką w One do licznika nie trafi, więc wpisz go w starej aplikacji.
@@ -30,7 +30,7 @@ Czesław Next i World to pokazy. Czesław Next działa na przykładowych danych 
 - Do kilometrów biegowych liczą się wyłącznie biegi.
 - Rodzaj biegu bierze się z Twojego oznaczenia, a gdy go nie ma, z pliku lub z treningu w planie, który tym biegiem wykonałeś lub wykonałaś. Bez tego bieg jest nieoznaczony: liczy się do kilometrów, ale nie do odznak za rodzaj treningu.
 - Odznaki są za bieganie. Rower, siła i pozostałe treningi ich nie dają. Przyznanej odznaki One nie zabiera, gdy zmienisz rodzaj biegu.
-- One łączy trening z planem sam tylko wtedy, gdy tego dnia pasuje do siebie dokładnie jeden plan i jeden wpis. W pozostałych przypadkach wskazujesz go w „Plan i wykonanie”. „Brak danych” nie znaczy, że trening przepadł.
+- One łączy trening z planem sam tylko wtedy, gdy tego dnia pasuje do siebie dokładnie jeden plan i jeden wpis. W pozostałych przypadkach wskazujesz go w „Plan i wykonanie”. Dwa zapisy jednego treningu połączysz w dzienniku. „Brak danych” nie znaczy, że trening przepadł.
 - Pisać możesz ze znajomymi z Twojej organizacji. Gdy zerwiecie znajomość albo ktoś kogoś zablokuje, rozmowa znika u obojga, a nowa znajomość zaczyna od pustej.
 - Zdjęcie w rozmowie widzi tylko rozmówca. Usuwamy z niego dane o miejscu i aparacie. Zgłoszoną wiadomość zobaczy moderator.
 - Plan z generatora powstaje tylko z tego, co wpiszesz. Zanim trafi do kalendarza, sprawdzasz go i zatwierdzasz. Cały zapis możesz cofnąć, a treningi wykonane, minione i zmienione zostają.

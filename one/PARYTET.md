@@ -143,6 +143,19 @@ Moduły z różnych zespołów pracują na jednym koncie. Stan każdego modułu 
 | Czesław, inteligencja sportowa | Wyłącznie w laboratorium. W Becie go nie ma | `czeslaw-sport.test.mjs` |
 | Wydarzenia Miasta Dobra, Czesław Live, aplikacja na Androida | Niedopuszczone, z podanym powodem. Nie zatrzymują reszty | `convergence/MODULY.md` |
 
+### Athlete & Coach Ultimate: moduły zawodnika i trenera
+
+Pełna lista ze stanem i dowodem: `dokumenty/ATHLETE-COACH-PARYTET.md`. Z macierzy poniżej nie zmienił się stan żadnego wiersza (37, 12, 9, 0, 3). Wszystkie pozostałe braki zawodnika i trenera czekają na decyzję, tekst zgody albo prawdziwe urządzenie, poza wideo, zdjęciami przepisów i markami produktów.
+
+| Część | Teraz | Dowód |
+|---|---|---|
+| Trening ze strukturą i czytanie treningu ze słów | DZIAŁA | `trening.test.mjs`, próba `trening` |
+| Miesiąc, sezon, droga do startu, zmiana wielu treningów z cofnięciem | DZIAŁA | `operacje-planu.test.mjs`, próba `narzedzia` |
+| Panel trenera: szukanie, filtry, kolejność, do 500 osób | DZIAŁA | `narzedzia-sportowca.test.mjs`, `dokumenty/COACH-PRO.md` |
+| Plan startu, siła, sprzęt, nawodnienie, łączenie wpisów | DZIAŁA | `teczka.test.mjs`, próba `narzedzia` |
+| CSV, wydruk, układ dnia, godziny ciszy | DZIAŁA | próba `narzedzia` |
+| Miesiąc klubu na stu zawodnikach | DZIAŁA jako symulacja | `prawdziwy-miesiac.test.mjs` |
+
 ## 1. Wniosek
 
 - **Zamknięta Beta:** parytet jej nie blokuje, bo stara aplikacja działa obok. **5 rzeczy w produkcie** (B-1 do B-5) wykonano w fazie II i czekają na audyt. Osobno pozostają bramki odbiorowe B1–B15 z `KANDYDAT-BETA.md`.
@@ -186,7 +199,7 @@ Kolumna „Blokuje”: **Beta**, **Migracja**, **—** (nie blokuje), **Decyzja*
 | Rodzaj biegu (interwały, tempo, długi) bez planu | DZIAŁA | `zawodnik.html:9400` | [P] `rodzajBiegu`, a bez oznaczenia plik i plan. Tak samo w odznakach. Do starej aplikacji wraca rodzaj od zawodnika i z pliku (`migracja-powrot.test.mjs`) | — |
 | Przesunięcie treningu przez zawodnika | DZIAŁA | `kalendarz.html:4318` | [P] `przesunTrening`, do 31 dni, z historią u trenera | — |
 | Własny plan zawodnika bez trenera | DZIAŁA | `zawodnik.html:6925` | [P] `wlasnyTrening`, `decyzjaWlasna`, generator i kopia tygodnia (`samodzielny.mjs`) | — |
-| Dodanie pliku GPX/FIT do dziennika | CZĘŚCIOWO | nie ustalałem | [P] przycisk zgodny z uprawnieniem (`prawoImportu`). Sam zapis w Becie nadal zamknięty (`hosting/decyzje.mjs`) | Decyzja |
+| Dodanie pliku GPX/FIT do dziennika | CZĘŚCIOWO | nie ustalałem | [P] przycisk zgodny z uprawnieniem (`prawoImportu`), także TCX. Sam zapis w Becie nadal zamknięty (`hosting/decyzje.mjs`) | Decyzja |
 | Odczyt treningu ze zrzutu ekranu | BRAK | `zawodnik.html:2870` | [K] | Decyzja |
 
 ### 3.2 Generator planów i panel trenera
@@ -208,7 +221,7 @@ Kolumna „Blokuje”: **Beta**, **Migracja**, **—** (nie blokuje), **Decyzja*
 | Sen, HRV, tętno spoczynkowe, samopoczucie | CZĘŚCIOWO | `zawodnik.html:5050`, `trener.html:5082` | [P] samopoczucie działa. Reszta gotowa, w Becie 428 do czasu osobnej zgody | Decyzja |
 | Zgłaszanie bólu i kontuzji, sygnał dla trenera | CZĘŚCIOWO | `trener.html:3235`, `:4403` | [P] gotowe, w Becie 428 do czasu osobnej zgody. Sygnał dla trenera wewnątrz One, bez diagnozy | Decyzja |
 | Raport realizacji planu | DZIAŁA | `raporty.html` | [P] `raportTreningow`: wszystkie aktywności, tydzień, miesiąc, rok. Plik JSON ma nadal tylko biegi | — |
-| Tygodniowy raport i poranny brief trenera | CZĘŚCIOWO | `trener.html:5741`, `:6153`, `:8304` | [P] raport tygodnia i miesiąca oraz poranny przegląd na ekranie. Bez wysyłki | Migracja |
+| Tygodniowy raport i poranny brief trenera | CZĘŚCIOWO | `trener.html:5741`, `:6153`, `:8304` | [P] raport tygodnia i miesiąca oraz poranny przegląd na ekranie, raport także do CSV i druku. Bez wysyłki | Migracja |
 
 ### 3.4 Rekordy i statystyki
 

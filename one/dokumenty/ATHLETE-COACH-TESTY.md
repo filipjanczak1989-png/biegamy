@@ -1,0 +1,49 @@
+# Odbiór modułów zawodnika i trenera
+
+Wszystko na danych zmyślonych, na lokalnym serwerze i w Chromium. Bez telefonu, zegarka, prawdziwych kont i usług.
+
+## Wyniki
+
+WYNIKI
+
+## Nowe próby
+
+| Próba | Co sprawdza |
+|---|---|
+| `trening.test.mjs`, `nauka.test.mjs` | Struktura treningu, czytanie słów, wskaźniki na ręcznie policzonych przykładach |
+| `operacje-planu.test.mjs` | Zmiana wielu treningów, cofnięcie, dwie karty naraz, złe żądania, kalendarz okresu |
+| `teczka.test.mjs` | Sprzęt, start, siła, łączenie wpisów, cisza, układ dnia, zgody i izolacja |
+| `narzedzia-sportowca.test.mjs` | CSV, okresy, interwały z przerwą na czas, filtry panelu na 62 osobach |
+| `prawdziwy-miesiac.test.mjs` | Trzydzieści dni klubu |
+| Chromium `trening`, `narzedzia` | Cały obieg na 360 px (zawodnik) i 1280 px (trener), kontrola ruchu na zewnątrz |
+| `mutacje-narzedzi.mjs` | 27 celowych usterek w nowych modułach. Uruchamiać w osobnej kopii |
+| `convergence/pomiar-zespolu.mjs` | Panel trenera od 10 do 500 osób, wyniki w `COACH-PRO.md` |
+
+## Miesiąc klubu
+
+Trzech trenerów, stu zawodników, cztery poziomy, 30 dni z przesuwanym zegarem przez HTTP: 2170 zleconych treningów, 1563 wykonane, 324 pominięte, 59 poprawek, 20 startów, 11 przerw, zmiana trenera, wycofanie zgód, odejścia z klubu i 35 prób dostępu zakończonych odmową. Próba prowadzi własny zeszyt i porównuje go z planem, dziennikiem, kalendarzem, raportem, panelem trenera i odczytami Czesława.
+
+To symulacja, a nie miesiąc pracy serwera. Nie obejmuje importu z plików (zamknięty decyzją operatora), studia i wielu godzin działania pod obciążeniem.
+
+Znalazła dwa błędy, oba naprawione: długi kalendarz po zmianie trenera gubił dawny plan zawodnika, a interwały z przerwą liczoną czasem nie łączyły się z biegiem.
+
+## Niestabilna próba `historia`: przyczyna
+
+Dane próby liczyły „60 i 61 dni temu” jako wielokrotność 24 godzin. 25.10.2026 doba ma 25 godzin. Gdy próba startowała między 0:00 a 1:00, oba biegi wypadały tego samego dnia, a przy trzech zapisach One słusznie nie podpowiada, który zostawić. Błąd był w danych próby, a produkt działał prawidłowo. Próba ma dziś kotwicę w dniach kalendarzowych i rusza w czterech stałych chwilach, także w nocy po zmianie czasu. Szczegóły: `convergence/PRZEKAZANIE-FINAL.md`.
+
+## Usterka własna, wykryta tym odbiorem
+
+Checkpoint `7a0260b0` złamał kontrolę budowy silnika Czesława (`czeslaw.test.mjs`) i został wypchnięty bez pełnego przebiegu. Naprawione w `f0e56c72`, opis w `CZESLAW-SPORT-CONTRACT.md`.
+
+## Dla Klaudiusza I
+
+1. Gałąź `codex/athlete-coach-ultimate` zawiera już `codex/one-nastepne` w stanie `8339ae84`. Konflikt był jeden: lista odczytów w `panel.mjs`, rozwiązany sumą obu stron.
+2. `codex/studio-os-intelligent-gym` (`e40e3e79`) łączył się bez konfliktów tekstowych. Prób na tym złożeniu nie było.
+3. Projekt Astry II (`bf211008`): dwa konflikty, rozwiązanie w kontrakcie, rozdział 4.10. Próby `narzedzia` i `trening` na wspólnym drzewie przeszły.
+4. Nowa tabela to `teczka_osoby`. Powstaje sama i jest w mapie danych, usuwaniu konta i kopii danych. Migracji na istniejących danych nie ma.
+5. Nowe polecenia: `teczka`, `zapiszTeczke`, `podgladZmian`, `zmienWiele`, `cofnijZmiany`, `kalendarzOkresu`. Są w rejestrach izolacji i uprawnień.
+6. Nowe ekrany widać tylko w ustawieniu Bety. Bez niego One wygląda jak dotąd.
+
+## Czego nie sprawdzono
+
+Prawdziwego telefonu, czytnika ekranu, Windows, drukarki, wieloletnich dzienników, wielu trenerów pracujących naraz pod obciążeniem.

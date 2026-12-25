@@ -157,6 +157,18 @@ def woda(a):
     klik(a, '+500 ml', b)
     expect(b).to_contain_text('0,75 l')
     foto(a, 'nawodnienie')
+    klik(a, 'Poprzedni dzień')
+    f = rozwin(a, 'Dodaj posiłek na ten dzień')
+    f.get_by_label('Nazwa (opcjonalnie)', exact=True).fill('Owsianka')
+    f.get_by_label('Masa porcji w gramach', exact=True).fill('250')
+    for pole, ile in (('Kalorie', 120), ('Białko', 5), ('Tłuszcz', 3), ('Węglowodany', 18)):
+        f.get_by_label(pole+' w 100 g', exact=True).fill(str(ile))
+    klik(a, 'Zapisz posiłek', f)
+    klik(a, 'Zapisz też dziś · Owsianka')
+    stan(a, 'Skopiowano na dziś')
+    klik(a, 'Następny dzień')
+    expect(a.get_by_role('button', name='Popraw · Owsianka', exact=True)).to_have_count(1)
+    expect(a.locator('body')).to_contain_text('300')
 
 TCX='''import('/lapy.mjs').then(m=>{
   const punkty=(s,n,f)=>Array.from({length:n},(_,i)=>f(new Date(Date.UTC(2026,8,1,6,0,s+i*5)).toISOString(),(52+(s/5+i)*.0002).toFixed(6))).join('')

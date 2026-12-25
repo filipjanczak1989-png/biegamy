@@ -91,29 +91,29 @@ segmenty(budowa) → [{rodzaj, rola, metry, sekundy, szerokosc, umowna, poziom, 
 
 Na ekranie: `[data-blok=budowa]` to edytor, `[data-blok=trening]` podgląd, a każda część w liście ma `data-rola`, `data-poziom`, `data-szerokosc`. Wykres możesz zbudować z tych atrybutów albo wprost z `segmenty()`.
 
-### 4.2 Zespół trenera (T2) · PLAN
+### 4.2 Zespół trenera (T2) · DZIAŁA
 
-`panelTrenera {szukaj, sortuj, filtry, …}` → osoba ma dodatkowo `ulubiony`, `etykiety[]`, `kontakt:{dzien,skad}|null`, `start:{nazwa,dzien,metry}|null`, `realizacja:{wykonane,doDzis}|null`. Sortowanie: `uwaga`, `nazwa`, `kontakt`, `start`, `realizacja`. Filtry: `ulubieni`, `bezPlanu`, `czeka`, `start`, `cisza`, oraz etykieta.
+`panelTrenera {szukaj, sortuj, filtr:[…], grupa, strona}` → `liczba, stron, osoby[]`. Osoba ma `ulubiony`, `grupy[]`, `kontakt` (dzień albo `null`), `start:{nazwa,dzien,metry}|null`, `planDo`, `realizacja` (ułamek albo `null`), `sygnaly[]`. Sortowanie: `uwaga`, `nazwa`, `start`, `kontakt`, `realizacja`, `trening`. Filtry: `ulubieni`, `uwaga`, `bez planu`, `bez odpowiedzi`, `start`, `nie trenuje`, `brak zgody`. Szukanie i filtry obejmują cały zespół.
 
-### 4.3 Zmiana wielu treningów (Z5, T8) · PLAN
+### 4.3 Zmiana wielu treningów (Z5, T8) · DZIAŁA
 
-`podgladZmiany` → lista „przed / po” i konflikty. `zatwierdzZmiane` zapisuje, `cofnijZmiane` cofa całość. Ekran ma zawsze pokazać podgląd przed przyciskiem zatwierdzenia.
+`podgladZmian` → `podpis`, zapisy „przed i po”, `pominiete[]` z powodem. `zmienWiele` przyjmuje ten sam podpis, `cofnijZmiany` cofa całość. Podgląd zawsze stoi przed przyciskiem zatwierdzenia. Blok: `zmiana-wielu`.
 
-### 4.4 Kalendarz okresu (Z5, T8) · PLAN
+### 4.4 Kalendarz okresu (Z5, T8) · DZIAŁA
 
-`kalendarzOkresu {od,do}` → `dni[]: {dzien, jednostki, wykonane, metry, start, niedostepny}`, `tygodnie[]`, `miesiace[]`, `bloki[]`, `dostepnosc[]`. Te same dane dla miesiąca, roku, bloku i przygotowań do startu.
+`kalendarzOkresu {od,do}` → `dni:{[dzień]:{plan[],…}}`, `tygodnie[]`, `przerwy`, `starty`, `bloki`, `dawne` (tylko zawodnik). Ten sam kształt dla miesiąca, roku, bloku i drogi do startu. Najwyżej 371 dni. Bloki: `okres`, `przerwy`. Tydzień niesie `data-tydzien`, `data-plan`, `data-wykonano` w metrach.
 
-### 4.5 Szczegóły treningu i sprzęt (Z7, Z12) · PLAN
+### 4.5 Szczegóły treningu i sprzęt (Z7, Z12) · DZIAŁA
 
-`szczegoly: {odmiana, nawierzchnia, pogoda{temperatura,opis}, zawody, sprzet[], technika}` przy wpisie dziennika. `sprzet[]: {id, rodzaj, nazwa, metry, limit, stan:'dobry'|'zbliża się'|'po limicie'}`.
+`teczka {rodzaj:'szczegoly'}` → `teren, nawierzchnia, pogoda[], temperatura, wGore, zawody, sprzet[]`, każde pole nieobowiązkowe. `teczka {rodzaj:'sprzet'}` → `razem, limit, zuzycie` (procent albo `null`), `stan:'w porządku'|'blisko limitu'|'po limicie'|'bez limitu'|'archiwum'`, `zDziennika:{metry,treningow,bezDystansu,ostatni}`. Kilka wpisów jednego treningu: jednostka planu ma `wykonanie.zlozony` z liczbą wpisów.
 
-### 4.6 Centrum startu (Z9, T11) · PLAN
+### 4.6 Centrum startu (Z9, T11) · DZIAŁA
 
-`centrumStartu {id}` → `priorytet:'A'|'B'|'C'`, `miedzyczasy[]: {metry, sekundy, tempo}`, `punkty[]`, `zywienie[]`, `wyposazenie[]`, `raport:{zalozenie,wykonanie}`.
+`teczka {rodzaj:'planStartu'}` → `priorytet, strategia, rozrzut, limit, punkty[]:{metr,nazwa,postoj,wGore,jedzenie}, wyposazenie[]:{nazwa,mam}, logistyka, raport`. Międzyczasy liczy w przeglądarce `miedzyczasy()` z `wyscig.mjs`. Bloki: `plan-startu`, `miedzyczasy`, `raport-startu`.
 
-### 4.7 Siła (Z7) · PLAN
+### 4.7 Siła (Z7) · DZIAŁA
 
-`silownia` → `cwiczenia[]`, `zestawy[]`, `sesje[]: {dzien, pozycje[]: {cwiczenie, serie[]: {powtorzenia, kg, rir}}}`, `rekordy[]`.
+`teczka {rodzaj:'zestaw'}` i `{rodzaj:'sesja'}`. Seria to `[powtórzenia, kg, sekundy, zapas]`, a brak to `null`. `objetosc()`, `rekordy()` i `progresja()` liczy `silownia.mjs`. Blok: `rekordy-cwiczen`. Podczas ćwiczeń pola muszą dać się obsłużyć jednym kciukiem.
 
 ### 4.8 Wskaźniki sportowe (Z11, T14) · DZIAŁA
 
@@ -128,6 +128,24 @@ regularnosc: {stan, tygodni, aktywnych, dniTygodnia, przerwa}
 
 Bloki: `[data-blok=wskazniki]` w Formie i analizie, `[data-blok=przebieg]` pod pomiarami biegu ciągłego.
 
+### 4.9 Pozostałe bloki · DZIAŁA
+
+| Blok | Gdzie | Co niesie |
+|---|---|---|
+| `uklad-dnia` | Dziś | Kafle mają `data-kafel`: `cel, tydzien, forma, start, jedzenie, ostatnie`. Kolejność wynika z kolejności w drzewie, a ukryty kafel w nim nie stoi. Nie ustalaj kolejności w CSS |
+| `nawodnienie` | Dziennik żywieniowy | Mililitry i cel, `null` bez celu |
+| `szablony`, `do-wielu` | Dziennik u trenera, Rozmowy | Szablony odpowiedzi, wiadomość do kilku osób |
+| `.wydruk` | Raport treningów | Kopia raportu do druku. Czarny tekst na białym, bez tła |
+
+### 4.10 Styk z Design System 3.0
+
+Próbnie połączyłem `codex/astra-total-design-transformation` (`bf211008`) z moją gałęzią. Próby `narzedzia` i `trening` przechodzą na wspólnym drzewie, więc projekt nie zabiera funkcji. Dwa miejsca dają konflikt:
+
+- `widok-trenera.mjs`: obie strony mają zmienną `filtr`. Twoją nazwij `naStronie`, komunikat o pustej liście zostaw z mojej wersji.
+- `widok-treningow.mjs`: weź Twoją pętlę kart i dopisz przed nią `naEkranie=r.wpisy`.
+
+Dwie rzeczy dublują się dla człowieka i proszę o decyzję: pole „Szukaj wśród widocznych osób” stoi obok szukania w całym zespole, a „Kalendarz miesięczny” obok „Miesiąc, sezon i zmiana wielu treningów”. Proponuję zostawić dane i działania z `panelTrenera` oraz `kalendarzOkresu`, a Twój układ siatki i tabelę nałożyć na nie.
+
 ## 5. Dane syntetyczne do projektowania
 
 Nie potrzeba kont ani serwera. Serwer próbny z odtwarzalnymi osobami: `node one/convergence/proba-serwer.mjs`. Budowę treningu można liczyć wprost w przeglądarce z `trening.mjs`. Wszystkie nazwiska w próbach są zmyślone.
@@ -138,3 +156,4 @@ Nie potrzeba kont ani serwera. Serwer próbny z odtwarzalnymi osobami: `node one
 |---|---|
 | 1 | Pierwsze wydanie. Rozdział 3 działa, rozdział 4 to ustalone kształty |
 | 2 | Trening ze strukturą i wskaźniki działają. W celu kroku pole nazywa się `miara` (było `typ`). `glowna` niesie przedziały, a `miejsce` zastąpiło `seria` i `powt` |
+| 3 | Rozdziały 4.2–4.7 działają, kształty poprawione na rzeczywiste. Doszły 4.9 i styk z Design System 3.0 |
