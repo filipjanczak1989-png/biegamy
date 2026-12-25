@@ -8,9 +8,9 @@ import {dodajDni} from './wspolne.mjs'
 export const klucz=()=>randomBytes(16).toString('hex')
 // Poniedziałek 4 stycznia 2027, 10:00 w Polsce.
 export const START=Date.parse('2027-01-04T10:00+01:00'),DZIS='2027-01-04',dzien=n=>dodajDni(DZIS,n)
-export async function swiat(t,{osoby=5,drugie=false}={}){
+export async function swiat(t,{osoby=5,drugie=false,beta=null,nazwy={},nazwa='Studio Las'}={}){
   t.mock.timers.enable({apis:['Date'],now:START})
-  const s=srodowisko(t,{docelowy:true}),x={s,z:{},g:await s.start()}
+  const s=srodowisko(t,{docelowy:true,beta}),x={s,z:{},g:await s.start()}
   const role={wiola:'wlasciciel',max:'pracownik',rita:'pracownik',tomek:'trener',serwis:'pracownik',...Object.fromEntries(Array.from({length:osoby},(_,i)=>['k'+(i+1),'zawodnik']))}
   const org={}
   async function zaloz(id,nazwa,kto,zespol){
@@ -23,8 +23,8 @@ export async function swiat(t,{osoby=5,drugie=false}={}){
     }
   }
   if(drugie)Object.assign(role,{wera:'wlasciciel',obca:'zawodnik'})
-  for(const id in role)x.z[id]=await s.zarejestruj(id,'Osoba '+id.toUpperCase())
-  await zaloz('las','Studio Las','wiola',Object.keys(role).filter(r=>!['wiola','wera','obca'].includes(r)))
+  for(const id in role)x.z[id]=await s.zarejestruj(id,nazwy[id]??'Osoba '+id.toUpperCase())
+  await zaloz('las',nazwa,'wiola',Object.keys(role).filter(r=>!['wiola','wera','obca'].includes(r)))
   if(drugie)await zaloz('bor','Studio Bór','wera',['obca'])
   const sesje=new Map()
   x.sesja=async(id,o=org[id],rola=role[id])=>{

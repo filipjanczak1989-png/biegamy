@@ -51,8 +51,10 @@ export function zajeciaNaZywo(db,{zegar,obiekt,karnety,scenariusze,dziennik,komu
     return {id:s.id,termin:s.termin,nazwa:s.nazwa,tryb:s.tryb,prowadzi:s.prowadzi,stan:s.stan,krokow:s.kroki.length,krok,nastepny:nast&&{nazwa:nast.nazwa,sekundy:nast.sekundy},minelo:Math.round(ms/1000),razem:Math.round(calosc(s)/1000),kwestia:s.stan==='pauza'?'Przerwa. Napij się wody.':kwestia(krok,nast),tablica:tablica(s,opcje)}
   }
   function podsumuj(s){
-    const t=tablica(s),n=s.kroki.length,min=Math.round(czasZajec(s,zegar())/60000),pelni=t.wiersze.filter(u=>u.kroki===n).length
-    const zdania=[t.osob?'Trenowało z Wami '+t.osob+' '+(t.osob===1?'osoba':'osób')+(t.zdalnie?', w tym zdalnie '+t.zdalnie:'')+'.':'Nikt nie dołączył do ekranu zajęć.','Zajęcia trwały '+min+' min.']
+    const t=tablica(s),n=s.kroki.length,
+      // Czas z zegara, nie ze scenariusza: przeskoczony krok nie dolicza minut, których nie było.
+      min=Math.round(Math.min(zegar()-s.start,calosc(s)+Math.max(0,s.przesuniecie))/60000),pelni=t.wiersze.filter(u=>u.kroki===n).length
+    const zdania=[t.osob?'Na zajęciach: '+t.osob+' '+(t.osob===1?'osoba':[2,3,4].includes(t.osob%10)&&![12,13,14].includes(t.osob%100)?'osoby':'osób')+(t.zdalnie?', w tym zdalnie '+t.zdalnie:'')+'.':'Nikt nie dołączył do ekranu zajęć.',min?'Zajęcia trwały '+min+' min.':'Zajęcia trwały krócej niż minutę.']
     if(t.osob)zdania.push('Grupa potwierdziła '+t.wspolnie+'% kroków scenariusza'+(pelni?', cały ukończyło '+pelni:'')+'.')
     if(t.metry)zdania.push('Maszyny i World zapisały razem '+t.metry+' m. To dystans zajęć, bez wpływu na dziennik sportowy.')
     return {osob:t.osob,zdalnie:t.zdalnie,minuty:min,wspolnie:t.wspolnie,ukonczylo:pelni,metry:t.metry,tekst:zdania.join(' ')}

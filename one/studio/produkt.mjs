@@ -63,7 +63,7 @@ export function produktStudia(db,{zegar,obiekt,karnety,dziennik}){
   function kroki(k){
     const m=marka.get(k.org),o=karnety.produkty(k.org).filter(x=>x.aktywny),konta=k.port.konta()
     return [
-      ['marka','Kolor i powitanie',!!m,'Marka'],
+      ...(k.port.moduly.includes('marka')&&k.ma('marka')?[['marka','Kolor i powitanie',!!m,'Marka']]:[]),
       ['lokalizacja','Adres i godziny otwarcia',obiekt.lokalizacje(k.org).some(l=>l.adres),'Obiekt'],
       ['stanowiska','Stanowiska w sali',obiekt.stanowiska(k.org).some(s=>!s.wycofane),'Obiekt'],
       ['oferta','Pierwszy karnet w ofercie',!!o.length,'Karnety'],
@@ -103,7 +103,7 @@ export function produktStudia(db,{zegar,obiekt,karnety,dziennik}){
       for(const [nazwa,typ,dni,wejscia,obejmuje] of s.oferta)if(!karnety.produkty(k.org).some(x=>x.nazwa===nazwa&&x.aktywny)){karnety.polecenia.produkt[2](k,{nazwa,rodzaj:typ,dni,...(wejscia===null?{}:{wejscia}),obejmuje});dodano++}
       return {dodano}
     }],
-    funkcje:['WMRATZ',null,(k,q)=>{pola(q);const p=pakietOrg(k.org),f=JSON.parse(p.funkcje);return {pakiet:p.nazwa,funkcje:Object.entries(FUNKCJE).map(([id,nazwa])=>({id,nazwa,wlaczona:f.includes(id)}))}}],
+    funkcje:['WMRATZ',null,(k,q)=>{pola(q);const p=pakietOrg(k.org),f=JSON.parse(p.funkcje);return {pakiet:p.nazwa,funkcje:Object.entries(FUNKCJE).map(([id,nazwa])=>({id,nazwa,wlaczona:f.includes(id)&&(id!=='marka'||k.port.moduly.includes('marka'))}))}}],
     platforma:['O',null,(k,q)=>{
       pola(q)
       return {funkcje:FUNKCJE,pakiety:db.prepare('SELECT * FROM studio_pakiety ORDER BY rowid').all().map(p=>({...p,funkcje:JSON.parse(p.funkcje)})),

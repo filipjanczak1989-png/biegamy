@@ -38,7 +38,8 @@ export function centrumStudia(db,{zegar,obiekt,karnety,dziennik}){
     for(const {z,t} of karnety.terminyDni(k,od,koniec)){
       const g=grupy.get(t.wzor)??{nazwa:t.nazwa,godzina:t.godzina,dzien:dzienTygodnia(t.data),terminow:0,odwolanych:0,miejsc:0,zapisanych:0,obecnych:0,oczekujacych:0}
       if(t.odwolany)g.odwolanych++
-      else{g.terminow++;g.miejsc+=t.limit;g.zapisanych+=t.zapisani;if(t.data<=dzis())g.obecnych+=t.obecni;g.oczekujacych+=t.kolejka}
+      // Termin, którego jeszcze nie było, nie zaniża wypełnienia.
+      else if(t.data<=dzis()){g.terminow++;g.miejsc+=t.limit;g.zapisanych+=t.zapisani;g.obecnych+=t.obecni;g.oczekujacych+=t.kolejka}
       grupy.set(t.wzor,g)
     }
     return [...grupy.values()].map(g=>({...g,wypelnienie:procent(g.zapisanych,g.miejsc)})).sort((a,b)=>(b.wypelnienie??-1)-(a.wypelnienie??-1)||b.zapisanych-a.zapisanych)

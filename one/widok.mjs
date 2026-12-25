@@ -65,6 +65,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   if(typ==='Moje wizyty'){
     const {wpisy,wejscia,terminy}=await api('mojeWizyty',{grafik:true})
     el(root,'p','Pozostałe wejścia na karnecie · '+wejscia,'uwaga')
+    if(terminy.some(t=>t.karnet))el(root,'p','Masz też karnet studia. Szczegóły są w „Moje studio”.')
     if(!wpisy.length&&!terminy.some(t=>t.pozycja))el(root,'p','Brak rezerwacji.')
     async function zmien(t,akcja=t.zapisany?'wypiszMnie':'zapiszMnie'){
       try{
@@ -93,12 +94,12 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         przycisk(blok,'Opuść listę · '+termin(t),()=>zmien(t,'nieCzekaj'))
       }else if(!t.wolne){
         el(blok,'p','Brak wolnych miejsc.')
-        if(wejscia){
+        if(wejscia||t.karnet){
           el(blok,'p','Gdy przyjdzie Twoja kolej, automatycznie zarezerwujemy miejsce. Wejście odliczymy dopiero w recepcji.')
           przycisk(blok,'Dołącz do kolejki · '+termin(t),()=>zmien(t,'czekaj'))
         }else el(blok,'p','Brak wejść na karnecie.')
       }
-      else if(!wejscia)el(blok,'p','Brak wejść na karnecie.')
+      else if(!wejscia&&!t.karnet)el(blok,'p','Brak wejść na karnecie.')
       else{
         el(blok,'p','Wolne miejsca · '+t.wolne)
         przycisk(blok,'Zarezerwuj · '+termin(t),()=>zmien(t),'glowny')

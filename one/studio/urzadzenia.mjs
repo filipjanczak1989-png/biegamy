@@ -206,5 +206,5 @@ export function urzadzeniaStudia(db,{zegar,obiekt,karnety,dziennik,scenariusze})
     const p=db.prepare("SELECT start,koniec FROM studio_przydzialy WHERE org=? AND stanowisko=? AND stan='zakonczony' AND start IS NOT NULL").all(k.org,stanowisko).filter(x=>wPolsce(x.start).dzien>=odDnia).reduce((n,x)=>n+Math.min(240,(x.koniec-x.start)/60000),0)
     return Math.round((Math.max(r,p)+s)/6)/10
   }
-  return {polecenia,urzadzenie,przydziel,godziny,dziala:(org,rola,lok)=>wszystkie(org).filter(u=>u.rola===rola&&u.lokalizacja===lok&&dziala(u)),polecenie,GESTY,zJson}
+  return {polecenia,wszystkie,urzadzenie,przydziel,godziny,dziala:(org,rola,lok)=>wszystkie(org).filter(u=>u.rola===rola&&u.lokalizacja===lok&&dziala(u)),polecenie,GESTY,zJson}
 }

@@ -88,7 +88,7 @@ export function obiektStudia(db,{zegar,dziennik}){
     }))
   }
   const nowyId=(lista,nazwa)=>{
-    const rdzen=nazwa.normalize('NFKD').replace(/ł/g,'l').replace(/[^\p{L}\p{N}]+/gu,'-').replace(/[^a-zA-Z0-9-]/g,'').toLowerCase().replace(/^-+|-+$/g,'').slice(0,30)||'poz'
+    const rdzen=nazwa.normalize('NFKD').replace(/\p{M}/gu,'').replace(/ł/g,'l').replace(/Ł/g,'L').replace(/[^\p{L}\p{N}]+/gu,'-').replace(/[^a-zA-Z0-9-]/g,'').toLowerCase().replace(/^-+|-+$/g,'').slice(0,30)||'poz'
     let id=rdzen,n=1
     while(lista.some(x=>x.id===id))id=rdzen+'-'+(++n)
     return id

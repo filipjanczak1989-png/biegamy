@@ -21,6 +21,9 @@ export const liczba=(n,a,b)=>{wymagaj(Number.isSafeInteger(n)&&n>=a&&n<=b);retur
 export const zListy=(x,lista)=>{wymagaj(lista.includes(x));return x}
 export const kluczOk=k=>{wymagaj(typeof k==='string'&&K32.test(k));return k}
 
+const slownie=new Intl.DateTimeFormat('pl-PL',{timeZone:'UTC',day:'numeric',month:'long',year:'numeric'})
+// Data w wiadomości do człowieka: 4 marca 2027.
+export const poPolsku=d=>slownie.format(Date.parse(d+'T12:00Z'))
 const strefa=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw',dateStyle:'short',timeStyle:'medium'})
 const DZIEN=86400000
 export const dzienOk=d=>{

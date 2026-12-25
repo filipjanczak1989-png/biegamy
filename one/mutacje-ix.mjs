@@ -180,17 +180,17 @@ const grupy=[
     ['new Date(ms).toISOString().slice(0,10)===q.data','true']
   ]],
   ['wizyty.test.mjs','platforma.mjs',[
-    ['if(aktywny&&klient.wejscia>0)','if(klient.wejscia>0)'],
+    ['if(aktywny&&(karnet||klient.wejscia>0))','if(karnet||klient.wejscia>0)'],
     ['z.kolejka.shift()','z.kolejka.pop()'],
     ['z.kolejka.indexOf(id)+1','1'],
-    ['[...wizyty,...zmiany]','[...wizyty,zmiany[0]]'],
+    ['\n      utrwal(new Map(),odwolane,[...wizyty,...zmiany])','\n      utrwal(new Map(),odwolane,[...wizyty,zmiany[0]])'],
     ["Object.keys(q).sort().join(',')==='cykl,zajecia'","true"],
-    ['z.miejsce===k.miejsce&&!z.obecni.includes(id)','true'],
+    ['wLokalizacji(k,z)&&!z.obecni.includes(id)','true'],
     ['wymagaj(cykl===(z.cykle?.get(k.id)??0),409)','wymagaj(true,409)'],
     ['wymagaj(!z.obecni.includes(k.id),409)','wymagaj(true,409)'],
     ['k.wejscia--','k.wejscia-=2'],
     ['odtworzWizyty(migawka.wizyty)','odtworzWizyty([])'],
-    ['if(z.miejsce!==k.miejsce||!z.lista.includes(id))','if(z.miejsce!==k.miejsce)'],
+    ['if(!wLokalizacji(k,z)||!z.lista.includes(id))','if(!wLokalizacji(k,z))'],
     ['wymagaj(dostepDoWizyt(k))\n      const wpisy=[]','wymagaj(true)\n      const wpisy=[]']
   ]],
   ['world/test.mjs','world/gra.mjs',[

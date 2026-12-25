@@ -48,7 +48,7 @@ test('zajęcia na żywo: trener prowadzi, wynik liczy kroki, pseudonim jest dobr
   await odmowa(403,'k1','sterujZajeciami',{id,akcja:'koniec'})
   const p=await os('tomek','sterujZajeciami',{id,akcja:'koniec'})
   assert.deepEqual([p.osob,p.zdalnie,p.wspolnie],[2,1,30])
-  assert.match((await os('k1','mojeStudio')).komunikaty[0].tekst,/Trenowało z Wami 2 .*Twoje kroki: 2 z 5/)
+  assert.match((await os('k1','mojeStudio')).komunikaty[0].tekst,/Na zajęciach: 2 osoby.*Twoje kroki: 2 z 5/)
   await odmowa(409,'k1','potwierdzKrok',{id,krok:0})
   // Nic z tego nie weszło do dziennika sportu.
   assert.deepEqual((await x.s.ok('wlasne',{},await x.sesja('k1'))).metry,[])

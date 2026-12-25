@@ -1069,7 +1069,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
   function kontekst(id){
     const s=sesje.get(id)
     const {o}=dostep(s)
-    return {wygasa:s.do,rewizja:s.rewizja,rola:s.rola,org:s.org,konto:s.konto,nazwa:o?.nazwa??'Panel operatora',
+    return {wygasa:s.do,rewizja:s.rewizja,rola:s.rola,org:s.org,konto:s.konto,nazwa:o?.nazwa??'Panel operatora',...(o&&znajdz(katalog,o.pakiet).moduly.includes('studio')?{studio:true}:{}),
       marka:structuredClone(o?.marka),role:znajdz(poKoncie,s.konto).role.map(({org,rola})=>({
         org,rola,nazwa:org==='platforma'?'Platforma':znajdz(poOrganizacji,org).nazwa
       }))}

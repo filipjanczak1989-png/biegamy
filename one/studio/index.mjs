@@ -92,7 +92,9 @@ export function studioOs(db,{terminy,zegar=Date.now}){
     dziennik:['WO',null,(k,q)=>{
       pola(q)
       const nazwa=x=>k.kim==='O'?null:x?k.port.nazwaKonta(x):'Dawna osoba',osoby=new Set(k.kim==='O'?[]:k.port.konta().map(o=>o.konto))
-      return db.prepare('SELECT nr,czas,konto,czynnosc,cel FROM studio_dziennik WHERE org=? ORDER BY nr DESC LIMIT 100').all(k.org).map(({konto,...w})=>({...w,kto:nazwa(konto),cel:osoby.has(w.cel)?nazwa(w.cel):w.cel}))
+      const rzeczy=new Map([...obiekt.lokalizacje(k.org),...obiekt.stanowiska(k.org),...obiekt.sprzet(k.org),...karnety.produkty(k.org),...scenariusze.wszystkie(k.org),...urzadzenia.wszystkie(k.org)].map(x=>[x.id,x.nazwa]))
+      if(k.kim==='W')for(const z of k.port.zajecia())rzeczy.set(z.id,z.nazwa+(z.data?', '+z.data:''))
+      return db.prepare('SELECT nr,czas,konto,czynnosc,cel FROM studio_dziennik WHERE org=? ORDER BY nr DESC LIMIT 100').all(k.org).map(({konto,...w})=>({...w,kto:nazwa(konto),cel:osoby.has(w.cel)?nazwa(w.cel):rzeczy.get(w.cel)??(/^[a-z0-9-]{1,40}$/.test(w.cel??'')&&!/^(z?[a-f0-9]{8}|[a-f0-9]{32})/.test(w.cel)?w.cel:null)}))
     }]
   }
   function kartoteka(k,konto){

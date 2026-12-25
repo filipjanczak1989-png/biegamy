@@ -17,7 +17,9 @@ test('logo: zostają same piksele, a obcy, zepsuty, za duży albo rozdęty plik 
   const opis=blok('tEXt',Buffer.from('Autor\0Jan Zmyślony')),brudny=Buffer.concat([png({dodatki:[opis]}),Buffer.from('ogon')])
   assert.deepEqual(czystyPng(brudny),png())
   const zepsuty=png();zepsuty[45]^=1
-  for(const [n,b] of Object.entries({svg:Buffer.from('<svg onload="x()">'.padEnd(80)),zepsuty,duzy:png({w:513}),maly:png({w:8}),bomba:png({piksele:Buffer.alloc(5000000)}),uciety:png().subarray(0,-12)}))assert.throws(()=>czystyPng(b),e=>e.kod===415,n)
+  // Sama suma kontrolna nagłówka: obraz dałoby się odczytać.
+  const suma=png();suma[29]^=1
+  for(const [n,b] of Object.entries({suma,svg:Buffer.from('<svg onload="x()">'.padEnd(80)),zepsuty,duzy:png({w:513}),maly:png({w:8}),bomba:png({piksele:Buffer.alloc(5000000)}),uciety:png().subarray(0,-12)}))assert.throws(()=>czystyPng(b),e=>e.kod===415,n)
 })
 test('marka i pakiet funkcji: kolor musi być czytelny, węższy pakiet zamyka funkcje od razu, a operator nie widzi osób',async t=>{
   const x=await swiat(t),{os,odmowa}=x,op=await x.operator()

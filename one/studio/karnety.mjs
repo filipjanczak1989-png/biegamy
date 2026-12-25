@@ -3,11 +3,11 @@
 // kto ma jaki karnet, kto prowadzi zajęcia, rezerwacje stanowisk i wejścia bez zajęć.
 // Płatności nie istnieją. Cena w ofercie jest opisem, nikt niczego nie nalicza.
 import {randomInt} from 'node:crypto'
-import {wymagaj,pola,tekst,liczba,zListy,kluczOk,dzienOk,dodajDni,naMinuty,naGodzine,nachodza,numer,zJson,wPolsce,roznicaDni,K32} from './wspolne.mjs'
+import {wymagaj,pola,tekst,liczba,zListy,kluczOk,dzienOk,dodajDni,naMinuty,naGodzine,nachodza,numer,zJson,wPolsce,roznicaDni,K32,poPolsku} from './wspolne.mjs'
 
 const TYPY=['czasowy','wejsciowy','pakiet'],OBEJMUJE=['wszystko','grupowe','indywidualne','sala']
 const KOD_MS=90000,ODPRAWA_MS=300000
-export const USTAWIENIA=Object.freeze({odprawaPrzed:60,odprawaPo:30,stanowiskoMinut:60,rezerwacjiNaDzien:2,horyzontDni:14,progSpokoju:40,ekranNazwiska:false})
+export const USTAWIENIA=Object.freeze({odprawaPrzed:60,odprawaPo:30,stanowiskoMinut:60,rezerwacjiNaDzien:2,horyzontDni:14,progSpokoju:40})
 const GRANICE={odprawaPrzed:[5,240],odprawaPo:[0,120],stanowiskoMinut:[15,180],rezerwacjiNaDzien:[0,6],horyzontDni:[1,60],progSpokoju:[10,90]}
 
 export function karnetyStudia(db,{zegar,dziennik,obiekt,komunikat}){
@@ -117,7 +117,7 @@ export function karnetyStudia(db,{zegar,dziennik,obiekt,komunikat}){
       // Zakończone i anulowane karnety zostają w historii klienta.
       db.prepare('INSERT INTO studio_karnety VALUES(?,?,?,?,?,?,?,?,?,?,?,NULL,NULL,0,?,?,1)').run(k.org,id,q.konto,x.id,x.nazwa,x.typ,x.obejmuje,x.lokalizacje,od,dodajDni(od,x.dni-1),x.wejscia,k.konto,zegar())
       dziennik(k,'karnet.wydany',q.konto)
-      komunikat(k.org,q.konto,'karnet','Masz nowy karnet: '+x.nazwa+', ważny od '+od+' do '+dodajDni(od,x.dni-1)+'.')
+      komunikat(k.org,q.konto,'karnet','Masz nowy karnet: '+x.nazwa+', ważny od '+poPolsku(od)+' do '+poPolsku(dodajDni(od,x.dni-1))+'.')
       return opisKarnetu(k,pyt.karnet.get(k.org,id))
     }],
     zawiesKarnet:['WMR',null,(k,q)=>{
@@ -160,7 +160,7 @@ export function karnetyStudia(db,{zegar,dziennik,obiekt,komunikat}){
       wymagaj(k.kim!=='T'||t.prowadzacy===k.konto,403)
       const nazwy=new Map(k.port.klienci().map(x=>[x.id,x.nazwa])),osoba=id=>({konto:id,nazwa:nazwy.get(id)??'Dawny klient'})
       const pierwszy=id=>!k.port.zajecia().some(x=>x.id!==z.id&&x.obecni.includes(id))&&!pyt.wejscia.all(k.org,'2000-01-01','2100-01-01').some(w=>w.konto===id&&!w.cofniete)
-      return {...t,lista:z.lista.map(id=>({...osoba(id),obecny:z.obecni.includes(id),cykl:z.cykle[id]??0,pierwszyRaz:!z.obecni.includes(id)&&pierwszy(id)})),oczekujacy:(z.kolejka??[]).map(id=>({...osoba(id),cykl:z.cykle[id]??0}))}
+      return {...t,...(k.kim==='T'?{}:{cykle:{...z.cykle}}),lista:z.lista.map(id=>({...osoba(id),obecny:z.obecni.includes(id),cykl:z.cykle[id]??0,pierwszyRaz:!z.obecni.includes(id)&&pierwszy(id)})),oczekujacy:(z.kolejka??[]).map(id=>({...osoba(id),cykl:z.cykle[id]??0}))}
     }],
     zaplanuj:['WM',null,(k,q)=>{
       pola(q,'nazwa godzina miejsce limit rodzaj minuty od tygodnie','wyjatki prowadzacy sala scenariusz opis')
@@ -299,7 +299,6 @@ export function karnetyStudia(db,{zegar,dziennik,obiekt,komunikat}){
       pola(q,'wersja '+Object.keys(USTAWIENIA).join(' '))
       const {wersja,...u}=q
       for(const [n,[a,b]] of Object.entries(GRANICE))liczba(u[n],a,b)
-      wymagaj(typeof u.ekranNazwiska==='boolean')
       const w=obiekt.wersja(pyt.ustawienia.get(k.org)?.wersja??0,q)
       db.prepare('INSERT OR REPLACE INTO studio_ustawienia VALUES(?,?,?)').run(k.org,JSON.stringify(u),w)
       dziennik(k,'ustawienia','')
