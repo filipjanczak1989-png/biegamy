@@ -78,6 +78,25 @@ function osoba(pliki,k,druga,nr){
     wiersze(db,'dawne_pytania',[{org:ORG,konto:k,dzien:'2026-12-01',stan:'gotowe',czas:1,podpowiedz:null,licza:JSON.stringify(['bieg/telefon/'+K('numer wewnętrzny')]),
       zapisy:JSON.stringify([{klucze:['bieg/telefon/'+K('numer wewnętrzny')],dzien:'2026-12-01',godzina:1,metry:5000,czas:1500,skad:K('pytanie o trening')},{klucze:['stary/'+K('numer wewnętrzny')],dzien:'2026-12-01',godzina:null,metry:5100,czas:null,skad:'BiegaMy.run',dawny:{bieg:{id:K('numer wewnętrzny')}}}])}])
     wiersze(db,'kopie_planow',[{org:ORG,trener:TOM,zrodlo:k,parametry:JSON.stringify({cel:k,doKogo:[{cel:druga,wersja:1}]})}])
+    // Studio OS: osoba jest klientem, a w części wierszy także obsługą, która coś zgłosiła albo wydała.
+    const id=String(nr).repeat(32)
+    wiersze(db,'studio_zgloszenia',[{org:ORG,id,lokalizacja:'a',rodzaj:'awaria',pilnosc:'zwykla',opis:'Zgłoszenie '+nr,stan:'przyjete',wylacza:0,zglosil:k,zrodlo:'personel',przyjal:TOM,czas:1,wersja:1}])
+    wiersze(db,'studio_personel',[{...o,funkcja:'recepcja',lokalizacje:'["a"]',wersja:1}])
+    wiersze(db,'studio_zmiany',[{...o,id,lokalizacja:'a',dzien:'2026-12-20',od:480,do:960}])
+    wiersze(db,'studio_kartoteki',[{...o,etykiety:'[]',uwaga:K('kartoteka'),opieka:1,wita:0,wersja:1,zapisano:1}])
+    wiersze(db,'studio_karnety',[{...o,id,produkt:'open',nazwa:K('karnet'),typ:'czasowy',obejmuje:'wszystko',od:'2026-12-01',do:'2026-12-31',anulowany:0,wydal:TOM,czas:1,wersja:1}])
+    wiersze(db,'studio_zajecia',[{org:ORG,zajecia:'z'+nr,rodzaj:'grupowe',prowadzacy:k,minuty:60,opis:'Zajęcia '+nr,wersja:1}])
+    wiersze(db,'studio_rezerwacje',[{...o,id,stanowisko:'bieznia-1',dzien:'2026-12-20',od:600,do:660,stan:'rezerwacja',karnet:id,czas:1}])
+    wiersze(db,'studio_wejscia',[{...o,lokalizacja:'a',czas:1,dzien:'2026-12-20',rodzaj:'wolne',sposob:'qr',cofniete:0}])
+    wiersze(db,'studio_przydzialy',[{...o,id,stanowisko:'bieznia-1',zrodlo:'plan',nazwa:K('trening na stanowisku'),kroki:'[]',zlecil:TOM,stan:'zakonczony',czas:1,krokow:0}])
+    wiersze(db,'studio_sesje',[{org:ORG,id,termin:'z'+nr,lokalizacja:'a',nazwa:'Sesja '+nr,kroki:'[]',tryb:'sala',prowadzi:'trener',prowadzacy:k,stan:'koniec',start:1,przesuniecie:0,koniec:2,podsumowanie:'{}'}])
+    wiersze(db,'studio_uczestnicy',[{...o,sesja:id,miejsce:1,zdalnie:0,pseudonim:K('pseudonim'),kroki:'[0]',metry:0}])
+    wiersze(db,'studio_wyzwania_osoby',[{...o,wyzwanie:'w'}])
+    wiersze(db,'studio_kontakty',[{...o,czas:nr,kto:TOM,wynik:'rozmowa'}])
+    // Powitanie u drugiej osoby niesie imię nowej. Znika razem z jej kontem, choć leży u kogoś innego.
+    wiersze(db,'studio_komunikaty',[{...o,rodzaj:'karnet',tekst:K('komunikat'),czas:1},{org:ORG,konto:druga,rodzaj:'powitanie',tekst:K('pierwszy raz'),cel:'t'+nr,czas:1}])
+    wiersze(db,'studio_pary',[{org:ORG,termin:'t'+nr,nowy:k,wita:druga,czas:1}])
+    wiersze(db,'studio_dziennik',[{org:ORG,czas:1,konto:k,czynnosc:'oferta',cel:'open'},{org:ORG,czas:1,konto:TOM,czynnosc:'kartoteka',cel:k}])
   })
   baza(pliki.proba,db=>wiersze(db,'proba',[{zakres:String(nr),nr:1,decyzja:'wczytaj'}]))
   baza(pliki.serie,db=>wiersze(db,'kroki',[{k:nr+'/2026-W51/1',nr:1}]))
@@ -208,8 +227,8 @@ test('usunięcie danych: osoba znika z czterech plików co do bajtu, pozostali n
   const ewy=x=>Object.fromEntries(Object.entries(x).map(([k,v])=>[k,v.filter(y=>y.includes('KANAREK-y7-'))]).filter(([,v])=>v.length))
   const roznice=Object.entries(ewy(przed)).filter(([k,v])=>JSON.stringify(v)!==JSON.stringify(ewy(stan)[k])).map(([k])=>k)
   // Migawka jest jednym dokumentem obu osób. Komentarz Ewy pod wpisem Oli znika razem z wpisem i decyzją o nim.
-  // Z dawnej historii znikają rozmowy i komentarze, w których była Ola.
-  assert.deepEqual(roznice.sort(),['heritage.hv_komentarze','heritage.hv_moderacja','klub.dawne','serie.migawka'])
+  // Z dawnej historii znikają rozmowy i komentarze, w których była Ola, a ze studia prośba do Oli, żeby przywitała Ewę.
+  assert.deepEqual(roznice.sort(),['heritage.hv_komentarze','heritage.hv_moderacja','klub.dawne','klub.studio_komunikaty','serie.migawka'])
   assert.deepEqual(stan['klub.dawne'].map(x=>JSON.parse(x)).map(x=>[x.konto,x.rodzaj]).sort(),[[EWA,'trening'],[EWA,'wiadomosc']])
   const m=JSON.parse(JSON.parse(stan['serie.migawka'][0]).dane)
   assert.deepEqual([m.profile.map(p=>p.zakres),m.odmowy.map(o=>o.konto),m.wizyty.length],[[6],[EWA],3])
@@ -257,7 +276,7 @@ test('każda reguła mapy jest potrzebna: bez niej zostają dane, a wykonawca al
     if(!m.usun&&!m.zamien)continue
     const pole=m.usun?'usun':'zamien',regula=m[pole],s=await swiat(t)
     try{
-      m[pole]=m.usun?'0':'UPDATE one_profile SET nr=nr WHERE 0'
+      m[pole]=m.usun?'0':'UPDATE '+tab+' SET '+m.kolumny.split(',')[0]+'=NULL WHERE 0'
       if(bezNumeru.has(n+'.'+tab)){
         wyczyscPliki(s.pliki,OLA)
         assert.notDeepEqual(spis(s.pliki)[n+'.'+tab],dobrze[n+'.'+tab],n+'.'+tab)
