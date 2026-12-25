@@ -11,14 +11,19 @@ const liczba=(a,b)=>v=>Number.isSafeInteger(v)&&v>=a&&v<=b
 const wybierz=(o,pola)=>Object.fromEntries(pola.filter(p=>o?.[p]!==undefined&&o[p]!==null).map(p=>[p,o[p]]))
 const lista=(l,pola,ile=20)=>(Array.isArray(l)?l:[]).slice(0,ile).map(o=>wybierz(o,pola))
 
+const zaTydzien=d=>new Date(Date.parse(d+'T12:00:00Z')+7*86400000).toISOString().slice(0,10)
+const planTygodnia=r=>({od:r.od,do:r.do,dzis:r.dzis,typy:(r.typy??[]).filter(t=>typeof t==='string').slice(0,30),wersje:wybierz(r.wersje,['trener','wlasny']),
+  jednostki:lista(r.jednostki,['id','wersja','data','typ','metry','minuty','odcinki','opis','stan','autor'],21)})
+
 // Odczyty. wynik: to, co zostaje z odpowiedzi serwera. q(c): pytanie do serwera; c niesie dzień (czas warszawski) i ewentualny argument.
 // cel:true: trener może zawołać ten odczyt dla jednego swojego zawodnika. Silnik dopisuje wtedy do pytania pole cel, a serwer sprawdza
 // relację, zakresy i okres zgody tak samo jak na ekranie trenera. Odczyty zdrowotne nigdy nie mają cel:true.
 // zdrowie:true oznacza odczyt danych o zdrowiu (tętno, sen, HRV, posiłki). Serwer oddaje je tylko przy właściwej, aktywnej zgodzie osoby,
 // a silnik nie zapisuje w pamięci rozmowy, która z nich korzystała. Odczyty bez tego znacznika nie mają pól zdrowotnych na liście.
 export const ODCZYTY=Object.freeze({
-  'plan-tygodnia':{role:['zawodnik'],cel:true,typ:'tydzienPlanu',q:()=>({}),wynik:r=>({od:r.od,do:r.do,dzis:r.dzis,typy:(r.typy??[]).filter(t=>typeof t==='string').slice(0,30),wersje:wybierz(r.wersje,['trener','wlasny']),
-    jednostki:lista(r.jednostki,['id','wersja','data','typ','metry','minuty','odcinki','opis','stan','autor'],21)})},
+  'plan-tygodnia':{role:['zawodnik'],cel:true,typ:'tydzienPlanu',q:()=>({}),wynik:planTygodnia},
+  // Następny tydzień tym samym poleceniem. Silnik sięga po niego dopiero, gdy pytanie wychodzi poza niedzielę.
+  'plan-dalej':{role:['zawodnik'],cel:true,typ:'tydzienPlanu',q:c=>({od:zaTydzien(c.dzis)}),wynik:planTygodnia},
   // Jeden kalendarz osoby (kalendarz-osoby.mjs): zapisy na zajęcia i rezerwacje stanowisk z tego tygodnia.
   'moj-kalendarz':{role:['zawodnik'],typ:'mojKalendarz',q:()=>({}),wynik:r=>({dzis:r.dzis,wpisy:lista(r.wpisy,['co','dzien','godzina','nazwa','stan','organizacja'],40)})},
   'ostatnie-treningi':{role:['zawodnik'],cel:true,typ:'treningi',q:()=>({}),wynik:r=>({tydzienOd:r.tydzien?.od??null,bieg:wybierz(r.tydzien?.grupy?.bieg,['ile','metry','czas']),

@@ -12,7 +12,7 @@ import {propozycje} from './propozycje.mjs'
 import {pamiec} from './pamiec.mjs'
 import {odpowiedzSportowa,tresc as trescCzesci,uloz} from './sport.mjs'
 import {rozpoznajDzialanie} from './dzialania.mjs'
-import {odpowiedzLokalna,komentarzWorld,zasadaTreningu} from './lokalne.mjs'
+import {kiedyTrening,odpowiedzLokalna,komentarzWorld,poNiedzieli,zasadaTreningu} from './lokalne.mjs'
 import {O_OSOBIE,oBolu,odprawa,pogawedka,puenta} from './glos.mjs'
 
 export const LIMIT_PYTANIA=1000
@@ -109,7 +109,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         const czesci=uloz([{rodzaj:'fakt',tekst:'Przygotowałem propozycję: '+p.opis},...dzialanie.konsekwencje,{rodzaj:'rekomendacja',tekst:'Nic się nie zmieni, dopóki jej nie zatwierdzisz. Propozycja czeka poniżej przez dobę.'}])
         wynik={tresc:trescCzesci(czesci),zrodlo:'lokalna',czesci,propozycja:p}
       }
-      if(!wynik&&q.osobowosc==='asystent')wynik=zasadaTreningu(q.tekst)
+      if(!wynik&&q.osobowosc==='asystent')wynik=zasadaTreningu(q.tekst)??await kiedyTrening(q.tekst,daj)
       const sport=wynik?null:o.analiza||cel!==null?await odpowiedzSportowa(q.tekst,daj):null
       // Rozmowa o zawodniku nie spada do reguł zespołu: gdy serwer nie oddał niczego, Czesław mówi, że nie ma dostępu.
       if(wynik);
@@ -117,6 +117,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       else if(sport)wynik={tresc:sport.tresc,zrodlo:'lokalna',czesci:sport.czesci,...(sport.zdrowie?{zdrowie:true}:{}),...(sport.world?{world:sport.world}:{})}
       else{
         ktx=await kontekst(sesja,k,o)
+        if(poNiedzieli(q.tekst,ktx['plan-tygodnia']))ktx['plan-dalej']=await daj('plan-dalej')
         // „Cześć” i „dziękuję” nie potrzebują danych ani modelu. Trener, który pyta o jedną osobę, dowiaduje się, gdzie o niej porozmawiać.
         const rozmowa=pogawedka(q.tekst,q.osobowosc,k.konto+dzis+q.tekst)??(q.osobowosc==='trener'&&wymieniaOsobe(q.tekst,ktx)?O_OSOBIE:null)
         const lokalna=odpowiedzLokalna(q.osobowosc,q.tekst,ktx,rozmowa?null:miejsce)

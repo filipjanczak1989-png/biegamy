@@ -4,7 +4,7 @@
 // Puenta jest osobnym polem odpowiedzi, żeby nikt nie pomylił żartu z danymi. Nie pojawia się przy zdrowiu, zmęczeniu, bólu,
 // opuszczonych treningach ani wtedy, gdy Czesław czegoś nie wie. Wybór wariantu jest stały dla danego dnia i osoby, nie losowy.
 import {createHash} from 'node:crypto'
-import {plaski,km,dni} from './lokalne.mjs'
+import {plaski,km,dni,robi} from './lokalne.mjs'
 
 const ile=(n,a,b,c)=>n+' '+(n===1?a:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?b:c)
 const wymien=(l,max=4)=>l.slice(0,max).join(', ')+(l.length>max?' i jeszcze '+(l.length-max):'')
@@ -38,13 +38,13 @@ export function odprawa(osobowosc,ktx,{godzina,propozycji=0}){
       F('Nie masz jeszcze zawodników w zespole.')
     }else{
       const dzis=new Set(p.planDzis.map(a=>a.id)).size
-      F(dzis?'Dziś trenuje '+dzis+' z '+ile(p.osob,'zawodnika','zawodników','zawodników')+'.':'Dziś nikt z '+ile(p.osob,'zawodnika','zawodników','zawodników')+' nie ma treningu w planie.')
-      F(p.uwaga.length?'Uwagi wymaga '+ile(p.uwaga.length,'osoba','osoby','osób')+': '+wymien(p.uwaga.map(a=>a.nazwa+' ('+a.sygnaly.join(', ')+')'))+'.':'Nikt nie wymaga dziś szczególnej uwagi.')
+      F(dzis?'Dziś '+robi(dzis,'trenuje','trenują')+' '+dzis+' z '+ile(p.osob,'zawodnika','zawodników','zawodników')+'.':'Dziś nikt z '+ile(p.osob,'zawodnika','zawodników','zawodników')+' nie ma treningu w planie.')
+      F(p.uwaga.length?'Uwagi '+robi(p.uwaga.length,'wymaga','wymagają')+' '+ile(p.uwaga.length,'osoba','osoby','osób')+': '+wymien(p.uwaga.map(a=>a.nazwa+' ('+a.sygnaly.join(', ')+')'))+'.':'Nikt nie wymaga dziś szczególnej uwagi.')
       const otwarte=[...new Map(p.planWczoraj.filter(a=>a.stan==='brak danych').map(a=>[a.id,a.nazwa])).values()]
       if(otwarte.length)F('Wczorajszy trening bez rozliczenia: '+wymien(otwarte)+'.')
-      if(p.starty.length)F('Najbliższe starty: '+wymien(p.starty.map(a=>a.nazwa+', '+a.start+', '+a.dzien),3)+'.')
+      if(p.starty.length)F('Najbliższe starty: '+wymien(p.starty.map(a=>a.nazwa+' ('+a.start+', '+a.dzien+')'),3)+'.')
     }
-    if(z?.osoby.length)F('Na Twoją odpowiedź czeka '+ile(z.osoby.length,'osoba','osoby','osób')+': '+wymien(z.osoby.map(a=>a.nazwa))+'.')
+    if(z?.osoby.length)F('Na Twoją odpowiedź '+robi(z.osoby.length,'czeka','czekają')+' '+ile(z.osoby.length,'osoba','osoby','osób')+': '+wymien(z.osoby.map(a=>a.nazwa))+'.')
     if(propozycji)F('Do Twojej decyzji '+(propozycji===1?'czeka 1 propozycja':'czekają '+ile(propozycji,'propozycja','propozycje','propozycji'))+'.')
     if(p.uwaga.length)R('Zacznij od pierwszej osoby z listy. Szczegóły sygnałów są w Zespole.')
   }else if(osobowosc==='asystent'){

@@ -136,6 +136,7 @@ Czesław odpowiada na pytania o rzeczywistą sytuację zawodnika. Robi to z licz
 
 | Odczyt | Polecenie One | Co z niego bierze |
 |---|---|---|
+| `plan-dalej` | `tydzienPlanu` | plan następnego tygodnia. Tylko wtedy, gdy pytanie albo zmiana wychodzi poza niedzielę: „A jutro?” w niedzielę, „Co mam w poniedziałek?”, „Dodaj bieg 5 km w poniedziałek” |
 | `forma` | `analiza` | stan formy, CTL, ATL, TSB, 12 tygodni obciążenia, profil 4 tygodni, sygnały, prognozy, wagi rodzajów treningu |
 | `okres` | `raportOkresu` | okres i poprzedni: biegi, kilometry, obciążenie, najdłuższy bieg, realizacja planu, CTL |
 | `odcinki` | `pomiary` | powtórzenia: tempo, kadencja, moc, zgodność z zakresem; serie |
@@ -242,7 +243,7 @@ po propozycji daje odmowę zamiast nadpisania (propozycja niesie wersję planu z
 | Prośba w rozmowie | Kto | Propozycja | Polecenie One | Konsekwencje, które Czesław podaje |
 |---|---|---|---|---|
 | „Ustaw cel tygodnia na 40 km” | zawodnik | `cel-tygodnia` | `celTygodnia` | obecny cel, procent wobec średniej z ostatnich tygodni, ostrzeżenie przy aktywnym sygnale wzrostu |
-| „Dodaj spokojny bieg 8 km w piątek” | zawodnik | `dodaj-trening` | `wlasnyTrening` | co już jest w tym dniu, kilometry planu tygodnia przed i po, mocne jednostki dzień obok |
+| „Dodaj spokojny bieg 8 km w piątek” | zawodnik | `dodaj-trening` | `wlasnyTrening` | co już jest w tym dniu, kilometry planu tygodnia przed i po, mocne jednostki dzień obok. O dniu dalej niż następny tydzień mówi, że go nie widzi, a nie że jest wolny |
 | „Przesuń jutrzejszy trening na sobotę” | zawodnik | `przesun-trening` | `przesunTrening` | co jest w dniu docelowym, mocne jednostki obok, informacja, że trener zobaczy zmianę |
 | „Dodaj start Dycha Zimowa 2027-01-03 10 km” | zawodnik | `dodaj-start` | `zapiszStart` | dni do startu, inne starty w odstępie dwóch tygodni |
 | „Zleć spokojny bieg 8 km w piątek” | trener, o zawodniku | `zlec-trening` | `zlecBieg` | plan zawodnika w tym dniu i w tygodniu, jego średnia, sygnały One |

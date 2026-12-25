@@ -33,6 +33,18 @@ const F=tekst=>({rodzaj:'fakt',tekst}),U=tekst=>({rodzaj:'uwaga',tekst}),H=tekst
 const brak=(czego,wzor)=>({brak:[U('Żeby przygotować propozycję, potrzebuję jeszcze: '+czego+'. Napisz na przykład: „'+wzor+'”.')]})
 const plan=p=>p.jednostki.filter(j=>j.stan!=='odpoczynek')
 const wDniu=(p,data)=>plan(p).filter(j=>j.data===data)
+// Plan do podanych dni. Gdy zmiana sięga niedzieli albo dalej, dochodzi następny tydzień. od i do mówią, co Czesław naprawdę widzi.
+async function planDo(d,...dni){
+  const p=await d('plan-tygodnia'),q=p?.do&&dni.some(x=>x>=p.do)?await d('plan-dalej'):null
+  return q?{...p,do:q.do,jednostki:[...p.jednostki,...q.jednostki]}:p
+}
+const widzi=(p,data)=>data>=p.od&&data<=p.do
+const nieWidzi=data=>U('Dzień '+data+' jest poza tygodniem, który widzę, więc nie wiem, co tam jest w planie.')
+// Tydzień, w którym leży dzień, i to, o ile urośnie po dodaniu biegu.
+function przyrost(p,data,metry,dzis){
+  const pon=x=>przesun(x,-((new Date(x+'T12:00:00Z').getUTCDay()+6)%7)),razem=plan(p).filter(j=>pon(j.data)===pon(data)).reduce((a,j)=>a+(j.metry??0),0)
+  return F('Plan '+(pon(data)===pon(dzis)?'tego':'następnego')+' tygodnia urośnie z '+km(razem)+' do '+km(razem+metry)+'.')
+}
 const lista=l=>l.map(j=>j.typ+(j.metry?' '+km(j.metry):'')).join(', ')
 const mocny=typ=>/Interwał|Rytmy|ciągły|Progresja|Podbiegi|Fartlek|Długi/.test(typ)
 // Co zmiana oznacza dla tygodnia: sam rachunek z planu, który Czesław widzi. Bez oceny zdrowia.
@@ -57,11 +69,10 @@ const DZIALANIA=[
     return {narzedzie:'cel-tygodnia',dane:{metry,wersja:c.wersja??0},konsekwencje:k}
   }},
   {wzor:/\bprzesun|\bprzeloz|\bprzenies/,role:['zawodnik'],cel:false,async przygotuj(t,d,{dzis}){
-    const p=await d('plan-tygodnia')
-    if(!p)return null
     // „Przesuń jutrzejszy trening na sobotę”: pierwsza data to trening, druga to nowy dzień. Bez słowa „na” nie wiadomo, dokąd.
     const [skad,dokad]=t.split(/\bna\b/)
-    const z=dataZTekstu(skad,dzis)??dzis,na=dokad?dataZTekstu(dokad,dzis):null
+    const z=dataZTekstu(skad,dzis)??dzis,na=dokad?dataZTekstu(dokad,dzis):null,p=await planDo(d,z,na??z)
+    if(!p)return null
     if(!na)return brak('na jaki dzień','Przesuń jutrzejszy trening na sobotę')
     const kandydaci=wDniu(p,z).filter(j=>j.id!=null&&j.stan==='zaplanowany')
     if(!kandydaci.length)return {brak:[F('W planie na '+z+' nie widzę treningu, który można przesunąć.')]}
@@ -69,7 +80,7 @@ const DZIALANIA=[
     if(na===z)return {brak:[F('Ten trening już jest w tym dniu.')]}
     if(na<dzis)return {brak:[U('Nie przesuwam treningów w przeszłość.')]}
     const j=kandydaci[0],cel=wDniu(p,na)
-    const k=[cel.length?F('W dniu '+na+' masz już w planie: '+lista(cel)+'.'):na>=p.od&&na<=p.do?F('Dzień '+na+' jest w planie wolny.'):U('Dzień '+na+' jest poza tygodniem, który widzę, więc nie wiem, co tam jest w planie.'),
+    const k=[cel.length?F('W dniu '+na+' masz już w planie: '+lista(cel)+'.'):widzi(p,na)?F('Dzień '+na+' jest w planie wolny.'):nieWidzi(na),
       ...sasiedzi(p,na,j.id)]
     if(j.autor==='trener')k.push(U('To jednostka od trenera. Zobaczy zmianę w planie.'))
     return {narzedzie:'przesun-trening',dane:{id:j.id,wersja:j.wersja??0,data:na,nazwa:j.typ,z},konsekwencje:k}
@@ -86,32 +97,32 @@ const DZIALANIA=[
     return {narzedzie:'dodaj-start',dane:{nazwa:nazwa.slice(0,80),dzien,metry},konsekwencje:k}
   }},
   {wzor:/\b(dodaj|zaplanuj|wpisz|dopisz)\w*\b.{0,30}?\b(trening|bieg|rozbiegani|wybiegani|interwal|rytm|fartlek|podbieg|progresj)/,role:['zawodnik'],cel:false,async przygotuj(t,d,{dzis}){
-    const p=await d('plan-tygodnia')
+    const data=dataZTekstu(t,dzis),p=await planDo(d,data??'')
     if(!p)return null
-    const data=dataZTekstu(t,dzis),metry=metryZTekstu(t),typ=typZTekstu(t,p.typy)
+    const metry=metryZTekstu(t),typ=typZTekstu(t,p.typy)
     if(!data||!metry)return brak([!data?'dzień':null,!metry?'dystans':null].filter(Boolean).join(', '),'Dodaj spokojny bieg 8 km w piątek')
     if(!typ)return {brak:[U('Takiego rodzaju biegu nie ma na liście planu.')]}
     if(data<dzis)return {brak:[U('Nie planuję treningów w przeszłości. Wykonany bieg zapisz w dzienniku.')]}
-    const juz=wDniu(p,data),razem=plan(p).reduce((a,j)=>a+(j.metry??0),0)
-    const k=[juz.length?F('W dniu '+data+' masz już w planie: '+lista(juz)+'.'):F('Dzień '+data+' jest w planie wolny.')]
-    if(data>=p.od&&data<=p.do)k.push(F('Plan tego tygodnia urośnie z '+km(razem)+' do '+km(razem+metry)+'.'))
+    const juz=wDniu(p,data)
+    const k=[juz.length?F('W dniu '+data+' masz już w planie: '+lista(juz)+'.'):widzi(p,data)?F('Dzień '+data+' jest w planie wolny.'):nieWidzi(data)]
+    if(widzi(p,data))k.push(przyrost(p,data,metry,dzis))
     if(mocny(typ))k.push(...sasiedzi(p,data))
     if(p.jednostki.some(j=>j.autor==='trener'))k.push(U('Masz plan od trenera. Własny trening zobaczy obok swoich jednostek.'))
     return {narzedzie:'dodaj-trening',dane:{data,typ,metry,wersja:p.wersje?.wlasny??0},konsekwencje:k}
   }},
   // Trener, w rozmowie o jednym zawodniku.
   {wzor:/\b(zlec|dodaj|zaplanuj|wpisz|dopisz)\w*\b.{0,30}?\b(trening|bieg|rozbiegani|wybiegani|interwal|rytm|fartlek|podbieg|progresj)/,role:['trener'],cel:true,async przygotuj(t,d,{dzis,cel}){
-    const p=await d('plan-tygodnia')
+    const data=dataZTekstu(t,dzis),p=await planDo(d,data??'')
     if(!p)return null
-    const data=dataZTekstu(t,dzis),metry=metryZTekstu(t),typ=typZTekstu(t,p.typy)
+    const metry=metryZTekstu(t),typ=typZTekstu(t,p.typy)
     if(!data||!metry)return brak([!data?'dzień':null,!metry?'dystans':null].filter(Boolean).join(', '),'Zleć spokojny bieg 8 km w piątek')
     if(!typ)return {brak:[U('Takiego rodzaju biegu nie ma na liście planu.')]}
     if(data<dzis)return {brak:[U('Nie zlecam treningów w przeszłość.')]}
-    const juz=wDniu(p,data),razem=plan(p).reduce((a,j)=>a+(j.metry??0),0),f=await d('forma')
-    const k=[juz.length?F('W dniu '+data+' zawodnik ma już w planie: '+lista(juz)+'.'):F('Dzień '+data+' jest w planie zawodnika wolny.')]
-    if(data>=p.od&&data<=p.do)k.push(F('Plan tego tygodnia urośnie z '+km(razem)+' do '+km(razem+metry)+'.'))
+    const juz=wDniu(p,data),f=await d('forma')
+    const k=[juz.length?F('W dniu '+data+' zawodnik ma już w planie: '+lista(juz)+'.'):widzi(p,data)?F('Dzień '+data+' jest w planie zawodnika wolny.'):nieWidzi(data)]
+    if(widzi(p,data))k.push(przyrost(p,data,metry,dzis))
     const sr=f?.profil?.metryTygodnia
-    if(sr>0&&data>=p.od&&data<=p.do)k.push(F('Średnia zawodnika z ostatnich pełnych tygodni to '+km(sr)+'.'))
+    if(sr>0&&widzi(p,data))k.push(F('Średnia zawodnika z ostatnich pełnych tygodni to '+km(sr)+'.'))
     if(mocny(typ))k.push(...sasiedzi(p,data))
     for(const s of f?.sygnaly??[])if(['szybki wzrost kilometrów','zmęczenie wyraźnie nad formą'].includes(s.rodzaj))k.push(H('One zgłasza u zawodnika: '+s.rodzaj+'. Dodatkowa jednostka zwiększy obciążenie.'))
     return {narzedzie:'zlec-trening',dane:{cel,data,typ,metry,wersja:p.wersje?.trener??0},konsekwencje:k}

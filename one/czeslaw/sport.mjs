@@ -49,10 +49,17 @@ function wynik(trener=false){
     koniec:()=>czesci.length?{czesci:Object.keys(ETYKIETY).flatMap(r=>czesci.filter(c=>c.rodzaj===r)),zdrowie}:null}
 }
 const biegi=t=>(t?.treningi??[]).filter(x=>x.grupa==='bieg'&&x.metry>0&&x.czas>0).sort((a,b)=>a.dzien<b.dzien?1:-1)
+const dystansPytania=tekst=>/polmaraton/.test(tekst)?21097.5:/maraton/.test(tekst)?42195:/\b10 ?km|\bdych/.test(tekst)?10000:/\b5 ?km|\bpiatke/.test(tekst)?5000:null
+// Wynik, o który pyta człowiek: „w 36 minut”, „poniżej 1:45”. Zapis z dwukropkiem znaczy minuty albo godziny, zależnie od dystansu.
+const celCzasu=(tekst,p)=>{
+  const [,a,b,c]=tekst.match(/\b(\d{1,2}):(\d{2})(?::(\d{2}))?\b/)??[],[,m]=tekst.match(/\b(\d{2,3}) ?min/)??tekst.match(/\b(?:w|ponizej|na|zlam\w*) (\d{2,3})\b(?! ?km)/)??[]
+  const mozliwe=a===undefined?m===undefined?[]:[+m*60]:c===undefined?[+a*60+ +b,+a*3600+ +b*60]:[+a*3600+ +b*60+ +c]
+  return mozliwe.filter(x=>x>p.od*.5&&x<p.do*2).sort((x,y)=>Math.abs(x-p.od)-Math.abs(y-p.od))[0]??null
+}
 const najblizszy=(s,tekst)=>{
   if(!s)return null
   const przed=s.starty.filter(x=>x.dzien>=s.dzis).sort((a,b)=>a.dzien<b.dzien?-1:1)
-  const cel=/polmaraton/.test(tekst)?21097.5:/maraton/.test(tekst)?42195:/10 ?km|dych/.test(tekst)?10000:/5 ?km|piatk/.test(tekst)?5000:null
+  const cel=dystansPytania(tekst)
   return (cel&&przed.find(x=>Math.abs(x.metry-cel)<=cel*.03))||przed[0]||null
 }
 
@@ -146,13 +153,30 @@ async function postepy(d){
   return w.koniec()
 }
 
+// Ile kilometrów w miesiącu albo w poprzednim tygodniu. Jedno zdanie; porównanie okresów jest w „postępach”.
+async function sumaOkresu(d,tekst){
+  const w=wynik(d.trener)
+  if(/tydzien|tygodni/.test(tekst)){
+    const z=(await d('forma'))?.tygodnie.filter(t=>!t.trwa).at(-1)
+    if(!z)return null
+    w.F('W tygodniu od '+z.od+' do '+z.do+' '+w.t('masz','zawodnik ma')+' w dzienniku '+km(z.metry??0)+'.')
+    return w.koniec()
+  }
+  const o=(await d('okres','miesiac'))?.okres
+  if(!o)return null
+  w.F('Od '+o.od+' do '+o.do+': '+ile(o.bieg.ile??0,'bieg','biegi','biegów')+', '+km(o.bieg.metry??0)+'.')
+  return w.koniec()
+}
+
 // Forma przed startem. Stan formy, ostatnie tygodnie, najdłuższy bieg na tle dystansu startu i prognoza One, jeśli ją ma.
 async function formaPrzedStartem(d,tekst){
   const f=await d('forma')
   if(!f)return null
-  const w=wynik(d.trener),s=await d('starty'),start=najblizszy(s,tekst)
+  // Pytanie o konkretny dystans dotyczy tego dystansu, nawet gdy najbliższy zapisany start jest inny.
+  const w=wynik(d.trener),s=await d('starty'),pytany=dystansPytania(tekst),blisko=najblizszy(s,tekst),start=pytany&&blisko&&Math.abs(blisko.metry-pytany)>pytany*.03?null:blisko
   if(start)w.F('Start: '+start.nazwa+', '+start.dzien+', '+km(start.metry)+', za '+ile(dni(s.dzis,start.dzien),'dzień','dni','dni')+'.')
-  else if(s)w.U(w.t('Nie masz zapisanego startu przed sobą, więc mówię o formie ogólnie.','Zawodnik nie ma zapisanego startu, więc mówię o formie ogólnie.'))
+  else if(s)w.U(pytany?w.t('Nie masz zapisanego startu na tym dystansie, więc mówię o formie i prognozie.','Zawodnik nie ma zapisanego startu na tym dystansie, więc mówię o formie i prognozie.')
+    :w.t('Nie masz zapisanego startu przed sobą, więc mówię o formie ogólnie.','Zawodnik nie ma zapisanego startu, więc mówię o formie ogólnie.'))
   if(f.forma.stan==='policzona'&&f.forma.dzis){
     const x=f.forma.dzis,p=f.forma.dawniej[0]
     w.F('Forma dziś: CTL '+lp(x.ctl)+', ATL '+lp(x.atl)+', TSB '+lp(x.tsb)+'.'+(p?' Tydzień temu: CTL '+lp(p.ctl)+', TSB '+lp(p.tsb)+'.':''))
@@ -163,10 +187,15 @@ async function formaPrzedStartem(d,tekst){
     w.F('Ostatnie '+ile(Math.round(f.profil.tygodni),'pełny tydzień','pełne tygodnie','pełnych tygodni')+': średnio '+km(f.profil.metryTygodnia)+' w tygodniu, biegów w tygodniu: '+String(f.profil.biegiTygodnia).replace('.',',')+'.')
     if(f.profil.najdluzszy)w.F('Najdłuższy bieg w tym czasie: '+km(f.profil.najdluzszy.metry)+' ('+f.profil.najdluzszy.dzien+')'+(start?', czyli '+Math.round(f.profil.najdluzszy.metry/start.metry*100)+'% dystansu startu.':'.'))
   }else w.U('Nie mam jeszcze pełnego tygodnia w dzienniku, więc nie podam średniej objętości.')
-  if(start){
-    const nazwa=Object.keys(DYSTANSE).find(n=>Math.abs(DYSTANSE[n]-start.metry)<=DYSTANSE[n]*.03),p=nazwa&&f.prognozy.find(x=>x.dystans===nazwa)
+  const dystans=pytany??start?.metry
+  if(dystans){
+    const nazwa=Object.keys(DYSTANSE).find(n=>Math.abs(DYSTANSE[n]-dystans)<=DYSTANSE[n]*.03),p=nazwa&&f.prognozy.find(x=>x.dystans===nazwa)
+    const naj=nazwa&&(await d('rekordy'))?.rekordy.find(x=>x.dystans===nazwa),miara=p??(naj&&{od:naj.czas,do:naj.czas}),cel=miara&&celCzasu(tekst,miara)
+    if(naj)w.F(w.t('Twój najlepszy wynik','Najlepszy wynik zawodnika')+' na '+nazwa+': '+czas(naj.czas)+(naj.dzien?' ('+naj.dzien+')':'')+'.')
     if(p)w.F('Prognoza One na '+nazwa+': '+czas(p.od)+' do '+czas(p.do)+', na podstawie wyniku '+p.zrodlo.dystans+' '+czas(p.zrodlo.czas)+' z '+p.zrodlo.dzien+'.')
     else w.U('One nie ma prognozy na ten dystans: brakuje świeżego wyniku na zbliżonym dystansie.')
+    if(cel)w.H(cel<miara.od?czas(cel)+' to o '+czas(Math.round(miara.od-cel))+' szybciej niż '+(p?'najlepszy koniec prognozy':'ten wynik')+'. Dzisiejsze liczby tego nie potwierdzają.'
+      :cel>miara.do?czas(cel)+' jest wolniej niż '+(p?'cała prognoza':'ten wynik')+', więc liczby mówią o zapasie.':czas(cel)+(p?' mieści się w prognozie.':' to dokładnie ten wynik.'))
   }
   for(const z of f.sygnaly)if(opisSygnalu(z))w.H('One zgłasza: '+z.rodzaj+' ('+opisSygnalu(z)+').')
   // Rada o ostatnich jednostkach ma sens dopiero blisko startu (ten sam próg co temat do rozmowy z trenerem).
@@ -186,6 +215,8 @@ async function interwaly(d){
     if(x?.serie.length){j=k;o=x;break}
   }
   if(!o){
+    const x=biegi(await d('ostatnie-treningi')).find(b=>['Interwały','Rytmy','Podbiegi'].includes(b.rodzaj))
+    if(x)w.F('Ostatni taki trening w dzienniku: '+x.dzien+', '+x.rodzaj+', '+km(x.metry)+', tempo całości '+tempo(x.czas*1000/x.metry)+'.')
     w.F('W tym tygodniu nie widzę jednostki z planu, która ma zapisaną serię powtórzeń.')
     w.R('Wczytaj plik z zegarka do jednostki z planu. Wtedy rozbiorę serię na powtórzenia.')
     return w.koniec()
@@ -430,6 +461,7 @@ const REGULY=[
   [/\bworld\b|jezior|swietlik|wirtualn/,treningWWorld],
   [/dlaczego|czemu|gorzej|slabo|slabiej|nie poszl|ciezko mi/,dlaczego],
   [/omowi|porozmawia|z trenerem|trenerowi|zapytac trenera/,zTrenerem],
+  [/\b(dam rade|pobiegne|zlam\w*|zejde|zejsc|przebiegne)\b.*(dych|maraton|\bpiatke|\b\d+ ?km\b|\bstart|\bzawod(?!ni))|(dych|maraton|\bpiatke)\w*.*(ponizej|\bmin|\bw \d)/,formaPrzedStartem],
   [/za ciezk|zbyt ciezk|za trudn|dam rade|odpusc|zmeczon|nie mam sil/,ciezar],
   [/forma|gotow|przygotowan|szans|prognoz|jaki czas|przed (pol)?maraton|przed start|przed zawod/,formaPrzedStartem],
   [/postep|poprzedni\w* miesiac|w porownaniu|miesiac temu/,postepy],
@@ -438,6 +470,7 @@ const REGULY=[
   [/\bsen\b|\bsnu\b|spie|spalem|spalam|hrv|regenerac|wypoczet|tetno spoczynk/,regeneracja],
   [/jedzen|jadl|zjadl|zywien|kalori|kcal|posil|diet/,zywienie],
   [/realizac|wykonani|ile z planu|plan\w* (w tym )?(tygodni|miesiac)/,realizacja],
+  [/(\bile\b|kilomet|przebieg).*(miesiac|(zeszl|ubiegl|poprzedni|minion)\w* (tydzien|tygodni))/,sumaOkresu],
   [/regularn|systematy|jak czesto|ile razy/,regularnosc],
   [/\brok\w*|histori|sezon|od kiedy/,rok],
   [/tempo|kadenc|\bmoc\b/,tempoSpokojne]

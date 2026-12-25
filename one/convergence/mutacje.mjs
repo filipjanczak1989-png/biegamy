@@ -609,10 +609,17 @@ const lista=[
   ["../czeslaw/silnik.mjs","zrodlo:'brak',czesci:uloz(bol),zdrowie:true}","zrodlo:'brak',czesci:uloz(bol)}",TD],
   ["../czeslaw/silnik.mjs","o.dzialania&&!bol?await rozpoznajDzialanie","o.dzialania?await rozpoznajDzialanie",TD],
   ["../czeslaw-most.mjs",":{...dlaPowierzchni(w,powierzchnia),",":{...dlaPowierzchni(w,powierzchnia),...(notatka?{notatka}:{}),",TD],
+  // Czesław nie mówi o dniu, którego nie sprawdził, że jest wolny, i odróżnia to, co było, od tego, co będzie.
+  ["../czeslaw/silnik.mjs","        if(poNiedzieli(q.tekst,ktx['plan-tygodnia']))ktx['plan-dalej']=await daj('plan-dalej')\n","",TD],
+  ["../czeslaw/dzialania.mjs","dni.some(x=>x>=p.do)?await d('plan-dalej'):null","dni.some(x=>x>=p.do)?null:null",TD],
+  ["../czeslaw/dzialania.mjs","' masz już w planie: '+lista(juz)+'.'):widzi(p,data)?F(","' masz już w planie: '+lista(juz)+'.'):true?F(",TD],
+  ["../czeslaw/osobowosci.mjs","zawodnik:['plan-tygodnia','plan-dalej',","zawodnik:['plan-tygodnia',",TD],
+  ["../czeslaw/lokalne.mjs","za&&MINIONY.test(t)?przesun(d,-7):","",TD],
   // Żywe laboratorium: konta próbne tylko na zmyślonych danych, a cudze i przerwane studio zostaje nietknięte.
   ["tozsamosc.mjs","  wymagaj(!osobyProbne||uwierzytelnienie?.laboratorium===true,503,'Konta próbne działają tylko w laboratorium')\n","",ZL],
   ["../zywe/zbuduj.mjs","if(stan&&stan.wersja!==WERSJA)","if(false)",ZL],
-  ["../zywe/zbuduj.mjs","  for(const p of przerwane)renameSync(p,join(obok,basename(p)))\n","",ZL]
+  ["../zywe/zbuduj.mjs","  for(const p of przerwane)renameSync(p,join(obok,basename(p)))\n","",ZL],
+  ["../zywe/zycie.mjs","      if(id===TRENER&&!zeScenami)o('21:30',()=>domknij(d,ostatni))\n","",ZL]
 ]
 // Poza listą, bo usunięcie nie zmienia wyniku:
 // - kontrola roli w otworz i przelacz oraz usunięcie starego uchwytu (powielają odmowę platformy One),
@@ -628,8 +635,9 @@ const lista=[
 // - rola przy planowaniu tygodnia i w kalendarzu trenera (powielają odmowę platformy i zakresu planu),
 // - drugi zamek przy rozstrzyganiu kolizji FIT i przy zapisie GPX (bramka One pyta o tę samą decyzję operatora i sama daje tę odmowę).
 const testy=[R,F,K,L,B,O,C,T,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs',S,W,Q,U,Z,Y,D,P,I,J,E,H,$,M,'ra3-tydzien.test.mjs','rc3-dziennik.test.mjs','rc3-tydzien.test.mjs','plan-importu.test.mjs','convergence-rc2.test.mjs',G,V,X,N,PZ,MD,TD,ZL]
-// Opcjonalne numery, np. 101-120 albo 180,184,252.
-const zakresy=/^\d+(-\d+)?(,\d+(-\d+)?)*$/.test(process.argv[2]??'')?process.argv[2].split(',').map(z=>z.split('-').map(Number)):[[1,Infinity]]
+// Opcjonalne numery, np. 101-120 albo 180,184,252. Inny argument to pomyłka, a nie prośba o cztery godziny zmian w plikach.
+if(process.argv[2]!==undefined&&!/^\d+(-\d+)?(,\d+(-\d+)?)*$/.test(process.argv[2]))throw Error('Podaj numery, na przykład 101-120 albo 180,184,252')
+const zakresy=process.argv[2]?.split(',').map(z=>z.split('-').map(Number))??[[1,Infinity]]
 const wybrane=lista.map((m,i)=>[i+1,m]).filter(([nr])=>zakresy.some(([od,po=od])=>nr>=od&&nr<=po))
 const adresTestu=n=>fileURLToPath(new URL('../'+n,import.meta.url))
 // Zestaw musi przejść bez zmian. Inaczej każda mutacja wyglądałaby na wykrytą.

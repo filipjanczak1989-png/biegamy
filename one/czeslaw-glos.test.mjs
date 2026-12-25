@@ -44,9 +44,9 @@ test('odprawa trenera: kto dziś trenuje, kto wymaga uwagi i dlaczego, co czeka 
     planWczoraj:[{id:'ola',nazwa:'Ola',typ:'Długi',stan:'brak danych'},{id:'jan',nazwa:'Jan',typ:'Tempo',stan:'wykonany'}],starty:[{id:'ania',nazwa:'Ania',start:'Dycha Zimowa',dzien:'2027-01-03'}],
     uwaga:[{id:'ela',nazwa:'Ela',sygnaly:['szybki wzrost kilometrów','mało zróżnicowany tydzień']},{id:'jan',nazwa:'Jan',sygnaly:['nagła przerwa']}]}
   const o=odprawa('trener',{'poranny-przeglad':p,'zalegle-odpowiedzi':{nowe:2,osoby:[{id:'ela',nazwa:'Ela',nowe:2}]}},{godzina:7,propozycji:2})
-  assert.deepEqual(o.czesci.map(c=>c.tekst),['Dziś trenuje 2 z 12 zawodników.','Uwagi wymaga 2 osoby: Ela (szybki wzrost kilometrów, mało zróżnicowany tydzień), Jan (nagła przerwa).','Wczorajszy trening bez rozliczenia: Ola.',
-    'Najbliższe starty: Ania, Dycha Zimowa, 2027-01-03.','Na Twoją odpowiedź czeka 1 osoba: Ela.','Do Twojej decyzji czekają 2 propozycje.','Zacznij od pierwszej osoby z listy. Szczegóły sygnałów są w Zespole.'])
-  assert.equal(o.tresc.startsWith('Dzień dobry! Dziś trenuje 2 z 12 zawodników.'),true)
+  assert.deepEqual(o.czesci.map(c=>c.tekst),['Dziś trenują 2 z 12 zawodników.','Uwagi wymagają 2 osoby: Ela (szybki wzrost kilometrów, mało zróżnicowany tydzień), Jan (nagła przerwa).','Wczorajszy trening bez rozliczenia: Ola.',
+    'Najbliższe starty: Ania (Dycha Zimowa, 2027-01-03).','Na Twoją odpowiedź czeka 1 osoba: Ela.','Do Twojej decyzji czekają 2 propozycje.','Zacznij od pierwszej osoby z listy. Szczegóły sygnałów są w Zespole.'])
+  assert.equal(o.tresc.startsWith('Dzień dobry! Dziś trenują 2 z 12 zawodników.'),true)
   assert.equal(o.powitanie,'Dzień dobry!')
   // Spokojny dzień, pusty zespół, brak odczytu.
   const cicho=odprawa('trener',{'poranny-przeglad':{...p,planDzis:[],planWczoraj:[],starty:[],uwaga:[]},'zalegle-odpowiedzi':{nowe:0,osoby:[]}},{godzina:19,propozycji:1})
@@ -76,7 +76,7 @@ test('prawdziwy serwer: odprawa trenera zgadza się z porannym przeglądem One, 
   const zdania=start.odprawa.czesci.map(c=>c.tekst)
   assert.equal(zdania[0],'Dziś trenuje '+new Set(brief.planDzis.map(a=>a.id)).size+' z '+brief.osob+' zawodników.')
   assert.ok(zdania.includes('Do Twojej decyzji czeka 1 propozycja.'))
-  assert.equal(zdania.some(z=>z.startsWith('Najbliższe starty: Konto ania, Dycha Zimowa, 2027-01-03')),brief.starty.some(a=>a.id==='ania'))
+  assert.equal(zdania.some(z=>z.startsWith('Najbliższe starty: Konto ania (Dycha Zimowa, 2027-01-03)')),brief.starty.some(a=>a.id==='ania'))
   assert.deepEqual([start.historia,(await s.ok('czeslawHistoria',{},piotr)).wpisy],[[],[]],'odprawa nie jest rozmową')
   const db=new DatabaseSync(s.pliki.klub,{readOnly:true})
   t.after(()=>db.close())
