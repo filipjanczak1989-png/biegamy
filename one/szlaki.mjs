@@ -39,12 +39,17 @@ export function szlakiOne(db,poziom=()=>1){
     }else if(q.op==='etap'){
       const z=q.z
       sprawdz(z===null||poprawny(z))
-      if(z){
+      for(const [x,pola] of [[z?.punkt,['m','t']],[z?.kursor,['nr','m','t','metry','czas','wersja']]]){
+        if(x!==undefined)sprawdz(x&&Object.keys(x).length===pola.length&&pola.every(k=>Number.isFinite(x[k])&&x[k]>=0&&x[k]<=2**32))
+      }
+      if(z?.punkt)sprawdz(z.punkt.m<800&&z.punkt.t<=1e6&&z.punkt.m<=18*z.punkt.t+.001)
+      if(z?.kursor)sprawdz(Number.isInteger(z.kursor.nr)&&z.kursor.nr<=3000)
+      if(z&&!z.punkt){
         stan.odwiedzone=[...new Set([...(stan.odwiedzone??[]),...z.droga])]
         stan.historia=[z.droga.at(-1),...(stan.historia??[])].slice(0,50)
         if(z.droga.length===z.n&&z.n>1)stan.trofea=[...new Set([...(stan.trofea??[]),z.n])]
       }
-      stan.etap=z&&z.droga.length<z.n?{n:z.n,droga:z.droga,tryb:z.tryb,naped:z.naped,format:z.format,bez:z.bez,t:z.t,cel:trasa(z.cel)?z.cel:undefined}:null
+      stan.etap=z&&(z.punkt||z.droga.length<z.n)?{...(z.punkt?{punkt:z.punkt}:{}),...(z.kursor?{kursor:z.kursor}:{}),n:z.n,droga:z.droga,tryb:z.tryb,naped:z.naped,format:z.format,bez:z.bez,t:z.t,...(trasa(z.cel)?{cel:z.cel}:{})}:null
       zapisz()
     }else sprawdz(q.op==='stan')
     stan.duchy=db.prepare('SELECT szlak,czas,slad FROM u3_czas WHERE org=? AND konto=?').all(...ja)

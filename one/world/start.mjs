@@ -178,7 +178,7 @@ function wyswietl(){
   if(postep.max!==dl)postep.max=dl
   if(postep.value!==metry+przed)postep.value=metry+przed
 }
-import {trasa,prowadz,mapa,wysokosc,kierunki,dystanse,poprawny} from './atlas.mjs'
+import {program,trasa,prowadz,mapa,wysokosc,kierunki,dystanse,poprawny} from './atlas.mjs'
 let wyprawa,zapisana,cykl=-1,arenaOd=null,ostatnieM=-1,pakiet=null,ostatnieT=-1,odczytMS
 window.addEventListener('message',e=>{
   if(parent===window||e.source!==parent||e.origin!==location.origin)return
@@ -330,7 +330,7 @@ window.addEventListener('message',e=>{
   }
   napis('kronika','Odkryte sektory '+odwiedzone.length+'/6 · '+odwiedzone.map(i=>szlaki[i].id).join(', '))
   const z=e.data.stan.etap
-  zapisana=poprawny(z)&&z.droga.length<z.n?z:null
+  zapisana=poprawny(z)&&(z.punkt||z.droga.length<z.n)?z:null
   $('wznow').hidden=!zapisana
 })
 
@@ -351,8 +351,12 @@ function start(z=null){
   $('rozwidlenie').hidden=true
   kierunek=null
   cykl=-1
-  if(!z||wyprawa.format!=='plan')pilot=wyprawa.format==='interwaly'?prowadz([{rodzaj:'Mocniej',metry:150,powtorzenia:4,przerwa:50},{rodzaj:'Schłodzenie',metry:50}]):wyprawa.format==='plan'?prowadz(odcinki):null
-  else if(!pilot)napis('info','Wznowiono od bramy bez odcinków planu.')
+  if(wyprawa.format==='moc'&&wyprawa.tryb!=='rower'){napis('info','Wybierz rower do treningu mocy.');return}
+  const lista=program(wyprawa.format,odcinki)
+  try{
+    if(lista&&!lista.length)throw Error()
+    pilot=lista?prowadz(lista,wyprawa.kursor):null
+  }catch{napis('info','Plan zmieniony lub niedostępny. Wybierz nową sesję.');return}
   blok=null
   klucz=wariant()
   document.querySelector('progress').setAttribute('aria-label','Trasa '+wyprawa.n*800+' m')
@@ -363,6 +367,7 @@ function start(z=null){
   g=gra($('tryb').value,$('bez').checked)
   pogoda()
   g.akcja('start')
+  if(z?.punkt){g.s.m=z.punkt.m;g.s.t=z.punkt.t}
   resetPomiaru()
   logikaMs=renderMs=0
   opisPauzy('')
@@ -409,11 +414,12 @@ function koniec(){
   $('fps').textContent=''
   $('info').textContent='Twój wynik w grze · '+$('metry').textContent+' · '+$('czas').textContent+' · '+g.s.wynik+' pkt · obręcze '+g.s.monety+' · bramki '+g.s.bramy
   $('info').textContent+=' · '+ocena($('format').value,g.s,poprzedni)
+  if(pilot)$('info').textContent+=' · '+pilot.raport()
   const zapis=przebieg.meta()
   if(zapis){
-    wyniki.set(klucz,zapis)
-    if(wyprawa.naped!=='studio')wyslij('duch',{klucz,slad:zapis})
-    const z={...wyprawa,t:wyprawa.t+g.s.t}
+    if(!wyprawa.punkt)wyniki.set(klucz,zapis)
+    if(!wyprawa.punkt&&wyprawa.naped!=='studio')wyslij('duch',{klucz,slad:zapis})
+    const z={...wyprawa,punkt:undefined,kursor:pilot?.stan(),t:wyprawa.t+g.s.t}
     if(z.droga.length<z.n){
       if(wyprawa.naped!=='studio')zachowaj(z)
       if(kierunek!==null&&!document.hidden&&!brakObrazu){
@@ -421,7 +427,7 @@ function koniec(){
         return
       }
       brama(z)
-    }else if(z.n>1){
+    }else if(z.n>1||wyprawa.punkt){
       if(wyprawa.naped!=='studio')wyslij('etap',{z})
       $('info').textContent+=' · Meta '+z.n*800+' m / '+z.t.toFixed(1)+' s'
     }
@@ -439,7 +445,11 @@ function pauza(powod,typ='reczna',ms=0){
   klatki=od=0
   const stop=g.s.stan==='gra'||powod
   g.akcja(stop?'pauza':'start')
-  if(stop)petla.stop()
+  if(stop){
+    petla.stop()
+    if(arenaOd===null&&wyprawa.naped!=='studio'&&g.s.m<800&&g.s.t>0)
+      zachowaj({...wyprawa,punkt:{m:g.s.m,t:g.s.t},kursor:pilot?.stan()})
+  }
   else{
     slad.wznow()
     pomiar.ostatnia=null
@@ -529,13 +539,13 @@ function klatka(t){
       g.duch=przebieg.krok(g.s)
       const delta=g.duch===null?'':('Duch · '+(g.s.m>=g.duch?'+':'')+Math.round(g.s.m-g.duch)+' m')
       const etap=wyprawa.droga.length-1
-      const instrukcja=pilot?.(g.s.m+(wyprawa.format==='plan'?800*etap:0),g.s.t+wyprawa.t)
+      const instrukcja=pilot?.(g.s.m+800*etap,g.s.t+wyprawa.t,g.s.v,dane?.wat,nap==='studio'?pakiet?.strefa:null)
       if(instrukcja&&blok!==instrukcja.nr){
         blok=instrukcja.nr
         mow(instrukcja.nazwa+' '+instrukcja.pozostalo+(instrukcja.dalej?'. Następnie '+instrukcja.dalej:''),'liczy')
       }
       g.partner=+$('partner').value?g.s.t*+$('partner').value:null
-      napis('roznica',[instrukcja&&instrukcja.nazwa+' '+instrukcja.pozostalo,g.partner!==null?'Partner (sym.) '+Math.round(g.s.m-g.partner)+' m':'',$('format').value==='wyzwanie'?g.s.monety+' / 12 obręczy':'',delta].filter(Boolean).join(' · '))
+      napis('roznica',[instrukcja&&instrukcja.nazwa+' '+instrukcja.pozostalo,instrukcja?.cel,g.partner!==null?'Partner (sym.) '+Math.round(g.s.m-g.partner)+' m':'',$('format').value==='wyzwanie'?g.s.monety+' / 12 obręczy':'',delta].filter(Boolean).join(' · '))
       if(e==='moneta'&&!pilot&&$('stylC').value!=='liczby')mow('Obręcz złapana. Dziesięć punktów!','liczy')
       if(e==='sukces')mow('Ładnie minięte!','macha')
       if(e==='omin')mow('Następną przeszkodę możesz ominąć bokiem.','slucha')
@@ -578,7 +588,10 @@ async function uruchom(){
   for(const n of dystanse)$('etapy').add(new Option((n*.8).toFixed(1)+' km · '+n+' × 800 m',n))
   $('etapy').onchange=atlas
   $('pogoda').onchange=()=>{cykl=-1;pogoda()}
-  $('wznow').onclick=()=>{if(zapisana){brama(zapisana);$('wezel').scrollIntoView()}}
+  $('wznow').onclick=()=>{if(zapisana?.punkt){
+    const z=zapisana
+    przejdz({...z,droga:z.droga.slice(0,-1)},z.droga.at(-1))
+  }else if(zapisana){brama(zapisana);$('wezel').scrollIntoView()}}
   $('mapa').onclick=e=>{
     const j=e.target.closest('g')?.dataset.szlak
     if(j!==undefined){$('szlak').selectedIndex=Number(j);$('szlak').onchange()}
