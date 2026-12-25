@@ -85,3 +85,12 @@ test('6 • arena dwóch studiów, odmowa i unieważnienie sesji',()=>{
  call('t','zamknij',kod)
  assert.throws(()=>call('x','widok',kod))
 })
+import {profile,gra} from '../one/world/gra.mjs'
+test('7 • pięć profili i próg 500 ms',()=>{
+ assert.deepEqual(Object.keys(profile),['Potato','Low','Medium','High','Ultra'])
+ const g=gra()
+ g.akcja('start');g.krok(.5,4)
+ assert.equal(g.s.m,2)
+ assert.equal(g.krok(.50001,4),'przerwa')
+ assert.equal(g.s.m,2)
+})

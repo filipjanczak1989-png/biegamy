@@ -432,7 +432,7 @@ function azymut(m){
   // Statyczne macierze i kolory w paczkach po 25 m. Zmiana LOD dotyka
   // tylko przedziałów w zasięgu wzroku. Nie zmieniamy toru ani przeszkód.
   const odleglosci={
-    Low:[48,0,0,0],Medium:[76,24,0,0],High:[105,44,26,0],Ultra:[145,65,46,28]
+    Potato:[30,0,0,0],Low:[48,0,0,0],Medium:[76,24,0,0],High:[105,44,26,0],Ultra:[145,65,46,28]
   }
   const paczki=[]
   for(const [mesh,poziom] of [[pnie,0],[igly,0],[liscie,0],[kamienie,1],[trawy,1],[krzewy,2],[detale,3],[lodygi,3]]){
@@ -478,7 +478,7 @@ function azymut(m){
   const iglaste=paczki.filter(({p})=>p.geometry===korona)
   const ileFal=fale.count
   function jakosc(nazwa,odtworz=false){
-    if(procesor)nazwa='Low'
+    if(procesor&&nazwa!=='Potato')nazwa='Low'
     if(aktywna===nazwa&&!odtworz)return false
     aktywna=nazwa
     skalaDynamiczna=procesor?.64:1
@@ -489,11 +489,11 @@ function azymut(m){
     slonce.shadow.map=null
     slonce.shadow.mapSize.set(mapa||256,mapa||256)
     sektor=-1
-    for(const {p} of iglaste)p.geometry=nazwa==='Low'||nazwa==='Medium'?uproszczona:korona
+    for(const {p} of iglaste)p.geometry=nazwa==='Potato'||nazwa==='Low'||nazwa==='Medium'?uproszczona:korona
     fale.count=Math.round(ileFal*ile/2600)
-    obloki.visible=nazwa!=='Low'
+    obloki.visible=nazwa!=='Low'&&nazwa!=='Potato'
     ptaki.visible=nazwa==='High'||nazwa==='Ultra'
-    droga.visible=nazwa!=='Low'
+    droga.visible=nazwa!=='Low'&&nazwa!=='Potato'
     woda.uniforms.detal.value=ptaki.visible?1:0
     slonce.shadow.radius=nazwa==='Ultra'?2.4:1.2
     r.shadowMap.type=nazwa==='Medium'?T.BasicShadowMap:T.PCFShadowMap
@@ -504,7 +504,7 @@ function azymut(m){
   }
   function rozmiar(){
     const w=canvas.clientWidth||1,h=canvas.clientHeight||1
-    const limit={Low:420000,Medium:920000,High:1600000,Ultra:2550000}[aktywna]
+    const limit={Potato:235000,Low:420000,Medium:920000,High:1600000,Ultra:2550000}[aktywna]
     const skala=Math.min(profile[aktywna][0],devicePixelRatio,Math.sqrt(limit/(w*h)))
     r.setPixelRatio(skala*skalaDynamiczna)
     canvas.dataset.skala=String(Math.round(skalaDynamiczna*100))

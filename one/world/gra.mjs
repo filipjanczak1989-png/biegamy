@@ -1,6 +1,6 @@
 export const petla=800
 export const tryby=['przygoda','trening','dzieci','rower']
-export const profile={Low:[.68,0,350],Medium:[1,512,600],High:[1.25,1024,900],Ultra:[1.75,2048,1300]}
+export const profile={Potato:[.48,0,90],Low:[.68,0,350],Medium:[1,512,600],High:[1.25,1024,900],Ultra:[1.75,2048,1300]}
 const ogranicz=(x,a,b)=>Math.max(a,Math.min(x,b))
 export function naped(typ,kadencja){
   if(!Number.isFinite(kadencja)||kadencja<0||kadencja>220) throw RangeError('Sprawdź kadencję.')

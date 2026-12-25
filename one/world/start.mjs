@@ -65,7 +65,7 @@ function opisPauzy(typ,ms=0){
   canvas.dataset.pauza=typ
   canvas.dataset.opoznienie=String(Math.round(ms))
   $('swiatlo').disabled=g.s.stan==='pauza'
-  $('oszczedny').hidden=brakObrazu||g.s.stan!=='pauza'||$('grafika').value==='Low'
+  $('oszczedny').hidden=brakObrazu||g.s.stan!=='pauza'||['Potato','Low'].includes($('grafika').value)
 }
 const przycisk=a=>document.querySelector('[data-akcja="'+a+'"]')
 // World wypowiada wyłącznie bieżące komunikaty gry, przy użyciu lokalnego polskiego głosu.
