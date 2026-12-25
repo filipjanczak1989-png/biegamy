@@ -50,6 +50,8 @@ const lista=[
   ['powrot.mjs',"widok&&widok!=='publiczny'&&o.a.is_public===true","false",P],
   ['powrot.mjs',"&&(wazna.get(m.konto+'\\n'+m.id)??'ważna')==='ważna'","",P],
   ['powrot.mjs',"zapiszSql(nowe,zmiany.filter(z=>z.zgodne),","zapiszSql(nowe,zmiany,",P],
+  ['powrot.mjs',"    raport.zostajeWOne=resztaModulow(czytaj,org,osoba)\n","    raport.zostajeWOne={}\n",P],
+  ['powrot.mjs',"tabela==='zdarzenia'||ROZLICZONE[baza].includes(tabela)||","tabela==='zdarzenia'||",P],
   ['powrot.mjs',"dawny&&dawny!==obecny&&o.a.coach_id===dawny.sub","false",P],
   // Historia w One: tylko ta osoba, jedna decyzja, bez pól wewnętrznych.
   ['../convergence/dawne.mjs',"    wymagaj(k.rola==='zawodnik',403)\n","",O],

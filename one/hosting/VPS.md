@@ -93,7 +93,7 @@ Raz na Androidzie, raz na iPhonie, na serwerze testowym:
 | zobaczyć, ile miejsc zostało | `biegamy-one zaproszenia beta` |
 | cofnąć link, który poszedł nie tam, gdzie miał | `biegamy-one cofnij-zaproszenie beta <kod>` |
 | zaktualizować One | `biegamy-one wydaj beta <numer wydania>` |
-| wrócić do poprzedniego wydania | `biegamy-one cofnij beta`. Gdy nowe wydanie zmieniło budowę baz, powrót oddaje dane z chwili aktualizacji. Polecenie najpierw o tym mówi i czeka, aż dopiszesz `z-danymi` |
+| wrócić do poprzedniego wydania | `biegamy-one cofnij beta`. Poprzednie wydanie najpierw wstaje na kopii obecnych danych. Gdy ich nie otworzy, powrót oddaje dane z chwili aktualizacji. Polecenie najpierw o tym mówi i czeka, aż dopiszesz `z-danymi` |
 | zobaczyć organizacje i ich numery | `biegamy-one organizacje beta` |
 | pozwolić organizacji zatwierdzać biegi z pliku FIT | `biegamy-one dopusc-fit test <organizacja>`, cofnięcie: `cofnij-fit`. W Becie dopiero po Twojej osobnej decyzji (`one/convergence/KANDYDAT-BETA.md`) |
 | odciąć konto bez usuwania danych, na przykład po zgubieniu telefonu | `biegamy-one zawies beta <numer konta>`, potem `przywroc` |

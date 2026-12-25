@@ -85,7 +85,7 @@ Szczegóły widać tylko na serwerze: `curl 127.0.0.1:8192/szczegoly`. Nadzór i
 3. Zatrzymanie, kopia `przed-aktualizacja`, przełączenie dowiązania, start.
 4. Jeśli nowe wydanie nie zgłosi zdrowia, wraca poprzednie. Automatycznie.
 5. Gdy nowa wersja zmieniła budowę bazy, stary kod jej nie otworzy. Wtedy wracają też dane z kopii sprzed aktualizacji, a raport mówi, od kiedy brakuje zapisów. Nowsze bazy są odkładane na 7 dni, a nie kasowane.
-6. **Świadomy powrót** (`cofnij`) w takim przypadku najpierw pyta: zapisy z czasu po aktualizacji znikną z aplikacji. Po zgodzie stare wydanie wstaje na odtworzonej kopii obok, a dopiero potem serwer się przełącza.
+6. **Świadomy powrót** (`cofnij`) najpierw uruchamia stare wydanie obok, na kopii obecnych danych. Gdy ich nie otworzy, pyta: zapisy z czasu po aktualizacji znikną z aplikacji. Po zgodzie stare wydanie wstaje na odtworzonej kopii obok, a dopiero potem serwer się przełącza. Wszystkie trzy drogi powrotu, z poleceniami i tym, co może zginąć: `POWROT.md`.
 7. **Każda kopia zostaje w budowie swojego wydania.** Usunięte konto znika także z kopii zrobionych przed aktualizacją, a czyszczenie nie podnosi w nich wersji bazy. Dzięki temu stare wydanie nadal je otworzy.
 8. **Mapa danych pilnuje aktualizacji.** Wydanie, którego mapa nie zna tabeli albo kolumny w bazie, odpada przy próbie na kopii, bo nie umiałoby usunąć ani wydać tych danych.
 

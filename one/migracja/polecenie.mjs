@@ -60,7 +60,8 @@ const polecenia={
     const {sql,raport}=powrot({paczka:czytajPaczke(skad),katalog:bazy,godziny:godziny()})
     writeFileSync(plik,sql,{mode:0o600})
     return 'Zapisano '+plik+'. Nic nie zostało wykonane.\nDo dopisania: '+Object.entries(raport.dopisane).filter(([,n])=>n).map(([t,n])=>t+' '+n).join(', ')+'\nPoprawione rekordy: '+raport.poprawione+
-      '\nDo decyzji: '+Object.entries(raport.doDecyzji).map(([k,v])=>[k,Array.isArray(v)?v.length:v]).filter(([,n])=>n).map(([k,n])=>k+' '+n).join(', ')
+      '\nDo decyzji: '+Object.entries(raport.doDecyzji).map(([k,v])=>[k,Array.isArray(v)?v.length:v]).filter(([,n])=>n).map(([k,n])=>k+' '+n).join(', ')+
+      '\nTego stara aplikacja nie zna, więc zostaje w One (ilu osób dotyczy): '+(Object.entries(raport.zostajeWOne).map(([k,n])=>k+' '+n).join(', ')||'nic')
   }},
   licznik:{uzycie:'<świeża paczka> <bazy One albo ich kopia> <nowy plik.sql> [--akcja <skrót>] [--godziny przesuniete|poprawne]',opis:'biegi i marsze do trwającej akcji, których stara baza nie zna. Niczego nie wykonuje',fn(skad,bazy,plik){
     if(existsSync(plik))throw Error('Plik już istnieje: '+plik)

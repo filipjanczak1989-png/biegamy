@@ -4,6 +4,7 @@ import {DO_DECYZJI,PO_AKCJI,km,numerZOne,osobyZOne,treningiZOne,zamknieteAkcje} 
 import {dzienW} from './przeklad.mjs'
 import {RESZTA,jednostkaPlanu} from './plan-dawny.mjs'
 import {rozpisz} from '../odcinki.mjs'
+import {MAPA} from '../convergence/mapa-danych.mjs'
 
 // Powrót do BiegaMy.run bez straty tego, co powstało w One. Czyta bazy One i świeżą paczkę starej bazy, a wynikiem jest plik SQL.
 // Niczego nie wykonuje. Zasady pliku:
@@ -22,7 +23,7 @@ export function numeryPowrotu(db,org){
 }
 
 export function powrot({paczka,katalog,org='biegamy',godziny=null,zegar=Date.now}){
-  const d=paczka.dane,teraz=zegar(),pliki=plikiW(katalog),bazy=Object.fromEntries(['genesis','klub','heritage'].map(n=>[n,new DatabaseSync(pliki[n],{readOnly:true,timeout:5000})]))
+  const d=paczka.dane,teraz=zegar(),pliki=plikiW(katalog),bazy=Object.fromEntries(['genesis','klub','heritage','serie'].map(n=>[n,new DatabaseSync(pliki[n],{readOnly:true,timeout:5000})]))
   const czytaj=(n,sql,...a)=>bazy[n].prepare(sql).all(...a),hv=t=>czytaj('heritage','SELECT rodzic,dane FROM hv_'+t+' WHERE org=? ORDER BY nr',org).map(r=>({...JSON.parse(r.dane),rodzic:r.rodzic}))
   const nowe={training_logs:[],trainings:[],wpisy:[],wpisy_komentarze:[],spolecznosc_brawa:[],friendships:[],follows:[],blokady:[],achievements:[]},zmiany=[]
   const raport={dopisane:{},poprawione:0,doDecyzji:{ukryteBiegi:[],podobneBiegi:[],innaSuma:[],zakonczonaAkcja:[],odwolanePlany:[],skroconePlany:[],wezszyWidok:0,zdjeciaWpisow:0,pojedynki:0,szerszyProfil:[],usunieteWOne:[],bezProfilu:0,cofnieteZgody:[]}}
@@ -118,6 +119,7 @@ export function powrot({paczka,katalog,org='biegamy',godziny=null,zegar=Date.now
     const starePojedynki=new Set(d.duels.map(p=>p.id))
     dec.pojedynki=hv('pojedynki').filter(p=>!starePojedynki.has(p.id)).length
     Object.assign(dec,tylkoWOne(czytaj,org,osoba))
+    raport.zostajeWOne=resztaModulow(czytaj,org,osoba)
 
     // Prywatność idzie za osobą: ukryty profil i zakończona współpraca z trenerem obowiązują także po powrocie.
     const ludzie=new Map(hv('osoby').map(o=>[o.id,o.widok])),trenerPrzejscia=new Map(czytaj('klub','SELECT konto,trener FROM dawne_osoby WHERE org=?',org).map(r=>[r.konto,r.trener]))
@@ -162,6 +164,31 @@ function tylkoWOne(czytaj,org,osoba){
     profileSportowe:wiersze('profile_sportowe','SELECT konto FROM profile_sportowe WHERE org=?'),
     zgloszeniaBolu:wiersze('zgloszenia_bolu','SELECT DISTINCT konto,id FROM zgloszenia_bolu WHERE org=?'),
     zaplanowanePosilki:wiersze('jadlospis','SELECT konto FROM jadlospis WHERE org=?')}
+}
+
+// Czego ta aplikacja w ogóle nie zna: studio, World, Czesław, rozmowy zawodników i każdy następny moduł. Mówi o tym mapa danych, a nie czyjaś pamięć:
+// każda tabela osoby spoza tej listy trafia do raportu pod swoją etykietą, z liczbą osób, które mają w niej cokolwiek.
+// Na liście jest to, co wraca tym plikiem, przyszło ze starej bazy, jest policzone wyżej albo jest tylko śladem technicznym tamtych.
+export const ROZLICZONE=Object.freeze({
+  klub:`plan_biegow odcinki_biegu dopiski_planu wykonania_planu warsztat_trenera wdrozenia_planu plany_wlasne kopie_planow notatki_trenera bloki_planu rekordy_osobiste starty_zawodnika
+    aktywnosci rodzaje_biegow odczucia_treningu odpowiedzi_treningu profile_sportowe zgloszenia_bolu jadlospis partie_fit przyjete_importy decyzje_fit sygnaly_biegu
+    intervals_polaczenia intervals_plan intervals_aktywnosci dawne dawne_osoby dawne_pytania`.trim().split(/\s+/),
+  heritage:'hv_wpisy hv_komentarze hv_reakcje hv_relacje hv_osoby hv_pojedynki hv_historia hv_media heritage_podstawy heritage_decyzje heritage_oceny heritage_medale heritage_import heritage_sygnaly'.split(' ')
+})
+function resztaModulow(czytaj,org,osoba){
+  const zostaje={},ile=(baza,sql,gdzie)=>[...osoba.keys()].filter(konto=>czytaj(baza,sql,{k:konto,...(gdzie?{org}:{})}).length).length
+  // Dziennik ma w jednej tabeli to, co wraca, i to, co zostaje.
+  const rozmowy=ile('klub',"SELECT 1 FROM zdarzenia WHERE rodzaj='wiadomosc' AND konto=:k AND org=:org LIMIT 1",true)
+  if(rozmowy)zostaje['Wiadomości z trenerem']=rozmowy
+  for(const [baza,tabele] of Object.entries({klub:MAPA.klub,heritage:MAPA.heritage}))for(const [tabela,{kolumny,kopia}] of Object.entries(tabele)){
+    if(!kopia||tabela==='zdarzenia'||ROZLICZONE[baza].includes(tabela)||!czytaj(baza,"SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",tabela).length)continue
+    const zOrg=kolumny.split(',').includes('org'),n=ile(baza,`SELECT 1 FROM ${tabela} WHERE (${kopia.gdzie})${zOrg?' AND org=:org':''} LIMIT 1`,zOrg)
+    if(n)zostaje[kopia.etykieta]=n
+  }
+  const wizyty=new Set(czytaj('serie','SELECT dane FROM migawka').flatMap(r=>JSON.parse(r.dane).wizyty??[]).filter(w=>w.org===org).map(w=>w.klient))
+  const uczestnicy=[...osoba.keys()].filter(k=>wizyty.has(k)).length
+  if(uczestnicy)zostaje['Wizyty w studiu']=uczestnicy
+  return zostaje
 }
 
 const cytat=s=>"'"+String(s).replaceAll("'","''")+"'"

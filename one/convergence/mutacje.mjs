@@ -213,7 +213,7 @@ const lista=[
   ["../hosting/gospodarz.mjs","zegar,zglos:powod=>log('czyszczenie-wstrzymane',{powod}),zarejestruj:rejestruj,","zegar,zglos:powod=>log('czyszczenie-wstrzymane',{powod}),",Y],
   ["../hosting/wydania.mjs","  if(poprzednie&&!await probuj(","  if(false&&!await probuj(",Y],
   ["../hosting/wydania.mjs","  wymagaj(w.ok&&w.manifest.commit===sha,409,'Kopia nie pochodzi z tego wydania albo jest uszkodzona')\n","",Y],
-  ["../hosting/wydania.mjs","  if(zmienione.length){","  if(false){",Y],
+  ["../hosting/wydania.mjs","  if(zKopii)oddajDane()\n","",Y],
   // Zero Ghosts: usunięte konto nie wraca z kopii, a brak pewności zamyka dane.
   ["../hosting/usuniecia.mjs","skrot+'\\n'+u.odcisk+'\\n'+u.dzien","u.odcisk+'\\n'+u.dzien",Z],
   ["../hosting/usuniecia.mjs","(klucz?createHmac('sha256',klucz):createHash('sha256')).update('konto\\n'","createHash('sha256').update('konto\\n'",Z],
@@ -529,9 +529,15 @@ const lista=[
   ["dane-osobowe.mjs","rozbieznosci(db,nazwa,{starsza:true})\n      wymagaj(!nieznane.length,503,'Mapa danych nie zna: '+nieznane.join(', '))\n      db.exec","rozbieznosci(db,nazwa)\n      wymagaj(!nieznane.length,503,'Mapa danych nie zna: '+nieznane.join(', '))\n      db.exec",Z],
   ["dane-osobowe.mjs","starsza?m.kolumny.split(',').filter(k=>jest.has(k)).join():m.kolumny","starsza?sa:m.kolumny",Z],
   ["../hosting/kopie.mjs","  oddajBudowe(pliki.genesis,przed)\n","",Z],
-  ["../hosting/wydania.mjs","  if(zmienione.length&&!zDanymi)return","  if(false)return",Y],
-  ["../hosting/wydania.mjs","  if(zmienione.length&&probaNaKopii&&!await probuj(","  if(false&&!await probuj(",Y],
-  ["../hosting/wydania.mjs","...(zmienione.length?[]:[NIEZNANE])","",Y],
+  ["../hosting/wydania.mjs","  if(zKopii&&!zDanymi)return pytanie()\n","",Y],
+  ["../hosting/wydania.mjs","  if(zKopii&&probaNaKopii&&!await probuj(","  if(false&&!await probuj(",Y],
+  ["../hosting/wydania.mjs","?.uwagi??[],NIEZNANE]","?.uwagi??[]]",Y],
+  // Powrót na wpisy, których dawny kod nie czyta: najpierw próba na kopii, potem pytanie, a usługa nigdy nie zostaje wyłączona.
+  ["../hosting/wydania.mjs","  let zKopii=zmienione.length>0\n","  let zKopii=false\n",Y],
+  ["../hosting/wydania.mjs","    if(obecne)zKopii=!await probuj(","    if(false)zKopii=!await probuj(",Y],
+  ["../hosting/wydania.mjs","  if(!ok&&!zKopii){\n","  if(false){\n",Y],
+  ["../hosting/wydania.mjs","    if(!zDanymi){\n      przelacz(baza,bylo)\n","    if(!zDanymi){\n",Y],
+  ["../hosting/wydania.mjs","    oddajDane()\n    await usluga.start()\n","    await usluga.start()\n",Y],
   ["../hosting/nadzor.mjs","return n.length?NIEZNANE+n.join(', '):null","return null",Y],
   // Lista gotowości: brak odpowiedzi to brak, a monitoring to regularne pytania z zewnątrz.
   ["../hosting/vps/gotowosc.mjs","lista.push({ok:ok===true,","lista.push({ok:ok!==false,",H],

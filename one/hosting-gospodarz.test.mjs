@@ -14,7 +14,7 @@ import {okrazenia,zlecenie,plik,zatwierdzenie} from './convergence/fit-probny.mj
 import {SYSTEM} from './genesis/genesis.mjs'
 import {gospodarz,BETA_DOZWOLONA} from './hosting/gospodarz.mjs'
 import {trybFit} from './hosting/decyzje.mjs'
-import {biezace,cofnij,wdroz} from './hosting/wydania.mjs'
+import {bezNowychUwag,biezace,cofnij,wdroz} from './hosting/wydania.mjs'
 import {oPowrocie} from './hosting/vps/obsluga.mjs'
 import {czytajRejestr,plikiW,sprawdzKopie,spisKopii,zapiszRejestr} from './hosting/kopie.mjs'
 import {nadzor} from './hosting/nadzor.mjs'
@@ -540,13 +540,13 @@ process.on('message',()=>process.send(u.kopia('na-zadanie')))`)
     async kopia(){const w=once(zywa.p,'message');zywa.p.send('kopia');return (await w)[0]}
   }
   t.after(()=>usluga.stop())
-  async function probaNaKopii(sha,katalog){
+  async function probaNaKopii(sha,katalog,dotad){
     const x=await uruchom(join(dir,'wydania',sha,'start.mjs'),katalog,join(katalog,'kopie'))
     if(!x.start)return false
     const s=await (await fetch('http://127.0.0.1:'+x.start.zdrowie+'/szczegoly')).json(),k=once(x.p,'exit')
     x.p.kill('SIGTERM')
     await k
-    return s.commit===sha&&s.stan==='ok'
+    return s.commit===sha&&bezNowychUwag(s,dotad)
   }
   const o={baza:dir,bazy,kopie,usluga,probaNaKopii,limit:4000}
   const nazwa=()=>{const db=new DatabaseSync(plikiW(bazy).genesis,{readOnly:true});try{return db.prepare("SELECT nazwa FROM g_konta").all().map(x=>x.nazwa)}finally{db.close()}}
@@ -606,6 +606,32 @@ test('powrót po zmianie budowy baz: najpierw pytanie o zapisy i próba starego 
   assert.deepEqual([c.wynik,c.bazy.zmienione,(await h.stan()).commit,wersja()!==77,h.nazwa()],['cofniete',['serie'],A,true,[]])
   assert.ok(existsSync(join(h.kopie,c.bazy.odlozone,'genesis.sqlite')),'zapisy z czasu po aktualizacji leżą obok')
   assert.equal(oPowrocie(c),null)
+})
+
+test('powrót, gdy nowsze wydanie zapisało wpisy, których stare nie czyta: pytanie, dane sprzed aktualizacji i nigdy wyłączona usługa',{skip:tylkoSerwer},async t=>{
+  // Budowa baz bez zmian, inna treść. Tak jest z wizytą opłaconą karnetem Studio OS: wydanie sprzed Studio OS zatrzymuje się na niej przy starcie.
+  const h=await hosting(t),wpis=sqlite('heritage','PRAGMA application_id=5')
+  const nieCzyta=`{const {DatabaseSync}=await import('node:sqlite'),{existsSync}=await import('node:fs'),p=k.katalog+'/heritage.sqlite'
+if(existsSync(p)){const db=new DatabaseSync(p,{readOnly:true}),n=db.prepare('PRAGMA application_id').get().application_id;db.close();if(n===5)throw Error('nieznany wpis')}}`
+  h.wydanie(A,nieCzyta)
+  h.wydanie(B,'',wpis)
+  assert.equal((await wdroz({...h.o,sha:A})).wynik,'wdrozone')
+  assert.equal(await h.zaloz(),200)
+  const w=await wdroz({...h.o,sha:B}),kopia=join(h.kopie,w.kopia),{od}=await h.stan()
+  const pytanie=await cofnij({...h.o,sha:A,kopia})
+  assert.deepEqual([pytanie.wynik,pytanie.dziala,pytanie.zmienione,pytanie.daneZ],['zgoda',B,[],sprawdzKopie(kopia).manifest.czas])
+  assert.match(oPowrocie(pytanie),/^Poprzednie wydanie nie otworzy obecnych danych[\s\S]*Nic się jeszcze nie zmieniło[\s\S]*z-danymi/)
+  assert.equal((await h.stan()).od,od,'nikt nie zauważył próby')
+  // Kopii nie da się zrobić, więc nie ma też próby. Stare wydanie nie wstaje na miejscu, a bez zgody wraca to, które pracowało.
+  const bezKopii=await cofnij({...h.o,sha:A,kopia,usluga:{...h.usluga,kopia:async()=>{throw Error('brak miejsca')}}})
+  assert.deepEqual([bezKopii.wynik,biezace(h.dir),(await h.stan()).commit,h.nazwa()],['zgoda',B,B,['Wiola']])
+  const c=await cofnij({...h.o,sha:A,kopia,zDanymi:true})
+  assert.deepEqual([c.wynik,c.bazy.zmienione,c.bazy.brakZapisowOd,(await h.stan()).commit,h.nazwa()],['cofniete',[],pytanie.daneZ,A,['Wiola']])
+  assert.ok(existsSync(join(h.kopie,c.bazy.odlozone,'heritage.sqlite')))
+  // Samoczynne wycofanie: D zdążyło zapisać taki wpis i padło. Stare wydanie dostaje dane sprzed aktualizacji bez niczyjej pomocy.
+  h.wydanie(D,`if(!k.katalog.includes('.proba-')){${wpis};throw Error('padło')}`)
+  const d=await wdroz({...h.o,sha:D})
+  assert.deepEqual([d.wynik,d.dziala,d.bazy.zmienione,biezace(h.dir),(await h.stan()).commit,h.nazwa()],['wycofane',A,[],A,A,['Wiola']])
 })
 
 test('wydanie, którego mapa danych nie zna baz, odpada przy próbie, a powrót na takie bazy mówi, co czeka',{skip:tylkoSerwer},async t=>{

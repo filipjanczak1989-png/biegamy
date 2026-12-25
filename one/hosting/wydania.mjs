@@ -9,8 +9,8 @@ import {glowa} from './usuniecia.mjs'
 
 // Aktualizacja i wycofanie. Każde wydanie to osobny katalog z kodem jednego commita:
 //   <baza>/wydania/<sha>/   <baza>/biezace -> wydania/<sha>
-// Cofnięcie kodu to zmiana jednego dowiązania. Bazy wracają z kopii sprzed aktualizacji tylko wtedy, gdy nowe
-// wydanie zmieniło ich wersję, bo stary kod nowszej bazy nie otworzy. Wtedy raport mówi, od kiedy brakuje zapisów.
+// Cofnięcie kodu to zmiana jednego dowiązania. Bazy wracają z kopii sprzed aktualizacji tylko wtedy, gdy stary kod nie otworzy
+// obecnych: nowe wydanie zmieniło ich wersję albo zapisało wpisy, których stare nie zna. Wtedy raport mówi, od kiedy brakuje zapisów.
 //
 // usluga: {stop(), start(), stan()}  stan() zwraca {commit, stan} działającej usługi albo null.
 // probaNaKopii(sha, katalog, dotad): uruchamia wydanie na kopii danych, na innych portach, i zwraca true. Kopie próby i jej
@@ -72,19 +72,29 @@ export async function wdroz({baza,sha,bazy,kopie,usluga,probaNaKopii,klucz=null,
   return {...await cofnij({baza,sha:poprzednie,bazy,kopie,usluga,kopia:przed.katalog,zDanymi:true,klucz,limit,dotad}),wynik:'wycofane'}
 }
 // zDanymi: zgoda na powrót razem z danymi z chwili aktualizacji. Bez niej polecenie, które zabrałoby komuś zapisy, tylko o tym mówi.
-// probaNaKopii: stare wydanie najpierw wstaje na odtworzonej kopii. Dopóki nie wstanie, obecne pracuje dalej.
+// probaNaKopii: stare wydanie najpierw wstaje na kopii, na której ma pracować. Dopóki nie wstanie, obecne pracuje dalej.
 export async function cofnij({baza,sha,bazy,kopie,usluga,kopia,zDanymi=false,probaNaKopii=null,klucz=null,limit=60000,dotad=null,pisz=()=>{}}){
   wymagaj(SHA.test(sha??'')&&existsSync(join(baza,'wydania',sha)),404,'Nie ma takiego wydania')
   const w=sprawdzKopie(kopia,{klucz})
   wymagaj(w.ok&&w.manifest.commit===sha,409,'Kopia nie pochodzi z tego wydania albo jest uszkodzona')
-  const teraz=wersje(plikiW(bazy)),zmienione=BAZY.filter(n=>teraz[n]!==w.manifest.bazy[n].wersja)
-  if(zmienione.length&&!zDanymi)return {wynik:'zgoda',dziala:biezace(baza),zmienione,daneZ:w.manifest.czas}
-  dotad??=(await usluga.stan().catch(()=>null))?.uwagi??[]
-  if(zmienione.length&&probaNaKopii&&!await probuj({sha,kopia,bazy,kopie,klucz,probaNaKopii,dotad,pisz}))
-    return {wynik:'odrzucone',dziala:biezace(baza),powod:'poprzednie wydanie nie uruchomiło się na kopii danych'}
+  const bylo=biezace(baza),teraz=wersje(plikiW(bazy)),zmienione=BAZY.filter(n=>teraz[n]!==w.manifest.bazy[n].wersja)
+  // Tabele z nowszego wydania nie zatrzymują powrotu. Mogą być też w kopii sprzed aktualizacji, gdy ktoś wraca drugi raz. Raport o nich mówi.
+  dotad=[...dotad??(await usluga.stan().catch(()=>null))?.uwagi??[],NIEZNANE]
+  // Ta sama wersja baz nie znaczy, że stary kod je przeczyta. Wizyta z karnetem Studio OS nie zmienia budowy, a wydanie sprzed Studio OS
+  // zatrzymuje się na niej przy starcie. Dlatego najpierw wstaje na kopii tego, co jest teraz, zanim ktokolwiek straci działającą usługę.
+  let zKopii=zmienione.length>0
+  const pytanie=()=>({wynik:'zgoda',dziala:bylo,zmienione,daneZ:w.manifest.czas})
+  if(!zKopii&&probaNaKopii){
+    // Bez kopii nie ma próby, ale powrót jest możliwy: wtedy rozstrzyga to, czy stare wydanie wstanie na miejscu.
+    const obecne=await obecneDane({baza,bazy,kopie,usluga,klucz}).catch(e=>void pisz('kopia obecnych danych: '+e.message))
+    if(obecne)zKopii=!await probuj({sha,kopia:obecne,bazy,kopie,klucz,probaNaKopii,dotad,pisz})
+  }
+  if(zKopii&&!zDanymi)return pytanie()
+  if(zKopii&&probaNaKopii&&!await probuj({sha,kopia,bazy,kopie,klucz,probaNaKopii,dotad,pisz}))
+    return {wynik:'odrzucone',dziala:bylo,powod:'poprzednie wydanie nie uruchomiło się na kopii danych'}
   await usluga.stop()
   let odlozone=null
-  if(zmienione.length){
+  function oddajDane(){
     // Rejestr uzupełniamy z nowszych baz, zanim je odłożymy: ktoś mógł usunąć konto już po aktualizacji.
     const naMiejscu=rejestrNaMiejscu(bazy,kopie,klucz)
     // Nowszych baz nie kasujemy. Mogą być potrzebne do odzyskania zapisów z czasu po aktualizacji.
@@ -93,11 +103,30 @@ export async function cofnij({baza,sha,bazy,kopie,usluga,kopia,zDanymi=false,pro
     for(const [n,p] of Object.entries(plikiW(bazy)))for(const s of ['','-journal'])if(existsSync(p+s))renameSync(p+s,join(odlozone,n+'.sqlite'+s))
     odtworz({kopia,cel:bazy,klucz,...naMiejscu})
   }
+  if(zKopii)oddajDane()
   przelacz(baza,sha)
   await usluga.start()
-  const ok=await zdrowe(usluga,sha,limit,[...dotad,...(zmienione.length?[]:[NIEZNANE])])
+  let ok=await zdrowe(usluga,sha,limit,dotad)
+  // Stare wydanie nie wstało na nowszych wpisach, a próby na kopii nie było (tak jest przy samoczynnym wycofaniu). Dostaje dane sprzed
+  // aktualizacji, a gdy nikt się na to nie zgodził, wraca wydanie, które pracowało.
+  if(!ok&&!zKopii){
+    await usluga.stop()
+    if(!zDanymi){
+      przelacz(baza,bylo)
+      await usluga.start()
+      return pytanie()
+    }
+    oddajDane()
+    await usluga.start()
+    ok=await zdrowe(usluga,sha,limit,dotad)
+  }
   // Nowsze wydanie mogło dodać kolumny bez zmiany wersji bazy. Stare z nimi działa, ale danych, których nie zna, nie wyda ani nie usunie.
   const nieznane=(await usluga.stan().catch(()=>null))?.uwagi?.find(u=>u.startsWith(NIEZNANE))
   return {wynik:ok?'cofniete':'nieudane',dziala:sha,...(nieznane?{uwaga:nieznane}:{}),
-    bazy:zmienione.length?{zKopii:basename(kopia),zmienione,brakZapisowOd:w.manifest.czas,odlozone:basename(odlozone)}:'bez zmian'}
+    bazy:odlozone?{zKopii:basename(kopia),zmienione,brakZapisowOd:w.manifest.czas,odlozone:basename(odlozone)}:'bez zmian'}
+}
+// Kopia tego, co jest w bazach w tej chwili. Usługa robi ją sama, a gdy nie działa, nikt nie pisze i wystarczą pliki.
+async function obecneDane({baza,bazy,kopie,usluga,klucz}){
+  if(await usluga.stan().catch(()=>null))return (await usluga.kopia()).katalog
+  return zrobKopie({pliki:plikiW(bazy),cel:kopie,commit:biezace(baza),powod:'przed-powrotem',klucz}).katalog
 }

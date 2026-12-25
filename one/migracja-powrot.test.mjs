@@ -12,7 +12,8 @@ import {dowodBiegaMy} from './convergence/logowanie.mjs'
 import {celeBezDystansu} from './convergence/dawne.mjs'
 import {otworzOne,wczytaj} from './migracja/wczytaj.mjs'
 import {opis,rozlicz} from './migracja/rozliczenie.mjs'
-import {powrot} from './migracja/powrot.mjs'
+import {ROZLICZONE,powrot} from './migracja/powrot.mjs'
+import {MAPA} from './convergence/mapa-danych.mjs'
 import {porownajPaczki} from './migracja/paczka.mjs'
 import {OSOBY,TAJNE,uid} from './migracja/stara-probna.mjs'
 import {DOBA,MIN,TERAZ,ath,scena} from './migracja/swiat-probny.mjs'
@@ -277,6 +278,20 @@ test('powrót planu: tylko pola zmienione w One, odcinki słowami, a rekordu rus
     assert.equal(ile(),bylo)
     zgodne(C.paczka,k)
   }finally{z.zamknij()}
+})
+
+test('powrót mówi, których modułów stara aplikacja w ogóle nie zna i ilu osób to dotyczy',{skip:pomin},async()=>{
+  jest(TERAZ)
+  const A=s.eksportuj(),k=s.nowy()
+  await wczytajDo(k,A.paczka)
+  const ala=konto(k,'ala'),bartek=konto(k,'bartek'),zostaje=()=>powrot({paczka:A.paczka,katalog:k,zegar:()=>TERAZ+30*MIN}).raport.zostajeWOne
+  assert.deepEqual(zostaje(),{},'zaraz po przejściu nie ma niczego, czego stara aplikacja nie zna')
+  for(const [i,kto] of [ala,ala,bartek,'k-obca'].entries())sql(k,'klub','INSERT INTO studio_rezerwacje VALUES(?,?,?,?,?,?,?,?,?,?)','biegamy','r'+i,'bieznia-1',kto,'2027-01-0'+(i+1),720,780,'rezerwacja',null,TERAZ)
+  sql(k,'klub','INSERT INTO studio_rezerwacje VALUES(?,?,?,?,?,?,?,?,?,?)','inna-organizacja','r9','bieznia-1',ala,'2027-01-09',720,780,'rezerwacja',null,TERAZ)
+  sql(k,'klub',"INSERT INTO zdarzenia(org,konto,rodzaj,data,autor,klucz,wartosc,tresc) VALUES('biegamy',?,'wiadomosc','2027-01-02','zawodnik:x','w1',-1,'Dzień dobry')",ala)
+  assert.deepEqual(zostaje(),{'Wiadomości z trenerem':1,'Rezerwacje stanowisk':2},'osoby, a nie wiersze, i tylko z tej organizacji')
+  // Każda tabela osoby jest albo rozliczona, albo w raporcie. Wpis o tabeli, której nie ma, ukryłby literówkę.
+  for(const [baza,lista] of Object.entries(ROZLICZONE))assert.deepEqual(lista.filter(t=>!MAPA[baza][t]?.kopia),[],baza)
 })
 
 test('starty: przyszły zapis i cel są na liście startów One, bez dystansu czekają na osobę, a wycofane w starej aplikacji znikają',{skip:pomin},async()=>{

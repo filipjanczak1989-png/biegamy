@@ -196,7 +196,7 @@ export async function powrot(s,{zDanymi=false,...o}={}){
   return cofnij({baza:x.g.baza,sha:sprawdzKopie(kopia.katalog,{klucz:x.klucz}).manifest.commit,bazy:x.g.bazy,kopie:x.g.kopie,usluga:x.usluga,kopia:kopia.katalog,zDanymi,probaNaKopii:x.probaNaKopii,klucz:x.klucz,pisz:o.pisz})
 }
 export function oPowrocie(w){
-  if(w.wynik==='zgoda')return 'To wydanie zmieniło budowę baz, więc poprzednie potrzebuje danych z chwili aktualizacji: '+new Date(w.daneZ).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw',dateStyle:'long',timeStyle:'short'})+'. Późniejsze zapisy znikną z aplikacji i zostaną odłożone na serwerze. Nic się jeszcze nie zmieniło. Jeśli tak ma być, dopisz na końcu polecenia: z-danymi. Bez utraty zapisów: poprawka i biegamy-one wydaj.'
+  if(w.wynik==='zgoda')return 'Poprzednie wydanie nie otworzy obecnych danych, więc potrzebuje tych z chwili aktualizacji: '+new Date(w.daneZ).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw',dateStyle:'long',timeStyle:'short'})+'. Późniejsze zapisy znikną z aplikacji i zostaną odłożone na serwerze. Nic się jeszcze nie zmieniło. Jeśli tak ma być, dopisz na końcu polecenia: z-danymi. Bez utraty zapisów: poprawka i biegamy-one wydaj.'
   return w.uwaga?'Poprzednie wydanie działa, ale nie zna wszystkich pól w bazach. Do następnej aktualizacji pobranie danych i usunięcie konta czekają. '+w.uwaga:null
 }
 // Zostaje wydanie działające, poprzednie i jedno najnowsze zapasowe.
