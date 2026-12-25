@@ -1,4 +1,8 @@
 *{box-sizing:border-box}
+#studio summary{cursor:pointer;color:var(--akcent);padding:12px 0}
+#studio details{max-width:76ch;margin-top:12px}
+#wejscia:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:10px;margin-top:12px}
+#wejscia button{white-space:normal;text-align:left}
 :root{color-scheme:dark;--muted:#b6b6c3;--akcent:#ff8149;--linia:#303036}
 body{margin:0;background:#09090c;color:#fafafa;font:15px/1.48 "Segoe UI",sans-serif}
 .wrap{width:min(1120px,93%);margin:auto}

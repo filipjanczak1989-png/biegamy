@@ -17,7 +17,7 @@ for(const [k,r] of Object.entries(katalog)){
   sprawdz(join(dir,'www'),r)
 }
 mkdirSync(out)
-for(const f of ['delivery/BiegaMy Centrum.vbs','delivery/centrum.mjs','delivery/start-centrum.mjs','delivery/rc2.mjs','delivery/wydania.mjs','delivery/index.html','delivery/styl.css','delivery/app.js','pwa/serwer.mjs','pwa/odbior/live-trasa.png']){
+for(const f of ['delivery/BiegaMy Centrum.vbs','delivery/centrum.mjs','delivery/start-centrum.mjs','delivery/rc2.mjs','delivery/wydania.mjs','delivery/index.html','delivery/styl.css','delivery/app.js','delivery/sygnal.mjs','pwa/serwer.mjs','pwa/odbior/live-trasa.png']){
   const cel=join(out,'one',f)
   mkdirSync(dirname(cel),{recursive:true})
   copyFileSync(join('one',f),cel)

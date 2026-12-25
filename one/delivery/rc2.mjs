@@ -26,6 +26,8 @@ import net from 'node:net'
 import {DatabaseSync} from 'node:sqlite'
 const wolny=()=>new Promise(ok=>{const s=net.createServer();s.once('error',()=>ok(false));s.listen(8191,'127.0.0.1',()=>s.close(()=>ok(true)))})
 export async function sprawdz(dir=katalog,oczekiwany=sha){
+  if(oczekiwany===wspolneSha&&!existsSync(join(dir,'one/convergence/start.mjs')))
+    throw Object.assign(Error('Brak plików wspólnego wydania'),{code:'NIEPELNE'})
   const git=async(...args)=>(await promisify(execFile)('git',args,{cwd:dir,windowsHide:true,timeout:20000})).stdout.trim()
   if(await git('rev-parse','HEAD')!==oczekiwany||await git('status','--porcelain','--untracked-files=all'))throw Error('Zmieniona kopia RC2')
 }
@@ -108,7 +110,53 @@ function przegladarka(profil,test,adres){
     await czekaj(()=>js(gotowy+"&&!!document.querySelector('iframe[title=World][src]')"))
     await js("document.querySelector('iframe[title=World]').scrollIntoView({block:'center'})")
   }
-  return {chrome,cdp,js,wejdz,trasa}
+  async function studio(cel){
+    const zawodnik=cel==='next'||cel==='lustro'
+    const rola=zawodnik?'Zawodnik':'Właściciel'
+    const gotowy="document.querySelector('nav:not([inert])')&&document.querySelector('main:not([inert])')&&!document.querySelector('header select')?.closest('[inert]')"
+    await czekaj(()=>js('!!('+gotowy+')'))
+    if(!await js(`(()=>{
+      if(location.href!==${JSON.stringify(adres)})return false
+      const e=document.querySelector('header select')
+      const opcja=[...e.options].find(o=>o.textContent==='BiegaMy Studio / ${rola}')
+      if(!opcja||opcja.disabled)return false
+      e.selectedIndex=opcja.index
+      e.dispatchEvent(new Event('change',{bubbles:true}))
+      return true
+    })()`))throw Error('Brak roli próbnej')
+    const nazwa=zawodnik?'Czesław Next':{recepcja:'Oprowadź gościa',podcast:'Podcast Studio',stanowiska:'Stanowiska'}[cel]
+    const guzik=`[...document.querySelectorAll('main button,main a')].find(b=>b.textContent.trim()==='${nazwa}'&&!b.disabled)`
+    await czekaj(()=>js(`!!(${gotowy}&&${guzik})`))
+    await js(`(${guzik}).click()`)
+    const wynik=zawodnik?'iframe[title="Czesław Next"][src]':cel==='stanowiska'?'h2[id^=studio-]:target':null
+    if(wynik){
+      await czekaj(()=>js(`!!document.querySelector('${wynik}')`))
+      await js(`document.querySelector('${wynik}').scrollIntoView({block:'center'})`)
+      if(zawodnik){
+        // Sprawdź widoczny przycisk zamiast uznawać pustą ramkę za gotowy ekran.
+        let ramka
+        await czekaj(async()=>{
+          ramka=(await cdp('Target.getTargets')).targetInfos.find(t=>t.type==='iframe'&&t.url===adres+'next.html')
+          return !!ramka
+        })
+        const {sessionId:id}=await cdp('Target.attachToTarget',{targetId:ramka.targetId,flatten:true})
+        try{
+          const znajdz=async nazwa=>(await cdp('Accessibility.getFullAXTree',{},id)).nodes
+            .find(n=>n.role.value==='button'&&n.name.value===nazwa)
+          let b
+          await czekaj(async()=>!!(b=await znajdz('Smart Mirror')))
+          if(cel==='lustro'){
+            const {object}=await cdp('DOM.resolveNode',{backendNodeId:b.backendDOMNodeId},id)
+            const klik=await cdp('Runtime.callFunctionOn',{objectId:object.objectId,
+              functionDeclaration:"function(){if(this.tagName!=='BUTTON'||this.textContent.trim()!=='Smart Mirror'||this.disabled)return false;this.click();return true}"},id)
+            if(!klik.result.value)throw Error('Smart Mirror niedostępny')
+            await czekaj(()=>znajdz('Uruchom bez kamery'))
+          }
+        }finally{await cdp('Target.detachFromTarget',{sessionId:id})}
+      }
+    }else await czekaj(()=>js(`document.querySelector('main').innerText.includes('${cel==='podcast'?'Otwórz okno OBS':'Rozpocznij pokaz'}')`))
+  }
+  return {chrome,cdp,js,wejdz,trasa,studio}
 }
 export function laboratorium(profil,test=false,atleta=false,world=false){
   if(typeof world!=='boolean'||world&&atleta)throw Error('Wybierz jedno wydanie')
@@ -119,8 +167,10 @@ export function laboratorium(profil,test=false,atleta=false,world=false){
   const druga=atleta==='atleta2'
   const dir=wspolne?kopia(wspolneFolder):wybor?kopia('rc3-2792ae53'):rc3?kopia('rc3-oryginal'):tydzien?kopia('ra3-tydzien'):world?kopia('world2'):trzecia?kopia('real-athlete-iii'):druga?kopia('real-athlete-ii'):atleta?kopia('astra-rc2'):katalog
   let dziecko,okno,zegarek=false
-  async function otworz(){
+  async function otworz(cel){
+    if(cel!==undefined&&(!wspolne||!['next','lustro','recepcja','podcast','stanowiska'].includes(cel)))throw Error('Nieznany cel')
     if(okno){await okno.cdp('Page.bringToFront');return okno}
+    if(dziecko?.stdin.writableEnded)await zamkniete()
     if(dziecko)throw Error('Trwa uruchamianie lub zamykanie RC2')
     await sprawdz(dir,wspolne?wspolneSha:wybor?wyborSha:rc3?rc3Sha:tydzien?tydzienSha:world?worldSha:trzecia?atleta3Sha:druga?atleta2Sha:atleta?atletaSha:sha)
     const sciezka=join(dir,'one/convergence/centrum-lokalne.sqlite')
@@ -152,6 +202,7 @@ export function laboratorium(profil,test=false,atleta=false,world=false){
       okno=w
       w.chrome.once('close',()=>{okno=null;node.stdin.end()})
       await w.wejdz(kod)
+      if(cel)await w.studio(cel)
       if(world)await w.trasa()
       return w
     }catch(e){
@@ -169,5 +220,10 @@ export function laboratorium(profil,test=false,atleta=false,world=false){
       throw e
     }
   }
-  return {otworz,zegarek:()=>zegarek,dziala:()=>!!okno&&!!dziecko}
+  async function zamkniete(){
+    const proces=dziecko
+    for(let i=0;proces&&proces===dziecko&&i<200;i++)await wait(100)
+    if(proces&&proces===dziecko)throw Error('Serwer nadal zamyka sesję')
+  }
+  return {otworz,zamkniete,zegarek:()=>zegarek,dziala:()=>!!okno&&!!dziecko}
 }

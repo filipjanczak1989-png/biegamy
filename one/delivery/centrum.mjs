@@ -83,8 +83,10 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
     return {wspolne:{sha:wspolneSha,dziala:wspolne.dziala(),zegarek:wspolne.zegarek()},rc3:{sha:rc3Sha,dziala:rc3.dziala()},wybor:{sha:wyborSha,dziala:wybor.dziala()},tydzien:{sha:tydzienSha,dziala:tydzien.dziala()},world2:{sha:worldSha,dziala:world2.dziala()},atleta3:{sha:atleta3Sha,dziala:atleta3.dziala()},atleta2:{sha:atleta2Sha,dziala:atleta2.dziala()},atleta:{sha:atletaSha,dziala:atleta.dziala(),zegarek:atleta.zegarek()},rc2:{sha,dziala:lab.dziala(),zegarek:lab.zegarek()},otwarta:otwartaRev===mag.stan().rev,wyniki,telefon,hosting,prototyp:!!prototyp,katalog,lista,sprawdzono:data,...mag.stan()}
   }
   const wydania=new Map(Object.entries({wspolne,world2,wybor,rc3,tydzien,atleta3,atleta2,atleta,rc2:lab})
-    .map(([id,w])=>['/'+id,jedenStart(()=>w.otworz())]))
+    .map(([id,w])=>['/'+id,jedenStart(cel=>w.otworz(cel))]))
+  const studio=new Set(['/next','/lustro','/recepcja','/podcast','/stanowiska'])
   const statyczne=new Map([
+    ['/sygnal.mjs',['text/javascript',plik('sygnal.mjs')]],
     ['/',['text/html',plik('index.html').toString().replace('TOKEN',token)]],
     ['/app.js',['text/javascript',plik('app.js')]],['/styl.css',['text/css',plik('styl.css')]],
     ['/trasa.png',['image/png',plik('../pwa/odbior/live-trasa.png')]],
@@ -108,7 +110,11 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
     try{
       const s=mag.stan()
       if(req.url!=='/stan'&&req.headers['x-rev']!==String(s.rev))return res.writeHead(409).end()
-      if(wydania.has(req.url))await wydania.get(req.url)()
+      if(studio.has(req.url)){
+        if(wspolne.dziala())return res.writeHead(409).end()
+        await wydania.get('/wspolne')(req.url.slice(1))
+      }
+      else if(wydania.has(req.url))await wydania.get(req.url)()
       else switch(req.url){
         case '/stan':break
         case '/diagnostyka':
@@ -134,7 +140,7 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
       }
       res.end(JSON.stringify(await diagnoza()))
     }catch(e){
-      res.writeHead(e.code==='WSTRZYMANO'?423:e.code==='EEXIST'?409:422).end()
+      res.writeHead(e.code==='NIEPELNE'?424:e.code==='WSTRZYMANO'?423:e.code==='EEXIST'?409:422).end()
     }finally{blokada=false}
   })
   const adres=url(await nasluch(http,0))

@@ -16,6 +16,8 @@ function widok(s){
   $('wspolne').textContent=s.wspolne.dziala?'Wróć do wspólnego wydania ↗':'Uruchom wspólne wydanie ↗'
   $('info-wspolne').textContent='Dane syntetyczne, nie nominacja RC3 · '+s.wspolne.sha.slice(0,8)+(s.wspolne.dziala?(s.wspolne.zegarek?' · symulator zegarka':' · bez symulatora zegarka, port 8191 zajęty'):'')
   $('info-wspolne').title=s.wspolne.sha
+  $('wejscia').hidden=s.wspolne.dziala
+  $('studio-opis').textContent=s.wspolne.dziala?'Sesja trwa. Wróć do wspólnego wydania. Właściciel ma dostęp do recepcji, stanowisk i podcastu. Zawodnik znajdzie Czesława w Laboratorium.':'Wybierz ekran startowy wspólnego wydania. Next używa danych przykładowych.'
   $('world2').textContent=s.world2.dziala?'Wróć do World 2.0 ↗':'Uruchom World 2.0 ↗'
   $('info-world2').textContent='Sterowanie W i + / − · tylko symulacja · '+s.world2.sha.slice(0,8)
   $('info-world2').title=s.world2.sha
@@ -84,7 +86,8 @@ async function wykonaj(akcja,cicho=false){
   btn.forEach(b=>b.disabled=true);if(!cicho)msg.textContent=akcja==='rc2'?'Sprawdzam RC2 i loguję konto próbne…':'Sprawdzam…'
   try{
     const r=await fetch('/'+akcja,{method:'POST',headers:{'X-Centrum':stan,'X-Rev':String(rev)}})
-    if(!r.ok&&[422,423].includes(r.status)&&['wspolne','rc3','wybor','rc2','atleta','atleta2','atleta3','tydzien','world2'].includes(akcja)){
+    if(r.status===424)throw Error('Brak plików startowych One. Uzupełnij kopię wspólnego wydania, potem wykonaj diagnostykę.')
+    if(!r.ok&&[422,423].includes(r.status)&&['recepcja','stanowiska','podcast','next','lustro','wspolne','rc3','wybor','rc2','atleta','atleta2','atleta3','tydzien','world2'].includes(akcja)){
       throw Error('Start zatrzymany. Sprawdź kopię wydania, Chrome i inne otwarte okna. Kliknij „Wykonaj diagnostykę”, aby odblokować ręczny start.')
     }
     if(!r.ok)throw Error(({409:'Inne okno zmieniło wybór. Wykonaj diagnostykę.',503:'Brak połączenia z GitHubem. Lokalne wersje pozostają dostępne.'})[r.status]??'Nie udało się wykonać operacji. Sprawdź pliki i dostępność serwera.')
@@ -101,5 +104,25 @@ async function wykonaj(akcja,cicho=false){
   }finally{wTrakcie=false;btn.forEach(b=>b.disabled=false)}
 }
 document.querySelectorAll('button').forEach(b=>b.onclick=()=>wykonaj(b.id==='stan'?'diagnostyka':b.id))
+$('proba-sygnalu').onclick=async()=>{
+  const lista=$('wyniki-sygnalu')
+  try{
+    const {proba,probaRobota}=await import('/sygnal.mjs')
+    lista.replaceChildren(...[...proba(),probaRobota()].map(t=>{const el=document.createElement('li');el.textContent=t;return el}))
+  }catch{lista.textContent='Nie udało się przeprowadzić próby. Sprawdź połączenie z Centrum.'}
+}
+function mozliwosci(){
+  const glosy=window.speechSynthesis?.getVoices().filter(g=>g.localService&&/^pl(-|$)/i.test(g.lang))
+  const dane=[
+    ['Kamera',!!navigator.mediaDevices?.getUserMedia],
+    ['Bluetooth LE',!!navigator.bluetooth?.requestDevice],
+    ['Pełny ekran',document.fullscreenEnabled]
+  ]
+  const wpisy=dane.map(([nazwa,ok])=>nazwa+' · '+(ok?'przeglądarka udostępnia API':'brak API w tym oknie'))
+  wpisy.push('Lokalne głosy polskie · '+(glosy?.length||'nie wykryto'))
+  $('mozliwosci').replaceChildren(...wpisy.map(t=>{const li=document.createElement('li');li.textContent=t;return li}))
+}
+window.speechSynthesis?.addEventListener('voiceschanged',mozliwosci)
+mozliwosci()
 wykonaj('stan')
 const odczyt=setInterval(()=>{if(!document.hidden)wykonaj('stan',true)},60000)

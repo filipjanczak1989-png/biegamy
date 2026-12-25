@@ -59,6 +59,9 @@ for(const wersja of ['rc2','atleta','atleta2','atleta3','tydzien','rc3','wybor',
   for(const id of ['rc2','atleta','atleta2','atleta3','tydzien','rc3','wybor','wspolne'])if(id!==wersja)assert.equal(s[id].dziala,false)
   assert.equal(await lab.otworz(),okno)
   for(const [i,nazwa] of ['Trener','Właściciel','Zawodnik'].entries()){
+    const gotowy="!!document.querySelector('nav:not([inert])')&&!!document.querySelector('main:not([inert])')&&!document.querySelector('header select')?.closest('[inert]')"
+    for(let j=0;j<100&&!await js(gotowy);j++)await wait(150)
+    assert.ok(await js(gotowy),'Gotowość przed zmianą roli na '+nazwa)
     if(i)await js("(()=>{const e=document.querySelector('header select');e.selectedIndex="+i+";e.dispatchEvent(new Event('change'))})()")
     let tekst=''
     for(let j=0;j<60;j++){

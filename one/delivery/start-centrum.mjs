@@ -7,10 +7,10 @@ import {once} from 'node:events'
 // Jedna próba na kliknięcie. Po błędzie tylko świadoma diagnostyka odblokowuje start.
 export function jedenStart(fn){
   let blad=false,trwa=false
-  async function start(){
+  async function start(...args){
     if(blad||trwa)throw Object.assign(Error('Start wstrzymany'),{code:'WSTRZYMANO'})
     trwa=true
-    try{return await fn()}catch(e){blad=true;throw e}finally{trwa=false}
+    try{return await fn(...args)}catch(e){blad=true;throw e}finally{trwa=false}
   }
   start.odblokuj=()=>{if(!trwa)blad=false}
   return start
