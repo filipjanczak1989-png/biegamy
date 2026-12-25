@@ -41,7 +41,7 @@ const wejscie=async(port,q)=>{
   return {s:r.status,j:await r.json().catch(()=>null)}
 }
 
-test('gospodarz: tryb docelowy bez dróg laboratoryjnych, usunięcie konta sprząta też kopie, zdrowie bez danych osób',async t=>{
+test('gospodarz: tryb docelowy bez dróg laboratoryjnych, usunięcie konta sprząta też kopie, zdrowie bez danych osób',{skip:process.platform==='win32'&&'próba zabiera serwerowi katalog baz w trakcie pracy, a serwer stoi tylko na Linuksie'},async t=>{
   const {bazy,kopie}=katalogi(t),w=wydawcaProbny(osoby),adres=await w.start(),dziennik=[]
   t.after(()=>w.zamknij())
   const kluczKopii=randomBytes(32).toString('hex'),klucz=Buffer.from(kluczKopii,'hex')

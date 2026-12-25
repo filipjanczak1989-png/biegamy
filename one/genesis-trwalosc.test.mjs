@@ -92,12 +92,16 @@ process.stdout.write('start\\n')
 for(;;){
   proba(()=>g.udzielZgody('z',{...q,tekst:'zgoda-v1'}))
   proba(()=>g.cofnijZgody('z',q))
+  process.stdout.write('.')
 }`)
   let poprzedni=0
   for(let runda=0;runda<3;runda++){
     const p=spawn(process.execPath,['--no-warnings',skrypt,plik],{stdio:['ignore','pipe','inherit']})
     const koniec=once(p,'exit')
-    await Promise.race([once(p.stdout,'data'),koniec.then(()=>assert.fail('pisarz zakończył się przed startem'))])
+    // Najpierw kilka pełnych obrotów, potem jeszcze chwila, żeby śmierć wypadła w dowolnym miejscu zapisu.
+    let postep=''
+    const rusza=new Promise(ok=>p.stdout.on('data',d=>{postep+=d;if(postep.split('.').length>4)ok()}))
+    await Promise.race([rusza,koniec.then(()=>assert.fail('pisarz zakończył się przed startem'))])
     await new Promise(r=>setTimeout(r,120+runda*60))
     p.kill('SIGKILL')
     await koniec

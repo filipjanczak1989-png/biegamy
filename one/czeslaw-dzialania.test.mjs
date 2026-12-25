@@ -120,8 +120,7 @@ test('trener: trening dla zawodnika, notatka i zawody jako propozycje; serwer sp
   assert.equal((await s.post('czeslaw',{tekst:'Zleć spokojny bieg 5 km jutro',miejsce:'zawodnik',cel:'ania'},piotr)).s,403)
   // Rozmowa trenera o zawodniku z propozycją nadal nie jest zapisywana.
   const db=new DatabaseSync(s.pliki.klub,{readOnly:true})
-  t.after(()=>db.close())
-  assert.equal(db.prepare("SELECT count(*) n FROM czeslaw_rozmowy WHERE osobowosc='trener' AND tekst LIKE '%Zle%'").get().n,0)
+  try{assert.equal(db.prepare("SELECT count(*) n FROM czeslaw_rozmowy WHERE osobowosc='trener' AND tekst LIKE '%Zle%'").get().n,0)}finally{db.close()}
 })
 
 test('reguły działań na podanych odczytach: konsekwencje z planu, formy i startów; rola i kontekst rozstrzygają, które działanie w ogóle istnieje',async()=>{

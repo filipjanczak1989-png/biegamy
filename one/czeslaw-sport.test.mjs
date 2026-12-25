@@ -299,8 +299,7 @@ test('prawdziwy serwer: sześć pytań Dyrektora dostaje odpowiedź z danych One
   const h=(await s.ok('czeslawHistoria',{},ania)).wpisy
   assert.deepEqual(h.filter(w=>w.kto==='czlowiek').map(w=>w.tekst),PYTANIA.filter(t=>t!==PYTANIA[3]))
   const db=new DatabaseSync(s.pliki.klub,{readOnly:true})
-  t.after(()=>db.close())
-  assert.equal(db.prepare("SELECT count(*) n FROM czeslaw_rozmowy WHERE tekst LIKE '%Tętno na powt%' OR tekst LIKE '%Które interwały%'").get().n,0)
+  try{assert.equal(db.prepare("SELECT count(*) n FROM czeslaw_rozmowy WHERE tekst LIKE '%Tętno na powt%' OR tekst LIKE '%Które interwały%'").get().n,0)}finally{db.close()}
   // Druga zawodniczka pyta o to samo i nie dostaje niczego z danych Ani. Trener nie ma tej warstwy wcale.
   const ela=await x.wejdz('ela')
   for(const tekst of PYTANIA)assert.doesNotMatch((await pytaj(tekst,ela)).tresc,/Półmaraton Wiosenny|56 km|46:40|Interwały z 2026-12-23|CTL \d/,tekst)
@@ -405,9 +404,10 @@ test('silnik i serwer: trener pyta o swoją zawodniczkę przez odczyty z polem c
     // Zły kształt celu zatrzymuje albo bramka tożsamości serwera (403), albo silnik (400). Ważne, że nic nie przechodzi.
     assert.ok([400,403].includes((await s.post(typ,q,sesja)).s),typ+' '+JSON.stringify(q))
   // Nic z rozmów o Ani nie zostało w bazie Czesława ani w historii trenera.
-  const db=new DatabaseSync(s.pliki.klub,{readOnly:true})
-  t.after(()=>db.close())
-  const wBazie=()=>db.prepare("SELECT tekst FROM czeslaw_rozmowy WHERE osobowosc='trener'").all().map(r=>r.tekst)
+  const wBazie=()=>{
+    const db=new DatabaseSync(s.pliki.klub,{readOnly:true})
+    try{return db.prepare("SELECT tekst FROM czeslaw_rozmowy WHERE osobowosc='trener'").all().map(r=>r.tekst)}finally{db.close()}
+  }
   assert.deepEqual([wBazie(),(await s.ok('czeslawHistoria',{},piotr)).wpisy],[[],[]])
   // Trenerka bez relacji i trener pytający o nieistniejącą osobę: serwer odrzuca polecenie na bramce tożsamości, zanim Czesław cokolwiek przeczyta.
   for(const r of [await o('Jak wygląda jej forma?',await x.wejdz('tola','trener')),await o('Jak wygląda jej forma?',piotr,'nieznana')]){

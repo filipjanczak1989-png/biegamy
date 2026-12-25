@@ -241,7 +241,8 @@ const lista=[
   ["profil-sportowy.mjs","z.wpisy.filter(x=>x.grupa==='bieg'&&","z.wpisy.filter(x=>",N],
   ["zespol-trenera.mjs","!ZDROWOTNE.includes(x.rodzaj)&&","",M],
   ["zespol-trenera.mjs","z.bol===true,p.poczatekZakresu?.(s,a.id,'odczucia')??0,p.poczatekZakresu?.(s,a.id,'bol')??0,","p.poczatekZakresu?.(s,a.id,'odczucia')??0,",M],
-  ["zespol-trenera.mjs","z.odczucia===true,","",O],
+  // Zgodę na odczucia i jej początek razem: od zasady pierwszego nadania sam początek wystarcza, więc usunięcie samej zgody niczego nie zmienia.
+  ["zespol-trenera.mjs","z.odczucia===true,z.bol===true,p.poczatekZakresu?.(s,a.id,'odczucia')??0,","z.bol===true,",O],
   ["zespol-trenera.mjs",",p.sladDziennika(s,a.id)]","]",O],
   ["pamiec-osob.mjs","['UPDATE',['OLD','NEW']]","",O],
   ["pamiec-osob.mjs","    if(o!==obce){\n      obce=o\n      osoby.clear()\n    }\n","",O],

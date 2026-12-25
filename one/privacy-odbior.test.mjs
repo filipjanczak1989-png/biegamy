@@ -7,7 +7,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {cpSync,existsSync,mkdtempSync,readFileSync,readdirSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
-import {join} from 'node:path'
+import {basename,dirname,join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {DatabaseSync} from 'node:sqlite'
 import {SYSTEM} from './genesis/genesis.mjs'
@@ -247,7 +247,7 @@ test('odbiór 5 · kopia danych ma wszystko, co Ania zostawiła, i nic cudzego; 
   assert.ok(pliki.length>=4,'pliki baz: '+pliki.map(([n])=>n).join(', '))
   const bajty=n=>readFileSync(n).toString('latin1')
   for(const [nazwa,p] of pliki){
-    const katalog=p.slice(0,p.lastIndexOf('/')),baza=p.slice(p.lastIndexOf('/')+1)
+    const katalog=dirname(p),baza=basename(p)
     for(const plikBazy of readdirSync(katalog).filter(n=>n.startsWith(baza))){
       const b=bajty(join(katalog,plikBazy))
       for(const co of ['ANIA-NOTATKA','ANIA-PRODUKT'])assert.ok(!b.includes(co),nazwa+' ('+plikBazy+') nadal zawiera '+co)
@@ -646,7 +646,7 @@ test('odbiór 10 · kopia danych i usunięcie po etapach 1 do 3: komplet własny
   // Usunięcie Ani.
   assert.equal((await q('usunKonto','ania',{potwierdzenie:'USUŃ KONTO',klucz:'usun-ania'})).s,200)
   const bajty=()=>Object.entries(s.pliki).filter(([,p])=>typeof p==='string').flatMap(([nazwa,p])=>{
-    const katalog=p.slice(0,p.lastIndexOf('/')),baza=p.slice(p.lastIndexOf('/')+1)
+    const katalog=dirname(p),baza=basename(p)
     return readdirSync(katalog).filter(n=>n.startsWith(baza)).map(n=>[nazwa+'/'+n,readFileSync(join(katalog,n)).toString('latin1')])})
   for(const [nazwa,b] of bajty())for(const co of ['TRENER-NOTATKA-O-ANI','ANIA-BLOK','ANIA-GRUPA','ANIA-POSILEK'])assert.ok(!b.includes(co),nazwa+' nadal zawiera '+co)
   assert.match(JSON.stringify(await s.ok('notatkiTrenera',{cel:'ela'},await x.piotr())),/TRENER-NOTATKA-O-ELI/,'notatka o Eli zostaje')
@@ -722,7 +722,7 @@ test('odbiór 11 · własne starty, jadłospis, zakupy i rozmowy zawodników: ty
   for(const j of [odEli,odTrenera])assert.ok(!Buffer.from(j,'base64').toString('latin1').includes('GPS-TAJNE'),'zdjęcie niesie miejsce wykonania')
   assert.deepEqual([await jpegDla(ela,{id:x.fotoTrenera,mini:false}),await jpegDla(await x.piotr(),{id:x.fotoEli,mini:false,cel:'ania'}),await jpegDla(await x.piotr(),{id:x.fotoEli,mini:false})],[null,null,null],'cudze zdjęcie po numerze')
   const wBazach=()=>Object.entries(s.pliki).filter(([,p])=>typeof p==='string').flatMap(([nazwa,p])=>{
-    const katalog=p.slice(0,p.lastIndexOf('/')),baza=p.slice(p.lastIndexOf('/')+1)
+    const katalog=dirname(p),baza=basename(p)
     return readdirSync(katalog).filter(n=>n.startsWith(baza)).map(n=>[nazwa+'/'+n,readFileSync(join(katalog,n)).toString('latin1')])})
   for(const [nazwa,b] of wBazach())assert.ok(!b.includes('ANIA-GPS-TAJNE'),nazwa+' przechowuje miejsce wykonania zdjęcia')
   // Wynik startu i statystyki: Ela i trener bez relacji nie dostają ich żadnym poleceniem (przegląd wyżej i niżej), trener Ani tak.
@@ -739,7 +739,7 @@ test('odbiór 11 · własne starty, jadłospis, zakupy i rozmowy zawodników: ty
   // Usunięcie: nic Ani nie zostaje w bazach. To, co napisała Ela, należy do Eli.
   assert.equal((await q('usunKonto',{potwierdzenie:'USUŃ KONTO',klucz:'usun-ania'})).s,200)
   const bajty=Object.entries(s.pliki).filter(([,p])=>typeof p==='string').flatMap(([nazwa,p])=>{
-    const katalog=p.slice(0,p.lastIndexOf('/')),baza=p.slice(p.lastIndexOf('/')+1)
+    const katalog=dirname(p),baza=basename(p)
     return readdirSync(katalog).filter(n=>n.startsWith(baza)).map(n=>[nazwa+'/'+n,readFileSync(join(katalog,n)).toString('latin1')])})
   for(const [nazwa,b] of bajty)for(const co of ['ANIA-START','ANIA-JADLOSPIS','ANIA-SKLADNIK','ANIA-ZAKUP','ANIA-WORLD','ANIA-ROZMOWA','ANIA-ZDJECIE',odEli.slice(40,120),Buffer.from(odEli,'base64').subarray(200,264).toString('latin1')])assert.ok(!b.includes(co),nazwa+' nadal zawiera '+co.slice(0,24))
   assert.equal(await jpegDla(await x.wejdz('ela'),{id:x.fotoEli,mini:false}),null,'zdjęcie usuniętej osoby nie wychodzi')
@@ -912,7 +912,7 @@ test('odbiór 14b · zgłoszenia bólu tam, gdzie zapis działa: czyta je tylko 
   assert.ok(JSON.stringify(kopia.j).includes('ANIA-BOL-TAJNY'),'kopia danych zawiera zgłoszenie bólu')
   assert.equal((await q('usunKonto',{potwierdzenie:'USUŃ KONTO',klucz:'usun-ania-14'})).s,200)
   for(const [nazwa,p] of Object.entries(s.pliki).filter(([,p])=>typeof p==='string')){
-    const katalog=p.slice(0,p.lastIndexOf('/')),baza=p.slice(p.lastIndexOf('/')+1)
+    const katalog=dirname(p),baza=basename(p)
     for(const n of readdirSync(katalog).filter(n=>n.startsWith(baza)))assert.ok(!readFileSync(join(katalog,n)).toString('latin1').includes('ANIA-BOL'),nazwa+'/'+n+' nadal zawiera zgłoszenie bólu')
   }
 })
@@ -1165,7 +1165,7 @@ test('odbiór 16 · Czesław: rozmowę i propozycje widzi tylko ich właściciel
   // Usunięcie konta: rozmowa, propozycja i propozycja trenera o Ani znikają z baz co do bajtu.
   assert.equal((await q('usunKonto',{potwierdzenie:'USUŃ KONTO',klucz:'usun-ania-16'})).s,200)
   for(const [nazwa,p] of Object.entries(s.pliki).filter(([,p])=>typeof p==='string')){
-    const katalog=p.slice(0,p.lastIndexOf('/')),baza=p.slice(p.lastIndexOf('/')+1)
+    const katalog=dirname(p),baza=basename(p)
     for(const n of readdirSync(katalog).filter(n=>n.startsWith(baza)))for(const co of ['ANIA-PYTANIE','ANIA-START-OD-CZESLAWA','PROPOZYCJA-O-ANI'])
       assert.ok(!readFileSync(join(katalog,n)).toString('latin1').includes(co),nazwa+'/'+n+' nadal zawiera '+co)
   }
@@ -1190,7 +1190,7 @@ test('odbiór 17 · retencja Czesława: po terminie rozmowy i niczyjej propozycj
     return JSON.stringify(r.j)
   }
   const wPlikach=co=>Object.entries(s.pliki).filter(([,p])=>typeof p==='string').flatMap(([nazwa,p])=>{
-    const katalog=p.slice(0,p.lastIndexOf('/')),baza=p.slice(p.lastIndexOf('/')+1)
+    const katalog=dirname(p),baza=basename(p)
     return readdirSync(katalog).filter(n=>n.startsWith(baza)).filter(n=>readFileSync(join(katalog,n)).toString('latin1').includes(co)).map(n=>nazwa+'/'+n)
   })
   // Kontrola dodatnia: przed terminem wszystko jest w kopii.

@@ -5,7 +5,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {mkdtempSync,readFileSync,readdirSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
-import {join} from 'node:path'
+import {dirname,join} from 'node:path'
 import {SYSTEM} from './genesis/genesis.mjs'
 import {srodowisko} from './convergence/srodowisko.mjs'
 import {przeglad,NAZWY} from './convergence/przeglad-odbioru.mjs'
@@ -221,7 +221,7 @@ test('pełny odbiór 4 · kopia danych, usunięcie konta i kopie zapasowe: kompl
     assert.ok(!b.includes(JPEG.subarray(0,64).toString('latin1')),nazwa+' zawiera zdjęcie Igora')
     assert.ok(b.includes('LENA-WIADOMOSC-ZOSTAJE'),nazwa+' zgubiła dane Leny')
   }
-  assert.ok(wszystko(plikiW(nowy).genesis.replace(/\/[^/]+$/,'')).length>0)
+  assert.ok(wszystko(dirname(plikiW(nowy).genesis)).length>0)
 })
 
 test('pełny odbiór 5 · rejestr izolacji mówi prawdę o poleceniach studia, wiadomości i Heritage',async t=>{

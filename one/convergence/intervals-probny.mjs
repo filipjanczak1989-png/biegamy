@@ -40,7 +40,7 @@ export function intervalsProbny({klient='probny-klient',sekret='probny-sekret-ap
   const usun=(atleta,id)=>osoba(atleta).aktywnosci.delete(id)
   async function obsluz(req,res){
     let urwana=false
-    const a=new URL(req.url,'http://x'),wyslij=(kod,tresc,naglowki={})=>urwana?res.destroy():res.writeHead(kod,{'content-type':'application/json',...naglowki}).end(tresc===undefined?'':JSON.stringify(tresc))
+    const a=new URL(req.url,'http://x'),wyslij=(kod,tresc,naglowki={})=>urwana?res.destroy():res.writeHead(kod,{'content-type':'application/json',connection:'close',...naglowki}).end(tresc===undefined?'':JSON.stringify(tresc))
     dziennik.push({metoda:req.method,sciezka:a.pathname,pytanie:a.search})
     const awaria=awarie.shift()
     if(awaria==='urwana')urwana=true

@@ -6,7 +6,7 @@ import {join} from 'node:path'
 import {przebieg,sprawdz} from './genesis/przebieg.mjs'
 
 // Zestaw mutacji ma mówić „wykryta” tylko wtedy, gdy test zawiódł na kodzie. Sam limit czasu nie jest wynikiem.
-test('mutację wykrywa asercja albo wyjątek, a nie limit czasu',async t=>{
+test('mutację wykrywa asercja albo wyjątek, a nie limit czasu',{skip:process.platform==='win32'&&'zestawy usterek działają tylko na Linuksie'},async t=>{
   const k=mkdtempSync(join(tmpdir(),'dowod-'));t.after(()=>rmSync(k,{recursive:true,force:true}))
   const plik=(nazwa,tresc)=>{writeFileSync(join(k,nazwa+'.test.mjs'),"import test from 'node:test'\nimport assert from 'node:assert/strict'\nimport {createServer} from 'node:http'\n"+tresc);return join(k,nazwa+'.test.mjs')}
   const dobry=plik('dobry',"test('dobry',()=>{})"),wisi=plik('wisi',"test('wisi',()=>new Promise(ok=>setTimeout(ok,1e6)))")

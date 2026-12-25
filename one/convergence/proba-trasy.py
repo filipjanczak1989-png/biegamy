@@ -31,6 +31,14 @@ def sprawdz(p, nazwa):
         wady.append(nazwa + ': ' + slad.group(0))
     if not p.evaluate('document.documentElement.scrollWidth <= innerWidth'):
         wady.append(nazwa + ': przewijanie w poziomie')
+    # Tekst, który nie mieści się w swoim polu i jest po cichu ucinany. Zależy od czcionki, a ta jest inna na Windows i na Linuksie.
+    uciete = p.evaluate("""[...document.querySelectorAll('header *, nav *, main *')].filter(e=>{
+      if(e.clientWidth<=1||e.clientHeight<=1||!e.innerText?.trim()||e.closest('[inert],.sig-ukryte'))return false
+      const s=getComputedStyle(e)
+      return s.visibility==='visible'&&(/hidden|clip/.test(s.overflowX)&&e.scrollWidth>e.clientWidth+1||/hidden|clip/.test(s.overflowY)&&e.scrollHeight>e.clientHeight+4)
+    }).map(e=>e.tagName+'.'+e.className+' „'+e.innerText.trim().slice(0,40).replace(/\\s+/g,' ')+'” '+[e.scrollWidth,e.clientWidth,e.scrollHeight,e.clientHeight])""")
+    if uciete:
+        wady.append(nazwa + ': ucięty tekst ' + '; '.join(uciete[:4]))
     puste = p.evaluate("[...document.images].filter(i=>i.complete&&!i.naturalWidth&&i.getAttribute('src')).map(i=>i.getAttribute('src'))")
     if puste:
         wady.append(nazwa + ': brak obrazu ' + ', '.join(puste[:3]))
