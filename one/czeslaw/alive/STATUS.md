@@ -34,7 +34,7 @@ Najpierw wzorzec w Blenderze (Cycles), potem wersje dla przeglądarki wypalone z
 
 ### Podobieństwo
 
-`zrodlo/dopasuj.py` ustawia siatkę i trzy kamery tak, by punkty twarzy pokryły się z trzema ujęciami naraz. Średnia odległość punktów: 2,4 mm, 2,6 mm i 5,5 mm. Najgorzej wypadają uszy i broda. `zrodlo/foto.py` rzutuje barwę i drobne zmarszczki zdjęcia na tę bryłę, a oczy, zęby, brwi i wąs są osobnymi elementami 3D. Głowa obraca się o pełne 360°, nie jest odkształcanym zdjęciem. Bok i tył są odtworzone z domysłu, bo nie ma ich na żadnym ujęciu.
+`zrodlo/dopasuj.py` ustawia siatkę i trzy kamery tak, by punkty twarzy pokryły się z trzema ujęciami naraz. Średnia odległość punktów: 2,6 mm, 2,9 mm i 7,4 mm. Najgorzej wypadają uszy i broda. Zdjęcia prawie na wprost nie pilnują głębokości, więc profil trzymają założone, typowe proporcje twarzy, a nie pomiar z grafiki. `zrodlo/foto.py` rzutuje barwę i drobne zmarszczki zdjęcia na tę bryłę, a oczy, zęby, brwi i wąs są osobnymi elementami 3D. Głowa obraca się o pełne 360°, nie jest odkształcanym zdjęciem. Bok i tył są odtworzone z domysłu, bo nie ma ich na żadnym ujęciu.
 
 Uczciwie o granicach:
 

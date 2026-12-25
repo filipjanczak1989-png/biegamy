@@ -42,6 +42,10 @@ for i in(0,1,2):lo[nk+nm+7*i+6]=.7;hi[nk+nm+7*i+6]=8
 extra=np.zeros((NC,3));KON=[]
 def bryla(w,idx):return P[idx]+extra[idx]+np.tensordot(w,B[:,idx],1)
 WL={k:1. for k in L};WL.update({k:.35 for k in L if k[:2]=='br' and k!='broda'});WL['nos']=.5;WL['broda']=.9;WL['nasada']=.7;[WL.update({'ucho'+s:.45,'platek'+s:.6,'pg'+s:1.8,'pd'+s:1.8,'oz'+s:1.3}) for s in'lp']
+# głębokość profilu względem zewnętrznych kącików oczu, w metrach: zdjęcia prawie na wprost jej nie pilnują
+GLEB=dict(nos=.050,podst=.032,nasada=.019,warga=.032,broda_z=.028,broda=.027)
+def glebokosc(w):
+  o=bryla(w,[L['ozl'],L['ozp']])[:,1].mean();return A([o-y-GLEB[k] for k,y in zip(GLEB,bryla(w,[L[k] for k in GLEB])[:,1])])
 def wybor(x):
   global KON;KON=[];V=bryla(x[:nk+nm],gl)
   for i,u in enumerate('ABC'):
@@ -55,11 +59,12 @@ def reszty(x,prior=1.):
   for i,u in enumerate('ABC'):
     k=x[nk+nm+7*i:][:7];nz=list(UJ[u]);q=rzut(bryla(w,[L[a] for a in nz]),k);sk=np.exp(k[5])/1000;r.append(((q-A([UJ[u][a] for a in nz]))*A([WL[a] for a in nz])[:,None]/sk**.75).ravel());ko=[z for z in KON if z[0]==u]
     if ko:q=rzut(bryla(w,[z[4] for z in ko]),k);r.append((q[:,0]-A([z[2] for z in ko]))/sk**.75*.8)
-  return np.concatenate(r+[prior*.55*(x-x0)/sig])
+  r.append(glebokosc(w)*1000*2.);return np.concatenate(r+[prior*.55*(x-x0)/sig])
 x=x0.copy()
 for krok in range(5):
   wybor(x);s=least_squares(reszty,x,bounds=(lo,hi),max_nfev=14);x=np.clip(s.x,lo+1e-9,hi-1e-9)
 def blad(x):
+  print('profil mm',dict(zip(GLEB,((glebokosc(x[:nk+nm])+A(list(GLEB.values())))*1000).round(1))))
   for i,u in enumerate('ABC'):
     k=x[nk+nm+7*i:][:7];nz=list(UJ[u]);q=rzut(bryla(x[:nk+nm],[L[a] for a in nz]),k);e=np.linalg.norm(q-A([UJ[u][a] for a in nz]),axis=1)/np.exp(k[5])*1000;print(u,'sr mm %.1f'%e.mean(),'najgorsze',sorted(zip(e.round(1),nz))[-5:],'kat',np.degrees(k[:3]).round(),'skala',np.exp(k[5]).round(),'odl',k[6].round(2))
 blad(x)
@@ -70,13 +75,14 @@ for runda in range(3):
     k=x[nk+nm+7*i:][:7];sk=np.exp(k[5])
     for a,c_ in UJ[u].items():pk.append((L[a],k,A(c_,float),sk,WL[a],A([1,1.])))
   for u,s,a,b,j in KON:k=x[nk+nm+7*'ABC'.index(u):][:7];pk.append((j,k,A([a,b],float),np.exp(k[5]),.8,A([1,0.])))
-  I=sorted({p[0] for p in pk});m={a:i for i,a in enumerate(I)};X=v[I];r2=lambda a,b:((a[:,None]-b[None])**2).sum(-1);ks=lambda a,b:np.exp(-r2(a,b)/2/.030**2)*.75+np.exp(-r2(a,b)/2/.013**2)*.25;M=A([-1,1,1])
-  J=np.zeros((2*len(pk),3*len(I)));y=np.zeros(2*len(pk));R=np.zeros(2*len(pk))
+  I=sorted({p[0] for p in pk}|{L[k] for k in GLEB}|{L['ozl'],L['ozp']});m={a:i for i,a in enumerate(I)};X=v[I];r2=lambda a,b:((a[:,None]-b[None])**2).sum(-1);ks=lambda a,b:np.exp(-r2(a,b)/2/.030**2)*.75+np.exp(-r2(a,b)/2/.013**2)*.25;M=A([-1,1,1])
+  ng=len(GLEB);J=np.zeros((2*len(pk)+ng,3*len(I)));y=np.zeros(2*len(pk)+ng);R=np.zeros(2*len(pk)+ng);bl_=glebokosc(w)
+  for i,k in enumerate(GLEB):h=2*len(pk)+i;J[h,3*m[L[k]]+1]=-1;J[h,3*m[L['ozl']]+1]+=.5;J[h,3*m[L['ozp']]+1]+=.5;y[h]=-bl_[i];R[h]=.002**2
   for i,(j,k,c_,sk,wg,ma) in enumerate(pk):
     p0=rzut(V[[j]],k)[0];y[2*i:2*i+2]=(c_-p0)*ma;R[2*i:2*i+2]=(1.3/wg*(sk/1000)**.75)**2
     for d in range(3):e=np.zeros(3);e[d]=1e-4;J[2*i:2*i+2,3*m[j]+d]=(rzut(V[[j]]+e,k)[0]-p0)/1e-4*ma
   def jadro(Xa,Xb):
-    a=.0045**2;K=np.kron(ks(Xa,Xb)*.55,np.eye(3))+np.kron(ks(Xa*M,Xb)*.45,np.diag([-1.,1,1]));return a*K
+    a=.0045**2;K=np.kron(ks(Xa,Xb)*.55,np.diag([1,.35,1]))+np.kron(ks(Xa*M,Xb)*.45,np.diag([-1.,.35,1]));return a*K
   Kx=jadro(X,X);al=np.linalg.solve(J@Kx@J.T+np.diag(R),y)
   d=(jadro(v[:NC][gl],X)@J.T@al).reshape(-1,3);zan=np.clip((v[:NC][gl][:,2]-1.462)/.03,0,1);zan=(zan*zan*(3-2*zan))[:,None];extra[gl]+=d*zan
   s=least_squares(reszty,x,bounds=(lo,hi),max_nfev=6,kwargs=dict(prior=1.5));x=np.clip(s.x,lo+1e-9,hi-1e-9)

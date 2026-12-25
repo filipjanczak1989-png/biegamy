@@ -158,4 +158,5 @@ for k in KADRY:
   bpy.context.view_layer.update();pk=A(ko.matrix_world.translation)
   for g_ in GALKI:
     dk=nor(pk-A(g_.location));az=np.clip(math.atan2(dk[0],-dk[1]),-.40,.40)*(.8 if abs(dk[0])<.3 else .45);el=np.clip(math.asin(dk[2])*.4,-.05,.05);g_.rotation_euler=(-el*.9,0,az*.9)
+  dz_=A(ko.matrix_world.to_3x3()@Vector((0,0,-1)));bpy.data.objects['tlo'].rotation_euler=(0,0,math.atan2(-dz_[0],dz_[1]))   # tło zawsze za postacią
   R.resolution_x=SZER;R.resolution_y=int(SZER*asp);R.filepath=f"{WY}/w_{k}{'_n' if MINA=='neutral' else ''}.png";bpy.ops.render.render(write_still=True);print('gotowe',k,flush=True)
