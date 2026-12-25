@@ -110,3 +110,7 @@ Znalezione przy przejściu wszystkich ekranów jak zwykły człowiek. Daty w sł
 | `heritage/akcje.mjs`, `heritage/most.mjs`, `heritage/wspolny.mjs`, `heritage/ciaglosc.mjs`, `heritage/spolecznosc.mjs`, nowe `heritage/ulica-one.mjs` i `heritage/ulica-scena.mjs` | żywa ulica liczona Twoim licznikiem i Twoim zachowaniem sumy po usunięciu konta. Udostępniony trening pokazywał znacznik chwili zamiast czasu biegu, teraz pokazuje czas. Wpis znajomego ma dzień publikacji i zwarty układ. Liczby w wyzwaniach bez ogonów | Astra Cloud |
 | `privacy-odbior.test.mjs` | zamek 6f zna ulicę z laboratorium i pilnuje, że nie ma jej nigdzie indziej | Klaudiusz II |
 | `convergence/proba-studia.py`, `proba-zegarka.py` | czytają dzień ze znacznika `data-dzien` i `data-termin`, a nie z napisu | to wydanie |
+
+## Film
+
+`python3 one/zywe/film.py film.mp4` buduje klub od nowa i nagrywa dwuminutowy film z prawdziwych ekranów: pulpit, mapa, Arena, finanse, wykorzystanie, plany trenerki, kreator, grafik Wiesława i jedna seria przed Smart Mirror z telefonem obok. Zegar klubu stoi na 17:40, żeby na sali był ruch niezależnie od pory nagrania. Potrzebuje Playwright i `ffmpeg`, trwa około pięciu minut.

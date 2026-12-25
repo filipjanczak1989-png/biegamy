@@ -1,5 +1,5 @@
 // Kreator klubu, porównanie wariantów i raport wykorzystania.
-import {ile,godzina,minuty,DNI} from './wspolny.mjs'
+import {ile,godzina,minuty,zamkniecie,DNI} from './wspolny.mjs'
 import {kolumny} from './wykresy.mjs'
 
 const NAZWY={lokalizacje:'nowe lokalizacje',sale:'sale',stanowiska:'stanowiska',oferta:'pozycje oferty',dokumenty:'dokumenty'}
@@ -7,7 +7,7 @@ export async function kreator(n,m){
   const x=await n.os('wdrozenie'),pierwsza=n.o.lokalizacje.find(l=>!l.zamknieta),k=n.karta(m,'Nowy klub w jednym kroku')
   n.el(k,'p','Najpierw zobaczysz, co powstanie. Nic nie zapisze się bez drugiego przycisku, a tego, co już masz, kreator nie usuwa.')
   const wynik=document.createElement('div'),g=pierwsza?.otwarte
-  const dane=q=>({wzor:q.wzor,lokalizacje:[{nazwa:q.nazwa,adres:q.adres,otwarte:DNI.map((_,i)=>i===6&&!q.niedziela?null:i>4?[minuty(q.wOd),minuty(q.wDo)]:[minuty(q.od),minuty(q.do)])},...q.kolejne.split('\n').map(w=>w.split(';').map(t=>t.trim())).filter(([a])=>a).map(([nazwa,adres])=>({nazwa,adres:adres??'',otwarte:DNI.map((_,i)=>i>4?[minuty(q.wOd),minuty(q.wDo)]:[minuty(q.od),minuty(q.do)])}))],marka:{kolor:q.kolor,powitanie:q.powitanie,haslo:q.haslo},dokumenty:q.dokumenty})
+  const dane=q=>({wzor:q.wzor,lokalizacje:[{nazwa:q.nazwa,adres:q.adres,otwarte:DNI.map((_,i)=>i===6&&!q.niedziela?null:i>4?[minuty(q.wOd),zamkniecie(q.wDo)]:[minuty(q.od),zamkniecie(q.do)])},...q.kolejne.split('\n').map(w=>w.split(';').map(t=>t.trim())).filter(([a])=>a).map(([nazwa,adres])=>({nazwa,adres:adres??'',otwarte:DNI.map((_,i)=>i>4?[minuty(q.wOd),zamkniecie(q.wDo)]:[minuty(q.od),zamkniecie(q.do)])}))],marka:{kolor:q.kolor,powitanie:q.powitanie,haslo:q.haslo},dokumenty:q.dokumenty})
   const f=n.formularz(k,[{n:'wzor',e:'Rodzaj klubu',t:'wybor',o:x.wzory.map(w=>[w.id,w.nazwa+' · '+w.stanowisk+' stanowisk'])},{n:'nazwa',e:'Nazwa klubu',v:pierwsza?.nazwa??'',max:60},{n:'adres',e:'Adres',v:pierwsza?.adres??'',max:120},
     {n:'od',e:'Otwarte w tygodniu od',t:'godzina',v:g?.[0]?godzina(g[0][0]):'06:00'},{n:'do',e:'do',t:'godzina',v:g?.[0]?godzina(g[0][1]):'22:00'},{n:'wOd',e:'W weekend od',t:'godzina',v:g?.[5]?godzina(g[5][0]):'08:00'},{n:'wDo',e:'do',t:'godzina',v:g?.[5]?godzina(g[5][1]):'20:00'},{n:'niedziela',e:'Otwarte w niedzielę',t:'tak',v:true},
     {n:'kolor',e:'Kolor marki',t:'kolor',v:'#e8561e'},{n:'powitanie',e:'Powitanie na ekranach',v:'Miło Cię widzieć!',max:40},{n:'haslo',e:'Hasło pod nazwą',v:'',max:60,puste:true},

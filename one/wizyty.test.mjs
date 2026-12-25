@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import {mkdtempSync} from 'node:fs'
 import {join} from 'node:path'
 import {tmpdir} from 'node:os'
+import {DatabaseSync} from 'node:sqlite'
 import {platforma} from './platforma.mjs'
 import {dane} from './dane.mjs'
 import {seriaSQLite} from './seria-sqlite.mjs'
@@ -80,6 +81,31 @@ test('Dawny zapis nie wymyśla wizyt, brak dziennika w nowym formacie blokuje od
     const s=p.otworz('b2','bm','zawodnik')
     assert.deepEqual(p.wykonaj(s,'mojeWizyty'),{wejscia:4,wpisy:[]})
   }finally{a.db.zamknij()}
+})
+
+test('Dziennik wizyt: skreślony albo zmieniony wpis zapisuje się na swoim miejscu, a dziura w dzienniku zamyka bazę',()=>{
+  const plik=sciezka(),a=otworz(plik)
+  a.wywolaj('rezerwuj')
+  const w=nr=>({org:'bm',klient:'b'+nr,numer:nr}),pelny=wizyty=>a.db.utrwal({...a.db.migawka,wizyty})
+  pelny([1,2,3,4].map(w))
+  assert.deepEqual(a.db.migawka.wizyty.map(x=>x.numer),[1,2,3,4])
+  pelny([w(1),w(3),w(5)])
+  assert.deepEqual(a.db.migawka.wizyty.map(x=>[x.klient,x.numer]),[['b1',1],['b3',3],['b5',5]])
+  a.db.zamknij()
+  const b=seriaSQLite(plik)
+  assert.deepEqual(b.migawka.wizyty.map(x=>x.numer),[1,3,5])
+  // Pełny zapis bez jednego profilu usuwa go z tabeli. Zapis części zostawia pozostałe.
+  const m=b.migawka,nr=()=>[...b.zakresy()].sort((x,y)=>x-y)
+  b.utrwal({...m,profile:[{zakres:901},{zakres:902}]})
+  b.utrwal({...m,profile:[{zakres:903}]},{czesc:true})
+  assert.deepEqual(nr(),[901,902,903])
+  b.utrwal({...m,profile:[{zakres:902}]})
+  assert.deepEqual(nr(),[902])
+  b.zamknij()
+  const db=new DatabaseSync(plik),tabela=db.prepare("SELECT name FROM sqlite_schema WHERE type='table' AND name LIKE '%wizyt%'").get().name
+  db.exec(`DELETE FROM ${tabela} WHERE nr=2`)
+  db.close()
+  assert.throws(()=>seriaSQLite(plik),{kod:503,message:'Nieciągły dziennik wizyt.'})
 })
 
 test('Paszport czyta tylko własne wizyty i ukrywa listę innych uczestników',()=>{

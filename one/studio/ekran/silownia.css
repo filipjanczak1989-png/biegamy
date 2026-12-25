@@ -205,3 +205,8 @@ body.urzadzenie{font-size:28px}
 .urzadzenie .studio-lustro footer button{font-size:.8em;min-height:68px}
 }
 @media(orientation:landscape) and (min-width:1000px){.urzadzenie .studio-ruch{max-height:30vh}.urzadzenie:has(.studio-lustro) .u-marka{margin-bottom:12px}}
+/* Kwota z groszami ma się zmieścić w swoim polu także przy siedmiu polach w rzędzie. */
+@media(min-width:541px){.studio-miary{grid-template-columns:repeat(auto-fit,minmax(168px,1fr))}}
+:root main .studio-miary strong{font-size:clamp(1.15rem,14cqi,54px)}
+.studio-miary{background:var(--papier,#15171a)}
+.studio-miary>div{box-shadow:0 0 0 1px var(--linia)}

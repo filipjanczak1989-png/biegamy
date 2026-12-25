@@ -50,6 +50,8 @@ test('automat: serię zaczyna człowiek, powtórzenia zatwierdza człowiek, a cz
   s=q(s,'gotowe',t);assert.equal(czas(s,serie,t+ODLICZANIE_MS-1).etap,'odliczanie');t+=ODLICZANIE_MS;s=czas(s,serie,t);assert.equal(s.etap,'seria')
   s=licz(s,serie,{powtorzen:4,pewnosc:90},t+=1000);s=licz(s,serie,{powtorzen:30,pewnosc:20},t+=1000)
   assert.deepEqual([s.licznik,s.pewnosc],[4,20],'niepewna liczba nie zmienia licznika')
+  // Poprawka człowieka jest ważniejsza niż późniejsza liczba z lustra.
+  const c=licz(q(s,'popraw',t,{powt:6}),serie,{powtorzen:9,pewnosc:99},t+1000);assert.deepEqual([c.licznik,c.pewnosc],[6,100])
   s=q(s,'koniecSerii',t);s=q(s,'zapisz',t,{powt:5,kg:40,rpe:8});assert.deepEqual([s.etap,s.wyniki],['przerwa',[['Przysiad',5,40,null,2]]])
   // Przerwa mija, ale nowa seria nie rusza sama, nawet po dziewięciu minutach.
   assert.equal(czas(s,serie,t+540000).etap,'prezentacja')
@@ -146,6 +148,7 @@ test('trener: plan dla swoich, wyniki po zgodzie zawodnika, plan na zajęcia wid
   const {id:swoj}=await os('tomek','zapiszPlanSily',{nazwa:'Plan Tomka',rodzaj:'bieg',bloki:PLAN.bloki});assert.equal((await os('tomek','planySily')).find(p=>p.id===swoj).cel,'bieg')
   assert.deepEqual((await os('tomek','osobySily')).map(o=>o.id),['k1'])
   await os('tomek','przypiszPlanSily',{klucz:klucz(),plan:'obwod-grupowy',zajecia:z})
+  const cudze=await x.zajecia({nazwa:'Cudzy obwód',godzina:'20:00',prowadzacy:'max'});await odmowa(403,'tomek','przypiszPlanSily',{klucz:klucz(),plan:'obwod-grupowy',zajecia:cudze})
   assert.ok((await os('k1','mojaSila')).plany.some(q=>q.przypisanie.zajecia));assert.equal((await os('k2','mojaSila')).plany.length,0)
   assert.equal((await os('tomek','rozpiskaSily',{plan:'obwod-grupowy',zajecia:z})).osob,1)
   await odmowa(409,'tomek','rozpiskaSily',{plan:'cale-cialo',osob:4});await odmowa(404,'k2','cofnijPlanSily',{id});await os('k1','cofnijPlanSily',{id})

@@ -28,5 +28,6 @@ test('warianty: każdy następny zawiera poprzedni, nie ma ceny ani zakupu, a ra
   // Pakiet operatora zamyka siłę i Wiesława także na urządzeniu.
   const e=await x.maszyna('lustro',l);await x.operator()
   await os('nadzor','przydzielPakiet',{org:'las',pakiet:'studio-start',wersja:0});x.odNowa()
+  await odmowa(403,'wiola','kreatorKlubu',{...Q,lokalizacje:['Brzeg','Las'].map((nazwa,i)=>({nazwa:'Studio '+nazwa,adres:'ul. Leśna '+i,otwarte:G})),sprawdz:true},/Kilka lokalizacji/)
   await odmowa(403,'k1','mojaSila');assert.equal((await e.proba('sesja',{co:'gosc'})).s,403)
 })

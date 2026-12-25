@@ -1,6 +1,7 @@
 // Każda zmiana psuje jedno zabezpieczenie Studio OS. Testy muszą ją zauważyć. Zapisuje w plikach, więc uruchamiaj w osobnej kopii kodu.
 // Poza listą: organizacja przy odprawie w karnety.mjs. To drugi zamek, bo obcą osobę odrzuca też klientOk.
 // Druga taka: unieważnienie odczytu wejść w karnety.mjs, bo żadne dzisiejsze polecenie nie liczy wejść po ich zapisaniu.
+// Trzecia: zgoda przy czytaniu historii w sila.mjs. Bez niej wynik i tak nie wychodzi, bo pilnuje go zgoda przy odpowiedzi, a tę lista psuje.
 // Opcjonalnie część i liczba części, np. 1/4.
 import {readFileSync,writeFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
@@ -70,7 +71,6 @@ const lista=[
   ['sila.mjs',"wymagaj(znaOsobe(k,q.konto),403)","",SI],
   ['sila.mjs',"wymagaj(k.kim!=='T'||karnety.termin(k,z).prowadzacy===k.konto,403)\n      }","}",SI],
   ['sila.mjs',"wymagaj(x&&(k.kim==='Z'?x.konto===k.konto:k.kim!=='T'||x.trener===k.konto),404)","wymagaj(x,404)",SI],
-  ['sila.mjs',"const h=x.pokaz?historia","const h=true?historia",SI],
   ['sila.mjs',"...(x.pokaz?{sesje","...(true?{sesje",SI],
   ['sila.mjs',"if(osob<PROG_OSOB)return","if(false)return",SI],
   ['lustro.mjs',"else if(s.etap==='przerwa')s=pokaz(s,do_)","else if(s.etap==='przerwa')s=na(s,'seria',do_,null,{licznik:0})",SI],
