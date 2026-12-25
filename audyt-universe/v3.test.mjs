@@ -100,3 +100,30 @@ test('3 • kosmetyka sprawdza próg także na serwerze',()=>{
  assert.equal(szlakiOne(db,()=>3)(k,q).ramka,'zloto')
  db.close()
 })
+import {mkdtempSync,rmSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+test('2 • plik SQLite po ponownym otwarciu, poprawa jednego odcinka, klub i wycofanie',t=>{
+ const dir=mkdtempSync(join(tmpdir(),'atlas-v3-'))
+ const plik=join(dir,'stan.db')
+ let db=new DatabaseSync(plik),a=szlakiOne(db)
+ t.after(()=>{db.close();rmSync(dir,{recursive:true})})
+ const q={op:'duch',klucz:'iten/rower/symulator/false',slad:Array.from({length:161},(_,i)=>i)}
+ a(k,q)
+ a(k,{op:'etap',z})
+ db.close()
+ db=new DatabaseSync(plik)
+ a=szlakiOne(db)
+ const d=a(k,{...q,slad:q.slad.map(i=>i<=40?i/2:20+2*(i-40))})
+ assert.deepEqual(d.duchy[0].odcinki,[20,40,40,40])
+ assert.equal(d.duchy[0].czas,160)
+ assert.equal(JSON.parse(d.duchy[0].slad).at(-1),260)
+ assert.deepEqual(d.etap,z)
+ const klub={op:'klub',klub:'KLUB',ramka:'miedz'}
+ a(k,klub)
+ const inny={...k,konto:'ukryty'}
+ assert.equal(a(inny,klub).ranking.length,1)
+ assert.equal(a(inny,{op:'stan'}).duchy.length,0)
+ a(k,{...klub,klub:''})
+ assert.equal(a(inny,{op:'stan'}).ranking.length,0)
+})

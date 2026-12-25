@@ -8,12 +8,15 @@ let swiat,g=gra(),biegnie=false,ostatni=0,klatki=0,od=0
 let komunikat='',gest='',waznyDo=0,ostatniaProba=0
 let brakObrazu=false
 const adapter=ruch()
-const wyniki=new Map(),best=new Map()
+const wyniki=new Map(),best=new Map(),rekordy=new Map()
 let odcinki=[],pilot,blok
 let przebieg,poprzedni,klucz,plan=''
 const wariant=()=>['szlak','tryb','naped'].map(id=>$(id).value).join('/')+'/'+$('bez').checked
 function celSesji(){
   const czas=wyniki.get(wariant())?.[160]
+  const rekord=rekordy.get(wariant())
+  $('splity').hidden=!rekord
+  napis('splity',rekord?'Rekordy co 200 m · '+rekord.map(s=>s.toFixed(2)+' s').join(' / '):'')
   napis('wczoraj',(czas?'Duch poprzedniej pętli · '+czas.toFixed(2)+' s':'Duch pojawi się po ukończeniu pętli w tej sesji.')+(best.has(wariant())?' · Rekord '+best.get(wariant()).toFixed(2)+' s':'')+(plan?' · '+plan:''))
 }
 window.addEventListener('message',e=>{
@@ -149,7 +152,10 @@ function ustaw(){
     'Symulacja bez sprzętu. Suwak reguluje rytm. Strzałki zmieniają tor. Esc kończy grę.'
   if($('naped').value==='studio')napis('info','Stanowisko • tylko odczyt. W razie braku sygnału gra się zatrzyma. Bez zapisu śladu.')
   if(rower||$('tryb').value==='dzieci'||$('bez').checked)$('info').textContent=$('info').textContent.split('Spacja')[0]+' Gra bez skoków.'
-  if(canvas.dataset.obraz==='procesor')$('info').textContent+=' Tu obraz liczy procesor, więc jest uproszczony.'
+  if(canvas.dataset.obraz==='procesor'){
+    $('grafika').value=canvas.dataset.profil
+    $('info').textContent+=' Renderowanie CPU · maksymalnie Low.'
+  }
   wyswietl()
   rysuj(0)
 }
@@ -288,6 +294,7 @@ window.addEventListener('message',e=>{
   if(parent===window||e.source!==parent||e.origin!==location.origin||e.data?.typ!=='atlas')return
   for(const r of e.data.stan.duchy??[]){
     wyniki.set(r.szlak,JSON.parse(r.slad));best.set(r.szlak,r.czas)
+    if(r.odcinki)rekordy.set(r.szlak,r.odcinki)
   }
   celSesji()
   const z=e.data.stan.etap
@@ -557,7 +564,10 @@ async function uruchom(){
   $('start').disabled=false
   $('start').onclick=()=>{komunikat='';start()}
   $('tryb').onchange=$('naped').onchange=$('bez').onchange=ustaw
-  $('grafika').onchange=()=>{if(swiat.jakosc($('grafika').value))rysuj(0)}
+  $('grafika').onchange=()=>{
+    if(swiat.jakosc($('grafika').value))rysuj(0)
+    $('grafika').value=canvas.dataset.profil
+  }
   $('pora').onchange=()=>{swiat.pora($('pora').value);rysuj(0)}
   $('swiatlo').onclick=()=>{
     const pole=$('pora')

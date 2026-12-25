@@ -3,6 +3,8 @@ function sprawdz(ok){if(!ok)throw Object.assign(Error('World'),{kod:400})}
 export function szlakiOne(db,poziom=()=>1){
   db.exec('CREATE TABLE IF NOT EXISTS u3_stan(org TEXT,konto TEXT,dane TEXT,PRIMARY KEY(org,konto))')
   db.exec('CREATE TABLE IF NOT EXISTS u3_czas(org TEXT,konto TEXT,szlak TEXT,czas REAL,slad TEXT,PRIMARY KEY(org,konto,szlak))')
+  db.exec('CREATE TABLE IF NOT EXISTS u3_odcinki(org TEXT,konto TEXT,szlak TEXT,nr INTEGER,czas REAL,PRIMARY KEY(org,konto,szlak,nr))')
+  const dodaj=db.prepare('INSERT INTO u3_odcinki VALUES(?,?,?,?,?) ON CONFLICT(org,konto,szlak,nr) DO UPDATE SET czas=min(czas,excluded.czas)')
   return (k,q)=>{
     const {org,konto,rola}=k
     sprawdz(org&&konto&&rola==='zawodnik')
@@ -20,7 +22,15 @@ export function szlakiOne(db,poziom=()=>1){
       const {klucz,slad}=q
       sprawdz(typeof klucz==='string'&&/^(polska|iten|gory|morze|miasto|stadion)\/(trening|rower|dzieci|przygoda)\/(klawisze|symulator|ruch)\/(true|false)$/.test(klucz))
       sprawdz(Array.isArray(slad)&&slad.length===161&&slad[0]===0&&slad.every((t,i)=>Number.isFinite(t)&&t<1e6&&(!i||t-slad[i-1]>=5/18-.00001)))
-      db.prepare('INSERT INTO u3_czas VALUES(?,?,?,?,?) ON CONFLICT(org,konto,szlak) DO UPDATE SET czas=min(czas,excluded.czas),slad=excluded.slad').run(...ja,klucz,slad[160],JSON.stringify(slad))
+      db.exec('SAVEPOINT zapis_ducha')
+      try{
+        db.prepare('INSERT INTO u3_czas VALUES(?,?,?,?,?) ON CONFLICT(org,konto,szlak) DO UPDATE SET czas=min(czas,excluded.czas),slad=excluded.slad').run(...ja,klucz,slad[160],JSON.stringify(slad))
+        for(let nr=0;nr<4;nr++)dodaj.run(...ja,klucz,nr,slad[40*nr+40]-slad[40*nr])
+        db.exec('RELEASE zapis_ducha')
+      }catch(err){
+        db.exec('ROLLBACK TO zapis_ducha; RELEASE zapis_ducha')
+        throw err
+      }
     }else if(q.op==='etap'){
       const z=q.z
       sprawdz(z===null||poprawny(z))
@@ -28,6 +38,11 @@ export function szlakiOne(db,poziom=()=>1){
       zapisz()
     }else sprawdz(q.op==='stan')
     stan.duchy=db.prepare('SELECT szlak,czas,slad FROM u3_czas WHERE org=? AND konto=?').all(...ja)
+    const rekordy=new Map(stan.duchy.map(d=>[d.szlak,d]))
+    for(const r of db.prepare('SELECT szlak,nr,czas FROM u3_odcinki WHERE org=? AND konto=? ORDER BY nr').all(...ja)){
+      const d=rekordy.get(r.szlak)
+      if(d)(d.odcinki??=[])[r.nr]=r.czas
+    }
     if(stan.klub){
       const params=[org,stan.klub]
       stan.zespol=db.prepare("SELECT count(*) n FROM u3_stan WHERE org=? AND json_extract(dane,'$.klub')=?").get(...params).n

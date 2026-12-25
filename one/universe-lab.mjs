@@ -1,3 +1,4 @@
+import {randomBytes} from 'node:crypto'
 // Jedna instancja One w pamięci, wyłącznie fikcyjne konta z dane.mjs.
 import {DatabaseSync} from 'node:sqlite'
 import {fileURLToPath} from 'node:url'
@@ -28,7 +29,7 @@ export function laboratoriumUniverse(ulice){
   const organizator={...rejestr.publiczny,udzial(s,q){
     const k=sesja(s.id)
     wymagaj(k.rola==='zawodnik'&&p.kontekst(s.id).rewizja===s.rewizja)
-    wymagaj(Object.keys(q).every(f=>['id','op','zgoda','druzyna','bieg'].includes(f)))
+    wymagaj(Object.keys(q).every(f=>['id','op','zgoda','druzyna','bieg','tablica'].includes(f)))
     const e=akcje.find(a=>a.org===k.org&&a.id===q.id)
     wymagaj(e)
     const key=klucz(k.org,e.id,k.konto)
@@ -36,7 +37,7 @@ export function laboratoriumUniverse(ulice){
     wymagaj(e.publiczna&&rozlicz(e.okno,[],Date.now()).stan==='otwarte')
     if(q.op==='stan')return {uczestnicze:aktywne.has(key),druzyny:e.druzyny.map(({id,nazwa})=>({id,nazwa}))}
     wymagaj(q.op==='dolacz'&&q.zgoda===true&&(!q.druzyna||e.druzyny.some(d=>d.id===q.druzyna)))
-    const u={org:k.org,konto:k.konto,akcja:e.id,uchwyt:s.id,sesjaOne:s,publikacja:true,bieg:q.bieg===true,druzyna:q.druzyna||null}
+    const u={tablica:q.tablica===true,alias:'Tor '+randomBytes(3).toString('hex'),org:k.org,konto:k.konto,akcja:e.id,uchwyt:s.id,sesjaOne:s,publikacja:true,bieg:q.bieg===true,druzyna:q.druzyna||null}
     const stary=aktywne.get(key)
     aktywne.set(key,u)
     try{
@@ -63,6 +64,7 @@ export function laboratoriumUniverse(ulice){
         const e=akcje.find(a=>a.org===u.org&&a.id===u.akcja)
         anonim.odlacz(e,odczyt(u,'akcja'),()=>Number(aktywne.delete(key)),Date.now())
       }
+      for(const tabela of ['u3_stan','u3_czas','u3_odcinki'])db.prepare('DELETE FROM '+tabela+' WHERE konto=?').run(konto)
       g.usunKonto(konto,{konto,powod:'decyzja-uzytkownika'},'lab-'+konto)
       db.exec('COMMIT')
     }catch(err){

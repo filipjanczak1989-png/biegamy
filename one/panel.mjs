@@ -1220,6 +1220,7 @@ function tablicaAreny(k){
   const kod=el(el(root,'label','Kod pokoju'),'input')
   kod.maxLength=20
   const menu=el(root,'div','','wiersz'),tab=el(root,'section')
+  tab.className='arena3'
   const moja=sesja
   let runda=0
   async function pokazStan(op,n=++runda){

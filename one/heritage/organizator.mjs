@@ -1,3 +1,4 @@
+import {panorama} from './dzielnice.mjs'
 import {sumaPoUsunieciu} from './miasto-one.mjs'
 import {rozlicz} from '../akcje.mjs'
 import {odczytAkcji} from './akcje.mjs'
@@ -100,7 +101,7 @@ export function organizator(db,{katalog,odczyt,zegar=Date.now}){
       '<h2>'+(metry===null?'Brak publicznego wyniku':km(metry))+' / '+km(o.celM)+'</h2>'+
       (metry===null?'':'<progress aria-label="Cel ulicy" value="'+metry+'" max="'+o.celM+'"></progress>'+
        '<section class="ulica3" aria-label="Rozbudowa miasta">'+
-       (postep>=1?'<span>Park</span>':'')+(postep>=2?'<span>Stadion</span>':'')+
+       panorama(postep)+
        budynki.slice(0,postep).map(b=>'<img width="72" alt="" src="/assets/miasto/'+b+'.webp">').join('')+'</section><p>'+['Wytyczamy ulicę','Dzielnica parkowa','Dzielnica sportowa','Dzielnica pomocy','Miasto zbudowane'][postep]+'</p>')+
       (tablica.length?'<h2>Tablica uczestników</h2><p>'+tablica.join(' · ')+'</p>':'')+
       '<p>Wirtualny bieg etapowy · '+km(e.dystansM)+' z zatwierdzonych aktywności · limit dzienny '+km(o.limitM)+
@@ -110,7 +111,7 @@ export function organizator(db,{katalog,odczyt,zegar=Date.now}){
   }
   return {strona,zamknij,lista:org=>katalog().filter(e=>e.org===org&&znajdz(e.id)&&
     (arch.get(org,e.id)||rozlicz(e.okno,[],zegar()).stan!=='archiwum'))
-    .map(e=>({id:e.id,nazwa:arch.get(org,e.id)?.nazwa??nazwa(e.nazwa)}))}
+    .map(e=>({id:e.id,nazwa:arch.get(org,e.id)?.nazwa??nazwa(e.nazwa),archiwum:!!arch.get(org,e.id)}))}
 
 }
 

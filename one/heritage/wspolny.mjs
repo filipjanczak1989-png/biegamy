@@ -206,11 +206,11 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     const m=await czytaj('akcje')
     el(root,'h2','Ulice Miasta Dobra')
     for(const u of m.ulice??[]){
-      const link=el(el(root,'p'),'a',u.nazwa+' · strona wydarzenia')
+      const link=el(el(root,'p'),'a',u.nazwa+(u.archiwum?' · archiwum wydarzenia':' · strona wydarzenia'))
       link.href='/wydarzenia/'+u.id
       link.target='_blank'
       link.rel='noopener noreferrer'
-      if(m.udzialUlica){
+      if(m.udzialUlica&&!u.archiwum){
         const doc=el(root,'article')
         const id=u.id
         const status=await api('udzialUlica',{op:'stan',id}).catch(()=>null)
@@ -222,10 +222,12 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
         const druzyna=lista(doc,'Drużyna',[['','Indywidualnie'],...status.druzyny.map(d=>[d.id,d.nazwa])])
         const bieg=el(el(doc,'label','Biorę udział w biegu etapowym'),'input')
         bieg.type='checkbox'
+        const tablica=el(el(doc,'label','Pokaż na tablicy mój losowy pseudonim (bez wyniku osobistego)'),'input')
+        tablica.type='checkbox'
         const zgoda=el(el(doc,'label','Wyrażam zgodę na doliczenie zatwierdzonych aktywności do publicznych sum tej akcji i drużyny. Po usunięciu konta suma pozostanie anonimowa.'),'input')
         zgoda.type='checkbox'
         const zapisz=przycisk(doc,status.uczestnicze?'Ponów zgodę w tej sesji':'Dołącz do akcji',async()=>{
-          await api('udzialUlica',{id,op:'dolacz',zgoda:zgoda.checked,bieg:bieg.checked,druzyna:druzyna.value})
+          await api('udzialUlica',{id,op:'dolacz',zgoda:zgoda.checked,bieg:bieg.checked,druzyna:druzyna.value,tablica:tablica.checked})
           await dalej()
         })
         zapisz.disabled=true
