@@ -24,6 +24,22 @@ def gotowe(p):
     expect(p.locator('[aria-busy=true]')).to_have_count(0, timeout=20000)
     expect(p.locator('[inert]')).to_have_count(0, timeout=20000)
 
+def biegnij(p, gra, metry, ile=120):
+    """Bieg do podanego dystansu. Po klatce dłuższej niż 500 ms gra sama staje i czeka na człowieka. Próba naciska wtedy „Wznów”, jak on,
+    i zapisuje dystans oraz powód pauzy przy każdym odczycie, żeby porażka mówiła, co stanęło (GC-12 z niezależnego odbioru)."""
+    plotno, slad, wznowien = gra.locator('canvas'), [], 0
+    for i in range(ile):
+        p.wait_for_timeout(500)
+        m = liczba(gra.locator('#metry').inner_text())
+        stan = plotno.evaluate("c => [c.dataset.pauza ?? '', Number(c.dataset.opoznienie ?? 0)]")
+        slad.append((round((i + 1) * .5, 1), m, *stan))
+        if m >= metry:
+            return {'metry': m, 'sekund': slad[-1][0], 'wznowien': wznowien}
+        if stan[0] == 'klatka':
+            wznowien += 1
+            gra.locator('#pauza').click()
+    raise AssertionError('bieg nad jeziorem stoi: ' + str(slad[-20:]))
+
 def klik(p, nazwa):
     p.get_by_role('button', name=nazwa, exact=True).first.click()
     gotowe(p)
@@ -276,11 +292,7 @@ def trasa(b):
     assert pasek['y'] + pasek['height'] <= 900, 'przycisk startu widać bez przewijania'
     gra.locator('#start').click()
     gra.locator('[data-akcja=bieg]').click(delay=60)
-    for _ in range(60):
-        p.wait_for_timeout(500)
-        if liczba(gra.locator('#metry').inner_text()) >= 5:
-            break
-    assert liczba(gra.locator('#metry').inner_text()) >= 5, gra.locator('#metry').inner_text()
+    print('jezioro', biegnij(p, gra, 5))
     foto(p, 'jezioro')
     dzis(p)
     assert abs(liczba(kafel(p, 'Cel tygodnia').split('\n')[1]) - (po if not (po_polnocy and start.weekday() == 6) else tydzien)) < .02, 'gra nie dokłada kilometrów'

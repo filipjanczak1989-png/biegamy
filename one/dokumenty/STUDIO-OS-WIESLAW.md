@@ -92,7 +92,20 @@ Samego zgłoszenia nie ma w repozytorium, w żadnej gałęzi ani dokumencie, wi�
 | rezerwacja na jutro (2) | brak karnetu na ten dzień i maszyna w naprawie | wybiera osoby z karnetem i sprawne maszyny |
 | „Nie udało się przygotować laboratorium” po całej budowie | plik z regułami zmieniony bez odnowienia sumy; błąd wychodził dopiero na końcu | budowa zatrzymuje się od razu i mówi, co sprawdzić |
 
-Dziś odmów jest zero i pilnuje tego test `zywe-flagship.test.mjs`. Mniejsze studio Świetlik (`zywe/zbuduj.mjs`, prowadzi je Klaudiusz I) nadal kończy budowę z dwunastoma odmowami tego rodzaju na około tysiąc wydarzeń. Nie zmieniałem go.
+Dziś odmów jest zero i pilnuje tego test `zywe-flagship.test.mjs`.
+
+### To samo w studiu Świetlik (uzupełnienie Klaudiusza I)
+
+Zgłoszenie „dziewięć konfliktów przy generowaniu danych” dało się odtworzyć: `zywe/zbuduj.mjs` kończył budowę odmowami
+„5× obecnosc” i „4× rezerwujDla”, a po dołączeniu tablicy także „3× reakcja” i „1× komentarz”. Serwer za każdym razem miał rację:
+
+| Odmowa | Czyj błąd | Przyczyna | Poprawka |
+|---|---|---|---|
+| obecność (5) | generator | w pierwszym dniu historii potwierdzał ludzi, którzy nie mogli się jeszcze zapisać | bierze listę zapisanych z serwera |
+| rezerwacja (4) | generator, reguła klubu słuszna | zapis z wyprzedzeniem na dzień po końcu karnetu, bo następny karnet osoba kupi dopiero jutro | nie prosi o zapis bez ważnego karnetu |
+| brawo i komentarz (4) | generator | ten sam klucz dla dwóch wpisów jednej osoby z jednego dnia | klucz ma numer wpisu |
+
+Budowa Świetlika też nie ma już ani jednej odmowy, a `zywe.test.mjs` żadnej nie przepuści.
 
 ## Nowsze dostawy, których nie włączyłem
 

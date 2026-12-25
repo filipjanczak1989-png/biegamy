@@ -26,7 +26,6 @@ const lista=[
   ["czeslaw/stany.mjs","celebrating:'gratulacje'","celebrating:'radosc'",P],
   // Odpowiedź na pytanie, które padło (egzamin 150 pytań).
   ["czeslaw/silnik.mjs","        else if(prosto)wynik=prosto\n","",E],
-  ["czeslaw/silnik.mjs","&&!doPamieci&&!prosto?await rozpoznajDzialanie(","&&!doPamieci?await rozpoznajDzialanie(",E],
   ["czeslaw/wprost.mjs","  if(x)return lok(oCelu?","  if(false)return lok(oCelu?",E],
   ["czeslaw/wprost.mjs","  if(nazwany&&kiedy&&","  if(false&&nazwany&&kiedy&&",E],
   ["czeslaw/wprost.mjs","powt=serie.reduce((a,o)=>a+o.powtorzenia,0)","powt=serie.length",E],
@@ -54,6 +53,7 @@ const lista=[
   ["czeslaw/wieslaw.mjs","  if(u.humor===0)u.docinki=false\n","",W],
   ["czeslaw/wieslaw.mjs","powaga||u.szczegoly==='krotko'||odWstepu<4","powaga||u.szczegoly==='krotko'",W]
 ]
+// Poza listą: „!prosto” przy rozpoznawaniu działań. O pierwszeństwie rozstrzyga kolejność odpowiedzi, a ten warunek tylko oszczędza odczyty.
 samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 const testy=[O,E,W,P,H,T,K,J,C],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)

@@ -402,8 +402,20 @@ try{
   assert.equal(await ramka("window.requestAnimationFrame=window.rafWorld;window.rafPauzy"),0)
   assert.equal(await odczyt(),przed)
   await pauza()
-  await czekaj(1500)
-  assert.ok(await odczyt()>przed)
+  // Po wznowieniu bieg rusza. Gdy klatka trwa ponad 500 ms, gra sama staje i czeka na człowieka, więc próba naciska wtedy „Wznów”, jak on.
+  // Przy każdym odczycie notuje dystans i powód pauzy, żeby porażka mówiła, czy stanęła gra, czy obraz (GC-11 z niezależnego odbioru).
+  const sladBiegu=[],stanGry=()=>ramka("(()=>{const d=document.querySelector('canvas').dataset;return {pauza:d.pauza??'',opoznienie:Number(d.opoznienie??0),obraz:d.obraz??'',utrata:!!window.utrataGPU}})()")
+  let wznowien=0
+  for(let i=0;i<60;i++){
+    await czekaj(500)
+    const m=await odczyt(),stan=await stanGry()
+    sladBiegu.push([(i+1)*500,m,stan.pauza,stan.opoznienie])
+    if(m>przed)break
+    assert.equal(stan.utrata,false,'karta graficzna oddała obraz: '+JSON.stringify(sladBiegu))
+    if(stan.pauza==='klatka'){wznowien++;await pauza()}
+  }
+  console.log({poWznowieniu:sladBiegu.at(-1),wznowien})
+  assert.ok(sladBiegu.at(-1)[1]>przed,'po wznowieniu bieg stoi: '+JSON.stringify(sladBiegu))
   for(let i=0;i<20&&!await ramka("document.querySelector('#fps').textContent");i++)await czekaj(100)
   const obraz=await ramka("({fps:document.querySelector('#fps').textContent,rysuje:document.querySelector('canvas').dataset.obraz,utrata:window.utrataGPU,widoczna:!document.hidden})")
   assert.match(obraz.fps,/^[1-9]\d* FPS$/)

@@ -37,7 +37,9 @@ const WLASNE=[
   ['zawodniczka',['Czy jutro są rytmy?',/^Nie\. Jutro w planie: Interwały/],['Ile odcinków w czwartek?',/^Powtórzeń: 6\. W czwartek w planie/],['Przesuń jutrzejsze interwały na piątek',/Przygotowałem propozycję: Przesunąć trening Interwały/],['Jak wyszły interwały we wtorek?',/nie widzę|serię/],['Jakie tempo mam trzymać jutro na odcinkach?',/3:25 do 3:30\/km/]],
   ['zawodniczka',['Ile biegłam przedwczoraj?',/^Przedwczoraj nie masz wpisu w dzienniku\. Ostatni jest z 2026-12-22/],['Ile kilometrów od soboty?',/^Od 2026-12-19 do dziś: 1 bieg, 8 km\.$/],['Podlicz listopad',/^W listopadzie 2026 nie masz biegów w dzienniku\.$/],['Czy zrobiłam już 5 km w grudniu?',/^Tak\. Od 2026-12-01/],['Czy wczoraj było 5 km?',/^Tak\. Wczoraj/]],
   ['zawodniczka',['Kto widzi moje posiłki?',/^Posiłki widzisz tylko Ty/],['Czy trener ma dostęp do moich odczuć?',/^Odczucia po treningu trener dziś widzi/],['Jak skasować naszą rozmowę?',/„Usuń tę rozmowę”/],['Czy używasz sztucznej inteligencji?',/^Nie\. Odpowiadam z reguł/],['Gdzie cofnę zgodę?',ZGODY],['Napisz do trenera, że jestem chora',/„Wiadomości”|wstrzymaj|odpoczynek/]],
-  ['zawodniczka',['Czy złamałam 47 minut na dychę?',/^Tak\. .*46:40/],['Czy dam radę złamać 45 minut na dychę?',/45:00/],['Jak wygląda moja forma przed startem?',/Start: Bieg Wiosny/],['Co to jest TSB?',/świeżość, to forma minus zmęczenie/]]
+  ['zawodniczka',['Czy złamałam 47 minut na dychę?',/^Tak\. .*46:40/],['Czy dam radę złamać 45 minut na dychę?',/45:00/],['Jak wygląda moja forma przed startem?',/Start: Bieg Wiosny/],['Co to jest TSB?',/świeżość, to forma minus zmęczenie/]],
+  // „Przychodzi” to nie „przychód”: pytanie o ludzi nie dostaje utargu.
+  ['studio',['O której przychodzi najwięcej osób?',/^(?!.*symulowanej sprzedaży)/s]]
 ]
 async function pokoj(t){
   const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{s}=x,ania=await x.wejdz('ania')
