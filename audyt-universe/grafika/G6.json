@@ -1,0 +1,36 @@
+[
+  {
+    "id": "miasto",
+    "geometries": 30,
+    "textures": 2,
+    "tlumienie": 1,
+    "wywolania": 42,
+    "trojkaty": 50024,
+    "programy": 9,
+    "profil": "Low",
+    "skala": 0.64,
+    "szerokosc": 417,
+    "wysokosc": 235,
+    "n": 28,
+    "fps": 25.32,
+    "low": 17.21,
+    "p95": 56.4
+  },
+  {
+    "id": "stadion",
+    "geometries": 30,
+    "textures": 2,
+    "tlumienie": 1,
+    "wywolania": 37,
+    "trojkaty": 33442,
+    "programy": 10,
+    "profil": "Low",
+    "skala": 0.64,
+    "szerokosc": 417,
+    "wysokosc": 235,
+    "n": 28,
+    "fps": 46.3,
+    "low": 31.06,
+    "p95": 27.8
+  }
+]

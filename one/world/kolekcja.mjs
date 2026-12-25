@@ -102,6 +102,7 @@ export function kolekcja({id,partia,inst,szlak,grunt,azymut,scena,los,teren,opcj
       }
     }
     for(const m of [66,368,612]){
+      daj(m,-9,-6,7.5,12,8.5,0x484959,box,false)
       daj(m,-9,2,7,5.3,8,0x703829,box,false)
       for(let j=0;j<7;j++)daj(m,-9,4.6+j*.32,8-j,.35,9,0xeeeef1,box,false)
       for(let j=-2;j<3;j++)daj(m+j*1.3,-5.48,3,.12,1,.82,0xffbc64,neon,false)
@@ -138,6 +139,80 @@ export function kolekcja({id,partia,inst,szlak,grunt,azymut,scena,los,teren,opcj
       inst(piana,p,.17,.13,1.6,0xc1f4ef,azymut(i))
     }
     animuj=s=>{piana.scale.setScalar(1+.011*Math.sin(s.t*1.35));piana.position.y=.064*Math.cos(s.t*1.35)}
+  }
+  if(id==='miasto'){
+    // Pasy okien na dwóch brzegach, bez osobnych źródeł światła.
+    for(let i=0;i<80;i++){
+      const m=i*10
+      const h=14+los()*49
+      daj(m,-41,h/2-2,9,h+4,8,i%2?0x1d2541:0x26374d,box,false)
+      for(let j=2;j<h;j+=3.4)daj(m,-36.4,j,.12,.65,6,0xffcb81,neon,false)
+      daj(m,-41,h,9.3,.42,8.2,0xff8641,neon,false)
+      daj(m,3.2,.46,.08,.08,10.2,0xff9f58,neon,false)
+      daj(m,-3.15,.85,.1,.085,10.1,0x68bfff,neon,false)
+    }
+    for(const m of [42,244,543,735]){
+      daj(m,-13,7,48,.85,5,0x1a2539,box,false)
+      daj(m,-13,7.6,48,.15,5.2,0xffbd76,neon,false)
+      for(const x of [-27,-6,5]){
+        daj(m,x,7,.8,20,.8,0x364459,box,false)
+        daj(m,x,17,1,.62,1,0xe8561e,neon,false)
+      }
+      szyld(m,0,6.65,7,1.52,'BIEGAMY   /   CITY')
+    }
+    const auta=partia(new T.BoxGeometry(),36)
+    const lampy=partia(new T.BoxGeometry(),36)
+    lampy.material.emissive.set(0xff6a22)
+    animuj=s=>{
+      auta.count=lampy.count=0
+      for(let i=0;i<36;i++){
+        const d=(s.t*8+i*22.2)%800
+        daj(d,5.2,.58,1.52,1.04,3.6,i%2?0x7592af:0xaf4747,auta,false)
+        daj(d-1.82,5.2,.7,1.38,.13,.06,0xff5124,lampy,false)
+      }
+      for(const a of [auta,lampy]){a.instanceMatrix.needsUpdate=true;a.frustumCulled=false}
+    }
+    teren.material.onBeforeCompile=s=>{
+      s.vertexShader='varying vec3 droga;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ndroga=position;')
+      s.fragmentShader='varying vec3 droga;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+        vec2 p=droga.xz;
+        float a=atan(p.y,p.x)*127.324;
+        float x=length(p)-127.324;
+        float r=.61+.22*sin(59.*p.x+sin(31.*p.y))+.16*cos(112.*p.y);
+        float pole=exp(-abs(mod(a+5.,10.)-5.)*.9);
+        outgoingLight+=r*pole*(vec3(.06,.22,.38)*smoothstep(0.,3.4,-x)+vec3(.54,.18,.04)*smoothstep(0.,3.4,x));
+        #include <opaque_fragment>
+      `)
+    }
+  }
+  if(id==='stadion'){
+    const tlum=partia(new T.IcosahedronGeometry(1),2000)
+    for(let i=0;i<2000;i++){
+      const j=Math.floor(los()*6)
+      daj(los()*400,6+j,1.56+j*.68,.23,.47,.23,[0xff7432,0xf6e2bf,0x245792,0x4ab7c9][i%4],tlum)
+    }
+    for(let i=0;i<400;i+=4){
+      if(i%20===0){
+        daj(i,4,.93,.055,2,.055,0x142436)
+        daj(i,4,1.7,.1,.53,1.1,i%40?0xff7536:0x24b9ce)
+      }
+      if(i%100===0){
+        daj(i,0,.033,6.08,.02,.15,0xffffff)
+        for(let x=-2;x<=2;x++)daj(i+3,x*1.22,.034,.36,.02,1.24,0xffc859)
+      }
+    }
+    for(const m of [40,140,240,340]){
+      daj(m,9,10,.5,20,.5,0x2a3644)
+      for(let j=0;j<4;j++)daj(m,9,19+j*.56,.8,.42,6,0xfff9cd,neon)
+    }
+    const zegar=szyld(62,-10,5,14,3.5,'BIEGAMY ARENA')
+    for(const x of [-15,-5])daj(62,x,2,.33,4,.33,0x1b253e)
+    animuj=(s,noc,profil)=>{
+      zegar('ARENA  '+Math.floor(s.m)+' m  '+Math.floor(s.t)+' s')
+      const liczba=({'Spokojnie':0,'Klub':350,'Zawody':1200,'Mityng':1550,'Finał':2000})[opcje.arena]??900
+      tlum.count=Math.min(liczba,profil==='Potato'?200:profil==='Low'?650:2000)
+      tlum.position.y=.09*Math.sin(s.t*5)
+    }
   }
   return (s,noc,profil)=>{
     neon.material.emissiveIntensity=noc?1.4:.22

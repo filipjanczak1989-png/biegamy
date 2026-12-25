@@ -63,7 +63,15 @@ export function krajobraz(canvas,{galeria=false}={}){
   function zbuduj(trasa,r,canvas,kolejka,procesor){
   const polska=trasa.id==='polska',iten=trasa.id==='iten'
   let noc=false
+const stadion=trasa.id==='stadion',miasto=trasa.id==='miasto'
 function szlak(m,x=0){
+  if(stadion){
+    // Dwa okrążenia po 400 m w osi odniesienia, 4 bramy U4.
+    const L=84.39,r=(200-L)/pi,u=((m%400)+400)%400,b=u>=200?-1:1,d=u%200
+    if(d<L)return new T.Vector3(b*(r+x),1.84,b*(L/2-d))
+    const a=(d-L)/r
+    return new T.Vector3(b*(r+x)*cos(a),1.84,-b*(L/2+(r+x)*sin(a)))
+  }
   const a=m/R
   const promien=R+x+trasa.zakret*(3.1*sin(6*a)+2*cos(4*a))
   const h=1.84+trasa.wysokosc*(1.56-1.17*sin(3*a)-.39*sin(8*a))
@@ -177,6 +185,7 @@ function azymut(m){
     if(trasa.id==='stadion')return v
     if(trasa.id==='morze'&&x<-2.9){v.y-=(Math.abs(x)-2.9)*.26;return v}
     if(trasa.id==='gory'&&x<-2.9){v.y-=(Math.abs(x)-2.9)*1.78;return v}
+    if(miasto&&x>=-2.9)return v
     if(iten){v.y+=Math.max(0,Math.abs(x)-2.9)*(.06*Math.sin(m*.04)+(x>0?.08:-.19));return v}
     if(x<-2.9) v.y-=(Math.abs(x)-2.9)*(.42+.15*cos(m/R*5))
     if(x>2.9) v.y+=(x-2.9)*(.32+.18*sin(m/R*7)+.09*cos(m/R*15))
@@ -184,10 +193,22 @@ function azymut(m){
   }
   const pasy=[-30,-6,-3.3,-2.9,-2.6,-2.53,-1.6,1.6,2.53,2.6,2.9,3.3,7,15,32,63,105]
   const kolory=[0x86a954,0x97b65c,0xaaa074,0xc89b72,0xfde5b6,0xd9ad81,0xdcb387,0xd9ad81,0xfde5b6,0xc89b72,0xaaa074,0x91b75a,0x68934c,0x5c874f,0x487457,0x3e6855]
-  for(let m=0;m<petla;m+=2){
+  if(stadion){
+    pasy.splice(0,pasy.length,-32,-3.08)
+    kolory.splice(0,kolory.length,0x31854e)
+    for(let i=0;i<=5;i++){
+      const x=-3.05+i*1.22
+      if(i){pasy.push(x-.03);kolory.push(0xc34130)}
+      pasy.push(x+.03);kolory.push(0xffffff)
+    }
+    pasy.push(4.5,24)
+    kolory.push(0x35668c,0x1b2537)
+  }
+  if(miasto)kolory.fill(0x424652)
+  for(let m=0;m<(stadion?400:petla);m+=2){
     for(let i=1;i<pasy.length;i++){
       const a=pasy[i-1],b=pasy[i]
-      pas(grunt(m,a),grunt(m,b),grunt(m+2,a),grunt(m+2,b),(trasa.id==='morze'&&i<5?0xffdb94:trasa.id==='gory'&&(i<4||i>10)?0x687078:iten?(i>=4&&i<=10?0xbd4d2a:i<4?0xbf8e42:0x949344):i>=6&&i<=8?trasa.kolor:kolory[i-1]),a>3?.3:.03)
+      pas(grunt(m,a),grunt(m,b),grunt(m+2,a),grunt(m+2,b),(stadion?kolory[i-1]:trasa.id==='morze'&&i<5?0xffdb94:trasa.id==='gory'&&(i<4||i>10)?0x687078:iten?(i>=4&&i<=10?0xbd4d2a:i<4?0xbf8e42:0x949344):i>=6&&i<=8?trasa.kolor:kolory[i-1]),a>3?.3:.03)
     }
   }
   // Korona gór z dwoma grzbietami i plamami śniegu.
@@ -312,7 +333,7 @@ function azymut(m){
   for(let i=0;i<(polska?290:trasa.las);i++){
     const m=los()*petla
     const x=los()<.14&&m>40&&m<760&&(!polska||m>125&&m<245||m>490&&m<620)?-3.8-los()*3:(m<46||m>760?10:5)+los()**2*55
-    if((trasa.id==='morze'||trasa.id==='gory')&&x<6)continue
+    if(stadion||miasto&&x<17||trasa.id==='morze'&&Math.abs(m%200-30)<9||(['morze','gory'].includes(trasa.id)&&x<6))continue
     if(polska&&m>318&&m<398&&x<16)continue
     const v=grunt(m,x)
     const h=Math.min(4+los()*9,polska?(Math.abs(x)-2.75)*4:20)
@@ -482,16 +503,16 @@ function azymut(m){
     v.y+=y
     inst(mesh,v,w,h,d,c,azymut(m))
   }
-  for(let m=0;m<800;m+=10){
+  for(let m=0;m<(stadion?400:800);m+=10){
     if(trasa.id==='miasto'){
       const h=7+los()*27
       bryla(m,12,h/2,9,h,9,m%30?0x40516a:0xc88161)
-      for(let j=4;j<h;j+=3)bryla(m,7.44,j,.14,1.1,7,0xadcde1)
+      for(let j=4;j<h;j+=3)bryla(m,7.44,j,.14,1.1,7,0xd5c0a3)
       bryla(m,-4,2,.12,5,.12,0x283849)
       bryla(m,-4,4.5,.55,.3,.55,0xffdb7a)
     }else if(trasa.id==='stadion'){
       for(let j=0;j<6;j++)bryla(m,5+j,1+j*.68,1.2,1.8,11,j%2?0x213447:0xff7c35)
-      for(const x of [-1,1])bryla(m,x,.014,.07,.02,10.05,0xffffff)
+
       if(m%100===0){
         bryla(m,12,8,.35,18,.35,0x263244)
         bryla(m,12,17,1,2,6,0xfff9d1)
@@ -510,6 +531,10 @@ function azymut(m){
   if(['stadion','iten'].includes(trasa.id)){
     jezioro.material=new T.MeshLambertMaterial({color:trasa.id==='stadion'?0x429653:0xcaa451})
     jezioro.position.y=trasa.id==='stadion'?1.83:0
+    for(const lodz of lodzie)lodz.visible=false
+    pomost.visible=fale.visible=false
+  }
+  if(stadion||miasto){
     for(const lodz of lodzie)lodz.visible=false
     pomost.visible=fale.visible=false
   }
@@ -570,6 +595,7 @@ function azymut(m){
     {Potato:[30,0,0,0],Low:[48,0,0,0],Medium:[76,24,0,0],High:[105,44,26,0],Ultra:[145,65,46,28]}
   const paczki=[]
   for(const [mesh,poziom] of [[pnie,0],[igly,0],[liscie,0],[kamienie,1],[trawy,1],[krzewy,2],[detale,3],[lodygi,3]]){
+    if(stadion||miasto&&poziom>0){mesh.visible=false;continue}
     const pojemniki=Array.from({length:32},()=>[])
     const macierz=new T.Matrix4(),kolor=new T.Color()
     for(let i=0;i<mesh.count;i++){
@@ -628,7 +654,7 @@ function azymut(m){
     fale.count=Math.round(ileFal*ile/2600)
     obloki.visible=!polska&&mapa>0
     ptaki.visible=nazwa==='High'||nazwa==='Ultra'
-    droga.visible=!polska&&mapa>0
+    droga.visible=!polska&&!stadion&&mapa>0
     woda.uniforms.odbicia.value=+(ptaki.visible&&['polska','morze','miasto'].includes(trasa.id))
     if(!woda.uniforms.odbicia.value&&lustro){
       lustro.dispose()

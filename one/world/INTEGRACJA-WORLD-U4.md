@@ -37,3 +37,5 @@ Do każdego G dołączono audyt-universe/grafika/G*.jpg i JSON z Chromium SwiftS
 - G4 • Iten i cztery warianty sezonowe Polski, wspólne cząstki. 28/28 testów World i v4. Sześć kluczy U4 bez zmian. Pory roku to warianty barw i efektów, bez osobnej mapy wsi. Roślinność Polski zwiększa koszt.
 
 - G5 • Alpejskie galerie, wodospady i wybrzeże z molami. 28/28 testów World i v4. Wysokość wg atlasu. Odcinki mostowe mają barierki, woda kaskad jest stylizowana, brak symulacji płynów.
+
+- G6 • Metropolia nad rzeką i Arena z dwiema pętlami 400 m. 28/28 testów World i v4. RC4 przeszedł. Tory gry pozostają oddalone o 1,63 m, pasy wizualne mają 1,22 m. Zegar stadionowy pokazuje czas symulacji. Brak homologacji bieżni.
