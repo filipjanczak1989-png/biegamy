@@ -10,7 +10,7 @@ export function odczytAkcji(db,{wydarzenie,odczyt,zegar=Date.now}){
     org TEXT,id TEXT,metry INTEGER,progi TEXT NOT NULL,PRIMARY KEY(org,id))`)
   const zamkniete=db.prepare('SELECT metry,progi FROM heritage_zamkniete WHERE org=? AND id=?')
   const zapisz=db.prepare('INSERT OR IGNORE INTO heritage_zamkniete VALUES(?,?,?,?)')
-  return function raport(upowaznienie){
+  return function raport(upowaznienie,grupy=null){
     const e=wydarzenie(upowaznienie)
     wymagaj(e?.zatwierdzone===true&&[e.org,e.id].every(x=>typeof x==='string'&&x.trim()))
     const klucz=[e.org,e.id]
@@ -48,11 +48,13 @@ export function odczytAkcji(db,{wydarzenie,odczyt,zegar=Date.now}){
         wymagaj(Number.isSafeInteger(brutto[zrodlo]))
       }
     }
-    const wynik=licznik(o,osoby,teraz,progi)
+    const podzial=grupy?new Map():null
+    const wynik=licznik(o,osoby,teraz,progi,podzial)
     for(const m of migawki)m.sprawdzAktualnosc()
     const po=wydarzenie(upowaznienie)
     wymagaj(po?.zatwierdzone===true&&po.org===e.org&&po.id===e.id&&
       Number.isSafeInteger(e.wersja)&&po.wersja===e.wersja&&rozlicz(po.okno,[],zegar()).stan==='otwarte')
+    if(grupy)grupy([...podzial.values()])
     return {...wynik,brutto}
   }
 }

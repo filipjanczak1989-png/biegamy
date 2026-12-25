@@ -205,6 +205,12 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
   if(typ==='Miasto Dobra'){
     const m=await czytaj('akcje')
     el(root,'h2','Ulice Miasta Dobra')
+    for(const u of m.ulice??[]){
+      const link=el(el(root,'p'),'a',u.nazwa+' · strona wydarzenia')
+      link.href='/wydarzenia/'+u.id
+      link.target='_blank'
+      link.rel='noopener noreferrer'
+    }
     const panorama=el(root,'figure','','panorama-hv')
     const mapa=el(panorama,'img','','mapa-miasta')
     mapa.src='/assets/miasto/tlo-mapy.webp'
