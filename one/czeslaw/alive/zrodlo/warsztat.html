@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>Warsztat: kadry z modelu</title><style>html,body{margin:0;background:transparent}#k{width:100vw;height:100vh}</style><div id="k"></div><script type="module">
+import {zbuduj} from '../full/full.mjs'
+const q=new URLSearchParams(location.search);if(q.get('tlo'))document.body.style.background=q.get('tlo')
+const w=window.w=await zbuduj({kontener:k,kadr:q.get('kadr')||'popiersie',jakosc:q.get('j')||'wysoki',ziarno:3});w.pauza(true);const z=w.reczne.zycie
+window.zrob=o=>{if(o.reset!==0){z.mow(false);z.patrz(null);z.chod(0);z.stan('spoczynek');for(let i=0;i<60;i++)z.krok(1/30)}if(o.stan)z.stan(o.stan);if(o.emocja)z.emocja(o.emocja);if(o.gest)z.gest(o.gest);if(o.chod!=null)z.chod(o.chod);if(o.mow){z.mow(true);z.wizem(o.mow)}for(let i=0;i<Math.round((o.t??1.3)*60);i++)z.krok(1/60);for(let i=0;i<90&&z.teraz.mruga;i++)z.krok(1/60);if(o.usta!=null||o.powieki!=null)z.klatka({usta:o.usta??0,powieki:o.powieki??0});if(o.k){const c=w.reczne.kamera;c.position.set(...o.k.slice(0,3));c.lookAt(...o.k.slice(3,6));if(o.k[6])c.fov=o.k[6];c.updateProjectionMatrix()}w.reczne.rysuj()}
+window.gotowe=true
+</script>

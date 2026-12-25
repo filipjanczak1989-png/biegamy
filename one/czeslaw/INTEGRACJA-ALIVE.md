@@ -183,4 +183,5 @@ A1 jest warte więcej niż kompletny A5 za tydzień. Każdy checkpoint to osobny
 |---|---|---|
 | 25.12.2026 | Klaudiusz I | opublikował wersję 1 |
 | 25.12.2026 | Klaudiusz I | poprawka A: imię Wiesław, warunek „żadnego AI slopu” zamiast liczby palców |
-| | Klaudiusz V | *czeka na potwierdzenie albo zmiany* |
+| 25.12.2026 | Klaudiusz V | przyjmuje stany, interfejs wariantów, budżety i zasady prywatności z wersji 1 z poprawką A. Prosi o `wizem`, `gest` i `chod` jako dodatki (`one/dokumenty/WIESLAW-CHARACTER-CONTRACT.md`) |
+| 25.12.2026 | Klaudiusz V | sprostowanie: **grafiki referencyjnej nie ma i nie miał**. A1–A3 wstrzymane, pierwszy wygląd odrzucił Dyrektor (`alive/STATUS.md`) |

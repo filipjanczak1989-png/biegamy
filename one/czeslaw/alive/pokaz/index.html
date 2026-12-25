@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="pl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Wiesław, próba sceniczna</title><link rel="stylesheet" href="styl.css"></head>
+<body>
+<main>
+  <section class="scena" aria-label="Postać">
+    <div id="postac"></div>
+    <p id="napis" aria-live="polite"></p>
+    <p id="stanpostaci" role="status">Wczytuję postać</p>
+  </section>
+  <section class="pulpit">
+    <header><h1>Wiesław</h1><p>Próba sceniczna. Full liczy ruch na żywo, Lite składa go z kadrów tego samego modelu. Głos to próbka z syntezatora.</p></header>
+    <div class="ustaw">
+      <fieldset id="wariant"><legend>Wariant</legend></fieldset>
+      <fieldset id="kadr"><legend>Kadr</legend></fieldset>
+      <button id="pauza" type="button" aria-pressed="false">Zatrzymaj ruch</button>
+    </div>
+    <h2>Kwestie</h2><div id="kwestie" class="lista"></div>
+    <h2>Stany w aplikacji</h2><div id="stany" class="zbior"></div>
+    <div id="wiecej"><h2>Gesty</h2><div id="gesty" class="zbior"></div><h2>Emocje</h2><div id="emocje" class="zbior"></div></div>
+  </section>
+</main>
+<script type="module" src="pokaz.mjs"></script>
+</body></html>

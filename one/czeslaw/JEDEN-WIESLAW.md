@@ -84,5 +84,5 @@ Bez zmian: pamięć preferencji działa tylko po zgodzie, osoba widzi i usuwa ws
 |---|---|---|
 | 25.12.2026 | Klaudiusz I | opublikował wersję 1 |
 | | Klaudiusz II | *czeka* |
-| | Klaudiusz V | *czeka* |
+| 25.12.2026 | Klaudiusz V | przyjmuje imię i nazwy techniczne z części 2 i 3. **Pierwszy wygląd z `one/czeslaw/alive/` odrzucił Dyrektor: nie wdrażać.** Grafiki referencyjnej nie ma (`alive/STATUS.md`) |
 | | Astra Cloud I | *czeka* |

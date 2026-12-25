@@ -1,0 +1,17 @@
+:root{--tlo:#e8e2d6;--papier:#f6f2ea;--atrament:#17213a;--cichy:#5b6170;--pomarancz:#c94a10;--linia:#cfc7b8;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--tlo:#141a28;--papier:#1c2436;--atrament:#f1ece1;--cichy:#aab0bf;--pomarancz:#ff8a4a;--linia:#37415a;color-scheme:dark}}
+*{box-sizing:border-box}body{margin:0;background:var(--papier);color:var(--atrament);font:16px/1.5 "Segoe UI",system-ui,sans-serif}
+main{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);min-height:100vh}
+.scena{position:sticky;top:0;height:100vh;background:var(--tlo);display:grid;grid-template-rows:minmax(0,1fr) auto;overflow:hidden}
+#postac{position:relative;min-height:0}#postac img.stoi{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+#napis{margin:0;min-height:5.2em;padding:18px 32px 22px;font-size:20px;line-height:1.4;background:var(--papier);border-top:1px solid var(--linia);text-wrap:balance}
+#stanpostaci{position:absolute;left:32px;top:20px;margin:0;color:var(--cichy);font-size:14px;font-variant-numeric:tabular-nums}
+.pulpit{padding:40px clamp(20px,4vw,56px) 64px}h1{font-size:44px;line-height:1;margin:0 0 10px;letter-spacing:-.02em}header p{margin:0 0 28px;color:var(--cichy);max-width:46ch}
+h2{font-size:17px;margin:32px 0 10px}
+.ustaw{display:flex;flex-wrap:wrap;gap:16px 24px;align-items:end}fieldset{border:0;padding:0;margin:0;display:flex}legend{font-size:14px;color:var(--cichy);padding:0 0 6px}
+button{font:inherit;font-size:15px;color:inherit;background:transparent;border:1px solid var(--linia);padding:9px 14px;min-height:44px;cursor:pointer;border-radius:4px}
+fieldset button{border-radius:0;margin-left:-1px}fieldset button:first-of-type{border-radius:4px 0 0 4px;margin-left:0}fieldset button:last-of-type{border-radius:0 4px 4px 0}
+button:hover{border-color:var(--atrament)}button:focus-visible{outline:3px solid var(--pomarancz);outline-offset:2px}button[aria-pressed=true]{background:var(--atrament);color:var(--papier);border-color:var(--atrament)}
+.lista{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px}.lista button{text-align:left}.zbior{display:flex;flex-wrap:wrap;gap:8px}
+.lista button.gra{border-color:var(--pomarancz);color:var(--pomarancz);font-weight:600}
+@media(max-width:820px){main{display:block}.scena{height:62vh;height:62svh;z-index:1}.pulpit{padding-top:26px}#napis{padding:12px 20px 14px;font-size:17px;min-height:4.4em}#stanpostaci{left:20px;top:12px}h1{font-size:36px}}
