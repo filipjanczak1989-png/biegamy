@@ -10,11 +10,12 @@ export const TRENERZY=[['lena','Lena Sowa'],['borys','Borys Jastrząb'],['kaja',
 export const RECEPCJA=[['rita','Rita Kowalik'],['magda','Magda Sójka'],['jacek','Jacek Muchołówka'],['klara','Klara Piegża'],['alan','Alan Świergotek']]
 export const PERSONEL=[
   osoba(WLASCICIEL,'Flora Świetlik','wlasciciel',{opis:'Właścicielka. Widzi całą siłownię: mapę na żywo, sprzedaż próbną, serwis i analizy.'}),
-  osoba('max','Maks Orzeł','pracownik',{funkcja:'manager',opis:'Manager. Prowadzi dzień klubu, bez rozliczeń firmy.'}),
+  osoba('ada','Ada Jawor','administrator',{opis:'Administratorka. Ustawia klub, ludzi i urządzenia. Bez kartotek klientów.'}),
+  osoba('max','Maks Orzeł','pracownik',{funkcja:'manager',opis:'Menedżer. Prowadzi dzień klubu, bez rozliczeń firmy.'}),
   osoba('sewer','Sewer Kruczek','pracownik',{funkcja:'technik',opis:'Technik. Naprawy, przeglądy i urządzenia na linii.'}),
   osoba('fela','Fela Srokosz','pracownik',{funkcja:'ksiegowosc',opis:'Księgowość. Finanse bez kartotek klientów.'}),
   ...RECEPCJA.map(([id,n],i)=>osoba(id,n,'pracownik',{funkcja:'recepcja',...(i?{}:{opis:'Recepcja. Wejścia, sprzedaż próbna i goście.'})})),
-  ...TRENERZY.map(([id,n],i)=>osoba(id,n,'trener',{funkcja:i<10?'trener':'instruktor',...(i?{}:{opis:'Trenerka. Zajęcia i Studio Arena.'})}))
+  ...TRENERZY.map(([id,n],i)=>osoba(id,n,'trener',{funkcja:i<10?'trener':'instruktor',...(i===0?{opis:'Trenerka klubowa. Zajęcia i Studio Arena.'}:i===10?{opis:'Instruktor. Swoje zajęcia i lista obecności.'}:{})}))
 ]
 export const KLIENCI=Array.from({length:500},(_,i)=>osoba('g'+String(i+1).padStart(3,'0'),i?para(i):'Ola Świetlik','zawodnik',i?{}:{opis:'Klientka. Powitanie, plan, stanowisko, arena i konto.'}))
 export const OSOBY=[...PERSONEL,...KLIENCI]

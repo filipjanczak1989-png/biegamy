@@ -48,7 +48,8 @@ try{
   }
   R.odNowa();lap('ludzie')
   const W=(typ,q)=>os(F.WLASCICIEL,typ,q)
-  for(const p of await W('personel'))if(p.konto!==F.WLASCICIEL)await W('przypiszPersonel',{konto:p.konto,funkcja:F.PERSONEL.find(o=>o.id===p.konto).funkcja,lokalizacje:['a'],wersja:p.wersja})
+  // Administrator ma rolę w organizacji, a nie funkcję w klubie, więc grafiku i lokalizacji nie dostaje.
+  for(const p of await W('personel'))if(F.PERSONEL.find(o=>o.id===p.konto)?.funkcja)await W('przypiszPersonel',{konto:p.konto,funkcja:F.PERSONEL.find(o=>o.id===p.konto).funkcja,lokalizacje:['a'],wersja:p.wersja})
   await W('lokalizacja',{id:'a',nazwa:'Flagship nad jeziorem',adres:'ul. Świetlikowa 1',wersja:1,otwarte:Array(7).fill([0,1440])})
   for(const [nazwa,pojemnosc] of F.SALE)await W('sala',{lokalizacja:'a',nazwa,pojemnosc})
   let o=await W('obiekt')

@@ -29,12 +29,12 @@ if(!process.exitCode){
   if(b.status!==0){console.error('Nie udało się przygotować laboratorium.');process.exit(1)}
   if(jest('--przygotuj'))process.exit(0)
   const {kontaOsob,otworz}=await import('./serwer.mjs')
-  const nazwyRol={trener:'trener',zawodnik:'zawodnik',wlasciciel:'właściciel',pracownik:'recepcja'}
+  const nazwyRol={trener:'trener',zawodnik:'zawodnik',wlasciciel:'właściciel',administrator:'administrator',pracownik:'recepcja'},nazwyFunkcji={manager:'menedżer',technik:'technik',ksiegowosc:'księgowość',instruktor:'instruktor'}
   // Na stronie logowania stoją tylko osoby, które warto odwiedzić. Reszta żyje w tle.
   const trasa=konta=>OSOBY.filter(o=>o.opis&&konta.some(k=>k.konto===o.id)).map(o=>{
     const k=konta.find(k=>k.konto===o.id)
-    const kolejnosc=['trener','zawodnik','wlasciciel','pracownik']
-    return {nazwa:o.nazwa,opis:o.opis,email:k.email,haslo:k.haslo,kod:k.kod,wejscia:kolejnosc.filter(r=>o.role.includes(r)).map(rola=>({org:ORG,rola,nazwa:nazwyRol[rola]}))}
+    const kolejnosc=['trener','zawodnik','wlasciciel','administrator','pracownik']
+    return {nazwa:o.nazwa,opis:o.opis,email:k.email,haslo:k.haslo,kod:k.kod,wejscia:kolejnosc.filter(r=>o.role.includes(r)).map(rola=>({org:ORG,rola,nazwa:nazwyFunkcji[o.funkcja]??nazwyRol[rola]}))}
   })
   const zapis=JSON.parse(readFileSync(stan,'utf8'))
   const zegarek=jest('--zegarek')?await (await import('./zegarek.mjs')).zegarekOsoby(katalog,{osoba:TRENER,nazwa:OSOBY.find(o=>o.id===TRENER).nazwa,powrot:'http://127.0.0.1:8191/zegarek'}):null

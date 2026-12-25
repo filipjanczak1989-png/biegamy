@@ -374,7 +374,7 @@ def tydzien_i_konto(b):
     klik(e, 'Usuń konto na zawsze')
     expect(e.get_by_role('heading', name='Kim dziś jesteś?')).to_be_visible()
     expect(e.get_by_role('heading', name='Ela Kalina', exact=True)).to_have_count(0)
-    expect(e.locator('.osoby article')).to_have_count(3)
+    expect(e.locator('.osoby article')).to_have_count(7)
     rola(p, '/ Właściciel')
     dzis(p)
     p.locator('[data-drzwi=studio]').click()
