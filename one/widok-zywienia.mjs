@@ -14,10 +14,14 @@ const makro=m=>MAKRO.map((n,i)=>n+' '+l(m[i])+' g').join(' · ')
 // Przy niepełnych danych suma jest dolną granicą, więc tak jest nazwana.
 const mikro=(m,wpisow)=>Object.entries(m).map(([n,{suma,znane}])=>MIKRO[n][0]+' '+(znane<wpisow?'co najmniej ':'')+l(suma)+' '+MIKRO[n][1]+(znane<wpisow?' (z '+znane+' z '+wpisow+')':''))
 
-function sumy(r,d,cel,{el}){
+const chwilaPl=ms=>new Date(ms).toLocaleString('pl-PL',{day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Warsaw'})
+// Trener nie dowiaduje się, czy przed zgodą coś było. Dowiaduje się tylko, czego pusty dzień nie znaczy.
+const PRZED_ZGODA='Brak wpisów, które możesz zobaczyć. Ten dzień zaczął się przed zgodą zawodnika, więc nie wiadomo, czy dziennik był wtedy prowadzony.'
+const PO_ZGODZIE='Brak wpisów w tym dniu. To nie znaczy zero kalorii: zawodnik mógł nie zapisać posiłków.'
+function sumy(r,d,cel,{el},brak='Brak wpisów w tym dniu. To nie znaczy zero kalorii.'){
   const b=el(r,'div','','uwaga')
   b.dataset.suma=''
-  if(!d.lista.length)return el(b,'p','Brak wpisów w tym dniu. To nie znaczy zero kalorii.')
+  if(!d.lista.length)return el(b,'p',brak)
   el(b,'b','Razem · '+l(d.kcal)+' kcal'+(cel.kcal?' z '+l(cel.kcal):''))
   if(d.makro)el(b,'p',makro(d.makro)+(d.porcje<d.lista.length?' · skład znany w '+d.porcje+' z '+d.lista.length+' wpisów':''))
   if(cel.makro)el(b,'p','Cel · '+makro(cel.makro))
@@ -29,14 +33,14 @@ function sumy(r,d,cel,{el}){
     el(s,'p','Liczymy tylko to, co jest podane przy produkcie. Brak wartości nie oznacza zera ani niedoboru.','sub')
   }
 }
-function tydzienJedzenia(r,t,{el}){
+function tydzienJedzenia(r,t,{el},przed=()=>false){
   const b=el(r,'details','','zapis')
   b.dataset.tydzien=''
   el(b,'summary','Siedem dni do wybranego dnia · dni z wpisami '+t.dni.filter(d=>d.wpisy).length)
   for(const d of t.dni){
     const w=el(b,'div','','linia')
     el(w,'b',dzienPl(d.data))
-    el(w,'span',d.kcal===null?'brak wpisów':l(d.kcal)+' kcal'+(d.cel?' z '+l(d.cel):'')+(d.makro?' · '+makro(d.makro)+(d.porcje<d.wpisy?' (niepełny skład)':''):''))
+    el(w,'span',d.kcal===null?(przed(d.data)?'przed zgodą lub w jej dniu':'brak wpisów'):l(d.kcal)+' kcal'+(d.cel?' z '+l(d.cel):'')+(d.makro?' · '+makro(d.makro)+(d.porcje<d.wpisy?' (niepełny skład)':''):''))
   }
   if(t.energia.ile)el(b,'p','Dni z wpisem i celem · '+t.energia.ile+' · zapisano '+l(t.energia.zapis)+' kcal, suma celów '+l(t.energia.cel)+' kcal')
   if(t.porownanieMakro.ile)el(b,'p','Dni z celem i pełnym składem · '+t.porownanieMakro.ile+' · zapisano '+makro(t.porownanieMakro.zapis)+' · cele '+makro(t.porownanieMakro.cel))
@@ -63,9 +67,17 @@ export async function widokDiety(cel,n){
     const r=el(miejsce,'div','','wiersz')
     przycisk(r,'Poprzedni dzień',()=>{data=dodaj(data,-1);return pokaz()})
     if(data<x.dzis)przycisk(r,'Następny dzień',()=>{data=dodaj(data,1);return pokaz()})
-    sumy(miejsce,x.dzien,x.cel,n)
+    const od=x.widoczneOd,przed=d=>!!od&&d<=od.dzien
+    if(od){
+      const b=el(miejsce,'section','','zapis')
+      b.dataset.widoczneOd=''
+      el(b,'b','Widzisz posiłki zapisane po '+chwilaPl(od.chwila))
+      el(b,'p','Wtedy zaczęła się obecna zgoda zawodnika na wgląd w żywienie. Posiłki dopisane później za wcześniejsze dni też tu będą.')
+      if(przed(data)&&x.dzien.lista.length)el(b,'p','Ten dzień zaczął się przed zgodą, więc suma może nie obejmować całego dnia. Dlatego nie porównujemy jej z celem.')
+    }
+    sumy(miejsce,x.dzien,x.cel,n,przed(data)?PRZED_ZGODA:PO_ZGODZIE)
     wpisy(miejsce,x.dzien,n)
-    tydzienJedzenia(miejsce,x.tydzien,n)
+    tydzienJedzenia(miejsce,x.tydzien,n,przed)
     el(miejsce,'p','Widzisz te dane za zgodą zawodnika. Może ją cofnąć w każdej chwili. Dziennik nie musi być pełny.','sub')
   }
   await pokaz()

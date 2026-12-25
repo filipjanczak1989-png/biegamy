@@ -30,7 +30,7 @@ const autorWpisu=(a,m)=>{
 
 export const MAPA={
   klub:{
-    zdarzenia:{kolumny:'nr,org,konto,rodzaj,data,autor,klucz,wartosc,tresc,watek',usun:"konto=:k OR autor=:k OR json_extract(watek,'$[0]')=:k OR autor IN ('trener:'||:k,'zawodnik:'||:k)",
+    zdarzenia:{kolumny:'nr,org,konto,rodzaj,data,autor,klucz,wartosc,tresc,watek,zapisano',usun:"konto=:k OR autor=:k OR json_extract(watek,'$[0]')=:k OR autor IN ('trener:'||:k,'zawodnik:'||:k)",
       kopia:{etykieta:'Dziennik: aktywności, posiłki, odznaki próbne, wiadomości',gdzie:"konto=:k OR autor=:k OR autor='trener:'||:k",
         // We własnym dzienniku drugą stroną jest trener, a w cudzym zawodnik, do którego trener pisał.
         wiersz:(r,m)=>({...bez(r,'org','konto','autor','watek'),...(m(r.konto,'zawodnik')==='Ty'?{}:{zawodnik:m(r.konto,'zawodnik')}),autor:autorWpisu(r.autor,m)})}},

@@ -248,3 +248,12 @@ test('ograniczenia syntetycznej bazy są dosłownie w migracjach BiegaMy.run',()
   const zwarte=t=>t.replace(/\s+/g,' ')
   for(const [plik,,warunek] of OGRANICZENIA)assert.ok(zwarte(readFileSync(new URL('../supabase/migrations/'+plik,import.meta.url),'utf8')).includes(zwarte(warunek)),plik+': '+warunek)
 })
+
+test('dane próbne: dzień to dzień kalendarza w Polsce, także w dobie 25- i 23-godzinnej oraz na przełomie roku',async()=>{
+  const {dzienOd}=await import('./migracja/stara-probna.mjs')
+  // 0:30 w Polsce 25.12.2026. Sześćdziesiąt dób wcześniej jest zmiana czasu, więc odejmowanie 24 godzin dawało dwa razy ten sam dzień.
+  const noc=Date.parse('2026-12-24T23:30:00Z')
+  assert.deepEqual([0,-60,-61].map(n=>dzienOd(noc,n)),['2026-12-25','2026-10-26','2026-10-25'])
+  assert.deepEqual([dzienOd(Date.parse('2026-12-31T23:10:00Z'),-1),dzienOd(Date.parse('2027-04-01T21:59:00Z'),-4)],['2026-12-31','2027-03-28'])
+  for(const teraz of ['2026-12-24T23:30:00Z','2027-04-10T22:10:00Z','2026-12-31T23:10:00Z'].map(Date.parse))assert.equal(new Set(Array.from({length:200},(_,i)=>dzienOd(teraz,-i))).size,200)
+})

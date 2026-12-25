@@ -1,12 +1,13 @@
 // One po przejściu z syntetycznej bazy BiegaMy.run, z prawdziwym gospodarzem i próbnym wydawcą logowania. Do prób w przeglądarce i do obejrzenia.
-// Pierwsza linia to adres, druga: wydawca i konta. Kończy się razem z wejściem standardowym, a dane znikają.
+// Dane są zakotwiczone w chwili startu, a ona zależy od zegara procesu. Próba podaje go sama: BM_TERAZ i „--import” convergence/zegar-proby.mjs.
+// Pierwsza linia to adres, druga: wydawca, konta i dzień, od którego liczą się dane (godzinę wcześniej, więc tuż po północy to jeszcze wczoraj). Kończy się razem z wejściem standardowym, a dane znikają.
 import {readFile} from 'node:fs/promises'
 import {randomBytes} from 'node:crypto'
 import {join} from 'node:path'
 import {wydawcaProbny,nowySekret} from '../convergence/wydawca-probny.mjs'
 import {gospodarz} from '../hosting/gospodarz.mjs'
 import {przedStartem} from '../hosting/kopie.mjs'
-import {OSOBY,uid} from './stara-probna.mjs'
+import {OSOBY,dzienOd,uid} from './stara-probna.mjs'
 import {ath,scena} from './swiat-probny.mjs'
 import {wczytaj} from './wczytaj.mjs'
 
@@ -25,7 +26,7 @@ try{
   const adres=await wydawca.start()
   usluga=await gospodarz({tryb:'proba',beta:'Zamknięta Beta',zDokumentami:true,katalog,kopie,logowanie:{wydawca:adres,klucz:wydawca.kluczPubliczny},pisz:()=>{}})
   console.log('http://127.0.0.1:'+usluga.port)
-  console.log(JSON.stringify({wydawca:adres,konta}))
+  console.log(JSON.stringify({wydawca:adres,konta,dzienDanych:dzienOd(teraz,0)}))
 }catch(e){s.zamknij();throw e}
 process.stdin.once('end',async()=>{await usluga.stop();await wydawca.zamknij();s.zamknij();process.exit(0)})
 process.stdin.resume()

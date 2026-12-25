@@ -804,8 +804,16 @@ def zywienie(tr, a):
     klik(nowy, 'Zawodnik 02')
     klik(nowy, 'Dieta zawodnika')
     expect(nowy.locator('[data-posilek="Banan po zgodzie"]')).to_have_count(1)
+    # Ekran mówi, od której chwili trener widzi posiłki, a pusty dzień sprzed zgody nie udaje dnia bez jedzenia ani nie zdradza, że coś w nim jest.
+    od = nowy.locator('[data-widoczne-od]')
+    expect(od).to_contain_text('Widzisz posiłki zapisane po')
+    expect(od).to_contain_text('suma może nie obejmować całego dnia')
+    foto(nowy, 'zywienie-trener-dzien-zgody')
     klik(nowy, 'Poprzedni dzień')
     expect(nowy.locator('[data-posilek]')).to_have_count(0)
+    expect(nowy.locator('[data-suma]')).to_contain_text('Ten dzień zaczął się przed zgodą zawodnika')
+    nowy.locator('[data-tydzien] summary').click()
+    expect(nowy.locator('[data-tydzien]')).to_contain_text('przed zgodą lub w jej dniu')
     for nazwa in ('Popraw', 'Usuń', 'Zapisz posiłek'):
         expect(nowy.get_by_role('button', name=nazwa)).to_have_count(0)
     expect(nowy.locator('main')).to_contain_text('Widzisz te dane za zgodą zawodnika')

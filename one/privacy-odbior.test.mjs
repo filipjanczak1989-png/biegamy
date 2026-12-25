@@ -974,7 +974,12 @@ test('odbiór 15 · ponowne nadanie zakresu zdrowotnego nie odsłania trenerowi 
   // Z historii zgłoszenia trener dostaje tylko wersje z bieżącego okresu.
   const zgloszenie=(await s.ok('bol',{cel:'ania'},await x.piotr())).zgloszenia[0]
   assert.deepEqual([zgloszenie.nasilenie,zgloszenie.historia.length],['Umiarkowany',0],'historia sprzed cofnięcia wróciła razem z nową wersją')
-  // Żywienie: nowy dzień po ponownej zgodzie jest widoczny, dawny posiłek nie.
+  // Żywienie: granicą jest chwila zapisu. Posiłek z dnia ponownej zgody, zapisany po niej, jest widoczny, a edycja dawnego go nie pokazuje.
+  const dawny=(await s.ok('zywienie',{data:DZIS},ania)).dzien.lista.find(w=>w.nazwa.includes('ANIA-POSILEK-SKYR')),cialo=({gramy,na100},nazwa)=>gramy?{nazwa,kcal:null,etykieta:{gramy,kcal:na100.kcal,bialko:na100.bialko,tluszcz:na100.tluszcz,wegle:na100.wegle},mikro:null}:null
+  await s.ok('wpisPosilku',{data:DZIS,klucz:dawny.klucz,wersja:dawny.wersja,pora:1,...(cialo(dawny,'ANIA-POSILEK-SKYR')??{nazwa:'ANIA-POSILEK-SKYR',kcal:dawny.kcal,etykieta:null,mikro:null})},ania)
+  await s.ok('wpisPosilku',{data:DZIS,klucz:NR32(150),wersja:null,pora:2,nazwa:'ANIA-WIECZOREM',kcal:200,etykieta:null,mikro:null},ania)
+  const tegoDnia=JSON.stringify(await s.ok('zywienie',{cel:'ania',data:DZIS},await x.piotr()))
+  assert.deepEqual([/ANIA-WIECZOREM/.test(tegoDnia),/ANIA-POSILEK-SKYR/.test(tegoDnia)],[true,false],'edycja dawnego posiłku pokazała go trenerowi albo nowy posiłek z dnia zgody jest zakryty')
   x.czas(Date.now()+DOBA)
   ania=await x.ania()
   const JUTRO=new Date(Date.now()).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
@@ -993,8 +998,8 @@ test('odbiór 15 · ponowne nadanie zakresu zdrowotnego nie odsłania trenerowi 
   // Zmiana trenera: nowa trenerka z kompletem zakresów nie dostaje niczego sprzed swojej zgody, także posiłków i tętna, które nie mają adresata.
   x.g.rozlaczZTrenerem('ewa',{org:'bm',zawodnik:'ania',trener:'piotr',powod:'zmiana'})
   x.g.polaczZTrenerem('ewa',{org:'bm',zawodnik:'ania',trener:'tola'})
-  // Następnego dnia: żywienie ma granicę co do dnia, więc posiłki z dnia pierwszej zgody byłyby dla nowej trenerki widoczne.
-  x.czas(Date.now()+DOBA)
+  // Ten sam dzień, minuta różnicy: posiłki z tego dnia wpisane przed zgodą dla nowej trenerki są zakryte.
+  x.czas(Date.now()+MINUTA)
   x.g.udzielZgody('ania',{org:'bm',odbiorca:'tola',zakresy:['plan','treningi',...ZAKRESY_ZDROWIA],tekst:'proba-zgody'})
   assert.deepEqual(await wgladTrenera(x,'tola'),{odczucia:false,tetno:false,zywienie:false,regeneracja:false,bol:false},'nowa trenerka dostała dane sprzed swojej zgody')
   assert.doesNotMatch(JSON.stringify((await s.post('zywienie',{cel:'ania',data:JUTRO},await x.tola())).j),/ANIA-NOWY-POSILEK|ANIA-POSILEK/,'nowa trenerka widzi posiłki z czasu poprzedniego trenera')
@@ -1039,8 +1044,8 @@ test('odbiór 15c · pierwsze nadanie zakresu zdrowotnego obejmuje nowe dane: wc
   await s.ok('zapiszBol',BOL({dlaTrenera:false}),await x.ania())
   const nic={odczucia:false,tetno:false,zywienie:false,regeneracja:false,bol:false}
   assert.deepEqual(await wgladTrenera(x),nic,'bez zakresów zdrowotnych')
-  // Dzień później Ania daje trenerowi wszystkie zakresy zdrowotne naraz. Pierwszy raz.
-  x.czas(Date.now()+DOBA)
+  // Minutę później, tego samego dnia, Ania daje trenerowi wszystkie zakresy zdrowotne naraz. Pierwszy raz.
+  x.czas(Date.now()+MINUTA)
   await s.ok('genesis',{typ:'udziel',odbiorca:'piotr',zakresy:Object.keys(WGLAD),klucz:'pierwsze'},await x.ania())
   assert.deepEqual(await wgladTrenera(x),nic,'pierwsze nadanie odsłoniło wcześniejszą historię')
   await x.restart()
