@@ -1,5 +1,9 @@
+import {wykres} from './signature.mjs'
+import {share} from './design3/share.mjs'
 import {wejscieDoWorld} from './laboratorium.mjs'
-// Okno rozmowy z Czesławem. Jedno dla wszystkich ról; osobowość i podpowiedzi wybiera serwer na podstawie roli z sesji i miejsca,
+import {postac,ustawWybor,wybor,WYBORY} from './widok-postaci.mjs'
+import {stanRozmowy} from './czeslaw/stany.mjs'
+// Okno rozmowy z Wiesławem. Jedno dla wszystkich ról; osobowość i podpowiedzi wybiera serwer na podstawie roli z sesji i miejsca,
 // z którego człowiek otworzył rozmowę (kalendarz, trening, profil, panel trenera). Odpowiedź jest zawsze zwykłym tekstem.
 // Zmiany w One powstają wyłącznie z propozycji, którą człowiek zatwierdza tutaj przyciskiem.
 // Serwer liczy na datach RRRR-MM-DD. Człowiek czyta „26 grudnia”, a rok tylko wtedy, gdy jest inny niż bieżący.
@@ -9,25 +13,32 @@ const slownie=t=>String(t).replace(/\b(20\d\d)-(\d\d)-(\d\d)\b/g,(calosc,r)=>{
 })
 const ZRODLO={lokalna:'z Twoich danych',model:'wygenerowane przez model',brak:''}
 const CZESCI={fakt:'Fakty',hipoteza:'Hipoteza',brak:'Czego brakuje',rekomendacja:'Rekomendacja',uwaga:'Uwaga',granica:'Granice interpretacji'}
-const BLEDY={'400':'Tego pytania nie da się wysłać. Skróć je albo usuń nietypowe znaki.','403':'Ta rola nie ma dostępu do Czesława.','409':'Dane zmieniły się w międzyczasie. Odśwież widok.',
-  '410':'Ta propozycja wygasła.','429':'Za dużo propozycji czeka na decyzję.','404':'Tej propozycji już nie ma.'}
-export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld},cel=null){
+const BLEDY={'400':'Tego pytania nie da się wysłać. Skróć je albo usuń nietypowe znaki.','403':'Ta rola nie ma dostępu do Wiesława.','409':'Dane zmieniły się w międzyczasie. Odśwież widok.',
+  '410':'Ta propozycja wygasła.','503':'Dane jeszcze się liczą. Zapytaj za chwilę jeszcze raz.','429':'Za dużo propozycji czeka na decyzję.','404':'Tej propozycji już nie ma.'}
+export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,pytanie=null},cel=null){
   // cel: zawodnik, o którym rozmawia trener. Idzie w każdym pytaniu; o dostępie rozstrzyga serwer.
   const m=miejsce??'ogolne',osoba=cel?{cel}:{},start=await api('czeslawStart',{miejsce:m,...osoba})
   root.dataset.czeslaw=start.osobowosc
   const okno=el(root,'div','','cz-okno'),kto=el(okno,'section','','cz-kto'),czat=el(okno,'section','','cz-czat')
-  kto.setAttribute('aria-label','Kim jest Czesław i co dziś ważne')
+  kto.setAttribute('aria-label','Kim jest Wiesław i co dziś ważne')
   czat.setAttribute('aria-label','Rozmowa')
-  const portret=el(kto,'img')
-  portret.src='/media/czeslaw.webp'
-  portret.alt=''
-  portret.width=portret.height=160
+  const figura=postac(kto,{kadr:globalThis.matchMedia?.('(max-width:700px)').matches?'portret':'popiersie',rozmiar:220})
   const tytul=root.querySelector(':scope>h1')
   if(tytul)kto.append(tytul)
+  const status=el(kto,'output','','s4-stan')
+  // faza: co się dzieje w oknie. Minę wybiera z niej stany.mjs, a przy odpowiedzi patrzy na jej kształt, nigdy na treść.
+  const stan=(faza,opis,odpowiedz=null)=>{
+    status.textContent=opis
+    kto.dataset.stan=stanRozmowy(faza,odpowiedz)
+    figura.stan(kto.dataset.stan,{znakow:odpowiedz?.tresc?.length??0,trwale:faza==='pisze'||faza==='czeka'})
+  }
+  stan(start.historia.length?'cisza':'otwarcie',({trening:'Trening',kalendarz:'Plan tygodnia',panel:'Zespół',profil:'Profil',zawodnik:'Rozmowa o zawodniku'})[m]??'Rozmowa')
   el(kto,'p',start.powitanie,'sub')
   // Odprawa: co dziś ważne, zanim padnie pierwsze pytanie. Nie jest częścią rozmowy i nie jest zapisywana.
   if(start.odprawa){
-    const o=el(kto,'div','','cz-odprawa')
+    const o=el(kto,'details','','cz-odprawa')
+    o.open=globalThis.matchMedia?.('(min-width:900px)').matches??false
+    el(o,'summary','Dzisiejsza odprawa')
     o.dataset.odprawa=start.osobowosc
     el(o,'b',start.odprawa.powitanie)
     for(const c of start.odprawa.czesci)el(o,'p',slownie(c.tekst))
@@ -35,7 +46,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld},cel=n
   const rozmowa=el(czat,'div','','czeslaw')
   rozmowa.setAttribute('role','log')
   rozmowa.setAttribute('aria-live','polite')
-  rozmowa.setAttribute('aria-label','Rozmowa z Czesławem')
+  rozmowa.setAttribute('aria-label','Rozmowa z Wiesławem')
   // Widać ją tylko nad pustą rozmową (signature.css).
   const zacheta=el(czat,'div','','cz-zacheta')
   el(zacheta,'b',cel?'O co chcesz zapytać?':start.osobowosc==='asystent'?'Porozmawiajmy o bieganiu':start.osobowosc==='trener'?'Porozmawiajmy o zespole':'Porozmawiajmy o studiu')
@@ -45,7 +56,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld},cel=n
   const dymek=(kto,tekst,zrodlo=null,{czesci=null,zdrowie=false,puenta=null,notatka=null,world=null}={})=>{
     const d=el(rozmowa,'div','','cz-dymek')
     d.dataset.kto=kto
-    el(d,'b',kto==='czlowiek'?'Ty':'Czesław'+(zrodlo&&ZRODLO[zrodlo]?' · '+(cel&&zrodlo==='lokalna'?'z danych zawodnika, które dziś widzisz':ZRODLO[zrodlo]):'')+(zdrowie?' · o zdrowiu, nie zapisuję':''))
+    el(d,'b',kto==='czlowiek'?'Ty':'Wiesław'+(zrodlo&&ZRODLO[zrodlo]?' · '+(cel&&zrodlo==='lokalna'?'z danych zawodnika, które dziś widzisz':ZRODLO[zrodlo]):'')+(zdrowie?' · o zdrowiu, nie zapisuję':''))
     if(czesci?.length)for(const r of Object.keys(CZESCI)){
       const l=czesci.filter(c=>c.rodzaj===r)
       if(!l.length)continue
@@ -60,7 +71,24 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld},cel=n
       const n=el(d,'blockquote',notatka.tekst)
       el(n,'cite',notatka.od==='trener'?'Od trenera':'Twoja notatka')
     }
-    if(puenta)el(d,'p',puenta,'sub').dataset.puenta=''
+    if(puenta){
+      el(d,'p',puenta,'sub').dataset.puenta=''
+      if(!cel&&!zdrowie&&zrodlo==='lokalna'&&start.osobowosc==='asystent')share(d,'Wiesław',[['Po treningu',puenta]],'bieg')
+    }
+    if(!cel&&!zdrowie&&start.osobowosc==='asystent'&&czesci?.length){
+      const dodatek=el(d,'div')
+      przycisk(dodatek,'Zestaw z moimi tygodniami',async()=>{
+        const x=await api('analiza',{})
+        if(!dodatek.isConnected)return
+        const l=x.tygodnie.slice(-8)
+        dodatek.replaceChildren()
+        if(!l.some(w=>w.treningi&&w.metry))return el(dodatek,'p','Nie ma jeszcze biegów z dystansem do porównania.')
+        wykres(dodatek,{tytul:'Biegi · km',opis:'Twój dziennik, tylko biegi z dystansem. Strzałki zmieniają tydzień.',
+          x:l.map(w=>w.od),krotko:d=>d.slice(8)+'.'+d.slice(5,7),etykieta:d=>'Od '+slownie(d),wartosc:v=>(v/1000).toLocaleString('pl-PL')+' km',
+          osY:v=>String(v/1000),niepelny:l.flatMap((w,i)=>w.trwa?[i]:[]),
+          serie:[{nazwa:'Dystans',rodzaj:'slupek',kolor:'#e8561e',wartosci:l.map(w=>w.treningi&&w.metry?w.metry:null)}]})
+      })
+    }
     const jezioro=world&&start.osobowosc==='asystent'?wejscieDoWorld(doWorld):null
     if(jezioro)przycisk(d,jezioro.nazwa+' · '+jezioro.oznaczenie,jezioro.otworz,'glowny')
     d.scrollIntoView?.({block:'nearest'})
@@ -70,23 +98,27 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld},cel=n
     const t=tekst.trim()
     if(!t)return 'Wpisz pytanie.'
     dymek('czlowiek',t)
+    stan('czeka','Analizuję…')
     try{
       const w=await api('czeslaw',{tekst:t,miejsce:m,...osoba})
+      stan('odpowiedz','Odpowiedź gotowa',w)
       dymek('czeslaw',w.tresc,w.zrodlo,{czesci:w.czesci,zdrowie:w.zdrowie===true,puenta:w.puenta,notatka:w.notatka,world:w.world})
       // Odpowiedź przygotowała propozycję: lista pod rozmową pokazuje ją od razu, z przyciskami decyzji.
       if(w.propozycja)pokazPropozycje((await api('czeslawPropozycje',{})).propozycje)
     }catch(e){
+      stan('blad','Nie udało się odpowiedzieć')
       if(!Object.hasOwn(BLEDY,e.message))throw e
       return BLEDY[e.message]
     }
   }
-  // Propozycje: to jedyne miejsce, w którym Czesław może cokolwiek zmienić, i zawsze rękami człowieka.
+  // Propozycje: to jedyne miejsce, w którym Wiesław może cokolwiek zmienić, i zawsze rękami człowieka.
   const czekajace=el(czat,'section','','cz-propozycje')
   const pisz=el(czat,'div','','cz-pisz'),skroty=el(pisz,'div','','cz-skroty')
   for(const p of start.podpowiedzi)przycisk(skroty,p,()=>pytaj(p))
   const opis=el(pisz,'label'),pole=el(opis,'input')
-  el(opis,'span','Pytanie do Czesława')
+  el(opis,'span','Pytanie do Wiesława')
   opis.prepend(opis.lastChild)
+  pole.oninput=()=>pole.value.trim()?stan('pisze','Piszesz…'):stan('cisza','Rozmowa')
   pole.maxLength=1000
   pole.autocomplete='off'
   pole.enterKeyHint='send'
@@ -103,11 +135,14 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld},cel=n
   const pokazPropozycje=lista=>{
     czekajace.replaceChildren()
     if(!lista.length)return
-    el(czekajace,'h2','Propozycje Czesława')
+    el(czekajace,'h2','Propozycje Wiesława')
     el(czekajace,'p','Nic się nie zmieni, dopóki nie zatwierdzisz. Propozycja wygasa po dobie.','sub')
     for(const p of lista){
       const blok=el(czekajace,'div','','uwaga')
       blok.dataset.propozycja=p.narzedzie
+      el(blok,'small','Przed zatwierdzeniem')
+      el(blok,'p','Bez zmian w Twoich danych.')
+      el(blok,'small','Po zatwierdzeniu')
       el(blok,'p',slownie(p.opis))
       const decyzja=typ=>async()=>{
         try{await api(typ,{id:p.id})}catch(e){
@@ -116,6 +151,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld},cel=n
           return BLEDY[e.message]
         }
         pokazPropozycje((await api('czeslawPropozycje',{})).propozycje)
+        stan(typ==='czeslawZatwierdz'?'zatwierdzono':'odrzucono',typ==='czeslawZatwierdz'?'Zapisane':'Rozmowa')
         return typ==='czeslawZatwierdz'?'Zatwierdzono. Zmiana jest zapisana.':'Odrzucono.'
       }
       const wiersz=el(blok,'div','','wiersz')
@@ -124,6 +160,48 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld},cel=n
     }
   }
   pokazPropozycje(start.propozycje)
+  // Podpowiedzi: to, co Wiesław sam zauważył. Każda mówi, skąd się wzięła, co się stanie po przyjęciu i co po pominięciu.
+  // Przyjęcie niczego nie zapisuje w One: zadaje pytanie albo wskazuje miejsce, w którym człowiek zrobi to sam.
+  if(!cel&&['asystent','trener'].includes(start.osobowosc)){
+    const sekcja=el(czat,'section','','cz-podpowiedzi')
+    czat.insertBefore(sekcja,czekajace)
+    const EKRANY={dziennik:'Uzupełnisz to w dzienniku treningów.',trening:'Odczucie wpiszesz przy tym treningu w dzienniku.',zespol:'Plan ułożysz w Zespole, w planie wybranej osoby.'}
+    const pokazPodpowiedzi=async()=>{
+      const lista=(await api('czeslawPodpowiedzi',{})).podpowiedzi
+      sekcja.replaceChildren()
+      if(!lista.length)return
+      el(sekcja,'h2','Wiesław podpowiada')
+      el(sekcja,'p','To podpowiedzi, nie decyzje. Niczego nie zmieniam i nie wysyłam bez Ciebie.','sub')
+      for(const p of lista){
+        const blok=el(sekcja,'div','','uwaga')
+        blok.dataset.podpowiedz=p.rodzaj
+        el(blok,'b',slownie(p.tytul))
+        el(blok,'p',slownie(p.powod))
+        for(const linia of p.podstawa)el(blok,'p',slownie(linia),'sub')
+        el(blok,'p','Jeśli przyjmiesz: '+p.konsekwencje.przyjecie,'sub')
+        el(blok,'p','Jeśli pominiesz: '+p.konsekwencje.pominiecie,'sub')
+        el(blok,'p',slownie('Ważne do '+p.wazneDo+'.'),'sub')
+        const decyzja=d=>async()=>{
+          let w
+          try{w=await api('czeslawPodpowiedz',{id:p.id,decyzja:d})}catch(e){
+            if(e.message!=='409')throw e
+            await pokazPodpowiedzi()
+            return 'Ta podpowiedź jest już nieaktualna.'
+          }
+          await pokazPodpowiedzi()
+          if(w.stan==='nieaktualna')return 'Ta podpowiedź jest już nieaktualna.'
+          if(d!=='przyjmij')return d==='odloz'?'Odłożone. Wróci jutro, jeśli nadal będzie aktualne.':'Odrzucone. Do tej sprawy nie wrócę.'
+          if(w.krok?.pytanie)return pytaj(w.krok.pytanie)
+          return EKRANY[w.krok?.ekran]??'Przyjęte.'
+        }
+        const wiersz=el(blok,'div','','wiersz')
+        przycisk(wiersz,'Przyjmij',decyzja('przyjmij'),'glowny')
+        przycisk(wiersz,'Odłóż',decyzja('odloz'))
+        przycisk(wiersz,'Odrzuć',decyzja('odrzuc'))
+      }
+    }
+    await pokazPodpowiedzi()
+  }
   const stopka=el(czat,'div','','cz-stopka')
   if(start.pamiec){
     el(stopka,'p',start.pamiec==='ogolna'?'Pamiętam przez 30 dni tylko rozmowy, w których nie pada żaden zawodnik. Rozmów o konkretnych osobach nie zapisuję.':'Rozmowę pamiętam przez 30 dni. Widzisz ją tylko Ty i jest w kopii Twoich danych.','sub')
@@ -133,17 +211,24 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld},cel=n
       return 'Rozmowa usunięta.'
     })
   }else el(stopka,'p','Tej rozmowy nie zapisuję.','sub')
-  // Pamięć trwała: wszystko, co Czesław wie o osobie, w pięciu osobnych częściach. Każdy zapis da się tu poprawić i usunąć.
+  // Postać kosztuje komputer trochę pracy, więc o tym, czy się rusza, decyduje osoba, osobno na każdym urządzeniu.
+  const wyglad=el(stopka,'label','','cz-wyglad')
+  el(wyglad,'span','Postać na tym urządzeniu')
+  const jaka=el(wyglad,'select')
+  for(const [k,n] of WYBORY)el(jaka,'option',n).value=k
+  jaka.value=wybor()
+  jaka.onchange=()=>ustawWybor(jaka.value)
+  // Pamięć trwała: wszystko, co Wiesław wie o osobie, w pięciu osobnych częściach. Każdy zapis da się tu poprawić i usunąć.
   if(start.osobowosc==='asystent'&&!cel){
     const pamiec=el(czat,'section','','cz-pamiec')
     pamiec.hidden=true
-    pamiec.setAttribute('aria-label','Co Czesław pamięta')
+    pamiec.setAttribute('aria-label','Co Wiesław pamięta')
     const BLEDY_PAMIECI={'422':'Informacji o zdrowiu nie zapisuję w preferencjach.','400':'Tej wartości nie da się zapisać. Sprawdź podpowiedź w polu.'}
     const WZOR={dni:'wtorek, czwartek',czas:'45 minut na trening',cel:'półmaraton poniżej 2 godzin',dystanse:'10 km',styl:'krótko albo szczegółowo',doswiadczenie:'biegam od 3 lat',pory:'rano',sprzet:'zegarek z GPS',trening:'lubię las, nie lubię bieżni'}
     const pokazPamiec=async()=>{
       const p=await api('czeslawPamiec',{}),mam=new Map(p.preferencje.map(x=>[x.rodzaj,x]))
       pamiec.replaceChildren()
-      el(pamiec,'h2','Co Czesław pamięta')
+      el(pamiec,'h2','Co Wiesław pamięta')
       el(pamiec,'h3','Zatwierdzone preferencje')
       el(pamiec,'p','Zapisuję je tylko za Twoją zgodą. Bez informacji o zdrowiu. Widzisz je tylko Ty.','sub')
       const zapis=async f=>{
@@ -177,11 +262,13 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld},cel=n
       el(pamiec,'h3','Dane dostępne czasowo, na podstawie Twojej zgody')
       el(pamiec,'p','Widzę je tylko, dopóki trwa zgoda. Nie zapisuję ich.'+p.czasowe.map(x=>' '+x.co+': '+(x.dostepne?'dziś dostępne':'dziś niedostępne')+'.').join(''),'sub')
     }
-    przycisk(stopka,'Co Czesław pamięta',async()=>{
+    przycisk(stopka,'Co Wiesław pamięta',async()=>{
       if(!pamiec.hidden){pamiec.hidden=true;return}
       await pokazPamiec()
       pamiec.hidden=false
       pamiec.scrollIntoView?.({block:'nearest'})
     })
   }
+  // Osoba przyszła tu z podpowiedzi na innym ekranie: pytanie, które z niej wynika, pada od razu.
+  if(pytanie)await pytaj(pytanie)
 }

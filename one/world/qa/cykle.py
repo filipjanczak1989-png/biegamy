@@ -65,7 +65,7 @@ try:
     click('Oprowadź gościa')
     click('Rozpocznij pokaz')
     click('Pauza')
-    expect(p.frame_locator('iframe[title="Czesław w studiu"]').locator('.cz-postac[data-wariant=recepcja]')).to_be_visible(timeout=10000)
+    expect(p.frame_locator('iframe[title="Wiesław w studiu"]').locator('.cz-postac[data-wariant=recepcja]')).to_be_visible(timeout=10000)
     p.screenshot(path=out/'Recepcja.png')
     click('Pomiń segment')
     click('Powtórz i wznów')

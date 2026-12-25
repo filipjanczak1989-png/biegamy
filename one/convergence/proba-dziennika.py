@@ -78,7 +78,7 @@ def jeden_plan(tr, a):
     expect(a.locator('main')).to_contain_text('Dziś w kalendarzu trenera')
     expect(a.locator('main')).not_to_contain_text('Dodatkowo · Mobilność')
     foto(a, 'plan-moj-dzien')
-    a.get_by_role('button', name='Ćwicz z Czesławem').click()
+    a.get_by_role('button', name='Ćwicz z Wiesławem').click()
     expect(a.locator('.prowadzenie')).to_be_visible()
     klik(a, 'Wróć do tygodnia')
 
@@ -170,7 +170,7 @@ def prawda_na_ekranie(tr, a):
     lab = a.locator('.laboratorium')
     expect(lab).to_contain_text('Niczego nie dopisują do dziennika ani planu')
     foto(a, 'laboratorium-menu')
-    for nazwa in ('Czesław Next', 'World'):
+    for nazwa in ('Wiesław Next', 'World'):
         expect(a.get_by_role('button', name=nazwa)).to_have_count(1)
         lab.get_by_role('button', name=nazwa).click()
         gotowe(a)
@@ -186,7 +186,7 @@ def prawda_na_ekranie(tr, a):
     a.locator('.konta button').filter(has_text='Zawodnik 02').click()
     gotowe(a)
     klik(a, 'Mój dzień')
-    expect(a.locator('.laboratorium').get_by_role('button', name='Czesław Next')).to_be_visible()
+    expect(a.locator('.laboratorium').get_by_role('button', name='Wiesław Next')).to_be_visible()
 
 def pelny_dziennik(tr, a):
     tydzien(a, 'Zawodnik 02')

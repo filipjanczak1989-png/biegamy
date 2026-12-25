@@ -1,4 +1,4 @@
-// Bramka uprawnień Studio OS. Moduł ma jedno polecenie serwera i dziewięćdziesiąt kilka własnych, więc ogólne bramki widzą tylko opakowanie.
+// Bramka uprawnień Studio OS. Moduł ma jedno polecenie serwera i ponad dwieście własnych, więc ogólne bramki widzą tylko opakowanie.
 // Tu każda rola woła każde z nich na prawdziwym serwerze. Wynik musi się zgadzać z convergence/uprawnienia-studio.json: kto przechodzi
 // sprawdzenie roli i kto widzi dane klientki. Nowe polecenie bez wpisu, otwarte dla kolejnej roli albo pokazujące więcej zatrzymuje próbę.
 import test from 'node:test'
@@ -11,7 +11,8 @@ import {swiat,klucz,dzien,DZIS} from './studio/swiat-testowy.mjs'
 const REJESTR=JSON.parse(readFileSync(new URL('convergence/uprawnienia-studio.json',import.meta.url),'utf8'))
 const NAZWY=(()=>{const u=klub(':memory:');try{return u.studioOs.nazwy}finally{u.zamknij()}})()
 // Klientka K ma podłożone znaczniki. Z to inna klientka tego samego studia, X i Y to właścicielka i klientka drugiego studia.
-const KTO={W:'wiola',M:'max',R:'rita',A:'adam',S:'serwis',T:'tomek',Z:'k2',K:'k1',O:'nadzor',X:'wera',Y:'obca'},ROLE='WMRASTZO'
+// F prowadzi księgowość, Q kieruje jedną placówką.
+const KTO={W:'wiola',M:'max',R:'rita',A:'adam',S:'serwis',T:'tomek',Z:'k2',K:'k1',F:'fela',Q:'kuba',O:'nadzor',X:'wera',Y:'obca'},ROLE='WMRASTZFQO'
 const ZNAK=/ZNAK([A-Z]+)/g
 
 export function porownaj(nazwy,zmierzone,r){
@@ -36,8 +37,14 @@ test('Studio OS: każde polecenie wpuszcza dokładnie role z rejestru, a dane kl
   x.z.adam=await s.zarejestruj('adam','Osoba ADAM')
   await s.cmd(x.z.wiola,'las','wlasciciel',{typ:'zapros',konto:'adam',rola:'administrator',klucz:'z-adam'})
   await s.toz(x.z.adam,{typ:'odpowiedz',org:'las',rola:'administrator',tak:true,klucz:'z-adam'})
+  for(const o of ['fela','kuba']){
+    x.z[o]=await s.zarejestruj(o,'Osoba '+o.toUpperCase())
+    await s.cmd(x.z.wiola,'las','wlasciciel',{typ:'zapros',konto:o,rola:'pracownik',klucz:'z-'+o})
+    await s.toz(x.z[o],{typ:'odpowiedz',org:'las',rola:'pracownik',tak:true,klucz:'z-'+o})
+  }
+  for(const [konto,funkcja] of [['fela','ksiegowosc'],['kuba','kierownik']])await os('wiola','przypiszPersonel',{konto,funkcja,lokalizacje:['a'],wersja:0})
   await x.operator()
-  const kto=o=>o==='adam'?x.sesja('adam','las','administrator'):x.sesja(o)
+  const kto=o=>o==='adam'?x.sesja('adam','las','administrator'):['fela','kuba'].includes(o)?x.sesja(o,'las','pracownik'):x.sesja(o)
   // Klientka z karnetem, kartoteką, rezerwacją, zapisem, zajęciami na żywo, treningiem na stanowisku, zgłoszeniem i wiadomością od studia.
   const stanowisko=(await os('wiola','stanowisko',{sala:'a-1',nazwa:'Bieżnia 1',rodzaj:'bieznia'})).id,zywa=klucz()
   for(const k of ['k1','k2'])await x.karnet(k)
@@ -50,13 +57,24 @@ test('Studio OS: każde polecenie wpuszcza dokładnie role z rejestru, a dane kl
   await os('max','przydzielTrening',{klucz:klucz(),stanowisko,konto:'k1',scenariusz:'mobilnosc-20'})
   await os('tomek','zacznijZajecia',{klucz:zywa,zajecia,scenariusz:'mobilnosc-20',prowadzi:'trener',tryb:'mieszany'})
   await os('k1','dolaczDoZajec',{id:zywa,zdalnie:false,pseudonim:'ZNAKPSEUDONIM'})
+  // Inteligentna siłownia: rozrachunek, identyfikator, zapytanie, arena, ankieta, opiekun, wyjście i bilet do platformy.
+  const produkt=(await os('wiola','oferta'))[0].id,ank=klucz(),ar=klucz(),bieznia=(await os('wiola','stanowisko',{sala:'a-1',nazwa:'Bieżnia 2',rodzaj:'bieznia'})).id
+  await os('rita','sprzedaz',{klucz:klucz(),konto:'k1',produkt,od:dzien(40)})
+  await os('rita','dodajIdentyfikator',{konto:'k1',rodzaj:'rfid',numer:'04A1B2C3'})
+  await os('rita','zapiszLead',{klucz:klucz(),nazwa:'ZNAKZAPYTANIE',kontakt:'ZNAKKONTAKT@example.test',zrodlo:'telefon',zgodaKontakt:true,zgodaOferty:false})
+  await os('wiola','zapiszAnkiete',{klucz:ank,pytanie:'Czy polecisz studio?',do:dzien(10)})
+  await os('k1','odpowiedzAnkieta',{id:ank,ocena:3,uwaga:'ZNAKANKIETA'})
+  await os('wiola','przypiszOpiekuna',{konto:'k1',opiekun:'tomek'})
+  await os('tomek','otworzArene',{klucz:ar,nazwa:'Jezioro',rodzaj:'wspolna',minuty:20,lokalizacja:'a'})
+  await os('k1','dolaczDoAreny',{id:ar,stanowisko:bieznia,cel:3000,pseudonim:'ZNAKPSEUDONIM'})
   const db=new DatabaseSync(s.pliki.klub)
+  db.prepare("UPDATE studio_ksiega SET opis='ZNAKROZRACHUNEK' WHERE konto='k1'").run()
   db.prepare("UPDATE studio_karnety SET nazwa='ZNAKKARNET' WHERE konto='k1'").run()
   db.prepare("UPDATE studio_przydzialy SET nazwa='ZNAKTRENING' WHERE konto='k1'").run()
   db.prepare("INSERT INTO studio_komunikaty(org,konto,rodzaj,tekst,cel,czas) VALUES('las','k1','karnet','ZNAKKOMUNIKAT',NULL,1)").run()
   db.close()
 
-  const role={},widzi={},bledy=[],ksztalty=[{},{konto:'k1'},{zajecia},{id:zywa},{lokalizacja:'a'},{miejsce:'a',konto:'k1'},{od:DZIS,do:dzien(7)},{od:dzien(-7),do:dzien(7)},{dzien:DZIS},{miesiac:'2027-01'},{dni:28},{org:'las'},
+  const role={},widzi={},bledy=[],ksztalty=[{},{konto:'k1'},{zajecia},{id:zywa},{lokalizacja:'a'},{miejsce:'a',konto:'k1'},{od:DZIS,do:dzien(7)},{od:dzien(-7),do:dzien(7)},{dzien:DZIS},{id:ar},{temat:'dzien'},{od:DZIS,do:dzien(7),co:'klienci'},{miesiac:'2027-01'},{dni:28},{org:'las'},
     ...['miesiac','wejscia','klienci','karnety','zajecia'].map(rodzaj=>({rodzaj,miesiac:'2027-01'}))]
   for(const typ of NAZWY)for(const [litera,osoba] of Object.entries(KTO)){
     const sesja=await kto(osoba)
@@ -64,6 +82,8 @@ test('Studio OS: każde polecenie wpuszcza dokładnie role z rejestru, a dane kl
       const r=await s.post('studioOs',{typ,...k},sesja)
       if(r.s>=500)bledy.push(typ+' '+litera+' '+JSON.stringify(k)+' → '+r.s)
       if(!i&&ROLE.includes(litera)&&r.s!==403)role[typ]=(role[typ]??'')+litera
+      // Rolę sprawdza się przed polami. Kto odbił się od niej bez pól, z polami odbije się tak samo.
+      if(!i&&r.s===403&&!r.j?.opis?.includes('pakiet'))break
       const z=[...JSON.stringify(r.j??null).matchAll(ZNAK)].map(m=>m[1].toLowerCase())
       if(z.length){const w=widzi[typ]??={};w[litera]=[...new Set([...(w[litera]??'').split(' ').filter(Boolean),...z])].sort().join(' ')}
     }
@@ -71,7 +91,7 @@ test('Studio OS: każde polecenie wpuszcza dokładnie role z rejestru, a dane kl
   if(process.env.BM_ZAPISZ_REJESTR)(await import('node:fs')).writeFileSync(new URL('convergence/uprawnienia-studio.json',import.meta.url),JSON.stringify({role,widzi},null,1)+'\n')
   assert.deepEqual(bledy,[])
   assert.deepEqual(porownaj(NAZWY,{role,widzi},REJESTR),[])
-  for(const n of ['X','Y','O','Z','S'])assert.ok(!Object.entries(REJESTR.widzi).some(([typ,w])=>w[n]&&!(n==='S'&&typ==='wyposazenie')&&!(n==='Z'&&w[n]==='pseudonim')),'rejestr nie może otworzyć danych klientki dla '+n)
+  for(const n of ['X','Y','O','Z','S'])assert.ok(!Object.entries(REJESTR.widzi).some(([typ,w])=>w[n]&&!(n==='S'&&['wyposazenie','naprawy'].includes(typ))&&!(n==='Z'&&w[n]==='pseudonim')),'rejestr nie może otworzyć danych klientki dla '+n)
 })
 
 test('Studio OS, samokontrola: bramka łapie polecenie bez wpisu, otwarte dla nowej roli, martwy wpis i dane pokazane komuś nowemu',()=>{
@@ -79,7 +99,7 @@ test('Studio OS, samokontrola: bramka łapie polecenie bez wpisu, otwarte dla no
   assert.equal(zmien(),'')
   assert.match(zmien({noweTajne:'WZ'},{},[...NAZWY,'noweTajne']),/bez wpisu: noweTajne \(zmierzono „WZ”\)/)
   assert.match(zmien({kartoteka:'WMRZ'}),/otworzyło się dla roli Z: kartoteka/)
-  assert.match(zmien({kartoteka:'WM'}),/rola R nie ma wstępu: kartoteka/)
+  assert.match(zmien({kartoteka:'WM'}),/rola RQ nie ma wstępu: kartoteka/)
   assert.match(zmien({},{},NAZWY.filter(n=>n!=='kartoteka')),/którego nie ma: kartoteka/)
   assert.match(zmien({},{klienci:{...widzi.klienci,Z:'nazwisko'}}),/nowe dane klientki dla Z: klienci pokazuje „nazwisko”/)
   assert.match(zmien({},{kartoteka:{...widzi.kartoteka,R:'nazwisko'}}),/próba nie widzi danych.*kartoteka „uwaga”/)

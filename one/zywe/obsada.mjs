@@ -29,7 +29,7 @@ const seria=(ile,metry,przerwa,tempo,przed=2000,po=1000)=>[odc('Rozgrzewka',prze
 const suma=o=>o.reduce((s,w)=>s+w.metry*w.powtorzenia+w.przerwa*(w.powtorzenia-1),0)
 const zSerii=(typ,o,opis)=>bieg(typ,suma(o),opis,o)
 // Tydzień od poniedziałku do niedzieli. tempo: sekundy na kilometr spokojnego biegu. kreci: jak często trening wychodzi.
-// Filip ma trening każdego dnia, żeby ekran Dziś i pytanie do Czesława nigdy nie trafiły na puste miejsce.
+// Filip ma trening każdego dnia, żeby ekran Dziś i pytanie do Wiesława nigdy nie trafiły na puste miejsce.
 export const PODOPIECZNI={
   filip:{tempo:292,pewnosc:.96,cel:62000,profil:{cel:'Poprawa wyniku',opisCelu:'Półmaraton poniżej 1:30 i jeden bieg ultra dla przyjemności.',dystans:'półmaraton',odRoku:2014},
     tydzien:[bieg('Spokojny bieg',8000,'Luz w ramionach, oddech przez nos na pierwszych dwóch kilometrach.'),

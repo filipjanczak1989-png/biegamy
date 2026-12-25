@@ -1,4 +1,3 @@
-import {filtrStrony} from './signature.mjs'
 import {klucz,km,czas,dodaj,dzienPl,dzis,opis,edytorJednostki,planRaportu,porownanie,ile} from './widok-planu.mjs'
 import {POZABIEGOWE} from './rodzaje.mjs'
 import {SYGNALY_FORMY} from './widok-analizy.mjs'
@@ -147,9 +146,9 @@ export async function widokZespolu({root,el,przycisk,lista,api},otworz){
         przycisk(r,'Sprzęt',()=>otworz('Sprzęt zawodnika',a.id)).setAttribute('aria-label','Sprzęt · '+a.nazwa)
       }
     }
-    const naStronie=filtrStrony(skrot,'Szukaj wśród widocznych osób',Array.from(spis.children,b=>[b,b.dataset.osoba]))
-    if(naStronie){
-      const uklad=el(naStronie,'button','Układ kart')
+    // Szukanie i filtry liczy serwer dla całego zespołu. Na stronie zostaje układ kart i porównanie.
+    if(p.osoby.length>1){
+      const uklad=el(skrot,'button','Układ kart')
       uklad.type='button'
       uklad.setAttribute('aria-pressed','false')
       uklad.onclick=()=>uklad.setAttribute('aria-pressed',String(spis.classList.toggle('ds-karty')))
@@ -172,9 +171,6 @@ export async function widokZespolu({root,el,przycisk,lista,api},otworz){
         el(w,'td',String(plan?.brakDanych??'—'))
         el(w,'td',a.sygnaly.map(s=>SYGNALY[s.rodzaj](s)).join(' · ')||'—')
       }
-      const synchronizuj=()=>Array.from(body.rows,(w,i)=>{w.hidden=spis.children[i].hidden})
-      naStronie?.addEventListener('input',synchronizuj)
-      naStronie?.addEventListener('click',synchronizuj)
     }
     if(!p.osoby.length)el(spis,'p',grupa||filtr||szukaj?'Nikt nie pasuje do tego wyboru.':'Nie masz jeszcze podopiecznych ze zgodą.')
     if(p.stron>1){

@@ -4,7 +4,7 @@ import riegel from '../js/riegel.js'
 import {suma,d1,malo,MINIMUM} from './nauka-biegu.mjs'
 export * from './nauka-biegu.mjs'
 
-// Wskaźniki wspólne dla profilu, Coach Pro i Czesława. Same obliczenia: bez bazy, zegara i tekstów dla ludzi.
+// Wskaźniki wspólne dla profilu, Coach Pro i Wiesława. Same obliczenia: bez bazy, zegara i tekstów dla ludzi.
 // Każdy wynik ma `stan`. „policzone” niesie liczbę, każdy inny mówi, czego brakuje i ile trzeba. Metodologia: dokumenty/SPORT-SCIENCE.md.
 const dni=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/86400000)
 // Tempo progowe jako tempo, które osoba utrzymałaby przez godzinę: przeliczone wzorem Riegela z najświeższych wyników, w przedziale dwóch wykładników.

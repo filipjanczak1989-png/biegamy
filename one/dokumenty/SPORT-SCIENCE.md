@@ -1,6 +1,6 @@
 # Wspólne wskaźniki sportowe
 
-Kod: `forma.mjs` (forma, obciążenie, sygnały, przewidywane czasy; opis w `METODOLOGIA-FORMY.md`), `nauka.mjs` i `nauka-biegu.mjs` (reszta). Z tych samych funkcji korzystają ekran zawodnika, karta zawodnika u trenera i Czesław. Testy na ręcznie policzonych przykładach: `nauka.test.mjs`, `forma-analiza.test.mjs`.
+Kod: `forma.mjs` (forma, obciążenie, sygnały, przewidywane czasy; opis w `METODOLOGIA-FORMY.md`), `nauka.mjs` i `nauka-biegu.mjs` (reszta). Z tych samych funkcji korzystają ekran zawodnika, karta zawodnika u trenera i Wiesław. Testy na ręcznie policzonych przykładach: `nauka.test.mjs`, `forma-analiza.test.mjs`.
 
 Zasady: brak pomiaru nie jest zerem; każdy wynik ma `stan`; „za mało danych” podaje, ile jest i ile trzeba; różnych metod nie uśredniamy.
 

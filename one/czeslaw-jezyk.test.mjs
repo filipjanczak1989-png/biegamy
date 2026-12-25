@@ -1,4 +1,4 @@
-// Rozumienie języka i kontekst rozmowy (Czesław Next, etap 7). Dane wyłącznie syntetyczne, bez modeli.
+// Rozumienie języka i kontekst rozmowy (Wiesław Next, etap 7). Dane wyłącznie syntetyczne, bez modeli.
 // Warstwa języka niczego nie czyta i nie odpowiada: próby sprawdzają, co z niej wychodzi, a potem całą rozmowę na prawdziwym serwerze One.
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -83,7 +83,7 @@ test('tematy i dopytania: zdanie niepełne dziedziczy temat rozmowy, własny tem
   // Dzień z własnym tematem („a wczorajszy sen?”) zmienia temat, a nie tylko dzień.
   for(const t of ['Usuń wczorajszy','Przełóż z wczoraj','Dlaczego dzisiejszy bieg poszedł mi gorzej?','Co miałam w poniedziałek?','Ile przebiegłam wczoraj?'])assert.equal(dopelnij(kanon(t),stan,DZIS).zKontekstu,false,t)
   assert.deepEqual(['a wczorajszy sen?','a sobotni start?'].map(t=>dopelnij(kanon(t),stan,DZIS).temat),['regeneracja','start'])
-  // Bez rozmowy dopytanie nie ma do czego się odnieść: Czesław pyta, czego dotyczy, i przyjmuje numer albo słowo.
+  // Bez rozmowy dopytanie nie ma do czego się odnieść: Wiesław pyta, czego dotyczy, i przyjmuje numer albo słowo.
   const pyt=dopelnij(kanon('A w porównaniu z poprzednimi?'),null,DZIS)
   assert.deepEqual(pyt.dopytaj,{wybor:['ostatni-trening','interwaly','postepy'],tryb:'porownanie',tresc:'Co mam porównać: 1) ostatni trening, 2) interwały, 3) postępy?'})
   const poPytaniu={temat:null,wybor:pyt.dopytaj.wybor,tryb:'porownanie'}
@@ -144,12 +144,12 @@ test('prawdziwy serwer: rozmowa z polecenia Dyrektora. Wczorajsze tysiączki, po
   assert.deepEqual((await s.ok('czeslawPropozycje',{},ania)).propozycje,[])
   // Dzień zmienia się jednym słowem, temat zostaje. Wtorek sprzed tygodnia leży w poprzednim tygodniu planu.
   assert.match((await pytaj('a przedwczoraj?')).tresc,/Z dnia 2026-12-21 nie widzę jednostki z planu, która ma zapisaną serię powtórzeń\./)
-  // Nowy temat przerywa stary. Po nim „a tętno?” pyta już o coś innego niż interwały, więc Czesław dopytuje... tu temat to start, więc odpowiada o starcie.
+  // Nowy temat przerywa stary. Po nim „a tętno?” pyta już o coś innego niż interwały, więc Wiesław dopytuje... tu temat to start, więc odpowiada o starcie.
   assert.match((await pytaj('A kiedy mam start?')).tresc,/Dycha Zimowa, 2027-01-03/)
   // Pamięć rozmów: odpowiedź z tętnem nie została zapisana, reszta tak, słowami człowieka (z literówkami i slangiem).
   const h=(await s.ok('czeslawHistoria',{},ania)).wpisy.filter(w=>w.kto==='czlowiek').map(w=>w.tekst)
   assert.deepEqual(h,['Jak poszły wczorajsze tysiączki?','A w porównaniu z poprzednimi?','To co byś zmienił?','a przedwczoraj?','A kiedy mam start?'].filter(z=>z!=='Jak poszły wczorajsze tysiączki?'))
-  // Kontekst należy do jednej osoby: Ela, pytając „A tętno?”, nie dziedziczy rozmowy Ani. Czesław pyta, o co chodzi.
+  // Kontekst należy do jednej osoby: Ela, pytając „A tętno?”, nie dziedziczy rozmowy Ani. Wiesław pyta, o co chodzi.
   const ela=await x.wejdz('ela'),e=await pytaj('A tętno?',ela)
   assert.deepEqual(e,{tresc:'Tętno z czego: 1) interwały, 2) sen i regeneracja?',zrodlo:'brak'})
   assert.doesNotMatch(JSON.stringify(e),/150|2026-12-22/)

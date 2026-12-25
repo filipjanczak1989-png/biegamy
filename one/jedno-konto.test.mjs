@@ -1,4 +1,4 @@
-// Jedno konto, jeden profil i jedne uprawnienia na całym wydaniu: jedna osoba przechodzi przez plan, społeczność, studio, World, Czesława i Moje konto.
+// Jedno konto, jeden profil i jedne uprawnienia na całym wydaniu: jedna osoba przechodzi przez plan, społeczność, studio, World, Wiesława i Moje konto.
 // Każdy moduł ma własne testy. Ten sprawdza to, czego żaden z nich nie widzi: że zmiana w jednym miejscu działa we wszystkich naraz.
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -55,7 +55,7 @@ test('jedna nazwa: zmiana w Moim koncie jest od razu u trenera, w studiu, w spo�
   assert.deepEqual(await wszedzie(),['Ania Trzecia','Ania Trzecia','Ania Trzecia','Szybka Sowa'])
 })
 
-test('jeden kalendarz i jeden dziennik: ten sam bieg, trening i start widzi zawodniczka, jej trener i Czesław, a cofnięta zgoda zamyka je naraz',async t=>{
+test('jeden kalendarz i jeden dziennik: ten sam bieg, trening i start widzi zawodniczka, jej trener i Wiesław, a cofnięta zgoda zamyka je naraz',async t=>{
   const x=await dom(t),{s,os}=x,ja=await x.sesja('k1'),tomek=await x.sesja('tomek')
   assert.deepEqual((await s.ok('mojKalendarz',{},ja)).wpisy.map(w=>[w.co,w.nazwa]),[['trening','Spokojny bieg'],['zajecia','Interwały'],['stanowisko','Bieżnia 1'],['start','Start Ani']])
   const trenera=async tomek=>[(await s.post('tydzienPlanu',{cel:'k1'},tomek)),(await s.post('mojeStarty',{cel:'k1'},tomek)),(await s.post('treningi',{cel:'k1'},tomek))]

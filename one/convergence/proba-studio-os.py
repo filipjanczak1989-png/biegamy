@@ -172,9 +172,9 @@ def dzien_studia(b):
 
         # Cztery urządzenia mówią tym samym kontraktem.
         sciana = urzadzenie(b, s, w, 'Ekran', 'Ekran przy wejściu')
-        kiosk = urzadzenie(b, s, w, 'Czesław w recepcji', 'Kiosk')
+        kiosk = urzadzenie(b, s, w, 'Wiesław w recepcji', 'Kiosk')
         tablet = urzadzenie(b, s, w, 'Tablet', 'Tablet bieżni', 'Bieżnia 1', 1024, 768)
-        glos = urzadzenie(b, s, w, 'Czesław prowadzący', 'Głos sali')
+        glos = urzadzenie(b, s, w, 'Wiesław prowadzący', 'Głos sali')
         expect(sciana.locator('.u-marka')).to_contain_text('Las wita!')
         expect(sciana.locator('.u-marka img')).to_be_visible()
         expect(sciana.locator('main')).to_contain_text('Interwały z Tomkiem')
@@ -278,6 +278,7 @@ def dzien_studia(b):
         tablet.get_by_role('button', name='Zgłoś obsłudze').click()
         expect(tablet.locator('#stan')).to_have_text('Zgłoszono obsłudze. Dziękujemy!')
         t = wejdz(b, s, 'serwis', szer=1000)
+        ekran(t, 'Wyposażenie')
         expect(t.locator('.studio-ekran')).to_contain_text('Piszczy pas')
         klik(t, 'Zajmę się tym')
         expect(t.locator('.studio-ekran')).to_contain_text('zajmuje się Sewer Kruk')
@@ -311,7 +312,7 @@ def dzien_studia(b):
         gotowe(c)
         d = rozwin(c, 'Poprowadź na żywo')
         pole(d, 'Gdzie są uczestnicy', 'W sali i zdalnie')
-        pole(d, 'Kto mówi', 'Czesław')
+        pole(d, 'Kto mówi', 'Wiesław')
         klik(c, 'Zacznij zajęcia', d)
         expect(c.locator('.studio-ekran h1')).to_have_text('Na żywo')
         ekran(h, 'Na żywo')
@@ -445,14 +446,15 @@ def pierwszy_dzien(b):
         s.stdin.close()
         s.wait(timeout=20)
 
-with sync_playwright() as pw:
-    b = pw.chromium.launch(executable_path=os.environ.get('BM_CHROMIUM'))
-    czesci = {'dzien': dzien_studia, 'puste': pierwszy_dzien}
-    wybor = os.environ.get('BM_CZESC')
-    for nazwa, f in czesci.items():
-        if not wybor or wybor == nazwa:
-            f(b)
-    b.close()
-assert not obce, 'żądania poza serwer lokalny: ' + ', '.join(sorted(set(obce)))
-assert not bledy, 'błędy strony: ' + ' | '.join(bledy)
-print('OK: dzień studia z urządzeniami, zajęciami na żywo i ligą oraz pierwszy dzień pustego studia')
+if __name__ == '__main__':
+    with sync_playwright() as pw:
+        b = pw.chromium.launch(executable_path=os.environ.get('BM_CHROMIUM'))
+        czesci = {'dzien': dzien_studia, 'puste': pierwszy_dzien}
+        wybor = os.environ.get('BM_CZESC')
+        for nazwa, f in czesci.items():
+            if not wybor or wybor == nazwa:
+                f(b)
+        b.close()
+    assert not obce, 'żądania poza serwer lokalny: ' + ', '.join(sorted(set(obce)))
+    assert not bledy, 'błędy strony: ' + ' | '.join(bledy)
+    print('OK: dzień studia z urządzeniami, zajęciami na żywo i ligą oraz pierwszy dzień pustego studia')

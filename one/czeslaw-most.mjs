@@ -1,10 +1,10 @@
-// Most między serwerem One a silnikiem Czesława. Silnik nie zna HTTP. Tu powstaje jego jedyna droga do danych: polecenie wysłane
-// do tego samego serwera, tą samą sesją i rewizją, z którą przyszedł człowiek. Każde pytanie Czesława przechodzi więc przez te same
+// Most między serwerem One a silnikiem Wiesława. Silnik nie zna HTTP. Tu powstaje jego jedyna droga do danych: polecenie wysłane
+// do tego samego serwera, tą samą sesją i rewizją, z którą przyszedł człowiek. Każde pytanie Wiesława przechodzi więc przez te same
 // bramki co kliknięcie na ekranie: sesję, rewizję, zgody, zakresy, okresy zgody, wygaszanie. Nie ma drugiej ścieżki ani drugich uprawnień.
-// Czesław działa wyłącznie w laboratoryjnym One (serwer.mjs sprawdza tozsamosc.laboratorium).
+// Wiesław działa wyłącznie w laboratoryjnym One (serwer.mjs sprawdza tozsamosc.laboratorium).
 import {POWIERZCHNIE,dlaPowierzchni,prezentacja} from './czeslaw/kontrakty.mjs'
 
-export const POLECENIA_CZESLAWA=Object.freeze(['czeslawStart','czeslaw','czeslawHistoria','czeslawZapomnij','czeslawPropozycje','czeslawZaproponuj','czeslawZatwierdz','czeslawOdrzuc','czeslawPamiec','czeslawPamietaj','czeslawPamiecUsun'])
+export const POLECENIA_CZESLAWA=Object.freeze(['czeslawStart','czeslaw','czeslawHistoria','czeslawZapomnij','czeslawPropozycje','czeslawZaproponuj','czeslawZatwierdz','czeslawOdrzuc','czeslawPamiec','czeslawPamietaj','czeslawPamiecUsun','czeslawPodpowiedzi','czeslawPodpowiedz'])
 export const MIEJSCA=Object.freeze(['ogolne','kalendarz','trening','profil','panel','zawodnik'])
 const OSOBOWOSC={zawodnik:'asystent',trener:'trener',wlasciciel:'recepcjonista',pracownik:'recepcjonista'}
 // Podpowiedzi zależą od miejsca, z którego człowiek otworzył rozmowę. Każda ma odpowiedź lokalną, więc działa bez modelu.
@@ -17,18 +17,26 @@ const PODPOWIEDZI={
     ogolne:['Kto wymaga uwagi?','Kto czeka na odpowiedź?','Kto dziś trenuje?'],panel:['Kto wymaga uwagi?','Kto czeka na odpowiedź?','Kto dziś trenuje?','Jakie są najbliższe starty?']},
   recepcjonista:{ogolne:['Ile jest wolnych miejsc na zajęciach?','Jakie urządzenia są bez połączenia?']}
 }
-const POWITANIE={asystent:'Jestem Czesław. Odpowiadam z Twojego planu i dziennika. Czego nie ma w danych, tego nie wiem.',
-  trener:'Jestem Czesław. Mówię o zespole tyle, ile wolno Ci dziś zobaczyć.',recepcjonista:'Jestem Czesław. Znam grafik, stanowiska i urządzenia studia.'}
-const blad=kod=>Object.assign(Error('Czesław'),{kod})
+const POWITANIE={asystent:'Jestem Wiesław. Odpowiadam z Twojego planu i dziennika. Czego nie ma w danych, tego nie wiem.',
+  trener:'Jestem Wiesław. Mówię o zespole tyle, ile wolno Ci dziś zobaczyć.',recepcjonista:'Jestem Wiesław. Znam grafik, stanowiska i urządzenia studia.'}
+const blad=kod=>Object.assign(Error('Wiesław'),{kod})
 const pola=(q,...nazwy)=>q&&typeof q==='object'&&!Array.isArray(q)&&Object.keys(q).sort().join()===nazwy.sort().join()
 
-export function mostCzeslawa(uslugi){
+// Pierwszy odczyt zespołu po starcie serwera liczy wszystkie osoby od nowa. Na wolnym komputerze trwa to dłużej niż zwykłe cztery sekundy,
+// a przerwany odczyt kończył się błędem całej odprawy. Teraz ma czas, a gdy i tego zabraknie, odpowiedzią jest „spróbuj za chwilę” (503).
+const DLUGIE=new Set(['porannyBrief','panelTrenera','zestawienieZespolu'])
+export function mostCzeslawa(uslugi,{krotki=4000,dlugi=20000}={}){
   if(typeof uslugi?.czeslaw!=='function')return null
   // u: {id,rewizja,adres}. Silnik traktuje to jak nieprzezroczysty uchwyt sesji i tylko podaje dalej.
   const wykonaj=async(u,typ,q)=>{
-    const r=await fetch(u.adres+'/v1',{method:'POST',signal:AbortSignal.timeout(4000),headers:{origin:u.adres,'content-type':'application/json'},
-      body:JSON.stringify({typ,q,sesja:u.id,rewizja:u.rewizja})})
-    return {s:r.status,j:r.status===200?await r.json().catch(()=>null):null}
+    try{
+      const r=await fetch(u.adres+'/v1',{method:'POST',signal:AbortSignal.timeout(DLUGIE.has(typ)?dlugi:krotki),headers:{origin:u.adres,'content-type':'application/json'},
+        body:JSON.stringify({typ,q,sesja:u.id,rewizja:u.rewizja})})
+      return {s:r.status,j:r.status===200?await r.json().catch(e=>{if(e?.name==='TimeoutError')throw e;return null}):null}
+    }catch(e){
+      if(e?.name==='TimeoutError')throw blad(503)
+      throw e
+    }
   }
   const cz=uslugi.czeslaw({wykonaj})
   // Retencja bez udziału użytkownika. Serwer woła sprzątanie przy każdym żądaniu (także cudzym i także przed kopią danych) oraz co godzinę,
@@ -110,6 +118,17 @@ export function mostCzeslawa(uslugi){
         // Jeden rodzaj albo wszystko, zawsze z wyraźnym potwierdzeniem.
         if(!(pola(q,'potwierdzam','rodzaj')&&typeof q.rodzaj==='string'||pola(q,'potwierdzam','wszystko')&&q.wszystko===true)||q.potwierdzam!==true)throw blad(400)
         return cz.zapomnijPreferencje(u,{rodzaj:q.rodzaj??null})
+      }
+      // Proaktywny Wiesław: lista podpowiedzi i decyzja człowieka (przyjmij, odrzuc, odloz). Decyzja niczego w One nie zmienia.
+      // Rola przed treścią: podpowiedzi mają zawodnik i trener. Właściciel i recepcja dostają odmowę.
+      if(['czeslawPodpowiedzi','czeslawPodpowiedz'].includes(typ)&&!['asystent','trener'].includes(await osobowosc(u)))throw blad(403)
+      if(typ==='czeslawPodpowiedzi'){
+        if(!pola(q))throw blad(400)
+        return {podpowiedzi:await cz.podpowiedzi(u)}
+      }
+      if(typ==='czeslawPodpowiedz'){
+        if(!pola(q,'decyzja','id')||typeof q.id!=='string'||q.id.length>120||!['przyjmij','odrzuc','odloz'].includes(q.decyzja))throw blad(400)
+        return cz.rozstrzygnijPodpowiedz(u,q)
       }
       throw blad(404)
     }

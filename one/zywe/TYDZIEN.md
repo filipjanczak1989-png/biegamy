@@ -104,20 +104,20 @@ Ulica Świetlików: 117,6 km od czworga uczestników. Bieg ponad 30 km dziennie 
 | Statystyki roku | 40,4 | 43,3 | 10,2 | 18,1 | 17,1 |
 | Profil sportowy | 40,4 | 43,3 | 10,2 | 18,1 | 17,1 |
 | Społeczność i odznaki | 40,4 | 43,3 | 10,2 | 18,1 | 17,1 |
-| Czesław, odprawa zawodnika | 40,4 | 43,3 | 10,2 | 18,1 | 17,1 |
-| Czesław, rozmowa zawodnika | 40,4 | 43,3 | 10,2 | 18,1 | 17,1 |
+| Wiesław, odprawa zawodnika | 40,4 | 43,3 | 10,2 | 18,1 | 17,1 |
+| Wiesław, rozmowa zawodnika | 40,4 | 43,3 | 10,2 | 18,1 | 17,1 |
 | Dziennik, ekran trenera | 40,4 | 43,3 | 10,2 | 18,1 | 17,1 |
 | Raport tygodnia, trener | 40,4 | 43,3 | 10,2 | 18,1 | 17,1 |
 | Plan i wykonanie, trener | 40,4 | 43,3 | 10,2 | 18,1 | 17,1 |
 | Zespół trenera | 40,4 | 43,3 | 10,2 | 18,1 | 17,1 |
 | Porównywarka trenera | 40,4 | 43,3 | 10,2 | 18,1 | 17,1 |
 | Analiza trenera | 40,4 | 43,3 | 10,2 | 18,1 | 17,1 |
-| Czesław, rozmowa trenera | 40,4 | 43,3 | 10,2 | 18,1 | 17,1 |
+| Wiesław, rozmowa trenera | 40,4 | 43,3 | 10,2 | 18,1 | 17,1 |
 
 ## Cofnięcie zgody
 
 Ania cofnęła Filipowi treningi i odczucia. Odpowiedzi serwera na pytania Filipa: treningi 403, analiza 403, odpowiedzTreningu 403.
-Śladów jej treningów w zespole, porannym przeglądzie i odpowiedzi Czesława: 0. Własna historia Ani bez zmian: tak.
+Śladów jej treningów w zespole, porannym przeglądzie i odpowiedzi Wiesława: 0. Własna historia Ani bez zmian: tak.
 
 ## Usunięcie konta
 

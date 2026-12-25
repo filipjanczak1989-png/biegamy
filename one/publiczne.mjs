@@ -6,11 +6,11 @@ import {fileURLToPath} from 'node:url'
 import {join} from 'node:path'
 
 const TU=fileURLToPath(new URL('./',import.meta.url)),WZORZEC=join(TU,'tresci')
-export const STRONY=['start','o-biegamy','dla-zawodnikow','dla-trenerow','dla-klubow','trenerzy','czeslaw','world','miasto-dobra','aktualnosci','pomoc','kontakt','zacznij','powitanie']
+export const STRONY=['start','o-biegamy','dla-zawodnikow','dla-trenerow','dla-klubow','trenerzy','wieslaw','world','miasto-dobra','aktualnosci','pomoc','kontakt','zacznij','powitanie']
 const adresStrony=n=>'/'+(n==='start'?'witaj':n)
 // Publiczna wizytówka trenera, klubu lub studia. To treść redakcyjna za zgodą tej osoby lub miejsca, a nie konto ani profil z aplikacji.
 const RODZAJE={trener:'Trenerzy',klub:'Kluby',studio:'Studia'},NAZWA_PROFILU=/^[a-z0-9]+(-[a-z0-9]+)*$/
-const MENU=['dla-zawodnikow','dla-trenerow','dla-klubow','miasto-dobra','o-biegamy','pomoc'],STOPKA=[['BiegaMy',['o-biegamy','trenerzy','aktualnosci','kontakt','pomoc']],['Dla kogo',['dla-zawodnikow','dla-trenerow','dla-klubow','powitanie']],['Świat BiegaMy',['miasto-dobra','czeslaw','world']]]
+const MENU=['dla-zawodnikow','dla-trenerow','dla-klubow','miasto-dobra','o-biegamy','pomoc'],STOPKA=[['BiegaMy',['o-biegamy','trenerzy','aktualnosci','kontakt','pomoc']],['Dla kogo',['dla-zawodnikow','dla-trenerow','dla-klubow','powitanie']],['Świat BiegaMy',['miasto-dobra','wieslaw','world']]]
 const OBRAZY={
   'filip-kasia':[750,1000,'media/filip-kasia.webp','media/filip-kasia-480.webp',480],
   'ekran-dzis':[640,1247],'ekran-plan':[640,1247],'ekran-forma':[640,1247],'ekran-zywienie':[640,1247],'ekran-trener':[1280,800],'ekran-forma-duzy':[1280,800],
@@ -100,7 +100,7 @@ export function publiczne({podglad=true,adres='',indeksuj=false,katalog=WZORZEC}
   if(adres&&!/^https:\/\/[a-z0-9.-]+$/.test(adres))throw Error('Adres serwisu to samo https:// i domena, bez ukośnika na końcu.')
   const pamiec=new Map(),pliki=new Map([['/publiczne.css','publiczne.css'],['/media/logo.webp','media/logo.webp'],['/media/ikona.png','../favicon-32.png'],['/media/udostepnianie.jpg','../og-image.jpg']])
   // Wyłącznie wskazane zasoby warstwy prezentacji. Brak odczytu dowolnych ścieżek.
-  for(const f of ['one.css','sport.css','obszary.css','wejscie.css','motyw.mjs','media/stride.ttf','media/tor.webp','media/ruch.webp','media/day.webp','media/stol.webp','media/world.webp']){
+  for(const f of ['share.mjs','signature4.css','one.css','sport.css','obszary.css','wejscie.css','motyw.mjs','media/stride.ttf','media/tor.webp','media/ruch.webp','media/day.webp','media/stol.webp','media/world.webp']){
     pliki.set('/design3/'+f,'design3/'+f)
   }
   for(const [n,[,,f,maly,mw]] of Object.entries(OBRAZY)){
@@ -165,7 +165,7 @@ ${adres?`<link rel="canonical" href="${url}">\n<meta property="og:url" content="
 <a class="logo" href="/witaj"><img src="/media/logo.webp" width="360" height="107" alt="BiegaMy, strona główna"></a>
 <nav class="szeroka" aria-label="Główna">${MENU.map(x=>link(x,n)).join('')}</nav>
 <div class="wejscie"><a class="cicha" href="/genesis">Zaloguj się</a><a class="guzik glowny" href="/zacznij">Zacznij</a></div>
-<label class="ds-motyw" title="Light Editorial"><input type="checkbox" id="ds-jasny" aria-label="Jasny motyw"><span aria-hidden="true"></span></label><details class="waska"><summary><span>Menu</span></summary><nav aria-label="Menu na telefonie">${[...new Set([...MENU,'czeslaw','world','aktualnosci','kontakt','powitanie'])].map(x=>link(x,n)).join('')}<a href="/genesis">Zaloguj się</a></nav></details>
+<label class="ds-motyw" title="Light Editorial"><input type="checkbox" id="ds-jasny" aria-label="Jasny motyw"><span aria-hidden="true"></span></label><details class="waska"><summary><span>Menu</span></summary><nav aria-label="Menu na telefonie">${[...new Set([...MENU,'wieslaw','world','aktualnosci','kontakt','powitanie'])].map(x=>link(x,n)).join('')}<a href="/genesis">Zaloguj się</a></nav></details>
 </header>
 <main id="tresc" tabindex="-1">
 <section class="gora${s.obraz?' z-obrazem':''}"><div>${s.nadtytul?`<p class="nad">${t(s.nadtytul)}</p>`:''}<h1>${t(s.naglowek)}</h1><p class="lid">${t(s.wstep)}</p>${akcje(s.akcje)}</div>${s.obraz?foto(s.obraz,'',true):''}</section>

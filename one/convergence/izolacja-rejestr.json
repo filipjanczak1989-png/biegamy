@@ -1,18 +1,6 @@
 {
  "opis": "Rejestr izolacji poleceń serwera One. zeZnacznikiem: polecenie oddaje uprawnionej sesji dane podłożone w próbach odbioru (beta: privacy-odbior.test.mjs odbiór 12, pelny: privacy-odbior-pelny.test.mjs pełny odbiór 5, bol: privacy-odbior.test.mjs odbiór 14b), więc przegląd przez niepowołane sesje dowodzi jego izolacji. bezZnacznika: polecenie jest w przeglądzie, ale próby nie mają dla niego podłożonych danych. „zmienia” oznacza polecenie zapisujące, „bez-znacznika” odczyt albo nazwę, dla której izolacja nie jest dowiedziona znacznikiem. Nowe polecenie musi tu trafić, inaczej izolacja-polecen.test.mjs pada.",
  "zeZnacznikiem": {
-  "one:kalendarzZespolu": [
-   "beta"
-  ],
-  "one:trendy": [
-   "beta"
-  ],
-  "one:wykonaniaJednostki": [
-   "beta"
-  ],
-  "one:zestawienieZespolu": [
-   "beta"
-  ],
   "genesis:czlonkowie": [
    "pelny"
   ],
@@ -64,6 +52,7 @@
    "pelny"
   ],
   "one:dzien": [
+   "beta",
    "pelny"
   ],
   "one:grupaBiegow": [
@@ -73,7 +62,24 @@
    "beta",
    "pelny"
   ],
+  "one:kalendarzZespolu": [
+   "beta",
+   "pelny"
+  ],
+  "one:zestawienieZespolu": [
+   "beta",
+   "pelny"
+  ],
+  "one:trendy": [
+   "beta",
+   "pelny"
+  ],
   "one:rekordyOsoby": [
+   "beta",
+   "pelny"
+  ],
+  "one:wykonaniaJednostki": [
+   "beta",
    "pelny"
   ],
   "one:kalendarzOkresu": [
@@ -282,6 +288,8 @@
   "one:czeslawOdrzuc": "zmienia",
   "one:czeslawPamiecUsun": "zmienia",
   "one:czeslawPamietaj": "zmienia",
+  "one:czeslawPodpowiedz": "zmienia",
+  "one:czeslawPodpowiedzi": "zmienia",
   "one:czeslawZapomnij": "zmienia",
   "one:czeslawZaproponuj": "zmienia",
   "one:czeslawZatwierdz": "zmienia",

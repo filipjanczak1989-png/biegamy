@@ -1,4 +1,4 @@
-// Router inteligencji (Operation Czesław Intelligence, etap 6): warstwy, koszty, limity, opóźnienia, awarie i bezpieczne przełączanie.
+// Router inteligencji (Operation Wiesław Intelligence, etap 6): warstwy, koszty, limity, opóźnienia, awarie i bezpieczne przełączanie.
 // Wyłącznie atrapy i kontrolowany zegar. Żaden prawdziwy model nie jest wołany ani nawet możliwy do zarejestrowania.
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -118,7 +118,7 @@ test('silnik z routerem inteligencji: przejście do następnego dostawcy po awar
   assert.equal((await sam.zapytaj('s',{osobowosc:'asystent',tekst:'Jak wyglądał ostatni trening?'})).zrodlo,'lokalna')
 })
 
-test('kontrola budowy: w katalogu Czesława nie ma adresów sieciowych, kluczy ani bibliotek dostawców modeli',()=>{
+test('kontrola budowy: w katalogu Wiesława nie ma adresów sieciowych, kluczy ani bibliotek dostawców modeli',()=>{
   const katalog=new URL('./czeslaw/',import.meta.url)
   for(const n of readdirSync(katalog).filter(n=>n.endsWith('.mjs'))){
     const kod=readFileSync(new URL(n,katalog),'utf8')

@@ -1,6 +1,6 @@
-# Czesław Next: parytet z wymaganiami
+# Wiesław Next: parytet z wymaganiami
 
-Stan wobec polecenia „Operation Czesław Next”. Kolumna „Stan” mówi tylko to, co jest sprawdzone próbami na tej gałęzi.
+Stan wobec polecenia „Operation Wiesław Next”. Kolumna „Stan” mówi tylko to, co jest sprawdzone próbami na tej gałęzi.
 „Gotowe” oznacza działanie w laboratorium na danych syntetycznych, nie zgodę na produkcję.
 
 | Etap | Zakres | Stan | Dowód |
@@ -8,13 +8,13 @@ Stan wobec polecenia „Operation Czesław Next”. Kolumna „Stan” mówi tyl
 | 7 | Naturalne rozumienie języka | gotowe | `czeslaw-jezyk.test.mjs`, `CZESLAW-NEXT.md` |
 | 8 | Pamięć długoterminowa i personalizacja | gotowe; pamięć trwała trenera tylko jako architektura, zgodnie z poleceniem | `czeslaw-pamiec.test.mjs`, `CZESLAW-PAMIEC.md` |
 | 9 | Sport Intelligence Pro | gotowe w granicach danych One; cztery pozycje bez danych nazwane w analizach | `czeslaw-sportpro.test.mjs`, `CZESLAW-SPORT.md` (tabela pokrycia) |
-| 10 | Proaktywny Czesław | w kolejce | |
+| 10 | Proaktywny Wiesław | gotowe w laboratorium; dwie sytuacje trenera czekają na odczyt zbiorczy z One | `czeslaw-proaktywny.test.mjs`, `CZESLAW-NEXT.md` |
 | 11 | Odprawa Dyrektora | w kolejce | |
 | 12 | Coach Copilot | w kolejce | |
 | 13 | Race Intelligence | w kolejce | |
-| 14 | Czesław Voice (architektura) | w kolejce | |
+| 14 | Wiesław Voice (architektura) | w kolejce | |
 | 15 | Osobowość | w kolejce | |
-| 16 | Czesław World Live | w kolejce | |
+| 16 | Wiesław World Live | w kolejce | |
 | 17 | Studio, Smart Mirror, Robot | w kolejce | |
 | 18 | Media | w kolejce | |
 | 19 | Knowledge Engine | w kolejce | |
@@ -43,7 +43,7 @@ Stan wobec polecenia „Operation Czesław Next”. Kolumna „Stan” mówi tyl
 |---|---|---|
 | pamiętanie za zgodą: dni, czas, cele, dystanse, styl, doświadczenie, godziny, sprzęt, preferencje treningowe | gotowe | propozycja i „Zatwierdź” albo ręczny zapis w panelu |
 | rozdzielenie pięciu pamięci | gotowe | panel i odpowiedź „Co o mnie pamiętasz?” |
-| przeglądanie, poprawianie, usuwanie | gotowe | panel „Co Czesław pamięta”, trzy polecenia serwera |
+| przeglądanie, poprawianie, usuwanie | gotowe | panel „Co Wiesław pamięta”, trzy polecenia serwera |
 | wykrywanie informacji nieaktualnych | gotowe | 180 dni bez potwierdzenia |
 | sprzeczności między preferencjami a profilem | gotowe | dni, cel, czas; pozostałe rodzaje nie mają odpowiednika w profilu |
 | bez automatycznego zapisu zdrowia | gotowe | trzy niezależne miejsca kontroli |

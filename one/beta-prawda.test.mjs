@@ -30,17 +30,17 @@ test('dopuszczenie na danych syntetycznych nie pokazuje przycisku tam, gdzie są
   assert.deepEqual(await x.s.ok('prawoImportu',{},await x.wejdz('ania')),{zapis:false})
 })
 
-test('Czesław Next i World mają oznaczenie laboratorium wszędzie, gdzie można je otworzyć, a ich kod zostaje',()=>{
-  assert.deepEqual(Object.keys(LABORATORIUM),['Czesław Next','World'])
+test('Wiesław Next i World mają oznaczenie laboratorium wszędzie, gdzie można je otworzyć, a ich kod zostaje',()=>{
+  assert.deepEqual(Object.keys(LABORATORIUM),['Wiesław Next','World'])
   // Do tych modułów wchodzi się przez sekcję Laboratorium, a na serwerze laboratoryjnym także przez Arenę. World ma jeszcze drzwi
-  // na „Dziś” i w rozmowie z Czesławem: jedne, wspólne, z oznaczeniem na samym przycisku. Napis „Laboratorium” dodaje samo okno modułu.
+  // na „Dziś” i w rozmowie z Wiesławem: jedne, wspólne, z oznaczeniem na samym przycisku. Napis „Laboratorium” dodaje samo okno modułu.
   const panel=kod('panel.mjs'),arena=panel.match(/\nfunction tablicaAreny\(k\)\{[\s\S]+?\n\}\n/)[0],drzwi=panel.match(/\nasync function doWorld\(\)\{[\s\S]+?\n\}\n/)[0]
   assert.equal(drzwi.split("pokazModul('World'").length,2)
   // Arena otwiera World wyłącznie przez sekcję Laboratorium, z tym samym oznaczeniem co reszta.
   assert.match(arena,/laboratorium\(tab,\{el,przycisk:wejscie\},\['World'\],async nazwa=>/)
   assert.deepEqual([arena.split('pokazModul(').length,arena.split('pokazModul(nazwa,').length],[2,2])
   assert.deepEqual(panel.split('\n').filter(l=>l.includes('tablicaAreny(')).map(l=>/^function |if\(maArene&&/.test(l.trim())),[true,true],'do Areny wchodzi się tylko wtedy, gdy serwer ją włączył')
-  for(const plik of ['panel.mjs','widok.mjs'])for(const linia of kod(plik).replace(arena,'\n').replace(drzwi,'\n').split('\n').filter(l=>/'(Czesław Next|World)'/.test(l)&&!l.includes("nazwa==='World'")))
+  for(const plik of ['panel.mjs','widok.mjs'])for(const linia of kod(plik).replace(arena,'\n').replace(drzwi,'\n').split('\n').filter(l=>/'(Wiesław Next|World)'/.test(l)&&!l.includes("nazwa==='World'")))
     assert.match(linia,/laboratorium\(/,plik+': '+linia)
   for(const plik of ['widok-startu.mjs','widok-czeslawa.mjs']){
     assert.match(kod(plik),/wejscieDoWorld\(doWorld\)/,plik)

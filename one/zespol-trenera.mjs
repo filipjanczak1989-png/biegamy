@@ -252,9 +252,9 @@ export function zespol(db,{terminy,plan,rozmowy,trener,kluczOsoby,sygnalyFormy,s
     wymagaj(klucze(reszta)&&data(od)&&[7,14,28].includes(dni)&&(grupa===null||tekst(grupa,40))&&Number.isSafeInteger(strona)&&strona>=0)
     const koniec=dodaj(od,dni-1),wytnij=l=>{const stron=Math.max(1,Math.ceil(l.length/NA_KALENDARZU)),nr=Math.min(strona,stron-1);return {stron,nr,l:l.slice(nr*NA_KALENDARZU,(nr+1)*NA_KALENDARZU)}}
     await przygotuj(p,s,k,wytnij(wybraneOsoby(p,s,k,grupa)).l.filter(a=>zPlanemIDziennikiem(dostep(p,s,k,a))),'dni',od+koniec,a=>dniOsoby(p,s,k,a,od,koniec))
-    // Nazwa grupy, w której nie ma już nikogo z zespołu, nie wraca do trenera, tak jak w panelu zespołu.
-    const osoby=wybraneOsoby(p,s,k,grupa),{stron,nr,l}=wytnij(osoby),obecne=new Set(p.podopieczni(s).osoby.map(a=>a.id))
-    return {od,do:koniec,dzis:dzis(),liczba:osoby.length,bezZgody:p.podopieczni(s).bezZgody,strona:nr,stron,grupy:[...new Set(grupy.all(k.org,k.konto).filter(g=>obecne.has(g.konto)).map(g=>g.grupa))],
+    // Nazwa grupy, w której została tylko osoba po rozstaniu, nie wraca na ekran. Tak samo robi panel trenera.
+    const osoby=wybraneOsoby(p,s,k,grupa),{stron,nr,l}=wytnij(osoby),moi=p.podopieczni(s),obecne=new Set(moi.osoby.map(a=>a.id))
+    return {od,do:koniec,dzis:dzis(),liczba:osoby.length,bezZgody:moi.bezZgody,strona:nr,stron,grupy:[...new Set(grupy.all(k.org,k.konto).filter(g=>obecne.has(g.konto)).map(g=>g.grupa))],
       osoby:l.map(a=>{const d=dostep(p,s,k,a);return {id:a.id,nazwa:a.nazwa,...(zPlanemIDziennikiem(d)?dniOsoby(p,s,k,a,od,koniec,d):{brakZgody:Object.entries(d.zakresy).filter(([,v])=>!v).map(([n])=>n)})}})}
   }
   async function zestawienieZespolu(p,s,q){

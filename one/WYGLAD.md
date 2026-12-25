@@ -17,8 +17,8 @@ Powtarza je `convergence/proba-wygladu.py jasny|ciemny`: 91 ekranów w pięciu r
 
 | Obszar | Ekrany |
 | --- | --- |
-| Wejście i strony publiczne | wybór osoby, konto, logowanie, powrót z zegarka, `/witaj`, `/o-biegamy`, `/dla-zawodnikow`, `/dla-trenerow`, `/dla-klubow`, `/trenerzy` i wizytówki, `/czeslaw`, `/world`, `/miasto-dobra`, `/aktualnosci`, `/pomoc`, `/kontakt`, `/zacznij`, `/stanowisko` |
-| Zawodnik | Mój dzień, Plan i wykonanie z miesiącem, Dziennik, Forma i analiza, Cele, Profil, Profil sportowy, Dziennik żywieniowy, Ból i dyskomfort, Odznaki, Wyzwania, Społeczność, Miasto Dobra, Czesław |
+| Wejście i strony publiczne | wybór osoby, konto, logowanie, powrót z zegarka, `/witaj`, `/o-biegamy`, `/dla-zawodnikow`, `/dla-trenerow`, `/dla-klubow`, `/trenerzy` i wizytówki, `/wieslaw`, `/world`, `/miasto-dobra`, `/aktualnosci`, `/pomoc`, `/kontakt`, `/zacznij`, `/stanowisko` |
+| Zawodnik | Mój dzień, Plan i wykonanie z miesiącem, Dziennik, Forma i analiza, Cele, Profil, Profil sportowy, Dziennik żywieniowy, Ból i dyskomfort, Odznaki, Wyzwania, Społeczność, Miasto Dobra, Wiesław |
 | Trener | Pulpit, Zespół z tabelą i filtrem, Kalendarz z miesiącem, Warsztat planów |
 | Studio OS | wszystkie zakładki klienta, trenera, recepcji i właściciela oraz ekran stanowiska |
 | World | menu przed startem, w obu motywach (scena i pulpit biegu należą do Astry III i zostały bez zmian) |
@@ -46,7 +46,7 @@ Pilnuje tego `wyglad.test.mjs`: nowy dokument bez wspólnego arkusza zatrzyma te
 | V2, „Analiza biegu” | Prototyp. W One są międzyczasy, tętno i sprzężone wykresy z prawdziwych importów. Mapa z odtwarzaniem biegu wymaga zapisywania tras GPS, a tego One celowo nie robi |
 | V2, „Studio udostępniania” (obrazek z biegu w trzech rozmiarach) | Prototyp. Do podłączenia bez mapy, na liczbach z dziennika |
 | V2, strona główna z telefonem i przejściem w góry World | Prototyp. `/witaj` ma nowy wygląd, ale prostszą opowieść |
-| Czesław Live (postać na żywo) | Niedopuszczony. W One rozmawia i prowadzi zwykły Czesław |
+| Wiesław Live (postać na żywo) | Niedopuszczony. W One rozmawia i prowadzi zwykły Wiesław |
 | Android | Pakiet zawiera już nowy wygląd. Na telefonie nikt go w tej postaci nie odebrał |
 
 ## 4. Do dalszej pracy Astry II

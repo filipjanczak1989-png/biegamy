@@ -1,4 +1,4 @@
-// Zatwierdzanie zmian przez człowieka. Czesław niczego nie zapisuje w produkcie. Zostawia propozycję: jedno polecenie serwera z gotowymi
+// Zatwierdzanie zmian przez człowieka. Wiesław niczego nie zapisuje w produkcie. Zostawia propozycję: jedno polecenie serwera z gotowymi
 // danymi i zdaniem, które mówi, co się stanie. Polecenie wykonuje się dopiero, gdy ta sama osoba, w tej samej organizacji i roli,
 // zatwierdzi je własną sesją. Serwer sprawdza wtedy uprawnienia tak, jakby człowiek kliknął sam: zgoda cofnięta między propozycją
 // a zatwierdzeniem zatrzymuje zapis. Propozycja wygasa po dobie i wykonuje się najwyżej raz.
@@ -9,7 +9,7 @@ import {sprawdzPropozycje} from './narzedzia.mjs'
 import {kasowanie} from './kasowanie.mjs'
 
 export const WAZNOSC=86400000,LIMIT_CZEKAJACYCH=20,SLAD=30*WAZNOSC
-const blad=(kod,powod)=>Object.assign(Error('Czesław: '+powod),{kod,powod})
+const blad=(kod,powod)=>Object.assign(Error('Wiesław: '+powod),{kod,powod})
 export function propozycje(db,{zegar=Date.now}={}){
   db.exec(`CREATE TABLE IF NOT EXISTS czeslaw_propozycje(
     org TEXT NOT NULL,konto TEXT NOT NULL,rola TEXT NOT NULL,id TEXT NOT NULL,narzedzie TEXT NOT NULL,typ TEXT NOT NULL,polecenie TEXT NOT NULL CHECK(json_valid(polecenie)),

@@ -1,4 +1,4 @@
-// Prawdziwy tydzień BiegaMy (zywe/tydzien.mjs): dwóch trenerów, pięcioro biegaczy, studio, World, Arena, ulica, Czesław, zmiana planu, cofnięta zgoda
+// Prawdziwy tydzień BiegaMy (zywe/tydzien.mjs): dwóch trenerów, pięcioro biegaczy, studio, World, Arena, ulica, Wiesław, zmiana planu, cofnięta zgoda
 // i usunięte konto. Kartka z tym, co się wydarzyło, i wszystkie moduły mają mówić to samo.
 import test from 'node:test'
 import assert from 'node:assert/strict'

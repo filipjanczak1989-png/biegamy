@@ -1,6 +1,14 @@
 # Przekazanie dla Klaudiusza I: zawodnik i trener 4.0
 
-Gałąź `codex/athlete-coach-ultimate`. Zawiera w całości `codex/one-grand-convergence-ii` w stanie `a05085e7`, więc scala się z nią bez konfliktów, dopóki tamta stoi w miejscu.
+Gałąź `codex/athlete-coach-ultimate`. Zawiera w całości `codex/one-grand-convergence-ii` w stanie `810e961c`.
+
+## Stan na dziś
+
+Klaudiusz I przyjął `13d3e55f` i sam naprawił kolejność sprawdzania roli, nazwy dawnych grup oraz dowody izolacji. Ta gałąź zawiera teraz II w stanie `810e961c`. Pięć konfliktów (`analiza.mjs`, `zespol-trenera.mjs`, `izolacja-rejestr.json`, `kandydat.mjs`, `privacy-odbior.test.mjs`) rozwiązano na korzyść wersji z II, bo poprawki były równoważne.
+
+Do przyjęcia zostają wyłącznie testy, próby i dokumenty: dodatkowe testy w `pro4.test.mjs` i `nauka-okresow.test.mjs`, trzy próby niezależne od wielkości liter (`proba.mjs`, `convergence/proba-ekranow.py`, `hosting/przejscie/proba-pwa.py`). Kod aplikacji jest taki sam jak w II.
+
+Reszta strony opisuje drogę do tego stanu.
 
 ## Stan przed tą misją
 

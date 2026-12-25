@@ -63,7 +63,7 @@ export function daneOne(g,wzorzec,{numer=null,pakiet='plus',przyklady=()=>false,
   for(const id of konta)for(const r of konteksty.get(id).role)if(r.rola==='zawodnik')zawodnicyOrg.set(r.org,[...zawodnicyOrg.get(r.org)??[],id])
   const wzorOrg=wzorzec.organizacje[0],wzorOsoby=wzorOrg.osoby[0]
   for(const id of konta){
-    wynik.konta.push({id,role:konteksty.get(id).role.map(r=>({org:r.org,rola:r.rola,miejsca:obiekt(r.org)?.dostep(id,r.rola)??miejsca.get(id+'/'+r.org+'/'+r.rola)??['a']}))})
+    wynik.konta.push({id,role:konteksty.get(id).role.map(r=>({org:r.org,rola:r.rola,miejsca:obiekt(r.org)?.dostep(id,r.rola)??miejsca.get(id+'/'+r.org+'/'+r.rola)??['a'],...(obiekt(r.org)?.bezObslugi?.(id,r.rola)?{bezObslugi:true}:{})}))})
   }
   // Kolejność wzorca zostaje, nowe organizacje i profile dochodzą na końcu.
   const kolejnosc=[...wzorzec.organizacje.map(o=>o.id).filter(id=>organizacje.includes(id)),

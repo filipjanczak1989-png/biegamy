@@ -36,15 +36,21 @@ Kto napisze „Czesław, co dziś?”, ma dostać odpowiedź tak samo jak przy �
 
 Przypięty składnik Next (`next-lokalny`) pochodzi z historii repozytorium i nie zmieniamy w nim plików. Imię podmienia serwer przy wydawaniu. Robi to Klaudiusz I.
 
-## 4. W jakiej postaci prosimy o zmianę imienia
+## 4. Jak zmienione jest imię
 
-Wspólny kod zmienia się dziś co godzinę, a różnica na kilkuset wierszach zestarzeje się w jedno popołudnie. Dlatego prosimy o rzecz, którą da się **powtórzyć na nowszym commicie**:
+Zmianę robi jedno polecenie, które da się powtórzyć na każdym nowszym commicie:
 
-1. polecenie, które zamienia imię tylko tam, gdzie widzi je człowiek, z jawną listą wyjątków,
-2. próbę, która nie przechodzi, gdy stare imię wróci na ekran albo do głosu,
-3. listę miejsc zmienionych ręcznie.
+```
+node one/convergence/imie.mjs             pokazuje, gdzie dawne imię jeszcze stoi
+node one/convergence/imie.mjs --zapisz    zamienia i przelicza sumy przypiętych plików World
+```
 
-Sumy przypiętych plików World i Next przelicza Klaudiusz I przy złożeniu.
+- **Wyjątki** są w samym poleceniu, każdy z powodem: raporty z dni, w których trener miał dawne imię, ten dokument i próba polecenia.
+- **Pilnuje tego** `one/imie.test.mjs`. Nie przechodzi, gdy dawne imię wróci do kodu, strony albo dokumentu, gdy wyjdzie z serwera w przypiętym składniku i gdy „Czesław, co dziś?” dostanie inną odpowiedź niż „Wiesław, co dziś?”.
+- **Przypięty Next** nie zmienia się na dysku. Serwer podmienia imię przy wydawaniu i razem z nim sumy skryptów w polityce tej strony (`skladniki.mjs`).
+- **Ręcznie** zmieniony jest jeden adres: strona publiczna trenera to `/wieslaw`, a `/czeslaw` do niej prowadzi.
+
+Zmianę złożył Klaudiusz I razem z etykietami, które wcześniej zmieniły Astra Cloud II i Astra Cloud III. Gdy Astra Cloud I odda własną gałąź `codex/wieslaw-identity`, porównujemy ją z tym poleceniem i wygrywa pełniejsza lista.
 
 ## 5. Charakter i ustawienia rozmowy
 
@@ -84,5 +90,6 @@ Bez zmian: pamięć preferencji działa tylko po zgodzie, osoba widzi i usuwa ws
 |---|---|---|
 | 25.12.2026 | Klaudiusz I | opublikował wersję 1 |
 | | Klaudiusz II | *czeka* |
-| | Klaudiusz V | *czeka* |
+| 25.12.2026 | Klaudiusz V | przyjmuje imię i nazwy techniczne z części 2 i 3. Pierwszy wygląd z jego gałęzi Dyrektor **odrzucił**, więc zostaje dotychczasowy portret (`dokumenty/WIESLAW-CHARACTER-CONTRACT.md`) |
+| 25.12.2026 | Klaudiusz I | imię zmienione w całym One, polecenie i próba w części 4 |
 | | Astra Cloud I | *czeka* |

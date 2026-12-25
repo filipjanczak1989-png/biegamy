@@ -1,5 +1,5 @@
 import * as T from './three.module.js'
-import {zawodnik} from './postac.mjs'
+
 
 // Sylwetka świerka na dwóch przecinających się płaszczyznach.
 // Jedna mapa alfa dla całego lasu, generowana raz przy wejściu do sektora.
@@ -27,8 +27,10 @@ function swierk(los){
   map.colorSpace=T.SRGBColorSpace
   return map
 }
-export function dolina({scena,partia,inst,grunt,szlak,azymut,los,bryla,teren,igly,trawy,liscie}){
+export function dolina({polska,iten,scena,partia,inst,grunt,szlak,azymut,los,bryla,teren,igly,trawy,liscie}){
   const czas={value:0},mokro={value:0},noc={value:0}
+  let krajobraz=()=>{}
+  if(polska){
   const las=partia(new T.PlaneGeometry(1,1),2800,true)
   las.material.map=swierk(los)
   las.material.side=T.DoubleSide
@@ -38,7 +40,7 @@ export function dolina({scena,partia,inst,grunt,szlak,azymut,los,bryla,teren,igl
     const m=los()*800
     const tunel=m>132&&m<242||m>498&&m<610
     const x=tunel&&los()<.43?-4-los()*3:4.7+los()**2*44
-    if(m<65&&x<9||m>320&&m<398&&x<16)continue
+    if((m<65||m>760)&&x<9||m>320&&m<398&&x<16)continue
     const p=grunt(m,x),h=Math.min(5+los()*14,(Math.abs(x)-2.84)*5)
     p.y+=h*.47
     for(const a of [0,Math.PI/2])inst(las,p,h*.46,h,1,[0x235149,0x366954,0x53805b,0x254942][i%4],a+m)
@@ -52,7 +54,7 @@ export function dolina({scena,partia,inst,grunt,szlak,azymut,los,bryla,teren,igl
       `)
     }
   }
-  teren.material.onBeforeCompile=s=>{
+  const pelny=teren.material.onBeforeCompile=s=>{
     Object.assign(s.uniforms,{mokro,noc})
     s.vertexShader='varying vec3 teren;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nteren=position;')
     s.fragmentShader=`
@@ -76,6 +78,7 @@ export function dolina({scena,partia,inst,grunt,szlak,azymut,los,bryla,teren,igl
       outgoingLight*=.79+detal*(ziarnisty-.42)+cien*.24;
       outgoingLight*=1.-.26*smoothstep(1.75,3.,abs(x));
       if(abs(x)<2.9){
+        outgoingLight*=1.-.16*(1.-smoothstep(.02,.18,abs(abs(x)-.97+sin(m*.3)*.06)))*detal;
         float w=smoothstep(.68,.76,szum(p*vec2(.8,2.4))+.09*ziarnisty);
         outgoingLight=mix(outgoingLight,outgoingLight*.46+vec3(.085,.112,.14)*w*(1.-noc*.8),mokro);
         float l=length(vec2(x-3.,mod(m+10.,20.)-10.));
@@ -141,16 +144,15 @@ export function dolina({scena,partia,inst,grunt,szlak,azymut,los,bryla,teren,igl
     }
   }
   scena.add(stado)
-  const ludzie=[ [19,2.5,-2.14],[56,1.2,2.16],[92,5.6,-2.2],[207,2.9,2.2],[350,0,-2.66],[603,0,2.65],[0,0,-2.2] ].map(([m,v,x],i)=>{
-    const a=zawodnik(i===6?'czeslaw':i%2?'klub':'mieta')
-    scena.add(a.baza)
-    return {a,m,v,x}
-  })
-  const punkty=new T.BufferGeometry()
-  punkty.setAttribute('position',new T.Float32BufferAttribute(Array.from({length:2700},()=>los()*24-12),3))
-  const opad=new T.Points(punkty,new T.PointsMaterial({transparent:true,opacity:.66}))
-  scena.add(opad)
-  return (s,profil,pogoda,trener,ciemno)=>{
+  const ileDrzew=las.count
+  krajobraz=(s,profil,pogoda,trener,ciemno)=>{
+    const oszczedny=profil==='Potato'||profil==='Low'
+    const efekt=oszczedny&&pogoda!=='Deszcz'&&!ciemno?T.Material.prototype.onBeforeCompile:pelny
+    if(teren.material.onBeforeCompile!==efekt){
+      teren.material.onBeforeCompile=efekt
+      teren.material.needsUpdate=true
+    }
+    las.count=Math.min(ileDrzew,profil==='Potato'?182:oszczedny?440:ileDrzew)
     czas.value=s.t
     mokro.value=+(pogoda==='Deszcz')
     noc.value=+ciemno
@@ -158,10 +160,21 @@ export function dolina({scena,partia,inst,grunt,szlak,azymut,los,bryla,teren,igl
     const tani=profil==='Potato'
     stado.visible=!tani&&s.m>555&&s.m<659
     for(const [i,sarna] of stado.children.entries())sarna.rotation.y=azymut(636)-.56+.21*Math.sin(s.t+i)
+  }
+  }
+  const punkty=new T.BufferGeometry()
+  punkty.setAttribute('position',new T.Float32BufferAttribute(Array.from({length:2700},()=>los()*24-12),3))
+  const opad=new T.Points(punkty,new T.PointsMaterial({transparent:true,opacity:.66}))
+  scena.add(opad)
+  return (s,profil,pogoda,trener,ciemno,opcje)=>{
+    const tani=profil==='Potato',oszczedny=tani||profil==='Low'
+    mokro.value=+(pogoda==='Deszcz')
+    krajobraz(s,profil,pogoda,trener,ciemno)
     opad.visible=['Deszcz','Śnieg','Kurz','Liście'].includes(pogoda)
     if(opad.visible){
       const kurz=pogoda==='Kurz',lisc=pogoda==='Liście'
       opad.position.copy(szlak(s.m))
+      opad.rotation.y=azymut(s.m)
       opad.material.color.set(kurz?0xffdfae:lisc?0xff8b21:0xffffff)
       opad.material.size=mokro.value?.028:lisc?.105:.066
       const a=punkty.attributes.position,n=kurz||lisc?70:tani?220:900
@@ -169,19 +182,10 @@ export function dolina({scena,partia,inst,grunt,szlak,azymut,los,bryla,teren,igl
       for(let i=0;i<n;i++){
         const t=s.t*(mokro.value?10:1)
         a.setXYZ(i,kurz?s.x*1.63+Math.sin(i):11*Math.sin(i*17+s.t*.09),
-          kurz?(s.t+i*.71)%1.2:12-((i*3.71+t)%12),kurz?Math.cos(i):12*Math.cos(i*13))
+          kurz?(s.t+i*.71)%1.2:12-((i*3.71+t)%12),kurz?.3+Math.cos(i)*.45:12*Math.cos(i*13))
       }
       a.needsUpdate=true
     }
-    ludzie.forEach(({a,m,v,x},i)=>{
-      const coach=i===6,bok=coach&&trener==='Obok'
-      const d=bok?s.m+1.5:coach?788:(m+s.t*v)%800
-      const delta=(d-s.m+820)%800-20
-      a.baza.visible=delta>-9&&delta<55&&(!coach||trener!=='Wyłącz')&&(!tani||coach)
-      if(!a.baza.visible)return
-      a.baza.position.copy(szlak(d,x))
-      a.baza.rotation.y=azymut(d)+(v||bok?0:Math.PI)
-      a.poza(bok?{...s,tryb:'trening',nisko:0,skok:0}:{...s,v,m:d,tryb:v>5?'rower':'trening',ruch:s.t*(v>5?7.6:v<2?5:8),skok:0,nisko:0,kibic:!v})
-    })
+
   }
 }

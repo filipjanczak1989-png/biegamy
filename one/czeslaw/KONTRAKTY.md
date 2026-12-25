@@ -1,9 +1,9 @@
-# Kontrakty Czesława dla ekosystemu BiegaMy
+# Kontrakty Wiesława dla ekosystemu BiegaMy
 
 Dla Astry Cloud I, II i III, Astry lokalnej, Klaudiusza IV i dyrektora artystycznego. Wersja kontraktu: 1.
 Kod: `one/czeslaw/kontrakty.mjs` (czyste funkcje, bez sieci i bez bazy). Próby: `one/czeslaw-kontrakty.test.mjs`.
 
-Jedna zasada stoi nad wszystkim: **Czesław jest jeden**. Okno w One, Czesław Next, lustro, recepcja, World, Studio OS, głos, animacja
+Jedna zasada stoi nad wszystkim: **Wiesław jest jeden**. Okno w One, Wiesław Next, lustro, recepcja, World, Studio OS, głos, animacja
 i robot dostają tę samą odpowiedź tego samego silnika. Żadna powierzchnia nie ma własnej logiki, własnych danych ani własnych uprawnień.
 Różni je tylko to, co wolno pokazać i powiedzieć w danym miejscu.
 
@@ -16,7 +16,7 @@ To, co wraca z polecenia `czeslaw`. Sprawdza ją `sprawdzOdpowiedz(o)` (pusta li
 | `tresc` | tekst | cała odpowiedź, gotowa do pokazania bez własnego układu |
 | `zrodlo` | `lokalna`, `model`, `brak` | skąd odpowiedź; `brak` znaczy „nie wiem” |
 | `czesci` | lista `{rodzaj, tekst}` | `fakt`, `hipoteza`, `brak`, `rekomendacja`, `uwaga`, `granica`, zawsze w tej kolejności; `brak` (czego w danych nie ma) i `granica` (czego nie wolno wnioskować) doszły w etapie 9 |
-| `puenta` | tekst | jedno zdanie od Czesława; bez liczb, nigdy przy zdrowiu ani przy tekście modelu |
+| `puenta` | tekst | jedno zdanie od Wiesława; bez liczb, nigdy przy zdrowiu ani przy tekście modelu |
 | `zdrowie` | `true` | odpowiedź użyła danych o zdrowiu; nie jest zapisywana |
 | `propozycja` | `{id, opis}` | zmiana czeka na decyzję człowieka |
 | `world` | `{metry, tempo, zrodlo}` | ustawienia treningu dla World; start należy do człowieka |
@@ -34,7 +34,7 @@ do człowieka, więc serwer nie oddaje ich żadnej powierzchni, która poda `pow
 | Powierzchnia | Prywatna | Ekran | Głos | Zdrowie | Propozycje | Puenta | Kto mówi |
 |---|---|---|---|---|---|---|---|
 | `one` (okno w One) | tak | tak | nie | tak | tak | tak | asystent, trener, recepcjonista |
-| `next` (Czesław Next) | tak | tak | tak | tak | tak | tak | asystent, trener |
+| `next` (Wiesław Next) | tak | tak | tak | tak | tak | tak | asystent, trener |
 | `world` | tak | tak | tak | nie | nie | tak | komentator, asystent |
 | `studio-os` | tak | tak | nie | nie | tak | nie | recepcjonista |
 | `lustro` (Smart Mirror) | nie | tak | tak | nie | nie | tak | asystent, komentator |
@@ -50,6 +50,14 @@ Reguły, których nie wolno obejść po stronie klienta:
 
 Serwer robi to sam, gdy klient poda `powierzchnia` w poleceniu `czeslaw`: odpowiedź wraca już przycięta, z polem `prezentacja`.
 Pole `powierzchnia` nie jest uprawnieniem. Dane i tak należą do pytającego. Chroni przed ludźmi obok.
+
+### Studio jako źródło (`studioOs`, `typ:'asystent'`)
+
+Narzędzie odczytu `studio` pyta Studio OS sesją pytającego i dostaje `{temat, dzien, fakty, propozycja?}`. Tematy: `dzien`, `godziny`, `karnety`, `serwis`, `zajecia`, `trenerzy`, `przychod`, a dla klienta wolne zajęcia, stanowiska i zasady klubu. Lista ról stoi w `studio/asystent.mjs`.
+
+- Fakty nie zawierają nazwisk klientów. `przychod` widzi tylko właściciel i księgowość, zawsze jako symulację.
+- Rezerwacja stanowiska to zwykła propozycja: klient zatwierdza ją własną sesją, a kolizję sprawdza Studio OS w chwili zapisu.
+- Reguły pytań leżą w `lokalne.mjs`. Czeka na przyjęcie przez Klaudiusza II, bo to jego pliki.
 
 ## 3. Kontrakt wizualny (Astra Cloud II, animacja, robot)
 
@@ -79,7 +87,7 @@ Wymagania dla projektu wizualnego:
 
 ## 4. Komunikacja podczas treningu (Astra Cloud I i III: World, bieżnia, sala)
 
-`komunikatTreningowy(zdarzenie, stan)`. Klient wysyła zdarzenie z trasy, Czesław odpowiada jednym krótkim zdaniem albo milczy.
+`komunikatTreningowy(zdarzenie, stan)`. Klient wysyła zdarzenie z trasy, Wiesław odpowiada jednym krótkim zdaniem albo milczy.
 
 ```
 zdarzenie: { zrodlo: 'world' | 'bieznia' | 'sala', zdarzenie: 'start' | 'postep' | 'meta' | 'stop',
@@ -90,7 +98,7 @@ wynik:     { tekst | null, priorytet: 'niski' | 'wysoki', przerywalny, stan } | 
 
 - `start`, `meta` i `stop` padają zawsze i mają wysoki priorytet. `postep` najwyżej raz na 60 sekund czasu sesji, niski priorytet,
   przerywalny: ustępuje muzyce, sygnałom bezpieczeństwa i głosowi prowadzącego zajęcia.
-- Z celem tempa: w granicach 3% „Równo”, poza nimi „wolniej” albo „szybciej od planu”. Czesław nie każe przyspieszać ponad plan,
+- Z celem tempa: w granicach 3% „Równo”, poza nimi „wolniej” albo „szybciej od planu”. Wiesław nie każe przyspieszać ponad plan,
   który ustawił człowiek.
 - Ostatnie 500 metrów do celu: odliczanie dystansu.
 - Najwyżej 140 znaków. Żadnych danych osoby poza liczbami tej sesji, żadnych ocen zdrowia i zmęczenia.
@@ -106,9 +114,9 @@ z `czeslaw-kontrakty.test.mjs` są wtedy testem zgodności.
 |---|---|---|
 | Astra Cloud II (wizualna) | kopertę, `prezentacja`, wymagania z punktu 3 | nie wyprowadza nastroju z tekstu, nie dodaje gestów |
 | Astra Cloud I i III (trening) | `komunikatTreningowy`, pole `world` | nie wysyła tętna, nie omija odstępu, nie uruchamia treningu bez człowieka |
-| Czesław Next | kopertę i polecenia `czeslaw*` z `powierzchnia: 'next'` | nie trzyma własnej pamięci rozmów ani własnych zgód |
+| Wiesław Next | kopertę i polecenia `czeslaw*` z `powierzchnia: 'next'` | nie trzyma własnej pamięci rozmów ani własnych zgód |
 | Smart Mirror, recepcja, robot | odpowiedź przyciętą przez serwer | nie pokazuje zdrowia, nie zatwierdza, nie omawia innych osób |
-| Studio OS | osobowość recepcjonisty, propozycję `nowe-zajecia` | nie pokazuje nazw klientów w odpowiedziach Czesława |
+| Studio OS | osobowość recepcjonisty, propozycję `nowe-zajecia` | nie pokazuje nazw klientów w odpowiedziach Wiesława |
 | World, Heritage, Studio (Klaudiusz III i IV) | odczyty przez istniejące polecenia serwera | nie budują drugiego silnika odpowiedzi |
 
 ## 6. Czego jeszcze nie ma
@@ -116,4 +124,4 @@ z `czeslaw-kontrakty.test.mjs` są wtedy testem zgodności.
 - Polecenia serwera dla komunikatów treningowych. Dziś to funkcja do zaimportowania; polecenie wymaga wpisu w rejestrze izolacji.
 - Rozpoznawania mowy i syntezy. Kontrakt mówi, co powiedzieć, nie jak brzmieć.
 - Logowania na lustrze i przy robocie. Dopóki go nie ma, te powierzchnie mogą nosić tylko komentatora i odpowiedzi bez danych osoby.
-- Heritage: stara aplikacja jest zamrożona. Czesław czyta wyłącznie One.
+- Heritage: stara aplikacja jest zamrożona. Wiesław czyta wyłącznie One.

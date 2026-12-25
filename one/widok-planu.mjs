@@ -1,4 +1,5 @@
 import {csv,drukuj,pobierz,NAGLOWKI,wierszeTygodni} from './eksport.mjs'
+import {share} from './design3/share.mjs'
 import {rozpisz,edytorOdcinkow,czasPlanu,celBiegu} from './odcinki.mjs'
 import {AKTYWNOSCI,GRUPY,POZABIEGOWE,PORY,ODMIANY,odmianyPlanu} from './rodzaje.mjs'
 import {granice} from './okres.mjs'
@@ -24,7 +25,7 @@ export const odcinkiDnia=l=>l.map(w=>{
   return [(n>1?n+' × ':'')+ile,[w.rodzaj.toLowerCase()+(w.tempo?' po '+czas(w.tempo)+(w.tempoDo?' do '+czas(w.tempoDo):'')+'/km':''),n>1&&przerwa?'między nimi '+przerwa:'',w.strefa?'strefa tętna '+w.strefa:'',w.kadencja?w.kadencja+' kroków/min':''].filter(Boolean).join(', ')]
 })
 const STANY={wykonany:'Wykonany',niewykonany:'Niewykonany',zaplanowany:'Zaplanowany','brak danych':'Brak danych o wykonaniu',odpoczynek:''}
-const SPOSOBY={plik:'z pliku FIT',wybór:'wskazany przez zawodnika',automat:'rozpoznany po dniu i rodzaju',seria:'mobilność z Czesławem'}
+const SPOSOBY={plik:'z pliku FIT',wybór:'wskazany przez zawodnika',automat:'rozpoznany po dniu i rodzaju',seria:'mobilność z Wiesławem'}
 export const ile=(n,a,b,c)=>n+' '+(n===1?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c)
 const wpis=w=>[dzienPl(w.dzien),w.grupa==='bieg'?'Bieg'+(w.rodzaj?' '+w.rodzaj:''):w.rodzaj,w.metry?km(w.metry):'',czas(w.czas),
   w.utc?new Date(w.utc).toLocaleTimeString('pl-PL',{timeZone:'Europe/Warsaw',hour:'2-digit',minute:'2-digit'}):''].filter(Boolean).join(' · ')
@@ -324,14 +325,32 @@ export async function zestawienie(root,cel,{el,przycisk,lista,api}){
   el(r,'h2','Raport treningów')
   const wiersz=el(r,'div','','wiersz'),okres=lista(wiersz,'Okres raportu',[['tydzien','Tydzień'],['miesiac','Miesiąc'],['rok','Rok']],'tydzien')
   const data=Object.assign(el(el(wiersz,'label','Dzień z tego okresu'),'input'),{type:'date',required:true,min:'2000-01-01',max:'2099-12-31',value:dzis()})
+  let koniecSezonu
+  if(!cel){
+    el(okres,'option','Sezon').value='sezon'
+    const etykieta=el(wiersz,'label','Koniec sezonu')
+    koniecSezonu=Object.assign(el(etykieta,'input'),{type:'date',min:data.min,max:data.max,value:dzis()})
+    etykieta.hidden=true
+    okres.addEventListener('change',()=>{etykieta.hidden=okres.value!=='sezon'})
+  }
   wynikRaportu.dataset.raport=''
   let ostatni=null
   async function pokaz(){
     if(!data.reportValidity())return 'Wybierz dzień.'
-    const [od,koniec]=granice(data.value,okres.value),x=await api('raportTreningow',{...(cel?{cel}:{}),od,do:koniec})
+    if(okres.value==='sezon'&&(!koniecSezonu.value||!koniecSezonu.reportValidity()||koniecSezonu.value<data.value||koniecSezonu.valueAsNumber-data.valueAsNumber>370*86400000))return 'Wybierz zakres od pierwszego dnia sezonu do ostatniego, maksymalnie 371 dni.'
+    const [od,koniec]=granice(data.value,okres.value,koniecSezonu?.value),x=await api('raportTreningow',{...(cel?{cel}:{}),od,do:koniec})
     wynikRaportu.replaceChildren()
     el(wynikRaportu,'h3',dzienPl(od)+' – '+dzienPl(koniec))
     wierszeRaportu(wynikRaportu,x,{el})
+    if(!cel){
+      const suma=Object.values(x.grupy).reduce((n,g)=>n+g.ile,0),b=x.grupy.bieg
+      if(suma){
+        const karta=el(wynikRaportu,'div','','s4-moment')
+        const nazwa={tydzien:'Mój tydzień',miesiac:'Mój miesiąc',rok:'Mój rok',sezon:'Mój sezon'}[okres.value]
+        el(karta,'strong',nazwa)
+        share(karta,nazwa,[...(b.metry&&!b.bezDystansu?[['Bieg',km(b.metry)]]:[]),['Treningi',String(suma)],...(b.czas?[['Czas biegu',czas(b.czas)]]:[])],'gory')
+      }
+    }
     if(x.plan.jednostek){el(wynikRaportu,'h3','Plan i wykonanie');porownanie(wynikRaportu,x.grupy,{el})}
     planRaportu(wynikRaportu,x.plan,{el})
     ostatni=x

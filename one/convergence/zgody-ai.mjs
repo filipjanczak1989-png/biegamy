@@ -10,7 +10,7 @@ export const ZGODA_CELU=Object.freeze({
   'czeslaw':'ai-czeslaw','plan':'ai-plan','analiza-treningu':'ai-analiza','analiza-treningu-z-odczuciami':'ai-analiza','analiza-tetna':'ai-analiza',
   'analiza-regeneracji':'ai-analiza','raport-okresu':'ai-raport','raport-trenera':'ai-raport','analiza-zywienia':'ai-zywienie',
   'posilek-ze-zdjecia':'ai-zdjecia','asystent-studia':'ai-studio'})
-const NAGLOWKI=Object.freeze({'ai-czeslaw':'Czesław','ai-plan':'Generator planów','ai-analiza':'Analizy treningowe','ai-raport':'Raporty',
+const NAGLOWKI=Object.freeze({'ai-czeslaw':'Wiesław','ai-plan':'Generator planów','ai-analiza':'Analizy treningowe','ai-raport':'Raporty',
   'ai-zywienie':'Analizy żywieniowe','ai-zdjecia':'Rozpoznawanie zdjęć','ai-studio':'Asystent studia'})
 const skrot=t=>createHash('sha256').update(t).digest('hex').slice(0,16)
 

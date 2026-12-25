@@ -53,7 +53,7 @@ const OBSZARY=[
   [/^(heritage\/|odznaki|port-heritage)/,'Heritage'],
   [/^convergence\/(intervals|plan-zegarka)/,'Zegarek'],
   [/^(genesis\/|convergence\/)/,'Konta i zgody'],
-  [/^(czeslaw|lokalne)/,'Czesław'],
+  [/^(czeslaw|lokalne)/,'Wiesław'],
   [/^(world\/|szlaki|arena)/,'World i Arena'],
   [/^hosting\//,'Serwer i kopie'],
   [/^(rozmowy|push|ustawienia-powiadomien)/,'Rozmowy i powiadomienia'],
@@ -65,7 +65,7 @@ const OBSZARY=[
 const RESZTA='One'
 export const MODULY_DZIENNIKA=[...new Set([...OBSZARY.map(o=>o[1]),RESZTA])]
 // Prace w tle i miejsca poza poleceniami. Nazwa spoza listy nie wejdzie do dziennika.
-export const PRACE=['proces','plik strony','powiadomienie zegarka','zegarek w tle','kopia zapasowa','czyszczenie kopii','odświeżenie zmian','pamięć Czesława','strona publiczna']
+export const PRACE=['proces','plik strony','powiadomienie zegarka','zegarek w tle','kopia zapasowa','czyszczenie kopii','odświeżenie zmian','pamięć Wiesława','strona publiczna']
 
 // Znane są tylko polecenia z rejestrów, których kompletności pilnuje bramka izolacji. Nazwa wymyślona przez klienta to „nieznane”.
 let polecenia=null

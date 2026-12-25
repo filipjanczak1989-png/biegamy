@@ -1,5 +1,10 @@
+import {share} from '../design3/share.mjs'
 const data=t=>new Date(t).toLocaleDateString('pl-PL',{timeZone:'Europe/Warsaw'})
 export function galeria(root,{katalog,historia,spelnione,maksimum,archiwumOne}){
+  const moment=(p,b)=>{
+    p.classList.add('s4-zdobyte')
+    share(p,'Moja odznaka',[['Odznaka',b.name]],'dzien')
+  }
   const przyznane=new Map(historia.map(b=>[b.id,b]))
   const widoczne=katalog.filter(b=>!b.hidden||przyznane.has(b.id))
   function el(p,t,v=''){
@@ -29,6 +34,27 @@ export function galeria(root,{katalog,historia,spelnione,maksimum,archiwumOne}){
   const ostatnie=el(root,'section')
   ostatnie.className='sig-medale'
   el(ostatnie,'h2','Ostatnio przyznane')
+  const wyroznione=new Set(['pierwszy_krok','pierwsza_5tka','dwucyfrowy','half_marathon','maratonczyk','plan_ukonczony','wracam_do_gry','powrot_silniejszy'])
+  const zdobyte=historia.filter(h=>h.stan==='ważna'&&wyroznione.has(h.id)).sort((a,b)=>b.czas-a.czas)
+    .map(h=>({h,b:katalog.find(o=>o.id===h.id)})).filter(({b})=>b)
+  if(zdobyte.length){
+    const scena=el(root,'section')
+    scena.className='s4-podium'
+    ostatnie.before(scena)
+    const opis=el(scena,'div')
+    const wybor=el(el(scena,'label','Twoje osiągnięcia '),'select')
+    for(const {b} of zdobyte)el(wybor,'option',b.name)
+    const pokazMoment=()=>{
+      const {b,h}=zdobyte[wybor.selectedIndex]
+      opis.replaceChildren()
+      el(opis,'small','ODZNAKA   /   '+data(h.czas))
+      el(opis,'h2',b.name)
+      el(opis,'p',b.desc)
+      moment(opis,b)
+    }
+    wybor.onchange=pokazMoment
+    pokazMoment()
+  }
   const widok=[...historia].sort((a,b)=>b.czas-a.czas).slice(0,5)
   if(!widok.length)el(ostatnie,'p','Tu pojawią się Twoje pierwsze osiągnięcia.')
   for(const z of widok){
@@ -36,6 +62,7 @@ export function galeria(root,{katalog,historia,spelnione,maksimum,archiwumOne}){
     if(b?.plik)Object.assign(el(m,'img'),{src:'/'+b.plik,width:72,height:72,alt:'',onerror(){this.remove()}})
     el(m,'strong',b?.name??'Osiągnięcie historyczne')
     el(m,'small',data(z.czas)+' · '+z.stan)
+    if(b&&z.stan==='ważna')moment(m,b)
   }
   const panel=el(root,'div')
   panel.className='wiersz'
@@ -102,6 +129,7 @@ export function galeria(root,{katalog,historia,spelnione,maksimum,archiwumOne}){
         prog.setAttribute('aria-label','Najdłuższy bieg · '+b.name)
         el(a,'small',maksimum/1000+' / '+progi[b.id]+' km')
       }
+      if(i===1)moment(a,b)
       if(h){
         el(a,'strong',h.stan+' · '+data(h.czas))
         el(a,'p',spelnione.includes(b.id)?'Warunek spełniony teraz':'Bez aktualnego potwierdzenia')

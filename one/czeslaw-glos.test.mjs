@@ -1,4 +1,4 @@
-// Głos Czesława (Operation Czesław Intelligence, etap 3): powitanie, odprawa na dzień dobry, puenta i uczciwe „nie wiem”.
+// Głos Wiesława (Operation Wiesław Intelligence, etap 3): powitanie, odprawa na dzień dobry, puenta i uczciwe „nie wiem”.
 // Charakter nie może zmienić ani jednej liczby: próby pilnują, że żart jest osobnym polem i że nie pada przy poważnych tematach.
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -89,7 +89,7 @@ test('prawdziwy serwer: odprawa trenera zgadza się z porannym przeglądem One, 
   const ela=await x.wejdz('ela'),w=await s.ok('czeslaw',{tekst:'Co mam dziś w planie?',miejsce:'kalendarz'},ela)
   assert.deepEqual([w.tresc,typeof w.puenta],['Dziś nie masz treningu w planie.','string'])
   assert.deepEqual((await s.ok('czeslawHistoria',{},ela)).wpisy.map(x=>x.tekst),['Co mam dziś w planie?','Dziś nie masz treningu w planie.'])
-  // Nie wiem: Czesław mówi to wprost i podpowiada, o co pytać. Bez puenty.
+  // Nie wiem: Wiesław mówi to wprost i podpowiada, o co pytać. Bez puenty.
   const nie=await s.ok('czeslaw',{tekst:'Jaka będzie pogoda w 2031 roku?',miejsce:'ogolne'},ela)
   assert.deepEqual(nie,{tresc:NIE_WIEM.asystent,zrodlo:'brak'})
 })

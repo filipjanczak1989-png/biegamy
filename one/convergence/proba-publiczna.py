@@ -7,7 +7,7 @@ from subprocess import Popen, PIPE
 from playwright.sync_api import sync_playwright, expect
 
 SZEROKOSCI = {360: 780, 390: 844, 768: 1024, 1080: 900, 1920: 1080}
-STRONY = ['witaj', 'o-biegamy', 'dla-zawodnikow', 'dla-trenerow', 'dla-klubow', 'trenerzy', 'trenerzy/filip', 'trenerzy/kasia', 'czeslaw', 'world', 'miasto-dobra', 'aktualnosci', 'pomoc', 'kontakt', 'zacznij', 'powitanie']
+STRONY = ['witaj', 'o-biegamy', 'dla-zawodnikow', 'dla-trenerow', 'dla-klubow', 'trenerzy', 'trenerzy/filip', 'trenerzy/kasia', 'wieslaw', 'world', 'miasto-dobra', 'aktualnosci', 'pomoc', 'kontakt', 'zacznij', 'powitanie']
 bledy = []
 
 def totp(sekret):

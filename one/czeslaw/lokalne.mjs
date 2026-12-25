@@ -1,5 +1,5 @@
 // Odpowiedzi lokalne: pytania, na które wystarczają dane i reguły. Bez modelu, bez zgody na AI, bez sieci. Każde zdanie powstaje
-// z pola, które przyszło z serwera sesją pytającego. Czego w danych nie ma, tego Czesław nie mówi: zwraca null i silnik idzie dalej.
+// z pola, które przyszło z serwera sesją pytającego. Czego w danych nie ma, tego Wiesław nie mówi: zwraca null i silnik idzie dalej.
 export const plaski=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/Ł/g,'L').toLowerCase()
 export const km=m=>(m/1000).toLocaleString('pl-PL',{maximumFractionDigits:1})+' km'
 export const czas=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60,dwa=n=>String(n).padStart(2,'0');return h?h+':'+dwa(m)+':'+dwa(r):m+':'+dwa(r)}
@@ -13,7 +13,7 @@ const przesun=(dzien,n)=>new Date(Date.parse(dzien+'T12:00:00Z')+n*86400000).toI
 const dystans=m=>m>=1000?km(m):m+' m'
 const zadanie=j=>j.typ+(j.metry?' '+km(j.metry):j.minuty?' '+j.minuty+' min':'')
 const naDzien=(p,d)=>p.jednostki.filter(j=>j.data===d&&j.stan!=='odpoczynek')
-// Odcinki jednym zdaniem, tak jak powiedziałby je trener na stadionie. Liczby są z planu, Czesław ich nie układa.
+// Odcinki jednym zdaniem, tak jak powiedziałby je trener na stadionie. Liczby są z planu, Wiesław ich nie układa.
 const CO={Rozgrzewka:'rozgrzewki',Schłodzenie:'schłodzenia',Bieg:'biegu',Interwał:'',Podbieg:'podbiegu',Progresja:'progresji',Fartlek:'fartleku'}
 const wTempie=w=>w.tempo?czas(w.tempo)+(w.tempoDo?' do '+czas(w.tempoDo):'')+'/km':''
 function przebieg(odcinki){
@@ -74,7 +74,7 @@ function dzienPytania(p,t){
   const za=(nr-new Date(p.dzis+'T12:00:00Z').getUTCDay()+7)%7,d=przesun(p.dzis,za)
   return [za&&MINIONY.test(t)?przesun(d,-7):PRZYSZLY.test(t)&&p.do&&d<=p.do?przesun(d,7):d,DNI_TYGODNIA[nr][1]]
 }
-// Czesław widzi ten tydzień, a po następny silnik sięga dopiero, gdy pytanie wychodzi poza niedzielę.
+// Wiesław widzi ten tydzień, a po następny silnik sięga dopiero, gdy pytanie wychodzi poza niedzielę.
 export function poNiedzieli(tekst,p){
   if(!p?.do)return false
   const t=plaski(tekst),d=dzienPytania(p,t)
@@ -170,7 +170,7 @@ const O_TRENINGU=[
     return r.rekordy.length?'Twoje rekordy: '+r.rekordy.map(x=>x.dystans+' '+czas(x.czas)).join(', ')+'.':'Nie masz jeszcze wpisanego rekordu.'
   },'rekordy'],
   [/ostatni|wczoraj|poprzedni/,(k,tekst)=>{
-    // Brak odczytu (serwer odmówił) to co innego niż pusty dziennik: o pierwszym Czesław milczy, o drugim mówi wprost.
+    // Brak odczytu (serwer odmówił) to co innego niż pusty dziennik: o pierwszym Wiesław milczy, o drugim mówi wprost.
     const l=k['ostatnie-treningi']?.treningi
     if(!Array.isArray(l))return null
     const typ=/ostatni|poprzedni/.test(tekst)&&PO_CO.find(([w])=>w.test(tekst))?.[1],w=typ&&(W_DZIENNIKU[typ]??typ),t=w?l.find(x=>x.rodzaj===w):l[0]
@@ -179,7 +179,7 @@ const O_TRENINGU=[
   },'ostatni'],
 ]
 const O_DNIU=[
-  // O dniu, którego planu nie widzi, Czesław mówi wprost.
+  // O dniu, którego planu nie widzi, Wiesław mówi wprost.
   [new RegExp(DZIEN_W_PYTANIU),(k,t)=>{
     const p=k['plan-tygodnia']
     if(!p)return null
@@ -195,7 +195,7 @@ const ASYSTENT=[
   [/\b(zmien|usun|skasuj|zamien|odwolaj|skroc|wydluz)\w*\b.*(trening|bieg|plan|dzis|jutr)/,()=>({tresc:'Umiem przesunąć trening albo dodać własny, na przykład: „Przesuń dzisiejszy trening na jutro”. Resztę zmienisz w „Plan i wykonanie”, a trening od trenera ustal z nim.',zrodlo:'brak'})],
   [/(napisz|wyslij|wiadomosc)\w*\b.*trener/,()=>({tresc:'Do trenera piszesz w „Wiadomości”. Mogę podpowiedzieć o co: zapytaj „Co powinienem omówić z trenerem?”.',zrodlo:'brak'})],
   [/\bulic|miast\w* dobra/,()=>({tresc:'Ile ma ulica i ile jest w niej Twoich kilometrów, zobaczysz w „Miasto Dobra” na „Dziś”.',zrodlo:'brak'})],
-  // „Po co mi ten trening?” dotyczy dzisiejszego. Pytanie o rzecz, której Czesław nie zna, tu nie trafia.
+  // „Po co mi ten trening?” dotyczy dzisiejszego. Pytanie o rzecz, której Wiesław nie zna, tu nie trafia.
   [PYTANIE_O_SENS,(k,t)=>{
     const p=k['plan-tygodnia'],z=p&&/po co|co .*daj|trening|\bbieg|\b(to|tego|tym|ten|dzis\w*)\b\W*$|jak (mam )?(to|go|ten)\b/.test(t)&&!/co to (jest|sa|za)|czym (jest|sa)/.test(t)&&PO_CO.find(([,typ])=>naDzien(p,p.dzis).some(j=>j.typ===typ))
     return z?zasada(z):null
@@ -260,7 +260,7 @@ const TRENER=[
     return z?'Masz w zespole '+osob(z.liczba??z.osoby.length)+(z.bezZgody?', w tym bez żadnej zgody: '+z.bezZgody:'')+'.':null
   }]
 ]
-// Grafik z datami: dzień z pytania, a bez niego dzisiejszy. Gdy tego dnia nic nie ma, Czesław mówi, kiedy będą najbliższe.
+// Grafik z datami: dzień z pytania, a bez niego dzisiejszy. Gdy tego dnia nic nie ma, Wiesław mówi, kiedy będą najbliższe.
 function zajeciaDnia(g,t){
   const [d,kiedy]=dzienPytania({dzis:g.dzis},t)??[g.dzis,'Dziś'],w=x=>g.zajecia.filter(z=>z.data===x)
   const opis=z=>z.godzina+' '+z.nazwa+(z.zapisanych>=z.limit?', komplet':/woln|miejsc/.test(t)?', wolnych miejsc '+(z.limit-z.zapisanych)+' z '+z.limit:', zapisanych '+z.zapisanych+' z '+z.limit)
@@ -314,6 +314,26 @@ export async function oZawodniku(tekst,daj){
     if(w)return wTrzeciej(typeof w==='string'?w:w.tresc)
   }
   return null
+}
+// Pytania o klub. Temat wybiera reguła, liczby i zakres daje serwer (studio/asystent.mjs), a Wiesław układa z nich zdanie.
+const MASZYNA='biezni|rower|orbitrek|wioslarz|ergometr|trenazer|stanowisk|maszyn|schod'
+const STUDIO=[
+  ['przychod',/przychod|\bobrot|utarg|zarobil|sprzedaz/,'wlasciciel'],
+  ['karnety',/(karnet|abonament)\w* .*(koncz|wygas|przedluz)|(koncz|wygas)\w* .*(karnet|abonament)/,'obsluga'],
+  ['godziny',/najwiekszy ruch|\btlo(k|cz)|oblozon|najspokojni|najluzni|godzin\w* szczyt|spokojn\w* (godzin|por)/,'wszyscy'],
+  ['serwis',/serwis|przeglad\w* (urzadz|sprzet|maszyn|techn)|napraw|usterk|awari/,'obsluga'],
+  ['zajecia',/zajec\w* .*(najmniej|najwiecej|frekwencj|popularn|najslab)|(najmniej|najwiecej|najslab|najpopularn)\w* .*zajec|frekwencj/,'obsluga'],
+  ['trenerzy',/(oblozeni|wypelnieni|zajeto\w*|ile (zajec|godzin)) .*(trener|prowadzac|instruktor)|(trener|prowadzac|instruktor)\w* .*(oblozeni|wypelnieni|godzin|zajec)/,'obsluga'],
+  ['wolne',new RegExp('\\bwoln(a|e|ych|y)\\b (?!bieg)(\\w+ )?('+MASZYNA+')|('+MASZYNA+')\\w* (\\w+ )?(jest |sa )?woln(a|e|ych|y)\\b(?! bieg)'),'wszyscy'],
+  ['dzien',/ile (\w+ )?(osob |ludzi )?(dzis |dzisiaj )?(bylo|weszlo|wejsc|przyszlo)|wejsc\w* dzis|jak idzie dzis|podsumuj dzien|co sie dzieje (dzis )?w (klubie|studiu|obiekcie)/,'obsluga'],
+  ['klub',/regulamin|zasad\w* (klubu|studia|obiektu|silowni)|pierwsz\w* (wizyt|raz .*(klub|studi|silown|zajec))|godzin\w* otwarc|(ktorej|kiedy|czy) .*(otwart|otwier|zamyk|czynn)|co zabrac (do|na) (klub|studi|silown|zajec)/,'wszyscy']
+]
+export async function odpowiedzStudia(tekst,daj,rola){
+  const t=plaski(tekst),kto={wlasciciel:['wlasciciel','obsluga','wszyscy'],pracownik:['obsluga','wszyscy']}[rola]??['wszyscy'],r=STUDIO.find(([,w,k])=>kto.includes(k)&&w.test(t))
+  if(!r)return null
+  const w=await daj('studio',{temat:r[0]})
+  if(!w?.fakty?.length)return null
+  return {tresc:(w.symulacja?'To dane z symulowanej sprzedaży. ':'')+w.fakty.map(f=>f.co+': '+f.wartosc).join('. ')+'.',zrodlo:'lokalna'}
 }
 const REGULY={asystent:ASYSTENT,trener:TRENER,recepcjonista:RECEPCJA,podcast:PODCAST,komentator:[]}
 // Miejsce, z którego człowiek pyta, rozstrzyga pytania ogólne: „co słychać” w kalendarzu znaczy plan, a w dzienniku ostatni trening.

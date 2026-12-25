@@ -83,7 +83,8 @@ export function analiza(db,{plan,rozmowy,starty=()=>[],teczka=()=>[]}){
   }
   // Tygodnie, miesiące albo lata obok siebie, z trendem i z planem. Jedno źródło dla ekranu i Wiesława.
   function trendy(p,s,q){
-    const {cel,...reszta}=q??{},{skala,ile=SKALE[skala]?.ile}=reszta,z=plan.strona(p,s,cel)
+    // Najpierw rola i zgoda, dopiero potem treść żądania. Kto nie ma prawa, nie dowiaduje się, jak miałoby wyglądać.
+    const {cel,...reszta}=q??{},z=plan.strona(p,s,cel),{skala,ile=SKALE[skala]?.ile}=reszta
     wymagaj((klucze(reszta,'skala')||klucze(reszta,'skala','ile'))&&typeof skala==='string'&&Object.hasOwn(SKALE,skala)&&liczba(ile,1,SKALE[skala].max))
     const l=okresy({wpisy:z.wpisy,jednostki:z.wynik.jednostki,dzis:dzis(),skala,ile}),x=l.filter(t=>!t.trwa&&!t.niepelny)
     return {dzis:dzis(),skala,okresy:l,trend:{metry:trend(x.map(t=>t.bieg.metry)),obciazenie:trend(x.map(t=>t.obciazenie.punkty)),tempoSpokojne:trend(x.map(t=>t.tempoSpokojne?.tempo??null))},

@@ -54,7 +54,7 @@ Na Windows Server i na Linuksie, z prawdziwym Chrome i Twoim kodem startowym, pr
 | Studio OS | konto właścicielki albo recepcji, przycisk „Studio OS”; urządzenie pod adresem `/stanowisko` | kod QR z prawdziwego skanera, drukarka, kiosk w pełnym ekranie, polski głos systemu |
 | World, dolina Świetlika | sekcja Laboratorium | prawdziwa karta graficzna: Low, Medium i High. Na Linuksie rysował procesor |
 | Arena i wyprawy | przycisk „Arena” w nagłówku | dwa komputery albo dwa okna z tym samym kodem |
-| Czesław | menu, plan, dziennik, panel trenera | rozmowa, propozycja z zatwierdzeniem |
+| Wiesław | menu, plan, dziennik, panel trenera | rozmowa, propozycja z zatwierdzeniem |
 | Kalendarz | „Plan i wykonanie”, „Dziś” | treningi, starty, zajęcia i rezerwacje razem |
 | Aplikacja | „Moje konto”, „One na tym urządzeniu” | instalacja z Chrome, start bez sieci, pasek o nowej wersji |
 

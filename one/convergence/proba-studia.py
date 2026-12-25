@@ -140,7 +140,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta'], cwd=Path(__f
             stan(w, 'Sesja trwa.')
             expect(w.locator('details.karnet summary')).to_have_text('Wejścia na karnecie · 2')
             foto(w, 'studio-wizyta')
-            # Klientka na telefonie: trwająca wizyta bez ćwiczeń z Czesławem i zapis na kolejny termin.
+            # Klientka na telefonie: trwająca wizyta bez ćwiczeń z Wiesławem i zapis na kolejny termin.
             z = wejdz(b, 'druga', 'zawodnik', 390, 844)
             expect(z.locator('main')).to_contain_text('Nie masz jeszcze celu na ten tydzień.')
             cel = otworz(z, 'cel-tygodnia')
@@ -162,7 +162,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta'], cwd=Path(__f
             expect(z.locator('main')).to_contain_text('Pozostałe wejścia na karnecie · 2')
             expect(z.locator('main')).to_contain_text('Sesja trwa.')
             expect(z.locator('main')).not_to_contain_text('Potwierdzenia ręczne')
-            expect(z.locator('main')).not_to_contain_text('Ćwicz z Czesławem')
+            expect(z.locator('main')).not_to_contain_text('Ćwicz z Wiesławem')
             nastepny = (dzis + timedelta(days=7)).isoformat()
             z.locator('[data-termin="' + nastepny + ' 23:59"]').click()
             expect(z.locator('[aria-busy=true]')).to_have_count(0, timeout=15000)

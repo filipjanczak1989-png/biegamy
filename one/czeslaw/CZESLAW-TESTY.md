@@ -1,4 +1,4 @@
-# Czesław Next: próby
+# Wiesław Next: próby
 
 Każdy etap kończy się tym samym zestawem: próby etapu, wszystkie próby One, próby Chromium i mutacje. Błąd środowiska nie jest
 zaliczeniem: przed każdym przebiegiem `node one/odbior-srodowisko.mjs` musi zakończyć się kodem 0.
@@ -51,6 +51,15 @@ Bramki One, które zatrzymały pierwszą wersję etapu i wymusiły uzupełnienia
 | `czeslaw-sportpro.test.mjs` | 9 z 9 |
 | Mutacje (analizy Pro, kierowanie, koperta, odczyty) | 28 z 28 wykrytych; pierwszy przebieg 27 z 28 |
 | Wszystkie próby One | 1243: 1242 zaliczone, 0 niezaliczonych, 1 pominięta (tylko Windows) |
+| Chromium | 40 z 40 w pełnym przebiegu na nieobciążonej maszynie |
+
+## Etap 10
+
+| Zestaw | Wynik |
+|---|---|
+| `czeslaw-proaktywny.test.mjs` | 7 z 7 |
+| Mutacje (wykrywanie, magazyn decyzji, silnik, most, mapa danych) | 30: 28 wykrytych, 2 wskazały zbędny kod, usunięty |
+| Wszystkie próby One | 1250: 1249 zaliczonych, 0 niezaliczonych, 1 pominięta (tylko Windows) |
 | Chromium | 40 z 40 w pełnym przebiegu na nieobciążonej maszynie |
 
 ## Wielki Egzamin (etap 21)

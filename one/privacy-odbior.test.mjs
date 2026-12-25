@@ -14,7 +14,7 @@ import {SYSTEM} from './genesis/genesis.mjs'
 import {ZDROWIE} from './genesis/zdarzenia.mjs'
 import {dokumenty,PODSTAWOWE} from './convergence/dokumenty.mjs'
 import {swiat,utc,znajomosc} from './convergence/swiat-fit.mjs'
-import {NAZWY} from './convergence/przeglad-odbioru.mjs'
+import {NAZWY,WLASNE_KSZTALTY} from './convergence/przeglad-odbioru.mjs'
 import {czytajRejestr,oczyscKopie,odtworz,plikiW,sprawdzKopie,spisKopii,zapiszRejestr,zrobKopie} from './hosting/kopie.mjs'
 import {glowa,odcisk,pusty} from './hosting/usuniecia.mjs'
 import {MODULY} from './moduly.mjs'
@@ -102,10 +102,7 @@ async function przeglad(x,sesja,opis,{obcy=false,tylko=null,dodatkowe=[]}={}){
     if(co){przecieki.push(opis+' · '+etykieta+' → '+r.s+' · '+co);trafione.add((typ==='genesis'||typ==='heritage'?typ+':'+q.typ:'one:'+typ))}
   }
   for(const typ of NAZWY.one.filter(n=>!POMIN.has(n)))
-    for(const q of [{cel:'ania'},{cel:'ania',plan:1},{cel:'ania',data:DZIS},{cel:'ania',dzien:DZIS},{cel:'ania',rodzaj:'tydzien',dzien:DZIS},{konto:'ania'},{zawodnik:'ania'},{id:'ania'},{z:'ania'},{do:'ania'},{cel:'ania',od:DZIS},{od:DZIS},{data:DZIS},{dzien:DZIS},{plan:1},{plan:1,nr:13},{rodzaj:'tydzien',dzien:DZIS},{dystans:'10 km'},{miejsce:'ogolne'},{},...dodatkowe])await sprawdz(typ,q,typ+' '+JSON.stringify(q))
-  // Odczyty z własnym kształtem pytania: bez niego każda sesja dostałaby 400, a to niczego nie dowodzi.
-  for(const [typ,q] of [['trendy',{skala:'tydzien'}],['wykonaniaJednostki',{typ:'Interwały'}]])for(const w of [q,{cel:'ania',...q}])await sprawdz(typ,w,typ+' '+JSON.stringify(w))
-  for(const [typ,q] of [['kalendarzZespolu',{od:'2026-12-14',dni:14}],['zestawienieZespolu',{od:'2026-12-21',do:'2026-12-27'}]])await sprawdz(typ,q,typ+' '+JSON.stringify(q))
+    for(const q of [{cel:'ania'},{cel:'ania',plan:1},{cel:'ania',data:DZIS},{cel:'ania',dzien:DZIS},{cel:'ania',rodzaj:'tydzien',dzien:DZIS},{konto:'ania'},{zawodnik:'ania'},{id:'ania'},{z:'ania'},{do:'ania'},{cel:'ania',od:DZIS},{od:DZIS},{data:DZIS},{dzien:DZIS},{plan:1},{plan:1,nr:13},{rodzaj:'tydzien',dzien:DZIS},{dystans:'10 km'},{miejsce:'ogolne'},{},...(WLASNE_KSZTALTY[typ]?.('ania',DZIS)??[]),...dodatkowe])await sprawdz(typ,q,typ+' '+JSON.stringify(q))
   for(const typ of NAZWY.genesis.filter(n=>!POMIN.has(n)))
     for(const q of [{typ,cel:'ania'},{typ,konto:'ania'},{typ,zawodnik:'ania'},{typ}])await sprawdz('genesis',q,'genesis '+JSON.stringify(q))
   for(const typ of NAZWY.heritage.filter(n=>!POMIN.has(n)))
@@ -668,6 +665,7 @@ async function daneEtapow(x){
   await znajomosc(x,ania,ela)
   await s.ok('zapiszStart',{id:NR32(11),wersja:0,nazwa:'ANIA-START-TAJNY',dzien:'2027-05-10',metry:10000,cel:null},ania)
   await s.ok('zapiszWJadlospisie',{id:NR32(12),wersja:0,dzien:DZIS,pora:1,nazwa:'ANIA-JADLOSPIS-TAJNY',gramy:300,etykieta:{kcal:100,bialko:2,tluszcz:0,wegle:22},skladniki:[{nazwa:'ANIA-SKLADNIK-TAJNY',gramy:200}]},ania)
+  await s.ok('zapiszTeczke',{rodzaj:'wynik',id:NR32(17),wersja:0,dane:{metry:10000,setne:255012,dzien:'2026-05-10',zrodlo:'zawody',nazwa:'ANIA-WYNIK-TAJNY'}},ania)
   // Niedostępność widzi trener ze zgodą na plan. Zmianę wielu treningów i okres kalendarza sprawdza trening z tym samym znacznikiem.
   await s.ok('zapiszTeczke',{rodzaj:'przerwa',id:NR32(16),wersja:0,dane:{rodzaj:'Wyjazd',od:'2027-05-01',do:'2027-05-03',nazwa:'ANIA-START-WYJAZD'}},ania)
   const {wersje}=await s.ok('tydzienPlanu',{cel:'ania'},await x.piotr())
@@ -768,9 +766,12 @@ test('odbiór 12 · rejestr izolacji mówi prawdę: polecenia opisane jako spraw
   await s.ok('genesis',{typ:'udziel',odbiorca:'piotr',zakresy:['tetno','zywienie'],klucz:'szeroko'},await x.wejdz('ania'))
   const WSZYSTKO=/ANIA-|TRENER-NOTATKA|ELA-ODPOWIEDZ|"tetno":\d|"jpeg":"|\b(?:4321|1717|3579|1616|2468|2611|2987)\b/,widziane=new Set()
   await daneCzeslawa(x)
-  // Wykonana jednostka planu, żeby odczyt ostatnich wykonań miał co oddać.
-  const jaAnia=await x.wejdz('ania')
-  await s.ok('zapiszReczny',{utc:START-3600000,metry:12000,czas:2987,wersja:2,potwierdzam:true},jaAnia)
+  // Wykonana jednostka planu: własny trening z opisem i bieg z tego samego dnia. Bez niej zestawienie wykonań nie ma czego oddać.
+  const jaSama=await x.wejdz('ania')
+  await s.ok('wlasnyTrening',{id:null,wersja:(await s.ok('tydzienPlanu',{},jaSama)).wersje.wlasny,data:DZIS,typ:'Spokojny bieg',metry:4321,opis:'ANIA-JEDNOSTKA-TAJNA'},jaSama)
+  await s.ok('zapiszReczny',{utc:utc('2026-12-23T05:00:00Z'),metry:4321,czas:1717,wersja:2,potwierdzam:true},jaSama)
+  const jednostka=(await s.ok('tydzienPlanu',{},jaSama)).jednostki.find(j=>j.opis==='ANIA-JEDNOSTKA-TAJNA'),bieg=(await s.ok('treningi',{},jaSama)).wpisy.find(v=>v.dzien===DZIS&&v.metry===4321)
+  await s.ok('wykonanieTreningu',{id:jednostka.id,wersja:jednostka.wersja,nr:jednostka.decyzja,stan:'wykonany',dostawca:bieg.dostawca,wpis:bieg.id},jaSama)
   // Trzy sesje, które mają prawo do danych Ani: ona sama, jej trener z szerokimi zakresami i rozmówczyni.
   for(const [opis,sesja] of [['trener Piotr',await x.piotr()],['rozmówczyni Ela',await x.wejdz('ela')],['Ania',await x.wejdz('ania')]])
     for(const n of (await przeglad(x,sesja,opis,{tylko:WSZYSTKO,dodatkowe:ksztaltyZdjec(x)})).trafione)widziane.add(n)
@@ -1124,15 +1125,15 @@ test('odbiór 15d · pamięć panelu: cofnięcie i ponowne nadanie zakresu bez o
 })
 
 // ---------------------------------------------------------------------------------------------------------------------------------
-// Czesław w laboratoryjnym One (Operation Czesław Alive, etap 1). Rozmowa i propozycje to nowe dane osobowe: mają te same zasady
-// co reszta. Ania rozmawia z Czesławem i dostaje propozycję; trener zostawia propozycję notatki o niej.
+// Wiesław w laboratoryjnym One (Operation Wiesław Alive, etap 1). Rozmowa i propozycje to nowe dane osobowe: mają te same zasady
+// co reszta. Ania rozmawia z Wiesławem i dostaje propozycję; trener zostawia propozycję notatki o niej.
 async function daneCzeslawa(x){
   const {s}=x,ania=await x.wejdz('ania')
   await s.ok('czeslaw',{tekst:'ANIA-PYTANIE-DO-CZESLAWA kiedy mam start?',miejsce:'ogolne'},ania)
   await s.ok('czeslawZaproponuj',{narzedzie:'dodaj-start',dane:{nazwa:'ANIA-START-OD-CZESLAWA',dzien:'2027-06-06',metry:10000}},ania)
   await s.ok('czeslawZaproponuj',{narzedzie:'notatka-o-zawodniku',dane:{cel:'ania',dzien:DZIS,tekst:'TRENER-NOTATKA-PROPOZYCJA-O-ANI'}},await x.wejdz('piotr','trener'))
 }
-test('odbiór 16 · Czesław: rozmowę i propozycje widzi tylko ich właściciel, Czesław nie mówi nikomu więcej niż ekran, a dane są w kopii i znikają z kontem',async t=>{
+test('odbiór 16 · Wiesław: rozmowę i propozycje widzi tylko ich właściciel, Wiesław nie mówi nikomu więcej niż ekran, a dane są w kopii i znikają z kontem',async t=>{
   const x=await swiatBety(t),{s}=x
   await daneAni(x)
   await daneCzeslawa(x)
@@ -1146,7 +1147,7 @@ test('odbiór 16 · Czesław: rozmowę i propozycje widzi tylko ich właściciel
   for(const id of ['olek','zenek'])x.g.utworzKonto(SYSTEM,{id,nazwa:'Konto '+id})
   x.g.utworzOrganizacje('op',{id:'inna',nazwa:'Inna organizacja',wlasciciel:'olek'})
   x.g.nadajRole('olek',{org:'inna',konto:'zenek',rola:'trener'})
-  // Nikt niepowołany nie dostaje rozmowy ani propozycji żadnym poleceniem, a Czesław zapytany przez nich mówi tylko o ich danych.
+  // Nikt niepowołany nie dostaje rozmowy ani propozycji żadnym poleceniem, a Wiesław zapytany przez nich mówi tylko o ich danych.
   // W tym pytania inteligencji sportowej: forma, postępy, interwały, kilometraż, sen i jedzenie. Odpowiedź powstaje z danych pytającego albo wcale.
   const PYTANIA=['Kiedy mam start?','Jakie mam rekordy?','Jak wyglądał ostatni trening?','Kto wymaga uwagi?','Kto dziś trenuje?','Ile jest wolnych miejsc?','Dlaczego dzisiejszy trening poszedł mi gorzej?',
     'Czy robię postępy w porównaniu z poprzednim miesiącem?','Jak wygląda moja forma przed półmaratonem?','Które interwały wykonałem najlepiej?','Czy ostatnio zwiększam kilometraż zbyt szybko?','Co powinienem omówić z trenerem?',
@@ -1183,7 +1184,7 @@ test('odbiór 16 · Czesław: rozmowę i propozycje widzi tylko ich właściciel
   assert.deepEqual((await s.ok('czeslawPropozycje',{},await x.piotr())).propozycje,[],'propozycja trenera o usuniętej osobie')
 })
 
-test('odbiór 17 · retencja Czesława: po terminie rozmowy i niczyjej propozycji nie ma w kopii danych ani w plikach baz, choć osoba od miesiąca nic nie zrobiła',async t=>{
+test('odbiór 17 · retencja Wiesława: po terminie rozmowy i niczyjej propozycji nie ma w kopii danych ani w plikach baz, choć osoba od miesiąca nic nie zrobiła',async t=>{
   const x=await swiatBety(t),{s}=x
   const t0=Date.now(),DOBA=86400000
   await daneAni(x)
@@ -1219,32 +1220,32 @@ test('odbiór 17 · retencja Czesława: po terminie rozmowy i niczyjej propozycj
   const poMiesiacu=await kopia()
   for(const co of ['ANIA-PYTANIE-DO-CZESLAWA','ANIA-START-ODRZUCONY'])assert.ok(!poMiesiacu.includes(co),'po terminie w kopii danych: '+co)
   for(const co of ['ANIA-PYTANIE','ANIA-START-ODRZUCONY'])assert.deepEqual(wPlikach(co),[],co)
-  // Reszta danych Ani jest nietknięta: sprzątanie dotyczy wyłącznie tabel Czesława.
+  // Reszta danych Ani jest nietknięta: sprzątanie dotyczy wyłącznie tabel Wiesława.
   assert.match(poMiesiacu,/ANIA-NOTATKA/)
 })
 
-test('odbiór 18 · inteligencja sportowa Czesława w Becie: bez zgody na dane o zdrowiu odpowiedzi ich nie zawierają, a zawodniczka dostaje swoje liczby z One, nie cudze',async t=>{
+test('odbiór 18 · inteligencja sportowa Wiesława w Becie: bez zgody na dane o zdrowiu odpowiedzi ich nie zawierają, a zawodniczka dostaje swoje liczby z One, nie cudze',async t=>{
   const x=await swiatBety(t,{zakresy:['plan','treningi','odczucia','tetno']}),{s}=x
   await daneAni(x)
   const ania=await x.wejdz('ania'),ela=await x.wejdz('ela')
   const pytaj=(tekst,sesja)=>s.ok('czeslaw',{tekst,miejsce:'ogolne'},sesja)
-  // Ania zgodziła się w Becie na dane o jedzeniu i tętnie (daneAni). Czesław widzi wtedy jej posiłki, oznacza odpowiedź jako zdrowotną
+  // Ania zgodziła się w Becie na dane o jedzeniu i tętnie (daneAni). Wiesław widzi wtedy jej posiłki, oznacza odpowiedź jako zdrowotną
   // i nie zapisuje jej w pamięci rozmów.
   await s.ok('wpisPosilku',{data:DZIS,klucz:'c'.repeat(32),wersja:null,pora:1,nazwa:'ANIA-POSILEK-CZESLAW',kcal:640,etykieta:null,mikro:null},ania)
   const zeZgoda=await pytaj('Co dziś jadłem?',ania)
   assert.deepEqual([zeZgoda.zdrowie,/Dziś zapisane: 640 kcal/.test(zeZgoda.tresc)],[true,true])
-  assert.doesNotMatch(zeZgoda.tresc,/ANIA-POSILEK/,'Czesław bierze energię dnia, nie nazwy posiłków')
+  assert.doesNotMatch(zeZgoda.tresc,/ANIA-POSILEK/,'Wiesław bierze energię dnia, nie nazwy posiłków')
   assert.deepEqual((await s.ok('czeslawHistoria',{},ania)).wpisy,[],'odpowiedź z danymi o zdrowiu nie jest zapisywana')
-  // Cofnięcie zgody działa od razu: serwer nie oddaje już posiłków, więc Czesław nie ma liczb i mówi, że ich nie ma. W pamięci nie zostało nic do odcięcia.
+  // Cofnięcie zgody działa od razu: serwer nie oddaje już posiłków, więc Wiesław nie ma liczb i mówi, że ich nie ma. W pamięci nie zostało nic do odcięcia.
   await x.cofnijZdrowie('ania','zywienie')
   const ania2=await x.wejdz('ania'),po=await pytaj('Co dziś jadłem?',ania2)
   assert.notEqual(po.zdrowie,true)
   assert.doesNotMatch(po.tresc,/640|kcal/)
-  // One po cofnięciu zgody oddaje pusty dziennik żywieniowy. Czesław mówi więc, że posiłków nie ma, i niczego nie pamięta.
+  // One po cofnięciu zgody oddaje pusty dziennik żywieniowy. Wiesław mówi więc, że posiłków nie ma, i niczego nie pamięta.
   assert.match(po.tresc,/nie ma w dzienniku żywieniowym posiłków|dopiero po Twojej osobnej zgodzie/)
   const wPliku=readFileSync(s.pliki.klub).toString('latin1')
-  assert.ok(!wPliku.includes('Dzi\u015b zapisane: 640')&&!Buffer.from(wPliku,'latin1').toString('utf8').includes('zapisane: 640 kcal'),'zdanie o posiłkach w bazie Czesława')
-  // Sen i HRV nie mają w Becie zatwierdzonej zgody, więc One ich nie przyjmuje i Czesław ich nie ma.
+  assert.ok(!wPliku.includes('Dzi\u015b zapisane: 640')&&!Buffer.from(wPliku,'latin1').toString('utf8').includes('zapisane: 640 kcal'),'zdanie o posiłkach w bazie Wiesława')
+  // Sen i HRV nie mają w Becie zatwierdzonej zgody, więc One ich nie przyjmuje i Wiesław ich nie ma.
   for(const tekst of ['Jak spałem?','Jak moje HRV i regeneracja?']){
     const w=await pytaj(tekst,ania2)
     assert.notEqual(w.zdrowie,true,tekst)

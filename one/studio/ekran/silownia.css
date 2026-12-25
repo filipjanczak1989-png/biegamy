@@ -1,0 +1,130 @@
+/* Inteligentna siłownia. Dokłada się do styl.css i korzysta z tych samych zmiennych. */
+.studio-menu .studio-grupa{font-size:.78rem;font-weight:650;color:#a5a8b1;padding:14px 12px 4px}
+.studio-menu .studio-grupa:first-child{padding-top:0}
+/* Sześć stanów: kolor, znak i słowo. Znak ma inny kształt, więc kolor nigdy nie jest jedyną informacją. */
+.studio-stany{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-wrap:wrap;gap:8px 20px}
+.studio-stan{display:inline-flex;align-items:center;gap:8px;font-size:.92rem;color:#e6e7eb;--s:#7e828d}
+.studio-stan i{width:22px;height:22px;border-radius:50%;background:var(--s);color:#0b0c0e;display:grid;place-items:center;font:800 .8rem/1 system-ui;flex:none}
+.studio-stan b{font-variant-numeric:tabular-nums;color:#fff}
+.studio-stan.wolne{--s:#35c48d}.studio-stan.zarezerwowane{--s:#6aa8f5}.studio-stan.uzywane{--s:#ff8a4c}.studio-stan.oczekuje{--s:#f0c040}.studio-stan.awaria{--s:#ff6469}.studio-stan.niedostepne{--s:#a2a6b0}
+.studio-ramka{overflow:auto;border-radius:14px;background:#101215;margin-bottom:18px;max-height:78vh}
+.studio-ramka:focus-visible{outline:3px solid #ffc29e;outline-offset:2px}
+.studio-plan{display:block;width:100%;height:auto}
+.studio-plan text{font:600 12px system-ui;fill:#eceef2;pointer-events:none}
+.studio-plan .opis{fill:#b9bcc6;font-size:14px}
+.studio-plan .sala>rect{fill:#191c21;stroke:#3a3e47;stroke-width:2}
+.studio-plan .strefa>rect{fill:#1a2027;stroke:#4c5563;stroke-width:1.5;stroke-dasharray:7 6}
+.studio-plan .wejscie>rect,.studio-plan .wyjscie>rect{fill:#15382c;stroke:#35c48d}
+.studio-plan .recepcja>rect{fill:#3a2417;stroke:var(--marka,#ff763d)}
+.studio-plan .ekran>rect{fill:#182b46;stroke:#6aa8f5}
+.studio-plan .serwis>rect{fill:#2b2d33;stroke:#8b8f9a}
+.studio-plan .stanowisko{--s:#7e828d;cursor:pointer}
+.studio-plan .stanowisko>rect:first-child{fill:#23262c;stroke:#3f434d;stroke-width:1.5}
+.studio-plan .stanowisko .pas,.studio-plan .stanowisko .znak{fill:var(--s)}
+.studio-plan .stanowisko .glif{fill:#0b0c0e;font-weight:800;font-size:14px}
+.studio-plan .stanowisko .stan{font-size:10.5px;fill:#c3c6cf;font-weight:500}
+.studio-plan .stanowisko .nazwa{font-size:11.5px}
+.studio-plan .uwaga{fill:#f0c040;font-size:15px}
+.studio-plan .wolne{--s:#35c48d}.studio-plan .zarezerwowane{--s:#6aa8f5}.studio-plan .uzywane{--s:#ff8a4c}.studio-plan .oczekuje{--s:#f0c040}.studio-plan .awaria{--s:#ff6469}.studio-plan .niedostepne{--s:#a2a6b0}
+.studio-plan .awaria>rect:first-child{stroke:#ff6469;stroke-dasharray:4 3}
+.studio-plan .niedostepne{opacity:.6}
+.studio-plan g[tabindex]{outline:none}
+.studio-plan g[tabindex]:focus-visible>rect:first-child,.studio-plan .wybrane>rect:first-child{stroke:#fff;stroke-width:3}
+.studio-plan.edycja g[tabindex]{cursor:grab;touch-action:none}
+.studio-szczegoly{border-left:4px solid #3a3e47}
+.studio-szczegoly[data-stan=wolne]{border-color:#35c48d}.studio-szczegoly[data-stan=zarezerwowane]{border-color:#6aa8f5}.studio-szczegoly[data-stan=uzywane]{border-color:#ff8a4c}.studio-szczegoly[data-stan=oczekuje]{border-color:#f0c040}.studio-szczegoly[data-stan=awaria]{border-color:#ff6469}
+.studio-ostrzezenie{color:#ffe2a1!important}
+/* Arena: te same tory w panelu i na ścianie. */
+.studio-arena{display:grid;gap:16px;min-width:0}
+.studio-arena>header{display:flex;flex-wrap:wrap;gap:12px 36px;align-items:end;justify-content:space-between}
+.studio-arena>header>div:first-child{flex:1 1 220px}
+.studio-arena header strong{display:block;font-size:1.7rem;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums;color:#fff}
+.studio-arena header span,.studio-tory span{color:#c3c6cf;font-size:.88rem}
+.studio-tory{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.studio-tory li{--t:#ff8a4c;display:grid;grid-template-columns:minmax(120px,1.2fr) minmax(90px,4fr) 4.2em minmax(110px,auto) minmax(110px,auto);gap:4px 16px;align-items:center}
+.studio-tory [data-druzyna="1"],.studio-arena-druzyny [data-druzyna="1"]{--t:#ff8a4c}.studio-tory [data-druzyna="2"],.studio-arena-druzyny [data-druzyna="2"]{--t:#6aa8f5}.studio-tory [data-druzyna="3"],.studio-arena-druzyny [data-druzyna="3"]{--t:#35c48d}.studio-tory [data-druzyna="4"],.studio-arena-druzyny [data-druzyna="4"]{--t:#f0c040}.studio-tory [data-druzyna="5"],.studio-arena-druzyny [data-druzyna="5"]{--t:#c79bf2}.studio-tory [data-druzyna="6"],.studio-arena-druzyny [data-druzyna="6"]{--t:#ef8fb4}
+.studio-tory .kto b,.studio-tory .kto span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.studio-tory .tor{height:18px;border-radius:9px;background:#262a31;overflow:hidden}
+.studio-tory .tor i{display:block;height:100%;background:var(--t);border-radius:9px;transition:width 1s linear}
+.studio-tory .czeka .tor i{opacity:.45}
+.studio-tory strong{text-align:right;font-variant-numeric:tabular-nums;color:#fff}
+.studio-tory .symulacja{color:#ffe2a1}
+.studio-arena-druzyny{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.studio-arena-druzyny>div{background:#1c1f25;border-radius:12px;padding:12px 16px;border-top:4px solid var(--t)}
+.studio-arena-druzyny :is(b,strong,span){display:block}
+.studio-arena-druzyny strong{font-size:1.8rem;letter-spacing:-.03em}
+.studio-pokaz:fullscreen{background:#07080a;padding:4vw;overflow:auto;font-size:clamp(18px,1.7vw,30px)}
+.studio-pokaz:fullscreen .tor{height:34px}
+.studio-pokaz:fullscreen header strong{font-size:3.4em}
+/* Sprzedaż, zapytania, wejścia */
+.studio-oferta .cena{display:block;font-size:1.7rem;letter-spacing:-.03em;margin-bottom:6px;color:#fff}
+.studio-lejek{display:grid;grid-template-columns:repeat(5,minmax(170px,1fr));gap:12px;overflow-x:auto;margin-bottom:18px;padding-bottom:4px}
+.studio-lejek h2{font-size:.95rem}
+.studio-lejek>section{min-width:0}
+.studio-decyzja{border-radius:12px;padding:12px 16px;margin-bottom:12px;background:#15382c}
+.studio-decyzja.nie{background:#46191c}
+.studio-decyzja strong{font-size:1.35rem;color:#fff}
+.studio-decyzja ul{list-style:none;padding:0;margin:8px 0 0}
+.studio-decyzja li,.studio-decyzja p{color:#e9ebef;margin:2px 0}
+.studio-wiersz{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:10px 0;border-top:1px solid var(--linia)}
+.studio-dokument{background:#1c1f25;border-radius:12px;padding:16px;margin-top:12px}
+.studio-tresc{white-space:pre-wrap;overflow-wrap:anywhere}
+.studio-ekran progress{width:100%;height:12px;margin-bottom:12px;accent-color:#35c48d}
+.studio-kroki{list-style:none;padding:0;margin:0 0 12px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:4px 20px}
+.studio-kroki li{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;border-top:1px solid var(--linia)}
+.studio-kroki .gotowe{color:#8ee0bd}
+.studio-kroki button{padding:6px 12px;font-size:.85rem}
+.studio-prognoza{border:1.5px dashed #6a6e78}
+.studio-okres{color:#c3c6cf}
+.studio-cieplo td{padding:6px 4px;text-align:center;font-size:.8rem;border:2px solid var(--papier,#15171a);border-radius:6px;min-width:26px}
+.studio-cieplo td:first-child{text-align:left}
+.studio-cieplo .s1{background:#3a2115}.studio-cieplo .s2{background:#5b2d17}.studio-cieplo .s3{background:#8a3f1b}.studio-cieplo .s4{background:#b95421;color:#fff}.studio-cieplo .s5{background:#ee7a3b;color:#160a04;font-weight:700}
+.studio-galeria{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.studio-galeria figure,.studio-naklejki figure{margin:0}
+.studio-galeria img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;display:block}
+.studio-galeria figcaption{font-size:.82rem;color:#c3c6cf;margin-top:4px}
+.studio-naklejki{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:16px;margin-top:12px}
+.studio-naklejki svg{width:100%;height:auto;border-radius:8px}
+.studio-naklejki figcaption{text-align:center;font-size:.85rem;margin-top:6px}
+.studio-naklejki>button{grid-column:1/-1;justify-self:start}
+/* Powitanie to pierwsze zdanie, które klient widzi, więc nie jest kolejną kartą. */
+.studio-powitanie{margin:0 0 26px}
+.studio-ekran .studio-powitanie p{font-size:clamp(1.3rem,2.4vw,1.9rem);line-height:1.3;letter-spacing:-.02em;color:#fff;max-width:36ch}
+.studio-wynik{border-left:4px solid #35c48d}
+.studio-ekran .duze{font-size:1.12rem}
+@media(max-width:1000px){.studio-menu .studio-grupa{flex:none;align-self:center;padding:0 2px 0 10px}}
+@media(max-width:760px){
+ .studio-tory li{grid-template-columns:1fr auto;padding-bottom:8px;border-bottom:1px solid var(--linia,#26282e)}
+ .studio-tory .tor{grid-column:1/-1;grid-row:2}
+ .studio-lejek{grid-template-columns:repeat(5,72vw)}
+ .studio-cieplo thead{display:table-header-group!important}
+ .studio-tabela .studio-cieplo tr{display:table-row}
+ .studio-tabela .studio-cieplo td{display:table-cell;padding:6px 3px;text-align:center}
+ .studio-tabela .studio-cieplo td:before{content:none}
+}
+@media(prefers-reduced-motion:reduce){.studio-tory .tor i{transition:none}}
+/* Ekran na ścianie i lustro */
+.urzadzenie .studio-arena header strong{font-size:clamp(1.8em,5vw,5em)}
+.urzadzenie .studio-tory{gap:.5em}
+.urzadzenie .studio-tory .tor{height:1.3em}
+.urzadzenie .studio-tory .zrodlo{font-size:.7em}
+.u-pomiary{display:grid;grid-template-columns:repeat(auto-fit,minmax(9ch,1fr));gap:1em;margin:0 0 1.2em}
+.u-pomiary strong{display:block;font-size:2.4em;letter-spacing:-.04em;line-height:1.05;font-variant-numeric:tabular-nums}
+.u-tor{background:#161a20;border-radius:18px;padding:.8em 1.1em;margin-bottom:1em}
+.u-tor .tor{height:1.1em;background:#2a2e36;border-radius:1em;overflow:hidden;margin-top:.5em}
+.u-tor .tor i{display:block;height:100%;background:var(--marka);transition:width 1s linear}
+.u-licznik{font-size:clamp(5rem,20vw,18rem);line-height:.9;font-weight:800;letter-spacing:-.06em;font-variant-numeric:tabular-nums;display:block}
+/* Wydruk: raport albo naklejki, czarno na białym. */
+@media print{
+ body[data-druk]{background:#fff!important;color:#000!important}
+ body[data-druk] *{visibility:hidden}
+ body[data-druk=raport] .studio-raport,body[data-druk=raport] .studio-raport *,body[data-druk=naklejki] .studio-naklejki,body[data-druk=naklejki] .studio-naklejki *{visibility:visible;color:#000!important;background-color:transparent!important;border-color:#999!important}
+ body[data-druk=raport] .studio-raport,body[data-druk=naklejki] .studio-naklejki{position:absolute;inset:0 0 auto;width:100%}
+ body[data-druk] :is(button,summary,.studio-dymek){display:none!important}
+ body[data-druk] .studio-karta{break-inside:avoid;padding:8px 0}
+ body[data-druk] .studio-wykres text{fill:#000!important}
+ body[data-druk=raport] .studio-paski i{background:#444!important}
+ body[data-druk=naklejki] .studio-naklejki{grid-template-columns:repeat(4,1fr)}
+ body[data-druk=naklejki] figure{break-inside:avoid}
+}
+.studio-miary:has(>:only-child){grid-template-columns:minmax(220px,1fr);width:fit-content}

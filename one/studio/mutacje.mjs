@@ -1,12 +1,14 @@
 // Każda zmiana psuje jedno zabezpieczenie Studio OS. Testy muszą ją zauważyć. Zapisuje w plikach, więc uruchamiaj w osobnej kopii kodu.
 // Poza listą: organizacja przy odprawie w karnety.mjs. To drugi zamek, bo obcą osobę odrzuca też klientOk.
+// Druga taka: unieważnienie odczytu wejść w karnety.mjs, bo żadne dzisiejsze polecenie nie liczy wejść po ich zapisaniu.
 // Opcjonalnie część i liczba części, np. 1/4.
 import {readFileSync,writeFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {przebieg} from '../genesis/przebieg.mjs'
-const O='obiekt',G='granice',K='karnety',C='centrum',U='urzadzenia',Z='zywe',P='produkt',I='innowacje'
+const O='obiekt',G='granice',K='karnety',C='centrum',U='urzadzenia',Z='zywe',P='produkt',I='innowacje',KA='silownia-kasa',RE='silownia-recepcja',HA='silownia-hala',AR='silownia-arena',RO='silownia-rozwoj',CZ='silownia-czeslaw'
 const lista=[
-  ['index.mjs',"wymagaj(kto.includes(k.kim),403)","",O],
+  ['index.mjs',"wymagaj(kto.includes(k.kim)&&!(k.kierownik&&CALA_ORGANIZACJA.includes(typ)),403)","",O],
+  ['index.mjs',"&&!(k.kierownik&&CALA_ORGANIZACJA.includes(typ))","",RO],
   ['index.mjs',"wymagaj(!funkcja||k.ma(funkcja),403","wymagaj(true,403",P],
   ['obiekt.mjs',"wymagaj(wZasiegu(k,l),403);return l","return l",O],
   ['obiekt.mjs',"wymagaj(q.wersja===stara,409,'Ktoś","wymagaj(true,409,'Ktoś",O],
@@ -35,11 +37,40 @@ const lista=[
   ['../platforma.mjs',"if(karnet===undefined)k.wejscia--","k.wejscia--",K],
   ['../platforma.mjs',"if(nr!==karnet)continue\n","\n",K],
   ['../convergence/tozsamosc.mjs',"if(typ==='pakiet')pakiety?.zapisz(q.org,q.pakiet)","",P],
-  ['../convergence/tozsamosc.mjs',"&&g.organizacja(org).stan==='aktywna',403);return {...p.obiektUrzadzenia",",403);return {...p.obiektUrzadzenia",U]
+  ['../convergence/tozsamosc.mjs',"&&stanOrganizacji(org)==='aktywna',403)","&&stanOrganizacji(org)!==null,403)",U],
+  ['../platforma.mjs',"&&(!przydzial?.bezObslugi||typ==='studio')","",KA],
+  ['../platforma.mjs',"&&!przydzial.bezObslugi","",KA],
+  ['obiekt.mjs',"['technik','ksiegowosc'].includes(pyt.osoba.get(org,konto)?.funkcja)","false",KA],
+  ['kasa.mjs',"liczba(q.kwota,1,1e9)<=doZaplaty(k.org,n)","true",KA],
+  ['kasa.mjs',"liczba(q.kwota,1,1e9)<=(s.wplata??0)-(s.zwrot??0)","true",KA],
+  ['kasa.mjs',"n.kwota+(suma(k.org,n.nr).korekta??0)+q.kwota>=0","true",KA],
+  ['kasa.mjs',"wymagaj(x.limit_uzyc===null||uzyto<x.limit_uzyc,409","wymagaj(true,409",KA],
+  ['kasa.mjs',"bon&&!bon.uzyto&&bon.do>=dzis()","bon&&bon.do>=dzis()",KA],
+  ['kasa.mjs',"o.kategoria!=='probne'||!karnety.karnety(k.org,q.konto).length","true",KA],
+  ['bramka.mjs',"wymagaj(!juz||juz.konto===q.konto,409","wymagaj(true,409",RE],
+  ['bramka.mjs',"wymagaj(ile>uzyte,409","wymagaj(true,409",RE],
+  ['bramka.mjs',"wymagaj(g&&!g.wszedl&&g.do>=teraz().dzien,409","wymagaj(g,409",RE],
+  ['relacje.mjs',"wymagaj(!ZDROWIE.test(t),400","wymagaj(true,400",RE],
+  ['relacje.mjs',"wymagaj(q.zgodaKontakt||!kontakt,400","wymagaj(true,400",RE],
+  ['utrzymanie.mjs',"wymagaj(n.technik!==k.konto||k.kim==='W',403","wymagaj(true,403",HA],
+  ['utrzymanie.mjs',"wymagaj(n&&!n.dopuszczono&&z.stan==='zamkniete',409","wymagaj(n,409",HA],
+  ['hala.mjs',"wymagaj(w&&w.konto===k.konto&&w.stan==='zakonczony',404)","wymagaj(w,404)",HA],
+  ['hala.mjs',"wymagaj(w&&(k.kim!=='Z'||w.konto===k.konto),404)","wymagaj(w,404)",HA],
+  ['arena.mjs',".some(w=>w.konto===konto),409,'Najpierw potwierdź",".some(()=>true)||true,409,'Najpierw potwierdź",AR],
+  ['arena.mjs',"wymagaj(!l.some(u=>u.stanowisko===st.id&&u.konto!==konto&&(a.rodzaj!=='sztafeta'||u.druzyna!==dr)),409","wymagaj(true,409",AR],
+  ['chmura.mjs',"wymagaj(x,403,'Ten dostęp nie jest otwarty.')","",RO],
+  ['chmura.mjs',"x.stan==='czeka'||x.stan==='otwarty'&&!q.zgoda","true",RO],
+  ['chmura.mjs',"wymagaj(g===null||g===undefined||uzycie(k.org)[co]<g,409","wymagaj(true,409",RO],
+  ['wdrozenie.mjs',"wymagaj(/^[^@\\s]+@example\\.test$/.test(email??''),400","wymagaj(true,400",RO],
+  ['asystent.mjs',"wymagaj(KTO[zListy(q.temat,Object.keys(KTO))].includes(k.kim),403)","zListy(q.temat,Object.keys(KTO))",CZ],
+  ['analiza.mjs',":k.miejsca.includes(q.lokalizacja),403)",":true,403)",RO],
+  ['terminarz.mjs',"wymagaj(!b.odwolany&&b.lista.length<b.limit,409","wymagaj(true,409",RE],
+  ['witryna.mjs',"w.miejsc===null||n<w.miejsc","true",RO],
+  ['karnety.mjs',"AND cofniete=0 AND lokalizacja IN","AND lokalizacja IN",C]
 ]
 const [cz,ile]=/^\d+\/\d+$/.test(process.argv[2]??'')?process.argv[2].split('/').map(Number):[1,1]
 const plikTestu=n=>[fileURLToPath(new URL('../studio-os-'+n+'.test.mjs',import.meta.url))]
-const wszystkie=[G,O,K,C,U,Z,P,I]
+const wszystkie=[G,O,K,C,U,Z,P,I,KA,RE,HA,AR,RO,CZ]
 const wybrane=lista.map((m,i)=>[i+1,m]).filter((_,i)=>i%ile===cz-1)
 for(const n of new Set(wybrane.map(([,m])=>m[3])))if(!(await przebieg(plikTestu(n))).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)
 let przezyly=0
