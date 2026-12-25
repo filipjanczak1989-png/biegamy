@@ -53,6 +53,15 @@ Bramki One, które zatrzymały pierwszą wersję etapu i wymusiły uzupełnienia
 | Wszystkie próby One | 1243: 1242 zaliczone, 0 niezaliczonych, 1 pominięta (tylko Windows) |
 | Chromium | 40 z 40 w pełnym przebiegu na nieobciążonej maszynie |
 
+## Etap 10
+
+| Zestaw | Wynik |
+|---|---|
+| `czeslaw-proaktywny.test.mjs` | 7 z 7 |
+| Mutacje (wykrywanie, magazyn decyzji, silnik, most, mapa danych) | 30: 28 wykrytych, 2 wskazały zbędny kod, usunięty |
+| Wszystkie próby One | 1250: 1249 zaliczonych, 0 niezaliczonych, 1 pominięta (tylko Windows) |
+| Chromium | 40 z 40 w pełnym przebiegu na nieobciążonej maszynie |
+
 ## Wielki Egzamin (etap 21)
 
 Zestaw co najmniej 1000 przypadków powstaje w etapie 21. Reguły nie są dopasowywane do pytań z niezależnego zestawu

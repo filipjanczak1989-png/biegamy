@@ -212,3 +212,52 @@ biegach, samopoczucia jako szeregu z kolejnych dni. Analizy mówią o tym wprost
 
 **Sprawdzone.** `czeslaw-sportpro.test.mjs`: 9 prób (8 na podanych odczytach, 1 na prawdziwym serwerze). 28 mutacji: 28 wykrytych;
 pierwszy przebieg wykrył 27, luka (połowy tętna z mniej niż czterech okrążeń) dostała własną próbę.
+
+## Etap 10: Proaktywny Czesław (laboratorium)
+
+**Co doszło.** Czesław sam zauważa sytuacje i przygotowuje podpowiedzi (`czeslaw/proaktywny.mjs`). Podpowiedź to nie działanie:
+Czesław nie zmienia planu, nie wysyła wiadomości, nikogo nie zapisuje na zawody i nie decyduje za człowieka. Wykrywanie działa
+na żądanie, z tych samych odczytów i tą samą sesją co rozmowa. Zadań w tle i powiadomień nie ma.
+
+Każda podpowiedź niesie: powód, podstawę w danych, przewidywane konsekwencje (osobno „jeśli przyjmiesz” i „jeśli pominiesz”),
+ważność oraz trzy decyzje: przyjmij, odrzuć, odłóż. Przyjęcie oddaje następny krok: pytanie, na które Czesław odpowie, albo miejsce
+w One, w którym człowiek zrobi to sam.
+
+| Dla zawodnika | Skąd |
+|---|---|
+| przypomnienie o treningu | dzisiejsza jednostka z planu bez wykonania, po godzinie 15 |
+| przypomnienie o brakującym odczuciu | wykonany trening z dziś albo z wczoraj bez odczucia (jeden odczyt; podpowiedź mówi tylko, że go brakuje) |
+| informacja o rekordzie | rekord z ostatnich 7 dni |
+| podsumowanie tygodnia | zamknięty tydzień z treningami, w poniedziałek i wtorek |
+| zbliżający się start | 14, 7, 3 i 1 dzień przed startem, za każdym razem jako nowa sytuacja |
+| zmiana regularności | ostatni pełny tydzień co najmniej dwa dni poniżej własnej średniej |
+| niepełne dane | wpisy, przez które One wstrzymał liczenie formy |
+| propozycja omówienia obciążeń z trenerem | sygnały One: szybki wzrost kilometrów, zmęczenie nad formą |
+
+| Dla trenera | Skąd |
+|---|---|
+| zawodnicy wymagający uwagi, zmiany obciążenia | sygnały z porannego przeglądu |
+| pominięte treningi | wczorajsze jednostki bez rozliczenia |
+| zaległe odpowiedzi | nieprzeczytane wiadomości od zawodników |
+| brak planu na kolejny tydzień | od czwartku, plan następnego tygodnia u najwyżej 12 osób, tylko tych, które pozwalają trenerowi czytać plan |
+| zbliżające się starty | starty zawodników w ciągu 14 dni |
+| propozycje korekty planu | jako następny krok po przyjęciu podpowiedzi; sama korekta powstaje w rozmowie i wymaga zatwierdzenia |
+
+**Bez zasypywania.** Najwyżej trzy podpowiedzi naraz, jedna na rodzaj, sześć nowych na dobę. Odrzucona i przyjęta nie wracają.
+Odłożona wraca po dobie. Rodzaj odrzucony trzy razy w ciągu 30 dni milknie na 30 dni.
+
+**Prywatność.** Zapisywana jest wyłącznie decyzja pod kluczem sytuacji (tabela `czeslaw_podpowiedzi`, w mapie danych, w kopii danych,
+znika z kontem i po 60 dniach). Treść podpowiedzi nie jest zapisywana. Klucze podpowiedzi trenera nie zawierają zawodników: nazwy
+osób powstają na nowo przy każdym odczycie, więc cofnięta zgoda od razu je zabiera, a trener nadal nie ma trwałej pamięci o nikim.
+Właściciel i recepcja nie mają podpowiedzi (odmowa przed treścią żądania).
+
+**Polecenia.** `czeslawPodpowiedzi {}` oddaje listę. `czeslawPodpowiedz {id, decyzja}` oddaje `{stan}` oraz `krok` przy przyjęciu.
+Podpowiedź, której osoba nie ma albo która zniknęła z danych, dostaje `{stan:'nieaktualna'}`, bez błędu i bez żadnej zmiany.
+
+**Czego etap nie daje.** „Nietypowa realizacja planu” i „niekompletne jednostki” u zawodników trenera wymagają odczytu zbiorczego
+o zespole, którego One nie ma; czytanie planu każdej osoby z osobna przy każdym wejściu byłoby zbyt kosztowne. To prośba do
+Klaudiusza III. Podpowiedzi pojawiają się w oknie Czesława, nie jako powiadomienia.
+
+**Sprawdzone.** `czeslaw-proaktywny.test.mjs`: 7 prób (4 jednostkowe, 2 silnika, 1 na prawdziwym serwerze). 30 mutacji:
+28 wykrytych, 2 pokazały zbędny kod (podwójny warunek świeżości rekordu i tygodnia obok ważności podpowiedzi), który usunąłem.
+Próba Chromium `czeslaw` obejmuje kartę podpowiedzi z trzema decyzjami.

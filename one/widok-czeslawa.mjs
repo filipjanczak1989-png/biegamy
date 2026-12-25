@@ -124,6 +124,48 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld},cel=n
     }
   }
   pokazPropozycje(start.propozycje)
+  // Podpowiedzi: to, co Czesław sam zauważył. Każda mówi, skąd się wzięła, co się stanie po przyjęciu i co po pominięciu.
+  // Przyjęcie niczego nie zapisuje w One: zadaje pytanie albo wskazuje miejsce, w którym człowiek zrobi to sam.
+  if(!cel&&['asystent','trener'].includes(start.osobowosc)){
+    const sekcja=el(czat,'section','','cz-podpowiedzi')
+    czat.insertBefore(sekcja,czekajace)
+    const EKRANY={dziennik:'Uzupełnisz to w dzienniku treningów.',trening:'Odczucie wpiszesz przy tym treningu w dzienniku.',zespol:'Plan ułożysz w Zespole, w planie wybranej osoby.'}
+    const pokazPodpowiedzi=async()=>{
+      const lista=(await api('czeslawPodpowiedzi',{})).podpowiedzi
+      sekcja.replaceChildren()
+      if(!lista.length)return
+      el(sekcja,'h2','Czesław podpowiada')
+      el(sekcja,'p','To podpowiedzi, nie decyzje. Niczego nie zmieniam i nie wysyłam bez Ciebie.','sub')
+      for(const p of lista){
+        const blok=el(sekcja,'div','','uwaga')
+        blok.dataset.podpowiedz=p.rodzaj
+        el(blok,'b',slownie(p.tytul))
+        el(blok,'p',slownie(p.powod))
+        for(const linia of p.podstawa)el(blok,'p',slownie(linia),'sub')
+        el(blok,'p','Jeśli przyjmiesz: '+p.konsekwencje.przyjecie,'sub')
+        el(blok,'p','Jeśli pominiesz: '+p.konsekwencje.pominiecie,'sub')
+        el(blok,'p',slownie('Ważne do '+p.wazneDo+'.'),'sub')
+        const decyzja=d=>async()=>{
+          let w
+          try{w=await api('czeslawPodpowiedz',{id:p.id,decyzja:d})}catch(e){
+            if(e.message!=='409')throw e
+            await pokazPodpowiedzi()
+            return 'Ta podpowiedź jest już nieaktualna.'
+          }
+          await pokazPodpowiedzi()
+          if(w.stan==='nieaktualna')return 'Ta podpowiedź jest już nieaktualna.'
+          if(d!=='przyjmij')return d==='odloz'?'Odłożone. Wróci jutro, jeśli nadal będzie aktualne.':'Odrzucone. Do tej sprawy nie wrócę.'
+          if(w.krok?.pytanie)return pytaj(w.krok.pytanie)
+          return EKRANY[w.krok?.ekran]??'Przyjęte.'
+        }
+        const wiersz=el(blok,'div','','wiersz')
+        przycisk(wiersz,'Przyjmij',decyzja('przyjmij'),'glowny')
+        przycisk(wiersz,'Odłóż',decyzja('odloz'))
+        przycisk(wiersz,'Odrzuć',decyzja('odrzuc'))
+      }
+    }
+    await pokazPodpowiedzi()
+  }
   const stopka=el(czat,'div','','cz-stopka')
   if(start.pamiec){
     el(stopka,'p',start.pamiec==='ogolna'?'Pamiętam przez 30 dni tylko rozmowy, w których nie pada żaden zawodnik. Rozmów o konkretnych osobach nie zapisuję.':'Rozmowę pamiętam przez 30 dni. Widzisz ją tylko Ty i jest w kopii Twoich danych.','sub')
