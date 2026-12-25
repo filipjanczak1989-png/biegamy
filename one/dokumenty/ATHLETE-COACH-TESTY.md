@@ -99,3 +99,7 @@ Szesnaście zmian psujących nowy kod, po jednej naraz, na osobnej kopii. Pierws
 
 1424 testy: 1423 zielone, 1 pominięty (Windows), 0 czerwonych. Wszystkie 50 prób zielonych. GitHub: `bramki`, `testy` i `one-izolacja` zielone.
 
+
+## Czwarty pełny odbiór: złożenie z II (`653b2a97`)
+
+1483 testy: 1475 zielonych, 1 pominięty (Windows), 7 czerwonych. Z 53 prób 48 zielonych, cztery czerwone, a `silownia` uruchomiona osobno na czystej II jest zielona. Wszystkie czerwone testy i trzy próby pochodzą z II, przyczyny opisuje `PRZEKAZANIE-ATHLETE-COACH.md`. Czwarta próba, `trasa`, wykryła surową datę w pustym dniu posiłków. Po poprawce jest zielona. Pełnego odbioru po tej jednej linii nie powtarzano.
