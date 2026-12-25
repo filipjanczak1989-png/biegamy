@@ -1,12 +1,15 @@
 import {dziennikOdcinkow} from './pomiar-biegu.mjs'
 import {rozpisz,czasPlanu} from './odcinki.mjs'
 import {biblioteka} from './platforma.mjs'
+import {POZABIEGOWE as inne} from './rodzaje.mjs'
 const limit=30
-const biegi=[...new Set([...biblioteka.filter(x=>!['Mobilność','Odpoczynek'].includes(x)),'Interwały','Progresja','Podbiegi','Fartlek','Trening mieszany'])]
+export const RODZAJE_BIEGU=[...new Set([...biblioteka.filter(x=>!['Mobilność','Odpoczynek'].includes(x)),'Interwały','Progresja','Podbiegi','Fartlek','Trening mieszany'])]
 function wymagaj(ok,kod=400){
   if(!ok)throw Object.assign(Error('Sprawdź termin i wersję planu.'),{kod})
 }
-const inne=['Trening siłowy','Rower','Regeneracja','Dzień wolny']
+// Własne jednostki zawodnika leżą w tej samej tabeli co plan trenera, z zawodnikiem jako autorem. Poza tym plikiem ich numery są
+// przesunięte, żeby nigdy nie pomylić ich z numerem jednostki trenera.
+export const WLASNE=1e9
 const pozabiegowy=w=>inne.includes(w.typ)
 function sprawdz(q){
   wymagaj(q&&typeof q==='object')
@@ -30,8 +33,12 @@ function sprawdz(q){
   wymagaj(Number.isFinite(czas)&&new Date(czas).toISOString().slice(0,10)===q.data)
   if(Object.hasOwn(q,'odcinki'))wymagaj(rozpisz(q.odcinki).metry===q.metry)
   if(pozabiegowy(q))return
-  wymagaj(biegi.includes(q.typ)&&((q.metry===null&&!!q.odcinki)||(Number.isSafeInteger(q.metry)&&q.metry>0&&q.metry<=10000000)))
+  wymagaj(RODZAJE_BIEGU.includes(q.typ)&&((q.metry===null&&!!q.odcinki)||(Number.isSafeInteger(q.metry)&&q.metry>0&&q.metry<=10000000)))
 }
+
+// Dzień wolny stoi sam, a mobilność jest jedna. Reszty nie ograniczamy.
+export const kolizjaDnia=(plan,w)=>plan.some(x=>x.data===w.data&&(x.id===undefined||x.id!==w.id)&&x.decyzja!=='odwołano'&&
+  (x.typ==='Dzień wolny'||w.typ==='Dzień wolny'||x.typ==='Mobilność'&&w.typ==='Mobilność'))
 
 // Jeden dziennik dla wersji zleceń i porównania z aktywnymi logami.
 export function terminy(db,wycofajImport,wlasnyFit){
@@ -103,7 +110,7 @@ export function terminy(db,wycofajImport,wlasnyFit){
   // Próba kontraktu w Convergence, do przyjęcia przez właściciela One. Zawodnik zachowuje otrzymane plany także po zmianie
   // trenera, rozstaniu i cofnięciu zgody. Nowy trener ich nie dostaje, a poprzedni nie ma już dostępu.
   const otrzymane=zapytanie(`SELECT trener,wersja,id,data,typ,metry,czas,decyzja, ${dodatkowe} FROM plan_biegow AS b
-    WHERE org=? AND konto=? AND trener<>? AND ${aktualny} AND decyzja IN ('zapis','przywrócono') ORDER BY data,trener,id`)
+    WHERE org=? AND konto=? AND trener<>konto AND trener<>? AND ${aktualny} AND decyzja IN ('zapis','przywrócono') ORDER BY data,trener,id`)
   function dawne(p,s){
     const k=p.kontekst(s)
     wymagaj(k.rola==='zawodnik',403)
@@ -167,7 +174,7 @@ export function terminy(db,wycofajImport,wlasnyFit){
     const plan=obecne.filter(w=>w.decyzja!=='odwołano')
     const odwolane=obecne.filter(w=>w.decyzja==='odwołano')
     const kopia=cel&&kopiaDoCofniecia(p,s,klucz)
-    return {wersja,plan,odwolane,...(kopia?{kopia}:{}),...strona(klucz,wersja,wersja),biegi:[...biegi]}
+    return {wersja,plan,odwolane,...(kopia?{kopia}:{}),...strona(klucz,wersja,wersja),biegi:[...RODZAJE_BIEGU]}
   }
   function ostatniaWersja(p,s,cel){
     const klucz=zakres(p,s,cel)
@@ -194,8 +201,7 @@ export function terminy(db,wycofajImport,wlasnyFit){
     return zmiana(p,s,q,'zapis')
   }
   function wolnyDzien(plan,w){
-    wymagaj(!plan.some(x=>x.data===w.data&&x.id!==w.id&&x.decyzja!=='odwołano'&&
-      (x.typ==='Dzień wolny'||w.typ==='Dzień wolny')),409)
+    wymagaj(!kolizjaDnia(plan,w),409)
   }
   function zapiszTydzien(p,s,q){
     wymagaj(Object.keys(q).sort().join()==='cel,tydzien,wersja'&&Array.isArray(q.tydzien)&&q.tydzien.length===7)
@@ -235,8 +241,7 @@ export function terminy(db,wycofajImport,wlasnyFit){
     wymagaj(['odwołano','przywrócono'].includes(q.decyzja))
     return zmiana(p,s,q,q.decyzja)
   }
-  function zmiana(p,s,q,decyzja){
-    const klucz=zakres(p,s,q.cel)
+  function zmiana(p,s,q,decyzja,klucz=zakres(p,s,q.cel),dopisek=null){
     db.exec('BEGIN IMMEDIATE')
     try{
       const ostatni=lista.get(...klucz)
@@ -258,12 +263,148 @@ export function terminy(db,wycofajImport,wlasnyFit){
         if(decyzja!=='odwołano')wolnyDzien(aktywne.all(...klucz),wpis)
         dopisz.run(...klucz,wersja+1,id,wpis.data,wpis.typ,wpis.metry??0,Date.now(),decyzja)
         szczegoly(klucz,wersja+1,wpis)
+        dopisek?.(wersja+1,stary)
       }
       db.exec('COMMIT')
       return {id,wersja:ponowienie?wersja:wersja+1,ponowienie}
     }catch(e){
       db.exec('ROLLBACK')
       throw e
+    }
+  }
+  // Kto zapisał wersję inną niż trener, z jakiego dnia ją przesunął i komu pokazał własną jednostkę (trener i okres zgody na plan).
+  db.exec(`CREATE TABLE IF NOT EXISTS dopiski_planu(
+    org TEXT NOT NULL,konto TEXT NOT NULL,trener TEXT NOT NULL,wersja INTEGER NOT NULL,z_dnia TEXT,odbiorca TEXT,
+    PRIMARY KEY(org,konto,trener,wersja)
+  ) STRICT`)
+  const zapiszDopisek=db.prepare('INSERT INTO dopiski_planu VALUES(?,?,?,?,?,?)')
+  const dopiski=db.prepare('SELECT wersja,z_dnia,odbiorca FROM dopiski_planu WHERE org=? AND konto=? AND trener=?')
+  const wersjeJednostki=zapytanie(`SELECT wersja,id,data,typ,metry,czas,decyzja, ${dodatkowe} FROM plan_biegow AS b
+    WHERE org=? AND konto=? AND trener=? AND id=? ORDER BY wersja DESC`)
+  const zPrzesunieciem=w=>w&&{...w,id:w.id+WLASNE,wlasny:true}
+  function odbiorcaPlanu(p,s,konto){
+    const trener=p.rozmowa(s,konto)
+    return trener&&p.zakresyRaportu(s,konto).plan===true?JSON.stringify([trener,p.okresPlanu(s,konto)]):null
+  }
+  const mojKlucz=(p,s)=>{
+    const k=p.kontekst(s)
+    wymagaj(k.rola==='zawodnik'&&!k.zablokowane&&p.rozmowa(s,k.konto)!==k.konto,403)
+    return [k.org,k.konto,k.konto]
+  }
+  // Własny plan zawodnika. Trener widzi tylko jednostki zapisane w okresie obecnej zgody na plan.
+  function wlasne(p,s,cel){
+    const k=p.kontekst(s),trener=k.rola==='trener'
+    wymagaj(trener||k.rola==='zawodnik',403)
+    wymagaj(trener?typeof cel==='string':cel===undefined,403)
+    const konto=trener?cel:k.konto,klucz=[k.org,konto,konto]
+    if(trener)wymagaj(p.rozmowa(s,konto)===k.konto,403)
+    if(p.rozmowa(s,konto)===konto)return {wersja:0,plan:[],odwolane:[]}
+    const odbiorca=odbiorcaPlanu(p,s,konto),dla=new Map(dopiski.all(...klucz).map(w=>[w.wersja,w.odbiorca]))
+    const widoczne=aktywne.all(...klucz).filter(w=>!trener||odbiorca&&dla.get(w.wersja)===odbiorca)
+      .map(w=>({...zPrzesunieciem(w),...(trener?{}:{dlaTrenera:!!odbiorca&&dla.get(w.wersja)===odbiorca})}))
+    return {wersja:lista.get(...klucz)?.wersja??0,plan:widoczne.filter(w=>w.decyzja!=='odwołano'),odwolane:trener?[]:widoczne.filter(w=>w.decyzja==='odwołano')}
+  }
+  function zapiszWlasny(p,s,q){
+    const klucz=mojKlucz(p,s)
+    wymagaj(q&&!Object.hasOwn(q,'cel')&&q.typ!=='Mobilność')
+    const w={...q,cel:klucz[1],id:q.id===null?null:q.id-WLASNE}
+    sprawdz(w)
+    const wynik=zmiana(p,s,w,'zapis',klucz,(nr,stary)=>zapiszDopisek.run(...klucz,nr,stary&&stary.data!==w.data?stary.data:null,odbiorcaPlanu(p,s,klucz[1])))
+    return {...wynik,id:wynik.id+WLASNE}
+  }
+  function decyzjaWlasna(p,s,q){
+    const klucz=mojKlucz(p,s)
+    wymagaj(q&&Object.keys(q).sort().join()==='decyzja,id,wersja'&&Number.isSafeInteger(q.id)&&q.id>WLASNE&&Number.isSafeInteger(q.wersja))
+    wymagaj(['odwołano','przywrócono'].includes(q.decyzja))
+    const wynik=zmiana(p,s,{...q,id:q.id-WLASNE},q.decyzja,klucz,nr=>zapiszDopisek.run(...klucz,nr,null,odbiorcaPlanu(p,s,klucz[1])))
+    return {...wynik,id:wynik.id+WLASNE}
+  }
+  // Zawodnik przesuwa trening w obu planach. W planie trenera powstaje zwykła nowa wersja z dopiskiem, kto i z jakiego dnia ją przeniósł.
+  function przesunTrening(p,s,q,wykonany=()=>false){
+    const moj=mojKlucz(p,s)
+    wymagaj(q&&Object.keys(q).sort().join()==='data,id,wersja'&&Number.isSafeInteger(q.id)&&q.id>0&&Number.isSafeInteger(q.wersja))
+    const wlasna=q.id>WLASNE,klucz=wlasna?moj:zakres(p,s),id=wlasna?q.id-WLASNE:q.id
+    wymagaj(klucz,403)
+    const w=poNumerze.get(...klucz,id)
+    wymagaj(w,404)
+    const {decyzja,...tresc}=w,nowa={...tresc,cel:klucz[1],id,wersja:q.wersja,data:q.data}
+    sprawdz(nowa)
+    wymagaj(Math.abs(Date.parse(q.data)-Date.parse(w.data))<=31*86400000)
+    const powtorka=lista.get(...klucz)?.wersja===q.wersja+1
+    wymagaj(powtorka||!wykonany(q.id),409)
+    const przeczytane=!wlasna&&!stanOdczytu(klucz,q.wersja).nieprzeczytane
+    const wynik=zmiana(p,s,nowa,'zapis',klucz,(nr,stary)=>{
+      zapiszDopisek.run(...klucz,nr,stary.data,wlasna?odbiorcaPlanu(p,s,klucz[1]):null)
+      // Własna zmiana nie jest nowością od trenera.
+      if(przeczytane)odnotuj.run('plan/'+klucz[2],p.wykonaj(s,'seria').data,'wersja/'+nr,...klucz,nr)
+    })
+    return {...wynik,id:q.id}
+  }
+  // Historia jednej jednostki: każda wersja z autorem. Z cudzej ręki w planie trenera są wyłącznie przesunięcia zawodnika.
+  function wersje(org,konto,trener,id){
+    const wlasna=id>WLASNE,klucz=[org,konto,wlasna?konto:trener],zmiany=new Map(dopiski.all(...klucz).map(w=>[w.wersja,w]))
+    return wersjeJednostki.all(...klucz,wlasna?id-WLASNE:id).map(w=>({...w,id,autor:wlasna||zmiany.has(w.wersja)?'zawodnik':'trener',
+      ...(zmiany.get(w.wersja)?.z_dnia?{zDnia:zmiany.get(w.wersja).z_dnia}:{}),...(wlasna?{odbiorca:zmiany.get(w.wersja)?.odbiorca??null}:{})}))
+  }
+  // Dla warsztatu trenera: te same wersje, te same zasady dnia wolnego i jeden zapis planu.
+  const warsztat={
+    sprawdz:w=>sprawdz({...w,id:null,cel:'-',data:'2026-01-01',wersja:0}),
+    aktywne:klucz=>aktywne.all(...klucz).filter(w=>w.decyzja!=='odwołano'),
+    wersja:klucz=>lista.get(...klucz)?.wersja??0,
+    zapisana:(klucz,nr)=>poWersji.get(...klucz,nr),
+    data:(klucz,id)=>poNumerze.get(...klucz,id),
+    dopisz(klucz,w,decyzja){
+      const nr=warsztat.wersja(klucz)+1,id=w.id??nr
+      dopisz.run(...klucz,nr,id,w.data,w.typ,w.metry??0,Date.now(),decyzja)
+      szczegoly(klucz,nr,w)
+      return nr
+    }
+  }
+  // Własny plan zapisany naraz: każda wersja mówi też, komu wtedy była pokazana.
+  const dopiszWlasny=(klucz,w,decyzja,odbiorca)=>zapiszDopisek.run(...klucz,warsztat.dopisz(klucz,w,decyzja),null,odbiorca)
+  // Plan z BiegaMy.run: ta sama kontrola, te same zasady dnia i ten sam zapis co przy trenerze. Transakcję prowadzi narzędzie przejścia.
+  // dawna: treść, z jaką jednostka weszła poprzednio. Kto zmienił ją od tego czasu w One, ten ma pierwszeństwo.
+  const trescDawnej=w=>JSON.stringify([w.data,w.typ,w.metry??null,w.minuty??null,w.odcinki??null,w.opis??''])
+  const nietknieta=(klucz,id,dawna)=>{
+    const obecna=poNumerze.get(...klucz,id)
+    return obecna?.decyzja==='zapis'&&!!dawna&&trescDawnej(obecna)===trescDawnej(dawna)?obecna:null
+  }
+  const autorzy=db.prepare('SELECT DISTINCT trener FROM plan_biegow WHERE org=? AND konto=? AND id=? AND trener<>konto ORDER BY czas DESC')
+  const zDawnych={
+    wpisz(klucz,lista,{odbiorca}={}){
+      for(const {jednostka} of lista)sprawdz({...jednostka,cel:klucz[1],id:null,wersja:0})
+      const powod=({jednostka,id,dawna})=>id==null?null:!nietknieta(klucz,id,dawna)?'w-one':trescDawnej(jednostka)===trescDawnej(dawna)?'bez-zmian':null
+      const wynik=lista.map(x=>({id:x.id??null,powod:powod(x)})),wDrodze=new Set(wynik.filter(w=>!w.powod&&w.id!==null).map(w=>w.id))
+      // Zamiana dwóch dni to dwie zmiany naraz: jednostki, które też się zaraz przesuną, nie zajmują dnia. Dzień wolny i mobilność wchodzą na końcu.
+      const samotna=w=>['Dzień wolny','Mobilność'].includes(w.typ),kolejnosc=lista.map((x,i)=>i).sort((a,b)=>samotna(lista[a].jednostka)-samotna(lista[b].jednostka)||a-b)
+      for(const i of kolejnosc)if(!wynik[i].powod){
+        const {jednostka:w,dawna,czas}=lista[i],{id}=wynik[i]
+        if(kolizjaDnia(aktywne.all(...klucz).filter(x=>x.id===id||!wDrodze.has(x.id)),{...w,...(id===null?{}:{id})})){
+          wynik[i].powod='zajety-dzien'
+          // Odpoczynek z nieaktualnego dnia nie zostaje obok treningu, który właśnie tam wszedł.
+          if(id!==null&&samotna(dawna))zDawnych.odwolaj(klucz,id,dawna,czas)
+        }else{
+          const wersja=wynik[i].wersja=warsztat.wersja(klucz)+1
+          wynik[i].id=id??wersja
+          dopisz.run(...klucz,wersja,wynik[i].id,w.data,w.typ,w.metry??0,czas,'zapis')
+          szczegoly(klucz,wersja,w)
+          if(odbiorca!==undefined)zapiszDopisek.run(...klucz,wersja,null,odbiorca)
+        }
+        wDrodze.delete(id)
+      }
+      return wynik
+    },
+    nieprzeczytane:klucz=>stanOdczytu(klucz,warsztat.wersja(klucz)).nieprzeczytane,
+    // W czyim kalendarzu stoi dawna jednostka. Historia osoby nie przechowuje numeru trenera, więc rozpoznajemy ją po treści, z którą weszła.
+    trener:(org,konto,id,dawna)=>autorzy.all(org,konto,id).map(w=>w.trener).find(t=>wersjeJednostki.all(org,konto,t,id).some(w=>trescDawnej(w)===trescDawnej(dawna)))??null,
+    // Trener skasował trening w starej aplikacji. W One zostaje odwołany, więc da się go przywrócić.
+    odwolaj(klucz,id,dawna,czas){
+      const obecna=nietknieta(klucz,id,dawna)
+      if(!obecna)return null
+      const wersja=warsztat.wersja(klucz)+1
+      dopisz.run(...klucz,wersja,id,obecna.data,obecna.typ,obecna.metry??0,czas,'odwołano')
+      szczegoly(klucz,wersja,obecna)
+      return wersja
     }
   }
   // Kopie oraz ich cofnięcie są dodatkowymi wersjami w tym samym planie.
@@ -394,11 +535,28 @@ export function terminy(db,wycofajImport,wlasnyFit){
       const indeks=(Date.parse(data)-Date.parse(poniedzialek))/86400000
       dni[indeks].push(w)
     }
+    const {org,konto}=p.kontekst(s)
+    // Osoba, która jest własnym trenerem (konto laboratoryjne), ma jeden plan, a nie dwa.
+    if(klucz?.[2]!==konto)for(const {data,...w} of wTygodniu.all(org,konto,konto,poniedzialek,poniedzialek))
+      dni[(Date.parse(data)-Date.parse(poniedzialek))/86400000].push(zPrzesunieciem(w))
     return dni
+  }
+  // Tydzień dla ekranów, które znają siedem nazw: prowadzenie mobilności, tablica grupy i żywienie. Numerem zlecenia jest chwila
+  // zaplanowania, bo numery biegów powtarzają się u kolejnych trenerów. Dzień bez wpisu zostaje pusty, a nie „odpoczynek”.
+  const zaplanowano=db.prepare('SELECT czas FROM plan_biegow WHERE org=? AND konto=? AND trener=? AND wersja=?')
+  function siatka(org,konto,trener,poniedzialek){
+    const klucz=[org,konto,trener],plan=Array(7).fill(''),zlecenia=Array(7).fill(0)
+    for(const w of wTygodniu.all(...klucz,poniedzialek,poniedzialek)){
+      const i=(Date.parse(w.data)-Date.parse(poniedzialek))/86400000
+      if(plan[i]&&w.typ!=='Mobilność')continue
+      plan[i]=w.typ
+      zlecenia[i]=zaplanowano.get(...klucz,w.id).czas
+    }
+    return {plan,zlecenia,wersja:lista.get(...klucz)?.wersja??0}
   }
   const poWersji=zapytanie(`SELECT id,typ,metry,decyzja,${aktualny} AS aktualna,${dodatkowe} FROM plan_biegow AS b
     WHERE org=? AND konto=? AND trener=? AND wersja=?`)
-  return {...dziennikOdcinkow(db,zakres,poWersji,wycofajImport,wlasnyFit),kopiuj,cofnij,grupa,czytaj,dawne,zapisz,decyzjaBiegu,historiaBiegow,ostatniaWersja,tydzien,powiadomienie,odczytano}
+  return {...dziennikOdcinkow(db,zakres,poWersji,wycofajImport,wlasnyFit),mojKlucz,dopiszWlasny,kopiuj,cofnij,grupa,czytaj,dawne,zapisz,decyzjaBiegu,historiaBiegow,ostatniaWersja,jednostka:(...q)=>poWersji.get(...q),tydzien,siatka,powiadomienie,odczytano,wlasne,zapiszWlasny,decyzjaWlasna,przesunTrening,wersje,odbiorcaPlanu,warsztat,zDawnych}
 }
 
 // Identyfikatory są lokalne dla jednej relacji, nie są identyfikatorami kont.

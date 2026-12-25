@@ -19,7 +19,7 @@ async function swiat(t){
     for(const [konto,rola] of [['piotr','trener'],['tola','trener'],['igor','zawodnik'],['kuba','zawodnik']])g.nadajRole('ewa',{org:ORG,konto,rola})
     for(const zawodnik of ['igor','kuba']){
       g.polaczZTrenerem('ewa',{org:ORG,zawodnik,trener:'piotr'})
-      g.udzielZgody(zawodnik,{org:ORG,odbiorca:'piotr',zakresy:['plan','treningi'],tekst:TEKST})
+      g.udzielZgody(zawodnik,{org:ORG,odbiorca:'piotr',zakresy:['plan','treningi','odczucia'],tekst:TEKST})
     }
   }
   const x={s,g:await s.start(zasiej)}
@@ -101,6 +101,8 @@ test('rozmowa o biegu: zostaje po restarcie, a ponowna zgoda na treningi nie ods
   // Pełne cofnięcie i zgoda w One. Późniejsze, niezwiązane zdarzenie w Genesis nie zaczyna okresu od nowa.
   for(const tak of [false,true])await s.ok('zgoda',{tak},await x.wejdz('igor'))
   assert.deepEqual(await x.widac(),PUSTO)
+  // Przycisk zgody w One oddaje plan i treningi. Odczucia są osobnym zakresem i po pełnym cofnięciu nie wracają same.
+  x.g.udzielZgody('igor',{org:ORG,odbiorca:'piotr',zakresy:['odczucia'],tekst:TEKST})
   await x.rozmowa(2)
   x.g.utworzKonto(SYSTEM,{id:'ktos',nazwa:'Ktoś'})
   const po=['Ocena 2',['Uwaga 2'],1]

@@ -15,8 +15,8 @@ window.addEventListener('message',e=>{
       (w.metry===null&&(w.sekundy||w.typ==='Dzień wolny')||Number.isSafeInteger(w.metry)&&w.metry>0&&w.metry<=10000000))))return
   currentWeekStart=tydzien
   for(const [i,type] of plan.entries()){
-    const dzien=biegi[i].map((w,j)=>({_id:'b'+i+'-'+j,desc:w.opis??'',type:w.typ+(!w.opis&&w.sekundy?' · '+w.sekundy+' s':''),...(w.metry!==null?{dist:w.metry/1000}:{}),status:'planned'}))
-    if(!dzien.length||type==='Mobilność'&&!biegi[i].some(w=>w.typ==='Dzień wolny')){
+    const dzien=biegi[i].map((w,j)=>({_id:'b'+i+'-'+j,desc:w.opis??'',type:w.typ+(!w.opis&&w.sekundy?' · '+w.sekundy+' s':''),...(w.metry!==null?{dist:w.metry/1000}:{}),status:w.typ==='Mobilność'&&serie[i]===16?'done':'planned'}))
+    if(type&&!dzien.length||type==='Mobilność'&&!biegi[i].some(w=>['Dzień wolny',type].includes(w.typ))){
       dzien.unshift({_id:i+1,type,status:type==='Mobilność'&&serie[i]===16?'done':'planned'})
     }
     trainings[addDays(tydzien,i)]=dzien

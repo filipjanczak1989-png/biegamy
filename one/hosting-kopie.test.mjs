@@ -164,10 +164,10 @@ test('kopia z wcześniejszego wydania: usunięte konto znika, a baza zostaje w b
   const budowa=k=>{const p=plikiW(k),z=(b,q)=>{const db=new DatabaseSync(b,{readOnly:true});try{return Object.values(db.prepare(q).get())[0]}finally{db.close()}}
     return [z(p.genesis,'PRAGMA user_version'),z(p.genesis,"SELECT count(*) FROM sqlite_master WHERE name='g_dokumenty'"),z(p.klub,"SELECT group_concat(name) FROM pragma_table_xinfo('zdarzenia')")]}
   const wiersze=k=>{const db=new DatabaseSync(plikiW(k).klub,{readOnly:true});try{return db.prepare('SELECT konto FROM zdarzenia ORDER BY konto').all().map(r=>r.konto===ANIA?'Ania':'Wiola')}finally{db.close()}}
-  // Tak wyglądały bazy przed regulaminem i przed własnymi słowami w rozmowie z trenerem.
+  // Tak wyglądały bazy przed regulaminem, przed własnymi słowami w rozmowie z trenerem i przed chwilą zapisu posiłku.
   const STARA=[6,0,'nr,org,konto,rodzaj,data,autor,klucz,wartosc']
   sql(pliki.genesis,'DROP TABLE g_dokumenty; DROP TABLE g_zdrowie; DROP TABLE g_zdrowie_cofniecia; PRAGMA user_version=6')
-  sql(pliki.klub,'ALTER TABLE zdarzenia DROP COLUMN watek; ALTER TABLE zdarzenia DROP COLUMN tresc',
+  sql(pliki.klub,'ALTER TABLE zdarzenia DROP COLUMN zapisano; ALTER TABLE zdarzenia DROP COLUMN watek; ALTER TABLE zdarzenia DROP COLUMN tresc',
     `INSERT INTO zdarzenia(org,konto,rodzaj,data,autor,klucz,wartosc) VALUES('las','${ANIA}','posilek','2026-12-20','zawodnik','obiad',700),('las','kwwwwwwwwwww2','posilek','2026-12-20','zawodnik','obiad',800)`)
   const {katalog}=zrobKopie({pliki,cel,commit:'stare'}),daleka=join(cel,'daleko'),obca=join(cel,'obca')
   cpSync(katalog,daleka,{recursive:true})

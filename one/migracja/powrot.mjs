@@ -2,6 +2,8 @@ import {DatabaseSync} from 'node:sqlite'
 import {plikiW} from '../hosting/kopie.mjs'
 import {DO_DECYZJI,PO_AKCJI,km,numerZOne,osobyZOne,treningiZOne,zamknieteAkcje} from './biegi.mjs'
 import {dzienW} from './przeklad.mjs'
+import {RESZTA,jednostkaPlanu} from './plan-dawny.mjs'
+import {rozpisz} from '../odcinki.mjs'
 
 // Powrót do BiegaMy.run bez straty tego, co powstało w One. Czyta bazy One i świeżą paczkę starej bazy, a wynikiem jest plik SQL.
 // Niczego nie wykonuje. Zasady pliku:
@@ -9,7 +11,8 @@ import {dzienW} from './przeklad.mjs'
 //   poprawia stary rekord tylko wtedy, gdy od przejścia nikt go nie ruszył
 //   nigdy niczego nie kasuje i niczego nie pokazuje szerzej niż w One. Resztę wymienia w raporcie do decyzji
 //   nie zmienia wyniku zakończonej akcji ani nie dolicza do trwającej treningu, o który zawodnik nie odpowiedział
-const TYP_PLANU={'Trening siłowy':'Siłownia','Dzień wolny':'Odpoczynek','Rower':'Rower','Regeneracja':'Regeneracja','Spokojny bieg':'Spokojny','Długi bieg':'Wybieganie','Bieg ciągły':'Tempo','Progresja':'Progresja','Interwały':'Interwały'}
+const TYP_PLANU={'Trening siłowy':'Siłownia','Dzień wolny':'Odpoczynek','Rower':'Rower','Mobilność':'Mobilność','Regeneracja':'Regeneracja','Spokojny bieg':'Spokojny','Długi bieg':'Wybieganie','Bieg ciągły':'Tempo','Progresja':'Progresja','Interwały':'Interwały',
+  'Spacer':'Spacer','Pływanie':'Pływanie','Joga i mobilność':'Joga','Narty':'Narty','Ergometr':'Ergometr','Orbitrek':'Orbitrek','Inna aktywność':'Zastępczy'}
 const iso=ms=>new Date(ms).toISOString()
 // Numery biegów i planów, które powrót mógł dopisać do starej bazy. Ponowne przejście rozpoznaje je i nie wczytuje drugi raz.
 export function numeryPowrotu(db,org){
@@ -22,7 +25,7 @@ export function powrot({paczka,katalog,org='biegamy',godziny=null,zegar=Date.now
   const d=paczka.dane,teraz=zegar(),pliki=plikiW(katalog),bazy=Object.fromEntries(['genesis','klub','heritage'].map(n=>[n,new DatabaseSync(pliki[n],{readOnly:true,timeout:5000})]))
   const czytaj=(n,sql,...a)=>bazy[n].prepare(sql).all(...a),hv=t=>czytaj('heritage','SELECT rodzic,dane FROM hv_'+t+' WHERE org=? ORDER BY nr',org).map(r=>({...JSON.parse(r.dane),rodzic:r.rodzic}))
   const nowe={training_logs:[],trainings:[],wpisy:[],wpisy_komentarze:[],spolecznosc_brawa:[],friendships:[],follows:[],blokady:[],achievements:[]},zmiany=[]
-  const raport={dopisane:{},poprawione:0,doDecyzji:{ukryteBiegi:[],podobneBiegi:[],innaSuma:[],zakonczonaAkcja:[],odwolanePlany:[],wezszyWidok:0,zdjeciaWpisow:0,pojedynki:0,szerszyProfil:[],usunieteWOne:[],bezProfilu:0,cofnieteZgody:[]}}
+  const raport={dopisane:{},poprawione:0,doDecyzji:{ukryteBiegi:[],podobneBiegi:[],innaSuma:[],zakonczonaAkcja:[],odwolanePlany:[],skroconePlany:[],wezszyWidok:0,zdjeciaWpisow:0,pojedynki:0,szerszyProfil:[],usunieteWOne:[],bezProfilu:0,cofnieteZgody:[]}}
   const dec=raport.doDecyzji
   try{
     const {osoby:osoba,usuniete,bezProfilu}=osobyZOne({d,czytaj,org})
@@ -32,31 +35,48 @@ export function powrot({paczka,katalog,org='biegamy',godziny=null,zegar=Date.now
     const t=treningiZOne({d,czytaj,osoby:osoba,org,teraz,godziny}),zamkniete=zamknieteAkcje(d,dzienW(teraz)),poAkcji=x=>x.distance_km>0&&zamkniete(x.logged_at).length>0,sa=new Set(d.training_logs.map(l=>l.id))
     nowe.training_logs=[...t.nowe.map(x=>poAkcji(x)?{...x,external_type:PO_AKCJI}:x),...t.podobne.filter(x=>!sa.has(x.id)).map(x=>({...x,external_type:DO_DECYZJI}))]
     zmiany.push(...t.zmiany.filter(z=>!zamkniete(z.kiedy).length),...t.czasy)
-    Object.assign(dec,{ukryteBiegi:t.ukryte,podobneBiegi:t.podobne.map(x=>x.id),innaSuma:t.innaSuma,zakonczonaAkcja:[...t.nowe.filter(poAkcji),...t.zmiany.filter(z=>zamkniete(z.kiedy).length)].map(x=>x.id)})
+    Object.assign(dec,{ukryteBiegi:t.ukryte,podobneBiegi:t.podobne.map(x=>x.id),innaSuma:t.innaSuma,innyRodzajBiegu:t.innyRodzaj,zakonczonaAkcja:[...t.nowe.filter(poAkcji),...t.zmiany.filter(z=>zamkniete(z.kiedy).length)].map(x=>x.id)})
 
-    // Plany od trenera.
-    const planZrodlo=new Map(czytaj('klub',"SELECT konto,id,stan,dane,dzien FROM dawne WHERE org=? AND rodzaj='plan' AND stan LIKE 'kalendarz/%'",org).map(r=>[r.konto+'\n'+r.stan.slice(10),r])),stareP=new Map(d.trainings.map(t=>[t.id,t]))
+    // Plany od trenera i własne. Dawny rekord poznajemy po miejscu w kalendarzu i treści, z którą wszedł, a zmianę w One po każdej innej treści.
     const szczegoly=new Map(czytaj('klub','SELECT konto,trener,wersja,plan FROM odcinki_biegu WHERE org=?',org)
       .map(x=>[JSON.stringify([x.konto,x.trener,x.wersja]),JSON.parse(x.plan)]))
-    const plany=new Map()
-    for(const r of czytaj('klub','SELECT konto,trener,id,wersja,data,typ,metry,decyzja,czas FROM plan_biegow WHERE org=? ORDER BY wersja',org)){const k=r.konto+'\n'+r.trener+'\n'+r.id;plany.set(k,[...(plany.get(k)??[]),r])}
+    const plany=new Map(),miara=w=>JSON.stringify([w.metry||null,w.minuty??null,w.odcinki??null]),tresc=w=>JSON.stringify([w.data,w.typ,w.opis??''])+miara(w)
+    for(const r of czytaj('klub','SELECT konto,trener,id,wersja,data,typ,metry,decyzja,czas FROM plan_biegow WHERE org=? ORDER BY wersja',org)){
+      const x=szczegoly.get(JSON.stringify([r.konto,r.trener,r.wersja])),k=r.konto+'\n'+r.trener+'\n'+r.id
+      plany.set(k,[...(plany.get(k)??[]),{...r,...(Array.isArray(x)?{odcinki:x}:x)}])
+    }
+    const planZrodlo=new Map(),stareP=new Map(d.trainings.map(t=>[t.id,t])),poNumerze=new Map()
+    for(const [k,[{konto,id}]] of plany)poNumerze.set(konto+'\n'+id,[...(poNumerze.get(konto+'\n'+id)??[]),k])
+    for(const r of czytaj('klub',"SELECT konto,id,stan,dane FROM dawne WHERE org=? AND rodzaj='plan' AND (stan LIKE 'kalendarz/%' OR stan LIKE 'wlasny/%')",org)){
+      const {kalendarz:weszla}=JSON.parse(r.dane),[miejsce,nr]=r.stan.split('/')
+      for(const k of poNumerze.get(r.konto+'\n'+nr)??[])if((plany.get(k)[0].trener===r.konto)===(miejsce==='wlasny')&&plany.get(k).some(w=>tresc(w)===tresc(weszla)))planZrodlo.set(k,{id:r.id,weszla})
+    }
     for(const [klucz,wersje] of plany){
-      const [konto,trener,id]=klucz.split('\n'),o=osoba.get(konto),t=osoba.get(trener),w=wersje.at(-1),z=planZrodlo.get(konto+'\n'+id),s=z&&stareP.get(z.id),ten=s&&s.coach_id===t?.sub
+      const w=wersje.at(-1),{konto,trener,id}=w,o=osoba.get(konto),t=osoba.get(trener),z=planZrodlo.get(klucz),s=z&&stareP.get(z.id),etapy=w.odcinki?rozpisz(w.odcinki):null
       if(!o||!t)continue
-      const dodatek=szczegoly.get(JSON.stringify([konto,trener,w.wersja]))
-      const czasowy=dodatek&&Object.hasOwn(dodatek,'minuty')
-      const dystans=czasowy?null:km(w.metry)
-      const minuty=czasowy?{duration_min:dodatek.minuty}:{}
-      const opis=dodatek?.opis||null
-      if(ten){
-        if(w.decyzja==='odwołano')dec.odwolanePlany.push(z.id)
-        else if(wersje.length>1&&(w.data!==wersje[0].data||w.metry!==wersje[0].metry||w.typ!==wersje[0].typ||opis))zmiany.push({tabela:'trainings',id:z.id,pola:{date:w.data,distance_km:dystans,...minuty,...(opis?{description:opis}:{}),...(w.typ===wersje[0].typ?{}:{type:TYP_PLANU[w.typ]??'Interwały'})},
-          gdy:{date:s.date,distance_km:s.distance_km,type:s.type,...(opis?{description:s.description??null}:{}),...(czasowy?{duration_min:s.duration_min??null}:{})},zgodne:(!opis||(s.description??null)===(JSON.parse(z.dane).opis??null))&&String(s.date).slice(0,10)===wersje[0].data&&Math.round(Number(s.distance_km)*1000)===wersje[0].metry})
+      // Bieg na czas i trening bez biegania mają w starej aplikacji minuty. Odcinki zna w tej postaci tylko One, więc wracają słowami.
+      const dystans=w.metry?km(w.metry):null,minuty=w.minuty??(etapy&&!w.metry?Math.round(etapy.sekundy/60):null),typ=TYP_PLANU[w.typ]??'Interwały'
+      const slowa=[TYP_PLANU[w.typ]?null:w.typ,w.opis,etapy&&(w.metry||w.odcinki.length>1||w.odcinki[0].powtorzenia>1)?etapy.opis:null].filter(Boolean).join(' · ')||null
+      if(s){
+        const byla=z.weszla,innyOpis=(w.opis??'')!==(byla.opis??'')||JSON.stringify(w.odcinki??null)!==JSON.stringify(byla.odcinki??null),innaMiara=miara(w)!==miara(byla)
+        if(w.decyzja==='odwołano'){dec.odwolanePlany.push(z.id);continue}
+        if(tresc(w)===tresc(byla))continue
+        // Opis, który wszedł do One skrócony, nie zastąpi pełnego.
+        if(innyOpis&&byla.opis?.includes(RESZTA)){dec.skroconePlany.push(z.id);continue}
+        // Wracają tylko pola, które ktoś zmienił. Tempo i tętno stoją w One w opisie, więc z nowym opisem dawne pola przestają być prawdą, tak samo jak dawne kroki.
+        const pola={...(w.data!==byla.data?{date:w.data}:{}),...(w.typ!==byla.typ?{type:typ}:{}),
+          ...(!innaMiara?{}:w.metry?{distance_km:dystans,...(byla.metry?{}:{duration_min:null})}:{duration_min:minuty,...(byla.metry?{distance_km:null}:{})}),
+          ...(innyOpis?{description:slowa,pace:null,heart_rate:null}:{})}
+        const teraz=jednostkaPlanu(s,{wlasna:konto===trener}).jednostka,gdy=Object.fromEntries(Object.keys(pola).map(k=>[k,s[k]??null]))
+        // Poprzedni plik już to zapisał.
+        if(Object.entries(pola).every(([k,v])=>v===null||gdy[k]===null?v===gdy[k]:typeof v==='number'?v===Number(gdy[k]):k==='date'?v===String(gdy[k]).slice(0,10):v===gdy[k]))continue
+        if(s.steps&&(innyOpis||innaMiara))Object.assign(pola,{steps:null,steps_version:null})
+        zmiany.push({tabela:'trainings',id:z.id,pola,gdy,zgodne:!!teraz&&s.status==='planned'&&tresc({...teraz,data:String(s.date).slice(0,10)})===tresc(byla)})
         continue
       }
       const numer=numerZOne('plan',org,konto,trener,id)
       if(w.decyzja==='odwołano'||stareP.has(numer))continue
-      nowe.trainings.push({id:numer,athlete_id:o.ath,coach_id:t.sub,date:w.data,type:TYP_PLANU[w.typ]??'Interwały',distance_km:dystans,...minuty,status:'planned',plan_source:'coach',description:[TYP_PLANU[w.typ]?null:w.typ,opis].filter(Boolean).join(' · ')||null,created_at:iso(w.czas>1e11?w.czas:teraz)})
+      nowe.trainings.push({id:numer,athlete_id:o.ath,coach_id:trener===konto?null:t.sub,date:w.data,type:typ,distance_km:dystans,duration_min:minuty,status:'planned',plan_source:trener===konto?null:'coach',description:slowa,created_at:iso(w.czas>1e11?w.czas:teraz)})
     }
 
     // Społeczność. Stara aplikacja zna tylko wpisy widoczne dla wszystkich, więc węższe zostają w One.
@@ -97,6 +117,7 @@ export function powrot({paczka,katalog,org='biegamy',godziny=null,zegar=Date.now
     }
     const starePojedynki=new Set(d.duels.map(p=>p.id))
     dec.pojedynki=hv('pojedynki').filter(p=>!starePojedynki.has(p.id)).length
+    Object.assign(dec,tylkoWOne(czytaj,org,osoba))
 
     // Prywatność idzie za osobą: ukryty profil i zakończona współpraca z trenerem obowiązują także po powrocie.
     const ludzie=new Map(hv('osoby').map(o=>[o.id,o.widok])),trenerPrzejscia=new Map(czytaj('klub','SELECT konto,trener FROM dawne_osoby WHERE org=?',org).map(r=>[r.konto,r.trener]))
@@ -115,6 +136,32 @@ export function powrot({paczka,katalog,org='biegamy',godziny=null,zegar=Date.now
   raport.poprawione=zmiany.filter(z=>z.zgodne).length
   raport.doDecyzji.zmienioneWObuMiejscach=zmiany.filter(z=>!z.zgodne).map(({tabela,id})=>({tabela,id}))
   return {sql:zapiszSql(nowe,zmiany.filter(z=>z.zgodne),{teraz,paczka}),raport}
+}
+
+// Dziennik One ma więcej, niż umie przyjąć ten plik. Dyrektor ma to zobaczyć przed powrotem, a nie dowiedzieć się od zawodnika.
+// Aktywność przyjęta z zegarka wraca razem z zapisem zegarka, więc tu liczą się tylko wpisane ręką. Odczucia i posiłki to dane o zdrowiu, więc jest sama liczba.
+function tylkoWOne(czytaj,org,osoba){
+  const wiersze=(t,sql)=>czytaj('klub',"SELECT 1 FROM sqlite_master WHERE type='table' AND name=?",t).length?czytaj('klub',sql,org).filter(r=>osoba.has(r.konto)).length:0
+  const ostatnia=t=>`FROM ${t} AS a WHERE org=? AND wersja=(SELECT max(wersja) FROM ${t} WHERE org=a.org AND konto=a.konto`
+  return {aktywnosciInneNizBieg:wiersze('aktywnosci','SELECT konto '+ostatnia('aktywnosci')+' AND id=a.id) AND aktywna=1 AND zegarek IS NULL'),
+    // Rower albo siła, które stara baza ma, a osoba poprawiła je albo wycofała dopiero w One.
+    zmienioneAktywnosci:wiersze('aktywnosci',`SELECT a.konto FROM dawne AS d JOIN aktywnosci AS a ON a.org=d.org AND a.konto=d.konto AND a.zegarek=json_extract(d.dane,'$.aktywnosc.klucz')
+      WHERE d.org=? AND d.rodzaj='trening' AND d.stan='aktywnosc' AND a.wersja=(SELECT max(wersja) FROM aktywnosci WHERE org=a.org AND konto=a.konto AND id=a.id)
+      AND (a.aktywna=0 OR json_array(a.rodzaj,a.dzien,a.czas,a.metry)<>json_array(json_extract(d.dane,'$.aktywnosc.rodzaj'),json_extract(d.dane,'$.aktywnosc.dzien'),json_extract(d.dane,'$.aktywnosc.czas'),json_extract(d.dane,'$.aktywnosc.metry')))`),
+    decyzjeOWykonaniuPlanu:wiersze('wykonania_planu',"SELECT konto FROM wykonania_planu WHERE org=? AND stan<>'cofnij'"),
+    odczuciaPodTreningami:wiersze('odczucia_treningu','SELECT konto '+ostatnia('odczucia_treningu')+" AND dostawca=a.dostawca AND wpis=a.wpis) AND (feel<>'' OR comment<>'')"),
+    odpowiedziPodTreningami:wiersze('odpowiedzi_treningu','SELECT konto FROM odpowiedzi_treningu WHERE org=?'),
+    notatkiTrenera:wiersze('notatki_trenera','SELECT konto FROM notatki_trenera WHERE org=?'),
+    blokiPlanu:wiersze('bloki_planu','SELECT konto FROM bloki_planu WHERE org=?'),
+    szkicePlanow:wiersze('warsztat_trenera','SELECT trener AS konto FROM warsztat_trenera WHERE org=? AND aktywny=1'),
+    rekordyWpisane:wiersze('rekordy_osobiste','SELECT konto FROM rekordy_osobiste WHERE org=? AND czas IS NOT NULL'),
+    // Start przeniesiony i nieruszony stara baza ma u siebie jako zapis albo cel.
+    startyZawodnika:wiersze('starty_zawodnika',`SELECT konto FROM starty_zawodnika s WHERE org=? AND NOT(wersja=1 AND EXISTS(SELECT 1 FROM dawne d
+      WHERE d.org=s.org AND d.konto=s.konto AND d.rodzaj IN ('zapis','cel') AND d.stan='start' AND json_extract(d.dane,'$.start.id')=s.id))`),
+    wpisyZywienia:wiersze('zdarzenia',"SELECT konto FROM zdarzenia WHERE org=? AND rodzaj IN ('posilek','porcja')"),
+    profileSportowe:wiersze('profile_sportowe','SELECT konto FROM profile_sportowe WHERE org=?'),
+    zgloszeniaBolu:wiersze('zgloszenia_bolu','SELECT DISTINCT konto,id FROM zgloszenia_bolu WHERE org=?'),
+    zaplanowanePosilki:wiersze('jadlospis','SELECT konto FROM jadlospis WHERE org=?')}
 }
 
 const cytat=s=>"'"+String(s).replaceAll("'","''")+"'"

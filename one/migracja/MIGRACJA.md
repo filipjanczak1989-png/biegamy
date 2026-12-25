@@ -20,8 +20,15 @@ Dla Astry i audytorki. Plan dnia dla Filipa: `one/hosting/przejscie/DZIEN-PRZEJS
 - **Ten sam trening** ma jedną definicję dla dziennika, zegarka, przejścia, licznika i powrotu (`one/ten-sam-bieg.mjs`). Pewność dają trzy rzeczy: numer aktywności, start i czas trwania z dwóch urządzeń przy tym samym dystansie albo słowo zawodnika. **Sam dzień i dystans niczego nie przesądzają**, bo kto trenuje dwa razy dziennie, miewa dwa równe biegi.
 - **Wątpliwość to pytanie do zawodnika** (`one/convergence/powtorzenia.mjs`, zakładka „Historia BiegaMy.run”, a na co dzień informacja na ekranie tygodnia w One). Historia przechodzi co do metra taka, jaka była w starej aplikacji. Nowy zapis ze starej aplikacji, który może powtarzać bieg z One, czeka obok dziennika. Do odpowiedzi trening liczy się raz i nic nie ginie. Odpowiedź można zmienić.
 - **Trening w obu aplikacjach** liczy się raz. Powrót, licznik i dogrywka korzystają z jednego modułu (`biegi.mjs`). Wiersz, który dopisało One, jest tylko odbiciem biegu z One: ustępuje, gdy stara baza dostanie ten trening od siebie, choćby później. Rozliczenie sprawdza to niezależnie.
+- **Rower, siła i reszta** wchodzą do dziennika One z dniem, czasem i dystansem. Zostają w samej historii tylko wtedy, gdy nie mają czasu albo mają nazwę, której dziennik nie zna, na przykład odpoczynek. Numer z zegarka albo ze starej bazy pilnuje, żeby żaden nie wszedł dwa razy, także gdy przyśle go zegarek połączony z One. Poprawka ze starej aplikacji przechodzi, dopóki osoba nie zmieniła wpisu w One. Taki sam rodzaj tego samego dnia, wpisany już ręką w One, czeka w dzienniku jako propozycja i decyduje o nim osoba.
+- **Plan ze starej aplikacji** od poniedziałku bieżącego tygodnia wchodzi do kalendarza One ze wszystkim, co trener zadał: opisem, tempem, tętnem, czasem, siłą i odpoczynkiem (`plan-dawny.mjs`). To, na co One nie ma osobnego pola, stoi słowami w opisie, także kroki treningu. Własny plan osoby stoi w jej własnym kalendarzu.
+- **Bez dystansu i czasu** kalendarz One nie pokaże treningu, a my miary nie zgadujemy. Taki trening zostaje w historii osoby, a rozliczenie podaje, ile ich jest, żeby trener uzupełnił je przed przełączeniem. Odpoczynek ustępuje treningowi z tego samego dnia.
+- **Między dwoma wczytaniami** kalendarz idzie za starą aplikacją: nowe słowa, zamienione dni, a trening skasowany tam jest w One odwołany i da się go przywrócić. Kto zmienił jednostkę w One, ten ma pierwszeństwo.
+- **Powrót planu** zmienia w starym rekordzie tylko pola zmienione w One. Odcinki wracają słowami, bo stara aplikacja nie zna ich w tej postaci.
 - **Godzina dawnego biegu** jest ustalana przy pierwszym wczytaniu. Do 1 grudnia 2026 stara aplikacja zapisywała godzinę miejscową bez strefy, a chwilę poprawki odgadujemy z danych. Późniejsze wpisy ani poprawka godzin w starej bazie nie zmieniają już biegu, który przeszedł, więc `--godziny` ma znaczenie tylko za pierwszym razem.
 - **Wynik zakończonej akcji jest historią.** Ostatnia chwila na zmiany to dzień po jej końcu. Potem nie zmienia go licznik, powrót, poprawka w One ani następne wczytanie, a różnica trafia do raportu.
+- **Rodzaj biegu wraca z treningiem**, gdy podał go zawodnik albo plik. Nazwa, której stara aplikacja nie zna (Rytmy, Podbiegi, Fartlek, Trening mieszany), wraca jako Wybieganie, bo inaczej bieg wypadłby z kilometrów. Rodzaju wynikającego tylko z planu plik nie zna, a rodzaju starego rekordu nie zmienia, tylko go wskazuje.
+- **Powrót mówi, czego nie przenosi.** Rower, siła i pozostałe wpisane ręką w One albo tu poprawione, decyzje o wykonaniu planu, odczucia i odpowiedzi pod treningami, wpisane rekordy, starty, posiłki oraz notatki, bloki i szkice trenera zostają w One. Raport podaje ich liczbę przy decyzjach dyrektora, a treści odczuć i posiłków nie ma w pliku, bo to dane o zdrowiu.
 - **Pierwszeństwo.** Zmiana w One wygrywa z późniejszą zmianą w starej aplikacji, a połączony w One zegarek z jednym i drugim.
 - **Odznaki** wchodzą z dawną datą. One nie przyznaje ich drugi raz i nie wysyła o nich powiadomień.
 - **Prywatność** idzie za osobą w obie strony: ukryty profil zostaje ukryty, węższy wpis z One nie wraca do starej aplikacji, wpis ukryty przez moderację zostaje ukryty.
@@ -38,11 +45,19 @@ Dla Astry i audytorki. Plan dnia dla Filipa: `one/hosting/przejscie/DZIEN-PRZEJS
 
 Heritage dostaje zawody i akcje przez porty `starty` i `akcje`, które już miał.
 
+## Zapisy i cele startowe
+
+- Zapis i cel na zawody, które dopiero będą, wchodzą na listę startów One (`starty_zawodnika`), razem z przygotowaniami i „Ułóż plan do startu”. Zapis i cel na te same zawody to jeden start.
+- Trener widzi je na tej samej zgodzie co plan. Dlatego czekają na decyzję osoby razem z biegami.
+- Stara aplikacja zna dystans tylko z kalendarza zawodów. Celu wpisanego ręcznie nie zgadujemy z nazwy: ekran Starty pokazuje go jako „Uzupełnij dystans”.
+- Do czasu przejścia nietknięty start idzie za starą aplikacją: nowy termin, wypisanie i skasowany cel. Zmieniony albo usunięty w One jest już sprawą osoby.
+- Dawne wyniki i cele, które minęły, zostają w historii. Czasu niepotwierdzonego przez organizatora One nie liczy do statystyk.
+
 ## Zadania
 
+- **Klaudiusz:** spacer wpisany ręką w One nie wchodzi do pliku licznika, choć stara aplikacja liczy marsze. Biegi i marsze z zegarka wchodzą. Polecenie `licznik` podaje, ile takich spacerów jest, a tester wpisuje je w starej aplikacji. Przed przełączeniem wszystkich w czasie trwającej akcji plik musi dopisywać je sam, z tym samym pytaniem o powtórzenia, co przy biegach.
 - **Lokalna Astra:** strona powitalna dla kogoś bez konta.
 - **Astra Cloud:** odbiór RC3 na dokładnym SHA.
-- **Klaudiusz:** opis, tempo, czas i treningi bez biegu z planów zadanych jeszcze w starej aplikacji. Kalendarz One umie je już pokazać, a przejście odkłada je dziś tylko do historii osoby.
 
 ## Dowody
 

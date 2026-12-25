@@ -8,7 +8,10 @@ import {join} from 'node:path'
 import {ZDROWIE,wymagaj} from '../genesis/zdarzenia.mjs'
 
 const PLIKI={regulamin:['/regulamin','REGULAMIN-BETY.md'],prywatnosc:['/prywatnosc','POLITYKA-PRYWATNOSCI.md'],zdrowie:['/zdrowie','ZGODY-ZDROWIE.md']}
-const ROZDZIALY={tetno:'Tętno',odczucia:'Odczucia',zywienie:'Żywienie'}
+const ROZDZIALY={tetno:'Tętno',odczucia:'Odczucia',zywienie:'Żywienie',regeneracja:'Regeneracja',bol:'Ból i dyskomfort'}
+// Bez tych trzech One nie ruszy. Pozostałe rodzaje danych są zamknięte, dopóki ich rozdział nie pojawi się w zatwierdzonym tekście:
+// dopisanie rozdziału do ZGODY-ZDROWIE.md jest jedynym sposobem, żeby je otworzyć.
+export const PODSTAWOWE=['tetno','odczucia','zywienie']
 const skrot=t=>createHash('sha256').update(t).digest('hex').slice(0,16)
 const bezpieczny=t=>t.replace(/[&<>"]/g,z=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[z])
 const wiersz=t=>bezpieczny(t).replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/`(.+?)`/g,'<code>$1</code>')
@@ -40,7 +43,7 @@ export function zgody(tekst){
     wymagaj(kategoria&&!kategorie[kategoria]&&!reszta.length&&/^Zgadzam się/.test(oswiadczenie??'')&&lista(opis??''),503,'Nieczytelny rozdział zgód na dane o zdrowiu: '+nazwa)
     kategorie[kategoria]={nazwa,oswiadczenie:czysty(oswiadczenie),punkty:punkty(opis),wersja:skrot(wspolna.trim()+'\n'+r.trim())}
   }
-  wymagaj(ZDROWIE.every(k=>kategorie[k]),503,'Brakuje zgody na któryś rodzaj danych o zdrowiu')
+  wymagaj(PODSTAWOWE.every(k=>kategorie[k]),503,'Brakuje zgody na któryś rodzaj danych o zdrowiu')
   return {wspolne:bloki(wspolna).flatMap(b=>lista(b)?punkty(b):[czysty(b.split('\n').join(' '))]),kategorie}
 }
 export function dokumenty(katalog=fileURLToPath(new URL('../dokumenty/',import.meta.url))){

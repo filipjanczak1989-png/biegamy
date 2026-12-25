@@ -9,6 +9,7 @@
 //             numery innych osób na "trener 1", "zawodnik 2" itd. Niczyja nazwa nie wychodzi.
 //   osobowe   false z powodem, gdy tabela nie dotyczy osób.
 import {bezTetna} from '../lapy.mjs'
+import {ZGODY_AI} from '../genesis/zdarzenia.mjs'
 export const WERSJA_MAPY=5
 
 // Pole, które nie jest dokumentem, trafia do kopii takie, jakie jest.
@@ -29,16 +30,54 @@ const autorWpisu=(a,m)=>{
 
 export const MAPA={
   klub:{
-    zdarzenia:{kolumny:'nr,org,konto,rodzaj,data,autor,klucz,wartosc,tresc,watek',usun:"konto=:k OR autor=:k OR json_extract(watek,'$[0]')=:k OR autor IN ('trener:'||:k,'zawodnik:'||:k)",
+    zdarzenia:{kolumny:'nr,org,konto,rodzaj,data,autor,klucz,wartosc,tresc,watek,zapisano',usun:"konto=:k OR autor=:k OR json_extract(watek,'$[0]')=:k OR autor IN ('trener:'||:k,'zawodnik:'||:k)",
       kopia:{etykieta:'Dziennik: aktywności, posiłki, odznaki próbne, wiadomości',gdzie:"konto=:k OR autor=:k OR autor='trener:'||:k",
         // We własnym dzienniku drugą stroną jest trener, a w cudzym zawodnik, do którego trener pisał.
         wiersz:(r,m)=>({...bez(r,'org','konto','autor','watek'),...(m(r.konto,'zawodnik')==='Ty'?{}:{zawodnik:m(r.konto,'zawodnik')}),autor:autorWpisu(r.autor,m)})}},
     wyniki_world:{kolumny:'wpis,org,konto,kanal,nr,zrodlo,metry,punkty',usun:'konto=:k',kopia:zwykla('Wyniki World','konto=:k')},
+    jadlospis:{kolumny:'org,konto,id,wersja,dzien,pora,nazwa,gramy,etykieta,skladniki,kupione,zapisano',usun:'konto=:k',kopia:zwykla('Zaplanowane posiłki','konto=:k',{json:['etykieta','skladniki','kupione']})},
+    zakupy:{kolumny:'org,konto,wersja,dane,zapisano',usun:'konto=:k',kopia:zwykla('Lista zakupów','konto=:k',{json:['dane']})},
     prywatna_kuchnia:{kolumny:'org,konto,dane',usun:'konto=:k',kopia:zwykla('Prywatna kuchnia','konto=:k',{json:['dane']})},
     odcinki:{kolumny:'org,konto,dane',usun:'konto=:k',kopia:zwykla('Odcinek audio','konto=:k',{json:['dane']})},
     plan_biegow:{kolumny:'org,konto,trener,wersja,id,data,typ,metry,czas,decyzja',usun:'konto=:k',zostaje:{trener:PLAN},
       kopia:zwykla('Plan biegów','konto=:k',{trener:['trener']})},
     odcinki_biegu:{kolumny:'org,konto,trener,wersja,plan',usun:'konto=:k',zostaje:{trener:PLAN},kopia:zwykla('Odcinki w planie','konto=:k',{trener:['trener'],json:['plan']})},
+    dopiski_planu:{kolumny:'org,konto,trener,wersja,z_dnia,odbiorca',usun:'konto=:k',zostaje:{trener:PLAN,odbiorca:PLAN},
+      kopia:zwykla('Zmiany w planie zrobione przez zawodnika','konto=:k',{trener:['trener'],pomin:['odbiorca']})},
+    wykonania_planu:{kolumny:'org,konto,trener,jednostka,plan,nr,stan,dostawca,wpis,odbiorca,zapisano',usun:'konto=:k',zostaje:{trener:PLAN,odbiorca:PLAN},
+      kopia:zwykla('Co z planu zostało wykonane','konto=:k',{trener:['trener'],pomin:['odbiorca']})},
+    warsztat_trenera:{kolumny:'org,trener,id,wersja,nazwa,zrodlo,start,jednostki,uwagi,aktywny,zapisano',usun:'trener=:k',
+      kopia:{etykieta:'Szkice i szablony trenera',gdzie:'trener=:k',wiersz:r=>({...bez(r,'org','trener'),jednostki:j(r.jednostki),uwagi:j(r.uwagi)})}},
+    wdrozenia_planu:{kolumny:'org,konto,trener,nr,klucz,podpis,nazwa,od_wersji,do_wersji,od,czas,cofnieto',usun:'konto=:k OR trener=:k',
+      kopia:{etykieta:'Zatwierdzone plany (otrzymane i wysłane)',gdzie:'konto=:k OR trener=:k',
+        wiersz:(r,m)=>({nr:r.nr,nazwa:r.nazwa,od:r.od,czas:r.czas,cofnieto:!!r.cofnieto,zawodnik:m(r.konto,'zawodnik'),trener:m(r.trener,'trener')})}},
+    grupy_trenera:{kolumny:'org,konto,trener,grupa',usun:'konto=:k OR trener=:k',
+      kopia:{etykieta:'Grupy, do których trener przypisał zawodnika',gdzie:'konto=:k OR trener=:k',wiersz:(r,m)=>({grupa:r.grupa,zawodnik:m(r.konto,'zawodnik'),trener:m(r.trener,'trener')})}},
+    notatki_trenera:{kolumny:'org,konto,trener,id,wersja,tekst,dzien,zapisano',usun:'konto=:k OR trener=:k',
+      kopia:{etykieta:'Notatki trenera o zawodniku',gdzie:'konto=:k OR trener=:k',wiersz:(r,m)=>({dzien:r.dzien,tekst:r.tekst,zapisano:r.zapisano,zawodnik:m(r.konto,'zawodnik'),trener:m(r.trener,'trener')})}},
+    bloki_planu:{kolumny:'org,konto,trener,id,wersja,nazwa,rodzaj,od,do,metry_tygodnia,zapisano',usun:'konto=:k',zostaje:{trener:PLAN},
+      kopia:zwykla('Bloki planu','konto=:k',{trener:['trener']})},
+    rekordy_osobiste:{kolumny:'org,konto,dystans,wersja,czas,dzien,zapisano',usun:'konto=:k',kopia:zwykla('Rekordy wpisane przez zawodnika','konto=:k')},
+    plany_wlasne:{kolumny:'org,konto,nr,klucz,podpis,nazwa,od_wersji,do_wersji,od,do,czas,cofnieto',usun:'konto=:k',kopia:zwykla('Plany ułożone przez zawodnika','konto=:k',{pomin:['klucz','podpis']})},
+    zawody:{kolumny:'org,id,wersja,nazwa,dzien,miejsce,dystanse,strona,stan,zapisano',osobowe:false,powod:'Kalendarz zawodów organizacji, bez autora i bez uczestników'},
+    starty_zawodnika:{kolumny:'org,konto,id,wersja,zawody,nazwa,dzien,metry,cel,stan,wynik,odbiorca,zapisano',usun:'konto=:k',zostaje:{odbiorca:PLAN},kopia:zwykla('Starty i cele startowe','konto=:k',{pomin:['odbiorca']})},
+    // Przed wiadomościami: zgłoszenie rozpoznajemy po zgłoszonej wiadomości.
+    zgloszenia_wiadomosci:{kolumny:'nr,org,wiadomosc,kto,powod,czas,decyzja,uzasadnienie,moderator',
+      usun:'kto=:k OR EXISTS(SELECT 1 FROM wiadomosci_zawodnikow w WHERE w.org=zgloszenia_wiadomosci.org AND w.nr=zgloszenia_wiadomosci.wiadomosc AND w.autor=:k)',
+      zostaje:{moderator:'Decyzja moderatora o cudzej treści jest częścią historii organizacji'},
+      kopia:{etykieta:'Twoje zgłoszenia wiadomości i decyzje o Twoich',gdzie:'kto=:k OR decyzja IS NOT NULL AND EXISTS(SELECT 1 FROM wiadomosci_zawodnikow w WHERE w.org=zgloszenia_wiadomosci.org AND w.nr=zgloszenia_wiadomosci.wiadomosc AND w.autor=:k)',
+        wiersz:(r,m)=>m(r.kto,'zawodnik')==='Ty'?{zgloszenie:'Twoje',powod:r.powod,czas:r.czas,decyzja:r.decyzja,uzasadnienie:r.uzasadnienie}:{zgloszenie:'Dotyczy Twojej wiadomości',decyzja:r.decyzja,uzasadnienie:r.uzasadnienie}}},
+    wiadomosci_zawodnikow:{kolumny:'nr,org,autor,adresat,relacja,klucz,tekst,czas,odczyt,stan',usun:'autor=:k OR adresat=:k',
+      kopia:{etykieta:'Wiadomości z innymi zawodnikami (wysłane)',gdzie:'autor=:k',wiersz:(r,m)=>({do:m(r.adresat,'zawodnik'),tekst:r.tekst,czas:r.czas,stan:r.stan})}},
+    zdjecia_rozmow:{kolumny:'org,id,autor,adresat,rodzaj,watek,klucz,skrot,czas,szerokosc,wysokosc,obraz,mini',usun:'autor=:k OR adresat=:k',
+      kopia:{etykieta:'Zdjęcia wysłane w rozmowach',gdzie:'autor=:k',wiersz:(r,m)=>({do:m(r.adresat,r.rodzaj==='trener'?'osoba':'zawodnik'),czas:r.czas,szerokosc:r.szerokosc,wysokosc:r.wysokosc,jpeg_base64:r.obraz?Buffer.from(r.obraz).toString('base64'):null})}},
+    ustawienia_powiadomien:{kolumny:'org,konto,wersja,wyciszone,zapisano',usun:'konto=:k',kopia:zwykla('Ustawienia powiadomień','konto=:k',{json:['wyciszone']})},
+    urzadzenia_push:{kolumny:'org,konto,id,skrot,adres,p256dh,auth,od,bledy',usun:'konto=:k',
+      kopia:{etykieta:'Telefony z powiadomieniami',gdzie:'konto=:k',wiersz:r=>({od:r.od,serwer_przegladarki:new URL(r.adres).hostname})}},
+    regeneracja:{kolumny:'org,konto,dzien,wersja,sen,hrv,tetno,zapisano',usun:'konto=:k',kopia:zwykla('Sen, HRV i tętno spoczynkowe','konto=:k')},
+    zgody_porownan:{kolumny:'org,konto,wersja,kategorie,zapisano',usun:'konto=:k',kopia:zwykla('Co pokazujesz znajomym w porównywarce','konto=:k',{json:['kategorie']})},
+    profile_sportowe:{kolumny:'org,konto,wersja,dane,zapisano',usun:'konto=:k',kopia:zwykla('Profil sportowy','konto=:k',{json:['dane']})},
+    zgloszenia_bolu:{kolumny:'org,konto,id,wersja,dzien,miejsce,strona,nasilenie,wplyw,opis,stan,koniec,dla,odczyt,zapisano',usun:'konto=:k',zostaje:{dla:PLAN},kopia:zwykla('Zgłoszenia bólu i dyskomfortu','konto=:k',{pomin:['dla']})},
     kopie_planow:{kolumny:'nr,org,trener,zrodlo,parametry,cofnieto',usun:'trener=:k OR zrodlo=:k',zostaje:{parametry:'Lista odbiorców cudzej operacji trenera, same numery kont i wersji'},
       kopia:{etykieta:'Kopiowanie planów wykonane jako trener',gdzie:'trener=:k',wiersz:(r,m)=>({nr:r.nr,zrodlo:m(r.zrodlo,'zawodnik'),odbiorcow:j(r.parametry).doKogo.length,cofnieto:!!r.cofnieto})}},
     pomiary_biegu:{kolumny:'org,konto,trener,plan,nr,etap,raz,metry,sekundy,czas',usun:'konto=:k',zostaje:{trener:PLAN},kopia:zwykla('Pomiary biegów','konto=:k',{trener:['trener']})},
@@ -48,13 +87,22 @@ export const MAPA={
         wiersz:(r,m)=>({...bez(r,'org','konto','trener','znacznik'),zawodnik:m(r.konto,'zawodnik'),trener:m(r.trener,'trener')})}},
     sygnaly_biegu:{kolumny:'nr,org,konto,trener,plan,odpowiedz,okres,ocena,czas,odczyt',usun:'konto=:k OR trener=:k',
       kopia:{etykieta:'Powiadomienia o ocenach biegów',gdzie:'konto=:k OR trener=:k',wiersz:(r,m)=>({plan:r.plan,ocena:r.ocena,czas:r.czas,odczyt:r.odczyt,zawodnik:m(r.konto,'zawodnik'),trener:m(r.trener,'trener')})}},
+    aktywnosci:{kolumny:'org,konto,id,wersja,rodzaj,dzien,czas,metry,zegarek,aktywna,odbiorca,zapisano',usun:'konto=:k',zostaje:{odbiorca:PLAN},
+      kopia:zwykla('Rower, siła i pozostałe aktywności','konto=:k',{pomin:['odbiorca']})},
+    rodzaje_biegow:{kolumny:'org,konto,dostawca,wpis,wersja,rodzaj,zapisano',usun:'konto=:k',kopia:zwykla('Rodzaje biegów podane przez zawodnika','konto=:k')},
+    odczucia_treningu:{kolumny:'org,konto,dostawca,wpis,wersja,feel,comment,dla,czas',usun:'konto=:k',zostaje:{dla:PLAN},
+      kopia:zwykla('Odczucia i notatki pod treningami','konto=:k',{pomin:['dla']})},
+    odpowiedzi_treningu:{kolumny:'nr,org,konto,dostawca,wpis,wersja,trener,tekst,czas,odczyt',usun:'konto=:k',zostaje:{trener:PLAN},
+      kopia:{etykieta:'Odpowiedzi trenera pod treningami (otrzymane i napisane)',gdzie:'konto=:k OR trener=:k',
+        wiersz:(r,m)=>({...bez(r,'org','konto','trener','odczyt'),zawodnik:m(r.konto,'zawodnik'),trener:m(r.trener,'trener')})}},
     partie_fit:{kolumny:'org,konto,trener,plan,pierwszy,start,dane',usun:'konto=:k',zostaje:{trener:PLAN},kopia:zwykla('Pliki FIT przypisane do planu','konto=:k',{trener:['trener'],json:['dane']})},
     przyjete_importy:{kolumny:'nr,org,konto,dostawca,id,wersja,zapis',usun:'konto=:k',kopia:zwykla('Przyjęte importy','konto=:k',{json:['zapis']})},
     decyzje_fit:{kolumny:'org,konto,klucz,podpis,wynik',usun:'konto=:k',kopia:zwykla('Decyzje o importach','konto=:k',{pomin:['podpis'],json:['wynik']})},
     oceny_serii:{kolumny:'org,konto,seria,wersja,feel,comment,dla,czas',usun:'konto=:k',zostaje:{dla:PLAN},kopia:zwykla('Oceny serii','konto=:k',{pomin:['dla']})},
     // Token nie trafia do kopii danych. Przed usunięciem konta przechodzi do odwołań (odlozOdwolanie), już bez wskazania osoby.
-    intervals_polaczenia:{kolumny:'konto,org,atleta,zeton,stan,ujawnienie,od,ostatnio,nastepna,historia,odmowa,blad',usun:'konto=:k',
-      kopia:{etykieta:'Połączenie z zegarkiem (intervals.icu)',gdzie:'konto=:k',wiersz:r=>({konto_w_intervals:r.atleta,stan:r.stan,polaczono:r.od,ostatnie_pobranie:r.ostatnio,informacja_o_danych:r.ujawnienie})}},
+    intervals_polaczenia:{kolumny:'konto,org,atleta,zeton,stan,ujawnienie,od,ostatnio,nastepna,historia,odmowa,blad,zakres,plan,plan_od,plan_ostatnio,plan_nastepna,plan_odcisk,plan_przejecie,plan_blad',usun:'konto=:k',
+      kopia:{etykieta:'Połączenie z zegarkiem (intervals.icu)',gdzie:'konto=:k',wiersz:r=>({konto_w_intervals:r.atleta,stan:r.stan,polaczono:r.od,ostatnie_pobranie:r.ostatnio,informacja_o_danych:r.ujawnienie,...(r.plan?{plan_na_zegarek_od:r.plan_od,plan_ostatnio_wyslany:r.plan_ostatnio,informacja_o_planie:r.plan}:{})})}},
+    intervals_plan:{kolumny:'konto,numer,dzien,podpis,kiedy',usun:'konto=:k',kopia:zwykla('Biegi z planu wysłane do intervals.icu','konto=:k',{pomin:['podpis']})},
     intervals_aktywnosci:{kolumny:'org,konto,id,stan,podpis,dzien,dane,kolizje,brak',usun:'konto=:k',kopia:zwykla('Aktywności z zegarka','konto=:k',{pomin:['podpis'],json:['dane','kolizje']})},
     intervals_zgody:{kolumny:'stan,konto,org,ujawnienie,wygasa',usun:'konto=:k',technika:'Jednorazowy znak łączenia zegarka, ważny dziesięć minut'},
     // Rekord, w którym występuje druga osoba, znika razem z jej kontem.
@@ -74,7 +122,7 @@ export const MAPA={
       kopia:{etykieta:'Pytania o powtórzone treningi',gdzie:'konto=:k',wiersz:r=>{const licza=r.licza&&j(r.licza);return {dzien:r.dzien,stan:r.stan,zapisy:j(r.zapisy).map(({klucze,stoi,dawny,...z})=>({...z,...(licza?{osobny_trening:klucze.some(x=>licza.includes(x))}:{})}))}}}},
     dawne_rekordy:{kolumny:'org,tabela,klucz,konto,los,odcisk',usun:'konto=:k',technika:'Numery i skróty przeniesionych rekordów, bez treści'},
     dawne_wydarzenia:{kolumny:'org,rodzaj,id,dzien,dane',osobowe:false,powod:'Kalendarz zawodów i historia akcji, bez danych osób'},
-    intervals_odwolania:{kolumny:'nr,zeton,od,nastepna',osobowe:false,powod:'Zaszyfrowany token do odwołania w intervals.icu, bez wskazania osoby. Znika po odwołaniu, najpóźniej po 30 dniach'}
+    intervals_odwolania:{kolumny:'nr,zeton,od,nastepna,plan',osobowe:false,powod:'Zaszyfrowany token do odwołania w intervals.icu i numery treningów, które mają zniknąć z tamtego kalendarza. Bez treści i bez wskazania osoby. Znika po odwołaniu, najpóźniej po 30 dniach'}
   },
   // Klucze tych dwóch plików to numery profili z one_profile, a nie numery kont.
   proba:{
@@ -139,6 +187,11 @@ export const MAPA={
     one_profile:{kolumny:'org,konto,nr',zamien:"UPDATE one_profile SET konto='-usuniete-'||nr WHERE konto=:k",technika:'Numer klucza składowania, zostaje zajęty bez wskazania osoby'},
     one_pakiety:{kolumny:'org,rodzaj,pakiet',osobowe:false,powod:'Pakiet organizacji'},
     one_przejecie:{kolumny:'wersja',osobowe:false,powod:'Znacznik przejęcia celów przez One'},
+    // Licznik akcji (heritage/akcje.mjs). Powstają dopiero przy pierwszym odczycie akcji, więc muszą być tu, zanim ktokolwiek go podłączy:
+    // tabela spoza mapy zatrzymałaby kopię danych i usuwanie kont.
+    heritage_zamkniete:{kolumny:'org,id,metry,progi',osobowe:false,powod:'Wynik zamkniętej akcji: jedna suma i progi, bez osób'},
+    heritage_akcja_odeszli:{kolumny:'org,id,metry',osobowe:false,powod:'Wkład osób, które usunęły konto w trakcie akcji: jedna suma na akcję, bez osób, dat i biegów'},
+    heritage_akcja_pokwitowania:{kolumny:'org,id,znak',osobowe:false,powod:'Skrót znaku usunięcia, żeby ponowione usunięcie nie dodało wkładu drugi raz. Bez metrów i bez numeru konta'},
     hv_migracje:{kolumny:'org,czas',osobowe:false,powod:'Znacznik migracji organizacji'}
   }
 }
@@ -149,6 +202,12 @@ export const MAPA={
 const bezTetnaWPliku=r=>{const [hash,lapy,...reszta]=JSON.parse(r.dane);return {dane:JSON.stringify([hash,bezTetna(lapy),...reszta])}}
 const bezNotatki=r=>({dane:JSON.stringify(bez(JSON.parse(r.dane),'komentarz','trener'))})
 export const DANE_O_ZDROWIU={
+  // Zgody na AI. One nie przechowuje dziś niczego, co wygenerował model, więc cofnięcie nie ma czego usuwać i kończy się od razu.
+  // Moduł, który zacznie zapisywać wyniki modelu, dopisuje tu swoją tabelę: cofnięcie zgody ma je usuwać tak jak dane o zdrowiu.
+  ...Object.fromEntries(ZGODY_AI.map(k=>[k,{}])),
+  // Gotowe na dzień, w którym Genesis dostanie tę kategorię. Dziś w Becie tych danych nie da się zapisać.
+  regeneracja:{klub:[{tabela:'regeneracja',gdzie:'konto=:k'}]},
+  bol:{klub:[{tabela:'zgloszenia_bolu',gdzie:'konto=:k'}]},
   tetno:{klub:[{tabela:'partie_fit',gdzie:"konto=:k AND EXISTS(SELECT 1 FROM json_each(dane,'$[1]') WHERE json_extract(value,'$[4]') IS NOT NULL)",popraw:bezTetnaWPliku}]},
   odczucia:{klub:[
     // Odpowiedź na samo udostępnienie okrążeń, bez oceny, nie dotyczy samopoczucia. Zostaje.
@@ -158,9 +217,12 @@ export const DANE_O_ZDROWIU={
     // Wiersz zostaje bez oceny i notatki, bo niesie też decyzję o pokazaniu okrążeń trenerowi. Bez niego wróciłaby starsza decyzja.
     {tabela:'oceny_biegu',gdzie:"konto=:k AND (feel<>'' OR comment<>'')",popraw:()=>({feel:'',comment:''})},
     {tabela:'oceny_serii',gdzie:'konto=:k'},
+    // Tu odpowiada się wyłącznie na odczucia, więc odpowiedź znika razem z nimi.
+    {tabela:'odpowiedzi_treningu',gdzie:'konto=:k'},
+    {tabela:'odczucia_treningu',gdzie:'konto=:k'},
     // Przejście nie przenosi notatek po treningach. Ma je tylko baza wczytana wcześniejszym wydaniem, zanim One pytał o zgodę.
     {tabela:'dawne',gdzie:"konto=:k AND rodzaj='trening' AND coalesce(json_extract(dane,'$.komentarz'),json_extract(dane,'$.trener')) IS NOT NULL",popraw:bezNotatki}]},
-  zywienie:{klub:[{tabela:'zdarzenia',gdzie:"konto=:k AND rodzaj IN ('posilek','porcja','etykieta')"},{tabela:'prywatna_kuchnia',gdzie:'konto=:k'}]}
+  zywienie:{klub:[{tabela:'zdarzenia',gdzie:"konto=:k AND rodzaj IN ('posilek','porcja','etykieta')"},{tabela:'prywatna_kuchnia',gdzie:'konto=:k'},{tabela:'jadlospis',gdzie:'konto=:k'},{tabela:'zakupy',gdzie:'konto=:k'}]}
 }
 // Kolejność plików: numery profili leżą w heritage, więc ten plik jest ostatni. Przerwane czyszczenie da się wznowić.
 export const PLIKI=['klub','proba','serie','heritage']

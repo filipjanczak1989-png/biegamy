@@ -3,6 +3,8 @@ import {galeria} from './galeria.mjs'
 import {zmniejsz} from './aparat.mjs'
 
 // Elementy i obsługa błędów pochodzą z bieżącego widoku One.
+const kmy=m=>(m/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km'
+const zegar=s=>(s>=3600?Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0'):Math.floor(s/60))+':'+String(s%60).padStart(2,'0')
 export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed,dni,odznaki}){
   async function starsze(f){
     try{return await f()}catch(e){
@@ -166,9 +168,17 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     return
   }
   if(typ==='Starty'){
-    const r=await czytaj('starty')
-    el(root,'h2','Kalendarz zawodów')
-    el(root,'p','Cel i zgłoszenie są osobnymi etapami. Wynik wymaga potwierdzenia.')
+    const r={...await czytaj('starty')}
+    // W Becie własne starty i kalendarz stoją wyżej (widok-startow.mjs), także te z BiegaMy.run. Tu zostaje tylko to, co minęło, żeby jedne zawody
+    // nie miały na ekranie dwóch różnych stanów.
+    const beta=document.documentElement.hasAttribute('data-beta')
+    if(beta){
+      const dzis=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
+      for(const n of ['starty','cele'])r[n]=(r[n]??[]).filter(w=>w.data<dzis)
+      if(!r.dostepne||!r.starty.length&&!r.cele.length)return
+    }
+    el(root,'h2',beta?'Dawne zawody z BiegaMy.run':'Kalendarz zawodów')
+    if(!beta)el(root,'p','Cel i zgłoszenie są osobnymi etapami. Wynik wymaga potwierdzenia.')
     if(!r.dostepne)return el(root,'p','Kalendarz zawodów nie jest jeszcze połączony z One. Plan treningów pozostaje w Moim tygodniu.','uwaga')
     if(!r.starty.length&&!r.cele.length)el(root,'p','Brak zatwierdzonych wydarzeń i celów.')
     if(r.cele.length)el(root,'h3','Cele bez powiązanego startu')
@@ -308,12 +318,12 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
       }
       const etykiety={uczestnicy:'Uczestnicy',druzyny:'Drużyny',sponsorzy:'Sponsorzy',deklaracje:'Deklaracje',potwierdzoneWplaty:'Potwierdzone wpłaty'}
       for(const [k,n] of Object.entries(u.liczby))el(a,'p',etykiety[k]+' · '+(n??'brak danych'))
-      if(u.zrodla)el(a,'p','Przed limitami · GPS '+u.zrodla.gps+' m · sprzęt '+u.zrodla.sprzet+' m · ręcznie '+u.zrodla.recznie+' m · ponad limit '+u.zrodla.ponadLimity+' m')
+      if(u.zrodla)el(a,'p','Przed limitami · GPS '+kmy(u.zrodla.gps)+' · sprzęt '+kmy(u.zrodla.sprzet)+' · ręcznie '+kmy(u.zrodla.recznie)+' · ponad limit '+kmy(u.zrodla.ponadLimity))
     }
     if(m.wklad){
       const moje=el(root,'details')
-      el(moje,'summary','Mój wkład · '+m.wklad.metry+' m')
-      for(const w of m.wklad.pozycje)el(moje,'p',w.dzien+' · '+w.zrodlo+' · '+w.metry+' z '+w.brutto+' m · rewizja '+w.wersja)
+      el(moje,'summary','Mój wkład · '+kmy(m.wklad.metry))
+      for(const w of m.wklad.pozycje)el(moje,'p',w.dzien+' · '+w.zrodlo+' · '+kmy(w.metry)+' z '+kmy(w.brutto)+' · rewizja '+w.wersja)
     }
     const jak=el(root,'details')
     el(jak,'summary','Skąd pochodzą kilometry i poziomy?')
@@ -380,15 +390,15 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     const {sezon,cele,post,celImportu,celOne,katalog,historia:medale}=await czytaj('sport')
     if(typ==='Cele'){
       const stan=await czytaj('stan')
-      if(celImportu)el(root,'p','Wkład do celu One w tygodniu importu · '+celImportu.suma+' m · '+celImportu.procent+'%')
+      if(celImportu)el(root,'p','Wkład do celu One w tygodniu importu · '+kmy(celImportu.suma)+' · '+celImportu.procent+'%')
       for(const [i,o] of cele.entries()){
         el(root,'h2',['Tydzień','Miesiąc','Rok'][i]+' od '+o.start)
-        el(root,'p',o.metry+' m · '+(o.sekundy===null?'brak pełnego czasu':o.sekundy+' s')+' · dni '+o.dni+' · starty '+o.starty)
+        el(root,'p',kmy(o.metry)+' · '+(o.sekundy===null?'brak pełnego czasu':zegar(o.sekundy))+' · dni z biegiem '+o.dni+' · starty '+o.starty)
         if(o.osiagniete.length)el(root,'p','Osiągnięte cele · '+o.osiagniete.join(', '))
       }
       if(!stan.osoby.some(o=>o.id===stan.kto))return el(root,'p','Aby ustawić cele, uzupełnij profil.')
       el(root,'h2','Moje cele tygodniowe')
-      if(celOne)el(root,'p','Cel dystansu w One · '+celOne+' m')
+      if(celOne)el(root,'p','Cel dystansu w One · '+kmy(celOne))
       const pola=['sekundy','dni'].map(k=>{
         const a=pole(root,k,stan.cele?.[k]??'')
         a.type='number'
@@ -429,7 +439,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
         }
       }
       const rok=cele.find(w=>w.okres==='rok')
-      if(rok)el(root,'p','W tym roku · '+rok.metry+' m · '+rok.dni+' dni biegu')
+      if(rok)el(root,'p','W tym roku · '+kmy(rok.metry)+' · dni z biegiem '+rok.dni)
       for(const k of ['tydzien','miesiac']){
         el(root,'h2',k==='tydzien'?'Ten tydzień':'Ten miesiąc')
         for(const w of post[k]){
@@ -481,9 +491,9 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
           pasek.value=w.metry
           pasek.setAttribute('aria-label','Postęp · '+nazwa)
           const brak=Math.max(0,pasek.max-w.metry)
-          el(root,'small',brak?'Do progu zabrakło '+brak.toLocaleString('pl-PL')+' m':'Próg osiągnięty w dzienniku')
+          el(root,'small',brak?'Do progu zabrakło '+kmy(brak):'Próg osiągnięty w dzienniku')
         }
-        el(root,'p','Moje treningi · '+w.metry+' m · próg '+w.km+' km · zestawienie historyczne')
+        el(root,'p','Moje treningi · '+kmy(w.metry)+' · próg '+w.km+' km · zestawienie historyczne')
       }
     }
     return
@@ -682,8 +692,8 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
       if(po)przycisk(wybor,'Najnowsze treningi',()=>treningi())
       for(const b of sport.biegi){
         const a=el(wybor,'details')
-        el(a,'summary','Udostępnij · '+format.format(b.utc)+' · '+b.metry+' m · '+b.zrodlo)
-        const pola=lista(a,'Treść wpisu',[['dystans',b.metry+' m'],...(b.sekundy==null?[]:[['dystans-czas',b.metry+' m · '+b.sekundy+' s']])])
+        el(a,'summary','Udostępnij · '+format.format(b.utc)+' · '+kmy(b.metry)+' · '+b.zrodlo)
+        const pola=lista(a,'Treść wpisu',[['dystans',kmy(b.metry)],...(b.sekundy==null?[]:[['dystans-czas',kmy(b.metry)+' · '+zegar(b.sekundy)]])])
         const zgoda=pole(a,'Zgadzam się na publikację tego podsumowania znajomym')
         zgoda.type='checkbox'
         const btn=akcja(a,'Opublikuj znajomym','udostepnij',b.id,()=>({pola:pola.value,zgoda:zgoda.checked,widok:'znajomi',wersja:sport.wersja}))

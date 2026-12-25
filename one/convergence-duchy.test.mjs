@@ -367,7 +367,8 @@ test('potwierdzenie z drugiej lokalizacji traci ważność, a pracujący serwer 
     daleki(obca,bk)
     assert.equal((await potwierdz()).wynik,'starszy')
     u.odswiez()
-    assert.match(await u.koniec,/Dane są cofnięte/)
+    // Bez własnej granicy czasu serwer, który się nie zamyka, dawał tylko limit testu zamiast odpowiedzi.
+    assert.match(await Promise.race([u.koniec,new Promise(ok=>setTimeout(ok,5000,'serwer działa dalej').unref())]),/Dane są cofnięte/)
     return [await zdrowie(),await fetch('http://127.0.0.1:'+u.port+'/').then(()=>true,()=>null)]
   }}))
   assert.deepEqual([w.ok,w.powod,w.wynik,dziennik.includes('dane-cofniete')],[true,undefined,[null,null],true])

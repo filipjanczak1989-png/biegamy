@@ -1,0 +1,198 @@
+import {formularzOceny,odczucia} from './odczucia.mjs'
+import {rozwinPomiar} from './widok-pomiaru.mjs'
+import {AKTYWNOSCI,BIEGI,GRUPY} from './rodzaje.mjs'
+
+const ZRODLA={fit:'plik FIT',gpx:'GPX · szacunek',telefon:'telefon',reczny:'wpis ręczny',biegamy:'BiegaMy.run',aktywnosc:'wpis ręczny'}
+const klucz=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
+const km=m=>(m/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km'
+const kiedy=ms=>new Date(ms).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Warsaw'})
+const dzienMiesiaca=d=>d.slice(8)+'.'+d.slice(5,7)
+const dwa=n=>String(n).padStart(2,'0')
+const czas=s=>s>=3600?Math.floor(s/3600)+':'+dwa(Math.floor(s%3600/60))+':'+dwa(s%60):Math.floor(s/60)+':'+dwa(s%60)
+const oddech=(w,brak)=>w.feel?odczucia[w.feel]:brak
+
+// Dziennik zawodnika: każdy trening z odczuciami i rozmową. Trener (cel) widzi to samo bez tego, czego zawodnik mu nie pokazał.
+export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
+  const zakres=cel?{cel}:{},narzedzia={el,lista,przycisk,api}
+  const wstep=el(root,'p',cel?'Treningi z okresu bieżącej zgody. Odczucia widzisz tylko pod tymi, które zawodnik Ci pokazał.':
+    'Bieganie, rower, siła i pozostałe treningi. Pod każdym możesz zapisać, jak poszło, i pokazać to trenerowi.')
+  const skroty=el(root,'div'),spis=el(root,'div','','treningi'),stopka=el(root,'div','','wiersz')
+  let zdrowie,wglad,czekaja,bezOdczuc=false
+  function pokazCzekajace(lista){
+    if(!cel||!lista)return
+    czekaja.replaceChildren()
+    if(lista.length)el(czekaja,'p','Czekają na Twoją odpowiedź · '+lista.length+' · '+lista.slice(0,5).map(w=>dzienMiesiaca(w.dzien)).join(', ')+(lista.length>5?' i wcześniejsze':''),'uwaga')
+  }
+  // Dziennik zmienił się w innej karcie albo wpis już wycofano: pokazujemy stan z serwera i mówimy o tym.
+  const zmien=async(typ,q,co)=>{
+    try{await api(typ,q)}catch(e){
+      if(!['404','409'].includes(e.message))throw e
+      await strona(0)
+      return 'Dziennik w międzyczasie się zmienił. Sprawdź go i spróbuj ponownie.'
+    }
+    await strona(0)
+    return co
+  }
+  function formularzAktywnosci(rodzic,tytul,w){
+    const d=el(rodzic,'details','','reczny')
+    el(d,'summary',tytul)
+    const r=el(d,'div','','wiersz'),rodzaj=lista(r,'Rodzaj treningu',Object.keys(AKTYWNOSCI).map(x=>[x,x]),w?.rodzaj??'Trening siłowy')
+    const pole=(opis,typ,atrybuty)=>Object.assign(el(el(r,'label',opis),'input'),{type:typ,...atrybuty})
+    const dzis=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
+    const dzien=pole('Dzień','date',{required:true,min:'2000-01-01',max:dzis,value:w?.dzien??dzis})
+    const minuty=pole('Czas trwania (minuty)','number',{required:true,min:1,max:2880,step:1,value:w?Math.max(1,Math.round(w.czas/60)):''})
+    const dystans=pole('Dystans (km, opcjonalnie)','number',{min:.01,max:1000,step:.01,value:w?.metry?w.metry/1000:''})
+    const zDystansem=()=>{dystans.parentElement.hidden=!AKTYWNOSCI[rodzaj.value].metry}
+    rodzaj.onchange=zDystansem
+    zDystansem()
+    // Numer powstaje raz na formularz, więc drugie kliknięcie po utracie sieci nie zapisze treningu drugi raz.
+    const id=w?.id??klucz()
+    przycisk(d,w?'Zapisz poprawkę':'Zapisz trening',()=>{
+      const m=dystans.parentElement.hidden||dystans.value===''?null:Math.round(dystans.valueAsNumber*1000)
+      if(![dzien,minuty,...(m===null?[]:[dystans])].every(x=>x.reportValidity()))return 'Uzupełnij dane treningu.'
+      return zmien('zapiszAktywnosc',{id,wersja:w?.rewizja??0,rodzaj:rodzaj.value,dzien:dzien.value,minuty:minuty.valueAsNumber,metry:m},w?'Poprawka zapisana.':'Trening zapisany.')
+    },'glowny')
+  }
+  function rodzajBiegu(blok,w){
+    const d=el(blok,'details')
+    el(d,'summary',w.rodzaj?'Zmień rodzaj biegu':'Oznacz rodzaj biegu')
+    const wybor=lista(d,'Rodzaj biegu',BIEGI.map(x=>[x,x]),BIEGI.includes(w.rodzaj)?w.rodzaj:BIEGI[0])
+    przycisk(d,'Zapisz rodzaj',async()=>{
+      if(wybor.value===w.rodzaj&&w.skad==='zawodnik')return 'Rodzaj bez zmian.'
+      return zmien('rodzajBiegu',{dostawca:w.dostawca,id:w.id,rodzaj:wybor.value,wersja:w.rewizja},'Rodzaj biegu zapisany.')
+    })
+  }
+  function podsumowanie(t){
+    const s=el(skroty,'section','','uwaga')
+    el(s,'b','Ten tydzień · od '+dzienMiesiaca(t.od))
+    for(const [g,nazwa] of Object.entries(GRUPY)){
+      const x=t.grupy[g]
+      if(x.ile)el(s,'p',nazwa+' · '+x.ile+' · '+(x.metry?km(x.metry)+' · ':'')+czas(x.czas))
+    }
+    if(!Object.values(t.grupy).some(x=>x.ile))el(s,'p','Brak treningów w dzienniku.')
+    if(t.bezRodzaju)el(s,'p','Biegi bez oznaczonego rodzaju · '+t.bezRodzaju)
+    el(s,'p','Do kilometrów biegowych liczą się tylko biegi. Formę i obciążenie znajdziesz w „Forma i analiza”.','sub')
+  }
+  function zZegarka(lista){
+    const d=el(skroty,'details','','zapis')
+    el(d,'summary','Poza dziennikiem · '+lista.length)
+    el(d,'p','Treningi inne niż bieg z zegarka albo z BiegaMy.run. Do dziennika trafią dopiero, gdy je dodasz. Trener ich do tego czasu nie widzi.')
+    for(const w of lista.slice(0,20)){
+      const r=el(d,'div','','linia')
+      el(r,'b',w.dzien+' · '+w.rodzaj)
+      el(r,'span',[w.metry&&AKTYWNOSCI[w.rodzaj].metry?km(w.metry):'',czas(w.czas),w.dawna?'z BiegaMy.run':'z zegarka',w.podobna?'masz już podobny wpis tego dnia':''].filter(Boolean).join(' · '))
+      const id=klucz()
+      przycisk(r,'Dodaj do dziennika',()=>zmien('przyjmijZZegarka',{id,zegarek:w.id},'Trening dodany do dziennika.'))
+    }
+    if(lista.length>20)el(d,'p','Starszych · '+(lista.length-20)+'. Pokażą się, gdy dodasz te powyżej.')
+  }
+  function tekst(pole,t){el(pole,'p',t).style.overflowWrap='anywhere'}
+  function rozmowaTrenera(blok,w,odswiez){
+    if(!w.ocena)return bezOdczuc?null:el(blok,'p','Zawodnik nie pokazał Ci odczuć po tym treningu.','sub')
+    el(blok,'b','Samopoczucie · '+oddech(w.ocena,'bez oceny'))
+    if(w.ocena.comment)tekst(blok,w.ocena.comment)
+    for(const o of w.odpowiedzi)tekst(blok,(o.aktualna?'Twoja odpowiedź · ':'Twoja odpowiedź do wcześniejszego wpisu · ')+kiedy(o.czas)+' · '+o.tekst)
+    if(!w.znacznik)return
+    const pole=el(el(blok,'label','Odpowiedz zawodnikowi'),'textarea')
+    pole.maxLength=500
+    pole.rows=2
+    el(blok,'p','Jedna odpowiedź do tego wpisu. Zawodnik zobaczy ją pod treningiem i dostanie znak w Moim dniu.','sub')
+    przycisk(blok,'Wyślij odpowiedź',async()=>{
+      const t=pole.value.trim()
+      if(!t)return 'Wpisz odpowiedź dla zawodnika.'
+      try{await api('odpowiedzTreningu',{cel,dostawca:w.dostawca,id:w.id,znacznik:w.znacznik,tekst:t})}
+      catch(e){
+        if(e.message!=='409')throw e
+        await odswiez()
+        return 'Zawodnik zmienił wpis. Przeczytaj go i odpowiedz jeszcze raz.'
+      }
+      await odswiez()
+      return 'Odpowiedź zapisana.'
+    },'glowny')
+  }
+  function rozmowaZawodnika(blok,w,odswiez){
+    if(w.ocena){
+      el(blok,'b','Samopoczucie · '+oddech(w.ocena,'bez oceny'))
+      if(w.ocena.comment)tekst(blok,w.ocena.comment)
+      el(blok,'p',!w.ocena.dlaTrenera?'Ten wpis widzisz tylko Ty.':wglad?.odczucia===false?'Trener nie ma dziś zgody na odczucia. Gdy mu ją dasz, zapisz ten wpis jeszcze raz, żeby go zobaczył.':'Trener widzi ten wpis.','sub')
+    }
+    for(const o of w.odpowiedzi){
+      const r=el(blok,'div','','uwaga')
+      el(r,'b',(o.nowa?'Nowa odpowiedź trenera · ':'Odpowiedź trenera · ')+kiedy(o.czas)+(o.aktualna?'':' · do wcześniejszego wpisu'))
+      tekst(r,o.tekst)
+      if(o.nowa)przycisk(r,'Przeczytane',async()=>{
+        await api('odczytTreningu',{dostawca:w.dostawca,id:w.id,nr:o.nr})
+        await odswiez()
+      })
+    }
+    formularzOceny(blok,{ocena:w.ocena,mozna:w.mozna,zgoda:zdrowie?.odczucia,wglad,trening:true},{...narzedzia,
+      api:(_,q)=>api('ocenaTreningu',{dostawca:w.dostawca,id:w.id,feel:q.feel,comment:q.comment,wersja:q.wersja,dlaTrenera:q.dlaTrenera})},odswiez)
+    if(w.historia.length){
+      const h=el(blok,'details')
+      el(h,'summary','Wcześniejsze wersje wpisu · '+w.historia.length)
+      for(const x of w.historia)tekst(h,kiedy(x.czas)+' · '+oddech(x,'bez oceny')+(x.comment?' · '+x.comment:''))
+    }
+  }
+  function karta(blok,w){
+    blok.replaceChildren()
+    blok.dataset.trening=w.dostawca+'/'+w.id
+    const dzien=new Date(w.dzien+'T12:00:00Z').toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})
+    el(blok,'h2',dzien+(w.nazwa?' · '+w.nazwa:''))
+    blok.dataset.grupa=w.grupa
+    el(blok,'p',[w.grupa==='bieg'?'Bieg · '+(w.rodzaj?w.rodzaj+(w.skad==='plan'?' (z planu)':''):'rodzaj nieoznaczony'):w.rodzaj,w.metry?km(w.metry):'',czas(w.czas),w.zegarek?'zegarek':w.dawny?'BiegaMy.run':ZRODLA[w.dostawca]??'zegarek'].filter(Boolean).join(' · '))
+    if(!cel&&w.grupa==='bieg'&&w.dostawca!=='fit')rodzajBiegu(blok,w)
+    if(w.odcinki){
+      el(blok,'p','Ten bieg jest przypisany do planu z odcinkami. Odczucia i odpowiedź są przy odcinkach.','sub')
+      rozwinPomiar(blok,w.odcinki,cel,false,narzedzia)
+      return
+    }
+    ;(cel?rozmowaTrenera:rozmowaZawodnika)(blok,w,()=>jeden(blok,w))
+    if(cel||w.grupa==='bieg')return
+    formularzAktywnosci(blok,'Popraw trening',w)
+    przycisk(blok,'Wycofaj z dziennika',()=>zmien('wycofajAktywnosc',{id:w.id,wersja:w.rewizja,aktywna:false},'Trening wycofany. Możesz go przywrócić na dole dziennika.'))
+  }
+  async function jeden(blok,w){
+    const r=await api('treningi',{...zakres,dostawca:w.dostawca,id:w.id})
+    zdrowie=r.zdrowie
+    wglad=r.wgladTrenera
+    if(blok.isConnected)karta(blok,r.wpisy[0])
+    // Odpowiedź skraca listę czekających od razu, bez odświeżania ekranu.
+    if(cel)pokazCzekajace((await api('treningi',{cel})).czekaja)
+  }
+  async function strona(od){
+    const r=await api('treningi',{...zakres,...(od?{od}:{})})
+    if(!spis.isConnected)return
+    zdrowie=r.zdrowie
+    wglad=r.wgladTrenera
+    bezOdczuc=!!cel&&r.odczucia===false
+    if(bezOdczuc)wstep.textContent='Treningi z okresu bieżącej zgody. Zawodnik nie dał Ci zgody na odczucia, więc nie widzisz ocen ani notatek. Może ją włączyć w Moim koncie, w zakładce Zgody.'
+    skroty.replaceChildren()
+    spis.replaceChildren()
+    stopka.replaceChildren()
+    if(cel)czekaja=el(skroty,'div')
+    pokazCzekajace(r.czekaja)
+    if(r.nowe)el(skroty,'p','Nowe odpowiedzi trenera · '+r.nowe+(r.noweDni?.length?' · '+r.noweDni.map(dzienMiesiaca).join(', '):''),'uwaga')
+    if(r.tydzien)podsumowanie(r.tydzien)
+    if(!cel&&!od){
+      formularzAktywnosci(skroty,'Dodaj trening inny niż bieg')
+      if(r.propozycje.length)zZegarka(r.propozycje)
+    }
+    if(!r.ile)el(spis,'p',cel?'Brak treningów z okresu bieżącej zgody.':'Nie masz jeszcze zapisanych treningów.')
+    for(const w of r.wpisy)karta(el(spis,'section','','zapis'),w)
+    for(const w of r.wycofane??[]){
+      const b=el(spis,'details','','zapis')
+      el(b,'summary','Notatka przy wycofanym wpisie · '+w.dzien)
+      tekst(b,oddech(w,'bez oceny')+(w.comment?' · '+w.comment:''))
+      for(const o of w.odpowiedzi)tekst(b,'Odpowiedź trenera · '+kiedy(o.czas)+' · '+o.tekst)
+      el(b,'p','Ten trening jest wycofany z dziennika. Trener nie widzi ani jego, ani notatki.','sub')
+    }
+    for(const w of r.wycofaneAktywnosci??[]){
+      const b=el(spis,'div','','linia')
+      el(b,'span',w.dzien+' · '+w.rodzaj+' · wycofany')
+      przycisk(b,'Przywróć · '+w.rodzaj+' · '+w.dzien,()=>zmien('wycofajAktywnosc',{id:w.id,wersja:w.rewizja,aktywna:true},'Trening wrócił do dziennika.'))
+    }
+    if(od)przycisk(stopka,'Nowsze treningi',()=>strona(Math.max(0,od-10)))
+    if(r.dalej)przycisk(stopka,'Wcześniejsze treningi · '+(r.ile-r.dalej),()=>strona(r.dalej))
+  }
+  await strona(0)
+}

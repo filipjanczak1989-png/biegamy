@@ -2,11 +2,27 @@ import generator from '../js/generator-planu.js'
 import {odcinek} from './odcinek.mjs'
 import {bramka} from './bramka-fit.mjs'
 import {terminy} from './terminy.mjs'
+import {dziennikAktywnosci} from './dziennik-aktywnosci.mjs'
+import {planZawodnika} from './plan-zawodnika.mjs'
+import {rozmowaTreningu} from './rozmowa-treningu.mjs'
+import {samodzielny} from './samodzielny.mjs'
+import {zawody} from './zawody.mjs'
+import {jadlospis} from './jadlospis.mjs'
+import {warsztat} from './warsztat.mjs'
+import {zespol} from './zespol-trenera.mjs'
+import {dziennikBolu} from './bol.mjs'
+import {porownywarka} from './porownywarka.mjs'
+import {profilSportowy} from './profil-sportowy.mjs'
+import {analiza} from './analiza.mjs'
+import {rozmowy} from './rozmowy.mjs'
+import {ustawieniaPowiadomien} from './ustawienia-powiadomien.mjs'
+import {push} from './push.mjs'
+import {dziennikJedzenia} from './dziennik-jedzenia.mjs'
 import {kuchnia,dniPosilkow,bilansPosilkow,dataPosilkow,posilki,sprawdzPosilek,przelicz} from './posilki.mjs'
 import {dziennikMedali} from './los-medalu.mjs'
 import {rozlicz} from './akcje.mjs'
 import {historiaSerii} from './historia-serii.mjs'
-import {dawne} from './convergence/dawne.mjs'
+import {celeBezDystansu,dawne} from './convergence/dawne.mjs'
 import {DatabaseSync} from 'node:sqlite'
 import '../js/jedzenie-paliwo.mjs'
 import '../js/odznaki-akcji.mjs'
@@ -19,7 +35,7 @@ const wymagaj=(ok,kod=400)=>{
 const zdania=['Czy możemy omówić ten tydzień?','Potrzebuję wyjaśnienia planu.','Zajrzyjmy razem do planu.','Dzięki za wiadomość.']
 // zegarek: adapter zewnętrznego źródła treningów. Dostaje bazę i bramkę importów, a osłonę sesji dopiero od serwera.
 // dopuszczona: decyzja gospodarza, czy organizacja może zatwierdzać FIT.
-export function klub(plik=':memory:',{zegarek=null,dopuszczona}={}){
+export function klub(plik=':memory:',{zegarek=null,dopuszczona,telefon=null}={}){
   const db=new DatabaseSync(plik,{timeout:5000})
   try{
     const id=db.prepare('PRAGMA application_id').get().application_id
@@ -68,18 +84,20 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona}={}){
       const pola=db.prepare('PRAGMA table_info(zdarzenia)').all().map(w=>w.name)
       if(!pola.includes('tresc'))db.exec('ALTER TABLE zdarzenia ADD COLUMN tresc TEXT')
       if(!pola.includes('watek'))db.exec('ALTER TABLE zdarzenia ADD COLUMN watek TEXT')
+      // Chwila pierwszego zapisu posiłku, z zegara serwera. Wpisy sprzed tej kolumny jej nie mają i żadna późniejsza zmiana jej nie dopisuje.
+      if(!pola.includes('zapisano'))db.exec('ALTER TABLE zdarzenia ADD COLUMN zapisano INTEGER')
       db.exec('COMMIT')
     }catch(e){db.exec('ROLLBACK');throw e}
     const wiadomosc=db.prepare(`INSERT INTO zdarzenia(org,konto,rodzaj,data,autor,klucz,wartosc,tresc,watek)
       VALUES(?,?,'wiadomosc',?,?,?,-1,?,?) ON CONFLICT(org,konto,autor,klucz) DO NOTHING`)
-    const wpis=db.prepare('INSERT INTO zdarzenia(org,konto,rodzaj,data,autor,klucz,wartosc) VALUES(?,?,?,?,?,?,?) ON CONFLICT(org,konto,autor,klucz) DO NOTHING')
+    const wpis=db.prepare('INSERT INTO zdarzenia(org,konto,rodzaj,data,autor,klucz,wartosc,zapisano) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(org,konto,autor,klucz) DO NOTHING')
     const poprzedni=db.prepare('SELECT rodzaj,data,wartosc,tresc,watek FROM zdarzenia WHERE org=? AND konto=? AND autor=? AND klucz=?')
-    const ostatnie=db.prepare(`SELECT nr,autor,data,wartosc,tresc,
+    const ostatnie=db.prepare(`SELECT nr,autor,klucz,data,wartosc,tresc,
       EXISTS (SELECT 1 FROM zdarzenia r WHERE r.org=z.org AND r.konto=z.konto
         AND r.autor=CASE WHEN z.autor=? THEN ? ELSE ? END AND r.klucz='czytam-'||z.nr AND r.rodzaj='przeczytano') AS odczyt
       FROM zdarzenia z WHERE org=? AND konto=? AND rodzaj='wiadomosc' AND autor IN (?,?)
       AND (watek IS NULL OR watek=?) AND nr<? ORDER BY nr DESC LIMIT 31`)
-    const jedzenie=db.prepare("SELECT nr,wartosc,klucz,rodzaj FROM zdarzenia WHERE org=? AND konto=? AND rodzaj IN ('posilek','porcja') AND data=? ORDER BY nr")
+    const jedzenie=db.prepare("SELECT nr,wartosc,klucz,rodzaj,zapisano FROM zdarzenia WHERE org=? AND konto=? AND rodzaj IN ('posilek','porcja') AND data=? ORDER BY nr")
     const publikacje=db.prepare("SELECT nr,konto,wartosc,klucz FROM zdarzenia AS z WHERE org=? AND rodzaj='publikacja' AND data=? AND NOT EXISTS (SELECT 1 FROM zdarzenia w WHERE w.org=z.org AND w.konto=z.konto AND w.autor=z.autor AND w.klucz='cofnij-'||z.klucz) ORDER BY nr DESC")
     // Konto i wersja wynikają z aktywnej sesji. Klient nie podaje listy odznak.
     const historia=db.prepare("SELECT klucz,data FROM zdarzenia WHERE org=? AND konto=? AND rodzaj='medalProby' ORDER BY nr")
@@ -105,7 +123,7 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona}={}){
         const teraz=p.kontekst(s)
         wymagaj(teraz.rewizja===k.rewizja&&teraz.org===k.org&&teraz.konto===k.konto&&teraz.rola===k.rola,409)
         wymagaj(p.wykonaj(s,'porownaj').wersja===komenda.wersja,409)
-        const wynik=wpis.run(...zakres,'korektaImportu',data,'zawodnik',JSON.stringify(komenda),komenda.wersja)
+        const wynik=wpis.run(...zakres,'korektaImportu',data,'zawodnik',JSON.stringify(komenda),komenda.wersja,null)
         wymagaj(wynik.changes===1,409)
       })
       return {wersja:stan.wersja,nowe}
@@ -135,9 +153,45 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona}={}){
       return {nowe,historia:odczyt(),zmiany:medal.zmiany(zakres)}
     }
     db.exec('CREATE TABLE IF NOT EXISTS prywatna_kuchnia(org TEXT,konto TEXT,dane TEXT NOT NULL,PRIMARY KEY(org,konto)) STRICT')
+    const etykietyDnia=db.prepare("SELECT autor,klucz FROM zdarzenia WHERE org=? AND konto=? AND rodzaj='etykieta' AND data=?")
+    // odKiedy: początek bieżącego okresu zakresu „żywienie”. Podaje go tylko odczyt trenera, a wpis bez chwili zapisu zostaje wtedy zakryty.
+    function dzienJedzenia(org,konto,data,odKiedy=0){
+      const dane=new Map(etykietyDnia.all(org,konto,data).map(w=>[w.autor,JSON.parse(w.klucz)]))
+      return {data,...przelicz(jedzenie.all(org,konto,data).filter(w=>!odKiedy||w.zapisano>odKiedy).map(w=>{
+        const wynik={nr:w.nr,pora:posilki[Math.floor(w.wartosc/10001)],kcal:w.wartosc%10001}
+        if(w.rodzaj==='porcja'){
+          wynik.etykieta=dane.get('etykieta/'+w.klucz)
+          wymagaj(wynik.etykieta,503)
+        }
+        return wynik
+      }))}
+    }
     const podcast=odcinek(db)
     const kalendarz=terminy(db,(...args)=>importy.wycofaj(...args),(...args)=>importy.wlasny(...args))
+    const aktywnosci=dziennikAktywnosci(db)
+    const dziennikRozmow=rozmowaTreningu(db,kalendarz,aktywnosci,()=>planOsoby)
+    const planOsoby=planZawodnika(db,{terminy:kalendarz,rozmowy:()=>dziennikRozmow})
+    const analizy=analiza(db,{plan:planOsoby,rozmowy:dziennikRozmow,starty:(...a)=>samemu.starty.widoczne(...a)})
+    const bole=dziennikBolu(db)
+    const szkice=warsztat(db,{terminy:kalendarz,plan:planOsoby}),grupaTrenera=zespol(db,{terminy:kalendarz,plan:planOsoby,rozmowy:dziennikRozmow,trener:szkice.trener,kluczOsoby:szkice.kluczOsoby,sygnalyFormy:analizy.sygnalyOsoby,starty:(...a)=>samemu.starty.widoczne(...a),bol:bole.stanOsoby})
+    const samemu=samodzielny(db,{terminy:kalendarz,plan:planOsoby,szkice,prognozy:analizy.prognozyOsoby,zmianaZawodow:w=>oZawodach.zmiana(w),dawneCele:celeBezDystansu(db)})
+    const oZawodach=zawody(db,{terminy:kalendarz,plan:planOsoby,starty:samemu.starty,rekordy:analizy.rekordy})
     const importy=bramka(db,kalendarz,{dopuszczona})
+    const ustawienia=ustawieniaPowiadomien(db),naTelefon=push(db,{port:telefon,wyciszona:ustawienia.wyciszona})
+    // Dawne próby miały stałe pary. Ich wpisy pozostają w pierwotnej rozmowie.
+    const parySkrzynki=(org,konto,rozmowca)=>{
+      const pierwotna=(org==='bm'&&['demo','b2'].includes(konto)&&rozmowca==='demo')||(org==='klub'&&konto==='s1'&&rozmowca==='solo'),sufiks=pierwotna?'':':'+rozmowca
+      return rola=>rola+sufiks
+    }
+    const stronaSkrzynki=(org,konto,autor,druga,watek,przed=Number.MAX_SAFE_INTEGER)=>ostatnie.all(autor,druga,autor,org,konto,autor,druga,watek,przed)
+    const rozmowyOsob=rozmowy(db,{wyslij:(p,s,q)=>wykonaj(p,s,'wiadomosc',q),poWiadomosci:naTelefon.zdarzenie,wyciszona:ustawienia.wyciszona,
+      // Skrót rozmowy trener–zawodnik na listę rozmów, z tej samej skrzynki i z tym samym stanem odczytu.
+      skrzynka(p,s,konto){
+        const k=p.kontekst(s),strona=parySkrzynki(k.org,konto,p.rozmowa(s,konto)),autor=strona(k.rola),druga=strona(k.rola==='trener'?'zawodnik':'trener')
+        const l=stronaSkrzynki(k.org,konto,autor,druga,p.odbiorcaOceny(s,konto)),w=l[0]
+        return {nowe:l.slice(0,30).filter(x=>x.autor===druga&&!x.odczyt).length,ostatnia:w?{nr:w.nr,dzien:w.data,wlasna:w.autor===autor,tekst:(w.tresc??zdania[w.wartosc]).slice(0,80)}:null}
+      }})
+    const porownania=porownywarka(db,{plan:planOsoby,znajomi:rozmowyOsob.znajomi,rekordy:analizy.rekordy}),oSobie=profilSportowy(db,{plan:planOsoby,rekordy:analizy.rekordy,starty:samemu.starty.widoczne})
     function wykonaj(p,s,typ,q){
       if(typ==='odcinek')return podcast(p,s,q)
       const k=p.kontekst(s)
@@ -202,21 +256,19 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona}={}){
         wymagaj(rozmowca!==null,403)
         watek=p.odbiorcaOceny(s,konto)
         wymagaj(typeof watek==='string',403)
-        // Dawne próby miały stałe pary. Ich wpisy pozostają w pierwotnej rozmowie.
-        const pierwotna=(org==='bm'&&['demo','b2'].includes(konto)&&rozmowca==='demo')||
-          (org==='klub'&&konto==='s1'&&rozmowca==='solo')
-        const sufiks=pierwotna?'':':'+rozmowca
-        druga=(trener?'zawodnik':'trener')+sufiks
-        autor+=sufiks
+        const strona=parySkrzynki(org,konto,rozmowca)
+        druga=strona(trener?'zawodnik':'trener')
+        autor=strona(autor)
       }
       const okno=()=>{
         if(!Object.hasOwn(q,'przed'))return Number.MAX_SAFE_INTEGER
         wymagaj(Number.isSafeInteger(q.przed)&&q.przed>0)
         return q.przed
       }
-      const wiadomosci=()=>ostatnie.all(autor,druga,autor,org,konto,autor,druga,watek,okno()).map(w=>({
+      const wiadomosci=()=>stronaSkrzynki(org,konto,autor,druga,watek,okno()).map(w=>({
         nr:w.nr,dzien:w.data,wlasna:w.autor===autor,tekst:w.tresc??zdania[w.wartosc],
-        przeczytana:!!w.odczyt,nowa:w.autor===druga&&!w.odczyt
+        przeczytana:!!w.odczyt,nowa:w.autor===druga&&!w.odczyt,
+        ...rozmowyOsob.zdjecieDla(org,w.autor===autor?k.konto:trener?konto:rozmowca,w.klucz)
       }))
       if(typ==='powiadomienia'){
         pola([])
@@ -224,6 +276,8 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona}={}){
         if(!trener){
           const liczba=kalendarz.sygnaly(p,s)
           if(liczba)info.odpowiedzi=liczba
+          const podTreningami=dziennikRozmow.noweOdpowiedzi(p,s)
+          if(podTreningami)info.podTreningami=podTreningami
           const zmiany=kalendarz.powiadomienie(p,s)
           if(zmiany?.nieprzeczytane)info.biegi=zmiany
         }
@@ -250,7 +304,7 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona}={}){
           if(!changes){
             const w=poprzedni.get(org,konto,autor,q.klucz)
             wymagaj(w?.rodzaj==='wiadomosc'&&w.tresc===tekst&&w.watek===watek,409)
-          }
+          }else naTelefon.zdarzenie(org,trener?konto:rozmowca,'trener')
           return {zapisano:true,powtorzenie:!changes}
         }
         pola(['klucz','wybor'])
@@ -316,7 +370,7 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona}={}){
         if(akcja){
           wymagaj(lista.some(w=>w.nr===q.nr&&w.konto!==konto),403)
           wymagaj(typ==='reakcja'||czy(q.nr,'reakcja'),409)
-          const r=wpis.run(org,konto,typ,stan.tydzien,autor,typ+'-'+q.nr,q.nr)
+          const r=wpis.run(org,konto,typ,stan.tydzien,autor,typ+'-'+q.nr,q.nr,null)
           return {powtorzenie:!r.changes}
         }
         const moje=lista.filter(w=>w.konto===konto).map(w=>({moja:true,dzien:w.wartosc}))
@@ -354,7 +408,7 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona}={}){
         const wynik=rozlicz(okno,[{...gra,id:'world',wersja:1,typ:'Spokojny',ext:null,aktywna:true,utc}],utc)
         wymagaj(wynik.metry===0&&!wynik.nowe.length,409)
         const koniec=typ==='zamknijProbe'
-        if(koniec)wpis.run(org,konto,typ,stan.data,autor,id,Number(gra.zrodlo==='gra'))
+        if(koniec)wpis.run(org,konto,typ,stan.data,autor,id,Number(gra.zrodlo==='gra'),null)
         return {stan:koniec?'archiwum':'ocena',zrodlo:gra.zrodlo,zaliczono:false}
       }
       if(typ==='porcja'){
@@ -367,7 +421,7 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona}={}){
           const etykieta=JSON.stringify(sklad)
           if(r.powtorzenie){
             wymagaj(poprzedni.get(org,konto,autorEtykiety,etykieta),409)
-          }else wpis.run(org,konto,'etykieta',stan.data,autorEtykiety,etykieta,1)
+          }else wpis.run(org,konto,'etykieta',stan.data,autorEtykiety,etykieta,1,null)
           db.exec('COMMIT')
           return r
         }catch(e){db.exec('ROLLBACK');throw e}
@@ -386,22 +440,13 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona}={}){
       wymagaj(archiwum||typ==='dzien')
       pola(archiwum?['data']:[])
       const dataPosilku=archiwum?dataPosilkow(q,stan.data):stan.data
-      const etykiety=db.prepare("SELECT autor,klucz FROM zdarzenia WHERE org=? AND konto=? AND rodzaj='etykieta' AND data=?")
-      const dane=new Map(etykiety.all(org,konto,dataPosilku).map(w=>[w.autor,JSON.parse(w.klucz)]))
-      const podsumowanie=przelicz(jedzenie.all(org,konto,dataPosilku).map(w=>{
-        const wynik={nr:w.nr,pora:posilki[Math.floor(w.wartosc/10001)],kcal:w.wartosc%10001}
-        if(w.rodzaj==='porcja'){
-          wynik.etykieta=dane.get('etykieta/'+w.klucz)
-          wymagaj(wynik.etykieta,503)
-        }
-        return wynik
-      }))
-      if(archiwum)return {data:dataPosilku,...podsumowanie}
+      const {data:dzienPosilkow,...podsumowanie}=dzienJedzenia(org,konto,dataPosilku)
+      if(archiwum)return {data:dzienPosilkow,...podsumowanie}
       const paliwo=globalThis.BM_JEDZENIE_PALIWO
       // Wpis z konkretną datą zastępuje ogólną sugestię biegu, ale nie odwołuje mobilności.
       const biegowy=kalendarz.tydzien(p,s,stan.tydzien)
       const biegi=biegowy[stan.dzien]
-      const typy=biegi.length?biegi.map(w=>w.typ):[a.plan[stan.dzien]]
+      const typy=biegi.length?biegi.map(w=>w.typ):[a.plan[stan.dzien]].filter(Boolean)
       const kat=paliwo.kategoria(stan.data,typy.map(type=>({date:stan.data,type,status:'planned'})),[])
       const {id,opis,cel}=globalThis.BM_CEGIELKI.wyzwanieDnia(stan.data)
       return {tydzien:{biegowy,plan:a.plan,indeks:stan.dzien,serie:stan.serie,cel:a.cel,metry:a.metry,zgoda:a.zgoda,wersja:stan.wersja},
@@ -413,7 +458,7 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona}={}){
         zaplanowane:a.plan.filter(t=>t==='Mobilność').length}
       function dodaj(klucz,wartosc,data){
         wymagaj(typeof klucz==='string'&&(typ==='publikacja'||typ==='wycofaj'||typ==='przeczytano'||/^[a-f0-9]{32}$/.test(klucz)))
-        const wynik=wpis.run(org,konto,typ,data,autor,klucz,wartosc)
+        const wynik=wpis.run(org,konto,typ,data,autor,klucz,wartosc,typ==='posilek'||typ==='porcja'?Date.now():null)
         if(!wynik.changes){
           const w=poprzedni.get(org,konto,autor,klucz)
           wymagaj(w.rodzaj===typ&&w.wartosc===wartosc&&w.data===data,409)
@@ -421,6 +466,6 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona}={}){
         return {zapisano:true,powtorzenie:!wynik.changes}
       }
     }
-    return {zegarek:zegarek&&(host=>zegarek({db,importy,...host})),dawne:host=>dawne({db,importy,...host}),importy,wyniki,wykonaj,medale,koryguj,korekty,terminy:kalendarz,sesje:historiaSerii(db,wpis,medal),zamknij:()=>db.close()}
+    return {zegarek:zegarek&&(host=>zegarek({db,importy,terminy:kalendarz,...host})),dawne:host=>dawne({db,importy,aktywnosci,terminy:kalendarz,starty:samemu.starty,...host}),importy,wyniki,wykonaj,medale,koryguj,korekty,terminy:kalendarz,rozmowy:dziennikRozmow,plan:planOsoby,rozmowyOsob,ustawienia,telefon:naTelefon.aktywne,trener:{...szkice.polecenia,...grupaTrenera.polecenia,...bole.polecenia,...porownania.polecenia,...oSobie.polecenia,...analizy.polecenia,...samemu.polecenia,...oZawodach.polecenia,...rozmowyOsob.polecenia,...ustawienia.polecenia,...naTelefon.polecenia,...dziennikJedzenia(db,{dzien:dzienJedzenia}).polecenia,...jadlospis(db).polecenia},aktywnosci,sesje:historiaSerii(db,wpis,medal),zamknij(){grupaTrenera.zamknij();db.close()}}
   }catch(e){db.close();throw e}
 }

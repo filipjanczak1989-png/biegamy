@@ -1,0 +1,71 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# ONE · IZOLACJA I UPRAWNIENIA. Osobny workflow, niezależny od deploy.yml i rollback.yml
+# (te same powody co w testy.yml: narzędzie ratunkowe nie zależy od bramek).
+#
+# Co pilnuje:
+#  1. Każde polecenie serwera One, tożsamości i Heritage ma wpis w
+#     one/convergence/izolacja-rejestr.json. Nowe polecenie bez wpisu = czerwono.
+#  2. Każde polecenie ma sprawdzone role w one/convergence/uprawnienia-rejestr.json.
+#     Trzy role wołają je na prawdziwym serwerze. Polecenie, które wpuszcza kogoś
+#     ponad rejestr, także zapisujące = czerwono.
+#  3. Wpisy „zeZnacznikiem” są prawdziwe: próby odbioru na prawdziwym serwerze
+#     podkładają dane jednej osoby i pytają o nie obcymi sesjami.
+#  4. Liczba odczytów bez podłożonych danych i poleceń bez widocznej roli nie rośnie.
+#
+# Najpierw samokontrola: bramka, która jest zielona, bo niczego nie sprawdza,
+# jest gorsza niż brak bramki. Tylko odczyt, bez sekretów, nic nie wdraża.
+# Działa wyłącznie na syntetycznych danych tworzonych w katalogu tymczasowym.
+#
+# Włączony 25.12.2026 decyzją Dyrektora (Operation One, Release Gate) na gałęzi integracyjnej.
+# Czego nie łapie: podpoleceń „zegarek” i „dawne” (mają własne próby) oraz nowych adresów HTTP poza /v1.
+name: one-izolacja
+
+on:
+  push:
+    paths:
+      - 'one/**'
+      - '.github/workflows/one-izolacja.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: one-izolacja-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  izolacja:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      TZ: Europe/Warsaw
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.12.0'
+
+      # Serwer dekoduje zdjęcia przez python3 i Pillow (one/heritage/jpeg.py). Bez Pillow każde zdjęcie dostaje 415
+      # i próby padają z powodu środowiska, nie kodu: tak skończył się pierwszy przebieg tego workflow.
+      # Pakiet systemowy, nie pip: serwer woła python3 -I, a tryb izolowany nie widzi pakietów z katalogu użytkownika
+      # (drugi przebieg: pip zainstalował, python3 -I nie znalazł).
+      - name: Pillow do dekodowania zdjęć
+        run: sudo apt-get install -y --no-install-recommends python3-pil >/dev/null && python3 -I -c "import PIL; print('Pillow', PIL.__version__)"
+
+      # Każdy krok rusza także po czerwonym poprzednim, żeby było widać wszystkie usterki naraz, a nie pierwszą (jak w bramka.yml).
+      - name: Samokontrola obu bramek
+        run: node --test --test-name-pattern="samokontrola" one/izolacja-polecen.test.mjs one/uprawnienia-polecen.test.mjs
+
+      - name: Rejestr poleceń
+        if: ${{ !cancelled() }}
+        run: node --test one/izolacja-polecen.test.mjs
+
+      - name: Role poleceń na prawdziwym serwerze
+        if: ${{ !cancelled() }}
+        run: node --test one/uprawnienia-polecen.test.mjs
+
+      - name: Próby izolacji na prawdziwym serwerze
+        if: ${{ !cancelled() }}
+        run: node --test --test-concurrency=2 one/privacy-odbior.test.mjs one/privacy-odbior-pelny.test.mjs one/brama-ai.test.mjs one/zgody-osoby.test.mjs

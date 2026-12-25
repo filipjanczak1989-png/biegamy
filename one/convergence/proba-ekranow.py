@@ -11,6 +11,8 @@ import json, os, re, sys
 LABORATORIUM = re.compile(r'testow|próbn|próby\b|syntetyczn|fikcyj|symulac|demonstrac|laborator|na tym komputerze|\blokaln|uruchom serwer|1 stycznia 2026|undefined|\bnull\b|\bNaN\b|\[object', re.I)
 # Głos z tego urządzenia naprawdę jest lokalny.
 GLOS = re.compile(r'Automatyczny · lokalny|Brak lokalnego głosu')
+# Pokazy bez integracji z treningami mają być podpisane. Dozwolone są dokładnie te dwa napisy, całą linią.
+OZNACZENIA = {'Laboratorium', 'Laboratorium · dane przykładowe'}
 # Dwa moduły One same mówią na wstępie, że pokazują wymyślone postacie albo osobne dane. Do nich nie zaglądamy.
 OSOBNE = {'Podcast Studio', 'Czesław Next'}
 POMIN = re.compile(r'^(Zmień konto|Odśwież|Wróć|Pobierz|Wyloguj|Usuń konto)')
@@ -90,7 +92,7 @@ def obejrzyj(p, gdzie):
     ekrany += 1
     tekst = p.locator('body').inner_text()
     for w in tekst.splitlines():
-        if LABORATORIUM.search(w) and not GLOS.search(w):
+        if LABORATORIUM.search(w) and not GLOS.search(w) and w.strip() not in OZNACZENIA:
             wady.append((gdzie, w.strip()[:200]))
     if not p.evaluate('document.documentElement.scrollWidth <= innerWidth'):
         wady.append((gdzie, 'przewijanie w bok'))

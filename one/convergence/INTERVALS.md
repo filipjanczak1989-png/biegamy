@@ -12,7 +12,7 @@ Rozłączenie w intervals.icu odwołuje dostęp całej aplikacji. Gdyby One uży
 |---|---|
 | Adres powrotu | `https://one.biegamy.run/zegarek` (dla środowiska testowego osobne zgłoszenie z `https://test.one.biegamy.run/zegarek`) |
 | Adres powiadomień | `https://one.biegamy.run/v1/zegarek` |
-| Zakres | wyłącznie `ACTIVITY:READ` |
+| Zakres | `ACTIVITY:READ` przy łączeniu zegarka, a `ACTIVITY:READ,CALENDAR:WRITE` dopiero wtedy, gdy osoba włączy plan na zegarek |
 
 Zgłoszenie czeka na zatwierdzenie po stronie intervals.icu, więc warto wysłać je wcześnie. Składa je Filip po swojej zgodzie. Ja tego nie zrobiłem. Potem na serwerze wystarczy `biegamy-one zegarek beta`.
 
@@ -44,6 +44,25 @@ Zapis prowadzi bramka importów One w sesji zawodnika. Trener widzi trening tylk
 - Rozłączenie nie kasuje treningów. Usunięcie konta kasuje wszystko.
 - Kluczy API nie ma. Stare konta z kluczem API w BiegaMy.run kończą działanie 31.12.2026 niezależnie od One.
 
+## Plan na zegarek
+
+Osobna zgoda na ekranie Zegarek, z własną wersją tekstu, i osobne prawo do kalendarza w intervals.icu. Samo połączenie zegarka niczego nie wysyła.
+
+| Sytuacja | Zachowanie |
+|---|---|
+| Co wysyłamy | biegi z planu trenera i z własnego, od dziś na 14 dni: dzień, rodzaj, dystans albo czas, odcinki i opis. Siły, roweru i odpoczynku nie |
+| Trener poprawia plan | minutę po ostatniej zmianie idzie jedna wysyłka. Bez zmian w planie nie ma żadnego zapytania |
+| Zmiana, inny dzień, odwołanie | ten sam wpis w kalendarzu się zmienia albo znika. Drugi nie powstaje. Trening przełożony poza 14 dni znika i wraca w swoim czasie |
+| Odpowiedź zginęła w drodze | numer treningu zapisujemy przed wysłaniem, więc wpis, którego nikt nie potwierdził, też potrafimy poprawić albo usunąć |
+| Koniec współpracy z trenerem | jego przyszłe treningi schodzą z zegarka najpóźniej po godzinie, własne zostają |
+| Wyłączenie, rozłączenie, usunięcie konta | przyszłe treningi znikają z kalendarza, dopiero potem odwołujemy dostęp. Po awarii ponawiamy to jak samo odwołanie. Gdy osoba odebrała nam prawo do kalendarza w intervals.icu, ekran mówi, że wpisy trzeba usunąć tam samodzielnie |
+| Własne wpisy osoby i treningi z innych aplikacji | nietknięte |
+| Trening wysłany dawniej z BiegaMy.run | po przejściu usuwamy go, bo to samo wysyła już One. Rozpoznajemy go po numerze dawnego treningu, a intervals.icu nadpisuje wpisy tylko w obrębie jednej aplikacji |
+
+Zapis kroków (`plan-zegarka.mjs`) używa składni, którą stara aplikacja sprawdziła na zegarku: metry to `mtr`, a `m` to minuty. Słowa trenera stoją nad krokami i nie mogą udawać kroku.
+
+**Czego ta próba nie mówi:** jak trening wygląda na tarczy, ile dni naprzód pobiera go dany zegarek i czy intervals.icu pozwoli usunąć wpis dawnej aplikacji po jego numerze. To jest do sprawdzenia przy B11, na testowym koncie i prawdziwym zegarku: bieg na dystans, bieg na czas, interwały z przerwą w metrach i w sekundach, zmiana dnia, odwołanie.
+
 ## Limity
 
 Limit intervals.icu jest wspólny dla całej aplikacji. One bierze mniej: 60 zapytań na osobę i 4000 na dobę, jedno pobieranie naraz. Odpowiedź 429 zatrzymuje wszystkich na czas podany przez serwer. Pojedyncza odmowa 401 nikogo nie rozłącza, dopiero druga po godzinie. Seria powiadomień to jedno pobranie najwcześniej po dziesięciu minutach.
@@ -74,6 +93,6 @@ Czego ten odbiór nie obejmuje: prawdziwego konta intervals.icu i porównania ob
 ## Uruchomienie próbne
 
 ```bash
-node --test one/convergence-intervals.test.mjs
+node --test one/convergence-intervals.test.mjs one/plan-na-zegarek.test.mjs
 node one/convergence/proby.mjs zegarek            # cała droga w Chromium
 ```

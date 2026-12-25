@@ -32,7 +32,7 @@ export function zmiana(stary,q,mozna,bezOceny=false){
 export function formularzOceny(root,w,{el,lista,przycisk,api},odswiez){
   const poprzedni=w.ocena,bezZgody=w.zgoda===false
   const d=el(root,'details','','odczucia')
-  const opis=poprzedni?.feel?'Samopoczucie · '+odczucia[poprzedni.feel]:bezZgody&&w.fit&&w.mozna?'Pokaż bieg trenerowi':'Jak poszło?'
+  const opis=w.trening&&poprzedni?.feel?'Zmień wpis':poprzedni?.feel?'Samopoczucie · '+odczucia[poprzedni.feel]:bezZgody&&w.fit&&w.mozna?'Pokaż bieg trenerowi':'Jak poszło?'
   el(d,'summary',opis)
   let wybor,pole,zgoda
   if(bezZgody){
@@ -52,9 +52,12 @@ export function formularzOceny(root,w,{el,lista,przycisk,api},odswiez){
     zgoda=el(l,'input')
     zgoda.type='checkbox'
     zgoda.checked=poprzedni?.dlaTrenera??false
-    l.append(bezZgody?' Pokaż trenerowi okrążenia z tego biegu, bez oceny':w.gpx?' Udostępnij trenerowi ocenę, komentarz, szacowane dystanse i czas segmentów GPX bez współrzędnych':w.fit?' Udostępnij trenerowi ocenę, komentarz i bieżące okrążenia FIT z pomiarami, w tym tętnem':' Pokaż ocenę i komentarz trenerowi tej serii')
+    l.append(bezZgody?' Pokaż trenerowi okrążenia z tego biegu, bez oceny':w.gpx?' Udostępnij trenerowi ocenę, komentarz, szacowane dystanse i czas segmentów GPX bez współrzędnych':w.fit?' Udostępnij trenerowi ocenę, komentarz i bieżące okrążenia FIT z pomiarami, w tym tętnem':w.trening?' Pokaż ocenę i notatkę trenerowi':' Pokaż ocenę i komentarz trenerowi tej serii')
   }
-  el(d,'p',w.dataPlanu?'Tylko na tym urządzeniu. Użyj danych próbnych.':'Bez udostępnienia wpis widzisz tylko Ty. Użyj danych próbnych.')
+  // Ta sama zasada, którą stosuje serwer: bez zakresu Odczucia trener nie dostanie oceny ani notatki, także z zaznaczonym polem.
+  if(w.mozna&&!bezZgody&&w.wglad?.odczucia===false)el(d,'p','Trener nie ma dziś Twojej zgody na odczucia, więc oceny ani notatki nie zobaczy. Włączysz ją w Moim koncie, w zakładce Zgody. Potem zapisz ten wpis jeszcze raz, żeby go zobaczył.','uwaga')
+  else if(w.mozna&&!bezZgody&&poprzedni?.zakryta)el(d,'p','Trener widzi ten bieg, ale nie tę ocenę ani notatkę, bo powstały, zanim dostał zgodę na odczucia. Zapisz je jeszcze raz, żeby je zobaczył.','uwaga')
+  el(d,'p',w.dataPlanu?'Tylko na tym urządzeniu. Użyj danych próbnych.':'Bez udostępnienia wpis widzisz tylko Ty.'+(document.documentElement.hasAttribute('data-beta')?'':' Użyj danych próbnych.'))
   const stan=el(d,'p')
   stan.setAttribute('role','status')
   przycisk(d,bezZgody?'Zapisz':poprzedni?'Zapisz zmianę':'Zapisz ocenę',async()=>{

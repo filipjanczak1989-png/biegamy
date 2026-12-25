@@ -21,6 +21,8 @@ let licznik=0
 const nowy=()=>uid(500000+(++licznik))
 const iso=ms=>new Date(ms).toISOString()
 const dzienW=ms=>new Date(ms).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
+// Dzień kalendarzowy w Polsce, n dni od podanej chwili. Doba przy zmianie czasu ma 23 albo 25 godzin, więc odejmowanie 24 godzin potrafi trafić dwa razy w ten sam dzień.
+export const dzienOd=(ms,n)=>new Date(Date.parse(dzienW(ms))+n*DOBA).toISOString().slice(0,10)
 const zegarek=s=>Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')
 const tempo=(km,s)=>{const t=Math.round(s/km);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
 const przesuniecie=ms=>{const f=new Intl.DateTimeFormat('en-US',{timeZone:'Europe/Warsaw',timeZoneName:'shortOffset'}).formatToParts(ms).find(p=>p.type==='timeZoneName').value;return Number(f.replace('GMT','')||0)*H}
@@ -40,7 +42,7 @@ export function daneProbne({teraz=Date.parse('2026-12-22T12:00:00Z'),zwyklych=IL
   osoba(O.trenerka,'Katarzyna Druga')
   for(const [n,imie] of [[O.trener,'Filomena Trenerska'],[O.trenerka,'Katarzyna Druga']])dodaj('coaches',{id:konto(n),full_name:imie,created_at:iso(teraz-400*DOBA)})
   osoba(O.ala,'Ala Kowalska-Żółć',{trener:O.trener,pb_10k:'45:10',pb_10k_year:2025,goal:'Maraton',target_date:'2027-04-18',intervals_connected_at:iso(teraz-200*DOBA),
-    race_goals:JSON.stringify([{name:'Maraton Wiosenny',date:'2027-04-18'},{name:'Bieg „Dziesiątka”',date:'2026-11-11'}])})
+    race_goals:JSON.stringify([{name:'Maraton Wiosenny',date:'2027-04-18'},{name:'Bieg „Dziesiątka”',date:'2026-11-11'},{name:'Ultra nad rzeką',date:'2027-06-12'}])})
   osoba(O.bartek,'Bartek Ręczny',{trener:O.trener,race_goals:'{uszkodzone'})
   osoba(O.celina,'Celina Bez Trenera',{publiczny:false,intervals_connected_at:iso(teraz-100*DOBA)})
   osoba(O.darek,'Usunięty użytkownik',{aktywny:false,publiczny:false})
@@ -75,7 +77,7 @@ export function daneProbne({teraz=Date.parse('2026-12-22T12:00:00Z'),zwyklych=IL
     dodaj('training_logs',w)
     return w
   }
-  const poranek=dni=>Date.parse(dzienW(teraz-dni*DOBA)+'T06:00:00Z')
+  const poranek=dni=>Date.parse(dzienOd(teraz,-dni)+'T06:00:00Z')
   // Ala: zegarek, przed i po naprawie godzin, kilka rodzajów biegów.
   const biegiAli=[]
   for(let i=0;i<40;i++)biegiAli.push(zZegarka(O.ala,poranek(200-i*5),8+i%7*1.37,(8+i%7*1.37)*330|0,{typ:['Spokojny','Tempo','Wybieganie','Interwały'][i%4]}))
@@ -122,10 +124,10 @@ export function daneProbne({teraz=Date.parse('2026-12-22T12:00:00Z'),zwyklych=IL
   for(const n of zwykli)for(let i=0;i<biegow;i++)zZegarka(n,poranek(2+i*3)+(n%5)*H,+(5+(i*n)%9*1.11).toFixed(2),1500+(i*n)%1400,{typ:['Spokojny','Długi','Regeneracja','Progresja'][i%4]})
 
   // Plany: przyszły i dawny od trenera, własny z generatora, dzień wolny, siła.
-  const plan=(n,dni,type,km,{trener=O.trener,zrodlo='coach',status=dni<0?'done':'planned',...r}={})=>dodaj('trainings',{id:nowy(),athlete_id:uid(n),coach_id:trener&&konto(trener),date:dzienW(teraz+dni*DOBA),type,distance_km:km,
+  const plan=(n,dni,type,km,{trener=O.trener,zrodlo='coach',status=dni<0?'done':'planned',...r}={})=>dodaj('trainings',{id:nowy(),athlete_id:uid(n),coach_id:trener&&konto(trener),date:dzienOd(teraz,dni),type,distance_km:km,
     status,plan_source:zrodlo,created_at:iso(teraz-20*DOBA),...r})
   plan(O.ala,1,'Tempo',9,{pace:'4:50',heart_rate:'160-168',description:'2 km rozgrzewki, 5 km w 4:50, 2 km schłodzenia'})
-  plan(O.ala,3,'Interwały',8,{description:'6 x 1 km, przerwa 2 min',steps:[{km:1,ile:6}]})
+  plan(O.ala,3,'Interwały',8,{description:'6 x 1 km, przerwa 2 min',steps:[{kind:'warmup',duration:{type:'distance',m:2000},target:{type:'hr_zone',zone:2},note:'Rozgrzewka'},{kind:'repeat',count:6,steps:[{kind:'run',duration:{type:'distance',m:1000},target:{type:'pace',min_s_per_km:225,max_s_per_km:230},note:'1 km mocno'},{kind:'recovery',duration:{type:'time',s:120},target:{type:'none'}}]}]})
   plan(O.ala,4,'Odpoczynek',null)
   plan(O.ala,5,'Siłownia',null,{duration_min:40,description:'Przysiady <b>i deska</b> 🏋️‍♀️ "cytat" \\ukośnik\nnowy wiersz'})
   plan(O.ala,6,'Wybieganie',18)
@@ -151,7 +153,8 @@ export function daneProbne({teraz=Date.parse('2026-12-22T12:00:00Z'),zwyklych=IL
   dodaj('races',{id:bieg,name:'Maraton Wiosenny',date:'2027-04-18',distance_km:42.195,city:'Las',status:'approved',added_by:uid(O.ala),created_at:iso(teraz-60*DOBA)},
     {id:dawny,name:'Dycha Jesienna',date:'2026-10-11',distance_km:10,city:'Rzeka',status:'approved',created_at:iso(teraz-120*DOBA)},
     {id:nowy(),name:'Propozycja bez zgody',date:'2027-06-01',distance_km:5,status:'pending',created_at:iso(teraz-5*DOBA)})
-  dodaj('race_signups',{id:nowy(),race_id:bieg,athlete_id:uid(O.ala),created_at:iso(teraz-30*DOBA)},{id:nowy(),race_id:dawny,athlete_id:uid(O.bartek),created_at:iso(teraz-100*DOBA)})
+  dodaj('race_signups',{id:nowy(),race_id:bieg,athlete_id:uid(O.ala),created_at:iso(teraz-30*DOBA)},{id:nowy(),race_id:dawny,athlete_id:uid(O.bartek),created_at:iso(teraz-100*DOBA)},
+    {id:nowy(),race_id:bieg,athlete_id:uid(O.bartek),created_at:iso(teraz-20*DOBA)})
   dodaj('wyniki_zgloszone',{id:nowy(),athlete_id:uid(O.bartek),nazwa_imprezy:'Dycha Jesienna',data:'2026-10-11',dystans_km:10,czas_s:2710,race_id:dawny,zrodlo:'zawodnik',stan:'zgloszony',oficjalny_czas_s:2714,created_at:iso(teraz-70*DOBA)},
     {id:nowy(),athlete_id:uid(O.ala),nazwa_imprezy:'Bieg bez kalendarza',data:'2026-09-06',dystans_km:5,czas_s:1290,race_id:null,zrodlo:'zawodnik',stan:'zgloszony',oficjalny_czas_s:null,created_at:iso(teraz-100*DOBA)})
 

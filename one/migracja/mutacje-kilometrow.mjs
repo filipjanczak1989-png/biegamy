@@ -1,6 +1,7 @@
+import '../bramka-mutacji.mjs'
 import {readFileSync,writeFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
-import {przebieg} from '../genesis/przebieg.mjs'
+import {przebieg,sprawdz} from '../genesis/przebieg.mjs'
 
 // Mutacje zasady „ten sam trening” i wszystkiego, co z niej korzysta: dziennika, pytań do zawodnika, licznika akcji, powrotu i opisu migawki.
 // Element: plik, wzorzec, zamiana, plik testów, wzór nazwy testu uruchamianego najpierw. Mutacja przeżywa dopiero po wszystkich plikach testów.
@@ -123,6 +124,9 @@ const lista=[
   ['licznik.mjs',"x.external_source==='one'?{...x,duration:null,pace:null}:x","x",R,'uzupełnia czas'],
   ['licznik.mjs',"z.wlasny?{...z,pola:{distance_km:z.pola.distance_km}}:z","z",L],
   ['licznik.mjs',"!zadane.has(p.konto+' '+p.one.klucz)||","",R,'dwa równe biegi'],
+  ['licznik.mjs',"aktywna=1 AND zegarek IS NULL AND metry>0","aktywna=1 AND metry>0",L],
+  ['licznik.mjs',"aktywna=1 AND zegarek IS NULL AND metry>0","zegarek IS NULL AND metry>0",L],
+  ['licznik.mjs',"&&liczySie(x.rodzaj,x.dzien+'T12:00:00Z')","",L],
   ['powrot.mjs',"poAkcji(x)?{...x,external_type:PO_AKCJI}:x","x",R,'zakończonej akcji'],
   ['powrot.mjs',"{...x,external_type:DO_DECYZJI}","x",R,'powrót: niepewny'],
   ['powrot.mjs',"t.zmiany.filter(z=>!zamkniete(z.kiedy).length),...t.czasy","t.zmiany,...t.czasy",R,'zakończonej akcji'],
@@ -146,21 +150,23 @@ const lista=[
   ['../convergence/mapa-danych.mjs',"map(({klucze,stoi,dawny,...z})=>","map(({klucze,stoi,...z})=>",R,'nie wierzy na słowo']
 ]
 // Poza listą, bo druga kontrola daje tę samą odmowę: cudze pytanie po numerze (wpisu z tego pytania osoba nie ma w swojej historii).
+if(!(await import('../supabase-test/postgres.mjs')).jestPostgres)
+  throw Error('Brak PostgreSQL dla prób migracji. Przerwano przed uruchomieniem testów i zapisem plików.')
 const testy=[S,D,B,R,L,P,O],adresTestu=n=>fileURLToPath(new URL('../'+n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
-for(const n of testy)if(!(await przebieg([adresTestu(n)])).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)
+// Najdłuższy plik to kilkadziesiąt prób z Postgresem, na zajętym komputerze ponad trzy minuty. Przekroczenie limitu dalej jest błędem, a nie wynikiem.
+const CALY={limit:600000}
+for(const n of testy)if(!(await przebieg([adresTestu(n)],CALY)).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)
 let przezyly=0
 for(const [i,[plik,z,na,najpierw,wzor]] of wybrane.entries()){
   const adres=new URL(plik,import.meta.url),oryginal=readFileSync(adres,'utf8')
   if(oryginal.split(z).length!==2)throw Error('Wzorzec mutacji niejednoznaczny: '+plik+' '+z.slice(0,60))
   writeFileSync(adres,oryginal.replace(z,()=>na))
-  let wykryta=false
-  try{
-    wykryta=!!wzor&&!(await przebieg([adresTestu(najpierw)],{wzor})).czysty
-    if(!wykryta)for(const n of [najpierw,...testy.filter(x=>x!==najpierw)])if(!(await przebieg([adresTestu(n)])).czysty){wykryta=true;break}
-  }finally{writeFileSync(adres,oryginal)}
-  if(!wykryta)przezyly++
-  console.log(od+i,wykryta?'wykryta ':'PRZEŻYŁA',plik,z.slice(0,80).replace(/\n/g,' '))
+  let w
+  try{w=await sprawdz([...(wzor?[()=>przebieg([adresTestu(najpierw)],{wzor})]:[]),...[najpierw,...testy.filter(x=>x!==najpierw)].map(n=>()=>przebieg([adresTestu(n)],CALY))])}
+  finally{writeFileSync(adres,oryginal)}
+  if(!w.wykryta)przezyly++
+  console.log(od+i,w.opis,plik,z.slice(0,80).replace(/\n/g,' '))
 }
 console.log(przezyly?'Niewykryte mutacje: '+przezyly:'Wykryto wszystkie '+wybrane.length+(wybrane.length<lista.length?' z wybranych (całość: '+lista.length+')':''))
 process.exitCode=przezyly?1:0

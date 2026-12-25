@@ -224,7 +224,7 @@ for(const [wersja,bez] of [[5,'DROP TABLE g_wstepy; DROP TABLE g_dokumenty; '+ZD
   const tabele=['g_zdarzenia','g_tresci','g_konta','g_usuniecia','g_moderatorzy','g_zgody'],odczyt=()=>tabele.map(n=>db.prepare('SELECT * FROM '+n+' ORDER BY 1,2').all()),przed=odczyt()
   const h=genesis(plik,{zegar:()=>t0+86400000})
   assert.deepEqual(odczyt(),przed)
-  assert.deepEqual([h.wstepy(SYSTEM).czekaja,h.przyjety('b2','regulamin'),Object.values(h.zdrowie('b2')).map(z=>z.stan)],[0,null,['brak','brak','brak']])
+  assert.deepEqual([h.wstepy(SYSTEM).czekaja,h.przyjety('b2','regulamin'),Object.values(h.zdrowie('b2')).map(z=>z.stan)],[0,null,['brak','brak','brak','brak','brak']])
   h.odtworz()
   assert.ok(h.sprawdz().ok)
   h.zamknij()

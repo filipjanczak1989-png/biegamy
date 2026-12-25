@@ -41,9 +41,13 @@ function numeryProfili(dodatkowe=[]){
   }
   return mapa
 }
-export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],wyniki,przyjete=()=>[],zgodyTrenera){
+export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],wyniki,przyjete=()=>[],zgodyTrenera,siatka=null){
   const zewnetrzna=dane.tozsamosc===true,probki=dane.probki!==false
   const zakresy=numeryProfili(zewnetrzna?dane.zakresy:[])
+  // Przy prawdziwych kontach plan jest jeden: kalendarz trenera. Tydzień liczymy z niego przy każdym odczycie, a stara siatka nie przyjmuje zmian.
+  const jedenPlan=zewnetrzna&&!probki
+  const zKalendarza=(o,a)=>jedenPlan?{...a,szkic:null,historia:[],...(siatka&&a.zgoda&&a.trener?siatka(o.id,a.id,a.trener,dzienTreningu(zegar()).tydzien):
+    {plan:Array(7).fill(''),zlecenia:Array(7).fill(0),wersja:0})}:a
   const trening=postep(bazaSerii)
   const importy=archiwum??pamiec()
   const {organizacje,katalog,konta}=structuredClone(dane)
@@ -529,7 +533,11 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       }
       const aktywne=d.wpisy()
       const grupy=new Map()
-      for(const z of zdarzenia){
+      for(const zapis of zdarzenia){
+        // Plan i pomiary mają niezależne okresy zgód. Własna historia pozostaje
+        // pełna, trener nie dostaje dawnych przypisań nawet w surowym raporcie.
+        const z=idSesjiImportu&&zapis.przypisanie&&zapis.przypisanie.okres!==(a.okresy?.plan??0)
+          ?{...zapis,przypisanie:null}:zapis
         const klucz=JSON.stringify([z.dostawca,z.id])
         if(!grupy.has(klucz))grupy.set(klucz,[])
         const lista=grupy.get(klucz)
@@ -537,15 +545,17 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
         lista.push(z)
       }
       let widoczne=0
+      const odbiorca=idSesjiImportu&&grupy.size?odbiorcaOceny(idSesjiImportu,a.id):null
       for(const lista of grupy.values()){
         // "typ" zdarzenia opisuje rewizję (import, korekta FIT), nie rodzaj treningu. Zostaje w historii.
         // Na aktywnym wpisie konsument czytałby go jako rodzaj biegu, jak pojedynki Heritage.
         const {id,dostawca,zrodlo,dzien,aktywny,typ:rewizja,...reszta}=lista.at(-1)
-        if(idSesjiImportu&&lista.some(z=>z.odbiorca!==odbiorcaOceny(idSesjiImportu,a.id)))continue
+        if(idSesjiImportu&&lista.some(z=>z.odbiorca!==odbiorca))continue
         widoczne+=lista.length
         // Każda rewizja One niesie czas, ruch i nazwę. Bramka FIT i adapter telefonu zapisują pierwszą
         // rewizję bez nazwy, więc projekcja uzupełnia ją pustą. Zapis w dzienniku pozostaje bez zmian.
         historia.push({id,dostawca,zrodlo,dzien,wersje:lista.map(z=>({...z,nazwa:z.nazwa??''}))})
+        if(reszta.przypisanie&&reszta.przypisanie.okres!==(a.okresy?.plan??0))reszta.przypisanie=null
         if(aktywny)aktywne.push({id,dostawca,zrodlo,dzien,...reszta})
       }
       const raport=d.raport('2026-01-01')
@@ -571,12 +581,22 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       return {org:k.org,konto,id:d.id,dostep:true,...punkty(m,d,teraz)}
     })
   }
+  // Dla porównywarki, po sprawdzeniu decyzji obu stron. Wychodzi tylko dzień, dystans i czas biegu, bez nazw, tętna i źródeł.
+  function biegiDoPorownania(id,konto){
+    const s=sesje.get(id),{o}=dostep(s)
+    wymagaj(s.rola==='zawodnik')
+    const a=znajdz(poOsobie.get(o.id),konto),zakres=zakresy.get(o.id+'/'+konto)
+    wymagaj(zakres&&znajdz(poKoncie,konto).role.some(r=>r.org===o.id&&r.rola==='zawodnik'))
+    return obrazImportu(o,a,importy.stan(zakres),korekty(o.id,a.id),'porownaj',{}).wpisy.map(({dzien,metry,czas})=>({dzien,metry,czas}))
+  }
   // W laboratorium obowiązuje jedna zgoda. Przy zewnętrznej tożsamości brak zakresu oznacza odmowę.
   function zakresyRaportu(id,cel){
     const s=sesje.get(id)
     dostep(s)
-    wymagaj(s.rola==='trener')
-    return zewnetrzna?(zgodyTrenera?.(s,cel)??{}):{plan:true,tetno:true}
+    // Zawodnik pyta o to samo wyłącznie we własnej sprawie: co jego trener może dziś zobaczyć.
+    const trener=s.rola==='trener'?s.konto:rozmowa(id,cel)
+    if(!trener)return {}
+    return zewnetrzna?(zgodyTrenera?.({org:s.org,konto:trener},cel)??{}):{plan:true,tetno:true}
   }
   function wykonaj(id,typ,q={}){
     const s=sesje.get(id)
@@ -610,7 +630,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     const biegiTygodnia=(a,trener)=>a.metry.length?a.metry:zDziennika(a,trener).find(w=>w.od===dzienTreningu(zegar()).tydzien)?.metry??[]
     const przypisani=()=>o.osoby.filter(a=>a.trener===s.konto&&a.zgoda)
     if(['seria','krok','raportSerii'].includes(typ)){
-      const a=typ==='raportSerii'?znajdz(przypisani(),q.cel):wlasny()
+      const a=zKalendarza(o,typ==='raportSerii'?znajdz(przypisani(),q.cel):wlasny())
       const zakres=zakresy.get(o.id+'/'+a.id)
       wymagaj(zakres)
       if(typ==='krok')return trening.potwierdz(zakres,a,zegar(),q)
@@ -654,10 +674,10 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       return {wejscia:k.wejscia,wpisy}
     }
     if(typ==='wlasne'){
-      const a=wlasny(),{id,nazwa,tempo,plan,zgoda,cel,tetno,celNr=0}=a
+      const a=wlasny(),{id,nazwa,tempo,zgoda,cel,tetno,celNr=0}=a,{plan}=zKalendarza(o,a)
       const studio=dostepDoWizyt(o.klienci.find(x=>x.id===id))
       // Kilometry z dziennika liczy tylko ekran główny. Inne usługi pytają o profil przy każdym żądaniu.
-      return structuredClone({id,nazwa,tempo,plan,zgoda,cel,metry:q.tydzien===true?biegiTygodnia(a):a.metry,tetno,studio,wersjaCelu:celNr,maTrenera:Boolean(a.trener)})
+      return structuredClone({id,nazwa,tempo,plan,zgoda,cel,metry:q.tydzien===true?biegiTygodnia(a):a.metry,tetno,studio,wersjaCelu:celNr,maTrenera:Boolean(a.trener),...(jedenPlan?{jedenPlan}:{})})
     }
     // Próba kontraktu w Convergence, do przyjęcia przez właściciela One.
     // Cel ustala właściciel profilu. Zmiana obowiązuje od bieżącego tygodnia w Polsce, a wcześniejsze tygodnie zachowują swój cel.
@@ -752,8 +772,8 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       return {wersja:1,zrodlo:q.zrodlo,punkty:q.punkty,doSportu:false,doAkcji:false}
     }
     if(typ==='wydarzenia') return structuredClone(o.wydarzenia)
-    const widokPlanu=a=>{
-      const szkic=a.szkic
+    const widokPlanu=osoba=>{
+      const a=zKalendarza(o,osoba),szkic=a.szkic
       const dostepny=szkic&&szkic.autor===s.konto&&przypisani().some(x=>x.id===szkic.z)
       // Trener widzi bieżący cel. Kiedy i jak osoba go zmieniała, wie tylko ona.
       const {cele,celNr,...reszta}=a
@@ -761,7 +781,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     }
     if(typ==='decyzjePlanu'){
       wymagaj(Object.keys(q).length===1,400)
-      const a=znajdz(przypisani(),q.cel)
+      const a=zKalendarza(o,znajdz(przypisani(),q.cel))
       return {nazwa:a.nazwa,plan:a.plan.slice(),wersja:a.wersja,szkic:!!a.szkic,
         decyzje:structuredClone(widokPlanu(a).historia)}
     }
@@ -778,14 +798,15 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       const a=wiersze.find(x=>x.id===cel)??wiersze[0]
       if(!a)return {osoby,stron,strona:indeks,liczba:0}
       const zakres=zakresy.get(o.id+'/'+a.id)
-      const raport=zakres?trening.stan(zakres,a,zegar()):null
+      const raport=zakres?trening.stan(zakres,zKalendarza(o,a),zegar()):null
       const profil=widokPlanu(a)
       profil.historia=profil.historia.slice(-4)
       profil.metry=biegiTygodnia(a,true)
-      return structuredClone({osoby,profil,stron,strona:indeks,liczba:lista.length,biblioteka,dni,raport})
+      return structuredClone({osoby,profil,stron,strona:indeks,liczba:lista.length,biblioteka,dni,raport,...(jedenPlan?{jedenPlan:dzienTreningu(zegar()).tydzien}:{})})
     }
     if(typ==='plan') return structuredClone({osoby:przypisani().map(widokPlanu),biblioteka,dni})
     if(['szkic','zatwierdz','odrzuc'].includes(typ)){
+      wymagaj(!jedenPlan)
       const oryginal=znajdz(przypisani(),q.cel)
       const cel=structuredClone(oryginal)
       wymagaj(q.wersja===cel.wersja,409)
@@ -970,8 +991,8 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     const {o}=dostep(s)
     wymagaj(s.rola==='zawodnik')
     const widoczne=new Set()
-    for(const a of o.osoby){
-      const zakres=zakresy.get(o.id+'/'+a.id)
+    for(const osoba of o.osoby){
+      const a=zKalendarza(o,osoba),zakres=zakresy.get(o.id+'/'+a.id)
       if(!zakres||!poKoncie.get(a.id)?.role.some(r=>r.org===o.id&&r.rola==='zawodnik'))continue
       const stan=trening.stan(zakres,a,zegar())
       stan.serie.forEach((n,i)=>{
@@ -999,17 +1020,49 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     return a.trener
   }
   // Zakres odczytu jest ustalany wyłącznie w usłudze, nigdy z treści żądania.
+  // Trener pyta wyłącznie o podopiecznego, z którym ma czynną relację.
+  function okresPlanu(id,cel){
+    const s=sesje.get(id)
+    const {o}=dostep(s)
+    wymagaj(s.rola==='zawodnik'||rozmowa(id,cel)===s.konto)
+    return znajdz(poOsobie.get(o.id),s.rola==='zawodnik'?s.konto:cel).okresy?.plan??0
+  }
   function odbiorcaOceny(id,konto){
     const trener=rozmowa(id,konto)
     if(!trener)return null
     const a=znajdz(poOsobie.get(sesje.get(id).org),konto)
     return JSON.stringify([trener,a.okresZgody??0])
   }
+  // Od kiedy trener osoby może czytać dane danego zakresu zdrowotnego: chwila nadania tego zakresu obecnemu trenerowi.
+  // Źródłem jest Genesis (most-one, poczatki). Trener dostaje dane, których czas zapisu jest większy od tej liczby. Wcześniejszych nie dostaje,
+  // dopóki zawodnik nie zapisze ich ponownie. Pyta o to trener i sam zawodnik, żeby jego ekran mówił to samo, co zobaczy trener.
+  // W laboratorium bez Genesis zgoda jest jedna i nie ma okresów: zero.
+  function poczatekZakresu(id,konto,zakres){
+    if(!zewnetrzna||!rozmowa(id,konto))return 0
+    const z=znajdz(poOsobie.get(sesje.get(id).org),konto).poczatki
+    return z?.[zakres]??0
+  }
   function zmienionoOcene(id){
     const s=sesje.get(id)
     if(s?.rola!=='zawodnik')return
     const trener=poOsobie.get(s.org)?.get(s.konto)?.trener
     if(trener)odswiezRelacje(s.org,trener,undefined)
+  }
+  // Lista zespołu bez profili: kto dał temu trenerowi choć jeden zakres i ile przypisanych osób nie dało żadnego. Bez zgody nie podajemy nazwy.
+  function podopieczni(id){
+    const s=sesje.get(id),{o}=dostep(s)
+    wymagaj(s.rola==='trener')
+    const moi=o.osoby.filter(a=>a.trener===s.konto)
+    return {osoby:moi.filter(a=>a.zgoda).map(({id,nazwa})=>({id,nazwa})),bezZgody:moi.filter(a=>!a.zgoda).length}
+  }
+  // Co spoza bazy klubu zmienia dziennik i serie osoby: próbny import oraz ukończona mobilność. Znacznik dla pamięci wyników panelu.
+  function sladDziennika(id,konto){
+    const s=sesje.get(id)
+    wymagaj(s?.rola==='trener'&&rozmowa(id,konto)===s.konto,403)
+    const o=znajdz(poOrganizacji,s.org),zakres=zakresy.get(o.id+'/'+konto)
+    wymagaj(zakres)
+    const {nr,decyzja}=importy.stan(zakres),{tydzien,serie}=trening.stan(zakres,zKalendarza(o,znajdz(poOsobie.get(o.id),konto)),zegar())
+    return JSON.stringify([nr,decyzja,tydzien,serie])
   }
   // Nazwę zwracamy tylko aktualnemu trenerowi po sprawdzeniu relacji.
   function nazwaPodopiecznego(id,konto){
@@ -1086,6 +1139,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
           if(a.zgoda!==na.zgoda)flagi.push([o,a,na])
           else{
             a.okresy=na.okresy
+            a.poczatki=na.poczatki
             if(okresy?.treningi!==a.okresy?.treningi){
               nowyOkres(a)
               odswiezRelacje(o.id,a.trener,a.id)
@@ -1117,6 +1171,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     organizacje.forEach(zwolnijMiejsca)
     for(const [o,a,na] of flagi){
       a.okresy=na.okresy
+      a.poczatki=na.poczatki
       zgody(o,[a],na.zgoda,odwolane)
     }
     // Zmiana zgody na sam plan nie zmienia flagi, ale zamyka szkic tej osoby i szkice z jej planu.
@@ -1162,5 +1217,5 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     if(i>=0)konta.splice(i,1)
     poKoncie.delete(konto)
   }
-  return {zakresyRaportu,przedluz,zapomnij,przyjmij,wynikiPojedynku,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,celeTygodni,rozmowa}
+  return {podopieczni,sladDziennika,biegiDoPorownania,okresPlanu,zakresyRaportu,poczatekZakresu,przedluz,zapomnij,przyjmij,wynikiPojedynku,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,celeTygodni,rozmowa}
 }

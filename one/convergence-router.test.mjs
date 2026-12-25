@@ -100,7 +100,7 @@ test('zakresy zgody są niezależne: plan bez treningów, treningi bez planu, fl
   await s.ok('genesis',{typ:'udziel',odbiorca:'demo',zakresy:['tetno'],klucz:'u3'},b2)
   assert.equal((await s.ok('wlasne',{},b2)).zgoda,false,'zgoda na tętno nie otwiera planu ani treningów')
   const z=(await s.ok('genesis',{typ:'zgody'},b2))
-  assert.deepEqual(z.trenerzy[0].zakresy,{plan:false,treningi:false,tetno:true,odczucia:false,zywienie:false,wizyty:false})
+  assert.deepEqual(z.trenerzy[0].zakresy,{plan:false,treningi:false,tetno:true,odczucia:false,zywienie:false,regeneracja:false,bol:false,wizyty:false})
   assert.deepEqual(z.doPotwierdzenia.map(x=>x.zakres),['odczucia','wizyty','zywienie'])
 })
 

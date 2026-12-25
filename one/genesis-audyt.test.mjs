@@ -7,7 +7,7 @@ import {genesis,SYSTEM,AKCJE} from './genesis/genesis.mjs'
 import {zOne,wykonaj,plan,korektaNadmiaru,TEKST_ONE} from './genesis/migracja.mjs'
 import {daneOne,straz} from './genesis/most-one.mjs'
 import {autoryzacjaHeritage} from './genesis/most-heritage.mjs'
-import {ZAKRESY,ROLE} from './genesis/zdarzenia.mjs'
+import {ZAKRESY_MIGRACJI as ZAKRESY,ROLE} from './genesis/zdarzenia.mjs'
 import {platforma} from './platforma.mjs'
 import {dane} from './dane.mjs'
 

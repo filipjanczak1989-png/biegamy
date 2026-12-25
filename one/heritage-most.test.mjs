@@ -130,7 +130,7 @@ test('One, zgoda na zakres, retry, komentarz i wycofanie dostępne przez jedną 
   await api(druga,q)
   const wpisy=(await api(y,stan)).wpisy
   assert.equal(wpisy.length,1)
-  assert.equal(wpisy[0].tresc,'Trening · 5000 m')
+  assert.equal(wpisy[0].tresc,'Trening · 5 km')
   const id=wpisy[0].id,kom={typ:'komentarz',tresc:'<img onerror=alert(1)>',klucz:'k',id}
   await api(y,kom)
   const nr=(await api(x,inbox)).find(w=>w.typ==='Komentarz').nr

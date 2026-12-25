@@ -24,16 +24,16 @@ else for(const poprzedni of polecenie?[polecenie]:POPRZEDNIE){
   try{
     const stary=join(roboczy,'stary'),bazy=join(roboczy,'bazy'),kopia=join(roboczy,'kopia')
     const git=(...args)=>{
-      const r=spawnSync('git',args,{cwd:glowny,encoding:'utf8',maxBuffer:1e8})
+      const r=spawnSync('git',args,{windowsHide:true,cwd:glowny,encoding:'utf8',maxBuffer:1e8})
       if(r.status!==0)throw Error('Poprzedni checkpoint niedostępny: '+(r.stderr||r.error))
       return r.stdout.trim()
     }
     const sha=git('rev-parse','--verify',poprzedni+'^{commit}')
     for(const d of [stary,bazy])mkdirSync(d)
     git('archive','--output',join(roboczy,'stary.tar'),sha)
-    assert.equal(spawnSync('tar',['-xf',join(roboczy,'stary.tar'),'-C',stary]).status,0)
+    assert.equal(spawnSync('tar',['-xf',join(roboczy,'stary.tar'),'-C',stary],{windowsHide:true}).status,0)
     const etap=(nazwa,kod,katalog)=>{
-      const r=spawnSync(process.execPath,['--no-warnings',plikProby,nazwa,kod,katalog],{encoding:'utf8',timeout:120000,env:{...process.env,TZ:'Europe/Warsaw'}})
+      const r=spawnSync(process.execPath,['--no-warnings',plikProby,nazwa,kod,katalog],{windowsHide:true,encoding:'utf8',timeout:120000,env:{...process.env,TZ:'Europe/Warsaw'}})
       if(r.status!==0)throw Error(nazwa+': '+(r.stderr||r.stdout||r.error).slice(0,1500))
       return r.stdout.trim()
     }
@@ -42,7 +42,7 @@ else for(const poprzedni of polecenie?[polecenie]:POPRZEDNIE){
     etap('odczyt',glowny,bazy)
     assert.equal(etap('powrot',stary,bazy),'odmowa 503','poprzedni kod nie może pisać do nowego schematu')
     assert.equal(etap('powrot',stary,kopia),'otwarta','powrót z kopii sprzed aktualizacji')
-    console.log('OK · bazy z '+sha.slice(0,8)+' otwarte bieżącym kodem: dziennik, plan, szkic, zgody, wizyty i karnety studia, odznaki, społeczność, skrzynka i rozmowa o biegu bez zmian, niejednoznaczny okres zgody zamknięty, powrót tylko z kopii')
+    console.log('OK · bazy z '+sha.slice(0,8)+' otwarte bieżącym kodem: dziennik, plan, szkic, zgody, wizyty i karnety studia, odznaki, społeczność, skrzynka i rozmowa o biegu bez zmian, słowa zawodnika dla trenera dopiero po zgodzie na odczucia i ponownym zapisie, niejednoznaczny okres zgody zamknięty, nowy zakres wyłączony, powrót tylko z kopii')
   }finally{rmSync(roboczy,{recursive:true,force:true})}
 }
 
@@ -196,9 +196,31 @@ async function odczyt(){
   // Zgoda nigdy niecofnięta: wszystko zostaje. Poprzedni zapis nie zna numeru okresu, więc po cofnięciu i ponowieniu
   // zgody nie da się ustalić, z którego okresu jest rozmowa. Wtedy zamyka się, a nie zgaduje.
   const iga={...przed.osoby.iga,rozmowa:[null,[]],uwagiTrenera:0}
-  assert.deepEqual(po,{...przed,osoby:{...przed.osoby,iga}})
+  // Słowa zawodniczki wymagają dziś osobnego zakresu „odczucia”, a dawna zgoda sama się nie rozszerza. Trener widzi swoją uwagę, a jej słowa zobaczy,
+  // gdy ona włączy ten zakres i zapisze je jeszcze raz.
+  const ania0={...przed.osoby.ania,rozmowa:['',przed.osoby.ania.rozmowa[1]]}
+  // Zakres, którego poprzedni kod nie znał, pojawia się wyłączony: aktualizacja niczego nikomu nie udziela.
+  for(const [id,o] of Object.entries(po.osoby))for(const [i,z] of o.zgody.entries()){
+    const znane=przed.osoby[id].zgody[i].zakresy
+    assert.deepEqual(Object.entries(z.zakresy).filter(([n])=>!Object.hasOwn(znane,n)),[['regeneracja',false],['bol',false]])
+    delete z.zakresy.regeneracja
+    delete z.zakresy.bol
+  }
+  assert.deepEqual(po,{...przed,osoby:{...przed.osoby,ania:ania0,iga}})
   assert.deepEqual(JSON.parse(JSON.stringify(s.g.stan())),genesis)
   assert.ok(s.g.sprawdz().ok)
+  await s.ok('genesis',{typ:'udziel',odbiorca:'tomasz',zakresy:['odczucia'],klucz:'odczucia'},await s.zaloguj('ania','bm','zawodnik'))
+  const uTrenera=async()=>{
+    const {ocena,uwagi}=await s.ok('pomiary',{cel:'ania',plan:1},await s.zaloguj('tomasz','bm','trener'))
+    return [ocena.comment,uwagi.map(u=>u.tekst)]
+  }
+  assert.deepEqual(await uTrenera(),ania0.rozmowa,'pierwsze nadanie zakresu odsłoniło słowa sprzed zgody')
+  // Aktualizacja niczego nie zgubiła: zawodniczka ma swoje słowa u siebie i świadomie pokazuje je ponownym zapisem.
+  const uAni=await s.zaloguj('ania','bm','zawodnik'),{nr,ocena:{feel,comment,wersja}}=await s.ok('pomiary',{plan:1},uAni)
+  await s.ok('ocenaBiegu',{plan:1,nr,wersja,feel,comment,dlaTrenera:true},uAni)
+  // Uwaga trenera należy do poprzedniej wersji oceny. U zawodniczki zostaje, a trener przy nowej wersji zaczyna od nowa.
+  const [slowa,uwagiTrenera]=przed.osoby.ania.rozmowa
+  assert.deepEqual([await uTrenera(),(await s.ok('pomiary',{plan:1},uAni)).uwagi.map(u=>u.tekst)],[[slowa,[]],uwagiTrenera],'aktualizacja niczego nie zgubiła')
   // Aktualizacja niczego nie dopuszcza. Import sprzed aktualizacji można zatwierdzić dopiero po decyzji operatora.
   const q=zatwierdzenie(po.osoby.ania.fit[0],'f1')
   let ania=await s.zaloguj('ania','bm','zawodnik')

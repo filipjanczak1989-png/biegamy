@@ -9,13 +9,14 @@ import {dane as wzorzec} from '../dane.mjs'
 import {genesis,SYSTEM} from '../genesis/genesis.mjs'
 import {wykonaj as przeniesTozsamosc} from '../genesis/migracja.mjs'
 import {nowyNumer} from '../genesis/uwierzytelnienie.mjs'
-import {ZAKRESY} from '../genesis/zdarzenia.mjs'
+import {ZAKRESY_MIGRACJI as ZAKRESY} from '../genesis/zdarzenia.mjs'
 import {tozsamosc} from '../convergence/tozsamosc.mjs'
 import {przydzialProfili} from '../convergence/profile.mjs'
 import {wygaszanie} from '../convergence/wygaszanie.mjs'
 import {pakietyOrganizacji} from '../convergence/pakiety.mjs'
 import {tabeleDawne,wyciszSkrzynke} from '../convergence/dawne.mjs'
 import {start} from '../ten-sam-bieg.mjs'
+import {terminy} from '../terminy.mjs'
 import {ODPOWIEDZI,odpowiedzi,ulozPytania} from '../convergence/powtorzenia.mjs'
 import {plikiW} from '../hosting/kopie.mjs'
 import {MIGRACJA_DOZWOLONA} from './decyzje.mjs'
@@ -90,26 +91,82 @@ function osobyWOne({g,db,w,org,nazwaOrg,wlasciciel,teraz,syntetyczne}){
 }
 
 const tozsamy=(a,b)=>!!a&&!!b&&a.dostawca===b.dostawca&&a.id===b.id
-function historiaOsoby({db,w,o,konta,org,zegarekWOne,uwagi,zamkniete}){
+function historiaOsoby({db,w,o,konta,org,zegarekWOne,uwagi,zamkniete,kalendarz,teraz}){
   const konto=konta.get(o.ath),jest=new Map(db.prepare('SELECT rodzaj,id,stan,odcisk,dane FROM dawne WHERE org=? AND konto=?').all(org,konto).map(r=>[r.rodzaj+'/'+r.id,r]))
   const zapisz=db.prepare(`INSERT INTO dawne(org,konto,rodzaj,id,dzien,inny,stan,odcisk,dane) VALUES(?,?,?,?,?,?,?,?,?)
     ON CONFLICT(org,konto,rodzaj,id) DO UPDATE SET dzien=excluded.dzien,inny=excluded.inny,stan=excluded.stan,odcisk=excluded.odcisk,dane=excluded.dane`)
   const wiersze=w.historia.get(o.ath)
-  const trener=(ath=o.trener)=>konta.get(ath),wPlanie=db.prepare('SELECT max(wersja) n FROM plan_biegow WHERE org=? AND konto=? AND trener=?')
-  const dopiszPlan=db.prepare("INSERT INTO plan_biegow(org,konto,trener,wersja,id,data,typ,metry,czas,decyzja) VALUES(?,?,?,?,?,?,?,?,?,'zapis')")
-  // Odcinki, opis i minuty dodaje wyłącznie trener w One, bo przejście przenosi sam dzień, rodzaj i dystans.
-  const obecny=db.prepare(`SELECT data,typ,metry,decyzja,EXISTS(SELECT 1 FROM odcinki_biegu o WHERE (o.org,o.konto,o.trener,o.wersja)=(b.org,b.konto,b.trener,b.wersja)) AS zOne
-    FROM plan_biegow b WHERE org=? AND konto=? AND trener=? AND id=? ORDER BY wersja DESC LIMIT 1`)
   const przeczytany=db.prepare("INSERT INTO zdarzenia(org,konto,rodzaj,data,autor,klucz,wartosc) VALUES(?,?,'odczytBiegow',?,?,?,?) ON CONFLICT(org,konto,autor,klucz) DO NOTHING")
-  const plany=new Map(w.plan.get(o.ath).map(x=>[x.trening,x])),ile={nowe:0,zmienione:0,bezZmian:0}
+  const ile={nowe:0,zmienione:0,bezZmian:0},odciski=new Map(wiersze.map(x=>[x,skrot([x.dzien,x.inny&&konta.has(x.inny),x.dane])])),bezZmian=x=>jest.get(x.rodzaj+'/'+x.id)?.odcisk===odciski.get(x)
+  // Plan. Kalendarz idzie za starą aplikacją, dopóki nikt nie zmienił jednostki w One: kto zmienił ją tutaj, ten ma pierwszeństwo.
+  const wKalendarzu=r=>{
+    const [,miejsce,nr]=/^(kalendarz|wlasny|plan-czeka)(?:\/(\d+))?$/.exec(r?.stan??'')??[],k=miejsce&&JSON.parse(r.dane).kalendarz
+    // Zmiana własnego planu, której dziennik jeszcze nie zapisał, pamięta numer i poprzednią treść.
+    const id=nr?Number(nr):k?.id,dawna=nr?k:k?.dawna
+    return id&&dawna?{id,dawna,stan:(miejsce==='kalendarz'?'kalendarz/':'wlasny/')+id,trener:miejsce==='kalendarz'?kalendarz.trener(org,konto,id,dawna):null}:null
+  }
+  // Dawny plan nie jest nowością. Gdy trener zmienił coś w One i osoba tego jeszcze nie widziała, znaku „przeczytane” nie stawiamy, bo zakryłby tę zmianę.
+  const kluczPlanu=trener=>[org,konto,trener??konto],cisza=new Map(),cicho=trener=>{if(trener&&!cisza.has(trener))cisza.set(trener,!kalendarz.nieprzeczytane(kluczPlanu(trener)))}
+  const przeczytane=(trener,wersja)=>{if(cisza.get(trener))przeczytany.run(org,konto,w.dzis,'plan/'+trener,'wersja/'+wersja,wersja)}
+  // Trening skasowany w starej aplikacji albo zmieniony tak, że kalendarz go nie pokaże, jest w One odwołany. Da się go przywrócić.
+  const odwolany=({id,dawna,trener})=>{
+    cicho(trener)
+    const wersja=kalendarz.odwolaj(kluczPlanu(trener),id,dawna,teraz)
+    if(!wersja)return false
+    przeczytane(trener,wersja)
+    uwagi.odwolanePlany++
+    return true
+  }
+  const plany=new Map(),doWpisania=new Map(),wPaczce=new Set(wiersze.filter(x=>x.rodzaj==='plan').map(x=>x.id)),skasowany=db.prepare("UPDATE dawne SET stan='skasowany' WHERE org=? AND konto=? AND rodzaj='plan' AND id=?")
+  for(const r of jest.values())if(r.rodzaj==='plan'&&!wPaczce.has(r.id)){
+    // Kto zmienił go w One, temu zostaje w kalendarzu, już bez związku ze starą aplikacją.
+    const byl=wKalendarzu(r)
+    if(byl)odwolany(byl)
+    if(byl||r.stan==='plan-czeka')skasowany.run(org,konto,r.id)
+  }
+  for(const x of wiersze)if(x.rodzaj==='plan'&&!bezZmian(x)){
+    const byl=wKalendarzu(jest.get('plan/'+x.id)),ma=x.dane.kalendarz,trener=x.trener?konta.get(x.trener):null,zostaje=byl&&{stan:byl.stan,dane:{...x.dane,kalendarz:byl.dawna}},sama={stan:'historia',dane:x.dane}
+    // Trening już zrobiony albo sprzed tego tygodnia zostaje w kalendarzu One tak, jak wszedł.
+    if(!ma)plany.set(x.id,byl&&!(x.dane.powod&&odwolany(byl))?zostaje:sama)
+    else if(byl&&byl.trener!==trener)plany.set(x.id,zostaje)
+    // Własny plan zapisuje dopiero dziennik, bo to osoba decyduje, czy widzi go trener.
+    else if(!x.trener)plany.set(x.id,{stan:x.stan,dane:byl?{...x.dane,kalendarz:{...ma,id:byl.id,dawna:byl.dawna}}:x.dane})
+    else if(!trener)plany.set(x.id,sama)
+    else{const {czas,...jednostka}=ma;doWpisania.set(trener,[...(doWpisania.get(trener)??[]),{x,zostaje,wpis:{id:byl?.id,dawna:byl?.dawna,czas,jednostka}}])}
+  }
+  for(const [trener,l] of doWpisania){
+    cicho(trener)
+    kalendarz.wpisz(kluczPlanu(trener),l.map(y=>y.wpis)).forEach(({id,wersja,powod},i)=>{
+      const {x,zostaje}=l[i],{kalendarz:_,...bez}=x.dane
+      if(wersja)przeczytane(trener,wersja)
+      if(powod==='zajety-dzien')uwagi.planBezMiejsca[powod]=(uwagi.planBezMiejsca[powod]??0)+1
+      if(powod==='w-one')uwagi.zmienionePoPrzejsciu++
+      plany.set(x.id,!powod||powod==='bez-zmian'?{stan:'kalendarz/'+id,dane:x.dane}:zostaje??{stan:'historia',dane:{...bez,powod}})
+    })
+  }
+  // Zapis albo cel wycofany w starej aplikacji. Start, którego nikt nie ruszył w One, idzie za nią. Ruszony jest już sprawą osoby.
+  const naStart=(x,stan)=>stan==='start'?JSON.parse(x.dane).start.id:null,saRekordy=new Set(wiersze.map(x=>x.rodzaj+'/'+x.id))
+  for(const r of jest.values())if(['zapis','cel'].includes(r.rodzaj)&&r.stan!=='skasowany'&&!saRekordy.has(r.rodzaj+'/'+r.id)){
+    const nr=naStart(r,r.stan),zostal=nr&&wiersze.some(x=>x.dane.start?.id===nr)
+    if(nr)uwagi.wycofaneStarty+=db.prepare(zostal?"UPDATE starty_zawodnika SET stan='plan' WHERE org=? AND konto=? AND id=? AND wersja=1":'DELETE FROM starty_zawodnika WHERE org=? AND konto=? AND id=? AND wersja=1').run(org,konto,nr).changes
+    db.prepare("UPDATE dawne SET stan='skasowany' WHERE org=? AND konto=? AND rodzaj=? AND id=?").run(org,konto,r.rodzaj,r.id)
+  }
   for(const x of wiersze){
-    const stary=jest.get(x.rodzaj+'/'+x.id),odcisk=skrot([x.dzien,x.inny&&konta.has(x.inny),x.dane])
-    if(stary?.odcisk===odcisk){ile.bezZmian++;continue}
+    const stary=jest.get(x.rodzaj+'/'+x.id)
+    if(bezZmian(x)&&(stary.stan!=='skasowany'||x.rodzaj==='plan')){ile.bezZmian++;continue}
     // Druga osoba rekordu nie przechodzi albo usunęła konto w One. Jej słowa nie wchodzą bez niej.
     if(x.inny&&!konta.has(x.inny))continue
     let {stan,dane}=x
     // Wkład w zakończoną akcję jest historią. Treningi dopisane później do starej bazy niczego w niej nie zmieniają.
     if(x.rodzaj==='akcja'&&stary&&zamkniete.has(x.id))continue
+    // Trening inny niż bieg jest już w dzienniku. Zmianę ze starej aplikacji przyjmie dziennik, o ile osoba nie poprawiła go w One.
+    if(x.rodzaj==='trening'&&stary?.stan==='aktywnosc'){
+      const dawna=JSON.parse(stary.dane).aktywnosc,ta=['rodzaj','dzien','czas','metry'].every(k=>dawna[k]===dane.aktywnosc?.[k])
+      if(ta||!dane.aktywnosc||dane.aktywnosc.klucz!==dawna.klucz){
+        stan='aktywnosc'
+        if(!ta){const {bieg:_,...reszta}=dane;dane={...reszta,aktywnosc:dawna};uwagi.zmienionePoPrzejsciu++}
+      }else dane={...dane,aktywnosc:{...dane.aktywnosc,dawna}}
+    }
     if(x.rodzaj==='trening'&&stary){
       const dawny=JSON.parse(stary.dane).bieg
       if(stary.stan==='dziennik'){
@@ -121,20 +178,13 @@ function historiaOsoby({db,w,o,konta,org,zegarekWOne,uwagi,zamkniete}){
         }
       }
     }
-    const zlecenie=x.rodzaj==='plan'&&plany.get(x.id)
-    if(zlecenie&&trener(zlecenie.trener)){
-      const args=[org,konto,trener(zlecenie.trener)],nr=stary&&/^kalendarz\/(\d+)$/.exec(stary.stan)?.[1],wersja=(wPlanie.get(...args).n??0)+1
-      const w1=nr&&obecny.get(...args,Number(nr)),dawny=stary&&JSON.parse(stary.dane)
-      // Kto zmienił bieg już w One, ten ma pierwszeństwo.
-      if(!nr||w1.decyzja==='zapis'&&!w1.zOne&&w1.metry===dawny.metry&&(w1.data!==zlecenie.data||w1.typ!==zlecenie.typ||w1.metry!==zlecenie.metry)){
-        const id=nr?Number(nr):wersja
-        dopiszPlan.run(...args,wersja,id,zlecenie.data,zlecenie.typ,zlecenie.metry,zlecenie.czas)
-        przeczytany.run(org,konto,w.dzis,'plan/'+args[2],'wersja/'+wersja,wersja)
-        stan='kalendarz/'+id
-      }else stan=stary.stan
-    }else if(stary?.stan.startsWith('kalendarz/'))stan=stary.stan
-    else if(x.rodzaj==='plan')stan='historia'
-    zapisz.run(org,konto,x.rodzaj,x.id,x.dzien,x.inny?konta.get(x.inny):null,stan,odcisk,JSON.stringify(dane))
+    if(x.rodzaj==='plan')({stan,dane}=plany.get(x.id))
+    // Start jest już na liście i idzie za starą aplikacją, dopóki nikt nie ruszył go w One. Potem nowy termin osoba widzi przy nim i sama go przyjmuje.
+    if(stary?.stan==='start'&&naStart(stary,stary.stan)===dane.start?.id){
+      stan='start'
+      if(dane.start.metry)db.prepare('UPDATE starty_zawodnika SET nazwa=?,dzien=?,metry=? WHERE org=? AND konto=? AND id=? AND wersja=1').run(dane.start.nazwa,dane.start.dzien,dane.start.metry,org,konto,dane.start.id)
+    }
+    zapisz.run(org,konto,x.rodzaj,x.id,x.dzien,x.inny?konta.get(x.inny):null,stan,odciski.get(x),JSON.stringify(dane))
     ile[stary?'zmienione':'nowe']++
   }
   return ile
@@ -218,6 +268,7 @@ export async function wczytaj({paczka,katalog,odczytajMedia,org='biegamy',nazwaO
   let one=null
   try{
     tabeleDawne(db)
+    const kalendarz=terminy(db).zDawnych
     const wczesniej=db.prepare('SELECT zrodlo FROM dawne_osoby WHERE org=?').all(org).map(r=>r.zrodlo)
     // Dogrywka: ten sam trening, zapisany w obu aplikacjach osobno, zostaje w dzienniku One raz. Niepewny czeka na odpowiedź osoby.
     const gen=new DatabaseSync(pliki.genesis,{readOnly:true,timeout:5000})
@@ -232,7 +283,7 @@ export async function wczytaj({paczka,katalog,odczytajMedia,org='biegamy',nazwaO
     zglos('Konta gotowe: nowych '+nowe.length)
     const ksiega=new Map(db.prepare('SELECT tabela,klucz,los,odcisk FROM dawne_rekordy WHERE org=?').all(org).map(r=>[r.tabela+'\n'+r.klucz,r]))
     const znane=new Map([...ksiega].map(([k,r])=>[k,r.los]))
-    const uwagi={...w.uwagi,zmienionePoPrzejsciu:0,zmienioneWyniki:[]},historia={nowe:0,zmienione:0,bezZmian:0}
+    const uwagi={...w.uwagi,zmienionePoPrzejsciu:0,odwolanePlany:0,wycofaneStarty:0,zmienioneWyniki:[]},historia={nowe:0,zmienione:0,bezZmian:0}
     const polaczenie=db.prepare("SELECT name FROM sqlite_master WHERE name='intervals_polaczenia'").get()&&db.prepare('SELECT 1 FROM intervals_polaczenia WHERE konto=?')
     const wydarzenie=db.prepare('INSERT INTO dawne_wydarzenia(org,rodzaj,id,dzien,dane) VALUES(?,?,?,?,?) ON CONFLICT(org,rodzaj,id) DO UPDATE SET dzien=excluded.dzien,dane=excluded.dane')
     // Wynik zakończonej akcji jest ostateczny od chwili, gdy One poznało go po dniu rozliczenia. Późniejsza zmiana w starej bazie trafia do raportu.
@@ -247,7 +298,7 @@ export async function wczytaj({paczka,katalog,odczytajMedia,org='biegamy',nazwaO
       wydarzenie.run(org,x.rodzaj,x.id,x.dzien,JSON.stringify(x.dane))
     }})
     for(const o of w.osoby)if(konta.has(o.ath)){
-      const ile=razem(db,()=>historiaOsoby({db,w,o,konta,org,zegarekWOne:!!polaczenie&&!!polaczenie.get(konta.get(o.ath)),uwagi,zamkniete}))
+      const ile=razem(db,()=>historiaOsoby({db,w,o,konta,org,zegarekWOne:!!polaczenie&&!!polaczenie.get(konta.get(o.ath)),uwagi,zamkniete,kalendarz,teraz}))
       for(const k of Object.keys(historia))historia[k]+=ile[k]
     }
     const spolecznie=spolecznosc({db:hv,w,konta,org,znane,teraz})
@@ -269,7 +320,7 @@ export async function wczytaj({paczka,katalog,odczytajMedia,org='biegamy',nazwaO
     const wPaczce=new Set(w.los.map(l=>l.tabela+'\n'+l.klucz)),zniknely=[...ksiega.values()].filter(r=>!wPaczce.has(r.tabela+'\n'+r.klucz)).map(({tabela,klucz})=>({tabela,klucz}))
     zglos('Historia i społeczność gotowe')
     one=otworzOne(katalog,{zegar})
-    const dziennik={zapisane:0,osobne:0,byly:0},stan=db.prepare('SELECT stan FROM dawne_osoby WHERE org=? AND konto=?')
+    const dziennik={zapisane:0,osobne:0,byly:0,aktywnosci:0,podobneAktywnosci:0},stan=db.prepare('SELECT stan FROM dawne_osoby WHERE org=? AND konto=?')
     let czekaOsob=0
     for(const o of w.osoby){
       const konto=konta.get(o.ath)

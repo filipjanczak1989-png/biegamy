@@ -1,5 +1,6 @@
 import {czyProbka,podsumujGpx,czytajGpx,czytajFit,limitPliku,miary,kroki,analizujLapy,przypisz,zgodnosc,bezTetna} from './lapy.mjs'
 import {prosbaOZgode} from './odczucia.mjs'
+import {km,czas} from './widok-planu.mjs'
 
 const fmt=n=>Number(n.toFixed(2)).toLocaleString('pl-PL')
 const wartosc=(n,j)=>n==null?'':fmt(n)+' '+j
@@ -35,6 +36,21 @@ export function raportFit(panel,r,b,el){
     const tempa=r.wpisy.filter(x=>x.etap===i+1&&Number.isFinite(x.tempo)).map(x=>x.tempo)
     if(tempa.length<2)continue
     const rozstep=Math.max(...tempa)-Math.min(...tempa)
+    if(panel){
+      const wykres=el(panel,'figure','','sig-tempo')
+      el(wykres,'figcaption',(i+1)+'. '+blok.rodzaj+' · tempo zmierzonych powtórzeń (s/km)')
+      const max=Math.max(...tempa)
+      for(const w of r.wpisy){
+        if(w.etap!==i+1||!Number.isFinite(w.tempo))continue
+        const pasek=el(wykres,'div')
+        el(pasek,'span',(r.plik.format==='gpx'?'GPX ':'FIT ')+w.lap)
+        const slupek=el(pasek,'progress')
+        slupek.max=max
+        slupek.value=w.tempo
+        slupek.setAttribute('aria-hidden','true')
+        el(pasek,'b',fmt(w.tempo))
+      }
+    }
     el(panel,'p',(i+1)+'. '+blok.rodzaj+' · Rozstęp tempa '+fmt(rozstep)+' s/km · '+tempa.length+' z '+blok.powtorzenia+' powtórzeń z tempem')
   }
   const poprzedni=new Map(),opisy=new Map()
@@ -223,7 +239,7 @@ export function samodzielnyGpx(root,{api,el,przycisk,poZapisie=()=>{}}){
     try{wersja=(await api('porownaj')).wersja}
     catch{if(nr===proba)panel.textContent='Brak dostępu do dziennika. Wybierz plik ponownie po połączeniu.';return}
     if(nr!==proba||!panel.isConnected)return
-    panel.textContent=new Date(w.utc).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'})+' (Warszawa) · około '+w.metry+' m · '+w.czas+' s łącznie z postojami. Czas ruchu nieznany.'
+    panel.textContent=new Date(w.utc).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'})+' (Warszawa) · około '+km(w.metry)+' · '+czas(Math.round(w.czas))+' łącznie z postojami. Czas ruchu nieznany.'
     if(w.lukaMs)el(panel,'p','Czas obejmuje '+fmt(w.lukaMs/1000)+' s bez zapisu między segmentami.')
     const wynik=el(panel,'div')
     const zapisz=async osobny=>{
@@ -231,7 +247,7 @@ export function samodzielnyGpx(root,{api,el,przycisk,poZapisie=()=>{}}){
       plik.disabled=true
       try{
         const r=await api('zapiszGpx',{lapy,wersja,potwierdzam:true,...(osobny?{osobny}:{})})
-        panel.textContent=r.powtorzenie?'Ten ślad jest już w dzienniku.':'Bieg GPX zapisany w dzienniku · '+w.metry+' m.'
+        panel.textContent=r.powtorzenie?'Ten ślad jest już w dzienniku.':'Bieg GPX zapisany w dzienniku · '+km(w.metry)+'.'
         plik.value=''
         await poZapisie()
       }catch(e){

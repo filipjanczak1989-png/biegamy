@@ -4,26 +4,64 @@ import {rozwinPomiar} from './widok-pomiaru.mjs'
 import {wzorceBiegow,rozpisz,edytorOdcinkow,czasPlanu,celBiegu} from './odcinki.mjs'
 import {panelOkresu,miesiacPlanu} from './okres.mjs'
 import {formularzOceny,odczucia} from './odczucia.mjs'
+import {POZABIEGOWE as inne} from './rodzaje.mjs'
 import {listaTygodnia} from '/lista-tygodnia.mjs'
 import {celTygodnia} from '/cele.mjs'
 import {jadlo} from './jadlo.mjs'
+import {laboratorium} from './laboratorium.mjs'
+import {km,czas} from './widok-planu.mjs'
 import {odznaki} from '/katalog.js'
 const dni=['Pon','Wt','Śr','Czw','Pt','Sob','Ndz']
 const klucz=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
 
-export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal},przed=null){
-  const otworz=nr=>widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal},nr)
+export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,od,generator,skad},przed=null){
+  const otworz=nr=>widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,od,generator,skad},nr)
+  // Ekran otwarty z innego ekranu pamięta drogę, więc „Wróć” prowadzi tam, skąd osoba przyszła, a nie zawsze na start.
+  const idz=(t,kto=null)=>widok(t,kto,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,generator,skad:{typ,cel,skad}})
   const dalej=()=>otworz(przed)
   root.replaceChildren()
   const pasek=el(root,'div','','wiersz')
-  przycisk(pasek,cel?'Wróć do planowania':'Wróć do tygodnia',pokaz)
+  przycisk(pasek,cel||['Poranny przegląd','Zespół','Zgłoszenia bólu','Porównanie zawodników','Warsztat planów','Rozmowy','Zawody'].includes(typ)?'Wróć do planowania':'Wróć do tygodnia',pokaz)
+  if(skad)przycisk(pasek,'Wróć · '+skad.typ,()=>widok(skad.typ,skad.cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,generator,skad:skad.skad}))
   if(typ!=='Odznaki')przycisk(pasek,'Odśwież widok',dalej)
+  root.dataset.ekran=typ
   el(root,'h1',typ)
   const rozszerzony=document.documentElement.hasAttribute('data-heritage'),beta=document.documentElement.hasAttribute('data-beta')
+  if(beta&&['Starty','Starty zawodnika'].includes(typ)){
+    await (await import('./widok-startow.mjs')).widokStartow(cel,{root,el,przycisk,lista,api},generator)
+    if(cel)return
+  }
+  if(beta&&typ==='Zawody')return (await import('./widok-startow.mjs')).widokZawodow({root,el,przycisk,lista,api})
   if(rozszerzony&&!cel&&['Moderacja','Profil','Cele','Wyzwania','Pojedynki','Starty','Miasto Dobra','Społeczność','Odznaki'].includes(typ)){
     const {wspolny}=await import('./heritage/wspolny.mjs')
-    return wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed,dni,odznaki})
+    await wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed,dni,odznaki})
+    if(typ==='Moderacja'&&beta)await (await import('./widok-rozmow.mjs')).zgloszoneWiadomosci({root,el,przycisk,api},dalej)
+    return
   }
+  if(['Rozmowy','Powiadomienia'].includes(typ)){
+    const m=await import('./widok-rozmow.mjs'),n={root,el,przycisk,lista,api}
+    return typ==='Rozmowy'?m.widokRozmowTrenera(n,idz):m.widokPowiadomien(n,t=>idz(t,null),dalej)
+  }
+  if(typ==='Dziennik treningów')return (await import('./widok-treningow.mjs')).widokTreningow(cel,{root,el,przycisk,lista,api})
+  if(['Poranny przegląd','Zespół','Warsztat planów','Notatki i bloki'].includes(typ)){
+    const m=await import('./widok-trenera.mjs'),n={root,el,przycisk,lista,api}
+    if(typ==='Poranny przegląd')return m.widokPrzegladu(n,idz,{wiadomosci:beta})
+    return typ==='Zespół'?m.widokZespolu(n,idz):typ==='Warsztat planów'?m.widokWarsztatu(n):m.widokNotatek(cel,n)
+  }
+  if(['Profil sportowy','Porównywarka','Porównanie zawodników'].includes(typ)){
+    const m=await import('./widok-sportowy.mjs'),n={root,el,przycisk,lista,api}
+    return typ==='Profil sportowy'?m.widokProfiluSportowego(cel,n,idz):typ==='Porównywarka'?m.widokPorownywarki(n):m.widokPorownaniaOsob(n)
+  }
+  if(['Ból i dyskomfort','Zgłoszenia bólu'].includes(typ)){
+    const m=await import('./widok-bol.mjs'),n={root,el,przycisk,lista,api}
+    return typ==='Zgłoszenia bólu'?m.widokZgloszen(n,idz):m.widokBolu(cel,n)
+  }
+  if(['Dziennik żywieniowy','Dieta zawodnika'].includes(typ)){
+    const m=await import('./widok-zywienia.mjs'),n={root,el,przycisk,lista,api}
+    return cel?m.widokDiety(cel,n):m.widokZywienia(n)
+  }
+  if(typ==='Forma i analiza')return (await import('./widok-analizy.mjs')).widokAnalizy(cel,{root,el,przycisk,lista,api},idz)
+  if(typ==='Plan i wykonanie')return (await import('./widok-planu.mjs')).widokPlanu(cel,{root,el,przycisk,lista,api},()=>idz('Dziennik treningów',cel),od)
   if(typ==='Moje wizyty'){
     const {wpisy,wejscia,terminy}=await api('mojeWizyty',{grafik:true})
     el(root,'p','Pozostałe wejścia na karnecie · '+wejscia,'uwaga')
@@ -238,7 +276,9 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     const wynikiFit=historiaFit&&el(historiaFit,'div')
     const zmianaFit=()=>{if(wynikiFit)wynikiFit.replaceChildren()}
     let odswiezFit=()=>{}
-    if(historiaFit&&rozszerzony)samodzielnyGpx(historiaFit,{api,el,przycisk,poZapisie:()=>odswiezFit()})
+    // Przycisk pokazuje się tylko temu, komu serwer zapis przyjmie. Do odpowiedzi serwera uznajemy, że nie przyjmie.
+    const zapisPliku=!!historiaFit&&rozszerzony&&(await api('prawoImportu')).zapis
+    if(zapisPliku)samodzielnyGpx(historiaFit,{api,el,przycisk,poZapisie:()=>odswiezFit()})
     if(historiaFit){
       const strona=async(przed=null)=>{
         wynikiFit.replaceChildren()
@@ -250,20 +290,20 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         for(const w of bezPlanu.slice(0,20)){
           const r=el(wynikiFit,'div','','linia'),x=w.wersje.at(-1)
           el(r,'b',w.dzien+' · Bieg bez planu · GPX · szacunek')
-          el(r,'span',(x.metry/1000).toLocaleString('pl-PL',{maximumFractionDigits:3})+' km · '+x.czas.toLocaleString('pl-PL')+' s z postojami')
+          el(r,'span',(x.metry/1000).toLocaleString('pl-PL',{maximumFractionDigits:3})+' km · '+czas(x.czas)+' z postojami')
           el(r,'span',x.aktywny?'W dzienniku. Liczy się raz i nie zalicza zadanego treningu.':'Wycofany z dziennika.')
         }
         if(bezPlanu.length)el(wynikiFit,'p',(bezPlanu.length>20?'Wcześniejszych biegów bez planu · '+(bezPlanu.length-20)+'. ':'')+'Bieg bez planu poprawisz albo wycofasz w Moim tygodniu, w dzienniku biegów.')
         if(wynik.wpisy.length)el(wynikiFit,'p','Daty według czasu w Warszawie. Suma okrążeń obejmuje trucht i przerwy. Czas stopera nie określa czasu ruchu. '+(beta?'Do dziennika trafia dopiero bieg, który zatwierdzisz.':'Dane próbne poza statystykami sportowymi.'))
-        else if(!bezPlanu.length)el(wynikiFit,'p','Nie masz jeszcze wpisów FIT ani GPX. Otwórz odcinki biegu w kalendarzu i wybierz plik'+(rozszerzony?' albo dodaj bieg GPX bez planu':'')+'.')
+        else if(!bezPlanu.length)el(wynikiFit,'p','Nie masz jeszcze wpisów FIT ani GPX. Otwórz odcinki biegu w kalendarzu i wybierz plik'+(zapisPliku?' albo dodaj bieg GPX bez planu':'')+'.')
         for(const x of wynik.wpisy){
           const r=el(wynikiFit,'div','','linia')
           el(r,'b',x.data+' · '+x.typ+' · '+(x.dostawca==='gpx'?'GPX · szacunek':x.proba?'Próba syntetyczna':'Niezweryfikowany FIT'))
-          el(r,'span',(x.metry==null?'Brak dystansu':x.metry.toLocaleString('pl-PL')+' m')+' · '+(x.stoper==null?'Brak czasu stopera':x.stoper.toLocaleString('pl-PL')+' s na stoperze'))
+          el(r,'span',(x.metry==null?'Brak dystansu':km(x.metry))+' · '+(x.stoper==null?'Brak czasu stopera':czas(Math.round(x.stoper))+' na stoperze'))
           if(x.dostawca==='gpx'){
-            el(r,'span','Segmenty GPX · '+x.segmenty+' · czas między punktami z postojami · '+x.czasSegmentow.toLocaleString('pl-PL')+' s')
+            el(r,'span','Segmenty GPX · '+x.segmenty+' · czas między punktami z postojami · '+czas(Math.round(x.czasSegmentow)))
             if(x.przerwyZapisu)el(r,'span','Poza segmentami · '+x.przerwyZapisu.toLocaleString('pl-PL')+' s bez zapisu')
-            el(r,'span','Przypisanie segmentów nie zapisuje biegu. Aby go zapisać osobno, wybierz „Dodaj bieg GPX bez planu”.')
+            el(r,'span','Przypisanie segmentów nie zapisuje biegu.'+(zapisPliku?' Aby go zapisać osobno, wybierz „Dodaj bieg GPX bez planu”.':''))
           }
           el(r,'span','Wersja wpisu '+x.wersja+' · '+(x.aktywna?'Przypisano ręcznie':'Wycofano przypisanie'))
           el(r,'span','Plan nr '+x.bieg+' · wersja '+x.plan+' · '+x.termin+(x.aktualna?'':' · archiwalna'))
@@ -279,7 +319,8 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
               edytujFit(panel,{wersja:x.plan,data:x.termin,odcinki:m.odcinki},m,{el,lista,przycisk,api},()=>strona(przed))
             })
           }
-          if(x.dostawca==='fit'&&x.aktywna&&(x.dostep&&x.aktualna||x.przyjeta&&x.przyjeta!==x.wersja)){
+          if(rozszerzony&&!zapisPliku&&x.dostawca==='fit'&&x.aktywna&&!x.przyjeta)el(r,'span','Plik służy tu do porównania z planem. Zapis biegów z plików do dziennika nie jest włączony w tej organizacji. Dodaj bieg ręcznie albo z zegarka.')
+          else if(x.dostawca==='fit'&&x.aktywna&&(x.dostep&&x.aktualna||x.przyjeta&&x.przyjeta!==x.wersja)){
             const pole=el(r,'div')
             const ref={id:x.id,plan:x.plan,wersja:x.wersja}
             const sprawdz=async()=>{
@@ -292,7 +333,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
                 return
               }
               const token=klucz()
-              el(pole,'p',(beta?'Zapis':'Zapis lokalny')+' · wersja '+x.wersja+' · '+x.metry+' m. Zapiszesz cały bieg z przerwami, bez trasy GPS. Dostęp trenera zależy od zgody i historii współpracy. Bez publikacji.')
+              el(pole,'p',(beta?'Zapis':'Zapis lokalny')+' · wersja '+x.wersja+' · '+km(x.metry)+'. Zapiszesz cały bieg z przerwami, bez trasy GPS. Dostęp trenera zależy od zgody i historii współpracy. Bez publikacji.')
               const zapisz=async(wybor,w=info.kolizje[0])=>{
                 const q={...ref,klucz:token}
                 let decyzja
@@ -310,7 +351,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
               }
               if(info.kolizje.length){
                 for(const w of info.kolizje){
-                  el(pole,'p','Podobny wpis: '+w.dostawca+' · '+w.dzien+' · '+w.metry+' m · '+w.wpis)
+                  el(pole,'p','Podobny wpis: '+w.dostawca+' · '+w.dzien+' · '+km(w.metry)+' · '+w.wpis)
                   if(info.stan!=='korekta')przycisk(pole,'To ten sam bieg · zachowaj poprzedni wpis',()=>zapisz('duplikat',w))
                 }
                 przycisk(pole,'Potwierdzam osobny bieg FIT',()=>zapisz('osobny'))
@@ -349,7 +390,6 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       if(cel)przycisk(belka,'Zaplanuj bieg',()=>edytuj(),'glowny')
       if(!plan.length)el(blok,'p',tylkoPlan?'Wybierz tydzień od poniedziałku do niedzieli lub dodaj jeden trening.':'Nie ma jeszcze zaplanowanych biegów.')
       const edytor=el(blok,'div')
-      const inne=['Trening siłowy','Rower','Regeneracja','Dzień wolny']
       function notatka(r,w){
         const x=el(el(r,'label','Opis trenera'),'textarea')
         x.maxLength=600
@@ -766,29 +806,64 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         el(r,'span','Bieg nr '+b.id+' · wersja '+b.wersja)
         const pomiar=pomiaryWersji.get(b.wersja)
         if(pomiar)przycisk(r,'Sprawdź odcinki nr '+b.id,pomiar)
+        const dnia=x=>x.dzien?' · bieg z dnia '+x.dzien:''
         if(!w){
-          el(r,'span',b.sekundy?'Plan zawiera czas. Sam dystans nie potwierdza wykonania.':'Brak powiązanego wyniku')
+          const c=b.naCzas
+          if(c)el(r,'strong','Wykonano '+Math.round(c.sekundy/60)+' min · '+c.procent.toLocaleString('pl-PL')+'% czasu'+dnia(c))
+          else el(r,'span',b.niewykonany?'Oznaczony przez zawodnika jako niewykonany.':b.sekundy?'Plan zawiera czas. Sam dystans nie potwierdza wykonania.':'Brak powiązanego wyniku')
           continue
         }
-        el(r,'strong','Wykonano '+km(w.metry)+' · '+w.procent.toLocaleString('pl-PL')+'%')
+        el(r,'strong','Wykonano '+km(w.metry)+' · '+w.procent.toLocaleString('pl-PL')+'%'+dnia(w))
         el(r,'span',w.roznica===0?'Zgodnie z dystansem':km(Math.abs(w.roznica))+(w.roznica>0?' ponad plan':' poniżej planu'))
-        el(r,'span',(beta?'Z dziennika · ':'Import próbny · ')+w.dostawca)
+        el(r,'span',w.dostawca==='reczny'?'Wpis ręczny':(beta?'Z dziennika · ':'Import próbny · ')+w.dostawca)
       }
     }
     if(h.importy&&h.importy.stan!=='brak wpisów'){
       const biegi=el(root,'section','','zapis')
-      el(biegi,'h2',beta?'Zapisane biegi a plan':'Import próbny a plan')
+      el(biegi,'h2',beta||h.wybory||h.importy.wyniki.some(w=>w.decyzja)?'Zapisane biegi a plan':'Import próbny a plan')
       if(h.importy.stan==='awaria')el(biegi,'p','Nie udało się odczytać kalendarza. Odśwież widok, żeby spróbować ponownie.')
       if(h.importy.stan==='konflikt')el(biegi,'p','Najpierw trzeba rozstrzygnąć, czy oba urządzenia zapisały ten sam bieg.')
       if(h.importy.stan==='brak źródła')el(biegi,'p','Brak kalendarza z dnia importu. Bieg nie zmienia realizacji planu.')
       for(const w of h.importy.wyniki){
         const km=(w.metry/1000).toLocaleString('pl-PL',{maximumFractionDigits:3})
-        el(biegi,'strong',w.data+' · '+km+' km · '+w.dostawca)
-        const opis=w.planned_training_id?'Dystans pozwala powiązać bieg z planem.':
+        const wybor=h.wybory?.find(x=>x.id===w.id&&x.dostawca===w.dostawca)
+        const utc=wybor?.utc??w.utc
+        const godzina=Number.isSafeInteger(utc)?new Date(utc).toLocaleTimeString('pl-PL',{timeZone:'Europe/Warsaw',hour:'2-digit',minute:'2-digit'}):''
+        const zrodlo=w.dostawca==='reczny'?'Wpis ręczny':w.dostawca
+        el(biegi,'strong',w.data+(godzina?' · '+godzina:'')+' · '+km+' km · '+zrodlo)
+        if(wybor){
+          const opcje=wybor.plany.map(id=>{
+            const b=h.biegi.plan.find(x=>x.id===id&&!x.dawny)
+            return [id,'Nr '+id+' · '+b.typ+' · '+celBiegu(b.metry)+(b.opis?' · '+b.opis:'')]
+          })
+          const wyborPlanu=lista(biegi,godzina?'Plan dla biegu o '+godzina+' (czas polski)':'Plan dla biegu bez godziny startu',
+            [['','Wybierz jednostkę'],...opcje,['brak','Bez przypisania']],w.decyzja==='wybrano'?w.domkniecie.slice(5):'')
+          wyborPlanu.style.maxWidth='100%'
+          przycisk(biegi,'Zapisz przypisanie',async()=>{
+            if(!wyborPlanu.value)return 'Wybierz jednostkę lub „Bez przypisania”.'
+            const plan=wyborPlanu.value==='brak'?null:Number(wyborPlanu.value)
+            try{
+              await api('koryguj',{operacja:'przypisz',id:w.id,dostawca:w.dostawca,plan,stan:wybor.stan,wersja:wybor.wersja})
+            }catch(e){
+              if(e.message!=='409')throw e
+              await dalej()
+              return 'Plan lub dziennik uległ zmianie. Sprawdź bieżące przypisania i wybierz ponownie.'
+            }
+            await dalej()
+            return plan===null?'Bieg pozostał w dzienniku bez przypisania.':'Przypisano bieg do jednostki nr '+plan+'.'
+          })
+        }
+        const wskazany=h.realizacja?.find(r=>[r.wykonanie,r.naCzas].some(x=>x?.id===w.id&&x.dostawca===w.dostawca))
+        const opis=w.decyzja==='wybrano'?'Wybór zawodnika: bieg nr '+w.domkniecie.slice(5)+'.':
+          beta&&wskazany&&'bieg-'+wskazany.id!==w.planned_training_id?'Wykonuje bieg nr '+wskazany.id+' z dnia '+wskazany.data+'.':
+          beta&&w.planned_training_id&&!wskazany?'Ten bieg nie zalicza planu. Tak zdecydował zawodnik.':
+          w.decyzja==='bez planu'?'Bez przypisania.':
+          w.decyzja==='nieaktualne'?'Poprzednie przypisanie jest nieaktualne.':
+          w.planned_training_id?'Dystans pozwala powiązać bieg z planem.':
           w.domkniecie?'Znaleziono trening, ale dystans nie potwierdza powiązania.':'Brak jednoznacznego dopasowania.'
         el(biegi,'p',opis)
       }
-      if(h.importy.wyniki.length)el(biegi,'small','Podgląd bez zmiany planu.')
+      if(h.importy.wyniki.length)el(biegi,'small',h.wybory?'Wybór zmienia raport wykonania. Plan trenera pozostaje bez zmian.':'Podgląd bez zmiany planu.')
     }
     const bilans=el(root,'section','','zapis')
     el(bilans,'h2','Mobilność')
@@ -823,7 +898,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       const blok=el(root,'section','','uwaga')
       el(blok,'b','Mobilność · '+dni[w.dzien]+' · 16/16 ręcznie')
       el(blok,'p','Zapis · '+w.data+(w.aktualna?' · bieżący plan':' · archiwum'))
-      if(!cel)formularzOceny(blok,{...w,zgoda:h.zdrowie?.odczucia},{el,lista,przycisk,api},dalej)
+      if(!cel)formularzOceny(blok,{...w,zgoda:h.zdrowie?.odczucia,wglad:h.wgladTrenera},{el,lista,przycisk,api},dalej)
       else if(w.ocena){
         el(blok,'p','Samopoczucie · '+odczucia[w.ocena.feel])
         if(w.ocena.comment)el(blok,'p',w.ocena.comment).style.overflowWrap='anywhere'
@@ -893,21 +968,28 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     return
   }
   if(typ==='Wiadomości'){
+    const m=beta?await import('./widok-rozmow.mjs'):null
+    if(przed?.z)return m.widokRozmowy(przed,{root,el,przycisk,lista,api,sygnal},otworz)
+    if(m&&!cel)m.listaZawodnikow(root,await api('rozmowy',{}),{el,przycisk},otworz)
     const zakres=cel?{cel}:{}
     const stronaRozmowy=przed?{...zakres,przed}:zakres
     const w=await api('skrzynka',stronaRozmowy)
-    if(w.wstrzymane)el(root,'p','Zdarzenia oczekują na decyzję o imporcie.')
-    if(w.zdarzenia?.length){
-      el(root,'h2','Sport i społeczność')
-      for(const z of w.zdarzenia){
-        const r=el(root,'div','','wiersz')
-        el(r,'p',z.typ+(z.nowa?' · nowe':' · przeczytane'))
-        if(z.nowa)przycisk(r,'Przeczytano · '+z.typ,async()=>{
-          await api('heritage',{typ:'przeczytano',nr:z.nr})
-          await dalej()
-        })
+    // W Becie najpierw rozmowy, a zdarzenia pod nimi. Pełne centrum ma osobny ekran „Powiadomienia”.
+    const zdarzenia=()=>{
+      if(w.wstrzymane)el(root,'p','Zdarzenia oczekują na decyzję o imporcie.')
+      if(w.zdarzenia?.length){
+        el(root,'h2','Sport i społeczność')
+        for(const z of w.zdarzenia){
+          const r=el(root,'div','','wiersz')
+          el(r,'p',z.typ+(z.nowa?' · nowe':' · przeczytane'))
+          if(z.nowa)przycisk(r,'Przeczytano · '+z.typ,async()=>{
+            await api('heritage',{typ:'przeczytano',nr:z.nr})
+            await dalej()
+          })
+        }
       }
     }
+    if(!beta)zdarzenia()
     if(!cel){
       const box=el(root,'section','','uwaga')
       const licznik=el(box,'h2','Odpowiedzi trenera')
@@ -987,6 +1069,8 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       }
       if(aktywny())setTimeout(sprawdz,5000)
     }
+    if(w.rozmowa===false){el(root,'p','Rozmowa z trenerem otworzy się, gdy będziesz mieć trenera i dasz mu zgodę na plan lub treningi.','sub');zdarzenia();return}
+    if(m)el(root,'h2',cel?'Rozmowa':'Trener')
     el(root,'p',(beta?'Rozmowa · ':'Rozmowa testowa · ')+(cel?'z podopiecznym':'z trenerem')+'. Oznaczenie odczytu zobaczy rozmówca.')
     const r=el(root,'div','','wiersz')
     const pole=el(el(r,'label','Własna wiadomość (do 1000 znaków)'),'textarea')
@@ -994,7 +1078,14 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     pole.rows=3
     const tekst=lista(r,'Wiadomość',w.zdania.map((x,i)=>[i,x]))
     let poprzednia,token
+    const nadaj=m?.wyslijZeZdjeciem(r,zakres,pole,{el,api})
     const wyslij=przycisk(r,'Wyślij',async()=>{
+      if(nadaj?.foto.wybrane()){
+        const o=await nadaj.wyslij('wiadomosc')
+        if(o.odmowa)return o.odmowa
+        await otworz(null)
+        return 'Wiadomość wysłana.'
+      }
       if(pole.value&&!pole.value.trim())return 'Wpisz treść lub wyczyść pole, aby wysłać gotowe zdanie.'
       const dane=pole.value?{tekst:pole.value.trim()}:{wybor:+tekst.value}
       const podpis=JSON.stringify(dane)
@@ -1009,10 +1100,12 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     }
     if(!w.wiadomosci.length)el(root,'p','W tej rozmowie nie ma jeszcze wiadomości.')
     if(przed)przycisk(root,'Najnowsze wiadomości',()=>otworz(null))
+    const zdjeciaRozmowy=m?.pokazZdjecie
     for(const m of w.wiadomosci){
       const d=el(root,'section','','uwaga')
       el(d,'small',m.dzien+' · '+(m.wlasna?(m.przeczytana?'Ty · oznaczona jako przeczytana':'Ty · bez potwierdzenia odczytu'):cel?'Zawodnik':'Trener'))
       el(d,'p',m.tekst,'wiadomosc-tekst')
+      await zdjeciaRozmowy?.(d,m,cel,{el,przycisk,api},dalej)
       if(m.nowa)przycisk(d,'Oznacz jako przeczytaną',async()=>{
         await api('przeczytano',{...stronaRozmowy,nr:m.nr})
         await dalej()
@@ -1020,6 +1113,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       })
     }
     if(w.przed)przycisk(root,'Starsze wiadomości',()=>otworz(w.przed))
+    if(beta)zdarzenia()
     return
   }
   if(typ==='Społeczność')return mobilnosc({root,el,przycisk,api,dalej,dni})
@@ -1027,20 +1121,35 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   el(root,'small',d.nazwa+' · '+d.data)
   if(typ==='Mój dzień'){
     const {plan,indeks,serie,cel,metry}=d.tydzien
-    const otworz=temat=>widok(temat,null,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal})
+    const otworz=temat=>idz(temat,null)
     const widokDnia=el(root,'section','','przeglad')
-    const lewa=el(widokDnia,'div')
+    const kolumna=el(widokDnia,'div')
+    const lewa=el(kolumna,'div','','sig-start')
     const prawa=el(widokDnia,'div')
+    // Linie bieżni rysujemy raz, bez animacji i bez pobierania obrazu.
+    const tor=document.createElementNS('http://www.w3.org/2000/svg','svg')
+    tor.setAttribute('viewBox','0 0 360 200')
+    tor.setAttribute('aria-hidden','true')
+    tor.setAttribute('class','sig-tor')
+    for(let i=0;i<9;i++){
+      const linia=document.createElementNS(tor.namespaceURI,'path')
+      linia.setAttribute('d','M'+(365-i*19)+' -12 Q'+(335-i*18)+' 100 '+(205-i*14)+' 122 T'+(-50-i*15)+' 260')
+      linia.setAttribute('stroke',i===4?'#ff7335':'#e37e46')
+      linia.setAttribute('stroke-width',i===4?'7':'1')
+      tor.append(linia)
+    }
+    lewa.append(tor)
     const {biegowy}=d.tydzien
     const wolny=i=>biegowy[i].some(w=>w.typ==='Dzień wolny')
     const opisBiegu=w=>[w.typ,w.typ==='Dzień wolny'?null:w.minuty?w.minuty+' min':celBiegu(w.metry,czasPlanu(w)).replace(' km','\u00a0km'),w.opis].filter(Boolean).join(' · ')
     if(biegowy[indeks].length){
-      el(lewa,'p','Dziś w kalendarzu trenera')
+      const moje=biegowy[indeks].filter(w=>w.wlasny).length
+      el(lewa,'p',!moje?'Dziś w kalendarzu trenera':moje===biegowy[indeks].length?'Dziś w Twoim planie':'Dziś w planie')
       for(const w of biegowy[indeks]){
         el(lewa,'h2',opisBiegu(w))
         if(w.odcinki)el(lewa,'p',rozpisz(w.odcinki).opis)
       }
-      if(d.plan==='Mobilność'&&!wolny(indeks))el(lewa,'p','Dodatkowo · Mobilność')
+      if(d.plan==='Mobilność'&&!wolny(indeks)&&!biegowy[indeks].some(w=>w.typ===d.plan))el(lewa,'p','Dodatkowo · Mobilność')
     }else{
       const wolne=d.plan==='Odpoczynek'
       el(lewa,'p',wolne?'Dziś odpoczywasz.':d.plan?'Cześć! Dziś w planie':'Cześć!')
@@ -1048,22 +1157,35 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     }
     const akcje=el(lewa,'div','','wiersz akcje-dnia')
     const rozpiska=plan.map((typ,i)=>!biegowy[i].length||typ==='Mobilność'&&!wolny(i)?typ:biegowy[i].map(opisBiegu).join(' + '))
-    listaTygodnia(lewa,el,dni,rozpiska,indeks,serie)
+    listaTygodnia(kolumna,el,dni,rozpiska,indeks,serie)
     for(const [i,t] of plan.entries())if(t==='Mobilność'&&!wolny(i)&&biegowy[i].length){
-      lewa.querySelectorAll('.dni-planu li span')[i].textContent+=' + '+biegowy[i].map(opisBiegu).join(' + ')
+      kolumna.querySelectorAll('.dni-planu li span')[i].textContent=[...biegowy[i].some(w=>w.typ===t)?[]:[t],...biegowy[i].map(opisBiegu)].join(' + ')
     }
     if(d.plan==='Mobilność'&&!wolny(indeks)){
       const przyc=serie[indeks]===16?'Zobacz podsumowanie':serie[indeks]?'Wznów z Czesławem':'Ćwicz z Czesławem'
       przycisk(akcje,przyc,()=>uruchom('Mobilność',d),'glowny')
     }
     przycisk(akcje,'Kalendarz',()=>uruchom('Kalendarz',d))
-    przycisk(akcje,'Czesław Next',()=>uruchom('Czesław Next',d))
-    el(lewa,'p','Mobilność w tygodniu · '+d.wykonane+' z '+d.zaplanowane+' ukończonych zajęć.')
+    el(kolumna,'p','Mobilność w tygodniu · '+d.wykonane+' z '+d.zaplanowane+' ukończonych zajęć.')
     const wynik=celTygodnia({cel,metry})
     el(prawa,'h2','Cel tygodnia')
     if(wynik){
       const km=m=>(m/1000).toLocaleString('pl-PL')
       el(prawa,'b',km(wynik.suma)+' z '+km(cel)+' km · '+wynik.procent+'%')
+      const obrecz=document.createElementNS(tor.namespaceURI,'svg')
+      obrecz.setAttribute('viewBox','0 0 64 64')
+      obrecz.setAttribute('aria-hidden','true')
+      obrecz.setAttribute('class','sig-obrecze')
+      for(const procent of [100,Math.min(100,100*wynik.suma/cel)]){
+        const c=document.createElementNS(tor.namespaceURI,'circle')
+        c.setAttribute('cx','32')
+        c.setAttribute('cy','32')
+        c.setAttribute('r','26')
+        c.setAttribute('pathLength','100')
+        c.setAttribute('stroke-dasharray',procent+' 100')
+        obrecz.append(c)
+      }
+      prawa.prepend(obrecz)
       const postep=el(prawa,'progress')
       postep.setAttribute('aria-label','Realizacja celu tygodniowego')
       postep.max=cel
@@ -1075,20 +1197,23 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     el(prawa,'h2','Wyzwanie dnia')
     el(prawa,'p',d.wyzwanie.opis+' · Podgląd bez naliczania.')
     przycisk(prawa,'Miasto Dobra',()=>otworz('Miasto Dobra'))
-    const r=el(lewa,'div','','wiersz')
-    for(const temat of ['Historia','Odznaki','Społeczność'])przycisk(r,temat,()=>otworz(temat))
-    if(d.tydzien.zgoda){
+    const r=el(kolumna,'div','','wiersz')
+    for(const temat of [...(rozszerzony?['Dziennik treningów']:[]),'Historia','Odznaki','Społeczność'])przycisk(r,temat,()=>otworz(temat))
+    laboratorium(kolumna,{el,przycisk},['Czesław Next'],t=>uruchom(t,d))
+    if(d.tydzien.zgoda||beta){
       let info
       try{info=await api('powiadomienia')}
       catch(e){
         if(['401','403'].includes(e.message))throw e
-        el(lewa,'p','Brak połączenia ze skrzynką. Odśwież widok.')
+        el(kolumna,'p','Brak połączenia ze skrzynką. Odśwież widok.')
       }
-      if(info?.dostepne){
+      if(info&&(info.dostepne||beta)){
         przycisk(r,'Wiadomości',()=>otworz('Wiadomości'))
-        if(info.odpowiedzi)el(lewa,'p','Nowe odpowiedzi trenera · '+info.odpowiedzi)
+        if(info.znajomi)przycisk(akcje,'Wiadomości od zawodników · '+info.znajomi,()=>otworz('Wiadomości'),'glowny')
+        if(info.odpowiedzi)el(kolumna,'p','Nowe odpowiedzi trenera · '+info.odpowiedzi)
+        if(info.podTreningami)przycisk(akcje,'Odpowiedź trenera pod treningiem · '+info.podTreningami,()=>otworz('Dziennik treningów'),'glowny')
         if(info.biegi)przycisk(akcje,'Zmiany w planie · '+info.biegi.nieprzeczytane,()=>otworz('Historia'),'glowny')
-        if(info.nowe)el(lewa,'p','Nieprzeczytane wśród ostatnich 30 wiadomości · '+info.nowe)
+        if(info.nowe)el(kolumna,'p','Nieprzeczytane wśród ostatnich 30 wiadomości · '+info.nowe)
       }
     }
     return

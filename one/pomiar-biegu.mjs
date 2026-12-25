@@ -379,7 +379,14 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu,wycofajImport,wlasnyFit){
       return {nr:0,historia:[],wpisy:[],serie:[],ocena:null,znacznik:null,uwagi:[]}
     const prawa=trener?p.zakresyRaportu(s,args[1]):{plan:true,tetno:true}
     // Bez zgody zawodnika na zapisywanie odczuć trener widzi okrążenia, które mu pokazano, ale nie ocenę.
-    const rozmowaDla=()=>{const w=rozmowa(args,historia.length,odbiorca,trener);return trener&&prawa.odczucia===false&&w.ocena?{...w,ocena:{feel:null,comment:''}}:w}
+    // Ponowne nadanie zakresu nie odsłania dawnych danych: ocena i tętno sprzed bieżącego okresu zakresu zostają dla trenera puste, okrążenia nie.
+    const odOdczuc=p.poczatekZakresu?.(s,args[1],'odczucia')??0,odTetna=trener?p.poczatekZakresu?.(s,args[1],'tetno')??0:0
+    const rozmowaDla=()=>{
+      const w=rozmowa(args,historia.length,odbiorca,trener),dawna=!(ostatnia.get(...args)?.czas>odOdczuc)
+      if(trener)return (prawa.odczucia===false||dawna)&&w.ocena?{...w,ocena:{feel:null,comment:''}}:w
+      // Okrążenia i ocenę pokazuje jedno zaznaczenie. Gdy trener widzi same okrążenia, bo ocena jest sprzed zgody na odczucia, zawodnik ma to wiedzieć.
+      return dawna&&w.ocena?.dlaTrenera&&(w.ocena.feel||w.ocena.comment)?{...w,ocena:{...w.ocena,zakryta:true}}:w
+    }
     let plik
     for(const partia of trener?importy.slice(-1):importy){
       const [hash,lapy,mapa,format='fit']=JSON.parse(partia.dane)
@@ -387,9 +394,11 @@ export function dziennikOdcinkow(db,zakres,wersjaPlanu,wycofajImport,wlasnyFit){
       for(const [i,w] of przypisz(lapy,bloki,mapa).entries()){
         if(format==='gpx')w.typ='segment GPX'
         else if(w.kadencja!=null)Object.assign(w,{sport:'bieg',jednostkaKadencji:'cykle/min'})
+        // Liczy się chwila zapisu okrążenia w One, nie dzień biegu: bieg sprzed zgody zaimportowany po niej jest nową daną.
+        const wiersz=historia[partia.pierwszy-1+i]
+        if(!prawa.tetno||trener&&!(wiersz.czas>odTetna))w.tetno=null
         if(trener)delete w.start
-        if(!prawa.tetno)w.tetno=null
-        Object.assign(historia[partia.pierwszy-1+i],w,{partia:partia.pierwszy})
+        Object.assign(wiersz,w,{partia:partia.pierwszy})
       }
     }
     for(const w of historia.slice((importy.at(-1)?.pierwszy??1)-1))stan.set(w.etap+'/'+w.raz,ocen(w,bloki))

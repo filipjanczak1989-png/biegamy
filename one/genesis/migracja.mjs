@@ -1,6 +1,6 @@
 import {MIGRACJA_DOZWOLONA} from '../migracja/decyzje.mjs'
 import {SYSTEM} from './genesis.mjs'
-import {wymagaj,kanon,skrot,idKonta,idOrg,ROLE,ZAKRESY,PLATFORMA} from './zdarzenia.mjs'
+import {wymagaj,kanon,skrot,idKonta,idOrg,ROLE,ZAKRESY_MIGRACJI as ZAKRESY,PLATFORMA} from './zdarzenia.mjs'
 
 // Próbna migracja wyłącznie rekordów syntetycznych. Plan jest czystą funkcją źródła,
 // wykonanie jest atomowe i powtarzalne. Rozbieżność z wcześniej przeniesionym rekordem

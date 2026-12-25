@@ -1,3 +1,4 @@
+import '../js/tekst.mjs'
 import '../js/przepisy-szukaj.mjs'
 import {prosbaOZgode} from './odczucia.mjs'
 import {porownajEnergie,celEnergii,skladPorcji,celMakro,porownajMakro} from './posilki.mjs'

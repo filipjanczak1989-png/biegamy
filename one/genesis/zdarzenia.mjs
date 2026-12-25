@@ -6,7 +6,10 @@ export const SCHEMAT=2
 // Schemat 1 powstawał wyłącznie w laboratorium (do 22.12.2026). Czytamy go, ale już nie piszemy.
 const SCHEMATY=[1,SCHEMAT]
 export const ROLE=['zawodnik','trener','wlasciciel','pracownik','administrator','klub','operator']
-export const ZAKRESY=['plan','treningi','tetno','odczucia','zywienie','wizyty']
+export const ZAKRESY=['plan','treningi','tetno','odczucia','zywienie','regeneracja','bol','wizyty']
+// Zakresy, które istniały, gdy dane przechodziły ze starej aplikacji i z laboratorium. Migracje liczą na tej liście: skróty dawnych
+// rekordów i decyzje „wymaga potwierdzenia” nie mogą się zmienić dlatego, że One dostał później nowy zakres. Tej listy się nie rusza.
+export const ZAKRESY_MIGRACJI=Object.freeze(['plan','treningi','tetno','odczucia','zywienie','wizyty'])
 export const PLATFORMA='platforma'
 // Bramki, do których organizacja wymaga osobnego dopuszczenia operatora. Tryb mówi, na jakich danych.
 // Dziś istnieje wyłącznie tryb syntetyczny. Dane rzeczywiste wymagają nowej decyzji i zmiany kontraktu.
@@ -18,7 +21,12 @@ export const ZAKRESY_MODERACJI=['zdjecia','wszystko']
 export const DOKUMENTY=['regulamin']
 // Rodzaje danych o zdrowiu. O każdy pytamy osobno i o każdym osoba decyduje sama, dla całego One, a nie dla organizacji. To nie jest zakres
 // dla trenera o tej samej nazwie: tu chodzi o to, czy One w ogóle przechowuje takie dane, a tam o to, czy zobaczy je trener.
-export const ZDROWIE=['tetno','odczucia','zywienie']
+export const ZDROWIE=['tetno','odczucia','zywienie','regeneracja','bol']
+// Zgody na przekazanie danych modelowi AI, osobno dla każdego celu. Ten sam mechanizm co przy danych o zdrowiu: decyduje wyłącznie osoba,
+// wersja to skrót tekstu, który widziała, cofnięcia są numerowane, a historia leży w dzienniku. Genesis zna same cele. Udzielić zgody da się
+// dopiero wtedy, gdy One ma zatwierdzony tekst dla danego celu (convergence/zgody-ai.mjs). Dziś nie ma żadnego.
+export const ZGODY_AI=['ai-czeslaw','ai-plan','ai-analiza','ai-raport','ai-zywienie','ai-zdjecia','ai-studio']
+export const ZGODY_OSOBY=[...ZDROWIE,...ZGODY_AI]
 export const POWODY_COFNIECIA=['decyzja-osoby','wniosek-osoby','odtworzenie-kopii']
 // Nazwa cofnięcia w rejestrze poza bazami, obok numerów usuniętych kont. Ukośnika nie ma w żadnym numerze konta, więc nic się nie pomyli.
 export const wpisCofniecia=({konto,kategoria,nr})=>[konto,kategoria,nr].join('/')
@@ -59,9 +67,9 @@ const katalog={
   'dokument.przyjety':{org:false,pola:['dokument','wersja'],ok:d=>DOKUMENTY.includes(d.dokument)&&/^[a-f0-9]{16}$/.test(d.wersja)},
   // Wersja to skrót tekstu, który osoba widziała. Cofnięcia są numerowane, żeby starsza kopia zapasowa wiedziała, których nie zna.
   // Wyczyszczenie potwierdza, że dane tego rodzaju zniknęły z pozostałych modułów.
-  'zdrowie.udzielona':{org:false,pola:['kategoria','wersja'],ok:d=>ZDROWIE.includes(d.kategoria)&&/^[a-f0-9]{16}$/.test(d.wersja)},
-  'zdrowie.cofnieta':{org:false,pola:['kategoria','nr','powod'],ok:d=>ZDROWIE.includes(d.kategoria)&&Number.isSafeInteger(d.nr)&&d.nr>0&&POWODY_COFNIECIA.includes(d.powod)},
-  'zdrowie.wyczyszczone':{org:false,pola:['kategoria','nr','mapa'],ok:d=>ZDROWIE.includes(d.kategoria)&&[d.nr,d.mapa].every(n=>Number.isSafeInteger(n)&&n>0)},
+  'zdrowie.udzielona':{org:false,pola:['kategoria','wersja'],ok:d=>ZGODY_OSOBY.includes(d.kategoria)&&/^[a-f0-9]{16}$/.test(d.wersja)},
+  'zdrowie.cofnieta':{org:false,pola:['kategoria','nr','powod'],ok:d=>ZGODY_OSOBY.includes(d.kategoria)&&Number.isSafeInteger(d.nr)&&d.nr>0&&POWODY_COFNIECIA.includes(d.powod)},
+  'zdrowie.wyczyszczone':{org:false,pola:['kategoria','nr','mapa'],ok:d=>ZGODY_OSOBY.includes(d.kategoria)&&[d.nr,d.mapa].every(n=>Number.isSafeInteger(n)&&n>0)},
   // Jednorazowy wstęp do zamkniętej Bety. Dziennik zna skrót kodu, nigdy sam kod.
   'wstep.wydany':{org:false,pola:['skrot'],ok:d=>/^[a-f0-9]{64}$/.test(d.skrot)},
   'wstep.cofniety':{org:false,pola:['skrot'],ok:d=>/^[a-f0-9]{64}$/.test(d.skrot)},

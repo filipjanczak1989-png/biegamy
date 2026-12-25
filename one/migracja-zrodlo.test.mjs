@@ -5,8 +5,9 @@ import {join} from 'node:path'
 import {jestPostgres,postgres} from './supabase-test/postgres.mjs'
 import {LOSY,TABELE,WIDOKI,WYCHODZACE,rozbieznosci} from './migracja/mapa-zrodla.mjs'
 import {czytajPaczke,eksport,odtworz,porownajPaczki,psql,rolaEksportu,sprawdzPaczke,sprawdzZrodlo} from './migracja/paczka.mjs'
-import {LOSY_REKORDU,POPRAWKA_GODZIN,godzinyZegarka,imieSpolecznosci,nazwaKonta,przeklad,typPlanu,zestawienie} from './migracja/przeklad.mjs'
-import {OGRANICZENIA,OSOBY,TAJNE,schemat,uid} from './migracja/stara-probna.mjs'
+import {LOSY_REKORDU,POPRAWKA_GODZIN,godzinyZegarka,imieSpolecznosci,nazwaKonta,przeklad,zestawienie} from './migracja/przeklad.mjs'
+import {jednostkaPlanu,odcinkiZKrokow,rozpiska} from './migracja/plan-dawny.mjs'
+import {OGRANICZENIA,OSOBY,TAJNE,daneProbne,schemat,uid} from './migracja/stara-probna.mjs'
 import {TERAZ,ath,scena} from './migracja/swiat-probny.mjs'
 
 const REPO=new URL('../',import.meta.url),czytaj=p=>readFileSync(new URL(p,REPO),'utf8'),kod=k=>e=>e.kod===k,pomin=jestPostgres?false:'brak Postgresa na tym komputerze'
@@ -53,7 +54,50 @@ test('nazwy: bez adresu, telefonu, linku i znaków sterujących, a społecznoś�
   for(const [co,ma] of [['  Ala \u0000 Kowalska\n-Żółć ','Ala Kowalska -Żółć'],['ala@example.test','Zawodnik BiegaMy'],['Ala 600700800','Zawodnik BiegaMy'],['https://example.org','Zawodnik BiegaMy'],['','Zawodnik BiegaMy'],[null,'Zawodnik BiegaMy'],['🏃','Zawodnik BiegaMy'],
     ['x'.repeat(80),'x'.repeat(48)]])assert.equal(nazwaKonta(co),ma)
   for(const [co,ma] of [['Ala Kowalska','Ala'],['Jo Nowak','Ktoś z BiegaMy'],['ala@example.test','Ktoś z BiegaMy'],['Bartłomiej','Bartłomiej'],[null,'Zawodnik']])assert.equal(imieSpolecznosci(co),ma)
-  assert.deepEqual(['Spokojny','wybieganie','Tempo','Interwały','Progresja','Start',null].map(typPlanu),['Spokojny bieg','Długi bieg','Bieg ciągły','Interwały','Progresja','Trening mieszany','Trening mieszany'])
+})
+
+test('plan trenera: słowa i liczby wchodzą do kalendarza bez poprawiania, a czego nie da się pokazać, tego nie zgadujemy',()=>{
+  const j=(type,o={},w)=>jednostkaPlanu({type,...o},w),typ=(...a)=>j(...a).jednostka?.typ
+  assert.deepEqual(['Spokojny','Bieg spokojny','wybieganie','Długi','Tempo','Interwały','Interwaly','Progresja','Fartlek'].map(n=>typ(n,{distance_km:'8.50'})),
+    ['Spokojny bieg','Spokojny bieg','Długi bieg','Długi bieg','Bieg ciągły','Interwały','Interwały','Progresja','Fartlek'],'przycisk trenera zapisuje „Interwaly” bez kreski')
+  assert.deepEqual(['Siłownia','Wzmacniający','Joga','Rower','Zastępczy','Mobilność'].map(n=>typ(n,{duration_min:40})),['Trening siłowy','Trening siłowy','Joga i mobilność','Rower','Inna aktywność','Mobilność'])
+  assert.equal(typ('Mobilność',{duration_min:15},{wlasna:true}),'Joga i mobilność','mobilność w One zadaje trener')
+  assert.deepEqual(j('Tempo',{distance_km:9,duration_min:45,pace:'4:50',heart_rate:'160-168',description:' 5 km w 4:50\r\n\r\n\r\n\r\nluźno \t na koniec\u0007 '}).jednostka,
+    {typ:'Bieg ciągły',metry:9000,opis:'5 km w 4:50\n\nluźno   na koniec\nCzas: 45 min · Tempo: 4:50 · Tętno: 160-168'})
+  assert.deepEqual(j('Spokojny',{duration_min:60,distance_km:0}).jednostka,{typ:'Spokojny bieg',metry:null,odcinki:[{rodzaj:'Bieg',sekundy:3600,powtorzenia:1,przerwa:0,tempo:null}]},'bieg na czas zostaje biegiem na czas')
+  assert.deepEqual([j('Regeneracja',{distance_km:5}),j('Regeneracja',{duration_min:30}),j('Start',{distance_km:21.0975,description:'Połówka'})].map(w=>w.jednostka),[
+    {typ:'Spokojny bieg',metry:5000,opis:'Regeneracja'},{typ:'Regeneracja',metry:null,minuty:30},{typ:'Trening mieszany',metry:21098,opis:'Start\nPołówka'}],'nazwa, której sens by zginął, zostaje w opisie')
+  assert.deepEqual([j('Odpoczynek',{duration_min:20}),j('Rower',{duration_min:90,distance_km:40.5})].map(w=>w.jednostka),[{typ:'Dzień wolny',metry:null,minuty:null},{typ:'Rower',metry:null,minuty:90,opis:'Dystans: 40,5 km'}])
+  assert.deepEqual([j('Siłownia'),j('Interwały',{description:'wg uznania'}),j('Regeneracja'),j('Spokojny',{duration_min:5000}),j('Kajaki',{duration_min:50}),j(null,{distance_km:5})].map(w=>w.powod),
+    ['bez-miary','bez-miary','bez-miary','bez-miary','nieznana-nazwa','nieznana-nazwa'])
+  // Długie słowa skracamy na granicy wyrazu i mówimy, gdzie jest całość. Liczby zostają.
+  const dlugi=j('Tempo',{distance_km:9,pace:'4:50',description:'spokojnie '.repeat(90)}),znaki=['','a'].map(x=>j('Tempo',{distance_km:9,description:x+'🏃'.repeat(400)}).jednostka.opis)
+  assert.ok(dlugi.skrocony&&dlugi.jednostka.opis.length<=600&&/spokojnie… Całość: Moje konto, zakładka Historia BiegaMy\.run\.\nTempo: 4:50$/.test(dlugi.jednostka.opis),dlugi.jednostka.opis)
+  assert.ok(znaki.every(x=>x.length<=600&&!/[\ud800-\udbff](?![\udc00-\udfff])/.test(x)),'znak nie jest przecięty na pół')
+  assert.equal(j('Tempo',{distance_km:9,pace:'szybko '.repeat(30)}).jednostka.opis.length<=70,true)
+})
+
+test('kroki treningu: odcinki One tylko przy zgodnej sumie, inaczej słowa, a nieznany kształt zostaje w oryginale',()=>{
+  const bieg=(kind,duration,target={type:'none'},note)=>({kind,duration,target,...(note?{note}:{})}),m=m=>({type:'distance',m}),s=s=>({type:'time',s})
+  assert.equal(rozpiska([bieg('warmup',m(2000),{type:'hr_zone',zone:2}),{kind:'repeat',count:5,steps:[bieg('run',m(800),{type:'pace',min_s_per_km:225,max_s_per_km:230},'800 m mocno'),bieg('recovery',s(90))]},bieg('rest',s(120)),
+    bieg('run',{type:'open'},{type:'hr',min_bpm:150,max_bpm:160},'Do domu'),bieg('cooldown',m(1500),{type:'pace',min_s_per_km:330,max_s_per_km:330})]),
+    'Rozgrzewka 2 km, strefa tętna 2 / 5 × (800 m mocno, 3:45 do 3:50 min/km + Trucht 90 s) / Postój 2 min / Do domu, tętno 150 do 160 / Schłodzenie 1500 m, 5:30 min/km')
+  // 5 × 800 m z przerwą 400 m: One liczy przerwy między powtórzeniami, a stara aplikacja także po ostatnim. O tym, które kilometry są prawdziwe, mówi dystans od trenera.
+  const seria=(pauza,koniec={type:'none'})=>[bieg('warmup',m(2000),{type:'hr_zone',zone:2}),{kind:'repeat',count:5,steps:[bieg('run',m(800),{type:'pace',min_s_per_km:225,max_s_per_km:230}),...(pauza?[pauza]:[])]},bieg('cooldown',m(2000),koniec)]
+  const trucht=bieg('recovery',m(400)),odcinek=(rodzaj,metry,o={})=>({rodzaj,metry,powtorzenia:1,przerwa:0,tempo:null,...o}),osiemset={powtorzenia:5,przerwa:400,tempo:225,tempoDo:230}
+  assert.deepEqual(odcinkiZKrokow(seria(trucht),{metry:10000}),[odcinek('Rozgrzewka',2000,{strefa:2}),odcinek('Interwał',800,osiemset),odcinek('Bieg',400),odcinek('Schłodzenie',2000)])
+  assert.deepEqual(odcinkiZKrokow(seria(trucht),{metry:9600}),[odcinek('Rozgrzewka',2000,{strefa:2}),odcinek('Interwał',800,osiemset),odcinek('Schłodzenie',2000)])
+  const czasem=odcinkiZKrokow(seria(bieg('rest',s(60))),{metry:8000})
+  assert.deepEqual([czasem.length,czasem[1].postojSek,czasem[1].przerwa],[3,60,0],'postoju po ostatnim powtórzeniu nie zamieniamy w bieg')
+  assert.equal(odcinkiZKrokow(seria(bieg('recovery',s(90))),{metry:8000})[1].truchtSek,90)
+  const minuty=[bieg('warmup',s(600)),{kind:'repeat',count:8,steps:[bieg('run',s(60),undefined,'1 min mocno'),bieg('recovery',s(120))]}]
+  assert.deepEqual([odcinkiZKrokow(minuty,{metry:null,sekundy:2040})?.length,odcinkiZKrokow(minuty,{metry:null,sekundy:1800}),odcinkiZKrokow(minuty,{metry:7000,sekundy:2040})],[3,null,null],'suma czasu też musi się zgadzać, a kilometrów z samego czasu nie ma')
+  for(const [kroki,metry] of [[seria(trucht),11000],[seria(trucht,{type:'hr',min_bpm:150,max_bpm:160}),10000],[seria(bieg('recovery',{type:'open'})),8000],[seria(bieg('recovery',m(400),{type:'hr_zone',zone:1})),10000],[[bieg('rest',s(60)),bieg('run',m(5000))],5000],
+    [[{kind:'repeat',count:2,steps:[bieg('run',m(500)),bieg('recovery',m(100)),bieg('run',m(400))]}],2000]])assert.equal(odcinkiZKrokow(kroki,{metry}),null,JSON.stringify(kroki).slice(0,80))
+  const zOdcinkami=jednostkaPlanu({type:'Interwały',distance_km:10,description:'Równo',steps:seria(trucht)}).jednostka,zNazwami=jednostkaPlanu({type:'Fartlek',duration_min:34,steps:minuty}).jednostka
+  assert.deepEqual([zOdcinkami.metry,zOdcinkami.odcinki.length,zOdcinkami.opis],[10000,4,'Równo'],'odcinki mówią to samo, więc rozpiski w opisie nie powtarzamy')
+  assert.match(zNazwami.opis,/8 × \(1 min mocno/,'nazwa kroku mówi więcej niż liczba, więc zostaje')
+  for(const zle of [null,[],'x',[{km:1,ile:6}],[bieg('run',m(0))],[bieg('run',m(100),{type:'moc'})],[{kind:'repeat',count:0,steps:[bieg('run',m(100))]}],[{kind:'repeat',count:2,steps:[]}],[bieg('skok',m(100))]])assert.equal(rozpiska(zle),null)
 })
 
 test('godziny z zegarka: o korekcie decydują dane, a niejasny obraz zatrzymuje przejście',()=>{
@@ -168,7 +212,7 @@ test('przekład: każdy rekord ma dokładnie jeden los, a trudne przypadki trafi
   const wDzienniku=new Set(w.biegi.get(ath('bartek')).map(b=>b.trening))
   assert.ok(!A.paczka.dane.training_logs.some(l=>(l.duration==='5:00'||l.source==='strava')&&wDzienniku.has(l.id)))
   assert.equal(los('training_logs',l=>l.athlete_id===ath('bartek')&&Date.parse(l.logged_at)>TERAZ),'przyszlosc')
-  assert.equal(los('training_logs',l=>l.training_type==='Rower'),'nie-bieg')
+  assert.deepEqual(['Rower','Siłownia'].map(n=>los('training_logs',l=>l.training_type===n)),['aktywnosc','aktywnosc'])
   assert.equal(los('akcja_bieg_uczestnicy',u=>u.rodzaj==='dziecko'),'dziecko')
   assert.equal(los('akcja_bieg_uczestnicy',u=>u.wycofany_at),'odrzucone')
   assert.equal(los('follows',f=>f.follower_id===ath('grazyna')),'obserwacja')
@@ -200,7 +244,21 @@ test('przekład: każdy rekord ma dokładnie jeden los, a trudne przypadki trafi
   assert.equal(uid(OSOBY.ala),ath('ala'))
 })
 
+test('syntetyczna baza: próba w nocy i 60 dni po zmianie czasu ma te same dni co w południe, a dwa różne dni nie sklejają się w jeden',()=>{
+  const dni=teraz=>{const d=daneProbne({teraz:Date.parse(teraz)});return [d.trainings.map(t=>t.date),d.training_logs.filter(l=>l.athlete_id===uid(OSOBY.ala)&&!l.training_type.startsWith('__')).map(l=>l.logged_at.slice(0,10)).sort()]}
+  for(const doba of ['2026-12-24','2026-12-28','2027-05-26'])assert.deepEqual(dni(doba+(doba<'2027-04'?'T22:40:00Z':'T21:40:00Z')),dni(doba+'T11:00:00Z'),doba)
+})
+
 test('ograniczenia syntetycznej bazy są dosłownie w migracjach BiegaMy.run',()=>{
   const zwarte=t=>t.replace(/\s+/g,' ')
   for(const [plik,,warunek] of OGRANICZENIA)assert.ok(zwarte(readFileSync(new URL('../supabase/migrations/'+plik,import.meta.url),'utf8')).includes(zwarte(warunek)),plik+': '+warunek)
+})
+
+test('dane próbne: dzień to dzień kalendarza w Polsce, także w dobie 25- i 23-godzinnej oraz na przełomie roku',async()=>{
+  const {dzienOd}=await import('./migracja/stara-probna.mjs')
+  // 0:30 w Polsce 25.12.2026. Sześćdziesiąt dób wcześniej jest zmiana czasu, więc odejmowanie 24 godzin dawało dwa razy ten sam dzień.
+  const noc=Date.parse('2026-12-24T23:30:00Z')
+  assert.deepEqual([0,-60,-61].map(n=>dzienOd(noc,n)),['2026-12-25','2026-10-26','2026-10-25'])
+  assert.deepEqual([dzienOd(Date.parse('2026-12-31T23:10:00Z'),-1),dzienOd(Date.parse('2027-04-01T21:59:00Z'),-4)],['2026-12-31','2027-03-28'])
+  for(const teraz of ['2026-12-24T23:30:00Z','2027-04-10T22:10:00Z','2026-12-31T23:10:00Z'].map(Date.parse))assert.equal(new Set(Array.from({length:200},(_,i)=>dzienOd(teraz,-i))).size,200)
 })

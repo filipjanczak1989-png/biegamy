@@ -4,7 +4,7 @@
 // Zielony wynik znaczy wyłącznie „można przekazać do odbioru”. Ten program nigdy nie ogłasza wydania.
 // Bramka przechodzi dopiero z dowodem w wyjściu. Kod 0 bez dowodu, przerwanie i brak narzędzia to niezaliczenie.
 import {spawnSync} from 'node:child_process'
-import {existsSync,mkdirSync,mkdtempSync,readFileSync,writeFileSync} from 'node:fs'
+import {appendFileSync,closeSync,existsSync,mkdirSync,mkdtempSync,openSync,readFileSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join,resolve,sep} from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -23,6 +23,13 @@ export const ZRODLA=[
   {nazwa:'przejście z BiegaMy.run',galaz:'codex/biegamy-migration-ready',sha:'10d65d1dc6519211ec317af05275019fc91229f9'},
   {nazwa:'Heritage Complete',galaz:'codex/heritage-complete',sha:'cdb18c33d9efd84ce556fa0a1cf448b7f4936f9e'},
   {nazwa:'Real Athlete III',galaz:'codex/real-athlete-iii-tests',sha:'234374c34a2b0702e268b54719da7bd76dc205a2'},
+  {nazwa:'zgody na dane o zdrowiu',galaz:'codex/biegamy-zgody-zdrowie',sha:'30755e3e196acd20b1cb3954a8e95dbf554c2ff0'},
+  {nazwa:'wybór biegu i stabilność Windows',galaz:'codex/rc3-windows-stability',sha:'42a2a66c5fd7634fe2806aa14ea29686e277b372'},
+  {nazwa:'mutacje z asercją',galaz:'codex/rc3-mutacje-asercje',sha:'d791b6ed21666f46db0c49557b0f99f237c0de70'},
+  {nazwa:'Feature Parity II',galaz:'claude/sweet-hamilton-fh9lie',sha:'6ca7f9805eda1a5e238d604f8c25d68ee8dcefea'},
+  {nazwa:'Signature i World 2.0',galaz:'codex/world-2',sha:'c00d8326e68544cc50f4811eabca2ad1615c21a9'},
+  {nazwa:'Operation One, przekazanie końcowe',galaz:'claude/sweet-hamilton-fh9lie',sha:'10e1fdaeb41c5714ee08c4bf252ddcd00b92b769'},
+  {nazwa:'bezpieczeństwo i cykl życia zgód',galaz:'codex/one-privacy-security',sha:'d176397910105059b9b695824ade04b5785f69ea'},
   {nazwa:'Heritage Cloud Lab',galaz:'codex/biegamy-cloud-lab',sha:'67dc08d47f9e9cc82e27887a980fef994ebcbff2',obcy:true}
 ]
 
@@ -48,11 +55,19 @@ export const BLOKADY=[
   {id:'B15',opis:'zawodnik zachowuje plany po zmianie trenera',kto:'lokalna Astra (przyjęcie)',stopien:LAB}
 ]
 
+// Ustalenia niezależnego odbioru, które czekają na decyzję albo na właściciela modułu. Próba każdego jest w zestawie i dziś pada, więc nie da się o nim
+// zapomnieć. Odłożony test spoza tej listy zatrzymuje odbiór tak jak dotąd, a ustalenie, którego próba zniknęła, też go zatrzymuje.
+// 24.12.2026: oba ustalenia etapu 1 (odbiór 6b, suma akcji po usunięciu uczestnika, i odbiór 7, zakres „odczucia”) są zamknięte. Ich próby
+// przechodzą bez odłożenia, więc lista jest pusta. Nowe ustalenie trafia tu razem z odłożoną próbą.
+export const USTALENIA=[]
+
 const liczba=(log,nazwa)=>Number(log.match(new RegExp('^ℹ '+nazwa+' (\\d+)$','m'))?.[1]??NaN)
-export function testy(log,najmniej){
+export function testy(log,najmniej,ustalenia=[]){
   const w=Object.fromEntries(['tests','pass','fail','cancelled','skipped','todo'].map(n=>[n,liczba(log,n)]))
-  const ok=w.tests>=najmniej&&w.fail===0&&w.cancelled===0&&w.todo===0&&w.pass+w.skipped===w.tests
-  return {ok,wynik:w.pass+'/'+w.tests+(w.skipped?', pominięte '+w.skipped:''),pominiete:[...log.matchAll(/^\s*﹣ (.+?)(?: \([\d.]+ms\))?(?: # .*)?$/gm)].map(x=>x[1])}
+  const odlozone=[...new Set([...log.matchAll(/^\s*[✔✖⚠] (.+?) \([\d.]+ms\) # .+$/gm)].map(x=>x[1]))]
+  const znane=odlozone.length===ustalenia.length&&ustalenia.every(u=>odlozone.some(n=>n.startsWith(u.proba+' · ')))
+  const ok=w.tests>=najmniej&&w.fail===0&&w.cancelled===0&&w.todo===ustalenia.length&&znane&&w.pass+w.skipped+w.todo===w.tests
+  return {ok,wynik:w.pass+'/'+w.tests+(w.skipped?', pominięte '+w.skipped:'')+(w.todo?', otwarte ustalenia '+w.todo:''),pominiete:[...log.matchAll(/^\s*﹣ (.+?)(?: \([\d.]+ms\))?(?: # .*)?$/gm)].map(x=>x[1])}
 }
 const zawiera=(wzor,wynik)=>log=>({ok:wzor.test(log),wynik:wynik??(log.match(wzor)?.[0]??'brak dowodu').trim().slice(0,160)})
 const kroki=(log,ile)=>{
@@ -69,7 +84,9 @@ const ZAKRES=ZRODLA.find(z=>z.nazwa.startsWith('Zero Ghosts')).sha+'..HEAD'
 export const BRAMKI=[
   {nazwa:'bramka commita jak na GitHubie',polecenie:node('tools/bramka-commit.js','--ci','--zakres',ZAKRES),
     dowod:log=>({ok:log.includes('BRAMKA — zakres '+ZAKRES+' ')&&/^\s*✅ /m.test(log)&&!log.includes('✖'),wynik:log.match(/\((\d+ plik[^)]*)\)/)?.[1]??'brak dowodu'})},
-  {nazwa:'pełna regresja',polecenie:node('--test','--test-concurrency=2','--test-timeout=180000','tests/*.test.js','one/*.test.mjs','one/world/test.mjs','one/next/test.mjs'),dowod:log=>testy(log,5300)},
+  // Wynik liczy się tylko z kompletnego środowiska (SRODOWISKO-ODBIORU.md). Bez niego braki wyglądają jak błędy, a pominięcia jak sukces.
+  {nazwa:'środowisko odbioru kompletne',polecenie:node('one/odbior-srodowisko.mjs'),dowod:zawiera(/^Środowisko kompletne\. Testy na tym komputerze: \d+ plików.*$/m)},
+  {nazwa:'pełna regresja',polecenie:node('--test','--test-concurrency=2','--test-timeout=180000','tests/*.test.js','one/*.test.mjs','one/world/test.mjs','one/next/test.mjs'),dowod:log=>testy(log,5900,USTALENIA)},
   {nazwa:'20 kroków, organizacja syntetyczna',polecenie:node('--test','--test-reporter=spec','one/convergence-odbior.test.mjs'),
     dowod:log=>komplet(log,20)},
   {nazwa:'15 kroków, dowolna nowa organizacja',polecenie:node('--test','--test-reporter=spec','one/convergence-final.test.mjs'),
@@ -84,7 +101,7 @@ export const BRAMKI=[
   {nazwa:'docelowy kontrakt FIT',polecenie:node('one/convergence/proba-kontraktu-fit.mjs'),dowod:zawiera(/^OK · docelowy kontrakt[\s\S]+^OK · testy bramki One.+$/m)},
   {nazwa:'hosting: HTTPS, kopie, lustro, nadzór',polecenie:['unshare','-rn','python3','one/hosting/bez-sieci.py',...node('one/hosting/proba.mjs')],
     dowod:log=>({ok:/^Hosting: 13 z 13 kroków/m.test(log)&&/^Sieć zewnętrzna: niedostępna$/m.test(log),wynik:log.match(/^Hosting: \d+ z \d+/m)?.[0]??'brak dowodu'})},
-  {nazwa:'Chromium pod izolacją',polecenie:node('one/convergence/proby.mjs'),dowod:zawiera(/^Wszystkie próby czyste: 30$/m)},
+  {nazwa:'Chromium pod izolacją',polecenie:node('one/convergence/proby.mjs'),dowod:zawiera(/^Wszystkie próby czyste: 31$/m)},
   // Potrzebuje Postgresa 15, 16 albo 17 na tym komputerze. Baza powstaje na czas próby i znika.
   {nazwa:'przejście ze starego BiegaMy.run i powrót',polecenie:node('one/migracja/polecenie.mjs','proba'),dowod:zawiera(/^PRZEJŚCIE: 15 z 15 kroków.+$/m)}
 ]
@@ -92,7 +109,7 @@ const wszystkie=zawiera(/^Wykryto wszystkie \d+/m)
 // Zestaw Heritage nie wypisuje podsumowania, więc liczymy jego wiersze.
 const heritage=log=>{const n=(log.match(/^wykryta /gm)??[]).length;return {ok:n>=25&&!/^sprawdź /m.test(log),wynik:'wykryte '+n}}
 // Najdłuższy zestaw idzie w częściach, żeby przerwanie nie kasowało całej pracy. Dowód sprawdza, że części pokrywają całość.
-const CZESCI=[[1,100],[101,200],[201,300],[301,9999]]
+const CZESCI=[[1,100],[101,200],[201,300],[301,400],[401,500],[501,9999]]
 const czesc=([od,po])=>log=>{
   const m=log.match(/^Wykryto wszystkie (\d+) z wybranych \(całość: (\d+)\)$/m),n=Number(m?.[1]),calosc=Number(m?.[2])
   return {ok:n>0&&n===Math.min(calosc,po)-od+1&&(po<9999?calosc>po:true),wynik:m?m[0]:'brak dowodu'}
@@ -101,7 +118,7 @@ export const MUTACJE=[
   ['mutacje Genesis','one/genesis/mutacje.mjs'],
   ...CZESCI.map((c,i)=>['mutacje Convergence, część '+(i+1),'one/convergence/mutacje.mjs',czesc(c),c.join('-')]),
   ['mutacje Heritage','one/heritage/mutacje.mjs',heritage],
-  ['mutacje One','one/mutacje.mjs'],['mutacje akcji One','one/mutacje-akcji.mjs'],['mutacje IX One','one/mutacje-ix.mjs'],['mutacje przejścia','one/migracja/mutacje.mjs'],['mutacje kilometrów','one/migracja/mutacje-kilometrow.mjs'],['mutacje zgód','one/convergence/mutacje-zgod.mjs']
+  ['mutacje One','one/mutacje.mjs'],['mutacje akcji One','one/mutacje-akcji.mjs'],['mutacje IX One','one/mutacje-ix.mjs'],['mutacje przejścia','one/migracja/mutacje.mjs'],['mutacje kilometrów','one/migracja/mutacje-kilometrow.mjs'],['mutacje zgód','one/convergence/mutacje-zgod.mjs'],['mutacje wspólnego złożenia','one/mutacje-wspolne.mjs']
 ].map(([nazwa,plik,dowod=wszystkie,...args])=>({nazwa,polecenie:node(plik,...args),dowod}))
 
 // Wynik `git merge-base --is-ancestor`: 0 jest w historii, 1 nie ma, 128 nieznany commit. W płytkiej kopii
@@ -131,6 +148,8 @@ export function werdykt({czyste,zrodla,bramki},wymagane=BRAMKI){
 }
 
 if(process.argv[1]===fileURLToPath(import.meta.url)){
+  if(process.platform!=='linux')throw Error('Pełny odbiór wymaga Linux. Na Windows użyj odbior-windows.py.')
+  if(!(await import('../supabase-test/postgres.mjs')).jestPostgres)throw Error('Brak PostgreSQL. Odbiór zatrzymany przed pierwszą próbą.')
   const glowny=fileURLToPath(new URL('../../',import.meta.url))
   const git=(...a)=>spawnSync('git',a,{cwd:glowny,encoding:'utf8',maxBuffer:1e8})
   const wymagane=process.argv.includes('--mutacje')?[...BRAMKI,...MUTACJE]:BRAMKI
@@ -160,9 +179,12 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
       console.log('wcześniej    '+wczesniej.nazwa+' · '+wczesniej.wynik+' · '+wczesniej.sekundy+' s · '+wczesniej.zakonczono)
       continue
     }
-    const start=Date.now()
-    const r=spawnSync(b.polecenie[0],b.polecenie.slice(1),{cwd:glowny,encoding:'utf8',maxBuffer:1e9,timeout:3e6,env:{...process.env,TZ:'Europe/Warsaw'}})
-    writeFileSync(plikLogu(b.nazwa),[r.stdout,r.stderr,r.error].join('\n'))
+    // Wyjście idzie prosto do pliku. Przez potok program, który kończy się od razu po wypisaniu wyniku, potrafił zgubić ostatnie wiersze, a z nimi dowód.
+    const start=Date.now(),log=plikLogu(b.nazwa),wyjscie=openSync(log,'w')
+    const r=spawnSync(b.polecenie[0],b.polecenie.slice(1),{cwd:glowny,encoding:'utf8',maxBuffer:1e9,timeout:3e6,env:{...process.env,TZ:'Europe/Warsaw'},stdio:['ignore',wyjscie,'pipe']})
+    closeSync(wyjscie)
+    r.stdout=readFileSync(log,'utf8')
+    appendFileSync(log,['',r.stderr,r.error].join('\n'))
     const w={...ocen(b,r),sekundy:Math.round((Date.now()-start)/1000),zakonczono:new Date().toISOString()}
     raport.bramki.push(w)
     writeFileSync(plikStanu,JSON.stringify({commit:raport.commit,node:wersja,bramki:[...raport.bramki]},null,1)+'\n')
@@ -173,6 +195,7 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
   raport.werdykt=werdykt(raport,wymagane)
   const {kandydat,brak}=raport.werdykt
   console.log(kandydat?'KANDYDAT: komplet prób laboratoryjnych przeszedł. Można przekazać do odbioru.':'TO NIE JEST KANDYDAT. Brakuje: '+brak.join(', '))
+  if(USTALENIA.length)console.log('Otwarte ustalenia niezależnego odbioru: '+USTALENIA.length+'\n'+USTALENIA.map(u=>'  '+u.proba+' · '+u.opis+' · '+u.kto).join('\n'))
   console.log('WYDANIE: nie. Otwarte blokady: '+BLOKADY.length+' (KANDYDAT-BETA.md)')
   if(process.argv.includes('--zapisz'))writeFileSync(new URL('./KANDYDAT.json',import.meta.url),JSON.stringify(raport,null,1)+'\n')
   process.exitCode=kandydat?0:1

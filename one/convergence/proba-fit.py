@@ -1,17 +1,18 @@
 """Pełny przepływ FIT w prawdziwym Chromium, w interfejsie One połączonym z Heritage i Genesis.
 Plik FIT jest dekodowany w przeglądarce. Serwer w katalogu tymczasowym, dane syntetyczne.
 Każde żądanie poza adres lokalny jest blokowane i kończy próbę błędem."""
+import subprocess
 from pathlib import Path
 from subprocess import Popen, PIPE, run
 from playwright.sync_api import sync_playwright, expect
-import json, os, tempfile, urllib.request
+import json, os, tempfile, urllib.error, urllib.request
 
 ONE = Path(__file__).parent.parent
 zrzuty = os.environ.get('BM_ZRZUTY')
 obce, bledy, odmowy = [], [], []
 
 def node(kod):
-    return run(['node', '--no-warnings', '--input-type=module', '-e', kod], cwd=ONE, capture_output=True, check=True).stdout
+    return run(['node', '--no-warnings', '--input-type=module', '-e', kod], cwd=ONE, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0), capture_output=True, check=True).stdout
 
 def api(typ, q=None, sesja=None):
     def wyslij(typ, q, rewizja):
@@ -82,7 +83,7 @@ def zlec(konto, trener, org, data):
     q = json.loads(node("import {zlecenie} from './convergence/fit-probny.mjs';console.log(JSON.stringify(zlecenie('%s','%s')))" % (konto, data)))
     api('zlecBieg', q, api('zmien', {'org': org, 'rola': 'trener'}, api('demo', {'konto': trener})))
 
-with tempfile.TemporaryDirectory() as dir, Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=ONE / 'convergence', stdin=PIPE, stdout=PIPE, text=True) as serwer:
+with tempfile.TemporaryDirectory() as dir, Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=ONE / 'convergence', creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0), stdin=PIPE, stdout=PIPE, text=True) as serwer:
     try:
         url = serwer.stdout.readline().strip()
         assert url.startswith('http://127.0.0.1:'), url
@@ -116,14 +117,14 @@ with tempfile.TemporaryDirectory() as dir, Popen(['node', '--no-warnings', 'prob
             wczytaj(a, str(plik), 1)
             dom(a)
             klik(a, 'Cele')
-            expect(a.locator('body')).to_contain_text('Wkład do celu One w tygodniu importu · 0 m · 0%')
+            expect(a.locator('body')).to_contain_text('Wkład do celu One w tygodniu importu · 0 km · 0%')
             dom(a)
             # Jawne zatwierdzenie z możliwością rezygnacji.
             klik(a, 'Historia')
             otworz_fit(a)
             klik(a, 'Anuluj dodawanie')
             klik(a, 'Sprawdź zapis FIT w dzienniku')
-            expect(a.locator('body')).to_contain_text('12000 m. Zapiszesz cały bieg z przerwami')
+            expect(a.locator('body')).to_contain_text('12 km. Zapiszesz cały bieg z przerwami')
             klik(a, 'Potwierdzam dodanie FIT do dziennika')
             expect(a.locator('body')).to_contain_text('Zatwierdzono w dzienniku One')
             foto(a, 'fit-zatwierdzony')
@@ -133,7 +134,7 @@ with tempfile.TemporaryDirectory() as dir, Popen(['node', '--no-warnings', 'prob
             dom(a)
             # Cel, odznaki, publikacja za osobną zgodą.
             klik(a, 'Cele')
-            expect(a.locator('body')).to_contain_text('Wkład do celu One w tygodniu importu · 12000 m · 40%')
+            expect(a.locator('body')).to_contain_text('Wkład do celu One w tygodniu importu · 12 km · 40%')
             foto(a, 'fit-cele')
             dom(a)
             klik(a, 'Odznaki')
@@ -141,13 +142,13 @@ with tempfile.TemporaryDirectory() as dir, Popen(['node', '--no-warnings', 'prob
             foto(a, 'fit-odznaki')
             dom(a)
             klik(z, 'Społeczność')
-            expect(z.locator('body')).not_to_contain_text('12000 m')
+            expect(z.locator('body')).not_to_contain_text('12 km')
             klik(a, 'Społeczność')
             a.locator('summary').filter(has_text='Udostępnij').first.click()
             a.get_by_label('Zgadzam się na publikację', exact=False).check()
             klik(a, 'Opublikuj znajomym')
             klik(z, 'Odśwież widok')
-            expect(z.locator('body')).to_contain_text('Trening · 12000 m')
+            expect(z.locator('body')).to_contain_text('Trening · 12 km')
             z.get_by_label('Komentarz', exact=True).fill('Brawo za interwały!')
             klik(z, 'Dodaj komentarz')
             foto(z, 'fit-spolecznosc-telefon')
@@ -164,7 +165,7 @@ with tempfile.TemporaryDirectory() as dir, Popen(['node', '--no-warnings', 'prob
             klik(a, 'Potwierdź wycofanie przypisania')
             dom(a)
             klik(a, 'Cele')
-            expect(a.locator('body')).to_contain_text('Wkład do celu One w tygodniu importu · 0 m · 0%')
+            expect(a.locator('body')).to_contain_text('Wkład do celu One w tygodniu importu · 0 km · 0%')
             dom(a)
             klik(a, 'Odznaki')
             expect(a.locator('.kolekcja article').first).to_be_visible()
@@ -180,7 +181,7 @@ with tempfile.TemporaryDirectory() as dir, Popen(['node', '--no-warnings', 'prob
                 klik(a, 'Potwierdzam zapis GPX do dziennika')
                 expect(a.locator('.samodzielny-gpx')).to_contain_text(komunikat)
                 expect(lista).to_have_count(1)
-                expect(lista).to_contain_text('1,001 km · 210 s z postojami')
+                expect(lista).to_contain_text('1,001 km · 3:30 z postojami')
                 expect(lista).to_contain_text('W dzienniku. Liczy się raz')
             foto(a, 'gpx-bez-planu')
             dom(a)
@@ -237,10 +238,21 @@ with tempfile.TemporaryDirectory() as dir, Popen(['node', '--no-warnings', 'prob
             # Organizacja z listy One, ale bez dopuszczenia w Genesis: zapis odrzucony, dziennik pusty.
             k = karta('Zawodnik klubu')
             wczytaj(k, str(plik), 1)
-            otworz_fit(k)
-            klik(k, 'Potwierdzam dodanie FIT do dziennika')
-            expect(k.locator('body')).not_to_contain_text('Zatwierdzono w dzienniku One')
-            assert odmowy == [(403, 'heritage')], odmowy
+            klik(k, 'Moje wpisy FIT i GPX')
+            # Ekran nie proponuje zapisu, którego serwer nie przyjmie, a serwer pytany wprost nadal odmawia.
+            expect(k.locator('body')).to_contain_text('Zapis biegów z plików do dziennika nie jest włączony w tej organizacji.')
+            expect(k.get_by_role('button', name='Sprawdź zapis FIT w dzienniku')).to_have_count(0)
+            expect(k.get_by_text('Dodaj bieg GPX bez planu')).to_have_count(0)
+            assert not odmowy, odmowy
+            sesja = api('demo', {'konto': 's1'})
+            assert api('prawoImportu', {}, sesja) == {'zapis': False}
+            [wpis] = api('rejestrFit', {}, sesja)['wpisy']
+            for typ, q in (('zapiszGpx', {}), ('heritage', {'typ': 'zatwierdzImport', 'id': wpis['id'], 'plan': wpis['plan'], 'wersja': wpis['wersja'], 'klucz': 'wprost'})):
+                try:
+                    api(typ, q, sesja)
+                    raise AssertionError('serwer przyjął zapis bez dopuszczenia: ' + typ)
+                except urllib.error.HTTPError as e:
+                    assert e.code == 403, (typ, e.code)
             foto(k, 'fit-bez-dopuszczenia')
             assert api('porownaj', {}, api('demo', {'konto': 's1'}))['wpisy'] == []
             b.close()

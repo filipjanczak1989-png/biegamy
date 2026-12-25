@@ -13,7 +13,7 @@ import {zwyciezca} from './heritage/postep.mjs'
 // Usuwana osoba ma znikać co do bajtu, pozostałe nie mogą stracić ani jednego wiersza.
 // Zegarek włączony na sucho: tabele powstają, a z niczym się nie łączy.
 const ZEGAREK={ustawienia:{klient:'proba',sekret:'sekret-proby',powrot:'http://127.0.0.1:1/zegarek',klucz:Buffer.alloc(32,7),adresy:{zgoda:'http://127.0.0.1:1/z',zeton:'http://127.0.0.1:1/t',api:'http://127.0.0.1:1/api'}}}
-const OLA='kx7oiaoiaoia2',EWA='ky7ewaewaewa2',TOM='kz7tomtomtom2',ORG='studio'
+const OLA='kx7oiaoiaoia2',ZOSIA='kq7zoszoszos2',EWA='ky7ewaewaewa2',TOM='kz7tomtomtom2',ORG='studio'
 const kan=(kto,co)=>'KANAREK-'+kto.slice(1,3)+'-'+co,imie=kto=>'Imię '+kto.slice(1,3)
 const baza=(plik,fn)=>{const db=new DatabaseSync(plik);try{return fn(db)}finally{db.close()}}
 const wiersze=(db,t,w)=>{for(const x of w){const k=Object.keys(x);db.prepare(`INSERT INTO ${t}(${k.join()}) VALUES(${k.map(()=>'?').join()})`).run(...Object.values(x))}}
@@ -27,6 +27,8 @@ function osoba(pliki,k,druga,nr){
       {...o,rodzaj:'etykieta',data:'2026-12-20',autor:'etykieta/'+'e'.repeat(32),klucz:'[100,200,1,2,3]',wartosc:1}])
     wiersze(db,'wyniki_world',[{...o,kanal:K('gra'),nr:1,zrodlo:'gra',metry:100,punkty:5}])
     wiersze(db,'prywatna_kuchnia',[{...o,dane:JSON.stringify({przepis:K('kuchnia')})}])
+    wiersze(db,'jadlospis',[{...o,id:String(nr).repeat(32),wersja:1,dzien:'2026-12-27',pora:0,nazwa:K('jadłospis'),skladniki:'[]',kupione:'[]',zapisano:1}])
+    wiersze(db,'zakupy',[{...o,wersja:1,dane:JSON.stringify([{nazwa:K('zakupy'),kupione:false}]),zapisano:1}])
     wiersze(db,'odcinki',[{...o,dane:JSON.stringify({tytul:K('odcinek')})}])
     wiersze(db,'plan_biegow',[{...b,wersja:1,id:1,data:'2026-12-21',typ:K('plan'),metry:5000,czas:1}])
     wiersze(db,'odcinki_biegu',[{...b,wersja:1,plan:JSON.stringify([{opis:K('interwal')}])}])
@@ -38,7 +40,33 @@ function osoba(pliki,k,druga,nr){
     wiersze(db,'przyjete_importy',[{...o,dostawca:'fit',id:K('import'),wersja:1,zapis:JSON.stringify({metry:5000})}])
     wiersze(db,'decyzje_fit',[{...o,klucz:K('decyzja'),podpis:'p',wynik:'{"stan":"zatwierdzona"}'}])
     wiersze(db,'oceny_serii',[{...o,seria:1,wersja:1,feel:'dobrze',comment:K('seria'),dla:TOM,czas:1}])
-    wiersze(db,'intervals_polaczenia',[{konto:k,org:ORG,atleta:'70'+nr,zeton:K('token'),stan:'czynne',ujawnienie:'intervals-1',od:1,nastepna:1}])
+    wiersze(db,'aktywnosci',[{...o,id:String(nr).repeat(32),wersja:1,rodzaj:'Rower',dzien:'2026-12-20',czas:4500,metry:31200,zegarek:K('aktywność'),aktywna:1,odbiorca:JSON.stringify([TOM,1]),zapisano:1}])
+    wiersze(db,'rodzaje_biegow',[{...o,dostawca:'reczny',wpis:K('rodzaj biegu'),wersja:1,rodzaj:'Tempo',zapisano:1}])
+    wiersze(db,'warsztat_trenera',[{org:ORG,trener:k,id:String(nr).repeat(32),wersja:1,nazwa:K('szkic'),zrodlo:'własny',start:null,jednostki:'[]',uwagi:'[]',aktywny:1,zapisano:1}])
+    wiersze(db,'wdrozenia_planu',[{...o,trener:TOM,nr,klucz:'a'.repeat(32),podpis:'p',nazwa:K('wdrożenie'),od_wersji:0,do_wersji:1,od:'2026-12-20',czas:1,cofnieto:0}])
+    wiersze(db,'grupy_trenera',[{...o,trener:TOM,grupa:K('grupa')}])
+    wiersze(db,'notatki_trenera',[{...o,trener:TOM,id:String(nr).repeat(32),wersja:1,tekst:K('notatka'),dzien:'2026-12-20',zapisano:1}])
+    wiersze(db,'bloki_planu',[{...o,trener:TOM,id:String(nr).repeat(32),wersja:1,nazwa:K('blok'),rodzaj:'Baza',od:'2026-12-01',do:'2026-12-20',metry_tygodnia:30000,zapisano:1}])
+    wiersze(db,'rekordy_osobiste',[{...o,dystans:'10 km',wersja:1,czas:2700,dzien:'2026-12-20',zapisano:1}])
+    wiersze(db,'plany_wlasne',[{...o,nr:1,klucz:'c'.repeat(32),podpis:'p',nazwa:K('własny plan'),od_wersji:0,do_wersji:1,od:'2026-12-20',do:'2026-12-27',czas:1}])
+    wiersze(db,'starty_zawodnika',[{...o,id:String(nr).repeat(32),wersja:1,zawody:'z'.repeat(32),nazwa:K('start'),dzien:'2027-03-21',metry:10000,stan:'plan',odbiorca:JSON.stringify([TOM,1]),zapisano:1}])
+    wiersze(db,'wiadomosci_zawodnikow',[{org:ORG,autor:k,adresat:ZOSIA,relacja:'r'+nr,klucz:String(nr).repeat(32),tekst:K('do zawodnika'),czas:1,odczyt:0,stan:'jest'},
+      {org:ORG,autor:ZOSIA,adresat:k,relacja:'r'+nr,klucz:String(nr+2).repeat(32),tekst:K('od zawodnika'),czas:2,odczyt:0,stan:'jest'}])
+    const moja=db.prepare('SELECT nr FROM wiadomosci_zawodnikow WHERE autor=?').get(k).nr
+    wiersze(db,'zgloszenia_wiadomosci',[{org:ORG,wiadomosc:moja,kto:ZOSIA,powod:'spam',czas:3,decyzja:'zostaje',uzasadnienie:K('decyzja'),moderator:TOM}])
+    wiersze(db,'zdjecia_rozmow',[{org:ORG,id:'foto-'+nr,autor:k,adresat:TOM,rodzaj:'trener',watek:'w',klucz:String(nr).repeat(32),skrot:'s',czas:1,szerokosc:1,wysokosc:1,obraz:Buffer.from(K('zdjęcie')),mini:Buffer.from(K('miniatura'))}])
+    wiersze(db,'ustawienia_powiadomien',[{...o,wersja:1,wyciszone:'["osiagniecia"]',zapisano:1}])
+    wiersze(db,'urzadzenia_push',[{...o,id:'tel-'+nr,skrot:'s'+nr,adres:'https://fcm.googleapis.com/'+K('telefon'),p256dh:'p',auth:'a',od:1}])
+    wiersze(db,'regeneracja',[{...o,dzien:'2026-12-20',wersja:1,sen:450,hrv:55,tetno:48,zapisano:1}])
+    wiersze(db,'zgody_porownan',[{...o,wersja:1,kategorie:'["rekordy"]',zapisano:1}])
+    wiersze(db,'profile_sportowe',[{...o,wersja:1,dane:JSON.stringify({uwagi:K('profil')}),zapisano:1}])
+    wiersze(db,'zgloszenia_bolu',[{...o,id:String(nr).repeat(32),wersja:1,dzien:'2026-12-20',miejsce:'Kolano',strona:'lewa',nasilenie:'Lekki',wplyw:'Trenuję mniej',opis:K('ból'),stan:'trwa',dla:JSON.stringify([TOM,1]),zapisano:1}])
+    wiersze(db,'dopiski_planu',[{...o,trener:TOM,wersja:nr,z_dnia:'2026-12-20',odbiorca:JSON.stringify([TOM,1])}])
+    wiersze(db,'wykonania_planu',[{...o,trener:TOM,jednostka:nr,plan:nr,nr:1,stan:'wykonany',dostawca:'aktywnosc',wpis:K('wykonanie'),odbiorca:JSON.stringify([TOM,1]),zapisano:1}])
+    wiersze(db,'odczucia_treningu',[{...o,dostawca:'reczny',wpis:'bieg-'+nr,wersja:1,feel:'good',comment:K('odczucie'),dla:JSON.stringify([TOM,1]),czas:1}])
+    wiersze(db,'odpowiedzi_treningu',[{...o,dostawca:'reczny',wpis:'bieg-'+nr,wersja:1,trener:TOM,tekst:K('odpowiedź'),czas:1}])
+    wiersze(db,'intervals_polaczenia',[{konto:k,org:ORG,atleta:'70'+nr,zeton:K('token'),stan:'czynne',ujawnienie:'intervals-1',od:1,nastepna:1,plan:'intervals-plan-1',plan_od:1}])
+    wiersze(db,'intervals_plan',[{konto:k,numer:'one-'+String(nr).repeat(32),dzien:'2026-12-27',podpis:'p',kiedy:1}])
     wiersze(db,'intervals_aktywnosci',[{...o,id:'i'+nr,stan:'inna',podpis:'p',dzien:'2026-12-20',dane:JSON.stringify({nazwa:'Rower',urzadzenie:K('zegarek')})}])
     wiersze(db,'intervals_zgody',[{stan:'skrot-'+nr,...o,ujawnienie:'intervals-1',wygasa:1}])
     // Historia z BiegaMy.run: własny trening, wiadomość od drugiej osoby i komentarz u niej.
@@ -133,7 +161,7 @@ test('mapa danych obejmuje każdą tabelę i kolumnę działającego One, bez ma
 // Tabela tworzona dopiero przy pierwszym użyciu nie istnieje przy starcie i powyższy test jej nie widzi. Tak umknęły tabele
 // odznak: po pierwszej ocenie eksport i usunięcie konta stawały (znalazła to Astra Cloud, black-box B10/C13).
 // Dlatego czytamy też źródła wszystkich modułów, do których działający serwer ma drogę.
-const POZA_MAPA={heritage_zamkniete:'tworzy ją tylko odczytAkcji, którego serwer nie wywołuje. Zawiera sumy akcji, bez osób'}
+const POZA_MAPA={}
 test('każda tabela, którą serwer może utworzyć, jest w mapie danych',()=>{
   const katalog=import.meta.dirname,kolej=[join(katalog,'hosting','gospodarz.mjs')],widziane=new Set(),tabele=new Map()
   while(kolej.length){
@@ -196,8 +224,8 @@ test('usunięcie trenera: zawodnicy zachowują otrzymane plany i oceny, znika to
   const s=await swiat(t),przed=spis(s.pliki)
   wyczyscPliki(s.pliki,TOM)
   const po=spis(s.pliki)
-  for(const tab of ['plan_biegow','odcinki_biegu','pomiary_biegu','oceny_biegu','uwagi_biegu','partie_fit','oceny_serii','przyjete_importy'])assert.deepEqual(po['klub.'+tab],przed['klub.'+tab],tab)
-  for(const tab of ['kopie_planow','sygnaly_biegu'])assert.deepEqual(po['klub.'+tab],[],tab)
+  for(const tab of ['plan_biegow','odcinki_biegu','pomiary_biegu','oceny_biegu','uwagi_biegu','partie_fit','oceny_serii','przyjete_importy','aktywnosci','odczucia_treningu','odpowiedzi_treningu','dopiski_planu','wykonania_planu','bloki_planu','plany_wlasne','starty_zawodnika','rekordy_osobiste','regeneracja','zgloszenia_bolu','zgody_porownan','profile_sportowe'])assert.deepEqual(po['klub.'+tab],przed['klub.'+tab],tab)
+  for(const tab of ['kopie_planow','sygnaly_biegu','wdrozenia_planu','grupy_trenera','notatki_trenera'])assert.deepEqual(po['klub.'+tab],[],tab)
   assert.ok(!po['klub.zdarzenia'].some(x=>x.includes(TOM)),'wiadomości trenera znikają')
   assert.ok(!po['heritage.hv_wpisy'].some(x=>x.includes('Wpis trenera')))
   assert.deepEqual(po['serie.migawka'],przed['serie.migawka'],'decyzje w planach zawodników zostają')
@@ -221,7 +249,7 @@ test('przerwane czyszczenie da się wznowić w każdym pliku: numer profilu znik
 
 test('każda reguła mapy jest potrzebna: bez niej zostają dane, a wykonawca albo test to zauważa',async t=>{
   // Wiersze bez numeru konta w treści. Wykonawca sam ich nie rozpozna, więc pilnuje ich tylko ta lista.
-  const bezNumeru=new Set(['heritage.heritage_podstawy','proba.proba','serie.kroki','heritage.hv_historia','heritage.hv_moderacja','heritage.hv_zgloszenia'])
+  const bezNumeru=new Set(['heritage.heritage_podstawy','proba.proba','serie.kroki','heritage.hv_historia','heritage.hv_moderacja','heritage.hv_zgloszenia','klub.zgloszenia_wiadomosci'])
   const wzor=await swiat(t)
   wyczyscPliki(wzor.pliki,OLA)
   const dobrze=spis(wzor.pliki)
@@ -241,7 +269,7 @@ test('każda reguła mapy jest potrzebna: bez niej zostają dane, a wykonawca al
 test('kopia danych: komplet własnych treści, niczyich numerów ani treści innych osób',async t=>{
   const s=await swiat(t),kopia=kopiaPlikow(s.pliki,OLA,id=>id===ORG?'Studio próbne':id),tekst=JSON.stringify(kopia)
   for(const co of ['posilek','od-trenera','do-trenera','gra','kuchnia','odcinek','plan','interwal','ocena','uwaga','fit','import','decyzja','seria','propozycja','nazwa','cel','wpis','komentarz u innej osoby',
-    'decyzja o wpisie','decyzja o komentarzu','para','sygnal sportowy','zegarek','dawny trening','dawna od trenera','dawny komentarz','dawny profil','pytanie o trening','tekst od trenera','tekst do trenera'])assert.ok(tekst.includes(kan(OLA,co)),co)
+    'decyzja o wpisie','decyzja o komentarzu','para','sygnal sportowy','zegarek','dawny trening','dawna od trenera','dawny komentarz','dawny profil','pytanie o trening','tekst od trenera','tekst do trenera','aktywność','wykonanie','szkic','wdrożenie','grupa','notatka','blok','rodzaj biegu','odczucie','odpowiedź'])assert.ok(tekst.includes(kan(OLA,co)),co)
   assert.ok(!tekst.includes(kan(OLA,'token')),'token zegarka nie trafia do kopii danych')
   assert.ok(tekst.includes(Buffer.from(kan(OLA,'obraz')).toString('base64')),'zdjęcie')
   const sekcjaWpisow=(lista,co)=>lista.find(x=>x.sekcja.startsWith('Dziennik:')).wiersze.filter(r=>r.tresc?.includes(co)).map(r=>[r.autor,r.zawodnik??null])

@@ -4,7 +4,7 @@ lokalny, więc na serwerze przeglądarka zablokowałaby ich skrypty. Dane syntet
 from pathlib import Path
 from subprocess import Popen, PIPE
 from playwright.sync_api import sync_playwright, expect
-import base64, hashlib, hmac, json, os, struct, time
+import base64, hashlib, hmac, json, os, re, struct, time
 
 zrzuty = os.environ.get('BM_ZRZUTY')
 bledy, obce = [], []
@@ -73,9 +73,12 @@ with Popen(['node', '--no-warnings', 'strona-https.mjs'], cwd=Path(__file__).par
             expect(p.locator('#kto')).to_contain_text('Zawodnik ·')
             p.get_by_role('button', name='Otwórz One').click()
             one(p)
-            for nazwa, dowod in [('Kalendarz', 'ODPOCZYNEK'), ('World', 'żeby ruszyć'), ('Czesław Next', 'BiegaMy')]:
+            for nazwa, dowod in [('Kalendarz', re.compile(r'Pn.*Śr.*Nd', re.S)), ('World', 'Trzymaj W lub ↑, puść, by zwolnić.'), ('Czesław Next', 'BiegaMy')]:
                 p.get_by_role('button', name=nazwa, exact=True).click()
                 expect(p.frame_locator('main iframe').locator('body')).to_contain_text(dowod, timeout=20000)
+                if nazwa == 'Kalendarz':
+                    # Zawodnik nie ma jeszcze planu. Pusty dzień nie może udawać zaleconego odpoczynku.
+                    expect(p.frame_locator('main iframe').locator('body')).not_to_contain_text(re.compile('odpoczynek', re.I))
                 if zrzuty:
                     p.screenshot(path=str(Path(zrzuty) / ('https-' + nazwa.replace(' ', '-') + '.png')))
                 p.reload()

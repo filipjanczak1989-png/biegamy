@@ -1,7 +1,7 @@
 import {createHash} from 'node:crypto'
 import {SYSTEM} from '../genesis/genesis.mjs'
 import {daneOne,OPERACJE,ZAKRESY_TRENERSKIE,decyzjaTrenera} from '../genesis/most-one.mjs'
-import {wymagaj,blad,ZAKRESY,ROLE,PLATFORMA,ZDROWIE} from '../genesis/zdarzenia.mjs'
+import {wymagaj,blad,ZAKRESY,ROLE,PLATFORMA,ZDROWIE,ZGODY_AI} from '../genesis/zdarzenia.mjs'
 import {portImportu} from '../genesis/most-fit.mjs'
 import {aplikacja} from './aplikacja.mjs'
 import {RODZAJE} from './pakiety.mjs'
@@ -71,7 +71,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   }
 
   // Zakres o zdrowiu wymaga dwóch decyzji osoby: że One może te dane trzymać i że trener może je zobaczyć.
-  const ma=(u,cel,zakres)=>g.moze({konto:u.konto,org:u.org,rola:'trener',akcja:zakres==='plan'?'podopieczny.plan':'podopieczny.czytaj',cel,zakres}).ok&&(!ZDROWIE.includes(zakres)||zdrowie.wazna(cel,zakres))
+  const ma=(u,cel,zakres)=>g.moze({konto:u.konto,org:u.org,rola:'trener',akcja:zakres==='plan'?'podopieczny.plan':'podopieczny.czytaj',cel,zakres}).ok&&(!ZDROWIE.includes(zakres)||zdrowie.wazna(cel,zakres))&&zdrowie.zapowiedziane(zakres)
   function oslona(p){
     surowa=p
     glowa=g.glowa()
@@ -161,7 +161,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
     }
     function przytnij(u,a){
       // Numery okresów zgody zdradzałyby trenerowi, ile razy zawodnik zmieniał decyzję.
-      const {okresy,okresZgody,...reszta}=a
+      const {okresy,poczatki,okresZgody,...reszta}=a
       const w={...reszta,zakresy:Object.fromEntries(ZAKRESY.map(z=>[z,ma(u,a.id,z)]))}
       if(!w.zakresy.plan)Object.assign(w,{plan:null,szkic:null,historia:[],zlecenia:null,cel:null})
       if(!w.zakresy.treningi)Object.assign(w,{tempo:null,metry:null})
@@ -208,6 +208,9 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
     const dostepne=()=>{odswiez();return p.dostepne().filter(k=>rola(k.id,k.org,k.rola))}
     return {...p,otworz,przelacz,zamknij,wykonaj,kontekst,dostepne,tetnoZaZgoda:zdrowie.wlaczone,
       potwierdzone:id=>{sprawdz(id);return p.potwierdzone(id)},
+      podopieczni:id=>{sprawdz(id);return p.podopieczni(id)},
+      sladDziennika:(id,konto)=>{sprawdz(id);return p.sladDziennika(id,konto)},
+      biegiDoPorownania:(id,konto)=>{sprawdz(id);return p.biegiDoPorownania(id,konto)},
       celeTygodni:id=>{sprawdz(id);return p.celeTygodni(id)},
       // Kolejkę zgłoszeń Heritage otwiera wyłącznie osoba wyznaczona do moderacji tej organizacji.
       moderator:id=>{
@@ -290,8 +293,8 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
     if(q.typ==='zgody'){
       const trenerzy=g.trenerzy(konto,{org,zawodnik:konto}),historia=g.zgody(konto,{org,zawodnik:konto})
       return {trenerzy:trenerzy.map(t=>({konto:t,nazwa:nazwaKonta(t),
-        zakresy:Object.fromEntries(ZAKRESY.map(z=>[z,historia.filter(x=>x.odbiorca===t&&x.zakres===z).at(-1)?.stan==='udzielona']))})),
-        historia,doPotwierdzenia:g.doPotwierdzenia(konto,{org}),zakresy:ZAKRESY,...(zdrowie.wlaczone?{zdrowie:zdrowie.stany(konto)}:{})}
+        zakresy:Object.fromEntries(ZAKRESY.filter(z=>!ZDROWIE.includes(z)||zdrowie.dostepna(z)).map(z=>[z,historia.filter(x=>x.odbiorca===t&&x.zakres===z).at(-1)?.stan==='udzielona']))})),
+        historia,doPotwierdzenia:g.doPotwierdzenia(konto,{org}),zakresy:ZAKRESY.filter(z=>!ZDROWIE.includes(z)||zdrowie.dostepna(z)),...(zdrowie.wlaczone?{zdrowie:zdrowie.stany(konto)}:{})}
     }
     if(q.typ==='udziel')wymagaj(!Array.isArray(q.zakresy)||q.zakresy.every(z=>!ZDROWIE.includes(z)||zdrowie.wazna(konto,z)),428,'Najpierw zgoda na przechowywanie tych danych')
     return po(q.typ==='udziel'?g.udzielZgody(konto,{org,odbiorca:q.odbiorca,zakresy:q.zakresy,tekst:TEKST_ZGODY},q.klucz):
@@ -368,16 +371,17 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
       case 'zdrowie':{
         wymagaj(zdrowie.wlaczone,404)
         const {wspolne,kategorie}=dokumenty.zdrowie,stany=g.zdrowie(konto),widoczne=zdrowie.stany(konto)
-        return {wspolne,kategorie:ZDROWIE.map(kategoria=>({kategoria,...kategorie[kategoria],stan:widoczne[kategoria],kiedy:stany[kategoria].czas,
+        return {wspolne,kategorie:ZDROWIE.filter(zdrowie.dostepna).map(kategoria=>({kategoria,...kategorie[kategoria],stan:widoczne[kategoria],kiedy:stany[kategoria].czas,
           saDane:!!osobowe?.saDaneOZdrowiu(konto,kategoria)}))}
       }
       case 'udzielZdrowie':
-        wymagaj(zdrowie.wlaczone&&ZDROWIE.includes(q.kategoria),404)
+        wymagaj(zdrowie.wlaczone&&ZDROWIE.includes(q.kategoria)&&zdrowie.dostepna(q.kategoria),404)
         wymagaj(q.wersja===dokumenty.zdrowie.kategorie[q.kategoria].wersja,409,'Tekst zgody zmienił się w międzyczasie')
         return po(g.udzielZdrowie(konto,{kategoria:q.kategoria,wersja:q.wersja},q.klucz))
       // Cofnąć jest tak samo łatwo jak udzielić: bez hasła i także wtedy, gdy tekst zgody albo regulamin zmieniły się w międzyczasie.
       case 'cofnijZdrowie':
-        wymagaj(zdrowie.wlaczone&&osobowe,404)
+        // Tędy cofa się wyłącznie zgody na dane o zdrowiu. Zgody na AI nie mają jeszcze ekranu ani polecenia.
+        wymagaj(zdrowie.wlaczone&&osobowe&&!ZGODY_AI.includes(q.kategoria),404)
         g.cofnijZdrowie(konto,{kategoria:q.kategoria},q.klucz)
         odswiez()
         return {gotowe:osobowe.gotoweZdrowie(konto,q.kategoria)}
@@ -421,16 +425,19 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   }
   // Na tych ekranach One pyta o tętno, samopoczucie, ból albo posiłki. Decyzje jadą razem z danymi, żeby formularz wiedział, o co wolno zapytać.
   // Rozstrzyga i tak bramka powyżej.
-  const Z_PYTANIEM=new Set(['kontekst','pomiary','historiaSerii','dzien'])
+  const Z_PYTANIEM=new Set(['kontekst','pomiary','historiaSerii','dzien','treningi'])
   function dolacz(p,id,typ,w){
-    if(!zdrowie.wlaczone||!Z_PYTANIEM.has(typ))return w
+    if(!Z_PYTANIEM.has(typ))return w
     const k=p.kontekst(id)
-    return k.rola==='zawodnik'?{...w,zdrowie:zdrowie.zgody(k.konto)}:w
+    if(k.rola!=='zawodnik')return w
+    // Ekran pyta o to samo, co sprawdza serwer: czy obecny trener ma dziś zakres na dane o zdrowiu. Bez trenera nie ma o czym mówić.
+    const z=p.zakresyRaportu(id,k.konto),jest=Object.keys(z).length>0
+    return {...w,...(zdrowie.wlaczone?{zdrowie:zdrowie.zgody(k.konto)}:{}),...(jest?{wgladTrenera:Object.fromEntries(ZDROWIE.filter(zdrowie.dostepna).map(n=>[n,z[n]===true]))}:{})}
   }
   // Port importu FIT z drugim zamkiem po stronie Genesis. trybFit: na jakich danych musi być wydane dopuszczenie organizacji.
   const importFit=(p,port)=>portImportu(g,{sesja:id=>p.genesis.sprawdz(id),port,tryb:trybFit})
   // beta: nazwa środowiska z prawdziwym logowaniem. Tam nie ma próbnych biegów, a ekrany nie mówią o danych testowych.
-  return {zakresyTrenera:(s,cel)=>({plan:ma(s,cel,'plan'),tetno:ma(s,cel,'tetno'),odczucia:zdrowie.wazna(cel,'odczucia')}),dane,oslona,polecenie,wejscie,brama,dolacz,importFit,demo,wygaszanie,beta,aplikacja:aplikacja(beta,dokumenty),
+  return {zakresyTrenera:(s,cel)=>({plan:ma(s,cel,'plan'),treningi:ma(s,cel,'treningi'),tetno:ma(s,cel,'tetno'),odczucia:ma(s,cel,'odczucia'),zywienie:ma(s,cel,'zywienie'),regeneracja:ma(s,cel,'regeneracja'),bol:ma(s,cel,'bol')}),dane,oslona,polecenie,wejscie,brama,dolacz,importFit,demo,wygaszanie,beta,aplikacja:aplikacja(beta,dokumenty),
     // Pytanie do wydawcy, jeśli tak sprawdza się dowód. Sieć tylko tutaj, reszta wejścia jest synchroniczna.
     przedWejsciem:async q=>{if(typeof q?.dowod==='string'&&zwykly(q,polaWejscia))await uwierzytelnienie?.przygotuj(q)},
     // Strona logowania łączy się wprost z dostawcą. Tylko te adresy dopuszcza jej polityka bezpieczeństwa.

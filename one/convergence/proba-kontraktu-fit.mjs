@@ -4,6 +4,7 @@
 // One przyjął kontrakt w 171eee06 i nie ma już żadnej listy: bez gospodarza bramka odmawia każdemu.
 import assert from 'node:assert/strict'
 import {spawnSync} from 'node:child_process'
+import {statSync} from 'node:fs'
 import {join,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {SYSTEM} from '../genesis/genesis.mjs'
@@ -13,16 +14,26 @@ import {okrazenia,zlecenie,plik,zatwierdzenie,dluzej,DOPUSZCZENIE} from './fit-p
 
 const TESTY_ONE=['bramka-fit','plan-importu','korekta-importu','korekty','terminy'].map(n=>'one/'+n+'.test.mjs')
 function testy(...args){
-  const r=spawnSync(process.execPath,['--no-warnings','--test',...args],{cwd:fileURLToPath(new URL('../../',import.meta.url)),encoding:'utf8',timeout:180000,env:{...process.env,TZ:'Europe/Warsaw'}})
+  const r=spawnSync(process.execPath,['--no-warnings','--test','--test-concurrency=1',
+    ...(process.platform==='win32'?['--test-isolation=none']:[]),...args],
+    {windowsHide:true,cwd:fileURLToPath(new URL('../../',import.meta.url)),encoding:'utf8',timeout:180000,env:{...process.env,TZ:'Europe/Warsaw'}})
+  if(r.error)throw r.error
   if(r.status!==0||!/ℹ fail 0/.test(r.stdout))throw Error((r.stderr+r.stdout).slice(0,2000))
   return Number(r.stdout.match(/ℹ pass (\d+)/)?.[1])
+}
+const dodatkowe=process.argv[2]==='--zestaw'
+if(dodatkowe&&!process.argv[3]?.trim())throw Error('Podaj katalog po --zestaw.')
+const zestaw=dodatkowe?join(resolve(process.argv[3]),'kontrakty.mjs'):null
+for(const plik of [...TESTY_ONE,...(zestaw?[zestaw]:[])]){
+  const sciezka=resolve(fileURLToPath(new URL('../../',import.meta.url)),plik)
+  if(!statSync(sciezka,{throwIfNoEntry:false})?.isFile())throw Error('Brak pliku próby FIT: '+plik)
 }
 const ile=testy(...TESTY_ONE)
 assert.ok(ile>=45,'testy bramki One: '+ile)
 await przeplyw()
 console.log('OK · testy bramki One '+ile+'/'+ile+', bez gospodarza odmowa dla każdego')
-if(process.argv[2]==='--zestaw'){
-  const pass=testy(join(resolve(process.argv[3]),'kontrakty.mjs'))
+if(zestaw){
+  const pass=testy(zestaw)
   assert.ok(pass>=7,'zestaw odbiorowy')
   console.log('OK · zestaw odbiorowy '+pass+'/'+pass)
 }

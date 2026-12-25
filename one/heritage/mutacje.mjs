@@ -1,3 +1,4 @@
+import '../bramka-mutacji.mjs'
 // Uruchom z katalogu repozytorium. Zmiany tylko w pamięci procesu testowego.
 import {registerHooks} from 'node:module'
 import {spawnSync} from 'node:child_process'

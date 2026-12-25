@@ -100,7 +100,7 @@ await testuj(async login=>{
     await h(zawodnik,'profil',{...profil,nazwa:'Bieg'})
     const dane={id:sport.biegi[0].id,klucz:'udostepnij-fit',pola:'dystans',zgoda:true,widok:'znajomi',wersja:sport.wersja}
     const publikacja=await h(karta,'udostepnij',dane)
-    assert.equal(publikacja.wpisy[0].tresc,'Trening · 12000 m')
+    assert.equal(publikacja.wpisy[0].tresc,'Trening · 12 km')
     await h(karta,'cofnij',{id:publikacja.wpisy[0].id,klucz:'koniec-fit'})
     console.log('Pełne zatwierdzenie FIT przeszło.')
   }else{
@@ -148,7 +148,7 @@ await testuj(async login=>{
   assert.ok(wyniki.every(w=>w.wpisy.length===1))
   const tablica=await h(x,'stan')
   wpis=tablica.wpisy[0].id
-  assert.equal(tablica.wpisy[0].tresc,'Trening · 5000 m')
+  assert.equal(tablica.wpisy[0].tresc,'Trening · 5 km')
   await h(x,'komentarz',{id:wpis,klucz:'k',tresc:'Brawo'})
   const lista=(await api('skrzynka',s,{},0)).zdarzenia
   const nr=lista.find(w=>w.typ==='Komentarz').nr

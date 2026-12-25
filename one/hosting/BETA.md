@@ -13,7 +13,7 @@ Całą drogę przeszedłem na próbnym serwerze w tym samym trybie, w którym st
 | Świadek usunięć: prywatny temat w aplikacji ntfy na telefonie | 0 zł | jedna linijka po każdym usunięciu konta i raz na dobę |
 | Dwa rekordy A w panelu domeny: `test.one` i `one` | 0 zł | strona biegamy.run zostaje bez zmian |
 | Trzeci, pusty projekt Supabase do prób | 0 zł, jeśli wstrzymasz stary testowy | jedno polecenie: `one/supabase-test/SUPABASE-TEST.md` |
-| Osobna aplikacja w intervals.icu | 0 zł | stara obsługuje dzisiejszych użytkowników i zostaje nietknięta |
+| Osobna aplikacja w intervals.icu | 0 zł | w zgłoszeniu dwa zakresy: `ACTIVITY:READ` (treningi) i `CALENDAR:WRITE` (plan na zegarek). Stara obsługuje dzisiejszych użytkowników i zostaje nietknięta |
 | Regulamin i polityka prywatności | przegląd prawnika | listę pustych miejsc wypisuje `biegamy-one gotowosc beta` |
 | Druga osoba do odwołań | | nikt nie rozpatruje odwołania od własnej decyzji |
 
@@ -67,10 +67,11 @@ Brakować może tylko tego, co zna samo One, na przykład biegu z pliku GPX. Co 
 biegamy-one przejscie beta licznik
 ```
 
-Polecenie zapisuje plik SQL i nic nie wykonuje. Plik uruchamiasz sam w edytorze SQL, drugi raz nie dopisze nic. Polecenie mówi trzy rzeczy:
+Polecenie zapisuje plik SQL i nic nie wykonuje. Plik uruchamiasz sam w edytorze SQL, drugi raz nie dopisze nic. Polecenie mówi cztery rzeczy:
 
 - **ile dopisze** i ile wyłączy, bo stara aplikacja dostała ten sam bieg z zegarka później,
 - **ile czeka.** Bieg podobny do wpisu ze starej aplikacji może być tym samym treningiem albo drugim tego dnia. Wie to tylko zawodnik. Pytanie dostaje przy `przejscie beta wczytaj`, a do odpowiedzi trening liczy się raz,
+- **ile jest spacerów wpisanych w One z ręki.** Plik ich nie dopisuje, bo tylko ta osoba wie, czy stara aplikacja już je ma. Do akcji wpisuje je tam sama, a tester czyta o tym przed wejściem,
 - **co widzi podwójnie w starej bazie.** To Twoja decyzja, plik tego nie rusza.
 
 Gdy na końcu pliku jest mniej wierszy, niż miało być, ktoś w tym czasie dopisał trening. Uruchom `licznik` jeszcze raz.
