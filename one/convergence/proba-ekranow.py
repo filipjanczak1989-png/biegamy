@@ -94,7 +94,7 @@ def obejrzyj(p, gdzie):
     ekrany += 1
     tekst = p.locator('body').inner_text()
     for w in tekst.splitlines():
-        if LABORATORIUM.search(w) and not GLOS.search(w) and w.strip() not in OZNACZENIA:
+        if LABORATORIUM.search(w) and not GLOS.search(w) and w.strip().lower() not in {o.lower() for o in OZNACZENIA}:
             wady.append((gdzie, w.strip()[:200]))
     if not p.evaluate('document.documentElement.scrollWidth <= innerWidth'):
         wady.append((gdzie, 'przewijanie w bok'))

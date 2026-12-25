@@ -129,3 +129,15 @@ test('Zmiana czasu: kopia tygodnia przez 28 marca trzyma dni tygodnia',async t=>
   await ok('zmienWiele',{...q,podpis:(await ok('podgladZmian',q,x.piotr)).podpis},x.piotr)
   assert.deepEqual((await dni()).map(v=>v.data).sort(),['2027-03-24','2027-03-31'])
 })
+test('Trendy, rekordy i wykonania jednostki: obca osoba i trener bez zgody dostają odmowę, zanim serwer spojrzy na treść',async t=>{
+  const x=await zaplecze(t)
+  const P=[['trendy',{skala:'tydzien'}],['rekordyOsoby',{}],['wykonaniaJednostki',{typ:'Spokojny bieg'}]]
+  for(const [typ,q] of P){
+    assert.equal(await x.st(typ,{cel:'ania',...q},x.piotr),200,typ)
+    for(const kto of [x.ela,await x.wejdz('tola','trener')])for(const zle of [q,{bzdura:1}])assert.equal(await x.st(typ,{cel:'ania',...zle},kto),403,typ)
+  }
+  for(const typ of ['kalendarzZespolu','zestawienieZespolu'])for(const kto of [x.ela,x.ania])assert.equal(await x.st(typ,{bzdura:1},kto),403,typ)
+  x.g.cofnijZgody('ania',{org:'bm',odbiorca:'piotr',zakresy:['treningi']})
+  const p=await x.wejdz('piotr','trener')
+  for(const [typ,q] of P)assert.equal(await x.st(typ,{cel:'ania',...q},p),403,typ)
+})

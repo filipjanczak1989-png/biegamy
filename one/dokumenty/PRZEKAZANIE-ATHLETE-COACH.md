@@ -39,6 +39,10 @@ Próby `wyglad-jasny` i `wyglad-ciemny` przeszły na złożeniu, więc ekrany dz
 6. `convergence/mutacje.mjs` ma dwa wzorce, które od zmian w `czeslaw/silnik.mjs` nie trafiają w kod. Nie są moje, zgłaszam.
 7. Nowe ekrany widać w ustawieniu Bety. Wygląd nowych ekranów czeka na Astrę II.
 
+## Usterka próby w II, naprawiona tutaj
+
+Na `a05085e7` próba `domyslna` jest czerwona, a na złożeniu także `--telefon`, `--wizyta --kolejka`, `--world`, `ekrany-las-b2` i `ekrany-las-f1`. Design System 3.0 pokazuje nagłówki wersalikami, a `proba.mjs` i `convergence/proba-ekranow.py` szukały tekstu z dokładną wielkością liter. Obie próby porównują teraz bez względu na wielkość liter. Aplikacja się nie zmieniła. Tę poprawkę warto przyjąć do II niezależnie od reszty.
+
 ## Poza II w chwili pisania
 
 `codex/czeslaw-next-intelligence`, `codex/astra-signature-experience`, `codex/studio-os-intelligent-gym`, `codex/world-great-expansion`, `codex/world-living-world`, `codex/czeslaw-alive`. Tych gałęzi nie scalałem.

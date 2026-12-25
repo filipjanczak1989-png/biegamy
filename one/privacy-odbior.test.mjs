@@ -103,6 +103,9 @@ async function przeglad(x,sesja,opis,{obcy=false,tylko=null,dodatkowe=[]}={}){
   }
   for(const typ of NAZWY.one.filter(n=>!POMIN.has(n)))
     for(const q of [{cel:'ania'},{cel:'ania',plan:1},{cel:'ania',data:DZIS},{cel:'ania',dzien:DZIS},{cel:'ania',rodzaj:'tydzien',dzien:DZIS},{konto:'ania'},{zawodnik:'ania'},{id:'ania'},{z:'ania'},{do:'ania'},{cel:'ania',od:DZIS},{od:DZIS},{data:DZIS},{dzien:DZIS},{plan:1},{plan:1,nr:13},{rodzaj:'tydzien',dzien:DZIS},{dystans:'10 km'},{miejsce:'ogolne'},{},...dodatkowe])await sprawdz(typ,q,typ+' '+JSON.stringify(q))
+  // Odczyty z własnym kształtem pytania: bez niego każda sesja dostałaby 400, a to niczego nie dowodzi.
+  for(const [typ,q] of [['trendy',{skala:'tydzien'}],['wykonaniaJednostki',{typ:'Interwały'}]])for(const w of [q,{cel:'ania',...q}])await sprawdz(typ,w,typ+' '+JSON.stringify(w))
+  for(const [typ,q] of [['kalendarzZespolu',{od:'2026-12-14',dni:14}],['zestawienieZespolu',{od:'2026-12-21',do:'2026-12-27'}]])await sprawdz(typ,q,typ+' '+JSON.stringify(q))
   for(const typ of NAZWY.genesis.filter(n=>!POMIN.has(n)))
     for(const q of [{typ,cel:'ania'},{typ,konto:'ania'},{typ,zawodnik:'ania'},{typ}])await sprawdz('genesis',q,'genesis '+JSON.stringify(q))
   for(const typ of NAZWY.heritage.filter(n=>!POMIN.has(n)))
@@ -765,6 +768,9 @@ test('odbiór 12 · rejestr izolacji mówi prawdę: polecenia opisane jako spraw
   await s.ok('genesis',{typ:'udziel',odbiorca:'piotr',zakresy:['tetno','zywienie'],klucz:'szeroko'},await x.wejdz('ania'))
   const WSZYSTKO=/ANIA-|TRENER-NOTATKA|ELA-ODPOWIEDZ|"tetno":\d|"jpeg":"|\b(?:4321|1717|3579|1616|2468|2611|2987)\b/,widziane=new Set()
   await daneCzeslawa(x)
+  // Wykonana jednostka planu, żeby odczyt ostatnich wykonań miał co oddać.
+  const jaAnia=await x.wejdz('ania')
+  await s.ok('zapiszReczny',{utc:START-3600000,metry:12000,czas:2987,wersja:2,potwierdzam:true},jaAnia)
   // Trzy sesje, które mają prawo do danych Ani: ona sama, jej trener z szerokimi zakresami i rozmówczyni.
   for(const [opis,sesja] of [['trener Piotr',await x.piotr()],['rozmówczyni Ela',await x.wejdz('ela')],['Ania',await x.wejdz('ania')]])
     for(const n of (await przeglad(x,sesja,opis,{tylko:WSZYSTKO,dodatkowe:ksztaltyZdjec(x)})).trafione)widziane.add(n)
