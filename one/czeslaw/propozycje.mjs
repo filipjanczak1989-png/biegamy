@@ -1,0 +1,61 @@
+// Zatwierdzanie zmian przez człowieka. Czesław niczego nie zapisuje w produkcie. Zostawia propozycję: jedno polecenie serwera z gotowymi
+// danymi i zdaniem, które mówi, co się stanie. Polecenie wykonuje się dopiero, gdy ta sama osoba, w tej samej organizacji i roli,
+// zatwierdzi je własną sesją. Serwer sprawdza wtedy uprawnienia tak, jakby człowiek kliknął sam: zgoda cofnięta między propozycją
+// a zatwierdzeniem zatrzymuje zapis. Propozycja wygasa po dobie i wykonuje się najwyżej raz.
+import {randomBytes} from 'node:crypto'
+import {sprawdzPropozycje} from './narzedzia.mjs'
+
+export const WAZNOSC=86400000,LIMIT_CZEKAJACYCH=20
+const blad=(kod,powod)=>Object.assign(Error('Czesław: '+powod),{kod,powod})
+export function propozycje(db,{zegar=Date.now}={}){
+  db.exec(`CREATE TABLE IF NOT EXISTS czeslaw_propozycje(
+    org TEXT NOT NULL,konto TEXT NOT NULL,rola TEXT NOT NULL,id TEXT NOT NULL,narzedzie TEXT NOT NULL,typ TEXT NOT NULL,polecenie TEXT NOT NULL CHECK(json_valid(polecenie)),
+    opis TEXT NOT NULL,stan TEXT NOT NULL CHECK(stan IN('czeka','zatwierdzona','odrzucona','nieudana')),utworzono INTEGER NOT NULL,rozstrzygnieto INTEGER,kod INTEGER,
+    PRIMARY KEY(org,konto,id)) STRICT`)
+  const dodaj=db.prepare("INSERT INTO czeslaw_propozycje VALUES(?,?,?,?,?,?,?,?,'czeka',?,NULL,NULL)")
+  const jedna=db.prepare('SELECT * FROM czeslaw_propozycje WHERE org=? AND konto=? AND id=?')
+  const czekajace=db.prepare("SELECT id,narzedzie,opis,utworzono FROM czeslaw_propozycje WHERE org=? AND konto=? AND rola=? AND stan='czeka' AND utworzono>? ORDER BY utworzono,id")
+  const ile=db.prepare("SELECT count(*) n FROM czeslaw_propozycje WHERE org=? AND konto=? AND stan='czeka' AND utworzono>?")
+  const rozstrzygnij=db.prepare("UPDATE czeslaw_propozycje SET stan=?,rozstrzygnieto=?,kod=? WHERE org=? AND konto=? AND id=? AND stan='czeka'")
+  const stare=db.prepare("DELETE FROM czeslaw_propozycje WHERE utworzono<=?")
+  const osoby=db.prepare('DELETE FROM czeslaw_propozycje WHERE org=? AND konto=?'),konta=db.prepare('DELETE FROM czeslaw_propozycje WHERE konto=?')
+  const wszystkie=db.prepare('SELECT narzedzie,opis,stan,utworzono,rozstrzygnieto FROM czeslaw_propozycje WHERE konto=? ORDER BY utworzono,id')
+  const swieze=()=>zegar()-WAZNOSC
+  return {
+    zaproponuj(k,narzedzie,dane){
+      const w=sprawdzPropozycje(narzedzie,k.rola,dane)
+      if(!w.n)throw blad(w.kod,w.powod)
+      if(ile.get(k.org,k.konto,swieze()).n>=LIMIT_CZEKAJACYCH)throw blad(429,'za-duzo-propozycji')
+      const id=randomBytes(16).toString('hex'),opis=w.n.opis(dane)
+      dodaj.run(k.org,k.konto,k.rola,id,narzedzie,w.n.typ,JSON.stringify(w.n.polecenie(dane)),opis,zegar())
+      return {id,opis}
+    },
+    lista:k=>czekajace.all(k.org,k.konto,k.rola,swieze()).map(p=>({...p,wygasa:p.utworzono+WAZNOSC})),
+    // wykonaj: polecenie serwera wołane sesją człowieka. Stan zmienia się przed wykonaniem, w jednym zapisie, więc dwa równoczesne
+    // zatwierdzenia nie wykonają polecenia dwa razy.
+    async zatwierdz(k,id,wykonaj){
+      const p=jedna.get(k.org,k.konto,id)
+      if(!p||p.rola!==k.rola)throw blad(404,'brak-propozycji')
+      // Stan sprawdza sam zapis niżej: przechodzi tylko propozycja, która nadal czeka.
+      if(p.stan==='czeka'&&p.utworzono<=swieze())throw blad(410,'propozycja-wygasla')
+      if(rozstrzygnij.run('zatwierdzona',zegar(),null,k.org,k.konto,id).changes!==1)throw blad(409,'juz-rozstrzygnieta')
+      let kod=500
+      try{kod=(await wykonaj(p.typ,JSON.parse(p.polecenie))).s}catch{}
+      if(kod!==200){
+        db.prepare("UPDATE czeslaw_propozycje SET stan='nieudana',kod=? WHERE org=? AND konto=? AND id=?").run(kod,k.org,k.konto,id)
+        throw blad(kod===403||kod===401?403:409,'serwer-odmowil')
+      }
+      return {wykonano:true,opis:p.opis}
+    },
+    odrzuc(k,id){
+      const p=jedna.get(k.org,k.konto,id)
+      if(!p||p.rola!==k.rola)throw blad(404,'brak-propozycji')
+      if(rozstrzygnij.run('odrzucona',zegar(),null,k.org,k.konto,id).changes!==1)throw blad(409,'juz-rozstrzygnieta')
+      return {odrzucono:true}
+    },
+    sprzataj:()=>stare.run(zegar()-30*WAZNOSC).changes,
+    usunOsobe:(org,konto)=>osoby.run(org,konto).changes,
+    usunKonto:konto=>konta.run(konto).changes,
+    kopia:konto=>wszystkie.all(konto)
+  }
+}
