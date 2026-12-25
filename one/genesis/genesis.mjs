@@ -64,11 +64,14 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
           PRAGMA application_id=${ID_BAZY}; PRAGMA user_version=${WERSJA}; COMMIT`)
       }catch(e){db.exec('ROLLBACK');throw e}
     }
+    // O role jednego konta pyta każde żądanie. Bez indeksu baza czytałaby za każdym razem członkostwa wszystkich ludzi na serwerze.
+    db.exec('CREATE INDEX IF NOT EXISTS g_czlonkostwa_konta ON g_czlonkostwa(konto)')
   }catch(e){db.close();throw e}
   const log=dziennik(db)
   const q=sql=>db.prepare(sql)
   const s={
     konto:q('SELECT * FROM g_konta WHERE id=?'),
+    usuniete:q('SELECT 1 FROM g_usuniecia WHERE konto=?'),
     org:q('SELECT * FROM g_organizacje WHERE id=?'),
     rola:q('SELECT * FROM g_czlonkostwa WHERE org=? AND konto=? AND rola=?'),
     roleKonta:q("SELECT org,rola FROM g_czlonkostwa WHERE konto=? AND stan='aktywne' ORDER BY org,rola"),
@@ -86,7 +89,7 @@ export function genesis(plik=':memory:',{zegar=Date.now,punkt=()=>{}}={}){
   const maRole=(org,konto,role)=>role.some(r=>aktywne(org,konto,r))
   const operator=konto=>aktywne(PLATFORMA,konto,'operator')
   const czynne=konto=>s.konto.get(konto)?.stan==='aktywne'
-  const usuniete=konto=>!!db.prepare('SELECT 1 FROM g_usuniecia WHERE konto=?').get(konto)
+  const usuniete=konto=>!!s.usuniete.get(konto)
   // Stan zgód osoby dla podanej listy: brak (nikt nie pytał albo osoba nie odpowiedziała), udzielona z wersją tekstu, cofnieta.
   const stanyZgod=(konto,lista)=>{
     const jest=new Map(s.zdrowie.all(konto).map(z=>[z.kategoria,z]))

@@ -1,0 +1,95 @@
+{
+ "maszyna": {
+  "procesor": "Intel(R) Xeon(R) Processor @ 2.10GHz",
+  "rdzeni": 2
+ },
+ "node": "v24.12.0",
+ "osobWOrganizacji": 50,
+ "tygodni": 26,
+ "wyniki": [
+  {
+   "organizacji": 1,
+   "osob": 50,
+   "wizyt": 2497,
+   "startMs": 550,
+   "pamiecMB": 181,
+   "bazyMB": 2,
+   "odczyt": {
+    "p50": 15.2,
+    "max": 44.2
+   },
+   "zapis": {
+    "p50": 7.3,
+    "max": 11.1
+   },
+   "poZmianie": {
+    "p50": 27.2,
+    "max": 33.7
+   },
+   "kopiaMs": 83
+  },
+  {
+   "organizacji": 10,
+   "osob": 500,
+   "wizyt": 24970,
+   "startMs": 699,
+   "pamiecMB": 245,
+   "bazyMB": 8.7,
+   "odczyt": {
+    "p50": 15.2,
+    "max": 120.6
+   },
+   "zapis": {
+    "p50": 26.6,
+    "max": 30.7
+   },
+   "poZmianie": {
+    "p50": 90,
+    "max": 99
+   },
+   "kopiaMs": 289
+  },
+  {
+   "organizacji": 30,
+   "osob": 1500,
+   "wizyt": 74910,
+   "startMs": 1108,
+   "pamiecMB": 367,
+   "bazyMB": 23.7,
+   "odczyt": {
+    "p50": 13.6,
+    "max": 243.5
+   },
+   "zapis": {
+    "p50": 64.5,
+    "max": 76.6
+   },
+   "poZmianie": {
+    "p50": 251.6,
+    "max": 307.8
+   },
+   "kopiaMs": 637
+  },
+  {
+   "organizacji": 100,
+   "osob": 5000,
+   "wizyt": 249700,
+   "startMs": 2400,
+   "pamiecMB": 531,
+   "bazyMB": 76.2,
+   "odczyt": {
+    "p50": 15.4,
+    "max": 1089.8
+   },
+   "zapis": {
+    "p50": 156.7,
+    "max": 177
+   },
+   "poZmianie": {
+    "p50": 698.5,
+    "max": 770.2
+   },
+   "kopiaMs": 1753
+  }
+ ]
+}

@@ -59,7 +59,8 @@ export function daneOne(g,wzorzec,{numer=null,pakiet='plus',przyklady=()=>false,
   const {konta,organizacje}=g.spis(SYSTEM)
   const miejsca=new Map(wzorzec.konta.flatMap(k=>k.role.map(r=>[k.id+'/'+r.org+'/'+r.rola,r.miejsca])))
   const wynik={katalog:structuredClone(wzorzec.katalog),konta:[],organizacje:[],tozsamosc:true,zakresy:[]}
-  const konteksty=new Map(konta.map(id=>[id,g.kontekst(id)]))
+  const konteksty=new Map(konta.map(id=>[id,g.kontekst(id)])),zawodnicyOrg=new Map()
+  for(const id of konta)for(const r of konteksty.get(id).role)if(r.rola==='zawodnik')zawodnicyOrg.set(r.org,[...zawodnicyOrg.get(r.org)??[],id])
   const wzorOrg=wzorzec.organizacje[0],wzorOsoby=wzorOrg.osoby[0]
   for(const id of konta){
     wynik.konta.push({id,role:konteksty.get(id).role.map(r=>({org:r.org,rola:r.rola,miejsca:obiekt(r.org)?.dostep(id,r.rola)??miejsca.get(id+'/'+r.org+'/'+r.rola)??['a']}))})
@@ -75,7 +76,7 @@ export function daneOne(g,wzorzec,{numer=null,pakiet='plus',przyklady=()=>false,
       miejsca:[structuredClone(wzorOrg.miejsca[0])],marka:{...structuredClone(wzorOrg.marka),znak:id.slice(0,3).toUpperCase()}}
     wymagaj(wzorzec.katalog.some(p=>p.id===o.pakiet),503,'Nieznany pakiet organizacji '+id)
     o.nazwa=g.organizacja(id).nazwa
-    const zawodnicy=konta.filter(k=>konteksty.get(k).role.some(r=>r.org===id&&r.rola==='zawodnik'))
+    const zawodnicy=zawodnicyOrg.get(id)??[]
     const znani=o.osoby.map(a=>a.id).filter(k=>zawodnicy.includes(k))
     o.osoby=[...znani,...zawodnicy.filter(k=>!znani.includes(k))].map(k=>o.osoby.find(a=>a.id===k)??{...structuredClone(wzorOsoby),id:k,trener:'',zgoda:false,szkic:null,historia:[],wersja:1,...nowyProfil(wzorzec.nowaOsoba)})
     o.klienci=o.osoby.map(a=>o.klienci.find(k=>k.id===a.id)??{id:a.id,nazwa:a.nazwa,miejsce:o.miejsca[0].id,wejscia:probne?4:0})

@@ -20,6 +20,8 @@ One ──co 6 h i przed każdą aktualizacją──> kopie na serwerze ──co
  └──przy każdym usunięciu konta──> rejestr usunięć ──od razu, zaszyfrowany──> druga lokalizacja i świadek (trzecie miejsce)
 ```
 
+Ile organizacji mieści jeden serwer, co rośnie razem z nimi i co trzeba zrobić, zanim wejdą obce studia, kluby i trenerzy: `WIELE-ORGANIZACJI.md`.
+
 ## Serwer i koszt
 
 Wymagania: 2 rdzenie, 4 GB pamięci, 40 GB dysku, Debian 12, 13 albo Ubuntu 24.04, lokalizacja w UE. Pomiar dla 20, 50 i 100 osób jest w `VPS.md` i `POMIAR.json`. Ceny sprawdzone 22.12.2026, do potwierdzenia w dniu zakupu:

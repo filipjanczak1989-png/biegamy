@@ -111,7 +111,7 @@ Etapy mają wspólne tabele i wspólny port, więc serwer wszedł jedną zmianą
 - „Zajęte” i godziny pracy maszyn wynikają z rezerwacji, treningów i zgłoszeń urządzeń, nie z pomiaru.
 - Metry z World i maszyn przyjmujemy tak, jak podało urządzenie. Dlatego zostają przy zajęciach.
 - Cena w ofercie jest opisem. System nie nalicza, nie fakturuje i nie zna podatków.
-- Obciążenia nie mierzono. Próby obejmują dwanaście osób i dwa studia, na jednym procesie i jednej bazie SQLite.
+- Obciążenie zmierzono dla wielu organizacji i zapisów na zajęcia (`hosting/WIELE-ORGANIZACJI.md`). Ekranów i urządzeń pod obciążeniem nie mierzono: próby obejmują dwanaście osób i dwa studia, na jednym procesie i jednej bazie SQLite.
 - Kiosk i ekran działają tylko z siecią. Bez niej pokazują ostatni stan i czekają.
 - Uwaga w kartotece jest zwykłym tekstem. Ekran prosi, żeby nie wpisywać zdrowia, i klient widzi wpis, ale system treści nie ocenia.
 - Regulamin i polityka prywatności nie opisują jeszcze kartotek i rejestru wejść studia. To decyzja właściciela przed użyciem prawdziwych danych.

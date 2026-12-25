@@ -253,3 +253,14 @@ test('dwa otwarte uchwyty tej samej bazy nie rozwidlają dziennika',t=>{
   c.odtworz()
   for(const g of [a,b,c])g.zamknij()
 })
+
+test('odczyt ról jednego konta nie czyta członkostw wszystkich ludzi na serwerze, także w bazie założonej przez starsze wydanie',t=>{
+  const nowa=katalog(t),stara=katalog(t),db4=new DatabaseSync(stara)
+  for(const q of BAZA_V4)db4.exec(q)
+  db4.close()
+  for(const plik of [nowa,stara]){
+    genesis(plik).zamknij()
+    const db=new DatabaseSync(plik,{readOnly:true})
+    try{assert.match(db.prepare("EXPLAIN QUERY PLAN SELECT org,rola FROM g_czlonkostwa WHERE konto='a' AND stan='aktywne' ORDER BY org,rola").all().map(r=>r.detail).join(),/SEARCH g_czlonkostwa USING INDEX g_czlonkostwa_konta/)}finally{db.close()}
+  }
+})
