@@ -175,6 +175,8 @@ function azymut(m){
   function grunt(m,x){
     const v=szlak(m,x)
     if(trasa.id==='stadion')return v
+    if(trasa.id==='morze'&&x<-2.9){v.y-=(Math.abs(x)-2.9)*.26;return v}
+    if(trasa.id==='gory'&&x<-2.9){v.y-=(Math.abs(x)-2.9)*1.78;return v}
     if(iten){v.y+=Math.max(0,Math.abs(x)-2.9)*(.06*Math.sin(m*.04)+(x>0?.08:-.19));return v}
     if(x<-2.9) v.y-=(Math.abs(x)-2.9)*(.42+.15*cos(m/R*5))
     if(x>2.9) v.y+=(x-2.9)*(.32+.18*sin(m/R*7)+.09*cos(m/R*15))
@@ -185,7 +187,7 @@ function azymut(m){
   for(let m=0;m<petla;m+=2){
     for(let i=1;i<pasy.length;i++){
       const a=pasy[i-1],b=pasy[i]
-      pas(grunt(m,a),grunt(m,b),grunt(m+2,a),grunt(m+2,b),(iten?(i>=4&&i<=10?0xbd4d2a:i<4?0xbf8e42:0x949344):i>=6&&i<=8?trasa.kolor:kolory[i-1]),a>3?.3:.03)
+      pas(grunt(m,a),grunt(m,b),grunt(m+2,a),grunt(m+2,b),(trasa.id==='morze'&&i<5?0xffdb94:trasa.id==='gory'&&(i<4||i>10)?0x687078:iten?(i>=4&&i<=10?0xbd4d2a:i<4?0xbf8e42:0x949344):i>=6&&i<=8?trasa.kolor:kolory[i-1]),a>3?.3:.03)
     }
   }
   // Korona gór z dwoma grzbietami i plamami śniegu.
@@ -194,7 +196,7 @@ function azymut(m){
     for(let i=0;i<160;i++){
       const a=2*pi*i/160
       const x=cos(a),z=sin(a)
-      const h=iten?19+14*j+9*sin(a*8)+los()*2:polska?18+j*32+Math.abs(sin(a*5+j))*22+sin(a*14)*6+los()*8:21+j*21+Math.abs(sin(a*7+j))*31+los()*19
+      const h=trasa.id==='gory'?45+j*35+Math.abs(sin(a*6))*56+los()*16:iten?19+14*j+9*sin(a*8)+los()*2:polska?18+j*32+Math.abs(sin(a*5+j))*22+sin(a*14)*6+los()*8:21+j*21+Math.abs(sin(a*7+j))*31+los()*19
       const d=213+j*54
       grzbiet.push([new T.Vector3(x*(d-38),-4,z*(d-38)),new T.Vector3(x*d,h*.77,z*d),new T.Vector3(x*(d+8),h,z*(d+8))])
     }
@@ -310,6 +312,7 @@ function azymut(m){
   for(let i=0;i<(polska?290:trasa.las);i++){
     const m=los()*petla
     const x=los()<.14&&m>40&&m<760&&(!polska||m>125&&m<245||m>490&&m<620)?-3.8-los()*3:(m<46||m>760?10:5)+los()**2*55
+    if((trasa.id==='morze'||trasa.id==='gory')&&x<6)continue
     if(polska&&m>318&&m<398&&x<16)continue
     const v=grunt(m,x)
     const h=Math.min(4+los()*9,polska?(Math.abs(x)-2.75)*4:20)
@@ -466,7 +469,12 @@ function azymut(m){
     v.y+=.018
     inst(droga,v,.064,.012,1.8,0xf5ddb7,azymut(i*10+4))
   }
-  slupki.visible=polska||trasa.id==='morze'
+  slupki.visible=polska
+  if(trasa.id==='gory'){
+    jezioro.position.y=-26
+    pomost.visible=fale.visible=false
+    for(const lodz of lodzie)lodz.visible=false
+  }
   const budynki=partia(new T.BoxGeometry(),1200,true)
   const wieze=partia(new T.CylinderGeometry(.8,1,1,10),160,true)
   function bryla(m,x,y,w,h,d,c,mesh=budynki){

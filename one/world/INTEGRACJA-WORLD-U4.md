@@ -35,3 +35,5 @@ Do każdego G dołączono audyt-universe/grafika/G*.jpg i JSON z Chromium SwiftS
 - G3 • Kontakt i przetoczenie stopy, dłonie, chwyt i pochylenie roweru. 28/28 testów World i v4. Sztywne części połączone w obrębie stawów. 68 wywołań w kadrze roweru. IK jest przybliżona na gwałtownych zmianach tempa.
 
 - G4 • Iten i cztery warianty sezonowe Polski, wspólne cząstki. 28/28 testów World i v4. Sześć kluczy U4 bez zmian. Pory roku to warianty barw i efektów, bez osobnej mapy wsi. Roślinność Polski zwiększa koszt.
+
+- G5 • Alpejskie galerie, wodospady i wybrzeże z molami. 28/28 testów World i v4. Wysokość wg atlasu. Odcinki mostowe mają barierki, woda kaskad jest stylizowana, brak symulacji płynów.

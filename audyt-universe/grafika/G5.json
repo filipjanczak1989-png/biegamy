@@ -1,0 +1,36 @@
+[
+  {
+    "id": "gory",
+    "geometries": 30,
+    "textures": 1,
+    "tlumienie": 1,
+    "wywolania": 48,
+    "trojkaty": 54030,
+    "programy": 8,
+    "profil": "Low",
+    "skala": 0.64,
+    "szerokosc": 417,
+    "wysokosc": 235,
+    "n": 28,
+    "fps": 28.74,
+    "low": 18.83,
+    "p95": 48.8
+  },
+  {
+    "id": "morze",
+    "geometries": 31,
+    "textures": 1,
+    "tlumienie": 1,
+    "wywolania": 43,
+    "trojkaty": 52298,
+    "programy": 8,
+    "profil": "Low",
+    "skala": 0.64,
+    "szerokosc": 417,
+    "wysokosc": 235,
+    "n": 28,
+    "fps": 33.9,
+    "low": 19.53,
+    "p95": 45.5
+  }
+]

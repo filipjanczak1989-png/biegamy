@@ -81,6 +81,64 @@ export function kolekcja({id,partia,inst,szlak,grunt,azymut,scena,los,teren,opcj
       liść.visible=sezon!=='Zima'
     }
   }
+  if(id==='gory'){
+    const skala=partia(new T.DodecahedronGeometry(1),450,true)
+    for(let i=0;i<420;i++){
+      const m=i*1.91,x=7+los()*16
+      const h=3+los()*8
+      daj(m,x,.1,Math.min(x-3.5,h*.62),h,3+los()*4,i%2?0x677184:0x797985,skala)
+    }
+    for(const start of [96,526]){
+      for(let m=start;m<start+31;m++){
+        for(const x of [-3.6,3.6])daj(m,x,2.1,1,5,1.3,0x4d515b,box,false)
+        daj(m,0,4.7,8,.75,1.3,0x363948,box,false)
+        if(m%5===0)daj(m,0,4.29,1.5,.1,.33,0xffdda1,neon,false)
+      }
+    }
+    for(const start of [18,235,673]){
+      for(let m=start;m<start+35;m+=2)for(const x of [-2.95,2.95]){
+        daj(m,x,.42,.12,1.12,.14,0xc74722,box,false)
+        daj(m,x,.94,.13,.12,2.24,0xff7644,box,false)
+      }
+    }
+    for(const m of [66,368,612]){
+      daj(m,-9,2,7,5.3,8,0x703829,box,false)
+      for(let j=0;j<7;j++)daj(m,-9,4.6+j*.32,8-j,.35,9,0xeeeef1,box,false)
+      for(let j=-2;j<3;j++)daj(m+j*1.3,-5.48,3,.12,1,.82,0xffbc64,neon,false)
+    }
+    const woda=partia(new T.BoxGeometry(),72)
+    for(const m of [27,314,704])for(let i=0;i<24;i++)
+      daj(m+los()*5,4.8+los()*.52,5.5,.17,12+los()*3,.37,i%3?0x7dbcca:0xe9ffff,woda,false)
+    animuj=s=>{woda.position.y=.36*Math.sin(9*s.t)}
+  }
+  if(id==='morze'){
+    for(let m=0;m<800;m+=3){
+      daj(m,-2.94,.52,.11,1.12,.11,0xf5ebd8,box,false)
+      daj(m,-2.94,1,.13,.11,3.24,0x815341,box,false)
+    }
+    for(let m=30;m<800;m+=200){
+      for(const y of [11.4,14.4])daj(m,10,y,3.9,.26,3.9,0x30374b,box,false)
+      daj(m,10,13,2.58,2,2.58,0xffce71,neon,false)
+      for(let j=0;j<24;j++){
+        const d=szlak(m+24,-6-j*.68);d.y=.72
+        inst(box,d,.66,.17,3.25,j%2?0xa57452:0xb88559,azymut(m+24))
+        if(j%4===0)inst(pal,d,.14,2,.14,0x4e3e32)
+      }
+      const d=szlak(m,-24);d.y=.54
+      inst(box,d,3,1.14,8,0x153851,m*.02)
+      d.y=1.77
+      inst(box,d,2.6,1.5,3.7,0xfff7dd,m*.02)
+      d.y=2.28
+      inst(box,d,2.66,.47,3.78,0x2b5265,m*.02)
+    }
+    const piana=partia(new T.IcosahedronGeometry(1),800)
+    for(let i=0;i<800;i++){
+      const p=szlak(i,-10-los()*8)
+      p.y=.025
+      inst(piana,p,.17,.13,1.6,0xc1f4ef,azymut(i))
+    }
+    animuj=s=>{piana.scale.setScalar(1+.011*Math.sin(s.t*1.35));piana.position.y=.064*Math.cos(s.t*1.35)}
+  }
   return (s,noc,profil)=>{
     neon.material.emissiveIntensity=noc?1.4:.22
     animuj(s,noc,profil)
