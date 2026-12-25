@@ -1,0 +1,66 @@
+# Żywe studio: jedno wejście do całego One
+
+Jedno polecenie otwiera BiegaMy One takie, jakim ma być: studio pełne ludzi, trener z zespołem, zawodnicy z planem, Czesław, Jezioro Świetlik i rosnące Miasto Dobra. Ludzie, nazwiska i treningi są zmyślone. Wszystko działa na jednym komputerze i tam zostaje.
+
+```bash
+node one/instaluj.mjs                                # raz, składniki wydania
+node one/zywe/start.mjs --zegarek --port-8191        # otwórz adres, który się wypisze
+```
+
+Za pierwszym razem studio buduje dziesięć tygodni historii. Na Linuksie trwa to około 20 sekund, na Windows nikt tego jeszcze nie zmierzył. Każdy następny start dogania dni, w których studio było wyłączone: ludzie trenują, trener planuje następny tydzień, zajęcia się odbywają.
+
+## Trasa
+
+| Krok | Gdzie | Co zobaczysz |
+|---|---|---|
+| 1. Trener | „Kim dziś jesteś?”, przy Filipie „Trener” | kto dziś trenuje, kto czeka na odpowiedź, kto nie ma planu. W „Warsztacie planów” leży gotowy szkic dla Igora |
+| 2. Zawodnik | pole „Kontekst”, „BiegaMy Studio / Zawodnik” | trening na dziś z odcinkami i słowami trenera, cel tygodnia, forma, start |
+| 3. Czesław | zdjęcie na „Dziś” | odpowiedzi z planu i dziennika. Czego nie wie, tego nie zmyśla |
+| 4. Studio | „Moje studio”, a jako właściciel „Studio OS” | karnet, zapisy, wolne stanowiska, plan na bieżnię, recepcja, raporty |
+| 5. Jezioro Świetlik | „Rozpocznij”, potem „Bieg” albo klawisz B | bieg bez trzymania klawisza. Metry są wirtualne |
+| 6. Miasto Dobra | „Wpisz wykonanie” na „Dziś”, zapisz bieg i wróć do miasta | Ulica Świetlików jest dłuższa o te kilometry |
+| Dla chętnych: zegarek | „Moje konto”, „Zegarek”, „Zgadzam się i łączę zegarek” | dzisiejszy bieg wpada do dziennika sam, z próbnego intervals.icu na tym komputerze |
+
+Drugą stroną tej samej historii są Ania (zawodniczka), Ela (klientka studia bez trenera, jeszcze nie biega dla ulicy) i Rita (recepcja).
+
+## Jak to działa
+
+| Plik | Rola |
+|---|---|
+| `obsada.mjs` | ludzie, plany tygodni, grafik studia, ulica |
+| `zycie.mjs` | dzień po dniu, tymi samymi poleceniami, które wysyła ekran. Żaden zapis nie idzie do bazy obok One |
+| `zbuduj.mjs` | osobny proces z własnym zegarem: buduje historię albo dogania dni |
+| `serwer.mjs` | jeden serwer One na tych danych, z logowaniem u próbnego wydawcy |
+| `zegarek.mjs` | próbny zegarek Filipa, jeden trening dziennie |
+| `start.mjs` | wejście. `--przygotuj` tylko buduje, `--od-nowa` zaczyna od świeżego studia i zostawia dawne obok jako kopię |
+
+Dane leżą w `one/zywe-lokalne/` (poza repozytorium). Budowa przerwana w połowie jest odkładana na bok i zaczyna się od zera. Studio zbudowane przez inne wydanie nie zostanie zmienione: start poprosi o `--od-nowa`.
+
+## Czego to nie jest
+
+- **To nie jest Beta.** Konta otwiera się jednym kliknięciem, bo nie ma w nich nikogo prawdziwego. `tozsamosc.mjs` odmawia takiego wejścia wszędzie poza laboratorium, a hosting i start Bety nie znają tego katalogu (`one/zywe.test.mjs`).
+- **Ulica Świetlików jest tylko w laboratorium.** Zgoda na udział ma już tekst, próg trzech osób i wycofanie, ale nie przeszła przez prawnika ani niezależny odbiór (`MODULY.md`: „Ulica Miasta Dobra”).
+- **Nie dowodzi** Windowsa, telefonu, prawdziwej karty graficznej ani urządzeń w studiu.
+
+## Dowody
+
+- `one/zywe.test.mjs`: budowa, doganianie dni, spójność kilometrów, planów i ulicy, zegarek, odcięcie od Bety.
+- `one/ulica.test.mjs`: siedem zasad ulicy, w tym usunięcie konta.
+- `one/trasa.test.mjs`: Czesław o treningu, ból bez diagnozy i bez zapisu, słowa trenera tylko w oknie One.
+- `one/convergence/proba-trasy.py`: cała trasa w prawdziwym Chromium, zapisany bieg w dzienniku i na ulicy, potem każdy ekran z menu bez surowych dat, ogonów po przecinku i pustych obrazów, na końcu telefon.
+
+## Zmiany w cudzych plikach, do przyjęcia albo odrzucenia
+
+Znalezione przy przejściu wszystkich ekranów jak zwykły człowiek. Daty w słowach i zwijanie długich list działają tylko w Becie. Starsze ekrany laboratorium zostają bez zmian, bo czytają je Twoje próby.
+
+| Plik | Zmiana | Czyj |
+|---|---|---|
+| `panel.mjs`, `wpis-biegu.mjs` (wydzielony) | „Wpisz wykonanie” otwiera zapis biegu z dystansem z planu. Ten sam formularz stoi w „Dzienniku treningów”, gdzie wcześniej dało się dodać wszystko poza biegiem. World ma jedno wejście dla „Dziś” i Czesława. Właściciel w Becie nie widzi pustej listy członków, tylko drogę do Mojego konta. Terminy dalsze niż dwa tygodnie są zwinięte. Arena mówi, skąd wziąć kod | lokalna Astra |
+| `widok.mjs`, `okres.mjs`, `jadlo.mjs` | „Mój dzień” liczy kilometry z dziennika, tak samo jak „Dziś” (pokazywał 0). „Historia” zwija tygodnie starsze niż poprzedni, a raport zaczyna od bieżącego. Rozmowa z trenerem nie pojawia się u osoby, która sama jest swoim trenerem | lokalna Astra |
+| `rozmowy.mjs` | odpowiedź mówi `samTrener`, gdy trenerem jest ta sama osoba | lokalna Astra |
+| `widok-rozmow.mjs`, `widok-startu.mjs`, `widok-planu.mjs`, `widok-treningow.mjs`, `signature.css` | powiadomienia tego samego rodzaju w jednym wierszu, cztery drzwi na „Dziś”, odcinki treningu jako lista, lista „Najpierw oni” zgodna z licznikiem, pole wyboru przed podpisem | Klaudiusz III |
+| `czeslaw/*`, `czeslaw-most.mjs`, `widok-czeslawa.mjs` | trening z odcinkami i tempem, słowa trenera jako osobne pole tylko dla okna One, ból i nagłe objawy przed każdą inną odpowiedzią, zwykła rozmowa, nowy wygląd okna. `lokalne.mjs` jest przypięty, bo korzysta z niego World | Astra (Czesław) |
+| `world/start.mjs`, `world/styl.css` | krótki dotyk „Bieg” albo B biegnie dalej sam. „Rozpocznij” mieści się na ekranie 1440 × 900 i 390 × 844 | lokalna Astra i Astra Cloud |
+| `heritage/akcje.mjs`, `heritage/most.mjs`, `heritage/wspolny.mjs`, `heritage/ciaglosc.mjs`, `heritage/spolecznosc.mjs`, nowe `heritage/ulica-one.mjs` i `heritage/ulica-scena.mjs` | żywa ulica liczona Twoim licznikiem i Twoim zachowaniem sumy po usunięciu konta. Udostępniony trening pokazywał znacznik chwili zamiast czasu biegu, teraz pokazuje czas. Wpis znajomego ma dzień publikacji i zwarty układ. Liczby w wyzwaniach bez ogonów | Astra Cloud |
+| `privacy-odbior.test.mjs` | zamek 6f zna ulicę z laboratorium i pilnuje, że nie ma jej nigdzie indziej | Klaudiusz II |
+| `convergence/proba-studia.py`, `proba-zegarka.py` | czytają dzień ze znacznika `data-dzien` i `data-termin`, a nie z napisu | to wydanie |

@@ -331,11 +331,37 @@ function drogaStartu(s){
   })
   if(!ja)Object.assign(el(el(p,'p','','cichy'),'a','Zmień wybór'),{href:'/zacznij'})
 }
+// Żywe laboratorium: zmyślone osoby wchodzą jednym kliknięciem, ale zwykłą drogą. Hasło i kod trafiają do próbnego wydawcy na tym komputerze,
+// więc przeładowanie, Moje konto i wylogowanie działają tak samo jak u prawdziwej osoby.
+function kimJestes(osoby){
+  const s=el(widok,'section','','kim-jestes')
+  el(s,'small','Żywe laboratorium')
+  el(s,'h2','Kim dziś jesteś?')
+  el(s,'p','Ludzie, treningi i studio są zmyślone. Klikaj śmiało, wszystko zostaje na tym komputerze.','cichy')
+  const lista=el(s,'div','','osoby')
+  for(const o of osoby){
+    const karta=el(lista,'article')
+    el(karta,'h3',o.nazwa)
+    el(karta,'p',o.opis)
+    const akcje=el(karta,'div','','akcje')
+    for(const [i,w] of o.wejscia.entries())przycisk(akcje,o.wejscia.length>1?w.nazwa[0].toUpperCase()+w.nazwa.slice(1):'Wejdź',async()=>{
+      // Kod z aplikacji żyje pół minuty, dlatego bierzemy świeży.
+      const {osobyProbne}=await surowe('wejscie',{typ:'dostawcy'}),{email,haslo,kod}=osobyProbne.find(x=>x.email===o.email),d=kontoweLogowanie()
+      const {dowodBiegaMy,pamiec}=await import('/logowanie.mjs'),dowod=await dowodBiegaMy(d.publiczne,{email,haslo,kod})
+      await zaloguj(d,dowod)
+      pamiec.zapisz(dowod.odswiezenie,false)
+      kontekst={org:w.org,rola:w.rola}
+      await otworzOne()
+      return 'Otwieram One…'
+    },i?'drugi':'')
+  }
+}
 async function logowanie(){
   zakladki.replaceChildren()
   kto.textContent='Moje konto'
   srodowisko??=await surowe('wejscie',{typ:'dostawcy'})
   const docelowi=srodowisko.dostawcy.filter(d=>!d.laboratoryjny),operator=srodowisko.dostawcy.some(d=>d.nazwa==='operator')
+  if(srodowisko.osobyProbne&&!pierwsze)return kimJestes(srodowisko.osobyProbne)
   if(srodowisko.laboratorium)el(widok,'p','Tryb laboratoryjny. Dane syntetyczne, logowanie próbne.','cichy')
   if(wyborStartu())drogaStartu(el(widok,'section'))
   if(pierwsze){
@@ -746,9 +772,10 @@ const sekcje={
   async Zegarek(s){
     const z=await one('zegarek',{typ:'stan'}),pol=z.polaczenie
     const km=w=>w.metry===null?'bez szczegółów':(w.metry/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km'
-    const dwie=n=>String(n).padStart(2,'0'),zegar=t=>Math.floor(t/3600)+':'+dwie(Math.floor(t/60)%60)+':'+dwie(t%60)
+    const dwie=n=>String(n).padStart(2,'0'),zegar=t=>t>=3600?Math.floor(t/3600)+':'+dwie(Math.floor(t/60)%60)+':'+dwie(t%60):Math.floor(t/60)+':'+dwie(t%60)
+    const dzienPl=d=>new Date(d+'T12:00Z').toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'long',...(d.slice(0,4)===String(new Date().getFullYear())?{}:{year:'numeric'}),timeZone:'UTC'})
     // Czas w ruchu, jak w BiegaMy.run. Garmin wymaga podpisu z modelem przy swoich danych.
-    const opis=w=>[w.dzien,w.rodzaj,w.metry===0?'':km(w),w.ruch||w.czas?zegar(w.ruch??w.czas):'',w.urzadzenie].filter(Boolean).join(' · ')
+    const opis=w=>[dzienPl(w.dzien),w.rodzaj,w.metry===0?'':km(w),w.ruch||w.czas?zegar(w.ruch??w.czas):'',w.urzadzenie].filter(Boolean).join(' · ')
     el(s,'h2','Zegarek')
     if(!z.wlaczone){el(s,'p','Połączenie z zegarkiem nie jest jeszcze włączone.');return}
     if(pol?.stan!=='czynne'){
@@ -777,7 +804,7 @@ const sekcje={
     if(z.czekaja.length)el(s,'h3','Czekają na Twoją decyzję')
     for(const w of z.czekaja){
       const r=el(s,'div','','wiersz')
-      el(r,'span',opis(w)+'. O tej porze masz już wpis: '+w.kolizje.map(k=>k.dzien+' · '+km(k)).join(', ')+'.')
+      el(r,'span',opis(w)+'. O tej porze masz już wpis: '+w.kolizje.map(k=>dzienPl(k.dzien)+' · '+km(k)).join(', ')+'.')
       const a=el(r,'span','','akcje'),wybierz=wybor=>one('zegarek',{typ:'rozstrzygnij',id:w.id,wybor,dziennik:z.dziennik})
       przycisk(a,'To ten sam trening',async()=>{await wybierz('duplikat');return 'Został jeden wpis.'})
       przycisk(a,'To osobny trening',async()=>{await wybierz('osobny');return 'Dodano osobny wpis.'},'drugi')

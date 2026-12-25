@@ -1,0 +1,44 @@
+// Żywe laboratorium One: jedno uruchomienie, studio pełne ludzi i dziesięć tygodni wspólnej historii. Same dane zmyślone, tylko ten komputer.
+//   node one/zywe/start.mjs                  otwiera One, a za pierwszym razem najpierw buduje historię
+//   node one/zywe/start.mjs --przygotuj      tylko buduje albo dogania dzisiejszy dzień
+//   node one/zywe/start.mjs --od-nowa        zaczyna od świeżego studia, dawne zostaje obok jako kopia
+//   --zegarek --port-8191                    do tego próbny zegarek Filipa z dzisiejszym treningiem (Moje konto, Zegarek). Wymaga stałego adresu
+import '../przygotuj.mjs'
+import {spawnSync} from 'node:child_process'
+import {existsSync,readFileSync,renameSync,writeFileSync} from 'node:fs'
+import {fileURLToPath} from 'node:url'
+import {join} from 'node:path'
+import {OSOBY,ORG,TRENER} from './obsada.mjs'
+
+const jest=n=>process.argv.includes(n)
+if(jest('--zegarek')&&!jest('--port-8191')){console.error('Próbny zegarek wymaga też --port-8191.');process.exitCode=1}
+if(!process.exitCode){
+  const katalog=process.env.BM_ZYWE??fileURLToPath(new URL('../zywe-lokalne',import.meta.url)),stan=join(katalog,'stan.json')
+  if(jest('--od-nowa')&&existsSync(katalog))renameSync(katalog,katalog+'-'+new Date().toISOString().replace(/\D/g,'').slice(0,14))
+  console.log(existsSync(stan)?'Sprawdzam, co działo się w studiu od ostatniego razu.':'Buduję studio i dziesięć tygodni historii. To potrwa chwilę, tylko za pierwszym razem.')
+  const b=spawnSync(process.execPath,['--no-warnings',fileURLToPath(new URL('zbuduj.mjs',import.meta.url)),katalog],{stdio:['ignore','inherit','inherit'],timeout:600000,windowsHide:true})
+  if(b.status!==0){console.error('Nie udało się przygotować laboratorium.');process.exit(1)}
+  if(jest('--przygotuj'))process.exit(0)
+  const {kontaOsob,otworz}=await import('./serwer.mjs')
+  const nazwyRol={trener:'trener',zawodnik:'zawodnik',wlasciciel:'właściciel',pracownik:'recepcja'}
+  // Na stronie logowania stoją tylko osoby, które warto odwiedzić. Reszta żyje w tle.
+  const trasa=konta=>OSOBY.filter(o=>o.opis).map(o=>{
+    const k=konta.find(k=>k.konto===o.id)
+    const kolejnosc=['trener','zawodnik','wlasciciel','pracownik']
+    return {nazwa:o.nazwa,opis:o.opis,email:k.email,haslo:k.haslo,kod:k.kod,wejscia:kolejnosc.filter(r=>o.role.includes(r)).map(rola=>({org:ORG,rola,nazwa:nazwyRol[rola]}))}
+  })
+  const zapis=JSON.parse(readFileSync(stan,'utf8'))
+  const zegarek=jest('--zegarek')?await (await import('./zegarek.mjs')).zegarekOsoby(katalog,{osoba:TRENER,nazwa:OSOBY.find(o=>o.id===TRENER).nazwa,powrot:'http://127.0.0.1:8191/zegarek'}):null
+  const L=await otworz(katalog,kontaOsob(katalog,OSOBY),{trasa,ulica:zapis.ulica,zegarek:zegarek?.ustawienia,port:jest('--port-8191')?8191:0})
+  console.log(L.adres+' • wspólna sesja One, Heritage i Genesis')
+  // Do tej chwili wszystko działo się naprawdę. Następny start dogania dopiero to, co będzie po niej.
+  const zaznacz=()=>{writeFileSync(stan,JSON.stringify({...zapis,do:Date.now()})+'\n');zegarek?.zapisz()}
+  const tetno=setInterval(()=>{zaznacz();void L.straznik()?.tura()},60000)
+  tetno.unref()
+  zaznacz()
+  const koniec=()=>{clearInterval(tetno);zaznacz();void L.zamknij().then(()=>zegarek?.zamknij()).then(()=>process.exit(0))}
+  process.once('SIGINT',koniec)
+  process.once('SIGTERM',koniec)
+  process.stdin.once('end',koniec)
+  process.stdin.resume()
+}

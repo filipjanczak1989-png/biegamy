@@ -34,7 +34,9 @@ const LISTY=new Set(['pulpit','plan'])
 const SESJI_ONE_NA_KONTO=10
 const odcisk=zeton=>createHash('sha256').update(String(zeton)).digest('hex')
 
-export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakiety=null,uwierzytelnienie=null,osobowe=null,beta=null,trybFit,dokumenty=null,offline=true}={}){
+export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakiety=null,uwierzytelnienie=null,osobowe=null,beta=null,trybFit,dokumenty=null,offline=true,osobyProbne=null}={}){
+  // Konta żywego laboratorium (zywe/), którymi wchodzi się jednym kliknięciem. Podaje je wyłącznie serwer na zmyślonych danych.
+  wymagaj(!osobyProbne||uwierzytelnienie?.laboratorium===true,503,'Konta próbne działają tylko w laboratorium')
   // Wersja regulaminu, którą trzeba przyjąć, zanim cokolwiek się otworzy. Bez dokumentów (laboratorium) nikt o nią nie pyta.
   const regulamin=dokumenty?.regulamin.wersja,ekranTelefonu=aplikacja(beta,dokumenty,{offline})
   const przyjety=konto=>regulamin===undefined||g.przyjety(konto,'regulamin')===regulamin
@@ -46,6 +48,8 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   let obiekt=()=>null
   // Jedna nazwa osoby. Kto w społeczności występuje pod nazwą konta, po jej zmianie ma tę samą także tam. Pseudonimu wybranego osobno nie ruszamy.
   let poNazwie=()=>null
+  // Ostatnia chwila przed zamknięciem konta przez samą osobę, gdy jej dane dają się jeszcze przeczytać (heritage/ulica-one.mjs).
+  let przedZamknieciem=null
   function dane(wizyty){
     const wzorcowe=new Set(wzorzec.organizacje[0].zajecia.map(z=>z.id))
     if(wizyty)zPrzykladow=new Set(wizyty.filter(w=>wzorcowe.has(w.zajecia)||wzorcowe.has(w.q?.wzor)).map(w=>w.org))
@@ -121,6 +125,20 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
         zwiaz(s,u.konto,org,'zawodnik',u.wzmocniona,u.logowanie)
         try{return fn(s)}finally{zamknij(s)}
       })
+    }
+    // Host liczy wspólną sumę z dzienników osób, które zapisały na to zgodę (heritage/ulica-one.mjs). Sesje żyją tylko w tym wywołaniu, nie
+    // wychodzą z serwera i nie liczą się do limitu otwartych. Kto nie ma już roli zawodnika, po prostu wypada z listy.
+    function zUczestnikami(org,konta,fn){
+      odswiez()
+      const sesje=[]
+      try{
+        for(const konto of konta)if(rola(konto,org,'zawodnik')){
+          const sesja=p.otworz(konto,org,'zawodnik')
+          zwiaz(sesja,konto,org,'zawodnik',false,null)
+          sesje.push({konto,sesja})
+        }
+        return fn(sesje)
+      }finally{for(const {sesja} of sesje)zamknij(sesja)}
     }
     function odnow(id){
       const u=uchwyty.get(id)
@@ -223,7 +241,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
     }
     // Nieznane Genesis konto nie jest oferowane do logowania.
     const dostepne=()=>{odswiez();return p.dostepne().filter(k=>rola(k.id,k.org,k.rola))}
-    return {...p,otworz,przelacz,zamknij,wykonaj,kontekst,dostepne,wInnychOrganizacjach,mojaNazwa:id=>nazwaOsoby(sprawdz(id).konto),tetnoZaZgoda:zdrowie.wlaczone,
+    return {...p,otworz,przelacz,zamknij,wykonaj,kontekst,dostepne,wInnychOrganizacjach,zUczestnikami,mojaNazwa:id=>nazwaOsoby(sprawdz(id).konto),tetnoZaZgoda:zdrowie.wlaczone,
       potwierdzone:id=>{sprawdz(id);return p.potwierdzone(id)},
       // Port Studio OS. Po zmianie struktury obiektu One przyjmuje ją od razu, tą samą drogą co zmianę ról.
       obiekt:id=>{sprawdz(id);return {...p.obiekt(id),nazwaKonta:nazwaOsoby,przyjmij:()=>p.przyjmij(dane())}},
@@ -350,7 +368,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
     wymagaj(uwierzytelnienie,404)
     wymagaj(zwykly(q,polaWejscia),400)
     const a=uwierzytelnienie
-    if(q.typ==='dostawcy')return {laboratorium:a.laboratorium,zaproszenia:a.zaproszenia,planBezInternetu:ekranTelefonu.planBezInternetu,...(regulamin?{regulamin}:{}),dostawcy:a.dostawcy(),roleWzmocnione:ROLE_WZMOCNIONE,rodzaje:Object.entries(RODZAJE).map(([id,r])=>({id,nazwa:r.nazwa}))}
+    if(q.typ==='dostawcy')return {laboratorium:a.laboratorium,zaproszenia:a.zaproszenia,planBezInternetu:ekranTelefonu.planBezInternetu,...(regulamin?{regulamin}:{}),dostawcy:a.dostawcy(),roleWzmocnione:ROLE_WZMOCNIONE,...(osobyProbne?{osobyProbne:osobyProbne()}:{}),rodzaje:Object.entries(RODZAJE).map(([id,r])=>({id,nazwa:r.nazwa}))}
     const wynik=s=>({zeton:s.sesja,konto:s.konto,wygasa:s.wygasa,laboratoryjna:s.laboratoryjna})
     if(q.typ==='zaloguj')return wynik(a.zaloguj({dostawca:q.dostawca,dowod:q.dowod}))
     if(q.typ==='zarejestruj'){
@@ -422,6 +440,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
         wymagaj(q.konto===konto,403,'To nie jest konto z tej sesji')
         wymagaj(q.potwierdzenie===POTWIERDZENIE,400,'Brak potwierdzenia')
         a.potwierdzPonownie(q.zeton,{dostawca:q.dostawca,dowod:q.dowod})
+        przedZamknieciem?.(konto)
         g.usunKonto(konto,{konto,powod:'decyzja-uzytkownika'},q.klucz)
         a.wylogujKonto(konto)
         odswiez()
@@ -460,11 +479,11 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   // Port importu FIT z drugim zamkiem po stronie Genesis. trybFit: na jakich danych musi być wydane dopuszczenie organizacji.
   const importFit=(p,port)=>portImportu(g,{sesja:id=>p.genesis.sprawdz(id),port,tryb:trybFit})
   // beta: nazwa środowiska z prawdziwym logowaniem. Tam nie ma próbnych biegów, a ekrany nie mówią o danych testowych.
-  return {polityka:dokumenty?.strona('/prywatnosc')??null,podlaczObiekt:f=>{obiekt=f},podlaczNazwe:f=>{poNazwie=f},zakresyTrenera:(s,cel)=>({plan:ma(s,cel,'plan'),treningi:ma(s,cel,'treningi'),tetno:ma(s,cel,'tetno'),odczucia:ma(s,cel,'odczucia'),zywienie:ma(s,cel,'zywienie'),regeneracja:ma(s,cel,'regeneracja'),bol:ma(s,cel,'bol')}),dane,oslona,polecenie,wejscie,brama,dolacz,importFit,demo,wygaszanie,beta,aplikacja:ekranTelefonu,
+  return {polityka:dokumenty?.strona('/prywatnosc')??null,podlaczObiekt:f=>{obiekt=f},podlaczNazwe:f=>{poNazwie=f},podlaczZamkniecie:f=>{przedZamknieciem=f},zakresyTrenera:(s,cel)=>({plan:ma(s,cel,'plan'),treningi:ma(s,cel,'treningi'),tetno:ma(s,cel,'tetno'),odczucia:ma(s,cel,'odczucia'),zywienie:ma(s,cel,'zywienie'),regeneracja:ma(s,cel,'regeneracja'),bol:ma(s,cel,'bol')}),dane,oslona,polecenie,wejscie,brama,dolacz,importFit,demo,wygaszanie,beta,aplikacja:ekranTelefonu,
     // Pytanie do wydawcy, jeśli tak sprawdza się dowód. Sieć tylko tutaj, reszta wejścia jest synchroniczna.
     przedWejsciem:async q=>{if(typeof q?.dowod==='string'&&zwykly(q,polaWejscia))await uwierzytelnienie?.przygotuj(q)},
     // Strona logowania łączy się wprost z dostawcą. Tylko te adresy dopuszcza jej polityka bezpieczeństwa.
     wydawcy:()=>(uwierzytelnienie?.dostawcy()??[]).map(d=>d.publiczne?.wydawca).filter(Boolean).map(a=>new URL(a).origin),
-    odswiez,laboratorium:uwierzytelnienie?uwierzytelnienie.laboratorium:true,
+    odswiez,laboratorium:uwierzytelnienie?uwierzytelnienie.laboratorium:true,wejscieKontem:osobyProbne?'osoby':uwierzytelnienie?.laboratorium===false&&'konto',
     powiadomienia:(konto,org)=>g.powiadomienia(konto,org)}
 }

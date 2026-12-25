@@ -97,3 +97,11 @@ nav button{font-weight:550}
 .droga li[data-stan=teraz]::before{border-color:var(--akcent);color:var(--zar)}
 .droga li[data-stan=gotowe]::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#04150c}
 .droga li p{margin:2px 0 6px}
+.kim-jestes{background:none;border:0;padding:0}
+.kim-jestes small{color:var(--zar);font-weight:700;letter-spacing:.12em;text-transform:uppercase}
+.kim-jestes h2{font-size:clamp(44px,7vw,72px);margin:4px 0 8px}
+.osoby{display:grid;gap:14px;margin-top:22px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr))}
+.osoby article{display:flex;flex-direction:column;background:var(--karta);border:1px solid var(--linia);border-radius:16px;padding:20px 22px}
+.osoby article:first-child{grid-column:1/-1;background:linear-gradient(120deg,#2a150c,var(--karta) 62%);border-color:#5b2c17}
+.osoby h3{margin:0;font:400 34px/1 var(--naglowek);color:var(--tekst)}
+.osoby p{flex:1;margin:8px 0 16px;color:var(--cichy)}
