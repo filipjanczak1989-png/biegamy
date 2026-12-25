@@ -11,14 +11,39 @@ const liczba=(a,b)=>v=>Number.isSafeInteger(v)&&v>=a&&v<=b
 const wybierz=(o,pola)=>Object.fromEntries(pola.filter(p=>o?.[p]!==undefined&&o[p]!==null).map(p=>[p,o[p]]))
 const lista=(l,pola,ile=20)=>(Array.isArray(l)?l:[]).slice(0,ile).map(o=>wybierz(o,pola))
 
-// Odczyty. wynik: to, co zostaje z odpowiedzi serwera. Dane o zdrowiu (odczucia, tętno, ból, posiłki, sen) nie są na żadnej liście.
+// Odczyty. wynik: to, co zostaje z odpowiedzi serwera. q(c): pytanie do serwera; c niesie dzień (czas warszawski) i ewentualny argument.
+// zdrowie:true oznacza odczyt danych o zdrowiu (tętno, sen, HRV, posiłki). Serwer oddaje je tylko przy właściwej, aktywnej zgodzie osoby,
+// a silnik nie zapisuje w pamięci rozmowy, która z nich korzystała. Odczyty bez tego znacznika nie mają pól zdrowotnych na liście.
 export const ODCZYTY=Object.freeze({
-  'plan-tygodnia':{role:['zawodnik'],typ:'tydzienPlanu',q:()=>({}),wynik:r=>({od:r.od,do:r.do,dzis:r.dzis,jednostki:lista(r.jednostki,['dzien','typ','metry','stan'],21)})},
+  'plan-tygodnia':{role:['zawodnik'],typ:'tydzienPlanu',q:()=>({}),wynik:r=>({od:r.od,do:r.do,dzis:r.dzis,jednostki:lista(r.jednostki,['id','data','typ','metry','stan'],21)})},
   'ostatnie-treningi':{role:['zawodnik'],typ:'treningi',q:()=>({}),wynik:r=>({tydzienOd:r.tydzien?.od??null,bieg:wybierz(r.tydzien?.grupy?.bieg,['ile','metry','czas']),
     treningi:lista(r.wpisy,['dzien','grupa','rodzaj','metry','czas'],10)})},
   'starty':{role:['zawodnik'],typ:'mojeStarty',q:()=>({}),wynik:r=>({dzis:r.dzis,starty:lista(r.starty,['nazwa','dzien','metry','cel','stan','wynik'])})},
   'rekordy':{role:['zawodnik'],typ:'analiza',q:()=>({}),wynik:r=>({rekordy:(r.rekordy??[]).flatMap(x=>(x.wyniki??[]).slice(0,1).map(w=>({dystans:x.dystans,...wybierz(w,['czas','dzien'])})))})},
   'cel-tygodnia':{role:['zawodnik'],typ:'celTygodnia',q:()=>({}),wynik:r=>wybierz(r,['metry'])},
+  // Inteligencja sportowa (etap 2). Wszystkie liczby policzył już One: forma, obciążenie, sygnały i prognozy pochodzą z polecenia „analiza”,
+  // porównanie okresów z „raportOkresu”, odcinki z „pomiary”. Czesław ich nie przelicza, tylko czyta i zestawia.
+  'forma':{role:['zawodnik'],typ:'analiza',q:()=>({}),wynik:r=>({dzis:r.dzis,
+    forma:{...wybierz(r.forma,['stan','brakow','ostatni','pelnaOd','monotonia_7d']),dzis:r.forma?.dzis?wybierz(r.forma.dzis,['ctl','atl','tsb']):null,dawniej:lista(r.forma?.dawniej,['dzien','ctl','atl','tsb'],2)},
+    tygodnie:lista(r.tygodnie,['od','do','trwa','punkty','treningi','dni','metry'],12),
+    profil:r.profil?{...wybierz(r.profil,['tygodni','biegow','metryTygodnia','biegiTygodnia','dniTygodnia']),najdluzszy:r.profil.najdluzszy?wybierz(r.profil.najdluzszy,['dzien','metry']):null,
+      tempoSpokojne:r.profil.tempoSpokojne?wybierz(r.profil.tempoSpokojne,['biegow','tempo']):null}:null,
+    // Sygnał „kilka ciężkich treningów” powstaje z odczuć, czyli z danych o zdrowiu. Tutaj go nie ma.
+    sygnaly:lista((r.sygnaly??[]).filter(x=>x.rodzaj!=='kilka ciężkich treningów'),['rodzaj','metry','srednia','ostatni','tsb','prog','monotonia'],10),
+    prognozy:(r.prognozy??[]).filter(p=>p.od).map(p=>({dystans:p.dystans,od:p.od,do:p.do,zrodlo:wybierz(p.zrodlo,['dystans','czas','dzien'])})),
+    wagi:Object.fromEntries(Object.entries(r.wagi??{}).filter(([,v])=>typeof v==='number'))})},
+  'okres':{role:['zawodnik'],typ:'raportOkresu',q:c=>({rodzaj:c.arg,dzien:c.dzis}),wynik:r=>{
+    const czesc=o=>({od:o.od,do:o.do,bieg:wybierz(o.grupy?.bieg,['ile','metry','czas']),plan:wybierz(o.plan,['jednostek','wykonane','niewykonane','brakDanych','przedNami']),
+      obciazenie:wybierz(o.obciazenie,['punkty','treningi','dni']),najdluzszy:o.najdluzszy?wybierz(o.najdluzszy,['dzien','metry']):null,ctl:o.forma?.dzis?.ctl??null})
+    return {rodzaj:r.rodzaj,trwa:r.trwa,poprzedniPelny:r.poprzedniPelny,okres:czesc(r.okres),poprzedni:czesc(r.poprzedni)}}},
+  'odcinki':{role:['zawodnik'],typ:'pomiary',q:c=>({plan:c.arg}),wynik:r=>({wpisy:lista(r.wpisy,['etap','raz','metry','sekundy','tempo','kadencja','moc','wCelu'],60),
+    serie:lista(r.serie,['etap','zapisano','zTempem','wCelu','tempo'],10),bilans:wybierz(r.bilans,['metry','sekundy','tempo','ile','zgodne'])})},
+  'odcinki-tetno':{role:['zawodnik'],zdrowie:true,typ:'pomiary',q:c=>({plan:c.arg}),wynik:r=>({wpisy:lista(r.wpisy,['etap','raz','tetno'],60)})},
+  'regeneracja':{role:['zawodnik'],zdrowie:true,typ:'regeneracja',q:()=>({}),wynik:r=>({dzis:r.dzis,
+    trendy:Object.fromEntries(['sen','hrv','tetno'].map(n=>[n,{tydzien:wybierz(r.trendy?.[n]?.tydzien,['pomiarow','srednia']),wczesniej:wybierz(r.trendy?.[n]?.wczesniej,['pomiarow','srednia'])}]))})},
+  'zywienie':{role:['zawodnik'],zdrowie:true,typ:'zywienie',q:c=>({data:c.dzis}),wynik:r=>({dzis:r.dzis,cel:r.cel?.kcal??null,dni:lista(r.tydzien?.dni,['data','kcal','cel','wpisy'],7)})},
+  'rok':{role:['zawodnik'],typ:'statystykiStartow',q:()=>({}),wynik:r=>({rok:r.bieganie?.rok,pierwszy:r.bieganie?.pierwszy??null,teraz:wybierz(r.bieganie?.teraz,['biegow','metry','czas']),
+    poprzednio:r.bieganie?.poprzednio?wybierz(r.bieganie.poprzednio,['biegow','metry','czas']):null})},
   'zespol':{role:['trener'],typ:'panelTrenera',q:()=>({}),wynik:r=>({dzis:r.dzis,liczba:r.liczba,bezZgody:r.bezZgody,
     osoby:(r.osoby??[]).slice(0,60).map(a=>({id:a.id,nazwa:a.nazwa,sygnaly:(a.sygnaly??[]).map(x=>x.rodzaj)}))})},
   'poranny-przeglad':{role:['trener'],typ:'porannyBrief',q:()=>({}),wynik:r=>({dzis:r.dzis,osob:r.osob,planDzis:lista(r.planDzis,['id','nazwa','typ','stan'],60),

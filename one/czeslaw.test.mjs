@@ -86,7 +86,16 @@ test('osobowości: rola z sesji wyznacza, z kim wolno rozmawiać; recepcjonista 
   assert.doesNotMatch(JSON.stringify([grafik,await cz.zapytaj(await u.ewa(),{osobowosc:'recepcjonista',tekst:'Jakie urządzenia są online?'})]),/Konto |ania|ela/)
   // Każda osobowość ma narzędzia tylko dla swoich ról i żadne narzędzie odczytu nie niesie danych o zdrowiu.
   for(const [id,o] of Object.entries(OSOBOWOSCI))for(const n of o.narzedzia)assert.ok(ODCZYTY[n].role.some(r=>o.role.includes(r)),id+' ma narzędzie nie dla swojej roli: '+n)
-  assert.doesNotMatch(Object.values(ODCZYTY).map(n=>n.wynik.toString()).join(),/feel|comment|tetno|hrv|\bsen\b|kcal|bol|ocena/)
+  // Dane o zdrowiu niosą wyłącznie odczyty oznaczone zdrowie:true. Jest ich dokładnie trzy, żadna osobowość nie ma ich w kontekście
+  // zbieranym z góry, a sięga po nie tylko asystent zawodnika, na pytanie, które ich wymaga.
+  const zdrowotne=Object.entries(ODCZYTY).filter(([,n])=>n.zdrowie).map(([n])=>n).sort()
+  assert.deepEqual(zdrowotne,['odcinki-tetno','regeneracja','zywienie'])
+  assert.doesNotMatch(Object.values(ODCZYTY).filter(n=>!n.zdrowie).map(n=>n.wynik.toString()).join(),/feel|comment|tetno|hrv|\bsen\b|kcal|bol|ocena|odczuc/)
+  for(const [id,o] of Object.entries(OSOBOWOSCI)){
+    assert.ok(!o.narzedzia.some(n=>ODCZYTY[n].zdrowie),id+' zbiera dane o zdrowiu z góry')
+    assert.deepEqual((o.analiza??[]).filter(n=>ODCZYTY[n].zdrowie).sort(),id==='asystent'?zdrowotne:[],id)
+    for(const n of o.analiza??[])assert.ok(ODCZYTY[n].role.some(r=>o.role.includes(r)),id+' ma odczyt analizy nie dla swojej roli: '+n)
+  }
   // Komentator World mówi tylko o liczbach z trasy. Zły kształt zdarzenia daje ciszę, a nie zgadywanie.
   assert.equal(cz.komentarz({zdarzenie:'meta',metry:5000,sekundy:1500}),'Meta! 5 km w 25:00, średnio 5:00 min/km.')
   assert.equal(cz.komentarz({zdarzenie:'postep',metry:50,sekundy:20}),'Za Tobą 0,1 km. Trzymaj rytm.')
@@ -245,14 +254,18 @@ test('minimalizacja kontekstu: z odpowiedzi serwera zostają tylko pola z listy 
   await s.ok('ocenaTreningu',{dostawca:w.dostawca,id:w.id,feel:'bad',comment:'CZESLAW-NOTATKA-ZDROWOTNA',wersja:0,dlaTrenera:true},ania)
   const sesje={zawodnik:ania,trener:await u.piotr(),wlasciciel:await u.ewa()},wyniki={}
   for(const [nazwa,n] of Object.entries(ODCZYTY)){
-    const rola=n.role.find(r=>sesje[r]),surowe=await s.ok(n.typ,n.q(),sesje[rola])
+    // Odczyt odcinków potrzebuje jednostki z planu, a tej w tym świecie nie ma: jego listę pól sprawdza czeslaw-sport.test.mjs.
+    if(n.typ==='pomiary')continue
+    const rola=n.role.find(r=>sesje[r]),surowe=await s.ok(n.typ,n.q({dzis:'2026-12-23',arg:nazwa==='okres'?'miesiac':null}),sesje[rola])
     wyniki[nazwa]=JSON.stringify(n.wynik(surowe))
   }
   // Serwer oddaje studiu listę klientów, a trenerowi i zawodnikowi ocenę z notatką. Czesław żadnej z tych rzeczy nie bierze.
   assert.match(JSON.stringify(await s.ok('studio',{},sesje.wlasciciel)),/Konto ania/)
   assert.match(JSON.stringify(await s.ok('treningi',{},ania)),/CZESLAW-NOTATKA-ZDROWOTNA/)
   for(const n of ['grafik','stanowiska','urzadzenia'])assert.doesNotMatch(wyniki[n],/Konto |"ania"|"ela"|klienci|wejscia/,n)
-  for(const [n,tekst] of Object.entries(wyniki))assert.doesNotMatch(tekst,/CZESLAW-NOTATKA|"feel"|"comment"|"ocena"|"tetno"|"bad"/,n)
+  for(const [n,tekst] of Object.entries(wyniki))assert.doesNotMatch(tekst,ODCZYTY[n].zdrowie?/CZESLAW-NOTATKA|"feel"|"comment"|"ocena"|"bad"/:/CZESLAW-NOTATKA|"feel"|"comment"|"ocena"|"tetno"|"bad"|"odczucia"|"great"/,n)
+  // Raport okresu niesie na serwerze liczbę ocen samopoczucia. Czesław jej nie bierze.
+  assert.match(JSON.stringify(await s.ok('raportOkresu',{rodzaj:'miesiac',dzien:'2026-12-23'},ania)),/"odczucia":\{"great":0,"good":0,"mid":0,"bad":1\}/)
   assert.doesNotMatch(wyniki['zespol']+wyniki['poranny-przeglad'],/"tydzien"|"metry"|"forma"/,'zespół niesie nazwy i rodzaje sygnałów, bez liczb z dziennika')
 })
 
@@ -327,7 +340,7 @@ test('propozycja należy do konta, organizacji i roli: ta sama osoba w innej rol
 
 test('kontrola budowy: silnik nie zna bramy, dostawców ani sieci; powstaje tylko w klubie, a serwer zna go tylko przez most',()=>{
   const katalog=new URL('czeslaw/',import.meta.url),pliki=readdirSync(katalog).filter(n=>n.endsWith('.mjs'))
-  assert.deepEqual(pliki.sort(),['kasowanie.mjs','lokalne.mjs','narzedzia.mjs','osobowosci.mjs','pamiec.mjs','propozycje.mjs','router.mjs','silnik.mjs'])
+  assert.deepEqual(pliki.sort(),['kasowanie.mjs','lokalne.mjs','narzedzia.mjs','osobowosci.mjs','pamiec.mjs','propozycje.mjs','router.mjs','silnik.mjs','sport.mjs'])
   for(const n of pliki){
     const tresc=readFileSync(new URL(n,katalog),'utf8')
     assert.doesNotMatch(tresc,/\bfetch\(|node:https?|node:net|process\.env|XMLHttpRequest|WebSocket|node:child_process/,n+' sięga do sieci albo środowiska')

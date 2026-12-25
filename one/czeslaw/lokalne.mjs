@@ -1,9 +1,9 @@
 // Odpowiedzi lokalne: pytania, na które wystarczają dane i reguły. Bez modelu, bez zgody na AI, bez sieci. Każde zdanie powstaje
 // z pola, które przyszło z serwera sesją pytającego. Czego w danych nie ma, tego Czesław nie mówi: zwraca null i silnik idzie dalej.
-const plaski=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/Ł/g,'L').toLowerCase()
-const km=m=>(m/1000).toLocaleString('pl-PL',{maximumFractionDigits:1})+' km'
-const czas=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60,dwa=n=>String(n).padStart(2,'0');return h?h+':'+dwa(m)+':'+dwa(r):m+':'+dwa(r)}
-const dni=(od,doDnia)=>Math.round((Date.parse(doDnia)-Date.parse(od))/86400000)
+export const plaski=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/Ł/g,'L').toLowerCase()
+export const km=m=>(m/1000).toLocaleString('pl-PL',{maximumFractionDigits:1})+' km'
+export const czas=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60,dwa=n=>String(n).padStart(2,'0');return h?h+':'+dwa(m)+':'+dwa(r):m+':'+dwa(r)}
+export const dni=(od,doDnia)=>Math.round((Date.parse(doDnia)-Date.parse(od))/86400000)
 const osob=n=>n===1?'1 osoba':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?n+' osoby':n+' osób'
 const wymien=(l,ile=5)=>l.slice(0,ile).join(', ')+(l.length>ile?' i jeszcze '+(l.length-ile):'')
 
@@ -11,7 +11,7 @@ const ASYSTENT=[
   [/dzis|dzisiaj/,k=>{
     const p=k['plan-tygodnia']
     if(!p)return null
-    const dzis=p.jednostki.filter(j=>j.dzien===p.dzis)
+    const dzis=p.jednostki.filter(j=>j.data===p.dzis&&j.stan!=='odpoczynek')
     return dzis.length?'Dziś w planie: '+dzis.map(j=>j.typ+(j.metry?' '+km(j.metry):'')).join(', ')+'.':'Dziś nie masz treningu w planie.'
   }],
   [/tydzien|tygodni|kilometr|przebieg/,k=>{
