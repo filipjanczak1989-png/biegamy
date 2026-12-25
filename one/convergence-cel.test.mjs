@@ -1,3 +1,4 @@
+import {dokumentSerii} from './seria-sqlite.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {DatabaseSync} from 'node:sqlite'
@@ -85,7 +86,7 @@ test('zapis celu: uszkodzona historia zatrzymuje start, a cele czyta tylko sesja
   const x=await swiat(t,{srodowisko:{wzorzec:dane}}),{s}=x
   await s.ok('celTygodnia',{metry:30000,wersja:0},await x.wejdz('ania'))
   await s.stop()
-  const db=new DatabaseSync(s.pliki.serie),dobra=db.prepare('SELECT dane FROM migawka').get().dane,m=JSON.parse(dobra)
+  const db=new DatabaseSync(s.pliki.serie),m=dokumentSerii(db),dobra=JSON.stringify(m)
   const nr=m.profile.findIndex(p=>p.cele)
   const zapisz=w=>db.prepare('UPDATE migawka SET dane=?').run(w)
   for(const zle of [{cele:[]},{cele:null},{celNr:0},{celNr:undefined},{cele:[['2026-12-21',30000],['2026-12-14',20000]]},{cele:[['2026-12-21',30000],['2026-12-21',20000]]},{cele:[['21.12.2026',30000]]},{cele:[['2026-12-21',0]]},{cele:[['2026-12-21','30000']]}]){

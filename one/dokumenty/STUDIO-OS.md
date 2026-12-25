@@ -82,42 +82,52 @@ Moduł `studio-os-silownia`. **Działa wyłącznie w laboratorium**: poza nim se
 | Witryna i dokumenty | `witryna.mjs` | dane kontaktowe, zdjęcia, regulaminy z wersjami, wydarzenia; własna domena tylko jako zapis |
 | Business Cloud | `chmura.mjs`, `siec.mjs` | pakiety, zużycie, zgłoszenia, dostęp wsparcia za zgodą, sieci klubów |
 | Wdrożenie | `wdrozenie.mjs` | kreator, import osób z adresem `@example.test`, próba wejścia, rezerwacji i stanowiska, lista gotowości |
-| Wiesław | `asystent.mjs` | fakty dla jednego silnika Wiesława, bez nazwisk klientów |
+| Wiesław | `asystent.mjs`, `wieslaw.mjs` | fakty dla jednego silnika Wiesława, bez nazwisk klientów; miejsca, godziny pracy i słowa na ekranach |
+| Trening siłowy | `sila.mjs`, `ruch.mjs` | serie, RPE i RIR, progresja, rekordy, zamienniki, obwody, superserie, plany osób i grup |
+| Smart Mirror | `lustro.mjs`, `ekran/lustro.mjs` | przebieg sesji od wyboru do podsumowania, ten sam na lustrze, tablecie i telefonie |
+| Kreator klubu | `kreator.mjs` | nowy klub w jednym kroku z podglądem, cztery warianty, raport wykorzystania |
 
 **Metry z symulatora** nigdy nie trafiają do dziennika sportowego. Liczą się tylko do przebiegu maszyny, żeby było widać działanie serwisu.
 
 **Role.** Dochodzą `kierownik` i `ksiegowosc` (pracownik w Genesis) oraz `instruktor` (trener w Genesis). Kierownik działa w swoich lokalizacjach. Księgowość widzi kwoty bez kartotek.
 
+Wiesław, siła i lustro mają osobny opis: [STUDIO-OS-WIESLAW.md](STUDIO-OS-WIESLAW.md).
+
 **Zobacz całość:** `node one/zywe/start.mjs --flagship`, opis w `zywe/ZYWE-STUDIO.md`.
 
 ### Skala
 
-Prawdziwy serwer, polecenia przez HTTP, 4 rdzenie. Każdy klient ma karnet, 40 wejść i 8 zajęć w historii. Wyniki: `hosting/POMIAR-STUDIA.json`.
+Prawdziwy serwer, polecenia przez HTTP, 4 rdzenie, ten sam komputer przed i po. „Przed” to wydanie `81eba4d8`. Każdy klient ma karnet, 40 wejść i 8 zajęć w historii. Wszystkie liczby: `hosting/POMIAR-STUDIA.json`.
 
-| Klubów × klientów | 1 × 100 | 1 × 2 000 | 5 × 1 000 | 20 × 1 000 | 100 × 1 000 |
+| Klubów × klientów | 5 × 1000 przed | 5 × 1000 po | 20 × 1000 przed | 20 × 1000 po | 100 × 1000 po |
 |---|---|---|---|---|---|
-| Wejście jednej osoby | 4 ms | 14 ms | 8 ms | 9 ms | 14 ms |
-| 40 osób wchodzi naraz, wszystkie obsłużone | 20 osób, 54 ms | 475 ms | 243 ms | 295 ms | 390 ms |
-| Karta klienta | 3 ms | 16 ms | 9 ms | 17 ms | 98 ms |
-| Lista klientów | 11 ms | 192 ms | 107 ms | 111 ms | 241 ms |
-| Pulpit właściciela | 22 ms | 561 ms | 261 ms | 298 ms | 363 ms |
-| Analiza klientów | 31 ms | 657 ms | 302 ms | 338 ms | 481 ms |
-| Pomiar z maszyny, 60 maszyn naraz, 95% | 46 ms | 43 ms | 45 ms | 49 ms | 55 ms |
-| **60 osób zapisuje się naraz na 20 miejsc** | **164 ms** | **920 ms** | **2,0 s** | **8,7 s** | **47 s** |
-| **Zmiana stanowiska, czekają wszyscy** | **29 ms** | **616 ms** | **655 ms** | **3,2 s** | **40 s** |
-| Start serwera | 407 ms | 1,1 s | 1,5 s | 6,2 s | 102 s |
-| Pamięć | 211 MB | 591 MB | 468 MB | 709 MB | 1 758 MB |
-| Bazy na dysku | 3 MB | 30 MB | 72 MB | 285 MB | 1 438 MB |
+| **60 osób zapisuje się naraz na 20 miejsc** | 1,9 s | **113 ms** | 8,2 s | **153 ms** | 146 ms |
+| – mediana / 95% / 99% | 1820 / 1873 / 1895 ms | 80 / 141 / 145 ms | 7705 / 8579 / 8587 ms | 124 / 195 / 199 ms | 113 / 170 / 189 ms |
+| – zapisów na sekundę | 32 | 531 | 7 | 393 | 411 |
+| – procesor na jeden zapis | 30,4 ms | 1,9 ms | 137,4 ms | 3,7 ms | 2,4 ms |
+| Sąsiedni klub w tym szczycie, mediana / 95% | 31 / 1764 ms | 25 / 62 ms | 375 / 7560 ms | 21 / 65 ms | 19 / 61 ms |
+| Wieczór: 5 klubów, 60 zapisów naraz | 5,1 s | 75 ms | 27,5 s | 85 ms | 99 ms |
+| Zmiana stanowiska, mediana | 827 ms | 58 ms | 3677 ms | 89 ms | 569 ms |
+| Zmiana roli, mediana | 891 ms | 77 ms | 2728 ms | 103 ms | 277 ms |
+| Pulpit / raport / analiza klientów, mediana | 218 / 201 / 296 ms | 196 / 173 / 164 ms | 387 / 278 / 369 ms | 234 / 176 / 170 ms | 237 / 183 / 143 ms |
+| Start / start po zerwaniu | 1,8 / 1,6 s | 2,0 / 1,5 s | 5,7 / 9,4 s | 6,5 / 5,1 s | 31,6 / 25,2 s |
+| Pamięć | 552 MB | 478 MB | 814 MB | 699 MB | 3 435 MB |
+| Bazy na dysku | 72 MB | 66 MB | 285 MB | 261 MB | 1 317 MB |
 
-Na każdym poziomie zapisało się dokładnie 20 osób z 60, obcy klub nie dostał żadnej danej (5 prób), a po zabiciu procesu wejścia i zapisy były te same.
+Dla 100 klubów przed zmianą szczyt trwał 47 s, a zmiana stanowiska 40 s (wcześniejszy pomiar tego samego skryptu). Jeden klub ze 100 klientami: 147 ms, 409 zapisów na sekundę, start 0,45 s, 208 MB.
+
+Na każdym poziomie zapisało się dokładnie 20 osób z 60, błędów serwera było 0, obcy klub nie dostał żadnej danej (5 prób), a po zabiciu procesu wejścia i zapisy były te same.
+
+**Co było wąskim gardłem.** Trzy czwarte czasu zajmowało zapisywanie od nowa całego dziennika wizyt wszystkich klubów przy każdym kliknięciu. Teraz dziennik dopisuje wiersz w tej samej transakcji. Drugie gardło: każda zmiana roli albo stanowiska przeliczała ludzi z całego serwera. Teraz przelicza tylko klub, którego dotyczy.
 
 **Wniosek.**
-- Do **5 klubów po 1000 klientów** na jednym serwerze praca jest płynna, a najgorszy szczyt zapisów trwa 2 sekundy.
-- Przy **20 klubach** recepcja, raporty i maszyny działają bez zmian, ale szczyt zapisów trwa 9 sekund. Nie dopuszczać bez zadania 1 z `hosting/WIELE-ORGANIZACJI.md`.
-- **100 tysięcy klientów: dane się mieszczą, produkt nie jest gotowy.** Szczyt zapisów trwa 47 sekund, zmiana stanowiska zatrzymuje wszystkich na 40, a start serwera trwa prawie dwie minuty.
-- Obie granice leżą w części wspólnej One i Genesis (dziennik wizyt pisany w całości, przeliczanie ludzi z całego serwera), nie w tabelach Studio OS.
+- **20 klubów po 1000 klientów działa płynnie** na komputerze pomiarowym. Szczyt zapisów trwa 0,15 s, a sąsiednie kluby prawie go nie czują.
+- **100 tysięcy klientów: codzienna praca jest szybka, ale produkt nie jest na to gotowy.** Serwer potrzebuje 3,4 GB pamięci (wcześniej 1,8 GB) i wstaje pół minuty.
+- Start 5 i 20 klubów jest o ułamek sekundy dłuższy niż wcześniej, bo dziennik czyta się wierszami.
 
-Czego pomiar nie obejmuje: Internetu, telefonów, zdjęć, lat historii, wielu klubów w szczycie naraz ani serwera za 20 zł. Historia trafiła do bazy z zewnątrz, a mierzone polecenia szły zwykłą drogą.
+**Powrót do starszego wydania.** Baza ma nowy numer budowy (3). Wydanie `81eba4d8` jej nie otworzy i powie to wprost, więc powrót wymaga kopii sprzed aktualizacji.
+
+Czego pomiar nie obejmuje: Internetu, telefonów, zdjęć, lat historii ani serwera za 20 zł. Historia trafiła do bazy z zewnątrz, a mierzone polecenia szły zwykłą drogą.
 
 ## Integracja dla innych agentów
 
@@ -151,7 +161,7 @@ Odbiór końcowy: pełny zestaw testów One, wszystkie próby Chromium i 60 zabe
 
 - Testy: `node --test one/studio-os-*.test.mjs` (Node 24, `TZ=Europe/Warsaw`).
 - Obieg w Chromium: `node one/convergence/proby.mjs studio-os`. Jeden dzień studia z dwoma miesiącami historii: właścicielka, recepcja, trener, technik, klienci na telefonach, operator i cztery urządzenia naraz, potem pierwszy dzień pustego studia.
-- Siłownia w Chromium: `node one/convergence/proby.mjs silownia flagship`.
+- Siłownia w Chromium: `node one/convergence/proby.mjs silownia lustro flagship`.
 - Skala: `node one/hosting/pomiar-studia.mjs 1x100 1x2000 5x1000 20x1000`.
 - Mutacje: `node one/studio/mutacje.mjs` psuje po kolei 60 zabezpieczeń i sprawdza, że testy to widzą. Zapisuje w plikach, więc uruchamiaj w osobnej kopii kodu.
 - Kod QR: 202 losowe kody odczytane dwoma niezależnymi czytnikami (ZXing 202 z 202, OpenCV 200 z 202).

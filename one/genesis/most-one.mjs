@@ -51,20 +51,30 @@ export function poczatkiZakresow(wszystkie,trener){
     return [z,o?.stan!=='udzielona'?0:o.wersja>1?o.czas:o.czas-.5]
   }))
 }
-export function daneOne(g,wzorzec,{numer=null,pakiet='plus',przyklady=()=>false,obiekt=()=>null}={}){
+export function daneOne(g,wzorzec,{numer=null,pakiet='plus',przyklady=()=>false,obiekt:zrodlo=()=>null,tylko=null,konta:wskazane=[],pamiec=null}={}){
   wymagaj(wzorzec&&Array.isArray(wzorzec.organizacje)&&Array.isArray(wzorzec.konta)&&wzorzec.katalog)
   // Pakiet należy do One: stała nazwa albo funkcja org -> pakiet dostarczona przez One.
   wymagaj(typeof pakiet==='function'||wzorzec.katalog.some(p=>p.id===pakiet),400)
   const pakietOrg=typeof pakiet==='function'?pakiet:()=>pakiet
-  const {konta,organizacje}=g.spis(SYSTEM)
+  // Strukturę obiektu czytamy raz na organizację, a nie przy każdej osobie.
+  const obiekty=new Map(),obiekt=org=>{if(!obiekty.has(org))obiekty.set(org,zrodlo(org));return obiekty.get(org)}
+  // tylko: zbiór organizacji, których dotyczy zmiana. Wynik zawiera wtedy je, ich ludzi i wskazane konta, a nie cały serwer.
+  // pamiec: relacja i zgody policzone wcześniej, osobno dla każdej osoby. Kto ją podaje, sam usuwa z niej to, co zmieniło się w Genesis.
+  const calosc=g.spis(SYSTEM),organizacje=tylko?calosc.organizacje.filter(id=>tylko.has(id)):calosc.organizacje
+  const konta=!tylko?calosc.konta:(ludzie=>calosc.konta.filter(id=>ludzie.has(id)))(new Set([...wskazane,...organizacje.flatMap(id=>g.czlonkowie(SYSTEM,id).map(c=>c.konto))]))
   const miejsca=new Map(wzorzec.konta.flatMap(k=>k.role.map(r=>[k.id+'/'+r.org+'/'+r.rola,r.miejsca])))
-  const wynik={katalog:structuredClone(wzorzec.katalog),konta:[],organizacje:[],tozsamosc:true,zakresy:[]}
+  const wynik={katalog:structuredClone(wzorzec.katalog),konta:[],organizacje:[],tozsamosc:true,zakresy:[],...(tylko?{czesc:true}:{})}
   const konteksty=new Map(konta.map(id=>[id,g.kontekst(id)])),zawodnicyOrg=new Map()
-  for(const id of konta)for(const r of konteksty.get(id).role)if(r.rola==='zawodnik')zawodnicyOrg.set(r.org,[...zawodnicyOrg.get(r.org)??[],id])
+  for(const id of konta)for(const r of konteksty.get(id).role)if(r.rola==='zawodnik'){
+    if(!zawodnicyOrg.has(r.org))zawodnicyOrg.set(r.org,[])
+    zawodnicyOrg.get(r.org).push(id)
+  }
   const wzorOrg=wzorzec.organizacje[0],wzorOsoby=wzorOrg.osoby[0]
   for(const id of konta){
     wynik.konta.push({id,role:konteksty.get(id).role.map(r=>({org:r.org,rola:r.rola,miejsca:obiekt(r.org)?.dostep(id,r.rola)??miejsca.get(id+'/'+r.org+'/'+r.rola)??['a'],...(obiekt(r.org)?.bezObslugi?.(id,r.rola)?{bezObslugi:true}:{})}))})
   }
+  // Konto usunięte w Genesis nie ma już żadnej roli.
+  if(tylko)for(const id of wskazane)if(!konteksty.has(id))wynik.konta.push({id,role:[]})
   // Kolejność wzorca zostaje, nowe organizacje i profile dochodzą na końcu.
   const kolejnosc=[...wzorzec.organizacje.map(o=>o.id).filter(id=>organizacje.includes(id)),
     ...organizacje.filter(id=>!wzorzec.organizacje.some(o=>o.id===id))]
@@ -77,18 +87,21 @@ export function daneOne(g,wzorzec,{numer=null,pakiet='plus',przyklady=()=>false,
     wymagaj(wzorzec.katalog.some(p=>p.id===o.pakiet),503,'Nieznany pakiet organizacji '+id)
     o.nazwa=g.organizacja(id).nazwa
     const zawodnicy=zawodnicyOrg.get(id)??[]
-    const znani=o.osoby.map(a=>a.id).filter(k=>zawodnicy.includes(k))
-    o.osoby=[...znani,...zawodnicy.filter(k=>!znani.includes(k))].map(k=>o.osoby.find(a=>a.id===k)??{...structuredClone(wzorOsoby),id:k,trener:'',zgoda:false,szkic:null,historia:[],wersja:1,...nowyProfil(wzorzec.nowaOsoba)})
-    o.klienci=o.osoby.map(a=>o.klienci.find(k=>k.id===a.id)??{id:a.id,nazwa:a.nazwa,miejsce:o.miejsca[0].id,wejscia:probne?4:0})
+    const znani=o.osoby.map(a=>a.id).filter(k=>zawodnicy.includes(k)),wzorcowe=new Map(o.osoby.map(a=>[a.id,a])),wzorKlienta=new Map(o.klienci.map(k=>[k.id,k]))
+    o.osoby=[...znani,...zawodnicy.filter(k=>!znani.includes(k))].map(k=>wzorcowe.get(k)??{...structuredClone(wzorOsoby),id:k,trener:'',zgoda:false,szkic:null,historia:[],wersja:1,...nowyProfil(wzorzec.nowaOsoba)})
+    o.klienci=o.osoby.map(a=>wzorKlienta.get(a.id)??{id:a.id,nazwa:a.nazwa,miejsce:o.miejsca[0].id,wejscia:probne?4:0})
     const studio=obiekt(id)
     if(studio){
       Object.assign(o,{obiekt:true,miejsca:studio.miejsca,stanowiska:studio.stanowiska,marka:{...o.marka,...studio.marka}})
       for(const k of o.klienci)Object.assign(k,{miejsce:studio.domowe(k.id),miejsca:studio.miejsca.map(m=>m.id)})
     }
+    const klienci=new Map(o.klienci.map(k=>[k.id,k]))
     for(const a of o.osoby){
+      const w=pamiec?.get(id)?.get(a.id)
+      if(w)Object.assign(a,structuredClone(w))
+      else{
       const trenerzy=g.trenerzy(SYSTEM,{org:id,zawodnik:a.id})
       wymagaj(trenerzy.length<=1,409,'One obsługuje jednego trenera na zawodnika: '+id+'/'+a.id)
-      a.nazwa=konteksty.get(a.id).nazwa
       a.trener=trenerzy[0]??''
       a.zgoda=trenerzy.length===1&&ktorykolwiek(g,id,a.trener,a.id)
       // Okres zgody per zakres: numer ostatniej decyzji zawodnika wobec bieżącego trenera.
@@ -96,12 +109,40 @@ export function daneOne(g,wzorzec,{numer=null,pakiet='plus',przyklady=()=>false,
       const wszystkieDecyzje=g.zgody(SYSTEM,{org:id,zawodnik:a.id}),decyzje=wszystkieDecyzje.filter(z=>z.odbiorca===a.trener)
       a.okresy=Object.fromEntries(ZAKRESY_TRENERSKIE.map(z=>[z,decyzje.filter(x=>x.zakres===z).at(-1)?.wersja??0]))
       a.poczatki=poczatkiZakresow(wszystkieDecyzje,a.trener)
-      o.klienci.find(k=>k.id===a.id).nazwa=a.nazwa
+      if(pamiec){
+        if(!pamiec.has(id))pamiec.set(id,new Map())
+        pamiec.get(id).set(a.id,structuredClone({trener:a.trener,zgoda:a.zgoda,okresy:a.okresy,poczatki:a.poczatki}))
+      }
+      }
+      a.nazwa=konteksty.get(a.id).nazwa
+      klienci.get(a.id).nazwa=a.nazwa
       if(numer)wynik.zakresy.push([id+'/'+a.id,numer(id,a.id)])
     }
     wynik.organizacje.push(o)
   }
   return wynik
+}
+
+// Kogo dotyczą wpisy dziennika od podanego numeru: organizacje i konta do ponownego odczytania. Z pamięci znika to, co przestało być aktualne.
+// null: zmian jest za dużo albo to migracja, więc trzeba przeczytać całość. organizacjeKonta(id): gdzie One zna to konto do tej pory.
+const NARAZ=200
+export function zmianyOd(g,od,{pamiec,organizacjeKonta}){
+  const wpisy=g.zdarzenia({od,limit:NARAZ+1}),orgi=new Set(),konta=new Set()
+  if(!wpisy.length||wpisy.length>NARAZ||wpisy.some(z=>z.typ.startsWith('migracja.')))return null
+  for(const z of wpisy){
+    if(z.org)orgi.add(z.org)
+    if(z.podmiot===z.org){pamiec.delete(z.org);continue}
+    if(z.podmiot==='system')continue
+    konta.add(z.podmiot)
+    let role=[]
+    try{role=g.kontekst(z.podmiot).role}catch{}
+    for(const org of z.org?[z.org]:new Set([...organizacjeKonta(z.podmiot),...role.map(r=>r.org)])){
+      orgi.add(org)
+      const znane=pamiec.get(org)??new Map()
+      for(const [osoba,w] of znane)if(osoba===z.podmiot||w.trener===z.podmiot)znane.delete(osoba)
+    }
+  }
+  return {orgi,konta:[...konta]}
 }
 
 // Uchwyt sesji wiąże sesję One z rewizją konta w Genesis. Każda zmiana dostępu

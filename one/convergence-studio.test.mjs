@@ -1,3 +1,4 @@
+import {dokumentSerii} from './seria-sqlite.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {DatabaseSync} from 'node:sqlite'
@@ -133,7 +134,7 @@ test('termin z cyklu zachowuje ćwiczenia swojego wzoru, a zajęć ze wzorca One
 // Studio założone przed RC2 pracowało na dwóch przykładowych zajęciach i czterech wejściach dla każdego.
 async function dawne(x,wizyty){
   await x.s.stop()
-  const db=new DatabaseSync(x.s.pliki.serie),m=JSON.parse(db.prepare('SELECT dane FROM migawka').get().dane)
+  const db=new DatabaseSync(x.s.pliki.serie),m=dokumentSerii(db)
   db.prepare('UPDATE migawka SET dane=?').run(JSON.stringify({...m,wizyty}))
   db.close()
   await x.start()

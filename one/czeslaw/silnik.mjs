@@ -276,7 +276,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
           if(z)wynik={tresc:z,zrodlo:'lokalna'}
         }
         // Studio odpowiada przed analizą sportową. Pytanie spoza jego tematów nie robi żadnego odczytu.
-        if(!wynik&&o.studio&&cel===null)wynik=await odpowiedzStudia(T,daj,k.rola)
+        if(!wynik&&o.studio&&cel===null)wynik=await odpowiedzStudia(oryginal,daj,k.rola)
         const sport=wynik?null:o.analiza||cel!==null?await odpowiedzSportowa(T,daj):null
         // Rozmowa o zawodniku nie spada do reguł zespołu: gdy serwer nie oddał niczego, Wiesław mówi, że nie ma dostępu.
         if(wynik);

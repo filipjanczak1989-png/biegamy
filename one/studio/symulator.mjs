@@ -32,15 +32,17 @@ if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
   const [adres,kod,rodzaj,tempo]=process.argv.slice(2)
   if(!adres||!kod||rodzaj!=='lustro'&&!MODELE[rodzaj]){console.error('Użycie: symulator.mjs <adres> <kod> <'+[...Object.keys(MODELE),'lustro'].join('|')+'> [tempo]');process.exit(2)}
   const wyslij=async q=>{const o=await fetch(adres+'/v1',{method:'POST',headers:{'Content-Type':'application/json',Origin:new URL(adres).origin},body:JSON.stringify({typ:'urzadzenie',q:{wersja:WERSJA,...q}}),signal:AbortSignal.timeout(5000)}),d=await o.json().catch(()=>({}));if(!o.ok)throw Object.assign(Error(d.opis??String(o.status)),{kod:o.status});return d}
-  const {zeton}=await wyslij({paruj:kod}),m=maszyna(rodzaj,{tempo:Number(tempo)||1}),start=Date.now()
-  let nr=0,raport=0
+  const {zeton}=await wyslij({paruj:kod}),m=maszyna(rodzaj,{tempo:Number(tempo)||1})
+  let nr=0,raport=0,start=Date.now(),seria=null
   const zdarzenie=(typ,dane)=>wyslij({zeton,nr:nr=Math.max(nr+1,Date.now()),zdarzenie:typ,dane})
   console.log('sparowano')
   for(;;){
     // Zerwane łącze nie kończy pracy. Po powrocie liczy się przyrost licznika, więc nic się nie dubluje.
     try{
       if(Date.now()-raport>10000){const o=await zdarzenie('obecnosc',{stan:'gotowe',program:'symulator'});await zdarzenie('raport',m.raport());raport=Date.now();if(o.polecenia.some(p=>p.typ==='stop'))console.log('stop z panelu: ekran potwierdza, maszyną steruje tylko człowiek')}
-      await zdarzenie(m.zdarzenie,m.dane((Date.now()-start)/1000))
+      const o=await zdarzenie(m.zdarzenie,m.dane((Date.now()-start)/1000))
+      // Lustro liczy każdą serię od zera. O tym, że seria trwa, mówi serwer, bo zaczyna ją człowiek.
+      if(o.stan?.sila&&(o.stan.sila.etap!=='seria'||seria!==o.stan.sila.seria)){seria=o.stan.sila.etap==='seria'?o.stan.sila.seria:null;start=Date.now()}
     }catch(e){if(e.kod===401)process.exit(0);raport=0}
     await new Promise(ok=>setTimeout(ok,1000))
   }

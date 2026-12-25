@@ -2,12 +2,16 @@
 // Mówi wyłącznie kontraktem urządzeń, więc jest też działającym wzorem dla adapterów Astry. Nie zna kont ani nazwisk.
 import {zegar,zepsute} from './wspolny.mjs'
 import {rysujArene} from './tory.mjs'
+import {postac} from './postac.mjs'
+import {silaNaEkranie} from './lustro.mjs'
 
 const root=document.querySelector('main'),stan=document.getElementById('stan'),KLUCZ='studio-urzadzenie'
 let ja=null,nr=0,logo=null,wersjaLogo,ostatni=null,rysunek='',glos=false,powiedziane=''
 try{ja=JSON.parse(localStorage.getItem(KLUCZ))}catch{}
 const el=(p,t,v='',c='')=>{const n=document.createElement(t);n.textContent=v;if(c)n.className=c;p.append(n);return n}
 const guzik=(p,v,fn,c='')=>{const b=el(p,'button',v,c);b.type='button';b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){stan.textContent=e.opis??zepsute(e)??'Nie udało się. Spróbuj ponownie.'}finally{b.disabled=false}};return b}
+const wieslaw=postac({rozmiar:300}),mowi=w=>{if(w)root.append(wieslaw.mow(w))}
+const sila=silaNaEkranie({el,guzik,krok:async q=>{stan.textContent='';await zdarzenie('sesja',q);odebrano=performance.now();rysuj(true)}})
 async function wyslij(q){
   const r=await fetch('/v1',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(6000),body:JSON.stringify({typ:'urzadzenie',q:{wersja:1,...q}})}),d=await r.json().catch(()=>({}))
   if(!r.ok)throw Object.assign(Error(String(r.status)),d)
@@ -64,29 +68,33 @@ function cwiczenie(c){
 const WIDOKI={
   ekran(s){
     el(marka(s.marka),'b',s.czas)
-    if(s.arena){rysujArene(root,s.arena);return}
+    if(s.arena){rysujArene(root,s.arena);mowi(s.wieslaw);return}
     if(s.zywa){
       const z=s.zywa,d=el(root,'div','','u-dwie')
       if(z.krok)krok(d,z.krok,z.krokow,z.krok.zostaloMs/1000,z.nastepny);else el(el(d,'section','','u-krok'),'h1','Koniec. Dziękujemy!')
       if(z.stan==='pauza')el(d.firstChild,'p','Przerwa. Napij się wody.')
       const t=el(d,'section');el(t,'h2','Grupa · '+z.tablica.wspolnie+'%');const l=el(t,'ol','','u-lista')
       for(const w of z.tablica.wiersze.slice(0,12)){const x=el(l,'li');el(x,'b',w.kto);el(x,'span',w.kroki+' z '+z.krokow+(w.metry?' · '+w.metry+' m':''))}
+      mowi(s.wieslaw)
       return
     }
     el(root,'h2','Dzisiaj')
     const l=el(root,'ul','','u-lista')
     if(!s.zajecia.length)el(root,'p','Na dziś to już wszystko. Do zobaczenia jutro!')
     for(const z of s.zajecia){const x=el(l,'li','',z.odwolany?'odwolane':'');el(x,'b',z.godzina);const t=el(x,'div');el(t,'strong',z.nazwa);el(t,'span',z.prowadzi?'prowadzi '+z.prowadzi:'');el(x,'span',z.odwolany?'odwołane':z.trwa?'trwa':z.wolne>0?'wolne miejsca: '+z.wolne:'komplet')}
+    mowi(s.wieslaw)
   },
   trening(s){
     marka(s.marka)
     el(root,'h2',s.stanowisko??ja.nazwa)
     if(s.niedostepne){el(el(root,'section','','u-krok'),'h1','To stanowisko jest teraz nieczynne');el(root,'p',s.niedostepne);return}
+    if(s.sila){root.append(sila.el);sila.rysuj(s.sila,s.wieslaw);return}
     const t=s.trening
     pomiary(s)
     if(s.cwiczenie&&t?.stan==='trwa')cwiczenie(s.cwiczenie)
     if(!t){
-      el(el(root,'section','','u-krok'),'h1','Wolne stanowisko')
+      const d=el(root,'section','','u-krok');el(d,'h1','Wolne stanowisko')
+      if(s.silaMozliwa)guzik(d,'Ćwicz bez konta',async()=>{await zdarzenie('sesja',{co:'gosc'});odebrano=performance.now();rysuj(true)},'glowny')
       el(root,'p','Trening przypisze recepcja. Możesz też zacząć w aplikacji, z planu od trenera.')
     }else if(t.stan==='czeka'){
       const d=el(root,'section','','u-krok');el(d,'span','Cześć, '+t.imie+'!');el(d,'h1',t.nazwa);el(d,'p',zegar(t.kroki.reduce((a,x)=>a+x.sekundy,0))+' · '+t.kroki.length+' kroków')
@@ -99,6 +107,7 @@ const WIDOKI={
       guzik(root,'Zakończ trening',async()=>{await zdarzenie('wykonanie',{trening:t.id,krokow:i,sekundy:Math.min(14400,Math.round(ms/1000))});stan.textContent='Zapisano. Dobra robota!';rysuj(true)},'glowny')
       el(root,'p','To kończy zapis. Maszynę zatrzymaj jej własnym przyciskiem.')
     }
+    mowi(s.wieslaw)
     const d=el(root,'details');el(d,'summary','Coś nie działa');const i=el(d,'input');i.maxLength=300;i.placeholder='Napisz, co się dzieje';i.setAttribute('aria-label','Opis usterki')
     guzik(d,'Zgłoś obsłudze',async()=>{if(i.value.trim().length<3){stan.textContent='Napisz kilka słów.';return}await zdarzenie('usterka',{opis:i.value.trim()});i.value='';d.open=false;stan.textContent='Zgłoszono obsłudze. Dziękujemy!'})
   },
@@ -118,6 +127,7 @@ const WIDOKI={
       if(o.wolne)guzik(wynik,'Wejście na salę',()=>wejdz({}))
       if(!o.zajecia.length&&!o.rezerwacje.length&&!o.wolne)el(wynik,'p','Nie widzę karnetu na teraz. Zapytaj w recepcji.')
     }
+    mowi(s.wieslaw)
     const b=guzik(d,'Dalej',sprawdz,'glowny');i.after(b)
     i.onkeydown=e=>{if(e.key==='Enter')b.click()}
     i.focus()
@@ -156,12 +166,14 @@ const WIDOKI={
 }
 const widok=()=>({ekran:'ekran',tablet:'trening',lustro:'trening',cardio:'trening',sila:'trening',czytnik:'czytnik',recepcja:'recepcja',trener:'trener'})[ja.rola]??'inne'
 let odebrano=0
-function rysuj(sila=false){
+function rysuj(wymus=false){
   // Kiosk przerysowuje się tylko na życzenie: ktoś może właśnie wpisywać kod.
-  if(!sila&&(['recepcja','czytnik'].includes(widok())&&rysunek===widok()||root.contains(document.activeElement)&&document.activeElement.tagName==='INPUT'))return
+  if(!wymus&&(['recepcja','czytnik'].includes(widok())&&rysunek===widok()||root.contains(document.activeElement)&&document.activeElement.tagName==='INPUT'))return
   rysunek=widok()
+  // Trening siłowy odświeża się sam w sobie. Przebudowa strony zabrałaby przycisk spod palca.
+  if(ostatni?.sila&&sila.el.isConnected&&!ostatni.niedostepne){sila.rysuj(ostatni.sila,ostatni.wieslaw);return}
   const otwarte=!!root.querySelector('details[open]')
-  if(otwarte&&!sila)return
+  if(otwarte&&!wymus)return
   root.replaceChildren()
   root.dataset.widok=rysunek
   WIDOKI[rysunek](ostatni??{})
@@ -191,5 +203,5 @@ async function petla(){
   zegarek=setTimeout(petla,2000)
 }
 // Odliczanie płynie między odpowiedziami serwera.
-setInterval(()=>{if(ja&&rysunek==='trening'&&ostatni?.trening?.stan==='trwa')rysuj()},1000)
+setInterval(()=>{if(ja&&rysunek==='trening'&&ostatni?.trening?.stan==='trwa'&&!ostatni.sila)rysuj()},1000)
 await petla()

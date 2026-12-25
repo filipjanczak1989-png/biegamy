@@ -1,3 +1,4 @@
+import {dokumentSerii} from './seria-sqlite.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {DatabaseSync} from 'node:sqlite'
@@ -68,7 +69,7 @@ const PUSTO=[null,[],0]
 // Zapis poprzedniego checkpointu: te same dane bez pól okresu albo, gdy One nie zapisał żadnej decyzji, brak migawki.
 const postarz=(x,bezMigawki=false)=>()=>{
   const db=new DatabaseSync(join(x.s.katalog,'serie.sqlite'))
-  const m=JSON.parse(db.prepare('SELECT dane FROM migawka').get().dane)
+  const m=dokumentSerii(db)
   let pola=0
   for(const w of m.profile)for(const k of Object.keys(w))if(/^okres(Planu|Treningow)$/.test(k)){delete w[k];pola++}
   assert.equal(pola,2*m.profile.length,'jest co usuwać')
@@ -164,4 +165,21 @@ test('szkic traci podstawę, gdy zawodnik źródłowy zmieni trenera, także poz
     const {wersja}=igor
     assert.equal((await x.s.post('szkic',{cel:'igor',z:'igor',wersja,wersjaZ:wersja,dzien:1,trening:'Rytmy'},await x.wejdz('piotr','trener'))).s,200,kiedy)
   }
+})
+
+test('odejście z organizacji od razu gasi zgodę w zapisanym profilu, bez czekania na następny pełny zapis',async t=>{
+  const x=await swiat(t)
+  await x.rozmowa(0)
+  const profile=()=>{
+    const db=new DatabaseSync(join(x.s.katalog,'serie.sqlite'),{readOnly:true})
+    try{return db.prepare('SELECT dane FROM profile ORDER BY zakres').all().map(w=>JSON.parse(w.dane))}finally{db.close()}
+  }
+  const przed=profile(),nr=przed.filter(p=>p.zgoda).map(p=>p.zakres)
+  assert.ok(nr.length>0)
+  x.g.odbierzRole('ewa',{org:ORG,konto:'igor',rola:'zawodnik',powod:'odejście'})
+  await x.wejdz('piotr','trener')
+  const po=profile()
+  assert.equal(po.length,przed.length)
+  assert.equal(po.filter(p=>p.zgoda).length,nr.length-1)
+  assert.ok(po.every(p=>p.zgoda||p.szkic===null))
 })

@@ -1,11 +1,12 @@
 // Każda zmiana psuje jedno zabezpieczenie Studio OS. Testy muszą ją zauważyć. Zapisuje w plikach, więc uruchamiaj w osobnej kopii kodu.
 // Poza listą: organizacja przy odprawie w karnety.mjs. To drugi zamek, bo obcą osobę odrzuca też klientOk.
 // Druga taka: unieważnienie odczytu wejść w karnety.mjs, bo żadne dzisiejsze polecenie nie liczy wejść po ich zapisaniu.
+// Trzecia: zgoda przy czytaniu historii w sila.mjs. Bez niej wynik i tak nie wychodzi, bo pilnuje go zgoda przy odpowiedzi, a tę lista psuje.
 // Opcjonalnie część i liczba części, np. 1/4.
 import {readFileSync,writeFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {przebieg} from '../genesis/przebieg.mjs'
-const O='obiekt',G='granice',K='karnety',C='centrum',U='urzadzenia',Z='zywe',P='produkt',I='innowacje',KA='silownia-kasa',RE='silownia-recepcja',HA='silownia-hala',AR='silownia-arena',RO='silownia-rozwoj',CZ='silownia-czeslaw'
+const O='obiekt',G='granice',K='karnety',C='centrum',U='urzadzenia',Z='zywe',P='produkt',I='innowacje',KA='silownia-kasa',RE='silownia-recepcja',HA='silownia-hala',AR='silownia-arena',RO='silownia-rozwoj',CZ='silownia-czeslaw',SI='silownia-sila',WI='silownia-wieslaw',KR='silownia-kreator'
 const lista=[
   ['index.mjs',"wymagaj(kto.includes(k.kim)&&!(k.kierownik&&CALA_ORGANIZACJA.includes(typ)),403)","",O],
   ['index.mjs',"&&!(k.kierownik&&CALA_ORGANIZACJA.includes(typ))","",RO],
@@ -50,7 +51,7 @@ const lista=[
   ['bramka.mjs',"wymagaj(!juz||juz.konto===q.konto,409","wymagaj(true,409",RE],
   ['bramka.mjs',"wymagaj(ile>uzyte,409","wymagaj(true,409",RE],
   ['bramka.mjs',"wymagaj(g&&!g.wszedl&&g.do>=teraz().dzien,409","wymagaj(g,409",RE],
-  ['relacje.mjs',"wymagaj(!ZDROWIE.test(t),400","wymagaj(true,400",RE],
+  ['wspolne.mjs',"wymagaj(!ZDROWIE.test(t),400","wymagaj(true,400",RE],
   ['relacje.mjs',"wymagaj(q.zgodaKontakt||!kontakt,400","wymagaj(true,400",RE],
   ['utrzymanie.mjs',"wymagaj(n.technik!==k.konto||k.kim==='W',403","wymagaj(true,403",HA],
   ['utrzymanie.mjs',"wymagaj(n&&!n.dopuszczono&&z.stan==='zamkniete',409","wymagaj(n,409",HA],
@@ -66,11 +67,22 @@ const lista=[
   ['analiza.mjs',":k.miejsca.includes(q.lokalizacja),403)",":true,403)",RO],
   ['terminarz.mjs',"wymagaj(!b.odwolany&&b.lista.length<b.limit,409","wymagaj(true,409",RE],
   ['witryna.mjs',"w.miejsc===null||n<w.miejsc","true",RO],
-  ['karnety.mjs',"AND cofniete=0 AND lokalizacja IN","AND lokalizacja IN",C]
+  ['karnety.mjs',"dzien BETWEEN ? AND ? AND cofniete=0 AND lokalizacja IN","dzien BETWEEN ? AND ? AND lokalizacja IN",C],
+  ['sila.mjs',"wymagaj(znaOsobe(k,q.konto),403)","",SI],
+  ['sila.mjs',"wymagaj(k.kim!=='T'||karnety.termin(k,z).prowadzacy===k.konto,403)\n      }","}",SI],
+  ['sila.mjs',"wymagaj(x&&(k.kim==='Z'?x.konto===k.konto:k.kim!=='T'||x.trener===k.konto),404)","wymagaj(x,404)",SI],
+  ['sila.mjs',"...(x.pokaz?{sesje","...(true?{sesje",SI],
+  ['sila.mjs',"if(osob<PROG_OSOB)return","if(false)return",SI],
+  ['lustro.mjs',"else if(s.etap==='przerwa')s=pokaz(s,do_)","else if(s.etap==='przerwa')s=na(s,'seria',do_,null,{licznik:0})",SI],
+  ['lustro.mjs',"...(pewnosc>=PEWNOSC?{licznik:Math.min(200,powtorzen)}:{})","licznik:Math.min(200,powtorzen)",SI],
+  ['lustro.mjs',"if(s.etap!=='seria'||s.pewnosc===100)return s","if(s.etap!=='seria')return s",SI],
+  ['wieslaw.mjs',"wymagaj(b-a<=NAJDLUZEJ,400,","wymagaj(true,400,",WI],
+  ['kreator.mjs',"wymagaj(q.lokalizacje.length===1||k.ma('multi'),403","wymagaj(true,403",KR],
+  ['kreator.mjs',"if(q.sprawdz)throw COFNIJ","",KR]
 ]
 const [cz,ile]=/^\d+\/\d+$/.test(process.argv[2]??'')?process.argv[2].split('/').map(Number):[1,1]
 const plikTestu=n=>[fileURLToPath(new URL('../studio-os-'+n+'.test.mjs',import.meta.url))]
-const wszystkie=[G,O,K,C,U,Z,P,I,KA,RE,HA,AR,RO,CZ]
+const wszystkie=[G,O,K,C,U,Z,P,I,KA,RE,HA,AR,RO,CZ,SI,WI,KR]
 const wybrane=lista.map((m,i)=>[i+1,m]).filter((_,i)=>i%ile===cz-1)
 for(const n of new Set(wybrane.map(([,m])=>m[3])))if(!(await przebieg(plikTestu(n))).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)
 let przezyly=0

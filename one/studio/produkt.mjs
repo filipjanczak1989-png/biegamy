@@ -3,22 +3,22 @@
 import {inflateSync} from 'node:zlib'
 import {wymagaj,pola,tekst,zListy} from './wspolne.mjs'
 
-export const FUNKCJE=Object.freeze({multi:'Wiele lokalizacji',raporty:'Centrum właściciela',urzadzenia:'Inteligentne studio',zywe:'Zajęcia na żywo',opieka:'Opieka i podpowiedzi',marka:'Własna marka i logo',kasa:'Oferta i rozrachunki',bramka:'Inteligentna recepcja',relacje:'Relacje z klientami',serwis:'Serwis sprzętu',srodowisko:'Czujniki obiektu',arena:'Studio Arena'})
+export const FUNKCJE=Object.freeze({multi:'Wiele lokalizacji',raporty:'Centrum właściciela',urzadzenia:'Inteligentne studio',zywe:'Zajęcia na żywo',opieka:'Opieka i podpowiedzi',marka:'Własna marka i logo',kasa:'Oferta i rozrachunki',bramka:'Inteligentna recepcja',relacje:'Relacje z klientami',serwis:'Serwis sprzętu',srodowisko:'Czujniki obiektu',arena:'Studio Arena',sila:'Trening siłowy i Smart Mirror',wieslaw:'Wiesław w klubie'})
 // Funkcje modułu studio-os-silownia (moduly.mjs). Gdy moduł jest zamknięty, nie widać ich w pakiecie.
-export const NOWE=['kasa','bramka','relacje','serwis','srodowisko','arena']
+export const NOWE=['kasa','bramka','relacje','serwis','srodowisko','arena','sila','wieslaw']
 export const PAKIETY=Object.freeze([
   {id:'start',nazwa:'Studio OS Start',funkcje:['raporty']},
   {id:'pelny',nazwa:'Studio OS Pełny',funkcje:Object.keys(FUNKCJE)}
 ])
-// Propozycja pakietów do rozmowy z Dyrektorem. Bez cen i bez sprzedaży.
+// Propozycja czterech wariantów do oceny Dyrektora. Bez cen i bez sprzedaży. Każdy następny zawiera poprzedni.
+const W_START=['raporty','relacje','opieka'],W_PRO=[...W_START,'kasa','bramka','serwis','zywe','marka','sila','multi'],W_SMART=[...W_PRO,'urzadzenia','srodowisko','arena','wieslaw']
 export const PAKIETY_CHMURY=Object.freeze([
-  {id:'trainer',nazwa:'Trainer',funkcje:['kasa','relacje','opieka']},
-  {id:'studio',nazwa:'Studio',funkcje:['raporty','kasa','relacje','opieka','bramka','zywe','marka']},
-  {id:'gym',nazwa:'Gym',funkcje:['raporty','kasa','relacje','opieka','bramka','serwis','zywe','marka','multi']},
-  {id:'smart',nazwa:'Smart Gym',funkcje:['raporty','kasa','relacje','opieka','bramka','serwis','zywe','marka','multi','urzadzenia','srodowisko']},
-  {id:'arena',nazwa:'Arena',funkcje:Object.keys(FUNKCJE)},
-  {id:'enterprise',nazwa:'Enterprise',funkcje:Object.keys(FUNKCJE)}
+  {id:'studio-start',nazwa:'Studio Start',funkcje:W_START},
+  {id:'studio-pro',nazwa:'Studio Pro',funkcje:W_PRO},
+  {id:'studio-smart',nazwa:'Studio Smart',funkcje:W_SMART},
+  {id:'studio-enterprise',nazwa:'Studio Enterprise',funkcje:Object.keys(FUNKCJE)}
 ])
+const DAWNE=['trainer','studio','gym','smart','arena','enterprise']
 export const SZABLONY=Object.freeze({
   biegowe:{nazwa:'Studio biegowe',stanowiska:[['Bieżnia 1','bieznia'],['Bieżnia 2','bieznia'],['Rower 1','rower'],['Smart Mirror','lustro']],oferta:[['Karnet miesięczny','czasowy',30,null,'wszystko'],['Osiem wejść','wejsciowy',60,8,'grupowe'],['Trening z trenerem ×4','pakiet',60,4,'indywidualne']]},
   silownia:{nazwa:'Siłownia',stanowiska:[['Bieżnia 1','bieznia'],['Bieżnia 2','bieznia'],['Orbitrek 1','orbitrek'],['Rower 1','rower'],['Rower 2','rower'],['Brama z linkami','sila'],['Klatka do przysiadów','sila']],oferta:[['Open miesięczny','czasowy',30,null,'wszystko'],['Dziesięć wejść na salę','wejsciowy',90,10,'sala'],['Trening personalny ×8','pakiet',90,8,'indywidualne']]},
@@ -145,6 +145,9 @@ export function produktStudia(db,{zegar,obiekt,karnety,dziennik}){
   return {polecenia,funkcje,markaOne,widokMarki,zegar,pakietOrg,
     otworz(tak){
       straz.otwarte=tak
-      if(tak)for(const p of PAKIETY_CHMURY)db.prepare('INSERT OR IGNORE INTO studio_pakiety VALUES(?,?,?,1)').run(p.id,p.nazwa,JSON.stringify(p.funkcje))
+      if(!tak)return
+      // Poprzednia propozycja znika tylko tam, gdzie nikt jej nie zmienił i nikt z niej nie korzysta.
+      for(const id of DAWNE)db.prepare('DELETE FROM studio_pakiety WHERE id=? AND wersja=1 AND NOT EXISTS(SELECT 1 FROM studio_organizacje WHERE pakiet=studio_pakiety.id)').run(id)
+      for(const p of PAKIETY_CHMURY)db.prepare('INSERT OR IGNORE INTO studio_pakiety VALUES(?,?,?,1)').run(p.id,p.nazwa,JSON.stringify(p.funkcje))
     }}
 }

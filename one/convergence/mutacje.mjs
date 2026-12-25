@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url'
 // Czwarty element wskazuje plik testów uruchamiany najpierw. Mutacja przeżywa dopiero po wszystkich.
 const W='convergence-wizyty.test.mjs',Q='convergence-moderacja.test.mjs',U='convergence-usuwanie.test.mjs',Z='hosting-kopie.test.mjs',Y='hosting-gospodarz.test.mjs',I='convergence-intervals.test.mjs',J='convergence-sesje.test.mjs',D='convergence-duchy.test.mjs',P='convergence-pojemnosc.test.mjs'
 const F='convergence-fit.test.mjs',K='convergence-fit-kontrakt.test.mjs',L='convergence-live.test.mjs',R='convergence-router.test.mjs',B='convergence-kandydat.test.mjs',S='convergence-siec.test.mjs',O='convergence-okres.test.mjs',C='convergence-cel.test.mjs',T='convergence-studio.test.mjs',A='convergence-aplikacja.test.mjs',E='convergence-regulamin.test.mjs',H='hosting-gotowosc.test.mjs',$='rc3-wspolne.test.mjs'
+const WZ='wizyty.test.mjs',MG='genesis-most.test.mjs'
 const MD='ulica.test.mjs',TD='trasa.test.mjs',ZL='zywe.test.mjs'
 const G='world/test.mjs',V='pokaz.test.mjs',X='convergence-zdjecia.test.mjs',N='convergence-logowanie.test.mjs',M='rc3-plan-tygodnia.test.mjs',PZ='plan-na-zegarek.test.mjs'
 const lista=[
@@ -29,8 +30,8 @@ const lista=[
   ['../platforma.mjs',"zapisany===undefined?(a.okresy?.[z]??0)<=1:","zapisany===undefined?true:",O],
   ['../platforma.mjs',"zapisany===undefined?(a.okresy?.[z]??0)<=1:","zapisany===undefined?false:",O],
   ['../platforma.mjs',"      a.okresy=na.okresy\n      a.poczatki=na.poczatki\n      zgody(","      a.poczatki=na.poczatki\n      zgody(",O],
-  ['../platforma.mjs',"zrodlo.a.trener!==a.szkic.autor||","",O],
-  ['../platforma.mjs',"||!tenSamOkres(w.okresPlanu,zrodlo.a,'plan')","",O],
+  ['../platforma.mjs',"zrodlo.trener!==a.szkic.autor||","",O],
+  ['../platforma.mjs',"||!tenSamOkres(w.okresPlanu,zrodlo,'plan')","",O],
   ['../platforma.mjs',"if(trener!==a.trener||okresy?.plan","if(okresy?.plan",O],
   ['../platforma.mjs',"          if(trener!==a.trener||okresy?.plan!==na.okresy?.plan)planowe.push([o,a])\n","",L],
   ['../platforma.mjs',"b.szkic&&(b===a||b.szkic.z===a.id)","b.szkic&&b===a",L],
@@ -70,7 +71,7 @@ const lista=[
   ['siec.mjs',"    if(proces?.pid)zabij()\n","",S],
   // Spoiwo z poprzednich checkpointów.
   ['siec.mjs',"BM_CHROMIUM:opakowanie,PATH:dir+':'+process.env.PATH}","BM_CHROMIUM:opakowanie}"],
-  ['tozsamosc.mjs',"    surowa.przyjmij(dane())\n",""],
+  ['tozsamosc.mjs',"      surowa.przyjmij(z?dane(undefined,z.orgi,z.konta):dane())\n",""],
   ['tozsamosc.mjs',"    function sprawdz(id){\n      odswiez()\n","    function sprawdz(id){\n"],
   ['tozsamosc.mjs',"      if(u.rola==='trener'&&LISTY.has(typ))return lista(id,u,typ,q)\n",""],
   ['tozsamosc.mjs',"      if(typ==='plan')w.osoby=w.osoby.filter(a=>ma(u,a.id,'plan')).map(a=>przytnij(u,a))","      if(typ==='plan')w.osoby=w.osoby.map(a=>przytnij(u,a))"],
@@ -86,8 +87,8 @@ const lista=[
   ['tozsamosc.mjs',"trener:RODZAJE[q.rodzaj].trener}","trener:true}"],
   ['../serwer.mjs',"      else if(typ==='demo'&&tozsamosc?.wejscieKontem)return res.writeHead(403).end('{}')\n",""],
   ['../platforma.mjs',"            odtworzProfil(a,w)\n            uspione.delete(zakres)","            uspione.delete(zakres)"],
-  ['../platforma.mjs',"        if(zakres)uspione.set(zakres,zapisProfilu(zakres,{...a,zgoda:false,szkic:null}))\n",""],
-  ['../platforma.mjs',"zapisProfilu(zakres,{...a,...zmiany.get(a)})).concat([...uspione.values()])})","zapisProfilu(zakres,{...a,...zmiany.get(a)}))})"],
+  ['../platforma.mjs',"          uspione.set(zakres,w)\n",""],
+  ['../platforma.mjs',"profile.map(({zakres,a})=>[zakres,a]),[...uspione.values()])","profile.map(({zakres,a})=>[zakres,a]),[])"],
   ['../platforma.mjs',"      if(jest)jest.role=k.role\n","      if(jest)jest.role=jest.role\n"],
   ['../platforma.mjs',"            a.trener=na.trener\n","            \n"],
   ['../platforma.mjs',"if(a.zgoda!==na.zgoda)flagi.push([o,a,na])","if(false)flagi.push([o,a,na])"],
@@ -125,12 +126,12 @@ const lista=[
   ['../genesis/most-heritage.mjs',"if(!s||!(s.wygasa>zegar()))return null","if(!s)return null"],
   // Odejście osoby z wizytami w studiu.
   ["../platforma.mjs","  if(zewnetrzna)organizacje.forEach(zwolnijMiejsca)\n","",W],
-  ["../platforma.mjs","    organizacje.forEach(zwolnijMiejsca)\n    for(const [o,a,na] of flagi){","    for(const [o,a,na] of flagi){",W],
+  ["../platforma.mjs","    ruszone.forEach(zwolnijMiejsca)\n    for(const [o,a,na] of flagi){","    for(const [o,a,na] of flagi){",W],
   ["../platforma.mjs","??(zewnetrzna&&z&&typeof klient==='string'?bylyKlient(klient,z):undefined)","",W],
   ["../platforma.mjs","w.koniec===null&&w.start<=zegar()&&byly(w.klient)","w.koniec===null&&byly(w.klient)",W],
   ["../platforma.mjs","      if(z.odwolany||z.data&&z.data<dzis)continue\n","",W],
   ["../platforma.mjs","for(const id of [...z.kolejka??[]])if(byly(id))zapisz(id,'nieCzekaj')","",W],
-  ["../platforma.mjs","??zHistorii(klienci.find(k=>k.id===a.id))","??klienci.find(k=>k.id===a.id)",W],
+  ["../platforma.mjs","??zHistorii(przyszli.get(a.id))","??przyszli.get(a.id)",W],
   // Drugi składnik i moderatorzy.
   ["tozsamosc.mjs","      wymagaj(u.wzmocniona||!ROLE_WZMOCNIONE.includes(r),403,'Ta rola wymaga logowania z drugim składnikiem')\n","",Q],
   ["tozsamosc.mjs","      wymagaj(a.dopuszczaRole(q.zeton,q.rola),403,'Ta rola wymaga logowania z drugim składnikiem')\n","",Q],
@@ -388,7 +389,7 @@ const lista=[
   ["../platforma.mjs","wymagaj(q.wersja===nr&&(dawne.at(-1)?.[0]??'')<=tydzien,409)","wymagaj((dawne.at(-1)?.[0]??'')<=tydzien,409)",C],
   ["../platforma.mjs","wymagaj(q.wersja===nr&&(dawne.at(-1)?.[0]??'')<=tydzien,409)","wymagaj(q.wersja===nr,409)",C],
   ["../platforma.mjs","[...dawne.filter(([od])=>od<tydzien),[tydzien,q.metry]]","[...dawne.filter(([od])=>od<=tydzien),[tydzien,q.metry]]",C],
-  ["../platforma.mjs","      utrwal(new Map([[a,zmiana]]))\n      Object.assign(a,zmiana)","      Object.assign(a,zmiana)",C],
+  ["../platforma.mjs","      utrwal(new Map([[a,zmiana]]),odwolane,wizyty,[])\n      Object.assign(a,zmiana)","      Object.assign(a,zmiana)",C],
   ["../platforma.mjs","...(w.cele?{cele:w.cele,celNr:w.celNr}:{})","...{}",C],
   ["../platforma.mjs","      const {cele,celNr,...reszta}=a\n","      const reszta=a\n",C],
   ["../platforma.mjs","wymagaj(Array.isArray(w.cele)&&w.cele.length&&Number.isSafeInteger(w.celNr)&&w.celNr>0&&","wymagaj(Array.isArray(w.cele)&&w.cele.length&&",C],
@@ -607,10 +608,10 @@ const lista=[
   ["../serwer.mjs","ulica&&bazaHeritage&&tozsamosc?.laboratorium&&","ulica&&bazaHeritage&&tozsamosc&&",MD],
   // Wiesław: ból poza pamięcią i bez propozycji, a słowa trenera tylko w oknie One.
   ["../czeslaw/silnik.mjs","zrodlo:'brak',czesci:uloz(bol),zdrowie:true}","zrodlo:'brak',czesci:uloz(bol)}",TD],
-  ["../czeslaw/silnik.mjs","const bol=o.dzialania?oBolu(q.tekst,k.rola!=='zawodnik'):null","const bol=null",TD],
+  ["../czeslaw/silnik.mjs","const bol=o.dzialania?oBolu(T,k.rola!=='zawodnik'):null","const bol=null",TD],
   ["../czeslaw-most.mjs",":{...dlaPowierzchni(w,powierzchnia),",":{...dlaPowierzchni(w,powierzchnia),...(notatka?{notatka}:{}),",TD],
   // Wiesław nie mówi o dniu, którego nie sprawdził, że jest wolny, i odróżnia to, co było, od tego, co będzie.
-  ["../czeslaw/silnik.mjs","        if(poNiedzieli(q.tekst,ktx['plan-tygodnia']))ktx['plan-dalej']=await daj('plan-dalej')\n","",TD],
+  ["../czeslaw/silnik.mjs","          if(poNiedzieli(T,ktx['plan-tygodnia']))ktx['plan-dalej']=await daj('plan-dalej')\n","",TD],
   ["../czeslaw/dzialania.mjs","dni.some(x=>x>=p.do)?await d('plan-dalej'):null","dni.some(x=>x>=p.do)?null:null",TD],
   ["../czeslaw/dzialania.mjs","' masz już w planie: '+lista(juz)+'.'):widzi(p,data)?F(","' masz już w planie: '+lista(juz)+'.'):true?F(",TD],
   ["../czeslaw/osobowosci.mjs","zawodnik:['plan-tygodnia','plan-dalej',","zawodnik:['plan-tygodnia',",TD],
@@ -624,7 +625,20 @@ const lista=[
   ["tozsamosc.mjs","  wymagaj(!osobyProbne||uwierzytelnienie?.laboratorium===true,503,'Konta próbne działają tylko w laboratorium')\n","",ZL],
   ["../zywe/zbuduj.mjs","if(stan&&stan.wersja!==WERSJA)","if(false)",ZL],
   ["../zywe/zbuduj.mjs","  for(const p of przerwane)renameSync(p,join(obok,basename(p)))\n","",ZL],
-  ["../zywe/zycie.mjs","      if(id===TRENER&&!zeScenami)o('21:30',()=>domknij(d,ostatni))\n","",ZL]
+  ["../zywe/zycie.mjs","      if(id===TRENER&&!zeScenami)o('21:30',()=>domknij(d,ostatni))\n","",ZL],
+  // Dziennik wizyt i profile w wierszach, odczyt tylko zmienionych organizacji.
+  ["../seria-sqlite.mjs","        if(podnies.run(rewizja).changes!==1)throw blad()\n","",WZ],
+  ["../seria-sqlite.mjs","wstaw.run(znane.length+i+1,...wiersz(w))","wstaw.run(znane.length+i+2,...wiersz(w))",WZ],
+  ["../seria-sqlite.mjs","      znane.push(...nowe)\n","",WZ],
+  ["../seria-sqlite.mjs","    if(n!==ostatni)throw Object.assign(Error('Nieciągły dziennik wizyt.'),{kod:503})\n","",WZ],
+  ["../seria-sqlite.mjs","if(bylo[i]!==wizyty[i])popraw","if(false)popraw",WZ],
+  ["../seria-sqlite.mjs","        if(profile&&!czesc)bezProfili.run()\n","",WZ],
+  ["../platforma.mjs","Object.assign(ruszone.flatMap(o=>o.osoby),{dawne:zasypiaja})","ruszone.flatMap(o=>o.osoby)",O],
+  ["../genesis/most-one.mjs","if(osoba===z.podmiot||w.trener===z.podmiot)","if(osoba===z.podmiot)",MG],
+  ["../genesis/most-one.mjs","if(osoba===z.podmiot||w.trener===z.podmiot)","if(w.trener===z.podmiot)",MG],
+  ["../genesis/most-one.mjs","new Set([...organizacjeKonta(z.podmiot),...role.map(r=>r.org)])","new Set(role.map(r=>r.org))",MG],
+  ["../genesis/most-one.mjs","if(!konteksty.has(id))wynik.konta.push({id,role:[]})","if(false)wynik.konta.push({id,role:[]})",MG],
+  ["../convergence/mapa-danych.mjs","json_set(wpis,'$.klient',","json_set(wpis,'$.inny',",U]
 ]
 // Poza listą, bo usunięcie nie zmienia wyniku:
 // - kontrola roli w otworz i przelacz oraz usunięcie starego uchwytu (powielają odmowę platformy One),
@@ -640,7 +654,7 @@ const lista=[
 // - rola przy planowaniu tygodnia i w kalendarzu trenera (powielają odmowę platformy i zakresu planu),
 // - pominięcie działań przy bólu w silniku Wiesława (o pierwszeństwie bólu rozstrzyga kolejność odpowiedzi, a propozycja powstaje dopiero po niej),
 // - drugi zamek przy rozstrzyganiu kolizji FIT i przy zapisie GPX (bramka One pyta o tę samą decyzję operatora i sama daje tę odmowę).
-const testy=[R,F,K,L,B,O,C,T,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs',S,W,Q,U,Z,Y,D,P,I,J,E,H,$,M,'ra3-tydzien.test.mjs','rc3-dziennik.test.mjs','rc3-tydzien.test.mjs','plan-importu.test.mjs','convergence-rc2.test.mjs',G,V,X,N,PZ,MD,TD,ZL]
+const testy=[R,WZ,MG,F,K,L,B,O,C,T,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs',S,W,Q,U,Z,Y,D,P,I,J,E,H,$,M,'ra3-tydzien.test.mjs','rc3-dziennik.test.mjs','rc3-tydzien.test.mjs','plan-importu.test.mjs','convergence-rc2.test.mjs',G,V,X,N,PZ,MD,TD,ZL]
 // Opcjonalne numery, np. 101-120 albo 180,184,252. Inny argument to pomyłka, a nie prośba o cztery godziny zmian w plikach.
 if(process.argv[2]!==undefined&&!/^\d+(-\d+)?(,\d+(-\d+)?)*$/.test(process.argv[2]))throw Error('Podaj numery, na przykład 101-120 albo 180,184,252')
 const zakresy=process.argv[2]?.split(',').map(z=>z.split('-').map(Number))??[[1,Infinity]]

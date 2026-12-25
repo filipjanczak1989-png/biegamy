@@ -215,7 +215,30 @@
   "wzorKlubu": "W",
   "importProbny": "W",
   "probaWdrozenia": "W",
-  "asystent": "WMRASTZFQ"
+  "katalogSily": "WMRTZQ",
+  "planySily": "WMTZQ",
+  "zapiszPlanSily": "WMTQ",
+  "wyjasnijPlanSily": "WMTZQ",
+  "przypiszPlanSily": "WMTQ",
+  "cofnijPlanSily": "WMTZQ",
+  "pokazSileTrenerowi": "Z",
+  "mojaSila": "Z",
+  "przyjmijCiezar": "Z",
+  "zacznijSesjeSily": "WMRZQ",
+  "mojaSesjaSily": "Z",
+  "krokSesjiSily": "Z",
+  "usunSesjeSily": "Z",
+  "osobySily": "T",
+  "silaPodopiecznych": "T",
+  "rozpiskaSily": "WMTQ",
+  "silaKlubu": "WMQ",
+  "ustawieniaWieslawa": "WMAQ",
+  "zapiszWieslawa": "WMQ",
+  "warianty": "WO",
+  "kreatorKlubu": "W",
+  "raportWykorzystania": "WMQ",
+  "asystent": "WMRASTZFQ",
+  "wieslaw": "WMRTZQ"
  },
  "widzi": {
   "wyposazenie": {
@@ -357,6 +380,9 @@
    "Z": "pseudonim",
    "K": "pseudonim",
    "Q": "nazwisko pseudonim"
+  },
+  "osobySily": {
+   "T": "nazwisko"
   }
  }
 }

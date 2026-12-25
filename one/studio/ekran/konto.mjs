@@ -12,7 +12,7 @@ export async function wyniki(n,p){
   const l=await n.os('wynikiDoDziennika');if(!l.length)return
   const k=n.karta(p,'Trening ze studia czeka na Ciebie','studio-wynik')
   for(const w of l){
-    const metryWolno=w.metry>0&&!w.symulacja,wpisy=metryWolno?WPISY:WPISY.filter(([r])=>r!=='bieg'),domyslny=RODZAJ[w.rodzaj]??'Inna aktywność'
+    const metryWolno=w.metry>0&&!w.symulacja,wpisy=metryWolno?WPISY:WPISY.filter(([r])=>r!=='bieg'),domyslny=w.nazwa==='Trening siłowy'?w.nazwa:RODZAJ[w.rodzaj]??'Inna aktywność'
     n.el(k,'h3',dzien(w.dzien)+' · '+w.nazwa);n.el(k,'p',[w.minuty+' min',w.metry?metry(w.metry):null,w.symulacja?'wynik z symulatora, nie z maszyny':w.metry?'pomiar maszyny':null].filter(Boolean).join(' · '))
     const f=n.formularz(k,[{n:'rodzaj',e:'Co to było',t:'wybor',v:wpisy.some(([r])=>r===domyslny)?domyslny:'Inna aktywność',o:wpisy},...(metryWolno?[{n:'metry',e:'Metry, puste: bez dystansu',t:'liczba',v:w.metry,min:1,max:300000,puste:true}]:[])],'Dodaj do dziennika',async q=>{
       if(q.rodzaj==='bieg'){

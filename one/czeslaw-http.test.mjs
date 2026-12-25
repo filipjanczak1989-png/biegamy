@@ -151,7 +151,16 @@ test('poza laboratorium Wiesława nie ma: serwer bez tożsamości laboratoryjnej
     assert.doesNotMatch(await r.text(),/Wiesław|osobowosc|powitanie/)
   }
   assert.doesNotMatch(await (await fetch(origin+'/')).text(),/data-czeslaw/)
-  assert.deepEqual([...MIEJSCA],['ogolne','kalendarz','trening','profil','panel','zawodnik'])
+  assert.deepEqual([...MIEJSCA],['ogolne','kalendarz','trening','profil','panel','zawodnik','studio'])
+})
+
+test('pytanie z panelu klubu ma swoje miejsce: skrót na karcie Wiesława dostaje odpowiedź każdej roli, a nie błąd żądania',async t=>{
+  const x=await swiat(t),{s}=x
+  for(const [kto,rola] of [['ania','zawodnik'],['piotr','trener'],['ewa','wlasciciel']]){
+    const u=await x.wejdz(kto,rola)
+    assert.equal((await s.ok('czeslawStart',{miejsce:'studio'},u)).miejsce,'studio',kto)
+    assert.ok((await s.ok('czeslaw',{tekst:'Jak idzie dziś w klubie?',miejsce:'studio'},u)).tresc.length>10,kto)
+  }
 })
 
 test('rola wyznacza osobowość i pamięć: ta sama osoba jako trener nie widzi w oknie swojej rozmowy zawodnika, a rola bez osobowości nie ma Wiesława',async t=>{

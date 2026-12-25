@@ -183,7 +183,7 @@ const grupy=[
     ['if(aktywny&&(karnet||klient.wejscia>0))','if(karnet||klient.wejscia>0)'],
     ['z.kolejka.shift()','z.kolejka.pop()'],
     ['z.kolejka.indexOf(id)+1','1'],
-    ['\n      utrwal(new Map(),odwolane,[...wizyty,...zmiany])','\n      utrwal(new Map(),odwolane,[...wizyty,zmiany[0]])'],
+    ['\n      dopiszWizyty(zmiany)\n      Object.assign(z,kopia)','\n      dopiszWizyty([zmiany[0]])\n      Object.assign(z,kopia)'],
     ["Object.keys(q).sort().join(',')==='cykl,zajecia'","true"],
     ['wLokalizacji(k,z)&&!z.obecni.includes(id)','true'],
     ['wymagaj(cykl===(z.cykle?.get(k.id)??0),409)','wymagaj(true,409)'],

@@ -24,7 +24,7 @@ if(!process.exitCode){
     process.exit(0)
   }
   if(jest('--od-nowa')&&existsSync(katalog))renameSync(katalog,katalog+'-'+new Date().toISOString().replace(/\D/g,'').slice(0,14))
-  console.log(flagship?existsSync(stan)?'Otwieram Flagship Studio. Świeżą historię do dziś zbuduje --od-nowa.':'Buduję Flagship Studio: 500 klientów, 56 stanowisk i pięć tygodni historii. To potrwa półtorej minuty, tylko za pierwszym razem.':existsSync(stan)?'Sprawdzam, co działo się w studiu od ostatniego razu.':'Buduję studio i dziesięć tygodni historii. To potrwa chwilę, tylko za pierwszym razem.')
+  console.log(flagship?existsSync(stan)?'Otwieram Flagship Studio. Świeżą historię do dziś zbuduje --od-nowa.':'Buduję Flagship Studio: 500 klientów, 56 stanowisk, treningi siłowe i pięć tygodni historii. To potrwa półtorej minuty, tylko za pierwszym razem.':existsSync(stan)?'Sprawdzam, co działo się w studiu od ostatniego razu.':'Buduję studio i dziesięć tygodni historii. To potrwa chwilę, tylko za pierwszym razem.')
   const b=spawnSync(process.execPath,['--no-warnings',fileURLToPath(new URL(flagship?'zbuduj-flagship.mjs':'zbuduj.mjs',import.meta.url)),katalog],{stdio:['ignore','inherit','inherit'],timeout:600000,windowsHide:true})
   if(b.status!==0){console.error('Nie udało się przygotować laboratorium.');process.exit(1)}
   if(jest('--przygotuj'))process.exit(0)

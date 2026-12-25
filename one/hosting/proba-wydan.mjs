@@ -14,6 +14,7 @@ import {fileURLToPath} from 'node:url'
 import {DatabaseSync} from 'node:sqlite'
 import {nowySekret,totp,wydawcaProbny} from '../convergence/wydawca-probny.mjs'
 import {plikiW,sprawdzKopie} from './kopie.mjs'
+import {dziennikWizyt} from '../seria-sqlite.mjs'
 import {bezNowychUwag,cofnij,wdroz} from './wydania.mjs'
 
 if(!process.argv[2])throw Error('Użycie: node one/hosting/proba-wydan.mjs <katalog poprzedniego wydania>')
@@ -81,7 +82,7 @@ async function jako(kto,rola){
   return async(typ,q={})=>one(typ,q,sesja,(await one('kontekst',{},sesja)).rewizja)
 }
 const biegi=async()=>(await (await jako(1,'zawodnik'))('treningi')).wpisy.map(x=>x.metry).sort()
-const wizyty=pliki=>{const db=new DatabaseSync(pliki.serie,{readOnly:true});try{return JSON.parse(db.prepare('SELECT dane FROM migawka').get().dane).wizyty.filter(z=>z.karnet).length}finally{db.close()}}
+const wizyty=pliki=>{const db=new DatabaseSync(pliki.serie,{readOnly:true});try{return dziennikWizyt(db).filter(z=>z.karnet).length}finally{db.close()}}
 const konsultacje=pliki=>{const db=new DatabaseSync(pliki.klub,{readOnly:true});try{return db.prepare("SELECT 1 FROM sqlite_master WHERE name='konsultacje'").get()?db.prepare('SELECT count(*) n FROM konsultacje').get().n:0}finally{db.close()}}
 const krok=t=>console.log('OK '+t)
 
