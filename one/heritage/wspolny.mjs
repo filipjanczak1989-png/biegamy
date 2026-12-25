@@ -1,11 +1,15 @@
 import {mobilnosc,dobro,zgodne,rejestr,czasStartu,pasuje} from './ciaglosc.mjs'
 import {galeria} from './galeria.mjs'
 import {zmniejsz} from './aparat.mjs'
+import {pusty} from '../signature.mjs'
+import {wizytowka,kartyCelow} from '../widok-osoby.mjs'
 
 // Elementy i obsługa błędów pochodzą z bieżącego widoku One.
 const kmy=m=>(m/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km'
+const dataPl=d=>new Date(d+'T12:00:00Z').toLocaleDateString('pl-PL',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})
+const WIDOCZNOSC=[['prywatny','Tylko ja'],['znajomi','Znajomi'],['publiczny','Moja organizacja']]
 const zegar=s=>(s>=3600?Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0'):Math.floor(s/60))+':'+String(s%60).padStart(2,'0')
-export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed,dni,odznaki}){
+export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed,dni,odznaki,wykonaj,idz}){
   async function starsze(f){
     try{return await f()}catch(e){
       if(e.message!=='410')throw e
@@ -361,30 +365,35 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     const {cele,post,celImportu,celOne,katalog,historia:medale}=await czytaj('sport')
     if(typ==='Cele'){
       const stan=await czytaj('stan')
+      await kartyCelow(root,{api})
       if(celImportu)el(root,'p','Wkład do celu One w tygodniu importu · '+kmy(celImportu.suma)+' · '+celImportu.procent+'%')
       for(const [i,o] of cele.entries()){
-        el(root,'h2',['Tydzień','Miesiąc','Rok'][i]+' od '+o.start)
-        el(root,'p',kmy(o.metry)+' · '+(o.sekundy===null?'brak pełnego czasu':zegar(o.sekundy))+' · dni z biegiem '+o.dni+' · starty '+o.starty)
-        if(o.osiagniete.length)el(root,'p','Osiągnięte cele · '+o.osiagniete.join(', '))
+        const a=el(root,'article')
+        el(a,'h2',['Tydzień','Miesiąc','Rok'][i]+' od '+dataPl(o.start))
+        el(a,'p',kmy(o.metry)+' · '+(o.sekundy===null?'brak pełnego czasu':zegar(o.sekundy))+' · dni z biegiem '+o.dni+' · starty '+o.starty)
+        if(o.osiagniete.length)el(a,'p','Osiągnięte cele · '+o.osiagniete.join(', '))
       }
-      if(!stan.osoby.some(o=>o.id===stan.kto))return el(root,'p','Aby ustawić cele, uzupełnij profil.')
-      el(root,'h2','Moje cele tygodniowe')
-      if(celOne)el(root,'p','Cel dystansu w One · '+kmy(celOne))
-      const pola=['sekundy','dni'].map(k=>{
-        const a=pole(root,k,stan.cele?.[k]??'')
+      if(!stan.osoby.some(o=>o.id===stan.kto))return pusty(root,{znak:'ludzie',tytul:'Aby ustawić cele, uzupełnij profil.',tekst:'Wystarczy nazwa. Profil może pozostać widoczny tylko dla Ciebie.',akcje:[['Uzupełnij profil',()=>idz('Profil')]]},przycisk)
+      const u=el(root,'article')
+      el(u,'h2','Moje cele tygodniowe')
+      if(celOne)el(u,'p','Cel dystansu w One · '+kmy(celOne))
+      const pola=[['sekundy','Czas biegania w tygodniu (minuty)',60],['dni','Dni z biegiem w tygodniu',1]].map(([k,nazwa,ile])=>{
+        const a=pole(u,nazwa,stan.cele?.[k]?Math.round(stan.cele[k]/ile):'')
         a.type='number'
         a.min=1
-        return [k,a]
+        return [k,a,ile]
       })
-      akcja(root,'Zapisz cele','cele',null,()=>Object.fromEntries(pola.map(([k,a])=>[k,a.valueAsNumber])))
+      akcja(u,'Zapisz cele','cele',null,()=>Object.fromEntries(pola.map(([k,a,ile])=>[k,a.valueAsNumber*ile])))
     }else{
       const rok=cele.find(w=>w.okres==='rok')
       if(rok)el(root,'p','W tym roku · '+kmy(rok.metry)+' · dni z biegiem '+rok.dni)
       for(const k of ['tydzien','miesiac']){
         el(root,'h2',k==='tydzien'?'Ten tydzień':'Ten miesiąc')
+        const siatka=el(root,'div','','kolekcja wyzwania-hv')
         for(const w of post[k]){
+          const a=el(siatka,'article')
           const medal=katalog.find(b=>b.id===w.badge)
-          const tytul=el(root,'h3')
+          const tytul=el(a,'h3')
           if(medal?.plik){
             const ikona=el(tytul,'img')
             ikona.alt=''
@@ -394,10 +403,10 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
           }
           tytul.append(' '+w.title)
           const brak=w.target-w.wynik
-          el(root,'small',brak<=0?'Cel osiągnięty w tym okresie':'Pozostało '+Number(brak.toFixed(3)).toLocaleString('pl-PL')+' '+w.unit)
-          if(medale.some(b=>b.id===w.badge&&b.stan==='ważna'))el(root,'small',' · Odznaka w kolekcji')
-          el(root,'p',w.desc+' · '+w.wynik+' / '+w.target+' '+w.unit)
-          const p=el(root,'progress')
+          el(a,'small',brak<=0?'Cel osiągnięty w tym okresie':'Pozostało '+Number(brak.toFixed(3)).toLocaleString('pl-PL')+' '+w.unit)
+          if(medale.some(b=>b.id===w.badge&&b.stan==='ważna'))el(a,'small',' · Odznaka w kolekcji')
+          el(a,'p',w.desc+' · '+w.wynik+' / '+w.target+' '+w.unit)
+          const p=el(a,'progress')
           p.max=100
           p.value=w.procent
           p.setAttribute('aria-label',w.title)
@@ -407,18 +416,20 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
       const info=await starsze(()=>api('wyzwania'))
       if(info&&!zgodne(post.archiwum,info.wyzwania))return el(root,'p','Rozbieżne definicje wydarzeń. Porównanie wstrzymane.','uwaga')
       if(info)el(root,'p','Dla Fabianka · cel '+info.celKm+' km · '+(info.wynik===null?'brak wyniku organizatora':'wynik '+info.wynik+' km'))
+      const dawne=el(root,'div','','kolekcja wyzwania-hv')
       for(const w of post.archiwum){
+        const a=el(dawne,'article')
         const nazwa=odznaki.find(o=>o.id===w.id)?.name??w.id
-        el(root,'h3',nazwa+' · '+w.od+' – '+w.koniec)
+        el(a,'h3',nazwa+' · '+dataPl(w.od)+' – '+dataPl(w.koniec))
         if(w.km>0){
-          const pasek=el(root,'progress')
+          const pasek=el(a,'progress')
           pasek.max=w.km*1000
           pasek.value=w.metry
           pasek.setAttribute('aria-label','Postęp · '+nazwa)
           const brak=Math.max(0,pasek.max-w.metry)
-          el(root,'small',brak?'Do progu zabrakło '+kmy(brak):'Próg osiągnięty w dzienniku')
+          el(a,'small',brak?'Do progu zabrakło '+kmy(brak):'Próg osiągnięty w dzienniku')
         }
-        el(root,'p','Moje treningi · '+kmy(w.metry)+' · próg '+w.km+' km · zestawienie historyczne')
+        el(a,'p','Moje treningi · '+kmy(w.metry)+' · próg '+w.km+' km · zestawienie historyczne')
       }
     }
     return
@@ -443,7 +454,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
   const ja=stan.osoby.find(o=>o.id===stan.kto)
   if(typ==='Pojedynki'){
     el(root,'p','Zaproś zawodnika w Profilu. Po akceptacji porównujemy wyłącznie wyniki z okresu pojedynku.')
-    if(!stan.pojedynki.length)el(root,'p','Brak pojedynków.')
+    if(!stan.pojedynki.length)pusty(root,{znak:'puchar',tytul:'Brak pojedynków.',tekst:'Wybierz osobę ze swojej organizacji i ustal, co porównujecie: kilometry, liczbę biegów albo tempo.',akcje:[['Znajdź rywala',()=>idz('Profil')]]},przycisk)
     for(const d of stan.pojedynki){
       const a=el(root,'article')
       const jednostka={km:'km',count:'biegi',pace_5k:'s/km · minimum 5 km'}[d.tryb]
@@ -474,11 +485,15 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     return
   }
   if(typ==='Profil'){
-    if(ja)await zdjecie(root,{id:'@awatar',rodzaj:'tekst',nazwa:ja.nazwa,zdjecie:ja.awatarStan,fotoId:ja.awatarId},true)
-    const nazwa=pole(root,'Moja nazwa',ja?.nazwa??'')
-    const w=lista(root,'Widoczność',['prywatny','znajomi','publiczny'].map(k=>[k,k]),ja?.widok)
-    el(root,'p','Profil publiczny jest widoczny w Twojej organizacji.')
-    const pokaz=pole(root,'Pokazuj w organizacji trzy ostatnie jawne odznaki z ostatniej oceny')
+    if(!przed)await wizytowka(root,stan,odznaki,{api,wykonaj},idz)
+    const u=el(root,'article')
+    u.dataset.ustawieniaProfilu=''
+    el(u,'h2',ja?'Ustawienia profilu':'Uzupełnij profil')
+    if(ja)await zdjecie(u,{id:'@awatar',rodzaj:'tekst',nazwa:ja.nazwa,zdjecie:ja.awatarStan,fotoId:ja.awatarId},true)
+    const nazwa=pole(u,'Moja nazwa',ja?.nazwa??'')
+    const w=lista(u,'Widoczność',WIDOCZNOSC,ja?.widok)
+    el(u,'p','Nikt spoza Twojej organizacji nie zobaczy profilu.')
+    const pokaz=pole(u,'Pokazuj w organizacji trzy ostatnie jawne odznaki z ostatniej oceny')
     pokaz.type='checkbox'
     pokaz.checked=ja?.kolekcja===true
     w.onchange=()=>{
@@ -486,7 +501,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
       if(pokaz.disabled)pokaz.checked=false
     }
     w.onchange()
-    const panel=el(root,'details')
+    const panel=el(u,'details')
     el(panel,'summary','Moje decyzje i odwołania').style.minHeight='44px'
     const wynik=el(panel,'section')
     wynik.setAttribute('aria-live','polite')
@@ -535,15 +550,17 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
         if(b)el(lista,'li',b.name)
       }
     }
-    odznakiProfilu(root,ja)
-    akcja(root,'Zapisz profil','profil',null,()=>({nazwa:nazwa.value,widok:w.value,kolekcja:pokaz.checked&&!pokaz.disabled}))
+    odznakiProfilu(u,ja)
+    akcja(u,'Zapisz profil','profil',null,()=>({nazwa:nazwa.value,widok:w.value,kolekcja:pokaz.checked&&!pokaz.disabled})).className='glowny'
     el(root,'h2','Osoby w organizacji')
     wyszukaj()
     if(ja&&stan.osoby.length===1)el(root,'p','Brak widocznych osób dla tego wyszukiwania.')
+    if(!ja)pusty(root,{znak:'ludzie',tytul:'Najpierw zapisz swój profil',tekst:'Dopiero wtedy zobaczysz osoby, które zgodziły się być widoczne.'},przycisk)
+    const osoby=el(root,'div','','sig-osoby')
     for(const o of stan.osoby)if(ja&&o!==ja){
-      const a=el(root,'article')
-      el(a,'h3',o.nazwa)
+      const a=el(osoby,'article')
       miniatura(a,o)
+      el(a,'h3',o.nazwa)
       odznakiProfilu(a,o)
       if(o.obserwujeMnie)el(a,'small','Obserwuje Cię')
       if(o.znajomy)el(a,'small','Znajomi')
@@ -581,7 +598,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     const powod=lista(d,'Powód',[['spam','Spam'],['obraza','Obraza'],['prywatnosc','Prywatność'],['nieodpowiednie','Nieodpowiednie'],['inne','Inne']])
     akcja(d,'Wyślij zgłoszenie','zglos',id,()=>({powod:powod.value,komentarz}))
   }
-  if(!ja)el(root,'p','Zacznij od uzupełnienia profilu.')
+  if(!ja)pusty(root,{znak:'ludzie',tytul:'Zacznij od uzupełnienia profilu.',tekst:'Wybierzesz nazwę i to, kto Cię widzi. Domyślnie nikt.',akcje:[['Uzupełnij profil',()=>idz('Profil')]]},przycisk)
   if(ja&&!stan.mozePisac)el(root,'p','Publikowanie jest niedostępne. Sprawdź, czy w dzienniku masz kwalifikującą się aktywność o dystansie co najmniej 1 km.','uwaga')
   if(ja&&stan.mozePisac){
     const wpis=el(root,'article')
@@ -620,7 +637,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     }
     await treningi()
   }
-  if(!stan.wpisy.length)el(root,'p','Brak widocznych wpisów.')
+  if(!stan.wpisy.length)pusty(root,{znak:'wiadomosc',tytul:'Brak widocznych wpisów.',tekst:szukaj?'Zmień szukane słowo.':'Zobaczysz tu wpisy znajomych i organizacji.'},przycisk)
   for(const w of stan.wpisy){
     const a=el(root,'article')
     miniatura(a,w)

@@ -1,0 +1,100 @@
+{
+  "tytul": "Zacznij",
+  "opis": "Wybierz, kim jesteś i na czym Ci zależy. Pokażemy najkrótszą drogę do pierwszego tygodnia w BiegaMy.",
+  "nadtytul": "Zacznij",
+  "naglowek": "Dwa wybory i jesteś w środku",
+  "wstep": "Kim jesteś i czego chcesz. Resztę ustawisz później, a wybór zawsze możesz zmienić.",
+  "akcje": [
+    {
+      "tekst": "Mam już konto BiegaMy.run",
+      "adres": "/powitanie"
+    }
+  ],
+  "bloki": [
+    {
+      "typ": "wybor",
+      "tytul": "Biegam",
+      "wstep": "Wybierz cel. Po wejściu zaproponujemy plan i pierwszy krok.",
+      "opcje": [
+        {
+          "tytul": "Zacząć biegać regularnie",
+          "tekst": "Dwa lub trzy spokojne biegi w tygodniu.",
+          "adres": "/genesis#start=zawodnik/start"
+        },
+        {
+          "tytul": "Przebiec 5 lub 10 km",
+          "tekst": "Pierwszy start albo lepszy czas na krótszym dystansie.",
+          "adres": "/genesis#start=zawodnik/10km"
+        },
+        {
+          "tytul": "Przebiec półmaraton",
+          "tekst": "Dłuższe wybiegania i spokojna baza.",
+          "adres": "/genesis#start=zawodnik/polmaraton"
+        },
+        {
+          "tytul": "Przebiec maraton",
+          "tekst": "Plan na kilka miesięcy z tygodniami lżejszymi.",
+          "adres": "/genesis#start=zawodnik/maraton"
+        },
+        {
+          "tytul": "Biegać dla siebie",
+          "tekst": "Bez startów. Dziennik, odznaki i ludzie.",
+          "adres": "/genesis#start=zawodnik/dla-siebie"
+        }
+      ],
+      "id": "zawodnik"
+    },
+    {
+      "typ": "wybor",
+      "tytul": "Trenuję innych",
+      "opcje": [
+        {
+          "tytul": "Prowadzę zawodników",
+          "tekst": "Założysz organizację, zaprosisz ludzi i ułożysz pierwszy plan.",
+          "adres": "/genesis#start=trener/zespol"
+        },
+        {
+          "tytul": "Dołączam do klubu lub studia",
+          "tekst": "Potrzebujesz zaproszenia od właściciela.",
+          "adres": "/genesis#start=trener/dolaczam"
+        }
+      ],
+      "id": "trener"
+    },
+    {
+      "typ": "wybor",
+      "tytul": "Prowadzę klub lub studio",
+      "opcje": [
+        {
+          "tytul": "Klub biegowy",
+          "tekst": "Zespół, trenerzy i wspólne starty.",
+          "adres": "/genesis#start=studio/klub"
+        },
+        {
+          "tytul": "Studio treningowe",
+          "tekst": "Grafik zajęć, karnety i wejścia.",
+          "adres": "/genesis#start=studio/studio"
+        }
+      ],
+      "id": "studio"
+    },
+    {
+      "typ": "pytania",
+      "tytul": "Zanim zaczniesz",
+      "pytania": [
+        {
+          "pytanie": "Co będzie potrzebne?",
+          "odpowiedz": "Konto BiegaMy.run i kod zaproszenia do Bety. Kod dostajesz od nas albo od swojego trenera."
+        },
+        {
+          "pytanie": "Czy od razu muszę podać dane o zdrowiu?",
+          "odpowiedz": "Nie. O tętno, odczucia i żywienie pytamy osobno i każde z tych pytań możesz pominąć."
+        },
+        {
+          "pytanie": "Czy mogę mieć kilka ról?",
+          "odpowiedz": "Tak. Możesz trenować innych i samemu być zawodnikiem lub zawodniczką. Role przełączasz na górze ekranu."
+        }
+      ]
+    }
+  ]
+}

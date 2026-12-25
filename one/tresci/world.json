@@ -1,0 +1,53 @@
+{
+  "tytul": "World",
+  "opis": "World to świat BiegaMy do biegania dla zabawy. Trasa, postać i wynik, który nie miesza się z dziennikiem treningów.",
+  "nadtytul": "Świat BiegaMy",
+  "naglowek": "Biegaj też dla zabawy",
+  "wstep": "Trasa nad jeziorem, Twoja postać i licznik metrów. Działa w przeglądarce.",
+  "bloki": [
+    {
+      "typ": "karty",
+      "tytul": "Jak to działa",
+      "karty": [
+        {
+          "tytul": "Wejdź i biegnij",
+          "tekst": "Sterujesz klawiszami albo dotykiem."
+        },
+        {
+          "tytul": "Lokalny głos",
+          "tekst": "World mówi wyłącznie bieżące komunikaty gry."
+        },
+        {
+          "tytul": "Osobny wynik",
+          "tekst": "Metry z World nie trafiają do dziennika, odznak ani Miasta Dobra."
+        }
+      ]
+    },
+    {
+      "typ": "tekst",
+      "tytul": "Pokaz, który uczciwie mówi, czym jest",
+      "akapity": [
+        "World jest dziś pokazem w laboratorium. Nie zna Twoich treningów i nie wpływa na plan."
+      ]
+    },
+    {
+      "typ": "miejsce",
+      "co": "Kadry i krótki film z World"
+    },
+    {
+      "typ": "wezwanie",
+      "tytul": "Prawdziwe kilometry liczą się gdzie indziej",
+      "tekst": "W dzienniku i w Mieście Dobra.",
+      "akcje": [
+        {
+          "tekst": "Miasto Dobra",
+          "adres": "/miasto-dobra"
+        },
+        {
+          "tekst": "Zacznij",
+          "adres": "/zacznij"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "rodzaj": "trener",
+  "tytul": "Filip, trener",
+  "opis": "Filip, trener BiegaMy. Maraton 2:27, srebro mistrzostw Polski na 50 km i brąz w biegu 6-godzinnym.",
+  "nadtytul": "Trener BiegaMy",
+  "naglowek": "Filip",
+  "wstep": "„Zacząłem trenować bez wiedzy, książek i internetu. Robiłem błędy, które dziś znam na pamięć, żebyś Ty ich nie powtórzył.”",
+  "obraz": {
+    "plik": "filip-kasia",
+    "alt": "Filip i Kasia z pucharem na mistrzostwach Polski",
+    "podpis": "Filip i Kasia na mistrzostwach Polski"
+  },
+  "bloki": [
+    {
+      "typ": "miary",
+      "tytul": "Wyniki",
+      "miary": [
+        {
+          "wartosc": "2:27",
+          "nazwa": "Maraton"
+        },
+        {
+          "wartosc": "Srebro MP",
+          "nazwa": "50 km"
+        },
+        {
+          "wartosc": "Brąz MP",
+          "nazwa": "Bieg 6-godzinny, 2022"
+        }
+      ]
+    },
+    {
+      "typ": "tekst",
+      "tytul": "Jak trenuje innych",
+      "akapity": [
+        "Trener samouk z wieloletnim stażem startowym. Doświadczenie z tras, nie tylko z książek."
+      ]
+    },
+    {
+      "typ": "miejsce",
+      "co": "Miasto, specjalizacja, uprawnienia i zdjęcie portretowe Filipa"
+    },
+    {
+      "typ": "wezwanie",
+      "tytul": "Chcesz trenować z Filipem?",
+      "tekst": "Wybierz cel, a pokażemy pierwszy krok.",
+      "akcje": [
+        {
+          "tekst": "Zacznij",
+          "adres": "/zacznij#zawodnik"
+        },
+        {
+          "tekst": "Wszyscy trenerzy",
+          "adres": "/trenerzy"
+        }
+      ]
+    }
+  ]
+}

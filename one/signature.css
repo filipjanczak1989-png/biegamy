@@ -14,8 +14,8 @@ main>h1{font-size:clamp(2.7rem,6vw,4.6rem);margin:4px 0 18px}
 main>h1>svg{width:.68em;height:.68em;vertical-align:.02em}
 main h2{letter-spacing:-.02em}
 main>small{color:var(--zar)}
-button.glowny,.sig-przycisk.glowny{background:var(--ogień);color:#fff;font-weight:700;text-shadow:0 1px 1px #0004}
-button.glowny:hover:not(:disabled){background:#f4662d}
+button.glowny,.sig-przycisk.glowny{background:var(--ogień);color:#160700;font-weight:700}
+button.glowny:hover:not(:disabled){background:#ff6f35}
 .sig-ikona{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 
 /* Nagłówek w jednym rzędzie na telefonie */
@@ -242,3 +242,39 @@ summary{color:#ffc3a3}
 .sig-dni button>span{color:var(--cichy)}
 .sig-dni.sig-karta{margin:10px 0 14px;padding:12px 8px}
 .sig-czyny:empty{display:none}
+
+/* Osoba i ludzie */
+.sig-przejscia{display:flex;flex-wrap:nowrap!important;gap:4px;overflow-x:auto;scrollbar-width:none;margin:0 0 18px;border-bottom:1px solid var(--linia)}
+.sig-przejscia a{flex:none;padding:13px 14px;color:var(--cichy);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.sig-przejscia a:hover{color:#fff}
+.sig-przejscia a[aria-current]{color:#fff;border-color:var(--ogień)}
+.sig-wizytowka{border:1px solid #4a2a19;border-radius:18px;padding:clamp(16px,3vw,28px);background:linear-gradient(150deg,#24130b,#111216 55%);margin:0 0 16px}
+.sig-kto{display:flex;align-items:center;gap:18px;margin:0 0 18px}
+.sig-kto h2{margin:0;font:400 clamp(34px,6vw,56px)/1 var(--naglowek);color:#fff}
+.sig-kto h2::before{content:none}
+.sig-kto p{margin:4px 0 0;color:var(--cichy)}
+.sig-relacje{white-space:pre-wrap;color:#fff!important}
+.sig-awatar{flex:none;width:76px;height:76px;border-radius:50%;border:3px solid var(--ogień);background:#1b1c21;display:grid;place-items:center;overflow:hidden;font:400 38px/1 var(--naglowek);color:#fff}
+.sig-awatar img{width:100%;height:100%;object-fit:cover}
+.sig-awatar svg{width:32px;height:32px}
+.sig-rekord{display:grid;grid-template-columns:1fr auto;align-items:baseline;padding:10px 0;border-top:1px solid var(--linia)}
+.sig-rekord strong{font:400 30px/1 var(--naglowek);color:#fff}
+main .sig-rekord small{grid-column:1/-1;color:var(--cichy);font-size:.85rem;letter-spacing:0;text-transform:none;font-weight:400;border:0;padding:0;margin:0}
+main article>h2:first-child{margin-top:0}
+main article>h2::before{content:none}
+.sig-widzi{padding:10px 0;border-top:1px solid var(--linia);display:grid;gap:2px}
+.sig-widzi span{color:var(--cichy)}
+.sig-podglad{border:1px dashed #4b4d55;border-radius:12px;padding:14px;margin:6px 0 12px}
+.sig-podglad .sig-awatar{width:52px;height:52px;font-size:26px}
+.sig-podglad .sig-kto{margin:0}
+.sig-osoby{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:14px;margin:14px 0}
+main .sig-osoby article,main:is([data-ekran=Pojedynki],[data-ekran=Cele])>article{background:var(--papier);border:1px solid var(--linia);border-radius:14px;padding:18px;margin:0 0 14px}
+main .sig-osoby article{margin:0}
+main .sig-osoby article h3{margin:0 0 8px;font-size:1.2rem}
+main .sig-osoby article>small{display:inline-block;border:1px solid var(--linia);border-radius:99px;padding:3px 10px;margin:0 6px 8px 0}
+main .sig-osoby .awatar-hv{float:right}
+main .wyzwania-hv h3{margin:0 0 6px;display:flex;align-items:center;gap:10px}
+main .wyzwania-hv img{margin:0;flex:none}
+main .wyzwania-hv progress{width:100%}
+[data-ustawienia-profilu]>:is(label,.wiersz){max-width:520px}
+main .wyzwania-hv small+small{display:block;border:0;padding:4px 0 0}

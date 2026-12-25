@@ -85,6 +85,11 @@ def zasiej(a, dzis):
         for j in zrob(a, 'tydzienPlanu', {'od': (dzis + timedelta(days=tyg - dzis.weekday())).isoformat()})['jednostki']:
             if j['stan'] == 'brak danych' and j['data'] < dzis.isoformat():
                 zrob(a, 'wykonanieTreningu', {'id': j['id'], 'wersja': j['wersja'], 'nr': j['decyzja'], 'stan': 'niewykonany', 'dostawca': None, 'wpis': None})
+    for i, (n, nazwa, wynik) in enumerate(((-250, 'Bieg wiosenny', 2925), (-130, 'Bieg letni', 2818), (-41, 'Bieg jesienny', 2730), (45, 'Bieg zimowy', None))):
+        nr = str(i) * 32
+        w = zrob(a, 'zapiszStart', {'id': nr, 'wersja': 0, 'nazwa': nazwa, 'dzien': d(n), 'metry': 10000, 'cel': None})['wersja']
+        if wynik:
+            zrob(a, 'zapiszWynik', {'id': nr, 'wersja': w, 'stan': 'ukończony', 'wynik': wynik})
     zrob(a, 'zapiszRekord', {'dystans': '10 km', 'wersja': 0, 'czas': 2730, 'dzien': d(-40)})
     zrob(a, 'celTygodnia', {'metry': 40000, 'wersja': zrob(a, 'wlasne', {'tydzien': True})['wersjaCelu']})
     for i, (nazwa, kcal) in enumerate((('Owsianka z bananem', 480), ('Makaron z kurczakiem', 720))):
@@ -100,6 +105,46 @@ def foto(p, nazwa):
             [...document.querySelectorAll('body *')].filter(e => e.getBoundingClientRect().right > innerWidth + 1).slice(0, 5).map(e => e.tagName + '.' + (e.getAttribute('class') || '') + ' ' + e.textContent.slice(0, 40))""")
         assert not poza, ('przewijanie w bok', nazwa, szer, poza)
     p.set_viewport_size({'width': 390, 'height': 844})
+
+def profil(p, nazwa, widok):
+    klik(p, 'Profil')
+    p.get_by_label('Moja nazwa').fill(nazwa)
+    p.get_by_label('Widoczność').select_option(widok)
+    if widok == 'publiczny':
+        p.get_by_label('Pokazuj w organizacji').check()
+    klik(p, 'Zapisz profil')
+    expect(p.locator('[data-wizytowka] h2')).to_have_text(nazwa)
+
+# Wizytówka obiecuje, kto co widzi. Druga osoba z organizacji sprawdza, czy to prawda.
+def osoby(a):
+    profil(a, 'Ola Próbna', 'publiczny')
+    a.get_by_text('Tak widzą Cię inni').click()
+    kartka = a.locator('.sig-podglad')
+    expect(kartka).to_contain_text('Ola Próbna')
+    expect(kartka).to_contain_text('Widzi to cała organizacja.')
+    foto(a, 'zawodnik-profil-pelny')
+    b = konto('Studio • trzy role', rola='BiegaMy Studio / Zawodnik')
+    profil(b, 'Druga Osoba', 'publiczny')
+    ola = b.locator('.sig-osoby article').filter(has_text='Ola Próbna')
+    expect(ola).to_have_count(1)
+    for tajne in ('45:30', '40 km', 'rekord'):
+        expect(ola).not_to_contain_text(tajne)
+    ola.get_by_role('button', name='Zaproś', exact=True).click()
+    gotowe(b)
+    foto(b, 'zawodnik-osoby')
+    klik(a, 'Odśwież widok')
+    a.locator('.sig-osoby article').filter(has_text='Druga Osoba').get_by_role('button', name='Przyjmij', exact=True).click()
+    gotowe(a)
+    expect(a.locator('.sig-relacje')).to_contain_text('Znajomi · 1')
+    a.get_by_label('Widoczność').select_option('prywatny')
+    klik(a, 'Zapisz profil')
+    expect(a.locator('[data-widocznosc]')).to_contain_text('Nikt w organizacji nie widzi Twojego profilu.')
+    klik(b, 'Odśwież widok')
+    expect(b.locator('.sig-osoby article').filter(has_text='Ola Próbna')).to_have_count(0)
+    b.locator('.sig-przejscia').get_by_text('Odznaki').click()
+    gotowe(b)
+    expect(b.locator('main h1')).to_have_text('Odznaki')
+    klik(a, 'Wróć do tygodnia')
 
 with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta', '--bez-plikow'], cwd=Path(__file__).parent, stdin=PIPE, stdout=PIPE, text=True) as server:
     try:
@@ -123,6 +168,8 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta', '--bez-plikow
                     klik(a, ekran)
                     foto(a, 'zawodnik-' + ekran.replace(' ', '-').lower())
                     klik(a, 'Wróć do tygodnia')
+                if not tylko or 'Profil' in tylko:
+                    osoby(a)
                 t = konto('Studio • trzy role')
                 foto(t, 'trener-start')
                 klik(t, 'Zawodnik 02')

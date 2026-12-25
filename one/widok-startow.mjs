@@ -1,3 +1,4 @@
+import {wykresStartow} from './widok-osoby.mjs'
 import {klucz,czas,km,dzienPl,ile} from './widok-planu.mjs'
 import {DYSTANSE,nazwaDystansu,zCzasu,poleCzasu,dzienRok,przygotowanie,naglowekPrzygotowan} from './widok-samodzielny.mjs'
 
@@ -101,6 +102,7 @@ export async function widokStatystyk(cel,{root,el,przycisk,lista,api}){
     r.dataset.rekordyZyciowe=''
     for(const w of x.rekordy){const l=el(r,'div','','linia');el(l,'b',w.dystans+' · '+czas(w.czas));el(l,'span',[SKAD[w.skad],w.nazwa,w.dzien?dzienRok(w.dzien):'bez daty'].filter(Boolean).join(' · '))}
   }
+  wykresStartow(b,x)
   if(x.dystanse.length)el(b,'h3','Wyniki według dystansu')
   for(const d of x.dystanse){
     const r=el(b,'div','','zapis')

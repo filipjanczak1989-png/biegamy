@@ -1,6 +1,7 @@
 // Genesis Control Center Pro. Panel działa na sesji tożsamości (trasa wejscie): osoba loguje się
 // dowodem od dostawcy, wybiera organizację i rolę, a każde polecenie rozstrzyga Genesis w obrębie
 // tej roli. Dane sportowe nie są tu dostępne dla nikogo. Treść trafia do DOM wyłącznie jako tekst.
+import {wyborStartu,zapamietajStart} from '/wybor-startu.mjs'
 const widok=document.getElementById('widok'),zakladki=document.getElementById('zakladki')
 const komunikat=document.getElementById('komunikat'),kto=document.getElementById('kto')
 let zeton=null,ja=null,kontekst=null,aktywna='Konto',srodowisko=null
@@ -297,12 +298,42 @@ function czytelna(k){
   return '<!doctype html>\n'+d.documentElement.outerHTML.replace('</head>','<style>'+styl+'</style></head>')
 }
 
+// Droga po wyborze ze strony „Zacznij”. Krok zrobiony znika z listy, bo wynika ze stanu konta, a nie z klikania.
+function drogaStartu(s){
+  const w=wyborStartu()
+  // Zarządzający ma jeszcze jeden krok po założeniu organizacji: kod w telefonie. Bez niego serwer nie wpuści go do danych innych osób.
+  const zalozona=!!ja?.role.some(r=>r.org!=='platforma'),zKodem=!!w?.rodzaj&&!!kontoweLogowanie()
+  if(!w||zalozona&&(!zKodem||ja.wzmocnione))return
+  const p=el(s,'div','','droga')
+  p.dataset.droga=w.id
+  el(p,'p','Twój wybór','cichy')
+  el(p,'h2',w.nazwa)
+  const kodem=zKodem?[['Ustaw kod z aplikacji','Chroni dane osób, które Ci zaufają. Potrzebujesz telefonu z aplikacją do kodów.',!!ja?.wzmocnione,'Kod z aplikacji']]:[]
+  const kroki={
+    zawodnik:[['Zaloguj się i utwórz profil','Tym samym e-mailem co w BiegaMy.run.',!!ja],['Przyjmij zaproszenie','Rolę zawodnika daje zaproszenie od trenera, klubu albo BiegaMy. '+(ja?'Podaj im swój numer konta: '+ja.konto+'.':'Podasz im swój numer konta.'),false,'Zaproszenia'],['Otwórz One i ułóż pierwszy tydzień','Wybrany cel podpowiemy w profilu sportowym.',false]],
+    trener:w.rodzaj?[['Zaloguj się i utwórz profil','Tym samym e-mailem co w BiegaMy.run.',!!ja],['Załóż organizację','Jako niezależny trener dostajesz od razu obie role: właściciela i trenera.',zalozona,'Nowa organizacja'],...kodem,['Zaproś zawodników','W zakładce „Zaproszenia organizacji”. Każdy sam decyduje, co Ci pokaże.',false]]
+      :[['Zaloguj się i utwórz profil','Tym samym e-mailem co w BiegaMy.run.',!!ja],['Przyjmij zaproszenie','Wysyła je właściciel klubu lub studia. '+(ja?'Podaj swój numer konta: '+ja.konto+'.':'Podasz swój numer konta.'),false,'Zaproszenia']],
+    studio:[['Zaloguj się i utwórz profil','Tym samym e-mailem co w BiegaMy.run.',!!ja],['Załóż organizację','Nazwa i rodzaj. Zostajesz właścicielem.',zalozona,'Nowa organizacja'],...kodem,['Dodaj zajęcia i zaproś zespół','Poprowadzi Cię lista „Uruchom studio”.',false]],
+    powrot:[['Zaloguj się i utwórz profil','E-mail i hasło zostają te same.',!!ja],['Przyjmij zaproszenie','Jeśli już czeka, zobaczysz je w zakładce „Zaproszenia”.',false,'Zaproszenia'],['Sprawdź historię z BiegaMy.run','Pojawi się tutaj po dołączeniu do organizacji.',false]]
+  }[w.rola],l=el(p,'ol')
+  const teraz=kroki.findIndex(k=>!k[2])
+  kroki.forEach(([nazwa,opis,gotowe,cel],i)=>{
+    const k=el(l,'li')
+    k.dataset.stan=gotowe?'gotowe':i===teraz?'teraz':'potem'
+    if(i===teraz)k.setAttribute('aria-current','step')
+    el(k,'b',nazwa+(gotowe?' · zrobione':''))
+    el(k,'p',opis,'cichy')
+    if(ja&&cel&&i===teraz)przycisk(k,{Zaproszenia:'Zobacz zaproszenia','Nowa organizacja':'Załóż organizację','Kod z aplikacji':'Ustaw kod'}[cel],async()=>{aktywna=cel})
+  })
+  if(!ja)Object.assign(el(el(p,'p','','cichy'),'a','Zmień wybór'),{href:'/zacznij'})
+}
 async function logowanie(){
   zakladki.replaceChildren()
   kto.textContent='Moje konto'
   srodowisko??=await surowe('wejscie',{typ:'dostawcy'})
   const docelowi=srodowisko.dostawcy.filter(d=>!d.laboratoryjny),operator=srodowisko.dostawcy.some(d=>d.nazwa==='operator')
   if(srodowisko.laboratorium)el(widok,'p','Tryb laboratoryjny. Dane syntetyczne, logowanie próbne.','cichy')
+  if(wyborStartu())drogaStartu(el(widok,'section'))
   if(pierwsze){
     const s=el(widok,'section')
     el(s,'h2','Pierwsze wejście do One')
@@ -349,6 +380,7 @@ async function logowanie(){
       if(href)Object.assign(el(el(s,'p','','cichy'),'a',tekst),{href,rel:'noopener'})
     s.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.tagName==='INPUT')b.click()})
     if(srodowisko.regulamin)dokumenty(s,'Zobacz ').className='cichy'
+    Object.assign(el(el(s,'p','','cichy'),'a','Pierwszy raz w BiegaMy? Wybierz, od czego zacząć.'),{href:'/zacznij'})
   }
   const probni=docelowi.filter(d=>!d.publiczne)
   if(probni.length){
@@ -378,6 +410,7 @@ const PO_REGULAMINIE='Dane o zdrowiu'
 const sekcje={
   async Konto(s){
     el(s,'h2',ja.nazwa)
+    drogaStartu(s)
     if(ja.zdrowie)await pytaniaOZdrowie(s)
     el(s,'p','Konto '+ja.konto+(ja.laboratoryjna?' · sesja laboratoryjna':''),'cichy')
     el(s,'p','Ten numer podaj trenerowi albo klubowi, żeby mogli Cię zaprosić.','cichy')
@@ -532,7 +565,7 @@ const sekcje={
       const w=el(s,'div','','wiersz')
       el(w,'span',z.organizacja+' · '+nazwyRol[z.rola]+' · ważne do '+kiedy(z.wygasa))
       const a=el(w,'span','','akcje'),odp=tak=>wejscie({typ:'odpowiedz',org:z.org,rola:z.rola,tak,klucz:klucz()})
-      przycisk(a,'Przyjmij',async()=>{await odp(true);kontekst={org:z.org,rola:z.rola};return 'Dołączono do '+z.organizacja+'.'})
+      przycisk(a,'Przyjmij',async()=>{await odp(true);kontekst={org:z.org,rola:z.rola};if(wyborStartu())aktywna='Konto';return 'Dołączono do '+z.organizacja+'.'})
       przycisk(a,'Odrzuć',async()=>{await odp(false);return 'Odrzucono zaproszenie.'},'drugi')
     }
     el(s,'p','Przyjęcie zaproszenia nadaje tylko wskazaną rolę. Zgody na dane sportowe udzielasz osobno.','cichy')
@@ -540,6 +573,8 @@ const sekcje={
   async 'Nowa organizacja'(s){
     el(s,'h2','Załóż organizację')
     const rodzaj=wybor(s,'Rodzaj',srodowisko.rodzaje.map(r=>[r.id,r.nazwa])),id=pole(s,'Identyfikator'),nazwa=pole(s,'Nazwa')
+    const wybrany=wyborStartu()?.rodzaj
+    if(srodowisko.rodzaje.some(r=>r.id===wybrany))rodzaj.value=wybrany
     el(s,'p','Zostajesz właścicielem. Niezależny trener dostaje też rolę trenera. Pakiet startowy przydziela One, bez płatności. Właściciel nie widzi danych sportowych zawodników bez ich zgody.','cichy')
     przycisk(s,'Załóż',async()=>{
       const w=await wejscie({typ:'zaloz',id:id.value.trim(),nazwa:nazwa.value.trim(),rodzaj:rodzaj.value,klucz:klucz()})
@@ -840,9 +875,10 @@ async function rysuj(){
 async function start(){
   // Strona One po przeładowaniu odsyła tutaj po nową sesję i wraca do tej samej roli. Link „Moje konto” też zachowuje rolę.
   // Z ekranu One, który potrzebuje zgody na dane o zdrowiu, link prowadzi od razu do tych pytań.
-  const doOne=location.hash==='#one',oZdrowie=location.hash==='#zdrowie',zOne=doOne||oZdrowie||location.hash==='#konto'
-  if(zOne)history.replaceState(null,'',location.pathname)
+  const doOne=location.hash==='#one',oZdrowie=location.hash==='#zdrowie',oZgody=location.hash==='#zgody',zOne=doOne||oZdrowie||oZgody||location.hash==='#konto'
+  if(zapamietajStart(location.hash)||zOne)history.replaceState(null,'',location.pathname)
   if(oZdrowie)aktywna='Dane o zdrowiu'
+  if(oZgody)aktywna='Zgody'
   await wznow()
   if(zOne)try{kontekst=JSON.parse(sessionStorage.getItem('one-rola'))}catch{}
   await rysuj()

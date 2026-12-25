@@ -1,0 +1,20 @@
+{
+  "tytul": "Aktualności",
+  "opis": "Co nowego w BiegaMy: zmiany w aplikacji, starty i akcje.",
+  "nadtytul": "Aktualności",
+  "naglowek": "Co u nas",
+  "wstep": "Zmiany w aplikacji, starty i akcje. Krótko i bez spamu.",
+  "bloki": [
+    {
+      "typ": "wpisy",
+      "tytul": "Najnowsze",
+      "wpisy": [],
+      "pusto": "Pierwszy wpis pojawi się tu wkrótce."
+    },
+    {
+      "typ": "miejsce",
+      "co": "Pierwsza aktualność",
+      "wskazowka": "Data, tytuł i dwa zdania. Dopisuje się ją w pliku tresci/aktualnosci.json."
+    }
+  ]
+}

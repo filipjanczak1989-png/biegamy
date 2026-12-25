@@ -1,0 +1,90 @@
+{
+  "tytul": "Dla klubów i studiów",
+  "menu": "Kluby i studia",
+  "opis": "Grafik zajęć, rezerwacje, karnety, wejścia i zespół z rolami. Dla klubów biegowych i studiów treningowych.",
+  "nadtytul": "Dla klubów i studiów",
+  "naglowek": "Sala, zespół i ludzie w jednym rytmie",
+  "wstep": "Zajęcia, karnety i wejścia w tym samym miejscu, w którym Twoi zawodnicy mają plan i dziennik.",
+  "akcje": [
+    {
+      "tekst": "Zacznij jako klub lub studio",
+      "adres": "/zacznij#studio"
+    },
+    {
+      "tekst": "Kontakt",
+      "adres": "/kontakt"
+    }
+  ],
+  "bloki": [
+    {
+      "typ": "karty",
+      "tytul": "Co obsługujesz",
+      "karty": [
+        {
+          "tytul": "Grafik zajęć",
+          "tekst": "Wzory zajęć i cotygodniowe terminy na 12 tygodni naprzód. Pojedynczy dzień odwołasz osobno."
+        },
+        {
+          "tytul": "Rezerwacje i lista chętnych",
+          "tekst": "Liczba miejsc, zapisy i kolejka, gdy zajęcia są pełne."
+        },
+        {
+          "tytul": "Karnety i wejścia",
+          "tekst": "Stan wejść każdej osoby i historia wizyt."
+        },
+        {
+          "tytul": "Role w zespole",
+          "tekst": "Właściciel, administrator, pracownik i trener widzą tylko to, czego potrzebują."
+        }
+      ]
+    },
+    {
+      "typ": "kroki",
+      "tytul": "Pierwszy dzień studia",
+      "kroki": [
+        {
+          "tytul": "Dodaj zajęcia",
+          "tekst": "Nazwa, godzina i liczba miejsc."
+        },
+        {
+          "tytul": "Ułóż terminy",
+          "tekst": "Wybierz dzień i liczbę tygodni. Święta wyłączysz przed zapisem."
+        },
+        {
+          "tytul": "Zaproś zespół i klientów",
+          "tekst": "Każdy dostaje własne konto i własną rolę."
+        }
+      ]
+    },
+    {
+      "typ": "tekst",
+      "tytul": "Dane klientów zostają przy klientach",
+      "akapity": [
+        "Studio nie widzi dziennika treningowego, odczuć ani żywienia. Te dane należą do osoby i otwiera je tylko jej zgoda dla konkretnego trenera."
+      ]
+    },
+    {
+      "typ": "miejsce",
+      "co": "Zdjęcia prawdziwego studia i zajęć"
+    },
+    {
+      "typ": "miejsce",
+      "co": "Cennik i zakres dla klubów oraz studiów"
+    },
+    {
+      "typ": "wezwanie",
+      "tytul": "Porozmawiajmy o Twoim miejscu",
+      "tekst": "Powiedz, ile masz zajęć i ludzi. Pokażemy, jak to ustawić.",
+      "akcje": [
+        {
+          "tekst": "Kontakt",
+          "adres": "/kontakt"
+        },
+        {
+          "tekst": "Zacznij",
+          "adres": "/zacznij#studio"
+        }
+      ]
+    }
+  ]
+}

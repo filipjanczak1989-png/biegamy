@@ -1,5 +1,6 @@
 import {el,ikona,karta,kafel,plytki,pierscien,pasekPlanu,iskra,niepowodzenie} from './signature.mjs'
 import {km,czas,opis,dzienPl,ile,dodaj,wynik} from './widok-planu.mjs'
+import {wyborStartu} from './wybor-startu.mjs'
 import {SYGNALY} from './widok-trenera.mjs'
 
 // Ekrany startowe zawodnika, trenera i właściciela. Same składają to, co już odpowiadają istniejące polecenia, więc nie znają niczego ponad uprawnienia osoby.
@@ -148,7 +149,8 @@ export async function centrumDnia(p,{api,przycisk,otworz,ustalCel,a}){
   }
   const ost=tr?.wpisy?.[0]
   if(ost)kafel(r,{nazwa:'Ostatni trening',wartosc:ost.metry?km(ost.metry):czas(ost.czas),opis:[dzienPl(ost.dzien),ost.grupa==='bieg'?ost.rodzaj??'Bieg':ost.rodzaj].join(' · '),znak:'bieg',akcja:()=>wykonaj(()=>otworz('Dziennik treningów'))})
-  if(tr&&t&&pr)krokiPokaz(p,'Pierwsze kroki',[
+  const wybor=wyborStartu()?.cel?wyborStartu().nazwa:null
+  if(tr&&t&&pr)krokiPokaz(p,'Pierwsze kroki'+(wybor?' · '+wybor:''),[
     {nazwa:'Zapisz pierwszy trening',opis:'Bieg, rower albo siła. Od niego zaczyna się dziennik i forma.',gotowe:tr.ile>0,akcja:'Otwórz dziennik',fn:()=>otworz('Dziennik treningów')},
     {nazwa:'Miej plan na tydzień',opis:'Dopisz własny trening albo użyj generatora. Plan trenera pojawi się tu sam.',gotowe:t.jednostki.length>0,akcja:'Zaplanuj',fn:()=>otworz('Plan i wykonanie')},
     {nazwa:'Ustal cel tygodnia',opis:'Kilometry, które chcesz przebiec. Możesz go zmienić w każdej chwili.',gotowe:a.cel!==null&&a.cel!==undefined,akcja:'Ustal cel',fn:ustalCel},

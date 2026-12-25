@@ -1,0 +1,59 @@
+{
+  "rodzaj": "trener",
+  "tytul": "Kasia, trenerka",
+  "opis": "Kasia, trenerka BiegaMy. Maraton 2:55, 238 km w biegu dobowym i miejsce w czołowej dziesiątce świata.",
+  "nadtytul": "Trenerka BiegaMy",
+  "naglowek": "Kasia",
+  "wstep": "„Jak zaczynałam, nie wierzyłam, że pobiegnę 5 km. Dziś biegam blisko 240. Nie ma nic, czego nie da się zbudować, tylko nikt nie chce czekać.”",
+  "obraz": {
+    "plik": "filip-kasia",
+    "alt": "Filip i Kasia z pucharem na mistrzostwach Polski",
+    "podpis": "Filip i Kasia na mistrzostwach Polski"
+  },
+  "bloki": [
+    {
+      "typ": "miary",
+      "tytul": "Wyniki",
+      "miary": [
+        {
+          "wartosc": "2:55",
+          "nazwa": "Maraton"
+        },
+        {
+          "wartosc": "238 km",
+          "nazwa": "Bieg dobowy"
+        },
+        {
+          "wartosc": "Top 10",
+          "nazwa": "Na świecie, bieg dobowy"
+        }
+      ]
+    },
+    {
+      "typ": "tekst",
+      "tytul": "Droga od zera",
+      "akapity": [
+        "Zaczęła od celu 20 minut na 5 km. Dziś jest dowodem, że długoterminowe myślenie działa."
+      ]
+    },
+    {
+      "typ": "miejsce",
+      "co": "Miasto, specjalizacja, uprawnienia i zdjęcie portretowe Kasi"
+    },
+    {
+      "typ": "wezwanie",
+      "tytul": "Chcesz trenować z Kasią?",
+      "tekst": "Wybierz cel, a pokażemy pierwszy krok.",
+      "akcje": [
+        {
+          "tekst": "Zacznij",
+          "adres": "/zacznij#zawodnik"
+        },
+        {
+          "tekst": "Wszyscy trenerzy",
+          "adres": "/trenerzy"
+        }
+      ]
+    }
+  ]
+}
