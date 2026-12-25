@@ -4,7 +4,15 @@ Wszystko na danych zmyślonych, na lokalnym serwerze i w Chromium. Bez telefonu,
 
 ## Wyniki
 
-WYNIKI
+Kod: `b1f37378b5ef0c309c6c091f0b352542df21d0ad`. Późniejsze zmiany dotyczą wyłącznie dokumentów.
+
+| Odbiór | Wynik |
+|---|---|
+| Pełne testy | 1337: 1336 zielonych, 0 czerwonych, 1 pominięty (dotyczy tylko Windows) |
+| Próby Chromium z kontrolą ruchu | 45 prób: 44 przeszły w pełnym przebiegu, `world-wyprawa` nie |
+| Celowe usterki w nowych modułach | 27 z 27 wykrytych (kod `f0e56c72`, te moduły później się nie zmieniły) |
+
+**`world-wyprawa`** zatrzymuje się na komunikacie „Obraz zwolnił. Wznów, gdy będziesz gotowy”. Gra sama robi przerwę, gdy obraz liczy się za wolno, a tu liczy go procesor bez karty graficznej. W pełnym przebiegu, obok dwóch innych prób, nie przeszła. Uruchomiona osobno na tym samym kodzie przeszła. Uruchomiona osobno na samej gałęzi Klaudiusza I (`401a3867`) nie przeszła. Pliki World są w obu gałęziach takie same, więc nie jest to skutek zmian w modułach zawodnika i trenera. Próba pozostaje niestabilna i wymaga decyzji jej właściciela.
 
 ## Nowe próby
 
@@ -31,15 +39,19 @@ Znalazła dwa błędy, oba naprawione: długi kalendarz po zmianie trenera gubi�
 
 Dane próby liczyły „60 i 61 dni temu” jako wielokrotność 24 godzin. 25.10.2026 doba ma 25 godzin. Gdy próba startowała między 0:00 a 1:00, oba biegi wypadały tego samego dnia, a przy trzech zapisach One słusznie nie podpowiada, który zostawić. Błąd był w danych próby, a produkt działał prawidłowo. Próba ma dziś kotwicę w dniach kalendarzowych i rusza w czterech stałych chwilach, także w nocy po zmianie czasu. Szczegóły: `convergence/PRZEKAZANIE-FINAL.md`.
 
-## Usterka własna, wykryta tym odbiorem
+## Usterki własne, wykryte tym odbiorem
 
-Checkpoint `7a0260b0` złamał kontrolę budowy silnika Czesława (`czeslaw.test.mjs`) i został wypchnięty bez pełnego przebiegu. Naprawione w `f0e56c72`, opis w `CZESLAW-SPORT-CONTRACT.md`.
+- Data „2026-12-15” zamiast „15 grudnia” przy tempie progowym. Znalazła ją próba `trasa`.
+- Zmieniona nazwa przycisku przy TCX, której nie znały próby `fit` i `atleta-gpx`.
+
+- Checkpoint `7a0260b0` złamał kontrolę budowy silnika Czesława (`czeslaw.test.mjs`) i został wypchnięty bez pełnego przebiegu. Naprawione w `f0e56c72`, opis w `CZESLAW-SPORT-CONTRACT.md`.
 
 ## Dla Klaudiusza I
 
-1. Gałąź `codex/athlete-coach-ultimate` zawiera już `codex/one-nastepne` w stanie `8339ae84`. Konflikt był jeden: lista odczytów w `panel.mjs`, rozwiązany sumą obu stron.
-2. `codex/studio-os-intelligent-gym` (`e40e3e79`) łączył się bez konfliktów tekstowych. Prób na tym złożeniu nie było.
-3. Projekt Astry II (`bf211008`): dwa konflikty, rozwiązanie w kontrakcie, rozdział 4.10. Próby `narzedzia` i `trening` na wspólnym drzewie przeszły.
+0. `universe-podstawy.test.mjs` przechodzi tylko uruchomiony z głównego katalogu repozytorium. Wszystkie pozostałe działają także z `one/`.
+1. Gałąź `codex/athlete-coach-ultimate` zawiera już `codex/one-nastepne` w stanie `401a3867`, ze wspólnym kalendarzem trenera i konsultacjami. Konflikty w `panel.mjs`, `klub.mjs`, `serwer.mjs` i `convergence/proby.mjs` rozwiązałem sumą obu stron.
+2. `codex/studio-os-intelligent-gym` (`e40e3e79`) łączył się bez konfliktów tekstowych przed `401a3867`. Prób na tym złożeniu nie było.
+3. Projekt Astry II (`bf211008`): dwa konflikty, rozwiązanie w kontrakcie, rozdział 4.10. Próby `narzedzia` i `trening` na wspólnym drzewie przeszły, zanim doszło złożenie `401a3867`. Pełnego odbioru z tym projektem nie było.
 4. Nowa tabela to `teczka_osoby`. Powstaje sama i jest w mapie danych, usuwaniu konta i kopii danych. Migracji na istniejących danych nie ma.
 5. Nowe polecenia: `teczka`, `zapiszTeczke`, `podgladZmian`, `zmienWiele`, `cofnijZmiany`, `kalendarzOkresu`. Są w rejestrach izolacji i uprawnień.
 6. Nowe ekrany widać tylko w ustawieniu Bety. Bez niego One wygląda jak dotąd.
