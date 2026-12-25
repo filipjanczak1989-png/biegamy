@@ -18,3 +18,9 @@ p{margin:6px 0}
 .dzis h3{color:#ff9a66}
 button{min-height:44px;margin-top:10px;padding:9px 18px;border:0;border-radius:10px;background:#ff7a3d;color:#101014;font:inherit;font-weight:700;cursor:pointer}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* Wersja awaryjna nie wymaga dodatkowego żądania ani fontu */
+@media(prefers-color-scheme:light){
+ body{background:#f8f5ee;color:#201c18}
+ body :is(section,article,li,p,h1,h2,strong,span,small,summary){background:#fffdf9;color:#29241e;border-color:#ccc4b8}
+ body a,.marka b{color:#a7350b}
+}
