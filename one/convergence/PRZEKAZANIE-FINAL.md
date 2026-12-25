@@ -68,3 +68,7 @@ Dla Klaudiusza I i Klaudiusza II. Gałąź `claude/sweet-hamilton-fh9lie` zawier
 - posiłki zapisane przed aktualizacją bazy są dla trenera zakryte.
 
 **3. Puste dni u trenera.** Ekran „Dieta zawodnika” podaje chwilę początku zgody i mówi, że pusty dzień sprzed niej nie oznacza dnia bez jedzenia. Nie zdradza, czy coś w nim jest.
+
+**Mutacje tych zmian** (na `5d6277a7`, osobna kopia repozytorium): `convergence/mutacje-zgod.mjs 97-102` wykryte 6 z 6, `mutacje-wspolne.mjs 106-106` i `223-225` wykryte 4 z 4. Wszystkie 230 wzorców wspólnej listy nadal trafia w kod. Pełnych list nie powtarzano.
+
+Dalsze zmiany wyglądu i strony publiczne: `PRZEKAZANIE-SIGNATURE.md`.

@@ -45,6 +45,7 @@ Strona „O nas” ma adres `/o-biegamy`, bo `/o-nas` należy do starej aplikacj
   „Moja organizacja”). Wartości wysyłane do serwera są te same.
 - Pasek przejść między ekranami (`przejscia` w `widok-osoby.mjs`) ma listę `LUDZIE`. Nowy ekran społeczności wystarczy tam dopisać.
 - Cele tygodniowe podaje się w minutach. Serwer nadal dostaje sekundy.
+- „Ostatnio przyznane” w `heritage/galeria.mjs` to teraz widoczne medale. Ta sama nazwa jest więc w medalach i w kolekcji. `heritage/proba.py` sprawdza oba miejsca osobno.
 
 ## Czego nie ma
 
