@@ -35,6 +35,19 @@ try:
     f.locator('#format').select_option('zawody')
     f.locator('#start').click()
     f.locator('#kadencja').fill('120')
+    if len(sys.argv)>4 and sys.argv[4]=='rozwidlenie':
+        b=f.locator('#rozwidlenie button').first
+        expect(b).to_be_visible(timeout=90000)
+        b.click()
+        expect(b).to_have_attribute('aria-pressed','true')
+        p.screenshot(path=out/'kierunek.png')
+        expect(f.locator('canvas')).to_have_attribute('data-trasa','iten',timeout=40000)
+        p.wait_for_timeout(3000)
+        emit(distance=f.locator('#metry').inner_text(),status=f.locator('#pauza').inner_text())
+        assert not errors,errors
+        assert int(f.locator('#metry').inner_text().split()[0])>=800
+        p.screenshot(path=out/'kolejny.png')
+        sys.exit(0)
     for i in range(24):
         p.wait_for_timeout(5000)
         emit(distance=f.locator('#metry').inner_text(),status=f.locator('#pauza').inner_text())

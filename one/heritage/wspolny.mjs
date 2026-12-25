@@ -210,6 +210,27 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
       link.href='/wydarzenia/'+u.id
       link.target='_blank'
       link.rel='noopener noreferrer'
+      if(m.udzialUlica){
+        const doc=el(root,'article')
+        const id=u.id
+        const status=await api('udzialUlica',{op:'stan',id}).catch(()=>null)
+        if(!status){el(doc,'p','Zapisy niedostępne');continue}
+        if(status.uczestnicze){
+          el(doc,'p','Twój udział jest aktywny w laboratorium.')
+          przycisk(doc,'Wycofaj udział',async()=>{await api('udzialUlica',{op:'wyjdz',id});await dalej()})
+        }
+        const druzyna=lista(doc,'Drużyna',[['','Indywidualnie'],...status.druzyny.map(d=>[d.id,d.nazwa])])
+        const bieg=el(el(doc,'label','Biorę udział w biegu etapowym'),'input')
+        bieg.type='checkbox'
+        const zgoda=el(el(doc,'label','Wyrażam zgodę na doliczenie zatwierdzonych aktywności do publicznych sum tej akcji i drużyny. Po usunięciu konta suma pozostanie anonimowa.'),'input')
+        zgoda.type='checkbox'
+        const zapisz=przycisk(doc,status.uczestnicze?'Ponów zgodę w tej sesji':'Dołącz do akcji',async()=>{
+          await api('udzialUlica',{id,op:'dolacz',zgoda:zgoda.checked,bieg:bieg.checked,druzyna:druzyna.value})
+          await dalej()
+        })
+        zapisz.disabled=true
+        zgoda.onchange=()=>{zapisz.disabled=!zgoda.checked}
+      }
     }
     const panorama=el(root,'figure','','panorama-hv')
     const mapa=el(panorama,'img','','mapa-miasta')

@@ -35,7 +35,8 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
   const {punkty}=bazaHeritage?wymagany('./heritage/pojedynek.mjs'):{}
   const {most}=bazaHeritage?wymagany('./heritage/most.mjs'):{}
   const {portOne}=bazaHeritage&&tozsamosc?wymagany('./port-heritage.mjs'):{}
-  const atlas=bazaHeritage&&!tozsamosc
+  const probaUlic=!!(organizator?.udzial&&tozsamosc?.demo&&tozsamosc.laboratorium)
+  const atlas=bazaHeritage&&(!tozsamosc||probaUlic)
   function archiwumWorld(s){
     const t=Date.now()
     const {sezon}=wymagany('./heritage/sezony.mjs')
@@ -211,7 +212,8 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       const uchwyt={id:sesja,rewizja}
       tozsamosc?.wygaszanie?.bramka(typ)
       tozsamosc?.brama(p,sesja,typ,q)
-      if(typ==='arena'&&sala)wynik=sala(uchwyt,q)
+      if(typ==='udzialUlica'&&probaUlic)wynik=organizator.udzial(uchwyt,q)
+      else if(typ==='arena'&&sala)wynik=sala(uchwyt,q)
       else if(typ==='atlas'&&atlas){
         const k=p.kontekst(sesja)
         if(k.rewizja!==rewizja)return res.writeHead(409).end('{}')

@@ -116,7 +116,10 @@ export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
       sprawdz()
       if(q.typ==='starty')return centrum(k,dane)
       const wynik={...dziedzictwo(),...ulica(k,dane?.bezUlicy?null:dane)}
-      if(porty.organizator)wynik.ulice=porty.organizator.lista(k.org)
+      if(porty.organizator){
+        wynik.ulice=porty.organizator.lista(k.org)
+        wynik.udzialUlica=!!porty.organizator.udzial
+      }
       if(dane?.historiaAkcji){
         wymagaj(k.org===dane.org&&k.konto===dane.konto)
         wynik.historiaAkcji=dane.historiaAkcji
