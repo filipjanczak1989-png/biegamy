@@ -14,7 +14,7 @@ import {SYSTEM} from './genesis/genesis.mjs'
 import {ZDROWIE} from './genesis/zdarzenia.mjs'
 import {dokumenty,PODSTAWOWE} from './convergence/dokumenty.mjs'
 import {swiat,utc,znajomosc} from './convergence/swiat-fit.mjs'
-import {NAZWY} from './convergence/przeglad-odbioru.mjs'
+import {NAZWY,WLASNE_KSZTALTY} from './convergence/przeglad-odbioru.mjs'
 import {czytajRejestr,oczyscKopie,odtworz,plikiW,sprawdzKopie,spisKopii,zapiszRejestr,zrobKopie} from './hosting/kopie.mjs'
 import {glowa,odcisk,pusty} from './hosting/usuniecia.mjs'
 import {MODULY} from './moduly.mjs'
@@ -102,7 +102,7 @@ async function przeglad(x,sesja,opis,{obcy=false,tylko=null,dodatkowe=[]}={}){
     if(co){przecieki.push(opis+' · '+etykieta+' → '+r.s+' · '+co);trafione.add((typ==='genesis'||typ==='heritage'?typ+':'+q.typ:'one:'+typ))}
   }
   for(const typ of NAZWY.one.filter(n=>!POMIN.has(n)))
-    for(const q of [{cel:'ania'},{cel:'ania',plan:1},{cel:'ania',data:DZIS},{cel:'ania',dzien:DZIS},{cel:'ania',rodzaj:'tydzien',dzien:DZIS},{konto:'ania'},{zawodnik:'ania'},{id:'ania'},{z:'ania'},{do:'ania'},{cel:'ania',od:DZIS},{od:DZIS},{data:DZIS},{dzien:DZIS},{plan:1},{plan:1,nr:13},{rodzaj:'tydzien',dzien:DZIS},{dystans:'10 km'},{miejsce:'ogolne'},{},...dodatkowe])await sprawdz(typ,q,typ+' '+JSON.stringify(q))
+    for(const q of [{cel:'ania'},{cel:'ania',plan:1},{cel:'ania',data:DZIS},{cel:'ania',dzien:DZIS},{cel:'ania',rodzaj:'tydzien',dzien:DZIS},{konto:'ania'},{zawodnik:'ania'},{id:'ania'},{z:'ania'},{do:'ania'},{cel:'ania',od:DZIS},{od:DZIS},{data:DZIS},{dzien:DZIS},{plan:1},{plan:1,nr:13},{rodzaj:'tydzien',dzien:DZIS},{dystans:'10 km'},{miejsce:'ogolne'},{},...(WLASNE_KSZTALTY[typ]?.('ania',DZIS)??[]),...dodatkowe])await sprawdz(typ,q,typ+' '+JSON.stringify(q))
   for(const typ of NAZWY.genesis.filter(n=>!POMIN.has(n)))
     for(const q of [{typ,cel:'ania'},{typ,konto:'ania'},{typ,zawodnik:'ania'},{typ}])await sprawdz('genesis',q,'genesis '+JSON.stringify(q))
   for(const typ of NAZWY.heritage.filter(n=>!POMIN.has(n)))
@@ -665,6 +665,7 @@ async function daneEtapow(x){
   await znajomosc(x,ania,ela)
   await s.ok('zapiszStart',{id:NR32(11),wersja:0,nazwa:'ANIA-START-TAJNY',dzien:'2027-05-10',metry:10000,cel:null},ania)
   await s.ok('zapiszWJadlospisie',{id:NR32(12),wersja:0,dzien:DZIS,pora:1,nazwa:'ANIA-JADLOSPIS-TAJNY',gramy:300,etykieta:{kcal:100,bialko:2,tluszcz:0,wegle:22},skladniki:[{nazwa:'ANIA-SKLADNIK-TAJNY',gramy:200}]},ania)
+  await s.ok('zapiszTeczke',{rodzaj:'wynik',id:NR32(17),wersja:0,dane:{metry:10000,setne:255012,dzien:'2026-05-10',zrodlo:'zawody',nazwa:'ANIA-WYNIK-TAJNY'}},ania)
   // Niedostępność widzi trener ze zgodą na plan. Zmianę wielu treningów i okres kalendarza sprawdza trening z tym samym znacznikiem.
   await s.ok('zapiszTeczke',{rodzaj:'przerwa',id:NR32(16),wersja:0,dane:{rodzaj:'Wyjazd',od:'2027-05-01',do:'2027-05-03',nazwa:'ANIA-START-WYJAZD'}},ania)
   const {wersje}=await s.ok('tydzienPlanu',{cel:'ania'},await x.piotr())
@@ -765,6 +766,12 @@ test('odbiór 12 · rejestr izolacji mówi prawdę: polecenia opisane jako spraw
   await s.ok('genesis',{typ:'udziel',odbiorca:'piotr',zakresy:['tetno','zywienie'],klucz:'szeroko'},await x.wejdz('ania'))
   const WSZYSTKO=/ANIA-|TRENER-NOTATKA|ELA-ODPOWIEDZ|"tetno":\d|"jpeg":"|\b(?:4321|1717|3579|1616|2468|2611|2987)\b/,widziane=new Set()
   await daneCzeslawa(x)
+  // Wykonana jednostka planu: własny trening z opisem i bieg z tego samego dnia. Bez niej zestawienie wykonań nie ma czego oddać.
+  const jaSama=await x.wejdz('ania')
+  await s.ok('wlasnyTrening',{id:null,wersja:(await s.ok('tydzienPlanu',{},jaSama)).wersje.wlasny,data:DZIS,typ:'Spokojny bieg',metry:4321,opis:'ANIA-JEDNOSTKA-TAJNA'},jaSama)
+  await s.ok('zapiszReczny',{utc:utc('2026-12-23T05:00:00Z'),metry:4321,czas:1717,wersja:2,potwierdzam:true},jaSama)
+  const jednostka=(await s.ok('tydzienPlanu',{},jaSama)).jednostki.find(j=>j.opis==='ANIA-JEDNOSTKA-TAJNA'),bieg=(await s.ok('treningi',{},jaSama)).wpisy.find(v=>v.dzien===DZIS&&v.metry===4321)
+  await s.ok('wykonanieTreningu',{id:jednostka.id,wersja:jednostka.wersja,nr:jednostka.decyzja,stan:'wykonany',dostawca:bieg.dostawca,wpis:bieg.id},jaSama)
   // Trzy sesje, które mają prawo do danych Ani: ona sama, jej trener z szerokimi zakresami i rozmówczyni.
   for(const [opis,sesja] of [['trener Piotr',await x.piotr()],['rozmówczyni Ela',await x.wejdz('ela')],['Ania',await x.wejdz('ania')]])
     for(const n of (await przeglad(x,sesja,opis,{tylko:WSZYSTKO,dodatkowe:ksztaltyZdjec(x)})).trafione)widziane.add(n)

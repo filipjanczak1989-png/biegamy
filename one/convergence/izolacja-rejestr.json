@@ -52,6 +52,7 @@
    "pelny"
   ],
   "one:dzien": [
+   "beta",
    "pelny"
   ],
   "one:grupaBiegow": [
@@ -62,9 +63,11 @@
    "pelny"
   ],
   "one:kalendarzZespolu": [
+   "beta",
    "pelny"
   ],
   "one:zestawienieZespolu": [
+   "beta",
    "pelny"
   ],
   "one:trendy": [
@@ -113,6 +116,7 @@
    "beta"
   ],
   "one:porannyBrief": [
+   "beta",
    "pelny"
   ],
   "one:porownaj": [

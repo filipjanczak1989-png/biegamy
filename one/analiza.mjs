@@ -83,17 +83,18 @@ export function analiza(db,{plan,rozmowy,starty=()=>[],teczka=()=>[]}){
   }
   // Tygodnie, miesiące albo lata obok siebie, z trendem i z planem. Jedno źródło dla ekranu i Wiesława.
   function trendy(p,s,q){
-    const {cel,...reszta}=q??{},{skala,ile=SKALE[skala]?.ile}=reszta
+    // Najpierw rola i zgoda, dopiero potem treść żądania. Kto nie ma prawa, nie dowiaduje się, jak miałoby wyglądać.
+    const {cel,...reszta}=q??{},z=plan.strona(p,s,cel),{skala,ile=SKALE[skala]?.ile}=reszta
     wymagaj((klucze(reszta,'skala')||klucze(reszta,'skala','ile'))&&typeof skala==='string'&&Object.hasOwn(SKALE,skala)&&liczba(ile,1,SKALE[skala].max))
-    const z=plan.strona(p,s,cel),l=okresy({wpisy:z.wpisy,jednostki:z.wynik.jednostki,dzis:dzis(),skala,ile}),x=l.filter(t=>!t.trwa&&!t.niepelny)
+    const l=okresy({wpisy:z.wpisy,jednostki:z.wynik.jednostki,dzis:dzis(),skala,ile}),x=l.filter(t=>!t.trwa&&!t.niepelny)
     return {dzis:dzis(),skala,okresy:l,trend:{metry:trend(x.map(t=>t.bieg.metry)),obciazenie:trend(x.map(t=>t.obciazenie.punkty)),tempoSpokojne:trend(x.map(t=>t.tempoSpokojne?.tempo??null))},
       ...(skala==='tydzien'?podsumowanie(l):{}),...(z.trener?{podopieczny:p.nazwaPodopiecznego(s,z.konto)}:{})}
   }
   // Rekordy na wszystkich dystansach. Wyniki World widzi tylko ich właściciel i stoją osobno.
   function rekordyOsoby(p,s,q){
-    const {cel,...reszta}=q??{}
+    const {cel,...reszta}=q??{},z=plan.strona(p,s,cel)
     wymagaj(klucze(reszta))
-    const z=plan.strona(p,s,cel),biezni=new Set(teczka(p,s,'szczegoly',cel).filter(x=>x.teren==='Bieżnia mechaniczna'||x.nawierzchnia==='Taśma').map(x=>x.id)),wpis=teczka(p,s,'wynik',cel)
+    const biezni=new Set(teczka(p,s,'szczegoly',cel).filter(x=>x.teren==='Bieżnia mechaniczna'||x.nawierzchnia==='Taśma').map(x=>x.id)),wpis=teczka(p,s,'wynik',cel)
     const swiatowe=!z.trener&&db.prepare("SELECT 1 FROM sqlite_master WHERE type='table' AND name='u3_czas'").get()?db.prepare("SELECT szlak,czas FROM u3_czas WHERE org=? AND konto=? AND szlak LIKE '%/trening/%'").all(z.k.org,z.konto):[]
     const l=[...starty(p,s,z).filter(w=>w.stan==='ukończony'&&w.wynik).map(w=>({metry:w.metry,setne:w.wynik*100,dzien:w.dzien,zrodlo:'zawody',nazwa:w.nazwa})),
       ...rekordy(p,s,z).flatMap(r=>r.wyniki.filter(w=>w.skad==='wpisany').map(w=>({metry:DYSTANSE[r.dystans],setne:w.czas*100,dzien:w.dzien??null,zrodlo:'wpisany'}))),
@@ -104,9 +105,9 @@ export function analiza(db,{plan,rozmowy,starty=()=>[],teczka=()=>[]}){
   }
   // Ostatnie wykonania tej samej jednostki planu. „taSama” znaczy: ta sama budowa albo odcinki, dystans i czas.
   function wykonaniaJednostki(p,s,q){
-    const {cel,...reszta}=q??{}
+    const {cel,...reszta}=q??{},z=plan.strona(p,s,cel)
     wymagaj((klucze(reszta,'typ')||klucze(reszta,'typ','ile'))&&typeof reszta.typ==='string'&&reszta.typ.length<=40&&liczba(reszta.ile??4,1,20))
-    const z=plan.strona(p,s,cel),wzor=j=>JSON.stringify([j.typ,j.metry??null,j.minuty??null,j.budowa??j.odcinki??null]),l=z.wynik.jednostki.filter(j=>j.typ===reszta.typ&&j.stan==='wykonany'&&j.wykonanie?.dostawca).sort((a,b)=>a.data<b.data?1:-1).slice(0,reszta.ile??4)
+    const wzor=j=>JSON.stringify([j.typ,j.metry??null,j.minuty??null,j.budowa??j.odcinki??null]),l=z.wynik.jednostki.filter(j=>j.typ===reszta.typ&&j.stan==='wykonany'&&j.wykonanie?.dostawca).sort((a,b)=>a.data<b.data?1:-1).slice(0,reszta.ile??4)
     return {typ:reszta.typ,wykonania:l.map(j=>({jednostka:j.id,data:j.data,plan:j.cel,opis:j.opis??null,taSama:wzor(j)===wzor(l[0]),wykonano:{dzien:j.wykonanie.dzien,metry:j.wykonanie.metry,sekundy:j.wykonanie.sekundy,tempo:j.wykonanie.metry>=100?Math.round(j.wykonanie.sekundy/j.wykonanie.metry*1000):null,procent:j.wykonanie.procent}})),
       ...(z.trener?{podopieczny:p.nazwaPodopiecznego(s,z.konto)}:{})}
   }
