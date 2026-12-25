@@ -5,7 +5,7 @@ import {SYSTEM} from './genesis/genesis.mjs'
 import {swiat,utc} from './convergence/swiat-fit.mjs'
 import {braki} from './convergence/dokumenty.mjs'
 import {TEKST} from './ograniczenia.mjs'
-import {LABORATORIUM} from './laboratorium.mjs'
+import {LABORATORIUM,wejscieDoWorld} from './laboratorium.mjs'
 
 const kod=n=>readFileSync(new URL(n,import.meta.url),'utf8')
 const segment=od=>[od/1000-Date.UTC(1989,11,31)/1000,2400000,null,700000,null,null,null,null,null]
@@ -32,12 +32,19 @@ test('dopuszczenie na danych syntetycznych nie pokazuje przycisku tam, gdzie są
 
 test('Czesław Next i World mają oznaczenie laboratorium wszędzie, gdzie można je otworzyć, a ich kod zostaje',()=>{
   assert.deepEqual(Object.keys(LABORATORIUM),['Czesław Next','World'])
-  // Jedyną drogą do tych modułów jest sekcja Laboratorium, a na serwerze laboratoryjnym także Arena. Napis „Laboratorium” dodaje samo okno modułu.
-  const arena=kod('panel.mjs').match(/\nfunction tablicaAreny\(k\)\{[\s\S]+?\n\}\n/)[0]
-  assert.equal(arena.split("pokazModul('World'").length,2)
-  assert.deepEqual(kod('panel.mjs').split('\n').filter(l=>l.includes('tablicaAreny(')).map(l=>/^function |if\(maArene&&/.test(l.trim())),[true,true],'do Areny wchodzi się tylko wtedy, gdy serwer ją włączył')
-  for(const plik of ['panel.mjs','widok.mjs'])for(const linia of kod(plik).replace(arena,'\n').split('\n').filter(l=>/'(Czesław Next|World)'/.test(l)&&!l.includes("nazwa==='World'")))
+  // Do tych modułów wchodzi się przez sekcję Laboratorium, a na serwerze laboratoryjnym także przez Arenę. World ma jeszcze drzwi
+  // na „Dziś” i w rozmowie z Czesławem: jedne, wspólne, z oznaczeniem na samym przycisku. Napis „Laboratorium” dodaje samo okno modułu.
+  const panel=kod('panel.mjs'),arena=panel.match(/\nfunction tablicaAreny\(k\)\{[\s\S]+?\n\}\n/)[0],drzwi=panel.match(/\nasync function doWorld\(\)\{[\s\S]+?\n\}\n/)[0]
+  for(const k of [arena,drzwi])assert.equal(k.split("pokazModul('World'").length,2)
+  assert.deepEqual(panel.split('\n').filter(l=>l.includes('tablicaAreny(')).map(l=>/^function |if\(maArene&&/.test(l.trim())),[true,true],'do Areny wchodzi się tylko wtedy, gdy serwer ją włączył')
+  for(const plik of ['panel.mjs','widok.mjs'])for(const linia of kod(plik).replace(arena,'\n').replace(drzwi,'\n').split('\n').filter(l=>/'(Czesław Next|World)'/.test(l)&&!l.includes("nazwa==='World'")))
     assert.match(linia,/laboratorium\(/,plik+': '+linia)
+  for(const plik of ['widok-startu.mjs','widok-czeslawa.mjs']){
+    assert.match(kod(plik),/wejscieDoWorld\(doWorld\)/,plik)
+    assert.match(kod(plik),/jezioro\.oznaczenie/,plik+': oznaczenie stoi na samych drzwiach')
+    assert.doesNotMatch(kod(plik).replace(/wejscieDoWorld\(doWorld\)/g,''),/\bdoWorld\(|'World'/,plik+': nie ma drugich drzwi obok wspólnych')
+  }
+  assert.match(wejscieDoWorld(()=>{}).oznaczenie,/^Laboratorium/)
   assert.match(kod('panel.mjs'),/LABORATORIUM\?\.\[nazwa\]/)
 })
 

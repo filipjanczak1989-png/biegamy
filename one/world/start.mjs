@@ -29,6 +29,14 @@ window.addEventListener('message',e=>{
 if(parent!==window)parent.postMessage({typ:'gotowyWorld'},location.origin)
 let sterownik=regulator('przygoda')
 const trzymane=new Set()
+// Jedno krótkie dotknięcie „Bieg” albo klawisz B: bieg bez trzymania. Pauza go nie wyłącza, nowa próba zaczyna od zera.
+let samo=false,nacisk=0
+function biegSam(v){
+  samo=v
+  const b=przycisk('bieg')
+  b.setAttribute('aria-pressed',String(v))
+  b.textContent=(g.s.tryb==='rower'?'Pedałuj':'Bieg')+(v?' · sam':'')
+}
 function nastaw(v){
   sterownik.ustaw(v)
   $('nastawa').max=sterownik.max
@@ -148,7 +156,7 @@ function ustaw(){
   sterownik=regulator(g.s.tryb)
   nastaw(sterownik.cel)
   $('info').textContent=$('naped').value==='klawisze'?
-    'Trzymaj W lub ↑, puść, by zwolnić. + / − zmienia cel do '+sterownik.max+' km/h. ← → zmieniają tor. Spacja to skok, ↓ to przysiad.':
+    'Trzymaj W lub ↑, puść, by zwolnić. Dotknij „Bieg” albo naciśnij B, a pobiegniesz bez trzymania. + / − zmienia cel do '+sterownik.max+' km/h. ← → zmieniają tor. Spacja to skok, ↓ to przysiad.':
     'Symulacja bez sprzętu. Suwak reguluje rytm. Strzałki zmieniają tor. Esc kończy grę.'
   if($('naped').value==='studio')napis('info','Stanowisko • tylko odczyt. W razie braku sygnału gra się zatrzyma. Bez zapisu śladu.')
   if(rower||$('tryb').value==='dzieci'||$('bez').checked)$('info').textContent=$('info').textContent.split('Spacja')[0]+' Gra bez skoków.'
@@ -371,7 +379,7 @@ function start(z=null){
   przycisk('skok').hidden=jazda||g.s.tryb==='dzieci'||$('bez').checked
   przycisk('przysiad').hidden=jazda
   przycisk('bieg').hidden=$('naped').value!=='klawisze'
-  przycisk('bieg').textContent=jazda?'Pedałuj':'Bieg'
+  biegSam(false)
   $('regulator').hidden=przycisk('bieg').hidden
   $('suwak').hidden=!przycisk('bieg').hidden||$('naped').value==='studio'
   mow(relacja('start')+' '+($('format').value==='wyzwanie'?'Zbierz dwanaście obręczy i dotrzyj do mety.':$('format').value==='zawody'?'Zaczynamy próbę na czas. Pilnuj własnego rytmu.':plan||'Najpierw spokojnie. Zbieraj obręcze i mijaj bramki.'),'witaj')
@@ -501,7 +509,7 @@ function klatka(t){
     const jazda=g.s.tryb==='rower'
     const klaw=nap==='klawisze'
     const dane=nap==='symulator'?naped(jazda?'rower':'bieg',+$('kadencja').value):null
-    const v=nap==='studio'?sprzet():klaw?sterownik.krok(dt,biegnie||trzymane.size>0):nap==='ruch'?sygnal(t):dane?.ms
+    const v=nap==='studio'?sprzet():klaw?sterownik.krok(dt,biegnie||samo||trzymane.size>0):nap==='ruch'?sygnal(t):dane?.ms
 
     const e=g.krok(dt,v)
     if(e==='przerwa'){
@@ -700,6 +708,7 @@ async function uruchom(){
         if(!e.repeat)trzymane.add(e.code)
         return
       }
+      if(e.code==='KeyB'&&!e.repeat){biegSam(!samo);return}
     }
     if(e.repeat||!$('menu').hidden||(e.target.tagName==='INPUT'&&e.code!=='KeyP'&&e.code!=='Space'))return
     if(e.code==='KeyP')pauza()
@@ -707,9 +716,14 @@ async function uruchom(){
   })
   addEventListener('keyup',e=>{trzymane.delete(e.code)})
   for(const b of document.querySelectorAll('[data-akcja]')){
-    b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);steruj(b.dataset.akcja)}
-    b.onlostpointercapture=()=>{if(b.dataset.akcja==='bieg')biegnie=false}
-    b.onclick=e=>{if(e.detail===0&&b.dataset.akcja!=='bieg')steruj(b.dataset.akcja)}
+    const bieg=b.dataset.akcja==='bieg'
+    b.onpointerdown=e=>{b.setPointerCapture(e.pointerId);nacisk=e.timeStamp;steruj(b.dataset.akcja)}
+    b.onlostpointercapture=e=>{
+      if(!bieg)return
+      biegnie=false
+      if(e.timeStamp-nacisk<300)biegSam(!samo)
+    }
+    b.onclick=e=>{if(e.detail===0)bieg?biegSam(!samo):steruj(b.dataset.akcja)}
   }
   function ukryj(){if(g.s.stan==='gra')pauza('Pauza po opuszczeniu gry.','widok')}
   document.addEventListener('visibilitychange',()=>{if(document.hidden)ukryj()})

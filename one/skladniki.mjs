@@ -21,7 +21,10 @@ const trasa=new Map([
   ['alive.css',()=>next('czeslaw-next/alive/alive.css')],
   ['alive.js',()=>next('czeslaw-next/alive/alive.js')],
   ...['three.module.js','three.core.js'].map(n=>[n,()=>world('node_modules/three/build/'+n)]),
-  ...['jezioro.mjs','swiat.mjs','postac.mjs','gra.mjs','styl.css','portret.mjs','trasy.mjs','atlas.mjs'].map(n=>[n,()=>world(n)]),
+  ...['jezioro.mjs','swiat.mjs','postac.mjs','gra.mjs','portret.mjs','trasy.mjs','atlas.mjs'].map(n=>[n,()=>world(n)]),
+  // Ramka World nie ma prawa do pełnego ekranu, więc jej własny przycisk by nie działał. Włącza go One, nad ramką.
+  // W niższym oknie tytuł trasy ma się zmieścić w menu bez przewijania w bok.
+  ['styl.css',()=>world('styl.css')+'\n#pelny{display:none}\n#menu{overflow-x:hidden}\n@media(max-height:760px){#menu h1{font-size:clamp(2rem,6vh,2.8rem)}}\n'],
   ['lokalne.mjs',()=>pobierz('one/czeslaw/lokalne.mjs')],
   ['start.mjs',()=>world('start.mjs').replace("  g.akcja('stop')",`
   if(g.s.m>=1)parent.postMessage({typ:'wynik',punkty:g.s.wynik,metry:Math.floor(g.s.m),

@@ -2,7 +2,7 @@
 
 Osobne wydanie na bazie SIGNATURE bb0d0302. W Centrum wybierz World 2.0, potem napęd Klawiatura i Start. Dane próbne. To gra, a wynik pozostaje w World.
 
-Trzymaj W, ↑ lub ekranowy Bieg. Zwolnienie hamuje do zera. Zmień cel suwakiem lub + i − co 0,5 km/h. Minimum 1 km/h. ← i → zmieniają tor, spacja to skok, ↓ przysiad, P pauza. Po pauzie naciśnij ponownie W. Przycisk pory dnia zmienia oświetlenie na trasie.
+Trzymaj W, ↑ lub ekranowy Bieg. Zwolnienie hamuje do zera. Krótkie dotknięcie Bieg albo klawisz B biegnie bez trzymania, drugie zatrzymuje. Zmień cel suwakiem lub + i − co 0,5 km/h. Minimum 1 km/h. ← i → zmieniają tor, spacja to skok, ↓ przysiad, P pauza. Po pauzie naciśnij ponownie W. Przycisk pory dnia zmienia oświetlenie na trasie.
 
 | Tryb | Start / limit km/h | Przyspieszenie / zwalnianie w km/h na sekundę |
 |---|---|---|

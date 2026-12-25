@@ -105,6 +105,7 @@ header{background:#0b0d11ed;border-bottom:1px solid #ffffff25}
 #regulator label{font-size:.84rem;text-align:center}
 #nastawa{display:block;width:136px;min-height:24px}
 #przyciski [data-akcja=bieg]{background:#ff803c;color:#180e08}
+#przyciski [data-akcja=bieg][aria-pressed=true]{background:#8cf0dc;color:#06201b}
 @media(max-width:850px){
  #regulator{top:162px;bottom:auto;padding:6px;gap:6px}
  #nastawa{width:110px}
