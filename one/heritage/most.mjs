@@ -4,7 +4,7 @@ import {mojWklad,tabeleAkcji} from './akcje.mjs'
 import {portOne} from '../port-heritage.mjs'
 import {kluczDaty} from '../../supabase/functions/_shared/reguly-treningow.mjs'
 import {polityka} from './polityka.mjs'
-import {skrot} from './strony.mjs'
+import {skrot,klasyfikacja} from './strony.mjs'
 import {centrum} from './starty.mjs'
 import {zatwierdzImport} from './przekazanie.mjs'
 import {paraWynikow} from './pojedynek.mjs'
@@ -116,6 +116,7 @@ export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
       sprawdz()
       if(q.typ==='starty')return centrum(k,dane)
       const wynik={...dziedzictwo(),...ulica(k,dane?.bezUlicy?null:dane)}
+      if(porty.organizator)wynik.ulice=porty.organizator.lista(k.org)
       if(dane?.historiaAkcji){
         wymagaj(k.org===dane.org&&k.konto===dane.konto)
         wynik.historiaAkcji=dane.historiaAkcji
@@ -142,6 +143,8 @@ export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
         return {cele:wlasciciel.zapisz(k,q,sprawdz)}
       }
       const stan=['stan','strona'].includes(q.typ)?grupa.czytaj(podmiot,q.typ==='strona'?q:null):grupa.zmien(podmiot,q)
+      if(q.typ==='strona'&&q.lista==='pojedynki'&&!q.po)
+        stan.ranking=klasyfikacja(grupa.czytaj(podmiot,'sport'))
       stan.cele=wlasciciel.cele(k)
       sprawdz()
       if(q.typ==='strona'&&q.lista==='osoby'){

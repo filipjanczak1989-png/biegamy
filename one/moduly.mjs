@@ -8,14 +8,16 @@ import {sprawny} from './skladniki.mjs'
 const NEXT={wlasciciel:'zespół Czesława',galaz:'codex/czeslaw-next-1.0',commit:'1b1c0a4079d4b92b1abc78d9d117b0dd17b3a47c'}
 // testy i proby: wyłącznie własne próby modułu. Gdy moduł jest niedopuszczony, nie zatrzymują odbioru całości (convergence/kandydat.mjs).
 export const MODULY=Object.freeze([
-  {id:'world',nazwa:'World',stan:'laboratorium',wlasciciel:'Astra Cloud',galaz:'codex/world-2',commit:'c00d8326e68544cc50f4811eabca2ad1615c21a9',
-    czyta:'nic',zapisuje:'wynik wirtualny na koncie zawodnika',polecenia:['wynikGry'],testy:['one/world/test.mjs'],proby:['--world'],
-    adresy:['index.html','start.mjs','gra.mjs','swiat.mjs','postac.mjs','portret.mjs','styl.css','three.module.js','three.core.js','logo.png'].map(n=>'/world/'+n)},
+  {id:'world',nazwa:'World',stan:'laboratorium',wlasciciel:'Astra Cloud',galaz:'codex/universe-handover',commit:'5bbeeeaacc1dcd4f0abb451bdc8f100c7d0975fc',
+    czyta:'opis dnia z planu, bez danych osoby',zapisuje:'wynik wirtualny na koncie zawodnika',polecenia:['wynikGry'],testy:['one/world/test.mjs'],proby:['--world'],
+    adresy:['index.html','start.mjs','gra.mjs','trasy.mjs','swiat.mjs','postac.mjs','portret.mjs','styl.css','three.module.js','three.core.js','logo.png'].map(n=>'/world/'+n)},
   {id:'czeslaw-next',nazwa:'Czesław Next',stan:'laboratorium',...NEXT,czyta:'nic',zapisuje:'nic',polecenia:[],testy:[],proby:[],adresy:['/next.html']},
   {id:'czeslaw-prowadzenie',nazwa:'Czesław prowadzi ćwiczenia',stan:'dopuszczony',...NEXT,czyta:'mobilność z planu i trening wizyty w studiu',zapisuje:'potwierdzone powtórzenia, przez zwykłe polecenia One',polecenia:[],testy:['one/next/test.mjs'],proby:[],
     adresy:['/prowadzenie.mjs','/podcast.html','/podcast.css','/gesty.css','/napis.js','/world/alive.js','/world/alive.css','/world/postac.css','/silnik/']},
   {id:'kalendarz',nazwa:'Kalendarz',stan:'dopuszczony',wlasciciel:'BiegaMy.run, przypięty plik',galaz:'main',commit:'08ee2340aea33b1aa0718655a1f67aa6466e0786',czyta:'plan tygodnia, który zawodnik ma już na ekranie',zapisuje:'nic',polecenia:[],testy:[],proby:[],
     adresy:['/tydzien.html','/tydzien.js','/tydzien.css']},
+  {id:'miasto-wydarzenia',nazwa:'Wydarzenia Miasta Dobra',stan:'niedopuszczony',wlasciciel:'Astra Cloud',galaz:'codex/universe-handover',commit:'5bbeeeaacc1dcd4f0abb451bdc8f100c7d0975fc',
+    powod:'Strony publiczne potrzebują listy uczestników i osobnej zgody na udział publiczny w Genesis. Kod jest w wydaniu, ale żaden serwer go nie uruchamia.'},
   {id:'czeslaw-live',nazwa:'Czesław Live',stan:'niedopuszczony',wlasciciel:'lokalna Astra',galaz:'codex/czeslaw-live-pwa',commit:'d78f4178d732227b47811c3ae7dbb4450b1a1505',
     powod:'Osobny pokaz bez kont. Bieg z GPS zostaje w przeglądarce, nie trafia do dziennika One i nie był sprawdzony w terenie.'},
   {id:'android',nazwa:'Aplikacja na Androida (APK)',stan:'niedopuszczony',wlasciciel:'lokalna Astra',galaz:'codex/biegamy-one-integration',commit:'7c11b52e',

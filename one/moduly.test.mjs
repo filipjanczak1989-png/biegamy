@@ -25,17 +25,17 @@ test('każdy adres modułu ma jednego właściciela, a każdy moduł przypięte 
   for(const id of ['czeslaw-next','czeslaw-prowadzenie','kalendarz'])assert.ok(kod('instaluj.mjs').includes(MODULY.find(m=>m.id===id).commit),id)
 })
 
-test('w tym wydaniu wszystkie moduły z ekranami są sprawne, a dwa pozostają obok z podanym powodem',()=>{
+test('w tym wydaniu wszystkie moduły z ekranami są sprawne, a pozostałe są obok z podanym powodem',()=>{
   const d=dopuszczenia(),l=d.lista()
   assert.deepEqual(d.zamkniete,[])
-  assert.deepEqual(l.filter(m=>m.stan==='niedopuszczony').map(m=>m.id),['czeslaw-live','android'])
+  assert.deepEqual(l.filter(m=>m.stan==='niedopuszczony').map(m=>m.id),['miasto-wydarzenia','czeslaw-live','android'])
   assert.ok(l.filter(m=>m.stan==='niedopuszczony').every(m=>m.powod.length>20))
 })
 
 test('serwer może moduł wyłączyć, ale nie włączy niedopuszczonego ani nie przemilczy literówki',()=>{
-  for(const zly of ['czeslaw-live','android','wrold','World','constructor'])assert.throws(()=>dopuszczenia([zly]),{kod:503},zly)
+  for(const zly of ['miasto-wydarzenia','czeslaw-live','android','wrold','World','constructor'])assert.throws(()=>dopuszczenia([zly]),{kod:503},zly)
   assert.deepEqual(dopuszczenia(['world']).zamkniete,['World'])
-  assert.deepEqual(dopuszczenia(['world','czeslaw-prowadzenie']).lista().filter(m=>m.stan==='niedopuszczony').map(m=>m.id),['world','czeslaw-prowadzenie','czeslaw-live','android'])
+  assert.deepEqual(dopuszczenia(['world','czeslaw-prowadzenie']).lista().filter(m=>m.stan==='niedopuszczony').map(m=>m.id),['world','czeslaw-prowadzenie','miasto-wydarzenia','czeslaw-live','android'])
 })
 
 test('moduł z plikami spoza przypiętego wydania sam wypada, a sąsiad z tego samego źródła zostaje',()=>{

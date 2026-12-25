@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pl">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>BiegaMy World • Jezioro Świetlik</title>
+<title>BiegaMy World • Universe</title>
 <link rel="stylesheet" href="/postac.css"><link rel="stylesheet" href="/alive.css"><link rel="stylesheet" href="/styl.css">
 <body>
 <canvas aria-label="Trasa wokół jeziora"></canvas>
@@ -12,10 +12,12 @@
 <div><button id="pauza" hidden>Pauza</button> <button id="stop" hidden>■ Stop</button></div></header>
 <progress max="800" value="0" aria-label="Trasa 800 m"></progress>
 <div id="menu">
-<small>01 &nbsp; / &nbsp; Pętla leśna &nbsp; • &nbsp; 800 m</small>
+<small>WORLD / 800 m · Tylko wirtualne</small>
 <h1>Jezioro<br><span>Świetlik</span></h1>
 <p id="info">Przygotowuję trasę…</p>
 <fieldset>
+<label>Środowisko<select id="szlak"></select></label>
+<label>Cel sesji<select id="format"><option value="trening">Trening</option><option value="zawody">Zawody na czas</option><option value="wyzwanie">Wyzwanie · 12 obręczy</option></select></label>
 <label>Tryb<select id="tryb"><option value="przygoda">Przygoda</option><option value="trening">Swobodny bieg</option><option value="dzieci">Spokojna gra</option><option value="rower">Rower</option></select></label>
 <label>Napęd<select id="naped"><option value="klawisze">Klawiatura</option><option value="symulator">Bieżnia • symulator</option><option value="ruch">Ruch • symulator</option></select></label>
 <label>Grafika<select id="grafika"><option>Low</option><option selected>Medium</option><option>High</option><option>Ultra</option></select></label>
@@ -23,10 +25,11 @@
 </fieldset>
 <div class="opcje"><label><input id="lekt" type="checkbox" disabled> Głos Czesława</label>
 <label id="skoki"><input type="checkbox" id="bez"> Bez podskoków</label></div><small id="stanGlosu">Napisy · sprawdzam głos lokalny</small>
+<p id="wczoraj"></p>
 <button id="start" disabled>Rozpocznij &nbsp; →</button>
 </div>
 <div id="hud" hidden>
-<div id="zegar"><b id="kmh">0,0</b> km/h<div id="liczby"></div></div>
+<div id="zegar"><b id="kmh">0,0</b> km/h<div id="liczby"></div><div id="roznica"></div></div>
 <div id="regulator">
 <button id="minus" aria-label="Zmniejsz prędkość docelową">−</button>
 <label>Cel <output id="cel" for="nastawa"></output><input id="nastawa" aria-label="Cel w kilometrach na godzinę" type="range" min="1" step="0.5"></label>

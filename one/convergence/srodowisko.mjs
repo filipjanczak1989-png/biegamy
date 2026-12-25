@@ -53,7 +53,7 @@ export function srodowisko(t,{beta=null,tryby,docelowy=false,kody=false,moderuje
       osobowe:daneOsobowe(g,{pliki,zglos:x=>zgloszenia.push(x),przedUsunieciem:k=>{przedUsunieciem?.(k,{pliki:{genesis:join(dir,'genesis.sqlite'),...pliki}});return zegarek&&odlozOdwolanie(pliki.klub,zegarek.ustawienia.klucz,k,zegarek.zegar?.())}}),pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{dostawcy:kody?[dostawca,dostawcaOperatora(bramka)]:[dostawca],laboratorium:!docelowy,numer:()=>numery.shift()??nowyNumer()})})
     const zamknij=()=>{heritage.close();serie.zamknij();zapis.zamknij();g.zamknij()}
     try{
-      http=serwer(zapis,serie,undefined,bramka,uslugi,null,heritage,moderujeFoto?nadzor(g,wspolna,moderujeFoto,true):wspolna,{wylaczone:typeof wylaczone==='function'?wylaczone():wylaczone})
+      http=serwer(zapis,serie,undefined,bramka,uslugi,null,heritage,moderujeFoto?nadzor(g,wspolna,moderujeFoto,true):wspolna,null,{wylaczone:typeof wylaczone==='function'?wylaczone():wylaczone})
     }catch(e){
       uslugi.zamknij()
       zamknij()

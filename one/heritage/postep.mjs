@@ -52,13 +52,14 @@ export function zwyciezca(typ,a,b){
 }
 
 // Wyłącznie obliczenia kontrolne. Nigdy nie wystawiamy wpłat ani nie zmieniamy stanu wydarzenia.
-export function licznik(okno,uczestnicy,teraz,historia=[]){
+export function licznik(okno,uczestnicy,teraz,historia=[],podzial=null){
   wymagaj(uczestnicy instanceof Map&&typeof okno.zamknieta==='boolean')
   const stan=rozlicz(okno,[],teraz).stan
   if(stan!=='otwarte')return {stan,metry:null,progi:historia}
   let metry=0
-  for(const zmiany of uczestnicy.values()){
+  for(const [konto,zmiany] of uczestnicy){
     const wynik=rozlicz(okno,zmiany,teraz)
+    podzial?.set(konto,wynik.metry)
     metry+=wynik.metry
     wymagaj(Number.isSafeInteger(metry))
   }

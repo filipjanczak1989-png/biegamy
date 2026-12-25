@@ -12,6 +12,18 @@ World, Czesław Next i inne moduły powstają obok One, mają własnych właści
 | laboratorium | działa jako pokaz, z wyraźnym napisem na ekranie (`one/laboratorium.mjs`) |
 | niedopuszczony | nie wychodzi z serwera, a ekran mówi, że jest wyłączony. Powód jest w spisie |
 
+## Co dziś czeka i na co
+
+| Moduł | Stan | Co musi się stać |
+|---|---|---|
+| World 2.0, wydanie Universe (sześć tras, duch, próby) | laboratorium | odbiór na prawdziwej karcie graficznej i telefonie |
+| Czesław Next | laboratorium | zostaje pokazem na przykładowych danych |
+| Czesław, prowadzenie ćwiczeń | dopuszczony | nic. Prowadzi mobilność z planu i trening wizyty w studiu |
+| Kalendarz | dopuszczony | nic |
+| Wydarzenia Miasta Dobra | niedopuszczony | zgoda na udział publiczny (tekst u prawnika), lista uczestników z Genesis, tabele `heritage_ulice_publiczne` i `historia_ulic` w mapie danych, strona w polityce prywatności, odbiór |
+| Czesław Live (bieg z GPS) | niedopuszczony | zapis do dziennika One zamiast własnej pamięci przeglądarki, zgoda na położenie, odbiór w terenie |
+| Aplikacja na Androida | niedopuszczony | ustalenie, dlaczego Samsung odrzuca instalację |
+
 ## Umowa każdego modułu
 
 1. **Jedno konto i jedne uprawnienia.** Moduł nie zna konta, sesji ani innych osób. Otwiera go zalogowana osoba w One, a One przekazuje mu tylko to, co wymienia kolumna „czyta”.

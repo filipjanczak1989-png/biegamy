@@ -5,24 +5,34 @@ import {zawodnik} from './postac.mjs'
 const pi=Math.PI
 const R=petla/(2*pi)
 const {cos,sin}=Math
+import {szlaki} from './trasy.mjs'
+export function krajobraz(canvas){
+  const procesor=rysujeProcesor(()=>document.createElement('canvas').getContext('webgl2',{failIfMajorPerformanceCaveat:true}))
+  canvas.dataset.obraz=procesor?'procesor':'karta'
+  const r=new T.WebGLRenderer({canvas,antialias:!procesor,powerPreference:'low-power'})
+  const kolejka=kolejkaObrazu(r.getContext())
+  canvas.addEventListener('webglcontextlost',kolejka.zwolnij)
+  let widok
+  function wybierz(id){
+    const trasa=szlaki.find(x=>x.id===id)
+    if(!trasa)throw RangeError()
+    widok?.zwolnij()
+    widok=zbuduj(trasa,r,canvas,kolejka,procesor)
+    canvas.dataset.trasa=id
+    return widok
+  }
+  return wybierz('polska')
+  function zbuduj(trasa,r,canvas,kolejka,procesor){
 function szlak(m,x=0){
   const a=m/R
-  const promien=R+x+3.1*sin(6*a)+2*cos(4*a)
-  const h=1.84-1.17*sin(3*a)-.39*sin(8*a)
+  const promien=R+x+trasa.zakret*(3.1*sin(6*a)+2*cos(4*a))
+  const h=1.84+trasa.wysokosc*(1.56-1.17*sin(3*a)-.39*sin(8*a))
   return new T.Vector3(promien*cos(a),h,-promien*sin(a))
 }
 function azymut(m){
   const v=szlak(m+1).sub(szlak(m-1))
   return Math.atan2(-v.x,-v.z)
 }
-export function krajobraz(canvas){
-  // Bez karty graficznej każda jakość rysuje się jak Low i bez wygładzania krawędzi.
-  // Klatka liczona procesorem trwała 250-780 ms i gra stawała na limicie 500 ms. Sam limit się nie zmienia.
-  const procesor=rysujeProcesor(()=>document.createElement('canvas').getContext('webgl2',{failIfMajorPerformanceCaveat:true}))
-  canvas.dataset.obraz=procesor?'procesor':'karta'
-  const r=new T.WebGLRenderer({canvas,antialias:!procesor,powerPreference:'high-performance'})
-  const kolejka=kolejkaObrazu(r.getContext())
-  canvas.addEventListener('webglcontextlost',kolejka.zwolnij)
   const scena=new T.Scene()
   const oko=new T.PerspectiveCamera(54,1,.08,590)
   const slonce=new T.DirectionalLight(0xffe6be,2.4)
@@ -109,6 +119,7 @@ export function krajobraz(canvas){
   }
   function grunt(m,x){
     const v=szlak(m,x)
+    if(trasa.id==='stadion')return v
     if(x<-2.9) v.y-=(Math.abs(x)-2.9)*(.42+.15*cos(m/R*5))
     if(x>2.9) v.y+=(x-2.9)*(.32+.18*sin(m/R*7)+.09*cos(m/R*15))
     return v
@@ -118,11 +129,11 @@ export function krajobraz(canvas){
   for(let m=0;m<petla;m+=2){
     for(let i=1;i<pasy.length;i++){
       const a=pasy[i-1],b=pasy[i]
-      pas(grunt(m,a),grunt(m,b),grunt(m+2,a),grunt(m+2,b),kolory[i-1],a>3?.3:.03)
+      pas(grunt(m,a),grunt(m,b),grunt(m+2,a),grunt(m+2,b),(i>=6&&i<=8?trasa.kolor:kolory[i-1]),a>3?.3:.03)
     }
   }
   // Korona gór z dwoma grzbietami i plamami śniegu.
-  for(let j=0;j<2;j++){
+  for(let j=0;j<(trasa.id==='morze'||trasa.id==='stadion'?0:2);j++){
     const grzbiet=[]
     for(let i=0;i<160;i++){
       const a=2*pi*i/160
@@ -196,7 +207,7 @@ export function krajobraz(canvas){
   const igly=partia(korona,3900,true)
 
   const liscie=partia(new T.DodecahedronGeometry(1),1300,true)
-  for(let i=0;i<1300;i++){
+  for(let i=0;i<trasa.las;i++){
     const m=los()*petla
     const x=los()<.14&&m>40&&m<760?-3.8-los()*3:(m<46||m>760?10:5)+los()**2*55
     const v=grunt(m,x)
@@ -204,7 +215,10 @@ export function krajobraz(canvas){
     const y=v.y
     v.y=y+h*.24
     inst(pnie,v,h*.023,h*.55,h*.023,0x634335)
-    if(los()<.77){
+    if(trasa.id==='iten'){
+      v.y=y+h*.6
+      inst(liscie,v,h*.48,h*.14,h*.43,0x81973a)
+    }else if(los()<.77){
       const odcien=los()<.5?[0x124b45,0x1d6650,0x2d7957]:[0x1d5146,0x377857,0x5a9355]
       for(let j=0;j<3;j++){
         const w=h*(.24-.047*j)
@@ -329,6 +343,52 @@ export function krajobraz(canvas){
     v.y+=.018
     inst(droga,v,.064,.012,1.8,0xf5ddb7,azymut(i*10+4))
   }
+  const budynki=partia(new T.BoxGeometry(),1200,true)
+  const wieze=partia(new T.CylinderGeometry(.8,1,1,10),160,true)
+  function bryla(m,x,y,w,h,d,c,mesh=budynki){
+    const v=szlak(m,x)
+    v.y+=y
+    inst(mesh,v,w,h,d,c,azymut(m))
+  }
+  for(let m=0;m<800;m+=10){
+    if(trasa.id==='miasto'){
+      const h=7+los()*27
+      bryla(m,12,h/2,9,h,9,m%30?0x40516a:0xc88161)
+      for(let j=4;j<h;j+=3)bryla(m,7.44,j,.14,1.1,7,0xadcde1)
+      bryla(m,-4,2,.12,5,.12,0x283849)
+      bryla(m,-4,4.5,.55,.3,.55,0xffdb7a)
+    }else if(trasa.id==='stadion'){
+      for(let j=0;j<6;j++)bryla(m,5+j,1+j*.68,1.2,1.8,11,j%2?0x213447:0xff7c35)
+      for(const x of [-1,1])bryla(m,x,.014,.07,.02,10.05,0xffffff)
+      if(m%100===0){
+        bryla(m,12,8,.35,18,.35,0x263244)
+        bryla(m,12,17,1,2,6,0xfff9d1)
+      }
+    }else if(trasa.id==='morze'&&m%200===30){
+      for(let i=0;i<5;i++)bryla(m,10,i*3,2.6-i*.2,3,2.6-i*.2,i%2?0xd33c22:0xfdf6dc,wieze)
+      bryla(m,10,14,2,1,2,0xffdb50,wieze)
+    }else if(trasa.id==='gory'){
+      bryla(m,-3.3,.32,.3,.95,.3,0xebd2a7)
+      bryla(m,-3.3,.8,.31,.23,.31,0xc82c31)
+    }else if(trasa.id==='iten'&&m%40===0){
+      bryla(m,7,1,4,3.8,5,0xc59263)
+      bryla(m,7,3,5,.26,6,0x5e4439)
+    }
+  }
+  if(['stadion','iten'].includes(trasa.id)){
+    jezioro.material=new T.MeshLambertMaterial({color:trasa.id==='stadion'?0x429653:0xcaa451})
+    jezioro.position.y=trasa.id==='stadion'?1.83:0
+    for(const lodz of lodzie)lodz.visible=false
+    pomost.visible=fale.visible=false
+  }
+  const duch=new T.Group()
+  const blask=new T.MeshBasicMaterial({color:0x67fff1,transparent:true,opacity:.6,depthWrite:false})
+  for(const [g,y] of [[new T.CapsuleGeometry(.22,.62,4,8),1.04],[new T.SphereGeometry(.18,10,8),1.76]]){
+    const czesc=new T.Mesh(g,blask)
+    czesc.position.y=y
+    duch.add(czesc)
+  }
+  scena.add(duch)
   const biegacz=zawodnik()
   scena.add(biegacz.baza)
   const cien=dodaj(new T.CircleGeometry(1,24),new T.MeshBasicMaterial({color:0x321f26,transparent:true,opacity:.32}))
@@ -398,12 +458,12 @@ export function krajobraz(canvas){
     })
     mesh.dispose()
   }
-  let sektor=-1,aktywna,profil,skalaDynamiczna=1,wolne=0
+  let sektor=-1,aktywna,skalaDynamiczna=1,wolne=0
   function widocznosc(m){
     const nr=Math.floor(m/5)
     if(sektor===nr)return
     sektor=nr
-    const zasieg=odleglosci[profil]
+    const zasieg=odleglosci[aktywna]
     for(const grupa of paczki){
       const d=(grupa.m-m+petla+40)%petla-40
       const limit=zasieg[grupa.poziom]
@@ -414,25 +474,25 @@ export function krajobraz(canvas){
   const iglaste=paczki.filter(({p})=>p.geometry===korona)
   const ileFal=fale.count
   function jakosc(nazwa,odtworz=false){
+    if(procesor)nazwa='Low'
     if(aktywna===nazwa&&!odtworz)return false
     aktywna=nazwa
-    profil=procesor?'Low':nazwa
-    skalaDynamiczna=1
+    skalaDynamiczna=procesor?.64:1
     wolne=0
-    const [,mapa,ile]=profile[profil]
+    const [,mapa,ile]=profile[nazwa]
     r.shadowMap.enabled=mapa>0
     slonce.shadow.map?.dispose()
     slonce.shadow.map=null
     slonce.shadow.mapSize.set(mapa||256,mapa||256)
     sektor=-1
-    for(const {p} of iglaste)p.geometry=profil==='Low'||profil==='Medium'?uproszczona:korona
+    for(const {p} of iglaste)p.geometry=nazwa==='Low'||nazwa==='Medium'?uproszczona:korona
     fale.count=Math.round(ileFal*ile/2600)
-    obloki.visible=profil!=='Low'
-    ptaki.visible=profil==='High'||profil==='Ultra'
-    droga.visible=profil!=='Low'
+    obloki.visible=nazwa!=='Low'
+    ptaki.visible=nazwa==='High'||nazwa==='Ultra'
+    droga.visible=nazwa!=='Low'
     woda.uniforms.detal.value=ptaki.visible?1:0
-    slonce.shadow.radius=profil==='Ultra'?2.4:1.2
-    r.shadowMap.type=profil==='Medium'?T.BasicShadowMap:T.PCFShadowMap
+    slonce.shadow.radius=nazwa==='Ultra'?2.4:1.2
+    r.shadowMap.type=nazwa==='Medium'?T.BasicShadowMap:T.PCFShadowMap
     canvas.dataset.profil=nazwa
     if(odtworz)scena.traverse(m=>{if(m.material)m.material.needsUpdate=true})
     rozmiar()
@@ -440,8 +500,8 @@ export function krajobraz(canvas){
   }
   function rozmiar(){
     const w=canvas.clientWidth||1,h=canvas.clientHeight||1
-    const limit={Low:420000,Medium:920000,High:1600000,Ultra:2550000}[profil]
-    const skala=Math.min(profile[profil][0],devicePixelRatio,Math.sqrt(limit/(w*h)))
+    const limit={Low:420000,Medium:920000,High:1600000,Ultra:2550000}[aktywna]
+    const skala=Math.min(profile[aktywna][0],devicePixelRatio,Math.sqrt(limit/(w*h)))
     r.setPixelRatio(skala*skalaDynamiczna)
     canvas.dataset.skala=String(Math.round(skalaDynamiczna*100))
 
@@ -475,6 +535,8 @@ export function krajobraz(canvas){
     }
     const x=s.x*1.63
     const v=szlak(s.m,x)
+    duch.visible=Number.isFinite(g.duch)&&g.duch>s.m+.5&&g.duch<s.m+65
+    if(duch.visible)duch.position.copy(szlak(g.duch,-1.62))
     biegacz.baza.position.copy(v)
     biegacz.baza.rotation.y=azymut(s.m)
     biegacz.poza(s)
@@ -513,5 +575,16 @@ export function krajobraz(canvas){
     if(s.stan==='gra')kolejka.wyslano()
     else kolejka.zwolnij()
   }
-  return {gotowa:kolejka.gotowa,jakosc,pora,rysuj,rozmiar,info:()=>({...r.info.memory,wywolania:r.info.render.calls,trojkaty:r.info.render.triangles,programy:r.info.programs.length,profil:aktywna,skala:skalaDynamiczna,szerokosc:canvas.width,wysokosc:canvas.height})}
+  function zwolnij(){
+    const zasoby=new Set([uproszczona,korona,woda,slonce.shadow.map])
+    scena.traverse(o=>{
+      zasoby.add(o.geometry)
+      for(const mat of [o.material].flat())zasoby.add(mat)
+      if(o.isInstancedMesh)zasoby.add(o)
+    })
+    for(const z of zasoby)z?.dispose()
+    r.renderLists.dispose()
+  }
+  return {wybierz,zwolnij,gotowa:kolejka.gotowa,jakosc,pora,rysuj,rozmiar,info:()=>({...r.info.memory,wywolania:r.info.render.calls,trojkaty:r.info.render.triangles,programy:r.info.programs.length,profil:aktywna,skala:skalaDynamiczna,szerokosc:canvas.width,wysokosc:canvas.height})}
+}
 }

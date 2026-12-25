@@ -26,7 +26,8 @@ for(const f of ['swiat-miasto','swiat-kosmos','swiat-dinozaury','swiat-pilka','s
 }
 // Wyłącznie lokalny wybór fikcyjnych kont. Proces nie ma połączenia z Supabase.
 // Convergence: opcjonalna wspólna tożsamość. Bez niej serwer działa jak dotąd na danych demonstracyjnych.
-export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kalendarz=null,bazaHeritage=null,tozsamosc=null,{wylaczone=[]}={}){
+export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kalendarz=null,bazaHeritage=null,tozsamosc=null,organizator=null,{wylaczone=[]}={}){
+  // organizator: strony wydarzeń Miasta Dobra (heritage/organizator.mjs). Dziś żaden gospodarz go nie podaje, powód jest w moduly.mjs.
   // Moduły niezależne: co z nich wychodzi z tego serwera, a co jest niedopuszczone (moduly.mjs).
   const moduly=dopuszczenia(wylaczone)
   const surowa=platforma(tozsamosc?tozsamosc.dane(bazaSerii?.migawka?.wizyty):dane,Date.now,archiwum,bazaSerii,uslugi.korekty,uslugi.wyniki,uslugi.importy?.odczyt,tozsamosc?.zakresyTrenera,uslugi.terminy?.siatka)
@@ -35,6 +36,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
   const pliki=new Map(podstawowe)
   if(bazaHeritage)dodajHeritage(pliki)
   if(uslugi.telefon)pliki.set('/powiadomienia-sw.js','powiadomienia-sw.js')
+  if(organizator&&!bazaHeritage)throw Error('Wymagany moduł Heritage')
   const {dziennikOne}=bazaHeritage?wymagany('./heritage/one.mjs'):{}
   const {punkty}=bazaHeritage?wymagany('./heritage/pojedynek.mjs'):{}
   const {most}=bazaHeritage?wymagany('./heritage/most.mjs'):{}
@@ -51,7 +53,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
     const s=p.otworz(k.konto,k.org,'zawodnik')
     try{await wyciszSkrzynke(heritage,{id:s,rewizja:p.kontekst(s).rewizja},{tylko:SPORTOWE})}finally{p.zamknij(s)}
   }})??null:null
-  const heritage=bazaHeritage&&most(bazaHeritage,p,Date.now,async s=>(await uslugi.medale(p,s,{})).zmiany,{...(portFit?{import:portFit}:{}),...(historia?{starty:historia.starty,akcje:historia.akcje}:{}),...(rodzaje?{rodzaje}:{}),pojedynek:(s,d,t)=>p.wynikiPojedynku(s,d,t,punkty,kontrola.sprawdzWynik),...(portSkrzynki?{one:portSkrzynki}:{})})
+  const heritage=bazaHeritage&&most(bazaHeritage,p,Date.now,async s=>(await uslugi.medale(p,s,{})).zmiany,{organizator,...(portFit?{import:portFit}:{}),...(historia?{starty:historia.starty,akcje:historia.akcje}:{}),...(rodzaje?{rodzaje}:{}),pojedynek:(s,d,t)=>p.wynikiPojedynku(s,d,t,punkty,kontrola.sprawdzWynik),...(portSkrzynki?{one:portSkrzynki}:{})})
   if(bazaHeritage&&tozsamosc)uslugi.rozmowyOsob.polacz(wymagany('./heritage/znajomi.mjs').znajomi(bazaHeritage))
   // Próba kontraktu w Convergence, do przyjęcia przez właściciela One. Adapter zegarka działa za tą samą osłoną co reszta.
   const zegarek=tozsamosc?uslugi.zegarek?.({p,poZapisie:k=>heritage?.uniewaznij(k)})??null:null
@@ -111,6 +113,13 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
     res.setHeader('Content-Security-Policy',heritage?"default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'":"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
     const host='127.0.0.1:'+req.socket.localPort
     if(req.headers.host!==host) return res.writeHead(403).end()
+    if(organizator&&req.method==='GET'&&/^\/wydarzenia\/[a-z0-9_-]{1,48}$/.test(req.url)){
+      try{
+        const html=organizator.strona(req.url.split('/')[2])
+        if(html)return res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Referrer-Policy':'no-referrer'}).end(html)
+      }catch{}
+      return res.writeHead(404).end()
+    }
     if(req.method==='GET'&&req.url==='/katalog.js'){
       res.setHeader('Content-Type','text/javascript;charset=utf-8')
       try{

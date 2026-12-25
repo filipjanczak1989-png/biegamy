@@ -56,7 +56,8 @@ export function odczytAkcji(db,{wydarzenie,odczyt,odczytOdchodzacego=odczyt,zega
   }
   raport.zachowaj=zachowaj
   return raport
-  function raport(upowaznienie){
+  // grupy: metry każdej obecnej osoby, wyłącznie dla spisu drużyn (organizator.mjs). Wkładu osób, które odeszły, nie da się do nikogo przypisać.
+  function raport(upowaznienie,grupy=null){
     const e=wydarzenie(upowaznienie)
     wymagaj(e?.zatwierdzone===true&&[e.org,e.id].every(x=>typeof x==='string'&&x.trim()))
     const klucz=[e.org,e.id]
@@ -94,7 +95,8 @@ export function odczytAkcji(db,{wydarzenie,odczyt,odczytOdchodzacego=odczyt,zega
         wymagaj(Number.isSafeInteger(brutto[zrodlo]))
       }
     }
-    const zywi=licznik(o,osoby,teraz,progi),poOdejsciu=zachowane(klucz),razem=zywi.metry+poOdejsciu
+    const podzial=grupy?new Map():null
+    const zywi=licznik(o,osoby,teraz,progi,podzial),poOdejsciu=zachowane(klucz),razem=zywi.metry+poOdejsciu
     wymagaj(Number.isSafeInteger(razem))
     // Kamienie liczą się od pełnej sumy, razem z wkładem osób, których już nie ma.
     const wynik={...zywi,metry:razem,progi:kamienie(o.celM,razem,progi)}
@@ -102,6 +104,7 @@ export function odczytAkcji(db,{wydarzenie,odczyt,odczytOdchodzacego=odczyt,zega
     const po=wydarzenie(upowaznienie)
     wymagaj(po?.zatwierdzone===true&&po.org===e.org&&po.id===e.id&&
       Number.isSafeInteger(e.wersja)&&po.wersja===e.wersja&&rozlicz(po.okno,[],zegar()).stan==='otwarte')
+    if(grupy)grupy([...podzial.values()])
     return {...wynik,brutto,...(poOdejsciu?{odeszli:poOdejsciu}:{})}
   }
 }

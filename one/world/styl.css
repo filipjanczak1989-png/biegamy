@@ -157,3 +157,7 @@ header{background:#0b0d11ed;border-bottom:1px solid #ffffff25}
  #menu label{font-size:.8rem}
  #start{min-height:44px}
 }
+#menu{overflow:auto;max-height:calc(100dvh - 110px)}
+#menu #wczoraj,#roznica{font-size:.82rem;color:#91ede0;line-height:1.35}
+#menu select{width:100%;max-width:100%}
+#menu label{min-width:0}

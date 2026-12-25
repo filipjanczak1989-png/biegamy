@@ -250,7 +250,7 @@ Kolumna „Blokuje”: **Beta**, **Migracja**, **—** (nie blokuje), **Decyzja*
 |---|---|---|---|---|
 | Rozmowa z Czesławem o własnych treningach | BRAK | `js/okienko.js:427`, `okienko-v2` | [K] nie znalazłem w One żadnego wywołania modelu | Migracja, Decyzja |
 | Analizy i głos | BRAK | `czeslaw-analiza`, `czeslaw-glos` | [K] | Decyzja |
-| „Czesław Next” i „World” w menu Bety | CZĘŚCIOWO | demo na osobnej stronie `czeslaw-demo.html` | [P] pokaz w sekcji Laboratorium, na przykładowych danych, bez integracji z treningami | Decyzja |
+| „Czesław Next” i „World” w menu Bety | CZĘŚCIOWO | demo na osobnej stronie `czeslaw-demo.html` | [P] pokaz w sekcji Laboratorium. World 2.0 ma sześć tras i zna tylko opis planu na dziś, wyniki są wirtualne i leżą na koncie osoby. Czesław Next działa na przykładowych danych. Stan modułów: `convergence/MODULY.md` | Decyzja |
 | Ręczne prowadzenie mobilności i zajęć | DZIAŁA | nie porównywałem | [P] | — |
 
 **Nowe w One względem starej aplikacji:** studio (zajęcia, rezerwacje, karnety, stanowiska), wiele organizacji z rolami, moderacja z odwołaniami, historia wersji planu.

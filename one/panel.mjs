@@ -21,7 +21,7 @@ function zamknijModul(){
   otwarty=null
   root.classList.remove('modul')
 }
-async function pokazModul(nazwa,a,postep,dzien){
+async function pokazModul(nazwa,a,postep,dzien,datowane){
   zamknijModul()
   const sterowanie=new AbortController()
   otwarty=sterowanie
@@ -49,7 +49,7 @@ async function pokazModul(nazwa,a,postep,dzien){
   }
   if(LABORATORIUM?.[nazwa]){
     const o=el(root,'section','','uwaga')
-    el(o,'b','Laboratorium · dane przykładowe')
+    el(o,'b','Laboratorium · '+(nazwa==='World'?'gra':'dane przykładowe'))
     el(o,'p',LABORATORIUM[nazwa])
   }
   const gra=nazwa==='World'
@@ -83,6 +83,10 @@ async function pokazModul(nazwa,a,postep,dzien){
   window.addEventListener('message',async e=>{
     if(e.source!==okno.contentWindow||e.origin!=='null'||sygnal.aborted||sesja!==aktualna)return
     const w=e.data
+    if(gra&&w?.typ==='gotowyWorld'){
+      const dzis=datowane?.[postep.dzien]?.map(w=>w.typ+(w.minuty?' '+w.minuty+' min':w.metry?' '+w.metry+' m':'')).join(' + ')||a.plan[postep.dzien]
+      if(typeof dzis==='string'&&dzis)okno.contentWindow.postMessage({typ:'planWorld',plan:'Dziś w planie: '+dzis+'. Symulacja nie zamyka treningu.'},'*')
+    }
     if(tydzien&&w?.typ==='gotowy'){
       okno.contentWindow.postMessage({typ:'plan',plan:a.plan,tydzien:postep.tydzien,serie:postep.serie,biegi},'*')
     }
@@ -213,7 +217,7 @@ async function sciezki(a,datowane){
     for(const b of menu.children)znak(b)
     grupujMenu(menu)
   }
-  if(!lokalny)(await import('./laboratorium.mjs')).laboratorium(root,{el,przycisk},['Czesław Next','World'],t=>pokazModul(t,a,stan))
+  if(!lokalny)(await import('./laboratorium.mjs')).laboratorium(root,{el,przycisk},['Czesław Next','World'],t=>pokazModul(t,a,stan,undefined,datowane))
   if(lokalny){
     el(root,'p','Potwierdzenia zostają na tym urządzeniu. Zmiana tygodnia rozpoczyna nową serię.','sub')
     return

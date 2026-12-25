@@ -1,3 +1,4 @@
+import {szlaki,proba,komunikat as ocena} from './trasy.mjs'
 import {portret} from './portret.mjs'
 import {regulator,gra,naped,ruch,petlaKlatek,sladKlatek,czasKlatki} from './gra.mjs'
 const $=id=>document.getElementById(id)
@@ -6,6 +7,19 @@ let swiat,g=gra(),biegnie=false,ostatni=0,klatki=0,od=0
 let komunikat='',gest='',waznyDo=0,ostatniaProba=0
 let brakObrazu=false
 const adapter=ruch()
+const wyniki=new Map()
+let przebieg,poprzedni,klucz,plan=''
+const wariant=()=>['szlak','tryb','naped'].map(id=>$(id).value).join('/')+'/'+$('bez').checked
+function celSesji(){
+  const czas=wyniki.get(wariant())?.[160]
+  napis('wczoraj',(czas?'Duch poprzedniej pętli · '+czas.toFixed(2)+' s':'Duch pojawi się po ukończeniu pętli w tej sesji.')+(plan?' · '+plan:''))
+}
+window.addEventListener('message',e=>{
+  if(parent===window||e.source!==parent||e.origin!==location.origin||e.data?.typ!=='planWorld')return
+  plan=String(e.data.plan).slice(0,100)
+  celSesji()
+})
+if(parent!==window)parent.postMessage({typ:'gotowyWorld'},location.origin)
 let sterownik=regulator('przygoda')
 const trzymane=new Set()
 function nastaw(v){
@@ -105,6 +119,7 @@ function mow(t,stan='skupienie'){
   if(!document.hidden)powiedz(t)
 }
 function ustaw(){
+  celSesji()
   const rower=$('tryb').value==='rower'
   const sym=$('naped').options[1]
   sym.textContent=rower?'Trenażer • sym.':'Bieżnia • sym.'
@@ -140,6 +155,10 @@ function wyswietl(){
   if(postep.value!==metry)postep.value=metry
 }
 function start(){
+  klucz=wariant()
+  poprzedni=wyniki.get(klucz)
+  przebieg=proba(poprzedni)
+  napis('roznica','')
   g=gra($('tryb').value,$('bez').checked)
   g.akcja('start')
   resetPomiaru()
@@ -163,7 +182,7 @@ function start(){
   przycisk('bieg').textContent=jazda?'Pedałuj':'Bieg'
   $('regulator').hidden=przycisk('bieg').hidden
   $('suwak').hidden=!przycisk('bieg').hidden
-  mow('Najpierw spokojnie. Zbieraj obręcze i mijaj bramki.','witaj')
+  mow($('format').value==='wyzwanie'?'Zbierz dwanaście obręczy i dotrzyj do mety.':$('format').value==='zawody'?'Zaczynamy próbę na czas. Pilnuj własnego rytmu.':plan||'Najpierw spokojnie. Zbieraj obręcze i mijaj bramki.','witaj')
   $('start').blur()
   napis('liczby',$('naped').value==='klawisze'?'Gra · klawiatura':'Symulacja')
   petla.start()
@@ -185,6 +204,10 @@ function koniec(){
   $('menu').scrollTop=0
   $('fps').textContent=''
   $('info').textContent='Twój wynik w grze · '+$('metry').textContent+' · '+$('czas').textContent+' · '+g.s.wynik+' pkt · obręcze '+g.s.monety+' · bramki '+g.s.bramy
+  $('info').textContent+=' · '+ocena($('format').value,g.s,poprzedni)
+  const zapis=przebieg.meta()
+  if(zapis)wyniki.set(klucz,zapis)
+  celSesji()
   $('start').textContent='Zagraj ponownie'
   mow(g.s.m>=800?'Cała pętla za nami. Brawo!':'Kończymy tutaj. Dzięki za wspólną trasę!','brawo')
   rysuj(0)
@@ -276,6 +299,9 @@ function klatka(t){
       return
     }
     else{
+      g.duch=przebieg.krok(g.s)
+      const delta=g.duch===null?'':('Duch · '+(g.s.m>=g.duch?'+':'')+Math.round(g.s.m-g.duch)+' m')
+      napis('roznica',[$('format').value==='wyzwanie'?g.s.monety+' / 12 obręczy':'',delta].filter(Boolean).join(' · '))
       if(e==='moneta')mow('Obręcz złapana. Dziesięć punktów!','liczy')
       if(e==='sukces')mow('Ładnie minięte!','macha')
       if(e==='omin')mow('Następną przeszkodę możesz ominąć bokiem.','slucha')
@@ -314,7 +340,18 @@ function klatka(t){
 }
 async function uruchom(){
   const {krajobraz}=await import('./swiat.mjs')
+  for(const z of szlaki)$('szlak').add(new Option(z.nazwa,z.id))
   swiat=krajobraz(canvas)
+  $('szlak').onchange=()=>{
+    if(document.body.classList.contains('gra')||brakObrazu)return
+    const z=szlaki[$('szlak').selectedIndex]
+    swiat=swiat.wybierz(z.id)
+    swiat.jakosc($('grafika').value)
+    swiat.pora($('pora').value,false)
+    canvas.setAttribute('aria-label',z.nazwa)
+    document.querySelector('#menu h1').textContent=z.nazwa.split(' · ')[1]
+    ustaw()
+  }
   if(navigator.deviceMemory<=4)$('grafika').value='Low'
   swiat.jakosc($('grafika').value)
   ustaw()
