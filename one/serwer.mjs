@@ -25,7 +25,7 @@ for(const f of ['swiat-miasto','swiat-kosmos','swiat-dinozaury','swiat-pilka','s
 }
 // Wyłącznie lokalny wybór fikcyjnych kont. Proces nie ma połączenia z Supabase.
 // Convergence: opcjonalna wspólna tożsamość. Bez niej serwer działa jak dotąd na danych demonstracyjnych.
-export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kalendarz=null,bazaHeritage=null,tozsamosc=null,organizator=null){
+export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kalendarz=null,bazaHeritage=null,tozsamosc=null,organizator=null,universe=false){
   const surowa=platforma(tozsamosc?tozsamosc.dane(bazaSerii?.migawka?.wizyty):dane,Date.now,archiwum,bazaSerii,uslugi.korekty,uslugi.wyniki,uslugi.importy?.odczyt,tozsamosc?.zakresyTrenera,uslugi.terminy?.siatka)
   const p=tozsamosc?tozsamosc.oslona(surowa):surowa
   // Samo One działa bez checkoutu Heritage. Gdy host podaje bazę, brak adaptera zatrzymuje start.
@@ -38,7 +38,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
   const {most}=bazaHeritage?wymagany('./heritage/most.mjs'):{}
   const {portOne}=bazaHeritage&&tozsamosc?wymagany('./port-heritage.mjs'):{}
   const probaUlic=!!(organizator?.udzial&&tozsamosc?.demo&&tozsamosc.laboratorium)
-  const atlas=bazaHeritage&&(!tozsamosc||probaUlic)
+  const atlas=bazaHeritage&&(!tozsamosc||probaUlic||(universe===true&&tozsamosc.demo&&tozsamosc.laboratorium))
   function archiwumWorld(s){
     const t=Date.now()
     const {sezon}=wymagany('./heritage/sezony.mjs')

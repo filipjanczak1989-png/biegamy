@@ -91,7 +91,7 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
     }
     if(gra&&w?.typ==='gotowyWorld'&&startAreny?.sesja===aktualna){
       const r=await api('arena',{op:'widok',kod:startAreny.kod}).catch(()=>null)
-      if(!sygnal.aborted&&r?.moj&&r.za!==null)okno.contentWindow.postMessage({typ:'arena',za:r.za,format:r.format,metry:r.metry},'*')
+      if(!sygnal.aborted&&r?.moj&&r.za!==null)okno.contentWindow.postMessage({typ:'arena',za:r.za,format:r.format,metry:r.metry,sensor:r.sensor},'*')
     }
     if(gra&&w?.typ==='gotowyWorld'){
       const dzis=datowane?.[postep.dzien]?.map(w=>w.typ+(w.minuty?' '+w.minuty+' min':w.metry?' '+w.metry+' m':'')).join(' + ')||a.plan[postep.dzien]
@@ -1325,16 +1325,17 @@ let startAreny=null
 function tablicaAreny(k){
   root.replaceChildren()
   el(root,'h1','Arena · 800 m')
-  el(root,'p','Wirtualny trening grupowy · Polska · swobodny bieg · symulator. Jedna próba od wspólnego startu. Udostępniasz numer, metry i czas studiom w pokoju. Bez zapisu sportowego.')
+  el(root,'p','Wirtualny trening grupowy · Polska · bieg lub rower · odczyty nieweryfikowane. Jedna próba od wspólnego startu. Udostępniasz numer, metry i czas studiom w pokoju. Bez zapisu sportowego.')
   const kod=el(el(root,'label','Kod pokoju'),'input')
   kod.maxLength=20
   const menu=el(root,'div','','wiersz'),tab=el(root,'section')
   tab.className='arena3'
   const format=['trener','wlasciciel'].includes(k.rola)?lista(menu,'Rodzaj pokoju',[['bieg','Bieg'],['rower','Jazda grupowa'],['sztafeta','Sztafeta studiów'],['klub','Trening klubowy']]):null
+  const sensor=globalThis.BM_STUDIO?.obserwuj&&k.rola==='zawodnik'?lista(menu,'Pomiar',[['sym','Symulacja'],['studio','Stanowisko · odczyt']]):null
   const moja=sesja
   let runda=0
-  async function pokazStan(op,n=++runda){
-    const r=await api('arena',{op,format:format?.value,kod:kod.value.trim(),zgoda:op==='startuje'})
+  async function pokazStan(op,n=++runda,nr){
+    const r=await api('arena',{op,nr,sensor:sensor?.value==='studio',format:format?.value,kod:kod.value.trim(),zgoda:op==='startuje'})
     if(!tab.isConnected||sesja!==moja||n!==runda)return
     tab.replaceChildren()
     if(!r.kod){startAreny=null;return pokaz()}
@@ -1359,7 +1360,8 @@ function tablicaAreny(k){
     }
     for(const [i,m] of r.studia.entries())el(tab,'h3','Studio '+(i+1)+' · '+m+' m')
     for(const tor of r.tor){
-      el(tab,'p','S'+tor.studio+' / Tor '+tor.nr+(tor.nr===r.moj?' · Ty':'')+' · '+tor.m+' m'+(tor.brak?' · brak pomiaru':'')+(tor.doping?' · Brawo!':'')+(tor.czas?' · '+(tor.czas/1000).toFixed(1)+' s':''))
+      el(tab,'p','S'+tor.studio+' / Tor '+tor.nr+(tor.sensor?' · odczyt nieweryfikowany':' · symulacja')+(tor.nr===r.moj?' · Ty':'')+' · '+tor.m+' m'+(tor.brak?' · brak pomiaru':'')+(tor.doping?' · Brawo!':'')+(tor.czas?' · '+(tor.czas/1000).toFixed(1)+' s':''))
+      if(r.host&&tor.brak)przycisk(tab,'Odłącz tor '+tor.nr,()=>pokazStan('awaria',++runda,tor.nr))
       const b=el(tab,'progress')
       b.max=800;b.value=tor.m;b.setAttribute('aria-label','Tor '+tor.nr)
     }

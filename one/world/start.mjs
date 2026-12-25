@@ -179,7 +179,7 @@ function wyswietl(){
   if(postep.value!==metry+przed)postep.value=metry+przed
 }
 import {program,trasa,prowadz,mapa,wysokosc,kierunki,dystanse,poprawny} from './atlas.mjs'
-let trybAreny='trening',powrotAreny=0
+let napedAreny='symulator',trybAreny='trening',powrotAreny=0
 let wyprawa,zapisana,cykl=-1,arenaOd=null,ostatnieM=-1,pakiet=null,ostatnieT=-1,odczytMS
 window.addEventListener('message',e=>{
   if(parent===window||e.source!==parent||e.origin!==location.origin)return
@@ -189,7 +189,9 @@ window.addEventListener('message',e=>{
     powrotAreny=w.metry??0
     trybAreny=w.format==='rower'?'rower':'trening'
     $('tryb').value=trybAreny
-    $('naped').value='symulator'
+    napedAreny=w.sensor?'studio':'symulator'
+    if(w.sensor&&!$('naped').querySelector('[value=studio]'))$('naped').add(new Option('Stanowisko • odczyt','studio'))
+    $('naped').value=napedAreny
     if(swiat)ustaw()
     for(const id of ['tryb','naped','szlak','etapy'])$(id).disabled=true
     $('atlas').hidden=true
@@ -340,7 +342,7 @@ window.addEventListener('message',e=>{
 function start(z=null){
   if(arenaOd!==null){
     if(performance.now()<arenaOd){napis('info','Do startu '+Math.ceil((arenaOd-performance.now())/1000)+' s');return}
-    if(z||$('szlak').value!=='polska'||$('tryb').value!==trybAreny||$('naped').value!=='symulator'||$('etapy').value!=='1'){
+    if(z||$('szlak').value!=='polska'||$('tryb').value!==trybAreny||$('naped').value!==napedAreny||$('etapy').value!=='1'){
       napis('info','Arena · wybierz Polskę, 800 m, swobodny bieg i symulator.');return
     }
   }
