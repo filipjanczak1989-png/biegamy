@@ -52,6 +52,7 @@ function osoba(pliki,k,druga,nr){
     wiersze(db,'rekordy_osobiste',[{...o,dystans:'10 km',wersja:1,czas:2700,dzien:'2026-12-20',zapisano:1}])
     wiersze(db,'plany_wlasne',[{...o,nr:1,klucz:'c'.repeat(32),podpis:'p',nazwa:K('własny plan'),od_wersji:0,do_wersji:1,od:'2026-12-20',do:'2026-12-27',czas:1}])
     wiersze(db,'starty_zawodnika',[{...o,id:String(nr).repeat(32),wersja:1,zawody:'z'.repeat(32),nazwa:K('start'),dzien:'2027-03-21',metry:10000,stan:'plan',odbiorca:JSON.stringify([TOM,1]),zapisano:1}])
+    wiersze(db,'teczka_osoby',[{...o,rodzaj:'sprzet',id:String(nr).repeat(32),wersja:1,dane:JSON.stringify({nazwa:K('buty')}),odbiorca:JSON.stringify([TOM,1]),zapisano:1},{...o,rodzaj:'nawodnienie',id:'2026-12-20',wersja:1,dane:'{"ml":1500,"cel":null}',zapisano:1}])
     wiersze(db,'wiadomosci_zawodnikow',[{org:ORG,autor:k,adresat:ZOSIA,relacja:'r'+nr,klucz:String(nr).repeat(32),tekst:K('do zawodnika'),czas:1,odczyt:0,stan:'jest'},
       {org:ORG,autor:ZOSIA,adresat:k,relacja:'r'+nr,klucz:String(nr+2).repeat(32),tekst:K('od zawodnika'),czas:2,odczyt:0,stan:'jest'}])
     const moja=db.prepare('SELECT nr FROM wiadomosci_zawodnikow WHERE autor=?').get(k).nr
@@ -255,7 +256,7 @@ test('usunięcie trenera: zawodnicy zachowują otrzymane plany i oceny, znika to
   const s=await swiat(t),przed=spis(s.pliki)
   wyczyscPliki(s.pliki,TOM)
   const po=spis(s.pliki)
-  for(const tab of ['plan_biegow','odcinki_biegu','pomiary_biegu','oceny_biegu','uwagi_biegu','partie_fit','oceny_serii','przyjete_importy','aktywnosci','odczucia_treningu','odpowiedzi_treningu','dopiski_planu','wykonania_planu','bloki_planu','plany_wlasne','starty_zawodnika','rekordy_osobiste','regeneracja','zgloszenia_bolu','zgody_porownan','profile_sportowe'])assert.deepEqual(po['klub.'+tab],przed['klub.'+tab],tab)
+  for(const tab of ['plan_biegow','odcinki_biegu','pomiary_biegu','oceny_biegu','uwagi_biegu','partie_fit','oceny_serii','przyjete_importy','aktywnosci','odczucia_treningu','odpowiedzi_treningu','dopiski_planu','wykonania_planu','bloki_planu','plany_wlasne','starty_zawodnika','teczka_osoby','rekordy_osobiste','regeneracja','zgloszenia_bolu','zgody_porownan','profile_sportowe'])assert.deepEqual(po['klub.'+tab],przed['klub.'+tab],tab)
   for(const tab of ['kopie_planow','sygnaly_biegu','wdrozenia_planu','grupy_trenera','notatki_trenera'])assert.deepEqual(po['klub.'+tab],[],tab)
   assert.ok(!po['klub.zdarzenia'].some(x=>x.includes(TOM)),'wiadomości trenera znikają')
   assert.ok(!po['heritage.hv_wpisy'].some(x=>x.includes('Wpis trenera')))

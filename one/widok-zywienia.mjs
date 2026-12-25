@@ -3,6 +3,7 @@ import {PRODUKTY,PRZEPISY,ZRODLO} from './biblioteka-jedzenia.mjs'
 import {prosbaOZgode} from './odczucia.mjs'
 import {widokJadlospisu} from './widok-jadlospisu.mjs'
 import {wykres,kafel,plytki,pierscien,karta,KOLORY} from './signature.mjs'
+import {widokNawodnienia} from './widok-teczki.mjs'
 import '../js/tekst.mjs'
 import '../js/przepisy-szukaj.mjs'
 
@@ -123,6 +124,12 @@ export async function widokZywienia(n){
     wpisy(miejsce,x.dzien,n,(b,w)=>{
       const a=el(b,'div','','wiersz'),nazwa=w.nazwa||w.pora
       if(wolno)przycisk(a,'Popraw',()=>formularz.wypelnij(w)).setAttribute('aria-label','Popraw · '+nazwa)
+      if(wolno&&data<x.dzis)przycisk(a,'Zapisz też dziś',async()=>{
+        const {mikro,...e}=w.na100??{}
+        await api('wpisPosilku',{data:x.dzis,klucz:klucz(),wersja:null,pora:x.posilki.indexOf(w.pora),nazwa:w.nazwa??'',kcal:w.na100?null:w.kcal,etykieta:w.na100?{gramy:w.gramy,...e}:null,mikro:mikro&&Object.keys(mikro).length?mikro:null})
+        await planowanie?.odswiez()
+        return 'Skopiowano na dziś.'
+      }).setAttribute('aria-label','Zapisz też dziś · '+nazwa)
       let pewne=false
       const u=przycisk(a,'Usuń',async()=>{
         if(!pewne){pewne=true;u.textContent='Potwierdź usunięcie';return 'Usuniętego wpisu nie da się przywrócić.'}
@@ -133,6 +140,7 @@ export async function widokZywienia(n){
       })
       u.setAttribute('aria-label','Usuń · '+nazwa)
     })
+    if(document.documentElement.hasAttribute('data-beta'))await widokNawodnienia(miejsce,data,n,wolno)
     formularz=wolno?wpisz(miejsce,x):null
     tydzienJedzenia(miejsce,x.tydzien,n)
   }

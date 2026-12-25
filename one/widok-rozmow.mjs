@@ -169,14 +169,52 @@ export async function widokRozmowy({z,przed},{root,el,przycisk,lista,api,sygnal}
 export async function widokRozmowTrenera({root,el,przycisk,api},otworz){
   const {podopieczni}=await api('rozmowy',{})
   if(!podopieczni.length)el(root,'p','Nie masz jeszcze podopiecznych ze zgodą na plan i treningi.')
+  if(podopieczni.length>1)await doWielu(root,podopieczni,{el,przycisk,api},()=>otworz('Rozmowy',null))
+  const wiersze=[]
+  if(podopieczni.length>5){
+    const s=Object.assign(el(el(root,'label','Szukaj osoby'),'input'),{type:'search',maxLength:60}),nic=el(root,'p','Nikt nie pasuje do tego wyboru.')
+    nic.hidden=true
+    s.oninput=()=>{
+      for(const [w,o] of wiersze)w.hidden=!o.nazwa.toLocaleLowerCase('pl').includes(s.value.trim().toLocaleLowerCase('pl'))
+      nic.hidden=wiersze.some(([w])=>!w.hidden)
+    }
+  }
   for(const o of podopieczni){
     const a=el(root,'div','','wiersz sig-wiersz'),opis=el(a,'div')
     opis.dataset.rozmowca=o.nazwa
+    wiersze.push([a,o])
     el(opis,'strong',o.nazwa+(o.nowe?' · nowe: '+o.nowe:''))
     el(opis,'p',skrot(o)+(o.ostatnia?' · '+dzienWiadomosci(o.ostatnia.dzien):''),'sub')
     przycisk(a,'Rozmowa · '+o.nazwa,()=>otworz('Wiadomości',o.id))
   }
   await ustawienia(root,{el,przycisk,api},()=>otworz('Rozmowy',null))
+}
+
+// Ta sama wiadomość do kilku osób. Każda dostaje ją we własnej rozmowie z trenerem i nie widzi, kto jeszcze ją dostał.
+async function doWielu(root,osoby,{el,przycisk,api},dalej){
+  const d=el(root,'details','','reczny'),numery=new Map
+  d.dataset.blok='do-wielu'
+  el(d,'summary','Napisz do kilku osób')
+  const {grupy,wszyscy}=await api('panelTrenera',{lista:true}),wGrupie=new Map(wszyscy.map(o=>[o.id,o.grupy])),pola=osoby.map(o=>[o,Object.assign(el(el(d,'label',o.nazwa),'input'),{type:'checkbox'})]),r=el(d,'div','','wiersz')
+  const szybko=(nazwa,kto)=>{const b=el(r,'button',nazwa);b.type='button';b.onclick=()=>{const l=pola.filter(([o])=>kto(o)),pelne=l.every(([,p])=>p.checked);for(const [,p] of l)p.checked=!pelne}}
+  szybko('Wszyscy',()=>true)
+  for(const g of grupy)szybko(g,o=>wGrupie.get(o.id)?.includes(g))
+  const pole=el(el(d,'label','Treść dla wybranych osób (do 1000 znaków)'),'textarea')
+  Object.assign(pole,{maxLength:1000,rows:3})
+  let tresc
+  przycisk(d,'Wyślij do wybranych',async()=>{
+    const tekst=pole.value.trim(),l=pola.filter(([,p])=>p.checked).map(([o])=>o),nie=[]
+    if(!l.length||!tekst)return 'Wybierz osoby i wpisz wiadomość.'
+    // Numer należy do osoby i treści, więc ponowienie po utracie sieci nie wyśle nikomu drugi raz.
+    if(tresc!==tekst){tresc=tekst;numery.clear()}
+    for(const o of l){
+      if(!numery.has(o.id))numery.set(o.id,klucz())
+      try{await api('wiadomosc',{cel:o.id,tekst,klucz:numery.get(o.id)})}catch(e){if(!['403','409','429'].includes(e.message))throw e;nie.push(o.nazwa)}
+    }
+    if(nie.length)return 'Wysłano · '+(l.length-nie.length)+'. Nie wysłano, bo zmieniła się zgoda albo minął limit · '+nie.join(', ')+'.'
+    await dalej()
+    return 'Wysłano · '+l.length+'.'
+  },'glowny')
 }
 
 async function ustawienia(root,{el,przycisk,api},dalej){
@@ -200,6 +238,15 @@ async function ustawienia(root,{el,przycisk,api},dalej){
     await dalej()
     return 'Zapisano ustawienia.'
   },'glowny')
+  if(document.documentElement.hasAttribute('data-beta')){
+    const c=(await api('teczka',{rodzaj:'cisza'})).wpisy[0],pole=(n,v)=>Object.assign(el(el(d,'label',n),'input'),{type:'time',required:true,value:v})
+    el(d,'h3','Godziny ciszy')
+    const od=pole('Cisza od',c?.od??'22:00'),koniec=pole('Cisza do',c?.do??'07:00')
+    el(d,'p',(c?'Włączone. ':'Wyłączone. ')+'W tych godzinach telefon milczy. Nowości czekają w One, a sprawy konta i bezpieczeństwa przychodzą zawsze.','sub')
+    const zapisz=async dane=>{try{await api('zapiszTeczke',{rodzaj:'cisza',id:'doba',wersja:c?.wersja??0,dane})}catch(e){if(e.message!=='409')throw e}await dalej();return dane?'Zapisano godziny ciszy.':'Wyłączono godziny ciszy.'}
+    przycisk(d,'Zapisz godziny ciszy',()=>od.reportValidity()&&koniec.reportValidity()&&od.value!==koniec.value?zapisz({od:od.value,do:koniec.value}):'Podaj dwie różne godziny.')
+    if(c)przycisk(d,'Wyłącz godziny ciszy',()=>zapisz(null))
+  }
   const t=await api('telefon',{})
   el(d,'h3','Powiadomienia na telefon')
   if(!t.dostepne){el(d,'p','Nie są jeszcze dostępne. Nowości zobaczysz po otwarciu One.');return u}

@@ -61,6 +61,9 @@
    "beta",
    "pelny"
   ],
+  "one:kalendarzOkresu": [
+   "beta"
+  ],
   "one:kuchnia": [
    "beta"
   ],
@@ -83,6 +86,9 @@
    "pelny"
   ],
   "one:planPosilkow": [
+   "beta"
+  ],
+  "one:podgladZmian": [
    "beta"
   ],
   "one:pomiary": [
@@ -129,6 +135,9 @@
   ],
   "one:studio": [
    "pelny"
+  ],
+  "one:teczka": [
+   "beta"
   ],
   "one:treningi": [
    "beta"
@@ -250,6 +259,7 @@
   "one:cofnijKopie": "zmienia",
   "one:cofnijPlan": "zmienia",
   "one:cofnijWdrozenie": "zmienia",
+  "one:cofnijZmiany": "zmienia",
   "one:cyklGrafiku": "zmienia",
   "one:czekaj": "zmienia",
   "one:czeslaw": "zmienia",
@@ -427,6 +437,7 @@
   "one:zapiszRekord": "zmienia",
   "one:zapiszSie": "zmienia",
   "one:zapiszStart": "zmienia",
+  "one:zapiszTeczke": "zmienia",
   "one:zapiszWJadlospisie": "zmienia",
   "one:zapiszWynik": "zmienia",
   "one:zapiszZakupy": "zmienia",
@@ -441,6 +452,7 @@
   "one:zgoda": "zmienia",
   "one:zlecBieg": "zmienia",
   "one:zmien": "zmienia",
+  "one:zmienWiele": "zmienia",
   "one:zwolnij": "zmienia"
  }
 }

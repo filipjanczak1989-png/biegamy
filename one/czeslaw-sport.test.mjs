@@ -37,6 +37,27 @@ const WSZYSTKO={'ostatnie-treningi':TRENINGI,forma:FORMA,starty:STARTY,'okres:mi
   'odcinki-tetno':{wpisy:[150,152,155,157,160,163].map((tetno,i)=>({etap:2,raz:i+1,tetno}))},regeneracja:REGEN([400,450],[52,60],[55,48]),rekordy:{rekordy:[{dystans:'10 km',czas:2800,dzien:'2026-12-06'}]},
   zywienie:{dzis:DZIS,cel:2400,dni:[{data:'2026-12-22',kcal:2100,cel:2400,wpisy:4},{data:DZIS,kcal:1500,cel:2400,wpisy:2},{data:'2026-12-21',kcal:null,cel:2400,wpisy:0}]},rok:{rok:'2026',pierwszy:'2026-03-01',teraz:{biegow:150,metry:1500000},poprzednio:{biegow:120,metry:1200000}}}
 
+test('teczka: buty, wyjazdy, plan startu i siła to te same liczby, które pokazują ekrany',async()=>{
+  const dane={sprzet:{sprzet:[{rodzaj:'Buty',nazwa:'Treningowe',razem:712000,limit:700000,stan:'po limicie'},{rodzaj:'Rower',nazwa:'Szosa',razem:40000,stan:'bez limitu'}]},
+    przerwy:{przerwy:[{rodzaj:'Obóz',od:'2027-01-05',do:'2027-01-09',nazwa:'Góry'},{rodzaj:'Wyjazd',od:'2026-12-01',do:'2026-12-03',nazwa:''}]},
+    'plany-startow':{plany:[{nazwa:'Dycha Zimowa',dzien:'2027-01-03',metry:10000,cel:2400,priorytet:'A',strategia:'rowno',rozrzut:0,punkty:[],brakuje:['czapka']}]},
+    silownia:{sesje:[{dzien:'2026-12-20',nazwa:'Nogi',cwiczenia:[{nazwa:'Przysiad',serie:[[5,100,null,2],[5,null,null,null]]}]}]}}
+  const buty=await pytaj('Ile kilometrów mają moje buty?',dane)
+  assert.deepEqual(czesc(buty,'fakt'),['Treningowe: 712 km z 700 km.'])
+  assert.match(czesc(buty,'rekomendacja')[0],/przekroczony/)
+  assert.deepEqual(czesc(await pytaj('Kiedy mam obóz?',dane),'fakt'),['Obóz „Góry”: 2027-01-05 do 2027-01-09, za 13 dni.'],'miniony wyjazd się nie liczy')
+  const start=await pytaj('Jaki mam plan na zawody?',dane)
+  assert.match(czesc(start,'fakt').join(' '),/za 11 dni.*cel 40:00.*Na 5 km plan pokazuje 20:00/)
+  assert.deepEqual(czesc(start,'rekomendacja'),['Do spakowania zostało: czapka.'])
+  const sila=await pytaj('Jak mi idzie na siłowni?',dane)
+  assert.deepEqual(czesc(sila,'fakt'),['Ostatni trening siłowy: 2026-12-20, Nogi, 2 serie, łącznie 500 kg.','Przysiad: najcięższa seria 100 kg × 5 (2026-12-20).'])
+  assert.match(czesc(sila,'uwaga')[0],/bez wpisanego ciężaru: 1/)
+  assert.equal(await pytaj('Ile kilometrów mają moje buty?',{}),null,'odmowa serwera nie daje odpowiedzi')
+  // Lista pól odczytu nie przepuszcza notatek ani logistyki.
+  const p={id:'a',wersja:1,priorytet:'A',strategia:'rowno',rozrzut:0,punkty:[],wyposazenie:[{nazwa:'żel',mam:false}],logistyka:'hotel pod lasem',raport:null}
+  assert.doesNotMatch(JSON.stringify(ODCZYTY['plany-startow'].wynik({wpisy:[p],starty:[{id:'a',nazwa:'X',dzien:'2027-01-03',metry:5000}]})),/hotel/)
+})
+
 test('dlaczego trening poszedł gorzej: fakty z dziennika, hipotezy tylko z danych, które istnieją, i żadnej diagnozy',async()=>{
   // Wolniejszy bieg, a w danych jest wszystko: sygnał zmęczenia, mocna jednostka dwa dni wcześniej, krótszy sen, niższe HRV, wyższe tętno.
   const mocny={...TRENINGI,treningi:[TRENINGI.treningi[0],bieg('2026-12-21',10000,2700,'Interwały'),...TRENINGI.treningi.slice(1)]}

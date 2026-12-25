@@ -1,7 +1,8 @@
 import {dziennikOdcinkow} from './pomiar-biegu.mjs'
 import {rozpisz,czasPlanu} from './odcinki.mjs'
+import {sprawdzBudowe,odcinkiZBudowy} from './trening.mjs'
 import {biblioteka} from './platforma.mjs'
-import {POZABIEGOWE as inne} from './rodzaje.mjs'
+import {POZABIEGOWE as inne,PORY,odmianyPlanu} from './rodzaje.mjs'
 const limit=30
 export const RODZAJE_BIEGU=[...new Set([...biblioteka.filter(x=>!['Mobilność','Odpoczynek'].includes(x)),'Interwały','Progresja','Podbiegi','Fartlek','Trening mieszany'])]
 function wymagaj(ok,kod=400){
@@ -11,8 +12,28 @@ function wymagaj(ok,kod=400){
 // przesunięte, żeby nigdy nie pomylić ich z numerem jednostki trenera.
 export const WLASNE=1e9
 const pozabiegowy=w=>inne.includes(w.typ)
+// Trening ze strukturą przychodzi jako budowa. Płaską listę odcinków i dystans liczy serwer, więc obie postacie zawsze mówią to samo.
+export function zBudowy(q){
+  if(!q||!Object.hasOwn(q,'budowa'))return q
+  sprawdzBudowe(q.budowa)
+  if(pozabiegowy(q))return q
+  const odcinki=odcinkiZBudowy(q.budowa)
+  wymagaj(!q.odcinki||JSON.stringify(q.odcinki)===JSON.stringify(odcinki))
+  return {...q,odcinki,metry:rozpisz(odcinki).metry}
+}
 function sprawdz(q){
   wymagaj(q&&typeof q==='object')
+  if(Object.hasOwn(q,'budowa')){
+    const pelna=zBudowy(q)
+    wymagaj(pozabiegowy(q)||!!q.odcinki&&pelna.metry===q.metry)
+    const {budowa,...reszta}=q
+    q=reszta
+  }
+  for(const [pole,dozwolone] of [['pora',PORY],['odmiana',odmianyPlanu(q.typ)]])if(Object.hasOwn(q,pole)){
+    wymagaj(q.typ!=='Dzień wolny'&&dozwolone.includes(q[pole]))
+    const {[pole]:_,...reszta}=q
+    q=reszta
+  }
   if(Object.hasOwn(q,'opis')){
     wymagaj(typeof q.opis==='string'&&q.opis.length<=600&&q.opis.trim()===q.opis&&!/[\u0000-\u0009\u000b-\u001f\u007f]/u.test(q.opis))
     const {opis,...reszta}=q
@@ -67,7 +88,7 @@ export function terminy(db,wycofajImport,wlasnyFit){
   // Ten sam klucz wersji i zasady eksportu/usuwania co dla odcinków.
   // Dawne tablice odcinków pozostają czytelne i nie są przepisywane.
   function szczegoly(klucz,nr,w){
-    const dane=w.opis||pozabiegowy(w)?{opis:w.opis??'',minuty:w.minuty,odcinki:w.odcinki}:w.odcinki
+    const dane=w.opis||w.budowa||w.pora||w.odmiana||pozabiegowy(w)?{opis:w.opis??'',minuty:w.minuty,odcinki:w.odcinki,budowa:w.budowa,pora:w.pora,odmiana:w.odmiana}:w.odcinki
     if(dane)zapiszBlok.run(...klucz,nr,JSON.stringify(dane))
   }
   const dodatkowe='(SELECT o.plan FROM odcinki_biegu o WHERE o.org=b.org AND o.konto=b.konto AND o.trener=b.trener AND o.wersja=b.wersja) AS daneOdcinkow'
@@ -82,6 +103,7 @@ export function terminy(db,wycofajImport,wlasnyFit){
         if(!Array.isArray(dane)){
           wymagaj(typeof dane?.opis==='string',503)
           if(dane.opis)reszta.opis=dane.opis
+          for(const pole of ['budowa','pora','odmiana'])if(dane[pole])reszta[pole]=dane[pole]
           if(pozabiegowy(w)){
             wymagaj(w.metry===0&&!dane.odcinki,503)
             return {...reszta,metry:null,minuty:dane.minuty}
@@ -197,6 +219,7 @@ export function terminy(db,wycofajImport,wlasnyFit){
   function zapisz(p,s,q){
     wymagaj(p.kontekst(s).rola==='trener',403)
     if(q&&Object.hasOwn(q,'tydzien'))return zapiszTydzien(p,s,q)
+    q=zBudowy(q)
     sprawdz(q)
     return zmiana(p,s,q,'zapis')
   }
@@ -248,7 +271,7 @@ export function terminy(db,wycofajImport,wlasnyFit){
       const wersja=ostatni?.wersja??0
       const id=q.id??q.wersja+1
       const porownaj=w=>w.odcinki?rozpisz(w.odcinki).opis:null
-      const tenSam=w=>w?.id===id&&w.typ===q.typ&&w.metry===q.metry&&w.data===q.data&&porownaj(w)===porownaj(q)&&w.minuty===q.minuty&&(w.opis??'')===(q.opis??'')
+      const tenSam=w=>w?.id===id&&w.typ===q.typ&&w.metry===q.metry&&w.data===q.data&&porownaj(w)===porownaj(q)&&w.minuty===q.minuty&&(w.opis??'')===(q.opis??'')&&JSON.stringify([w.budowa,w.pora,w.odmiana])===JSON.stringify([q.budowa,q.pora,q.odmiana])
       const ponowienie=wersja===q.wersja+1&&ostatni.id===id&&ostatni.decyzja===decyzja&&
         (decyzja!=='zapis'||tenSam(ostatni))
       if(!ponowienie){
@@ -307,7 +330,7 @@ export function terminy(db,wycofajImport,wlasnyFit){
   function zapiszWlasny(p,s,q){
     const klucz=mojKlucz(p,s)
     wymagaj(q&&!Object.hasOwn(q,'cel')&&q.typ!=='Mobilność')
-    const w={...q,cel:klucz[1],id:q.id===null?null:q.id-WLASNE}
+    const w={...zBudowy(q),cel:klucz[1],id:q.id===null?null:q.id-WLASNE}
     sprawdz(w)
     const wynik=zmiana(p,s,w,'zapis',klucz,(nr,stary)=>zapiszDopisek.run(...klucz,nr,stary&&stary.data!==w.data?stary.data:null,odbiorcaPlanu(p,s,klucz[1])))
     return {...wynik,id:wynik.id+WLASNE}
@@ -353,15 +376,22 @@ export function terminy(db,wycofajImport,wlasnyFit){
     wersja:klucz=>lista.get(...klucz)?.wersja??0,
     zapisana:(klucz,nr)=>poWersji.get(...klucz,nr),
     data:(klucz,id)=>poNumerze.get(...klucz,id),
-    dopisz(klucz,w,decyzja){
+    dopisz(klucz,w,decyzja,czas=Date.now()){
       const nr=warsztat.wersja(klucz)+1,id=w.id??nr
-      dopisz.run(...klucz,nr,id,w.data,w.typ,w.metry??0,Date.now(),decyzja)
+      dopisz.run(...klucz,nr,id,w.data,w.typ,w.metry??0,czas,decyzja)
       szczegoly(klucz,nr,w)
       return nr
     }
   }
   // Własny plan zapisany naraz: każda wersja mówi też, komu wtedy była pokazana.
   const dopiszWlasny=(klucz,w,decyzja,odbiorca)=>zapiszDopisek.run(...klucz,warsztat.dopisz(klucz,w,decyzja),null,odbiorca)
+  // Zmiana wielu jednostek naraz: wszystkie wersje mają ten sam czas, a przesunięcie zawodnika nadal mówi, z jakiego dnia.
+  const dopiszZmiane=(klucz,w,decyzja,czas,zDnia,odbiorca)=>{
+    const nr=warsztat.dopisz(klucz,w,decyzja,czas)
+    if(klucz[1]===klucz[2])zapiszDopisek.run(...klucz,nr,zDnia,odbiorca)
+    return nr
+  }
+  const grupyZmian=db.prepare('SELECT czas,min(wersja) AS od,max(wersja) AS do,count(*) AS ile FROM plan_biegow WHERE org=? AND konto=? AND trener=? GROUP BY czas ORDER BY czas DESC LIMIT ?')
   // Plan z BiegaMy.run: ta sama kontrola, te same zasady dnia i ten sam zapis co przy trenerze. Transakcję prowadzi narzędzie przejścia.
   // dawna: treść, z jaką jednostka weszła poprzednio. Kto zmienił ją od tego czasu w One, ten ma pierwszeństwo.
   const trescDawnej=w=>JSON.stringify([w.data,w.typ,w.metry??null,w.minuty??null,w.odcinki??null,w.opis??''])
@@ -556,7 +586,7 @@ export function terminy(db,wycofajImport,wlasnyFit){
   }
   const poWersji=zapytanie(`SELECT id,typ,metry,decyzja,${aktualny} AS aktualna,${dodatkowe} FROM plan_biegow AS b
     WHERE org=? AND konto=? AND trener=? AND wersja=?`)
-  return {...dziennikOdcinkow(db,zakres,poWersji,wycofajImport,wlasnyFit),mojKlucz,dopiszWlasny,kopiuj,cofnij,grupa,czytaj,dawne,zapisz,decyzjaBiegu,historiaBiegow,ostatniaWersja,jednostka:(...q)=>poWersji.get(...q),tydzien,siatka,powiadomienie,odczytano,wlasne,zapiszWlasny,decyzjaWlasna,przesunTrening,wersje,odbiorcaPlanu,warsztat,zDawnych}
+  return {...dziennikOdcinkow(db,zakres,poWersji,wycofajImport,wlasnyFit),mojKlucz,dopiszWlasny,dopiszZmiane,zmianyNaraz:(klucz,limit)=>grupyZmian.all(...klucz,limit),kopiuj,cofnij,grupa,czytaj,dawne,zapisz,decyzjaBiegu,historiaBiegow,ostatniaWersja,jednostka:(...q)=>poWersji.get(...q),tydzien,siatka,powiadomienie,odczytano,wlasne,zapiszWlasny,decyzjaWlasna,przesunTrening,wersje,odbiorcaPlanu,warsztat,zDawnych}
 }
 
 // Identyfikatory są lokalne dla jednej relacji, nie są identyfikatorami kont.

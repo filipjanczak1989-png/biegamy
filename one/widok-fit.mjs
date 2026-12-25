@@ -1,4 +1,4 @@
-import {czyProbka,podsumujGpx,czytajGpx,czytajFit,limitPliku,miary,kroki,analizujLapy,przypisz,zgodnosc,bezTetna} from './lapy.mjs'
+import {czyProbka,podsumujGpx,czytajGpx,czytajTcx,czytajFit,limitPliku,miary,kroki,analizujLapy,przypisz,zgodnosc,bezTetna} from './lapy.mjs'
 import {prosbaOZgode} from './odczucia.mjs'
 import {km,czas} from './widok-planu.mjs'
 
@@ -217,11 +217,11 @@ export function zapytajOPodobne(miejsce,kolizje,{el,przycisk},zapisz){
 }
 export function samodzielnyGpx(root,{api,el,przycisk,poZapisie=()=>{}}){
   const d=el(root,'details','','samodzielny-gpx')
-  el(d,'summary','Dodaj bieg GPX bez planu')
-  el(d,'p','GPX 1.1 do 4 MiB. Trasa pozostaje w przeglądarce. Do dziennika trafi ręcznie potwierdzony szacunek, bez przypisania do planu.')
+  el(d,'summary','Dodaj bieg GPX lub TCX bez planu')
+  el(d,'p','GPX 1.1 albo TCX do 4 MiB. Dystans z obu liczymy tak samo, ze śladu. Trasa pozostaje w przeglądarce. Do dziennika trafi ręcznie potwierdzony szacunek, bez przypisania do planu.')
   const plik=el(el(d,'label','Ślad z czasami punktów'),'input')
   plik.type='file'
-  plik.accept='.gpx'
+  plik.accept='.gpx,.tcx'
   const panel=el(d,'div')
   panel.setAttribute('aria-live','polite')
   let nr=0
@@ -229,11 +229,11 @@ export function samodzielnyGpx(root,{api,el,przycisk,poZapisie=()=>{}}){
     const f=plik.files[0],proba=++nr
     panel.replaceChildren()
     if(!f)return
-    if(!/\.gpx$/i.test(f.name)||f.size>limitPliku){panel.textContent='Wybierz plik .gpx do 4 MiB.';return}
+    if(!/\.(gpx|tcx)$/i.test(f.name)||f.size>limitPliku){panel.textContent='Wybierz plik .gpx albo .tcx do 4 MiB.';return}
     panel.textContent='Sprawdzam ślad…'
     let lapy,w,wersja
     try{
-      lapy=czytajGpx(new Uint8Array(await f.arrayBuffer()))
+      lapy=(/\.tcx$/i.test(f.name)?czytajTcx:czytajGpx)(new Uint8Array(await f.arrayBuffer()))
       w=podsumujGpx(lapy)
     }catch(e){if(nr===proba)panel.textContent=e.message;return}
     try{wersja=(await api('porownaj')).wersja}

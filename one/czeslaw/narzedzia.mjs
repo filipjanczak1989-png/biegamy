@@ -62,6 +62,14 @@ export const ODCZYTY=Object.freeze({
   'zywienie':{role:['zawodnik'],zdrowie:true,typ:'zywienie',q:c=>({data:c.dzis}),wynik:r=>({dzis:r.dzis,cel:r.cel?.kcal??null,dni:lista(r.tydzien?.dni,['data','kcal','cel','wpisy'],7)})},
   'rok':{role:['zawodnik'],cel:true,typ:'statystykiStartow',q:()=>({}),wynik:r=>({rok:r.bieganie?.rok,pierwszy:r.bieganie?.pierwszy??null,teraz:wybierz(r.bieganie?.teraz,['biegow','metry','czas']),
     poprzednio:r.bieganie?.poprzednio?wybierz(r.bieganie.poprzednio,['biegow','metry','czas']):null})},
+  // Teczka osoby: sprzęt, wyjazdy, plan startu i trening siłowy. Serwer oddaje trenerowi tylko wpisy z okresu jego obecnej zgody.
+  'sprzet':{role:['zawodnik'],cel:true,typ:'teczka',q:()=>({rodzaj:'sprzet'}),wynik:r=>({sprzet:lista((r.wpisy??[]).filter(x=>x.stan!=='archiwum'),['rodzaj','nazwa','razem','limit','stan'],30)})},
+  'przerwy':{role:['zawodnik'],cel:true,typ:'teczka',q:()=>({rodzaj:'przerwa'}),wynik:r=>({przerwy:lista(r.wpisy,['rodzaj','od','do','nazwa'],100)})},
+  'plany-startow':{role:['zawodnik'],cel:true,typ:'teczka',q:()=>({rodzaj:'planStartu'}),wynik:r=>({plany:(r.wpisy??[]).flatMap(p=>{
+    const s=(r.starty??[]).find(x=>x.id===p.id)
+    return s?[{...wybierz(s,['nazwa','dzien','metry','cel']),...wybierz(p,['priorytet','strategia','rozrzut']),punkty:lista(p.punkty,['metr','nazwa','postoj','wGore','jedzenie'],30),brakuje:(p.wyposazenie??[]).filter(x=>!x.mam).map(x=>x.nazwa)}]:[]
+  })})},
+  'silownia':{role:['zawodnik'],cel:true,typ:'teczka',q:()=>({rodzaj:'sesja'}),wynik:r=>({sesje:(r.wpisy??[]).map(x=>({...wybierz(x,['dzien','nazwa']),cwiczenia:x.cwiczenia.map(c=>({nazwa:c.nazwa,serie:c.serie}))}))})},
   'zespol':{role:['trener'],typ:'panelTrenera',q:()=>({}),wynik:r=>({dzis:r.dzis,liczba:r.liczba,bezZgody:r.bezZgody,
     osoby:(r.osoby??[]).slice(0,60).map(a=>({id:a.id,nazwa:a.nazwa,sygnaly:(a.sygnaly??[]).map(x=>x.rodzaj)}))})},
   'poranny-przeglad':{role:['trener'],typ:'porannyBrief',q:()=>({}),wynik:r=>({dzis:r.dzis,osob:r.osob,bezWgladu:new Set([...(r.bezPlanu??[]),...(r.bezTreningow??[])].map(a=>a.id)).size,planDzis:lista(r.planDzis,['id','nazwa','typ','stan'],60),

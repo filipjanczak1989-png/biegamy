@@ -86,6 +86,8 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   }
   if(typ==='Forma i analiza')return (await import('./widok-analizy.mjs')).widokAnalizy(cel,{root,el,przycisk,lista,api},idz)
   if(typ==='Plan i wykonanie')return (await import('./widok-planu.mjs')).widokPlanu(cel,{root,el,przycisk,lista,api},()=>idz('Dziennik treningów',cel),od,t=>idz(t))
+  if(['Sprzęt','Sprzęt zawodnika'].includes(typ))return (await import('./widok-teczki.mjs')).widokSprzetu(cel,{root,el,przycisk,lista,api})
+  if(['Siła','Siła zawodnika'].includes(typ))return (await import('./widok-silowni.mjs')).widokSilowni(cel,{root,el,przycisk,lista,api})
   if(typ==='Moje wizyty'){
     const {wpisy,wejscia,terminy}=await api('mojeWizyty',{grafik:true})
     el(root,'p','Pozostałe wejścia na karnecie · '+wejscia,'uwaga')
@@ -338,7 +340,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
           if(x.dostawca==='gpx'){
             el(r,'span','Segmenty GPX · '+x.segmenty+' · czas między punktami z postojami · '+czas(Math.round(x.czasSegmentow)))
             if(x.przerwyZapisu)el(r,'span','Poza segmentami · '+x.przerwyZapisu.toLocaleString('pl-PL')+' s bez zapisu')
-            el(r,'span','Przypisanie segmentów nie zapisuje biegu.'+(zapisPliku?' Aby go zapisać osobno, wybierz „Dodaj bieg GPX bez planu”.':''))
+            el(r,'span','Przypisanie segmentów nie zapisuje biegu.'+(zapisPliku?' Aby go zapisać osobno, wybierz „Dodaj bieg GPX lub TCX bez planu”.':''))
           }
           el(r,'span','Wersja wpisu '+x.wersja+' · '+(x.aktywna?'Przypisano ręcznie':'Wycofano przypisanie'))
           el(r,'span','Plan nr '+x.bieg+' · wersja '+x.plan+' · '+x.termin+(x.aktualna?'':' · archiwalna'))
@@ -850,7 +852,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         const dnia=x=>x.dzien?' · bieg z dnia '+(beta?dzienZRokiem(x.dzien):x.dzien):''
         if(!w){
           const c=b.naCzas
-          if(c)el(r,'strong','Wykonano '+Math.round(c.sekundy/60)+' min · '+c.procent.toLocaleString('pl-PL')+'% czasu'+dnia(c))
+          if(c)el(r,'strong','Wykonano '+Math.round(c.sekundy/60)+' min'+(c.metry?' · '+km(c.metry):'')+(c.procent==null?'':' · '+c.procent.toLocaleString('pl-PL')+'% czasu')+dnia(c))
           else el(r,'span',b.niewykonany?'Oznaczony przez zawodnika jako niewykonany.':b.sekundy?'Plan zawiera czas. Sam dystans nie potwierdza wykonania.':'Brak powiązanego wyniku')
           continue
         }

@@ -153,6 +153,39 @@ export const drzwiPracy=(p,{wykonaj,otworz,studio,trener=false,czeslaw=true})=>r
   ...(studio?[['studio',trener?'Zajęcia w studiu':'Studio OS',trener?'Grafik, obecności i stanowiska':'Kalendarz, recepcja, stanowiska i raporty',studio,!trener]]:[]),
   ...(czeslaw&&maja('data-czeslaw')?[['czeslaw','Czesław',trener?'Kto wymaga uwagi i kto czeka na odpowiedź':'Wolne miejsca, stanowiska i sprzęt',()=>otworz('Czesław')]]:[])],wykonaj)
 
+// Zawodnik wybiera, które kafle widzi i w jakiej kolejności. Dzisiejszy trening zostaje zawsze na górze. Wybór jest prywatny i idzie za kontem.
+const KAFLE=[['cel','Cel tygodnia',['Cel tygodnia','Kilometry tygodnia']],['tydzien','Plan tygodnia',['Plan tygodnia']],['forma','Forma',['Forma']],['start','Najbliższy start',['Najbliższy start']],['jedzenie','Jedzenie dziś',['Jedzenie dziś']],['ostatnie','Ostatni trening',['Ostatni trening']]]
+async function ulozDzien(p,r,{api,przycisk}){
+  const x=await api('teczka',{rodzaj:'uklad'}).catch(()=>null)
+  if(!x||!p.isConnected)return
+  const zapisany=x.wpisy[0],kafle=new Map([...r.children].map(k=>[KAFLE.find(([,,n])=>n.some(t=>k.textContent.startsWith(t)))?.[0],k]))
+  let kolejnosc=zapisany?.kolejnosc??KAFLE.map(k=>k[0]),ukryte=new Set(zapisany?.ukryte),wersja=zapisany?.wersja??0
+  for(const [id,k] of kafle)if(id)k.dataset.kafel=id
+  const uloz=()=>r.replaceChildren(...kolejnosc.filter(id=>!ukryte.has(id)&&kafle.has(id)).map(id=>kafle.get(id)))
+  uloz()
+  const d=el(p,'details','','sig-uklad')
+  d.dataset.blok='uklad-dnia'
+  el(d,'summary','Ułóż swój dzień')
+  const l=el(d,'ol')
+  const zapisz=async()=>{
+    try{wersja=(await api('zapiszTeczke',{rodzaj:'uklad',id:'dzien',wersja,dane:{kolejnosc,ukryte:[...ukryte]}})).wersja}
+    catch(e){if(e.message!=='409')throw e;return 'Układ zmienił się na innym urządzeniu. Odśwież stronę.'}
+    uloz()
+    rysuj()
+    return 'Zapisano układ dnia.'
+  }
+  function rysuj(){
+    l.replaceChildren()
+    for(const [i,id] of kolejnosc.entries()){
+      const nazwa=KAFLE.find(k=>k[0]===id)[1],w=el(l,'li','','wiersz')
+      el(w,'span',nazwa+(ukryte.has(id)?' · ukryte':''))
+      if(i)przycisk(w,'Wyżej',()=>{kolejnosc=kolejnosc.toSpliced(i-1,2,id,kolejnosc[i-1]);return zapisz()}).setAttribute('aria-label','Wyżej · '+nazwa)
+      przycisk(w,ukryte.has(id)?'Pokaż':'Ukryj',()=>{ukryte[ukryte.has(id)?'delete':'add'](id);return zapisz()}).setAttribute('aria-label',(ukryte.has(id)?'Pokaż · ':'Ukryj · ')+nazwa)
+    }
+  }
+  rysuj()
+}
+
 export async function centrumDnia(p,{api,przycisk,otworz,ustalCel,a,studio=null,doWorld=null,wpisz=null}){
   const wykonaj=przycisk.wykonaj,dzien=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
   // W niedzielę „jutro” leży już w następnym tygodniu.
@@ -226,6 +259,7 @@ export async function centrumDnia(p,{api,przycisk,otworz,ustalCel,a,studio=null,
   }
   const ost=tr?.wpisy?.[0]
   if(ost)kafel(r,{nazwa:'Ostatni trening',wartosc:ost.metry?km(ost.metry):czas(ost.czas),opis:[dzienPl(ost.dzien),ost.grupa==='bieg'?ost.rodzaj??'Bieg':ost.rodzaj].join(' · '),znak:'bieg',akcja:()=>wykonaj(()=>otworz('Dziennik treningów'))})
+  if(maja('data-beta'))await ulozDzien(p,r,{api,przycisk})
   const wybor=wyborStartu()?.cel?wyborStartu().nazwa:null
   if(tr&&t&&pr)krokiPokaz(p,'Pierwsze kroki'+(wybor?' · '+wybor:''),[
     {nazwa:'Zapisz pierwszy trening',opis:'Bieg, rower albo siła. Od niego zaczyna się dziennik i forma.',gotowe:tr.ile>0,akcja:'Otwórz dziennik',fn:()=>otworz('Dziennik treningów')},

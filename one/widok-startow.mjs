@@ -1,3 +1,4 @@
+import {planyStartow,planStartu} from './widok-wyscigu.mjs'
 import {wykresStartow} from './widok-osoby.mjs'
 import {pusty} from './signature.mjs'
 import {klucz,czas,km,dzienPl,ile} from './widok-planu.mjs'
@@ -161,6 +162,7 @@ export async function widokStatystyk(cel,{root,el,przycisk,lista,api}){
 
 // Zawody i cele startowe: jedna lista na koncie. Trener widzi ją tylko do odczytu, w okresie swojej zgody na plan.
 export async function widokStartow(cel,{root,el,przycisk,lista,api},generator){
+  let plany=new Map()
   const miejsce=el(root,'section')
   const zmien=async(typ,q,co)=>{
     try{await api(typ,q)}catch(e){if(!['404','409'].includes(e.message))throw e;await pokaz();return 'Dane zmieniły się w innym oknie. Sprawdź je i spróbuj ponownie.'}
@@ -206,6 +208,7 @@ export async function widokStartow(cel,{root,el,przycisk,lista,api},generator){
       if(!cel&&w.zmiana.stan!=='odwołane')przycisk(b,'Przyjmij nowy termin',()=>zmien('przyjmijTermin',{id:w.id,wersja:w.wersja},'Zmieniono termin startu. Plan treningów zostaje bez zmian.'))
     }
     if(p){naglowekPrzygotowan(b,p,w,x.prognozy,cel,{el});przygotowanie(b,p,{el})}
+    if(!cel||plany.has(w.id))planStartu(b,w,plany.get(w.id),{el,przycisk,lista,api},pokaz,{cel,dzis:x.dzis})
     if(cel)return
     if(p&&dys?.[2]&&w.dzien>x.dzis)przycisk(b,'Ułóż plan do startu',()=>generator({dystans:dys[2],data:w.dzien,cel:w.cel})).setAttribute('aria-label','Ułóż plan do startu · '+w.nazwa)
     wynik(b,w,x)
@@ -233,7 +236,8 @@ export async function widokStartow(cel,{root,el,przycisk,lista,api},generator){
     },'glowny')
   }
   async function pokaz(){
-    const x=await api('mojeStarty',cel?{cel}:{})
+    const [x,p]=await Promise.all([api('mojeStarty',cel?{cel}:{}),planyStartow(api,cel)])
+    plany=p
     if(!miejsce.isConnected)return
     miejsce.replaceChildren()
     el(miejsce,'h2',cel?x.podopieczny+' · cele startowe':'Moje cele startowe')

@@ -344,10 +344,20 @@ test('propozycja należy do konta, organizacji i roli: ta sama osoba w innej rol
 test('kontrola budowy: silnik nie zna bramy, dostawców ani sieci; powstaje tylko w klubie, a serwer zna go tylko przez most',()=>{
   const katalog=new URL('czeslaw/',import.meta.url),pliki=readdirSync(katalog).filter(n=>n.endsWith('.mjs'))
   assert.deepEqual(pliki.sort(),['dzialania.mjs','glos.mjs','jezyk.mjs','kasowanie.mjs','kontrakty.mjs','lokalne.mjs','narzedzia.mjs','osobowosci.mjs','pamiec.mjs','preferencje.mjs','propozycje.mjs','router.mjs','rozmowa.mjs','silnik.mjs','sport-pro.mjs','sport.mjs'])
+  // Wspólne obliczenia sportowe to jedyne pliki spoza silnika. Każdy z nich i wszystko, co sam importuje, przechodzi tę samą kontrolę.
+  const OBLICZENIA=['../nauka.mjs','../wyscig.mjs','../silownia.mjs'],czyste=new Set,kolejka=OBLICZENIA.map(n=>new URL(n,katalog).href)
+  while(kolejka.length){
+    const adres=kolejka.pop()
+    if(czyste.has(adres))continue
+    czyste.add(adres)
+    const kod=readFileSync(new URL(adres),'utf8')
+    assert.doesNotMatch(kod,/\bfetch\(|\bnode:|process\.env|XMLHttpRequest|WebSocket|DatabaseSync|\bimport\(/,adres+' to nie same obliczenia')
+    for(const [,z] of kod.matchAll(/from\s+'([^']+)'/g)){assert.match(z,/^\.{1,2}\//,adres+' '+z);kolejka.push(new URL(z,adres).href)}
+  }
   for(const n of pliki){
     const tresc=readFileSync(new URL(n,katalog),'utf8')
     assert.doesNotMatch(tresc,/\bfetch\(|node:https?|node:net|process\.env|XMLHttpRequest|WebSocket|node:child_process/,n+' sięga do sieci albo środowiska')
-    for(const [,z] of tresc.matchAll(/from\s+'([^']+)'/g))assert.ok(/^\.\/[a-z-]+\.mjs$/.test(z)||z==='node:crypto',n+' importuje spoza silnika: '+z)
+    for(const [,z] of tresc.matchAll(/from\s+'([^']+)'/g))assert.ok(/^\.\/[a-z-]+\.mjs$/.test(z)||z==='node:crypto'||n==='sport.mjs'&&OBLICZENIA.includes(z),n+' importuje spoza silnika: '+z)
   }
   // Silnik powstaje w jednym miejscu, na bazie klubu, a serwer rozmawia z nim wyłącznie przez most. Mapa danych zna obie tabele.
   // Listy celowych usterek wymieniają pliki z nazwy, ale niczego nie uruchamiają.
