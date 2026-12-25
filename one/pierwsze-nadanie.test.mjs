@@ -21,10 +21,10 @@ test('żywienie: cele kaloryczne i makro z dni sprzed zgody nie wychodzą do tre
   await ania('kuchnia',{data:dzis,wersja:2,celKcal:2345})
   const dieta=async data=>x.s.ok('zywienie',{cel:'ania',data},await x.wejdz('piotr','trener'))
   const dawny=await dieta(dawniej),dzisiaj=await dieta(dzis)
-  assert.deepEqual([dawny.cel,dawny.widoczneOd],[{kcal:null,makro:null},dzis],'dzień sprzed zgody')
+  assert.deepEqual([dawny.cel,dawny.widoczneOd.dzien],[{kcal:null,makro:null},dzis],'dzień sprzed zgody')
   assert.doesNotMatch(JSON.stringify([dawny.dzien,dawny.tydzien]),/1234|173|Dawny posiłek/)
   assert.deepEqual([dzisiaj.cel,dzisiaj.tydzien.dni.map(d=>d.cel)],[{kcal:2345,makro:[91,82,173]},[null,null,null,null,null,null,2345]],'tydzień do dnia zgody')
-  assert.equal(dzisiaj.tydzien.energia.puste,1,'liczymy tylko dni objęte zgodą')
+  assert.deepEqual([dzisiaj.tydzien.energia.puste,dzisiaj.tydzien.energia.ile],[0,0],'dzień zgody trener zna częściowo, więc nie wchodzi do porównania z celem')
   // Zawodniczka ma u siebie wszystko.
   assert.equal((await ania('zywienie',{data:dawniej})).cel.kcal,1234)
 })

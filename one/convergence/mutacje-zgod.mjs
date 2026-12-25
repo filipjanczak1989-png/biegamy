@@ -8,7 +8,7 @@ import {przebieg,sprawdz} from '../genesis/przebieg.mjs'
 // node one/convergence/mutacje-zgod.mjs [od-do]
 const Z='convergence-zdrowie.test.mjs',P='privacy-odbior.test.mjs',O='zgody-osoby.test.mjs',K='hosting-zdrowie.test.mjs',J='genesis-jednostkowe.test.mjs',T='genesis-trwalosc.test.mjs',R='convergence-regulamin.test.mjs',H='hosting-gospodarz.test.mjs',G='wspolne-granice.test.mjs'
 // C: wzorce cyklu zgody idą najpierw przez same próby cyklu (odbiór 15 i reprodukcje), W: plik reprodukcji, DLUGI: limit przebiegu pliku.
-const C='cykl-zgody',W='zakres-ponowny.test.mjs',DLUGI=900000
+const C='cykl-zgody',D='dziennik-jedzenia.test.mjs',W='zakres-ponowny.test.mjs',DLUGI=900000
 const gen='../genesis/genesis.mjs',zda='../genesis/zdarzenia.mjs',kopie='../hosting/kopie.mjs'
 const lista=[
   // Genesis: kto decyduje, o czym i w jakiej kolejności.
@@ -123,8 +123,12 @@ const lista=[
   ['../pomiar-biegu.mjs',"||trener&&!(wiersz.czas>odTetna))w.tetno=null",")w.tetno=null",C],
   ['../pomiar-biegu.mjs',"!(wiersz.czas>odTetna)","!(wiersz.czas>0)",C],
   ['../pomiar-biegu.mjs',"(prawa.odczucia===false||dawna)&&w.ocena?","prawa.odczucia===false&&w.ocena?",C],
-  ['../dziennik-jedzenia.mjs',"dzienZOpisem(k.org,zakryty(d)?NIKT:konto,d,!t)","dzienZOpisem(k.org,konto,d,!t)",C],
-  ['../dziennik-jedzenia.mjs',"Number.isInteger(od)?d<=dzienZgody:d<dzienZgody","d<dzienZgody",C],
+  ['../dziennik-jedzenia.mjs',"dzienZOpisem(k.org,konto,d,!t,od)","dzienZOpisem(k.org,konto,d,!t)",C],
+  ['../klub.mjs',"!odKiedy||w.zapisano>odKiedy","!odKiedy||w.zapisano>=odKiedy",D],
+  ['../klub.mjs',"!odKiedy||w.zapisano>odKiedy","!odKiedy||w.zapisano===null||w.zapisano>odKiedy",D],
+  ['../klub.mjs',"typ==='posilek'||typ==='porcja'?Date.now():null","typ==='posilek'?Date.now():null",D],
+  ['../dziennik-jedzenia.mjs',"UPDATE zdarzenia SET rodzaj=?,wartosc=?,tresc=? WHERE nr=?","UPDATE zdarzenia SET rodzaj=?,wartosc=?,tresc=?,zapisano=unixepoch()*1000 WHERE nr=?",D],
+  ['../dziennik-jedzenia.mjs',"filter(d=>d.data>dzienZgody)","filter(d=>d.data>=dzienZgody)",D],
   ['../zespol-trenera.mjs',"p.poczatekZakresu?.(s,a.id,'odczucia')??0,p.poczatekZakresu?.(s,a.id,'bol')??0,","",C],
 ]
 const testy=[Z,K,J,T,R,H,P,G],adresTestu=n=>fileURLToPath(new URL('../'+n,import.meta.url))

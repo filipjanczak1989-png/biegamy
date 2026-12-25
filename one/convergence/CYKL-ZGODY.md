@@ -36,7 +36,7 @@ Nowy zakres zdrowotny dostaje regułę z samego wpisania do `ZDROWIE`. Autor now
 | odczucia | oceny i notatki zapisane od nadania | zapisuje ocenę jeszcze raz z zaznaczeniem „dla trenera” |
 | ból | wersje zgłoszeń zapisane od nadania, bez wcześniejszej historii zgłoszenia | zapisuje zgłoszenie jeszcze raz z zaznaczeniem „dla trenera” |
 | tętno | tętno okrążeń zapisanych w One od nadania (liczy się chwila importu, nie dzień biegu) | importuje plik biegu ponownie; osobnego przycisku nie ma |
-| żywienie | posiłki z dni od dnia nadania; po ponownym nadaniu od następnego dnia | nie ma takiej drogi |
+| żywienie | posiłki zapisane po nadaniu, co do milisekundy, także dopisane za wcześniejsze dni. Poprawiony dawny posiłek pozostaje dawny | nie ma takiej drogi. Edycja celowo nią nie jest |
 | regeneracja | nic: trener nie ma drogi odczytu | — |
 
 ## Gdzie reguła jest zastosowana
@@ -50,7 +50,7 @@ Nowy zakres zdrowotny dostaje regułę z samego wpisania do `ZDROWIE`. Autor now
 | `pomiar-biegu.mjs` | ocena przy biegu z planu (okrążenia zostają, ocena pusta) i tętno okrążeń |
 | `historia-serii.mjs` | ocena serii mobilności |
 | `bol.mjs` | zgłoszenia, ich historia, licznik nowych, sygnał w Zespole, potwierdzenie przeczytania |
-| `dziennik-jedzenia.mjs` | dni posiłków w widoku trenera, pole `widoczneOd` z pierwszym widocznym dniem |
+| `klub.mjs`, `dziennik-jedzenia.mjs` | chwila pierwszego zapisu posiłku (`zdarzenia.zapisano`), filtr w odczycie dnia trenera, pole `widoczneOd` z chwilą i dniem początku okresu |
 | `zespol-trenera.mjs` | znacznik pamięci panelu zawiera początek zakresów odczuć i bólu |
 | `brama-ai.mjs` | trener nie przekaże modelowi rekordów zdrowotnych sprzed dnia nadania zakresu (`dane-sprzed-zgody`) |
 | `widok-treningow.mjs` | ekran zawodnika nie obiecuje, że notatka sprzed zgody dojdzie do trenera sama |
@@ -68,7 +68,7 @@ Nowy zakres zdrowotny dostaje regułę z samego wpisania do `ZDROWIE`. Autor now
 
 ## Ograniczenia
 
-1. **Żywienie ma granicę co do dnia.** Posiłek nie niesie godziny zapisu. Przy pierwszym nadaniu trener widzi także posiłki z dnia zgody wpisane przed nią, czyli kilka godzin wcześniejszych danych. Po ponownym nadaniu nie widzi dnia zgody wcale, także posiłków wpisanych po niej. Dokładna granica wymaga godziny zapisu przy posiłku w `dziennik-jedzenia.mjs`. To jedyne miejsce, w którym zasada 1 nie jest spełniona co do minuty.
+1. **Żywienie, granica co do chwili: zamknięte 25.12.2026.** Szczegóły w ostatnim rozdziale.
 2. **Świadome udostępnienie wybranych elementów** istnieje dla ocen i zgłoszeń bólu (ponowny zapis). Dla tętna wymaga ponownego importu pliku. Dla posiłków nie istnieje. Osobny ekran „pokaż trenerowi wcześniejszą historię” byłby nową funkcją i nie powstał.
 3. **Ekran biegu z planu.** Jedno zaznaczenie pokazuje trenerowi okrążenia i ocenę. Ocena sprzed zgody na odczucia jest dla trenera zakryta, a ekran zawodnika tego nie rozróżnia. Ekrany dziennika treningów i bólu rozróżniają.
 4. **Ekran trenera przy żywieniu** dostaje `widoczneOd`, ale `widok-zywienia.mjs` go nie pokazuje. Trener widzi puste dni bez wyjaśnienia.
@@ -87,10 +87,30 @@ Reguła bez zmian. Zmieniło się to, co ją otacza. Próby: `pierwsze-nadanie.t
 
 | Czego dotyczy | Stan we wspólnym wydaniu |
 |---|---|
+| Żywienie, posiłki | granica co do chwili zapisu, rozdział niżej |
 | Żywienie, cele | trener nie dostaje celów kalorycznych ani makro z dni sprzed zgody. Cel obowiązujący od dnia zgody widzi, także ustawiony wcześniej, bo dotyczy nowych posiłków |
 | Ograniczenie 3, ekran biegu z planu | zamknięte. Zawodnik czyta, że trener widzi bieg, ale nie dawną ocenę, i że pokaże ją ponowny zapis |
-| Ograniczenie 4, ekran trenera przy żywieniu | zamknięte. Dzień sprzed zgody jest opisany jako nieobjęty zgodą, a nie jako dzień bez wpisów |
+| Ograniczenie 4, ekran trenera przy żywieniu | zamknięte. Ekran podaje chwilę, od której trener widzi posiłki, i mówi, czego pusty dzień nie znaczy |
 | Ograniczenie 5, oceny serii mobilności | zamknięte. Mają własną próbę i dwie usterki |
 | Moje konto | zakładki „Dane o zdrowiu” i „Zgody” mówią, że zgoda obejmuje nowe dane |
 
 Sprostowanie do tabeli „Per zakres”: ponowny import tego samego pliku z tym samym przypisaniem okrążeń One uznaje za powtórzenie, więc tętno zostaje zakryte. Odsłania je dopiero import z innym przypisaniem i ponowne udostępnienie. Prostej drogi do pokazania dawnego tętna i dawnych posiłków dziś nie ma.
+
+## Żywienie: dokładna granica zgody (25.12.2026, Klaudiusz III)
+
+Mechanizm zgód bez zmian. Granicę dalej podaje Genesis przez `p.poczatekZakresu`, a posiłek dostał brakującą połowę porównania.
+
+| Sytuacja | Co się dzieje |
+|---|---|
+| Nowy posiłek, z dowolnego ekranu | serwer zapisuje chwilę w `zdarzenia.zapisano`. Klient jej nie podaje i nie może jej podać |
+| Pierwsze i ponowne nadanie | trener dostaje posiłek tylko, gdy `zapisano > początek`. Dzień posiłku nie ma znaczenia |
+| Wpis wsteczny | posiłek za wczoraj, zapisany po zgodzie, to nowa dana i trener go widzi |
+| Edycja | chwila pierwszego zapisu się nie zmienia. Dawny posiłek pozostaje zakryty, widoczny pozostaje widoczny |
+| Ponowienie tego samego zapisu | niczego nie zmienia |
+| Usunięcie i wpisanie od nowa | nowy wpis, z nową chwilą. To osobna decyzja zawodnika, a nie skutek poprawki |
+| Baza sprzed tej zmiany | kolumna powstaje przy starcie, dawne posiłki mają w niej pustą wartość. Nieznana chwila oznacza „zakryty”, także po edycji. Zawodnik widzi wszystko |
+| Sumy, tydzień, składniki | liczą tylko to, co trener widzi. Dnia zgody i dni przed nią nie porównujemy z celem, bo trener może je znać częściowo |
+
+`widoczneOd` w odpowiedzi `zywienie` to teraz `{chwila,dzien}` zamiast samego dnia. Dodatkowy skutek: trener, który miał zgodę przed aktualizacją, przestaje widzieć posiłki zapisane przed nią. W Becie wgląd w żywienie i tak jest zamknięty treścią zgody.
+
+Pytanie do Klaudiusza II: czy zawodnik ma mieć przycisk „pokaż ten dawny posiłek trenerowi”. Nie powstał, bo byłby nową funkcją.

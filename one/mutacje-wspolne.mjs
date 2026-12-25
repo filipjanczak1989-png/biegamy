@@ -124,7 +124,7 @@ const lista=[
   ["analiza.mjs","wymagaj(k.rola==='zawodnik'&&!k.zablokowane,403)","wymagaj(!k.zablokowane,403)",F],
   ["analiza.mjs","const przed=trwa?[dodaj(pop,dni),popKoniec].sort()[0]:popKoniec","const przed=popKoniec",F],
   // Dziennik żywieniowy.
-  ["dziennik-jedzenia.mjs","dzienZOpisem(k.org,zakryty(d)?NIKT:konto,d,!t)","dzienZOpisem(k.org,zakryty(d)?NIKT:konto,d,true)",J],
+  ["dziennik-jedzenia.mjs","dzienZOpisem(k.org,konto,d,!t,od)","dzienZOpisem(k.org,konto,d,true,od)",J],
   ["dziennik-jedzenia.mjs","    mozna(q.data)\n","",J],
   ["dziennik-jedzenia.mjs","wymagaj(w&&w.data===q.data&&opis(w.tresc).wersja===q.wersja,409)","wymagaj(w&&w.data===q.data,409)",J],
   ["dziennik-jedzenia.mjs","      wymagaj(opis(w.tresc).wersja===q.wersja,409)\n      usunWiersz","      usunWiersz",J],
@@ -250,9 +250,9 @@ const lista=[
   ["convergence/mapa-danych.mjs","    zgody_porownan:{kolumny:'org,konto,wersja,kategorie,zapisano',usun:'konto=:k'","    zgody_porownan:{kolumny:'org,konto,wersja,kategorie,zapisano',usun:'0 AND konto=:k'",U],
   ["convergence/mapa-danych.mjs","    profile_sportowe:{kolumny:'org,konto,wersja,dane,zapisano',usun:'konto=:k'","    profile_sportowe:{kolumny:'org,konto,wersja,dane,zapisano',usun:'0 AND konto=:k'",U],
   // Pierwsze nadanie zakresu zdrowotnego obejmuje nowe dane: cele żywieniowe, ocena przy biegu z planu, ocena serii mobilności.
-  ["dziennik-jedzenia.mjs","const cel=d=>zakryty(d)?null:celEnergii(cele,d)","const cel=d=>celEnergii(cele,d)",Q],
-  ["dziennik-jedzenia.mjs","makro:zakryty(data)?null:celMakro(cele,data)","makro:celMakro(cele,data)",Q],
-  ["dziennik-jedzenia.mjs","jawne=bilans.dni.filter(d=>!zakryty(d.data))","jawne=bilans.dni",Q],
+  ["dziennik-jedzenia.mjs","const cel=d=>d<dzienZgody?null:celEnergii(cele,d)","const cel=d=>celEnergii(cele,d)",Q],
+  ["dziennik-jedzenia.mjs","makro:data<dzienZgody?null:celMakro(cele,data)","makro:celMakro(cele,data)",Q],
+  ["dziennik-jedzenia.mjs","calePoZgodzie=bilans.dni.filter(d=>d.data>dzienZgody)","calePoZgodzie=bilans.dni",Q],
   ["pomiar-biegu.mjs","return dawna&&w.ocena?.dlaTrenera&&(w.ocena.feel||w.ocena.comment)?","return false?",Q],
   ["pomiar-biegu.mjs","w.ocena?.dlaTrenera&&(w.ocena.feel||w.ocena.comment)?","w.ocena?.dlaTrenera?",Q],
   ["pomiar-biegu.mjs","return dawna&&w.ocena?.dlaTrenera","return w.ocena?.dlaTrenera",Q],

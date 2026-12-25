@@ -1,16 +1,40 @@
 """Pierwsze wejście do One po przejściu z BiegaMy.run, w prawdziwym Chromium: to samo hasło, jedno pytanie o trenera, dawne treningi, plany
 i rozmowy do czytania. Baza BiegaMy.run jest syntetyczna, wydawca logowania próbny. Każde żądanie poza dwa lokalne adresy jest błędem."""
 from pathlib import Path
-from subprocess import Popen, PIPE
+from subprocess import Popen, PIPE, run
+from concurrent.futures import ThreadPoolExecutor
 from playwright.sync_api import sync_playwright, expect
-import json, os
-from datetime import date, timedelta
+from zoneinfo import ZoneInfo
+import json, os, sys
+from datetime import date, datetime, timedelta
+
+# Próba sama ustawia zegar serwera, przeglądarki i swój, więc wynik nie zależy od dnia, w którym ktoś ją uruchomi. Cały obieg idzie w każdej z tych chwil.
+CHWILE = {
+    '2026-12-22T12:00:00Z': 'zwykłe południe',
+    '2026-12-24T23:30:00Z': 'po północy, a 60 i 61 dni wcześniej wypada zmiana czasu',
+    '2026-12-31T23:10:00Z': 'w Polsce już nowy rok, w UTC jeszcze stary',
+    '2027-01-31T23:10:00Z': 'w Polsce już nowy miesiąc, w UTC jeszcze stary',
+}
+chwila = os.environ.get('BM_TERAZ')
+if not chwila:
+    def jedna(t):
+        # Zrzuty są z pierwszej chwili, żeby pozostałe ich nie nadpisały.
+        srodowisko = {**os.environ, 'BM_TERAZ': t, 'BM_ZRZUTY': os.environ.get('BM_ZRZUTY', '') if t == next(iter(CHWILE)) else ''}
+        return t, run([sys.executable, __file__], env=srodowisko, capture_output=True, text=True)
+    with ThreadPoolExecutor(2) as pula:
+        wyniki = list(pula.map(jedna, CHWILE))
+    for t, w in wyniki:
+        print(t, '·', CHWILE[t], '·', 'OK' if w.returncode == 0 else 'BŁĄD')
+        print(w.stdout, w.stderr, sep='')
+    sys.exit(any(w.returncode for _, w in wyniki))
+teraz = datetime.fromisoformat(chwila.replace('Z', '+00:00'))
+dzis = teraz.astimezone(ZoneInfo('Europe/Warsaw')).date()
 
 zrzuty = os.environ.get('BM_ZRZUTY')
 obce, bledy = [], []
 SMIECI = ['undefined', 'null', 'NaN', '[object', 'TAJNE', 'Invalid']
 
-with Popen(['node', '--no-warnings', 'one/migracja/serwer-probny.mjs'], cwd=Path(__file__).parent.parent.parent, stdin=PIPE, stdout=PIPE, text=True) as serwer:
+with Popen(['node', '--no-warnings', '--import', './one/convergence/zegar-proby.mjs', 'one/migracja/serwer-probny.mjs'], cwd=Path(__file__).parent.parent.parent, stdin=PIPE, stdout=PIPE, text=True) as serwer:
     try:
         url = serwer.stdout.readline().strip()
         assert url.startswith('http://127.0.0.1:'), url
@@ -20,6 +44,7 @@ with Popen(['node', '--no-warnings', 'one/migracja/serwer-probny.mjs'], cwd=Path
 
             def wejdz(kto, szer=1100):
                 k = b.new_context(viewport={'width': szer, 'height': 900})
+                k.clock.install(time=teraz)
                 def trasa(r):
                     if r.request.url.startswith((url + '/', opis['wydawca'])):
                         return r.continue_()
@@ -163,8 +188,8 @@ with Popen(['node', '--no-warnings', 'one/migracja/serwer-probny.mjs'], cwd=Path
                 expect(ala.locator('[inert]')).to_have_count(0)
             # Plan zadany jeszcze w BiegaMy.run: słowa trenera, tempo, siła i odpoczynek, dzień po dniu.
             ekran('Plan i wykonanie')
-            za = lambda n: (date.today() + timedelta(days=n))
-            tydzien = za(0) - timedelta(days=za(0).weekday())
+            za = lambda n: date.fromisoformat(opis['dzienDanych']) + timedelta(days=n)
+            tydzien = dzis - timedelta(days=dzis.weekday())
             def dzien(n):
                 global tydzien
                 while za(n) > tydzien + timedelta(days=6):

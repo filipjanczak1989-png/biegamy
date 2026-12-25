@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {DatabaseSync} from 'node:sqlite'
 import {swiat} from './convergence/swiat-fit.mjs'
 import {kuchnia} from './posilki.mjs'
 import {sprawdzMikro,wPorcji,sumaMikro,MIKRO} from './mikro.mjs'
@@ -113,4 +114,79 @@ test('trener widzi dietę wyłącznie z zakresem „żywienie”, bez kuchni i b
   x.g.cofnijZgody('ania',{org:'bm',odbiorca:'piotr',zakresy:['zywienie']})
   piotr=await x.wejdz('piotr','trener')
   assert.equal(await x.st('zywienie',q,piotr),403)
+})
+
+const MIN=60000,DOBA=86400000,CHWILA=Date.parse('2026-12-23T17:00:00Z')
+const zgoda={org:'bm',odbiorca:'piotr',zakresy:['zywienie']}
+const sam=(nr,nazwa,kcal,o={})=>wpis({klucz:K(nr),nazwa,kcal,etykieta:null,...o})
+async function dietetyczny(t){
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{ok}=x.s
+  x.zapisz=async(...a)=>ok('wpisPosilku',sam(...a),await x.wejdz('ania'))
+  x.nadaj=()=>x.g.udzielZgody('ania',{...zgoda,tekst:'proba-zgody'})
+  x.trener=async(data=DZIS)=>ok('zywienie',{cel:'ania',data},await x.wejdz('piotr','trener'))
+  x.widzi=async data=>(await x.trener(data)).dzien.lista.map(w=>w.nazwa)
+  return x
+}
+test('granica zgody co do chwili: pierwsze i ponowne nadanie, wpisy wsteczne, edycja i ponowienie',async t=>{
+  const x=await dietetyczny(t),{ok}=x.s
+  await x.zapisz(1,'Śniadanie sprzed zgody',300)
+  await x.zapisz(2,'Wczoraj sprzed zgody',500,{data:WCZORAJ})
+  await ok('kuchnia',{celKcal:2000,data:DZIS,wersja:0},await x.wejdz('ania'))
+  x.czas(CHWILA+MIN)
+  x.nadaj()
+  assert.deepEqual([await x.widzi(),await x.widzi(WCZORAJ)],[[],[]],'pierwsze nadanie nie obejmuje posiłków z rana tego samego dnia')
+  x.czas(CHWILA+2*MIN)
+  await x.zapisz(3,'Obiad po zgodzie',700)
+  await x.zapisz(4,'Wczoraj dopisane po zgodzie',400,{data:WCZORAJ})
+  assert.deepEqual([await x.widzi(),await x.widzi(WCZORAJ)],[['Obiad po zgodzie'],['Wczoraj dopisane po zgodzie']])
+  // Suma dnia, tydzień i porównania liczą tylko to, co trener widzi, a niepełnego dnia nie zestawiają z celem.
+  let z=await x.trener()
+  assert.deepEqual([z.dzien.kcal,z.tydzien.kcal,z.tydzien.wpisy,z.cel.kcal,z.tydzien.dni.map(d=>d.cel).filter(Boolean),z.tydzien.energia.ile+z.tydzien.energia.puste,z.widoczneOd],[700,1100,2,2000,[2000],0,{chwila:CHWILA+MIN,dzien:DZIS}])
+  // Zwykła edycja dawnego wpisu, także zmiana rodzaju, nie jest zgodą na pokazanie go trenerowi. Ponowienie tym bardziej.
+  await x.zapisz(1,'Śniadanie poprawione',310,{wersja:1})
+  await ok('wpisPosilku',wpis({klucz:K(1),wersja:2,nazwa:'Śniadanie z etykietą'}),await x.wejdz('ania'))
+  assert.equal((await ok('wpisPosilku',wpis({klucz:K(1),wersja:2,nazwa:'Śniadanie z etykietą'}),await x.wejdz('ania'))).ponowienie,true)
+  assert.deepEqual(await x.widzi(),['Obiad po zgodzie'])
+  // Edycja wpisu, który trener widzi, zostawia go widocznym.
+  await x.zapisz(3,'Obiad poprawiony',720,{wersja:1})
+  assert.deepEqual(await x.widzi(),['Obiad poprawiony'])
+  // Ponowne nadanie: wszystko sprzed niego jest dawne, także zapisane w tej samej milisekundzie i poprawione później.
+  x.g.cofnijZgody('ania',zgoda)
+  x.czas(CHWILA+3*MIN)
+  await x.zapisz(5,'W chwili ponownej zgody',100)
+  x.nadaj()
+  await x.zapisz(3,'Obiad znów poprawiony',730,{wersja:2})
+  assert.deepEqual([await x.widzi(),await x.widzi(WCZORAJ)],[[],[]])
+  x.czas(CHWILA+4*MIN)
+  await x.zapisz(6,'Kolacja w nowym okresie',600)
+  assert.deepEqual(await x.widzi(),['Kolacja w nowym okresie'],'posiłek z dnia ponownej zgody, zapisany po niej')
+  await x.restart()
+  assert.deepEqual(await x.widzi(),['Kolacja w nowym okresie'])
+  // Następnego dnia trener zna już cały dzień, więc wraca porównanie z celem.
+  x.czas(CHWILA+DOBA)
+  await x.zapisz(7,'Jutro',2100,{data:'2026-12-24'})
+  assert.equal((await x.trener('2026-12-24')).dzien.kcal,2100)
+  // Zawodnik niczego nie traci.
+  assert.equal((await ok('zywienie',{data:DZIS},await x.wejdz('ania'))).dzien.lista.length,4)
+})
+test('formularze ekranu Jedzenie też zapisują chwilę, a posiłki sprzed aktualizacji bazy pozostają zakryte mimo edycji',async t=>{
+  const x=await dietetyczny(t),{ok}=x.s,baza=fn=>{const db=new DatabaseSync(x.s.pliki.klub);try{return fn(db)}finally{db.close()}}
+  await x.zapisz(1,'Dawny',300)
+  x.czas(CHWILA+MIN)
+  x.nadaj()
+  // Baza sprzed tej kolumny: wpis bez chwili zapisu, choć powstał po zgodzie.
+  x.czas(CHWILA+2*MIN)
+  await x.zapisz(2,'Bez chwili',400)
+  await x.s.stop()
+  baza(db=>db.exec('ALTER TABLE zdarzenia DROP COLUMN zapisano'))
+  x.g=await x.s.start(x.zasiej)
+  assert.deepEqual(await x.widzi(),[],'nieznana chwila zapisu nie jest zgodą')
+  await x.zapisz(2,'Bez chwili, poprawiony',410,{wersja:1})
+  assert.deepEqual(await x.widzi(),[])
+  const ania=await x.wejdz('ania')
+  await ok('posilek',{data:DZIS,pora:1,kcal:200,klucz:'a'.repeat(32)},ania)
+  await ok('porcja',{data:DZIS,pora:2,klucz:'b'.repeat(32),...skyr},ania)
+  assert.equal((await x.trener()).dzien.kcal,320)
+  assert.equal((await ok('zywienie',{data:DZIS},ania)).dzien.lista.length,4)
+  assert.deepEqual(baza(db=>db.prepare("SELECT rodzaj,zapisano IS NULL AS brak FROM zdarzenia WHERE rodzaj IN ('posilek','porcja') ORDER BY nr").all().map(w=>w.brak)),[1,1,0,0])
 })

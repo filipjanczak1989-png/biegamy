@@ -84,18 +84,20 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona,telefon=null}={})
       const pola=db.prepare('PRAGMA table_info(zdarzenia)').all().map(w=>w.name)
       if(!pola.includes('tresc'))db.exec('ALTER TABLE zdarzenia ADD COLUMN tresc TEXT')
       if(!pola.includes('watek'))db.exec('ALTER TABLE zdarzenia ADD COLUMN watek TEXT')
+      // Chwila pierwszego zapisu posiłku, z zegara serwera. Wpisy sprzed tej kolumny jej nie mają i żadna późniejsza zmiana jej nie dopisuje.
+      if(!pola.includes('zapisano'))db.exec('ALTER TABLE zdarzenia ADD COLUMN zapisano INTEGER')
       db.exec('COMMIT')
     }catch(e){db.exec('ROLLBACK');throw e}
     const wiadomosc=db.prepare(`INSERT INTO zdarzenia(org,konto,rodzaj,data,autor,klucz,wartosc,tresc,watek)
       VALUES(?,?,'wiadomosc',?,?,?,-1,?,?) ON CONFLICT(org,konto,autor,klucz) DO NOTHING`)
-    const wpis=db.prepare('INSERT INTO zdarzenia(org,konto,rodzaj,data,autor,klucz,wartosc) VALUES(?,?,?,?,?,?,?) ON CONFLICT(org,konto,autor,klucz) DO NOTHING')
+    const wpis=db.prepare('INSERT INTO zdarzenia(org,konto,rodzaj,data,autor,klucz,wartosc,zapisano) VALUES(?,?,?,?,?,?,?,?) ON CONFLICT(org,konto,autor,klucz) DO NOTHING')
     const poprzedni=db.prepare('SELECT rodzaj,data,wartosc,tresc,watek FROM zdarzenia WHERE org=? AND konto=? AND autor=? AND klucz=?')
     const ostatnie=db.prepare(`SELECT nr,autor,klucz,data,wartosc,tresc,
       EXISTS (SELECT 1 FROM zdarzenia r WHERE r.org=z.org AND r.konto=z.konto
         AND r.autor=CASE WHEN z.autor=? THEN ? ELSE ? END AND r.klucz='czytam-'||z.nr AND r.rodzaj='przeczytano') AS odczyt
       FROM zdarzenia z WHERE org=? AND konto=? AND rodzaj='wiadomosc' AND autor IN (?,?)
       AND (watek IS NULL OR watek=?) AND nr<? ORDER BY nr DESC LIMIT 31`)
-    const jedzenie=db.prepare("SELECT nr,wartosc,klucz,rodzaj FROM zdarzenia WHERE org=? AND konto=? AND rodzaj IN ('posilek','porcja') AND data=? ORDER BY nr")
+    const jedzenie=db.prepare("SELECT nr,wartosc,klucz,rodzaj,zapisano FROM zdarzenia WHERE org=? AND konto=? AND rodzaj IN ('posilek','porcja') AND data=? ORDER BY nr")
     const publikacje=db.prepare("SELECT nr,konto,wartosc,klucz FROM zdarzenia AS z WHERE org=? AND rodzaj='publikacja' AND data=? AND NOT EXISTS (SELECT 1 FROM zdarzenia w WHERE w.org=z.org AND w.konto=z.konto AND w.autor=z.autor AND w.klucz='cofnij-'||z.klucz) ORDER BY nr DESC")
     // Konto i wersja wynikają z aktywnej sesji. Klient nie podaje listy odznak.
     const historia=db.prepare("SELECT klucz,data FROM zdarzenia WHERE org=? AND konto=? AND rodzaj='medalProby' ORDER BY nr")
@@ -121,7 +123,7 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona,telefon=null}={})
         const teraz=p.kontekst(s)
         wymagaj(teraz.rewizja===k.rewizja&&teraz.org===k.org&&teraz.konto===k.konto&&teraz.rola===k.rola,409)
         wymagaj(p.wykonaj(s,'porownaj').wersja===komenda.wersja,409)
-        const wynik=wpis.run(...zakres,'korektaImportu',data,'zawodnik',JSON.stringify(komenda),komenda.wersja)
+        const wynik=wpis.run(...zakres,'korektaImportu',data,'zawodnik',JSON.stringify(komenda),komenda.wersja,null)
         wymagaj(wynik.changes===1,409)
       })
       return {wersja:stan.wersja,nowe}
@@ -152,9 +154,10 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona,telefon=null}={})
     }
     db.exec('CREATE TABLE IF NOT EXISTS prywatna_kuchnia(org TEXT,konto TEXT,dane TEXT NOT NULL,PRIMARY KEY(org,konto)) STRICT')
     const etykietyDnia=db.prepare("SELECT autor,klucz FROM zdarzenia WHERE org=? AND konto=? AND rodzaj='etykieta' AND data=?")
-    function dzienJedzenia(org,konto,data){
+    // odKiedy: początek bieżącego okresu zakresu „żywienie”. Podaje go tylko odczyt trenera, a wpis bez chwili zapisu zostaje wtedy zakryty.
+    function dzienJedzenia(org,konto,data,odKiedy=0){
       const dane=new Map(etykietyDnia.all(org,konto,data).map(w=>[w.autor,JSON.parse(w.klucz)]))
-      return {data,...przelicz(jedzenie.all(org,konto,data).map(w=>{
+      return {data,...przelicz(jedzenie.all(org,konto,data).filter(w=>!odKiedy||w.zapisano>odKiedy).map(w=>{
         const wynik={nr:w.nr,pora:posilki[Math.floor(w.wartosc/10001)],kcal:w.wartosc%10001}
         if(w.rodzaj==='porcja'){
           wynik.etykieta=dane.get('etykieta/'+w.klucz)
@@ -367,7 +370,7 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona,telefon=null}={})
         if(akcja){
           wymagaj(lista.some(w=>w.nr===q.nr&&w.konto!==konto),403)
           wymagaj(typ==='reakcja'||czy(q.nr,'reakcja'),409)
-          const r=wpis.run(org,konto,typ,stan.tydzien,autor,typ+'-'+q.nr,q.nr)
+          const r=wpis.run(org,konto,typ,stan.tydzien,autor,typ+'-'+q.nr,q.nr,null)
           return {powtorzenie:!r.changes}
         }
         const moje=lista.filter(w=>w.konto===konto).map(w=>({moja:true,dzien:w.wartosc}))
@@ -405,7 +408,7 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona,telefon=null}={})
         const wynik=rozlicz(okno,[{...gra,id:'world',wersja:1,typ:'Spokojny',ext:null,aktywna:true,utc}],utc)
         wymagaj(wynik.metry===0&&!wynik.nowe.length,409)
         const koniec=typ==='zamknijProbe'
-        if(koniec)wpis.run(org,konto,typ,stan.data,autor,id,Number(gra.zrodlo==='gra'))
+        if(koniec)wpis.run(org,konto,typ,stan.data,autor,id,Number(gra.zrodlo==='gra'),null)
         return {stan:koniec?'archiwum':'ocena',zrodlo:gra.zrodlo,zaliczono:false}
       }
       if(typ==='porcja'){
@@ -418,7 +421,7 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona,telefon=null}={})
           const etykieta=JSON.stringify(sklad)
           if(r.powtorzenie){
             wymagaj(poprzedni.get(org,konto,autorEtykiety,etykieta),409)
-          }else wpis.run(org,konto,'etykieta',stan.data,autorEtykiety,etykieta,1)
+          }else wpis.run(org,konto,'etykieta',stan.data,autorEtykiety,etykieta,1,null)
           db.exec('COMMIT')
           return r
         }catch(e){db.exec('ROLLBACK');throw e}
@@ -455,7 +458,7 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona,telefon=null}={})
         zaplanowane:a.plan.filter(t=>t==='Mobilność').length}
       function dodaj(klucz,wartosc,data){
         wymagaj(typeof klucz==='string'&&(typ==='publikacja'||typ==='wycofaj'||typ==='przeczytano'||/^[a-f0-9]{32}$/.test(klucz)))
-        const wynik=wpis.run(org,konto,typ,data,autor,klucz,wartosc)
+        const wynik=wpis.run(org,konto,typ,data,autor,klucz,wartosc,typ==='posilek'||typ==='porcja'?Date.now():null)
         if(!wynik.changes){
           const w=poprzedni.get(org,konto,autor,klucz)
           wymagaj(w.rodzaj===typ&&w.wartosc===wartosc&&w.data===data,409)

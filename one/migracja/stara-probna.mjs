@@ -21,6 +21,8 @@ let licznik=0
 const nowy=()=>uid(500000+(++licznik))
 const iso=ms=>new Date(ms).toISOString()
 const dzienW=ms=>new Date(ms).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
+// Dzień kalendarzowy w Polsce, n dni od podanej chwili. Doba przy zmianie czasu ma 23 albo 25 godzin, więc odejmowanie 24 godzin potrafi trafić dwa razy w ten sam dzień.
+export const dzienOd=(ms,n)=>new Date(Date.parse(dzienW(ms))+n*DOBA).toISOString().slice(0,10)
 const zegarek=s=>Math.floor(s/3600)+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0')
 const tempo=(km,s)=>{const t=Math.round(s/km);return Math.floor(t/60)+':'+String(t%60).padStart(2,'0')}
 const przesuniecie=ms=>{const f=new Intl.DateTimeFormat('en-US',{timeZone:'Europe/Warsaw',timeZoneName:'shortOffset'}).formatToParts(ms).find(p=>p.type==='timeZoneName').value;return Number(f.replace('GMT','')||0)*H}
@@ -30,8 +32,6 @@ export const NAPRAWA=Date.parse('2026-12-01T18:00:00Z')
 export const OSOBY=Object.freeze({trener:1,trenerka:2,ala:3,bartek:4,celina:5,darek:6,ewa:7,blizniak:8,grazyna:9,henryk:10})
 
 export function daneProbne({teraz=Date.parse('2026-12-22T12:00:00Z'),zwyklych=ILE_ZWYKLYCH,biegow=30}={}){
-  // Dni liczymy z kalendarza. Odejmowanie dób od chwili tuż przed północą sklejało po zmianie czasu dwa sąsiednie dni.
-  const dzienZa=dni=>new Date(Date.parse(dzienW(teraz)+'T12:00:00Z')+dni*DOBA).toISOString().slice(0,10)
   licznik=0
   const O=OSOBY,D={},dodaj=(t,...w)=>{(D[t]??=[]).push(...w)}
   const osoba=(n,imie,{trener=null,publiczny=true,user=konto(n),aktywny=true,...reszta}={})=>{
@@ -77,7 +77,7 @@ export function daneProbne({teraz=Date.parse('2026-12-22T12:00:00Z'),zwyklych=IL
     dodaj('training_logs',w)
     return w
   }
-  const poranek=dni=>Date.parse(dzienZa(-dni)+'T06:00:00Z')
+  const poranek=dni=>Date.parse(dzienOd(teraz,-dni)+'T06:00:00Z')
   // Ala: zegarek, przed i po naprawie godzin, kilka rodzajów biegów.
   const biegiAli=[]
   for(let i=0;i<40;i++)biegiAli.push(zZegarka(O.ala,poranek(200-i*5),8+i%7*1.37,(8+i%7*1.37)*330|0,{typ:['Spokojny','Tempo','Wybieganie','Interwały'][i%4]}))
@@ -124,7 +124,7 @@ export function daneProbne({teraz=Date.parse('2026-12-22T12:00:00Z'),zwyklych=IL
   for(const n of zwykli)for(let i=0;i<biegow;i++)zZegarka(n,poranek(2+i*3)+(n%5)*H,+(5+(i*n)%9*1.11).toFixed(2),1500+(i*n)%1400,{typ:['Spokojny','Długi','Regeneracja','Progresja'][i%4]})
 
   // Plany: przyszły i dawny od trenera, własny z generatora, dzień wolny, siła.
-  const plan=(n,dni,type,km,{trener=O.trener,zrodlo='coach',status=dni<0?'done':'planned',...r}={})=>dodaj('trainings',{id:nowy(),athlete_id:uid(n),coach_id:trener&&konto(trener),date:dzienZa(dni),type,distance_km:km,
+  const plan=(n,dni,type,km,{trener=O.trener,zrodlo='coach',status=dni<0?'done':'planned',...r}={})=>dodaj('trainings',{id:nowy(),athlete_id:uid(n),coach_id:trener&&konto(trener),date:dzienOd(teraz,dni),type,distance_km:km,
     status,plan_source:zrodlo,created_at:iso(teraz-20*DOBA),...r})
   plan(O.ala,1,'Tempo',9,{pace:'4:50',heart_rate:'160-168',description:'2 km rozgrzewki, 5 km w 4:50, 2 km schłodzenia'})
   plan(O.ala,3,'Interwały',8,{description:'6 x 1 km, przerwa 2 min',steps:[{kind:'warmup',duration:{type:'distance',m:2000},target:{type:'hr_zone',zone:2},note:'Rozgrzewka'},{kind:'repeat',count:6,steps:[{kind:'run',duration:{type:'distance',m:1000},target:{type:'pace',min_s_per_km:225,max_s_per_km:230},note:'1 km mocno'},{kind:'recovery',duration:{type:'time',s:120},target:{type:'none'}}]}]})
