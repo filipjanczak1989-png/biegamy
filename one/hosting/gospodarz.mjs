@@ -22,7 +22,9 @@ import {pakietyOrganizacji} from '../convergence/pakiety.mjs'
 import {daneOsobowe} from '../convergence/dane-osobowe.mjs'
 import {dokumenty as dokumentyOne} from '../convergence/dokumenty.mjs'
 import {odlozOdwolanie,zegarekIntervals} from '../convergence/intervals.mjs'
-import {czytajRejestr,plikiW,posprzataj,przedStartem,spisKopii,sprawdzKopie,trzebaOczyscic,zapisanoRejestr,zapiszRejestr,zrobKopie} from './kopie.mjs'
+import {odcisk} from './usuniecia.mjs'
+import {zachowajPrzyUsunieciu} from '../heritage/akcje.mjs'
+import {oczyscKopie,czytajRejestr,plikiW,posprzataj,przedStartem,spisKopii,sprawdzKopie,trzebaOczyscic,zapisanoRejestr,zapiszRejestr,zrobKopie} from './kopie.mjs'
 import {BETA_DOZWOLONA,MIEJSCA,PRODUKCJA,trybFit} from './decyzje.mjs'
 import {biezacyRozruch,potwierdzonyStart,stanLustra} from './lustro.mjs'
 import {kluczKopii as odczytajKlucz} from './usuniecia.mjs'
@@ -40,8 +42,9 @@ const H=3600000
 // offline: strona zapasowa bez internetu (convergence/PWA.md). false wyłącza ją i sprząta telefony, które już ją mają.
 // wylaczone: moduły niezależne, których ten serwer nie pokazuje, na przykład ["world"] (one/moduly.mjs).
 // domena i strona: strony bez konta (one/tresci/TRESCI.md). strona.tresc to katalog z treścią poza wydaniem, strona.indeksuj wpuszcza wyszukiwarki, a to wolno tylko Becie.
+// akcjeOsoby: port organizatora wydarzeń, który przed usunięciem konta zachowuje jego wkład. Tylko próba, bo trwałego rejestru uczestników jeszcze nie ma (moduly.mjs).
 // Regulamin, politykę i zgody na dane o zdrowiu widać wszędzie poza trybem proba. Tam włącza je zDokumentami, a wyłączyć ich nie da się niczym.
-export async function gospodarz({tryb,beta=tryb==='proba'?null:tryb==='beta'?'Zamknięta Beta':'Środowisko testowe',fit=trybFit(tryb),katalog,kopie,kluczKopii=null,lustro=null,rozruch=null,port=0,zdrowie=0,logowanie,miejsca=tryb==='proba'?null:MIEJSCA,zegarek=null,zDokumentami=false,offline=true,wylaczone=[],domena=null,strona={},commit='nieznany',coKopia=6*H,progi,zegar=Date.now,pisz=x=>console.log(JSON.stringify(x))}){
+export async function gospodarz({tryb,akcjeOsoby=null,beta=tryb==='proba'?null:tryb==='beta'?'Zamknięta Beta':'Środowisko testowe',fit=trybFit(tryb),katalog,kopie,kluczKopii=null,lustro=null,rozruch=null,port=0,zdrowie=0,logowanie,miejsca=tryb==='proba'?null:MIEJSCA,zegarek=null,zDokumentami=false,offline=true,wylaczone=[],domena=null,strona={},commit='nieznany',coKopia=6*H,progi,zegar=Date.now,pisz=x=>console.log(JSON.stringify(x))}){
   wymagaj(['proba','test','beta'].includes(tryb),503,'Nieznany tryb')
   wymagaj(tryb==='proba'||beta,503,'Zmyślone biegi istnieją tylko w trybie proba')
   // Literówka w wyłączniku modułu zatrzymuje start, zanim otworzą się bazy.
@@ -68,7 +71,10 @@ export async function gospodarz({tryb,beta=tryb==='proba'?null:tryb==='beta'?'Za
   wymagaj(pytaj?await pytaj.zdrowie():await zrodlo.odswiez(),503,pytaj?'Logowanie nie odpowiada':'Brak kluczy logowania')
   // Zanim otworzymy bazy: kwarantanna i brak rejestru zatrzymują start, a usunięcia nieznane bazom są ponawiane. Gdy jest druga
   // lokalizacja, musi ona potwierdzić rejestr po każdym uruchomieniu maszyny. Cały serwer mógł wrócić ze starego obrazu.
-  const ponowione=przedStartem({katalog,kopie,klucz,zegar})
+  // Port odbiorowy operatora. Nigdy nie przyjmujemy go od klienta HTTP.
+  wymagaj(akcjeOsoby===null||laboratorium&&typeof akcjeOsoby==='function',503,'Organizator wymaga trybu próby')
+  const przedUsunieciem=akcjeOsoby&&zachowajPrzyUsunieciu({akcjeOsoby,znak:k=>odcisk(k,klucz)})
+  const ponowione=przedStartem({katalog,kopie,klucz,zegar,przedUsunieciem})
   if(ponowione)log('usuniecia-ponowione',{ile:ponowione})
   if(lustro)rozruch??=biezacyRozruch()
   const pewnosc=()=>lustro?potwierdzonyStart(stanLustra(lustro),czytajRejestr(kopie,{klucz}),{rozruch,teraz:zegar()}):{ok:true}
@@ -84,6 +90,18 @@ export async function gospodarz({tryb,beta=tryb==='proba'?null:tryb==='beta'?'Za
   function oczysc(){
     wKolejce++
     stan.nieoczyszczone=1
+    // Port laboratoryjny jest funkcją procesu. Pracuje zawsze na plikach danej kopii.
+    if(przedUsunieciem){
+      trwa=trwa.then(()=>{
+        try{
+          const w=oczyscKopie({przedUsunieciem,cel:kopie,klucz,zegar,rejestr:czytajRejestr(kopie,{klucz})})
+          if(wKolejce===1&&!w.bledy.length)stan.nieoczyszczone=0
+          log('kopie-oczyszczone',{oczyszczone:w.oczyszczone,bledy:w.bledy.length})
+        }catch{log('kopie-oczyszczone',{oczyszczone:0,bledy:1})}
+        finally{wKolejce--}
+      })
+      return trwa
+    }
     trwa=trwa.then(()=>new Promise(gotowe=>execFile(process.execPath,['--no-warnings',fileURLToPath(new URL('polecenie.mjs',import.meta.url)),'oczysc',kopie],{timeout:H,env:{...process.env,BIEGAMY_ONE_KLUCZ_KOPII:klucz?.toString('hex')??''}},(e,wyjscie)=>{
       let w=null
       try{w=JSON.parse(wyjscie)}catch{}
@@ -97,7 +115,10 @@ export async function gospodarz({tryb,beta=tryb==='proba'?null:tryb==='beta'?'Za
   let straznik=null
   // Rejestr poza bazami powstaje, zanim zacznie się czyszczenie danych. Token zegarka przechodzi do odwołań, zanim znikną dane osoby.
   // Jedno i drugie działa też dla usunięć zleconych przy wyłączonym serwerze.
-  const osobowe=daneOsobowe(g,{pliki,zegar,zglos:powod=>log('czyszczenie-wstrzymane',{powod}),zarejestruj:rejestruj,przedUsunieciem:konto=>zegarek&&odlozOdwolanie(pliki.klub,zegarek.klucz,konto,zegar()),poUsunieciu(_,kategoria){
+  const osobowe=daneOsobowe(g,{pliki,zegar,zglos:powod=>log('czyszczenie-wstrzymane',{powod}),zarejestruj:rejestruj,przedUsunieciem:konto=>{
+    przedUsunieciem?.(konto,{pliki})
+    if(zegarek)odlozOdwolanie(pliki.klub,zegarek.klucz,konto,zegar())
+  },poUsunieciu(_,kategoria){
     log(kategoria?'dane-o-zdrowiu-usuniete':'konto-usuniete')
     if(spisKopii(kopie).length)void oczysc()
   }})

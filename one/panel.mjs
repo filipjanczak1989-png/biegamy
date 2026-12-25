@@ -45,6 +45,8 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
   root.replaceChildren()
   root.dataset.ekran=nazwa
   root.classList.add('modul')
+  // Okno modułu zaczyna się od góry, także gdy wejście było niżej na stronie.
+  globalThis.scrollTo?.({top:0})
   const gora=el(root,'div','','wiersz')
   const wroc=()=>wykonaj(pokaz)
   przycisk(gora,'Wróć do tygodnia',pokaz)
@@ -104,10 +106,10 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
   window.addEventListener('message',async e=>{
     if(e.source!==okno.contentWindow||e.origin!=='null'||sygnal.aborted||sesja!==aktualna)return
     const w=e.data
-    if(gra&&['gotowyWorld','etap','duch'].includes(w?.typ)&&document.documentElement.hasAttribute('data-atlas')){
+    if(gra&&['gotowyWorld','etap','duch','ulubione'].includes(w?.typ)&&document.documentElement.hasAttribute('data-atlas')){
       try{
-        const stan=await api('atlas',w?.typ==='gotowyWorld'?{op:'stan'}:w?.typ==='duch'?{op:'duch',klucz:w.klucz,slad:w.slad}:{op:'etap',z:w.z})
-        if(!sygnal.aborted&&sesja===aktualna)okno.contentWindow?.postMessage({typ:'atlas',stan:{etap:stan.etap,duchy:stan.duchy}},'*')
+        const stan=await api('atlas',w?.typ==='gotowyWorld'?{op:'stan'}:w?.typ==='ulubione'?{op:'ulubione',droga:w.droga,usun:w.usun}:w?.typ==='duch'?{op:'duch',klucz:w.klucz,slad:w.slad}:{op:'etap',z:w.z})
+        if(!sygnal.aborted&&sesja===aktualna)okno.contentWindow?.postMessage({typ:'atlas',stan:{ulubione:stan.ulubione,odwiedzone:stan.odwiedzone,etap:stan.etap,duchy:stan.duchy}},'*')
       }catch{if(!sygnal.aborted)opis.textContent='Archiwum World niedostępne. Gra działa w tej sesji.'}
     }
     if(gra&&w?.typ==='arena'&&startAreny?.sesja===aktualna){
@@ -116,7 +118,7 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
     }
     if(gra&&w?.typ==='gotowyWorld'&&startAreny?.sesja===aktualna){
       const r=await api('arena',{op:'widok',kod:startAreny.kod}).catch(()=>null)
-      if(!sygnal.aborted&&r?.moj&&r.za!==null)okno.contentWindow?.postMessage({typ:'arena',za:r.za},'*')
+      if(!sygnal.aborted&&r?.moj&&r.za!==null)okno.contentWindow?.postMessage({typ:'arena',za:r.za,format:r.format,metry:r.metry,sensor:r.sensor},'*')
     }
     if(gra&&w?.typ==='gotowyWorld'){
       const dzis=datowane?.[postep.dzien]?.map(w=>w.typ+(w.minuty?' '+w.minuty+' min':w.metry?' '+km(w.metry):'')).join(' + ')||a.plan[postep.dzien]
@@ -333,7 +335,7 @@ async function api(typ,q){
   if(!r.ok)throw Object.assign(Error(String(r.status)),r.status===409||typ==='studioOs'?await r.json().catch(()=>({})):{})
   const dane=await r.json()
   // Podczas pobierania danych inna karta mogła wycofać zgodę.
-  if(['mojKalendarz','rozmowy','rozmowa','zdjecieRozmowy','zgloszoneWiadomosci','ustawieniaPowiadomien','telefon','mojePlany','podgladPlanu','mojeStarty','kalendarzZawodow','planPosilkow','listaZakupow','statystykiStartow','porownajStarty','zywienie','analiza','raportOkresu','regeneracja','warsztat','podgladWdrozenia','wdrozenia','panelTrenera','porannyBrief','bol','noweBole','profilSportowy','porownanie','porownajOsoby','notatkiTrenera','blokiPlanu','treningi','tydzienPlanu','raportTreningow','podgladFit','rozstrzygnijFit','porownaj','medale','seria','wpisyGrupy','probaAkcji','wyzwania','dzien','heritage','rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','generator','etykietaPorcji','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
+  if(['mojKalendarz','atlas','arena','udzialUlica','rozmowy','rozmowa','zdjecieRozmowy','zgloszoneWiadomosci','ustawieniaPowiadomien','telefon','mojePlany','podgladPlanu','mojeStarty','kalendarzZawodow','planPosilkow','listaZakupow','statystykiStartow','porownajStarty','zywienie','analiza','raportOkresu','regeneracja','warsztat','podgladWdrozenia','wdrozenia','panelTrenera','porannyBrief','bol','noweBole','profilSportowy','porownanie','porownajOsoby','notatkiTrenera','blokiPlanu','treningi','tydzienPlanu','raportTreningow','podgladFit','rozstrzygnijFit','porownaj','medale','seria','wpisyGrupy','probaAkcji','wyzwania','dzien','heritage','rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','generator','etykietaPorcji','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
     const aktualny=()=>start.sesja===sesja&&start.generacja===generacja&&start.rewizja===rewizja
     if(!aktualny())throw Error('409')
     const k=await api('kontekst')
@@ -1379,44 +1381,65 @@ function tablicaAreny(k){
   root.replaceChildren()
   root.dataset.ekran='Arena'
   el(root,'h1','Arena · 800 m')
-  el(root,'p','Wirtualny trening grupowy · Polska · swobodny bieg · symulator. Jedna próba od wspólnego startu. Udostępniasz numer, metry i czas studiom w pokoju. Bez zapisu sportowego.')
+  el(root,'p','Wirtualny trening grupowy · Polska · bieg lub rower · odczyty nieweryfikowane. Jedna próba od wspólnego startu. Udostępniasz numer, metry i czas studiom w pokoju. Bez zapisu sportowego.')
   const zaklada=['trener','wlasciciel'].includes(k.rola)
   el(root,'p',zaklada?'Utwórz pokój i podaj jego kod biegaczom. Drugie studio dołącza tym samym kodem.':'Kod pokoju poda Ci trener albo studio.','sub')
   const kod=el(el(root,'label','Kod pokoju'),'input')
   kod.maxLength=20
   const menu=el(root,'div','','wiersz'),tab=el(root,'section')
   tab.className='arena3'
+  const RODZAJE=[['bieg','Bieg'],['rower','Jazda grupowa'],['sztafeta','Sztafeta studiów'],['klub','Trening klubowy']]
+  const format=zaklada?lista(menu,'Rodzaj pokoju',RODZAJE):null
+  const sensor=globalThis.BM_STUDIO?.obserwuj&&k.rola==='zawodnik'?lista(menu,'Pomiar',[['sym','Symulacja'],['studio','Stanowisko · odczyt']]):null
   const moja=sesja
   let runda=0
-  async function pokazStan(op,n=++runda){
-    const r=await api('arena',{op,kod:kod.value.trim(),zgoda:op==='startuje'})
+  async function pokazStan(op,n=++runda,nr){
+    const r=await api('arena',{op,nr,sensor:sensor?.value==='studio',format:format?.value,kod:kod.value.trim(),zgoda:op==='startuje'})
     if(!tab.isConnected||sesja!==moja||n!==runda)return
     tab.replaceChildren()
     if(!r.kod){startAreny=null;return pokaz()}
     kod.value=r.kod
     el(tab,'h2',r.za===null?'Zapisy otwarte':r.za?'Start za '+Math.ceil(r.za/1000)+' s':'Na trasie')
+    el(tab,'p',(new Map(RODZAJE).get(r.format)??'Bieg')+' · rekreacyjnie · zaproś znajomych, udostępniając kod prywatnie')
+    if(r.rozgrzewka)el(tab,'strong','Wspólna rozgrzewka · bez naliczania')
     if(r.host){
+      if(r.za===null&&!r.rozgrzewka)przycisk(tab,'Rozgrzewka',()=>pokazStan('rozgrzewka'))
       if(r.za===null)przycisk(tab,'Start za 5 sekund',()=>pokazStan('start'))
       przycisk(tab,'Zamknij pokój',()=>pokazStan('zamknij'))
     }
     if(r.moj){
       przycisk(tab,'Wycofaj udział',()=>pokazStan('wyjdz'))
-      if(r.za!==null)przycisk(tab,'Do World',async()=>{
-        startAreny={kod:r.kod,sesja:moja}
-        const a=await api('wlasne',{tydzien:true}),stan=await api('seria')
-        await pokazModul('World',a,stan)
-      })
+      przycisk(tab,'Dopinguj',()=>pokazStan('doping'))
+      if(r.czeka)el(tab,'p','Poczekaj na przekazanie pałeczki')
+      if(!r.czeka&&r.za!==null&&r.metry<800){
+        const {laboratorium}=await import('./laboratorium.mjs')
+        if(!tab.isConnected||sesja!==moja||n!==runda)return
+        const wejscie=(rodzic,nazwa,akcja)=>przycisk(rodzic,'Do '+nazwa,akcja)
+        laboratorium(tab,{el,przycisk:wejscie},['World'],async nazwa=>{
+          const a=await api('wlasne',{tydzien:true}),stan=await api('seria')
+          if(!tab.isConnected||sesja!==moja)return
+          startAreny={kod:r.kod,sesja:moja}
+          await pokazModul(nazwa,a,stan)
+        })
+      }
     }
     for(const [i,m] of r.studia.entries())el(tab,'h3','Studio '+(i+1)+' · '+m+' m')
     for(const tor of r.tor){
-      el(tab,'p','S'+tor.studio+' / Tor '+tor.nr+(tor.nr===r.moj?' · Ty':'')+' · '+tor.m+' m'+(tor.czas?' · '+(tor.czas/1000).toFixed(1)+' s':''))
+      el(tab,'p','S'+tor.studio+' / Tor '+tor.nr+(tor.sensor?' · odczyt nieweryfikowany':' · symulacja')+(tor.nr===r.moj?' · Ty':'')+' · '+tor.m+' m'+(tor.brak?' · brak pomiaru':'')+(tor.doping?' · Brawo!':'')+(tor.czas?' · '+(tor.czas/1000).toFixed(1)+' s':''))
+      if(r.host&&tor.brak)przycisk(tab,'Odłącz tor '+tor.nr,()=>pokazStan('awaria',++runda,tor.nr))
       const b=el(tab,'progress')
       b.max=800;b.value=tor.m;b.setAttribute('aria-label','Tor '+tor.nr)
     }
-    setTimeout(async()=>{
+    async function odswiez(){
       if(n!==runda||!tab.isConnected||moja!==sesja)return
-      try{await pokazStan('widok',n)}catch{if(n===runda)tab.textContent='Pokój niedostępny.'}
-    },2300)
+      try{await pokazStan('widok',n)}catch{
+        if(n===runda&&moja===sesja&&tab.isConnected){
+          tab.textContent='Brak potwierdzenia. Ponawiam odczyt…'
+          setTimeout(odswiez,5000)
+        }
+      }
+    }
+    setTimeout(odswiez,2300)
   }
   const zKodem=op=>async()=>{
     if(!kod.value.trim())return 'Najpierw wpisz kod pokoju.'

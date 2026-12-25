@@ -231,3 +231,9 @@ export function regulator(tryb){
     }
   }
 }
+
+// Jednokierunkowa granica renderera. Brak sterowania, sesji i referencji do stanu gry.
+// ujecie: lokalny numer odcinka gry. Kadry tego samego ujęcia łączy płynny ruch kamery, nowy numer to cięcie. Niczego nie mówi o osobie.
+export function kadr({s,duch,partner,naTrasie},stroj,ujecie){
+  return Object.freeze({s:Object.freeze({...s}),stroj,ujecie,duch,partner,naTrasie:i=>({...naTrasie(i)})})
+}

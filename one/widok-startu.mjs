@@ -124,7 +124,7 @@ export function rzadDrzwi(p,l,wykonaj){
     const b=el(s,'button')
     b.dataset.drzwi=id
     if(samaNazwa){b.setAttribute('aria-label',nazwa);b.title=tekst}
-    b.onclick=()=>wykonaj(fn)
+    b.onclick=()=>wykonaj(fn).then(()=>scrollTo({top:0}))
     const o=el(b,'span')
     el(o,'b',nazwa)
     el(o,'small',tekst)

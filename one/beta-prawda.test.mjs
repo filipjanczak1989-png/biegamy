@@ -35,7 +35,10 @@ test('Czesław Next i World mają oznaczenie laboratorium wszędzie, gdzie możn
   // Do tych modułów wchodzi się przez sekcję Laboratorium, a na serwerze laboratoryjnym także przez Arenę. World ma jeszcze drzwi
   // na „Dziś” i w rozmowie z Czesławem: jedne, wspólne, z oznaczeniem na samym przycisku. Napis „Laboratorium” dodaje samo okno modułu.
   const panel=kod('panel.mjs'),arena=panel.match(/\nfunction tablicaAreny\(k\)\{[\s\S]+?\n\}\n/)[0],drzwi=panel.match(/\nasync function doWorld\(\)\{[\s\S]+?\n\}\n/)[0]
-  for(const k of [arena,drzwi])assert.equal(k.split("pokazModul('World'").length,2)
+  assert.equal(drzwi.split("pokazModul('World'").length,2)
+  // Arena otwiera World wyłącznie przez sekcję Laboratorium, z tym samym oznaczeniem co reszta.
+  assert.match(arena,/laboratorium\(tab,\{el,przycisk:wejscie\},\['World'\],async nazwa=>/)
+  assert.deepEqual([arena.split('pokazModul(').length,arena.split('pokazModul(nazwa,').length],[2,2])
   assert.deepEqual(panel.split('\n').filter(l=>l.includes('tablicaAreny(')).map(l=>/^function |if\(maArene&&/.test(l.trim())),[true,true],'do Areny wchodzi się tylko wtedy, gdy serwer ją włączył')
   for(const plik of ['panel.mjs','widok.mjs'])for(const linia of kod(plik).replace(arena,'\n').replace(drzwi,'\n').split('\n').filter(l=>/'(Czesław Next|World)'/.test(l)&&!l.includes("nazwa==='World'")))
     assert.match(linia,/laboratorium\(/,plik+': '+linia)
