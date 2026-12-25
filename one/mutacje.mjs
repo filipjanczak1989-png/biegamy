@@ -32,7 +32,8 @@ const mutacje=[
   ["['gra','symulacja'].includes(q.zrodlo)",'true'],
   ['mapa.size===lista.length','true'],
   ['poOsobie.get(o.id),s.konto','poOsobie.get("bm"),s.konto'],
-  ['poOsobie.get(o.id),konto','poOsobie.get("bm"),konto'],
+  // Dwa inne miejsca z tym samym odczytem (porównywarka, ślad dziennika) sprawdza mutacje-wspolne, bo ich próby potrzebują całego serwera.
+  ["poOsobie.get(o.id),konto)\n    if(s.rola==='trener')","poOsobie.get(\"bm\"),konto)\n    if(s.rola==='trener')"],
   ["zdolnosci[s.rola].includes('rezerwuj')","true"],
   ["!ma(a.trener,'trener')","false"]
 ]
