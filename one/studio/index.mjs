@@ -9,12 +9,33 @@ import {urzadzeniaStudia} from './urzadzenia.mjs'
 import {zajeciaNaZywo} from './zywe.mjs'
 import {produktStudia,FUNKCJE} from './produkt.mjs'
 import {innowacjeStudia} from './innowacje.mjs'
+import {kasaStudia} from './kasa.mjs'
+import {bramkaStudia} from './bramka.mjs'
+import {relacjeStudia} from './relacje.mjs'
+import {utrzymanieStudia} from './utrzymanie.mjs'
+import {halaStudia} from './hala.mjs'
+import {arenaStudia} from './arena.mjs'
+import {terminarzStudia} from './terminarz.mjs'
+import {analizaStudia} from './analiza.mjs'
+import {witrynaStudia} from './witryna.mjs'
+import {chmuraStudia} from './chmura.mjs'
+import {siecStudiow} from './siec.mjs'
+import {wdrozenieStudia} from './wdrozenie.mjs'
+import {asystentStudia} from './asystent.mjs'
+import {FUNKCJE_PERSONELU} from './obiekt.mjs'
 
-// Litery ról w tablicach poleceń: Właściciel, Manager, Recepcja, Administrator, technik (S), Trener, Zawodnik, Operator platformy.
+// Litery ról w tablicach poleceń: Właściciel, Manager, Recepcja, Administrator, technik (S), Trener, Zawodnik, Operator platformy, Księgowość (K).
 const KIM={wlasciciel:'W',administrator:'A',trener:'T',zawodnik:'Z',operator:'O'}
+// Trening jednym zdaniem: „interwały 6 × 800 m” z kroków, które i tak idą na ekran maszyny.
+export function opisPlanu(j){
+  const m=j.kroki.map(x=>/^(.+) \d+\/(\d+)$/.exec(x.nazwa)&&x).find(Boolean),n=m&&/\/(\d+)$/.exec(m.nazwa)[1],ile=m&&/^\d+ m/.exec(m.wskazowka)?.[0]
+  return j.typ.toLocaleLowerCase('pl')+(m?' '+n+' × '+(ile??Math.round(m.sekundy/60)+' min'):j.metry?' '+String(Math.round(j.metry/100)/10).replace('.',',')+' km':j.minuty?' '+j.minuty+' min':'')
+}
 // Pliki przeglądarki i polecenia, które nie mieszczą się w zwykłym limicie żądania.
 export const EKRANY=[...['widok','wspolny','wlasciciel','recepcja','klient','stanowisko','qr','wykresy'].map(n=>['/studio/'+n+'.mjs','studio/ekran/'+n+'.mjs']),['/studio/styl.css','studio/ekran/styl.css'],['/stanowisko','studio/ekran/stanowisko.html']]
-export const DUZE=['logo','zapiszScenariusz']
+export const DUZE=['logo','zapiszScenariusz','dodajZdjecie','opublikujDokument','importProbny','zapiszMape']
+// Kierownik ma uprawnienia managera w swojej lokalizacji. Tego, co zmienia całą organizację, nie rusza.
+const CALA_ORGANIZACJA=['produkt','zapiszCennik','zapiszKod','kody','bony','zapiszFirme','naliczOdnowienia','umowy','zapiszAnkiete','lejek','korekta','zwrot','rozrachunki','kasa']
 export function studioOs(db,{terminy,zegar=Date.now}){
   db.exec(`CREATE TABLE IF NOT EXISTS studio_dziennik(nr INTEGER PRIMARY KEY,org TEXT NOT NULL,czas INTEGER NOT NULL,konto TEXT,czynnosc TEXT NOT NULL,cel TEXT) STRICT;
   CREATE INDEX IF NOT EXISTS studio_dziennik_org ON studio_dziennik(org,nr);
@@ -30,6 +51,53 @@ export function studioOs(db,{terminy,zegar=Date.now}){
   const zywe=zajeciaNaZywo(db,{zegar,obiekt,karnety,scenariusze,dziennik,komunikat})
   const produkt=produktStudia(db,{zegar,obiekt,karnety,dziennik})
   const innowacje=innowacjeStudia(db,{zegar,obiekt,karnety,urzadzenia,zywe,dziennik,komunikat,terminy})
+  const kasa=kasaStudia(db,{zegar,dziennik,obiekt,karnety,komunikat})
+  const bramka=bramkaStudia(db,{zegar,dziennik,obiekt,karnety,kasa,terminy})
+  const relacje=relacjeStudia(db,{zegar,dziennik,obiekt,karnety})
+  const utrzymanie=utrzymanieStudia(db,{zegar,dziennik,obiekt,urzadzenia})
+  const hala=halaStudia(db,{zegar,dziennik,obiekt,karnety,urzadzenia})
+  const arena=arenaStudia(db,{zegar,dziennik,obiekt,karnety,urzadzenia,komunikat})
+  const terminarz=terminarzStudia(db,{zegar,dziennik,obiekt,karnety,komunikat})
+  const analiza=analizaStudia(db,{zegar,dziennik,obiekt,karnety,centrum,kasa,relacje,utrzymanie})
+  const witryna=witrynaStudia(db,{zegar,dziennik,obiekt,karnety,produkt})
+  const chmura=chmuraStudia(db,{zegar,dziennik,obiekt,karnety,urzadzenia,produkt})
+  const siec=siecStudiow(db,{zegar,dziennik,obiekt,karnety,centrum,analiza})
+  const wdrozenie=wdrozenieStudia(db,{zegar,dziennik,obiekt,karnety,kasa,bramka,urzadzenia,produkt,relacje,witryna})
+  const asystent=asystentStudia({zegar,obiekt,karnety,centrum,analiza,utrzymanie,hala,innowacje})
+  // Inteligentna siłownia jest osobnym modułem (moduly.mjs, studio-os-silownia). Serwer otwiera ją tylko tam, gdzie wolno.
+  // Zamknięta nie przyjmuje poleceń, ale jej ograniczenia zostają: karnet poranny nie staje się całodniowym, a maszyna po naprawie nie rusza sama.
+  let otwarta=false
+  function otworzSilownie(tak){otwarta=tak;produkt.otworz(tak);if(tak)obiekt.straz.funkcje=FUNKCJE_PERSONELU}
+  karnety.straz.karnet=kasa.ograniczenie
+  karnety.straz.wejscie=bramka.pelny
+  karnety.straz.rezerwacja=k=>{if(otwarta)terminarz.zwolnijPrzepadle(k)}
+  karnety.straz.zwolniono=(k,r)=>{if(otwarta)terminarz.wolne(k,r)}
+  obiekt.straz.wylaczone=utrzymanie.czekaNaDopuszczenie
+  obiekt.straz.dodaj=(k,co)=>{if(otwarta)chmura.zmiesci(k,co)}
+  Object.assign(urzadzenia.plus,{wlaczone:()=>otwarta,przed:k=>{if(otwarta)chmura.zmiesci(k,'urzadzen')},
+    ekran:(k,lok)=>{const a=k.ma('arena')?arena.naEkran(k.org,lok):null;return a?{arena:a}:{}},
+    stan(u,k){
+      const p=hala.pomiar(u.org,u.stanowisko),a=k.ma('arena')?arena.czynne(u.org).map(x=>arena.naEkran(u.org,x.lokalizacja)).find(x=>x?.lokalizacja===u.lokalizacja):null,nazwa=obiekt.stanowiska(u.org).find(s=>s.id===u.stanowisko).nazwa,tor=a?.tory.find(t=>t.stanowisko===nazwa&&t.zmiana)
+      return {pomiar:p?.wartosci??null,...(tor?{tor:{...tor,arena:a.nazwa,stan:a.stan,etap:a.etap}}:{})}
+    },
+    przyjmij(u,k,zdarzenie,d){
+      if(zdarzenie==='start')return hala.wyczysc(u.org,u.stanowisko)
+      if(zdarzenie==='postep')return k.ma('arena')&&arena.postep(u.org,u.lokalizacja,d.miejsce,d.metry)
+      if(['identyfikator','wyjscie'].includes(zdarzenie)){
+        wymagaj(k.ma('bramka'),403)
+        const x=bramka.poNumerze(u.org,d.numer)
+        wymagaj(x,404,'Nie znam tego numeru. Podejdź do recepcji.')
+        return zdarzenie==='wyjscie'?bramka.wyjdz(k,x.konto,u.lokalizacja,x.rodzaj):karnety.odprawaOsoby(k,x.konto,u.lokalizacja,x.rodzaj)
+      }
+      if(zdarzenie==='srodowisko')wymagaj(k.ma('srodowisko'),403)
+      const adapter=hala.adapter(u.org,u.id)
+      // Bez raportu nie wiadomo, czy to maszyna, czy symulator, a tych wyników nie wolno pomylić.
+      if(zdarzenie==='pomiar'){
+        wymagaj(adapter,409,'Najpierw wyślij raport adaptera.')
+        if(d.wartosci.dystans!==undefined)arena.pomiar(u.org,u.stanowisko,d.wartosci.dystans,/^symulator/i.test(adapter)?'symulacja':'pomiar')
+      }
+      return hala.przyjmij(u,zdarzenie,d)
+    }})
   const komunikatyOsoby=db.prepare('SELECT nr,rodzaj,tekst,cel,czas,odczyt FROM studio_komunikaty WHERE org=? AND konto=? ORDER BY nr DESC LIMIT 40')
 
   const zPortu=(port,{konto='',kim,rola='urzadzenie',miejsca=port.miejsca,p=null,s=null})=>{
@@ -40,7 +108,7 @@ export function studioOs(db,{terminy,zegar=Date.now}){
     const port=p.obiekt(s)
     if(port.rola==='operator')return zPortu(port,{konto:port.konto,kim:'O',rola:'operator',miejsca:[],p,s})
     const f=port.rola==='pracownik'?obiekt.personel(port.org,port.konto)?.funkcja:null
-    const kim=port.rola==='pracownik'?f==='manager'?'M':f==='technik'?'S':'R':KIM[port.rola]
+    const kim=port.rola==='pracownik'?f==='manager'||f==='kierownik'&&otwarta?'M':f==='technik'?'S':f==='ksiegowosc'?otwarta?'K':null:'R':KIM[port.rola]
     wymagaj(kim,403)
     let k=zPortu(port,{konto:port.konto,kim,rola:port.rola,p,s})
     // Pierwsze użycie przejmuje strukturę z One i odświeża port, żeby dalej liczyć już na niej.
@@ -48,7 +116,8 @@ export function studioOs(db,{terminy,zegar=Date.now}){
       obiekt.zapewnij(k)
       k=zPortu(p.obiekt(s),{konto:port.konto,kim,rola:port.rola,p,s})
     }
-    return {...k,inna:org=>{try{const lok=obiekt.lokalizacje(org).map(l=>l.id);return lok.length?zPortu(p.obiektUrzadzenia(org,lok),{kim:'U',miejsca:lok}):null}catch{return null}}}
+    return {...k,kierownik:f==='kierownik',funkcjaOsoby:konto=>obiekt.personel(port.org,konto)?.funkcja??null,zrodla:()=>({wygasajace:centrum.wygasajace(k),opieka:k.ma('opieka')?innowacje.polecenia.opieka[2](k,{}):[]}),
+      plan:()=>k.ma('urzadzenia')?innowacje.polecenia.mojPlanDnia[2](k,{}).jednostki.map(j=>({nr:j.nr,opis:opisPlanu(j)})):[],inna:org=>{try{const lok=obiekt.lokalizacje(org).map(l=>l.id);return lok.length?zPortu(p.obiektUrzadzenia(org,lok),{kim:'U',miejsca:lok}):null}catch{return null}}}
   }
   // Czego i dlaczego nie można teraz używać, wiedzą też osoby, które zdążyły zarezerwować to stanowisko.
   function ostrzez(k,stanowisko){
@@ -59,10 +128,10 @@ export function studioOs(db,{terminy,zegar=Date.now}){
     return l.length
   }
   const wlasne={
-    obiekt:['WMRASTZ',null,(k,q)=>{
+    obiekt:['WMRASTZK',null,(k,q)=>{
       pola(q)
       const moje=x=>k.miejsca.includes(x.lokalizacja??x.id)
-      return {kim:k.kim,nazwa:k.nazwa,limity:k.kim==='W'?k.limity:undefined,funkcje:Object.keys(FUNKCJE).filter(k.ma),lokalizacje:obiekt.lokalizacje(k.org).filter(l=>moje(l)&&(!l.zamknieta||'WM'.includes(k.kim))).map(({org,...l})=>l),
+      return {kim:k.kim,...(otwarta?{silownia:true,kierownik:k.kierownik}:{}),nazwa:k.nazwa,limity:k.kim==='W'?k.limity:undefined,funkcje:Object.keys(FUNKCJE).filter(k.ma),lokalizacje:obiekt.lokalizacje(k.org).filter(l=>moje(l)&&(!l.zamknieta||'WM'.includes(k.kim))).map(({org,...l})=>l),
         sale:obiekt.sale(k.org).filter(x=>moje(x)&&!x.zamknieta).map(({org,...x})=>x),stanowiska:obiekt.stanowiska(k.org).filter(x=>moje(x)&&!x.wycofane).map(({org,...x})=>x)}
     }],
     wyposazenie:['WMRAS',null,(k,q)=>{
@@ -105,15 +174,17 @@ export function studioOs(db,{terminy,zegar=Date.now}){
       przyszle:karnety.terminyDni(wsz,d,'2100-01-01').filter(({z,t})=>!t.odwolany&&z.lista.includes(konto)&&!z.obecni.includes(konto)).map(({z,t})=>({id:t.id,nazwa:t.nazwa,data:t.data,godzina:t.godzina,miejsce:t.miejsce,cykl:z.cykle[konto]??0}))}
   }
   const ZESTAWY=[obiekt,karnety,centrum,scenariusze,urzadzenia,zywe,produkt,innowacje].map(m=>m.polecenia)
+  const NOWE=[kasa,bramka,relacje,utrzymanie,hala,arena,terminarz,analiza,witryna,chmura,siec,wdrozenie,asystent].map(m=>m.polecenia),zNowych=new Set(NOWE.flatMap(z=>Object.keys(z)))
   const WSZYSTKIE=Object.assign(Object.create(null),wlasne)
-  for(const z of ZESTAWY)for(const [n,w] of Object.entries(z)){
+  for(const z of [...ZESTAWY,...NOWE])for(const [n,w] of Object.entries(z)){
     if(n in WSZYSTKIE)throw Error('Dwa polecenia Studio OS o tej samej nazwie: '+n)
     WSZYSTKIE[n]=w
   }
   function polecenie(p,s,q){
     wymagaj(q&&Object.getPrototypeOf(q)===Object.prototype&&typeof q.typ==='string'&&q.typ in WSZYSTKIE)
     const {typ,...dane}=q,[kto,funkcja,fn]=WSZYSTKIE[typ],k=kontekst(p,s)
-    wymagaj(kto.includes(k.kim),403)
+    wymagaj(otwarta||!zNowych.has(typ),503,'Ta część Studio OS działa na razie tylko w laboratorium.')
+    wymagaj(kto.includes(k.kim)&&!(k.kierownik&&CALA_ORGANIZACJA.includes(typ)),403)
     wymagaj(!funkcja||k.ma(funkcja),403,'Tej funkcji nie obejmuje pakiet Studio OS.')
     const w=fn(k,dane)
     if(typ==='zglos'&&dane.wylacza===true)return {...w,ostrzezono:ostrzez(k,w.stanowisko)}
@@ -127,5 +198,5 @@ export function studioOs(db,{terminy,zegar=Date.now}){
       zywa:z?zywe.widok(z):null}
   }
   const urzadzenie=(p,q)=>urzadzenia.urzadzenie(q,{ekran,zywa:zywe,kontekst:(org,miejsca)=>zPortu(p.obiektUrzadzenia(org,miejsca),{kim:'U',miejsca})})
-  return {polecenie,urzadzenie,pokrycie:karnety.pokrycie,oddajStanowiska:karnety.oddajStanowiska,struktura:org=>obiekt.struktura(org,produkt.markaOne),nazwy:Object.keys(WSZYSTKIE),dostep:Object.fromEntries(Object.entries(WSZYSTKIE).map(([n,[kto,f]])=>[n,{kto,funkcja:f}]))}
+  return {polecenie,urzadzenie,otworzSilownie,rozszerzenie:[...zNowych],pokrycie:karnety.pokrycie,oddajStanowiska:karnety.oddajStanowiska,struktura:org=>obiekt.struktura(org,produkt.markaOne),nazwy:Object.keys(WSZYSTKIE),dostep:Object.fromEntries(Object.entries(WSZYSTKIE).map(([n,[kto,f]])=>[n,{kto,funkcja:f}]))}
 }

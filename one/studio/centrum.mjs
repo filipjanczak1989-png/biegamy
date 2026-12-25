@@ -129,5 +129,5 @@ export function centrumStudia(db,{zegar,obiekt,karnety,dziennik}){
       return porownaj(zJson(model.get(k.org)?.dane,ZALOZENIA),{od:dzis().slice(0,7),miesiecy:24})
     }]
   }
-  return {polecenia,wejscia,wygasajace,popularnosc,wykorzystanieStanowisk,mediana,dzienOk,naGodzine,nachodza}
+  return {polecenia,wejscia,wygasajace,retencja,popularnosc,wykorzystanieStanowisk,mediana,dzienOk,naGodzine,nachodza}
 }

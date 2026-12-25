@@ -226,7 +226,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
   }
   function karnetNa(o,k,z,typ){
     if(!['rezerwuj','czekaj','obecnosc'].includes(typ))return undefined
-    return pokrycie({org:o.id,konto:k.id,typ,data:z.data??warszawa.format(zegar()),miejsce:z.miejsce,wzor:z.data?z.id.slice(0,-11):z.id,zarezerwowany:z.karnety?.get(k.id)},nr=>uzycieKarnetu(o,nr,z))??undefined
+    return pokrycie({org:o.id,konto:k.id,typ,godzina:z.godzina,data:z.data??warszawa.format(zegar()),miejsce:z.miejsce,wzor:z.data?z.id.slice(0,-11):z.id,zarezerwowany:z.karnety?.get(k.id)},nr=>uzycieKarnetu(o,nr,z))??undefined
   }
   // Klient spoza bieżącego członkostwa. Historia wizyt jest dziennikiem, więc odtworzenie musi przyjąć także jego wpisy.
   const bylyKlient=(id,z)=>({id,miejsce:z.miejsce,wejscia:Number.MAX_SAFE_INTEGER})

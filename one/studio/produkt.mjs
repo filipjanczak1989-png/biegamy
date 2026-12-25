@@ -3,10 +3,21 @@
 import {inflateSync} from 'node:zlib'
 import {wymagaj,pola,tekst,zListy} from './wspolne.mjs'
 
-export const FUNKCJE=Object.freeze({multi:'Wiele lokalizacji',raporty:'Centrum właściciela',urzadzenia:'Inteligentne studio',zywe:'Zajęcia na żywo',opieka:'Opieka i podpowiedzi',marka:'Własna marka i logo'})
+export const FUNKCJE=Object.freeze({multi:'Wiele lokalizacji',raporty:'Centrum właściciela',urzadzenia:'Inteligentne studio',zywe:'Zajęcia na żywo',opieka:'Opieka i podpowiedzi',marka:'Własna marka i logo',kasa:'Oferta i rozrachunki',bramka:'Inteligentna recepcja',relacje:'Relacje z klientami',serwis:'Serwis sprzętu',srodowisko:'Czujniki obiektu',arena:'Studio Arena'})
+// Funkcje modułu studio-os-silownia (moduly.mjs). Gdy moduł jest zamknięty, nie widać ich w pakiecie.
+export const NOWE=['kasa','bramka','relacje','serwis','srodowisko','arena']
 export const PAKIETY=Object.freeze([
   {id:'start',nazwa:'Studio OS Start',funkcje:['raporty']},
   {id:'pelny',nazwa:'Studio OS Pełny',funkcje:Object.keys(FUNKCJE)}
+])
+// Propozycja pakietów do rozmowy z Dyrektorem. Bez cen i bez sprzedaży.
+export const PAKIETY_CHMURY=Object.freeze([
+  {id:'trainer',nazwa:'Trainer',funkcje:['kasa','relacje','opieka']},
+  {id:'studio',nazwa:'Studio',funkcje:['raporty','kasa','relacje','opieka','bramka','zywe','marka']},
+  {id:'gym',nazwa:'Gym',funkcje:['raporty','kasa','relacje','opieka','bramka','serwis','zywe','marka','multi']},
+  {id:'smart',nazwa:'Smart Gym',funkcje:['raporty','kasa','relacje','opieka','bramka','serwis','zywe','marka','multi','urzadzenia','srodowisko']},
+  {id:'arena',nazwa:'Arena',funkcje:Object.keys(FUNKCJE)},
+  {id:'enterprise',nazwa:'Enterprise',funkcje:Object.keys(FUNKCJE)}
 ])
 export const SZABLONY=Object.freeze({
   biegowe:{nazwa:'Studio biegowe',stanowiska:[['Bieżnia 1','bieznia'],['Bieżnia 2','bieznia'],['Rower 1','rower'],['Smart Mirror','lustro']],oferta:[['Karnet miesięczny','czasowy',30,null,'wszystko'],['Osiem wejść','wejsciowy',60,8,'grupowe'],['Trening z trenerem ×4','pakiet',60,4,'indywidualne']]},
@@ -48,10 +59,13 @@ export function produktStudia(db,{zegar,obiekt,karnety,dziennik}){
   CREATE TABLE IF NOT EXISTS studio_pakiety(id TEXT PRIMARY KEY,nazwa TEXT NOT NULL,funkcje TEXT NOT NULL,wersja INTEGER NOT NULL) STRICT;
   CREATE TABLE IF NOT EXISTS studio_organizacje(org TEXT PRIMARY KEY,pakiet TEXT NOT NULL,wersja INTEGER NOT NULL) STRICT`)
   for(const p of PAKIETY)db.prepare('INSERT OR IGNORE INTO studio_pakiety VALUES(?,?,?,1)').run(p.id,p.nazwa,JSON.stringify(p.funkcje))
+  // Pełny pakiet, którego operator nie zmieniał, dostaje też funkcje dodane w nowszym wydaniu.
+  db.prepare("UPDATE studio_pakiety SET funkcje=? WHERE id='pelny' AND wersja=1").run(JSON.stringify(Object.keys(FUNKCJE)))
+  const straz={otwarte:false},widoczne=()=>Object.fromEntries(Object.entries(FUNKCJE).filter(([f])=>straz.otwarte||!NOWE.includes(f)))
   const marka=db.prepare('SELECT * FROM studio_marka WHERE org=?'),pakiet=db.prepare('SELECT * FROM studio_pakiety WHERE id=?'),org=db.prepare('SELECT * FROM studio_organizacje WHERE org=?')
   // Nowa organizacja próbuje wszystkiego. Operator może ją przenieść do węższego pakietu.
   const pakietOrg=id=>pakiet.get(org.get(id)?.pakiet??'pelny')??pakiet.get('pelny')
-  const funkcje=id=>JSON.parse(pakietOrg(id).funkcje)
+  const funkcje=id=>JSON.parse(pakietOrg(id).funkcje).filter(f=>f in widoczne())
   const markaOne=id=>{const m=marka.get(id);return m?{kolor:m.kolor,powitanie:m.powitanie}:{}}
   const widokMarki=k=>{const m=marka.get(k.org);return {nazwa:k.nazwa,kolor:m?.kolor??k.port.marka.kolor,powitanie:m?.powitanie??k.port.marka.powitanie,haslo:m?.haslo??'',logo:m?.logo?'data:image/png;base64,'+Buffer.from(m.logo).toString('base64'):null,wersja:m?.wersja??0}}
   function zapisz(k,z){
@@ -103,15 +117,15 @@ export function produktStudia(db,{zegar,obiekt,karnety,dziennik}){
       for(const [nazwa,typ,dni,wejscia,obejmuje] of s.oferta)if(!karnety.produkty(k.org).some(x=>x.nazwa===nazwa&&x.aktywny)){karnety.polecenia.produkt[2](k,{nazwa,rodzaj:typ,dni,...(wejscia===null?{}:{wejscia}),obejmuje});dodano++}
       return {dodano}
     }],
-    funkcje:['WMRATZ',null,(k,q)=>{pola(q);const p=pakietOrg(k.org),f=JSON.parse(p.funkcje);return {pakiet:p.nazwa,funkcje:Object.entries(FUNKCJE).map(([id,nazwa])=>({id,nazwa,wlaczona:f.includes(id)&&(id!=='marka'||k.port.moduly.includes('marka'))}))}}],
+    funkcje:['WMRATZ',null,(k,q)=>{pola(q);const p=pakietOrg(k.org),f=JSON.parse(p.funkcje);return {pakiet:p.nazwa,funkcje:Object.entries(widoczne()).map(([id,nazwa])=>({id,nazwa,wlaczona:f.includes(id)&&(id!=='marka'||k.port.moduly.includes('marka'))}))}}],
     platforma:['O',null,(k,q)=>{
       pola(q)
-      return {funkcje:FUNKCJE,pakiety:db.prepare('SELECT * FROM studio_pakiety ORDER BY rowid').all().map(p=>({...p,funkcje:JSON.parse(p.funkcje)})),
+      return {funkcje:widoczne(),pakiety:db.prepare('SELECT * FROM studio_pakiety ORDER BY rowid').all().map(p=>({...p,funkcje:JSON.parse(p.funkcje).filter(f=>f in widoczne())})),
         organizacje:operator(k).map(o=>({id:o.id,nazwa:o.nazwa,pakietOne:o.pakiet,modulStudio:o.moduly.includes('studio'),pakiet:pakietOrg(o.id).id,wersja:org.get(o.id)?.wersja??0,uzywa:obiekt.lokalizacje(o.id).length>0,zuzycie:o.zuzycie,limity:o.limity}))}
     }],
     pakietFunkcji:['O',null,(k,q)=>{
       pola(q,'nazwa funkcje','id wersja')
-      wymagaj(Array.isArray(q.funkcje)&&new Set(q.funkcje).size===q.funkcje.length&&q.funkcje.every(f=>Object.hasOwn(FUNKCJE,f)))
+      wymagaj(Array.isArray(q.funkcje)&&new Set(q.funkcje).size===q.funkcje.length&&q.funkcje.every(f=>Object.hasOwn(widoczne(),f)))
       const l=db.prepare('SELECT * FROM studio_pakiety').all(),nazwa=tekst(q.nazwa,40,3),stary=q.id===undefined?null:obiekt.znajdz(l,q.id)
       wymagaj(!l.some(x=>x.nazwa===nazwa&&x.id!==q.id)&&(stary||l.length<30),409)
       const id=stary?.id??obiekt.nowyId(l,nazwa)
@@ -128,5 +142,9 @@ export function produktStudia(db,{zegar,obiekt,karnety,dziennik}){
       return true
     }]
   }
-  return {polecenia,funkcje,markaOne,widokMarki,zegar}
+  return {polecenia,funkcje,markaOne,widokMarki,zegar,pakietOrg,
+    otworz(tak){
+      straz.otwarte=tak
+      if(tak)for(const p of PAKIETY_CHMURY)db.prepare('INSERT OR IGNORE INTO studio_pakiety VALUES(?,?,?,1)').run(p.id,p.nazwa,JSON.stringify(p.funkcje))
+    }}
 }
