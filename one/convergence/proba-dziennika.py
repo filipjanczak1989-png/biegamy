@@ -162,7 +162,7 @@ def prawda_na_ekranie(tr, a):
     tydzien(a, 'Zawodnik 02')
     klik(a, 'Historia')
     expect(a.get_by_role('button', name='Moje wpisy FIT i GPX')).to_be_visible()
-    expect(a.get_by_text('Dodaj bieg GPX bez planu')).to_have_count(0)
+    expect(a.get_by_text('Dodaj bieg GPX lub TCX bez planu')).to_have_count(0)
     klik(a, 'Moje wpisy FIT i GPX')
     expect(a.locator('main')).to_contain_text('Nie masz jeszcze wpisów FIT ani GPX.')
     expect(a.locator('main')).not_to_contain_text('bieg GPX bez planu')

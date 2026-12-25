@@ -339,7 +339,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
           if(x.dostawca==='gpx'){
             el(r,'span','Segmenty GPX · '+x.segmenty+' · czas między punktami z postojami · '+czas(Math.round(x.czasSegmentow)))
             if(x.przerwyZapisu)el(r,'span','Poza segmentami · '+x.przerwyZapisu.toLocaleString('pl-PL')+' s bez zapisu')
-            el(r,'span','Przypisanie segmentów nie zapisuje biegu.'+(zapisPliku?' Aby go zapisać osobno, wybierz „Dodaj bieg GPX bez planu”.':''))
+            el(r,'span','Przypisanie segmentów nie zapisuje biegu.'+(zapisPliku?' Aby go zapisać osobno, wybierz „Dodaj bieg GPX lub TCX bez planu”.':''))
           }
           el(r,'span','Wersja wpisu '+x.wersja+' · '+(x.aktywna?'Przypisano ręcznie':'Wycofano przypisanie'))
           el(r,'span','Plan nr '+x.bieg+' · wersja '+x.plan+' · '+x.termin+(x.aktualna?'':' · archiwalna'))

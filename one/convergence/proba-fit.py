@@ -175,7 +175,7 @@ with tempfile.TemporaryDirectory() as dir, Popen(['node', '--no-warnings', 'prob
             klik(a, 'Moje wpisy FIT i GPX')
             lista = a.locator('.linia').filter(has_text='Bieg bez planu · GPX')
             expect(lista).to_have_count(0)
-            a.locator('summary').filter(has_text='Dodaj bieg GPX bez planu').click()
+            a.locator('summary').filter(has_text='Dodaj bieg GPX lub TCX bez planu').click()
             for komunikat in ('Bieg GPX zapisany w dzienniku', 'Ten ślad jest już w dzienniku'):
                 a.locator('.samodzielny-gpx input').set_input_files(str(gpx))
                 klik(a, 'Potwierdzam zapis GPX do dziennika')
@@ -194,7 +194,7 @@ with tempfile.TemporaryDirectory() as dir, Popen(['node', '--no-warnings', 'prob
             klik(a, 'Moje wpisy FIT i GPX')
             expect(lista).to_contain_text('Wycofany z dziennika')
             # Podobny trening to pytanie, a nie koniec drogi. Bez odpowiedzi nic się nie zapisuje.
-            a.locator('summary').filter(has_text='Dodaj bieg GPX bez planu').click()
+            a.locator('summary').filter(has_text='Dodaj bieg GPX lub TCX bez planu').click()
             a.locator('.samodzielny-gpx input').set_input_files(str(podobne[0]))
             klik(a, 'Potwierdzam zapis GPX do dziennika')
             expect(lista).to_have_count(2)
@@ -242,7 +242,7 @@ with tempfile.TemporaryDirectory() as dir, Popen(['node', '--no-warnings', 'prob
             # Ekran nie proponuje zapisu, którego serwer nie przyjmie, a serwer pytany wprost nadal odmawia.
             expect(k.locator('body')).to_contain_text('Zapis biegów z plików do dziennika nie jest włączony w tej organizacji.')
             expect(k.get_by_role('button', name='Sprawdź zapis FIT w dzienniku')).to_have_count(0)
-            expect(k.get_by_text('Dodaj bieg GPX bez planu')).to_have_count(0)
+            expect(k.get_by_text('Dodaj bieg GPX lub TCX bez planu')).to_have_count(0)
             assert not odmowy, odmowy
             sesja = api('demo', {'konto': 's1'})
             assert api('prawoImportu', {}, sesja) == {'zapis': False}
