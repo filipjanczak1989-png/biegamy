@@ -22,7 +22,7 @@
   },
   "bloki": [
     {
-      "typ": "karty",
+      "blok": "karty",
       "tytul": "Co dostajesz",
       "karty": [
         {
@@ -52,7 +52,7 @@
       ]
     },
     {
-      "typ": "obraz",
+      "blok": "obraz",
       "tytul": "Jedzenie bez zgadywania",
       "akapity": [
         "Zapisujesz posiłek z biblioteki, z przepisu albo z etykiety. Dzień bez wpisu zostaje pusty.",
@@ -63,7 +63,7 @@
       "podpis": "Ekran z aplikacji na danych przykładowych."
     },
     {
-      "typ": "karty",
+      "blok": "karty",
       "tytul": "Ty decydujesz, kto co widzi",
       "karty": [
         {
@@ -81,7 +81,7 @@
       ]
     },
     {
-      "typ": "pytania",
+      "blok": "pytania",
       "tytul": "Częste pytania",
       "pytania": [
         {
@@ -99,7 +99,7 @@
       ]
     },
     {
-      "typ": "wezwanie",
+      "blok": "wezwanie",
       "tytul": "Pierwszy trening możesz wpisać dziś",
       "tekst": "Wybierz cel i zacznij od najbliższego tygodnia.",
       "akcje": [

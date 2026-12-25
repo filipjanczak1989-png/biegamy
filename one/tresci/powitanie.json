@@ -17,7 +17,7 @@
   ],
   "bloki": [
     {
-      "typ": "kroki",
+      "blok": "kroki",
       "tytul": "Pierwsze wejście",
       "kroki": [
         {
@@ -39,7 +39,7 @@
       ]
     },
     {
-      "typ": "karty",
+      "blok": "karty",
       "tytul": "Co z moimi danymi?",
       "karty": [
         {
@@ -57,7 +57,7 @@
       ]
     },
     {
-      "typ": "karty",
+      "blok": "karty",
       "tytul": "Co jest nowe",
       "karty": [
         {
@@ -75,7 +75,7 @@
       ]
     },
     {
-      "typ": "pytania",
+      "blok": "pytania",
       "tytul": "Częste pytania",
       "pytania": [
         {
@@ -89,7 +89,7 @@
       ]
     },
     {
-      "typ": "wezwanie",
+      "blok": "wezwanie",
       "tytul": "Wracamy do biegania",
       "tekst": "Zaloguj się i zobacz swój dzień.",
       "akcje": [

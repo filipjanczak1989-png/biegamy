@@ -11,6 +11,15 @@ const dwa=n=>String(n).padStart(2,'0')
 const czas=s=>s>=3600?Math.floor(s/3600)+':'+dwa(Math.floor(s%3600/60))+':'+dwa(s%60):Math.floor(s/60)+':'+dwa(s%60)
 const oddech=(w,brak)=>w.feel?odczucia[w.feel]:brak
 
+// Jeden wiersz tekstu, w którym liczby są duże. Kropki zostają w treści dla czytnika ekranu i kopiowania, a znikają z widoku.
+function wiersz(p,czesci,{el}){
+  const w=el(p,'p','','sig-wynik')
+  czesci.filter(Boolean).forEach((c,i)=>{
+    if(i)el(w,'i',' · ')
+    Array.isArray(c)?el(w,'strong',c[0]).dataset.miara=c[1]:el(w,'span',c)
+  })
+}
+const tempo=w=>w.grupa==='bieg'&&w.metry>=100?czas(Math.round(w.czas/w.metry*1000))+'/km':''
 // Dziennik zawodnika: każdy trening z odczuciami i rozmową. Trener (cel) widzi to samo bez tego, czego zawodnik mu nie pokazał.
 export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
   const zakres=cel?{cel}:{},narzedzia={el,lista,przycisk,api}
@@ -67,7 +76,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
     el(s,'b','Ten tydzień · od '+dzienMiesiaca(t.od))
     for(const [g,nazwa] of Object.entries(GRUPY)){
       const x=t.grupy[g]
-      if(x.ile)el(s,'p',nazwa+' · '+x.ile+' · '+(x.metry?km(x.metry)+' · ':'')+czas(x.czas))
+      if(x.ile)wiersz(s,[nazwa,[String(x.ile),'treningi'],x.metry?[km(x.metry),'dystans']:null,[czas(x.czas),'czas']],{el})
     }
     if(!Object.values(t.grupy).some(x=>x.ile))el(s,'p','Brak treningów w dzienniku.')
     if(t.bezRodzaju)el(s,'p','Biegi bez oznaczonego rodzaju · '+t.bezRodzaju)
@@ -139,7 +148,8 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
     const dzien=new Date(w.dzien+'T12:00:00Z').toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})
     el(blok,'h2',dzien+(w.nazwa?' · '+w.nazwa:''))
     blok.dataset.grupa=w.grupa
-    el(blok,'p',[w.grupa==='bieg'?'Bieg · '+(w.rodzaj?w.rodzaj+(w.skad==='plan'?' (z planu)':''):'rodzaj nieoznaczony'):w.rodzaj,w.metry?km(w.metry):'',czas(w.czas),w.zegarek?'zegarek':w.dawny?'BiegaMy.run':ZRODLA[w.dostawca]??'zegarek'].filter(Boolean).join(' · '))
+    wiersz(blok,[w.grupa==='bieg'?'Bieg · '+(w.rodzaj?w.rodzaj+(w.skad==='plan'?' (z planu)':''):'rodzaj nieoznaczony'):w.rodzaj,w.metry?[km(w.metry),'dystans']:null,[czas(w.czas),'czas'],
+      w.zegarek?'zegarek':w.dawny?'BiegaMy.run':ZRODLA[w.dostawca]??'zegarek',tempo(w)?[tempo(w),'tempo']:null],{el})
     if(!cel&&w.grupa==='bieg'&&w.dostawca!=='fit')rodzajBiegu(blok,w)
     if(w.odcinki){
       el(blok,'p','Ten bieg jest przypisany do planu z odcinkami. Odczucia i odpowiedź są przy odcinkach.','sub')

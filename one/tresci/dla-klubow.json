@@ -17,7 +17,7 @@
   ],
   "bloki": [
     {
-      "typ": "karty",
+      "blok": "karty",
       "tytul": "Co obsługujesz",
       "karty": [
         {
@@ -39,7 +39,7 @@
       ]
     },
     {
-      "typ": "kroki",
+      "blok": "kroki",
       "tytul": "Pierwszy dzień studia",
       "kroki": [
         {
@@ -57,22 +57,22 @@
       ]
     },
     {
-      "typ": "tekst",
+      "blok": "tekst",
       "tytul": "Dane klientów zostają przy klientach",
       "akapity": [
         "Studio nie widzi dziennika treningowego, odczuć ani żywienia. Te dane należą do osoby i otwiera je tylko jej zgoda dla konkretnego trenera."
       ]
     },
     {
-      "typ": "miejsce",
+      "blok": "miejsce",
       "co": "Zdjęcia prawdziwego studia i zajęć"
     },
     {
-      "typ": "miejsce",
+      "blok": "miejsce",
       "co": "Cennik i zakres dla klubów oraz studiów"
     },
     {
-      "typ": "wezwanie",
+      "blok": "wezwanie",
       "tytul": "Porozmawiajmy o Twoim miejscu",
       "tekst": "Powiedz, ile masz zajęć i ludzi. Pokażemy, jak to ustawić.",
       "akcje": [

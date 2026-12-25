@@ -114,6 +114,19 @@ Metodologia i progi: [`dokumenty/METODOLOGIA-FORMY.md`](dokumenty/METODOLOGIA-FO
 | Nawigacja między modułami | CZĘŚCIOWO | DZIAŁA. „Wróć” prowadzi do poprzedniego ekranu, menu ma stałe grupy | `proba-dziennika.py` |
 | Jednostki i statystyki | CZĘŚCIOWO | DZIAŁA. Kilometry, min:s i min/km, te same sumy na każdym ekranie | `profil-porownanie.test.mjs` |
 
+### BiegaMy Signature i strony publiczne
+
+Wygląd i prowadzenie osoby. Stany macierzy bez zmian, bo nie doszła żadna funkcja serwera. Opis, styki i braki: `convergence/PRZEKAZANIE-SIGNATURE.md`.
+
+| Część | Teraz | Dowód |
+|---|---|---|
+| Centrum dnia zawodnika, pulpit trenera, start studia | Trening na dziś, tydzień i najwyżej trzy sprawy. Trener widzi, kto dziś trenuje i kto wymaga uwagi | `convergence/proba-signature.py`, `proba-dziennika.py` |
+| Wykresy formy, obciążenia, kilometrów, realizacji planu, energii i startów | Jeden komponent, wartości pod palcem i z klawiatury, tabela obok. Brak danych to przerwa, nie zero | jw. |
+| Kalendarz, dziennik, żywienie, jadłospis | Przeciąganie na komputerze, przyciski na telefonie. Duże liczby, skróty pór posiłków | jw. |
+| Profil, społeczność, cele, wyzwania, starty, odznaki | Wizytówka, „Kto co widzi”, podgląd dla innych, wspólne przejścia | jw., obieg dwóch osób |
+| Strony publiczne | 14 stron i wizytówki trenerów, treść w plikach, dane dla wyszukiwarek, domyślnie zamknięte | `publiczne.test.mjs`, `convergence/proba-publiczna.py` |
+| Wybór roli i celu, powrót z BiegaMy.run | Od strony „Zacznij” przez konto do pierwszych kroków. Niczego nie nadaje | jw. |
+
 ## 1. Wniosek
 
 - **Zamknięta Beta:** parytet jej nie blokuje, bo stara aplikacja działa obok. **5 rzeczy w produkcie** (B-1 do B-5) wykonano w fazie II i czekają na audyt. Osobno pozostają bramki odbiorowe B1–B15 z `KANDYDAT-BETA.md`.
@@ -285,7 +298,7 @@ Odbiór drugiego agenta. Etap 1 na `4c837545` i `8bf4ccf9`, faza II na `052fe703
 | Plan biegów na zegarek przez intervals.icu | NIEZWERYFIKOWANE | — | odbiór prywatności nie objął treści: tabele w mapie danych, polecenia w rejestrze izolacji. Treść wysyłana na zewnątrz i tekst ujawnienia bez odbioru prywatności; pytania u prawnika (rozdział 8) | — |
 | Zgłoszenia bólu: zgoda, zakres trenera, izolacja, kopia, usunięcie | DZIAŁA, zamknięte w Becie | — | [P] odbiór 14a: bez zatwierdzonego rozdziału zapis i zakres są zamknięte, w bazach nie ma śladu. Odbiór 14b: trener czyta tylko z zakresem bólu i tylko pokazane zgłoszenie, niepowołani nic, w kopii danych i do usunięcia co do bajtu. Dwie mutacje wykryte | zatwierdzenie tekstu zgody „Ból i dyskomfort” |
 | Profil sportowy, porównywarka | CZĘŚCIOWO | — | [P] profil i porównywarka trenera w przeglądzie z podłożonymi danymi (odbiór 12, pełny odbiór 5). Porównywarka między zawodnikami bez podłożonych danych odbioru prywatności | — |
-| Nadanie, cofnięcie i ponowne nadanie zakresu zdrowotnego | DZIAŁA | — | [P] odbiór 15, 15b, 15c, `zakres-ponowny.test.mjs`, próba Chromium `dziennik`: pierwsze nadanie obejmuje nowe dane, ponowne nie odsłania danych sprzed cofnięcia, nowy trener nie dziedziczy danych zdrowotnych, zawodnik pokazuje wcześniejszą notatkę albo zgłoszenie ponownym zapisem. Okresy liczy Genesis. Opis i ograniczenia: `convergence/CYKL-ZGODY.md`. Żywienie ma granicę co do dnia | — |
+| Nadanie, cofnięcie i ponowne nadanie zakresu zdrowotnego | DZIAŁA | — | [P] odbiór 15, 15b, 15c, `zakres-ponowny.test.mjs`, próba Chromium `dziennik`: pierwsze nadanie obejmuje nowe dane, ponowne nie odsłania danych sprzed cofnięcia, nowy trener nie dziedziczy danych zdrowotnych, zawodnik pokazuje wcześniejszą notatkę albo zgłoszenie ponownym zapisem. Okresy liczy Genesis. Opis i ograniczenia: `convergence/CYKL-ZGODY.md`. Posiłek ma własny czas zapisu, więc granica obowiązuje co do chwili | — |
 | Dokładna granica zgody na żywienie | DZIAŁA | — | [P] `dziennik-jedzenia.test.mjs`, odbiór 15 i 15c, próba Chromium `dziennik`: posiłek niesie chwilę zapisu z zegara serwera, edycja jej nie przesuwa, dawne wpisy bez niej są dla trenera zakryte |
 | Środowisko odbiorowe | DZIAŁA | — | `SRODOWISKO-ODBIORU.md`, `odbior-srodowisko.mjs`: wynik liczy się tylko z kompletnego środowiska | — |
 | Próby Chromium | DZIAŁA | — | [P] wszystkie 31 prób z `proby.mjs` w kompletnym środowisku. 10 porażek z fazy III wynikało z braku `instaluj.mjs` i `caddy` po mojej stronie, a próba `dziennik` kryła prawdziwy błąd ekranu po F1. Naprawił go Klaudiusz III w `50dfa74`, zanim go znalazłem; w złożeniu jest jego wersja | — |

@@ -6,13 +6,13 @@
   "wstep": "Zmiany w aplikacji, starty i akcje. Krótko i bez spamu.",
   "bloki": [
     {
-      "typ": "wpisy",
+      "blok": "wpisy",
       "tytul": "Najnowsze",
       "wpisy": [],
       "pusto": "Pierwszy wpis pojawi się tu wkrótce."
     },
     {
-      "typ": "miejsce",
+      "blok": "miejsce",
       "co": "Pierwsza aktualność",
       "wskazowka": "Data, tytuł i dwa zdania. Dopisuje się ją w pliku tresci/aktualnosci.json."
     }

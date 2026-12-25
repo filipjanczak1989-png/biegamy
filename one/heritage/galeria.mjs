@@ -26,11 +26,17 @@ export function galeria(root,{katalog,historia,spelnione,maksimum,archiwumOne}){
       pokazProbe(arch,w)
     }
   }
-  const ostatnie=el(root,'details')
-  el(ostatnie,'summary','Ostatnio przyznane')
+  const ostatnie=el(root,'section')
+  ostatnie.className='sig-medale'
+  el(ostatnie,'h2','Ostatnio przyznane')
   const widok=[...historia].sort((a,b)=>b.czas-a.czas).slice(0,5)
   if(!widok.length)el(ostatnie,'p','Tu pojawią się Twoje pierwsze osiągnięcia.')
-  for(const z of widok)el(ostatnie,'p',data(z.czas)+' · '+(katalog.find(b=>b.id===z.id)?.name??'Osiągnięcie historyczne')+' · '+z.stan)
+  for(const z of widok){
+    const b=katalog.find(b=>b.id===z.id),m=el(ostatnie,'div')
+    if(b?.plik)Object.assign(el(m,'img'),{src:'/'+b.plik,width:72,height:72,alt:'',onerror(){this.remove()}})
+    el(m,'strong',b?.name??'Osiągnięcie historyczne')
+    el(m,'small',data(z.czas)+' · '+z.stan)
+  }
   const panel=el(root,'div')
   panel.className='wiersz'
   const szukaj=el(el(panel,'label','Szukaj odznaki '),'input')

@@ -12,7 +12,7 @@
   },
   "bloki": [
     {
-      "typ": "miary",
+      "blok": "miary",
       "tytul": "Wyniki",
       "miary": [
         {
@@ -30,18 +30,18 @@
       ]
     },
     {
-      "typ": "tekst",
+      "blok": "tekst",
       "tytul": "Droga od zera",
       "akapity": [
         "Zaczęła od celu 20 minut na 5 km. Dziś jest dowodem, że długoterminowe myślenie działa."
       ]
     },
     {
-      "typ": "miejsce",
+      "blok": "miejsce",
       "co": "Miasto, specjalizacja, uprawnienia i zdjęcie portretowe Kasi"
     },
     {
-      "typ": "wezwanie",
+      "blok": "wezwanie",
       "tytul": "Chcesz trenować z Kasią?",
       "tekst": "Wybierz cel, a pokażemy pierwszy krok.",
       "akcje": [

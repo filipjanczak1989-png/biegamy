@@ -6,7 +6,7 @@
   "wstep": "Trasa nad jeziorem, Twoja postać i licznik metrów. Działa w przeglądarce.",
   "bloki": [
     {
-      "typ": "karty",
+      "blok": "karty",
       "tytul": "Jak to działa",
       "karty": [
         {
@@ -24,18 +24,18 @@
       ]
     },
     {
-      "typ": "tekst",
+      "blok": "tekst",
       "tytul": "Pokaz, który uczciwie mówi, czym jest",
       "akapity": [
         "World jest dziś pokazem w laboratorium. Nie zna Twoich treningów i nie wpływa na plan."
       ]
     },
     {
-      "typ": "miejsce",
+      "blok": "miejsce",
       "co": "Kadry i krótki film z World"
     },
     {
-      "typ": "wezwanie",
+      "blok": "wezwanie",
       "tytul": "Prawdziwe kilometry liczą się gdzie indziej",
       "tekst": "W dzienniku i w Mieście Dobra.",
       "akcje": [

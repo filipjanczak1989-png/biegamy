@@ -34,8 +34,9 @@ export async function widokJadlospisu(root,{el,przycisk,lista,api},{wolno,poZapi
     przycisk(r,'Wcześniejszy tydzień',()=>{od=dodaj(od,-7);return pokaz()})
     if(od!==x.dzis)przycisk(r,'Od dziś',()=>{od=x.dzis;return pokaz()})
     if(dodaj(od,7)<=dodaj(x.dzis,60))przycisk(r,'Następny tydzień',()=>{od=dodaj(od,7);return pokaz()})
+    const siatka=el(s,'div','','sig-kalendarz')
     for(const d of x.dni){
-      const b=el(s,'div','','zapis')
+      const b=el(siatka,'div','','zapis')
       b.dataset.dzienJadlospisu=d.dzien
       el(b,'h3',dzienPl(d.dzien)+(d.dzien===x.dzis?' · dziś':''))
       if(!d.lista.length){el(b,'p','Nic nie zaplanowano.','sub');continue}

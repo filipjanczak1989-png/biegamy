@@ -11,7 +11,7 @@
   },
   "bloki": [
     {
-      "typ": "osoby",
+      "blok": "osoby",
       "tytul": "Twoi trenerzy",
       "osoby": [
         {
@@ -29,7 +29,7 @@
       ]
     },
     {
-      "typ": "karty",
+      "blok": "karty",
       "tytul": "Jak pracujemy",
       "karty": [
         {
@@ -47,17 +47,17 @@
       ]
     },
     {
-      "typ": "miejsce",
+      "blok": "miejsce",
       "co": "Historia BiegaMy słowami Filipa i Kasi",
       "wskazowka": "Kiedy się zaczęło, kto był pierwszy, co się zmieniło. Tekst i dwa lub trzy zdjęcia z treningów."
     },
     {
-      "typ": "miejsce",
+      "blok": "miejsce",
       "co": "Zdjęcia z treningów i startów grupy",
       "wskazowka": "Potrzebna zgoda osób na zdjęciach."
     },
     {
-      "typ": "wezwanie",
+      "blok": "wezwanie",
       "tytul": "Chcesz biegać z nami?",
       "tekst": "Powiedz, na czym Ci zależy. Pokażemy, od czego zacząć.",
       "akcje": [

@@ -17,7 +17,7 @@ export function przygotuj(cel){
       createHash('sha256').update(dane).digest('hex')!==hash)throw Error('Sprawdź '+f)
     pliki.set(n,dane)
   }
-  for(const n of ['panel.mjs','lista-tygodnia.mjs','dane.mjs','cele.mjs','styl.css','postep.mjs','prowadzenie.mjs','lokalnie.mjs','telefon.mjs','asysta.mjs','posilki.mjs','mikro.mjs','tygodnie.mjs','jadlo.mjs','odczucia.mjs'])dodaj(n,n)
+  for(const n of ['panel.mjs','signature.mjs','lista-tygodnia.mjs','dane.mjs','cele.mjs','styl.css','postep.mjs','prowadzenie.mjs','lokalnie.mjs','telefon.mjs','asysta.mjs','posilki.mjs','mikro.mjs','tygodnie.mjs','jadlo.mjs','odczucia.mjs'])dodaj(n,n)
   dodaj('js/tekst.mjs','../js/tekst.mjs')
   dodaj('js/przepisy-szukaj.mjs','../js/przepisy-szukaj.mjs')
   dodaj('js/jedzenie-paliwo.mjs','../js/jedzenie-paliwo.mjs')

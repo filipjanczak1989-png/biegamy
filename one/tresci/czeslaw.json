@@ -6,7 +6,7 @@
   "wstep": "Postać, która prowadzi przez krótkie ćwiczenia i mobilność. „Najpierw zrób sobie miejsce.”",
   "bloki": [
     {
-      "typ": "karty",
+      "blok": "karty",
       "tytul": "Co robi",
       "karty": [
         {
@@ -24,7 +24,7 @@
       ]
     },
     {
-      "typ": "tekst",
+      "blok": "tekst",
       "tytul": "Czego nie robi",
       "akapity": [
         "Czesław nie jest trenerem ani sztuczną inteligencją, która zna Twoje treningi. Nie układa planu, nie ocenia zdrowia i nie zastępuje człowieka.",
@@ -32,11 +32,11 @@
       ]
     },
     {
-      "typ": "miejsce",
+      "blok": "miejsce",
       "co": "Portret Czesława do publikacji i jego krótka historia"
     },
     {
-      "typ": "wezwanie",
+      "blok": "wezwanie",
       "tytul": "Zobacz resztę świata BiegaMy",
       "tekst": "Czesław mieszka obok World i Miasta Dobra.",
       "akcje": [

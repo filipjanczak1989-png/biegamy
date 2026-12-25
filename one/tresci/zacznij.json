@@ -12,7 +12,7 @@
   ],
   "bloki": [
     {
-      "typ": "wybor",
+      "blok": "wybor",
       "tytul": "Biegam",
       "wstep": "Wybierz cel. Po wejściu zaproponujemy plan i pierwszy krok.",
       "opcje": [
@@ -45,7 +45,7 @@
       "id": "zawodnik"
     },
     {
-      "typ": "wybor",
+      "blok": "wybor",
       "tytul": "Trenuję innych",
       "opcje": [
         {
@@ -62,7 +62,7 @@
       "id": "trener"
     },
     {
-      "typ": "wybor",
+      "blok": "wybor",
       "tytul": "Prowadzę klub lub studio",
       "opcje": [
         {
@@ -79,7 +79,7 @@
       "id": "studio"
     },
     {
-      "typ": "pytania",
+      "blok": "pytania",
       "tytul": "Zanim zaczniesz",
       "pytania": [
         {

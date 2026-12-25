@@ -6,11 +6,11 @@ import {fileURLToPath} from 'node:url'
 import {join} from 'node:path'
 
 const TU=fileURLToPath(new URL('./',import.meta.url)),WZORZEC=join(TU,'tresci')
-export const STRONY=['start','o-nas','dla-zawodnikow','dla-trenerow','dla-klubow','trenerzy','czeslaw','world','miasto-dobra','aktualnosci','pomoc','kontakt','zacznij','powitanie']
+export const STRONY=['start','o-biegamy','dla-zawodnikow','dla-trenerow','dla-klubow','trenerzy','czeslaw','world','miasto-dobra','aktualnosci','pomoc','kontakt','zacznij','powitanie']
 const adresStrony=n=>'/'+(n==='start'?'witaj':n)
 // Publiczna wizytówka trenera, klubu lub studia. To treść redakcyjna za zgodą tej osoby lub miejsca, a nie konto ani profil z aplikacji.
 const RODZAJE={trener:'Trenerzy',klub:'Kluby',studio:'Studia'},NAZWA_PROFILU=/^[a-z0-9]+(-[a-z0-9]+)*$/
-const MENU=['dla-zawodnikow','dla-trenerow','dla-klubow','miasto-dobra','o-nas','pomoc'],STOPKA=[['BiegaMy',['o-nas','trenerzy','aktualnosci','kontakt','pomoc']],['Dla kogo',['dla-zawodnikow','dla-trenerow','dla-klubow','powitanie']],['Świat BiegaMy',['miasto-dobra','czeslaw','world']]]
+const MENU=['dla-zawodnikow','dla-trenerow','dla-klubow','miasto-dobra','o-biegamy','pomoc'],STOPKA=[['BiegaMy',['o-biegamy','trenerzy','aktualnosci','kontakt','pomoc']],['Dla kogo',['dla-zawodnikow','dla-trenerow','dla-klubow','powitanie']],['Świat BiegaMy',['miasto-dobra','czeslaw','world']]]
 const OBRAZY={
   'filip-kasia':[750,1000,'media/filip-kasia.webp','media/filip-kasia-480.webp',480],
   'ekran-dzis':[640,1247],'ekran-plan':[640,1247],'ekran-forma':[640,1247],'ekran-zywienie':[640,1247],'ekran-trener':[1280,800],'ekran-forma-duzy':[1280,800],
@@ -49,9 +49,9 @@ export function sprawdz(s,profil=false){
   if(profil&&!Object.hasOwn(RODZAJE,s.rodzaj))zle('„rodzaj” to trener, klub albo studio.')
   if(!Array.isArray(s.bloki))zle('Brakuje listy „bloki”.')
   s.bloki.forEach((b,i)=>{
-    const wzor=TYPY[b?.typ],gdzie='Blok '+(i+1)+' ('+b?.typ+'): '
+    const wzor=TYPY[b?.blok],gdzie='Blok '+(i+1)+' ('+b?.blok+'): '
     if(!wzor)zle(gdzie+'nieznany typ.')
-    for(const k of Object.keys(b))if(k!=='typ'&&!Object.hasOwn(wzor,k))zle(gdzie+'nieznane pole „'+k+'”.')
+    for(const k of Object.keys(b))if(k!=='blok'&&!Object.hasOwn(wzor,k))zle(gdzie+'nieznane pole „'+k+'”.')
     for(const [k,w] of Object.entries(wzor)){
       if(!Array.isArray(w)){
         if(b[k]===undefined&&!w)continue
@@ -66,7 +66,7 @@ export function sprawdz(s,profil=false){
       }
     }
     if(b.id!==undefined&&!/^[a-z-]+$/.test(b.id))zle(gdzie+'„id” to małe litery bez spacji.')
-    if(b.typ==='obraz'&&!Object.hasOwn(OBRAZY,b.plik))zle(gdzie+'nieznany plik „'+b.plik+'”.')
+    if(b.blok==='obraz'&&!Object.hasOwn(OBRAZY,b.plik))zle(gdzie+'nieznany plik „'+b.plik+'”.')
   })
   return s
 }
@@ -129,8 +129,8 @@ export function publiczne({podglad=true,adres='',indeksuj=false,katalog=WZORZEC}
   const wizytowki=()=>profile().flatMap(id=>{try{return [{id,...wczytaj('profile/'+id)}]}catch(b){console.error(b.message);return []}})
   const nazwaMenu=n=>wczytaj(n).menu??wczytaj(n).tytul,link=(n,tu)=>`<a href="${adresStrony(n)}"${n===tu?' aria-current="page"':''}>${e(nazwaMenu(n))}</a>`
   function strona(n){
-    const s=wczytaj(n),pelny=n==='start'?s.tytul:s.tytul+' · BiegaMy',profil=n.startsWith('profile/'),url=adres+(profil?'/trenerzy/'+n.slice(8):adresStrony(n)),widoczne=s.bloki.filter(b=>podglad||b.typ!=='miejsce')
-    const pytania=s.bloki.filter(b=>b.typ==='pytania').flatMap(b=>b.pytania),czysty=x=>x.replace(/\*\*(.+?)\*\*/g,'$1').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1')
+    const s=wczytaj(n),pelny=n==='start'?s.tytul:s.tytul+' · BiegaMy',profil=n.startsWith('profile/'),url=adres+(profil?'/trenerzy/'+n.slice(8):adresStrony(n)),widoczne=s.bloki.filter(b=>podglad||b.blok!=='miejsce')
+    const pytania=s.bloki.filter(b=>b.blok==='pytania').flatMap(b=>b.pytania),czysty=x=>x.replace(/\*\*(.+?)\*\*/g,'$1').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1')
     const dane=[{'@context':'https://schema.org','@type':'WebPage',name:pelny,description:s.opis,inLanguage:'pl',...(adres?{url}:{}),isPartOf:{'@type':'WebSite',name:'BiegaMy',...(adres?{url:adres+'/witaj'}:{})}},
       ...(pytania.length?[{'@context':'https://schema.org','@type':'FAQPage',mainEntity:pytania.map(p=>({'@type':'Question',name:czysty(p.pytanie),acceptedAnswer:{'@type':'Answer',text:czysty(p.odpowiedz)}}))}]:[])]
     return `<!doctype html>
@@ -163,7 +163,7 @@ ${adres?`<link rel="canonical" href="${url}">\n<meta property="og:url" content="
 </header>
 <main id="tresc" tabindex="-1">
 <section class="gora${s.obraz?' z-obrazem':''}"><div>${s.nadtytul?`<p class="nad">${t(s.nadtytul)}</p>`:''}<h1>${t(s.naglowek)}</h1><p class="lid">${t(s.wstep)}</p>${akcje(s.akcje)}</div>${s.obraz?foto(s.obraz,'',true):''}</section>
-${widoczne.map(b=>`<section class="blok ${b.typ}"${b.id?` id="${e(b.id)}"`:''}>${BLOKI[b.typ](b,b.typ==='profile'?wizytowki():null)}</section>`).join('\n')}
+${widoczne.map(b=>`<section class="blok ${b.blok}"${b.id?` id="${e(b.id)}"`:''}>${BLOKI[b.blok](b,b.blok==='profile'?wizytowki():null)}</section>`).join('\n')}
 </main>
 <footer class="stopka"><div>${STOPKA.map(([nazwa,l])=>`<nav aria-label="${nazwa}"><b>${nazwa}</b>${l.map(x=>link(x,n)).join('')}</nav>`).join('')}
 <nav aria-label="Zasady"><b>Zasady</b><a href="/regulamin">Regulamin</a><a href="/prywatnosc">Polityka prywatności</a><a href="/ograniczenia">Co działa w Becie</a></nav></div>
@@ -178,7 +178,7 @@ ${widoczne.map(b=>`<section class="blok ${b.typ}"${b.id?` id="${e(b.id)}"`:''}>$
   if(katalog===WZORZEC)for(const id of profile())wczytaj('profile/'+id)
   return {
     // Miejsca na materiały, których jeszcze nie ma. Przed otwarciem dla wszystkich lista powinna być pusta.
-    miejsca:()=>[...STRONY,...wizytowki().map(p=>'profile/'+p.id)].flatMap(n=>wczytaj(n).bloki.filter(b=>b.typ==='miejsce').map(b=>n+': '+b.co)),
+    miejsca:()=>[...STRONY,...wizytowki().map(p=>'profile/'+p.id)].flatMap(n=>wczytaj(n).bloki.filter(b=>b.blok==='miejsce').map(b=>n+': '+b.co)),
     plik(url){
       if(adresy.has(url))return {typ:'text/html;charset=utf-8',tresc:strona(adresy.get(url))}
       const id=/^\/trenerzy\/([a-z0-9-]+)$/.exec(url)?.[1]

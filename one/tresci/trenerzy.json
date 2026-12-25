@@ -6,17 +6,17 @@
   "wstep": "Poznaj osoby i miejsca, zanim dołączysz.",
   "bloki": [
     {
-      "typ": "profile",
+      "blok": "profile",
       "tytul": "Trenerzy",
       "pusto": "Pierwsze wizytówki pojawią się tu wkrótce."
     },
     {
-      "typ": "miejsce",
+      "blok": "miejsce",
       "co": "Wizytówki klubów i studiów, które działają w BiegaMy",
       "wskazowka": "Nazwa, miasto, opis i zdjęcia od samego miejsca, za jego zgodą. Każda wizytówka to jeden plik w tresci/profile."
     },
     {
-      "typ": "wezwanie",
+      "blok": "wezwanie",
       "tytul": "Prowadzisz klub lub studio?",
       "tekst": "Zobacz, jak wygląda codzienna praca w BiegaMy.",
       "akcje": [

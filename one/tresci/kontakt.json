@@ -6,12 +6,12 @@
   "wstep": "Po drugiej stronie są ludzie, nie automat.",
   "bloki": [
     {
-      "typ": "miejsce",
+      "blok": "miejsce",
       "co": "Adres e-mail do kontaktu publicznego",
       "wskazowka": "Potwierdza Dyrektor. Przycisk dopisuje się jako adres mailto: w pliku tresci/kontakt.json."
     },
     {
-      "typ": "karty",
+      "blok": "karty",
       "tytul": "O czym piszesz?",
       "karty": [
         {
@@ -33,14 +33,14 @@
       ]
     },
     {
-      "typ": "tekst",
+      "blok": "tekst",
       "tytul": "Masz już konto?",
       "akapity": [
         "Do trenera najszybciej napiszesz w aplikacji, w „Rozmowy”. Odpowiedzi na częste pytania są w [Pomocy](/pomoc)."
       ]
     },
     {
-      "typ": "miejsce",
+      "blok": "miejsce",
       "co": "Profile społecznościowe BiegaMy, które mają być tu podlinkowane"
     }
   ]

@@ -57,7 +57,7 @@ test('bez decyzji o otwarciu strony nie wpuszczają wyszukiwarek, a miejsca na m
 
 test('treść redaktora nie wstrzyknie kodu ani niebezpiecznego adresu',t=>{
   const {k,zapisz}=katalog(t),s=czytaj('kontakt'),atak='<img src=x onerror=alert(1)>"\'</script><script>'
-  zapisz('kontakt',{...s,tytul:atak,opis:atak,naglowek:atak,wstep:atak+' [zły](javascript:alert(1)) [obcy](//zly.test) [dobry](/pomoc)',bloki:[{typ:'pytania',tytul:atak,pytania:[{pytanie:atak,odpowiedz:atak}]}]})
+  zapisz('kontakt',{...s,tytul:atak,opis:atak,naglowek:atak,wstep:atak+' [zły](javascript:alert(1)) [obcy](//zly.test) [dobry](/pomoc)',bloki:[{blok:'pytania',tytul:atak,pytania:[{pytanie:atak,odpowiedz:atak}]}]})
   const h=publiczne({katalog:k,adres:ADRES}).plik('/kontakt').tresc
   assert.ok(!h.includes('<img src=x')&&!h.includes('</script><script>'))
   assert.ok(!/href="(javascript:|\/\/)/.test(h)&&h.includes('<a href="/pomoc">dobry</a>'))
@@ -66,19 +66,19 @@ test('treść redaktora nie wstrzyknie kodu ani niebezpiecznego adresu',t=>{
 })
 
 test('zmiana pliku działa od razu, a zepsuty plik zostawia ostatnią dobrą wersję',t=>{
-  const {k,zapisz}=katalog(t),s=czytaj('o-nas'),cicho=console.error,powody=[]
+  const {k,zapisz}=katalog(t),s=czytaj('o-biegamy'),cicho=console.error,powody=[]
   const p=publiczne({katalog:k})
   t.after(()=>{console.error=cicho})
   console.error=x=>powody.push(x)
-  zapisz('o-nas',{...s,naglowek:'Nowy nagłówek'})
-  assert.match(p.plik('/o-nas').tresc,/<h1>Nowy nagłówek<\/h1>/)
-  for(const zly of ['{',{...s,naglowek:''},{...s,obcePole:1},{...s,bloki:[{typ:'nieznany'}]},{...s,opis:'x'.repeat(171)}]){
-    zapisz('o-nas',zly)
-    assert.match(p.plik('/o-nas').tresc,/<h1>Nowy nagłówek<\/h1>/)
+  zapisz('o-biegamy',{...s,naglowek:'Nowy nagłówek'})
+  assert.match(p.plik('/o-biegamy').tresc,/<h1>Nowy nagłówek<\/h1>/)
+  for(const zly of ['{',{...s,naglowek:''},{...s,obcePole:1},{...s,bloki:[{blok:'nieznany'}]},{...s,opis:'x'.repeat(171)}]){
+    zapisz('o-biegamy',zly)
+    assert.match(p.plik('/o-biegamy').tresc,/<h1>Nowy nagłówek<\/h1>/)
   }
   assert.equal(powody.length,5)
-  zapisz('o-nas',s)
-  assert.ok(!p.plik('/o-nas').tresc.includes('Nowy nagłówek'))
+  zapisz('o-biegamy',s)
+  assert.ok(!p.plik('/o-biegamy').tresc.includes('Nowy nagłówek'))
 })
 
 test('wizytówka: dopisany plik daje stronę i miejsce na liście, usunięty znika, a zepsuty nie psuje reszty',t=>{

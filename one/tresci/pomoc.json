@@ -16,7 +16,7 @@
   ],
   "bloki": [
     {
-      "typ": "pytania",
+      "blok": "pytania",
       "tytul": "Konto i wejście",
       "pytania": [
         {
@@ -34,7 +34,7 @@
       ]
     },
     {
-      "typ": "pytania",
+      "blok": "pytania",
       "tytul": "Trening i zegarek",
       "pytania": [
         {
@@ -52,7 +52,7 @@
       ]
     },
     {
-      "typ": "pytania",
+      "blok": "pytania",
       "tytul": "Prywatność",
       "pytania": [
         {
@@ -70,7 +70,7 @@
       ]
     },
     {
-      "typ": "tekst",
+      "blok": "tekst",
       "tytul": "Boli Cię albo źle się czujesz?",
       "akapity": [
         "One nie zastępuje lekarza. Przerwij trening i skontaktuj się ze specjalistą, a w nagłym przypadku zadzwoń pod 112."

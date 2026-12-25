@@ -5,7 +5,7 @@ Tu zmieniasz teksty stron publicznych. Nie trzeba dotykać kodu ani wydawać now
 | Plik | Adres |
 |---|---|
 | `start.json` | `/witaj` |
-| `o-nas.json`, `dla-zawodnikow.json`, `dla-trenerow.json`, `dla-klubow.json`, `trenerzy.json` | taki sam jak nazwa pliku |
+| `o-biegamy.json`, `dla-zawodnikow.json`, `dla-trenerow.json`, `dla-klubow.json`, `trenerzy.json` | taki sam jak nazwa pliku |
 | `czeslaw.json`, `world.json`, `miasto-dobra.json`, `aktualnosci.json`, `pomoc.json`, `kontakt.json` | taki sam jak nazwa pliku |
 | `zacznij.json`, `powitanie.json` | wybór drogi na start i strona dla obecnych użytkowników |
 | `profile/<nazwa>.json` | `/trenerzy/<nazwa>`, wizytówka trenera, klubu albo studia |
@@ -24,7 +24,7 @@ własny katalog ma `profile`, liczą się tylko wizytówki z niego, więc usuni�
 `tytul`, `opis` (do 170 znaków, widać go w wyszukiwarce i przy udostępnianiu), `naglowek` i `wstep` są wymagane. `menu`, `nadtytul`, `akcje` i
 `obraz` są opcjonalne. Wizytówka ma jeszcze `rodzaj`: `trener`, `klub` albo `studio`. `bloki` to kolejne części strony:
 
-| Typ | Co pokazuje |
+| `blok` | Co pokazuje |
 |---|---|
 | `karty`, `kroki`, `tekst`, `osoby`, `miary` | tekst w kartach, w krokach, zwykły, o ludziach, duże liczby |
 | `obraz` | tekst obok zdjęcia lub ekranu aplikacji |

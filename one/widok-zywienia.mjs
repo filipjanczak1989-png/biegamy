@@ -58,8 +58,9 @@ function tydzienJedzenia(r,t,{el},od=null){
   for(const x of mikro(t.mikro,t.wpisy))el(b,'p',x)
 }
 function wpisy(r,d,{el},akcje){
+  const siatka=el(r,'div','','sig-posilki')
   for(const w of d.lista){
-    const b=el(r,'section','','zapis')
+    const b=el(siatka,'section','','zapis')
     b.dataset.posilek=w.nazwa||w.pora
     el(b,'b',w.pora+(w.nazwa?' · '+w.nazwa:'')+' · '+l(w.kcal)+' kcal')
     if(w.makro)el(b,'p',l(w.gramy)+' g · '+makro(w.makro))
@@ -110,6 +111,15 @@ export async function widokZywienia(n){
     el(miejsce,'h2',dzienPl(data))
     sumy(miejsce,x.dzien,x.cel,n)
     if(!wolno)prosbaOZgode(miejsce,el,'zywienie')
+    else{
+      // Pory dnia jako skróty: widać, co już zapisane, a dotknięcie pustej otwiera wpis na tę porę.
+      const pory=plytki(miejsce)
+      pory.classList.add('sig-pory')
+      for(const [i,p] of x.posilki.entries()){
+        const swoje=x.dzien.lista.filter(w=>w.pora===p)
+        kafel(pory,{nazwa:p,wartosc:swoje.length?l(swoje.reduce((s,w)=>s+w.kcal,0)):'+',jednostka:swoje.length?'kcal':'',opis:swoje.length?'dodaj kolejny':'dodaj',ton:swoje.length?'jest':'',akcja:()=>formularz.naPore(i)})
+      }
+    }
     wpisy(miejsce,x.dzien,n,(b,w)=>{
       const a=el(b,'div','','wiersz'),nazwa=w.nazwa||w.pora
       if(wolno)przycisk(a,'Popraw',()=>formularz.wypelnij(w)).setAttribute('aria-label','Popraw · '+nazwa)
@@ -179,6 +189,7 @@ export async function widokZywienia(n){
         otworz()
         return 'Popraw dane i zapisz zmianę.'
       },
+      naPore(i){if(wersja===null)pora.value=String(i);otworz();nazwa.focus({preventScroll:true})},
       // Zaplanowany posiłek bez wartości: ten sam klucz, więc po zapisie jadłospis pozna, że jest już w dzienniku.
       zPlanu(w){
         id=w.klucz

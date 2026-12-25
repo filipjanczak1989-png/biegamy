@@ -22,7 +22,7 @@
   },
   "bloki": [
     {
-      "typ": "karty",
+      "blok": "karty",
       "tytul": "Codzienna praca",
       "karty": [
         {
@@ -52,7 +52,7 @@
       ]
     },
     {
-      "typ": "kroki",
+      "blok": "kroki",
       "tytul": "Jak zacząć",
       "kroki": [
         {
@@ -70,7 +70,7 @@
       ]
     },
     {
-      "typ": "tekst",
+      "blok": "tekst",
       "tytul": "Zaufanie na piśmie",
       "akapity": [
         "Zawodnik nadaje zgodę osobno na plan, treningi, odczucia i żywienie. Gdy ją cofnie, tracisz wgląd od razu. Gdy nada ją ponownie, wcześniejsze wpisy nie otwierają się same.",
@@ -78,11 +78,11 @@
       ]
     },
     {
-      "typ": "miejsce",
+      "blok": "miejsce",
       "co": "Warunki współpracy i cennik dla trenerów"
     },
     {
-      "typ": "wezwanie",
+      "blok": "wezwanie",
       "tytul": "Zacznij od jednej osoby",
       "tekst": "Jeden zawodnik wystarczy, żeby sprawdzić, czy to Twój sposób pracy.",
       "akcje": [

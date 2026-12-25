@@ -1,5 +1,6 @@
 import {celTygodnia} from '/cele.mjs'
 import {prosbaOZgode} from '/odczucia.mjs'
+import {pusty} from '/signature.mjs'
 async function sekcja(typ,cel=null,od=null){
   const {widok}=await import('/widok.mjs')
   async function uruchom(nazwa,d){
@@ -305,8 +306,9 @@ async function wykonaj(akcja){
     stan.textContent=lokalny?(e.message==='409'?'Zmienił się dzień lub stan zapisu. Odśwież widok.':'Nie można odczytać danych. Sprawdź pamięć i odśwież widok.'):({'429':'Osiągnięto dzienny limit. Spróbuj jutro.','404':'Ta treść nie jest już widoczna.','428':'Ten zapis wymaga Twojej zgody na dane o zdrowiu. Zdecydujesz w Moim koncie, w zakładce Dane o zdrowiu.','503':'Nie można potwierdzić stanu próby. Sprawdź lokalny zapis i uruchom serwer ponownie.','401':'Sesja wygasła. Wybierz konto testowe.','403':'Brak dostępu do tej operacji.','409':'Dane się zmieniły lub przekroczono limit. Odśwież widok.','400':'Sprawdź dane formularza.',...(beta?bledyBety:{})})[e.message]??(beta?'Serwer':'Serwer lokalny')+' nie odpowiada. Sprawdź stan przed ponowieniem.'
     if(e.message==='401')sesja=null
     if(!lokalny&&e.name==='TypeError')stan.textContent='Utracono połączenie. Po jego odzyskaniu odśwież widok i sprawdź, czy operacja została zapisana.'
-    przycisk(root,'Odśwież',()=>sesja?pokaz():wejscie())
-    if(!lokalny)przycisk(root,beta?'Zaloguj się':'Wybierz konto',wejscie)
+    const karta=pusty(root,{znak:'uwaga',tytul:'Nie udało się dokończyć'})
+    przycisk(karta,'Odśwież',()=>sesja?pokaz():wejscie())
+    if(!lokalny)przycisk(karta,beta?'Zaloguj się':'Wybierz konto',wejscie)
   }finally{root.setAttribute('aria-busy','false');blokada=false;root.inert=pasek.inert=false;if(skroty)skroty.inert=false}
 }
 // Sesja otwarta na stronie logowania. Przekazujemy ją raz, w tej samej karcie, i od razu kasujemy.
@@ -334,6 +336,7 @@ async function wejscie(){
     el(root,'h1','BiegaMy One')
     el(root,'p','Zaloguj się tym samym kontem, którego używasz w BiegaMy.run.')
     el(root,'a','Zaloguj się','centrum-link').href='/genesis'
+    el(root,'a','Poznaj BiegaMy','centrum-link').href='/witaj'
     return
   }
   // Publiczne są tylko stałe fikcyjne persony próby, niezależne od listy kont serwera.

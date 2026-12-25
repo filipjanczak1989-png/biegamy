@@ -22,7 +22,7 @@
   },
   "bloki": [
     {
-      "typ": "wybor",
+      "blok": "wybor",
       "tytul": "Po co tu jesteś?",
       "opcje": [
         {
@@ -43,7 +43,7 @@
       ]
     },
     {
-      "typ": "obraz",
+      "blok": "obraz",
       "tytul": "Otwierasz i wiesz, co dziś",
       "akapity": [
         "Ekran główny pokazuje trening na dziś, cały tydzień i najwyżej trzy sprawy, które naprawdę czekają.",
@@ -59,7 +59,7 @@
       "podpis": "Ekran z aplikacji na danych przykładowych."
     },
     {
-      "typ": "obraz",
+      "blok": "obraz",
       "tytul": "Forma na wykresie, a nie na wyczucie",
       "akapity": [
         "Widzisz, jak zmieniają się Twoja forma, zmęczenie i świeżość, oraz ile obciążenia było w każdym tygodniu.",
@@ -70,7 +70,7 @@
       "podpis": "Ekran z aplikacji na danych przykładowych."
     },
     {
-      "typ": "karty",
+      "blok": "karty",
       "tytul": "Trening to nie tylko kilometry",
       "karty": [
         {
@@ -94,17 +94,17 @@
       ]
     },
     {
-      "typ": "cytat",
+      "blok": "cytat",
       "tekst": "„Nie obiecuję, że będzie łatwo. Obiecuję, że będzie warto.”",
       "podpis": "Filip i Kasia, trenerzy BiegaMy"
     },
     {
-      "typ": "miejsce",
+      "blok": "miejsce",
       "co": "Prawdziwe opinie zawodników, za ich zgodą",
       "wskazowka": "Imię, zdjęcie i dwa zdania od osoby. Bez zgody niczego nie publikujemy."
     },
     {
-      "typ": "wezwanie",
+      "blok": "wezwanie",
       "tytul": "Zacznij od pierwszego tygodnia",
       "tekst": "Wybierz, czego szukasz, a pokażemy najkrótszą drogę.",
       "akcje": [

@@ -369,7 +369,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
       if(celImportu)el(root,'p','Wkład do celu One w tygodniu importu · '+kmy(celImportu.suma)+' · '+celImportu.procent+'%')
       for(const [i,o] of cele.entries()){
         const a=el(root,'article')
-        el(a,'h2',['Tydzień','Miesiąc','Rok'][i]+' od '+dataPl(o.start))
+        el(a,'h2',i===2?'Rok '+o.start.slice(0,4):['Tydzień','Miesiąc'][i]+' od '+dataPl(o.start))
         el(a,'p',kmy(o.metry)+' · '+(o.sekundy===null?'brak pełnego czasu':zegar(o.sekundy))+' · dni z biegiem '+o.dni+' · starty '+o.starty)
         if(o.osiagniete.length)el(a,'p','Osiągnięte cele · '+o.osiagniete.join(', '))
       }

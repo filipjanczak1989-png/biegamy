@@ -12,7 +12,7 @@
   },
   "bloki": [
     {
-      "typ": "miary",
+      "blok": "miary",
       "tytul": "Wyniki",
       "miary": [
         {
@@ -30,18 +30,18 @@
       ]
     },
     {
-      "typ": "tekst",
+      "blok": "tekst",
       "tytul": "Jak trenuje innych",
       "akapity": [
         "Trener samouk z wieloletnim stażem startowym. Doświadczenie z tras, nie tylko z książek."
       ]
     },
     {
-      "typ": "miejsce",
+      "blok": "miejsce",
       "co": "Miasto, specjalizacja, uprawnienia i zdjęcie portretowe Filipa"
     },
     {
-      "typ": "wezwanie",
+      "blok": "wezwanie",
       "tytul": "Chcesz trenować z Filipem?",
       "tekst": "Wybierz cel, a pokażemy pierwszy krok.",
       "akcje": [

@@ -1,4 +1,5 @@
 import {zmniejsz} from './heritage/aparat.mjs'
+import {pusty} from './signature.mjs'
 const klucz=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
 const kiedy=t=>new Date(t).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Warsaw'})
 const src=jpeg=>'data:image/jpeg;base64,'+jpeg
@@ -244,7 +245,7 @@ export async function widokPowiadomien(n,otworz,dalej){
     await dalej()
     return 'Oznaczono jako przeczytane.'
   })
-  if(!wpisy.length&&!nowe.length)el(s,'p','Nie ma nic nowego.')
+  if(!wpisy.length&&!nowe.length)pusty(s,{znak:'wiadomosc',tytul:'Nie ma nic nowego.'})
   const stare=zdarzenia.filter(z=>!z.nowa)
   if(stare.length){
     const d=el(root,'details')
