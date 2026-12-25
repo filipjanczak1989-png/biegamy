@@ -10,7 +10,7 @@
 //   osobowe   false z powodem, gdy tabela nie dotyczy osób.
 import {bezTetna} from '../lapy.mjs'
 import {ZGODY_AI} from '../genesis/zdarzenia.mjs'
-export const WERSJA_MAPY=5
+export const WERSJA_MAPY=6
 
 // Pole, które nie jest dokumentem, trafia do kopii takie, jakie jest.
 const j=x=>{if(x===null||x===undefined)return null;try{return JSON.parse(x)}catch{return x}}
@@ -175,6 +175,10 @@ export const MAPA={
     heritage_podstawy:{kolumny:"nr,podstawa",usun:"nr IN (SELECT nr FROM heritage_decyzje WHERE konto=:k)",kopia:zwykla("Podstawy decyzji o odznakach","nr IN (SELECT nr FROM heritage_decyzje WHERE konto=:k)")},
     heritage_decyzje:{kolumny:"nr,org,konto,id,stan,czas,autor,powod",usun:"konto=:k",zostaje:{autor:"Decyzja o cudzej odznace"},kopia:zwykla("Historia decyzji o odznakach","konto=:k",{pomin:["autor"]})},
     heritage_oceny:{kolumny:"org,konto,nr,czas,reguly,wynik",usun:"konto=:k",kopia:zwykla("Oceny odznak","konto=:k",{json:["wynik"]})},
+    u3_stan:{kolumny:'org,konto,dane',usun:'konto=:k',kopia:zwykla('Atlas World','konto=:k',{json:['dane']})},
+    u3_czas:{kolumny:'org,konto,szlak,czas,slad',usun:'konto=:k',kopia:zwykla('Duchy World','konto=:k',{json:['slad']})},
+    u3_odcinki:{kolumny:'org,konto,szlak,nr,czas',usun:'konto=:k',kopia:zwykla('Odcinki World','konto=:k')},
+    u3_suma:{kolumny:'org,id,metry,n',osobowe:false,powod:'Suma anonimowa bez uczestników'},
     heritage_medale:{kolumny:"org,konto,id,nr,czas",usun:"konto=:k",kopia:zwykla("Przyznane odznaki","konto=:k")},
     heritage_import:{kolumny:'nr,org,konto,para,n,podpis,pomiar',usun:'konto=:k',kopia:zwykla('Aktywności widoczne dla Heritage','konto=:k',{pomin:['podpis'],json:['pomiar']})},
     heritage_stan:{kolumny:'org,konto,v,h',usun:'konto=:k',technika:'Numer wersji i skrót aktywności, bez treści'},

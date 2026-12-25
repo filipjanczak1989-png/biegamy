@@ -87,7 +87,7 @@ export function organizator(db,{katalog,odczyt,zegar=Date.now}){
     const tablica=uczestnicy.filter(u=>u.tablica===true).map(u=>nazwa(u.alias)).slice(0,40)
     const czlonkowie=[...grupy.values()]
     const reszta=uczestnicy.length-czlonkowie.reduce((n,g)=>n+g.n,0)
-    const podzial=jawne&&!anonim.n&&czlonkowie.every(g=>g.n>=3)&&(reszta===0||reszta>=3)
+    const podzial=jawne&&!wynik.odeszli&&!anonim.n&&czlonkowie.every(g=>g.n>=3)&&(reszta===0||reszta>=3)
     const sponsorzy=e.sponsorzy.map(s=>{
       wymagaj([s.groszeKm,s.limitGr].every(x=>Number.isSafeInteger(x)&&x>=0))
       const tekst=(s.tablica===true?nazwa(s.nazwa):'Sponsor anonimowy')+' · '+kwota(s.groszeKm)+'/km · do '+kwota(s.limitGr)
@@ -96,6 +96,8 @@ export function organizator(db,{katalog,odczyt,zegar=Date.now}){
       return tekst+' · deklaracja '+kwota(gr>BigInt(s.limitGr)?s.limitGr:Number(gr))
     })
     const postep=metry===null?0:Math.min(4,Math.floor(metry*4/o.celM))
+    const etapy=['Park','Stadion','Dom pomocy','Dzielnica sportowa']
+    const inwestycje=etry=>etry.map((opis,i)=>'<li>'+opis+' · '+km(Math.ceil((i+1)*o.celM/4))+' · '+(i<postep?'osiągnięto':'w planie')+'</li>').join('')
     return '<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Miasto Dobra</title><link rel="stylesheet" href="/styl.css"><main>'+
       '<small>MIASTO DOBRA / DANE TESTOWE</small><h1>'+nazwa(e.nazwa)+'</h1><p>'+o.start+' – '+o.koniec+' · '+wynik.stan+'</p>'+
       '<h2>'+(metry===null?'Brak publicznego wyniku':km(metry))+' / '+km(o.celM)+'</h2>'+
@@ -103,11 +105,13 @@ export function organizator(db,{katalog,odczyt,zegar=Date.now}){
        '<section class="ulica3" aria-label="Rozbudowa miasta">'+
        panorama(postep)+
        budynki.slice(0,postep).map(b=>'<img width="72" alt="" src="/assets/miasto/'+b+'.webp">').join('')+'</section><p>'+['Wytyczamy ulicę','Dzielnica parkowa','Dzielnica sportowa','Dzielnica pomocy','Miasto zbudowane'][postep]+'</p>')+
+      (metry===null?'':'<section><h2>Inwestycje ulicy</h2><ol>'+inwestycje(etapy)+'</ol><p>Dziękujemy za wspólną drogę. Progi odzwierciedlają bieżące korekty do zamknięcia akcji.</p></section>')+
+      '<p>Źródło · dziennik One po kwalifikacji przez licznik akcji. World nie zwiększa sumy.</p>'+
       (tablica.length?'<h2>Tablica uczestników</h2><p>'+tablica.join(' · ')+'</p>':'')+
       '<p>Wirtualny bieg etapowy · '+km(e.dystansM)+' z zatwierdzonych aktywności · limit dzienny '+km(o.limitM)+
       (jawne&&uczestnicy.filter(u=>u.bieg===true).length>=3?' · ukończenia '+starty:'')+'</p>'+
       '<h2>Drużyny i firmy</h2>'+czlonkowie.map(g=>'<p>'+g.opis+(podzial?' · '+km(g.m):'')+'</p>').join('')+
-      '<h2>Deklaracje sponsorów</h2><p>Wpłaty potwierdzone · brak danych. Płatności wyłączone.</p>'+sponsorzy.map(x=>'<p>'+x+'</p>').join('')+'</main></html>'
+      '<details open><summary>Panel partnerów</summary><h2>Deklaracje sponsorów</h2><p>Wpłaty potwierdzone · brak danych. Płatności wyłączone.</p>'+sponsorzy.map(x=>'<p>'+x+'</p>').join('')+'</details></main></html>'
   }
   return {strona,zamknij,lista:org=>katalog().filter(e=>e.org===org&&znajdz(e.id)&&
     (arch.get(org,e.id)||rozlicz(e.okno,[],zegar()).stan!=='archiwum'))
