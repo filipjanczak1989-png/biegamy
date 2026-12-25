@@ -92,12 +92,16 @@ const BLOKI={
   profile:(b,lista)=>Object.entries(RODZAJE).map(([r,nazwa])=>[nazwa,lista.filter(p=>p.rodzaj===r)]).filter(([,l])=>l.length).map(([nazwa,l])=>`<h2>${nazwa}</h2><ul class="siatka opcje">${l.map(p=>`<li><a href="/trenerzy/${p.id}"><b>${t(p.naglowek)}</b><span>${t(p.nadtytul??p.opis)}</span></a></li>`).join('')}</ul>`).join('')||naglowek(b)+`<p class="lid">${t(b.pusto)}</p>`,
   miejsce:b=>`<p><b>Miejsce na materiał</b></p><p>${t(b.co)}</p>${b.wskazowka?`<p class="podpis">${t(b.wskazowka)}</p>`:''}`
 }
-const TYP={webp:'image/webp',png:'image/png',css:'text/css;charset=utf-8',ttf:'font/ttf',jpg:'image/jpeg',txt:'text/plain;charset=utf-8',xml:'application/xml;charset=utf-8'}
+const TYP={mjs:'text/javascript;charset=utf-8',webp:'image/webp',png:'image/png',css:'text/css;charset=utf-8',ttf:'font/ttf',jpg:'image/jpeg',txt:'text/plain;charset=utf-8',xml:'application/xml;charset=utf-8'}
 
 // podglad: pokazuje oznaczone miejsca na materiały. adres: publiczny adres serwisu, potrzebny do danych udostępniania. indeksuj: zgoda na wyszukiwarki.
 export function publiczne({podglad=true,adres='',indeksuj=false,katalog=WZORZEC}={}){
   if(adres&&!/^https:\/\/[a-z0-9.-]+$/.test(adres))throw Error('Adres serwisu to samo https:// i domena, bez ukośnika na końcu.')
   const pamiec=new Map(),pliki=new Map([['/publiczne.css','publiczne.css'],['/media/logo.webp','media/logo.webp'],['/media/ikona.png','../favicon-32.png'],['/media/udostepnianie.jpg','../og-image.jpg']])
+  // Wyłącznie wskazane zasoby warstwy prezentacji. Brak odczytu dowolnych ścieżek.
+  for(const f of ['one.css','sport.css','obszary.css','wejscie.css','motyw.mjs','media/stride.ttf','media/tor.webp','media/ruch.webp','media/day.webp','media/sport.webp','media/stol.webp','media/world.webp']){
+    pliki.set('/design3/'+f,'design3/'+f)
+  }
   for(const [n,[,,f,maly,mw]] of Object.entries(OBRAZY)){
     pliki.set('/media/'+n+'.webp',f??'media/'+n+'.webp')
     if(maly)pliki.set('/media/'+n+'-'+mw+'.webp',maly)
@@ -151,15 +155,16 @@ ${adres?`<link rel="canonical" href="${url}">\n<meta property="og:url" content="
 <link rel="icon" href="/media/ikona.png">
 <link rel="preload" href="/fonty/bebas-neue.ttf" as="font" type="font/ttf" crossorigin>
 <link rel="stylesheet" href="/publiczne.css">
+<link rel="stylesheet" href="/design3/one.css">
 <script type="application/ld+json">${JSON.stringify(dane).replaceAll('<','\\u003c')}</script>
 </head>
-<body>
+<body data-strona="${e(n)}">
 <a class="przeskocz" href="#tresc">Przejdź do treści</a>
 <header>
 <a class="logo" href="/witaj"><img src="/media/logo.webp" width="360" height="107" alt="BiegaMy, strona główna"></a>
 <nav class="szeroka" aria-label="Główna">${MENU.map(x=>link(x,n)).join('')}</nav>
 <div class="wejscie"><a class="cicha" href="/genesis">Zaloguj się</a><a class="guzik glowny" href="/zacznij">Zacznij</a></div>
-<details class="waska"><summary><span>Menu</span></summary><nav aria-label="Menu na telefonie">${[...new Set([...MENU,'czeslaw','world','aktualnosci','kontakt','powitanie'])].map(x=>link(x,n)).join('')}<a href="/genesis">Zaloguj się</a></nav></details>
+<label class="ds-motyw" title="Light Editorial"><input type="checkbox" id="ds-jasny" aria-label="Jasny motyw"><span aria-hidden="true"></span></label><details class="waska"><summary><span>Menu</span></summary><nav aria-label="Menu na telefonie">${[...new Set([...MENU,'czeslaw','world','aktualnosci','kontakt','powitanie'])].map(x=>link(x,n)).join('')}<a href="/genesis">Zaloguj się</a></nav></details>
 </header>
 <main id="tresc" tabindex="-1">
 <section class="gora${s.obraz?' z-obrazem':''}"><div>${s.nadtytul?`<p class="nad">${t(s.nadtytul)}</p>`:''}<h1>${t(s.naglowek)}</h1><p class="lid">${t(s.wstep)}</p>${akcje(s.akcje)}</div>${s.obraz?foto(s.obraz,'',true):''}</section>

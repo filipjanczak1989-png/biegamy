@@ -1,3 +1,4 @@
+import {filtrStrony} from './signature.mjs'
 import {formularzOceny,odczucia} from './odczucia.mjs'
 import {rozwinPomiar} from './widok-pomiaru.mjs'
 import {AKTYWNOSCI,BIEGI,GRUPY} from './rodzaje.mjs'
@@ -192,7 +193,13 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
       if(r.propozycje.length)zZegarka(r.propozycje)
     }
     if(!r.ile)el(spis,'p',cel?'Brak treningów z okresu bieżącej zgody.':'Nie masz jeszcze zapisanych treningów.')
-    for(const w of r.wpisy)karta(el(spis,'section','','zapis'),w)
+    const karty=[]
+    for(const w of r.wpisy){
+      const sekcja=el(spis,'section','','zapis')
+      karta(sekcja,w)
+      karty.push([sekcja,[w.dzien,w.rodzaj,GRUPY[w.grupa],ZRODLA[w.zrodlo]].filter(Boolean).join(' ')])
+    }
+    filtrStrony(skroty,'Filtruj stronę po dacie lub rodzaju',karty)
     for(const w of r.wycofane??[]){
       const b=el(spis,'details','','zapis')
       el(b,'summary','Notatka przy wycofanym wpisie · '+w.dzien)
