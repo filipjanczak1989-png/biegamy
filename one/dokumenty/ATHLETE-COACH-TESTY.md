@@ -91,3 +91,7 @@ Kalendarz pokazuje 25 osób na stronie, więc jego czas prawie nie rośnie. Pods
 
 Szesnaście zmian psujących nowy kod, po jednej naraz, na osobnej kopii. Pierwszy przebieg: dziesięć złapanych, sześć przeszło (wzrost i tydzień lżejszy w sezonie, zamiana bloków z nadmiarowym numerem, czasy World u trenera, dni przed nami w „połowie planu”, źle dobrany wzorzec w FIT). Kod był poprawny, brakowało testów. Po ich dopisaniu wszystkie są wykrywane.
 
+## Co wykrył drugi pełny odbiór (`59f9d19d`)
+
+1423 testy: 1421 zielonych, 1 pominięty (Windows), 1 czerwony. Kalendarz zespołu oddawał trenerowi nazwę jego własnej grupy także wtedy, gdy w grupie był tylko dawny zawodnik. Planu, treningów ani danych o zdrowiu tam nie było. Teraz taka nazwa znika, tak jak w panelu zespołu. Z 50 prób 49 było zielonych, czerwone `przejscie` szukało tekstu z dokładną wielkością liter.
+

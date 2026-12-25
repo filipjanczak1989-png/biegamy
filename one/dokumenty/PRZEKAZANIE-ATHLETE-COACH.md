@@ -41,7 +41,7 @@ Próby `wyglad-jasny` i `wyglad-ciemny` przeszły na złożeniu, więc ekrany dz
 
 ## Usterka próby w II, naprawiona tutaj
 
-Na `a05085e7` próba `domyslna` jest czerwona, a na złożeniu także `--telefon`, `--wizyta --kolejka`, `--world`, `ekrany-las-b2` i `ekrany-las-f1`. Design System 3.0 pokazuje nagłówki wersalikami, a `proba.mjs` i `convergence/proba-ekranow.py` szukały tekstu z dokładną wielkością liter. Obie próby porównują teraz bez względu na wielkość liter. Aplikacja się nie zmieniła. Tę poprawkę warto przyjąć do II niezależnie od reszty.
+Na `a05085e7` próba `domyslna` jest czerwona, a na złożeniu także `--telefon`, `--wizyta --kolejka`, `--world`, `ekrany-las-b2` i `ekrany-las-f1`. Design System 3.0 pokazuje nagłówki wersalikami, a `proba.mjs` i `convergence/proba-ekranow.py` szukały tekstu z dokładną wielkością liter. To samo robiła `hosting/przejscie/proba-pwa.py` (`przejscie`). Wszystkie trzy porównują teraz bez względu na wielkość liter. Aplikacja się nie zmieniła. Tę poprawkę warto przyjąć do II niezależnie od reszty.
 
 ## Poza II w chwili pisania
 
