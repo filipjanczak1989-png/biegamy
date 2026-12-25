@@ -13,8 +13,8 @@ function wiersz(t,opis,kolor=''){
 }
 function widok(s){
   rev=s.rev
-  $('wspolne').textContent=s.wspolne.dziala?'Wróć do wspólnego wydania ↗':'Uruchom wspólne wydanie ↗'
-  $('info-wspolne').textContent='Dane syntetyczne, nie nominacja RC3 · '+s.wspolne.sha.slice(0,8)+(s.wspolne.dziala?(s.wspolne.zegarek?' · symulator zegarka':' · bez symulatora zegarka, port 8191 zajęty'):'')
+  $('wspolne').textContent=s.wspolne.dziala?'Wróć do BiegaMy One ↗':'Otwórz BiegaMy One ↗'
+  $('info-wspolne').textContent='Studio, ludzie i dziesięć tygodni historii. Dane zmyślone · wydanie '+s.wspolne.sha.slice(0,8)+(s.wspolne.dziala?(s.wspolne.zegarek?' · symulator zegarka':' · bez symulatora zegarka, port 8191 zajęty'):'')
   $('info-wspolne').title=s.wspolne.sha
   $('wejscia').hidden=s.wspolne.dziala
   $('studio-opis').textContent=s.wspolne.dziala?'Sesja trwa. Wróć do wspólnego wydania. Właściciel ma dostęp do recepcji, stanowisk i podcastu. Zawodnik znajdzie Czesława w Laboratorium.':'Wybierz ekran startowy wspólnego wydania. Next używa danych przykładowych.'
@@ -83,7 +83,7 @@ async function wykonaj(akcja,cicho=false){
   const msg=$('komunikat')
   wTrakcie=true
   const btn=document.querySelectorAll('button')
-  btn.forEach(b=>b.disabled=true);if(!cicho)msg.textContent=akcja==='rc2'?'Sprawdzam RC2 i loguję konto próbne…':'Sprawdzam…'
+  btn.forEach(b=>b.disabled=true);if(!cicho)msg.textContent=akcja==='rc2'?'Sprawdzam RC2 i loguję konto próbne…':['wspolne','recepcja','stanowiska','podcast','next','lustro'].includes(akcja)?'Otwieram studio. Za pierwszym razem buduje się jego historia, to może potrwać kilka minut…':'Sprawdzam…'
   try{
     const r=await fetch('/'+akcja,{method:'POST',headers:{'X-Centrum':stan,'X-Rev':String(rev)}})
     if(r.status===424)throw Error('Brak plików startowych One. Uzupełnij kopię wspólnego wydania, potem wykonaj diagnostykę.')

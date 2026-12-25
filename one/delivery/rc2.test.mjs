@@ -10,7 +10,7 @@ test('RC2 • tylko czysta nominacja',async()=>{
   await assert.rejects(sprawdz(process.cwd()))
   await sprawdz()
 })
-for(const wersja of ['rc2','atleta','atleta2','atleta3','tydzien','rc3','wybor','wspolne'])test(wersja+' • Centrum, autoryzacja jednorazowa i konteksty konta demo',{timeout:90000},async t=>{
+for(const wersja of ['rc2','atleta','atleta2','atleta3','tydzien','rc3','wybor','wspolne'])test(wersja+' • Centrum, autoryzacja jednorazowa i konteksty konta demo',{timeout:wersja==='wspolne'?400000:90000},async t=>{
   const profil=mkdtempSync(join(tmpdir(),'one-rc2-'))
   console.log(profil)
   const lab=laboratorium(profil,true,['atleta2','atleta3','tydzien','rc3','wybor','wspolne'].includes(wersja)?wersja:wersja==='atleta')
@@ -43,7 +43,11 @@ for(const wersja of ['rc2','atleta','atleta2','atleta3','tydzien','rc3','wybor',
     assert.equal(s.world2.dziala,false)
     assert.equal(lab.zegarek(),false)
   }
-  // Wspólne wydanie pokazuje ekrany Bety, a nie starsze ekrany laboratorium.
+  // Wspólne wydanie otwiera się pytaniem o osobę, bez kodu i hasła, i pokazuje ekrany Bety, a nie starsze ekrany laboratorium.
+  if(wersja==='wspolne'){
+    assert.match(await js("document.body.innerText"),/Kim dziś jesteś\?/i)
+    await okno.osoba('Filip','Trener')
+  }
   if(wersja==='wspolne')assert.deepEqual(await js("[document.documentElement.hasAttribute('data-beta'),document.querySelector('header').innerText.toLowerCase().includes('laboratorium')]"),[true,true])
   if(wersja==='tydzien'){
     assert.equal(s.tydzien.sha,'827e8972903b868a3112d0ba1c2743fa49c2d5d1')

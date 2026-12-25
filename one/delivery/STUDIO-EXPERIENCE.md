@@ -1,6 +1,22 @@
 # Studio w Centrum II na Windows
 
-**Od 25.12.2026 przycisk otwiera następne wspólne wydanie `b962df1ec3bf15a0cfc8873740036da8bc59763b`, folder `../wspolne-b962df1e`.** Zawiera ono w całości zamrożony kandydat `3e2d6845`, a do tego Studio OS, World z doliną Świetlika, strony publiczne, aplikację na telefon i Czesława. W poleceniach poniżej użyj tego SHA i folderu. Wyniki prób na końcu dotyczą wcześniejszego `56d0ecc9` i na nowym wydaniu trzeba je powtórzyć. Co przejść na Windows: `one/convergence/PAKIET-WINDOWS.md` w folderze wydania.
+**Od 25.12.2026 przycisk „Otwórz BiegaMy One” uruchamia żywe studio z wydania `11ab4418bb6c7429456e1543bd84a3d40f18633d`, folder `../wspolne-11ab4418`.** To cały produkt w jednym oknie: trener, zawodnik, Czesław, Studio OS, Jezioro Świetlik i Miasto Dobra, z ludźmi, którzy mają dziesięć tygodni historii. Nie ma kodu ani hasła: okno zaczyna się od pytania „Kim dziś jesteś?”, a skróty z sekcji „Zacznij z Czesławem” wchodzą same na konto Filipa. Trasa na pierwszy raz stoi na panelu.
+
+Postawienie wydania, raz, w folderze Centrum i przy zamkniętym BiegaMy One. Po błędzie zatrzymaj się, a istniejącej kopii nie zastępuj:
+
+~~~powershell
+git fetch origin
+if (Test-Path ../wspolne-11ab4418) { throw 'Kopia już istnieje' }
+git worktree add --detach ../wspolne-11ab4418 11ab4418bb6c7429456e1543bd84a3d40f18633d
+Set-Location ../wspolne-11ab4418
+if ((git config --get core.sparseCheckout) -eq 'true') { git sparse-checkout add one }
+node one/instaluj.mjs                  # Sprawdzono składniki 32 Błędy 0
+node one/zywe/start.mjs --przygotuj    # buduje studio i jego historię
+git status --porcelain                 # ma być pusto
+Set-Location ../centrum-ii
+~~~
+
+Bez `--przygotuj` zbuduje je przycisk, dlatego limit startu wynosi 10 minut. Każde następne otwarcie dogania dni, w których studio było wyłączone. Gdy port 8191 jest wolny, działa też próbny zegarek Filipa z dzisiejszym biegiem. Dane leżą w `one/zywe-lokalne` w folderze wydania, więc następne wydanie nie dotknie tego studia. Opis: `one/zywe/ZYWE-STUDIO.md`, co przejść na Windows: `one/convergence/PAKIET-WINDOWS.md`. W poleceniach poniżej użyj tego SHA i folderu. Wyniki prób na końcu dotyczą wcześniejszego `56d0ecc9` i na nowym wydaniu trzeba je powtórzyć.
 
 Użyj dotychczasowego skrótu BiegaMy Centrum II. Jeśli poprzedni panel jest otwarty, zamknij okno i otwórz skrót ponownie po zakończeniu poprzedniej sesji. Wydanie laboratoryjne One ma SHA 56d0ecc995a8d22c4798af25c575d54e959e11d0. Przycisk wspólnego wydania pochodzi z c2a11b4366aa19adcafd3b9e74dcb581859107eb. Nie jest to nominacja do Bety.
 

@@ -9,7 +9,7 @@ import {setTimeout as wait} from 'node:timers/promises'
 export const sha='a6ebcaa7bc4d451ff2f3b6e4f1a1883d41b1f4da'
 export const worldSha='c00d8326e68544cc50f4811eabca2ad1615c21a9'
 // Wspólne wydanie One. Katalog i profil Chrome mają w nazwie początek SHA, więc następne wydanie nie dotknie danych poprzedniego.
-export const wspolneSha='b962df1ec3bf15a0cfc8873740036da8bc59763b'
+export const wspolneSha='11ab4418bb6c7429456e1543bd84a3d40f18633d'
 export const wspolneFolder='wspolne-'+wspolneSha.slice(0,8)
 export const rc3Sha='30755e3e196acd20b1cb3954a8e95dbf554c2ff0'
 export const wyborSha='2792ae535ddd858514b2d6165668df8f2da09552'
@@ -26,7 +26,7 @@ import net from 'node:net'
 import {DatabaseSync} from 'node:sqlite'
 const wolny=()=>new Promise(ok=>{const s=net.createServer();s.once('error',()=>ok(false));s.listen(8191,'127.0.0.1',()=>s.close(()=>ok(true)))})
 export async function sprawdz(dir=katalog,oczekiwany=sha){
-  if(oczekiwany===wspolneSha&&!existsSync(join(dir,'one/convergence/start.mjs')))
+  if(oczekiwany===wspolneSha&&!existsSync(join(dir,'one/zywe/start.mjs')))
     throw Object.assign(Error('Brak plików wspólnego wydania'),{code:'NIEPELNE'})
   const git=async(...args)=>(await promisify(execFile)('git',args,{cwd:dir,windowsHide:true,timeout:20000})).stdout.trim()
   if(await git('rev-parse','HEAD')!==oczekiwany||await git('status','--porcelain','--untracked-files=all'))throw Error('Zmieniona kopia RC2')
@@ -92,6 +92,26 @@ function przegladarka(profil,test,adres){
     })()`))throw Error('Nieznane konto')
     await czekaj(()=>js("!document.querySelector('form.logowanie')&&!!document.querySelector('header select')&&!!document.querySelector('main h1,main h2')"))
   }
+  // Wspólne wydanie zaczyna się od pytania „Kim dziś jesteś?”. Kodu i hasła nie ma: konta są zmyślone i działają tylko na tym komputerze.
+  async function wejscie(){
+    await czekaj(async()=>{
+      const strona=(await cdp('Target.getTargets',{},null)).targetInfos.find(t=>t.type==='page'&&t.url.startsWith(adres))
+      if(!strona)return false
+      sesja=(await cdp('Target.attachToTarget',{targetId:strona.targetId,flatten:true},null)).sessionId
+      return true
+    })
+    await czekaj(()=>js("!!document.querySelector('.osoby article button')"))
+  }
+  async function osoba(nazwa,jako){
+    if(!await js(`(()=>{
+      if(location.origin+'/'!==${JSON.stringify(adres)})return false
+      const a=[...document.querySelectorAll('.osoby article')].find(a=>a.querySelector('h3').textContent===${JSON.stringify(nazwa)})
+      const b=[...a?.querySelectorAll('button')??[]].find(b=>b.textContent===${JSON.stringify(jako)})
+      b?.click()
+      return !!b
+    })()`))throw Error('Brak osoby próbnej')
+    await czekaj(()=>js("!!document.querySelector('header select')&&!document.querySelector('header select').closest('[inert]')&&!!document.querySelector('main h1,main h2')&&!document.querySelector('main').inert"))
+  }
   async function trasa(){
     const gotowy="!document.querySelector('nav').inert&&!document.querySelector('main').inert"
     await czekaj(()=>js(gotowy))
@@ -156,7 +176,7 @@ function przegladarka(profil,test,adres){
       }
     }else await czekaj(()=>js(`document.querySelector('main').innerText.includes('${cel==='podcast'?'Otwórz okno OBS':'Rozpocznij pokaz'}')`))
   }
-  return {chrome,cdp,js,wejdz,trasa,studio}
+  return {chrome,cdp,js,wejdz,wejscie,osoba,trasa,studio}
 }
 export function laboratorium(profil,test=false,atleta=false,world=false){
   if(typeof world!=='boolean'||world&&atleta)throw Error('Wybierz jedno wydanie')
@@ -177,7 +197,8 @@ export function laboratorium(profil,test=false,atleta=false,world=false){
     const blokada=new DatabaseSync(sciezka)
     try{blokada.exec('BEGIN EXCLUSIVE')}catch{blokada.close();throw Error('Inne okno prowadzi RC2')}
     zegarek=!wybor&&!rc3&&!tydzien&&!world&&!druga&&!trzecia&&await wolny()
-    const node=spawn(process.execPath,['one/convergence/start.mjs','--demo',...(wspolne?['--beta']:[]),...(zegarek?['--zegarek','--port-8191']:[])],{
+    // Wspólne wydanie to żywe studio. Za pierwszym razem buduje swoją historię, a potem dogania dni, w których było wyłączone.
+    const node=spawn(process.execPath,[...(wspolne?['one/zywe/start.mjs']:['one/convergence/start.mjs','--demo']),...(zegarek?['--zegarek','--port-8191']:[])],{
       cwd:dir,windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,TZ:'Europe/Warsaw',NODE_OPTIONS:'',NODE_PATH:''}})
     dziecko=node
     node.stderr.resume()
@@ -185,7 +206,7 @@ export function laboratorium(profil,test=false,atleta=false,world=false){
     node.once('close',()=>{dziecko=null;blokada.close()})
     try{
       const {adres,kod}=await new Promise((ok,fail)=>{
-        const timer=setTimeout(()=>fail(Error('Limit startu')),35000)
+        const timer=setTimeout(()=>fail(Error('Limit startu')),wspolne?600000:35000)
         const blad=()=>{clearTimeout(timer);fail(Error('Sprawdź port 8191 i składniki RC2'))}
         node.once('error',blad)
         node.once('close',blad)
@@ -193,7 +214,11 @@ export function laboratorium(profil,test=false,atleta=false,world=false){
         let adres
         rl.on('line',l=>{
           const hit=l.match(/^(http:\/\/127\.0\.0\.1:\d+) • wspólna sesja/)
-          if(hit&&!adres){adres=hit[1]+'/';node.stdin.write('demo\n')}
+          if(hit&&!adres){
+            adres=hit[1]+'/'
+            if(wspolne){clearTimeout(timer);return ok({adres})}
+            node.stdin.write('demo\n')
+          }
           const m=l.match(/^Kod jednorazowy ([a-f0-9]{24})$/)
           if(adres&&m){clearTimeout(timer);ok({adres,kod:m[1]})}
         })
@@ -201,8 +226,12 @@ export function laboratorium(profil,test=false,atleta=false,world=false){
       const w=przegladarka(join(profil,'BiegaMy-Delivery',wspolne?wspolneFolder+'-chrome':wybor?'rc3-2792ae53-chrome':rc3?'rc3-30755e3e-chrome':tydzien?'ra3-tydzien-chrome':world?'world2-chrome':trzecia?'atleta3-chrome':druga?'atleta2-chrome':atleta?'atleta-chrome':'rc2-chrome'),test,adres)
       okno=w
       w.chrome.once('close',()=>{okno=null;node.stdin.end()})
-      await w.wejdz(kod)
-      if(cel)await w.studio(cel)
+      if(wspolne)await w.wejscie()
+      else await w.wejdz(kod)
+      if(cel){
+        await w.osoba('Filip','Trener')
+        await w.studio(cel)
+      }
       if(world)await w.trasa()
       return w
     }catch(e){
