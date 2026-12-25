@@ -71,6 +71,12 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
   window.addEventListener('message',async e=>{
     if(e.source!==okno.contentWindow||e.origin!=='null'||sygnal.aborted||sesja!==aktualna)return
     const w=e.data
+    if(gra&&['gotowyWorld','etap'].includes(w?.typ)&&document.documentElement.hasAttribute('data-heritage')&&!beta){
+      try{
+        const stan=await api('atlas',w.typ==='gotowyWorld'?{op:'stan'}:{op:'etap',z:w.z})
+        if(!sygnal.aborted&&sesja===aktualna)okno.contentWindow.postMessage({typ:'atlas',stan},'*')
+      }catch{if(!sygnal.aborted)opis.textContent='Archiwum World niedostępne. Gra działa w tej sesji.'}
+    }
     if(gra&&w?.typ==='gotowyWorld'){
       const dzis=datowane?.[postep.dzien]?.map(w=>w.typ+(w.minuty?' '+w.minuty+' min':w.metry?' '+w.metry+' m':'')).join(' + ')||a.plan[postep.dzien]
       if(typeof dzis==='string'&&dzis)okno.contentWindow.postMessage({typ:'planWorld',plan:'Dziś w planie: '+dzis+'. Symulacja nie zamyka treningu.'},'*')

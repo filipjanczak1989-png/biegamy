@@ -120,6 +120,7 @@ function mow(t,stan='skupienie'){
 }
 function ustaw(){
   celSesji()
+  atlas()
   const rower=$('tryb').value==='rower'
   const sym=$('naped').options[1]
   sym.textContent=rower?'Trenażer • sym.':'Bieżnia • sym.'
@@ -154,12 +155,70 @@ function wyswietl(){
   const postep=document.querySelector('progress')
   if(postep.value!==metry)postep.value=metry
 }
-function start(){
+import {mapa,wysokosc,kierunki,dystanse,poprawny} from './atlas.mjs'
+let wyprawa,zapisana,cykl=-1
+function wyslij(typ,dane){
+  if(parent!==window)parent.postMessage({typ,...dane},location.origin)
+}
+function atlas(){
+  const i=$('szlak').selectedIndex
+  $('mapa').innerHTML=mapa(i,+$('etapy').value)
+  const h=Array.from({length:81},(_,k)=>wysokosc(i,k*10))
+  const suma=h.slice(1).reduce((a,v,j)=>a+Math.max(0,v-h[j]),0)
+  napis('profil','0 — 800 m · podejścia '+suma.toFixed(1)+' m · pomarańczowa linia to sugerowana droga. Wybór na bramach.')
+}
+function pogoda(){
+  const nr=Math.floor(((wyprawa?.t||0)+g.s.t)/90)
+  if(nr===cykl)return
+  cykl=nr
+  const auto=$('pogoda').value==='cykl'
+  document.body.dataset.meteo=auto?['sucho','mgla','deszcz','sucho'][nr%4]:$('pogoda').value
+  if(auto)$('pora').value=['wschod','dzien','wieczor','dzien'][nr%4]
+  swiat.pora($('pora').value,false)
+  napis('swiatlo',$('pora').selectedOptions[0].textContent)
+}
+function zachowaj(z){
+  zapisana=z
+  $('wznow').hidden=!z
+  wyslij('etap',{z})
+}
+function brama(z){
+  const box=$('wezel')
+  box.hidden=false
+  box.replaceChildren()
+  box.textContent='Za Tobą '+(z.droga.length*.8).toFixed(1)+' z '+(z.n*.8).toFixed(1)+' km · wybierz kierunek '
+  for(const i of kierunki(z.droga.at(-1))){
+    const b=document.createElement('button')
+    b.textContent=szlaki[i].nazwa
+    b.onclick=()=>{
+      for(const k of ['tryb','naped','format'])$(k).value=z[k]
+      $('bez').checked=z.bez
+      $('etapy').value=z.n
+      $('szlak').selectedIndex=i
+      $('szlak').onchange()
+      start({...z,droga:[...z.droga,i]})
+    }
+    box.append(b)
+  }
+  $('menu').scrollTop=0
+}
+window.addEventListener('message',e=>{
+  if(parent===window||e.source!==parent||e.origin!==location.origin||e.data?.typ!=='atlas')return
+  const z=e.data.stan.etap
+  zapisana=poprawny(z)&&z.droga.length<z.n?z:null
+  $('wznow').hidden=!zapisana
+})
+
+function start(z=null){
+  wyprawa=z??{n:+$('etapy').value,droga:[$('szlak').selectedIndex],tryb:$('tryb').value,naped:$('naped').value,format:$('format').value,bez:$('bez').checked,t:0}
+  $('wezel').hidden=true
+  cykl=-1
   klucz=wariant()
   poprzedni=wyniki.get(klucz)
   przebieg=proba(poprzedni)
   napis('roznica','')
   g=gra($('tryb').value,$('bez').checked)
+  pogoda()
   g.akcja('start')
   resetPomiaru()
   logikaMs=renderMs=0
@@ -206,7 +265,17 @@ function koniec(){
   $('info').textContent='Twój wynik w grze · '+$('metry').textContent+' · '+$('czas').textContent+' · '+g.s.wynik+' pkt · obręcze '+g.s.monety+' · bramki '+g.s.bramy
   $('info').textContent+=' · '+ocena($('format').value,g.s,poprzedni)
   const zapis=przebieg.meta()
-  if(zapis)wyniki.set(klucz,zapis)
+  if(zapis){
+    wyniki.set(klucz,zapis)
+    const z={...wyprawa,t:wyprawa.t+g.s.t}
+    if(z.droga.length<z.n){
+      zachowaj(z)
+      brama(z)
+    }else if(z.n>1){
+      zachowaj(null)
+      $('info').textContent+=' · Meta '+z.n*800+' m / '+z.t.toFixed(1)+' s'
+    }
+  }
   celSesji()
   $('start').textContent='Zagraj ponownie'
   mow(g.s.m>=800?'Cała pętla za nami. Brawo!':'Kończymy tutaj. Dzięki za wspólną trasę!','brawo')
@@ -299,6 +368,7 @@ function klatka(t){
       return
     }
     else{
+      pogoda()
       g.duch=przebieg.krok(g.s)
       const delta=g.duch===null?'':('Duch · '+(g.s.m>=g.duch?'+':'')+Math.round(g.s.m-g.duch)+' m')
       napis('roznica',[$('format').value==='wyzwanie'?g.s.monety+' / 12 obręczy':'',delta].filter(Boolean).join(' · '))
@@ -340,6 +410,14 @@ function klatka(t){
 }
 async function uruchom(){
   const {krajobraz}=await import('./swiat.mjs')
+  for(const n of dystanse)$('etapy').add(new Option((n*.8).toFixed(1)+' km · '+n+' × 800 m',n))
+  $('etapy').onchange=atlas
+  $('pogoda').onchange=()=>{cykl=-1;pogoda()}
+  $('wznow').onclick=()=>{if(zapisana){brama(zapisana);$('wezel').scrollIntoView()}}
+  $('mapa').onclick=e=>{
+    const j=e.target.closest('g')?.dataset.szlak
+    if(j!==undefined){$('szlak').selectedIndex=Number(j);$('szlak').onchange()}
+  }
   for(const z of szlaki)$('szlak').add(new Option(z.nazwa,z.id))
   swiat=krajobraz(canvas)
   $('szlak').onchange=()=>{

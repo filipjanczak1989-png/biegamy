@@ -79,8 +79,8 @@ function azymut(m){
   }
   function pora(v,natychmiast=true){
     const [g,h,n,b,d]=swiatla[v]
-    moc=n
-    mgla=d
+    moc=document.body.dataset.meteo==='deszcz'?n*.62:n
+    mgla=d+(document.body.dataset.meteo==='mgla'?.014:document.body.dataset.meteo==='deszcz'?.006:0)
     barwa.set(g)
     horyzont.set(h)
     promien.set(b)

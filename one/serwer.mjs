@@ -35,6 +35,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
   const {punkty}=bazaHeritage?wymagany('./heritage/pojedynek.mjs'):{}
   const {most}=bazaHeritage?wymagany('./heritage/most.mjs'):{}
   const {portOne}=bazaHeritage&&tozsamosc?wymagany('./port-heritage.mjs'):{}
+  const atlas=bazaHeritage&&!tozsamosc?wymagany('./szlaki.mjs').szlakiOne(bazaHeritage):null
   const kontrola=bazaHeritage&&dziennikOne(bazaHeritage,p)
   // Rzeczywisty port zatwierdzania FIT z One. Ze wspólną tożsamością pyta też o dopuszczenie w Genesis.
   const portOneFit=uslugi.importy?.port(p),portFit=portOneFit&&tozsamosc?tozsamosc.importFit(p,portOneFit):portOneFit
@@ -196,7 +197,12 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       const uchwyt={id:sesja,rewizja}
       tozsamosc?.wygaszanie?.bramka(typ)
       tozsamosc?.brama(p,sesja,typ,q)
-      if(typ==='genesis'&&tozsamosc)wynik=tozsamosc.polecenie(p,sesja,q)
+      if(typ==='atlas'&&atlas){
+        const k=p.kontekst(sesja)
+        if(k.rewizja!==rewizja)return res.writeHead(409).end('{}')
+        wynik=atlas(k,q)
+      }
+      else if(typ==='genesis'&&tozsamosc)wynik=tozsamosc.polecenie(p,sesja,q)
       else if(typ==='zdarzenia'&&portSkrzynki){
         // Skrzynka zdarzeń dostawców należy do One i nie zależy od rozmowy z trenerem.
         const klucze=Object.keys(q)

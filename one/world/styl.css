@@ -161,3 +161,10 @@ header{background:#0b0d11ed;border-bottom:1px solid #ffffff25}
 #menu #wczoraj,#roznica{font-size:.82rem;color:#91ede0;line-height:1.35}
 #menu select{width:100%;max-width:100%}
 #menu label{min-width:0}
+#atlas,#wezel{padding:12px;background:#0e151ef5;color:white;border:1px solid #546270;border-radius:14px}
+#atlas summary,#mapa g{cursor:pointer}
+#mapa svg{width:100%;display:block}
+#wezel button,#wznow{margin:5px 2px;color:#87f5dd}
+body[data-meteo=deszcz]:before{content:'';position:fixed;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(110deg,transparent 0 22px,#bed5fc24 23px,transparent 24px 58px);background-size:120px 210px;animation:opad .6s linear infinite}
+@keyframes opad{to{background-position:-120px 210px}}
+@media(prefers-reduced-motion:reduce){body[data-meteo=deszcz]:before{animation:none}}
