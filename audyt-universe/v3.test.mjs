@@ -42,3 +42,21 @@ test('3 • dni bez World, dobrowolny klub, wycofanie',()=>{
  a(k,{...q,klub:''})
  assert.equal(a({...k,konto:'y'},q).zespol,1)
 })
+import {mostUlic,sumaPoUsunieciu} from '../one/heritage/miasto-one.mjs'
+test('4 • rola i zgoda, jedna suma po usunięciu, bez World',()=>{
+ const db=new DatabaseSync(':memory:'),{suma,odlacz}=sumaPoUsunieciu(db)
+ const utc=Date.parse('2026-03-30T12:00Z'),okno={start:'2026-03-28',koniec:'2026-03-31',limitM:5000,celM:15000,wystartowala:true,zamknieta:false}
+ const zmiany=['gps','world'].map(zrodlo=>({id:zrodlo,typ:'Spokojny',wersja:1,aktywna:true,metry:3000,zrodlo,utc}))
+ let tak=true
+ const g={kontekst:()=>({rewizja:1,stan:'aktywne'}),moze:()=>({ok:true})}
+ const a=mostUlic(g,{sesja:s=>({...k,rola:s,rewizja:1,wygasa:utc+10}),zegar:()=>utc,zgoda:()=>tak,dziennik:{odczyt:()=>({...k,zmiany,sprawdzAktualnosc(){}})}})
+ assert.throws(()=>a({org:'a',uchwyt:'trener'},'akcja'))
+ const m=a({org:'a',uchwyt:'zawodnik',akcja:'las'},'akcja')
+ tak=false;assert.throws(m.sprawdzAktualnosc);tak=true
+ db.exec("CREATE TABLE zapisy(k TEXT); INSERT INTO zapisy VALUES('x'); BEGIN")
+ const odl=()=>odlacz({org:'a',id:'las',okno,zatwierdzone:true},m,()=>db.prepare('DELETE FROM zapisy').run().changes,utc)
+ assert.ok(odl());assert.equal(odl(),false)
+ db.exec('COMMIT')
+ assert.equal(suma('a','las').metry,3000)
+ db.close()
+})

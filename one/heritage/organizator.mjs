@@ -1,3 +1,4 @@
+import {sumaPoUsunieciu} from './miasto-one.mjs'
 import {rozlicz} from '../akcje.mjs'
 import {odczytAkcji} from './akcje.mjs'
 import {wymagaj} from './reguly.mjs'
@@ -13,6 +14,7 @@ const km=m=>(m/1000).toLocaleString('pl-PL')+' km'
 const kwota=g=>(g/100).toLocaleString('pl-PL',{style:'currency',currency:'PLN'})
 const budynki=['brama-start-meta','szkola','domek-urodzinowy','ulica-zbudowana']
 export function organizator(db,{katalog,odczyt,zegar=Date.now}){
+  const {suma}=sumaPoUsunieciu(db)
   function znajdz(id){
     const lista=katalog().filter(e=>e.id===id)
     const e=lista[0]
@@ -63,7 +65,7 @@ export function organizator(db,{katalog,odczyt,zegar=Date.now}){
     const wynik=raport(id,metry=>{
       for(const [i,m] of metry.entries()){
         const u=uczestnicy[i]
-        wymagaj(u.publikacja===true)
+        wymagaj(u.publikacja===true&&(u.akcja===undefined||u.akcja===id))
         if(u.bieg===true&&m>=e.dystansM)starty++
         if(u.druzyna==null)continue
         const g=grupy.get(u.druzyna)
@@ -77,28 +79,34 @@ export function organizator(db,{katalog,odczyt,zegar=Date.now}){
     wymagaj(znajdz(id)?.wersja===e.wersja&&Number.isSafeInteger(e.dystansM)&&e.dystansM>0)
     const otwarte=wynik.stan==='otwarte'
     // Przy małej grupie nie pokazujemy podziału, również przez odejmowanie.
-    const jawne=otwarte&&uczestnicy.length>=3
-    const metry=otwarte&&!jawne?null:wynik.metry
+    const anonim=suma(e.org,id)
+    const jawne=otwarte&&uczestnicy.length+anonim.n>=3
+    const metry=otwarte?(jawne?wynik.metry+anonim.metry:null):wynik.metry
+    wymagaj(metry===null||Number.isSafeInteger(metry))
+    const tablica=uczestnicy.filter(u=>u.tablica===true).map(u=>nazwa(u.alias)).slice(0,40)
     const czlonkowie=[...grupy.values()]
     const reszta=uczestnicy.length-czlonkowie.reduce((n,g)=>n+g.n,0)
-    const podzial=jawne&&czlonkowie.every(g=>g.n>=3)&&(reszta===0||reszta>=3)
+    const podzial=jawne&&!anonim.n&&czlonkowie.every(g=>g.n>=3)&&(reszta===0||reszta>=3)
     const sponsorzy=e.sponsorzy.map(s=>{
       wymagaj([s.groszeKm,s.limitGr].every(x=>Number.isSafeInteger(x)&&x>=0))
-      const tekst=nazwa(s.nazwa)+' · '+kwota(s.groszeKm)+'/km · do '+kwota(s.limitGr)
+      const tekst=(s.tablica===true?nazwa(s.nazwa):'Sponsor anonimowy')+' · '+kwota(s.groszeKm)+'/km · do '+kwota(s.limitGr)
       if(metry===null)return tekst
       const gr=BigInt(metry)*BigInt(s.groszeKm)/1000n
       return tekst+' · deklaracja '+kwota(gr>BigInt(s.limitGr)?s.limitGr:Number(gr))
     })
     const postep=metry===null?0:Math.min(4,Math.floor(metry*4/o.celM))
     return '<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Miasto Dobra</title><link rel="stylesheet" href="/styl.css"><main>'+
-      '<h1>'+nazwa(e.nazwa)+'</h1><p>'+o.start+' – '+o.koniec+' · '+wynik.stan+'</p>'+
+      '<small>MIASTO DOBRA / DANE TESTOWE</small><h1>'+nazwa(e.nazwa)+'</h1><p>'+o.start+' – '+o.koniec+' · '+wynik.stan+'</p>'+
       '<h2>'+(metry===null?'Brak publicznego wyniku':km(metry))+' / '+km(o.celM)+'</h2>'+
       (metry===null?'':'<progress aria-label="Cel ulicy" value="'+metry+'" max="'+o.celM+'"></progress>'+
-       budynki.slice(0,postep).map(b=>'<img width="72" alt="" src="/assets/miasto/'+b+'.webp">').join(''))+
+       '<section class="ulica3" aria-label="Rozbudowa miasta">'+
+       (postep>=1?'<span>Park</span>':'')+(postep>=2?'<span>Stadion</span>':'')+
+       budynki.slice(0,postep).map(b=>'<img width="72" alt="" src="/assets/miasto/'+b+'.webp">').join('')+'</section><p>'+['Wytyczamy ulicę','Dzielnica parkowa','Dzielnica sportowa','Dzielnica pomocy','Miasto zbudowane'][postep]+'</p>')+
+      (tablica.length?'<h2>Tablica uczestników</h2><p>'+tablica.join(' · ')+'</p>':'')+
       '<p>Wirtualny bieg etapowy · '+km(e.dystansM)+' z zatwierdzonych aktywności · limit dzienny '+km(o.limitM)+
       (jawne&&uczestnicy.filter(u=>u.bieg===true).length>=3?' · ukończenia '+starty:'')+'</p>'+
       '<h2>Drużyny i firmy</h2>'+czlonkowie.map(g=>'<p>'+g.opis+(podzial?' · '+km(g.m):'')+'</p>').join('')+
-      '<h2>Deklaracje sponsorów</h2><p>Bez wpłat i płatności.</p>'+sponsorzy.map(x=>'<p>'+x+'</p>').join('')+'</main></html>'
+      '<h2>Deklaracje sponsorów</h2><p>Wpłaty potwierdzone · brak danych. Płatności wyłączone.</p>'+sponsorzy.map(x=>'<p>'+x+'</p>').join('')+'</main></html>'
   }
   return {strona,zamknij,lista:org=>katalog().filter(e=>e.org===org&&znajdz(e.id)&&
     (arch.get(org,e.id)||rozlicz(e.okno,[],zegar()).stan!=='archiwum'))
@@ -137,7 +145,7 @@ export function rejestrUlic(db,{uczestnicy,odczyt,zegar=Date.now}){
       wymagaj(new Set(druzyny.map(g=>g.id)).size===druzyny.length)
       const sponsorzy=e.sponsorzy.map(s=>{
         wymagaj([s.limitGr,s.groszeKm].every(n=>Number.isSafeInteger(n)&&n>=0))
-        return {nazwa:nazwa(s.nazwa),limitGr:s.limitGr,groszeKm:s.groszeKm}
+        return {tablica:s.tablica===true,nazwa:s.tablica===true?nazwa(s.nazwa):"Sponsor anonimowy",limitGr:s.limitGr,groszeKm:s.groszeKm}
       })
       const dane={id:e.id,org:e.org,nazwa:nazwa(e.nazwa),okno,dystansM:e.dystansM,druzyny,sponsorzy,zatwierdzone:true,
         metryKoncowe:zamknieta?e.metryKoncowe:null}
