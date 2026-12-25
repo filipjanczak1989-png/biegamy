@@ -109,13 +109,14 @@ Plików bazy na działającym serwerze nie otwieraj innym programem. One czeka w
 
 Aktualizacja najpierw uruchamia nowe wydanie na kopii danych. Gdy tam nie wstanie, polecenie wypisuje powód, a działające One nie jest nawet zatrzymywane. Gdy zawiedzie później, wraca poprzednie. Samo.
 
-## Wyłączniki
+## Ustawienia wpisywane ręcznie
 
-Dwa ustawienia w `/etc/biegamy-one/<środowisko>/konfiguracja.json`. Po zmianie: `systemctl restart biegamy-one@<środowisko>`. Zostają przy zmianie logowania i zegarków.
+Trzy ustawienia w `/etc/biegamy-one/<środowisko>/konfiguracja.json`. Po zmianie: `systemctl restart biegamy-one@<środowisko>`. Zostają przy zmianie logowania i zegarków.
 
 | Ustawienie | Co robi |
 |---|---|
 | `"offline": false` | wyłącza stronę bez internetu i sprząta telefony, które ją mają (`one/convergence/PWA.md`) |
+| `"strona": {"tresc": "/etc/biegamy-one/beta/tresci", "indeksuj": true}` | teksty stron publicznych z katalogu poza wydaniem, więc zmiana tekstu nie wymaga aktualizacji (`one/tresci/TRESCI.md`). `indeksuj` wpuszcza wyszukiwarki i działa tylko w Becie. Bez tego ustawienia strony mają teksty z wydania i są zamknięte dla wyszukiwarek |
 | `"wylaczone": ["world"]` | wyłącza moduł niezależny, a reszta One działa dalej (`one/convergence/MODULY.md`). Nieznana nazwa zatrzymuje start, żeby literówka nie zostawiła modułu włączonego |
 
 ## Gdy coś się stanie

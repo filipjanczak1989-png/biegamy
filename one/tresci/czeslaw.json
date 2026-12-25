@@ -1,0 +1,54 @@
+{
+  "tytul": "Czesław",
+  "opis": "Czesław to postać BiegaMy, która prowadzi krótkie ćwiczenia i mobilność. Sprawdź, co umie, a czego nie obiecujemy.",
+  "nadtytul": "Świat BiegaMy",
+  "naglowek": "Czesław. Bez pośpiechu",
+  "wstep": "Postać, która prowadzi przez krótkie ćwiczenia i mobilność. „Najpierw zrób sobie miejsce.”",
+  "bloki": [
+    {
+      "blok": "karty",
+      "tytul": "Co robi",
+      "karty": [
+        {
+          "tytul": "Prowadzi ćwiczenia",
+          "tekst": "Pokazuje ruch i odlicza tempo razem z Tobą."
+        },
+        {
+          "tytul": "Pilnuje mobilności",
+          "tekst": "Krótka sesja w dni bez biegania."
+        },
+        {
+          "tytul": "Oprowadza po studiu",
+          "tekst": "W trybie pokazu przedstawia gościom miejsce i stanowiska."
+        }
+      ]
+    },
+    {
+      "blok": "tekst",
+      "tytul": "Czego nie robi",
+      "akapity": [
+        "Czesław nie jest trenerem ani sztuczną inteligencją, która zna Twoje treningi. Nie układa planu, nie ocenia zdrowia i nie zastępuje człowieka.",
+        "Czesław Next to pokaz w laboratorium, na przykładowych danych."
+      ]
+    },
+    {
+      "blok": "miejsce",
+      "co": "Portret Czesława do publikacji i jego krótka historia"
+    },
+    {
+      "blok": "wezwanie",
+      "tytul": "Zobacz resztę świata BiegaMy",
+      "tekst": "Czesław mieszka obok World i Miasta Dobra.",
+      "akcje": [
+        {
+          "tekst": "Miasto Dobra",
+          "adres": "/miasto-dobra"
+        },
+        {
+          "tekst": "World",
+          "adres": "/world"
+        }
+      ]
+    }
+  ]
+}

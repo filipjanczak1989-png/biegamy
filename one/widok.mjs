@@ -31,6 +31,10 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   root.dataset.ekran=typ
   el(root,'h1',typ)
   const rozszerzony=document.documentElement.hasAttribute('data-heritage'),beta=document.documentElement.hasAttribute('data-beta')
+  if(rozszerzony&&!cel){
+    const o=await import('./widok-osoby.mjs')
+    if(o.LUDZIE.includes(typ))o.przejscia(root,typ,{wykonaj},t=>widok(t,null,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,generator,skad}))
+  }
   if(beta&&['Starty','Starty zawodnika'].includes(typ)){
     await (await import('./widok-startow.mjs')).widokStartow(cel,{root,el,przycisk,lista,api},generator)
     if(cel)return
@@ -38,7 +42,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   if(beta&&typ==='Zawody')return (await import('./widok-startow.mjs')).widokZawodow({root,el,przycisk,lista,api})
   if(rozszerzony&&!cel&&['Moderacja','Profil','Cele','Wyzwania','Pojedynki','Starty','Miasto Dobra','Społeczność','Odznaki'].includes(typ)){
     const {wspolny}=await import('./heritage/wspolny.mjs')
-    await wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed,dni,odznaki})
+    await wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed,dni,odznaki,wykonaj,idz})
     if(typ==='Moderacja'&&beta)await (await import('./widok-rozmow.mjs')).zgloszoneWiadomosci({root,el,przycisk,api},dalej)
     return
   }

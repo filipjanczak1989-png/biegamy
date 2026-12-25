@@ -1,0 +1,113 @@
+{
+  "tytul": "Dla zawodników",
+  "menu": "Zawodnicy",
+  "opis": "Plan, dziennik, analiza formy, żywienie i starty. Z trenerem albo samodzielnie, a o swoich danych decydujesz Ty.",
+  "nadtytul": "Dla zawodników",
+  "naglowek": "Twój trening, Twoje dane",
+  "wstep": "Od pierwszych pięciu kilometrów po maraton. Z trenerem albo samodzielnie.",
+  "akcje": [
+    {
+      "tekst": "Zacznij jako zawodnik",
+      "adres": "/zacznij#zawodnik"
+    },
+    {
+      "tekst": "Mam już konto",
+      "adres": "/powitanie"
+    }
+  ],
+  "obraz": {
+    "plik": "ekran-plan",
+    "alt": "Kalendarz tygodnia z planem i wykonaniem",
+    "podpis": "Ekran z aplikacji na danych przykładowych."
+  },
+  "bloki": [
+    {
+      "blok": "karty",
+      "tytul": "Co dostajesz",
+      "karty": [
+        {
+          "tytul": "Plan i kalendarz",
+          "tekst": "Plan od trenera, własne treningi i generator planu na dystans. Zapis planu możesz cofnąć."
+        },
+        {
+          "tytul": "Dziennik",
+          "tekst": "Biegi z zegarka i wpisane ręcznie, siła, rower i inne treningi. Przy każdym możesz zapisać, jak poszło."
+        },
+        {
+          "tytul": "Forma",
+          "tekst": "Forma, zmęczenie i świeżość dzień po dniu oraz obciążenie każdego tygodnia."
+        },
+        {
+          "tytul": "Starty",
+          "tekst": "Kalendarz zawodów, cele, wyniki, rekordy i porównanie dwóch startów."
+        },
+        {
+          "tytul": "Żywienie",
+          "tekst": "Dziennik posiłków, ponad 300 podstawowych produktów, przepisy, jadłospis i lista zakupów."
+        },
+        {
+          "tytul": "Odznaki i wyzwania",
+          "tekst": "Za bieganie, które naprawdę jest w dzienniku."
+        }
+      ]
+    },
+    {
+      "blok": "obraz",
+      "tytul": "Jedzenie bez zgadywania",
+      "akapity": [
+        "Zapisujesz posiłek z biblioteki, z przepisu albo z etykiety. Dzień bez wpisu zostaje pusty.",
+        "O tym, czy trener zobaczy Twoje żywienie, decydujesz osobną zgodą."
+      ],
+      "plik": "ekran-zywienie",
+      "alt": "Dziennik żywieniowy z energią dnia i posiłkami",
+      "podpis": "Ekran z aplikacji na danych przykładowych."
+    },
+    {
+      "blok": "karty",
+      "tytul": "Ty decydujesz, kto co widzi",
+      "karty": [
+        {
+          "tytul": "Trener widzi to, na co pozwolisz",
+          "tekst": "Plan, treningi, odczucia i żywienie to osobne zgody. Każdą cofniesz jednym przyciskiem."
+        },
+        {
+          "tytul": "Profil ma trzy poziomy",
+          "tekst": "Prywatny, dla znajomych albo widoczny w Twojej organizacji."
+        },
+        {
+          "tytul": "Twoja historia jest Twoja",
+          "tekst": "Pobierzesz kopię danych albo usuniesz konto. Nowy trener nie zobaczy wcześniejszych danych sam z siebie."
+        }
+      ]
+    },
+    {
+      "blok": "pytania",
+      "tytul": "Częste pytania",
+      "pytania": [
+        {
+          "pytanie": "Czy muszę mieć trenera?",
+          "odpowiedz": "Nie. Plan ułożysz samodzielnie albo z generatorem, a dziennik i analiza działają tak samo."
+        },
+        {
+          "pytanie": "Czy potrzebuję zegarka?",
+          "odpowiedz": "Nie. Biegi możesz wpisywać ręcznie. Zegarek łączy się przez intervals.icu."
+        },
+        {
+          "pytanie": "Czy One zastępuje lekarza?",
+          "odpowiedz": "Nie. One porównuje liczby z dziennika. Nie stawia diagnoz i nie przewiduje urazów."
+        }
+      ]
+    },
+    {
+      "blok": "wezwanie",
+      "tytul": "Pierwszy trening możesz wpisać dziś",
+      "tekst": "Wybierz cel i zacznij od najbliższego tygodnia.",
+      "akcje": [
+        {
+          "tekst": "Wybierz cel",
+          "adres": "/zacznij#zawodnik"
+        }
+      ]
+    }
+  ]
+}

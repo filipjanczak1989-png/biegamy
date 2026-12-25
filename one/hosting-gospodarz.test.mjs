@@ -394,6 +394,27 @@ test('gospodarz nie startuje poza uzgodnionymi warunkami',async t=>{
   await assert.rejects(gospodarz({...opcje,kluczKopii:'krótki',logowanie:{wydawca:adres,klucz:w.kluczPubliczny}}),e=>e.kod===503&&/64 znaki/.test(e.message))
 })
 
+test('strony bez konta: adres, treść spoza wydania i wyszukiwarki ustawia serwer, a brak treści nie zatrzymuje One',async t=>{
+  const {dir,bazy,kopie}=katalogi(t),w=wydawcaProbny(osoby),adres=await w.start(),dziennik=[],tresc=join(dir,'tresci')
+  t.after(()=>w.zamknij())
+  const opcje={tryb:'proba',katalog:bazy,kopie,domena:'one.example.test',logowanie:{wydawca:adres,klucz:w.kluczPubliczny},pisz:x=>dziennik.push(x)}
+  await assert.rejects(gospodarz({...opcje,strona:{indeksuj:true}}),e=>e.kod===503&&/tylko do Bety/.test(e.message))
+  mkdirSync(tresc)
+  writeFileSync(join(tresc,'kontakt.json'),readFileSync(join(import.meta.dirname,'tresci/kontakt.json'),'utf8').replace(/"naglowek": "[^"]*"/,'"naglowek": "Treść z serwera"'))
+  let u=await gospodarz({...opcje,strona:{tresc}})
+  t.after(()=>u.stop())
+  const strona=async a=>{const r=await fetch('http://127.0.0.1:'+u.port+a);return [r.status,await r.text()]}
+  const [kontakt,witaj,roboty,mapa]=[await strona('/kontakt'),await strona('/witaj'),await strona('/robots.txt'),await strona('/sitemap.xml')]
+  assert.match(kontakt[1],/<h1>Treść z serwera<\/h1>/)
+  assert.match(kontakt[1],/https:\/\/one\.example\.test\/kontakt/,'adres serwisu bierze się z domeny')
+  assert.equal(witaj[0],200,'strona, której nie ma w katalogu, zostaje z wydania')
+  assert.deepEqual([/noindex/.test(kontakt[1]),roboty[1],mapa[0]===200],[true,'User-agent: *\nDisallow: /\n',false],'poza Betą strony są zamknięte dla wyszukiwarek')
+  await u.stop()
+  u=await gospodarz({...opcje,strona:{tresc:join(dir,'nie-ma')}})
+  assert.doesNotMatch((await strona('/kontakt'))[1],/Treść z serwera/)
+  assert.equal(dziennik.filter(x=>x.co==='tresc-stron').length,1)
+})
+
 test('otwarty zamek Bety nie wystarcza: potrzebne są jeszcze zatwierdzone dokumenty, a poza próbą tylko Linux',t=>{
   const {bazy,kopie}=katalogi(t)
   // Osobny proces, w którym zamek jest otwarty tylko w pamięci. Plik w repozytorium pozostaje zamknięty.

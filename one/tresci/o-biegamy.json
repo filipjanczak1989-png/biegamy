@@ -1,0 +1,79 @@
+{
+  "tytul": "O nas",
+  "opis": "Filip i Kasia, trenerzy i zawodnicy. Skąd wzięło się BiegaMy i jak pracujemy z ludźmi, którzy biegają.",
+  "nadtytul": "O nas",
+  "naglowek": "Z głową, latami, razem",
+  "wstep": "Nie jesteś dla nas numerkiem. Trenujemy z głową, długoterminowo, z ekipą, która wraca do nas latami.",
+  "obraz": {
+    "plik": "filip-kasia",
+    "alt": "Filip i Kasia z pucharem na mistrzostwach Polski",
+    "podpis": "Filip i Kasia na mistrzostwach Polski"
+  },
+  "bloki": [
+    {
+      "blok": "osoby",
+      "tytul": "Twoi trenerzy",
+      "osoby": [
+        {
+          "imie": "Filip",
+          "podpis": "Maraton 2:27 · srebro MP na 50 km i brąz MP w biegu 6-godzinnym (2022)",
+          "cytat": "„Zacząłem trenować bez wiedzy, książek i internetu. Robiłem błędy, które dziś znam na pamięć, żebyś Ty ich nie powtórzył.”",
+          "tekst": "Trener samouk z wieloletnim stażem startowym."
+        },
+        {
+          "imie": "Kasia",
+          "podpis": "Maraton 2:55 · 238 km w biegu dobowym · Top 10 na świecie",
+          "cytat": "„Jak zaczynałam, nie wierzyłam, że pobiegnę 5 km. Dziś biegam blisko 240. Nie ma nic, czego nie da się zbudować, tylko nikt nie chce czekać.”",
+          "tekst": "Od celu 20 minut na 5 km do czołowej dziesiątki świata w biegu dobowym."
+        }
+      ]
+    },
+    {
+      "blok": "karty",
+      "tytul": "Jak pracujemy",
+      "karty": [
+        {
+          "tytul": "Człowiek przed numerem",
+          "tekst": "Znamy podopiecznych po imieniu. Wiemy, jaki mają grafik i cele."
+        },
+        {
+          "tytul": "Najpierw głowa",
+          "tekst": "Plan zaczyna się od pytania, jak spałeś lub spałaś i co wczoraj robiłeś lub robiłaś."
+        },
+        {
+          "tytul": "Lata zamiast tygodni",
+          "tekst": "Liczy się kierunek, nie pojedynczy trening."
+        }
+      ]
+    },
+    {
+      "blok": "miejsce",
+      "co": "Historia BiegaMy słowami Filipa i Kasi",
+      "wskazowka": "Kiedy się zaczęło, kto był pierwszy, co się zmieniło. Tekst i dwa lub trzy zdjęcia z treningów."
+    },
+    {
+      "blok": "miejsce",
+      "co": "Zdjęcia z treningów i startów grupy",
+      "wskazowka": "Potrzebna zgoda osób na zdjęciach."
+    },
+    {
+      "blok": "wezwanie",
+      "tytul": "Chcesz biegać z nami?",
+      "tekst": "Powiedz, na czym Ci zależy. Pokażemy, od czego zacząć.",
+      "akcje": [
+        {
+          "tekst": "Zacznij",
+          "adres": "/zacznij"
+        },
+        {
+          "tekst": "Poznaj trenerów",
+          "adres": "/trenerzy"
+        },
+        {
+          "tekst": "Kontakt",
+          "adres": "/kontakt"
+        }
+      ]
+    }
+  ]
+}

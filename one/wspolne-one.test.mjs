@@ -198,7 +198,7 @@ test('zatwierdzanie i cofanie planu w całości nie rusza treningów, które zaw
 
 // Lekcja ze starej aplikacji: dane potrafią wyjść do nowego dostawcy razem z nową funkcją, zanim ktokolwiek zapyta o zgodę.
 // Dopisanie adresu poniżej jest decyzją o danych: kto je dostaje, za jaką zgodą i co o tym mówi polityka prywatności.
-const DOSTAWCY=new Map([['intervals.icu','zegarek, po połączeniu przez zawodnika'],['biegamy.run','stara aplikacja: konto i odnośniki'],['www.w3.org','przestrzeń nazw SVG, bez połączenia'],['www.topografix.com','przestrzeń nazw GPX, bez połączenia']])
+const DOSTAWCY=new Map([['intervals.icu','zegarek, po połączeniu przez zawodnika'],['biegamy.run','stara aplikacja: konto i odnośniki'],['www.w3.org','przestrzeń nazw SVG, bez połączenia'],['schema.org','nazwa słownika w opisie stron publicznych, bez połączenia'],['www.sitemaps.org','przestrzeń nazw mapy stron, bez połączenia'],['www.topografix.com','przestrzeń nazw GPX, bez połączenia']])
 // Narzędzia, których używa się przed uruchomieniem One. Nie mają dostępu do danych osób.
 const NARZEDZIA=/^(instaluj\.mjs|syntetyczny-fit\.mjs|android\/build\.mjs|supabase-test\/)/
 test('One nie łączy się z żadnym zewnętrznym dostawcą spoza listy, także z modelami sztucznej inteligencji',()=>{

@@ -1,6 +1,7 @@
 import {rozpisz,edytorOdcinkow,czasPlanu,celBiegu} from './odcinki.mjs'
 import {AKTYWNOSCI,GRUPY,POZABIEGOWE} from './rodzaje.mjs'
 import {granice} from './okres.mjs'
+import {pasTygodnia} from './widok-startu.mjs'
 
 export const klucz=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
 export const km=m=>(m/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km'
@@ -126,8 +127,22 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api},otworzDziennik
     const {typ,metry,minuty,opis,odcinki}=j
     przycisk(d,'Skopiuj trening',()=>data.reportValidity()?zmien('wlasnyTrening',{id:null,wersja:t.wersje.wlasny,data:data.value,typ,metry,...(minuty===undefined?{}:{minuty}),...(opis?{opis}:{}),...(odcinki?{odcinki}:{})},'Skopiowano na '+dzienPl(data.value)+'.'):'Wybierz dzień.')
   }
+  // Przeciąganie na komputerze robi to samo co „Przesuń na inny dzień”. Na telefonie i z klawiatury zostaje formularz.
+  const mozna=(t,j)=>!cel&&!t.sam&&!j.wykonanie&&!(j.stan==='odpoczynek'&&j.autor==='trener')
+  const przestaw=(t,id,data)=>{
+    const j=t.jednostki.find(x=>String(x.id)===id)
+    if(j&&j.data!==data&&mozna(t,j))przycisk.wykonaj(()=>zmien('przesunTrening',{id:j.id,wersja:j.autor==='trener'?t.wersje.trener:t.wersje.wlasny,data},'Przesunięto na '+dzienPl(data)+'.'))
+  }
   function jednostka(dzien,t,j){
-    const b=el(dzien,'div','','uwaga')
+    const b=el(dzien,'div','','jednostka')
+    if(mozna(t,j)){
+      b.draggable=true
+      b.ondragstart=e=>{
+        if(e.target!==b)return
+        e.dataTransfer.effectAllowed='move'
+        e.dataTransfer.setData('application/x-biegamy-jednostka',String(j.id))
+      }
+    }
     b.dataset.jednostka=j.id
     b.dataset.stan=j.stan
     const autor=j.autor==='trener'?(cel?'Twój plan':'Trener'):cel?'Własny trening zawodnika':'Własny trening'
@@ -162,9 +177,22 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api},otworzDziennik
     przycisk(belka,'Poprzedni tydzień',()=>{od=dodaj(od,-7);return pokaz()})
     przycisk(belka,'Następny tydzień',()=>{od=dodaj(od,7);return pokaz()})
     przycisk(belka,'Ten tydzień',()=>{od=null;return pokaz()})
+    const pas=pasTygodnia(spis,t,dzien=>spis.querySelector('[data-dzien="'+dzien+'"]').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}))
+    pas.classList.add('sig-karta')
+    const siatka=el(spis,'div','','sig-kalendarz')
     for(let i=0;i<7;i++){
-      const dzien=dodaj(t.od,i),d=el(spis,'section','','zapis')
+      const dzien=dodaj(t.od,i),d=el(siatka,'section','','zapis')
       d.dataset.dzien=dzien
+      if(dzien===t.dzis)d.dataset.dzis=''
+      const zJednostka=e=>e.dataTransfer.types.includes('application/x-biegamy-jednostka')
+      d.ondragover=e=>{if(zJednostka(e)){e.preventDefault();d.dataset.cel=''}}
+      d.ondragleave=()=>delete d.dataset.cel
+      d.ondrop=e=>{
+        delete d.dataset.cel
+        if(!zJednostka(e))return
+        e.preventDefault()
+        przestaw(t,e.dataTransfer.getData('application/x-biegamy-jednostka'),dzien)
+      }
       el(d,'h3',dzienPl(dzien)+(dzien===t.dzis?' · dziś':''))
       const j=t.jednostki.filter(x=>x.data===dzien),poza=t.pozaPlanem.filter(x=>x.dzien===dzien)
       for(const x of j)jednostka(d,t,x)

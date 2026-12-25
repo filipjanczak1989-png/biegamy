@@ -11,13 +11,13 @@ export function przygotuj(cel){
   const sumy=JSON.parse(czytaj('wersje.json'))
   const dodaj=(n,f)=>{
     const bajty=czytaj(f)
-    const dane=f.endsWith('.png')?bajty:bajty.toString().replaceAll('\r','')
+    const dane=/\.(png|ttf)$/.test(f)?bajty:bajty.toString().replaceAll('\r','')
     const hash=sumy[f==='../logo_transparent.png'?'logo_transparent.png':f]
     if((f.startsWith('next-lokalny/')||f.endsWith('.png'))&&
       createHash('sha256').update(dane).digest('hex')!==hash)throw Error('Sprawdź '+f)
     pliki.set(n,dane)
   }
-  for(const n of ['panel.mjs','lista-tygodnia.mjs','dane.mjs','cele.mjs','styl.css','postep.mjs','prowadzenie.mjs','lokalnie.mjs','telefon.mjs','asysta.mjs','posilki.mjs','mikro.mjs','tygodnie.mjs','jadlo.mjs','odczucia.mjs'])dodaj(n,n)
+  for(const n of ['panel.mjs','signature.mjs','lista-tygodnia.mjs','dane.mjs','cele.mjs','styl.css','postep.mjs','prowadzenie.mjs','lokalnie.mjs','telefon.mjs','asysta.mjs','posilki.mjs','mikro.mjs','tygodnie.mjs','jadlo.mjs','odczucia.mjs'])dodaj(n,n)
   dodaj('js/tekst.mjs','../js/tekst.mjs')
   dodaj('js/przepisy-szukaj.mjs','../js/przepisy-szukaj.mjs')
   dodaj('js/jedzenie-paliwo.mjs','../js/jedzenie-paliwo.mjs')
@@ -36,6 +36,8 @@ export function przygotuj(cel){
     fragment(baza,'/* postać */','/* „Zła odpowiedź”'),
     fragment('next-lokalny/czeslaw-next/alive/alive.css','/* Ruch głowy'),
     czytaj('telefon.css').toString()].join('\n'))
+  dodaj('signature.css','signature.css')
+  dodaj('fonty/bebas-neue.ttf','../assets/fonty/BebasNeue-Regular.ttf')
   dodaj('znak.png','../logo_transparent.png')
   for(const n of ['czeslaw-next/body/sesja.mjs','czeslaw-next/body/biblioteka.mjs',
     'czeslaw-next/body/oddech641.js','js/cwiczenia-nazwy.mjs','js/czeslaw-trening.mjs',

@@ -1,0 +1,103 @@
+{
+  "tytul": "Mam już konto BiegaMy.run",
+  "menu": "Mam już konto",
+  "opis": "Korzystasz z BiegaMy.run? Zobacz, co przechodzi do One, co zostaje w starej aplikacji i jak wejść tym samym hasłem.",
+  "nadtytul": "Dla obecnych użytkowników",
+  "naglowek": "Dobrze Cię znów widzieć",
+  "wstep": "Konto, e-mail i hasło zostają te same. Stara aplikacja działa obok i nic w niej nie znika.",
+  "akcje": [
+    {
+      "tekst": "Zaloguj się do One",
+      "adres": "/genesis#start=powrot/konto"
+    },
+    {
+      "tekst": "Co działa w Becie",
+      "adres": "/ograniczenia"
+    }
+  ],
+  "bloki": [
+    {
+      "blok": "kroki",
+      "tytul": "Pierwsze wejście",
+      "kroki": [
+        {
+          "tytul": "Zaloguj się jak zwykle",
+          "tekst": "Tym samym adresem e-mail i hasłem co w BiegaMy.run."
+        },
+        {
+          "tytul": "Utwórz profil One",
+          "tekst": "Podaj nazwę i kod zaproszenia do Bety."
+        },
+        {
+          "tytul": "Sprawdź swoją historię",
+          "tekst": "W Moim koncie, w „Historia BiegaMy.run”, zobaczysz, co przeszło, a gdy One nie jest pewny, zapyta Ciebie."
+        },
+        {
+          "tytul": "Zdecyduj o zgodach",
+          "tekst": "Nowe zgody dla trenera nadajesz od nowa. Nic nie udostępnia się samo."
+        }
+      ]
+    },
+    {
+      "blok": "karty",
+      "tytul": "Co z moimi danymi?",
+      "karty": [
+        {
+          "tytul": "Przechodzi do One",
+          "tekst": "Treningi, plany, starty, rekordy i odznaki, które da się pewnie odczytać. Każdy wpis ma podane źródło."
+        },
+        {
+          "tytul": "Zostaje w BiegaMy.run",
+          "tekst": "Dawne odczucia, notatki, tętno i posiłki."
+        },
+        {
+          "tytul": "Liczy się nadal tam",
+          "tekst": "Kilometry akcji charytatywnych, także z zegarka połączonego w starej aplikacji."
+        }
+      ]
+    },
+    {
+      "blok": "karty",
+      "tytul": "Co jest nowe",
+      "karty": [
+        {
+          "tytul": "Centrum dnia",
+          "tekst": "Trening na dziś, tydzień i sprawy, które czekają, na jednym ekranie."
+        },
+        {
+          "tytul": "Wykresy formy",
+          "tekst": "Forma, zmęczenie, świeżość i obciążenie z objaśnieniem."
+        },
+        {
+          "tytul": "Jadłospis i zakupy",
+          "tekst": "Zaplanowane posiłki i lista zakupów z przepisów."
+        }
+      ]
+    },
+    {
+      "blok": "pytania",
+      "tytul": "Częste pytania",
+      "pytania": [
+        {
+          "pytanie": "Czy muszę wybierać między aplikacjami?",
+          "odpowiedz": "Nie. W czasie Bety działają obie."
+        },
+        {
+          "pytanie": "Czy trener zobaczy moją dawną historię?",
+          "odpowiedz": "Nie automatycznie. Nowe zgody obejmują nowe dane, a wcześniejszy wpis pokazujesz samodzielnie."
+        }
+      ]
+    },
+    {
+      "blok": "wezwanie",
+      "tytul": "Wracamy do biegania",
+      "tekst": "Zaloguj się i zobacz swój dzień.",
+      "akcje": [
+        {
+          "tekst": "Zaloguj się",
+          "adres": "/genesis#start=powrot/konto"
+        }
+      ]
+    }
+  ]
+}

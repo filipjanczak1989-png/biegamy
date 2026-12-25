@@ -1,6 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readFileSync} from 'node:fs'
+import {existsSync,mkdtempSync,readFileSync,rmSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join,posix} from 'node:path'
+import {przygotuj} from './android/pakiet.mjs'
 import {spawnSync} from 'node:child_process'
 const kod=f=>readFileSync(new URL('./android/'+f,import.meta.url),'utf8')
 test('host debug, wyłącznie internet, brak mostka i adresu z intencji',()=>{
@@ -47,4 +50,20 @@ test('Wersja, katalog zasobów, ikona i weryfikator korzystają z jednego numeru
     assert.ok(kod(f).includes('.cache/pakiet-v'+nr),f)
   }
   assert.ok(kod('SprawdzApk.java').includes('int aktualna = '+nr+';'))
+})
+
+test('paczka ma każdy moduł, który jej skrypty wczytują przy starcie',t=>{
+  const cel=mkdtempSync(join(tmpdir(),'paczka-'))
+  t.after(()=>rmSync(cel,{recursive:true,force:true}))
+  przygotuj(cel)
+  const html=readFileSync(join(cel,'index.html'),'utf8'),kolejka=[...html.matchAll(/<script[^>]+src="\/?([^"]+)"/g)].map(m=>m[1]),widziane=new Set(),brak=[]
+  assert.ok(kolejka.length)
+  for(const f of kolejka){
+    if(widziane.has(f))continue
+    widziane.add(f)
+    if(!existsSync(join(cel,f))){brak.push(f);continue}
+    for(const [,m] of readFileSync(join(cel,f),'utf8').matchAll(/^import\s[^'"\n]*['"]([./][^'"]+)['"]/gm))kolejka.push(m[0]==='/'?m.slice(1):posix.join(posix.dirname(f),m))
+  }
+  assert.deepEqual(brak,[])
+  assert.ok(widziane.has('panel.mjs')&&widziane.has('signature.mjs'))
 })

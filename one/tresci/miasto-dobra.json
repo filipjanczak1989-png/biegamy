@@ -1,0 +1,81 @@
+{
+  "tytul": "Miasto Dobra",
+  "opis": "Kilometry, które budują ulicę dla konkretnego celu. BiegaMy liczy kilometry, a pieniądze idą prosto do organizacji.",
+  "nadtytul": "Miasto Dobra",
+  "naglowek": "Każdy kilometr coś buduje",
+  "wstep": "Biegasz i chodzisz, a z Waszych kilometrów rośnie ulica dla konkretnej zbiórki.",
+  "akcje": [
+    {
+      "tekst": "Zacznij",
+      "adres": "/zacznij"
+    },
+    {
+      "tekst": "Dla firm",
+      "adres": "https://biegamy.run/miasto-firmy.html"
+    }
+  ],
+  "obraz": {
+    "plik": "miasto-ulica",
+    "alt": "Ilustracja zbudowanej ulicy Miasta Dobra"
+  },
+  "bloki": [
+    {
+      "blok": "kroki",
+      "tytul": "Jak rośnie ulica",
+      "kroki": [
+        {
+          "tytul": "Akcja ma cel",
+          "tekst": "Organizacja prowadzi zbiórkę, a ulica dostaje cel w kilometrach."
+        },
+        {
+          "tytul": "Ludzie dokładają kilometry",
+          "tekst": "Każde źródło ma wspólny limit na osobę i dzień, żeby było sprawiedliwie."
+        },
+        {
+          "tytul": "Ulica się buduje",
+          "tekst": "Kolejne progi odsłaniają kolejne budynki."
+        }
+      ]
+    },
+    {
+      "blok": "karty",
+      "tytul": "Uczciwe zasady",
+      "karty": [
+        {
+          "tytul": "Nie dotykamy pieniędzy",
+          "tekst": "Wpłaty idą prosto do organizacji prowadzącej zbiórkę. Nie pobieramy prowizji."
+        },
+        {
+          "tytul": "Liczy się potwierdzony wynik",
+          "tekst": "Po zakończeniu akcji obowiązuje licznik organizatora."
+        },
+        {
+          "tytul": "Mój wkład",
+          "tekst": "W aplikacji widzisz, ile kilometrów dołożyłeś lub dołożyłaś i skąd pochodzą."
+        }
+      ]
+    },
+    {
+      "blok": "tekst",
+      "tytul": "Dziś liczy BiegaMy.run",
+      "akapity": [
+        "W czasie Bety kilometry do akcji liczy BiegaMy.run. One pokazuje ulice i Twój wkład."
+      ]
+    },
+    {
+      "blok": "miejsce",
+      "co": "Potwierdzone wyniki zakończonych akcji, z nazwą organizacji i jej zgodą"
+    },
+    {
+      "blok": "wezwanie",
+      "tytul": "Zbuduj z nami następną ulicę",
+      "tekst": "Masz pomysł na akcję albo prowadzisz organizację? Napisz.",
+      "akcje": [
+        {
+          "tekst": "Kontakt",
+          "adres": "/kontakt"
+        }
+      ]
+    }
+  ]
+}

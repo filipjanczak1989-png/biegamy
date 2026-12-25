@@ -1,0 +1,307 @@
+/* BiegaMy Signature. Tokeny i wspólne komponenty. Ładowane po styl.css, więc nadpisuje je tylko tam, gdzie wygląd jest wspólny. */
+@font-face{font-family:"Bebas Neue";src:url(/fonty/bebas-neue.ttf) format("truetype");font-display:swap}
+:root{
+ --czern:#07070a;--papier:#111216;--papier2:#191b20;--linia:#2a2c33;--tekst:#c7c8ce;--cichy:#9a9ca6;
+ --ogień:#e8561e;--zar:#ff8a55;--dobrze:#3fa66b;--uwaga:#e0a13a;--reszta:#5b5f68;
+ --naglowek:"Bebas Neue","Arial Narrow",Impact,sans-serif;--promien:16px;--odstep:clamp(12px,1.6vw,20px);
+ background:var(--czern);color:#f5f5f7
+}
+body{background:var(--czern);min-height:100dvh}
+body>header{background:#07070aee;border-color:var(--linia)}
+main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+main h1,.sig-dzisiaj h2,.sig-miara,.sig-kafel strong,.miary strong,.sig-pusty b,.przeglad>div:first-child h2{font-family:var(--naglowek);font-weight:400;font-style:normal;letter-spacing:.012em;line-height:1}
+main>h1{font-size:clamp(2.7rem,6vw,4.6rem);margin:4px 0 18px}
+main>h1>svg{width:.68em;height:.68em;vertical-align:.02em}
+main h2{letter-spacing:-.02em}
+main>small{color:var(--zar)}
+button.glowny,.sig-przycisk.glowny{background:var(--ogień);color:#160700;font-weight:700}
+button.glowny:hover:not(:disabled){background:#ff6f35}
+.sig-ikona{flex:none;width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+
+/* Nagłówek w jednym rzędzie na telefonie */
+@media(max-width:700px){
+ body>header{display:grid;grid-template-columns:auto auto auto 1fr;padding-block:8px}
+ body>header>span{justify-self:end}
+ body>header>nav{grid-column:1/-1;display:flex;flex-direction:row;gap:8px;align-items:center}
+ header nav label{flex:1;display:block;font-size:0;min-width:0}
+ header nav select{font-size:.86rem;width:100%}
+ header nav button{flex:none}
+}
+
+/* Skróty: dół ekranu na telefonie, pas pod nagłówkiem na komputerze */
+.sig-nawigacja{margin:0;z-index:4;background:#0c0d10;display:flex;gap:0;align-items:stretch}
+.sig-nawigacja[hidden]{display:none}
+.sig-nawigacja button{background:none;border:0;border-radius:0;color:var(--tekst);display:flex;align-items:center;justify-content:center}
+.sig-nawigacja button[aria-current]{color:var(--zar);font-weight:750}
+.sig-nawigacja button:hover{background:#1c1e23}
+@media(max-width:1000px){
+ .sig-nawigacja{position:fixed;inset:auto 0 0;border-top:1px solid var(--linia);padding-bottom:env(safe-area-inset-bottom);width:100%}
+ .sig-nawigacja button{flex:1 1 0;flex-direction:column;gap:3px;padding:8px 2px 7px;min-height:58px;font-size:.74rem;min-width:0;box-shadow:inset 0 2px transparent}
+ .sig-nawigacja button[aria-current]{box-shadow:inset 0 2px var(--ogień)}
+ .sig-nawigacja .sig-ikona{width:22px;height:22px}
+}
+@media(min-width:1001px){
+ body{display:flex;flex-direction:column}
+ body>header{order:0}body>.sig-nawigacja{order:1;position:sticky;top:0;border-bottom:1px solid var(--linia);padding-inline:max(4%,(100vw - 1280px)/2);width:100%}
+ body>aside{order:2}body>main{order:3}
+ .sig-nawigacja button{gap:9px;padding:12px 18px;min-height:50px;font-size:.92rem}
+ .sig-nawigacja button:first-child{margin-left:-18px}
+ .sig-nawigacja button[aria-current]{box-shadow:inset 0 -3px var(--ogień)}
+}
+aside:not(:empty){bottom:calc(74px + env(safe-area-inset-bottom));top:auto;position:fixed;inset-inline:max(4%,(100vw - 640px)/2);width:auto;margin:0;background:#2a1a12;border:1px solid #6d3a20;box-shadow:0 12px 40px #000a;z-index:6}
+@media(min-width:1001px){aside:not(:empty){bottom:24px}}
+
+/* Centrum dnia */
+.sig-centrum{width:100%;display:grid;gap:var(--odstep);margin-bottom:22px}
+.sig-centrum>*{margin:0;min-width:0}
+.sig-start{background:linear-gradient(110deg,#1b100b,#0e0e12 70%);border-color:#3c2114}
+.sig-dzisiaj{display:grid;gap:4px;padding:clamp(18px,2.6vw,34px)}
+.sig-dzisiaj h2{font-size:clamp(3rem,8vw,5.4rem);margin:4px 0 0;max-width:none;color:#fff;text-wrap:balance}
+.sig-dzisiaj p{margin:4px 0;max-width:60ch}
+.sig-dzisiaj .sig-nad{color:var(--zar);font-size:.8rem;font-weight:700;letter-spacing:.06em;text-transform:none}
+.sig-miara{font-size:clamp(1.9rem,4.4vw,2.9rem);color:var(--zar)}
+.sig-dzisiaj .sig-zrobione{color:#8fd9ae;font-weight:650}
+.sig-dzisiaj .sig-jutro{color:var(--cichy);font-size:.92rem}
+.sig-dzisiaj .akcje-dnia{margin:12px 0 6px}
+.sig-dni{list-style:none;margin:14px 0 0;padding:14px 0 0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;border-top:1px solid #ffffff14}
+.sig-dni li{display:grid;justify-items:center;gap:6px;font-size:.78rem}
+.sig-dni li>span{color:var(--cichy)}
+.sig-dni i{font-style:normal;font-weight:700;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;border:2px solid #33353c;color:var(--tekst)}
+.sig-dni [data-stan=wykonany] i{background:var(--dobrze);border-color:var(--dobrze);color:#06130b}
+.sig-dni [data-stan=wykonany] .sig-ikona{stroke-width:3}
+.sig-dni [data-stan=zaplanowany] i{border-color:var(--ogień);color:#fff}
+.sig-dni [data-stan=niewykonany] i{border-style:dashed;border-color:var(--uwaga);color:var(--uwaga)}
+.sig-dni :is([data-stan="brak danych"]) i{border-style:dotted;border-color:var(--cichy)}
+.sig-dni :is([data-stan=pusty],[data-stan=odpoczynek]) i{border-color:transparent;color:#777a84}
+.sig-dni [aria-current]>span{color:#fff;font-weight:750}
+.sig-dni [aria-current] i{outline:2px solid #ffffff3d;outline-offset:3px}
+
+.sig-sprawy{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(min(270px,100%),1fr))}
+.sig-sprawy button{display:flex;gap:13px;align-items:center;text-align:left;padding:13px 15px;background:var(--papier2);border:1px solid var(--linia);border-radius:12px}
+.sig-sprawy .sig-ikona{color:var(--zar);width:24px;height:24px}
+.sig-sprawy span{display:grid;gap:2px;min-width:0}
+.sig-sprawy b{color:#fff}
+.sig-sprawy small,.sig-kafel small{all:unset;color:var(--cichy);font-size:.85rem;font-weight:500;font-family:Inter,"Segoe UI",system-ui,sans-serif;letter-spacing:0}
+
+.sig-plytki{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--odstep)}
+.sig-kafel{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:7px;text-align:left;padding:16px;background:var(--papier);border:1px solid var(--linia);border-radius:var(--promien);min-width:0;font-weight:500}
+@media(min-width:760px){.sig-plytki{grid-template-columns:repeat(3,minmax(0,1fr))}.sig-plytki:has(>:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1500px){.sig-plytki:has(>:nth-child(6)){grid-template-columns:repeat(3,minmax(0,1fr))}}
+button.sig-kafel:hover{border-color:#5c3423;background:#15161b}
+.sig-nazwa{display:flex;align-items:center;gap:8px;font-size:.84rem;font-weight:600;color:var(--tekst)}
+.sig-nazwa .sig-ikona{width:17px;height:17px;color:var(--zar)}
+.sig-kafel strong{font-size:clamp(1.9rem,3.4vw,2.5rem);color:#fff;font-variant-numeric:normal}
+.sig-opis{font-size:.85rem;color:var(--cichy);line-height:1.35}
+.sig-kafel .sig-pasek,.sig-kafel .sig-iskra{width:100%;margin-top:auto}
+.sig-kafel.z-pierscieniem{padding-right:82px}
+.sig-pierscien{position:absolute;right:13px;top:13px;width:62px;height:62px}
+.sig-pierscien circle{fill:none;stroke-width:11;stroke:#2b2d34}
+.sig-pierscien .wynik{stroke:var(--ogień);stroke-linecap:round}
+.sig-pierscien text{fill:#fff;font:400 35px var(--naglowek)}
+.sig-iskra{height:30px;fill:none;overflow:visible}
+.sig-iskra path{stroke:var(--ogień);stroke-width:2;vector-effect:non-scaling-stroke;stroke-linejoin:round}
+.ton-uwaga strong{color:#ffc06a}
+
+.sig-pasek{display:grid;gap:9px}
+.sig-pasek-tor{display:flex;gap:2px;height:10px}
+.sig-pasek-tor i{border-radius:3px;min-width:4px}
+[data-stan=wykonane]:is(i){background:var(--dobrze)}
+[data-stan=niewykonane]:is(i){background:repeating-linear-gradient(135deg,var(--uwaga) 0 3px,#6b4d1e 3px 6px)}
+[data-stan=brakDanych]:is(i){background:#7a7e88}
+[data-stan=przedNami]:is(i){background:transparent;box-shadow:inset 0 0 0 1.5px #6c707a}
+.sig-legenda{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.8rem;color:var(--tekst)}
+.sig-legenda span{display:inline-flex;align-items:center;gap:6px;font-size:inherit;margin:0}
+.sig-legenda i{width:11px;height:11px;border-radius:3px}
+.sig-legenda i.linia-serii{height:3px;width:16px;border-radius:2px}
+
+.sig-karta{background:var(--papier);border:1px solid var(--linia);border-radius:var(--promien);padding:clamp(15px,1.9vw,24px);min-width:0}
+.sig-tytul{display:flex;align-items:center;gap:10px;margin:0 0 14px;font-size:1.12rem}
+.sig-tytul .sig-ikona{color:var(--zar)}
+.sig-dwa{display:grid;gap:var(--odstep);grid-template-columns:repeat(auto-fit,minmax(min(330px,100%),1fr));align-items:start}
+.sig-osoba{display:grid;gap:4px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--linia);border-radius:0;padding:12px 2px}
+.sig-osoba span{font-size:.88rem;font-weight:500;color:var(--cichy)}
+.sig-osoba:hover:not(:disabled){background:#1a1c21}
+.sig-realizacja{display:grid;grid-template-columns:1fr auto;gap:6px 12px;padding:9px 0}
+.sig-realizacja span{font-size:.86rem;color:var(--cichy)}
+.sig-realizacja .sig-pasek{grid-column:1/-1}
+
+main .sig-kroki{padding-block:10px;margin:0;border:1px solid var(--linia);background:var(--papier)}
+.sig-kroki summary{color:#fff;font-size:1.05rem}
+.sig-kroki summary span{float:right;color:var(--cichy);font-size:.88rem}
+.sig-kroki ol{list-style:none;padding:0;margin:10px 0 0}
+.sig-kroki li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--linia)}
+.sig-kroki li>i{width:28px;height:28px;border-radius:50%;border:2px solid #44474f;display:grid;place-items:center}
+.sig-kroki [data-gotowe=tak]>i{background:var(--dobrze);border-color:var(--dobrze);color:#06130b}
+.sig-kroki [data-gotowe=tak] .sig-ikona{width:15px;height:15px;stroke-width:3.4}
+.sig-kroki li p{margin:2px 0 0;font-size:.88rem;color:var(--cichy)}
+.sig-kroki [data-gotowe=tak] p{display:none}
+.sig-przycisk{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:9px 16px;border:1px solid #393c42;border-radius:9px;background:#202227;color:#fff!important;font-weight:600;font-size:.94rem;text-decoration:none}
+@media(max-width:520px){.sig-kroki li{grid-template-columns:30px minmax(0,1fr)}.sig-kroki li>:is(button,a){grid-column:2;justify-self:start;width:auto}}
+
+.sig-pusty{display:grid;justify-items:center;text-align:center;gap:6px;padding:clamp(26px,5vw,54px) 18px;border:1px dashed #3a3c44;border-radius:var(--promien);margin:16px 0}
+.sig-pusty>.sig-ikona{width:42px;height:42px;color:var(--ogień);stroke-width:1.4}
+.sig-pusty b{font-size:1.9rem}
+.sig-pusty p{max-width:46ch;margin:2px 0 6px}
+.sig-pusty .wiersz{justify-content:center;margin:0}
+.sig-blad{display:flex;gap:10px;align-items:center;padding:12px 14px;border-radius:12px;background:#2a1f0f;border:1px solid #5f4519;color:#ffd79a}
+.sig-szkielet{display:grid;grid-template-columns:repeat(auto-fit,minmax(158px,1fr));gap:var(--odstep)}
+.sig-szkielet i{height:118px;border-radius:var(--promien);background:var(--papier)}
+
+/* Wykresy */
+.sig-wykres{margin:0;min-width:0;background:var(--papier);border:1px solid var(--linia);border-radius:var(--promien);padding:clamp(14px,1.8vw,22px);display:grid;gap:10px;align-content:start}
+.sig-wykres figcaption{display:grid;gap:3px}
+.sig-wykres figcaption b{font-size:1.05rem}
+.sig-wykres figcaption span,.sig-odniesienie{font-size:.86rem;color:var(--cichy);margin:0}
+.sig-pole{position:relative;min-width:0}
+.sig-plotno{display:block;width:100%;touch-action:pan-y;cursor:crosshair}
+.sig-plotno text{fill:var(--cichy);font-size:12px;font-variant-numeric:tabular-nums}
+.sig-plotno .siatka{stroke:#23252b}
+.sig-plotno .zero{stroke:#5d616b}
+.sig-plotno .odniesienie{stroke:#c7c8ce;stroke-dasharray:4 4}
+.sig-plotno .linia{fill:none;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+.sig-plotno .punkt{stroke:var(--papier);stroke-width:2}
+.sig-plotno .celownik{stroke:#8b8e98}
+.sig-plotno .niepelny{fill-opacity:.45}
+.sig-plotno .wybrany{filter:brightness(1.28)}
+.sig-dymek{position:absolute;top:0;background:#24262c;border:1px solid #44474f;border-radius:10px;padding:8px 11px;font-size:.82rem;pointer-events:none;box-shadow:0 8px 24px #0009;max-width:min(230px,100%);z-index:1}
+.sig-dymek[hidden]{display:none}
+.sig-dymek p{margin:3px 0 0;display:flex;align-items:center;gap:7px;color:var(--tekst)}
+.sig-dymek p i{width:12px;height:3px;border-radius:2px}
+.sig-dymek b{color:#fff}
+.sig-tabela{margin:0}
+.sig-tabela[open]{border:0;padding:0}
+.sig-tabela summary{font-size:.86rem;color:var(--tekst);font-weight:600}
+.sig-tabela>div{overflow-x:auto;max-height:320px}
+.sig-tabela table{width:100%;border-collapse:collapse;font-size:.86rem;font-variant-numeric:tabular-nums}
+.sig-tabela caption{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.sig-tabela :is(th,td){text-align:right;padding:7px 8px;border-top:1px solid var(--linia);overflow-wrap:normal}
+.sig-tabela :is(th:first-child){text-align:left;font-weight:500;color:var(--tekst)}
+
+/* Istniejące elementy w nowej hierarchii */
+.miary{border-radius:var(--promien)}
+.tydzien :is(div,button){background:var(--papier)}
+.tydzien [aria-current=date]{background:#24140d;box-shadow:inset 3px 0 var(--ogień)}
+.uwaga{border-left:0;background:var(--papier2);border-radius:10px;padding:11px 15px;margin-top:14px}
+.sig-menu .sig-grupa{color:var(--cichy);border:0;padding:0;font-size:.76rem}
+.sig-menu button:first-of-type,.sig-menu button.glowny{background:#24140d;color:var(--zar)}
+main>.sig-czyny{align-items:stretch;margin:14px 0 18px;width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,46%),1fr));gap:8px}
+
+@media(min-width:1180px){
+ main:has(>.sig-menu)>.sig-centrum{width:100%}
+ .sig-dzisiaj{grid-template-columns:minmax(0,1fr) minmax(320px,.8fr);column-gap:40px}
+ .sig-dzisiaj>*{grid-column:1}
+ .sig-dzisiaj>.sig-dni{grid-column:2;grid-row:1/12;align-self:center;border:0;margin:0;padding:0}
+ .sig-dzisiaj>.sig-blad{grid-column:1/-1}
+}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes sig-wejscie{from{opacity:0;transform:translateY(8px)}}
+ @keyframes sig-kreska{from{stroke-dasharray:0 100}}
+ @keyframes sig-oddech{50%{opacity:.45}}
+ .sig-centrum>*,.sig-karta,.sig-wykres,.sig-pusty{animation:sig-wejscie .32s cubic-bezier(.2,.7,.3,1) backwards}
+ .sig-centrum>:nth-child(2){animation-delay:.05s}.sig-centrum>:nth-child(n+3){animation-delay:.1s}
+ .sig-pierscien .wynik{animation:sig-kreska .8s ease-out}
+ .sig-szkielet i{animation:sig-oddech 1.3s ease-in-out infinite}
+ .sig-kafel{transition:border-color .15s,background .15s}
+}
+@media(forced-colors:active){.sig-pasek-tor i,.sig-legenda i{forced-color-adjust:none}}
+main:has(>.sig-centrum .sig-dzisiaj)>.sig-dzis{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.sig-czyny button{width:100%;margin:0}
+
+/* Wpis, dzień i sekcja mają ten sam wygląd karty w całym One */
+main .zapis{background:var(--papier);border:1px solid var(--linia);border-radius:var(--promien);padding:clamp(13px,1.6vw,20px);margin:12px 0}
+main .zapis .zapis{background:none;border:0;border-top:1px solid var(--linia);border-radius:0;padding:12px 0;margin:0}
+main .zapis>:first-child{margin-top:0}
+main .zapis>:last-child{margin-bottom:0}
+main .zapis h2{font-size:1.12rem;letter-spacing:-.01em;margin:0 0 6px}
+main .zapis h3{font-size:1.02rem;margin:0 0 6px}
+main .zapis p{margin:6px 0}
+main .zapis .linia:first-child{border-top:0}
+main .sig-wykres,main .sig-dwa,main .sig-plytki{margin-block:12px}
+.sig-dwa>.sig-wykres{margin:0}
+.sig-plytki>:only-child{grid-column:1/-1}
+@media(max-width:759px){.sig-plytki>:last-child:nth-child(odd){grid-column:1/-1}}
+.sig-razem{display:block;border-top:1px solid var(--linia);margin-top:10px;padding:12px 0 8px}
+@media(max-width:700px){main .wiersz button{width:auto;flex:1 1 auto}main .wiersz>label{flex:1 1 140px;width:auto}main .wiersz>label :is(input,select){width:100%}}
+summary{color:#ffc3a3}
+
+/* Kalendarz */
+.sig-kalendarz{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(290px,100%),1fr));align-items:start}
+.sig-kalendarz>.zapis{margin:0;scroll-margin-top:70px;transition:border-color .15s}
+.sig-kalendarz>[data-dzis]{border-color:var(--ogień);box-shadow:inset 0 3px var(--ogień)}
+.sig-kalendarz>[data-cel]{border-color:var(--zar);background:#24140d}
+.jednostka{border-left:4px solid var(--reszta);background:var(--papier2);border-radius:10px;padding:11px 13px;margin:8px 0}
+.jednostka[draggable=true]{cursor:grab}
+.jednostka[data-stan=wykonany]{border-color:var(--dobrze)}
+.jednostka[data-stan=zaplanowany]{border-color:var(--ogień)}
+.jednostka[data-stan=niewykonany]{border-left-style:dashed;border-color:var(--uwaga)}
+.jednostka>b{color:#fff}
+.jednostka details{margin:2px 0}
+.jednostka summary{font-size:.9rem;padding-block:9px}
+.sig-dni button{all:unset;display:grid;justify-items:center;gap:6px;cursor:pointer;width:100%;padding:4px 0;border-radius:10px;box-sizing:border-box}
+.sig-dni button:focus-visible{outline:3px solid #ffbc80}
+.sig-dni button>span{color:var(--cichy)}
+.sig-dni.sig-karta{margin:10px 0 14px;padding:12px 8px}
+.sig-czyny:empty{display:none}
+
+/* Osoba i ludzie */
+.sig-przejscia{display:flex;flex-wrap:nowrap!important;gap:4px;overflow-x:auto;scrollbar-width:none;margin:0 0 18px;border-bottom:1px solid var(--linia)}
+.sig-przejscia a{flex:none;padding:13px 14px;color:var(--cichy);text-decoration:none;font-weight:600;border-bottom:3px solid transparent}
+.sig-przejscia a:hover{color:#fff}
+.sig-przejscia a[aria-current]{color:#fff;border-color:var(--ogień)}
+.sig-wizytowka{border:1px solid #4a2a19;border-radius:18px;padding:clamp(16px,3vw,28px);background:linear-gradient(150deg,#24130b,#111216 55%);margin:0 0 16px}
+.sig-kto{display:flex;align-items:center;gap:18px;margin:0 0 18px}
+.sig-kto h2{margin:0;font:400 clamp(34px,6vw,56px)/1 var(--naglowek);color:#fff}
+.sig-kto h2::before{content:none}
+.sig-kto p{margin:4px 0 0;color:var(--cichy)}
+.sig-relacje{white-space:pre-wrap;color:#fff!important}
+.sig-awatar{flex:none;width:76px;height:76px;border-radius:50%;border:3px solid var(--ogień);background:#1b1c21;display:grid;place-items:center;overflow:hidden;font:400 38px/1 var(--naglowek);color:#fff}
+.sig-awatar img{width:100%;height:100%;object-fit:cover}
+.sig-awatar svg{width:32px;height:32px}
+.sig-rekord{display:grid;grid-template-columns:1fr auto;align-items:baseline;padding:10px 0;border-top:1px solid var(--linia)}
+.sig-rekord strong{font:400 30px/1 var(--naglowek);color:#fff}
+main .sig-rekord small{grid-column:1/-1;color:var(--cichy);font-size:.85rem;letter-spacing:0;text-transform:none;font-weight:400;border:0;padding:0;margin:0}
+main article>h2:first-child{margin-top:0}
+main article>h2::before{content:none}
+.sig-widzi{padding:10px 0;border-top:1px solid var(--linia);display:grid;gap:2px}
+.sig-widzi span{color:var(--cichy)}
+.sig-podglad{border:1px dashed #4b4d55;border-radius:12px;padding:14px;margin:6px 0 12px}
+.sig-podglad .sig-awatar{width:52px;height:52px;font-size:26px}
+.sig-podglad .sig-kto{margin:0}
+.sig-osoby{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:14px;margin:14px 0}
+main .sig-osoby article,main:is([data-ekran=Pojedynki],[data-ekran=Cele])>article{background:var(--papier);border:1px solid var(--linia);border-radius:14px;padding:18px;margin:0 0 14px}
+main .sig-osoby article{margin:0}
+main .sig-osoby article h3{margin:0 0 8px;font-size:1.2rem}
+main .sig-osoby article>small{display:inline-block;border:1px solid var(--linia);border-radius:99px;padding:3px 10px;margin:0 6px 8px 0}
+main .sig-osoby .awatar-hv{float:right}
+main .wyzwania-hv h3{margin:0 0 6px;display:flex;align-items:center;gap:10px}
+main .wyzwania-hv img{margin:0;flex:none}
+main .wyzwania-hv progress{width:100%}
+[data-ustawienia-profilu]>:is(label,.wiersz){max-width:520px}
+main .wyzwania-hv small+small{display:block;border:0;padding:4px 0 0}
+
+/* Dziennik: liczby treningu w jednym rzędzie, rodzaj nad nimi */
+.treningi{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(430px,100%),1fr));gap:14px;align-items:start;margin-block:14px}
+.treningi>*{margin:0!important}
+main .sig-wynik{display:flex;flex-wrap:wrap;gap:2px 22px;align-items:baseline;margin:4px 0 8px}
+.sig-wynik>i{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.sig-wynik>span{color:var(--cichy)}
+.sig-wynik>span:first-child{flex-basis:100%;color:var(--zar);font-weight:650}
+.sig-wynik>span:not(:first-child){order:3;flex-basis:100%;font-size:.86rem}
+.sig-wynik>strong{font:400 2rem/1.1 var(--naglowek);color:#fff;letter-spacing:.01em}
+.uwaga>.sig-wynik>span:first-child{flex-basis:112px;color:#fff}
+.uwaga>.sig-wynik>strong{font-size:1.6rem}
+.uwaga>.sig-wynik>[data-miara=treningi]::before{content:"×";color:var(--cichy);margin-right:2px}
+.sig-posilki{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:12px;align-items:start}
+.sig-posilki>.zapis{margin:0}
+main .sig-pory{grid-template-columns:repeat(auto-fit,minmax(min(130px,46%),1fr))}
+.sig-pory .sig-kafel:not(.ton-jest){border-style:dashed}
+.sig-pory .sig-kafel:not(.ton-jest) strong{color:var(--zar)}
+.sig-kalendarz{margin-top:14px}
+
+/* Ostatnie odznaki: medale w rzędzie, na telefonie przewijane palcem */
+.sig-medale{display:flex;flex-wrap:wrap;gap:12px;margin-block:18px}
+.sig-medale>h2,.sig-medale>p{flex-basis:100%;margin:0}
+.sig-medale>div{flex:1 1 150px;max-width:230px;display:grid;justify-items:center;align-content:start;gap:6px;padding:18px 12px;text-align:center;border:1px solid var(--linia);border-radius:var(--promien);background:radial-gradient(circle at 50% 0,#e8561e2e,transparent 62%) var(--papier)}
+.sig-medale img{object-fit:contain}
+main .sig-medale small{color:var(--cichy);border:0;padding:0;margin:0;letter-spacing:.02em;text-transform:none;font-weight:500}
+@media(max-width:600px){.sig-medale>div{flex-basis:42%}}

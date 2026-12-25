@@ -1,0 +1,47 @@
+{
+  "tytul": "Kontakt",
+  "opis": "Jak skontaktować się z BiegaMy w sprawie treningu, współpracy z klubem, akcji charytatywnej i aplikacji.",
+  "nadtytul": "Kontakt",
+  "naglowek": "Napisz do nas",
+  "wstep": "Po drugiej stronie są ludzie, nie automat.",
+  "bloki": [
+    {
+      "blok": "miejsce",
+      "co": "Adres e-mail do kontaktu publicznego",
+      "wskazowka": "Potwierdza Dyrektor. Przycisk dopisuje się jako adres mailto: w pliku tresci/kontakt.json."
+    },
+    {
+      "blok": "karty",
+      "tytul": "O czym piszesz?",
+      "karty": [
+        {
+          "tytul": "Trening",
+          "tekst": "Napisz, na czym Ci zależy, ile dziś biegasz i czy masz datę startu."
+        },
+        {
+          "tytul": "Klub lub studio",
+          "tekst": "Napisz, ile macie zajęć tygodniowo i ile osób w zespole."
+        },
+        {
+          "tytul": "Miasto Dobra",
+          "tekst": "Napisz, jaki jest cel zbiórki i kto ją prowadzi."
+        },
+        {
+          "tytul": "Aplikacja",
+          "tekst": "Napisz, na jakim ekranie coś nie działa. Nie wysyłaj hasła ani danych o zdrowiu."
+        }
+      ]
+    },
+    {
+      "blok": "tekst",
+      "tytul": "Masz już konto?",
+      "akapity": [
+        "Do trenera najszybciej napiszesz w aplikacji, w „Rozmowy”. Odpowiedzi na częste pytania są w [Pomocy](/pomoc)."
+      ]
+    },
+    {
+      "blok": "miejsce",
+      "co": "Profile społecznościowe BiegaMy, które mają być tu podlinkowane"
+    }
+  ]
+}

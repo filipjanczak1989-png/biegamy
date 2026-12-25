@@ -33,7 +33,7 @@ Suma pochodzi z pliku `caddy_2.10.2_checksums.txt` tego samego wydania.
     node one/instaluj.mjs
     node one/odbior-srodowisko.mjs          # musi skończyć się kodem 0
     node --test --test-concurrency=2 "one/*.test.mjs"
-    node one/convergence/proby.mjs          # 33 próby Chromium, z katalogu głównego repozytorium
+    node one/convergence/proby.mjs          # 38 prób Chromium, z katalogu głównego repozytorium
 
 Pojedyncza próba: `node one/convergence/proby.mjs dziennik`. Wariant bez nazwy nazywa się `domyslna`.
 

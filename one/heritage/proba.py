@@ -61,7 +61,8 @@ with Popen(['node','serwer.mjs','--demo'],cwd=Path(__file__).parent,stdin=PIPE,s
                     klik(a,'Zapisz cele')
                     expect(a.get_by_text('5 km · 50%',exact=False)).to_be_visible()
                 if n=='Odznaki':
-                    expect(a.get_by_text('Pierwszy krok',exact=True)).to_be_visible()
+                    expect(a.locator('.kolekcja').get_by_role('heading',name='Pierwszy krok',exact=True)).to_be_visible()
+                    expect(a.locator('.sig-medale').get_by_text('Pierwszy krok',exact=True)).to_be_visible()
                     # Od Heritage VII obrazki ładują się dopiero w polu widzenia. decode() bez przewinięcia czeka bez końca.
                     for obrazek in a.locator('img').all():
                         obrazek.scroll_into_view_if_needed()

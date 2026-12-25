@@ -1,0 +1,80 @@
+{
+  "tytul": "Pomoc",
+  "opis": "Logowanie, zaproszenia, zegarek, zgody i dane. Krótkie odpowiedzi na pytania o BiegaMy One.",
+  "nadtytul": "Pomoc",
+  "naglowek": "W czym pomóc?",
+  "wstep": "Najczęstsze pytania. Jeśli nie ma tu Twojego, napisz.",
+  "akcje": [
+    {
+      "tekst": "Kontakt",
+      "adres": "/kontakt"
+    },
+    {
+      "tekst": "Co działa w Becie",
+      "adres": "/ograniczenia"
+    }
+  ],
+  "bloki": [
+    {
+      "blok": "pytania",
+      "tytul": "Konto i wejście",
+      "pytania": [
+        {
+          "pytanie": "Mam konto w BiegaMy.run. Czy zakładam nowe?",
+          "odpowiedz": "Nie. Logujesz się tym samym adresem e-mail i hasłem. W One tworzysz tylko profil. Zobacz [ścieżkę dla obecnych użytkowników](/powitanie)."
+        },
+        {
+          "pytanie": "Skąd wziąć kod zaproszenia?",
+          "odpowiedz": "Beta jest zamknięta. Kod dostajesz od nas albo od swojego trenera. Działa raz, przez 14 dni."
+        },
+        {
+          "pytanie": "Nie pamiętam hasła.",
+          "odpowiedz": "Zmienisz je w BiegaMy.run. Odnośnik jest pod polem logowania."
+        }
+      ]
+    },
+    {
+      "blok": "pytania",
+      "tytul": "Trening i zegarek",
+      "pytania": [
+        {
+          "pytanie": "Jak połączyć zegarek?",
+          "odpowiedz": "Przez intervals.icu, w Moim koncie, w zakładce „Zegarek”. Ma ją konto w roli zawodnika."
+        },
+        {
+          "pytanie": "Dlaczego nie widzę formy?",
+          "odpowiedz": "Potrzeba 42 dni dziennika bez braków. Ekran „Forma i analiza” mówi, czego brakuje i od kiedy pokaże wynik."
+        },
+        {
+          "pytanie": "Trening nie połączył się z planem.",
+          "odpowiedz": "One łączy je sam tylko wtedy, gdy tego dnia pasuje dokładnie jeden plan i jeden wpis. W pozostałych przypadkach wskażesz go w „Plan i wykonanie”."
+        }
+      ]
+    },
+    {
+      "blok": "pytania",
+      "tytul": "Prywatność",
+      "pytania": [
+        {
+          "pytanie": "Kto widzi mój profil?",
+          "odpowiedz": "Wybierasz: tylko Ty, znajomi albo osoby z Twojej organizacji. Ustawisz to w „Profil”."
+        },
+        {
+          "pytanie": "Jak cofnąć dostęp trenerowi?",
+          "odpowiedz": "W Moim koncie, w zakładce „Zgody”. Działa od razu."
+        },
+        {
+          "pytanie": "Jak usunąć konto?",
+          "odpowiedz": "W Moim koncie, w zakładce „Moje dane”. Tam też pobierzesz ich kopię."
+        }
+      ]
+    },
+    {
+      "blok": "tekst",
+      "tytul": "Boli Cię albo źle się czujesz?",
+      "akapity": [
+        "One nie zastępuje lekarza. Przerwij trening i skontaktuj się ze specjalistą, a w nagłym przypadku zadzwoń pod 112."
+      ]
+    }
+  ]
+}

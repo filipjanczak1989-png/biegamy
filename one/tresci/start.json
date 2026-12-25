@@ -1,0 +1,122 @@
+{
+  "tytul": "BiegaMy. Trening, forma i ludzie w jednym miejscu",
+  "menu": "Strona główna",
+  "opis": "Plan, dziennik, forma, żywienie i kontakt z trenerem w jednej aplikacji. Dla zawodników, trenerów, klubów i studiów.",
+  "nadtytul": "Aplikacja i trenerzy, którzy sami biegają",
+  "naglowek": "Biegamy razem",
+  "wstep": "Plan na dziś, dziennik treningów, forma i rozmowa z trenerem. Wszystko w jednym miejscu, także gdy trenujesz bez trenera.",
+  "akcje": [
+    {
+      "tekst": "Zacznij",
+      "adres": "/zacznij"
+    },
+    {
+      "tekst": "Mam już konto BiegaMy.run",
+      "adres": "/powitanie"
+    }
+  ],
+  "obraz": {
+    "plik": "filip-kasia",
+    "alt": "Filip i Kasia, trenerzy BiegaMy, z pucharem na mistrzostwach Polski",
+    "podpis": "Filip i Kasia na mistrzostwach Polski"
+  },
+  "bloki": [
+    {
+      "blok": "wybor",
+      "tytul": "Po co tu jesteś?",
+      "opcje": [
+        {
+          "tytul": "Biegam",
+          "tekst": "Plan, dziennik, forma i starty. Z trenerem albo na własną rękę.",
+          "adres": "/dla-zawodnikow"
+        },
+        {
+          "tytul": "Trenuję innych",
+          "tekst": "Kto dziś biega, komu poświęcić uwagę i jak idzie plan.",
+          "adres": "/dla-trenerow"
+        },
+        {
+          "tytul": "Prowadzę klub lub studio",
+          "tekst": "Grafik zajęć, wejścia, karnety i zespół z jasnymi rolami.",
+          "adres": "/dla-klubow"
+        }
+      ]
+    },
+    {
+      "blok": "obraz",
+      "tytul": "Otwierasz i wiesz, co dziś",
+      "akapity": [
+        "Ekran główny pokazuje trening na dziś, cały tydzień i najwyżej trzy sprawy, które naprawdę czekają.",
+        "Po bieganiu od razu widać, jak wykonanie ma się do planu."
+      ],
+      "punkty": [
+        "Plan od trenera i własne treningi w jednym kalendarzu",
+        "Trening przesuniesz na inny dzień",
+        "Biegi, siła, rower i odpoczynek w jednym dzienniku"
+      ],
+      "plik": "ekran-dzis",
+      "alt": "Ekran główny zawodnika z treningiem na dziś i tygodniem",
+      "podpis": "Ekran z aplikacji na danych przykładowych."
+    },
+    {
+      "blok": "obraz",
+      "tytul": "Forma na wykresie, a nie na wyczucie",
+      "akapity": [
+        "Widzisz, jak zmieniają się Twoja forma, zmęczenie i świeżość, oraz ile obciążenia było w każdym tygodniu.",
+        "Gdy brakuje danych, mówimy to wprost. Pusty dzień nie udaje zera."
+      ],
+      "plik": "ekran-forma-duzy",
+      "alt": "Wykresy formy, zmęczenia i świeżości z ostatnich tygodni",
+      "podpis": "Ekran z aplikacji na danych przykładowych."
+    },
+    {
+      "blok": "karty",
+      "tytul": "Trening to nie tylko kilometry",
+      "karty": [
+        {
+          "tytul": "Żywienie",
+          "tekst": "Dziennik posiłków, przepisy, jadłospis i lista zakupów."
+        },
+        {
+          "tytul": "Społeczność",
+          "tekst": "Znajomi, wpisy z treningów, brawa, wyzwania i pojedynki."
+        },
+        {
+          "tytul": "Starty i rekordy",
+          "tekst": "Kalendarz zawodów, cele, wyniki i porównanie startów."
+        },
+        {
+          "tytul": "Miasto Dobra",
+          "tekst": "Kilometry, które budują wspólną ulicę dla konkretnego celu.",
+          "link": "Poznaj Miasto Dobra",
+          "adres": "/miasto-dobra"
+        }
+      ]
+    },
+    {
+      "blok": "cytat",
+      "tekst": "„Nie obiecuję, że będzie łatwo. Obiecuję, że będzie warto.”",
+      "podpis": "Filip i Kasia, trenerzy BiegaMy"
+    },
+    {
+      "blok": "miejsce",
+      "co": "Prawdziwe opinie zawodników, za ich zgodą",
+      "wskazowka": "Imię, zdjęcie i dwa zdania od osoby. Bez zgody niczego nie publikujemy."
+    },
+    {
+      "blok": "wezwanie",
+      "tytul": "Zacznij od pierwszego tygodnia",
+      "tekst": "Wybierz, czego szukasz, a pokażemy najkrótszą drogę.",
+      "akcje": [
+        {
+          "tekst": "Zacznij",
+          "adres": "/zacznij"
+        },
+        {
+          "tekst": "Zobacz, co działa w Becie",
+          "adres": "/ograniczenia"
+        }
+      ]
+    }
+  ]
+}

@@ -19,7 +19,7 @@ const REPO=join(import.meta.dirname,'..'),PRZEJSCIE=join(import.meta.dirname,'ho
 const szablon=readFileSync(join(import.meta.dirname,'hosting/Caddyfile'),'utf8')
 const korzen=mkdtempSync(join(tmpdir(),'przejscie-'))
 process.env.KORZEN=korzen
-const {adresyDomeny,caddyfile,przelaczStrone,stronaTeraz,trybStrony}=await import('./hosting/vps/obsluga.mjs')
+const {adresyDomeny,caddyfile,gdzie,konfiguracja,przelaczStrone,stronaTeraz,trybStrony}=await import('./hosting/vps/obsluga.mjs')
 test.after(()=>rmSync(korzen,{recursive:true,force:true}))
 async function uslugaOne(t,origin){
   const osoba={email:'ola@example.test',haslo:'haslo-oli',nazwa:'Ola',rola:'zawodnik'},w=wydawcaProbny([osoba],{dozwolone:o=>o===origin}),wydawca=await w.start(),dir=mkdtempSync(join(tmpdir(),'przejscie-one-'))
@@ -34,6 +34,17 @@ test('każda strona starej aplikacji ma swoje miejsce: ekran osoby albo strona, 
   assert.ok(ZOSTAJE.includes('/index'),'strona konta: rejestracja i nowe hasło')
   // Trwałego przekierowania przeglądarka nie zapomni, więc po powrocie nikt nie trafiłby do starej aplikacji.
   for(const tryb of TRYBY)assert.doesNotMatch(stronaGlowna(caddyfile(szablon,[{domena:'x.example.com',port:1,zdrowie:2}],'a@example.com').split('\n}\n').at(-2)+'\n}\n',{domena:'x.example.com',tryb,stara:'/a',przejscie:'/b'}),/redir[^\n]*(301|permanent)/,tryb)
+})
+
+test('zmiana logowania albo zegarków nie gubi tego, co wpisano w konfiguracji ręcznie',()=>{
+  const {etc}=gdzie('test'),p=join(etc,'konfiguracja.json'),reczne={offline:false,wylaczone:['world'],strona:{tresc:'/etc/biegamy-one/test/tresci'}}
+  mkdirSync(etc,{recursive:true})
+  konfiguracja('test',{domena:'test.example.com',logowanie:{wydawca:'https://a.example.com/auth/v1'}})
+  writeFileSync(p,JSON.stringify({...JSON.parse(readFileSync(p,'utf8')),...reczne}))
+  const k=konfiguracja('test',{domena:'test.example.com',zegarek:true})
+  assert.deepEqual([k.offline,k.wylaczone,k.strona,k.zegarek,k.logowanie.wydawca],[false,reczne.wylaczone,reczne.strona,true,'https://a.example.com/auth/v1'])
+  assert.deepEqual(JSON.parse(readFileSync(p,'utf8')),k)
+  rmSync(etc,{recursive:true})
 })
 
 test('przykładowy plik logowania: konta z BiegaMy.run i strona konta, która działa w obu trybach',()=>{

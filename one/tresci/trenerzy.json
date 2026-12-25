@@ -1,0 +1,34 @@
+{
+  "tytul": "Trenerzy, kluby i studia",
+  "opis": "Trenerzy, kluby i studia, które prowadzą zawodników w BiegaMy.",
+  "nadtytul": "Ludzie i miejsca",
+  "naglowek": "Kto Cię poprowadzi",
+  "wstep": "Poznaj osoby i miejsca, zanim dołączysz.",
+  "bloki": [
+    {
+      "blok": "profile",
+      "tytul": "Trenerzy",
+      "pusto": "Pierwsze wizytówki pojawią się tu wkrótce."
+    },
+    {
+      "blok": "miejsce",
+      "co": "Wizytówki klubów i studiów, które działają w BiegaMy",
+      "wskazowka": "Nazwa, miasto, opis i zdjęcia od samego miejsca, za jego zgodą. Każda wizytówka to jeden plik w tresci/profile."
+    },
+    {
+      "blok": "wezwanie",
+      "tytul": "Prowadzisz klub lub studio?",
+      "tekst": "Zobacz, jak wygląda codzienna praca w BiegaMy.",
+      "akcje": [
+        {
+          "tekst": "Dla klubów i studiów",
+          "adres": "/dla-klubow"
+        },
+        {
+          "tekst": "Dla trenerów",
+          "adres": "/dla-trenerow"
+        }
+      ]
+    }
+  ]
+}

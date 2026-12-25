@@ -1,3 +1,4 @@
+import {wyborStartu} from './wybor-startu.mjs'
 import {km,czas,dzienPl,ile} from './widok-planu.mjs'
 
 const DNI=['Pon','Wt','Śr','Czw','Pt','Sob','Ndz']
@@ -43,8 +44,9 @@ export async function widokProfiluSportowego(cel,{root,el,przycisk,lista,api},ot
     el(miejsce,'p','Wagi i tętna maksymalnego One nie zapisuje. To dane o zdrowiu, które wymagają osobnej zgody.','sub')
   }
   function formularz(o,x){
-    const d=x.dane,f=el(o,'details','','reczny')
+    const start=x.wersja?null:wyborStartu(),d=start?{...x.dane,cel:x.cele.includes(start.cel)?start.cel:null,dystans:x.dystanse.includes(start.dystans)?start.dystans:null}:x.dane,f=el(o,'details','','reczny')
     el(f,'summary',x.wersja?'Zmień profil':'Wypełnij profil')
+    if(start?.cel)el(f,'p','Podpowiadamy cel wybrany na starcie: '+start.nazwa+'. Zmień go, jeśli chcesz.','sub')
     const r=el(f,'div','','wiersz'),wybor=(nazwa,l,w)=>lista(r,nazwa,[['','Nie podaję'],...l.map(n=>[n,n])],w??'')
     const cele=wybor('Mój cel',x.cele,d.cel),dystans=wybor('Główny dystans',x.dystanse,d.dystans),pora=wybor('Pora treningu',x.pory,d.pora)
     const rok=Object.assign(el(el(r,'label','Biegam od roku'),'input'),{type:'number',min:1940,max:+x.dzis.slice(0,4),step:1,value:d.odRoku??''})

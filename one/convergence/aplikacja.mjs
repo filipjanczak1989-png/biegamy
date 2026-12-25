@@ -4,7 +4,7 @@
 import {createHash} from 'node:crypto'
 import {readFileSync} from 'node:fs'
 
-const KOLOR='#101014',JS='text/javascript;charset=utf-8',CSS='text/css;charset=utf-8',HTML='text/html;charset=utf-8'
+const KOLOR='#07070a',JS='text/javascript;charset=utf-8',CSS='text/css;charset=utf-8',HTML='text/html;charset=utf-8'
 const IKONY=new Map([['/ikona-192.png','icon-192.png'],['/ikona-512.png','icon-512.png'],['/ikona-maska-192.png','icon-maskable-192.png'],['/ikona-maska-512.png','icon-maskable-512.png'],['/ikona-ios.png','apple-touch-icon.png']])
 const ikona=(src,bok,purpose)=>({src,sizes:bok+'x'+bok,type:'image/png',purpose})
 const czytaj=f=>readFileSync(new URL(f,import.meta.url)),obraz=adres=>readFileSync(new URL('../../'+IKONY.get(adres),import.meta.url)),suma=t=>createHash('sha256').update(t).digest('hex')
@@ -55,7 +55,7 @@ export function aplikacja(srodowisko,dokumenty=null,{offline=true}={}){
       return dokument(adres)
     },
     strona(html){
-      const s=html.toString()
+      const s=html.toString().replace(/<meta name="theme-color"[^>]*>\n/,'')
       return s.replace('<title>',(s.includes('rel="icon"')?'':'<link rel="icon" href="/ikona-192.png">\n')+znaczniki+
         (wydanie?`\n<meta name="one-wydanie" content="${wydanie}">\n<meta name="one-pracownik" content="${tryb}">\n<link rel="stylesheet" href="/pwa.css">\n<script type="module" src="/pwa.mjs"></script>`:'')+'\n<title>')
     }

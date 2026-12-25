@@ -1,21 +1,23 @@
-:root{color-scheme:dark;--tlo:#07070a;--karta:#121218;--linia:#26262f;--tekst:#f2f2f4;--cichy:#9a9aa6;--akcent:#e8561e;--ok:#3fb27f;--zle:#e5484d}
+@font-face{font-family:"Bebas Neue";src:url(/fonty/bebas-neue.ttf) format("truetype");font-display:swap}
+:root{color-scheme:dark;--tlo:#07070a;--karta:#111216;--linia:#2a2c33;--tekst:#f2f2f4;--cichy:#a3a5af;--zar:#ff8a55;--naglowek:"Bebas Neue","Arial Narrow",Impact,sans-serif;--akcent:#e8561e;--ok:#3fb27f;--zle:#e5484d}
 *{box-sizing:border-box}
 body{margin:0;background:var(--tlo);color:var(--tekst);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 header{padding:20px 20px 8px;max-width:920px;margin:0 auto}
-h1{margin:0;font-size:28px;letter-spacing:.04em;text-transform:uppercase}
-h1 span{color:var(--akcent)}
+h1{margin:0;font:400 28px/1 var(--naglowek);letter-spacing:.04em;display:flex;align-items:center;gap:10px}
+h1 img{width:120px;height:auto;display:block}
+h1 span{color:var(--zar)}
 #kto{margin:4px 0 0;color:var(--cichy)}
 nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px 20px;max-width:920px;margin:0 auto}
 nav button{background:transparent;border:1px solid var(--linia);color:var(--tekst)}
-nav button[aria-current="page"]{background:var(--akcent);border-color:var(--akcent);color:#fff}
+nav button[aria-current="page"]{background:var(--akcent);border-color:var(--akcent);color:#160700}
 main{max-width:920px;margin:0 auto;padding:0 20px 48px;display:grid;gap:16px}
-#komunikat{max-width:920px;margin:0 auto;padding:0 20px;min-height:24px;color:var(--akcent)}
-section{background:var(--karta);border:1px solid var(--linia);border-radius:14px;padding:16px}
-h2{margin:0 0 10px;font-size:18px}
+#komunikat{max-width:920px;margin:0 auto;padding:0 20px;min-height:24px;color:var(--zar)}
+section{background:var(--karta);border:1px solid var(--linia);border-radius:16px;padding:clamp(16px,2.4vw,26px)}
+h2{margin:0 0 12px;font:400 30px/1.05 var(--naglowek);letter-spacing:.01em}
 h3{margin:12px 0 6px;font-size:15px;color:var(--cichy);font-weight:600}
 p{margin:6px 0}
 .cichy{color:var(--cichy);font-size:14px}
-button{font:inherit;padding:9px 14px;border-radius:10px;border:0;background:var(--akcent);color:#fff;cursor:pointer;min-height:40px}
+button{font:inherit;padding:9px 14px;border-radius:10px;border:0;background:var(--akcent);color:#160700;font-weight:650;cursor:pointer;min-height:44px}
 button.drugi{background:transparent;border:1px solid var(--linia);color:var(--tekst)}
 section button{margin:4px 8px 4px 0}
 button.grozny{background:transparent;border:1px solid var(--zle);color:var(--zle)}
@@ -54,7 +56,7 @@ input[type=checkbox]{width:22px;height:22px;min-height:22px;padding:0;accent-col
 .dokument h2{margin:24px 0 8px}
 .dokument h3{color:var(--tekst)}
 .dokument p{margin:10px 0}
-.dokument a,#widok a{color:var(--akcent)}
+.dokument a,#widok a{color:var(--zar)}
 .dokument li{list-style:disc;border:0;font-size:16px;margin-left:20px}
 .dokument blockquote{margin:12px 0;padding:10px 14px;border-left:3px solid var(--akcent);background:var(--karta)}
 .dokument .tabela{overflow-x:auto}
@@ -71,19 +73,27 @@ fieldset legend{padding:0 6px;font-weight:600}
 fieldset label{padding:6px 0;overflow-wrap:anywhere}
 
 /* Signature • konto i bezpieczeństwo */
-:root{--tlo:#0a0b0d;--karta:#15171a;--linia:#36383f;--akcent:#ff854b;--cichy:#bcbfc7}
 body{font-variant-numeric:tabular-nums}
 header{padding-top:clamp(22px,5vw,46px)}
-h1{font-size:clamp(26px,4vw,36px);letter-spacing:-.05em;text-transform:none;font-weight:820;font-style:italic}
-h1:before{content:"";display:inline-block;width:.32em;height:.72em;transform:skew(-19deg);border-inline:.11em solid var(--akcent);margin-right:.32em}
+h1{font-size:34px}
 nav{gap:6px;border-bottom:1px solid var(--linia)}
 nav:empty,#komunikat:empty{padding-block:0;border:0}
 nav button{border:0}
 nav button[aria-current=page]{background:#352119;color:#ffb488;box-shadow:inset 0 -3px var(--akcent)}
-section{padding:clamp(16px,3vw,26px);border-radius:12px}
-h2{font-size:1.32rem;letter-spacing:-.035em;line-height:1.2}
-button{color:#211105;font-weight:700;min-height:44px}
+section{padding:clamp(16px,3vw,26px)}
 input,select,textarea{min-height:44px;border-color:#494c53}
 button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #ffbd89;outline-offset:3px}
 #komunikat:not(:empty){padding-block:14px}
 @media(max-width:600px){nav button{font-size:.9rem;padding-inline:10px}main{padding-inline:14px}}
+.dokument h1{font-size:clamp(34px,6vw,54px);display:block}
+.dokument h2{font-size:28px}
+button.drugi{font-weight:500}
+nav button{font-weight:550}
+@media(max-width:700px){nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-inline:20px;-webkit-mask-image:linear-gradient(90deg,#000 92%,#0000);mask-image:linear-gradient(90deg,#000 92%,#0000)}nav button{flex:none}}
+.droga{border:1px solid #4a2a19;background:#170f0b;border-radius:14px;padding:18px 20px;margin:0 0 18px}
+.droga ol{list-style:none;margin:6px 0 0;padding:0;counter-reset:k}
+.droga li{counter-increment:k;border-top:1px solid #35221a;padding:14px 0 14px 46px;position:relative;font-size:16px}
+.droga li::before{content:counter(k);position:absolute;left:0;top:14px;width:30px;height:30px;border-radius:50%;border:2px solid #5b5f68;display:grid;place-items:center;font-weight:700;font-size:14px}
+.droga li[data-stan=teraz]::before{border-color:var(--akcent);color:var(--zar)}
+.droga li[data-stan=gotowe]::before{content:"✓";background:var(--ok);border-color:var(--ok);color:#04150c}
+.droga li p{margin:2px 0 6px}

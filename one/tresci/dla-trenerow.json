@@ -1,0 +1,96 @@
+{
+  "tytul": "Dla trenerów",
+  "menu": "Trenerzy",
+  "opis": "Poranny przegląd zespołu, kalendarz, warsztat planów, rozmowy i realizacja planu. Zawodnik sam decyduje, co udostępnia.",
+  "nadtytul": "Dla trenerów",
+  "naglowek": "Rano wiesz, do kogo napisać",
+  "wstep": "Jeden pulpit zamiast dziesięciu arkuszy. Widzisz, kto dziś trenuje, kto wczoraj wykonał plan i kto potrzebuje uwagi.",
+  "akcje": [
+    {
+      "tekst": "Zacznij jako trener",
+      "adres": "/zacznij#trener"
+    },
+    {
+      "tekst": "Kontakt",
+      "adres": "/kontakt"
+    }
+  ],
+  "obraz": {
+    "plik": "ekran-trener",
+    "alt": "Pulpit trenera z listą spraw i realizacją planu",
+    "podpis": "Ekran z aplikacji na danych przykładowych."
+  },
+  "bloki": [
+    {
+      "blok": "karty",
+      "tytul": "Codzienna praca",
+      "karty": [
+        {
+          "tytul": "Poranny przegląd",
+          "tekst": "Od najpilniejszej sprawy do najmniej pilnej. Każdy sygnał ma podany powód."
+        },
+        {
+          "tytul": "Kalendarz zawodnika",
+          "tekst": "Plan obok wykonania, notatki i bloki treningowe."
+        },
+        {
+          "tytul": "Warsztat planów",
+          "tekst": "Szkic planu dla kilku osób naraz, sprawdzany przed wysłaniem."
+        },
+        {
+          "tytul": "Rozmowy",
+          "tekst": "Rozmowa z zawodnikiem i komentarz pod konkretnym treningiem."
+        },
+        {
+          "tytul": "Starty zespołu",
+          "tekst": "Kto, kiedy i na jakim dystansie, z tygodniami do startu."
+        },
+        {
+          "tytul": "Raporty",
+          "tekst": "Tydzień, miesiąc i sezon z planem oraz wykonaniem."
+        }
+      ]
+    },
+    {
+      "blok": "kroki",
+      "tytul": "Jak zacząć",
+      "kroki": [
+        {
+          "tytul": "Załóż organizację",
+          "tekst": "Klub, studio albo własna marka trenerska. Zakładasz ją w Moim koncie."
+        },
+        {
+          "tytul": "Zaproś zawodników",
+          "tekst": "Każdy dostaje zaproszenie i sam wybiera, co Ci pokaże."
+        },
+        {
+          "tytul": "Ułóż pierwszy tydzień",
+          "tekst": "W kalendarzu jednej osoby albo w warsztacie dla całej grupy."
+        }
+      ]
+    },
+    {
+      "blok": "tekst",
+      "tytul": "Zaufanie na piśmie",
+      "akapity": [
+        "Zawodnik nadaje zgodę osobno na plan, treningi, odczucia i żywienie. Gdy ją cofnie, tracisz wgląd od razu. Gdy nada ją ponownie, wcześniejsze wpisy nie otwierają się same.",
+        "Dzięki temu rozmowa o danych jest prosta: oboje widzicie te same zasady."
+      ]
+    },
+    {
+      "blok": "miejsce",
+      "co": "Warunki współpracy i cennik dla trenerów"
+    },
+    {
+      "blok": "wezwanie",
+      "tytul": "Zacznij od jednej osoby",
+      "tekst": "Jeden zawodnik wystarczy, żeby sprawdzić, czy to Twój sposób pracy.",
+      "akcje": [
+        {
+          "tekst": "Zacznij jako trener",
+          "adres": "/zacznij#trener"
+        }
+      ]
+    }
+  ]
+}

@@ -17,7 +17,9 @@ OZNACZENIA = {'Laboratorium', 'Laboratorium · dane przykładowe', 'Laboratorium
 OSOBNE = {'Podcast Studio', 'Czesław Next'}
 POMIN = re.compile(r'^(Zmień konto|Odśwież|Wróć|Pobierz|Wyloguj|Usuń konto)')
 obce, bledy, wady = [], [], []
+# Część przeglądu, np. las/zawodnik/b2. Z „bez:” na początku wszystko poza nią. Bez argumentu cały przegląd.
 tylko = sys.argv[1] if len(sys.argv) > 1 else ''
+bez = tylko.removeprefix('bez:') if tylko.startswith('bez:') else None
 
 def wyslij(typ, q, sesja=None):
     r = serwis.evaluate("""async ([typ, q, sesja]) => {
@@ -97,7 +99,7 @@ def obejrzyj(p, gdzie):
     if not p.evaluate('document.documentElement.scrollWidth <= innerWidth'):
         wady.append((gdzie, 'przewijanie w bok'))
 
-ekrany, awaria = 0, False
+ekrany, ile, awaria = 0, 0, False
 with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta'], cwd=Path(__file__).parent, stdin=PIPE, stdout=PIPE, text=True) as serwer:
     try:
         url = serwer.stdout.readline().strip()
@@ -137,8 +139,9 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta'], cwd=Path(__f
                     ('b2', 'las', 'zawodnik', ['Cofnij dostęp trenerowi', 'Wiadomości'], ['Trener widzi tylko'])]
             for kto, org, rola, musi, nie_moze in role:
                 gdzie = org + '/' + rola + '/' + kto
-                if tylko and tylko not in gdzie:
+                if bez in gdzie if bez else tylko not in gdzie:
                     continue
+                ile += 1
                 p = karta(b)
                 p.goto(url + '/odbior')
                 id = sesja(kto, org, rola)
@@ -149,13 +152,19 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta'], cwd=Path(__f
                     assert t in tekst, (gdzie, 'brakuje', t)
                 for t in nie_moze:
                     assert t not in tekst, (gdzie, 'nie powinno być', t)
-                pierwsze = przyciski(p)
+                pierwsze, rozwiniete = przyciski(p), set()
                 for n in pierwsze:
                     wejdz(p, id)
                     if not klik(p, n):
                         continue
                     obejrzyj(p, gdzie + ' · ' + n)
-                    for m in [m for m in przyciski(p) if m not in pierwsze][:12]:
+                    # Skrót i pozycja menu prowadzą do tego samego ekranu. Oba są kliknięte, a w głąb wchodzimy raz na ekran.
+                    dalej = [m for m in przyciski(p) if m not in pierwsze]
+                    slad = (*p.locator('main :is(h1, h2)').all_inner_texts(), *dalej)
+                    if slad in rozwiniete:
+                        continue
+                    rozwiniete.add(slad)
+                    for m in dalej[:12]:
                         wejdz(p, id)
                         if klik(p, n) and klik(p, m):
                             obejrzyj(p, gdzie + ' · ' + n + ' · ' + m)
@@ -177,8 +186,8 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta'], cwd=Path(__f
         assert not wady, 'wady ekranów: ' + json.dumps(wady[:40], ensure_ascii=False, indent=1)
         assert not bledy, 'błędy strony: ' + ' | '.join(dict.fromkeys(bledy))
         # Przegląd, który nic nie otworzył, też byłby zielony.
-        assert tylko or ekrany > 120, 'za mało ekranów: ' + str(ekrany)
-        print('OK: ekranów', ekrany, '· ról', len(role), '· bez słów o danych testowych, śladów błędów i przewijania w bok')
+        assert ile and ekrany > (60 if tylko else 120), 'za mało ekranów: ' + str(ekrany)
+        print('OK: ekranów', ekrany, '· ról', ile, '· bez słów o danych testowych, śladów błędów i przewijania w bok')
     finally:
         serwer.stdin.close()
         serwer.wait(timeout=20)

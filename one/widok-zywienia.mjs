@@ -2,6 +2,7 @@ import {MIKRO} from './mikro.mjs'
 import {PRODUKTY,PRZEPISY,ZRODLO} from './biblioteka-jedzenia.mjs'
 import {prosbaOZgode} from './odczucia.mjs'
 import {widokJadlospisu} from './widok-jadlospisu.mjs'
+import {wykres,kafel,plytki,pierscien,karta,KOLORY} from './signature.mjs'
 import '../js/tekst.mjs'
 import '../js/przepisy-szukaj.mjs'
 
@@ -22,6 +23,12 @@ function sumy(r,d,cel,{el},brak='Brak wpisów w tym dniu. To nie znaczy zero kal
   const b=el(r,'div','','uwaga')
   b.dataset.suma=''
   if(!d.lista.length)return el(b,'p',brak)
+  const p=plytki(b),e=kafel(p,{nazwa:'Energia',wartosc:l(d.kcal),jednostka:'kcal',opis:cel.kcal?'cel · '+l(cel.kcal)+' kcal':'bez ustalonego celu',znak:'jedzenie'})
+  if(cel.kcal){
+    e.classList.add('z-pierscieniem')
+    pierscien(e,{wartosc:d.kcal,cel:cel.kcal,opis:'Energia względem celu dnia'})
+  }
+  if(d.makro)for(const [i,n] of MAKRO.entries())kafel(p,{nazwa:n,wartosc:l(Math.round(d.makro[i])),jednostka:'g',opis:cel.makro?'cel · '+l(cel.makro[i])+' g':d.porcje<d.lista.length?'z '+d.porcje+' z '+d.lista.length+' wpisów':''})
   el(b,'b','Razem · '+l(d.kcal)+' kcal'+(cel.kcal?' z '+l(cel.kcal):''))
   if(d.makro)el(b,'p',makro(d.makro)+(d.porcje<d.lista.length?' · skład znany w '+d.porcje+' z '+d.lista.length+' wpisów':''))
   if(cel.makro)el(b,'p','Cel · '+makro(cel.makro))
@@ -37,6 +44,10 @@ function tydzienJedzenia(r,t,{el},od=null){
   const b=el(r,'details','','zapis')
   b.dataset.tydzien=''
   el(b,'summary','Siedem dni do wybranego dnia · dni z wpisami '+t.dni.filter(d=>d.wpisy).length)
+  if(t.dni.some(d=>d.kcal!==null)){
+    const cele=[...new Set(t.dni.map(d=>d.cel??null))],staly=cele.length===1&&cele[0]?{wartosc:cele[0],opis:'Linia przerywana · cel '+l(cele[0])+' kcal'}:undefined
+    wykres(b,{tytul:'Energia dzień po dniu',opis:'Dzień bez wpisów zostaje pusty. To nie jest zero.',x:t.dni.map(d=>d.data),etykieta:dzienPl,krotko:d=>new Date(d+'T12:00Z').toLocaleDateString('pl-PL',{weekday:'short',timeZone:'UTC'}).replace('.',''),wartosc:v=>l(v)+' kcal',osY:l,odniesienie:staly,serie:[{nazwa:'Energia',rodzaj:'slupek',kolor:KOLORY.forma,wartosci:t.dni.map(d=>d.kcal)}]})
+  }
   for(const d of t.dni){
     const w=el(b,'div','','linia')
     el(w,'b',dzienPl(d.data))
@@ -47,8 +58,9 @@ function tydzienJedzenia(r,t,{el},od=null){
   for(const x of mikro(t.mikro,t.wpisy))el(b,'p',x)
 }
 function wpisy(r,d,{el},akcje){
+  const siatka=el(r,'div','','sig-posilki')
   for(const w of d.lista){
-    const b=el(r,'section','','zapis')
+    const b=el(siatka,'section','','zapis')
     b.dataset.posilek=w.nazwa||w.pora
     el(b,'b',w.pora+(w.nazwa?' · '+w.nazwa:'')+' · '+l(w.kcal)+' kcal')
     if(w.makro)el(b,'p',l(w.gramy)+' g · '+makro(w.makro))
@@ -99,6 +111,15 @@ export async function widokZywienia(n){
     el(miejsce,'h2',dzienPl(data))
     sumy(miejsce,x.dzien,x.cel,n)
     if(!wolno)prosbaOZgode(miejsce,el,'zywienie')
+    else{
+      // Pory dnia jako skróty: widać, co już zapisane, a dotknięcie pustej otwiera wpis na tę porę.
+      const pory=plytki(miejsce)
+      pory.classList.add('sig-pory')
+      for(const [i,p] of x.posilki.entries()){
+        const swoje=x.dzien.lista.filter(w=>w.pora===p)
+        kafel(pory,{nazwa:p,wartosc:swoje.length?l(swoje.reduce((s,w)=>s+w.kcal,0)):'+',jednostka:swoje.length?'kcal':'',opis:swoje.length?'dodaj kolejny':'dodaj',ton:swoje.length?'jest':'',akcja:()=>formularz.naPore(i)})
+      }
+    }
     wpisy(miejsce,x.dzien,n,(b,w)=>{
       const a=el(b,'div','','wiersz'),nazwa=w.nazwa||w.pora
       if(wolno)przycisk(a,'Popraw',()=>formularz.wypelnij(w)).setAttribute('aria-label','Popraw · '+nazwa)
@@ -168,6 +189,7 @@ export async function widokZywienia(n){
         otworz()
         return 'Popraw dane i zapisz zmianę.'
       },
+      naPore(i){if(wersja===null)pora.value=String(i);otworz();nazwa.focus({preventScroll:true})},
       // Zaplanowany posiłek bez wartości: ten sam klucz, więc po zapisie jadłospis pozna, że jest już w dzienniku.
       zPlanu(w){
         id=w.klucz
