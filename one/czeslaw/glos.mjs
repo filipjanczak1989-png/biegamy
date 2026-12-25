@@ -22,6 +22,11 @@ const PUENTY=[
 ]
 // Tematy, przy których Wiesław nie żartuje.
 const POWAGA=/zmęczeni|przeciąż|krócej|hrv|tętno|ocena zdrowia|lekarz|niewykonan|przerw|nie wiem|nie mam |za mało|wstrzymana|ból|bol[ąi]/i
+// Czy odpowiedź jest poważna: wtedy osobowość nie dodaje ani żartu, ani wstępu.
+export const powazna=wynik=>!wynik?.tresc||wynik.zdrowie===true||wynik.zrodlo!=='lokalna'||POWAGA.test(wynik.tresc)
+// Sytuacje, które da się rozpoznać z gotowej odpowiedzi starszych reguł (nowe reguły wystawiają sygnały same).
+export const SYGNALY_Z_TRESCI=[[/Rekord z tego miesiąca/,'rekord'],[/Wszystko w zakresie i równo/,'seria-w-zakresie'],[/Żaden tydzień nie jest pusty/,'blok-budowania'],[/^Dziś nie masz treningu w planie\.$/,'wolne'],
+  [/Koniec był szybszy niż początek/,'ujemny-split'],[/Nikt z zespołu nie wymaga dziś uwagi|Nikt nie wymaga dziś szczególnej uwagi/,'spokoj-w-zespole']]
 export function puenta(wynik,ziarno){
   if(!wynik?.tresc||wynik.zdrowie||wynik.zrodlo!=='lokalna'||POWAGA.test(wynik.tresc))return null
   for(const [wzor,warianty] of PUENTY)if(wzor.test(wynik.tresc))return warianty[createHash('sha256').update(String(ziarno)).digest()[0]%warianty.length]

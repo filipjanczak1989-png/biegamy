@@ -14,6 +14,8 @@ const przesun=(dzien,n)=>new Date(Date.parse(dzien+'T12:00:00Z')+n*86400000).toI
 export const ZAMIANY=Object.freeze([
   [/\b(\d{1,3}) ?k\b/g,'$1 km'],[/\b(\d{1,3}) ?(kilosow|kilosy|kilasow|kilasy|kilometrow|kilometry|kilometr|kaemow|kaemy)\b/g,'$1 km'],[/\bkilos\w*|\bkilas\w*|\bkaem\w*/g,'kilometry'],
   [/\btysiaczk\w*|\btysiace\b|\bkilometrowk\w*|\bdwusetk\w*|\bczterysetk\w*|\bpieciosetk\w*|\bosiemsetk\w*|\bsetk[ia]\b|\bpowtorki\b|\bpowtorek\b/g,'interwaly'],
+  // Żartobliwe nazwy treningu: „co tam dzisiaj za męczarnie”.
+  [/\bmeczarni\w*|\bkatorg\w*|\btortur\w*|\bwycisk\w*/g,'trening'],
   [/\bakcent\w*|\bmocn\w+ jednostk\w+|\bjakosciow\w*/g,'interwaly'],
   [/\bzyciowk\w*|\bpersonal best\b|\bpb\b|\bpr\b|\bzyciowy wynik\b/g,'rekord'],
   [/\bpolowk\w*|\bpolmarat\b/g,'polmaraton'],[/\bmarat\b/g,'maraton'],[/\bdyszk\w*/g,'dycha'],
@@ -115,16 +117,16 @@ export function dzienZTekstu(kanon,dzis){
 // Kropka nie dzieli: zdania oznajmujące to jeden wywód, który ma trafić do reguł albo do modelu w całości.
 const PYTAJNE='jak|jaka|jaki|jakie|jakim|co|kiedy|ile|czy|ktore|ktory|ktora|dlaczego|czemu|gdzie|kto|ilu'
 export function podziel(kanon){
-  const czesci=kanon.split(/\?+/).flatMap(c=>c.split(new RegExp('\\s+(?:i|oraz|a takze|a tez|no i|a)\\s+(?=(?:'+PYTAJNE+')\\b)'))).map(c=>c.trim().replace(/^[,\s]+|[,\s]+$/g,'')).filter(c=>c.length>1)
-  return czesci.length>1?czesci.slice(0,3):[kanon.replace(/\?+\s*$/,'').trim()||kanon]
+  const czesci=kanon.split(/\?+/).flatMap(c=>c.split(new RegExp('\\s+(?:i|oraz|a takze|a tez|no i|a)\\s+(?=(?:'+PYTAJNE+')\\b)'))).map(c=>c.trim().replace(/^[,\s]+|[,\s]+$/g,'')).filter(c=>c.length>1&&/[a-z]{2}/.test(c)&&!/^(no|a|to|ok|okej|dobra|dobrze|i|ale|hej|no to|no dobra)$/.test(c))
+  return czesci.length>1?czesci.slice(0,3):[czesci[0]??(kanon.replace(/\?+\s*$/,'').trim()||kanon)]
 }
 
 // Tematy: o czym człowiek może mówić. slowa: rdzenie z wagą. pytanie: zdanie, na które reguły odpowiadają na pewno.
 // nazwa: jak Wiesław nazywa temat, gdy dopytuje. Kolejność nie ma znaczenia, liczy się suma wag.
 export const TEMATY=Object.freeze({
   'interwaly':{nazwa:'interwały',pytanie:'ktore interwaly wykonalem najlepiej',slowa:{interwal:3,odcink:2,powtorz:2,seri:1,rytm:2}},
-  'ostatni-trening':{nazwa:'ostatni trening',pytanie:'jak wygladal ostatni trening',slowa:{ostatni:1,trening:1,bieg:1,wygladal:2,poszl:2,wypadl:2,wyszl:1}},
-  'plan-dnia':{nazwa:'plan na dziś',pytanie:'co mam dzis w planie',slowa:{plan:2,'co mam':2,dzis:1,jutro:1,zrobic:1}},
+  'ostatni-trening':{nazwa:'ostatni trening',pytanie:'jak wygladal ostatni trening',slowa:{poszlo:3,poszedl:3,poszla:3,wypadl:2,ostatni:1,trening:1,bieg:1,wygladal:2,poszl:2,wypadl:2,wyszl:1}},
+  'plan-dnia':{nazwa:'plan na dziś',pytanie:'co mam dzis w planie',slowa:{plan:2,'co mam':2,dzis:1,jutro:1,zrobic:1,trening:1}},
   'forma':{nazwa:'forma',pytanie:'jak wyglada moja forma',slowa:{form:3,ctl:3,tsb:3,atl:3,gotow:2,prognoz:2,szans:2}},
   'postepy':{nazwa:'postępy',pytanie:'czy robie postepy w porownaniu z poprzednim miesiacem',slowa:{postep:3,lepiej:1,poprawi:2,rozwijam:2,progres:2}},
   'kilometraz':{nazwa:'kilometraż',pytanie:'czy zwiekszam kilometraz zbyt szybko',slowa:{kilometraz:3,'za duzo':2,'za szybko':2,przyrost:2,zwieksz:2}},

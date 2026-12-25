@@ -111,3 +111,11 @@ na żadnej powierzchni poza oknem One (lustro, recepcja, World i robot ich nie d
 - **Klaudiusz III:** do podpowiedzi „nietypowa realizacja planu” i „niekompletne jednostki” potrzebny jest odczyt zbiorczy o zespole
   (na osobę: realizacja planu z ostatnich 7 dni, liczba jednostek bez odcinków albo celu). Dziś Wiesław musiałby czytać plan każdej osoby.
 - **Klaudiusz I:** podpowiedzi nie są powiadomieniami. Jeżeli mają trafiać do telefonu, potrzebna jest osobna decyzja i zgoda.
+
+## Operacja „Wiesław”: osobowość (pierwszy checkpoint)
+
+Pełny opis: `WIESLAW-OSOBOWOSC.md`, `WIESLAW-HUMOR.md`, `WIESLAW-EMOCJE.md`, `WIESLAW-INTEGRACJA.md` (kontrakty i wiadomości do zespołu).
+Pliki wspólne zmienione w tym checkpoincie: `czeslaw/silnik.mjs`, `sport.mjs`, `sport-pro.mjs`, `glos.mjs`, `jezyk.mjs`, `rozmowa.mjs`,
+`preferencje.mjs`, `kontrakty.mjs`, `czeslaw-most.mjs`, `widok-czeslawa.mjs`, `moduly.mjs`, `convergence/mapa-danych.mjs`,
+`convergence-usuwanie.test.mjs`, `convergence/proba-czeslawa.py`, `czeslaw.test.mjs`, `czeslaw-pamiec.test.mjs`, `czeslaw-jezyk.test.mjs`.
+Nowe: `czeslaw/wieslaw.mjs`, `wieslaw.test.mjs`, `wieslaw-galeria.test.mjs`, tabela `czeslaw_zarty`.

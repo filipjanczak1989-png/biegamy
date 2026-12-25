@@ -13,7 +13,8 @@ const NR=n=>String(n).padStart(32,'0')
 const pref=t=>rozpoznajPreferencje(t)?.preferencje?.map(p=>p.rodzaj+': '+p.wartosc)??rozpoznajPreferencje(t)
 
 test('rozpoznanie: dziewięć rodzajów preferencji ze zwykłych zdań; pytanie, polecenie i zdanie o czymś innym preferencją nie są',()=>{
-  assert.deepEqual(Object.keys(RODZAJE),['dni','czas','cel','dystanse','styl','doswiadczenie','pory','sprzet','trening'])
+  // Dziewięć rodzajów z etapu 8 i sześć ustawień osobowości Wiesława.
+  assert.deepEqual(Object.keys(RODZAJE),['dni','czas','cel','dystanse','styl','doswiadczenie','pory','sprzet','trening','imie','tryb','humor','docinki','bezposredniosc','motywowanie'])
   const PARY=[['Najchętniej biegam we wtorki i czwartki',['dni: wtorek, czwartek']],['Mogę trenować w poniedziałek, środę i sobotę.',['dni: poniedziałek, środa, sobota']],['Moje dni treningowe to niedziela i wtorek',['dni: wtorek, niedziela']],
     ['Mam 45 minut na trening',['czas: 45 minut na trening']],['Mogę biegać 4 razy w tygodniu',['czas: 4 razy w tygodniu']],['mam godzinę dziennie',['czas: godzinę dziennie']],
     ['Mój cel to maraton poniżej 4 godzin',['cel: maraton poniżej 4 godzin']],['Chcę złamać 50 minut na 10 km!',['cel: 50 minut na 10 km']],['Celuję w półmaraton w Poznaniu',['cel: półmaraton w Poznaniu']],['Chciałabym ukończyć ultra w górach',['cel: ultra w górach']],['Mój cel to biegać regularnie',['cel: biegać regularnie']],
@@ -153,11 +154,11 @@ test('prawdziwy serwer: nic nie zapisuje się bez zatwierdzenia; odrzucona i wyg
   assert.equal((await s.post('czeslawZatwierdz',{id:d.propozycja.id},pozniej)).s,404)
   assert.deepEqual(await zapamietane(pozniej),{dni:'sobota'})
   // Zatwierdzenie nie działa dwa razy ani cudzą sesją.
-  const e=await pytaj('Odpowiadaj krótko',pozniej),ela=await x.wejdz('ela')
+  const e=await pytaj('Biegam od 5 lat',pozniej),ela=await x.wejdz('ela')
   assert.equal((await s.post('czeslawZatwierdz',{id:e.propozycja.id},ela)).s,404)
   await s.ok('czeslawZatwierdz',{id:e.propozycja.id},pozniej)
   assert.equal((await s.post('czeslawZatwierdz',{id:e.propozycja.id},pozniej)).s,409)
-  assert.deepEqual([await zapamietane(pozniej),await zapamietane(ela)],[{dni:'sobota',styl:'krótko'},{}])
+  assert.deepEqual([await zapamietane(pozniej),await zapamietane(ela)],[{dni:'sobota',doswiadczenie:'Biegam od 5 lat'},{}])
 })
 
 test('prawdziwy serwer: zdrowie nie trafia do pamięci żadną drogą, a odpowiedź z odmową nie zostaje w historii rozmów',async t=>{
@@ -185,14 +186,14 @@ test('prawdziwy serwer: zdrowie nie trafia do pamięci żadną drogą, a odpowie
 test('prawdziwy serwer: osoba widzi wszystko w pięciu osobnych częściach, poprawia i usuwa; usunięta preferencja nie zostaje w propozycjach ani w odpowiedzi „co pamiętasz”',async t=>{
   const {x,s,ania,pytaj,propozycje,zapamietane}=await swiatPamieci(t)
   await s.ok('zapiszStart',{id:NR(1),wersja:0,nazwa:'Dycha Zimowa',dzien:'2027-01-03',metry:10000,cel:null},ania)
-  for(const zdanie of ['Mój cel to maraton poniżej 4 godzin','Odpowiadaj szczegółowo','Biegam od 5 lat'])await s.ok('czeslawZatwierdz',{id:(await pytaj(zdanie)).propozycja.id},ania)
+  for(const zdanie of ['Mój cel to maraton poniżej 4 godzin','Biegam z Garminem','Biegam od 5 lat'])await s.ok('czeslawZatwierdz',{id:(await pytaj(zdanie)).propozycja.id},ania)
   // Zdanie o preferencjach nie staje się tematem rozmowy, choć pada w nim „cel”.
   assert.equal((await s.ok('czeslawPamiec',{},ania)).rozmowa.temat,null)
   await pytaj('Kiedy mam start?')
   const o=await s.ok('czeslawPamiec',{},ania)
   assert.deepEqual(Object.keys(o),['rodzaje','preferencje','konflikty','rozmowa','historia','profil','czasowe'])
   assert.deepEqual(o.rodzaje,Object.entries(RODZAJE))
-  assert.deepEqual(o.preferencje.map(p=>[p.rodzaj,p.wartosc,p.zrodlo,p.doPotwierdzenia]),[['cel','maraton poniżej 4 godzin','rozmowa',false],['styl','szczegółowo','rozmowa',false],['doswiadczenie','Biegam od 5 lat','rozmowa',false]])
+  assert.deepEqual(o.preferencje.map(p=>[p.rodzaj,p.wartosc,p.zrodlo,p.doPotwierdzenia]),[['cel','maraton poniżej 4 godzin','rozmowa',false],['doswiadczenie','Biegam od 5 lat','rozmowa',false],['sprzet','Garminem','rozmowa',false]])
   assert.deepEqual(o.konflikty,[{rodzaj:'cel',tekst:'Zapamiętany cel to „maraton poniżej 4 godzin”, a wśród zapisanych startów nie ma takiego dystansu. Najbliższy: Dycha Zimowa, 2027-01-03.'}])
   assert.deepEqual([o.rozmowa,o.historia],[{temat:'najbliższy start',minuty:30},{wpisow:8,dni:30}])
   assert.deepEqual(o.profil.map(p=>p.co),['Najbliższy start','Cel tygodnia','Plan na ten tydzień'])
@@ -201,7 +202,7 @@ test('prawdziwy serwer: osoba widzi wszystko w pięciu osobnych częściach, pop
   assert.doesNotMatch(JSON.stringify(o),/Kiedy mam start|sen":\d|hrv":\d/)
   // „Co o mnie pamiętasz?”: pięć części słowami, sprzeczność jako uwaga, a sama odpowiedź nie trafia do historii.
   const co=await pytaj('Co o mnie pamiętasz?')
-  assert.match(co.tresc,/Zatwierdzone preferencje: cel sportowy: maraton poniżej 4 godzin; styl komunikacji: szczegółowo; doświadczenie: Biegam od 5 lat\./)
+  assert.match(co.tresc,/Zatwierdzone preferencje: cel sportowy: maraton poniżej 4 godzin; doświadczenie: Biegam od 5 lat; sprzęt: Garminem\./)
   assert.match(co.tresc,/Z tej rozmowy pamiętam temat: najbliższy start\..*Historia rozmów: 8 z ostatnich 30 dni\..*czytam na bieżąco z Twojego profilu w One.*Dane o zdrowiu widzę tylko, dopóki trwa Twoja zgoda/s)
   assert.match(co.tresc,/Uwaga: Zapamiętany cel to „maraton poniżej 4 godzin”, a wśród zapisanych startów nie ma takiego dystansu/)
   assert.equal((await s.ok('czeslawHistoria',{},ania)).wpisy.filter(w=>/Co o mnie pamiętasz|Zatwierdzone preferencje/.test(w.tekst)).length,0)
@@ -211,7 +212,7 @@ test('prawdziwy serwer: osoba widzi wszystko w pięciu osobnych częściach, pop
   assert.deepEqual([po.preferencje.find(p=>p.rodzaj==='cel').zrodlo,po.konflikty],['reczne',[]])
   // Usunięcie jednego rodzaju: znika zapis i ślad propozycji z tą wartością. Reszta zostaje.
   assert.deepEqual(await s.ok('czeslawPamiecUsun',{rodzaj:'doswiadczenie',potwierdzam:true},ania),{usunieto:1})
-  assert.deepEqual(await zapamietane(),{cel:'dycha poniżej 50 minut',styl:'szczegółowo'})
+  assert.deepEqual(await zapamietane(),{cel:'dycha poniżej 50 minut',sprzet:'Garminem'})
   assert.doesNotMatch((await pytaj('Co o mnie pamiętasz?')).tresc,/od 5 lat/)
   // Czekająca propozycja zapamiętania tego samego rodzaju też znika: usunięcie nie może wrócić jednym kliknięciem „Zatwierdź”.
   const wraca=await pytaj('Biegam od 6 lat')

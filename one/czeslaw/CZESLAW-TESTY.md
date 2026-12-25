@@ -66,3 +66,15 @@ Bramki One, które zatrzymały pierwszą wersję etapu i wymusiły uzupełnienia
 
 Zestaw co najmniej 1000 przypadków powstaje w etapie 21. Reguły nie są dopasowywane do pytań z niezależnego zestawu
 odbiorowego Astry Cloud I: ten zestaw nie jest czytany przy pracy nad silnikiem.
+
+## Operacja „Wiesław”: osobowość, pierwszy checkpoint
+
+| Zestaw | Wynik |
+|---|---|
+| `wieslaw.test.mjs` | 10 z 10 |
+| `wieslaw-galeria.test.mjs` (galeria równa odpowiedziom silnika znak po znaku) | 1 z 1 |
+| Mutacje (humor, tryby, prośby o styl, emocja, koperta, silnik) | 22: 21 wykrytych, 1 równoważna dziś (blokada docinków w rozmowie trenera: reguły nie wystawiają trenerowi sygnałów z treningu zawodnika, więc żart i tak nie pada; próba pilnuje, że nie pada wcale) |
+| Wszystkie próby One | 1261: 1260 zaliczonych, 0 niezaliczonych, 1 pominięta (tylko Windows) |
+| Chromium | NIEZALICZONE W PEŁNYM PRZEBIEGU: 39 z 40 w dwóch pełnych przebiegach na nieobciążonej maszynie. W obu nie przeszła próba `konta` (krok „nadaj rolę, przeładuj”: raz przerwane przeładowanie strony, raz brak listy „Kontekst” po przeładowaniu). Uruchomiona osobno: 2 razy zaliczona, 1 raz uruchamiacz przerwał się błędem połączenia. Próba `czeslaw` zaliczona. Plików tej próby ani ekranu kont nie zmieniałem; w etapach 8 do 10 ta sama próba przechodziła w pełnym przebiegu. Przyczyna nieustalona, do sprawdzenia z Klaudiuszem I (jego próba, opisany w niej wyścig z samoczynnym przeładowaniem). Nie liczę tego jako zaliczenia |
+
+Egzamin osobowości na co najmniej 1000 przypadków nie jest jeszcze zrobiony. Naturalność i śmieszność ocenia człowiek.
