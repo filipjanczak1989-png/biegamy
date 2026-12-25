@@ -5,7 +5,8 @@
 # Co sprawdza:
 #  1. Świeża kopia, instalacja, zbudowanie żywego studia i drugie otwarcie tego samego studia.
 #  2. Trasa Dyrektora w Chrome: trener, zawodnik, Czesław, bieg, studio, jezioro, miasto i każdy ekran z menu.
-#  3. Centrum II: kroki z one/delivery/STUDIO-EXPERIENCE.md słowo w słowo i próby przycisku „Otwórz BiegaMy One”.
+#  3. Pełny zestaw testów One. Próby, które potrzebują Linuksa, mówią o tym same i są pominięte z podaniem powodu.
+#  4. Centrum II: kroki z one/delivery/STUDIO-EXPERIENCE.md słowo w słowo i próby przycisku „Otwórz BiegaMy One”.
 #
 # Czego nie sprawdza: skrótu na pulpicie, karty graficznej, kamery, dźwięku, drukarki ani komputera Dyrektora.
 # To Windows Server z GitHuba, więc zielony wynik nie zastępuje odbioru na prawdziwym sprzęcie.
@@ -48,7 +49,7 @@ jobs:
           python-version: '3.12'
 
       - name: Playwright do prowadzenia Chrome i strefa czasowa dla Pythona
-        run: pip install --quiet playwright tzdata
+        run: pip install --quiet playwright tzdata pillow
 
       - name: Instalacja
         run: node one/instaluj.mjs
@@ -69,10 +70,6 @@ jobs:
           $env:BM_ZRZUTY="$env:RUNNER_TEMP/zrzuty"
           python -u one/convergence/proba-trasy.py
 
-      - name: Testy żywego studia
-        if: ${{ !cancelled() }}
-        run: node --test one/zywe.test.mjs one/trasa.test.mjs one/ulica.test.mjs
-
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
@@ -80,6 +77,34 @@ jobs:
           path: ${{ runner.temp }}/zrzuty
           if-no-files-found: ignore
           retention-days: 7
+
+  testy:
+    name: testy ${{ matrix.czesc }}/4
+    runs-on: windows-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        czesc: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.12.0'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Pillow do dekodowania zdjęć
+        run: pip install --quiet pillow tzdata
+
+      - name: Instalacja
+        run: node one/instaluj.mjs
+
+      - name: Testy One
+        run: node --test --test-concurrency=2 --test-timeout=300000 --test-shard=${{ matrix.czesc }}/4 "one/*.test.mjs" one/world/test.mjs one/next/test.mjs
 
   centrum:
     runs-on: windows-latest
@@ -93,6 +118,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24.12.0'
+
+      - name: Składniki samego Centrum
+        working-directory: centrum-ii
+        run: node one/instaluj.mjs
 
       - name: Wydanie obok Centrum, kroki z instrukcji
         working-directory: centrum-ii
