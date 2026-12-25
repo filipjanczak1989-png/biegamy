@@ -4,7 +4,7 @@
 // Puenta jest osobnym polem odpowiedzi, żeby nikt nie pomylił żartu z danymi. Nie pojawia się przy zdrowiu, zmęczeniu, bólu,
 // opuszczonych treningach ani wtedy, gdy Czesław czegoś nie wie. Wybór wariantu jest stały dla danego dnia i osoby, nie losowy.
 import {createHash} from 'node:crypto'
-import {km,dni} from './lokalne.mjs'
+import {plaski,km,dni} from './lokalne.mjs'
 
 const ile=(n,a,b,c)=>n+' '+(n===1?a:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?b:c)
 const wymien=(l,max=4)=>l.slice(0,max).join(', ')+(l.length>max?' i jeszcze '+(l.length-max):'')
@@ -51,12 +51,15 @@ export function odprawa(osobowosc,ktx,{godzina,propozycji=0}){
     const p=ktx['plan-tygodnia'],s=ktx['starty'],t=ktx['ostatnie-treningi'],c=ktx['cel-tygodnia']
     if(!p&&!s&&!t)return null
     if(p){
-      const dzis=p.jednostki.filter(j=>j.data===p.dzis&&j.stan!=='odpoczynek')
-      F(dzis.length?'Dziś w planie: '+dzis.map(j=>j.typ+(j.metry?' '+km(j.metry):'')).join(', ')+'.':'Dziś nie masz treningu w planie.')
+      const dzis=p.jednostki.filter(j=>j.data===p.dzis&&j.stan!=='odpoczynek'),zrobione=dzis.length>0&&dzis.every(j=>j.stan==='wykonany')
+      F(dzis.length?(zrobione?'Dziś plan jest już zrobiony: ':'Dziś w planie: ')+dzis.map(j=>j.typ+(j.metry?' '+km(j.metry):'')).join(', ')+'.':'Dziś nie masz treningu w planie.')
     }
     if(t?.tydzienOd&&t.bieg.ile)F('W tym tygodniu masz już '+km(t.bieg.metry??0)+(c?.metry?' z '+km(c.metry)+' celu.':'.'))
     const start=s?.starty.filter(x=>x.dzien>=s.dzis).sort((a,b)=>a.dzien<b.dzien?-1:1)[0]
-    if(start)F('Do startu '+start.nazwa+' zostało '+ile(dni(s.dzis,start.dzien),'dzień','dni','dni')+'.')
+    if(start){
+      const zostalo=dni(s.dzis,start.dzien)
+      F(zostalo?'Do startu „'+start.nazwa+'” '+(zostalo===1?'został 1 dzień':'zostało '+ile(zostalo,'dzień','dni','dni'))+'.':'Dziś start: „'+start.nazwa+'”.')
+    }
     if(propozycji)F('Na Twoją decyzję '+(propozycji===1?'czeka 1 propozycja':'czekają '+ile(propozycji,'propozycja','propozycje','propozycji'))+'.')
   }else return null
   if(!czesci.length)return null
@@ -69,3 +72,34 @@ export const NIE_WIEM=Object.freeze({
   trener:'Tego nie ma w danych, do których masz dziś dostęp. Zapytaj, kto wymaga uwagi, kto dziś trenuje albo kto czeka na odpowiedź.',
   recepcjonista:'Tego nie widzę w grafiku ani na liście urządzeń. Znam zajęcia, wolne miejsca, stanowiska i sprzęt.'
 })
+
+// Ból i nagłe objawy. Czesław ich nie ocenia i nie szuka przyczyny: odkłada rozmowę o planie i odsyła do ludzi. Pytanie nie trafia do pamięci.
+const BOL=/\b(bol|boli|bola|bolu|bolem|bolal\w*|zabolal\w*|kluje|klucie|kontuzj\w*|uraz|urazu|urazem|spuchl\w*|spuchnie\w*|opuchl\w*|naderwa\w*|naciagna\w*|naciagnie\w*|skrecil\w*|skrecon\w*|zawrot\w*|dretwi\w*)\b/
+const NAGLE=/klat\w* piersiow|\bduszn|\bdusi (mnie|sie)|\bdusze sie|brak\w* (mi )?(tchu|oddechu|powietrza)|nie mo(ge|ze) (zlapac |lapac )?(oddychac|oddechu|tchu)|zaslabl|zaslabn|zemdl|omdl|strac\w* przytomn|stracil\w* przytomn|kolacz\w* (mi )?serc|\bserce (mi )?(kolacze|wali|kluje|boli)/
+export function oBolu(tekst,trener=false){
+  const t=plaski(tekst),U=x=>({rodzaj:'uwaga',tekst:x}),R=x=>({rodzaj:'rekomendacja',tekst:x})
+  if(NAGLE.test(t))return [R(trener?'To mogą być objawy, których nie wolno przeczekać. Przerwijcie trening i dzwoń pod 112.':'To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok.'),
+    U('Nie oceniam objawów i nie zgaduję przyczyny. Do planu wrócimy, gdy lekarz powie, że można.')]
+  if(!BOL.test(t))return null
+  return [R(trener?'Zatrzymaj trening tej osoby, dopóki nie wiadomo, co się dzieje, i skieruj ją do lekarza albo fizjoterapeuty.':'Jeśli boli w trakcie biegu, przerwij i nie nadrabiaj dziś planu. Napisz trenerowi, zanim wrócisz do treningów.'),
+    ...(trener?[]:[R('Ból, który nie mija albo wraca, pokaż lekarzowi lub fizjoterapeucie. Możesz go też zapisać w „Ból i dyskomfort”.')]),
+    R('Ból w klatce piersiowej, duszność, omdlenie albo nagły, silny ból: dzwoń pod 112.'),U('Nie oceniam bólu ani urazów i nie zgaduję przyczyny.')]
+}
+export const O_OSOBIE='O jednej osobie rozmawiamy przy jej danych. Otwórz ją z listy zawodników i wybierz „Zapytaj Czesława o zawodnika”.'
+// Zwykła rozmowa. Krótko, z uśmiechem i z powrotem do biegania. Tylko krótkie zdania: w dłuższym jest prawie zawsze prawdziwe pytanie.
+const POGAWEDKI=[
+  [/\b(kim jestes|co (umiesz|potrafisz|wiesz)|jak masz na imie|w czym (mi )?pomozesz|pomoz mi|pomoc)\b/,{asystent:['Jestem Czesław. Czytam Twój plan, dziennik, starty i zapisy w studiu. Powiem, co dziś w planie, jak wygląda forma i co omówić z trenerem. Umiem też przygotować zmianę, na przykład „Przesuń dzisiejszy trening na jutro”, ale zatwierdzasz ją Ty.'],
+    trener:['Jestem Czesław. Czytam to, co Twoi zawodnicy Ci pokazują. Powiem, kto wymaga uwagi, kto czeka na odpowiedź i kto dziś trenuje. O jednej osobie porozmawiamy przy jej danych.'],recepcjonista:['Jestem Czesław. Znam grafik, wolne miejsca, stanowiska i sprzęt.']}],
+  [/\b(dziek\w*|dzieki|super|swietnie)\b/,['Proszę bardzo. Nogi robią robotę, ja tylko liczę.','Nie ma za co. Do zobaczenia na trasie.']],
+  [/\b(zart\w*|dowcip\w*|kawal)\b/,['Trener kazał biec tak, żeby dało się rozmawiać. Zadzwoniłem do siostry. Dziesięć kilometrów, a ja jeszcze nie doszedłem do słowa.']],
+  [/^\W*(czesc|hej\w*|siem\w*|witaj\w*|dzien dobry|dobry wieczor|halo)\b|co (tam )?(u ciebie|slychac)|jak (sie masz|leci)/,['U mnie po staremu: gwizdek na szyi, czapka na głowie. A Ty zapytaj o dzisiejszy trening, powiem, co w planie.','Dobrze, że jesteś. Plan, forma czy start, od czego zaczynamy?']]
+]
+export function pogawedka(tekst,osobowosc,ziarno){
+  const t=plaski(tekst)
+  if(t.split(/[^a-z0-9]+/).filter(Boolean).length>7)return null
+  for(const [wzor,odp] of POGAWEDKI)if(wzor.test(t)){
+    const l=Array.isArray(odp)?odp:odp[osobowosc]
+    return l?l[createHash('sha256').update(String(ziarno)).digest()[0]%l.length]:null
+  }
+  return null
+}

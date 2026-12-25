@@ -69,8 +69,9 @@ export function mostCzeslawa(uslugi){
         if((miejsce(q.miejsce)==='zawodnik')!==(q.cel!==undefined))throw blad(400)
         const o=await osobowosc(u)
         if(powierzchnia!==undefined&&!POWIERZCHNIE[powierzchnia].osobowosci.includes(o))throw blad(403)
-        const w=await cz.zapytaj(u,{osobowosc:o,tekst:q.tekst,miejsce:q.miejsce,...(q.cel!==undefined?{cel:q.cel}:{})})
-        return powierzchnia===undefined?w:{...dlaPowierzchni(w,powierzchnia),prezentacja:prezentacja(w,powierzchnia)}
+        // notatka: słowa trenera albo własne, dopisane do treningu. Widzi je tylko okno w One. Na inną powierzchnię nie wychodzą.
+        const {notatka,...w}=await cz.zapytaj(u,{osobowosc:o,tekst:q.tekst,miejsce:q.miejsce,...(q.cel!==undefined?{cel:q.cel}:{})})
+        return powierzchnia===undefined?{...w,...(notatka?{notatka}:{})}:{...dlaPowierzchni(w,powierzchnia),prezentacja:prezentacja(w,powierzchnia)}
       }
       if(typ==='czeslawHistoria'){
         if(!pola(q))throw blad(400)

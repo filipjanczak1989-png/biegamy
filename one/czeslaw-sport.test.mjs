@@ -307,7 +307,8 @@ test('prawdziwy serwer: sześć pytań Dyrektora dostaje odpowiedź z danych One
   const piotr=await x.wejdz('piotr','trener')
   for(const tekst of PYTANIA)assert.equal((await pytaj(tekst,piotr)).czesci,undefined,tekst)
   // Plan dnia: jednostka z planu ma pole „data”. Rdzeń silnika czytał „dzien” i zawsze odpowiadał, że treningu nie ma.
-  assert.deepEqual(await pytaj('Co mam dziś w planie?'),{tresc:'Dziś w planie: Interwały 12 km.',zrodlo:'lokalna'})
+  // Interwały z pliku domknęły dzisiejszą jednostkę, więc Czesław mówi, że plan jest zrobiony, a nie że dopiero czeka.
+  assert.deepEqual(await pytaj('Co mam dziś w planie?'),{tresc:'Dziś plan jest już zrobiony: Interwały 12 km.',zrodlo:'lokalna'})
   // Sygnał „kilka ciężkich treningów” One liczy z odczuć. Odczyt formy go odcina, nawet gdy serwer go poda.
   assert.deepEqual(ODCZYTY.forma.wynik({...a,sygnaly:[{rodzaj:'kilka ciężkich treningów',ile:3,ocen:4},{rodzaj:'nagła przerwa',ostatni:'2026-12-01'}]}).sygnaly,[{rodzaj:'nagła przerwa',ostatni:'2026-12-01'}])
   // Odczyt odcinków: lista pól nie niesie tętna, a osobny odczyt zdrowotny niesie tylko tętno.

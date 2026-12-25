@@ -59,7 +59,7 @@ test('odprawa trenera: kto dziś trenuje, kto wymaga uwagi i dlaczego, co czeka 
 test('odprawa zawodnika: plan na dziś, kilometry tygodnia wobec celu i dni do startu',()=>{
   const ktx={'plan-tygodnia':{dzis:'2026-12-23',jednostki:[{id:1,data:'2026-12-23',typ:'Interwały',metry:12000,stan:'zaplanowany'},{id:2,data:'2026-12-23',typ:'Odpoczynek',stan:'odpoczynek'},{id:3,data:'2026-12-24',typ:'Spokojny bieg',metry:8000,stan:'zaplanowany'}]},
     'ostatnie-treningi':{tydzienOd:'2026-12-21',bieg:{ile:2,metry:16000},treningi:[]},'cel-tygodnia':{metry:40000},starty:{dzis:'2026-12-23',starty:[{nazwa:'Stary',dzien:'2026-12-01',metry:5000},{nazwa:'Dycha Zimowa',dzien:'2027-01-03',metry:10000}]}}
-  assert.deepEqual(odprawa('asystent',ktx,{godzina:14,propozycji:0}).czesci.map(c=>c.tekst),['Dziś w planie: Interwały 12 km.','W tym tygodniu masz już 16 km z 40 km celu.','Do startu Dycha Zimowa zostało 11 dni.'])
+  assert.deepEqual(odprawa('asystent',ktx,{godzina:14,propozycji:0}).czesci.map(c=>c.tekst),['Dziś w planie: Interwały 12 km.','W tym tygodniu masz już 16 km z 40 km celu.','Do startu „Dycha Zimowa” zostało 11 dni.'])
   assert.deepEqual(odprawa('asystent',{'plan-tygodnia':{dzis:'2026-12-23',jednostki:[]}},{godzina:14,propozycji:1}).czesci.map(c=>c.tekst),['Dziś nie masz treningu w planie.','Na Twoją decyzję czeka 1 propozycja.'])
   assert.equal(odprawa('asystent',{},{godzina:14}),null)
 })
@@ -85,7 +85,7 @@ test('prawdziwy serwer: odprawa trenera zgadza się z porannym przeglądem One, 
   const tola=await s.ok('czeslawStart',{miejsce:'panel'},await x.wejdz('tola','trener'))
   assert.deepEqual(tola.odprawa.czesci.map(c=>c.tekst),['Nie masz jeszcze zawodników w zespole.'])
   const moja=await s.ok('czeslawStart',{miejsce:'ogolne'},ania)
-  assert.deepEqual(moja.odprawa.czesci.map(c=>c.tekst),['Dziś w planie: Interwały 12 km.','Do startu Dycha Zimowa zostało 11 dni.'])
+  assert.deepEqual(moja.odprawa.czesci.map(c=>c.tekst),['Dziś w planie: Interwały 12 km.','Do startu „Dycha Zimowa” zostało 11 dni.'])
   // Puenta przychodzi z serwera osobnym polem i nie trafia do pamięci rozmów.
   const ela=await x.wejdz('ela'),w=await s.ok('czeslaw',{tekst:'Co mam dziś w planie?',miejsce:'kalendarz'},ela)
   assert.deepEqual([w.tresc,typeof w.puenta],['Dziś nie masz treningu w planie.','string'])

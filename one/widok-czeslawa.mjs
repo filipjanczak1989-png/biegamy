@@ -1,42 +1,68 @@
+import {wejscieDoWorld} from './laboratorium.mjs'
 // Okno rozmowy z Czesławem. Jedno dla wszystkich ról; osobowość i podpowiedzi wybiera serwer na podstawie roli z sesji i miejsca,
 // z którego człowiek otworzył rozmowę (kalendarz, trening, profil, panel trenera). Odpowiedź jest zawsze zwykłym tekstem.
 // Zmiany w One powstają wyłącznie z propozycji, którą człowiek zatwierdza tutaj przyciskiem.
+// Serwer liczy na datach RRRR-MM-DD. Człowiek czyta „26 grudnia”, a rok tylko wtedy, gdy jest inny niż bieżący.
+const slownie=t=>String(t).replace(/\b(20\d\d)-(\d\d)-(\d\d)\b/g,(calosc,r)=>{
+  const d=new Date(calosc+'T12:00:00Z')
+  return Number.isNaN(+d)?calosc:d.toLocaleDateString('pl-PL',{day:'numeric',month:'long',...(+r===new Date().getFullYear()?{}:{year:'numeric'}),timeZone:'UTC'})
+})
 const ZRODLO={lokalna:'z Twoich danych',model:'wygenerowane przez model',brak:''}
 const CZESCI={fakt:'Fakty',hipoteza:'Hipoteza',rekomendacja:'Rekomendacja',uwaga:'Uwaga'}
 const BLEDY={'400':'Tego pytania nie da się wysłać. Skróć je albo usuń nietypowe znaki.','403':'Ta rola nie ma dostępu do Czesława.','409':'Dane zmieniły się w międzyczasie. Odśwież widok.',
   '410':'Ta propozycja wygasła.','429':'Za dużo propozycji czeka na decyzję.','404':'Tej propozycji już nie ma.'}
-export async function widokCzeslawa(miejsce,{root,el,przycisk,api},cel=null){
+export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld},cel=null){
   // cel: zawodnik, o którym rozmawia trener. Idzie w każdym pytaniu; o dostępie rozstrzyga serwer.
   const m=miejsce??'ogolne',osoba=cel?{cel}:{},start=await api('czeslawStart',{miejsce:m,...osoba})
   root.dataset.czeslaw=start.osobowosc
-  el(root,'p',start.powitanie,'sub')
+  const okno=el(root,'div','','cz-okno'),kto=el(okno,'section','','cz-kto'),czat=el(okno,'section','','cz-czat')
+  kto.setAttribute('aria-label','Kim jest Czesław i co dziś ważne')
+  czat.setAttribute('aria-label','Rozmowa')
+  const portret=el(kto,'img')
+  portret.src='/media/czeslaw.webp'
+  portret.alt=''
+  portret.width=portret.height=160
+  const tytul=root.querySelector(':scope>h1')
+  if(tytul)kto.append(tytul)
+  el(kto,'p',start.powitanie,'sub')
   // Odprawa: co dziś ważne, zanim padnie pierwsze pytanie. Nie jest częścią rozmowy i nie jest zapisywana.
   if(start.odprawa){
-    const o=el(root,'div','','uwaga')
+    const o=el(kto,'div','','cz-odprawa')
     o.dataset.odprawa=start.osobowosc
     el(o,'b',start.odprawa.powitanie)
-    for(const c of start.odprawa.czesci)el(o,'p',c.tekst)
+    for(const c of start.odprawa.czesci)el(o,'p',slownie(c.tekst))
   }
-  const rozmowa=el(root,'div','','czeslaw')
+  const rozmowa=el(czat,'div','','czeslaw')
   rozmowa.setAttribute('role','log')
   rozmowa.setAttribute('aria-live','polite')
   rozmowa.setAttribute('aria-label','Rozmowa z Czesławem')
+  // Widać ją tylko nad pustą rozmową (signature.css).
+  const zacheta=el(czat,'div','','cz-zacheta')
+  el(zacheta,'b',cel?'O co chcesz zapytać?':start.osobowosc==='asystent'?'Porozmawiajmy o bieganiu':start.osobowosc==='trener'?'Porozmawiajmy o zespole':'Porozmawiajmy o studiu')
+  el(zacheta,'span','Wybierz pytanie albo napisz własne. Mogę też przygotować zmianę, a zapisze się dopiero po Twoim „Zatwierdź”.')
   // Odpowiedź analityczna przychodzi w częściach. Fakt, hipoteza, rekomendacja i uwaga mają własne podpisy, żeby nikt nie wziął
   // przypuszczenia za pewnik. Odpowiedź z danymi o zdrowiu nie jest zapisywana i okno mówi to od razu.
-  const dymek=(kto,tekst,zrodlo=null,czesci=null,zdrowie=false,puenta=null)=>{
-    const d=el(rozmowa,'div','','uwaga')
+  const dymek=(kto,tekst,zrodlo=null,{czesci=null,zdrowie=false,puenta=null,notatka=null,world=null}={})=>{
+    const d=el(rozmowa,'div','','cz-dymek')
     d.dataset.kto=kto
-    el(d,'b',kto==='czlowiek'?'Ty':'Czesław'+(zrodlo&&ZRODLO[zrodlo]?' · '+(cel&&zrodlo==='lokalna'?'z danych zawodnika, które dziś widzisz':ZRODLO[zrodlo]):'')+(zdrowie?' · z danymi o zdrowiu, nie zapisuję':''))
+    el(d,'b',kto==='czlowiek'?'Ty':'Czesław'+(zrodlo&&ZRODLO[zrodlo]?' · '+(cel&&zrodlo==='lokalna'?'z danych zawodnika, które dziś widzisz':ZRODLO[zrodlo]):'')+(zdrowie?' · o zdrowiu, nie zapisuję':''))
     if(czesci?.length)for(const r of Object.keys(CZESCI)){
       const l=czesci.filter(c=>c.rodzaj===r)
       if(!l.length)continue
       const blok=el(d,'div')
       blok.dataset.czesc=r
       el(blok,'small',CZESCI[r])
-      for(const c of l)el(blok,'p',c.tekst)
+      for(const c of l)el(blok,'p',slownie(c.tekst))
     }
-    else for(const linia of String(tekst).split('\n'))el(d,'p',linia)
+    else for(const linia of String(tekst).split('\n'))el(d,'p',kto==='czlowiek'?linia:slownie(linia))
+    // Słowa dopisane do treningu przez człowieka stoją osobno, z podpisem, kto je napisał.
+    if(notatka){
+      const n=el(d,'blockquote',notatka.tekst)
+      el(n,'cite',notatka.od==='trener'?'Od trenera':'Twoja notatka')
+    }
     if(puenta)el(d,'p',puenta,'sub').dataset.puenta=''
+    const jezioro=world&&start.osobowosc==='asystent'?wejscieDoWorld(doWorld):null
+    if(jezioro)przycisk(d,jezioro.nazwa+' · '+jezioro.oznaczenie,jezioro.otworz,'glowny')
     d.scrollIntoView?.({block:'nearest'})
   }
   for(const w of start.historia)dymek(w.kto,w.tekst,w.zrodlo)
@@ -46,7 +72,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api},cel=null){
     dymek('czlowiek',t)
     try{
       const w=await api('czeslaw',{tekst:t,miejsce:m,...osoba})
-      dymek('czeslaw',w.tresc,w.zrodlo,w.czesci,w.zdrowie===true,w.puenta)
+      dymek('czeslaw',w.tresc,w.zrodlo,{czesci:w.czesci,zdrowie:w.zdrowie===true,puenta:w.puenta,notatka:w.notatka,world:w.world})
       // Odpowiedź przygotowała propozycję: lista pod rozmową pokazuje ją od razu, z przyciskami decyzji.
       if(w.propozycja)pokazPropozycje((await api('czeslawPropozycje',{})).propozycje)
     }catch(e){
@@ -54,19 +80,26 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api},cel=null){
       return BLEDY[e.message]
     }
   }
-  const skroty=el(root,'div','','wiersz')
+  // Propozycje: to jedyne miejsce, w którym Czesław może cokolwiek zmienić, i zawsze rękami człowieka.
+  const czekajace=el(czat,'section','','cz-propozycje')
+  const pisz=el(czat,'div','','cz-pisz'),skroty=el(pisz,'div','','cz-skroty')
   for(const p of start.podpowiedzi)przycisk(skroty,p,()=>pytaj(p))
-  const pole=el(el(root,'label','Pytanie do Czesława'),'input')
+  const opis=el(pisz,'label'),pole=el(opis,'input')
+  el(opis,'span','Pytanie do Czesława')
+  opis.prepend(opis.lastChild)
   pole.maxLength=1000
   pole.autocomplete='off'
-  const wyslij=przycisk(root,'Zapytaj',async()=>{
+  pole.enterKeyHint='send'
+  pole.placeholder={asystent:'Zapytaj o trening, formę albo start',trener:cel?'Zapytaj o tego zawodnika':'Zapytaj o zespół',recepcjonista:'Zapytaj o zajęcia i stanowiska'}[start.osobowosc]??''
+  // Na komputerze kursor zostaje w polu, żeby pisać dalej. Na telefonie nie, bo klawiatura zasłoniłaby odpowiedź.
+  const wroc=()=>{if(globalThis.matchMedia?.('(pointer:fine)').matches)setTimeout(()=>pole.isConnected&&pole.focus({preventScroll:true}))}
+  const wyslij=przycisk(pisz,'Zapytaj',async()=>{
     const w=await pytaj(pole.value)
     if(!w)pole.value=''
+    wroc()
     return w
   },'glowny')
   pole.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();wyslij.click()}}
-  // Propozycje: to jedyne miejsce, w którym Czesław może cokolwiek zmienić, i zawsze rękami człowieka.
-  const czekajace=el(root,'section')
   const pokazPropozycje=lista=>{
     czekajace.replaceChildren()
     if(!lista.length)return
@@ -75,7 +108,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api},cel=null){
     for(const p of lista){
       const blok=el(czekajace,'div','','uwaga')
       blok.dataset.propozycja=p.narzedzie
-      el(blok,'p',p.opis)
+      el(blok,'p',slownie(p.opis))
       const decyzja=typ=>async()=>{
         try{await api(typ,{id:p.id})}catch(e){
           if(e.message==='403'){pokazPropozycje((await api('czeslawPropozycje',{})).propozycje);return 'Serwer odmówił: nie masz dziś uprawnień do tej zmiany.'}
@@ -91,12 +124,13 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api},cel=null){
     }
   }
   pokazPropozycje(start.propozycje)
+  const stopka=el(czat,'div','','cz-stopka')
   if(start.pamiec){
-    el(root,'p',start.pamiec==='ogolna'?'Pamiętam przez 30 dni tylko rozmowy, w których nie pada żaden zawodnik. Rozmów o konkretnych osobach nie zapisuję.':'Rozmowę pamiętam przez 30 dni. Widzisz ją tylko Ty i jest w kopii Twoich danych.','sub')
-    przycisk(root,'Usuń tę rozmowę',async()=>{
+    el(stopka,'p',start.pamiec==='ogolna'?'Pamiętam przez 30 dni tylko rozmowy, w których nie pada żaden zawodnik. Rozmów o konkretnych osobach nie zapisuję.':'Rozmowę pamiętam przez 30 dni. Widzisz ją tylko Ty i jest w kopii Twoich danych.','sub')
+    przycisk(stopka,'Usuń tę rozmowę',async()=>{
       await api('czeslawZapomnij',{potwierdzam:true})
       rozmowa.replaceChildren()
       return 'Rozmowa usunięta.'
     })
-  }else el(root,'p','Tej rozmowy nie zapisuję.','sub')
+  }else el(stopka,'p','Tej rozmowy nie zapisuję.','sub')
 }

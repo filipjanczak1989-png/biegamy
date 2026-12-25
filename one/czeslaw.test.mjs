@@ -46,7 +46,7 @@ test('zawodnik: odpowiedzi lokalne z planu, dziennika, startów i rekordów, bez
   assert.deepEqual(await pytaj('Ile kilometrów w tym tygodniu?'),{tresc:'W tygodniu od 2026-12-21 masz 1 bieg, razem 8 km. Twój cel tygodnia to 30 km.',zrodlo:'lokalna'})
   assert.deepEqual(await pytaj('Kiedy mam start?'),{tresc:'Najbliższy start: Bieg Wiosny, 2027-03-21, 10 km. Zostało 88 dni.',zrodlo:'lokalna'})
   assert.deepEqual(await pytaj('Jakie mam rekordy życiowe?'),{tresc:'Twoje rekordy: 10 km 46:40.',zrodlo:'lokalna'})
-  assert.match((await pytaj('Jak wyglądał ostatni trening?')).tresc,/^Ostatni wpis w dzienniku: 2026-12-22, bieg, 8 km, 45:00\.$/)
+  assert.match((await pytaj('Jak wyglądał ostatni trening?')).tresc,/^Ostatni wpis w dzienniku: 2026-12-22, bieg, 8 km, 45:00, 5:38\/km\.$/)
   // Pytanie, na które reguły nie znają odpowiedzi. Zgody na AI nie ma, więc model nie dostaje niczego, a Czesław nie zmyśla.
   assert.deepEqual(await pytaj('Czy powinnam zmienić buty?'),{tresc:'Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.',zrodlo:'brak'})
   assert.equal(model.dostala.length,0)
@@ -350,7 +350,8 @@ test('kontrola budowy: silnik nie zna bramy, dostawców ani sieci; powstaje tylk
     for(const [,z] of tresc.matchAll(/from\s+'([^']+)'/g))assert.ok(/^\.\/[a-z-]+\.mjs$/.test(z)||z==='node:crypto',n+' importuje spoza silnika: '+z)
   }
   // Silnik powstaje w jednym miejscu, na bazie klubu, a serwer rozmawia z nim wyłącznie przez most. Mapa danych zna obie tabele.
-  const one=new URL('./',import.meta.url),zrodla=readdirSync(one,{recursive:true}).filter(n=>/\.(mjs|js|html)$/.test(n)&&!/(^|\/)(node_modules|next-lokalny|czeslaw)\//.test(n)&&!n.endsWith('.test.mjs'))
+  // Listy celowych usterek wymieniają pliki z nazwy, ale niczego nie uruchamiają.
+  const one=new URL('./',import.meta.url),zrodla=readdirSync(one,{recursive:true}).filter(n=>/\.(mjs|js|html)$/.test(n)&&!/(^|\/)(node_modules|next-lokalny|czeslaw)\//.test(n)&&!n.endsWith('.test.mjs')&&!/(^|\/)mutacje[a-z-]*\.mjs$/.test(n))
   const kto=wzor=>zrodla.filter(n=>wzor.test(readFileSync(new URL(n,one),'utf8'))).sort()
   assert.deepEqual(kto(/czeslaw\/silnik\.mjs/),['klub.mjs'])
   assert.deepEqual(kto(/czeslaw-most\.mjs/),['convergence/przeglad-odbioru.mjs','serwer.mjs'])

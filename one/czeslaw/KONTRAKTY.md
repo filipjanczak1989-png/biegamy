@@ -24,6 +24,9 @@ To, co wraca z polecenia `czeslaw`. Sprawdza ją `sprawdzOdpowiedz(o)` (pusta li
 
 Nowe pole to nowa wersja kontraktu. Klient, który dostanie pole, którego nie zna, ma je pominąć, a nie zgadywać.
 
+Okno w One dostaje poza kopertą jeszcze `notatka` (`{od: trener|ty, tekst}`): słowa dopisane do treningu w planie. Napisał je człowiek
+do człowieka, więc serwer nie oddaje ich żadnej powierzchni, która poda `powierzchnia`, i nie zapisuje w pamięci rozmowy.
+
 ## 2. Powierzchnie
 
 `POWIERZCHNIE` i `dlaPowierzchni(odpowiedz, powierzchnia)`. Dopasowanie niczego nie dopisuje, może tylko ująć.

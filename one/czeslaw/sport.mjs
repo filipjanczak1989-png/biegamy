@@ -394,9 +394,25 @@ async function treningWWorld(d){
   w.F(dzis?'Na dziś w planie: '+dzis.typ+' '+km(dzis.metry)+'. Tyle proponuję przebiec w World.':'Na dziś nie ma biegu w planie, więc proponuję krótkie '+km(metry)+' w World.')
   if(ts)w.F(w.t('Twoje tempo spokojne','Tempo spokojne zawodnika')+' z ostatnich tygodni to '+tempo(ts)+'. Takie ustawiam jako tempo odniesienia.')
   else w.U('Nie mam tempa spokojnego z dziennika, więc World wystartuje bez tempa odniesienia.')
+  w.U('Metry z World są wirtualne. Do dziennika trafi tylko to, co naprawdę przebiegniesz.')
   w.R('Trening uruchamiasz sam w World. Ja tylko podaję ustawienia.')
   const k=w.koniec()
   return {...k,world:{metry,tempo:ts,zrodlo:dzis?'plan':'domyslny'}}
+}
+// Czy dzisiejszy trening nie jest za ciężki. Czesław pokazuje plan i formę, którą policzyło One. O tym, jak są nogi, wie tylko człowiek.
+async function ciezar(d){
+  const p=await d('plan-tygodnia'),f=await d('forma')
+  if(!p&&!f)return null
+  const w=wynik(d.trener),dzis=(p?.jednostki??[]).filter(j=>j.data===p.dzis&&j.stan!=='odpoczynek'),x=f?.forma?.dzis
+  if(p)w.F(dzis.length?'Dziś w planie: '+dzis.map(j=>j.typ+(j.metry?' '+km(j.metry):'')).join(', ')+'.':'Dziś nie ma treningu w planie.')
+  if(x){
+    w.F('Świeżość (TSB) to dziś '+(x.tsb>0?'+':'')+lp(x.tsb)+', czyli forma '+lp(x.ctl)+' minus zmęczenie '+lp(x.atl)+'.')
+    w.H(x.tsb>=5?'Liczby mówią o wypoczęciu, więc ten trening nie powinien wejść ciężej niż zwykle.':x.tsb>-15?'Liczby mówią o zwykłym obciążeniu, bez alarmu.':'Zmęczenie jest dziś dużo wyżej niż forma, więc ten trening może wejść ciężej niż zwykle.')
+  }else if(f&&formaOpis(f.forma,w.trener))w.U(formaOpis(f.forma,w.trener))
+  for(const z of f?.sygnaly??[])if(opisSygnalu(z))w.H('One zgłasza: '+z.rodzaj+' ('+opisSygnalu(z)+').')
+  w.R('Zrób rozgrzewkę i dopiero wtedy zdecyduj. Jeśli nogi nadal są ciężkie, skróć trening albo pobiegnij spokojnie i napisz trenerowi.')
+  w.RT('Decyzja należy do Ciebie. Zapytaj zawodnika, jak czuje się po rozgrzewce.')
+  return w.koniec()
 }
 // Karta zawodnika: odpowiedź na pytanie ogólne trenera („co u niej?”). Forma, kilometraż i plan tygodnia w jednym miejscu.
 async function karta(d,tekst){
@@ -411,10 +427,11 @@ async function karta(d,tekst){
 const REGULY=[
   [/\braport|podsumuj|podsumowani/,raport],
   [/podcast|scenariusz/,scenariuszPodcastu],
-  [/\bworld\b/,treningWWorld],
+  [/\bworld\b|jezior|swietlik|wirtualn/,treningWWorld],
   [/dlaczego|czemu|gorzej|slabo|slabiej|nie poszl|ciezko mi/,dlaczego],
   [/omowi|porozmawia|z trenerem|trenerowi|zapytac trenera/,zTrenerem],
-  [/forma|gotow|przygotowan|przed (pol)?maraton|przed start|przed zawod/,formaPrzedStartem],
+  [/za ciezk|zbyt ciezk|za trudn|dam rade|odpusc|zmeczon|nie mam sil/,ciezar],
+  [/forma|gotow|przygotowan|szans|prognoz|jaki czas|przed (pol)?maraton|przed start|przed zawod/,formaPrzedStartem],
   [/postep|poprzedni\w* miesiac|w porownaniu|miesiac temu/,postepy],
   [/interwal|odcink|powtorzen|seri[ieaą]/,interwaly],
   [/kilometraz|zbyt szybko|za szybko|zwieksz|przyrost|przeciaz/,kilometraz],

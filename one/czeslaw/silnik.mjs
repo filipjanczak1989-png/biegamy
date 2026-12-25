@@ -12,8 +12,8 @@ import {propozycje} from './propozycje.mjs'
 import {pamiec} from './pamiec.mjs'
 import {odpowiedzSportowa,tresc as trescCzesci,uloz} from './sport.mjs'
 import {rozpoznajDzialanie} from './dzialania.mjs'
-import {odpowiedzLokalna,komentarzWorld} from './lokalne.mjs'
-import {puenta,odprawa} from './glos.mjs'
+import {odpowiedzLokalna,komentarzWorld,zasadaTreningu} from './lokalne.mjs'
+import {O_OSOBIE,oBolu,odprawa,pogawedka,puenta} from './glos.mjs'
 
 export const LIMIT_PYTANIA=1000
 const blad=(kod,powod)=>Object.assign(Error('Czesław: '+powod),{kod,powod})
@@ -98,14 +98,18 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       daj.dzis=dzis
       daj.trener=cel!==null
       // Najpierw prośba o działanie: z rozmowy powstaje propozycja z konsekwencjami. Zapis nastąpi dopiero po zatwierdzeniu przez człowieka.
-      const dzialanie=o.dzialania?await rozpoznajDzialanie(q.tekst,daj,{rola:k.rola,cel,dzis}):null
-      let wynik,ktx=null
-      if(dzialanie?.brak)wynik={tresc:trescCzesci(dzialanie.brak),zrodlo:'lokalna',czesci:uloz(dzialanie.brak)}
+      // Ból ma pierwszeństwo przed planem, formą i każdą prośbą o zmianę.
+      const bol=o.dzialania?oBolu(q.tekst,k.rola!=='zawodnik'):null
+      const dzialanie=o.dzialania&&!bol?await rozpoznajDzialanie(q.tekst,daj,{rola:k.rola,cel,dzis}):null
+      let wynik=null,ktx=null
+      if(bol)wynik={tresc:trescCzesci(bol),zrodlo:'brak',czesci:uloz(bol),zdrowie:true}
+      else if(dzialanie?.brak)wynik={tresc:trescCzesci(dzialanie.brak),zrodlo:'lokalna',czesci:uloz(dzialanie.brak)}
       else if(dzialanie){
         const p=prop.zaproponuj(k,dzialanie.narzedzie,dzialanie.dane)
         const czesci=uloz([{rodzaj:'fakt',tekst:'Przygotowałem propozycję: '+p.opis},...dzialanie.konsekwencje,{rodzaj:'rekomendacja',tekst:'Nic się nie zmieni, dopóki jej nie zatwierdzisz. Propozycja czeka poniżej przez dobę.'}])
         wynik={tresc:trescCzesci(czesci),zrodlo:'lokalna',czesci,propozycja:p}
       }
+      if(!wynik&&q.osobowosc==='asystent')wynik=zasadaTreningu(q.tekst)
       const sport=wynik?null:o.analiza||cel!==null?await odpowiedzSportowa(q.tekst,daj):null
       // Rozmowa o zawodniku nie spada do reguł zespołu: gdy serwer nie oddał niczego, Czesław mówi, że nie ma dostępu.
       if(wynik);
@@ -113,8 +117,12 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       else if(sport)wynik={tresc:sport.tresc,zrodlo:'lokalna',czesci:sport.czesci,...(sport.zdrowie?{zdrowie:true}:{}),...(sport.world?{world:sport.world}:{})}
       else{
         ktx=await kontekst(sesja,k,o)
-        wynik={tresc:odpowiedzLokalna(q.osobowosc,q.tekst,ktx,miejsce),zrodlo:'lokalna'}
-        if(!wynik.tresc){
+        // „Cześć” i „dziękuję” nie potrzebują danych ani modelu. Trener, który pyta o jedną osobę, dowiaduje się, gdzie o niej porozmawiać.
+        const rozmowa=pogawedka(q.tekst,q.osobowosc,k.konto+dzis+q.tekst)??(q.osobowosc==='trener'&&wymieniaOsobe(q.tekst,ktx)?O_OSOBIE:null)
+        const lokalna=odpowiedzLokalna(q.osobowosc,q.tekst,ktx,rozmowa?null:miejsce)
+        if(lokalna)wynik={zrodlo:'lokalna',...lokalna}
+        else if(rozmowa)wynik={tresc:rozmowa,zrodlo:'brak'}
+        else{
           const m=await model(k,o,daneModelu(o,ktx),q.tekst)
           wynik=m?{tresc:m.tresc,zrodlo:'model',ai:m.ai}:{tresc:o.brak,zrodlo:'brak'}
         }
