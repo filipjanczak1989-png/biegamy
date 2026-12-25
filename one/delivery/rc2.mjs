@@ -9,7 +9,7 @@ import {setTimeout as wait} from 'node:timers/promises'
 export const sha='a6ebcaa7bc4d451ff2f3b6e4f1a1883d41b1f4da'
 export const worldSha='c00d8326e68544cc50f4811eabca2ad1615c21a9'
 // Wspólne wydanie One. Katalog i profil Chrome mają w nazwie początek SHA, więc następne wydanie nie dotknie danych poprzedniego.
-export const wspolneSha='56d0ecc995a8d22c4798af25c575d54e959e11d0'
+export const wspolneSha='3e2d68459f4c5794409ab52a8bca67248d5a3e56'
 export const wspolneFolder='wspolne-'+wspolneSha.slice(0,8)
 export const rc3Sha='30755e3e196acd20b1cb3954a8e95dbf554c2ff0'
 export const wyborSha='2792ae535ddd858514b2d6165668df8f2da09552'
