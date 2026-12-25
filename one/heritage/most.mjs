@@ -126,6 +126,12 @@ export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
         wynik.historiaAkcji=dane.historiaAkcji
       }
       if(dane?.moje&&wynik.ulica?.stan==='otwarte')wynik.wklad=mojWklad(dane.moje,dane.okno,zegar(),k)
+      // Ulica liczona z dzienników (ulica-one.mjs): zapis udziału i własny wkład policzone przy tym samym odczycie.
+      if(dane?.udzial){
+        wymagaj(k.org===dane.org&&k.konto===dane.konto)
+        wynik.udzial=dane.udzial
+        if(dane.wklad)wynik.wklad=dane.wklad
+      }
       sprawdz()
       return wynik
     }

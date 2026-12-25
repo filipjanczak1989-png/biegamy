@@ -203,6 +203,7 @@ export const MAPA={
     heritage_zamkniete:{kolumny:'org,id,metry,progi',osobowe:false,powod:'Wynik zamkniętej akcji: jedna suma i progi, bez osób'},
     heritage_akcja_odeszli:{kolumny:'org,id,metry',osobowe:false,powod:'Wkład osób, które usunęły konto w trakcie akcji: jedna suma na akcję, bez osób, dat i biegów'},
     heritage_akcja_pokwitowania:{kolumny:'org,id,znak',osobowe:false,powod:'Skrót znaku usunięcia, żeby ponowione usunięcie nie dodało wkładu drugi raz. Bez metrów i bez numeru konta'},
+    heritage_akcja_udzialy:{kolumny:'org,id,konto,kiedy,tekst,metry',usun:'konto=:k',kopia:{etykieta:'Miasto Dobra: udział w ulicach',gdzie:'konto=:k',wiersz:r=>({ulica:r.id,od:r.kiedy,zgoda:r.tekst,metry:r.metry})}},
     hv_migracje:{kolumny:'org,czas',osobowe:false,powod:'Znacznik migracji organizacji'}
   }
 }

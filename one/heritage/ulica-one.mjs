@@ -1,0 +1,78 @@
+import {dziennikOne} from './one.mjs'
+import {dopiszOdeszlych,mojWklad,odczytAkcji,tabeleAkcji,zachowajPrzyUsunieciu} from './akcje.mjs'
+import {rozlicz} from '../akcje.mjs'
+import {wymagaj} from './reguly.mjs'
+
+// Ulica Miasta Dobra liczona z dzienników One. Składa gotowe części Heritage: licznik i zachowanie sumy (akcje.mjs) oraz widok (wydarzenia.mjs).
+// Zasady, każda z próbą w ulica.test.mjs:
+//  1. Liczą się tylko kilometry osób, które same zapisały zgodę na tę ulicę. Zgoda nie wynika z żadnej innej.
+//  2. Cofnięcie zgody kasuje zapis od razu, a kilometry osoby wychodzą z sumy.
+//  3. Inni widzą sumę i liczbę biegnących, nigdy czyjś wkład. Przy mniej niż trzech osobach nie widzą nawet sumy.
+//  4. Usunięcie konta zostawia jedną liczbę na ulicę, tym samym zapisem, co licznik akcji.
+//  5. World nie dokłada niczego: licznik czyta wyłącznie dziennik biegów.
+// Ulicę podaje gospodarz w konfiguracji, a serwer przyjmuje ją wyłącznie w laboratorium (moduly.mjs: miasto-ulica).
+export const WERSJA_ZGODY='ulica-1'
+export const TEKST_ZGODY='Zgadzam się, żeby kilometry z mojego dziennika doliczały się do wspólnej sumy tej ulicy. Inni zobaczą sumę i liczbę biegnących, a nie mój wkład. Mogę się wycofać i wtedy moje kilometry wyjdą z sumy. Jeśli usunę konto, w sumie zostanie jedna liczba bez mojej nazwy.'
+const NAJMNIEJ=3
+const blad=kod=>Object.assign(Error('Ulica Miasta Dobra'),{kod})
+export function sprawdzUlice(u){
+  const o=u?.okno,dzien=x=>typeof x==='string'&&/^20\d\d-\d\d-\d\d$/.test(x)
+  wymagaj(u&&/^[a-z0-9_-]{1,48}$/.test(u.id)&&typeof u.org==='string'&&u.org&&typeof u.nazwa==='string'&&u.nazwa.trim()&&u.nazwa.length<=60&&Number.isSafeInteger(u.wersja)&&u.wersja>0)
+  wymagaj(o&&dzien(o.start)&&dzien(o.koniec)&&o.start<=o.koniec&&[o.limitM,o.celM].every(x=>Number.isSafeInteger(x)&&x>0)&&typeof o.wystartowala==='boolean'&&typeof o.zamknieta==='boolean')
+  return Object.freeze({...u,okno:Object.freeze({...o}),progi:u.progi??[]})
+}
+// p: platforma One ze wspólną tożsamością. znak(konto): odcisk usunięcia, ten sam przy każdym ponowieniu, nigdy sam numer konta.
+export function ulicaOne(db,{p,ulica,rodzaje,znak,zegar=Date.now}){
+  const u=sprawdzUlice(ulica),dziennik=dziennikOne(db,p,zegar,rodzaje)
+  tabeleAkcji(db)
+  const lista=db.prepare('SELECT konto FROM heritage_akcja_udzialy WHERE org=? AND id=? ORDER BY konto')
+  const jedna=db.prepare('SELECT kiedy FROM heritage_akcja_udzialy WHERE org=? AND id=? AND konto=?')
+  const dolacz=db.prepare('INSERT OR IGNORE INTO heritage_akcja_udzialy(org,id,konto,kiedy,tekst) VALUES(?,?,?,?,?)')
+  const wyjdz=db.prepare('DELETE FROM heritage_akcja_udzialy WHERE org=? AND id=? AND konto=?')
+  const ostatnie=db.prepare('UPDATE heritage_akcja_udzialy SET metry=? WHERE org=? AND id=? AND konto=?')
+  const osoby=db.prepare('SELECT org,id,metry FROM heritage_akcja_udzialy WHERE konto=?')
+  const otwarta=()=>rozlicz(u.okno,[],zegar()).stan==='otwarte'
+  // Jedno przeliczenie wszystkich, którzy dziś biegną. Kto ma w dzienniku nierozstrzygnięty import albo zamknięty dostęp, czeka, a reszta się liczy.
+  function policz(k=null){
+    return p.zUczestnikami(u.org,lista.all(u.org,u.id).map(w=>w.konto),sesje=>{
+      const uczestnicy=[]
+      for(const {konto,sesja} of sesje){
+        let m
+        try{m=dziennik.odczyt({id:sesja,rewizja:p.kontekst(sesja).rewizja})}
+        catch(e){if([401,403,409].includes(e.kod))continue;throw e}
+        uczestnicy.push({zakres:'akcja',org:u.org,konto,sprawdzAktualnosc:m.sprawdzAktualnosc,
+          zmiany:m.zmiany.map(({id,wersja,aktywna,metry,typ,utc,zrodlo,ext})=>({id,wersja,aktywna,metry,typ,utc,zrodlo,ext:ext??null}))})
+      }
+      const raport=odczytAkcji(db,{zegar,odczyt:m=>m,wydarzenie:()=>({...u,zatwierdzone:true,uczestnicy})})(null)
+      if(raport.stan==='otwarte')for(const m of uczestnicy)ostatnie.run(rozlicz(u.okno,m.zmiany,zegar()).metry,u.org,u.id,m.konto)
+      const moje=k&&uczestnicy.find(m=>m.konto===k.konto)
+      return {raport,osob:uczestnicy.length,wklad:moje&&raport.stan==='otwarte'?mojWklad(moje,u.okno,zegar(),k):null}
+    })
+  }
+  return Object.freeze({
+    // Port akcji dla mostu Heritage. k pochodzi z sesji pytającego, a nie z żądania.
+    akcje(k){
+      if(k.org!==u.org)return null
+      const {raport,osob,wklad}=policz(k),jawne=osob>=NAJMNIEJ||raport.stan==='archiwum'
+      const udzial={id:u.id,nazwa:u.nazwa,od:u.okno.start,do:u.okno.koniec,limitM:u.okno.limitM,osob,najmniej:NAJMNIEJ,otwarta:raport.stan==='otwarte',uczestnicze:!!jedna.get(u.org,u.id,k.konto),tekst:TEKST_ZGODY}
+      return {org:k.org,konto:k.konto,udzial,wklad,...(jawne?{zatwierdzone:true,nazwa:u.nazwa,celM:u.okno.celM,raport,statystyki:{uczestnicy:osob}}:{bezUlicy:true})}
+    },
+    udzial(s,q){
+      const k=p.kontekst(s.id)
+      if(k.rola!=='zawodnik'||k.zablokowane||k.org!==u.org)throw blad(403)
+      if(k.rewizja!==s.rewizja)throw blad(409)
+      if(!q||q.id!==u.id||!['stan','dolacz','wyjdz'].includes(q.op)||Object.keys(q).some(x=>!['id','op','zgoda'].includes(x)))throw blad(400)
+      if(q.op==='dolacz'){
+        if(q.zgoda!==true)throw blad(400)
+        if(!otwarta())throw blad(409)
+        dolacz.run(u.org,u.id,k.konto,zegar(),WERSJA_ZGODY)
+      }
+      if(q.op==='wyjdz')wyjdz.run(u.org,u.id,k.konto)
+      return {uczestnicze:!!jedna.get(u.org,u.id,k.konto)}
+    },
+    // Tuż przed zamknięciem konta, gdy dziennik osoby jeszcze da się przeczytać. Potem dostęp znika, a do sumy idzie ta właśnie liczba.
+    przedZamknieciem(konto){if(osoby.all(konto).length&&otwarta())policz()},
+    przedUsunieciem:zachowajPrzyUsunieciu({znak,akcjeOsoby:konto=>osoby.all(konto).filter(w=>w.org===u.org&&w.id===u.id&&otwarta())
+      .map(w=>({upowaznienie:null,uchwyt:w,raport:{zachowaj:(_,uchwyt,znak)=>dopiszOdeszlych(db,{org:uchwyt.org,id:uchwyt.id,metry:uchwyt.metry,znak})}}))})
+  })
+}

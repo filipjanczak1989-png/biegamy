@@ -22,7 +22,7 @@ function nazwa(s){
   return n
 }
 const kmy=m=>(m/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km'
-const zegar=s=>(s>=3600?Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0'):Math.floor(s/60))+':'+String(s%60).padStart(2,'0')
+const czasBiegu=s=>(s>=3600?Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0'):Math.floor(s/60))+':'+String(s%60).padStart(2,'0')
 export function bezpieczna(s){
   try{return nazwa(s)}catch{return 'Biegacz'}
 }
@@ -115,7 +115,7 @@ export function spolecznosc(db,{zegar=Date.now,logi=()=>[],porownanie,polityka={
           const b=aktywnosci(podmiot.migawka.zmiany,teraz).find(z=>z.id===id)
           sprawdz(b&&b.metry>0&&['dystans','dystans-czas'].includes(q.pola)&&
             (q.pola==='dystans'||b.sekundy))
-          tresc='Trening · '+kmy(b.metry)+(q.pola==='dystans'?'':' · '+zegar(b.sekundy))
+          tresc='Trening · '+kmy(b.metry)+(q.pola==='dystans'?'':' · '+czasBiegu(b.sekundy))
         }else tresc=tekst(q.tresc)
         s.wpisy.unshift({id:randomUUID(),autor:kto,kiedy:teraz,rodzaj:typ==='post'?'tekst':'trening',tresc,widok:q.widok,komentarze:[]})
         return

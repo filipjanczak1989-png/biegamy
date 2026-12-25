@@ -137,6 +137,7 @@ function osoba(pliki,k,druga,nr){
     wiersze(db,'one_cele_czas',[{...o,sekundy:3600,dni:3}])
     wiersze(db,'one_zapisy_celu',[{...o,klucz:K('zmiana celu'),sekundy:3600,dni:3}])
     wiersze(db,'one_odczyt_zdarzenia',[{...o,nr:K('odczyt')}])
+    wiersze(db,'heritage_akcja_udzialy',[{...o,id:'ulica-proby',kiedy:1,tekst:'ulica-1',metry:5000}])
     // World: kod drużyny jest jedyną treścią, którą osoba wpisuje tam sama.
     wiersze(db,'u3_stan',[{...o,dane:JSON.stringify({klub:K('drużyna World'),ramka:'miedz'})}])
     wiersze(db,'u3_czas',[{...o,szlak:'polska/trening/symulator/false',czas:80,slad:'[0,1]'}])

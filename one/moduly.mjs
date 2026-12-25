@@ -27,6 +27,9 @@ export const MODULY=Object.freeze([
   // Zapisane wyprawy i rekordy World, drużyny po kodzie i wspólny start. Poza laboratorium nie ma ich serwer, a w bazie nie powstają nawet tabele.
   {id:'arena',nazwa:'Arena',stan:'tylko-laboratorium',wlasciciel:'Astra Cloud',galaz:'codex/universe-3',commit:'2c3aab5018cee918d29548093e33dc5bb7bff8ea',wlasne:true,
     czyta:'rolę i organizację, a przy wyborze koloru awatara poziom sezonu',zapisuje:'wyprawę, czasy i kod drużyny World w tabelach u3_*. Pokój wspólnego startu tylko w pamięci serwera',polecenia:['atlas','arena'],testy:[],proby:[],adresy:[]},
+  // Jedna ulica dla osób z jednej organizacji, na ekranie Miasta Dobra. Bez stron publicznych, drużyn, sponsorów i płatności.
+  {id:'miasto-ulica',nazwa:'Ulica Miasta Dobra',stan:'tylko-laboratorium',wlasciciel:'Claude (złożenie), Astra Cloud (licznik i zasady)',galaz:'codex/one-grand-convergence',commit:'b962df1ec3bf15a0cfc8873740036da8bc59763b',wlasne:true,
+    czyta:'kilometry z dzienników osób, które zapisały zgodę na tę ulicę',zapisuje:'zgodę na udział i jedną liczbę po osobach, które usunęły konto, w tabelach heritage_akcja_*',polecenia:['udzialUlica'],testy:['one/ulica.test.mjs'],proby:[],adresy:[]},
   {id:'miasto-wydarzenia',nazwa:'Wydarzenia Miasta Dobra',stan:'niedopuszczony',wlasciciel:'Astra Cloud',galaz:'codex/universe-3',commit:'2c3aab5018cee918d29548093e33dc5bb7bff8ea',
     powod:'Strony publiczne potrzebują zapisanej zgody na udział publiczny i jednego mechanizmu, który zachowa sumę po usunięciu konta. Kod jest w wydaniu, a uruchamia go tylko osobne laboratorium one/universe-lab.mjs.'},
   {id:'czeslaw-live',nazwa:'Czesław Live',stan:'niedopuszczony',wlasciciel:'lokalna Astra',galaz:'codex/czeslaw-live-pwa',commit:'d78f4178d732227b47811c3ae7dbb4450b1a1505',

@@ -430,7 +430,11 @@ test('odbiór 6f · zamek na przyszłość: gdy licznik akcji trafi do serwera, 
   // Kod licznika leży w wydaniu od 25.12.2026 (strony wydarzeń, heritage/organizator.mjs), ale żaden gospodarz go nie podaje, a spis modułów
   // mówi „niedopuszczony”. Zamek zatrzaskuje się w chwili, w której zmieni się jedno albo drugie. Każde inne użycie licznika łapie jak dotąd.
   const podaje=['hosting/gospodarz.mjs','convergence/start.mjs'].filter(n=>/organizator|rejestrUlic/.test(tresc(n))),obok=MODULY.find(m=>m.id==='miasto-wydarzenia').stan==='niedopuszczony'
-  const licznik=wola(/odczytAkcji\(/).filter(n=>n!==join('heritage','organizator.mjs')||podaje.length||!obok)
+  // Ulica liczona z dzienników (heritage/ulica-one.mjs) działa wyłącznie w laboratorium, które nie ma kopii zapasowych, a wkład zachowuje sama.
+  // Gdy poda ją hosting albo zmieni się jej stan w spisie modułów, zamek zatrzaskuje się tak samo.
+  const ulicaObok=MODULY.find(m=>m.id==='miasto-ulica').stan==='tylko-laboratorium'&&!/ulica/i.test(tresc(join('hosting','gospodarz.mjs')))
+  assert.match(tresc(join('heritage','ulica-one.mjs')),/zachowajPrzyUsunieciu\(/)
+  const licznik=wola(/odczytAkcji\(/).filter(n=>n!==join('heritage','organizator.mjs')||podaje.length||!obok).filter(n=>n!==join('heritage','ulica-one.mjs')||!ulicaObok)
   if(licznik.length){
     assert.ok(wola(/zachowajPrzyUsunieciu\(/).length>0,'licznik akcji podłączony w '+licznik.join(', ')+', a usuwanie konta nie zachowuje wkładu')
     // Odtwarzanie, czyszczenie kopii, wyjście z kwarantanny i start po awarii: każda z tych dróg kasuje dane osoby na nowo.

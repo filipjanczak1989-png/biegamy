@@ -36,9 +36,11 @@ export async function proba(api,zamknij=false){
   return w
 }
 
+// Próby poza Betą czytają dni w zapisie RRRR-MM-DD, więc tam zostają bez zmian.
+const slownie=d=>document.documentElement.hasAttribute('data-beta')?new Date(d+'T12:00Z').toLocaleDateString('pl-PL',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'}):d
 export async function mobilnosc({root,el,przycisk,api,dalej,dni}){
   const {stan,tablica}=await grupa(api)
-  el(root,'h2','Mobilność grupy · '+stan.tydzien)
+  el(root,'h2','Mobilność grupy · '+(document.documentElement.hasAttribute('data-beta')?'tydzień od ':'')+slownie(stan.tydzien))
   el(root,'p','Widoczne wyłącznie w Twojej organizacji'+(document.documentElement.hasAttribute('data-beta')?'':' testowej')+'. Bez nazwisk i wyników sportowych.')
   for(const [dzien,n] of stan.serie.entries()){
     if(n!==16||tablica.some(w=>w.moja&&w.dzien===dzien))continue
@@ -83,7 +85,7 @@ export async function dobro({root,el,przycisk,api,dalej,odznaki},d,okna){
   el(root,'h2','Wyzwania kilometrowe')
   for(const w of info.wyzwania){
     const o=odznaki.find(x=>x.id===w.id)
-    el(root,'p',(o?.name??'Wyzwanie')+' · '+w.km+' km · '+w.od+' do '+w.koniec)
+    el(root,'p',(o?.name??'Wyzwanie')+' · '+w.km+' km · '+slownie(w.od)+' do '+slownie(w.koniec))
   }
   el(root,'p','Brak zatwierdzonego odczytu wydarzeń. Przyjmowanie kilometrów, deklaracje i przyznawanie odznak są wyłączone.','uwaga')
   const wynik=await proba(api)

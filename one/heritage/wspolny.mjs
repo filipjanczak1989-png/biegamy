@@ -6,9 +6,58 @@ import {wizytowka,kartyCelow} from '../widok-osoby.mjs'
 
 // Elementy i obsługa błędów pochodzą z bieżącego widoku One.
 const kmy=m=>(m/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km'
+const dzienWpisu=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw'}),dzienPelny=new Intl.DateTimeFormat('pl-PL',{timeZone:'Europe/Warsaw',weekday:'long',day:'numeric',month:'long'})
+// Przy wpisie znajomego stoi sam dzień publikacji. Godziny nie pokazujemy.
+const dzienSlowem=ms=>{const d=dzienWpisu.format(ms);return d===dzienWpisu.format(Date.now())?'dziś':d===dzienWpisu.format(Date.now()-86400000)?'wczoraj':dzienPelny.format(ms)}
 const dataPl=d=>new Date(d+'T12:00:00Z').toLocaleDateString('pl-PL',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})
 const WIDOCZNOSC=[['prywatny','Tylko ja'],['znajomi','Znajomi'],['publiczny','Moja organizacja']]
 const zegar=s=>(s>=3600?Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0'):Math.floor(s/60))+':'+String(s%60).padStart(2,'0')
+// Ulica liczona z dzienników (ulica-one.mjs): scena, suma, własny wkład i zgoda. Kto nie dołączył, widzi sumę, ale niczego do niej nie dokłada.
+async function zywaUlica(m,{root,el,przycisk,api,dalej}){
+  const u=m.udzial,km=(x,n=1)=>(x/1000).toLocaleString('pl-PL',{maximumFractionDigits:n})+' km',dzien=d=>new Date(d+'T12:00Z').toLocaleDateString('pl-PL',{day:'numeric',month:'long',timeZone:'UTC'})
+  const {scenaUlicy,MIEJSCA}=await import('./ulica-scena.mjs'),s=el(root,'section','','um')
+  s.dataset.ulica=u.id
+  const g=el(s,'div','','um-naglowek')
+  el(g,'h2',u.nazwa)
+  el(g,'span','Laboratorium · od '+dzien(u.od)+' do '+dzien(u.do),'um-znak')
+  if(m.ulica&&m.ulica.metry!==null){
+    const {metry,celM,procent}=m.ulica,n=scenaUlicy(s,{nazwa:u.nazwa,metry,celM},{el}),l=el(s,'div','','um-liczby'),razem=el(l,'div')
+    el(razem,'strong',km(metry))
+    el(razem,'span','z '+km(celM,0)+' · '+Math.floor(procent)+'%')
+    const kto=el(l,'div')
+    el(kto,'strong',String(u.osob))
+    el(kto,'span',u.osob===1?'osoba biegnie':u.osob%10>1&&u.osob%10<5&&(u.osob%100<12||u.osob%100>14)?'osoby biegną':'osób biegnie')
+    const dalejMiejsce=el(l,'div')
+    el(dalejMiejsce,'strong',n<MIEJSCA.length?km(celM*(n+1)/MIEJSCA.length-metry):'Gotowe')
+    el(dalejMiejsce,'span',n<MIEJSCA.length?'do następnego: '+MIEJSCA[n].nazwa:'wszystkie '+MIEJSCA.length+' miejsc stoi')
+    if(m.wklad){
+      const moj=el(l,'div','','um-moje')
+      el(moj,'strong',km(m.wklad.metry))
+      el(moj,'span','Twój wkład · '+m.wklad.pozycje.length+(m.wklad.pozycje.length===1?' bieg':m.wklad.pozycje.length%10>1&&m.wklad.pozycje.length%10<5&&(m.wklad.pozycje.length%100<12||m.wklad.pozycje.length%100>14)?' biegi':' biegów'))
+    }
+    const pasek=el(s,'progress')
+    pasek.max=celM
+    pasek.value=metry
+    pasek.setAttribute('aria-label','Postęp ulicy '+u.nazwa)
+  }else el(s,'p',u.otwarta?'Sumę zobaczysz, gdy pobiegną co najmniej '+u.najmniej+' osoby. Dziś jest ich '+u.osob+'.':'Ta ulica nie zbiera teraz kilometrów.')
+  if(m.wklad?.pozycje.length){
+    const moje=el(s,'details')
+    el(moje,'summary','Twoje biegi dla tej ulicy')
+    for(const w of m.wklad.pozycje.slice(-12).reverse())el(moje,'p',dzien(w.dzien)+' · '+km(w.metry,2)+(w.metry<w.brutto?' z '+km(w.brutto,2)+', bo dziennie liczy się najwyżej '+km(u.limitM,0):''))
+  }
+  const doc=el(s,'div','','um-udzial')
+  if(u.uczestnicze){
+    el(doc,'p','Biegniesz dla tej ulicy. Każdy bieg z Twojego dziennika dokłada się sam. World się nie liczy, bo to gra.')
+    przycisk(doc,'Wycofaj mój udział',async()=>{await api('udzialUlica',{id:u.id,op:'wyjdz'});await dalej();return 'Twoje kilometry wyszły z sumy.'})
+  }else if(u.otwarta){
+    const z=el(doc,'label','','um-zgoda'),pole=el(z,'input')
+    pole.type='checkbox'
+    el(z,'span',u.tekst)
+    const b=przycisk(doc,'Biegnę dla tej ulicy',async()=>{await api('udzialUlica',{id:u.id,op:'dolacz',zgoda:pole.checked});await dalej();return 'Dołączasz. Twoje kilometry są już w sumie.'},'glowny')
+    b.disabled=true
+    pole.onchange=()=>{b.disabled=!pole.checked}
+  }
+}
 export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed,dni,odznaki,wykonaj,idz}){
   async function starsze(f){
     try{return await f()}catch(e){
@@ -218,6 +267,12 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
   }
   if(typ==='Miasto Dobra'){
     const m=await czytaj('akcje')
+    if(m.udzial){
+      await zywaUlica(m,{root,el,przycisk,api,dalej})
+      // Przy żywej ulicy przykłady, historia i zasady schodzą pod jedno rozwinięcie.
+      root=el(root,'details','','um-reszta')
+      el(root,'summary','Historia miasta, przykłady i odznaki')
+    }
     el(root,'h2','Ulice Miasta Dobra')
     for(const u of m.ulice??[]){
       const link=el(el(root,'p'),'a',u.nazwa+(u.archiwum?' · archiwum wydarzenia':' · strona wydarzenia'))
@@ -308,7 +363,8 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
       wybor.onchange()
     }
     const u=m.ulica
-    if(!u)el(root,'p','Brak zatwierdzonego zestawienia ulic.','uwaga')
+    if(m.udzial);
+    else if(!u)el(root,'p','Brak zatwierdzonego zestawienia ulic.','uwaga')
     else{
       const a=el(root,'article')
       el(a,'h3',u.nazwa)
@@ -324,7 +380,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
       for(const [k,n] of Object.entries(u.liczby))el(a,'p',etykiety[k]+' · '+(n??'brak danych'))
       if(u.zrodla)el(a,'p','Przed limitami · GPS '+kmy(u.zrodla.gps)+' · sprzęt '+kmy(u.zrodla.sprzet)+' · ręcznie '+kmy(u.zrodla.recznie)+' · ponad limit '+kmy(u.zrodla.ponadLimity))
     }
-    if(m.wklad){
+    if(m.wklad&&!m.udzial){
       const moje=el(root,'details')
       el(moje,'summary','Mój wkład · '+kmy(m.wklad.metry))
       for(const w of m.wklad.pozycje)el(moje,'p',w.dzien+' · '+w.zrodlo+' · '+kmy(w.metry)+' z '+kmy(w.brutto)+' · rewizja '+w.wersja)
@@ -465,7 +521,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
           const brak=w.target-w.wynik
           el(a,'small',brak<=0?'Cel osiągnięty w tym okresie':'Pozostało '+Number(brak.toFixed(3)).toLocaleString('pl-PL')+' '+w.unit)
           if(medale.some(b=>b.id===w.badge&&b.stan==='ważna'))el(a,'small',' · Odznaka w kolekcji')
-          el(a,'p',w.desc+' · '+w.wynik+' / '+w.target+' '+w.unit)
+          el(a,'p',w.desc+' · '+Number(w.wynik).toLocaleString('pl-PL',{maximumFractionDigits:2})+' / '+w.target.toLocaleString('pl-PL')+' '+w.unit)
           const p=el(a,'progress')
           p.max=100
           p.value=w.procent
@@ -479,7 +535,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
         for(const [typ,w] of Object.entries(Object.groupBy(plan,x=>x.typ))){
           const min=w.reduce((n,x)=>n+(x.minuty||0),0)
           const m=w.reduce((n,x)=>n+(x.metry||0),0)
-          el(root,'p',typ+' × '+w.length+(min?' · '+min+' min':'')+(m?' · '+m/1000+' km':''))
+          el(root,'p',typ+' × '+w.length+(min?' · '+min+' min':'')+(m?' · '+kmy(m):''))
         }
       }
       const gry=await starsze(()=>api('historiaGry'))
@@ -540,7 +596,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
       const jednostka={km:'km',count:'biegi',pace_5k:'s/km · minimum 5 km'}[d.tryb]
       el(a,'h3',d.rywal+' · '+jednostka)
       el(a,'p',d.stan+' · '+d.dni+' dni')
-      if(d.start)el(a,'p',[d.start,d.koniec].map(t=>new Date(t).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw'})).join(' – ')+' · Warszawa')
+      if(d.start)el(a,'p',[d.start,d.koniec].map(t=>new Date(t).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})).join(' – ')+' · Warszawa')
       const autor=d.od===stan.kto
       if(d.stan==='oczekuje'){
         if(autor)akcja(a,'Anuluj','anuluj',d.id)
@@ -690,10 +746,12 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     poleWpisu.maxLength=280
     const odbiorcy=lista(wpis,'Widoczność wpisu',[['prywatny','Tylko ja'],['znajomi','Znajomi'],['publiczny','Organizacja']])
     akcja(wpis,'Dodaj wpis','post',null,()=>({tresc:poleWpisu.value,widok:odbiorcy.value}))
-    const wybor=el(root,'section')
+    // Lista treningów do pokazania jest zwinięta, gdy jest długa. Na górze mają stać ludzie, a nie własny dziennik.
+    const szuflada=el(root,'details'),wybor=el(szuflada,'section')
+    szuflada.prepend(Object.assign(document.createElement('summary'),{textContent:'Pokaż znajomym swój trening'}))
     wybor.className='treningi-hv'
     wybor.setAttribute('aria-label','Treningi do udostępnienia')
-    const format=new Intl.DateTimeFormat('pl-PL',{timeZone:'Europe/Warsaw'})
+    const format=new Intl.DateTimeFormat('pl-PL',{timeZone:'Europe/Warsaw',weekday:'short',day:'numeric',month:'long'})
     async function treningi(po=null){
       let sport
       try{sport=await api('heritage',{typ:'strona',lista:'treningi',po})}
@@ -705,10 +763,11 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
         return
       }
       wybor.replaceChildren()
+      if(!po&&sport.biegi.length<=3)szuflada.open=true
       if(po)przycisk(wybor,'Najnowsze treningi',()=>treningi())
       for(const b of sport.biegi){
         const a=el(wybor,'details')
-        el(a,'summary','Udostępnij · '+format.format(b.utc)+' · '+kmy(b.metry)+' · '+b.zrodlo)
+        el(a,'summary','Udostępnij · '+format.format(b.utc)+' · '+kmy(b.metry)+' · '+({recznie:'wpis ręczny',gps:'GPS',sprzet:'sprzęt'}[b.zrodlo]??b.zrodlo))
         const pola=lista(a,'Treść wpisu',[['dystans',kmy(b.metry)],...(b.sekundy==null?[]:[['dystans-czas',kmy(b.metry)+' · '+zegar(b.sekundy)]])])
         const zgoda=pole(a,'Zgadzam się na publikację tego podsumowania znajomym')
         zgoda.type='checkbox'
@@ -726,6 +785,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     const a=el(root,'article')
     miniatura(a,w)
     el(a,'h3',w.nazwa)
+    if(Number.isFinite(w.kiedy))el(a,'small',dzienSlowem(w.kiedy))
     el(a,'p',w.tresc)
     await zdjecie(a,w,w.autor===stan.kto)
     if(w.edytowano)el(a,'small','Po edycji')

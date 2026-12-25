@@ -9,11 +9,28 @@ import {wymagaj} from './reguly.mjs'
 // Tabele licznika akcji. Zakłada je też most One przy starcie serwera, żeby mapa danych znała je od początku: tabela, która pojawia się
 // dopiero przy pierwszym odczycie akcji, zatrzymałaby kopię danych i usuwanie kont.
 // heritage_akcja_odeszli: wkład osób, które usunęły konto w trakcie akcji. Jedna liczba na akcję: bez osoby, bez daty, bez pojedynczych biegów.
+// heritage_akcja_udzialy: zapisana zgoda osoby na jedną ulicę (ulica-one.mjs) i jej wkład z ostatniego przeliczenia.
 // heritage_akcja_pokwitowania: skrót znaku usunięcia, bez metrów. Pilnuje, żeby ponowione usunięcie nie dodało wkładu drugi raz.
 export function tabeleAkcji(db){
   db.exec(`CREATE TABLE IF NOT EXISTS heritage_zamkniete(org TEXT,id TEXT,metry INTEGER,progi TEXT NOT NULL,PRIMARY KEY(org,id));
     CREATE TABLE IF NOT EXISTS heritage_akcja_odeszli(org TEXT,id TEXT,metry INTEGER NOT NULL,PRIMARY KEY(org,id));
-    CREATE TABLE IF NOT EXISTS heritage_akcja_pokwitowania(org TEXT,id TEXT,znak TEXT,PRIMARY KEY(org,id,znak))`)
+    CREATE TABLE IF NOT EXISTS heritage_akcja_pokwitowania(org TEXT,id TEXT,znak TEXT,PRIMARY KEY(org,id,znak));
+    CREATE TABLE IF NOT EXISTS heritage_akcja_udzialy(org TEXT,id TEXT,konto TEXT,kiedy INTEGER NOT NULL,tekst TEXT NOT NULL,metry INTEGER NOT NULL DEFAULT 0,PRIMARY KEY(org,id,konto))`)
+}
+// Zapis wkładu osoby, która odchodzi: jedna liczba na akcję i skrót znaku usunięcia. Ponowione usunięcie niczego nie dodaje.
+export function dopiszOdeszlych(db,{org,id,znak,metry}){
+  wymagaj([org,id].every(x=>typeof x==='string'&&x.trim())&&typeof znak==='string'&&/^[A-Za-z0-9_-]{16,128}$/.test(znak)&&Number.isSafeInteger(metry)&&metry>=0)
+  const skrot=createHash('sha256').update(JSON.stringify([org,id,znak])).digest('hex')
+  db.exec('BEGIN IMMEDIATE')
+  try{
+    const nowe=db.prepare('INSERT OR IGNORE INTO heritage_akcja_pokwitowania VALUES(?,?,?)').run(org,id,skrot).changes===1
+    if(nowe&&metry)db.prepare('INSERT INTO heritage_akcja_odeszli VALUES(?,?,?) ON CONFLICT(org,id) DO UPDATE SET metry=metry+excluded.metry').run(org,id,metry)
+    db.exec('COMMIT')
+    return {zachowano:nowe?metry:0,powtorka:!nowe}
+  }catch(err){
+    db.exec('ROLLBACK')
+    throw err
+  }
 }
 // odczytOdchodzacego: odczyt aktywności osoby, której konto jest już zamknięte, a dane jeszcze nie zniknęły. Bez niego używamy zwykłego
 // odczytu, który dla zamkniętego konta odmówi, i wtedy usunięcie zatrzyma się z błędem, zamiast po cichu zgubić wkład.
@@ -22,8 +39,6 @@ export function odczytAkcji(db,{wydarzenie,odczyt,odczytOdchodzacego=odczyt,zega
   const zamkniete=db.prepare('SELECT metry,progi FROM heritage_zamkniete WHERE org=? AND id=?')
   const zapisz=db.prepare('INSERT OR IGNORE INTO heritage_zamkniete VALUES(?,?,?,?)')
   const odeszli=db.prepare('SELECT metry FROM heritage_akcja_odeszli WHERE org=? AND id=?')
-  const dopisz=db.prepare('INSERT INTO heritage_akcja_odeszli VALUES(?,?,?) ON CONFLICT(org,id) DO UPDATE SET metry=metry+excluded.metry')
-  const pokwituj=db.prepare('INSERT OR IGNORE INTO heritage_akcja_pokwitowania VALUES(?,?,?)')
   const zachowane=klucz=>odeszli.get(...klucz)?.metry??0
   // Wołane przy usuwaniu konta, zanim znikną aktywności osoby i zanim organizator zdejmie ją z listy uczestników.
   // znak: identyfikator tego usunięcia, ten sam przy pierwszym usunięciu i przy każdym ponowieniu z kopii: odcisk konta z rejestru usunięć
@@ -42,17 +57,7 @@ export function odczytAkcji(db,{wydarzenie,odczyt,odczytOdchodzacego=odczyt,zega
     const metry=rozlicz(o,m.zmiany,teraz).metry
     wymagaj(Number.isSafeInteger(metry)&&metry>=0)
     m.sprawdzAktualnosc()
-    const skrot=createHash('sha256').update(JSON.stringify([e.org,e.id,znak])).digest('hex')
-    db.exec('BEGIN IMMEDIATE')
-    try{
-      const nowe=pokwituj.run(...klucz,skrot).changes===1
-      if(nowe&&metry)dopisz.run(...klucz,metry)
-      db.exec('COMMIT')
-      return {zachowano:nowe?metry:0,powtorka:!nowe}
-    }catch(err){
-      db.exec('ROLLBACK')
-      throw err
-    }
+    return dopiszOdeszlych(db,{org:e.org,id:e.id,znak,metry})
   }
   raport.zachowaj=zachowaj
   return raport
