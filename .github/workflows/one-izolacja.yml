@@ -54,14 +54,18 @@ jobs:
       - name: Pillow do dekodowania zdjęć
         run: sudo apt-get install -y --no-install-recommends python3-pil >/dev/null && python3 -I -c "import PIL; print('Pillow', PIL.__version__)"
 
+      # Każdy krok rusza także po czerwonym poprzednim, żeby było widać wszystkie usterki naraz, a nie pierwszą (jak w bramka.yml).
       - name: Samokontrola obu bramek
         run: node --test --test-name-pattern="samokontrola" one/izolacja-polecen.test.mjs one/uprawnienia-polecen.test.mjs
 
       - name: Rejestr poleceń
+        if: ${{ !cancelled() }}
         run: node --test one/izolacja-polecen.test.mjs
 
       - name: Role poleceń na prawdziwym serwerze
+        if: ${{ !cancelled() }}
         run: node --test one/uprawnienia-polecen.test.mjs
 
       - name: Próby izolacji na prawdziwym serwerze
+        if: ${{ !cancelled() }}
         run: node --test --test-concurrency=2 one/privacy-odbior.test.mjs one/privacy-odbior-pelny.test.mjs one/brama-ai.test.mjs one/zgody-osoby.test.mjs
