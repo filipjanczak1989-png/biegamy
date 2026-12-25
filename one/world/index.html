@@ -7,7 +7,7 @@
 <canvas aria-label="Trasa wokół jeziora"></canvas>
 <header><div class="marka"><svg viewBox="72 101 179 60" width="125" height="42" aria-label="BiegaMy" role="img">
 <defs><filter id="barwy" color-interpolation-filters="sRGB"><feColorMatrix values="-.11 0 .11 0 1  -.84 0 .84 0 1  -1.11 0 1.11 0 1  0 0 0 1 0"/></filter><clipPath id="znak"><path d="M72 101H251V129H243L238 161H72Z"/></clipPath></defs>
-<image href="/logo.png" width="380" height="253" filter="url(#barwy)" clip-path="url(#znak)"/></svg>WORLD 2.0</div>
+<image href="/logo.png" width="380" height="253" filter="url(#barwy)" clip-path="url(#znak)"/></svg>WORLD</div>
 <div class="pomiar"><div>Czas<b id="czas">00:00</b></div><div>Trasa<b id="metry">0 m</b></div><div>Punkty<b id="punkty">0</b></div></div>
 <div><button id="pauza" hidden>Pauza</button> <button id="stop" hidden>■ Stop</button></div></header>
 <progress max="800" value="0" aria-label="Trasa 800 m"></progress>
@@ -20,15 +20,32 @@
 <label>Cel sesji<select id="format"><option value="trening">Trening</option><option value="zawody">Zawody na czas</option><option value="wyzwanie">Wyzwanie · 12 obręczy</option></select></label>
 <label>Tryb<select id="tryb"><option value="przygoda">Przygoda</option><option value="trening">Swobodny bieg</option><option value="dzieci">Spokojna gra</option><option value="rower">Rower</option></select></label>
 <label>Napęd<select id="naped"><option value="klawisze">Klawiatura</option><option value="symulator">Bieżnia • symulator</option><option value="ruch">Ruch • symulator</option></select></label>
-<label>Grafika<select id="grafika"><option>Low</option><option selected>Medium</option><option>High</option><option>Ultra</option></select></label>
-<label>Światło<select id="pora"><option value="wschod">Świt</option><option value="dzien">Dzień</option><option value="wieczor">Zmierzch</option></select></label>
+<label>Grafika<select id="grafika"><option>Potato</option><option>Low</option><option selected>Medium</option><option>High</option><option>Ultra</option></select></label>
+<label>Światło<select id="pora"><option value="wschod">Świt</option><option value="zlota">Złota godzina</option><option value="dzien">Dzień</option><option value="wieczor">Zachód</option><option value="noc">Noc</option></select></label>
 </fieldset>
 <div class="opcje"><label><input id="lekt" type="checkbox" disabled> Głos Czesława</label>
 <label id="skoki"><input type="checkbox" id="bez"> Bez podskoków</label></div><small id="stanGlosu">Napisy · sprawdzam głos lokalny</small>
 <p id="wczoraj"></p>
 <button id="start" disabled>Rozpocznij &nbsp; →</button>
 </div>
+<aside id="panel">
+<button id="obraz" aria-expanded="false" aria-controls="ustawienia"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7h6m4 0h10M2 17h11m4 0h5"/><circle cx="10" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg> Widok</button>
+<div id="ustawienia" hidden>
+<label>Kamera<select id="kamera"><option>Pościg</option><option>Blisko</option><option>Oczy</option><option>Bok</option><option>Panorama</option><option>Dron</option><option>Film</option></select></label>
+<label>Interfejs<select id="uklad"><option>Trening</option><option>Minimalny</option><option>Pro</option><option>Kinowy</option><option>Studio</option><option>Transmisja</option></select></label>
+<label>Pogoda<select id="pogoda"><option>Pogodnie</option><option>Mgła</option><option>Deszcz</option><option>Śnieg</option><option>Kurz</option><option>Liście</option></select></label>
+<label>Postać<select id="stroj"><option value="klub">Klub • M</option><option value="warkocz">Klub • K</option><option value="mieta">Turkus • K</option></select></label>
+<label>Czesław<select id="trener3"><option>Przy trasie</option><option>Obok</option><option>Wyłącz</option></select></label>
+<label>Grafika<select id="profil"></select></label>
+<label><input type="checkbox" id="stabilna"> Mniej ruchu</label>
+<button id="pelny">Pełny ekran</button>
+</div></aside>
 <div id="hud" hidden>
+<section id="mapa">
+<svg viewBox="0 0 112 112" aria-label="Pozycja na pętli"><path id="petla" fill="#28778588" stroke="#fff" stroke-width="3"/><circle cx="56" cy="56" r="5" fill="#ff712e" stroke="white" stroke-width="2" id="pozycja"/></svg>
+<div><small id="etap"></small><b id="brakuje"></b>
+<svg viewBox="0 0 170 36" aria-label="Profil wysokości"><path id="profilH" fill="#e8561e77" stroke="#ff996d" stroke-width="2"/><path id="pozycjaH" stroke="white" stroke-width="3"/></svg></div>
+</section>
 <div id="zegar"><b id="kmh">0,0</b> km/h<div id="liczby"></div><div id="roznica"></div></div>
 <div id="regulator">
 <button id="minus" aria-label="Zmniejsz prędkość docelową">−</button>

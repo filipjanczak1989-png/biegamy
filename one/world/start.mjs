@@ -139,6 +139,18 @@ function ustaw(){
   wyswietl()
   rysuj(0)
 }
+function widok(){
+  const o=swiat.opcje
+  for(const id of ['kamera','stroj','pogoda'])o[id]=$(id).value
+  o.stabilna=$('stabilna').checked
+  o.trener=$('trener3').value
+  document.body.dataset.uklad=$('uklad').value
+  document.body.classList.toggle('cisza',o.trener==='Wyłącz')
+  $('profil').value=$('grafika').value
+  const p=Array.from({length:161},(_,i)=>swiat.szlak(i*5))
+  $('petla').setAttribute('d','M'+p.map(v=>[56+v.x*.34,56+v.z*.34]).join('L')+'Z')
+  $('profilH').setAttribute('d','M0 36L'+p.map((v,i)=>[i*170/160,34-v.y*3]).join('L')+'L170 36')
+}
 function rysuj(dt){
   if(brakObrazu)return
   swiat.rysuj(g,dt)
@@ -148,6 +160,13 @@ function rysuj(dt){
 function wyswietl(){
   const s=g.s
   const metry=Math.floor(s.m)
+  const v=swiat.szlak(metry)
+  $('pozycja').setAttribute('cx',56+v.x*.34)
+  $('pozycja').setAttribute('cy',56+v.z*.34)
+  $('pozycjaH').setAttribute('d','M'+metry*170/800+' 0v36')
+  const stok=(swiat.szlak(metry+1).y-swiat.szlak(metry-1).y)*50
+  napis('etap','Etap '+Math.min(4,1+Math.floor(metry/200))+'/4 · '+stok.toFixed(1)+'%')
+  napis('brakuje',(800-metry)+' m do mety')
   napis('metry',metry+' m')
   napis('czas',[Math.floor(s.t/60),Math.floor(s.t%60)].map(n=>String(n).padStart(2,'0')).join(':'))
   napis('punkty',String(s.wynik))
@@ -170,6 +189,7 @@ function start(){
   gest=''
   zatrzymaj()
   ostatni=0
+  if(!$('ustawienia').hidden)$('obraz').click()
   $('menu').hidden=true
   napis('swiatlo',$('pora').selectedOptions[0].textContent)
   document.body.classList.add('gra')
@@ -320,7 +340,7 @@ function klatka(t){
       napis('dalej',tekst+' · '+Math.ceil(z.m-g.s.m)+' m')
       napis('kmh',(klaw?sterownik.predkosc:g.s.v*3.6).toFixed(1).replace('.',','))
       napis('liczby',nap==='ruch'&&komunikat!=='gra'?'Kalibracja symulatora':
-        (klaw?'Gra · klawiatura':'Symulacja')+(jazda&&dane?' · '+dane.wat+' W':''))
+        (klaw?'Gra · klawiatura':'Symulacja')+(jazda&&dane?' · '+dane.wat+' W':'')+(dane?' · '+$('kadencja').value+(jazda?' rpm':' spm'):''))
       wyswietl()
       if(g.s.stan==='koniec'){koniec();return}
     }
@@ -346,6 +366,7 @@ async function uruchom(){
     if(document.body.classList.contains('gra')||brakObrazu)return
     const z=szlaki[$('szlak').selectedIndex]
     swiat=swiat.wybierz(z.id)
+    widok()
     swiat.jakosc($('grafika').value)
     swiat.pora($('pora').value,false)
     canvas.setAttribute('aria-label',z.nazwa)
@@ -353,12 +374,34 @@ async function uruchom(){
     ustaw()
   }
   if(canvas.dataset.obraz==='procesor'||navigator.deviceMemory<=4)$('grafika').value='Low'
+  $('profil').innerHTML=$('grafika').innerHTML
+  $('stabilna').checked=matchMedia('(prefers-reduced-motion: reduce)').matches
+  $('obraz').onclick=()=>{
+    $('ustawienia').hidden=!$('ustawienia').hidden
+    $('obraz').setAttribute('aria-expanded',String(!$('ustawienia').hidden))
+  }
+  $('pelny').onclick=async()=>{
+    try{
+      if(document.fullscreenElement)await document.exitFullscreen()
+      else await document.documentElement.requestFullscreen()
+    }catch{$('pelny').textContent='Użyj F11'}
+  }
+  document.onfullscreenchange=()=>{$('pelny').textContent=document.fullscreenElement?'Zamknij':'Pełny ekran'}
+  $('ustawienia').onchange=e=>{
+    if(e.target===$('profil')){
+      $('grafika').value=e.target.value
+      swiat.jakosc(e.target.value)
+    }
+    widok()
+    if(g.s.stan!=='gra')rysuj(0)
+  }
+  widok()
   swiat.jakosc($('grafika').value)
   ustaw()
   $('start').disabled=false
   $('start').onclick=()=>{komunikat='';start()}
   $('tryb').onchange=$('naped').onchange=$('bez').onchange=ustaw
-  $('grafika').onchange=()=>{if(swiat.jakosc($('grafika').value))rysuj(0)}
+  $('grafika').onchange=()=>{widok();if(swiat.jakosc($('grafika').value))rysuj(0)}
   $('pora').onchange=()=>{swiat.pora($('pora').value);rysuj(0)}
   $('swiatlo').onclick=()=>{
     const pole=$('pora')
@@ -372,6 +415,7 @@ async function uruchom(){
   $('oszczedny').onclick=()=>{
     if(brakObrazu||g.s.stan!=='pauza')return
     $('grafika').value='Low'
+    $('profil').value='Low'
     swiat.jakosc('Low')
     rysuj(0)
     $('oszczedny').hidden=true
@@ -407,6 +451,12 @@ async function uruchom(){
   $('plus').onclick=()=>nastaw(sterownik.cel+.5)
   const klawisze={ArrowLeft:'lewo',ArrowRight:'prawo',ArrowDown:'przysiad',Space:'skok',ArrowUp:'bieg',KeyW:'bieg'}
   addEventListener('keydown',e=>{
+    if(e.target.tagName==='SELECT')return
+    if(e.code==='KeyC'&&!e.repeat&&!e.ctrlKey&&!e.metaKey){
+      const k=$('kamera')
+      k.selectedIndex=(k.selectedIndex+1)%k.length
+      widok()
+    }
     if(e.code==='Escape')koniec()
     if(e.code==='Space'&&document.activeElement?.tagName==='BUTTON')return
     if(e.ctrlKey||e.altKey||e.metaKey)return
