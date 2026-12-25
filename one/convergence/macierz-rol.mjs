@@ -1,0 +1,60 @@
+// Macierz ról: kogo serwer przepuszcza przez sprawdzenie roli w każdym poleceniu. Narzędzie prób, nie część produktu.
+// Każda rola woła każde polecenie na prawdziwym serwerze HTTP w kilku ogólnych kształtach żądania. Litera na rolę, w kolejności ROLE:
+//   T  odpowiedź 200: rola korzysta z polecenia
+//   ?  przeszła sprawdzenie roli albo serwer najpierw odrzucił treść: z samej odpowiedzi nie widać, czy rola jest dopuszczona
+//   -  odmowa 401 albo 403 na każde żądanie: rola nie ma tu wstępu
+import {nazwyPolecen,POMIN} from './przeglad-odbioru.mjs'
+
+export const ROLE=['zawodnik','trener','wlasciciel']
+const KTO={zawodnik:'ania',trener:'piotr',wlasciciel:'ewa'}
+export const polecenia=(nazwy=nazwyPolecen())=>['one','genesis','heritage'].flatMap(g=>nazwy[g].filter(n=>!POMIN.has(n)).map(n=>g+':'+n))
+
+export async function macierz(x,{cel='ania',dzis='2026-12-23'}={}){
+  const {s}=x,wynik={},ksztalty=[{},{cel},{cel,plan:1},{cel,data:dzis},{cel,dzien:dzis},{cel,rodzaj:'tydzien',dzien:dzis},{konto:cel},{zawodnik:cel},{klient:cel},{id:cel},{grafik:true},
+    {data:dzis},{dzien:dzis},{od:dzis},{rodzaj:'tydzien',dzien:dzis},{plan:1},{nr:1},{id:1},{org:'bm'},{pakiet:'plus'},{wersja:1}]
+  for(const rola of ROLE){
+    let sesja,rewizja
+    const wejdz=async()=>{sesja=await x.wejdz(KTO[rola],rola);rewizja=(await s.surowe('kontekst',{},sesja)).j?.rewizja}
+    await wejdz()
+    for(const nazwa of polecenia()){
+      const [grupa,typ]=nazwa.split(':'),kody=new Set()
+      for(const q of ksztalty){
+        const pytaj=()=>s.surowe(grupa==='one'?typ:grupa,grupa==='one'?q:{typ,...q},sesja,rewizja)
+        let r=await pytaj()
+        // Zmiana stanu przez poprzednie polecenie unieważnia rewizję albo sesję. To nie jest odmowa roli, więc pytamy z nową.
+        if(r.s===409||r.s===401){await wejdz();r=await pytaj()}
+        kody.add(r.s)
+      }
+      wynik[nazwa]=(wynik[nazwa]??'')+(kody.has(200)?'T':[...kody].every(k=>k===401||k===403)?'-':'?')
+    }
+  }
+  return wynik
+}
+
+// Bez sesji serwer ma odmówić zawsze. Wyjątek to pytanie, czy próba jest chroniona kodem.
+export async function bezSesji(x){
+  const otwarte=[]
+  for(const nazwa of polecenia()){
+    const [grupa,typ]=nazwa.split(':'),r=await x.s.surowe(grupa==='one'?typ:grupa,grupa==='one'?{}:{typ},undefined,undefined)
+    if(![401,403].includes(r.s))otwarte.push(nazwa)
+  }
+  return otwarte
+}
+
+const WAGA={'-':0,'?':1,T:2}
+// Porównanie z rejestrem. Pusta lista znaczy: każde polecenie ma sprawdzone role i żadne nie otworzyło się po cichu.
+export function porownaj(zmierzone,rejestr,limitNieustalonych){
+  const bledy=[]
+  for(const [n,m] of Object.entries(zmierzone)){
+    const w=rejestr[n]
+    if(!w){bledy.push('polecenie bez sprawdzonych ról: '+n+' (zmierzono „'+m+'”)');continue}
+    ROLE.forEach((rola,i)=>{
+      if(w[i]===m[i])return
+      bledy.push(WAGA[m[i]]>WAGA[w[i]]?'polecenie otworzyło się dla roli '+rola+': '+n+' („'+w+'” → „'+m+'”)':'wpis nieaktualny, rola '+rola+' ma mniej: '+n+' („'+w+'” → „'+m+'”)')
+    })
+  }
+  for(const n of Object.keys(rejestr))if(!Object.hasOwn(zmierzone,n))bledy.push('wpis dla polecenia, którego nie ma: '+n)
+  const nieustalone=Object.values(rejestr).filter(w=>/^\?+$/.test(w)).length
+  if(nieustalone>limitNieustalonych)bledy.push('poleceń, w których nie widać roli, jest '+nieustalone+', a limit to '+limitNieustalonych+': sprawdź rolę przed treścią żądania')
+  return bledy
+}
