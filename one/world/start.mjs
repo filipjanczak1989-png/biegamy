@@ -127,7 +127,20 @@ function relacja(zdarzenie){
   return (slowa??'')+(zdarzenie==='postep'&&wyprawa.format==='zawody'?' Do mety '+Math.round(dalej)+' m.':'')+
     (sport&&zdarzenie==='postep'?' Brawo! Następna brama czeka.':'')
 }
+let komunikatOd=-Infinity,ostatniaV=0,tempoOd=0,zapowiedz=-1
+function live(typ){
+  if(+$('czestosc').value<0)return
+  const detail=Object.freeze({typ,rola:$('stylC').value,etap:blok,metry:Math.floor((wyprawa.droga.length-1)*800+g.s.m),sekundy:Math.floor(wyprawa.t+g.s.t)})
+  window.dispatchEvent(new CustomEvent('czeslaw:world',{detail}))
+}
+$('czestosc').onchange=()=>{
+  cisza()
+  if(+$('czestosc').value<0)napis('tekst','')
+}
 function mow(t,stan='skupienie'){
+  const teraz=performance.now()
+  if(+$('czestosc').value<0||teraz-komunikatOd<+$('czestosc').value*1000)return
+  komunikatOd=teraz
   cisza()
   $('tekst').textContent=t
   BM_NEXT_ALIVE.ustaw($('trener'),stan,Math.max(1,g.s.monety))
@@ -286,6 +299,7 @@ function drogowskaz(){
     }
     wyb.append(b)
   }
+  live('rozwidlenie')
   swiat.przygotuj(szlaki[kierunek??kierunki(i)[0]].id)
   mow('Rozwidlenie za dwieście metrów. Wskaż kolejny odcinek albo zatrzymaj się na bramie.')
 }
@@ -396,6 +410,9 @@ function start(z=null){
   przycisk('bieg').textContent=jazda?'Pedałuj':'Bieg'
   $('regulator').hidden=przycisk('bieg').hidden
   $('suwak').hidden=!przycisk('bieg').hidden||$('naped').value==='studio'
+  ostatniaV=tempoOd=0
+  zapowiedz=-1
+  live(z?'wznowienie':'start')
   mow(relacja('start')+' '+($('format').value==='wyzwanie'?'Zbierz dwanaście obręczy i dotrzyj do mety.':$('format').value==='zawody'?'Zaczynamy próbę na czas. Pilnuj własnego rytmu.':plan||'Najpierw spokojnie. Zbieraj obręcze i mijaj bramki.'),'witaj')
   $('start').blur()
   napis('liczby',$('naped').value==='klawisze'?'Gra · klawiatura':'Symulacja')
@@ -423,6 +440,9 @@ function koniec(){
   if(pilot)$('info').textContent+=' · '+pilot.raport()
   const zapis=arenaOd===null&&przebieg.meta()
   if(zapis){
+    live('odcinek')
+    if(!wyprawa.punkt&&best.has(klucz)&&zapis[160]<best.get(klucz))live('rekord')
+    if(wyprawa.droga.length===wyprawa.n)live('meta')
     if(!wyprawa.punkt)wyniki.set(klucz,zapis)
     if(!wyprawa.punkt&&wyprawa.naped!=='studio')wyslij('duch',{klucz,slad:zapis})
     const z={...wyprawa,punkt:undefined,kursor:pilot?.stan(),t:wyprawa.t+g.s.t}
@@ -548,16 +568,28 @@ function klatka(t){
       const instrukcja=pilot?.(g.s.m+800*etap,g.s.t+wyprawa.t,g.s.v,dane?.wat,nap==='studio'?pakiet?.strefa:null)
       if(instrukcja&&blok!==instrukcja.nr){
         blok=instrukcja.nr
+        live(instrukcja.pozostalo?'etap':'cel')
         mow(instrukcja.nazwa+' '+instrukcja.pozostalo+(instrukcja.dalej?'. Następnie '+instrukcja.dalej:''),'liczy')
+      }
+      if(instrukcja?.dalej&&parseInt(instrukcja.pozostalo)<=10&&zapowiedz!==blok){
+        zapowiedz=blok
+        live('zapowiedz')
+        mow('Za '+instrukcja.pozostalo+' · '+instrukcja.dalej)
+      }
+      if(g.s.t-tempoOd>=10&&Math.abs(g.s.v-ostatniaV)>.5){
+        ostatniaV=g.s.v
+        tempoOd=g.s.t
+        live('tempo')
       }
       g.partner=+$('partner').value?g.s.t*+$('partner').value:null
       napis('roznica',[instrukcja&&instrukcja.nazwa+' '+instrukcja.pozostalo,instrukcja?.cel,g.partner!==null?'Partner (sym.) '+Math.round(g.s.m-g.partner)+' m':'',$('format').value==='wyzwanie'?g.s.monety+' / 12 obręczy':'',delta].filter(Boolean).join(' · '))
-      if(e==='moneta'&&!pilot&&$('stylC').value!=='liczby')mow('Obręcz złapana. Dziesięć punktów!','liczy')
+      if(e==='moneta'&&!pilot&&$('stylC').value==='sport')mow('Obręcz złapana. Dziesięć punktów!','liczy')
       if(e==='sukces')mow('Ładnie minięte!','macha')
       if(e==='omin')mow('Następną przeszkodę możesz ominąć bokiem.','slucha')
       if(e==='brama'){
         zapiszPomiar()
-        if(!instrukcja||instrukcja.pozostalo==='')mow(relacja('postep'),'brawo')
+        live('brama')
+        if(!instrukcja||instrukcja.pozostalo==='')mow($('stylC').value==='przewodnik'?$('okolica').textContent:relacja('postep'),'brawo')
       }
       drogowskaz()
       const z=g.naTrasie(Math.floor(g.s.m/25))
