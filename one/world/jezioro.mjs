@@ -171,7 +171,7 @@ export function dolina({polska,iten,scena,partia,inst,grunt,szlak,azymut,los,bry
   punkty.setAttribute('position',new T.Float32BufferAttribute(Array.from({length:2700},()=>los()*24-12),3))
   const opad=new T.Points(punkty,new T.PointsMaterial({transparent:true,opacity:.66}))
   scena.add(opad)
-  return (s,profil,pogoda,trener,ciemno)=>{
+  return (s,profil,pogoda,trener,ciemno,opcje)=>{
     const tani=profil==='Potato',oszczedny=tani||profil==='Low'
     mokro.value=+(pogoda==='Deszcz')
     krajobraz(s,profil,pogoda,trener,ciemno)
@@ -193,13 +193,15 @@ export function dolina({polska,iten,scena,partia,inst,grunt,szlak,azymut,los,bry
     }
     ludzie.forEach(({a,m,v,x},i)=>{
       const coach=i===6,bok=coach&&trener==='Obok'
-      const d=bok?s.m+1.5:coach?788:(m+s.t*v)%800
+      const powitanie=s.m<10&&s.stan!=='koniec'
+      const d=bok?s.m+1.5:coach?(powitanie?6:799):(m+s.t*v)%800
       const delta=(d-s.m+820)%800-20
       a.baza.visible=delta>-9&&delta<(oszczedny?14:55)&&(!coach||trener!=='Wyłącz')&&(!tani||coach)
       if(!a.baza.visible)return
       a.baza.position.copy(szlak(d,x))
       a.baza.rotation.y=azymut(d)+(v||bok?0:Math.PI)
-      a.poza(bok?{...s,tryb:'trening',nisko:0,skok:0}:{...s,v,m:d,tryb:v>5?'rower':'trening',ruch:s.t*(v>5?7.6:v<2?5:8),skok:0,nisko:0,kibic:!v})
+      const gest=coach?(s.stan==='koniec'&&s.m>=800?'meta':powitanie?'start':s.t-opcje.od<3?opcje.akcja:''):null
+      a.poza(bok?{...s,gest,nisko:0,skok:0}:{...s,gest,v,m:d,tryb:v>5?'rower':'trening',ruch:s.t*(v>5?7.6:v<2?5:8),skok:0,nisko:0,kibic:!v})
     })
   }
 }

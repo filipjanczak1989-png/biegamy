@@ -41,3 +41,5 @@ Do każdego G dołączono audyt-universe/grafika/G*.jpg i JSON z Chromium SwiftS
 - G6 • Metropolia nad rzeką i Arena z dwiema pętlami 400 m. 28/28 testów World i v4. RC4 przeszedł. Tory gry pozostają oddalone o 1,63 m, pasy wizualne mają 1,22 m. Zegar stadionowy pokazuje czas symulacji. Brak homologacji bieżni.
 
 - G7 • Arena z istniejących odpowiedzi panelu i moduły wyposażenia Heritage. 28/28 testów World i v4. one/panel.mjs przekazuje do własnej ramki toryWorld z projekcji wyników widok i ruch, bez nowego API. Bez potwierdzenia Klaudiusza I. Próba syntetyczna, obserwator pozostaje na tablicy U4. opcje.ubior obsługuje numerStartowy, dol, gora, odznaczenie i rower, wymaga doboru przez uprawniony host.
+
+- G8 • Widok, osiem kamer, Czesław, HUD i dźwięki Web Audio. 28/28 testów World i v4. RC4 i restart Chromium przeszły. Tło, ruch i sygnały są syntetyczne. Brak sprzętowego testu odsłuchu i automatycznej powtórki. Zachowano filtr U4 i brak tętna.

@@ -236,6 +236,20 @@ export function zawodnik(wariant='klub'){
         lokiec.rotation.x=2*a
       }
     }
+    if(trener&&!jazda){
+      const reka=rece[1]
+      medal.visible=s.gest==='meta'
+      if(s.gest==='start'){
+        reka.ramie.rotation.z=2.54+.34*Math.sin(6*s.t)
+        reka.lokiec.rotation.x=.4
+      }else if(s.gest==='tempo'){
+        glowa.rotation.x=-.38
+        rece[0].lokiec.rotation.x=1.96
+      }else if(['rozwidlenie','zapowiedz','meta'].includes(s.gest)){
+        reka.ramie.rotation.set(1.33,0,.24)
+        reka.lokiec.rotation.x=.19
+      }else if(s.gest==='brama')reka.ramie.rotation.z=2.47
+    }
     for(const {korba,pedal,bok} of korby){
       korba.rotation.x=-f+(bok<0?Math.PI:0)
       pedal.rotation.x=-korba.rotation.x

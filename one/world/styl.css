@@ -171,3 +171,108 @@ body[data-meteo=deszcz]:before{content:'';position:fixed;inset:0;pointer-events:
 #okolica{color:#8cf0dc;font-size:.82rem}
 #rozwidlenie{position:absolute;top:33%;left:50%;transform:translateX(-50%);pointer-events:auto;background:#091320ed;border-radius:12px;padding:5px;white-space:nowrap}
 #rozwidlenie button[aria-pressed=true]{background:#ff8138;color:#15110c}
+
+/* Świetlik */
+:root{--ink:#07070aeb;--brand:#e8561e}
+header{height:74px;background:linear-gradient(#07070ae6,#07070a00);border:0;box-sizing:border-box}
+header,.gra #dalej{text-shadow:0 2px 6px #0007}
+.pomiar{color:#fff;font-weight:650;font-size:.78rem}
+.pomiar b{font-size:clamp(1rem,2.1vw,2.25rem)}
+.marka{gap:10px;font-size:.75rem;letter-spacing:.15em}
+progress{top:0;height:4px;appearance:none;background:#fff2}
+progress::-webkit-progress-bar{background:transparent}
+progress::-webkit-progress-value{background:var(--brand)}
+body:not(.gra) progress,body:not(.gra) .pomiar{display:none}
+body:not(.gra):before{background:linear-gradient(90deg,#07070afe,#07070ab8 24%,transparent 59%)}
+#menu{left:3vw;padding:0;width:min(385px,91vw)}
+#menu h1{font-size:clamp(3rem,8vh,6rem);line-height:.95}
+#menu h1 span{color:#ff814b}
+#menu fieldset{background:#07070a70;padding:0;gap:8px 12px}
+#menu select,button,#panel select{background:#111319ed;border-color:#ffffff38;border-radius:9px}
+#menu label{font-size:.8rem;color:#ffe7d9}
+#start{background:var(--brand);color:#fff}
+#info{font-size:.92rem}
+#panel{position:fixed;top:15px;right:3vw;z-index:5}
+#obraz{display:flex;align-items:center;gap:8px;margin-left:auto}
+.gra #panel{top:88px}
+#ustawienia{position:absolute;right:0;top:49px;display:grid;grid-template-columns:1fr 1fr;width:min(324px,94vw);box-sizing:border-box;padding:16px;gap:12px;background:var(--ink);border:1px solid #fff3;border-radius:14px;max-height:calc(100dvh - 148px);overflow:auto}
+#ustawienia select{width:100%}
+#ustawienia label{align-self:center;min-width:0;font-size:.82rem}
+#zegar,#przyciski,#regulator,.trener,#mini,#dalej{background:#07070add;border:1px solid #ffffff24;border-radius:14px}
+#zegar{top:88px;border-left:5px solid var(--brand)}
+#kmh{font-size:clamp(2rem,4vw,4.6rem)}
+#dalej{top:89px;font-size:1.04rem;color:white}
+#swiatlo{right:calc(3vw + 118px);top:88px}
+#mini{position:absolute;left:3vw;top:calc(158px + 4vw);display:flex;align-items:center;gap:9px;padding:8px 15px 8px 6px}
+#mini>svg{width:90px}
+#mini div svg{display:block;width:130px}
+#mini b{display:block;font-size:1.14rem}
+#mini small{font-size:.72rem;letter-spacing:.06em}
+.trener{bottom:5%;max-width:310px;font-size:.89rem}
+#trener{height:98px;flex-basis:76px}
+footer{background:linear-gradient(transparent,#07070ab3);box-sizing:border-box}
+.cisza .trener,.gra[data-uklad=Minimalny] :is(#mini,.trener,footer),.gra[data-uklad=Kinowy] :is(#mini,.trener,footer,#zegar,.pomiar,.marka,#dalej,progress,#swiatlo){display:none}
+.gra[data-uklad=Kinowy] :is(#przyciski,#regulator,header,#panel){opacity:.35}
+.gra[data-uklad=Kinowy] :is(#przyciski,#regulator,header,#panel):is(:hover,:focus-within){opacity:1}
+.gra[data-uklad=Pro] #mini div svg{width:192px;height:60px}
+.gra[data-uklad=Studio] #kmh{font-size:6vw}
+.gra[data-uklad=Transmisja] header{background:var(--ink);border-bottom:4px solid var(--brand)}
+.gra[data-uklad=Transmisja] .marka:after{content:'NA ŻYWO';background:var(--brand);padding:5px}
+@media(max-width:900px),(max-height:600px){
+ #mini{display:none}
+ #panel.gra,.gra #panel,#swiatlo,#zegar{top:75px}
+ #swiatlo{right:3vw;top:125px}
+ #dalej{left:50%;right:auto;transform:translateX(-50%);white-space:nowrap;top:77px;font-size:.84rem}
+ #kmh{font-size:1.68rem}
+ #regulator{top:170px}
+ .gra .marka{font-size:0}
+ .trener{max-width:42vw}
+}
+@media(max-width:640px){
+ body:not(.gra):before{background:#07070aa8}
+ #menu{top:calc(50% + 24px);left:4vw}
+ #menu h1{font-size:2.7rem}
+ #dalej{top:196px;left:auto;right:3vw;transform:none;font-size:.75rem}
+ #liczby{max-width:170px}
+ .gra .trener{max-width:90vw;bottom:110px}
+ #trener{height:65px;flex-basis:48px}
+ .gra[data-uklad=Studio] #kmh{font-size:10vw}
+ .gra[data-uklad=Studio] #mini{display:flex;top:244px;transform:scale(.7);transform-origin:top left}
+ .gra[data-uklad=Studio] #mini>svg{width:65px}
+}
+@media(max-width:850px) and (min-height:650px){
+ .gra .trener{bottom:calc(6% + 94px)}
+ #przyciski{bottom:4%}
+}
+@media(orientation:portrait) and (min-height:800px){
+ .gra[data-uklad=Studio] #mini{display:flex;top:230px}
+ .gra[data-uklad=Studio] #kmh{font-size:clamp(2rem,8vw,5rem)}
+ .gra[data-uklad=Studio] .trener{bottom:calc(6% + 116px)}
+}
+@media(max-width:640px){
+ .gra .trener{bottom:116px}
+ #przyciski{bottom:27px}
+}
+
+#tempo{color:#fff;font-size:1.04rem;font-weight:700}
+#zegar{max-width:min(28vw,330px)}
+#mini{top:calc(245px + 4vw)}
+#ustawienia input[type=range]{width:100%}
+#ustawienia{overscroll-behavior:contain}
+#rozwidlenie{top:23%;max-width:95vw;white-space:normal;text-align:center}
+#grupaWorld{color:#8edfea}
+body.gra #menu{display:none}
+@media(max-width:900px){
+ #regulator{top:auto;bottom:calc(6% + 96px)}
+ #zegar{max-width:34vw}
+ #dalej{top:75px}
+}
+@media(max-width:640px){
+ #zegar{max-width:49vw}
+ #dalej{top:177px}
+ #rozwidlenie{top:28%;width:92vw}
+ #regulator{top:auto;bottom:106px}
+ .gra:has(#regulator:not([hidden])) .trener{display:none}
+ .gra[data-uklad=Studio] #mini{display:none}
+}
+@media(max-height:650px){#mini{display:none}#regulator{bottom:109px;top:auto}}

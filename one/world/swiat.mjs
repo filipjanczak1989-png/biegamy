@@ -511,7 +511,7 @@ function azymut(m){
       bryla(m,-4,2,.12,5,.12,0x283849)
       bryla(m,-4,4.5,.55,.3,.55,0xffdb7a)
     }else if(trasa.id==='stadion'){
-      for(let j=0;j<6;j++)bryla(m,5+j,1+j*.68,1.2,1.8,11,j%2?0x213447:0xff7c35)
+      for(let j=0;j<6;j++)bryla(m,5+j,.26+j*.68,1.2,.91,11,j%2?0x213447:0xff7c35)
 
       if(m%100===0){
         bryla(m,12,8,.35,18,.35,0x263244)
@@ -704,7 +704,7 @@ function azymut(m){
     zestaw(s,noc,aktywna)
     const klimat=opcje.pogoda!=='Pogodnie'?opcje.pogoda:
       iten&&s.v>0?'Kurz':polska&&opcje.sezon==='Zima'?'Śnieg':polska&&opcje.sezon==='Jesień'?'Liście':'Pogodnie'
-    zycie(s,aktywna,klimat,opcje.trener,noc)
+    zycie(s,aktywna,klimat,opcje.trener,noc,opcje)
     if(dt)przejscie(1-Math.exp(-dt*.8))
     obloki.rotation.y=s.t*.0014
     ptaki.rotation.y=s.t*.037
@@ -748,12 +748,13 @@ function azymut(m){
     const widok=s.stan==='gotowy'||s.stan==='koniec'
     const film=opcje.stabilna?0:Math.sin(s.t*.23)
     const kamery={
-      'Pościg':[4.65,.32,1.66,6,-.46,1.45],
+      'Pościg':[4.65+(opcje.stabilna?0:s.v*.074),.32,1.66,6,-.46,1.45],
       'Blisko':[2.78,.53,1.45,5,-.4,1.66],
       'Oczy':[0,0,1.67,15,0,1.46],
       'Bok':[1.1,-3.6,1.25,1,0,1.05],
       'Panorama':[6,3.8,3.5,4,-4.6,.38],
       'Dron':[9,0,16,6,0,0],
+      'Przy trasie':[opcje.stabilna?3:(s.m%18)-9,-2.5,1.27,0,0,1.08],
       'Film':[5+film*2,film*4,2.7+film,3,-film*2,1.48]
     }
     let [tylM,bok,h,celM,dx,hy]=widok?[4.9,3.8,1.76,4,-7.8,1.52]:kamery[opcje.kamera]
@@ -762,6 +763,8 @@ function azymut(m){
       h+=.62*u*u*(3-2*u)
       dx*=1-u
     }
+    const tunel=trasa.id==='gory'&&((s.m>94&&s.m<141)||(s.m>524&&s.m<571))
+    if(tunel)h=Math.min(2.72,h)
     const limit=2.55
     const przesuniecie=Math.min(limit,Math.max(-limit,bok+x))
     const za=limit<3&&opcje.kamera==='Bok'?2.9:tylM
@@ -771,7 +774,7 @@ function azymut(m){
     przod.y+=hy
     biegacz.baza.visible=widok||opcje.kamera!=='Oczy'
     cien.visible=biegacz.baza.visible
-    const k=poprzedni===opcje.kamera&&dt>0?1-Math.exp(-(opcje.stabilna?6:14)*dt):1
+    const k=poprzedni===opcje.kamera&&dt>0&&opcje.kamera!=='Przy trasie'?1-Math.exp(-(opcje.stabilna?6:14)*dt):1
     poprzedni=opcje.kamera
     tlumienie=k
     oko.position.lerp(tyl,k)
