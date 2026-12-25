@@ -143,6 +143,8 @@ test('trener: plan dla swoich, wyniki po zgodzie zawodnika, plan na zajęcia wid
   let p=(await os('tomek','silaPodopiecznych'))[0];assert.deepEqual([p.kto,p.pokaz,p.sesje],['Hania Lis',false,undefined])
   await os('k1','pokazSileTrenerowi',{id,tak:true});p=(await os('tomek','silaPodopiecznych'))[0];assert.equal(p.sesje.length,1)
   await os('k1','pokazSileTrenerowi',{id,tak:false});assert.equal((await os('tomek','silaPodopiecznych'))[0].sesje,undefined)
+  const {id:swoj}=await os('tomek','zapiszPlanSily',{nazwa:'Plan Tomka',rodzaj:'bieg',bloki:PLAN.bloki});assert.equal((await os('tomek','planySily')).find(p=>p.id===swoj).cel,'bieg')
+  assert.deepEqual((await os('tomek','osobySily')).map(o=>o.id),['k1'])
   await os('tomek','przypiszPlanSily',{klucz:klucz(),plan:'obwod-grupowy',zajecia:z})
   assert.ok((await os('k1','mojaSila')).plany.some(q=>q.przypisanie.zajecia));assert.equal((await os('k2','mojaSila')).plany.length,0)
   assert.equal((await os('tomek','rozpiskaSily',{plan:'obwod-grupowy',zajecia:z})).osob,1)

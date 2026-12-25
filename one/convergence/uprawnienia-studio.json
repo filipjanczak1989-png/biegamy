@@ -228,6 +228,7 @@
   "mojaSesjaSily": "Z",
   "krokSesjiSily": "Z",
   "usunSesjeSily": "Z",
+  "osobySily": "T",
   "silaPodopiecznych": "T",
   "rozpiskaSily": "WMTQ",
   "silaKlubu": "WMQ",
@@ -379,6 +380,9 @@
    "Z": "pseudonim",
    "K": "pseudonim",
    "Q": "nazwisko pseudonim"
+  },
+  "osobySily": {
+   "T": "nazwisko"
   }
  }
 }

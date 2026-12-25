@@ -90,7 +90,7 @@
 /* Powitanie to pierwsze zdanie, które klient widzi, więc nie jest kolejną kartą. */
 .studio-powitanie{margin:0 0 26px}
 .studio-ekran .studio-powitanie p{font-size:clamp(1.3rem,2.4vw,1.9rem);line-height:1.3;letter-spacing:-.02em;color:#fff;max-width:36ch}
-.studio-wynik{border-left:4px solid #35c48d}
+.studio-suma{border-left:4px solid #35c48d}
 .studio-ekran .duze{font-size:1.12rem}
 @media(max-width:1000px){.studio-menu .studio-grupa{flex:none;align-self:center;padding:0 2px 0 10px}}
 @media(max-width:760px){
@@ -128,3 +128,80 @@
  body[data-druk=naklejki] figure{break-inside:avoid}
 }
 .studio-miary:has(>:only-child){grid-template-columns:minmax(220px,1fr);width:fit-content}
+/* Wiesław: portret i zdanie. Ruch jest mały, a stan zawsze mówi też tekst. */
+.wieslaw{display:flex;align-items:center;gap:18px;margin:18px 0;min-width:0}
+.wieslaw[hidden]{display:none}
+.wieslaw-portret{width:84px;height:84px;flex:none;border-radius:50%;overflow:hidden;background:#f3e4d6}
+.wieslaw-portret img{width:100%;height:100%;object-fit:cover;display:block;transform-origin:50% 90%}
+.wieslaw-mowi{margin:0!important;color:#fff;font-size:1.05rem;line-height:1.4;text-wrap:pretty}
+.wieslaw[data-tryb=tekst] .wieslaw-portret{display:none}
+.wieslaw[data-jest=nie] img{filter:grayscale(1);opacity:.55}
+.wieslaw[data-jest=nie] .wieslaw-mowi{color:#c3c6cf}
+@media(prefers-reduced-motion:no-preference){
+.wieslaw[data-tryb=animowany] img{animation:w-oddech 5s ease-in-out infinite}
+.wieslaw[data-tryb=animowany]:is([data-stan=mowienie],[data-stan=wyjasnianie]) img{animation:w-mowi 2.4s ease-in-out infinite}
+.wieslaw[data-tryb=animowany]:is([data-stan=sluchanie],[data-stan=namysl]) img{animation:w-slucha 6s ease-in-out infinite}
+.wieslaw[data-tryb=animowany]:is([data-stan=motywowanie],[data-stan=radosc],[data-stan=gratulacje]) img{animation:w-dawaj 1.8s ease-in-out infinite}
+.wieslaw[data-tryb=animowany]:is([data-stan=powitanie],[data-stan=pozegnanie]) img{animation:w-klania 3.2s ease-in-out 2}
+}
+@keyframes w-oddech{50%{transform:scale(1.025)}}
+@keyframes w-mowi{25%{transform:rotate(-2deg)}60%{transform:rotate(2deg) translateY(-1%)}}
+@keyframes w-slucha{40%,70%{transform:rotate(5deg)}}
+@keyframes w-dawaj{40%{transform:translateY(-4%) scale(1.03)}}
+@keyframes w-klania{30%{transform:rotate(7deg) translateY(3%)}60%{transform:none}}
+/* Trening siłowy: jeden etap naraz. Na lustrze pionowo, na szerokim tablecie Wiesław stoi obok. */
+.studio-lustro{display:grid;gap:clamp(14px,2vw,28px);min-width:0}
+.studio-scena{min-width:0}
+.studio-scena h1{font-size:clamp(1.9rem,6vw,4.4rem);line-height:1.02;letter-spacing:-.04em;margin:0 0 10px;text-wrap:balance}
+.studio-nad{display:block;color:#c3c6cf;margin-bottom:8px}
+.studio-cel{font-size:1.25em;color:#fff!important}
+.studio-wielki{display:block;font-size:clamp(6rem,30vw,20rem);line-height:.92;letter-spacing:-.06em;font-variant-numeric:tabular-nums;color:#fff}
+.studio-ruch{display:block;width:min(100%,560px);max-height:46vh;margin:6px 0}
+.studio-ruch polyline{fill:none;stroke:#eceef2;stroke-width:8;stroke-linecap:round;stroke-linejoin:round}
+.studio-ruch .tyl{stroke:#7e828d}.studio-ruch .reka{stroke:var(--marka,#ff763d)}
+.studio-ruch .glowa{fill:#eceef2}.studio-ruch .dlon{fill:var(--marka,#ff763d)}.studio-ruch .podloga{stroke:#4c5563;stroke-width:3}
+.studio-guziki{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+.studio-lustro button{min-height:56px}
+.studio-lustro footer{display:flex;flex-wrap:wrap;gap:10px;border:0;padding:0;margin:0}
+.studio-lustro footer button{background:none}
+.studio-lustro .studio-rozwin{margin-top:18px}
+.studio-lustro .studio-rozwin button{display:block;margin-top:10px}
+.studio-postep{width:100%;height:10px;accent-color:var(--marka,#ff763d)}
+.studio-wybor-planu{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:12px}
+.studio-wybor-planu button{text-align:left;padding:18px 20px;font-size:1.05em}
+.studio-wybor-planu span{display:block;font-weight:500;font-size:.82em;opacity:.8;margin-top:4px}
+.studio-skoki{display:flex;flex-wrap:wrap;gap:18px 44px;margin:14px 0}
+.studio-skok>div{display:flex;align-items:center;gap:14px;margin-top:6px}
+.studio-skok button{width:64px;font-size:1.5em;padding:0}
+.studio-skok strong{min-width:2.6ch;text-align:center;font-size:2.6em;line-height:1;font-variant-numeric:tabular-nums;color:#fff}
+.studio-zapas{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:8px}
+.studio-zapas legend{padding:0 0 8px}
+.studio-zapas button{min-width:56px}
+.studio-lustro [aria-pressed=true]{background:#fff;color:#111}
+.studio-suma{display:flex;flex-wrap:wrap;gap:18px 48px;margin:18px 0}
+.studio-suma strong{display:block;font-size:2.4em;line-height:1.1;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:#fff}
+.studio-lustro .wieslaw{margin:0}
+.urzadzenie .wieslaw-portret{width:clamp(96px,14vw,190px);height:clamp(96px,14vw,190px)}
+.urzadzenie .wieslaw-mowi{font-size:clamp(1.1rem,2.6vw,2.1rem);max-width:34ch}
+@media(orientation:landscape) and (min-width:1000px){.urzadzenie .studio-lustro{grid-template-columns:minmax(0,1.7fr) minmax(0,1fr)}.urzadzenie .studio-lustro>:is(footer,progress){grid-column:1/-1}.urzadzenie .studio-lustro .wieslaw{flex-direction:column;align-items:flex-start;grid-row:1;grid-column:2}}
+.studio-tydzien{grid-template-columns:repeat(4,minmax(0,1fr))}
+.studio-tydzien>:is(.studio-znacznik,button){grid-column:1/-1;justify-self:start}
+@media(max-width:560px){.studio-tydzien{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.studio-tydzien>label:has(select){grid-column:span 2}
+/* Lustro stoi pionowo i czyta się je z trzech metrów. */
+@media(orientation:portrait) and (min-width:900px) and (min-height:1400px){
+body.urzadzenie{font-size:28px}
+.urzadzenie .studio-ruch{max-height:30vh;width:100%}
+.urzadzenie .studio-lustro .wieslaw{gap:40px}.urzadzenie .studio-lustro .wieslaw-portret{width:300px;height:300px}.urzadzenie .studio-lustro .wieslaw-mowi{font-size:1.45em}
+.urzadzenie .studio-nad,.urzadzenie .studio-dopisek{font-size:1em}
+.urzadzenie .studio-scena h1{font-size:3em}
+.urzadzenie main[data-widok=trening]{min-height:calc(100vh - 140px);display:flex;flex-direction:column;gap:28px}
+.urzadzenie main[data-widok=trening]>.wieslaw{flex-direction:column;align-items:flex-start;margin:auto 0;gap:32px}
+.urzadzenie main[data-widok=trening]>.wieslaw .wieslaw-portret{width:460px;height:460px}
+.urzadzenie main[data-widok=trening]>.wieslaw .wieslaw-mowi{font-size:2.6rem}
+.urzadzenie main[data-widok=trening] button{font-size:1em;min-height:84px;padding-inline:40px}
+.urzadzenie .studio-lustro{flex:1;grid-template-rows:auto auto 1fr auto}
+.urzadzenie .studio-lustro .wieslaw{align-self:center}
+.urzadzenie .studio-lustro footer button{font-size:.8em;min-height:68px}
+}
+@media(orientation:landscape) and (min-width:1000px){.urzadzenie .studio-ruch{max-height:30vh}.urzadzenie:has(.studio-lustro) .u-marka{margin-bottom:12px}}

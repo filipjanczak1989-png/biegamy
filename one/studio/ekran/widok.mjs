@@ -12,15 +12,15 @@ const EKRANY={
   O:[['Platforma','wlasciciel','platforma']]
 }
 // Inteligentna siłownia dokłada ekrany i układa menu w grupy. Gdy serwer jej nie włączył, zostaje menu powyżej.
-const S={mapa:['Mapa','mapa','mapa','urzadzenia'],arena:['Arena','arena','arena','arena'],kasa:['Kasa','kasa','kasa','kasa'],cennik:['Cennik','kasa','cennik','kasa'],zap:['Zapytania','relacje','zapytania','relacje'],opieka:['Opieka','relacje','opieka','relacje'],serwis:['Serwis','serwis','serwis','serwis'],urz:['Urządzenia','serwis','urzadzenia','urzadzenia'],klub:['Klub','firma','klub'],analizy:['Analizy','firma','analizy','raporty'],siec:['Sieć klubów','firma','siec',null,'W'],wsparcie:['Wsparcie','firma','wsparcie'],wdr:['Wdrożenie','firma','wdrozenie',null,'W'],konto:['Konto','konto','konto']}
+const S={mapa:['Mapa','mapa','mapa','urzadzenia'],arena:['Arena','arena','arena','arena'],kasa:['Kasa','kasa','kasa','kasa'],cennik:['Cennik','kasa','cennik','kasa'],zap:['Zapytania','relacje','zapytania','relacje'],opieka:['Opieka','relacje','opieka','relacje'],serwis:['Serwis','serwis','serwis','serwis'],urz:['Urządzenia','serwis','urzadzenia','urzadzenia'],klub:['Klub','firma','klub'],analizy:['Analizy','firma','analizy','raporty'],siec:['Sieć klubów','firma','siec',null,'W'],wsparcie:['Wsparcie','firma','wsparcie'],wdr:['Wdrożenie','firma','wdrozenie',null,'W'],konto:['Konto','konto','konto'],sila:['Siła','sila','sila','sila'],plany:['Plany siłowe','sila','plany','sila'],wies:['Wiesław','wieslaw','wieslaw','wieslaw'],krea:['Kreator klubu','kreator','kreator',null,'W'],war:['Warianty','kreator','warianty',null,'W'],wyk:['Wykorzystanie','kreator','wykorzystanie','raporty']}
 const GRUPY={
-  WM:[['Dziś',['Pulpit',S.mapa,'Recepcja','Kalendarz','Stanowiska','Na żywo',S.arena,'Razem']],['Klienci',['Klienci',S.zap,S.opieka]],['Sprzedaż',['Karnety',S.cennik,S.kasa]],['Obiekt',['Obiekt','Wyposażenie',S.serwis,S.urz]],['Firma',['Zespół','Raporty',S.analizy,'Modele abonamentów','Marka',S.klub,S.siec,S.wsparcie,S.wdr,'Ustawienia']]],
+  WM:[['Dziś',['Pulpit',S.mapa,'Recepcja','Kalendarz','Stanowiska','Na żywo',S.arena,S.plany,'Razem']],['Klienci',['Klienci',S.zap,S.opieka]],['Sprzedaż',['Karnety',S.cennik,S.kasa]],['Obiekt',['Obiekt','Wyposażenie',S.serwis,S.urz]],['Firma',['Zespół','Raporty',S.analizy,S.wyk,'Modele abonamentów','Marka',S.klub,S.wies,S.siec,S.wsparcie,S.war,S.krea,S.wdr,'Ustawienia']]],
   R:[['Dziś',['Recepcja',S.mapa,'Kalendarz','Stanowiska','Na żywo',S.arena]],['Klienci',['Klienci',S.zap,S.opieka,S.kasa,S.cennik]],['Obiekt',['Wyposażenie','Zespół',S.klub]]],
-  A:[['Obiekt',['Stanowiska',S.mapa,'Wyposażenie',S.serwis,S.urz]],['Firma',['Zespół','Marka',S.klub,S.wsparcie]]],
+  A:[['Obiekt',['Stanowiska',S.mapa,'Wyposażenie',S.serwis,S.urz]],['Firma',['Zespół','Marka',S.klub,S.wies,S.wsparcie]]],
   S:[['Serwis',[S.serwis,S.mapa,'Wyposażenie',S.urz]],['Praca',['Zespół',S.klub]]],
-  T:[['Dziś',['Kalendarz','Na żywo',S.arena,S.mapa]],['Praca',[S.opieka,'Zespół',S.klub]]],
+  T:[['Dziś',['Kalendarz','Na żywo',S.arena,S.plany,S.mapa]],['Praca',[S.opieka,'Zespół',S.klub]]],
   K:[['Finanse',[S.analizy,S.kasa,S.cennik]],['Firma',[S.klub]]],
-  Z:[['',['Dziś',S.mapa,'Zajęcia','Stanowiska',S.arena,'Na żywo','Razem',S.konto,'O mnie']]],
+  Z:[['',['Dziś',S.sila,S.mapa,'Zajęcia','Stanowiska',S.arena,'Na żywo','Razem',S.konto,'O mnie']]],
   O:[['',['Platforma',['Chmura','chmura','chmura'],['Zgłoszenia klubów','chmura','bilety']]]]
 }
 const styl=async()=>{
@@ -72,7 +72,11 @@ export async function studioOs(panel,{operator=false}={}){
     rama.append(ekran)
     // Bez el(): panel One dokleja do niektórych tytułów swoje ikony, a tu ekrany mają być jednakowe.
     ekran.append(Object.assign(document.createElement('h1'),{textContent:x[0]}))
-    try{await m[x[2]](n,ekran)}
+    try{
+      // Wiesław wita na pierwszym ekranie każdej roli, a potem nie wchodzi w drogę.
+      if(x===lista()[0]&&o.silownia&&'WMRTZ'.includes(o.kim))await(await import('/studio/wieslaw.mjs')).kartaWieslawa(n,ekran)
+      await m[x[2]](n,ekran)
+    }
     catch(e){
       if(e.message==='401'||e.name==='TypeError')throw e
       el(ekran,'p',e.opis??(e.numer?'Nie udało się odczytać tego ekranu. Numer zgłoszenia: '+e.numer+'.':'Nie udało się odczytać tego ekranu.'),'studio-pusto')

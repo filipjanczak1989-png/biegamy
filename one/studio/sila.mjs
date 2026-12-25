@@ -111,8 +111,9 @@ export function silaStudia(db,{zegar,dziennik,obiekt,karnety,urzadzenia,hala,rel
     katalogSily:['WMRTZ','sila',(k,q)=>{pola(q);return {wzorce:WZORCE,uklady:UKLADY,cele:CELE,cwiczenia:Object.entries(RUCH).map(([nazwa,r])=>({nazwa,...r}))}}],
     planySily:['WMTZ','sila',(k,q)=>{pola(q);return (k.kim==='Z'?dlaKlientow(k.org):[...biblioteka(),...klubowe(k.org)]).map(opis)}],
     zapiszPlanSily:['WMT','sila',(k,q)=>{
-      pola(q,'nazwa bloki','id wersja opis cel widoczny aktywny')
-      const {id:_,wersja:__,widoczny,aktywny,...r}=q,p=sprawdzPlan(r),l=klubowe(k.org),stary=q.id===undefined?null:obiekt.znajdz(l,q.id)
+      pola(q,'nazwa bloki','id wersja opis rodzaj widoczny aktywny')
+      // Pole nazywa się „rodzaj”, bo „cel” znaczy w całym One osobę, której dotyczy polecenie trenera (tozsamosc.mjs).
+      const {id:_,wersja:__,widoczny,aktywny,rodzaj,...r}=q,p=sprawdzPlan({...r,...(rodzaj===undefined?{}:{cel:rodzaj})}),l=klubowe(k.org),stary=q.id===undefined?null:obiekt.znajdz(l,q.id)
       for(const x of [widoczny,aktywny])wymagaj(x===undefined||typeof x==='boolean')
       for(const t of [p.nazwa,p.opis,...p.bloki.flatMap(b=>b.cwiczenia.map(c=>c.uwagi))])bezZdrowia(t)
       wymagaj(stary||l.length<200,409)
@@ -204,6 +205,8 @@ export function silaStudia(db,{zegar,dziennik,obiekt,karnety,urzadzenia,hala,rel
       return r.s.etap==='koniec'?widok(r.s,r.serie,zegar()):pokaz(k,r.w,r)
     }],
     usunSesjeSily:['Z','sila',(k,q)=>{pola(q,'id');wymagaj(db.prepare('DELETE FROM studio_sila_sesje WHERE org=? AND id=? AND konto=? AND koniec IS NOT NULL').run(k.org,String(q.id),k.konto).changes,404);return true}],
+    // Komu ten trener może przypisać plan. Tylko nazwa, bez wyników.
+    osobySily:['T','sila',(k,q)=>{pola(q);return k.port.klienci().filter(x=>znaOsobe(k,x.id)).map(({id,nazwa})=>({id,nazwa}))}],
     silaPodopiecznych:['T','sila',(k,q)=>{
       pola(q)
       const nazwy=new Map(k.port.klienci().map(x=>[x.id,x.nazwa]))

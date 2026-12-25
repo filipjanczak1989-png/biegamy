@@ -35,7 +35,7 @@ export function opisPlanu(j){
   return j.typ.toLocaleLowerCase('pl')+(m?' '+n+' × '+(ile??Math.round(m.sekundy/60)+' min'):j.metry?' '+String(Math.round(j.metry/100)/10).replace('.',',')+' km':j.minuty?' '+j.minuty+' min':'')
 }
 // Pliki przeglądarki i polecenia, które nie mieszczą się w zwykłym limicie żądania.
-export const EKRANY=[...['widok','wspolny','wlasciciel','recepcja','klient','stanowisko','qr','wykresy','mapa','tory','arena','kasa','relacje','serwis','firma','konto','chmura','sila','lustro','postac','kreator'].map(n=>['/studio/'+n+'.mjs','studio/ekran/'+n+'.mjs']),['/studio/styl.css','studio/ekran/styl.css'],['/studio/silownia.css','studio/ekran/silownia.css'],['/stanowisko','studio/ekran/stanowisko.html']]
+export const EKRANY=[...['widok','wspolny','wlasciciel','recepcja','klient','stanowisko','qr','wykresy','mapa','tory','arena','kasa','relacje','serwis','firma','konto','chmura','sila','lustro','postac','kreator','wieslaw'].map(n=>['/studio/'+n+'.mjs','studio/ekran/'+n+'.mjs']),['/studio/styl.css','studio/ekran/styl.css'],['/studio/silownia.css','studio/ekran/silownia.css'],['/stanowisko','studio/ekran/stanowisko.html']]
 export const DUZE=['logo','zapiszScenariusz','dodajZdjecie','opublikujDokument','importProbny','zapiszMape','zapiszPlanSily','kreatorKlubu','dopiszWejscia']
 // Kierownik ma uprawnienia managera w swojej lokalizacji. Tego, co zmienia całą organizację, nie rusza.
 const CALA_ORGANIZACJA=['produkt','zapiszCennik','zapiszKod','kody','bony','zapiszFirme','naliczOdnowienia','umowy','zapiszAnkiete','lejek','korekta','zwrot','rozrachunki','kasa']
