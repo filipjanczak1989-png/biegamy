@@ -1,7 +1,7 @@
 import '../bramka-mutacji.mjs'
-import {readFileSync,writeFileSync} from 'node:fs'
+import {readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
-import {przebieg,sprawdz} from '../genesis/przebieg.mjs'
+import {przebieg,usterka} from '../genesis/przebieg.mjs'
 
 // Mutacje narzędzi przejścia. Testy muszą wykryć każdą. Czwarty element to plik testów uruchamiany najpierw,
 // mutacja przeżywa dopiero po wszystkich. Wymaga Postgresa i programu caddy: node one/migracja/mutacje.mjs [od-do]
@@ -191,10 +191,7 @@ let przezyly=0
 for(const [plik,z,na,najpierw] of wybrane){
   const adres=new URL(plik,import.meta.url),oryginal=readFileSync(adres,'utf8')
   if(oryginal.split(z).length!==2)throw Error('Wzorzec mutacji niejednoznaczny: '+plik+' '+z.slice(0,60))
-  writeFileSync(adres,oryginal.replace(z,()=>na))
-  let w
-  try{w=await sprawdz([najpierw,...testy.filter(x=>x!==najpierw)].map(n=>()=>przebieg([adresTestu(n)])))}
-  finally{writeFileSync(adres,oryginal)}
+  const w=await usterka(adres,oryginal,oryginal.replace(z,()=>na),[najpierw,...testy.filter(x=>x!==najpierw)].map(n=>()=>przebieg([adresTestu(n)])))
   if(!w.wykryta)przezyly++
   console.log(w.opis,plik,z.slice(0,70).replace(/\n/g,' '))
 }

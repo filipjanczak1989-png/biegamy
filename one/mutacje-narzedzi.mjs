@@ -1,7 +1,7 @@
 import './bramka-mutacji.mjs'
-import {readFileSync,writeFileSync} from 'node:fs'
+import {readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
-import {przebieg,sprawdz} from './genesis/przebieg.mjs'
+import {przebieg,usterka} from './genesis/przebieg.mjs'
 
 // Celowe usterki w kalendarzu okresu, wspólnej zmianie wielu treningów, teczce, sprzęcie, starcie, sile, eksporcie i filtrach zespołu.
 // Uruchamiać w osobnej kopii katalogu, bo sterownik na chwilę zmienia pliki.
@@ -41,10 +41,7 @@ for(const n of testy)if(!(await przebieg([adresTestu(n)])).czysty)throw Error('T
 let przezyly=0
 for(const [plik,z,na,najpierw] of lista){
   const adres=new URL(plik,import.meta.url),oryginal=readFileSync(adres,'utf8')
-  writeFileSync(adres,oryginal.replace(z,()=>na))
-  let w
-  try{w=await sprawdz([najpierw,...testy.filter(x=>x!==najpierw)].map(n=>()=>przebieg([adresTestu(n)])))}
-  finally{writeFileSync(adres,oryginal)}
+  const w=await usterka(adres,oryginal,oryginal.replace(z,()=>na),[najpierw,...testy.filter(x=>x!==najpierw)].map(n=>()=>przebieg([adresTestu(n)])))
   if(!w.wykryta)przezyly++
   console.log(w.opis,plik,z.slice(0,80).replace(/\n/g,' '))
 }

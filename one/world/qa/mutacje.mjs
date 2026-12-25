@@ -40,9 +40,10 @@ function zapisz(plik,tresc){
 }
 const proba=p=>{
   const r=spawnSync('python3',['-B',adres(p)],{encoding:'utf8',timeout:400000,env:{...process.env,TZ:'Europe/Warsaw'}}),log=r.stdout+'\n'+r.stderr
-  // Próba kończy się wynikiem albo asercją. Limit czasu Playwrighta to też wynik: element, na który człowiek czekał, nie przyszedł.
+  // Próba kończy się wynikiem albo asercją. Limit czasu Playwrighta znaczy, że element, na który człowiek czekał, nie przyszedł, ale na
+  // zajętym komputerze przychodzi też późno. Dlatego sam limit wymaga kontroli na kodzie bez usterki (GC-03).
   // Asercje umowy z obrazem rzuca sama strona, więc dochodzą jako błąd z „Page.evaluate”.
-  return r.status===0?'czysta':/^(AssertionError|playwright\._impl\._errors\.(TimeoutError|Error: Page\.evaluate: Error))/m.test(log)?'wykryta':'awaria: '+log.trim().split('\n').slice(-3).join(' | ').slice(0,300)
+  return r.status===0?'czysta':/^(AssertionError|playwright\._impl\._errors\.Error: Page\.evaluate: Error)/m.test(log)?'wykryta':/^playwright\._impl\._errors\.TimeoutError/m.test(log)?'limit':'awaria: '+log.trim().split('\n').slice(-3).join(' | ').slice(0,300)
 }
 const zakres=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,lista.length],wybrane=lista.slice(zakres[0]-1,zakres[1])
 for(const p of new Set(wybrane.map(m=>m[3]))){
@@ -55,7 +56,15 @@ for(const [i,[plik,z,na,p]] of wybrane.entries()){
   if(oryginal.split(z).length!==2)throw Error('Wzorzec mutacji niejednoznaczny: '+plik+' '+z.slice(0,60))
   zapisz(plik,oryginal.replace(z,()=>na))
   let w
-  try{w=proba(p)}finally{writeFileSync(a,oryginal);writeFileSync(WERSJE,wersje)}
+  try{
+    w=proba(p)
+    if(w==='limit'){
+      writeFileSync(a,oryginal);writeFileSync(WERSJE,wersje)
+      const bez=proba(p)
+      zapisz(plik,oryginal.replace(z,()=>na))
+      w=bez==='czysta'&&['limit','wykryta'].includes(proba(p))?'wykryta':'NIEROZSTRZYGNIĘTA (limit czasu, bez usterki: '+bez+')'
+    }
+  }finally{writeFileSync(a,oryginal);writeFileSync(WERSJE,wersje)}
   if(w!=='wykryta')przezyly++
   console.log(zakres[0]+i,w==='czysta'?'PRZEŻYŁA':w,plik,z.trim().slice(0,80).replace(/\n/g,' '))
 }

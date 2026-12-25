@@ -1,6 +1,6 @@
 import '../bramka-mutacji.mjs'
-import {readFileSync,writeFileSync} from 'node:fs'
-import {przebieg,sprawdz} from '../genesis/przebieg.mjs'
+import {readFileSync} from 'node:fs'
+import {przebieg,usterka} from '../genesis/przebieg.mjs'
 import {fileURLToPath} from 'node:url'
 
 // Mutacje spoiwa Convergence i prób kontraktu w plikach Astr. Testy muszą wykryć każdą.
@@ -666,10 +666,7 @@ let przezyly=0
 for(const [nr,[plik,z,na,najpierw=R]] of wybrane){
   const adres=new URL(plik,import.meta.url),oryginal=readFileSync(adres,'utf8')
   if(oryginal.split(z).length!==2)throw Error('Wzorzec mutacji niejednoznaczny: '+plik+' '+z.slice(0,50))
-  writeFileSync(adres,oryginal.replace(z,na))
-  let w
-  try{w=await sprawdz([najpierw,...testy.filter(x=>x!==najpierw)].map(n=>()=>przebieg([adresTestu(n)])))}
-  finally{writeFileSync(adres,oryginal)}
+  const w=await usterka(adres,oryginal,oryginal.replace(z,na),[najpierw,...testy.filter(x=>x!==najpierw)].map(n=>()=>przebieg([adresTestu(n)])))
   if(!w.wykryta)przezyly++
   console.log(nr,w.opis,plik,z.slice(0,70).replace(/\n/g,' '))
 }

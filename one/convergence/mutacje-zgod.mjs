@@ -1,7 +1,7 @@
 import '../bramka-mutacji.mjs'
-import {readFileSync,writeFileSync} from 'node:fs'
+import {readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
-import {przebieg,sprawdz} from '../genesis/przebieg.mjs'
+import {przebieg,usterka} from '../genesis/przebieg.mjs'
 
 // Mutacje zgód na dane o zdrowiu: decyzja osoby, bramka przed zapisem, widok trenera, usuwanie po cofnięciu, kopie zapasowe i wersje tekstu.
 // Element: plik, wzorzec, zamiana, plik testów uruchamiany najpierw. Mutacja przeżywa dopiero po wszystkich.
@@ -138,13 +138,10 @@ let przezyly=0
 for(const [i,[plik,z,na,najpierw]] of wybrane.entries()){
   const adres=new URL(plik,import.meta.url),oryginal=readFileSync(adres,'utf8')
   if(oryginal.split(z).length!==2)throw Error('Wzorzec mutacji niejednoznaczny: '+plik+' '+z.slice(0,60))
-  writeFileSync(adres,oryginal.replace(z,()=>na))
-  let w
   // Próby odbioru prywatności trwają dłużej niż domyślny limit przebiegu. Wzorce cyklu zgody idą najpierw przez same próby cyklu (C),
   // czyli sekundy zamiast minut, a dopiero potem przez cały zestaw.
   const uruchom=n=>n===C?()=>przebieg([adresTestu(P),adresTestu(W)],{limit:DLUGI,test:240000,wzor:'odbiór 15|ponowny zakres'}):()=>przebieg([adresTestu(n)],{limit:DLUGI,test:240000})
-  try{w=await sprawdz([najpierw,...testy.filter(x=>x!==najpierw)].map(uruchom))}
-  finally{writeFileSync(adres,oryginal)}
+  const w=await usterka(adres,oryginal,oryginal.replace(z,()=>na),[najpierw,...testy.filter(x=>x!==najpierw)].map(uruchom))
   if(!w.wykryta)przezyly++
   console.log(od+i,w.opis,plik,z.slice(0,80).replace(/\n/g,' '))
 }

@@ -3,9 +3,9 @@
 // Druga taka: unieważnienie odczytu wejść w karnety.mjs, bo żadne dzisiejsze polecenie nie liczy wejść po ich zapisaniu.
 // Trzecia: zgoda przy czytaniu historii w sila.mjs. Bez niej wynik i tak nie wychodzi, bo pilnuje go zgoda przy odpowiedzi, a tę lista psuje.
 // Opcjonalnie część i liczba części, np. 1/4.
-import {readFileSync,writeFileSync} from 'node:fs'
+import {readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
-import {przebieg} from '../genesis/przebieg.mjs'
+import {przebieg,usterka} from '../genesis/przebieg.mjs'
 const O='obiekt',G='granice',K='karnety',C='centrum',U='urzadzenia',Z='zywe',P='produkt',I='innowacje',KA='silownia-kasa',RE='silownia-recepcja',HA='silownia-hala',AR='silownia-arena',RO='silownia-rozwoj',CZ='silownia-czeslaw',SI='silownia-sila',WI='silownia-wieslaw',KR='silownia-kreator'
 const lista=[
   ['index.mjs',"wymagaj(kto.includes(k.kim)&&!(k.kierownik&&CALA_ORGANIZACJA.includes(typ)),403)","",O],
@@ -89,12 +89,9 @@ let przezyly=0
 for(const [nr,[plik,z,na,najpierw]] of wybrane){
   const adres=new URL(plik,import.meta.url),oryginal=readFileSync(adres,'utf8')
   if(oryginal.split(z).length!==2)throw Error('Wzorzec mutacji niejednoznaczny: '+plik+' '+z)
-  writeFileSync(adres,oryginal.replace(z,()=>na))
-  let wykryl=null
-  try{for(const n of [najpierw,...wszystkie.filter(x=>x!==najpierw)])if((await przebieg(plikTestu(n))).dowod){wykryl=n;break}}
-  finally{writeFileSync(adres,oryginal)}
-  if(!wykryl)przezyly++
-  console.log(nr,wykryl?'Wykryto ('+wykryl+')':'PRZEŻYŁA',plik,z.slice(0,80).replace(/\n/g,' '))
+  const w=await usterka(adres,oryginal,oryginal.replace(z,()=>na),[najpierw,...wszystkie.filter(x=>x!==najpierw)].map(n=>()=>przebieg(plikTestu(n))))
+  if(!w.wykryta)przezyly++
+  console.log(nr,w.opis,plik,z.slice(0,80).replace(/\n/g,' '))
 }
 console.log(przezyly?'Niewykryte mutacje: '+przezyly:'Wykryto wszystkie '+wybrane.length)
 process.exitCode=przezyly?1:0

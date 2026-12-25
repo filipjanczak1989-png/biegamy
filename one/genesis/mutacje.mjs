@@ -1,7 +1,7 @@
 import '../bramka-mutacji.mjs'
-import {readFileSync,writeFileSync} from 'node:fs'
+import {readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
-import {przebieg,sprawdz} from './przebieg.mjs'
+import {przebieg,usterka} from './przebieg.mjs'
 
 // Każda zmiana psuje jedną regułę. Zestaw testów Genesis musi ją wykryć.
 // Poza listą, bo usunięcie nie zmienia wyniku: kontrola trybu w dopusc (tę samą odmowę 400 daje koperta zdarzenia).
@@ -256,10 +256,7 @@ let przezyly=0
 for(const [plik,z,na] of wybrane){
   const adres=new URL(plik,import.meta.url),oryginal=readFileSync(adres,'utf8')
   if(oryginal.split(z).length!==2)throw Error('Wzorzec mutacji niejednoznaczny: '+plik+' '+z.slice(0,50))
-  writeFileSync(adres,oryginal.replace(z,na))
-  let wynik
-  try{wynik=await sprawdz([()=>przebieg(testy,{test:30000})])}
-  finally{writeFileSync(adres,oryginal)}
+  const wynik=await usterka(adres,oryginal,oryginal.replace(z,na),[()=>przebieg(testy,{test:30000})])
   if(!wynik.wykryta)przezyly++
   console.log(wynik.opis,plik,z.slice(0,70).replace(/\n/g,' '))
 }
