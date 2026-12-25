@@ -65,3 +65,23 @@ test('5 • autentyczny kontrakt komentarza World',()=>{
  assert.match(komentarzWorld({zdarzenie:'postep',metry:1000,sekundy:300}),/5:00 min/)
  assert.equal(komentarzWorld({zdarzenie:'meta',metry:-1,sekundy:3}),null)
 })
+import {arena} from '../one/arena.mjs'
+test('6 • arena dwóch studiów, odmowa i unieważnienie sesji',()=>{
+ let teraz=100
+ const osoby={t:{...k,rola:'trener'},x:k,y:{...k,org:'b'},b:{...k,org:'b',rola:'trener'}}
+ const sala=arena(id=>osoby[id],()=>teraz)
+ const call=(id,op,kod,m)=>sala({id},{op,kod,m,zgoda:true})
+ assert.throws(()=>call('x','otworz'))
+ const {kod}=call('t','otworz')
+ assert.throws(()=>call('y','widok',kod))
+ call('b','studio',kod)
+ for(const i of ['x','y'])call(i,'startuje',kod)
+ call('t','start',kod)
+ assert.throws(()=>call('y','ruch',kod,1))
+ teraz+=10000
+ assert.deepEqual(call('y','ruch',kod,36).studia,[0,36])
+ delete osoby.y
+ assert.equal(call('t','widok',kod).tor.length,1)
+ call('t','zamknij',kod)
+ assert.throws(()=>call('x','widok',kod))
+})

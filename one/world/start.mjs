@@ -168,7 +168,29 @@ function wyswietl(){
   if(postep.value!==metry)postep.value=metry
 }
 import {prowadz,mapa,wysokosc,kierunki,dystanse,poprawny} from './atlas.mjs'
-let wyprawa,zapisana,cykl=-1
+let wyprawa,zapisana,cykl=-1,arenaOd=null,ostatnieM=-1,pakiet=null,ostatnieT=-1,odczytMS
+window.addEventListener('message',e=>{
+  if(parent===window||e.source!==parent||e.origin!==location.origin)return
+  const w=e.data
+  if(w?.typ==='arena')arenaOd=performance.now()+w.za
+  if(w?.typ==='odczyt'&&['kinect','bieznia','rower'].includes(w.sensor)&&Number.isFinite(w.t)&&w.t>ostatnieT){
+    pakiet=w
+    if(!$('naped').querySelector('[value=studio]'))$('naped').add(new Option('Stanowisko • odczyt','studio'))
+  }
+})
+function sprzet(){
+  const p=pakiet,teraz=performance.timeOrigin+performance.now()
+  if(!p||teraz-p.t>250||p.t>teraz||(p.sensor==='rower')!==(g.s.tryb==='rower'))return NaN
+  if(ostatnieT!==p.t){
+    ostatnieT=p.t
+    if(p.sensor==='kinect'){
+      const w=adapter.odczyt({...p.gest,t:p.t},teraz)
+      if(w.gest)g.akcja(w.gest)
+      odczytMS=w.stan==='utrata'?NaN:w.ms
+    }else odczytMS=p.ms
+  }
+  return odczytMS
+}
 function wyslij(typ,dane){
   if(parent!==window)parent.postMessage({typ,...dane},location.origin)
 }
@@ -226,6 +248,12 @@ window.addEventListener('message',e=>{
 })
 
 function start(z=null){
+  if(arenaOd!==null){
+    if(performance.now()<arenaOd){napis('info','Do startu '+Math.ceil((arenaOd-performance.now())/1000)+' s');return}
+    if(z||$('szlak').value!=='polska'||$('tryb').value!=='trening'||$('naped').value!=='symulator'||$('etapy').value!=='1'){
+      napis('info','Arena · wybierz Polskę, 800 m, swobodny bieg i symulator.');return
+    }
+  }
   wyprawa=z??{n:+$('etapy').value,droga:[$('szlak').selectedIndex],tryb:$('tryb').value,naped:$('naped').value,format:$('format').value,bez:$('bez').checked,t:0}
   $('wezel').hidden=true
   cykl=-1
@@ -244,6 +272,7 @@ function start(z=null){
   opisPauzy('')
   klatki=od=0
   $('fps').textContent=''
+  odczytMS=NaN
   adapter.reset()
   gest=''
   zatrzymaj()
@@ -259,7 +288,7 @@ function start(z=null){
   przycisk('bieg').hidden=$('naped').value!=='klawisze'
   przycisk('bieg').textContent=jazda?'Pedałuj':'Bieg'
   $('regulator').hidden=przycisk('bieg').hidden
-  $('suwak').hidden=!przycisk('bieg').hidden
+  $('suwak').hidden=!przycisk('bieg').hidden||$('naped').value==='studio'
   mow(relacja('start')+' '+($('format').value==='wyzwanie'?'Zbierz dwanaście obręczy i dotrzyj do mety.':$('format').value==='zawody'?'Zaczynamy próbę na czas. Pilnuj własnego rytmu.':plan||'Najpierw spokojnie. Zbieraj obręcze i mijaj bramki.'),'witaj')
   $('start').blur()
   napis('liczby',$('naped').value==='klawisze'?'Gra · klawiatura':'Symulacja')
@@ -275,6 +304,7 @@ function koniec(){
   g.akcja('stop')
   $('oszczedny').hidden=true
   zatrzymaj()
+  odczytMS=NaN
   adapter.reset()
   document.body.classList.remove('gra')
   for(const id of ['pauza','stop','hud'])$(id).hidden=true
@@ -325,6 +355,7 @@ function pauza(powod,typ='reczna',ms=0){
   zatrzymaj()
   gest=''
   komunikat=''
+  odczytMS=NaN
   adapter.reset()
   ostatni=0
 }
@@ -381,7 +412,7 @@ function klatka(t){
     const jazda=g.s.tryb==='rower'
     const klaw=nap==='klawisze'
     const dane=nap==='symulator'?naped(jazda?'rower':'bieg',+$('kadencja').value):null
-    const v=klaw?sterownik.krok(dt,biegnie||trzymane.size>0):nap==='ruch'?sygnal(t):dane?.ms
+    const v=nap==='studio'?sprzet():klaw?sterownik.krok(dt,biegnie||trzymane.size>0):nap==='ruch'?sygnal(t):dane?.ms
 
     const e=g.krok(dt,v)
     if(e==='przerwa'){
@@ -390,6 +421,10 @@ function klatka(t){
       return
     }
     else{
+      if(arenaOd!==null&&(g.s.m-ostatnieM>=10||g.s.m===800)){
+        ostatnieM=Math.floor(g.s.m)
+        wyslij('arena',{m:ostatnieM})
+      }
       pogoda()
       g.duch=przebieg.krok(g.s)
       const delta=g.duch===null?'':('Duch · '+(g.s.m>=g.duch?'+':'')+Math.round(g.s.m-g.duch)+' m')
@@ -419,7 +454,7 @@ function klatka(t){
       napis('dalej',tekst+' · '+Math.ceil(z.m-g.s.m)+' m')
       napis('kmh',(klaw?sterownik.predkosc:g.s.v*3.6).toFixed(1).replace('.',','))
       napis('liczby',nap==='ruch'&&komunikat!=='gra'?'Kalibracja symulatora':
-        (klaw?'Gra · klawiatura':'Symulacja')+(jazda&&dane?' · '+dane.wat+' W':''))
+        (klaw?'Gra · klawiatura':nap==='studio'?'Odczyt · tylko gra':'Symulacja')+(jazda&&dane?' · '+dane.wat+' W':''))
       wyswietl()
       if(g.s.stan==='koniec'){koniec();return}
     }
