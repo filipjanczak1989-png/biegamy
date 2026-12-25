@@ -64,6 +64,10 @@ test('zgoda: wpis sprzed ponownego nadania nie wraca do trenera, a nawodnienie w
   assert.notEqual((await widzi()).s,200)
   x.g.udzielZgody('ania',{org:'bm',odbiorca:'piotr',zakresy:['plan','treningi'],tekst:'proba-zgody-2'})
   assert.deepEqual((await widzi()).j.wpisy,[],'ponowna zgoda nie odsłania dawnych wpisów')
+  // Trener zostaje, ale bez zgody na treningi: wpis zapisany w tym czasie nie ma odbiorcy i trener dostaje odmowę, a nie listę.
+  x.g.cofnijZgody('ania',{org:'bm',odbiorca:'piotr',zakresy:['treningi']})
+  await ok('zapiszTeczke',{rodzaj:'sprzet',id:ID(1),wersja:0,dane:BUTY()},await x.wejdz('ania'))
+  assert.equal(await x.st('teczka',{rodzaj:'sprzet',cel:'ania'},await x.wejdz('piotr','trener')),403)
   const ania=await x.wejdz('ania')
   assert.equal((await ok('teczka',{rodzaj:'przerwa'},ania)).wpisy.length,1,'zawodnik zachowuje swoje')
   const nawodnienie={rodzaj:'nawodnienie',id:'2026-12-23',wersja:0,dane:{ml:500,cel:null}}

@@ -6,7 +6,7 @@ import {writeFileSync,mkdtempSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 
-const warianty=[[],['--biegi','--fit'],['--telefon'],['--wizyta','--kolejka'],['--cykl'],['--podcast'],['--pokaz'],['--world'],['heritage'],['control-center'],['konta'],['zegarek'],['studio'],['studio-os'],['ekrany'],['ekrany-las-b2'],['ekrany-las-f1'],['ekrany-gorka-b2'],['trening'],['signature'],['publiczna'],['aplikacja'],['https'],['offline'],['fit'],['tydzien'],['pelny-ekran'],['zdjecia'],['historia'],['przejscie'],['beta-relacje'],['beta-foto'],['atleta-kalendarz'],['atleta-gpx'],['atleta-wiadomosci'],['atleta-generator'],['atleta'],['zdrowie'],['dziennik'],['czeslaw'],['trasa']]
+const warianty=[[],['--biegi','--fit'],['--telefon'],['--wizyta','--kolejka'],['--cykl'],['--podcast'],['--pokaz'],['--world'],['heritage'],['control-center'],['konta'],['zegarek'],['studio'],['studio-os'],['ekrany'],['ekrany-las-b2'],['ekrany-las-f1'],['ekrany-gorka-b2'],['trening'],['narzedzia'],['signature'],['publiczna'],['aplikacja'],['https'],['offline'],['fit'],['tydzien'],['pelny-ekran'],['zdjecia'],['historia'],['przejscie'],['beta-relacje'],['beta-foto'],['atleta-kalendarz'],['atleta-gpx'],['atleta-wiadomosci'],['atleta-generator'],['atleta'],['zdrowie'],['dziennik'],['czeslaw'],['trasa']]
 // Ekrany zawodnika i studia od lokalnej Astry.
 const atleta={'atleta-kalendarz':['--pliki','--kalendarz'],'atleta-gpx':['--pliki','--gpx'],'atleta-wiadomosci':['--zapis','--tekst'],'atleta-generator':['--zapis','--generator'],atleta:['--zapis']}
 // Próby Bety Astry Cloud mają własną blokadę sieci (izolacja-beta.py) i zapisują zrzuty do nowego katalogu.
