@@ -51,7 +51,7 @@ try:
             p.screenshot(path=out/(z['trasa']+'.png'))
         if f.locator('#pauza').inner_text()!='Pauza':raise RuntimeError('Pauza')
     assert len(miejsca)>=4 and not errors,(miejsca,errors)
-    p.evaluate("window.frames[0].dispatchEvent(new Event('blur'))")
+    f.locator('canvas').evaluate("c=>window.dispatchEvent(new Event('blur'))")
     expect(f.locator('canvas')).to_have_attribute('data-pauza','widok')
     emit(blur=True)
 finally:

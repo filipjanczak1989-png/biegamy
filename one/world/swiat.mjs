@@ -554,7 +554,7 @@ function azymut(m){
     if(duch.visible)duch.position.copy(szlak(g.duch,-1.62))
     biegacz.baza.position.copy(v)
     biegacz.baza.rotation.y=azymut(s.m)
-    biegacz.poza(s)
+    biegacz.poza(s,0,g.stroj)
     cien.position.copy(v)
     cien.position.y+=.033
     cien.rotation.order='YXZ'

@@ -1,6 +1,6 @@
 import * as T from './three.module.js'
 // Postać jest zwrócona w kierunku lokalnej osi -Z.
-export function zawodnik(){
+export function zawodnik(wariant='klub'){
   const grupa=(rodzic,x=0,y=0,z=0)=>{
     const g=new T.Group()
     rodzic?.add(g)
@@ -41,19 +41,38 @@ export function zawodnik(){
   owal(glowa,czern,0,.102,0,.132,.084,.144)
   owal(glowa,czern,0,.056,-.124,.126,.015,.115)
   owal(glowa,koszulka,0,.06,.135,.052,.014,.006)
+  const wlosy=grupa(glowa,0,.03,.098)
+  for(let i=0;i<5;i++)owal(wlosy,0x331e18,0,-.038*i,.026*i,.046-i*.005,.065,.044)
+  const trener=wariant==='czeslaw'
+  if(trener){
+    materialy.get(czern).color.set(0xd4441c)
+    materialy.get(skora).color.set(0xec9860)
+    owal(tulow,0xffbb33,0,.36,-.154,.035,.043,.018)
+  }
+  const oczy=[]
+  owal(glowa,skora,0,-.012,-.115,.021,.027,.02)
+  const usta=owal(glowa,0x63362e,0,-.06,-.107,.032,.006,.006)
   for(const bok of [-1,1]){
+    oczy.push(owal(glowa,0x101822,bok*.047,.01,-.109,trener?.012:.057,trener?.017:.035,.012))
+    owal(glowa,0x321f1b,bok*.047,.046,-.108,.033,.007,.01)
+    if(trener)owal(glowa,0xeddfcf,bok*.026,-.036,-.115,.035,.014,.015).rotation.z=-bok*.28
     owal(glowa,skora,bok*.111,.002,.001,.02,.034,.022)
     const pasek=bryla(tulow,new T.BoxGeometry(.034,.252,.024),czern,bok*.168,.298,.061)
     pasek.rotation.z=-bok*.19
     const odblask=bryla(tulow,new T.BoxGeometry(.106,.021,.022),biel,bok*.111,.471,.131)
     odblask.rotation.z=bok*.11
   }
-  const numer=bryla(tulow,new T.BoxGeometry(.187,.13,.012),biel,0,.346,.143)
-  numer.rotation.x=.175
-  for(let i=0;i<3;i++){
-    const kreska=bryla(numer,new T.BoxGeometry(.024,.068,.005),i===2?koszulka:czern,(i-1)*.042,0,.008)
-    kreska.rotation.z=-.37
-  }
+  const tkanina=document.createElement('canvas')
+  tkanina.width=256;tkanina.height=256
+  const ctx=tkanina.getContext('2d')
+  ctx.fillStyle='#101828';ctx.fillRect(0,0,256,256)
+  ctx.textAlign='center';ctx.fillStyle='#fff'
+  ctx.font='italic bold 48px sans-serif';ctx.fillText('BiegaMy',128,57)
+  ctx.font='italic bold 169px sans-serif';ctx.fillText('03',124,213)
+  ctx.fillStyle='#ff752a';ctx.fillRect(0,235,256,21)
+  const mapa=new T.CanvasTexture(tkanina);mapa.colorSpace=T.SRGBColorSpace
+  const numer=new T.Mesh(new T.PlaneGeometry(.21,.204),new T.MeshBasicMaterial({map:mapa}))
+  numer.position.set(0,.33,.15);numer.rotation.x=.175;tulow.add(numer)
   const nogi=[],rece=[]
   for(const bok of [-1,1]){
     const udo=grupa(biodra,bok*.096,0,0)
@@ -71,6 +90,7 @@ export function zawodnik(){
     owal(but,0xff6536,0,-.061,-.053,.068,.028,.141)
     owal(but,biel,0,-.042,-.067,.07,.017,.138)
     owal(but,koszulka,0,-.01,.066,.044,.023,.012)
+    for(let i=0;i<3;i++)owal(but,biel,0,.02-i*.005,-.07-i*.026,.058,.006,.008)
     nogi.push({udo,lydka,but,bok})
     const ramie=grupa(tulow,bok*.219,.45,0)
     stozek(ramie,skora,0,-.17,0,.064,.045,.289)
@@ -80,6 +100,7 @@ export function zawodnik(){
     stozek(lokiec,skora,0,-.131,0,.051,.032,.263)
     if(bok===-1) stozek(lokiec,czern,0,-.226,0,.041,.042,.044)
     owal(lokiec,skora,0,-.299,0,.047,.068,.044)
+    if(bok===-1)owal(lokiec,0x5ddde0,-.039,-.226,0,.008,.022,.021)
     rece.push({ramie,lokiec,bok})
   }
   const rower=grupa(baza)
@@ -99,33 +120,62 @@ export function zawodnik(){
   for(const [a,b] of [[A,B],[A,C],[B,C],[C,D],[B,D],[D,[0,.34,-.55]],[D,[0,1,-.47]]]) rura(a,b)
   rura([-.24,1,-.47],[.24,1,-.47],czern)
   owal(rower,czern,0,.89,.12,.1,.036,.13)
-  function poza(s){
+  const korby=[]
+  for(const bok of [-1,1]){
+    const korba=grupa(rower,bok*.096,.30,0)
+    stozek(korba,czern,0,.08,0,.015,.015,.16)
+    const pedal=bryla(korba,new T.BoxGeometry(.115,.018,.082),czern,0,.16,0)
+    korby.push({korba,pedal,bok})
+    rura([bok*.22,1,-.47],[bok*.22,.94,-.53],czern)
+    rura([bok*.22,.94,-.53],[bok*.22,.88,-.45],czern)
+  }
+  bryla(rower,new T.TorusGeometry(.098,.011,5,24),czern,.075,.3,0).rotation.y=Math.PI/2
+  for(const y of [.205,.395])rura([.075,y,0],[.075,.34,.55],0x384759)
+  stozek(rower,biel,0,.58,-.06,.039,.037,.19).rotation.x=.19
+  function poza(s,stok=0,stroj=wariant){
+    const kit=stroj==='mieta',kucyk=kit||stroj==='warkocz'
+    wlosy.visible=kucyk
+    materialy.get(koszulka).color.set(trener?0x1253ad:kit?0x12cbbb:0xff501d)
+    tulow.scale.x=kucyk?.88:1
+    wlosy.rotation.x=.32+.21*Math.sin(s.ruch*2)
+    if(trener){
+      for(const oko of oczy)oko.scale.y=Math.sin(s.t*2)>.992?.002:.017
+      usta.scale.y=.007+.008*Math.abs(Math.sin(s.t*5))
+    }
     const jazda=s.tryb==='rower'
     rower.visible=jazda
     const f=s.ruch
-    const bieg= Math.min(1,s.v/1.5)
+    const bieg=Math.min(1,s.v/1.5)
+    const intens=Math.min(1,s.v/5)
+    const stoj=Math.max(0,Math.min(1,(s.v-6.5)/2))
+    const meta=s.stan==='koniec'&&s.m>=800
+    const oddech=.007*Math.sin(s.t*3)*(1-bieg)
     const kuc=s.nisko?Math.min(1,s.nisko*5,(1.25-s.nisko)*5):0
     const lot=Math.sin(s.skok/.92*Math.PI)
-    biodra.position.set(jazda?0:.025*Math.sin(f)*bieg,jazda?1:.955-.043*Math.cos(2*f-2.14)*bieg-.33*kuc+.85*lot,jazda?.12:0)
-    tulow.rotation.x=jazda?-.78:-.13*bieg-.54*kuc
+    biodra.position.set(jazda?.034*stoj*Math.sin(f):.018*Math.sin(f)*bieg,jazda?.99+.065*stoj:.95+oddech-(.049+.023*Math.cos(2*f-2.14))*bieg-.33*kuc+.85*lot,jazda?.12-.09*stoj:0)
+    biodra.rotation.y=jazda?0:-.07*Math.cos(f+.5)*bieg
+    rower.rotation.z=.034*Math.sin(s.m*.055)*intens
+    biodra.rotation.z=jazda?rower.rotation.z:0
+    tulow.rotation.x=jazda?-.86:-.19*intens-.54*kuc-1.6*stok*bieg+oddech
     tulow.rotation.y=jazda?0:.16*Math.cos(f+.5)*bieg
     glowa.rotation.x=-tulow.rotation.x*.8
     for(const {udo,lydka,but,bok} of nogi){
       const t=f+(bok<0?Math.PI:0)
       if(jazda){
-        const y=.70-.16*Math.cos(t),z=.12+.16*Math.sin(t)
-        const kat=Math.acos(Math.hypot(y,z)/.878)
+        const y=biodra.position.y-.396-.16*Math.cos(t),z=biodra.position.z-.055+.16*Math.sin(t)
+        const kat=Math.acos(Math.min(1,Math.hypot(y,z)/.878))
         udo.rotation.x=Math.atan2(z,y)+kat
         lydka.rotation.x=-2*kat
       }else{
         // Faza podporu i powrotu stopy. Biodro i kolano rozwiązane z długości
         // obu kości, pięta wędruje pod pośladek w fazie lotu.
         const cykl=(t/(2*Math.PI))%1
-        const podp=cykl<.34
-        const u=podp?cykl/.34:(cykl-.34)/.66
-        const wykrok=Math.min(.39,.17+s.v*.049)*bieg
+        const czas=.48-.18*intens
+        const podp=cykl<czas
+        const u=podp?cykl/czas:(cykl-czas)/(1-czas)
+        const wykrok=Math.min(.34,czas*s.v/(2*Math.max(.01,Math.min(1.7,s.v/2.5))))*bieg
         const z=podp?wykrok*(1-2*u):-wykrok*Math.cos(Math.PI*u)
-        const podnies=podp?0:bieg*Math.sin(Math.PI*u)**2*(.29+.17*Math.sin(2*Math.PI*u))
+        const podnies=podp?0:bieg*Math.sin(Math.PI*u)**2*(.08+.31*intens+.14*intens*Math.sin(2*Math.PI*u))
         const wys=biodra.position.y-.087-podnies-.85*lot-.12*lot
         const d=Math.min(.877,Math.max(.16,Math.hypot(wys,z)))
         const kat=Math.acos((d*d-.443**2-.435**2)/(2*.443*.435))
@@ -136,9 +186,13 @@ export function zawodnik(){
       if(jazda)but.rotation.x=-(udo.rotation.x+lydka.rotation.x)
     }
     for(const {ramie,lokiec,bok} of rece){
-      ramie.rotation.z=.1*bok
-      ramie.rotation.x=jazda?.62:-.11-bieg*(.24-.72*Math.cos(f+.5)*bok)+kuc*.8
-      lokiec.rotation.x=jazda?.64:.19+bieg*(1.15+.15*Math.cos(f+.5)*bok)
+      ramie.rotation.z=(meta||s.kibic?2.54+.28*Math.sin(s.t*6):.1)*bok
+      ramie.rotation.x=jazda?.83:meta||s.kibic?0:-.11-bieg*(.24+(.44+.37*intens)*Math.cos(f-.92)*bok)+kuc*.8
+      lokiec.rotation.x=jazda?.57:meta||s.kibic?.32:.19+bieg*(.26+Math.min(.9,intens*1.35)+.15*Math.cos(f+.5)*bok)
+    }
+    for(const {korba,pedal,bok} of korby){
+      korba.rotation.x=-f+(bok<0?Math.PI:0)
+      pedal.rotation.x=-korba.rotation.x
     }
     for(const k of kola) k.rotation.x=-s.m/.337
   }

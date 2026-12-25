@@ -174,7 +174,7 @@ function ustaw(){
 }
 function rysuj(dt){
   if(brakObrazu)return
-  swiat.rysuj(kadr(g),dt)
+  swiat.rysuj(kadr(g,$('stroj').value),dt)
   napis('skala',canvas.dataset.skala==='100'?'':' · obraz '+canvas.dataset.skala+'%')
   if(dt===0)canvas.dataset.scena=JSON.stringify(swiat.info())
 }
@@ -304,7 +304,9 @@ function drogowskaz(){
   mow('Rozwidlenie za dwieście metrów. Wskaż kolejny odcinek albo zatrzymaj się na bramie.')
 }
 
-function przejdz(z,i){
+function przejdz(z,i,poprzednie){
+  const ciaglosc=kierunek!==null&&!z.punkt
+  const klawisze=poprzednie??[],cel=sterownik.cel
   const czas=performance.now(),kadencja=$('kadencja').value
   for(const k of ['tryb','naped','format'])$(k).value=z[k]
   $('bez').checked=z.bez
@@ -314,6 +316,10 @@ function przejdz(z,i){
   $('szlak').onchange()
   if(kierunek!==null)$('kadencja').value=kadencja
   start({...z,droga:[...z.droga,i]})
+  if(ciaglosc){
+    nastaw(cel)
+    for(const k of klawisze)trzymane.add(k)
+  }
   const ms=performance.now()-czas
   if(ms>500)pauza('Wczytano trasę. Wznów, gdy będziesz gotowy.','klatka',ms)
 }
@@ -337,6 +343,8 @@ window.addEventListener('message',e=>{
     if(r.odcinki)rekordy.set(r.szlak,r.odcinki)
   }
   celSesji()
+  $('stroj').options[2].disabled=!e.data.stan.klubowy
+  if(!e.data.stan.klubowy&&$('stroj').value==='mieta')$('stroj').value='klub'
   const {ulubione=[],odwiedzone=[]}=e.data.stan
   $('trasy').replaceChildren()
   for(const d of ulubione){
@@ -410,6 +418,7 @@ function start(z=null){
   przycisk('bieg').textContent=jazda?'Pedałuj':'Bieg'
   $('regulator').hidden=przycisk('bieg').hidden
   $('suwak').hidden=!przycisk('bieg').hidden||$('naped').value==='studio'
+  $('puls').hidden=wyprawa.naped!=='symulator'||!lista?.some(x=>x.strefa)
   ostatniaV=tempoOd=0
   zapowiedz=-1
   live(z?'wznowienie':'start')
@@ -423,6 +432,7 @@ function start(z=null){
 }
 function koniec(){
   if(!document.body.classList.contains('gra'))return
+  const przedStop=[...trzymane]
   petla.stop()
   zapiszPomiar()
   g.akcja('stop')
@@ -449,7 +459,7 @@ function koniec(){
     if(z.droga.length<z.n){
       if(wyprawa.naped!=='studio')zachowaj(z)
       if(kierunek!==null&&!document.hidden&&!brakObrazu){
-        przejdz(z,kierunek)
+        przejdz(z,kierunek,przedStop)
         return
       }
       brama(z)
@@ -565,7 +575,7 @@ function klatka(t){
       g.duch=przebieg.krok(g.s)
       const delta=g.duch===null?'':('Duch · '+(g.s.m>=g.duch?'+':'')+Math.round(g.s.m-g.duch)+' m')
       const etap=wyprawa.droga.length-1
-      const instrukcja=pilot?.(g.s.m+800*etap,g.s.t+wyprawa.t,g.s.v,dane?.wat,nap==='studio'?pakiet?.strefa:null)
+      const instrukcja=pilot?.(g.s.m+800*etap,g.s.t+wyprawa.t,g.s.v,dane?.wat,nap==='symulator'?+$('strefa').value:null)
       if(instrukcja&&blok!==instrukcja.nr){
         blok=instrukcja.nr
         live(instrukcja.pozostalo?'etap':'cel')
@@ -652,6 +662,7 @@ async function uruchom(){
   $('start').disabled=false
   $('start').onclick=()=>{komunikat='';start()}
   $('tryb').onchange=$('naped').onchange=$('bez').onchange=ustaw
+  $('stroj').onchange=()=>rysuj(0)
   $('grafika').onchange=()=>{
     if(swiat.jakosc($('grafika').value))rysuj(0)
     $('grafika').value=canvas.dataset.profil

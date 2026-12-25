@@ -28,6 +28,7 @@
 <label>Partner • symulacja<select id="partner"><option value="0">Bez partnera</option><option value="2">7,2 km/h</option><option value="3">10,8 km/h</option><option value="5">18 km/h</option><option value="8">28,8 km/h</option></select></label>
 <label>Komentarze<select id="czestosc"><option value="0">Na bieżąco</option><option value="20">Co 20 s</option><option value="60">Co minutę</option><option value="-1">Wyłączone</option></select></label>
 <label>Czesław<select id="stylC"><option value="przewodnik">Przewodnik</option><option value="spokojny">Komentator</option><option value="sport">Sportowy</option><option value="liczby">Tylko etapy</option></select></label>
+<label>Strój<select id="stroj"><option value="klub">Klub • M</option><option value="warkocz">Klub • K</option><option value="mieta" disabled>Turkus • klub World</option></select></label>
 <label>Grafika<select id="grafika"><option>Potato</option><option>Low</option><option selected>Medium</option><option>High</option><option>Ultra</option></select></label>
 <label>Światło<select id="pora"><option value="wschod">Świt</option><option value="dzien">Dzień</option><option value="wieczor">Zmierzch</option></select></label>
 </fieldset>
@@ -52,6 +53,7 @@
 <button data-akcja="przysiad">Przysiad</button>
 <button data-akcja="bieg">Bieg</button>
 <label id="suwak">Kadencja <input id="kadencja" type="range" min="0" max="190" step="1" value="150"></label>
+<label id="puls" hidden>Strefa · symulacja<select id="strefa"><option value="">Brak</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
 </div></div>
 <div class="trener"><!--trener--><div><small>Czesław</small><p role="status" id="tekst">Zaczynamy spokojnie. Każdą przeszkodę możesz ominąć.</p></div></div>
 <footer>Wirtualna trasa &nbsp; • &nbsp; Tylko gra<span id="skala"></span> <span id="fps"></span></footer>

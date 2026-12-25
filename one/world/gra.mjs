@@ -233,6 +233,6 @@ export function regulator(tryb){
 }
 
 // Jednokierunkowa granica renderera. Brak sterowania, sesji i referencji do stanu gry.
-export function kadr({s,duch,partner,naTrasie}){
-  return Object.freeze({s:Object.freeze({...s}),duch,partner,naTrasie:i=>({...naTrasie(i)})})
+export function kadr({s,duch,partner,naTrasie},stroj){
+  return Object.freeze({s:Object.freeze({...s}),stroj,duch,partner,naTrasie:i=>({...naTrasie(i)})})
 }
