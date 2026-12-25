@@ -17,3 +17,17 @@ test('1 • przełęcze, rozjazdy i izolacja zapisu',()=>{
  assert.throws(()=>a(k,{op:'etap',z:{...z,droga:[0,3]}}))
  db.close()
 })
+import {prowadz} from '../one/world/atlas.mjs'
+test('2 • odcinki, odpoczynek, rekord i ostatni duch',()=>{
+ const p=prowadz([{rodzaj:'Bieg',metry:50,powtorzenia:2,postojSek:10}])
+ assert.equal(p(50,15).nazwa,'Postój')
+ assert.equal(p(50,25).nazwa,'Bieg')
+ assert.equal(p(100,50).nazwa,'Odcinki ukończone')
+ const db=new DatabaseSync(':memory:'),a=szlakiOne(db)
+ const q={op:'duch',klucz:'iten/rower/symulator/true',slad:Array.from({length:161},(_,i)=>i)}
+ a(k,q);a(k,{...q,slad:q.slad.map(i=>2*i)})
+ assert.equal(a(k,{op:'stan'}).duchy[0].czas,160)
+ assert.equal(a({...k,konto:'y'},{op:'stan'}).duchy.length,0)
+ assert.throws(()=>a(k,{...q,slad:[0]}))
+ db.close()
+})

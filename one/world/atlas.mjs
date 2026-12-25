@@ -24,3 +24,21 @@ export function mapa(i,n){
     punkty.map(([x,y],j)=>'<g data-szlak="'+j+'"><rect x="'+(x-37)+'" y="'+(y-12)+'" width="74" height="24" rx="8" fill="'+(j===i?'#fb762e':'#293644')+'"/><text x="'+x+'" y="'+(y+4)+'" fill="'+(j===i?'black':'white')+'" text-anchor="middle" font-size="12">'+szlaki[j].nazwa.split(' ·')[0]+'</text></g>').join('')+
     '<polyline transform="translate(0 146)" points="'+profil(i).join(' ')+'" fill="none" stroke="#6bdeca" stroke-width="2"/></svg>'
 }
+
+export function prowadz(lista){
+  const kroki=[]
+  for(const w of lista){
+    for(let i=0;i<(w.powtorzenia??1);i++){
+      if(i&&(w.przerwa||w.truchtSek||w.postojSek))kroki.push({nazwa:w.postojSek?'Postój':'Trucht',m:w.przerwa,t:w.truchtSek||w.postojSek})
+      kroki.push({nazwa:w.rodzaj,m:w.metry,t:w.sekundy})
+    }
+  }
+  let nr=0,m=0,t=0
+  return (metry,czas)=>{
+    let x=kroki[nr]
+    if(x&&(x.m?metry-m>=x.m:czas-t>=x.t)){
+      m=metry;t=czas;x=kroki[++nr]
+    }
+    return x?{nazwa:x.nazwa,nr,pozostalo:x.m?Math.ceil(x.m-metry+m)+' m':Math.ceil(x.t-czas+t)+' s',dalej:kroki[nr+1]?.nazwa}:{nazwa:'Odcinki ukończone',nr,pozostalo:''}
+  }
+}

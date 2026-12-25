@@ -388,7 +388,11 @@ function azymut(m){
     czesc.position.y=y
     duch.add(czesc)
   }
-  scena.add(duch)
+  const partner=duch.clone()
+  const zloto=blask.clone()
+  zloto.color.set(0xffbf42)
+  for(const p of partner.children)p.material=zloto
+  scena.add(duch,partner)
   const biegacz=zawodnik()
   scena.add(biegacz.baza)
   const cien=dodaj(new T.CircleGeometry(1,24),new T.MeshBasicMaterial({color:0x321f26,transparent:true,opacity:.32}))
@@ -535,6 +539,8 @@ function azymut(m){
     }
     const x=s.x*1.63
     const v=szlak(s.m,x)
+    partner.visible=Number.isFinite(g.partner)&&g.partner<=800&&Math.abs(g.partner-s.m)<65
+    if(partner.visible)partner.position.copy(szlak(g.partner,1.62))
     duch.visible=Number.isFinite(g.duch)&&g.duch>s.m+.5&&g.duch<s.m+65
     if(duch.visible)duch.position.copy(szlak(g.duch,-1.62))
     biegacz.baza.position.copy(v)

@@ -2,9 +2,9 @@
   "kalendarz.html": "f6d2229bcf6a9add732275c125e9486e87ca8964a5e223cb9ed2c8f9cb2e106f",
   "css/styl-biegamy.css": "ee45a46a5d5f9c634ace9c3a27ca326532a9abfa5641a477d7894b090bbba742",
   "logo_transparent.png": "688c3c9aa6011aa9f12aa07478dc8629bdacdfec74b53caf5c9a49c351d3cf09",
-  "world/index.html": "47a574748e17cecf00831310732199ffe4b335d3ce401c1b5910486ebfa48625",
-  "world/start.mjs": "b6a159be8466036acd52db010d7b6c9bc6fd4f66f4a984e4dd58691e8db8d968",
-  "world/swiat.mjs": "bcf4288e84c22a0cb32bc74f27176766848193dcbe705e6d5bffed11010a12c3",
+  "world/index.html": "cae843833efab7ea20ce691ece1b4d2e245d170b5fb8f6ab24f52141e0881a97",
+  "world/start.mjs": "119ec944e3c0bd2f8687be362ca926ca4bcb67a460550c0d9e39c31de4b4b084",
+  "world/swiat.mjs": "8f12a0b75f496f2caf08d08f2cc33e76c67bc9888c0c08137dc7e05a5d8eef0e",
   "world/postac.mjs": "2b27d399dcd63d178afceb0e220ae0bb068665c23674e1a71b88b5f03e581b5c",
   "world/styl.css": "2e526589a6f7d15cc30805258e814e4f0ae1c7eb2de3df06b389590cb3d4d1db",
   "world/gra.mjs": "6a6bebb24c445ad889488c3e65274c4492f9d0c78950b584c977886b20237dfd",
@@ -28,5 +28,5 @@
   "supabase/functions/_shared/reguly-treningow.mjs": "0c13a6701b3c348fb69b451a5118f9a85cb776627c2d055c9134a88bf2ddb1a7",
   "world/portret.mjs": "93ebee17affdd70ae72be2351b2cde6fd0207297bb40eeb066743d784e57a827",
   "world/trasy.mjs": "d8c0186bf57075839fe3d70a674de99317ec7b4af3922fae3f4f781a3fb2d824",
-  "world/atlas.mjs": "2281dfea0759c02c8be5e0c5df38e311d92a70f66b8354b8599e3ad8288f0a73"
+  "world/atlas.mjs": "e6de9213ab6d2ff9b8fea9f1f38619d23dfd0bcbfde9fc01e753f73ad7b7d15d"
 }

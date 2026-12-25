@@ -7,15 +7,18 @@ let swiat,g=gra(),biegnie=false,ostatni=0,klatki=0,od=0
 let komunikat='',gest='',waznyDo=0,ostatniaProba=0
 let brakObrazu=false
 const adapter=ruch()
-const wyniki=new Map()
+const wyniki=new Map(),best=new Map()
+let odcinki=[],pilot,blok
 let przebieg,poprzedni,klucz,plan=''
 const wariant=()=>['szlak','tryb','naped'].map(id=>$(id).value).join('/')+'/'+$('bez').checked
 function celSesji(){
   const czas=wyniki.get(wariant())?.[160]
-  napis('wczoraj',(czas?'Duch poprzedniej pętli · '+czas.toFixed(2)+' s':'Duch pojawi się po ukończeniu pętli w tej sesji.')+(plan?' · '+plan:''))
+  napis('wczoraj',(czas?'Duch poprzedniej pętli · '+czas.toFixed(2)+' s':'Duch pojawi się po ukończeniu pętli w tej sesji.')+(best.has(wariant())?' · Rekord '+best.get(wariant()).toFixed(2)+' s':'')+(plan?' · '+plan:''))
 }
 window.addEventListener('message',e=>{
   if(parent===window||e.source!==parent||e.origin!==location.origin||e.data?.typ!=='planWorld')return
+  odcinki=e.data.odcinki??[]
+  $('format').querySelector('[value=plan]').disabled=!odcinki.length
   plan=String(e.data.plan).slice(0,100)
   celSesji()
 })
@@ -155,7 +158,7 @@ function wyswietl(){
   const postep=document.querySelector('progress')
   if(postep.value!==metry)postep.value=metry
 }
-import {mapa,wysokosc,kierunki,dystanse,poprawny} from './atlas.mjs'
+import {prowadz,mapa,wysokosc,kierunki,dystanse,poprawny} from './atlas.mjs'
 let wyprawa,zapisana,cykl=-1
 function wyslij(typ,dane){
   if(parent!==window)parent.postMessage({typ,...dane},location.origin)
@@ -204,6 +207,10 @@ function brama(z){
 }
 window.addEventListener('message',e=>{
   if(parent===window||e.source!==parent||e.origin!==location.origin||e.data?.typ!=='atlas')return
+  for(const r of e.data.stan.duchy??[]){
+    wyniki.set(r.szlak,JSON.parse(r.slad));best.set(r.szlak,r.czas)
+  }
+  celSesji()
   const z=e.data.stan.etap
   zapisana=poprawny(z)&&z.droga.length<z.n?z:null
   $('wznow').hidden=!zapisana
@@ -213,6 +220,9 @@ function start(z=null){
   wyprawa=z??{n:+$('etapy').value,droga:[$('szlak').selectedIndex],tryb:$('tryb').value,naped:$('naped').value,format:$('format').value,bez:$('bez').checked,t:0}
   $('wezel').hidden=true
   cykl=-1
+  if(!z)pilot=wyprawa.format==='interwaly'?prowadz([{rodzaj:'Mocniej',metry:150,powtorzenia:4,przerwa:50},{rodzaj:'Schłodzenie',metry:50}]):wyprawa.format==='plan'?prowadz(odcinki):null
+  else if(wyprawa.format==='interwaly')pilot=prowadz([{rodzaj:'Mocniej',metry:150,powtorzenia:4,przerwa:50},{rodzaj:'Schłodzenie',metry:50}])
+  blok=null
   klucz=wariant()
   poprzedni=wyniki.get(klucz)
   przebieg=proba(poprzedni)
@@ -267,6 +277,7 @@ function koniec(){
   const zapis=przebieg.meta()
   if(zapis){
     wyniki.set(klucz,zapis)
+    wyslij('duch',{klucz,slad:zapis})
     const z={...wyprawa,t:wyprawa.t+g.s.t}
     if(z.droga.length<z.n){
       zachowaj(z)
@@ -371,7 +382,14 @@ function klatka(t){
       pogoda()
       g.duch=przebieg.krok(g.s)
       const delta=g.duch===null?'':('Duch · '+(g.s.m>=g.duch?'+':'')+Math.round(g.s.m-g.duch)+' m')
-      napis('roznica',[$('format').value==='wyzwanie'?g.s.monety+' / 12 obręczy':'',delta].filter(Boolean).join(' · '))
+      const etap=wyprawa.droga.length-1
+      const instrukcja=pilot?.(g.s.m+(wyprawa.format==='plan'?800*etap:0),g.s.t+wyprawa.t)
+      if(instrukcja&&blok!==instrukcja.nr){
+        blok=instrukcja.nr
+        mow(instrukcja.nazwa+' '+instrukcja.pozostalo,'liczy')
+      }
+      g.partner=+$('partner').value?g.s.t*+$('partner').value:null
+      napis('roznica',[instrukcja&&instrukcja.nazwa+' '+instrukcja.pozostalo,g.partner!==null?'Partner (sym.) '+Math.round(g.s.m-g.partner)+' m':'',$('format').value==='wyzwanie'?g.s.monety+' / 12 obręczy':'',delta].filter(Boolean).join(' · '))
       if(e==='moneta')mow('Obręcz złapana. Dziesięć punktów!','liczy')
       if(e==='sukces')mow('Ładnie minięte!','macha')
       if(e==='omin')mow('Następną przeszkodę możesz ominąć bokiem.','slucha')
