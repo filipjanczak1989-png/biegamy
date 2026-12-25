@@ -2,7 +2,7 @@
 
 Baza 11ab4418bb6c7429456e1543bd84a3d40f18633d. Identyfikator łączy ekran z plikami galerii. Warianty ról są osobnymi pozycjami. Zakres to odwiedzone punkty wejścia, nie wszystkie kombinacje rekordów i stanów formularzy. Status odbioru oznacza weryfikację techniczną w Chromium, nie akceptację Dyrektora ani certyfikat WCAG.
 
-Etap • I · fundamenty
+Etap • III–V • Centrum dnia, kalendarz, analiza i Coach Pro
 
 | ID | Obszar | Ekran | Status |
 |---|---|---|---|
@@ -41,7 +41,7 @@ Etap • I · fundamenty
 |P13|Publiczne i wejście|kontakt|W TRAKCIE|
 |P14|Publiczne i wejście|zacznij|W TRAKCIE|
 |P15|Publiczne i wejście|powitanie|W TRAKCIE|
-|P16|Publiczne i wejście|genesis|PODŁĄCZONY DO ONE|
+|P16|Publiczne i wejście|genesis|W TRAKCIE|
 |P17|Publiczne i wejście|ograniczenia|W TRAKCIE|
 |P18|Publiczne i wejście|bez-internetu|W TRAKCIE|
 |P19|Publiczne i wejście|stanowisko|W TRAKCIE|
@@ -53,11 +53,11 @@ Etap • I · fundamenty
 |RS4|Recepcja · Studio OS|Na żywo|W TRAKCIE|
 |RS5|Recepcja · Studio OS|Wyposażenie|W TRAKCIE|
 |RS6|Recepcja · Studio OS|Zespół|W TRAKCIE|
-|T0|Trener|Pulpit|W TRAKCIE|
+|T0|Trener|Pulpit|PODŁĄCZONY DO ONE|
 |T1|Trener|Poranny przegląd|W TRAKCIE|
-|T2|Trener|Zespół|W TRAKCIE|
+|T2|Trener|Zespół|PODŁĄCZONY DO ONE|
 |T3|Trener|Czesław|W TRAKCIE|
-|T4|Trener|Warsztat planów|W TRAKCIE|
+|T4|Trener|Warsztat planów|PODŁĄCZONY DO ONE|
 |T5|Trener|Porównanie zawodników|W TRAKCIE|
 |T6|Trener|Rozmowy|W TRAKCIE|
 |T7|Trener|Zawody|W TRAKCIE|
@@ -112,25 +112,25 @@ Etap • I · fundamenty
 |WS12|Właściciel · Studio OS|Modele abonamentów|W TRAKCIE|
 |WS13|Właściciel · Studio OS|Marka|W TRAKCIE|
 |WS14|Właściciel · Studio OS|Ustawienia|W TRAKCIE|
-|Z0|Zawodnik|Pulpit|PODŁĄCZONY DO ONE|
-|Z1|Zawodnik|Mój dzień|W TRAKCIE|
-|Z2|Zawodnik|Czesław|W TRAKCIE|
-|Z3|Zawodnik|Moje wizyty|W TRAKCIE|
-|Z5|Zawodnik|Kalendarz|W TRAKCIE|
-|Z6|Zawodnik|Plan i wykonanie|W TRAKCIE|
-|Z7|Zawodnik|Dziennik treningów|W TRAKCIE|
-|Z8|Zawodnik|Generator planu|W TRAKCIE|
-|Z9|Zawodnik|Starty|W TRAKCIE|
-|Z10|Zawodnik|Historia|W TRAKCIE|
-|Z11|Zawodnik|Forma i analiza|W TRAKCIE|
-|Z12|Zawodnik|Profil sportowy|W TRAKCIE|
-|Z13|Zawodnik|Porównywarka|W TRAKCIE|
-|Z14|Zawodnik|Cele|W TRAKCIE|
-|Z15|Zawodnik|Wyzwania|W TRAKCIE|
-|Z16|Zawodnik|Odznaki|W TRAKCIE|
-|Z17|Zawodnik|Jedzenie|W TRAKCIE|
-|Z18|Zawodnik|Dziennik żywieniowy|W TRAKCIE|
-|Z19|Zawodnik|Ból i dyskomfort|W TRAKCIE|
+|Z0|Zawodnik|Pulpit|ODEBRANY W CHROMIUM|
+|Z1|Zawodnik|Mój dzień|ODEBRANY W CHROMIUM|
+|Z2|Zawodnik|Czesław|ODEBRANY W CHROMIUM|
+|Z3|Zawodnik|Moje wizyty|ODEBRANY W CHROMIUM|
+|Z5|Zawodnik|Kalendarz|ODEBRANY W CHROMIUM|
+|Z6|Zawodnik|Plan i wykonanie|ODEBRANY W CHROMIUM|
+|Z7|Zawodnik|Dziennik treningów|ODEBRANY W CHROMIUM|
+|Z8|Zawodnik|Generator planu|ODEBRANY W CHROMIUM|
+|Z9|Zawodnik|Starty|ODEBRANY W CHROMIUM|
+|Z10|Zawodnik|Historia|ODEBRANY W CHROMIUM|
+|Z11|Zawodnik|Forma i analiza|ODEBRANY W CHROMIUM|
+|Z12|Zawodnik|Profil sportowy|ODEBRANY W CHROMIUM|
+|Z13|Zawodnik|Porównywarka|ODEBRANY W CHROMIUM|
+|Z14|Zawodnik|Cele|ODEBRANY W CHROMIUM|
+|Z15|Zawodnik|Wyzwania|ODEBRANY W CHROMIUM|
+|Z16|Zawodnik|Odznaki|ODEBRANY W CHROMIUM|
+|Z17|Zawodnik|Jedzenie|ODEBRANY W CHROMIUM|
+|Z18|Zawodnik|Dziennik żywieniowy|ODEBRANY W CHROMIUM|
+|Z19|Zawodnik|Ból i dyskomfort|ODEBRANY W CHROMIUM|
 |Z20|Zawodnik|Wiadomości|W TRAKCIE|
 |Z21|Zawodnik|Powiadomienia|W TRAKCIE|
 |Z22|Zawodnik|Społeczność|W TRAKCIE|

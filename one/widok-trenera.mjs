@@ -1,3 +1,4 @@
+import {filtrStrony} from './signature.mjs'
 import {klucz,km,czas,dodaj,dzienPl,dzis,opis,edytorJednostki,planRaportu,porownanie,ile} from './widok-planu.mjs'
 import {POZABIEGOWE} from './rodzaje.mjs'
 import {SYGNALY_FORMY} from './widok-analizy.mjs'
@@ -111,6 +112,13 @@ export async function widokZespolu({root,el,przycisk,lista,api},otworz){
         przycisk(r,'Profil sportowy',()=>otworz('Profil sportowy',a.id)).setAttribute('aria-label','Profil sportowy · '+a.nazwa)
         przycisk(r,'Notatki i bloki',()=>otworz('Notatki i bloki',a.id)).setAttribute('aria-label','Notatki i bloki · '+a.nazwa)
       }
+    }
+    const filtr=filtrStrony(skrot,'Szukaj wśród widocznych osób',Array.from(spis.children,b=>[b,b.dataset.osoba]))
+    if(filtr){
+      const uklad=el(filtr,'button','Układ kart')
+      uklad.type='button'
+      uklad.setAttribute('aria-pressed','false')
+      uklad.onclick=()=>uklad.setAttribute('aria-pressed',String(spis.classList.toggle('ds-karty')))
     }
     if(!p.osoby.length)el(spis,'p',grupa?'W tej grupie nie ma nikogo.':'Nie masz jeszcze podopiecznych ze zgodą.')
     if(p.stron>1){

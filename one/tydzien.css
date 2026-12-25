@@ -29,3 +29,16 @@ body{background:#101114;color:#f8f8fb;padding:clamp(10px,2vw,24px);font-variant-
 .week-wrap .day-col{background:#111317}
 .week-wrap .day-col>div{background:#202329!important;border-left:3px solid #ff763d!important;border-radius:6px!important}
 @media(max-width:800px){.week-wrap{grid-template-columns:104px minmax(0,1fr)}}
+/* Kalendarz osadzony w One. Schemat kolorów dziedziczy po elemencie iframe. */
+body{background:#07070a}
+.week-wrap{border:0}
+.week-wrap .day-header{border-radius:10px 10px 0 0}
+.week-wrap .day-col>div{padding:14px 10px!important}
+@media(prefers-color-scheme:light){
+ body,.week-wrap{background:#f8f5ee;color:#191815}
+ #week-label,.week-wrap .day-header,.week-wrap .day-header *{color:#292620!important}
+ .week-wrap .day-header{background:#e8e1d3}
+ .week-wrap .day-col{background:#f8f5ee}
+ .week-wrap .day-col>div{background:white!important}
+ .week-wrap .day-col>div,.week-wrap .day-col>div *{color:#27241f!important}
+}

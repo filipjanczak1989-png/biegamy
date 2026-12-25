@@ -1,4 +1,4 @@
-import {el,ikona,karta,kafel,plytki,pierscien,pasekPlanu,iskra,niepowodzenie} from './signature.mjs'
+import {el,ikona,karta,kafel,plytki,pierscien,pasekPlanu,iskra,niepowodzenie,struktura} from './signature.mjs'
 import {km,czas,opis,opisWpisu,odcinkiDnia,dzienPl,ile,dodaj,wynik} from './widok-planu.mjs'
 import {wyborStartu} from './wybor-startu.mjs'
 import {SYGNALY} from './widok-trenera.mjs'
@@ -41,6 +41,7 @@ function trescDnia(p,t,{przycisk,otworz,wpisz},wpisy,plan){
     el(p,'h2',x.typ)
     if(minuty)el(p,'strong',minuty,'sig-miara')
     if(x.odcinki){
+      struktura(p,x.odcinki,odcinkiDnia(x.odcinki))
       const l=el(p,'ul','','sig-odcinki')
       for(const [liczba,co] of odcinkiDnia(x.odcinki))el(el(l,'li'),'b',liczba).after(' '+co)
     }
@@ -163,7 +164,25 @@ export async function centrumDnia(p,{api,przycisk,otworz,ustalCel,a,studio=null,
   g.append('Dziś · '+new Date(dzien+'T12:00Z').toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}))
   if(t){
     trescDnia(dzis,t,{przycisk,otworz,wpisz},[ka,ka2].flatMap(k=>k?.wpisy??[]),[t,t2].flatMap(x=>x?.jednostki??[]))
-    pasTygodnia(dzis,t)
+    const podglad=el(dzis,'div','','ds-dzien')
+    const tresc=el(podglad,'div')
+    tresc.setAttribute('aria-live','polite')
+    const pas=pasTygodnia(podglad,t,data=>{
+      const plan=t.jednostki.filter(x=>x.data===data)
+      const dodatkowe=t.pozaPlanem.filter(x=>x.dzien===data)
+      const inne=(ka?.wpisy??[]).filter(w=>w.dzien===data&&(w.co!=='trening'||w.organizacja))
+      tresc.replaceChildren()
+      el(tresc,'b',dzienPl(data))
+      for(const x of plan)el(tresc,'p',opis(x)+' · '+(STANY[x.stan]??x.stan))
+      for(const x of dodatkowe)el(tresc,'p','Poza planem · '+x.rodzaj)
+      for(const x of inne)el(tresc,'p',opisWpisu(x))
+      if(!plan.length&&!dodatkowe.length&&!inne.length)el(tresc,'p','Brak wpisów w tym dniu.')
+      for(const w of pas.children)w.firstElementChild.setAttribute('aria-pressed',String(w.dataset.data===data))
+    })
+    for(const [i,w] of Array.from(pas.children).entries())w.dataset.data=dodaj(t.od,i)
+    podglad.prepend(pas)
+    el(tresc,'span','Wybierz dzień, aby podejrzeć plan tygodnia.')
+    dzis.dataset.sport=t.jednostki.some(x=>x.data===t.dzis&&x.stan!=='odpoczynek')?'trening':'wolne'
   }else niepowodzenie(dzis,'Nie udało się wczytać planu. Odśwież stronę za chwilę.')
   const sprawy=naTeraz({an,tr,st,t},a.cel)
   if(sprawy.length){

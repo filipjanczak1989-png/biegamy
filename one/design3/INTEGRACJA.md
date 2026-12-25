@@ -9,3 +9,7 @@ Macierz ../DESIGN-PARYTET.md i galeria odbiorowa posługują się tymi samymi id
 ## I. Fundamenty
 
 Pliki design3/one.css i motyw.mjs, lokalne media i licencja OFL. Publiczne.mjs zawiera ścisłą listę statycznych zasobów. Po zmianie listy restart gospodarza jest konieczny. Podłączono znaczniki w index.html, convergence/centrum.html, convergence/dokumenty.mjs, ograniczenia.mjs i studio/ekran/stanowisko.html. Fallback PWA ma własny arkusz convergence/bez-internetu.css. Bez modyfikacji polityki CSP. Ustawienie jasnego motywu działa przez natywne pole i CSS :has. Panel i konto pamiętają wybór w obrębie karty. Obszar publiczny zachowuje działanie bez skryptów.
+
+## III–V. Priorytety sportowe
+
+Przenieść razem signature.mjs, widok-startu.mjs, widok-trenera.mjs, widok-treningow.mjs, tydzien.css i design3/sport.css. W galerii Z0, Z5–7, Z11, T0, T2, T4. Zachować adapter tygodnia i obliczenia formy. Pasek tygodnia zmienia podgląd, akcje treningu pozostają związane z dzisiaj. Segmenty mają równą szerokość, kreski oznaczają powtórzenia. Synchronizacja wykresów tylko dla tej samej osi. Wyszukiwanie działa w obrębie pobranej strony. Przełącznik kart nie zmienia kolejności. Brak zapisu filtrów i eksportu danych. Testy pierwszego zestawu 52/52. Klaudiusz III powinien skontrolować granice stronicowania, dat i uprawnień przy kolejnych zmianach.
