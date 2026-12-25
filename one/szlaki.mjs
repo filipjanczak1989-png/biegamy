@@ -1,4 +1,4 @@
-import {poprawny} from './world/atlas.mjs'
+import {poprawny,trasa} from './world/atlas.mjs'
 function sprawdz(ok){if(!ok)throw Object.assign(Error('World'),{kod:400})}
 export function szlakiOne(db,poziom=()=>1){
   db.exec('CREATE TABLE IF NOT EXISTS u3_stan(org TEXT,konto TEXT,dane TEXT,PRIMARY KEY(org,konto))')
@@ -11,7 +11,12 @@ export function szlakiOne(db,poziom=()=>1){
     const ja=[org,konto]
     const stan=JSON.parse(db.prepare('SELECT dane FROM u3_stan WHERE org=? AND konto=?').get(...ja)?.dane??'{}')
     const zapisz=()=>db.prepare('INSERT OR REPLACE INTO u3_stan VALUES(?,?,?)').run(...ja,JSON.stringify(stan))
-    if(q.op==='klub'){
+    if(q.op==='ulubione'){
+      sprawdz(trasa(q.droga))
+      const inne=(stan.ulubione??[]).filter(d=>d.join()!==q.droga.join())
+      stan.ulubione=q.usun?inne:[q.droga,...inne].slice(0,12)
+      zapisz()
+    }else if(q.op==='klub'){
       sprawdz(typeof q.klub==='string'&&(!q.klub||/^[A-Z0-9-]{3,18}$/.test(q.klub))&&['miedz','turkus','zloto'].includes(q.ramka))
       const prog=['miedz','turkus','zloto'].indexOf(q.ramka)+1
       if(prog>1&&q.ramka!==stan.ramka)sprawdz(poziom(k)>=prog)
@@ -34,7 +39,12 @@ export function szlakiOne(db,poziom=()=>1){
     }else if(q.op==='etap'){
       const z=q.z
       sprawdz(z===null||poprawny(z))
-      stan.etap=z&&{n:z.n,droga:z.droga,tryb:z.tryb,naped:z.naped,format:z.format,bez:z.bez,t:z.t}
+      if(z){
+        stan.odwiedzone=[...new Set([...(stan.odwiedzone??[]),...z.droga])]
+        stan.historia=[z.droga.at(-1),...(stan.historia??[])].slice(0,50)
+        if(z.droga.length===z.n&&z.n>1)stan.trofea=[...new Set([...(stan.trofea??[]),z.n])]
+      }
+      stan.etap=z&&z.droga.length<z.n?{n:z.n,droga:z.droga,tryb:z.tryb,naped:z.naped,format:z.format,bez:z.bez,t:z.t,cel:trasa(z.cel)?z.cel:undefined}:null
       zapisz()
     }else sprawdz(q.op==='stan')
     stan.duchy=db.prepare('SELECT szlak,czas,slad FROM u3_czas WHERE org=? AND konto=?').all(...ja)

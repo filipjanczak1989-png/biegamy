@@ -8,8 +8,11 @@ export function wysokosc(i,m){
 export function profil(i){
   return Array.from({length:81},(_,k)=>[k*4,57-5*wysokosc(i,k*10)])
 }
+export function trasa(d){
+  return Array.isArray(d)&&d.length>=1&&d.length<=50&&d.every((v,i)=>Number.isInteger(v)&&v>=0&&v<6&&(!i||kierunki(d[i-1]).includes(v)))
+}
 export function poprawny(z){
-  return z&&dystanse.includes(z.n)&&Array.isArray(z.droga)&&z.droga.length>0&&z.droga.length<=z.n&&
+  return z&&(dystanse.includes(z.n)||trasa(z.cel)&&z.cel.length===z.n)&&Array.isArray(z.droga)&&z.droga.length>0&&z.droga.length<=z.n&&
     z.droga.every((v,i)=>Number.isInteger(v)&&v>=0&&v<6&&(!i||kierunki(z.droga[i-1]).includes(v)))&&
     ['trening','przygoda','rower','dzieci'].includes(z.tryb)&&['symulator','klawisze','ruch'].includes(z.naped)&&
     ['trening','zawody','wyzwanie','interwaly','plan'].includes(z.format)&&typeof z.bez==='boolean'&&

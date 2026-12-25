@@ -12,12 +12,21 @@ export function krajobraz(canvas){
   const r=new T.WebGLRenderer({canvas,antialias:!procesor,powerPreference:'low-power'})
   const kolejka=kolejkaObrazu(r.getContext())
   canvas.addEventListener('webglcontextlost',kolejka.zwolnij)
-  let widok
+  let widok,rezerwa
+  function przygotuj(id){
+    if(rezerwa?.id===id)return
+    const trasa=szlaki.find(x=>x.id===id)
+    if(!trasa)throw RangeError()
+    rezerwa?.scena.zwolnij()
+    rezerwa={id,scena:zbuduj(trasa,r,canvas,kolejka,procesor)}
+  }
   function wybierz(id){
     const trasa=szlaki.find(x=>x.id===id)
     if(!trasa)throw RangeError()
     widok?.zwolnij()
-    widok=zbuduj(trasa,r,canvas,kolejka,procesor)
+    przygotuj(id)
+    widok=rezerwa.scena
+    rezerwa=null
     canvas.dataset.trasa=id
     return widok
   }
@@ -42,7 +51,7 @@ function azymut(m){
   Object.assign(slonce.shadow.camera,{left:-22,right:22,top:25,bottom:-25,near:1,far:110})
   slonce.shadow.camera.updateProjectionMatrix()
   slonce.shadow.normalBias=.018
-  r.shadowMap.type=T.PCFShadowMap
+
   scena.fog=new T.FogExp2(0xffe5bd,.0046)
   const niebo=new T.Mesh(new T.SphereGeometry(490,44,24),new T.ShaderMaterial({
     side:T.BackSide,depthWrite:false,
@@ -481,7 +490,7 @@ function azymut(m){
     if(procesor&&nazwa!=='Potato')nazwa='Low'
     if(aktywna===nazwa&&!odtworz)return false
     aktywna=nazwa
-    skalaDynamiczna=procesor?.64:1
+    skalaDynamiczna=procesor?(nazwa==='Potato'?.52:.64):1
     wolne=0
     const [,mapa,ile]=profile[nazwa]
     r.shadowMap.enabled=mapa>0
@@ -591,6 +600,6 @@ function azymut(m){
     for(const z of zasoby)z?.dispose()
     r.renderLists.dispose()
   }
-  return {wybierz,zwolnij,gotowa:kolejka.gotowa,jakosc,pora,rysuj,rozmiar,info:()=>({...r.info.memory,wywolania:r.info.render.calls,trojkaty:r.info.render.triangles,programy:r.info.programs.length,profil:aktywna,skala:skalaDynamiczna,szerokosc:canvas.width,wysokosc:canvas.height})}
+  return {wybierz,przygotuj,zwolnij,gotowa:kolejka.gotowa,jakosc,pora,rysuj,rozmiar,info:()=>({...r.info.memory,wywolania:r.info.render.calls,trojkaty:r.info.render.triangles,programy:r.info.programs.length,profil:aktywna,skala:skalaDynamiczna,szerokosc:canvas.width,wysokosc:canvas.height})}
 }
 }

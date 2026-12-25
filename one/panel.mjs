@@ -79,10 +79,10 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
   window.addEventListener('message',async e=>{
     if(e.source!==okno.contentWindow||e.origin!=='null'||sygnal.aborted||sesja!==aktualna)return
     const w=e.data
-    if(gra&&['gotowyWorld','etap','duch'].includes(w?.typ)&&document.documentElement.hasAttribute('data-atlas')){
+    if(gra&&['gotowyWorld','etap','duch','ulubione'].includes(w?.typ)&&document.documentElement.hasAttribute('data-atlas')){
       try{
-        const stan=await api('atlas',w.typ==='gotowyWorld'?{op:'stan'}:w.typ==='duch'?{op:'duch',klucz:w.klucz,slad:w.slad}:{op:'etap',z:w.z})
-        if(!sygnal.aborted&&sesja===aktualna)okno.contentWindow.postMessage({typ:'atlas',stan:{etap:stan.etap,duchy:stan.duchy}},'*')
+        const stan=await api('atlas',w.typ==='gotowyWorld'?{op:'stan'}:w.typ==='ulubione'?{op:'ulubione',droga:w.droga,usun:w.usun}:w.typ==='duch'?{op:'duch',klucz:w.klucz,slad:w.slad}:{op:'etap',z:w.z})
+        if(!sygnal.aborted&&sesja===aktualna)okno.contentWindow.postMessage({typ:'atlas',stan:{ulubione:stan.ulubione,odwiedzone:stan.odwiedzone,etap:stan.etap,duchy:stan.duchy}},'*')
       }catch{if(!sygnal.aborted)opis.textContent='Archiwum World niedostępne. Gra działa w tej sesji.'}
     }
     if(gra&&w?.typ==='arena'&&startAreny?.sesja===aktualna){

@@ -178,7 +178,7 @@ function wyswietl(){
   if(postep.max!==dl)postep.max=dl
   if(postep.value!==metry+przed)postep.value=metry+przed
 }
-import {prowadz,mapa,wysokosc,kierunki,dystanse,poprawny} from './atlas.mjs'
+import {trasa,prowadz,mapa,wysokosc,kierunki,dystanse,poprawny} from './atlas.mjs'
 let wyprawa,zapisana,cykl=-1,arenaOd=null,ostatnieM=-1,pakiet=null,ostatnieT=-1,odczytMS
 window.addEventListener('message',e=>{
   if(parent===window||e.source!==parent||e.origin!==location.origin)return
@@ -235,6 +235,22 @@ function zachowaj(z){
   wyslij('etap',{z})
 }
 let kierunek=null
+const wybrana=()=>Array.from($('marszruta').value,c=>Number(c)-1)
+function wybierzDroge(d){
+  if(!trasa(d))return napis('kronika','Wybierz sąsiednie sektory, np. 12321.')
+  $('marszruta').value=d.map(i=>i+1).join('')
+  $('szlak').selectedIndex=d[0]
+  $('szlak').onchange()
+  if(![...$('etapy').options].some(o=>+o.value===d.length))$('etapy').add(new Option(d.length+' × 800 m',d.length))
+  $('etapy').value=d.length
+  napis('kronika',d.length+' etapów · '+new Set(d).size+' różnych sektorów')
+}
+$('dodaj').onclick=()=>{
+  const droga=wybrana()
+  wybierzDroge(droga)
+  if(trasa(droga))wyslij('ulubione',{droga})
+}
+$('marszruta').onchange=()=>wybierzDroge(wybrana())
 function drogowskaz(){
   const i=wyprawa.droga.at(-1),nr=wyprawa.droga.length
   const miejscowosci=[
@@ -254,14 +270,18 @@ function drogowskaz(){
   for(const [j,n] of kierunki(i).entries()){
     const b=document.createElement('button')
     b.textContent=(j?'← ':'→ ')+szlaki[n].nazwa.split(' ·')[0]
-    b.setAttribute('aria-pressed','false')
+    if(n===wyprawa.droga.at(-2))b.textContent+=' · zawróć'
+    if(n===wyprawa.cel?.[nr])kierunek=n
+    b.setAttribute('aria-pressed',String(n===kierunek))
     b.onclick=()=>{
       if(g.s.stan!=='gra')return
       kierunek=kierunek===n?null:n
+      if(kierunek!==null)swiat.przygotuj(szlaki[n].id)
       for(const x of wyb.children)x.setAttribute('aria-pressed',String(x===b&&kierunek!==null))
     }
     wyb.append(b)
   }
+  swiat.przygotuj(szlaki[kierunek??kierunki(i)[0]].id)
   mow('Rozwidlenie za dwieście metrów. Wskaż kolejny odcinek albo zatrzymaj się na bramie.')
 }
 
@@ -269,6 +289,7 @@ function przejdz(z,i){
   const czas=performance.now(),kadencja=$('kadencja').value
   for(const k of ['tryb','naped','format'])$(k).value=z[k]
   $('bez').checked=z.bez
+  if(![...$('etapy').options].some(o=>+o.value===z.n))$('etapy').add(new Option(z.n+' × 800 m',z.n))
   $('etapy').value=z.n
   $('szlak').selectedIndex=i
   $('szlak').onchange()
@@ -297,6 +318,17 @@ window.addEventListener('message',e=>{
     if(r.odcinki)rekordy.set(r.szlak,r.odcinki)
   }
   celSesji()
+  const {ulubione=[],odwiedzone=[]}=e.data.stan
+  $('trasy').replaceChildren()
+  for(const d of ulubione){
+    for(const usun of [false,true]){
+      const b=document.createElement('button')
+      b.textContent=usun?'Usuń':d.map(i=>i+1).join(' → ')
+      b.onclick=()=>usun?wyslij('ulubione',{droga:d,usun}):wybierzDroge(d)
+      $('trasy').append(b)
+    }
+  }
+  napis('kronika','Odkryte sektory '+odwiedzone.length+'/6 · '+odwiedzone.map(i=>szlaki[i].id).join(', '))
   const z=e.data.stan.etap
   zapisana=poprawny(z)&&z.droga.length<z.n?z:null
   $('wznow').hidden=!zapisana
@@ -310,6 +342,11 @@ function start(z=null){
     }
   }
   wyprawa=z??{n:+$('etapy').value,droga:[$('szlak').selectedIndex],tryb:$('tryb').value,naped:$('naped').value,format:$('format').value,bez:$('bez').checked,t:0}
+  if(!z&&$('marszruta').value&&arenaOd===null){
+    const d=wybrana()
+    if(!trasa(d)||d.length!==wyprawa.n||d[0]!==wyprawa.droga[0]){napis('info','Popraw lub wyczyść własną trasę w mapie.');return}
+    wyprawa.cel=d
+  }
   $('wezel').hidden=true
   $('rozwidlenie').hidden=true
   kierunek=null
@@ -385,7 +422,7 @@ function koniec(){
       }
       brama(z)
     }else if(z.n>1){
-      if(wyprawa.naped!=='studio')zachowaj(null)
+      if(wyprawa.naped!=='studio')wyslij('etap',{z})
       $('info').textContent+=' · Meta '+z.n*800+' m / '+z.t.toFixed(1)+' s'
     }
   }
