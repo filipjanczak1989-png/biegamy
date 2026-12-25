@@ -257,7 +257,7 @@ Kolumna „Blokuje”: **Beta**, **Migracja**, **—** (nie blokuje), **Decyzja*
 | Odznaki (130) i wyzwania | DZIAŁA | `zawodnik.html` | [P] zależą od poprawnego rodzaju biegu, zob. 3.1 | — |
 | Pojedynki | DZIAŁA | `wyzwania.html:85` | [P] kilometry, liczba biegów, tempo 5 km | — |
 | Zawody: dodanie, zapis, wynik | DZIAŁA | `races.html:853`, `:897` | [P] `zawody.mjs`. Dodaje trener, zapis i wynik wpisuje zawodnik. Bez publicznej listy uczestników. Przyszły zapis i cel ze starej aplikacji są na liście startów, a bez dystansu One o niego pyta (`migracja-powrot.test.mjs`, `proba-historii.py`) | — |
-| Miasto Dobra i akcje: zapisy, wkład, drużyny, firmy | CZĘŚCIOWO | `bieg.html:441`, `miasto*.html`, `firma-*` | [P] migawka i link do starego licznika, przykładowe ulice, bez zapisów | Migracja |
+| Miasto Dobra i akcje: zapisy, wkład, drużyny, firmy | CZĘŚCIOWO | `bieg.html:441`, `miasto*.html`, `firma-*` | [P] migawka i link do starego licznika, przykładowe ulice. W laboratorium działa już żywa ulica z zapisem zgody, wkładem i sumą z dzienników (`ulica.test.mjs`), w Becie jeszcze bez zapisów | Migracja |
 | Dostęp trenera do społeczności | BRAK | nie ustalałem | [P] 403 | Decyzja |
 | Radio, GIF, gra „Wyzwanie” | BRAK | `radio.html`, `gra.html` | [K] | Decyzja |
 
@@ -358,7 +358,7 @@ Pełna lista to B1–B15 w `convergence/KANDYDAT-BETA.md`. Najważniejsze: audyt
 | M-9 | Włączenie powiadomień na telefon (mechanizm gotowy, nieaktywny). Ustawienia są. Praca bez internetu działa od 25.12.2026 | decyzja Dyrektora |
 | M-10 | Zrobione na próbnym intervals.icu. Zostaje odbiór na prawdziwym zegarku i drugi zakres w zgłoszeniu aplikacji (`convergence/INTERVALS.md`) | prawdziwy odbiór zegarka |
 | M-11 | Żywienie: produkty z markami i kodami kreskowymi, dawne przepisy ze zdjęciami, włączenie wglądu trenera | treść zgody zdrowotnej |
-| M-12 | Miasto Dobra na żywo i filmy w rozmowach. Zawody z zapisami i wynikami są | — |
+| M-12 | Miasto Dobra na żywo i filmy w rozmowach. Zawody z zapisami i wynikami są. Ulica liczona z dzienników działa w laboratorium, do Bety potrzebuje tekstu zgody od prawnika | — |
 | M-13 | Dawna historia zdrowotna oraz los rozmowy z Czesławem | decyzje Filipa, brama prywatności AI |
 
 ## 5. Ustalenia, których nie było w spisie braków `RC3.md`

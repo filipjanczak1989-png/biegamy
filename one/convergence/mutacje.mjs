@@ -7,6 +7,7 @@ import {fileURLToPath} from 'node:url'
 // Czwarty element wskazuje plik testów uruchamiany najpierw. Mutacja przeżywa dopiero po wszystkich.
 const W='convergence-wizyty.test.mjs',Q='convergence-moderacja.test.mjs',U='convergence-usuwanie.test.mjs',Z='hosting-kopie.test.mjs',Y='hosting-gospodarz.test.mjs',I='convergence-intervals.test.mjs',J='convergence-sesje.test.mjs',D='convergence-duchy.test.mjs',P='convergence-pojemnosc.test.mjs'
 const F='convergence-fit.test.mjs',K='convergence-fit-kontrakt.test.mjs',L='convergence-live.test.mjs',R='convergence-router.test.mjs',B='convergence-kandydat.test.mjs',S='convergence-siec.test.mjs',O='convergence-okres.test.mjs',C='convergence-cel.test.mjs',T='convergence-studio.test.mjs',A='convergence-aplikacja.test.mjs',E='convergence-regulamin.test.mjs',H='hosting-gotowosc.test.mjs',$='rc3-wspolne.test.mjs'
+const MD='ulica.test.mjs',TD='trasa.test.mjs',ZL='zywe.test.mjs'
 const G='world/test.mjs',V='pokaz.test.mjs',X='convergence-zdjecia.test.mjs',N='convergence-logowanie.test.mjs',M='rc3-plan-tygodnia.test.mjs',PZ='plan-na-zegarek.test.mjs'
 const lista=[
   // Bramka FIT i jej drugi zamek.
@@ -83,7 +84,7 @@ const lista=[
   ['tozsamosc.mjs',"  Object.keys(q).every(k=>k==='typ'||wzor[q.typ].split(' ').includes(k))","  true"],
   ['tozsamosc.mjs',"      if(nowa&&!g.spis(SYSTEM).organizacje.includes(q.id))pakiety.usun(q.id)\n",""],
   ['tozsamosc.mjs',"trener:RODZAJE[q.rodzaj].trener}","trener:true}"],
-  ['../serwer.mjs',"      else if(typ==='demo'&&tozsamosc&&!tozsamosc.laboratorium)return res.writeHead(403).end('{}')\n",""],
+  ['../serwer.mjs',"      else if(typ==='demo'&&tozsamosc?.wejscieKontem)return res.writeHead(403).end('{}')\n",""],
   ['../platforma.mjs',"            odtworzProfil(a,w)\n            uspione.delete(zakres)","            uspione.delete(zakres)"],
   ['../platforma.mjs',"        if(zakres)uspione.set(zakres,zapisProfilu(zakres,{...a,zgoda:false,szkic:null}))\n",""],
   ['../platforma.mjs',"zapisProfilu(zakres,{...a,...zmiany.get(a)})).concat([...uspione.values()])})","zapisProfilu(zakres,{...a,...zmiany.get(a)}))})"],
@@ -170,7 +171,7 @@ const lista=[
   ["tozsamosc.mjs","        wymagaj(q.potwierdzenie===POTWIERDZENIE,400,'Brak potwierdzenia')\n","",U],
   ["tozsamosc.mjs","        wymagaj(q.konto===konto,403,'To nie jest konto z tej sesji')\n        return osobowe.kopia","        return osobowe.kopia",U],
   ["tozsamosc.mjs","        wymagaj(q.konto===konto,403,'To nie jest konto z tej sesji')\n        wymagaj(q.potwierdzenie","        wymagaj(q.potwierdzenie",U],
-  ["tozsamosc.mjs","        a.potwierdzPonownie(q.zeton,{dostawca:q.dostawca,dowod:q.dowod})\n        g.usunKonto","        g.usunKonto",U],
+  ["tozsamosc.mjs","        a.potwierdzPonownie(q.zeton,{dostawca:q.dostawca,dowod:q.dowod})\n        przedZamknieciem","        przedZamknieciem",U],
   ["tozsamosc.mjs","osobowe.kopia(a.potwierdzPonownie(q.zeton,{dostawca:q.dostawca,dowod:q.dowod}))","osobowe.kopia(konto)",U],
   ["tozsamosc.mjs","    dokoncz()\n    // wzmocniona:","    // wzmocniona:",U],
   ["tozsamosc.mjs","gotowe:osobowe.gotowe(konto)}","gotowe:true}",U],
@@ -592,7 +593,26 @@ const lista=[
   ["../plan-importu.mjs","w.dostawca!=='reczny'&&!['intervals'","!['intervals'",M],
   // Odłożone testy: tylko znane ustalenia odbioru, każde z nazwy.
   ["kandydat.mjs","w.todo===ustalenia.length&&znane","true",B],
-  ["kandydat.mjs","&&znane&&","&&",B]
+  ["kandydat.mjs","&&znane&&","&&",B],
+  // Ulica Miasta Dobra: zgoda, próg trzech osób, cofnięcie i usunięcie konta.
+  ["../heritage/ulica-one.mjs","if(k.rola!=='zawodnik'||k.zablokowane||k.org!==u.org)throw blad(403)","if(k.zablokowane||k.org!==u.org)throw blad(403)",MD],
+  ["../heritage/ulica-one.mjs","jawne=osob>=NAJMNIEJ||raport.stan==='archiwum'","jawne=osob>0",MD],
+  ["../heritage/ulica-one.mjs","        if(q.zgoda!==true)throw blad(400)\n","",MD],
+  ["../heritage/ulica-one.mjs","      if(q.op==='wyjdz')wyjdz.run(u.org,u.id,k.konto)\n","",MD],
+  ["../heritage/ulica-one.mjs","      if(k.rewizja!==s.rewizja)throw blad(409)\n","",MD],
+  ["../heritage/ulica-one.mjs","if([401,403,409].includes(e.kod))continue;throw e","throw e",MD],
+  ["../heritage/ulica-one.mjs","      if(k.org!==u.org)return null\n","",MD],
+  ["../heritage/ulica-one.mjs","        if(!otwarta())throw blad(409)\n","",MD],
+  ["tozsamosc.mjs","        przedZamknieciem?.(konto)\n","",MD],
+  ["../serwer.mjs","ulica&&bazaHeritage&&tozsamosc?.laboratorium&&","ulica&&bazaHeritage&&tozsamosc&&",MD],
+  // Czesław: ból poza pamięcią i bez propozycji, a słowa trenera tylko w oknie One.
+  ["../czeslaw/silnik.mjs","zrodlo:'brak',czesci:uloz(bol),zdrowie:true}","zrodlo:'brak',czesci:uloz(bol)}",TD],
+  ["../czeslaw/silnik.mjs","o.dzialania&&!bol?await rozpoznajDzialanie","o.dzialania?await rozpoznajDzialanie",TD],
+  ["../czeslaw-most.mjs",":{...dlaPowierzchni(w,powierzchnia),",":{...dlaPowierzchni(w,powierzchnia),...(notatka?{notatka}:{}),",TD],
+  // Żywe laboratorium: konta próbne tylko na zmyślonych danych, a cudze i przerwane studio zostaje nietknięte.
+  ["tozsamosc.mjs","  wymagaj(!osobyProbne||uwierzytelnienie?.laboratorium===true,503,'Konta próbne działają tylko w laboratorium')\n","",ZL],
+  ["../zywe/zbuduj.mjs","if(stan&&stan.wersja!==WERSJA)","if(false)",ZL],
+  ["../zywe/zbuduj.mjs","  for(const p of przerwane)renameSync(p,join(obok,basename(p)))\n","",ZL]
 ]
 // Poza listą, bo usunięcie nie zmienia wyniku:
 // - kontrola roli w otworz i przelacz oraz usunięcie starego uchwytu (powielają odmowę platformy One),
@@ -607,7 +627,7 @@ const lista=[
 // - słowo 'osobny' przy porównaniu decyzji w bramka-fit (wpis z inną decyzją nigdy nie trafia do dziennika),
 // - rola przy planowaniu tygodnia i w kalendarzu trenera (powielają odmowę platformy i zakresu planu),
 // - drugi zamek przy rozstrzyganiu kolizji FIT i przy zapisie GPX (bramka One pyta o tę samą decyzję operatora i sama daje tę odmowę).
-const testy=[R,F,K,L,B,O,C,T,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs',S,W,Q,U,Z,Y,D,P,I,J,E,H,$,M,'ra3-tydzien.test.mjs','rc3-dziennik.test.mjs','rc3-tydzien.test.mjs','plan-importu.test.mjs','convergence-rc2.test.mjs',G,V,X,N,PZ]
+const testy=[R,F,K,L,B,O,C,T,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs',S,W,Q,U,Z,Y,D,P,I,J,E,H,$,M,'ra3-tydzien.test.mjs','rc3-dziennik.test.mjs','rc3-tydzien.test.mjs','plan-importu.test.mjs','convergence-rc2.test.mjs',G,V,X,N,PZ,MD,TD,ZL]
 // Opcjonalne numery, np. 101-120 albo 180,184,252.
 const zakresy=/^\d+(-\d+)?(,\d+(-\d+)?)*$/.test(process.argv[2]??'')?process.argv[2].split(',').map(z=>z.split('-').map(Number)):[[1,Infinity]]
 const wybrane=lista.map((m,i)=>[i+1,m]).filter(([nr])=>zakresy.some(([od,po=od])=>nr>=od&&nr<=po))

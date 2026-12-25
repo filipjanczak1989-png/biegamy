@@ -24,6 +24,7 @@ World, Czesław Next i inne moduły powstają obok One, mają własnych właści
 | Kalendarz | dopuszczony | nic |
 | Studio OS (obiekt, karnety, zajęcia na żywo, urządzenia) | dopuszczony | niezależny odbiór tego wydania. Część 14 polityki prywatności i umowa ze studiem u prawnika. Bez tej części w polityce moduł zamyka się sam, a zwykłe studio One działa dalej |
 | Czesław, rozmowa o planie i dzienniku | tylko laboratorium | zdanie w polityce prywatności o rozmowach (30 dni), odbiór prywatności na serwerze testowym, decyzja Dyrektora. Odpowiada z danych, bez modelu AI. Model wymaga osobnej, zatwierdzonej zgody |
+| Ulica Miasta Dobra | tylko laboratorium | tekst zgody na udział u prawnika, rozdział w polityce prywatności, decyzja, kto zakłada ulicę w organizacji, odbiór prywatności. Liczy kilometry z dziennika tylko tych osób, które zapisały zgodę, a sumę pokazuje od trzech osób |
 | Wydarzenia Miasta Dobra | niedopuszczony | zapis zgody na udział publiczny w Genesis (tekst u prawnika), bo dziś żyje tylko w sesji; jeden mechanizm sumy po usunięciu konta (`heritage_akcja_odeszli`, a nie druga tabela `u3_suma`); tabele `heritage_ulice_publiczne` i `historia_ulic` w mapie danych; odbiór. Działa w osobnym laboratorium: `node one/universe-lab.mjs <projekt.json>` |
 | Czesław Live (bieg z GPS) | niedopuszczony | zapis do dziennika One zamiast własnej pamięci przeglądarki, zgoda na położenie, odbiór w terenie |
 | Aplikacja na Androida | niedopuszczony | ustalenie, dlaczego Samsung odrzuca instalację |

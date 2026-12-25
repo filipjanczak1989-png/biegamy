@@ -17,6 +17,7 @@ git fetch origin codex/one-grand-convergence
 git worktree add --detach "../$DIR" $SHA
 Set-Location "../$DIR"
 node one/instaluj.mjs                              # Sprawdzono składniki 32 Błędy 0
+node one/zywe/start.mjs --przygotuj                # buduje studio i jego historię. Zmierz czas i podaj go w raporcie
 git rev-parse HEAD                                 # ten sam numer
 git status --porcelain --untracked-files=all       # pusto
 ~~~
@@ -29,8 +30,9 @@ Gałąź `codex/centrum-ii-wspolne` stoi na Twoim `8a101961`, w którym ten przy
 |---|---|
 | Nowa sekcja na górze panelu | „Uruchom wspólne wydanie”, a obok początek SHA i to, że nie jest to nominacja |
 | Własny katalog i profil Chrome | oba mają w nazwie początek SHA, więc następne wydanie nie dotknie danych tego |
-| Ekrany | takie, jakie zobaczy tester (`start.mjs --demo --beta`). Bez tego One pokazuje starsze ekrany laboratorium: bez zapisu planu z generatora, bez zawodów, startów i rozmów zawodników |
-| Zegarek | jak przy RC2: gdy port 8191 jest wolny, startuje symulator intervals.icu. Da się wtedy przejść łączenie zegarka i plan na zegarek |
+| Ekrany | takie, jakie zobaczy tester. Centrum uruchamia żywe studio (`one/zywe/start.mjs`, opis w `../zywe/ZYWE-STUDIO.md`) i zostawia Filipa na pytaniu „Kim dziś jesteś?”. Kodów nie ma |
+| Pierwsze uruchomienie | buduje dziesięć tygodni historii, dlatego limit startu wynosi 10 minut. Z `--przygotuj` z części 1 okno otwiera się od razu |
+| Zegarek | gdy port 8191 jest wolny, startuje próbny intervals.icu z dzisiejszym biegiem Filipa. Da się przejść łączenie zegarka i plan na zegarek |
 | Następne wydanie | jedna linia: `wspolneSha` w `rc2.mjs` |
 
 ~~~powershell
@@ -73,7 +75,8 @@ Zestawów mutacji nie uruchamiaj na Windows. Robi to odbiór na Linuksie.
 Ekrany są z Bety, ale konta, dane i logowanie są laboratoryjne.
 
 - Nie ma pytań o zgody na dane o zdrowiu ani regulaminu. Dlatego „Ból i dyskomfort”, pomiary snu i HRV oraz zapis biegu z pliku FIT i GPX są otwarte. W Becie są zamknięte, dopóki nie ma zatwierdzonych tekstów i osobnej decyzji.
-- Kilometry na kafelku „Ten tydzień” są wymyślone, a dziennik startuje pusty.
+- Ludzie, treningi i ulica są zmyślone, ale powstały zwykłymi poleceniami One. Liczby na wszystkich ekranach mają się zgadzać. Gdy się nie zgadzają, to jest usterka.
+- Starsze ekrany prób zostają pod `one/convergence/start.mjs --demo`.
 
 Nie traktuj tego jako błędu ani jako gotowości.
 

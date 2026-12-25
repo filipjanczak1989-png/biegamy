@@ -15,6 +15,7 @@ Gałąź `codex/one-grand-convergence`, 25.12.2026. **Do niezależnego odbioru. 
 | Jedno konto, jeden kalendarz, jedno zwolnienie miejsc | to wydanie | `4de8ae7a`, `0ef1d0e0` |
 | Powrót między wydaniami, trzy powroty | to wydanie | `48a14a70`, `../hosting/POWROT.md` |
 | Wiele studiów, klubów i trenerów | to wydanie | `653701ae`, `../hosting/WIELE-ORGANIZACJI.md` |
+| **Żywe studio:** jedno wejście do całego One, ludzie z historią, trasa Dyrektora, Ulica Świetlików | to wydanie | `../zywe/ZYWE-STUDIO.md` |
 
 Rozliczone maszynowo: z 315 gałęzi repozytorium 280 jest w całości w tym wydaniu. Poza nim zostają te same grupy, co w `RC3.md` („Skład”), oraz:
 
@@ -29,7 +30,7 @@ Stan każdego modułu i powód, gdy nie jest dopuszczony: `MODULY.md`. Poza kata
 
 ## Odtworzenie
 
-Jak w `ODBIOR-RC3.md`, część 1. Różnice: 32 składniki zamiast 28, 39 prób Chromium i dwie próby, których bramka nie uruchamia sama:
+Jak w `ODBIOR-RC3.md`, część 1. Różnice: 32 składniki zamiast 28, 40 prób Chromium i dwie próby, których bramka nie uruchamia sama:
 
 ```bash
 node one/hosting/proba-wydan.mjs <czysta kopia 3e2d6845 po „node one/instaluj.mjs”>   # aktualizacja i powrót dwóch prawdziwych wydań
@@ -49,7 +50,11 @@ node one/hosting/pomiar-organizacji.mjs 1 30                                    
 9. **Czesław** (`czeslaw/`). Zdanie, które udaje polecenie, propozycja zatwierdzona po cofnięciu zgody, rozmowa trenera o zawodniku bez relacji, retencja. Moduł działa tylko w laboratorium: czy na pewno nie ma go w Becie.
 10. **Indeks w Genesis** (`genesis.mjs`: `g_czlonkostwa_konta`). Kopia ze starszego wydania po czyszczeniu ma wrócić do dawnej budowy, a starsze wydanie ma otworzyć bazę z indeksem.
 
+11. **Żywe studio i ulica** (`zywe/`, `heritage/ulica-one.mjs`). Czy konto próbne da się otworzyć na serwerze Bety. Czy z sumy ulicy da się policzyć czyjś wkład. Czy cofnięta zgoda albo usunięte konto coś zostawia. Czy ból zapisany w rozmowie z Czesławem trafi do pamięci.
+
 ## Zmiany w cudzych plikach, do przyjęcia albo odrzucenia
+
+Druga lista, ze zmianami z trasy Dyrektora, jest w `../zywe/ZYWE-STUDIO.md`.
 
 | Plik | Zmiana | Czyj |
 |---|---|---|
