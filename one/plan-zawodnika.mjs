@@ -17,7 +17,7 @@ export const poniedzialek=d=>dodaj(d,-((new Date(d+'T00:00:00Z').getUTCDay()+6)%
 const suma=(l,f)=>l.reduce((n,x)=>n+(f(x)??0),0)
 export const skrot=w=>({dostawca:w.dostawca,id:w.id,dzien:w.dzien,utc:w.start==='dzien'?null:w.utc,grupa:w.grupa,rodzaj:w.rodzaj??null,metry:w.metry??null,czas:w.czas})
 
-export function planZawodnika(db,{terminy,rozmowy}){
+export function planZawodnika(db,{terminy,rozmowy,czesci=()=>[]}){
   db.exec(`CREATE TABLE IF NOT EXISTS wykonania_planu(
     org TEXT NOT NULL,konto TEXT NOT NULL,trener TEXT NOT NULL,jednostka INTEGER NOT NULL,plan INTEGER NOT NULL,nr INTEGER NOT NULL,
     stan TEXT NOT NULL CHECK(stan IN ('wykonany','niewykonany','cofnij')),dostawca TEXT,wpis TEXT,odbiorca TEXT,zapisano INTEGER NOT NULL,
@@ -46,7 +46,7 @@ export function planZawodnika(db,{terminy,rozmowy}){
     const odbiorca=z.trener?terminy.odbiorcaPlanu(p,s,z.konto):null
     const reczne=decyzje.all(z.k.org,z.konto,z.relacja??'').filter(r=>r.stan!=='cofnij'&&(!z.trener||odbiorca&&r.odbiorca===odbiorca))
     const plan=[...(trenera?.plan??[]),...wlasne.plan]
-    return {trenera,wlasne,plan,wejscie:{plan,wpisy:z.wpisy,reczne,dzis:dzis(),serie:zPlanem?ukonczoneSerie(p,s,z):new Set(),
+    return {trenera,wlasne,plan,wejscie:{plan,wpisy:z.wpisy,reczne,czesci:czesci(p,s,cel),dzis:dzis(),serie:zPlanem?ukonczoneSerie(p,s,z):new Set(),
       biegi:trenera?.plan.length?powiazania(p,s,z.konto,z.dziennik,kalendarzBiegow(trenera)):[]}}
   }
   function strona(p,s,cel){

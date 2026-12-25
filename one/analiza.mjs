@@ -1,4 +1,5 @@
 import {dzis,data,dodaj,poniedzialek} from './plan-zawodnika.mjs'
+import {wskazniki} from './nauka.mjs'
 import {forma,obciazenie,tygodnie,profil,zDziennika,prognozy,sygnaly,trendPomiaru,wagi,DYSTANSE,ZAPAS} from './forma.mjs'
 
 // Forma i analiza na tej samej stronie dziennika, którą osoba widzi w Dzienniku treningów. Trener dostaje wyłącznie okres swojej zgody.
@@ -58,8 +59,8 @@ export function analiza(db,{plan,rozmowy,starty=()=>[]}){
   function analizaOsoby(p,s,q){
     const {cel,...reszta}=q??{}
     wymagaj(klucze(reszta))
-    const z=plan.strona(p,s,cel),t=dzis(),f=formaOsoby(z,t),r=rekordy(p,s,z)
-    return {dzis:t,forma:f,tygodnie:tygodnie(z.wpisy,t),profil:profil(z.wpisy,t),rekordy:r,wagi:wagi(),sygnaly:sygnalyOsoby(z,f),
+    const z=plan.strona(p,s,cel),t=dzis(),f=formaOsoby(z,t),r=rekordy(p,s,z),tyg=tygodnie(z.wpisy,t)
+    return {dzis:t,forma:f,tygodnie:tyg,wskazniki:wskazniki({wpisy:z.wpisy,tygodnie:tyg,wyniki:r.flatMap(x=>x.wyniki.map(w=>({...w,dystans:x.dystans}))),dzis:t}),profil:profil(z.wpisy,t),rekordy:r,wagi:wagi(),sygnaly:sygnalyOsoby(z,f),
       prognozy:prognozyZ(r),...(z.trener?{podopieczny:p.nazwaPodopiecznego(s,z.konto)}:{})}
   }
   const granice=(rodzaj,dzien)=>rodzaj==='tydzien'?[poniedzialek(dzien),dodaj(poniedzialek(dzien),6)]:[dzien.slice(0,7)+'-01',dodaj(dodaj(dzien.slice(0,7)+'-01',32).slice(0,7)+'-01',-1)]

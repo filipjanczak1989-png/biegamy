@@ -1,6 +1,9 @@
+import {csv,drukuj,pobierz,NAGLOWKI,wierszeTygodni} from './eksport.mjs'
 import {rozpisz,edytorOdcinkow,czasPlanu,celBiegu} from './odcinki.mjs'
-import {AKTYWNOSCI,GRUPY,POZABIEGOWE} from './rodzaje.mjs'
+import {AKTYWNOSCI,GRUPY,POZABIEGOWE,PORY,ODMIANY,odmianyPlanu} from './rodzaje.mjs'
 import {granice} from './okres.mjs'
+import {opisBudowy} from './trening.mjs'
+import {edytorBudowy,podgladBudowy,typBudowy} from './widok-treningu.mjs'
 import {pasTygodnia} from './widok-startu.mjs'
 import {miesiac} from './widok-miesiaca.mjs'
 
@@ -14,7 +17,7 @@ export const dzienPl=d=>new Date(d+'T12:00:00Z').toLocaleDateString('pl-PL',{wee
 export const dzienZRokiem=d=>new Date(d+'T12:00:00Z').toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'long',...(d.slice(0,4)===dzis().slice(0,4)?{}:{year:'numeric'}),timeZone:'UTC'})
 export const dzis=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
 const kiedy=ms=>new Date(ms).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Warsaw'})
-export const opis=j=>[j.typ,j.minuty?j.minuty+' min':celBiegu(j.metry,czasPlanu(j)),j.odcinki?rozpisz(j.odcinki).opis:'',j.opis].filter(Boolean).join(' · ')
+export const opis=j=>[j.typ+(j.odmiana?' ('+j.odmiana.toLowerCase()+')':''),j.pora,j.minuty?j.minuty+' min':celBiegu(j.metry,czasPlanu(j)),j.budowa?opisBudowy(j.budowa):j.odcinki?rozpisz(j.odcinki).opis:'',j.opis].filter(Boolean).join(' · ')
 // Odcinki do przeczytania na stadionie: liczba, a za nią, co z nią zrobić. Te same dane co opis(), inny układ.
 export const odcinkiDnia=l=>l.map(w=>{
   const n=w.powtorzenia??1,ile=w.sekundy?w.sekundy<60?w.sekundy+' s':czas(w.sekundy)+' min':w.metry>=1000?km(w.metry):w.metry+' m',przerwa=w.truchtSek?w.truchtSek+' s truchtu':w.postojSek?w.postojSek+' s postoju':w.przerwa?(w.przerwa>=1000?km(w.przerwa):w.przerwa+' m')+' truchtu':''
@@ -46,23 +49,35 @@ export function edytorJednostki(r,w,typy,{el,lista,przycisk}){
   const siatka=el(r,'div','','wiersz'),typ=lista(siatka,'Rodzaj treningu',typy.map(t=>[t,t]),w?.typ??typy[0])
   const pole=(o,typ,a)=>Object.assign(el(el(siatka,'label',o),'input'),{type:typ,...a})
   const minuty=pole('Czas w minutach','number',{min:1,max:1440,step:1,value:w?.minuty??''}),dystans=pole('Dystans w km','number',{min:.001,max:10000,step:.001,value:w?.metry?w.metry/1000:''})
+  const pora=lista(siatka,'Pora dnia',[['','Dowolna'],...PORY.map(x=>[x,x])],w?.pora??''),odmiana=lista(siatka,'Odmiana',[['','Bez odmiany'],...[...new Set(Object.values(ODMIANY).flat())].map(x=>[x,x])],w?.odmiana??'')
   const uwagi=el(el(siatka,'label','Opis (opcjonalny)'),'textarea')
   Object.assign(uwagi,{maxLength:600,rows:2,value:w?.opis??''})
-  const odcinki=el(r,'div'),etapy=edytorOdcinkow({root:odcinki,km:dystans,w,el,lista,przycisk,zmiana(){}})
+  const struktura=edytorBudowy(r,w,{el,lista,przycisk},{zmiana:b=>{
+    if(b&&!POZABIEGOWE.includes(typ.value))typ.value=typBudowy(b)
+    ustaw()
+  }})
+  const odcinki=el(r,'div'),etapy=edytorOdcinkow({root:odcinki,km:dystans,w:w?.budowa?{...w,odcinki:undefined}:w,el,lista,przycisk,zmiana(){}})
   const ustaw=()=>{
     const inne=POZABIEGOWE.includes(typ.value)
     minuty.parentElement.hidden=!inne||typ.value==='Dzień wolny'
-    dystans.parentElement.hidden=odcinki.hidden=inne
+    dystans.parentElement.hidden=odcinki.hidden=inne||!!struktura?.budowa()
+    const moje=odmianyPlanu(typ.value)
+    for(const o of odmiana.options)o.hidden=o.disabled=!!o.value&&!moje.includes(o.value)
+    if(!moje.includes(odmiana.value))odmiana.value=''
+    odmiana.closest('label').hidden=!moje.length
+    pora.closest('label').hidden=typ.value==='Dzień wolny'
   }
   typ.onchange=ustaw
   ustaw()
   return ()=>{
-    const o=uwagi.value.trim()?{opis:uwagi.value.trim()}:{}
+    const o={...(uwagi.value.trim()?{opis:uwagi.value.trim()}:{}),...(pora.value&&typ.value!=='Dzień wolny'?{pora:pora.value}:{}),...(odmiana.value?{odmiana:odmiana.value}:{}),...(struktura.budowa()&&typ.value!=='Dzień wolny'?{budowa:struktura.budowa()}:{})}
+    if(struktura.nieprzeliczony()){struktura.otworz();return null}
     if(POZABIEGOWE.includes(typ.value)){
       if(typ.value==='Dzień wolny')return {typ:typ.value,metry:null,minuty:null,...o}
       minuty.required=true
       return minuty.reportValidity()?{typ:typ.value,metry:null,minuty:minuty.valueAsNumber,...o}:null
     }
+    if(o.budowa)return {typ:typ.value,metry:null,...o}
     const sklad=etapy()
     if(!sklad)return null
     dystans.required=!sklad.odcinki
@@ -145,8 +160,8 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api},otworzDziennik
     const d=el(blok,'details','','reczny')
     el(d,'summary',j.autor==='trener'?'Skopiuj do własnego planu':'Skopiuj na inny dzień')
     const data=Object.assign(el(el(d,'label','Dzień kopii'),'input'),{type:'date',required:true,min:'2000-01-01',max:'2099-12-31',value:dodaj(j.data<t.dzis?t.dzis:j.data,7)})
-    const {typ,metry,minuty,opis,odcinki}=j
-    przycisk(d,'Skopiuj trening',()=>data.reportValidity()?zmien('wlasnyTrening',{id:null,wersja:t.wersje.wlasny,data:data.value,typ,metry,...(minuty===undefined?{}:{minuty}),...(opis?{opis}:{}),...(odcinki?{odcinki}:{})},'Skopiowano na '+dzienPl(data.value)+'.'):'Wybierz dzień.')
+    const {typ,metry,minuty,opis,odcinki,budowa,pora,odmiana}=j
+    przycisk(d,'Skopiuj trening',()=>data.reportValidity()?zmien('wlasnyTrening',{id:null,wersja:t.wersje.wlasny,data:data.value,typ,metry,...(minuty===undefined?{}:{minuty}),...(opis?{opis}:{}),...(budowa?{budowa}:odcinki?{odcinki}:{}),...(pora?{pora}:{}),...(odmiana?{odmiana}:{})},'Skopiowano na '+dzienPl(data.value)+'.'):'Wybierz dzień.')
   }
   // Przeciąganie na komputerze robi to samo co „Przesuń na inny dzień”. Na telefonie i z klawiatury zostaje formularz.
   const mozna=(t,j)=>!cel&&!t.sam&&!j.wykonanie&&!(j.stan==='odpoczynek'&&j.autor==='trener')
@@ -168,9 +183,14 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api},otworzDziennik
     b.dataset.stan=j.stan
     const autor=j.autor==='trener'?(cel?'Twój plan':'Trener'):cel?'Własny trening zawodnika':'Własny trening'
     el(b,'b',opis(j)).style.overflowWrap='anywhere'
-    el(b,'p',[autor,STANY[j.stan],j.wykonanie&&(j.wykonanie.id?wynik(j.wykonanie)+(j.wykonanie.dzien!==j.data?' · '+dzienPl(j.wykonanie.dzien):''):''),j.wykonanie&&SPOSOBY[j.wykonanie.sposob]].filter(Boolean).join(' · '))
+    el(b,'p',[autor,STANY[j.stan],j.wykonanie&&(j.wykonanie.id?wynik(j.wykonanie)+(j.wykonanie.dzien!==j.data?' · '+dzienPl(j.wykonanie.dzien):''):''),j.wykonanie?.zlozony&&'razem z '+j.wykonanie.zlozony+' wpisów',j.wykonanie&&SPOSOBY[j.wykonanie.sposob]].filter(Boolean).join(' · '))
     if(!cel&&j.autor==='zawodnik'&&t.trener)el(b,'p',j.dlaTrenera?'Trener widzi ten trening w planie.':'Trener nie widzi tego treningu. Zobaczy go, jeśli zapiszesz go ponownie przy zgodzie na plan.','sub')
     if(j.przesunieto)el(b,'p',(cel?'Zawodnik przesunął z dnia ':'Przesunięto z dnia ')+dzienPl(j.przesunieto)+'.','sub')
+    if(j.budowa){
+      const s=el(b,'details')
+      el(s,'summary','Struktura treningu')
+      podgladBudowy(s,j.budowa,{el})
+    }
     if(j.historia){
       const h=el(b,'details')
       el(h,'summary','Historia zmian · '+j.historia.length)
@@ -252,6 +272,15 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api},otworzDziennik
     }
   }
   odswiezRaport=await zestawienie(raport,cel,{el,przycisk,lista,api})
+  if(!document.documentElement.hasAttribute('data-beta'))return
+  const okres=el(root,'details','','reczny')
+  okres.dataset.dlugi=''
+  el(okres,'summary','Miesiąc, sezon i zmiana wielu treningów')
+  okres.ontoggle=()=>{
+    if(!okres.open||okres.dataset.gotowe)return
+    okres.dataset.gotowe='1'
+    przycisk.wykonaj(async()=>(await import('./widok-okresu.mjs')).widokOkresu(okres,cel,{el,przycisk,lista,api},async()=>{await pokaz();await odswiezRaport?.()}))
+  }
 }
 
 // Plan obok wykonania w tej samej mierze. Brak planu albo pomiaru jest opisany słowem, nie zerem.
@@ -292,6 +321,7 @@ export async function zestawienie(root,cel,{el,przycisk,lista,api}){
   const wiersz=el(r,'div','','wiersz'),okres=lista(wiersz,'Okres raportu',[['tydzien','Tydzień'],['miesiac','Miesiąc'],['rok','Rok']],'tydzien')
   const data=Object.assign(el(el(wiersz,'label','Dzień z tego okresu'),'input'),{type:'date',required:true,min:'2000-01-01',max:'2099-12-31',value:dzis()})
   wynikRaportu.dataset.raport=''
+  let ostatni=null
   async function pokaz(){
     if(!data.reportValidity())return 'Wybierz dzień.'
     const [od,koniec]=granice(data.value,okres.value),x=await api('raportTreningow',{...(cel?{cel}:{}),od,do:koniec})
@@ -300,6 +330,7 @@ export async function zestawienie(root,cel,{el,przycisk,lista,api}){
     wierszeRaportu(wynikRaportu,x,{el})
     if(x.plan.jednostek){el(wynikRaportu,'h3','Plan i wykonanie');porownanie(wynikRaportu,x.grupy,{el})}
     planRaportu(wynikRaportu,x.plan,{el})
+    ostatni=x
     if(x.pozaPlanem&&x.plan.jednostek)el(wynikRaportu,'p','Treningi poza planem · '+x.pozaPlanem)
     if(x.bezRodzaju)el(wynikRaportu,'p','Biegi bez oznaczonego rodzaju · '+x.bezRodzaju+'. Liczą się do kilometrów, ale nie do odznak za rodzaj treningu.')
     if(x.tygodnie.length>1){
@@ -314,6 +345,14 @@ export async function zestawienie(root,cel,{el,przycisk,lista,api}){
     el(wynikRaportu,'p','Kilometry biegowe mają wyłącznie biegi. Czasu różnych rodzajów nie sumujemy. „Brak danych” to trening bez powiązanego zapisu, a nie opuszczony.','sub')
   }
   przycisk(wiersz,'Pokaż raport',pokaz)
+  if(document.documentElement.hasAttribute('data-beta')){
+    przycisk(wiersz,'Drukuj albo zapisz PDF',()=>{drukuj('Raport treningów'+(ostatni?.podopieczny?' · '+ostatni.podopieczny:''),wynikRaportu)})
+    przycisk(wiersz,'Pobierz tygodnie (CSV)',()=>{
+      if(!ostatni?.tygodnie.length)return 'Brak tygodni w tym okresie.'
+      pobierz('tygodnie-'+ostatni.tygodnie[0].od+'.csv',csv(NAGLOWKI.tygodnie,wierszeTygodni(ostatni.tygodnie)))
+      return 'Pobrano tygodnie · '+ostatni.tygodnie.length+'.'
+    })
+  }
   await pokaz()
   return pokaz
 }

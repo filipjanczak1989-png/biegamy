@@ -1,5 +1,6 @@
 import {formularzOceny,odczucia} from './odczucia.mjs'
 import {metryka,raportFit,edytujFit} from './widok-fit.mjs'
+import {opisSerii as rownosc,opisPrzebiegu} from './widok-nauki.mjs'
 // Widok na żądanie. Historia odwołanej lub zmienionej jednostki jest tylko do odczytu.
 export function rozwinPomiar(root,b,cel,archiwum,{el,lista,przycisk,api,zmianaFit,wSkrzynce=false}){
   if(!b.odcinki||b.decyzja==='odwołano')return
@@ -60,7 +61,14 @@ export function rozwinPomiar(root,b,cel,archiwum,{el,lista,przycisk,api,zmianaFi
         opisSerii.push('Z czasem i dystansem '+seria.zTempem)
         if(seria.wCelu!==null)opisSerii.push('W zakresie tempa '+seria.wCelu+' z '+seria.zTempem)
       }
+      const rowno=rownosc(r.wpisy.filter(x=>x.etap===seria.etap))
+      if(rowno)opisSerii.push(rowno)
       el(panel,'p',opisSerii.join(' · '))
+    }
+    // Bieg jednym ciągiem: połowy, równość i dryf z okrążeń ostatniego pliku.
+    if(r.plik&&b.odcinki.length===1&&b.odcinki[0].powtorzenia===1){
+      const partia=Math.max(...r.historia.map(x=>x.partia??0))
+      opisPrzebiegu(panel,r.historia.filter(x=>x.partia===partia),b.typ,{el})
     }
     const klucz=x=>x.etap+'/'+x.raz
     const wpisy=new Map(r.wpisy.map(x=>[klucz(x),x]))

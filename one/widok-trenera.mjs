@@ -78,14 +78,17 @@ export async function widokPrzegladu({root,el,przycisk,api},otworz,{wiadomosci=f
 export async function widokZespolu({root,el,przycisk,lista,api},otworz){
   el(root,'p','Najpierw osoby, które czekają na Ciebie. Podsumowanie obejmuje cały zespół, nie tylko tę stronę.')
   const belka=el(root,'div','','wiersz'),skrot=el(root,'div','','uwaga'),spis=el(root,'div')
-  let grupa='',strona=0,od=null
+  let grupa='',strona=0,od=null,szukaj='',sortuj='uwaga',filtr=''
+  const FILTRY=[['','Wszyscy'],['uwaga','Wymagają uwagi'],['ulubieni','Ulubieni'],['bez planu','Bez planu w tym tygodniu'],['bez odpowiedzi','Czekają na odpowiedź'],['start','Start w pobliżu'],['nie trenuje','Bez treningu od dawna'],['brak zgody','Bez części zgód']]
+  const PORZADEK=[['uwaga','Kto czeka'],['nazwa','Nazwa'],['start','Najbliższy start'],['kontakt','Najdawniejszy kontakt'],['realizacja','Najniższa realizacja'],['trening','Najdawniejszy trening']]
   async function pokaz(){
-    const p=await api('panelTrenera',{strona,...(grupa?{grupa}:{}),...(od?{od}:{})})
+    const p=await api('panelTrenera',{strona,...(grupa?{grupa}:{}),...(od?{od}:{}),...(szukaj?{szukaj}:{}),...(sortuj==='uwaga'?{}:{sortuj}),...(filtr?{filtr:[filtr]}:{})})
     if(!spis.isConnected)return
     strona=p.strona
     for(const x of [belka,skrot,spis])x.replaceChildren()
     const wybor=lista(belka,'Grupa',[['','Wszyscy'],...p.grupy.map(g=>[g,g])],grupa)
-    przycisk(belka,'Pokaż grupę',()=>{grupa=wybor.value;strona=0;return pokaz()})
+    const f=lista(belka,'Pokaż',FILTRY,filtr),k=lista(belka,'Kolejność',PORZADEK,sortuj),s=Object.assign(el(el(belka,'label','Szukaj osoby'),'input'),{type:'search',maxLength:60,value:szukaj})
+    przycisk(belka,'Pokaż grupę',()=>{grupa=wybor.value;filtr=f.value;sortuj=k.value;szukaj=s.value.trim();strona=0;return pokaz()})
     przycisk(belka,'Poprzedni tydzień',()=>{od=dodaj(p.od,-7);return pokaz()})
     przycisk(belka,'Następny tydzień',()=>{od=dodaj(p.od,7);return pokaz()})
     el(belka,'b',dzienPl(p.od)+' – '+dzienPl(p.do))
@@ -103,7 +106,12 @@ export async function widokZespolu({root,el,przycisk,lista,api},otworz){
         el(b,'p',t.jednostek?'Plan tygodnia · wykonane '+t.wykonane+' z '+t.jednostek+(t.brakDanych?' · bez danych '+t.brakDanych:'')+(t.niewykonane?' · niewykonane '+t.niewykonane:'')+(t.przedNami?' · przed nami '+t.przedNami:''):'W tym tygodniu nie ma planu.')
         porownanie(b,a.tydzien.grupy,{el})
       }
+      const o=[a.start?'Start '+dzienPl(a.start.dzien)+' · '+a.start.nazwa:'',a.kontakt?'Ostatni kontakt '+dzienPl(a.kontakt):'Bez zapisanego kontaktu'].filter(Boolean)
+      el(b,'p',o.join(' · '),'sub').style.overflowWrap='anywhere'
       const r=el(b,'div','','wiersz')
+      const g=przycisk(r,a.ulubiony?'★ Ulubiony':'☆ Dodaj do ulubionych',async()=>{await api('ustawGrupe',{cel:a.id,grupa:'Ulubieni',nalezy:!a.ulubiony});return pokaz()})
+      g.setAttribute('aria-label',(a.ulubiony?'Usuń z ulubionych · ':'Dodaj do ulubionych · ')+a.nazwa)
+      g.setAttribute('aria-pressed',String(!!a.ulubiony))
       if(a.zakresy.treningi)przycisk(r,'Dziennik',()=>otworz('Dziennik treningów',a.id)).setAttribute('aria-label','Dziennik · '+a.nazwa)
       if(a.sygnaly.some(x=>x.rodzaj==='zgłoszony ból'))przycisk(r,'Zgłoszenia bólu',()=>otworz('Ból i dyskomfort',a.id)).setAttribute('aria-label','Zgłoszenia bólu · '+a.nazwa)
       if(a.zakresy.plan&&a.zakresy.treningi){
@@ -111,11 +119,14 @@ export async function widokZespolu({root,el,przycisk,lista,api},otworz){
         przycisk(r,'Forma i analiza',()=>otworz('Forma i analiza',a.id)).setAttribute('aria-label','Forma i analiza · '+a.nazwa)
         przycisk(r,'Profil sportowy',()=>otworz('Profil sportowy',a.id)).setAttribute('aria-label','Profil sportowy · '+a.nazwa)
         przycisk(r,'Notatki i bloki',()=>otworz('Notatki i bloki',a.id)).setAttribute('aria-label','Notatki i bloki · '+a.nazwa)
+        przycisk(r,'Starty',()=>otworz('Starty zawodnika',a.id)).setAttribute('aria-label','Starty · '+a.nazwa)
+        przycisk(r,'Siła',()=>otworz('Siła zawodnika',a.id)).setAttribute('aria-label','Siła · '+a.nazwa)
+        przycisk(r,'Sprzęt',()=>otworz('Sprzęt zawodnika',a.id)).setAttribute('aria-label','Sprzęt · '+a.nazwa)
       }
     }
-    const filtr=filtrStrony(skrot,'Szukaj wśród widocznych osób',Array.from(spis.children,b=>[b,b.dataset.osoba]))
-    if(filtr){
-      const uklad=el(filtr,'button','Układ kart')
+    const pasek=filtrStrony(skrot,'Szukaj wśród widocznych osób',Array.from(spis.children,b=>[b,b.dataset.osoba]))
+    if(pasek){
+      const uklad=el(pasek,'button','Układ kart')
       uklad.type='button'
       uklad.setAttribute('aria-pressed','false')
       uklad.onclick=()=>uklad.setAttribute('aria-pressed',String(spis.classList.toggle('ds-karty')))
@@ -139,10 +150,10 @@ export async function widokZespolu({root,el,przycisk,lista,api},otworz){
         el(w,'td',a.sygnaly.map(s=>SYGNALY[s.rodzaj](s)).join(' · ')||'—')
       }
       const synchronizuj=()=>Array.from(body.rows,(w,i)=>{w.hidden=spis.children[i].hidden})
-      filtr?.addEventListener('input',synchronizuj)
-      filtr?.addEventListener('click',synchronizuj)
+      pasek?.addEventListener('input',synchronizuj)
+      pasek?.addEventListener('click',synchronizuj)
     }
-    if(!p.osoby.length)el(spis,'p',grupa?'W tej grupie nie ma nikogo.':'Nie masz jeszcze podopiecznych ze zgodą.')
+    if(!p.osoby.length)el(spis,'p',grupa||filtr||szukaj?'Nikt nie pasuje do tego wyboru.':'Nie masz jeszcze podopiecznych ze zgodą.')
     if(p.stron>1){
       const r=el(spis,'div','','wiersz')
       if(strona)przycisk(r,'Poprzednie osoby',()=>{strona--;return pokaz()})

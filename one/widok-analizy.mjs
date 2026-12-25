@@ -1,5 +1,6 @@
 import {km,czas,dodaj,dzienPl,dzis,wierszeRaportu,planRaportu,porownanie,ile} from './widok-planu.mjs'
 import {wykres,kafel,plytki,pasekPlanu,karta,KOLORY} from './signature.mjs'
+import {czescWskaznikow} from './widok-nauki.mjs'
 
 const NAZWY={'5 km':5000,'10 km':10000,'półmaraton':21097.5,'maraton':42195}
 const znak=n=>(n>0?'+':'')+String(n).replace('.',',')
@@ -235,6 +236,7 @@ export async function widokAnalizy(cel,n,otworz){
       el(l,'span',w.treningi?w.punkty+' pkt'+(w.bezPunktow?' · bez punktów '+w.bezPunktow:'')+' · dni '+w.dni+(w.metry?' · bieg '+km(w.metry):''):'brak wpisów')
     }
     czescProfilu(miejsce,x.profil,n)
+    czescWskaznikow(miejsce,x.wskazniki,n)
     czescRekordow(miejsce,x,cel,n,pokaz)
   }
   await pokaz()

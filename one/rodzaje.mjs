@@ -12,6 +12,11 @@ export const zPlanu=typ=>({'Spokojny bieg':'Spokojny','Długi bieg':'Długi','Bi
 export const POZABIEGOWE=[...new Set(['Trening siłowy','Rower','Mobilność','Regeneracja',...Object.keys(AKTYWNOSCI),'Dzień wolny'])]
 // Co z dziennika może być wykonaniem jednostki pozabiegowej.
 export const WYKONUJE={'Mobilność':['Joga i mobilność'],'Regeneracja':['Spacer','Joga i mobilność','Regeneracja']}
+// Pora dnia i odmiana są dopiskiem do jednostki planu. Nie zmieniają rodzaju, obciążenia ani tego, co się liczy do kilometrów biegowych.
+export const PORY=['rano','w południe','wieczorem']
+export const ODMIANY={bieg:['Ulica','Stadion','Trail','Ultra','Bieżnia mechaniczna'],Rower:['Szosa','MTB','Trenażer'],Spacer:['Marsz','Nordic walking'],Pływanie:['Basen','Wody otwarte'],
+  'Inna aktywność':['Triathlon','Trening łączony','Trening funkcjonalny'],Mobilność:['Rozciąganie','Rolowanie']}
+export const odmianyPlanu=typ=>ODMIANY[typ]??(POZABIEGOWE.includes(typ)?[]:ODMIANY.bieg)
 // Nazwy, pod którymi zegarek odkłada treningi inne niż bieg (ACT_MAP starej aplikacji).
 export const zZegarka=nazwa=>({'Siłownia':'Trening siłowy','Joga':'Joga i mobilność','Zastępczy':'Inna aktywność'})[nazwa]??(Object.hasOwn(AKTYWNOSCI,nazwa)?nazwa:null)
 // Grupa jednostki planu, żeby plan i wykonanie dało się zestawić w tej samej rubryce.

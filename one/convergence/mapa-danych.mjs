@@ -65,6 +65,8 @@ export const MAPA={
     plany_wlasne:{kolumny:'org,konto,nr,klucz,podpis,nazwa,od_wersji,do_wersji,od,do,czas,cofnieto',usun:'konto=:k',kopia:zwykla('Plany ułożone przez zawodnika','konto=:k',{pomin:['klucz','podpis']})},
     zawody:{kolumny:'org,id,wersja,nazwa,dzien,miejsce,dystanse,strona,stan,zapisano',osobowe:false,powod:'Kalendarz zawodów organizacji, bez autora i bez uczestników'},
     starty_zawodnika:{kolumny:'org,konto,id,wersja,zawody,nazwa,dzien,metry,cel,stan,wynik,odbiorca,zapisano',usun:'konto=:k',zostaje:{odbiorca:PLAN},kopia:zwykla('Starty i cele startowe','konto=:k',{pomin:['odbiorca']})},
+    teczka_osoby:{kolumny:'org,konto,rodzaj,id,wersja,dane,odbiorca,zapisano',usun:'konto=:k',zostaje:{odbiorca:PLAN},
+      kopia:zwykla('Sprzęt, niedostępność, szczegóły treningów, plany startów, siła, nawodnienie i ustawienia','konto=:k',{json:['dane'],pomin:['odbiorca']})},
     // Przed wiadomościami: zgłoszenie rozpoznajemy po zgłoszonej wiadomości.
     zgloszenia_wiadomosci:{kolumny:'nr,org,wiadomosc,kto,powod,czas,decyzja,uzasadnienie,moderator',
       usun:'kto=:k OR EXISTS(SELECT 1 FROM wiadomosci_zawodnikow w WHERE w.org=zgloszenia_wiadomosci.org AND w.nr=zgloszenia_wiadomosci.wiadomosc AND w.autor=:k)',
@@ -239,7 +241,7 @@ export const DANE_O_ZDROWIU={
     {tabela:'odczucia_treningu',gdzie:'konto=:k'},
     // Przejście nie przenosi notatek po treningach. Ma je tylko baza wczytana wcześniejszym wydaniem, zanim One pytał o zgodę.
     {tabela:'dawne',gdzie:"konto=:k AND rodzaj='trening' AND coalesce(json_extract(dane,'$.komentarz'),json_extract(dane,'$.trener')) IS NOT NULL",popraw:bezNotatki}]},
-  zywienie:{klub:[{tabela:'zdarzenia',gdzie:"konto=:k AND rodzaj IN ('posilek','porcja','etykieta')"},{tabela:'prywatna_kuchnia',gdzie:'konto=:k'},{tabela:'jadlospis',gdzie:'konto=:k'},{tabela:'zakupy',gdzie:'konto=:k'}]}
+  zywienie:{klub:[{tabela:'zdarzenia',gdzie:"konto=:k AND rodzaj IN ('posilek','porcja','etykieta')"},{tabela:'prywatna_kuchnia',gdzie:'konto=:k'},{tabela:'jadlospis',gdzie:'konto=:k'},{tabela:'zakupy',gdzie:'konto=:k'},{tabela:'teczka_osoby',gdzie:"konto=:k AND rodzaj='nawodnienie'"}]}
 }
 // Kolejność plików: numery profili leżą w heritage, więc ten plik jest ostatni. Przerwane czyszczenie da się wznowić.
 export const PLIKI=['klub','proba','serie','heritage']

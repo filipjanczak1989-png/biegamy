@@ -97,7 +97,7 @@ test(process.argv.includes('--pliki')?'FIT i GPX • odczyt, decyzja i restart':
         const id=await x.wejdz('ania')
         await otworz(id)
         await klik('Historia')
-        await klik('Dodaj bieg GPX bez planu')
+        await klik('Dodaj bieg GPX lub TCX bez planu')
         const wybierz=async()=>{
           await js(`(()=>{
             const p=document.querySelector('.samodzielny-gpx input'),d=new DataTransfer()

@@ -251,6 +251,41 @@ export function czytajGpx(b){
   return lapy
 }
 
+// TCX v2 zamieniamy na ślad GPX i liczymy tą samą drogą, więc ten sam bieg z obu plików daje ten sam wynik. Okrążenia rozdzielone przerwą
+// do 10 sekund to jeden ciągły ślad. Dystansu i kalorii wpisanych w pliku nie bierzemy.
+export function tcxNaGpx(xml){
+  sprawdz(!/<!DOCTYPE|<!ENTITY|<\?(?!xml\s)|\0/i.test(xml),'Niedozwolona deklaracja w TCX.')
+  const ns='http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2'
+  const root=new DOMParser().parseFromString(xml,'application/xml').documentElement
+  const dzieci=(el,n)=>Array.from(el.children).filter(x=>x.namespaceURI===ns&&x.localName===n),jedno=(el,n)=>dzieci(el,n)[0]
+  sprawdz(root.namespaceURI===ns&&root.localName==='TrainingCenterDatabase','Wybierz TCX w wersji 2.')
+  const treningi=dzieci(root,'Activities').flatMap(a=>dzieci(a,'Activity'))
+  sprawdz(treningi.length===1,'Plik TCX ma mieć jeden trening.')
+  sprawdz(treningi[0].getAttribute('Sport')==='Running','Z pliku TCX czytamy tylko bieg.')
+  const punkty=dzieci(treningi[0],'Lap').flatMap(l=>dzieci(l,'Track')).flatMap(t=>dzieci(t,'Trackpoint')).map(p=>{
+    const m=jedno(p,'Position')
+    return m&&{czas:jedno(p,'Time')?.textContent.trim(),lat:jedno(m,'LatitudeDegrees')?.textContent.trim(),lon:jedno(m,'LongitudeDegrees')?.textContent.trim()}
+  }).filter(Boolean)
+  sprawdz(punkty.length>1,'Ten plik TCX nie ma śladu trasy. Bieg z bieżni dopisz ręcznie.')
+  const liczba=t=>/^[+-]?\d{1,3}(?:\.\d+)?$/.test(t??''),czasP=t=>/^[0-9T:.Z+-]{20,35}$/.test(t??'')?Date.parse(t):NaN,segmenty=[]
+  let t=-Infinity
+  for(const p of punkty){
+    const c=czasP(p.czas)
+    sprawdz(Number.isFinite(c)&&liczba(p.lat)&&liczba(p.lon)&&c>=t,'Błędna data, kolejność albo współrzędne w TCX.')
+    if(c===t)continue
+    if(c-t>10000)segmenty.push([])
+    segmenty.at(-1).push('<trkpt lat="'+p.lat+'" lon="'+p.lon+'"><time>'+p.czas+'</time></trkpt>')
+    t=c
+  }
+  return '<gpx xmlns="http://www.topografix.com/GPX/1/1" version="1.1" creator="One"><trk>'+segmenty.filter(s=>s.length>1).map(s=>'<trkseg>'+s.join('')+'</trkseg>').join('')+'</trk></gpx>'
+}
+export function czytajTcx(b){
+  sprawdz(b instanceof Uint8Array&&b.length&&b.length<=limitPliku)
+  const gpx=new TextEncoder().encode(tcxNaGpx(new TextDecoder('utf-8',{fatal:true}).decode(b)))
+  sprawdz(gpx.length<=limitPliku,'Plik TCX jest za długi.')
+  return czytajGpx(gpx)
+}
+
 export function podsumujGpx(lapy){
   sprawdzLapy(lapy,true)
   sprawdz(lapy.every(w=>w[2]===null&&w[3]>0&&w.slice(4).every(n=>n===null)),'GPX wymaga segmentów bez danych stopera.')
