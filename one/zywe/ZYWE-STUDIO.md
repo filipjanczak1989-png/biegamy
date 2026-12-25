@@ -7,7 +7,7 @@ node one/instaluj.mjs                                # raz, składniki wydania
 node one/zywe/start.mjs --zegarek --port-8191        # otwórz adres, który się wypisze
 ```
 
-Za pierwszym razem studio buduje dziesięć tygodni historii. Na Linuksie trwa to około 20 sekund, na Windows nikt tego jeszcze nie zmierzył. Każdy następny start dogania dni, w których studio było wyłączone: ludzie trenują, trener planuje następny tydzień, zajęcia się odbywają.
+Za pierwszym razem studio buduje dziesięć tygodni historii. Na Linuksie trwa to około 20 sekund, na Windows nikt tego jeszcze nie zmierzył. Każdy następny start dogania dni, w których studio było wyłączone: ludzie trenują, trener planuje następny tydzień i ogłasza kolejne zawody, zajęcia się odbywają. Trening Filipa z dnia, w którym studio zamknięto przed wieczorem, dopisuje się sam, jeśli nikt go nie wpisał.
 
 ## Trasa
 
@@ -55,11 +55,11 @@ Znalezione przy przejściu wszystkich ekranów jak zwykły człowiek. Daty w sł
 
 | Plik | Zmiana | Czyj |
 |---|---|---|
-| `panel.mjs`, `wpis-biegu.mjs` (wydzielony) | „Wpisz wykonanie” otwiera zapis biegu z dystansem z planu. Ten sam formularz stoi w „Dzienniku treningów”, gdzie wcześniej dało się dodać wszystko poza biegiem. World ma jedno wejście dla „Dziś” i Czesława. Właściciel w Becie nie widzi pustej listy członków, tylko drogę do Mojego konta. Terminy dalsze niż dwa tygodnie są zwinięte. Arena mówi, skąd wziąć kod | lokalna Astra |
+| `panel.mjs`, `wpis-biegu.mjs` (wydzielony) | „Wpisz wykonanie” otwiera zapis biegu z dystansem z planu, a w dniu bez biegu formularz treningu z rodzajem i czasem z planu. Ten sam formularz stoi w „Dzienniku treningów”, gdzie wcześniej dało się dodać wszystko poza biegiem. World ma jedno wejście dla „Dziś” i Czesława. Właściciel w Becie nie widzi pustej listy członków, tylko drogę do Mojego konta. Terminy dalsze niż dwa tygodnie są zwinięte. Arena mówi, skąd wziąć kod | lokalna Astra |
 | `widok.mjs`, `okres.mjs`, `jadlo.mjs` | „Mój dzień” liczy kilometry z dziennika, tak samo jak „Dziś” (pokazywał 0). „Historia” zwija tygodnie starsze niż poprzedni, a raport zaczyna od bieżącego. Rozmowa z trenerem nie pojawia się u osoby, która sama jest swoim trenerem | lokalna Astra |
 | `rozmowy.mjs` | odpowiedź mówi `samTrener`, gdy trenerem jest ta sama osoba | lokalna Astra |
-| `widok-rozmow.mjs`, `widok-startu.mjs`, `widok-planu.mjs`, `widok-treningow.mjs`, `signature.css` | powiadomienia tego samego rodzaju w jednym wierszu, cztery drzwi na „Dziś”, odcinki treningu jako lista, lista „Najpierw oni” zgodna z licznikiem, pole wyboru przed podpisem | Klaudiusz III |
-| `czeslaw/*`, `czeslaw-most.mjs`, `widok-czeslawa.mjs` | trening z odcinkami i tempem, słowa trenera jako osobne pole tylko dla okna One, ból i nagłe objawy przed każdą inną odpowiedzią, zwykła rozmowa, nowy wygląd okna. `lokalne.mjs` jest przypięty, bo korzysta z niego World | Astra (Czesław) |
+| `widok-rozmow.mjs`, `widok-startu.mjs`, `widok-planu.mjs`, `widok-treningow.mjs`, `signature.css` | „Jutro” na „Dziś” także w niedzielę, powiadomienia tego samego rodzaju w jednym wierszu, cztery drzwi na „Dziś”, odcinki treningu jako lista, lista „Najpierw oni” zgodna z licznikiem, pole wyboru przed podpisem | Klaudiusz III |
+| `czeslaw/*`, `czeslaw-most.mjs`, `widok-czeslawa.mjs` | następny tydzień planu (w niedzielę „jutro” było poza tym, co Czesław widzi, a o przyszłym poniedziałku mówił, że jest wolny), zwykłe pytania biegacza i trenera („Kiedy mam interwały?”, „Ile w tym miesiącu?”, „Dam radę dychę w 41 minut?”, „Jak wczoraj poszło?”), trening z odcinkami i tempem, słowa trenera jako osobne pole tylko dla okna One, ból i nagłe objawy przed każdą inną odpowiedzią, zwykła rozmowa, nowy wygląd okna. `lokalne.mjs` jest przypięty, bo korzysta z niego World | Astra (Czesław) |
 | `world/start.mjs`, `world/styl.css` | krótki dotyk „Bieg” albo B biegnie dalej sam. „Rozpocznij” mieści się na ekranie 1440 × 900 i 390 × 844 | lokalna Astra i Astra Cloud |
 | `heritage/akcje.mjs`, `heritage/most.mjs`, `heritage/wspolny.mjs`, `heritage/ciaglosc.mjs`, `heritage/spolecznosc.mjs`, nowe `heritage/ulica-one.mjs` i `heritage/ulica-scena.mjs` | żywa ulica liczona Twoim licznikiem i Twoim zachowaniem sumy po usunięciu konta. Udostępniony trening pokazywał znacznik chwili zamiast czasu biegu, teraz pokazuje czas. Wpis znajomego ma dzień publikacji i zwarty układ. Liczby w wyzwaniach bez ogonów | Astra Cloud |
 | `privacy-odbior.test.mjs` | zamek 6f zna ulicę z laboratorium i pilnuje, że nie ma jej nigdzie indziej | Klaudiusz II |

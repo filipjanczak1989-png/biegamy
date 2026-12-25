@@ -45,12 +45,14 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
   }
   function formularzAktywnosci(rodzic,tytul,w){
     const d=el(rodzic,'details','','reczny')
+    if(!w)d.dataset.wpis='inny'
     el(d,'summary',tytul)
     const r=el(d,'div','','wiersz'),rodzaj=lista(r,'Rodzaj treningu',Object.keys(AKTYWNOSCI).map(x=>[x,x]),w?.rodzaj??'Trening siłowy')
     const pole=(opis,typ,atrybuty)=>Object.assign(el(el(r,'label',opis),'input'),{type:typ,...atrybuty})
     const dzis=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
     const dzien=pole('Dzień','date',{required:true,min:'2000-01-01',max:dzis,value:w?.dzien??dzis})
     const minuty=pole('Czas trwania (minuty)','number',{required:true,min:1,max:2880,step:1,value:w?Math.max(1,Math.round(w.czas/60)):''})
+    minuty.dataset.pole='minuty'
     const dystans=pole('Dystans (km, opcjonalnie)','number',{min:.01,max:1000,step:.01,value:w?.metry?w.metry/1000:''})
     const zDystansem=()=>{dystans.parentElement.hidden=!AKTYWNOSCI[rodzaj.value].metry}
     rodzaj.onchange=zDystansem

@@ -48,8 +48,19 @@ def okno(b, szer=1440, wys=900):
     p = k.new_page()
     p.set_default_timeout(20000)
     p.on('pageerror', lambda e: bledy.append('strona ' + str(e)[:200]))
+    def zadanie(r):
+        if r.url.endswith('/v1') and r.method == 'POST' and (r.post_data_json or {}).get('sesja'):
+            p.ostatnie = r.post_data_json
+    p.on('request', zadanie)
     p.on('response', lambda r: bledy.append(str(r.status) + ' ' + r.url + ' ' + (r.request.post_data or '')[:160]) if r.status >= 400 else None)
     return p
+
+def zrob(p, typ, q):
+    # Polecenie sesją tej karty: to samo żądanie, które przed chwilą wysłał ekran, z inną treścią.
+    w = p.evaluate("""async([dane,typ,q])=>{const r=await fetch('/v1',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({...dane,typ,q})});return {s:r.status,j:await r.json().catch(()=>null)}}""",
+        [{k: v for k, v in p.ostatnie.items() if k not in ('typ', 'q')}, typ, q])
+    assert w['s'] == 200, (typ, q, w)
+    return w['j']
 
 def wejdz(p, osoba, wejscie='Wejdź'):
     p.goto(url)
@@ -257,6 +268,19 @@ with tempfile.TemporaryDirectory(prefix='one-trasa-', ignore_cleanup_errors=True
                     klik(e, 'Wycofaj mój udział')
                     expect(e.locator('.um-moje')).to_have_count(0)
                     expect(e.locator('.um-zgoda input')).not_to_be_checked()
+                    # Dzień bez biegu: „Wpisz wykonanie” otwiera formularz treningu, wypełniony tym, co jest w planie.
+                    dzis(e)
+                    plan = zrob(e, 'tydzienPlanu', {})
+                    zrob(e, 'wlasnyTrening', {'id': None, 'wersja': plan['wersje']['wlasny'], 'data': plan['dzis'], 'typ': 'Trening siłowy', 'metry': None, 'minuty': 40})
+                    dzis(e)
+                    klik(e, 'Wpisz wykonanie')
+                    sila = e.locator('[data-wpis=inny]')
+                    expect(sila).to_have_attribute('open', '')
+                    expect(sila.locator('[data-pole=minuty]')).to_be_focused()
+                    assert [sila.locator('select').input_value(), sila.locator('[data-pole=minuty]').input_value()] == ['Trening siłowy', '40'], 'rodzaj i czas są z planu'
+                    klik(e, 'Zapisz trening')
+                    dzis(e)
+                    expect(e.locator('.sig-zrobione')).to_contain_text('Zrobione · 40:00')
                     # 10. Telefon: te same drzwi mieszczą się na ekranie.
                     m = okno(b, 390, 844)
                     wejdz(m, 'Filip', 'Zawodnik')

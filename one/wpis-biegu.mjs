@@ -1,3 +1,5 @@
+import {WYKONUJE} from './rodzaje.mjs'
+
 // Bieg dopisany ręcznie. Ten sam formularz stoi na „Dziś”, przy planie dnia, i w „Dzienniku treningów”.
 // wersja: numer dziennika albo funkcja, która go pobierze w chwili zapisu.
 const km=m=>(m/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km'
@@ -5,6 +7,7 @@ const czas=s=>s>=3600?Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padSt
 const tempo=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' min/km'
 export function wpisReczny(d,wersja,{el,przycisk,api,odswiez}){
   const pole=el(d,'details','','reczny')
+  pole.dataset.wpis='bieg'
   el(pole,'summary','Dodaj bieg ręcznie')
   el(pole,'p','Wpis trafi do dziennika jako ręczny. Start według czasu w Polsce. Nie dodawaj ponownie biegu z zegarka lub pliku.')
   const r=el(pole,'div','','wiersz')
@@ -61,13 +64,25 @@ export function wpisReczny(d,wersja,{el,przycisk,api,odswiez}){
   })
   return pole
 }
-// Otwiera formularz z dystansem z planu. Dzień jest dzisiejszy, więc zostaje godzina i czas.
-export function zPlanu(pole,metry){
+// Otwiera formularz wypełniony tym, co wiadomo z planu. Dzień jest dzisiejszy, więc przy biegu zostaje godzina i czas,
+// a przy innym treningu rodzaj i minuty już są, wystarczy je potwierdzić albo poprawić.
+export function zPlanu(pole,{metry,minuty,typ}){
   if(!pole)return false
   pole.open=true
-  if(metry)pole.querySelector('[data-pole=dystans]').value=metry/1000
+  const rodzaj=pole.querySelector('select'),nazwa=WYKONUJE[typ]?.[0]??typ
+  if(rodzaj&&[...rodzaj.options].some(o=>o.value===nazwa)){
+    rodzaj.value=nazwa
+    rodzaj.onchange()
+  }
+  const wpisz=(jakie,ile)=>{
+    const x=pole.querySelector('[data-pole='+jakie+']')
+    if(x&&ile)x.value=ile
+    return x
+  }
+  wpisz('dystans',metry/1000)
+  const czas=wpisz('minuty',minuty)
   pole.scrollIntoView({block:'center'})
   // Na czas akcji przycisku ekran jest nieczynny, więc kursor wskakuje w pole dopiero po niej.
-  setTimeout(()=>pole.querySelector('input[type=time]').focus({preventScroll:true}))
+  setTimeout(()=>(pole.querySelector('input[type=time]')??czas).focus({preventScroll:true}))
   return true
 }

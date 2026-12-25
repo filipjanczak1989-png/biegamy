@@ -287,7 +287,14 @@ export function zycie({adres,wystaw,g,SYSTEM,konta,ulica=null,ustaw,pisz=()=>{}}
         if(doKonca<9&&los(id,d,'chwali')<.3)await pochwal(id,d)
       })
       if(!zaniedbuje(id,d,ostatni)&&!wykonanie(id,d,ostatni)&&PODOPIECZNI[id].tydzien[dt])o('21:15',()=>odhacz(id,d))
+      if(id===TRENER&&!zeScenami)o('21:30',()=>domknij(d,ostatni))
     }
+    // Jedne zawody mają już za sobą. Bez wyniku na krótszym dystansie One nie ma z czego policzyć prognozy przed najbliższym startem.
+    const piatka=dodaj(poniedzialek(ostatni),-29)
+    if(zeScenami&&d===dodaj(piatka,-10))o('12:30',()=>zapisyNaPiatke(piatka))
+    if(zeScenami&&d===piatka)o('13:00',wynikiPiatki)
+    if(!zeScenami&&dt===0)o('09:15',()=>nowyTydzien(d))
+    if(!zeScenami&&doKonca>0)o('19:30',()=>wynikiStartow(d))
     if(doKonca>0)o('12:10',()=>odpisz(d,ostatni))
     if(doKonca<18&&doKonca%2===0)o('17:30',()=>tablica(d))
     o(minuty(ZAJECIA[dt].godzina,-8),()=>obecnosci(d,h))
@@ -330,6 +337,41 @@ export function zycie({adres,wystaw,g,SYSTEM,konta,ulica=null,ustaw,pisz=()=>{}}
   async function dalszeZajecia(poczatek){
     for(const [i,z] of ZAJECIA.entries())await os(TRENER,'zaplanuj',{miejsce:'a',rodzaj:'grupowe',minuty:60,od:dodaj(poczatek,12*7+i),tygodnie:12,...z},'wlasciciel')
   }
+  // Studio zamknięte w środku dnia: trening Filipa, którego nikt nie wpisał, dopisuje się wieczorem. Bez tego jego forma stałaby w miejscu.
+  async function domknij(d,ostatni){
+    const j=(await zawodnik(TRENER,'tydzienPlanu',{od:poniedzialek(d)}))?.jednostki?.filter(j=>j.data===d&&['brak danych','zaplanowany'].includes(j.stan))
+    if(!j?.length)return
+    if(!(await zawodnik(TRENER,'treningi',{}))?.wpisy?.some(w=>w.dzien===d))await trenuj(TRENER,d,ostatni)
+    await odhacz(TRENER,d)
+  }
+  // Po powrocie do studia zawsze jest coś przed nami: najbliższy start i zapis na siłę w tym tygodniu.
+  async function nowyTydzien(d){
+    const {zawody=[]}=await trener('kalendarzZawodow',{})??{}
+    if(!zawody.some(z=>z.stan==='ogłoszone'&&z.dzien>d&&z.dzien<=dodaj(d,40))){
+      const id=id32('zawody',d)
+      await trener('zapiszZawody',{id,wersja:0,nazwa:['Bieg Świetlików','Dycha dookoła jeziora','Bieg na dziesiątkę'][numer(d)%3],dzien:dodaj(d,19),miejsce:'Jezioro Świetlik',strona:null,dystanse:[5000,10000],stan:'ogłoszone'})
+      for(const [kto,metry,cel] of [[TRENER,10000,2460],['hania',5000,null]])await zawodnik(kto,'zapiszSie',{id:id32('start',d,kto),zawody:id,metry,cel})
+    }
+    await naSile(d,0)
+  }
+  async function wynikiStartow(d){
+    for(const id of [TRENER,'ania','hania'])for(const w of (await zawodnik(id,'mojeStarty',{}))?.starty??[])if(w.dzien===d&&w.stan==='zapisany')
+      await zawodnik(id,'zapiszWynik',{id:w.id,wersja:w.wersja,stan:'ukończony',wynik:Math.round(w.cel?w.cel*(.99+.03*los(id,d,'start')):w.metry/1000*PODOPIECZNI[id].tempo*.93)})
+  }
+  async function naSile(d,od){
+    for(let n=od;n<od+7;n++){
+      const z=(await zajeciaDnia(dodaj(d,n))).find(z=>z.nazwa==='Siła dla biegaczy')
+      if(z)await os('rita','rezerwujDla',{zajecia:z.id,konto:TRENER,cykl:0})
+    }
+  }
+  const PIATKA=[[TRENER,1185],['ania',1395],['bartek',1262],['zosia',1548]]
+  async function zapisyNaPiatke(dzien){
+    await trener('zapiszZawody',{id:id32('zawody','piatka'),wersja:0,nazwa:'Piątka nad jeziorem',dzien,miejsce:'Jezioro Świetlik',strona:null,dystanse:[5000],stan:'ogłoszone'})
+    for(const [id] of PIATKA)await zawodnik(id,'zapiszSie',{id:id32('start','piatka',id),zawody:id32('zawody','piatka'),metry:5000,cel:null})
+  }
+  async function wynikiPiatki(){
+    for(const [id,wynik] of PIATKA)await zawodnik(id,'zapiszWynik',{id:id32('start','piatka',id),wersja:1,stan:'ukończony',wynik})
+  }
   // To, co ma datę względem dzisiaj: starty, rezerwacja i zapis Filipa, zmiany w zespole, usterka do naprawy i odczytane powiadomienia.
   async function przyszlosc(d){
     const sylwester=d.slice(0,4)+'-12-31',bliski=sylwester>=dodaj(d,3)&&sylwester<=dodaj(d,16)?[sylwester,'Bieg Sylwestrowy']:[dodaj(poniedzialek(d),12),'Zimowa dycha nad jeziorem']
@@ -339,10 +381,7 @@ export function zycie({adres,wystaw,g,SYSTEM,konta,ulica=null,ustaw,pisz=()=>{}}
     for(const [id,nr,metry,cel] of [[TRENER,'zima',10000,2460],[TRENER,'wiosna',21097,5390],['ania','wiosna',21097,6900],['hania','zima',5000,null]])await zawodnik(id,'zapiszSie',{id:id32('start',nr,id),zawody:id32('zawody',nr),metry,cel})
     // Igor czeka na plan. Szkic leży już w warsztacie, brakuje tylko decyzji trenera.
     await trener('generujSzkic',{id:id32('szkic','igor'),nazwa:'Plan dla Igora: pierwsza dycha',dystans:'10k',dataStartu:dodaj(poniedzialek(d),8*7+6),dniWTygodniu:4,tempo:350,km:18,czas:null})
-    for(const n of [1,2,3,4,5,6]){
-      const z=(await zajeciaDnia(dodaj(d,n))).find(z=>z.nazwa==='Siła dla biegaczy')
-      if(z)await os('rita','rezerwujDla',{zajecia:z.id,konto:TRENER,cykl:0})
-    }
+    await naSile(d,1)
     const st=(await os('rita','obiekt'))?.stanowiska?.find(s=>s.nazwa==='Bieżnia 1')
     if(st)await os('rita','zarezerwujStanowisko',{klucz:id32('rez','filip'),konto:TRENER,stanowisko:st.id,dzien:dodaj(d,1),od:'12:00',minuty:60})
     for(const [konto,od,do_] of [['rita','14:00','21:00'],['maks','07:00','15:00'],['lena','17:00','20:30']])await os(TRENER,'dodajZmiane',{konto,lokalizacja:'a',dzien:d,od,do:do_},'wlasciciel')

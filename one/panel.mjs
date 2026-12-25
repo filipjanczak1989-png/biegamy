@@ -1217,8 +1217,11 @@ async function pokaz(){
     const a=await api('wlasne',{tydzien:true})
     if(pelny){
       const centrum=el(root,'div','','sig-centrum')
-      await start.centrumDnia(centrum,{api,przycisk,otworz:sekcja,a,doWorld,studio:a.studio&&maStudioOs?studioOs:null,async wpiszBieg(metry){
-        if(!(await import('/wpis-biegu.mjs')).zPlanu(root.querySelector('.importy>.reczny'),metry))return sekcja('Dziennik treningów')
+      await start.centrumDnia(centrum,{api,przycisk,otworz:sekcja,a,doWorld,studio:a.studio&&maStudioOs?studioOs:null,async wpisz(j){
+        const f=await import('/wpis-biegu.mjs')
+        if(j.metry&&f.zPlanu(root.querySelector('.importy>.reczny'),j))return
+        await sekcja('Dziennik treningów')
+        f.zPlanu(root.querySelector('[data-wpis='+(j.metry?'bieg':'inny')+']'),j)
       },ustalCel(){
         const d=root.querySelector('.cel-tygodnia')
         if(!d)return

@@ -33,8 +33,8 @@ export function pasTygodnia(p,t,wybierz){
   }
   return pas
 }
-function trescDnia(p,t,{przycisk,otworz,wpiszBieg},kalendarz){
-  const j=t.jednostki.filter(x=>x.data===t.dzis),poza=t.pozaPlanem.filter(x=>x.dzien===t.dzis),jutro=t.jednostki.filter(x=>x.data===dodaj(t.dzis,1)&&x.stan!=='odpoczynek')
+function trescDnia(p,t,{przycisk,otworz,wpisz},wpisy,plan){
+  const j=t.jednostki.filter(x=>x.data===t.dzis),poza=t.pozaPlanem.filter(x=>x.dzien===t.dzis),jutro=plan.filter(x=>x.data===dodaj(t.dzis,1)&&x.stan!=='odpoczynek')
   const zrobione=j.filter(x=>x.stan==='wykonany'),treningi=j.filter(x=>x.stan!=='odpoczynek')
   for(const x of j){
     const minuty=x.minuty?x.minuty+' min':x.metry?km(x.metry):''
@@ -58,11 +58,11 @@ function trescDnia(p,t,{przycisk,otworz,wpiszBieg},kalendarz){
   const r=el(p,'div','','wiersz akcje-dnia')
   if(zrobione.length||poza.length)przycisk(r,'Zapisz, jak poszło',()=>otworz('Dziennik treningów'),'glowny')
   else przycisk(r,treningi.length?'Zobacz trening':t.sam?'Zobacz plan':'Zaplanuj trening',()=>otworz('Plan i wykonanie'),'glowny')
-  // Bieg wpisuje się od razu tutaj, z dystansem z planu. Inne treningi mają swój formularz w dzienniku.
-  const bieg=treningi.find(x=>x.metry)
-  if(treningi.length&&!zrobione.length&&!poza.length)przycisk(r,'Wpisz wykonanie',()=>bieg&&wpiszBieg?wpiszBieg(bieg.metry):otworz('Dziennik treningów'))
+  // Formularz otwiera się wypełniony tym, co jest w planie. Gdy tego dnia jest bieg i coś jeszcze, pierwszy jest bieg.
+  const co=treningi.find(x=>x.metry)??treningi[0]
+  if(co&&!zrobione.length&&!poza.length)przycisk(r,'Wpisz wykonanie',()=>wpisz?wpisz(co):otworz('Dziennik treningów'))
   // Zajęcia i rezerwacje z tego samego kalendarza. O starcie mówi sekcja „Na teraz”.
-  const inne=d=>(kalendarz?.wpisy??[]).filter(w=>(['zajecia','stanowisko'].includes(w.co)||w.organizacja)&&w.dzien===d),dzis=inne(t.dzis)
+  const inne=d=>wpisy.filter(w=>(['zajecia','stanowisko'].includes(w.co)||w.organizacja)&&w.dzien===d),dzis=inne(t.dzis)
   if(dzis.length){
     const l=el(p,'ul','','sig-dzis-tez')
     l.setAttribute('aria-label','Dziś także')
@@ -151,16 +151,18 @@ export const drzwiPracy=(p,{wykonaj,otworz,studio,trener=false,czeslaw=true})=>r
   ...(studio?[['studio',trener?'Zajęcia w studiu':'Studio OS',trener?'Grafik, obecności i stanowiska':'Kalendarz, recepcja, stanowiska i raporty',studio,!trener]]:[]),
   ...(czeslaw&&maja('data-czeslaw')?[['czeslaw','Czesław',trener?'Kto wymaga uwagi i kto czeka na odpowiedź':'Wolne miejsca, stanowiska i sprzęt',()=>otworz('Czesław')]]:[])],wykonaj)
 
-export async function centrumDnia(p,{api,przycisk,otworz,ustalCel,a,studio=null,doWorld=null,wpiszBieg=null}){
+export async function centrumDnia(p,{api,przycisk,otworz,ustalCel,a,studio=null,doWorld=null,wpisz=null}){
   const wykonaj=przycisk.wykonaj,dzien=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
-  const [t,an,st,tr,zy,pr,ka]=await Promise.all([api('tydzienPlanu',{}),api('analiza',{}),api('mojeStarty',{}),api('treningi',{}),api('zywienie',{data:dzien}),api('profilSportowy',{}),api('mojKalendarz',{})].map(albo))
+  // W niedzielę „jutro” leży już w następnym tygodniu.
+  const pon=dodaj(dzien,1),niedziela=new Date(dzien+'T12:00Z').getUTCDay()===0
+  const [t,an,st,tr,zy,pr,ka,t2,ka2]=await Promise.all([api('tydzienPlanu',{}),api('analiza',{}),api('mojeStarty',{}),api('treningi',{}),api('zywienie',{data:dzien}),api('profilSportowy',{}),api('mojKalendarz',{}),...(niedziela?[api('tydzienPlanu',{od:pon}),api('mojKalendarz',{od:pon})]:[])].map(albo))
   if(!p.isConnected)return
   const dzis=el(p,'section','','sig-start sig-dzisiaj')
   dzis.dataset.centrum='dzień'
   const g=el(dzis,'p','','sig-nad')
   g.append('Dziś · '+new Date(dzien+'T12:00Z').toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}))
   if(t){
-    trescDnia(dzis,t,{przycisk,otworz,wpiszBieg},ka)
+    trescDnia(dzis,t,{przycisk,otworz,wpisz},[ka,ka2].flatMap(k=>k?.wpisy??[]),[t,t2].flatMap(x=>x?.jednostki??[]))
     pasTygodnia(dzis,t)
   }else niepowodzenie(dzis,'Nie udało się wczytać planu. Odśwież stronę za chwilę.')
   const sprawy=naTeraz({an,tr,st,t},a.cel)

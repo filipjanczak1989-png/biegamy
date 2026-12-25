@@ -62,6 +62,11 @@ test('żywe laboratorium: historia powstaje z poleceń produktu, dogania dni, w 
   const tygodnia=biegi.filter(w=>w.dzien>=pon).reduce((a,b)=>a+b.metry,0)
   assert.equal((await filip('wlasne',{tydzien:true})).metry.reduce((a,b)=>a+b,0),tygodnia)
   assert.ok(biegi.length)
+  // Trening z dnia, w którym studio zamknięto przed wieczorem, jest domknięty, więc forma liczy się dalej. Zawody za nim dają prognozę przed startem.
+  const {forma,prognozy}=await filip('analiza')
+  assert.equal(forma.stan,'policzona')
+  assert.equal(prognozy.find(p=>p.dystans==='10 km').zrodlo.dystans,'5 km')
+  assert.ok((await filip('mojeStarty')).starty.some(w=>w.stan==='zapisany'&&w.dzien>=dzien),'przed Filipem jest start')
   const trener=await wejdz('filip','trener')
   for(const [id,p] of Object.entries(PODOPIECZNI))if(!p.nowy){
     const {plan}=(await trener('historiaBiegow',{cel:id,kalendarz:true})).biegi
