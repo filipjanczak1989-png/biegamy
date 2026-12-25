@@ -354,7 +354,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     return galeria(root,sport)
   }
   if(typ==='Cele'||typ==='Wyzwania'){
-    const {cele,post,celImportu,celOne,katalog,historia:medale}=await czytaj('sport')
+    const {sezon,cele,post,celImportu,celOne,katalog,historia:medale}=await czytaj('sport')
     if(typ==='Cele'){
       const stan=await czytaj('stan')
       if(celImportu)el(root,'p','Wkład do celu One w tygodniu importu · '+celImportu.suma+' m · '+celImportu.procent+'%')
@@ -374,6 +374,37 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
       })
       akcja(root,'Zapisz cele','cele',null,()=>Object.fromEntries(pola.map(([k,a])=>[k,a.valueAsNumber])))
     }else{
+      if(sezon){
+        const karta=el(root,'article')
+        el(karta,'small','SEZON '+sezon.rok+' · 10 XP za aktywny dzień')
+        el(karta,'h2','Poziom '+sezon.poziom+' · '+sezon.xp+' XP')
+        const pasek=el(karta,'progress')
+        pasek.max=50;pasek.value=sezon.xp%50;pasek.setAttribute('aria-label','Do kolejnego poziomu')
+        el(karta,'p','Dziś · '+(sezon.dzien?'aktywność zaliczona':'zapisz aktywność')+' / Tydzień · '+Math.min(3,sezon.tydzien)+' z 3 dni')
+        el(karta,'p','Kolekcja · '+medale.length+' osiągnięć')
+        const historia=el(karta,'details')
+        el(historia,'summary','Ostatnie aktywne miesiące')
+        for(const [m,n] of sezon.historia)el(historia,'p',m+' · '+n+' treningów')
+        if(!sezon.historia.length)el(historia,'p','Brak zatwierdzonych treningów.')
+        if(document.documentElement.hasAttribute('data-atlas')){
+          const a=await api('atlas',{op:'stan'})
+          const nazwy=[['miedz','Miedź'],['turkus','Turkus'],['zloto','Złoto']].slice(0,Math.min(3,sezon.poziom))
+          const ramka=lista(karta,'Obramowanie awatara',nazwy)
+          ramka.value=nazwy.find(r=>r[0]===a.ramka)?.[0]??'miedz'
+          el(karta,'small','Nowe kolory na poziomach 2 i 3')
+          const kod=pole(karta,'Kod drużyny World',a.klub??'')
+          el(karta,'p','Wpisując kod zgadzasz się pokazać wszystkim z tym kodem w organizacji czasy tras bez nazwy. Wyczyść kod, aby wyjść.')
+          przycisk(karta,'Zapisz wybór',async()=>{
+            await api('atlas',{op:'klub',klub:kod.value.trim().toUpperCase(),ramka:ramka.value})
+            await dalej()
+          })
+          if(a.klub){
+            el(karta,'h3',a.klub+' · '+a.zespol+' osób')
+            el(karta,'p','Cel zespołu · '+Math.min(a.cel,12)+' / 12 wariantów. Wyniki wirtualne z urządzeń graczy.')
+            for(const r of a.ranking)el(karta,'p',r.miejsce+'. '+r.szlak.replaceAll('/',' · ')+' · '+r.czas.toFixed(1)+' s'+(r.moje?' · Ty':''))
+          }
+        }
+      }
       const rok=cele.find(w=>w.okres==='rok')
       if(rok)el(root,'p','W tym roku · '+rok.metry+' m · '+rok.dni+' dni biegu')
       for(const k of ['tydzien','miesiac']){
@@ -491,6 +522,11 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
   }
   if(typ==='Profil'){
     if(ja)await zdjecie(root,{id:'@awatar',rodzaj:'tekst',nazwa:ja.nazwa,zdjecie:ja.awatarStan,fotoId:ja.awatarId},true)
+    if(ja&&document.documentElement.hasAttribute('data-atlas')){
+      const a=await api('atlas',{op:'stan'})
+      const obraz=root.querySelector('img')
+      if(obraz)obraz.style.outline='4px solid '+({zloto:'#e2ba49',miedz:'#ce7951',turkus:'#44cbbc'}[a.ramka]??'#ce7951')
+    }
     const nazwa=pole(root,'Moja nazwa',ja?.nazwa??'')
     const w=lista(root,'Widoczność',['prywatny','znajomi','publiczny'].map(k=>[k,k]),ja?.widok)
     el(root,'p','Profil publiczny jest widoczny w Twojej organizacji.')

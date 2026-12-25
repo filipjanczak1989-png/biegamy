@@ -31,3 +31,14 @@ test('2 • odcinki, odpoczynek, rekord i ostatni duch',()=>{
  assert.throws(()=>a(k,{...q,slad:[0]}))
  db.close()
 })
+import {sezon} from '../one/heritage/sezony.mjs'
+test('3 • dni bez World, dobrowolny klub, wycofanie',()=>{
+ const utc=Date.parse('2026-03-30T12:00Z'),x={utc,aktywna:true,zrodlo:'gps'}
+ assert.equal(sezon([x,x,{...x,utc:utc-86400000,zrodlo:'world'}],utc,'2026-03-30').xp,10)
+ const a=szlakiOne(new DatabaseSync(':memory:')),q={op:'klub',klub:'KLUB',ramka:'miedz'}
+ a(k,q)
+ assert.equal(a({...k,konto:'y'},q).zespol,2)
+ assert.equal(a({...k,org:'b'},q).zespol,1)
+ a(k,{...q,klub:''})
+ assert.equal(a({...k,konto:'y'},q).zespol,1)
+})

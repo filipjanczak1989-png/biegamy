@@ -71,7 +71,7 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
   window.addEventListener('message',async e=>{
     if(e.source!==okno.contentWindow||e.origin!=='null'||sygnal.aborted||sesja!==aktualna)return
     const w=e.data
-    if(gra&&['gotowyWorld','etap','duch'].includes(w?.typ)&&document.documentElement.hasAttribute('data-heritage')&&!beta){
+    if(gra&&['gotowyWorld','etap','duch'].includes(w?.typ)&&document.documentElement.hasAttribute('data-atlas')){
       try{
         const stan=await api('atlas',w.typ==='gotowyWorld'?{op:'stan'}:w.typ==='duch'?{op:'duch',klucz:w.klucz,slad:w.slad}:{op:'etap',z:w.z})
         if(!sygnal.aborted&&sesja===aktualna)okno.contentWindow.postMessage({typ:'atlas',stan},'*')
