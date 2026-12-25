@@ -31,7 +31,7 @@ export const dzienOk=d=>{
   return d
 }
 // Przesunięcie strefy zmienia się tylko o pełnej godzinie, więc wystarczy zapytać o nie raz na godzinę.
-const przesuniecia=new Map()
+const przesuniecia=new Map(),nazwyDni=new Map()
 export const wPolsce=t=>{
   const h=Math.floor(Number(t)/3600000)
   let p=przesuniecia.get(h)
@@ -40,8 +40,10 @@ export const wPolsce=t=>{
     if(przesuniecia.size>20000)przesuniecia.clear()
     przesuniecia.set(h,p=Date.parse(d+'T'+g+'Z')-h*3600000)
   }
-  const x=new Date(Number(t)+p).toISOString()
-  return {dzien:x.slice(0,10),minuta:Number(x.slice(11,13))*60+Number(x.slice(14,16))}
+  const x=Number(t)+p,nr=Math.floor(x/DZIEN)
+  let dzien=nazwyDni.get(nr)
+  if(!dzien)nazwyDni.set(nr,dzien=new Date(nr*DZIEN).toISOString().slice(0,10))
+  return {dzien,minuta:Math.floor((x-nr*DZIEN)/60000)}
 }
 export const dodajDni=(d,n)=>new Date(Date.parse(d+'T12:00Z')+n*DZIEN).toISOString().slice(0,10)
 export const roznicaDni=(a,b)=>Math.round((Date.parse(b+'T12:00Z')-Date.parse(a+'T12:00Z'))/DZIEN)
@@ -55,3 +57,6 @@ export const naGodzine=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%
 export const nachodza=(a,b)=>a.od<b.do&&b.od<a.do
 export const mediana=l=>{if(!l.length)return null;const s=[...l].sort((a,b)=>a-b),i=s.length>>1;return s.length%2?s[i]:(s[i-1]+s[i])/2}
 export const zJson=(x,domyslne=null)=>x===null||x===undefined?domyslne:JSON.parse(x)
+// Pole tekstowe w klubie czyta obsługa, więc zdrowie nie ma w nim miejsca.
+const ZDROWIE=/\b(chor[oyau]|ci[aą]ż|kontuzj|operacj|lek[iaó]|nadci[sś]n|cukrzyc|depresj|diagnoz|rehabilit|b[oó]l\b|serc)/i
+export const bezZdrowia=t=>{wymagaj(!ZDROWIE.test(t),400,'Nie zapisuj tu zdrowia. Takie rozmowy zostają między klientem a trenerem.');return t}

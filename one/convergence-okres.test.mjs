@@ -1,3 +1,4 @@
+import {dokumentSerii} from './seria-sqlite.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {DatabaseSync} from 'node:sqlite'
@@ -68,7 +69,7 @@ const PUSTO=[null,[],0]
 // Zapis poprzedniego checkpointu: te same dane bez pól okresu albo, gdy One nie zapisał żadnej decyzji, brak migawki.
 const postarz=(x,bezMigawki=false)=>()=>{
   const db=new DatabaseSync(join(x.s.katalog,'serie.sqlite'))
-  const m=JSON.parse(db.prepare('SELECT dane FROM migawka').get().dane)
+  const m=dokumentSerii(db)
   let pola=0
   for(const w of m.profile)for(const k of Object.keys(w))if(/^okres(Planu|Treningow)$/.test(k)){delete w[k];pola++}
   assert.equal(pola,2*m.profile.length,'jest co usuwać')

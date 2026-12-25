@@ -138,7 +138,7 @@ test('nieaktualne połączenie nie czyta po cofnięciu, awaria zapisu nie udaje 
     const a=p.otworz('b2','bm','zawodnik')
     p.wykonaj(a,'zgoda',{tak:false})
     assert.throws(()=>b.wykonaj(c,'plan'),{kod:503})
-    db.utrwal=()=>{throw Error('Brak miejsca')}
+    db.dopiszWizyty=db.utrwal=()=>{throw Error('Brak miejsca')}
     assert.throws(()=>p.wykonaj(a,'zgoda',{tak:true}))
     assert.equal(p.wykonaj(a,'wlasne').zgoda,false)
   }finally{db.zamknij();drugie.zamknij()}

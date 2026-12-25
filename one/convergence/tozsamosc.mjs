@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto'
 import {SYSTEM} from '../genesis/genesis.mjs'
-import {daneOne,OPERACJE,ZAKRESY_TRENERSKIE,decyzjaTrenera} from '../genesis/most-one.mjs'
+import {daneOne,zmianyOd,OPERACJE,ZAKRESY_TRENERSKIE,decyzjaTrenera} from '../genesis/most-one.mjs'
 import {wymagaj,blad,ZAKRESY,ROLE,PLATFORMA,ZDROWIE,ZGODY_AI} from '../genesis/zdarzenia.mjs'
 import {portImportu} from '../genesis/most-fit.mjs'
 import {aplikacja} from './aplikacja.mjs'
@@ -50,21 +50,28 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   let poNazwie=()=>null
   // Ostatnia chwila przed zamknięciem konta przez samą osobę, gdy jej dane dają się jeszcze przeczytać (heritage/ulica-one.mjs).
   let przedZamknieciem=null
-  function dane(wizyty){
+  // Relacja i zgody każdej osoby, policzone przy ostatniej zmianie. Zmiana w jednym klubie nie każe czytać zgód wszystkich pozostałych.
+  const pamiec=new Map(),pakietyOne=new Map()
+  function dane(wizyty,tylko=null,konta=[]){
     const wzorcowe=new Set(wzorzec.organizacje[0].zajecia.map(z=>z.id))
     if(wizyty)zPrzykladow=new Set(wizyty.filter(w=>wzorcowe.has(w.zajecia)||wzorcowe.has(w.q?.wzor)).map(w=>w.org))
-    return {...daneOne(g,wzorzec,{numer,przyklady:org=>zPrzykladow.has(org),obiekt:org=>obiekt(org),...(pakiety?{pakiet:pakiety.pakiet}:{})}),probki:beta===null}
+    if(!tylko){pamiec.clear();odczytana=g.glowa()}
+    const o=daneOne(g,wzorzec,{tylko,konta,pamiec,numer,przyklady:org=>zPrzykladow.has(org),obiekt:org=>obiekt(org),...(pakiety?{pakiet:pakiety.pakiet}:{})})
+    for(const x of o.organizacje)pakietyOne.set(x.id,pakiety?.pakiet(x.id))
+    return {...o,probki:beta===null}
   }
   // Widok tożsamości w pamięci One jest pochodną dziennika Genesis. Gdy dziennik urósł,
   // One przyjmuje bieżący stan przed obsługą żądania. Nie ma drugiej bazy tożsamości.
-  let surowa=null,glowa=-1,zalegle=false
+  let surowa=null,glowa=-1,odczytana=-1,zalegle=false
   // Konto usunięte w Genesis znika też z pamięci One, razem z otwartymi sesjami.
   let zapomnij=()=>{}
   function odswiez(){
     if(!surowa)return
     const n=g.glowa()
     if(n!==glowa){
-      surowa.przyjmij(dane())
+      const z=glowa<0?null:zmianyOd(g,glowa,{pamiec,organizacjeKonta:surowa.organizacjeKonta})
+      for(const [org,pakiet] of z?pakietyOne:[])if(pakiety?.pakiet(org)!==pakiet)z.orgi.add(org)
+      surowa.przyjmij(z?dane(undefined,z.orgi,z.konta):dane())
       glowa=n
       zalegle=!!osobowe?.zalegle()
     }
@@ -82,11 +89,12 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   const ma=(u,cel,zakres)=>g.moze({konto:u.konto,org:u.org,rola:'trener',akcja:zakres==='plan'?'podopieczny.plan':'podopieczny.czytaj',cel,zakres}).ok&&(!ZDROWIE.includes(zakres)||zdrowie.wazna(cel,zakres))&&zdrowie.zapowiedziane(zakres)
   function oslona(p){
     surowa=p
-    glowa=g.glowa()
+    glowa=odczytana
     zapomnij=konto=>{
       for(const [id,u] of [...uchwyty])if(u.konto===konto)zamknij(id)
       p.zapomnij(konto)
     }
+    odswiez()
     dokoncz()
     // wzmocniona: osoba weszła z drugim składnikiem albo laboratoryjnie. Sesja One pamięta to do końca.
     // logowanie: odcisk sesji tożsamości, z której otwarto sesję One. Razem się przedłużają i razem kończą.
@@ -246,7 +254,8 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
     return {...p,otworz,przelacz,zamknij,wykonaj,kontekst,dostepne,wInnychOrganizacjach,zUczestnikami,mojaNazwa:id=>nazwaOsoby(sprawdz(id).konto),tetnoZaZgoda:zdrowie.wlaczone,
       potwierdzone:id=>{sprawdz(id);return p.potwierdzone(id)},
       // Port Studio OS. Po zmianie struktury obiektu One przyjmuje ją od razu, tą samą drogą co zmianę ról.
-      obiekt:id=>{sprawdz(id);return {...p.obiekt(id),nazwaKonta:nazwaOsoby,przyjmij:()=>p.przyjmij(dane())}},
+      // Zmiana lokalizacji, stanowiska albo marki dotyczy jednej organizacji, więc tylko ją One czyta od nowa.
+      obiekt:id=>{const {org}=sprawdz(id);return {...p.obiekt(id),nazwaKonta:nazwaOsoby,przyjmij:()=>{odswiez();p.przyjmij(dane(undefined,new Set([org])))}}},
       // Maszyna mówi co sekundę, więc pytamy o jedną organizację, a nie o spis wszystkich kont.
       obiektUrzadzenia:(org,miejsca)=>{odswiez();wymagaj(org!=='platforma'&&stanOrganizacji(org)==='aktywna',403);return {...p.obiektUrzadzenia(org,miejsca),nazwaKonta:nazwaOsoby}},
       podopieczni:id=>{sprawdz(id);return p.podopieczni(id)},

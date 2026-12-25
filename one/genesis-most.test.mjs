@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {genesis,SYSTEM} from './genesis/genesis.mjs'
 import {zOne,wykonaj} from './genesis/migracja.mjs'
-import {daneOne,straz,OPERACJE,decyzjaTrenera} from './genesis/most-one.mjs'
+import {daneOne,zmianyOd,straz,OPERACJE,decyzjaTrenera} from './genesis/most-one.mjs'
 import {dane} from './dane.mjs'
 import {platforma} from './platforma.mjs'
 
@@ -228,4 +228,46 @@ test('okres zgody per zakres: każda decyzja zawodnika daje nowy numer, zakresy 
   assert.deepEqual(okresy(),{plan:0,treningi:0},'nowy trener zaczyna od zera')
   g.zmienTrenera('demo',{org:'bm',zawodnik:'b2',z:'solo',na:'demo'})
   assert.deepEqual(okresy(),{plan:2,treningi:4},'powrót do trenera nie wraca do starego okresu')
+})
+
+// One po zmianie w Genesis czyta tylko organizacje, których ona dotyczy. Wynik musi być taki sam, jak po przeczytaniu całości.
+test('odczyt po zmianie: po każdej operacji część złożona z poprzednim stanem jest równa całości',()=>{
+  const g=swiat(),pamiec=new Map(),opcje={numer:(o,k)=>({'bm/demo':1,'bm/b2':2,'klub/s1':3,'fit/f1':4})[o+'/'+k]??5+[...(o+k)].reduce((n,z)=>n*31+z.charCodeAt()&0xffffff,7)}
+  let od=0,czesciowo=0
+  const org=new Map(),kto=new Map()
+  const wez=d=>{for(const o of d.organizacje)org.set(o.id,o);for(const k of d.konta)kto.set(k.id,k.role)}
+  wez(daneOne(g,dane,{...opcje,pamiec}))
+  od=g.glowa()
+  let klucz=0
+  const rob=(typ,q,autor=SYSTEM)=>{
+    if(typ==='usunKonto')g.usunKonto(autor,q,'czesc-'+klucz++);else g[typ](autor,q,'czesc-'+klucz++)
+    const z=zmianyOd(g,od,{pamiec,organizacjeKonta:id=>(kto.get(id)??[]).map(r=>r.org)})
+    od=g.glowa()
+    if(z){czesciowo++;wez(daneOne(g,dane,{...opcje,pamiec,tylko:z.orgi,konta:z.konta}))}
+    else{pamiec.clear();kto.clear();wez(daneOne(g,dane,{...opcje,pamiec}))}
+    const calosc=daneOne(g,dane,opcje)
+    assert.deepEqual([...org.values()].sort((a,b)=>a.id<b.id?-1:1),calosc.organizacje.sort((a,b)=>a.id<b.id?-1:1),typ)
+    assert.deepEqual([...kto].filter(([,r])=>r.length).sort(),calosc.konta.filter(k=>k.role.length).map(k=>[k.id,k.role]).sort(),typ)
+  }
+  rob('utworzKonto',{id:'ola',nazwa:'Ola Próbna'})
+  rob('utworzKonto',{id:'tom',nazwa:'Tom Próbny'})
+  for(const o of ['bm','klub'])rob('nadajRole',{org:o,konto:'ola',rola:'zawodnik'})
+  rob('nadajRole',{org:'klub',konto:'tom',rola:'trener'})
+  rob('polaczZTrenerem',{org:'klub',zawodnik:'ola',trener:'tom'})
+  rob('udzielZgody',{org:'klub',odbiorca:'tom',zakresy:['plan','treningi'],tekst:'v1'},'ola')
+  rob('cofnijZgody',{org:'klub',odbiorca:'tom',zakresy:['plan'],powod:'Próba'},'ola')
+  rob('udzielZgody',{org:'klub',odbiorca:'tom',zakresy:['plan'],tekst:'v1'},'ola')
+  rob('zmienKonto',{id:'ola',nazwa:'Ola Zmieniona'})
+  rob('zmienOrganizacje',{org:'klub',nazwa:'Klub po zmianie'})
+  // Zawieszony trener traci dostęp do wszystkich podopiecznych, choć żaden z nich nie jest podmiotem wpisu.
+  rob('zawiesKonto',{id:'tom',powod:'Próba'})
+  assert.equal(org.get('klub').osoby.find(a=>a.id==='ola').zgoda,false)
+  rob('przywrocKonto',{id:'tom'})
+  assert.equal(org.get('klub').osoby.find(a=>a.id==='ola').zgoda,true)
+  rob('zawiesKonto',{id:'ola',powod:'Próba'})
+  rob('przywrocKonto',{id:'ola'})
+  rob('odbierzRole',{org:'klub',konto:'tom',rola:'trener',powod:'Próba'})
+  rob('odbierzRole',{org:'bm',konto:'ola',rola:'zawodnik',powod:'Próba'})
+  rob('usunKonto',{konto:'ola',powod:'decyzja-operatora'})
+  assert.ok(czesciowo>=15,'odczyt częściowy naprawdę działał: '+czesciowo)
 })

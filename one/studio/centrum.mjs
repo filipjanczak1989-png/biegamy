@@ -50,7 +50,8 @@ export function centrumStudia(db,{zegar,obiekt,karnety,dziennik}){
   function retencja(k,koniecMies,ile=6){
     const m=[],[r,n]=koniecMies.split('-').map(Number),biezacy=dzis().slice(0,7)
     for(let i=ile;i>=0;i--)m.push(new Date(Date.UTC(r,n-1-i,1,12)).toISOString().slice(0,7))
-    const osoby=m.map(x=>new Set(karnety.ostatnieWizyty(k,x+'-01',koniecMiesiaca(x)).keys()))
+    const osoby=m.map(()=>new Set())
+    for(const [konto,dni] of karnety.dniWizyt(k,koniecMiesiaca(m.at(-1))))for(const d of dni){const i=m.indexOf(d.slice(0,7));if(i>=0)osoby[i].add(konto)}
     return m.slice(0,-1).map((x,i)=>{const wrocilo=[...osoby[i]].filter(o=>osoby[i+1].has(o)).length;return {miesiac:x,osob:osoby[i].size,wrocilo,procent:m[i+1]>=biezacy?null:procent(wrocilo,osoby[i].size)}})
   }
   function wygasajace(k,dni=14){
@@ -75,7 +76,7 @@ export function centrumStudia(db,{zegar,obiekt,karnety,dziennik}){
   function raport(k,m){
     const od=m+'-01',koniec=koniecMiesiaca(m),w=wejscia(k,od,koniec),poprz=new Date(Date.UTC(Number(m.slice(0,4)),Number(m.slice(5))-2,1,12)).toISOString().slice(0,7),wp=wejscia(k,poprz+'-01',koniecMiesiaca(poprz))
     const pop=popularnosc(k,od,koniec),nazwyLok=new Map(obiekt.lokalizacje(k.org).map(l=>[l.id,l.nazwa]))
-    const przed=osobyW(wejscia(k,'2000-01-01',dodajDni(od,-1))),osoby=osobyW(w)
+    const przed=karnety.ostatnieWizyty(k,'2000-01-01',dodajDni(od,-1)),osoby=osobyW(w)
     const zgl=obiekt.zgloszenia(k.org).filter(z=>k.miejsca.includes(z.lokalizacja))
     return {miesiac:m,niepelny:koniec>=dzis(),wejscia:w.length,poprzednio:wp.length,osoby:osoby.size,nowe:[...osoby].filter(o=>!przed.has(o)).length,srednioNaOsobe:osoby.size?Math.round(10*w.length/osoby.size)/10:null,
       terminow:pop.reduce((n,x)=>n+x.terminow,0),odwolanych:pop.reduce((n,x)=>n+x.odwolanych,0),wypelnienie:procent(pop.reduce((n,x)=>n+x.zapisanych,0),pop.reduce((n,x)=>n+x.miejsc,0)),

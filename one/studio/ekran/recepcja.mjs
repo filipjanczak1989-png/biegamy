@@ -77,7 +77,7 @@ export async function kalendarz(n,m){
   const [os,sc]=await Promise.all([n.os('personel'),n.os('scenariusze')]),r=n.rozwin(m,'Zaplanuj zajęcia',!lista.length)
   n.formularz(r,[{n:'nazwa',e:'Nazwa zajęć',max:60},{n:'rodzaj',e:'Rodzaj',t:'wybor',o:[['grupowe','Grupowe'],['indywidualne','Indywidualne']]},{n:'miejsce',e:'Miejsce',t:'wybor',o:otwarte(n)},{n:'sala',e:'Sala',t:'wybor',v:'',o:[['','Bez sali'],...n.o.sale.map(s=>[s.id,s.nazwa])]},{n:'od',e:'Pierwszy termin',t:'data',v:od>dzisiaj()?od:dzisiaj(),min:dzisiaj()},{n:'godzina',e:'Godzina',t:'godzina',v:'18:00'},{n:'minuty',e:'Ile minut',t:'liczba',v:60,min:15,max:240},{n:'limit',e:'Ile miejsc',t:'liczba',v:10,min:1,max:100},{n:'tygodnie',e:'Ile tygodni',t:'liczba',v:4,min:1,max:12},...prowadzenie(os,sc),{n:'opis',e:'Opis dla klientów',t:'dlugi',max:200,puste:true}],'Zapisz w kalendarzu',async q=>{const w=await n.os('zaplanuj',q);return n.odswiez('Zaplanowane terminy · '+w.dodano)})
 }
-const prowadzenie=(os,sc,z)=>[{n:'prowadzacy',e:'Prowadzi',t:'wybor',v:z?.prowadzacy??'',o:[['','Jeszcze nie wiadomo'],['czeslaw','Czesław'],...os.map(x=>[x.konto,x.nazwa])]},{n:'scenariusz',e:'Scenariusz treningu',t:'wybor',v:z?.scenariusz??'',o:[['','Bez scenariusza'],...sc.map(s=>[s.id,s.nazwa+' · '+s.minuty+' min'])]}]
+const prowadzenie=(os,sc,z)=>[{n:'prowadzacy',e:'Prowadzi',t:'wybor',v:z?.prowadzacy??'',o:[['','Jeszcze nie wiadomo'],['czeslaw','Wiesław'],...os.map(x=>[x.konto,x.nazwa])]},{n:'scenariusz',e:'Scenariusz treningu',t:'wybor',v:z?.scenariusz??'',o:[['','Bez scenariusza'],...sc.map(s=>[s.id,s.nazwa+' · '+s.minuty+' min'])]}]
 async function szczegoly(n,m,z,szef,od){
   const k=n.karta(m,z.nazwa+' · '+dzien(z.data)+' '+z.godzina),moge=n.kim!=='T'||z.moje
   n.el(k,'p',[z.rodzaj==='indywidualne'?'Trening indywidualny':'Zajęcia grupowe',z.minuty+' min',z.prowadzi??'bez prowadzącego',n.o.sale.find(s=>s.id===z.sala)?.nazwa,n.o.lokalizacje.length>1?n.o.lokalizacje.find(l=>l.id===z.miejsce)?.nazwa:null].filter(Boolean).join(' · '))
@@ -106,7 +106,7 @@ async function szczegoly(n,m,z,szef,od){
 }
 async function start(n,k,z){
   const sc=await n.os('scenariusze'),r=n.rozwin(k,'Poprowadź na żywo, z ekranem i odliczaniem')
-  n.formularz(r,[{n:'scenariusz',e:'Scenariusz',t:'wybor',v:z.scenariusz,o:sc.map(s=>[s.id,s.nazwa+' · '+s.minuty+' min'])},{n:'prowadzi',e:'Kto mówi',t:'wybor',v:z.prowadzacy==='czeslaw'?'czeslaw':'trener',o:[['trener','Trener'],['czeslaw','Czesław']]},{n:'tryb',e:'Gdzie są uczestnicy',t:'wybor',o:[['sala','W sali'],['mieszany','W sali i zdalnie'],['wirtualny','Tylko zdalnie, w World']]}],'Zacznij zajęcia',async(q,id)=>{await n.os('zacznijZajecia',{klucz:id,zajecia:z.id,...q});await n.idz('Na żywo');return 'Zajęcia trwają.'})
+  n.formularz(r,[{n:'scenariusz',e:'Scenariusz',t:'wybor',v:z.scenariusz,o:sc.map(s=>[s.id,s.nazwa+' · '+s.minuty+' min'])},{n:'prowadzi',e:'Kto mówi',t:'wybor',v:z.prowadzacy==='czeslaw'?'czeslaw':'trener',o:[['trener','Trener'],['czeslaw','Wiesław']]},{n:'tryb',e:'Gdzie są uczestnicy',t:'wybor',o:[['sala','W sali'],['mieszany','W sali i zdalnie'],['wirtualny','Tylko zdalnie, w World']]}],'Zacznij zajęcia',async(q,id)=>{await n.os('zacznijZajecia',{klucz:id,zajecia:z.id,...q});await n.idz('Na żywo');return 'Zajęcia trwają.'})
 }
 export async function klienci(n,m){
   const konto=n.arg?.konto,lista=await n.os('klienci')

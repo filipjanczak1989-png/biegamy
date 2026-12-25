@@ -66,7 +66,7 @@ const lista=[
   ['analiza.mjs',":k.miejsca.includes(q.lokalizacja),403)",":true,403)",RO],
   ['terminarz.mjs',"wymagaj(!b.odwolany&&b.lista.length<b.limit,409","wymagaj(true,409",RE],
   ['witryna.mjs',"w.miejsc===null||n<w.miejsc","true",RO],
-  ['karnety.mjs',"AND cofniete=0 AND lokalizacja IN","AND lokalizacja IN",C]
+  ['karnety.mjs',"dzien BETWEEN ? AND ? AND cofniete=0 AND lokalizacja IN","dzien BETWEEN ? AND ? AND lokalizacja IN",C]
 ]
 const [cz,ile]=/^\d+\/\d+$/.test(process.argv[2]??'')?process.argv[2].split('/').map(Number):[1,1]
 const plikTestu=n=>[fileURLToPath(new URL('../studio-os-'+n+'.test.mjs',import.meta.url))]

@@ -1,13 +1,15 @@
-// Odczyt dla Czesława. Krótkie fakty do powiedzenia, liczone tymi samymi regułami co ekrany i w granicach roli, która pyta.
-// Nazwisk klientów tu nie ma. Drugiego silnika rozmowy też nie: słowa układa Czesław (one/czeslaw/).
+// Odczyt dla Wiesława. Krótkie fakty do powiedzenia, liczone tymi samymi regułami co ekrany i w granicach roli, która pyta.
+// Nazwisk klientów tu nie ma. Drugiego silnika rozmowy też nie: słowa układa Wiesław (one/czeslaw/).
 import {DOKUMENTY} from './witryna.mjs'
 import {RODZAJE_STANOWISK} from './obiekt.mjs'
+import {objasnij} from './ruch.mjs'
 import {dzienOk,naMinuty,liczba,tekst,wymagaj,pola,wPolsce,dodajDni,naGodzine,zListy,koniecMiesiaca} from './wspolne.mjs'
 
-const KTO={dzien:'WMRA',godziny:'WMRZ',karnety:'WMR',serwis:'WMRAS',zajecia:'WM',trenerzy:'WM',przychod:'WK',wolne:'WMRAZ',klub:'WMRATZ',miejsce:'Z',termin:'Z'}
+const KTO={dzien:'WMRA',godziny:'WMRZ',karnety:'WMR',serwis:'WMRAS',zajecia:'WM',trenerzy:'WM',przychod:'WK',wolne:'WMRAZ',klub:'WMRATZ',miejsce:'Z',termin:'Z',sila:'Z',silaWyniki:'Z',silaZmiany:'Z',silaKiedy:'Z',mojDzien:'T'}
 const zl=g=>Math.round(g/100).toLocaleString('pl-PL')+' zł'
 const GODZIN=l=>l.length?naGodzine(l[0])+'–'+naGodzine(l[1]):'zamknięte'
-export function asystentStudia({zegar,obiekt,karnety,centrum,analiza,utrzymanie,hala,innowacje,witryna}){
+export function asystentStudia({zegar,obiekt,karnety,centrum,analiza,utrzymanie,hala,innowacje,witryna,sila,wieslaw}){
+  const kg=n=>String(n).replace('.',',')+' kg',serie=l=>l.map(([p,c,x])=>(x?x+' s':p+' powt.')+(c?' po '+kg(c):'')).join(', ')
   const polecenia={
     asystent:['WMRASTZK',null,(k,q)=>{
       // Miejsce i termin niosą szczegóły z rozmowy. Odpowiedź jest tylko propozycją, a miejsce zajmuje dopiero zatwierdzona rezerwacja.
@@ -44,6 +46,7 @@ export function asystentStudia({zegar,obiekt,karnety,centrum,analiza,utrzymanie,
       }
       if(q.temat==='zajecia'){const p=centrum.popularnosc(caly,dodajDni(d,-27),d).filter(x=>x.wypelnienie!==null&&x.terminow);for(const x of p.slice(-3).reverse())f('Najmniej osób: '+x.nazwa+' '+x.godzina,x.wypelnienie+'% miejsc');if(p[0])f('Najwięcej osób: '+p[0].nazwa+' '+p[0].godzina,p[0].wypelnienie+'% miejsc')}
       if(q.temat==='trenerzy')for(const t of analiza.prowadzacy(caly,dodajDni(d,-27),d).slice(0,6))f(t.nazwa,'zajęć '+t.zajec+', godzin '+t.godzin+(t.wypelnienie===null?'':', wypełnienie '+t.wypelnienie+'%'))
+      if(['zajecia','trenerzy'].includes(q.temat)&&!fakty.length)f('Ostatnie 28 dni','w tym czasie nie było jeszcze zajęć')
       if(q.temat==='przychod'){
         const c={...k,miejsca:obiekt.lokalizacje(k.org).map(l=>l.id)},m=d.slice(0,7),[r,n]=m.split('-').map(Number),p=new Date(Date.UTC(r,n-2,1,12)).toISOString().slice(0,7),dz=Number(d.slice(8)),doP=[p+'-'+d.slice(8),koniecMiesiaca(p)].sort()[0]
         const a=analiza.finanse(c,m+'-01',d).zrealizowane,b=analiza.finanse(c,p+'-01',doP).zrealizowane
@@ -55,6 +58,34 @@ export function asystentStudia({zegar,obiekt,karnety,centrum,analiza,utrzymanie,
         f('Pierwsza wizyta',w.gosc||'zacznij od recepcji, wystarczy strój i buty na zmianę')
         if(w.telefon)f('Telefon',w.telefon)
         for(const x of witryna.obowiazujace(k.org))f(DOKUMENTY[x.rodzaj],'wersja '+x.nr+' z '+x.od)
+      }
+      // Trening siłowy: tylko osoba, która pyta, i tylko z klubu, w którym pyta.
+      if(q.temat.startsWith('sila')){
+        wymagaj(k.ma('sila'),403)
+        const x=sila.dlaOsoby(k),p=x.plan
+        if(q.temat==='sila'){if(p)objasnij(p).forEach((z,i)=>f(i?'':'Twój plan',z.replace(/\.$/,'')));else f('Twój plan','nie masz jeszcze planu siłowego w tym klubie, a gotowe treningi znajdziesz w „Siła”')}
+        if(q.temat==='silaWyniki'){
+          const o=x.historia[0]
+          if(!o)f('Wyniki','nie ma jeszcze treningu siłowego zapisanego w tym klubie')
+          else{f('Ostatni raz',o.dzien+', serie: '+o.podsumowanie.serii);for(const c of o.sesja.cwiczenia.slice(0,4))f(c.nazwa,serie(c.serie))}
+          for(const r of x.rekordy.filter(r=>r.ciezar).sort((a,b)=>b.ciezar.wartosc-a.ciezar.wartosc).slice(0,3))f('Najwięcej: '+r.nazwa,kg(r.ciezar.wartosc)+' × '+r.ciezar.powt+', '+r.ciezar.dzien)
+        }
+        if(q.temat==='silaZmiany'){
+          for(const y of x.propozycje.slice(0,5))f(y.nazwa,(y.co==='dodaj'?'proponuję '+kg(y.kg)+' zamiast '+kg(y.teraz):y.co==='lzej'?'proponuję lżej, '+kg(y.kg):'zostań przy '+kg(y.kg))+'. '+y.powod.replace(/\.$/,''))
+          if(!x.propozycje.length)f('Propozycje','potrzebuję choć jednego zapisanego treningu z Twojego planu')
+          else f('Decyzja','Twoja, w „Siła”. Nic nie zmieniam sam')
+        }
+        if(q.temat==='silaKiedy'){
+          const l=x.bieg.filter(b=>b.ocena==='dobry').slice(0,2),zle=x.bieg.find(b=>b.ocena==='slaby')
+          if(!p)f('Siła','nie masz jeszcze planu siłowego w tym klubie')
+          for(const b of l)f('Dobry dzień',b.dzien+'. '+b.powod.replace(/\.$/,''))
+          if(zle)f('Lepiej nie',zle.dzien+'. '+zle.powod.replace(/\.$/,''))
+        }
+      }
+      if(q.temat==='mojDzien'){
+        const l=karnety.terminyDni(k,d,d).filter(({t})=>t.prowadzacy===k.konto&&!t.odwolany)
+        f('Twoje zajęcia dziś',l.length)
+        for(const {t,z} of l.slice(0,6))f(t.godzina+' '+t.nazwa,'zapisanych '+z.lista.length+', wolnych miejsc '+t.wolne+(t.kolejka?', w kolejce '+t.kolejka:''))
       }
       let propozycja=null
       if(q.temat==='miejsce'){
@@ -71,6 +102,30 @@ export function asystentStudia({zegar,obiekt,karnety,centrum,analiza,utrzymanie,
         f('Pasujących terminów',w.length)
       }
       return {temat:q.temat,dzien:d,fakty,...(propozycja?{propozycja}:{}),...(q.temat==='przychod'?{symulacja:true}:{})}
+    }],
+    // Wiesław w panelu: jedno zdanie na dziś i pytania, na które na pewno umie odpowiedzieć.
+    wieslaw:['WMRTZ','wieslaw',(k,q)=>{
+      pola(q)
+      const fakty=t=>polecenia.asystent[2](k,{temat:t}).fakty,w=(t,co)=>fakty(t).find(x=>x.co===co)?.wartosc,miejsce={Z:'klient',T:'trener',W:'wlasciciel'}[k.kim]??'obsluga',{dzien:d,minuta}=wPolsce(zegar())
+      const pytania={Z:[...(k.ma('sila')?['Wyjaśnij mój plan siłowy','Jakie mam wyniki na siłowni?','Kiedy zrobić siłę?']:[]),'Jakie są godziny otwarcia klubu?'],T:['Ile osób mam dziś na zajęciach?','Jaki jest regulamin klubu?'],W:['Ile osób było dziś?','Które zajęcia mają najmniej osób?','Jakie obłożenie mają trenerzy?','Które urządzenia wymagają serwisu?'],obsluga:['Ile osób było dziś?','Które karnety wygasają?','Jaka jest wolna bieżnia?']}[miejsce==='obsluga'?'obsluga':k.kim]
+      const s=wieslaw.mow(k.org,miejsce,()=>{
+        const z=[]
+        if(k.kim==='Z'){
+          const n=karnety.terminyDni(k,d,d).filter(({z:x,t})=>!t.odwolany&&x.lista.includes(k.konto)&&t.od>minuta)[0]?.t,plan=k.plan?.()??[]
+          if(n)z.push('Dziś o '+n.godzina+' masz '+n.nazwa+'.')
+          if(plan[0])z.push('W planie biegu: '+plan[0].opis+'.')
+          if(k.ma('sila')){const x=sila.dlaOsoby(k),wiecej=x.propozycje.filter(p=>p.co==='dodaj').length;if(wiecej)z.push('Na siłowni możesz dołożyć ciężaru. Propozycje czekają w „Siła”.');else if(x.plan&&x.bieg[0]?.ocena==='dobry')z.push('To dobry dzień na siłę.')}
+          return z.length?{tekst:z.join(' '),stan:'motywowanie'}:{tekst:'Na dziś nic nie masz zapisane. Wolne miejsca znajdziesz w kalendarzu.',stan:'mowienie'}
+        }
+        if(k.kim==='T'){const l=karnety.terminyDni(k,d,d).filter(({t})=>t.prowadzacy===k.konto&&!t.odwolany),n=l.find(({t})=>t.od>minuta);return {tekst:l.length?'Prowadzisz dziś zajęcia: '+l.length+'.'+(n?' Najbliższe o '+n.t.godzina+', '+n.t.nazwa+', zapisanych '+n.z.lista.length+'.':' Na dziś to już wszystko.'):'Nie prowadzisz dziś zajęć.',stan:'mowienie'}}
+        z.push('Wejścia dziś: '+w('dzien','Wejścia dziś')+'.')
+        const nast=w('dzien','Najbliższe zajęcia'),wyl=Number(w('dzien','Stanowiska wyłączone'));if(nast)z.push('Najbliższe zajęcia: '+nast+'.')
+        if(wyl)z.push('Wyłączone stanowiska: '+wyl+'.')
+        if(k.kim!=='R'&&k.ma('serwis')){const o=Number(w('serwis','Otwarte zgłoszenia'));if(o)z.push('Otwarte zgłoszenia: '+o+'.')}
+        const wyg=Number(w('karnety','W tym bez następnego'));if(wyg)z.push('W tym tygodniu bez następnego karnetu zostaje: '+wyg+'.')
+        return {tekst:z.join(' '),stan:'wyjasnianie'}
+      })
+      return s?{...s,pytania}:null
     }]
   }
   return {polecenia}

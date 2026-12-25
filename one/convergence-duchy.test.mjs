@@ -1,3 +1,4 @@
+import {dokumentSerii} from './seria-sqlite.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {spawn,spawnSync} from 'node:child_process'
@@ -525,7 +526,7 @@ test('konto usunięte po odejściu z organizacji: uśpiony profil nie wraca do m
     for(const z of ['ola','ewa'])g.polaczZTrenerem('szef',{org:'las',zawodnik:z,trener:'trener'})
   })
   const wejdz=async(id,rola='zawodnik')=>(await s.toz(await s.zetonDla(id),{typ:'wejdz',org:'las',rola})).sesja
-  const migawka=()=>{const db=new DatabaseSync(s.pliki.serie,{readOnly:true});try{return JSON.parse(db.prepare('SELECT dane FROM migawka WHERE id=1').get().dane)}finally{db.close()}}
+  const migawka=()=>{const db=new DatabaseSync(s.pliki.serie,{readOnly:true});try{return dokumentSerii(db)}finally{db.close()}}
   const numer=id=>{const db=new DatabaseSync(s.pliki.heritage,{readOnly:true});try{return db.prepare('SELECT nr FROM one_profile WHERE konto=?').get(id)?.nr}finally{db.close()}}
   await s.ok('genesis',{typ:'udziel',odbiorca:'trener',zakresy:['plan','treningi'],klucz:'z'},await wejdz('ola'))
   const nr=numer('ola')

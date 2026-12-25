@@ -5,6 +5,7 @@
 // Wszystko, co jest mierzone, idzie zwykłymi poleceniami przez HTTP.
 import {fork} from 'node:child_process'
 import {once} from 'node:events'
+import {Session} from 'node:inspector/promises'
 import {createHash} from 'node:crypto'
 import {existsSync,mkdtempSync,readFileSync,rmSync,statSync,writeFileSync} from 'node:fs'
 import {cpus,tmpdir} from 'node:os'
@@ -26,7 +27,7 @@ async function serwer(){
     DatabaseSync.prototype.exec=function(sql){if(!znane.has(this)){znane.add(this);wykonaj.call(this,'PRAGMA synchronous=OFF; PRAGMA journal_mode=MEMORY')}return wykonaj.call(this,sql.replaceAll('synchronous=FULL','synchronous=OFF'))}
   }
   const {SYSTEM}=await import('../genesis/genesis.mjs')
-  let L
+  let L,profil
   process.on('message',async ([co,q])=>{
     try{
       const start=performance.now()
@@ -37,9 +38,19 @@ async function serwer(){
         for(const [r] of ob)konto(r+i,r+' '+i)
         L.g.utworzOrganizacje(SYSTEM,{id:o,nazwa:'Klub '+i,wlasciciel:'szef'+i,rodzaj:'studio'})
         for(const [r,rola] of ob.slice(1))L.g.nadajRole(SYSTEM,{org:o,konto:r+i,rola})
-        for(let n=0;n<q.klientow;n++){const id='k'+i+'-'+n;L.g.utworzKonto(SYSTEM,{id,nazwa:'Klient '+i+' '+n});L.g.nadajRole(SYSTEM,{org:o,konto:id,rola:'zawodnik'});if(!i&&n<60)L.g.powiazKonto(SYSTEM,{konto:id,dostawca:'test',podmiot:'sub-'+id})}
+        for(let n=0;n<q.klientow;n++){const id='k'+i+'-'+n;L.g.utworzKonto(SYSTEM,{id,nazwa:'Klient '+i+' '+n});L.g.nadajRole(SYSTEM,{org:o,konto:id,rola:'zawodnik'});if(n<(i?12:60)&&i<5)L.g.powiazKonto(SYSTEM,{konto:id,dostawca:'test',podmiot:'sub-'+id})}
       }
       if(co==='operator'){L.g.utworzKonto(SYSTEM,{id:'nadzor',nazwa:'Nadzór'});L.g.powiazKonto(SYSTEM,{konto:'nadzor',dostawca:'test',podmiot:'sub-nadzor'});L.g.nadajRole(SYSTEM,{org:'platforma',konto:'nadzor',rola:'operator'})}
+      // Zmiana roli w Genesis: ile czeka następne żądanie kogokolwiek.
+      if(co==='rola'){L.g.nadajRole(SYSTEM,{org:q.org,konto:'nadzor',rola:'klub'});L.g.odbierzRole(SYSTEM,{org:q.org,konto:'nadzor',rola:'klub',powod:'Koniec próby'})}
+      if(co==='profil'){profil=new Session();profil.connect();await profil.post('Profiler.enable');await profil.post('Profiler.start')}
+      if(co==='profil-koniec'){
+        const {profile}=await profil.post('Profiler.stop'),ile=new Map(),krok=1/profile.samples.length,w=new Map(profile.nodes.map(x=>[x.id,x])),rodzic=new Map(profile.nodes.flatMap(x=>(x.children??[]).map(d=>[d,x.id])))
+        const nazwa=x=>x.callFrame.functionName+' '+x.callFrame.url.split('/one/').at(-1)+':'+(x.callFrame.lineNumber+1),razem=new Map()
+        for(const s of profile.samples){const n=nazwa(w.get(s));ile.set(n,(ile.get(n)??0)+krok);const byly=new Set();for(let x=s;x;x=rodzic.get(x)){const n=nazwa(w.get(x));if(!byly.has(n)){byly.add(n);razem.set(n,(razem.get(n)??0)+krok)}}}
+        const naj=m=>[...m].sort((a,b)=>b[1]-a[1]).slice(0,16).map(([n,x])=>Math.round(x*100)+'% '+n)
+        profil.disconnect();return process.send({wlasny:naj(ile),razem:naj(razem)})
+      }
       if(co==='koniec'){await L.zamknij();process.exit(0)}
       process.send({ms:performance.now()-start,rss:process.memoryUsage().rss,cpu:process.cpuUsage()})
     }catch(e){console.error(co,e);process.exit(1)}
@@ -78,10 +89,10 @@ async function jeden(n,m){
   let p,R
   const uruchom=(...flagi)=>{p=fork(tu,flagi,{execArgv:['--no-warnings','--max-old-space-size=6144'],env:{...process.env,TZ:'Europe/Warsaw'},stdio:['ignore','ignore','inherit','ipc']});p.setMaxListeners(0)}
   const pytaj=async(co,q)=>{const w=once(p,'message');p.send([co,q]);return (await w)[0]}
-  const rozklad=t=>{const s=t.toSorted((a,b)=>a-b);return {p50:Math.round(s[s.length>>1]),p95:Math.round(s[Math.floor(s.length*.95)]),max:Math.round(s.at(-1))}},mierz=async f=>{const a=performance.now();await f();return performance.now()-a}
-  const osoby=[...ob.flatMap(([r,rola])=>[0,1].filter(i=>i<n).map(i=>({id:r+i,role:[rola],org:org(i)}))),...Array.from({length:Math.min(60,m)},(_,x)=>({id:'k0-'+x,role:['zawodnik'],org:org(0)}))]
+  const rozklad=t=>{const s=t.toSorted((a,b)=>a-b);return {p50:Math.round(s[s.length>>1]),p95:Math.round(s[Math.floor(s.length*.95)]),p99:Math.round(s[Math.floor(s.length*.99)]),max:Math.round(s.at(-1))}},mierz=async f=>{const a=performance.now();await f();return performance.now()-a}
+  const osoby=[...ob.flatMap(([r,rola])=>[0,1].filter(i=>i<n).map(i=>({id:r+i,role:[rola],org:org(i)}))),...Array.from({length:Math.min(60,m)},(_,x)=>({id:'k0-'+x,role:['zawodnik'],org:org(0)})),...Array.from({length:Math.min(5,n)},(_,i)=>i).slice(1).flatMap(i=>[...(i>1?[{id:'szef'+i,role:['wlasciciel'],org:org(i)}]:[]),...Array.from({length:12},(_,x)=>({id:'k'+i+'-'+x,role:['zawodnik'],org:org(i)}))])]
   let dowody
-  const polacz=async()=>{const s=await pytaj('start',{katalog});const l=await pytaj('dowody',Array.from({length:8},()=>osoby.map(o=>'sub-'+o.id)).flat());dowody=new Map(osoby.map((o,i)=>[o.id,l.filter((_,x)=>x%osoby.length===i)]));const f=o=>ruchy({adres:s.adres,wystaw:id=>dowody.get(id).pop(),org:o,osoby});R=f(org(0));R.obcy=f(org(1));R.adres=s.adres;return s}
+  const polacz=async()=>{const s=await pytaj('start',{katalog});const l=await pytaj('dowody',Array.from({length:8},()=>osoby.map(o=>'sub-'+o.id)).flat());dowody=new Map(osoby.map((o,i)=>[o.id,l.filter((_,x)=>x%osoby.length===i)]));const f=o=>ruchy({adres:s.adres,wystaw:id=>dowody.get(id).pop(),org:o,osoby});R=f(org(0));R.obcy=f(org(1));R.kluby=[R,...Array.from({length:Math.min(5,n)-1},(_,i)=>i?f(org(i+1)):R.obcy)];R.adres=s.adres;return s}
   try{
     uruchom('--budowa');await polacz()
     await pytaj('ludzie',{od:0,do:1,klientow:m})
@@ -104,18 +115,39 @@ async function jeden(n,m){
     await Promise.all(osoby.filter(o=>o.org===org(0)).map(o=>R.os(o.id,'obiekt')))
     const seria=async(nazwa,ile,f)=>{const t=[];for(let i=0;i<ile;i++)t.push(await mierz(()=>f(i)));wynik[nazwa]=rozklad(t)}
     await seria('zmianaStanowiska',3,i=>R.os('szef0','stanowisko',{sala:o.sale[0].id,nazwa:'Mata '+i,rodzaj:'mata'}))
+    if(n>1)await seria('zmianaRoli',3,async()=>{await pytaj('rola',{org:org(1)});await R.os('szef0','obecniTeraz',{miejsce:'a'})})
     await seria('lista_klientow',4,()=>R.os('rec0','klienci'))
     await seria('kartoteka',10,i=>R.os('rec0','kartoteka',{konto:'k0-'+(i*7%m)}))
     const wejscie=async x=>{const q=await R.os('rec0','odprawa',{miejsce:'a',konto:'k0-'+x});return q?.wolne?R.os('rec0','wpusc',{odprawa:q.odprawa}):null}
     await seria('wejscie',20,i=>wejscie(60+i%Math.max(1,m-60)))
     // Szczyt: 40 osób staje w wejściu w tej samej chwili.
     {const t=[],a=performance.now();const w=await Promise.all(Array.from({length:Math.min(40,m-80)},(_,i)=>{const s=performance.now();return wejscie(80+i).finally(()=>t.push(performance.now()-s))}));wynik.wejscia_naraz={osob:w.length,wpuszczono:w.filter(Boolean).length,razemMs:Math.round(performance.now()-a),...rozklad(t)}}
-    // 60 osób klika te same 20 miejsc. Zapisanych ma być dokładnie 20, reszta dostaje odmowę.
-    const jutro=dzien(teraz+DOBA),z=await W('zaplanuj',{nazwa:'Szczyt',godzina:'18:00',miejsce:'a',limit:20,rodzaj:'grupowe',minuty:55,od:jutro,tygodnie:1}),zaj=z.wzor+'-'+jutro
-    {const t=[],a=performance.now();await Promise.all(Array.from({length:60},(_,i)=>{const s=performance.now();return R.proba('k0-'+i,'zapiszMnie',{zajecia:zaj,cykl:0}).finally(()=>t.push(performance.now()-s))}))
-      const po=(await R.os('szef0','kalendarz',{od:jutro,do:jutro})).find(x=>x.id===zaj);wynik.zapisy_naraz={osob:60,miejsc:20,zapisanych:po.zapisani,odmowBezMiejsca:R.odmowy.get('zapiszMnie → 409')?.length??0,razemMs:Math.round(performance.now()-a),...rozklad(t)}}
+    // 60 osób klika te same 20 miejsc, trzy razy z rzędu. Zapisanych ma być za każdym razem dokładnie 20, reszta dostaje odmowę.
+    // Obok drugi klub cały czas otwiera kartotekę: widać, czy szczyt u sąsiada go spowalnia.
+    const jutro=dzien(teraz+DOBA),zajecia=async(W,nazwa,godzina,limit)=>(await W('zaplanuj',{nazwa,godzina,miejsce:'a',limit,rodzaj:'grupowe',minuty:55,od:jutro,tygodnie:1})).wzor+'-'+jutro
+    const szczyty=[],t=[],cichy=[],obok=[];let zaj,razem=0,trwa=true
+    for(let x=0;x<3;x++)szczyty.push(await zajecia(W,'Szczyt '+x,(16+x)+':00',20))
+    zaj=szczyty[0]
+    if(n>1)for(let i=0;i<20;i++)cichy.push(await mierz(()=>R.obcy.os('szef1','kartoteka',{konto:'k1-'+i})))
+    if(process.argv.includes('--profil'))await pytaj('profil')
+    const c0=(await pytaj('stan')).cpu,sasiad=n>1?(async()=>{for(let i=0;trwa;i++){obok.push(await mierz(()=>R.obcy.os('szef1','kartoteka',{konto:'k1-'+i%m})));await new Promise(ok=>setTimeout(ok,20))}})():null
+    for(const z of szczyty){const a=performance.now();await Promise.all(Array.from({length:60},(_,i)=>{const s=performance.now();return R.proba('k0-'+i,'zapiszMnie',{zajecia:z,cykl:0}).finally(()=>t.push(performance.now()-s))}));razem+=performance.now()-a}
+    trwa=false;await sasiad
+    {const c=(await pytaj('stan')).cpu;if(process.argv.includes('--profil'))wynik.profil=await pytaj('profil-koniec')
+      const po=(await R.os('szef0','kalendarz',{od:jutro,do:jutro})).filter(x=>szczyty.includes(x.id)).map(x=>x.zapisani)
+      wynik.zapisy_naraz={osob:60,miejsc:20,powtorzen:3,zapisanych:po[0],zawszeDokladnie:po.every(x=>x===20),odmowBezMiejsca:R.odmowy.get('zapiszMnie → 409')?.length??0,razemMs:Math.round(razem/3),naSekunde:Math.round(180/razem*1000),procesorMsNaZapis:Math.round((c.user+c.system-c0.user-c0.system)/180)/1000,...rozklad(t)}
+      if(n>1)wynik.sasiad_w_szczycie={cicho:rozklad(cichy),wSzczycie:rozklad(obok)}}
+    // Wieczór we wszystkich klubach: po dwanaście osób z pięciu klubów naraz, każda na swoje zajęcia.
+    if(n>1){
+      const cele=[];for(const [i,k] of R.kluby.entries())cele.push(await zajecia((typ,q)=>k.os('szef'+i,typ,q),'Wieczór','19:00',12))
+      for(const [i,k] of R.kluby.entries())await Promise.all(Array.from({length:12},(_,x)=>k.os('k'+i+'-'+x,'mojeStudio')))
+      const t=[],a=performance.now();const w=await Promise.all(R.kluby.flatMap((k,i)=>Array.from({length:12},(_,x)=>{const s=performance.now();return k.proba('k'+i+'-'+x,'zapiszMnie',{zajecia:cele[i],cykl:0}).finally(()=>t.push(performance.now()-s))})))
+      wynik.wieczor_w_klubach={klubow:R.kluby.length,osob:w.length,zapisanych:w.filter(Boolean).length,razemMs:Math.round(performance.now()-a),...rozklad(t)}
+    }
     const okres={od:dzien(teraz-29*DOBA),do:dzien(teraz)}
+    if(process.argv.includes('--profil'))await pytaj('profil')
     for(const [nazwa,t,q] of [['pulpit','pulpit',{}],['raport','raport',{miesiac:dzien(teraz).slice(0,7)}],['finanse','analizaFinansow',okres],['klienci_analiza','analizaKlientow',okres],['obiekt_analiza','analizaObiektu',okres],['podpowiedzi','podpowiedziKontaktu',{}]])await seria(nazwa,3,()=>R.os('szef0',t,q))
+    if(process.argv.includes('--profil'))wynik.profilPaneli=await pytaj('profil-koniec')
     // Sześćdziesiąt maszyn, każda dziesięć pomiarów, i obok zwykła praca recepcji.
     for(const u of maszyny)await R.zdarzenie(u,'raport',{adapter:'symulator bieznia 1.0',zdolnosci:['predkosc','dystans'],sygnal:90})
     {const t=[],a=performance.now(),c0=(await pytaj('stan')).cpu;let recepcja
@@ -127,6 +159,7 @@ async function jeden(n,m){
     // Zerwanie procesu bez pożegnania, jak przy braku prądu.
     const odmowy=[...R.odmowy];p.kill('SIGKILL');await once(p,'exit');uruchom();const po=await polacz(),teraz2=await R.os('szef0','obecniTeraz',{miejsce:'a'}),ob2=x=>JSON.stringify(x)
     wynik.poZerwaniu={startMs:Math.round(po.ms),wejsciaTeSame:ob2(przed)===ob2(teraz2),zapisyTeSame:(await R.os('szef0','kalendarz',{od:jutro,do:jutro})).find(x=>x.id===zaj).zapisani===wynik.zapisy_naraz.zapisanych}
+    wynik.bledowSerwera=odmowy.filter(([k])=>/→ 5|→ 0/.test(k)).reduce((a,[,l])=>a+l.length,0)
     wynik.odmowy=Object.fromEntries(odmowy.map(([k,l])=>[k,l.length]))
     return wynik
   }finally{p?.kill('SIGKILL');rmSync(katalog,{recursive:true,force:true})}

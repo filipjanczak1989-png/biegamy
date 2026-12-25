@@ -100,7 +100,7 @@ test('panel stanowisk: brak sygnału, usterka z urządzenia, polecenie z krótki
   t.mock.timers.tick(20000)
   assert.deepEqual((await panel()).slice(0,2),[false,false])
 })
-test('recepcja Czesława: kod z telefonu, imię bez nazwiska i wejście, a ekran na ścianie nie zna nikogo',async t=>{
+test('recepcja Wiesława: kod z telefonu, imię bez nazwiska i wejście, a ekran na ścianie nie zna nikogo',async t=>{
   const x=await obiekt(t),{os}=x,k=await x.paruj('recepcja'),e=await x.paruj('ekran')
   await x.karnet('k1')
   const a=await x.zajecia({godzina:'10:30'})

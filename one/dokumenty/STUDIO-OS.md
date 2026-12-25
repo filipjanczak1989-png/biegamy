@@ -44,7 +44,7 @@ Pulpit, raport miesięczny, wypełnienie zajęć, wykorzystanie stanowisk, reten
 Dziewięć ról urządzeń w jednym kontrakcie, stan wszystkich stanowisk na jednym ekranie, przypisanie treningu i „stop”. Pod adresem `/stanowisko` działa gotowa strona urządzenia: ekran na ścianę, tablet przy maszynie, kiosk i głos prowadzącego. To także wzór dla adapterów.
 
 ### 5. Zajęcia na żywo
-Biblioteka dziesięciu scenariuszy i własne scenariusze, odliczanie w sali, zdalnie albo w obu miejscach, prowadzi trener albo Czesław słowami ze scenariusza. Uczestnik na ekranie jest numerem albo pseudonimem, który sam wybrał. Podsumowanie powstaje z potwierdzonych kroków i czasu z zegara. Wyzwania studia i liga między studiami; w lidze wynik poniżej pięciu osób się nie pokazuje.
+Biblioteka dziesięciu scenariuszy i własne scenariusze, odliczanie w sali, zdalnie albo w obu miejscach, prowadzi trener albo Wiesław słowami ze scenariusza. Uczestnik na ekranie jest numerem albo pseudonimem, który sam wybrał. Podsumowanie powstaje z potwierdzonych kroków i czasu z zegara. Wyzwania studia i liga między studiami; w lidze wynik poniżej pięciu osób się nie pokazuje.
 
 ### 6. Produkt dla innych firm
 Marka, logo, własna oferta, zasady obiektu, lista pierwszego uruchomienia z gotowymi zestawami, pakiety funkcji przydzielane przez operatora. Logo jest składane od nowa z samych pikseli, bez metadanych.
@@ -82,7 +82,7 @@ Moduł `studio-os-silownia`. **Działa wyłącznie w laboratorium**: poza nim se
 | Witryna i dokumenty | `witryna.mjs` | dane kontaktowe, zdjęcia, regulaminy z wersjami, wydarzenia; własna domena tylko jako zapis |
 | Business Cloud | `chmura.mjs`, `siec.mjs` | pakiety, zużycie, zgłoszenia, dostęp wsparcia za zgodą, sieci klubów |
 | Wdrożenie | `wdrozenie.mjs` | kreator, import osób z adresem `@example.test`, próba wejścia, rezerwacji i stanowiska, lista gotowości |
-| Czesław | `asystent.mjs` | fakty dla jednego silnika Czesława, bez nazwisk klientów |
+| Wiesław | `asystent.mjs` | fakty dla jednego silnika Wiesława, bez nazwisk klientów |
 
 **Metry z symulatora** nigdy nie trafiają do dziennika sportowego. Liczą się tylko do przebiegu maszyny, żeby było widać działanie serwisu.
 
@@ -161,7 +161,7 @@ Odbiór końcowy: pełny zestaw testów One, wszystkie próby Chromium i 60 zabe
 | 1–7, serwer | `644b8137d7750791790067a242cf06ed1451d4f0` |
 | siłownia, kontrakty i audyt | `a94b8dab6fb6305d43f2b1456cae0a871fdce6b1` |
 | siłownia, serwer | `e40e3e792993c68ad610279e9f64387a275b294b` |
-| siłownia, ekrany, symulator, QR, Czesław | `1b82ca32dade6026e51e5960fe605ba1c1481253` |
+| siłownia, ekrany, symulator, QR, Wiesław | `1b82ca32dade6026e51e5960fe605ba1c1481253` |
 | siłownia, Flagship, pomiar skali, gotowość handlowa | `a8168a7fdc483100a48bd680a901c6a3989f3b99` |
 | siłownia, technik i księgowość poza dawną recepcją, odbiór końcowy | ostatnia zmiana na `codex/studio-os-intelligent-gym` |
 | 1–7, ekrany, próba Chromium, dokumentacja | zmiana, która dodaje ten plik: `git log --diff-filter=A --format=%H -- one/dokumenty/STUDIO-OS.md` |
@@ -172,7 +172,7 @@ Etapy mają wspólne tabele i wspólny port, więc serwer wszedł jedną zmianą
 
 - Panel nie używa kamery, bo zasady bezpieczeństwa One ją blokują. Kod QR czyta skaner USB albo Bluetooth, który działa jak klawiatura, albo wpisuje się osiem cyfr.
 - Nie ma powiadomień push, maili ani SMS. Wiadomości studia są w aplikacji.
-- Głos Czesława na urządzeniu wymaga polskiego głosu w systemie urządzenia. Bez niego zostają napisy.
+- Głos Wiesława na urządzeniu wymaga polskiego głosu w systemie urządzenia. Bez niego zostają napisy.
 - Żadne prawdziwe urządzenie nie było podłączone. Sprawdzona jest strona `/stanowisko` i sam kontrakt.
 - „Zajęte” i godziny pracy maszyn wynikają z rezerwacji, treningów i zgłoszeń urządzeń, nie z pomiaru.
 - Metry z World i maszyn przyjmujemy tak, jak podało urządzenie. Dlatego zostają przy zajęciach.

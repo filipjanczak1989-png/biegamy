@@ -329,7 +329,7 @@ async function api(typ,q){
     return lokalnie(typ,q)
   }
   const start={sesja,rewizja,generacja}
-  const foto=typ==='wyslijZdjecie'||typ==='heritage'&&q?.typ==='dodajFoto'||typ==='studioOs'&&['logo','zapiszScenariusz','dodajZdjecie','opublikujDokument','importProbny','zapiszMape','dopiszWejscia'].includes(q?.typ)
+  const foto=typ==='wyslijZdjecie'||typ==='heritage'&&q?.typ==='dodajFoto'||typ==='studioOs'&&['logo','zapiszScenariusz','dodajZdjecie','opublikujDokument','importProbny','zapiszMape','dopiszWejscia','zapiszPlanSily','kreatorKlubu'].includes(q?.typ)
   const r=await fetch(foto?'/v1/foto':'/v1',{signal:AbortSignal.timeout(foto?12000:4500),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ,q,sesja,rewizja})})
   // Odmowa bywa pytaniem: przy podobnym treningu serwer mówi, o który wpis chodzi.
   // Przy błędzie serwera przychodzi numer zgłoszenia (diagnostyka.mjs).

@@ -51,20 +51,31 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
   const trening=postep(bazaSerii)
   const importy=archiwum??pamiec()
   const {organizacje,katalog,konta}=structuredClone(dane)
-  const profile=[]
-  for(const o of organizacje){
-    for(const a of o.osoby){
+  const profile=[],zakresOsoby=new WeakMap()
+  function ulozProfile(){
+    profile.length=0
+    for(const o of organizacje)for(const a of o.osoby){
       const zakres=zakresy.get(o.id+'/'+a.id)
-      if(zakres)profile.push({zakres,a})
+      if(!zakres)continue
+      profile.push({zakres,a})
+      zakresOsoby.set(a,zakres)
     }
   }
+  ulozProfile()
   // Odmowy są ograniczone do zakresu organizacji. Przywrócenie korzysta
   // tylko z ról zdefiniowanych w konfiguracji syntetycznej.
   const wzorce=structuredClone(konta)
   const odwolane=new Map()
   // Kolejność wpisów zastępuje niezależny licznik wizyt i salda karnetu.
   // Każda rezygnacja zamyka cykl. Brak numeru oznacza wyłącznie pierwszą rezerwację.
-  const wizyty=[]
+  const wizyty=[],wizytyOrg=new Map()
+  function dolozWizyty(nowe){
+    for(const w of nowe){
+      wizyty.push(w)
+      if(!wizytyOrg.has(w.org))wizytyOrg.set(w.org,[])
+      wizytyOrg.get(w.org).push(w)
+    }
+  }
   function wolne(o,id){
     return !o.zajecia.some(z=>z.sesje?.some(w=>w.stanowisko===id&&w.koniec===null))
   }
@@ -270,16 +281,14 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
         }
         dodaj(klient,'nieCzekaj')
       }
-      utrwal(new Map(),odwolane,[...wizyty,...zmiany])
-      wizyty.push(...zmiany)
+      dopiszWizyty(zmiany)
       Object.assign(z,kopia)
       return
     }
     const karnet=karnetNa(o,k,z,typ)
     const zastosuj=przygotujWizyte(o,k,z,typ,czas,q.stanowisko,karnet)
     const wpis={org:o.id,klient:k.id,zajecia:z.id,typ,czas,...(q.stanowisko?{stanowisko:q.stanowisko}:{}),...(karnet?{karnet}:{})}
-    utrwal(new Map(),odwolane,[...wizyty,wpis])
-    wizyty.push(wpis)
+    dopiszWizyty([wpis])
     zastosuj()
   }
   function odtworzWizyty(wpisy){
@@ -296,13 +305,13 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
           else if(typ==='usunZajecia')przygotujUsuniecie(o,zajecia)()
           else if(k)przygotujWejscia(k,wpis.ile)()
           else wymagaj(zewnetrzna&&typeof klient==='string'&&Number.isSafeInteger(wpis.ile),503)
-          wizyty.push(wpis)
+          dolozWizyty([wpis])
           continue
         }
         if(typ==='cyklGrafiku'||typ==='odwolajTermin'){
           wymagaj(Object.keys(wpis).sort().join()===(typ==='cyklGrafiku'?'czas,org,q,typ,wzor':'czas,org,q,typ'),503)
           przygotujGrafik(o,typ,wpis.q,czas,null,wpis.wzor).zastosuj()
-          wizyty.push(wpis)
+          dolozWizyty([wpis])
           continue
         }
         const z=o.zajecia.find(x=>x.id===zajecia)
@@ -310,7 +319,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
         const pola=Object.keys(wpis).sort().join()
         wymagaj(k&&z&&['czas,klient,org,typ,zajecia','czas,klient,org,stanowisko,typ,zajecia','czas,karnet,klient,org,typ,zajecia'].includes(pola),503)
         przygotujWizyte(o,k,z,typ,czas,wpis.stanowisko,wpis.karnet)()
-        wizyty.push(wpis)
+        dolozWizyty([wpis])
       }catch{
         wymagaj(false,503)
       }
@@ -323,9 +332,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
   function uzgodnijUspione(){
     if(!sprawdzPoUsunieciu)return
     if(uspione.size){
-      const zapis=bazaSerii.migawka
-      wymagaj(zapis?.format===3&&Array.isArray(zapis.profile),503)
-      const zachowane=new Set(zapis.profile.map(w=>w.zakres))
+      const zachowane=bazaSerii.zakresy()
       for(const nr of uspione.keys())if(!zachowane.has(nr))uspione.delete(nr)
     }
     sprawdzPoUsunieciu=false
@@ -397,12 +404,13 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     const zapis=poprzedniFormat?migawka:migawka.profile
     if(zapis!==null){
       wymagaj(Array.isArray(zapis)&&(zapis.length===0||zewnetrzna||zapis.length===profile.length),503)
+      const poNumerze=new Map(zapis.map(w=>[w?.zakres,w])),osobyOrg=new Map(),znane=new Set(profile.map(x=>x.zakres))
       for(const {a,zakres} of profile){
         if(!zapis.length){
           if(!zewnetrzna)a.zgoda=false
           continue
         }
-        const w=zapis.find(x=>x.zakres===zakres)
+        const w=poNumerze.get(zakres)
         // Profile przychodzą i odchodzą razem z członkostwem w Genesis. Nowy zaczyna od stanu wzorca.
         if(!w&&zewnetrzna)continue
         odtworzProfil(a,w)
@@ -410,19 +418,20 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       // Zgoda na plan mogła zmienić się, gdy One nie działał. Szkic oparty na planie takiej osoby traci podstawę.
       if(zewnetrzna)for(const o of organizacje)for(const a of o.osoby){
         if(!a.szkic)continue
-        const zrodlo=profile.find(p=>p.a.id===a.szkic.z&&o.osoby.includes(p.a))
-        const w=zrodlo&&zapis.find(x=>x.zakres===zrodlo.zakres)
-        if(!w||zrodlo.a.trener!==a.szkic.autor||!tenSamOkres(w.okresPlanu,zrodlo.a,'plan'))a.szkic=null
+        if(!osobyOrg.has(o.id))osobyOrg.set(o.id,new Map(o.osoby.map(b=>[b.id,b])))
+        const zrodlo=osobyOrg.get(o.id).get(a.szkic.z),w=zrodlo&&poNumerze.get(zakresOsoby.get(zrodlo))
+        if(!w||zrodlo.trener!==a.szkic.autor||!tenSamOkres(w.okresPlanu,zrodlo,'plan'))a.szkic=null
       }
       // Zapis profilu, którego właściciel odszedł, czeka nietknięty na jego powrót.
       if(zewnetrzna)for(const w of zapis){
         wymagaj(w&&Number.isSafeInteger(w.zakres)&&w.zakres>0,503)
-        if(!profile.some(x=>x.zakres===w.zakres))uspione.set(w.zakres,w)
+        if(!znane.has(w.zakres))uspione.set(w.zakres,w)
       }
     }
+    const poNumerze=new Map((zapis??[]).map(w=>[w?.zakres,w]))
     if(zewnetrzna)for(const {a,zakres} of profile){
       // Brak zapisu profilu traktujemy jak migawkę sprzed numerów okresów: rozmowy mogły powstać, zanim One zapisał migawkę.
-      const w=zapis?.find(x=>x.zakres===zakres)
+      const w=poNumerze.get(zakres)
       if(!w&&!tenSamOkres(undefined,a,'treningi'))nowyOkres(a)
       if(w?.okresPlanu!==(a.okresy?.plan??0)||w.okresTreningow!==(a.okresy?.treningi??0))okresyDoZapisu=true
     }
@@ -432,11 +441,21 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     // Szkic należy do okresu zgody na plan, a rozmowa o biegu i importy do okresu zgody na treningi.
     ...(zewnetrzna?{okresPlanu:w.okresy?.plan??0,okresTreningow:w.okresy?.treningi??0}:{})})
   // Projektujemy zapis przed zmianą obiektów w pamięci. Przy błędzie pozostają bez zmian.
-  function utrwal(zmiany,odmowy=odwolane,historiaWizyt=wizyty){
+  // same: tylko te profile się zmieniły (razem ze zmiany). Bez tego wskazania zapisujemy wszystkie.
+  function utrwal(zmiany,odmowy=odwolane,historiaWizyt=wizyty,same=null){
     if(!bazaSerii)return
     uzgodnijUspione()
-    bazaSerii.utrwal({format:3,wizyty:historiaWizyt,odmowy:[...odmowy.values()],profile:profile.map(({zakres,a})=>
-      zapisProfilu(zakres,{...a,...zmiany.get(a)})).concat([...uspione.values()])})
+    const zapis=(lista,dawne)=>({format:3,wizyty:historiaWizyt,odmowy:[...odmowy.values()],profile:lista.map(([zakres,a])=>zapisProfilu(zakres,{...a,...zmiany.get(a)})).concat(dawne)})
+    if(same&&bazaSerii.zakresy){
+      const nry=[...new Set([...same,...zmiany.keys()])].map(a=>[zakresOsoby.get(a),a])
+      if(nry.every(([nr])=>nr)&&bazaSerii.utrwal(zapis(nry,same.dawne??[]),{czesc:true}))return
+    }
+    bazaSerii.utrwal(zapis(profile.map(({zakres,a})=>[zakres,a]),[...uspione.values()]))
+  }
+  // Wizyta nie zmienia żadnego profilu, więc zapisujemy tylko ją. Zapis idzie przed zmianą w pamięci.
+  function dopiszWizyty(nowe){
+    if(bazaSerii&&(sprawdzPoUsunieciu||!bazaSerii.dopiszWizyty?.(nowe)))utrwal(new Map(),odwolane,[...wizyty,...nowe])
+    dolozWizyty(nowe)
   }
   // Bieżące okresy zapisujemy przy starcie. Inaczej kolejna zmiana przy wyłączonym One nie miałaby się z czym porównać.
   if(okresyDoZapisu)utrwal(new Map())
@@ -452,7 +471,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
         }
       }
     }
-    utrwal(zmiany,odmowy)
+    utrwal(zmiany,odmowy,wizyty,[])
     for(const [a,zmiana] of zmiany){
       Object.assign(a,zmiana)
       odswiezRelacje(o.id,a.trener,a.id)
@@ -644,8 +663,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       const zmiana=przygotujGrafik(o,typ,q,czas,miejsca)
       if(!zmiana)return {dodano:0}
       const wpis={org:o.id,typ,czas,q:structuredClone(q),...(zmiana.zapis?{wzor:zmiana.zapis}:{})}
-      utrwal(new Map(),odwolane,[...wizyty,wpis])
-      wizyty.push(wpis)
+      dopiszWizyty([wpis])
       zmiana.zastosuj()
       return {dodano:zmiana.dodano}
     }
@@ -671,8 +689,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
         tresc={zajecia:q.zajecia}
       }
       const wpis={org:o.id,typ:k?'wejscia':typ,czas,...tresc}
-      utrwal(new Map(),odwolane,[...wizyty,wpis])
-      wizyty.push(wpis)
+      dopiszWizyty([wpis])
       zastosuj()
       return k?{wejscia:k.wejscia}:{zajecia:tresc.zajecia.id??tresc.zajecia}
     }
@@ -772,7 +789,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       if(nr&&q.wersja===nr-1&&q.metry===a.cel&&dawne.at(-1)[0]===tydzien)return widok()
       wymagaj(q.wersja===nr&&(dawne.at(-1)?.[0]??'')<=tydzien,409)
       const zmiana={cele:[...dawne.filter(([od])=>od<tydzien),[tydzien,q.metry]],celNr:nr+1,cel:q.metry}
-      utrwal(new Map([[a,zmiana]]))
+      utrwal(new Map([[a,zmiana]]),odwolane,wizyty,[])
       Object.assign(a,zmiana)
       audyt()
       return widok()
@@ -930,7 +947,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
         cel.szkic=null
       }
       cel.wersja++
-      utrwal(new Map([[oryginal,cel]]))
+      utrwal(new Map([[oryginal,cel]]),odwolane,wizyty,[])
       Object.assign(oryginal,cel)
       audyt()
       return true
@@ -963,7 +980,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       wymagaj(role.length&&!k.role.some(r=>r.org===o.id))
       const kopia=new Map(odwolane)
       kopia.delete(klucz)
-      utrwal(new Map(),kopia)
+      utrwal(new Map(),kopia,wizyty,[])
       odwolane.delete(klucz)
       k.role.push(...structuredClone(role))
       audyt()
@@ -1040,7 +1057,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       klienci:()=>structuredClone(o.klienci),
       konta:()=>konta.filter(k=>k.role.some(r=>r.org===o.id)).map(k=>({konto:k.id,role:k.role.filter(r=>r.org===o.id).map(r=>r.rola)})),
       zajecia:()=>o.zajecia.map(({cykle,klucz,karnety,...z})=>({...structuredClone(z),karnety:Object.fromEntries(karnety??[]),cykle:Object.fromEntries(cykle??[])})),
-      wizyty:()=>wizyty.filter(w=>w.org===o.id).map(w=>({...w})),
+      wizyty:()=>(wizytyOrg.get(o.id)??[]).map(w=>({...w})),
       uzycieKarnetu:nr=>uzycieKarnetu(o,nr),
       wizyta,grafik:(typ,q)=>zmienGrafik(o,przydzial.miejsca,typ,q),
       // Odwołanie z uczestnikami: jeden zapis. Najpierw kolejka, żeby nikt nie awansował na zajęcia, których nie będzie.
@@ -1054,8 +1071,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
           zmiany.push({org:o.id,klient:konto,zajecia:z.id,typ,czas})
         }
         zmiany.push({org:o.id,typ:'odwolajTermin',czas,q:{zajecia:z.id}})
-        utrwal(new Map(),odwolane,[...wizyty,...zmiany])
-        wizyty.push(...zmiany)
+        dopiszWizyty(zmiany)
         Object.assign(z,kopia,{odwolany:true})
         zapisz(s,'odwolajTermin')
         return {zapisani,oczekujacy}
@@ -1184,23 +1200,27 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
   // Convergence: przyjęcie bieżącej tożsamości bez restartu. Konta, role, organizacje, osoby,
   // przypisany trener i flaga zgody przychodzą z zewnątrz. Plan, zlecenia i historia zostają w One.
   // Kto odchodzi, zostawia uśpiony zapis profilu. Kto wraca, dostaje go z powrotem.
+  // czesc: nadeszły wyłącznie organizacje i konta, których dotyczy zmiana. Pozostałe zostają, jakie są.
   function przyjmij(nowe){
     wymagaj(zewnetrzna&&nowe?.tozsamosc===true&&Array.isArray(nowe.konta)&&Array.isArray(nowe.organizacje),503)
     uzgodnijUspione()
-    const n=structuredClone(nowe)
+    const n=structuredClone(nowe),czesc=n.czesc===true,nadeszly=new Set(n.organizacje.map(o=>o.id)),ruszone=[],zasypiaja=[]
     const numery=numeryProfili(n.zakresy)
     for(const [klucz,nr] of zakresy)wymagaj(!numery.has(klucz)||numery.get(klucz)===nr,503)
     for(const [klucz,nr] of numery)zakresy.set(klucz,nr)
     wymagaj(new Set(zakresy.values()).size===zakresy.size,503)
-    wymagaj(n.organizacje.every(o=>katalog.some(x=>x.id===o.pakiet))&&organizacje.every(o=>n.organizacje.some(x=>x.id===o.id)),503)
+    wymagaj(n.organizacje.every(o=>katalog.some(x=>x.id===o.pakiet))&&(czesc||organizacje.every(o=>nadeszly.has(o.id))),503)
     indeks(n.konta)
     indeks(n.organizacje)
     for(const k of n.konta){
       const jest=poKoncie.get(k.id)
       if(jest)jest.role=k.role
-      else{konta.push(k);poKoncie.set(k.id,k)}
+      else if(!czesc||k.role.length){konta.push(k);poKoncie.set(k.id,k)}
     }
-    for(const k of konta)if(!n.konta.some(x=>x.id===k.id))k.role=[]
+    if(!czesc){
+      const sa=new Set(n.konta.map(k=>k.id))
+      for(const k of konta)if(!sa.has(k.id))k.role=[]
+    }
     const flagi=[],planowe=[]
     for(const no of n.organizacje){
       const przychodzace=no.osoby,klienci=no.klienci
@@ -1212,6 +1232,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
         organizacje.push(o)
         poOrganizacji.set(o.id,o)
       }
+      ruszone.push(o)
       o.nazwa=no.nazwa
       o.pakiet=no.pakiet
       if(no.obiekt){
@@ -1253,31 +1274,33 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
         }
         lista.push(a)
       }
+      const zostaja=new Set(lista)
       for(const a of o.osoby){
-        if(lista.includes(a))continue
+        if(zostaja.has(a))continue
         const zakres=zakresy.get(o.id+'/'+a.id)
-        if(zakres)uspione.set(zakres,zapisProfilu(zakres,{...a,zgoda:false,szkic:null}))
+        if(zakres){
+          const w=zapisProfilu(zakres,{...a,zgoda:false,szkic:null})
+          uspione.set(zakres,w)
+          zasypiaja.push(w)
+        }
         odswiezRelacje(o.id,a.trener,a.id)
         for(const [klucz,x] of sesje)if(x.org===o.id&&x.konto===a.id&&x.rola==='zawodnik')zamknij(klucz)
       }
       o.osoby=lista
       // Kto wraca, ma tyle wejść, ile wynika z historii wizyt. Tak samo liczy je start serwera.
-      const zHistorii=k=>({...k,wejscia:wizyty.reduce((n,w)=>w.org!==o.id||w.klient!==k.id?n:w.typ==='obecnosc'&&!w.karnet?n-1:w.typ==='wejscia'?n+w.ile:n,k.wejscia)})
-      o.klienci=lista.map(a=>o.klienci.find(k=>k.id===a.id)??zHistorii(klienci.find(k=>k.id===a.id)))
+      const dziennik=wizytyOrg.get(o.id)??[],dotad=new Map(o.klienci.map(k=>[k.id,k])),przyszli=new Map(klienci.map(k=>[k.id,k])),osoby=indeks(lista)
+      const zHistorii=k=>({...k,wejscia:dziennik.reduce((n,w)=>w.klient!==k.id?n:w.typ==='obecnosc'&&!w.karnet?n-1:w.typ==='wejscia'?n+w.ile:n,k.wejscia)})
+      o.klienci=lista.map(a=>dotad.get(a.id)??zHistorii(przyszli.get(a.id)))
       for(const k of o.klienci){
-        k.nazwa=lista.find(a=>a.id===k.id).nazwa
-        const nk=klienci.find(x=>x.id===k.id)
+        k.nazwa=osoby.get(k.id).nazwa
+        const nk=przyszli.get(k.id)
         if(nk?.miejsca)Object.assign(k,{miejsce:nk.miejsce,miejsca:nk.miejsca})
       }
-      poOsobie.set(o.id,indeks(lista))
+      poOsobie.set(o.id,osoby)
     }
-    profile.length=0
-    for(const o of organizacje)for(const a of o.osoby){
-      const zakres=zakresy.get(o.id+'/'+a.id)
-      if(zakres)profile.push({zakres,a})
-    }
-    utrwal(new Map())
-    organizacje.forEach(zwolnijMiejsca)
+    ulozProfile()
+    utrwal(new Map(),odwolane,wizyty,Object.assign(ruszone.flatMap(o=>o.osoby),{dawne:zasypiaja}))
+    ruszone.forEach(zwolnijMiejsca)
     for(const [o,a,na] of flagi){
       a.okresy=na.okresy
       a.poczatki=na.poczatki
@@ -1287,7 +1310,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     for(const [o,a] of planowe){
       const zmiany=new Map(o.osoby.filter(b=>b.szkic&&(b===a||b.szkic.z===a.id)).map(b=>[b,{szkic:null,wersja:b.wersja+1}]))
       if(!zmiany.size)continue
-      utrwal(zmiany)
+      utrwal(zmiany,odwolane,wizyty,[])
       for(const [b,zmiana] of zmiany){
         Object.assign(b,zmiana)
         odswiezRelacje(o.id,b.trener,b.id)
@@ -1310,7 +1333,9 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       throw e
     }
     sprawdzPoUsunieciu=Boolean(bazaSerii)
-    wizyty.splice(0,wizyty.length,...historia)
+    wizyty.length=0
+    wizytyOrg.clear()
+    dolozWizyty(historia)
     for(const k of [...odwolane.keys()])if(!odmowy.has(k))odwolane.delete(k)
     for(const [k] of dawne)zakresy.delete(k)
     for(const o of organizacje)for(const z of o.zajecia){
@@ -1327,5 +1352,5 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     if(i>=0)konta.splice(i,1)
     poKoncie.delete(konto)
   }
-  return {podopieczni,sladDziennika,biegiDoPorownania,okresPlanu,zakresyRaportu,poczatekZakresu,przedluz,zapomnij,przyjmij,wynikiPojedynku,obiekt,obiektUrzadzenia,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,celeTygodni,rozmowa}
+  return {organizacjeKonta:id=>(poKoncie.get(id)?.role??[]).map(r=>r.org),podopieczni,sladDziennika,biegiDoPorownania,okresPlanu,zakresyRaportu,poczatekZakresu,przedluz,zapomnij,przyjmij,wynikiPojedynku,obiekt,obiektUrzadzenia,odcinekWKarcie,nazwaPodopiecznego,odbiorcaOceny,zmienionoOcene,otworz,zamknij,przelacz,wykonaj,polacz,kontekst,dostepne,potwierdzone,celeTygodni,rozmowa}
 }

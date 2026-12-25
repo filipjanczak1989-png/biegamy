@@ -1,4 +1,4 @@
-// Czesław w klubie: ten sam silnik, dane tylko tej roli i tej organizacji, a rezerwację zatwierdza człowiek.
+// Wiesław w klubie: ten sam silnik, dane tylko tej roli i tej organizacji, a rezerwację zatwierdza człowiek.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {DatabaseSync} from 'node:sqlite'
@@ -60,7 +60,7 @@ test('zapis na zajęcia z rozmowy: nazwa z grafiku, zgoda, miejsce',async t=>{
   // Start w zawodach to nadal start, nie zajęcia.
   assert.doesNotMatch(JSON.stringify(await x.pytaj('k1','Zapisz mnie na start Bieg Wiosny 2027-03-21 10 km')),/zapisz-na-zajecia/)
 })
-test('zamknięta siłownia: Czesław działa jak dotąd i nie zna jej tematów',async t=>{
+test('zamknięta siłownia: Wiesław działa jak dotąd i nie zna jej tematów',async t=>{
   const x=await swiat(t,{osoby:1,serwer:{wylaczone:['studio-os-silownia']}});x.odNowa()
   assert.equal((await silnik(x).zapytaj(await x.sesja('wiola'),{osobowosc:'recepcjonista',tekst:'Ile osób było dziś?'})).tresc.includes('Wejścia dziś'),false)
 })

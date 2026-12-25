@@ -70,7 +70,7 @@ export function karnetyStudia(db,{zegar,dziennik,obiekt,komunikat}){
   function termin(k,z){
     const m=metaZajec(k.org,z.id,wzorZ(z)),od=naMinuty(z.godzina)
     return {id:z.id,wzor:wzorZ(z),nazwa:z.nazwa,data:z.data??null,godzina:z.godzina,od,do:Math.min(1440,od+m.minuty),miejsce:z.miejsce,limit:z.limit,zapisani:z.lista.length,wolne:z.limit-z.lista.length,kolejka:z.kolejka?.length??0,obecni:z.obecni.length,odwolany:!!z.odwolany,...m,
-      prowadzi:m.prowadzacy==='czeslaw'?'Czesław':m.prowadzacy?k.port.nazwaKonta(m.prowadzacy):null}
+      prowadzi:m.prowadzacy==='czeslaw'?'Wiesław':m.prowadzacy?k.port.nazwaKonta(m.prowadzacy):null}
   }
   const terminyDni=(k,od,koniecDni)=>k.port.zajecia().filter(z=>z.data&&z.data>=od&&z.data<=koniecDni&&k.miejsca.includes(z.miejsce)).map(z=>({z,t:termin(k,z)})).sort((a,b)=>a.t.data.localeCompare(b.t.data)||a.t.od-b.t.od||a.t.id.localeCompare(b.t.id))
   function znajdzTermin(k,id){
@@ -349,6 +349,22 @@ export function karnetyStudia(db,{zegar,dziennik,obiekt,komunikat}){
     for(const w of k.port.wizyty())if(w.typ==='obecnosc'&&k.miejsca.includes(zaj.get(w.zajecia))){const d=wPolsce(w.czas).dzien;if(d>=od&&d<=koniecDni&&d>(m.get(w.klient)??''))m.set(w.klient,d)}
     return m
   }
+  // Dni wizyt każdej osoby, od najstarszej, bez szczegółów wejścia. Grupuje baza: cała historia klubu to wtedy tysiąc wierszy, a nie dziesiątki tysięcy.
+  function dniWizyt(k,koniecDni){
+    const klucz=['dni',koniecDni,...k.miejsca].join('|'),pam=odczytane.get(k.port)??new Map()
+    odczytane.set(k.port,pam)
+    if(pam.has(klucz))return pam.get(klucz)
+    const zaj=new Map(k.port.zajecia().map(z=>[z.id,z.miejsce])),m=new Map()
+    for(const x of db.prepare('SELECT konto,group_concat(dzien) AS dni FROM studio_wejscia WHERE org=? AND dzien<=? AND cofniete=0 AND lokalizacja IN (SELECT value FROM json_each(?)) GROUP BY konto').all(k.org,koniecDni,JSON.stringify(k.miejsca)))m.set(x.konto,x.dni.split(','))
+    for(const w of k.port.wizyty())if(w.typ==='obecnosc'&&k.miejsca.includes(zaj.get(w.zajecia))){
+      const d=wPolsce(w.czas).dzien
+      if(d>koniecDni)continue
+      if(m.has(w.klient))m.get(w.klient).push(d);else m.set(w.klient,[d])
+    }
+    for(const l of m.values())l.sort()
+    pam.set(klucz,m)
+    return m
+  }
   function policzWejscia(k,od,koniecDni,konto){
     const zaj=new Map(k.port.zajecia().map(z=>[z.id,z]))
     return [...k.port.wizyty().filter(w=>w.typ==='obecnosc'&&(konto===null||w.klient===konto)).map(w=>({w,d:wPolsce(w.czas).dzien})).filter(({w,d})=>d>=od&&d<=koniecDni&&k.miejsca.includes(zaj.get(w.zajecia)?.miejsce)).map(({w,d})=>({konto:w.klient,czas:w.czas,dzien:d,rodzaj:'zajecia',cel:w.zajecia,opis:zaj.get(w.zajecia).nazwa,lokalizacja:zaj.get(w.zajecia).miejsce,sposob:'dziennik',karnet:!!w.karnet})),
@@ -431,5 +447,5 @@ export function karnetyStudia(db,{zegar,dziennik,obiekt,komunikat}){
       for(const {konto} of db.prepare("SELECT DISTINCT konto FROM studio_rezerwacje WHERE org=? AND stan='rezerwacja' AND dzien>=?").all(org,d))
         if(!klienci.includes(konto))db.prepare("UPDATE studio_rezerwacje SET stan='odwolana' WHERE org=? AND konto=? AND stan='rezerwacja' AND dzien>=?").run(org,konto,d)
     },
-    rezerwacje:(...a)=>pyt.rez.all(...a),wejsciaDnia,ostatnieWizyty,rezerwacjaMozliwa,zajeteStanowisko,odprawa:(k,kod,miejsce)=>karta(k,zKodu(k.org,kod),miejsce,'urzadzenie'),zOdprawy,klientOk}
+    rezerwacje:(...a)=>pyt.rez.all(...a),wejsciaDnia,ostatnieWizyty,dniWizyt,rezerwacjaMozliwa,zajeteStanowisko,odprawa:(k,kod,miejsce)=>karta(k,zKodu(k.org,kod),miejsce,'urzadzenie'),zOdprawy,klientOk}
 }

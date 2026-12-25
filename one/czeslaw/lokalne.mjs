@@ -318,22 +318,27 @@ export async function oZawodniku(tekst,daj){
 // Pytania o klub. Temat wybiera reguła, liczby i zakres daje serwer (studio/asystent.mjs), a Czesław układa z nich zdanie.
 const MASZYNA='biezni|rower|orbitrek|wioslarz|ergometr|trenazer|stanowisk|maszyn|schod'
 const STUDIO=[
+  ['mojDzien',/(ile (mam )?osob|moje zajecia|co mam dzis|moj dzien|grafik na dzis).*(dzis|zajec)|ile osob mam/,'trener'],
+  ['silaKiedy',/(kiedy|ktorego dnia|w ktory dzien) .*(sil[eay]\b|silown|silow)/,'klient'],
+  ['silaZmiany',/(dolozyc|wiecej|zwiekszy|zmieni|mniej|lzej|propozycj)\w* .*(ciezar|kilogram|sil(e|a|owy|owni|ownie)\b|plan\w* silow)|jaki ciezar/,'klient'],
+  ['silaWyniki',/(wynik|rekord|historia|ostatni|poprzedni)\w* .*(silown|silow|sile\b|ciezar)/,'klient'],
+  ['sila',/(wyjasni|wytlumacz|opowiedz|pokaz|jaki mam|co mam).*(plan\w* silow|silown|trening\w* silow)|\bplan silowy\b/,'klient'],
   ['przychod',/przychod|\bobrot|utarg|zarobil|sprzedaz/,'wlasciciel'],
   ['karnety',/(karnet|abonament)\w* .*(koncz|wygas|przedluz)|(koncz|wygas)\w* .*(karnet|abonament)/,'obsluga'],
   ['godziny',/najwiekszy ruch|\btlo(k|cz)|oblozon|najspokojni|najluzni|godzin\w* szczyt|spokojn\w* (godzin|por)/,'wszyscy'],
   ['serwis',/serwis|przeglad\w* (urzadz|sprzet|maszyn|techn)|napraw|usterk|awari/,'obsluga'],
   ['zajecia',/zajec\w* .*(najmniej|najwiecej|frekwencj|popularn|najslab)|(najmniej|najwiecej|najslab|najpopularn)\w* .*zajec|frekwencj/,'obsluga'],
-  ['trenerzy',/(oblozeni|wypelnieni|zajeto\w*|ile (zajec|godzin)) .*(trener|prowadzac|instruktor)|(trener|prowadzac|instruktor)\w* .*(oblozeni|wypelnieni|godzin|zajec)/,'obsluga'],
+  ['trenerzy',/(oblozeni\w*|wypelnieni\w*|zajeto\w*|ile (zajec|godzin)) .*(trener|prowadzac|instruktor)|(trener|prowadzac|instruktor)\w* .*(oblozeni|wypelnieni|godzin|zajec)/,'obsluga'],
   ['wolne',new RegExp('\\bwoln(a|e|ych|y)\\b (?!bieg)(\\w+ )?('+MASZYNA+')|('+MASZYNA+')\\w* (\\w+ )?(jest |sa )?woln(a|e|ych|y)\\b(?! bieg)'),'wszyscy'],
   ['dzien',/ile (\w+ )?(osob |ludzi )?(dzis |dzisiaj )?(bylo|weszlo|wejsc|przyszlo)|wejsc\w* dzis|jak idzie dzis|podsumuj dzien|co sie dzieje (dzis )?w (klubie|studiu|obiekcie)/,'obsluga'],
   ['klub',/regulamin|zasad\w* (klubu|studia|obiektu|silowni)|pierwsz\w* (wizyt|raz .*(klub|studi|silown|zajec))|godzin\w* otwarc|(ktorej|kiedy|czy) .*(otwart|otwier|zamyk|czynn)|co zabrac (do|na) (klub|studi|silown|zajec)/,'wszyscy']
 ]
 export async function odpowiedzStudia(tekst,daj,rola){
-  const t=plaski(tekst),kto={wlasciciel:['wlasciciel','obsluga','wszyscy'],pracownik:['obsluga','wszyscy']}[rola]??['wszyscy'],r=STUDIO.find(([,w,k])=>kto.includes(k)&&w.test(t))
+  const t=plaski(tekst),kto={wlasciciel:['wlasciciel','obsluga','wszyscy'],pracownik:['obsluga','wszyscy'],trener:['trener','wszyscy'],zawodnik:['klient','wszyscy']}[rola]??['wszyscy'],r=STUDIO.find(([,w,k])=>kto.includes(k)&&w.test(t))
   if(!r)return null
   const w=await daj('studio',{temat:r[0]})
   if(!w?.fakty?.length)return null
-  return {tresc:(w.symulacja?'To dane z symulowanej sprzedaży. ':'')+w.fakty.map(f=>f.co+': '+f.wartosc).join('. ')+'.',zrodlo:'lokalna'}
+  return {tresc:(w.symulacja?'To dane z symulowanej sprzedaży. ':'')+w.fakty.map(f=>(f.co?f.co+': ':'')+f.wartosc).join('. ')+'.',zrodlo:'lokalna'}
 }
 const REGULY={asystent:ASYSTENT,trener:TRENER,recepcjonista:RECEPCJA,podcast:PODCAST,komentator:[]}
 // Miejsce, z którego człowiek pyta, rozstrzyga pytania ogólne: „co słychać” w kalendarzu znaczy plan, a w dzienniku ostatni trening.

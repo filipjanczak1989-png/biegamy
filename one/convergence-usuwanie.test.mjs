@@ -1,3 +1,4 @@
+import {dokumentSerii} from './seria-sqlite.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {existsSync,readFileSync} from 'node:fs'
@@ -190,6 +191,9 @@ async function swiat(t){
   const wizyta=(klient,typ)=>({org:ORG,klient,zajecia:'rano',typ,czas:1})
   baza(s.pliki.serie,db=>db.prepare('UPDATE migawka SET dane=? WHERE id=1').run(JSON.stringify({format:3,wizyty:[wizyta(OLA,'rezerwuj'),wizyta(OLA,'obecnosc'),wizyta(EWA,'czekaj')],
     odmowy:[{org:ORG,konto:OLA},{org:ORG,konto:EWA}],profile:[profil(5,OLA),profil(6,EWA)]})))
+  // Dziennik sprzed trzeciej wersji leży w dokumencie, dzisiejszy w tabeli. Osoba ma zniknąć z obu.
+  baza(s.pliki.serie,db=>wiersze(db,'wizyty',[wizyta(OLA,'rezerwuj'),wizyta(EWA,'obecnosc')].map((w,i)=>({nr:i+1,org:w.org,klient:w.klient,wpis:JSON.stringify(w)}))))
+  baza(s.pliki.serie,db=>wiersze(db,'profile',[profil(5,OLA),profil(6,EWA)].map(p=>({zakres:p.zakres,dane:JSON.stringify(p)}))))
   return s
 }
 const bajty=pliki=>Object.fromEntries(PLIKI.map(n=>[n,readFileSync(pliki[n])]))
@@ -306,7 +310,7 @@ test('przerwane czyszczenie da się wznowić w każdym pliku: numer profilu znik
 
 test('każda reguła mapy jest potrzebna: bez niej zostają dane, a wykonawca albo test to zauważa',async t=>{
   // Wiersze bez numeru konta w treści. Wykonawca sam ich nie rozpozna, więc pilnuje ich tylko ta lista.
-  const bezNumeru=new Set(['heritage.heritage_podstawy','proba.proba','serie.kroki','heritage.hv_historia','heritage.hv_moderacja','heritage.hv_zgloszenia','klub.zgloszenia_wiadomosci','klub.studio_leady_wpisy'])
+  const bezNumeru=new Set(['heritage.heritage_podstawy','proba.proba','serie.kroki','serie.profile','heritage.hv_historia','heritage.hv_moderacja','heritage.hv_zgloszenia','klub.zgloszenia_wiadomosci','klub.studio_leady_wpisy'])
   const wzor=await swiat(t)
   wyczyscPliki(wzor.pliki,OLA)
   const dobrze=spis(wzor.pliki)
@@ -432,7 +436,7 @@ test('usunięcie konta przez HTTP: wejście odcięte, dane znikają, pozostali p
   await pozostali()
   // Uśpiony profil tygodniowy też zniknął, a kolejny zapis One go nie przywraca.
   await s.ok('genesis',{typ:'nazwa',nazwa:'Ela Zostająca',klucz:'nn'},await wejdz('ela','zawodnik'))
-  baza(s.pliki.serie,db=>assert.equal(JSON.parse(db.prepare('SELECT dane FROM migawka').get().dane).profile.length,1))
+  baza(s.pliki.serie,db=>assert.equal(dokumentSerii(db).profile.length,1))
   const pliki=()=>Object.fromEntries([...PLIKI.map(n=>[n,s.pliki[n]]),['genesis',s.pliki.klub.replace('klub.sqlite','genesis.sqlite')]].map(([n,p])=>[n,readFileSync(p)]))
   await s.stop()
   for(const [n,b] of Object.entries(pliki()))for(const co of ['Ania Znikająca','Ania Społeczna','Wpis Ani znika','Komentarz Ani znika'])assert.ok(!b.includes(co),n+': '+co)
@@ -463,7 +467,7 @@ for(const [gdzie,plik] of [['pierwszym','klub'],['ostatnim','heritage']])test('a
   const sesja=(await s.toz(z,{typ:'wejdz',org:'las',rola:'zawodnik'})).sesja
   await s.her(sesja,{typ:'profil',nazwa:'Ania Społeczna',widok:'publiczny',klucz:'p'})
   baza(s.pliki[plik],db=>db.exec('CREATE TABLE z_nowej_wersji(konto TEXT)'))
-  const profile=()=>baza(s.pliki.serie,db=>JSON.parse(db.prepare('SELECT dane FROM migawka WHERE id=1').get().dane).profile.map(p=>p.zakres))
+  const profile=()=>baza(s.pliki.serie,db=>dokumentSerii(db).profile.map(p=>p.zakres))
   const numer=baza(s.pliki.heritage,db=>db.prepare('SELECT nr FROM one_profile WHERE konto=?').get('kaaaaaaaaaaaa').nr),przed=profile()
   assert.ok(przed.includes(numer))
   const r=await s.wejscie({typ:'usunKonto',zeton:z,konto:'kaaaaaaaaaaaa',dostawca:'test',dowod:s.dowod('sub-ania'),potwierdzenie:'USUŃ KONTO',klucz:'u'})

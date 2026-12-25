@@ -3,7 +3,7 @@ import {dzisiaj,dodaj,dzien,chwila,ile,nazwaZ} from './wspolny.mjs'
 
 const ETAPY=['rozmowa','umowa','konfiguracja','szkolenie','dzialajace','wstrzymane'].map(x=>[x,x==='dzialajace'?'działający klub':x]),STANY=[['proba','próba'],['czynny','czynny'],['wstrzymany','wstrzymany'],['zakonczony','zakończony']]
 const G=[['stanowisk','Stanowiska'],['lokalizacji','Lokalizacje'],['urzadzen','Urządzenia'],['klientow','Klienci']]
-const PAKIETY=[['trainer','Trainer'],['studio','Studio'],['gym','Gym'],['smart','Smart Gym'],['arena','Arena'],['enterprise','Enterprise']]
+const PAKIETY=[['studio-start','Studio Start'],['studio-pro','Studio Pro'],['studio-smart','Studio Smart'],['studio-enterprise','Studio Enterprise']]
 export async function chmura(n,m){
   const [x,d]=await Promise.all([n.os('chmura'),n.os('mojeDostepy')])
   n.el(m,'p','Wydanie '+x.wydanie+', kontrakt urządzeń '+x.kontraktUrzadzen+'. Widać liczby i ustawienia klubu, nigdy klientów. Sprzedaż jest wyłączona, a abonamenty zapisuje się bez cen i bez opłat.')

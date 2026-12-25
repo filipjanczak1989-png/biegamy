@@ -46,12 +46,12 @@ test('Błąd zapisu obecności i drugi proces nie zużywają kolejnego wejścia'
   try{
     a.wywolaj('rezerwuj')
     assert.throws(()=>b.wywolaj('rezerwuj'),{kod:503})
-    const zapis=a.db.utrwal
-    a.db.utrwal=()=>{throw Error('dysk')}
+    const zapis=a.db.utrwal,dopis=a.db.dopiszWizyty
+    a.db.dopiszWizyty=a.db.utrwal=()=>{throw Error('dysk')}
     assert.throws(()=>a.wywolaj('obecnosc'),/dysk/)
     assert.equal(a.stan().klienci[1].wejscia,4)
     assert.deepEqual(a.stan().zajecia[0].obecni,[])
-    a.db.utrwal=zapis
+    a.db.utrwal=zapis;a.db.dopiszWizyty=dopis
     a.wywolaj('obecnosc')
     const s=a.p.otworz('b2','bm','zawodnik')
     a.p.wykonaj(s,'zgoda',{tak:false})
@@ -201,12 +201,12 @@ test('Kolejka nie zajmuje miejsca i nie pobiera wejścia. Po zwolnieniu awans pr
   const r=otworz(plik)
   try{
     assert.deepEqual(r.stan().zajecia[0].kolejka,['b2'])
-    const zapis=r.db.utrwal
+    const zapis=r.db.utrwal,dopis=r.db.dopiszWizyty
     const przed=r.stan()
-    r.db.utrwal=()=>{throw Error('dysk')}
+    r.db.dopiszWizyty=r.db.utrwal=()=>{throw Error('dysk')}
     assert.throws(()=>r.wywolaj('zwolnij',{...q,klient:'demo'}),/dysk/)
     assert.deepEqual(r.stan(),przed)
-    r.db.utrwal=zapis
+    r.db.utrwal=zapis;r.db.dopiszWizyty=dopis
     r.wywolaj('zwolnij',{...q,klient:'demo'})
     assert.throws(()=>r.wywolaj('zwolnij',{...q,klient:'demo'}),{kod:409})
     assert.deepEqual(r.stan().zajecia[0].lista,['b2'])

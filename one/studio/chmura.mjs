@@ -3,7 +3,7 @@
 import {wymagaj,pola,tekst,liczba,zListy,kluczOk,dzienOk,wPolsce,roznicaDni} from './wspolne.mjs'
 import {WERSJA} from './kontrakt.mjs'
 
-export const WYDANIE='studio-os-3'
+export const WYDANIE='studio-os-4'
 const ETAPY=['rozmowa','umowa','konfiguracja','szkolenie','dzialajace','wstrzymane'],BILETY=['nowy','w toku','czeka na klub','zamkniety'],GRANICE=['stanowisk','lokalizacji','urzadzen','klientow']
 export function chmuraStudia(db,{zegar,dziennik,obiekt,karnety,urzadzenia,produkt}){
   db.exec(`CREATE TABLE IF NOT EXISTS studio_granice(pakiet TEXT PRIMARY KEY,stanowisk INTEGER,lokalizacji INTEGER,urzadzen INTEGER,klientow INTEGER,proba_dni INTEGER NOT NULL,wersja INTEGER NOT NULL) STRICT;
@@ -12,7 +12,7 @@ export function chmuraStudia(db,{zegar,dziennik,obiekt,karnety,urzadzenia,produk
   CREATE TABLE IF NOT EXISTS studio_bilety_wpisy(nr INTEGER PRIMARY KEY,org TEXT NOT NULL,bilet TEXT NOT NULL,strona TEXT NOT NULL,tekst TEXT NOT NULL,kto TEXT,czas INTEGER NOT NULL) STRICT;
   CREATE TABLE IF NOT EXISTS studio_dostep(org TEXT NOT NULL,id TEXT NOT NULL,powod TEXT NOT NULL,minuty INTEGER NOT NULL,stan TEXT NOT NULL,poprosil TEXT,decyzja TEXT,czas INTEGER NOT NULL,do INTEGER,PRIMARY KEY(org,id)) STRICT;
   CREATE TABLE IF NOT EXISTS studio_dostep_slad(nr INTEGER PRIMARY KEY,org TEXT NOT NULL,dostep TEXT NOT NULL,co TEXT NOT NULL,czas INTEGER NOT NULL) STRICT`)
-  const START={trainer:[4,1,4,60],studio:[15,1,15,300],gym:[60,2,40,1500],smart:[120,3,150,3000],arena:[120,3,200,3000],enterprise:[null,null,null,null]}
+  const START={'studio-start':[15,1,5,300],'studio-pro':[60,3,30,1500],'studio-smart':[150,5,250,3000],'studio-enterprise':[null,null,null,null]}
   for(const [id,g] of Object.entries(START))db.prepare('INSERT OR IGNORE INTO studio_granice VALUES(?,?,?,?,?,30,1)').run(id,...g)
   const dzis=()=>wPolsce(zegar()).dzien,granice=p=>db.prepare('SELECT * FROM studio_granice WHERE pakiet=?').get(p),abon=org=>db.prepare('SELECT * FROM studio_abonamenty WHERE org=?').get(org)
   const uzycie=org=>({stanowisk:obiekt.stanowiska(org).filter(s=>!s.wycofane).length,lokalizacji:obiekt.lokalizacje(org).filter(l=>!l.zamknieta).length,urzadzen:urzadzenia.wszystkie(org).length})

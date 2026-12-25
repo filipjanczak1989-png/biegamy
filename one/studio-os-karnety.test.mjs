@@ -60,7 +60,7 @@ test('kalendarz: kolizje sali i prowadzącego, zastępstwo z wiadomością, tren
   assert.deepEqual([kal.zapisany,kal.prowadzi,'prowadzacy' in kal,'lista' in kal],[true,'Osoba TOMEK',false,false])
   await os('max','opisZajec',{zajecia:a,rodzaj:'grupowe',minuty:60,sala:'a-1',prowadzacy:'czeslaw',wersja:1})
   const po=(await os('k1','kalendarz',{od:dzien(1),do:dzien(1)})).find(z=>z.id===a)
-  assert.deepEqual([po.prowadzi,po.zastepstwo],['Czesław',true])
+  assert.deepEqual([po.prowadzi,po.zastepstwo],['Wiesław',true])
   assert.match((await os('k1','mojeStudio')).komunikaty[0].tekst,/Zmiana prowadzącego/)
 })
 
