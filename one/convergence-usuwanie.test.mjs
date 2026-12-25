@@ -63,6 +63,7 @@ function osoba(pliki,k,druga,nr){
     // Własna propozycja osoby i propozycja trenera, która jej dotyczy: obie znikają z jej kontem.
     wiersze(db,'czeslaw_propozycje',[{...o,rola:'zawodnik',id:'p'+nr,narzedzie:'dodaj-start',typ:'zapiszStart',polecenie:JSON.stringify({nazwa:K('start od Czesława')}),opis:K('opis propozycji'),stan:'czeka',utworzono:1},
       {org:ORG,konto:TOM,rola:'trener',id:'t'+nr,narzedzie:'notatka-o-zawodniku',typ:'zapiszNotatke',polecenie:JSON.stringify({cel:k,tekst:K('notatka z propozycji')}),opis:K('opis notatki'),stan:'czeka',utworzono:1}])
+    wiersze(db,'czeslaw_preferencje',[{...o,rodzaj:'cel',wartosc:K('preferencja u Czesława'),zrodlo:'reczne',zapisano:1,potwierdzono:1}])
     wiersze(db,'profile_sportowe',[{...o,wersja:1,dane:JSON.stringify({uwagi:K('profil')}),zapisano:1}])
     wiersze(db,'zgloszenia_bolu',[{...o,id:String(nr).repeat(32),wersja:1,dzien:'2026-12-20',miejsce:'Kolano',strona:'lewa',nasilenie:'Lekki',wplyw:'Trenuję mniej',opis:K('ból'),stan:'trwa',dla:JSON.stringify([TOM,1]),zapisano:1}])
     wiersze(db,'dopiski_planu',[{...o,trener:TOM,wersja:nr,z_dnia:'2026-12-20',odbiorca:JSON.stringify([TOM,1])}])

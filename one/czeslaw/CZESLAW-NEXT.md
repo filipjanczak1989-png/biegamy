@@ -9,8 +9,8 @@ Granice, które obowiązują w każdym etapie: dane wyłącznie syntetyczne, ża
 uprawnienia zawsze z serwera One.
 
 Dokumenty towarzyszące: `CZESLAW-PARYTET.md` (co umie Czesław wobec wymagań), `CZESLAW-TESTY.md` (próby i ich wyniki),
-`SILNIK.md` (budowa silnika), `KONTRAKTY.md` i `INTEGRACJA.md` (dla pozostałych zespołów). Dokumenty `CZESLAW-PAMIEC.md`,
-`CZESLAW-SPORT.md`, `CZESLAW-GLOS.md`, `CZESLAW-WORLD.md` i `CZESLAW-KOSZTY.md` powstają razem ze swoimi etapami.
+`CZESLAW-PAMIEC.md` (pamięć i preferencje), `SILNIK.md` (budowa silnika), `KONTRAKTY.md` i `INTEGRACJA.md` (dla pozostałych zespołów).
+Dokumenty `CZESLAW-SPORT.md`, `CZESLAW-GLOS.md`, `CZESLAW-WORLD.md` i `CZESLAW-KOSZTY.md` powstają razem ze swoimi etapami.
 
 ## Punkt wyjścia: co zmienił Klaudiusz I po dostawie etapów 1 do 6
 
@@ -172,3 +172,27 @@ checkpointem, każda poprawka ma własną próbę i mutację:
 - Trener nie widzi serii powtórzeń zawodnika, jeżeli zawodnik ich nie udostępnił. Czesław mówi wtedy „nie widzę”, nie zgaduje.
 - Formy grzecznościowe i rodzaj gramatyczny odpowiedzi nie zależą jeszcze od preferencji osoby (etap 15).
 - Język angielski i mieszany nie jest obsługiwany poza pojedynczymi słowami biegaczy (easy, long run, PB, HR).
+
+## Etap 8: pamięć długoterminowa i personalizacja
+
+**Co doszło.** Zatwierdzone preferencje: dziewięć rodzajów, zapis wyłącznie po „Zatwierdź” albo ręcznie w panelu, bez informacji
+o zdrowiu, z widokiem, poprawką i usuwaniem. Pięć pamięci jest rozdzielonych i pokazanych osobno: bieżąca rozmowa, historia rozmów,
+preferencje, profil sportowy i dane dostępne czasowo na podstawie zgody. Zapis starszy niż 180 dni przestaje działać do potwierdzenia.
+Czesław pokazuje sprzeczności między preferencjami a profilem. Pamięć trenera o zawodniku pozostaje sesyjna; architektura pamięci
+trwałej i zasady eksportu oraz usuwania są opisane jako propozycja do decyzji, bez żadnego kodu.
+
+Pełny opis, tabela pamięci, polecenia i zapis rozmowy: `CZESLAW-PAMIEC.md`.
+
+**Zmiany poza katalogiem Czesława** (wszystkie wymuszone przez bramki One, opisane w `INTEGRACJA.md`): trzy nowe polecenia w moście,
+wpis tabeli w mapie danych, wpisy w rejestrze izolacji i rejestrze uprawnień, spis modułów, wiersz w próbie usuwania konta,
+panel w oknie Czesława, rozszerzona próba Chromium.
+
+**Sprawdzone.** `czeslaw-pamiec.test.mjs`: 11 prób (5 jednostkowych, 6 na prawdziwym serwerze). 31 mutacji: 29 wykrytych,
+2 równoważne dziś (strażnicy stylu „krótko” dla odpowiedzi z propozycją i odpowiedzi o bólu: przy obecnych regułach takie odpowiedzi
+nie mają czego stracić, strażnik zostaje na przyszłość). Pierwszy przebieg wykrył 26 z 29; luka w próbie stylu „krótko” pokazała
+prawdziwy błąd: odpowiedź o interwałach nie była skracana, bo niesie tętno. Poprawione. Próby Klaudiusza I złapały drugi błąd: „Chcę pobiec nad Jeziorem Świetlik” było brane
+za cel sportowy zamiast za wejście do World. Po „chcę…” celem jest teraz tylko zdanie z dystansem, czasem albo wynikiem.
+Próba Chromium `czeslaw` przechodzi z panelem pamięci.
+
+**Ograniczenia etapu 8** są w `CZESLAW-PAMIEC.md`. Najważniejsze: preferencje ma tylko zawodnik, pięć z dziewięciu rodzajów jest
+na razie tylko pamiętanych, a pamięć trenera wymaga decyzji Dyrektora.

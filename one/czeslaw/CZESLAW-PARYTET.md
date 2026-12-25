@@ -6,7 +6,7 @@ Stan wobec polecenia „Operation Czesław Next”. Kolumna „Stan” mówi tyl
 | Etap | Zakres | Stan | Dowód |
 |---|---|---|---|
 | 7 | Naturalne rozumienie języka | gotowe | `czeslaw-jezyk.test.mjs`, `CZESLAW-NEXT.md` |
-| 8 | Pamięć długoterminowa i personalizacja | w kolejce | |
+| 8 | Pamięć długoterminowa i personalizacja | gotowe; pamięć trwała trenera tylko jako architektura, zgodnie z poleceniem | `czeslaw-pamiec.test.mjs`, `CZESLAW-PAMIEC.md` |
 | 9 | Sport Intelligence Pro | w kolejce | |
 | 10 | Proaktywny Czesław | w kolejce | |
 | 11 | Odprawa Dyrektora | w kolejce | |
@@ -36,3 +36,17 @@ Stan wobec polecenia „Operation Czesław Next”. Kolumna „Stan” mówi tyl
 | kontekst czasowy | gotowe | wczoraj, przedwczoraj, dziś, ostatni taki dzień tygodnia |
 | język zawodników i trenerów | gotowe | ta sama warstwa dla obu ról, trzecia osoba u trenera |
 | rozmowa z polecenia (tysiączki, porównanie, tętno, zmiana) | gotowe | próba na prawdziwym serwerze |
+
+## Etap 8 punkt po punkcie
+
+| Wymaganie | Stan | Uwagi |
+|---|---|---|
+| pamiętanie za zgodą: dni, czas, cele, dystanse, styl, doświadczenie, godziny, sprzęt, preferencje treningowe | gotowe | propozycja i „Zatwierdź” albo ręczny zapis w panelu |
+| rozdzielenie pięciu pamięci | gotowe | panel i odpowiedź „Co o mnie pamiętasz?” |
+| przeglądanie, poprawianie, usuwanie | gotowe | panel „Co Czesław pamięta”, trzy polecenia serwera |
+| wykrywanie informacji nieaktualnych | gotowe | 180 dni bez potwierdzenia |
+| sprzeczności między preferencjami a profilem | gotowe | dni, cel, czas; pozostałe rodzaje nie mają odpowiednika w profilu |
+| bez automatycznego zapisu zdrowia | gotowe | trzy niezależne miejsca kontroli |
+| wpływ na odpowiedzi | częściowo | styl i dni; reszta w etapach 9, 12, 13, 15 |
+| trener: kontekst tylko w sesji | gotowe | bez zmian, objęte próbą |
+| trener: architektura pamięci trwałej, eksport, usuwanie | gotowe jako propozycja | nieaktywne, czeka na decyzję |

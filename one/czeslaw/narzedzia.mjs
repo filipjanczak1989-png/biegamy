@@ -3,6 +3,7 @@
 //             zgoda, zakres, okres zgody i izolacja organizacji działa tak samo jak na ekranie. Wynik przechodzi przez listę pól.
 //  propozycja opisuje jedno polecenie zapisu. Nie wykonuje go. Wykonanie należy do człowieka (propozycje.mjs).
 // O tym, którego narzędzia użyć, rozstrzygają reguły silnika i osobowość. Model nigdy nie wybiera narzędzia i żadnego nie dostaje.
+import {RODZAJE,sprawdzPreferencje} from './preferencje.mjs'
 import {randomBytes} from 'node:crypto'
 
 const tekst=n=>v=>typeof v==='string'&&v.trim().length>0&&v.length<=n&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(v)
@@ -100,7 +101,12 @@ export const PROPOZYCJE=Object.freeze({
     opis:d=>'Dodać zajęcia w studiu: '+d.nazwa.trim()+', godzina '+d.godzina+', miejsc '+d.limit+'.'},
   'notatka-o-zawodniku':{role:['trener'],typ:'zapiszNotatke',pola:{cel:tekst(64),dzien,tekst:tekst(500)},
     polecenie:d=>({cel:d.cel,id:randomBytes(16).toString('hex'),wersja:0,dzien:d.dzien,tekst:d.tekst.trim()}),
-    opis:d=>'Zapisać Twoją notatkę o zawodniku z dnia '+d.dzien+': „'+d.tekst.trim()+'”.'}
+    opis:d=>'Zapisać Twoją notatkę o zawodniku z dnia '+d.dzien+': „'+d.tekst.trim()+'”.'},
+  // Etap 8: zapamiętanie preferencji. Jedyny zapis Czesława we własnej pamięci trwałej idzie tą samą drogą co każda zmiana:
+  // propozycja, zatwierdzenie przez osobę, polecenie serwera wykonane jej sesją. Wartość o zdrowiu nie przejdzie już tutaj.
+  'zapamietaj':{role:['zawodnik'],typ:'czeslawPamietaj',pola:{rodzaj:v=>typeof v==='string'&&Object.hasOwn(RODZAJE,v),wartosc:v=>typeof v==='string'},
+    polecenie:d=>({rodzaj:d.rodzaj,wartosc:d.wartosc,zrodlo:'rozmowa'}),
+    opis:d=>'Zapamiętać w preferencjach: '+RODZAJE[d.rodzaj].toLowerCase()+': „'+d.wartosc+'”.'}
 })
 export function sprawdzPropozycje(narzedzie,rola,dane){
   const n=Object.hasOwn(PROPOZYCJE,narzedzie)?PROPOZYCJE[narzedzie]:null
@@ -109,5 +115,9 @@ export function sprawdzPropozycje(narzedzie,rola,dane){
   const pola=Object.keys(n.pola)
   if(!dane||typeof dane!=='object'||Array.isArray(dane)||Object.keys(dane).sort().join()!==pola.sort().join())return {kod:400,powod:'zle-pola'}
   if(!pola.every(p=>n.pola[p](dane[p])))return {kod:400,powod:'zly-ksztalt'}
+  if(narzedzie==='zapamietaj'){
+    const w=sprawdzPreferencje(dane.rodzaj,dane.wartosc)
+    if(!w.wartosc)return {kod:w.powod==='zdrowie'?422:400,powod:w.powod}
+  }
   return {n}
 }

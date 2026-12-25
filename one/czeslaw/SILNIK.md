@@ -330,3 +330,12 @@ Stan rozmowy nie zawiera treści pytań ani odpowiedzi, nie trafia do bazy i nie
 które znikają po 30 minutach ciszy, po „Usuń tę rozmowę” i po restarcie. Limit 5000 rozmów naraz, najstarsza ustępuje.
 
 Szczegóły, przykłady rozmów i ograniczenia: `CZESLAW-NEXT.md`.
+
+## Etap 8: preferencje (Czesław Next)
+
+`czeslaw/preferencje.mjs`: rozpoznanie zdań, kontrola wartości, tabela `czeslaw_preferencje`, sprzeczności z profilem.
+W `zapytaj`, po bólu i przed prośbą o działanie: pytanie „co o mnie pamiętasz” daje obraz pięciu pamięci (odpowiedź nie trafia
+do historii), a zdanie o preferencjach staje się propozycją `zapamietaj`. Zatwierdzenie wykonuje polecenie `czeslawPamietaj` sesją
+osoby, jak każda inna propozycja. Personalizacja czyta tylko zapisy aktualne i tylko we własnej rozmowie zawodnika.
+Silnik ma trzy nowe wejścia: `pamiec`, `pamietaj`, `zapomnijPreferencje`. `usunKonto` i `kopia` obejmują preferencje.
+Szczegóły: `CZESLAW-PAMIEC.md`.

@@ -73,3 +73,19 @@ slang zamieniony). Nowa reguła powinna rozpoznawać słowa kanoniczne z `ZAMIAN
 
 Dla Klaudiusza III: porównanie serii między tygodniami (średnie tempo serii, rozrzut) liczy dziś `sport.mjs` z odczytów `pomiary`.
 To kandydat do centralnej analityki One razem z liczbami wymienionymi wyżej.
+
+## Czesław Next, etap 8: pliki poza katalogiem Czesława
+
+- `czeslaw-most.mjs`: polecenia `czeslawPamiec`, `czeslawPamietaj`, `czeslawPamiecUsun` (kontrakt w `CZESLAW-PAMIEC.md`). Tylko zawodnik.
+- `convergence/mapa-danych.mjs`: tabela `czeslaw_preferencje` (usuwanie z kontem, kopia danych „Co Czesław o Tobie pamięta”).
+- `convergence/izolacja-rejestr.json`: `czeslawPamiec` ze znacznikiem (beta), dwa pozostałe jako zmieniające.
+- `convergence/uprawnienia-rejestr.json` i `convergence/macierz-rol.mjs`: trzy polecenia z rolami „T--”.
+- `moduly.mjs`: lista poleceń i prób modułu Czesława.
+- `convergence-usuwanie.test.mjs`: wiersz preferencji w danych podkładanych przed usunięciem konta.
+- `czeslaw.test.mjs`: kształt `usunKonto` i `kopia` silnika, lista plików silnika.
+- `widok-czeslawa.mjs`: panel „Co Czesław pamięta” (tylko asystent zawodnika). Bez nowych klas CSS; Astra Cloud II może go ostylować
+  po selektorach `.cz-pamiec` i `[data-preferencja]`.
+- `convergence/proba-czeslawa.py`: krok 4b (preferencje za zgodą, poprawka, odmowa zdrowia, usunięcie).
+
+Dla Klaudiusza I: żadna z tych zmian nie dotyka jego reguł. Dla Klaudiusza III: nic. Dla Klaudiusza IV i Astry: preferencji nie widać
+na żadnej powierzchni poza oknem One (lustro, recepcja, World i robot ich nie dostają).

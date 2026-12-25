@@ -133,4 +133,55 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld},cel=n
       return 'Rozmowa usunięta.'
     })
   }else el(stopka,'p','Tej rozmowy nie zapisuję.','sub')
+  // Pamięć trwała: wszystko, co Czesław wie o osobie, w pięciu osobnych częściach. Każdy zapis da się tu poprawić i usunąć.
+  if(start.osobowosc==='asystent'&&!cel){
+    const pamiec=el(czat,'section','','cz-pamiec')
+    pamiec.hidden=true
+    pamiec.setAttribute('aria-label','Co Czesław pamięta')
+    const BLEDY_PAMIECI={'422':'Informacji o zdrowiu nie zapisuję w preferencjach.','400':'Tej wartości nie da się zapisać. Sprawdź podpowiedź w polu.'}
+    const WZOR={dni:'wtorek, czwartek',czas:'45 minut na trening',cel:'półmaraton poniżej 2 godzin',dystanse:'10 km',styl:'krótko albo szczegółowo',doswiadczenie:'biegam od 3 lat',pory:'rano',sprzet:'zegarek z GPS',trening:'lubię las, nie lubię bieżni'}
+    const pokazPamiec=async()=>{
+      const p=await api('czeslawPamiec',{}),mam=new Map(p.preferencje.map(x=>[x.rodzaj,x]))
+      pamiec.replaceChildren()
+      el(pamiec,'h2','Co Czesław pamięta')
+      el(pamiec,'h3','Zatwierdzone preferencje')
+      el(pamiec,'p','Zapisuję je tylko za Twoją zgodą. Bez informacji o zdrowiu. Widzisz je tylko Ty.','sub')
+      const zapis=async f=>{
+        try{await f()}catch(e){
+          if(!Object.hasOwn(BLEDY_PAMIECI,e.message))throw e
+          return BLEDY_PAMIECI[e.message]
+        }
+        await pokazPamiec()
+      }
+      for(const [rodzaj,nazwa] of p.rodzaje){
+        const blok=el(pamiec,'div','','wiersz'),opisPola=el(blok,'label'),wartosc=el(opisPola,'input'),jest=mam.get(rodzaj)
+        blok.dataset.preferencja=rodzaj
+        el(opisPola,'span',nazwa)
+        opisPola.prepend(opisPola.lastChild)
+        wartosc.maxLength=160
+        wartosc.autocomplete='off'
+        wartosc.placeholder=WZOR[rodzaj]??''
+        wartosc.value=jest?.wartosc??''
+        przycisk(blok,jest?.doPotwierdzenia?'Potwierdź':'Zapisz',()=>wartosc.value.trim()?zapis(()=>api('czeslawPamietaj',{rodzaj,wartosc:wartosc.value})):'Wpisz wartość albo użyj „Usuń”.')
+        if(jest)przycisk(blok,'Usuń',()=>zapis(()=>api('czeslawPamiecUsun',{rodzaj,potwierdzam:true})))
+        if(jest?.doPotwierdzenia)el(pamiec,'p','Ten zapis ma ponad pół roku. Dopóki go nie potwierdzisz albo nie poprawisz, nie korzystam z niego.','sub')
+      }
+      for(const k of p.konflikty)el(pamiec,'p',slownie(k.tekst),'uwaga').dataset.konflikt=k.rodzaj
+      if(p.preferencje.length)przycisk(pamiec,'Usuń wszystkie preferencje',()=>zapis(()=>api('czeslawPamiecUsun',{wszystko:true,potwierdzam:true})))
+      el(pamiec,'h3','Ta rozmowa')
+      el(pamiec,'p',p.rozmowa.temat?'Pamiętam temat: '+p.rozmowa.temat+'. Zniknie po '+p.rozmowa.minuty+' minutach ciszy.':'Nie pamiętam teraz żadnego tematu.','sub')
+      el(pamiec,'h3','Historia rozmów')
+      el(pamiec,'p','Wpisów z ostatnich '+p.historia.dni+' dni: '+p.historia.wpisow+'. Usuwasz je przyciskiem „Usuń tę rozmowę”.','sub')
+      el(pamiec,'h3','Z Twojego profilu sportowego')
+      el(pamiec,'p','Czytam na bieżąco z One, nie zapamiętuję osobno.'+p.profil.map(x=>' '+x.co+': '+slownie(x.wartosc)+'.').join(''),'sub')
+      el(pamiec,'h3','Dane dostępne czasowo, na podstawie Twojej zgody')
+      el(pamiec,'p','Widzę je tylko, dopóki trwa zgoda. Nie zapisuję ich.'+p.czasowe.map(x=>' '+x.co+': '+(x.dostepne?'dziś dostępne':'dziś niedostępne')+'.').join(''),'sub')
+    }
+    przycisk(stopka,'Co Czesław pamięta',async()=>{
+      if(!pamiec.hidden){pamiec.hidden=true;return}
+      await pokazPamiec()
+      pamiec.hidden=false
+      pamiec.scrollIntoView?.({block:'nearest'})
+    })
+  }
 }

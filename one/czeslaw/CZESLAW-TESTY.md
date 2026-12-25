@@ -32,6 +32,18 @@ zestawienie tempa serii o różnej długości odcinków, dwa przestawienia liter
 Pierwszy pełny przebieg prób One na etapie 7 dał 1219 z 1223 (3 niezaliczone w `trasa.test.mjs`, 1 pominięta). Przyczyny i poprawki
 są opisane w `CZESLAW-NEXT.md`. Wynik w tabeli pochodzi z przebiegu po poprawkach.
 
+## Etap 8
+
+| Zestaw | Wynik |
+|---|---|
+| `czeslaw-pamiec.test.mjs` | 11 z 11 |
+| Mutacje (preferencje, narzędzie propozycji, silnik, most, mapa danych) | 31: 29 wykrytych, 2 równoważne dziś; pierwszy przebieg 26 z 29 |
+| Wszystkie próby One | 1234: 1233 zaliczone, 0 niezaliczonych, 1 pominięta (tylko Windows) |
+| Chromium | 40 z 40 w pełnym przebiegu na nieobciążonej maszynie, w tym `offline` i rozszerzona próba `czeslaw` (panel pamięci) |
+
+Bramki One, które zatrzymały pierwszą wersję etapu i wymusiły uzupełnienia: rejestr izolacji poleceń, rejestr uprawnień ról
+(rola musi być sprawdzana przed treścią żądania), spis modułów, próba usuwania konta dla każdej tabeli z mapy danych.
+
 ## Wielki Egzamin (etap 21)
 
 Zestaw co najmniej 1000 przypadków powstaje w etapie 21. Reguły nie są dopasowywane do pytań z niezależnego zestawu

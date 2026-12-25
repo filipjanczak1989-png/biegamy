@@ -16,7 +16,9 @@ const propozycja=async pytaj=>{for(const q of [START,NOTATKA]){const r=await pyt
 const WLASNE={'one:czeslawStart':[{miejsce:'ogolne'}],'one:czeslaw':[{miejsce:'ogolne',tekst:'Kiedy mam start?'}],'one:czeslawZapomnij':[{potwierdzam:true}],'one:czeslawZaproponuj':[START,NOTATKA],
   // Podpolecenia Studio OS mają własną bramkę: one/studio-os-dostep.test.mjs.
   'one:studioOs':[{typ:'obiekt'}],
-  'one:czeslawOdrzuc':[propozycja],'one:czeslawZatwierdz':[propozycja]}
+  'one:czeslawOdrzuc':[propozycja],'one:czeslawZatwierdz':[propozycja],
+  // Pamięć trwała Czesława: tylko zawodnik, tylko o sobie.
+  'one:czeslawPamietaj':[{rodzaj:'pory',wartosc:'rano'}],'one:czeslawPamiecUsun':[{wszystko:true,potwierdzam:true}]}
 // Trener i właściciel otwierają salę, a próba zaraz ją zamyka, żeby następna rola też mogła. Zawodnik wchodzi dopiero z kodem sali.
 const sala=async pytaj=>{const r=await pytaj('arena',{op:'otworz'});return r.s===200?{op:'zamknij',kod:r.j.kod}:{op:'otworz'}}
 Object.assign(WLASNE,{'one:atlas':[{op:'stan'}],'one:arena':[sala]})
