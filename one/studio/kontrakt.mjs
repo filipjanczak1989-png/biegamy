@@ -1,4 +1,4 @@
-// Kontrakt integracyjny Studio OS, wersja 1. Jeden kształt dla Czesława, Smart Mirror, bieżni, rowerów, tabletów, kamer, World, ekranów i robotów.
+// Kontrakt integracyjny Studio OS, wersja 1. Jeden kształt dla Wiesława, Smart Mirror, bieżni, rowerów, tabletów, kamer, World, ekranów i robotów.
 // Sterowników tu nie ma. Adapter po stronie urządzenia zna swój sprzęt, a z One rozmawia wyłącznie tym kontraktem.
 //
 //   urządzenie → One   {typ:'urzadzenie', q:{wersja:1, zeton, nr, zdarzenie, dane}}
@@ -20,9 +20,9 @@ const wartosci=(w,znane)=>{
   for(const [n,v] of Object.entries(w)){wymagaj(Object.hasOwn(znane,n),400,'Kontrakt nie zna wielkości: '+String(n).slice(0,20));wymagaj(Number.isFinite(v)&&v>=znane[n][1]&&v<=znane[n][2])}
 }
 export const ROLE=Object.freeze({
-  recepcja:{nazwa:'Czesław w recepcji',zdarzenia:['obecnosc','kod','identyfikator','wejscie','wyjscie','usterka'],polecenia:['stop','powitaj'],stanowisko:false},
+  recepcja:{nazwa:'Wiesław w recepcji',zdarzenia:['obecnosc','kod','identyfikator','wejscie','wyjscie','usterka'],polecenia:['stop','powitaj'],stanowisko:false},
   czytnik:{nazwa:'Czytnik przy wejściu',zdarzenia:['obecnosc','raport','kod','identyfikator','wejscie','wyjscie','usterka'],polecenia:['stop'],stanowisko:false},
-  trener:{nazwa:'Czesław prowadzący',zdarzenia:['obecnosc'],polecenia:['stop'],stanowisko:false},
+  trener:{nazwa:'Wiesław prowadzący',zdarzenia:['obecnosc'],polecenia:['stop'],stanowisko:false},
   lustro:{nazwa:'Smart Mirror',zdarzenia:[...TRENING,'cwiczenie'],polecenia:['stop'],stanowisko:true},
   cardio:{nazwa:'Bieżnia albo rower',zdarzenia:MASZYNA,polecenia:['stop'],stanowisko:true},
   sila:{nazwa:'Maszyna siłowa',zdarzenia:MASZYNA,polecenia:['stop'],stanowisko:true},

@@ -143,7 +143,7 @@ test('miesiąc klubu: trzech trenerów, stu zawodników, a dziennik, plan, kalen
       assert.deepEqual([o.tydzien.grupy.bieg.ile,o.tydzien.grupy.bieg.metry??0],suma(z,'bieg',tyg).slice(0,2),z.id+' panel')
       assert.equal(o.tydzien.plan.wykonane,z.plan.filter(j=>j.data>=tyg&&j.zrobiony).length,z.id+' panel, wykonane')
     }
-    assert.equal(ODCZYTY.zespol.wynik(await ok('panelTrenera',{},sesja)).liczba,osoby.length,'Czesław liczy z tej samej odpowiedzi')
+    assert.equal(ODCZYTY.zespol.wynik(await ok('panelTrenera',{},sesja)).liczba,osoby.length,'Wiesław liczy z tej samej odpowiedzi')
   }
   // Po odejściu z klubu konto nie wchodzi już do niego jako zawodnik, a były trener nie widzi historii.
   for(const z of Z.slice(97))assert.equal((await post('raportTreningow',{cel:z.id,od:OD,do:koniec},await s('marek','trener'))).s,403)

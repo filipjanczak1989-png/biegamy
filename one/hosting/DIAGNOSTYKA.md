@@ -19,7 +19,7 @@ Częstotliwość: pierwsze 20 wystąpień rodzaju w godzinie ma pełny wpis, nas
 
 ## Czego nie ma i dlaczego nie może być
 
-Imion, numerów kont, adresów e-mail i IP, danych o zdrowiu, notatek, rozmów z Czesławem, haseł, tokenów, tras, treści żądania ani odpowiedzi.
+Imion, numerów kont, adresów e-mail i IP, danych o zdrowiu, notatek, rozmów z Wiesławem, haseł, tokenów, tras, treści żądania ani odpowiedzi.
 
 To nie jest filtr, który szuka danych osób i je wycina, bo taki filtr zawsze coś przepuści. Dziennik zna tylko pola z tabeli powyżej, każde według własnego wzoru, a wpis, w którym choć jedno pole odbiega od wzoru, przepada w całości. **Treść wyjątku nie wchodzi nigdy**, także skrócona: `JSON.parse` cytuje czytany tekst, a baza potrafi zacytować wartość. To samo sito działa przy zapisie, przy odczycie po restarcie i przy pakowaniu.
 

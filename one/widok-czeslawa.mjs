@@ -32,7 +32,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld},cel=n
     kto.dataset.stan=n
   }
   stan('spoczynek',({trening:'Trening',kalendarz:'Plan tygodnia',panel:'Zespół',profil:'Profil',zawodnik:'Rozmowa o zawodniku'})[m]??'Rozmowa')
-  el(kto,'p',start.powitanie.replace(/^Jestem Czesław\./,'Jestem Wiesław.'),'sub')
+  el(kto,'p',start.powitanie,'sub')
   // Odprawa: co dziś ważne, zanim padnie pierwsze pytanie. Nie jest częścią rozmowy i nie jest zapisywana.
   if(start.odprawa){
     const o=el(kto,'details','','cz-odprawa')
@@ -158,7 +158,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld},cel=n
     }
   }
   pokazPropozycje(start.propozycje)
-  // Podpowiedzi: to, co Czesław sam zauważył. Każda mówi, skąd się wzięła, co się stanie po przyjęciu i co po pominięciu.
+  // Podpowiedzi: to, co Wiesław sam zauważył. Każda mówi, skąd się wzięła, co się stanie po przyjęciu i co po pominięciu.
   // Przyjęcie niczego nie zapisuje w One: zadaje pytanie albo wskazuje miejsce, w którym człowiek zrobi to sam.
   if(!cel&&['asystent','trener'].includes(start.osobowosc)){
     const sekcja=el(czat,'section','','cz-podpowiedzi')
@@ -168,7 +168,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld},cel=n
       const lista=(await api('czeslawPodpowiedzi',{})).podpowiedzi
       sekcja.replaceChildren()
       if(!lista.length)return
-      el(sekcja,'h2','Czesław podpowiada')
+      el(sekcja,'h2','Wiesław podpowiada')
       el(sekcja,'p','To podpowiedzi, nie decyzje. Niczego nie zmieniam i nie wysyłam bez Ciebie.','sub')
       for(const p of lista){
         const blok=el(sekcja,'div','','uwaga')

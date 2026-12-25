@@ -17,7 +17,7 @@ const WLASNE={'one:czeslawStart':[{miejsce:'ogolne'}],'one:czeslaw':[{miejsce:'o
   // Podpolecenia Studio OS mają własną bramkę: one/studio-os-dostep.test.mjs.
   'one:studioOs':[{typ:'obiekt'}],
   'one:czeslawOdrzuc':[propozycja],'one:czeslawZatwierdz':[propozycja],
-  // Pamięć trwała Czesława: tylko zawodnik, tylko o sobie.
+  // Pamięć trwała Wiesława: tylko zawodnik, tylko o sobie.
   // Decyzja o podpowiedzi potrzebuje prawdziwej podpowiedzi: próba bierze pierwszą z listy pytającego.
   'one:czeslawPodpowiedz':[async pytaj=>({id:(await pytaj('czeslawPodpowiedzi',{})).j?.podpowiedzi?.[0]?.id??'brak',decyzja:'odloz'})],
   'one:czeslawPamietaj':[{rodzaj:'pory',wartosc:'rano'}],'one:czeslawPamiecUsun':[{wszystko:true,potwierdzam:true}]}

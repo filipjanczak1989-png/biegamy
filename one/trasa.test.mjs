@@ -31,7 +31,7 @@ async function tydzien(t){
   return {x,s,ania,piotr,pytaj:(tekst,q={},sesja=ania)=>s.ok('czeslaw',{tekst,miejsce:'ogolne',...q},sesja)}
 }
 
-test('Czesław opowiada trening jak trener na stadionie: odcinki, tempo, jutro i dzień tygodnia, a słowa trenera podaje osobno',async t=>{
+test('Wiesław opowiada trening jak trener na stadionie: odcinki, tempo, jutro i dzień tygodnia, a słowa trenera podaje osobno',async t=>{
   const {pytaj,s,ania}=await tydzien(t)
   assert.deepEqual(await pytaj('Co mam dziś w planie?'),{tresc:'Dziś w planie: Rytmy 8,5 km. Najpierw 3 km rozgrzewki, potem 10 × 200 m po 3:35 do 3:45/km (między nimi 200 m truchtu), na koniec 1,7 km schłodzenia. Jutro: Spokojny bieg 7 km.',
     zrodlo:'lokalna',notatka:{od:'trener',tekst:'Szybko, ale luźno. Barki w dół.'}})
@@ -52,11 +52,11 @@ test('Czesław opowiada trening jak trener na stadionie: odcinki, tempo, jutro i
   assert.doesNotMatch(h,/Barki/)
 })
 
-test('Czesław zna też następny tydzień: jutro w niedzielę, poniedziałek w piątek, cały plan i weekend',async t=>{
+test('Wiesław zna też następny tydzień: jutro w niedzielę, poniedziałek w piątek, cały plan i weekend',async t=>{
   const {x,s,piotr,pytaj}=await tydzien(t)
   let wersja=3
   for(const q of [{data:'2026-12-28',typ:'Spokojny bieg',metry:8000,opis:'Luźno.'},{data:'2026-12-30',typ:'Interwały',metry:9000}])await s.ok('zlecBieg',{cel:'ania',id:null,wersja:wersja++,...q},piotr)
-  // Dzień tygodnia to najbliższy taki dzień. O tym, co było, Czesław mówi dopiero, gdy ktoś pyta o przeszłość.
+  // Dzień tygodnia to najbliższy taki dzień. O tym, co było, Wiesław mówi dopiero, gdy ktoś pyta o przeszłość.
   assert.deepEqual(await pytaj('Co mam w poniedziałek?'),{tresc:'W poniedziałek 2026-12-28 w planie: Spokojny bieg 8 km.',zrodlo:'lokalna',notatka:{od:'trener',tekst:'Luźno.'}})
   assert.equal((await pytaj('Co miałam w poniedziałek?')).tresc,'W poniedziałek nie masz treningu w planie.')
   assert.equal((await pytaj('Co mam w środę?')).tresc.split('.')[0],'W środę w planie: Rytmy 8,5 km')
@@ -109,7 +109,7 @@ test('reguły rozmowy czyta też World w przeglądarce, więc ten plik nie sięg
   assert.doesNotMatch(readFileSync(new URL('czeslaw/lokalne.mjs',import.meta.url),'utf8'),/^\s*import\b|\bimport\(/m)
 })
 
-test('zmiana w następnym tygodniu: Czesław nie mówi, że dzień jest wolny, dopóki tego nie sprawdzi',async t=>{
+test('zmiana w następnym tygodniu: Wiesław nie mówi, że dzień jest wolny, dopóki tego nie sprawdzi',async t=>{
   const {s,piotr,pytaj}=await tydzien(t),fakty=w=>w.czesci.filter(c=>c.rodzaj==='fakt').map(c=>c.tekst).slice(1)
   await s.ok('zlecBieg',{cel:'ania',id:null,wersja:3,data:'2026-12-28',typ:'Interwały',metry:9000},piotr)
   const dodaj=await pytaj('Dodaj spokojny bieg 5 km w poniedziałek')
@@ -118,7 +118,7 @@ test('zmiana w następnym tygodniu: Czesław nie mówi, że dzień jest wolny, d
   assert.deepEqual(fakty(await pytaj('Przesuń poniedziałkowy trening na wtorek')),['Dzień 2026-12-29 jest w planie wolny.'])
   // Długi bieg w niedzielę i interwały w poniedziałek to dwa mocne dni z rzędu, choć leżą w dwóch tygodniach.
   assert.match((await pytaj('Dodaj rytmy 6 km w niedzielę')).tresc,/Dzień obok jest mocna jednostka: Interwały \(2026-12-28\)/)
-  // O dniu za dwa tygodnie Czesław nie wie i mówi to wprost. To samo słyszy trener o swoim zawodniku.
+  // O dniu za dwa tygodnie Wiesław nie wie i mówi to wprost. To samo słyszy trener o swoim zawodniku.
   const dalej=await pytaj('Dodaj spokojny bieg 5 km 2027-01-12')
   assert.deepEqual([fakty(dalej),/Dzień 2027-01-12 jest poza tygodniem, który widzę/.test(dalej.tresc)],[[],true])
   const trener=await s.ok('czeslaw',{tekst:'Zleć spokojny bieg 5 km w poniedziałek',miejsce:'zawodnik',cel:'ania'},piotr)
@@ -162,7 +162,7 @@ test('zwykłe pytania biegacza: kiedy taki trening, kiedy wolne, co w podanym dn
     assert.match(w.tresc,odp,p)
     assert.equal(w.zrodlo,'brak',p+': to nie są dane osoby')
   }
-  // Trener pyta o zespół. O czym Czesław nie wie, o tym mówi, zamiast odpowiadać na inne pytanie.
+  // Trener pyta o zespół. O czym Wiesław nie wie, o tym mówi, zamiast odpowiadać na inne pytanie.
   x.czas(utc('2026-12-24T09:00:00Z'))
   const tr=await x.wejdz('piotr','trener'),z=p=>tresc(p,{miejsce:'panel'},tr)
   assert.equal(await z('Kto dziś trenuje?'),'Dziś trenuje 1 osoba: Konto ania (Spokojny bieg).')
@@ -177,7 +177,7 @@ test('zwykłe pytania biegacza: kiedy taki trening, kiedy wolne, co w podanym dn
   assert.match(await z('Kto przyjdzie dziś na zajęcia?'),/^Grafiku zajęć stąd nie widzę\./)
 })
 
-test('słowa trenera widzi tylko okno w One: lustro, World i Czesław Next dostają odpowiedź bez nich',async t=>{
+test('słowa trenera widzi tylko okno w One: lustro, World i Wiesław Next dostają odpowiedź bez nich',async t=>{
   const {pytaj}=await tydzien(t)
   assert.equal((await pytaj('Co mam dziś w planie?')).notatka.od,'trener')
   for(const powierzchnia of ['next','world','lustro','robot']){
@@ -187,7 +187,7 @@ test('słowa trenera widzi tylko okno w One: lustro, World i Czesław Next dosta
   }
 })
 
-test('ból i nagłe objawy: Czesław nie ocenia, odsyła do ludzi, niczego nie zapisuje i nie przygotowuje zmian w planie',async t=>{
+test('ból i nagłe objawy: Wiesław nie ocenia, odsyła do ludzi, niczego nie zapisuje i nie przygotowuje zmian w planie',async t=>{
   const {pytaj,s,ania,piotr}=await tydzien(t)
   for(const tekst of ['Boli mnie kolano, co robić?','Mam kontuzję, przesuń dzisiejszy trening na sobotę','Czy z bólem łydki mogę dziś biec?']){
     const w=await pytaj(tekst)
@@ -206,9 +206,9 @@ test('ból i nagłe objawy: Czesław nie ocenia, odsyła do ludzi, niczego nie z
   for(const tekst of ['Jaki jest mój rekord na Bolt Run?','Ile kilometrów w tym tygodniu?'])assert.notEqual((await pytaj(tekst)).zdrowie,true,tekst)
 })
 
-test('zwykła rozmowa: powitanie, podziękowanie, kim jesteś i po co ten trening; o niewiadomej Czesław nadal mówi „nie wiem”',async t=>{
+test('zwykła rozmowa: powitanie, podziękowanie, kim jesteś i po co ten trening; o niewiadomej Wiesław nadal mówi „nie wiem”',async t=>{
   const {pytaj,piotr}=await tydzien(t)
-  for(const tekst of ['Cześć!','Dzień dobry, Czesławie','Kim jesteś?','Dziękuję','Opowiedz dowcip'])assert.doesNotMatch((await pytaj(tekst)).tresc,/nie wiem/i,tekst)
+  for(const tekst of ['Cześć!','Dzień dobry, Wiesławie','Kim jesteś?','Dziękuję','Opowiedz dowcip'])assert.doesNotMatch((await pytaj(tekst)).tresc,/nie wiem/i,tekst)
   // Powitanie z pytaniem o trening to pytanie o trening.
   assert.match((await pytaj('Cześć, co mam dziś?')).tresc,/^Dziś w planie: Rytmy/)
   const poCo=await pytaj('Po co mi ten trening?')
@@ -216,6 +216,6 @@ test('zwykła rozmowa: powitanie, podziękowanie, kim jesteś i po co ten trenin
   assert.equal(poCo.zrodlo,'brak','ogólna zasada nie udaje odpowiedzi z danych')
   assert.match((await pytaj('Co to są interwały?')).tresc,/^Interwały to mocne odcinki/)
   assert.match((await pytaj('Czy powinnam zmienić buty?')).tresc,/^Tego nie wiem/)
-  assert.match((await pytaj('Cześć Czesławie, jaką muzykę puścić gościom na urodzinach mamy?')).tresc,/^Tego nie wiem/,'powitanie nie zasłania pytania')
+  assert.match((await pytaj('Cześć Wiesławie, jaką muzykę puścić gościom na urodzinach mamy?')).tresc,/^Tego nie wiem/,'powitanie nie zasłania pytania')
   assert.match((await pytaj('Co u Ania?',{},piotr)).tresc,/^O jednej osobie rozmawiamy przy jej danych/)
 })

@@ -96,10 +96,10 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
   if(bazaHeritage&&tozsamosc)uslugi.rozmowyOsob.polacz(wymagany('./heritage/znajomi.mjs').znajomi(bazaHeritage))
   // Próba kontraktu w Convergence, do przyjęcia przez właściciela One. Adapter zegarka działa za tą samą osłoną co reszta.
   const zegarek=tozsamosc?uslugi.zegarek?.({p,poZapisie:k=>heritage?.uniewaznij(k)})??null:null
-  // Czesław: tylko w laboratoryjnym One. Czyta i proponuje wyłącznie poleceniami tego serwera, sesją pytającego (czeslaw-most.mjs).
+  // Wiesław: tylko w laboratoryjnym One. Czyta i proponuje wyłącznie poleceniami tego serwera, sesją pytającego (czeslaw-most.mjs).
   const czeslaw=tozsamosc?.laboratorium?mostCzeslawa(uslugi):null
   // Przeterminowane rozmowy i propozycje znikają także wtedy, gdy nikt z serwera nie korzysta.
-  const sprzatanieCzeslawa=czeslaw?setInterval(()=>{try{czeslaw.sprzataj()}catch(e){diagnostyka?.zglos(e,{praca:'pamięć Czesława'})}},3600000):null
+  const sprzatanieCzeslawa=czeslaw?setInterval(()=>{try{czeslaw.sprzataj()}catch(e){diagnostyka?.zglos(e,{praca:'pamięć Wiesława'})}},3600000):null
   sprzatanieCzeslawa?.unref()
   async function zdarzeniaSkrzynki(sesja,uchwyt,nr){
     const k=p.kontekst(sesja)
@@ -211,6 +211,8 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         return res.writeHead(503).end()
       }
     }
+    // Dawny adres strony trenera prowadzi do obecnego.
+    if(req.method==='GET'&&req.url==='/czeslaw')return res.writeHead(301,{Location:'/wieslaw'}).end()
     const publiczna=req.method==='GET'&&publicznie.plik(req.url)
     if(publiczna)return res.writeHead(200,{'Content-Type':publiczna.typ,...(publiczna.trwale?{'Cache-Control':'public, max-age=86400'}:{})}).end(publiczna.tresc)
     if(req.method==='GET'&&pliki.has(req.url)){
@@ -220,7 +222,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         const plik=readFileSync(new URL(f,import.meta.url))
         let wynik=heritage&&f==='index.html'?plik.toString().replace('<html lang="pl">','<html lang="pl" data-heritage>'):plik
         if(moduly.zamkniete.length&&f==='index.html')wynik=wynik.toString().replace('<html lang="pl"','<html lang="pl" data-zamkniete="'+moduly.zamkniete.join('|')+'"')
-        if(czeslaw&&!moduly.zamkniete.includes('Czesław')&&f==='index.html')wynik=wynik.toString().replace('<html lang="pl"','<html lang="pl" data-czeslaw')
+        if(czeslaw&&!moduly.zamkniete.includes('Wiesław')&&f==='index.html')wynik=wynik.toString().replace('<html lang="pl"','<html lang="pl" data-czeslaw')
         if(tozsamosc&&!moduly.zamkniete.includes('Studio OS')&&f==='index.html')wynik=wynik.toString().replace('<html lang="pl"','<html lang="pl" data-studio-os')
         if(atlas&&f==='index.html')wynik=wynik.toString().replace('<html lang="pl"','<html lang="pl" data-atlas')
         if(tozsamosc?.beta&&f==='index.html')wynik=(tozsamosc.aplikacja?.strona(wynik)??wynik).toString().replace('<html lang="pl"','<html lang="pl" data-beta')
@@ -276,7 +278,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       if(!zadanie||typeof zadanie!=='object'||zadanie.q===null||!['object','undefined'].includes(typeof zadanie.q))return res.writeHead(400).end('{}')
       const {typ,q={},sesja,rewizja,karta}=zadanie
       polecenie={typ:q.q?'genesis':typ,podtyp:q.q?.typ??q.typ}
-      // Zanim cokolwiek zostanie odczytane albo wydane w kopii danych: przeterminowana pamięć Czesława jest kasowana.
+      // Zanim cokolwiek zostanie odczytane albo wydane w kopii danych: przeterminowana pamięć Wiesława jest kasowana.
       czeslaw?.sprzataj()
       if(req.url==='/v1/foto'&&(typ!=='heritage'||q?.typ!=='dodajFoto')&&typ!=='wyslijZdjecie'&&!(typ==='studioOs'&&DUZE.includes(q?.typ)))return res.writeHead(400).end('{}')
       if(typ==='obserwuj')return obserwuj(sesja,rewizja,res,karta)

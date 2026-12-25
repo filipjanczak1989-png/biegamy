@@ -17,9 +17,9 @@ Stan na 25 grudnia 2026, podstawa `11ab4418`. Etap zero operacji „Inteligentna
 | Marka, pakiety funkcji, gotowe zestawy | działa | `studio-os-produkt.test.mjs` |
 | Izolacja organizacji i role | działa | `studio-os-dostep.test.mjs`, `izolacja-polecen.test.mjs` |
 
-**Zintegrowane z One:** konta, role i zgody (Genesis), dziennik wizyt, kalendarz osoby, plan treningu, Czesław (grafik, stanowiska, urządzenia), żywe studio.
+**Zintegrowane z One:** konta, role i zgody (Genesis), dziennik wizyt, kalendarz osoby, plan treningu, Wiesław (grafik, stanowiska, urządzenia), żywe studio.
 
-**Tylko w laboratorium:** World, Arena, rozmowa z Czesławem, a teraz także wszystko, co dokłada ta operacja.
+**Tylko w laboratorium:** World, Arena, rozmowa z Wiesławem, a teraz także wszystko, co dokłada ta operacja.
 
 ## Czego brakowało prawdziwej siłowni
 
@@ -84,4 +84,4 @@ Prawdziwe płatności, fakturowanie, certyfikowany sprzęt, tysiące działając
 2. **Plan od prawdziwego trenera na każdej maszynie.** Bez wymiany sprzętu: tablet przy starej bieżni wystarcza.
 3. **Prywatność, którą widać.** Klient czyta wszystko, co klub o nim zapisał. Właściciel nie widzi tętna ani planów.
 4. **Wspólna zabawa na różnych poziomach.** Arena liczy udział w celu, a nie prędkość.
-5. **Czesław** odpowiada na podstawie faktów z systemu i mówi, czego nie wie.
+5. **Wiesław** odpowiada na podstawie faktów z systemu i mówi, czego nie wie.

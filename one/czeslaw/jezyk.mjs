@@ -1,4 +1,4 @@
-// Rozumienie języka (Czesław Next, etap 7). Warstwa przed regułami: zamienia zdanie człowieka na zdanie, które reguły znają.
+// Rozumienie języka (Wiesław Next, etap 7). Warstwa przed regułami: zamienia zdanie człowieka na zdanie, które reguły znają.
 // Nie odpowiada i niczego nie czyta. Robi pięć rzeczy:
 //   1. sprowadza tekst do postaci bez polskich znaków i wielkich liter (reguły i tak tak czytają),
 //   2. zamienia język biegaczy i trenerów na słowa kanoniczne: tysiączki → interwały, życiówka → rekord, BC2 → bieg ciągły, 10k → 10 km,
@@ -120,7 +120,7 @@ export function podziel(kanon){
 }
 
 // Tematy: o czym człowiek może mówić. slowa: rdzenie z wagą. pytanie: zdanie, na które reguły odpowiadają na pewno.
-// nazwa: jak Czesław nazywa temat, gdy dopytuje. Kolejność nie ma znaczenia, liczy się suma wag.
+// nazwa: jak Wiesław nazywa temat, gdy dopytuje. Kolejność nie ma znaczenia, liczy się suma wag.
 export const TEMATY=Object.freeze({
   'interwaly':{nazwa:'interwały',pytanie:'ktore interwaly wykonalem najlepiej',slowa:{interwal:3,odcink:2,powtorz:2,seri:1,rytm:2}},
   'ostatni-trening':{nazwa:'ostatni trening',pytanie:'jak wygladal ostatni trening',slowa:{ostatni:1,trening:1,bieg:1,wygladal:2,poszl:2,wypadl:2,wyszl:1}},

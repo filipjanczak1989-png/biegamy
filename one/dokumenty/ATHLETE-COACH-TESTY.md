@@ -29,7 +29,7 @@ Kod: `b1f37378b5ef0c309c6c091f0b352542df21d0ad`. Późniejsze zmiany dotyczą wy
 
 ## Miesiąc klubu
 
-Trzech trenerów, stu zawodników, cztery poziomy, 30 dni z przesuwanym zegarem przez HTTP: 2170 zleconych treningów, 1563 wykonane, 324 pominięte, 59 poprawek, 20 startów, 11 przerw, zmiana trenera, wycofanie zgód, odejścia z klubu i 35 prób dostępu zakończonych odmową. Próba prowadzi własny zeszyt i porównuje go z planem, dziennikiem, kalendarzem, raportem, panelem trenera i odczytami Czesława.
+Trzech trenerów, stu zawodników, cztery poziomy, 30 dni z przesuwanym zegarem przez HTTP: 2170 zleconych treningów, 1563 wykonane, 324 pominięte, 59 poprawek, 20 startów, 11 przerw, zmiana trenera, wycofanie zgód, odejścia z klubu i 35 prób dostępu zakończonych odmową. Próba prowadzi własny zeszyt i porównuje go z planem, dziennikiem, kalendarzem, raportem, panelem trenera i odczytami Wiesława.
 
 To symulacja, a nie miesiąc pracy serwera. Nie obejmuje importu z plików (zamknięty decyzją operatora), studia i wielu godzin działania pod obciążeniem.
 
@@ -44,7 +44,7 @@ Dane próby liczyły „60 i 61 dni temu” jako wielokrotność 24 godzin. 25.1
 - Data „2026-12-15” zamiast „15 grudnia” przy tempie progowym. Znalazła ją próba `trasa`.
 - Zmieniona nazwa przycisku przy TCX, której nie znały próby `fit` i `atleta-gpx`.
 
-- Checkpoint `7a0260b0` złamał kontrolę budowy silnika Czesława (`czeslaw.test.mjs`) i został wypchnięty bez pełnego przebiegu. Naprawione w `f0e56c72`, opis w `CZESLAW-SPORT-CONTRACT.md`.
+- Checkpoint `7a0260b0` złamał kontrolę budowy silnika Wiesława (`czeslaw.test.mjs`) i został wypchnięty bez pełnego przebiegu. Naprawione w `f0e56c72`, opis w `CZESLAW-SPORT-CONTRACT.md`.
 
 ## Dla Klaudiusza I
 

@@ -327,7 +327,7 @@ main .sig-pory{grid-template-columns:repeat(auto-fit,minmax(min(130px,46%),1fr))
 main .sig-medale small{color:var(--cichy);border:0;padding:0;margin:0;letter-spacing:.02em;text-transform:none;font-weight:500}
 @media(max-width:600px){.sig-medale>div{flex-basis:42%}}
 
-/* Rozmowa z Czesławem: kim jest i co dziś ważne po lewej, rozmowa po prawej. Na telefonie jedno pod drugim, a pole pytania stoi zawsze pod ręką. */
+/* Rozmowa z Wiesławem: kim jest i co dziś ważne po lewej, rozmowa po prawej. Na telefonie jedno pod drugim, a pole pytania stoi zawsze pod ręką. */
 .cz-okno{display:grid;gap:var(--odstep);align-items:start}
 .cz-okno>*{margin:0;min-width:0}
 main .cz-kto{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;align-items:center;border:1px solid #4a2a19;border-radius:18px;padding:clamp(14px,2vw,24px);background:radial-gradient(circle at 12% 0,#e8561e33,transparent 55%),linear-gradient(150deg,#1d120c,#111216 60%)}

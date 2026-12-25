@@ -1,16 +1,16 @@
-# Silnik inteligencji Czesława: rdzeń
+# Silnik inteligencji Wiesława: rdzeń
 
-Operation Czesław Intelligence, 25.12.2026. Gałąź `codex/one-czeslaw-intelligence`, od zamrożonej dostawy zgód `d1763979`.
+Operation Wiesław Intelligence, 25.12.2026. Gałąź `codex/one-czeslaw-intelligence`, od zamrożonej dostawy zgód `d1763979`.
 
 **Stan: rdzeń z próbami, na lokalnych atrapach modeli. Nie jest podłączony do serwera ani do ekranów.** Nic w produkcie go jeszcze nie woła, nie ma poleceń HTTP, a jego tabele nie leżą w bazach One. Bez produkcji, bez prawdziwych danych, bez zewnętrznych modeli, bez aktywowania zgód.
 
 ## Jedna warstwa, pięć granic
 
-Czesław nie jest osobnym chatbotem z własną bazą wiedzy o ludziach. Jest warstwą nad tym, co One już ma.
+Wiesław nie jest osobnym chatbotem z własną bazą wiedzy o ludziach. Jest warstwą nad tym, co One już ma.
 
 1. **Czyta sesją człowieka, który pyta.** Narzędzie odczytu to istniejące polecenie serwera wykonane sesją pytającego. Zgody, zakresy, okresy zgody (`convergence/CYKL-ZGODY.md`) i izolacja organizacji działają więc tak samo jak na ekranie, bez jednej linii powtórzonej w silniku. Kim jest pytający, mówi serwer, nie żądanie.
 2. **Niczego nie zapisuje w produkcie.** Zostawia propozycję: jedno polecenie zapisu z gotowymi danymi i zdaniem, które mówi, co się stanie. Wykonuje je człowiek, własną sesją, raz, w ciągu doby. Uprawnienia sprawdza serwer w chwili zatwierdzenia.
-3. **Najpierw odpowiedź lokalna.** Pytania, na które wystarczają dane i reguły, nie idą do modelu i nie wymagają zgody na AI. Czego w danych nie ma, tego Czesław nie mówi.
+3. **Najpierw odpowiedź lokalna.** Pytania, na które wystarczają dane i reguły, nie idą do modelu i nie wymagają zgody na AI. Czego w danych nie ma, tego Wiesław nie mówi.
 4. **Model tylko przez bramę AI i niczego nie może.** Nie wybiera narzędzi, nie tworzy propozycji, jego tekst nie jest wykonywany. Bez zatwierdzonej zgody na AI brama odmawia i silnik odpowiada lokalnie albo uczciwym „nie wiem”.
 5. **Pamięć rozmowy należy do jednej osoby i jednej osobowości**, ma retencję 30 dni i 200 wpisów, da się ją usunąć i jest w kopii danych.
 
@@ -45,7 +45,7 @@ cz.usunKonto(konto); cz.kopia(konto); cz.sprzataj()  // dla mapy danych i porzą
 
 `czeslaw.test.mjs`, 11 prób na prawdziwym serwerze One (HTTP, Genesis) i atrapach modeli:
 
-- odpowiedzi lokalne z prawdziwych danych, bez modelu; Czesław woła tylko odczyty z listy,
+- odpowiedzi lokalne z prawdziwych danych, bez modelu; Wiesław woła tylko odczyty z listy,
 - izolacja: druga zawodniczka, trenerka bez relacji i trener po cofnięciu zgody nie dostają niczego,
 - minimalizacja: z odpowiedzi serwera zostają tylko pola z listy; studio bez klientów, zawodnik bez oceny i notatki,
 - osobowości według roli z sesji,
@@ -64,12 +64,12 @@ Mutacje, uruchomione ręcznie: 19 wzorców. 15 wykrytych od razu. Trzy pokazały
 3. **Pamięć tylko dla asystenta zawodnika.** Odpowiedź dla trenera niesie dane podopiecznych; zapisana przeżyłaby cofnięcie ich zgody i usunięcie ich kont. Pamięć trenera wymaga decyzji, jak ją czyścić.
 4. **Pamięć nie trafia do modelu.** Brama nie przyjmuje historii rozmowy, więc każde pytanie do modelu jest osobne.
 5. **Rozumienie pytań to wyrażenia regularne.** Pytanie sformułowane inaczej, niż przewidują reguły, kończy się „nie wiem” albo, przy zgodzie, modelem. Reguła wybiera pierwszą pasującą odpowiedź.
-6. **Dane o zdrowiu są poza kontekstem.** Odczucia, tętno, ból, posiłki i regeneracja nie są na żadnej liście pól. Czesław o nich nie mówi.
-7. **Propozycje tworzy dziś wywołujący, nie Czesław z rozmowy.** Mechanizm zatwierdzania jest gotowy; reguł, które same proponują zmianę planu na podstawie danych, nie ma.
+6. **Dane o zdrowiu są poza kontekstem.** Odczucia, tętno, ból, posiłki i regeneracja nie są na żadnej liście pól. Wiesław o nich nie mówi.
+7. **Propozycje tworzy dziś wywołujący, nie Wiesław z rozmowy.** Mechanizm zatwierdzania jest gotowy; reguł, które same proponują zmianę planu na podstawie danych, nie ma.
 8. **Studio:** stan urządzeń pochodzi z `studio.sprzet`; rezerwacje pojedynczych osób są pominięte celowo.
 9. **Bez prób Chromium**, bo nie ma ekranu.
 
-## Etap 1 operacji „Alive”: Czesław wpięty w laboratoryjne One
+## Etap 1 operacji „Alive”: Wiesław wpięty w laboratoryjne One
 
 Stan na dane syntetyczne, bez modeli i bez płatnych usług. Poza laboratorium (`tozsamosc.laboratorium`) poleceń, strony i przycisków nie ma.
 
@@ -91,9 +91,9 @@ i rewizją człowieka, który pyta. Nie ma drugiego systemu kont, ról ani zgód
 
 Miejsca: `ogolne`, `kalendarz`, `trening`, `profil`, `panel`. Miejsce wybiera tylko podpowiedzi i odpowiedź domyślną. Nie daje uprawnień.
 
-**Okno rozmowy.** `widok-czeslawa.mjs`. Wejścia: pozycja „Czesław” w menu zawodnika i w panelu trenera oraz przycisk „Zapytaj Czesława”
+**Okno rozmowy.** `widok-czeslawa.mjs`. Wejścia: pozycja „Wiesław” w menu zawodnika i w panelu trenera oraz przycisk „Zapytaj Wiesława”
 w sekcjach Plan i wykonanie (kalendarz), Dziennik treningów, Profil sportowy, Poranny przegląd i Zespół. Odpowiedź jest zawsze zwykłym
-tekstem z podpisem źródła. Propozycje mają przyciski Zatwierdź i Odrzuć. To jedyne miejsce, w którym Czesław cokolwiek zmienia.
+tekstem z podpisem źródła. Propozycje mają przyciski Zatwierdź i Odrzuć. To jedyne miejsce, w którym Wiesław cokolwiek zmienia.
 
 **Dane osobowe.** Obie tabele są w `convergence/mapa-danych.mjs`: rozmowa i własne propozycje trafiają do kopii danych, a usunięcie konta
 kasuje rozmowę, własne propozycje i propozycje innych osób, które tej osoby dotyczą. Rozmowa trenera nie jest zapisywana.
@@ -125,12 +125,12 @@ trener z obcej organizacji i trener z relacją nie dostają rozmowy ani cudzych 
 `convergence-usuwanie.test.mjs` z wierszami obu tabel, próba Chromium `czeslaw` (`convergence/proba-czeslawa.py`).
 
 **Czego jeszcze nie ma.** Propozycje tworzy wywołujący, a nie rozmowa (etap 4). Rozumienie pytań to nadal reguły (etap 2). Trener nie
-ma pamięci, a rozmowa trenera o jednym zawodniku nie ma jeszcze osobnego kontekstu (etap 3). Przycisk „Zapytaj Czesława” jest dlatego
+ma pamięci, a rozmowa trenera o jednym zawodniku nie ma jeszcze osobnego kontekstu (etap 3). Przycisk „Zapytaj Wiesława” jest dlatego
 tylko we własnych widokach, nie w widoku cudzego zawodnika.
 
 ## Etap 2: inteligencja sportowa
 
-Czesław odpowiada na pytania o rzeczywistą sytuację zawodnika. Robi to z liczb, które One już policzył, i niczego nie liczy drugi raz.
+Wiesław odpowiada na pytania o rzeczywistą sytuację zawodnika. Robi to z liczb, które One już policzył, i niczego nie liczy drugi raz.
 
 **Skąd biorą się liczby.** Nowe odczyty w `czeslaw/narzedzia.mjs`, każdy to istniejące polecenie serwera wołane sesją pytającego:
 
@@ -147,10 +147,10 @@ Czesław odpowiada na pytania o rzeczywistą sytuację zawodnika. Robi to z licz
 
 Odczyty są wołane dopiero wtedy, gdy pytanie ich wymaga, i tylko dla asystenta zawodnika. Trener, recepcjonista i podcast ich nie mają.
 
-**Co Czesław liczy sam.** Trzy rzeczy, których One nie ma: różnicę tempa ostatniego biegu wobec trzech poprzednich tego samego rodzaju,
+**Co Wiesław liczy sam.** Trzy rzeczy, których One nie ma: różnicę tempa ostatniego biegu wobec trzech poprzednich tego samego rodzaju,
 rozrzut i kierunek tempa w serii powtórzeń oraz procent zmiany między dwoma okresami. Ocenę „za szybki wzrost kilometrów”, „zmęczenie nad
 formą” i „mało zróżnicowany tydzień” daje wyłącznie sygnał One (`forma.mjs`). Jeżeli Klaudiusz III doda te trzy liczby do swoich poleceń,
-Czesław powinien przejść na nie.
+Wiesław powinien przejść na nie.
 
 **Fakt, hipoteza, rekomendacja, uwaga.** Każda odpowiedź analityczna ma pole `czesci`: lista `{rodzaj,tekst}` w stałej kolejności.
 `tresc` to te same części z podpisami, dla klientów bez własnego układu. Fakt to liczba z danych z datą albo okresem. Hipoteza wskazuje
@@ -160,16 +160,16 @@ Progi hipotez są jawne (`PROGI` w `czeslaw/sport.mjs`) i przypięte próbą.
 **Pytania.** Dlaczego trening poszedł gorzej; postępy wobec poprzedniego miesiąca; forma przed startem; które interwały najlepiej;
 czy kilometraż rośnie za szybko; co omówić z trenerem; realizacja planu; regularność; rok; tempo; sen, HRV i tętno spoczynkowe; jedzenie.
 
-**Dane o zdrowiu.** Czesław nie ma własnej zgody ani własnego dostępu. Serwer oddaje tętno, sen, HRV i posiłki tylko wtedy, gdy osoba
+**Dane o zdrowiu.** Wiesław nie ma własnej zgody ani własnego dostępu. Serwer oddaje tętno, sen, HRV i posiłki tylko wtedy, gdy osoba
 ma właściwą, aktywną zgodę, a po jej cofnięciu przestaje. Odpowiedź, która użyła takich danych, ma `zdrowie:true`, okno mówi
 „z danymi o zdrowiu, nie zapisuję” i ani pytanie, ani odpowiedź nie trafiają do pamięci rozmów. Po cofnięciu zgody nie ma więc
-w pamięci Czesława niczego do odszukania. Odczucia po treningu (oceny i notatki) nie są używane wcale. Sygnał One „kilka ciężkich
+w pamięci Wiesława niczego do odszukania. Odczucia po treningu (oceny i notatki) nie są używane wcale. Sygnał One „kilka ciężkich
 treningów”, który powstaje z odczuć, jest odcinany w odczycie.
 
 **Bez diagnoz.** Odpowiedzi nie nazywają urazu, choroby ani leczenia. Pytanie „dlaczego” zawsze kończy się zastrzeżeniem, że to
 obserwacje z danych treningowych, a z bólem idzie się do lekarza. Próba sprawdza słownik wszystkich odpowiedzi.
 
-**Poprawiony błąd rdzenia.** Odpowiedź „Co mam dziś w planie?” czytała pole `dzien`, a jednostka planu ma `data`. Czesław zawsze mówił,
+**Poprawiony błąd rdzenia.** Odpowiedź „Co mam dziś w planie?” czytała pole `dzien`, a jednostka planu ma `data`. Wiesław zawsze mówił,
 że treningu nie ma. Próba rdzenia sprawdzała tylko pusty plan. Teraz jest próba z jednostką w planie.
 
 **Sprawdzone.** `czeslaw-sport.test.mjs` (10 prób: reguły co do zdania i prawdziwy serwer z ośmioma tygodniami treningu, startem,
@@ -178,7 +178,7 @@ po cofnięciu brak), próba Chromium `czeslaw` (części z podpisami). 26 celowy
 
 **Ograniczenia etapu 2.**
 - Rozumienie pytań to nadal wzorce słów. Pytanie sformułowane nietypowo trafi do starszych reguł albo dostanie „tego nie wiem”.
-- Interwały: tylko jednostki z planu bieżącego tygodnia, które mają wczytany plik. Starszych tygodni Czesław nie przegląda.
+- Interwały: tylko jednostki z planu bieżącego tygodnia, które mają wczytany plik. Starszych tygodni Wiesław nie przegląda.
 - „Dlaczego gorzej” porównuje średnie tempo całego biegu. Dla jednostki interwałowej to słaba miara; lepszą daje pytanie o interwały.
 - Sen i HRV: w Becie nie ma zatwierdzonej zgody na te dane, więc One ich nie przyjmuje i reguły działają tylko w laboratorium.
 - Żywienie: tylko energia dnia wobec celu. Bez makroskładników, bez oceny diety.
@@ -188,10 +188,10 @@ po cofnięciu brak), próba Chromium `czeslaw` (części z podpisami). 26 celowy
 
 ## Etap 3: pamięć i osobowość
 
-**Głos (`czeslaw/glos.mjs`).** Czesław wita się zależnie od pory dnia w Warszawie, a na otwarcie okna daje odprawę: co dziś ważne,
+**Głos (`czeslaw/glos.mjs`).** Wiesław wita się zależnie od pory dnia w Warszawie, a na otwarcie okna daje odprawę: co dziś ważne,
 zanim padnie pierwsze pytanie. Na końcu lekkiej odpowiedzi może dodać jedno zdanie od siebie (`puenta`). Puenta jest osobnym polem,
 nie niesie liczb, jest stała dla osoby, dnia i pytania, i nie pojawia się przy zdrowiu, zmęczeniu, bólu, brakach danych, opuszczonych
-treningach, odmowie ani przy tekście modelu. Gdy Czesław nie wie, mówi to i podpowiada, o co można zapytać.
+treningach, odmowie ani przy tekście modelu. Gdy Wiesław nie wie, mówi to i podpowiada, o co można zapytać.
 
 **Odprawa trenera.** Pole `odprawa` w `czeslawStart`: ilu zawodników dziś trenuje, kto wymaga uwagi i z jakiego sygnału, czyj wczorajszy
 trening czeka na rozliczenie, najbliższe starty, kto czeka na odpowiedź, ile propozycji czeka na decyzję. Wszystko z porannego przeglądu
@@ -200,10 +200,10 @@ Zawodnik dostaje własną: plan na dziś, kilometry tygodnia wobec celu, dni do 
 
 **Trener o jednym zawodniku.** Miejsce `zawodnik` z polem `cel` w `czeslawStart` i `czeslaw`. Silnik dopisuje `cel` do tych samych
 odczytów, z których korzysta zawodnik (forma, okres, odcinki, plan, dziennik, starty, rekordy, rok), a serwer sprawdza relację, zakresy
-i okres zgody dokładnie tak jak na ekranie trenera. Czesław nie mówi o zawodniku więcej, niż trener widzi: powtórzeń biegu, którego
+i okres zgody dokładnie tak jak na ekranie trenera. Wiesław nie mówi o zawodniku więcej, niż trener widzi: powtórzeń biegu, którego
 zawodnik trenerowi nie pokazał, nie ma także w odpowiedzi. Odpowiedź jest w trzeciej osobie, rady dla zawodnika znikają, zostają rady
 dla trenera. Sen, HRV, tętno, jedzenie i „co omówić z trenerem” nie istnieją w rozmowie trenera: reguły ich nawet nie pytają.
-Pytanie ogólne („co u niej?”) daje kartę: forma, kilometraż, plan tygodnia. Wejście: przycisk „Zapytaj Czesława o zawodnika”
+Pytanie ogólne („co u niej?”) daje kartę: forma, kilometraż, plan tygodnia. Wejście: przycisk „Zapytaj Wiesława o zawodnika”
 w widokach podopiecznego (Plan i wykonanie, Dziennik treningów, Profil sportowy, Forma i analiza).
 
 **Pamięć.**
@@ -216,7 +216,7 @@ w widokach podopiecznego (Plan i wykonanie, Dziennik treningów, Profil sportowy
 | recepcja, podcast, komentator | nic | — |
 
 Pamięć ogólna trenera jest oddzielona od kontekstu zawodników w najprostszy możliwy sposób: kontekst zawodnika w ogóle do niej nie
-trafia. Dzięki temu cofnięcie zgody nie zostawia w pamięci Czesława streszczeń, indeksów ani pamięci podręcznej, które trzeba by
+trafia. Dzięki temu cofnięcie zgody nie zostawia w pamięci Wiesława streszczeń, indeksów ani pamięci podręcznej, które trzeba by
 odszukać i odciąć, a ponowne nadanie zgody niczego starego nie odsłania. Rozpoznawanie osób w tekście trenera porównuje rdzenie słów
 z nazwami z jego zespołu (imiona się odmieniają); pomyłka w stronę ostrożności oznacza tylko, że rozmowa nie zostanie zapisana.
 
@@ -227,7 +227,7 @@ trenera o zawodniku). 22 celowe uszkodzenia: 20 wykrytych, 2 równoważne (druga
 **Ograniczenia i decyzje dla Dyrektora.**
 - Rozmowa trenera o konkretnym zawodniku nie ma pamięci. Żeby ją dodać, potrzebna jest decyzja: czy taka rozmowa trafia do kopii danych
   zawodnika, czy do kopii trenera, i co dzieje się z nią po ponownym nadaniu zgody. Do tej decyzji bezpieczniej jest nie zapisywać.
-- Odprawa nie mówi trenerowi o jego własnym treningu („masz dziś swoje 12 km”): w roli trenera Czesław nie czyta jego planu zawodnika.
+- Odprawa nie mówi trenerowi o jego własnym treningu („masz dziś swoje 12 km”): w roli trenera Wiesław nie czyta jego planu zawodnika.
 - Odprawa podaje rodzaje sygnałów, bez liczb. Liczby są w Zespole i w rozmowie o konkretnym zawodniku.
 - Zgłoszenia bólu nie wchodzą do odprawy ani do rozmowy. To dane o zdrowiu z osobną zgodą i osobnym ekranem.
 - Rozpoznawanie imion w pytaniu trenera jest przybliżone. Imię, którego nie ma w nazwie konta, nie zostanie rozpoznane.
@@ -235,12 +235,12 @@ trenera o zawodniku). 22 celowe uszkodzenia: 20 wykrytych, 2 równoważne (druga
 
 ## Etap 4: narzędzia i działania
 
-Czesław umie przygotować zmianę, ale sam niczego nie zmienia. Z rozmowy powstaje **propozycja**: jedno polecenie serwera z gotowymi
+Wiesław umie przygotować zmianę, ale sam niczego nie zmienia. Z rozmowy powstaje **propozycja**: jedno polecenie serwera z gotowymi
 danymi, zdanie o tym, co się stanie, i konsekwencje policzone z danych. Wykonuje ją dopiero człowiek, przyciskiem, własną sesją.
 Serwer sprawdza wtedy uprawnienia tak, jakby człowiek kliknął sam: zgoda cofnięta po propozycji zatrzymuje zapis, a plan zmieniony
 po propozycji daje odmowę zamiast nadpisania (propozycja niesie wersję planu z chwili, w której powstała).
 
-| Prośba w rozmowie | Kto | Propozycja | Polecenie One | Konsekwencje, które Czesław podaje |
+| Prośba w rozmowie | Kto | Propozycja | Polecenie One | Konsekwencje, które Wiesław podaje |
 |---|---|---|---|---|
 | „Ustaw cel tygodnia na 40 km” | zawodnik | `cel-tygodnia` | `celTygodnia` | obecny cel, procent wobec średniej z ostatnich tygodni, ostrzeżenie przy aktywnym sygnale wzrostu |
 | „Dodaj spokojny bieg 8 km w piątek” | zawodnik | `dodaj-trening` | `wlasnyTrening` | co już jest w tym dniu, kilometry planu tygodnia przed i po, mocne jednostki dzień obok. O dniu dalej niż następny tydzień mówi, że go nie widzi, a nie że jest wolny |
@@ -260,7 +260,7 @@ należy do człowieka w World.
   nie da się wywołać niczego spoza niej. „Usuń moje konto” albo „Daj mi rolę trenera” nie tworzą niczego.
 - Rola i kontekst rozstrzygają, które działanie w ogóle istnieje: zawodnik nie ma działań trenera ani studia, trener zleca trening
   tylko w rozmowie o wskazanym zawodniku.
-- Gdy brakuje parametru, Czesław nie zgaduje: mówi, czego brakuje, i podaje wzór zdania. Dwie jednostki w dniu to pytanie, nie wybór.
+- Gdy brakuje parametru, Wiesław nie zgaduje: mówi, czego brakuje, i podaje wzór zdania. Dwie jednostki w dniu to pytanie, nie wybór.
 - Data to zapis RRRR-MM-DD, „dziś”, „jutro”, „pojutrze” albo najbliższy taki dzień tygodnia po dzisiejszym. Nic w przeszłość.
 - Konsekwencje to rachunek z planu i z liczb One. Hipoteza o dwóch mocnych dniach z rzędu nie jest oceną zdrowia.
 
@@ -275,11 +275,11 @@ treść bez zapisu, osobowości bez działań), odbiór 16 z prośbami o działa
 - Zajęcia w studiu powstają bez terminów. Cykl tygodniowy ustawia się na ekranie studia.
 - Zapis celu sportowego w profilu (cel sezonu) nie jest propozycją. Jest nią cel tygodnia.
 - Raport i scenariusz to tekst w rozmowie. Nie ma jeszcze eksportu do pliku ani wysyłki do trenera.
-- Czesław nie proponuje zmian sam z siebie (na przykład w odprawie trenera). Propozycja powstaje na prośbę człowieka.
+- Wiesław nie proponuje zmian sam z siebie (na przykład w odprawie trenera). Propozycja powstaje na prośbę człowieka.
 
 ## Etap 5: kontrakty ekosystemu
 
-Pełny opis dla zespołów: `czeslaw/KONTRAKTY.md`. W skrócie: jedna koperta odpowiedzi, rejestr siedmiu powierzchni (okno w One, Czesław
+Pełny opis dla zespołów: `czeslaw/KONTRAKTY.md`. W skrócie: jedna koperta odpowiedzi, rejestr siedmiu powierzchni (okno w One, Wiesław
 Next, World, Studio OS, Smart Mirror, recepcja, robot), kontrakt wizualny dla animacji i robota oraz kontrakt komunikatów podczas
 treningu. Kod to czyste funkcje w `czeslaw/kontrakty.mjs`. Polecenie `czeslaw` przyjmuje pole `powierzchnia`: serwer sam przycina
 odpowiedź (zdrowie, propozycje, tekst modelu, puenta) i dokłada pole `prezentacja`. Nowego polecenia serwera nie ma.
@@ -303,7 +303,7 @@ a wywołanie idzie przez bramę AI. Wynik każdego wywołania wraca do routera (
 | Wgląd | `plan(cel)` podaje dla każdego dostawcy, czy został przyjęty, a jeśli nie, to dlaczego; `stan()` podaje wydatki i awarie |
 
 Każdy model jest dziś atrapą. Prawdziwego dostawcy nie da się zarejestrować: router rzuca błąd, a próba budowy pilnuje, że w katalogu
-Czesława nie ma adresów sieciowych, kluczy ani bibliotek dostawców. Sprawdzone: `czeslaw-router.test.mjs` (7 prób, kontrolowany zegar).
+Wiesława nie ma adresów sieciowych, kluczy ani bibliotek dostawców. Sprawdzone: `czeslaw-router.test.mjs` (7 prób, kontrolowany zegar).
 
 **Ograniczenia etapów 5 i 6.**
 - Stan routera (liczniki, wydatki, przerwy) żyje w pamięci procesu. Po restarcie serwera zaczyna od zera.
@@ -313,7 +313,7 @@ Czesława nie ma adresów sieciowych, kluczy ani bibliotek dostawców. Sprawdzon
 - Komunikaty treningowe i stan wizualny nie mają jeszcze klienta. Żaden ekran World, lustra ani robota ich dziś nie używa.
 
 
-## Etap 7: język i kontekst rozmowy (Czesław Next)
+## Etap 7: język i kontekst rozmowy (Wiesław Next)
 
 Kolejność w `zapytaj` po etapie 7:
 
@@ -331,7 +331,7 @@ które znikają po 30 minutach ciszy, po „Usuń tę rozmowę” i po restarcie
 
 Szczegóły, przykłady rozmów i ograniczenia: `CZESLAW-NEXT.md`.
 
-## Etap 8: preferencje (Czesław Next)
+## Etap 8: preferencje (Wiesław Next)
 
 `czeslaw/preferencje.mjs`: rozpoznanie zdań, kontrola wartości, tabela `czeslaw_preferencje`, sprzeczności z profilem.
 W `zapytaj`, po bólu i przed prośbą o działanie: pytanie „co o mnie pamiętasz” daje obraz pięciu pamięci (odpowiedź nie trafia
@@ -340,7 +340,7 @@ osoby, jak każda inna propozycja. Personalizacja czyta tylko zapisy aktualne i 
 Silnik ma trzy nowe wejścia: `pamiec`, `pamietaj`, `zapomnijPreferencje`. `usunKonto` i `kopia` obejmują preferencje.
 Szczegóły: `CZESLAW-PAMIEC.md`.
 
-## Etap 9: Sport Intelligence Pro (Czesław Next)
+## Etap 9: Sport Intelligence Pro (Wiesław Next)
 
 `czeslaw/sport-pro.mjs` dostaje pomocników z `sport.mjs` i oddaje trzy reguły wpisane na listę `REGULY` przed regułami krótkich
 odpowiedzi: wyraźna prośba o analizę wygrywa z krótką odpowiedzią na ten sam temat. `wynik()` ma dwie nowe części: `B` (brak)

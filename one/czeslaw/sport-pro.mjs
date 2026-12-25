@@ -1,11 +1,11 @@
-// Sport Intelligence Pro (Czesław Next, etap 9). Trzy analizy z danych, które One już ma: jeden trening, kilkanaście tygodni
+// Sport Intelligence Pro (Wiesław Next, etap 9). Trzy analizy z danych, które One już ma: jeden trening, kilkanaście tygodni
 // i regeneracja na tle obciążenia. Każda odpowiedź ma pięć osobnych części:
 //   fakt          liczba albo stan prosto z danych
 //   hipoteza      możliwe wyjaśnienie, zawsze z liczbą, z której wynika
 //   brak          czego w danych nie ma, a zmieniłoby odpowiedź
 //   rekomendacja  co zrobić dalej; nigdy leczenie i nigdy zmiana planu bez człowieka
 //   granica       czego z tych danych nie wolno wnioskować
-// Czesław nie diagnozuje i nie nazywa współwystępowania przyczyną. Progi (PROGI_PRO) decydują wyłącznie o tym, kiedy mówi o hipotezie.
+// Wiesław nie diagnozuje i nie nazywa współwystępowania przyczyną. Progi (PROGI_PRO) decydują wyłącznie o tym, kiedy mówi o hipotezie.
 // Punktem odniesienia są własne wcześniejsze dane osoby, nie normy z tabel.
 // Liczby, które tu powstają (rozrzut tempa, połowy biegu, dryf tętna, bloki tygodni, przerwy), są kandydatami do centralnej
 // analityki One. Lista dla Klaudiusza III: CZESLAW-SPORT.md.

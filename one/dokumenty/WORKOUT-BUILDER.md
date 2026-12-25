@@ -10,7 +10,7 @@ Rodzaje kroków: Rozgrzewka, Spokojny, Bieg, Ciągły, Progresja, Interwał, Far
 
 Intensywność (`cel.miara`): tempo, czas odcinka, prędkość, tętno, moc, kadencja, RPE, strefa, procent prędkości, tętna i mocy progowej, samopoczucie. Każda jako liczba albo zakres. `zmiana:true` znaczy „od–do w trakcie kroku” (progresja).
 
-Serwer sam wylicza z budowy płaską listę `odcinki` i dystans. Dzięki temu pomiary, plik z zegarka, wysyłka do intervals.icu, wykonanie planu i Czesław działają bez zmian. Ekran nie może podać innych sum: takie żądanie dostaje 400.
+Serwer sam wylicza z budowy płaską listę `odcinki` i dystans. Dzięki temu pomiary, plik z zegarka, wysyłka do intervals.icu, wykonanie planu i Wiesław działają bez zmian. Ekran nie może podać innych sum: takie żądanie dostaje 400.
 
 ## Przykład ze zlecenia
 

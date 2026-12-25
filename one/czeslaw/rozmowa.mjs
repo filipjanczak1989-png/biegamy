@@ -1,5 +1,5 @@
-// Pamięć bieżącej rozmowy (Czesław Next, etap 7). Trzyma tylko to, co pozwala nie powtarzać kontekstu: o czym rozmawiamy,
-// o którym dniu i czy Czesław właśnie o coś dopytał. Żadnych treści odpowiedzi, żadnych liczb, żadnych danych o zdrowiu.
+// Pamięć bieżącej rozmowy (Wiesław Next, etap 7). Trzyma tylko to, co pozwala nie powtarzać kontekstu: o czym rozmawiamy,
+// o którym dniu i czy Wiesław właśnie o coś dopytał. Żadnych treści odpowiedzi, żadnych liczb, żadnych danych o zdrowiu.
 // Żyje w pamięci procesu, wygasa po 30 minutach ciszy i nie trafia do bazy: to nie jest historia rozmów (pamiec.mjs).
 // Rozmowa trenera o jednym zawodniku ma osobny stan, który znika razem z sesją rozmowy.
 import {TEMATY,tematy,niepelne,dzienZTekstu} from './jezyk.mjs'
@@ -25,7 +25,7 @@ export function stanyRozmow({zegar=Date.now}={}){
   }
 }
 
-// O co Czesław pyta, gdy dopytanie przychodzi bez wcześniejszej rozmowy.
+// O co Wiesław pyta, gdy dopytanie przychodzi bez wcześniejszej rozmowy.
 const DO_WYBORU={porownanie:['ostatni-trening','interwaly','postepy'],tetno:['interwaly','regeneracja'],zmiana:['interwaly','kilometraz','forma'],dlaczego:['ostatni-trening','interwaly']}
 const PYTANIE_O={porownanie:'Co mam porównać:',tetno:'Tętno z czego:',zmiana:'W czym szukamy zmiany:',dlaczego:'O który trening pytasz:'}
 // Prośba o działanie nigdy nie jest dopytaniem: ma własne reguły i własne pytania o brakujące dane.
@@ -62,7 +62,7 @@ export function dopelnij(kanon,stan,dzis){
       return {kanon:/plan|co mam/.test(kanon)?kanon:kanon.replace(/^(no )?(a|to|i|ale)\s+/,'')+' co mam w planie',temat,kiedy:null,tryb:null,zKontekstu:true}
     if(tryb&&bezTematu&&eliptyczne(kanon)||kiedy&&(zLacznikiem?slow<=4:slow<=2)&&!tematy(kanon).length||wlasny?.temat===temat&&slow<=4&&zLacznikiem)return {kanon:pelne(temat,tryb),temat,kiedy:kiedy??stan.kiedy??null,tryb,zKontekstu:true}
   }
-  // 3. Dopytanie bez rozmowy: „A w porównaniu z poprzednimi?” jako pierwsze zdanie. Czesław nie zgaduje, czego dotyczy, tylko pyta.
+  // 3. Dopytanie bez rozmowy: „A w porównaniu z poprzednimi?” jako pierwsze zdanie. Wiesław nie zgaduje, czego dotyczy, tylko pyta.
   if(tryb&&bezTematu&&!stan?.temat&&eliptyczne(kanon)&&!AKCJA.test(kanon)){
     const wybor=DO_WYBORU[tryb]
     return {kanon,temat:null,kiedy,tryb,zKontekstu:false,dopytaj:{wybor,tryb,tresc:PYTANIE_O[tryb]+' '+wybor.map((o,i)=>(i+1)+') '+TEMATY[o].nazwa).join(', ')+'?'}}

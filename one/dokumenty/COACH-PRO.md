@@ -35,5 +35,5 @@ Czas rośnie wprost z liczbą osób. Wieloletnie dzienniki nie były mierzone. S
 
 - Trener widzi wpisy z okresu obecnej zgody. Po zmianie trenera nowy nie dostaje dawnych planów ani teczki. Zawodnik zachowuje wszystko.
 - Dieta, sen, HRV i ból zostają zamknięte na dotychczasowych zasadach.
-- **Do decyzji Dyrektora:** notatki trenera nie są widoczne na ekranach zawodnika, w raportach ani u Czesława, ale trafiają do kopii danych, o którą zawodnik prosi. Zlecenie mówi „niedostępne także przez eksporty”, a obecna treść dokumentów Bety obiecuje kopię. Zmiana wymaga prawnika, więc niczego tu nie ruszałem.
+- **Do decyzji Dyrektora:** notatki trenera nie są widoczne na ekranach zawodnika, w raportach ani u Wiesława, ale trafiają do kopii danych, o którą zawodnik prosi. Zlecenie mówi „niedostępne także przez eksporty”, a obecna treść dokumentów Bety obiecuje kopię. Zmiana wymaga prawnika, więc niczego tu nie ruszałem.
 - Godziny pracy trenera, automatyczne wysyłanie szablonów i płatności: nie ma.

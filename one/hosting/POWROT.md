@@ -55,7 +55,7 @@ Plan dnia, polecenia i ich kolejność: `przejscie/DZIEN-PRZEJSCIA.md`. Zasady: 
 
 - **Wraca:** biegi, plan, wpisy, komentarze, brawa, znajomi, obserwowani, blokady, odznaki.
 - **Zostaje w One, z liczbą w raporcie:** odczucia i odpowiedzi trenera, notatki, bloki i szkice, starty, rekordy wpisane, posiłki, rower i siła wpisane ręką.
-- **Zostaje w One, bo stara aplikacja tego nie zna:** karnety, rezerwacje i wizyty w studiu, wyniki World, rozmowy z zawodnikami, z trenerem i z Czesławem, cele. Raport bierze te nazwy z mapy danych, więc następny moduł trafi do niego sam.
+- **Zostaje w One, bo stara aplikacja tego nie zna:** karnety, rezerwacje i wizyty w studiu, wyniki World, rozmowy z zawodnikami, z trenerem i z Wiesławem, cele. Raport bierze te nazwy z mapy danych, więc następny moduł trafi do niego sam.
 
 Studio, które zacznie pracować na Studio OS, nie ma dokąd wrócić. Dla niego powrotem jest punkt 1 albo 2.
 

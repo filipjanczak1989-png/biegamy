@@ -117,7 +117,7 @@ with tempfile.TemporaryDirectory() as dir, sync_playwright() as pw:
         plotno.evaluate("c=>{window.zdarzenia=[];addEventListener('czeslaw:world',e=>window.zdarzenia.push(e.detail))}")
 
     def czeslaw(*typy):
-        # Zdarzenia dla Czesława Live: kolejność i wyłącznie pola gry. Nic o osobie ani o jej planie.
+        # Zdarzenia dla Wiesława Live: kolejność i wyłącznie pola gry. Nic o osobie ani o jej planie.
         z = plotno.evaluate('c=>window.zdarzenia')
         assert z and all(sorted(x) == ['etap', 'metry', 'rola', 'sekundy', 'typ'] for x in z), z
         assert [x['typ'] for x in z if x['typ'] in typy] == list(typy), [x['typ'] for x in z]

@@ -1,4 +1,4 @@
-# Czesław Next: próby
+# Wiesław Next: próby
 
 Każdy etap kończy się tym samym zestawem: próby etapu, wszystkie próby One, próby Chromium i mutacje. Błąd środowiska nie jest
 zaliczeniem: przed każdym przebiegiem `node one/odbior-srodowisko.mjs` musi zakończyć się kodem 0.

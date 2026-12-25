@@ -56,7 +56,7 @@ Etap • Odbiór laboratoryjny • 147 wejść i 2 dodatkowe rozwinięcia
 |T0|Trener|Pulpit|ODEBRANY W CHROMIUM|
 |T1|Trener|Poranny przegląd|ODEBRANY W CHROMIUM|
 |T2|Trener|Zespół|ODEBRANY W CHROMIUM|
-|T3|Trener|Czesław|ODEBRANY W CHROMIUM|
+|T3|Trener|Wiesław|ODEBRANY W CHROMIUM|
 |T4|Trener|Warsztat planów|ODEBRANY W CHROMIUM|
 |T5|Trener|Porównanie zawodników|ODEBRANY W CHROMIUM|
 |T6|Trener|Rozmowy|ODEBRANY W CHROMIUM|
@@ -114,7 +114,7 @@ Etap • Odbiór laboratoryjny • 147 wejść i 2 dodatkowe rozwinięcia
 |WS14|Właściciel · Studio OS|Ustawienia|ODEBRANY W CHROMIUM|
 |Z0|Zawodnik|Pulpit|ODEBRANY W CHROMIUM|
 |Z1|Zawodnik|Mój dzień|ODEBRANY W CHROMIUM|
-|Z2|Zawodnik|Czesław|ODEBRANY W CHROMIUM|
+|Z2|Zawodnik|Wiesław|ODEBRANY W CHROMIUM|
 |Z3|Zawodnik|Moje wizyty|ODEBRANY W CHROMIUM|
 |Z5|Zawodnik|Kalendarz|ODEBRANY W CHROMIUM|
 |Z6|Zawodnik|Plan i wykonanie|ODEBRANY W CHROMIUM|

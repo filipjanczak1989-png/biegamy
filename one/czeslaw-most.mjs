@@ -1,7 +1,7 @@
-// Most między serwerem One a silnikiem Czesława. Silnik nie zna HTTP. Tu powstaje jego jedyna droga do danych: polecenie wysłane
-// do tego samego serwera, tą samą sesją i rewizją, z którą przyszedł człowiek. Każde pytanie Czesława przechodzi więc przez te same
+// Most między serwerem One a silnikiem Wiesława. Silnik nie zna HTTP. Tu powstaje jego jedyna droga do danych: polecenie wysłane
+// do tego samego serwera, tą samą sesją i rewizją, z którą przyszedł człowiek. Każde pytanie Wiesława przechodzi więc przez te same
 // bramki co kliknięcie na ekranie: sesję, rewizję, zgody, zakresy, okresy zgody, wygaszanie. Nie ma drugiej ścieżki ani drugich uprawnień.
-// Czesław działa wyłącznie w laboratoryjnym One (serwer.mjs sprawdza tozsamosc.laboratorium).
+// Wiesław działa wyłącznie w laboratoryjnym One (serwer.mjs sprawdza tozsamosc.laboratorium).
 import {POWIERZCHNIE,dlaPowierzchni,prezentacja} from './czeslaw/kontrakty.mjs'
 
 export const POLECENIA_CZESLAWA=Object.freeze(['czeslawStart','czeslaw','czeslawHistoria','czeslawZapomnij','czeslawPropozycje','czeslawZaproponuj','czeslawZatwierdz','czeslawOdrzuc','czeslawPamiec','czeslawPamietaj','czeslawPamiecUsun','czeslawPodpowiedzi','czeslawPodpowiedz'])
@@ -17,9 +17,9 @@ const PODPOWIEDZI={
     ogolne:['Kto wymaga uwagi?','Kto czeka na odpowiedź?','Kto dziś trenuje?'],panel:['Kto wymaga uwagi?','Kto czeka na odpowiedź?','Kto dziś trenuje?','Jakie są najbliższe starty?']},
   recepcjonista:{ogolne:['Ile jest wolnych miejsc na zajęciach?','Jakie urządzenia są bez połączenia?']}
 }
-const POWITANIE={asystent:'Jestem Czesław. Odpowiadam z Twojego planu i dziennika. Czego nie ma w danych, tego nie wiem.',
-  trener:'Jestem Czesław. Mówię o zespole tyle, ile wolno Ci dziś zobaczyć.',recepcjonista:'Jestem Czesław. Znam grafik, stanowiska i urządzenia studia.'}
-const blad=kod=>Object.assign(Error('Czesław'),{kod})
+const POWITANIE={asystent:'Jestem Wiesław. Odpowiadam z Twojego planu i dziennika. Czego nie ma w danych, tego nie wiem.',
+  trener:'Jestem Wiesław. Mówię o zespole tyle, ile wolno Ci dziś zobaczyć.',recepcjonista:'Jestem Wiesław. Znam grafik, stanowiska i urządzenia studia.'}
+const blad=kod=>Object.assign(Error('Wiesław'),{kod})
 const pola=(q,...nazwy)=>q&&typeof q==='object'&&!Array.isArray(q)&&Object.keys(q).sort().join()===nazwy.sort().join()
 
 export function mostCzeslawa(uslugi){
@@ -111,7 +111,7 @@ export function mostCzeslawa(uslugi){
         if(!(pola(q,'potwierdzam','rodzaj')&&typeof q.rodzaj==='string'||pola(q,'potwierdzam','wszystko')&&q.wszystko===true)||q.potwierdzam!==true)throw blad(400)
         return cz.zapomnijPreferencje(u,{rodzaj:q.rodzaj??null})
       }
-      // Proaktywny Czesław: lista podpowiedzi i decyzja człowieka (przyjmij, odrzuc, odloz). Decyzja niczego w One nie zmienia.
+      // Proaktywny Wiesław: lista podpowiedzi i decyzja człowieka (przyjmij, odrzuc, odloz). Decyzja niczego w One nie zmienia.
       // Rola przed treścią: podpowiedzi mają zawodnik i trener. Właściciel i recepcja dostają odmowę.
       if(['czeslawPodpowiedzi','czeslawPodpowiedz'].includes(typ)&&!['asystent','trener'].includes(await osobowosc(u)))throw blad(403)
       if(typ==='czeslawPodpowiedzi'){

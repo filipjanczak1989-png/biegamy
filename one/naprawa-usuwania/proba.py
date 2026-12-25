@@ -18,8 +18,8 @@ SLADY = {
     'moderator': "select count(*) from moderatorzy where athlete_id='{a}'",
     'dziennik zdjęć': "select count(*) from wpisy_zdjecia_log where athlete_id='{a}'",
     'konkurs': "select count(*) from konkurs_zgloszenia where athlete_id='{a}'",
-    'pytania do Czesława': "select count(*) from czeslaw_zgloszenia where kto='{u}'",
-    'tester Czesława': "select count(*) from czeslaw_testerzy where user_id='{u}'",
+    'pytania do Wiesława': "select count(*) from czeslaw_zgloszenia where kto='{u}'",
+    'tester Wiesława': "select count(*) from czeslaw_testerzy where user_id='{u}'",
 }
 INNI = {
     'wpis Ewy': "select count(*) from wpisy where athlete_id='{e}'",

@@ -1,5 +1,6 @@
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
+import {zamien} from './convergence/imie.mjs'
 const czytaj=f=>readFileSync(new URL(f,import.meta.url))
 const wersje=JSON.parse(czytaj('wersje.json'))
 const pamiec=new Map()
@@ -14,6 +15,13 @@ function pobierz(f){
   return pamiec.get(f)
 }
 const next=f=>pobierz('next-lokalny/'+f)
+// Next jest jedną stroną, a jej polityka wpuszcza skrypty i style po sumie treści. Nowe imię zmienia treść, więc suma idzie za nią.
+function jednaStrona(html){
+  const suma=t=>'sha256-'+createHash('sha256').update(t).digest('base64')
+  let wynik=zamien(html)
+  for(const [,,tresc] of html.matchAll(/<(script|style)(?:\s[^>]*)?>([\s\S]*?)<\/\1>/g))wynik=wynik.replace(suma(tresc),()=>suma(zamien(tresc)))
+  return wynik
+}
 const world=f=>pobierz('world/'+f)
 const trasa=new Map([
   ['wieslaw.webp',()=>czytaj('media/czeslaw.webp')],
@@ -43,7 +51,7 @@ function kalendarz(){
 const dodatki=new Map([
   ['/podcast.html',()=>{
     const scena=next('czeslaw-next/alive/index.html').match(/<section id="scena"[\s\S]*?<\/section>/)[0]
-    return `<!doctype html><html lang="pl"><meta charset="utf-8"><title>Czesław Studio</title>
+    return `<!doctype html><html lang="pl"><meta charset="utf-8"><title>Wiesław Studio</title>
     <link rel="stylesheet" href="/world/postac.css"><link rel="stylesheet" href="/gesty.css">
     <link rel="stylesheet" href="/podcast.css"><body>${scena.replace('id="scena"','id="postac"')}
     <div><b>BiegaMy · PRÓBA FIKCYJNA</b><p id="napis" aria-live="polite"></p></div>
@@ -59,7 +67,7 @@ const dodatki=new Map([
   ${pobierz('kalendarz.html').split('\n').slice(1159,1163).join('\n')}
   <script src="/tydzien.js"></script></body></html>`],
   ['/prowadzenie.mjs',()=>czytaj('prowadzenie.mjs')],
-  ['/next.html',()=>next('czeslaw-next.html')]
+  ['/next.html',()=>jednaStrona(next('czeslaw-next.html'))]
 ])
 for(const f of Object.keys(wersje)){
   if((f.startsWith('next-lokalny/')&&f.includes('/body/'))||f.startsWith('next-lokalny/js/')||f.startsWith('next-lokalny/czeslaw-next/vision/')){
@@ -85,7 +93,11 @@ export function skladnik(req,res){
     "connect-src 'none'; frame-ancestors 'self'; worker-src 'none'":
     "default-src 'none'; "+skrypty+" img-src "+host+" data:; frame-ancestors 'self'; base-uri 'none'; form-action 'none'")
   if(u.startsWith('/world/')&&req.headers.origin==='null')res.setHeader('Access-Control-Allow-Origin','null')
-  try{res.end(dodatki.get(u)())}
+  // Przypięte pliki mają dawne imię trenera i zostają bez zmian. Człowiek dostaje obecne (czeslaw/JEDEN-WIESLAW.md, część 3).
+  try{
+    const tresc=dodatki.get(u)()
+    res.end(typeof tresc==='string'?zamien(tresc):tresc)
+  }
   catch{res.writeHead(503).end('Brak zgodnej wersji modułu. Uruchom node one/instaluj.mjs w świeżej kopii.')}
   return true
 }

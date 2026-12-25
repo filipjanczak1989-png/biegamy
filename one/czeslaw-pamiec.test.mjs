@@ -1,4 +1,4 @@
-// Pamięć długoterminowa Czesława (Czesław Next, etap 8): preferencje zatwierdzone przez osobę. Dane wyłącznie syntetyczne, bez modeli.
+// Pamięć długoterminowa Wiesława (Wiesław Next, etap 8): preferencje zatwierdzone przez osobę. Dane wyłącznie syntetyczne, bez modeli.
 // Pilnowane granice: nic nie zapisuje się bez „Zatwierdź”, zdrowie nie wchodzi żadną drogą, nikt poza osobą tego nie czyta,
 // każdy zapis da się zobaczyć, poprawić i usunąć, a zapis sprzed pół roku nie wpływa na odpowiedzi.
 import test from 'node:test'
@@ -29,7 +29,7 @@ test('rozpoznanie: dziewięć rodzajów preferencji ze zwykłych zdań; pytanie,
   // Pytania, polecenia i zwykłe zdania: nic do zapamiętania, więc rozmowa idzie dalej swoją drogą.
   for(const z of ['Wolę biegać rano?','Czy mogę biegać we wtorki?','Co mam dziś w planie?','Kiedy mam start?','Dodaj spokojny bieg 8 km w piątek','Chcę przebiec 10 km jutro','Przesuń dzisiejszy trening na jutro',
     'Nie mogę biegać w środy','Jak poszły wczorajsze tysiączki?','Chcę pobiec nad Jeziorem Świetlik','Chcę zrobić dziś coś lekkiego','Marzę o wakacjach','Dziękuję','Cześć','Lubię pizzę','Mam pytanie','Biegam','hm','Wolę nie mówić'])assert.equal(rozpoznajPreferencje(z),null,z)
-  // Wyraźna prośba, której nie da się przypisać do rodzaju: Czesław mówi, co umie zapamiętać, i niczego nie zgaduje.
+  // Wyraźna prośba, której nie da się przypisać do rodzaju: Wiesław mówi, co umie zapamiętać, i niczego nie zgaduje.
   for(const z of ['Zapamiętaj, że lubię pizzę','Zapamiętaj to','Pamiętaj, że mój pies ma na imię Burek'])assert.deepEqual(rozpoznajPreferencje(z),{niejasne:true},z)
 })
 
@@ -128,7 +128,7 @@ test('prawdziwy serwer: nic nie zapisuje się bez zatwierdzenia; odrzucona i wyg
   const {x,s,ania,pytaj,propozycje,zapamietane}=await swiatPamieci(t)
   const a=await pytaj('Najchętniej biegam we wtorki i czwartki rano')
   assert.deepEqual(a.czesci.map(c=>c.tekst),['Przygotowałem propozycję: Zapamiętać w preferencjach: preferowane dni treningowe: „wtorek, czwartek”.','Przygotowałem propozycję: Zapamiętać w preferencjach: preferowane godziny: „rano”.',
-    'Zapamiętam dopiero, gdy zatwierdzisz. Potem zobaczysz to w „Co Czesław pamięta” i w każdej chwili poprawisz albo usuniesz.'])
+    'Zapamiętam dopiero, gdy zatwierdzisz. Potem zobaczysz to w „Co Wiesław pamięta” i w każdej chwili poprawisz albo usuniesz.'])
   assert.deepEqual(await zapamietane(),{},'sama rozmowa niczego nie zapisała')
   let p=await propozycje()
   assert.deepEqual(p.map(x=>x.narzedzie),['zapamietaj','zapamietaj'])
@@ -166,7 +166,7 @@ test('prawdziwy serwer: zdrowie nie trafia do pamięci żadną drogą, a odpowie
     const w=await pytaj(zdanie)
     assert.deepEqual(w,{tresc:'Informacji o zdrowiu nie zapisuję w preferencjach. Jeżeli coś Ci dolega, powiedz o tym trenerowi albo lekarzowi.',zrodlo:'brak',zdrowie:true},zdanie)
   }
-  // Ból ma pierwszeństwo przed pamięcią: Czesław odsyła do ludzi, a nie rozmawia o zapamiętywaniu.
+  // Ból ma pierwszeństwo przed pamięcią: Wiesław odsyła do ludzi, a nie rozmawia o zapamiętywaniu.
   const bol=await pytaj('Zapamiętaj, że boli mnie kolano po biegu')
   assert.equal(bol.zdrowie,true)
   assert.doesNotMatch(bol.tresc,/preferencj/)
@@ -289,16 +289,16 @@ test('prawdziwy serwer: personalizacja. Styl „krótko” zdejmuje hipotezy i p
   assert.ok(piatek.czesci.some(c=>c.rodzaj==='uwaga'&&c.tekst==='To piątek, a Twoje preferowane dni treningowe to: wtorek, czwartek.'))
   assert.ok(!czwartek.czesci.some(c=>/preferowane dni/.test(c.tekst)))
   assert.ok(piatek.czesci.some(c=>c.rodzaj==='rekomendacja'),'odpowiedzi z propozycją styl „krótko” nie skraca')
-  // Lustro, World i robot: tam odpowiedź mogą zobaczyć albo usłyszeć inni. Czesław nie mówi o pamięci, nie proponuje zapamiętania
-  // i nie korzysta z preferencji. W prywatnym oknie Czesław Next działa wszystko.
+  // Lustro, World i robot: tam odpowiedź mogą zobaczyć albo usłyszeć inni. Wiesław nie mówi o pamięci, nie proponuje zapamiętania
+  // i nie korzysta z preferencji. W prywatnym oknie Wiesław Next działa wszystko.
   for(const powierzchnia of ['lustro','world','robot']){
     const co=await s.ok('czeslaw',{tekst:'Co o mnie pamiętasz?',miejsce:'ogolne',powierzchnia},ania),zd=await s.ok('czeslaw',{tekst:'Wolę biegać wieczorem',miejsce:'ogolne',powierzchnia},ania)
     assert.doesNotMatch(JSON.stringify([co,zd]),/wtorek|krótko|preferencj|Zapamiętać/,powierzchnia)
-    assert.match(JSON.stringify(co),/tylko w oknie Czesława w One|na Twoim ekranie/,powierzchnia)
+    assert.match(JSON.stringify(co),/tylko w oknie Wiesława w One|na Twoim ekranie/,powierzchnia)
   }
   assert.match((await s.ok('czeslaw',{tekst:'Co o mnie pamiętasz?',miejsce:'ogolne',powierzchnia:'next'},ania)).tresc,/styl komunikacji: krótko/)
   assert.deepEqual((await s.ok('czeslawPropozycje',{},ania)).propozycje.filter(p=>p.narzedzie==='zapamietaj'),[])
-  // Po 181 dniach zapisy czekają na potwierdzenie: nie działają, a Czesław mówi o tym wprost.
+  // Po 181 dniach zapisy czekają na potwierdzenie: nie działają, a Wiesław mówi o tym wprost.
   x.czas(Date.now()+181*86400000)
   const pozniej=await x.wejdz('ania')
   const o=await s.ok('czeslawPamiec',{},pozniej)

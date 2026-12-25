@@ -1,4 +1,4 @@
-// Wspólna brama AI dla One. Jedyna droga, którą dane osoby mogą trafić do modelu: Czesław, generator planów, raporty, analizy, zdjęcia.
+// Wspólna brama AI dla One. Jedyna droga, którą dane osoby mogą trafić do modelu: Wiesław, generator planów, raporty, analizy, zdjęcia.
 // Fundament. Nie jest podłączony do serwera i nie zna żadnego zewnętrznego modelu. Dostawcą może być wyłącznie lokalna atrapa.
 //
 // Zasady, każda z własną próbą w brama-ai.test.mjs:

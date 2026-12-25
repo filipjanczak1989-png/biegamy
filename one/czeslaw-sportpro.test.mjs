@@ -1,4 +1,4 @@
-// Sport Intelligence Pro (Czesław Next, etap 9): analiza jednego treningu, kilkunastu tygodni i regeneracji na tle obciążenia.
+// Sport Intelligence Pro (Wiesław Next, etap 9): analiza jednego treningu, kilkunastu tygodni i regeneracji na tle obciążenia.
 // Dane wyłącznie syntetyczne, bez modeli. Próby na podanych odczytach pilnują liczb i słów; próba na prawdziwym serwerze pilnuje,
 // że analiza idzie przez te same zgody co każde inne pytanie.
 import test from 'node:test'
@@ -64,7 +64,7 @@ test('pięć części w stałej kolejności: fakty, możliwe wyjaśnienia, czego
 })
 
 test('jeden trening, bieg ciągły: założenia, rozrzut tempa, połowy, dryf tętna, odczucie, podobny trening wcześniej',async()=>{
-  // Wolniejsza końcówka: tempo spada, tętno rośnie. Czesław nie przypisuje tętna zmęczeniu, bo zmieniało się też tempo.
+  // Wolniejsza końcówka: tempo spada, tętno rośnie. Wiesław nie przypisuje tętna zmęczeniu, bo zmieniało się też tempo.
   const a=await silnik({plany:PLANY,pomiary:{7:ciagly(ROSNACE,TETNO_ROSNACE)}}).pytaj('Przeanalizuj wczorajszy trening')
   assert.deepEqual(czesc(a,'fakt'),['Trening Bieg ciągły z 2026-12-22: plan 10 km, wykonane 10 km (100%) w 52:30.','Rozrzut tempa między okrążeniami: 3,5% (od 5:00/km do 5:32/km).',
     'Pierwsza połowa biegu: 5:05/km, druga: 5:25/km.','Tętno: pierwsza połowa średnio 144, druga 156 (+8,5%).','Poprzedni trening tego rodzaju (2026-12-15): 10 km, całość średnio 5:20/km. Teraz 5:15/km, o 5 s/km szybciej.'])
@@ -78,7 +78,7 @@ test('jeden trening, bieg ciągły: założenia, rozrzut tempa, połowy, dryf t�
   assert.ok(czesc(b,'fakt').includes('Rozrzut tempa między okrążeniami: 0,2% (od 5:14/km do 5:16/km). To równy bieg.'))
   assert.ok(czesc(b,'fakt').includes('Twoje odczucie po treningu: ciężko.'))
   assert.deepEqual(czesc(b,'hipoteza'),['Tętno rosło przy równym tempie. Możliwe wyjaśnienia to narastające zmęczenie, upał albo za mało płynów. Dane nie mówią, które z nich.'])
-  assert.doesNotMatch(b.tresc,/KOMENTARZ/,'słów zawodniczki z dziennika Czesław nie powtarza')
+  assert.doesNotMatch(b.tresc,/KOMENTARZ/,'słów zawodniczki z dziennika Wiesław nie powtarza')
   // Szybsza końcówka i bieg bez tętna: hipoteza o zapasie, brak tętna nazwany wprost, odpowiedź nie jest zdrowotna.
   const c=await silnik({plany:PLANY,pomiary:{7:ciagly([330,328,325,322,318,314,310,306,303,300])}}).pytaj('Przeanalizuj ostatni trening')
   assert.deepEqual(czesc(c,'hipoteza'),['Druga połowa była szybsza o 5,5%. Tak wygląda bieg z zapasem na początku.'])
@@ -189,7 +189,7 @@ test('kilkanaście tygodni: objętość, regularność, obciążenie, forma, blo
   for(const o of [w,szybko,rowno])assert.doesNotMatch(o.tresc,DIAGNOZA)
 })
 
-test('przerwa i powrót: Czesław widzi puste tygodnie, zestawia powrót z tym, co było przed, i nie ocenia zdrowia',async()=>{
+test('przerwa i powrót: Wiesław widzi puste tygodnie, zestawia powrót z tym, co było przed, i nie ocenia zdrowia',async()=>{
   const w=await silnik({analiza:analiza([40,42,44,41,0,0,0,38,40,36,30,28])}).pytaj('Jak mi idzie trening po przerwie?')
   assert.ok(czesc(w,'fakt').includes('Regularność: 9 z 12 pełnych tygodni z treningiem, średnio 4,0 dnia treningowego w takim tygodniu.'))
   assert.ok(czesc(w,'fakt').includes('Przerwa: 3 tygodnie bez treningu, do 2026-11-15. Po powrocie: 38, 40, 36, 30, 28 km w kolejnych tygodniach, a przed przerwą średnio 41,8 km.'))
@@ -213,7 +213,7 @@ test('regeneracja na tle obciążenia: własne wcześniejsze pomiary jako punkt 
   assert.ok(czesc(a,'rekomendacja')[0].startsWith('Powiedz o tym trenerowi przed następną mocną jednostką.'))
   assert.ok(czesc(a,'granica').includes('Porównuję Cię z Twoimi wcześniejszymi pomiarami, nie z normami. Siedem dni to krótki okres i jedna zarwana noc potrafi zmienić średnią.'))
   assert.equal(a.zdrowie,true)
-  // Gorsze pomiary bez wzrostu obciążenia: Czesław nie wiąże ich z treningiem.
+  // Gorsze pomiary bez wzrostu obciążenia: Wiesław nie wiąże ich z treningiem.
   const b=await silnik({analiza:analiza([30,30,30,30,30,30,30,30,30,30,30,31]),regeneracja:pomiaryZdrowia([410,450],[50,60],[49,48])}).pytaj('Czy dobrze się regeneruję?')
   assert.deepEqual(czesc(b,'hipoteza'),['Wobec Twoich wcześniejszych pomiarów widzę: niższe HRV, krótszy sen. Obciążenie treningowe nie wzrosło wyraźnie, więc przyczyny trzeba szukać także poza treningiem.'])
   // Pomiary w normie własnej: spokojna hipoteza i rada, żeby mierzyć dalej. Progi liczone od własnej średniej.
@@ -224,7 +224,7 @@ test('regeneracja na tle obciążenia: własne wcześniejsze pomiary jako punkt 
   const d=await silnik({analiza:analiza([30,30,30,30]),regeneracja:pomiaryZdrowia([null,450,2],[61,null],[48,48])}).pytaj('Czy regeneracja nadąża za obciążeniem?')
   assert.deepEqual(czesc(d,'brak').slice(0,2),['Sen: za mało pomiarów z ostatnich 7 dni (mam 2, potrzebuję 4).','HRV: nie mam Twoich wcześniejszych pomiarów, więc nie wiem, czy to dla Ciebie dużo, czy mało.'])
   assert.ok(czesc(d,'fakt').includes('HRV: średnio 61 z ostatnich 7 dni.'))
-  // Bez zgody na dane o zdrowiu: serwer odmawia odczytu, Czesław mówi, czego nie ma, i niczego nie zgaduje. To nie jest odpowiedź zdrowotna.
+  // Bez zgody na dane o zdrowiu: serwer odmawia odczytu, Wiesław mówi, czego nie ma, i niczego nie zgaduje. To nie jest odpowiedź zdrowotna.
   const e=await silnik({analiza:analiza([30,30,30,30,30,30])}).pytaj('Czy dobrze się regeneruję?')
   assert.deepEqual(e.czesci,[{rodzaj:'brak',tekst:'Nie mam danych o śnie, HRV ani tętnie spoczynkowym. One przyjmuje je dopiero po Twojej osobnej zgodzie na ten rodzaj danych.'},
     {rodzaj:'granica',tekst:'Bez tych pomiarów mogę mówić tylko o obciążeniu, nie o regeneracji.'}])
@@ -267,7 +267,7 @@ test('prawdziwy serwer: analiza treningu idzie przez te same zgody co każde pyt
   const piotr=await x.wejdz('piotr','trener'),oAni={miejsce:'zawodnik',cel:'ania'}
   const tr=await s.ok('czeslaw',{tekst:'Przeanalizuj jej wczorajszy trening',...oAni},piotr)
   assert.doesNotMatch(JSON.stringify(tr),/Tętno: pierwsza|152|158|"zdrowie":true/)
-  // Okrążeń Ania trenerowi nie pokazała, więc Czesław mówi „nie widzę”, a nie zgaduje z planu.
+  // Okrążeń Ania trenerowi nie pokazała, więc Wiesław mówi „nie widzę”, a nie zgaduje z planu.
   assert.match(tr.tresc,/^Fakty: Z dnia 2026-12-22 nie widzę wykonanej jednostki z planu, która ma zapisane okrążenia\./)
   x.g.cofnijZgody('ania',{org:'bm',odbiorca:'piotr',zakresy:['plan','treningi']},'cofniecie-proba')
   const po=await s.post('czeslaw',{tekst:'Przeanalizuj jej wczorajszy trening',...oAni},await x.wejdz('piotr','trener'))

@@ -1,5 +1,5 @@
-// Inteligencja sportowa Czesława (etap 2). Odpowiada na pytania o sytuację zawodnika z liczb, które One już policzył: forma (CTL, ATL,
-// TSB), obciążenie tygodni, sygnały, prognozy, porównanie okresów, realizacja planu, odcinki z pliku. Czesław niczego z tego nie przelicza.
+// Inteligencja sportowa Wiesława (etap 2). Odpowiada na pytania o sytuację zawodnika z liczb, które One już policzył: forma (CTL, ATL,
+// TSB), obciążenie tygodni, sygnały, prognozy, porównanie okresów, realizacja planu, odcinki z pliku. Wiesław niczego z tego nie przelicza.
 // Zmianę między okresami, tempo na tle podobnych biegów i rozrzut serii liczy wspólna analityka (nauka.mjs), ta sama co na ekranach.
 // Sam tylko zestawia te liczby obok siebie. Progi, od których mówi o hipotezie, są jawne (PROGI) i dotyczą wyłącznie sposobu mówienia, nie oceny zdrowia.
 //
@@ -376,7 +376,7 @@ async function interwaly(d){
   return w.koniec()
 }
 
-// Czy kilometraż rośnie za szybko. Ocenę daje sygnał One (próg i warunki w forma.mjs). Czesław pokazuje tygodnie i mówi, co sygnał widzi.
+// Czy kilometraż rośnie za szybko. Ocenę daje sygnał One (próg i warunki w forma.mjs). Wiesław pokazuje tygodnie i mówi, co sygnał widzi.
 async function kilometraz(d){
   const f=await d('forma')
   if(!f)return null
@@ -559,7 +559,7 @@ async function treningWWorld(d){
   const k=w.koniec()
   return {...k,world:{metry,tempo:ts,zrodlo:dzis?'plan':'domyslny'}}
 }
-// Czy dzisiejszy trening nie jest za ciężki. Czesław pokazuje plan i formę, którą policzyło One. O tym, jak są nogi, wie tylko człowiek.
+// Czy dzisiejszy trening nie jest za ciężki. Wiesław pokazuje plan i formę, którą policzyło One. O tym, jak są nogi, wie tylko człowiek.
 async function ciezar(d){
   const p=await d('plan-tygodnia'),f=await d('forma')
   if(!p&&!f)return null

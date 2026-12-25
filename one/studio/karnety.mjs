@@ -70,7 +70,7 @@ export function karnetyStudia(db,{zegar,dziennik,obiekt,komunikat}){
   function termin(k,z){
     const m=metaZajec(k.org,z.id,wzorZ(z)),od=naMinuty(z.godzina)
     return {id:z.id,wzor:wzorZ(z),nazwa:z.nazwa,data:z.data??null,godzina:z.godzina,od,do:Math.min(1440,od+m.minuty),miejsce:z.miejsce,limit:z.limit,zapisani:z.lista.length,wolne:z.limit-z.lista.length,kolejka:z.kolejka?.length??0,obecni:z.obecni.length,odwolany:!!z.odwolany,...m,
-      prowadzi:m.prowadzacy==='czeslaw'?'Czesław':m.prowadzacy?k.port.nazwaKonta(m.prowadzacy):null}
+      prowadzi:m.prowadzacy==='czeslaw'?'Wiesław':m.prowadzacy?k.port.nazwaKonta(m.prowadzacy):null}
   }
   const terminyDni=(k,od,koniecDni)=>k.port.zajecia().filter(z=>z.data&&z.data>=od&&z.data<=koniecDni&&k.miejsca.includes(z.miejsce)).map(z=>({z,t:termin(k,z)})).sort((a,b)=>a.t.data.localeCompare(b.t.data)||a.t.od-b.t.od||a.t.id.localeCompare(b.t.id))
   function znajdzTermin(k,id){

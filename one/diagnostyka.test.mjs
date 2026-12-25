@@ -56,7 +56,7 @@ test('kod odpowiedzi: bez kodu 500, a złe dane Heritage zostają odmową 400',(
 })
 
 // Wszystko, czego dziennik nie może znać. Każda wartość wchodzi każdą drogą, jaką wyjątek i żądanie potrafią przynieść.
-const TAJNE=['Zofia Testowa','zofia@przyklad.pl','tetno-187','Boli mnie lewe kolano','Notatka trenera o Zofii','Czesław, zrób mi plan','haslo-Bardzo1Tajne','eyJhbGciOiJFUzI1NiJ9.tajny','52.228711','17.276842','k-7f3a9c2e41b0','bearer 9f8e7d']
+const TAJNE=['Zofia Testowa','zofia@przyklad.pl','tetno-187','Boli mnie lewe kolano','Notatka trenera o Zofii','Wiesław, zrób mi plan','haslo-Bardzo1Tajne','eyJhbGciOiJFUzI1NiJ9.tajny','52.228711','17.276842','k-7f3a9c2e41b0','bearer 9f8e7d']
 const zaden=(tekst,skad)=>{for(const x of TAJNE)assert.ok(!tekst.includes(x)&&!tekst.includes(JSON.stringify(x).slice(1,-1)),skad+' zawiera: '+x)}
 
 test('dane osób nie wchodzą do dziennika żadną drogą: treść, ślad, nazwa klasy, znak, polecenie, pola dodatkowe',t=>{

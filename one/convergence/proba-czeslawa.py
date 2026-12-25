@@ -1,5 +1,5 @@
-"""Okno rozmowy z Czesławem w prawdziwym Chromium, na telefonie 390 px. Zawodnik otwiera rozmowę z menu, z planu tygodnia, z dziennika
-treningów i z profilu sportowego; trener z panelu. Propozycja Czesława niczego nie zmienia, dopóki człowiek jej nie zatwierdzi przyciskiem.
+"""Okno rozmowy z Wiesławem w prawdziwym Chromium, na telefonie 390 px. Zawodnik otwiera rozmowę z menu, z planu tygodnia, z dziennika
+treningów i z profilu sportowego; trener z panelu. Propozycja Wiesława niczego nie zmienia, dopóki człowiek jej nie zatwierdzi przyciskiem.
 Tylko lokalny serwer z danymi prób, bez modeli, a każde żądanie poza ten serwer kończy próbę błędem."""
 import json, os, subprocess, urllib.request
 from pathlib import Path
@@ -48,7 +48,7 @@ def one(typ, q, sesja):
     return wyslij(typ, q, wyslij('kontekst', {}, None)['rewizja'])
 
 def rozmowa(p):
-    return p.get_by_role('log', name='Rozmowa z Czesławem')
+    return p.get_by_role('log', name='Rozmowa z Wiesławem')
 
 def ostatnia(p):
     return rozmowa(p).locator('[data-kto=czeslaw]').last
@@ -64,7 +64,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
             try:
                 a = konto('Zawodnik 02')
                 # 1. Z menu: powitanie, podpowiedzi i odpowiedź z danych, podpisana źródłem.
-                klik(a, 'Czesław')
+                klik(a, 'Wiesław')
                 expect(a.locator('main')).to_contain_text('Czego nie ma w danych, tego nie wiem.')
                 expect(rozmowa(a).locator('[data-kto]')).to_have_count(0)
                 # Odprawa na dzień dobry stoi nad rozmową i nie jest jej częścią.
@@ -73,11 +73,11 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
                 # Puenta jest osobnym akapitem pod odpowiedzią.
                 expect(ostatnia(a).locator('[data-puenta]')).to_have_count(1)
                 expect(rozmowa(a).locator('[data-kto=czlowiek]')).to_have_text('TyCo mam dziś w planie?')
-                expect(ostatnia(a)).to_contain_text('Czesław · z Twoich danych')
+                expect(ostatnia(a)).to_contain_text('Wiesław · z Twoich danych')
                 pierwsza = ostatnia(a).locator('p').first.inner_text()
                 assert pierwsza, 'pusta odpowiedź'
                 # Własne pytanie, wysłane klawiszem Enter. Znaczniki HTML są tekstem.
-                pole = a.get_by_label('Pytanie do Czesława')
+                pole = a.get_by_label('Pytanie do Wiesława')
                 pole.fill('Ile kilometrów w tym tygodniu? <b>pilne</b>')
                 pole.press('Enter')
                 expect(rozmowa(a).locator('[data-kto=czlowiek]')).to_have_count(2)
@@ -85,7 +85,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
                 expect(rozmowa(a)).to_contain_text('<b>pilne</b>')
                 assert a.locator('.czeslaw b', has_text='pilne').count() == 0, 'pytanie wstawione jako HTML'
                 expect(pole).to_have_value('')
-                # Czego nie ma w danych, tego Czesław nie zmyśla.
+                # Czego nie ma w danych, tego Wiesław nie zmyśla.
                 pole.fill('Jaka będzie pogoda na maratonie w 2031 roku?')
                 klik(a, 'Zapytaj')
                 expect(ostatnia(a)).not_to_contain_text('2031')
@@ -95,7 +95,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
                                                  ('Profil sportowy', 'Jakie mam rekordy?', 'Jak wyglądał ostatni trening?')]:
                     klik(a, 'Wróć')
                     klik(a, sekcja)
-                    klik(a, 'Zapytaj Czesława')
+                    klik(a, 'Zapytaj Wiesława')
                     expect(a.get_by_role('button', name=podpowiedz, exact=True)).to_have_count(1)
                     expect(a.get_by_role('button', name=obca, exact=True)).to_have_count(0)
                     expect(rozmowa(a).locator('[data-kto=czlowiek]').first).to_have_text('TyCo mam dziś w planie?')
@@ -105,8 +105,8 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
                     expect(ostatnia(a)).to_contain_text('z Twoich danych')
                     # Powrót prowadzi do miejsca, z którego człowiek przyszedł.
                     klik(a, 'Wróć · ' + sekcja)
-                    expect(a.get_by_role('button', name='Zapytaj Czesława', exact=True)).to_have_count(1)
-                    klik(a, 'Zapytaj Czesława')
+                    expect(a.get_by_role('button', name='Zapytaj Wiesława', exact=True)).to_have_count(1)
+                    klik(a, 'Zapytaj Wiesława')
                 # Inteligencja sportowa: odpowiedź w częściach. Fakty, hipotezy, rekomendacje i uwagi mają własne podpisy.
                 ile = rozmowa(a).locator('[data-kto=czeslaw]').count()
                 klik(a, 'Czy robię postępy w porównaniu z poprzednim miesiącem?')
@@ -118,7 +118,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
                     expect(ostatnia(a).locator('[data-czesc=' + r + '] small')).to_have_text({'fakt': 'Fakty', 'hipoteza': 'Hipoteza', 'rekomendacja': 'Rekomendacja', 'uwaga': 'Uwaga'}[r])
                 klik(a, 'Jak wygląda moja forma przed startem?')
                 expect(ostatnia(a).locator('[data-czesc]').first).to_be_visible()
-                pole = a.get_by_label('Pytanie do Czesława')
+                pole = a.get_by_label('Pytanie do Wiesława')
                 pole.fill('Jak spałem?')
                 klik(a, 'Zapytaj')
                 expect(ostatnia(a).locator('[data-czesc]').first).to_be_visible()
@@ -129,7 +129,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
                     one('czeslawZaproponuj', {'narzedzie': 'dodaj-start', 'dane': {'nazwa': nazwa, 'dzien': '2027-05-01', 'metry': 10000}}, sesje['Zawodnik 02'])
                 assert 'Dycha Próbna' not in json.dumps(one('mojeStarty', {}, sesje['Zawodnik 02']), ensure_ascii=False)
                 klik(a, 'Odśwież widok')
-                expect(a.get_by_role('heading', name='Propozycje Czesława')).to_be_visible()
+                expect(a.get_by_role('heading', name='Propozycje Wiesława')).to_be_visible()
                 expect(a.locator('[data-propozycja]')).to_have_count(2)
                 foto(a, 'czeslaw-propozycje')
                 karta = lambda nazwa: a.locator('[data-propozycja]').filter(has_text=nazwa)
@@ -137,11 +137,11 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
                 expect(a.locator('[data-propozycja]')).to_have_count(1)
                 karta('Dycha Próbna').get_by_role('button', name='Zatwierdź', exact=True).click()
                 expect(a.locator('[data-propozycja]')).to_have_count(0)
-                expect(a.get_by_role('heading', name='Propozycje Czesława')).to_have_count(0)
+                expect(a.get_by_role('heading', name='Propozycje Wiesława')).to_have_count(0)
                 starty = json.dumps(one('mojeStarty', {}, sesje['Zawodnik 02']), ensure_ascii=False)
                 assert starty.count('Dycha Próbna') == 1 and 'Piątka Odrzucona' not in starty, starty[:300]
-                # 3b. Propozycja prosto z rozmowy: Czesław mówi, co się stanie i co z tego wynika, a decyzja jest pod rozmową.
-                pole = a.get_by_label('Pytanie do Czesława')
+                # 3b. Propozycja prosto z rozmowy: Wiesław mówi, co się stanie i co z tego wynika, a decyzja jest pod rozmową.
+                pole = a.get_by_label('Pytanie do Wiesława')
                 pole.fill('Ustaw cel tygodnia na 40 km')
                 klik(a, 'Zapytaj')
                 expect(ostatnia(a)).to_contain_text('Przygotowałem propozycję: Ustawić Twój cel tygodnia na 40 km.')
@@ -159,7 +159,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
                 # 4. Pamięć: rozmowa wraca po ponownym wejściu i znika na żądanie.
                 a.close()
                 a = konto('Zawodnik 02')
-                klik(a, 'Czesław')
+                klik(a, 'Wiesław')
                 # Okno pokazuje ostatnie 20 wpisów, więc sprawdzamy koniec rozmowy, a nie jej początek.
                 expect(rozmowa(a).locator('[data-kto=czlowiek]').last).to_have_text('TyDodaj trening')
                 expect(rozmowa(a)).to_contain_text('Przygotowałem propozycję: Ustawić Twój cel tygodnia na 40 km.')
@@ -173,7 +173,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
                 # 4b. Pamięć trwała: zdanie staje się propozycją, zapis następuje po „Zatwierdź”, a panel pokazuje pięć osobnych części.
                 # Zapis da się poprawić i usunąć, a informacja o zdrowiu nie przechodzi.
                 kto = sesje['Zawodnik 02']
-                pole = a.get_by_label('Pytanie do Czesława')
+                pole = a.get_by_label('Pytanie do Wiesława')
                 pole.fill('Najchętniej biegam we wtorki i czwartki')
                 klik(a, 'Zapytaj')
                 expect(ostatnia(a)).to_contain_text('Zapamiętam dopiero, gdy zatwierdzisz.')
@@ -181,9 +181,9 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
                 assert one('czeslawPamiec', {}, kto)['preferencje'] == []
                 a.locator('[data-propozycja=zapamietaj]').get_by_role('button', name='Zatwierdź', exact=True).click()
                 expect(a.locator('[data-propozycja]')).to_have_count(0)
-                klik(a, 'Co Czesław pamięta')
+                klik(a, 'Co Wiesław pamięta')
                 panel = a.locator('.cz-pamiec')
-                for naglowek in ['Co Czesław pamięta', 'Zatwierdzone preferencje', 'Ta rozmowa', 'Historia rozmów', 'Z Twojego profilu sportowego', 'Dane dostępne czasowo, na podstawie Twojej zgody']:
+                for naglowek in ['Co Wiesław pamięta', 'Zatwierdzone preferencje', 'Ta rozmowa', 'Historia rozmów', 'Z Twojego profilu sportowego', 'Dane dostępne czasowo, na podstawie Twojej zgody']:
                     expect(panel.get_by_role('heading', name=naglowek, exact=True)).to_be_visible()
                 dni = panel.locator('[data-preferencja=dni]')
                 expect(dni.locator('input')).to_have_value('wtorek, czwartek')
@@ -210,14 +210,14 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
                 expect(panel.locator('[data-preferencja=dni] input')).to_have_value('')
                 assert one('czeslawPamiec', {}, kto)['preferencje'] == []
                 assert one('czeslawPropozycje', {}, kto)['propozycje'] == []
-                # 4c. Proaktywny Czesław: bliski start daje podpowiedź z powodem, podstawą i konsekwencjami. Odłożona znika i niczego nie zmienia.
+                # 4c. Proaktywny Wiesław: bliski start daje podpowiedź z powodem, podstawą i konsekwencjami. Odłożona znika i niczego nie zmienia.
                 import datetime
                 bliski = (datetime.date.today() + datetime.timedelta(days=5)).isoformat()
                 one('zapiszStart', {'id': 'c' * 32, 'wersja': 0, 'nazwa': 'Bieg Bliski', 'dzien': bliski, 'metry': 5000, 'cel': None}, kto)
                 starty_przed = json.dumps(one('mojeStarty', {}, kto), ensure_ascii=False)
                 klik(a, 'Odśwież widok')
                 karta_p = a.locator('[data-podpowiedz=zblizajacy-sie-start]')
-                expect(a.get_by_role('heading', name='Czesław podpowiada', exact=True)).to_be_visible()
+                expect(a.get_by_role('heading', name='Wiesław podpowiada', exact=True)).to_be_visible()
                 expect(karta_p).to_have_count(1)
                 expect(karta_p).to_contain_text('Bieg Bliski')
                 expect(karta_p).to_contain_text('Jeśli przyjmiesz:')
@@ -234,7 +234,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
                 # 5. Trener: z panelu, inne podpowiedzi, rozmowa nie jest zapisywana. Rozmowy zawodnika nie widzi.
                 t = konto('Studio • trzy role')
                 klik(t, 'Poranny przegląd')
-                klik(t, 'Zapytaj Czesława')
+                klik(t, 'Zapytaj Wiesława')
                 expect(t.locator('main')).to_contain_text('Mówię o zespole tyle, ile wolno Ci dziś zobaczyć.')
                 expect(t.locator('main')).to_contain_text('Rozmów o konkretnych osobach nie zapisuję.')
                 expect(t.locator('[data-odprawa=trener]')).to_contain_text('zawodnik')
@@ -249,7 +249,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
                 klik(t, 'Wróć')
                 klik(t, 'Zawodnik 02')
                 klik(t, 'Profil sportowy')
-                klik(t, 'Zapytaj Czesława o zawodnika')
+                klik(t, 'Zapytaj Wiesława o zawodnika')
                 expect(t.locator('main')).to_contain_text('Rozmawiamy o jednym zawodniku.')
                 expect(t.locator('main')).to_contain_text('Tej rozmowy nie zapisuję.')
                 expect(t.locator('[data-odprawa]')).to_have_count(0)
@@ -261,7 +261,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
                 klik(t, 'Odśwież widok')
                 expect(rozmowa(t).locator('[data-kto]')).to_have_count(0)
                 assert not bledy, bledy
-                print('OK · Czesław: menu, plan, dziennik, profil, panel trenera, propozycja z zatwierdzeniem, pamięć rozmów i jej usunięcie, preferencje za zgodą z poprawką i usunięciem, bez obcych żądań')
+                print('OK · Wiesław: menu, plan, dziennik, profil, panel trenera, propozycja z zatwierdzeniem, pamięć rozmów i jej usunięcie, preferencje za zgodą z poprawką i usunięciem, bez obcych żądań')
             except Exception:
                 for c in browser.contexts:
                     for p in c.pages:

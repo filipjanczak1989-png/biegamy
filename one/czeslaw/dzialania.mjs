@@ -1,8 +1,8 @@
-// Działania Czesława (etap 4). Czesław umie przygotować zmianę, ale sam niczego nie zmienia. Z rozmowy powstaje propozycja:
+// Działania Wiesława (etap 4). Wiesław umie przygotować zmianę, ale sam niczego nie zmienia. Z rozmowy powstaje propozycja:
 // jedno polecenie serwera z gotowymi danymi, zdanie o tym, co się stanie, i konsekwencje policzone z danych. Wykonuje ją dopiero
 // człowiek, przyciskiem, własną sesją i z własnymi uprawnieniami (propozycje.mjs). Tekst rozmowy jest tylko źródłem parametrów:
 // rodzaj działania i kształt danych są z zamkniętej listy (narzedzia.mjs), więc zdaniem nie da się wywołać niczego spoza niej.
-// Gdy w zdaniu brakuje parametru, Czesław nie zgaduje: mówi, czego brakuje, i podaje wzór.
+// Gdy w zdaniu brakuje parametru, Wiesław nie zgaduje: mówi, czego brakuje, i podaje wzór.
 import {plaski,km,dni} from './lokalne.mjs'
 
 const DNI=[['niedziel',0],['poniedzial',1],['wtor',2],['srod',3],['czwart',4],['piat',5],['sobot',6]]
@@ -34,7 +34,7 @@ const F=tekst=>({rodzaj:'fakt',tekst}),U=tekst=>({rodzaj:'uwaga',tekst}),H=tekst
 const brak=(czego,wzor)=>({brak:[U('Żeby przygotować propozycję, potrzebuję jeszcze: '+czego+'. Napisz na przykład: „'+wzor+'”.')]})
 const plan=p=>p.jednostki.filter(j=>j.stan!=='odpoczynek')
 const wDniu=(p,data)=>plan(p).filter(j=>j.data===data)
-// Plan do podanych dni. Gdy zmiana sięga niedzieli albo dalej, dochodzi następny tydzień. od i do mówią, co Czesław naprawdę widzi.
+// Plan do podanych dni. Gdy zmiana sięga niedzieli albo dalej, dochodzi następny tydzień. od i do mówią, co Wiesław naprawdę widzi.
 async function planDo(d,...dni){
   const p=await d('plan-tygodnia'),q=p?.do&&dni.some(x=>x>=p.do)?await d('plan-dalej'):null
   return q?{...p,do:q.do,jednostki:[...p.jednostki,...q.jednostki]}:p
@@ -48,7 +48,7 @@ function przyrost(p,data,metry,dzis){
 }
 const lista=l=>l.map(j=>j.typ+(j.metry?' '+km(j.metry):'')).join(', ')
 const mocny=typ=>/Interwał|Rytmy|ciągły|Progresja|Podbiegi|Fartlek|Długi/.test(typ)
-// Co zmiana oznacza dla tygodnia: sam rachunek z planu, który Czesław widzi. Bez oceny zdrowia.
+// Co zmiana oznacza dla tygodnia: sam rachunek z planu, który Wiesław widzi. Bez oceny zdrowia.
 function sasiedzi(p,data,pomin=null){
   const obok=[przesun(data,-1),przesun(data,1)].flatMap(d=>wDniu(p,d).filter(j=>j.id!==pomin&&mocny(j.typ)).map(j=>j.typ+' ('+j.data+')'))
   return obok.length?[H('Dzień obok jest mocna jednostka: '+obok.join(', ')+'. Dwa wymagające dni z rzędu to większe obciążenie.')]:[]
@@ -146,7 +146,7 @@ const DZIALANIA=[
     const godzina=t.match(/\b([01]?\d|2[0-3])[:.]([0-5]\d)\b/),limit=t.match(/\b(?:limit|miejsc\w*)\D{0,4}(\d{1,3})\b|\b(\d{1,3}) (?:miejsc|osob)/)
     const nazwa=tekst.replace(/^.*?\bzajęcia\b:?/i,'').replace(/\b(o|na)\s+\d{1,2}[:.]\d{2}.*$|,.*$/i,'').trim()
     if(!godzina||!limit||nazwa.length<3)return brak([nazwa.length<3?'nazwa':null,!godzina?'godzina':null,!limit?'liczba miejsc':null].filter(Boolean).join(', '),'Dodaj zajęcia Joga o 18:30, 10 miejsc')
-    // Sala: nazwana w zdaniu albo jedyna. Przy kilku salach bez nazwy Czesław pyta.
+    // Sala: nazwana w zdaniu albo jedyna. Przy kilku salach bez nazwy Wiesław pyta.
     const sala=s.miejsca.find(m=>plaski(tekst).includes(plaski(m.nazwa)))??(s.miejsca.length===1?s.miejsca[0]:null)
     if(!sala)return {brak:[U('Studio ma kilka sal: '+s.miejsca.map(m=>m.nazwa).join(', ')+'. Dopisz, w której mają być zajęcia.')]}
     const hh=godzina[1].padStart(2,'0')+':'+godzina[2],obok=(g?.zajecia??[]).filter(z=>z.godzina===hh&&z.miejsce===sala.id)
@@ -154,7 +154,7 @@ const DZIALANIA=[
       konsekwencje:[obok.length?H('O '+hh+' w tej sali są już zajęcia: '+[...new Set(obok.map(z=>z.nazwa))].join(', ')+'.'):F('O '+hh+' w sali '+sala.nazwa+' nie ma dziś innych zajęć.'),
         U('Zajęcia powstaną bez terminów. Dni wybiera się potem w cotygodniowym cyklu.')]}
   }},
-  // Rezerwacja w studiu. Serwer wskazuje wolne miejsce, Czesław tylko je proponuje.
+  // Rezerwacja w studiu. Serwer wskazuje wolne miejsce, Wiesław tylko je proponuje.
   {wzor:/\b(zarezerwuj|rezerwuj|zapisz mnie|zapisz sie|umow mnie)\b/,role:['zawodnik'],cel:false,async przygotuj(t,d,{tekst,dzis}){
     const m=MASZYNY.find(([w])=>w.test(t)),dzien=dataZTekstu(t,dzis),g=t.match(/\b([01]?\d|2[0-3])[:.]([0-5]\d)\b/)??t.match(/\b(?:o|na|od) ([01]?\d|2[0-3])()\b(?! ?min)/)
     if(m){

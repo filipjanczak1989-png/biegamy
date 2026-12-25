@@ -1,5 +1,5 @@
-// Narzędzia Czesława. Dwa rodzaje i nic poza nimi:
-//  odczyt     woła istniejące polecenie serwera sesją człowieka, który pyta. Czesław nie ma własnego dostępu do danych, więc każda
+// Narzędzia Wiesława. Dwa rodzaje i nic poza nimi:
+//  odczyt     woła istniejące polecenie serwera sesją człowieka, który pyta. Wiesław nie ma własnego dostępu do danych, więc każda
 //             zgoda, zakres, okres zgody i izolacja organizacji działa tak samo jak na ekranie. Wynik przechodzi przez listę pól.
 //  propozycja opisuje jedno polecenie zapisu. Nie wykonuje go. Wykonanie należy do człowieka (propozycje.mjs).
 // O tym, którego narzędzia użyć, rozstrzygają reguły silnika i osobowość. Model nigdy nie wybiera narzędzia i żadnego nie dostaje.
@@ -40,7 +40,7 @@ export const ODCZYTY=Object.freeze({
   'rekordy-historia':{role:['zawodnik'],cel:true,typ:'analiza',q:()=>({}),wynik:r=>({rekordy:(r.rekordy??[]).map(x=>({dystans:x.dystans,wyniki:lista(x.wyniki,['czas','dzien'],5)}))})},
   'cel-tygodnia':{role:['zawodnik'],typ:'celTygodnia',q:()=>({}),wynik:r=>wybierz(r,['metry','wersja'])},
   // Inteligencja sportowa (etap 2). Wszystkie liczby policzył już One: forma, obciążenie, sygnały i prognozy pochodzą z polecenia „analiza”,
-  // porównanie okresów z „raportOkresu”, odcinki z „pomiary”. Czesław ich nie przelicza, tylko czyta i zestawia.
+  // porównanie okresów z „raportOkresu”, odcinki z „pomiary”. Wiesław ich nie przelicza, tylko czyta i zestawia.
   'forma':{role:['zawodnik'],cel:true,typ:'analiza',q:()=>({}),wynik:r=>({dzis:r.dzis,
     forma:{...wybierz(r.forma,['stan','brakow','ostatni','pelnaOd','monotonia_7d']),dzis:r.forma?.dzis?wybierz(r.forma.dzis,['ctl','atl','tsb']):null,dawniej:lista(r.forma?.dawniej,['dzien','ctl','atl','tsb'],2)},
     tygodnie:lista(r.tygodnie,['od','do','trwa','punkty','treningi','dni','metry'],12),
@@ -56,7 +56,7 @@ export const ODCZYTY=Object.freeze({
     return {rodzaj:r.rodzaj,trwa:r.trwa,poprzedniPelny:r.poprzedniPelny,okres:czesc(r.okres),poprzedni:czesc(r.poprzedni)}}},
   'odcinki':{role:['zawodnik'],cel:true,typ:'pomiary',q:c=>({plan:c.arg}),wynik:r=>({wpisy:lista(r.wpisy,['etap','raz','metry','sekundy','tempo','kadencja','moc','wCelu'],60),
     serie:lista(r.serie,['etap','zapisano','zTempem','wCelu','tempo'],10),bilans:wybierz(r.bilans,['metry','sekundy','tempo','ile','zgodne','przerwy'])})},
-  // odczucie: własna ocena biegu (great, good, mid, bad). Bez komentarza: to słowa osoby, których Czesław nie powtarza.
+  // odczucie: własna ocena biegu (great, good, mid, bad). Bez komentarza: to słowa osoby, których Wiesław nie powtarza.
   'odcinki-tetno':{role:['zawodnik'],zdrowie:true,typ:'pomiary',q:c=>({plan:c.arg}),wynik:r=>({wpisy:lista(r.wpisy,['etap','raz','tetno'],60),odczucie:typeof r.ocena?.feel==='string'?r.ocena.feel:null})},
   'regeneracja':{role:['zawodnik'],zdrowie:true,typ:'regeneracja',q:()=>({}),wynik:r=>({dzis:r.dzis,
     trendy:Object.fromEntries(['sen','hrv','tetno'].map(n=>[n,{tydzien:wybierz(r.trendy?.[n]?.tydzien,['pomiarow','srednia']),wczesniej:wybierz(r.trendy?.[n]?.wczesniej,['pomiarow','srednia'])}]))})},
@@ -106,7 +106,7 @@ export const PROPOZYCJE=Object.freeze({
     polecenie:d=>({id:randomBytes(16).toString('hex'),wersja:0,nazwa:d.nazwa.trim(),dzien:d.dzien,metry:d.metry,cel:null}),
     opis:d=>'Dodać do Twoich startów: '+d.nazwa.trim()+', '+d.dzien+', '+km(d.metry)+'.'},
   // Etap 4. wersja: wersja planu albo celu odczytana w chwili propozycji. Jeżeli plan zmieni się przed zatwierdzeniem, serwer odmówi (409)
-  // i propozycja zostanie oznaczona jako nieudana: Czesław nie nadpisuje nowszego stanu.
+  // i propozycja zostanie oznaczona jako nieudana: Wiesław nie nadpisuje nowszego stanu.
   'dodaj-trening':{role:['zawodnik'],typ:'wlasnyTrening',pola:{data:dzien,typ:tekst(40),metry:liczba(500,200000),wersja:liczba(0,1e9)},
     polecenie:d=>({id:null,wersja:d.wersja,data:d.data,typ:d.typ,metry:d.metry}),
     opis:d=>'Dodać do Twojego planu: '+d.typ+', '+km(d.metry)+', '+d.data+'.'},
@@ -135,7 +135,7 @@ export const PROPOZYCJE=Object.freeze({
   'notatka-o-zawodniku':{role:['trener'],typ:'zapiszNotatke',pola:{cel:tekst(64),dzien,tekst:tekst(500)},
     polecenie:d=>({cel:d.cel,id:randomBytes(16).toString('hex'),wersja:0,dzien:d.dzien,tekst:d.tekst.trim()}),
     opis:d=>'Zapisać Twoją notatkę o zawodniku z dnia '+d.dzien+': „'+d.tekst.trim()+'”.'},
-  // Etap 8: zapamiętanie preferencji. Jedyny zapis Czesława we własnej pamięci trwałej idzie tą samą drogą co każda zmiana:
+  // Etap 8: zapamiętanie preferencji. Jedyny zapis Wiesława we własnej pamięci trwałej idzie tą samą drogą co każda zmiana:
   // propozycja, zatwierdzenie przez osobę, polecenie serwera wykonane jej sesją. Wartość o zdrowiu nie przejdzie już tutaj.
   'zapamietaj':{role:['zawodnik'],typ:'czeslawPamietaj',pola:{rodzaj:v=>typeof v==='string'&&Object.hasOwn(RODZAJE,v),wartosc:v=>typeof v==='string'},
     polecenie:d=>({rodzaj:d.rodzaj,wartosc:d.wartosc,zrodlo:'rozmowa'}),

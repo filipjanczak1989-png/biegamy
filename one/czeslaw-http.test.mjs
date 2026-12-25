@@ -1,4 +1,4 @@
-// Czesław w laboratoryjnym One, od strony HTTP (Operation Czesław Alive, etap 1). Dane wyłącznie syntetyczne, bez modeli.
+// Wiesław w laboratoryjnym One, od strony HTTP (Operation Wiesław Alive, etap 1). Dane wyłącznie syntetyczne, bez modeli.
 // Silnik ma własne próby w czeslaw.test.mjs, a izolację między osobami sprawdza odbiór 16 w privacy-odbior.test.mjs.
 // Tu: polecenia serwera, miejsca rozmowy, rewizja, retencja i to, że poza laboratorium poleceń nie ma.
 import test from 'node:test'
@@ -26,7 +26,7 @@ test('okno rozmowy: start zależy od roli i miejsca, a rozmowa z kalendarza, tre
   const start=await s.ok('czeslawStart',{miejsce:'ogolne'},ania)
   assert.deepEqual(Object.keys(start).sort(),['historia','miejsce','odprawa','osobowosc','pamiec','podpowiedzi','powitanie','propozycje'])
   assert.deepEqual([start.osobowosc,start.pamiec,start.historia,start.propozycje],['asystent',true,[],[]])
-  // Każda podpowiedź z każdego miejsca ma odpowiedź lokalną: okno nigdy nie proponuje pytania, na które Czesław nie umie odpowiedzieć.
+  // Każda podpowiedź z każdego miejsca ma odpowiedź lokalną: okno nigdy nie proponuje pytania, na które Wiesław nie umie odpowiedzieć.
   for(const [sesja,miejsca] of [[ania,['ogolne','kalendarz','trening','profil']],[await x.wejdz('piotr','trener'),['ogolne','panel']],[await s.zaloguj('ewa','bm','wlasciciel'),['ogolne']]])for(const miejsce of miejsca){
     const p=await s.ok('czeslawStart',{miejsce},sesja)
     assert.equal(p.miejsce,miejsce)
@@ -59,14 +59,14 @@ test('okno rozmowy: start zależy od roli i miejsca, a rozmowa z kalendarza, tre
   assert.doesNotMatch((await s.ok('czeslaw',{tekst:'Kto wymaga uwagi?',miejsce:'panel'},ania)).tresc,/Ela|ela|Piotr/)
 })
 
-test('polecenia: ścisłe pola, nieznane miejsce i brak sesji są odrzucane; nieaktualna rewizja zatrzymuje każde polecenie Czesława',async t=>{
+test('polecenia: ścisłe pola, nieznane miejsce i brak sesji są odrzucane; nieaktualna rewizja zatrzymuje każde polecenie Wiesława',async t=>{
   const {s,ania}=await uklad(t)
   for(const [typ,q] of [['czeslawStart',{}],['czeslawStart',{miejsce:'kuchnia'}],['czeslawStart',{miejsce:'ogolne',osobowosc:'trener'}],['czeslaw',{tekst:'Kiedy mam start?'}],
     ['czeslaw',{tekst:'Kiedy mam start?',miejsce:'ogolne',osobowosc:'trener'}],['czeslaw',{tekst:'',miejsce:'ogolne'}],['czeslaw',{tekst:'x'.repeat(1001),miejsce:'ogolne'}],['czeslaw',{tekst:7,miejsce:'ogolne'}],
     ['czeslawHistoria',{konto:'ela'}],['czeslawPropozycje',{konto:'ela'}],['czeslawZapomnij',{}],['czeslawZapomnij',{potwierdzam:'tak'}],['czeslawZatwierdz',{}],['czeslawOdrzuc',{id:NR(1),konto:'ela'}],
     ['czeslawZaproponuj',{narzedzie:'dodaj-start'}],['czeslawZaproponuj',{narzedzie:'dodaj-start',dane:{nazwa:'X',dzien:'2027-05-01',metry:5000,konto:'ela'}}]])
     assert.equal((await s.post(typ,q,ania)).s,400,typ+' '+JSON.stringify(q).slice(0,80))
-  // Narzędzia spoza listy nie ma: Czesław nie zaproponuje niczego, czego nie opisano w czeslaw/narzedzia.mjs.
+  // Narzędzia spoza listy nie ma: Wiesław nie zaproponuje niczego, czego nie opisano w czeslaw/narzedzia.mjs.
   for(const narzedzie of ['usun-konto','zmien','nadajRole'])assert.equal((await s.post('czeslawZaproponuj',{narzedzie,dane:{}},ania)).s,404,narzedzie)
   for(const typ of POLECENIA_CZESLAWA){
     assert.ok([401,403].includes((await s.surowe(typ,{},'0'.repeat(64),0)).s),typ+' bez sesji')
@@ -140,7 +140,7 @@ test('pamięć przez HTTP: rozmowa wraca po restarcie, znika na żądanie i po o
   assert.ok(wBazie().some(w=>/PYTANIE-NOWE/.test(w)))
 })
 
-test('poza laboratorium Czesława nie ma: serwer bez tożsamości laboratoryjnej nie zna jego poleceń, strony ani znacznika w HTML',async t=>{
+test('poza laboratorium Wiesława nie ma: serwer bez tożsamości laboratoryjnej nie zna jego poleceń, strony ani znacznika w HTML',async t=>{
   const http=serwer().listen(0,'127.0.0.1')
   t.after(()=>new Promise(r=>http.close(r)))
   await new Promise(r=>http.once('listening',r))
@@ -148,13 +148,13 @@ test('poza laboratorium Czesława nie ma: serwer bez tożsamości laboratoryjnej
   for(const typ of POLECENIA_CZESLAWA){
     const r=await fetch(origin+'/v1',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify({typ,q:{miejsce:'ogolne'},sesja:'0'.repeat(64),rewizja:0})})
     assert.ok(r.status>=400&&r.status<500,typ+': '+r.status)
-    assert.doesNotMatch(await r.text(),/Czesław|osobowosc|powitanie/)
+    assert.doesNotMatch(await r.text(),/Wiesław|osobowosc|powitanie/)
   }
   assert.doesNotMatch(await (await fetch(origin+'/')).text(),/data-czeslaw/)
   assert.deepEqual([...MIEJSCA],['ogolne','kalendarz','trening','profil','panel','zawodnik'])
 })
 
-test('rola wyznacza osobowość i pamięć: ta sama osoba jako trener nie widzi w oknie swojej rozmowy zawodnika, a rola bez osobowości nie ma Czesława',async t=>{
+test('rola wyznacza osobowość i pamięć: ta sama osoba jako trener nie widzi w oknie swojej rozmowy zawodnika, a rola bez osobowości nie ma Wiesława',async t=>{
   const {x,s,ania}=await uklad(t)
   await s.ok('czeslaw',{tekst:'Kiedy mam start? ROZMOWA-ZAWODNICZKI',miejsce:'ogolne'},ania)
   // Ania dostaje w tej samej organizacji drugą rolę. Rozmowa należy do osobowości asystenta, nie do konta w ogóle.

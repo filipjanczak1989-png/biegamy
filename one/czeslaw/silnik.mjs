@@ -1,7 +1,7 @@
-// Silnik inteligencji Czesława. Jedna warstwa dla całego One: te same konteksty, narzędzia, propozycje i pamięć pod każdą osobowością.
+// Silnik inteligencji Wiesława. Jedna warstwa dla całego One: te same konteksty, narzędzia, propozycje i pamięć pod każdą osobowością.
 // Granice, każda z własną próbą w czeslaw.test.mjs:
-//  1. Czesław nie ma własnego dostępu do danych. Czyta poleceniami serwera, sesją człowieka, który pyta. Kim on jest, mówi serwer.
-//  2. Czesław niczego nie zapisuje w produkcie. Zostawia propozycję, którą człowiek zatwierdza własną sesją.
+//  1. Wiesław nie ma własnego dostępu do danych. Czyta poleceniami serwera, sesją człowieka, który pyta. Kim on jest, mówi serwer.
+//  2. Wiesław niczego nie zapisuje w produkcie. Zostawia propozycję, którą człowiek zatwierdza własną sesją.
 //  3. Najpierw odpowiedź lokalna, z danych i reguł. Model tylko wtedy, gdy reguły nie wystarczają, osobowość ma cel w bramie AI,
 //     a brama się zgodzi. Brama jest podawana z zewnątrz razem z routerem. Bez nich silnik działa w całości lokalnie.
 //  4. Model dostaje dane wyłącznie przez bramę i niczego nie może: nie wybiera narzędzi, nie tworzy propozycji, jego tekst nie jest wykonywany.
@@ -22,7 +22,7 @@ import {preferencje,rozpoznajPreferencje,konflikty,RODZAJE,DNI} from './preferen
 import {podpowiedzi as magazynPodpowiedzi,wykryj} from './proaktywny.mjs'
 
 export const LIMIT_PYTANIA=1000
-const blad=(kod,powod)=>Object.assign(Error('Czesław: '+powod),{kod,powod})
+const blad=(kod,powod)=>Object.assign(Error('Wiesław: '+powod),{kod,powod})
 const zwykly=t=>typeof t==='string'&&t.trim().length>0&&t.length<=LIMIT_PYTANIA&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(t)
 // Odmowy bramy, po których nie ma sensu próbować kolejnego dostawcy: decyzja dotyczy osoby i danych, nie modelu.
 const OSTATECZNE=new Set(['brak-zgody','limit','rola-poza-celem','cudze-dane','dane-sprzed-zgody','zgoda-cofnieta-w-trakcie','nieznany-cel','zle-pytanie','zle-dane','zly-ksztalt','zly-rekord','nieznane-pole','brak-tozsamosci'])
@@ -44,7 +44,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
     if(!o.role.includes(k.rola))throw blad(403,'rola-poza-osobowoscia')
     return o
   }
-  // Kontekst: wynik odczytów osobowości. Odczyt, na który serwer nie pozwolił, po prostu nie istnieje; Czesław o nim nie wie.
+  // Kontekst: wynik odczytów osobowości. Odczyt, na który serwer nie pozwolił, po prostu nie istnieje; Wiesław o nim nie wie.
   async function kontekst(sesja,k,o){
     const w={}
     for(const nazwa of o.narzedzia){
@@ -87,7 +87,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
   // Preferencje ma wyłącznie zawodnik. Trener nie ma pamięci trwałej o nikim (CZESLAW-PAMIEC.md).
   const tylkoZawodnik=k=>{if(k.rola!=='zawodnik')throw blad(403,'rola-bez-preferencji')}
   const dzienDzis=()=>new Date(zegar()).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
-  // Wszystko, co Czesław wie o osobie, w pięciu osobnych szufladach. Każda mówi, skąd pochodzi i jak długo żyje.
+  // Wszystko, co Wiesław wie o osobie, w pięciu osobnych szufladach. Każda mówi, skąd pochodzi i jak długo żyje.
   async function obrazPamieci(sesja,k){
     const czytaj=async nazwa=>{
       const n=ODCZYTY[nazwa],r=await wykonaj(sesja,n.typ,n.q({dzis:dzienDzis(),arg:null}))
@@ -115,10 +115,10 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
     F('Dane o zdrowiu widzę tylko, dopóki trwa Twoja zgoda ('+o.czasowe.map(x=>x.co.toLowerCase()+': '+(x.dostepne?'dziś tak':'dziś nie')).join('; ')+'). Nie zapisuję ich.')
     for(const p of o.preferencje.filter(p=>p.doPotwierdzenia))U('Zapis „'+p.nazwa.toLowerCase()+': '+p.wartosc+'” ma ponad pół roku. Potwierdź go albo popraw. Do tego czasu z niego nie korzystam.')
     for(const x of o.konflikty)U(x.tekst)
-    c.push({rodzaj:'rekomendacja',tekst:'Wszystko zobaczysz, poprawisz i usuniesz przyciskiem „Co Czesław pamięta”.'})
+    c.push({rodzaj:'rekomendacja',tekst:'Wszystko zobaczysz, poprawisz i usuniesz przyciskiem „Co Wiesław pamięta”.'})
     return uloz(c)
   }
-  // Proaktywny Czesław (etap 10): odczyty do wykrywania sytuacji. Te same narzędzia i ta sama sesja co w rozmowie.
+  // Proaktywny Wiesław (etap 10): odczyty do wykrywania sytuacji. Te same narzędzia i ta sama sesja co w rozmowie.
   async function sytuacje(sesja,k){
     const dzis=dzienDzis(),godzina=Number(new Date(zegar()).toLocaleString('sv-SE',{timeZone:'Europe/Warsaw',hour:'2-digit',hour12:false}))
     const czytaj=async(nazwa,arg=null,cel=null)=>{
@@ -155,7 +155,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
   return Object.freeze({
     osobowosci:async sesja=>{const k=await kto(sesja);return Object.entries(OSOBOWOSCI).filter(([,o])=>o.role.includes(k.rola)).map(([id,o])=>({id,nazwa:o.nazwa,pamiec:o.pamiec}))},
     async zapytaj(sesja,q){
-      // osobiste: czy odpowiedź trafi do prywatnego okna (One, Czesław Next). Na lustrze, w World i przy robocie Czesław nie mówi
+      // osobiste: czy odpowiedź trafi do prywatnego okna (One, Wiesław Next). Na lustrze, w World i przy robocie Wiesław nie mówi
       // o tym, co pamięta, i nie korzysta z preferencji: tam odpowiedź mogą zobaczyć albo usłyszeć inni.
       const {miejsce=null,cel=null,osobiste=true,...reszta}=q??{}
       if(!q||Object.keys(reszta).sort().join()!=='osobowosc,tekst'||!zwykly(q.tekst)||miejsce!==null&&typeof miejsce!=='string'||typeof osobiste!=='boolean')throw blad(400,'zle-pytanie')
@@ -194,7 +194,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         const dzialanie=o.dzialania&&!bol&&!coPamieta&&!doPamieci?await rozpoznajDzialanie(oryginal,daj,{rola:k.rola,cel,dzis,kanon:T}):null
         let wynik=null
         if(bol)wynik={tresc:trescCzesci(bol),zrodlo:'brak',czesci:uloz(bol),zdrowie:true}
-        else if(coPamieta&&!osobiste)wynik={tresc:'O tym, co pamiętam, rozmawiamy tylko w oknie Czesława w One.',zrodlo:'brak'}
+        else if(coPamieta&&!osobiste)wynik={tresc:'O tym, co pamiętam, rozmawiamy tylko w oknie Wiesława w One.',zrodlo:'brak'}
         else if(coPamieta){
           // Odpowiedź wylicza preferencje, więc nie trafia do historii rozmów: usunięta preferencja nie może zostać w niej na 30 dni.
           const czesci=opowiedzPamiec(await obrazPamieci(sesja,k))
@@ -214,7 +214,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
             czesci.push({rodzaj:'fakt',tekst:'Przygotowałem propozycję: '+x.opis})
             if(stara&&stara.wartosc!==p.wartosc)czesci.push({rodzaj:'fakt',tekst:'Zastąpi to wcześniejszy zapis: „'+stara.wartosc+'”.'})
           }
-          if(pierwsza)czesci.push({rodzaj:'rekomendacja',tekst:'Zapamiętam dopiero, gdy zatwierdzisz. Potem zobaczysz to w „Co Czesław pamięta” i w każdej chwili poprawisz albo usuniesz.'})
+          if(pierwsza)czesci.push({rodzaj:'rekomendacja',tekst:'Zapamiętam dopiero, gdy zatwierdzisz. Potem zobaczysz to w „Co Wiesław pamięta” i w każdej chwili poprawisz albo usuniesz.'})
           wynik={tresc:trescCzesci(uloz(czesci)),zrodlo:'lokalna',czesci:uloz(czesci),...(pierwsza?{propozycja:pierwsza}:{})}
         }
         else if(dzialanie?.brak)wynik={tresc:trescCzesci(dzialanie.brak),zrodlo:'lokalna',czesci:uloz(dzialanie.brak)}
@@ -235,7 +235,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         // Studio odpowiada przed analizą sportową. Pytanie spoza jego tematów nie robi żadnego odczytu.
         if(!wynik&&o.studio&&cel===null)wynik=await odpowiedzStudia(T,daj,k.rola)
         const sport=wynik?null:o.analiza||cel!==null?await odpowiedzSportowa(T,daj):null
-        // Rozmowa o zawodniku nie spada do reguł zespołu: gdy serwer nie oddał niczego, Czesław mówi, że nie ma dostępu.
+        // Rozmowa o zawodniku nie spada do reguł zespołu: gdy serwer nie oddał niczego, Wiesław mówi, że nie ma dostępu.
         if(wynik);
         else if(cel!==null&&!sport)wynik={tresc:'Nie mam dziś dostępu do planu ani dziennika tego zawodnika.',zrodlo:'brak'}
         else if(sport)wynik={tresc:sport.tresc,zrodlo:'lokalna',...(sport.czesci?{czesci:sport.czesci}:{}),...(sport.zdrowie?{zdrowie:true}:{}),...(sport.world?{world:sport.world}:{})}
@@ -276,7 +276,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
             if(!druga.pusta&&druga.zrodlo!=='brak'){w=druga;rozm.temat=naj.temat}
           }
         }
-        // Temat zostaje w rozmowie tylko po prawdziwej odpowiedzi. Dopytanie Czesława czeka na jedną następną wiadomość.
+        // Temat zostaje w rozmowie tylko po prawdziwej odpowiedzi. Dopytanie Wiesława czeka na jedną następną wiadomość.
         stan={temat:w.zrodlo!=='brak'?rozm.temat??stan?.temat??null:stan?.temat??null,kiedy:rozm.kiedy??(rozm.zKontekstu?stan?.kiedy??null:null),wybor,tryb:trybWyboru}
         odpowiedzi.push(w)
       }
@@ -343,7 +343,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       stany.usun([k.org,k.konto,''].join('\u0000'))
       return {usunieto:rozmowy.zapomnij(k,q.osobowosc??null)}
     },
-    // Pamięć trwała (etap 8): obraz wszystkiego, co Czesław wie o osobie, zapis jednej preferencji i usuwanie.
+    // Pamięć trwała (etap 8): obraz wszystkiego, co Wiesław wie o osobie, zapis jednej preferencji i usuwanie.
     async pamiec(sesja){
       const k=await kto(sesja)
       tylkoZawodnik(k)
@@ -362,7 +362,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       prop.usunPamieciowe(k,q?.rodzaj??null)
       return {usunieto}
     },
-    // Podpowiedzi: to, co Czesław sam zauważył. Lista jest krótka i nie powtarza tego, o czym człowiek już zdecydował.
+    // Podpowiedzi: to, co Wiesław sam zauważył. Lista jest krótka i nie powtarza tego, o czym człowiek już zdecydował.
     async podpowiedzi(sesja){
       const k=await kto(sesja)
       return podp.wybierz(k,await sytuacje(sesja,k)).map(dlaCzlowieka)

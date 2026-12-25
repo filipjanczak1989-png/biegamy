@@ -1,4 +1,4 @@
-"""Trasa Dyrektora w prawdziwym Chromium: żywe laboratorium, jedno kliknięcie „Filip” i cały produkt po kolei. Trener, zawodnik, Czesław,
+"""Trasa Dyrektora w prawdziwym Chromium: żywe laboratorium, jedno kliknięcie „Filip” i cały produkt po kolei. Trener, zawodnik, Wiesław,
 studio, Jezioro Świetlik i Miasto Dobra. Potem każdy ekran z menu: ma się otworzyć i nie pokazywać śladów maszyny, czyli surowych dat,
 ogonów po przecinku ani słów z kodu. Ludzie i treningi są zmyśleni, katalog jest tymczasowy. Żądanie poza ten komputer kończy próbę błędem.
 Część 2 to ten sam tydzień na wszystkich ekranach, Moje konto, cofnięta zgoda i usunięte konto. Bez argumentu idą obie: proba-trasy.py [1|2]"""
@@ -135,9 +135,9 @@ def ten_sam_tydzien(p):
     if ulica:
         miasto = re.search(r'· (\d+)%', otworz(p, 'Miasto Dobra')).group(1)
         assert miasto == ulica.group(1), ('ulica', miasto, ulica.group(1))
-    otworz(p, 'Czesław')
+    otworz(p, 'Wiesław')
     odpowiedz = re.search(r'masz (\d+) bieg\w*, razem ([\d,]+) km', pytaj(p, 'Ile przebiegłem w tym tygodniu?'))
-    assert odpowiedz and int(odpowiedz.group(1)) == biegow and abs(liczba(odpowiedz.group(2)) - km) <= .051, ('Czesław', odpowiedz and odpowiedz.groups(), biegow, km)
+    assert odpowiedz and int(odpowiedz.group(1)) == biegow and abs(liczba(odpowiedz.group(2)) - km) <= .051, ('Wiesław', odpowiedz and odpowiedz.groups(), biegow, km)
     return {'km': km, 'czas': czas, 'biegow': biegow, 'plan': plan}
 
 def oczami_trenera(p, osoba, w):
@@ -158,7 +158,7 @@ def konto(p, karta=None):
 
 def pytaj(p, tekst):
     ile = p.locator('[data-kto=czeslaw]').count()
-    p.get_by_label('Pytanie do Czesława').fill(tekst)
+    p.get_by_label('Pytanie do Wiesława').fill(tekst)
     p.keyboard.press('Enter')
     expect(p.locator('[data-kto=czeslaw]')).to_have_count(ile + 1)
     return p.locator('[data-kto=czeslaw]').last.inner_text()
@@ -179,7 +179,7 @@ def trasa(b):
     p.wait_for_selector('header select')
     gotowe(p)
     expect(p.locator('main h1')).to_have_text('Planowanie')
-    # 2. Czesław trenera mówi o ludziach z danych, a nie ogólnikami.
+    # 2. Wiesław trenera mówi o ludziach z danych, a nie ogólnikami.
     p.locator('[data-drzwi=czeslaw]').click()
     gotowe(p)
     imiona = re.compile('Ania|Olek|Hania|Bartek|Zosia|Marta|Igor|Filip')
@@ -200,7 +200,7 @@ def trasa(b):
     sprawdz(p, 'zawodnik')
     tydzien = liczba(kafel(p, 'Cel tygodnia').split('\n')[1])
 
-    # 4. Czesław: trening na dziś, ból bez diagnozy i bez zmian w planie, zwykłe dziękuję.
+    # 4. Wiesław: trening na dziś, ból bez diagnozy i bez zmian w planie, zwykłe dziękuję.
     p.locator('[data-drzwi=czeslaw]').click()
     gotowe(p)
     assert trening.lower() in pytaj(p, 'Co mam dziś w planie?').lower()
@@ -209,7 +209,7 @@ def trasa(b):
     expect(p.locator('[data-propozycja]')).to_have_count(0)
     assert pytaj(p, 'Dziękuję')
     sprawdz(p, 'rozmowa')
-    print('Czesław sprawdzony')
+    print('Wiesław sprawdzony')
 
     # 5. Zapisany bieg od razu widać na „Dziś”, w „Moim dniu” i na ulicy Miasta Dobra.
     dzis(p)
@@ -336,7 +336,7 @@ def tydzien_i_konto(b):
     """Druga część trasy: ten sam tydzień na wszystkich ekranach, a potem Moje konto, cofnięta zgoda i usunięte konto."""
     p = okno(b)
     wejdz(p, 'Filip', 'Zawodnik')
-    # 1. Jeden tydzień, wiele ekranów: dziennik, cele, plan, forma, ulica, Czesław i karta u trenera mówią to samo.
+    # 1. Jeden tydzień, wiele ekranów: dziennik, cele, plan, forma, ulica, Wiesław i karta u trenera mówią to samo.
     tydzien_filipa = ten_sam_tydzien(p)
     a = okno(b)
     wejdz(a, 'Ania Jarzębina')
@@ -421,4 +421,4 @@ with tempfile.TemporaryDirectory(prefix='one-trasa-', ignore_cleanup_errors=True
 assert not obce, obce
 assert not bledy, bledy
 assert not wady, wady
-print('Trasa Dyrektora przeszła: ' + ' oraz '.join({'1': 'trener, zawodnik, Czesław, bieg, studio, jezioro i miasto w jednym produkcie', '2': 'jeden tydzień na wszystkich ekranach, cofnięta zgoda i usunięte konto'}[c] for c in CZESCI))
+print('Trasa Dyrektora przeszła: ' + ' oraz '.join({'1': 'trener, zawodnik, Wiesław, bieg, studio, jezioro i miasto w jednym produkcie', '2': 'jeden tydzień na wszystkich ekranach, cofnięta zgoda i usunięte konto'}[c] for c in CZESCI))

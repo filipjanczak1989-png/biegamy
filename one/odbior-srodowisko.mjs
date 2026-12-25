@@ -20,7 +20,7 @@ export const WYMAGANIA=[
   ['Node.js 24.12.0',()=>({ok:process.version==='v24.12.0',opis:process.version}),'wszystkie testy; inna wersja zmienia zachowanie node:sqlite i node:test'],
   ['strefa Europe/Warsaw',()=>{const s=Intl.DateTimeFormat().resolvedOptions().timeZone;return {ok:s==='Europe/Warsaw',opis:s}},'kalendarz odznak, tygodnie planu, próby Chromium'],
   ['node one/instaluj.mjs',()=>{
-    const brak=[['next-lokalny','Czesław Next'],['world/node_modules/three','World']].filter(([p])=>!existsSync(join(tu,p))).map(([,n])=>n)
+    const brak=[['next-lokalny','Wiesław Next'],['world/node_modules/three','World']].filter(([p])=>!existsSync(join(tu,p))).map(([,n])=>n)
     return {ok:!brak.length,opis:brak.length?'brak: '+brak.join(', '):'next-lokalny i world gotowe'}
   },'testy Android, Play, pakietu i serwera oraz większość prób Chromium'],
   ['rsync',()=>program('rsync',['--version'],/rsync\s+version 3\./),'kopie zapasowe i wydania (hosting-*)'],

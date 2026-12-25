@@ -1,4 +1,4 @@
-// Działania Czesława (Operation Czesław Intelligence, etap 4). Z rozmowy powstaje propozycja z konsekwencjami, a zapis następuje
+// Działania Wiesława (Operation Wiesław Intelligence, etap 4). Z rozmowy powstaje propozycja z konsekwencjami, a zapis następuje
 // wyłącznie po zatwierdzeniu przez uprawnionego człowieka, jego sesją. Dane syntetyczne, prawdziwy serwer One, bez modeli.
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -51,17 +51,17 @@ test('zawodnik: cel tygodnia, własny trening, przesunięcie i start powstają j
   for(const w of [cel,trening,przesun])await s.ok('czeslawZatwierdz',{id:w.propozycja.id},ania)
   assert.deepEqual(await stan(),{cel:40000,plan:['2026-12-25 Spokojny bieg 8000','2026-12-26 Interwały 12000'],starty:['Dycha Zimowa']})
   assert.deepEqual((await s.ok('czeslawPropozycje',{},ania)).propozycje,[])
-  // Dodanie mocnej jednostki obok innej mocnej: Czesław mówi o dwóch wymagających dniach z rzędu.
+  // Dodanie mocnej jednostki obok innej mocnej: Wiesław mówi o dwóch wymagających dniach z rzędu.
   const obok=await pytaj('Zaplanuj interwały 10 km w niedzielę')
   assert.match(czesc(obok,'hipoteza')[0],/Dzień obok jest mocna jednostka: Interwały \(2026-12-26\)/)
-  // Plan zmienił się po przygotowaniu propozycji: serwer odmawia, Czesław nie nadpisuje nowszego stanu.
+  // Plan zmienił się po przygotowaniu propozycji: serwer odmawia, Wiesław nie nadpisuje nowszego stanu.
   const stara=await pytaj('Dodaj spokojny bieg 5 km w poniedziałek')
   await s.ok('czeslawZatwierdz',{id:obok.propozycja.id},ania)
   assert.equal((await s.post('czeslawZatwierdz',{id:stara.propozycja.id},ania)).s,409)
   assert.ok(!(await stan()).plan.some(j=>j.includes('5000')))
 })
 
-test('prośba bez kompletu danych albo nie do wykonania: Czesław mówi, czego brakuje, i nie tworzy propozycji; zdanie nie wywoła niczego spoza listy',async t=>{
+test('prośba bez kompletu danych albo nie do wykonania: Wiesław mówi, czego brakuje, i nie tworzy propozycji; zdanie nie wywoła niczego spoza listy',async t=>{
   const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{s}=x
   const ania=await x.wejdz('ania'),pytaj=tekst=>s.ok('czeslaw',{tekst,miejsce:'ogolne'},ania)
   for(const [tekst,wzor] of [['Ustaw cel tygodnia',/potrzebuję jeszcze: ile kilometrów.*„Ustaw cel tygodnia na 40 km”/],['Dodaj trening w piątek',/potrzebuję jeszcze: dystans/],['Dodaj spokojny bieg 8 km',/potrzebuję jeszcze: dzień/],
@@ -164,7 +164,7 @@ test('reguły działań na podanych odczytach: konsekwencje z planu, formy i sta
   w=await r('Zleć interwały 8 km w piątek',{'plan-tygodnia':PLAN,forma:FORMA},{rola:'trener',cel:'ania'})
   assert.deepEqual(w.dane,{cel:'ania',data:'2026-12-25',typ:'Interwały',metry:8000,wersja:3})
   assert.match(w.konsekwencje.map(c=>c.tekst).join(' '),/Średnia zawodnika z ostatnich pełnych tygodni to 40 km\..*One zgłasza u zawodnika: szybki wzrost kilometrów/)
-  // Studio: jedna sala wystarcza bez nazwy, przy dwóch Czesław pyta; zajęcia o tej samej godzinie w tej samej sali są nazwane.
+  // Studio: jedna sala wystarcza bez nazwy, przy dwóch Wiesław pyta; zajęcia o tej samej godzinie w tej samej sali są nazwane.
   const studio={stanowiska:{stanowiska:[],miejsca:[{id:'a',nazwa:'Sala główna'}]},grafik:{zajecia:[{nazwa:'Siła',godzina:'18:30',miejsce:'a',limit:8,zapisanych:2}]}}
   w=await r('Dodaj zajęcia Joga o 18:30, 10 miejsc',studio,{rola:'wlasciciel'})
   assert.deepEqual([w.narzedzie,w.dane],['nowe-zajecia',{nazwa:'Joga',godzina:'18:30',limit:10,miejsce:'a'}])

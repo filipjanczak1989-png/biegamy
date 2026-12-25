@@ -1,6 +1,6 @@
-// Proaktywny Czesław (Czesław Next, etap 10, laboratorium). Dane wyłącznie syntetyczne, bez modeli.
+// Proaktywny Wiesław (Wiesław Next, etap 10, laboratorium). Dane wyłącznie syntetyczne, bez modeli.
 // Pilnowane granice: podpowiedź niczego nie zmienia, nie wysyła i nie decyduje; mówi, skąd się wzięła i co z niej wynika;
-// człowiek ją przyjmuje, odrzuca albo odkłada; Czesław nie zasypuje i nie wraca do tego, co już rozstrzygnięte.
+// człowiek ją przyjmuje, odrzuca albo odkłada; Wiesław nie zasypuje i nie wraca do tego, co już rozstrzygnięte.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {DatabaseSync} from 'node:sqlite'
@@ -37,7 +37,7 @@ test('zawodnik: osiem sytuacji z polecenia, każda z powodem, podstawą w danych
     assert.match(p.wygasa,/^\d{4}-\d{2}-\d{2}$/)
     assert.ok(p.wygasa>=(p===wtorek?'2026-12-22':DZIS),p.rodzaj+': podpowiedź nie rodzi się przeterminowana')
     assert.ok(typeof p.krok.pytanie==='string'||['dziennik','trening','zespol'].includes(p.krok.ekran),p.rodzaj)
-    // Żadna podpowiedź nie obiecuje, że Czesław coś zrobi za człowieka.
+    // Żadna podpowiedź nie obiecuje, że Wiesław coś zrobi za człowieka.
     assert.doesNotMatch(JSON.stringify(p),/wyślę|wysłałem|zmienię plan|zmieniłem|zapiszę Cię|zapisałem Cię|zdecydowałem/,p.rodzaj)
   }
   const po=r=>Object.fromEntries(w.map(p=>[p.rodzaj,p]))[r]
@@ -155,7 +155,7 @@ test('bez zasypywania: trzy naraz, jedna na rodzaj, sześć nowych na dobę; odr
   assert.deepEqual(m.kopia('ania'),[])
 })
 
-// Silnik na podanych odczytach: sprawdza, co Czesław czyta, i że decyzja niczego nie wykonuje.
+// Silnik na podanych odczytach: sprawdza, co Wiesław czyta, i że decyzja niczego nie wykonuje.
 function silnik({rola='zawodnik',dane={},teraz=Date.parse('2026-12-23T17:00:00Z')}={}){
   const kto={konto:rola==='trener'?'piotr':rola==='wlasciciel'?'ewa':'ania',org:'bm',rola},wolania=[]
   let czas=teraz
@@ -208,7 +208,7 @@ test('silnik, trener: brak planu na przyszły tydzień sprawdzany od czwartku, s
   const czw=silnik({rola:'trener',dane,teraz:Date.parse('2026-12-24T09:00:00Z')})
   const lista=await czw.cz.podpowiedzi('s')
   assert.deepEqual(lista.map(p=>[p.id,p.podstawa]),[['bez-planu:2026-12-28',['Tydzień od 2026-12-28: Ela.']]])
-  // Iga nie dała trenerowi zakresu planu: serwer odmawia, więc Czesław o niej milczy, zamiast zgadywać, że nie ma planu.
+  // Iga nie dała trenerowi zakresu planu: serwer odmawia, więc Wiesław o niej milczy, zamiast zgadywać, że nie ma planu.
   assert.doesNotMatch(JSON.stringify(lista),/Iga|Ania/)
   assert.deepEqual(czw.wolania.filter(x=>x.startsWith('tydzienPlanu')),['tydzienPlanu:ania','tydzienPlanu:ela','tydzienPlanu:iga'])
   // W środę plan na przyszły tydzień nie jest jeszcze tematem: żadnego odczytu planów zawodników.

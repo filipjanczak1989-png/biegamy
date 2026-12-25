@@ -136,7 +136,7 @@ export function rzadDrzwi(p,l,wykonaj){
 }
 function drzwi(p,{api,wykonaj,otworz,studio,doWorld},ka,dzis){
   const l=[],jezioro=wejscieDoWorld(doWorld)
-  if(maja('data-czeslaw'))l.push(['czeslaw','Czesław','Zapytaj o trening, formę albo start',()=>otworz('Czesław')])
+  if(maja('data-czeslaw'))l.push(['czeslaw','Wiesław','Zapytaj o trening, formę albo start',()=>otworz('Wiesław')])
   if(studio){
     const w=(ka?.wpisy??[]).find(x=>['zajecia','stanowisko'].includes(x.co)&&x.dzien>=dzis&&x.stan!=='obecny')
     l.push(['studio','Moje studio',w?(w.dzien===dzis?'Dziś':dzienPl(w.dzien))+(w.godzina?' '+w.godzina:'')+' · '+w.nazwa:'Zajęcia, stanowiska i karnet',studio])
@@ -152,7 +152,7 @@ function drzwi(p,{api,wykonaj,otworz,studio,doWorld},ka,dzis){
 // Trener i obsługa studia: te same drzwi, inne miejsca.
 export const drzwiPracy=(p,{wykonaj,otworz,studio,trener=false,czeslaw=true})=>rzadDrzwi(p,[
   ...(studio?[['studio',trener?'Zajęcia w studiu':'Studio OS',trener?'Grafik, obecności i stanowiska':'Kalendarz, recepcja, stanowiska i raporty',studio,!trener]]:[]),
-  ...(czeslaw&&maja('data-czeslaw')?[['czeslaw','Czesław',trener?'Kto wymaga uwagi i kto czeka na odpowiedź':'Wolne miejsca, stanowiska i sprzęt',()=>otworz('Czesław')]]:[])],wykonaj)
+  ...(czeslaw&&maja('data-czeslaw')?[['czeslaw','Wiesław',trener?'Kto wymaga uwagi i kto czeka na odpowiedź':'Wolne miejsca, stanowiska i sprzęt',()=>otworz('Wiesław')]]:[])],wykonaj)
 
 // Zawodnik wybiera, które kafle widzi i w jakiej kolejności. Dzisiejszy trening zostaje zawsze na górze. Wybór jest prywatny i idzie za kontem.
 const KAFLE=[['cel','Cel tygodnia',['Cel tygodnia','Kilometry tygodnia']],['tydzien','Plan tygodnia',['Plan tygodnia']],['forma','Forma',['Forma']],['start','Najbliższy start',['Najbliższy start']],['jedzenie','Jedzenie dziś',['Jedzenie dziś']],['ostatnie','Ostatni trening',['Ostatni trening']]]
@@ -197,7 +197,7 @@ async function odprawa(p,api,przycisk,otworz,trener=false){
   const tekst=el(b,'div')
   el(tekst,'small',trener?'Wiesław  /  Zespół':'Wiesław  /  Na dziś')
   const lead=el(tekst,'p','Sprawdzam plan…')
-  przycisk(b,'Porozmawiaj',()=>otworz('Czesław'))
+  przycisk(b,'Porozmawiaj',()=>otworz('Wiesław'))
   try{
     const {odprawa:o}=await api('czeslawStart',{miejsce:trener?'panel':'ogolne'})
     if(!b.isConnected)return
@@ -242,7 +242,7 @@ export async function centrumDnia(p,{api,przycisk,otworz,ustalCel,a,studio=null,
   if(an?.forma?.stan==='policzona')el(stan,'p','Forma · TSB '+znak(an.forma.dzis.tsb))
   dzis.dataset.centrum='dzień'
   if(maja('data-czeslaw')){
-    const w=przycisk(dzis,'Wiesław',()=>otworz('Czesław'))
+    const w=przycisk(dzis,'Wiesław',()=>otworz('Wiesław'))
     w.classList.add('s4-kontakt','s4-mobile')
   }
   const g=el(dzis,'p','','sig-nad')

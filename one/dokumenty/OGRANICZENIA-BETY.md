@@ -18,11 +18,11 @@ BiegaMy One nie zastępuje jeszcze BiegaMy.run. Stara aplikacja działa obok i n
 - **Dieta u trenera.** Trener nie widzi Twoich posiłków, także gdy zaznaczysz dla niego żywienie w zgodach.
 - **Produkty ze sklepu.** Biblioteka ma ponad 300 podstawowych produktów z amerykańskiej bazy USDA, bez marek i kodów kreskowych. Polski odpowiednik może się nieco różnić. Skład produktu ze sklepu przepisz z etykiety. Witamin i minerałów biblioteka nie podaje, możesz je wpisać do własnych produktów.
 - **Jadłospis i zakupy.** Widzisz je tylko Ty, trener ich nie zobaczy. Lista zakupów zna jedynie posiłki ze składnikami, a ilości podaje w gramach z przepisu, bez wielkości opakowań.
-- **Rozmowa z Czesławem.** W One nie ma sztucznej inteligencji, która zna Twoje treningi.
+- **Rozmowa z Wiesławem.** W One nie ma sztucznej inteligencji, która zna Twoje treningi.
 
 ## Laboratorium
 
-Czesław Next i World to pokazy. Czesław Next działa na przykładowych danych i nie zna Twoich treningów. World to gra: zna tylko opis Twojego planu na dziś i długości jego odcinków, a jej punkty i metry są wirtualne. Oba nie dają porad i nie wpływają na plan, odznaki ani Miasto Dobra.
+Wiesław Next i World to pokazy. Wiesław Next działa na przykładowych danych i nie zna Twoich treningów. World to gra: zna tylko opis Twojego planu na dziś i długości jego odcinków, a jej punkty i metry są wirtualne. Oba nie dają porad i nie wpływają na plan, odznaki ani Miasto Dobra.
 
 ## O czym pamiętać w dzienniku
 

@@ -127,7 +127,7 @@ header{background:#0b0d11ed;border-bottom:1px solid #ffffff25}
  #przyciski{bottom:27px}
 }
 
-/* Barwy SVG Next • popiersie Czesława */
+/* Barwy SVG Next • popiersie Wiesława */
 .cz-postac[data-wariant] .cz-glowa ellipse.cz-skora{fill:url(#twarz)}
 .cz-postac[data-wariant] .cz-czapka{fill:url(#czapka)}
 .cz-postac[data-wariant] .cz-gwizdek{fill:url(#metal)}
@@ -259,7 +259,7 @@ footer{background:linear-gradient(transparent,#07070ab3);box-sizing:border-box}
  #zegar{max-width:calc(94vw - 122px);box-sizing:border-box}
  #regulator{top:226px}
  .gra .trener{bottom:116px}
- /* Wybór drogi zajmuje miejsce dymku Czesława, więc nic go nie przykrywa także na małym telefonie. */
+ /* Wybór drogi zajmuje miejsce dymku Wiesława, więc nic go nie przykrywa także na małym telefonie. */
  #rozwidlenie{top:auto;bottom:112px;width:max-content;max-width:88vw;white-space:normal;text-align:center}
  .gra:has(#rozwidlenie:not([hidden])) .trener{display:none}
  #przyciski{bottom:27px}

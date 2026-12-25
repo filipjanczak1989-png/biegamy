@@ -62,11 +62,11 @@ function osoba(pliki,k,druga,nr){
     wiersze(db,'urzadzenia_push',[{...o,id:'tel-'+nr,skrot:'s'+nr,adres:'https://fcm.googleapis.com/'+K('telefon'),p256dh:'p',auth:'a',od:1}])
     wiersze(db,'regeneracja',[{...o,dzien:'2026-12-20',wersja:1,sen:450,hrv:55,tetno:48,zapisano:1}])
     wiersze(db,'zgody_porownan',[{...o,wersja:1,kategorie:'["rekordy"]',zapisano:1}])
-    wiersze(db,'czeslaw_rozmowy',[{...o,osobowosc:'asystent',kto:'czlowiek',tekst:K('pytanie do Czesława'),czas:1},{...o,osobowosc:'asystent',kto:'czeslaw',tekst:K('odpowiedź Czesława'),zrodlo:'lokalna',czas:1}])
+    wiersze(db,'czeslaw_rozmowy',[{...o,osobowosc:'asystent',kto:'czlowiek',tekst:K('pytanie do Wiesława'),czas:1},{...o,osobowosc:'asystent',kto:'czeslaw',tekst:K('odpowiedź Wiesława'),zrodlo:'lokalna',czas:1}])
     // Własna propozycja osoby i propozycja trenera, która jej dotyczy: obie znikają z jej kontem.
-    wiersze(db,'czeslaw_propozycje',[{...o,rola:'zawodnik',id:'p'+nr,narzedzie:'dodaj-start',typ:'zapiszStart',polecenie:JSON.stringify({nazwa:K('start od Czesława')}),opis:K('opis propozycji'),stan:'czeka',utworzono:1},
+    wiersze(db,'czeslaw_propozycje',[{...o,rola:'zawodnik',id:'p'+nr,narzedzie:'dodaj-start',typ:'zapiszStart',polecenie:JSON.stringify({nazwa:K('start od Wiesława')}),opis:K('opis propozycji'),stan:'czeka',utworzono:1},
       {org:ORG,konto:TOM,rola:'trener',id:'t'+nr,narzedzie:'notatka-o-zawodniku',typ:'zapiszNotatke',polecenie:JSON.stringify({cel:k,tekst:K('notatka z propozycji')}),opis:K('opis notatki'),stan:'czeka',utworzono:1}])
-    wiersze(db,'czeslaw_preferencje',[{...o,rodzaj:'cel',wartosc:K('preferencja u Czesława'),zrodlo:'reczne',zapisano:1,potwierdzono:1}])
+    wiersze(db,'czeslaw_preferencje',[{...o,rodzaj:'cel',wartosc:K('preferencja u Wiesława'),zrodlo:'reczne',zapisano:1,potwierdzono:1}])
     wiersze(db,'czeslaw_podpowiedzi',[{...o,rola:'zawodnik',klucz:'start:'+nr,rodzaj:K('rodzaj podpowiedzi'),stan:'odrzucona',pokazano:1,rozstrzygnieto:1}])
     wiersze(db,'profile_sportowe',[{...o,wersja:1,dane:JSON.stringify({uwagi:K('profil')}),zapisano:1}])
     wiersze(db,'zgloszenia_bolu',[{...o,id:String(nr).repeat(32),wersja:1,dzien:'2026-12-20',miejsce:'Kolano',strona:'lewa',nasilenie:'Lekki',wplyw:'Trenuję mniej',opis:K('ból'),stan:'trwa',dla:JSON.stringify([TOM,1]),zapisano:1}])

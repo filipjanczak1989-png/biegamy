@@ -1,5 +1,5 @@
-// Odczyt dla Czesława. Krótkie fakty do powiedzenia, liczone tymi samymi regułami co ekrany i w granicach roli, która pyta.
-// Nazwisk klientów tu nie ma. Drugiego silnika rozmowy też nie: słowa układa Czesław (one/czeslaw/).
+// Odczyt dla Wiesława. Krótkie fakty do powiedzenia, liczone tymi samymi regułami co ekrany i w granicach roli, która pyta.
+// Nazwisk klientów tu nie ma. Drugiego silnika rozmowy też nie: słowa układa Wiesław (one/czeslaw/).
 import {DOKUMENTY} from './witryna.mjs'
 import {RODZAJE_STANOWISK} from './obiekt.mjs'
 import {dzienOk,naMinuty,liczba,tekst,wymagaj,pola,wPolsce,dodajDni,naGodzine,zListy,koniecMiesiaca} from './wspolne.mjs'

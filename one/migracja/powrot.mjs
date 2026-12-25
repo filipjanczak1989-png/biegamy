@@ -166,7 +166,7 @@ function tylkoWOne(czytaj,org,osoba){
     zaplanowanePosilki:wiersze('jadlospis','SELECT konto FROM jadlospis WHERE org=?')}
 }
 
-// Czego ta aplikacja w ogóle nie zna: studio, World, Czesław, rozmowy zawodników i każdy następny moduł. Mówi o tym mapa danych, a nie czyjaś pamięć:
+// Czego ta aplikacja w ogóle nie zna: studio, World, Wiesław, rozmowy zawodników i każdy następny moduł. Mówi o tym mapa danych, a nie czyjaś pamięć:
 // każda tabela osoby spoza tej listy trafia do raportu pod swoją etykietą, z liczbą osób, które mają w niej cokolwiek.
 // Na liście jest to, co wraca tym plikiem, przyszło ze starej bazy, jest policzone wyżej albo jest tylko śladem technicznym tamtych.
 export const ROZLICZONE=Object.freeze({

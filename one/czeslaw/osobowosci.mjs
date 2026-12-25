@@ -1,4 +1,4 @@
-// Osobowości Czesława. To nie są osobne boty: jeden silnik, te same dane i te same uprawnienia, inny głos i inny zestaw narzędzi.
+// Osobowości Wiesława. To nie są osobne boty: jeden silnik, te same dane i te same uprawnienia, inny głos i inny zestaw narzędzi.
 // role: kto może rozmawiać z tą osobowością (rola z sesji, nigdy z żądania). narzedzia: odczyty, z których składa kontekst.
 // cel: cel bramy AI, przez który osobowość może zapytać model, albo null, gdy odpowiada wyłącznie lokalnie.
 // dzialania: czy z rozmowy mogą powstawać propozycje zmian (zawsze do zatwierdzenia przez człowieka).

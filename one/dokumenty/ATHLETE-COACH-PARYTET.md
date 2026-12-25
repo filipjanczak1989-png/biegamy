@@ -35,7 +35,7 @@ Punkt wyjścia z `PARYTET.md`, 61 wierszy: 37 działa, 12 częściowo, 9 brak, 0
 |---|---|---|
 | Budowanie treningu ze strukturą, seriami w seriach i zakresami | IV | DZIAŁA · `trening.test.mjs`, próba `trening` |
 | Czytanie treningu zapisanego słowami | IV | DZIAŁA · jw. |
-| Wspólne obliczenia sportowe dla profilu, trenera i Czesława | VII | DZIAŁA · `nauka.test.mjs`, `czeslaw-sport.test.mjs`. Przewyższenia i obciążenie z tętna nie, bo brak danych |
+| Wspólne obliczenia sportowe dla profilu, trenera i Wiesława | VII | DZIAŁA · `nauka.test.mjs`, `czeslaw-sport.test.mjs`. Przewyższenia i obciążenie z tętna nie, bo brak danych |
 | Szukanie, filtry, ulubieni i kolejność w panelu zespołu | VIII | DZIAŁA · `narzedzia-sportowca.test.mjs`, próba `narzedzia` |
 | Zmiany wielu treningów naraz z podglądem i cofnięciem | III, VIII | DZIAŁA · `operacje-planu.test.mjs`, próba `narzedzia` |
 | Kalendarz miesiąca, roku, bloku i przygotowań do startu | III | DZIAŁA · jw. |
@@ -59,8 +59,8 @@ Punkt wyjścia z `PARYTET.md`, 61 wierszy: 37 działa, 12 częściowo, 9 brak, 0
 | Godziny ciszy | XII | DZIAŁA w ustawieniach · `teczka.test.mjs`. Wysyłka na telefon nadal wyłączona |
 | TCX | XIII | ZAMKNIĘTE jak GPX · odczyt w Chromium, próba `narzedzia`. Zapis czeka na decyzję operatora |
 | Garmin, Polar, Suunto, COROS, Apple Health, Health Connect | XIII | BRAK. Wymagają umów i kont u producentów |
-| Czesław korzysta z tych samych obliczeń i nowych danych | XIV | DZIAŁA w laboratorium · `czeslaw-sport.test.mjs`. W Becie Czesława nie ma |
-| Czesław pisze szkice jednostek i mikrocykli | XIV | BRAK |
+| Wiesław korzysta z tych samych obliczeń i nowych danych | XIV | DZIAŁA w laboratorium · `czeslaw-sport.test.mjs`. W Becie Wiesława nie ma |
+| Wiesław pisze szkice jednostek i mikrocykli | XIV | BRAK |
 | Miesiąc pracy klubu | XV | DZIAŁA · `prawdziwy-miesiac.test.mjs`, zakres w `ATHLETE-COACH-TESTY.md` |
 
 Tabele uzupełniam po każdym etapie. Wiersz dostaje DZIAŁA dopiero z próbą, której nazwa stoi obok.

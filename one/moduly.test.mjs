@@ -44,7 +44,7 @@ test('serwer może moduł wyłączyć, ale nie włączy niedopuszczonego ani nie
 
 test('moduł z plikami spoza przypiętego wydania sam wypada, a sąsiad z tego samego źródła zostaje',()=>{
   const d=dopuszczenia([],{dziala:pasuje=>!pasuje('/next.html')})
-  assert.deepEqual(d.zamkniete,['Czesław Next'])
+  assert.deepEqual(d.zamkniete,['Wiesław Next'])
   assert.match(d.lista().find(m=>m.id==='czeslaw-next').powod,/nie zgadzają się z przypiętym wydaniem/)
   assert.deepEqual([d.adres('/next.html'),d.adres('/world/index.html'),d.adres('/silnik/czeslaw-next/body/sesja.mjs')],[true,false,false])
 })
@@ -65,7 +65,7 @@ test('niedopuszczony World znika z serwera i z menu, a konto, plan, dziennik i d
   assert.match(await (await get('/')).text(),/<html lang="pl"[^>]* data-zamkniete="World"/)
   assert.equal(await x.st('wynikGry',{...wynik,nr:2},ania),503)
   assert.deepEqual(await x.s.ok('historiaGry',{},ania),[{zrodlo:'gra',punkty:10,metry:26}],'dawny wynik należy do osoby')
-  // Czesław prowadzi ćwiczenia dalej, choć część jego sceny leży pod adresami World.
+  // Wiesław prowadzi ćwiczenia dalej, choć część jego sceny leży pod adresami World.
   for(const a of ['/world/alive.js','/world/postac.css','/podcast.html','/prowadzenie.mjs','/next.html','/tydzien.html'])assert.equal((await get(a)).status,200,a)
   const piotr=await x.wejdz('piotr','trener')
   await x.s.ok('zlecBieg',{cel:'ania',id:null,data:'2026-12-24',typ:'Spokojny bieg',metry:8000,wersja:0},piotr)
@@ -111,7 +111,7 @@ test('numer wydania zależy od tego, które moduły są zamknięte',()=>{
   assert.notEqual(numer(dopuszczenia().zamkniete),numer(dopuszczenia(['world']).zamkniete))
 })
 
-test('Czesław rozmawia tylko w laboratorium, a wyłączony znika razem z poleceniami',async t=>{
+test('Wiesław rozmawia tylko w laboratorium, a wyłączony znika razem z poleceniami',async t=>{
   let wylaczone=[]
   const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta',wylaczone:()=>wylaczone}}),strona=async()=>(await fetch(x.s.adres()+'/')).text(),kody=async id=>[await x.st('czeslawStart',{miejsce:'ogolne'},id),(await fetch(x.s.adres()+'/widok-czeslawa.mjs')).status]
   let ania=await x.wejdz('ania')

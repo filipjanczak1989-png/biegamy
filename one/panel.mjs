@@ -17,7 +17,7 @@ async function sekcja(typ,cel=null,od=null){
   otwarty=new AbortController()
   await widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal:otwarty.signal,od,generator:generatorPlanu,doWorld,studio:maStudioOs&&'studio' in root.dataset?studioOs:null})
 }
-// World otwarty z innego miejsca niż ekran startowy („Dziś”, rozmowa z Czesławem) dostaje ten sam plan dnia.
+// World otwarty z innego miejsca niż ekran startowy („Dziś”, rozmowa z Wiesławem) dostaje ten sam plan dnia.
 async function doWorld(){
   const a=await api('wlasne',{tydzien:true}),stan=await api('seria'),{tydzien}=await api('dzien')
   await pokazModul('World',a,stan,undefined,tydzien.biegowy)
@@ -31,7 +31,7 @@ async function studioOs(){
   zamknijModul()
   otwarty=new AbortController()
   await (await import('/studio/widok.mjs')).studioOs({root,el,przycisk,api,pokaz,sygnal:otwarty.signal,
-    rozmowa:document.documentElement.hasAttribute('data-czeslaw')&&['zawodnik','trener','wlasciciel','pracownik'].includes(root.dataset.rola)?()=>sekcja('Czesław'):null},{operator:root.dataset.rola==='operator'})
+    rozmowa:document.documentElement.hasAttribute('data-czeslaw')&&['zawodnik','trener','wlasciciel','pracownik'].includes(root.dataset.rola)?()=>sekcja('Wiesław'):null},{operator:root.dataset.rola==='operator'})
 }
 let otwarty
 function zamknijModul(){
@@ -52,10 +52,10 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
   const gora=el(root,'div','','wiersz')
   const wroc=()=>wykonaj(pokaz)
   przycisk(gora,'Wróć do tygodnia',pokaz)
-  el(gora,'small',a.nazwa+' · '+nazwa.replace('Czesław','Wiesław')+(beta?'':' · dane testowe'))
+  el(gora,'small',a.nazwa+' · '+nazwa+(beta?'':' · dane testowe'))
   const {LABORATORIUM,zamkniety,ZAMKNIETY}=lokalny?{}:await import('./laboratorium.mjs')
   if(sygnal.aborted)return
-  if(zamkniety?.(nazwa==='Mobilność'?'Czesław prowadzi ćwiczenia':nazwa)){
+  if(zamkniety?.(nazwa==='Mobilność'?'Wiesław prowadzi ćwiczenia':nazwa)){
     el(root,'p',ZAMKNIETY,'uwaga')
     return
   }
@@ -88,7 +88,7 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
     'Osobne dane demonstracyjne Next. Kamera, mikrofon i połączenia zewnętrzne są wyłączone.')
   opis.setAttribute('role','status')
   const okno=el(root,'iframe')
-  okno.title=nazwa.replace('Czesław','Wiesław')
+  okno.title=nazwa
   okno.setAttribute('sandbox','allow-scripts')
   if(gra){
     // Najpierw gra, pod nią wyjaśnienie i stan zapisu. Przycisk „Rozpocznij” mieści się dzięki temu na ekranie.
@@ -199,7 +199,7 @@ function znak(b){
   b.prepend(svg)
 }
 // Menu w stałych grupach. Nazwa spoza listy (na przykład nowa wizyta albo seria mobilności) trafia na początek, do spraw na dziś.
-const GRUPY_MENU=[['Na dziś',['Mój dzień','Wiesław','Czesław']],['Plan i trening',['Kalendarz','Plan i wykonanie','Dziennik treningów','Generator planu','Siła','Starty','Sprzęt','Historia']],['Wyniki',['Forma i analiza','Profil sportowy','Porównywarka','Cele','Wyzwania','Odznaki']],
+const GRUPY_MENU=[['Na dziś',['Mój dzień','Wiesław']],['Plan i trening',['Kalendarz','Plan i wykonanie','Dziennik treningów','Generator planu','Siła','Starty','Sprzęt','Historia']],['Wyniki',['Forma i analiza','Profil sportowy','Porównywarka','Cele','Wyzwania','Odznaki']],
   ['Zdrowie i jedzenie',['Jedzenie','Dziennik żywieniowy','Ból i dyskomfort']],['Ludzie',['Wiadomości','Powiadomienia','Społeczność','Pojedynki','Miasto Dobra','Profil']]]
 function grupujMenu(menu){
   const wszystkie=[...menu.children],znane=GRUPY_MENU.flatMap(g=>g[1])
@@ -238,7 +238,7 @@ async function sciezki(a,datowane){
     przycisk(menu,typ,()=>sekcja(typ))
   }
   if(!lokalny&&document.documentElement.hasAttribute('data-heritage'))for(const t of ['Plan i wykonanie','Dziennik treningów','Forma i analiza','Dziennik żywieniowy','Ból i dyskomfort','Profil sportowy','Porównywarka','Profil','Cele','Wyzwania','Pojedynki','Starty',...(beta?['Siła','Sprzęt']:[])])przycisk(menu,t,()=>sekcja(t))
-  if(!lokalny&&document.documentElement.hasAttribute('data-czeslaw'))przycisk(menu,'Wiesław',()=>sekcja('Czesław'))
+  if(!lokalny&&document.documentElement.hasAttribute('data-czeslaw'))przycisk(menu,'Wiesław',()=>sekcja('Wiesław'))
   if(!lokalny&&a.studio)przycisk(menu,'Moje wizyty',()=>sekcja('Moje wizyty'))
   if(!lokalny&&a.studio&&maStudioOs)przycisk(menu,'Moje studio',studioOs)
   if(!lokalny&&(a.zgoda||beta)){
@@ -294,7 +294,7 @@ async function sciezki(a,datowane){
     for(const b of menu.children)znak(b)
     grupujMenu(menu)
   }
-  if(!lokalny)(await import('./laboratorium.mjs')).laboratorium(root,{el,przycisk},['Czesław Next','World'],t=>pokazModul(t,a,stan,undefined,datowane))
+  if(!lokalny)(await import('./laboratorium.mjs')).laboratorium(root,{el,przycisk},['Wiesław Next','World'],t=>pokazModul(t,a,stan,undefined,datowane))
   if(lokalny){
     el(root,'p','Potwierdzenia zostają na tym urządzeniu. Zmiana tygodnia rozpoczyna nową serię.','sub')
     return
@@ -624,7 +624,7 @@ async function trener(k){
     przycisk(praca,'Poranny przegląd',()=>sekcja('Poranny przegląd'),'glowny')
     przycisk(praca,'Zespół',()=>sekcja('Zespół'))
     przycisk(praca,'Kalendarz',()=>sekcja('Kalendarz'))
-    if(document.documentElement.hasAttribute('data-czeslaw'))przycisk(praca,'Wiesław',()=>sekcja('Czesław'))
+    if(document.documentElement.hasAttribute('data-czeslaw'))przycisk(praca,'Wiesław',()=>sekcja('Wiesław'))
     przycisk(praca,'Warsztat planów',()=>sekcja('Warsztat planów'))
     przycisk(praca,'Porównanie zawodników',()=>sekcja('Porównanie zawodników'))
     if(maStudioOs&&k?.studio)przycisk(praca,'Zajęcia w studiu',studioOs)
@@ -839,7 +839,7 @@ async function studio(k){
   })
   if(wl)przycisk(czyny,'Podcast Studio',async()=>{
     const {zamkniety,ZAMKNIETY}=await import('./laboratorium.mjs')
-    if(zamkniety('Czesław prowadzi ćwiczenia'))return ZAMKNIETY
+    if(zamkniety('Wiesław prowadzi ćwiczenia'))return ZAMKNIETY
     zamknijModul()
     const {podcast}=await import('/podcast.mjs')
     otwarty=new AbortController()

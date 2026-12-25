@@ -163,7 +163,7 @@ test('warsztat trenera: zatwierdza się dokładnie to, co sprawdzono, a cofnięc
   assert.deepEqual([grupy,osoby.map(o=>[o.id,o.grupy])],[[],[['ania',[]]]],'grupy poprzedniego trenera zostają u niego')
 })
 
-test('tydzień w siedmiu nazwach: mobilność ma pierwszeństwo dla prowadzenia z Czesławem, a bez zgody jest pusty',async t=>{
+test('tydzień w siedmiu nazwach: mobilność ma pierwszeństwo dla prowadzenia z Wiesławem, a bez zgody jest pusty',async t=>{
   const x=await swiat(t,BETA),{ok}=x.s,piotr=await x.wejdz('piotr','trener')
   for(const [i,w] of [{typ:'Spokojny bieg',metry:8000},{typ:'Mobilność',metry:null,minuty:20}].entries())await ok('zlecBieg',{cel:'ania',id:null,data:WT,wersja:i,...w},piotr)
   const siatka=async()=>(await ok('wlasne',{},await x.wejdz('ania'))).plan

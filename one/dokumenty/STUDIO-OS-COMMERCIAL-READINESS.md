@@ -53,7 +53,7 @@ Rynek: przychody branży fitness w Polsce według PKD 93.13.Z to około 1,5 mld 
 2. Plan od prawdziwego trenera na stanowisku, bez wymiany maszyn.
 3. Klient widzi wszystko, co klub o nim zapisał. Właściciel nie widzi tętna ani planu.
 4. Arena, w której wygrywa udział we własnym celu.
-5. Czesław odpowiada z danych klubu, bez kosztu modelu językowego.
+5. Wiesław odpowiada z danych klubu, bez kosztu modelu językowego.
 
 ### Słabości
 
@@ -86,8 +86,8 @@ Pakiety są danymi, które operator zmienia w „Business Cloud”: funkcje, lic
 | Serwer, 2 rdzenie i 4 GB | od około 20 zł brutto miesięcznie | [rynek], `hosting/HOSTING.md` |
 | Druga lokalizacja kopii | kilka do dwudziestu złotych miesięcznie | [założenie] |
 | Ile klubów mieści jeden serwer | 5 klubów po 1000 klientów płynnie; 20 dopiero po zadaniach 1 i 2 ([Skala](STUDIO-OS.md)) | [pomiar] na 4 rdzeniach, nie na najtańszym serwerze |
-| Czesław w studiu | 0 zł: reguły na serwerze, żadne pytanie nie idzie do modelu | [pomiar] |
-| Czesław z modelem językowym | nie liczę, dopóki nie ma dostawcy, zgody i pomiaru długości rozmów | — |
+| Wiesław w studiu | 0 zł: reguły na serwerze, żadne pytanie nie idzie do modelu | [pomiar] |
+| Wiesław z modelem językowym | nie liczę, dopóki nie ma dostawcy, zgody i pomiaru długości rozmów | — |
 | Wsparcie jednego klubu | 1,5 godziny miesięcznie po rozruchu, 3 godziny w pilotażu | [założenie] |
 | Godzina pracy | 120 zł | [założenie] |
 | Stałe: utrzymanie, prawnik, księgowość, ubezpieczenie | 6 450 zł miesięcznie (40 godzin pracy, 1 500 zł usług i 150 zł serwerów z próbnym) | [założenie] |

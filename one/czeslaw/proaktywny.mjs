@@ -1,8 +1,8 @@
-// Proaktywny Czesław (Czesław Next, etap 10, laboratorium). Czesław sam zauważa sytuacje i przygotowuje podpowiedzi.
-// Podpowiedź to nie działanie. Czesław niczego nie zmienia w planie, nie wysyła wiadomości, nikogo nie zapisuje na zawody
+// Proaktywny Wiesław (Wiesław Next, etap 10, laboratorium). Wiesław sam zauważa sytuacje i przygotowuje podpowiedzi.
+// Podpowiedź to nie działanie. Wiesław niczego nie zmienia w planie, nie wysyła wiadomości, nikogo nie zapisuje na zawody
 // i nie decyduje za człowieka. Każda podpowiedź mówi: dlaczego powstała, na jakich danych stoi, co się stanie po przyjęciu
 // i co, jeśli zostanie pominięta, oraz do kiedy jest ważna. Człowiek ją przyjmuje, odrzuca albo odkłada.
-// Przyjęcie oddaje następny krok: pytanie, na które Czesław odpowie, albo miejsce w One, w którym człowiek zrobi to sam.
+// Przyjęcie oddaje następny krok: pytanie, na które Wiesław odpowie, albo miejsce w One, w którym człowiek zrobi to sam.
 //
 // Wykrywanie działa na żądanie, z tych samych odczytów i tą samą sesją co rozmowa. Nie ma zadań w tle ani powiadomień.
 // Zapisywana jest wyłącznie decyzja pod kluczem sytuacji („start:2027-01-03:14”), nigdy treść. Klucze podpowiedzi trenera
@@ -28,7 +28,7 @@ const czasS=s=>{
 const PROGI_STARTU=[1,3,7,14]
 // Sytuacje zawodnika. Każda funkcja dostaje odczyty (r) i zwraca podpowiedź albo null. Kolejność na liście to priorytet.
 const ZAWODNIK=[
-  // Sygnały One o obciążeniu: Czesław proponuje rozmowę z trenerem. Nie pisze do niego sam.
+  // Sygnały One o obciążeniu: Wiesław proponuje rozmowę z trenerem. Nie pisze do niego sam.
   r=>{
     const s=(r.forma?.sygnaly??[]).filter(x=>['szybki wzrost kilometrów','zmęczenie wyraźnie nad formą'].includes(x.rodzaj))
     if(!s.length)return null
@@ -161,7 +161,7 @@ export function wykryj(rola,r){
   return lista.map(f=>f(r)).filter(p=>p&&p.wygasa>=r.dzis)
 }
 
-const blad=(kod,powod)=>Object.assign(Error('Czesław: '+powod),{kod,powod})
+const blad=(kod,powod)=>Object.assign(Error('Wiesław: '+powod),{kod,powod})
 // Decyzje o podpowiedziach. stan: przyjeta, odrzucona, odlozona albo pokazana (żeby liczyć dzienny limit nowych).
 export function podpowiedzi(db,{zegar=Date.now}={}){
   db.exec(`CREATE TABLE IF NOT EXISTS czeslaw_podpowiedzi(

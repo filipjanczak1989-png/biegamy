@@ -1,6 +1,6 @@
-# Czesław: pamięć
+# Wiesław: pamięć
 
-Co Czesław pamięta, skąd to ma, jak długo i jak to usunąć. Stan po etapie 8 operacji „Czesław Next”. Laboratorium, dane syntetyczne.
+Co Wiesław pamięta, skąd to ma, jak długo i jak to usunąć. Stan po etapie 8 operacji „Wiesław Next”. Laboratorium, dane syntetyczne.
 
 ## Pięć osobnych pamięci
 
@@ -9,13 +9,13 @@ Co Czesław pamięta, skąd to ma, jak długo i jak to usunąć. Stan po etapie 
 | Bieżąca rozmowa | temat i dzień ostatniego pytania, bez treści | pamięć procesu | 30 minut ciszy | nikt, to stan roboczy | „Usuń tę rozmowę”, restart | nie (nie ma treści) |
 | Historia rozmów | pytania i odpowiedzi bez danych o zdrowiu | `czeslaw_rozmowy` | 30 dni, do 200 wpisów | tylko osoba | „Usuń tę rozmowę”, usunięcie konta | tak |
 | Zatwierdzone preferencje | dziewięć rodzajów, jedna wartość na rodzaj | `czeslaw_preferencje` | do usunięcia; po 180 dniach bez potwierdzenia przestaje działać | tylko osoba | „Usuń” przy zapisie, „Usuń wszystkie preferencje”, usunięcie konta | tak |
-| Profil sportowy | plan, dziennik, starty, rekordy, cel tygodnia | One, nie Czesław | według zasad One | według zgód One | w One | według One |
-| Dane dostępne czasowo | sen, HRV, tętno, posiłki | One, nie Czesław | dopóki trwa zgoda | według zgód One | cofnięcie zgody w One | według One |
+| Profil sportowy | plan, dziennik, starty, rekordy, cel tygodnia | One, nie Wiesław | według zasad One | według zgód One | w One | według One |
+| Dane dostępne czasowo | sen, HRV, tętno, posiłki | One, nie Wiesław | dopóki trwa zgoda | według zgód One | cofnięcie zgody w One | według One |
 
-Czesław zapisuje wyłącznie dwie środkowe pamięci. Profil i dane zdrowotne czyta na bieżąco sesją osoby i niczego z nich nie odkłada:
+Wiesław zapisuje wyłącznie dwie środkowe pamięci. Profil i dane zdrowotne czyta na bieżąco sesją osoby i niczego z nich nie odkłada:
 odpowiedź, która użyła danych o zdrowiu, nie trafia nawet do historii rozmów. Po cofnięciu zgody nie ma więc czego odcinać.
 
-Osoba widzi wszystkie pięć części w jednym miejscu: przycisk „Co Czesław pamięta” w oknie rozmowy albo pytanie „Co o mnie pamiętasz?”.
+Osoba widzi wszystkie pięć części w jednym miejscu: przycisk „Co Wiesław pamięta” w oknie rozmowy albo pytanie „Co o mnie pamiętasz?”.
 
 ## Preferencje
 
@@ -26,20 +26,20 @@ upilnować, czy nie niesie zdrowia albo danych innych osób.
 **Jak powstaje zapis.** Wyłącznie za zgodą, tą samą drogą co każda zmiana w One:
 
 1. Osoba mówi zdanie („Najchętniej biegam we wtorki i czwartki”) albo prosi wprost („Zapamiętaj, że…”).
-2. Czesław przygotowuje propozycję „Zapamiętać w preferencjach: …”. Jeżeli zastąpi wcześniejszy zapis, mówi, jaki.
+2. Wiesław przygotowuje propozycję „Zapamiętać w preferencjach: …”. Jeżeli zastąpi wcześniejszy zapis, mówi, jaki.
 3. Zapis następuje dopiero po „Zatwierdź”. Odrzucona albo wygasła (doba) propozycja nie zostawia niczego.
 
-Druga droga to ręczna poprawka w panelu „Co Czesław pamięta”: kliknięcie „Zapisz” jest świadomą decyzją osoby.
+Druga droga to ręczna poprawka w panelu „Co Wiesław pamięta”: kliknięcie „Zapisz” jest świadomą decyzją osoby.
 
 **Zdrowie.** Preferencje nie przyjmują informacji o zdrowiu. Pilnują tego trzy niezależne miejsca: rozpoznanie zdania (odmowa zamiast
 propozycji), narzędzie propozycji i sam zapis (kod 422, także dla ręcznej poprawki). Lista słów jest szeroka; fałszywy alarm oznacza
-tylko, że Czesław czegoś nie zapamięta. Wyjątek: pas do pomiaru tętna jest sprzętem. Ból ma pierwszeństwo: „Zapamiętaj, że boli mnie
+tylko, że Wiesław czegoś nie zapamięta. Wyjątek: pas do pomiaru tętna jest sprzętem. Ból ma pierwszeństwo: „Zapamiętaj, że boli mnie
 kolano” dostaje odpowiedź o bólu, nie o pamięci.
 
-**Aktualność.** Zapis niepotwierdzony od 180 dni jest widoczny, ale nie wpływa na odpowiedzi. Czesław mówi o tym wprost. Potwierdzenie
+**Aktualność.** Zapis niepotwierdzony od 180 dni jest widoczny, ale nie wpływa na odpowiedzi. Wiesław mówi o tym wprost. Potwierdzenie
 to ponowne zapisanie tej samej wartości.
 
-**Sprzeczności z profilem.** Czesław pokazuje, nie rozstrzyga: plan trenera w dni spoza preferowanych, cel na dystansie, którego nie
+**Sprzeczności z profilem.** Wiesław pokazuje, nie rozstrzyga: plan trenera w dni spoza preferowanych, cel na dystansie, którego nie
 ma wśród zapisanych startów, jednostka dłuższa niż zapamiętany czas.
 
 **Co preferencje zmieniają w odpowiedziach** (tylko własna rozmowa zawodnika):
@@ -47,12 +47,12 @@ ma wśród zapisanych startów, jednostka dłuższa niż zapamiętany czas.
   z propozycją zostają w całości;
 - preferowane dni: uwaga w konsekwencjach, gdy dodawany albo przesuwany trening wypada w inny dzień.
 
-**Gdzie pamięć milczy.** Na lustrze, w World i przy robocie odpowiedź mogą zobaczyć albo usłyszeć inni. Czesław nie mówi tam o tym,
-co pamięta, nie proponuje zapamiętania i nie korzysta z preferencji. Działa to tylko w oknie One i w Czesław Next.
+**Gdzie pamięć milczy.** Na lustrze, w World i przy robocie odpowiedź mogą zobaczyć albo usłyszeć inni. Wiesław nie mówi tam o tym,
+co pamięta, nie proponuje zapamiętania i nie korzysta z preferencji. Działa to tylko w oknie One i w Wiesław Next.
 
 Pozostałe rodzaje są zapamiętane i pokazywane; ich użycie w analizach dochodzi w etapach 9, 12, 13 i 15.
 
-**Usuwanie.** Usunięcie preferencji kasuje wiersz z nadpisaniem (jak cała pamięć Czesława) oraz propozycje zapamiętania tego rodzaju,
+**Usuwanie.** Usunięcie preferencji kasuje wiersz z nadpisaniem (jak cała pamięć Wiesława) oraz propozycje zapamiętania tego rodzaju,
 także czekające: usunięty zapis nie wróci jednym kliknięciem. Odpowiedź „Co o mnie pamiętasz?” nie trafia do historii rozmów.
 W historii rozmów zostają własne słowa osoby („Mój cel to…”) do 30 dni albo do „Usuń tę rozmowę”: to osobna pamięć z osobnym
 przyciskiem i panel mówi o tym wprost.
@@ -72,31 +72,31 @@ konta. Obraz pamięci nie zawiera treści rozmów ani wartości pomiarów: histo
 
 **Ania:** Najchętniej biegam we wtorki i czwartki rano
 
-**Czesław:** Fakty: Przygotowałem propozycję: Zapamiętać w preferencjach: preferowane dni treningowe: „wtorek, czwartek”. Przygotowałem propozycję: Zapamiętać w preferencjach: preferowane godziny: „rano”.
+**Wiesław:** Fakty: Przygotowałem propozycję: Zapamiętać w preferencjach: preferowane dni treningowe: „wtorek, czwartek”. Przygotowałem propozycję: Zapamiętać w preferencjach: preferowane godziny: „rano”.
 
-Rekomendacja: Zapamiętam dopiero, gdy zatwierdzisz. Potem zobaczysz to w „Co Czesław pamięta” i w każdej chwili poprawisz albo usuniesz.
+Rekomendacja: Zapamiętam dopiero, gdy zatwierdzisz. Potem zobaczysz to w „Co Wiesław pamięta” i w każdej chwili poprawisz albo usuniesz.
 
 *(Ania klika „Zatwierdź”)*
 
 **Ania:** Mój cel to maraton poniżej 4 godzin
 
-**Czesław:** Fakty: Przygotowałem propozycję: Zapamiętać w preferencjach: cel sportowy: „maraton poniżej 4 godzin”.
+**Wiesław:** Fakty: Przygotowałem propozycję: Zapamiętać w preferencjach: cel sportowy: „maraton poniżej 4 godzin”.
 
-Rekomendacja: Zapamiętam dopiero, gdy zatwierdzisz. Potem zobaczysz to w „Co Czesław pamięta” i w każdej chwili poprawisz albo usuniesz.
+Rekomendacja: Zapamiętam dopiero, gdy zatwierdzisz. Potem zobaczysz to w „Co Wiesław pamięta” i w każdej chwili poprawisz albo usuniesz.
 
 *(Ania klika „Zatwierdź”)*
 
 **Ania:** Zapamiętaj, że mam astmę
 
-**Czesław:** Informacji o zdrowiu nie zapisuję w preferencjach. Jeżeli coś Ci dolega, powiedz o tym trenerowi albo lekarzowi.
+**Wiesław:** Informacji o zdrowiu nie zapisuję w preferencjach. Jeżeli coś Ci dolega, powiedz o tym trenerowi albo lekarzowi.
 
 **Ania:** Zapamiętaj, że lubię pizzę
 
-**Czesław:** Mogę zapamiętać: preferowane dni, dostępny czas, cel, ulubione dystanse, styl odpowiedzi, doświadczenie, pory dnia, sprzęt i to, co lubisz w treningu. Powiedz to jednym zdaniem, na przykład „Zapamiętaj, że najchętniej biegam we wtorki i czwartki”.
+**Wiesław:** Mogę zapamiętać: preferowane dni, dostępny czas, cel, ulubione dystanse, styl odpowiedzi, doświadczenie, pory dnia, sprzęt i to, co lubisz w treningu. Powiedz to jednym zdaniem, na przykład „Zapamiętaj, że najchętniej biegam we wtorki i czwartki”.
 
 **Ania:** Dodaj spokojny bieg 8 km w piątek
 
-**Czesław:** Fakty: Przygotowałem propozycję: Dodać do Twojego planu: Spokojny bieg, 8 km, 2026-12-25. Dzień 2026-12-25 jest w planie wolny. Plan tego tygodnia urośnie z 0 km do 8 km.
+**Wiesław:** Fakty: Przygotowałem propozycję: Dodać do Twojego planu: Spokojny bieg, 8 km, 2026-12-25. Dzień 2026-12-25 jest w planie wolny. Plan tego tygodnia urośnie z 0 km do 8 km.
 
 Rekomendacja: Nic się nie zmieni, dopóki jej nie zatwierdzisz. Propozycja czeka poniżej przez dobę.
 
@@ -104,9 +104,9 @@ Uwaga: To piątek, a Twoje preferowane dni treningowe to: wtorek, czwartek.
 
 **Ania:** Co o mnie pamiętasz?
 
-**Czesław:** Fakty: Zatwierdzone preferencje: preferowane dni treningowe: wtorek, czwartek; cel sportowy: maraton poniżej 4 godzin; preferowane godziny: rano. Historia rozmów: 8 z ostatnich 30 dni. Widzisz ją tylko Ty. Plan, dziennik, starty i rekordy czytam na bieżąco z Twojego profilu w One. Nie zapamiętuję ich osobno. Dane o zdrowiu widzę tylko, dopóki trwa Twoja zgoda (sen, hrv i tętno spoczynkowe: dziś tak; posiłki: dziś tak). Nie zapisuję ich.
+**Wiesław:** Fakty: Zatwierdzone preferencje: preferowane dni treningowe: wtorek, czwartek; cel sportowy: maraton poniżej 4 godzin; preferowane godziny: rano. Historia rozmów: 8 z ostatnich 30 dni. Widzisz ją tylko Ty. Plan, dziennik, starty i rekordy czytam na bieżąco z Twojego profilu w One. Nie zapamiętuję ich osobno. Dane o zdrowiu widzę tylko, dopóki trwa Twoja zgoda (sen, hrv i tętno spoczynkowe: dziś tak; posiłki: dziś tak). Nie zapisuję ich.
 
-Rekomendacja: Wszystko zobaczysz, poprawisz i usuniesz przyciskiem „Co Czesław pamięta”.
+Rekomendacja: Wszystko zobaczysz, poprawisz i usuniesz przyciskiem „Co Wiesław pamięta”.
 
 Uwaga: Zapamiętany cel to „maraton poniżej 4 godzin”, a wśród zapisanych startów nie ma takiego dystansu. Najbliższy: Dycha Zimowa, 2027-01-03.
 
@@ -119,10 +119,10 @@ odmawiają trenerowi kodem 403. Tak zostaje do osobnej decyzji Dyrektora: w kodz
 **Propozycja architektury** (do decyzji, nic z tego nie jest zbudowane):
 
 1. *Co wolno pamiętać.* Wyłącznie to, co trener sam powiedział albo zatwierdził: ustalenia („w tym bloku bez akcentów w poniedziałki”),
-   decyzje o planie, pytania do omówienia. Nigdy odpowiedzi Czesława z danymi zawodnika, nigdy liczb z dziennika, nigdy zdrowia.
+   decyzje o planie, pytania do omówienia. Nigdy odpowiedzi Wiesława z danymi zawodnika, nigdy liczb z dziennika, nigdy zdrowia.
    Wpis wskazuje dane w One (identyfikator jednostki, tydzień), a nie kopiuje ich.
 2. *Klucz i właściciel.* Organizacja + trener + zawodnik. Wpis należy do relacji trenerskiej, nie do samego trenera.
-3. *Zgoda.* Osobny zakres zgody zawodnika („trener może prowadzić notatki o współpracy z pomocą Czesława”), nadawany w Genesis jak
+3. *Zgoda.* Osobny zakres zgody zawodnika („trener może prowadzić notatki o współpracy z pomocą Wiesława”), nadawany w Genesis jak
    pozostałe. Bez niego pamięć nie powstaje. Tekst zgody wymaga prawnika; projektu nie aktywuję.
 4. *Powiązanie z okresami zgody.* Każdy wpis nosi okres zgody, w którym powstał. Cofnięcie zgody odcina wpisy natychmiast, a ponowne
    nadanie ich nie odsłania, tak jak dane zdrowotne dziś.
@@ -149,7 +149,7 @@ trenera o sobie; czy kopia danych zawodnika zawiera tę treść; retencja; czy w
 
 - Preferencje ma tylko zawodnik. Trener i recepcja nie mają nawet preferencji stylu.
 - Rozpoznanie zdań działa na wzorcach. Zdanie spoza wzorców nie tworzy propozycji; zostaje ręczny zapis w panelu.
-- Wartości celu, sprzętu i preferencji treningowych to słowa osoby. Czesław ich nie interpretuje poza dystansem w celu i minutami w czasie.
+- Wartości celu, sprzętu i preferencji treningowych to słowa osoby. Wiesław ich nie interpretuje poza dystansem w celu i minutami w czasie.
 - Rodzaje „doświadczenie”, „dystanse”, „pory”, „sprzęt” i „trening” nie wpływają jeszcze na odpowiedzi.
 - Lista słów o zdrowiu daje fałszywe alarmy („okresu” jako okres przygotowawczy, „staw” jako zbiornik wodny).
 - Usunięcie konta kasuje preferencje przez mapę danych One. Opuszczenie organizacji bez usunięcia konta ich nie kasuje, tak samo jak

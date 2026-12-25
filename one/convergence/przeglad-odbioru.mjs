@@ -24,7 +24,7 @@ export function nazwyPolecen(){
   // Dlatego ich lista pochodzi z działającego klubu: to ten sam obiekt, z którego serwer wybiera polecenie.
   const uslugi=klub()
   try{for(const n of Object.keys(uslugi.trener))one.add(n)}finally{uslugi.zamknij()}
-  // Polecenia Czesława rejestruje most serwera, poza klubem.
+  // Polecenia Wiesława rejestruje most serwera, poza klubem.
   for(const n of POLECENIA_CZESLAWA)one.add(n)
   zbierz('convergence/tozsamosc.mjs',genesis)
   for(const p of readdirSync(tu('heritage/')).filter(n=>n.endsWith('.mjs')))zbierz('heritage/'+p,heritage)

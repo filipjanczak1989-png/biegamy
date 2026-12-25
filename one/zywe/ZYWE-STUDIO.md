@@ -1,6 +1,6 @@
 # Żywe studio: jedno wejście do całego One
 
-Jedno polecenie otwiera BiegaMy One takie, jakim ma być: studio pełne ludzi, trener z zespołem, zawodnicy z planem, Czesław, Jezioro Świetlik i rosnące Miasto Dobra. Ludzie, nazwiska i treningi są zmyślone. Wszystko działa na jednym komputerze i tam zostaje.
+Jedno polecenie otwiera BiegaMy One takie, jakim ma być: studio pełne ludzi, trener z zespołem, zawodnicy z planem, Wiesław, Jezioro Świetlik i rosnące Miasto Dobra. Ludzie, nazwiska i treningi są zmyślone. Wszystko działa na jednym komputerze i tam zostaje.
 
 ```bash
 node one/instaluj.mjs                                # raz, składniki wydania
@@ -34,7 +34,7 @@ Dopóki okno jest otwarte, klub żyje: maszyny wysyłają pomiary co trzy sekund
 |---|---|---|
 | 1. Trener | „Kim dziś jesteś?”, przy Filipie „Trener” | kto dziś trenuje, kto czeka na odpowiedź, kto nie ma planu. W „Warsztacie planów” leży gotowy szkic dla Igora |
 | 2. Zawodnik | pole „Kontekst”, „BiegaMy Studio / Zawodnik” | trening na dziś z odcinkami i słowami trenera, cel tygodnia, forma, start |
-| 3. Czesław | zdjęcie na „Dziś” | odpowiedzi z planu i dziennika. Czego nie wie, tego nie zmyśla |
+| 3. Wiesław | zdjęcie na „Dziś” | odpowiedzi z planu i dziennika. Czego nie wie, tego nie zmyśla |
 | 4. Studio | „Moje studio”, a jako właściciel „Studio OS” | karnet, zapisy, wolne stanowiska, plan na bieżnię, recepcja, raporty |
 | 5. Jezioro Świetlik | „Rozpocznij”, potem „Bieg” albo klawisz B | bieg bez trzymania klawisza. Metry są wirtualne |
 | 6. Miasto Dobra | „Wpisz wykonanie” na „Dziś”, zapisz bieg i wróć do miasta | Ulica Świetlików jest dłuższa o te kilometry |
@@ -52,9 +52,9 @@ Drugą stroną tej samej historii są Ania (zawodniczka), Ela (klientka studia b
 | 8. Zmiana planu | „Zespół”, „Plan” przy Ani, potem wejdź jako Ania | zmieniony trening jest u niej od razu, z historią zmian |
 | 9. Odczucia i odpowiedź | Ania, „Dziennik”, „Jak poszło?” z notatką dla trenera, potem Filip, „Dziennik” przy Ani | notatka, odpowiedź pod treningiem i jej odczytanie |
 | 10. Kalendarz trenera | „Trener”, „Kalendarz” | zajęcia, grafik, zawody, własne treningi, konsultacje i konflikty. „Umów konsultację” z Anią zobaczy też ona |
-| 11. Odprawa Czesława | „Czesław” jako trener, a potem jako zawodnik | trener słyszy, kto trenuje i kto czeka, zawodnik, ile ma kilometrów i co przed nim |
+| 11. Odprawa Wiesława | „Wiesław” jako trener, a potem jako zawodnik | trener słyszy, kto trenuje i kto czeka, zawodnik, ile ma kilometrów i co przed nim |
 | 12. Arena | „Arena” w nagłówku jako trener, kod do drugiego okna z Anią | wspólny bieg na numerach torów. Dziennik się nie zmienia |
-| 13. Podsumowanie | „Dziennik”, „Cele”, „Plan i wykonanie”, „Forma”, Czesław, a u trenera „Zespół” | te same kilometry, liczba biegów i plan na każdym ekranie |
+| 13. Podsumowanie | „Dziennik”, „Cele”, „Plan i wykonanie”, „Forma”, Wiesław, a u trenera „Zespół” | te same kilometry, liczba biegów i plan na każdym ekranie |
 | 14. Cofnięta zgoda | Ania, „Moje konto”, „Zgody”, „Cofnij: Treningi i raporty” | Filip od razu widzi tylko „Brak zgody na treningi”. U Ani nic nie znika |
 | 15. Usunięte konto | Ela, „Moje konto”, „Moje dane”, wpisz USUŃ KONTO | znika z wejścia i ze studia. Zmyślona osoba potwierdza się sama, bo nikt nie zna jej hasła |
 
@@ -89,7 +89,7 @@ Dane leżą w `one/zywe-lokalne/` (poza repozytorium). Budowa przerwana w połow
 - `one/zywe.test.mjs`: budowa, doganianie dni, spójność kilometrów, planów i ulicy, zegarek, odcięcie od Bety.
 - `one/zywe-flagship.test.mjs` i `one/convergence/proba-flagship.py`: skład klubu, historia, ruch maszyn i 78 ekranów sześciu osób w Chromium.
 - `one/ulica.test.mjs`: siedem zasad ulicy, w tym usunięcie konta.
-- `one/trasa.test.mjs`: Czesław o treningu, ból bez diagnozy i bez zapisu, słowa trenera tylko w oknie One.
+- `one/trasa.test.mjs`: Wiesław o treningu, ból bez diagnozy i bez zapisu, słowa trenera tylko w oknie One.
 - `one/convergence/proba-trasy.py`: cała trasa w prawdziwym Chromium, zapisany bieg w dzienniku i na ulicy, potem każdy ekran z menu bez surowych dat, ogonów po przecinku i pustych obrazów, na końcu telefon. Część druga: ten sam tydzień na wszystkich ekranach, cofnięta zgoda i usunięte konto.
 - `one/zywe-tydzien.test.mjs`: syntetyczny tydzień, ponad 3500 porównań modułów z kartką liczoną osobno.
 
@@ -99,11 +99,11 @@ Znalezione przy przejściu wszystkich ekranów jak zwykły człowiek. Daty w sł
 
 | Plik | Zmiana | Czyj |
 |---|---|---|
-| `panel.mjs`, `wpis-biegu.mjs` (wydzielony) | „Wpisz wykonanie” otwiera zapis biegu z dystansem z planu, a w dniu bez biegu formularz treningu z rodzajem i czasem z planu. Ten sam formularz stoi w „Dzienniku treningów”, gdzie wcześniej dało się dodać wszystko poza biegiem. World ma jedno wejście dla „Dziś” i Czesława. Właściciel w Becie nie widzi pustej listy członków, tylko drogę do Mojego konta. Terminy dalsze niż dwa tygodnie są zwinięte. Arena mówi, skąd wziąć kod | lokalna Astra |
+| `panel.mjs`, `wpis-biegu.mjs` (wydzielony) | „Wpisz wykonanie” otwiera zapis biegu z dystansem z planu, a w dniu bez biegu formularz treningu z rodzajem i czasem z planu. Ten sam formularz stoi w „Dzienniku treningów”, gdzie wcześniej dało się dodać wszystko poza biegiem. World ma jedno wejście dla „Dziś” i Wiesława. Właściciel w Becie nie widzi pustej listy członków, tylko drogę do Mojego konta. Terminy dalsze niż dwa tygodnie są zwinięte. Arena mówi, skąd wziąć kod | lokalna Astra |
 | `widok.mjs`, `okres.mjs`, `jadlo.mjs` | „Mój dzień” liczy kilometry z dziennika, tak samo jak „Dziś” (pokazywał 0). „Historia” zwija tygodnie starsze niż poprzedni, a raport zaczyna od bieżącego. Rozmowa z trenerem nie pojawia się u osoby, która sama jest swoim trenerem | lokalna Astra |
 | `rozmowy.mjs` | odpowiedź mówi `samTrener`, gdy trenerem jest ta sama osoba | lokalna Astra |
 | `widok-rozmow.mjs`, `widok-startu.mjs`, `widok-planu.mjs`, `widok-treningow.mjs`, `signature.css` | „Jutro” na „Dziś” także w niedzielę, powiadomienia tego samego rodzaju w jednym wierszu, cztery drzwi na „Dziś”, odcinki treningu jako lista, lista „Najpierw oni” zgodna z licznikiem, pole wyboru przed podpisem | Klaudiusz III |
-| `czeslaw/*`, `czeslaw-most.mjs`, `widok-czeslawa.mjs` | następny tydzień planu (w niedzielę „jutro” było poza tym, co Czesław widzi, a o przyszłym poniedziałku mówił, że jest wolny), zwykłe pytania biegacza i trenera („Kiedy mam interwały?”, „Ile w tym miesiącu?”, „Dam radę dychę w 41 minut?”, „Jak wczoraj poszło?”), trening z odcinkami i tempem, słowa trenera jako osobne pole tylko dla okna One, ból i nagłe objawy przed każdą inną odpowiedzią, zwykła rozmowa, nowy wygląd okna. `lokalne.mjs` jest przypięty, bo korzysta z niego World | Astra (Czesław) |
+| `czeslaw/*`, `czeslaw-most.mjs`, `widok-czeslawa.mjs` | następny tydzień planu (w niedzielę „jutro” było poza tym, co Wiesław widzi, a o przyszłym poniedziałku mówił, że jest wolny), zwykłe pytania biegacza i trenera („Kiedy mam interwały?”, „Ile w tym miesiącu?”, „Dam radę dychę w 41 minut?”, „Jak wczoraj poszło?”), trening z odcinkami i tempem, słowa trenera jako osobne pole tylko dla okna One, ból i nagłe objawy przed każdą inną odpowiedzią, zwykła rozmowa, nowy wygląd okna. `lokalne.mjs` jest przypięty, bo korzysta z niego World | Astra (Wiesław) |
 | `world/start.mjs`, `world/styl.css` | krótki dotyk „Bieg” albo B biegnie dalej sam. „Rozpocznij” mieści się na ekranie 1440 × 900 i 390 × 844 | lokalna Astra i Astra Cloud |
 | `heritage/akcje.mjs`, `heritage/most.mjs`, `heritage/wspolny.mjs`, `heritage/ciaglosc.mjs`, `heritage/spolecznosc.mjs`, nowe `heritage/ulica-one.mjs` i `heritage/ulica-scena.mjs` | żywa ulica liczona Twoim licznikiem i Twoim zachowaniem sumy po usunięciu konta. Udostępniony trening pokazywał znacznik chwili zamiast czasu biegu, teraz pokazuje czas. Wpis znajomego ma dzień publikacji i zwarty układ. Liczby w wyzwaniach bez ogonów | Astra Cloud |
 | `privacy-odbior.test.mjs` | zamek 6f zna ulicę z laboratorium i pilnuje, że nie ma jej nigdzie indziej | Klaudiusz II |

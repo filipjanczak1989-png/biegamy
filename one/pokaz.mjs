@@ -99,13 +99,13 @@ export function calyEkran({element,zmiana,poWyjsciu,sygnal,dokument=document,tim
 export function prezentacja({root,el,lista,api,powrot,sygnal,stanowiska}){
   root.replaceChildren()
   const pasek=el(root,'div','','wiersz')
-  el(pasek,'h1','Czesław oprowadza')
+  el(pasek,'h1','Wiesław oprowadza')
   const wybor=lista(pasek,'Trasa pokazu',[['pelna','Poznaj BiegaMy'],['skrot','Krótka wizyta']])
   const dzwiek=lista(pasek,'Prowadzenie',[['glos','Głos i tekst'],['tekst','Tylko tekst']])
   const ekran=el(root,'section','','pokazStudia')
   const naglowek=el(ekran,'h2','Wybierz trasę i uruchom pokaz')
   const scena=el(ekran,'iframe')
-  scena.title='Czesław w studiu'
+  scena.title='Wiesław w studiu'
   scena.src='/podcast.html#pokaz'
   const tekst=el(ekran,'p','Pokaz bez danych klientów. Dźwięk jest opcjonalny.')
   tekst.setAttribute('aria-live','polite')

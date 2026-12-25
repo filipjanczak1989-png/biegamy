@@ -63,7 +63,7 @@
 :root main .um-liczby .um-moje strong{color:var(--ds-pop)}
 :root:has(#ds-jasny:checked) main .um-meta b{color:#fff}
 :root main .um-okno{scrollbar-width:thin;scrollbar-color:#b76829 var(--papier)}
-/* Czesław – oprawa istniejącego stanu, bez interpretacji treści. */
+/* Wiesław – oprawa istniejącego stanu, bez interpretacji treści. */
 :root main .cz-kto{background:radial-gradient(ellipse at 50% 0%,#ec5a1b29,transparent 66%),var(--papier);border:1px solid var(--linia);border-radius:24px;padding:24px}
 :root main .cz-kto>img{outline:2px solid var(--ds-mark);outline-offset:5px;margin:9px}
 :root main .cz-kto h1{font-family:var(--naglowek);text-transform:uppercase;color:var(--ds-ink)}

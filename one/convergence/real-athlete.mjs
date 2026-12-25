@@ -146,7 +146,7 @@ test(process.argv.includes('--pliki')?'FIT i GPX • odczyt, decyzja i restart':
         const po=await odczyt()
         wyniki.push({rola,nazwa,...po})
         if(nazwa)assert.notEqual(po.tekst,przed.tekst)
-        if(['Kalendarz','Czesław Next','World'].includes(nazwa)){
+        if(['Kalendarz','Wiesław Next','World'].includes(nazwa)){
           assert.equal(await js("document.querySelector('main iframe')?.title"),nazwa)
           assert.doesNotMatch(po.tekst,/Brak zgodnej wersji/)
         }
@@ -160,7 +160,7 @@ test(process.argv.includes('--pliki')?'FIT i GPX • odczyt, decyzja i restart':
       }
     }
     if(!process.argv.includes('--zapis')){
-      for(const n of [null,'Mój dzień','Historia','Jedzenie','Odznaki','Miasto Dobra','Społeczność','Profil','Cele','Wyzwania','Pojedynki','Starty','Moje wizyty','Wiadomości','Kalendarz','Czesław Next','World'])await ekran('ania','zawodnik',n)
+      for(const n of [null,'Mój dzień','Historia','Jedzenie','Odznaki','Miasto Dobra','Społeczność','Profil','Cele','Wyzwania','Pojedynki','Starty','Moje wizyty','Wiadomości','Kalendarz','Wiesław Next','World'])await ekran('ania','zawodnik',n)
       for(const n of [null,'Raport sezonu','Analiza serii','Wiadomości'])await ekran('piotr','trener',n)
       for(const n of [null,'Podcast Studio','Oprowadź gościa'])await ekran('ewa','wlasciciel',n)
       console.log('Próby stron',wyniki.length,bledy)
