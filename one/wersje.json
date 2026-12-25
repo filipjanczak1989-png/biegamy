@@ -2,11 +2,11 @@
   "kalendarz.html": "f6d2229bcf6a9add732275c125e9486e87ca8964a5e223cb9ed2c8f9cb2e106f",
   "css/styl-biegamy.css": "ee45a46a5d5f9c634ace9c3a27ca326532a9abfa5641a477d7894b090bbba742",
   "logo_transparent.png": "688c3c9aa6011aa9f12aa07478dc8629bdacdfec74b53caf5c9a49c351d3cf09",
-  "world/index.html": "f97647e1476ca8de29a1e817274b2afd72a0d7434fa5566c74e9b506a75289ac",
-  "world/start.mjs": "9dab9e6ba3be817653baf5cc5a7ef9f16b2807bcf98d98727680ad33bc4f02f0",
-  "world/swiat.mjs": "3d27a6d286abf632cff03c1dfbda7fc4807ac09b0dd7f9684e2446b5ec771a14",
-  "world/postac.mjs": "6456809d0ed219027328f8dbda3945d5029a82f4def6e02359c325828c3a9fd0",
-  "world/styl.css": "66f867af34ce22ad11f54f04288b9ebf6b77d1d67d7a141d496b20dc6198f3ac",
+  "world/index.html": "44cb48d0f1fa79a892cd12e0f86bbf5f302129e754d1fb9667c5dbe0f8dd8bd1",
+  "world/start.mjs": "c1ebbc778893059f993c57b06bc3bf6b90334d859ecc64bed11e830f2960d52a",
+  "world/swiat.mjs": "ece449f1b6fa9defcf0ff7c528bfcc7913e6819366e137f217b1e99d25f7ff8d",
+  "world/postac.mjs": "7c68311819a04c9c0226fc09e349271bd3470ec089601779f22231bf072365f1",
+  "world/styl.css": "cdda3bbe4adc387c334461fef22284c8dcf2e3c13765dd3915ce18978cff8860",
   "world/portret.mjs": "93ebee17affdd70ae72be2351b2cde6fd0207297bb40eeb066743d784e57a827",
   "world/gra.mjs": "76d7b22f90e500ab2b7efc60f6b931a39a231e6b5d69d11e0fba99f561d04842",
   "world/trasy.mjs": "d8c0186bf57075839fe3d70a674de99317ec7b4af3922fae3f4f781a3fb2d824",
@@ -30,5 +30,8 @@
   "supabase/functions/_shared/reguly-treningow.mjs": "0c13a6701b3c348fb69b451a5118f9a85cb776627c2d055c9134a88bf2ddb1a7",
   "world/atlas.mjs": "b4e9e7171aea125215361a8056d3c7fa5ab3d5dc219213a3b08d7a02f3e10f1f",
   "one/czeslaw/lokalne.mjs": "1246cd47225b1fc041aa45f1283f1af499cea559ff0cf59b30671e252be09551",
-  "world/jezioro.mjs": "4218c1e8650a89c27ec5a439f675b93f1f7eb09d5f6015d3431df6ab21700cba"
+  "world/jezioro.mjs": "cf6bfb80a9a4876cc117afb3fd52140a8005dd46f9d8eb8c267640af2ecac5d0",
+  "world/zycie.mjs": "be76e3bb59a0552f115681c4e6f96b3d95d8366de3de55f23cba3503bfd1ddd0",
+  "world/kolekcja.mjs": "eb554a710201244b92f7a69ad05c90139fcdb3a230190fa06dc3eb61e6b79973",
+  "world/audio-world.mjs": "eacae0cc8145e0860b1a92c12ee8b98511c70c4f25926e8633666f67fe2b6f9f"
 }

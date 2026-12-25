@@ -2,7 +2,7 @@
 <html lang="pl">
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>BiegaMy World • Universe</title>
-<link rel="stylesheet" href="/postac.css"><link rel="stylesheet" href="/alive.css"><link rel="stylesheet" href="/styl.css">
+<link rel="stylesheet" href="/styl.css">
 <body>
 <canvas aria-label="Trasa wokół jeziora"></canvas>
 <header><div class="marka"><svg viewBox="72 101 179 60" width="125" height="42" aria-label="BiegaMy" role="img">
@@ -10,14 +10,17 @@
 <image href="/logo.png" width="380" height="253" filter="url(#barwy)" clip-path="url(#znak)"/></svg>WORLD 4.0</div>
 <div class="pomiar"><div>Czas<b id="czas">00:00</b></div><div>Trasa<b id="metry">0 m</b></div><div>Punkty<b id="punkty">0</b></div></div>
 <div><button id="pauza" hidden>Pauza</button> <button id="stop" hidden>■ Stop</button></div></header>
+<output id="alarm" role="alert" hidden></output>
 <progress max="800" value="0" aria-label="Trasa 800 m"></progress>
 <div id="menu">
 <small>WORLD / ATLAS · Tylko wirtualne</small>
 <h1>Jezioro<br><span>Świetlik</span></h1>
 <section id="wezel" hidden></section>
 <details id="atlas"><summary>Mapa i profil trasy</summary><div id="mapa"></div><small id="profil"></small><label>Własna trasa · numery sektorów z mapy, na przykład 12321<input id="marszruta" maxlength="50" inputmode="numeric" autocomplete="off"></label>
+<label>Wyprawy<select id="szczegolna"><option value="">Wybierz trasę</option><option value="dzien">Widok dnia · wyzwanie wirtualne</option><option value="123">Ze Świetlika na przełęcz · 2,4 km</option><option value="654">Z trybun nad ocean · 2,4 km</option><option value="234561">Sześć widoków · 4,8 km</option></select></label>
+<label>Limit prędkości do komentarza (km/h)<input type="number" id="limitTempa" min="1" max="45" placeholder="Opcjonalny"></label>
 <button id="dodaj">Zapisz w ulubionych</button><div id="trasy"></div><p id="kronika" role="status"></p></details>
-<p id="info">Przygotowuję trasę…</p>
+<output id="kartka" hidden></output><p id="info">Przygotowuję trasę…</p>
 <fieldset>
 <label>Środowisko<select id="szlak"></select></label>
 <label>Wyprawa<select id="etapy"></select></label>
@@ -26,12 +29,12 @@
 <label>Tryb<select id="tryb"><option value="przygoda">Przygoda</option><option value="trening">Swobodny bieg</option><option value="dzieci">Spokojna gra</option><option value="rower">Rower</option></select></label>
 <label>Napęd<select id="naped"><option value="klawisze">Klawiatura</option><option value="symulator">Bieżnia • symulator</option><option value="ruch">Ruch • symulator</option></select></label>
 <label>Partner • symulacja<select id="partner"><option value="0">Bez partnera</option><option value="2">7,2 km/h</option><option value="3">10,8 km/h</option><option value="5">18 km/h</option><option value="8">28,8 km/h</option></select></label>
-<label>Komentarze<select id="czestosc"><option value="0">Na bieżąco</option><option value="20">Co 20 s</option><option value="60">Co minutę</option><option value="-1">Wyłączone</option></select></label>
-<label>Czesław<select id="stylC"><option value="przewodnik">Przewodnik</option><option value="spokojny">Komentator</option><option value="sport">Sportowy</option><option value="liczby">Tylko etapy</option></select></label>
+<label>Komentarze<select id="czestosc"><option value="0">Na bieżąco</option><option value="20">Co 20 s</option><option value="60">Co minutę</option><option value="-1">Cisza</option></select></label>
+<label>Wiesław<select id="stylC"><option value="przewodnik">Przewodnik</option><option value="spokojny">Komentator</option><option value="sport">Sportowy</option><option value="liczby">Tylko etapy</option></select></label>
 <label>Grafika<select id="grafika"><option>Potato</option><option>Low</option><option selected>Medium</option><option>High</option><option>Ultra</option></select></label>
 <label>Światło<select id="pora"><option value="wschod">Świt</option><option value="zlota">Złota godzina</option><option value="dzien">Dzień</option><option value="wieczor">Zachód</option><option value="noc">Noc</option></select></label>
 </fieldset>
-<div class="opcje"><label><input id="lekt" type="checkbox" disabled> Głos Czesława</label>
+<div class="opcje"><label><input id="lekt" type="checkbox" disabled> Głos Wiesława</label>
 <label id="skoki"><input type="checkbox" id="bez"> Bez podskoków</label></div><small id="stanGlosu">Napisy · sprawdzam głos lokalny</small>
 <p id="wczoraj"></p><p id="splity" hidden></p>
 <button id="wznow" hidden>Wznów wyprawę</button>
@@ -40,13 +43,19 @@
 <aside id="panel">
 <button id="obraz" aria-expanded="false" aria-controls="ustawienia"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 7h6m4 0h10M2 17h11m4 0h5"/><circle cx="10" cy="7" r="2.5"/><circle cx="15" cy="17" r="2.5"/></svg> Widok</button>
 <div id="ustawienia" hidden>
-<label>Kamera<select id="kamera"><option>Pościg</option><option>Blisko</option><option>Oczy</option><option>Bok</option><option>Panorama</option><option>Dron</option><option>Film</option></select></label>
+<label>Kamera<select id="kamera"><option>Pościg</option><option>Blisko</option><option>Oczy</option><option>Bok</option><option>Panorama</option><option>Dron</option><option>Przy trasie</option><option>Film</option></select></label>
 <label>Interfejs<select id="uklad"><option>Trening</option><option>Minimalny</option><option>Pro</option><option>Kinowy</option><option>Studio</option><option>Transmisja</option></select></label>
 <label>Pogoda<select id="pogoda3"></select></label>
 <label>Postać<select id="stroj"><option value="klub">Klub • M</option><option value="warkocz">Klub • K</option><option value="mieta">Turkus • K</option></select></label>
-<label>Czesław<select id="trener3"><option>Przy trasie</option><option>Obok</option><option>Wyłącz</option></select></label>
+<label>Wiesław<select id="trener3"><option>Przy trasie</option><option>Obok</option><option>Wyłącz</option></select></label>
 <label>Grafika<select id="grafika3"></select></label>
 <label><input type="checkbox" id="stabilna"> Mniej ruchu</label>
+<label>Polska<select id="sezon"><option>Lato</option><option>Jesień</option><option>Zima</option><option>Wiosna</option></select></label>
+<label>Stadion<select id="wariantA"><option>Klub</option><option>Spokojnie</option><option>Zawody</option><option>Mityng</option><option>Finał</option></select></label>
+<label><input type="checkbox" id="audio"> Dźwięki</label>
+<label>Tło<input type="range" id="tlo" value="35"></label>
+<label>Ruch<input type="range" id="ruchAudio" value="50"></label>
+<label>Sygnały<input type="range" id="sygnaly" value="55"></label>
 <button id="pelny">Pełny ekran</button>
 </div></aside>
 <div id="hud" hidden>
@@ -71,7 +80,7 @@
 <label id="suwak">Kadencja <input id="kadencja" type="range" min="0" max="190" step="1" value="150"></label>
 <label id="puls" hidden>Strefa · symulacja<select id="strefa"><option value="">Brak</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option></select></label>
 </div></div>
-<div class="trener"><!--trener--><div><small>Czesław</small><p role="status" id="tekst">Zaczynamy spokojnie. Każdą przeszkodę możesz ominąć.</p></div></div>
+<div class="trener"><div id="trener"><img id="cz-postac" src="/wieslaw.webp" alt=""></div><div><small>Wiesław</small><p role="status" id="tekst">Witaj na trasie. Zaczynamy spokojnie.</p></div></div>
 <footer>Wirtualna trasa &nbsp; • &nbsp; Tylko gra<span id="skala"></span> <span id="fps"></span></footer>
-<script src="/alive.js"></script><script type="module" src="/start.mjs"></script>
+<script type="module" src="/start.mjs"></script>
 </body></html>

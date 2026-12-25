@@ -1,8 +1,10 @@
 import {komentarzWorld} from './lokalne.mjs'
 import {szlaki,proba,komunikat as ocena} from './trasy.mjs'
-import {portret} from './portret.mjs'
+import {miejsca} from './zycie.mjs'
+import {dzwieki} from './audio-world.mjs'
 import {kadr,regulator,gra,naped,ruch,petlaKlatek,sladKlatek,czasKlatki} from './gra.mjs'
 const $=id=>document.getElementById(id)
+const fx=dzwieki($)
 const canvas=document.querySelector('canvas')
 let swiat,g=gra(),ujecie=0,biegnie=false,ostatni=0,klatki=0,od=0
 let komunikat='',gest='',waznyDo=0,ostatniaProba=0
@@ -73,6 +75,7 @@ function opisPauzy(typ,ms=0){
   canvas.dataset.logikaMs=logikaMs.toFixed(2)
   canvas.dataset.renderMs=renderMs.toFixed(2)
   zapiszPomiar()
+  if(!typ)$('alarm').hidden=true
   canvas.dataset.pauza=typ
   canvas.dataset.opoznienie=String(Math.round(ms))
   $('swiatlo').disabled=g.s.stan==='pauza'
@@ -94,39 +97,62 @@ function cisza(){
   if(!wypowiedz)return
   wypowiedz=null
   syn.cancel()
-  $('trener').classList.remove('mowa')
-  $('trener').querySelector('.cz-postac').dataset.usta='0'
+  if(swiat)swiat.opcje.usta=0
 }
 $('lekt').onchange=cisza
 function powiedz(tekst){
   if(!$('lekt').checked||!glos)return
   const w=wypowiedz=new SpeechSynthesisUtterance(tekst)
-  const trener=$('trener'),twarz=trener.querySelector('.cz-postac')
   w.voice=glos
   w.lang=glos.lang
-  const poza=trener.dataset.stan
-  const usta=twarz.dataset.usta
-  w.onstart=()=>{
-    if(w!==wypowiedz)return
-    trener.classList.add('mowa')
-    if(poza==='skupienie')BM_NEXT_ALIVE.ustaw(trener,'mowi')
-    twarz.dataset.usta='2'
-  }
   w.onboundary=e=>{
     if(w!==wypowiedz)return
     const c=tekst.slice(e.charIndex).match(/[aeiouyóąę]/i)?.[0]
-    twarz.dataset.usta=!c?'0':/[ouó]/i.test(c)?'3':/[aą]/i.test(c)?'4':'2'
+    swiat.opcje.usta=!c?0:/[ouó]/i.test(c)?3:/[aą]/i.test(c)?4:2
   }
   w.onend=w.onerror=()=>{
     if(w!==wypowiedz)return
     wypowiedz=null
-    trener.classList.remove('mowa')
-    BM_NEXT_ALIVE.ustaw(trener,poza,Math.max(1,g.s.monety))
-    twarz.dataset.usta=usta
+    swiat.opcje.usta=0
   }
   syn.speak(w)
 }
-portret($('trener'))
+const milczy=()=>+$('czestosc').value<0||$('trener3').value==='Wyłącz'
+let rekord=false,odkrycia=new Set(),spotkania=new Set(),przekroczenie=0
+function spotkanie(){
+  const s=g.s,id=canvas.dataset.trasa
+  if(s.stan!=='gra')return
+  const raz=(k,t,poza='skupienie')=>{
+    if(spotkania.has(k))return
+    if(mow(t,poza))spotkania.add(k)
+  }
+  if(s.m>=42&&!odkrycia.has(id)){
+    odkrycia.add(id)
+    if(!pilot)raz('punkt',miejsca[id]+'.','macha')
+  }
+  const limit=$('limitTempa').valueAsNumber
+  przekroczenie=limit>=1&&limit<=45&&s.v*3.6>limit*1.03?przekroczenie||s.t:0
+  if(przekroczenie&&s.t-przekroczenie>=3)
+    raz('limit',id==='iten'?'Powyżej limitu. Spokojnie, Kenijczyków gonimy w przyszłym tygodniu.':'Powyżej ustawionego limitu. Wróć do swojego rytmu.','zegarek')
+  if(pilot)return
+  if(s.m>685&&wyprawa.droga.length===wyprawa.n)raz('finisz','Ostatnia prosta. Utrzymaj swój rytm.','macha')
+  if(!spotkania.has('gora')&&s.m>70&&s.m<650&&swiat.szlak(s.m+30).y-swiat.szlak(s.m).y>.86)raz('gora',s.tryb==='rower'?'Przed nami podjazd. Utrzymaj rytm.':'Za chwilę pod górę. Krótszy krok, równy rytm.')
+}
+$('szczegolna').onchange=e=>{
+  if(e.target.value==='dzien'){
+    // Lokalna propozycja, bez zdarzenia na serwerze i bez nowych nagród.
+    const d=new Date()
+    const i=Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000)%6
+    wybierzDroge([i])
+    $('format').value='wyzwanie'
+    $('format').dispatchEvent(new Event('change'))
+    $('pora').value=['zlota','wschod','dzien','wieczor','noc','noc'][i]
+    $('pora').onchange()
+    if(i===5){$('wariantA').value='Finał';widok()}
+    napis('kronika','Widok dnia · '+miejsca[szlaki[i].id]+' · zbierz 12 obręczy i ukończ 800 m.')
+  }else if(e.target.value)wybierzDroge(Array.from(e.target.value,x=>Number(x)-1))
+  e.target.value=''
+}
 function relacja(zdarzenie){
   const metry=(wyprawa.droga.length-1)*800+g.s.m
   const slowa=komentarzWorld({zdarzenie,metry,sekundy:wyprawa.t+g.s.t})
@@ -137,23 +163,26 @@ function relacja(zdarzenie){
 }
 let komunikatOd=-Infinity,ostatniaV=0,tempoOd=0,zapowiedz=-1
 function live(typ){
-  if(+$('czestosc').value<0)return
+  if(milczy())return
   const detail=Object.freeze({typ,rola:$('stylC').value,etap:blok,metry:Math.floor((wyprawa.droga.length-1)*800+g.s.m),sekundy:Math.floor(wyprawa.t+g.s.t)})
   window.dispatchEvent(new CustomEvent('czeslaw:world',{detail}))
 }
 $('czestosc').onchange=()=>{
   cisza()
-  if(+$('czestosc').value<0)napis('tekst','')
+  widok()
 }
 // Odstęp i wyłącznik dotyczą komentarzy. Powód przerwy i stan obrazu stoją na ekranie zawsze, a głos milczy, gdy człowiek go wyłączył.
 function mow(t,stan='skupienie',wazne=false){
   const teraz=performance.now(),odstep=+$('czestosc').value
-  if(!wazne&&(odstep<0||teraz-komunikatOd<odstep*1000))return
+  if(wazne){napis('alarm',t);$('alarm').hidden=false;cisza()}
+  if(milczy()||!wazne&&teraz-komunikatOd<Math.max(3,odstep)*1000)return false
   komunikatOd=teraz
   cisza()
   $('tekst').textContent=t
-  BM_NEXT_ALIVE.ustaw($('trener'),stan,Math.max(1,g.s.monety))
+  swiat.opcje.stan=wazne?'spoczynek':({brawo:'gratulacje',witaj:'powitanie',liczy:'wyjasnianie',macha:'motywowanie',zegarek:'namysl'})[stan]??'mowienie'
+  $('trener').dataset.stan=swiat.opcje.stan
   if(!document.hidden&&odstep>=0)powiedz(t)
+  return true
 }
 function ustaw(){
   celSesji()
@@ -182,7 +211,7 @@ function ustaw(){
   wyswietl()
   rysuj(0)
 }
-// Jedna pogoda dla obu paneli i dla sceny. Opad, śnieg i liście rysuje dziś tylko dolina Świetlika (jezioro.mjs), pozostałe trasy mają mgłę i deszcz.
+// Jedna pogoda dla obu paneli i dla sceny. Wspólne cząstki obsługuje jezioro.mjs.
 const POGODY={sucho:'Pogodnie',mgla:'Mgła',deszcz:'Deszcz',snieg:'Śnieg',kurz:'Kurz',liscie:'Liście'}
 function widok(){
   const o=swiat.opcje
@@ -191,7 +220,11 @@ function widok(){
   o.stabilna=$('stabilna').checked
   o.trener=$('trener3').value
   document.body.dataset.uklad=$('uklad').value
-  document.body.classList.toggle('cisza',o.trener==='Wyłącz')
+  o.sezon=$('sezon').value
+  o.arena=$('wariantA').value
+  o.cisza=milczy()
+  if(o.cisza){cisza();napis('tekst','')}
+  document.body.classList.toggle('cisza',o.cisza)
   $('grafika3').value=$('grafika').value
   $('pogoda3').value=$('pogoda').value
   const p=Array.from({length:161},(_,i)=>swiat.szlak(i*5))
@@ -200,6 +233,7 @@ function widok(){
 }
 function rysuj(dt){
   if(brakObrazu)return
+  fx.aktualizuj(g.s,canvas.dataset.trasa)
   swiat.rysuj(kadr(g,$('stroj').value,ujecie),dt)
   napis('skala',canvas.dataset.skala==='100'?'':' · obraz '+canvas.dataset.skala+'%')
   if(dt===0)canvas.dataset.scena=JSON.stringify(swiat.info())
@@ -230,8 +264,14 @@ let wyprawa,zapisana,cykl=-1,arenaOd=null,ostatnieM=-1,pakiet=null,ostatnieT=-1,
 window.addEventListener('message',e=>{
   if(parent===window||e.source!==parent||e.origin!==location.origin)return
   const w=e.data
+  if(w?.typ==='toryWorld'){swiat?.arena(w);return}
   if(w?.typ==='arena'){
     arenaOd=performance.now()+w.za
+    const startAreny=arenaOd
+    for(const n of [3,2,1])if(w.za>=n*1000)setTimeout(()=>{
+      if(arenaOd===startAreny&&g.s.stan!=='gra'&&!document.hidden&&startAreny>performance.now()&&!milczy())
+        napis('tekst','Start za '+n+'…')
+    },w.za-n*1000)
     powrotAreny=w.metry??0
     trybAreny=w.format==='rower'?'rower':'trening'
     $('tryb').value=trybAreny
@@ -466,10 +506,18 @@ function start(z=null){
   $('regulator').hidden=przycisk('bieg').hidden
   $('suwak').hidden=!przycisk('bieg').hidden||$('naped').value==='studio'
   $('puls').hidden=wyprawa.naped!=='symulator'||!lista?.some(x=>x.strefa)
+  $('kartka').hidden=true
+  $('alarm').hidden=true
+  if(!z||z.punkt)odkrycia=new Set(wyprawa.droga.slice(0,-1).map(i=>szlaki[i].id))
+  spotkania.clear()
+  przekroczenie=0
+  rekord=false
+  swiat.opcje.odcinek=wyprawa.droga.length-1
+  komunikatOd=-Infinity
   ostatniaV=tempoOd=0
   zapowiedz=-1
   live(z?'wznowienie':'start')
-  mow(relacja('start')+' '+($('format').value==='wyzwanie'?'Zbierz dwanaście obręczy i dotrzyj do mety.':$('format').value==='zawody'?'Zaczynamy próbę na czas. Pilnuj własnego rytmu.':plan||'Najpierw spokojnie. Zbieraj obręcze i mijaj bramki.'),'witaj')
+  mow(pilot?plan||'Zacznijmy od rozgrzewki.':relacja('start')+' '+($('format').value==='wyzwanie'?'Zbierz dwanaście obręczy i dotrzyj do mety.':$('format').value==='zawody'?'Zaczynamy próbę na czas. Pilnuj własnego rytmu.':plan||'Najpierw spokojnie. Zbieraj obręcze i mijaj bramki.'),'witaj')
   $('start').blur()
   napis('liczby',$('naped').value==='klawisze'?'Gra · klawiatura':'Symulacja')
   petla.start()
@@ -482,6 +530,8 @@ function koniec(){
   const przedStop=[...trzymane]
   petla.stop()
   zapiszPomiar()
+  $('alarm').hidden=true
+  fx.ciszej()
   g.akcja('stop')
   $('oszczedny').hidden=true
   zatrzymaj()
@@ -498,7 +548,7 @@ function koniec(){
   const zapis=arenaOd===null&&przebieg.meta()
   if(zapis){
     live('odcinek')
-    if(!wyprawa.punkt&&best.has(klucz)&&zapis[160]<best.get(klucz))live('rekord')
+    if(!wyprawa.punkt&&best.has(klucz)&&zapis[160]<best.get(klucz)){rekord=true;live('rekord')}
     if(wyprawa.droga.length===wyprawa.n)live('meta')
     if(!wyprawa.punkt)wyniki.set(klucz,zapis)
     if(!wyprawa.punkt&&wyprawa.naped!=='studio')wyslij('duch',{klucz,slad:zapis})
@@ -520,7 +570,12 @@ function koniec(){
   $('start').textContent='Zagraj ponownie'
   const podsumowanie=relacja(g.s.m<800?'stop':wyprawa.droga.length===wyprawa.n?'meta':'postep')
   $('info').textContent+=' · '+podsumowanie
-  mow(podsumowanie,'brawo')
+  if(zapis&&wyprawa.droga.length===wyprawa.n){
+    $('kartka').hidden=false
+    napis('kartka',(rekord?'★ Rekord odcinka · ':'✓ Meta · ')+wyprawa.n*800+' m wirtualnie · '+[...odkrycia].map(k=>miejsca[k]).join(' / '))
+  }
+  komunikatOd=-Infinity
+  mow((rekord?'Nowy rekord odcinka! ':'')+podsumowanie,zapis?'brawo':'skupienie')
   rysuj(0)
 }
 function pauza(powod,typ='reczna',ms=0){
@@ -530,6 +585,7 @@ function pauza(powod,typ='reczna',ms=0){
   const stop=g.s.stan==='gra'||powod
   g.akcja(stop?'pauza':'start')
   if(stop){
+    fx.ciszej()
     petla.stop()
     if(arenaOd===null&&wyprawa.naped!=='studio'&&g.s.m<800&&g.s.t>0)
       zachowaj({...wyprawa,punkt:{m:g.s.m,t:g.s.t},kursor:pilot?.stan()})
@@ -620,6 +676,7 @@ function klatka(t){
         wyslij('arena',{m:ostatnieM})
       }
       pogoda()
+      spotkanie()
       g.duch=przebieg.krok(g.s)
       const delta=g.duch===null?'':('Duch · '+(g.s.m>=g.duch?'+':'')+Math.round(g.s.m-g.duch)+' m')
       const etap=wyprawa.droga.length-1
@@ -697,7 +754,7 @@ async function uruchom(){
   swiat=krajobraz(canvas)
   const trasa=id=>{
     document.body.dataset.trasa=id
-    for(const o of [...$('pogoda').options,...$('pogoda3').options])o.disabled=id!=='polska'&&['snieg','kurz','liscie'].includes(o.value)
+    $('kartka').hidden=true
     if($('pogoda').selectedOptions[0].disabled)$('pogoda').value='sucho'
   }
   $('szlak').onchange=()=>{
@@ -714,7 +771,7 @@ async function uruchom(){
     document.querySelector('#menu h1').replaceChildren(pierwsze+' ',akcent)
     ustaw()
   }
-  if(canvas.dataset.obraz==='procesor'||navigator.deviceMemory<=4)$('grafika').value='Low'
+  if(canvas.dataset.obraz==='procesor'||navigator.deviceMemory<=4||canvas.dataset.oszczedny==='1')$('grafika').value='Potato'
   $('grafika3').innerHTML=$('grafika').innerHTML
   $('pogoda3').innerHTML=$('pogoda').innerHTML
   trasa('polska')

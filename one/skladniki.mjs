@@ -16,12 +16,13 @@ function pobierz(f){
 const next=f=>pobierz('next-lokalny/'+f)
 const world=f=>pobierz('world/'+f)
 const trasa=new Map([
+  ['wieslaw.webp',()=>czytaj('media/czeslaw.webp')],
   ['logo.png',()=>pobierz('logo_transparent.png')],
   ['postac.css',()=>next('css/czeslaw-demo.css')],
   ['alive.css',()=>next('czeslaw-next/alive/alive.css')],
   ['alive.js',()=>next('czeslaw-next/alive/alive.js')],
   ...['three.module.js','three.core.js'].map(n=>[n,()=>world('node_modules/three/build/'+n)]),
-  ...['jezioro.mjs','swiat.mjs','postac.mjs','gra.mjs','portret.mjs','trasy.mjs','atlas.mjs'].map(n=>[n,()=>world(n)]),
+  ...['zycie.mjs','kolekcja.mjs','audio-world.mjs','jezioro.mjs','swiat.mjs','postac.mjs','gra.mjs','portret.mjs','trasy.mjs','atlas.mjs'].map(n=>[n,()=>world(n)]),
   // Ramka World nie ma prawa do pełnego ekranu, więc jej własny przycisk by nie działał. Włącza go One, nad ramką.
   // W niższym oknie tytuł trasy ma się zmieścić w menu bez przewijania w bok.
   ['styl.css',()=>world('styl.css')+'\n#pelny{display:none}\n#menu{overflow-x:hidden}\n@media(max-height:760px){#menu h1{font-size:clamp(2rem,6vh,2.8rem)}}\n'+czytaj('design3/world.css')],
@@ -30,11 +31,7 @@ const trasa=new Map([
   if(arenaOd===null&&!wyprawa.punkt&&g.s.m>=1)parent.postMessage({typ:'wynik',punkty:g.s.wynik,metry:Math.floor(g.s.m),
     zrodlo:$('naped').value==='klawisze'?'gra':'symulacja'},location.origin)
   g.akcja('stop')`)],
-  ['index.html',()=>{
-    const scena=next('czeslaw-next/alive/index.html').match(/<section id="scena"[\s\S]*?<\/section>/)[0]
-    const trener=scena.replace('id="scena"','id="trener"').replace('<p id="podpis"','<p hidden id="podpis"')
-    return world('index.html').replace('<!--trener-->',()=>trener).replaceAll('="/','="/world/')
-  }]
+  ['index.html',()=>world('index.html').replaceAll('="/','="/world/')]
 ])
 // Oryginalny renderer i dopasowanie planu do logów z przypiętego kalendarza.
 // Bez uruchamiania klienta usług, nawigacji zewnętrznej i formularzy zapisu.
@@ -79,7 +76,7 @@ export function sprawny(pasuje){
 export function skladnik(req,res){
   const u=req.url
   if(!['GET','HEAD'].includes(req.method)||!dodatki.has(u))return false
-  const typ={js:'text/javascript',mjs:'text/javascript',css:'text/css',html:'text/html',png:'image/png'}[u.split('.').at(-1)]
+  const typ={js:'text/javascript',mjs:'text/javascript',css:'text/css',html:'text/html',webp:'image/webp',png:'image/png'}[u.split('.').at(-1)]
   res.setHeader('Content-Type',typ+';charset=utf-8')
   const host='http://127.0.0.1:'+req.socket.localPort
   res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=(), bluetooth=()')

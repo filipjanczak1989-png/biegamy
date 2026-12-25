@@ -271,3 +271,13 @@ footer{background:linear-gradient(transparent,#07070ab3);box-sizing:border-box}
  .gra .trener #trener{display:none}
  .gra .trener p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 }
+
+#cz-postac{object-fit:cover;object-position:50% 20%;width:100%;height:100%}
+#trener{width:58px;height:58px;flex:0 0 58px;border-radius:50%;align-self:center;margin:0 0 6px 9px}
+#ustawienia input[type=range],#atlas select,#limitTempa{width:100%;min-width:0;box-sizing:border-box}
+#atlas label{display:block;margin:.6em 0}
+#kartka:not([hidden]){display:block;background:linear-gradient(115deg,#153f47,#112338);border-left:4px solid #ff732c;padding:14px;color:#fff;border-radius:8px;font-weight:650}
+.gra .trener:has(#tekst:empty){display:none}
+@media(max-width:600px){#trener{width:40px;height:40px;flex-basis:40px}}
+
+#alarm:not([hidden]){position:fixed;z-index:6;top:44%;left:50%;transform:translate(-50%,-50%);width:max-content;max-width:78vw;background:#131820;color:#fff;padding:1em;border-left:4px solid #ff8f35;border-radius:8px;pointer-events:none}
