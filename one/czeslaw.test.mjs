@@ -48,7 +48,7 @@ test('zawodnik: odpowiedzi lokalne z planu, dziennika, startów i rekordów, bez
   assert.deepEqual(await pytaj('Jakie mam rekordy życiowe?'),{tresc:'Twoje rekordy: 10 km 46:40.',zrodlo:'lokalna'})
   assert.match((await pytaj('Jak wyglądał ostatni trening?')).tresc,/^Ostatni wpis w dzienniku: 2026-12-22, bieg, 8 km, 45:00, 5:38\/km\.$/)
   // Pytanie, na które reguły nie znają odpowiedzi. Zgody na AI nie ma, więc model nie dostaje niczego, a Wiesław nie zmyśla.
-  assert.deepEqual(await pytaj('Czy powinnam zmienić buty?'),{tresc:'Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.',zrodlo:'brak'})
+  assert.deepEqual(await pytaj('Jaki kolor skarpet wybrać?'),{tresc:'Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.',zrodlo:'brak'})
   assert.equal(model.dostala.length,0)
   // Wiesław czytał wyłącznie poleceniami odczytu z listy narzędzi i pytaniem o tożsamość.
   const dozwolone=new Set(['kontekst',...Object.values(ODCZYTY).map(n=>n.typ)])
@@ -90,8 +90,10 @@ test('osobowości: rola z sesji wyznacza, z kim wolno rozmawiać; recepcjonista 
   // Dane o zdrowiu niosą wyłącznie odczyty oznaczone zdrowie:true. Jest ich dokładnie trzy, żadna osobowość nie ma ich w kontekście
   // zbieranym z góry, a sięga po nie tylko asystent zawodnika, na pytanie, które ich wymaga.
   const zdrowotne=Object.entries(ODCZYTY).filter(([,n])=>n.zdrowie).map(([n])=>n).sort()
-  assert.deepEqual(zdrowotne,['odcinki-tetno','regeneracja','zywienie'])
-  assert.doesNotMatch(Object.values(ODCZYTY).filter(n=>!n.zdrowie).map(n=>n.wynik.toString()).join(),/feel|comment|tetno|hrv|\bsen\b|kcal|bol|ocena|odczuc/)
+  assert.deepEqual(zdrowotne,['jadlospis','odcinki-tetno','regeneracja','zywienie'])
+  // „wglad” czyta stan zgód: pięć odpowiedzi tak albo nie, nigdy pomiar. Dlatego ma własne sprawdzenie.
+  assert.deepEqual(ODCZYTY.wglad.wynik({wgladTrenera:{tetno:true,odczucia:'silny ból',bol:1},tetno:180}),{pomiary:true,samopoczucie:false,posilki:false,sen:false,dolegliwosci:false})
+  assert.doesNotMatch(Object.entries(ODCZYTY).filter(([nazwa,n])=>!n.zdrowie&&nazwa!=='wglad').map(([,n])=>n.wynik.toString()).join(),/feel|comment|tetno|hrv|\bsen\b|kcal|bol|ocena|odczuc/)
   for(const [id,o] of Object.entries(OSOBOWOSCI)){
     assert.ok(!o.narzedzia.some(n=>ODCZYTY[n].zdrowie),id+' zbiera dane o zdrowiu z góry')
     assert.deepEqual((o.analiza??[]).filter(n=>ODCZYTY[n].zdrowie).sort(),id==='asystent'?zdrowotne:[],id)
@@ -243,13 +245,13 @@ test('router modeli: tylko lokalne atrapy, kolejność i przejście do następne
   const u=await uklad(t,{modele:{zepsuty,dobry,inny}}),{ania}=u
   await daneAni(u)
   u.zgodaAI('ania','ai-czeslaw')
-  const w=await u.cz.zapytaj(ania,{osobowosc:'asystent',tekst:'Czy powinnam zmienić buty?'})
+  const w=await u.cz.zapytaj(ania,{osobowosc:'asystent',tekst:'Jaki kolor skarpet wybrać?'})
   assert.deepEqual([w.zrodlo,w.tresc,w.ai.dostawca],['model','Odpowiedź drugiego modelu.','dobry'])
   assert.equal(inny.dostala.length,0,'dostawca bez tego celu nie dostał niczego')
   // Silnik bez bramy i bez routera: wszystko, co lokalne, działa, reszta kończy się uczciwym „nie wiem”.
   const sam=czeslaw({db:new DatabaseSync(':memory:'),wykonaj:(sesja,typ,q)=>u.s.post(typ,q,sesja)})
   assert.equal((await sam.zapytaj(ania,{osobowosc:'asystent',tekst:'Kiedy mam start?'})).zrodlo,'lokalna')
-  assert.equal((await sam.zapytaj(ania,{osobowosc:'asystent',tekst:'Czy powinnam zmienić buty?'})).zrodlo,'brak')
+  assert.equal((await sam.zapytaj(ania,{osobowosc:'asystent',tekst:'Jaki kolor skarpet wybrać?'})).zrodlo,'brak')
   assert.throws(()=>czeslaw({db:null,wykonaj:()=>{}}),kod(500))
 })
 
@@ -348,7 +350,7 @@ test('propozycja należy do konta, organizacji i roli: ta sama osoba w innej rol
 
 test('kontrola budowy: silnik nie zna bramy, dostawców ani sieci; powstaje tylko w klubie, a serwer zna go tylko przez most',()=>{
   const katalog=new URL('czeslaw/',import.meta.url),pliki=readdirSync(katalog).filter(n=>n.endsWith('.mjs'))
-  assert.deepEqual(pliki.sort(),['dzialania.mjs','glos.mjs','jezyk.mjs','kasowanie.mjs','kontrakty.mjs','lokalne.mjs','narzedzia.mjs','osobowosci.mjs','pamiec.mjs','preferencje.mjs','proaktywny.mjs','propozycje.mjs','router.mjs','rozmowa.mjs','silnik.mjs','sport-pro.mjs','sport.mjs','stany.mjs','wieslaw.mjs','zespol.mjs'])
+  assert.deepEqual(pliki.sort(),['dzialania.mjs','glos.mjs','jezyk.mjs','kasowanie.mjs','kontrakty.mjs','lokalne.mjs','narzedzia.mjs','osobowosci.mjs','pamiec.mjs','preferencje.mjs','proaktywny.mjs','propozycje.mjs','router.mjs','rozmowa.mjs','silnik.mjs','sport-pro.mjs','sport.mjs','stany.mjs','wieslaw.mjs','wprost.mjs','zespol.mjs'])
   // Wspólne obliczenia sportowe to jedyne pliki spoza silnika. Każdy z nich i wszystko, co sam importuje, przechodzi tę samą kontrolę.
   const OBLICZENIA=['../nauka.mjs','../wyscig.mjs','../silownia.mjs'],czyste=new Set,kolejka=OBLICZENIA.map(n=>new URL(n,katalog).href)
   while(kolejka.length){

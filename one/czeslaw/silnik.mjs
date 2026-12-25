@@ -10,6 +10,7 @@
 import {OSOBOWOSCI} from './osobowosci.mjs'
 import {ODCZYTY} from './narzedzia.mjs'
 import {propozycje} from './propozycje.mjs'
+import {wprost} from './wprost.mjs'
 import {pamiec} from './pamiec.mjs'
 import {odpowiedzZespolu,ostatnieWykonania} from './zespol.mjs'
 import {odpowiedzSportowa,tresc as trescCzesci,uloz} from './sport.mjs'
@@ -233,10 +234,13 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         const doPamieci=osobista&&!wczesna&&!coPamieta&&osobiste?rozpoznajPreferencje(oryginal):null
         // Zdanie o pamięci nie jest tematem sportowym: następne dopytanie nie ma do niego wracać.
         if(coPamieta||doPamieci)rozm.temat=null
-        const dzialanie=o.dzialania&&!bol&&!wczesna&&!coPamieta&&!doPamieci?await rozpoznajDzialanie(oryginal,daj,{rola:k.rola,cel,dzis,kanon:T}):null
+        // Pytanie, na które odpowiedź jest jedna, nie czeka w kolejce reguł tematycznych: tam łapało je przypadkowe słowo.
+        const prosto=!bol&&!wczesna&&!coPamieta&&!doPamieci&&cel===null?await wprost(T,oryginal,daj,{osobowosc:q.osobowosc,model:Boolean(o.cel&&brama&&router)}):null
+        const dzialanie=o.dzialania&&!bol&&!wczesna&&!coPamieta&&!doPamieci&&!prosto?await rozpoznajDzialanie(oryginal,daj,{rola:k.rola,cel,dzis,kanon:T}):null
         let wynik=null
         if(bol)wynik={tresc:trescCzesci(bol.czesci),zrodlo:'brak',czesci:uloz(bol.czesci),zdrowie:true,...(bol.pilne?{pilne:true}:{})}
         else if(wczesna)wynik=wczesna
+        else if(prosto)wynik=prosto
         else if(coPamieta&&!osobiste)wynik={tresc:'O tym, co pamiętam, rozmawiamy tylko w oknie Wiesława w One.',zrodlo:'brak'}
         else if(coPamieta){
           // Odpowiedź wylicza preferencje, więc nie trafia do historii rozmów: usunięta preferencja nie może zostać w niej na 30 dni.

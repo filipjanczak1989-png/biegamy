@@ -137,7 +137,7 @@ test('zwykłe pytania biegacza: kiedy taki trening, kiedy wolne, co w podanym dn
   assert.deepEqual([zespol.tresc,zespol.zrodlo],['Widzę tu tylko Twoje treningi. O zespole rozmawiam z trenerem.','brak'])
   // Miesiąc to miesiąc, a poprzedni tydzień to poprzedni tydzień. Oba pytania dostawały wcześniej kilometry bieżącego tygodnia.
   for(const [wersja,dzien,metry] of [[0,'2026-12-05',9000],[1,'2026-12-16',7000]])await s.ok('zapiszReczny',{utc:utc(dzien+'T07:00:00Z'),metry,czas:metry/1000*300,wersja,potwierdzam:true},ania)
-  assert.equal(await tresc('Ile przebiegłam w tym miesiącu?'),'Fakty: Od 2026-12-01 do 2026-12-23: 2 biegi, 16 km.')
+  assert.match(await tresc('Ile przebiegłam w tym miesiącu?'),/^Od 2026-12-01 do dziś: 2 biegi, 16 km\./)
   assert.equal(await tresc('Ile przebiegłam w zeszłym tygodniu?'),'Fakty: W tygodniu od 2026-12-14 do 2026-12-20 masz w dzienniku 7 km.')
   assert.equal(await tresc('Kiedy był ostatni długi bieg?'),'Wśród 2 ostatnich wpisów w dzienniku nie ma treningu: Długi bieg.')
   const w=(await s.ok('treningi',{},ania)).wpisy.find(w=>w.dzien==='2026-12-05')
@@ -150,11 +150,12 @@ test('zwykłe pytania biegacza: kiedy taki trening, kiedy wolne, co w podanym dn
     ['Czy przebiegnę 5 km poniżej 19 minut?',/^19:00 to o 0:45 szybciej niż ten wynik/]])assert.match((await h(p)).at(-1),odp,p)
   assert.match(await tresc('Czy przebiegnę maraton poniżej 3:30?'),/Nie masz zapisanego startu na tym dystansie.*One nie ma prognozy na ten dystans/)
   assert.match(await tresc('Dam radę dziś pobiec?'),/Dziś w planie: Rytmy 8,5 km/)
-  assert.equal(await tresc('Ile przebiegłam w grudniu?'),'Fakty: Od 2026-12-01 do 2026-12-23: 2 biegi, 16 km.')
-  assert.match(await tresc('Ile przebiegłam w maju?'),/^Uwaga: Od ręki podaję tylko bieżący miesiąc/)
+  assert.match(await tresc('Ile przebiegłam w grudniu?'),/^Od 2026-12-01 do dziś: 2 biegi, 16 km\./)
+  assert.equal(await tresc('Ile przebiegłam w maju?'),'W maju 2026 nie masz biegów w dzienniku.')
+  assert.equal(await tresc('Ile przebiegłam we wrześniu?'),'We wrześniu 2026 nie masz biegów w dzienniku.')
   // Pytanie o dzień dostaje dzień, a pytanie o rzecz spoza planu nie dostaje opisu dzisiejszego treningu.
   assert.equal(await tresc('Ile kilometrów jutro?'),'Jutro w planie: Spokojny bieg 7 km.')
-  assert.match(await tresc('Ile przebiegłam wczoraj?'),/^Ostatni wpis w dzienniku: 2026-12-16/)
+  assert.match(await tresc('Ile przebiegłam wczoraj?'),/^Wczoraj nie masz wpisu w dzienniku\. Ostatni jest z 2026-12-16/)
   assert.equal(await tresc('Kiedy biegnę maraton?'),'Nie masz przed sobą zapisanego startu na tym dystansie.')
   for(const [p,odp] of [['Co to jest TSB?',/^TSB, czyli świeżość/],['Co to jest Miasto Dobra?',/^Miasto Dobra to wspólna ulica/],['Co to jest Arena?',/^Tego nie wiem/],['Usuń dzisiejszy trening',/^Umiem przesunąć trening/],
     ['Napisz do trenera',/„Wiadomości”/],['Wesołych Świąt!',/^Wesołych Świąt!/],['Szczęśliwego Nowego Roku!',/^Szczęśliwego Nowego Roku!/]]){
@@ -215,7 +216,7 @@ test('zwykła rozmowa: powitanie, podziękowanie, kim jesteś i po co ten trenin
   assert.match(poCo.tresc,/^Rytmy to krótkie, szybkie odcinki/)
   assert.equal(poCo.zrodlo,'brak','ogólna zasada nie udaje odpowiedzi z danych')
   assert.match((await pytaj('Co to są interwały?')).tresc,/^Interwały to mocne odcinki/)
-  assert.match((await pytaj('Czy powinnam zmienić buty?')).tresc,/^Tego nie wiem/)
+  assert.match((await pytaj('Jaki kolor skarpet wybrać?')).tresc,/^Tego nie wiem/)
   assert.match((await pytaj('Cześć Wiesławie, jaką muzykę puścić gościom na urodzinach mamy?')).tresc,/^Tego nie wiem/,'powitanie nie zasłania pytania')
   assert.match((await pytaj('Co u Ania?',{},piotr)).tresc,/^O jednej osobie rozmawiamy przy jej danych/)
 })

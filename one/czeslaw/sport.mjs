@@ -29,7 +29,7 @@ const zmiana=p=>p===null?'brak punktu odniesienia':p===0?'bez zmiany':(p>0?'+':'
 const ile=(n,a,b,c)=>n+' '+(n===1?a:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?b:c)
 const lp=n=>String(n).replace('.',',')
 const srednia=l=>l.reduce((a,b)=>a+b,0)/l.length
-const formaOpis=(f,trener=false)=>({
+export const formaOpis=(f,trener=false)=>({
   'brak wpisów':'One nie liczy jeszcze formy: w dzienniku nie ma wpisów.',
   'za krótko':'One policzy formę'+(f.pelnaOd?' od '+f.pelnaOd:'')+': potrzebuje 42 dni ciągłego treningu.',
   'cisza':'Forma jest wstrzymana: ostatni wpis w dzienniku jest z '+(f.ostatni??'dawna')+', ponad 14 dni temu.',

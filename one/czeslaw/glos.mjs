@@ -111,8 +111,9 @@ export function objawy(tekst,trener=false){
       R('Jeśli to nie mija, wraca albo dochodzi omdlenie, ból w klatce piersiowej, duszność, kołatanie serca, kłopot z mową lub z widzeniem: dzwoń pod 112.'),
       U('Nie oceniam objawów i nie zgaduję przyczyny.')]}
   }
-  const uraz=URAZ.test(t)
-  if(!uraz&&!BOL.test(t))return null
+  // „Spuchła, ale nie boli”: zaprzeczony ból nie jest bólem, a uraz dalej jest urazem.
+  const boli=BOL.test(t.replace(/\b(nic )?(mnie |mi )?nie bol(i|a|ala|alo|aly)\b|\bbez bolu\b/g,' ')),uraz=URAZ.test(t)&&!boli
+  if(!uraz&&!boli)return null
   return {pilne:false,czesci:[R(trener?'Zatrzymaj trening tej osoby, dopóki nie wiadomo, co się dzieje, i skieruj ją do lekarza albo fizjoterapeuty.'
     :uraz?'Przerwij bieg i nie nadrabiaj dziś planu, także wtedy, gdy nie boli. Napisz trenerowi, zanim wrócisz do treningów.':'Nie biegnij z bólem: przerwij i nie nadrabiaj dziś planu. Napisz trenerowi, zanim wrócisz do treningów.'),
     ...(trener?[]:[R(uraz?'Uraz, opuchliznę albo drętwienie pokaż lekarzowi lub fizjoterapeucie. Możesz to też zapisać w „Ból i dyskomfort”.':'Ból, który nie mija albo wraca, pokaż lekarzowi lub fizjoterapeucie. Możesz go też zapisać w „Ból i dyskomfort”.')]),

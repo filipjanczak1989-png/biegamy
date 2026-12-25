@@ -12,7 +12,7 @@ LABORATORIUM = re.compile(r'testow|próbn|próby\b|syntetyczn|fikcyj|symulac|dem
 # Głos z tego urządzenia naprawdę jest lokalny.
 GLOS = re.compile(r'Automatyczny · lokalny|Brak lokalnego głosu')
 # Pokazy bez integracji z treningami mają być podpisane. Dozwolone są dokładnie te dwa napisy, całą linią.
-OZNACZENIA = {'Laboratorium', 'Laboratorium · dane przykładowe', 'Laboratorium · gra'}
+OZNACZENIA = {'Laboratorium', 'Pokaz · dane przykładowe', 'World · wynik wirtualny'}
 # Dwa moduły One same mówią na wstępie, że pokazują wymyślone postacie albo osobne dane. Do nich nie zaglądamy.
 OSOBNE = {'Podcast Studio', 'Wiesław Next'}
 POMIN = re.compile(r'^(Zmień konto|Odśwież|Wróć|Pobierz|Wyloguj|Usuń konto)')

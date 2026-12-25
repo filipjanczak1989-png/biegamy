@@ -188,7 +188,7 @@ test('prawdziwy serwer: literówki, slang, skróty i kilka pytań naraz dostają
   assert.match((await pytaj('Co to są interwały?')).tresc,/^Interwały to mocne odcinki/)
   assert.match((await pytaj('co to jest tsb')).tresc,/^TSB, czyli świeżość/)
   // Poza zakresem: nadal „nie wiem”, bez zgadywania tematu z jednego znajomego słowa w długim zdaniu.
-  for(const tekst of ['Jaki jest sens życia?','hm','Czy powinnam zmienić buty?','Opowiedz mi coś o maratonie w Bostonie w latach siedemdziesiątych i o tym kto tam wygrał'])
+  for(const tekst of ['Jaki jest sens życia?','hm','Jaki kolor skarpet wybrać?','Opowiedz mi coś o maratonie w Bostonie w latach siedemdziesiątych i o tym kto tam wygrał'])
     assert.equal((await pytaj(tekst)).zrodlo,'brak',tekst)
   // Trener o zawodniczce: ten sam język, trzecia osoba, a „A tętno?” dostaje odmowę zamiast liczb.
   const piotr=await x.wejdz('piotr','trener'),oAni={miejsce:'zawodnik',cel:'ania'}

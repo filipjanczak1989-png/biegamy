@@ -14,6 +14,8 @@ const przesun=(dzien,n)=>new Date(Date.parse(dzien+'T12:00:00Z')+n*86400000).toI
 export const ZAMIANY=Object.freeze([
   [/\b(\d{1,3}) ?k\b/g,'$1 km'],[/\b(\d{1,3}) ?(kilosow|kilosy|kilasow|kilasy|kilometrow|kilometry|kilometr|kaemow|kaemy)\b/g,'$1 km'],[/\bkilos\w*|\bkilas\w*|\bkaem\w*/g,'kilometry'],
   [/\btysiaczk\w*|\btysiace\b|\bkilometrowk\w*|\bdwusetk\w*|\bczterysetk\w*|\bpieciosetk\w*|\bosiemsetk\w*|\bsetk[ia]\b|\bpowtorki\b|\bpowtorek\b/g,'interwaly'],
+  // Krótkie słowa z przestawioną albo zgubioną literą i skróty z klawiatury telefonu. Dłuższe poprawia słownik niżej.
+  [/\bjtro\b|\bjuto\b|\bjutor\b|\bjurto\b/g,'jutro'],[/\bdzisj\b|\bdizs\b|\bdzsi\b/g,'dzis'],[/\btyg\b/g,'tygodniu'],[/\bmies\b/g,'miesiacu'],[/\btren\b/g,'trening'],
   // Żartobliwe nazwy treningu: „co tam dzisiaj za męczarnie”.
   [/\bmeczarni\w*|\bkatorg\w*|\btortur\w*|\bwycisk\w*/g,'trening'],
   [/\bakcent\w*|\bmocn\w+ jednostk\w+|\bjakosciow\w*/g,'interwaly'],
@@ -27,6 +29,7 @@ export const ZAMIANY=Object.freeze([
   [/\bwyscig\w*/g,'start'],[/\bcoach\w*/g,'trener'],[/\bdyspozycj\w*/g,'forma'],
   [/\bile (natluklem|natluklam|nabilem|nabilam|wybiegalem|wybiegalam|nakrecilem|nakrecilam|wykrecilem|wykrecilam|przebieglem|przebieglam|zrobilem|zrobilam)\b/g,'ile kilometrow'],
   [/\bspani[ea]\b|\bwyspan\w*|\bspalo mi sie\b/g,'sen'],[/\bzarci[ea]\b|\bmicha\b|\bszam\w*/g,'jedzenie'],
+  [/\bprzygotuj (mi )?pytania (do|dla) trener\w*/g,'co omowic z trenerem'],[/\b(co )?pokazal zegarek w nocy\b/g,'jak spalem'],[/\bpamietasz moje buty\b/g,'jakie mam buty'],
   [/\bobjetosc\w*/g,'kilometraz'],[/\bprzetrenow\w*/g,'za duzo']
 ])
 
