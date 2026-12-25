@@ -22,6 +22,7 @@ const trasa=new Map([
   ['alive.js',()=>next('czeslaw-next/alive/alive.js')],
   ...['three.module.js','three.core.js'].map(n=>[n,()=>world('node_modules/three/build/'+n)]),
   ...['swiat.mjs','postac.mjs','gra.mjs','styl.css','portret.mjs','trasy.mjs','atlas.mjs'].map(n=>[n,()=>world(n)]),
+  ['lokalne.mjs',()=>pobierz('one/czeslaw/lokalne.mjs')],
   ['start.mjs',()=>world('start.mjs').replace("  g.akcja('stop')",`
   if(g.s.m>=1)parent.postMessage({typ:'wynik',punkty:g.s.wynik,metry:Math.floor(g.s.m),
     zrodlo:$('naped').value==='klawisze'?'gra':'symulacja'},location.origin)

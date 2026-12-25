@@ -1,3 +1,4 @@
+import {komentarzWorld} from './lokalne.mjs'
 import {szlaki,proba,komunikat as ocena} from './trasy.mjs'
 import {portret} from './portret.mjs'
 import {regulator,gra,naped,ruch,petlaKlatek,sladKlatek,czasKlatki} from './gra.mjs'
@@ -115,6 +116,14 @@ function powiedz(tekst){
   syn.speak(w)
 }
 portret($('trener'))
+function relacja(zdarzenie){
+  const metry=(wyprawa.droga.length-1)*800+g.s.m
+  const slowa=komentarzWorld({zdarzenie,metry,sekundy:wyprawa.t+g.s.t})
+  const sport=$('stylC').value==='sport'
+  const dalej=wyprawa.n*800-metry
+  return (slowa??'')+(zdarzenie==='postep'&&wyprawa.format==='zawody'?' Do mety '+Math.round(dalej)+' m.':'')+
+    (sport&&zdarzenie==='postep'?' Brawo! Następna brama czeka.':'')
+}
 function mow(t,stan='skupienie'){
   cisza()
   $('tekst').textContent=t
@@ -251,7 +260,7 @@ function start(z=null){
   przycisk('bieg').textContent=jazda?'Pedałuj':'Bieg'
   $('regulator').hidden=przycisk('bieg').hidden
   $('suwak').hidden=!przycisk('bieg').hidden
-  mow($('format').value==='wyzwanie'?'Zbierz dwanaście obręczy i dotrzyj do mety.':$('format').value==='zawody'?'Zaczynamy próbę na czas. Pilnuj własnego rytmu.':plan||'Najpierw spokojnie. Zbieraj obręcze i mijaj bramki.','witaj')
+  mow(relacja('start')+' '+($('format').value==='wyzwanie'?'Zbierz dwanaście obręczy i dotrzyj do mety.':$('format').value==='zawody'?'Zaczynamy próbę na czas. Pilnuj własnego rytmu.':plan||'Najpierw spokojnie. Zbieraj obręcze i mijaj bramki.'),'witaj')
   $('start').blur()
   napis('liczby',$('naped').value==='klawisze'?'Gra · klawiatura':'Symulacja')
   petla.start()
@@ -289,7 +298,9 @@ function koniec(){
   }
   celSesji()
   $('start').textContent='Zagraj ponownie'
-  mow(g.s.m>=800?'Cała pętla za nami. Brawo!':'Kończymy tutaj. Dzięki za wspólną trasę!','brawo')
+  const podsumowanie=relacja(g.s.m<800?'stop':wyprawa.droga.length===wyprawa.n?'meta':'postep')
+  $('info').textContent+=' · '+podsumowanie
+  mow(podsumowanie,'brawo')
   rysuj(0)
 }
 function pauza(powod,typ='reczna',ms=0){
@@ -386,16 +397,16 @@ function klatka(t){
       const instrukcja=pilot?.(g.s.m+(wyprawa.format==='plan'?800*etap:0),g.s.t+wyprawa.t)
       if(instrukcja&&blok!==instrukcja.nr){
         blok=instrukcja.nr
-        mow(instrukcja.nazwa+' '+instrukcja.pozostalo,'liczy')
+        mow(instrukcja.nazwa+' '+instrukcja.pozostalo+(instrukcja.dalej?'. Następnie '+instrukcja.dalej:''),'liczy')
       }
       g.partner=+$('partner').value?g.s.t*+$('partner').value:null
       napis('roznica',[instrukcja&&instrukcja.nazwa+' '+instrukcja.pozostalo,g.partner!==null?'Partner (sym.) '+Math.round(g.s.m-g.partner)+' m':'',$('format').value==='wyzwanie'?g.s.monety+' / 12 obręczy':'',delta].filter(Boolean).join(' · '))
-      if(e==='moneta')mow('Obręcz złapana. Dziesięć punktów!','liczy')
+      if(e==='moneta'&&!pilot&&$('stylC').value!=='liczby')mow('Obręcz złapana. Dziesięć punktów!','liczy')
       if(e==='sukces')mow('Ładnie minięte!','macha')
       if(e==='omin')mow('Następną przeszkodę możesz ominąć bokiem.','slucha')
       if(e==='brama'){
         zapiszPomiar()
-        mow('Punkt kontrolny. Możesz zrobić przerwę.','brawo')
+        if(!instrukcja||instrukcja.pozostalo==='')mow(relacja('postep'),'brawo')
       }
       const z=g.naTrasie(Math.floor(g.s.m/25))
       const odleglosc=z.m-g.s.m

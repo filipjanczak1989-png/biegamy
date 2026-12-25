@@ -60,3 +60,8 @@ test('4 • rola i zgoda, jedna suma po usunięciu, bez World',()=>{
  assert.equal(suma('a','las').metry,3000)
  db.close()
 })
+import {komentarzWorld} from '../one/czeslaw/lokalne.mjs'
+test('5 • autentyczny kontrakt komentarza World',()=>{
+ assert.match(komentarzWorld({zdarzenie:'postep',metry:1000,sekundy:300}),/5:00 min/)
+ assert.equal(komentarzWorld({zdarzenie:'meta',metry:-1,sekundy:3}),null)
+})
