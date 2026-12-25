@@ -51,7 +51,7 @@ export async function otworz(katalog,konta,{budowa=false,zegarek=null,ulica=null
   const uslugi=klub(pliki.klub,{dopuszczona:k=>decyzjaImportu(g,k).ok,...(zegarek?{zegarek:h=>straznik=zegarekIntervals(zegarek,{laboratorium:true})(h)}:{})})
   const zapis=archiwum(pliki.proba),serie=seriaSQLite(pliki.serie)
   // Kod z aplikacji liczymy przy każdym pytaniu, bo żyje pół minuty.
-  const osobyProbne=()=>trasa(konta.map(k=>({...k,kod:totp(k.totp,Date.now())})))
+  const osobyProbne=()=>trasa(konta.filter(k=>!g.usuniete(k.konto)).map(k=>({...k,kod:totp(k.totp,Date.now())})))
   const wspolna=tozsamosc(g,dane,{beta:'Laboratorium',osobyProbne:budowa?null:osobyProbne,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(),
     osobowe:daneOsobowe(g,{pliki,przedUsunieciem:k=>{http?.wnetrze.ulica?.przedUsunieciem(k);return zegarek&&odlozOdwolanie(pliki.klub,zegarek.klucz,k)}}),
     pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{dostawcy:[...(testowy?[testowy]:[]),dostawca],laboratorium:true})})

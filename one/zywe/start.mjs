@@ -28,7 +28,7 @@ if(!process.exitCode){
   const {kontaOsob,otworz}=await import('./serwer.mjs')
   const nazwyRol={trener:'trener',zawodnik:'zawodnik',wlasciciel:'właściciel',pracownik:'recepcja'}
   // Na stronie logowania stoją tylko osoby, które warto odwiedzić. Reszta żyje w tle.
-  const trasa=konta=>OSOBY.filter(o=>o.opis).map(o=>{
+  const trasa=konta=>OSOBY.filter(o=>o.opis&&konta.some(k=>k.konto===o.id)).map(o=>{
     const k=konta.find(k=>k.konto===o.id)
     const kolejnosc=['trener','zawodnik','wlasciciel','pracownik']
     return {nazwa:o.nazwa,opis:o.opis,email:k.email,haslo:k.haslo,kod:k.kod,wejscia:kolejnosc.filter(r=>o.role.includes(r)).map(rola=>({org:ORG,rola,nazwa:nazwyRol[rola]}))}
