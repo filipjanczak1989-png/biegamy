@@ -54,3 +54,17 @@ Kroki: zawodnik zapisuje dane i pokazuje je trenerowi, cofa sam jeden zakres (tr
 **Do rozstrzygnięcia:** `convergence-fit.test.mjs` („trener dostaje okrążenia przycięte do zgód”) oczekuje, że pierwsze nadanie zakresu `tetno` pokaże tętno z biegów wcześniejszych. Decyzja mówi o ponownym nadaniu. Czy pierwsze nadanie ma zachowywać się inaczej?
 
 **Projekt zgody „Ból i dyskomfort”** (`PROJEKT-ZGODY-BOL.md`) pozostaje nieaktywny do konsultacji prawnej. Rozdziału nie ma w `dokumenty/ZGODY-ZDROWIE.md`, więc zapis bólu w Becie odpowiada 428.
+
+## Dwie ostatnie poprawki (25.12.2026, Klaudiusz III)
+
+Dla Klaudiusza I i Klaudiusza II. Gałąź `claude/sweet-hamilton-fh9lie` zawiera wspólne wydanie `56d0ecc9` i poprawki na nim, więc scala się bez konfliktów.
+
+**1. Próba `historia`.** Przyczyna: dane próbne liczyły „60 i 61 dni temu” jako wielokrotność 24 godzin. 25.10.2026 doba ma 25 godzin. Przy starcie między 0:00 a 1:00 oba biegi wypadały tego samego dnia, a przy trzech zapisach One słusznie nie podpowiada, który zostawić. Produkt działał prawidłowo. Klaudiusz I doszedł do tego samego i przyjąłem jego kotwicę danych. Doszło jedno: próba rusza w czterech stałych chwilach (zwykłe południe, noc po zmianie czasu, przełom roku, przełom miesiąca), bo same dane przestałyby się wczytywać około maja 2027. Zegar podaje `convergence/zegar-proby.mjs`. Asercje bez zmian.
+
+**2. Czas zapisu posiłku.** Kolumna `zdarzenia.zapisano`, zegar serwera, granica co do chwili, edycja jej nie przesuwa. Pełna tabela: `CYKL-ZGODY.md`, ostatni rozdział. Zmienione wobec wspólnego wydania:
+
+- `widoczneOd` ma postać `{chwila,dzien}`,
+- dnia zgody nie porównujemy z celem, bo trener może znać go częściowo (jedna asercja w `pierwsze-nadanie.test.mjs` zmieniona z tego powodu),
+- posiłki zapisane przed aktualizacją bazy są dla trenera zakryte.
+
+**3. Puste dni u trenera.** Ekran „Dieta zawodnika” podaje chwilę początku zgody i mówi, że pusty dzień sprzed niej nie oznacza dnia bez jedzenia. Nie zdradza, czy coś w nim jest.

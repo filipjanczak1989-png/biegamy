@@ -42,7 +42,7 @@ else for(const poprzedni of polecenie?[polecenie]:POPRZEDNIE){
     etap('odczyt',glowny,bazy)
     assert.equal(etap('powrot',stary,bazy),'odmowa 503','poprzedni kod nie może pisać do nowego schematu')
     assert.equal(etap('powrot',stary,kopia),'otwarta','powrót z kopii sprzed aktualizacji')
-    console.log('OK · bazy z '+sha.slice(0,8)+' otwarte bieżącym kodem: dziennik, plan, szkic, zgody, wizyty i karnety studia, odznaki, społeczność, skrzynka i rozmowa o biegu bez zmian, słowa zawodnika dla trenera dopiero po zgodzie na odczucia, niejednoznaczny okres zgody zamknięty, nowy zakres wyłączony, powrót tylko z kopii')
+    console.log('OK · bazy z '+sha.slice(0,8)+' otwarte bieżącym kodem: dziennik, plan, szkic, zgody, wizyty i karnety studia, odznaki, społeczność, skrzynka i rozmowa o biegu bez zmian, słowa zawodnika dla trenera dopiero po zgodzie na odczucia i ponownym zapisie, niejednoznaczny okres zgody zamknięty, nowy zakres wyłączony, powrót tylko z kopii')
   }finally{rmSync(roboczy,{recursive:true,force:true})}
 }
 
@@ -196,8 +196,8 @@ async function odczyt(){
   // Zgoda nigdy niecofnięta: wszystko zostaje. Poprzedni zapis nie zna numeru okresu, więc po cofnięciu i ponowieniu
   // zgody nie da się ustalić, z którego okresu jest rozmowa. Wtedy zamyka się, a nie zgaduje.
   const iga={...przed.osoby.iga,rozmowa:[null,[]],uwagiTrenera:0}
-  // Słowa zawodniczki wymagają dziś osobnego zakresu „odczucia”, a dawna zgoda sama się nie rozszerza. Trener widzi swoją uwagę, a jej słowa wracają,
-  // gdy ona włączy ten zakres.
+  // Słowa zawodniczki wymagają dziś osobnego zakresu „odczucia”, a dawna zgoda sama się nie rozszerza. Trener widzi swoją uwagę, a jej słowa zobaczy,
+  // gdy ona włączy ten zakres i zapisze je jeszcze raz.
   const ania0={...przed.osoby.ania,rozmowa:['',przed.osoby.ania.rozmowa[1]]}
   // Zakres, którego poprzedni kod nie znał, pojawia się wyłączony: aktualizacja niczego nikomu nie udziela.
   for(const [id,o] of Object.entries(po.osoby))for(const [i,z] of o.zgody.entries()){
@@ -210,8 +210,17 @@ async function odczyt(){
   assert.deepEqual(JSON.parse(JSON.stringify(s.g.stan())),genesis)
   assert.ok(s.g.sprawdz().ok)
   await s.ok('genesis',{typ:'udziel',odbiorca:'tomasz',zakresy:['odczucia'],klucz:'odczucia'},await s.zaloguj('ania','bm','zawodnik'))
-  const {ocena,uwagi}=await s.ok('pomiary',{cel:'ania',plan:1},await s.zaloguj('tomasz','bm','trener'))
-  assert.deepEqual([ocena.comment,uwagi.map(u=>u.tekst)],przed.osoby.ania.rozmowa,'aktualizacja niczego nie zgubiła')
+  const uTrenera=async()=>{
+    const {ocena,uwagi}=await s.ok('pomiary',{cel:'ania',plan:1},await s.zaloguj('tomasz','bm','trener'))
+    return [ocena.comment,uwagi.map(u=>u.tekst)]
+  }
+  assert.deepEqual(await uTrenera(),ania0.rozmowa,'pierwsze nadanie zakresu odsłoniło słowa sprzed zgody')
+  // Aktualizacja niczego nie zgubiła: zawodniczka ma swoje słowa u siebie i świadomie pokazuje je ponownym zapisem.
+  const uAni=await s.zaloguj('ania','bm','zawodnik'),{nr,ocena:{feel,comment,wersja}}=await s.ok('pomiary',{plan:1},uAni)
+  await s.ok('ocenaBiegu',{plan:1,nr,wersja,feel,comment,dlaTrenera:true},uAni)
+  // Uwaga trenera należy do poprzedniej wersji oceny. U zawodniczki zostaje, a trener przy nowej wersji zaczyna od nowa.
+  const [slowa,uwagiTrenera]=przed.osoby.ania.rozmowa
+  assert.deepEqual([await uTrenera(),(await s.ok('pomiary',{plan:1},uAni)).uwagi.map(u=>u.tekst)],[[slowa,[]],uwagiTrenera],'aktualizacja niczego nie zgubiła')
   // Aktualizacja niczego nie dopuszcza. Import sprzed aktualizacji można zatwierdzić dopiero po decyzji operatora.
   const q=zatwierdzenie(po.osoby.ania.fit[0],'f1')
   let ania=await s.zaloguj('ania','bm','zawodnik')

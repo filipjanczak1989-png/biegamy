@@ -162,7 +162,8 @@ const lista=[
   ['rozliczenie.mjs',".every(s=>slowa(w.opis).includes(s))",".every(()=>true)",O],
   ['rozliczenie.mjs',"wersje.slice(0,-1).some(w=>tresc(w)===weszla)","true",O],
   ['rozliczenie.mjs',"      miejsca.add(miejsce)\n","",O],
-  ['powrot.mjs',"        if(tresc(w)===tresc(byla))continue\n","",P],
+  // Skrót „nikt nie zmienił” (tresc(w)===tresc(byla)) nie ma tu usterki. Bez niego lista zmian jest pusta i ten sam trening pomija warunek
+  // „poprzedni plik już to zapisał”, więc wynik jest identyczny.
   ['powrot.mjs',"innyOpis&&byla.opis?.includes(RESZTA)","false",P],
   ['powrot.mjs',"{description:slowa,pace:null,heart_rate:null}","{description:slowa}",P],
   ['powrot.mjs',"Object.assign(pola,{steps:null,steps_version:null})","{}",P],

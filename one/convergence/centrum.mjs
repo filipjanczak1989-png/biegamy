@@ -454,10 +454,10 @@ const sekcje={
         return 'Zapisano zgodę: '+nazwa+'.'
       })
       if(k.stan==='udzielona'&&k.kategoria!=='zywienie')for(const t of trenerzy){
-        el(r,'p',t.zakresy[k.kategoria]?'Trener '+t.nazwa+' widzi te dane. Zmienisz to w zakładce Zgody.':'Trener '+t.nazwa+' tych danych nie widzi. To osobna decyzja.')
+        el(r,'p',t.zakresy[k.kategoria]?'Trener '+t.nazwa+' widzi dane zapisane od chwili, gdy mu na to pozwalasz. Zmienisz to w zakładce Zgody.':'Trener '+t.nazwa+' tych danych nie widzi. To osobna decyzja i obejmie tylko nowe zapisy.')
         if(!t.zakresy[k.kategoria])przycisk(r,'Pokaż też trenerowi: '+nazwa,async()=>{
           await gen({typ:'udziel',odbiorca:t.konto,zakresy:[k.kategoria],klucz:klucz()})
-          return 'Udzielono zgody. Trener widzi: '+nazwa+'.'
+          return 'Udzielono zgody. Trener zobaczy nowe zapisy: '+nazwa+'.'
         },'drugi')
       }
       if(!jest&&!k.saDane)continue
@@ -678,6 +678,7 @@ const sekcje={
     const z=await gen({typ:'zgody'})
     el(s,'h2','Zgody dla trenera')
     if(!z.trenerzy.length)el(s,'p','Nie masz przypisanego trenera w tej organizacji.')
+    else el(s,'p','Zgoda na dane o zdrowiu obejmuje to, co zapiszesz od tej chwili, a na żywienie od dnia zgody. Wcześniejszych danych trener nie zobaczy, także gdy zgodę cofniesz i dasz ponownie. Ocenę, notatkę albo zgłoszenie bólu pokażesz mu, zapisując je jeszcze raz.','cichy')
     for(const t of z.trenerzy){
       el(s,'h3',t.nazwa)
       for(const zakres of z.zakresy){

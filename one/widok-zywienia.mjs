@@ -33,14 +33,14 @@ function sumy(r,d,cel,{el},brak='Brak wpisów w tym dniu. To nie znaczy zero kal
     el(s,'p','Liczymy tylko to, co jest podane przy produkcie. Brak wartości nie oznacza zera ani niedoboru.','sub')
   }
 }
-function tydzienJedzenia(r,t,{el},przed=()=>false){
+function tydzienJedzenia(r,t,{el},od=null){
   const b=el(r,'details','','zapis')
   b.dataset.tydzien=''
   el(b,'summary','Siedem dni do wybranego dnia · dni z wpisami '+t.dni.filter(d=>d.wpisy).length)
   for(const d of t.dni){
     const w=el(b,'div','','linia')
     el(w,'b',dzienPl(d.data))
-    el(w,'span',d.kcal===null?(przed(d.data)?'przed zgodą lub w jej dniu':'brak wpisów'):l(d.kcal)+' kcal'+(d.cel?' z '+l(d.cel):'')+(d.makro?' · '+makro(d.makro)+(d.porcje<d.wpisy?' (niepełny skład)':''):''))
+    el(w,'span',d.kcal===null?(!od||d.data>od.dzien?'brak wpisów':d.data<od.dzien?'sprzed zgody':'brak wpisów od chwili zgody'):l(d.kcal)+' kcal'+(d.cel&&(!od||d.data>od.dzien)?' z '+l(d.cel):'')+(d.makro?' · '+makro(d.makro)+(d.porcje<d.wpisy?' (niepełny skład)':''):''))
   }
   if(t.energia.ile)el(b,'p','Dni z wpisem i celem · '+t.energia.ile+' · zapisano '+l(t.energia.zapis)+' kcal, suma celów '+l(t.energia.cel)+' kcal')
   if(t.porownanieMakro.ile)el(b,'p','Dni z celem i pełnym składem · '+t.porownanieMakro.ile+' · zapisano '+makro(t.porownanieMakro.zapis)+' · cele '+makro(t.porownanieMakro.cel))
@@ -73,11 +73,11 @@ export async function widokDiety(cel,n){
       b.dataset.widoczneOd=''
       el(b,'b','Widzisz posiłki zapisane po '+chwilaPl(od.chwila))
       el(b,'p','Wtedy zaczęła się obecna zgoda zawodnika na wgląd w żywienie. Posiłki dopisane później za wcześniejsze dni też tu będą.')
-      if(przed(data)&&x.dzien.lista.length)el(b,'p','Ten dzień zaczął się przed zgodą, więc suma może nie obejmować całego dnia. Dlatego nie porównujemy jej z celem.')
+      if(przed(data)&&x.dzien.lista.length)el(b,'p','Ten dzień zaczął się przed zgodą, więc suma może nie obejmować całego dnia. Dlatego nie porównujemy jej z celem.'+(x.cel.kcal?' Cel dnia · '+l(x.cel.kcal)+' kcal.':''))
     }
-    sumy(miejsce,x.dzien,x.cel,n,przed(data)?PRZED_ZGODA:PO_ZGODZIE)
+    sumy(miejsce,x.dzien,przed(data)?{kcal:null,makro:null}:x.cel,n,przed(data)?PRZED_ZGODA:PO_ZGODZIE)
     wpisy(miejsce,x.dzien,n)
-    tydzienJedzenia(miejsce,x.tydzien,n,przed)
+    tydzienJedzenia(miejsce,x.tydzien,n,od)
     el(miejsce,'p','Widzisz te dane za zgodą zawodnika. Może ją cofnąć w każdej chwili. Dziennik nie musi być pełny.','sub')
   }
   await pokaz()

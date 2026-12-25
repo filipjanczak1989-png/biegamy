@@ -7,7 +7,7 @@ import {LOSY,TABELE,WIDOKI,WYCHODZACE,rozbieznosci} from './migracja/mapa-zrodla
 import {czytajPaczke,eksport,odtworz,porownajPaczki,psql,rolaEksportu,sprawdzPaczke,sprawdzZrodlo} from './migracja/paczka.mjs'
 import {LOSY_REKORDU,POPRAWKA_GODZIN,godzinyZegarka,imieSpolecznosci,nazwaKonta,przeklad,zestawienie} from './migracja/przeklad.mjs'
 import {jednostkaPlanu,odcinkiZKrokow,rozpiska} from './migracja/plan-dawny.mjs'
-import {OGRANICZENIA,OSOBY,TAJNE,schemat,uid} from './migracja/stara-probna.mjs'
+import {OGRANICZENIA,OSOBY,TAJNE,daneProbne,schemat,uid} from './migracja/stara-probna.mjs'
 import {TERAZ,ath,scena} from './migracja/swiat-probny.mjs'
 
 const REPO=new URL('../',import.meta.url),czytaj=p=>readFileSync(new URL(p,REPO),'utf8'),kod=k=>e=>e.kod===k,pomin=jestPostgres?false:'brak Postgresa na tym komputerze'
@@ -242,6 +242,11 @@ test('przekład: każdy rekord ma dokładnie jeden los, a trudne przypadki trafi
   const loginy=A.paczka.dane['auth.users'].map(u=>u.id),publiczne=JSON.stringify([w.wpisy,w.komentarze,[...w.historia.values()],w.wydarzenia])
   assert.ok(loginy.every(id=>!publiczne.includes(id)))
   assert.equal(uid(OSOBY.ala),ath('ala'))
+})
+
+test('syntetyczna baza: próba w nocy i 60 dni po zmianie czasu ma te same dni co w południe, a dwa różne dni nie sklejają się w jeden',()=>{
+  const dni=teraz=>{const d=daneProbne({teraz:Date.parse(teraz)});return [d.trainings.map(t=>t.date),d.training_logs.filter(l=>l.athlete_id===uid(OSOBY.ala)&&!l.training_type.startsWith('__')).map(l=>l.logged_at.slice(0,10)).sort()]}
+  for(const doba of ['2026-12-24','2026-12-28','2027-05-26'])assert.deepEqual(dni(doba+(doba<'2027-04'?'T22:40:00Z':'T21:40:00Z')),dni(doba+'T11:00:00Z'),doba)
 })
 
 test('ograniczenia syntetycznej bazy są dosłownie w migracjach BiegaMy.run',()=>{

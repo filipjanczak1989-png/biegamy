@@ -141,7 +141,7 @@ test('granica zgody co do chwili: pierwsze i ponowne nadanie, wpisy wsteczne, ed
   assert.deepEqual([await x.widzi(),await x.widzi(WCZORAJ)],[['Obiad po zgodzie'],['Wczoraj dopisane po zgodzie']])
   // Suma dnia, tydzień i porównania liczą tylko to, co trener widzi, a niepełnego dnia nie zestawiają z celem.
   let z=await x.trener()
-  assert.deepEqual([z.dzien.kcal,z.tydzien.kcal,z.tydzien.wpisy,z.cel.kcal,z.tydzien.dni.map(d=>d.cel).filter(Boolean),z.tydzien.energia.ile,z.widoczneOd],[700,1100,2,null,[],0,{chwila:CHWILA+MIN,dzien:DZIS}])
+  assert.deepEqual([z.dzien.kcal,z.tydzien.kcal,z.tydzien.wpisy,z.cel.kcal,z.tydzien.dni.map(d=>d.cel).filter(Boolean),z.tydzien.energia.ile+z.tydzien.energia.puste,z.widoczneOd],[700,1100,2,2000,[2000],0,{chwila:CHWILA+MIN,dzien:DZIS}])
   // Zwykła edycja dawnego wpisu, także zmiana rodzaju, nie jest zgodą na pokazanie go trenerowi. Ponowienie tym bardziej.
   await x.zapisz(1,'Śniadanie poprawione',310,{wersja:1})
   await ok('wpisPosilku',wpis({klucz:K(1),wersja:2,nazwa:'Śniadanie z etykietą'}),await x.wejdz('ania'))

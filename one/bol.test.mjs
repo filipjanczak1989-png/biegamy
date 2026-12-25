@@ -96,6 +96,8 @@ test('granice: bez pokazania, bez zakresu, po cofnięciu, u innego trenera i u i
   x.g.cofnijZgody('ania',{org:'bm',odbiorca:'piotr',zakresy:['plan']})
   assert.equal(await x.st('bol',{cel:'ania'},await x.trener()),200)
   x.g.udzielZgody('ania',{org:'bm',odbiorca:'piotr',zakresy:['plan'],tekst:'proba-zgody'})
+  // Panel zdążył zapamiętać sygnał, więc cofnięcie musi go unieważnić, a nie tylko zamknąć ekran.
+  assert.match(await widzi(await x.trener()),/zgłoszony ból/)
   // Samo cofnięcie zakresu „bol” zamyka wgląd. Plan i treningi działają dalej.
   x.g.cofnijZgody('ania',{org:'bm',odbiorca:'piotr',zakresy:['bol']})
   piotr=await x.trener()

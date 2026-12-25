@@ -74,7 +74,7 @@ const lista=[
   ['tozsamosc.mjs',"return {...w,...(zdrowie.wlaczone?{zdrowie:zdrowie.zgody(k.konto)}:{}),...(jest?","return {...w,...(jest?",Z],
   ['tozsamosc.mjs',"    if(k.rola!=='zawodnik')return w\n","    return w\n",Z],
   ['../historia-serii.mjs',"trener&&(ukryte||!mozna(w)","trener&&(!mozna(w)",Z],
-  ['../pomiar-biegu.mjs',"trener&&(prawa.odczucia===false||","trener&&(false||",Z],
+  ['../pomiar-biegu.mjs',"(prawa.odczucia===false||dawna)&&w.ocena?","dawna&&w.ocena?",Z],
   ['../pomiar-biegu.mjs',"!!zaZgoda&&bezA===bezB","bezA===bezB",Z],
   ['../pomiar-biegu.mjs',"&&[jak(a),jak(b)].includes(bezA)","",Z],
   // Usuwanie po cofnięciu: całe, tylko tego rodzaju i nie do przywrócenia.
@@ -122,13 +122,13 @@ const lista=[
   ['../rozmowa-treningu.mjs',"widoczna=!!z.odbiorca&&n?.dla===z.odbiorca&&n.czas>z.odOdczuc","widoczna=!!z.odbiorca&&n?.dla===z.odbiorca",C],
   ['../pomiar-biegu.mjs',"||trener&&!(wiersz.czas>odTetna))w.tetno=null",")w.tetno=null",C],
   ['../pomiar-biegu.mjs',"!(wiersz.czas>odTetna)","!(wiersz.czas>0)",C],
-  ['../pomiar-biegu.mjs',"||!(ostatnia.get(...args)?.czas>odOdczuc))&&w.ocena?",")&&w.ocena?",C],
+  ['../pomiar-biegu.mjs',"(prawa.odczucia===false||dawna)&&w.ocena?","prawa.odczucia===false&&w.ocena?",C],
   ['../dziennik-jedzenia.mjs',"dzienZOpisem(k.org,konto,d,!t,od)","dzienZOpisem(k.org,konto,d,!t)",C],
   ['../klub.mjs',"!odKiedy||w.zapisano>odKiedy","!odKiedy||w.zapisano>=odKiedy",D],
   ['../klub.mjs',"!odKiedy||w.zapisano>odKiedy","!odKiedy||w.zapisano===null||w.zapisano>odKiedy",D],
   ['../klub.mjs',"typ==='posilek'||typ==='porcja'?Date.now():null","typ==='posilek'?Date.now():null",D],
   ['../dziennik-jedzenia.mjs',"UPDATE zdarzenia SET rodzaj=?,wartosc=?,tresc=? WHERE nr=?","UPDATE zdarzenia SET rodzaj=?,wartosc=?,tresc=?,zapisano=unixepoch()*1000 WHERE nr=?",D],
-  ['../dziennik-jedzenia.mjs',"celDnia=d=>d>dzienZgody","celDnia=d=>d>=dzienZgody",D],
+  ['../dziennik-jedzenia.mjs',"filter(d=>d.data>dzienZgody)","filter(d=>d.data>=dzienZgody)",D],
   ['../zespol-trenera.mjs',"p.poczatekZakresu?.(s,a.id,'odczucia')??0,p.poczatekZakresu?.(s,a.id,'bol')??0,","",C],
 ]
 const testy=[Z,K,J,T,R,H,P,G],adresTestu=n=>fileURLToPath(new URL('../'+n,import.meta.url))

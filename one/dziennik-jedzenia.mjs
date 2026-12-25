@@ -52,12 +52,12 @@ export function dziennikJedzenia(db,{dzien}){
     const konto=t?q.cel:k.konto,data=dataPosilkow({data:q.data},dzis()),dni=dniPosilkow({data},dzis())
     // Nadanie zakresu „żywienie” obejmuje posiłki zapisane po nim, także te za wcześniejsze dni. Liczy się chwila pierwszego zapisu, nie dzień posiłku.
     // Wszystko, co zapisano za dni późniejsze niż dzień zgody, powstało już po niej. Dzień zgody i dni przed nią trener może znać tylko częściowo,
-    // więc nie dostaje przy nich celu ani porównania z celem.
+    // więc nie porównujemy ich z celem. Cel z dni sprzed zgody to też historia żywienia. Cel obowiązujący od dnia zgody trener widzi, także ustawiony wcześniej.
     const od=t?p.poczatekZakresu?.(s,konto,'zywienie')??0:0,dzienZgody=od?new Date(Math.ceil(od)).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'}):''
-    const celDnia=d=>d>dzienZgody
-    const pelne=dni.map(d=>dzienZOpisem(k.org,konto,d,!t,od)),bilans=bilansPosilkow(dni,pelne),w=kuchnia.get(k.org,konto),cele=w?JSON.parse(w.dane):{cele:[]},znane=bilans.dni.filter(d=>celDnia(d.data))
-    return {dzis:dzis(),posilki,dzien:pelne.at(-1),cel:celDnia(data)?{kcal:celEnergii(cele,data),makro:celMakro(cele,data)}:{kcal:null,makro:null},
-      tydzien:{...bilans,dni:bilans.dni.map(d=>({...d,cel:celDnia(d.data)?celEnergii(cele,d.data):null})),mikro:sumaMikro(pelne.flatMap(d=>d.lista)),energia:porownajEnergie(cele,znane),porownanieMakro:porownajMakro(cele,znane)},
+    const pelne=dni.map(d=>dzienZOpisem(k.org,konto,d,!t,od)),bilans=bilansPosilkow(dni,pelne),w=kuchnia.get(k.org,konto),cele=w?JSON.parse(w.dane):{cele:[]},calePoZgodzie=bilans.dni.filter(d=>d.data>dzienZgody)
+    const cel=d=>d<dzienZgody?null:celEnergii(cele,d)
+    return {dzis:dzis(),posilki,dzien:pelne.at(-1),cel:{kcal:cel(data),makro:data<dzienZgody?null:celMakro(cele,data)},
+      tydzien:{...bilans,dni:bilans.dni.map(d=>({...d,cel:cel(d.data)})),mikro:sumaMikro(pelne.flatMap(d=>d.lista)),energia:porownajEnergie(cele,calePoZgodzie),porownanieMakro:porownajMakro(cele,calePoZgodzie)},
       ...(t?{podopieczny:p.nazwaPodopiecznego(s,q.cel),...(dzienZgody?{widoczneOd:{chwila:Math.ceil(od),dzien:dzienZgody}}:{})}:{})}
   }
   function tresc(q,wersja){

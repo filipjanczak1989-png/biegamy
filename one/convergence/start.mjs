@@ -1,5 +1,6 @@
 // Wspólny start: jedna sesja dla One, Heritage i Genesis. Bez --demo pusty Genesis
 // nie jest zasilany danymi próbnymi i serwer nie rusza.
+// Z --beta ekrany są takie, jakie zobaczy tester: bez próbnych biegów i bez słów o danych testowych. Konta, dane i logowanie zostają laboratoryjne.
 import '../przygotuj.mjs'
 import {randomBytes} from 'node:crypto'
 import {DatabaseSync} from 'node:sqlite'
@@ -65,7 +66,7 @@ if(!process.exitCode){
     await zrodlo.odswiez()
     dostawcy.unshift(dostawcaBiegaMy({wydawca:adresWydawcy,zrodlo,laboratorium:true,kluczPubliczny:wydawca.kluczPubliczny}))
   }
-  const http=serwer(zapis,serie,undefined,bramka,uslugi,null,heritage,tozsamosc(g,dane,{demo,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(),osobowe:daneOsobowe(g,{pliki,przedUsunieciem:k=>zegarek&&odlozOdwolanie(pliki.klub,zegarek.klucz,k)}),
+  const http=serwer(zapis,serie,undefined,bramka,uslugi,null,heritage,tozsamosc(g,dane,{demo,beta:process.argv.includes('--beta')?'Laboratorium':null,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(),osobowe:daneOsobowe(g,{pliki,przedUsunieciem:k=>zegarek&&odlozOdwolanie(pliki.klub,zegarek.klucz,k)}),
     pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{dostawcy,laboratorium:true})}))
   const konta=g.spis(SYSTEM).konta
   const terminal=createInterface({input:process.stdin,output:process.stdout})

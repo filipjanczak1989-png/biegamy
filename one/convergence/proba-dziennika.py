@@ -813,7 +813,7 @@ def zywienie(tr, a):
     expect(nowy.locator('[data-posilek]')).to_have_count(0)
     expect(nowy.locator('[data-suma]')).to_contain_text('Ten dzień zaczął się przed zgodą zawodnika')
     nowy.locator('[data-tydzien] summary').click()
-    expect(nowy.locator('[data-tydzien]')).to_contain_text('przed zgodą lub w jej dniu')
+    expect(nowy.locator('[data-tydzien]')).to_contain_text('sprzed zgody')
     for nazwa in ('Popraw', 'Usuń', 'Zapisz posiłek'):
         expect(nowy.get_by_role('button', name=nazwa)).to_have_count(0)
     expect(nowy.locator('main')).to_contain_text('Widzisz te dane za zgodą zawodnika')

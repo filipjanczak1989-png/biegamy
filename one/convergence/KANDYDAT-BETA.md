@@ -66,7 +66,8 @@ Zgodność tej tabeli z programem sprawdza `convergence-kandydat.test.mjs`.
 ```bash
 export TZ=Europe/Warsaw BM_CHROMIUM=/ścieżka/do/chrome
 node one/instaluj.mjs
-node one/convergence/kandydat.mjs                                       # 13 bramek
+node one/odbior-srodowisko.mjs                                          # bez „kompletne” żaden wynik się nie liczy
+node one/convergence/kandydat.mjs                                       # 14 bramek
 node one/convergence/kandydat.mjs --mutacje --logi /katalog/poza/repo   # to samo i dziesięć zestawów mutacji
 ```
 

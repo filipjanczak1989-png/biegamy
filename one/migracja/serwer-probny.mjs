@@ -1,6 +1,6 @@
 // One po przejściu z syntetycznej bazy BiegaMy.run, z prawdziwym gospodarzem i próbnym wydawcą logowania. Do prób w przeglądarce i do obejrzenia.
 // Dane są zakotwiczone w chwili startu, a ona zależy od zegara procesu. Próba podaje go sama: BM_TERAZ i „--import” convergence/zegar-proby.mjs.
-// Pierwsza linia to adres, druga: wydawca, konta i dzień, od którego liczą się dane (godzinę wcześniej, więc tuż po północy to jeszcze wczoraj). Kończy się razem z wejściem standardowym, a dane znikają.
+// Pierwsza linia to adres, druga: wydawca, konta i dzień, od którego liczą się dane (ten sam, w którym rusza próba). Kończy się razem z wejściem standardowym, a dane znikają.
 import {readFile} from 'node:fs/promises'
 import {randomBytes} from 'node:crypto'
 import {join} from 'node:path'
@@ -11,7 +11,9 @@ import {OSOBY,dzienOd,uid} from './stara-probna.mjs'
 import {ath,scena} from './swiat-probny.mjs'
 import {wczytaj} from './wczytaj.mjs'
 
-const teraz=Date.now()-3600000,s=scena({teraz}),katalog=s.nowy(),kopie=join(s.dir,'kopie')
+// Paczka sprzed godziny, ale z tego samego dnia: po północy plan „na jutro” wypadałby dla próby dzisiaj.
+const [godz,min,sek]=new Date().toLocaleTimeString('sv-SE',{timeZone:'Europe/Warsaw'}).split(':').map(Number)
+const teraz=Date.now()-Math.min(3600,godz*3600+min*60+sek)*1000,s=scena({teraz}),katalog=s.nowy(),kopie=join(s.dir,'kopie')
 let usluga=null,wydawca=null
 try{
   przedStartem({katalog,kopie})

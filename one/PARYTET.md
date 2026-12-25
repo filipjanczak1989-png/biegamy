@@ -1,6 +1,6 @@
 # Operation Feature Parity: BiegaMy One a BiegaMy.run
 
-Stan na 24.12.2026, po wspólnym złożeniu One na gałęzi `codex/biegamy-rc3-zlozenie`. BiegaMy.run: `main` `81b6d790`.
+Stan na 25.12.2026, we wspólnym wydaniu One na gałęzi `codex/biegamy-rc3-zlozenie`. BiegaMy.run: `main` `81b6d790`.
 Raport powstał na `30755e3e`. Po decyzji Filipa („odczucia i odpowiedź pod każdym biegiem są warunkiem Bety”) wykonano fazę II, a macierz pokazuje stan **po niej i po złożeniu**. `main` i produkcja bez zmian. Wszystkie dane w próbach były syntetyczne.
 
 **To wspólna lista braków dla całej ekipy.** Kto zamyka wiersz, zmienia jego stan w tym samym commicie i podaje dowód. Ani faza II, ani złożenie nie przeszły jeszcze niezależnego audytu.
@@ -286,6 +286,7 @@ Odbiór drugiego agenta. Etap 1 na `4c837545` i `8bf4ccf9`, faza II na `052fe703
 | Zgłoszenia bólu: zgoda, zakres trenera, izolacja, kopia, usunięcie | DZIAŁA, zamknięte w Becie | — | [P] odbiór 14a: bez zatwierdzonego rozdziału zapis i zakres są zamknięte, w bazach nie ma śladu. Odbiór 14b: trener czyta tylko z zakresem bólu i tylko pokazane zgłoszenie, niepowołani nic, w kopii danych i do usunięcia co do bajtu. Dwie mutacje wykryte | zatwierdzenie tekstu zgody „Ból i dyskomfort” |
 | Profil sportowy, porównywarka | CZĘŚCIOWO | — | [P] profil i porównywarka trenera w przeglądzie z podłożonymi danymi (odbiór 12, pełny odbiór 5). Porównywarka między zawodnikami bez podłożonych danych odbioru prywatności | — |
 | Nadanie, cofnięcie i ponowne nadanie zakresu zdrowotnego | DZIAŁA | — | [P] odbiór 15, 15b, 15c, `zakres-ponowny.test.mjs`, próba Chromium `dziennik`: pierwsze nadanie obejmuje nowe dane, ponowne nie odsłania danych sprzed cofnięcia, nowy trener nie dziedziczy danych zdrowotnych, zawodnik pokazuje wcześniejszą notatkę albo zgłoszenie ponownym zapisem. Okresy liczy Genesis. Opis i ograniczenia: `convergence/CYKL-ZGODY.md`. Żywienie ma granicę co do dnia | — |
+| Dokładna granica zgody na żywienie | DZIAŁA | — | [P] `dziennik-jedzenia.test.mjs`, odbiór 15 i 15c, próba Chromium `dziennik`: posiłek niesie chwilę zapisu z zegara serwera, edycja jej nie przesuwa, dawne wpisy bez niej są dla trenera zakryte |
 | Środowisko odbiorowe | DZIAŁA | — | `SRODOWISKO-ODBIORU.md`, `odbior-srodowisko.mjs`: wynik liczy się tylko z kompletnego środowiska | — |
 | Próby Chromium | DZIAŁA | — | [P] wszystkie 31 prób z `proby.mjs` w kompletnym środowisku. 10 porażek z fazy III wynikało z braku `instaluj.mjs` i `caddy` po mojej stronie, a próba `dziennik` kryła prawdziwy błąd ekranu po F1. Naprawił go Klaudiusz III w `50dfa74`, zanim go znalazłem; w złożeniu jest jego wersja | — |
 
@@ -395,45 +396,40 @@ Błędy i luki, na których już się sparzyliśmy, zebrane z prac nad dzienniki
 
 ## 10. Kto co robi teraz
 
-Każdy zaczyna od głowy `codex/biegamy-rc3-zlozenie`, pracuje na własnej gałęzi i oddaje dostawę do wspólnego złożenia. Kto zmienia ekran, uruchamia próby tego ekranu (`node one/convergence/proby.mjs <nazwa>`), zanim odda pracę.
+**Rozwój funkcji jest zamrożony** (decyzja Dyrektora z 24.12.2026, Grand Convergence). Wszyscy pracują na jednym commicie gałęzi `codex/biegamy-rc3-zlozenie`, którego pełny numer podaje Filip. Do wydania wchodzi już tylko naprawa tego, co zatrzyma odbiór, i zawsze razem z próbą, która przedtem nie przechodziła. Kto zmienia ekran, uruchamia próbę tego ekranu (`node one/convergence/proby.mjs <nazwa>`), zanim odda pracę. Naprawa oznacza nowy commit i nowy odbiór.
 
-### Astra Cloud: niezależny odbiór, potem Miasto Dobra
+### Astra Cloud: niezależny odbiór
 
-1. Odbiór dokładnego SHA według `convergence/ODBIOR-RC3.md`, od punktów 15–23, bo tego kodu nie oglądał nikt poza autorami. Potem `kandydat.mjs --mutacje` i własne zestawy bez zmian.
+1. Odbiór dokładnego SHA według `convergence/ODBIOR-RC3.md`, od punktów 15–27, bo tego kodu nie oglądał nikt poza autorami. Potem `kandydat.mjs --mutacje` i własne zestawy bez zmian.
 2. Wynik to PASS albo BLOCK dla tego SHA. Każda usterka ma próbę, którą da się powtórzyć. Kodu w czasie odbioru nie poprawia.
-3. Dopiero potem M-12: licznik akcji (`heritage/akcje.mjs`) podłączony do serwera razem z zachowaniem wkładu po usunięciu konta. Trzy warunki są w `convergence/ODBIOR-PRYWATNOSC.md`, faza III, etap 3. Trwającą akcję do końca prowadzi stara aplikacja.
+3. M-12, czyli licznik akcji w One, czeka do decyzji Filipa po odbiorze. Wymagania: `convergence/WYMAGANIA-HERITAGE.md`. Trwającą akcję do końca prowadzi stara aplikacja.
 
-### Lokalna Astra: Windows i przyjęcie zmian
+### Lokalna Astra: Windows, Centrum II i przyjęcie zmian
 
-1. Pełny zestaw i start dokładnego SHA na Windows (`convergence/odbior-windows.py`).
+1. Wszystko według `convergence/PAKIET-WINDOWS.md`: kopia wydania obok Centrum II, przycisk, pełny zestaw i przejście aplikacji na Windows.
 2. Część 3 `convergence/ODBIOR-RC3.md`: przy każdym swoim pliku „przyjmuję” albo „odrzucam, bo”.
-3. Centrum uruchamiania z przypiętym nowym SHA, żeby Filip mógł przejść całą aplikację.
 
 ### Klaudiusz II: prywatność
 
-1. Odbiór planu na zegarek (`convergence/plan-zegarka.mjs`, zgoda `intervals-plan-1`). To jedyne miejsce, w którym treść z One wychodzi na zewnątrz: dzień, rodzaj, dystans, odcinki i opis od trenera.
-2. Przycisk „Pokaż też trenerowi” w zakładce „Dane o zdrowiu”: czy zapis dla siebie i pokazanie trenerowi są dla zawodnika wyraźnie dwiema decyzjami.
-3. Polityka prywatności i retencja dla tego, co doszło: rozmowy zawodników i zdjęcia, wgląd moderatora, jadłospis i zakupy, starty widoczne dla trenera, plan w intervals.icu.
-4. Po każdej zmianie zgód: `proby.mjs zdrowie`, `proby.mjs dziennik` i `convergence/proba-aktualizacji.mjs`.
+1. Naprawy z odbioru, które dotyczą zgód, izolacji i usuwania danych.
+2. Bez zmian w kodzie: odbiór treści planu wysyłanej na zegarek (`convergence/plan-zegarka.mjs`, zgoda `intervals-plan-1`). To jedyne miejsce, w którym treść z One wychodzi na zewnątrz: dzień, rodzaj, dystans, odcinki i opis od trenera.
+3. Bez zmian w kodzie: projekt polityki prywatności i retencji dla tego, co doszło, czyli rozmów i zdjęć, wglądu moderatora, jadłospisu i zakupów, startów widocznych dla trenera i planu w intervals.icu.
 
 ### Klaudiusz III: Operation One
 
-1. Wykonane: szybki panel zespołu, osoby bez zgody na plan, poranny przegląd, ból, profil sportowy i porównywarka.
-2. Po zatwierdzeniu tekstów zgód: próba bólu i regeneracji z prawdziwymi dokumentami, waga i tętno maksymalne w profilu.
-3. M-11: produkty z markami i kodami kreskowymi oraz dawna biblioteka przepisów.
+1. Rozwój zakończony i przekazany (`convergence/PRZEKAZANIE-FINAL.md`). Teraz tylko naprawy z odbioru w swoich modułach.
+2. Czeka na zatwierdzone teksty zgód: próba bólu i regeneracji z prawdziwymi dokumentami.
 
-### Klaudiusz I: złożenie, przejście, serwer
+### Klaudiusz I: wspólne wydanie
 
-1. Pełny przebieg wszystkich zestawów mutacji na opublikowanym SHA. Usterka, która przeżyje, dostaje próbę.
-2. Przyjmowanie dostaw i jedna bramka na dokładnym SHA każdego złożenia.
-3. Po zgodach Filipa: projekt testowy Supabase, serwer testowy, odbiór z prawdziwym logowaniem.
-4. Spacer wpisany w One z ręki w pliku licznika akcji. W Becie polecenie podaje, ile ich jest, a tester wpisuje je w starej aplikacji (`migracja/MIGRACJA.md`).
+1. Przyjmuje naprawy, scala je raz i powtarza bramkę na dokładnym SHA.
+2. Po zgodach Filipa: projekt testowy Supabase, serwer testowy, odbiór z prawdziwym logowaniem.
 
 ### Filip: decyzje, od najpilniejszej
 
 1. Serwer, subdomena i druga lokalizacja kopii (B4). Kolejność i koszty: `hosting/BETA.md`.
 2. Trzeci, pusty projekt Supabase do prób logowania (B3).
-3. Regulamin, polityka prywatności i treść trzech zgód po przeczytaniu przez prawnika (B10).
+3. Regulamin, polityka prywatności i treść zgód po przeczytaniu przez prawnika (B10, `convergence/PAKIET-PRAWNY.md`).
 4. Druga osoba do odwołań od decyzji moderatora (B9).
 5. Telefon i prawdziwy zegarek na serwerze testowym (B11).
 6. Sprawy z części 7 tej strony, które nie blokują Bety: powiadomienia, dawne dane o zdrowiu, radio, gra i pozostałe.
