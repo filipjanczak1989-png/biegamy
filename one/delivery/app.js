@@ -13,7 +13,7 @@ function wiersz(t,opis,kolor=''){
 }
 function widok(s){
   rev=s.rev
-  $('wspolne').textContent=s.wspolne.dziala?'Wróć do BiegaMy One ↗':'Otwórz BiegaMy One ↗'
+  $('wspolne').textContent=s.wspolne.dziala?'Wróć do BiegaMy One ↗':'BiegaMy One — URUCHOM'
   $('info-wspolne').textContent='Studio, ludzie i dziesięć tygodni historii. Dane zmyślone · wydanie '+s.wspolne.sha.slice(0,8)+(s.wspolne.dziala?(s.wspolne.zegarek?' · symulator zegarka':' · bez symulatora zegarka, port 8191 zajęty'):'')
   $('info-wspolne').title=s.wspolne.sha
   $('wejscia').hidden=s.wspolne.dziala

@@ -1,7 +1,41 @@
 import {startCentrum,jedenStart} from './start-centrum.mjs'
 import {laboratorium,sha,atletaSha,atleta2Sha,atleta3Sha,tydzienSha,rc3Sha,wyborSha,worldSha,wspolneSha} from './rc2.mjs'
 import {createServer} from 'node:http'
-import {randomBytes} from 'node:crypto'
+import {randomBytes,createHash} from 'node:crypto'
+import {execFile} from 'node:child_process'
+import {promisify} from 'node:util'
+
+// Osobny origin bez API Centrum. Serwuj wyłącznie bajty z przypiętego drzewa.
+export async function podglad(){
+  const cwd=fileURLToPath(new URL('../../',import.meta.url))
+  const dir=resolve(cwd,'../podglad-7b94e8e6/one/astra')
+  const typy={html:'text/html',js:'text/javascript',css:'text/css',ttf:'font/ttf',webp:'image/webp',jpg:'image/jpeg',png:'image/png',svg:'image/svg+xml',txt:'text/plain'}
+  const {stdout}=await promisify(execFile)('git',['ls-tree','-r','7b94e8e612cbed76fda49bfe2fb70d96524d1536:one/astra'],{cwd,windowsHide:true,timeout:15000})
+  const zasoby=new Map()
+  for(const linia of stdout.split('\n')){
+    const m=/^100644 blob ([a-f0-9]{40})\t([a-zA-Z0-9_./-]+)\.([a-z0-9]+)$/.exec(linia)
+    if(m&&Object.hasOwn(typy,m[3]))zasoby.set('/'+m[2]+'.'+m[3],[m[1],typy[m[3]]])
+  }
+  function plik(p){
+    if(!zasoby.has(p))throw Error('Brak pliku')
+    const [sha,typ]=zasoby.get(p),b=readFileSync(join(dir,p))
+    if(createHash('sha1').update('blob '+b.length+'\0').update(b).digest('hex')!==sha)throw Error('Zmienione V2')
+    return [b,typ]
+  }
+  plik('/v2/index.html')
+  const serwer=createServer((req,res)=>{
+    if(req.headers.host!=='127.0.0.1:'+serwer.address().port||req.method!=='GET')return res.writeHead(403).end()
+    try{
+      const sciezka=req.url.split('?')[0]
+      const [b,typ]=plik(sciezka.endsWith('/')?sciezka+'index.html':sciezka)
+      res.setHeader('Content-Security-Policy',"default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; form-action 'none'; frame-ancestors 'none'; object-src 'none'; worker-src 'none'")
+      res.setHeader('Referrer-Policy','no-referrer')
+      res.writeHead(200,{'Content-Type':typ,'X-Content-Type-Options':'nosniff'}).end(b)
+    }catch{res.writeHead(404).end()}
+  })
+  await nasluch(serwer,0)
+  return serwer
+}
 import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs'
 import {join,resolve} from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -40,6 +74,7 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
     }catch(e){return e.cause?.code==='ECONNREFUSED'?'Uśpiony':'Brak odpowiedzi'}
   }
   const serwisy=new Set()
+  let wizja
   async function uruchom(k,path){
     mag.kontrola(k)
     const s=serwer(mag.sciezka(k))
@@ -124,6 +159,9 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
         case '/live':await uruchom('live','/');break
         case '/world':await uruchom('live','/world/index.html');break
         case '/przeglad':await uruchom('kopia','/dzien.html');otwartaRev=s.rev;break
+        case '/wizja':
+          if(!wizja){wizja=await podglad();serwisy.add(wizja)}
+          await start(url(wizja.address().port)+'/v2/');break
         case '/prototyp':
           if(!prototyp||new URL(prototyp).protocol!=='https:')return res.writeHead(404).end()
           await start(prototyp);break
@@ -147,6 +185,7 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
   const timer=setTimeout(()=>http.close(),600000)
   http.on('request',()=>timer.refresh())
   http.on('close',()=>clearTimeout(timer))
+  http.on('close',()=>{if(wizja?.listening)wizja.close()})
   return {adres,poZamknieciu:fn=>http.once('close',fn),zamknij(){for(const s of serwisy)s.close();http.close()}}
 }
 if(resolve(process.argv[1]??'')===fileURLToPath(import.meta.url)){
