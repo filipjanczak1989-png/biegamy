@@ -81,7 +81,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld},cel=n
         if(!dodatek.isConnected)return
         const l=x.tygodnie.slice(-8)
         dodatek.replaceChildren()
-        if(!l.some(w=>w.treningi))return el(dodatek,'p','Nie ma jeszcze treningów do porównania.')
+        if(!l.some(w=>w.treningi&&w.metry))return el(dodatek,'p','Nie ma jeszcze biegów z dystansem do porównania.')
         wykres(dodatek,{tytul:'Biegi · km',opis:'Twój dziennik, tylko biegi z dystansem. Strzałki zmieniają tydzień.',
           x:l.map(w=>w.od),krotko:d=>d.slice(8)+'.'+d.slice(5,7),etykieta:d=>'Od '+slownie(d),wartosc:v=>(v/1000).toLocaleString('pl-PL')+' km',
           osY:v=>String(v/1000),niepelny:l.flatMap((w,i)=>w.trwa?[i]:[]),

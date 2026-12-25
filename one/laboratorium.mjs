@@ -10,9 +10,9 @@ export const wejscieDoWorld=otworz=>otworz&&!zamkniety('World')?{nazwa:'Jezioro 
 export const ZAMKNIETY='Ten moduł jest teraz wyłączony. Reszta One działa bez zmian.'
 export function laboratorium(root,{el,przycisk},moduly,otworz){
   const s=el(root,'section','','laboratorium')
-  el(s,'h2','Laboratorium')
+  el(s,'h2','Poznaj kolejne funkcje')
   el(s,'p','Pokazy, a nie część Twojego treningu. Niczego nie dopisują do dziennika ani planu.','sub')
   const r=el(s,'div','','wiersz')
-  for(const nazwa of moduly)if(zamkniety(nazwa))el(r,'span',nazwa+' · teraz wyłączony','sub');else przycisk(r,nazwa,()=>otworz(nazwa))
+  for(const nazwa of moduly)if(zamkniety(nazwa))el(r,'span',nazwa.replace('Czesław','Wiesław')+' · teraz wyłączony','sub');else przycisk(r,nazwa.replace('Czesław','Wiesław'),()=>otworz(nazwa))
   return s
 }

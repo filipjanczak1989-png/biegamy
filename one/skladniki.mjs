@@ -33,7 +33,7 @@ const trasa=new Map([
   ['index.html',()=>{
     const scena=next('czeslaw-next/alive/index.html').match(/<section id="scena"[\s\S]*?<\/section>/)[0]
     const trener=scena.replace('id="scena"','id="trener"').replace('<p id="podpis"','<p hidden id="podpis"')
-    return world('index.html').replace('<!--trener-->',()=>trener).replaceAll('="/','="/world/')
+    return world('index.html').replace('<!--trener-->',()=>trener).replaceAll('Czesław','Wiesław').replaceAll('="/','="/world/')
   }]
 ])
 // Oryginalny renderer i dopasowanie planu do logów z przypiętego kalendarza.
