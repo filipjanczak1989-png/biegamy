@@ -594,7 +594,11 @@ function azymut(m){
     const zasoby=new Set([uproszczona,korona,woda,slonce.shadow.map])
     scena.traverse(o=>{
       zasoby.add(o.geometry)
-      for(const mat of [o.material].flat())zasoby.add(mat)
+      for(const mat of [o.material].flat()){
+        // Numer na koszulce ma własną teksturę. Material.dispose jej nie zwalnia.
+        if(mat?.map?.isCanvasTexture)zasoby.add(mat.map)
+        zasoby.add(mat)
+      }
       if(o.isInstancedMesh)zasoby.add(o)
     })
     for(const z of zasoby)z?.dispose()
