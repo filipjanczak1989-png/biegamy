@@ -36,7 +36,7 @@ export const ZRODLA=[
   {nazwa:'World, dolina Świetlika',galaz:'codex/world-beyond-reality',sha:'c38d772674e611fb3562a1cd980db473c301a4d6'},
   {nazwa:'Signature i strony publiczne',galaz:'claude/sweet-hamilton-fh9lie',sha:'5e21869634842debbd340136015b6a589c3a71dc'},
   {nazwa:'Studio OS',galaz:'claude/adoring-mayer-pew213',sha:'8bf15661740e6728388c4b30ab0f7e12296d4d69'},
-  {nazwa:'Czesław w laboratorium',galaz:'codex/one-czeslaw-intelligence',sha:'9ac8498cd52fef12c72152fdb24a7f966bf34deb'},
+  {nazwa:'Wiesław w laboratorium',galaz:'codex/one-czeslaw-intelligence',sha:'9ac8498cd52fef12c72152fdb24a7f966bf34deb'},
   {nazwa:'Heritage Cloud Lab',galaz:'codex/biegamy-cloud-lab',sha:'67dc08d47f9e9cc82e27887a980fef994ebcbff2',obcy:true}
 ]
 
@@ -115,7 +115,7 @@ export const BRAMKI=[
   {nazwa:'docelowy kontrakt FIT',polecenie:node('one/convergence/proba-kontraktu-fit.mjs'),dowod:zawiera(/^OK · docelowy kontrakt[\s\S]+^OK · testy bramki One.+$/m)},
   {nazwa:'hosting: HTTPS, kopie, lustro, nadzór',polecenie:['unshare','-rn','python3','one/hosting/bez-sieci.py',...node('one/hosting/proba.mjs')],
     dowod:log=>({ok:/^Hosting: 13 z 13 kroków/m.test(log)&&/^Sieć zewnętrzna: niedostępna$/m.test(log),wynik:log.match(/^Hosting: \d+ z \d+/m)?.[0]??'brak dowodu'})},
-  {nazwa:'Chromium pod izolacją',polecenie:node('one/convergence/proby.mjs'),dowod:zawiera(new RegExp('^Wszystkie próby czyste: '+(46-OBOK.proby.length)+'$','m'))},
+  {nazwa:'Chromium pod izolacją',polecenie:node('one/convergence/proby.mjs'),dowod:zawiera(new RegExp('^Wszystkie próby czyste: '+(53-OBOK.proby.length)+'$','m'))},
   // Czysty serwer od pierwszego polecenia do Bety: instalacja, aktualizacja, powrót, usunięte konto i utrata serwera. Wymaga root i sshd.
   {nazwa:'instalator serwera',polecenie:node('one/hosting/vps/proba-instalatora.mjs'),dowod:zawiera(/^Instalator: 20 z 20$/m)},
   {nazwa:'niezawodność w ruchu',polecenie:node('one/hosting/proba-niezawodnosci.mjs'),dowod:zawiera(/^Niezawodność: \d+ czynności, 10 przerw, \d+ urwanych połączeń, żadnej podwójnej ani zgubionej rzeczy.*$/m)},

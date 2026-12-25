@@ -5,7 +5,7 @@ function wymagaj(ok,kod=400){
 const start=()=>({
   wersja:0,profil:'Fikcyjny trener z klubu',zgoda:false,
   pytania:[
-    'Czesław spotyka Czesława. Kto dziś pilnuje gwizdka?',
+    'Wiesław spotyka Wiesława. Kto dziś pilnuje gwizdka?',
     'Od czego zaczynasz spokojną rozgrzewkę?',
     'Co najchętniej zapamiętałbyś z pierwszego wspólnego biegu?',
     'Dzięki za spotkanie. Dwie czapki, jeden gwizdek i ani jednego falstartu. Do zobaczenia!'

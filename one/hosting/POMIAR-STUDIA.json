@@ -1,0 +1,516 @@
+{
+ "maszyna": {
+  "procesor": "Intel(R) Xeon(R) Processor @ 2.30GHz",
+  "rdzeni": 4
+ },
+ "node": "v24.12.0",
+ "wyniki": [
+  {
+   "organizacji": 1,
+   "klientow": 100,
+   "wizyt": 1702,
+   "wejsc": 4000,
+   "budowaS": 3,
+   "startMs": 407,
+   "zmianaStanowiska": {
+    "p50": 29,
+    "p95": 48,
+    "max": 48
+   },
+   "lista_klientow": {
+    "p50": 11,
+    "p95": 11,
+    "max": 11
+   },
+   "kartoteka": {
+    "p50": 3,
+    "p95": 6,
+    "max": 6
+   },
+   "wejscie": {
+    "p50": 4,
+    "p95": 7,
+    "max": 7
+   },
+   "wejscia_naraz": {
+    "osob": 20,
+    "wpuszczono": 20,
+    "razemMs": 54,
+    "p50": 41,
+    "p95": 54,
+    "max": 54
+   },
+   "zapisy_naraz": {
+    "osob": 60,
+    "miejsc": 20,
+    "zapisanych": 20,
+    "odmowBezMiejsca": 40,
+    "razemMs": 164,
+    "p50": 146,
+    "p95": 161,
+    "max": 162
+   },
+   "pulpit": {
+    "p50": 22,
+    "p95": 31,
+    "max": 31
+   },
+   "raport": {
+    "p50": 18,
+    "p95": 19,
+    "max": 19
+   },
+   "finanse": {
+    "p50": 14,
+    "p95": 16,
+    "max": 16
+   },
+   "klienci_analiza": {
+    "p50": 31,
+    "p95": 37,
+    "max": 37
+   },
+   "obiekt_analiza": {
+    "p50": 16,
+    "p95": 22,
+    "max": 22
+   },
+   "podpowiedzi": {
+    "p50": 26,
+    "p95": 28,
+    "max": 28
+   },
+   "maszyny": {
+    "urzadzen": 60,
+    "pomiarowNaSekunde": 280,
+    "procesorMsNaPomiar": 1.588,
+    "p50": 4,
+    "p95": 46,
+    "max": 85,
+    "recepcjaObok": {
+     "p50": 2,
+     "p95": 87,
+     "max": 87
+    }
+   },
+   "pamiecMB": 211,
+   "bazyMB": 3,
+   "poZerwaniu": {
+    "startMs": 376,
+    "wejsciaTeSame": true,
+    "zapisyTeSame": true
+   },
+   "odmowy": {
+    "zapiszMnie → 409": 40
+   }
+  },
+  {
+   "organizacji": 1,
+   "klientow": 2000,
+   "wizyt": 34028,
+   "wejsc": 80000,
+   "budowaS": 29,
+   "startMs": 1148,
+   "zmianaStanowiska": {
+    "p50": 616,
+    "p95": 719,
+    "max": 719
+   },
+   "lista_klientow": {
+    "p50": 192,
+    "p95": 225,
+    "max": 225
+   },
+   "kartoteka": {
+    "p50": 16,
+    "p95": 29,
+    "max": 29
+   },
+   "wejscie": {
+    "p50": 14,
+    "p95": 21,
+    "max": 21
+   },
+   "wejscia_naraz": {
+    "osob": 40,
+    "wpuszczono": 40,
+    "razemMs": 475,
+    "p50": 250,
+    "p95": 470,
+    "max": 475
+   },
+   "zapisy_naraz": {
+    "osob": 60,
+    "miejsc": 20,
+    "zapisanych": 20,
+    "odmowBezMiejsca": 40,
+    "razemMs": 920,
+    "p50": 870,
+    "p95": 916,
+    "max": 917
+   },
+   "pulpit": {
+    "p50": 561,
+    "p95": 582,
+    "max": 582
+   },
+   "raport": {
+    "p50": 423,
+    "p95": 436,
+    "max": 436
+   },
+   "finanse": {
+    "p50": 163,
+    "p95": 163,
+    "max": 163
+   },
+   "klienci_analiza": {
+    "p50": 657,
+    "p95": 680,
+    "max": 680
+   },
+   "obiekt_analiza": {
+    "p50": 142,
+    "p95": 209,
+    "max": 209
+   },
+   "podpowiedzi": {
+    "p50": 505,
+    "p95": 509,
+    "max": 509
+   },
+   "maszyny": {
+    "urzadzen": 60,
+    "pomiarowNaSekunde": 278,
+    "procesorMsNaPomiar": 1.574,
+    "p50": 4,
+    "p95": 43,
+    "max": 78,
+    "recepcjaObok": {
+     "p50": 8,
+     "p95": 85,
+     "max": 85
+    }
+   },
+   "pamiecMB": 591,
+   "bazyMB": 30,
+   "poZerwaniu": {
+    "startMs": 1127,
+    "wejsciaTeSame": true,
+    "zapisyTeSame": true
+   },
+   "odmowy": {
+    "zapiszMnie → 409": 40
+   }
+  },
+  {
+   "organizacji": 5,
+   "klientow": 5000,
+   "wizyt": 85070,
+   "wejsc": 200000,
+   "budowaS": 15,
+   "startMs": 1496,
+   "zmianaStanowiska": {
+    "p50": 655,
+    "p95": 680,
+    "max": 680
+   },
+   "lista_klientow": {
+    "p50": 107,
+    "p95": 108,
+    "max": 108
+   },
+   "kartoteka": {
+    "p50": 9,
+    "p95": 11,
+    "max": 11
+   },
+   "wejscie": {
+    "p50": 8,
+    "p95": 11,
+    "max": 11
+   },
+   "wejscia_naraz": {
+    "osob": 40,
+    "wpuszczono": 40,
+    "razemMs": 243,
+    "p50": 196,
+    "p95": 239,
+    "max": 243
+   },
+   "zapisy_naraz": {
+    "osob": 60,
+    "miejsc": 20,
+    "zapisanych": 20,
+    "odmowBezMiejsca": 40,
+    "razemMs": 1980,
+    "p50": 1912,
+    "p95": 1975,
+    "max": 1977
+   },
+   "pulpit": {
+    "p50": 261,
+    "p95": 266,
+    "max": 266
+   },
+   "raport": {
+    "p50": 205,
+    "p95": 217,
+    "max": 217
+   },
+   "finanse": {
+    "p50": 75,
+    "p95": 104,
+    "max": 104
+   },
+   "klienci_analiza": {
+    "p50": 302,
+    "p95": 328,
+    "max": 328
+   },
+   "obiekt_analiza": {
+    "p50": 72,
+    "p95": 101,
+    "max": 101
+   },
+   "podpowiedzi": {
+    "p50": 235,
+    "p95": 249,
+    "max": 249
+   },
+   "maszyny": {
+    "urzadzen": 60,
+    "pomiarowNaSekunde": 277,
+    "procesorMsNaPomiar": 1.728,
+    "p50": 4,
+    "p95": 45,
+    "max": 84,
+    "recepcjaObok": {
+     "p50": 5,
+     "p95": 88,
+     "max": 88
+    }
+   },
+   "izolacja": {
+    "prob": 5,
+    "przeciekow": 0
+   },
+   "pamiecMB": 468,
+   "bazyMB": 72,
+   "poZerwaniu": {
+    "startMs": 1496,
+    "wejsciaTeSame": true,
+    "zapisyTeSame": true
+   },
+   "odmowy": {
+    "zapiszMnie → 409": 40
+   }
+  },
+  {
+   "organizacji": 20,
+   "klientow": 20000,
+   "wizyt": 340280,
+   "wejsc": 800000,
+   "budowaS": 34,
+   "startMs": 6181,
+   "zmianaStanowiska": {
+    "p50": 3176,
+    "p95": 4077,
+    "max": 4077
+   },
+   "lista_klientow": {
+    "p50": 111,
+    "p95": 121,
+    "max": 121
+   },
+   "kartoteka": {
+    "p50": 17,
+    "p95": 17,
+    "max": 17
+   },
+   "wejscie": {
+    "p50": 9,
+    "p95": 11,
+    "max": 11
+   },
+   "wejscia_naraz": {
+    "osob": 40,
+    "wpuszczono": 40,
+    "razemMs": 295,
+    "p50": 167,
+    "p95": 293,
+    "max": 295
+   },
+   "zapisy_naraz": {
+    "osob": 60,
+    "miejsc": 20,
+    "zapisanych": 20,
+    "odmowBezMiejsca": 40,
+    "razemMs": 8656,
+    "p50": 8599,
+    "p95": 8651,
+    "max": 8653
+   },
+   "pulpit": {
+    "p50": 298,
+    "p95": 304,
+    "max": 304
+   },
+   "raport": {
+    "p50": 397,
+    "p95": 411,
+    "max": 411
+   },
+   "finanse": {
+    "p50": 144,
+    "p95": 168,
+    "max": 168
+   },
+   "klienci_analiza": {
+    "p50": 338,
+    "p95": 360,
+    "max": 360
+   },
+   "obiekt_analiza": {
+    "p50": 110,
+    "p95": 116,
+    "max": 116
+   },
+   "podpowiedzi": {
+    "p50": 248,
+    "p95": 297,
+    "max": 297
+   },
+   "maszyny": {
+    "urzadzen": 60,
+    "pomiarowNaSekunde": 278,
+    "procesorMsNaPomiar": 1.637,
+    "p50": 3,
+    "p95": 49,
+    "max": 94,
+    "recepcjaObok": {
+     "p50": 7,
+     "p95": 99,
+     "max": 99
+    }
+   },
+   "izolacja": {
+    "prob": 5,
+    "przeciekow": 0
+   },
+   "pamiecMB": 709,
+   "bazyMB": 285,
+   "poZerwaniu": {
+    "startMs": 8648,
+    "wejsciaTeSame": true,
+    "zapisyTeSame": true
+   },
+   "odmowy": {
+    "zapiszMnie → 409": 40
+   }
+  },
+  {
+   "organizacji": 100,
+   "klientow": 100000,
+   "wizyt": 1701400,
+   "wejsc": 4000000,
+   "budowaS": 248,
+   "startMs": 102113,
+   "zmianaStanowiska": {
+    "p50": 40204,
+    "p95": 63264,
+    "max": 63264
+   },
+   "lista_klientow": {
+    "p50": 241,
+    "p95": 284,
+    "max": 284
+   },
+   "kartoteka": {
+    "p50": 98,
+    "p95": 120,
+    "max": 120
+   },
+   "wejscie": {
+    "p50": 14,
+    "p95": 27,
+    "max": 27
+   },
+   "wejscia_naraz": {
+    "osob": 40,
+    "wpuszczono": 40,
+    "razemMs": 390,
+    "p50": 218,
+    "p95": 387,
+    "max": 390
+   },
+   "zapisy_naraz": {
+    "osob": 60,
+    "miejsc": 20,
+    "zapisanych": 20,
+    "odmowBezMiejsca": 40,
+    "razemMs": 47441,
+    "p50": 47423,
+    "p95": 47436,
+    "max": 47436
+   },
+   "pulpit": {
+    "p50": 363,
+    "p95": 410,
+    "max": 410
+   },
+   "raport": {
+    "p50": 469,
+    "p95": 500,
+    "max": 500
+   },
+   "finanse": {
+    "p50": 171,
+    "p95": 183,
+    "max": 183
+   },
+   "klienci_analiza": {
+    "p50": 481,
+    "p95": 505,
+    "max": 505
+   },
+   "obiekt_analiza": {
+    "p50": 152,
+    "p95": 175,
+    "max": 175
+   },
+   "podpowiedzi": {
+    "p50": 321,
+    "p95": 367,
+    "max": 367
+   },
+   "maszyny": {
+    "urzadzen": 60,
+    "pomiarowNaSekunde": 270,
+    "procesorMsNaPomiar": 1.648,
+    "p50": 7,
+    "p95": 55,
+    "max": 117,
+    "recepcjaObok": {
+     "p50": 6,
+     "p95": 126,
+     "max": 126
+    }
+   },
+   "izolacja": {
+    "prob": 5,
+    "przeciekow": 0
+   },
+   "pamiecMB": 1758,
+   "bazyMB": 1438,
+   "poZerwaniu": {
+    "startMs": 109262,
+    "wejsciaTeSame": true,
+    "zapisyTeSame": true
+   },
+   "odmowy": {
+    "zapiszMnie → 409": 40
+   }
+  }
+ ]
+}

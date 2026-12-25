@@ -10,7 +10,7 @@ GLOWNY = Path(__file__).resolve().parents[2]
 MOTYW = sys.argv[1] if len(sys.argv) > 1 else 'jasny'
 assert MOTYW in ('jasny', 'ciemny'), MOTYW
 OSOBY = [('Filip', 'Zawodnik'), ('Filip', 'Trener'), ('Filip', 'Właściciel'), ('Ela Kalina', 'Wejdź'), ('Rita Wrona', 'Wejdź')]
-PUBLICZNE = ['witaj', 'o-biegamy', 'dla-zawodnikow', 'dla-trenerow', 'dla-klubow', 'trenerzy', 'trenerzy/filip', 'czeslaw', 'world', 'miasto-dobra', 'aktualnosci', 'pomoc', 'kontakt', 'zacznij', 'ograniczenia', 'stanowisko']
+PUBLICZNE = ['witaj', 'o-biegamy', 'dla-zawodnikow', 'dla-trenerow', 'dla-klubow', 'trenerzy', 'trenerzy/filip', 'wieslaw', 'world', 'miasto-dobra', 'aktualnosci', 'pomoc', 'kontakt', 'zacznij', 'ograniczenia', 'stanowisko']
 obce, bledy, wady, ekrany = [], [], [], {}
 
 KONTRAST = r"""()=>{

@@ -163,9 +163,9 @@ export async function tydzien({katalog,ustaw,pisz=()=>{}}){
     'Statystyki roku':async id=>{const r=(await Z(id,'statystykiStartow',{})).bieganie?.teraz;return {biegow:r?.biegow??0,metry:r?.metry??0}},
     'Profil sportowy':async id=>{const r=(await Z(id,'profilSportowy',{})).rok;return {biegow:r?.biegi??0,metry:r?.metry??0}},
     'Społeczność i odznaki':async id=>{const s=await her(id,{typ:'sport'});return {biegow:s.biegi.length,metry:suma(s.biegi,b=>b.metry)}},
-    'Czesław, odprawa zawodnika':async id=>({kmZdanie:/masz już ([\d\s]+(?:,\d+)?) km/.exec((await Z(id,'czeslawStart',{miejsce:'ogolne'})).odprawa?.tresc??'')?.[1]??'0'}),
-    'Czesław, rozmowa zawodnika':async id=>zdanie(await Z(id,'czeslaw',{tekst:'Ile kilometrów w tym tygodniu?',miejsce:'ogolne'})),
-    'Czesław, podsumowanie':async id=>{
+    'Wiesław, odprawa zawodnika':async id=>({kmZdanie:/masz już ([\d\s]+(?:,\d+)?) km/.exec((await Z(id,'czeslawStart',{miejsce:'ogolne'})).odprawa?.tresc??'')?.[1]??'0'}),
+    'Wiesław, rozmowa zawodnika':async id=>zdanie(await Z(id,'czeslaw',{tekst:'Ile kilometrów w tym tygodniu?',miejsce:'ogolne'})),
+    'Wiesław, podsumowanie':async id=>{
       const t=(await Z(id,'czeslaw',{tekst:'Jak idzie realizacja planu w tym tygodniu?',miejsce:'ogolne'})).tresc,liczba=w=>Number(w.exec(t)?.[1]??0)
       return {wykonane:liczba(/wykonane (\d+)/),niewykonane:liczba(/niewykonane (\d+)/),przedNami:liczba(/do niedzieli: (\d+)/)}
     }
@@ -178,7 +178,7 @@ export async function tydzien({katalog,ustaw,pisz=()=>{}}){
     'Zespół trenera':async id=>{const w=(await ok(TRENER[id],'trener','panelTrenera',{})).osoby.find(a=>a.id===id).tydzien;return {...zGrup(w.grupy),...zPlanu(w.plan)}},
     'Porównywarka trenera':async id=>{const inny=BIEGAJA.find(k=>k!==id&&TRENER[k]===TRENER[id]&&biegacze.has(k)&&zeZgoda.has(k));if(!inny)return {};const w=(await ok(TRENER[id],'trener','porownajOsoby',{osoby:[id,inny]})).strony[0].okresy[0];return {biegow:w.biegi,metry:w.metry??0}},
     'Analiza trenera':async id=>({metry:(await T(id,'analiza',{})).tygodnie.at(-1).metry}),
-    'Czesław, rozmowa trenera':async id=>zdanie(await ok(TRENER[id],'trener','czeslaw',{tekst:'Ile kilometrów w tym tygodniu?',miejsce:'zawodnik',cel:id}))
+    'Wiesław, rozmowa trenera':async id=>zdanie(await ok(TRENER[id],'trener','czeslaw',{tekst:'Ile kilometrów w tym tygodniu?',miejsce:'zawodnik',cel:id}))
   }
   const zeZgoda=new Set(BIEGAJA),dzialy=q=>q.dane?.flatMap?.(d=>[d])??[]
   const oczekiwanaUlica=()=>suma([...uczestnicy],id=>{
@@ -210,13 +210,13 @@ export async function tydzien({katalog,ustaw,pisz=()=>{}}){
         sprawdz(IMIE[id],nazwa,ma,jest)
       }
     }
-    // Poranny przegląd i odprawa Czesława liczą te same osoby, które trener ma na liście.
+    // Poranny przegląd i odprawa Wiesława liczą te same osoby, które trener ma na liście.
     for(const tr of TRENERZY){
-      // Ania po cofnięciu zgody na treningi nadal pokazuje plan: jest w zespole, ale przegląd i Czesław nie mówią o jej dniu.
+      // Ania po cofnięciu zgody na treningi nadal pokazuje plan: jest w zespole, ale przegląd i Wiesław nie mówią o jej dniu.
       const moje=[...biegacze].filter(id=>TRENER[id]===tr),widoczni=moje.filter(id=>zeZgoda.has(id)),b=await ok(tr,'trener','porannyBrief',{}),trenuje=widoczni.filter(id=>jednostka(id,teraz)).length
       const odprawa=(await ok(tr,'trener','czeslawStart',{miejsce:'panel'})).odprawa?.tresc??''
       sprawdz(IMIE[tr],'Poranny przegląd trenera',{osob:moje.length,trenuje},{osob:b.osob,trenuje:b.planDzis.filter(j=>j.typ!=='Dzień wolny').length})
-      sprawdz(IMIE[tr],'Odprawa Czesława dla trenera',{trenuje:(trenuje||'nikt')+' z '+widoczni.length,bezZgody:moje.length-widoczni.length},{trenuje:/Dziś (?:trenuj\S+ )?((?:\d+|nikt) z \d+)/.exec(odprawa)?.[1]??odprawa.slice(0,80),bezZgody:Number(/Bez pełnej zgody \S+ (\d+)/.exec(odprawa)?.[1]??0)})
+      sprawdz(IMIE[tr],'Odprawa Wiesława dla trenera',{trenuje:(trenuje||'nikt')+' z '+widoczni.length,bezZgody:moje.length-widoczni.length},{trenuje:/Dziś (?:trenuj\S+ )?((?:\d+|nikt) z \d+)/.exec(odprawa)?.[1]??odprawa.slice(0,80),bezZgody:Number(/Bez pełnej zgody \S+ (\d+)/.exec(odprawa)?.[1]??0)})
     }
     const u=(await her('ania',{typ:'akcje'})).ulica
     sprawdz('ulica','Miasto Dobra',{metry:oczekiwanaUlica(),procent:Math.floor(oczekiwanaUlica()/ulica.okno.celM*1000)/10,osob:uczestnicy.size},{metry:u?.metry??null,procent:u?.procent??null,osob:u?.liczby.uczestnicy??null})
@@ -422,7 +422,7 @@ export function raport(w){
     '## Te same kilometry w każdym module','','| Moduł | '+Object.keys(o).map(id=>IMIE[id]).join(' | ')+' |','| --- |'+' --- |'.repeat(Object.keys(o).length),
     ...Object.keys(Object.values(o)[0].moduly).filter(m=>Object.values(o)[0].moduly[m].metry!==undefined||Object.values(o)[0].moduly[m].kmZdanie!==undefined).map(m=>'| '+m+' | '+Object.values(o).map(x=>{const v=x.moduly[m];return v?.metry!==undefined?km(v.metry):v?.kmZdanie??'—'}).join(' | ')+' |'),'',
     '## Cofnięcie zgody','','Ania cofnęła Filipowi treningi i odczucia. Odpowiedzi serwera na pytania Filipa: '+w.cofniecie.odmowy.map(([t,s])=>t+' '+s).join(', ')+'.',
-    'Śladów jej treningów w zespole, porannym przeglądzie i odpowiedzi Czesława: '+w.cofniecie.wyciek.length+'. Własna historia Ani bez zmian: '+(w.cofniecie.historiaCala?'tak':'NIE')+'.','',
+    'Śladów jej treningów w zespole, porannym przeglądzie i odpowiedzi Wiesława: '+w.cofniecie.wyciek.length+'. Własna historia Ani bez zmian: '+(w.cofniecie.historiaCala?'tak':'NIE')+'.','',
     '## Usunięcie konta','','Bartek usunął konto. Logowanie: '+w.usuniecie.wejscie+'. Tabele, w których zostało jego nazwisko albo ostatni bieg: '+w.usuniecie.slady.length+'. Zgody zegarka, które zostały u źródła: '+w.usuniecie.zetony+'.',
     'Suma ulicy została taka sama ('+km(w.ulicaPrzed)+' km), liczby pozostałych osób też. Po jeszcze jednym starcie serwera nic się nie zmieniło.','')
   if(w.roznice.length)linie.push('## Rozbieżności','','| Dzień | Kto | Moduł | Pole | Kartka | Moduł pokazuje |','| --- | --- | --- | --- | --- | --- |',...w.roznice.map(r=>'| '+[r.dzien,r.kto,r.modul,r.pole,r.kartka,r.modulPokazuje].join(' | ')+' |'),'')

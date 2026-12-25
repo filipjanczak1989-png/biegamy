@@ -1,4 +1,4 @@
-// Zatwierdzone preferencje: to, co Czesław pamięta o osobie na stałe. Powstają wyłącznie za zgodą: Czesław rozpoznaje zdanie
+// Zatwierdzone preferencje: to, co Wiesław pamięta o osobie na stałe. Powstają wyłącznie za zgodą: Wiesław rozpoznaje zdanie
 // („najchętniej biegam we wtorki i czwartki”), przygotowuje propozycję zapamiętania, a zapis następuje dopiero po „Zatwierdź”.
 // Osoba widzi wszystko, co jest zapamiętane, poprawia to i usuwa. Jedna wartość na rodzaj: nowa zastępuje starą, nie ma historii zmian.
 // Zakres: jedna osoba w jednej organizacji. Nikt inny tego nie czyta, także trener i właściciel. Do modelu nie trafia.
@@ -14,7 +14,7 @@ export const DNI=Object.freeze(['poniedziałek','wtorek','środa','czwartek','pi
 const RDZENIE_DNI=['poniedzial','wtor','srod','czwart','piat','sobot','niedziel']
 
 export const plaski=t=>String(t).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/Ł/g,'L').toLowerCase()
-// Słowa, po których zdanie mówi o zdrowiu. Lista jest szeroka celowo: fałszywy alarm oznacza tylko, że Czesław czegoś nie zapamięta.
+// Słowa, po których zdanie mówi o zdrowiu. Lista jest szeroka celowo: fałszywy alarm oznacza tylko, że Wiesław czegoś nie zapamięta.
 const ZDROWIE=/\bbol|\bboli|\bkontuzj|\buraz|\bchor[oua]|\blek(i|ow|u|arstw\w*|arz\w*)?\b|\btablet|\bastm|\bcukrzyc|\bserc|\bcisnien|\bciaz|\bciezarn|\boperacj|\bzabieg|\brehabilit|\bfizjo|\bdepres|\bnerwic|\btetn|\bhrv\b|\bpuls|\bbezsenn|\bsen\b|\bsnu\b|\bspie\b|\bsypiam|\bwag[aeiu]\b|\bschudn|\bodchudz|\bkilogram|\b\d+ ?kg\b|\bkolan|\bachilles|\bplecy\b|\bplecow|\bplecach|\bkregoslup|\bbiodr|\bstaw[uyo]?\b|\bsciegn|\bmiesni|\balergi|\bmiesiaczk|\bokres(u|em)?\b|\bmenopauz|\bdiagnoz|\bbadani|\bwynik\w* krwi|\bzelaz|\banemi|\bmigren|\bzawal|\bnadcisn|\binsulin|\bzlaman|\bskrecen|\bnaderwan|\bzapaleni|\bgoraczk|\bprzeziebi|\bcovid|\bgryp|\bpsych|\bterapi|\bdiet[aeyo]\b|\bkalori|\bposcie|\bglodow/
 export const oZdrowiu=tekst=>ZDROWIE.test(plaski(tekst))
 
@@ -102,7 +102,7 @@ export function rozpoznajPreferencje(tekst){
   return {preferencje:dobre}
 }
 
-const blad=(kod,powod)=>Object.assign(Error('Czesław: '+powod),{kod,powod})
+const blad=(kod,powod)=>Object.assign(Error('Wiesław: '+powod),{kod,powod})
 export function preferencje(db,{zegar=Date.now}={}){
   db.exec(`CREATE TABLE IF NOT EXISTS czeslaw_preferencje(
     org TEXT NOT NULL,konto TEXT NOT NULL,rodzaj TEXT NOT NULL,wartosc TEXT NOT NULL,zrodlo TEXT NOT NULL CHECK(zrodlo IN('rozmowa','reczne')),
@@ -137,7 +137,7 @@ export function preferencje(db,{zegar=Date.now}={}){
   }
 }
 
-// Sprzeczności między preferencjami a profilem sportowym. Tylko to, co da się pokazać palcem w danych; Czesław niczego nie rozstrzyga.
+// Sprzeczności między preferencjami a profilem sportowym. Tylko to, co da się pokazać palcem w danych; Wiesław niczego nie rozstrzyga.
 const DYSTANS=[[/polmaraton|polowk|21[,.]?1? ?km/,21097],[/ultra|100 ?km|50 ?km/,50000],[/maraton|42 ?km/,42195],[/dych|10 ?km/,10000],[/piatk|5 ?km/,5000]]
 export function konflikty(pref,{plan=null,starty=null}={}){
   const w=[]

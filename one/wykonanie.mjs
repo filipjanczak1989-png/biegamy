@@ -28,8 +28,22 @@ const procent=(jest,mialo)=>jest!=null&&mialo?Math.round(1000*jest/mialo)/10:nul
 
 // plan: jednostki obu autorów. wpisy: dziennik z grupą i rodzajem. biegi: powiązania z pliku FIT i z wyboru biegu do planu trenera.
 // reczne: decyzje zawodnika {jednostka,wersja,stan,dostawca,wpis}. serie: dni z ukończoną mobilnością. dzis: dzień w Polsce.
-export function wykonanie({plan,wpisy,biegi=[],reczne=[],serie=new Set(),dzis}){
-  const mapa=new Map(wpisy.map(w=>[para(w),w])),wziete=new Map(),wynik=new Map(),bezPlanu=new Set()
+// czesci: {id,do} wpisy, które są częścią innego wpisu z tego dnia. Suma trafia do planu, a dziennik i raporty liczą każdy wpis raz, osobno.
+export function wykonanie({plan,wpisy:zapisane,biegi=[],reczne=[],czesci=[],serie=new Set(),dzis}){
+  const mapa=new Map(zapisane.map(w=>[para(w),w])),zlaczone=new Set
+  let wpisy=zapisane
+  if(czesci.length){
+    const grupy=Map.groupBy(czesci.filter(c=>mapa.has(c.id)&&mapa.has(c.do)),c=>c.do),usuniete=new Set
+    for(const [id,l] of grupy){
+      const w=mapa.get(id),wszystkie=[w,...l.map(c=>mapa.get(c.id))],metry=wszystkie.map(x=>x.metry).filter(m=>m!=null)
+      const razem={...w,metry:metry.length===wszystkie.length?metry.reduce((a,b)=>a+b,0):null,czas:wszystkie.reduce((a,x)=>a+x.czas,0),zlozony:wszystkie.length}
+      zlaczone.add(id)
+      mapa.set(id,razem)
+      for(const c of l){mapa.set(c.id,razem);usuniete.add(c.id)}
+    }
+    wpisy=zapisane.filter(w=>!usuniete.has(para(w))).map(w=>mapa.get(para(w)))
+  }
+  const wziete=new Map(),wynik=new Map(),bezPlanu=new Set()
   const jednostki=plan.filter(j=>j.typ!=='Dzień wolny')
   const lacz=(j,w,sposob)=>{
     if(!w||wynik.has(j.id)||wziete.has(para(w)))return
@@ -53,9 +67,9 @@ export function wykonanie({plan,wpisy,biegi=[],reczne=[],serie=new Set(),dzis}){
   }
   // O planie trenera na kilometry rozstrzyga bramka importów. Gdy oceniła bieg i nie wskazała jednostki, automat jej nie poprawia: wybór
   // jednego z dwóch biegów nie jest zgodą na dopasowanie drugiego, a plik dodany bez planu zostaje bez planu. Własnego planu i jednostek
-  // na czas bramka nie zna.
+  // na czas bramka nie zna, także takich, które mają kilometry i przerwy w sekundach.
   const ocenione=new Set(biegi.map(para))
-  const zostawia=(j,w)=>!j.wlasny&&!pozabiegowa(j)&&ocenione.has(para(w))&&(!!j.metry||['gpx','telefon'].includes(w.dostawca))
+  const zostawia=(j,w)=>!j.wlasny&&!pozabiegowa(j)&&ocenione.has(para(w))&&!zlaczone.has(para(w))&&(!!j.metry&&!czasPlanu(j)||['gpx','telefon'].includes(w.dostawca))
   // 3. Automat wyłącznie wtedy, gdy tego dnia jest jedna taka jednostka i jeden taki wpis.
   for(const b of biegi){
     const j=b.planned_training_id&&jednostki.find(x=>'bieg-'+x.id===b.planned_training_id)
@@ -69,8 +83,8 @@ export function wykonanie({plan,wpisy,biegi=[],reczne=[],serie=new Set(),dzis}){
   const jednostka=j=>{
     const {w,sposob}=wynik.get(j.id)??{},c=cel(j),stan=w?'wykonany':niewykonane.has(j.id)?'niewykonany':
       j.typ==='Mobilność'&&serie.has(j.data)?'wykonany':j.data>=dzis?'zaplanowany':'brak danych'
-    return {...j,cel:c,stan,...(w?{wykonanie:{dostawca:w.dostawca,id:w.id,dzien:w.dzien,rodzaj:w.rodzaj??null,metry:w.metry??null,sekundy:w.czas,sposob,
-      procent:{metry:procent(w.metry,c.metry),sekundy:procent(w.czas,c.sekundy)}}}:stan==='wykonany'?{wykonanie:{sposob:'seria'}}:{}),
+    return {...j,cel:c,stan,...(w?{wykonanie:{dostawca:w.dostawca,id:w.id,dzien:w.dzien,rodzaj:w.rodzaj??null,metry:w.metry??null,sekundy:w.czas,sposob,...(w.zlozony?{zlozony:w.zlozony}:{}),
+      procent:{metry:procent(w.metry,c.metry),sekundy:c.metry?null:procent(w.czas,c.sekundy)}}}:stan==='wykonany'?{wykonanie:{sposob:'seria'}}:{}),
       // Wpisy, z których zawodnik może wskazać wykonanie. Obce dni dopiero przy jego własnym wyborze.
       ...(w||stan==='wykonany'?{}:{kandydaci:wpisy.filter(x=>!wziete.has(para(x))&&moze(j,x)&&odleglosc(j.data,x.dzien)<=DNI_WYBORU).map(para)})}
   }

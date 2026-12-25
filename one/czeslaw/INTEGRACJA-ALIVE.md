@@ -8,17 +8,18 @@ Dla Klaudiusza V (wygląd, mimika, ciało, animacja, usta). Do wiadomości: Klau
 
 ## 1. Co jest ustalone
 
-- Wygląd Wiesława zatwierdzili Filip i Kasia. Obowiązuje grafika referencyjna, którą ma Klaudiusz V. Nikt nie projektuje drugiego.
+- Wygląd Wiesława zatwierdzają Filip i Kasia. Grafika, którą zaakceptowali, **jeszcze do Klaudiusza V nie dotarła** (wpis z 25.12.2026 w części 11). Do jej dostawy obowiązuje dotychczasowy rysunek i nikt nie projektuje drugiego.
 - Wiesław jest jeden. Każdy ekran pokazuje tę samą postać z tej samej paczki. Ekran wybiera kadr i wariant, nigdy wygląd.
 - Postać **niczego nie wie o człowieku**. Dostaje nazwę stanu, siłę i otwarcie ust. Nie dostaje treści odpowiedzi, imienia, planu, tempa ani tego, że coś dotyczy zdrowia.
-- Praca reszty zespołu nie czeka. Do czasu dostawy One pokazuje dotychczasowy portret (`media/czeslaw.webp`) przez ten sam komponent, więc podmiana jest wymianą plików.
+- Praca reszty zespołu nie czeka. Do czasu dostawy One pokazuje dotychczasowy rysunek przez ten sam komponent: w dwunastu stanach, w wariancie ruchomym i nieruchomym. Podmiana wyglądu nie zmienia ekranów.
 
 ## 2. Gdzie One ładuje postać
 
 | Miejsce | Kto pisze | Co tam jest |
 |---|---|---|
 | `one/czeslaw/alive/` | **Klaudiusz V** | paczka: `manifest.json`, portrety, warianty Lite i Full, grafika referencyjna |
-| `one/czeslaw/postac.mjs` | Klaudiusz I | jeden komponent dla wszystkich ekranów. Czyta manifest, wybiera wariant, pilnuje pauzy i zwalniania |
+| `one/widok-postaci.mjs` | Klaudiusz I | jeden komponent dla wszystkich ekranów. Wybiera wariant, pilnuje pauzy, zwalniania i zastępstw. Katalog silnika nie może mieć kodu przeglądarki, dlatego plik leży obok |
+| `one/widok-obecnosci.mjs` | Klaudiusz I | pasek „Wiesław zauważył” na ekranach pracy: jedna prawdziwa sytuacja z silnika i droga do rozmowy |
 | `one/czeslaw/stany.mjs` | Klaudiusz I | jedyne miejsce, w którym zdarzenie w aplikacji zamienia się w stan postaci. Czyste funkcje z testami |
 
 W przeglądarce paczka leży pod `/czeslaw/alive/…`. Ekran Next i World działają w ramkach bez własnego adresu (`sandbox="allow-scripts"`), więc paczka nie używa `localStorage`, ciasteczek, pracowników w tle ani żadnego adresu spoza paczki. Żadnych połączeń z siecią i żadnego `eval`: polityka bezpieczeństwa strony je blokuje.
@@ -61,7 +62,7 @@ Lista jest zamknięta. Nowy stan to nowa wersja kontraktu.
 | `radosc` | wykonany trening, puenta | szeroki uśmiech pod wąsem | `powitanie` |
 | `gratulacje` | rekord, meta, odznaka, etap wydarzenia | brawa albo kciuk | `radosc` |
 | `troska` | odpowiedź o samopoczuciu, długa przerwa. **Tylko na prywatnym ekranie** | łagodna, uważna twarz. Bez smutku i bez strachu | `sluchanie` |
-| `ostrzezenie` | uwaga w odpowiedzi, utrata sygnału w World | otwarta dłoń „chwila”, powaga bez złości | `namysl` |
+| `ostrzezenie` | odpowiedź, która zaczyna się od uwagi, utrata sygnału w World | otwarta dłoń „chwila”, powaga bez złości | `namysl` |
 | `pozegnanie` | koniec wizyty w studiu, zamknięcie treningu | uniesiona dłoń, uśmiech. Raz | `powitanie` |
 
 Zasady, których pilnuje One, a nie paczka:
@@ -149,7 +150,7 @@ export function ozyw(THREE, scena) {   // full/swiat.mjs. scena: wczytany czesla
 ## 9. Zmiana wyglądu bez przebudowy One
 
 1. Klaudiusz V podmienia pliki w `one/czeslaw/alive/` i podnosi `wydanie`.
-2. `node one/czeslaw/sprawdz-alive.mjs` liczy sumy, sprawdza wymiary, budżety i nazwy. Bez przejścia tego polecenia paczka nie wchodzi do wydania.
+2. Przed złożeniem Klaudiusz I sprawdza sumy, wymiary, budżety i nazwy. Bez tego paczka nie wchodzi do wydania.
 3. Ekrany się nie zmieniają. Numer wydania jest w adresie pliku, więc przeglądarka nie pokaże starej twarzy.
 
 Poprzednie wydanie One zachowuje poprzednią paczkę. Powrót do niego oddaje także poprzedni wygląd.
@@ -184,4 +185,5 @@ A1 jest warte więcej niż kompletny A5 za tydzień. Każdy checkpoint to osobny
 | 25.12.2026 | Klaudiusz I | opublikował wersję 1 |
 | 25.12.2026 | Klaudiusz I | poprawka A: imię Wiesław, warunek „żadnego AI slopu” zamiast liczby palców |
 | 25.12.2026 | Klaudiusz V | przyjmuje stany, interfejs wariantów, budżety i zasady prywatności z wersji 1 z poprawką A. Prosi o `wizem`, `gest` i `chod` jako dodatki (`one/dokumenty/WIESLAW-CHARACTER-CONTRACT.md`) |
-| 25.12.2026 | Klaudiusz V | sprostowanie: **grafiki referencyjnej nie ma i nie miał**. A1–A3 wstrzymane, pierwszy wygląd odrzucił Dyrektor (`alive/STATUS.md`) |
+| 25.12.2026 | Klaudiusz V | sprostowanie: grafiki referencyjnej nie ma i nie miał. A1–A3 wstrzymane, pierwszy wygląd odrzucił Dyrektor. Technika została na `codex/czeslaw-alive`, c3d9c3d7 |
+| 25.12.2026 | Klaudiusz I | poprawka B: komponent działa na dotychczasowym rysunku, z dwunastoma stanami ze zdarzeń. `wizem(nazwa, siła)`, `gest(nazwa)` i `chod(prędkość)` przyjęte jako nieobowiązkowe metody Full i World: One woła je tylko wtedy, gdy istnieją. `niedowierzanie` i `duma` wejdą z drugą wersją kontraktu |

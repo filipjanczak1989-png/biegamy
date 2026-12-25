@@ -248,7 +248,7 @@ export function zycie({adres,wystaw,g,SYSTEM,konta,ulica=null,ustaw,pisz=()=>{}}
     await reaguj(d,r?.wpisy?.[0]?.id,id,.4)
   }
   const WPISY={ania:['Szesnaście kilometrów i ani razu nie stanęłam. Pierwszy raz w życiu!','Rytmy po ciemku mają swój urok.','Kto jeszcze lubi biegać w deszczu?'],bartek:['Dwadzieścia osiem w błocie po kostki. Polecam każdemu.','Kto jutro o siódmej nad jeziorem?','Nowe kijki, stare łydki.'],
-    zosia:['Siła w środę robi robotę w niedzielę.','Po pracy na zajęcia, bo umówiłam się z grupą. Działa.'],marta:['Trzeci tydzień z rzędu bez odpuszczania.','Pierwsza dycha od wakacji. Uśmiech do wieczora.'],hania:['Sześć kilometrów! Marsz był, ale krótki.','Dziś pierwszy raz w studiu. Czesław pilnował tempa.']}
+    zosia:['Siła w środę robi robotę w niedzielę.','Po pracy na zajęcia, bo umówiłam się z grupą. Działa.'],marta:['Trzeci tydzień z rzędu bez odpuszczania.','Pierwsza dycha od wakacji. Uśmiech do wieczora.'],hania:['Sześć kilometrów! Marsz był, ale krótki.','Dziś pierwszy raz w studiu. Wiesław pilnował tempa.']}
   const BRAWA=['Ale moc!','Pięknie!','Zazdroszczę pogody.','To kiedy razem?','Brawo za regularność!','Duma!']
   const uzyte=new Set()
   async function tablica(d){

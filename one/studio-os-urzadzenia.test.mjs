@@ -18,7 +18,7 @@ async function obiekt(t,opcje){
   return x
 }
 test('kontrakt: nieznane pole, obraz, prędkość i cudza rola nie przechodzą, a lista ról jest pełna',()=>{
-  assert.deepEqual(Object.keys(ROLE),['recepcja','trener','lustro','cardio','tablet','kamera','world','ekran','robot'])
+  assert.deepEqual(Object.keys(ROLE),['recepcja','czytnik','trener','lustro','cardio','sila','tablet','kamera','world','ekran','czujnik','robot'])
   const odmowa=(kod,fn)=>assert.throws(fn,e=>e.kod===kod)
   odmowa(400,()=>sprawdzZdarzenie('kamera','obecnosc',{stan:'gotowe',obraz:'…'}))
   odmowa(400,()=>sprawdzZdarzenie('kamera','zajetosc',{zajete:true,punkty:[1]}))
@@ -100,7 +100,7 @@ test('panel stanowisk: brak sygnału, usterka z urządzenia, polecenie z krótki
   t.mock.timers.tick(20000)
   assert.deepEqual((await panel()).slice(0,2),[false,false])
 })
-test('recepcja Czesława: kod z telefonu, imię bez nazwiska i wejście, a ekran na ścianie nie zna nikogo',async t=>{
+test('recepcja Wiesława: kod z telefonu, imię bez nazwiska i wejście, a ekran na ścianie nie zna nikogo',async t=>{
   const x=await obiekt(t),{os}=x,k=await x.paruj('recepcja'),e=await x.paruj('ekran')
   await x.karnet('k1')
   const a=await x.zajecia({godzina:'10:30'})

@@ -1,4 +1,5 @@
 import '../../bramka-mutacji.mjs'
+import {createHash} from 'node:crypto'
 import {readFileSync,writeFileSync} from 'node:fs'
 import {spawnSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
@@ -22,7 +23,7 @@ const lista=[
   ['world/gra.mjs',"naTrasie:i=>({...naTrasie(i)})","naTrasie",W],
   ['world/swiat.mjs',"    for(const z of zasoby)z?.dispose()\n","",W],
   ['world/styl.css'," #rozwidlenie{top:auto;bottom:112px;width:max-content;max-width:88vw;white-space:normal;text-align:center}\n","",W],
-  ['panel.mjs',"try{await api('arena',{op:'ruch',kod:startAreny.kod,m:w.m})}","try{}",A],
+  ['panel.mjs',"try{obrazAreny(await api('arena',{op:'ruch',kod:startAreny.kod,m:w.m}),numer)}","try{}",A],
   ['panel.mjs',"      return 'Nie ma teraz takiego pokoju. Sprawdź kod.'\n","      throw e\n",A],
   ['panel.mjs',"return void el(Object.assign(tab,{textContent:''}),'p','Ten pokój jest już zamknięty. Poproś o nowy kod.')","return",A],
   ['arena.mjs',"brak:!!p.start&&!czas&&teraz-(ostatni??p.start)>20000","brak:false",A],
@@ -30,6 +31,13 @@ const lista=[
   ['arena.mjs',"      u.kiedy=teraz\n","",A]
 ]
 const adres=p=>fileURLToPath(new URL('../../'+p,import.meta.url))
+// Serwer nie wydaje pliku World, którego suma nie zgadza się z wersje.json. Bez nowej sumy każda usterka byłaby „wykryta” przez pustą stronę.
+const WERSJE=adres('wersje.json'),wersje=readFileSync(WERSJE,'utf8')
+function zapisz(plik,tresc){
+  writeFileSync(adres(plik),tresc)
+  const w=JSON.parse(wersje)
+  if(Object.hasOwn(w,plik))writeFileSync(WERSJE,wersje.replace(w[plik],createHash('sha256').update(tresc.replace(/\r/g,'')).digest('hex')))
+}
 const proba=p=>{
   const r=spawnSync('python3',['-B',adres(p)],{encoding:'utf8',timeout:400000,env:{...process.env,TZ:'Europe/Warsaw'}}),log=r.stdout+'\n'+r.stderr
   // Próba kończy się wynikiem albo asercją. Limit czasu Playwrighta to też wynik: element, na który człowiek czekał, nie przyszedł.
@@ -45,9 +53,9 @@ let przezyly=0
 for(const [i,[plik,z,na,p]] of wybrane.entries()){
   const a=adres(plik),oryginal=readFileSync(a,'utf8')
   if(oryginal.split(z).length!==2)throw Error('Wzorzec mutacji niejednoznaczny: '+plik+' '+z.slice(0,60))
-  writeFileSync(a,oryginal.replace(z,()=>na))
+  zapisz(plik,oryginal.replace(z,()=>na))
   let w
-  try{w=proba(p)}finally{writeFileSync(a,oryginal)}
+  try{w=proba(p)}finally{writeFileSync(a,oryginal);writeFileSync(WERSJE,wersje)}
   if(w!=='wykryta')przezyly++
   console.log(zakres[0]+i,w==='czysta'?'PRZEŻYŁA':w,plik,z.trim().slice(0,80).replace(/\n/g,' '))
 }

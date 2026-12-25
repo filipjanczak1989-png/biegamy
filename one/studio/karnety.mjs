@@ -20,6 +20,9 @@ export function karnetyStudia(db,{zegar,dziennik,obiekt,komunikat}){
   CREATE INDEX IF NOT EXISTS studio_rezerwacje_dnia ON studio_rezerwacje(org,dzien,stanowisko);
   CREATE TABLE IF NOT EXISTS studio_wejscia(nr INTEGER PRIMARY KEY,org TEXT NOT NULL,konto TEXT NOT NULL,lokalizacja TEXT NOT NULL,czas INTEGER NOT NULL,dzien TEXT NOT NULL,rodzaj TEXT NOT NULL,cel TEXT,karnet TEXT,sposob TEXT NOT NULL,cofniete INTEGER NOT NULL) STRICT;
   CREATE INDEX IF NOT EXISTS studio_wejscia_dnia ON studio_wejscia(org,dzien);
+  CREATE INDEX IF NOT EXISTS studio_wejscia_osoby ON studio_wejscia(org,konto,dzien,cofniete,lokalizacja);
+  CREATE INDEX IF NOT EXISTS studio_wejscia_karnetu ON studio_wejscia(org,karnet);
+  CREATE INDEX IF NOT EXISTS studio_rezerwacje_karnetu ON studio_rezerwacje(org,karnet);
   CREATE TABLE IF NOT EXISTS studio_ustawienia(org TEXT PRIMARY KEY,dane TEXT NOT NULL,wersja INTEGER NOT NULL) STRICT`)
   const pyt={
     produkty:db.prepare('SELECT * FROM studio_produkty WHERE org=? ORDER BY aktywny DESC,nazwa'),
@@ -28,13 +31,16 @@ export function karnetyStudia(db,{zegar,dziennik,obiekt,komunikat}){
     karnet:db.prepare('SELECT * FROM studio_karnety WHERE org=? AND id=?'),
     meta:db.prepare('SELECT * FROM studio_zajecia WHERE org=? AND zajecia=?'),
     metaOrg:db.prepare('SELECT * FROM studio_zajecia WHERE org=?'),
-    rez:db.prepare("SELECT * FROM studio_rezerwacje WHERE org=? AND dzien BETWEEN ? AND ? ORDER BY dzien,od"),
+    rez:db.prepare("SELECT * FROM studio_rezerwacje WHERE org=? AND dzien BETWEEN ? AND ? AND stan<>'przepadla' ORDER BY dzien,od"),
     wejscia:db.prepare('SELECT * FROM studio_wejscia WHERE org=? AND dzien BETWEEN ? AND ? ORDER BY nr'),
+    wejsciaOsoby:db.prepare('SELECT * FROM studio_wejscia WHERE org=? AND konto=? AND dzien BETWEEN ? AND ? ORDER BY nr'),
     uzyteTu:db.prepare('SELECT COUNT(*) AS n FROM studio_wejscia WHERE org=? AND karnet=? AND cofniete=0'),
     czekaTu:db.prepare("SELECT COUNT(*) AS n FROM studio_rezerwacje WHERE org=? AND karnet=? AND stan='rezerwacja' AND dzien>=?"),
     ustawienia:db.prepare('SELECT * FROM studio_ustawienia WHERE org=?')
   }
   const teraz=()=>wPolsce(zegar()),dzis=()=>teraz().dzien
+  // Dopowiadają to kasa (godziny i dni karnetu) i bramka (limit osób). Bez nich obowiązują same daty i wejścia.
+  const straz={karnet:()=>null,wejscie:()=>null,rezerwacja:()=>{},zwolniono:()=>{}}
   const ustawienia=org=>({...USTAWIENIA,...zJson(pyt.ustawienia.get(org)?.dane,{})})
   // Zawieszenie wydłuża karnet o tyle dni, ile trwało.
   const koniec=w=>w.pauza_od?dodajDni(w.do,roznicaDni(w.pauza_od,w.pauza_do)+1):w.do
@@ -46,15 +52,15 @@ export function karnetyStudia(db,{zegar,dziennik,obiekt,komunikat}){
     return {id:w.id,nazwa:w.nazwa,typ:w.typ,obejmuje:w.obejmuje,lokalizacje:zJson(w.lokalizacje),od:w.od,do:koniec(w),wejscia:w.wejscia,uzyte,czeka,zostalo:w.wejscia===null?null:Math.max(0,w.wejscia-uzyte-czeka),stan,pauza:w.pauza_od?[w.pauza_od,w.pauza_do]:null,wersja:w.wersja}
   }
   // Karnet kończący się najwcześniej idzie pierwszy. Zarezerwowany zostaje przy swojej rezerwacji, dopóki jest ważny.
-  function wybierz(org,konto,{dzien,miejsce,rodzaj,zarezerwowany},licz){
-    const pasuje=w=>czynny(w,dzien)&&(w.obejmuje==='wszystko'||w.obejmuje===rodzaj)&&(!w.lokalizacje||JSON.parse(w.lokalizacje).includes(miejsce))&&
+  function wybierz(org,konto,{dzien,miejsce,rodzaj,zarezerwowany,minuta},licz){
+    const pasuje=w=>czynny(w,dzien)&&(w.obejmuje==='wszystko'||w.obejmuje===rodzaj)&&(!w.lokalizacje||JSON.parse(w.lokalizacje).includes(miejsce))&&!straz.karnet(org,w,{dzien,minuta})&&
       (w.wejscia===null||zuzycie(org,w,licz(w.id))<w.wejscia)
     const l=pyt.karnety.all(org,konto).filter(pasuje).sort((a,b)=>Number(b.id===zarezerwowany)-Number(a.id===zarezerwowany)||koniec(a).localeCompare(koniec(b))||a.czas-b.czas)
     return l[0]??null
   }
   // Pytanie zadawane przez dziennik wizyt One przy każdej rezerwacji i obecności.
-  function pokrycie({org,konto,data,miejsce,wzor,zarezerwowany},licz){
-    return wybierz(org,konto,{dzien:data,miejsce,rodzaj:metaZajec(org,wzor+'-'+data,wzor).rodzaj,zarezerwowany},licz)?.id
+  function pokrycie({org,konto,data,miejsce,wzor,zarezerwowany,godzina},licz){
+    return wybierz(org,konto,{dzien:data,miejsce,rodzaj:metaZajec(org,wzor+'-'+data,wzor).rodzaj,zarezerwowany,minuta:godzina&&naMinuty(godzina)},licz)?.id
   }
   function metaZajec(org,termin,wzor){
     const t=pyt.meta.get(org,termin),w=wzor===undefined?null:pyt.meta.get(org,wzor),x=t??w
@@ -64,7 +70,7 @@ export function karnetyStudia(db,{zegar,dziennik,obiekt,komunikat}){
   function termin(k,z){
     const m=metaZajec(k.org,z.id,wzorZ(z)),od=naMinuty(z.godzina)
     return {id:z.id,wzor:wzorZ(z),nazwa:z.nazwa,data:z.data??null,godzina:z.godzina,od,do:Math.min(1440,od+m.minuty),miejsce:z.miejsce,limit:z.limit,zapisani:z.lista.length,wolne:z.limit-z.lista.length,kolejka:z.kolejka?.length??0,obecni:z.obecni.length,odwolany:!!z.odwolany,...m,
-      prowadzi:m.prowadzacy==='czeslaw'?'Czesław':m.prowadzacy?k.port.nazwaKonta(m.prowadzacy):null}
+      prowadzi:m.prowadzacy==='czeslaw'?'Wiesław':m.prowadzacy?k.port.nazwaKonta(m.prowadzacy):null}
   }
   const terminyDni=(k,od,koniecDni)=>k.port.zajecia().filter(z=>z.data&&z.data>=od&&z.data<=koniecDni&&k.miejsca.includes(z.miejsce)).map(z=>({z,t:termin(k,z)})).sort((a,b)=>a.t.data.localeCompare(b.t.data)||a.t.od-b.t.od||a.t.id.localeCompare(b.t.id))
   function znajdzTermin(k,id){
@@ -148,7 +154,7 @@ export function karnetyStudia(db,{zegar,dziennik,obiekt,komunikat}){
         const {prowadzacy,...w}=t
         if(k.kim==='Z'){
           const ja={zapisany:z.lista.includes(k.konto),obecny:z.obecni.includes(k.konto),pozycja:(z.kolejka?.indexOf(k.konto)??-1)+1,cykl:z.cykle[k.konto]??0}
-          return {...w,...ja,karnet:!ja.zapisany&&!t.odwolany&&z.data>=dzis()?!!wybierz(k.org,k.konto,{dzien:z.data,miejsce:z.miejsce,rodzaj:t.rodzaj},k.port.uzycieKarnetu):undefined}
+          return {...w,...ja,karnet:!ja.zapisany&&!t.odwolany&&z.data>=dzis()?!!wybierz(k.org,k.konto,{dzien:z.data,miejsce:z.miejsce,rodzaj:t.rodzaj,minuta:t.od},k.port.uzycieKarnetu):undefined}
         }
         return {...w,moje:t.prowadzacy===k.konto,...(k.kim==='T'?{}:{prowadzacy})}
       })
@@ -233,12 +239,13 @@ export function karnetyStudia(db,{zegar,dziennik,obiekt,komunikat}){
         const juz=db.prepare('SELECT * FROM studio_rezerwacje WHERE org=? AND id=?').get(k.org,id)
         if(juz){wymagaj(juz.konto===konto&&juz.stanowisko===st.id,409);return {id}}
         wymagaj(dzienOk(q.dzien)>=t.dzien&&roznicaDni(t.dzien,q.dzien)<=u.horyzontDni&&(q.dzien>t.dzien||okno.do>t.minuta),409,'Ten termin jest poza zakresem rezerwacji.')
+        straz.rezerwacja(k)
         const powod=rezerwacjaMozliwa(k,st,q.dzien,okno)
         wymagaj(!powod,409,powod)
         const moje=pyt.rez.all(k.org,q.dzien,q.dzien).filter(x=>x.konto===konto&&x.stan!=='odwolana')
         wymagaj(moje.length<u.rezerwacjiNaDzien||k.kim!=='Z',409,'Limit rezerwacji na ten dzień jest wykorzystany.')
         wymagaj(!moje.some(x=>nachodza(x,okno)),409,'Masz już rezerwację w tym czasie.')
-        const karnet=wybierz(k.org,konto,{dzien:q.dzien,miejsce:st.lokalizacja,rodzaj:'sala'},k.port.uzycieKarnetu),kl=klientOk(k,konto)
+        const karnet=wybierz(k.org,konto,{dzien:q.dzien,miejsce:st.lokalizacja,rodzaj:'sala',minuta:od},k.port.uzycieKarnetu),kl=klientOk(k,konto)
         wymagaj(karnet||kl.wejscia>0,409,'Brak karnetu na ten dzień.')
         db.prepare("INSERT INTO studio_rezerwacje VALUES(?,?,?,?,?,?,?,'rezerwacja',?,?)").run(k.org,id,st.id,konto,q.dzien,okno.od,okno.do,karnet?.id??null,zegar())
         return {id}
@@ -250,6 +257,7 @@ export function karnetyStudia(db,{zegar,dziennik,obiekt,komunikat}){
       wymagaj(r&&(k.kim!=='Z'||r.konto===k.konto),404)
       wymagaj(r.stan==='rezerwacja',409)
       db.prepare("UPDATE studio_rezerwacje SET stan='odwolana' WHERE org=? AND id=?").run(k.org,r.id)
+      straz.zwolniono(k,r)
       return true
     }],
     // Kod na telefon zawodnika. Ważny półtorej minuty i raz.
@@ -284,6 +292,7 @@ export function karnetyStudia(db,{zegar,dziennik,obiekt,komunikat}){
       }
       obiekt.transakcja(()=>{
         db.prepare('UPDATE studio_wejscia SET cofniete=1 WHERE nr=?').run(w.nr)
+        odczytane.delete(k.port)
         if(w.rodzaj==='stanowisko')db.prepare("UPDATE studio_rezerwacje SET stan='rezerwacja' WHERE org=? AND id=? AND stan='obecny'").run(k.org,w.cel)
       })
       dziennik(k,'wejscie.cofniete',w.konto)
@@ -326,10 +335,24 @@ export function karnetyStudia(db,{zegar,dziennik,obiekt,komunikat}){
     return null
   }
   // Rejestr łączy obecności z dziennika One z wejściami bez zajęć. Obecność na zajęciach nie jest zapisana drugi raz.
-  function wejsciaDnia(k,od,koniecDni,zDziennika=k.port.wizyty()){
+  // Jedno polecenie potrafi zapytać o ten sam okres kilka razy, a raport czyta ich dziesiątki tysięcy. Zapis wejścia unieważnia odczyt.
+  const odczytane=new WeakMap()
+  function wejsciaDnia(k,od,koniecDni,konto=null){
+    const klucz=[od,koniecDni,konto,...k.miejsca].join('|'),m=odczytane.get(k.port)??new Map()
+    odczytane.set(k.port,m)
+    if(!m.has(klucz))m.set(klucz,policzWejscia(k,od,koniecDni,konto))
+    return m.get(klucz)
+  }
+  // Kto był w okresie i kiedy ostatnio. Liczy baza, bo lista klientów i retencja nie potrzebują każdego wejścia osobno.
+  function ostatnieWizyty(k,od,koniecDni){
+    const zaj=new Map(k.port.zajecia().map(z=>[z.id,z.miejsce])),m=new Map(db.prepare('SELECT konto,MAX(dzien) AS dzien FROM studio_wejscia WHERE org=? AND dzien BETWEEN ? AND ? AND cofniete=0 AND lokalizacja IN (SELECT value FROM json_each(?)) GROUP BY konto').all(k.org,od,koniecDni,JSON.stringify(k.miejsca)).map(x=>[x.konto,x.dzien]))
+    for(const w of k.port.wizyty())if(w.typ==='obecnosc'&&k.miejsca.includes(zaj.get(w.zajecia))){const d=wPolsce(w.czas).dzien;if(d>=od&&d<=koniecDni&&d>(m.get(w.klient)??''))m.set(w.klient,d)}
+    return m
+  }
+  function policzWejscia(k,od,koniecDni,konto){
     const zaj=new Map(k.port.zajecia().map(z=>[z.id,z]))
-    return [...zDziennika.filter(w=>w.typ==='obecnosc').map(w=>({w,d:wPolsce(w.czas).dzien})).filter(({w,d})=>d>=od&&d<=koniecDni&&k.miejsca.includes(zaj.get(w.zajecia)?.miejsce)).map(({w,d})=>({konto:w.klient,czas:w.czas,dzien:d,rodzaj:'zajecia',cel:w.zajecia,opis:zaj.get(w.zajecia).nazwa,lokalizacja:zaj.get(w.zajecia).miejsce,sposob:'dziennik',karnet:!!w.karnet})),
-      ...pyt.wejscia.all(k.org,od,koniecDni).filter(w=>!w.cofniete&&k.miejsca.includes(w.lokalizacja)).map(w=>({nr:w.nr,konto:w.konto,czas:w.czas,dzien:w.dzien,rodzaj:w.rodzaj,cel:w.cel,opis:w.rodzaj==='wolne'?'Wejście na salę':'Rezerwacja stanowiska',lokalizacja:w.lokalizacja,sposob:w.sposob,karnet:!!w.karnet}))]
+    return [...k.port.wizyty().filter(w=>w.typ==='obecnosc'&&(konto===null||w.klient===konto)).map(w=>({w,d:wPolsce(w.czas).dzien})).filter(({w,d})=>d>=od&&d<=koniecDni&&k.miejsca.includes(zaj.get(w.zajecia)?.miejsce)).map(({w,d})=>({konto:w.klient,czas:w.czas,dzien:d,rodzaj:'zajecia',cel:w.zajecia,opis:zaj.get(w.zajecia).nazwa,lokalizacja:zaj.get(w.zajecia).miejsce,sposob:'dziennik',karnet:!!w.karnet})),
+      ...(konto===null?pyt.wejscia.all(k.org,od,koniecDni):pyt.wejsciaOsoby.all(k.org,konto,od,koniecDni)).filter(w=>!w.cofniete&&k.miejsca.includes(w.lokalizacja)).map(w=>({nr:w.nr,konto:w.konto,czas:w.czas,dzien:w.dzien,rodzaj:w.rodzaj,cel:w.cel,opis:w.rodzaj==='wolne'?'Wejście na salę':'Rezerwacja stanowiska',lokalizacja:w.lokalizacja,sposob:w.sposob,karnet:!!w.karnet}))]
   }
   function zKodu(org,kod){
     sprzataj()
@@ -344,24 +367,27 @@ export function karnetyStudia(db,{zegar,dziennik,obiekt,komunikat}){
     const t=teraz(),u=ustawienia(k.org),kl=klientOk(k,konto),dzisiaj=terminyDni({...k,miejsca:[miejsce]},t.dzien,t.dzien).filter(({z,t:x})=>!x.odwolany&&z.lista.includes(konto))
     const zajecia=dzisiaj.map(({z,t:x})=>({id:x.id,nazwa:x.nazwa,godzina:x.godzina,obecny:z.obecni.includes(konto),teraz:!z.obecni.includes(konto)&&t.minuta>=x.od-u.odprawaPrzed&&t.minuta<=x.do+u.odprawaPo}))
     const rezerwacje=pyt.rez.all(k.org,t.dzien,t.dzien).filter(r=>r.konto===konto&&r.stan==='rezerwacja').map(r=>({id:r.id,stanowisko:obiekt.stanowiska(k.org).find(s=>s.id===r.stanowisko),od:naGodzine(r.od),do:naGodzine(r.do),teraz:t.minuta>=r.od-u.odprawaPrzed&&t.minuta<=r.do})).filter(r=>r.stanowisko?.lokalizacja===miejsce).map(r=>({...r,stanowisko:r.stanowisko.nazwa}))
-    const wolne=wybierz(k.org,konto,{dzien:t.dzien,miejsce,rodzaj:'sala'},k.port.uzycieKarnetu),bylJuz=pyt.wejscia.all(k.org,t.dzien,t.dzien).some(w=>w.konto===konto&&w.lokalizacja===miejsce&&!w.cofniete)
+    const wolne=wybierz(k.org,konto,{dzien:t.dzien,miejsce,rodzaj:'sala',minuta:t.minuta},k.port.uzycieKarnetu),bylJuz=pyt.wejscia.all(k.org,t.dzien,t.dzien).some(w=>w.konto===konto&&w.lokalizacja===miejsce&&!w.cofniete)
     const odprawa=numer()
     odprawy.set(odprawa,{org:k.org,konto,miejsce,sposob,do:zegar()+ODPRAWA_MS})
     return {odprawa,nazwa:kl.nazwa,sposob,zajecia,rezerwacje,wolne:!!wolne||kl.wejscia>0,karnet:wolne?opisKarnetu(k,wolne):null,wejscia:kl.wejscia,bylJuz}
   }
   function wpusc(k,konto,z,sposob,rez=null,miejsce=null){
+    const stop=straz.wejscie(k,konto,miejsce??z.miejsce)
+    wymagaj(!stop,409,stop??undefined)
     if(z){
       klientOk(k,konto)
       k.port.wizyta('obecnosc',konto,z.id)
       return {wszedl:true,rodzaj:'zajecia',nazwa:z.nazwa}
     }
     const d=dzis(),kl=klientOk(k,konto),karnet=rez?.karnet?pyt.karnet.get(k.org,rez.karnet):null
-    const wazny=karnet&&czynny(karnet,d)?karnet:wybierz(k.org,konto,{dzien:d,miejsce,rodzaj:'sala'},k.port.uzycieKarnetu)
+    const wazny=karnet&&czynny(karnet,d)?karnet:wybierz(k.org,konto,{dzien:d,miejsce,rodzaj:'sala',minuta:teraz().minuta},k.port.uzycieKarnetu)
     wymagaj(wazny||kl.wejscia>0,409,'Brak ważnego karnetu.')
     // Wejście przyznane w recepcji odlicza dziennik One.
     if(!wazny)k.port.grafik('przyznajWejscia',{klient:konto,ile:-1,wejscia:kl.wejscia})
     return obiekt.transakcja(()=>{
       if(rez)wymagaj(db.prepare("UPDATE studio_rezerwacje SET stan='obecny' WHERE org=? AND id=? AND stan='rezerwacja'").run(k.org,rez.id).changes===1,409)
+      odczytane.delete(k.port)
       db.prepare('INSERT INTO studio_wejscia(org,konto,lokalizacja,czas,dzien,rodzaj,cel,karnet,sposob,cofniete) VALUES(?,?,?,?,?,?,?,?,?,0)').run(k.org,konto,miejsce,zegar(),d,rez?'stanowisko':'wolne',rez?.id??null,wazny?.id??null,sposob)
       return {wszedl:true,rodzaj:rez?'stanowisko':'wolne',nazwa:rez?'Rezerwacja stanowiska':'Wejście na salę'}
     })
@@ -384,7 +410,20 @@ export function karnetyStudia(db,{zegar,dziennik,obiekt,komunikat}){
     odprawy.delete(q.odprawa)
     return w
   }
-  return {polecenia,pokrycie,ustawienia,opisKarnetu,karnety:(org,konto)=>pyt.karnety.all(org,konto),wszystkieKarnety:org=>pyt.wszystkie.all(org),produkty:org=>pyt.produkty.all(org),koniec,czynny,wybierz,termin,terminyDni,znajdzTermin,metaZajec,wzorZ,
+  // Wejście z kartki, spisane podczas awarii. Zajęcia mają swój dziennik, więc tu trafia tylko wejście na salę.
+  function zalegle(k,{klucz,konto,czas},miejsce){
+    klientOk(k,konto)
+    const t=wPolsce(czas),cel='zalegle-'+klucz
+    if(db.prepare('SELECT 1 FROM studio_wejscia WHERE org=? AND cel=?').get(k.org,cel))return {zapisano:true}
+    wymagaj(!pyt.wejscia.all(k.org,t.dzien,t.dzien).some(w=>w.konto===konto&&w.lokalizacja===miejsce&&!w.cofniete),409,'To wejście jest już w rejestrze.')
+    const w=wybierz(k.org,konto,{dzien:t.dzien,miejsce,rodzaj:'sala',minuta:t.minuta},k.port.uzycieKarnetu)
+    wymagaj(w,409,'Tego dnia nie było ważnego karnetu.')
+    odczytane.delete(k.port)
+    db.prepare("INSERT INTO studio_wejscia(org,konto,lokalizacja,czas,dzien,rodzaj,cel,karnet,sposob,cofniete) VALUES(?,?,?,?,?,'wolne',?,?,'po-awarii',0)").run(k.org,konto,miejsce,czas,t.dzien,cel,w.id)
+    dziennik(k,'wejscie.zalegle',konto)
+    return {zapisano:true}
+  }
+  return {polecenia,pokrycie,straz,zalegle,odprawaOsoby:karta,osobaOdprawy:id=>odprawy.get(id)?.konto,ustawienia,opisKarnetu,karnety:(org,konto)=>pyt.karnety.all(org,konto),wszystkieKarnety:org=>pyt.wszystkie.all(org),produkty:org=>pyt.produkty.all(org),koniec,czynny,wybierz,termin,terminyDni,znajdzTermin,metaZajec,wzorZ,
     // Kto stracił rolę albo dostęp, oddaje przyszłe stanowiska. Woła to One w tej samej chwili, w której oddaje jego miejsca na zajęciach
     // (platforma.mjs, zwolnijMiejsca). To, co się odbyło, zostaje.
     oddajStanowiska(org,klienci){
@@ -392,5 +431,5 @@ export function karnetyStudia(db,{zegar,dziennik,obiekt,komunikat}){
       for(const {konto} of db.prepare("SELECT DISTINCT konto FROM studio_rezerwacje WHERE org=? AND stan='rezerwacja' AND dzien>=?").all(org,d))
         if(!klienci.includes(konto))db.prepare("UPDATE studio_rezerwacje SET stan='odwolana' WHERE org=? AND konto=? AND stan='rezerwacja' AND dzien>=?").run(org,konto,d)
     },
-    rezerwacje:(...a)=>pyt.rez.all(...a),wejsciaDnia,rezerwacjaMozliwa,zajeteStanowisko,odprawa:(k,kod,miejsce)=>karta(k,zKodu(k.org,kod),miejsce,'urzadzenie'),zOdprawy,klientOk}
+    rezerwacje:(...a)=>pyt.rez.all(...a),wejsciaDnia,ostatnieWizyty,rezerwacjaMozliwa,zajeteStanowisko,odprawa:(k,kod,miejsce)=>karta(k,zKodu(k.org,kod),miejsce,'urzadzenie'),zOdprawy,klientOk}
 }

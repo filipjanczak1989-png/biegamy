@@ -117,21 +117,27 @@ with tempfile.TemporaryDirectory() as dir, sync_playwright() as pw:
         plotno.evaluate("c=>{window.zdarzenia=[];addEventListener('czeslaw:world',e=>window.zdarzenia.push(e.detail))}")
 
     def czeslaw(*typy):
-        # Zdarzenia dla Czesława Live: kolejność i wyłącznie pola gry. Nic o osobie ani o jej planie.
+        # Zdarzenia dla Wiesława Live: kolejność i wyłącznie pola gry. Nic o osobie ani o jej planie.
         z = plotno.evaluate('c=>window.zdarzenia')
         assert z and all(sorted(x) == ['etap', 'metry', 'rola', 'sekundy', 'typ'] for x in z), z
         assert [x['typ'] for x in z if x['typ'] in typy] == list(typy), [x['typ'] for x in z]
 
     def nachodza(co, inne):
-        for szer, wys in [(412, 860), (375, 667), (360, 780)]:
+        for szer, wys in [(412, 860), (375, 667), (360, 780), (320, 640)]:
             p.set_viewport_size({'width': szer, 'height': wys})
             p.wait_for_timeout(150)
             if ZRZUTY:
                 foto(co[1:] + '-%d' % szer)
             zle = f.locator('#hud').evaluate("""(h,[co,inne])=>{
-              const r=x=>document.querySelector(x).getBoundingClientRect(),z=r(co),na=b=>b.width&&z.left<b.right-1&&b.left<z.right-1&&z.top<b.bottom-1&&b.top<z.bottom-1
-              return inne.filter(x=>na(r(x)))}""", [co, inne])
+              const r=e=>e.getBoundingClientRect(),z=r(document.querySelector(co)),na=b=>b.width&&z.left<b.right-1&&b.left<z.right-1&&z.top<b.bottom-1&&b.top<z.bottom-1
+              const px=b=>[b.left,b.top,b.right,b.bottom].map(Math.round)
+              return inne.flatMap(x=>[...document.querySelectorAll(x)].map(r).filter(na).map(b=>[x,px(b),px(z),innerWidth,innerHeight]))}""", [co, inne])
             assert not zle, (szer, wys, co, zle)
+            # Przycisk pod innym panelem jest tylko obrazkiem, więc w środku każdego musi leżeć on sam.
+            zle = f.locator('#hud').evaluate("""()=>[...document.querySelectorAll('#hud button,#pauza,#stop,#obraz')].filter(e=>e.offsetParent).filter(e=>{
+              const b=e.getBoundingClientRect(),n=document.elementFromPoint((b.left+b.right)/2,(b.top+b.bottom)/2)
+              return n!==e&&!e.contains(n)}).map(e=>e.id||e.textContent)""")
+            assert not zle, ('zasłonięte', szer, wys, zle)
         p.set_viewport_size({'width': 412, 'height': 860})
 
     def biegne():
@@ -187,7 +193,8 @@ with tempfile.TemporaryDirectory() as dir, sync_playwright() as pw:
     expect(f.locator('#roznica')).to_contain_text('Progresja', timeout=60000)
     # Na telefonie opis odcinka nie wchodzi pod inne kontrolki.
     nachodza('#zegar', ['#obraz', '#swiatlo', '#regulator', '#dalej', '#przyciski'])
-    nachodza('#regulator', ['.trener', '#przyciski', '#dalej', '#swiatlo'])
+    nachodza('#regulator', ['.trener', '#przyciski button', '#dalej', '#swiatlo'])
+    nachodza('.trener', ['#przyciski', '#zegar', '#dalej'])
     foto('progresja')
     przerwa()
     s = zapis(lambda s: s.get('etap') and s['etap'].get('punkt'), 'przerwa')

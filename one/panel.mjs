@@ -1,3 +1,4 @@
+import {share} from './design3/share.mjs'
 import {celTygodnia} from '/cele.mjs'
 import {prosbaOZgode} from '/odczucia.mjs'
 import {pusty} from '/signature.mjs'
@@ -16,7 +17,7 @@ async function sekcja(typ,cel=null,od=null){
   otwarty=new AbortController()
   await widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal:otwarty.signal,od,generator:generatorPlanu,doWorld,studio:maStudioOs&&'studio' in root.dataset?studioOs:null})
 }
-// World otwarty z innego miejsca niż ekran startowy („Dziś”, rozmowa z Czesławem) dostaje ten sam plan dnia.
+// World otwarty z innego miejsca niż ekran startowy („Dziś”, rozmowa z Wiesławem) dostaje ten sam plan dnia.
 async function doWorld(){
   const a=await api('wlasne',{tydzien:true}),stan=await api('seria'),{tydzien}=await api('dzien')
   await pokazModul('World',a,stan,undefined,tydzien.biegowy)
@@ -29,7 +30,8 @@ const maStudioOs=globalThis.document?.documentElement?.hasAttribute('data-studio
 async function studioOs(){
   zamknijModul()
   otwarty=new AbortController()
-  await (await import('/studio/widok.mjs')).studioOs({root,el,przycisk,api,pokaz,sygnal:otwarty.signal},{operator:root.dataset.rola==='operator'})
+  await (await import('/studio/widok.mjs')).studioOs({root,el,przycisk,api,pokaz,sygnal:otwarty.signal,
+    rozmowa:document.documentElement.hasAttribute('data-czeslaw')&&['zawodnik','trener','wlasciciel','pracownik'].includes(root.dataset.rola)?()=>sekcja('Wiesław'):null},{operator:root.dataset.rola==='operator'})
 }
 let otwarty
 function zamknijModul(){
@@ -50,16 +52,16 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
   const gora=el(root,'div','','wiersz')
   const wroc=()=>wykonaj(pokaz)
   przycisk(gora,'Wróć do tygodnia',pokaz)
-  el(gora,'small',a.nazwa+' · '+nazwa+(beta?'':' · próba lokalna'))
+  el(gora,'small',a.nazwa+' · '+nazwa+(beta?'':' · dane testowe'))
   const {LABORATORIUM,zamkniety,ZAMKNIETY}=lokalny?{}:await import('./laboratorium.mjs')
   if(sygnal.aborted)return
-  if(zamkniety?.(nazwa==='Mobilność'?'Czesław prowadzi ćwiczenia':nazwa)){
+  if(zamkniety?.(nazwa==='Mobilność'?'Wiesław prowadzi ćwiczenia':nazwa)){
     el(root,'p',ZAMKNIETY,'uwaga')
     return
   }
   if(nazwa==='Mobilność'){
     const panel=el(root,'section','','prowadzenie')
-    el(panel,'small','Czesław · bez kamery')
+    el(panel,'small','Wiesław · bez kamery')
     const {prowadz}=await import('/prowadzenie.mjs')
     const pomoc=lokalny?(await import('./asysta.mjs')).asysta:null
     if(!sygnal.aborted)prowadz({kontener:panel,el,postep,lokalny,pomoc,dzien,zapisz:q=>api('krok',q),zamknij:wroc,sygnal})
@@ -67,7 +69,7 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
   }
   if(LABORATORIUM?.[nazwa]){
     const o=el(root,'section','','uwaga')
-    el(o,'b','Laboratorium · '+(nazwa==='World'?'gra':'dane przykładowe'))
+    el(o,'b',nazwa==='World'?'World · wynik wirtualny':'Pokaz · dane przykładowe')
     el(o,'p',LABORATORIUM[nazwa])
   }
   const gra=nazwa==='World'
@@ -103,6 +105,14 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
   let kolejnosc=0
   const kanal=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
   const aktualna=sesja
+  // Projekcja już odebranego widoku. Żadnego kodu pokoju ani identyfikatora sesji.
+  let wydano=0,przyjeto=0
+  function obrazAreny(r,n){
+    if(n<=przyjeto||sygnal.aborted||sesja!==aktualna||!okno.isConnected)return
+    przyjeto=n
+    const tor=r?.moj&&Array.isArray(r.tor)?r.tor.map(({nr,m,studio,brak,czas})=>({nr,m,studio,brak,czas})):[]
+    okno.contentWindow?.postMessage({typ:'toryWorld',moj:r?.moj,format:r?.format,tor},'*')
+  }
   window.addEventListener('message',async e=>{
     if(e.source!==okno.contentWindow||e.origin!=='null'||sygnal.aborted||sesja!==aktualna)return
     const w=e.data
@@ -113,11 +123,14 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
       }catch{if(!sygnal.aborted)opis.textContent='Archiwum World niedostępne. Gra działa w tej sesji.'}
     }
     if(gra&&w?.typ==='arena'&&startAreny?.sesja===aktualna){
-      try{await api('arena',{op:'ruch',kod:startAreny.kod,m:w.m})}
-      catch{if(!sygnal.aborted)opis.textContent='Arena nie potwierdziła pomiaru.'}
+      const numer=++wydano
+      try{obrazAreny(await api('arena',{op:'ruch',kod:startAreny.kod,m:w.m}),numer)}
+      catch{obrazAreny(null,numer);if(!sygnal.aborted)opis.textContent='Arena nie potwierdziła pomiaru.'}
     }
     if(gra&&w?.typ==='gotowyWorld'&&startAreny?.sesja===aktualna){
+      const numer=++wydano
       const r=await api('arena',{op:'widok',kod:startAreny.kod}).catch(()=>null)
+      obrazAreny(r,numer)
       if(!sygnal.aborted&&r?.moj&&r.za!==null)okno.contentWindow?.postMessage({typ:'arena',za:r.za,format:r.format,metry:r.metry,sensor:r.sensor},'*')
     }
     if(gra&&w?.typ==='gotowyWorld'){
@@ -131,7 +144,10 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
     if(gra&&w?.typ==='wynik'){
       try{
         const r=await api('wynikGry',{kanal,nr:++kolejnosc,punkty:w.punkty,metry:w.metry,zrodlo:w.zrodlo})
-        if(!sygnal.aborted)opis.textContent='Wynik wirtualny zapisany · '+r.punkty+' pkt · '+r.metry+' m'
+        if(!sygnal.aborted){
+          opis.textContent='Wynik wirtualny zapisany · '+r.punkty+' pkt · '+r.metry+' m'
+          share(opis,'World · wynik wirtualny',[['Wirtualnie',r.metry+' m'],['Punkty',String(r.punkty)]],'gory')
+        }
       }catch{opis.textContent='Nie potwierdzono wyniku gry. Sprawdź profil.'}
     }
   },{signal:sygnal})
@@ -183,7 +199,7 @@ function znak(b){
   b.prepend(svg)
 }
 // Menu w stałych grupach. Nazwa spoza listy (na przykład nowa wizyta albo seria mobilności) trafia na początek, do spraw na dziś.
-const GRUPY_MENU=[['Na dziś',['Mój dzień','Czesław']],['Plan i trening',['Kalendarz','Plan i wykonanie','Dziennik treningów','Generator planu','Starty','Historia']],['Wyniki',['Forma i analiza','Profil sportowy','Porównywarka','Cele','Wyzwania','Odznaki']],
+const GRUPY_MENU=[['Na dziś',['Mój dzień','Wiesław']],['Plan i trening',['Kalendarz','Plan i wykonanie','Dziennik treningów','Generator planu','Siła','Starty','Sprzęt','Historia']],['Wyniki',['Forma i analiza','Profil sportowy','Porównywarka','Cele','Wyzwania','Odznaki']],
   ['Zdrowie i jedzenie',['Jedzenie','Dziennik żywieniowy','Ból i dyskomfort']],['Ludzie',['Wiadomości','Powiadomienia','Społeczność','Pojedynki','Miasto Dobra','Profil']]]
 function grupujMenu(menu){
   const wszystkie=[...menu.children],znane=GRUPY_MENU.flatMap(g=>g[1])
@@ -221,8 +237,8 @@ async function sciezki(a,datowane){
   if(!lokalny)for(const typ of ['Mój dzień','Historia','Jedzenie','Odznaki','Miasto Dobra','Społeczność']){
     przycisk(menu,typ,()=>sekcja(typ))
   }
-  if(!lokalny&&document.documentElement.hasAttribute('data-heritage'))for(const t of ['Plan i wykonanie','Dziennik treningów','Forma i analiza','Dziennik żywieniowy','Ból i dyskomfort','Profil sportowy','Porównywarka','Profil','Cele','Wyzwania','Pojedynki','Starty'])przycisk(menu,t,()=>sekcja(t))
-  if(!lokalny&&document.documentElement.hasAttribute('data-czeslaw'))przycisk(menu,'Czesław',()=>sekcja('Czesław'))
+  if(!lokalny&&document.documentElement.hasAttribute('data-heritage'))for(const t of ['Plan i wykonanie','Dziennik treningów','Forma i analiza','Dziennik żywieniowy','Ból i dyskomfort','Profil sportowy','Porównywarka','Profil','Cele','Wyzwania','Pojedynki','Starty',...(beta?['Siła','Sprzęt']:[])])przycisk(menu,t,()=>sekcja(t))
+  if(!lokalny&&document.documentElement.hasAttribute('data-czeslaw'))przycisk(menu,'Wiesław',()=>sekcja('Wiesław'))
   if(!lokalny&&a.studio)przycisk(menu,'Moje wizyty',()=>sekcja('Moje wizyty'))
   if(!lokalny&&a.studio&&maStudioOs)przycisk(menu,'Moje studio',studioOs)
   if(!lokalny&&(a.zgoda||beta)){
@@ -278,7 +294,7 @@ async function sciezki(a,datowane){
     for(const b of menu.children)znak(b)
     grupujMenu(menu)
   }
-  if(!lokalny)(await import('./laboratorium.mjs')).laboratorium(root,{el,przycisk},['Czesław Next','World'],t=>pokazModul(t,a,stan,undefined,datowane))
+  if(!lokalny)(await import('./laboratorium.mjs')).laboratorium(root,{el,przycisk},['Wiesław Next','World'],t=>pokazModul(t,a,stan,undefined,datowane))
   if(lokalny){
     el(root,'p','Potwierdzenia zostają na tym urządzeniu. Zmiana tygodnia rozpoczyna nową serię.','sub')
     return
@@ -323,20 +339,22 @@ function lista(p,nazwa,opcje,v){
   if(v!==undefined)s.value=v
   return s
 }
+// Odczyty całego zespołu i odpowiedzi Wiesława. Pierwszy po starcie serwera liczy wszystko od nowa, więc na wolnym komputerze trwa kilka sekund.
+const DLUGIE=new Set(['porannyBrief','panelTrenera','kalendarzZespolu','zestawienieZespolu','czeslawStart','czeslaw','czeslawPodpowiedzi'])
 async function api(typ,q){
   if(lokalny){
     const {lokalnie}=await import('./lokalnie.mjs')
     return lokalnie(typ,q)
   }
   const start={sesja,rewizja,generacja}
-  const foto=typ==='wyslijZdjecie'||typ==='heritage'&&q?.typ==='dodajFoto'||typ==='studioOs'&&['logo','zapiszScenariusz'].includes(q?.typ)
-  const r=await fetch(foto?'/v1/foto':'/v1',{signal:AbortSignal.timeout(foto?12000:4500),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ,q,sesja,rewizja})})
+  const foto=typ==='wyslijZdjecie'||typ==='heritage'&&q?.typ==='dodajFoto'||typ==='studioOs'&&['logo','zapiszScenariusz','dodajZdjecie','opublikujDokument','importProbny','zapiszMape','dopiszWejscia'].includes(q?.typ)
+  const r=await fetch(foto?'/v1/foto':'/v1',{signal:AbortSignal.timeout(foto?12000:DLUGIE.has(typ)?25000:4500),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ,q,sesja,rewizja})})
   // Odmowa bywa pytaniem: przy podobnym treningu serwer mówi, o który wpis chodzi.
   // Przy błędzie serwera przychodzi numer zgłoszenia (diagnostyka.mjs).
   if(!r.ok)throw Object.assign(Error(String(r.status)),[400,409,500].includes(r.status)||typ==='studioOs'?await r.json().catch(()=>({})):{})
   const dane=await r.json()
   // Podczas pobierania danych inna karta mogła wycofać zgodę.
-  if(['mojKalendarz','atlas','arena','udzialUlica','rozmowy','rozmowa','zdjecieRozmowy','zgloszoneWiadomosci','ustawieniaPowiadomien','telefon','mojePlany','podgladPlanu','mojeStarty','kalendarzZawodow','planPosilkow','listaZakupow','statystykiStartow','porownajStarty','zywienie','analiza','raportOkresu','regeneracja','warsztat','podgladWdrozenia','wdrozenia','panelTrenera','porannyBrief','bol','noweBole','profilSportowy','porownanie','porownajOsoby','notatkiTrenera','blokiPlanu','treningi','tydzienPlanu','raportTreningow','podgladFit','rozstrzygnijFit','porownaj','medale','seria','wpisyGrupy','probaAkcji','wyzwania','dzien','heritage','rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','generator','etykietaPorcji','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
+  if(['teczka','trendy','rekordyOsoby','wykonaniaJednostki','kalendarzZespolu','zestawienieZespolu','podgladZmian','kalendarzOkresu','mojKalendarz','atlas','arena','udzialUlica','rozmowy','rozmowa','zdjecieRozmowy','zgloszoneWiadomosci','ustawieniaPowiadomien','telefon','mojePlany','podgladPlanu','mojeStarty','kalendarzZawodow','planPosilkow','listaZakupow','statystykiStartow','porownajStarty','zywienie','analiza','raportOkresu','regeneracja','warsztat','podgladWdrozenia','wdrozenia','panelTrenera','porannyBrief','bol','noweBole','profilSportowy','porownanie','porownajOsoby','notatkiTrenera','blokiPlanu','treningi','tydzienPlanu','raportTreningow','podgladFit','rozstrzygnijFit','porownaj','medale','seria','wpisyGrupy','probaAkcji','wyzwania','dzien','heritage','rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','generator','etykietaPorcji','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
     const aktualny=()=>start.sesja===sesja&&start.generacja===generacja&&start.rewizja===rewizja
     if(!aktualny())throw Error('409')
     const k=await api('kontekst')
@@ -608,7 +626,7 @@ async function trener(k){
     przycisk(praca,'Poranny przegląd',()=>sekcja('Poranny przegląd'),'glowny')
     przycisk(praca,'Zespół',()=>sekcja('Zespół'))
     przycisk(praca,'Kalendarz',()=>sekcja('Kalendarz'))
-    if(document.documentElement.hasAttribute('data-czeslaw'))przycisk(praca,'Czesław',()=>sekcja('Czesław'))
+    if(document.documentElement.hasAttribute('data-czeslaw'))przycisk(praca,'Wiesław',()=>sekcja('Wiesław'))
     przycisk(praca,'Warsztat planów',()=>sekcja('Warsztat planów'))
     przycisk(praca,'Porównanie zawodników',()=>sekcja('Porównanie zawodników'))
     if(maStudioOs&&k?.studio)przycisk(praca,'Zajęcia w studiu',studioOs)
@@ -740,7 +758,7 @@ async function trener(k){
   }
   const realizacja=celTygodnia(a)
   const uwaga=!realizacja?'Nie można obliczyć postępu.':a.tetno===null?'Brakuje tętna z ostatniego treningu. Porównaj odczucia przed zmianą planu.':realizacja.pozostalo===0?'Cel tygodnia osiągnięty.':'W tym tygodniu do celu brakuje '+km(realizacja.pozostalo)+'. To podsumowanie, nie dodatkowe zadanie.'
-  el(root,'p','Czesław  /  '+uwaga,'uwaga')
+  el(root,'p','Wiesław  /  '+uwaga,'uwaga')
   for(const h of a.historia.slice(-4).reverse()) el(root,'p','Wersja '+h.wersja+' · '+(h.typ==='zatwierdz'?'Zatwierdzono':'Odrzucono')+' · '+h.propozycja.join(' / '),'sub')
 }
 // Przy prawdziwych kontach trener ma jeden plan. Ten ekran tylko go pokazuje, a zmiany wprowadza się w kalendarzu.
@@ -823,7 +841,7 @@ async function studio(k){
   })
   if(wl)przycisk(czyny,'Podcast Studio',async()=>{
     const {zamkniety,ZAMKNIETY}=await import('./laboratorium.mjs')
-    if(zamkniety('Czesław prowadzi ćwiczenia'))return ZAMKNIETY
+    if(zamkniety('Wiesław prowadzi ćwiczenia'))return ZAMKNIETY
     zamknijModul()
     const {podcast}=await import('/podcast.mjs')
     otwarty=new AbortController()
@@ -1209,6 +1227,8 @@ async function pokaz(){
   root.dataset.rola=t
   if(k.studio)root.dataset.studio=''
   else delete root.dataset.studio
+  // Naklejka przy maszynie prowadzi prosto do niej. Adres znika od razu, więc powrót działa zwyczajnie.
+  if(maStudioOs&&t!=='operator'&&/^#usterka-[a-z0-9-]{1,64}$/.test(location.hash))return studioOs()
   const start=await import('./widok-startu.mjs')
   const pelny=document.documentElement.hasAttribute('data-heritage')
   if(pelny)start.nawigacja(skroty,t,{wykonaj,otworz:sekcja,pokaz,root})

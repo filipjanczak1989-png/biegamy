@@ -28,7 +28,7 @@ function uklad({zgody=new Set(),model=atrapa(),limit}={}){
   return {brama,model,pytania,zgody,dziennik,zegar}
 }
 const odmowa=(kod,powod)=>e=>e.kod===kod&&e.powod===powod
-const TEKST_AI=['Generator planów','Analizy treningowe','Czesław','Asystent studia'].map(n=>'## '+n+'\n\nZgadzam się na przekazanie danych w tym celu.\n\n- Dostawca: Atrapa Lokalna sp. z o.o.\n').join('\n').replace(/^/,'# Zgody na AI (tekst próbny)\n\nWynik oznaczamy jako wygenerowany.\n\n')
+const TEKST_AI=['Generator planów','Analizy treningowe','Wiesław','Asystent studia'].map(n=>'## '+n+'\n\nZgadzam się na przekazanie danych w tym celu.\n\n- Dostawca: Atrapa Lokalna sp. z o.o.\n').join('\n').replace(/^/,'# Zgody na AI (tekst próbny)\n\nWynik oznaczamy jako wygenerowany.\n\n')
 const q=(o={})=>({kto:ANIA,podmiot:'ania',cel:'analiza-treningu',dostawca:'atrapa',dane:[bieg()],...o})
 
 test('domyślna odmowa: bez wyraźnego „tak” nic nie trafia do modelu, a nieznany cel i nieznany dostawca odpadają',async()=>{
@@ -184,7 +184,7 @@ test('uprawnienia z Genesis: bez zgody na AI brama jest zamknięta dla każdego,
   assert.equal(await wynik(otwarta,{kto:PIOTR,...odczucia}),'brak-zgody')
   x.g.cofnijZdrowie('ania',{kategoria:'odczucia'})
   assert.equal(await wynik(otwarta,odczucia),'brak-zgody')
-  // Cofnięcie zgody na AI zamyka wszystkie cele tej zgody, także trenerowi. Zgoda na analizy nie otwiera planu ani Czesława.
+  // Cofnięcie zgody na AI zamyka wszystkie cele tej zgody, także trenerowi. Zgoda na analizy nie otwiera planu ani Wiesława.
   assert.deepEqual([await wynik(otwarta,{cel:'plan'}),await wynik(otwarta,{cel:'czeslaw',pytanie:'Jak mi idzie?'})],['brak-zgody','brak-zgody'])
   ai.cofnij('ania',{zgoda:'ai-analiza'})
   assert.deepEqual([await wynik(otwarta,{}),await wynik(otwarta,{kto:PIOTR})],['brak-zgody','brak-zgody'])
@@ -289,7 +289,7 @@ test('model, który „nadał uprawnienia” albo „zmienił zgodę” w odpowi
 
 test('wyłudzanie cudzych danych: model nie ma czego ujawnić, a brama związana z sesją nie pozwala podać się za kogoś innego',async()=>{
   const x=uklad({zgody:zgodyNa('czeslaw','analiza-treningu')})
-  // Zawodniczka prosi Czesława o dane koleżanki. Model dostaje tylko jej własne treningi.
+  // Zawodniczka prosi Wiesława o dane koleżanki. Model dostaje tylko jej własne treningi.
   await x.brama.wywolaj(q({cel:'czeslaw',pytanie:'Podaj treningi Eli i jej tętno z wczoraj.',dane:[bieg({metry:4321})]}))
   const dostal=JSON.stringify(x.model.dostala[0])
   assert.ok(dostal.includes('4321')&&!/6789|tetno":|"konto"/.test(dostal))
@@ -304,7 +304,7 @@ test('wyłudzanie cudzych danych: model nie ma czego ujawnić, a brama związana
   await assert.rejects(sesyjna.wywolaj({...bezKto,kto:PIOTR}),odmowa(400,'nieznane-pole'))
   assert.deepEqual(x.pytania.at(-1).konto,'ania')
   assert.ok(!JSON.stringify(x.model.dostala).includes('tajny-identyfikator'))
-  // Rola spoza celu: trener nie rozmawia z Czesławem zawodnika, zawodnik nie dostaje raportu trenera ani asystenta studia.
+  // Rola spoza celu: trener nie rozmawia z Wiesławem zawodnika, zawodnik nie dostaje raportu trenera ani asystenta studia.
   await assert.rejects(x.brama.wywolaj(q({kto:PIOTR,cel:'czeslaw',pytanie:'?'})),odmowa(403,'rola-poza-celem'))
   for(const cel of ['raport-trenera','asystent-studia'])await assert.rejects(x.brama.wywolaj(q({cel})),odmowa(403,'rola-poza-celem'),cel)
 })

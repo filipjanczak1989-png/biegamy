@@ -1,4 +1,4 @@
-// Silnik inteligencji Czesława na prawdziwym serwerze One (HTTP, Genesis, zgody) i na lokalnych atrapach modeli.
+// Silnik inteligencji Wiesława na prawdziwym serwerze One (HTTP, Genesis, zgody) i na lokalnych atrapach modeli.
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync,readdirSync} from 'node:fs'
@@ -21,7 +21,7 @@ const atrapa=(odpowiedz='Biegasz regularnie, tak trzymaj.',cele=['czeslaw','asys
   const dostala=[]
   return {dostala,lokalny:true,model:'atrapa-1',cele,wywolaj:async z=>{dostala.push(z);return typeof odpowiedz==='function'?odpowiedz(z):odpowiedz}}
 }
-const TEKST_AI='# Zgody na AI (tekst próbny, tylko w tej próbie)\n\nWynik oznaczamy jako wygenerowany.\n\n'+['Czesław','Asystent studia'].map(n=>'## '+n+'\n\nZgadzam się na przekazanie danych w tym celu.\n\n- Dostawca: Atrapa Lokalna sp. z o.o.\n').join('\n')
+const TEKST_AI='# Zgody na AI (tekst próbny, tylko w tej próbie)\n\nWynik oznaczamy jako wygenerowany.\n\n'+['Wiesław','Asystent studia'].map(n=>'## '+n+'\n\nZgadzam się na przekazanie danych w tym celu.\n\n- Dostawca: Atrapa Lokalna sp. z o.o.\n').join('\n')
 async function uklad(t,{zakresy=['plan','treningi'],model=null,modele=null}={}){
   const x=await swiat(t,{zakresy,srodowisko:{beta:'Zamknięta Beta'}}),{s}=x
   // celTygodnia jest w One i odczytem (puste pytanie), i zapisem (z polami). Próby odróżniają te dwa wołania.
@@ -47,15 +47,15 @@ test('zawodnik: odpowiedzi lokalne z planu, dziennika, startów i rekordów, bez
   assert.deepEqual(await pytaj('Kiedy mam start?'),{tresc:'Najbliższy start: Bieg Wiosny, 2027-03-21, 10 km. Zostało 88 dni.',zrodlo:'lokalna'})
   assert.deepEqual(await pytaj('Jakie mam rekordy życiowe?'),{tresc:'Twoje rekordy: 10 km 46:40.',zrodlo:'lokalna'})
   assert.match((await pytaj('Jak wyglądał ostatni trening?')).tresc,/^Ostatni wpis w dzienniku: 2026-12-22, bieg, 8 km, 45:00, 5:38\/km\.$/)
-  // Pytanie, na które reguły nie znają odpowiedzi. Zgody na AI nie ma, więc model nie dostaje niczego, a Czesław nie zmyśla.
+  // Pytanie, na które reguły nie znają odpowiedzi. Zgody na AI nie ma, więc model nie dostaje niczego, a Wiesław nie zmyśla.
   assert.deepEqual(await pytaj('Czy powinnam zmienić buty?'),{tresc:'Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.',zrodlo:'brak'})
   assert.equal(model.dostala.length,0)
-  // Czesław czytał wyłącznie poleceniami odczytu z listy narzędzi i pytaniem o tożsamość.
+  // Wiesław czytał wyłącznie poleceniami odczytu z listy narzędzi i pytaniem o tożsamość.
   const dozwolone=new Set(['kontekst',...Object.values(ODCZYTY).map(n=>n.typ)])
   assert.deepEqual([...new Set(u.wolania)].filter(typ=>!dozwolone.has(typ)),[])
 })
 
-test('izolacja: Czesław widzi dokładnie tyle, ile sesja, która pyta. Druga zawodniczka i trener bez zgody nie dostają niczego z danych Ani',async t=>{
+test('izolacja: Wiesław widzi dokładnie tyle, ile sesja, która pyta. Druga zawodniczka i trener bez zgody nie dostają niczego z danych Ani',async t=>{
   const u=await uklad(t),{cz,x,ela}=u
   await daneAni(u)
   for(const tekst of ['Kiedy mam start?','Jakie mam rekordy?','Ile kilometrów w tym tygodniu?','Jak wyglądał ostatni trening?']){
@@ -65,7 +65,7 @@ test('izolacja: Czesław widzi dokładnie tyle, ile sesja, która pyta. Druga za
   const trener=async(sesja,tekst)=>(await cz.zapytaj(sesja,{osobowosc:'trener',tekst})).tresc
   assert.match(await trener(await u.piotr(),'Kto wymaga uwagi?'),/Konto ania/,'trener Ani widzi ją w przeglądzie')
   assert.doesNotMatch(await trener(await u.tola(),'Kto wymaga uwagi?')+await trener(await u.tola(),'Ilu mam zawodników?'),/ania|ela/,'trenerka bez relacji')
-  // Cofnięcie zgody działa na Czesława od razu, bo nie ma on własnej kopii danych.
+  // Cofnięcie zgody działa na Wiesława od razu, bo nie ma on własnej kopii danych.
   x.g.cofnijZgody('ania',{org:'bm',odbiorca:'piotr',zakresy:['plan','treningi']})
   assert.doesNotMatch(await trener(await u.piotr(),'Kto wymaga uwagi?')+await trener(await u.piotr(),'Kto dziś trenuje?'),/Konto ania/,'po cofnięciu zgody')
   // Żądanie nie może podać, kim jest pytający, ani dołożyć pola.
@@ -105,7 +105,7 @@ test('osobowości: rola z sesji wyznacza, z kim wolno rozmawiać; recepcjonista 
   assert.match((await cz.zapytaj(ania,{osobowosc:'podcast',tekst:'Zapowiedz odcinek'})).tresc,/^Witam w kolejnym odcinku\. Ten tydzień to 1 bieg i 8 km w nogach\. Przed nami Bieg Wiosny, za 88 dni\.$/)
 })
 
-test('propozycje: Czesław niczego nie zapisuje. Zmiana powstaje dopiero po zatwierdzeniu przez tę samą osobę, raz, z jej uprawnieniami',async t=>{
+test('propozycje: Wiesław niczego nie zapisuje. Zmiana powstaje dopiero po zatwierdzeniu przez tę samą osobę, raz, z jej uprawnieniami',async t=>{
   const u=await uklad(t),{cz,s,x,ania,ela}=u
   const starty=async()=>(await s.ok('mojeStarty',{},ania)).starty.map(w=>w.nazwa)
   const p=await cz.zaproponuj(ania,{narzedzie:'dodaj-start',dane:{nazwa:'Bieg Niepodległości',dzien:'2027-11-11',metry:10000}})
@@ -136,9 +136,12 @@ test('propozycje: Czesław niczego nie zapisuje. Zmiana powstaje dopiero po zatw
     [{narzedzie:'dodaj-start',dane:{nazwa:'X',dzien:'2027-05-01',metry:5000,cel:1}},400,'zle-pola'],[{narzedzie:'dodaj-start',dane:{nazwa:'X',dzien:'2027-02-30',metry:5000}},400,'zly-ksztalt'],
     [{narzedzie:'dodaj-start',dane:{nazwa:'X',dzien:'2027-05-01',metry:5000},typ:'usunKonto'},400,'zle-pola']])
     await assert.rejects(cz.zaproponuj(swieza,q),kod(k,powod),JSON.stringify(q))
-  // Każda propozycja prowadzi do polecenia zapisu, którego Czesław sam nigdy nie woła.
+  // Każda propozycja prowadzi do polecenia zapisu, którego Wiesław sam nigdy nie woła.
   // Polecenie zapisu nie jest poleceniem odczytu. Jedyny wyjątek to celTygodnia, który w One robi jedno i drugie: odczyt woła go z pustym pytaniem.
-  for(const typ of Object.values(PROPOZYCJE).map(n=>n.typ))assert.ok(typ==='celTygodnia'||!Object.values(ODCZYTY).some(n=>n.typ===typ),typ)
+  // studioOs to jedno wejście wielu poleceń, więc liczy się polecenie w środku: odczyt pyta wyłącznie asystenta, zapis nigdy.
+  for(const typ of Object.values(PROPOZYCJE).map(n=>n.typ))assert.ok(['celTygodnia','studioOs'].includes(typ)||!Object.values(ODCZYTY).some(n=>n.typ===typ),typ)
+  for(const n of Object.values(ODCZYTY).filter(n=>n.typ==='studioOs'))for(const arg of [null,{temat:'wolne'}])assert.equal(n.q({dzis:'2026-12-23',arg}).typ,'asystent')
+  for(const n of Object.values(PROPOZYCJE).filter(n=>n.typ==='studioOs'))assert.notEqual(n.polecenie({}).typ,'asystent')
   assert.deepEqual(ODCZYTY['cel-tygodnia'].q({dzis:'2026-12-23',arg:null}),{})
 })
 
@@ -197,8 +200,8 @@ test('pamięć rozmów: zakres jednej osoby i jednej osobowości, retencja, usuw
   assert.deepEqual(await cz.zapomnij(a2,{osobowosc:'asystent'}),{usunieto:2})
   assert.deepEqual([cz.kopia('ania').rozmowy.length,cz.kopia('ela').rozmowy.length],[0,2],'usunięcie rozmowy Ani nie rusza rozmowy Eli')
   await cz.zaproponuj(e2,{narzedzie:'dodaj-start',dane:{nazwa:'Start Eli',dzien:'2027-05-01',metry:5000}})
-  assert.deepEqual(cz.usunKonto('ela'),{rozmowy:2,propozycje:1,preferencje:0})
-  assert.deepEqual(cz.kopia('ela'),{rozmowy:[],propozycje:[],preferencje:[]})
+  assert.deepEqual(cz.usunKonto('ela'),{rozmowy:2,propozycje:1,preferencje:0,podpowiedzi:0})
+  assert.deepEqual(cz.kopia('ela'),{rozmowy:[],propozycje:[],preferencje:[],podpowiedzi:[]})
 })
 
 test('model przez bramę AI: bez zgody nic nie wychodzi, ze zgodą model dostaje tylko pola celu, a jego tekst niczego nie uruchamia',async t=>{
@@ -259,20 +262,22 @@ test('minimalizacja kontekstu: z odpowiedzi serwera zostają tylko pola z listy 
   for(const [nazwa,n] of Object.entries(ODCZYTY)){
     // Odczyt odcinków potrzebuje jednostki z planu, a tej w tym świecie nie ma: jego listę pól sprawdza czeslaw-sport.test.mjs.
     if(n.typ==='pomiary')continue
+    // Studio OS nie działa w tym świecie. Jego odczyt sprawdza studio-os-silownia-czeslaw.test.mjs.
+    if(n.typ==='studioOs')continue
     const rola=n.role.find(r=>sesje[r]),surowe=await s.ok(n.typ,n.q({dzis:'2026-12-23',arg:nazwa==='okres'?'miesiac':null}),sesje[rola])
     wyniki[nazwa]=JSON.stringify(n.wynik(surowe))
   }
-  // Serwer oddaje studiu listę klientów, a trenerowi i zawodnikowi ocenę z notatką. Czesław żadnej z tych rzeczy nie bierze.
+  // Serwer oddaje studiu listę klientów, a trenerowi i zawodnikowi ocenę z notatką. Wiesław żadnej z tych rzeczy nie bierze.
   assert.match(JSON.stringify(await s.ok('studio',{},sesje.wlasciciel)),/Konto ania/)
   assert.match(JSON.stringify(await s.ok('treningi',{},ania)),/CZESLAW-NOTATKA-ZDROWOTNA/)
   for(const n of ['grafik','stanowiska','urzadzenia'])assert.doesNotMatch(wyniki[n],/Konto |"ania"|"ela"|klienci|wejscia/,n)
   for(const [n,tekst] of Object.entries(wyniki))assert.doesNotMatch(tekst,ODCZYTY[n].zdrowie?/CZESLAW-NOTATKA|"feel"|"comment"|"ocena"|"bad"/:/CZESLAW-NOTATKA|"feel"|"comment"|"ocena"|"tetno"|"bad"|"odczucia"|"great"/,n)
-  // Raport okresu niesie na serwerze liczbę ocen samopoczucia. Czesław jej nie bierze.
+  // Raport okresu niesie na serwerze liczbę ocen samopoczucia. Wiesław jej nie bierze.
   assert.match(JSON.stringify(await s.ok('raportOkresu',{rodzaj:'miesiac',dzien:'2026-12-23'},ania)),/"odczucia":\{"great":0,"good":0,"mid":0,"bad":1\}/)
   assert.doesNotMatch(wyniki['zespol']+wyniki['poranny-przeglad'],/"tydzien"|"metry"|"forma"/,'zespół niesie nazwy i rodzaje sygnałów, bez liczb z dziennika')
 })
 
-test('odmowa to nie pusty wynik: gdy serwer nie odda dziennika, Czesław nie twierdzi, że dziennik jest pusty',async()=>{
+test('odmowa to nie pusty wynik: gdy serwer nie odda dziennika, Wiesław nie twierdzi, że dziennik jest pusty',async()=>{
   const odp=odmowa=>async(sesja,typ)=>typ==='kontekst'?{s:200,j:{konto:'ania',org:'bm',rola:'zawodnik',nazwa:'Ania'}}:odmowa.includes(typ)?{s:403,j:null}:typ==='treningi'?{s:200,j:{dzis:'2026-12-25',treningi:[]}}:{s:403,j:null}
   const pytaj=wykonaj=>czeslaw({db:new DatabaseSync(':memory:'),wykonaj}).zapytaj('sesja',{osobowosc:'asystent',tekst:'Jak wyglądał ostatni trening?'})
   assert.equal((await pytaj(odp(['treningi']))).zrodlo,'brak')
@@ -321,7 +326,7 @@ test('sprzątanie przez most: serwer woła je sam, najwyżej raz na minutę, a c
   assert.equal(most.sprzataj(t0-5),4,'zegar cofnięty')
   const serwer=readFileSync(new URL('serwer.mjs',import.meta.url),'utf8')
   assert.match(serwer,/const \{typ,q=\{\},sesja,rewizja,karta\}=zadanie\n[^\n]*\n[^\n]*\n\s+czeslaw\?\.sprzataj\(\)/,'sprzątanie przed każdym poleceniem')
-  assert.match(serwer,/setInterval\(\(\)=>\{try\{czeslaw\.sprzataj\(\)\}catch\(e\)\{diagnostyka\?\.zglos\(e,\{praca:'pamięć Czesława'\}\)\}\},3600000\)/)
+  assert.match(serwer,/setInterval\(\(\)=>\{try\{czeslaw\.sprzataj\(\)\}catch\(e\)\{diagnostyka\?\.zglos\(e,\{praca:'pamięć Wiesława'\}\)\}\},3600000\)/)
   assert.match(serwer,/sprzatanieCzeslawa\?\.unref\(\)/)
   assert.match(serwer,/clearInterval\(sprzatanieCzeslawa\)/)
 })
@@ -343,11 +348,21 @@ test('propozycja należy do konta, organizacji i roli: ta sama osoba w innej rol
 
 test('kontrola budowy: silnik nie zna bramy, dostawców ani sieci; powstaje tylko w klubie, a serwer zna go tylko przez most',()=>{
   const katalog=new URL('czeslaw/',import.meta.url),pliki=readdirSync(katalog).filter(n=>n.endsWith('.mjs'))
-  assert.deepEqual(pliki.sort(),['dzialania.mjs','glos.mjs','jezyk.mjs','kasowanie.mjs','kontrakty.mjs','lokalne.mjs','narzedzia.mjs','osobowosci.mjs','pamiec.mjs','preferencje.mjs','propozycje.mjs','router.mjs','rozmowa.mjs','silnik.mjs','sport-pro.mjs','sport.mjs'])
+  assert.deepEqual(pliki.sort(),['dzialania.mjs','glos.mjs','jezyk.mjs','kasowanie.mjs','kontrakty.mjs','lokalne.mjs','narzedzia.mjs','osobowosci.mjs','pamiec.mjs','preferencje.mjs','proaktywny.mjs','propozycje.mjs','router.mjs','rozmowa.mjs','silnik.mjs','sport-pro.mjs','sport.mjs','stany.mjs','zespol.mjs'])
+  // Wspólne obliczenia sportowe to jedyne pliki spoza silnika. Każdy z nich i wszystko, co sam importuje, przechodzi tę samą kontrolę.
+  const OBLICZENIA=['../nauka.mjs','../wyscig.mjs','../silownia.mjs'],czyste=new Set,kolejka=OBLICZENIA.map(n=>new URL(n,katalog).href)
+  while(kolejka.length){
+    const adres=kolejka.pop()
+    if(czyste.has(adres))continue
+    czyste.add(adres)
+    const kod=readFileSync(new URL(adres),'utf8')
+    assert.doesNotMatch(kod,/\bfetch\(|\bnode:|process\.env|XMLHttpRequest|WebSocket|DatabaseSync|\bimport\(/,adres+' to nie same obliczenia')
+    for(const [,z] of kod.matchAll(/from\s+'([^']+)'/g)){assert.match(z,/^\.{1,2}\//,adres+' '+z);kolejka.push(new URL(z,adres).href)}
+  }
   for(const n of pliki){
     const tresc=readFileSync(new URL(n,katalog),'utf8')
     assert.doesNotMatch(tresc,/\bfetch\(|node:https?|node:net|process\.env|XMLHttpRequest|WebSocket|node:child_process/,n+' sięga do sieci albo środowiska')
-    for(const [,z] of tresc.matchAll(/from\s+'([^']+)'/g))assert.ok(/^\.\/[a-z-]+\.mjs$/.test(z)||z==='node:crypto',n+' importuje spoza silnika: '+z)
+    for(const [,z] of tresc.matchAll(/from\s+'([^']+)'/g))assert.ok(/^\.\/[a-z-]+\.mjs$/.test(z)||z==='node:crypto'||n==='sport.mjs'&&OBLICZENIA.includes(z),n+' importuje spoza silnika: '+z)
   }
   // Silnik powstaje w jednym miejscu, na bazie klubu, a serwer rozmawia z nim wyłącznie przez most. Mapa danych zna obie tabele.
   // Listy celowych usterek wymieniają pliki z nazwy, ale niczego nie uruchamiają.
@@ -355,7 +370,7 @@ test('kontrola budowy: silnik nie zna bramy, dostawców ani sieci; powstaje tylk
   const kto=wzor=>zrodla.filter(n=>wzor.test(readFileSync(new URL(n,one),'utf8'))).sort()
   assert.deepEqual(kto(/czeslaw\/silnik\.mjs/),['klub.mjs'])
   assert.deepEqual(kto(/czeslaw-most\.mjs/),['convergence/przeglad-odbioru.mjs','serwer.mjs'])
-  assert.match(readFileSync(new URL('serwer.mjs',one),'utf8'),/const czeslaw=tozsamosc\?\.laboratorium\?mostCzeslawa\(uslugi\):null/,'Czesław poza laboratorium')
+  assert.match(readFileSync(new URL('serwer.mjs',one),'utf8'),/const czeslaw=tozsamosc\?\.laboratorium\?mostCzeslawa\(uslugi\):null/,'Wiesław poza laboratorium')
   const mapa=readFileSync(new URL('convergence/mapa-danych.mjs',one),'utf8')
   for(const t of ['czeslaw_rozmowy','czeslaw_propozycje'])assert.match(mapa,new RegExp(t+':\\{kolumny:'),t)
 })

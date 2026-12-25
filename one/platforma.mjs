@@ -226,7 +226,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
   }
   function karnetNa(o,k,z,typ){
     if(!['rezerwuj','czekaj','obecnosc'].includes(typ))return undefined
-    return pokrycie({org:o.id,konto:k.id,typ,data:z.data??warszawa.format(zegar()),miejsce:z.miejsce,wzor:z.data?z.id.slice(0,-11):z.id,zarezerwowany:z.karnety?.get(k.id)},nr=>uzycieKarnetu(o,nr,z))??undefined
+    return pokrycie({org:o.id,konto:k.id,typ,godzina:z.godzina,data:z.data??warszawa.format(zegar()),miejsce:z.miejsce,wzor:z.data?z.id.slice(0,-11):z.id,zarezerwowany:z.karnety?.get(k.id)},nr=>uzycieKarnetu(o,nr,z))??undefined
   }
   // Klient spoza bieżącego członkostwa. Historia wizyt jest dziennikiem, więc odtworzenie musi przyjąć także jego wpisy.
   const bylyKlient=(id,z)=>({id,miejsce:z.miejsce,wejscia:Number.MAX_SAFE_INTEGER})
@@ -680,7 +680,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
   function wykonaj(id,typ,q={}){
     const s=sesje.get(id)
     const {o,p,przydzial}=dostep(s)
-    wymagaj(zdolnosci[s.rola].includes(typ))
+    wymagaj(zdolnosci[s.rola].includes(typ)&&(!przydzial?.bezObslugi||typ==='studio'))
     wymagaj(q && Object.getPrototypeOf(q)===Object.prototype,400)
     const audyt=()=>zapisz(s,typ)
     if(typ==='platforma') return structuredClone({
@@ -939,7 +939,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     const sprzet=o.sprzet.filter(lokalne)
     const zajecia=o.zajecia.filter(lokalne)
     const klient=o.klienci.filter(k=>lokalne(k)||k.miejsca?.some(m=>przydzial.miejsca.includes(m)))
-    const obsluga=zdolnosci[s.rola].includes('rezerwuj')
+    const obsluga=zdolnosci[s.rola].includes('rezerwuj')&&!przydzial.bezObslugi
     if(['cyklGrafiku','odwolajTermin','noweZajecia','usunZajecia','przyznajWejscia'].includes(typ)){
       const wynik=zmienGrafik(o,przydzial.miejsca,typ,q)
       audyt()

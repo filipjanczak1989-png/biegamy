@@ -37,9 +37,10 @@ export function kontaOsob(katalog,osoby){
   return JSON.parse(readFileSync(plik,'utf8'))
 }
 // budowa: dostawca testowy, którym historia wchodzi na konta bez haseł. W zwykłym starcie go nie ma.
+// ruch: ten sam dostawca przy otwartym klubie Flagship. Wydaje dowody tylko w tym procesie, dla zmyślonych ludzi na maszynach (ruch.mjs).
 // zegarek: ustawienia próbnego intervals.icu, jak w convergence/start.mjs. ulica: opis ulicy Miasta Dobra (heritage/ulica-one.mjs).
-export async function otworz(katalog,konta,{budowa=false,zegarek=null,ulica=null,trasa=()=>[],port=0}={}){
-  const pliki=bazy(katalog),g=genesis(pliki.genesis),testowy=budowa?dostawcaTestowy():null
+export async function otworz(katalog,konta,{budowa=false,ruch=false,zegarek=null,ulica=null,trasa=()=>[],port=0}={}){
+  const pliki=bazy(katalog),g=genesis(pliki.genesis),testowy=budowa||ruch?dostawcaTestowy():null
   let http,straznik=null
   // Znak usunięcia konta: stały dla osoby w tym laboratorium i nie zdradza jej numeru.
   const znak=konto=>createHmac('sha256',konta.map(k=>k.id).join()).update(konto).digest('hex')

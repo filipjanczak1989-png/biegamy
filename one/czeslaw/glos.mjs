@@ -1,8 +1,8 @@
-// Głos Czesława: doświadczony trener, który mówi konkretnie, czasem się uśmiechnie i umie powiedzieć „nie wiem”.
+// Głos Wiesława: doświadczony trener, który mówi konkretnie, czasem się uśmiechnie i umie powiedzieć „nie wiem”.
 // Charakter nie zmienia treści. Fakty, hipotezy i rekomendacje powstają gdzie indziej; tutaj są tylko: powitanie zależne od pory dnia,
 // odprawa na dzień dobry (same liczby i nazwy, które pytający i tak widzi na ekranie) oraz puenta, czyli jedno zdanie na koniec.
 // Puenta jest osobnym polem odpowiedzi, żeby nikt nie pomylił żartu z danymi. Nie pojawia się przy zdrowiu, zmęczeniu, bólu,
-// opuszczonych treningach ani wtedy, gdy Czesław czegoś nie wie. Wybór wariantu jest stały dla danego dnia i osoby, nie losowy.
+// opuszczonych treningach ani wtedy, gdy Wiesław czegoś nie wie. Wybór wariantu jest stały dla danego dnia i osoby, nie losowy.
 import {createHash} from 'node:crypto'
 import {plaski,km,dni,robi} from './lokalne.mjs'
 
@@ -20,7 +20,7 @@ const PUENTY=[
   [/Koniec był szybszy niż początek/,['Zapas na końcu to dobra wiadomość. Zapas na początku byłby jeszcze lepszą.']],
   [/Nikt z zespołu nie wymaga dziś uwagi|Nikt nie wymaga dziś szczególnej uwagi/,['Spokojny dzień. Korzystaj, bo rzadko się zdarza.','Cisza w sygnałach. Podejrzane, ale przyjemne.']]
 ]
-// Tematy, przy których Czesław nie żartuje.
+// Tematy, przy których Wiesław nie żartuje.
 const POWAGA=/zmęczeni|przeciąż|krócej|hrv|tętno|ocena zdrowia|lekarz|niewykonan|przerw|nie wiem|nie mam |za mało|wstrzymana|ból|bol[ąi]/i
 export function puenta(wynik,ziarno){
   if(!wynik?.tresc||wynik.zdrowie||wynik.zrodlo!=='lokalna'||POWAGA.test(wynik.tresc))return null
@@ -68,14 +68,14 @@ export function odprawa(osobowosc,ktx,{godzina,propozycji=0}){
   return {tresc:powitanie(godzina)+' '+czesci.map(c=>c.tekst).join(' '),czesci,powitanie:powitanie(godzina)}
 }
 
-// Gdy Czesław nie wie, mówi to i podpowiada, o co można go zapytać. Nie zgaduje.
+// Gdy Wiesław nie wie, mówi to i podpowiada, o co można go zapytać. Nie zgaduje.
 export const NIE_WIEM=Object.freeze({
   asystent:'Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.',
   trener:'Tego nie ma w danych, do których masz dziś dostęp. Zapytaj, kto wymaga uwagi, kto dziś trenuje albo kto czeka na odpowiedź.',
   recepcjonista:'Tego nie widzę w grafiku ani na liście urządzeń. Znam zajęcia, wolne miejsca, stanowiska i sprzęt. Klienci, karnety, dyżury i usterki są w Studio OS.'
 })
 
-// Ból i nagłe objawy. Czesław ich nie ocenia i nie szuka przyczyny: odkłada rozmowę o planie i odsyła do ludzi. Pytanie nie trafia do pamięci.
+// Ból i nagłe objawy. Wiesław ich nie ocenia i nie szuka przyczyny: odkłada rozmowę o planie i odsyła do ludzi. Pytanie nie trafia do pamięci.
 const BOL=/\b(bol|boli|bola|bolu|bolem|bolal\w*|zabolal\w*|kluje|klucie|kontuzj\w*|uraz|urazu|urazem|spuchl\w*|spuchnie\w*|opuchl\w*|naderwa\w*|naciagna\w*|naciagnie\w*|skrecil\w*|skrecon\w*|zawrot\w*|dretwi\w*)\b/
 const NAGLE=/klat\w* piersiow|\bduszn|\bdusi (mnie|sie)|\bdusze sie|brak\w* (mi )?(tchu|oddechu|powietrza)|nie mo(ge|ze) (zlapac |lapac )?(oddychac|oddechu|tchu)|zaslabl|zaslabn|zemdl|omdl|strac\w* przytomn|stracil\w* przytomn|kolacz\w* (mi )?serc|\bserce (mi )?(kolacze|wali|kluje|boli)/
 export function oBolu(tekst,trener=false){
@@ -87,7 +87,7 @@ export function oBolu(tekst,trener=false){
     ...(trener?[]:[R('Ból, który nie mija albo wraca, pokaż lekarzowi lub fizjoterapeucie. Możesz go też zapisać w „Ból i dyskomfort”.')]),
     R('Ból w klatce piersiowej, duszność, omdlenie albo nagły, silny ból: dzwoń pod 112.'),U('Nie oceniam bólu ani urazów i nie zgaduję przyczyny.')]
 }
-export const O_OSOBIE='O jednej osobie rozmawiamy przy jej danych. Otwórz ją z listy zawodników i wybierz „Zapytaj Czesława o zawodnika”.'
+export const O_OSOBIE='O jednej osobie rozmawiamy przy jej danych. Otwórz ją z listy zawodników i wybierz „Zapytaj Wiesława o zawodnika”.'
 // Zwykła rozmowa. Krótko, z uśmiechem i z powrotem do biegania. Tylko krótkie zdania: w dłuższym jest prawie zawsze prawdziwe pytanie.
 const POGAWEDKI=[
   [/wesolych swiat|dobrych swiat|zdrowych swiat|spokojnych swiat/,['Wesołych Świąt! Zdrowych nóg i dobrych ludzi na trasie. Dziś najważniejszy dystans to od drzwi do stołu, przy którym ktoś na Ciebie czeka.']],
@@ -95,8 +95,8 @@ const POGAWEDKI=[
   [/^\W*(dobranoc|do jutra|do zobaczenia|na razie|pa pa|pa)\b/,['Do zobaczenia. Buty postaw przy drzwiach, rano będzie łatwiej.','Dobrej nocy. Sen to też trening, tylko bez stopera.']],
   [/ile masz lat|od kiedy trenujesz/,['Tyle, że pamiętam stoper na sznurku i mapę zamiast zegarka.']],
   [/\b(lubisz|kochasz)\b/,['Najbardziej ten moment, gdy ktoś po raz pierwszy przebiega swoją dychę i jeszcze nie wierzy, że to on.']],
-  [/\b(kim jestes|co (umiesz|potrafisz|wiesz)|jak masz na imie|w czym (mi )?pomozesz|pomoz mi|pomoc)\b/,{asystent:['Jestem Czesław. Czytam Twój plan, dziennik, starty i zapisy w studiu. Powiem, co dziś w planie, jak wygląda forma i co omówić z trenerem. Umiem też przygotować zmianę, na przykład „Przesuń dzisiejszy trening na jutro”, ale zatwierdzasz ją Ty.'],
-    trener:['Jestem Czesław. Czytam to, co Twoi zawodnicy Ci pokazują. Powiem, kto wymaga uwagi, kto czeka na odpowiedź i kto dziś trenuje. O jednej osobie porozmawiamy przy jej danych.'],recepcjonista:['Jestem Czesław. Znam grafik, wolne miejsca, stanowiska i sprzęt.']}],
+  [/\b(kim jestes|co (umiesz|potrafisz|wiesz)|jak masz na imie|w czym (mi )?pomozesz|pomoz mi|pomoc)\b/,{asystent:['Jestem Wiesław. Czytam Twój plan, dziennik, starty i zapisy w studiu. Powiem, co dziś w planie, jak wygląda forma i co omówić z trenerem. Umiem też przygotować zmianę, na przykład „Przesuń dzisiejszy trening na jutro”, ale zatwierdzasz ją Ty.'],
+    trener:['Jestem Wiesław. Czytam to, co Twoi zawodnicy Ci pokazują. Powiem, kto wymaga uwagi, kto czeka na odpowiedź i kto dziś trenuje. O jednej osobie porozmawiamy przy jej danych.'],recepcjonista:['Jestem Wiesław. Znam grafik, wolne miejsca, stanowiska i sprzęt.']}],
   [/\b(dziek\w*|dzieki|super|swietnie)\b/,['Proszę bardzo. Nogi robią robotę, ja tylko liczę.','Nie ma za co. Do zobaczenia na trasie.']],
   [/\b(zart\w*|dowcip\w*|kawal)\b/,['Trener kazał biec tak, żeby dało się rozmawiać. Zadzwoniłem do siostry. Dziesięć kilometrów, a ja jeszcze nie doszedłem do słowa.']],
   [/^\W*(czesc|hej\w*|siem\w*|witaj\w*|dzien dobry|dobry wieczor|halo)\b|co (tam )?(u ciebie|slychac)|jak (sie masz|leci)/,{asystent:['U mnie po staremu: gwizdek na szyi, czapka na głowie. A Ty zapytaj o dzisiejszy trening, powiem, co w planie.','Dobrze, że jesteś. Plan, forma czy start, od czego zaczynamy?'],

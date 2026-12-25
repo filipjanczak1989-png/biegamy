@@ -1,4 +1,4 @@
-// Wspólne kontrakty Czesława dla całego ekosystemu (etap 5): okno w One, Czesław Next, Smart Mirror, recepcja, World, Studio OS,
+// Wspólne kontrakty Wiesława dla całego ekosystemu (etap 5): okno w One, Wiesław Next, Smart Mirror, recepcja, World, Studio OS,
 // głos i animacja, przyszły robot. Każda powierzchnia dostaje tę samą odpowiedź silnika i te same zasady; różni się tylko tym,
 // co wolno na niej pokazać i powiedzieć. Ten plik niczego nie rysuje, nie mówi i niczego nie zapisuje: to czyste funkcje,
 // które każdy klient może uruchomić u siebie albo dostać ich wynik z serwera. Szczegóły dla zespołów: czeslaw/KONTRAKTY.md.
@@ -28,8 +28,8 @@ export function sprawdzOdpowiedz(o){
 // 2. Powierzchnie. prywatna: ekran jednej, zalogowanej osoby. Na wspólnej (lustro, recepcja, robot, głośnik w sali) nie pada nic,
 // co dotyczy zdrowia, i nie zatwierdza się zmian: ktoś obok słyszy i widzi. osobowosci: kto może tam mówić.
 export const POWIERZCHNIE=Object.freeze({
-  'one':Object.freeze({nazwa:'Okno Czesława w One',prywatna:true,ekran:true,glos:false,zdrowie:true,propozycje:true,puenta:true,osobowosci:['asystent','trener','recepcjonista']}),
-  'next':Object.freeze({nazwa:'Czesław Next',prywatna:true,ekran:true,glos:true,zdrowie:true,propozycje:true,puenta:true,osobowosci:['asystent','trener']}),
+  'one':Object.freeze({nazwa:'Okno Wiesława w One',prywatna:true,ekran:true,glos:false,zdrowie:true,propozycje:true,puenta:true,osobowosci:['asystent','trener','recepcjonista']}),
+  'next':Object.freeze({nazwa:'Wiesław Next',prywatna:true,ekran:true,glos:true,zdrowie:true,propozycje:true,puenta:true,osobowosci:['asystent','trener']}),
   'world':Object.freeze({nazwa:'World',prywatna:true,ekran:true,glos:true,zdrowie:false,propozycje:false,puenta:true,osobowosci:['komentator','asystent']}),
   'studio-os':Object.freeze({nazwa:'Studio OS',prywatna:true,ekran:true,glos:false,zdrowie:false,propozycje:true,puenta:false,osobowosci:['recepcjonista']}),
   'lustro':Object.freeze({nazwa:'Smart Mirror',prywatna:false,ekran:true,glos:true,zdrowie:false,propozycje:false,puenta:true,osobowosci:['asystent','komentator']}),
@@ -65,7 +65,7 @@ export function prezentacja(odpowiedz,powierzchnia='one'){
     ekran:p.ekran?{tresc:o.tresc,...(o.czesci?{czesci:o.czesci}:{}),...(o.puenta?{puenta:o.puenta}:{}),...(o.propozycja?{propozycja:o.propozycja}:{})}:null}
 }
 
-// 4. Komunikacja podczas treningu (Astra Cloud I i III: World, bieżnia, sala). Klient wysyła zdarzenie z trasy, Czesław odpowiada
+// 4. Komunikacja podczas treningu (Astra Cloud I i III: World, bieżnia, sala). Klient wysyła zdarzenie z trasy, Wiesław odpowiada
 // jednym krótkim zdaniem albo milczy. Żadnych danych osoby poza liczbami z tej sesji, żadnych ocen zdrowia, żadnych poleceń „przyspiesz”
 // ponad cel, który ustawił człowiek. Odstęp między komunikatami pilnuje stan sesji trzymany przez klienta.
 export const ZDARZENIA=Object.freeze(['start','postep','meta','stop']),MIN_ODSTEP=60,MAX_ZNAKOW=140

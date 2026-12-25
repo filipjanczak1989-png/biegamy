@@ -8,7 +8,7 @@ export async function podcast({root,el,przycisk,lista,api,pokaz,sygnal}){
   const gora=el(root,'div','','wiersz')
   przycisk(gora,'Wróć do studia',pokaz)
   el(gora,'strong','Podcast Studio · próba fikcyjna')
-  el(root,'h1','Czesław spotyka Czesława')
+  el(root,'h1','Wiesław spotyka Wiesława')
   el(root,'p','Tylko wymyślone postacie. Bez danych osób, mikrofonu, nagrywania i publikacji.')
   const scena=el(root,'iframe')
   scena.src='/podcast.html'
@@ -43,7 +43,7 @@ export async function podcast({root,el,przycisk,lista,api,pokaz,sygnal}){
         const anuluj=()=>koniec('')
         const gotowe=e=>{
           if(okno&&e.source===okno&&e.origin===location.origin&&e.data?.typ==='gotowyOBS')
-            koniec('W OBS wybierz przechwytywanie okna Czesław Studio.')
+            koniec('W OBS wybierz przechwytywanie okna Wiesław Studio.')
         }
         const limit=setTimeout(()=>{
           okno?.close()
@@ -56,7 +56,7 @@ export async function podcast({root,el,przycisk,lista,api,pokaz,sygnal}){
         if(!okno)koniec('Przeglądarka zablokowała otwarcie okna.')
       })
     }
-    return 'W OBS wybierz przechwytywanie okna Czesław Studio.'
+    return 'W OBS wybierz przechwytywanie okna Wiesław Studio.'
   })
   const mowa=lektor({api,el,lista,rodzic:narzedzia,sygnal,pokaz:wyslij})
   przycisk(narzedzia,'Zdejmij napis',mowa.stop)
@@ -64,7 +64,7 @@ export async function podcast({root,el,przycisk,lista,api,pokaz,sygnal}){
   const gest=lista(narzedzia,'Reakcja',Object.entries(gesty))
   przycisk(narzedzia,'Pokaż reakcję',()=>{
     mowa.stop()
-    wyslij({tekst:'Czesław spotyka Czesława',gest:gest.value})
+    wyslij({tekst:'Wiesław spotyka Wiesława',gest:gest.value})
   })
   przycisk(narzedzia,'Następne pytanie',()=>{
     if(!pozwolenie)return 'Zatwierdź lokalny odsłuch.'
@@ -147,7 +147,7 @@ export async function podcast({root,el,przycisk,lista,api,pokaz,sygnal}){
     function formularz(i){
       edytor.replaceChildren()
       const x=stan.pytania[i]
-      const pole=el(el(edytor,'label','Pytanie Czesława'),'textarea')
+      const pole=el(el(edytor,'label','Pytanie Wiesława'),'textarea')
       pole.maxLength=220
       pole.rows=3
       pole.value=x?.tekst??''

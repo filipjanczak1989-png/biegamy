@@ -40,7 +40,7 @@ export function przygotuj(cel){
   dodaj('fonty/bebas-neue.ttf','../assets/fonty/BebasNeue-Regular.ttf')
   dodaj('znak.png','../logo_transparent.png')
   // Wygląd Design System 3.0: ten sam index.html, więc te same arkusze, krój i obrazy leżą w pakiecie.
-  for(const n of ['one.css','sport.css','obszary.css','wejscie.css','motyw.mjs'])dodaj('design3/'+n,'design3/'+n)
+  for(const n of ['one.css','signature4.css','sport.css','obszary.css','wejscie.css','motyw.mjs','share.mjs'])dodaj('design3/'+n,'design3/'+n)
   for(const n of ['stride.ttf',...['tor','ruch','day','stol','world'].map(n=>n+'.webp')])dodaj('design3/media/'+n,'design3/media/'+n)
   for(const n of ['czeslaw-next/body/sesja.mjs','czeslaw-next/body/biblioteka.mjs',
     'czeslaw-next/body/oddech641.js','js/cwiczenia-nazwy.mjs','js/czeslaw-trening.mjs',

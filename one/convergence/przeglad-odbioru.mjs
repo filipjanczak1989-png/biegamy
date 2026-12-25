@@ -24,7 +24,7 @@ export function nazwyPolecen(){
   // Dlatego ich lista pochodzi z działającego klubu: to ten sam obiekt, z którego serwer wybiera polecenie.
   const uslugi=klub()
   try{for(const n of Object.keys(uslugi.trener))one.add(n)}finally{uslugi.zamknij()}
-  // Polecenia Czesława rejestruje most serwera, poza klubem.
+  // Polecenia Wiesława rejestruje most serwera, poza klubem.
   for(const n of POLECENIA_CZESLAWA)one.add(n)
   zbierz('convergence/tozsamosc.mjs',genesis)
   for(const p of readdirSync(tu('heritage/')).filter(n=>n.endsWith('.mjs')))zbierz('heritage/'+p,heritage)
@@ -36,6 +36,13 @@ export const NAZWY=nazwyPolecen()
 // Polecenia, które kończą sesję, zmieniają jej rolę albo czekają 25 sekund: wołane w przeglądzie zerwałyby samą próbę.
 export const POMIN=new Set(['obserwuj','wyjdz','odwolaj','wyloguj','zmien','demo','kontekst','wejscie','heritage','genesis','zamknijOrganizacje','opusc','usunKonto'])
 
+// Polecenia, które odpowiadają dopiero na własny kształt żądania. Wspólne kształty dostałyby od nich 400, więc przegląd niczego by nie sprawdził.
+export const WLASNE_KSZTALTY=Object.freeze({
+  trendy:cel=>[{cel,skala:'tydzien'},{cel,skala:'rok'},{skala:'tydzien'}],
+  wykonaniaJednostki:cel=>['Spokojny bieg','Bieg ciągły'].flatMap(typ=>[{cel,typ},{typ}]),
+  kalendarzZespolu:(cel,dzis)=>[{od:dzis,dni:7},{od:dzis,dni:28}],
+  zestawienieZespolu:(cel,dzis)=>[{od:dzis,do:dzis}]
+})
 // cel: osoba, o którą pyta niepowołana sesja. dodatkowe: własne kształty żądania próby (na przykład numer zajęć).
 // pomin: polecenia, których ta sesja nie może wołać w przeglądzie, bo zmieniłyby stan potrzebny dalszej części próby.
 export async function przeglad(s,sesja,opis,{wzor,cel,dzis='2026-12-23',dodatkowe=[],pomin=[]}){
@@ -50,7 +57,7 @@ export async function przeglad(s,sesja,opis,{wzor,cel,dzis='2026-12-23',dodatkow
     if(wzor.test(JSON.stringify(r.j??null)))przecieki.push(opis+' · '+etykieta+' → '+r.s)
   }
   const ksztalty=[{cel},{cel,plan:1},{cel,data:dzis},{cel,dzien:dzis},{cel,rodzaj:'tydzien',dzien:dzis},{konto:cel},{zawodnik:cel},{klient:cel},{id:cel},{grafik:true},{},...dodatkowe]
-  for(const typ of NAZWY.one.filter(n=>!bez.has(n)))for(const q of ksztalty)await sprawdz(typ,q,typ+' '+JSON.stringify(q))
+  for(const typ of NAZWY.one.filter(n=>!bez.has(n)))for(const q of [...ksztalty,...(WLASNE_KSZTALTY[typ]?.(cel,dzis)??[])])await sprawdz(typ,q,typ+' '+JSON.stringify(q))
   for(const typ of NAZWY.genesis.filter(n=>!bez.has(n)))
     for(const q of [{typ,cel},{typ,konto:cel},{typ,zawodnik:cel},{typ}])await sprawdz('genesis',q,'genesis '+JSON.stringify(q))
   for(const typ of NAZWY.heritage.filter(n=>!bez.has(n)))

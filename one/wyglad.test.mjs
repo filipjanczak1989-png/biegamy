@@ -44,7 +44,7 @@ test('serwer oddaje arkusz na każdej stronie, po starszych, i komplet plików, 
     for(const m of h.matchAll(/<link rel="stylesheet" href="([^"]+)">/g))assert.ok(m[1]==='/pwa.css'||m.index<=h.indexOf(ARKUSZ),a+': '+m[1]+' stoi po wspólnym arkuszu')
     assert.match(h,/<input type="checkbox" id="ds-jasny" aria-label="Jasny motyw">/,a)
   }
-  const byly=new Map(),kolejka=['/design3/one.css','/design3/motyw.mjs']
+  const byly=new Map(),kolejka=['/design3/one.css','/design3/motyw.mjs','/design3/share.mjs']
   for(const a of kolejka){
     if(byly.has(a))continue
     const r=await fetch(s.adres()+a),tresc=Buffer.from(await r.arrayBuffer())
@@ -55,10 +55,11 @@ test('serwer oddaje arkusz na każdej stronie, po starszych, i komplet plików, 
     for(const [,u] of tresc.toString().matchAll(/url\(["']?([^"')]+)["']?\)/g))kolejka.push(new URL(u,'http://one'+a).pathname)
   }
   const uzywane=readdirSync(TU+'design3',{recursive:true}).map(f=>f.replaceAll('\\','/')).filter(f=>/\.(css|mjs|webp|ttf)$/.test(f)&&f!=='world.css')
-  assert.deepEqual([...byly.keys()].sort(),uzywane.map(f=>'/design3/'+f).sort(),'nie ma pliku, do którego nic nie prowadzi, ani odnośnika bez pliku')
+  assert.deepEqual([...byly.keys()].filter(a=>a.startsWith('/design3/')).sort(),uzywane.map(f=>'/design3/'+f).sort(),'nie ma pliku, do którego nic nie prowadzi, ani odnośnika bez pliku')
   // Arkusz sprzed aktualizacji nie może zostać w przeglądarce na dobę przy ekranach z nowego wydania. Obraz może.
   const rodzaj={css:'text/css;charset=utf-8',mjs:'text/javascript;charset=utf-8',webp:'image/webp',ttf:'font/ttf'}
   for(const [a,[typ,pamiec]] of byly){
+    if(!a.startsWith('/design3/'))continue
     const k=a.split('.').at(-1)
     assert.deepEqual([typ,pamiec],[rodzaj[k],['css','mjs'].includes(k)?'no-store':'public, max-age=86400'],a)
   }

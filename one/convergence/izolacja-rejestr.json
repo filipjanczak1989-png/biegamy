@@ -52,6 +52,7 @@
    "pelny"
   ],
   "one:dzien": [
+   "beta",
    "pelny"
   ],
   "one:grupaBiegow": [
@@ -60,6 +61,29 @@
   "one:historiaSerii": [
    "beta",
    "pelny"
+  ],
+  "one:kalendarzZespolu": [
+   "beta",
+   "pelny"
+  ],
+  "one:zestawienieZespolu": [
+   "beta",
+   "pelny"
+  ],
+  "one:trendy": [
+   "beta",
+   "pelny"
+  ],
+  "one:rekordyOsoby": [
+   "beta",
+   "pelny"
+  ],
+  "one:wykonaniaJednostki": [
+   "beta",
+   "pelny"
+  ],
+  "one:kalendarzOkresu": [
+   "beta"
   ],
   "one:kuchnia": [
    "beta"
@@ -85,10 +109,14 @@
   "one:planPosilkow": [
    "beta"
   ],
+  "one:podgladZmian": [
+   "beta"
+  ],
   "one:pomiary": [
    "beta"
   ],
   "one:porannyBrief": [
+   "beta",
    "pelny"
   ],
   "one:porownaj": [
@@ -129,6 +157,9 @@
   ],
   "one:studio": [
    "pelny"
+  ],
+  "one:teczka": [
+   "beta"
   ],
   "one:treningi": [
    "beta"
@@ -250,12 +281,15 @@
   "one:cofnijKopie": "zmienia",
   "one:cofnijPlan": "zmienia",
   "one:cofnijWdrozenie": "zmienia",
+  "one:cofnijZmiany": "zmienia",
   "one:cyklGrafiku": "zmienia",
   "one:czekaj": "zmienia",
   "one:czeslaw": "zmienia",
   "one:czeslawOdrzuc": "zmienia",
   "one:czeslawPamiecUsun": "zmienia",
   "one:czeslawPamietaj": "zmienia",
+  "one:czeslawPodpowiedz": "zmienia",
+  "one:czeslawPodpowiedzi": "zmienia",
   "one:czeslawZapomnij": "zmienia",
   "one:czeslawZaproponuj": "zmienia",
   "one:czeslawZatwierdz": "zmienia",
@@ -416,6 +450,7 @@
   "one:zapisSerii": "zmienia",
   "one:zapiszAktywnosc": "zmienia",
   "one:zapiszBlok": "zmienia",
+  "one:zapiszSezon": "zmienia",
   "one:zapiszBol": "zmienia",
   "one:zapiszGpx": "zmienia",
   "one:zapiszMnie": "zmienia",
@@ -427,6 +462,7 @@
   "one:zapiszRekord": "zmienia",
   "one:zapiszSie": "zmienia",
   "one:zapiszStart": "zmienia",
+  "one:zapiszTeczke": "zmienia",
   "one:zapiszWJadlospisie": "zmienia",
   "one:zapiszWynik": "zmienia",
   "one:zapiszZakupy": "zmienia",
@@ -441,6 +477,7 @@
   "one:zgoda": "zmienia",
   "one:zlecBieg": "zmienia",
   "one:zmien": "zmienia",
+  "one:zmienWiele": "zmienia",
   "one:zwolnij": "zmienia"
  }
 }

@@ -40,7 +40,7 @@ Czy same próby coś łapią: `mutacje-serwera.mjs` usuwa po kolei ochronę prze
 
 1. **World na telefonie:** po wpisaniu własnej trasy pierwsze dotknięcie „Zapisz w ulubionych” przepadało, bo przycisk uciekał spod palca. Naprawione.
 2. **Próba instalatora** od jakiegoś czasu nie przechodziła i nikt o tym nie wiedział, bo nic jej nie uruchamiało. Naprawiona i dołożona do bramki.
-3. **Czesław** po restarcie w środku tygodnia mówił o jednostkach, które dopiero będą, jak o opuszczonych. Naprawione w etapie tygodnia.
+3. **Wiesław** po restarcie w środku tygodnia mówił o jednostkach, które dopiero będą, jak o opuszczonych. Naprawione w etapie tygodnia.
 
 ## Zasada, na której to stoi
 

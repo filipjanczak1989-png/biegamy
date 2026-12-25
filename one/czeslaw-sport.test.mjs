@@ -1,4 +1,4 @@
-// Inteligencja sportowa Czesława (Operation Czesław Intelligence, etap 2). Dane wyłącznie syntetyczne, bez modeli.
+// Inteligencja sportowa Wiesława (Operation Wiesław Intelligence, etap 2). Dane wyłącznie syntetyczne, bez modeli.
 // Dwie warstwy prób: reguły na podanych odczytach (każda gałąź, co do zdania) i prawdziwy serwer One z ośmioma tygodniami treningu,
 // żeby listy pól w narzędziach zgadzały się z tym, co serwer naprawdę oddaje.
 import test from 'node:test'
@@ -37,6 +37,27 @@ const WSZYSTKO={'ostatnie-treningi':TRENINGI,forma:FORMA,starty:STARTY,'okres:mi
   'odcinki-tetno':{wpisy:[150,152,155,157,160,163].map((tetno,i)=>({etap:2,raz:i+1,tetno}))},regeneracja:REGEN([400,450],[52,60],[55,48]),rekordy:{rekordy:[{dystans:'10 km',czas:2800,dzien:'2026-12-06'}]},
   zywienie:{dzis:DZIS,cel:2400,dni:[{data:'2026-12-22',kcal:2100,cel:2400,wpisy:4},{data:DZIS,kcal:1500,cel:2400,wpisy:2},{data:'2026-12-21',kcal:null,cel:2400,wpisy:0}]},rok:{rok:'2026',pierwszy:'2026-03-01',teraz:{biegow:150,metry:1500000},poprzednio:{biegow:120,metry:1200000}}}
 
+test('teczka: buty, wyjazdy, plan startu i siła to te same liczby, które pokazują ekrany',async()=>{
+  const dane={sprzet:{sprzet:[{rodzaj:'Buty',nazwa:'Treningowe',razem:712000,limit:700000,stan:'po limicie'},{rodzaj:'Rower',nazwa:'Szosa',razem:40000,stan:'bez limitu'}]},
+    przerwy:{przerwy:[{rodzaj:'Obóz',od:'2027-01-05',do:'2027-01-09',nazwa:'Góry'},{rodzaj:'Wyjazd',od:'2026-12-01',do:'2026-12-03',nazwa:''}]},
+    'plany-startow':{plany:[{nazwa:'Dycha Zimowa',dzien:'2027-01-03',metry:10000,cel:2400,priorytet:'A',strategia:'rowno',rozrzut:0,punkty:[],brakuje:['czapka']}]},
+    silownia:{sesje:[{dzien:'2026-12-20',nazwa:'Nogi',cwiczenia:[{nazwa:'Przysiad',serie:[[5,100,null,2],[5,null,null,null]]}]}]}}
+  const buty=await pytaj('Ile kilometrów mają moje buty?',dane)
+  assert.deepEqual(czesc(buty,'fakt'),['Treningowe: 712 km z 700 km.'])
+  assert.match(czesc(buty,'rekomendacja')[0],/przekroczony/)
+  assert.deepEqual(czesc(await pytaj('Kiedy mam obóz?',dane),'fakt'),['Obóz „Góry”: 2027-01-05 do 2027-01-09, za 13 dni.'],'miniony wyjazd się nie liczy')
+  const start=await pytaj('Jaki mam plan na zawody?',dane)
+  assert.match(czesc(start,'fakt').join(' '),/za 11 dni.*cel 40:00.*Na 5 km plan pokazuje 20:00/)
+  assert.deepEqual(czesc(start,'rekomendacja'),['Do spakowania zostało: czapka.'])
+  const sila=await pytaj('Jak mi idzie na siłowni?',dane)
+  assert.deepEqual(czesc(sila,'fakt'),['Ostatni trening siłowy: 2026-12-20, Nogi, 2 serie, łącznie 500 kg.','Przysiad: najcięższa seria 100 kg × 5 (2026-12-20).'])
+  assert.match(czesc(sila,'uwaga')[0],/bez wpisanego ciężaru: 1/)
+  assert.equal(await pytaj('Ile kilometrów mają moje buty?',{}),null,'odmowa serwera nie daje odpowiedzi')
+  // Lista pól odczytu nie przepuszcza notatek ani logistyki.
+  const p={id:'a',wersja:1,priorytet:'A',strategia:'rowno',rozrzut:0,punkty:[],wyposazenie:[{nazwa:'żel',mam:false}],logistyka:'hotel pod lasem',raport:null}
+  assert.doesNotMatch(JSON.stringify(ODCZYTY['plany-startow'].wynik({wpisy:[p],starty:[{id:'a',nazwa:'X',dzien:'2027-01-03',metry:5000}]})),/hotel/)
+})
+
 test('dlaczego trening poszedł gorzej: fakty z dziennika, hipotezy tylko z danych, które istnieją, i żadnej diagnozy',async()=>{
   // Wolniejszy bieg, a w danych jest wszystko: sygnał zmęczenia, mocna jednostka dwa dni wcześniej, krótszy sen, niższe HRV, wyższe tętno.
   const mocny={...TRENINGI,treningi:[TRENINGI.treningi[0],bieg('2026-12-21',10000,2700,'Interwały'),...TRENINGI.treningi.slice(1)]}
@@ -50,7 +71,7 @@ test('dlaczego trening poszedł gorzej: fakty z dziennika, hipotezy tylko z dany
   assert.equal(w.zdrowie,true,'odpowiedź użyła snu i HRV')
   assert.match(czesc(w,'uwaga').join(' '),/Dzisiejszego biegu nie ma jeszcze w dzienniku.*a nie ocena zdrowia/)
   assert.equal(w.tresc.split('\n').map(l=>l.split(':')[0]).join(),'Fakty,Hipoteza,Rekomendacja,Uwaga')
-  // Te same treningi, ale nic w danych nie odbiega: Czesław mówi, że nie widzi przyczyny, zamiast ją wymyślać. Zdrowia nie użył.
+  // Te same treningi, ale nic w danych nie odbiega: Wiesław mówi, że nie widzi przyczyny, zamiast ją wymyślać. Zdrowia nie użył.
   w=await pytaj(PYTANIA[0],{'ostatnie-treningi':TRENINGI,forma:FORMA,regeneracja:REGEN([445,450],[59,60],[49,48])})
   assert.deepEqual([czesc(w,'hipoteza'),w.zdrowie],[[],false])
   assert.match(czesc(w,'fakt').at(-1),/nie widzę przyczyny/)
@@ -63,7 +84,7 @@ test('dlaczego trening poszedł gorzej: fakty z dziennika, hipotezy tylko z dany
   // Bez zgody na dane o regeneracji (serwer odmawia) odpowiedź powstaje bez nich. Bez formy także.
   w=await pytaj(PYTANIA[0],{'ostatnie-treningi':mocny})
   assert.deepEqual([czesc(w,'hipoteza'),w.zdrowie],[[],false])
-  // Bieg szybszy niż zwykle: Czesław nie udaje, że widzi słabszy trening.
+  // Bieg szybszy niż zwykle: Wiesław nie udaje, że widzi słabszy trening.
   const szybki={...TRENINGI,treningi:[bieg('2026-12-23',8000,2560),...TRENINGI.treningi.slice(1)]}
   w=await pytaj('Dlaczego dziś poszło słabo?',{'ostatnie-treningi':szybki,forma:FORMA})
   assert.match(czesc(w,'fakt').join(' '),/o 10 s\/km szybszy\..*W tempie nie widać, żeby ten trening był słabszy/)
@@ -116,7 +137,7 @@ test('forma przed startem: start dobrany do pytania, stan formy z One, najdłuż
     'Prognoza One na półmaraton: 1:42:58 do 1:45:23, na podstawie wyniku 10 km 46:40 z 2026-12-06.'])
   assert.match(czesc(w,'hipoteza')[0],/^TSB jest ujemne \(-6\)/)
   assert.match(czesc(w,'rekomendacja')[0],/Prognoza to przedział, a nie obietnica/)
-  // Bez nazwy dystansu w pytaniu: najbliższy start. Na 10 km prognozy nie ma i Czesław to mówi.
+  // Bez nazwy dystansu w pytaniu: najbliższy start. Na 10 km prognozy nie ma i Wiesław to mówi.
   w=await pytaj('Jak wygląda moja forma przed startem?',WSZYSTKO)
   assert.match(czesc(w,'fakt')[0],/^Start: Dycha Zimowa, 2027-01-03, 10 km, za 11 dni\./)
   assert.match(czesc(w,'uwaga').join(' '),/One nie ma prognozy na ten dystans/)
@@ -166,7 +187,7 @@ test('interwały: najlepsze powtórzenie, rozrzut i kierunek tempa; kadencja i m
   assert.equal(await pytaj(PYTANIA[3],{}),null)
 })
 
-test('kilometraż: ocenę daje sygnał One, Czesław pokazuje tygodnie i mówi, czy sygnał w ogóle mógł zadziałać',async()=>{
+test('kilometraż: ocenę daje sygnał One, Wiesław pokazuje tygodnie i mówi, czy sygnał w ogóle mógł zadziałać',async()=>{
   let w=await pytaj(PYTANIA[4],WSZYSTKO)
   assert.deepEqual(czesc(w,'fakt'),['Kilometry w ostatnich tygodniach: 40 km, 42 km, 44 km, 45 km, 46 km. Bieżący tydzień: 12 km (trwa).','Ostatni zamknięty tydzień wobec poprzedniego: +2%.'])
   assert.deepEqual(czesc(w,'hipoteza'),['Sygnał szybkiego wzrostu w One jest cichy, więc w tych danych nie widzę zbyt szybkiego przyrostu.'])
@@ -174,7 +195,7 @@ test('kilometraż: ocenę daje sygnał One, Czesław pokazuje tygodnie i mówi, 
   assert.match(czesc(w,'fakt').at(-1),/^One zgłasza szybki wzrost kilometrów: ostatnie 7 dni to 62 km przy średniej 44 km/)
   assert.equal(czesc(w,'hipoteza').length,2)
   assert.match(czesc(w,'rekomendacja')[0],/Omów z trenerem lżejszy tydzień/)
-  // Za krótka historia: Czesław nie mówi „jest dobrze”, tylko że sygnał nie mógł zadziałać.
+  // Za krótka historia: Wiesław nie mówi „jest dobrze”, tylko że sygnał nie mógł zadziałać.
   w=await pytaj(PYTANIA[4],{forma:{...FORMA,tygodnie:[tyg('2026-12-07',0,{dni:0}),tyg('2026-12-14',30000),tyg('2026-12-21',45000,{trwa:true})]}})
   assert.deepEqual(czesc(w,'hipoteza'),[])
   assert.match(czesc(w,'uwaga')[0],/potrzebuje czterech kolejnych tygodni z biegami\. Masz 1/)
@@ -182,7 +203,7 @@ test('kilometraż: ocenę daje sygnał One, Czesław pokazuje tygodnie i mówi, 
   assert.deepEqual(w.czesci,[{rodzaj:'fakt',tekst:'W ostatnich tygodniach nie ma w dzienniku biegów z dystansem.'}])
 })
 
-test('co omówić z trenerem: tematy z liczbami, a gdy danych nic nie niepokoi, Czesław to mówi',async()=>{
+test('co omówić z trenerem: tematy z liczbami, a gdy danych nic nie niepokoi, Wiesław to mówi',async()=>{
   const glosna={...FORMA,forma:{stan:'braki',brakow:2},sygnaly:[{rodzaj:'nagła przerwa',ostatni:'2026-12-10'}]}
   let w=await pytaj(PYTANIA[5],{...WSZYSTKO,forma:glosna})
   assert.deepEqual(czesc(w,'fakt'),['Sygnał One: nagła przerwa (ostatni wpis w dzienniku jest z 2026-12-10).','Forma jest wstrzymana, bo 2 wpisy nie mają rodzaju, czasu albo rozliczenia w planie. Uzupełnij je w dzienniku.',
@@ -199,7 +220,7 @@ test('co omówić z trenerem: tematy z liczbami, a gdy danych nic nie niepokoi, 
   assert.equal(await pytaj(PYTANIA[5],{}),null)
 })
 
-test('regeneracja i żywienie: bez zgody Czesław mówi, że danych nie ma, i nie oznacza odpowiedzi jako zdrowotnej; ze zgodą podaje pomiary bez oceny',async()=>{
+test('regeneracja i żywienie: bez zgody Wiesław mówi, że danych nie ma, i nie oznacza odpowiedzi jako zdrowotnej; ze zgodą podaje pomiary bez oceny',async()=>{
   let w=await pytaj('Jak spałem?',{})
   assert.deepEqual([w.czesci.map(c=>c.rodzaj),w.zdrowie],[['uwaga'],false])
   assert.match(w.tresc,/dopiero po Twojej osobnej zgodzie/)
@@ -275,7 +296,7 @@ test('prawdziwy serwer: sześć pytań Dyrektora dostaje odpowiedź z danych One
     assert.ok(w.czesci.some(c=>c.rodzaj==='fakt'),tekst+': bez faktu')
     assert.equal(w.tresc.split('\n').length,new Set(w.czesci.map(c=>c.rodzaj)).size)
   }
-  // Forma jest policzona przez One i Czesław podaje jego liczby, nie własne.
+  // Forma jest policzona przez One i Wiesław podaje jego liczby, nie własne.
   const a=await s.ok('analiza',{},ania)
   assert.equal(a.forma.stan,'policzona')
   const lp=n=>String(n).replace('.',',')
@@ -285,10 +306,10 @@ test('prawdziwy serwer: sześć pytań Dyrektora dostaje odpowiedź z danych One
   assert.ok(odp[PYTANIA[1]].tresc.includes('obciążenie '+o.okres.obciazenie.punkty+' pkt')&&odp[PYTANIA[1]].tresc.includes('obciążenie '+o.poprzedni.obciazenie.punkty+' pkt'))
   assert.match(odp[PYTANIA[1]].tresc,/Rekord z tego miesiąca: 10 km 46:40 \(2026-12-06\)\./)
   assert.match(odp[PYTANIA[4]].tresc,/Kilometry w ostatnich tygodniach: 56 km, 56 km, 56 km, 56 km, 56 km\..*Sygnał szybkiego wzrostu w One jest cichy/s)
-  // Ostatni bieg to dzisiejsze interwały z pliku. Nie ma wcześniejszych biegów tego rodzaju, więc Czesław nie porównuje tempa i nie zgaduje przyczyny.
+  // Ostatni bieg to dzisiejsze interwały z pliku. Nie ma wcześniejszych biegów tego rodzaju, więc Wiesław nie porównuje tempa i nie zgaduje przyczyny.
   assert.match(odp[PYTANIA[0]].tresc,/Ostatni bieg: 2026-12-23, Interwały, 12 km, tempo 4:43\/km\..*nie widzę przyczyny.*mam 0, potrzebuję 2\)\. To obserwacje/s)
   assert.doesNotMatch(odp[PYTANIA[0]].tresc,/Hipoteza|Dzisiejszego biegu nie ma/)
-  // Kilometry prawie bez zmiany, obciążenie ponad dwa razy większe: Czesław nie mówi „podobnie”, tylko nazywa rozjazd i możliwą przyczynę.
+  // Kilometry prawie bez zmiany, obciążenie ponad dwa razy większe: Wiesław nie mówi „podobnie”, tylko nazywa rozjazd i możliwą przyczynę.
   assert.match(odp[PYTANIA[1]].tresc,/Zmiana kilometrów: \+7%\. Zmiana obciążenia: \+129%\..*zmieniły się różnie/s)
   // Interwały z pliku: seria, zakres tempa, kadencja i moc. Tętno jest, bo w tym świecie One je przyjmuje.
   const i=odp[PYTANIA[3]],p=await s.ok('pomiary',{plan:1},ania)
@@ -306,7 +327,7 @@ test('prawdziwy serwer: sześć pytań Dyrektora dostaje odpowiedź z danych One
   const piotr=await x.wejdz('piotr','trener')
   for(const tekst of PYTANIA)assert.equal((await pytaj(tekst,piotr)).czesci,undefined,tekst)
   // Plan dnia: jednostka z planu ma pole „data”. Rdzeń silnika czytał „dzien” i zawsze odpowiadał, że treningu nie ma.
-  // Interwały z pliku domknęły dzisiejszą jednostkę, więc Czesław mówi, że plan jest zrobiony, a nie że dopiero czeka.
+  // Interwały z pliku domknęły dzisiejszą jednostkę, więc Wiesław mówi, że plan jest zrobiony, a nie że dopiero czeka.
   assert.deepEqual(await pytaj('Co mam dziś w planie?'),{tresc:'Dziś plan jest już zrobiony: Interwały 12 km.',zrodlo:'lokalna'})
   // Sygnał „kilka ciężkich treningów” One liczy z odczuć. Odczyt formy go odcina, nawet gdy serwer go poda.
   assert.deepEqual(ODCZYTY.forma.wynik({...a,sygnaly:[{rodzaj:'kilka ciężkich treningów',ile:3,ocen:4},{rodzaj:'nagła przerwa',ostatni:'2026-12-01'}]}).sygnaly,[{rodzaj:'nagła przerwa',ostatni:'2026-12-01'}])
@@ -391,7 +412,7 @@ test('silnik i serwer: trener pyta o swoją zawodniczkę przez odczyty z polem c
   assert.ok(w.tresc.includes('Forma dziś: CTL '+lp(a.forma.dzis.ctl)+', ATL '+lp(a.forma.dzis.atl)+', TSB '+lp(a.forma.dzis.tsb)+'.'),'liczby z tego, co One pokazuje trenerowi')
   assert.match(w.tresc,/Start: Półmaraton Wiosenny, 2027-01-10.*zawodnik jest w trakcie obciążenia.*Rekomendacja: Do startu 18 dni/s)
   w=(await o('Które interwały wykonała najlepiej?',piotr)).j
-  // Ania nie pokazała trenerowi pomiaru tego biegu, więc One nie oddaje mu powtórzeń. Czesław mówi to samo co ekran trenera: serii nie widać.
+  // Ania nie pokazała trenerowi pomiaru tego biegu, więc One nie oddaje mu powtórzeń. Wiesław mówi to samo co ekran trenera: serii nie widać.
   assert.deepEqual((await s.ok('pomiary',{cel:'ania',plan:1},piotr)).wpisy,[])
   assert.match(w.tresc,/nie widzę jednostki z planu, która ma zapisaną serię powtórzeń/)
   assert.doesNotMatch(w.tresc,/3:2\d\/km|powtórzeń, średnie|Tętno|Kadencja|Moc/,'powtórzenia Ani nie wychodzą do trenera bokiem')
@@ -403,18 +424,18 @@ test('silnik i serwer: trener pyta o swoją zawodniczkę przez odczyty z polem c
     ['czeslaw',{tekst:'Forma?',miejsce:'zawodnik',cel:'../ania'},piotr],['czeslaw',{tekst:'Forma?',miejsce:'zawodnik',cel:['ania']},piotr],['czeslawStart',{miejsce:'zawodnik',cel:'ela'},ania],['czeslaw',{tekst:'Forma?',miejsce:'zawodnik',cel:'ela'},ania]])
     // Zły kształt celu zatrzymuje albo bramka tożsamości serwera (403), albo silnik (400). Ważne, że nic nie przechodzi.
     assert.ok([400,403].includes((await s.post(typ,q,sesja)).s),typ+' '+JSON.stringify(q))
-  // Nic z rozmów o Ani nie zostało w bazie Czesława ani w historii trenera.
+  // Nic z rozmów o Ani nie zostało w bazie Wiesława ani w historii trenera.
   const wBazie=()=>{
     const db=new DatabaseSync(s.pliki.klub,{readOnly:true})
     try{return db.prepare("SELECT tekst FROM czeslaw_rozmowy WHERE osobowosc='trener'").all().map(r=>r.tekst)}finally{db.close()}
   }
   assert.deepEqual([wBazie(),(await s.ok('czeslawHistoria',{},piotr)).wpisy],[[],[]])
-  // Trenerka bez relacji i trener pytający o nieistniejącą osobę: serwer odrzuca polecenie na bramce tożsamości, zanim Czesław cokolwiek przeczyta.
+  // Trenerka bez relacji i trener pytający o nieistniejącą osobę: serwer odrzuca polecenie na bramce tożsamości, zanim Wiesław cokolwiek przeczyta.
   for(const r of [await o('Jak wygląda jej forma?',await x.wejdz('tola','trener')),await o('Jak wygląda jej forma?',piotr,'nieznana')]){
     assert.equal(r.s,403)
     assert.doesNotMatch(JSON.stringify(r.j),/CTL|Półmaraton|56 km/)
   }
-  // Ania cofa trenerowi zgody: od następnego pytania Czesław nie mówi o niej nic. W pamięci nie ma czego odcinać, bo nic nie zapisał.
+  // Ania cofa trenerowi zgody: od następnego pytania Wiesław nie mówi o niej nic. W pamięci nie ma czego odcinać, bo nic nie zapisał.
   x.g.cofnijZgody('ania',{org:'bm',odbiorca:'piotr',zakresy:['plan','treningi']},'cofniecie-proba')
   const po=await o('Jak wygląda jej forma przed półmaratonem?',await x.wejdz('piotr','trener'))
   assert.equal(po.s,403,'po cofnięciu zgód serwer nie wpuszcza pytania o tę osobę')
@@ -440,7 +461,7 @@ test('pamięć ogólna trenera: zostaje tylko rozmowa, w której nie pada żaden
   for(const tekst of ['Co słychać u Ani?','Czy Kowalskiej coś dolega?','A co z Elą, kto dziś trenuje?'])await pytaj(tekst)
   assert.equal(wBazie().length,4,wBazie().slice(4).join(' | '))
   // Rozmowa o konkretnej osobie nie zostaje nigdy, nawet gdy odpowiedź jest odmową.
-  // Serwer nie oddaje o tej osobie niczego. Czesław mówi, że nie ma dostępu, i nie odpowiada z danych zespołu, choć pytanie brzmi jak zespołowe.
+  // Serwer nie oddaje o tej osobie niczego. Wiesław mówi, że nie ma dostępu, i nie odpowiada z danych zespołu, choć pytanie brzmi jak zespołowe.
   odp.porannyBrief.uwaga=[{id:'k2',nazwa:'Ela',sygnaly:[{rodzaj:'nagła przerwa'}]}]
   for(const tekst of ['Jak forma?','Kto wymaga uwagi?','Kto czeka na odpowiedź?'])
     assert.deepEqual(await cz.zapytaj('s',{osobowosc:'trener',tekst,cel:'k1'}),{tresc:'Nie mam dziś dostępu do planu ani dziennika tego zawodnika.',zrodlo:'brak'},tekst)

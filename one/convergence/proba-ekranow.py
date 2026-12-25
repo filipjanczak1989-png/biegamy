@@ -14,7 +14,7 @@ GLOS = re.compile(r'Automatyczny · lokalny|Brak lokalnego głosu')
 # Pokazy bez integracji z treningami mają być podpisane. Dozwolone są dokładnie te dwa napisy, całą linią.
 OZNACZENIA = {'Laboratorium', 'Laboratorium · dane przykładowe', 'Laboratorium · gra'}
 # Dwa moduły One same mówią na wstępie, że pokazują wymyślone postacie albo osobne dane. Do nich nie zaglądamy.
-OSOBNE = {'Podcast Studio', 'Czesław Next'}
+OSOBNE = {'Podcast Studio', 'Wiesław Next'}
 POMIN = re.compile(r'^(Zmień konto|Odśwież|Wróć|Pobierz|Wyloguj|Usuń konto)')
 obce, bledy, wady = [], [], []
 # Część przeglądu, np. las/zawodnik/b2. Z „bez:” na początku wszystko poza nią. Bez argumentu cały przegląd.

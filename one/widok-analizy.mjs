@@ -1,5 +1,7 @@
+import {share} from './design3/share.mjs'
 import {km,czas,dodaj,dzienPl,dzis,wierszeRaportu,planRaportu,porownanie,ile} from './widok-planu.mjs'
 import {wykres,kafel,plytki,pasekPlanu,karta,KOLORY} from './signature.mjs'
+import {czescWskaznikow} from './widok-nauki.mjs'
 
 const NAZWY={'5 km':5000,'10 km':10000,'półmaraton':21097.5,'maraton':42195}
 const znak=n=>(n>0?'+':'')+String(n).replace('.',',')
@@ -85,6 +87,7 @@ function czescRekordow(r,x,cel,{el,przycisk,lista,api},odswiez){
     el(l,'b',w.dystans+' · '+(pierwszy?czas(pierwszy.czas):'brak wyniku'))
     const opis=z=>[z.skad==='zawody'?'z zawodów, '+z.nazwa:z.skad==='dziennik'?'z dziennika, bieg '+km(z.metry):cel?'wpisany przez zawodnika':'wpisany przez Ciebie',z.dzien?dzienPl(z.dzien)+' '+z.dzien.slice(0,4):'bez daty'].join(', ')
     if(pierwszy)el(l,'span',opis(pierwszy))
+    if(pierwszy&&!cel)share(l,'Rekord życiowy',[['Czas',czas(pierwszy.czas)],['Dystans',w.dystans]])
     for(const z of reszta)el(l,'span','drugi wynik '+czas(z.czas)+' · '+opis(z))
     if(w.dawny)el(l,'span','W poprzedniej aplikacji · '+w.dawny.wynik+(w.dawny.rok?' · '+w.dawny.rok:''))
     el(l,'span',p.od===null?'Bez przewidywania. Potrzebny wynik z ostatnich 6 miesięcy na sąsiednim dystansie.':'Przewidywany czas · '+czas(p.od)+' – '+czas(p.do)+' · na podstawie '+p.zrodlo.dystans+' w '+czas(p.zrodlo.czas))
@@ -235,9 +238,15 @@ export async function widokAnalizy(cel,n,otworz){
       el(l,'span',w.treningi?w.punkty+' pkt'+(w.bezPunktow?' · bez punktów '+w.bezPunktow:'')+' · dni '+w.dni+(w.metry?' · bieg '+km(w.metry):''):'brak wpisów')
     }
     czescProfilu(miejsce,x.profil,n)
+    czescWskaznikow(miejsce,x.wskazniki,n)
     czescRekordow(miejsce,x,cel,n,pokaz)
   }
   await pokaz()
+  for(const [tytul,plik,widok] of [['Tygodnie, miesiące i lata','./widok-trendow.mjs','widokTrendow'],['Rekordy na wszystkich dystansach','./widok-rekordow.mjs','widokRekordow']]){
+    const d=el(root,'details','','reczny')
+    el(d,'summary',tytul)
+    d.ontoggle=()=>{if(d.open&&d.children.length===1)n.przycisk.wykonaj(async()=>(await import(plik))[widok](d,cel,n))}
+  }
   await czescRaportu(root,cel,n)
   if(!cel)await czescRegeneracji(root,n)
 }
