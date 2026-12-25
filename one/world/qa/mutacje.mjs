@@ -33,7 +33,8 @@ const adres=p=>fileURLToPath(new URL('../../'+p,import.meta.url))
 const proba=p=>{
   const r=spawnSync('python3',['-B',adres(p)],{encoding:'utf8',timeout:400000,env:{...process.env,TZ:'Europe/Warsaw'}}),log=r.stdout+'\n'+r.stderr
   // Próba kończy się wynikiem albo asercją. Limit czasu Playwrighta to też wynik: element, na który człowiek czekał, nie przyszedł.
-  return r.status===0?'czysta':/^(AssertionError|playwright\._impl\._errors\.TimeoutError)/m.test(log)?'wykryta':'awaria: '+log.trim().split('\n').slice(-3).join(' | ').slice(0,300)
+  // Asercje umowy z obrazem rzuca sama strona, więc dochodzą jako błąd z „Page.evaluate”.
+  return r.status===0?'czysta':/^(AssertionError|playwright\._impl\._errors\.(TimeoutError|Error: Page\.evaluate: Error))/m.test(log)?'wykryta':'awaria: '+log.trim().split('\n').slice(-3).join(' | ').slice(0,300)
 }
 const zakres=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,lista.length],wybrane=lista.slice(zakres[0]-1,zakres[1])
 for(const p of new Set(wybrane.map(m=>m[3]))){
