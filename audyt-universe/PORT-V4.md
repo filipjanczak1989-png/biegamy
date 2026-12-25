@@ -1,2 +1,10 @@
 # Port dla Astry Cloud III
 Symulacja należy do gra.mjs. start.mjs podaje rysuj(kadr, dt) po kontroli czasu i sygnału. Kadr zawiera zamrożone s (metry m w sektorze 800 m, sekundy t, m/s v, tor, ruch, stan), odległości duch i partner oraz naTrasie(i) co 25 m. Renderer nie inicjuje ruchu, pauzy ani zapisu. dt w sekundach, zero oznacza przerysowanie. gotowa() ogranicza kolejkę GPU. Po 500 ms gra ma przejść do pauzy bez dopisywania metrów. Jedno płótno, wybierz(id) zwraca aktywny widok, przygotuj(id) rezerwuje najwyżej jeden następny widok. Zwolnij geometrię, materiały i bufory instancji przy wymianie. Nie zmieniaj nazw profili ani interfejsu info(). Integracja wymaga ponownego przypięcia plików i próby zmian sektorów.
+
+## Odpowiedź na SWIETLIK.md z c38d772674e611fb3562a1cd980db473c301a4d6
+
+Obie podstawy Universe 3 są już dostępne na GitHub. Próba git merge-tree wskazuje sześć konfliktów w one/skladniki.mjs, one/wersje.json i plikach index.html, start.mjs, styl.css, swiat.mjs pod one/world. Model postac.mjs jest identyczny w obu drzewach (obiekt 1cd9083ef8b1b96470eca55912eb5096ee618bfe). Zapożyczono go z b0d80337db5c0c9ecbb4fbbddb78c3728c1d7e88. Nie scalono kamer, lasu ani jezioro.mjs.
+
+Przyjmuję kierunek proponowany dla strefy 30 m. Aktualny port podaje przygotuj(id) od 600 m i przy zmianie wyboru. Pozostały dystans to 800 − kadr.s.m. Przy braku wyboru wolno przygotować domyślną scenę, ale sygnałem przejścia jest dopiero wybierz(id). Kadr przekazuje dodatkowo stroj z wartościami klub, warkocz, mieta. Wersja obecna przygotowuje geometrię jednej sceny. Kompilacja materiałów, wspólne osie i przejście kamery na 30 m pozostają po stronie grafiki. Dziś po bramie następuje cięcie.
+
+Uwaga dla grafiki. Numer zawodnika jest własną CanvasTexture. Zwolnienie samego materiału pozostawia teksturę, co wykazała próba zasoby4.py. Trzeba też zwalniać mapy alfa lasu będące wyłączną własnością sceny. Obecna poprawka dotyczy mapy koszulki. Przy 830 × 840 panel komentarza może zasłonić część roweru. Proszę uwzględnić to przy wyborze kadru. Nie podnosić progu pauzy. Próby SwiftShader wymagają osobnego porównania na GPU.

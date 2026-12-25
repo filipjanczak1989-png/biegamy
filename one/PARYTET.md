@@ -433,3 +433,19 @@ Błędy i luki, na których już się sparzyliśmy, zebrane z prac nad dzienniki
 4. Druga osoba do odwołań od decyzji moderatora (B9).
 5. Telefon i prawdziwy zegarek na serwerze testowym (B11).
 6. Sprawy z części 7 tej strony, które nie blokują Bety: powiadomienia, dawne dane o zdrowiu, radio, gra i pozostałe.
+
+## Aneks laboratoryjny Universe 4.0
+
+Stan tej gałęzi na bazie One 3e2d68459f4c5794409ab52a8bca67248d5a3e56. Wiersze Bety powyżej odnoszą się do wspólnego wydania. Nie zmieniono ich kwalifikacji. Checkpoint aplikacji d3b5ccb5f171b8d0cce98736a81110babab3d5c7.
+
+| Obszar | Stan w Universe | Próba lub brak |
+|---|---|---|
+| B-3 | Wejście do World także z Areny przez Laboratorium. Dzienny plan tylko do odczytu | beta-prawda.test.mjs, audyt-universe/lab.py |
+| Wyprawy | Sześć sektorów, drogi użytkownika, powrót na rozwidleniu i zapis | sektory.py, pauza4.py. Bez swobodnego zawracania pośrodku sektora |
+| Plan | Interwały, tempo, cel strefy, treningi lokalne. Stan odcinka wraca z pauzy | v4.test.mjs. Brak weryfikacji fizjologicznej i automatycznego zatwierdzania |
+| Heritage | Sezon, regularność, historia i osobna gablotka World | gablota4.py. Oryginalny katalog i historia medali zachowane |
+| Miasto Dobra | Jeden licznik One, wkład po usunięciu, archiwalna strona i progi | miasto.test.mjs, gospodarz4.test.mjs, privacy-odbior.test.mjs. Trwały organizator wieloużytkownikowy nadal wymaga uzgodnienia |
+| Studio | Prywatne pokoje, grupy, sztafeta i obserwacja przez HTTP | arena4.test.mjs, http4.test.mjs. Bez kwalifikacji sprzętu i Internetu |
+| Prywatność | Mapa 6, eksport i usunięcie stanu, duchów, odcinków | duchy4.test.mjs, v4.test.mjs. Dane wyłącznie syntetyczne |
+
+Scenariusze bez ścieżki są w audyt-universe lub one. Szczegóły w audyt-universe/UNIVERSE-4.md. To próby autorów. Decyzja o wdrożeniu i niezależnym odbiorze pozostaje otwarta.
