@@ -1,0 +1,14 @@
+file:///workspace/GC/compare/one/genesis/przebieg.mjs:36
+        if(limitCzasu)return zle(Object.assign(Error('Przerwano proces testowy: limit czasu'),{limit:true}))
+                                               ^
+
+Error: Przerwano proces testowy: limit czasu
+    at ChildProcess.<anonymous> (file:///workspace/GC/compare/one/genesis/przebieg.mjs:36:48)
+    at Object.onceWrapper (node:events:623:26)
+    at ChildProcess.emit (node:events:508:28)
+    at maybeClose (node:internal/child_process:1101:16)
+    at ChildProcess._handle.onexit (node:internal/child_process:305:5) {
+  limit: true
+}
+
+Node.js v24.12.0

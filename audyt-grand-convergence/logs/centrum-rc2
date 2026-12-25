@@ -1,0 +1,189 @@
+(node:28160) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+/workspace/rc3-linux/tmp/one-rc2-H5mVTr
+✖ RC2 • tylko czysta nominacja (34.014988ms)
+/workspace/rc3-linux/tmp/one-rc2-wcDrK1
+✖ rc2 • Centrum, autoryzacja jednorazowa i konteksty konta demo (171.599621ms)
+/workspace/rc3-linux/tmp/one-rc2-Es4b3o
+✖ atleta • Centrum, autoryzacja jednorazowa i konteksty konta demo (99.73915ms)
+/workspace/rc3-linux/tmp/one-rc2-RVFhh8
+✖ atleta2 • Centrum, autoryzacja jednorazowa i konteksty konta demo (63.576278ms)
+/workspace/rc3-linux/tmp/one-rc2-30r3eG
+✖ atleta3 • Centrum, autoryzacja jednorazowa i konteksty konta demo (48.731424ms)
+/workspace/rc3-linux/tmp/one-rc2-u9UQ0R
+✖ tydzien • Centrum, autoryzacja jednorazowa i konteksty konta demo (62.911237ms)
+/workspace/rc3-linux/tmp/one-rc2-knz8dJ
+✖ rc3 • Centrum, autoryzacja jednorazowa i konteksty konta demo (39.904335ms)
+/workspace/rc3-linux/tmp/one-rc2-hGfg1j
+✖ wybor • Centrum, autoryzacja jednorazowa i konteksty konta demo (60.491394ms)
+✖ wspolne • Centrum, autoryzacja jednorazowa i konteksty konta demo (48.366295ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 0
+ℹ fail 9
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 978.955794
+
+✖ failing tests:
+
+test at one/delivery/rc2.test.mjs:9:1
+✖ RC2 • tylko czysta nominacja (34.014988ms)
+  Error: spawn git ENOENT
+      at ChildProcess._handle.onexit (node:internal/child_process:286:19)
+      at onErrorNT (node:internal/child_process:484:16)
+      at process.processTicksAndRejections (node:internal/process/task_queues:89:21) {
+    errno: -2,
+    code: 'ENOENT',
+    syscall: 'spawn git',
+    path: 'git',
+    spawnargs: [ 'rev-parse', 'HEAD' ],
+    cmd: 'git rev-parse HEAD',
+    stdout: '',
+    stderr: ''
+  }
+
+test at one/delivery/rc2.test.mjs:13:92
+✖ rc2 • Centrum, autoryzacja jednorazowa i konteksty konta demo (171.599621ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  422 !== 200
+  
+      at TestContext.<anonymous> (file:///workspace/GC/centrum/one/delivery/rc2.test.mjs:32:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 422,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at one/delivery/rc2.test.mjs:13:92
+✖ atleta • Centrum, autoryzacja jednorazowa i konteksty konta demo (99.73915ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  422 !== 200
+  
+      at TestContext.<anonymous> (file:///workspace/GC/centrum/one/delivery/rc2.test.mjs:32:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 422,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at one/delivery/rc2.test.mjs:13:92
+✖ atleta2 • Centrum, autoryzacja jednorazowa i konteksty konta demo (63.576278ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  422 !== 200
+  
+      at TestContext.<anonymous> (file:///workspace/GC/centrum/one/delivery/rc2.test.mjs:32:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 422,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at one/delivery/rc2.test.mjs:13:92
+✖ atleta3 • Centrum, autoryzacja jednorazowa i konteksty konta demo (48.731424ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  422 !== 200
+  
+      at TestContext.<anonymous> (file:///workspace/GC/centrum/one/delivery/rc2.test.mjs:32:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 422,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at one/delivery/rc2.test.mjs:13:92
+✖ tydzien • Centrum, autoryzacja jednorazowa i konteksty konta demo (62.911237ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  422 !== 200
+  
+      at TestContext.<anonymous> (file:///workspace/GC/centrum/one/delivery/rc2.test.mjs:32:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 422,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at one/delivery/rc2.test.mjs:13:92
+✖ rc3 • Centrum, autoryzacja jednorazowa i konteksty konta demo (39.904335ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  422 !== 200
+  
+      at TestContext.<anonymous> (file:///workspace/GC/centrum/one/delivery/rc2.test.mjs:32:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 422,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at one/delivery/rc2.test.mjs:13:92
+✖ wybor • Centrum, autoryzacja jednorazowa i konteksty konta demo (60.491394ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  422 !== 200
+  
+      at TestContext.<anonymous> (file:///workspace/GC/centrum/one/delivery/rc2.test.mjs:32:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 422,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at one/delivery/rc2.test.mjs:13:92
+✖ wspolne • Centrum, autoryzacja jednorazowa i konteksty konta demo (48.366295ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  
+  424 !== 200
+  
+      at TestContext.<anonymous> (file:///workspace/GC/centrum/one/delivery/rc2.test.mjs:32:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 424,
+    expected: 200,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

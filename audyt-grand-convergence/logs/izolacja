@@ -1,0 +1,66 @@
+(node:14021) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ mapa danych obejmuje każdą tabelę i kolumnę działającego One, bez martwych wpisów (933.106832ms)
+✔ każda tabela, którą serwer może utworzyć, jest w mapie danych (53.852741ms)
+✔ usunięcie danych: osoba znika z czterech plików co do bajtu, pozostali nie tracą niczego (3692.278435ms)
+✔ usunięcie trenera: zawodnicy zachowują otrzymane plany i oceny, znika to, co trener miał dla siebie (701.616615ms)
+✔ przerwane czyszczenie da się wznowić w każdym pliku: numer profilu znika dopiero na końcu (1610.404063ms)
+✔ każda reguła mapy jest potrzebna: bez niej zostają dane, a wykonawca albo test to zauważa (25837.491462ms)
+✔ kopia danych: komplet własnych treści, niczyich numerów ani treści innych osób (224.705502ms)
+✔ kopia danych: wynik pojedynku zgadza się z ekranem, także remis i pojedynek w toku (0.653173ms)
+✔ usunięcie konta przez HTTP: wejście odcięte, dane znikają, pozostali pracują dalej, także po restarcie (1502.53375ms)
+✔ awaria w trakcie czyszczenia, w pierwszym pliku: konto jest już zamknięte, a start serwera kończy pracę (344.892724ms)
+✔ awaria w trakcie czyszczenia, w ostatnim pliku: konto jest już zamknięte, a start serwera kończy pracę (561.25714ms)
+(node:15845) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ okno rozmowy: start zależy od roli i miejsca, a rozmowa z kalendarza, treningu, profilu i panelu trenera odpowiada z danych pytającego (4533.278377ms)
+✔ polecenia: ścisłe pola, nieznane miejsce i brak sesji są odrzucane; nieaktualna rewizja zatrzymuje każde polecenie Czesława (333.989184ms)
+✔ propozycja przez HTTP: zapis powstaje dopiero po zatwierdzeniu, poleceniem serwera i z uprawnieniami sesji; drugi raz się nie wykona (487.44286ms)
+✔ pamięć przez HTTP: rozmowa wraca po restarcie, znika na żądanie i po okresie retencji, także z pliku bazy (666.653571ms)
+✔ poza laboratorium Czesława nie ma: serwer bez tożsamości laboratoryjnej nie zna jego poleceń, strony ani znacznika w HTML (45.698504ms)
+✔ rola wyznacza osobowość i pamięć: ta sama osoba jako trener nie widzi w oknie swojej rozmowy zawodnika, a rola bez osobowości nie ma Czesława (358.01627ms)
+(node:16178) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ kopia działającego serwera: spójna, sprawdzona i odtwarzalna w pustym katalogu (519.708872ms)
+✔ kopie z tej samej sekundy zachowują kolejność wykonania, a ostatnia jest naprawdę ostatnia (350.881797ms)
+✔ uszkodzona, niepełna lub podmieniona kopia nie zostanie odtworzona (308.579986ms)
+✔ przerwana kopia nie udaje gotowej (225.404195ms)
+✔ usunięte konto znika z zachowanych kopii, a kopia spoza zasięgu dostaje usunięcie przy odtworzeniu (1352.051253ms)
+✔ kopia z wcześniejszego wydania: usunięte konto znika, a baza zostaje w budowie, którą to wydanie otworzy (887.123996ms)
+✔ rotacja: gęsto przez dwie doby, potem raz na dobę, ostatnia sprawna kopia zostaje zawsze (528.70705ms)
+✔ rejestr usunięć: łańcuch, świadek i podpis serwera (634.257968ms)
+✔ druga lokalizacja i świadek: rejestr wychodzi pierwszy, a przerwa, pusty dysk i cofnięty serwer niczego tam nie psują (6203.244998ms)
+✔ ktoś czyta bazę w chwili zapisu: odmowa niczego nie zostawia otwartego, a następny zapis jest trwały (32.764915ms)
+(node:16848) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ jeden kalendarz: plan, start, zajęcia, kolejka i rezerwacja stanowiska w jednym tygodniu, po kolei i tylko własne (3417.197514ms)
+✔ jeden kalendarz: brakująca część jest nazwana, a zmiana dostępu zamyka całość (4.453245ms)
+✔ jeden kalendarz nie ma własnej bazy: czyta, a nie zapisuje (1.739884ms)
+✔ mutację wykrywa asercja albo wyjątek, a nie limit czasu (10494.104101ms)
+(node:17657) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Sprawdzono składniki 32 Błędy 0
+✔ żywe laboratorium: historia powstaje z poleceń produktu, dogania dni, w których było wyłączone, i jest spójna (54109.668194ms)
+✔ start żywego laboratorium: osoby do wyboru, ten komputer i nic poza nim; inne wydanie nie dotyka cudzego studia (2993.217825ms)
+✔ próbny zegarek: dzisiejszy trening, jeden na dzień, i pamięć po ponownym uruchomieniu (50.707733ms)
+✔ konta próbne nie istnieją poza laboratorium (7.111627ms)
+✔ chwila w dniu zmiany czasu wypada o właściwej godzinie w Polsce (1.023459ms)
+(node:20695) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Daty bez przesuwania dni przy zmianie czasu i roku (8.322693ms)
+✔ Tydzień tylko własnych wpisów po restarcie, zero kcal różne od braku pomiaru (157.021977ms)
+✔ Własne produkty, przepis wagowy, cele od daty i prywatność po otwarciu bazy (84.357806ms)
+✔ Porównanie uwzględnia zmianę celu, brak etykiety, pusty dzień i wyłączenie (0.809945ms)
+✔ Energia porównuje tylko dni z celem i wpisem, również przy zmianie roku (0.625503ms)
+✔ Siedem dni spożycia na przełomie roku i zmiana przepisu bez zmiany historii (67.725253ms)
+✔ Korekta etykiety zachowuje identyfikator, przepis i spożycie do jawnego przeliczenia receptury (40.4722ms)
+✔ Składnik sprzed wprowadzenia identyfikatorów nie przechodzi na nowy produkt o dawnej nazwie (0.56912ms)
+✔ Powrót zegara przez Nowy Rok zachowuje nowsze cele i korekty tego samego dnia (0.829835ms)
+ℹ tests 45
+ℹ suites 0
+ℹ pass 45
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 129797.01645

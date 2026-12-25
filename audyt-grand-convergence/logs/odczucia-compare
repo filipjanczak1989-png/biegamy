@@ -1,0 +1,9 @@
+file:///workspace/GC/compare/one/mutacje-wspolne.mjs:301
+for(const n of testy)if(!(await przebieg([adresTestu(n)])).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)
+                                                                        ^
+
+Error: Test nie przechodzi na kodzie bez mutacji: migracja-powrot.test.mjs
+    at file:///workspace/GC/compare/one/mutacje-wspolne.mjs:301:73
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+
+Node.js v24.12.0

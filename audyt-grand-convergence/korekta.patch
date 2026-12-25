@@ -1,0 +1,60 @@
+diff --git a/one/jedno-konto.test.mjs b/one/jedno-konto.test.mjs
+index 2d1015ae..bccab072 100644
+--- a/one/jedno-konto.test.mjs
++++ b/one/jedno-konto.test.mjs
+@@ -106,6 +106,15 @@ test('jeden kalendarz w dwóch organizacjach: trener w jednej, studio w drugiej,
+   assert.deepEqual(skrot(await s.ok('mojKalendarz',{},await x.sesja('k1'))),[...wLesie.map(w=>[...w,null]),[...start,null]])
+ })
+ 
++test('porównanie z koleżanką działa w każdej organizacji i podaje te same kilometry co dziennik',async t=>{
++  const x=await dom(t),{s}=x,ja=await x.sesja('k1'),ela=await x.sesja('k2')
++  await s.ok('zapiszReczny',{utc:Date.now()-7200000,metry:6000,czas:2100,wersja:0,potwierdzam:true},ela)
++  await s.her(ja,{typ:'zapros',id:'k2',klucz:'z'})
++  await s.her(ela,{typ:'akceptuj',id:'k1',klucz:'a'})
++  for(const k of [ja,ela])await s.ok('ustawPorownania',{wersja:0,kategorie:['kilometry']},k)
++  assert.deepEqual((await s.ok('porownanie',{z:'k2'},ja)).strony.map(o=>o.okresy.at(-1).metry),[4000,6000])
++})
++
+ test('jedne uprawnienia: zawieszone konto i odebrana rola zamykają wszystkie moduły jednym ruchem',async t=>{
+   const x=await dom(t,{serwer:{docelowy:false}}),{s}=x
+   const wolania=[['mojKalendarz',{}],['treningi',{}],['studioOs',{typ:'mojeStudio'}],['heritage',{typ:'stan'}],['atlas',{op:'stan'}],['czeslawStart',{miejsce:'ogolne'}],['genesis',{typ:'ja'}],['mojeWizyty',{grafik:true}],['rozmowy',{}]]
+diff --git a/one/mutacje-wspolne.mjs b/one/mutacje-wspolne.mjs
+index bedd3922..be81faeb 100644
+--- a/one/mutacje-wspolne.mjs
++++ b/one/mutacje-wspolne.mjs
+@@ -241,7 +241,8 @@ const lista=[
+   ["profil-sportowy.mjs","z.wpisy.filter(x=>x.grupa==='bieg'&&","z.wpisy.filter(x=>",N],
+   ["zespol-trenera.mjs","!ZDROWOTNE.includes(x.rodzaj)&&","",M],
+   ["zespol-trenera.mjs","z.bol===true,p.poczatekZakresu?.(s,a.id,'odczucia')??0,p.poczatekZakresu?.(s,a.id,'bol')??0,","p.poczatekZakresu?.(s,a.id,'odczucia')??0,",M],
+-  ["zespol-trenera.mjs","z.odczucia===true,","",O],
++  // Zgodę na odczucia i jej początek razem: od zasady pierwszego nadania sam początek wystarcza, więc usunięcie samej zgody niczego nie zmienia.
++  ["zespol-trenera.mjs","z.odczucia===true,z.bol===true,p.poczatekZakresu?.(s,a.id,'odczucia')??0,","z.bol===true,",O],
+   ["zespol-trenera.mjs",",p.sladDziennika(s,a.id)]","]",O],
+   ["pamiec-osob.mjs","['UPDATE',['OLD','NEW']]","",O],
+   ["pamiec-osob.mjs","    if(o!==obce){\n      obce=o\n      osoby.clear()\n    }\n","",O],
+@@ -280,7 +281,10 @@ const lista=[
+   ["heritage/most.mjs","if(tam===nowa.normalize('NFC'))db.prepare","db.prepare",JK],
+   ["heritage/most.mjs","if(tam===nowa.normalize('NFC'))db.prepare","if(tam===nowa)db.prepare",JK],
+   ["heritage/most.mjs"," AND json_extract(dane,'$.nazwa')=?\").run(tam,konto,bezpieczna(stara))","\").run(tam,konto)",JK],
+-  ["heritage/most.mjs","q.typ==='stan'&&p.mojaNazwa?{...widok,nazwaKonta:p.mojaNazwa(s.id)}:widok","widok",JK]
++  ["heritage/most.mjs","q.typ==='stan'&&p.mojaNazwa?{...widok,nazwaKonta:p.mojaNazwa(s.id)}:widok","widok",JK],
++  // Odczyt osoby zawsze z jej organizacji, a nie z tej, na której powstawała demonstracja.
++  ["platforma.mjs","const a=znajdz(poOsobie.get(o.id),konto),zakres=","const a=znajdz(poOsobie.get('bm'),konto),zakres=",JK],
++  ["platforma.mjs","zKalendarza(o,znajdz(poOsobie.get(o.id),konto)),zegar())","zKalendarza(o,znajdz(poOsobie.get('bm'),konto)),zegar())",JK]
+ ]
+ // Świadomie poza listą, bo zepsuty kod zachowuje się tak samo. To drugi zamek za innym albo warunek, którego nic dziś nie spełnia:
+ // - autor i okres zgody przy odpowiedziach trenera (treningu z innej współpracy trener i tak nie dostaje),
+diff --git a/one/mutacje.mjs b/one/mutacje.mjs
+index 42d10828..c1675ce4 100644
+--- a/one/mutacje.mjs
++++ b/one/mutacje.mjs
+@@ -32,7 +32,8 @@ const mutacje=[
+   ["['gra','symulacja'].includes(q.zrodlo)",'true'],
+   ['mapa.size===lista.length','true'],
+   ['poOsobie.get(o.id),s.konto','poOsobie.get("bm"),s.konto'],
+-  ['poOsobie.get(o.id),konto','poOsobie.get("bm"),konto'],
++  // Dwa inne miejsca z tym samym odczytem (porównywarka, ślad dziennika) sprawdza mutacje-wspolne, bo ich próby potrzebują całego serwera.
++  ["poOsobie.get(o.id),konto)\n    if(s.rola==='trener')","poOsobie.get(\"bm\"),konto)\n    if(s.rola==='trener')"],
+   ["zdolnosci[s.rola].includes('rezerwuj')","true"],
+   ["!ma(a.trener,'trener')","false"]
+ ]

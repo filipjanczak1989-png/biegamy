@@ -1,0 +1,21 @@
+(node:4426) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Kontrola pakietów, odrębny zapis wyboru, konflikt, restart i powrót (265.069502ms)
+✔ Odmowa obcego źródła, błędnej sesji i komendy. Start na stałym porcie i zachowanie ścieżek (638.188323ms)
+✔ Przerwany i zmieniony transfer HTTPS nie stają się aktywnym wydaniem (148.160451ms)
+✔ QR wyłącznie do samodzielnego hosta HTTPS (38.442459ms)
+✔ Dwa skróty, jeden serwer i jedno otwarcie, powrót po zamknięciu (50.973128ms)
+(node:4428) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Błąd przeglądarki zamyka panel, zwalnia blokadę i nie powtarza startu (8.080589ms)
+✔ Awaria wydania blokuje kolejne wywołania aż do świadomego wznowienia (2.094069ms)
+✔ Błąd blokuje start przez HTTP, /stan i błędna sesja go nie wznawiają (279.616777ms)
+✔ Osobny proces skrótu korzysta ze wspólnej blokady, nie otwiera drugiej instancji (348.145994ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1525.691131

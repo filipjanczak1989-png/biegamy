@@ -1,0 +1,11 @@
+Wykryto d<okno.start
+Wykryto dzis>okno.koniec
+Wykryto okno.zamknieta===true
+Wykryto z.utc>teraz
+Wykryto Math.min(okno.limitM,
+Wykryto 'gps','sprzet','recznie'
+Wykryto !z.aktywna
+Wykryto !zewnetrzne.has(z.ext)
+Wykryto przed.zrodlo===z.zrodlo
+Wykryto !zdobyte.includes(id)
+Wykryto wszystkie 10

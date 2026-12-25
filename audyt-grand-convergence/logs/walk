@@ -1,0 +1,1081 @@
+(node:920) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+ONE
+SIGNATURE
+Dane testowe
+ŚRODOWISKO TESTOWE
+Wybierz perspektywę
+Centrum odbioru
+
+Wszystkie konta są fikcyjne. Tryb trwały zachowuje plan, zgodę testową, decyzje o imporcie i postęp serii.
+
+Studio • trzy role
+Zawodnik 02
+Pracownik recepcji
+Trener niezależny
+Zawodnik klubu
+Właściciel siłowni
+Administrator siłowni
+Klient siłowni
+Operator platformy
+start [390, 390]
+c('Zawodnik 02');see('zawodnik',1200)
+ONE
+SIGNATURE
+Dane testowe
+Kontekst
+BiegaMy Studio / Zawodnik
+Zmień konto
+BIEGAMY STUDIO / ZAWODNIK
+Mój tydzień
+
+Dziś · Bieg ciągły · 2026-12-25
+
+Całe menu
+Mój dzień
+Moje wizyty
+Ćwicz · Wt · 0/16
+Kalendarz
+Generator planu
+Historia
+Odznaki
+Jedzenie
+Wiadomości
+Społeczność
+Miasto Dobra
+Ten tydzień
+12 km
+Cel tygodnia
+30 km
+Tempo docelowe
+6:25 min/km
+Ostatnie tętno
+Brak danych
+
+2 treningi · 40% celu · 5,2 km + 6,8 km
+
+Zmień cel tygodnia
+PON
+Spokojny bieg
+WT
+Mobilność
+ŚR
+Spokojny bieg
+CZW
+Odpoczynek
+PT
+Bieg ciągły
+SOB
+Odpoczynek
+NDZ
+Długi bieg
+
+Postęp trwa do restartu serwera.
+
+Porównanie importów
+
+Osobna próba z 1 stycznia 2026. Lokalne odznaki próbne nie wpływają na profil sportowy ani akcje.
+
+Decyzja wygaśnie po restarcie serwera.
+
+Wczytaj dwie próbki
+Laboratorium
+
+Pokazy, a nie część Twojego treningu. Niczego nie dopisują do dziennika ani planu.
+
+Czesław Next
+World
+Cofnij dostęp trenerowi
+zawodnik [390, 390]
+DONE
+z=p;c('Kalendarz');see('kalendarz',1100)
+ONE
+SIGNATURE
+Dane testowe
+Kontekst
+BiegaMy Studio / Zawodnik
+Zmień konto
+Wróć do tygodnia
+ZAWODNIK 02 · KALENDARZ · PRÓBA LOKALNA
+
+Plan zatwierdzony · dystanse zaplanowane przez trenera. Tylko odczyt.
+kalendarz [390, 390]
+DONE
+p=page(1280,850);tr=p;c('Trener niezależny');see('trener',620)
+ONE
+SIGNATURE
+Dane testowe
+Kontekst
+Niezależny trener biegowy / Trener
+Zmień konto
+NIEZALEŻNY TRENER BIEGOWY / TRENER
+Planowanie
+Zawodnik 03
+Ten tydzień
+21,2 km
+Cel tygodnia
+30 km
+Tempo docelowe
+6:10 min/km
+Ostatnie tętno
+143 ud./min
+
+3 treningi · 71% celu · 8 km + 4 km + 9,2 km
+
+Kalendarz treningowy
+Raport sezonu
+Analiza serii
+Wiadomości
+Plan tygodnia
+Wersja 1
+
+Wybierz dwa dni lub przeciągnij trening na inny dzień. Zamianę zobaczysz w szkicu.
+
+PON
+Spokojny bieg
+WT
+Mobilność
+ŚR
+Rytmy
+CZW
+Odpoczynek
+PT
+Bieg ciągły
+SOB
+Odpoczynek
+NDZ
+Długi bieg
+Dzień
+Pon
+Wt
+Śr
+Czw
+Pt
+Sob
+Ndz
+Trening
+Spokojny bieg
+Rytmy
+Mobilność
+Bi
+trener [1280, 1280]
+DONE
+p=page(1280,850);st=p;c('Właściciel siłowni');see('studio',650)
+ONE
+SIGNATURE
+Dane testowe
+Kontekst
+Przykładowa siłownia / Właściciel
+Zmień konto
+PRZYKŁADOWA SIŁOWNIA / WŁAŚCICIEL
+Miło Cię widzieć!
+Oprowadź gościa
+Podcast Studio
+Grafik zajęć
+Stanowiska
+Karnety
+1
+Obecności
+0
+Urządzenia w symulacji
+2
+Pakiet
+Studio
+Uruchom studio
+2 z 3
+Klient
+Zawodnik 04 · wejścia 4
+Wejścia na karnecie · 4
+Grafik zajęć
+
+Rezerwacje i raporty próbne są dostępne do restartu serwera.
+
+08:30 Mobilność
+Zajęte miejsca · 0/1
+Zarezerwuj
+17:00 Stabilizacja
+Zajęte miejsca · 0/6
+Zarezerwuj
+Stanowiska
+Virtual Ride
+Sala główna · v0.1 · Odłączone
+Symuluj parowanie
+Virtual Run
+Sala główna · v0.1 · Odłączone
+Symuluj parowanie
+Wykorzystanie p
+studio [1280, 1280]
+DONE
+old=url;url=[x.split()[0] for x in open('../zywe.log') if x.startswith('http')][-1];p=page();see('wejscie',1050)
+One
+
+Moje konto
+
+ŻYWE LABORATORIUM
+Kim dziś jesteś?
+
+Ludzie, treningi i studio są zmyślone. Klikaj śmiało, wszystko zostaje na tym komputerze.
+
+Filip
+
+Trener, zawodnik i właściciel studia. Całą trasę przejdziesz na jednym koncie.
+
+Trener
+Zawodnik
+Właściciel
+Ania Jarzębina
+
+Zawodniczka Filipa. Wiosną biegnie półmaraton.
+
+Wejdź
+Ela Kalina
+
+Klientka studia bez trenera. Przychodzi na zajęcia z karnetem i jeszcze nie biega dla ulicy.
+
+Wejdź
+Rita Wrona
+
+Recepcja. Wpuszcza na zajęcia i widzi, kto dziś przyjdzie.
+
+Wejdź
+wejscie [390, 390]
+DONE
+c('Zawodnik');za=p;see('dzien',1250)
+One
+
+Moje konto
+
+Logowanie BiegaMy.run nie odpowiada. Spróbuj za chwilę.
+
+ŻYWE LABORATORIUM
+Kim dziś jesteś?
+
+Ludzie, treningi i studio są zmyślone. Klikaj śmiało, wszystko zostaje na tym komputerze.
+
+Filip
+
+Trener, zawodnik i właściciel studia. Całą trasę przejdziesz na jednym koncie.
+
+Trener
+Zawodnik
+Właściciel
+Ania Jarzębina
+
+Zawodniczka Filipa. Wiosną biegnie półmaraton.
+
+Wejdź
+Ela Kalina
+
+Klientka studia bez trenera. Przychodzi na zajęcia z karnetem i jeszcze nie biega dla ulicy.
+
+Wejdź
+Rita Wrona
+
+Recepcja. Wpuszcza na zajęcia i widzi, kto dziś przyjdzie.
+
+Wejdź
+dzien [390, 390]
+DONE
+p=page(1366,800);c('Trener');coach=p;see('odprawa',700)
+One
+
+Moje konto
+
+Logowanie BiegaMy.run nie odpowiada. Spróbuj za chwilę.
+
+ŻYWE LABORATORIUM
+Kim dziś jesteś?
+
+Ludzie, treningi i studio są zmyślone. Klikaj śmiało, wszystko zostaje na tym komputerze.
+
+Filip
+
+Trener, zawodnik i właściciel studia. Całą trasę przejdziesz na jednym koncie.
+
+Trener
+Zawodnik
+Właściciel
+Ania Jarzębina
+
+Zawodniczka Filipa. Wiosną biegnie półmaraton.
+
+Wejdź
+Ela Kalina
+
+Klientka studia bez trenera. Przychodzi na zajęcia z karnetem i jeszcze nie biega dla ulicy.
+
+Wejdź
+Rita Wrona
+
+Recepcja. Wpuszcza na zajęcia i widzi, kto dziś przyjdzie.
+
+Wejdź
+odprawa [1366, 1366]
+DONE
+p=page(1280,900);c('Właściciel');owner=p;see('wlasciciel',600)
+One
+
+Moje konto
+
+Logowanie BiegaMy.run nie odpowiada. Spróbuj za chwilę.
+
+ŻYWE LABORATORIUM
+Kim dziś jesteś?
+
+Ludzie, treningi i studio są zmyślone. Klikaj śmiało, wszystko zostaje na tym komputerze.
+
+Filip
+
+Trener, zawodnik i właściciel studia. Całą trasę przejdziesz na jednym koncie.
+
+Trener
+Zawodnik
+Właściciel
+Ania Jarzębina
+
+Zawodniczka Filipa. Wiosną biegnie półmaraton.
+
+Wejdź
+Ela Kalina
+
+Klientka studia bez trenera. Przychodzi na zajęcia z karnetem i jeszcze nie biega dla ulicy.
+
+Wejdź
+Rita Wrona
+
+Recepcja. Wpuszcza na zajęcia i widzi, kto dziś przyjdzie.
+
+Wejdź
+wlasciciel [1280, 1280]
+DONE
+def allow(p): p.unroute('**/*');p.route('**/*',lambda r:r.continue_() if r.request.url.startswith(('http://127.0.0.1:','blob:','data:')) else r.abort())
+DONE
+p=za;allow(p);c('Zawodnik');p.wait_for_timeout(900);see('dzien-live',810)
+ONE
+SIGNATURE
+Laboratorium
+Kontekst
+BiegaMy Studio / Trener
+BiegaMy Studio / Właściciel
+BiegaMy Studio / Zawodnik
+Zmień konto
+Arena
+Moje konto
+Aktualizuję…
+BIEGAMY STUDIO / ZAWODNIK
+Mój tydzień
+
+Dziś · piątek, 25 grudnia
+
+Rytmy
+8,5 km
+4 km
+rozgrzewka
+8 × 200 m
+interwał po 3:35/km, między nimi 200 m truchtu
+1,5 km
+schłodzenie
+Szybko, ale na luzie. Między odcinkami pełny trucht.
+Od trenera
+Zobacz trening
+Wpisz wykonanie
+
+Jutro: Długi bieg 18,5 km, 12:00 Bieżnia 1
+
+Pon
+Wt
+Śr
+Czw
+Pt
+25
+Sob
+26
+Ndz
+27
+6 dni do startu
+Bieg Sylwestrowy · 10 km
+Czesław
+Zapytaj o trening, formę albo start
+Moje studio
+sob., 26 grudnia 12:00 · Bieżnia 1
+Jezioro Świetlik
+Laboratorium · gra
+Miasto Dobra
+Kilometry, które budują ulice
+Cel tygodnia
+26,78 km
+z 62 km
+43%
+Plan tygodnia
+4 z 7
+wykonane · 4
+przed nami · 3
+Forma
++24,2 TSB
+
+dzien-live [390, 390]
+DONE
+p=coach;allow(p);c('Trener');p.wait_for_timeout(900);see('coach-live',620)
+ONE
+SIGNATURE
+Laboratorium
+Kontekst
+BiegaMy Studio / Trener
+BiegaMy Studio / Właściciel
+BiegaMy Studio / Zawodnik
+Zmień konto
+Arena
+Moje konto
+Aktualizuję…
+BIEGAMY STUDIO / TRENER
+Planowanie
+Pulpit
+Zespół
+Warsztat
+Rozmowy
+Zawody
+coach-live [1366, 1366]
+DONE
+p=owner;allow(p);c('Właściciel');p.wait_for_timeout(900);see('studio-live',550)
+ONE
+SIGNATURE
+Laboratorium
+Kontekst
+BiegaMy Studio / Trener
+BiegaMy Studio / Właściciel
+BiegaMy Studio / Zawodnik
+Zmień konto
+Arena
+Moje konto
+BIEGAMY STUDIO / WŁAŚCICIEL
+Miło Cię widzieć!
+Studio OS
+Kalendarz, recepcja, stanowiska i raporty
+Czesław
+Wolne miejsca, stanowiska i sprzęt
+Oprowadź gościa
+Podcast Studio
+Grafik zajęć
+Stanowiska
+Karnety
+12
+Obecności
+319
+Wolne maszyny
+5 z 5
+Pakiet
+Studio Premium
+Klient
+Ania Jarzębina · wejścia 0
+Bartek Dąb · wejścia 0
+Ela Kalina · wejścia 0
+Filip · wejścia 0
+Hania Lis · wejścia 0
+Igor Modrzew · wejścia 0
+studio-live [1280, 1280]
+DONE
+def buttons(p):print(p.locator('button:visible').all_inner_texts()[:44])
+DONE
+p=za;see('dzien2',180);buttons(p)
+ONESignatureLaboratorium
+Moje konto
+dzien2 [390, 390]
+Locator.all_inner_texts: Execution context was destroyed, most likely because of a navigation
+DONE
+p=coach;see('zespol',250);buttons(p)
+One
+
+Filip · Trener · BiegaMy Studio
+
+Konto
+Zaproszenia
+Nowa organizacja
+Moje dane
+Kod z aplikacji
+Organizacja
+Podopieczni
+Historia
+Powiadomienia
+
+Filip
+
+Konto filip
+
+Ten numer podaj trenerowi albo klubowi, żeby mogli Cię zaprosić.
+
+Imię lub pseudoni
+Page.evaluate: Execution context was destroyed, most likely because of a navigation
+DONE
+p=owner;see('studio2',230);buttons(p)
+ONE
+SIGNATURE
+Laboratorium
+Kontekst
+BiegaMy Studio / Trener
+BiegaMy Studio / Właściciel
+BiegaMy Studio / Zawodnik
+Zmień konto
+Moje konto
+Aktualizuję…
+BIEGAMY STUDIO / WŁAŚCICIEL
+studio2 [1280, 1280]
+['Zmień konto', 'Arena', 'Studio OS\nKalendarz, recepcja, stanowiska i raporty', 'Czesław\nWolne miejsca, stanowiska i sprzęt']
+DONE
+print([(x.url.split('?')[0],len(x.frames)) for x in [za,coach,owner]])
+[('http://127.0.0.1:43567/', 1), ('http://127.0.0.1:43567/', 1), ('http://127.0.0.1:43567/', 1)]
+DONE
+for x in [za,coach,owner,z,tr,st]:x.close()
+DONE
+p=page();allow(p);p.set_default_timeout(12000);p.get_by_text('Wejdź',exact=True).first.click();p.wait_for_selector('header select');p.wait_for_timeout(2400);an=p;see('ania',330);buttons(p)
+ONE
+SIGNATURE
+Laboratorium
+Kontekst
+BiegaMy Studio / Zawodnik
+Zmień konto
+Arena
+Moje konto
+BIEGAMY STUDIO / ZAWODNIK
+Mój tydzień
+
+Dziś · Rytmy · pt., 25 grudnia
+
+Dziś · piątek, 25 grudnia
+
+Rytmy
+6,4 km
+3 km
+rozgrzewka
+10 × 100 m
+interwał po 4:00/km, między nimi 100 m truchtu
+1,5 km
+schłodzenie
+Technika, nie wyścig.
+Od trenera
+
+Z
+ania [390, 390]
+['Zmień konto', 'Arena', 'Zapisz, jak poszło', 'Nowe zdarzenia · 2', 'Nieprzeczytane wśród ostatnich 30 wiadomości · 1', 'Czesław\nZapytaj o trening, formę albo start', 'Moje studio\nZajęcia, stanowiska i karnet', 'Jezioro Świetlik\nLaboratorium · gra', 'Miasto Dobra\nUlica Świetlików · 74% drogi', 'Cel tygodnia\n22,59 km\nz 40 km\n56%', 'Plan tygodnia\n3 z 5\nwykonane · 3\nprzed nami · 2', 'Forma\n+2,7 TSB\nrównowaga', 'Najbliższy start\n100 dni\nPółmaraton wiosenny · 21,1 km', 'Jedzenie dziś\n—\nbez wpisów, a to nie zero', 'Ostatni trening\n6,5 km\npt., 25 grudnia · Rytmy', 'Całe menu', 'Mój dzień', 'Czesław', 'Moje wizyty', 'Moje studio', 'Ćwicz · Sob · 0/16', 'Kalendarz', 'Plan i wykonanie', 'Dziennik treningów', 'Generator planu', 'Starty', 'Historia', 'Forma i analiza', 'Profil sportowy', 'Porównywarka', 'Cele', 'Wyzwania', 'Odznaki', 'Jedzenie', 'Dziennik żywieniowy', 'Ból i dyskomfort', 'Wiadomości', 'Powiadomienia', 'Społeczność', 'Pojedynki', 'Miasto Dobra', 'Profil', 'Pokaż wcześniejsze biegi · 33', 'Czesław Next']
+DONE
+exec(open('../audit/uxpart.py').read())
+profil-sportowy http://127.0.0.1:43567/ [390, 390] rofil sportowy
+
+Dzięki temu trener zna Twój cel i dni, w które możesz trenować. Zobaczy ten profil, gdy ma od Ciebie zgodę na plan i treningi. Inni zawodnicy go nie widzą.
+
+O mnie
+
+Cel · Zdrowie i regularność
+
+Dni na trening · Wt, Śr, Pt, Sob, Ndz
+
+Długi bieg 
+plan-i-wykonanie http://127.0.0.1:43567/ [390, 390] lan i wykonanie
+
+Twój kalendarz: plan od trenera, własne treningi, starty, zajęcia i rezerwacje w studiu. Trening możesz przesunąć, skopiować, oznaczyć jako zrobiony albo dopisać własny. Trener nie jest do tego potrzebny.
+
+pon., 21 grudnia – niedz., 27 grudnia
+kalendarz http://127.0.0.1:43567/ [390, 390]  zatwierdzony · dystanse zaplanowane przez trenera. Tylko odczyt.
+
+Dziś
+Plan
+Dziennik
+Forma
+Kuchnia
+dziennik-treningów http://127.0.0.1:43567/ [390, 390] ziennik treningów
+
+Bieganie, rower, siła i pozostałe treningi. Pod każdym możesz zapisać, jak poszło, i pokazać to trenerowi.
+
+Ten tydzień · od 21.12
+
+Bieganie
+·
+3
+·
+22,59 km
+·
+1:56:58
+
+Do kilometrów biegowych liczą się tylko biegi. Formę i obciążenie znajdzie
+starty http://127.0.0.1:43567/ [390, 390] eczność
+Wyzwania
+Pojedynki
+Cele
+Starty
+Odznaki
+Moje cele startowe
+
+Dodaj zawody, do których się przygotowujesz. Trener zobaczy je, jeśli ma Twoją zgodę na plan.
+
+Półmaraton wiosenny
+
+niedz., 4 kwietnia 2027 · 21,1 km · cel 1:55:00
+
+Zapisany
+
+Do startu · 100 dn
+historia http://127.0.0.1:43567/ [390, 390] y FIT i GPX
+Dodaj bieg GPX bez planu
+Kalendarz biegów
+Wybierz dzień w miesiącu
+
+wt., 15 grudnia · Interwały · 9,6 km · Rozgrzewka · 2000 m / Interwał · 5 × 1000 m · 4:42 min/km · między nimi 400 m truchtu / Schłodzenie · 1000 m · Równo od pierwszego do ostatni
+forma-i-analiza http://127.0.0.1:43567/ [390, 390] rma
+Forma
+94 CTL
+-1,2 od pt., 18 grudnia
+Zmęczenie
+91,4 ATL
+-3,6 od pt., 18 grudnia
+Świeżość
++2,7 TSB
+równowaga
+Forma i zmęczenie
+Forma rośnie powoli, zmęczenie reaguje w kilka dni.
+Forma (CTL)
+Zmęczenie (ATL)
+80
+90
+100
+110
+25.12
+18.12
+11.12
+4.12
+27.11
+Liczby 
+porównywarka http://127.0.0.1:43567/ [390, 390] wnujesz się tylko ze znajomymi i tylko w tym, co oboje włączyliście. Domyślnie wszystko jest wyłączone. Nigdy nie pokazujemy tętna, odczuć, bólu, żywienia ani regeneracji.
+
+Co pokazuję znajomym
+Kilometry, liczba biegów i najdłuższy bieg
+Rekordy na 5 km, 10 km,
+cele http://127.0.0.1:43567/ [390, 390] zność
+Wyzwania
+Pojedynki
+Cele
+Starty
+Odznaki
+Ten tydzień
+22,6 km
+z 40 km
+56%
+Ten miesiąc
+138,2 km
+dni z biegiem · 15
+Ten rok
+404,5 km
+dni z biegiem · 43
+
+Wkład do celu One w tygodniu importu · 22,59 km · 56%
+
+Tydzień od 21 grudnia 2026
+
+22,59 km · 1:56:58 · dn
+wyzwania http://127.0.0.1:43567/ [390, 390] ołeczność
+Wyzwania
+Pojedynki
+Cele
+Starty
+Odznaki
+SEZON 2026 · 10 XP ZA AKTYWNY DZIEŃ
+Poziom 9 · 430 XP
+
+Dziś · aktywność zaliczona / Tydzień · 3 z 3 dni
+
+Kolekcja · 31 osiągnięć
+
+Ostatnie aktywne miesiące
+Obramowanie awatara
+Miedź
+Turkus
+Złoto
+NOWE KOLORY NA P
+odznaki http://127.0.0.1:43567/ [390, 390] nia
+Pojedynki
+Cele
+Starty
+Odznaki
+
+Prywatna kolekcja. W profilu możesz udostępnić ostatnie odznaki bez dat i wyników.
+
+Historia przyznań · 31
+Ostatnio przyznane
+Świąteczny biegacz
+25.12.2026 · ważna
+Gorące tempo
+13.12.2026 · ważna
+Sub 5:00/km
+13.12.2026 · ważn
+dziennik-żywieniowy http://127.0.0.1:43567/ [390, 390] y
+Dzień
+Pokaż dzień
+Poprzedni dzień
+pt., 25 grudnia
+
+Brak wpisów w tym dniu. To nie znaczy zero kalorii.
+
+Śniadanie
++
+dodaj
+Obiad
++
+dodaj
+Kolacja
++
+dodaj
+Przekąska
++
+dodaj
+Dodaj posiłek na ten dzień
+Siedem dni do wybranego dnia · dni z wpisami 0
+Jadłospis
+
+Zap
+powiadomienia http://127.0.0.1:43567/ [390, 390] obaczenia
+
+Wiadomości od trenera · 1
+
+Otwórz · Wiadomości od trenera
+
+Zdobyte odznaki · 2
+
+Zobacz odznaki
+Przeczytano · Zdobyta odznaka
+Oznacz zdarzenia jako przeczytane · 2
+Wcześniejsze zdarzenia · 41
+Ustawienia powiadomień
+Dziś
+Plan
+Dziennik
+Forma
+Kuchnia
+wiadomości http://127.0.0.1:43567/ [390, 390] cy
+Filip
+
+Bez wiadomości
+
+Rozmowa · Filip
+Olek Sosna
+
+Bez wiadomości
+
+Rozmowa · Olek Sosna
+Hania Lis
+
+Bez wiadomości
+
+Rozmowa · Hania Lis
+Bartek Dąb
+
+Bez wiadomości
+
+Rozmowa · Bartek Dąb
+Zosia Klon
+
+Bez wiadomości
+
+Rozmowa · Zosia Klon
+Marta Wierzba
+
+Bez wiado
+społeczność http://127.0.0.1:43567/ [390, 390] 
+Społeczność
+Wyzwania
+Pojedynki
+Cele
+Starty
+Odznaki
+Treningi znajomych
+Szukaj wpisów
+Szukaj
+Nowy wpis
+Widoczność wpisu
+Tylko ja
+Znajomi
+Organizacja
+Dodaj wpis
+Pokaż znajomym swój trening
+Ania Jarzębina
+DZIŚ
+
+Trening · 9,82 km · 51:07
+
+Brawa · 1
+
+Usuń wpis
+Cofn
+miasto-dobra http://127.0.0.1:43567/ [390, 390]  Świetlików
+Laboratorium · od 23 listopada do 28 lutego
+Ulica Świetlików
+Cel 1600 km
+1196,6 km
+z 1600 km · 74%
+7
+osób biegnie
+3,4 km
+do następnego: Osiedle
+175,1 km
+Twój wkład · 19 biegów
+Twoje biegi dla tej ulicy
+
+Biegniesz dla tej ulicy. Każdy bieg z Twojego
+czesław http://127.0.0.1:43567/ [390, 390] iadam z Twojego planu i dziennika. Czego nie ma w danych, tego nie wiem.
+
+Cześć!
+
+Dziś plan jest już zrobiony: Rytmy 6,4 km.
+
+W tym tygodniu masz już 22,6 km z 40 km celu.
+
+Do startu „Półmaraton wiosenny” zostało 100 dni.
+
+Porozmawiajmy o bieganiu
+Wybierz pyta
+Locator.click: Timeout 12000ms exceeded.
+Call log:
+  - waiting for locator("[data-drzwi]").filter(has_text="Ostatni trening").first
+
+DONE
+visit('Kalendarz');p.wait_for_timeout(2800);screen('kal-staly');print([x.url.split('?')[0] for x in p.frames]);print(p.frames[-1].evaluate("[...document.querySelectorAll('*')].filter(e=>getComputedStyle(e).opacity<1&&e.innerText?.includes('9,6')).map(e=>[e.className,getComputedStyle(e).opacity,getComputedStyle(e).color])"))
+kalendarz http://127.0.0.1:43567/ [390, 390]  zatwierdzony · dystanse zaplanowane przez trenera. Tylko odczyt.
+
+Dziś
+Plan
+Dziennik
+Forma
+Kuchnia
+kal-staly http://127.0.0.1:43567/ [390, 390]  zatwierdzony · dystanse zaplanowane przez trenera. Tylko odczyt.
+
+Dziś
+Plan
+Dziennik
+Forma
+Kuchnia
+['http://127.0.0.1:43567/', 'http://127.0.0.1:43567/tydzien.html']
+[]
+DONE
+p=page(1366,820);allow(p);p.set_default_timeout(20000);c('Trener');p.wait_for_selector('header select');ready();coach=p;screen('coach-pro');buttons(p)
+coach-pro http://127.0.0.1:43567/ [1366, 1366] to
+BIEGAMY STUDIO / TRENER
+Planowanie
+
+Dziś trenuje 7 osób · wczoraj wykonane 4 z 4 · wymaga uwagi 5 osób · starty w 14 dni 2.
+
+Dziś trenuje
+7
+z 8 osób w zespole
+Wczoraj wykonane
+4 z 4
+wykonane · 4
+Wymaga uwagi
+5
+od najpilniejszej sprawy
+Starty w 14 dni
+2
+czw.
+['Zmień konto', 'Arena', 'Dziś trenuje\n7\nz 8 osób w zespole', 'Wczoraj wykonane\n4 z 4\nwykonane · 4', 'Wymaga uwagi\n5\nod najpilniejszej sprawy', 'Starty w 14 dni\n2\nczw., 31 grudnia · Filip', 'Nowe wiadomości od podopiecznych · 5', 'Zajęcia w studiu\nGrafik, obecności i stanowiska', 'Czesław\nKto wymaga uwagi i kto czeka na odpowiedź', 'Ania Jarzębina\nCzeka na odpowiedź · 1 · najstarszy trening pt., 25 grudnia · Niewykonane w ostatnich 14 dniach · 1 · od sob., 12 grudnia', 'Zosia Klon\nCzeka na odpowiedź · 1 · najstarszy trening czw., 24 grudnia · Niewykonane w ostatnich 14 dniach · 1 · od pon., 21 grudnia', 'Igor Modrzew\nBrak planu na 7 dni', 'Olek Sosna\nNiewykonane w ostatnich 14 dniach · 1 · od pt., 11 grudnia', 'Filip\nNiewykonane w ostatnich 14 dniach · 1 · od niedz., 13 grudnia', 'Poranny przegląd', 'Zespół', 'Czesław', 'Warsztat planów', 'Porównanie zawodników', 'Zajęcia w studiu', 'Rozmowy', 'Zawody', 'Ania Jarzębina', 'Bartek Dąb', 'Filip', 'Hania Lis', 'Igor Modrzew', 'Marta Wierzba', 'Olek Sosna', 'Zosia Klon', 'Kalendarz treningowy', 'Plan i wykonanie', 'Notatki i bloki', 'Starty zawodnika', 'Dieta zawodnika', 'Profil sportowy', 'Forma i analiza', 'Dziennik treningów', 'Raport sezonu', 'Analiza serii', 'Wiadomości', 'Pulpit', 'Zespół', 'Warsztat']
+DONE
+exec(open('../audit/drugi.py').read())
+warsztat-planów http://127.0.0.1:43567/ [1366, 1366] to
+Wróć do planowania
+Odśwież widok
+Warsztat planów
+
+Szkice i szablony widzisz tylko Ty. Zawodnik zobaczy trening dopiero, gdy zatwierdzisz plan dla niego.
+
+Nowy szkic lub szablon
+Ułóż szkic generatorem
+Zrób szkic z planu zawodnika
+Moje szkice i szablony
+Plan 
+rozmowy http://127.0.0.1:43567/ [1366, 1366] to
+Wróć do planowania
+Odśwież widok
+Rozmowy
+Ania Jarzębina · nowe: 2
+
+Rytmy zrobione, łydki całe. Kiedy mocniejszy akcent? · 24 grudnia
+
+Rozmowa · Ania Jarzębina
+Zosia Klon · nowe: 1
+
+Mogę zamienić piątek z sobotą? Wyjeżdżam po południu. · 24 grudnia
+
+Rozmowa 
+zawody http://127.0.0.1:43567/ [1366, 1366] to
+Wróć do planowania
+Odśwież widok
+Zawody
+Kalendarz zawodów
+
+Kalendarz widzą wszyscy zawodnicy i trenerzy organizacji. Pod zawodami widzisz swoich podopiecznych, którzy dali Ci zgodę na plan.
+
+Bieg Sylwestrowy
+
+czw., 31 grudnia 2026 · Jezioro Świetlik · 5 km,
+notatki-i-bloki http://127.0.0.1:43567/ [1366, 1366] to
+Wróć do planowania
+Odśwież widok
+Notatki i bloki
+Ania Jarzębina
+Bloki planu
+
+Nie ma jeszcze bloków.
+
+Nowy blok
+Notatki
+
+Zawodnik nie widzi notatek na ekranie. Ma jednak prawo dostępu do danych o sobie, więc może je otrzymać: trafiają do kopii jego danych. N
+raport-sezonu http://127.0.0.1:43567/ [1366, 1366] to
+Wróć do planowania
+Odśwież widok
+Raport sezonu
+Ania Jarzębina · 2026
+
+Zapisane sesje mobilności · 0 / Z komentarzem · 0
+
+Według daty zapisu w Polsce. Raport obejmuje tylko sesje przypisane do Ciebie.
+
+Brak zapisów i decyzji w tym roku.
+
+Pulpit
+Zespół
+Warszt
+analiza-serii http://127.0.0.1:43567/ [1366, 1366] to
+Wróć do planowania
+Odśwież widok
+Historia
+Kalendarz biegów · Ania Jarzębina
+Zaplanuj bieg
+Zaplanuj pojedynczy dzień
+Zaplanuj cały tydzień
+Kopiuj kilka biegów
+Biblioteka biegów
+Wybierz dzień w miesiącu
+
+wt., 15 grudnia · Interwały · 9,6 km · Rozgrzewka · 200
+kalendarz-treningowy http://127.0.0.1:43567/ [1366, 1366] to
+Wróć do planowania
+Odśwież widok
+Plan treningowy
+Ania Jarzębina
+Zaplanuj bieg
+Zaplanuj pojedynczy dzień
+Zaplanuj cały tydzień
+Kopiuj kilka biegów
+Biblioteka biegów
+Wybierz dzień w miesiącu
+
+wt., 15 grudnia · Interwały · 9,6 km · Rozgrzewka · 2000 m / Interw
+porównanie-zawodników http://127.0.0.1:43567/ [1366, 1366] to
+Wróć do planowania
+Odśwież widok
+Porównanie zawodników
+
+Widać tylko podopiecznych ze zgodą na treningi, od początku ich obecnej zgody. Porównanie nie obejmuje danych o zdrowiu i nie jest pokazywane zawodnikom.
+
+Wybierz od 2 do 6 osób
+Ania Jarzębina
+Bartek D
+przelaczenie http://127.0.0.1:43567/ [1366, 1366] to
+BIEGAMY STUDIO / WŁAŚCICIEL
+Miło Cię widzieć!
+Studio OS
+Kalendarz, recepcja, stanowiska i raporty
+Czesław
+Wolne miejsca, stanowiska i sprzęt
+Oprowadź gościa
+Podcast Studio
+Grafik zajęć
+Stanowiska
+Karnety
+12
+Obecności
+319
+Wolne maszyny
+5 z 5
+Pakiet
+Studio Pr
+['Zmień konto', 'Arena', 'Studio OS\nKalendarz, recepcja, stanowiska i raporty', 'Czesław\nWolne miejsca, stanowiska i sprzęt', 'Oprowadź gościa', 'Podcast Studio', 'Zarezerwuj', 'Zarezerwuj', 'Zarezerwuj', 'Zarezerwuj', 'Zarezerwuj', 'Zarezerwuj', 'Zarezerwuj', 'Zarezerwuj', 'Zarezerwuj', 'Zarezerwuj', 'Zarezerwuj', 'Zarezerwuj', 'Zarezerwuj', 'Zarezerwuj', 'Zarezerwuj', 'Zapisz wygląd', 'Wykorzystanie pakietu']
+os http://127.0.0.1:43567/ [1366, 1366] to
+Wróć
+BiegaMy Studio
+Pulpit
+Stanowiska
+Kalendarz
+Recepcja
+Klienci
+Karnety
+Na żywo
+Razem
+Zespół
+Obiekt
+Wyposażenie
+Raporty
+Modele abonamentów
+Marka
+Ustawienia
+Pulpit
+Uruchomienie studia · 6 z 7
+Kolor i powitanie
+Przejdź
+Wejścia dzisiaj
+1
+Aktywni w 28 dni
+9
+z 
+ONE
+SIGNATURE
+Laboratorium
+Kontekst
+BiegaMy Studio / Trener
+BiegaMy Studio / Właściciel
+BiegaMy Studio / Zawodnik
+Zmień konto
+Arena
+Moje konto
+Wróć
+BiegaMy Studio
+Pulpit
+Stanowiska
+Kalendarz
+Recepcja
+Klienci
+Karnety
+Na żywo
+Razem
+Zespół
+Obiekt
+Wyposażenie
+Raporty
+Modele abonamentów
+Marka
+Ustawienia
+Pulpit
+Uruchomienie studia · 6 z 7
+Kolor i powitanie
+Przejdź
+Wejścia dzisiaj
+1
+Aktywni w 28 dni
+9
+z 12 klientów
+Kończące się karnety
+1
+w ciągu 14 dni
+Otwarte zgłoszenia
+0
+Stanowiska do użycia
+5 z 5
+Dzisiaj w studiu
+18:30 · Wspólna trasa nad jeziorem
+Czesław · zapisani 3 z 10
+czeka
+Wejścia w tygodnia
+DONE
+print(p.frames[-1].locator('button:visible').all_inner_texts()[:25]);print(p.url)
+['Sprawdź dostęp', 'Zaloguj się']
+http://127.0.0.1:43567/
+DONE
+print([x.url.split('?')[0] for x in p.frames])
+['http://127.0.0.1:43567/']
+DONE

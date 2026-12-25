@@ -1,0 +1,636 @@
+konta
+trener
+zmiana
+telefon
+wspolny
+dzien-nowy
+dzien-nowy-telefon
+dzien-nowy-tablet
+jedzenie
+tablet
+porcja
+odznaki
+medale
+miasto
+tydzien
+mobilnosc
+koniec
+grupa
+wsparcie
+x-trener
+Dwie karty • wycofanie udostępnienia oceny bez cofania relacji
+analiza-serii
+sezon
+skrzynka
+next
+{
+  etap: 'World',
+  zdarzenie: 'otwarcie',
+  ms: 39100,
+  odlaczona: false,
+  awaria: false
+}
+world
+{
+  etap: 'World',
+  zdarzenie: 'gotowy renderer',
+  ms: 42506,
+  odlaczona: false,
+  awaria: false
+}
+{ dystans: 26, punkty: 10 }
+{"start":3311,"klatki":70,"max":266.6999999999989,"ponad150":9,"przerwy":[],"pamiec":28061940,"koniec":12674.899999999441,"pamiecPo":31628425,"utrata":false}
+{ zmiany: 1 }
+world-bieg
+{ fps: '9 FPS', rysuje: 'procesor', utrata: false, widoczna: true }
+{
+  klatki: 96,
+  pominiete: 0,
+  ponad150: 14,
+  maxRaf: 666.6000000000004,
+  maxKrok: 666.6000000000004,
+  seria: 0,
+  maxSeria: 0,
+  wzorzec: 'przerwa między wywołaniami',
+  slad: [
+    {
+      m: 29,
+      raf: 200,
+      krok: 200,
+      realnie: 199.90000000037253,
+      zwloka: 5,
+      pominiete: 0,
+      logika: 0.5,
+      render: 3.7999999998137355
+    },
+    {
+      m: 29,
+      raf: 166.60000000000036,
+      krok: 166.60000000000036,
+      realnie: 168.29999999981374,
+      zwloka: 6.699999999813372,
+      pominiete: 0,
+      logika: 0.2999999998137355,
+      render: 5.599999999627471
+    },
+    {
+      m: 31,
+      raf: 149.90000000000146,
+      krok: 149.90000000000146,
+      realnie: 157.90000000037253,
+      zwloka: 24.099999999813008,
+      pominiete: 0,
+      logika: 0.40000000037252903,
+      render: 2.3999999994412065
+    },
+    {
+      m: 32,
+      raf: 183.39999999999964,
+      krok: 183.39999999999964,
+      realnie: 172.3999999994412,
+      zwloka: 13.099999999254578,
+      pominiete: 0,
+      logika: 3.400000000372529,
+      render: 35.09999999962747
+    },
+    {
+      m: 37,
+      raf: 666.6000000000004,
+      krok: 666.6000000000004,
+      realnie: 662.5,
+      zwloka: 1.099999999627471,
+      pominiete: 0,
+      logika: 0.30000000074505806,
+      render: 2.199999999254942
+    }
+  ]
+}
+{ czasy: [ 0.3, 2.2 ] }
+iron-pauza
+{ opoznienie: 667, rozszerzenie: true }
+{
+  etap: 'World',
+  zdarzenie: 'zapis',
+  ms: 58415,
+  odlaczona: false,
+  awaria: false
+}
+archiwum
+import
+odznaki-proby
+korekta
+historia-serii
+xii-raport
+xiv-rok
+iron-sezon
+xi-plan
+ix-rezygnacja
+wizyta
+ix-wizyta
+studio
+administrator
+operator
+x-wizyta
+Dwie karty • wycofanie zgody w trakcie rozmowy
+Ta przeglądarka nie zasłania kart w tle, sygnał podała próba
+zespol
+zespol-telefon
+Trener • Enter, anulowanie, zamiana, zdarzenia przeciągania, odrzucenie
+plan-mobilny
+mobile-logowanie
+mobile-odbior
+Logowanie • odmowa, Enter, przycisk, zmiana konta
+x-historia
+Historia • przejście między 31 wpisami w chronionej sesji
+x-import
+mobile-dzien
+mobile-ruch
+android-offline
+Offline • 1/16, anulowanie transakcji, powrót po 8/16 i 16/16
+ix-archiwum
+xi-jedzenie
+mobile-historia
+Kod kontrolny i historia po odświeżeniu zgodne
+x-ocena
+ix-plan
+xii-przepis
+iron-bilans
+xvi-makro
+noc-etykieta-po
+Dwa tygodnie i posiłki • czas polski w dwóch strefach urządzenia
+Oryginalne wejście • rejestracja i powrót do logowania
+PROBA domyslna           kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 6), appassets.androidplatform.net (wirtualny 36), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+cp04-dziennik
+tea-porownanie
+fable-czas
+xii-raport
+xiv-rok
+iron-sezon
+xi-plan
+xi-dzien
+xi-kalendarz
+xi-odwolanie
+xii-kopia
+xii-cofanie
+xiv-odcinki
+iron-cele
+iron-cele-mobilnie
+cp04-warianty
+cp04-import
+fable-kadencja
+cp04-seria
+cp04-wynik
+tea-historia
+fit-zatwierdzony
+cp04-zgoda
+cp04-raport
+cp04-trener
+cp04-odpowiedz
+cp04-biblioteka
+cp04-miesiac
+tea-dwa
+Dwie karty, odrzucony stary plan, dwie osoby i cofnięcie
+Kalendarz biegów, import, stronicowanie i odwołanie z przywróceniem
+PROBA --biegi --fit      kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 4), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+mobile-logowanie
+mobile-odbior
+Logowanie • odmowa, Enter, przycisk, zmiana konta
+x-historia
+Historia • przejście między 31 wpisami w chronionej sesji
+x-import
+mobile-dzien
+mobile-ruch
+android-offline
+Offline • 1/16, anulowanie transakcji, powrót po 8/16 i 16/16
+ix-archiwum
+xi-jedzenie
+mobile-historia
+Kod kontrolny i historia po odświeżeniu zgodne
+x-ocena
+ix-plan
+xii-przepis
+iron-bilans
+xvi-makro
+noc-etykieta-po
+Dwa tygodnie i posiłki • czas polski w dwóch strefach urządzenia
+Oryginalne wejście • rejestracja i powrót do logowania
+PROBA --telefon          kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), appassets.androidplatform.net (wirtualny 36), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+noc-kolejka
+iron-sala
+xii-trening
+xii-pion
+xiii-pion
+iron-paszport
+xii-wizyta
+Trening wizyty · przerwa, wznowienie, 16 ruchów i jedno wejście
+PROBA --wizyta --kolejka kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 3), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+studio-cykl
+studio-cykl-klient
+PROBA --cykl             kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 2), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+Lokalne polskie głosy Chrome 0
+xii-podcast
+xiii-glos
+xix-stop
+iron-zgoda
+Próba napisów, zgoda i jej cofnięcie
+PROBA --podcast          kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 3), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+noc-studio
+Pełny ekran • NIEPOTWIERDZONY: przeglądarka go nie dała, pokaz wypełnia okno
+noc-pelny
+noc-zaproszenie
+Dwie trasy, brak głosu, pauza, pominięcie, Escape, Stop i powrót
+PROBA --pokaz            kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 3), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+{
+  etap: 'World',
+  zdarzenie: 'otwarcie',
+  ms: 1482,
+  odlaczona: false,
+  awaria: false
+}
+world
+{
+  etap: 'World',
+  zdarzenie: 'gotowy renderer',
+  ms: 4737,
+  odlaczona: false,
+  awaria: false
+}
+{ dystans: 27, punkty: 10 }
+{"start":3212.5,"klatki":68,"max":233.39999999999964,"ponad150":13,"przerwy":[],"pamiec":23875480,"koniec":12409.400000000373,"pamiecPo":27422342,"utrata":false}
+{ zmiany: 1 }
+world-bieg
+{ fps: '8 FPS', rysuje: 'procesor', utrata: false, widoczna: true }
+{
+  klatki: 90,
+  pominiete: 0,
+  ponad150: 19,
+  maxRaf: 666.5999999999985,
+  maxKrok: 666.5999999999985,
+  seria: 0,
+  maxSeria: 0,
+  wzorzec: 'przerwa między wywołaniami',
+  slad: [
+    {
+      m: 29,
+      raf: 166.70000000000073,
+      krok: 166.70000000000073,
+      realnie: 168.40000000037253,
+      zwloka: 2.5000000005584297,
+      pominiete: 0,
+      logika: 0.30000000074505806,
+      render: 3.599999999627471
+    },
+    {
+      m: 32,
+      raf: 166.6999999999989,
+      krok: 166.6999999999989,
+      realnie: 163.90000000037253,
+      zwloka: 9.500000000372893,
+      pominiete: 0,
+      logika: 0.2999999998137355,
+      render: 2.6000000005587935
+    },
+    {
+      m: 33,
+      raf: 150,
+      krok: 150,
+      realnie: 151.69999999925494,
+      zwloka: 13.599999999813008,
+      pominiete: 0,
+      logika: 0.19999999925494194,
+      render: 2.300000000745058
+    },
+    {
+      m: 34,
+      raf: 183.29999999999927,
+      krok: 183.29999999999927,
+      realnie: 180.70000000018626,
+      zwloka: 4.2000000001862645,
+      pominiete: 0,
+      logika: 0.20000000018626451,
+      render: 3.099999999627471
+    },
+    {
+      m: 35,
+      raf: 666.5999999999985,
+      krok: 666.5999999999985,
+      realnie: 664.1000000005588,
+      zwloka: 0.6000000003732566,
+      pominiete: 0,
+      logika: 1.5,
+      render: 2.5
+    }
+  ]
+}
+{ czasy: [ 1.5, 2.5 ] }
+iron-pauza
+{ opoznienie: 667, rozszerzenie: true }
+{
+  etap: 'World',
+  zdarzenie: 'zapis',
+  ms: 20662,
+  odlaczona: false,
+  awaria: false
+}
+Tylko World i zapis rozgrywki
+PROBA --world            kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 4), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+(node:165684) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Chromium 156.0.8078.79
+OK · profile, znajomi, wpis, komentarz, cofnięcie, cele, odznaki, stara sesja, wylogowanie
+PROBA heritage           kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 3), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK · Control Center Pro: wejście, rejestracja, nowa organizacja, zaproszenia, członkowie, role, relacje, zgody per zakres, zmiana organizacji, odejście, powiadomienia, telefon
+PROBA control-center     kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 3), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+Konta BiegaMy.run w One: logowanie, pierwsze wejście, drugi składnik i jego ustawienie, ekrany One, przeładowanie, odnawianie i unieważnienie sesji, moderator, kopia danych, usunięcie. Żądań do One: 826, poza komputer: 0.
+PROBA konta              kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 6), clients2.google.com (przegladarka 2), update.googleapis.com (przegladarka 4)
+PROBA zegarek: zgoda, powrót, lista, decyzja, biegi w One, plan na zegarek, kod ręczny, rozłączenie · obce żądania 0 · błędy strony 0
+PROBA zegarek            kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 4), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK: puste studio, własne zajęcia i terminy, karnet, wizyta, cel tygodnia i plan po rozstaniu z trenerką
+PROBA studio             kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 4), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK: dzień studia z urządzeniami, zajęciami na żywo i ligą oraz pierwszy dzień pustego studia
+PROBA studio-os          kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+OK: ekranów 200 · ról 7 · bez słów o danych testowych, śladów błędów i przewijania w bok
+PROBA ekrany             kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 6), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+OK: ekranów 174 · ról 1 · bez słów o danych testowych, śladów błędów i przewijania w bok
+PROBA ekrany-las-b2      kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 6), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+OK: ekranów 128 · ról 1 · bez słów o danych testowych, śladów błędów i przewijania w bok
+PROBA ekrany-las-f1      kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 6), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+OK: ekranów 123 · ról 1 · bez słów o danych testowych, śladów błędów i przewijania w bok
+PROBA ekrany-gorka-b2    kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 6), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+OK · Signature na 360, 390, 768, 1080, 1920 px
+PROBA signature          kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK · 16 stron publicznych na 360, 390, 768, 1080, 1920 px · wybór celu i roli, pierwsze wejście trenera i zawodnika, powrót
+PROBA publiczna          kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 4), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK: powrót do aplikacji, wybór pliku, chwilowy i dłuższy brak sieci, dostęp odebrany w tle
+PROBA aplikacja          kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 4), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK: przez HTTPS działa logowanie, One, Kalendarz, World, Czesław Next, instalacja i powrót do konta
+PROBA https              kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 3), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK: strona zapasowa, plan na życzenie, przerwa serwera, wiadomość o nowym wydaniu, wyłącznik i wylogowanie
+PROBA offline            kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 6), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+OK · FIT w przeglądarce: plik, przypisanie, rezygnacja, zatwierdzenie, plan, cel, odznaki, publikacja, komentarz, skrzynka, wycofanie, bieg GPX bez planu na liście, podobny trening jako pytanie, organizacja bez dopuszczenia
+PROBA fit                kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 4), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK · tydzień, opis, ręczny bieg, przypisanie, dwie sesje, bez obcych żądań
+PROBA tydzien            kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 3), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK  przeglądarka milczy · pokaz wypełnia okno 
+OK  przeglądarka milczy · osoba wie dlaczego 
+OK  przeglądarka milczy · Stop wraca na stronę 
+OK  przeglądarka milczy · pokaz trwa dalej 
+OK  przeglądarka milczy · Escape wraca na stronę 
+OK  przeglądarka milczy · zamyka też przycisk na ekranie 
+OK  przeglądarka odmawia · pokaz wypełnia okno 
+OK  przeglądarka odmawia · osoba wie dlaczego 
+OK  przeglądarka odmawia · Stop wraca na stronę 
+OK  przeglądarka odmawia · pokaz trwa dalej 
+OK  przeglądarka odmawia · Escape wraca na stronę 
+OK  przeglądarka odmawia · zamyka też przycisk na ekranie 
+OK  przeglądarka nie zna pełnego ekranu · pokaz wypełnia okno 
+OK  przeglądarka nie zna pełnego ekranu · osoba wie dlaczego 
+OK  przeglądarka nie zna pełnego ekranu · Stop wraca na stronę 
+OK  przeglądarka nie zna pełnego ekranu · pokaz trwa dalej 
+OK  przeglądarka nie zna pełnego ekranu · Escape wraca na stronę 
+OK  przeglądarka nie zna pełnego ekranu · zamyka też przycisk na ekranie 
+OK  zgoda się spóźnia · pokaz wypełnia okno 
+OK  spóźniona zgoda przejmuje obraz 
+OK  zamknięcie kończy pełny ekran 
+OK  zgoda po zamknięciu jest odsyłana 
+OK  telefon · pokaz wypełnia okno 
+OK  telefon · nic nie wystaje poza ekran 
+OK  ta przeglądarka · prawdziwy pełny ekran 156.0.8078.79
+OK  ta przeglądarka · Stop wraca na stronę 
+POKAZ 26 z 26
+PROBA pelny-ekran        kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 3), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK  zdjęcie 12 Mpx z telefonu, bokiem · 5.1 MB · wysłano 1440x1920, 335 KB, przygotowanie 861 ms, serwer 200
+OK    mieści się w limicie serwera i nie niesie miejsca ani modelu telefonu 
+OK    właściwy obrót i proporcje (1440, 1920)(230, 20, 21)
+OK  zdjęcie 50 Mpx · 8.8 MB · wysłano 1920x1440, 96 KB, przygotowanie 1669 ms, serwer 200
+OK    mieści się w limicie serwera i nie niesie miejsca ani modelu telefonu 
+OK    właściwy obrót i proporcje (1920, 1440)(230, 20, 21)
+OK  panorama · 9.5 MB · wysłano 1920x400, 45 KB, przygotowanie 1145 ms, serwer 200
+OK    mieści się w limicie serwera i nie niesie miejsca ani modelu telefonu 
+OK    właściwy obrót i proporcje (1920, 400)(230, 20, 21)
+OK  nocne zdjęcie z samym szumem · 12.3 MB · wysłano 1229x922, 464 KB, przygotowanie 934 ms, serwer 200
+OK    mieści się w limicie serwera i nie niesie miejsca ani modelu telefonu 
+OK  zrzut ekranu PNG · 6.4 MB · wysłano 886x1920, 36 KB, przygotowanie 398 ms, serwer 200
+OK    mieści się w limicie serwera i nie niesie miejsca ani modelu telefonu 
+OK    właściwy obrót i proporcje (886, 1920)(231, 43, 42)
+OK    przezroczyste tło jest białe, nie czarne 
+OK  obraz WebP z galerii · 0.1 MB · wysłano 1600x1200, 152 KB, przygotowanie 87 ms, serwer 200
+OK    mieści się w limicie serwera i nie niesie miejsca ani modelu telefonu 
+OK    właściwy obrót i proporcje (1600, 1200)(230, 20, 21)
+OK  małe zdjęcie · 0.2 MB · wysłano 1600x1200, 181 KB, przygotowanie 68 ms, serwer 200
+OK    mieści się w limicie serwera i nie niesie miejsca ani modelu telefonu 
+OK    właściwy obrót i proporcje (1600, 1200)(230, 20, 21)
+OK  zdjęcie 108 Mpx · odmowa ze zrozumiałym powodem · Zdjęcie ma ponad 65 mln pikseli. Wybierz zrobione w zwykłej rozdzielczości aparatu.
+OK  plik 41 MB · odmowa ze zrozumiałym powodem · Plik ma ponad 40 MB. Wybierz mniejsze zdjęcie.
+OK  format nieznany przeglądarce · odmowa ze zrozumiałym powodem · Tego pliku nie da się tu otworzyć jako zdjęcia. Wybierz plik JPEG do 1 MiB.
+OK  bez błędów na stronie []
+ZDJĘCIA 25 z 25
+PROBA zdjecia            kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 4), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+2026-12-22T12:00:00Z · zwykłe południe · BŁĄD
+node:path:1339
+      validateString(arg, 'path');
+      ^
+
+TypeError [ERR_INVALID_ARG_TYPE]: The "path" argument must be of type string. Received null
+    at join (node:path:1339:7)
+    at musi (file:///workspace/GC/clean/one/supabase-test/postgres.mjs:13:35)
+    at postgres (file:///workspace/GC/clean/one/supabase-test/postgres.mjs:14:3)
+    at staraBaza (file:///workspace/GC/clean/one/migracja/stara-probna.mjs:233:12)
+    at scena (file:///workspace/GC/clean/one/migracja/swiat-probny.mjs:11:57)
+    at file:///workspace/GC/clean/one/migracja/serwer-probny.mjs:16:67 {
+  code: 'ERR_INVALID_ARG_TYPE'
+}
+
+Node.js v24.12.0
+Traceback (most recent call last):
+  File "/workspace/GC/clean/one/convergence/proba-historii.py", line 40, in <module>
+    assert url.startswith('http://127.0.0.1:'), url
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+2026-12-24T23:30:00Z · po północy, a 60 i 61 dni wcześniej wypada zmiana czasu · BŁĄD
+node:path:1339
+      validateString(arg, 'path');
+      ^
+
+TypeError [ERR_INVALID_ARG_TYPE]: The "path" argument must be of type string. Received null
+    at join (node:path:1339:7)
+    at musi (file:///workspace/GC/clean/one/supabase-test/postgres.mjs:13:35)
+    at postgres (file:///workspace/GC/clean/one/supabase-test/postgres.mjs:14:3)
+    at staraBaza (file:///workspace/GC/clean/one/migracja/stara-probna.mjs:233:12)
+    at scena (file:///workspace/GC/clean/one/migracja/swiat-probny.mjs:11:57)
+    at file:///workspace/GC/clean/one/migracja/serwer-probny.mjs:16:67 {
+  code: 'ERR_INVALID_ARG_TYPE'
+}
+
+Node.js v24.12.0
+Traceback (most recent call last):
+  File "/workspace/GC/clean/one/convergence/proba-historii.py", line 40, in <module>
+    assert url.startswith('http://127.0.0.1:'), url
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+2026-12-31T23:10:00Z · w Polsce już nowy rok, w UTC jeszcze stary · BŁĄD
+node:path:1339
+      validateString(arg, 'path');
+      ^
+
+TypeError [ERR_INVALID_ARG_TYPE]: The "path" argument must be of type string. Received null
+    at join (node:path:1339:7)
+    at musi (file:///workspace/GC/clean/one/supabase-test/postgres.mjs:13:35)
+    at postgres (file:///workspace/GC/clean/one/supabase-test/postgres.mjs:14:3)
+    at staraBaza (file:///workspace/GC/clean/one/migracja/stara-probna.mjs:233:12)
+    at scena (file:///workspace/GC/clean/one/migracja/swiat-probny.mjs:11:57)
+    at file:///workspace/GC/clean/one/migracja/serwer-probny.mjs:16:67 {
+  code: 'ERR_INVALID_ARG_TYPE'
+}
+
+Node.js v24.12.0
+Traceback (most recent call last):
+  File "/workspace/GC/clean/one/convergence/proba-historii.py", line 40, in <module>
+    assert url.startswith('http://127.0.0.1:'), url
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+2027-01-31T23:10:00Z · w Polsce już nowy miesiąc, w UTC jeszcze stary · BŁĄD
+node:path:1339
+      validateString(arg, 'path');
+      ^
+
+TypeError [ERR_INVALID_ARG_TYPE]: The "path" argument must be of type string. Received null
+    at join (node:path:1339:7)
+    at musi (file:///workspace/GC/clean/one/supabase-test/postgres.mjs:13:35)
+    at postgres (file:///workspace/GC/clean/one/supabase-test/postgres.mjs:14:3)
+    at staraBaza (file:///workspace/GC/clean/one/migracja/stara-probna.mjs:233:12)
+    at scena (file:///workspace/GC/clean/one/migracja/swiat-probny.mjs:11:57)
+    at file:///workspace/GC/clean/one/migracja/serwer-probny.mjs:16:67 {
+  code: 'ERR_INVALID_ARG_TYPE'
+}
+
+Node.js v24.12.0
+Traceback (most recent call last):
+  File "/workspace/GC/clean/one/convergence/proba-historii.py", line 40, in <module>
+    assert url.startswith('http://127.0.0.1:'), url
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+
+PROBA historia           kod 1 · nieoczekiwane brak · inne brak
+node:path:1339
+      validateString(arg, 'path');
+      ^
+
+TypeError [ERR_INVALID_ARG_TYPE]: The "path" argument must be of type string. Received null
+    at join (node:path:1339:7)
+    at musi (file:///workspace/GC/clean/one/supabase-test/postgres.mjs:13:35)
+    at postgres (file:///workspace/GC/clean/one/supabase-test/postgres.mjs:14:3)
+    at staraBaza (file:///workspace/GC/clean/one/migracja/stara-probna.mjs:233:12)
+    at scena (file:///workspace/GC/clean/one/migracja/swiat-probny.mjs:11:57)
+    at file:///workspace/GC/clean/one/hosting/przejscie/serwer-probny.mjs:20:76
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5) {
+  code: 'ERR_INVALID_ARG_TYPE'
+}
+
+Node.js v24.12.0
+Traceback (most recent call last):
+  File "/workspace/GC/clean/one/hosting/przejscie/proba-pwa.py", line 24, in <module>
+    assert url.startswith('https://localhost:'), url
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError
+PROBA przejscie          kod 1 · nieoczekiwane brak · inne brak
+(node:202772) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+OK · profile, odznaki, obserwowanie, relacje, trening, komentarz, skrzynka, blokada, offline i odświeżenie
+Hosty {'127.0.0.1:42975'}
+PROBA beta-relacje       kod 0 · nieoczekiwane brak · inne brak
+(node:203076) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+OK · podgląd, błąd formatu, moderacja, prywatność, usunięcie
+Hosty {'127.0.0.1:44147'}
+PROBA beta-foto          kod 0 · nieoczekiwane brak · inne brak
+/workspace/rc3-linux/tmp/one-odbior-Ae8y2g
+✔ FIT i GPX • odczyt, decyzja i restart (3183.289732ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3275.238094
+PROBA atleta-kalendarz   kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 2), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+/workspace/rc3-linux/tmp/one-odbior-OxIJ4g
+✔ FIT i GPX • odczyt, decyzja i restart (4650.023365ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4765.185929
+PROBA atleta-gpx         kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 2), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+/workspace/rc3-linux/tmp/one-odbior-AmvpG8
+✔ Real Athlete • strony, przyciski, zmiana planu i trwałość celu (6223.974379ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6327.502129
+PROBA atleta-wiadomosci  kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 3), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+/workspace/rc3-linux/tmp/one-odbior-Y5YSqd
+✔ Real Athlete • strony, przyciski, zmiana planu i trwałość celu (6251.50043ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6436.923231
+PROBA atleta-generator   kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 3), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+/workspace/rc3-linux/tmp/one-odbior-37kYZ6
+Jedzenie, profil, komunikacja
+Pierwsza seria 8/16. Przerwa 10 s i pokaz 5 s.
+Mobilność 16/16
+Wizyta 4 → 3
+✔ Real Athlete • strony, przyciski, zmiana planu i trwałość celu (43207.159053ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 43316.522419
+PROBA atleta             kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+Dane o zdrowiu: trzy osobne pytania, One bez żadnej zgody, plik bez tętna, bieg bez oceny, zgoda, zapis i cofnięcie. Żądań do One: 614, poza komputer: 0
+PROBA zdrowie            kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 4), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK · jeden plan
+OK · rozmowa pod treningiem
+OK · prawda na ekranie
+OK · pelny dziennik
+OK · plan i wykonanie
+OK · warsztat trenera
+OK · forma i analiza
+OK · samodzielnosc
+OK · komunikacja
+OK · zawody
+OK · jadlospis
+OK · zywienie
+OK · caly dzien zawodnika
+OK · caly dzien trenera
+PROBA dziennik           kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 6), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+OK · Czesław: menu, plan, dziennik, profil, panel trenera, propozycja z zatwierdzeniem, pamięć i jej usunięcie, bez obcych żądań
+PROBA czeslaw            kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 4), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+studio zbudowane
+trener sprawdzony
+Czesław sprawdzony
+bieg zapisany, ulica rośnie · miejsc 5 i 6
+studio i jezioro sprawdzone
+ekranów z menu 35
+Trasa Dyrektora przeszła: trener, zawodnik, Czesław, bieg, studio, jezioro i miasto w jednym produkcie
+PROBA trasa              kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 6), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+Próby z błędem albo nieoczekiwanym ruchem

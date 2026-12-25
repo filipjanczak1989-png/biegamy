@@ -1,0 +1,147 @@
+1 Wykryto bramka-fit.mjs ok=odpowiedz===true → ok=!!odpowiedz
+2 Wykryto bramka-fit.mjs sprawdz(p.kontekst(s)) → void 0
+3 Wykryto bramka-fit.mjs !zapis||zapis.podpis===podpis → true
+4 Wykryto bramka-fit.mjs wybor.wpis===x.id → true
+5 Wykryto bramka-fit.mjs wybor.dziennik===m.wersja → true
+6 Wykryto bramka-fit.mjs wymagaj(!potwierdz()?.then,409) → wymagaj(true,409)
+7 Wykryto platforma.mjs idSesjiImportu&&lista.some → false&&lista.some
+8 Wykryto platforma.mjs +widoczne,trwale → +zdarzenia.length,trwale
+9 Wykryto pomiar-biegu.mjs q.id===idWpisu(args,format)&&(!tenSam → (!tenSam
+10 Wykryto pomiar-biegu.mjs wiersze.slice(0,20) → wiersze.slice(0,21)
+11 Wykryto pomiar-biegu.mjs JSON.parse(plik.dane)[2].some(Boolean) → true
+12 Wykryto widok-fit.mjs p?.tetno!=null → p!=null
+13 Wykryto widok-fit.mjs p.raz+1===w.raz → true
+14 Wykryto widok-fit.mjs Math.max(...tempa)-Math.min(...tempa) → Math.max(...tempa)
+15 Wykryto widok-fit.mjs r.wpisy.filter(x=>x.etap<0).length → ilePrzerw
+16 Wykryto lapy.mjs (remis(dp[i][j+1])?4:0) → 0
+17 Wykryto lapy.mjs Math.abs(d)<=0.15 → Math.abs(d)<0.15
+18 Wykryto lapy.mjs nr>ostatni → nr>=ostatni
+19 Wykryto lapy.mjs sekundy*1000/metry → sekundy*1000/(metry+1)
+20 Wykryto okres.mjs w.data>koniec → w.data>=koniec
+21 Wykryto pomiar-biegu.mjs trener&&importy.length&&!ocena(args,odbiorca,true) → false
+22 Wykryto pomiar-biegu.mjs trener?{}:{hash,lapy,mapa,id:idWpisu(args,format)} → {hash,lapy,mapa,id:idWpisu(args,format)}
+23 Wykryto pomiar-biegu.mjs if(oc?.dla) → if(false)
+24 Wykryto pomiar-biegu.mjs q.nr===nr&&(!nr||ostatni) → (!nr||ostatni)
+25 Wykryto glos.mjs if(doPamieci)return true → if(w.publiczny)return true
+26 Wykryto glos.mjs stan?.zgoda===true → true
+27 Wykryto glos.mjs stan.wersja===w.wersja → true
+28 Wykryto glos.mjs tak&&!doPamieci?potwierdz:null → null
+29 Wykryto pomiar-biegu.mjs tempo>=cel.tempo → tempo>cel.tempo
+30 Wykryto pomiar-biegu.mjs tempo<=(cel.tempoDo → tempo<(cel.tempoDo
+31 Wykryto pomiar-biegu.mjs w.dla===odbiorca → true
+32 Wykryto pomiar-biegu.mjs wymagaj(znacznik===q.znacznik,409) → wymagaj(true,409)
+33 Wykryto pomiar-biegu.mjs if(aktualna||!trener) → if(true)
+34 Wykryto pomiar-biegu.mjs uwagi[0].tekst===tekst → true
+35 Wykryto pomiar-biegu.mjs n.okres=? → n.okres<>?
+36 Wykryto pomiar-biegu.mjs SET odczyt=? WHERE nr=? AND odczyt IS NULL → SET odczyt=? WHERE nr=?
+37 Wykryto pomiar-biegu.mjs n.ocena=(SELECT MAX → n.ocena<=(SELECT MAX
+38 Wykryto pomiar-biegu.mjs q.nr===historia.length → true
+39 Wykryto pomiar-biegu.mjs historia.length>0&&q.nr → q.nr
+40 Wykryto pomiar-biegu.mjs if(nowy&&stary?.dlaTrenera) → if(false)
+41 Wykryto pomiar-biegu.mjs !zapis||b.aktualna → true
+42 Wykryto pomiar-biegu.mjs powtorzenie||nr===historia.length → powtorzenie||true
+43 Wykryto pomiar-biegu.mjs if(!powtorzenie)zapisz.run → zapisz.run
+44 Wykryto okres.mjs if(dzien(koniec)<ms) → if(dzien(koniec)<=ms)
+45 Wykryto okres.mjs w.data>doDnia → w.data>=doDnia
+46 Wykryto odcinki.mjs w.strefa<=5 → true
+47 Wykryto odcinki.mjs w.kadencja<=300 → true
+48 Wykryto odcinki.mjs pauza*(powtorzenia-1) → pauza*powtorzenia
+49 Wykryto odcinki.mjs w.tempoDo>tempo → true
+50 Wykryto odcinki.mjs przerwa*(powtorzenia-1) → przerwa*powtorzenia
+51 Wykryto odcinki.mjs tempo>=1 → tempo>=0
+52 Wykryto odcinki.mjs powtorzenia>1||przerwa===0 → true
+53 Wykryto platforma.mjs if(!wycofano)return → return
+54 Wykryto platforma.mjs s!==autor&&s.podcast → s.podcast
+55 Wykryto glos.mjs priorytet<aktywny.priorytet → false
+56 Wykryto glos.mjs x.priorytet>priorytet → x.priorytet>=priorytet
+57 Wykryto glos.mjs lista.length=0 → lista.length=lista.length
+58 Wykryto glos.mjs if(id!==numer)return → if(false)return
+59 Wykryto glos.mjs v.localService===true → true
+60 Wykryto glos.mjs if(!pauza)czas=ms() → if(!pauza)czas=0
+61 Wykryto glos.mjs Math.min(4,Math.round → Math.min(2,Math.round
+62 Wykryto piper.mjs !Object.hasOwn(q,'wersja')&&publiczne.includes(tekst) → publiczne.includes(tekst)
+63 Wykryto piper.mjs !stan.zgoda|| → 
+64 Wykryto piper.mjs !stan.dziennik.at(-1)?.mowa|| → 
+65 Wykryto piper.mjs stan.wersja!==wersja|| → 
+66 Wykryto piper.mjs if(!lista.includes(model)|| → if(
+67 Wykryto okres.mjs ((d.getUTCDay()+6)%7) → d.getUTCDay()
+68 Wykryto okres.mjs w.data<od||w.data>doDnia → w.data>doDnia
+69 Wykryto okres.mjs znane.has(w.id)|| → 
+70 Wykryto okres.mjs wykonano/razem → wykonano/plan
+71 Wykryto okres.mjs zDystansem?wykonano:null → wykonano
+72 Wykryto okres.mjs metry<0 → metry<=0
+73 Wykryto posilki.mjs w.data<=data&&(!cel → w.data<data&&(!cel
+74 Wykryto posilki.mjs w.data>=cel.data → true
+75 Wykryto posilki.mjs w.data>=cel.data → w.data>cel.data
+76 Wykryto posilki.mjs x>0&&x<=5000 → x>=0&&x<=5000
+77 Wykryto posilki.mjs if(!cel)continue → if(!cel)return wynik
+78 Wykryto posilki.mjs wynik.braki++ → wynik.puste++
+79 Wykryto posilki.mjs wpis.id=q.produktId → wpis.id=nowy.wersja
+80 Wykryto posilki.mjs if(aktualizacja)sprawdz(q.przelicz===true,409) → if(aktualizacja)sprawdz(true,409)
+81 Wykryto posilki.mjs wpis.id=q.przepisId → wpis.id=nowy.wersja
+82 Wykryto posilki.mjs (6-i)*86400000 → (5-i)*86400000
+83 Wykryto posilki.mjs d.lista.length?d.kcal:null → d.kcal||null
+84 Wykryto posilki.mjs Math.round(g*10) → Math.round(g)
+85 Wykryto posilki.mjs porcje?suma.map(x=>x/10):null} → suma.map(x=>x/10)}
+86 Wykryto terminy.mjs w.metry,czasPlanu(w) → w.metry
+87 Wykryto terminy.mjs !mieszane.has(w.data) → true
+88 Wykryto terminy.mjs porownaj(w)===porownaj(q) → true
+89 Wykryto terminy.mjs szczegoly(a.klucz,nr,w) → void 0
+90 Wykryto terminy.mjs if(!ponowienie){
+        wymagaj(wersja===q.wersja,409) → if(true){
+        wymagaj(wersja===q.wersja,409)
+91 Wykryto terminy.mjs wymagaj(wersja===q.wersja,409) → wymagaj(true,409)
+92 Wykryto terminy.mjs ORDER BY data,id → ORDER BY id
+93 Wykryto terminy.mjs wersja<=? ORDER BY wersja DESC LIMIT ? → wersja<? ORDER BY wersja DESC LIMIT ?
+94 Wykryto terminy.mjs wersja===lista.get(...klucz)?.wersja → true
+95 Wykryto terminy.mjs wymagaj(autor===k.konto,403) → wymagaj(true,403)
+96 Wykryto terminy.mjs q.metry>0 → q.metry>=0
+97 Wykryto terminy.mjs AND n.wersja>b.wersja → AND 0
+98 Wykryto terminy.mjs AND decyzja<>'odwołano' → AND 1
+99 Wykryto terminy.mjs ostatni.decyzja===decyzja → true
+100 Wykryto terminy.mjs (stary.decyzja==='odwołano')===(decyzja==='przywrócono') → true
+101 Wykryto terminy.mjs !zajete.has(sygnatura(w)) → true
+102 Wykryto terminy.mjs (lista.get(...a.klucz)?.wersja??0)===a.wersja → true
+103 Wykryto terminy.mjs lista.get(...a.klucz)?.wersja===wersja → true
+104 Wykryto terminy.mjs wersja-nr → wersja
+105 Wykryto plan-importu.mjs !zajete.has(p.id) → true
+106 Wykryto plan-importu.mjs stan().wersja===raport.wersja → true
+107 Wykryto plan-importu.mjs w?.athlete_id===dane.zawodnik → true
+108 Wykryto plan-importu.mjs wiarygodny?plan.id:null → plan.id
+109 Wykryto historia-serii.mjs biezace.has(dzien) → wyniki.some(w=>w.aktualna&&w.dzien===dzien)
+110 Wykryto historia-serii.mjs nr<? ORDER BY nr DESC LIMIT 31 → nr<=? ORDER BY nr DESC LIMIT 31
+111 Wykryto historia-serii.mjs poNumerze.get(...zakres,q.przed) → true
+112 Wykryto platforma.mjs JSON.stringify([trener,a.okresZgody??0]) → JSON.stringify([trener,0])
+113 Wykryto odczucia.mjs !wpis.dlaTrenera||mozna → true
+114 Wykryto odczucia.mjs wersja===wpis.wersja → true
+115 Wykryto odczucia.mjs w.comment.length<=500 → true
+116 Wykryto historia-serii.mjs r.dla!==odbiorca → false
+117 Wykryto historia-serii.mjs if(nowy&&poprzedni?.dlaTrenera) → if(false)
+118 Wykryto posilki.mjs porcja.energia===wynik.kcal → true
+119 Wykryto posilki.mjs gramy>0&&gramy<=5000 → true
+120 Wykryto posilki.mjs <=100.00001,503 → <=200,503
+121 Wykryto posilki.mjs makro.every(x=>Number.isFinite(x)&&x>=0)&&makro.reduce((s,x)=>s+x,0)<=100.00001,503 → true,503
+122 Wykryto posilki.mjs porcje?suma.map(x=>x/10):null,porcje → suma.map(x=>x/10),porcje
+123 Wykryto posilki.mjs q.data<=dzis → true
+124 Wykryto posilki.mjs new Date(ms).toISOString().slice(0,10)===q.data → true
+125 Wykryto platforma.mjs if(aktywny&&(karnet||klient.wejscia>0)) → if(karnet||klient.wejscia>0)
+126 Wykryto platforma.mjs z.kolejka.shift() → z.kolejka.pop()
+127 Wykryto platforma.mjs z.kolejka.indexOf(id)+1 → 1
+128 Wykryto platforma.mjs 
+      utrwal(new Map(),odwolane,[...wizyty,...zmiany]) → 
+      utrwal(new Map(),odwolane,[...wizyty,zmiany[0]])
+129 Wykryto platforma.mjs Object.keys(q).sort().join(',')==='cykl,zajecia' → true
+130 Wykryto platforma.mjs wLokalizacji(k,z)&&!z.obecni.includes(id) → true
+131 Wykryto platforma.mjs wymagaj(cykl===(z.cykle?.get(k.id)??0),409) → wymagaj(true,409)
+132 Wykryto platforma.mjs wymagaj(!z.obecni.includes(k.id),409) → wymagaj(true,409)
+133 Wykryto platforma.mjs k.wejscia-- → k.wejscia-=2
+134 Wykryto platforma.mjs odtworzWizyty(migawka.wizyty) → odtworzWizyty([])
+135 Wykryto platforma.mjs if(!wLokalizacji(k,z)||!z.lista.includes(id)) → if(!wLokalizacji(k,z))
+136 Wykryto platforma.mjs wymagaj(dostepDoWizyt(k))
+      const wpisy=[] → wymagaj(true)
+      const wpisy=[]
+137 Wykryto world/gra.mjs gl.clientWaitSync(znacznik,0,0) → gl.clientWaitSync(znacznik,0,1)
+138 Wykryto world/gra.mjs dt<0||dt>.5 → dt<0||dt>=.5
+139 Wykryto world/gra.mjs dt<0||dt>.5 → dt<0||dt>1
+140 Wykryto world/gra.mjs if(meta)dt=(petla-s.m)/s.v → 
+Wykryto wszystkie 140

@@ -1,0 +1,42 @@
+(node:4245) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Kontrola pakietów, odrębny zapis wyboru, konflikt, restart i powrót (227.189672ms)
+✔ Odmowa obcego źródła, błędnej sesji i komendy. Start na stałym porcie i zachowanie ścieżek (619.540421ms)
+✔ Przerwany i zmieniony transfer HTTPS nie stają się aktywnym wydaniem (133.994304ms)
+✖ QR wyłącznie do samodzielnego hosta HTTPS (4.511375ms)
+✔ Dwa skróty, jeden serwer i jedno otwarcie, powrót po zamknięciu (84.912849ms)
+(node:4246) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Błąd przeglądarki zamyka panel, zwalnia blokadę i nie powtarza startu (28.522922ms)
+✔ Awaria wydania blokuje kolejne wywołania aż do świadomego wznowienia (2.608869ms)
+✔ Błąd blokuje start przez HTTP, /stan i błędna sesja go nie wznawiają (358.603561ms)
+✔ Osobny proces skrótu korzysta ze wspólnej blokady, nie otwiera drugiej instancji (232.003052ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 8
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1894.477255
+
+✖ failing tests:
+
+test at one/delivery/centrum.test.mjs:85:1
+✖ QR wyłącznie do samodzielnego hosta HTTPS (4.511375ms)
+  Error: Cannot find module '/workspace/biegamy-cloud-lab/node_modules/node-linux-x64/bin/node_modules/npm/node_modules/qrcode-terminal/vendor/QRCode'
+  Require stack:
+  - /workspace/GC/centrum/one/delivery/wydania.mjs
+      at Module._resolveFilename (node:internal/modules/cjs/loader:1421:15)
+      at defaultResolveImpl (node:internal/modules/cjs/loader:1059:19)
+      at resolveForCJSWithHooks (node:internal/modules/cjs/loader:1064:22)
+      at Module._load (node:internal/modules/cjs/loader:1227:37)
+      at TracingChannel.traceSync (node:diagnostics_channel:328:14)
+      at wrapModuleLoad (node:internal/modules/cjs/loader:245:24)
+      at Module.require (node:internal/modules/cjs/loader:1504:12)
+      at require (node:internal/modules/helpers:152:16)
+      at qr (file:///workspace/GC/centrum/one/delivery/wydania.mjs:111:12)
+      at TestContext.<anonymous> (file:///workspace/GC/centrum/one/delivery/centrum.test.mjs:88:11) {
+    code: 'MODULE_NOT_FOUND',
+    requireStack: [ '/workspace/GC/centrum/one/delivery/wydania.mjs' ]
+  }

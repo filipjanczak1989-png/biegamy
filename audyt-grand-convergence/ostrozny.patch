@@ -1,0 +1,46 @@
+diff --git a/one/genesis/przebieg.mjs b/one/genesis/przebieg.mjs
+index 3cc52a9c..8b727e59 100644
+--- a/one/genesis/przebieg.mjs
++++ b/one/genesis/przebieg.mjs
+@@ -1,7 +1,8 @@
+ import {spawn} from 'node:child_process'
+ 
+-// Rodzaje niepowodzeń, które coś mówią o kodzie: asercja, wyjątek, odrzucona obietnica, padnięty krok przygotowania. Sam limit czasu nie mówi nic.
+-const DOWOD=/failureType: '(?:testCodeFailure|uncaughtException|unhandledRejection|hookFailed)'/
++// Konserwatywna kwalifikacja QA. Inne wyjątki wymagają odrębnego dowodu.
++const ASERCJA=/^ +code: 'ERR_ASSERTION'$/m
++const NIEPELNE=/^ +failureType: '(?:hookFailed|testTimeoutFailure|cancelledByParent)'|^ +code: '(?:ENOENT|EACCES|ENOSPC|EADDRINUSE|ECONNREFUSED|ERR_MODULE_NOT_FOUND)'/m
+ // Jeden nadzorowany proces na sterownik. Błąd środowiska lub limit nigdy nie jest dowodem wykrycia mutacji.
+ // --test-force-exit: zostawiony serwer nie trzyma procesu po ostatnim teście, więc powód niepowodzenia zawsze trafia do wyniku.
+ let aktywny=false
+@@ -35,8 +36,11 @@ export async function przebieg(pliki,{limit=180000,test=60000,wzor=null}={}){
+         if(blad)return zle(blad)
+         if(limitCzasu)return zle(Object.assign(Error('Przerwano proces testowy: limit czasu'),{limit:true}))
+         if(sygnal||![0,1].includes(kod))return zle(Error('Przerwano proces testowy: '+(sygnal??kod)))
+-        const czysty=kod===0&&/^# pass [1-9]/m.test(wynik)
+-        ok({czysty,dowod:!czysty&&DOWOD.test(wynik)})
++        const nazwany=wynik.split('\n').some(l=>l.startsWith('# Subtest: ')&&!/\.[cm]?js$/.test(l))
++        const zakonczone=nazwany&&/^# tests [1-9]/m.test(wynik)&&/^# cancelled 0$/m.test(wynik)
++        const czysty=kod===0&&zakonczone&&/^# pass [1-9]/m.test(wynik)
++        const dowod=kod===1&&zakonczone&&/^# fail [1-9]/m.test(wynik)&&ASERCJA.test(wynik)&&!NIEPELNE.test(wynik)
++        ok({czysty,dowod,niepewne:!czysty&&!dowod&&!/failureType: 'testTimeoutFailure'/.test(wynik)})
+       })
+     })
+   }finally{aktywny=false}
+@@ -45,12 +49,13 @@ export async function przebieg(pliki,{limit=180000,test=60000,wzor=null}={}){
+ // a bez dowodu wynik jest czerwony. Błąd środowiska przerywa całą serię.
+ export const NIEROZSTRZYGNIETA='NIEROZSTRZYGNIĘTA (tylko limit czasu)'
+ export async function sprawdz(przebiegi){
+-  let zawis=false
++  let zawis=false,brak=false
+   for(const uruchom of przebiegi){
+     let w
+     try{w=await uruchom()}catch(e){if(!e.limit)throw e;zawis=true;continue}
+     if(w.dowod)return {wykryta:true,opis:'wykryta '}
+-    if(!w.czysty)zawis=true
++    if(w.niepewne)brak=true
++    else if(!w.czysty)zawis=true
+   }
+-  return {wykryta:false,opis:zawis?NIEROZSTRZYGNIETA:'PRZEŻYŁA'}
++  return {wykryta:false,opis:brak?'NIEROZSTRZYGNIĘTA (brak dowodu asercji)':zawis?NIEROZSTRZYGNIETA:'PRZEŻYŁA'}
+ }

@@ -1,0 +1,13 @@
+✔ C2 • pełne zgody, aktywny trener, pierwsze otwarcie (1354.339788ms)
+✔ C1 • cofnięcie planu, odtworzenie i ponowne udzielenie (676.780556ms)
+✔ C1 • plan bez treningów nie zawiera raportu ani pomiarów (518.128209ms)
+ℹ tests 3
+ℹ suites 0
+ℹ pass 3
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2813.280688
+
+

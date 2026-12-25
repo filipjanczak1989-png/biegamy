@@ -1,0 +1,160 @@
+wykryta  paczka.mjs s.syntetyczna===true||MIGRACJA_DOZWOLONA
+wykryta  paczka.mjs wymagaj(!s.roznice.length,409,
+wykryta  paczka.mjs ||skrot(readFileSync(p))!==o.sha256
+wykryta  paczka.mjs if(m.mapa!==WERSJA_MAPY_ZRODLA)
+wykryta  paczka.mjs if(Object.keys(m.tabele).sort().join()!==[...WYCHODZACE].sort().join()
+wykryta  paczka.mjs  overriding system value
+wykryta  paczka.mjs Object.values(s.liczby).every(n=>Number(n)===0)
+wykryta  paczka.mjs setval(s,n+1,false)
+wykryta  rozliczenie.mjs         sprawdz(!r.dane.komentarz&&!r.dane.trener,'notatka po treningu
+wykryta  rozliczenie.mjs sprawdz(!r.dane.komentarz&&!r.dane.trener,
+wykryta  przeklad.mjs u.banned_until==='infinity'||(ms(u.banned_until)??0)>Date.UTC(3000,0,1
+wykryta  przeklad.mjs else if(poLogowaniu.has(a.user_id))l='drugi-profil'
+wykryta  przeklad.mjs t&&o.trener===t.ath&&p.status==='przyjeta'
+wykryta  przeklad.mjs       if(numery.has(x.l.external_id))dubel.set(
+wykryta  przeklad.mjs zeStravy(l)?'ze-stravy':
+wykryta  przeklad.mjs utc===null||utc>teraz?'przyszlosc'
+wykryta  przeklad.mjs naKm<90||naKm>3600
+wykryta  przeklad.mjs if(wlasne.has(l.id)){
+wykryta  wczytaj.mjs paczka.manifest.syntetyczna!==true&&!MIGRACJA_DOZWOLONA
+wykryta  wczytaj.mjs if(byla&&(!powiazane||powiazane!==rezerwacja)){usuniete.push(o.ath);co
+wykryta  wczytaj.mjs o.trener&&!o.zgoda?'czeka':'gotowe'
+wykryta  wczytaj.mjs if(o.zgoda)rekordy.push
+wykryta  wczytaj.mjs     if(x.inny&&!konta.has(x.inny))continue 
+wykryta  wczytaj.mjs dawny.dostawca==='intervals'&&zegarekWOne
+wykryta  ../terminy.mjs obecna?.decyzja==='zapis'&&!!dawna&&trescDawnej(obecna)===trescDawnej(
+wykryta  ../terminy.mjs w.metry??null,w.minuty??null,w.odcinki??null,w.opis??''])   const niet
+wykryta  wczytaj.mjs nazwa:o.imie,widok:o.widok
+wykryta  wczytaj.mjs widok:x.widok,...(x.ukryty?{ukryty:true}:{})
+wykryta  wczytaj.mjs grupaLosu(l.los)==='decyzja'||
+wykryta  wczytaj.mjs WHERE excluded.czas<czas OR nr<0 AND nr<>excluded.nr
+wykryta  wczytaj.mjs syntetyczne:paczka.manifest.syntetyczna===true
+wykryta  biegi.mjs       if(!x.aktywny)continue 
+wykryta  biegi.mjs dostawca==='intervals'?poNumerze.get(ath+'\n'+id):undefined
+wykryta  powrot.mjs w.widok!=='publiczny'||
+wykryta  powrot.mjs ||o.a.is_public!==true){
+wykryta  powrot.mjs widok&&widok!=='publiczny'&&o.a.is_public===true
+wykryta  powrot.mjs &&(wazna.get(m.konto+'\n'+m.id)??'ważna')==='ważna'
+wykryta  powrot.mjs zapiszSql(nowe,zmiany.filter(z=>z.zgodne),
+wykryta  powrot.mjs     raport.zostajeWOne=resztaModulow(czytaj,org,osoba) 
+wykryta  powrot.mjs tabela==='zdarzenia'||ROZLICZONE[baza].includes(tabela)||
+wykryta  powrot.mjs dawny&&dawny!==obecny&&o.a.coach_id===dawny.sub
+wykryta  ../convergence/dawne.mjs     wymagaj(k.rola==='zawodnik',403) 
+wykryta  ../convergence/dawne.mjs     if(q.trener)p.wykonaj(sesja,'zgoda',{tak:true}) 
+wykryta  ../convergence/dawne.mjs     wymagaj(sql.osoba.get(k.org,k.konto).stan==='czeka',409) 
+wykryta  ../convergence/dawne.mjs dane:{bieg,aktywnosc,kalendarz,start,...dane}
+wykryta  ../hosting/przejscie/strona.mjs redir @dawne / 302
+wykryta  ../hosting/przejscie/strona.mjs @brak status 403 404
+wykryta  ../hosting/przejscie/sw.js setTimeout(()=>self.skipWaiting(),3000);
+wykryta  ../hosting/przejscie/sw.js &&!ZOSTAJE.includes(n)
+wykryta  ../hosting/przejscie/strona.mjs if(t.match(po)?.length!==1)throw
+wykryta  ../hosting/przejscie/strona.mjs if(!/^[\w./:-]+$/.test(s[k]??''))throw
+wykryta  ../hosting/vps/obsluga.mjs if(await trybStrony(s,adres)===oczekiwany)return null
+wykryta  ../hosting/vps/obsluga.mjs   await postaw(przed) 
+wykryta  ../hosting/vps/obsluga.mjs if(teraz.length&&!obce.length)return
+wykryta  ../hosting/vps/obsluga.mjs   if(pierwszyRaz)await czekajNaDomene(s.domena,d,pisz) 
+wykryta  ../hosting/vps/obsluga.mjs www=obok.length?obok.every(a=>d.moje.includes(a)):s.www===true
+wykryta  ../hosting/vps/obsluga.mjs obok.length?obok.every(a=>d.moje.includes(a)):s.www===true
+NIEROZSTRZYGNIĘTA (tylko limit czasu) ../hosting/vps/obsluga.mjs   if(powod===null||pierwszyRaz)zapisz(STRONA
+wykryta  ../hosting/vps/obsluga.mjs   if(pierwszyRaz&&tryb!=='stara')throw Error('Najpierw: biegamy-one st
+wykryta  ../hosting/vps/obsluga.mjs     adresZegarka(tryb==='one'?s.domena:json(join(gdzie('beta').etc,'ko
+wykryta  ../hosting/vps/obsluga.mjs   if(!z||z.powrot===powrot)return 
+wykryta  biegi.mjs dostawca==='biegamy'?id:
+wykryta  biegi.mjs zmiana(wersje.some(v=>v!==x&&(
+wykryta  biegi.mjs AND stan='inna' AND brak IS NULL
+wykryta  biegi.mjs   for(const k of [...osoby.keys()])if(!wOrg.has(k))osoby.delete(k) 
+wykryta  przeklad.mjs wOne.has(l.id)?'juz-w-one':
+wykryta  licznik.mjs t.nowe.filter(x=>x.distance_km>0&&liczySie(x.training_type,x.logged_at
+wykryta  licznik.mjs dzien>=String(a.start)&&
+wykryta  licznik.mjs a.testowa!==true&&
+wykryta  licznik.mjs if(trwa.length!==1)
+wykryta  licznik.mjs zmiany.filter(z=>z.zgodne),{teraz,paczka}
+wykryta  polecenie.mjs podobne.length||reka.ile?''
+wykryta  polecenie.mjs return tekst+spacery+'\nNie ma czego
+wykryta  przeklad.mjs !isRunType(l.training_type)?inna?'aktywnosc':'nie-bieg':
+wykryta  przeklad.mjs klucz:zNumerem?l.external_id:'stara/'+l.id,rodzaj:inna
+wykryta  przeklad.mjs metry:AKTYWNOSCI[inna].metry&&metry>0&&metry<=1000000?metry:null
+wykryta  wczytaj.mjs else dane={...dane,aktywnosc:{...dane.aktywnosc,dawna}}
+wykryta  ../dziennik-aktywnosci.mjs         if(!ten&&zReki.has(w.dzien+w.rodzaj)){wynik.podobne++;zanotuj(
+wykryta  ../dziennik-aktywnosci.mjs &&dawna&&tresc(ten)===tresc(dawna)&&
+wykryta  ../dziennik-aktywnosci.mjs 1,ten?ten.odbiorca:odbiorca,Date.now())         wynik
+wykryta  ../dziennik-aktywnosci.mjs stan='aktywnosc-podobna' AND json_extract(dane,'$.aktywnosc.klucz')=?"
+wykryta  ../convergence/dawne.mjs ['dziennik','aktywnosc'].includes(stan)
+wykryta  powrot.mjs AND (a.aktywna=0 OR json_array(
+wykryta  rozliczenie.mjs 'nie-bieg':!isRunType(l.training_type)&&!liczySie
+wykryta  rozliczenie.mjs           uzyteInne.add(klucz) 
+wykryta  plan-dawny.mjs ['interwaly','Interwały'],
+wykryta  plan-dawny.mjs n==='regeneracja'&&!metry?undefined:BIEG.get(n)
+wykryta  plan-dawny.mjs bieg&&Z_NAZWA.includes(n)&&nazwa
+wykryta  plan-dawny.mjs   if(!wolny&&!minuty&&!(bieg&&metry))return {powod:'bez-miary'} 
+wykryta  plan-dawny.mjs czysty(t.description),(!odcinki||nazwyMowiaWiecej(t.steps))&&rozpiska(
+wykryta  plan-dawny.mjs     if(metry?suma.metry===metry:suma.metry===null&&suma.sekundy===seku
+wykryta  plan-dawny.mjs suma.metry===null&&suma.sekundy===sekundy
+wykryta  plan-dawny.mjs for(const zOstatnia of [true,false])
+wykryta  plan-dawny.mjs for(const zOstatnia of [true,false])
+wykryta  plan-dawny.mjs zOstatnia&&pauza.kind==='recovery'?
+wykryta  plan-dawny.mjs pauza.target.type!=='none'||
+wykryta  plan-dawny.mjs !['none','pace','hr_zone'].includes(t.type)
+wykryta  plan-dawny.mjs (!odcinki||nazwyMowiaWiecej(t.steps))&&rozpiska(t.steps)
+wykryta  plan-dawny.mjs (!odcinki||nazwyMowiaWiecej(t.steps))&&rozpiska(t.steps)
+wykryta  plan-dawny.mjs bieg&&metry&&minuty&&'Czas: '+minuty+' min',
+wykryta  plan-dawny.mjs krotki(t.pace)&&'Tempo: '+krotki(t.pace),
+wykryta  plan-dawny.mjs +RESZTA,ogon]
+wykryta  plan-dawny.mjs .replace(/[\ud800-\udbff]$/,'')
+wykryta  plan-dawny.mjs wlasna&&inna==='Mobilność'?'Joga i mobilność':inna
+wykryta  plan-dawny.mjs return czesci.includes(null)?null:
+wykryta  przeklad.mjs wolne.length<l.length?wolne:wolne.slice(1)
+wykryta  przeklad.mjs wlasna=!nasz&&(autor===o||!t.coach_id&&t.plan_source!=='coach')
+wykryta  przeklad.mjs &&(nasz||wlasna)?jednostkaPlanu
+wykryta  wczytaj.mjs     if(byl)odwolany(byl) 
+wykryta  wczytaj.mjs if(byl||r.stan==='plan-czeka')skasowany
+wykryta  wczytaj.mjs x.dane.powod&&odwolany(byl)
+wykryta  wczytaj.mjs cisza.set(trener,!kalendarz.nieprzeczytane(kluczPlanu(trener)))
+wykryta  wczytaj.mjs if(cisza.get(trener))przeczytany.run(
+wykryta  ../terminy.mjs .filter(x=>x.id===id||!wDrodze.has(x.id))
+wykryta  ../terminy.mjs samotna(lista[a].jednostka)-samotna(lista[b].jednostka)||a-b
+wykryta  ../terminy.mjs           if(id!==null&&samotna(dawna))zDawnych.odwolaj(klucz,id,dawna
+wykryta  ../terminy.mjs           if(odbiorca!==undefined)zapiszDopisek.run(...klucz,wersja,nu
+wykryta  ../convergence/dawne.mjs {odbiorca:terminy.odbiorcaPlanu(p,s,konto)}
+wykryta  ../convergence/dawne.mjs     doPlanu({org,konto}) 
+wykryta  ../convergence/dawne.mjs dane:{bieg,aktywnosc,kalendarz,start,...dane}
+wykryta  przeklad.mjs n&&dzien>=dzis?[
+wykryta  przeklad.mjs data(r?.date??c.date),r,'plan')
+wykryta  przeklad.mjs metry?{stan:'start-czeka'}:{}]
+wykryta  wczytaj.mjs zostal=nr&&wiersze.some(x=>x.dane.start?.id===nr)
+wykryta  wczytaj.mjs 'DELETE FROM starty_zawodnika WHERE org=? AND konto=? AND id=? AND wer
+wykryta  wczytaj.mjs (stary.stan!=='skasowany'||x.rodzaj==='plan')
+wykryta  wczytaj.mjs if(stary?.stan==='start'&&naStart(stary,stary.stan)===dane.start?.id){
+wykryta  wczytaj.mjs SET nazwa=?,dzien=?,metry=? WHERE org=? AND konto=? AND id=? AND wersj
+wykryta  ../convergence/dawne.mjs     doStartow({org,konto}) 
+wykryta  ../convergence/dawne.mjs w.id===id||w.zawody===zawody
+wykryta  ../convergence/dawne.mjs nasze.has(byl.id)&&byl.wersja===1&&byl.stan==='plan'&&stan==='zapisany
+wykryta  ../convergence/dawne.mjs cel:null,stan,wynik:null,odbiorca}
+wykryta  ../convergence/dawne.mjs stan='historia' AND dzien>=?
+wykryta  ../convergence/dawne.mjs  AND json_extract(dane,'$.start.metry') IS NULL
+wykryta  ../samodzielny.mjs !l.some(w=>w.id===c.id||
+wykryta  powrot.mjs NOT(wersja=1 AND EXISTS(
+wykryta  rozliczenie.mjs l.length===1&&rekordy.every(x=>x.stan!=='start-czeka')&&
+wykryta  rozliczenie.mjs l[0].metry===metry(r.distance_km)&&
+wykryta  rozliczenie.mjs l[0].stan===(zapisani.has(para)?'zapisany':'plan')
+wykryta  rozliczenie.mjs rekordy.every(x=>x.stan==='start-czeka')&&!l.length
+wykryta  rozliczenie.mjs zgodna(ostatnia,x)||
+wykryta  rozliczenie.mjs .every(s=>slowa(w.opis).includes(s))
+wykryta  rozliczenie.mjs wersje.slice(0,-1).some(w=>tresc(w)===weszla)
+wykryta  rozliczenie.mjs       miejsca.add(miejsce) 
+wykryta  powrot.mjs innyOpis&&byla.opis?.includes(RESZTA)
+wykryta  powrot.mjs {description:slowa,pace:null,heart_rate:null}
+wykryta  powrot.mjs Object.assign(pola,{steps:null,steps_version:null})
+wykryta  powrot.mjs &&s.status==='planned'&&tresc(
+wykryta  powrot.mjs tresc({...teraz,data:String(s.date).slice(0,10)})===tresc(byla)
+wykryta  powrot.mjs (w.metry||w.odcinki.length>1||w.odcinki[0].powtorzenia>1)?etapy.opis:n
+wykryta  ../plan-zawodnika.mjs =>({data,typ,metry,minuty,odcinki,opis,wykonano}))
+wykryta  obrazy.mjs w.zdjecie_status==='zatwierdzone'&&
+wykryta  obrazy.mjs w.ukryty_at==null&&
+wykryta  obrazy.mjs osoby.has(w.athlete_id)&&
+wykryta  obrazy.mjs &&w.zdjecie_sciezka.startsWith(w.athlete_id+'/')
+wykryta  obrazy.mjs |(constants.O_NOFOLLOW??0)
+wykryta  obrazy.mjs     if(!b||!jpeg(b)){w.odrzucone++;continue} 
+wykryta  ../convergence/dawne.mjs dane.od<=dzis&&(!dane.do||dane.do>=dzis)?stronaAkcji(dane.skrot):null
+wykryta  ../convergence/dawne.mjs dane.od<=dzis&&(!dane.do||dane.do>=dzis)?stronaAkcji(dane.skrot):null
+Niewykryte mutacje: 1

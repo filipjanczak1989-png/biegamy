@@ -1,0 +1,41 @@
+✖ mutację wykrywa asercja albo wyjątek, a nie limit czasu (5136.42834ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5313.601819
+
+✖ failing tests:
+
+test at one/mutacje-dowod.test.mjs:9:1
+✖ mutację wykrywa asercja albo wyjątek, a nie limit czasu (5136.42834ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    [
+      [
+        false,
+  +     false
+  -     true
+      ],
+      [
+        false,
+  +     false
+  -     true
+      ]
+    ]
+  
+      at TestContext.<anonymous> (file:///workspace/GC/fixed/one/mutacje-dowod.test.mjs:21:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [ [ false, false ], [ false, false ] ],
+    expected: [ [ false, true ], [ false, true ] ],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }

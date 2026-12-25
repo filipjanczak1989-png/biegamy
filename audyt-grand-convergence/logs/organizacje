@@ -1,0 +1,14 @@
+(node:11896) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+1 organizacji, 50 osób, 2497 wpisów w dzienniku wizyt
+  start serwera 1066 ms, pamięć 167 MB, bazy 2 MB
+  odczyt kalendarza: mediana 35.6 ms
+  zapis na zajęcia: mediana 8.2 ms, najdłużej 30.7 ms
+  po zmianie w innej organizacji pierwsze żądanie czeka 46.9 ms, najdłużej 63.6 ms
+  kopia zatrzymuje serwer na 106 ms
+30 organizacji, 1500 osób, 74910 wpisów w dzienniku wizyt
+  start serwera 2151 ms, pamięć 362 MB, bazy 23.7 MB
+  odczyt kalendarza: mediana 43.1 ms
+  zapis na zajęcia: mediana 181.5 ms, najdłużej 242.6 ms
+  po zmianie w innej organizacji pierwsze żądanie czeka 553.3 ms, najdłużej 971 ms
+  kopia zatrzymuje serwer na 1675 ms

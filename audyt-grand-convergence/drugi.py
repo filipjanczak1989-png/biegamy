@@ -1,0 +1,12 @@
+for label in ['Warsztat planów','Rozmowy','Zawody','Notatki i bloki','Raport sezonu','Analiza serii','Kalendarz treningowy','Porównanie zawodników']:
+ try:visit(label)
+ except Exception as e:print('UX!',label,str(e)[:190])
+home()
+p.select_option('header select',index=1)
+ready()
+screen('przelaczenie')
+buttons(p)
+p.get_by_role('button',name='Studio OS',exact=False).first.click()
+p.wait_for_timeout(2400)
+screen('os')
+print(p.frames[-1].inner_text('body')[:600])

@@ -1,0 +1,255 @@
+1 wykryta  rozmowa-treningu.mjs widoczna=!!z.odbiorca&&n?.dla===z.odbiorca
+2 wykryta  rozmowa-treningu.mjs if(!widoczna||z.ukryte)return
+3 wykryta  rozmowa-treningu.mjs .filter(w=>!trener||!!odbiorca&&w.odbiorca===odbiorca)
+4 wykryta  rozmowa-treningu.mjs const odbiorca=zakresy.treningi===true?p.odbiorcaOceny(s,konto):null
+5 wykryta  rozmowa-treningu.mjs wpisy:[...biegi,...inne.filter(w=>w.aktywna)]
+6 wykryta  rozmowa-treningu.mjs       const z=strona(p,s),w=znajdz(z,q)       wymagaj(!przyOdcinkach(z,w),409) 
+7 wykryta  rozmowa-treningu.mjs r=rozmowa(z,w)       wymagaj(!przyOdcinkach(z,w),409) 
+8 wykryta  rozmowa-treningu.mjs       wymagaj(r.ocena,403) 
+9 wykryta  rozmowa-treningu.mjs       wymagaj(znacznik(kl,n)===q.znacznik,409) 
+10 wykryta  rozmowa-treningu.mjs wymagaj(jest.tekst===tekst&&jest.trener===z.k.konto,409)
+11 wykryta  rozmowa-treningu.mjs q.tekst.length<=500&&
+12 wykryta  rozmowa-treningu.mjs &&bezSterujacych(q.tekst)
+13 wykryta  rozmowa-treningu.mjs     if(nowy&&stary?.dlaTrenera)p.zmienionoOcene(s) 
+14 wykryta  rozmowa-treningu.mjs nr<=? AND odczyt IS NULL
+15 wykryta  rozmowa-treningu.mjs nowy.dlaTrenera?z.odbiorca:null
+16 wykryta  rozmowa-treningu.mjs w.dostawca==='fit'&&w.trener===z.relacja&&jednostka
+17 wykryta  rozmowa-treningu.mjs wymagaj(trener?typeof cel==='string':cel===undefined,403)
+18 wykryta  rozmowa-treningu.mjs aktualna:widoczna&&x.wersja===n?.wersja
+19 wykryta  rozmowa-treningu.mjs odpowiedzi:odpowiedzi.all(...klucz(z,w)).map(({tekst,czas})=>({tekst,czas}))
+20 wykryta  rozmowa-treningu.mjs .filter(w=>!przyOdcinkach(z,w)&&rozmowa(z,w).znacznik).map(({dostawca
+21 wykryta  dziennik-aktywnosci.mjs wymagaj(k.rola==='zawodnik'&&!k.zablokowane,403)
+22 wykryta  dziennik-aktywnosci.mjs &&q.dzien<=dzis())
+23 wykryta  dziennik-aktywnosci.mjs wymagaj((stara?.wersja??0)===wersja&&(!stara||stara.aktywna===1),409)
+24 wykryta  dziennik-aktywnosci.mjs wymagaj((stara?.wersja??0)===wersja&&(!stara||stara.aktywna===1),409)
+25 wykryta  dziennik-aktywnosci.mjs if(jest)return {id:jest.id,nowy:false} 
+26 wykryta  dziennik-aktywnosci.mjs AND stan='inna' AND brak IS NULL
+27 wykryta  dziennik-aktywnosci.mjs AND stan='inna' AND brak IS NULL
+28 wykryta  dziennik-aktywnosci.mjs .filter(w=>!wziete.has(w.id))
+29 wykryta  dziennik-aktywnosci.mjs AKTYWNOSCI[q.rodzaj].metry===true&&
+30 wykryta  dziennik-aktywnosci.mjs wymagaj(p.wykonaj(s,'porownaj',{}).wpisy.some(w=>w.dostawca===q.dostawca&&w.id==
+31 wykryta  dziennik-aktywnosci.mjs wymagaj((byl?.rewizja??0)===q.wersja,409)
+32 wykryta  dziennik-aktywnosci.mjs wymagaj(w.wersja===q.wersja&&(w.aktywna===1)!==q.aktywna,409)
+33 wykryta  dziennik-aktywnosci.mjs Math.round(stara.czas/60)===q.minuty?stara.czas:q.minuty*60
+34 wykryta  dziennik-aktywnosci.mjs stara?stara.odbiorca:p.odbiorcaOceny(s,k.konto)
+35 wykryta  dziennik-aktywnosci.mjs w.metry??null,stara?.zegarek??w.zegarek??null,1,
+36 wykryta  platforma.mjs       wymagaj(!jedenPlan) 
+37 wykryta  platforma.mjs ...(siatka&&a.zgoda&&a.trener?siatka(
+38 wykryta  platforma.mjs const jedenPlan=zewnetrzna&&!probki
+39 wykryta  platforma.mjs const trener=s.rola==='trener'?s.konto:rozmowa(id,cel)
+40 wykryta  terminy.mjs if(plan[i]&&w.typ!=='Mobilność')continue
+41 wykryta  terminy.mjs ||x.typ==='Mobilność'&&w.typ==='Mobilność')
+42 wykryta  terminy.mjs widoczne=aktywne.all(...klucz).filter(w=>!trener||odbiorca&&dla.get(w.wersja)===
+43 wykryta  terminy.mjs wymagaj(Math.abs(Date.parse(q.data)-Date.parse(w.data))<=31*86400000)
+44 wykryta  terminy.mjs wymagaj(powtorka||!wykonany(q.id),409)
+45 wykryta  terminy.mjs return trener&&p.zakresyRaportu(s,konto).plan===true?JSON.stringify
+46 wykryta  terminy.mjs AND trener<>konto AND trener<>? AND
+47 wykryta  terminy.mjs     if(p.rozmowa(s,konto)===konto)return {wersja:0,plan:[],odwolane:[]} 
+48 wykryta  terminy.mjs if(klucz?.[2]!==konto)for(
+49 wykryta  terminy.mjs &&!k.zablokowane&&p.rozmowa(s,k.konto)!==k.konto,403)
+50 wykryta  wykonanie.mjs &&odleglosc(j.data,w.dzien)<=DNI_WYBORU)lacz(j,w,'wybór')
+51 wykryta  wykonanie.mjs wolneJ.filter(x=>x.data===w.dzien&&moze(x,w)).length===1)
+52 wykryta  wykonanie.mjs .filter(([,k])=>k.length===1)
+53 wykryta  wykonanie.mjs if(pozabiegowa(j)||!j.metry||wiarygodneWykonanie(j.metry/1000,(w.metry??0)/1000)
+54 wykryta  wykonanie.mjs x.id===r.jednostka&&x.wersja===r.wersja
+55 wykryta  wykonanie.mjs &&!bezPlanu.has(para(w))
+56 wykryta  wykonanie.mjs j.data>=dzis?'zaplanowany':'brak danych'
+57 wykryta  wykonanie.mjs &&!zostawia(j,w)
+58 wykryta  plan-zawodnika.mjs const zPlanem=!z.trener||p.zakresyRaportu(s,z.konto).plan===true
+59 wykryta  plan-zawodnika.mjs filter(r=>r.stan!=='cofnij'&&(!z.trener||odbiorca&&r.odbiorca===odbiorca))
+60 wykryta  plan-zawodnika.mjs .filter(v=>!z.trener||!WLASNE(j)||v.odbiorca===terminy.odbiorcaPlanu(p,s,z.konto
+61 wykryta  plan-zawodnika.mjs wymagaj((byla?.nr??0)===q.nr,409)
+62 wykryta  plan-zawodnika.mjs if(q.stan==='niewykonany')wymagaj(j.data<=dzis(),409)
+63 wykryta  plan-zawodnika.mjs           wymagaj(moze(j,w)) 
+64 wykryta  plan-zawodnika.mjs po.wykonanie?.dostawca===q.dostawca&&po.wykonanie.id===q.wpis:po.stan==='niewyko
+65 wykryta  plan-zawodnika.mjs ...(j?.stan==='niewykonany'?{niewykonany:true}:{}),
+66 wykryta  plan-zawodnika.mjs wykonanie:w&&!r.sekundy?
+67 wykryta  serwer.mjs           if(e.kod!==403)throw e           zapis=false 
+68 wykryta  serwer.mjs if(zapis)try{portFit.prawo(sesja)}
+69 wykryta  serwer.mjs wynik.realizacja=wiersze&&tozsamosc?uslugi.plan.realizacja(p,sesja,q.cel,wiersze
+70 wykryta  serwer.mjs ||uslugi.trener&&Object.hasOwn(uslugi.trener,typ)||['tydzienPlanu',
+71 wykryta  serwer.mjs ||['tydzienPlanu','wlasnyTrening','decyzjaWlasna','przesunTrening','wykonanieTre
+72 wykryta  klub.mjs trener:{...szkice.polecenia
+73 wykryta  warsztat.mjs (w.data===teraz||zajete.some(dotkniety))
+74 wykryta  warsztat.mjs !v.aktualna||dotkniety(x)||
+75 wykryta  warsztat.mjs treningi!==true)return x=>x.data<=dzis()
+76 wykryta  warsztat.mjs wymagaj(k.rola==='trener'&&!k.zablokowane,403)
+77 wykryta  warsztat.mjs p.rozmowa(s,konto)===k.konto&&p.zakresyRaportu(s,konto).plan===true,403)
+78 wykryta  warsztat.mjs wymagaj(liczba(q.wersja,1,1e9)&&w.wersja===q.wersja,409)
+79 wykryta  warsztat.mjs     wymagaj(!naDni.some(j=>kolizjaDnia(naDni,j)),409) 
+80 wykryta  warsztat.mjs ...(j.odcinki||procent===100?{}:
+81 wykryta  warsztat.mjs {wymagaj(byl.podpis===podpis,409);return
+82 wykryta  warsztat.mjs wymagaj(w.wersja===q.wersja&&w.jednostki.length,409)
+83 wykryta  warsztat.mjs         wymagaj(przed===o.wersja,409) 
+84 wykryta  warsztat.mjs         wymagaj(!u.twarde.length,409) 
+85 wykryta  warsztat.mjs if(!v.aktualna||
+86 wykryta  warsztat.mjs         if(w.cofnieto)continue 
+87 wykryta  warsztat.mjs try{klucz=kluczOsoby(p,s,k,w.konto)}catch(e){if(e.kod!==403)throw e;continue}
+88 wykryta  warsztat.mjs try{kluczOsoby(p,s,k,w.konto);nazwa=p.nazwaPodopiecznego(s,w.konto)}
+89 wykryta  warsztat.mjs return {nazwa:q.nazwa,zrodlo:'zawodnik',jednostki:l.map((w,i)=>({nr:i+1,
+90 wykryta  zespol-trenera.mjs     if(!zPlanem)return {sygnaly,ostatni} 
+91 wykryta  zespol-trenera.mjs       wymagaj((byl?.wersja??0)===q.wersja,409) 
+92 wykryta  zespol-trenera.mjs         wymagaj(byl.wersja===q.wersja,409) 
+93 wykryta  zespol-trenera.mjs     wymagaj(!inne.some(b=>b.od<=q.do&&b.do>=q.od),409) 
+94 wykryta  zespol-trenera.mjs FROM notatki_trenera WHERE org=? AND konto=? AND trener=? ORDER
+95 wykryta  zespol-trenera.mjs FROM bloki_planu WHERE org=? AND konto=? AND trener=? ORDER
+96 wykryta  zespol-trenera.mjs const moje=grupy.all(k.org,k.konto),grupyOsoby=
+97 wykryta  forma.mjs   if(braki.length)return wynik({stan:'braki'}) 
+98 wykryta  forma.mjs   return k===null||!(s>0)?null:Math.round(s/60*WAGI[k])
+99 wykryta  forma.mjs if(dni(ostatni,doDnia)>CISZA)return wynik({stan:'cisza',ostatni})
+100 wykryta  forma.mjs w.metry>=m&&w.metry<=m*ZAPAS
+101 wykryta  forma.mjs dni(w.dzien,dzis)<=SWIEZY
+102 wykryta  analiza.mjs byl.czas===q.czas&&byl.dzien===q.dzien)return {wersja:byl.wersja,ponowienie:true
+103 wykryta  analiza.mjs pola.every(n=>byl[n]===q[n]))return {wersja:byl.wersja,ponowienie:true}       wy
+104 wykryta  analiza.mjs wymagaj(k.rola==='zawodnik'&&!k.zablokowane,403)
+105 wykryta  analiza.mjs const przed=trwa?[dodaj(pop,dni),popKoniec].sort()[0]:popKoniec
+106 wykryta  dziennik-jedzenia.mjs dzienZOpisem(k.org,konto,d,!t,od)
+107 wykryta  dziennik-jedzenia.mjs     mozna(q.data) 
+108 wykryta  dziennik-jedzenia.mjs wymagaj(w&&w.data===q.data&&opis(w.tresc).wersja===q.wersja,409)
+109 wykryta  dziennik-jedzenia.mjs       wymagaj(opis(w.tresc).wersja===q.wersja,409)       usunWiersz
+110 wykryta  dziennik-jedzenia.mjs       usunEtykiete.run(k.org,k.konto,autorEtykiety(q.klucz))       return {usuni
+111 wykryta  mikro.mjs filter(n=>l.every(x=>x.mikro[n]!==undefined))
+112 wykryta  heritage/one.mjs   const e=etykiety?.get(para)   if(e)return
+113 wykryta  heritage/one.mjs if((dostawca==='fit'||etykiety)&&z.typTreningu===undefined)
+114 wykryta  convergence/zdrowie.mjs   ocenaTreningu:q=>q?.feel===null&&q.comment===''?null:'odczucia', 
+115 wykryta  convergence/zdrowie.mjs   wpisPosilku:()=>'zywienie', 
+116 wykryta  convergence/zdrowie.mjs   zapiszRegeneracje:()=>'regeneracja', 
+117 wykryta  convergence/tozsamosc.mjs &&zdrowie.zapowiedziane(zakres)
+118 wykryta  convergence/mapa-danych.mjs     {tabela:'odpowiedzi_treningu',gdzie:'konto=:k'}, 
+119 wykryta  convergence/mapa-danych.mjs     {tabela:'odczucia_treningu',gdzie:'konto=:k'}, 
+120 wykryta  migracja/powrot.mjs  AND id=a.id) AND aktywna=1 AND zegarek IS NULL
+121 wykryta  migracja/powrot.mjs     Object.assign(dec,tylkoWOne(czytaj,org,osoba)) 
+122 wykryta  migracja/powrot.mjs FROM warsztat_trenera WHERE org=? AND aktywny=1
+123 wykryta  migracja/powrot.mjs FROM rekordy_osobiste WHERE org=? AND czas IS NOT NULL
+124 wykryta  migracja/biegi.mjs isRunType(t)?t:'Wybieganie'
+125 wykryta  migracja/biegi.mjs rodzajStary(nazwane.get(klucz)??x.typTreningu)
+126 wykryta  migracja/biegi.mjs     if(t.nazwany)w.innyRodzaj.push(...rekordy.filter(s=>s.training_type!==wiersz
+127 wykryta  samodzielny.mjs return x=>x.data<dzis()||l.has(x.id+WLASNE)
+128 wykryta  samodzielny.mjs kolizje==='pomin'?jednostki.filter
+129 wykryta  samodzielny.mjs if(byl){wymagaj(byl.podpis===podpis,409);return
+130 wykryta  samodzielny.mjs       wymagaj(T.wersja(klucz)===wersja,409) 
+131 wykryta  samodzielny.mjs wymagaj(u.wstaw.length&&!u.twarde.length,409)
+132 wykryta  samodzielny.mjs wymagaj(g.ok&&g.podpis===q.podpis,409)
+133 wykryta  samodzielny.mjs .filter(w=>!z.trener||odbiorca&&w.odbiorca===odbiorca)
+134 wykryta  samodzielny.mjs wykonano:od>t?null:
+135 wykryta  samodzielny.mjs wymagaj(!byl||byl.wersja===q.wersja,409)
+136 wykryta  samodzielny.mjs TRESC.every(n=>byl[n]===q[n]))return {wersja:byl.wersja,ponowienie:true}       w
+137 wykryta  terminy.mjs warsztat.dopisz(klucz,w,decyzja),null,odbiorca)
+138 wykryta  convergence/zdrowie.mjs   zapiszPlan:q=>q?.bol===null?null:'odczucia', 
+139 wykryta  convergence/zdrowie.mjs   podgladPlanu:q=>q?.bol===null?null:'odczucia', 
+140 wykryta  heritage/znajomi.mjs AND NOT EXISTS(SELECT 1 FROM hv_relacje b
+141 wykryta  heritage/znajomi.mjs  AND json_extract(ja.dane,'$.widok') IN ('publiczny','znajomi')
+142 wykryta  rozmowy.mjs     wymagaj(st.watek===z.watek&&
+143 wykryta  rozmowy.mjs wymagaj(byla.relacja===st.watek&&byla.tekst===tekst,409)
+144 wykryta  rozmowy.mjs wymagaj(w&&w.relacja===o.relacja&&w.autor===k.konto,404)
+145 wykryta  rozmowy.mjs         wymagaj(!z||z.decyzja,423) 
+146 wykryta  rozmowy.mjs zmienStan.run('wycofana','',k.org,w.nr)
+147 wykryta  rozmowy.mjs     wymagaj(![w.autor,w.adresat].includes(u.konto),403) 
+148 wykryta  rozmowy.mjs wymagaj(u&&!u.tylkoFoto,403)
+149 wykryta  rozmowy.mjs         wymagaj(z.autor===k.konto,403) 
+150 wykryta  rozmowy.mjs if(b)wymagaj(b.skrot===skrot&&b.watek===st.watek,409)
+151 wykryta  ustawienia-powiadomien.mjs dozwolone.includes(x)&&!STALE.includes(x)
+152 wykryta  ustawienia-powiadomien.mjs z.nowa&&!w.has(kategoria(z.typ))
+153 wykryta  push.mjs !u.port&&
+154 wykryta  push.mjs       wymagaj(port,503) 
+155 wykryta  push.mjs !port||wyciszona(org,konto,rodzaj)
+156 wykryta  push.mjs         db.prepare('DELETE FROM urzadzenia_push WHERE skrot=?').run(skrot) 
+157 wykryta  serwer.mjs if(uslugi.telefon)pliki.set('/powiadomienia-sw.js'
+158 wykryta  convergence/mapa-danych.mjs tekst,czas,odczyt,stan',usun:'autor=:k OR adresat=:k'
+159 wykryta  zawody.mjs wymagaj(k.rola==='trener'&&!k.zablokowane,403)
+160 wykryta  zawody.mjs w.zawody&&w.odbiorca===odbiorca)
+161 wykryta  zawody.mjs &&!moje.some(w=>w.zawody===q.zawody)
+162 wykryta  zawody.mjs z.stan==='ogłoszone'&&z.dzien>=dzis()&&
+163 wykryta  zawody.mjs       wymagaj(!PO_STARCIE.includes(q.stan)||byl.dzien<=dzis(),409) 
+164 wykryta  zawody.mjs       wymagaj(q.wynik===null||tempoOk(byl.metry,q.wynik)) 
+165 wykryta  zawody.mjs a!==b&&a.metry===b.metry&&
+166 wykryta  zawody.mjs pierwszy&&pierwszy<=start?
+167 wykryta  zawody.mjs       if(b<pierwszy)return null 
+168 wykryta  zawody.mjs d.oficjalny>0&&
+169 wykryta  zawody.mjs u.protocol==='https:'&&
+170 wykryta  analiza.mjs w.stan==='ukończony'&&w.wynik
+171 wykryta  analiza.mjs v.metry>=Math.floor(m)&&
+172 wykryta  samodzielny.mjs !z.trener||odbiorca&&w.odbiorca===odbiorca
+173 wykryta  jadlospis.mjs wymagaj(k.rola==='zawodnik'&&!k.zablokowane,403)
+174 wykryta  jadlospis.mjs AND klucz=? AND rodzaj IN
+175 wykryta  jadlospis.mjs kcal:znane.length?znane.reduce((n,w)=>n+kcal(w),0):null
+176 wykryta  jadlospis.mjs bezWartosci:x.length-znane.length
+177 wykryta  jadlospis.mjs &&!(byl&&zjedzony(byl)),409)
+178 wykryta  jadlospis.mjs       wymagaj(!byl||byl.wersja===q.wersja,409) 
+179 wykryta  jadlospis.mjs         if(jeden.get(k.org,k.konto,id))continue 
+180 wykryta  jadlospis.mjs .filter(w=>!zjedzony(w)).map(czytaj),razem
+181 wykryta  jadlospis.mjs const n=maly(x.nazwa),b=
+182 wykryta  jadlospis.mjs         wymagaj(x?.skladniki.some(v=>maly(v.nazwa)===n),409) 
+183 wykryta  jadlospis.mjs w.etykieta,w.skladniki,'[]',Date.now())
+184 wykryta  jadlospis.mjs       wymagaj((z?.wersja??0)===q.wersja,409) 
+185 wykryta  convergence/zdrowie.mjs   zapiszWJadlospisie:()=>'zywienie', 
+186 wykryta  convergence/zdrowie.mjs   zapiszZakupy:()=>'zywienie', 
+187 wykryta  convergence/mapa-danych.mjs ,{tabela:'jadlospis',gdzie:'konto=:k'}
+188 wykryta  convergence/mapa-danych.mjs ,{tabela:'zakupy',gdzie:'konto=:k'}
+189 wykryta  bol.mjs return z.bol===true&&z.treningi===true?
+190 wykryta  bol.mjs .filter(([w])=>w.dla===dla&&w.zapisano>od)
+191 wykryta  bol.mjs h.filter(v=>v.dla===dla&&v.zapisano>od).map
+192 wykryta  bol.mjs     wymagaj(!q.dlaTrenera||dla!==null,409) 
+193 wykryta  bol.mjs       wymagaj((byl?.wersja??0)===q.wersja,409) 
+194 wykryta  bol.mjs     if(w.odebrano)p.zmienionoOcene(s) 
+195 wykryta  bol.mjs     if(w.pokazane)p.zmienionoOcene(s) 
+196 wykryta  bol.mjs     wymagaj(w.wersja===q.wersja,409)     przeczytaj
+197 wykryta  bol.mjs &&q.dzien<=dzis()&&(
+198 wykryta  bol.mjs const osoby=p.podopieczni(s).osoby.map(a=>({...a,...stanOsoby(p,s,k.org,a.id)}))
+199 wykryta  convergence/zdrowie.mjs   zapiszBol:()=>'bol', 
+200 wykryta  genesis/most-one.mjs bol:'bol',
+201 wykryta  porownywarka.mjs return {wersja:w?.wersja??0,kategorie:w?JSON.parse(w.kategorie):[]}
+202 wykryta  porownywarka.mjs .filter(n=>moje.kategorie.includes(n))
+203 wykryta  porownywarka.mjs decyzja(k.org,id).kategorie.filter(
+204 wykryta  porownywarka.mjs     wymagaj(o,403) 
+205 wykryta  porownywarka.mjs .filter(a=>p.zakresyRaportu(s,a.id).treningi===true)
+206 wykryta  porownywarka.mjs zPlanem?jed.map
+207 wykryta  porownywarka.mjs z.wpisy.filter(w=>w.grupa==='bieg')
+208 wykryta  porownywarka.mjs metry:zDystansem.length?suma(zDystansem,w=>w.metry):null
+209 wykryta  porownywarka.mjs     wymagaj(byla.wersja===q.wersja,409) 
+210 wykryta  profil-sportowy.mjs     wymagaj((byl?.wersja??0)===q.wersja,409) 
+211 wykryta  profil-sportowy.mjs lubBrak(q.dlugiBieg,x=>q.dni.includes(x))
+212 wykryta  profil-sportowy.mjs z.wpisy.filter(x=>x.grupa==='bieg'&&
+213 wykryta  zespol-trenera.mjs !ZDROWOTNE.includes(x.rodzaj)&&
+214 wykryta  zespol-trenera.mjs z.bol===true,p.poczatekZakresu?.(s,a.id,'odczucia')??0,p.poczatekZakresu?.(s,a.i
+215 wykryta  zespol-trenera.mjs z.odczucia===true,z.bol===true,p.poczatekZakresu?.(s,a.id,'odczucia')??0,
+216 wykryta  zespol-trenera.mjs ,p.sladDziennika(s,a.id)]
+217 wykryta  pamiec-osob.mjs ['UPDATE',['OLD','NEW']]
+218 wykryta  pamiec-osob.mjs     if(o!==obce){       obce=o       osoby.clear()     } 
+219 wykryta  pamiec-osob.mjs     for(const {org,konto} of l)osoby.delete(org+'/'+konto) 
+220 wykryta  platforma.mjs osoby:moi.filter(a=>a.zgoda).map
+221 wykryta  convergence/mapa-danych.mjs     zgody_porownan:{kolumny:'org,konto,wersja,kategorie,zapisano',usun:'konto=:k
+222 wykryta  convergence/mapa-danych.mjs     profile_sportowe:{kolumny:'org,konto,wersja,dane,zapisano',usun:'konto=:k'
+223 wykryta  dziennik-jedzenia.mjs const cel=d=>d<dzienZgody?null:celEnergii(cele,d)
+224 wykryta  dziennik-jedzenia.mjs makro:data<dzienZgody?null:celMakro(cele,data)
+225 wykryta  dziennik-jedzenia.mjs calePoZgodzie=bilans.dni.filter(d=>d.data>dzienZgody)
+226 wykryta  pomiar-biegu.mjs return dawna&&w.ocena?.dlaTrenera&&(w.ocena.feel||w.ocena.comment)?
+227 wykryta  pomiar-biegu.mjs w.ocena?.dlaTrenera&&(w.ocena.feel||w.ocena.comment)?
+228 wykryta  pomiar-biegu.mjs return dawna&&w.ocena?.dlaTrenera
+229 wykryta  historia-serii.mjs ||r.dla!==odbiorca||!(r.czas>odOdczuc))))return null
+230 wykryta  historia-serii.mjs mozna(w)&&r.dla===odbiorca&&r.czas>odOdczuc}
+231 wykryta  kalendarz-osoby.mjs k.rola!=='zawodnik'||k.zablokowane
+232 wykryta  kalendarz-osoby.mjs pola!=='od'||!data(q.od)
+233 wykryta  kalendarz-osoby.mjs if([401,409].includes(e.kod))throw e 
+234 wykryta  kalendarz-osoby.mjs if(![403,404].includes(e.kod))brakuje.push(nazwa)
+235 wykryta  kalendarz-osoby.mjs if(![403,404].includes(e.kod))brakuje.push(nazwa)
+236 wykryta  kalendarz-osoby.mjs if(tydzien(w.dzien))wpisy.push({co:'start'
+237 wykryta  kalendarz-osoby.mjs if(z.pozycja&&z.data&&tydzien(z.data))
+238 wykryta  kalendarz-osoby.mjs if(tydzien(r.dzien))wpisy.push({co:'stanowisko'
+239 wykryta  serwer.mjs 'studioOs','mojKalendarz'].includes(typ)
+240 wykryta  serwer.mjs stanowiska:uslugi.studioOs&&!moduly.polecenie('studioOs')?
+241 wykryta  kalendarz-osoby.mjs wpisy:w.wpisy.map(y=>({...y,organizacja:nazwa}))
+242 wykryta  kalendarz-osoby.mjs catch(e){if([401,409].includes(e.kod))return {wpisy:[],brakuje:[]};throw e}
+243 wykryta  convergence/tozsamosc.mjs filter(r=>r.rola==='zawodnik'&&r.org!==u.org)
+244 wykryta  convergence/tozsamosc.mjs         try{return fn(s)}finally{zamknij(s)}
+245 wykryta  platforma.mjs     poOdejsciu(o.id,o.klienci.map(k=>k.id)) 
+246 wykryta  studio/karnety.mjs if(!klienci.includes(konto))db.prepare
+247 wykryta  studio/karnety.mjs AND stan='rezerwacja' AND dzien>=?").run(org,konto,d)
+248 wykryta  convergence/tozsamosc.mjs pseudonim:poNazwie(konto,przed,g.kontekst(konto).nazwa)
+249 wykryta  heritage/most.mjs if(tam===nowa.normalize('NFC'))db.prepare
+250 wykryta  heritage/most.mjs if(tam===nowa.normalize('NFC'))db.prepare
+251 wykryta  heritage/most.mjs  AND json_extract(dane,'$.nazwa')=?").run(tam,konto,bezpieczna(stara))
+252 wykryta  heritage/most.mjs q.typ==='stan'&&p.mojaNazwa?{...widok,nazwaKonta:p.mojaNazwa(s.id)}:widok
+253 wykryta  platforma.mjs const a=znajdz(poOsobie.get(o.id),konto),zakres=
+254 wykryta  platforma.mjs zKalendarza(o,znajdz(poOsobie.get(o.id),konto)),zegar())
+Wykryto wszystkie 254

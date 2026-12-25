@@ -1,0 +1,44 @@
+(node:3363) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+node:fs:560
+  return binding.open(
+                 ^
+
+Error: ENOENT: no such file or directory, open '/workspace/GC/centrum/one/next-lokalny/czeslaw-next/alive/alive.js'
+    at Object.openSync (node:fs:560:18)
+    at readFileSync (node:fs:444:35)
+    at czytaj (file:///workspace/GC/centrum/one/android/pakiet.mjs:8:17)
+    at dodaj (file:///workspace/GC/centrum/one/android/pakiet.mjs:13:17)
+    at przygotuj (file:///workspace/GC/centrum/one/android/pakiet.mjs:23:3)
+    at pakiet (file:///workspace/GC/centrum/one/pwa/pakiet.mjs:13:15)
+    at file:///workspace/GC/centrum/one/delivery/centrum.test.mjs:13:3
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5) {
+  errno: -2,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: '/workspace/GC/centrum/one/next-lokalny/czeslaw-next/alive/alive.js'
+}
+
+Node.js v24.12.0
+✖ one/delivery/centrum.test.mjs (134.158379ms)
+✔ Dwa skróty, jeden serwer i jedno otwarcie, powrót po zamknięciu (19.956859ms)
+(node:3364) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Błąd przeglądarki zamyka panel, zwalnia blokadę i nie powtarza startu (3.794838ms)
+✔ Awaria wydania blokuje kolejne wywołania aż do świadomego wznowienia (1.011642ms)
+✔ Błąd blokuje start przez HTTP, /stan i błędna sesja go nie wznawiają (96.471848ms)
+✔ Osobny proces skrótu korzysta ze wspólnej blokady, nie otwiera drugiej instancji (136.727423ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 378.885354
+
+✖ failing tests:
+
+test at one/delivery/centrum.test.mjs:1:1
+✖ one/delivery/centrum.test.mjs (134.158379ms)
+  'test failed'

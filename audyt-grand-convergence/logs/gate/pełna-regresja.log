@@ -1,0 +1,4100 @@
+✔ obie granice doby warszawskiej, zmiana czasu i brak ponownego otwarcia (24.954769ms)
+✔ limit dobowy, identyczny import, korekta, wycofanie i przywrócenie (3.55919ms)
+✔ siedem dni bez podwójnego nadania i bez deklaracji sponsorskiej (2.826599ms)
+✔ World, symulator, wyniki organizatora i rower nie wchodzą do licznika (3.478881ms)
+✔ opóźniona kopia nie cofa korekty, przyszły pomiar nie trafia do wyniku (1.964187ms)
+✔ Instalator • filtr zachowuje kod i czas, bez prywatnej treści (2.669347ms)
+✔ Instalator • osobna linia i podobne pakiety nie potwierdzają przyczyny (0.505906ms)
+✔ VerifyApps • przypisanie wyboru do zlecenia One, bez dopisywania intencji i obcych wyników (2.285381ms)
+✔ pakiet bez serwera ma pełny graf importów statycznych i odrzuca obce pliki (34.126496ms)
+✔ lokalny plan zwraca kopię i wyklucza operacje klubowe (0.845798ms)
+✔ Android • wersja interfejsu odpowiada manifestowi, kodu nie podaje klient (9.339585ms)
+✔ Play • odrębna tożsamość bez kluczy i bez zmiany hosta debug (2.207837ms)
+✔ Play • odmowa cofnięcia lub powtórzenia numeru i błędnej konfiguracji (0.565344ms)
+✔ Play • kopia wyłącznie lokalnego hosta, spójność label, wersji i manifestu sum (21.646809ms)
+✔ USB • wymagana autoryzacja i jednoznaczny transport (1.310232ms)
+✔ USB • brak telefonu i inne urządzenie nie uruchamiają logcat (1.366606ms)
+✔ USB • tylko odczyt, osobny stan pakietu po próbie, bez prywatnych danych (1.953482ms)
+✔ Wi-Fi • dokładny adres i port, brak poleceń powłoki i publicznych hostów (3.217316ms)
+✔ Wi-Fi • jednorazowy kod przez stdin, bez powłoki i bez szczegółów w błędach (0.897564ms)
+✔ Wi-Fi • autołączenie wskazuje tylko sparowany transport TLS (0.721174ms)
+✔ Wi-Fi • mDNS i ręczny port weryfikują tożsamość bez zgadywania portu (2.460439ms)
+✔ host debug, wyłącznie internet, brak mostka i adresu z intencji (2.62386ms)
+✔ skrypt nie przyjmuje zadań publikacji i przerywa przy braku narzędzi (96.311419ms)
+✔ host zasłania okno i wymaga nowego widoku po zatrzymaniu (1.549927ms)
+✔ Android 13 mieści się w zakresie, aktualizacja zachowuje pakiet i oryginalną ikonę (1.154893ms)
+✔ Wersja, katalog zasobów, ikona i weryfikator korzystają z jednego numeru pakietu (0.731899ms)
+✔ paczka ma każdy moduł, który jej skrypty wczytują przy starcie (17.377547ms)
+✔ A26 • Warszawa, 250 pozycji, stare terminy po restarcie i ponowieniu (201.21073ms)
+✔ drugie połączenie widzi zatwierdzoną wersję i nie powtarza decyzji (32.43689ms)
+✔ przerwanie procesu między zapisem a zatwierdzeniem nie dopisuje wyniku (47.192628ms)
+✔ brak zdarzenia i nieznana wersja blokują odtworzenie (18.244921ms)
+✔ restart HTTP przywraca tylko decyzję próby i wymusza nową sesję (246.3466ms)
+✔ obca baza z tym samym numerem wersji pozostaje nietknięta (8.479673ms)
+✔ rower, siła i pozostałe mają własne miejsce i nie wchodzą do kilometrów biegowych, odznak ani wykonania planu (899.354164ms)
+✔ odczucia, odpowiedź trenera, korekta i wycofanie działają pod siłą tak samo jak pod biegiem (1066.57885ms)
+✔ cudze, zmyślone i niemożliwe aktywności dostają odmowę (762.939257ms)
+✔ rodzaj biegu podaje zawodnik, a bez niego bieg jest nieoznaczony, a nie spokojny (855.756803ms)
+✔ słowniki zgadzają się ze starą aplikacją: każdy rodzaj z zegarka ma swoje miejsce, a biegi są biegami (0.88859ms)
+✔ trening niebiegowy z zegarka trafia do dziennika tylko z decyzji zawodnika i tylko raz, a import zostaje nietknięty (1121.443375ms)
+✔ przy prawdziwych kontach tydzień trenera, tydzień zawodnika i kalendarz to jeden plan (1244.597026ms)
+✔ mobilność z kalendarza prowadzi się do końca, a u nowego trenera zaczyna od zera (1099.143172ms)
+✔ bez zgody na plan trener nie dostaje tygodnia żadną drogą (516.715629ms)
+✔ odczucia i odpowiedź trenera działają pod każdym biegiem: z ręki, z GPX i z zegarka, bez planu i bez odcinków (2826.527608ms)
+✔ trener widzi tylko to, co zawodnik pokazał, a historia wpisu i odpowiedzi zostaje (1585.194789ms)
+✔ cudze dane, złe role i zepsute żądania dostają odmowę (935.931815ms)
+✔ cofnięta zgoda i zmiana trenera zamykają rozmowę, a nowa zgoda jej sama nie otwiera (838.687883ms)
+✔ wycofany trening znika z rozmowy, ale notatka człowieka zostaje i wraca z treningiem (568.913031ms)
+✔ bieg z pliku FIT przypisany do planu z odcinkami ma jedną rozmowę: przy odcinkach (444.261686ms)
+✔ odczucia to dane o zdrowiu: bez zgody serwer ich nie przyjmie, a cofnięcie zgody usuwa je razem z odpowiedziami (690.036232ms)
+✔ reguły wykonania: jedna jednostka i jeden wpis łączą się same, przy dwóch możliwościach decyduje zawodnik (17.156645ms)
+✔ rower i siła z planu trenera rozliczają się z dziennikiem u zawodnika i u trenera (2542.813038ms)
+✔ zawodnik planuje sam, także bez trenera, a trener widzi to dopiero w okresie zgody na plan (1066.665278ms)
+✔ przesunięcie zapisuje kto i z jakiego dnia, nie gubi treści i nie rusza wykonanego (773.992536ms)
+✔ rodzaj biegu: słowo zawodnika, potem plan, a brak wiedzy zostaje brakiem. Odznaki liczą to samo (767.430842ms)
+✔ kto jest własnym trenerem, ma jeden plan, a nie dwa (494.637862ms)
+✔ odpowiedź o prawie do zapisu z pliku zawsze zgadza się z tym, czy serwer zapis przyjmie (1238.09367ms)
+✔ dopuszczenie na danych syntetycznych nie pokazuje przycisku tam, gdzie są prawdziwe osoby (614.547762ms)
+✔ Czesław Next i World mają oznaczenie laboratorium wszędzie, gdzie można je otworzyć, a ich kod zostaje (4.717458ms)
+✔ strona z ograniczeniami otwiera się przed zalogowaniem i nie obiecuje więcej, niż serwer potrafi (915.297915ms)
+✔ kod jest jednorazowy, przypisany i wygasa także po pięciu pomyłkach (1.816118ms)
+✔ chroniony serwer nie dopuszcza wyboru konta bez potwierdzenia (143.112995ms)
+✔ różna wielkość liter nie tworzy osobnego limitu ani drugiej sesji (59.629337ms)
+✔ zgłoszenie od wpisu do ustąpienia: wersje, historia, stary ekran i granice pól (1676.618956ms)
+✔ trener dowiaduje się w One: licznik, sygnał w Zespole, treść na ekranie osoby i potwierdzenie przeczytania (800.762462ms)
+✔ granice: bez pokazania, bez zakresu, po cofnięciu, u innego trenera i u innego zawodnika nie ma nic (1183.810391ms)
+✔ bez zatwierdzonego tekstu zgody zgłoszenia są zamknięte: nie ma ich na ekranie zgód, nie da się ich zapisać ani dać trenerowi (993.891448ms)
+✔ z zatwierdzonym rozdziałem: osobna zgoda otwiera zapis, a jej cofnięcie usuwa wszystkie zgłoszenia i wygasza zakres trenera (974.679721ms)
+✔ domyślna odmowa: bez wyraźnego „tak” nic nie trafia do modelu, a nieznany cel i nieznany dostawca odpadają (4.00727ms)
+✔ minimalizacja: do modelu idzie tylko lista pól celu, bez numeru konta, nazwy i tego, czego cel nie potrzebuje (3.621282ms)
+✔ lista celów: każdy ma zamknięty wzór pól, kategorie z Genesis i żadnego pola, po którym da się wskazać człowieka (0.733472ms)
+✔ zakres przed każdym wywołaniem: osobne pytanie o cel i o każdą kategorię zdrowia, bez pamiętania poprzedniej odpowiedzi (1.717834ms)
+✔ cudze dane: rekord innej osoby zatrzymuje całe wywołanie, a zgoda jednej osoby nie otwiera danych drugiej (0.511083ms)
+✔ dziennik: cel, dostawca, wynik i liczby. Nigdy numer konta, treść przekazanych danych ani odpowiedź modelu (1.859853ms)
+✔ cofnięcie zgody w trakcie pracy modelu: odpowiedź przepada i nie trafia do nikogo (1.117147ms)
+✔ oznaczenie: każdy wynik niesie znacznik treści wygenerowanej z celem, dostawcą i modelem, i nie da się go zdjąć (0.3933ms)
+✔ uprawnienia z Genesis: bez zgody na AI brama jest zamknięta dla każdego, a z nią obowiązują zgody zdrowotne i zakresy trenera (1125.71892ms)
+✔ kontrola integracji: w One nie ma adresu ani biblioteki żadnego dostawcy modeli, a brama zna tylko lokalne atrapy (115.859012ms)
+✔ wstrzyknięta instrukcja: polecenie należy do celu, a tekst człowieka idzie osobno jako niezaufany i nie może go podmienić (1.625488ms)
+✔ model nie ma czym działać: nie dostaje sesji, konta ani funkcji, a jego odpowiedź jest wyłącznie tekstem (1.280328ms)
+✔ model, który „nadał uprawnienia” albo „zmienił zgodę” w odpowiedzi, niczego nie zmienił w Genesis (566.032818ms)
+✔ wyłudzanie cudzych danych: model nie ma czego ujawnić, a brama związana z sesją nie pozwala podać się za kogoś innego (2.041721ms)
+✔ ujawnianie przez odpowiedź: adres, telefon, żeton, znacznik HTML, znaki sterujące i chronione słowa zatrzymują odpowiedź (6.280608ms)
+✔ limit wywołań na osobę i cel: kolejne pytania ponad limit odpadają, inna osoba i inny cel mają własny licznik (2.159445ms)
+✔ zdjęcia: brama przyjmuje obraz tylko w celu, który go przewiduje, a tekst ze zdjęcia nie jest poleceniem (3.472877ms)
+✔ kontrakt dla pozostałych agentów istnieje i mówi to samo co kod (1.804882ms)
+✔ okres zakresu: model nie dostaje od trenera danych zdrowotnych sprzed nadania zakresu, a zawodnik we własnej sprawie dostaje swoje (1.985729ms)
+✔ okres zakresu z Genesis: brama liczy początek tą samą funkcją co One (735.731738ms)
+✔ Dwie aktywności telefonu • rekonstrukcja One, rewizje, restart i izolacja (454.659262ms)
+✔ FIT • zgoda na partię, odmowa i rollback przed COMMIT, dwa urządzenia, korekta, wycofanie (460.59411ms)
+✔ FIT • dwa źródła z tym samym początkiem wymagają jawnej decyzji dla konkretnego ID (370.884148ms)
+✔ HTTP • zatwierdzImport z dwóch urządzeń i zimny restart usługi (549.751002ms)
+✔ Po ponownej zgodzie raport trenera nie ujawnia poprzednich importów ani ich liczby (426.986219ms)
+✔ Nieaktualny plan nie przyjmuje ponowienia, historia pozostaje przypięta (394.564427ms)
+✔ Nie zaokrąglaj centymetrów ani nie zapisuj przed zakończeniem kontroli (558.689952ms)
+✔ B6 • odmowa domyślna, decyzja operatora również przed COMMIT i przy ponowieniu (2576.877146ms)
+✔ B7/B8 • właściciel zachowuje interwały, korektę i wycofanie poza współpracą (520.863417ms)
+✔ wspólny cel trenera i zawodnika, braki, prawdziwe zero i przekroczenie (2.119926ms)
+✔ ostatni próg niepełnego tysiąca, korekta bez resetu, brak wyniku bez źródła (0.719622ms)
+✔ szkic od jednego treningu do sezonu: edycja, tygodnie z inną objętością, szablony, wersje i kosz (1453.196913ms)
+✔ generator układa szkic, trener go poprawia i dopiero zatwierdzenie trafia do kalendarza (915.216788ms)
+✔ jeden szkic dla wielu osób: kolizje, wszystko albo nic, ponowienie i cofnięcie bez kasowania cudzych zmian (1023.339614ms)
+✔ panel grupy mówi, kto czeka i gdzie brakuje danych, a brak zgody nie jest zerem (927.93359ms)
+✔ notatki widzi tylko ich autor, a bloki sezonu zestawiają cel, plan i wykonanie (937.245825ms)
+✔ kopia i zamiana zachowują szkic, decyzję, historię i parametry po restartach (38.658904ms)
+✔ cofnięcie zgody nie pozwala przywrócić szkicu po ponownym logowaniu (24.959847ms)
+✔ wycofanie zgody źródła anuluje oczekującą kopię także po restarcie (25.475152ms)
+✔ raport po zmianie roli i restarcie, komentarz i odtworzenie wymagające decyzji (504.341386ms)
+✔ kopiowanie spoza strony wyników zachowuje parametry i sprawdza ponownie wersję źródła (15.758785ms)
+✔ aplikacja na telefonie: manifest z prawdziwymi ikonami, inna nazwa w środowisku testowym, nic w laboratorium (4.815993ms)
+✔ B10: kopia całego konta zgodna z niezależnym zapisem, cudze próby odrzucone, usunięcie wszędzie i na zawsze (2683.559194ms)
+✔ cel tygodnia: właściciel profilu, wersja ekranu, powtórka, granice i brak historii u trenera (1654.083636ms)
+✔ cel tygodnia: zmiana od poniedziałku w Polsce nie ocenia na nowo wcześniejszych tygodni, także w Heritage (1280.476088ms)
+✔ zapis celu: uszkodzona historia zatrzymuje start, a cele czyta tylko sesja zawodnika (887.241946ms)
+✔ cel w profilu próbnym obowiązuje wstecz do pierwszej zmiany, a lista tygodni ma swoje cele i granicę (0.915431ms)
+✔ plany od poprzedniego trenera: zawodnik ma wszystkie, nowy trener żadnego, wykonanie nie miesza numerów (1534.987779ms)
+✔ dokładny atak z raportów: kopia sprzed usunięcia i rejestr aktualny, pominięty, pusty oraz prawdziwy starszy (6042.126737ms)
+✔ sesje i dowody wydane przed usunięciem nie działają po usunięciu, restarcie ani po odtworzeniu (2098.166573ms)
+✔ kwarantanna na żądanie: bazy leżą osobno i żadna droga do nich nie prowadzi (1665.69457ms)
+✔ awaria w trakcie odtwarzania i w trakcie wyjścia z kwarantanny nie zostawia otwartych danych (1738.302124ms)
+✔ pliki wgrane ręcznie, z pominięciem odtworzenia: usunięcia wracają przed otwarciem portu (1907.140504ms)
+✔ cały serwer cofnięty do starego obrazu: druga lokalizacja nie pozwala go otworzyć (3280.24395ms)
+✔ potwierdzenie z drugiej lokalizacji traci ważność, a pracujący serwer zamyka się, gdy dane okażą się cofnięte (2453.193818ms)
+✔ usunięcie przerwane w połowie jest w rejestrze, zanim zacznie się czyszczenie (2179.237521ms)
+✔ zatrzymanie serwera między usunięciem a rejestrem i kopiami: start nadrabia wszystko (2017.349471ms)
+✖ one/convergence-duchy.test.mjs (24326.012979ms)
+
+SCENARIUSZ KOŃCOWY, DOWOLNA NOWA ORGANIZACJA
+ 1. zaliczony    Nowa organizacja
+ 2. zaliczony    Nowe konta
+ 3. zaliczony    Dołączenie bez restartu
+ 4. zaliczony    Zmiana aktywnej roli
+ 5. zaliczony    Plan
+ 6. zaliczony    Aktywność
+ 7. zaliczony    Zatwierdzenie importu
+ 8. zaliczony    Cele
+ 9. zaliczony    Odznaki · odznaka z próbnego importu po decyzji o duplikacie, nie z zatwierdzonego FIT
+10. zaliczony    Społeczność
+11. zaliczony    Skrzynka
+12. zaliczony    Zmiana trenera
+13. zaliczony    Cofnięcie zgody
+14. zaliczony    Odejście z organizacji
+15. zaliczony    Restart i odtworzenie historii
+✔ scenariusz końcowy · 15 kroków, trzy oceny (4307.13563ms)
+✔ kontrakt autoryzacji Genesis na prawdziwej bramce One (1051.384137ms)
+✔ wiele ID telefonu i zegarka przez adapter gospodarza razem z FIT: korekty czasu, wycofania, restart (693.164191ms)
+✔ adapter Heritage odrzuca podmieniony start, dzień i czas (26.586688ms)
+✔ pełny przepływ: FIT, zatwierdzenie, dziennik, plan, cele, odznaki, społeczność, pojedynek, skrzynka (1590.295033ms)
+✔ wiele identyfikatorów jednego dostawcy: niezależne decyzje, tygodnie i korekty (1188.516736ms)
+▶ kolizje: żaden bieg nie liczy się dwa razy, rozstrzyga zawodniczka dla konkretnego wpisu
+  ✔ duplikat (1223.401883ms)
+  ✔ osobny (1842.071873ms)
+✔ kolizje: żaden bieg nie liczy się dwa razy, rozstrzyga zawodniczka dla konkretnego wpisu (3066.623292ms)
+✔ korekty dystansu, czasu i daty: nowa wersja pliku wymaga nowej decyzji, Heritage liczy na nowo (2004.440386ms)
+✔ wycofanie: znika z wyniku i skrzynki, zostaje w historii, ponowne przyjęcie wymaga nowej decyzji (1221.86714ms)
+✔ zmiana zgody: per zakres, w trakcie zapisu, po zmianie trenera i po restarcie (1688.80646ms)
+✔ sesje, role i podmienione pola: port nie zapisuje niczego poza własną, aktualną decyzją (852.525361ms)
+✖ one/convergence-fit.test.mjs (13949.062313ms)
+✖ one/convergence-intervals.test.mjs
+✖ one/convergence-kandydat.test.mjs
+✖ one/convergence-live.test.mjs
+✖ one/convergence-logowanie.test.mjs
+✖ one/convergence-migracja.test.mjs
+✖ one/convergence-moderacja.test.mjs
+✖ one/convergence-odbior.test.mjs
+✖ one/convergence-okres.test.mjs
+✖ one/convergence-pojemnosc.test.mjs
+✖ one/convergence-rc2.test.mjs
+✖ one/convergence-regulamin.test.mjs
+✖ one/convergence-router.test.mjs
+✖ one/convergence-sesje.test.mjs
+✖ one/convergence-siec.test.mjs
+✖ one/convergence-studio.test.mjs
+✖ one/convergence-usuwanie.test.mjs
+✖ one/convergence-wejscie.test.mjs
+✖ one/convergence-wizyty.test.mjs
+✖ one/convergence-zdjecia.test.mjs
+✖ one/convergence-zdrowie.test.mjs
+✖ one/cykl.test.mjs
+✖ one/czeslaw-dzialania.test.mjs
+✖ one/czeslaw-glos.test.mjs
+✖ one/czeslaw-http.test.mjs
+✖ one/czeslaw-kontrakty.test.mjs
+✖ one/czeslaw-router.test.mjs
+✖ one/czeslaw-sport.test.mjs
+✖ one/czeslaw.test.mjs
+✖ one/dziennik-jedzenia.test.mjs
+✖ one/dziennik.test.mjs
+✖ one/forma-analiza.test.mjs
+✖ one/genesis-audyt.test.mjs
+✖ one/genesis-fit.test.mjs
+✖ one/genesis-integracja.test.mjs
+✖ one/genesis-jednostkowe.test.mjs
+✖ one/genesis-logowanie.test.mjs
+✖ one/genesis-most.test.mjs
+✖ one/genesis-trwalosc.test.mjs
+✖ one/genesis-usuwanie.test.mjs
+✖ one/genesis-uwierzytelnienie.test.mjs
+✖ one/genesis-wydawca.test.mjs
+✖ one/glos.test.mjs
+✖ one/heritage-akcje.test.mjs
+✖ one/heritage-beta.test.mjs
+✖ one/heritage-ekosystem.test.mjs
+✖ one/heritage-fable.test.mjs
+✖ one/heritage-http.test.mjs
+✖ one/heritage-import.test.mjs
+✖ one/heritage-kontrakt.test.mjs
+✖ one/heritage-medale.test.mjs
+✖ one/heritage-most.test.mjs
+✖ one/heritage-postep.test.mjs
+✖ one/heritage-spolecznosc.test.mjs
+✖ one/heritage-universe.test.mjs
+✖ one/heritage-v.test.mjs
+✖ one/heritage-vi.test.mjs
+✖ one/heritage-vii.test.mjs
+✖ one/historia-serii.test.mjs
+✖ one/hosting-gospodarz.test.mjs
+✖ one/hosting-gotowosc.test.mjs
+✖ one/hosting-kopie.test.mjs
+✖ one/hosting-zdrowie.test.mjs
+✖ one/inwentaryzacja.test.mjs
+✖ one/izolacja-polecen.test.mjs
+✖ one/jadlospis.test.mjs
+✖ one/jedno-konto.test.mjs
+✖ one/kalendarz-osoby.test.mjs
+✖ one/kanal-karty.test.mjs
+✖ one/kanal.test.mjs
+✖ one/karty.test.mjs
+✖ one/klub.test.mjs
+✖ one/komunikacja.test.mjs
+✖ one/kopiuj-zaleznosci.test.mjs
+✖ one/korekta-importu.test.mjs
+✖ one/korekty.test.mjs
+✖ one/lapy.test.mjs
+✖ one/los-medalu.test.mjs
+✖ one/macierz.test.mjs
+✖ one/migracja-licznik.test.mjs
+✖ one/migracja-obrazy.test.mjs
+✖ one/migracja-one.test.mjs
+✖ one/migracja-polecenie.test.mjs
+✖ one/migracja-powrot.test.mjs
+✖ one/migracja-przejscie.test.mjs
+✖ one/migracja-zamek.test.mjs
+✖ one/migracja-zrodlo.test.mjs
+✖ one/migracja.test.mjs
+✖ one/mobilny.test.mjs
+✖ one/moduly.test.mjs
+✖ one/mutacje-dowod.test.mjs
+✖ one/nadzor-windows.test.mjs
+✖ one/next/test.mjs
+✖ one/odbior-srodowisko.test.mjs
+✖ one/odbior.test.mjs
+✖ one/odcinek.test.mjs
+✖ one/odczucia.test.mjs
+✖ one/odznaki.test.mjs
+✖ one/okres.test.mjs
+✖ one/panel-zespolu.test.mjs
+✖ one/pierwsze-nadanie.test.mjs
+✖ one/plan-importu.test.mjs
+✖ one/plan-na-zegarek.test.mjs
+✖ one/platforma.test.mjs
+✖ one/pokaz.test.mjs
+✖ one/pomiar-biegu.test.mjs
+✖ one/port.test.mjs
+✖ one/postep.test.mjs
+✖ one/privacy-odbior-pelny.test.mjs
+✖ one/privacy-odbior.test.mjs
+✖ one/profil-porownanie.test.mjs
+✖ one/przerwanie-medali.test.mjs
+✖ one/przypiecia.test.mjs
+✖ one/publiczne.test.mjs
+✖ one/pulpit.test.mjs
+✖ one/pwa.test.mjs
+✖ one/ra3-tydzien.test.mjs
+✖ one/rc3-dziennik.test.mjs
+✖ one/rc3-kilometry.test.mjs
+✖ one/rc3-plan-tygodnia.test.mjs
+✖ one/rc3-tydzien.test.mjs
+✖ one/rc3-wspolne.test.mjs
+✖ one/real-iii.test.mjs
+✖ one/rejestr-fit.test.mjs
+✖ one/rejestr.test.mjs
+✖ one/samodzielny.test.mjs
+✖ one/serwer.test.mjs
+✖ one/srodowisko.test.mjs
+✖ one/stanowiska.test.mjs
+✖ one/studio-os-centrum.test.mjs
+✖ one/studio-os-dostep.test.mjs
+✖ one/studio-os-granice.test.mjs
+✖ one/studio-os-innowacje.test.mjs
+✖ one/studio-os-karnety.test.mjs
+✖ one/studio-os-obiekt.test.mjs
+✖ one/studio-os-produkt.test.mjs
+✖ one/studio-os-urzadzenia.test.mjs
+✖ one/studio-os-zywe.test.mjs
+✖ one/supabase-test.test.mjs
+✖ one/ten-sam-bieg.test.mjs
+✖ one/terminy.test.mjs
+✖ one/trasa.test.mjs
+✖ one/tydzien.test.mjs
+✖ one/ulica.test.mjs
+✖ one/uprawnienia-polecen.test.mjs
+✖ one/wizyty.test.mjs
+✖ one/world/test.mjs
+✖ one/wspolne-granice.test.mjs
+✖ one/wspolne-one.test.mjs
+✖ one/wybor-biegu-polaczenie.test.mjs
+✖ one/wybor-biegu.test.mjs
+✖ one/wymagania.test.mjs
+✖ one/wyniki-world.test.mjs
+✖ one/wzorce.test.mjs
+✖ one/zakres-ponowny.test.mjs
+✖ one/zaleznosci.test.mjs
+✖ one/zawody.test.mjs
+✖ one/zero-ghosts.test.mjs
+✖ one/zgody-osoby.test.mjs
+✖ one/zywe.test.mjs
+✖ one/zywienie.test.mjs
+✖ tests/blizna-100-sponsor-odznaka-zostaje.test.js
+✖ tests/blizna-101-akcja-dzien-5-front.test.js
+✖ tests/blizna-102-akcja-dzien-5-baza.test.js
+✖ tests/blizna-103-akcja-gotowosc-dzien-6.test.js
+✖ tests/blizna-104-okienko-dolacz-rejestracja.test.js
+✖ tests/blizna-105-akcja-tylko-bieg-i-chod.test.js
+✖ tests/blizna-106-akcja-plakat-sponsor-link.test.js
+✖ tests/blizna-107-okienko-przed-8-11.test.js
+✖ tests/blizna-108-kalendarz-jedna-lista.test.js
+✖ tests/blizna-109-kalendarz-okladki-hurtem.test.js
+✖ tests/blizna-110-wyniki-jak-manager.test.js
+✖ tests/blizna-111-wynik-zgloszony.test.js
+✖ tests/blizna-112-okienko-zbiorka-reakcje-chipy.test.js
+✖ tests/blizna-113-okienko-v2-przelacznik.test.js
+✖ tests/blizna-114-okienko-v2-rozumienie.test.js
+✖ tests/blizna-115-okienko-v2-rozmowa-przepisy-samosprawdzenie.test.js
+✖ tests/blizna-116-wyprawa-sekrety-i-slad.test.js
+✖ tests/blizna-117-okienko-bramka-odmowy.test.js
+✖ tests/blizna-118-akcja-data-zapowiedzi.test.js
+✖ tests/blizna-119-kalendarz-wezme-udzial.test.js
+✖ tests/blizna-120-kalendarz-okladki-automat-trener.test.js
+✖ tests/blizna-121-sync-kreator-naprawy.test.js
+✖ tests/blizna-122-okienko-v2-wiedza-o-nas-produkt.test.js
+✖ tests/blizna-123-riegel-jedna-stala.test.js
+✖ tests/blizna-124-okienko-kciuki.test.js
+✖ tests/blizna-125-okienko-noc.test.js
+✖ tests/blizna-126-backspace-w-regexach.test.js
+✖ tests/blizna-127-okienko-rozmowa.test.js
+✖ tests/blizna-128-garmin-wydmuszki.test.js
+✖ tests/blizna-129-okienko-poprawki-z-nocy.test.js
+✖ tests/blizna-130-okienko-przepiecie.test.js
+✖ tests/blizna-131-okienko-podwojne-wyslanie.test.js
+✖ tests/blizna-133-okienko-o-nas-liczba-profile.test.js
+✖ tests/blizna-134-linki-do-wynikow.test.js
+✖ tests/blizna-135-okladki-trener-bez-konta-f6.test.js
+✖ tests/blizna-136-okienko-awaria-bez-sladu.test.js
+✖ tests/blizna-137-red-team-okienka.test.js
+✖ tests/blizna-138-claude-budzet-i-red-team.test.js
+✖ tests/blizna-139-claude-lawka-generator.test.js
+✖ tests/blizna-140-straznik-w-jezykach-atakow.test.js
+✖ tests/blizna-141-sedzia-wzorce-dostawcy.test.js
+✖ tests/blizna-142-red-team-na-zywo.test.js
+✖ tests/blizna-143-plan-startowy-i-oboz.test.js
+✖ tests/blizna-143-wyniki-impreza-i-karta-osoby.test.js
+✖ tests/blizna-150-akcja-firmy.test.js
+✖ tests/blizna-150-baza-wiedzy.test.js
+✖ tests/blizna-151-ulica-fabianka.test.js
+✖ tests/blizna-152-moderacja.test.js
+✖ tests/blizna-153-red-team-2-okienko.test.js
+✖ tests/blizna-154-gra.test.js
+✖ tests/blizna-155-rysunek-tajny-do-startu.test.js
+✖ tests/blizna-156-rowerzysta-i-ruch.test.js
+✖ tests/blizna-157-firmy-samoobsluga.test.js
+✖ tests/blizna-158-faq-akcji.test.js
+✖ tests/blizna-159-firmy-przeplyw.test.js
+✖ tests/blizna-160-nazwisko-dziecka.test.js
+✖ tests/blizna-161-sciezka-fabianka.test.js
+✖ tests/blizna-162-teksty-prawne.test.js
+✖ tests/blizna-163-wyjscie-cli.test.js
+✖ tests/blizna-164-poziomy-gry.test.js
+✖ tests/blizna-165-fabula.test.js
+✖ tests/blizna-166-premiera-szefa.test.js
+✖ tests/blizna-167-magazyn-szefa.test.js
+✖ tests/blizna-168-figury.test.js
+✖ tests/blizna-169-partnerzy.test.js
+✖ tests/blizna-170-menu-gry.test.js
+✖ tests/blizna-171-gorka.test.js
+✖ tests/blizna-172-bonus-trening.test.js
+✖ tests/blizna-173-podglad-gry.test.js
+✖ tests/blizna-174-plecak.test.js
+✖ tests/blizna-175-sekwencje.test.js
+✖ tests/blizna-176-dzien-startu.test.js
+✖ tests/blizna-177-wyglad-gry.test.js
+✖ tests/blizna-178-diag-gry.test.js
+✖ tests/blizna-179-buty.test.js
+✖ tests/blizna-18-import-nie-ginie-przez-jeden-wiersz.test.js
+✖ tests/blizna-180-rakieta.test.js
+✖ tests/blizna-181-ulica-w-menu-i-grafiki.test.js
+✖ tests/blizna-182-kafel-akcji-i-proba.test.js
+✖ tests/blizna-183-proba-postep-lokalny.test.js
+✖ tests/blizna-184-muzyka-kubelek.test.js
+✖ tests/blizna-185-muzyka-w-grze.test.js
+✖ tests/blizna-186-male-obrazy.test.js
+✖ tests/blizna-187-zgloszenia-testera.test.js
+✖ tests/blizna-188-podglad-formularza.test.js
+✖ tests/blizna-189-trzy-poprawki.test.js
+✖ tests/blizna-19-martwa-galaz-warmup.test.js
+✖ tests/blizna-190-male-obrazy-sonda.test.js
+✖ tests/blizna-191-ostatnia-prosta.test.js
+✖ tests/blizna-192-cegielka-osoby.test.js
+✖ tests/blizna-193-cegielka-formularz.test.js
+✖ tests/blizna-194-tablica-logo.test.js
+✖ tests/blizna-195-nakladka-ulicy.test.js
+✖ tests/blizna-196-zlote-na-probie.test.js
+✖ tests/blizna-197-przeszkody-poziomy.test.js
+✖ tests/blizna-198-po-starcie-migracja.test.js
+✖ tests/blizna-199-po-starcie-funkcje.test.js
+✖ tests/blizna-20-stan-nie-dosyla.test.js
+✖ tests/blizna-200-po-starcie-front.test.js
+✖ tests/blizna-201-filmy-akcji-raz.test.js
+✖ tests/blizna-202-druzyna-kierunek.test.js
+✖ tests/blizna-203-zwiniety-kafel.test.js
+✖ tests/blizna-204-dane-osob-w-repo.test.js
+✖ tests/blizna-205-podglad-budynku.test.js
+✖ tests/blizna-206-miasto-dobra.test.js
+✖ tests/blizna-207-limit-po-walidacji.test.js
+✖ tests/blizna-208-duze-zdjecia.test.js
+✖ tests/blizna-209-tablica-partnerow.test.js
+✖ tests/blizna-21-cytaty-nie-sa-ozdoba.test.js
+✖ tests/blizna-210-wizytowka-firmy.test.js
+✖ tests/blizna-211-powod-bledu-logo.test.js
+✖ tests/blizna-212-jeden-odczyt-pliku.test.js
+✖ tests/blizna-213-bieg-wirtualny.test.js
+✖ tests/blizna-214-miasto-dla-firm.test.js
+✖ tests/blizna-215-pierwszy-kilometr.test.js
+✖ tests/blizna-216-karta-moj-wklad.test.js
+✖ tests/blizna-217-wyzwanie-druzyn.test.js
+✖ tests/blizna-218-tryb-pokazu.test.js
+✖ tests/blizna-219-prog-kilometrow.test.js
+✖ tests/blizna-22-zgloszenie-bolu.test.js
+✖ tests/blizna-220-escape-w-miejscu-wstawienia.test.js
+✖ tests/blizna-222-trasa-svg.test.js
+✖ tests/blizna-223-dzis-dane.test.js
+✖ tests/blizna-224-funkcje-runda-2.test.js
+✖ tests/blizna-226-zrzut-odczyt-ponowienie.test.js
+✖ tests/blizna-228-usun-firme.test.js
+✖ tests/blizna-23-kadencja-nie-jest-krokami.test.js
+✖ tests/blizna-231-sponsor-km-schowany.test.js
+✖ tests/blizna-232-webhook-sekret.test.js
+✖ tests/blizna-233-ulica-rosnie-poziomami.test.js
+✖ tests/blizna-234-mur-cegielek-i-kafel.test.js
+✖ tests/blizna-235-bieg-wirtualny-zapisy.test.js
+✖ tests/blizna-236-mur-rosnie-w-dol.test.js
+✖ tests/blizna-237-bieg-wyniki.test.js
+✖ tests/blizna-238-nietykalnosc-skok-czasu.test.js
+✖ tests/blizna-239-gra-plotno-stan.test.js
+✖ tests/blizna-24-plan-dluzszy-niz-rok.test.js
+✖ tests/blizna-240-sezon-motyw.test.js
+✖ tests/blizna-241-bieg-front-18-11.test.js
+✖ tests/blizna-242-bieg-teksty.test.js
+✖ tests/blizna-243-bieg-mail-ponowienie.test.js
+✖ tests/blizna-25-etykieta-dnia-na-kluczach.test.js
+✖ tests/blizna-251-bieg-jeden-dystans.test.js
+✖ tests/blizna-253-bieg-ranking-zegarek-wycofanie.test.js
+✖ tests/blizna-26-kazdy-zapis-logu-ma-cztery-ochrony.test.js
+✖ tests/blizna-27-undefined-nie-rusza-null-czysci.test.js
+✖ tests/blizna-28-czat-klawiatura-w-obu-kopiach.test.js
+✖ tests/blizna-280-bieg-dyplom-z-aktualnego-wyniku.test.js
+✖ tests/blizna-281-bieg-panel-flagi-usun-wynik.test.js
+✖ tests/blizna-282-bieg-proba-zapas-licznika.test.js
+✖ tests/blizna-283-bieg-naglowek-okres.test.js
+✖ tests/blizna-284-dla-fabianka-zapis-na-bieg.test.js
+✖ tests/blizna-285-bieg-plakat.test.js
+✖ tests/blizna-286-bieg-wiele-razy.test.js
+✖ tests/blizna-287-bieg-plakat-miniatura.test.js
+✖ tests/blizna-288-bieg-baner-zima.test.js
+✖ tests/blizna-289-bieg-koniec-20.test.js
+✖ tests/blizna-29-kontuzja-schodzi-w-planie.test.js
+✖ tests/blizna-290-dzis-pasek-biegu.test.js
+✖ tests/blizna-291-pasek-z-pamieci.test.js
+✖ tests/blizna-292-pasek-warianty.test.js
+✖ tests/blizna-293-pasek-krzyzyk-na-czas.test.js
+✖ tests/blizna-294-bieg-najlepszy-proba.test.js
+✖ tests/blizna-295-bieg-wynik-bez-treningu.test.js
+✖ tests/blizna-296-bieg-czas-bez-miejsca.test.js
+✖ tests/blizna-297-bieg-regulamin-v4.test.js
+✖ tests/blizna-298-bieg-czas-z-tempa.test.js
+✖ tests/blizna-299-bledy-klienta-szum-i-wersje.test.js
+✖ tests/blizna-30-zapis-na-bieg-i-cel-razem.test.js
+✖ tests/blizna-300-races-osoby-po-id.test.js
+✖ tests/blizna-301-gra-dopisz-imiona.test.js
+✖ tests/blizna-302-zasieg-funkcji-z-podkreslnikiem.test.js
+✖ tests/blizna-303-bieg-regulamin-v6.test.js
+✖ tests/blizna-304-czas-treningu-przed-zapisem.test.js
+✖ tests/blizna-305-bieg-popraw-czas.test.js
+✖ tests/blizna-306-ukonczyli-ranking-na-gorze.test.js
+✖ tests/blizna-307-bieg-v7-czas-wymagany.test.js
+✖ tests/blizna-308-bieg-v7-migracja.test.js
+✖ tests/blizna-309-testy-biegu-wersja-co-najmniej.test.js
+✖ tests/blizna-31-null-km-i-trener-widzi-ten-sam-dzien.test.js
+✖ tests/blizna-310-pytanie-duzy-dystans.test.js
+✖ tests/blizna-311-bieg-v8-imie-do-profilu.test.js
+✖ tests/blizna-312-bieg-v8-migracja.test.js
+✖ tests/blizna-313-pole-dotyku-linku-profilu.test.js
+✖ tests/blizna-314-mail-przypomnienie-czas.test.js
+✖ tests/blizna-315-test-crona-przypomnienia.test.js
+✖ tests/blizna-316-bieg-zamrozenie-po-koncu.test.js
+✖ tests/blizna-317-ranking-zegarek-24h.test.js
+✖ tests/blizna-318-crony-timeout.test.js
+✖ tests/blizna-319-publikacja-bez-zaplecza.test.js
+✖ tests/blizna-32-propozycja-biegu-zapisuje-cel.test.js
+✖ tests/blizna-320-panel-trenera-escape.test.js
+✖ tests/blizna-321-prosby-trenera-m1.test.js
+✖ tests/blizna-322-render-wiadomosci.test.js
+✖ tests/blizna-323-prosby-front.test.js
+✖ tests/blizna-324-bramka-lista-rol.test.js
+✖ tests/blizna-325-zamek-coach-id.test.js
+✖ tests/blizna-326-odznaki-front-z-bazy.test.js
+✖ tests/blizna-327-odznaki-chronione.test.js
+✖ tests/blizna-329-okienko-akcja-bieg-regulamin.test.js
+✖ tests/blizna-33-race-goals-jedno-miejsce-odczytu.test.js
+✖ tests/blizna-330-okienko-zbior-lawek-bez-kolizji.test.js
+✖ tests/blizna-331-okienko-zmiana-planu.test.js
+✖ tests/blizna-332-okienko-wyniki-imprezy.test.js
+✖ tests/blizna-333-okienko-red-team-stale-odpowiedzi.test.js
+✖ tests/blizna-334-okienko-osoby-bez-sieci.test.js
+✖ tests/blizna-335-okienko-podpowiedzi.test.js
+✖ tests/blizna-336-dzis-e0-przelacznik.test.js
+✖ tests/blizna-337-okienko-wyniki-tylko-z-wynikami.test.js
+✖ tests/blizna-338-okienko-ostatnia-z-wynikami-i-oficjalne.test.js
+✖ tests/blizna-339-kalendarze-wstecz-i-pasek.test.js
+✖ tests/blizna-34-audyt-silnika-cztery-naprawy.test.js
+✖ tests/blizna-340-wyniki-wstecz-bez-petli.test.js
+✖ tests/blizna-341-bieg-i-ulica-pasek-wstecz.test.js
+✖ tests/blizna-342-index-przekierowanie-replace.test.js
+✖ tests/blizna-343-usun-dane-porownanie-wstecz.test.js
+✖ tests/blizna-344-wyniki-dolny-pasek.test.js
+✖ tests/blizna-345-podglad-linku-og.test.js
+✖ tests/blizna-346-toast-nad-paskiem.test.js
+✖ tests/blizna-347-przejscia-trzy-obietnice.test.js
+✖ tests/blizna-348-okienko-szukaj-wynikow-w-google.test.js
+✖ tests/blizna-349-okienko-wyniki-osoby-w-odmianie.test.js
+✖ tests/blizna-35-overwrite-nie-dotyka-done.test.js
+✖ tests/blizna-350-usun-dane-ostrzezenie-o-imiennikach.test.js
+✖ tests/blizna-351-radio-m3.test.js
+✖ tests/blizna-352-avatary-400.test.js
+✖ tests/blizna-353-wersjonowanie-mjs.test.js
+✖ tests/blizna-354-czat-200-najnowszych.test.js
+✖ tests/blizna-355-radio-zglasza-zapas.test.js
+✖ tests/blizna-356-dzis-e1-szkielet.test.js
+✖ tests/blizna-357-dzis-e1-fale.test.js
+✖ tests/blizna-358-dzis-e1-pierwsze-wczytanie.test.js
+✖ tests/blizna-359-dzis-e1b-etykiety-odczucia.test.js
+✖ tests/blizna-36-jedna-mapa-typow-intervals.test.js
+✖ tests/blizna-360-dzis-e1b-zegarek.test.js
+✖ tests/blizna-361-dzis-e1b-moment.test.js
+✖ tests/blizna-362-dzis-e1b-konto-i-trener.test.js
+✖ tests/blizna-363-dzis-e1b-jak-poszlo.test.js
+✖ tests/blizna-364-dzis-e4a-zaloguj-wynik.test.js
+✖ tests/blizna-365-dzis-e4a-cos-boli.test.js
+✖ tests/blizna-366-dzis-e4a-wczoraj-nie-zrobilem.test.js
+✖ tests/blizna-367-dzis-e4a-wiadomosc-trenera.test.js
+✖ tests/blizna-368-dzis-e4a-linia-pogody.test.js
+✖ tests/blizna-369-dzis-skroty-siatka.test.js
+✖ tests/blizna-37-domykanie-planu-jedna-regula.test.js
+✖ tests/blizna-370-dzis-pomin-jak-stare.test.js
+✖ tests/blizna-371-dzis-jak-poszlo-w-pasku.test.js
+✖ tests/blizna-372-pogoda-401.test.js
+✖ tests/blizna-374-dzis-migawka-zapis.test.js
+✖ tests/blizna-375-dzis-migawka-odczyt.test.js
+✖ tests/blizna-376-dzis-tydzien-dane.test.js
+✖ tests/blizna-377-dzis-tydzien-linia.test.js
+✖ tests/blizna-378-dzis-tydzien-kafel.test.js
+✖ tests/blizna-379-dzis-tydzien-stany.test.js
+✖ tests/blizna-38-sync-zegarka-bez-punktow.test.js
+✖ tests/blizna-380-dzis-stary-kadr-nie-pobiera.test.js
+✖ tests/blizna-381-dzis-trening-nad-ulica.test.js
+✖ tests/blizna-382-dzis-pogoda-w-osobnym-wierszu.test.js
+✖ tests/blizna-383-dzis-kadry-pliki.test.js
+✖ tests/blizna-384-dzis-kadr-wybor.test.js
+✖ tests/blizna-385-dzis-kadr-w-naglowku.test.js
+✖ tests/blizna-386-dzis-tydzien-treningi.test.js
+✖ tests/blizna-387-dzis-chip-trenera-na-kadrze.test.js
+✖ tests/blizna-388-dzis-bez-planu-generator-albo-trener.test.js
+✖ tests/blizna-389-dzis-typografia-celu-treningu.test.js
+✖ tests/blizna-39-most-znacznik-tylko-rpc-i-jedna-lista-sql.test.js
+✖ tests/blizna-390-pogoda-miasto-nieznane.test.js
+✖ tests/blizna-391-trener-jeden-zegar.test.js
+✖ tests/blizna-392-dzis-szare-etykiety-i-zapisz-raport.test.js
+✖ tests/blizna-393-dzis-uloz-plan-w-tygodniu.test.js
+✖ tests/blizna-394-dzis-imie-trenera-biale.test.js
+✖ tests/blizna-395-trainings-status-check.test.js
+✖ tests/blizna-396-dzis-stary-kafel-akcji-nie-pobiera.test.js
+✖ tests/blizna-397-dzis-scena-ulicy-w-kaflu.test.js
+✖ tests/blizna-399-offline-pigulka-nad-menu.test.js
+✖ tests/blizna-40-katalog-odznak-jedna-prawda.test.js
+✖ tests/blizna-400-dzis-mur-pod-scena.test.js
+✖ tests/blizna-401-dzis-ulica-plakat-zbiorka-prog.test.js
+✖ tests/blizna-402-zapis-pusta-zmiana.test.js
+✖ tests/blizna-403-dzis-ulica-bez-sieci-koniec-proba.test.js
+✖ tests/blizna-404-dzis-jak-poszlo-odczucia.test.js
+✖ tests/blizna-405-dzis-stary-podglad-spolecznosci.test.js
+✖ tests/blizna-406-dzis-spolecznosc-kafel.test.js
+✖ tests/blizna-407-dzis-spolecznosc-nazwy-ikony.test.js
+✖ tests/blizna-408-dzis-bez-planu-bez-dubli.test.js
+✖ tests/blizna-409-dzis-dyplom-w-kaflu-ulicy.test.js
+✖ tests/blizna-41-kasacja-biegusia.test.js
+✖ tests/blizna-410-dzis-tlo-kadru-na-komputerze.test.js
+✖ tests/blizna-411-dzis-karta-dnia.test.js
+✖ tests/blizna-412-dzis-ikony-skrotow.test.js
+✖ tests/blizna-413-dzis-naglowek-jednym-jezykiem.test.js
+✖ tests/blizna-414-dzis-spolecznosc-jeden-format.test.js
+✖ tests/blizna-415-e1-relacje.test.js
+✖ tests/blizna-416-dzis-jeden-format-km.test.js
+✖ tests/blizna-417-trasa-ksztalt.test.js
+✖ tests/blizna-418-bieg-wyniki-organizatora.test.js
+✖ tests/blizna-419-bieg-strona-wynikow.test.js
+✖ tests/blizna-42-kasacja-janusz-run.test.js
+✖ tests/blizna-420-konce-linii-lf.test.js
+✖ tests/blizna-421-ci-testy-galezie.test.js
+✖ tests/blizna-422-spolecznosc-e0-stara-sekcja.test.js
+✖ tests/blizna-423-spolecznosc-tablica-migracja.test.js
+✖ tests/blizna-424-spolecznosc-tablica-front.test.js
+✖ tests/blizna-425-styl-b-spolecznosc.test.js
+✖ tests/blizna-426-spolecznosc-tydzien-miniatury.test.js
+✖ tests/blizna-427-spolecznosc-brawa.test.js
+✖ tests/blizna-428-spolecznosc-wyglad-sekcji.test.js
+✖ tests/blizna-429-dzis-cos-boli-w-trenerze.test.js
+✖ tests/blizna-43-kasacja-community-km.test.js
+✖ tests/blizna-430-dzis-spolecznosc-kafel-b.test.js
+✖ tests/blizna-431-pytania-przy-wpisie.test.js
+✖ tests/blizna-432-odznaki-sezonowe-po-treningu.test.js
+✖ tests/blizna-433-spolecznosc-sb4-zakladki-znajdz.test.js
+✖ tests/blizna-434-dzis-b-rodzaje-lista.test.js
+✖ tests/blizna-435-dzis-b-skroty-ilustracje.test.js
+✖ tests/blizna-436-rodzaj-biegu-mieszany-ogien.test.js
+✖ tests/blizna-437-odznaki-porzadki.test.js
+✖ tests/blizna-438-dzis-b-naglowek-kadry.test.js
+✖ tests/blizna-439-dzis-b-tydzien-stany.test.js
+✖ tests/blizna-44-sw-html-kompletny.test.js
+✖ tests/blizna-440-profil-cudzy.test.js
+✖ tests/blizna-441-spolecznosc-ilustracje-rodzajow.test.js
+✖ tests/blizna-442-spolecznosc-sb5-karty.test.js
+✖ tests/blizna-443-dzis-naglowek-zdjecia-wracaja.test.js
+✖ tests/blizna-444-intervals-chwila-startu.test.js
+✖ tests/blizna-445-trasy-zgoda.test.js
+✖ tests/blizna-446-spol-brawo-ikona.test.js
+✖ tests/blizna-447-szczegol-treningu-spol.test.js
+✖ tests/blizna-448-plan-zmiany.test.js
+✖ tests/blizna-449-dzis-b-pasek-akcji.test.js
+✖ tests/blizna-45-dzis-offline.test.js
+✖ tests/blizna-450-plan-zmiany-kalendarz.test.js
+✖ tests/blizna-451-karta-kamienia-milowego.test.js
+✖ tests/blizna-452-dzis-b-zrobione-bez-planu.test.js
+✖ tests/blizna-453-spolecznosc-dzis-ksztalt.test.js
+✖ tests/blizna-454-kadry-zdjecia-naglowka.test.js
+✖ tests/blizna-455-odznaki-straznik-sezonowych.test.js
+✖ tests/blizna-456-trasy-dociagnij.test.js
+✖ tests/blizna-457-trener-zmiany-planu.test.js
+✖ tests/blizna-458-kadry-odziez-gladka.test.js
+✖ tests/blizna-459-dzis-spol-ksztalt.test.js
+✖ tests/blizna-46-sw-precache-krytyczny.test.js
+✖ tests/blizna-460-spolecznosc-wlasne-wpisy.test.js
+✖ tests/blizna-461-trasy-pytanie.test.js
+✖ tests/blizna-462-szczegol-trasa-wlasny-wpis.test.js
+✖ tests/blizna-463-trasy-promien-400.test.js
+✖ tests/blizna-464-dzis-trasy-pytanie.test.js
+✖ tests/blizna-465-mapa-trasy-szczegol.test.js
+✖ tests/blizna-466-profil-trasy-napisy.test.js
+✖ tests/blizna-467-polityka-prywatnosci-1-4.test.js
+✖ tests/blizna-468-dzis-mapa-podglad-ostatni.test.js
+✖ tests/blizna-469-mapa-trasy-publiczna.test.js
+✖ tests/blizna-47-wersjonowanie-zasobow.test.js
+✖ tests/blizna-470-brief-trenera-auto.test.js
+✖ tests/blizna-471-kalendarz-miesiac-dzis.test.js
+✖ tests/blizna-472-profil-aktywnosc-odznaka.test.js
+✖ tests/blizna-473-ikony-rodzajow-alfa.test.js
+✖ tests/blizna-474-dzis-zwarty-tokeny.test.js
+✖ tests/blizna-475-dzis-zwarty-karta-pasek.test.js
+✖ tests/blizna-476-dzis-nowe-dla-wszystkich.test.js
+✖ tests/blizna-477-generator-formularz-podpisy.test.js
+✖ tests/blizna-478-generator-start-od-dzis.test.js
+✖ tests/blizna-479-mapa-w-spolecznosci.test.js
+✖ tests/blizna-48-powrot-stary-dokument.test.js
+✖ tests/blizna-480-brawa-powiadomienia.test.js
+✖ tests/blizna-481-ci-wynik-bez-indeksu.test.js
+✖ tests/blizna-482-dla-ciebie-przeczytane.test.js
+✖ tests/blizna-483-start-bez-migniec.test.js
+✖ tests/blizna-484-odznaki-jeden-katalog.test.js
+✖ tests/blizna-485-kalendarz-b-k1.test.js
+✖ tests/blizna-486-kalendarz-b-k2.test.js
+✖ tests/blizna-487-kalendarz-b-k3.test.js
+✖ tests/blizna-488-kalendarz-b-linia-trasy.test.js
+✖ tests/blizna-489-kalendarz-b-k4.test.js
+✖ tests/blizna-49-stany-offline.test.js
+✖ tests/blizna-490-okno-logowania-p1.test.js
+✖ tests/blizna-491-sceny-naglowek.test.js
+✖ tests/blizna-492-profil-mikro.test.js
+✖ tests/blizna-493-generator-v2-tempa.test.js
+✖ tests/blizna-494-profil-b-naglowek.test.js
+✖ tests/blizna-495-generator-v2-tydzien.test.js
+✖ tests/blizna-496-profil-b-ustawienia.test.js
+✖ tests/blizna-497-generator-v2-fazy.test.js
+✖ tests/blizna-498-profil-b-strona.test.js
+✖ tests/blizna-499-generator-v2-wybieganie.test.js
+✖ tests/blizna-50-revoke-bez-polityki.test.js
+✖ tests/blizna-500-profil-b-karty.test.js
+✖ tests/blizna-501-exif-downscale.test.js
+✖ tests/blizna-502-okladka-scena-migracja.test.js
+✖ tests/blizna-503-sceny-rozszerzenie.test.js
+✖ tests/blizna-504-okladka-wybor.test.js
+✖ tests/blizna-505-dzis-sceny.test.js
+✖ tests/blizna-506-wpisy-dane-bezpieczenstwo.test.js
+✖ tests/blizna-507-wpisy-tablica-blokady.test.js
+✖ tests/blizna-508-wpisy-front.test.js
+✖ tests/blizna-509-wpisy-prywatny.test.js
+✖ tests/blizna-51-race-signups-ignore-duplicates.test.js
+✖ tests/blizna-510-wpisy-blokada-poza-tablica.test.js
+✖ tests/blizna-511-front-sceny-spolecznosc.test.js
+✖ tests/blizna-512-dzis-bez-scen-zawody.test.js
+✖ tests/blizna-513-wpisy-komentarze.test.js
+✖ tests/blizna-514-push-komentarz.test.js
+✖ tests/blizna-515-komentarze-front.test.js
+✖ tests/blizna-517-dzis-ikony-stale.test.js
+✖ tests/blizna-518-wpisy-zdjecia-baza.test.js
+✖ tests/blizna-519-wpisy-zdjecia-odczyt.test.js
+✖ tests/blizna-52-przelacznik-srodowiska.test.js
+✖ tests/blizna-520-wpisy-zdjecia-front.test.js
+✖ tests/blizna-521-wpis-zdjecie-ef.test.js
+✖ tests/blizna-522-wpis-link-niezawodnosc.test.js
+✖ tests/blizna-523-zdjecia-adapter.test.js
+✖ tests/blizna-524-wpisy-moderacja-raport.test.js
+✖ tests/blizna-525-polityka-1-5-zdjecia.test.js
+✖ tests/blizna-526-wpis-przeczytane.test.js
+✖ tests/blizna-527-zdjecia-poprawki.test.js
+✖ tests/blizna-528-regulamin-1-2.test.js
+✖ tests/blizna-529-moderacja-spolecznosci.test.js
+✖ tests/blizna-53-api-wynikow-za-flaga.test.js
+✖ tests/blizna-530-testy-c1-c2.test.js
+✖ tests/blizna-531-moderacja-przycisk.test.js
+✖ tests/blizna-532-profil-moderacja.test.js
+✖ tests/blizna-533-forma-baza.test.js
+✖ tests/blizna-534-duble-raport.test.js
+✖ tests/blizna-535-karta-km.test.js
+✖ tests/blizna-536-forma-kopie-pomiar.test.js
+✖ tests/blizna-537-forma-seria-wspolna.test.js
+✖ tests/blizna-538-migawka-funkcji.test.js
+✖ tests/blizna-539-profil-forma.test.js
+✖ tests/blizna-54-sekcja-wynikow-prawdziwy-sb.test.js
+✖ tests/blizna-540-zrzut-maska-kont.test.js
+✖ tests/blizna-541-kolizja-importu.test.js
+✖ tests/blizna-542-duble-klasy.test.js
+✖ tests/blizna-543-forma-zakladka.test.js
+✖ tests/blizna-544-forma-odprawa-trener.test.js
+✖ tests/blizna-545-forma-stan-wylogowanie.test.js
+✖ tests/blizna-546-forma-zdanie.test.js
+✖ tests/blizna-547-forma-slownik.test.js
+✖ tests/blizna-548-forma-karta.test.js
+✖ tests/blizna-549-forma-tydzien-plan.test.js
+✖ tests/blizna-55-strona-bota.test.js
+✖ tests/blizna-550-forma-km-srednia.test.js
+✖ tests/blizna-551-forma-rekordy.test.js
+✖ tests/blizna-552-forma-trend-wykres.test.js
+✖ tests/blizna-553-forma-obciazenie.test.js
+✖ tests/blizna-554-forma-dokad-zmierza.test.js
+✖ tests/blizna-555-forma-ikonki-naglowki.test.js
+✖ tests/blizna-556-forma-runda3-porzadki.test.js
+✖ tests/blizna-557-forma-prognoza-plan.test.js
+✖ tests/blizna-558-forma-emblematy.test.js
+✖ tests/blizna-559-forma-dotyk-slupka.test.js
+✖ tests/blizna-56-solo-pora-roku.test.js
+✖ tests/blizna-560-jedzenie-porzadki.test.js
+✖ tests/blizna-561-jedzenie-cel-bez-deficytu.test.js
+✖ tests/blizna-562-jedzenie-zgoda-trenera.test.js
+✖ tests/blizna-563-przepisy-reczne.test.js
+✖ tests/blizna-564-przepisy-zdjecia-kubelek.test.js
+✖ tests/blizna-565-przepisy-cel-zywieniowy.test.js
+✖ tests/blizna-566-jedzenie-bezpieczenstwo-liczb.test.js
+✖ tests/blizna-567-jedzenie-zgoda-trenera.test.js
+✖ tests/blizna-568-jedzenie-paliwo-na-dzis.test.js
+✖ tests/blizna-569-jedzenie-porzadki-dziennika.test.js
+✖ tests/blizna-57-osie-wariantow.test.js
+✖ tests/blizna-570-jedzenie-przepisy-reczne.test.js
+✖ tests/blizna-571-konkurs-zdjecie-biegowe.test.js
+✖ tests/blizna-572-jedzenie-pasek-szkielet-dzis-bez-sladu.test.js
+✖ tests/blizna-572-przepisy-szukanie-formularz.test.js
+✖ tests/blizna-573-rejestracja-potwierdzenie-maila.test.js
+✖ tests/blizna-574-storage-sprzatanie.test.js
+✖ tests/blizna-575-przepisy-jedno-okno.test.js
+✖ tests/blizna-576-przepisy-grupy-grafiki-pasek.test.js
+✖ tests/blizna-577-jedzenie-baner-zakladki-tydzien.test.js
+✖ tests/blizna-578-przepisy-ulubione.test.js
+✖ tests/blizna-579-jedzenie-ulubione-start-banery.test.js
+✖ tests/blizna-58-pejzaze-hero.test.js
+✖ tests/blizna-580-zdjecia-przepisow.test.js
+✖ tests/blizna-581-usuwanie-konta-ulubione.test.js
+✖ tests/blizna-582-jedzenie-zdjecia-przepisow-front.test.js
+✖ tests/blizna-583-usuwanie-konta-reszta.test.js
+✖ tests/blizna-584-jedzenie-styl-wzornik.test.js
+✖ tests/blizna-585-zdjecie-prompt-styl.test.js
+✖ tests/blizna-586-jedzenie-dziennik-klocki.test.js
+✖ tests/blizna-587-jedzenie-okienka-pasek-zakladki.test.js
+✖ tests/blizna-588-jedzenie-zdjecia-komplet.test.js
+✖ tests/blizna-589-jedzenie-kola-kafle-grup.test.js
+✖ tests/blizna-59-banery-typow.test.js
+✖ tests/blizna-590-jedzenie-styl-domkniecie.test.js
+✖ tests/blizna-591-zdjecia-limit-75.test.js
+✖ tests/blizna-592-reguly-globalne.test.js
+✖ tests/blizna-593-dialogi-trener.test.js
+✖ tests/blizna-594-dzis-klocki-wzornika.test.js
+✖ tests/blizna-594b-zawodnik-klocki-wzornika.test.js
+✖ tests/blizna-594c-znaczki-na-ikony.test.js
+✖ tests/blizna-595-jedzenie-zdjecia-dziennik.test.js
+✖ tests/blizna-596-profil-klocki-wzornika.test.js
+✖ tests/blizna-597-plan-klocki-wzornika.test.js
+✖ tests/blizna-597b-plan-ikony.test.js
+✖ tests/blizna-598-spolecznosc-klocki-wzornika.test.js
+✖ tests/blizna-598b-zakladki-spolecznosci.test.js
+✖ tests/blizna-599-przepisy-literowki-grupy.test.js
+✖ tests/blizna-60-kafle-sygnaly.test.js
+✖ tests/blizna-600-forma-klocki-wzornika.test.js
+✖ tests/blizna-601-trener-klocki-wzornika.test.js
+✖ tests/blizna-601b-trener-ikony.test.js
+✖ tests/blizna-601c-trener-zakladki.test.js
+✖ tests/blizna-602-jedzenie-uwagi-z-ekranu.test.js
+✖ tests/blizna-603a-index-tokeny-niewidoczne.test.js
+✖ tests/blizna-603b-index-pismo-ikony-dialogi.test.js
+✖ tests/blizna-603c-akcja-css-tokeny.test.js
+✖ tests/blizna-603d-akcja-dm-sans.test.js
+✖ tests/blizna-604-zuzycie-planu.test.js
+✖ tests/blizna-605-bol-trener.test.js
+✖ tests/blizna-605b-deploy-adres.test.js
+✖ tests/blizna-606-zamiast-odmowy.test.js
+✖ tests/blizna-606b-formularz-poprawki.test.js
+✖ tests/blizna-606c-twoj-start.test.js
+✖ tests/blizna-606d-wynik-dystans-celu.test.js
+✖ tests/blizna-606e-silnik-zapas-sciany.test.js
+✖ tests/blizna-606f-bieg-kontrolny.test.js
+✖ tests/blizna-606g-twoj-poziom.test.js
+✖ tests/blizna-606h-przelicz-tempa.test.js
+✖ tests/blizna-606i-ocena-widoczna.test.js
+✖ tests/blizna-607-general-serwer.test.js
+✖ tests/blizna-608-prosby-zmiany.test.js
+✖ tests/blizna-609-ikona-nie-w-tekscie.test.js
+✖ tests/blizna-611a-mfa-front.test.js
+✖ tests/blizna-612-czeslaw-demo.test.js
+✖ tests/blizna-612b-powrot-po-logowaniu.test.js
+✖ tests/blizna-613-dziennik-kosztow.test.js
+✖ tests/blizna-614-czeslaw-mozg.test.js
+✖ tests/blizna-615-czeslaw-uwagi-d1.test.js
+✖ tests/blizna-616-czeslaw-glos.test.js
+✖ tests/blizna-618-czeslaw-charakter.test.js
+✖ tests/blizna-619-czeslaw-pelne-zdanie.test.js
+✖ tests/blizna-620-czeslaw-awaria-mozgu.test.js
+✖ tests/blizna-622-czeslaw-trening-stanowisko.test.js
+✖ tests/blizna-622b-czeslaw-obrazki-stanowisko.test.js
+✖ tests/blizna-624-czeslaw-analiza.test.js
+✖ tests/blizna-624b-czeslaw-analiza-jakosc.test.js
+✖ tests/blizna-625a-czeslaw-pomiar.test.js
+✖ tests/blizna-625b-czeslaw-glos-strumieniem.test.js
+✖ tests/blizna-625c-czeslaw-pierwsze-zdanie.test.js
+✖ tests/blizna-625d-czeslaw-szybkosc.test.js
+✖ tests/blizna-626a-czeslaw-zestaw.test.js
+✖ tests/blizna-627a-intervals-warunki.test.js
+✖ tests/blizna-627a-strava-martwy-kod.test.js
+✖ tests/blizna-627b-klucze-api.test.js
+✖ tests/blizna-627b-migracje.test.js
+✖ tests/blizna-627b-obcy-tylko-zapis.test.js
+✖ tests/blizna-627b-zrodlo-zegarka.test.js
+✖ tests/blizna-628-cialo-teksty.test.js
+✖ tests/blizna-628b-cialo-uwagi.test.js
+✖ tests/blizna-629-czeslaw-postac-uwagi.test.js
+✖ tests/blizna-63-xss-linki-wyscigu.test.js
+✖ tests/blizna-630-czeslaw-tester-zla-odpowiedz.test.js
+✖ tests/blizna-631-cialo-obwod.test.js
+✖ tests/blizna-632-cialo-c1-lista.test.js
+✖ tests/blizna-633-cialo-c2-okna.test.js
+✖ tests/blizna-634-zgody-minimalne.test.js
+✖ tests/blizna-635-polityka-analiza-czeslawa-przelacznik.test.js
+✖ tests/blizna-635b-polityka-1-7.test.js
+✖ tests/blizna-637-czeslaw-przejscia.test.js
+✖ tests/blizna-64-okienko-model.test.js
+✖ tests/blizna-64-okienko-narzedzia.test.js
+✖ tests/blizna-65-okienko-ui.test.js
+✖ tests/blizna-66-okienko-siec.test.js
+✖ tests/blizna-67-okienko-osoba.test.js
+✖ tests/blizna-69-okienko-pamiec.test.js
+✖ tests/blizna-70-karta-miesiac.test.js
+✖ tests/blizna-71-podpisy-kadrow.test.js
+✖ tests/blizna-72-okienko-imiona.test.js
+✖ tests/blizna-73-okienko-biegi.test.js
+✖ tests/blizna-74-okienko-impreza.test.js
+✖ tests/blizna-75-okienko-plan-pusty.test.js
+✖ tests/blizna-76-okienko-katalog.test.js
+✖ tests/blizna-77-imprezy-w-polsce.test.js
+✖ tests/blizna-78-okienko-rekordy-wyniki.test.js
+✖ tests/blizna-79-tekst-jedno-zrodlo.test.js
+✖ tests/blizna-80-okienko-osoba-puste.test.js
+✖ tests/blizna-81-okienko-osoba-w-zdaniu.test.js
+✖ tests/blizna-82-okienko-kolejnosc-detektory.test.js
+✖ tests/blizna-83-okienko-tanie-narzedzia.test.js
+✖ tests/blizna-84-okienko-m3-2.test.js
+✖ tests/blizna-85-haslo-reset-i-zmiana.test.js
+✖ tests/blizna-86-logowanie-tylko-email.test.js
+✖ tests/blizna-87-cel-i-zgloszenie-imprezy.test.js
+✖ tests/blizna-88-film-w-banerze.test.js
+✖ tests/blizna-89-okienko-etap-5.test.js
+✖ tests/blizna-90-km-miesiaca-tylko-biegi.test.js
+✖ tests/blizna-91-push-wspoldzielone-urzadzenie.test.js
+✖ tests/blizna-92-cytaty-akcji.test.js
+✖ tests/blizna-93-okienko-zagadka-akcji.test.js
+✖ tests/blizna-94-akcje-migracja.test.js
+✖ tests/blizna-95-icu-stream-types.test.js
+✖ tests/blizna-96-start-akcji.test.js
+✖ tests/blizna-97-startujacy-to-glowne-konto.test.js
+✖ tests/blizna-98-akcja-dzien-3.test.js
+✖ tests/blizna-99-odznaki-akcji-okno.test.js
+✖ tests/czas.test.js
+✖ tests/escape-w-html.test.js
+✖ tests/generator-blizna-17-sufit-z-bazy.test.js
+✖ tests/generator-blizny-6-11-16.test.js
+✖ tests/handlery-w-kodzie.test.js
+✖ tests/handlery.test.js
+✖ tests/kolizja-importu.test.js
+✖ tests/lawka-akcji.test.js
+✖ tests/lawka-v2.test.js
+✖ tests/lawka-wiedzy.test.js
+✖ tests/odznaki.test.js
+✖ tests/pb-daty.test.js
+✖ tests/podwojny-zapis.test.js
+✖ tests/predykcje.test.js
+✖ tests/prs-deterministyczny.test.js
+✖ tests/safe-area.test.js
+✖ tests/samopoczucie.test.js
+✖ tests/sciezka-odmowy.test.js
+✖ tests/upload-idempotencja.test.js
+✖ tests/usun-dane.test.js
+✖ tests/view-transitions.test.js
+✖ tests/walidacja-pb.test.js
+✖ tests/wykres-km.test.js
+✖ tests/wyniki-api.test.js
+✖ tests/wyszukiwarka-wynikow.test.js
+✖ tests/wyzwania.test.js
+✖ tests/zglaszanie-zapisow.test.js
+✖ tests/znacznik-startu.test.js
+ℹ tests 924
+ℹ suites 0
+ℹ pass 137
+ℹ fail 0
+ℹ cancelled 787
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 51877.275309
+
+✖ failing tests:
+
+test at one/convergence-duchy.test.mjs:1:1
+✖ one/convergence-duchy.test.mjs (24326.012979ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/convergence-fit.test.mjs:1:1
+✖ one/convergence-fit.test.mjs (13949.062313ms)
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/convergence-intervals.test.mjs:1:1
+✖ one/convergence-intervals.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/convergence-kandydat.test.mjs:1:1
+✖ one/convergence-kandydat.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/convergence-live.test.mjs:1:1
+✖ one/convergence-live.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/convergence-logowanie.test.mjs:1:1
+✖ one/convergence-logowanie.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/convergence-migracja.test.mjs:1:1
+✖ one/convergence-migracja.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/convergence-moderacja.test.mjs:1:1
+✖ one/convergence-moderacja.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/convergence-odbior.test.mjs:1:1
+✖ one/convergence-odbior.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/convergence-okres.test.mjs:1:1
+✖ one/convergence-okres.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/convergence-pojemnosc.test.mjs:1:1
+✖ one/convergence-pojemnosc.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/convergence-rc2.test.mjs:1:1
+✖ one/convergence-rc2.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/convergence-regulamin.test.mjs:1:1
+✖ one/convergence-regulamin.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/convergence-router.test.mjs:1:1
+✖ one/convergence-router.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/convergence-sesje.test.mjs:1:1
+✖ one/convergence-sesje.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/convergence-siec.test.mjs:1:1
+✖ one/convergence-siec.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/convergence-studio.test.mjs:1:1
+✖ one/convergence-studio.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/convergence-usuwanie.test.mjs:1:1
+✖ one/convergence-usuwanie.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/convergence-wejscie.test.mjs:1:1
+✖ one/convergence-wejscie.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/convergence-wizyty.test.mjs:1:1
+✖ one/convergence-wizyty.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/convergence-zdjecia.test.mjs:1:1
+✖ one/convergence-zdjecia.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/convergence-zdrowie.test.mjs:1:1
+✖ one/convergence-zdrowie.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/cykl.test.mjs:1:1
+✖ one/cykl.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/czeslaw-dzialania.test.mjs:1:1
+✖ one/czeslaw-dzialania.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/czeslaw-glos.test.mjs:1:1
+✖ one/czeslaw-glos.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/czeslaw-http.test.mjs:1:1
+✖ one/czeslaw-http.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/czeslaw-kontrakty.test.mjs:1:1
+✖ one/czeslaw-kontrakty.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/czeslaw-router.test.mjs:1:1
+✖ one/czeslaw-router.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/czeslaw-sport.test.mjs:1:1
+✖ one/czeslaw-sport.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/czeslaw.test.mjs:1:1
+✖ one/czeslaw.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/dziennik-jedzenia.test.mjs:1:1
+✖ one/dziennik-jedzenia.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/dziennik.test.mjs:1:1
+✖ one/dziennik.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/forma-analiza.test.mjs:1:1
+✖ one/forma-analiza.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/genesis-audyt.test.mjs:1:1
+✖ one/genesis-audyt.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/genesis-fit.test.mjs:1:1
+✖ one/genesis-fit.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/genesis-integracja.test.mjs:1:1
+✖ one/genesis-integracja.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/genesis-jednostkowe.test.mjs:1:1
+✖ one/genesis-jednostkowe.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/genesis-logowanie.test.mjs:1:1
+✖ one/genesis-logowanie.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/genesis-most.test.mjs:1:1
+✖ one/genesis-most.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/genesis-trwalosc.test.mjs:1:1
+✖ one/genesis-trwalosc.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/genesis-usuwanie.test.mjs:1:1
+✖ one/genesis-usuwanie.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/genesis-uwierzytelnienie.test.mjs:1:1
+✖ one/genesis-uwierzytelnienie.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/genesis-wydawca.test.mjs:1:1
+✖ one/genesis-wydawca.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/glos.test.mjs:1:1
+✖ one/glos.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/heritage-akcje.test.mjs:1:1
+✖ one/heritage-akcje.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/heritage-beta.test.mjs:1:1
+✖ one/heritage-beta.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/heritage-ekosystem.test.mjs:1:1
+✖ one/heritage-ekosystem.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/heritage-fable.test.mjs:1:1
+✖ one/heritage-fable.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/heritage-http.test.mjs:1:1
+✖ one/heritage-http.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/heritage-import.test.mjs:1:1
+✖ one/heritage-import.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/heritage-kontrakt.test.mjs:1:1
+✖ one/heritage-kontrakt.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/heritage-medale.test.mjs:1:1
+✖ one/heritage-medale.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/heritage-most.test.mjs:1:1
+✖ one/heritage-most.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/heritage-postep.test.mjs:1:1
+✖ one/heritage-postep.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/heritage-spolecznosc.test.mjs:1:1
+✖ one/heritage-spolecznosc.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/heritage-universe.test.mjs:1:1
+✖ one/heritage-universe.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/heritage-v.test.mjs:1:1
+✖ one/heritage-v.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/heritage-vi.test.mjs:1:1
+✖ one/heritage-vi.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/heritage-vii.test.mjs:1:1
+✖ one/heritage-vii.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/historia-serii.test.mjs:1:1
+✖ one/historia-serii.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/hosting-gospodarz.test.mjs:1:1
+✖ one/hosting-gospodarz.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/hosting-gotowosc.test.mjs:1:1
+✖ one/hosting-gotowosc.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/hosting-kopie.test.mjs:1:1
+✖ one/hosting-kopie.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/hosting-zdrowie.test.mjs:1:1
+✖ one/hosting-zdrowie.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/inwentaryzacja.test.mjs:1:1
+✖ one/inwentaryzacja.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/izolacja-polecen.test.mjs:1:1
+✖ one/izolacja-polecen.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/jadlospis.test.mjs:1:1
+✖ one/jadlospis.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/jedno-konto.test.mjs:1:1
+✖ one/jedno-konto.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/kalendarz-osoby.test.mjs:1:1
+✖ one/kalendarz-osoby.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/kanal-karty.test.mjs:1:1
+✖ one/kanal-karty.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/kanal.test.mjs:1:1
+✖ one/kanal.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/karty.test.mjs:1:1
+✖ one/karty.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/klub.test.mjs:1:1
+✖ one/klub.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/komunikacja.test.mjs:1:1
+✖ one/komunikacja.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/kopiuj-zaleznosci.test.mjs:1:1
+✖ one/kopiuj-zaleznosci.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/korekta-importu.test.mjs:1:1
+✖ one/korekta-importu.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/korekty.test.mjs:1:1
+✖ one/korekty.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/lapy.test.mjs:1:1
+✖ one/lapy.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/los-medalu.test.mjs:1:1
+✖ one/los-medalu.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/macierz.test.mjs:1:1
+✖ one/macierz.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/migracja-licznik.test.mjs:1:1
+✖ one/migracja-licznik.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/migracja-obrazy.test.mjs:1:1
+✖ one/migracja-obrazy.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/migracja-one.test.mjs:1:1
+✖ one/migracja-one.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/migracja-polecenie.test.mjs:1:1
+✖ one/migracja-polecenie.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/migracja-powrot.test.mjs:1:1
+✖ one/migracja-powrot.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/migracja-przejscie.test.mjs:1:1
+✖ one/migracja-przejscie.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/migracja-zamek.test.mjs:1:1
+✖ one/migracja-zamek.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/migracja-zrodlo.test.mjs:1:1
+✖ one/migracja-zrodlo.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/migracja.test.mjs:1:1
+✖ one/migracja.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/mobilny.test.mjs:1:1
+✖ one/mobilny.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/moduly.test.mjs:1:1
+✖ one/moduly.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/mutacje-dowod.test.mjs:1:1
+✖ one/mutacje-dowod.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/nadzor-windows.test.mjs:1:1
+✖ one/nadzor-windows.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/next/test.mjs:1:1
+✖ one/next/test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/odbior-srodowisko.test.mjs:1:1
+✖ one/odbior-srodowisko.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/odbior.test.mjs:1:1
+✖ one/odbior.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/odcinek.test.mjs:1:1
+✖ one/odcinek.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/odczucia.test.mjs:1:1
+✖ one/odczucia.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/odznaki.test.mjs:1:1
+✖ one/odznaki.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/okres.test.mjs:1:1
+✖ one/okres.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/panel-zespolu.test.mjs:1:1
+✖ one/panel-zespolu.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/pierwsze-nadanie.test.mjs:1:1
+✖ one/pierwsze-nadanie.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/plan-importu.test.mjs:1:1
+✖ one/plan-importu.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/plan-na-zegarek.test.mjs:1:1
+✖ one/plan-na-zegarek.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/platforma.test.mjs:1:1
+✖ one/platforma.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/pokaz.test.mjs:1:1
+✖ one/pokaz.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/pomiar-biegu.test.mjs:1:1
+✖ one/pomiar-biegu.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/port.test.mjs:1:1
+✖ one/port.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/postep.test.mjs:1:1
+✖ one/postep.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/privacy-odbior-pelny.test.mjs:1:1
+✖ one/privacy-odbior-pelny.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/privacy-odbior.test.mjs:1:1
+✖ one/privacy-odbior.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/profil-porownanie.test.mjs:1:1
+✖ one/profil-porownanie.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/przerwanie-medali.test.mjs:1:1
+✖ one/przerwanie-medali.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/przypiecia.test.mjs:1:1
+✖ one/przypiecia.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/publiczne.test.mjs:1:1
+✖ one/publiczne.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/pulpit.test.mjs:1:1
+✖ one/pulpit.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/pwa.test.mjs:1:1
+✖ one/pwa.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/ra3-tydzien.test.mjs:1:1
+✖ one/ra3-tydzien.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/rc3-dziennik.test.mjs:1:1
+✖ one/rc3-dziennik.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/rc3-kilometry.test.mjs:1:1
+✖ one/rc3-kilometry.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/rc3-plan-tygodnia.test.mjs:1:1
+✖ one/rc3-plan-tygodnia.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/rc3-tydzien.test.mjs:1:1
+✖ one/rc3-tydzien.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/rc3-wspolne.test.mjs:1:1
+✖ one/rc3-wspolne.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/real-iii.test.mjs:1:1
+✖ one/real-iii.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/rejestr-fit.test.mjs:1:1
+✖ one/rejestr-fit.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/rejestr.test.mjs:1:1
+✖ one/rejestr.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/samodzielny.test.mjs:1:1
+✖ one/samodzielny.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/serwer.test.mjs:1:1
+✖ one/serwer.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/srodowisko.test.mjs:1:1
+✖ one/srodowisko.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/stanowiska.test.mjs:1:1
+✖ one/stanowiska.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/studio-os-centrum.test.mjs:1:1
+✖ one/studio-os-centrum.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/studio-os-dostep.test.mjs:1:1
+✖ one/studio-os-dostep.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/studio-os-granice.test.mjs:1:1
+✖ one/studio-os-granice.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/studio-os-innowacje.test.mjs:1:1
+✖ one/studio-os-innowacje.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/studio-os-karnety.test.mjs:1:1
+✖ one/studio-os-karnety.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/studio-os-obiekt.test.mjs:1:1
+✖ one/studio-os-obiekt.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/studio-os-produkt.test.mjs:1:1
+✖ one/studio-os-produkt.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/studio-os-urzadzenia.test.mjs:1:1
+✖ one/studio-os-urzadzenia.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/studio-os-zywe.test.mjs:1:1
+✖ one/studio-os-zywe.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/supabase-test.test.mjs:1:1
+✖ one/supabase-test.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/ten-sam-bieg.test.mjs:1:1
+✖ one/ten-sam-bieg.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/terminy.test.mjs:1:1
+✖ one/terminy.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/trasa.test.mjs:1:1
+✖ one/trasa.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/tydzien.test.mjs:1:1
+✖ one/tydzien.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/ulica.test.mjs:1:1
+✖ one/ulica.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/uprawnienia-polecen.test.mjs:1:1
+✖ one/uprawnienia-polecen.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/wizyty.test.mjs:1:1
+✖ one/wizyty.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/world/test.mjs:1:1
+✖ one/world/test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/wspolne-granice.test.mjs:1:1
+✖ one/wspolne-granice.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/wspolne-one.test.mjs:1:1
+✖ one/wspolne-one.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/wybor-biegu-polaczenie.test.mjs:1:1
+✖ one/wybor-biegu-polaczenie.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/wybor-biegu.test.mjs:1:1
+✖ one/wybor-biegu.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/wymagania.test.mjs:1:1
+✖ one/wymagania.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/wyniki-world.test.mjs:1:1
+✖ one/wyniki-world.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/wzorce.test.mjs:1:1
+✖ one/wzorce.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/zakres-ponowny.test.mjs:1:1
+✖ one/zakres-ponowny.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/zaleznosci.test.mjs:1:1
+✖ one/zaleznosci.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/zawody.test.mjs:1:1
+✖ one/zawody.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/zero-ghosts.test.mjs:1:1
+✖ one/zero-ghosts.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/zgody-osoby.test.mjs:1:1
+✖ one/zgody-osoby.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/zywe.test.mjs:1:1
+✖ one/zywe.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at one/zywienie.test.mjs:1:1
+✖ one/zywienie.test.mjs
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-100-sponsor-odznaka-zostaje.test.js:1:1
+✖ tests/blizna-100-sponsor-odznaka-zostaje.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-101-akcja-dzien-5-front.test.js:1:1
+✖ tests/blizna-101-akcja-dzien-5-front.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-102-akcja-dzien-5-baza.test.js:1:1
+✖ tests/blizna-102-akcja-dzien-5-baza.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-103-akcja-gotowosc-dzien-6.test.js:1:1
+✖ tests/blizna-103-akcja-gotowosc-dzien-6.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-104-okienko-dolacz-rejestracja.test.js:1:1
+✖ tests/blizna-104-okienko-dolacz-rejestracja.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-105-akcja-tylko-bieg-i-chod.test.js:1:1
+✖ tests/blizna-105-akcja-tylko-bieg-i-chod.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-106-akcja-plakat-sponsor-link.test.js:1:1
+✖ tests/blizna-106-akcja-plakat-sponsor-link.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-107-okienko-przed-8-11.test.js:1:1
+✖ tests/blizna-107-okienko-przed-8-11.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-108-kalendarz-jedna-lista.test.js:1:1
+✖ tests/blizna-108-kalendarz-jedna-lista.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-109-kalendarz-okladki-hurtem.test.js:1:1
+✖ tests/blizna-109-kalendarz-okladki-hurtem.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-110-wyniki-jak-manager.test.js:1:1
+✖ tests/blizna-110-wyniki-jak-manager.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-111-wynik-zgloszony.test.js:1:1
+✖ tests/blizna-111-wynik-zgloszony.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-112-okienko-zbiorka-reakcje-chipy.test.js:1:1
+✖ tests/blizna-112-okienko-zbiorka-reakcje-chipy.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-113-okienko-v2-przelacznik.test.js:1:1
+✖ tests/blizna-113-okienko-v2-przelacznik.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-114-okienko-v2-rozumienie.test.js:1:1
+✖ tests/blizna-114-okienko-v2-rozumienie.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-115-okienko-v2-rozmowa-przepisy-samosprawdzenie.test.js:1:1
+✖ tests/blizna-115-okienko-v2-rozmowa-przepisy-samosprawdzenie.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-116-wyprawa-sekrety-i-slad.test.js:1:1
+✖ tests/blizna-116-wyprawa-sekrety-i-slad.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-117-okienko-bramka-odmowy.test.js:1:1
+✖ tests/blizna-117-okienko-bramka-odmowy.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-118-akcja-data-zapowiedzi.test.js:1:1
+✖ tests/blizna-118-akcja-data-zapowiedzi.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-119-kalendarz-wezme-udzial.test.js:1:1
+✖ tests/blizna-119-kalendarz-wezme-udzial.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-120-kalendarz-okladki-automat-trener.test.js:1:1
+✖ tests/blizna-120-kalendarz-okladki-automat-trener.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-121-sync-kreator-naprawy.test.js:1:1
+✖ tests/blizna-121-sync-kreator-naprawy.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-122-okienko-v2-wiedza-o-nas-produkt.test.js:1:1
+✖ tests/blizna-122-okienko-v2-wiedza-o-nas-produkt.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-123-riegel-jedna-stala.test.js:1:1
+✖ tests/blizna-123-riegel-jedna-stala.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-124-okienko-kciuki.test.js:1:1
+✖ tests/blizna-124-okienko-kciuki.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-125-okienko-noc.test.js:1:1
+✖ tests/blizna-125-okienko-noc.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-126-backspace-w-regexach.test.js:1:1
+✖ tests/blizna-126-backspace-w-regexach.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-127-okienko-rozmowa.test.js:1:1
+✖ tests/blizna-127-okienko-rozmowa.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-128-garmin-wydmuszki.test.js:1:1
+✖ tests/blizna-128-garmin-wydmuszki.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-129-okienko-poprawki-z-nocy.test.js:1:1
+✖ tests/blizna-129-okienko-poprawki-z-nocy.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-130-okienko-przepiecie.test.js:1:1
+✖ tests/blizna-130-okienko-przepiecie.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-131-okienko-podwojne-wyslanie.test.js:1:1
+✖ tests/blizna-131-okienko-podwojne-wyslanie.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-133-okienko-o-nas-liczba-profile.test.js:1:1
+✖ tests/blizna-133-okienko-o-nas-liczba-profile.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-134-linki-do-wynikow.test.js:1:1
+✖ tests/blizna-134-linki-do-wynikow.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-135-okladki-trener-bez-konta-f6.test.js:1:1
+✖ tests/blizna-135-okladki-trener-bez-konta-f6.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-136-okienko-awaria-bez-sladu.test.js:1:1
+✖ tests/blizna-136-okienko-awaria-bez-sladu.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-137-red-team-okienka.test.js:1:1
+✖ tests/blizna-137-red-team-okienka.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-138-claude-budzet-i-red-team.test.js:1:1
+✖ tests/blizna-138-claude-budzet-i-red-team.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-139-claude-lawka-generator.test.js:1:1
+✖ tests/blizna-139-claude-lawka-generator.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-140-straznik-w-jezykach-atakow.test.js:1:1
+✖ tests/blizna-140-straznik-w-jezykach-atakow.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-141-sedzia-wzorce-dostawcy.test.js:1:1
+✖ tests/blizna-141-sedzia-wzorce-dostawcy.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-142-red-team-na-zywo.test.js:1:1
+✖ tests/blizna-142-red-team-na-zywo.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-143-plan-startowy-i-oboz.test.js:1:1
+✖ tests/blizna-143-plan-startowy-i-oboz.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-143-wyniki-impreza-i-karta-osoby.test.js:1:1
+✖ tests/blizna-143-wyniki-impreza-i-karta-osoby.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-150-akcja-firmy.test.js:1:1
+✖ tests/blizna-150-akcja-firmy.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-150-baza-wiedzy.test.js:1:1
+✖ tests/blizna-150-baza-wiedzy.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-151-ulica-fabianka.test.js:1:1
+✖ tests/blizna-151-ulica-fabianka.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-152-moderacja.test.js:1:1
+✖ tests/blizna-152-moderacja.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-153-red-team-2-okienko.test.js:1:1
+✖ tests/blizna-153-red-team-2-okienko.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-154-gra.test.js:1:1
+✖ tests/blizna-154-gra.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-155-rysunek-tajny-do-startu.test.js:1:1
+✖ tests/blizna-155-rysunek-tajny-do-startu.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-156-rowerzysta-i-ruch.test.js:1:1
+✖ tests/blizna-156-rowerzysta-i-ruch.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-157-firmy-samoobsluga.test.js:1:1
+✖ tests/blizna-157-firmy-samoobsluga.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-158-faq-akcji.test.js:1:1
+✖ tests/blizna-158-faq-akcji.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-159-firmy-przeplyw.test.js:1:1
+✖ tests/blizna-159-firmy-przeplyw.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-160-nazwisko-dziecka.test.js:1:1
+✖ tests/blizna-160-nazwisko-dziecka.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-161-sciezka-fabianka.test.js:1:1
+✖ tests/blizna-161-sciezka-fabianka.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-162-teksty-prawne.test.js:1:1
+✖ tests/blizna-162-teksty-prawne.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-163-wyjscie-cli.test.js:1:1
+✖ tests/blizna-163-wyjscie-cli.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-164-poziomy-gry.test.js:1:1
+✖ tests/blizna-164-poziomy-gry.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-165-fabula.test.js:1:1
+✖ tests/blizna-165-fabula.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-166-premiera-szefa.test.js:1:1
+✖ tests/blizna-166-premiera-szefa.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-167-magazyn-szefa.test.js:1:1
+✖ tests/blizna-167-magazyn-szefa.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-168-figury.test.js:1:1
+✖ tests/blizna-168-figury.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-169-partnerzy.test.js:1:1
+✖ tests/blizna-169-partnerzy.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-170-menu-gry.test.js:1:1
+✖ tests/blizna-170-menu-gry.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-171-gorka.test.js:1:1
+✖ tests/blizna-171-gorka.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-172-bonus-trening.test.js:1:1
+✖ tests/blizna-172-bonus-trening.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-173-podglad-gry.test.js:1:1
+✖ tests/blizna-173-podglad-gry.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-174-plecak.test.js:1:1
+✖ tests/blizna-174-plecak.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-175-sekwencje.test.js:1:1
+✖ tests/blizna-175-sekwencje.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-176-dzien-startu.test.js:1:1
+✖ tests/blizna-176-dzien-startu.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-177-wyglad-gry.test.js:1:1
+✖ tests/blizna-177-wyglad-gry.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-178-diag-gry.test.js:1:1
+✖ tests/blizna-178-diag-gry.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-179-buty.test.js:1:1
+✖ tests/blizna-179-buty.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-18-import-nie-ginie-przez-jeden-wiersz.test.js:1:1
+✖ tests/blizna-18-import-nie-ginie-przez-jeden-wiersz.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-180-rakieta.test.js:1:1
+✖ tests/blizna-180-rakieta.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-181-ulica-w-menu-i-grafiki.test.js:1:1
+✖ tests/blizna-181-ulica-w-menu-i-grafiki.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-182-kafel-akcji-i-proba.test.js:1:1
+✖ tests/blizna-182-kafel-akcji-i-proba.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-183-proba-postep-lokalny.test.js:1:1
+✖ tests/blizna-183-proba-postep-lokalny.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-184-muzyka-kubelek.test.js:1:1
+✖ tests/blizna-184-muzyka-kubelek.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-185-muzyka-w-grze.test.js:1:1
+✖ tests/blizna-185-muzyka-w-grze.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-186-male-obrazy.test.js:1:1
+✖ tests/blizna-186-male-obrazy.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-187-zgloszenia-testera.test.js:1:1
+✖ tests/blizna-187-zgloszenia-testera.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-188-podglad-formularza.test.js:1:1
+✖ tests/blizna-188-podglad-formularza.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-189-trzy-poprawki.test.js:1:1
+✖ tests/blizna-189-trzy-poprawki.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-19-martwa-galaz-warmup.test.js:1:1
+✖ tests/blizna-19-martwa-galaz-warmup.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-190-male-obrazy-sonda.test.js:1:1
+✖ tests/blizna-190-male-obrazy-sonda.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-191-ostatnia-prosta.test.js:1:1
+✖ tests/blizna-191-ostatnia-prosta.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-192-cegielka-osoby.test.js:1:1
+✖ tests/blizna-192-cegielka-osoby.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-193-cegielka-formularz.test.js:1:1
+✖ tests/blizna-193-cegielka-formularz.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-194-tablica-logo.test.js:1:1
+✖ tests/blizna-194-tablica-logo.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-195-nakladka-ulicy.test.js:1:1
+✖ tests/blizna-195-nakladka-ulicy.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-196-zlote-na-probie.test.js:1:1
+✖ tests/blizna-196-zlote-na-probie.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-197-przeszkody-poziomy.test.js:1:1
+✖ tests/blizna-197-przeszkody-poziomy.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-198-po-starcie-migracja.test.js:1:1
+✖ tests/blizna-198-po-starcie-migracja.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-199-po-starcie-funkcje.test.js:1:1
+✖ tests/blizna-199-po-starcie-funkcje.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-20-stan-nie-dosyla.test.js:1:1
+✖ tests/blizna-20-stan-nie-dosyla.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-200-po-starcie-front.test.js:1:1
+✖ tests/blizna-200-po-starcie-front.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-201-filmy-akcji-raz.test.js:1:1
+✖ tests/blizna-201-filmy-akcji-raz.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-202-druzyna-kierunek.test.js:1:1
+✖ tests/blizna-202-druzyna-kierunek.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-203-zwiniety-kafel.test.js:1:1
+✖ tests/blizna-203-zwiniety-kafel.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-204-dane-osob-w-repo.test.js:1:1
+✖ tests/blizna-204-dane-osob-w-repo.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-205-podglad-budynku.test.js:1:1
+✖ tests/blizna-205-podglad-budynku.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-206-miasto-dobra.test.js:1:1
+✖ tests/blizna-206-miasto-dobra.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-207-limit-po-walidacji.test.js:1:1
+✖ tests/blizna-207-limit-po-walidacji.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-208-duze-zdjecia.test.js:1:1
+✖ tests/blizna-208-duze-zdjecia.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-209-tablica-partnerow.test.js:1:1
+✖ tests/blizna-209-tablica-partnerow.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-21-cytaty-nie-sa-ozdoba.test.js:1:1
+✖ tests/blizna-21-cytaty-nie-sa-ozdoba.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-210-wizytowka-firmy.test.js:1:1
+✖ tests/blizna-210-wizytowka-firmy.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-211-powod-bledu-logo.test.js:1:1
+✖ tests/blizna-211-powod-bledu-logo.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-212-jeden-odczyt-pliku.test.js:1:1
+✖ tests/blizna-212-jeden-odczyt-pliku.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-213-bieg-wirtualny.test.js:1:1
+✖ tests/blizna-213-bieg-wirtualny.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-214-miasto-dla-firm.test.js:1:1
+✖ tests/blizna-214-miasto-dla-firm.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-215-pierwszy-kilometr.test.js:1:1
+✖ tests/blizna-215-pierwszy-kilometr.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-216-karta-moj-wklad.test.js:1:1
+✖ tests/blizna-216-karta-moj-wklad.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-217-wyzwanie-druzyn.test.js:1:1
+✖ tests/blizna-217-wyzwanie-druzyn.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-218-tryb-pokazu.test.js:1:1
+✖ tests/blizna-218-tryb-pokazu.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-219-prog-kilometrow.test.js:1:1
+✖ tests/blizna-219-prog-kilometrow.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-22-zgloszenie-bolu.test.js:1:1
+✖ tests/blizna-22-zgloszenie-bolu.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-220-escape-w-miejscu-wstawienia.test.js:1:1
+✖ tests/blizna-220-escape-w-miejscu-wstawienia.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-222-trasa-svg.test.js:1:1
+✖ tests/blizna-222-trasa-svg.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-223-dzis-dane.test.js:1:1
+✖ tests/blizna-223-dzis-dane.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-224-funkcje-runda-2.test.js:1:1
+✖ tests/blizna-224-funkcje-runda-2.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-226-zrzut-odczyt-ponowienie.test.js:1:1
+✖ tests/blizna-226-zrzut-odczyt-ponowienie.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-228-usun-firme.test.js:1:1
+✖ tests/blizna-228-usun-firme.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-23-kadencja-nie-jest-krokami.test.js:1:1
+✖ tests/blizna-23-kadencja-nie-jest-krokami.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-231-sponsor-km-schowany.test.js:1:1
+✖ tests/blizna-231-sponsor-km-schowany.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-232-webhook-sekret.test.js:1:1
+✖ tests/blizna-232-webhook-sekret.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-233-ulica-rosnie-poziomami.test.js:1:1
+✖ tests/blizna-233-ulica-rosnie-poziomami.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-234-mur-cegielek-i-kafel.test.js:1:1
+✖ tests/blizna-234-mur-cegielek-i-kafel.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-235-bieg-wirtualny-zapisy.test.js:1:1
+✖ tests/blizna-235-bieg-wirtualny-zapisy.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-236-mur-rosnie-w-dol.test.js:1:1
+✖ tests/blizna-236-mur-rosnie-w-dol.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-237-bieg-wyniki.test.js:1:1
+✖ tests/blizna-237-bieg-wyniki.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-238-nietykalnosc-skok-czasu.test.js:1:1
+✖ tests/blizna-238-nietykalnosc-skok-czasu.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-239-gra-plotno-stan.test.js:1:1
+✖ tests/blizna-239-gra-plotno-stan.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-24-plan-dluzszy-niz-rok.test.js:1:1
+✖ tests/blizna-24-plan-dluzszy-niz-rok.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-240-sezon-motyw.test.js:1:1
+✖ tests/blizna-240-sezon-motyw.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-241-bieg-front-18-11.test.js:1:1
+✖ tests/blizna-241-bieg-front-18-11.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-242-bieg-teksty.test.js:1:1
+✖ tests/blizna-242-bieg-teksty.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-243-bieg-mail-ponowienie.test.js:1:1
+✖ tests/blizna-243-bieg-mail-ponowienie.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-25-etykieta-dnia-na-kluczach.test.js:1:1
+✖ tests/blizna-25-etykieta-dnia-na-kluczach.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-251-bieg-jeden-dystans.test.js:1:1
+✖ tests/blizna-251-bieg-jeden-dystans.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-253-bieg-ranking-zegarek-wycofanie.test.js:1:1
+✖ tests/blizna-253-bieg-ranking-zegarek-wycofanie.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-26-kazdy-zapis-logu-ma-cztery-ochrony.test.js:1:1
+✖ tests/blizna-26-kazdy-zapis-logu-ma-cztery-ochrony.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-27-undefined-nie-rusza-null-czysci.test.js:1:1
+✖ tests/blizna-27-undefined-nie-rusza-null-czysci.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-28-czat-klawiatura-w-obu-kopiach.test.js:1:1
+✖ tests/blizna-28-czat-klawiatura-w-obu-kopiach.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-280-bieg-dyplom-z-aktualnego-wyniku.test.js:1:1
+✖ tests/blizna-280-bieg-dyplom-z-aktualnego-wyniku.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-281-bieg-panel-flagi-usun-wynik.test.js:1:1
+✖ tests/blizna-281-bieg-panel-flagi-usun-wynik.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-282-bieg-proba-zapas-licznika.test.js:1:1
+✖ tests/blizna-282-bieg-proba-zapas-licznika.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-283-bieg-naglowek-okres.test.js:1:1
+✖ tests/blizna-283-bieg-naglowek-okres.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-284-dla-fabianka-zapis-na-bieg.test.js:1:1
+✖ tests/blizna-284-dla-fabianka-zapis-na-bieg.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-285-bieg-plakat.test.js:1:1
+✖ tests/blizna-285-bieg-plakat.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-286-bieg-wiele-razy.test.js:1:1
+✖ tests/blizna-286-bieg-wiele-razy.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-287-bieg-plakat-miniatura.test.js:1:1
+✖ tests/blizna-287-bieg-plakat-miniatura.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-288-bieg-baner-zima.test.js:1:1
+✖ tests/blizna-288-bieg-baner-zima.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-289-bieg-koniec-20.test.js:1:1
+✖ tests/blizna-289-bieg-koniec-20.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-29-kontuzja-schodzi-w-planie.test.js:1:1
+✖ tests/blizna-29-kontuzja-schodzi-w-planie.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-290-dzis-pasek-biegu.test.js:1:1
+✖ tests/blizna-290-dzis-pasek-biegu.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-291-pasek-z-pamieci.test.js:1:1
+✖ tests/blizna-291-pasek-z-pamieci.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-292-pasek-warianty.test.js:1:1
+✖ tests/blizna-292-pasek-warianty.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-293-pasek-krzyzyk-na-czas.test.js:1:1
+✖ tests/blizna-293-pasek-krzyzyk-na-czas.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-294-bieg-najlepszy-proba.test.js:1:1
+✖ tests/blizna-294-bieg-najlepszy-proba.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-295-bieg-wynik-bez-treningu.test.js:1:1
+✖ tests/blizna-295-bieg-wynik-bez-treningu.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-296-bieg-czas-bez-miejsca.test.js:1:1
+✖ tests/blizna-296-bieg-czas-bez-miejsca.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-297-bieg-regulamin-v4.test.js:1:1
+✖ tests/blizna-297-bieg-regulamin-v4.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-298-bieg-czas-z-tempa.test.js:1:1
+✖ tests/blizna-298-bieg-czas-z-tempa.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-299-bledy-klienta-szum-i-wersje.test.js:1:1
+✖ tests/blizna-299-bledy-klienta-szum-i-wersje.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-30-zapis-na-bieg-i-cel-razem.test.js:1:1
+✖ tests/blizna-30-zapis-na-bieg-i-cel-razem.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-300-races-osoby-po-id.test.js:1:1
+✖ tests/blizna-300-races-osoby-po-id.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-301-gra-dopisz-imiona.test.js:1:1
+✖ tests/blizna-301-gra-dopisz-imiona.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-302-zasieg-funkcji-z-podkreslnikiem.test.js:1:1
+✖ tests/blizna-302-zasieg-funkcji-z-podkreslnikiem.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-303-bieg-regulamin-v6.test.js:1:1
+✖ tests/blizna-303-bieg-regulamin-v6.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-304-czas-treningu-przed-zapisem.test.js:1:1
+✖ tests/blizna-304-czas-treningu-przed-zapisem.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-305-bieg-popraw-czas.test.js:1:1
+✖ tests/blizna-305-bieg-popraw-czas.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-306-ukonczyli-ranking-na-gorze.test.js:1:1
+✖ tests/blizna-306-ukonczyli-ranking-na-gorze.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-307-bieg-v7-czas-wymagany.test.js:1:1
+✖ tests/blizna-307-bieg-v7-czas-wymagany.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-308-bieg-v7-migracja.test.js:1:1
+✖ tests/blizna-308-bieg-v7-migracja.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-309-testy-biegu-wersja-co-najmniej.test.js:1:1
+✖ tests/blizna-309-testy-biegu-wersja-co-najmniej.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-31-null-km-i-trener-widzi-ten-sam-dzien.test.js:1:1
+✖ tests/blizna-31-null-km-i-trener-widzi-ten-sam-dzien.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-310-pytanie-duzy-dystans.test.js:1:1
+✖ tests/blizna-310-pytanie-duzy-dystans.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-311-bieg-v8-imie-do-profilu.test.js:1:1
+✖ tests/blizna-311-bieg-v8-imie-do-profilu.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-312-bieg-v8-migracja.test.js:1:1
+✖ tests/blizna-312-bieg-v8-migracja.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-313-pole-dotyku-linku-profilu.test.js:1:1
+✖ tests/blizna-313-pole-dotyku-linku-profilu.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-314-mail-przypomnienie-czas.test.js:1:1
+✖ tests/blizna-314-mail-przypomnienie-czas.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-315-test-crona-przypomnienia.test.js:1:1
+✖ tests/blizna-315-test-crona-przypomnienia.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-316-bieg-zamrozenie-po-koncu.test.js:1:1
+✖ tests/blizna-316-bieg-zamrozenie-po-koncu.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-317-ranking-zegarek-24h.test.js:1:1
+✖ tests/blizna-317-ranking-zegarek-24h.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-318-crony-timeout.test.js:1:1
+✖ tests/blizna-318-crony-timeout.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-319-publikacja-bez-zaplecza.test.js:1:1
+✖ tests/blizna-319-publikacja-bez-zaplecza.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-32-propozycja-biegu-zapisuje-cel.test.js:1:1
+✖ tests/blizna-32-propozycja-biegu-zapisuje-cel.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-320-panel-trenera-escape.test.js:1:1
+✖ tests/blizna-320-panel-trenera-escape.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-321-prosby-trenera-m1.test.js:1:1
+✖ tests/blizna-321-prosby-trenera-m1.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-322-render-wiadomosci.test.js:1:1
+✖ tests/blizna-322-render-wiadomosci.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-323-prosby-front.test.js:1:1
+✖ tests/blizna-323-prosby-front.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-324-bramka-lista-rol.test.js:1:1
+✖ tests/blizna-324-bramka-lista-rol.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-325-zamek-coach-id.test.js:1:1
+✖ tests/blizna-325-zamek-coach-id.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-326-odznaki-front-z-bazy.test.js:1:1
+✖ tests/blizna-326-odznaki-front-z-bazy.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-327-odznaki-chronione.test.js:1:1
+✖ tests/blizna-327-odznaki-chronione.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-329-okienko-akcja-bieg-regulamin.test.js:1:1
+✖ tests/blizna-329-okienko-akcja-bieg-regulamin.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-33-race-goals-jedno-miejsce-odczytu.test.js:1:1
+✖ tests/blizna-33-race-goals-jedno-miejsce-odczytu.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-330-okienko-zbior-lawek-bez-kolizji.test.js:1:1
+✖ tests/blizna-330-okienko-zbior-lawek-bez-kolizji.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-331-okienko-zmiana-planu.test.js:1:1
+✖ tests/blizna-331-okienko-zmiana-planu.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-332-okienko-wyniki-imprezy.test.js:1:1
+✖ tests/blizna-332-okienko-wyniki-imprezy.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-333-okienko-red-team-stale-odpowiedzi.test.js:1:1
+✖ tests/blizna-333-okienko-red-team-stale-odpowiedzi.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-334-okienko-osoby-bez-sieci.test.js:1:1
+✖ tests/blizna-334-okienko-osoby-bez-sieci.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-335-okienko-podpowiedzi.test.js:1:1
+✖ tests/blizna-335-okienko-podpowiedzi.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-336-dzis-e0-przelacznik.test.js:1:1
+✖ tests/blizna-336-dzis-e0-przelacznik.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-337-okienko-wyniki-tylko-z-wynikami.test.js:1:1
+✖ tests/blizna-337-okienko-wyniki-tylko-z-wynikami.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-338-okienko-ostatnia-z-wynikami-i-oficjalne.test.js:1:1
+✖ tests/blizna-338-okienko-ostatnia-z-wynikami-i-oficjalne.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-339-kalendarze-wstecz-i-pasek.test.js:1:1
+✖ tests/blizna-339-kalendarze-wstecz-i-pasek.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-34-audyt-silnika-cztery-naprawy.test.js:1:1
+✖ tests/blizna-34-audyt-silnika-cztery-naprawy.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-340-wyniki-wstecz-bez-petli.test.js:1:1
+✖ tests/blizna-340-wyniki-wstecz-bez-petli.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-341-bieg-i-ulica-pasek-wstecz.test.js:1:1
+✖ tests/blizna-341-bieg-i-ulica-pasek-wstecz.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-342-index-przekierowanie-replace.test.js:1:1
+✖ tests/blizna-342-index-przekierowanie-replace.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-343-usun-dane-porownanie-wstecz.test.js:1:1
+✖ tests/blizna-343-usun-dane-porownanie-wstecz.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-344-wyniki-dolny-pasek.test.js:1:1
+✖ tests/blizna-344-wyniki-dolny-pasek.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-345-podglad-linku-og.test.js:1:1
+✖ tests/blizna-345-podglad-linku-og.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-346-toast-nad-paskiem.test.js:1:1
+✖ tests/blizna-346-toast-nad-paskiem.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-347-przejscia-trzy-obietnice.test.js:1:1
+✖ tests/blizna-347-przejscia-trzy-obietnice.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-348-okienko-szukaj-wynikow-w-google.test.js:1:1
+✖ tests/blizna-348-okienko-szukaj-wynikow-w-google.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-349-okienko-wyniki-osoby-w-odmianie.test.js:1:1
+✖ tests/blizna-349-okienko-wyniki-osoby-w-odmianie.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-35-overwrite-nie-dotyka-done.test.js:1:1
+✖ tests/blizna-35-overwrite-nie-dotyka-done.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-350-usun-dane-ostrzezenie-o-imiennikach.test.js:1:1
+✖ tests/blizna-350-usun-dane-ostrzezenie-o-imiennikach.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-351-radio-m3.test.js:1:1
+✖ tests/blizna-351-radio-m3.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-352-avatary-400.test.js:1:1
+✖ tests/blizna-352-avatary-400.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-353-wersjonowanie-mjs.test.js:1:1
+✖ tests/blizna-353-wersjonowanie-mjs.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-354-czat-200-najnowszych.test.js:1:1
+✖ tests/blizna-354-czat-200-najnowszych.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-355-radio-zglasza-zapas.test.js:1:1
+✖ tests/blizna-355-radio-zglasza-zapas.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-356-dzis-e1-szkielet.test.js:1:1
+✖ tests/blizna-356-dzis-e1-szkielet.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-357-dzis-e1-fale.test.js:1:1
+✖ tests/blizna-357-dzis-e1-fale.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-358-dzis-e1-pierwsze-wczytanie.test.js:1:1
+✖ tests/blizna-358-dzis-e1-pierwsze-wczytanie.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-359-dzis-e1b-etykiety-odczucia.test.js:1:1
+✖ tests/blizna-359-dzis-e1b-etykiety-odczucia.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-36-jedna-mapa-typow-intervals.test.js:1:1
+✖ tests/blizna-36-jedna-mapa-typow-intervals.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-360-dzis-e1b-zegarek.test.js:1:1
+✖ tests/blizna-360-dzis-e1b-zegarek.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-361-dzis-e1b-moment.test.js:1:1
+✖ tests/blizna-361-dzis-e1b-moment.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-362-dzis-e1b-konto-i-trener.test.js:1:1
+✖ tests/blizna-362-dzis-e1b-konto-i-trener.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-363-dzis-e1b-jak-poszlo.test.js:1:1
+✖ tests/blizna-363-dzis-e1b-jak-poszlo.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-364-dzis-e4a-zaloguj-wynik.test.js:1:1
+✖ tests/blizna-364-dzis-e4a-zaloguj-wynik.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-365-dzis-e4a-cos-boli.test.js:1:1
+✖ tests/blizna-365-dzis-e4a-cos-boli.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-366-dzis-e4a-wczoraj-nie-zrobilem.test.js:1:1
+✖ tests/blizna-366-dzis-e4a-wczoraj-nie-zrobilem.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-367-dzis-e4a-wiadomosc-trenera.test.js:1:1
+✖ tests/blizna-367-dzis-e4a-wiadomosc-trenera.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-368-dzis-e4a-linia-pogody.test.js:1:1
+✖ tests/blizna-368-dzis-e4a-linia-pogody.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-369-dzis-skroty-siatka.test.js:1:1
+✖ tests/blizna-369-dzis-skroty-siatka.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-37-domykanie-planu-jedna-regula.test.js:1:1
+✖ tests/blizna-37-domykanie-planu-jedna-regula.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-370-dzis-pomin-jak-stare.test.js:1:1
+✖ tests/blizna-370-dzis-pomin-jak-stare.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-371-dzis-jak-poszlo-w-pasku.test.js:1:1
+✖ tests/blizna-371-dzis-jak-poszlo-w-pasku.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-372-pogoda-401.test.js:1:1
+✖ tests/blizna-372-pogoda-401.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-374-dzis-migawka-zapis.test.js:1:1
+✖ tests/blizna-374-dzis-migawka-zapis.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-375-dzis-migawka-odczyt.test.js:1:1
+✖ tests/blizna-375-dzis-migawka-odczyt.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-376-dzis-tydzien-dane.test.js:1:1
+✖ tests/blizna-376-dzis-tydzien-dane.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-377-dzis-tydzien-linia.test.js:1:1
+✖ tests/blizna-377-dzis-tydzien-linia.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-378-dzis-tydzien-kafel.test.js:1:1
+✖ tests/blizna-378-dzis-tydzien-kafel.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-379-dzis-tydzien-stany.test.js:1:1
+✖ tests/blizna-379-dzis-tydzien-stany.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-38-sync-zegarka-bez-punktow.test.js:1:1
+✖ tests/blizna-38-sync-zegarka-bez-punktow.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-380-dzis-stary-kadr-nie-pobiera.test.js:1:1
+✖ tests/blizna-380-dzis-stary-kadr-nie-pobiera.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-381-dzis-trening-nad-ulica.test.js:1:1
+✖ tests/blizna-381-dzis-trening-nad-ulica.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-382-dzis-pogoda-w-osobnym-wierszu.test.js:1:1
+✖ tests/blizna-382-dzis-pogoda-w-osobnym-wierszu.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-383-dzis-kadry-pliki.test.js:1:1
+✖ tests/blizna-383-dzis-kadry-pliki.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-384-dzis-kadr-wybor.test.js:1:1
+✖ tests/blizna-384-dzis-kadr-wybor.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-385-dzis-kadr-w-naglowku.test.js:1:1
+✖ tests/blizna-385-dzis-kadr-w-naglowku.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-386-dzis-tydzien-treningi.test.js:1:1
+✖ tests/blizna-386-dzis-tydzien-treningi.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-387-dzis-chip-trenera-na-kadrze.test.js:1:1
+✖ tests/blizna-387-dzis-chip-trenera-na-kadrze.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-388-dzis-bez-planu-generator-albo-trener.test.js:1:1
+✖ tests/blizna-388-dzis-bez-planu-generator-albo-trener.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-389-dzis-typografia-celu-treningu.test.js:1:1
+✖ tests/blizna-389-dzis-typografia-celu-treningu.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-39-most-znacznik-tylko-rpc-i-jedna-lista-sql.test.js:1:1
+✖ tests/blizna-39-most-znacznik-tylko-rpc-i-jedna-lista-sql.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-390-pogoda-miasto-nieznane.test.js:1:1
+✖ tests/blizna-390-pogoda-miasto-nieznane.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-391-trener-jeden-zegar.test.js:1:1
+✖ tests/blizna-391-trener-jeden-zegar.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-392-dzis-szare-etykiety-i-zapisz-raport.test.js:1:1
+✖ tests/blizna-392-dzis-szare-etykiety-i-zapisz-raport.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-393-dzis-uloz-plan-w-tygodniu.test.js:1:1
+✖ tests/blizna-393-dzis-uloz-plan-w-tygodniu.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-394-dzis-imie-trenera-biale.test.js:1:1
+✖ tests/blizna-394-dzis-imie-trenera-biale.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-395-trainings-status-check.test.js:1:1
+✖ tests/blizna-395-trainings-status-check.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-396-dzis-stary-kafel-akcji-nie-pobiera.test.js:1:1
+✖ tests/blizna-396-dzis-stary-kafel-akcji-nie-pobiera.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-397-dzis-scena-ulicy-w-kaflu.test.js:1:1
+✖ tests/blizna-397-dzis-scena-ulicy-w-kaflu.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-399-offline-pigulka-nad-menu.test.js:1:1
+✖ tests/blizna-399-offline-pigulka-nad-menu.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-40-katalog-odznak-jedna-prawda.test.js:1:1
+✖ tests/blizna-40-katalog-odznak-jedna-prawda.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-400-dzis-mur-pod-scena.test.js:1:1
+✖ tests/blizna-400-dzis-mur-pod-scena.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-401-dzis-ulica-plakat-zbiorka-prog.test.js:1:1
+✖ tests/blizna-401-dzis-ulica-plakat-zbiorka-prog.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-402-zapis-pusta-zmiana.test.js:1:1
+✖ tests/blizna-402-zapis-pusta-zmiana.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-403-dzis-ulica-bez-sieci-koniec-proba.test.js:1:1
+✖ tests/blizna-403-dzis-ulica-bez-sieci-koniec-proba.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-404-dzis-jak-poszlo-odczucia.test.js:1:1
+✖ tests/blizna-404-dzis-jak-poszlo-odczucia.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-405-dzis-stary-podglad-spolecznosci.test.js:1:1
+✖ tests/blizna-405-dzis-stary-podglad-spolecznosci.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-406-dzis-spolecznosc-kafel.test.js:1:1
+✖ tests/blizna-406-dzis-spolecznosc-kafel.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-407-dzis-spolecznosc-nazwy-ikony.test.js:1:1
+✖ tests/blizna-407-dzis-spolecznosc-nazwy-ikony.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-408-dzis-bez-planu-bez-dubli.test.js:1:1
+✖ tests/blizna-408-dzis-bez-planu-bez-dubli.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-409-dzis-dyplom-w-kaflu-ulicy.test.js:1:1
+✖ tests/blizna-409-dzis-dyplom-w-kaflu-ulicy.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-41-kasacja-biegusia.test.js:1:1
+✖ tests/blizna-41-kasacja-biegusia.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-410-dzis-tlo-kadru-na-komputerze.test.js:1:1
+✖ tests/blizna-410-dzis-tlo-kadru-na-komputerze.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-411-dzis-karta-dnia.test.js:1:1
+✖ tests/blizna-411-dzis-karta-dnia.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-412-dzis-ikony-skrotow.test.js:1:1
+✖ tests/blizna-412-dzis-ikony-skrotow.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-413-dzis-naglowek-jednym-jezykiem.test.js:1:1
+✖ tests/blizna-413-dzis-naglowek-jednym-jezykiem.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-414-dzis-spolecznosc-jeden-format.test.js:1:1
+✖ tests/blizna-414-dzis-spolecznosc-jeden-format.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-415-e1-relacje.test.js:1:1
+✖ tests/blizna-415-e1-relacje.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-416-dzis-jeden-format-km.test.js:1:1
+✖ tests/blizna-416-dzis-jeden-format-km.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-417-trasa-ksztalt.test.js:1:1
+✖ tests/blizna-417-trasa-ksztalt.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-418-bieg-wyniki-organizatora.test.js:1:1
+✖ tests/blizna-418-bieg-wyniki-organizatora.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-419-bieg-strona-wynikow.test.js:1:1
+✖ tests/blizna-419-bieg-strona-wynikow.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-42-kasacja-janusz-run.test.js:1:1
+✖ tests/blizna-42-kasacja-janusz-run.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-420-konce-linii-lf.test.js:1:1
+✖ tests/blizna-420-konce-linii-lf.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-421-ci-testy-galezie.test.js:1:1
+✖ tests/blizna-421-ci-testy-galezie.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-422-spolecznosc-e0-stara-sekcja.test.js:1:1
+✖ tests/blizna-422-spolecznosc-e0-stara-sekcja.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-423-spolecznosc-tablica-migracja.test.js:1:1
+✖ tests/blizna-423-spolecznosc-tablica-migracja.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-424-spolecznosc-tablica-front.test.js:1:1
+✖ tests/blizna-424-spolecznosc-tablica-front.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-425-styl-b-spolecznosc.test.js:1:1
+✖ tests/blizna-425-styl-b-spolecznosc.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-426-spolecznosc-tydzien-miniatury.test.js:1:1
+✖ tests/blizna-426-spolecznosc-tydzien-miniatury.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-427-spolecznosc-brawa.test.js:1:1
+✖ tests/blizna-427-spolecznosc-brawa.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-428-spolecznosc-wyglad-sekcji.test.js:1:1
+✖ tests/blizna-428-spolecznosc-wyglad-sekcji.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-429-dzis-cos-boli-w-trenerze.test.js:1:1
+✖ tests/blizna-429-dzis-cos-boli-w-trenerze.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-43-kasacja-community-km.test.js:1:1
+✖ tests/blizna-43-kasacja-community-km.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-430-dzis-spolecznosc-kafel-b.test.js:1:1
+✖ tests/blizna-430-dzis-spolecznosc-kafel-b.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-431-pytania-przy-wpisie.test.js:1:1
+✖ tests/blizna-431-pytania-przy-wpisie.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-432-odznaki-sezonowe-po-treningu.test.js:1:1
+✖ tests/blizna-432-odznaki-sezonowe-po-treningu.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-433-spolecznosc-sb4-zakladki-znajdz.test.js:1:1
+✖ tests/blizna-433-spolecznosc-sb4-zakladki-znajdz.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-434-dzis-b-rodzaje-lista.test.js:1:1
+✖ tests/blizna-434-dzis-b-rodzaje-lista.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-435-dzis-b-skroty-ilustracje.test.js:1:1
+✖ tests/blizna-435-dzis-b-skroty-ilustracje.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-436-rodzaj-biegu-mieszany-ogien.test.js:1:1
+✖ tests/blizna-436-rodzaj-biegu-mieszany-ogien.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-437-odznaki-porzadki.test.js:1:1
+✖ tests/blizna-437-odznaki-porzadki.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-438-dzis-b-naglowek-kadry.test.js:1:1
+✖ tests/blizna-438-dzis-b-naglowek-kadry.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-439-dzis-b-tydzien-stany.test.js:1:1
+✖ tests/blizna-439-dzis-b-tydzien-stany.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-44-sw-html-kompletny.test.js:1:1
+✖ tests/blizna-44-sw-html-kompletny.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-440-profil-cudzy.test.js:1:1
+✖ tests/blizna-440-profil-cudzy.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-441-spolecznosc-ilustracje-rodzajow.test.js:1:1
+✖ tests/blizna-441-spolecznosc-ilustracje-rodzajow.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-442-spolecznosc-sb5-karty.test.js:1:1
+✖ tests/blizna-442-spolecznosc-sb5-karty.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-443-dzis-naglowek-zdjecia-wracaja.test.js:1:1
+✖ tests/blizna-443-dzis-naglowek-zdjecia-wracaja.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-444-intervals-chwila-startu.test.js:1:1
+✖ tests/blizna-444-intervals-chwila-startu.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-445-trasy-zgoda.test.js:1:1
+✖ tests/blizna-445-trasy-zgoda.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-446-spol-brawo-ikona.test.js:1:1
+✖ tests/blizna-446-spol-brawo-ikona.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-447-szczegol-treningu-spol.test.js:1:1
+✖ tests/blizna-447-szczegol-treningu-spol.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-448-plan-zmiany.test.js:1:1
+✖ tests/blizna-448-plan-zmiany.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-449-dzis-b-pasek-akcji.test.js:1:1
+✖ tests/blizna-449-dzis-b-pasek-akcji.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-45-dzis-offline.test.js:1:1
+✖ tests/blizna-45-dzis-offline.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-450-plan-zmiany-kalendarz.test.js:1:1
+✖ tests/blizna-450-plan-zmiany-kalendarz.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-451-karta-kamienia-milowego.test.js:1:1
+✖ tests/blizna-451-karta-kamienia-milowego.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-452-dzis-b-zrobione-bez-planu.test.js:1:1
+✖ tests/blizna-452-dzis-b-zrobione-bez-planu.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-453-spolecznosc-dzis-ksztalt.test.js:1:1
+✖ tests/blizna-453-spolecznosc-dzis-ksztalt.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-454-kadry-zdjecia-naglowka.test.js:1:1
+✖ tests/blizna-454-kadry-zdjecia-naglowka.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-455-odznaki-straznik-sezonowych.test.js:1:1
+✖ tests/blizna-455-odznaki-straznik-sezonowych.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-456-trasy-dociagnij.test.js:1:1
+✖ tests/blizna-456-trasy-dociagnij.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-457-trener-zmiany-planu.test.js:1:1
+✖ tests/blizna-457-trener-zmiany-planu.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-458-kadry-odziez-gladka.test.js:1:1
+✖ tests/blizna-458-kadry-odziez-gladka.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-459-dzis-spol-ksztalt.test.js:1:1
+✖ tests/blizna-459-dzis-spol-ksztalt.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-46-sw-precache-krytyczny.test.js:1:1
+✖ tests/blizna-46-sw-precache-krytyczny.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-460-spolecznosc-wlasne-wpisy.test.js:1:1
+✖ tests/blizna-460-spolecznosc-wlasne-wpisy.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-461-trasy-pytanie.test.js:1:1
+✖ tests/blizna-461-trasy-pytanie.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-462-szczegol-trasa-wlasny-wpis.test.js:1:1
+✖ tests/blizna-462-szczegol-trasa-wlasny-wpis.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-463-trasy-promien-400.test.js:1:1
+✖ tests/blizna-463-trasy-promien-400.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-464-dzis-trasy-pytanie.test.js:1:1
+✖ tests/blizna-464-dzis-trasy-pytanie.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-465-mapa-trasy-szczegol.test.js:1:1
+✖ tests/blizna-465-mapa-trasy-szczegol.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-466-profil-trasy-napisy.test.js:1:1
+✖ tests/blizna-466-profil-trasy-napisy.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-467-polityka-prywatnosci-1-4.test.js:1:1
+✖ tests/blizna-467-polityka-prywatnosci-1-4.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-468-dzis-mapa-podglad-ostatni.test.js:1:1
+✖ tests/blizna-468-dzis-mapa-podglad-ostatni.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-469-mapa-trasy-publiczna.test.js:1:1
+✖ tests/blizna-469-mapa-trasy-publiczna.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-47-wersjonowanie-zasobow.test.js:1:1
+✖ tests/blizna-47-wersjonowanie-zasobow.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-470-brief-trenera-auto.test.js:1:1
+✖ tests/blizna-470-brief-trenera-auto.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-471-kalendarz-miesiac-dzis.test.js:1:1
+✖ tests/blizna-471-kalendarz-miesiac-dzis.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-472-profil-aktywnosc-odznaka.test.js:1:1
+✖ tests/blizna-472-profil-aktywnosc-odznaka.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-473-ikony-rodzajow-alfa.test.js:1:1
+✖ tests/blizna-473-ikony-rodzajow-alfa.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-474-dzis-zwarty-tokeny.test.js:1:1
+✖ tests/blizna-474-dzis-zwarty-tokeny.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-475-dzis-zwarty-karta-pasek.test.js:1:1
+✖ tests/blizna-475-dzis-zwarty-karta-pasek.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-476-dzis-nowe-dla-wszystkich.test.js:1:1
+✖ tests/blizna-476-dzis-nowe-dla-wszystkich.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-477-generator-formularz-podpisy.test.js:1:1
+✖ tests/blizna-477-generator-formularz-podpisy.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-478-generator-start-od-dzis.test.js:1:1
+✖ tests/blizna-478-generator-start-od-dzis.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-479-mapa-w-spolecznosci.test.js:1:1
+✖ tests/blizna-479-mapa-w-spolecznosci.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-48-powrot-stary-dokument.test.js:1:1
+✖ tests/blizna-48-powrot-stary-dokument.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-480-brawa-powiadomienia.test.js:1:1
+✖ tests/blizna-480-brawa-powiadomienia.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-481-ci-wynik-bez-indeksu.test.js:1:1
+✖ tests/blizna-481-ci-wynik-bez-indeksu.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-482-dla-ciebie-przeczytane.test.js:1:1
+✖ tests/blizna-482-dla-ciebie-przeczytane.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-483-start-bez-migniec.test.js:1:1
+✖ tests/blizna-483-start-bez-migniec.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-484-odznaki-jeden-katalog.test.js:1:1
+✖ tests/blizna-484-odznaki-jeden-katalog.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-485-kalendarz-b-k1.test.js:1:1
+✖ tests/blizna-485-kalendarz-b-k1.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-486-kalendarz-b-k2.test.js:1:1
+✖ tests/blizna-486-kalendarz-b-k2.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-487-kalendarz-b-k3.test.js:1:1
+✖ tests/blizna-487-kalendarz-b-k3.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-488-kalendarz-b-linia-trasy.test.js:1:1
+✖ tests/blizna-488-kalendarz-b-linia-trasy.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-489-kalendarz-b-k4.test.js:1:1
+✖ tests/blizna-489-kalendarz-b-k4.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-49-stany-offline.test.js:1:1
+✖ tests/blizna-49-stany-offline.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-490-okno-logowania-p1.test.js:1:1
+✖ tests/blizna-490-okno-logowania-p1.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-491-sceny-naglowek.test.js:1:1
+✖ tests/blizna-491-sceny-naglowek.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-492-profil-mikro.test.js:1:1
+✖ tests/blizna-492-profil-mikro.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-493-generator-v2-tempa.test.js:1:1
+✖ tests/blizna-493-generator-v2-tempa.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-494-profil-b-naglowek.test.js:1:1
+✖ tests/blizna-494-profil-b-naglowek.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-495-generator-v2-tydzien.test.js:1:1
+✖ tests/blizna-495-generator-v2-tydzien.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-496-profil-b-ustawienia.test.js:1:1
+✖ tests/blizna-496-profil-b-ustawienia.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-497-generator-v2-fazy.test.js:1:1
+✖ tests/blizna-497-generator-v2-fazy.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-498-profil-b-strona.test.js:1:1
+✖ tests/blizna-498-profil-b-strona.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-499-generator-v2-wybieganie.test.js:1:1
+✖ tests/blizna-499-generator-v2-wybieganie.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-50-revoke-bez-polityki.test.js:1:1
+✖ tests/blizna-50-revoke-bez-polityki.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-500-profil-b-karty.test.js:1:1
+✖ tests/blizna-500-profil-b-karty.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-501-exif-downscale.test.js:1:1
+✖ tests/blizna-501-exif-downscale.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-502-okladka-scena-migracja.test.js:1:1
+✖ tests/blizna-502-okladka-scena-migracja.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-503-sceny-rozszerzenie.test.js:1:1
+✖ tests/blizna-503-sceny-rozszerzenie.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-504-okladka-wybor.test.js:1:1
+✖ tests/blizna-504-okladka-wybor.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-505-dzis-sceny.test.js:1:1
+✖ tests/blizna-505-dzis-sceny.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-506-wpisy-dane-bezpieczenstwo.test.js:1:1
+✖ tests/blizna-506-wpisy-dane-bezpieczenstwo.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-507-wpisy-tablica-blokady.test.js:1:1
+✖ tests/blizna-507-wpisy-tablica-blokady.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-508-wpisy-front.test.js:1:1
+✖ tests/blizna-508-wpisy-front.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-509-wpisy-prywatny.test.js:1:1
+✖ tests/blizna-509-wpisy-prywatny.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-51-race-signups-ignore-duplicates.test.js:1:1
+✖ tests/blizna-51-race-signups-ignore-duplicates.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-510-wpisy-blokada-poza-tablica.test.js:1:1
+✖ tests/blizna-510-wpisy-blokada-poza-tablica.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-511-front-sceny-spolecznosc.test.js:1:1
+✖ tests/blizna-511-front-sceny-spolecznosc.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-512-dzis-bez-scen-zawody.test.js:1:1
+✖ tests/blizna-512-dzis-bez-scen-zawody.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-513-wpisy-komentarze.test.js:1:1
+✖ tests/blizna-513-wpisy-komentarze.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-514-push-komentarz.test.js:1:1
+✖ tests/blizna-514-push-komentarz.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-515-komentarze-front.test.js:1:1
+✖ tests/blizna-515-komentarze-front.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-517-dzis-ikony-stale.test.js:1:1
+✖ tests/blizna-517-dzis-ikony-stale.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-518-wpisy-zdjecia-baza.test.js:1:1
+✖ tests/blizna-518-wpisy-zdjecia-baza.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-519-wpisy-zdjecia-odczyt.test.js:1:1
+✖ tests/blizna-519-wpisy-zdjecia-odczyt.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-52-przelacznik-srodowiska.test.js:1:1
+✖ tests/blizna-52-przelacznik-srodowiska.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-520-wpisy-zdjecia-front.test.js:1:1
+✖ tests/blizna-520-wpisy-zdjecia-front.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-521-wpis-zdjecie-ef.test.js:1:1
+✖ tests/blizna-521-wpis-zdjecie-ef.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-522-wpis-link-niezawodnosc.test.js:1:1
+✖ tests/blizna-522-wpis-link-niezawodnosc.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-523-zdjecia-adapter.test.js:1:1
+✖ tests/blizna-523-zdjecia-adapter.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-524-wpisy-moderacja-raport.test.js:1:1
+✖ tests/blizna-524-wpisy-moderacja-raport.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-525-polityka-1-5-zdjecia.test.js:1:1
+✖ tests/blizna-525-polityka-1-5-zdjecia.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-526-wpis-przeczytane.test.js:1:1
+✖ tests/blizna-526-wpis-przeczytane.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-527-zdjecia-poprawki.test.js:1:1
+✖ tests/blizna-527-zdjecia-poprawki.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-528-regulamin-1-2.test.js:1:1
+✖ tests/blizna-528-regulamin-1-2.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-529-moderacja-spolecznosci.test.js:1:1
+✖ tests/blizna-529-moderacja-spolecznosci.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-53-api-wynikow-za-flaga.test.js:1:1
+✖ tests/blizna-53-api-wynikow-za-flaga.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-530-testy-c1-c2.test.js:1:1
+✖ tests/blizna-530-testy-c1-c2.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-531-moderacja-przycisk.test.js:1:1
+✖ tests/blizna-531-moderacja-przycisk.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-532-profil-moderacja.test.js:1:1
+✖ tests/blizna-532-profil-moderacja.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-533-forma-baza.test.js:1:1
+✖ tests/blizna-533-forma-baza.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-534-duble-raport.test.js:1:1
+✖ tests/blizna-534-duble-raport.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-535-karta-km.test.js:1:1
+✖ tests/blizna-535-karta-km.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-536-forma-kopie-pomiar.test.js:1:1
+✖ tests/blizna-536-forma-kopie-pomiar.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-537-forma-seria-wspolna.test.js:1:1
+✖ tests/blizna-537-forma-seria-wspolna.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-538-migawka-funkcji.test.js:1:1
+✖ tests/blizna-538-migawka-funkcji.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-539-profil-forma.test.js:1:1
+✖ tests/blizna-539-profil-forma.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-54-sekcja-wynikow-prawdziwy-sb.test.js:1:1
+✖ tests/blizna-54-sekcja-wynikow-prawdziwy-sb.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-540-zrzut-maska-kont.test.js:1:1
+✖ tests/blizna-540-zrzut-maska-kont.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-541-kolizja-importu.test.js:1:1
+✖ tests/blizna-541-kolizja-importu.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-542-duble-klasy.test.js:1:1
+✖ tests/blizna-542-duble-klasy.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-543-forma-zakladka.test.js:1:1
+✖ tests/blizna-543-forma-zakladka.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-544-forma-odprawa-trener.test.js:1:1
+✖ tests/blizna-544-forma-odprawa-trener.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-545-forma-stan-wylogowanie.test.js:1:1
+✖ tests/blizna-545-forma-stan-wylogowanie.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-546-forma-zdanie.test.js:1:1
+✖ tests/blizna-546-forma-zdanie.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-547-forma-slownik.test.js:1:1
+✖ tests/blizna-547-forma-slownik.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-548-forma-karta.test.js:1:1
+✖ tests/blizna-548-forma-karta.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-549-forma-tydzien-plan.test.js:1:1
+✖ tests/blizna-549-forma-tydzien-plan.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-55-strona-bota.test.js:1:1
+✖ tests/blizna-55-strona-bota.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-550-forma-km-srednia.test.js:1:1
+✖ tests/blizna-550-forma-km-srednia.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-551-forma-rekordy.test.js:1:1
+✖ tests/blizna-551-forma-rekordy.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-552-forma-trend-wykres.test.js:1:1
+✖ tests/blizna-552-forma-trend-wykres.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-553-forma-obciazenie.test.js:1:1
+✖ tests/blizna-553-forma-obciazenie.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-554-forma-dokad-zmierza.test.js:1:1
+✖ tests/blizna-554-forma-dokad-zmierza.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-555-forma-ikonki-naglowki.test.js:1:1
+✖ tests/blizna-555-forma-ikonki-naglowki.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-556-forma-runda3-porzadki.test.js:1:1
+✖ tests/blizna-556-forma-runda3-porzadki.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-557-forma-prognoza-plan.test.js:1:1
+✖ tests/blizna-557-forma-prognoza-plan.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-558-forma-emblematy.test.js:1:1
+✖ tests/blizna-558-forma-emblematy.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-559-forma-dotyk-slupka.test.js:1:1
+✖ tests/blizna-559-forma-dotyk-slupka.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-56-solo-pora-roku.test.js:1:1
+✖ tests/blizna-56-solo-pora-roku.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-560-jedzenie-porzadki.test.js:1:1
+✖ tests/blizna-560-jedzenie-porzadki.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-561-jedzenie-cel-bez-deficytu.test.js:1:1
+✖ tests/blizna-561-jedzenie-cel-bez-deficytu.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-562-jedzenie-zgoda-trenera.test.js:1:1
+✖ tests/blizna-562-jedzenie-zgoda-trenera.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-563-przepisy-reczne.test.js:1:1
+✖ tests/blizna-563-przepisy-reczne.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-564-przepisy-zdjecia-kubelek.test.js:1:1
+✖ tests/blizna-564-przepisy-zdjecia-kubelek.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-565-przepisy-cel-zywieniowy.test.js:1:1
+✖ tests/blizna-565-przepisy-cel-zywieniowy.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-566-jedzenie-bezpieczenstwo-liczb.test.js:1:1
+✖ tests/blizna-566-jedzenie-bezpieczenstwo-liczb.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-567-jedzenie-zgoda-trenera.test.js:1:1
+✖ tests/blizna-567-jedzenie-zgoda-trenera.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-568-jedzenie-paliwo-na-dzis.test.js:1:1
+✖ tests/blizna-568-jedzenie-paliwo-na-dzis.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-569-jedzenie-porzadki-dziennika.test.js:1:1
+✖ tests/blizna-569-jedzenie-porzadki-dziennika.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-57-osie-wariantow.test.js:1:1
+✖ tests/blizna-57-osie-wariantow.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-570-jedzenie-przepisy-reczne.test.js:1:1
+✖ tests/blizna-570-jedzenie-przepisy-reczne.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-571-konkurs-zdjecie-biegowe.test.js:1:1
+✖ tests/blizna-571-konkurs-zdjecie-biegowe.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-572-jedzenie-pasek-szkielet-dzis-bez-sladu.test.js:1:1
+✖ tests/blizna-572-jedzenie-pasek-szkielet-dzis-bez-sladu.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-572-przepisy-szukanie-formularz.test.js:1:1
+✖ tests/blizna-572-przepisy-szukanie-formularz.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-573-rejestracja-potwierdzenie-maila.test.js:1:1
+✖ tests/blizna-573-rejestracja-potwierdzenie-maila.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-574-storage-sprzatanie.test.js:1:1
+✖ tests/blizna-574-storage-sprzatanie.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-575-przepisy-jedno-okno.test.js:1:1
+✖ tests/blizna-575-przepisy-jedno-okno.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-576-przepisy-grupy-grafiki-pasek.test.js:1:1
+✖ tests/blizna-576-przepisy-grupy-grafiki-pasek.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-577-jedzenie-baner-zakladki-tydzien.test.js:1:1
+✖ tests/blizna-577-jedzenie-baner-zakladki-tydzien.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-578-przepisy-ulubione.test.js:1:1
+✖ tests/blizna-578-przepisy-ulubione.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-579-jedzenie-ulubione-start-banery.test.js:1:1
+✖ tests/blizna-579-jedzenie-ulubione-start-banery.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-58-pejzaze-hero.test.js:1:1
+✖ tests/blizna-58-pejzaze-hero.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-580-zdjecia-przepisow.test.js:1:1
+✖ tests/blizna-580-zdjecia-przepisow.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-581-usuwanie-konta-ulubione.test.js:1:1
+✖ tests/blizna-581-usuwanie-konta-ulubione.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-582-jedzenie-zdjecia-przepisow-front.test.js:1:1
+✖ tests/blizna-582-jedzenie-zdjecia-przepisow-front.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-583-usuwanie-konta-reszta.test.js:1:1
+✖ tests/blizna-583-usuwanie-konta-reszta.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-584-jedzenie-styl-wzornik.test.js:1:1
+✖ tests/blizna-584-jedzenie-styl-wzornik.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-585-zdjecie-prompt-styl.test.js:1:1
+✖ tests/blizna-585-zdjecie-prompt-styl.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-586-jedzenie-dziennik-klocki.test.js:1:1
+✖ tests/blizna-586-jedzenie-dziennik-klocki.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-587-jedzenie-okienka-pasek-zakladki.test.js:1:1
+✖ tests/blizna-587-jedzenie-okienka-pasek-zakladki.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-588-jedzenie-zdjecia-komplet.test.js:1:1
+✖ tests/blizna-588-jedzenie-zdjecia-komplet.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-589-jedzenie-kola-kafle-grup.test.js:1:1
+✖ tests/blizna-589-jedzenie-kola-kafle-grup.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-59-banery-typow.test.js:1:1
+✖ tests/blizna-59-banery-typow.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-590-jedzenie-styl-domkniecie.test.js:1:1
+✖ tests/blizna-590-jedzenie-styl-domkniecie.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-591-zdjecia-limit-75.test.js:1:1
+✖ tests/blizna-591-zdjecia-limit-75.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-592-reguly-globalne.test.js:1:1
+✖ tests/blizna-592-reguly-globalne.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-593-dialogi-trener.test.js:1:1
+✖ tests/blizna-593-dialogi-trener.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-594-dzis-klocki-wzornika.test.js:1:1
+✖ tests/blizna-594-dzis-klocki-wzornika.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-594b-zawodnik-klocki-wzornika.test.js:1:1
+✖ tests/blizna-594b-zawodnik-klocki-wzornika.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-594c-znaczki-na-ikony.test.js:1:1
+✖ tests/blizna-594c-znaczki-na-ikony.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-595-jedzenie-zdjecia-dziennik.test.js:1:1
+✖ tests/blizna-595-jedzenie-zdjecia-dziennik.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-596-profil-klocki-wzornika.test.js:1:1
+✖ tests/blizna-596-profil-klocki-wzornika.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-597-plan-klocki-wzornika.test.js:1:1
+✖ tests/blizna-597-plan-klocki-wzornika.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-597b-plan-ikony.test.js:1:1
+✖ tests/blizna-597b-plan-ikony.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-598-spolecznosc-klocki-wzornika.test.js:1:1
+✖ tests/blizna-598-spolecznosc-klocki-wzornika.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-598b-zakladki-spolecznosci.test.js:1:1
+✖ tests/blizna-598b-zakladki-spolecznosci.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-599-przepisy-literowki-grupy.test.js:1:1
+✖ tests/blizna-599-przepisy-literowki-grupy.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-60-kafle-sygnaly.test.js:1:1
+✖ tests/blizna-60-kafle-sygnaly.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-600-forma-klocki-wzornika.test.js:1:1
+✖ tests/blizna-600-forma-klocki-wzornika.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-601-trener-klocki-wzornika.test.js:1:1
+✖ tests/blizna-601-trener-klocki-wzornika.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-601b-trener-ikony.test.js:1:1
+✖ tests/blizna-601b-trener-ikony.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-601c-trener-zakladki.test.js:1:1
+✖ tests/blizna-601c-trener-zakladki.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-602-jedzenie-uwagi-z-ekranu.test.js:1:1
+✖ tests/blizna-602-jedzenie-uwagi-z-ekranu.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-603a-index-tokeny-niewidoczne.test.js:1:1
+✖ tests/blizna-603a-index-tokeny-niewidoczne.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-603b-index-pismo-ikony-dialogi.test.js:1:1
+✖ tests/blizna-603b-index-pismo-ikony-dialogi.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-603c-akcja-css-tokeny.test.js:1:1
+✖ tests/blizna-603c-akcja-css-tokeny.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-603d-akcja-dm-sans.test.js:1:1
+✖ tests/blizna-603d-akcja-dm-sans.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-604-zuzycie-planu.test.js:1:1
+✖ tests/blizna-604-zuzycie-planu.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-605-bol-trener.test.js:1:1
+✖ tests/blizna-605-bol-trener.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-605b-deploy-adres.test.js:1:1
+✖ tests/blizna-605b-deploy-adres.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-606-zamiast-odmowy.test.js:1:1
+✖ tests/blizna-606-zamiast-odmowy.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-606b-formularz-poprawki.test.js:1:1
+✖ tests/blizna-606b-formularz-poprawki.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-606c-twoj-start.test.js:1:1
+✖ tests/blizna-606c-twoj-start.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-606d-wynik-dystans-celu.test.js:1:1
+✖ tests/blizna-606d-wynik-dystans-celu.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-606e-silnik-zapas-sciany.test.js:1:1
+✖ tests/blizna-606e-silnik-zapas-sciany.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-606f-bieg-kontrolny.test.js:1:1
+✖ tests/blizna-606f-bieg-kontrolny.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-606g-twoj-poziom.test.js:1:1
+✖ tests/blizna-606g-twoj-poziom.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-606h-przelicz-tempa.test.js:1:1
+✖ tests/blizna-606h-przelicz-tempa.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-606i-ocena-widoczna.test.js:1:1
+✖ tests/blizna-606i-ocena-widoczna.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-607-general-serwer.test.js:1:1
+✖ tests/blizna-607-general-serwer.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-608-prosby-zmiany.test.js:1:1
+✖ tests/blizna-608-prosby-zmiany.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-609-ikona-nie-w-tekscie.test.js:1:1
+✖ tests/blizna-609-ikona-nie-w-tekscie.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-611a-mfa-front.test.js:1:1
+✖ tests/blizna-611a-mfa-front.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-612-czeslaw-demo.test.js:1:1
+✖ tests/blizna-612-czeslaw-demo.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-612b-powrot-po-logowaniu.test.js:1:1
+✖ tests/blizna-612b-powrot-po-logowaniu.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-613-dziennik-kosztow.test.js:1:1
+✖ tests/blizna-613-dziennik-kosztow.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-614-czeslaw-mozg.test.js:1:1
+✖ tests/blizna-614-czeslaw-mozg.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-615-czeslaw-uwagi-d1.test.js:1:1
+✖ tests/blizna-615-czeslaw-uwagi-d1.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-616-czeslaw-glos.test.js:1:1
+✖ tests/blizna-616-czeslaw-glos.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-618-czeslaw-charakter.test.js:1:1
+✖ tests/blizna-618-czeslaw-charakter.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-619-czeslaw-pelne-zdanie.test.js:1:1
+✖ tests/blizna-619-czeslaw-pelne-zdanie.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-620-czeslaw-awaria-mozgu.test.js:1:1
+✖ tests/blizna-620-czeslaw-awaria-mozgu.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-622-czeslaw-trening-stanowisko.test.js:1:1
+✖ tests/blizna-622-czeslaw-trening-stanowisko.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-622b-czeslaw-obrazki-stanowisko.test.js:1:1
+✖ tests/blizna-622b-czeslaw-obrazki-stanowisko.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-624-czeslaw-analiza.test.js:1:1
+✖ tests/blizna-624-czeslaw-analiza.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-624b-czeslaw-analiza-jakosc.test.js:1:1
+✖ tests/blizna-624b-czeslaw-analiza-jakosc.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-625a-czeslaw-pomiar.test.js:1:1
+✖ tests/blizna-625a-czeslaw-pomiar.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-625b-czeslaw-glos-strumieniem.test.js:1:1
+✖ tests/blizna-625b-czeslaw-glos-strumieniem.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-625c-czeslaw-pierwsze-zdanie.test.js:1:1
+✖ tests/blizna-625c-czeslaw-pierwsze-zdanie.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-625d-czeslaw-szybkosc.test.js:1:1
+✖ tests/blizna-625d-czeslaw-szybkosc.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-626a-czeslaw-zestaw.test.js:1:1
+✖ tests/blizna-626a-czeslaw-zestaw.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-627a-intervals-warunki.test.js:1:1
+✖ tests/blizna-627a-intervals-warunki.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-627a-strava-martwy-kod.test.js:1:1
+✖ tests/blizna-627a-strava-martwy-kod.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-627b-klucze-api.test.js:1:1
+✖ tests/blizna-627b-klucze-api.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-627b-migracje.test.js:1:1
+✖ tests/blizna-627b-migracje.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-627b-obcy-tylko-zapis.test.js:1:1
+✖ tests/blizna-627b-obcy-tylko-zapis.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-627b-zrodlo-zegarka.test.js:1:1
+✖ tests/blizna-627b-zrodlo-zegarka.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-628-cialo-teksty.test.js:1:1
+✖ tests/blizna-628-cialo-teksty.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-628b-cialo-uwagi.test.js:1:1
+✖ tests/blizna-628b-cialo-uwagi.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-629-czeslaw-postac-uwagi.test.js:1:1
+✖ tests/blizna-629-czeslaw-postac-uwagi.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-63-xss-linki-wyscigu.test.js:1:1
+✖ tests/blizna-63-xss-linki-wyscigu.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-630-czeslaw-tester-zla-odpowiedz.test.js:1:1
+✖ tests/blizna-630-czeslaw-tester-zla-odpowiedz.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-631-cialo-obwod.test.js:1:1
+✖ tests/blizna-631-cialo-obwod.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-632-cialo-c1-lista.test.js:1:1
+✖ tests/blizna-632-cialo-c1-lista.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-633-cialo-c2-okna.test.js:1:1
+✖ tests/blizna-633-cialo-c2-okna.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-634-zgody-minimalne.test.js:1:1
+✖ tests/blizna-634-zgody-minimalne.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-635-polityka-analiza-czeslawa-przelacznik.test.js:1:1
+✖ tests/blizna-635-polityka-analiza-czeslawa-przelacznik.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-635b-polityka-1-7.test.js:1:1
+✖ tests/blizna-635b-polityka-1-7.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-637-czeslaw-przejscia.test.js:1:1
+✖ tests/blizna-637-czeslaw-przejscia.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-64-okienko-model.test.js:1:1
+✖ tests/blizna-64-okienko-model.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-64-okienko-narzedzia.test.js:1:1
+✖ tests/blizna-64-okienko-narzedzia.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-65-okienko-ui.test.js:1:1
+✖ tests/blizna-65-okienko-ui.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-66-okienko-siec.test.js:1:1
+✖ tests/blizna-66-okienko-siec.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-67-okienko-osoba.test.js:1:1
+✖ tests/blizna-67-okienko-osoba.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-69-okienko-pamiec.test.js:1:1
+✖ tests/blizna-69-okienko-pamiec.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-70-karta-miesiac.test.js:1:1
+✖ tests/blizna-70-karta-miesiac.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-71-podpisy-kadrow.test.js:1:1
+✖ tests/blizna-71-podpisy-kadrow.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-72-okienko-imiona.test.js:1:1
+✖ tests/blizna-72-okienko-imiona.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-73-okienko-biegi.test.js:1:1
+✖ tests/blizna-73-okienko-biegi.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-74-okienko-impreza.test.js:1:1
+✖ tests/blizna-74-okienko-impreza.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-75-okienko-plan-pusty.test.js:1:1
+✖ tests/blizna-75-okienko-plan-pusty.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-76-okienko-katalog.test.js:1:1
+✖ tests/blizna-76-okienko-katalog.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-77-imprezy-w-polsce.test.js:1:1
+✖ tests/blizna-77-imprezy-w-polsce.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-78-okienko-rekordy-wyniki.test.js:1:1
+✖ tests/blizna-78-okienko-rekordy-wyniki.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-79-tekst-jedno-zrodlo.test.js:1:1
+✖ tests/blizna-79-tekst-jedno-zrodlo.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-80-okienko-osoba-puste.test.js:1:1
+✖ tests/blizna-80-okienko-osoba-puste.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-81-okienko-osoba-w-zdaniu.test.js:1:1
+✖ tests/blizna-81-okienko-osoba-w-zdaniu.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-82-okienko-kolejnosc-detektory.test.js:1:1
+✖ tests/blizna-82-okienko-kolejnosc-detektory.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-83-okienko-tanie-narzedzia.test.js:1:1
+✖ tests/blizna-83-okienko-tanie-narzedzia.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-84-okienko-m3-2.test.js:1:1
+✖ tests/blizna-84-okienko-m3-2.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-85-haslo-reset-i-zmiana.test.js:1:1
+✖ tests/blizna-85-haslo-reset-i-zmiana.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-86-logowanie-tylko-email.test.js:1:1
+✖ tests/blizna-86-logowanie-tylko-email.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-87-cel-i-zgloszenie-imprezy.test.js:1:1
+✖ tests/blizna-87-cel-i-zgloszenie-imprezy.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-88-film-w-banerze.test.js:1:1
+✖ tests/blizna-88-film-w-banerze.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-89-okienko-etap-5.test.js:1:1
+✖ tests/blizna-89-okienko-etap-5.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-90-km-miesiaca-tylko-biegi.test.js:1:1
+✖ tests/blizna-90-km-miesiaca-tylko-biegi.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-91-push-wspoldzielone-urzadzenie.test.js:1:1
+✖ tests/blizna-91-push-wspoldzielone-urzadzenie.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-92-cytaty-akcji.test.js:1:1
+✖ tests/blizna-92-cytaty-akcji.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-93-okienko-zagadka-akcji.test.js:1:1
+✖ tests/blizna-93-okienko-zagadka-akcji.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-94-akcje-migracja.test.js:1:1
+✖ tests/blizna-94-akcje-migracja.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-95-icu-stream-types.test.js:1:1
+✖ tests/blizna-95-icu-stream-types.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-96-start-akcji.test.js:1:1
+✖ tests/blizna-96-start-akcji.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-97-startujacy-to-glowne-konto.test.js:1:1
+✖ tests/blizna-97-startujacy-to-glowne-konto.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-98-akcja-dzien-3.test.js:1:1
+✖ tests/blizna-98-akcja-dzien-3.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/blizna-99-odznaki-akcji-okno.test.js:1:1
+✖ tests/blizna-99-odznaki-akcji-okno.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/czas.test.js:1:1
+✖ tests/czas.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/escape-w-html.test.js:1:1
+✖ tests/escape-w-html.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/generator-blizna-17-sufit-z-bazy.test.js:1:1
+✖ tests/generator-blizna-17-sufit-z-bazy.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/generator-blizny-6-11-16.test.js:1:1
+✖ tests/generator-blizny-6-11-16.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/handlery-w-kodzie.test.js:1:1
+✖ tests/handlery-w-kodzie.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/handlery.test.js:1:1
+✖ tests/handlery.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/kolizja-importu.test.js:1:1
+✖ tests/kolizja-importu.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/lawka-akcji.test.js:1:1
+✖ tests/lawka-akcji.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/lawka-v2.test.js:1:1
+✖ tests/lawka-v2.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/lawka-wiedzy.test.js:1:1
+✖ tests/lawka-wiedzy.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/odznaki.test.js:1:1
+✖ tests/odznaki.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/pb-daty.test.js:1:1
+✖ tests/pb-daty.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/podwojny-zapis.test.js:1:1
+✖ tests/podwojny-zapis.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/predykcje.test.js:1:1
+✖ tests/predykcje.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/prs-deterministyczny.test.js:1:1
+✖ tests/prs-deterministyczny.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/safe-area.test.js:1:1
+✖ tests/safe-area.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/samopoczucie.test.js:1:1
+✖ tests/samopoczucie.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/sciezka-odmowy.test.js:1:1
+✖ tests/sciezka-odmowy.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/upload-idempotencja.test.js:1:1
+✖ tests/upload-idempotencja.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/usun-dane.test.js:1:1
+✖ tests/usun-dane.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/view-transitions.test.js:1:1
+✖ tests/view-transitions.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/walidacja-pb.test.js:1:1
+✖ tests/walidacja-pb.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/wykres-km.test.js:1:1
+✖ tests/wykres-km.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/wyniki-api.test.js:1:1
+✖ tests/wyniki-api.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/wyszukiwarka-wynikow.test.js:1:1
+✖ tests/wyszukiwarka-wynikow.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/wyzwania.test.js:1:1
+✖ tests/wyzwania.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/zglaszanie-zapisow.test.js:1:1
+✖ tests/zglaszanie-zapisow.test.js
+  'Promise resolution is still pending but the event loop has already resolved'
+
+test at tests/znacznik-startu.test.js:1:1
+✖ tests/znacznik-startu.test.js
+  'Promise resolution is still pending but the event loop has already resolved'

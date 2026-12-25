@@ -1,0 +1,36 @@
+Wykryto ['gra','symulacja'].includes(zrodlo)
+Wykryto metry<=800
+Wykryto stary.punkty===punkty
+Wykryto gry.get(a)
+Wykryto q.wersja===wersja,409
+Wykryto zakresy.get(o.id+'/'+s.konto)
+Wykryto s.do>zegar()
+Wykryto zdolnosci[s.rola].includes(typ)
+Wykryto zamknij(id)
+    return nastepna
+Wykryto q.org===o.id
+Wykryto a.trener===s.konto&&a.zgoda
+Wykryto q.wersja===cel.wersja
+Wykryto pokryte&&!z.obecni.includes(k.id)
+Wykryto z.lista.length<z.limit
+Wykryto pary.delete(kod)
+    wymagaj
+Wykryto x.do>zegar()
+Wykryto stan[k]<=nowy.limity[k]
+Wykryto x.org===cel.id
+Wykryto Object.keys(q).length===2&&Number
+Wykryto Object.keys(q).length===2 && [
+Wykryto ['gra','symulacja'].includes(q.zrodlo)
+Wykryto mapa.size===lista.length
+Wykryto poOsobie.get(o.id),s.konto
+Wykryto poOsobie.get(o.id),konto)
+    if(s.rola==='trener')
+Wykryto zdolnosci[s.rola].includes('rezerwuj')
+Wykryto !ma(a.trener,'trener')
+Wykryto stan.wersja===wersja
+Wykryto stan.aktywny&&metry
+Wykryto stan?.aktywny===false
+Wykryto metry:stan.metry
+Wykryto utc>=Date.UTC(1899,11,30)
+Wykryto ...p,stan:{...wersje(p.dostawca,p.id).at(-1)}
+Wykryto wszystkie 32

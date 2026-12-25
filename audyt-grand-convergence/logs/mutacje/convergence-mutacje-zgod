@@ -1,0 +1,104 @@
+1 wykryta  ../genesis/genesis.mjs         regula(stanZgody(autor,kategoria).wersja!==wersja,409,'Ta zgoda już obow
+2 wykryta  ../genesis/genesis.mjs         regula(!db.prepare('SELECT 1 FROM g_zdrowie_cofniecia WHERE konto=? AND 
+3 wykryta  ../genesis/genesis.mjs .n<LIMIT_COFNIEC,429
+4 wykryta  ../genesis/genesis.mjs         wymagaj(autor!==SYSTEM,403)         wymagaj(ZGODY_OSOBY.includes(kategor
+5 wykryta  ../genesis/genesis.mjs ZGODY_OSOBY.includes(kategoria)&&Object.keys(q).length===2
+6 wykryta  ../genesis/genesis.mjs regula(autor===SYSTEM?powod!=='decyzja-osoby':autor===konto&&powod==='decyzja-os
+7 wykryta  ../genesis/genesis.mjs regula(powod==='odtworzenie-kopii'||stanZgody(konto,kategoria).stan!=='cofnieta'
+8 wykryta  ../genesis/genesis.mjs powod==='odtworzenie-kopii'||stanZgody(konto,kategoria)
+9 wykryta  ../genesis/genesis.mjs if(z?.stan==='udzielona')emituj('zgoda.cofnieta',r.org,konto,{odbiorca:r.trener,
+10 wykryta  ../genesis/genesis.mjs c.wyczyszczone IS NULL OR c.mapa<? AND z.stan='cofnieta'
+11 wykryta  ../genesis/genesis.mjs OR c.mapa<? AND z.stan='cofnieta'
+12 wykryta  ../genesis/genesis.mjs c.konto NOT IN (SELECT konto FROM g_usuniecia) AND 
+13 wykryta  ../genesis/genesis.mjs           regula(!ZDROWIE.includes(zakres)||api.zdrowie(autor)[zakres].stan!=='c
+14 wykryta  ../genesis/genesis.mjs         regula(c&&!(c.mapa>=mapa),409,'To cofnięcie nie czeka na wyczyszczenie')
+15 wykryta  ../genesis/genesis.mjs         zdrowie:s.zdrowie.all(konto).map(d=>({...d})), 
+16 wykryta  ../genesis/zdarzenia.mjs ['dokument.przyjety','zdrowie.udzielona'].includes(z.typ)||z.autor===z.podmiot
+17 wykryta  ../genesis/zdarzenia.mjs !['konto.wyczyszczone','zdrowie.wyczyszczone'].includes(z.typ)
+18 wykryta  zdrowie.mjs z.stan==='udzielona'&&z.wersja===tekst.kategorie[kategoria].wersja
+19 wykryta  zdrowie.mjs !tekst||obowiazuje(
+20 wykryta  zdrowie.mjs z[k].stan==='udzielona'&&!obowiazuje(z[k],k)?'do-potwierdzenia':z[k].stan
+21 wykryta  zdrowie.mjs       wymagaj(!kategoria||wazna(konto,kategoria),428,'Brak zgody na dane o zdrow
+22 wykryta  zdrowie.mjs q.lapy=bezTetna(q.lapy)
+23 wykryta  zdrowie.mjs typ==='importFit'&&!wazna(konto,'tetno')&&
+24 wykryta  zdrowie.mjs   ocenaBiegu:q=>q?.feel===null&&q.comment===''?null:'odczucia'
+25 wykryta  zdrowie.mjs   ocenaBiegu:q=>q?.feel===null&&q.comment===''?null:'odczucia'
+26 wykryta  zdrowie.mjs   ocenaSerii:()=>'odczucia', 
+27 wykryta  zdrowie.mjs   generator:q=>q?.bol===null?null:'odczucia'
+28 wykryta  zdrowie.mjs   posilek:()=>'zywienie', 
+29 wykryta  zdrowie.mjs   porcja:()=>'zywienie', 
+30 wykryta  zdrowie.mjs q&&!Object.keys(q).length?null:'zywienie'
+31 wykryta  zdrowie.mjs q&&!Object.keys(q).length?null:'zywienie'
+32 wykryta  tozsamosc.mjs &&(!ZDROWIE.includes(zakres)||zdrowie.wazna(cel,zakres))
+33 wykryta  tozsamosc.mjs .filter(z=>!ZDROWIE.includes(x)||zdrowie.wazna(z,x))
+34 wykryta  tozsamosc.mjs wymagaj(!Array.isArray(q.zakresy)||q.zakresy.every(z=>!ZDROWIE.includes(z)||zdro
+35 wykryta  tozsamosc.mjs 'polecenie','udzielZdrowie'].includes(q.typ),428
+36 wykryta  tozsamosc.mjs 'polecenie','udzielZdrowie'].includes(q.typ),428
+37 wykryta  tozsamosc.mjs         wymagaj(q.wersja===dokumenty.zdrowie.kategorie[q.kategoria].wersja,409,'
+38 wykryta  tozsamosc.mjs wymagaj(zdrowie.wlaczone&&ZDROWIE.includes(q.kategoria)&&zdrowie.dostepna(q.kate
+39 wykryta  tozsamosc.mjs wymagaj(zdrowie.wlaczone&&ZDROWIE.includes(q.kategoria)&&zdrowie.dostepna(q.kate
+40 wykryta  zdrowie.mjs const obowiazuje=(z,kategoria)=>dostepna(kategoria)&&z.stan==='udzielona'
+41 wykryta  zdrowie.mjs const dostepna=kategoria=>!tekst||!!tekst.kategorie[kategoria]
+42 wykryta  zgody-ai.mjs const dostepna=zgoda=>!!tekst?.zgody[zgoda]
+43 wykryta  zgody-ai.mjs dostepna(zgoda)&&z.stan==='udzielona'&&z.wersja===tekst.zgody[zgoda].wersja
+44 wykryta  zgody-ai.mjs       wymagaj(wersja===tekst.zgody[zgoda].wersja,409,'Tekst zgody zmienił się w 
+45 wykryta  zgody-ai.mjs !!zgoda&&!g.usuniete(konto)&&obowiazuje
+46 wykryta  tozsamosc.mjs if(u?.rola==='zawodnik')return zdrowie.przepusc(u.konto,typ,q)
+47 wykryta  tozsamosc.mjs odczucia:ma(s,cel,'odczucia')
+48 wykryta  tozsamosc.mjs odczucia:ma(s,cel,'odczucia')
+49 wykryta  tozsamosc.mjs     if(!Z_PYTANIEM.has(typ))return w 
+50 wykryta  ../rozmowa-treningu.mjs wynik.odczucia=!z.ukryte
+51 wykryta  tozsamosc.mjs wgladTrenera:Object.fromEntries(ZDROWIE.filter(zdrowie.dostepna).map(n=>[n,z[n]=
+52 wykryta  tozsamosc.mjs saDane:!!osobowe?.saDaneOZdrowiu(konto,kategoria)
+53 wykryta  tozsamosc.mjs return {...w,...(zdrowie.wlaczone?{zdrowie:zdrowie.zgody(k.konto)}:{}),...(jest?
+54 wykryta  tozsamosc.mjs     if(k.rola!=='zawodnik')return w 
+55 wykryta  ../historia-serii.mjs trener&&(ukryte||!mozna(w)
+56 wykryta  ../pomiar-biegu.mjs (prawa.odczucia===false||dawna)&&w.ocena?
+57 wykryta  ../pomiar-biegu.mjs !!zaZgoda&&bezA===bezB
+58 wykryta  ../pomiar-biegu.mjs &&[jak(a),jak(b)].includes(bezA)
+59 wykryta  dane-osobowe.mjs     try{zarejestruj(wpisCofniecia({konto,kategoria,nr}))}catch(e){blad=e} 
+60 wykryta  dane-osobowe.mjs     wyczyscZdrowie(pliki,konto,kategoria)     if(blad)throw blad 
+61 wykryta  dane-osobowe.mjs       if(zmiany)db.exec('VACUUM') 
+62 wykryta  dane-osobowe.mjs ...cofniecia().map(c=>[wpisCofniecia(c),()=>wyczyscJedno(c)])
+63 wykryta  dane-osobowe.mjs .length+cofniecia().length
+64 wykryta  dane-osobowe.mjs gotoweZdrowie:(konto,kategoria)=>!cofniecia().some(
+65 wykryta  mapa-danych.mjs AND NOT EXISTS(SELECT 1 FROM sygnaly_biegu n JOIN oceny_biegu o
+66 wykryta  mapa-danych.mjs konto=:k AND NOT EXISTS(SELECT 1 FROM uwagi_biegu u WHERE u.znacznik=sygnaly_bie
+67 wykryta  mapa-danych.mjs ,popraw:()=>({feel:'',comment:''})
+68 wykryta  mapa-danych.mjs     {tabela:'oceny_serii',gdzie:'konto=:k'}, 
+69 wykryta  mapa-danych.mjs rodzaj IN ('posilek','porcja','etykieta')
+70 wykryta  mapa-danych.mjs ,{tabela:'prywatna_kuchnia',gdzie:'konto=:k'}
+71 wykryta  mapa-danych.mjs ,popraw:bezTetnaWPliku
+72 wykryta  mapa-danych.mjs coalesce(json_extract(dane,'$.komentarz'),json_extract(dane,'$.trener')) IS NOT 
+73 wykryta  mapa-danych.mjs ,popraw:bezNotatki}
+74 wykryta  mapa-danych.mjs 'komentarz','trener'))})
+75 wykryta  ../hosting/kopie.mjs if(!zaleglosci(plikiW(k.katalog),usuniete,KOPIA)){
+76 wykryta  ../hosting/kopie.mjs     if(zaleglosci(plikiW(katalog),usuniete,KOPIA)){
+77 wykryta  ../hosting/kopie.mjs zaleglosci(pliki,usuniete,{naStart:true})?
+78 wykryta  dokumenty.mjs wersja:skrot(wspolna.trim()+'\n'+r.trim())
+79 wykryta  dokumenty.mjs wersja:skrot(wspolna.trim()+'\n'+r.trim())
+80 wykryta  dokumenty.mjs &&/^Zgadzam się/.test(oswiadczenie??'')
+81 wykryta  dokumenty.mjs   wymagaj(PODSTAWOWE.every(k=>kategorie[k]),503,'Brakuje zgody na któryś rodzaj 
+82 wykryta  dokumenty.mjs !kategorie[kategoria]&&
+83 wykryta  ../genesis/most-one.mjs return [z,o?.stan!=='udzielona'?0:o.wersja>1?o.czas:o.czas-.5]
+84 wykryta  ../genesis/most-one.mjs o.wersja>1?o.czas:o.czas-.5]
+85 wykryta  ../genesis/most-one.mjs o.wersja>1?o.czas:o.czas-.5]
+86 wykryta  ../platforma.mjs     return z?.[zakres]??0
+87 wykryta  ../platforma.mjs             a.okresy=na.okresy             a.poczatki=na.poczatki 
+88 wykryta  ../bol.mjs const w=dlaTrenera(k.org,q.cel,dla,od(p,s,q.cel)).find(
+89 wykryta  tozsamosc.mjs const {okresy,poczatki,okresZgody,...reszta}=a
+90 wykryta  ../bol.mjs .filter(([w])=>w.dla===dla&&w.zapisano>od).map(
+91 wykryta  ../bol.mjs historia:h.filter(v=>v.dla===dla&&v.zapisano>od).map(
+92 wykryta  ../bol.mjs pokazane=w=>dla!==null&&w.dla===dla&&w.zapisano>od(p,s,k.konto)
+93 wykryta  ../rozmowa-treningu.mjs widoczna=!!z.odbiorca&&n?.dla===z.odbiorca&&n.czas>z.odOdczuc
+94 wykryta  ../pomiar-biegu.mjs ||trener&&!(wiersz.czas>odTetna))w.tetno=null
+95 wykryta  ../pomiar-biegu.mjs !(wiersz.czas>odTetna)
+96 wykryta  ../pomiar-biegu.mjs (prawa.odczucia===false||dawna)&&w.ocena?
+97 wykryta  ../dziennik-jedzenia.mjs dzienZOpisem(k.org,konto,d,!t,od)
+98 wykryta  ../klub.mjs !odKiedy||w.zapisano>odKiedy
+99 wykryta  ../klub.mjs !odKiedy||w.zapisano>odKiedy
+100 wykryta  ../klub.mjs typ==='posilek'||typ==='porcja'?Date.now():null
+101 wykryta  ../dziennik-jedzenia.mjs UPDATE zdarzenia SET rodzaj=?,wartosc=?,tresc=? WHERE nr=?
+102 wykryta  ../dziennik-jedzenia.mjs filter(d=>d.data>dzienZgody)
+103 wykryta  ../zespol-trenera.mjs p.poczatekZakresu?.(s,a.id,'odczucia')??0,p.poczatekZakresu?.(s,a.id,'bol')??0,
+Wykryto wszystkie 103

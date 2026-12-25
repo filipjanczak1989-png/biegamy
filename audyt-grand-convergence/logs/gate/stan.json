@@ -1,0 +1,21 @@
+{
+ "commit": "11ab4418bb6c7429456e1543bd84a3d40f18633d",
+ "node": "24.12.0",
+ "bramki": [
+  {
+   "nazwa": "bramka commita jak na GitHubie",
+   "ok": true,
+   "wynik": "595 plików, 64829 dodanych linii",
+   "sekundy": 1,
+   "zakonczono": "2026-12-25T16:27:00.373Z"
+  },
+  {
+   "nazwa": "środowisko odbioru kompletne",
+   "ok": false,
+   "wynik": "brak dowodu",
+   "powod": "kod 1",
+   "sekundy": 0,
+   "zakonczono": "2026-12-25T16:27:00.769Z"
+  }
+ ]
+}

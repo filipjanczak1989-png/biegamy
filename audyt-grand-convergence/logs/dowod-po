@@ -1,0 +1,6 @@
+czysty {"wykryta":false,"opis":"PRZEŻYŁA"}
+asercja {"wykryta":true,"opis":"wykryta "}
+bez_testu {"wykryta":false,"opis":"PRZEŻYŁA"}
+limit {"wykryta":false,"opis":"NIEROZSTRZYGNIĘTA (tylko limit czasu)"}
+infrastruktura {"wykryta":false,"opis":"NIEROZSTRZYGNIĘTA (brak dowodu asercji)"}
+plik {"wykryta":false,"opis":"NIEROZSTRZYGNIĘTA (brak dowodu asercji)"}

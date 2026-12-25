@@ -1,0 +1,103 @@
+{
+  etap: 'World',
+  zdarzenie: 'otwarcie',
+  ms: 1483,
+  odlaczona: false,
+  awaria: false
+}
+world
+{
+  etap: 'World',
+  zdarzenie: 'gotowy renderer',
+  ms: 4972,
+  odlaczona: false,
+  awaria: false
+}
+{ dystans: 27, punkty: 10 }
+{"start":3477.2000000001863,"klatki":65,"max":266.6999999999989,"ponad150":13,"przerwy":[],"pamiec":27832684,"koniec":12559.900000000373,"pamiecPo":30400122,"utrata":false}
+{ zmiany: 1 }
+world-bieg
+{ fps: '8 FPS', rysuje: 'procesor', utrata: false, widoczna: true }
+{
+  klatki: 89,
+  pominiete: 0,
+  ponad150: 17,
+  maxRaf: 666.6999999999989,
+  maxKrok: 666.6999999999989,
+  seria: 0,
+  maxSeria: 0,
+  wzorzec: 'przerwa między wywołaniami',
+  slad: [
+    {
+      m: 23,
+      raf: 266.6999999999989,
+      krok: 266.6999999999989,
+      realnie: 256,
+      zwloka: 2.6000000003732566,
+      pominiete: 0,
+      logika: 0.2999999998137355,
+      render: 3.7999999998137355
+    },
+    {
+      m: 28,
+      raf: 166.6999999999989,
+      krok: 166.6999999999989,
+      realnie: 168.79999999981374,
+      zwloka: 6.100000000000364,
+      pominiete: 0,
+      logika: 0.20000000018626451,
+      render: 3.5
+    },
+    {
+      m: 30,
+      raf: 183.3000000000011,
+      krok: 183.3000000000011,
+      realnie: 173.79999999981374,
+      zwloka: 1.8000000003721652,
+      pominiete: 0,
+      logika: 0.19999999925494194,
+      render: 2.300000000745058
+    },
+    {
+      m: 31,
+      raf: 183.3000000000011,
+      krok: 183.3000000000011,
+      realnie: 188.59999999962747,
+      zwloka: 8.699999999813372,
+      pominiete: 0,
+      logika: 0.20000000018626451,
+      render: 4.1000000005587935
+    },
+    {
+      m: 35,
+      raf: 666.6999999999989,
+      krok: 666.6999999999989,
+      realnie: 658.7999999998137,
+      zwloka: 0.8000000001866283,
+      pominiete: 0,
+      logika: 0.2999999998137355,
+      render: 2.7000000001862645
+    }
+  ]
+}
+{ czasy: [ 0.3, 2.7 ] }
+iron-pauza
+{ opoznienie: 667, rozszerzenie: true }
+{
+  etap: 'World',
+  zdarzenie: 'zapis',
+  ms: 20467,
+  odlaczona: false,
+  awaria: false
+}
+Tylko World i zapis rozgrywki
+PROBA --world            kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 4), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+studio zbudowane
+trener sprawdzony
+Czesław sprawdzony
+bieg zapisany, ulica rośnie · miejsc 5 i 6
+studio i jezioro sprawdzone
+ekranów z menu 35
+Trasa Dyrektora przeszła: trener, zawodnik, Czesław, bieg, studio, jezioro i miasto w jednym produkcie
+PROBA trasa              kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+Wszystkie próby czyste: 2

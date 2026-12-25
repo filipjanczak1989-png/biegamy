@@ -1,0 +1,17 @@
+(node:22408) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ żywienie przez granicę 2026-03-29T01:00Z (2340.020475ms)
+✔ żywienie przez granicę 2026-10-25T01:00Z (1642.279817ms)
+✔ żywienie przez granicę 2026-06-30T22:00Z (1214.024493ms)
+✔ żywienie przez granicę 2026-12-31T23:00Z (1114.268241ms)
+prowadzący widzi w Studio OS Siła 18:00 jako zawodnik {"od":"2027-01-04","do":"2027-01-10","dzis":"2027-01-04","wpisy":[],"brakuje":[]}
+prowadzący widzi w Studio OS Siła 18:00 jako zawodnik {"od":"2027-01-04","do":"2027-01-10","dzis":"2027-01-04","wpisy":[],"brakuje":[]}
+✔ trener prowadzi zajęcia i jest zawodnikiem w tym samym studiu (2574.35329ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 5
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 8897.458192

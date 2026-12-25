@@ -1,0 +1,528 @@
+konta
+trener
+zmiana
+telefon
+wspolny
+dzien-nowy
+dzien-nowy-telefon
+dzien-nowy-tablet
+jedzenie
+tablet
+porcja
+odznaki
+medale
+miasto
+tydzien
+mobilnosc
+koniec
+grupa
+wsparcie
+x-trener
+Dwie karty • wycofanie udostępnienia oceny bez cofania relacji
+analiza-serii
+sezon
+skrzynka
+next
+{
+  etap: 'World',
+  zdarzenie: 'otwarcie',
+  ms: 39305,
+  odlaczona: false,
+  awaria: false
+}
+world
+{
+  etap: 'World',
+  zdarzenie: 'gotowy renderer',
+  ms: 42728,
+  odlaczona: false,
+  awaria: false
+}
+{ dystans: 26, punkty: 10 }
+{"start":3322,"klatki":67,"max":316.6999999999998,"ponad150":15,"przerwy":[],"pamiec":25015181,"koniec":12402.599999999627,"pamiecPo":29019817,"utrata":false}
+{ zmiany: 1 }
+world-bieg
+{ fps: '9 FPS', rysuje: 'procesor', utrata: false, widoczna: true }
+{
+  klatki: 92,
+  pominiete: 0,
+  ponad150: 19,
+  maxRaf: 683.2999999999993,
+  maxKrok: 683.2999999999993,
+  seria: 0,
+  maxSeria: 0,
+  wzorzec: 'przerwa między wywołaniami',
+  slad: [
+    {
+      m: 26,
+      raf: 250.10000000000036,
+      krok: 250.10000000000036,
+      realnie: 252.10000000009313,
+      zwloka: 11.299999999999272,
+      pominiete: 0,
+      logika: 0.2999999998137355,
+      render: 14.100000000093132
+    },
+    {
+      m: 27,
+      raf: 166.59999999999854,
+      krok: 166.59999999999854,
+      realnie: 166,
+      zwloka: 10.700000000000728,
+      pominiete: 0,
+      logika: 0.2999999998137355,
+      render: 6.100000000093132
+    },
+    {
+      m: 28,
+      raf: 166.70000000000073,
+      krok: 166.70000000000073,
+      realnie: 167.29999999981374,
+      zwloka: 11.299999999813735,
+      pominiete: 0,
+      logika: 0.19999999972060323,
+      render: 3.3000000002793968
+    },
+    {
+      m: 29,
+      raf: 233.3000000000011,
+      krok: 233.3000000000011,
+      realnie: 229.90000000037253,
+      zwloka: 6.899999999999636,
+      pominiete: 0,
+      logika: 0.3000000002793968,
+      render: 4.199999999720603
+    },
+    {
+      m: 35,
+      raf: 683.2999999999993,
+      krok: 683.2999999999993,
+      realnie: 678.6000000000931,
+      zwloka: 0.7000000000007276,
+      pominiete: 0,
+      logika: 0.09999999962747097,
+      render: 11.200000000186265
+    }
+  ]
+}
+{ czasy: [ 0.1, 11.2 ] }
+iron-pauza
+{ opoznienie: 683, rozszerzenie: true }
+{
+  etap: 'World',
+  zdarzenie: 'zapis',
+  ms: 58523,
+  odlaczona: false,
+  awaria: false
+}
+archiwum
+import
+odznaki-proby
+korekta
+historia-serii
+xii-raport
+xiv-rok
+iron-sezon
+xi-plan
+ix-rezygnacja
+wizyta
+ix-wizyta
+studio
+administrator
+operator
+x-wizyta
+Dwie karty • wycofanie zgody w trakcie rozmowy
+Ta przeglądarka nie zasłania kart w tle, sygnał podała próba
+zespol
+zespol-telefon
+Trener • Enter, anulowanie, zamiana, zdarzenia przeciągania, odrzucenie
+plan-mobilny
+mobile-logowanie
+mobile-odbior
+Logowanie • odmowa, Enter, przycisk, zmiana konta
+x-historia
+Historia • przejście między 31 wpisami w chronionej sesji
+x-import
+mobile-dzien
+mobile-ruch
+android-offline
+Offline • 1/16, anulowanie transakcji, powrót po 8/16 i 16/16
+ix-archiwum
+xi-jedzenie
+mobile-historia
+Kod kontrolny i historia po odświeżeniu zgodne
+x-ocena
+ix-plan
+xii-przepis
+iron-bilans
+xvi-makro
+noc-etykieta-po
+Dwa tygodnie i posiłki • czas polski w dwóch strefach urządzenia
+Oryginalne wejście • rejestracja i powrót do logowania
+PROBA domyslna           kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 6), appassets.androidplatform.net (wirtualny 36), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+cp04-dziennik
+tea-porownanie
+fable-czas
+xii-raport
+xiv-rok
+iron-sezon
+xi-plan
+xi-dzien
+xi-kalendarz
+xi-odwolanie
+xii-kopia
+xii-cofanie
+xiv-odcinki
+iron-cele
+iron-cele-mobilnie
+cp04-warianty
+cp04-import
+fable-kadencja
+cp04-seria
+cp04-wynik
+tea-historia
+fit-zatwierdzony
+cp04-zgoda
+cp04-raport
+cp04-trener
+cp04-odpowiedz
+cp04-biblioteka
+cp04-miesiac
+tea-dwa
+Dwie karty, odrzucony stary plan, dwie osoby i cofnięcie
+Kalendarz biegów, import, stronicowanie i odwołanie z przywróceniem
+PROBA --biegi --fit      kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 4), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+mobile-logowanie
+mobile-odbior
+Logowanie • odmowa, Enter, przycisk, zmiana konta
+x-historia
+Historia • przejście między 31 wpisami w chronionej sesji
+x-import
+mobile-dzien
+mobile-ruch
+android-offline
+Offline • 1/16, anulowanie transakcji, powrót po 8/16 i 16/16
+ix-archiwum
+xi-jedzenie
+mobile-historia
+Kod kontrolny i historia po odświeżeniu zgodne
+x-ocena
+ix-plan
+xii-przepis
+iron-bilans
+xvi-makro
+noc-etykieta-po
+Dwa tygodnie i posiłki • czas polski w dwóch strefach urządzenia
+Oryginalne wejście • rejestracja i powrót do logowania
+PROBA --telefon          kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), appassets.androidplatform.net (wirtualny 36), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+noc-kolejka
+iron-sala
+xii-trening
+xii-pion
+xiii-pion
+iron-paszport
+xii-wizyta
+Trening wizyty · przerwa, wznowienie, 16 ruchów i jedno wejście
+PROBA --wizyta --kolejka kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 3), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+studio-cykl
+studio-cykl-klient
+PROBA --cykl             kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 2), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+Lokalne polskie głosy Chrome 0
+xii-podcast
+xiii-glos
+xix-stop
+iron-zgoda
+Próba napisów, zgoda i jej cofnięcie
+PROBA --podcast          kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 3), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+noc-studio
+Pełny ekran • NIEPOTWIERDZONY: przeglądarka go nie dała, pokaz wypełnia okno
+noc-pelny
+noc-zaproszenie
+Dwie trasy, brak głosu, pauza, pominięcie, Escape, Stop i powrót
+PROBA --pokaz            kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 3), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+{
+  etap: 'World',
+  zdarzenie: 'otwarcie',
+  ms: 1257,
+  odlaczona: false,
+  awaria: false
+}
+world
+{
+  etap: 'World',
+  zdarzenie: 'gotowy renderer',
+  ms: 4617,
+  odlaczona: false,
+  awaria: false
+}
+{ dystans: 27, punkty: 10 }
+{"start":3338.8000000002794,"klatki":65,"max":333.39999999999964,"ponad150":13,"przerwy":[],"pamiec":29109408,"koniec":12574.80000000028,"pamiecPo":26088472,"utrata":false}
+{ zmiany: 1 }
+world-bieg
+PROBA --world            kod 1 · nieoczekiwane brak · inne accounts.google.com (przegladarka 4), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+Chromium 156.0.8078.79
+OK · profile, znajomi, wpis, komentarz, cofnięcie, cele, odznaki, stara sesja, wylogowanie
+PROBA heritage           kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 3), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK · Control Center Pro: wejście, rejestracja, nowa organizacja, zaproszenia, członkowie, role, relacje, zgody per zakres, zmiana organizacji, odejście, powiadomienia, telefon
+PROBA control-center     kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 3), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+Konta BiegaMy.run w One: logowanie, pierwsze wejście, drugi składnik i jego ustawienie, ekrany One, przeładowanie, odnawianie i unieważnienie sesji, moderator, kopia danych, usunięcie. Żądań do One: 822, poza komputer: 0.
+PROBA konta              kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 2), update.googleapis.com (przegladarka 4)
+PROBA zegarek: zgoda, powrót, lista, decyzja, biegi w One, plan na zegarek, kod ręczny, rozłączenie · obce żądania 0 · błędy strony 0
+PROBA zegarek            kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 4), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK: puste studio, własne zajęcia i terminy, karnet, wizyta, cel tygodnia i plan po rozstaniu z trenerką
+PROBA studio             kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 4), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK: dzień studia z urządzeniami, zajęciami na żywo i ligą oraz pierwszy dzień pustego studia
+PROBA studio-os          kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+OK: ekranów 200 · ról 7 · bez słów o danych testowych, śladów błędów i przewijania w bok
+PROBA ekrany             kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 6), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+OK: ekranów 174 · ról 1 · bez słów o danych testowych, śladów błędów i przewijania w bok
+PROBA ekrany-las-b2      kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 6), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+OK: ekranów 128 · ról 1 · bez słów o danych testowych, śladów błędów i przewijania w bok
+PROBA ekrany-las-f1      kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 6), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+OK: ekranów 123 · ról 1 · bez słów o danych testowych, śladów błędów i przewijania w bok
+PROBA ekrany-gorka-b2    kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+OK · Signature na 360, 390, 768, 1080, 1920 px
+PROBA signature          kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK · 16 stron publicznych na 360, 390, 768, 1080, 1920 px · wybór celu i roli, pierwsze wejście trenera i zawodnika, powrót
+PROBA publiczna          kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 4), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK: powrót do aplikacji, wybór pliku, chwilowy i dłuższy brak sieci, dostęp odebrany w tle
+PROBA aplikacja          kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 4), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK: przez HTTPS działa logowanie, One, Kalendarz, World, Czesław Next, instalacja i powrót do konta
+PROBA https              kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 3), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK: strona zapasowa, plan na życzenie, przerwa serwera, wiadomość o nowym wydaniu, wyłącznik i wylogowanie
+PROBA offline            kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+OK · FIT w przeglądarce: plik, przypisanie, rezygnacja, zatwierdzenie, plan, cel, odznaki, publikacja, komentarz, skrzynka, wycofanie, bieg GPX bez planu na liście, podobny trening jako pytanie, organizacja bez dopuszczenia
+PROBA fit                kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 4), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK · tydzień, opis, ręczny bieg, przypisanie, dwie sesje, bez obcych żądań
+PROBA tydzien            kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 3), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK  przeglądarka milczy · pokaz wypełnia okno 
+OK  przeglądarka milczy · osoba wie dlaczego 
+OK  przeglądarka milczy · Stop wraca na stronę 
+OK  przeglądarka milczy · pokaz trwa dalej 
+OK  przeglądarka milczy · Escape wraca na stronę 
+OK  przeglądarka milczy · zamyka też przycisk na ekranie 
+OK  przeglądarka odmawia · pokaz wypełnia okno 
+OK  przeglądarka odmawia · osoba wie dlaczego 
+OK  przeglądarka odmawia · Stop wraca na stronę 
+OK  przeglądarka odmawia · pokaz trwa dalej 
+OK  przeglądarka odmawia · Escape wraca na stronę 
+OK  przeglądarka odmawia · zamyka też przycisk na ekranie 
+OK  przeglądarka nie zna pełnego ekranu · pokaz wypełnia okno 
+OK  przeglądarka nie zna pełnego ekranu · osoba wie dlaczego 
+OK  przeglądarka nie zna pełnego ekranu · Stop wraca na stronę 
+OK  przeglądarka nie zna pełnego ekranu · pokaz trwa dalej 
+OK  przeglądarka nie zna pełnego ekranu · Escape wraca na stronę 
+OK  przeglądarka nie zna pełnego ekranu · zamyka też przycisk na ekranie 
+OK  zgoda się spóźnia · pokaz wypełnia okno 
+OK  spóźniona zgoda przejmuje obraz 
+OK  zamknięcie kończy pełny ekran 
+OK  zgoda po zamknięciu jest odsyłana 
+OK  telefon · pokaz wypełnia okno 
+OK  telefon · nic nie wystaje poza ekran 
+OK  ta przeglądarka · prawdziwy pełny ekran 156.0.8078.79
+OK  ta przeglądarka · Stop wraca na stronę 
+POKAZ 26 z 26
+PROBA pelny-ekran        kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 3), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK  zdjęcie 12 Mpx z telefonu, bokiem · 5.1 MB · wysłano 1440x1920, 335 KB, przygotowanie 839 ms, serwer 200
+OK    mieści się w limicie serwera i nie niesie miejsca ani modelu telefonu 
+OK    właściwy obrót i proporcje (1440, 1920)(230, 20, 21)
+OK  zdjęcie 50 Mpx · 8.8 MB · wysłano 1920x1440, 96 KB, przygotowanie 1784 ms, serwer 200
+OK    mieści się w limicie serwera i nie niesie miejsca ani modelu telefonu 
+OK    właściwy obrót i proporcje (1920, 1440)(230, 20, 21)
+OK  panorama · 9.5 MB · wysłano 1920x400, 45 KB, przygotowanie 1200 ms, serwer 200
+OK    mieści się w limicie serwera i nie niesie miejsca ani modelu telefonu 
+OK    właściwy obrót i proporcje (1920, 400)(230, 20, 21)
+OK  nocne zdjęcie z samym szumem · 12.3 MB · wysłano 1229x922, 464 KB, przygotowanie 779 ms, serwer 200
+OK    mieści się w limicie serwera i nie niesie miejsca ani modelu telefonu 
+OK  zrzut ekranu PNG · 6.4 MB · wysłano 886x1920, 36 KB, przygotowanie 396 ms, serwer 200
+OK    mieści się w limicie serwera i nie niesie miejsca ani modelu telefonu 
+OK    właściwy obrót i proporcje (886, 1920)(231, 43, 42)
+OK    przezroczyste tło jest białe, nie czarne 
+OK  obraz WebP z galerii · 0.1 MB · wysłano 1600x1200, 152 KB, przygotowanie 165 ms, serwer 200
+OK    mieści się w limicie serwera i nie niesie miejsca ani modelu telefonu 
+OK    właściwy obrót i proporcje (1600, 1200)(230, 20, 21)
+OK  małe zdjęcie · 0.2 MB · wysłano 1600x1200, 181 KB, przygotowanie 167 ms, serwer 200
+OK    mieści się w limicie serwera i nie niesie miejsca ani modelu telefonu 
+OK    właściwy obrót i proporcje (1600, 1200)(230, 20, 21)
+OK  zdjęcie 108 Mpx · odmowa ze zrozumiałym powodem · Zdjęcie ma ponad 65 mln pikseli. Wybierz zrobione w zwykłej rozdzielczości aparatu.
+OK  plik 41 MB · odmowa ze zrozumiałym powodem · Plik ma ponad 40 MB. Wybierz mniejsze zdjęcie.
+OK  format nieznany przeglądarce · odmowa ze zrozumiałym powodem · Tego pliku nie da się tu otworzyć jako zdjęcia. Wybierz plik JPEG do 1 MiB.
+OK  bez błędów na stronie []
+ZDJĘCIA 25 z 25
+PROBA zdjecia            kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 4), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+2026-12-22T12:00:00Z · zwykłe południe · OK
+OK · akcje, start, odznaka archiwalna, wynik pojedynku i zdjęcie po migracji
+OK: to samo hasło, jedno pytanie o trenera, pytania o powtórzone treningi i zmiana odpowiedzi, 12 rodzajów historii, telefon i komputer · obce żądania 0 · błędy strony 0
+
+2026-12-24T23:30:00Z · po północy, a 60 i 61 dni wcześniej wypada zmiana czasu · OK
+OK · akcje, start, odznaka archiwalna, wynik pojedynku i zdjęcie po migracji
+OK: to samo hasło, jedno pytanie o trenera, pytania o powtórzone treningi i zmiana odpowiedzi, 12 rodzajów historii, telefon i komputer · obce żądania 0 · błędy strony 0
+
+2026-12-31T23:10:00Z · w Polsce już nowy rok, w UTC jeszcze stary · OK
+OK · akcje, start, odznaka archiwalna, wynik pojedynku i zdjęcie po migracji
+OK: to samo hasło, jedno pytanie o trenera, pytania o powtórzone treningi i zmiana odpowiedzi, 12 rodzajów historii, telefon i komputer · obce żądania 0 · błędy strony 0
+
+2027-01-31T23:10:00Z · w Polsce już nowy miesiąc, w UTC jeszcze stary · OK
+OK · akcje, start, odznaka archiwalna, wynik pojedynku i zdjęcie po migracji
+OK: to samo hasło, jedno pytanie o trenera, pytania o powtórzone treningi i zmiana odpowiedzi, 12 rodzajów historii, telefon i komputer · obce żądania 0 · błędy strony 0
+
+PROBA historia           kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 16), clients2.google.com (przegladarka 4), update.googleapis.com (przegladarka 8)
+OK  stara aplikacja zainstalowana 
+OK  stara aplikacja działa bez sieci 
+OK  nowy service worker przejmuje otwarty ekran 
+OK  otwarty stary ekran nie znika podczas pisania 
+OK  po przeładowaniu jest One /
+OK  bez hasła, na tym samym koncie 
+OK  sesja odnowiona w dawnym miejscu 
+OK  zostaje tylko pamięć radia ['biegamy-radio-v1']
+OK  ta sama aplikacja na telefonie /
+OK  ikona otwiera One 
+OK  dawny adres /zawodnik.html?wpis=1 prowadzi do One 
+OK  dawny adres /kalendarz.html prowadzi do One 
+OK  dawny adres /trener prowadzi do One 
+OK  link z e-maila o nowym haśle otwiera stronę konta 
+OK  strona akcji działa dalej 
+OK  dokumenty działają dalej 
+OK  bez sieci nie wraca stara strona 
+OK  trener: następca wchodzi także u niego 
+OK  trener: bez kodu rola jest zamknięta 
+OK  trener: kod otwiera rolę bez ponownego logowania 
+OK  trener: widzi swoich zawodników 
+OK  powrót: stara aplikacja i nadal zalogowana 
+OK  powrót: sesja odnawiana przez One działa w starej aplikacji 
+OK  powrót: dawny service worker wraca sam 
+OK  powrót: znowu działa bez sieci 
+OK  powrót: utwór z radia został 
+OK  powrót: adres One prowadzi na początek 
+OK  drugie przejście: następca wchodzi znowu 
+OK  wylogowanie czyści telefon 
+OK  po wylogowaniu One prosi o logowanie 
+OK  Nie pamiętasz hasła? prowadzi na stronę konta 
+OK  Nie masz konta? prowadzi na stronę konta 
+OK  strona konta działa w trybie One 
+OK  obce żądania i błędy strony: brak 
+PRZEJŚCIE NA TELEFONIE 34 z 34
+PROBA przejscie          kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 4), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK · profile, odznaki, obserwowanie, relacje, trening, komentarz, skrzynka, blokada, offline i odświeżenie
+Hosty {'127.0.0.1:39193'}
+PROBA beta-relacje       kod 0 · nieoczekiwane brak · inne brak
+OK · podgląd, błąd formatu, moderacja, prywatność, usunięcie
+Hosty {'127.0.0.1:43503'}
+PROBA beta-foto          kod 0 · nieoczekiwane brak · inne brak
+/workspace/rc3-linux/tmp/one-odbior-yEepBD
+✔ FIT i GPX • odczyt, decyzja i restart (3476.368327ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3582.12439
+PROBA atleta-kalendarz   kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 2), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+/workspace/rc3-linux/tmp/one-odbior-mUmDAn
+✔ FIT i GPX • odczyt, decyzja i restart (5457.915246ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5557.414606
+PROBA atleta-gpx         kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 2), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+/workspace/rc3-linux/tmp/one-odbior-l3yByl
+✔ Real Athlete • strony, przyciski, zmiana planu i trwałość celu (6988.540465ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7102.914232
+PROBA atleta-wiadomosci  kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 3), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+/workspace/rc3-linux/tmp/one-odbior-G1BcFL
+✔ Real Athlete • strony, przyciski, zmiana planu i trwałość celu (6401.540812ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6507.083762
+PROBA atleta-generator   kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 3), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+/workspace/rc3-linux/tmp/one-odbior-JQw85N
+Jedzenie, profil, komunikacja
+Pierwsza seria 8/16. Przerwa 10 s i pokaz 5 s.
+Mobilność 16/16
+Wizyta 4 → 3
+✔ Real Athlete • strony, przyciski, zmiana planu i trwałość celu (44911.194274ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 45005.728843
+PROBA atleta             kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+Dane o zdrowiu: trzy osobne pytania, One bez żadnej zgody, plik bez tętna, bieg bez oceny, zgoda, zapis i cofnięcie. Żądań do One: 613, poza komputer: 0
+PROBA zdrowie            kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 4), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+OK · jeden plan
+OK · rozmowa pod treningiem
+OK · prawda na ekranie
+OK · pelny dziennik
+OK · plan i wykonanie
+OK · warsztat trenera
+OK · forma i analiza
+OK · samodzielnosc
+OK · komunikacja
+OK · zawody
+OK · jadlospis
+OK · zywienie
+OK · caly dzien zawodnika
+OK · caly dzien trenera
+PROBA dziennik           kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 6), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+OK · Czesław: menu, plan, dziennik, profil, panel trenera, propozycja z zatwierdzeniem, pamięć i jej usunięcie, bez obcych żądań
+PROBA czeslaw            kod 0 · nieoczekiwane brak · inne accounts.google.com (przegladarka 4), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 2)
+studio zbudowane
+trener sprawdzony
+Czesław sprawdzony
+bieg zapisany, ulica rośnie · miejsc 5 i 6
+PROBA trasa              kod 1 · nieoczekiwane brak · inne accounts.google.com (przegladarka 5), clients2.google.com (przegladarka 1), update.googleapis.com (przegladarka 4)
+Próby z błędem albo nieoczekiwanym ruchem
+
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+
+  assert.ok(await odczyt()>przed)
+
+    at probaWorld (file:///workspace/GC/onegc/one/proba.mjs:404:10)
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    at async file:///workspace/GC/onegc/one/proba.mjs:836:5 {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: false,
+  expected: true,
+  operator: '==',
+  diff: 'simple'
+}
+
+Node.js v24.12.0
+(node:93285) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:140059) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:140866) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Traceback (most recent call last):
+  File "/workspace/GC/onegc/one/convergence/proba-trasy.py", line 241, in <module>
+    assert liczba(gra.locator('#metry').inner_text()) >= 5, gra.locator('#metry').inner_text()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 m
+

@@ -1,0 +1,7 @@
+(node:13525) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+OK poprzednie wydanie b962df1e działa, ma studio, dwie osoby i trening
+OK aktualizacja do 11ab4418: wczorajszy trening jest, nowy się zapisał
+OK powrót, gdy nikt nie użył karnetów: nic nie ginie, także trening po aktualizacji. mapa danych nie zna: heritage.heritage_akcja_udzialy: tabela spoza mapy danych
+OK zgodny odczyt dwóch biegów i rezerwacji na poprzednim SHA
+OK ponowna aktualizacja z oboma biegami i wizytą

@@ -1,0 +1,5 @@
+Traceback (most recent call last):
+  File "/workspace/GC/audit/design.py", line 9, in <module>
+    base='http://127.0.0.1:'+str(srv.server_port[1])+'/'
+                                 ~~~~~~~~~~~~~~~^^^
+TypeError: 'int' object is not subscriptable

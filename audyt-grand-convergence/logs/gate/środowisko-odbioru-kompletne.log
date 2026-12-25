@@ -1,0 +1,15 @@
+JEST  Node.js 24.12.0         v24.12.0
+JEST  strefa Europe/Warsaw    Europe/Warsaw
+JEST  node one/instaluj.mjs   next-lokalny i world gotowe
+JEST  rsync                   rsync  version 3.5.0  protocol version 32
+BRAK  caddy 2.10.x            2.11.2
+      potrzebne do: migracja-przejscie, próba https
+JEST  age                     1.2.1
+JEST  Postgres 15, 16 lub 17  /usr/lib/postgresql/16/bin
+JEST  BM_CHROMIUM             Chromium 156.0.8078.79
+JEST  python3 z Pillow        Pillow 13.0.0
+JEST  python3 z playwright    python 3.12.14
+
+
+ŚRODOWISKO NIEKOMPLETNE (1). Wyniki testów z tego środowiska są NIEWAŻNE, nie zaliczone.
+

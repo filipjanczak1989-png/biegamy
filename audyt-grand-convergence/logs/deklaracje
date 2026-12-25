@@ -1,0 +1,20 @@
+
+## Wyniki wydania `11ab4418`
+
+| Co | Wynik |
+|---|---|
+| `kandydat.mjs` | 14/14. Regresja 6157/6160, 3 pominięte, 40 prób Chromium, 20/20 i 15/15 kroków, migracja 15/15 |
+| Celowe usterki, 10 zestawów | 1659, każda wykryta: Convergence 570, wspólne 254, Genesis 234, migracja 159, IX 140, kilometry 132, zgody 103, dawne One 32, Heritage 25, akcje 10 |
+| `proba-wydan.mjs` z `3e2d6845` | aktualizacja, powrót i druga aktualizacja z tych samych danych |
+| Windows Server w GitHubie, gałąź `claude/trasa-windows` | świeża kopia, budowa studia w 20 sekund, trasa Dyrektora w Chrome, przycisk w Centrum II, testy One 1123/1205. Pominięte 82 wymagają Linuksa albo Postgresa |
+
+Zestawy usterek miały dwa braki, oba naprawione po wydaniu (`4c56c1b1`, `4fa347c1`), bez zmian w produkcie. `one/mutacje.mjs` przerywał się na wzorcu, który pasował do trzech miejsc. Usterka „odczucia w panelu trenera” od zasady pierwszego nadania niczego nie zmieniała, więc zastąpiła ją mocniejsza.
+
+## Gdzie szukałbym błędów
+
+1. **Powrót do starszego wydania** (`hosting/wydania.mjs`: `cofnij`). Wizyta z karnetem, brak miejsca na kopię, padnięcie w połowie, dwa powroty z rzędu, konto usunięte po aktualizacji.
+2. **Studio OS** (`studio/`, `uprawnienia-studio.json`). 95 poleceń, osiem rodzajów osób, dwie lokalizacje, dwa studia. Czy recepcja, technik albo trener zobaczą klienta, którego nie powinni. Urządzenie z odebranym kluczem. Kod wejścia użyty dwa razy.
+3. **Oddanie miejsc przy odejściu** (`platforma.mjs`: `zwolnijMiejsca`, `studio/karnety.mjs`: `oddajStanowiska`). Zawieszenie, usunięcie, odebrana rola, powrót. Czy zniknie coś, co się już odbyło.
+4. **Jedna nazwa** (`heritage/most.mjs`: `nazwaKonta`). Pseudonim, dwie organizacje, znaki złożone i rozłożone. Czy z odpowiedzi da się poznać czyjś pseudonim.
+5. **Jeden kalendarz** (`kalendarz-osoby.mjs`, `tozsamosc.mjs`: `wInnychOrganizacjach`). Stara sesja, zmiana roli w trakcie, moduł wyłączony, moduł zepsuty. Czy ktoś zobaczy tydzień bez zajęć i uzna go za pusty. Osoba w dwóch organizacjach: czy którakolwiek dowie się o drugiej.
+6. **Aplikacja na telefonie** (`aplikacja.mjs`, `bez-internetu*.mjs`). Czy pracownik zapamięta cokolwiek poza stroną zapasową i planem na życzenie. Nowe wydanie, wyłącznik, wylogowanie na wspólnym telefonie.

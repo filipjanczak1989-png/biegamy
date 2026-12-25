@@ -1,0 +1,8 @@
+(node:10566) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+OK poprzednie wydanie 3e2d6845 działa, ma studio, dwie osoby i trening
+OK aktualizacja do 11ab4418: wczorajszy trening jest, nowy się zapisał
+OK powrót, gdy nikt nie użył karnetów: nic nie ginie, także trening po aktualizacji. mapa danych nie zna: klub.studio_dziennik: tabela spoza mapy danych, klub.studio_karnety: tabela spoza mapy danych, klub
+OK powrót po użyciu karnetów: dawny kod nie czyta wizyty („Operacja niedostępna.”), więc polecenie pyta o zgodę, a usługa pracuje bez przerwy
+OK po zgodzie wracają dane z chwili aktualizacji, a nowsze bazy są odłożone
+OK druga aktualizacja z tych samych danych

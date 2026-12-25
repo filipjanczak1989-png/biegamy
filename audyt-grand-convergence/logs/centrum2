@@ -1,0 +1,76 @@
+(node:3729) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+fatal: path 'czeslaw-next/run/bieg.mjs' does not exist in '1b1c0a4079d4b92b1abc78d9d117b0dd17b3a47c'
+node:internal/errors:985
+  const err = new Error(message);
+              ^
+
+Error: Command failed: git show 1b1c0a4079d4b92b1abc78d9d117b0dd17b3a47c:czeslaw-next/run/bieg.mjs
+fatal: path 'czeslaw-next/run/bieg.mjs' does not exist in '1b1c0a4079d4b92b1abc78d9d117b0dd17b3a47c'
+
+    at genericNodeError (node:internal/errors:985:15)
+    at wrappedFn (node:internal/errors:539:14)
+    at checkExecSyncError (node:child_process:925:11)
+    at execFileSync (node:child_process:961:15)
+    at nextRun (file:///workspace/GC/centrum/one/pwa/live-pakiet.mjs:8:10)
+    at livePakiet (file:///workspace/GC/centrum/one/pwa/live-pakiet.mjs:11:13)
+    at pakiet (file:///workspace/GC/centrum/one/pwa/pakiet.mjs:36:11)
+    at file:///workspace/GC/centrum/one/delivery/centrum.test.mjs:13:3
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5) {
+  status: 128,
+  signal: null,
+  output: [
+    null,
+    Buffer(0) [Uint8Array] [],
+    Buffer(101) [Uint8Array] [
+      102,  97, 116,  97, 108,  58,  32, 112,  97, 116, 104,  32,
+       39,  99, 122, 101, 115, 108,  97, 119,  45, 110, 101, 120,
+      116,  47, 114, 117, 110,  47,  98, 105, 101, 103,  46, 109,
+      106, 115,  39,  32, 100, 111, 101, 115,  32, 110, 111, 116,
+       32, 101, 120, 105, 115, 116,  32, 105, 110,  32,  39,  49,
+       98,  49,  99,  48,  97,  52,  48,  55,  57, 100,  52,  98,
+       57,  50,  98,  49,  97,  98,  99,  55,  56, 100,  57, 100,
+       49,  49,  55,  98,  48, 100, 100,  49,  55,  98,  51,  97,
+       52,  55,  99,  39,
+      ... 1 more item
+    ]
+  ],
+  pid: 3745,
+  stdout: Buffer(0) [Uint8Array] [],
+  stderr: Buffer(101) [Uint8Array] [
+    102,  97, 116,  97, 108,  58,  32, 112,  97, 116, 104,  32,
+     39,  99, 122, 101, 115, 108,  97, 119,  45, 110, 101, 120,
+    116,  47, 114, 117, 110,  47,  98, 105, 101, 103,  46, 109,
+    106, 115,  39,  32, 100, 111, 101, 115,  32, 110, 111, 116,
+     32, 101, 120, 105, 115, 116,  32, 105, 110,  32,  39,  49,
+     98,  49,  99,  48,  97,  52,  48,  55,  57, 100,  52,  98,
+     57,  50,  98,  49,  97,  98,  99,  55,  56, 100,  57, 100,
+     49,  49,  55,  98,  48, 100, 100,  49,  55,  98,  51,  97,
+     52,  55,  99,  39,
+    ... 1 more item
+  ]
+}
+
+Node.js v24.12.0
+✖ one/delivery/centrum.test.mjs (151.790789ms)
+✔ Dwa skróty, jeden serwer i jedno otwarcie, powrót po zamknięciu (26.767085ms)
+(node:3731) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Błąd przeglądarki zamyka panel, zwalnia blokadę i nie powtarza startu (4.617006ms)
+✔ Awaria wydania blokuje kolejne wywołania aż do świadomego wznowienia (1.092662ms)
+✔ Błąd blokuje start przez HTTP, /stan i błędna sesja go nie wznawiają (165.099895ms)
+✔ Osobny proces skrótu korzysta ze wspólnej blokady, nie otwiera drugiej instancji (125.702224ms)
+ℹ tests 6
+ℹ suites 0
+ℹ pass 5
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 438.779929
+
+✖ failing tests:
+
+test at one/delivery/centrum.test.mjs:1:1
+✖ one/delivery/centrum.test.mjs (151.790789ms)
+  'test failed'

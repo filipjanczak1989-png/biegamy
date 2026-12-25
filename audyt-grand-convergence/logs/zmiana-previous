@@ -1,0 +1,40 @@
+(node:11532) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+OK poprzednie wydanie b962df1e działa, ma studio, dwie osoby i trening
+OK aktualizacja do 11ab4418: wczorajszy trening jest, nowy się zapisał
+OK powrót, gdy nikt nie użył karnetów: nic nie ginie, także trening po aktualizacji. mapa danych nie zna: heritage.heritage_akcja_udzialy: tabela spoza mapy danych
+node:internal/modules/run_main:107
+    triggerUncaughtException(
+    ^
+
+AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
++ actual - expected
+
+  [
++   'cofniete',
++   'b962df1ec3bf15a0cfc8873740036da8bc59763b',
++   1798216571731
+-   'zgoda',
+-   '11ab4418bb6c7429456e1543bd84a3d40f18633d',
+-   1798216567140
+  ]
+
+    at file:///workspace/GC/onegc/one/hosting/proba-wydan.mjs:112:10
+    at process.processTicksAndRejections (node:internal/process/task_queues:103:5) {
+  generatedMessage: true,
+  code: 'ERR_ASSERTION',
+  actual: [
+    'cofniete',
+    'b962df1ec3bf15a0cfc8873740036da8bc59763b',
+    1798216571731
+  ],
+  expected: [
+    'zgoda',
+    '11ab4418bb6c7429456e1543bd84a3d40f18633d',
+    1798216567140
+  ],
+  operator: 'deepStrictEqual',
+  diff: 'simple'
+}
+
+Node.js v24.12.0
