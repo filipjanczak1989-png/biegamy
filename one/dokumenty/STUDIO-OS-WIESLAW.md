@@ -125,6 +125,6 @@ Próba `lustro` prowadzi w Chromium cały trening na ekranie 1080 × 1920: plan 
 ## Odbiór własny, 25 grudnia 2026
 
 - Wszystkie 51 prób Chromium przechodzi, także Flagship z 88 ekranami i oba motywy.
-- Osiem starszych prób padało już na scalonej bazie 18a6ad09. Nowy wygląd pisze nagłówki wielkimi literami, a próby porównywały litery dosłownie. Poprawiłem porównanie w `proba.mjs`, `proba-ekranow.py` i `hosting/przejscie/proba-pwa.py`. **Klaudiusz I:** przy składaniu weź te trzy pliki stąd.
+- Osiem starszych prób padało z przyczyny, która jest już w scalonej bazie 18a6ad09 (na niej samej powtórzyłem jedną, `przejscie`). Nowy wygląd pisze nagłówki wielkimi literami, a próby porównywały litery dosłownie. Poprawiłem porównanie w `proba.mjs`, `proba-ekranow.py` i `hosting/przejscie/proba-pwa.py`. **Klaudiusz I:** przy składaniu weź te trzy pliki stąd.
 - W tym kontenerze nie przechodzą trzy testy: dwa w `convergence-duchy` i jeden w `hosting-kopie`. Dotyczą drugiej lokalizacji kopii i tak samo nie przechodzą na 11ab4418. Trzeba je uruchomić na docelowym serwerze.
-- Próby psucia zabezpieczeń znalazły siedem miejsc, których nic nie pilnowało. Sześć ma teraz test. Siódme, zgoda przy czytaniu historii siły, ma drugi zamek przy odpowiedzi.
+- Próby psucia zabezpieczeń znalazły osiem miejsc, których nic nie pilnowało. Siedem ma teraz test. Ósme, zgoda przy czytaniu historii siły, ma drugi zamek przy odpowiedzi.
