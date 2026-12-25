@@ -73,6 +73,7 @@ export const MAPA={
       kopia:{etykieta:'Zdjęcia wysłane w rozmowach',gdzie:'autor=:k',wiersz:(r,m)=>({do:m(r.adresat,r.rodzaj==='trener'?'osoba':'zawodnik'),czas:r.czas,szerokosc:r.szerokosc,wysokosc:r.wysokosc,jpeg_base64:r.obraz?Buffer.from(r.obraz).toString('base64'):null})}},
     ustawienia_powiadomien:{kolumny:'org,konto,wersja,wyciszone,zapisano',usun:'konto=:k',kopia:zwykla('Ustawienia powiadomień','konto=:k',{json:['wyciszone']})},
     // Czesław (laboratorium): rozmowa należy do jednej osoby. Propozycja trenera może dotyczyć zawodnika, więc znika także z jego kontem.
+    // Retencja obu tabel Czesława: serwer kasuje przeterminowane wiersze przed każdym żądaniem (most Czesława), więc kopia ich nie zawiera.
     czeslaw_rozmowy:{kolumny:'nr,org,konto,osobowosc,kto,tekst,zrodlo,czas',usun:'konto=:k',kopia:zwykla('Rozmowy z Czesławem','konto=:k',{pomin:['nr']})},
     czeslaw_propozycje:{kolumny:'org,konto,rola,id,narzedzie,typ,polecenie,opis,stan,utworzono,rozstrzygnieto,kod',usun:"konto=:k OR json_extract(polecenie,'$.cel')=:k",
       kopia:zwykla('Propozycje Czesława','konto=:k',{pomin:['id','typ','polecenie','kod']})},
