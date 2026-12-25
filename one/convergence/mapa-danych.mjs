@@ -59,7 +59,7 @@ export const MAPA={
       kopia:{etykieta:'Notatki trenera o zawodniku',gdzie:'konto=:k OR trener=:k',wiersz:(r,m)=>({dzien:r.dzien,tekst:r.tekst,zapisano:r.zapisano,zawodnik:m(r.konto,'zawodnik'),trener:m(r.trener,'trener')})}},
     konsultacje:{kolumny:'org,konto,trener,id,wersja,dzien,od,minuty,forma,odwolal,zapisano',usun:'konto=:k OR trener=:k',powstaje:'z pierwszą konsultacją',
       kopia:{etykieta:'Konsultacje: dzień, godzina i forma',gdzie:'konto=:k OR trener=:k',wiersz:(r,m)=>({dzien:r.dzien,od:r.od,minuty:r.minuty,forma:r.forma,odwolal:r.odwolal,zawodnik:m(r.konto,'zawodnik'),trener:m(r.trener,'trener')})}},
-    bloki_planu:{kolumny:'org,konto,trener,id,wersja,nazwa,rodzaj,od,do,metry_tygodnia,zapisano',usun:'konto=:k',zostaje:{trener:PLAN},
+    bloki_planu:{kolumny:'org,konto,trener,id,wersja,nazwa,rodzaj,od,do,metry_tygodnia,zapisano,cele_tygodni',usun:'konto=:k',zostaje:{trener:PLAN},
       kopia:zwykla('Bloki planu','konto=:k',{trener:['trener']})},
     rekordy_osobiste:{kolumny:'org,konto,dystans,wersja,czas,dzien,zapisano',usun:'konto=:k',kopia:zwykla('Rekordy wpisane przez zawodnika','konto=:k')},
     plany_wlasne:{kolumny:'org,konto,nr,klucz,podpis,nazwa,od_wersji,do_wersji,od,do,czas,cofnieto',usun:'konto=:k',kopia:zwykla('Plany ułożone przez zawodnika','konto=:k',{pomin:['klucz','podpis']})},

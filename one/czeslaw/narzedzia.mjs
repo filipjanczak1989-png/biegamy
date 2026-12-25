@@ -71,6 +71,15 @@ export const ODCZYTY=Object.freeze({
     return s?[{...wybierz(s,['nazwa','dzien','metry','cel']),...wybierz(p,['priorytet','strategia','rozrzut']),punkty:lista(p.punkty,['metr','nazwa','postoj','wGore','jedzenie'],30),brakuje:(p.wyposazenie??[]).filter(x=>!x.mam).map(x=>x.nazwa)}]:[]
   })})},
   'silownia':{role:['zawodnik'],cel:true,typ:'teczka',q:()=>({rodzaj:'sesja'}),wynik:r=>({sesje:(r.wpisy??[]).map(x=>({...wybierz(x,['dzien','nazwa']),cwiczenia:x.cwiczenia.map(c=>({nazwa:c.nazwa,serie:c.serie}))}))})},
+  // Cały zespół w dowolnym okresie. arg: „od/do”. Liczby z tego samego miejsca co kalendarz zespołu (zestawienieZespolu).
+  'zespol-okres':{role:['trener'],typ:'zestawienieZespolu',q:c=>{const [od,koniec]=String(c.arg??'').split('/');return {od:od||c.dzis,do:koniec||c.dzis}},wynik:r=>({od:r.od,do:r.do,dzis:r.dzis,bezZgody:r.bezZgody,razem:r.razem,
+    osoby:(r.osoby??[]).map(a=>a.plan?{id:a.id,nazwa:a.nazwa,plan:wybierz(a.plan,['jednostek','wykonane','niewykonane','brakDanych','przedNami','metry']),bieg:a.bieg,dni:a.dni,treningi:a.treningi,punkty:a.obciazenie.punkty,planDo:a.planDo,starty:a.starty,poprzedni:{dni:a.poprzedni.dni,treningi:a.poprzedni.treningi,metry:a.poprzedni.bieg.metry}}:{id:a.id,nazwa:a.nazwa,brakZgody:a.brakZgody})})},
+  // Ostatnie wykonania tej samej jednostki planu. arg: nazwa rodzaju z planu.
+  'jednostka':{role:['zawodnik'],cel:true,typ:'wykonaniaJednostki',q:c=>({typ:String(c.arg??''),ile:4}),wynik:r=>({typ:r.typ,wykonania:(r.wykonania??[]).map(w=>({data:w.data,taSama:w.taSama,...wybierz(w.wykonano,['metry','sekundy','tempo'])}))})},
+  // Tygodnie, miesiące i lata z trendem, blokami i przerwami. arg: tydzien, miesiac albo rok.
+  'trendy':{role:['zawodnik'],cel:true,typ:'trendy',q:c=>({skala:['tydzien','miesiac','rok'].includes(c.arg)?c.arg:'tydzien'}),wynik:r=>wybierz(r,['dzis','skala','okresy','trend','bloki','przerwy','obciazenie','regularnosc'])},
+  // Rekordy na wszystkich dystansach, osobno zawody, trening, bieżnia i World.
+  'rekordy-pelne':{role:['zawodnik'],cel:true,typ:'rekordyOsoby',q:()=>({}),wynik:r=>({dystanse:(r.dystanse??[]).map(d=>({metry:d.metry,nazwa:d.nazwa,klasy:Object.fromEntries(Object.entries(d.klasy).map(([n,k])=>[n,wybierz(k.zyciowy,['setne','dzien','zrodlo'])]))}))})},
   'zespol':{role:['trener'],typ:'panelTrenera',q:()=>({}),wynik:r=>({dzis:r.dzis,liczba:r.liczba,bezZgody:r.bezZgody,
     osoby:(r.osoby??[]).slice(0,60).map(a=>({id:a.id,nazwa:a.nazwa,sygnaly:(a.sygnaly??[]).map(x=>x.rodzaj)}))})},
   'poranny-przeglad':{role:['trener'],typ:'porannyBrief',q:()=>({}),wynik:r=>({dzis:r.dzis,osob:r.osob,bezWgladu:new Set([...(r.bezPlanu??[]),...(r.bezTreningow??[])].map(a=>a.id)).size,planDzis:lista(r.planDzis,['id','nazwa','typ','stan'],60),

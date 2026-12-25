@@ -141,6 +141,13 @@ def start(a):
     wybor(k(), 'Strategia').select_option('negatywny')
     k().locator('textarea').nth(0).fill('5; Woda; 0,5; 20; żel')
     k().locator('textarea').nth(1).fill('+numer, żele')
+    # Trasa 10 km na południku: 100 m w górę do połowy, potem w dół. Punkty z profilu dochodzą do wpisanych ręcznie.
+    trasa = '<gpx><rte>'+''.join('<rtept lat="%.6f" lon="20"><ele>%d</ele></rtept>' % (50+i*50/111194.93, i if i<=100 else 200-i) for i in range(201))+'</rte></gpx>'
+    k().get_by_label('Profil trasy z pliku GPX (zostaje na tym urządzeniu)', exact=True).set_input_files({'name':'trasa.gpx','mimeType':'application/gpx+xml','buffer':trasa.encode()})
+    klik(a, 'Dopisz punkty z profilu', k())
+    stan(a, 'Dopisano punkty. Trasa w pliku ma 10 km')
+    pkt = k().locator('textarea').nth(0).input_value().split('\n')
+    assert pkt[0].startswith('5; Woda') and len(pkt)==3 and 'Profil' in pkt[1], pkt
     klik(a, 'Zapisz plan startu', k())
     stan(a, 'Zapisano plan startu')
     rozwin(a, 'Plan startu', a.locator('[data-start="Dycha próbna"]'))

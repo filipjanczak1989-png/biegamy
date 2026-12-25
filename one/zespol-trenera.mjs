@@ -1,5 +1,9 @@
 import {dzis,data,dodaj,poniedzialek} from './plan-zawodnika.mjs'
+import {randomBytes} from 'node:crypto'
 import {pamiecOsob} from './pamiec-osob.mjs'
+import {obciazenie} from './forma.mjs'
+import {planPunkty} from './nauka-okresow.mjs'
+import {grupaPlanu} from './rodzaje.mjs'
 
 // Codzienna praca trenera z grupą: kto czeka na odpowiedź, komu kończy się plan, gdzie brakuje danych. Do tego grupy, notatki i bloki sezonu.
 // Każda liczba pochodzi z tej samej strony dziennika, którą trener widzi przy zawodniku, w granicach jego zgód.
@@ -10,7 +14,7 @@ const klucze=(q,...pola)=>Object.keys(q??{}).sort().join()===pola.sort().join()
 const ID=/^[a-f0-9]{32}$/
 const tekst=(t,max,wiersze=false)=>typeof t==='string'&&t.trim()===t&&t.length>0&&t.length<=max&&!(wiersze?/[\u0000-\u0009\u000b-\u001f\u007f]/:/[\u0000-\u001f\u007f]/).test(t)
 export const RODZAJE_BLOKU=['Baza','Budowa','Szczyt','Zejście z obciążenia','Start','Regeneracja','Przejściowy']
-export const NA_STRONIE=12,OKNO=14,CISZA=7,STARTY_DNI=14
+export const NA_KALENDARZU=25,NA_STRONIE=12,OKNO=14,CISZA=7,STARTY_DNI=14,PLAN_KONCZY=4,INNA=[70,130]
 // Najdłuższe zatrzymanie serwera przy liczeniu dużej grupy, w milisekundach.
 const KAWALEK=25
 // Sygnały z danych o zdrowiu nie wchodzą do porannego przeglądu, nawet gdy trener ma na nie zgodę.
@@ -20,7 +24,7 @@ export const ULUBIENI='Ulubieni'
 // Porządki listy. Kto nie ma danej liczby, stoi na końcu, a nie na zerze.
 const brakNaKoncu=(f,znak=1)=>(a,b)=>{const x=f(a),y=f(b);return x==null&&y==null?0:x==null?1:y==null?-1:x<y?-znak:x>y?znak:0}
 export const PORZADKI={uwaga:null,nazwa:()=>0,start:brakNaKoncu(a=>a.start?.dzien),kontakt:brakNaKoncu(a=>a.kontakt),realizacja:brakNaKoncu(a=>a.realizacja),trening:brakNaKoncu(a=>a.ostatni)}
-export const FILTRY=['ulubieni','uwaga','bez planu','bez odpowiedzi','start','nie trenuje','brak zgody']
+export const FILTRY=['ulubieni','uwaga','bez planu','bez odpowiedzi','start','nie trenuje','brak zgody','dziś trenuje','plan się kończy','inne wykonanie','wczoraj bez wykonania']
 const bezOgonkow=t=>t.toLowerCase().replaceAll('ł','l').normalize('NFD').replace(/\p{M}/gu,'')
 
 export function zespol(db,{terminy,plan,rozmowy,trener,kluczOsoby,sygnalyFormy,starty,bol,pisal=()=>null,pamiec=pamiecOsob(db)}){
@@ -37,7 +41,8 @@ export function zespol(db,{terminy,plan,rozmowy,trener,kluczOsoby,sygnalyFormy,s
   ) STRICT`)
   const grupy=db.prepare('SELECT konto,grupa FROM grupy_trenera WHERE org=? AND trener=? ORDER BY grupa')
   const notatki=db.prepare('SELECT id,wersja,tekst,dzien,zapisano FROM notatki_trenera WHERE org=? AND konto=? AND trener=? ORDER BY dzien DESC,zapisano DESC,id')
-  const bloki=db.prepare('SELECT id,wersja,nazwa,rodzaj,od,do,metry_tygodnia FROM bloki_planu WHERE org=? AND konto=? AND trener=? ORDER BY od')
+  if(!db.prepare("SELECT 1 FROM pragma_table_info('bloki_planu') WHERE name='cele_tygodni'").get())db.exec('ALTER TABLE bloki_planu ADD COLUMN cele_tygodni TEXT')
+  const bloki=db.prepare('SELECT id,wersja,nazwa,rodzaj,od,do,metry_tygodnia,cele_tygodni FROM bloki_planu WHERE org=? AND konto=? AND trener=? ORDER BY od')
   const transakcja=fn=>{
     db.exec('BEGIN IMMEDIATE')
     try{const w=fn();db.exec('COMMIT');return w}catch(e){db.exec('ROLLBACK');throw e}
@@ -105,10 +110,10 @@ export function zespol(db,{terminy,plan,rozmowy,trener,kluczOsoby,sygnalyFormy,s
       klucz=[k.org,k.konto,autor]
     }
     const z=plan.strona(p,s,t?q.cel:undefined)
-    return {...(t?{podopieczny:p.nazwaPodopiecznego(s,q.cel)}:{}),rodzaje:RODZAJE_BLOKU,bloki:bloki.all(...klucz).map(({metry_tygodnia,...b})=>{
+    return {...(t?{podopieczny:p.nazwaPodopiecznego(s,q.cel)}:{}),rodzaje:RODZAJE_BLOKU,bloki:bloki.all(...klucz).map(({metry_tygodnia,cele_tygodni,...b})=>{
       const dni=Math.round((Date.parse(b.do)-Date.parse(b.od))/86400000)+1
       const r=plan.zestaw(z.wpisy.filter(w=>w.dzien>=b.od&&w.dzien<=b.do),z.wynik.jednostki.filter(j=>j.data>=b.od&&j.data<=b.do))
-      return {...b,metryTygodnia:metry_tygodnia,tygodni:Math.round(dni/7*10)/10,celMetry:metry_tygodnia===null?null:Math.round(metry_tygodnia*dni/7),grupy:r.grupy,plan:r.plan}
+      return {...b,...(cele_tygodni?{celeTygodni:JSON.parse(cele_tygodni)}:{}),metryTygodnia:metry_tygodnia,tygodni:Math.round(dni/7*10)/10,celMetry:metry_tygodnia===null?null:Math.round(metry_tygodnia*dni/7),grupy:r.grupy,plan:r.plan}
     })}
   }
   function zapiszBlok(p,s,q){
@@ -120,6 +125,24 @@ export function zespol(db,{terminy,plan,rozmowy,trener,kluczOsoby,sygnalyFormy,s
     wymagaj(inne.length<100,413)
     wymagaj(!inne.some(b=>b.od<=q.do&&b.do>=q.od),409)
     return wiersz('bloki_planu',bloki,klucz,q,{nazwa:q.nazwa,rodzaj:q.rodzaj,od:q.od,do:q.do,metry_tygodnia:q.metryTygodnia})
+  }
+  // Cały sezon jednym zapisem: albo wszystkie bloki, albo żaden. „zastap” wymienia dokładnie te bloki, na które nowe nachodzą.
+  function zapiszSezon(p,s,q){
+    const k=trener(p,s)
+    wymagaj(klucze(q,'cel','bloki','zastap')&&Array.isArray(q.bloki)&&q.bloki.length&&q.bloki.length<=30&&Array.isArray(q.zastap)&&q.zastap.length<=100)
+    for(const [i,b] of q.bloki.entries())wymagaj(klucze(b,'nazwa','rodzaj','od','do','cele')&&tekst(b.nazwa,60)&&RODZAJE_BLOKU.includes(b.rodzaj)&&data(b.od)&&data(b.do)&&(!i||b.od>q.bloki[i-1].do)
+      &&Array.isArray(b.cele)&&b.cele.length&&b.cele.length<=53&&dodaj(b.od,7*b.cele.length-1)===b.do&&b.cele.every(n=>Number.isSafeInteger(n)&&n>=0&&n<=500000))
+    wymagaj(q.zastap.every(z=>klucze(z,'id','wersja')))
+    const klucz=kluczOsoby(p,s,k,q.cel)
+    return transakcja(()=>{
+      const byly=bloki.all(...klucz),kolizje=byly.filter(b=>q.bloki.some(n=>b.od<=n.do&&b.do>=n.od))
+      wymagaj(kolizje.length===q.zastap.length&&kolizje.every(b=>q.zastap.some(z=>z.id===b.id&&z.wersja===b.wersja)),409)
+      wymagaj(byly.length-kolizje.length+q.bloki.length<=100,413)
+      for(const b of kolizje)db.prepare('DELETE FROM bloki_planu WHERE org=? AND konto=? AND trener=? AND id=?').run(...klucz,b.id)
+      for(const b of q.bloki)db.prepare('INSERT INTO bloki_planu(org,konto,trener,id,wersja,zapisano,nazwa,rodzaj,od,do,metry_tygodnia,cele_tygodni) VALUES(?,?,?,?,1,?,?,?,?,?,?,?)')
+        .run(...klucz,randomBytes(16).toString('hex'),Date.now(),b.nazwa,b.rodzaj,b.od,b.do,Math.round(b.cele.reduce((n,x)=>n+x,0)/b.cele.length)||null,JSON.stringify(b.cele))
+      return {zapisano:q.bloki.length,zastapiono:kolizje.length}
+    })
   }
   function usunBlok(p,s,q){
     const k=trener(p,s)
@@ -166,6 +189,8 @@ export function zespol(db,{terminy,plan,rozmowy,trener,kluczOsoby,sygnalyFormy,s
     if(zPlanem){
       const tydz=dodaj(t,6),ostatnie=j.filter(v=>v.data<t&&v.data>=granica),bez=ostatnie.filter(v=>v.stan==='brak danych'),nie=ostatnie.filter(v=>v.stan==='niewykonany')
       if(!j.some(v=>!v.wlasny&&v.data>=t&&v.data<=tydz))sygnal('brak planu na 7 dni',4,{do:planDo})
+      const inne=j.filter(v=>v.data===wczoraj&&v.stan==='wykonany'&&(v.wykonanie?.procent?.metry??v.wykonanie?.procent?.sekundy??100)<=INNA[0]||v.data===wczoraj&&(v.wykonanie?.procent?.metry??v.wykonanie?.procent?.sekundy??100)>=INNA[1])
+      if(inne.length)sygnal('wykonanie inne niż plan',2,{ile:inne.length,procent:Math.round(inne[0].wykonanie.procent.metry??inne[0].wykonanie.procent.sekundy),typ:inne[0].typ,od:wczoraj})
       if(nie.length)sygnal('niewykonane treningi',3,{ile:nie.length,od:nie.map(v=>v.data).sort()[0]})
       if(bez.length)sygnal('brak danych o wykonaniu',2,{ile:bez.length,od:bez.map(v=>v.data).sort()[0]})
     }
@@ -184,17 +209,61 @@ export function zespol(db,{terminy,plan,rozmowy,trener,kluczOsoby,sygnalyFormy,s
   }
   // Pierwszy odczyt dużej grupy liczy się po kawałku, żeby serwer w tym czasie odpowiadał innym. Odpowiedź składamy potem jednym ciągiem
   // i z uprawnieniami z tej chwili: kto w międzyczasie cofnął zgodę, wypada z wyniku.
-  async function przygotuj(p,s,k,osoby){
+  async function przygotuj(p,s,k,osoby,nazwa='stan',poczatek=null,policz=a=>osoba(p,s,k,a)){
     let od=performance.now()
-    const dzien=JSON.stringify([dzis()]).slice(0,-1)
+    const dzien=(poczatek??'')+JSON.stringify([dzis()]).slice(0,-1)
     for(const a of osoby){
-      if(pamiec.jest(k.org,a.id,k.konto+'/stan',dzien))continue
-      osoba(p,s,k,a)
+      if(pamiec.jest(k.org,a.id,k.konto+'/'+nazwa,dzien))continue
+      policz(a)
       if(performance.now()-od<KAWALEK)continue
       await new Promise(r=>setImmediate(r))
       wymagaj(p.kontekst(s).rewizja===k.rewizja,409)
       od=performance.now()
     }
+  }
+  // Kalendarz wielu osób i zestawienie okresu. Te same dane i zgody co na ekranie jednej osoby. Bez obu zgód osoba jest wymieniona, ale bez liczb.
+  const zPlanemIDziennikiem=d=>d.zakresy.plan&&d.zakresy.treningi
+  function dniOsoby(p,s,k,a,od,koniec,d=dostep(p,s,k,a)){
+    return zPamieci(k,a,'dni',od+koniec+d.znacznik,()=>{
+      const x=plan.strona(p,s,a.id),w=v=>v>=od&&v<=koniec,dni={},dzien=v=>dni[v]??=[]
+      for(const j of x.wynik.jednostki)if(w(j.data))dzien(j.data).push({typ:j.typ,stan:j.stan,metry:j.cel?.metry??null,sekundy:j.cel?.sekundy??null,...(j.wlasny?{wlasny:true}:{}),...(j.pora?{pora:j.pora}:{})})
+      for(const v of x.wynik.pozaPlanem)if(w(v.dzien))dzien(v.dzien).push({typ:v.rodzaj??'Bieg',stan:'poza planem',metry:v.metry??null,sekundy:v.czas})
+      return {dni,starty:starty(p,s,x).filter(v=>v.stan!=='odwołany'&&w(v.dzien)).map(({nazwa,dzien:dz,metry})=>({nazwa,dzien:dz,metry}))}
+    })
+  }
+  function okresOsoby(p,s,k,a,od,koniec,d=dostep(p,s,k,a)){
+    return zPamieci(k,a,'okres',od+koniec+d.znacznik,()=>{
+      const x=plan.strona(p,s,a.id),ile=Math.round((Date.parse(koniec)-Date.parse(od))/86400000)+1
+      const czesc=(od,koniec)=>{
+        const wpisy=x.wpisy.filter(v=>v.dzien>=od&&v.dzien<=koniec),j=x.wynik.jednostki.filter(v=>v.data>=od&&v.data<=koniec&&v.stan!=='odpoczynek'),b=wpisy.filter(v=>v.grupa==='bieg'),n=stan=>j.filter(v=>v.stan===stan).length
+        return {plan:{jednostek:j.length,wykonane:n('wykonany'),niewykonane:n('niewykonany'),brakDanych:n('brak danych'),przedNami:n('zaplanowany'),metry:j.filter(v=>grupaPlanu(v.typ)==='bieg').reduce((m,v)=>m+(v.cel?.metry??0),0),obciazenie:planPunkty(j)},
+          bieg:{ile:b.length,metry:b.reduce((m,v)=>m+(v.metry??0),0)},treningi:wpisy.length,obciazenie:obciazenie(wpisy,od,koniec),dni:new Set(wpisy.map(v=>v.dzien)).size}
+      }
+      return {...czesc(od,koniec),poprzedni:czesc(dodaj(od,-ile),dodaj(od,-1)),planDo:x.wynik.jednostki.filter(v=>!v.wlasny).map(v=>v.data).sort().at(-1)??null,
+        starty:starty(p,s,x).filter(v=>['plan','zapisany'].includes(v.stan)&&v.dzien>=od&&v.dzien<=koniec).map(({nazwa,dzien,metry})=>({nazwa,dzien,metry}))}
+    })
+  }
+  const wybraneOsoby=(p,s,k,grupa)=>{
+    const moje=grupy.all(k.org,k.konto).filter(g=>g.grupa===grupa).map(g=>g.konto)
+    return p.podopieczni(s).osoby.filter(a=>grupa===null||moje.includes(a.id)).sort((a,b)=>a.nazwa.localeCompare(b.nazwa,'pl'))
+  }
+  async function kalendarzZespolu(p,s,q){
+    const k=trener(p,s),{od,dni,grupa=null,strona=0,...reszta}=q??{}
+    wymagaj(klucze(reszta)&&data(od)&&[7,14,28].includes(dni)&&(grupa===null||tekst(grupa,40))&&Number.isSafeInteger(strona)&&strona>=0)
+    const koniec=dodaj(od,dni-1),wytnij=l=>{const stron=Math.max(1,Math.ceil(l.length/NA_KALENDARZU)),nr=Math.min(strona,stron-1);return {stron,nr,l:l.slice(nr*NA_KALENDARZU,(nr+1)*NA_KALENDARZU)}}
+    await przygotuj(p,s,k,wytnij(wybraneOsoby(p,s,k,grupa)).l.filter(a=>zPlanemIDziennikiem(dostep(p,s,k,a))),'dni',od+koniec,a=>dniOsoby(p,s,k,a,od,koniec))
+    const osoby=wybraneOsoby(p,s,k,grupa),{stron,nr,l}=wytnij(osoby)
+    return {od,do:koniec,dzis:dzis(),liczba:osoby.length,bezZgody:p.podopieczni(s).bezZgody,strona:nr,stron,grupy:[...new Set(grupy.all(k.org,k.konto).map(g=>g.grupa))],
+      osoby:l.map(a=>{const d=dostep(p,s,k,a);return {id:a.id,nazwa:a.nazwa,...(zPlanemIDziennikiem(d)?dniOsoby(p,s,k,a,od,koniec,d):{brakZgody:Object.entries(d.zakresy).filter(([,v])=>!v).map(([n])=>n)})}})}
+  }
+  async function zestawienieZespolu(p,s,q){
+    const k=trener(p,s),{od,do:koniec,grupa=null,...reszta}=q??{}
+    wymagaj(klucze(reszta)&&data(od)&&data(koniec)&&od<=koniec&&dodaj(od,92)>=koniec&&(grupa===null||tekst(grupa,40)))
+    await przygotuj(p,s,k,wybraneOsoby(p,s,k,grupa).filter(a=>zPlanemIDziennikiem(dostep(p,s,k,a))),'okres',od+koniec,a=>okresOsoby(p,s,k,a,od,koniec))
+    const osoby=wybraneOsoby(p,s,k,grupa).map(a=>{const d=dostep(p,s,k,a);return {id:a.id,nazwa:a.nazwa,...(zPlanemIDziennikiem(d)?okresOsoby(p,s,k,a,od,koniec,d):{brakZgody:Object.entries(d.zakresy).filter(([,v])=>!v).map(([n])=>n)})}})
+    const l=osoby.filter(a=>a.plan),razem=f=>l.reduce((n,a)=>n+f(a),0)
+    return {od,do:koniec,dzis:dzis(),liczba:osoby.length,bezZgody:p.podopieczni(s).bezZgody,osoby,razem:{osob:l.length,trenowalo:l.filter(a=>a.treningi).length,treningi:razem(a=>a.treningi),metry:razem(a=>a.bieg.metry),jednostek:razem(a=>a.plan.jednostek),wykonane:razem(a=>a.plan.wykonane),przedNami:razem(a=>a.plan.przedNami),
+      poprzednio:{treningi:razem(a=>a.poprzedni.treningi),metry:razem(a=>a.poprzedni.bieg.metry)}}}
   }
   const bezBriefu=({brief,...a})=>a
   async function panelTrenera(p,s,q){
@@ -229,7 +298,7 @@ export function zespol(db,{terminy,plan,rozmowy,trener,kluczOsoby,sygnalyFormy,s
       osoby:wybrane.slice(nr*NA_STRONIE,(nr+1)*NA_STRONIE).map(a=>({...bezBriefu(a),...(a.zakresy.plan&&a.zakresy.treningi?{tydzien:tydzienOsoby(p,s,k,a,pon,dostepy.get(a.id))}:{})}))}
   }
   const ma=(a,...n)=>a.sygnaly.some(x=>n.includes(x.rodzaj))
-  const PASUJE={uwaga:a=>waga(a)>=PROG_BRIEFU,'bez planu':a=>ma(a,'brak planu na 7 dni'),'bez odpowiedzi':a=>ma(a,'czeka na odpowiedź'),start:a=>!!a.start&&a.start.dzien<=dodaj(dzis(),28),'nie trenuje':a=>ma(a,'brak wpisów w dzienniku'),'brak zgody':a=>ma(a,'brak zgody')}
+  const PASUJE={'dziś trenuje':a=>!!a.brief?.dzis.length,'plan się kończy':a=>!!a.planDo&&a.planDo>=dzis()&&a.planDo<=dodaj(dzis(),PLAN_KONCZY),'inne wykonanie':a=>ma(a,'wykonanie inne niż plan'),'wczoraj bez wykonania':a=>!!a.brief?.wczoraj.some(v=>v.stan==='niewykonany'||v.stan==='brak danych'),uwaga:a=>waga(a)>=PROG_BRIEFU,'bez planu':a=>ma(a,'brak planu na 7 dni'),'bez odpowiedzi':a=>ma(a,'czeka na odpowiedź'),start:a=>!!a.start&&a.start.dzien<=dodaj(dzis(),28),'nie trenuje':a=>ma(a,'brak wpisów w dzienniku'),'brak zgody':a=>ma(a,'brak zgody')}
   const waga=a=>a.sygnaly.reduce((n,x)=>Math.max(n,x.waga),0)
   const kolejnosc=(a,b)=>waga(b)-waga(a)||b.sygnaly.length-a.sygnaly.length||a.nazwa.localeCompare(b.nazwa,'pl')
   // Poranny przegląd z planu i dziennika. Bez danych o zdrowiu: sygnał z odczuć zostaje w Zespole. Niczego nie wysyła i nie pyta żadnego modelu.
@@ -244,5 +313,5 @@ export function zespol(db,{terminy,plan,rozmowy,trener,kluczOsoby,sygnalyFormy,s
       planDzis:wiersze('dzis'),planWczoraj:wiersze('wczoraj'),pozaPlanem:zBriefem.filter(a=>a.brief.pozaPlanem).map(a=>kto(a,{ile:a.brief.pozaPlanem})),
       starty:wiersze('starty').sort((a,b)=>a.dzien<b.dzien?-1:Number(a.dzien>b.dzien)),uwaga:uwaga.map(a=>kto(a,{plan:a.zakresy.plan&&a.zakresy.treningi,sygnaly:a.sygnaly.filter(x=>x.waga>=PROG_BRIEFU)}))}
   }
-  return {polecenia:{panelTrenera,porannyBrief,ustawGrupe,notatkiTrenera,zapiszNotatke,usunNotatke,blokiPlanu,zapiszBlok,usunBlok},zamknij:pamiec.zamknij}
+  return {polecenia:{panelTrenera,porannyBrief,kalendarzZespolu,zestawienieZespolu,ustawGrupe,notatkiTrenera,zapiszNotatke,usunNotatke,blokiPlanu,zapiszBlok,zapiszSezon,usunBlok},zamknij:pamiec.zamknij}
 }

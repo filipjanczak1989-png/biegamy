@@ -12,6 +12,7 @@ export const SYGNALY={...SYGNALY_FORMY,
   'zgłoszony ból':x=>['Zgłoszenie bólu lub dyskomfortu',x.nowe?'nowe · '+x.nowe:'',x.trwa?'trwa od '+dzienPl(x.od):''].filter(Boolean).join(' · '),
   'czeka na odpowiedź':x=>'Czeka na odpowiedź · '+x.ile+' · najstarszy trening '+dzienPl(x.od),
   'brak planu na 7 dni':x=>'Brak planu na 7 dni'+(x.do?' · ostatni trening w planie '+dzienPl(x.do):''),
+  'wykonanie inne niż plan':x=>'Wczoraj inaczej niż w planie · '+x.typ+' · '+x.procent+'% zaplanowanej długości',
   'niewykonane treningi':x=>'Niewykonane w ostatnich 14 dniach · '+x.ile+' · od '+dzienPl(x.od),
   'brak danych o wykonaniu':x=>'Bez danych o wykonaniu w ostatnich 14 dniach · '+x.ile+' · od '+dzienPl(x.od),
   'brak wpisów w dzienniku':x=>x.od?'Ostatni wpis w dzienniku · '+dzienPl(x.od):'W dzienniku nie ma jeszcze wpisów',
@@ -77,8 +78,12 @@ export async function widokPrzegladu({root,el,przycisk,api},otworz,{wiadomosci=f
 export async function widokZespolu({root,el,przycisk,lista,api},otworz){
   el(root,'p','Najpierw osoby, które czekają na Ciebie. Podsumowanie obejmuje cały zespół, nie tylko tę stronę.')
   const belka=el(root,'div','','wiersz'),skrot=el(root,'div','','uwaga'),spis=el(root,'div')
-  let grupa='',strona=0,od=null,szukaj='',sortuj='uwaga',filtr=''
-  const FILTRY=[['','Wszyscy'],['uwaga','Wymagają uwagi'],['ulubieni','Ulubieni'],['bez planu','Bez planu w tym tygodniu'],['bez odpowiedzi','Czekają na odpowiedź'],['start','Start w pobliżu'],['nie trenuje','Bez treningu od dawna'],['brak zgody','Bez części zgód']]
+  let grupa='',strona=0,od=null,szukaj='',sortuj='uwaga',filtr='',widoki=null
+  const kz=el(root,'details','','reczny')
+  root.insertBefore(kz,belka)
+  el(kz,'summary','Kalendarz całego zespołu')
+  kz.ontoggle=()=>{if(kz.open&&kz.children.length===1)przycisk.wykonaj(async()=>(await import('./widok-kalendarza-zespolu.mjs')).widokKalendarzaZespolu(kz,{el,przycisk,lista,api},otworz))}
+  const FILTRY=[['','Wszyscy'],['uwaga','Wymagają uwagi'],['ulubieni','Ulubieni'],['bez planu','Bez planu w tym tygodniu'],['bez odpowiedzi','Czekają na odpowiedź'],['start','Start w pobliżu'],['nie trenuje','Bez treningu od dawna'],['dziś trenuje','Trenują dziś'],['wczoraj bez wykonania','Wczoraj bez wykonania'],['inne wykonanie','Wykonali co innego niż plan'],['plan się kończy','Plan się kończy'],['brak zgody','Bez części zgód']]
   const PORZADEK=[['uwaga','Kto czeka'],['nazwa','Nazwa'],['start','Najbliższy start'],['kontakt','Najdawniejszy kontakt'],['realizacja','Najniższa realizacja'],['trening','Najdawniejszy trening']]
   async function pokaz(){
     const p=await api('panelTrenera',{strona,...(grupa?{grupa}:{}),...(od?{od}:{}),...(szukaj?{szukaj}:{}),...(sortuj==='uwaga'?{}:{sortuj}),...(filtr?{filtr:[filtr]}:{})})
@@ -88,6 +93,24 @@ export async function widokZespolu({root,el,przycisk,lista,api},otworz){
     const wybor=lista(belka,'Grupa',[['','Wszyscy'],...p.grupy.map(g=>[g,g])],grupa)
     const f=lista(belka,'Pokaż',FILTRY,filtr),k=lista(belka,'Kolejność',PORZADEK,sortuj),s=Object.assign(el(el(belka,'label','Szukaj osoby'),'input'),{type:'search',maxLength:60,value:szukaj})
     przycisk(belka,'Pokaż grupę',()=>{grupa=wybor.value;filtr=f.value;sortuj=k.value;szukaj=s.value.trim();strona=0;return pokaz()})
+    if(document.documentElement.hasAttribute('data-beta')){
+      widoki??=(await api('teczka',{rodzaj:'widok'})).wpisy
+      const d=el(belka,'details','','reczny')
+      el(d,'summary','Zapisane widoki'+(widoki.length?' · '+widoki.length:''))
+      for(const w of widoki){
+        const l=el(d,'div','','linia')
+        przycisk(l,'Otwórz widok · '+w.nazwa,()=>{grupa=w.grupa;filtr=w.filtr;sortuj=w.sortuj;szukaj='';strona=0;return pokaz()})
+        przycisk(l,'Usuń',async()=>{await api('zapiszTeczke',{rodzaj:'widok',id:w.id,wersja:w.wersja,dane:null});widoki=null;await pokaz();return 'Usunięto widok.'}).setAttribute('aria-label','Usuń widok · '+w.nazwa)
+      }
+      const nazwa=Object.assign(el(el(d,'label','Nazwa widoku'),'input'),{maxLength:40})
+      przycisk(d,'Zapisz obecny wybór',async()=>{
+        if(!nazwa.value.trim())return 'Nazwij widok.'
+        await api('zapiszTeczke',{rodzaj:'widok',id:klucz(),wersja:0,dane:{nazwa:nazwa.value.trim(),grupa:wybor.value,filtr:f.value,sortuj:k.value}})
+        widoki=null
+        await pokaz()
+        return 'Zapisano widok.'
+      })
+    }
     przycisk(belka,'Poprzedni tydzień',()=>{od=dodaj(p.od,-7);return pokaz()})
     przycisk(belka,'Następny tydzień',()=>{od=dodaj(p.od,7);return pokaz()})
     el(belka,'b',dzienPl(p.od)+' – '+dzienPl(p.do))

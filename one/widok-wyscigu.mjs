@@ -54,6 +54,17 @@ export function planStartu(b,w,zapisany,{el,przycisk,lista,api},odswiez,{cel,dzi
   const tekst=(n,v,o)=>{const t=el(el(e,'label',n),'textarea');Object.assign(t,{rows:3,value:v,...o});return t}
   const punkty=tekst('Punkty na trasie, jeden w wierszu: km; nazwa; postój w min; metry w górę od poprzedniego; jedzenie',x.punkty.map(v=>[(v.metr/1000).toLocaleString('pl-PL',{maximumFractionDigits:3,useGrouping:false}),v.nazwa,v.postoj/60,v.wGore,v.jedzenie].join('; ')).join('\n'),{maxLength:2500,placeholder:'12,5; Schronisko; 3; 450; żel i woda'})
   const wyposazenie=tekst('Wyposażenie, po przecinku. Znak + na początku: już mam',x.wyposazenie.map(v=>(v.mam?'+':'')+v.nazwa).join(', '),{maxLength:1600}),logistyka=tekst('Dojazd i organizacja',x.logistyka,{maxLength:600})
+  const plik=Object.assign(el(el(e,'label','Profil trasy z pliku GPX (zostaje na tym urządzeniu)'),'input'),{type:'file',accept:'.gpx'})
+  przycisk(e,'Dopisz punkty z profilu',async()=>{
+    if(!plik.files[0])return 'Wybierz plik GPX z trasą.'
+    const {profilTrasy}=await import('./przebieg.mjs')
+    let t
+    try{t=profilTrasy(new Uint8Array(await plik.files[0].arrayBuffer()),w.metry>=30000?5000:w.metry>=10000?2500:1000)}catch(z){if(z.kod!==400)throw z;return z.message}
+    if(t.wGore===null)return 'W tym pliku nie ma wysokości, więc podejść nie da się policzyć.'
+    const byly=punkty.value.trim(),sa=byly.split('\n').map(l=>Math.round(parseFloat(l.replace(',','.'))*1000))
+    punkty.value=[...(byly?[byly]:[]),...t.odcinki.slice(0,-1).filter(o=>o.do<w.metry&&!sa.some(m=>Math.abs(m-o.do)<200)).map(o=>(o.do/1000).toLocaleString('pl-PL',{maximumFractionDigits:2,useGrouping:false})+'; Profil; 0; '+o.wGore+';')].join('\n')
+    return 'Dopisano punkty. Trasa w pliku ma '+km(t.metry)+' i '+t.wGore+' m podejść'+(Math.abs(t.metry-w.metry)>w.metry*.03?'. Długość różni się od startu o więcej niż 3%, sprawdź plik':'')+'. Zapisz plan, żeby je zachować.'
+  })
   let dobrze,inaczej,trasa
   if(w.dzien<=dzis){
     dobrze=tekst('Po starcie: co poszło dobrze',x.raport?.dobrze??'',{maxLength:400})

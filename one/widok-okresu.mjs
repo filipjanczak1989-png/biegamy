@@ -1,6 +1,9 @@
 import {csv,pobierz,NAGLOWKI,wierszePlanu} from './eksport.mjs'
 import {klucz,km,czas,dodaj,dzienPl,dzienZRokiem,opis,ile} from './widok-planu.mjs'
 import {POZABIEGOWE} from './rodzaje.mjs'
+import {ics} from './wymiana.mjs'
+import {siatka} from './widok-siatki.mjs'
+import {osSezonu,ukladSezonu} from './widok-sezonu.mjs'
 
 // Miesiąc, sezon, blok i droga do startu w jednym miejscu, razem ze zmianą wielu treningów naraz. Tydzień z pełnymi kartami zostaje wyżej.
 // Układ i kolory należą do Astry II: ten plik daje strukturę, słowa i atrybuty data-*.
@@ -10,7 +13,7 @@ const miesiac=(d,n)=>new Date(Date.UTC(+d.slice(0,4),+d.slice(5,7)-1+n,1)).toISO
 const poniedzialek=d=>dodaj(d,-((new Date(d+'T00:00:00Z').getUTCDay()+6)%7))
 const SKROT={wykonany:'zrobiony',niewykonany:'niezrobiony',zaplanowany:'w planie','brak danych':'bez danych',odpoczynek:'odpoczynek'}
 const OPERACJE=[['przesun','Przesuń o dni'],['kopiuj','Skopiuj'],['objetosc','Zmień objętość'],['tempo','Zmień zadane tempo'],['zamien','Zamień rodzaj'],['usun','Usuń z planu']]
-export const okresy=(t,o={})=>[['miesiac','Miesiąc',pierwszy(t),ostatni(t)],['mezocykl','Cztery tygodnie',poniedzialek(t),dodaj(poniedzialek(t),27)],['kwartal','Trzy miesiące',pierwszy(t),ostatni(miesiac(t,2))],['rok','Rok',t.slice(0,4)+'-01-01',t.slice(0,4)+'-12-31'],
+export const okresy=(t,o={})=>[['dzien','Dzień',t,t],['tydzien','Tydzień',poniedzialek(t),dodaj(poniedzialek(t),6)],['dwa','Dwa tygodnie',poniedzialek(t),dodaj(poniedzialek(t),13)],['miesiac','Miesiąc',pierwszy(t),ostatni(t)],['mezocykl','Cztery tygodnie',poniedzialek(t),dodaj(poniedzialek(t),27)],['kwartal','Trzy miesiące',pierwszy(t),ostatni(miesiac(t,2))],['sezon','Cały sezon',dodaj(poniedzialek(t),-84),dodaj(poniedzialek(t),279)],['rok','Rok',t.slice(0,4)+'-01-01',t.slice(0,4)+'-12-31'],
   ...(o.bloki??[]).map(b=>['blok:'+b.id,'Blok · '+b.nazwa,b.od,b.do]),...(o.starty??[]).filter(s=>s.dzien>=t).map(s=>['start:'+s.id,'Do startu · '+s.nazwa,poniedzialek(t),s.dzien])]
 const krotko=j=>[j.typ+(j.odmiana?' ('+j.odmiana.toLowerCase()+')':''),j.metry?km(j.metry):j.sekundy?czas(j.sekundy):''].filter(Boolean).join(' ')
 
@@ -31,8 +34,9 @@ export async function widokOkresu(root,cel,{el,przycisk,lista,api},poZmianie=()=
     const belka=el(miejsce,'div','','wiersz'),w=lista(belka,'Okres kalendarza',okresy(kotwica,zrodla).map(x=>x.slice(0,2)),wybor)
     w.onchange=()=>przycisk.wykonaj(()=>{wybor=w.value;zaznaczone.clear();return pokaz()})
     if(!wybor.includes(':')){
-      const krok={miesiac:n=>miesiac(kotwica,n),kwartal:n=>miesiac(kotwica,3*n),rok:n=>miesiac(kotwica,12*n),mezocykl:n=>dodaj(kotwica,28*n)}[wybor]
+      const krok={miesiac:n=>miesiac(kotwica,n),kwartal:n=>miesiac(kotwica,3*n),rok:n=>miesiac(kotwica,12*n),mezocykl:n=>dodaj(kotwica,28*n),sezon:n=>dodaj(kotwica,182*n),dzien:n=>dodaj(kotwica,n),tydzien:n=>dodaj(kotwica,7*n),dwa:n=>dodaj(kotwica,14*n)}[wybor]
       przycisk(belka,'Wcześniej',()=>{kotwica=krok(-1);zaznaczone.clear();return pokaz()})
+      przycisk(belka,'Dziś',()=>{kotwica=dzis;zaznaczone.clear();return pokaz()})
       przycisk(belka,'Później',()=>{kotwica=krok(1);zaznaczone.clear();return pokaz()})
     }
     przycisk(belka,'Pobierz plan (CSV)',()=>{
@@ -41,10 +45,19 @@ export async function widokOkresu(root,cel,{el,przycisk,lista,api},poZmianie=()=
       pobierz('plan-'+o.od+'.csv',csv(NAGLOWKI.plan,l))
       return 'Pobrano plan · '+l.length+'.'
     })
+    przycisk(belka,'Pobierz do kalendarza (ICS)',()=>{
+      const l=[...Object.entries(o.dni).flatMap(([d,x])=>x.plan.filter(j=>j.stan!=='odpoczynek').map(j=>({id:'plan-'+j.id,dzien:d,tytul:krotko(j),opis:[j.pora,SKROT[j.stan]].filter(Boolean).join(', ')}))),...o.starty.map(v=>({id:'start-'+v.id,dzien:v.dzien,tytul:'Start: '+v.nazwa,opis:km(v.metry)}))]
+      if(!l.length)return 'W tym okresie nie ma planu.'
+      pobierz('plan-'+o.od+'.ics',ics(l),'text/calendar;charset=utf-8')
+      return 'Pobrano plik kalendarza · '+l.length+'. Późniejsze zmiany planu nie trafią do niego same.'
+    })
     el(miejsce,'h3',nazwa+' · '+dzienZRokiem(o.od)+' – '+dzienZRokiem(o.do))
     const zmienialne=[]
     const mozna=(d,j)=>d>=o.dzis&&j.stan==='zaplanowany'||d>=o.dzis&&j.stan==='odpoczynek'
     const moja=j=>cel?!j.wlasny:!!j.wlasny
+    if(o.tygodnie.length>9)osSezonu(miejsce,o,{el})
+    else if(o.od!==o.do)siatka(miejsce,o,{el,przycisk,lista},{mozna,moja,upusc:(b,x,n,co)=>przenies(b,o,x,n,co)})
+    if(cel&&o.tygodnie.length>9)ukladSezonu(miejsce,cel,{...o,starty:zrodla.starty},{el,przycisk,lista,api},async t=>{zrodla={};return pokaz(t)})
     for(const t of o.tygodnie){
       const r=el(miejsce,'details','','zapis'),s=el(r,'summary'),koniecT=dodaj(t.od,6)
       Object.assign(r.dataset,{tydzien:t.od,plan:t.bieg.planMetry,wykonano:t.bieg.metry})
@@ -77,6 +90,7 @@ export async function widokOkresu(root,cel,{el,przycisk,lista,api},poZmianie=()=
         for(const v of dawne)el(l,'span','Z wcześniejszej współpracy · '+v.typ+(v.metry?' '+km(v.metry):v.minuty?' '+v.minuty+' min':'')).dataset.dawne=''
         for(const v of x?.poza??[])el(l,'span','Poza planem · '+(v.rodzaj??'bieg')+(v.metry?' · '+km(v.metry):' · '+czas(v.sekundy)))
       }
+      if(!dni&&o.tygodnie.length>9&&!t.plan.jednostek&&!t.bieg.ile){r.remove();continue}
       if(!dni)r.open=false
       if(wTyg.length>1){
         const b=el(r,'button','Zaznacz cały tydzień')
@@ -110,6 +124,24 @@ export async function widokOkresu(root,cel,{el,przycisk,lista,api},poZmianie=()=
     return co
   }
   const wersja=o=>cel?o.wersje.trener:o.wersje.wlasny
+  // Upuszczenie na siatce nic nie zapisuje. Pokazuje skutek i czeka na zatwierdzenie.
+  async function przenies(b,o,{j,d},n,co='przesun'){
+    const q={...zakres,wersja:wersja(o),id:[j.id],co,dni:n,...(co==='kopiuj'?{razy:1}:{})}
+    let x
+    try{x=await api('podgladZmian',q)}catch(e){if(e.message==='400')return 'Tego treningu nie da się tu położyć.';if(e.message!=='409')throw e;await pokaz();return 'Plan zmienił się w innym oknie. Spróbuj jeszcze raz.'}
+    b.replaceChildren()
+    if(!x.ile)return 'Nic się nie zmieni · '+(x.pominiete[0]?.powod??'')+'.'
+    el(b,'b',krotko(j)+' · '+dzienPl(d)+(co==='kopiuj'?' · kopia na ':' → ')+dzienPl(dodaj(d,n)))
+    const r=el(b,'div','','wiersz')
+    przycisk(r,co==='kopiuj'?'Zatwierdź kopię':'Zatwierdź przeniesienie',async()=>{
+      try{await api('zmienWiele',{...q,podpis:x.podpis})}catch(e){if(e.message!=='409')throw e;await pokaz();return 'Plan zmienił się po sprawdzeniu. Nic nie zapisano.'}
+      await pokaz()
+      await poZmianie()
+      return co==='kopiuj'?'Skopiowano trening.':'Przeniesiono trening.'
+    },'glowny').focus()
+    przycisk(r,'Zostaw bez zmian',()=>{b.replaceChildren();return 'Nic nie zmieniono.'})
+    return ''
+  }
   function operacja(panel,o){
     const r=el(panel,'div','','wiersz'),p=pole(r,el),co=lista(r,'Co zrobić',OPERACJE,'przesun')
     const dni=p('Liczba dni (minus cofa)','number',{min:-366,max:366,step:1,value:1,required:true}),razy=p('Ile razy','number',{min:1,max:52,step:1,value:1,required:true})

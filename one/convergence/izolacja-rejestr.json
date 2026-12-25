@@ -61,6 +61,24 @@
    "beta",
    "pelny"
   ],
+  "one:kalendarzZespolu": [
+   "pelny"
+  ],
+  "one:zestawienieZespolu": [
+   "pelny"
+  ],
+  "one:trendy": [
+   "beta",
+   "pelny"
+  ],
+  "one:rekordyOsoby": [
+   "beta",
+   "pelny"
+  ],
+  "one:wykonaniaJednostki": [
+   "beta",
+   "pelny"
+  ],
   "one:kalendarzOkresu": [
    "beta"
   ],
@@ -428,6 +446,7 @@
   "one:zapisSerii": "zmienia",
   "one:zapiszAktywnosc": "zmienia",
   "one:zapiszBlok": "zmienia",
+  "one:zapiszSezon": "zmienia",
   "one:zapiszBol": "zmienia",
   "one:zapiszGpx": "zmienia",
   "one:zapiszMnie": "zmienia",

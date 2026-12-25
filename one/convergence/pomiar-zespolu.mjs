@@ -30,6 +30,8 @@ try{
     w['Szukaj']=await zmierz('panelTrenera',{szukaj:'osoba 7',strona:0},p)
     w['Bez planu, od nazwy']=await zmierz('panelTrenera',{filtr:['bez planu'],sortuj:'nazwa',strona:0},p)
     w['Poranny przegląd']=await zmierz('porannyBrief',{},p)
+    w['Kalendarz zespołu, 4 tygodnie']=await zmierz('kalendarzZespolu',{od:'2026-12-21',dni:28},p)
+    w['Podsumowanie grupy']=await zmierz('zestawienieZespolu',{od:'2026-12-14',do:'2026-12-20'},p)
     console.log(cel+' osób · '+Object.entries(w).map(([k,v])=>k+' '+v).join(' · '))
   }
 }finally{for(const f of sprzataj.reverse())await f()}

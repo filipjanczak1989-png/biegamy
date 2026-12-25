@@ -176,7 +176,7 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona,telefon=null}={})
     const aktywnosci=dziennikAktywnosci(db)
     const dziennikRozmow=rozmowaTreningu(db,kalendarz,aktywnosci,()=>planOsoby)
     const planOsoby=planZawodnika(db,{terminy:kalendarz,rozmowy:()=>dziennikRozmow,czesci:(...a)=>teczkaOsob.cicho(a[0],a[1],'czesc',a[2])})
-    const analizy=analiza(db,{plan:planOsoby,rozmowy:dziennikRozmow,starty:(...a)=>samemu.starty.widoczne(...a)})
+    const analizy=analiza(db,{plan:planOsoby,rozmowy:dziennikRozmow,starty:(...a)=>samemu.starty.widoczne(...a),teczka:(...a)=>teczkaOsob.cicho(...a)})
     const bole=dziennikBolu(db)
     const szkice=warsztat(db,{terminy:kalendarz,plan:planOsoby}),grupaTrenera=zespol(db,{terminy:kalendarz,plan:planOsoby,rozmowy:dziennikRozmow,trener:szkice.trener,kluczOsoby:szkice.kluczOsoby,sygnalyFormy:analizy.sygnalyOsoby,starty:(...a)=>samemu.starty.widoczne(...a),bol:bole.stanOsoby,
       pisal(p,s,konto){

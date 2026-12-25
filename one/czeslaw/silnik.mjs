@@ -11,6 +11,7 @@ import {OSOBOWOSCI} from './osobowosci.mjs'
 import {ODCZYTY} from './narzedzia.mjs'
 import {propozycje} from './propozycje.mjs'
 import {pamiec} from './pamiec.mjs'
+import {odpowiedzZespolu,ostatnieWykonania} from './zespol.mjs'
 import {odpowiedzSportowa,tresc as trescCzesci,uloz} from './sport.mjs'
 import {rozpoznajDzialanie} from './dzialania.mjs'
 import {kiedyTrening,odpowiedzLokalna,komentarzWorld,poNiedzieli,zasadaTreningu,odpowiedzStudia} from './lokalne.mjs'
@@ -166,7 +167,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       const dzis=new Date(zegar()).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
       const daj=async(nazwa,arg=null)=>{
         const n=Object.hasOwn(ODCZYTY,nazwa)?ODCZYTY[nazwa]:null
-        if(cel!==null?!(n?.cel&&o.zawodnik.includes(nazwa)):!n||!n.role.includes(k.rola)||![...o.narzedzia,...(o.analiza??[]),...(o.studio?['studio']:[])].includes(nazwa))return null
+        if(cel!==null?!(n?.cel&&o.zawodnik.includes(nazwa)):!n||!n.role.includes(k.rola)||![...o.narzedzia,...(o.analiza??[]),...(o.studio?['studio']:[]),...(o.zespol??[])].includes(nazwa))return null
         const r=await wykonaj(sesja,n.typ,{...n.q({dzis,arg}),...(cel!==null?{cel}:{})})
         return r?.s===200&&r.j?n.wynik(r.j):null
       }
@@ -227,6 +228,10 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         if(!wynik&&['asystent','trener'].includes(q.osobowosc))wynik=zasadaTreningu(T)
         if(!wynik&&cel!==null&&grzecznosc(T))wynik={tresc:pogawedka(T,q.osobowosc,k.konto+dzis+oryginal),zrodlo:'brak'}
         if(!wynik&&(q.osobowosc==='asystent'||cel!==null))wynik=await kiedyTrening(T,daj)
+        if(!wynik){
+          const z=cel!==null?await ostatnieWykonania(oryginal,daj):q.osobowosc==='trener'?await odpowiedzZespolu(oryginal,daj,dzis):null
+          if(z)wynik={tresc:z,zrodlo:'lokalna'}
+        }
         // Studio odpowiada przed analizą sportową. Pytanie spoza jego tematów nie robi żadnego odczytu.
         if(!wynik&&o.studio&&cel===null)wynik=await odpowiedzStudia(T,daj,k.rola)
         const sport=wynik?null:o.analiza||cel!==null?await odpowiedzSportowa(T,daj):null

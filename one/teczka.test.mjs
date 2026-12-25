@@ -166,3 +166,16 @@ test('siła: objętość, rekordy i propozycja ciężaru na ręcznie policzonych
   assert.deepEqual(progresja(plan,s('2026-12-01',[[5,100,null,null],[5,100,null,null]])),{co:'powtórz',kg:100},'bez zapasu nie zgadujemy')
   assert.equal(progresja(plan,undefined),null)
 })
+
+test('Komentarz do fragmentu: tylko przy własnym treningu, bez pomiarów, trener widzi go w okresie zgody',async t=>{
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),ania=await x.wejdz('ania'),id='f'.repeat(32)
+  await x.s.ok('zapiszReczny',{utc:Date.parse('2026-12-22T09:00:00Z'),metry:8000,czas:2600,wersja:0,potwierdzam:true},ania)
+  const w=(await x.s.ok('treningi',{},ania)).wpisy[0]
+  assert.ok(w,'przykładowy trening')
+  const wpis=w.dostawca+'/'+w.id,dane={wpis,od:60,do:300,odM:200,doM:1000,tekst:'Tu wiał wiatr'}
+  assert.equal(await x.st('zapiszTeczke',{rodzaj:'fragment',id,wersja:0,dane},ania),200)
+  for(const zle of [{...dane,tetno:150},{...dane,lat:51},{...dane,do:60},{...dane,tekst:''}])assert.equal(await x.st('zapiszTeczke',{rodzaj:'fragment',id:'e'.repeat(32),wersja:0,dane:zle},ania),400)
+  assert.equal(await x.st('zapiszTeczke',{rodzaj:'fragment',id:'e'.repeat(32),wersja:0,dane:{...dane,wpis:'reczny/nie-ma'}},ania),404)
+  assert.equal(await x.st('zapiszTeczke',{rodzaj:'fragment',id:'d'.repeat(32),wersja:0,dane},await x.wejdz('ela')),404)
+  assert.equal(await x.st('teczka',{rodzaj:'fragment',cel:'ania'},await x.wejdz('ela')),403)
+})

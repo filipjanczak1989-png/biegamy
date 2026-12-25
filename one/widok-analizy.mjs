@@ -242,6 +242,11 @@ export async function widokAnalizy(cel,n,otworz){
     czescRekordow(miejsce,x,cel,n,pokaz)
   }
   await pokaz()
+  for(const [tytul,plik,widok] of [['Tygodnie, miesiące i lata','./widok-trendow.mjs','widokTrendow'],['Rekordy na wszystkich dystansach','./widok-rekordow.mjs','widokRekordow']]){
+    const d=el(root,'details','','reczny')
+    el(d,'summary',tytul)
+    d.ontoggle=()=>{if(d.open&&d.children.length===1)n.przycisk.wykonaj(async()=>(await import(plik))[widok](d,cel,n))}
+  }
   await czescRaportu(root,cel,n)
   if(!cel)await czescRegeneracji(root,n)
 }

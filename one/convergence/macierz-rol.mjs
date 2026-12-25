@@ -39,6 +39,7 @@ const zmiana=(co,...reszta)=>async(pytaj,trener)=>{
 Object.assign(WLASNE,{'one:kalendarzOkresu':[OKRES,{cel:'ania',...OKRES}],'one:teczka':[{rodzaj:'przerwa'},{cel:'ania',rodzaj:'przerwa'}],
   'one:zapiszTeczke':[{rodzaj:'przerwa',id:N,wersja:0,dane:null},{rodzaj:'odpowiedz',id:N,wersja:0,dane:null}],
   'one:podgladZmian':[p=>zmiana('podglad')(p,true),p=>zmiana('podglad')(p,false)],'one:zmienWiele':[p=>zmiana('zapis')(p,true),p=>zmiana('zapis')(p,false)],'one:cofnijZmiany':[p=>zmiana('cofnij')(p,true),p=>zmiana('cofnij')(p,false)]})
+Object.assign(WLASNE,{'one:kalendarzZespolu':[{od:'2026-12-21',dni:7}],'one:zestawienieZespolu':[{od:'2026-12-21',do:'2026-12-27'}],'one:trendy':[{skala:'tydzien'},{cel:'ania',skala:'tydzien'}],'one:wykonaniaJednostki':[{typ:'Spokojny bieg'},{cel:'ania',typ:'Spokojny bieg'}]})
 Object.assign(WLASNE,{'one:atlas':[{op:'stan'}],'one:arena':[sala]})
 export async function macierz(x,{cel='ania',dzis='2026-12-23'}={}){
   const {s}=x,wynik={},ksztalty=[{},{cel},{cel,plan:1},{cel,data:dzis},{cel,dzien:dzis},{cel,rodzaj:'tydzien',dzien:dzis},{konto:cel},{zawodnik:cel},{klient:cel},{id:cel},{grafik:true},

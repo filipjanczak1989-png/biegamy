@@ -2,6 +2,7 @@ import {dzis,data,dodaj} from './plan-zawodnika.mjs'
 import {BIEGI,AKTYWNOSCI} from './rodzaje.mjs'
 import {sprzetZPrzebiegiem} from './sprzet.mjs'
 import {PUNKTOW,sprawdzPlanStartu} from './wyscig.mjs'
+import {dystans,wynikMozliwy} from './rekordy.mjs'
 import {sprawdzSesje,sprawdzZestaw} from './silownia.mjs'
 
 // Jeden wersjonowany schowek na to, co osoba zapisuje o sobie obok planu i dziennika. Rodzaj wpisu wybiera regułę: kształt, limit i kto go widzi.
@@ -38,7 +39,13 @@ export const WPISY={
   nawodnienie:{limit:4000,widzi:null,klucz:/^20\d\d-\d\d-\d\d$/,ok:(d,id)=>data(id)&&id<=dzis()&&klucze(d,'ml','cel')&&calk(d.ml,0,20000)&&lub(d.cel,250,10000)},
   // Dwa wpisy z jednego treningu, na przykład gdy zegarek zatrzymał się w połowie. Oba zostają w dzienniku, a plan widzi je razem.
   czesc:{limit:5000,widzi:'treningi',klucz:/^[a-z]{2,20}\/[^\u0000-\u001f]{1,150}$/,ok:(d,id)=>klucze(d,'do')&&typeof d.do==='string'&&d.do.length<=170&&d.do!==id},
+  // Komentarz do fragmentu treningu otwartego z pliku. Pomiary z pliku tu nie trafiają, tylko miejsce i słowa.
+  fragment:{limit:3000,widzi:'treningi',ok:d=>klucze(d,'wpis','od','do','odM','doM','tekst')&&typeof d.wpis==='string'&&d.wpis.length<=172&&calk(d.od,0,1e6)&&calk(d.do,1,1e6)&&d.od<d.do&&lub(d.odM,0,1e7)&&lub(d.doM,0,1e7)&&tekst(d.tekst,300)},
+  // Wynik na dystansie, którego nie ma w dzienniku albo w startach: ze stadionu, sprzed lat, odcinek z pliku, bieżnia.
+  wynik:{limit:1000,widzi:'treningi',ok:d=>klucze(d,'metry','setne','dzien','zrodlo','nazwa')&&!!dystans(d.metry,1)&&['zawody','odcinek','bieżnia'].includes(d.zrodlo)&&wynikMozliwy(d.metry,d.setne)&&(d.dzien===null||data(d.dzien)&&d.dzien<=dzis())&&tekst(d.nazwa,80,true)},
   cisza:{limit:1,widzi:null,rola:'obie',klucz:/^doba$/,ok:d=>klucze(d,'od','do')&&[d.od,d.do].every(x=>typeof x==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x))&&d.od!==d.do},
+  // Zapisany widok zespołu: to, co trener wybrał w filtrach. Bez nazwisk i bez wyników.
+  widok:{limit:20,widzi:null,rola:'trener',ok:d=>klucze(d,'nazwa','grupa','filtr','sortuj')&&tekst(d.nazwa,40)&&d.nazwa.trim()&&tekst(d.grupa,40,true)&&tekst(d.filtr,30,true)&&tekst(d.sortuj,20)},
   odpowiedz:{limit:40,widzi:null,rola:'trener',ok:d=>klucze(d,'nazwa','tekst')&&tekst(d.nazwa,40)&&tekst(d.tekst,500)}
 }
 const ZNAKOW=3200
@@ -110,6 +117,7 @@ export function teczka(db,{terminy,plan,starty}){
       wymagaj(byl||ile.get(...klucz).n<r.limit,413)
       // Szczegóły i plan dotyczą rzeczy, które ta osoba naprawdę ma u siebie.
       if(!byl&&q.rodzaj==='szczegoly')wymagaj(plan.strona(p,s).wpisy.some(w=>w.dostawca+'/'+w.id===q.id),404)
+      if(q.rodzaj==='fragment')wymagaj(plan.strona(p,s).wpisy.some(w=>w.dostawca+'/'+w.id===q.dane.wpis),404)
       if(!byl&&q.rodzaj==='planStartu')wymagaj(starty(p,s).some(w=>w.id===q.id),404)
       if(q.rodzaj==='czesc'){
         // Część wskazuje wpis główny z tego samego dnia i rodzaju. Łańcuchów nie ma: główny nie jest niczyją częścią, a część nie ma własnych.
