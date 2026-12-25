@@ -3,9 +3,9 @@ import {readFileSync,writeFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {przebieg,sprawdz} from './genesis/przebieg.mjs'
 
-// Celowe usterki w tym, czego nie widać na ekranie: dziennik błędów serwera i jego awarie. Testy muszą wykryć każdą.
+// Celowe usterki w tym, czego nie widać na ekranie: dziennik błędów serwera, jego awarie i praca przy padającym serwerze. Testy muszą wykryć każdą.
 // Czwarty element wskazuje plik testów uruchamiany najpierw.
-const D='diagnostyka.test.mjs',H='hosting-diagnostyka.test.mjs'
+const D='diagnostyka.test.mjs',H='hosting-diagnostyka.test.mjs',N='niezawodnosc.test.mjs'
 const lista=[
   // Czego dziennik nie może znać.
   ["diagnostyka.mjs","opis:OPISY.find(o=>o[0].test(tresc))?.[1]??INNY","opis:OPISY.find(o=>o[0].test(tresc))?.[1]??tresc",D],
@@ -82,11 +82,17 @@ const lista=[
   ["hosting/nadzor.mjs","      if(!b.dziala)return 'dziennik błędów nie zapisuje: '+b.powod\n","",H],
   ["hosting/nadzor.mjs","return b.godzina>p.bledy?","return b.godzina>p.bledy*2?",H],
   ["hosting/start.mjs","  process.on('uncaughtExceptionMonitor',e=>usluga.diagnostyka.zglos(e,{praca:'proces'}))\n","",H],
-  ["hosting/polecenie.mjs","  }catch{return {stan:'nie odpowiada'}}\n","  }finally{}\n",H]
+  ["hosting/polecenie.mjs","  }catch{return {stan:'nie odpowiada'}}\n","  }finally{}\n",H],
+  // Ta sama rzecz wysłana dwa razy po urwanym połączeniu, miejsce wydane dwa razy i punkty liczone od nowa.
+  ["klub.mjs","wiadomosc.run(org,konto,stan.data,autor,q.klucz,tekst,watek)","wiadomosc.run(org,konto,stan.data,autor,q.klucz+Math.random(),tekst,watek)",N],
+  ["bramka-fit.mjs","JSON.stringify([utc,metry,czas])","JSON.stringify([utc,metry,czas,wersja])",N],
+  ["studio/karnety.mjs","        if(juz){wymagaj(juz.konto===konto&&juz.stanowisko===st.id,409);return {id}}\n","",N],
+  ["platforma.mjs","wymagaj(pokryte&&z.lista.length<z.limit&&!z.lista.includes(k.id),409)","wymagaj(pokryte&&!z.lista.includes(k.id),409)",N],
+  ["dziennik-aktywnosci.mjs","if(jest)return {id:jest.id,nowy:false}\n","",N]
 ]
 // Świadomie poza listą, bo zepsuty kod zachowuje się tak samo:
 // wzory pól numer, blad, czas, wydanie i kod (przy zapisie powstają z kodu, a obcy wiersz odpada już na jednym innym polu).
-const testy=[D,H],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
+const testy=[D,H,N],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 for(const n of testy)if(!(await przebieg([adresTestu(n)])).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)
 let przezyly=0
