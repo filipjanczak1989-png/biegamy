@@ -10,7 +10,7 @@ uprawnienia zawsze z serwera One.
 
 Dokumenty towarzyszące: `CZESLAW-PARYTET.md` (co umie Czesław wobec wymagań), `CZESLAW-TESTY.md` (próby i ich wyniki),
 `CZESLAW-PAMIEC.md` (pamięć i preferencje), `SILNIK.md` (budowa silnika), `KONTRAKTY.md` i `INTEGRACJA.md` (dla pozostałych zespołów).
-Dokumenty `CZESLAW-SPORT.md`, `CZESLAW-GLOS.md`, `CZESLAW-WORLD.md` i `CZESLAW-KOSZTY.md` powstają razem ze swoimi etapami.
+`CZESLAW-SPORT.md` (Sport Intelligence Pro). Dokumenty `CZESLAW-GLOS.md`, `CZESLAW-WORLD.md` i `CZESLAW-KOSZTY.md` powstają razem ze swoimi etapami.
 
 ## Punkt wyjścia: co zmienił Klaudiusz I po dostawie etapów 1 do 6
 
@@ -196,3 +196,19 @@ Próba Chromium `czeslaw` przechodzi z panelem pamięci.
 
 **Ograniczenia etapu 8** są w `CZESLAW-PAMIEC.md`. Najważniejsze: preferencje ma tylko zawodnik, pięć z dziewięciu rodzajów jest
 na razie tylko pamiętanych, a pamięć trenera wymaga decyzji Dyrektora.
+
+## Etap 9: Sport Intelligence Pro
+
+**Co doszło.** Trzy analizy w `czeslaw/sport-pro.mjs`: jeden trening (założenia, rozrzut tempa, połowy, podział czasu, dryf tętna,
+powtórzenia, przerwy, podobny trening wcześniej, odczucie), kilkanaście tygodni (objętość, regularność, obciążenie, forma, bloki,
+przerwa i powrót, start, historia rekordów) i regeneracja na tle obciążenia (własne wcześniejsze pomiary jako punkt odniesienia).
+Każda odpowiedź ma pięć części: fakty, możliwe wyjaśnienia, czego brakuje, rekomendacje, granice interpretacji. Koperta odpowiedzi
+dostała dwa nowe rodzaje części: `brak` i `granica`.
+
+Pełny opis, tabela pokrycia wymagań, progi, lista obliczeń dla Klaudiusza III i zapis odpowiedzi: `CZESLAW-SPORT.md`.
+
+**Czego etap nie daje, bo danych nie ma w One:** podbiegów i zbiegów (brak wysokości), stref tętna, trendu tempa i tętna na spokojnych
+biegach, samopoczucia jako szeregu z kolejnych dni. Analizy mówią o tym wprost w części „Czego brakuje”.
+
+**Sprawdzone.** `czeslaw-sportpro.test.mjs`: 9 prób (8 na podanych odczytach, 1 na prawdziwym serwerze). 28 mutacji: 28 wykrytych;
+pierwszy przebieg wykrył 27, luka (połowy tętna z mniej niż czterech okrążeń) dostała własną próbę.

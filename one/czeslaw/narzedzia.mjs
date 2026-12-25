@@ -14,7 +14,9 @@ const lista=(l,pola,ile=20)=>(Array.isArray(l)?l:[]).slice(0,ile).map(o=>wybierz
 
 const zaTydzien=d=>new Date(Date.parse(d+'T12:00:00Z')+7*86400000).toISOString().slice(0,10)
 const planTygodnia=r=>({od:r.od,do:r.do,dzis:r.dzis,typy:(r.typy??[]).filter(t=>typeof t==='string').slice(0,30),wersje:wybierz(r.wersje,['trener','wlasny']),
-  jednostki:lista(r.jednostki,['id','wersja','data','typ','metry','minuty','odcinki','opis','stan','autor'],21)})
+  // wykonano: dystans i czas wykonania jednostki, do analiz Pro (etap 9). To liczby z dziennika, nie dane o zdrowiu.
+  jednostki:(Array.isArray(r.jednostki)?r.jednostki:[]).slice(0,21).map(j=>({...wybierz(j,['id','wersja','data','typ','metry','minuty','odcinki','opis','stan','autor']),
+    ...(j?.wykonanie?.metry>0?{wykonano:wybierz(j.wykonanie,['metry','sekundy'])}:{})}))})
 
 // Odczyty. wynik: to, co zostaje z odpowiedzi serwera. q(c): pytanie do serwera; c niesie dzień (czas warszawski) i ewentualny argument.
 // cel:true: trener może zawołać ten odczyt dla jednego swojego zawodnika. Silnik dopisuje wtedy do pytania pole cel, a serwer sprawdza
@@ -33,6 +35,8 @@ export const ODCZYTY=Object.freeze({
     treningi:lista(r.wpisy,['dzien','grupa','rodzaj','metry','czas'],10)})},
   'starty':{role:['zawodnik'],cel:true,typ:'mojeStarty',q:()=>({}),wynik:r=>({dzis:r.dzis,starty:lista(r.starty,['nazwa','dzien','metry','cel','stan','wynik'])})},
   'rekordy':{role:['zawodnik'],cel:true,typ:'analiza',q:()=>({}),wynik:r=>({rekordy:(r.rekordy??[]).flatMap(x=>(x.wyniki??[]).slice(0,1).map(w=>({dystans:x.dystans,...wybierz(w,['czas','dzien'])})))})},
+  // Historia rekordów: do pięciu najlepszych wyników na dystans, żeby pokazać rekord na tle wcześniejszego wyniku.
+  'rekordy-historia':{role:['zawodnik'],cel:true,typ:'analiza',q:()=>({}),wynik:r=>({rekordy:(r.rekordy??[]).map(x=>({dystans:x.dystans,wyniki:lista(x.wyniki,['czas','dzien'],5)}))})},
   'cel-tygodnia':{role:['zawodnik'],typ:'celTygodnia',q:()=>({}),wynik:r=>wybierz(r,['metry','wersja'])},
   // Inteligencja sportowa (etap 2). Wszystkie liczby policzył już One: forma, obciążenie, sygnały i prognozy pochodzą z polecenia „analiza”,
   // porównanie okresów z „raportOkresu”, odcinki z „pomiary”. Czesław ich nie przelicza, tylko czyta i zestawia.
@@ -50,8 +54,9 @@ export const ODCZYTY=Object.freeze({
       obciazenie:wybierz(o.obciazenie,['punkty','treningi','dni']),najdluzszy:o.najdluzszy?wybierz(o.najdluzszy,['dzien','metry']):null,ctl:o.forma?.dzis?.ctl??null})
     return {rodzaj:r.rodzaj,trwa:r.trwa,poprzedniPelny:r.poprzedniPelny,okres:czesc(r.okres),poprzedni:czesc(r.poprzedni)}}},
   'odcinki':{role:['zawodnik'],cel:true,typ:'pomiary',q:c=>({plan:c.arg}),wynik:r=>({wpisy:lista(r.wpisy,['etap','raz','metry','sekundy','tempo','kadencja','moc','wCelu'],60),
-    serie:lista(r.serie,['etap','zapisano','zTempem','wCelu','tempo'],10),bilans:wybierz(r.bilans,['metry','sekundy','tempo','ile','zgodne'])})},
-  'odcinki-tetno':{role:['zawodnik'],zdrowie:true,typ:'pomiary',q:c=>({plan:c.arg}),wynik:r=>({wpisy:lista(r.wpisy,['etap','raz','tetno'],60)})},
+    serie:lista(r.serie,['etap','zapisano','zTempem','wCelu','tempo'],10),bilans:wybierz(r.bilans,['metry','sekundy','tempo','ile','zgodne','przerwy'])})},
+  // odczucie: własna ocena biegu (great, good, mid, bad). Bez komentarza: to słowa osoby, których Czesław nie powtarza.
+  'odcinki-tetno':{role:['zawodnik'],zdrowie:true,typ:'pomiary',q:c=>({plan:c.arg}),wynik:r=>({wpisy:lista(r.wpisy,['etap','raz','tetno'],60),odczucie:typeof r.ocena?.feel==='string'?r.ocena.feel:null})},
   'regeneracja':{role:['zawodnik'],zdrowie:true,typ:'regeneracja',q:()=>({}),wynik:r=>({dzis:r.dzis,
     trendy:Object.fromEntries(['sen','hrv','tetno'].map(n=>[n,{tydzien:wybierz(r.trendy?.[n]?.tydzien,['pomiarow','srednia']),wczesniej:wybierz(r.trendy?.[n]?.wczesniej,['pomiarow','srednia'])}]))})},
   'zywienie':{role:['zawodnik'],zdrowie:true,typ:'zywienie',q:c=>({data:c.dzis}),wynik:r=>({dzis:r.dzis,cel:r.cel?.kcal??null,dni:lista(r.tydzien?.dni,['data','kcal','cel','wpisy'],7)})},

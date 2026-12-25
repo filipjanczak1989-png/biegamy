@@ -10,11 +10,13 @@
 //   uwaga         czego w danych brakuje i co z tego wynika dla odpowiedzi
 // Czego nie ma w danych, tego w odpowiedzi nie ma. Reguła, której serwer odmówił danych, mówi to wprost albo oddaje pytanie dalej (null).
 import {plaski,km,czas,dni,oZawodniku} from './lokalne.mjs'
+import {regulyPro} from './sport-pro.mjs'
 
 // sen: minuty różnicy średnich; hrv: ułamek spadku; tetno: uderzenia wzrostu; mocny: waga rodzaju treningu z One; rowne i spadek: rozrzut tempa;
 // zmiana: od jakiej różnicy między okresami mówimy „więcej” albo „mniej”; start: ile dni przed startem to temat do rozmowy z trenerem.
 export const PROGI=Object.freeze({sen:30,hrv:.1,tetno:5,mocny:3.5,rowne:.03,spadek:.03,zmiana:.1,start:21})
-export const ETYKIETY=Object.freeze({fakt:'Fakty',hipoteza:'Hipoteza',rekomendacja:'Rekomendacja',uwaga:'Uwaga'})
+// Etap 9 dodał dwa rodzaje: brak (czego w danych nie ma) i granica (czego z danych nie wolno wnioskować). Używają ich analizy Pro.
+export const ETYKIETY=Object.freeze({fakt:'Fakty',hipoteza:'Hipoteza',brak:'Czego brakuje',rekomendacja:'Rekomendacja',uwaga:'Uwaga',granica:'Granice interpretacji'})
 const DYSTANSE={'5 km':5000,'10 km':10000,'półmaraton':21097.5,'maraton':42195}
 const NIE_MEDYCZNE='To obserwacje z danych treningowych, a nie ocena zdrowia. Ból, zawroty głowy albo duszność to sprawa dla lekarza, nie dla mnie.'
 
@@ -44,7 +46,7 @@ function wynik(trener=false){
   const czesci=[]
   let zdrowie=false
   const dodaj=rodzaj=>tekst=>{czesci.push({rodzaj,tekst});return true},nic=()=>true
-  return {F:dodaj('fakt'),H:dodaj('hipoteza'),R:trener?nic:dodaj('rekomendacja'),RT:trener?dodaj('rekomendacja'):nic,U:dodaj('uwaga'),t:(ty,on)=>trener?on:ty,trener,zdrowie:()=>{zdrowie=true},ma:r=>czesci.some(c=>c.rodzaj===r),
+  return {F:dodaj('fakt'),H:dodaj('hipoteza'),B:dodaj('brak'),G:dodaj('granica'),R:trener?nic:dodaj('rekomendacja'),RT:trener?dodaj('rekomendacja'):nic,U:dodaj('uwaga'),t:(ty,on)=>trener?on:ty,trener,zdrowie:()=>{zdrowie=true},maZdrowie:()=>zdrowie,ma:r=>czesci.some(c=>c.rodzaj===r),
     // Części wychodzą w stałej kolejności: fakty, hipotezy, rekomendacje, uwagi.
     koniec:()=>czesci.length?{czesci:Object.keys(ETYKIETY).flatMap(r=>czesci.filter(c=>c.rodzaj===r)),zdrowie}:null}
 }
@@ -578,10 +580,15 @@ async function karta(d,tekst){
   return czesci.length?{czesci:Object.keys(ETYKIETY).flatMap(r=>czesci.filter(c=>c.rodzaj===r)),zdrowie:false}:null
 }
 // Kolejność ma znaczenie: pytanie „dlaczego” wygrywa z tematem, o który pyta.
+const pro=regulyPro({wynik,tempo,ile,lp,srednia,km,godz,czas,formaOpis,NIE_MEDYCZNE})
 const REGULY=[
   [/\braport|podsumuj|podsumowani/,raport],
   [/podcast|scenariusz/,scenariuszPodcastu],
   [/\bworld\b|jezior|swietlik|wirtualn/,treningWWorld],
+  // Sport Intelligence Pro (etap 9): wyraźna prośba o analizę wygrywa z krótką odpowiedzią na ten sam temat.
+  [/\banaliz\w* .*(trening|bieg|jednostk|interwal)|przeanalizuj|rozbierz|rozloz\w* .*(trening|bieg)|\bsplit|\bdryf|rowno (pobieg|biegl|poszl)|(pobieg|biegl|poszl)\w* rowno|stabiln\w* temp|rownomiern/,pro.analizaTreningu],
+  [/obciazeni\w*.*regenerac|regenerac\w*.*obciazeni|czy .{0,24}regeneruj|nadaz\w* z regenerac|regenerac\w* nadaz|\bprzemecz/,pro.regeneracjaObciazenie],
+  [/dlugotermin|dlugofalow|\btrend|ostatni\w* (trzy|3|dwa|2|kilka) miesi|\bkwartal|12 tygodni|kilkanascie tygodni|blok\w* (trening|budowa|przygotow)|\bbloki\b|obciazeni\w* w czasie|jak (mi |jej |mu )?idzie (trening|przygotowani)|po przerwie/,pro.analizaDlugoterminowa],
   [/dlaczego|czemu|gorzej|slabo|slabiej|nie poszl|ciezko mi/,dlaczego],
   [/omowi|porozmawia|z trenerem|trenerowi|zapytac trenera/,zTrenerem],
   [/\b(dam rade|pobiegne|zlam\w*|zejde|zejsc|przebiegne)\b.*(dych|maraton|\bpiatke|\b\d+ ?km\b|\bstart|\bzawod(?!ni))|(dych|maraton|\bpiatke)\w*.*(ponizej|\bmin|\bw \d)/,formaPrzedStartem],
@@ -607,7 +614,7 @@ export const tresc=czesci=>{
 }
 // daj(nazwa,arg) → wynik odczytu albo null, gdy serwer go nie oddał. Zwraca {tresc,czesci,zdrowie} albo null (pytanie nie dla tej warstwy).
 // Reguły, które są wyłącznie sprawą zawodnika: jego rozmowa z trenerem, jego sen i jego jedzenie. Trener ich nie ma.
-const TYLKO_ZAWODNIK=new Set([zTrenerem,regeneracja,zywienie])
+const TYLKO_ZAWODNIK=new Set([zTrenerem,regeneracja,zywienie,pro.regeneracjaObciazenie])
 // Dopytania z rozmowy (rozmowa.mjs): tryb i temat przychodzą ze stanu rozmowy, nie ze słów tego jednego zdania.
 const DOPYTANIA=async(daj,t)=>daj.tryb==='zmiana'&&daj.temat?coZmienic(daj,t):daj.temat==='interwaly'&&daj.tryb==='porownanie'?interwalyPorownanie(daj):daj.temat==='interwaly'&&daj.tryb==='tetno'?interwalyTetno(daj):null
 export async function odpowiedzSportowa(tekst,daj){

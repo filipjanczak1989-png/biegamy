@@ -8,7 +8,7 @@ const slownie=t=>String(t).replace(/\b(20\d\d)-(\d\d)-(\d\d)\b/g,(calosc,r)=>{
   return Number.isNaN(+d)?calosc:d.toLocaleDateString('pl-PL',{day:'numeric',month:'long',...(+r===new Date().getFullYear()?{}:{year:'numeric'}),timeZone:'UTC'})
 })
 const ZRODLO={lokalna:'z Twoich danych',model:'wygenerowane przez model',brak:''}
-const CZESCI={fakt:'Fakty',hipoteza:'Hipoteza',rekomendacja:'Rekomendacja',uwaga:'Uwaga'}
+const CZESCI={fakt:'Fakty',hipoteza:'Hipoteza',brak:'Czego brakuje',rekomendacja:'Rekomendacja',uwaga:'Uwaga',granica:'Granice interpretacji'}
 const BLEDY={'400':'Tego pytania nie da się wysłać. Skróć je albo usuń nietypowe znaki.','403':'Ta rola nie ma dostępu do Czesława.','409':'Dane zmieniły się w międzyczasie. Odśwież widok.',
   '410':'Ta propozycja wygasła.','429':'Za dużo propozycji czeka na decyzję.','404':'Tej propozycji już nie ma.'}
 export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld},cel=null){

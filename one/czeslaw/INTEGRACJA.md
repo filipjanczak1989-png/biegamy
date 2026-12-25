@@ -89,3 +89,15 @@ To kandydat do centralnej analityki One razem z liczbami wymienionymi wyżej.
 
 Dla Klaudiusza I: żadna z tych zmian nie dotyka jego reguł. Dla Klaudiusza III: nic. Dla Klaudiusza IV i Astry: preferencji nie widać
 na żadnej powierzchni poza oknem One (lustro, recepcja, World i robot ich nie dostają).
+
+## Czesław Next, etap 9
+
+- Bez nowych poleceń serwera i bez zmian poza katalogiem Czesława, z wyjątkiem `widok-czeslawa.mjs` (podpisy dwóch nowych części).
+- **Astra Cloud II, Klaudiusz IV, Astra Cloud I i III:** koperta odpowiedzi ma dwa nowe rodzaje części, `brak` („Czego brakuje”)
+  i `granica` („Granice interpretacji”). Kolejność: `fakt`, `hipoteza`, `brak`, `rekomendacja`, `uwaga`, `granica`. Klient, który nie
+  zna rodzaju, powinien pokazać go jak `uwaga`. Selektory w oknie One: `[data-czesc=brak]`, `[data-czesc=granica]`.
+- **Klaudiusz I:** trzy reguły Pro stoją na liście `REGULY` w `sport.mjs` po World i przed „dlaczego”. Wzorce wymagają wyraźnych słów
+  analizy (analiza, przeanalizuj, rozbierz, split, trend, bloki, „po przerwie”, „regeneracja … obciążenie”). Jego próby przechodzą bez zmian.
+- **Klaudiusz III:** lista obliczeń do centralnej analityki i lista danych, których One nie ma, jest w `CZESLAW-SPORT.md`.
+  `narzedzia.mjs` czyta teraz z `tydzienPlanu` pole `wykonanie` (metry, sekundy), z `pomiary` pola `bilans.przerwy` i `ocena.feel`,
+  z `analiza` do pięciu wyników na rekord. Zmiana kształtu tych pól wymaga sprawdzenia listy w `narzedzia.mjs`.

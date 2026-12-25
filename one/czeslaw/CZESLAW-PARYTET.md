@@ -7,7 +7,7 @@ Stan wobec polecenia „Operation Czesław Next”. Kolumna „Stan” mówi tyl
 |---|---|---|---|
 | 7 | Naturalne rozumienie języka | gotowe | `czeslaw-jezyk.test.mjs`, `CZESLAW-NEXT.md` |
 | 8 | Pamięć długoterminowa i personalizacja | gotowe; pamięć trwała trenera tylko jako architektura, zgodnie z poleceniem | `czeslaw-pamiec.test.mjs`, `CZESLAW-PAMIEC.md` |
-| 9 | Sport Intelligence Pro | w kolejce | |
+| 9 | Sport Intelligence Pro | gotowe w granicach danych One; cztery pozycje bez danych nazwane w analizach | `czeslaw-sportpro.test.mjs`, `CZESLAW-SPORT.md` (tabela pokrycia) |
 | 10 | Proaktywny Czesław | w kolejce | |
 | 11 | Odprawa Dyrektora | w kolejce | |
 | 12 | Coach Copilot | w kolejce | |

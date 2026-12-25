@@ -339,3 +339,10 @@ do historii), a zdanie o preferencjach staje się propozycją `zapamietaj`. Zatw
 osoby, jak każda inna propozycja. Personalizacja czyta tylko zapisy aktualne i tylko we własnej rozmowie zawodnika.
 Silnik ma trzy nowe wejścia: `pamiec`, `pamietaj`, `zapomnijPreferencje`. `usunKonto` i `kopia` obejmują preferencje.
 Szczegóły: `CZESLAW-PAMIEC.md`.
+
+## Etap 9: Sport Intelligence Pro (Czesław Next)
+
+`czeslaw/sport-pro.mjs` dostaje pomocników z `sport.mjs` i oddaje trzy reguły wpisane na listę `REGULY` przed regułami krótkich
+odpowiedzi: wyraźna prośba o analizę wygrywa z krótką odpowiedzią na ten sam temat. `wynik()` ma dwie nowe części: `B` (brak)
+i `G` (granica). Analiza regeneracji należy do `TYLKO_ZAWODNIK`. Nowe i rozszerzone odczyty: `rekordy-historia`, `wykonano`
+w planie tygodnia, `przerwy` w bilansie okrążeń, `odczucie` w odczycie zdrowotnym. Szczegóły: `CZESLAW-SPORT.md`.

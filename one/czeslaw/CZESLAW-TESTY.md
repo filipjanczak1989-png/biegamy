@@ -44,6 +44,15 @@ są opisane w `CZESLAW-NEXT.md`. Wynik w tabeli pochodzi z przebiegu po poprawka
 Bramki One, które zatrzymały pierwszą wersję etapu i wymusiły uzupełnienia: rejestr izolacji poleceń, rejestr uprawnień ról
 (rola musi być sprawdzana przed treścią żądania), spis modułów, próba usuwania konta dla każdej tabeli z mapy danych.
 
+## Etap 9
+
+| Zestaw | Wynik |
+|---|---|
+| `czeslaw-sportpro.test.mjs` | 9 z 9 |
+| Mutacje (analizy Pro, kierowanie, koperta, odczyty) | 28 z 28 wykrytych; pierwszy przebieg 27 z 28 |
+| Wszystkie próby One | 1243: 1242 zaliczone, 0 niezaliczonych, 1 pominięta (tylko Windows) |
+| Chromium | 40 z 40 w pełnym przebiegu na nieobciążonej maszynie |
+
 ## Wielki Egzamin (etap 21)
 
 Zestaw co najmniej 1000 przypadków powstaje w etapie 21. Reguły nie są dopasowywane do pytań z niezależnego zestawu
