@@ -38,7 +38,7 @@ export async function pulpit(n,m){
   if(d.popularnosc.length)paski(p,n,{opis:'Wypełnienie zajęć',dane:d.popularnosc.map(x=>({e:DNI[x.dzien]+' '+x.godzina+' · '+x.nazwa,v:x.wypelnienie,o:'zapisanych '+x.zapisanych+' na '+x.miejsc+' miejsc'+(x.oczekujacych?', w kolejce '+x.oczekujacych:'')}))})
   else n.pusto(p,'Pojawią się po pierwszych zajęciach.')
   const st=n.karta(s,'Wykorzystanie stanowisk')
-  if(d.stanowiska.length)paski(st,n,{opis:'Wykorzystanie stanowisk w 28 dni',dane:d.stanowiska.map(x=>({e:x.nazwa,v:x.procent,o:'zajęte '+Math.round(x.minuty/6)/10+' h przez 28 dni'}))})
+  if(d.stanowiska.length)paski(st,n,{opis:'Wykorzystanie stanowisk w 28 dni',dane:d.stanowiska.map(x=>({e:x.nazwa,v:x.procent,o:'zajęte '+Math.round(x.minuty/6)/10+' h z godzin otwarcia przez 28 dni'}))})
   else n.pusto(st,'Dodaj stanowiska w zakładce Obiekt.')
   const g=n.karta(s,'O której przychodzą')
   kolumny(g,n,{opis:'Wejścia według godziny w ostatnich 28 dniach',jednostka:'wejść',naglowek:'Godzina',dane:d.godziny.map((v,i)=>({e:String(i),v,o:godzina(i*60)+'–'+godzina(i*60+60)})).slice(5,23)})
@@ -55,7 +55,8 @@ export async function pulpit(n,m){
 export function powroty(n,s,lista){
   const k=n.karta(s,'Warto się odezwać'),u=n.el(k,'ul','','studio-lista')
   n.el(k,'p','Dłuższa przerwa niż zwykły rytm tej osoby. Nikt nie wyśle wiadomości za Ciebie.').after(u)
-  for(const x of lista){
+  if(lista.length>8)n.el(k,'p','Pierwszych 8 osób z '+lista.length+'. Po odnotowaniu rozmowy pojawi się następna.','sub')
+  for(const x of lista.slice(0,8)){
     const e=n.el(u,'li'),t=n.el(e,'div');n.el(t,'b',x.nazwa);n.el(t,'small','zwykle co '+ile(x.rytm,'dzień','dni','dni')+', teraz przerwa '+ile(x.bezWizyty,'dzień','dni','dni'))
     n.guzik(e,'Rozmowa odbyta',async()=>{await n.os('odnotujKontakt',{konto:x.konto,wynik:'rozmowa'});return n.odswiez('Zapisano. Wrócimy do tej osoby najwcześniej za trzy tygodnie.')})
     n.guzik(e,'Później',async()=>{await n.os('odnotujKontakt',{konto:x.konto,wynik:'pozniej'});return n.odswiez('Odłożono na trzy tygodnie.')})

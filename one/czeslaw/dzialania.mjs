@@ -29,6 +29,7 @@ const typZTekstu=(t,typy)=>{
   const z=RODZAJE.find(([w])=>w.test(t))?.[1]??'Spokojny bieg'
   return typy.includes(z)?z:null
 }
+const MASZYNY=[[/biezni/,'bieznia','bieżnię'],[/rower/,'rower','rower'],[/orbitrek/,'orbitrek','orbitrek'],[/wioslarz|ergometr/,'wioslarz','wioślarz'],[/trenazer/,'trenazer','trenażer'],[/schod/,'schody','schody'],[/lustr|mirror/,'lustro','Smart Mirror'],[/\bmat[aey]\b/,'mata','matę']]
 const F=tekst=>({rodzaj:'fakt',tekst}),U=tekst=>({rodzaj:'uwaga',tekst}),H=tekst=>({rodzaj:'hipoteza',tekst})
 const brak=(czego,wzor)=>({brak:[U('Żeby przygotować propozycję, potrzebuję jeszcze: '+czego+'. Napisz na przykład: „'+wzor+'”.')]})
 const plan=p=>p.jednostki.filter(j=>j.stan!=='odpoczynek')
@@ -152,6 +153,23 @@ const DZIALANIA=[
     return {narzedzie:'nowe-zajecia',dane:{nazwa:nazwa.slice(0,60),godzina:hh,limit:Number(limit[1]??limit[2]),miejsce:sala.id},
       konsekwencje:[obok.length?H('O '+hh+' w tej sali są już zajęcia: '+[...new Set(obok.map(z=>z.nazwa))].join(', ')+'.'):F('O '+hh+' w sali '+sala.nazwa+' nie ma dziś innych zajęć.'),
         U('Zajęcia powstaną bez terminów. Dni wybiera się potem w cotygodniowym cyklu.')]}
+  }},
+  // Rezerwacja w studiu. Serwer wskazuje wolne miejsce, Czesław tylko je proponuje.
+  {wzor:/\b(zarezerwuj|rezerwuj|zapisz mnie|zapisz sie|umow mnie)\b/,role:['zawodnik'],cel:false,async przygotuj(t,d,{tekst,dzis}){
+    const m=MASZYNY.find(([w])=>w.test(t)),dzien=dataZTekstu(t,dzis),g=t.match(/\b([01]?\d|2[0-3])[:.]([0-5]\d)\b/)??t.match(/\b(?:o|na|od) ([01]?\d|2[0-3])()\b(?! ?min)/)
+    if(m){
+      if(!dzien||!g)return brak('dnia i godziny','Zarezerwuj '+m[2]+' jutro o 18:00')
+      const minuty=Number(t.match(/\b(\d{2,3}) ?min/)?.[1]??30),od=g[1].padStart(2,'0')+':'+(g[2]||'00')
+      const w=await d('studio',{temat:'miejsce',rodzaj:m[1],dzien,od,minuty}),p=w?.propozycja
+      if(!w)return null
+      if(!p)return {brak:[U('Na ten termin nie widzę wolnego stanowiska: '+m[2]+', '+dzien+' o '+od+'. W zakładce Stanowiska możesz poprosić o wiadomość, gdy się zwolni.')]}
+      return {narzedzie:'rezerwuj-stanowisko',dane:{stanowisko:p.stanowisko,nazwa:p.nazwa,dzien:p.dzien,od:p.od,minuty:p.minuty},konsekwencje:[F('Stanowisko jest teraz wolne. Rezerwacja powstanie dopiero po Twojej zgodzie, jeśli nikt Cię nie wyprzedzi.')]}
+    }
+    if(/\b(start|zawod|bieg|maraton)/.test(t)&&!/zajec|studi/.test(t))return null
+    const nazwa=tekst.replace(/^.*?\b(na|zajęcia)\b/i,'').replace(/[.!?,]/g,' ').trim().slice(0,60),w=await d('studio',{temat:'termin',nazwa,...(dzien?{dzien}:{})}),p=w?.propozycja
+    if(!w)return null
+    if(!p)return {brak:[U('Nie widzę wolnego miejsca na takie zajęcia. Podaj nazwę z grafiku albo dzień, na przykład: „Zapisz mnie na zajęcia w środę”.')]}
+    return {narzedzie:'zapisz-na-zajecia',dane:{zajecia:p.zajecia,cykl:p.cykl,nazwa:p.nazwa,dzien:p.dzien,od:p.od},konsekwencje:[F('Wolnych miejsc: '+p.wolne+'. Wejście potwierdzisz w recepcji.')]}
   }}
 ]
 

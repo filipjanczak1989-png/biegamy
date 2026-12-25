@@ -105,6 +105,31 @@ function osoba(pliki,k,druga,nr){
     // Powitanie u drugiej osoby niesie imię nowej. Znika razem z jej kontem, choć leży u kogoś innego.
     wiersze(db,'studio_komunikaty',[{...o,rodzaj:'karnet',tekst:K('komunikat'),czas:1},{org:ORG,konto:druga,rodzaj:'powitanie',tekst:K('pierwszy raz'),cel:'t'+nr,czas:1}])
     wiersze(db,'studio_pary',[{org:ORG,termin:'t'+nr,nowy:k,wita:druga,czas:1}])
+    // Inteligentna siłownia: klient z rozrachunkami i areną, a w części wierszy ta sama osoba jako obsługa.
+    wiersze(db,'studio_ksiega',[{org:ORG,klucz:id,konto:k,rodzaj:'naleznosc',kwota:100,vat:'23',opis:'Pozycja '+nr,kto:TOM,dzien:'2026-12-20',czas:1},{org:ORG,klucz:'w'+id,rodzaj:'wplata',kwota:100,vat:'23',opis:'Wpłata '+nr,kto:k,dzien:'2026-12-20',czas:1}])
+    wiersze(db,'studio_umowy',[{...o,id,karnet:id,produkt:'open',cena:100,vat:'23',wypowiedzenie:30,stan:'czynna',od:'2026-12-01',powod:K('powód rezygnacji'),czas:1,wersja:1}])
+    wiersze(db,'studio_bony',[{org:ORG,id,skrot:'s'+nr,koncowka:'0000',produkt:'open',kupil:k,wydal:TOM,do:'2027-12-20',uzyl:k,uzyto:1,czas:1}])
+    wiersze(db,'studio_identyfikatory',[{...o,id,rodzaj:'rfid',skrot:'s'+nr,koncowka:K('końcówka'),wydal:TOM,czas:1}])
+    wiersze(db,'studio_wyjscia',[{...o,lokalizacja:'a',czas:1,dzien:'2026-12-20',sposob:'reczne'}])
+    wiersze(db,'studio_goscie',[{org:ORG,id,zaprosil:k,skrot:'s'+nr,do:'2026-12-27',czas:1}])
+    wiersze(db,'studio_leady',[{org:ORG,id,nazwa:imie(k),kontakt:K('kontakt'),zrodlo:'telefon',etap:'klient',opiekun:TOM,zgoda_kontakt:1,zgoda_oferty:0,konto:k,utworzono:1,zmieniono:1,wersja:1},
+      {org:ORG,id:'o'+id,nazwa:'Zapytanie '+nr,kontakt:'zapytanie@example.test',zrodlo:'telefon',etap:'nowe',opiekun:k,zgoda_kontakt:1,zgoda_oferty:0,polecil:k,utworzono:1,zmieniono:1,wersja:1}])
+    wiersze(db,'studio_leady_wpisy',[{org:ORG,lead:id,rodzaj:'telefon',tekst:K('rozmowa o zapytaniu'),kto:TOM,czas:1},{org:ORG,lead:'o'+id,rodzaj:'telefon',tekst:'Notatka '+nr,kto:k,czas:1}])
+    wiersze(db,'studio_opiekunowie',[{...o,opiekun:TOM,czas:1}])
+    wiersze(db,'studio_odpowiedzi',[{...o,ankieta:'a',ocena:9,uwaga:K('ankieta'),czas:1}])
+    wiersze(db,'studio_polecenia',[{...o,kod:K('kod polecenia'),czas:1}])
+    wiersze(db,'studio_koszty',[{org:ORG,sprzet:'s-1',kwota:100,opis:'Koszt '+nr,dzien:'2026-12-20',kto:k,czas:1}])
+    wiersze(db,'studio_naprawy',[{org:ORG,zgloszenie:id,technik:k,przydzielil:TOM,dopuscil:TOM,uwaga:'Naprawa '+nr,czas:1}])
+    wiersze(db,'studio_przekazane',[{...o,trening:id,czas:1}])
+    wiersze(db,'studio_areny',[{org:ORG,id,lokalizacja:'a',nazwa:'Arena '+nr,rodzaj:'wspolna',minuty:20,druzyn:1,prowadzi:k,stan:'koniec',czas:1,przesuniecie:0,koniec:2,podsumowanie:'{}'}])
+    wiersze(db,'studio_areny_osoby',[{...o,arena:id,tor:1,stanowisko:'bieznia-1',pseudonim:K('pseudonim areny'),druzyna:0,cel:3000,metry:100,zrodlo:'pomiar'}])
+    wiersze(db,'studio_czekajacy',[{...o,rodzaj:'bieznia',lokalizacja:'a',dzien:'2026-12-20',od:600,do:660,czas:1}])
+    wiersze(db,'studio_stawki',[{...o,za_zajecia:1,za_godzine:1,wersja:1}])
+    wiersze(db,'studio_akceptacje',[{...o,rodzaj:'regulamin',nr:1,czas:1}])
+    wiersze(db,'studio_wydarzenia_osoby',[{...o,wydarzenie:'w',czas:1}])
+    wiersze(db,'studio_bilety',[{org:ORG,id,tytul:'Bilet '+nr,pilnosc:'zwykla',stan:'nowy',zglosil:k,czas:1,zmieniono:1}])
+    wiersze(db,'studio_bilety_wpisy',[{org:ORG,bilet:id,strona:'studio',tekst:'Wpis '+nr,kto:k,czas:1}])
+    wiersze(db,'studio_dostep',[{org:ORG,id,powod:'Powód '+nr,minuty:30,stan:'zgoda',poprosil:TOM,decyzja:k,czas:1}])
     wiersze(db,'studio_dziennik',[{org:ORG,czas:1,konto:k,czynnosc:'oferta',cel:'open'},{org:ORG,czas:1,konto:TOM,czynnosc:'kartoteka',cel:k}])
   })
   baza(pliki.proba,db=>wiersze(db,'proba',[{zakres:String(nr),nr:1,decyzja:'wczytaj'}]))
@@ -282,7 +307,7 @@ test('przerwane czyszczenie da się wznowić w każdym pliku: numer profilu znik
 
 test('każda reguła mapy jest potrzebna: bez niej zostają dane, a wykonawca albo test to zauważa',async t=>{
   // Wiersze bez numeru konta w treści. Wykonawca sam ich nie rozpozna, więc pilnuje ich tylko ta lista.
-  const bezNumeru=new Set(['heritage.heritage_podstawy','proba.proba','serie.kroki','heritage.hv_historia','heritage.hv_moderacja','heritage.hv_zgloszenia','klub.zgloszenia_wiadomosci'])
+  const bezNumeru=new Set(['heritage.heritage_podstawy','proba.proba','serie.kroki','heritage.hv_historia','heritage.hv_moderacja','heritage.hv_zgloszenia','klub.zgloszenia_wiadomosci','klub.studio_leady_wpisy'])
   const wzor=await swiat(t)
   wyczyscPliki(wzor.pliki,OLA)
   const dobrze=spis(wzor.pliki)

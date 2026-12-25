@@ -26,10 +26,12 @@ export function centrumStudia(db,{zegar,obiekt,karnety,dziennik}){
   function wykorzystanieStanowisk(k,od,koniec){
     const st=obiekt.stanowiska(k.org).filter(s=>!s.wycofane&&k.miejsca.includes(s.lokalizacja)),rez=karnety.rezerwacje(k.org,od,koniec).filter(r=>r.stan!=='odwolana')
     const sesje=k.port.zajecia().flatMap(z=>(z.sesje??[]).filter(x=>x.stanowisko&&x.koniec).map(x=>({stanowisko:x.stanowisko,dzien:wPolsce(x.start).dzien,minuty:Math.round((x.koniec-x.start)/60000)}))).filter(x=>x.dzien>=od&&x.dzien<=koniec)
+    // Trening przydzielony do maszyny bywa zrobiony w ramach rezerwacji. Liczy się dłuższe z dwojga, nigdy suma.
+    const zPlanu=db.prepare("SELECT name FROM sqlite_master WHERE name='studio_przydzialy'").get()?db.prepare("SELECT stanowisko,start,koniec FROM studio_przydzialy WHERE org=? AND stan='zakonczony' AND start IS NOT NULL").all(k.org).map(x=>({...x,dzien:wPolsce(x.start).dzien})).filter(x=>x.dzien>=od&&x.dzien<=koniec):[]
+    const otwarteLok=new Map(k.miejsca.map(l=>{let n=0;for(let d=od;d<=koniec;d=dodajDni(d,1)){const g=obiekt.otwarteW(k.org,l,d);if(g)n+=g[1]-g[0]}return [l,n]}))
     return st.map(s=>{
-      let otwarte=0
-      for(let d=od;d<=koniec;d=dodajDni(d,1)){const g=obiekt.otwarteW(k.org,s.lokalizacja,d);if(g)otwarte+=g[1]-g[0]}
-      const zajete=rez.filter(r=>r.stanowisko===s.id).reduce((n,r)=>n+r.do-r.od,0)+sesje.filter(x=>x.stanowisko===s.id).reduce((n,x)=>n+x.minuty,0)
+      const otwarte=otwarteLok.get(s.lokalizacja)
+      const zajete=Math.max(rez.filter(r=>r.stanowisko===s.id).reduce((n,r)=>n+r.do-r.od,0),Math.round(zPlanu.filter(x=>x.stanowisko===s.id).reduce((n,x)=>n+Math.min(240,(x.koniec-x.start)/60000),0)))+sesje.filter(x=>x.stanowisko===s.id).reduce((n,x)=>n+x.minuty,0)
       return {id:s.id,nazwa:s.nazwa,minuty:zajete,procent:procent(zajete,otwarte)}
     }).sort((a,b)=>b.minuty-a.minuty)
   }
@@ -48,7 +50,7 @@ export function centrumStudia(db,{zegar,obiekt,karnety,dziennik}){
   function retencja(k,koniecMies,ile=6){
     const m=[],[r,n]=koniecMies.split('-').map(Number),biezacy=dzis().slice(0,7)
     for(let i=ile;i>=0;i--)m.push(new Date(Date.UTC(r,n-1-i,1,12)).toISOString().slice(0,7))
-    const osoby=m.map(x=>osobyW(wejscia(k,x+'-01',koniecMiesiaca(x))))
+    const osoby=m.map(x=>new Set(karnety.ostatnieWizyty(k,x+'-01',koniecMiesiaca(x)).keys()))
     return m.slice(0,-1).map((x,i)=>{const wrocilo=[...osoby[i]].filter(o=>osoby[i+1].has(o)).length;return {miesiac:x,osob:osoby[i].size,wrocilo,procent:m[i+1]>=biezacy?null:procent(wrocilo,osoby[i].size)}})
   }
   function wygasajace(k,dni=14){
@@ -64,9 +66,9 @@ export function centrumStudia(db,{zegar,obiekt,karnety,dziennik}){
     return wynik.sort((a,b)=>a.dni-b.dni||Number(a.nastepny)-Number(b.nastepny)||a.nazwa.localeCompare(b.nazwa,'pl'))
   }
   function aktywnosc(k,od,koniec){
-    const nazwy=k.port.klienci(),w=wejscia(k,'2000-01-01',koniec),d=dzis()
+    const nazwy=k.port.klienci(),osob=Map.groupBy(wejscia(k,'2000-01-01',koniec),x=>x.konto),d=dzis()
     return nazwy.map(o=>{
-      const moje=w.filter(x=>x.konto===o.id),ost=moje.reduce((a,x)=>x.dzien>a?x.dzien:a,'')
+      const moje=osob.get(o.id)??[],ost=moje.reduce((a,x)=>x.dzien>a?x.dzien:a,'')
       return {konto:o.id,nazwa:o.nazwa,wizyty:moje.filter(x=>x.dzien>=od).length,razem:moje.length,ostatnio:ost||null,dniTemu:ost?roznicaDni(ost,d):null}
     }).sort((a,b)=>b.wizyty-a.wizyty||a.nazwa.localeCompare(b.nazwa,'pl'))
   }
@@ -83,11 +85,12 @@ export function centrumStudia(db,{zegar,obiekt,karnety,dziennik}){
       dni:Array.from({length:Number(koniec.slice(8))},(_,i)=>{const d=dodajDni(od,i);return {dzien:d,wejscia:w.filter(x=>x.dzien===d).length}})}
   }
   function pulpit(k){
-    const d=dzis(),t=wPolsce(zegar()).minuta,tydz=poniedzialek(d),w=wejscia(k,dodajDni(tydz,-49),d),dzisiaj=karnety.terminyDni(k,d,d)
-    const tygodnie=Array.from({length:8},(_,i)=>{const od=dodajDni(tydz,-49+7*i);return {od,wejscia:w.filter(x=>x.dzien>=od&&x.dzien<=dodajDni(od,6)).length,osoby:osobyW(w.filter(x=>x.dzien>=od&&x.dzien<=dodajDni(od,6))).size}})
-    const godziny=Array.from({length:24},(_,g)=>w.filter(x=>x.dzien>=dodajDni(d,-27)&&Math.floor(wPolsce(x.czas).minuta/60)===g).length)
+    const d=dzis(),od28=dodajDni(d,-27),t=wPolsce(zegar()).minuta,tydz=poniedzialek(d),w=wejscia(k,dodajDni(tydz,-49),d),dzisiaj=karnety.terminyDni(k,d,d)
+    const tygodnie=Array.from({length:8},(_,i)=>{const od=dodajDni(tydz,-49+7*i),kon=dodajDni(od,6),l=w.filter(x=>x.dzien>=od&&x.dzien<=kon);return {od,wejscia:l.length,osoby:osobyW(l).size}})
+    const godziny=Array(24).fill(0)
+    for(const x of w)if(x.dzien>=od28)godziny[Math.floor(wPolsce(x.czas).minuta/60)]++
     const wyl=obiekt.wylaczone(k.org),st=obiekt.stanowiska(k.org).filter(s=>!s.wycofane&&k.miejsca.includes(s.lokalizacja))
-    return {dzien:d,wejsciaDzis:w.filter(x=>x.dzien===d).length,osoby28:osobyW(w.filter(x=>x.dzien>=dodajDni(d,-27))).size,klienci:k.port.klienci().length,
+    return {dzien:d,wejsciaDzis:w.filter(x=>x.dzien===d).length,osoby28:osobyW(w.filter(x=>x.dzien>=od28)).size,klienci:k.port.klienci().length,
       dzis:dzisiaj.map(({t:x})=>({id:x.id,nazwa:x.nazwa,godzina:x.godzina,zapisani:x.zapisani,limit:x.limit,obecni:x.obecni,odwolany:x.odwolany,prowadzi:x.prowadzi,trwa:x.od<=t&&t<x.do})),
       tygodnie,godziny,stanowisk:st.length,niedostepnych:st.filter(s=>wyl.has(s.id)).length,
       zgloszen:obiekt.zgloszenia(k.org).filter(z=>z.stan!=='zamkniete'&&k.miejsca.includes(z.lokalizacja)).length,wygasajace:wygasajace(k).filter(x=>!x.nastepny).length,
@@ -129,5 +132,5 @@ export function centrumStudia(db,{zegar,obiekt,karnety,dziennik}){
       return porownaj(zJson(model.get(k.org)?.dane,ZALOZENIA),{od:dzis().slice(0,7),miesiecy:24})
     }]
   }
-  return {polecenia,wejscia,wygasajace,popularnosc,wykorzystanieStanowisk,mediana,dzienOk,naGodzine,nachodza}
+  return {polecenia,wejscia,wygasajace,retencja,popularnosc,wykorzystanieStanowisk,mediana,dzienOk,naGodzine,nachodza}
 }

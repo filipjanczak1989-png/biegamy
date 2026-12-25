@@ -40,6 +40,8 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
   // Studio OS mówi platformie, co obejmuje karnet, a tożsamości, jakie lokalizacje i stanowiska ma obiekt. Dziennik wizyt wskazuje jedno i drugie,
   // więc ten port działa także wtedy, gdy ekrany Studio OS są wyłączone.
   if(uslugi.studioOs)tozsamosc?.podlaczObiekt?.(uslugi.studioOs.struktura)
+  // Inteligentna siłownia: nowe rodzaje danych czekają na danych zmyślonych, aż opisze je polityka prywatności (moduly.mjs, zapowiedz).
+  uslugi.studioOs?.otworzSilownie(!!tozsamosc&&!moduly.polecenie('studioOs:silownia'))
   const surowa=platforma(tozsamosc?tozsamosc.dane(bazaSerii?.migawka?.wizyty):dane,Date.now,archiwum,bazaSerii,uslugi.korekty,uslugi.wyniki,uslugi.importy?.odczyt,tozsamosc?.zakresyTrenera,uslugi.terminy?.siatka,tozsamosc&&uslugi.studioOs?.pokrycie||undefined,tozsamosc&&uslugi.studioOs?.oddajStanowiska||undefined)
   const p=tozsamosc?tozsamosc.oslona(surowa):surowa
   // Samo One działa bez checkoutu Heritage. Gdy host podaje bazę, brak adaptera zatrzymuje start.

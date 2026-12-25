@@ -8,7 +8,7 @@ const katalog=[
   pakiet('pro','Coach Pro',['coach','raport'],[20,2,1,3,20]),
   pakiet('studio','Studio',['studio','coach'],[40,5,2,5,50]),
   pakiet('plus','Studio Premium',['studio','coach','raport','marka'],[100,10,5,20,100]),
-  pakiet('max','Enterprise',['studio','coach','raport','marka'],[500,30,20,100,500])
+  pakiet('max','Enterprise',['studio','coach','raport','marka'],[5000,100,50,500,500])
 ]
 const rola=(org,rola,miejsca=['a'])=>({org,rola,miejsca})
 const konta=[

@@ -11,7 +11,7 @@ export const zegar=s=>Math.floor(Math.max(0,s)/60)+':'+String(Math.max(0,Math.fl
 export const ile=(n,j,k,w)=>n+' '+(n===1?j:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?k:w)
 export const liczba=n=>n===null||n===undefined?'—':n.toLocaleString('pl-PL')
 export const DNI=['Pon','Wt','Śr','Czw','Pt','Sob','Ndz']
-export const RODZAJE=[['bieznia','Bieżnia'],['rower','Rower'],['orbitrek','Orbitrek'],['lustro','Smart Mirror'],['sila','Siła'],['mata','Mata'],['inne','Inne']]
+export const RODZAJE=[['bieznia','Bieżnia'],['rower','Rower'],['trenazer','Trenażer'],['orbitrek','Orbitrek'],['wioslarz','Wioślarz'],['schody','Schody'],['lustro','Smart Mirror'],['sila','Siła'],['mata','Mata'],['sala','Sala albo strefa'],['inne','Inne']]
 export const OBEJMUJE=[['wszystko','Wszystko'],['grupowe','Zajęcia grupowe'],['indywidualne','Treningi indywidualne'],['sala','Wejście na salę']]
 export const nazwaZ=(opcje,id)=>opcje.find(x=>x[0]===id)?.[1]??id
 export const krotko=t=>t.length>60?t.slice(0,57)+'…':t
@@ -51,6 +51,14 @@ export function klocki({root,el,przycisk,sygnal},os){
     }
     return o
   }
+  // Długa lista osób dostaje pole szukania. Zaznaczone zostają na widoku, choćby szukano już kogoś innego.
+  const DLUGA=25,bezOgonkow=t=>t.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replaceAll('ł','l')
+  function szukaj(p,etykieta,filtr){
+    const l=el(p,'label','Szukaj · '+etykieta),i=el(l,'input')
+    i.type='search';i.autocomplete='off';i.placeholder='Wpisz część nazwy'
+    i.oninput=()=>filtr(bezOgonkow(i.value.trim()))
+    return i
+  }
   // Pola formularza: n nazwa w poleceniu, e etykieta, t rodzaj, v wartość, o opcje.
   function formularz(p,pola,nazwa,akcja,{klasa='glowny'}={}){
     const f=el(p,'div','','studio-formularz'),wej={},id=klucz()
@@ -58,8 +66,16 @@ export function klocki({root,el,przycisk,sygnal},os){
       if(x.t==='wiele'){
         const g=el(f,'fieldset');el(g,'legend',x.e)
         wej[x.n]=x.o.map(([v,t])=>{const l=el(g,'label','','studio-znacznik'),i=el(l,'input');i.type='checkbox';i.checked=(x.v??[]).includes(v);l.append(t);return [v,i]})
+        if(x.o.length>DLUGA){
+          const filtr=s=>{let n=0;for(const [i,[,c]] of wej[x.n].entries())c.parentElement.hidden=!c.checked&&(!s||!bezOgonkow(x.o[i][1]).includes(s)||n++>=20)}
+          g.insertBefore(szukaj(g,x.e,filtr).parentElement,g.children[1]);filtr('')
+        }
         continue
       }
+      if(x.t==='wybor'&&x.o.length>DLUGA)szukaj(f,x.e,s=>{
+        const w=[...wej[x.n].options].filter(o=>!(o.hidden=o.disabled=Boolean(s)&&!bezOgonkow(o.text).includes(s)))
+        if(w.length&&!w.includes(wej[x.n].selectedOptions[0])){wej[x.n].value=w[0].value;wej[x.n].dispatchEvent(new Event('change'))}
+      })
       const l=el(f,'label',x.t==='tak'?'':x.e,x.t==='tak'?'studio-znacznik':x.t==='dlugi'?'studio-szeroki':'')
       const i=el(l,x.t==='wybor'?'select':x.t==='dlugi'?'textarea':'input')
       if(x.t==='tak'){i.type='checkbox';i.checked=!!x.v;l.append(x.e)}

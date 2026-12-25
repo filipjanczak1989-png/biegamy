@@ -138,7 +138,10 @@ test('propozycje: Czesław niczego nie zapisuje. Zmiana powstaje dopiero po zatw
     await assert.rejects(cz.zaproponuj(swieza,q),kod(k,powod),JSON.stringify(q))
   // Każda propozycja prowadzi do polecenia zapisu, którego Czesław sam nigdy nie woła.
   // Polecenie zapisu nie jest poleceniem odczytu. Jedyny wyjątek to celTygodnia, który w One robi jedno i drugie: odczyt woła go z pustym pytaniem.
-  for(const typ of Object.values(PROPOZYCJE).map(n=>n.typ))assert.ok(typ==='celTygodnia'||!Object.values(ODCZYTY).some(n=>n.typ===typ),typ)
+  // studioOs to jedno wejście wielu poleceń, więc liczy się polecenie w środku: odczyt pyta wyłącznie asystenta, zapis nigdy.
+  for(const typ of Object.values(PROPOZYCJE).map(n=>n.typ))assert.ok(['celTygodnia','studioOs'].includes(typ)||!Object.values(ODCZYTY).some(n=>n.typ===typ),typ)
+  for(const n of Object.values(ODCZYTY).filter(n=>n.typ==='studioOs'))for(const arg of [null,{temat:'wolne'}])assert.equal(n.q({dzis:'2026-12-23',arg}).typ,'asystent')
+  for(const n of Object.values(PROPOZYCJE).filter(n=>n.typ==='studioOs'))assert.notEqual(n.polecenie({}).typ,'asystent')
   assert.deepEqual(ODCZYTY['cel-tygodnia'].q({dzis:'2026-12-23',arg:null}),{})
 })
 
@@ -259,6 +262,8 @@ test('minimalizacja kontekstu: z odpowiedzi serwera zostają tylko pola z listy 
   for(const [nazwa,n] of Object.entries(ODCZYTY)){
     // Odczyt odcinków potrzebuje jednostki z planu, a tej w tym świecie nie ma: jego listę pól sprawdza czeslaw-sport.test.mjs.
     if(n.typ==='pomiary')continue
+    // Studio OS nie działa w tym świecie. Jego odczyt sprawdza studio-os-silownia-czeslaw.test.mjs.
+    if(n.typ==='studioOs')continue
     const rola=n.role.find(r=>sesje[r]),surowe=await s.ok(n.typ,n.q({dzis:'2026-12-23',arg:nazwa==='okres'?'miesiac':null}),sesje[rola])
     wyniki[nazwa]=JSON.stringify(n.wynik(surowe))
   }

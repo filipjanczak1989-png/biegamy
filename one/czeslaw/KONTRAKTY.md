@@ -51,6 +51,14 @@ Reguły, których nie wolno obejść po stronie klienta:
 Serwer robi to sam, gdy klient poda `powierzchnia` w poleceniu `czeslaw`: odpowiedź wraca już przycięta, z polem `prezentacja`.
 Pole `powierzchnia` nie jest uprawnieniem. Dane i tak należą do pytającego. Chroni przed ludźmi obok.
 
+### Studio jako źródło (`studioOs`, `typ:'asystent'`)
+
+Narzędzie odczytu `studio` pyta Studio OS sesją pytającego i dostaje `{temat, dzien, fakty, propozycja?}`. Tematy: `dzien`, `godziny`, `karnety`, `serwis`, `zajecia`, `trenerzy`, `przychod`, a dla klienta wolne zajęcia, stanowiska i zasady klubu. Lista ról stoi w `studio/asystent.mjs`.
+
+- Fakty nie zawierają nazwisk klientów. `przychod` widzi tylko właściciel i księgowość, zawsze jako symulację.
+- Rezerwacja stanowiska to zwykła propozycja: klient zatwierdza ją własną sesją, a kolizję sprawdza Studio OS w chwili zapisu.
+- Reguły pytań leżą w `lokalne.mjs`. Czeka na przyjęcie przez Klaudiusza II, bo to jego pliki.
+
 ## 3. Kontrakt wizualny (Astra Cloud II, animacja, robot)
 
 `prezentacja(odpowiedz, powierzchnia)` zwraca stan postaci. Animacja, głos i robot **nie interpretują tekstu**, tylko ten stan.

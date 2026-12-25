@@ -9,6 +9,25 @@ node one/zywe/start.mjs --zegarek --port-8191        # otwórz adres, który si�
 
 Za pierwszym razem studio buduje dziesięć tygodni historii. Trwa to około 20 sekund, tyle samo na Linuksie i na Windows Server w GitHubie. Każdy następny start dogania dni, w których studio było wyłączone: ludzie trenują, trener planuje następny tydzień i ogłasza kolejne zawody, zajęcia się odbywają. Trening Filipa z dnia, w którym studio zamknięto przed wieczorem, dopisuje się sam, jeśli nikt go nie wpisał.
 
+## Flagship: pełna inteligentna siłownia
+
+```bash
+node one/zywe/start.mjs --flagship
+```
+
+„BiegaMy Smart Fitness — Flagship Studio”: 500 klientów, 15 trenerów, 5 recepcjonistów, manager, technik, księgowość i właścicielka. 12 bieżni, 10 rowerów, 6 orbitreków, 4 wioślarze, 20 stanowisk siłowych, 4 lustra, 3 sale, 5 ekranów i 2 recepcje. Pierwsze uruchomienie buduje 35 dni historii, około półtorej minuty.
+
+| Kto | Co zobaczyć |
+|---|---|
+| Flora, właścicielka | „Studio OS”: mapa sali na żywo, pulpit, finanse próbne, serwis, zapytania, Arena |
+| Maks, manager | dzień klubu bez rozliczeń firmy |
+| Sewer, technik | naprawy i przeglądy, bez klientów |
+| Rita, recepcja | wejście, karta klienta, sprzedaż próbna |
+| Lena, trenerka | „Zajęcia w studiu” i prowadzenie Areny |
+| Ola, klientka | „Moje studio”: powitanie, plan na stanowisku, wynik do dziennika |
+
+Dopóki okno jest otwarte, klub żyje: maszyny wysyłają pomiary co trzy sekundy, ludzie wchodzą i wychodzą. Pomiary pochodzą z symulatora i ekran to mówi. Flagship nie dogania dni, w których był wyłączony: po przerwie uruchom go z `--od-nowa`. Nie łączy się z `--zegarek`.
+
 ## Trasa
 
 | Krok | Gdzie | Co zobaczysz |
@@ -54,6 +73,7 @@ pięcioro biegaczy, studio z kolejką, zegarek, World, Arena, ulica, zmiana plan
 | `serwer.mjs` | jeden serwer One na tych danych, z logowaniem u próbnego wydawcy |
 | `zegarek.mjs` | próbny zegarek Filipa, jeden trening dziennie |
 | `tydzien.mjs` | syntetyczny tydzień z własnym zegarem i wieczornym porównaniem modułów, raport w `TYDZIEN.md` |
+| `flagship-obsada.mjs`, `zbuduj-flagship.mjs`, `ruch.mjs` | ludzie i sprzęt Flagship, budowa historii prawdziwymi poleceniami, ruch na żywo |
 | `start.mjs` | wejście. `--przygotuj` tylko buduje, `--od-nowa` zaczyna od świeżego studia i zostawia dawne obok jako kopię |
 
 Dane leżą w `one/zywe-lokalne/` (poza repozytorium). Budowa przerwana w połowie jest odkładana na bok i zaczyna się od zera. Studio zbudowane przez inne wydanie nie zostanie zmienione: start poprosi o `--od-nowa`.
@@ -67,6 +87,7 @@ Dane leżą w `one/zywe-lokalne/` (poza repozytorium). Budowa przerwana w połow
 ## Dowody
 
 - `one/zywe.test.mjs`: budowa, doganianie dni, spójność kilometrów, planów i ulicy, zegarek, odcięcie od Bety.
+- `one/zywe-flagship.test.mjs` i `one/convergence/proba-flagship.py`: skład klubu, historia, ruch maszyn i 78 ekranów sześciu osób w Chromium.
 - `one/ulica.test.mjs`: siedem zasad ulicy, w tym usunięcie konta.
 - `one/trasa.test.mjs`: Czesław o treningu, ból bez diagnozy i bez zapisu, słowa trenera tylko w oknie One.
 - `one/convergence/proba-trasy.py`: cała trasa w prawdziwym Chromium, zapisany bieg w dzienniku i na ulicy, potem każdy ekran z menu bez surowych dat, ogonów po przecinku i pustych obrazów, na końcu telefon. Część druga: ten sam tydzień na wszystkich ekranach, cofnięta zgoda i usunięte konto.

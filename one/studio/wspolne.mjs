@@ -30,9 +30,18 @@ export const dzienOk=d=>{
   wymagaj(typeof d==='string'&&/^20\d{2}-\d{2}-\d{2}$/.test(d)&&new Date(d+'T12:00Z').toISOString().slice(0,10)===d)
   return d
 }
+// Przesunięcie strefy zmienia się tylko o pełnej godzinie, więc wystarczy zapytać o nie raz na godzinę.
+const przesuniecia=new Map()
 export const wPolsce=t=>{
-  const [dzien,czas]=strefa.format(t).split(' ')
-  return {dzien,minuta:Number(czas.slice(0,2))*60+Number(czas.slice(3,5))}
+  const h=Math.floor(Number(t)/3600000)
+  let p=przesuniecia.get(h)
+  if(p===undefined){
+    const [d,g]=strefa.format(h*3600000).split(' ')
+    if(przesuniecia.size>20000)przesuniecia.clear()
+    przesuniecia.set(h,p=Date.parse(d+'T'+g+'Z')-h*3600000)
+  }
+  const x=new Date(Number(t)+p).toISOString()
+  return {dzien:x.slice(0,10),minuta:Number(x.slice(11,13))*60+Number(x.slice(14,16))}
 }
 export const dodajDni=(d,n)=>new Date(Date.parse(d+'T12:00Z')+n*DZIEN).toISOString().slice(0,10)
 export const roznicaDni=(a,b)=>Math.round((Date.parse(b+'T12:00Z')-Date.parse(a+'T12:00Z'))/DZIEN)

@@ -15,15 +15,16 @@ export async function recepcja(n,m){
   if(n.o.lokalizacje.length>1)n.wybor(p,'Recepcja w',otwarte(n),miejsce,v=>n.idz('Recepcja',{miejsce:v}))
   const s=n.el(m,'div','','studio-siatka'),k=n.karta(s,'Wejście'),wynik=document.createElement('div')
   const odprawa=async q=>{
-    const o=await n.os('odprawa',{miejsce,...q}),wpusc=async cel=>{const w=await n.os('wpusc',{odprawa:o.odprawa,...cel});return n.odswiez(o.nazwa+' · '+(w.rodzaj==='zajecia'?'obecność na zajęciach: '+w.nazwa:'wejście zapisane'))}
+    const o=n.o.silownia&&n.ma('bramka')?await n.os('sprawdzWejscie',{miejsce,...q}):await n.os('odprawa',{miejsce,...q}),wpusc=async cel=>{const w=await n.os('wpusc',{odprawa:o.odprawa,...cel});return n.odswiez(o.nazwa+' · '+(w.rodzaj==='zajecia'?'obecność na zajęciach: '+w.nazwa:'wejście zapisane'))}
     wynik.replaceChildren()
     n.el(wynik,'h3',o.nazwa)
+    if(o.decyzja)(await import('./relacje.mjs')).decyzja(n,wynik,o)
     n.el(wynik,'p',o.karnet?opisKarnetu(o.karnet):o.wejscia?'Pojedyncze wejścia: '+o.wejscia:'Brak karnetu na wejście na salę.')
     if(o.bylJuz)n.chip(wynik,'dziś już było wejście','uwaga')
     for(const z of o.zajecia){if(z.obecny)n.el(wynik,'p',z.godzina+' · '+z.nazwa+': obecność już potwierdzona.');else if(z.teraz)n.guzik(wynik,'Wpuść na zajęcia · '+z.godzina+' '+z.nazwa,()=>wpusc({zajecia:z.id}),'glowny');else n.el(wynik,'p',z.godzina+' · '+z.nazwa+': odprawa otworzy się później.')}
     for(const r of o.rezerwacje){if(r.teraz)n.guzik(wynik,'Wpuść na stanowisko · '+r.od+' '+r.stanowisko,()=>wpusc({rezerwacja:r.id}),'glowny');else n.el(wynik,'p',r.od+' · '+r.stanowisko+': jeszcze za wcześnie.')}
     if(o.wolne)n.guzik(wynik,'Wpuść na salę',()=>wpusc({}),o.zajecia.some(z=>z.teraz)||o.rezerwacje.some(r=>r.teraz)?'':'glowny')
-    else if(!o.zajecia.some(z=>z.teraz))n.guzik(wynik,'Wydaj karnet',()=>n.idz('Klienci',{konto:klienci.find(x=>x.nazwa===o.nazwa)?.konto}))
+    else if(!o.zajecia.some(z=>z.teraz))n.guzik(wynik,'Wydaj karnet',()=>n.idz('Klienci',{konto:o.konto??klienci.find(x=>x.nazwa===o.nazwa)?.konto}))
     return 'Sprawdź, na co wpuścić tę osobę.'
   }
   const f=n.formularz(k,[{n:'kod',e:'Kod z telefonu klienta',p:'Zeskanuj albo wpisz 8 cyfr',max:13}],'Sprawdź kod',q=>odprawa({kod:q.kod.toUpperCase()}))
@@ -42,6 +43,14 @@ export async function recepcja(n,m){
   for(const x of rejestr.slice(0,40)){
     const e=n.el(u,'li'),t=n.el(e,'div');n.el(t,'b',x.nazwa);n.el(t,'small',chwila(x.czas)+' · '+x.opis+(x.sposob==='qr'?' · kod QR':x.sposob==='urzadzenie'?' · kiosk':''))
     if(x.nr)n.guzik(e,'Cofnij',async()=>{await n.os('cofnijWejscie',{nr:x.nr});return n.odswiez('Cofnięto wejście · '+x.nazwa)})
+  }
+  if(n.o.silownia&&n.ma('bramka')){
+    const f2=n.formularz(k,[{n:'numer',e:'Karta, opaska albo kod kreskowy',p:'Przyłóż do czytnika',max:64}],'Sprawdź numer',q=>odprawa(q),{klasa:''})
+    f2.wej.numer.addEventListener('keydown',e=>{if(e.key==='Enter')f2.querySelector('button').click()})
+    k.append(wynik)
+    const plus=await import('./relacje.mjs')
+    await plus.wejscia(n,s,miejsce,klienci)
+    await plus.nieobecni(n,m)
   }
   if(opieka.length&&n.kim==='R')powroty(n,s,opieka)
 }
@@ -126,10 +135,11 @@ async function kartoteka(n,m,konto){
     n.chip(e,...STAN_KARNETU[c.stan])
     if(!['czynny','przyszly'].includes(c.stan))continue
     if(!c.pauza){const r=n.rozwin(e,'Zawieś');n.formularz(r,[{n:'od',e:'Od',t:'data',v:dzisiaj()>c.od?dzisiaj():c.od,min:dzisiaj()},{n:'do',e:'Do',t:'data',v:dodaj(dzisiaj()>c.od?dzisiaj():c.od,13),min:dzisiaj()}],'Zawieś karnet',async q=>{await n.os('zawiesKarnet',{id:c.id,wersja:c.wersja,...q});return n.odswiez('Karnet zawieszony. Koniec przesunął się o tyle samo dni.')},{klasa:''})}
+    if(n.o.silownia&&n.ma('kasa'))(await import('./kasa.mjs')).zmianyKarnetu(n,e,c,x,oferta)
     if(n.kim!=='R'){const r=n.rozwin(e,'Anuluj');n.guzik(r,'Potwierdź anulowanie · '+c.nazwa,async()=>{await n.os('anulujKarnet',{id:c.id,wersja:c.wersja});return n.odswiez('Karnet anulowany.')})}
   }
   const of=oferta.filter(o=>o.aktywny)
-  if(of.length)n.formularz(k,[{n:'produkt',e:'Nowy karnet',t:'wybor',o:of.map(o=>[o.id,o.nazwa])},{n:'od',e:'Ważny od',t:'data',v:dzisiaj()}],'Wydaj karnet',async(q,id)=>{await n.os('wydajKarnet',{klucz:id,konto,...q});return n.odswiez('Wydano karnet. Klient zobaczy go w aplikacji.')})
+  if(of.length)n.formularz(k,[{n:'produkt',e:'Nowy karnet',t:'wybor',o:of.map(o=>[o.id,o.nazwa])},{n:'od',e:'Ważny od',t:'data',v:dzisiaj()}],n.o.silownia?'Wydaj bez sprzedaży':'Wydaj karnet',async(q,id)=>{await n.os('wydajKarnet',{klucz:id,konto,...q});return n.odswiez('Wydano karnet. Klient zobaczy go w aplikacji.')})
   else n.el(k,'p','Oferta jest pusta. Dodaj karnet w zakładce Karnety.')
   const u=n.karta(s,'Kartoteka')
   n.el(u,'p','Klient widzi wszystko, co tu wpiszesz. Danych o zdrowiu nie zapisuj.')
@@ -137,6 +147,7 @@ async function kartoteka(n,m,konto){
   const r=n.karta(s,'Zapisy na zajęcia'),ul=n.el(r,'ul','','studio-lista')
   if(!x.przyszle.length)n.pusto(r,'Brak zapisów.')
   for(const z of x.przyszle){const e=n.el(ul,'li');n.el(e,'b',dzien(z.data)+' '+z.godzina+' · '+z.nazwa);n.guzik(e,'Pokaż',()=>n.idz('Kalendarz',{od:poniedzialek(z.data),termin:z.id}))}
+  if(n.o.silownia)await (await import('./relacje.mjs')).kartaKlienta(n,s,konto)
   const h=n.karta(s,'Historia wizyt'),hl=n.el(h,'ul','','studio-lista')
   if(!x.historia.length)n.pusto(h,'Jeszcze bez wizyt.')
   for(const w of x.historia.slice(0,20)){const e=n.el(hl,'li');n.el(e,'b',chwila(w.czas));n.el(e,'small',w.opis)}
@@ -197,7 +208,7 @@ export async function stanowiska(n,m){
     const e=n.el(l,'li'),t=n.el(e,'div');n.el(t,'b',u.nazwa);n.el(t,'small',u.opis+(u.przy?' · '+u.przy:''));urzadzenie(e,u,true)
     if(u.online&&u.polecenia.includes('powitaj')){const r=n.rozwin(e,'Powitaj');n.formularz(r,[{n:'tekst',e:'Co powiedzieć',max:120,v:'Dzień dobry! Dobrze Cię widzieć.'}],'Wyślij powitanie',async q=>{await n.os('polecenieUrzadzenia',{id:u.id,polecenie:'powitaj',...q});return 'Wysłano. Urządzenie ma na to 10 sekund.'},{klasa:''})}
     if(u.online&&u.polecenia.includes('gest')){const r=n.rozwin(e,'Gest');n.formularz(r,[{n:'gest',e:'Gest',t:'wybor',o:kontrakt.gesty.map(x=>[x,x])}],'Wykonaj gest',async q=>{await n.os('polecenieUrzadzenia',{id:u.id,polecenie:'gest',...q});return 'Wysłano gest.'},{klasa:''})}
-    if(u.online)n.guzik(e,'Stop',async()=>{await n.os('polecenieUrzadzenia',{id:u.id,polecenie:'stop'});return 'Wysłano stop · '+u.nazwa})
+    if(u.online)n.guzik(e,'Stop',async()=>{await n.os('polecenieUrzadzenia',{id:u.id,polecenie:'stop'});return 'Wysłano stop · '+u.nazwa+'. To kończy zapis, a nie ruch maszyny.'})
     if(mozeUrz){
       n.guzik(e,u.sparowane?'Sparuj ponownie':'Sparuj',async()=>{const w=await n.os('parujUrzadzenie',{id:u.id});kod.replaceChildren();n.el(kod,'p','Kod dla „'+u.nazwa+'”. Otwórz na tym urządzeniu adres '+location.origin+'/stanowisko i wpisz:');n.el(kod,'strong',w.kod);n.el(kod,'p','Kod działa 5 minut i tylko raz.');kod.scrollIntoView({block:'center'});return 'Kod parowania jest gotowy.'})
       n.guzik(e,'Usuń',async()=>{await n.os('usunUrzadzenie',{id:u.id});return n.odswiez('Usunięto urządzenie · '+u.nazwa)})

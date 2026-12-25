@@ -18,7 +18,7 @@ async function obiekt(t,opcje){
   return x
 }
 test('kontrakt: nieznane pole, obraz, prędkość i cudza rola nie przechodzą, a lista ról jest pełna',()=>{
-  assert.deepEqual(Object.keys(ROLE),['recepcja','trener','lustro','cardio','tablet','kamera','world','ekran','robot'])
+  assert.deepEqual(Object.keys(ROLE),['recepcja','czytnik','trener','lustro','cardio','sila','tablet','kamera','world','ekran','czujnik','robot'])
   const odmowa=(kod,fn)=>assert.throws(fn,e=>e.kod===kod)
   odmowa(400,()=>sprawdzZdarzenie('kamera','obecnosc',{stan:'gotowe',obraz:'…'}))
   odmowa(400,()=>sprawdzZdarzenie('kamera','zajetosc',{zajete:true,punkty:[1]}))

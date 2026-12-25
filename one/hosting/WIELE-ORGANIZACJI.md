@@ -22,6 +22,8 @@ Stan na 25.12.2026. Beta to najwyżej 20 osób i ten dokument jej nie zmienia. O
 
 One to jeden proces, więc czas zapisu i czekania dotyczy wtedy wszystkich naraz. Mocniejszy serwer pomoże tylko o tyle, o ile szybszy jest jeden rdzeń.
 
+Kluby z tysiącem klientów, maszynami i raportami mierzy `hosting/pomiar-studia.mjs`. Granica jest ta sama: zapis na zajęcia. Pięć takich klubów działa płynnie, dwadzieścia wymaga zadań 1 i 2 (`dokumenty/STUDIO-OS.md`, „Skala”).
+
 Pomiar znalazł brak indeksu: przy każdym żądaniu baza czytała członkostwa wszystkich ludzi na serwerze. Po poprawce czekanie przy 100 organizacjach spadło z 1,8 do 0,7 s.
 
 ## Kto jak wchodzi
