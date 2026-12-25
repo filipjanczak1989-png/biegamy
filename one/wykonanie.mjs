@@ -53,9 +53,9 @@ export function wykonanie({plan,wpisy,biegi=[],reczne=[],serie=new Set(),dzis}){
   }
   // O planie trenera na kilometry rozstrzyga bramka importów. Gdy oceniła bieg i nie wskazała jednostki, automat jej nie poprawia: wybór
   // jednego z dwóch biegów nie jest zgodą na dopasowanie drugiego, a plik dodany bez planu zostaje bez planu. Własnego planu i jednostek
-  // na czas bramka nie zna.
+  // na czas bramka nie zna, także takich, które mają kilometry i przerwy w sekundach.
   const ocenione=new Set(biegi.map(para))
-  const zostawia=(j,w)=>!j.wlasny&&!pozabiegowa(j)&&ocenione.has(para(w))&&(!!j.metry||['gpx','telefon'].includes(w.dostawca))
+  const zostawia=(j,w)=>!j.wlasny&&!pozabiegowa(j)&&ocenione.has(para(w))&&(!!j.metry&&!czasPlanu(j)||['gpx','telefon'].includes(w.dostawca))
   // 3. Automat wyłącznie wtedy, gdy tego dnia jest jedna taka jednostka i jeden taki wpis.
   for(const b of biegi){
     const j=b.planned_training_id&&jednostki.find(x=>'bieg-'+x.id===b.planned_training_id)
@@ -70,7 +70,7 @@ export function wykonanie({plan,wpisy,biegi=[],reczne=[],serie=new Set(),dzis}){
     const {w,sposob}=wynik.get(j.id)??{},c=cel(j),stan=w?'wykonany':niewykonane.has(j.id)?'niewykonany':
       j.typ==='Mobilność'&&serie.has(j.data)?'wykonany':j.data>=dzis?'zaplanowany':'brak danych'
     return {...j,cel:c,stan,...(w?{wykonanie:{dostawca:w.dostawca,id:w.id,dzien:w.dzien,rodzaj:w.rodzaj??null,metry:w.metry??null,sekundy:w.czas,sposob,
-      procent:{metry:procent(w.metry,c.metry),sekundy:procent(w.czas,c.sekundy)}}}:stan==='wykonany'?{wykonanie:{sposob:'seria'}}:{}),
+      procent:{metry:procent(w.metry,c.metry),sekundy:c.metry?null:procent(w.czas,c.sekundy)}}}:stan==='wykonany'?{wykonanie:{sposob:'seria'}}:{}),
       // Wpisy, z których zawodnik może wskazać wykonanie. Obce dni dopiero przy jego własnym wyborze.
       ...(w||stan==='wykonany'?{}:{kandydaci:wpisy.filter(x=>!wziete.has(para(x))&&moze(j,x)&&odleglosc(j.data,x.dzien)<=DNI_WYBORU).map(para)})}
   }

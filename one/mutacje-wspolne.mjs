@@ -106,7 +106,7 @@ const lista=[
   ["warsztat.mjs","try{kluczOsoby(p,s,k,w.konto);nazwa=p.nazwaPodopiecznego(s,w.konto)}","try{nazwa=p.nazwaPodopiecznego(s,w.konto)}",C],
   ["warsztat.mjs","return {nazwa:q.nazwa,zrodlo:'zawodnik',jednostki:l.map((w,i)=>({nr:i+1,","return {nazwa:q.nazwa,zrodlo:'zawodnik',jednostki:l.map((w,i)=>({nr:i+1,dla:q.cel,",C],
   // Zespół, notatki, grupy, bloki.
-  ["zespol-trenera.mjs","    if(!zPlanem)return {sygnaly,ostatni}\n","",O],
+  ["zespol-trenera.mjs","    if(!zPlanem)return {sygnaly,ostatni,kontakt}\n","",O],
   ["zespol-trenera.mjs","      wymagaj((byl?.wersja??0)===q.wersja,409)\n","",C],
   ["zespol-trenera.mjs","        wymagaj(byl.wersja===q.wersja,409)\n","",C],
   ["zespol-trenera.mjs","    wymagaj(!inne.some(b=>b.od<=q.do&&b.do>=q.od),409)\n","",C],

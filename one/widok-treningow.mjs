@@ -2,6 +2,8 @@ import {formularzOceny,odczucia} from './odczucia.mjs'
 import {rozwinPomiar} from './widok-pomiaru.mjs'
 import {AKTYWNOSCI,BIEGI,GRUPY} from './rodzaje.mjs'
 import {wpisReczny} from './wpis-biegu.mjs'
+import {szczegolyTreningu,szablony,wstawSzablon} from './widok-teczki.mjs'
+import {csv,pobierz,NAGLOWKI,wierszeTreningow} from './eksport.mjs'
 
 const ZRODLA={fit:'plik FIT',gpx:'GPX · szacunek',telefon:'telefon',reczny:'wpis ręczny',biegamy:'BiegaMy.run',aktywnosc:'wpis ręczny'}
 const klucz=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
@@ -27,7 +29,13 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
   const wstep=el(root,'p',cel?'Treningi z okresu bieżącej zgody. Odczucia widzisz tylko pod tymi, które zawodnik Ci pokazał.':
     'Bieganie, rower, siła i pozostałe treningi. Pod każdym możesz zapisać, jak poszło, i pokazać to trenerowi.')
   const skroty=el(root,'div'),spis=el(root,'div','','treningi'),stopka=el(root,'div','','wiersz')
-  let zdrowie,wglad,czekaja,bezOdczuc=false
+  const beta=document.documentElement.hasAttribute('data-beta')
+  let zdrowie,wglad,czekaja,bezOdczuc=false,teczka={szczegoly:[],sprzety:[],odpowiedzi:[]}
+  const wczytajTeczke=async()=>{
+    if(!beta)return
+    const [s,g,o]=await Promise.all([api('teczka',{...zakres,rodzaj:'szczegoly'}),api('teczka',{...zakres,rodzaj:'sprzet'}),cel?api('teczka',{rodzaj:'odpowiedz'}):null])
+    teczka={szczegoly:s.wpisy,sprzety:g.wpisy,odpowiedzi:o?.wpisy??[]}
+  }
   function pokazCzekajace(lista){
     if(!cel||!lista)return
     czekaja.replaceChildren()
@@ -108,6 +116,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
     const pole=el(el(blok,'label','Odpowiedz zawodnikowi'),'textarea')
     pole.maxLength=500
     pole.rows=2
+    wstawSzablon(pole,teczka.odpowiedzi,{el,lista})
     el(blok,'p','Jedna odpowiedź do tego wpisu. Zawodnik zobaczy ją pod treningiem i dostanie znak w Moim dniu.','sub')
     przycisk(blok,'Wyślij odpowiedź',async()=>{
       const t=pole.value.trim()
@@ -154,6 +163,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
     wiersz(blok,[w.grupa==='bieg'?'Bieg · '+(w.rodzaj?w.rodzaj+(w.skad==='plan'?' (z planu)':''):'rodzaj nieoznaczony'):w.rodzaj,w.metry?[km(w.metry),'dystans']:null,[czas(w.czas),'czas'],
       w.zegarek?'zegarek':w.dawny?'BiegaMy.run':ZRODLA[w.dostawca]??'zegarek',tempo(w)?[tempo(w),'tempo']:null],{el})
     if(!cel&&w.grupa==='bieg'&&w.dostawca!=='fit')rodzajBiegu(blok,w)
+    if(beta)szczegolyTreningu(blok,w,teczka,narzedzia,()=>jeden(blok,w),cel)
     if(w.odcinki){
       el(blok,'p','Ten bieg jest przypisany do planu z odcinkami. Odczucia i odpowiedź są przy odcinkach.','sub')
       rozwinPomiar(blok,w.odcinki,cel,false,narzedzia)
@@ -165,7 +175,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
     przycisk(blok,'Wycofaj z dziennika',()=>zmien('wycofajAktywnosc',{id:w.id,wersja:w.rewizja,aktywna:false},'Trening wycofany. Możesz go przywrócić na dole dziennika.'))
   }
   async function jeden(blok,w){
-    const r=await api('treningi',{...zakres,dostawca:w.dostawca,id:w.id})
+    const [r]=await Promise.all([api('treningi',{...zakres,dostawca:w.dostawca,id:w.id}),wczytajTeczke()])
     zdrowie=r.zdrowie
     wglad=r.wgladTrenera
     if(blok.isConnected)karta(blok,r.wpisy[0])
@@ -173,7 +183,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
     if(cel)pokazCzekajace((await api('treningi',{cel})).czekaja)
   }
   async function strona(od){
-    const r=await api('treningi',{...zakres,...(od?{od}:{})})
+    const [r]=await Promise.all([api('treningi',{...zakres,...(od?{od}:{})}),wczytajTeczke()])
     if(!spis.isConnected)return
     zdrowie=r.zdrowie
     wglad=r.wgladTrenera
@@ -205,8 +215,19 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
       el(b,'span',w.dzien+' · '+w.rodzaj+' · wycofany')
       przycisk(b,'Przywróć · '+w.rodzaj+' · '+w.dzien,()=>zmien('wycofajAktywnosc',{id:w.id,wersja:w.rewizja,aktywna:true},'Trening wrócił do dziennika.'))
     }
+    if(beta&&r.ile)przycisk(stopka,'Pobierz dziennik (CSV)',async()=>{
+      const w=[]
+      for(let o=0,x;;o=x.dalej){
+        x=await api('treningi',{...zakres,...(o?{od:o}:{})})
+        w.push(...x.wpisy)
+        if(!x.dalej)break
+      }
+      pobierz('BiegaMy-dziennik.csv',csv(NAGLOWKI.treningi,wierszeTreningow(w)))
+      return 'Plik gotowy. Zapisane treningi · '+w.length+'.'
+    })
     if(od)przycisk(stopka,'Nowsze treningi',()=>strona(Math.max(0,od-10)))
     if(r.dalej)przycisk(stopka,'Wcześniejsze treningi · '+(r.ile-r.dalej),()=>strona(r.dalej))
   }
   await strona(0)
+  if(cel&&beta)await szablony(root,{el,przycisk,api})
 }

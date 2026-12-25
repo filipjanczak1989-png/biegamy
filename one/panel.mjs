@@ -181,7 +181,7 @@ function znak(b){
   b.prepend(svg)
 }
 // Menu w stałych grupach. Nazwa spoza listy (na przykład nowa wizyta albo seria mobilności) trafia na początek, do spraw na dziś.
-const GRUPY_MENU=[['Na dziś',['Mój dzień','Czesław']],['Plan i trening',['Kalendarz','Plan i wykonanie','Dziennik treningów','Generator planu','Starty','Historia']],['Wyniki',['Forma i analiza','Profil sportowy','Porównywarka','Cele','Wyzwania','Odznaki']],
+const GRUPY_MENU=[['Na dziś',['Mój dzień','Czesław']],['Plan i trening',['Kalendarz','Plan i wykonanie','Dziennik treningów','Generator planu','Siła','Starty','Sprzęt','Historia']],['Wyniki',['Forma i analiza','Profil sportowy','Porównywarka','Cele','Wyzwania','Odznaki']],
   ['Zdrowie i jedzenie',['Jedzenie','Dziennik żywieniowy','Ból i dyskomfort']],['Ludzie',['Wiadomości','Powiadomienia','Społeczność','Pojedynki','Miasto Dobra','Profil']]]
 function grupujMenu(menu){
   const wszystkie=[...menu.children],znane=GRUPY_MENU.flatMap(g=>g[1])
@@ -219,7 +219,7 @@ async function sciezki(a,datowane){
   if(!lokalny)for(const typ of ['Mój dzień','Historia','Jedzenie','Odznaki','Miasto Dobra','Społeczność']){
     przycisk(menu,typ,()=>sekcja(typ))
   }
-  if(!lokalny&&document.documentElement.hasAttribute('data-heritage'))for(const t of ['Plan i wykonanie','Dziennik treningów','Forma i analiza','Dziennik żywieniowy','Ból i dyskomfort','Profil sportowy','Porównywarka','Profil','Cele','Wyzwania','Pojedynki','Starty'])przycisk(menu,t,()=>sekcja(t))
+  if(!lokalny&&document.documentElement.hasAttribute('data-heritage'))for(const t of ['Plan i wykonanie','Dziennik treningów','Forma i analiza','Dziennik żywieniowy','Ból i dyskomfort','Profil sportowy','Porównywarka','Profil','Cele','Wyzwania','Pojedynki','Starty',...(beta?['Siła','Sprzęt']:[])])przycisk(menu,t,()=>sekcja(t))
   if(!lokalny&&document.documentElement.hasAttribute('data-czeslaw'))przycisk(menu,'Czesław',()=>sekcja('Czesław'))
   if(!lokalny&&a.studio)przycisk(menu,'Moje wizyty',()=>sekcja('Moje wizyty'))
   if(!lokalny&&a.studio&&maStudioOs)przycisk(menu,'Moje studio',studioOs)
@@ -333,7 +333,7 @@ async function api(typ,q){
   if(!r.ok)throw Object.assign(Error(String(r.status)),r.status===409||typ==='studioOs'?await r.json().catch(()=>({})):{})
   const dane=await r.json()
   // Podczas pobierania danych inna karta mogła wycofać zgodę.
-  if(['mojKalendarz','rozmowy','rozmowa','zdjecieRozmowy','zgloszoneWiadomosci','ustawieniaPowiadomien','telefon','mojePlany','podgladPlanu','mojeStarty','kalendarzZawodow','planPosilkow','listaZakupow','statystykiStartow','porownajStarty','zywienie','analiza','raportOkresu','regeneracja','warsztat','podgladWdrozenia','wdrozenia','panelTrenera','porannyBrief','bol','noweBole','profilSportowy','porownanie','porownajOsoby','notatkiTrenera','blokiPlanu','treningi','tydzienPlanu','raportTreningow','podgladFit','rozstrzygnijFit','porownaj','medale','seria','wpisyGrupy','probaAkcji','wyzwania','dzien','heritage','rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','generator','etykietaPorcji','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
+  if(['teczka','podgladZmian','kalendarzOkresu','mojKalendarz','rozmowy','rozmowa','zdjecieRozmowy','zgloszoneWiadomosci','ustawieniaPowiadomien','telefon','mojePlany','podgladPlanu','mojeStarty','kalendarzZawodow','planPosilkow','listaZakupow','statystykiStartow','porownajStarty','zywienie','analiza','raportOkresu','regeneracja','warsztat','podgladWdrozenia','wdrozenia','panelTrenera','porannyBrief','bol','noweBole','profilSportowy','porownanie','porownajOsoby','notatkiTrenera','blokiPlanu','treningi','tydzienPlanu','raportTreningow','podgladFit','rozstrzygnijFit','porownaj','medale','seria','wpisyGrupy','probaAkcji','wyzwania','dzien','heritage','rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','generator','etykietaPorcji','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
     const aktualny=()=>start.sesja===sesja&&start.generacja===generacja&&start.rewizja===rewizja
     if(!aktualny())throw Error('409')
     const k=await api('kontekst')

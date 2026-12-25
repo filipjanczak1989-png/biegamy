@@ -15,7 +15,7 @@ const DNI=371,JEDNOSTEK=400,OSOB=30
 const nazwaOk=n=>typeof n==='string'&&n.trim()===n&&n.length>0&&n.length<=80&&!/[\u0000-\u001f\u007f]/.test(n)
 const liczba=(n,a,b)=>Number.isSafeInteger(n)&&n>=a&&n<=b
 const PLAN_Z_GENERATORA={'Bieg spokojny':'Spokojny bieg','Wybieganie':'Długi bieg','Tempo':'Bieg ciągły','Interwały':'Interwały','Podbiegi':'Podbiegi','Rytmy':'Rytmy','Progresja':'Progresja','Fartlek':'Fartlek'}
-const tresc=({typ,metry,minuty,opis,odcinki,budowa})=>({typ,metry:metry??null,...(minuty===undefined?{}:{minuty}),...(opis?{opis}:{}),...(odcinki?{odcinki}:{}),...(budowa?{budowa}:{})})
+export const tresc=({typ,metry,minuty,opis,odcinki,budowa,pora,odmiana})=>({typ,metry:metry??null,...(minuty===undefined?{}:{minuty}),...(opis?{opis}:{}),...(odcinki?{odcinki}:{}),...(budowa?{budowa}:{}),...(pora?{pora}:{}),...(odmiana?{odmiana}:{})})
 
 // Inna objętość tej samej jednostki. Rozpis na odcinki zostaje bez zmian, bo przestałby się zgadzać.
 export const skaluj=(j,procent)=>{
@@ -125,7 +125,7 @@ export function warsztat(db,{terminy,plan}){
   function jednostkaSzkicu(p,s,q){
     wymagaj(klucze(q,'id','wersja','nr','jednostka')&&(q.nr===null||liczba(q.nr,1,1e6))&&(q.nr!==null||q.jednostka))
     if(q.jednostka){
-      wymagaj(Object.keys(q.jednostka).every(n=>['dzien','typ','metry','minuty','opis','odcinki','budowa'].includes(n)))
+      wymagaj(Object.keys(q.jednostka).every(n=>['dzien','typ','metry','minuty','opis','odcinki','budowa','pora','odmiana'].includes(n)))
       q={...q,jednostka:zBudowy(q.jednostka)}
     }
     return zmien(p,s,q,w=>{

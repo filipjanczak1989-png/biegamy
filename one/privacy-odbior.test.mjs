@@ -665,6 +665,11 @@ async function daneEtapow(x){
   await znajomosc(x,ania,ela)
   await s.ok('zapiszStart',{id:NR32(11),wersja:0,nazwa:'ANIA-START-TAJNY',dzien:'2027-05-10',metry:10000,cel:null},ania)
   await s.ok('zapiszWJadlospisie',{id:NR32(12),wersja:0,dzien:DZIS,pora:1,nazwa:'ANIA-JADLOSPIS-TAJNY',gramy:300,etykieta:{kcal:100,bialko:2,tluszcz:0,wegle:22},skladniki:[{nazwa:'ANIA-SKLADNIK-TAJNY',gramy:200}]},ania)
+  // Niedostępność widzi trener ze zgodą na plan. Zmianę wielu treningów i okres kalendarza sprawdza trening z tym samym znacznikiem.
+  await s.ok('zapiszTeczke',{rodzaj:'przerwa',id:NR32(16),wersja:0,dane:{rodzaj:'Wyjazd',od:'2027-05-01',do:'2027-05-03',nazwa:'ANIA-START-WYJAZD'}},ania)
+  const {wersje}=await s.ok('tydzienPlanu',{cel:'ania'},await x.piotr())
+  const w=await s.ok('zlecBieg',{cel:'ania',id:null,wersja:wersje.trener,data:'2027-05-05',typ:'Spokojny bieg',metry:7000,opis:'ANIA-START-ZALECENIE'},await x.piotr())
+  x.naraz={wersja:w.wersja,id:[w.id],co:'objetosc',procent:50}
   await s.ok('zapiszZakupy',{wersja:0,wlasne:[{nazwa:'ANIA-ZAKUP-TAJNY',kupione:false}]},ania)
   // World zna tylko kod drużyny, który osoba wpisała sama. Nikt spoza tej drużyny nie ma go zobaczyć.
   await s.ok('atlas',{op:'klub',klub:'ANIA-WORLD',ramka:'miedz'},ania)
@@ -687,7 +692,7 @@ const SUROWY=readFileSync(tu('widoki/konta.jpg'))
 const EXIF=Buffer.concat([Buffer.from('Exif\0\0'),Buffer.from('MM\0*\0\0\0\x08\0\0\0\0\0\0'),Buffer.from('ANIA-GPS-TAJNE-MIEJSCE')])
 const JPEG_Z_MIEJSCEM=Buffer.concat([SUROWY.subarray(0,2),Buffer.from([0xff,0xe1,(EXIF.length+2)>>8,(EXIF.length+2)&255]),EXIF,SUROWY.subarray(2)]).toString('base64')
 // Do kształtów wspólnych: stan World i tydzień, w którym Ania ma start (jeden kalendarz osoby).
-const ksztaltyZdjec=x=>[{op:'stan'},{od:'2027-05-10'},...[x.fotoEli,x.fotoTrenera].flatMap(id=>[{id,mini:false},{id,mini:true},{id,mini:false,cel:'ania'},{id,mini:false,z:'ania'}])]
+const ksztaltyZdjec=x=>[{op:'stan'},{rodzaj:'przerwa'},{cel:'ania',rodzaj:'przerwa'},{od:'2027-05-01',do:'2027-05-31'},{cel:'ania',od:'2027-05-01',do:'2027-05-31'},{cel:'ania',...x.naraz},{...x.naraz},{od:'2027-05-10'},...[x.fotoEli,x.fotoTrenera].flatMap(id=>[{id,mini:false},{id,mini:true},{id,mini:false,cel:'ania'},{id,mini:false,z:'ania'}])]
 
 test('odbiór 11 · własne starty, jadłospis, zakupy i rozmowy zawodników: tylko właścicielka i jej rozmówczyni, w kopii danych i do usunięcia',async t=>{
   const x=await swiatBety(t),{s}=x

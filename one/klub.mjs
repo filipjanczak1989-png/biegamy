@@ -11,6 +11,8 @@ import {zawody} from './zawody.mjs'
 import {jadlospis} from './jadlospis.mjs'
 import {warsztat} from './warsztat.mjs'
 import {zespol} from './zespol-trenera.mjs'
+import {teczka} from './teczka.mjs'
+import {operacjePlanu,kalendarzOkresu} from './operacje-planu.mjs'
 import {dziennikBolu} from './bol.mjs'
 import {czeslaw as silnikCzeslawa} from './czeslaw/silnik.mjs'
 import {porownywarka} from './porownywarka.mjs'
@@ -175,9 +177,15 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona,telefon=null}={})
     const planOsoby=planZawodnika(db,{terminy:kalendarz,rozmowy:()=>dziennikRozmow})
     const analizy=analiza(db,{plan:planOsoby,rozmowy:dziennikRozmow,starty:(...a)=>samemu.starty.widoczne(...a)})
     const bole=dziennikBolu(db)
-    const szkice=warsztat(db,{terminy:kalendarz,plan:planOsoby}),grupaTrenera=zespol(db,{terminy:kalendarz,plan:planOsoby,rozmowy:dziennikRozmow,trener:szkice.trener,kluczOsoby:szkice.kluczOsoby,sygnalyFormy:analizy.sygnalyOsoby,starty:(...a)=>samemu.starty.widoczne(...a),bol:bole.stanOsoby})
+    const szkice=warsztat(db,{terminy:kalendarz,plan:planOsoby}),grupaTrenera=zespol(db,{terminy:kalendarz,plan:planOsoby,rozmowy:dziennikRozmow,trener:szkice.trener,kluczOsoby:szkice.kluczOsoby,sygnalyFormy:analizy.sygnalyOsoby,starty:(...a)=>samemu.starty.widoczne(...a),bol:bole.stanOsoby,
+      pisal(p,s,konto){
+        const org=p.kontekst(s).org,strona=parySkrzynki(org,konto,p.rozmowa(s,konto))
+        return stronaSkrzynki(org,konto,strona('trener'),strona('zawodnik'),p.odbiorcaOceny(s,konto)).find(w=>w.autor===strona('trener'))?.data??null
+      }})
     const samemu=samodzielny(db,{terminy:kalendarz,plan:planOsoby,szkice,prognozy:analizy.prognozyOsoby,zmianaZawodow:w=>oZawodach.zmiana(w),dawneCele:celeBezDystansu(db)})
     const oZawodach=zawody(db,{terminy:kalendarz,plan:planOsoby,starty:samemu.starty,rekordy:analizy.rekordy})
+    const teczkaOsob=teczka(db,{terminy:kalendarz,plan:planOsoby,starty:(p,s,cel)=>samemu.starty.widoczne(p,s,planOsoby.strona(p,s,cel))}),naraz=operacjePlanu(db,{terminy:kalendarz,plan:planOsoby,szkice})
+    const okresKalendarza=kalendarzOkresu({plan:planOsoby,bloki:(...a)=>grupaTrenera.polecenia.blokiPlanu(...a),starty:samemu.starty.widoczne,teczka:teczkaOsob.cicho,zmiany:naraz.zmiany,dawne:kalendarz.dawne})
     const importy=bramka(db,kalendarz,{dopuszczona})
     const ustawienia=ustawieniaPowiadomien(db),naTelefon=push(db,{port:telefon,wyciszona:ustawienia.wyciszona})
     // Dawne próby miały stałe pary. Ich wpisy pozostają w pierwotnej rozmowie.
@@ -468,6 +476,6 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona,telefon=null}={})
         return {zapisano:true,powtorzenie:!wynik.changes}
       }
     }
-    return {czeslaw:host=>silnikCzeslawa({db,...host}),studioOs:studioOs(db,{terminy:kalendarz}),zegarek:zegarek&&(host=>zegarek({db,importy,terminy:kalendarz,...host})),dawne:host=>dawne({db,importy,aktywnosci,terminy:kalendarz,starty:samemu.starty,...host}),importy,wyniki,wykonaj,medale,koryguj,korekty,terminy:kalendarz,rozmowy:dziennikRozmow,plan:planOsoby,rozmowyOsob,ustawienia,telefon:naTelefon.aktywne,trener:{...szkice.polecenia,...grupaTrenera.polecenia,...bole.polecenia,...porownania.polecenia,...oSobie.polecenia,...analizy.polecenia,...samemu.polecenia,...oZawodach.polecenia,...rozmowyOsob.polecenia,...ustawienia.polecenia,...naTelefon.polecenia,...dziennikJedzenia(db,{dzien:dzienJedzenia}).polecenia,...jadlospis(db).polecenia},aktywnosci,sesje:historiaSerii(db,wpis,medal),zamknij(){grupaTrenera.zamknij();db.close()}}
+    return {czeslaw:host=>silnikCzeslawa({db,...host}),studioOs:studioOs(db,{terminy:kalendarz}),zegarek:zegarek&&(host=>zegarek({db,importy,terminy:kalendarz,...host})),dawne:host=>dawne({db,importy,aktywnosci,terminy:kalendarz,starty:samemu.starty,...host}),importy,wyniki,wykonaj,medale,koryguj,korekty,terminy:kalendarz,rozmowy:dziennikRozmow,plan:planOsoby,rozmowyOsob,ustawienia,telefon:naTelefon.aktywne,trener:{...szkice.polecenia,...grupaTrenera.polecenia,...bole.polecenia,...porownania.polecenia,...oSobie.polecenia,...analizy.polecenia,...samemu.polecenia,...oZawodach.polecenia,...rozmowyOsob.polecenia,...ustawienia.polecenia,...naTelefon.polecenia,...dziennikJedzenia(db,{dzien:dzienJedzenia}).polecenia,...jadlospis(db).polecenia,...teczkaOsob.polecenia,...naraz.polecenia,kalendarzOkresu:okresKalendarza},aktywnosci,sesje:historiaSerii(db,wpis,medal),zamknij(){grupaTrenera.zamknij();db.close()}}
   }catch(e){db.close();throw e}
 }

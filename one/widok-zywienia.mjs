@@ -3,6 +3,7 @@ import {PRODUKTY,PRZEPISY,ZRODLO} from './biblioteka-jedzenia.mjs'
 import {prosbaOZgode} from './odczucia.mjs'
 import {widokJadlospisu} from './widok-jadlospisu.mjs'
 import {wykres,kafel,plytki,pierscien,karta,KOLORY} from './signature.mjs'
+import {widokNawodnienia} from './widok-teczki.mjs'
 import '../js/tekst.mjs'
 import '../js/przepisy-szukaj.mjs'
 
@@ -133,6 +134,7 @@ export async function widokZywienia(n){
       })
       u.setAttribute('aria-label','Usuń · '+nazwa)
     })
+    if(document.documentElement.hasAttribute('data-beta'))await widokNawodnienia(miejsce,data,n,wolno)
     formularz=wolno?wpisz(miejsce,x):null
     tydzienJedzenia(miejsce,x.tydzien,n)
   }
