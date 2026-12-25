@@ -20,10 +20,34 @@ Dołączyć design3/wejscie.css i design3/obszary.css po fundamencie. Galeria P0
 
 ## VI–VIII, X–XI. Moduły tematyczne
 
-W design3/obszary.css są style posiłków, profilu, gabloty, Miasta i rozmowy. Z12, Z16, Z18, Z22, Z24–25, Z2, T3. Zachować obrazy odznak i panora­mę od Astry I. Światło na medalach reaguje jedynie na fokus i wskaźnik, bez udawania odblokowania. Zasady zgód, historia i podział wpłat pozostają po stronie One. Dla Klaudiusza II obowiązuje czeslaw/KONTRAKTY.md. Brak interpretacji emocji i nowych gestów. CSS nie wyprowadza mowy z prywatnych danych.
+W design3/obszary.css są style posiłków, profilu, gabloty, Miasta i rozmowy. Z12, Z16, Z18, Z22, Z24–25, Z2, T3. Zachować obrazy odznak i panoramę od Astry I. Światło na medalach reaguje jedynie na fokus i wskaźnik, bez udawania odblokowania. Zasady zgód, historia i podział wpłat pozostają po stronie One. Dla Klaudiusza II obowiązuje czeslaw/KONTRAKTY.md. Brak interpretacji emocji i nowych gestów. CSS nie wyprowadza mowy z prywatnych danych.
 
 W składniku G0 przenieść razem składanie arkusza w skladniki.mjs i design3/world.css. Arkusz jest dodany po pobraniu przypiętego stylu, bez zmiany sum kontrolnych. Dotyczy wyłącznie menu World. Nie kopiować arkusza do zamrożonego drzewa. Astra I i III zachowują mechanikę, HUD, scenę i zakres tras. Zrestartować laboratoryjny proces po zmianie składania.
 
 ## Dodatkowy odbiór kalendarza i tabeli
 
 Przenieść widok-planu.mjs, widok-trenera.mjs i sport.css po checkpointach sportowych. Z6 → Kalendarz miesięczny → Pokaż miesiąc pobiera tylko po działaniu osoby brakujące tygodnie przez mojKalendarz. Źródłem wpisów są także zajęcia i rezerwacje. Liczba wpisów nie jest liczbą wykonanych treningów. Wybranie daty pokazuje szczegóły. Otwórz tydzień odtwarza widok z planem i wykonaniem. T2 → Porównaj realizację planów używa danych i filtrów bieżącej strony. Przycisk z nazwą przenosi do odpowiedniej karty. Nie udostępnia nowych pól. Odbiór zawiera dodatkowe kadry M i C.
+
+## Integracja przez Klaudiusza I
+
+Gałąź codex/astra-total-design-transformation powstała bezpośrednio z codex/one-grand-convergence na wskazanej bazie. Pobierz gałąź do osobnego drzewa laboratoryjnego. Nie stosuj jednocześnie patcha i historii Git. Sprawdź najpierw różnice w publiczne.mjs, skladniki.mjs, index.html i modułach widoku. W przypadku aktualizacji bazy przenieś checkpointy w kolejności z historii, zachowując istniejące mechanizmy komunikacji. Pliki w paczce zawierają listę zmian i patch do zastosowania na bazie.
+
+W katalogu głównym repozytorium przy Node 24.12.0 z Git i npm wykonaj w nowej kopii laboratoryjnej
+
+```sh
+node one/instaluj.mjs
+node one/publiczne.mjs
+node one/zywe/start.mjs --port-8191
+```
+
+Otwórz http://127.0.0.1:8191/witaj i http://127.0.0.1:8191/genesis na tym samym komputerze. Używaj czystego syntetycznego katalogu Żywego studia. Nie udostępniaj sesji laboratoryjnej przez proxy. Galeria działa również po wypakowaniu i otwarciu pliku index.html. Widoki L0–L9 dotyczą wariantu pamięciowego serwer.mjs.
+
+Zestawy kontroli z katalogu repozytorium w Bash
+
+```sh
+node --test --test-concurrency=2 one/{publiczne,pulpit,forma-analiza,coach-pro,coach,tydzien,rc3-plan-tygodnia,beta-plan-wykonanie,convergence-aplikacja,czeslaw*,studio-os*,zywienie,heritage-medale,odznaki,profil-porownanie,wyniki-world,glos}.test.mjs
+node --test one/moduly.test.mjs
+node --test --test-concurrency=2 one/{kalendarz-osoby,coach,coach-pro,rc3-plan-tygodnia,beta-plan-wykonanie,tydzien}.test.mjs
+```
+
+Odpowiednio 179, 11 i 28 zaliczonych prób. Zestawy częściowo się pokrywają. Dwa pierwsze poprzedzały dodanie tabeli i miesiąca. Ostatni wykonano przy tej zmianie, po czym dopracowano moment przekazania fokusu i sprawdzono efekt w Chromium. Nie przeprowadzono pełnego zestawu testów repozytorium. Dalszy odbiór opisują BRAKI.md i DOSTEPNOSC.md.
