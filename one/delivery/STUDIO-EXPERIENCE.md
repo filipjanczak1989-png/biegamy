@@ -1,6 +1,6 @@
 # Studio w Centrum II na Windows
 
-**Od 25.12.2026, 01:50 przycisk otwiera zamrożone wspólne wydanie `3e2d68459f4c5794409ab52a8bca67248d5a3e56`, folder `../wspolne-3e2d6845`.** W poleceniach poniżej użyj tego SHA i folderu. Wyniki prób na końcu dotyczą wcześniejszego `56d0ecc9` i na nowym wydaniu trzeba je powtórzyć.
+**Od 25.12.2026 przycisk otwiera następne wspólne wydanie `b962df1ec3bf15a0cfc8873740036da8bc59763b`, folder `../wspolne-b962df1e`.** Zawiera ono w całości zamrożony kandydat `3e2d6845`, a do tego Studio OS, World z doliną Świetlika, strony publiczne, aplikację na telefon i Czesława. W poleceniach poniżej użyj tego SHA i folderu. Wyniki prób na końcu dotyczą wcześniejszego `56d0ecc9` i na nowym wydaniu trzeba je powtórzyć. Co przejść na Windows: `one/convergence/PAKIET-WINDOWS.md` w folderze wydania.
 
 Użyj dotychczasowego skrótu BiegaMy Centrum II. Jeśli poprzedni panel jest otwarty, zamknij okno i otwórz skrót ponownie po zakończeniu poprzedniej sesji. Wydanie laboratoryjne One ma SHA 56d0ecc995a8d22c4798af25c575d54e959e11d0. Przycisk wspólnego wydania pochodzi z c2a11b4366aa19adcafd3b9e74dcb581859107eb. Nie jest to nominacja do Bety.
 
