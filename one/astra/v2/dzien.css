@@ -1,0 +1,484 @@
+.welcome {
+  margin: 28px 0;
+}
+.welcome h1 {
+  font-size: clamp(42px, 4vw, 82px);
+}
+.welcome svg,
+.last svg {
+  color: var(--accent);
+}
+.panorama {
+  isolation: isolate;
+  position: relative;
+  overflow: hidden;
+  border-radius: 26px;
+  padding: 3vw;
+  color: white;
+  background: #140f0d;
+  --accent: #ff773b;
+}
+.photo,
+.panorama:after {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  background: url(../tor.webp) 74% center/cover;
+}
+.panorama:after {
+  content: "";
+  z-index: -1;
+  background:
+    linear-gradient(90deg, #09090af5, transparent 83%),
+    linear-gradient(0deg, #09090af5, transparent 57%);
+}
+.a0,
+.a4,
+.a6 {
+  background-image: url(sport.webp);
+  background-size: max(100%, 300cqh) auto;
+  background-position: 76% top;
+}
+.photo {
+  container-type: normal;
+}
+.panorama {
+  container-type: size;
+  min-height: 490px;
+}
+.a4 {
+  background-position: 78% center;
+}
+.a6 {
+  background-position: 78% bottom;
+}
+.a3,
+.a5 {
+  background-image: url(world.webp);
+  background-position: 40% center;
+}
+.task h2 {
+  margin: 21px 0 16px;
+  font-size: clamp(60px, 6.6vw, 150px);
+}
+.task p {
+  color: white;
+  font-size: 18px;
+  margin: 0 0 24px;
+}
+#sync {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  font-size: 14px;
+}
+.track {
+  margin-top: 32px;
+  width: min(760px, 68%);
+  font-size: 15px;
+}
+#blocks {
+  display: flex;
+  gap: 4px;
+  height: 80px;
+  margin-block: 6px;
+}
+#blocks button {
+  align-items: end;
+  min-width: 0;
+}
+#blocks button:after {
+  content: "";
+  width: 100%;
+  height: var(--h);
+  border-radius: 4px 4px 0 0;
+  background: #ff722e;
+  transform-origin: bottom;
+  animation: strike 0.55s;
+}
+#blocks button:nth-child(odd):after {
+  background: #aaa7a4;
+}
+#blocks button[aria-pressed="true"]:after,
+#blocks button:hover:after {
+  background: white;
+}
+#scale {
+  color: #d7d4d0;
+  font-size: 13px;
+}
+.coach {
+  padding-block: 22px;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  border-bottom: 1px solid var(--line);
+}
+.tag {
+  color: var(--accent);
+  flex: none;
+}
+.timeline {
+  padding: 28px 0;
+}
+#week {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin: 18px 0 0;
+}
+#week button {
+  display: flex;
+  flex-direction: column;
+  border-right: 1px solid var(--line);
+  font-size: 14px;
+  position: relative;
+  padding: 16px 0;
+  border-radius: 3px;
+  gap: 10px;
+}
+#week button[aria-pressed="true"] {
+  color: var(--bg);
+  background: var(--ink);
+  border-radius: 14px;
+}
+#week button > svg:last-child,
+.status {
+  position: absolute;
+  top: 10%;
+  right: 8%;
+  color: var(--accent);
+  font-size: 11px;
+}
+#week button[aria-pressed="true"] .status {
+  color: inherit;
+}
+.level,
+.ticks {
+  display: flex;
+  gap: 3px;
+  height: 5px;
+  width: 62%;
+}
+.level i,
+.ticks i {
+  flex: 1;
+  background: #89898966;
+  transform: skew(-20deg);
+}
+.level .on,
+.ticks .done {
+  background: var(--brand);
+}
+.ticks {
+  width: 92px;
+  height: 10px;
+}
+.insights {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  border-top: 1px solid var(--line);
+  gap: 7vw;
+  padding-block: 4vw;
+}
+.insights h2 {
+  margin: 18px 0 24px;
+  font-size: clamp(46px, 4vw, 100px);
+}
+#trends button {
+  display: grid;
+  width: 100%;
+  grid-template-columns: 1fr 1.8fr 1fr;
+  gap: 12px;
+  padding: 10px 0;
+  text-align: left;
+  border-bottom: 1px solid var(--line);
+}
+#trends svg {
+  width: 100%;
+  height: 50px;
+  color: var(--accent);
+}
+#trends button:nth-child(even) svg {
+  color: var(--blue);
+}
+#trends strong {
+  text-align: right;
+}
+#trends [aria-pressed="true"] {
+  color: var(--accent);
+}
+#note {
+  font-size: 14px;
+  line-height: 1.9;
+  max-width: none;
+}
+.assistant {
+  padding-block: 10px 30px;
+}
+#start {
+  padding: 28px;
+  background: var(--panel);
+  border-radius: 20px;
+}
+#start .ticks {
+  width: 100%;
+  height: 32px;
+  margin: 26px 0 14px;
+  gap: 6px;
+}
+.last {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 30px;
+}
+.last h3 {
+  margin-top: 12px;
+}
+#steps > div {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+[data-mode="light"] .panorama {
+  border-radius: 2px;
+}
+[data-mode="light"] .photo {
+  filter: saturate(0.8) brightness(1.13);
+}
+[data-mode="light"] #start {
+  background: #f4dfca;
+}
+@media (min-width: 1200px) {
+  .panorama {
+    min-height: calc(340px + 13vw);
+  }
+}
+@media (max-width: 1100px) {
+  .task h2 em {
+    display: block;
+  }
+  .panorama {
+    min-height: 560px;
+  }
+  .track {
+    width: 85%;
+  }
+  .insights {
+    grid-template-columns: 1fr;
+  }
+  .status {
+    display: none;
+  }
+  #week button > svg:last-child {
+    top: 43%;
+  }
+}
+@media (max-width: 760px) {
+  .welcome {
+    margin: 18px 0;
+    gap: 6px;
+  }
+  .welcome a {
+    font-size: 13px;
+  }
+  .welcome h1 {
+    font-size: 10vw;
+  }
+  .panorama {
+    padding: 22px 16px;
+    min-height: 520px;
+    container-type: normal;
+  }
+  .photo {
+    background-position: 73% center;
+  }
+  .a0,
+  .a4,
+  .a6 {
+    background-size: 1650px auto;
+    background-position: 79% top;
+  }
+  .a6 {
+    background-position: 79% bottom;
+  }
+  .a4 {
+    background-position: 79% center;
+  }
+  .panorama:after {
+    background:
+      linear-gradient(90deg, #080809df, transparent 98%),
+      linear-gradient(0deg, #09090a 7%, transparent 90%);
+  }
+  .task h2 {
+    font-size: 12vw;
+    margin-top: 28px;
+  }
+  .task p {
+    font-size: 15px;
+    max-width: 23ch;
+  }
+  .task .row {
+    flex-direction: column;
+    align-items: start;
+    gap: 14px;
+  }
+  .track {
+    width: 100%;
+    font-size: 13px;
+  }
+  .track .between {
+    gap: 4px;
+  }
+  #blocks {
+    gap: 2px;
+    height: 66px;
+  }
+  .coach {
+    display: block;
+    font-size: 15px;
+  }
+  .coach span {
+    margin-bottom: 8px;
+  }
+  .timeline > .between {
+    gap: 8px;
+  }
+  .timeline .row {
+    font-size: 13px;
+    gap: 7px;
+  }
+  .timeline .ticks {
+    width: 38px;
+  }
+  #week {
+    margin-inline: -6px;
+  }
+  #week button {
+    font-size: 13px;
+    text-align: center;
+    padding: 12px 0;
+  }
+  #week b {
+    display: block;
+    font-size: 15px;
+  }
+  #week .kind {
+    display: none;
+  }
+  #week button > svg:last-child {
+    position: static;
+    width: 16px;
+    height: 16px;
+  }
+  .status {
+    display: block;
+    position: static;
+    height: 16px;
+  }
+  #trends button {
+    grid-template-columns: 1fr 1.2fr 1fr;
+    font-size: 14px;
+  }
+  #start {
+    padding: 20px;
+  }
+  .assistant {
+    align-items: start;
+  }
+}
+.structure {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.structure .prev {
+  transform: rotate(180deg);
+}
+#blocks {
+  flex: 1;
+}
+.structure .circle {
+  flex: none;
+  background: #1119;
+}
+.panorama {
+  container-type: normal;
+  min-height: auto;
+}
+.a0,
+.a4,
+.a6 {
+  background-size: cover;
+  height: 300%;
+}
+.a0 {
+  top: 0;
+}
+.a4 {
+  top: -100%;
+}
+.a6 {
+  top: -200%;
+}
+#week button[aria-pressed="true"] svg:last-child {
+  color: inherit;
+}
+@media (max-width: 760px) {
+  .track {
+    margin-top: 24px;
+  }
+  .structure {
+    gap: 4px;
+  }
+  .task h2 {
+    font-size: min(12vw, 76px);
+  }
+}
+#week button:hover {
+  background: var(--panel);
+}
+#week button[aria-pressed="true"]:hover {
+  background: var(--ink);
+}
+#trends button[aria-pressed="true"] {
+  border-bottom-color: var(--accent);
+}
+#trends svg {
+  overflow: visible;
+}
+#trends button[aria-pressed="true"] svg line {
+  animation: ink 0.55s both;
+  stroke-dasharray: 70;
+}
+@keyframes ink {
+  from {
+    stroke-dashoffset: 70;
+  }
+}
+#note {
+  background: var(--panel);
+  padding: 16px;
+  border-radius: 14px;
+}
+#note .days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  margin-top: 16px;
+  gap: 4px;
+  text-align: center;
+  line-height: 1.35;
+}
+#note .days b {
+  display: block;
+  color: var(--ink);
+  font-size: 12px;
+  padding-bottom: 8px;
+}
+#note .days span {
+  font-size: 13px;
+}
+@media (max-width: 760px) {
+  #note .days {
+    grid-template-columns: repeat(4, 1fr);
+    row-gap: 12px;
+  }
+}

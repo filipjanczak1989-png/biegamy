@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="theme.js"></script>
+    <link rel="stylesheet" href="core.css" />
+    <link rel="stylesheet" href="bieg.css" />
+    <title>Analiza biegu · BiegaMy One</title>
+  </head>
+  <body>
+    <header></header>
+    <main>
+      <div class="wrap between heading">
+        <div>
+          <div class="eyebrow">Wtorek, 17 czerwca · 07:12</div>
+          <h1>Wtorkowe odcinki<em>.</em></h1>
+        </div>
+        <button class="action" id="share" data-icon="share-2">
+          Udostępnij
+        </button>
+      </div>
+      <section class="map" aria-label="Fikcyjna trasa demonstracyjna">
+        <div id="surface">
+          <canvas
+            aria-label="Pętla wzdłuż rzeki z podziałem na kilometry"
+          ></canvas>
+          <div id="markers"></div>
+        </div>
+        <div class="maptools">
+          <button
+            id="plus"
+            class="circle"
+            aria-label="Przybliż"
+            data-icon="plus"
+          ></button
+          ><button
+            id="minus"
+            class="circle"
+            aria-label="Oddal"
+            data-icon="minus"
+          ></button
+          ><button
+            id="reset"
+            class="circle"
+            aria-label="Przywróć widok"
+            data-icon="rotate-ccw"
+          ></button>
+        </div>
+        <div class="playback">
+          <button
+            id="play"
+            class="circle"
+            aria-label="Odtwórz trasę"
+            data-icon="play"
+          ></button
+          ><output id="km"></output
+          ><select id="color" aria-label="Kolor śladu">
+            <option value="s">Tempo</option>
+            <option value="h">Tętno</option>
+          </select>
+        </div>
+        <div class="legend"></div>
+      </section>
+      <div class="wrap">
+        <div class="metrics"></div>
+        <section class="plot">
+          <div class="between">
+            <h3>Przebieg biegu</h3>
+            <div class="row">
+              <select id="first" aria-label="Parametr główny"></select
+              ><select id="second" aria-label="Porównaj z">
+                <option value="">Bez porównania</option>
+              </select>
+            </div>
+          </div>
+          <div class="between">
+            <div id="read" class="row"></div>
+            <canvas
+              id="mini"
+              width="288"
+              height="120"
+              aria-label="Pozycja na pętli"
+            ></canvas>
+          </div>
+          <div class="graph">
+            <canvas aria-hidden="true"></canvas
+            ><input
+              id="seek"
+              type="range"
+              min="0"
+              max="200"
+              value="94"
+              aria-label="Pozycja na trasie"
+            />
+          </div>
+          <div class="between ranges">
+            <label
+              >Od
+              <select id="from"></select></label
+            ><label
+              >Do
+              <select id="to"></select></label
+            ><button id="all">Cały bieg</button><output id="fragment"></output>
+          </div>
+        </section>
+        <div class="columns">
+          <section>
+            <div class="eyebrow">Plan a wykonanie</div>
+            <h2>4 × 1 km</h2>
+            <p>
+              Cel 4:10 /km · 500 m truchtu po każdym odcinku. Po 2 km na
+              rozgrzewkę i schłodzenie.
+            </p>
+            <div id="laps"></div>
+            <p>Wybierz odcinek, żeby zobaczyć jego przebieg.</p>
+            <div id="zones"><h3>Strefy tętna</h3></div>
+          </section>
+          <section>
+            <div class="eyebrow">Podsumowanie</div>
+            <h2>Równe <em>tempo.</em></h2>
+            <p>Wszystkie 4 odcinki w granicach 3 sekund od planu.</p>
+            <button id="record" data-icon="trophy">
+              Rekord odcinka · 4:07
+            </button>
+            <p>Wśród czterech powtórzeń. Brak historii rekordów życiowych.</p>
+            <details open>
+              <summary>Odczucia · 7/10</summary>
+              <p>
+                Ciężko, ale pod kontrolą. Na trzecim odcinku musiałam zwolnić na
+                zakręcie.
+              </p>
+            </details>
+            <details open>
+              <summary>Od trenera</summary>
+              <p>
+                Najwolniejszy i najszybszy odcinek dzieli tylko 6 sekund. Dobra
+                kontrola, szczególnie na końcu.
+              </p>
+            </details>
+            <div class="assistant">
+              <div>
+                <h3>Czesław <em>· demo</em></h3>
+                <p>
+                  Ostatni odcinek był o 4 sekundy szybszy od pierwszego.
+                  Porównaj ich tętno i opowiedz trenerowi, jak odczułaś
+                  końcówkę.
+                </p>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+      <dialog id="win" aria-labelledby="award">
+        <form method="dialog">
+          <button class="circle" aria-label="Zamknij" data-icon="x"></button>
+        </form>
+        <div class="eyebrow">BiegaMy One · demo</div>
+        <h2 id="award"></h2>
+        <p id="subtitle"></p>
+        <button class="action" id="create">Przygotuj grafikę</button>
+      </dialog>
+      <dialog id="studio" aria-label="Studio grafik">
+        <form method="dialog">
+          <button class="circle" aria-label="Zamknij" data-icon="x"></button>
+        </form>
+        <div class="eyebrow">Grafika · dane demo</div>
+        <canvas></canvas>
+        <div class="between">
+          <select id="style" aria-label="Szablon">
+            <option>Minimal</option>
+            <option>Plakat</option>
+            <option>Mapa</option></select
+          ><select id="ratio" aria-label="Proporcje">
+            <option>9:16</option>
+            <option>4:5</option>
+            <option>1:1</option>
+          </select>
+        </div>
+        <label
+          ><input type="checkbox" id="route" /> Pokaż ślad demo bez pierwszego i
+          ostatniego kilometra</label
+        >
+        <p>
+          Bez nazwiska, godziny i współrzędnych. Kształt trasy może zdradzić
+          lokalizację.
+        </p>
+        <a class="action" download="BiegaMy.png">Pobierz PNG</a>
+      </dialog>
+    </main>
+    <script src="icons.js"></script>
+    <script src="core.js"></script>
+    <script src="bieg.js"></script>
+    <script src="studio.js"></script>
+  </body>
+</html>

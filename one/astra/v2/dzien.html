@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="theme.js"></script>
+    <link rel="stylesheet" href="core.css" />
+    <link rel="stylesheet" href="dzien.css" />
+    <title>Centrum dnia · BiegaMy One</title>
+  </head>
+  <body>
+    <header></header>
+    <main class="wrap">
+      <div class="between welcome">
+        <h1>Cześć, Ola<em>!</em></h1>
+        <a href="#start" data-icon="flag">Półmaraton za 46 dni</a>
+      </div>
+      <section class="panorama">
+        <div class="photo"></div>
+        <div class="task">
+          <div class="eyebrow" id="when"></div>
+          <h2 id="title"></h2>
+          <p id="aim"></p>
+          <div class="row">
+            <button id="open" class="action" data-icon="arrow-up-right">
+              Sprawdź plan</button
+            ><span id="sync"></span>
+          </div>
+        </div>
+        <div class="track">
+          <div class="between"><b id="part"></b><span id="target"></span></div>
+          <div class="structure">
+            <button
+              class="prev circle"
+              aria-label="Poprzedni etap"
+              data-icon="move-right"
+            ></button>
+            <div id="blocks"></div>
+            <button
+              class="next circle"
+              aria-label="Następny etap"
+              data-icon="move-right"
+            ></button>
+          </div>
+          <div class="between" id="scale"></div>
+        </div>
+      </section>
+      <div class="coach">
+        <span class="tag">Od trenera</span><span id="coach"></span>
+      </div>
+      <section class="timeline">
+        <div class="between">
+          <h3>16–22 czerwca</h3>
+          <div class="row">
+            <div class="ticks" aria-hidden="true"></div>
+            2 z 5 treningów
+          </div>
+        </div>
+        <div id="week"></div>
+      </section>
+      <section class="insights">
+        <div>
+          <div class="eyebrow">Ostatnie 7 dni · do 18 czerwca</div>
+          <h2>Rytm tygodnia</h2>
+          <div id="trends"></div>
+          <p id="note"></p>
+        </div>
+        <div class="aside">
+          <div id="czeslaw" class="assistant">
+            <div>
+              <h3>Czesław <em>· demo</em></h3>
+              <p id="advice"></p>
+              <details>
+                <summary>Skąd ta wskazówka?</summary>
+                <p>
+                  To przygotowany przykład na podstawie planu i wpisów demo.
+                  Czesław nie ocenia stanu zdrowia.
+                </p>
+              </details>
+            </div>
+          </div>
+          <div id="start">
+            <div class="eyebrow">Półmaraton · 3 sierpnia</div>
+            <h2>46 dni <em>do startu</em></h2>
+            <p>21,0975 km &nbsp; / &nbsp; Cel poniżej 1:40:00</p>
+            <div class="ticks"></div>
+            <div class="between">Faza budowania <b>6. tydzień z 12</b></div>
+          </div>
+          <a class="last" href="bieg.html"
+            ><div>
+              <div class="tag">Ostatnia aktywność · wtorek</div>
+              <h3>10,00 km &nbsp; / &nbsp; 48:00</h3>
+            </div>
+            <span data-icon="arrow-up-right"></span
+          ></a>
+        </div>
+      </section>
+      <dialog aria-labelledby="plan">
+        <form method="dialog">
+          <button class="circle" aria-label="Zamknij" data-icon="x"></button>
+        </form>
+        <div class="eyebrow" id="date"></div>
+        <h2 id="plan"></h2>
+        <div id="steps"></div>
+        <p id="tip"></p>
+      </dialog>
+    </main>
+    <script src="icons.js"></script>
+    <script src="core.js"></script>
+    <script src="dzien.js"></script>
+  </body>
+</html>

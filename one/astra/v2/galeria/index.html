@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Przegląd projektu · BiegaMy One</title>
+    <link rel="stylesheet" href="../core.css" />
+    <style>
+      main {
+        padding: 42px 4vw;
+      }
+      h1 {
+        margin: 30px 0;
+      }
+      article,
+      .social {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 2vw;
+        margin-top: 24px;
+      }
+      figure {
+        margin: 0;
+      }
+      figure a {
+        display: block;
+      }
+      img,
+      video {
+        width: 100%;
+        display: block;
+        margin: 12px auto;
+        max-width: 100%;
+      }
+      select {
+        background: var(--panel);
+        padding: 0 12px;
+        border-radius: 12px;
+      }
+      video {
+        max-width: 1080px;
+      }
+      section {
+        margin-top: 58px;
+        border-top: 1px solid var(--line);
+        padding-top: 40px;
+      }
+      figcaption {
+        font-weight: bold;
+      }
+      p {
+        max-width: 70ch;
+      }
+      .social img {
+        max-height: 62svh;
+        object-fit: contain;
+        object-position: top;
+      }
+      article img {
+        max-width: 480px;
+      }
+      @media (max-width: 720px) {
+        article {
+          display: flex;
+          overflow-x: auto;
+          scroll-snap-type: x mandatory;
+          gap: 14px;
+        }
+        article figure {
+          min-width: 86%;
+          scroll-snap-align: start;
+        }
+        .social {
+          grid-template-columns: repeat(2, 1fr);
+        }
+        .tabs button {
+          padding: 0 8px;
+        }
+        article {
+          max-height: 83svh;
+          overflow-y: auto;
+        }
+        figcaption {
+          font-size: 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="between">
+        <div class="eyebrow">BiegaMy One · Astra II</div>
+        <div class="row">
+          <a href="../../">V1</a><a href="../" class="action">Otwórz V2 ↗</a>
+        </div>
+      </div>
+      <h1>W rytmie <em>kroku.</em></h1>
+      <p>
+        Rzeczywiste zrzuty z Chromium. Każda kolumna pokazuje tę samą szerokość
+        okna. Kliknij obraz, aby zobaczyć pełny rozmiar. Na telefonie przesuwaj
+        w bok.
+      </p>
+      <div class="row">
+        <a href="#film">Nagranie ↓</a><a href="#social">Grafiki PNG ↓</a
+        ><a href="#art">Koncepcje AI ↓</a>
+      </div>
+      <div class="between">
+        <div class="tabs">
+          <button>Strona główna</button><button>Centrum dnia</button
+          ><button>Analiza</button>
+        </div>
+        <select aria-label="Szerokość okna">
+          <option>360</option>
+          <option selected>390</option>
+          <option>430</option>
+          <option>768</option>
+          <option>1440</option>
+          <option>1920</option>
+        </select>
+      </div>
+      <article aria-label="Zrzuty do porównania"></article>
+      <section id="film">
+        <h2>One w ruchu</h2>
+        <p>
+          Nagranie z Chromium bez dźwięku. Zmiana motywu, prezentacja na
+          telefonie, wybór niedzieli, analiza fragmentu, wyróżnienie odcinka i
+          eksport.
+        </p>
+        <video controls playsinline preload="metadata" src="demo.mp4"></video>
+      </section>
+      <section id="social">
+        <h2>Grafiki do pobrania</h2>
+        <p>
+          Dziewięć plików PNG z generatora. Szablon mapy pokazuje wyłącznie
+          środkowe 8 km fikcyjnej pętli. Plakat wykorzystuje kadr AI.
+        </p>
+        <div class="social"></div>
+      </section>
+      <section id="art">
+        <h2>Materiały koncepcyjne AI</h2>
+        <p>
+          Ilustracje wykorzystane w prototypie. Osoby przedstawione na tych
+          kadrach nie reprezentują klientów ani trenerów.
+        </p>
+        <div class="social">
+          <a href="../day.webp"
+            ><img
+              loading="lazy"
+              src="../day.webp"
+              alt="Biegaczka na jasnym tle" /></a
+          ><a href="../world.webp"
+            ><img loading="lazy" src="../world.webp" alt="Panorama World" /></a
+          ><a href="../sport.webp"
+            ><img loading="lazy" src="../sport.webp" alt="Rower, siła i bieg"
+          /></a>
+        </div>
+      </section>
+    </main>
+    <script>
+      const select = document.querySelector("select"),
+        buttons = [...document.querySelectorAll("button")];
+      let screen = 1;
+      function render() {
+        const n = ["index", "dzien", "bieg"][screen],
+          w = select.value;
+        buttons.forEach((b, i) => b.setAttribute("aria-pressed", i === screen));
+        const article = document.querySelector("article");
+        article.innerHTML = [
+          "V1 · W rytmie kroku",
+          "V2 · Dark Performance",
+          "V2 · Light Editorial",
+        ]
+          .map((l, i) => {
+            const file =
+              i === 0
+                ? "../../galeria/" + n + "-" + w + ".jpg"
+                : n + "-" + w + "-" + (i === 1 ? "dark" : "light") + ".jpg";
+            return `<figure><figcaption>${l} · ${w} px</figcaption><a href="${file}"><img src="${file}" alt="${l}, ${buttons[screen].textContent}"></a></figure>`;
+          })
+          .join("");
+        article.scrollTo(0, 0);
+      }
+      buttons.forEach(
+        (b, i) =>
+          (b.onclick = () => {
+            screen = i;
+            render();
+          }),
+      );
+      select.onchange = render;
+      render();
+      document.querySelector(".social").innerHTML = [
+        "Minimal",
+        "Plakat",
+        "Mapa",
+      ]
+        .map((name, n) =>
+          ["9:16", "4:5", "1:1"]
+            .map(
+              (size, j) =>
+                `<figure><figcaption>${name} · ${size}</figcaption><a download href="social/${n}${j}.png"><img loading="lazy" src="social/${n}${j}.png" alt="Pobierz ${name} ${size}"></a></figure>`,
+            )
+            .join(""),
+        )
+        .join("");
+    </script>
+  </body>
+</html>

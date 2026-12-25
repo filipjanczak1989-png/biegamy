@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="pl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script src="theme.js"></script>
+    <link rel="stylesheet" href="core.css" />
+    <link rel="stylesheet" href="index.css" />
+    <title>BiegaMy One · Twój bieg. Nasze tempo.</title>
+  </head>
+  <body class="home">
+    <main>
+      <section class="hero">
+        <div class="frame"></div>
+        <header></header>
+        <div class="copy">
+          <div class="eyebrow">Platforma biegowa</div>
+          <h1>
+            <span>Twój bieg.</span><span><em>Nasze tempo.</em></span>
+          </h1>
+          <p>
+            Jeden plan, dwa spojrzenia. Twoje i trenera.<br />Od pierwszego
+            kroku po linię mety.
+          </p>
+          <a class="action" href="#platforma" data-icon="arrow-down"
+            >Poznaj BiegaMy</a
+          >
+        </div>
+        <div class="between reel">
+          <a href="#platforma" data-icon="arrow-down">Przewiń</a>
+          <div class="row">
+            <b id="seq">01</b><i></i>02<button
+              class="circle"
+              aria-label="Zmień kadr"
+              data-icon="move-right"
+            ></button>
+          </div>
+        </div>
+      </section>
+      <section class="show wrap" id="platforma">
+        <div class="reveal">
+          <div class="eyebrow">W środku One</div>
+          <h2>Od planu<br />do <em>wyniku.</em></h2>
+          <div class="tabs">
+            <button aria-pressed="true">Mój dzień</button
+            ><button aria-pressed="false">Analiza</button>
+          </div>
+          <p id="info" aria-live="polite"></p>
+          <a id="open" data-icon="arrow-up-right"></a>
+        </div>
+        <div class="stage">
+          <div class="phone">
+            <iframe
+              title="Podgląd aplikacji z danymi demo"
+              tabindex="-1"
+              inert
+              loading="lazy"
+            ></iframe>
+          </div>
+        </div>
+      </section>
+      <section class="people wrap" id="trenerzy">
+        <figure class="reveal">
+          <img
+            src="medale.webp"
+            alt="Filip i Kasia z medalami i flagami"
+            loading="lazy"
+          />
+          <figcaption>Filip i Kasia · archiwum BiegaMy</figcaption>
+        </figure>
+        <div class="reveal">
+          <div class="eyebrow">Filip i Kasia</div>
+          <h2>Najpierw<br /><em>człowiek.</em><br />Potem plan.</h2>
+          <p>
+            Jak po nocy? Czy coś boli? Od takich pytań Filip i Kasia zaczynają
+            pracę nad planem. Liczy się też to, czego zegarek nie zapisze.
+          </p>
+          <p>
+            Dziś sekunda szybciej. Za rok być może cały półmaraton w tym tempie.
+            Jeden trening to fragment dłuższej historii.
+          </p>
+        </div>
+      </section>
+      <section class="cz wrap reveal">
+        <div class="assistant">
+          <div>
+            <div class="eyebrow">Zapowiedź · Czesław</div>
+            <h2>Co mówi <em>Twój tydzień?</em></h2>
+          </div>
+        </div>
+        <div>
+          <p>
+            Czesław zestawi dzisiejszy plan z ostatnim biegiem i podpowie, o co
+            zapytać trenera.
+          </p>
+          <a href="dzien.html#czeslaw" data-icon="arrow-up-right"
+            >Zobacz przykład</a
+          >
+        </div>
+      </section>
+      <section id="world">
+        <div class="frame"></div>
+        <div class="reveal">
+          <div class="eyebrow">Zapowiedź · wirtualne trasy</div>
+          <h2>BiegaMy<br />World</h2>
+          <p>Bieżnia zostaje w domu.<br />Ty ruszasz w góry.</p>
+          <small>Wizja koncepcyjna AI</small>
+        </div>
+      </section>
+      <section class="end">
+        <img
+          src="meta.webp"
+          alt="Filip bije brawo, dwie zawodniczki obejmują się na mecie"
+          loading="lazy"
+        />
+        <div class="reveal">
+          <h2>Na mecie<br /><em>jesteśmy razem.</em></h2>
+          <a href="dzien.html" class="action" data-icon="arrow-up-right"
+            >Otwórz demo</a
+          >
+        </div>
+      </section>
+    </main>
+    <footer class="wrap">
+      Filip, Kasia i meta ze zdjęć BiegaMy. Kadry treningowe i World powstały z
+      użyciem AI. <a href="galeria/">Porównaj V1 i V2</a>
+    </footer>
+    <script src="icons.js"></script>
+    <script src="core.js"></script>
+    <script src="index.js"></script>
+  </body>
+</html>
