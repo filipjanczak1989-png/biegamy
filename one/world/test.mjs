@@ -286,3 +286,62 @@ test('613 i 198 m • odtworzenie zegarów Chrome z PERFORMANCE_REPORT bez dolic
   s.krok(4100,4101,3500,0,0,0,0)
   assert.equal(s.wzorzec(),'przerwa między wywołaniami')
 })
+
+import {regulator} from './gra.mjs'
+for(const [tryb,max] of Object.entries({przygoda:22,trening:30,dzieci:8.5,rower:54})){
+  test(tryb+' • cel, narastanie, hamowanie i bezpieczne wznowienie',()=>{
+    const r=regulator(tryb)
+    assert.equal(r.predkosc,0)
+    r.ustaw(200)
+    assert.equal(r.cel,max)
+    const v=r.krok(.1,true)
+    assert.ok(v>0&&v<max/3.6)
+    for(let i=0;i<130;i++)r.krok(.1,true)
+    assert.equal(r.predkosc,max)
+    r.ustaw(3.2)
+    assert.equal(r.cel,3)
+    r.krok(.1,true)
+    assert.ok(r.predkosc>3&&r.predkosc<max)
+    for(let i=0;i<130;i++)r.krok(.1,false)
+    assert.equal(r.predkosc,0)
+    assert.ok(r.krok(.5,true)>0)
+    assert.equal(r.krok(.500001,true),0)
+    assert.equal(r.predkosc,0)
+    assert.throws(()=>r.ustaw(NaN))
+    r.ustaw(-10)
+    assert.equal(r.cel,1)
+  })
+}
+test('Sterowanie nie zależy od liczby klatek i nie podwaja obręczy po pauzie',()=>{
+  for(const hz of [2,10,30,60,120]){
+    const r=regulator('przygoda'),g=gra()
+    g.akcja('start')
+    for(let i=0;i<10*hz;i++)g.krok(1/hz,r.krok(1/hz,i<9*hz))
+    // 3 s rozpędzania, 6 s po 12 km/h, 1 s hamowania do 6 km/h.
+    assert.ok(Math.abs(g.s.m-27.5)<1e-8)
+    assert.equal(g.s.wynik,10)
+    const m=g.s.m
+    assert.equal(g.krok(.501,r.krok(.501,true)),'przerwa')
+    assert.equal(g.s.m,m)
+    g.akcja('start')
+    g.krok(.1,r.krok(.1,false))
+    assert.equal(g.s.m,m)
+    assert.equal(g.s.wynik,10)
+  }
+})
+test('Cała trasa • najwyższa prędkość w każdym trybie, 4 bramy i niezmienny wynik',()=>{
+  for(const t of tryby){
+    const g=gra(t),r=regulator(t)
+    r.ustaw(r.max)
+    g.akcja('start')
+    const e=[]
+    for(let i=0;i<5000&&g.s.stan==='gra';i++){
+      const wynik=g.krok(.25,r.krok(.25,true))
+      if(wynik)e.push(wynik)
+    }
+    assert.equal(g.s.m,800)
+    assert.equal(g.s.bramy,4)
+    assert.equal(g.s.wynik,200+g.s.monety*10+e.filter(x=>x==='sukces').length*25)
+    assert.equal(g.s.stan,'koniec')
+  }
+})

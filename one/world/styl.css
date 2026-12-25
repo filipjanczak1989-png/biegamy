@@ -81,3 +81,83 @@ footer{bottom:0;padding:5px 3vw;background:#09121ed9;width:100%;color:#e0e8ee;fo
 }
 
 #oszczedny{pointer-events:auto;position:absolute;top:48%;left:50%;transform:translate(-50%,-50%);background:#121c29;color:#fff;border:2px solid #ff915a;max-width:90%;min-height:48px}
+
+/* Signature • bez zmian symulacji ani powierzchni WebGL */
+header{background:#0b0d11ed;border-bottom:1px solid #ffffff25}
+.marka{font-style:italic;letter-spacing:.09em}
+.pomiar b{letter-spacing:-.035em}
+#menu h1{font-weight:850;font-style:italic;letter-spacing:-.055em}
+#menu fieldset{padding:12px;background:#0a0b0de6;border-radius:12px}
+#menu select{background:#191b20;color:#fff;border-color:#555961}
+#start{font-weight:800;letter-spacing:-.02em}
+#przyciski button{font-variant-numeric:tabular-nums}
+
+/* World 2.0 • prędkość rzeczywista gry oraz odrębna nastawa */
+.opcje{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:10px 0}
+#skoki{margin:0}
+#stanGlosu{display:block;font-size:.73rem;letter-spacing:.04em;margin-bottom:10px}
+#zegar,#regulator{position:absolute;left:3vw;padding:11px 15px;background:#0b0f16ed;border-radius:12px;font-variant-numeric:tabular-nums}
+#zegar{top:99px;color:#ffad77}
+#kmh{font-size:2rem;color:#fff;line-height:1;letter-spacing:-.05em}
+#liczby{position:static;padding:3px 0 0;background:none;color:#f4f4f5;font-size:.82rem}
+#regulator{display:flex;align-items:center;gap:12px;bottom:calc(6% + 78px);pointer-events:auto}
+#regulator button{width:44px;font-size:1.28rem}
+#regulator label{font-size:.84rem;text-align:center}
+#nastawa{display:block;width:136px;min-height:24px}
+#przyciski [data-akcja=bieg]{background:#ff803c;color:#180e08}
+@media(max-width:850px){
+ #regulator{top:162px;bottom:auto;padding:6px;gap:6px}
+ #nastawa{width:110px}
+ #zegar{top:76px;padding:8px 10px}
+ #kmh{font-size:1.6rem}
+ #dalej{max-width:49vw}
+ #przyciski{max-width:94vw;padding:6px}
+ .gra .trener{bottom:111px;max-width:50vw}
+}
+@media(max-width:640px){
+ .gra .trener{bottom:105px;max-width:94vw;min-width:0}
+ #przyciski{gap:4px}
+ #przyciski button{padding-inline:7px}
+ #regulator{top:146px}
+}
+@media(max-height:520px){
+ #regulator{top:142px}
+ .gra .trener{bottom:84px;max-width:43vw;font-size:.72rem}
+ #przyciski{bottom:27px}
+}
+
+/* Barwy SVG Next • popiersie Czesława */
+.cz-postac[data-wariant] .cz-glowa ellipse.cz-skora{fill:url(#twarz)}
+.cz-postac[data-wariant] .cz-czapka{fill:url(#czapka)}
+.cz-postac[data-wariant] .cz-gwizdek{fill:url(#metal)}
+.cz-postac[data-wariant] .cz-dres{fill:url(#kurtka)}
+.cz-postac[data-wariant] .cz-dres-cien{fill:#152d53}
+.cz-postac[data-wariant] .cz-powieka{fill:#efb18a}
+.cz-postac[data-wariant] .cz-glowa{transform-box:fill-box;transform-origin:50% 85%}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes potakuj{0%,100%{rotate:-2deg}50%{rotate:3deg;translate:0 6px}}
+ [data-stan=liczy] .cz-glowa,[data-stan=brawo] .cz-glowa,[data-stan=witaj] .cz-glowa{animation:potakuj .65s ease-in-out 2}
+}
+#trener svg{height:112%;top:-6%}
+#trener[data-stan=zegarek] .cz-glowa{rotate:-6deg}
+#trener[data-stan=skupienie] .cz-brew{translate:0 -4px}
+#trener.mowa .cz-usta{animation:none}
+#swiatlo{position:absolute;pointer-events:auto;top:104px;right:3vw;background:#121923db}
+@media(max-width:850px){#swiatlo{top:132px;font-size:.78rem}}
+#menu{scrollbar-width:thin;scrollbar-color:#d97d4c #131a22}
+#start{position:sticky;bottom:0}
+@media(max-height:710px){
+ #menu{top:calc(50% + 24px);max-height:calc(100% - 115px);width:min(390px,92vw)}
+ #menu h1{font-size:clamp(2rem,6.6vh,3rem);margin:.16em 0}
+ #menu h1 br{display:none}
+ #menu h1 br+span{margin-left:.22em}
+ #menu p{font-size:.92rem;margin:6px 0 10px}
+ #menu fieldset{gap:6px;padding:8px}
+ #menu .opcje{gap:5px;margin:6px 0}
+ #menu label{font-size:.8rem}
+ #start{min-height:44px}
+}
+#menu{overflow:auto;max-height:calc(100dvh - 110px)}
+#menu #wczoraj,#roznica{font-size:.82rem;color:#91ede0;line-height:1.35}
+#menu select{width:100%;max-width:100%}
+#menu label{min-width:0}

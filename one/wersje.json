@@ -2,12 +2,12 @@
   "kalendarz.html": "f6d2229bcf6a9add732275c125e9486e87ca8964a5e223cb9ed2c8f9cb2e106f",
   "css/styl-biegamy.css": "ee45a46a5d5f9c634ace9c3a27ca326532a9abfa5641a477d7894b090bbba742",
   "logo_transparent.png": "688c3c9aa6011aa9f12aa07478dc8629bdacdfec74b53caf5c9a49c351d3cf09",
-  "world/index.html": "53bdbc387cfb3c6bd5a557c14dd0e87268fb857112ffef2b547bdb63ecfd54ff",
-  "world/start.mjs": "75178a5262ec7944bffb369eadfdaf96036766364e5bd95645f5257d0c9daced",
-  "world/swiat.mjs": "25cf64634e7330bf077853c46436e2336ac557979e00e4f2e852adecc2f7a8e0",
-  "world/postac.mjs": "1a5b9fa927123a0bd7a4f2b56edd914cc5faaebe031e90a7582b82209f63d4f4",
-  "world/styl.css": "b9b418ae0bba251ffaa4fab4fa9537f1b64431f2f4b22e87b4aa53d29b1a410c",
-  "world/gra.mjs": "f2c09311f0aff57d080749a121c436d5ffb07adc81b1f938399bd8333bdd9b12",
+  "world/index.html": "ffa596c0138bef10716cffc588b5ece2fde0804b8f9c3c5a3bc823cffa999059",
+  "world/start.mjs": "bc12a796fd1c87e1335803701840186cea17c99e0664051bfa593b2b8052d85a",
+  "world/swiat.mjs": "9789a30d65b03e7cf624cfa5458fc3b4c2e8fddc7639e3fbdef8cc5104e7c08a",
+  "world/postac.mjs": "2b27d399dcd63d178afceb0e220ae0bb068665c23674e1a71b88b5f03e581b5c",
+  "world/styl.css": "95738116c00c26afe72d0e3a8420f99ae9e7276449d8535ad5ef8a13f53e0326",
+  "world/gra.mjs": "6a6bebb24c445ad889488c3e65274c4492f9d0c78950b584c977886b20237dfd",
   "world/node_modules/three/build/three.module.js": "c8211c69345d2e9949dc7a8ac969380497aa0600a5a8ac6a459c8cd02dd9cb8a",
   "world/node_modules/three/build/three.core.js": "eb077d2417f61d3e6d9264c317cabc4ea35769ed6b0ab533067292a550784c20",
   "next-lokalny/czeslaw-next.html": "440cc897287bee107ba89a2c7a89a780c984e12933ca168fac12cdeffb61e913",
@@ -25,5 +25,7 @@
   "supabase/functions/_shared/domknij-plan.mjs": "ca9cb21cc59ed5cabfdc957cccf9ae0e9eaab07a73a3e6523b80110f0cfdb55b",
   "zawodnik.html": "2951c05c019151f2163b08716dfaeb9f5701909f0547fc0a87f6c8bee3719811",
   "js/odznaki-katalog.js": "9cdb12d571b1263824239dc572432821a35152e224055ca02ffe5207bc7d0f69",
-  "supabase/functions/_shared/reguly-treningow.mjs": "0c13a6701b3c348fb69b451a5118f9a85cb776627c2d055c9134a88bf2ddb1a7"
+  "supabase/functions/_shared/reguly-treningow.mjs": "0c13a6701b3c348fb69b451a5118f9a85cb776627c2d055c9134a88bf2ddb1a7",
+  "world/portret.mjs": "93ebee17affdd70ae72be2351b2cde6fd0207297bb40eeb066743d784e57a827",
+  "world/trasy.mjs": "d8c0186bf57075839fe3d70a674de99317ec7b4af3922fae3f4f781a3fb2d824"
 }

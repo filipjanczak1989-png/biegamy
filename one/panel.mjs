@@ -71,6 +71,10 @@ async function pokazModul(nazwa,a,postep,dzien){
   window.addEventListener('message',async e=>{
     if(e.source!==okno.contentWindow||e.origin!=='null'||sygnal.aborted||sesja!==aktualna)return
     const w=e.data
+    if(gra&&w?.typ==='gotowyWorld'){
+      const dzis=a.plan[postep.dzien]
+      if(typeof dzis==='string'&&dzis)okno.contentWindow.postMessage({typ:'planWorld',plan:'Dziś w planie: '+dzis+'. Symulacja nie zamyka treningu.'},'*')
+    }
     if(tydzien&&w?.typ==='gotowy'){
       okno.contentWindow.postMessage({typ:'plan',plan:a.plan,tydzien:postep.tydzien,serie:postep.serie,biegi},'*')
     }
