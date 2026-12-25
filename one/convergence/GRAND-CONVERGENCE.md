@@ -11,7 +11,7 @@ Gałąź `codex/one-grand-convergence`, 25.12.2026. **Do niezależnego odbioru. 
 | World, dolina Świetlika | `codex/world-beyond-reality` | `c38d7726` |
 | Signature, strony publiczne, próg wejścia | `claude/sweet-hamilton-fh9lie` | `5e218696` |
 | Studio OS | `claude/adoring-mayer-pew213` | `8bf15661` |
-| Czesław: rozmowa, retencja, inteligencja sportowa, głos, działania | `codex/one-czeslaw-intelligence` | `831d1010` |
+| Czesław: rozmowa, retencja, inteligencja sportowa, głos, działania, kontrakty dla innych ekranów, router na atrapach | `codex/one-czeslaw-intelligence` | `9ac8498c` |
 | Jedno konto, jeden kalendarz, jedno zwolnienie miejsc | to wydanie | `4de8ae7a`, `0ef1d0e0` |
 | Powrót między wydaniami, trzy powroty | to wydanie | `48a14a70`, `../hosting/POWROT.md` |
 | Wiele studiów, klubów i trenerów | to wydanie | `653701ae`, `../hosting/WIELE-ORGANIZACJI.md` |

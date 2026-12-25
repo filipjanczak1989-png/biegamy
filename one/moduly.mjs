@@ -19,7 +19,7 @@ export const MODULY=Object.freeze([
   {id:'kalendarz',nazwa:'Kalendarz',stan:'dopuszczony',wlasciciel:'BiegaMy.run, przypięty plik',galaz:'main',commit:'08ee2340aea33b1aa0718655a1f67aa6466e0786',czyta:'plan tygodnia, który zawodnik ma już na ekranie',zapisuje:'nic',polecenia:[],testy:[],proby:[],
     adresy:['/tydzien.html','/tydzien.js','/tydzien.css']},
   // Rozmowa jest częścią wydania, a nie przypiętym plikiem. Serwer włącza ją wyłącznie w laboratorium (serwer.mjs), więc w Becie jej nie ma.
-  {id:'czeslaw-rozmowa',nazwa:'Czesław',stan:'tylko-laboratorium',wlasciciel:'Klaudiusz II',galaz:'codex/one-czeslaw-intelligence',commit:'831d1010',wlasne:true,
+  {id:'czeslaw-rozmowa',nazwa:'Czesław',stan:'tylko-laboratorium',wlasciciel:'Klaudiusz II',galaz:'codex/one-czeslaw-intelligence',commit:'9ac8498c',wlasne:true,
     czyta:'to, co pytający sam widzi w One, jego sesją',zapisuje:'rozmowę na 30 dni i propozycje, które zatwierdza człowiek',polecenia:['czeslawStart','czeslaw','czeslawHistoria','czeslawZapomnij','czeslawPropozycje','czeslawZaproponuj','czeslawZatwierdz','czeslawOdrzuc'],testy:['one/czeslaw.test.mjs','one/czeslaw-http.test.mjs'],proby:['czeslaw'],adresy:['/widok-czeslawa.mjs']},
   {id:'studio-os',nazwa:'Studio OS',stan:'dopuszczony',wlasciciel:'Claude, zespół Studio OS',galaz:'claude/adoring-mayer-pew213',commit:'8bf15661',wlasne:true,zapowiedz:'Studio, które prowadzi klientów w One',
     czyta:'role i osoby swojej organizacji z Genesis, grafik i wizyty z dziennika One, nazwę i kroki treningu, gdy zawodnik sam ustawi swój plan na maszynie',zapisuje:'kartoteki, karnety, rezerwacje, wejścia i urządzenia w tabelach studio_*. Obecność na zajęciach wyłącznie w dzienniku wizyt One',
