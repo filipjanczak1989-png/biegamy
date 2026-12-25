@@ -1,9 +1,11 @@
 import {execFile} from 'node:child_process'
 import {once} from 'node:events'
 import {existsSync,mkdirSync} from 'node:fs'
+import {dirname,join} from 'node:path'
 import {DatabaseSync} from 'node:sqlite'
 import {fileURLToPath} from 'node:url'
 import {dopuszczenia} from '../moduly.mjs'
+import {diagnostyka} from '../diagnostyka.mjs'
 import {publiczne} from '../publiczne.mjs'
 import {serwer} from '../serwer.mjs'
 import {klub} from '../klub.mjs'
@@ -42,9 +44,10 @@ const H=3600000
 // offline: strona zapasowa bez internetu (convergence/PWA.md). false wyłącza ją i sprząta telefony, które już ją mają.
 // wylaczone: moduły niezależne, których ten serwer nie pokazuje, na przykład ["world"] (one/moduly.mjs).
 // domena i strona: strony bez konta (one/tresci/TRESCI.md). strona.tresc to katalog z treścią poza wydaniem, strona.indeksuj wpuszcza wyszukiwarki, a to wolno tylko Becie.
+// dziennikBledow: katalog dziennika błędów (DIAGNOSTYKA.md). Leży obok kopii zapasowych, a nie w nich, więc nie wchodzi do kopii ani do drugiej lokalizacji, a powrót do poprzedniego wydania go nie rusza.
 // akcjeOsoby: port organizatora wydarzeń, który przed usunięciem konta zachowuje jego wkład. Tylko próba, bo trwałego rejestru uczestników jeszcze nie ma (moduly.mjs).
 // Regulamin, politykę i zgody na dane o zdrowiu widać wszędzie poza trybem proba. Tam włącza je zDokumentami, a wyłączyć ich nie da się niczym.
-export async function gospodarz({tryb,akcjeOsoby=null,beta=tryb==='proba'?null:tryb==='beta'?'Zamknięta Beta':'Środowisko testowe',fit=trybFit(tryb),katalog,kopie,kluczKopii=null,lustro=null,rozruch=null,port=0,zdrowie=0,logowanie,miejsca=tryb==='proba'?null:MIEJSCA,zegarek=null,zDokumentami=false,offline=true,wylaczone=[],domena=null,strona={},commit='nieznany',coKopia=6*H,progi,zegar=Date.now,pisz=x=>console.log(JSON.stringify(x))}){
+export async function gospodarz({tryb,akcjeOsoby=null,beta=tryb==='proba'?null:tryb==='beta'?'Zamknięta Beta':'Środowisko testowe',fit=trybFit(tryb),katalog,kopie,kluczKopii=null,lustro=null,rozruch=null,port=0,zdrowie=0,logowanie,miejsca=tryb==='proba'?null:MIEJSCA,zegarek=null,zDokumentami=false,offline=true,wylaczone=[],domena=null,strona={},dziennikBledow=join(dirname(kopie),'diagnostyka'),commit='nieznany',coKopia=6*H,progi,zegar=Date.now,pisz=x=>console.log(JSON.stringify(x))}){
   wymagaj(['proba','test','beta'].includes(tryb),503,'Nieznany tryb')
   wymagaj(tryb==='proba'||beta,503,'Zmyślone biegi istnieją tylko w trybie proba')
   // Literówka w wyłączniku modułu zatrzymuje start, zanim otworzą się bazy.
@@ -55,6 +58,7 @@ export async function gospodarz({tryb,akcjeOsoby=null,beta=tryb==='proba'?null:t
   wymagaj(tryb!=='test'||!String(logowanie?.wydawca).toLowerCase().includes(PRODUKCJA),503,'Środowisko testowe nie łączy się z produkcyjnym projektem BiegaMy.run')
   wymagaj(laboratorium||kluczKopii&&lustro,503,'Poza laboratorium potrzebny jest klucz kopii i druga lokalizacja ze świadkiem usunięć')
   wymagaj(laboratorium||Number.isSafeInteger(miejsca)&&miejsca>0&&miejsca<=MIEJSCA,503,'Zamknięta Beta ma od 1 do '+MIEJSCA+' miejsc')
+  const bledy=diagnostyka({katalog:dziennikBledow,wydanie:commit,zegar,pisz:log})
   const dokumenty=laboratorium&&!zDokumentami?null:dokumentyOne()
   wymagaj(tryb!=='beta'||!dokumenty.braki.length,503,'Beta czeka na zatwierdzony regulamin, politykę prywatności i zgody na dane o zdrowiu. Miejsc do uzupełnienia: '+dokumenty?.braki.length)
   const klucz=kluczKopii===null?null:odczytajKlucz(kluczKopii)
@@ -97,7 +101,10 @@ export async function gospodarz({tryb,akcjeOsoby=null,beta=tryb==='proba'?null:t
           const w=oczyscKopie({przedUsunieciem,cel:kopie,klucz,zegar,rejestr:czytajRejestr(kopie,{klucz})})
           if(wKolejce===1&&!w.bledy.length)stan.nieoczyszczone=0
           log('kopie-oczyszczone',{oczyszczone:w.oczyszczone,bledy:w.bledy.length})
-        }catch{log('kopie-oczyszczone',{oczyszczone:0,bledy:1})}
+        }catch(e){
+          log('kopie-oczyszczone',{oczyszczone:0,bledy:1})
+          bledy.zglos(e,{praca:'czyszczenie kopii'})
+        }
         finally{wKolejce--}
       })
       return trwa
@@ -131,7 +138,7 @@ export async function gospodarz({tryb,akcjeOsoby=null,beta=tryb==='proba'?null:t
   if(strona.tresc&&!existsSync(strona.tresc))log('tresc-stron',{powod:'Nie ma katalogu z treścią. Strony publiczne pokazują treść z wydania.'})
   wspolna.publiczne=publiczne({podglad:laboratorium,adres:domena?'https://'+domena:'',indeksuj:strona.indeksuj===true,katalog:strona.tresc})
   const http=serwer(zapis,serie,undefined,undefined,klub(pliki.klub,{dopuszczona:k=>decyzjaImportu(g,k,fit).ok,
-    ...(zegarek?{zegarek:h=>straznik=zegarekIntervals(zegarek,{laboratorium,zegar,zglos:powod=>log('zegarek',{powod})})(h)}:{})}),null,heritage,wspolna,null,{wylaczone})
+    ...(zegarek?{zegarek:h=>straznik=zegarekIntervals(zegarek,{laboratorium,zegar,zglos:powod=>log('zegarek',{powod})})(h)}:{})}),null,heritage,wspolna,null,{wylaczone,diagnostyka:bledy})
   // Budowa baz zmienia się tylko przy starcie. Wydanie, którego mapa ich nie zna, odpada już przy próbie na kopii.
   const nieznane=osobowe.nieznane()
   // Kopia zrobiona z zewnątrz w trakcie usuwania albo czyszczenie przerwane wyłączeniem serwera.
@@ -147,6 +154,7 @@ export async function gospodarz({tryb,akcjeOsoby=null,beta=tryb==='proba'?null:t
     }catch(e){
       stan.wynik='nieudana'
       log('kopia-nieudana',{powod:e.message})
+      bledy.zglos(e,{praca:'kopia zapasowa'})
       return null
     }
   }
@@ -156,10 +164,11 @@ export async function gospodarz({tryb,akcjeOsoby=null,beta=tryb==='proba'?null:t
   else nadrob()
   const zegarKopii=setInterval(()=>kopia(),coKopia)
   // Polecenia obsługi działają w osobnym procesie. Serwer zauważa ich skutek najpóźniej po minucie, także bez ruchu.
-  const zegarZmian=setInterval(()=>{try{odswiez()}catch(e){log('odswiezenie-nieudane',{powod:e.message})}},60000)
+  const zegarZmian=setInterval(()=>{try{odswiez()}catch(e){log('odswiezenie-nieudane',{powod:e.message});bledy.zglos(e,{praca:'odświeżenie zmian'})}},60000)
   // Gdy nikt się nie loguje, sami pytamy, czy logowanie żyje. Inaczej nadzór nie odróżniłby ciszy od awarii.
   const zegarLogowania=pytaj&&setInterval(()=>void pytaj.zdrowie(),600000)
-  const zegarZegarka=straznik&&setInterval(()=>straznik.tura().catch(e=>log('zegarek',{powod:e.message})),60000)
+  const zegarZegarka=straznik&&setInterval(()=>straznik.tura().catch(e=>{log('zegarek',{powod:e.message});bledy.zglos(e,{praca:'zegarek w tle'})}),60000)
+  const zegarBledow=setInterval(bledy.zrzut,600000)
   // Druga lokalizacja może wykazać cofnięte dane już po starcie. Wtedy pracujący serwer zamyka się sam.
   let zamknijPrzezDane
   const koniec=new Promise(ok=>{zamknijPrzezDane=ok})
@@ -176,7 +185,7 @@ export async function gospodarz({tryb,akcjeOsoby=null,beta=tryb==='proba'?null:t
   const sprawdzDekoder=()=>execFile('python3',['-I','-c','import PIL.Image'],{timeout:20000},e=>{zdjecia=!e})
   sprawdzDekoder()
   const zegarDekodera=setInterval(sprawdzDekoder,coKopia)
-  const straz=nadzor({zegar,zdjecia:()=>zdjecia,commit,katalog,progi,kopie:()=>stan,zalegle:osobowe.zalegle,klucze:(pytaj??zrodlo).stan,dziennik:()=>g.stan().nr,mapa:()=>nieznane,zegarek:straznik?.zaleglosci,
+  const straz=nadzor({zegar,zdjecia:()=>zdjecia,commit,katalog,progi,kopie:()=>stan,zalegle:osobowe.zalegle,klucze:(pytaj??zrodlo).stan,dziennik:()=>g.stan().nr,bledy:bledy.stan,mapa:()=>nieznane,zegarek:straznik?.zaleglosci,
     ...(lustro?{lustro:()=>stanLustra(lustro),rejestr:()=>({lista:czytajRejestr(kopie,{klucz}),zapisano:zapisanoRejestr(kopie)})}:{})})
   const slucha=(s,p)=>new Promise((ok,nie)=>{s.once('error',nie);s.listen(p,'127.0.0.1',ok)})
   await slucha(http,port)
@@ -191,6 +200,7 @@ export async function gospodarz({tryb,akcjeOsoby=null,beta=tryb==='proba'?null:t
     clearInterval(zegarZegarka)
     clearInterval(zegarLogowania)
     clearInterval(zegarDekodera)
+    clearInterval(zegarBledow)
     straz.zamknij()
     const zamkniety=once(http,'close')
     http.close()
@@ -202,8 +212,9 @@ export async function gospodarz({tryb,akcjeOsoby=null,beta=tryb==='proba'?null:t
     zapis.zamknij()
     g.zamknij()
     await trwa
+    bledy.zrzut()
     log('stop')
   }
   // koniec: spełnia się tylko wtedy, gdy serwer zamknął się sam.
-  return {g,zaproszenie:()=>wydajKody(g,1,miejsca)[0],kopia,zegarek:straznik,odswiez,koniec,stop,sprawdz:straz.sprawdz,oczyszczone:()=>trwa,port:http.address().port,zdrowie:straz.serwer.address().port}
+  return {g,zaproszenie:()=>wydajKody(g,1,miejsca)[0],kopia,zegarek:straznik,odswiez,koniec,stop,diagnostyka:bledy,sprawdz:straz.sprawdz,oczyszczone:()=>trwa,port:http.address().port,zdrowie:straz.serwer.address().port}
 }

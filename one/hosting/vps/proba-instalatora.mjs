@@ -266,6 +266,14 @@ try{
     await one('operator','test',basia.konto)
     assert.match(await nieOne('operator','test',nowa.konto),/dopisując na końcu słowo: kolejny/)
   })
+  await krok('Paczka z błędami serwera dla kogoś, kto naprawia: jeden plik, bez danych osób',async()=>{
+    const wynik=await one('diagnostyka','test'),plik=/Paczka: (\S+)/.exec(wynik)?.[1]
+    assert.match(wynik,/Nie ma w niej danych osób/)
+    const p=JSON.parse(readFileSync(plik,'utf8'))
+    assert.deepEqual([p.format,p.wydanie,p.usluga.stan!=='nie odpowiada',p.usluga.bledy.dziala],['biegamy-one-diagnostyka',HEAD.slice(0,8),true,true])
+    for(const x of [basia,nowa,druga])for(const v of [x.konto,x.email,x.nazwa])if(v)assert.ok(!JSON.stringify(p).includes(v))
+    assert.equal(statSync(plik).mode&0o077,0,'paczkę czyta tylko konto usługi')
+  })
   await krok('Wniosek o usunięcie konta z wiersza poleceń, przy pracującej usłudze',async()=>{
     // Kopia sprzed usunięcia, odłączona. Nikt jej nie wyczyści.
     const [kat]=katalogiDaleko()

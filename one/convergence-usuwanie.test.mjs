@@ -4,6 +4,7 @@ import {existsSync,readFileSync} from 'node:fs'
 import {dirname,join,relative,resolve} from 'node:path'
 import {DatabaseSync} from 'node:sqlite'
 import {srodowisko} from './convergence/srodowisko.mjs'
+import {TABELA_KONSULTACJI} from './konsultacje.mjs'
 import {MAPA,PLIKI} from './convergence/mapa-danych.mjs'
 import {wyczyscPliki,kopiaPlikow,pozostalosci,rozbieznosci} from './convergence/dane-osobowe.mjs'
 import {przydzialProfili} from './convergence/profile.mjs'
@@ -46,6 +47,7 @@ function osoba(pliki,k,druga,nr){
     wiersze(db,'wdrozenia_planu',[{...o,trener:TOM,nr,klucz:'a'.repeat(32),podpis:'p',nazwa:K('wdrożenie'),od_wersji:0,do_wersji:1,od:'2026-12-20',czas:1,cofnieto:0}])
     wiersze(db,'grupy_trenera',[{...o,trener:TOM,grupa:K('grupa')}])
     wiersze(db,'notatki_trenera',[{...o,trener:TOM,id:String(nr).repeat(32),wersja:1,tekst:K('notatka'),dzien:'2026-12-20',zapisano:1}])
+    wiersze(db,'konsultacje',[{...o,trener:TOM,id:String(nr).repeat(32),wersja:1,dzien:'2026-12-20',od:600,minuty:30,forma:'telefon',zapisano:1}])
     wiersze(db,'bloki_planu',[{...o,trener:TOM,id:String(nr).repeat(32),wersja:1,nazwa:K('blok'),rodzaj:'Baza',od:'2026-12-01',do:'2026-12-20',metry_tygodnia:30000,zapisano:1}])
     wiersze(db,'rekordy_osobiste',[{...o,dystans:'10 km',wersja:1,czas:2700,dzien:'2026-12-20',zapisano:1}])
     wiersze(db,'plany_wlasne',[{...o,nr:1,klucz:'c'.repeat(32),podpis:'p',nazwa:K('własny plan'),od_wersji:0,do_wersji:1,od:'2026-12-20',do:'2026-12-27',czas:1}])
@@ -152,7 +154,7 @@ async function swiat(t){
   const s=srodowisko(t,{zegarek:ZEGAREK})
   await s.start()
   await s.stop()
-  baza(s.pliki.klub,db=>wiersze(db,'intervals_odwolania',[{zeton:'token-bez-osoby',od:1,nastepna:1}]))
+  baza(s.pliki.klub,db=>{db.exec(TABELA_KONSULTACJI);wiersze(db,'intervals_odwolania',[{zeton:'token-bez-osoby',od:1,nastepna:1}])})
   baza(s.pliki.heritage,db=>{
     wiersze(db,'one_pakiety',[{org:ORG,rodzaj:'studio',pakiet:'studio'}])
     wiersze(db,'hv_wpisy',[{org:ORG,id:'wpis-trenera',dane:JSON.stringify({id:'wpis-trenera',autor:TOM,tresc:'Wpis trenera',widok:'publiczny',kiedy:1})}])
@@ -175,7 +177,7 @@ test('mapa danych obejmuje każdą tabelę i kolumnę działającego One, bez ma
     assert.deepEqual(rozbieznosci(db,n),[],n)
     const jest=new Set(db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(x=>x.name))
     for(const [t,m] of Object.entries(MAPA[n])){
-      assert.ok(jest.has(t),'mapa zna tabelę, której nie ma: '+n+'.'+t)
+      assert.equal(jest.has(t),!m.powstaje,'mapa zna tabelę, której nie ma, albo tabela powstała za wcześnie: '+n+'.'+t)
       // Każda tabela osobowa ma regułę usuwania i albo trafia do kopii danych, albo mówi, dlaczego nie.
       assert.ok(m.osobowe===false?m.powod:(m.usun||m.zamien||m.dokument)&&(m.kopia||m.technika||m.dokument),n+'.'+t)
     }

@@ -14,13 +14,14 @@ import {fileURLToPath} from 'node:url'
 import {platforma} from './platforma.mjs'
 import {dane as domyslne} from './dane.mjs'
 import {adapter} from './piper.mjs'
+import {kodOdpowiedzi} from './diagnostyka.mjs'
 import {publiczne} from './publiczne.mjs'
 import {ADRES,strona as ograniczenia} from './ograniczenia.mjs'
 import {EKRANY,DUZE} from './studio/index.mjs'
 import {SPORTOWE,wyciszSkrzynke} from './convergence/dawne.mjs'
 import {mostCzeslawa} from './czeslaw-most.mjs'
 // ciaglosc.mjs to ekrany grupy i akcji One w układzie Heritage. Potrzebuje ich także samo One, bez bazy Heritage.
-const podstawowe=new Map([['/heritage/ciaglosc.mjs','heritage/ciaglosc.mjs'],['/lapy.mjs','lapy.mjs'],['/widok-fit.mjs','widok-fit.mjs'],['/widok-treningow.mjs','widok-treningow.mjs'],['/wpis-biegu.mjs','wpis-biegu.mjs'],['/widok-czeslawa.mjs','widok-czeslawa.mjs'],['/media/czeslaw.webp','media/czeslaw.webp'],['/media/studio.webp','media/studio.webp'],['/media/swietlik.webp','media/swietlik.webp'],['/widok-planu.mjs','widok-planu.mjs'],['/widok-trenera.mjs','widok-trenera.mjs'],['/widok-bol.mjs','widok-bol.mjs'],['/widok-sportowy.mjs','widok-sportowy.mjs'],['/widok-analizy.mjs','widok-analizy.mjs'],['/widok-samodzielny.mjs','widok-samodzielny.mjs'],['/widok-startow.mjs','widok-startow.mjs'],['/widok-rozmow.mjs','widok-rozmow.mjs'],['/widok-jadlospisu.mjs','widok-jadlospisu.mjs'],['/laboratorium.mjs','laboratorium.mjs'],['/rodzaje.mjs','rodzaje.mjs'],['/pokaz.mjs','pokaz.mjs'],['/widok-pomiaru.mjs','widok-pomiaru.mjs'],['/odcinki.mjs','odcinki.mjs'],['/okres.mjs','okres.mjs'],['/glos.mjs','glos.mjs'],['/odcinek.mjs','odcinek.mjs'],['/podcast.mjs','podcast.mjs'],['/posilki.mjs','posilki.mjs'],['/mikro.mjs','mikro.mjs'],['/biblioteka-jedzenia.mjs','biblioteka-jedzenia.mjs'],['/widok-zywienia.mjs','widok-zywienia.mjs'],['/js/tekst.mjs','../js/tekst.mjs'],['/js/przepisy-szukaj.mjs','../js/przepisy-szukaj.mjs'],['/odczucia.mjs','odczucia.mjs'],['/lista-tygodnia.mjs','lista-tygodnia.mjs'],['/jadlo.mjs','jadlo.mjs'],['/cele.mjs','cele.mjs'],['/widok.mjs','widok.mjs'],['/','index.html'],['/styl.css','styl.css'],['/signature.css','signature.css'],['/signature.mjs','signature.mjs'],['/widok-startu.mjs','widok-startu.mjs'],['/wybor-startu.mjs','wybor-startu.mjs'],['/widok-osoby.mjs','widok-osoby.mjs'],['/fonty/bebas-neue.ttf','../assets/fonty/BebasNeue-Regular.ttf'],['/panel.mjs','panel.mjs'],['/znak.png','../logo_transparent.png']])
+const podstawowe=new Map([['/heritage/ciaglosc.mjs','heritage/ciaglosc.mjs'],['/lapy.mjs','lapy.mjs'],['/widok-fit.mjs','widok-fit.mjs'],['/widok-kalendarza.mjs','widok-kalendarza.mjs'],['/widok-treningow.mjs','widok-treningow.mjs'],['/wpis-biegu.mjs','wpis-biegu.mjs'],['/widok-czeslawa.mjs','widok-czeslawa.mjs'],['/media/czeslaw.webp','media/czeslaw.webp'],['/media/studio.webp','media/studio.webp'],['/media/swietlik.webp','media/swietlik.webp'],['/widok-planu.mjs','widok-planu.mjs'],['/widok-trenera.mjs','widok-trenera.mjs'],['/widok-bol.mjs','widok-bol.mjs'],['/widok-sportowy.mjs','widok-sportowy.mjs'],['/widok-analizy.mjs','widok-analizy.mjs'],['/widok-samodzielny.mjs','widok-samodzielny.mjs'],['/widok-startow.mjs','widok-startow.mjs'],['/widok-rozmow.mjs','widok-rozmow.mjs'],['/widok-jadlospisu.mjs','widok-jadlospisu.mjs'],['/laboratorium.mjs','laboratorium.mjs'],['/rodzaje.mjs','rodzaje.mjs'],['/pokaz.mjs','pokaz.mjs'],['/widok-pomiaru.mjs','widok-pomiaru.mjs'],['/odcinki.mjs','odcinki.mjs'],['/okres.mjs','okres.mjs'],['/glos.mjs','glos.mjs'],['/odcinek.mjs','odcinek.mjs'],['/podcast.mjs','podcast.mjs'],['/posilki.mjs','posilki.mjs'],['/mikro.mjs','mikro.mjs'],['/biblioteka-jedzenia.mjs','biblioteka-jedzenia.mjs'],['/widok-zywienia.mjs','widok-zywienia.mjs'],['/js/tekst.mjs','../js/tekst.mjs'],['/js/przepisy-szukaj.mjs','../js/przepisy-szukaj.mjs'],['/odczucia.mjs','odczucia.mjs'],['/lista-tygodnia.mjs','lista-tygodnia.mjs'],['/jadlo.mjs','jadlo.mjs'],['/cele.mjs','cele.mjs'],['/widok.mjs','widok.mjs'],['/','index.html'],['/styl.css','styl.css'],['/signature.css','signature.css'],['/signature.mjs','signature.mjs'],['/widok-startu.mjs','widok-startu.mjs'],['/wybor-startu.mjs','wybor-startu.mjs'],['/widok-osoby.mjs','widok-osoby.mjs'],['/fonty/bebas-neue.ttf','../assets/fonty/BebasNeue-Regular.ttf'],['/panel.mjs','panel.mjs'],['/znak.png','../logo_transparent.png']])
 for(const n of ['trening','trening-tekst','widok-treningu','nauka-biegu','widok-nauki','wyscig','silownia','sprzet','widok-okresu','widok-teczki','widok-wyscigu','widok-silowni','eksport'])podstawowe.set('/'+n+'.mjs',n+'.mjs')
 function dodajHeritage(pliki){
 for(const f of ['aparat.mjs','galeria.mjs','wspolny.mjs','ulica-scena.mjs'])pliki.set('/heritage/'+f,'heritage/'+f)
@@ -31,7 +32,7 @@ for(const f of ['swiat-miasto','swiat-kosmos','swiat-dinozaury','swiat-pilka','s
 }
 // Wyłącznie lokalny wybór fikcyjnych kont. Proces nie ma połączenia z Supabase.
 // Convergence: opcjonalna wspólna tożsamość. Bez niej serwer działa jak dotąd na danych demonstracyjnych.
-export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kalendarz=null,bazaHeritage=null,tozsamosc=null,organizator=null,{wylaczone=[],dziala,ulica=null}={}){
+export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kalendarz=null,bazaHeritage=null,tozsamosc=null,organizator=null,{wylaczone=[],dziala,ulica=null,diagnostyka=null}={}){
   // organizator: strony wydarzeń Miasta Dobra (heritage/organizator.mjs). Dziś żaden gospodarz go nie podaje, powód jest w moduly.mjs.
   // Moduły niezależne: co z nich wychodzi z tego serwera, a co jest niedopuszczone (moduly.mjs).
   // dziala: wyłącznie dla bramki ról, która mierzy polecenia, a nie obecność przypiętych plików. Gospodarz tego nie podaje.
@@ -58,7 +59,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
   // Ulica Miasta Dobra liczona z dzienników One: wyłącznie laboratorium, gdy gospodarz poda jej opis (moduly.mjs, miasto-ulica).
   const zywaUlica=ulica&&bazaHeritage&&tozsamosc?.laboratorium&&!moduly.polecenie('udzialUlica')?wymagany('./heritage/ulica-one.mjs').ulicaOne(bazaHeritage,{p,rodzaje,ulica:ulica.opis,znak:ulica.znak}):null
   // Gdy tego przeliczenia nie da się zrobić, usunięcie konta i tak idzie dalej: do sumy trafi liczba z poprzedniego.
-  tozsamosc?.podlaczZamkniecie?.(konto=>{try{zywaUlica?.przedZamknieciem(konto)}catch{}})
+  tozsamosc?.podlaczZamkniecie?.(konto=>{try{zywaUlica?.przedZamknieciem(konto)}catch(e){diagnostyka?.zglos(e,{typ:'udzialUlica'})}})
   // Wyprawy, drużyny i Arena World: wyłącznie laboratorium (moduly.mjs). Poza nim nie powstają nawet tabele.
   const atlas=bazaHeritage&&(!tozsamosc||tozsamosc.laboratorium)&&!moduly.polecenie('atlas')
   function archiwumWorld(s){
@@ -96,7 +97,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
   // Czesław: tylko w laboratoryjnym One. Czyta i proponuje wyłącznie poleceniami tego serwera, sesją pytającego (czeslaw-most.mjs).
   const czeslaw=tozsamosc?.laboratorium?mostCzeslawa(uslugi):null
   // Przeterminowane rozmowy i propozycje znikają także wtedy, gdy nikt z serwera nie korzysta.
-  const sprzatanieCzeslawa=czeslaw?setInterval(()=>{try{czeslaw.sprzataj()}catch{}},3600000):null
+  const sprzatanieCzeslawa=czeslaw?setInterval(()=>{try{czeslaw.sprzataj()}catch(e){diagnostyka?.zglos(e,{praca:'pamięć Czesława'})}},3600000):null
   sprzatanieCzeslawa?.unref()
   async function zdarzeniaSkrzynki(sesja,uchwyt,nr){
     const k=p.kontekst(sesja)
@@ -150,7 +151,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
     catch{for(const k of karty.values())k.zakoncz(true);return}
     for(const k of karty.values())if(k.wersja!==rewizja)k.zakoncz(true)
   }
-  const lokalny=http.createServer(async(req,res)=>{
+  async function obsluz(req,res){
     res.setHeader('Cache-Control','no-store')
     res.setHeader('X-Content-Type-Options','nosniff')
     res.setHeader('Content-Security-Policy',heritage?"default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'":"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
@@ -160,7 +161,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       try{
         const html=organizator.strona(req.url.split('/')[2])
         if(html)return res.writeHead(200,{'Content-Type':'text/html; charset=utf-8','Referrer-Policy':'no-referrer'}).end(html)
-      }catch{}
+      }catch(e){diagnostyka?.zglos(e,{praca:'strona publiczna'})}
       return res.writeHead(404).end()
     }
     if(req.method==='GET'&&req.url==='/katalog.js'){
@@ -168,7 +169,10 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       try{
         const {katalog}=await import('./odznaki.mjs')
         res.end(katalog+'\nexport {BADGES as odznaki}\n')
-      }catch{res.writeHead(503).end()}
+      }catch(e){
+        diagnostyka?.zglos(e,{praca:'plik strony',kod:503})
+        res.writeHead(503).end()
+      }
       return
     }
     if(req.method==='GET'&&/^\/assets\/(?:ui\/odznaki|odznaki(?:\/male)?)\/[a-zA-Z0-9_-]+\.webp$/.test(req.url)){
@@ -179,7 +183,10 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       return
     }
     try{if(odbior(req,res))return}
-    catch{return res.writeHead(503).end()}
+    catch(e){
+      diagnostyka?.zglos(e,{praca:'plik strony',kod:503})
+      return res.writeHead(503).end()
+    }
     if(moduly.adres(req.url.split('?')[0]))return res.writeHead(503).end('Moduł niedopuszczony.')
     if(skladnik(req,res))return
     // Instalacja na telefonie: manifest i ikony.
@@ -197,7 +204,10 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         const tresc=readFileSync(new URL(f,import.meta.url))
         return res.writeHead(200,{'Content-Type':typ}).end(f.endsWith('.html')&&tozsamosc.aplikacja?tozsamosc.aplikacja.strona(tresc):tresc)
       }
-      catch{return res.writeHead(503).end()}
+      catch(e){
+        diagnostyka?.zglos(e,{praca:'plik strony',kod:503})
+        return res.writeHead(503).end()
+      }
     }
     const publiczna=req.method==='GET'&&publicznie.plik(req.url)
     if(publiczna)return res.writeHead(200,{'Content-Type':publiczna.typ,...(publiczna.trwale?{'Cache-Control':'public, max-age=86400'}:{})}).end(publiczna.tresc)
@@ -223,7 +233,10 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         }
         return res.writeHead(200,{'Content-Type':typ}).end(wynik)
       }
-      catch{return res.destroy()}
+      catch(e){
+        diagnostyka?.zglos(e,{praca:'plik strony'})
+        return res.destroy()
+      }
     }
     // Powiadomienie od intervals.icu przychodzi z serwera, bez strony i bez sesji. Uwierzytelnia je sekret w treści.
     if(zegarek&&req.method==='POST'&&req.url==='/v1/zegarek'){
@@ -231,24 +244,36 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       try{
         let tresc=''
         req.setEncoding('utf8')
-        for await(const fragment of req){
+        try{for await(const fragment of req){
           tresc+=fragment
           if(tresc.length>1000000)return res.writeHead(413).end('{}')
-        }
-        return res.end(JSON.stringify(zegarek.powiadomienie(JSON.parse(tresc))))
-      }catch(e){return res.writeHead(e.kod??400).end('{}')}
+        }}catch{return res.destroy()}
+        let q
+        try{q=JSON.parse(tresc)}catch{return res.writeHead(400).end('{}')}
+        return res.end(JSON.stringify(zegarek.powiadomienie(q)))
+      }catch(e){
+        const kod=kodOdpowiedzi(e)
+        diagnostyka?.zglos(e,{praca:'powiadomienie zegarka',kod})
+        return res.writeHead(kod).end('{}')
+      }
     }
     if(req.method!=='POST'||(req.url!=='/v1'&&(!heritage||req.url!=='/v1/foto'))||req.headers.origin!=='http://'+host||
        req.headers['content-type']!=='application/json') return res.writeHead(403).end()
     res.setHeader('Content-Type','application/json')
+    // Do dziennika błędów idą tylko nazwa polecenia i rodzaj błędu (diagnostyka.mjs), nigdy treść żądania.
+    let polecenie={}
     try{
-      let tekst=''
+      let tekst='',zadanie
       req.setEncoding('utf8')
-      for await(const fragment of req){
+      // Żądanie urwane po stronie telefonu to nie jest błąd serwera.
+      try{for await(const fragment of req){
         tekst+=fragment
         if(tekst.length>(req.url==='/v1/foto'?1400000:4096)) return res.writeHead(413).end()
-      }
-      const {typ,q={},sesja,rewizja,karta}=JSON.parse(tekst)
+      }}catch{return res.destroy()}
+      try{zadanie=JSON.parse(tekst)}catch{}
+      if(!zadanie||typeof zadanie!=='object'||zadanie.q===null||!['object','undefined'].includes(typeof zadanie.q))return res.writeHead(400).end('{}')
+      const {typ,q={},sesja,rewizja,karta}=zadanie
+      polecenie={typ:q.q?'genesis':typ,podtyp:q.q?.typ??q.typ}
       // Zanim cokolwiek zostanie odczytane albo wydane w kopii danych: przeterminowana pamięć Czesława jest kasowana.
       czeslaw?.sprzataj()
       if(req.url==='/v1/foto'&&(typ!=='heritage'||q?.typ!=='dodajFoto')&&typ!=='wyslijZdjecie'&&!(typ==='studioOs'&&DUZE.includes(q?.typ)))return res.writeHead(400).end('{}')
@@ -269,7 +294,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         // Urządzenie w obiekcie nie ma sesji osoby. Uwierzytelnia je własny żeton z parowania.
         try{wynik=typ==='studioOs'?uslugi.studioOs.polecenie(p,sesja,q):uslugi.studioOs.urzadzenie(p,q)}
         catch(e){
-          if(!e.kod)throw e
+          if(!(e.kod<500))throw e
           return res.writeHead(e.kod).end(JSON.stringify({opis:e.message}))
         }
       }
@@ -372,11 +397,13 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         if(!tozsamosc)return res.writeHead(403).end('{}')
         wynik=await uslugi.trener[typ](p,sesja,q)
       }
-      // Jeden kalendarz osoby: plan, starty, zajęcia i rezerwacje z miejsc, które je prowadzą.
+      // Jeden kalendarz osoby, zawodnika i trenera: plan, starty, zajęcia, konsultacje, zawody i wydarzenia z miejsc, które je prowadzą.
       else if(typ==='mojKalendarz'){
         if(!tozsamosc)return res.writeHead(403).end('{}')
-        wynik=kalendarzOsoby(p,sesja,q,{inne:fn=>p.wInnychOrganizacjach(sesja,fn),plan:uslugi.plan.tydzienPlanu,starty:uslugi.trener.mojeStarty,
-          stanowiska:uslugi.studioOs&&!moduly.polecenie('studioOs')?(p,s)=>uslugi.studioOs.polecenie(p,s,{typ:'mojeStudio'}).rezerwacje:null})
+        const studio=uslugi.studioOs&&!moduly.polecenie('studioOs')?uslugi.studioOs.polecenie:null,akcja=zywaUlica&&ulica.opis
+        wynik=kalendarzOsoby(p,sesja,q,{inne:(fn,role)=>p.wInnychOrganizacjach(sesja,fn,role),plan:uslugi.plan.tydzienPlanu,starty:uslugi.trener.mojeStarty,zawody:uslugi.trener.kalendarzZawodow,konsultacje:uslugi.konsultacje,studio,
+          stanowiska:studio?(p,s)=>studio(p,s,{typ:'mojeStudio'}).rezerwacje:null,
+          wydarzenia:(p,s)=>akcja&&p.kontekst(s).org===akcja.org?[{id:'miasto-'+akcja.id,nazwa:akcja.nazwa,od:akcja.okno.start,do:akcja.okno.koniec,gdzie:'Miasto Dobra'}]:[]})
       }
       else if(['tydzienPlanu','wlasnyTrening','decyzjaWlasna','przesunTrening','wykonanieTreningu','raportTreningow'].includes(typ)){
         if(!tozsamosc)return res.writeHead(403).end('{}')
@@ -484,9 +511,19 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       if(heritage&&(['zapiszPlan','kopiujTydzien','cofnijPlan','zapiszGpx','celTygodnia','importuj','rozstrzygnij','rodzajBiegu','wykonanieTreningu','przesunTrening','wlasnyTrening','decyzjaWlasna','koryguj','rozstrzygnijFit','importFit','zapiszReczny'].includes(typ)||typ==='heritage'&&q.typ==='zatwierdzImport'))heritage.uniewaznij(p.kontekst(sesja))
       // Ekrany, które pytają o tętno, samopoczucie albo posiłki, dostają razem z danymi odpowiedź, czy osoba się na to zgodziła.
       res.end(JSON.stringify(tozsamosc?.dolacz?.(p,sesja,typ,wynik)??wynik))
-    }catch(e){res.writeHead(e.kod??400).end(JSON.stringify(e.kolizje?{kolizje:e.kolizje}:{}))}
+    }catch(e){
+      const kod=kodOdpowiedzi(e),numer=diagnostyka?.zglos(e,{...polecenie,kod})
+      if(!res.headersSent)res.writeHead(kod)
+      res.end(JSON.stringify(e.kolizje?{kolizje:e.kolizje}:numer?{numer}:{}))
+    }
     finally{for(const [id,karty] of czuwanie)sprawdz(id,karty)}
-  })
+  }
+  // Błąd poza obsługą polecenia kończy jedno żądanie, a nie cały serwer.
+  const lokalny=http.createServer((req,res)=>void obsluz(req,res).catch(e=>{
+    diagnostyka?.zglos(e,{praca:'plik strony'})
+    if(res.headersSent)return res.destroy()
+    res.writeHead(500).end()
+  }))
   // Przy wielu równoległych operacjach SQLite pętla może obsłużyć timer
   // przed oczekującym odczytem. Daj margines tylko bezczynnym gniazdom
   // wspólnego hosta. Bez zmiany reklamowanego czasu i ważności sesji.

@@ -66,6 +66,23 @@ aside:not(:empty){bottom:calc(74px + env(safe-area-inset-bottom));top:auto;posit
 .sig-dzis-tez{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
 .sig-dzis-tez li{padding:8px 12px;border-left:3px solid var(--ogień);background:#ffffff0a;border-radius:0 8px 8px 0;overflow-wrap:anywhere}
 .sig-wpis{border-left:3px solid var(--ogień);padding-left:10px}
+/* Kalendarz trenera: godzina i rodzaj na górze, nazwa pod nimi. Cudze zajęcia są ciche, konflikt nie. */
+.sig-filtry{gap:8px;align-items:center;margin-top:10px}
+.sig-filtry label{margin:0}
+.sig-termin{display:grid;gap:3px;padding:7px 0 9px 12px;margin:10px 0 0}
+.sig-termin p{margin:0}
+.sig-termin-gora{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;justify-content:space-between}
+.sig-termin time{font-variant-numeric:tabular-nums;font-weight:700;color:#fff}
+.sig-termin small{color:var(--zar);font-size:.8rem;font-weight:650;letter-spacing:0;text-transform:none;border:0;padding:0;margin:0}
+.sig-termin button{justify-self:start;margin-top:4px}
+.sig-termin[data-kalendarz=grafik]{border-left-color:var(--reszta)}
+.sig-termin[data-kalendarz=grafik] :is(small,time){color:var(--cichy)}
+.sig-termin:is([data-kalendarz=trening],[data-kalendarz=start],[data-kalendarz=zajecia],[data-kalendarz=stanowisko]){border-left-color:var(--dobrze)}
+.sig-termin:is([data-kalendarz=trening],[data-kalendarz=start],[data-kalendarz=zajecia],[data-kalendarz=stanowisko]) small{color:#8fd9ae}
+.sig-termin[data-konflikt]{border-left-color:var(--uwaga);background:#e0a13a14;border-radius:0 8px 8px 0}
+.sig-termin[data-konflikt] small{color:var(--uwaga)}
+.sig-termin[data-odwolane]>b{text-decoration:line-through;color:var(--cichy)}
+.sig-kolizje ul{margin:6px 0 0;padding-left:1.1em;display:grid;gap:4px}
 .sig-dni{list-style:none;margin:14px 0 0;padding:14px 0 0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;border-top:1px solid #ffffff14}
 .sig-dni li{display:grid;justify-items:center;gap:6px;font-size:.78rem}
 .sig-dni li>span{color:var(--cichy)}

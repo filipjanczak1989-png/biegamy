@@ -8,6 +8,7 @@ import {planZawodnika} from './plan-zawodnika.mjs'
 import {rozmowaTreningu} from './rozmowa-treningu.mjs'
 import {samodzielny} from './samodzielny.mjs'
 import {zawody} from './zawody.mjs'
+import {konsultacje} from './konsultacje.mjs'
 import {jadlospis} from './jadlospis.mjs'
 import {warsztat} from './warsztat.mjs'
 import {zespol} from './zespol-trenera.mjs'
@@ -186,6 +187,7 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona,telefon=null}={})
     const oZawodach=zawody(db,{terminy:kalendarz,plan:planOsoby,starty:samemu.starty,rekordy:analizy.rekordy})
     const teczkaOsob=teczka(db,{terminy:kalendarz,plan:planOsoby,starty:(p,s,cel)=>samemu.starty.widoczne(p,s,planOsoby.strona(p,s,cel))}),naraz=operacjePlanu(db,{terminy:kalendarz,plan:planOsoby,szkice})
     const okresKalendarza=kalendarzOkresu({plan:planOsoby,bloki:(...a)=>grupaTrenera.polecenia.blokiPlanu(...a),starty:samemu.starty.widoczne,teczka:teczkaOsob.cicho,zmiany:naraz.zmiany,dawne:kalendarz.dawne})
+    const umowione=konsultacje(db)
     const importy=bramka(db,kalendarz,{dopuszczona})
     const ustawienia=ustawieniaPowiadomien(db),naTelefon=push(db,{port:telefon,wyciszona:(org,konto,k)=>ustawienia.wyciszona(org,konto,k)||!STALE.includes(k)&&teczkaOsob.cisza(org,konto)})
     // Dawne próby miały stałe pary. Ich wpisy pozostają w pierwotnej rozmowie.
@@ -476,6 +478,6 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona,telefon=null}={})
         return {zapisano:true,powtorzenie:!wynik.changes}
       }
     }
-    return {czeslaw:host=>silnikCzeslawa({db,...host}),studioOs:studioOs(db,{terminy:kalendarz}),zegarek:zegarek&&(host=>zegarek({db,importy,terminy:kalendarz,...host})),dawne:host=>dawne({db,importy,aktywnosci,terminy:kalendarz,starty:samemu.starty,...host}),importy,wyniki,wykonaj,medale,koryguj,korekty,terminy:kalendarz,rozmowy:dziennikRozmow,plan:planOsoby,rozmowyOsob,ustawienia,telefon:naTelefon.aktywne,trener:{...szkice.polecenia,...grupaTrenera.polecenia,...bole.polecenia,...porownania.polecenia,...oSobie.polecenia,...analizy.polecenia,...samemu.polecenia,...oZawodach.polecenia,...rozmowyOsob.polecenia,...ustawienia.polecenia,...naTelefon.polecenia,...dziennikJedzenia(db,{dzien:dzienJedzenia}).polecenia,...jadlospis(db).polecenia,...teczkaOsob.polecenia,...naraz.polecenia,kalendarzOkresu:okresKalendarza},aktywnosci,sesje:historiaSerii(db,wpis,medal),zamknij(){grupaTrenera.zamknij();db.close()}}
+    return {czeslaw:host=>silnikCzeslawa({db,...host}),studioOs:studioOs(db,{terminy:kalendarz}),zegarek:zegarek&&(host=>zegarek({db,importy,terminy:kalendarz,...host})),dawne:host=>dawne({db,importy,aktywnosci,terminy:kalendarz,starty:samemu.starty,...host}),importy,wyniki,wykonaj,medale,koryguj,korekty,terminy:kalendarz,rozmowy:dziennikRozmow,plan:planOsoby,rozmowyOsob,ustawienia,konsultacje:umowione.wTygodniu,telefon:naTelefon.aktywne,trener:{...szkice.polecenia,...grupaTrenera.polecenia,...bole.polecenia,...porownania.polecenia,...oSobie.polecenia,...analizy.polecenia,...samemu.polecenia,...oZawodach.polecenia,...umowione.polecenia,...rozmowyOsob.polecenia,...ustawienia.polecenia,...naTelefon.polecenia,...dziennikJedzenia(db,{dzien:dzienJedzenia}).polecenia,...jadlospis(db).polecenia,...teczkaOsob.polecenia,...naraz.polecenia,kalendarzOkresu:okresKalendarza},aktywnosci,sesje:historiaSerii(db,wpis,medal),zamknij(){grupaTrenera.zamknij();db.close()}}
   }catch(e){db.close();throw e}
 }

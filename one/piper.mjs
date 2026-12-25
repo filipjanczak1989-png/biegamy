@@ -6,10 +6,10 @@ export function adapter(oznaczenia='',pobierz=fetch){
   const lista=modele.filter(v=>oznaczenia.split(',').includes(v))
   let zajety=false
   return async(q,odczyt)=>{
-    if(!q||typeof q!=='object')throw Error()
+    if(!q||typeof q!=='object')throw Object.assign(Error(),{kod:400})
     if(Object.keys(q).length===0)return lista
     const {model,tekst,wersja}=q
-    if(!lista.includes(model)||typeof tekst!=='string'||tekst.length>220||!tekst.trim())throw Error()
+    if(!lista.includes(model)||typeof tekst!=='string'||tekst.length>220||!tekst.trim())throw Object.assign(Error(),{kod:400})
     const typPubliczny=!Object.hasOwn(q,'wersja')&&publiczne.includes(tekst)
     function zgoda(){
       if(typPubliczny)return

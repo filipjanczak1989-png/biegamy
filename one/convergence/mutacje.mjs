@@ -248,7 +248,7 @@ const lista=[
   ["../hosting/kopie.mjs","  wymagaj(!konta||jestRejestr(kopie),503,'Bazy zawierają konta, a obok nie ma rejestru usunięć. Nie wiadomo, czy ktoś z nich nie usunął konta.')\n","",D],
   ["../hosting/kopie.mjs","  return konta&&zaleglosci(pliki,usuniete,{naStart:true})?usunPonownie(pliki,usuniete,zegar,{naStart:true,przedUsunieciem}):0\n","  return 0\n",D],
   ["../hosting/kopie.mjs","  przepiszStary(kopie,{klucz,zegar})\n","",D],
-  ["../hosting/gospodarz.mjs","  const ponowione=przedStartem({katalog,kopie,klucz,zegar})\n","  const ponowione=0\n",D],
+  ["../hosting/gospodarz.mjs","  const ponowione=przedStartem({katalog,kopie,klucz,zegar,przedUsunieciem})\n","  const ponowione=0\n",D],
   ["../hosting/gospodarz.mjs","  if(!p.ok)throw Object.assign(blad(503,p.powod),{czekaj:p.czekaj})\n","",D],
   ["../hosting/gospodarz.mjs","  rejestruj()\n  const stan=","  const stan=",D],
   ["../hosting/gospodarz.mjs","  else nadrob()\n","",D],

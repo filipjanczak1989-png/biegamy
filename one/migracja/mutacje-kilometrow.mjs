@@ -54,7 +54,7 @@ const lista=[
   [bramka,"        if(znany)w.start=znany\n","",D],
   [bramka,"    return transakcja(p,s,(k,m)=>{\n      wymagaj(wersja===m.wersja,409)\n","    return transakcja(p,s,(k,m)=>{\n",R,'odpowiedź przyjmuje'],
   [bramka,"if(w.aktywny===(typ==='wycofaj'))zapisz","if(typ==='wycofaj'&&w.aktywny)zapisz",R,'schowany w One'],
-  ['../serwer.mjs',"JSON.stringify(e.kolizje?{kolizje:e.kolizje}:{})","'{}'",D],
+  ['../serwer.mjs',"JSON.stringify(e.kolizje?{kolizje:e.kolizje}:numer?{numer}:{})","'{}'",D],
   // Pytania: komplet, świeżość, tylko własne, odwracalne.
   [pytania,"      wymagaj(w,409,'To pytanie jest już nieaktualne.')\n","      if(!w)continue\n",R,'odpowiedź przyjmuje'],
   [pytania,"!byly.has(o.nr)&&","",R,'odpowiedź przyjmuje'],

@@ -16,6 +16,7 @@
 | Sesje | w pamięci serwera, 30 minut bez odnowienia, najwyżej 12 godzin | bez zmian |
 | Jednorazowe kody zaproszeń | skrót kodu bezterminowo | bez zmian: skrót niczego nie zdradza |
 | Dziennik usługi | bez nazw, adresów i numerów kont, 30 dni | bez zmian |
+| Dziennik błędów | rodzaj błędu, miejsce w kodzie, nazwa polecenia, czas i losowy numer zgłoszenia, bez wskazania osoby, 14 dni | bez zmian |
 
 ## Po usunięciu konta
 

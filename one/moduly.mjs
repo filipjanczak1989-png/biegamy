@@ -11,7 +11,7 @@ const NEXT={wlasciciel:'zespół Czesława',galaz:'codex/czeslaw-next-1.0',commi
 export const MODULY=Object.freeze([
   // Mechanika, wyprawy i wznowienia z codex/universe-4, obraz doliny Świetlika z codex/world-beyond-reality (c38d7726), złożone w jedną scenę.
   {id:'world',nazwa:'World',stan:'laboratorium',wlasciciel:'Astra Cloud (mechanika), lokalna Astra (obraz)',galaz:'codex/universe-4',commit:'4be098d49252769028d1c701726abf7da46324a5',
-    czyta:'opis dnia z planu i długości jego odcinków, bez danych osoby',zapisuje:'wynik wirtualny na koncie zawodnika',polecenia:['wynikGry'],testy:['one/world/test.mjs'],proby:['--world'],
+    czyta:'opis dnia z planu i długości jego odcinków, bez danych osoby',zapisuje:'wynik wirtualny na koncie zawodnika',polecenia:['wynikGry'],testy:['one/world/test.mjs'],proby:['--world','world-wyprawa'],
     adresy:['index.html','start.mjs','gra.mjs','trasy.mjs','swiat.mjs','postac.mjs','portret.mjs','styl.css','atlas.mjs','jezioro.mjs','lokalne.mjs','three.module.js','three.core.js','logo.png'].map(n=>'/world/'+n)},
   {id:'czeslaw-next',nazwa:'Czesław Next',stan:'laboratorium',...NEXT,czyta:'nic',zapisuje:'nic',polecenia:[],testy:[],proby:[],adresy:['/next.html']},
   {id:'czeslaw-prowadzenie',nazwa:'Czesław prowadzi ćwiczenia',stan:'dopuszczony',...NEXT,czyta:'mobilność z planu i trening wizyty w studiu',zapisuje:'potwierdzone powtórzenia, przez zwykłe polecenia One',polecenia:[],testy:['one/next/test.mjs'],proby:[],
@@ -26,7 +26,7 @@ export const MODULY=Object.freeze([
     polecenia:['studioOs','urzadzenie'],testy:['centrum','granice','innowacje','karnety','obiekt','produkt','urzadzenia','zywe'].map(n=>'one/studio-os-'+n+'.test.mjs'),proby:['studio-os'],adresy:['/studio/','/stanowisko']},
   // Zapisane wyprawy i rekordy World, drużyny po kodzie i wspólny start. Poza laboratorium nie ma ich serwer, a w bazie nie powstają nawet tabele.
   {id:'arena',nazwa:'Arena',stan:'tylko-laboratorium',wlasciciel:'Astra Cloud',galaz:'codex/universe-4',commit:'4be098d49252769028d1c701726abf7da46324a5',wlasne:true,
-    czyta:'rolę i organizację, a przy wyborze koloru awatara poziom sezonu',zapisuje:'wyprawę z punktem wznowienia, ulubione trasy, odwiedzone miejsca, czasy i kod drużyny World w tabelach u3_*. Pokój wspólnego startu tylko w pamięci serwera',polecenia:['atlas','arena'],testy:['arena','duchy','http','v3','v4'].map(n=>'one/universe-'+n+'.test.mjs'),proby:[],adresy:[]},
+    czyta:'rolę i organizację, a przy wyborze koloru awatara poziom sezonu',zapisuje:'wyprawę z punktem wznowienia, ulubione trasy, odwiedzone miejsca, czasy i kod drużyny World w tabelach u3_*. Pokój wspólnego startu tylko w pamięci serwera',polecenia:['atlas','arena'],testy:['arena','duchy','http','v3','v4'].map(n=>'one/universe-'+n+'.test.mjs'),proby:['arena'],adresy:[]},
   // Jedna ulica dla osób z jednej organizacji, na ekranie Miasta Dobra. Bez stron publicznych, drużyn, sponsorów i płatności.
   {id:'miasto-ulica',nazwa:'Ulica Miasta Dobra',stan:'tylko-laboratorium',wlasciciel:'Claude (złożenie), Astra Cloud (licznik i zasady)',galaz:'codex/one-grand-convergence',commit:'b962df1ec3bf15a0cfc8873740036da8bc59763b',wlasne:true,
     czyta:'kilometry z dzienników osób, które zapisały zgodę na tę ulicę',zapisuje:'zgodę na udział i jedną liczbę po osobach, które usunęły konto, w tabelach heritage_akcja_*',polecenia:['udzialUlica'],testy:['one/ulica.test.mjs'],proby:[],adresy:[]},

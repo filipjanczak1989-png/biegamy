@@ -1,0 +1,148 @@
+import {dzienPl,dodaj,km,ile} from './widok-planu.mjs'
+
+// Kalendarz trenera: jego zajęcia, zmiany, konsultacje, zawody, wydarzenia, grafik studia i własne treningi na jednej osi (kalendarz-osoby.mjs).
+// Tylko pokazuje i prowadzi tam, gdzie wpis mieszka. Wyjątkiem są konsultacje: umawia się je i odwołuje tutaj, bo nigdzie indziej ich nie ma.
+const RODZAJ={prowadze:'Prowadzę',indywidualny:'Trening indywidualny',konsultacja:'Konsultacja',zmiana:'Zmiana',grafik:'Grafik studia',zawody:'Zawody',wydarzenie:'Wydarzenie',trening:'Mój trening',start:'Mój start',zajecia:'Moje zajęcia',stanowisko:'Moja rezerwacja'}
+const WIDOKI=[['wszystko','Wszystko',null],['prowadze','Prowadzę',['prowadze','indywidualny','zmiana']],['konsultacje','Konsultacje',['konsultacja','indywidualny']],['zawody','Zawody i wydarzenia',['zawody','wydarzenie','start']],
+  ['trenuje','Moje treningi',['trening','start','zajecia','stanowisko']],['grafik','Grafik studia',['grafik','prowadze','indywidualny']]]
+const STANY={'odwołane':'odwołane','odwołana':'odwołana','w kolejce':'w kolejce',zapisany:'mam miejsce',rezerwacja:'zarezerwowane',wykonany:'zrobiony',niewykonany:'niezrobiony'}
+const KTO={trener:'przez Ciebie',zawodnik:'przez zawodnika'}
+const FORMY=['telefon','wideo','spotkanie','wspólny trening']
+const osob=n=>ile(n,'osoba','osoby','osób')
+export function szczegoly(w){
+  return [w.gdzie,w.zapisani!==undefined&&w.limit?w.zapisani+' z '+w.limit+' miejsc'+(w.kolejka?', w kolejce '+w.kolejka:''):'',w.co==='zawody'&&w.zapisani?'zapisani podopieczni: '+w.zapisani:'',w.prowadzi?'prowadzi '+w.prowadzi:w.co==='grafik'?'bez prowadzącego':'',w.zastepstwo?'zastępstwo':'',
+    w.metry?km(w.metry):'',w.co==='trening'&&w.minuty?w.minuty+' min':'',w.forma??'',w.do&&w.do>w.dzien?'do '+dzienPl(w.do):'',STANY[w.stan]?STANY[w.stan]+(w.odwolal?' '+KTO[w.odwolal]:''):''].filter(Boolean).join(' · ')
+}
+export const kiedy=w=>w.godzina?w.godzina+(w.koniec?'–'+w.koniec:''):{wydarzenie:'trwa',trening:'dowolna pora'}[w.co]??'tego dnia'
+// Te same słowa u trenera i u zawodnika: co z czym się nakłada.
+export function kolizjeTygodnia(p,k,{el}){
+  if(!k?.kolizje?.length)return null
+  const u=el(p,'div','','uwaga sig-kolizje')
+  u.dataset.kolizje=k.kolizje.length
+  el(u,'b',ile(k.kolizje.length,'konflikt terminów','konflikty terminów','konfliktów terminów'))
+  const l=el(u,'ul')
+  for(const c of k.kolizje){
+    const [a,b]=c.wpisy.map(i=>k.wpisy[i]),gdzie=a.organizacja!==b.organizacja,opis=w=>[w.godzina?kiedy(w):'',w.nazwa,gdzie&&w.organizacja?'('+w.organizacja+')':''].filter(Boolean).join(' ')
+    el(l,'li',dzienPl(c.dzien)+' · '+(c.rodzaj==='start'?opis(a)+' jest tego samego dnia co '+opis(b):opis(a)+' i '+opis(b)))
+  }
+  return u
+}
+
+export async function widokKalendarza({root,el,przycisk,lista,api},idz,{studio=null}={}){
+  let od=null,widok='wszystko',gdzie=''
+  el(root,'p','Twoje zajęcia, zmiany, konsultacje, zawody i własne treningi w jednym miejscu. Dzienników zawodników tu nie ma.','sub')
+  const belka=el(root,'div','','wiersz'),filtry=el(root,'div','','wiersz sig-filtry'),formularz=el(root,'details','','reczny'),uwagi=el(root,'div'),siatka=el(root,'div','','sig-kalendarz'),stopka=el(root,'div')
+  filtry.setAttribute('role','group')
+  filtry.setAttribute('aria-label','Co pokazać')
+  el(formularz,'summary','Umów konsultację')
+  const pola=el(formularz,'div')
+  async function pokaz(){
+    const k=await api('mojKalendarz',od?{od}:{})
+    if(!siatka.isConnected)return
+    od=k.od
+    belka.replaceChildren()
+    el(belka,'h2',dzienPl(k.od)+' – '+dzienPl(k.do))
+    przycisk(belka,'Poprzedni tydzień',()=>{od=dodaj(od,-7);return pokaz()})
+    przycisk(belka,'Następny tydzień',()=>{od=dodaj(od,7);return pokaz()})
+    przycisk(belka,'Ten tydzień',()=>{od=null;return pokaz()})
+    const organizacje=[...new Set(k.wpisy.map(w=>w.organizacja))].sort((a,b)=>a.localeCompare(b,'pl'))
+    if(gdzie&&!organizacje.includes(gdzie))gdzie=''
+    rysuj(k,organizacje)
+  }
+  function rysuj(k,organizacje){
+    const rodzaje=WIDOKI.find(x=>x[0]===widok)[2],widac=w=>(!rodzaje||rodzaje.includes(w.co))&&(!gdzie||w.organizacja===gdzie)
+    filtry.replaceChildren()
+    for(const [id,nazwa] of WIDOKI){
+      const b=przycisk(filtry,nazwa,()=>{widok=id;rysuj(k,organizacje)})
+      b.setAttribute('aria-pressed',String(id===widok))
+    }
+    if(organizacje.length>1){
+      const w=lista(filtry,'Organizacja',[['','Wszystkie organizacje'],...organizacje.map(o=>[o,o])],gdzie)
+      w.onchange=()=>{gdzie=w.value;rysuj(k,organizacje)}
+    }
+    // Konflikt widać zawsze w całości, także gdy filtr chowa jedną z jego stron.
+    uwagi.replaceChildren()
+    kolizjeTygodnia(uwagi,k,{el})
+    const wKonflikcie=new Set(k.kolizje.flatMap(c=>c.wpisy))
+    siatka.replaceChildren()
+    for(let i=0;i<7;i++){
+      const dzien=dodaj(k.od,i),d=el(siatka,'section','','zapis'),l=k.wpisy.map((w,n)=>({w,n})).filter(({w})=>w.dzien===dzien&&widac(w))
+      d.dataset.dzien=dzien
+      if(dzien===k.dzis)d.dataset.dzis=''
+      el(d,'h3',dzienPl(dzien)+(dzien===k.dzis?' · dziś':''))
+      for(const {w,n} of l)wpis(d,w,wKonflikcie.has(n),organizacje.length>1)
+      if(!l.length)el(d,'p',widok==='wszystko'&&!gdzie?'Wolny dzień.':'Nic z tego filtra.','sub')
+    }
+    stopka.replaceChildren()
+    if(k.brakuje.length)el(stopka,'p','Nie wczytano: '+k.brakuje.join(', ')+'. Odśwież widok za chwilę.','uwaga')
+  }
+  function wpis(d,w,konflikt,wiele){
+    const r=el(d,'div','','sig-wpis sig-termin')
+    r.dataset.kalendarz=w.co
+    if(konflikt)r.dataset.konflikt=''
+    if(['odwołane','odwołana'].includes(w.stan))r.dataset.odwolane=''
+    const g=el(r,'div','','sig-termin-gora')
+    el(g,'time',kiedy(w))
+    el(g,'small',RODZAJ[w.co]+(konflikt?' · konflikt':''))
+    el(r,'b',w.nazwa).style.overflowWrap='anywhere'
+    const s=szczegoly(w)
+    if(s)el(r,'p',s,'sub')
+    if(wiele||w.rola==='zawodnik')el(r,'p',[wiele?w.organizacja:'',w.rola==='zawodnik'?'w roli zawodnika':''].filter(Boolean).join(' · '),'sub')
+    if(!w.tutaj)return
+    if(w.co==='zawody')przycisk(r,'Otwórz zawody',()=>idz('Zawody'))
+    if(studio&&['prowadze','indywidualny','grafik'].includes(w.co))przycisk(r,'Otwórz w studiu',studio)
+    if(w.co==='konsultacja'&&w.stan==='umówiona'&&w.dzien>=dzisiaj()){
+      const m=el(r,'div','','wiersz')
+      przycisk(m,'Zmień',()=>umow(w))
+      przycisk(m,'Odwołaj',async()=>{await api('odwolajKonsultacje',{id:w.id,wersja:w.wersja});await pokaz();return 'Odwołano. Zawodnik zobaczy to w swoim planie.'})
+    }
+  }
+  const dzisiaj=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw'}).format(new Date())
+  // Formularz czyta listę osób dopiero po otwarciu. To te same osoby, z którymi trener może rozmawiać.
+  async function umow(w=null){
+    const osoby=w?[]:(await api('rozmowy',{})).podopieczni
+    pola.replaceChildren()
+    formularz.open=true
+    if(!w&&!osoby.length)return void el(pola,'p','Najpierw potrzebna jest osoba, która dała Ci zgodę na plan albo treningi.')
+    const r=el(pola,'div','','wiersz'),kto=w?null:lista(r,'Z kim',osoby.map(o=>[o.id,o.nazwa]))
+    const pole=(nazwa,typ,a)=>Object.assign(el(el(r,'label',nazwa),'input'),{type:typ,required:true,...a})
+    const dzien=pole('Dzień','date',{min:dzisiaj(),max:dodaj(dzisiaj(),365),value:w?.dzien??(od>dzisiaj()?od:dzisiaj())}),godz=pole('Godzina','time',{step:300,value:w?.godzina??'18:00'})
+    const minuty=pole('Ile minut','number',{min:10,max:240,step:5,value:w?.minuty??30}),forma=lista(r,'Forma',FORMY.map(f=>[f,f]),w?.forma)
+    if(w)el(pola,'p',w.nazwa,'sub')
+    const m=el(pola,'div','','wiersz')
+    przycisk(m,w?'Zapisz zmianę':'Umów',async()=>{
+      if(![dzien,godz,minuty].every(x=>x.reportValidity()))return 'Uzupełnij termin.'
+      const [g,mi]=godz.value.split(':').map(Number),q={id:w?.id??[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join(''),wersja:w?.wersja??0,zawodnik:w?.zawodnik??kto.value,dzien:dzien.value,od:g*60+mi,minuty:minuty.valueAsNumber,forma:forma.value}
+      try{await api('umowKonsultacje',q)}catch(e){
+        if(e.message==='400')return 'Godzina i czas muszą być wielokrotnością pięciu minut, a konsultacja musi skończyć się tego samego dnia.'
+        if(e.message!=='409')throw e
+        await pokaz()
+        return 'Ta konsultacja zmieniła się w międzyczasie albo termin już minął. Sprawdź kalendarz.'
+      }
+      formularz.open=false
+      od=q.dzien
+      await pokaz()
+      return w?'Zmieniono. Zawodnik zobaczy nowy termin w swoim planie.':'Umówiono. Zawodnik zobaczy konsultację w swoim planie.'
+    },'glowny')
+    if(w)przycisk(m,'Zostaw bez zmian',()=>{formularz.open=false})
+    pola.scrollIntoView({block:'nearest'})
+  }
+  formularz.ontoggle=()=>{if(formularz.open&&!pola.childElementCount)void przycisk.wykonaj(()=>umow());if(!formularz.open)pola.replaceChildren()}
+  await pokaz()
+}
+
+// Dziś i jutro na pulpicie trenera. Bez wpisów karty nie ma, bo nie każdy trener prowadzi zajęcia.
+export function dzisWKalendarzu(p,k,{el,akcja}){
+  const l=k?.wpisy.filter(w=>w.dzien>=k.dzis&&w.dzien<=dodaj(k.dzis,1)&&w.co!=='grafik'&&!['odwołane','odwołana'].includes(w.stan))??[]
+  if(!l.length&&!k?.kolizje.length)return
+  const tu=k.wpisy.find(w=>w.tutaj)?.organizacja
+  for(const [dzien,nazwa] of [[k.dzis,'Dziś'],[dodaj(k.dzis,1),'Jutro']]){
+    const x=l.filter(w=>w.dzien===dzien)
+    if(!x.length)continue
+    el(p,'h3',nazwa)
+    const u=el(p,'ul','','sig-dzis-tez')
+    for(const w of x)el(u,'li',[kiedy(w),w.nazwa,w.gdzie,w.rola==='zawodnik'?'w roli zawodnika':'',w.tutaj||w.organizacja===tu?'':w.organizacja].filter(Boolean).join(' · ')).dataset.kalendarz=w.co
+  }
+  kolizjeTygodnia(p,k,{el})
+  akcja(p)
+}

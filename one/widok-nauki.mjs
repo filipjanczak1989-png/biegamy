@@ -1,3 +1,4 @@
+import {dzienZRokiem} from './widok-planu.mjs'
 import {seria,przebieg} from './nauka-biegu.mjs'
 
 // Wskaźniki sportowe na ekranie. Liczy je nauka.mjs i nauka-biegu.mjs, tutaj są tylko słowa. Układ i wykresy należą do Astry II (data-blok).
@@ -31,7 +32,7 @@ export function czescWskaznikow(r,x,{el}){
   const p=x.progowe
   if(p.stan==='policzone'){
     el(b,'b','Tempo progowe · około '+minuty(p.tempo)+'/km')
-    el(b,'p','To tempo na godzinę biegu, przeliczone z wyniku '+p.zrodlo.dystans+' w '+(p.zrodlo.czas>=3600?Math.floor(p.zrodlo.czas/3600)+':'+String(Math.floor(p.zrodlo.czas%3600/60)).padStart(2,'0')+':'+String(p.zrodlo.czas%60).padStart(2,'0'):minuty(p.zrodlo.czas))+' z dnia '+p.zrodlo.dzien+'. Przedział '+minuty(p.od)+'–'+minuty(p.do)+'/km.')
+    el(b,'p','To tempo na godzinę biegu, przeliczone z wyniku '+p.zrodlo.dystans+' w '+(p.zrodlo.czas>=3600?Math.floor(p.zrodlo.czas/3600)+':'+String(Math.floor(p.zrodlo.czas%3600/60)).padStart(2,'0')+':'+String(p.zrodlo.czas%60).padStart(2,'0'):minuty(p.zrodlo.czas))+' z dnia '+dzienZRokiem(p.zrodlo.dzien)+'. Przedział '+minuty(p.od)+'–'+minuty(p.do)+'/km.')
     const s=el(b,'ul')
     for(const z of x.strefy)el(s,'li','Strefa '+z.strefa+' · '+(z.wolniej===null?'wolniej niż '+minuty(z.szybciej):z.szybciej===null?'szybciej niż '+minuty(z.wolniej):minuty(z.wolniej)+'–'+minuty(z.szybciej))+'/km').dataset.strefa=z.strefa
   }else el(b,'p','Tempo progowe i strefy · '+brakSlowem(p))

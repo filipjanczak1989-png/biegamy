@@ -2,6 +2,7 @@
 //   node one/zywe/start.mjs                  otwiera One, a za pierwszym razem najpierw buduje historię
 //   node one/zywe/start.mjs --przygotuj      tylko buduje albo dogania dzisiejszy dzień
 //   node one/zywe/start.mjs --od-nowa        zaczyna od świeżego studia, dawne zostaje obok jako kopia
+//   node one/zywe/start.mjs --diagnostyka    paczka z błędami serwera dla kogoś, kto naprawia. Bez danych osób, działa też przy otwartym One
 //   --zegarek --port-8191                    do tego próbny zegarek Filipa z dzisiejszym treningiem (Moje konto, Zegarek). Wymaga stałego adresu
 import '../przygotuj.mjs'
 import {spawnSync} from 'node:child_process'
@@ -14,6 +15,11 @@ const jest=n=>process.argv.includes(n)
 if(jest('--zegarek')&&!jest('--port-8191')){console.error('Próbny zegarek wymaga też --port-8191.');process.exitCode=1}
 if(!process.exitCode){
   const katalog=process.env.BM_ZYWE??fileURLToPath(new URL('../zywe-lokalne',import.meta.url)),stan=join(katalog,'stan.json')
+  if(jest('--diagnostyka')){
+    const plik=(await import('./serwer.mjs')).dziennikBledow(katalog).zapiszPaczke(join(katalog,'diagnostyka'),{usluga:null})
+    console.log('Paczka: '+plik+'\nNie ma w niej danych osób: tylko rodzaje błędów, miejsca w kodzie i liczby.')
+    process.exit(0)
+  }
   if(jest('--od-nowa')&&existsSync(katalog))renameSync(katalog,katalog+'-'+new Date().toISOString().replace(/\D/g,'').slice(0,14))
   console.log(existsSync(stan)?'Sprawdzam, co działo się w studiu od ostatniego razu.':'Buduję studio i dziesięć tygodni historii. To potrwa chwilę, tylko za pierwszym razem.')
   const b=spawnSync(process.execPath,['--no-warnings',fileURLToPath(new URL('zbuduj.mjs',import.meta.url)),katalog],{stdio:['ignore','inherit','inherit'],timeout:600000,windowsHide:true})

@@ -6,6 +6,9 @@ import {PLATFORMA,TRYBY,ZDROWIE} from '../genesis/zdarzenia.mjs'
 import {MIEJSCA,trybFit} from './decyzje.mjs'
 import {czytajRejestr,jestRejestr,oczyscKopie,odbudujRejestr,odtworz,plikiW,przedStartem,przeniesRejestr,spisKopii,sprawdzKopie,wKwarantannie,zrobKopie,zwolnij} from './kopie.mjs'
 import {glowa,kluczKopii,napis,nowszy,zNapisu} from './usuniecia.mjs'
+import {diagnostyka} from '../diagnostyka.mjs'
+import {realpathSync} from 'node:fs'
+import {basename} from 'node:path'
 
 // Klucz podpisu kopii przychodzi ze środowiska. Bez niego: laboratorium.
 const klucz=process.env.BIEGAMY_ONE_KLUCZ_KOPII?kluczKopii(process.env.BIEGAMY_ONE_KLUCZ_KOPII):null
@@ -29,7 +32,19 @@ function kontoOsoby(g,kto){
   if(!konto)throw Error('To konto BiegaMy.run nie ma profilu One')
   return konto
 }
+// Ze stanu usługi do paczki wchodzą wyłącznie te pola: słowa stanu, godziny i liczby.
+async function stanUslugi(port){
+  try{
+    const s=await (await fetch('http://127.0.0.1:'+Number(port)+'/szczegoly',{signal:AbortSignal.timeout(5000)})).json()
+    return {stan:s.stan,uwagi:s.uwagi,od:s.od,opoznienie:s.opoznienie,wolne:s.wolne,monitoring:s.monitoring,kopia:s.kopia,bledy:s.bledy}
+  }catch{return {stan:'nie odpowiada'}}
+}
 const polecenia={
+  // Paczka dla kogoś, kto naprawia. Działa także wtedy, gdy usługa nie odpowiada, bo czyta pliki dziennika błędów.
+  diagnostyka:{uzycie:'<katalog dziennika błędów> <katalog na paczkę> [port nadzoru]',async fn(katalog,cel,port){
+    const wydanie=basename(realpathSync(process.cwd()))
+    return diagnostyka({katalog,wydanie}).zapiszPaczke(cel,{usluga:port?await stanUslugi(port):null})
+  }},
   spis:{uzycie:'<kopie>',fn:kopie=>spisKopii(kopie).map(k=>({nazwa:k.nazwa,...(({ok,powod})=>({ok,powod}))(sprawdzKopie(k.katalog,{klucz}))}))},
   sprawdz:{uzycie:'<katalog kopii>',fn(kopia){const {ok,powod,manifest}=sprawdzKopie(kopia,{klucz});if(!ok)process.exitCode=1;return {ok,powod,czas:manifest?.czas,commit:manifest?.commit}}},
   // Bez działającego serwera. Na żywo kopię robi sam serwer.
@@ -104,4 +119,4 @@ const [nazwa,...argumenty]=process.argv.slice(2),p=Object.hasOwn(polecenia,nazwa
 if(!p||argumenty.length<(p.uzycie.replace(/\[.*?\]/g,'').match(/</g)??[]).length){
   console.error('Użycie:\n'+Object.entries(polecenia).map(([n,x])=>'  '+n+' '+x.uzycie).join('\n'))
   process.exitCode=2
-}else try{console.log(JSON.stringify(p.fn(...argumenty)))}catch(e){console.error(e.message);process.exitCode=1}
+}else try{console.log(JSON.stringify(await p.fn(...argumenty)))}catch(e){console.error(e.message);process.exitCode=1}
