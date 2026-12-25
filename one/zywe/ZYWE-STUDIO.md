@@ -7,7 +7,7 @@ node one/instaluj.mjs                                # raz, składniki wydania
 node one/zywe/start.mjs --zegarek --port-8191        # otwórz adres, który się wypisze
 ```
 
-Za pierwszym razem studio buduje dziesięć tygodni historii. Na Linuksie trwa to około 20 sekund, na Windows nikt tego jeszcze nie zmierzył. Każdy następny start dogania dni, w których studio było wyłączone: ludzie trenują, trener planuje następny tydzień i ogłasza kolejne zawody, zajęcia się odbywają. Trening Filipa z dnia, w którym studio zamknięto przed wieczorem, dopisuje się sam, jeśli nikt go nie wpisał.
+Za pierwszym razem studio buduje dziesięć tygodni historii. Trwa to około 20 sekund, tyle samo na Linuksie i na Windows Server w GitHubie. Każdy następny start dogania dni, w których studio było wyłączone: ludzie trenują, trener planuje następny tydzień i ogłasza kolejne zawody, zajęcia się odbywają. Trening Filipa z dnia, w którym studio zamknięto przed wieczorem, dopisuje się sam, jeśli nikt go nie wpisał.
 
 ## Trasa
 

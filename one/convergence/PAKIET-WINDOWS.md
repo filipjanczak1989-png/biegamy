@@ -2,7 +2,7 @@
 
 Dla lokalnej Astry. Numer wydania (40 znaków) podaje Filip. Wszystko poniżej dotyczy danych wymyślonych: bez produkcji, prawdziwych osób, kluczy i `main`.
 
-Centrum II jest Twoje. Zmiana w nim to gotowa propozycja do przyjęcia, a nie druga wersja modułu. Autor złożenia sprawdził ją tylko na Linuksie, więc **odbiór Windows zaczyna się u Ciebie**.
+Centrum II jest Twoje. Zmiana w nim to gotowa propozycja do przyjęcia, a nie druga wersja modułu. Wydanie `11ab4418` przeszło na Windows Server w GitHubie (gałąź `claude/trasa-windows`): świeża kopia, budowa studia, trasa Dyrektora w Chrome, przycisk i testy One. Karty graficznej, skrótu z pulpitu, drukarki i dźwięku tam nie ma, więc **odbiór na prawdziwym komputerze zaczyna się u Ciebie**.
 
 ## 1. Czysta kopia obok Centrum II
 
@@ -45,7 +45,7 @@ node --test --test-isolation=none --test-timeout=16000 one/delivery/start-centru
 
 Gdy `centrum-ii` ma już nowsze commity niż `8a101961`, zamiast `merge --ff-only` przepisz samą linię `wspolneSha`.
 
-Na Linuksie, z prawdziwym Chrome i Twoim kodem startowym, przechodzą: próba „wspolne • Centrum, autoryzacja jednorazowa i konteksty konta demo”, pięć prób skrótu i odczyt panelu. Nie sprawdzałem skrótu na pulpicie, pliku `.vbs`, ścieżek Windows ani zachowania po uśpieniu komputera.
+Na Windows Server i na Linuksie, z prawdziwym Chrome i Twoim kodem startowym, przechodzą: próba „wspolne • Centrum, autoryzacja jednorazowa i konteksty konta demo”, pięć prób skrótu i odczyt panelu. Nie sprawdzałem skrótu na pulpicie, pliku `.vbs` ani zachowania po uśpieniu komputera.
 
 ### Co nowego do przejścia na Windows
 
