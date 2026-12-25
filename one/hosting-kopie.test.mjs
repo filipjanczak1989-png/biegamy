@@ -268,7 +268,7 @@ test('rejestr usunięć: łańcuch, świadek i podpis serwera',async t=>{
   assert.throws(()=>odtworz({kopia:osobno,cel:nowy('pozna'),rejestr:czytajRejestr(x.stary,{klucz}),kwarantanna:true,klucz}),powod(/starszy niż kopia/))
 })
 
-test('druga lokalizacja i świadek: rejestr wychodzi pierwszy, a przerwa, pusty dysk i cofnięty serwer niczego tam nie psują',async t=>{
+test('druga lokalizacja i świadek: rejestr wychodzi pierwszy, a przerwa, pusty dysk i cofnięty serwer niczego tam nie psują',{skip:process.platform==='win32'&&'druga lokalizacja działa tylko na serwerze z Linuksem'},async t=>{
   const klucz=randomBytes(32),x=await poUsunieciu(t,klucz),robocze=join(x.cel,'.robocze'),cel=join(x.cel,'..','lustro-'+randomBytes(4).toString('hex'))
   t.after(()=>rmSync(cel,{recursive:true,force:true}))
   const tozsamosc=join(x.cel,'klucz.txt')

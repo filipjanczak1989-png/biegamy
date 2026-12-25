@@ -27,7 +27,7 @@ test('Izolacja POSIX na Windows odmawia przed przygotowaniem Chrome i procesu',{
 test('Bez podwójnego startu, po limicie następna jawna próba jest możliwa',async()=>{
   const katalog=mkdtempSync(join(tmpdir(),'bm-nadzor-'))
   const plik=join(katalog,'proba.mjs')
-  writeFileSync(plik,'setTimeout(()=>{},5000)')
+  writeFileSync(plik,'import test from "node:test";test("wisi",()=>new Promise(ok=>setTimeout(ok,5000)))')
   const pierwsza=przebieg([plik],{limit:350})
   await assert.rejects(przebieg([plik]),/nadal działa/)
   await assert.rejects(pierwsza,/limit czasu/)

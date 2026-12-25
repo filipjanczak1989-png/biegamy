@@ -106,6 +106,15 @@ test('jeden kalendarz w dwóch organizacjach: trener w jednej, studio w drugiej,
   assert.deepEqual(skrot(await s.ok('mojKalendarz',{},await x.sesja('k1'))),[...wLesie.map(w=>[...w,null]),[...start,null]])
 })
 
+test('porównanie z koleżanką działa w każdej organizacji i podaje te same kilometry co dziennik',async t=>{
+  const x=await dom(t),{s}=x,ja=await x.sesja('k1'),ela=await x.sesja('k2')
+  await s.ok('zapiszReczny',{utc:Date.now()-7200000,metry:6000,czas:2100,wersja:0,potwierdzam:true},ela)
+  await s.her(ja,{typ:'zapros',id:'k2',klucz:'z'})
+  await s.her(ela,{typ:'akceptuj',id:'k1',klucz:'a'})
+  for(const k of [ja,ela])await s.ok('ustawPorownania',{wersja:0,kategorie:['kilometry']},k)
+  assert.deepEqual((await s.ok('porownanie',{z:'k2'},ja)).strony.map(o=>o.okresy.at(-1).metry),[4000,6000])
+})
+
 test('jedne uprawnienia: zawieszone konto i odebrana rola zamykają wszystkie moduły jednym ruchem',async t=>{
   const x=await dom(t,{serwer:{docelowy:false}}),{s}=x
   const wolania=[['mojKalendarz',{}],['treningi',{}],['studioOs',{typ:'mojeStudio'}],['heritage',{typ:'stan'}],['atlas',{op:'stan'}],['czeslawStart',{miejsce:'ogolne'}],['genesis',{typ:'ja'}],['mojeWizyty',{grafik:true}],['rozmowy',{}]]

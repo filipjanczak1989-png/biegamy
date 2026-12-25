@@ -165,6 +165,10 @@ header{background:#0b0d11ed;border-bottom:1px solid #ffffff25}
 #atlas,#wezel{padding:12px;background:#0e151ef5;color:white;border:1px solid #546270;border-radius:14px}
 #atlas summary,#mapa g{cursor:pointer}
 #mapa svg{width:100%;display:block}
+#atlas #profil,#atlas #kronika{display:block;color:#d5dbe2;font-size:.86rem;font-weight:400;letter-spacing:0;line-height:1.4;text-transform:none;margin:8px 0}
+#atlas label{display:grid;gap:6px;margin:10px 0 8px}
+#atlas input{width:100%;box-sizing:border-box;background:#111319;color:inherit;border:1px solid #ffffff38;border-radius:9px;padding:9px 11px;font:inherit}
+#trasy{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 #wezel button,#wznow{margin:5px 2px;color:#87f5dd}
 body[data-meteo=deszcz]:not([data-trasa=polska]):before{content:'';position:fixed;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(110deg,transparent 0 22px,#bed5fc24 23px,transparent 24px 58px);background-size:120px 210px;animation:opad .6s linear infinite}
 @keyframes opad{to{background-position:-120px 210px}}

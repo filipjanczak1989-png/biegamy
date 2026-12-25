@@ -476,7 +476,8 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
         el(karta,'h2','Poziom '+sezon.poziom+' · '+sezon.xp+' XP')
         const pasek=el(karta,'progress')
         pasek.max=50;pasek.value=sezon.xp%50;pasek.setAttribute('aria-label','Do kolejnego poziomu')
-        el(karta,'p','Dziś · '+(sezon.dzien?'aktywność zaliczona':'zapisz aktywność')+' / Tydzień · '+Math.min(3,sezon.tydzien)+' z 3 dni')
+        el(karta,'p','Dziś · '+(sezon.dzien?'aktywność zaliczona':'odpoczynek też jest częścią planu')+' / Tydzień · '+Math.min(3,sezon.tydzien)+' z 3 dni')
+        el(karta,'p','Miesiąc · '+sezon.miesiac+'/3 aktywne tygodnie miesiąca · bez serii i kar za przerwę')
         el(karta,'p','Kolekcja · '+medale.length+' osiągnięć')
         const historia=el(karta,'details')
         el(historia,'summary','Ostatnie aktywne miesiące')
@@ -484,6 +485,10 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
         if(!sezon.historia.length)el(historia,'p','Brak zatwierdzonych treningów.')
         if(document.documentElement.hasAttribute('data-atlas')){
           const a=await api('atlas',{op:'stan'})
+          el(karta,'h3','Gablotka wypraw · tylko World')
+          el(karta,'p',a.trofea?.length?a.trofea.map(n=>(n*.8).toFixed(1)+' km').join(' · '):'Tu pojawią się ukończone wyprawy.')
+          el(karta,'p','Odwiedzone środowiska · '+(a.odwiedzone?.length??0)+'/6')
+          if(a.historia?.length)el(karta,'p','Ostatnie etapy · '+a.historia.slice(0,8).map(i=>['Polska','Iten','Góry','Wybrzeże','Miasto','Stadion'][i]).join(' ← '))
           const nazwy=[['miedz','Miedź'],['turkus','Turkus'],['zloto','Złoto']].slice(0,Math.min(3,sezon.poziom))
           const ramka=lista(karta,'Obramowanie awatara',nazwy)
           ramka.value=nazwy.find(r=>r[0]===a.ramka)?.[0]??'miedz'
@@ -497,6 +502,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
           if(a.klub){
             el(karta,'h3',a.klub+' · '+a.zespol+' osób')
             el(karta,'p','Cel zespołu · '+Math.min(a.cel,12)+' / 12 wariantów. Wyniki wirtualne z urządzeń graczy.')
+            if(a.zespol>=2&&a.cel>=12)el(karta,'strong','Trofeum klubowe · Dwanaście wariantów')
             for(const r of a.ranking)el(karta,'p',r.miejsce+'. '+r.szlak.replaceAll('/',' · ')+' · '+r.czas.toFixed(1)+' s'+(r.moje?' · Ty':''))
           }
         }

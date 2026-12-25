@@ -27,7 +27,7 @@ const trasa=new Map([
   ['styl.css',()=>world('styl.css')+'\n#pelny{display:none}\n#menu{overflow-x:hidden}\n@media(max-height:760px){#menu h1{font-size:clamp(2rem,6vh,2.8rem)}}\n'],
   ['lokalne.mjs',()=>pobierz('one/czeslaw/lokalne.mjs')],
   ['start.mjs',()=>world('start.mjs').replace("  g.akcja('stop')",`
-  if(g.s.m>=1)parent.postMessage({typ:'wynik',punkty:g.s.wynik,metry:Math.floor(g.s.m),
+  if(arenaOd===null&&!wyprawa.punkt&&g.s.m>=1)parent.postMessage({typ:'wynik',punkty:g.s.wynik,metry:Math.floor(g.s.m),
     zrodlo:$('naped').value==='klawisze'?'gra':'symulacja'},location.origin)
   g.akcja('stop')`)],
   ['index.html',()=>{

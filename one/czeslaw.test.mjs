@@ -361,7 +361,7 @@ test('kontrola budowy: silnik nie zna bramy, dostawców ani sieci; powstaje tylk
   }
   // Silnik powstaje w jednym miejscu, na bazie klubu, a serwer rozmawia z nim wyłącznie przez most. Mapa danych zna obie tabele.
   // Listy celowych usterek wymieniają pliki z nazwy, ale niczego nie uruchamiają.
-  const one=new URL('./',import.meta.url),zrodla=readdirSync(one,{recursive:true}).filter(n=>/\.(mjs|js|html)$/.test(n)&&!/(^|\/)(node_modules|next-lokalny|czeslaw)\//.test(n)&&!n.endsWith('.test.mjs')&&!/(^|\/)mutacje[a-z-]*\.mjs$/.test(n))
+  const one=new URL('./',import.meta.url),zrodla=readdirSync(one,{recursive:true}).map(n=>n.replaceAll('\\','/')).filter(n=>/\.(mjs|js|html)$/.test(n)&&!/(^|\/)(node_modules|next-lokalny|czeslaw)\//.test(n)&&!n.endsWith('.test.mjs')&&!/(^|\/)mutacje[a-z-]*\.mjs$/.test(n))
   const kto=wzor=>zrodla.filter(n=>wzor.test(readFileSync(new URL(n,one),'utf8'))).sort()
   assert.deepEqual(kto(/czeslaw\/silnik\.mjs/),['klub.mjs'])
   assert.deepEqual(kto(/czeslaw-most\.mjs/),['convergence/przeglad-odbioru.mjs','serwer.mjs'])

@@ -9,8 +9,8 @@ const NEXT={wlasciciel:'zespół Czesława',galaz:'codex/czeslaw-next-1.0',commi
 // zapowiedz: słowa, które muszą stać w polityce prywatności. Bez nich moduł działa tylko tam, gdzie nie ma dokumentów, czyli na danych syntetycznych.
 // testy i proby: wyłącznie własne próby modułu. Gdy moduł jest niedopuszczony, nie zatrzymują odbioru całości (convergence/kandydat.mjs).
 export const MODULY=Object.freeze([
-  // Mechanika i wyprawy z codex/universe-3, obraz doliny Świetlika z codex/world-beyond-reality (c38d7726), złożone w jedną scenę.
-  {id:'world',nazwa:'World',stan:'laboratorium',wlasciciel:'Astra Cloud (mechanika), lokalna Astra (obraz)',galaz:'codex/universe-3',commit:'2c3aab5018cee918d29548093e33dc5bb7bff8ea',
+  // Mechanika, wyprawy i wznowienia z codex/universe-4, obraz doliny Świetlika z codex/world-beyond-reality (c38d7726), złożone w jedną scenę.
+  {id:'world',nazwa:'World',stan:'laboratorium',wlasciciel:'Astra Cloud (mechanika), lokalna Astra (obraz)',galaz:'codex/universe-4',commit:'4be098d49252769028d1c701726abf7da46324a5',
     czyta:'opis dnia z planu i długości jego odcinków, bez danych osoby',zapisuje:'wynik wirtualny na koncie zawodnika',polecenia:['wynikGry'],testy:['one/world/test.mjs'],proby:['--world'],
     adresy:['index.html','start.mjs','gra.mjs','trasy.mjs','swiat.mjs','postac.mjs','portret.mjs','styl.css','atlas.mjs','jezioro.mjs','lokalne.mjs','three.module.js','three.core.js','logo.png'].map(n=>'/world/'+n)},
   {id:'czeslaw-next',nazwa:'Czesław Next',stan:'laboratorium',...NEXT,czyta:'nic',zapisuje:'nic',polecenia:[],testy:[],proby:[],adresy:['/next.html']},
@@ -25,13 +25,13 @@ export const MODULY=Object.freeze([
     czyta:'role i osoby swojej organizacji z Genesis, grafik i wizyty z dziennika One, nazwę i kroki treningu, gdy zawodnik sam ustawi swój plan na maszynie',zapisuje:'kartoteki, karnety, rezerwacje, wejścia i urządzenia w tabelach studio_*. Obecność na zajęciach wyłącznie w dzienniku wizyt One',
     polecenia:['studioOs','urzadzenie'],testy:['centrum','granice','innowacje','karnety','obiekt','produkt','urzadzenia','zywe'].map(n=>'one/studio-os-'+n+'.test.mjs'),proby:['studio-os'],adresy:['/studio/','/stanowisko']},
   // Zapisane wyprawy i rekordy World, drużyny po kodzie i wspólny start. Poza laboratorium nie ma ich serwer, a w bazie nie powstają nawet tabele.
-  {id:'arena',nazwa:'Arena',stan:'tylko-laboratorium',wlasciciel:'Astra Cloud',galaz:'codex/universe-3',commit:'2c3aab5018cee918d29548093e33dc5bb7bff8ea',wlasne:true,
-    czyta:'rolę i organizację, a przy wyborze koloru awatara poziom sezonu',zapisuje:'wyprawę, czasy i kod drużyny World w tabelach u3_*. Pokój wspólnego startu tylko w pamięci serwera',polecenia:['atlas','arena'],testy:[],proby:[],adresy:[]},
+  {id:'arena',nazwa:'Arena',stan:'tylko-laboratorium',wlasciciel:'Astra Cloud',galaz:'codex/universe-4',commit:'4be098d49252769028d1c701726abf7da46324a5',wlasne:true,
+    czyta:'rolę i organizację, a przy wyborze koloru awatara poziom sezonu',zapisuje:'wyprawę z punktem wznowienia, ulubione trasy, odwiedzone miejsca, czasy i kod drużyny World w tabelach u3_*. Pokój wspólnego startu tylko w pamięci serwera',polecenia:['atlas','arena'],testy:['arena','duchy','http','v3','v4'].map(n=>'one/universe-'+n+'.test.mjs'),proby:[],adresy:[]},
   // Jedna ulica dla osób z jednej organizacji, na ekranie Miasta Dobra. Bez stron publicznych, drużyn, sponsorów i płatności.
   {id:'miasto-ulica',nazwa:'Ulica Miasta Dobra',stan:'tylko-laboratorium',wlasciciel:'Claude (złożenie), Astra Cloud (licznik i zasady)',galaz:'codex/one-grand-convergence',commit:'b962df1ec3bf15a0cfc8873740036da8bc59763b',wlasne:true,
     czyta:'kilometry z dzienników osób, które zapisały zgodę na tę ulicę',zapisuje:'zgodę na udział i jedną liczbę po osobach, które usunęły konto, w tabelach heritage_akcja_*',polecenia:['udzialUlica'],testy:['one/ulica.test.mjs'],proby:[],adresy:[]},
-  {id:'miasto-wydarzenia',nazwa:'Wydarzenia Miasta Dobra',stan:'niedopuszczony',wlasciciel:'Astra Cloud',galaz:'codex/universe-3',commit:'2c3aab5018cee918d29548093e33dc5bb7bff8ea',
-    powod:'Strony publiczne potrzebują zapisanej zgody na udział publiczny i jednego mechanizmu, który zachowa sumę po usunięciu konta. Kod jest w wydaniu, a uruchamia go tylko osobne laboratorium one/universe-lab.mjs.'},
+  {id:'miasto-wydarzenia',nazwa:'Wydarzenia Miasta Dobra',stan:'niedopuszczony',wlasciciel:'Astra Cloud',galaz:'codex/universe-4',commit:'4be098d49252769028d1c701726abf7da46324a5',
+    powod:'Strony publiczne potrzebują zapisanej zgody na udział publiczny i trwałego rejestru uczestników. Sumę po usunięciu konta trzyma już ten sam licznik co ulicę. Kod jest w wydaniu, a uruchamia go tylko osobne laboratorium one/universe-lab.mjs.'},
   {id:'czeslaw-live',nazwa:'Czesław Live',stan:'niedopuszczony',wlasciciel:'lokalna Astra',galaz:'codex/czeslaw-live-pwa',commit:'d78f4178d732227b47811c3ae7dbb4450b1a1505',
     powod:'Osobny pokaz bez kont. Bieg z GPS zostaje w przeglądarce, nie trafia do dziennika One i nie był sprawdzony w terenie.'},
   {id:'android',nazwa:'Aplikacja na Androida (APK)',stan:'niedopuszczony',wlasciciel:'lokalna Astra',galaz:'codex/biegamy-one-integration',commit:'7c11b52e',

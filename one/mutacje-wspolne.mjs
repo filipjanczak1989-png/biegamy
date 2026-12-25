@@ -241,7 +241,8 @@ const lista=[
   ["profil-sportowy.mjs","z.wpisy.filter(x=>x.grupa==='bieg'&&","z.wpisy.filter(x=>",N],
   ["zespol-trenera.mjs","!ZDROWOTNE.includes(x.rodzaj)&&","",M],
   ["zespol-trenera.mjs","z.bol===true,p.poczatekZakresu?.(s,a.id,'odczucia')??0,p.poczatekZakresu?.(s,a.id,'bol')??0,","p.poczatekZakresu?.(s,a.id,'odczucia')??0,",M],
-  ["zespol-trenera.mjs","z.odczucia===true,","",O],
+  // Zgodę na odczucia i jej początek razem: od zasady pierwszego nadania sam początek wystarcza, więc usunięcie samej zgody niczego nie zmienia.
+  ["zespol-trenera.mjs","z.odczucia===true,z.bol===true,p.poczatekZakresu?.(s,a.id,'odczucia')??0,","z.bol===true,",O],
   ["zespol-trenera.mjs",",p.sladDziennika(s,a.id)]","]",O],
   ["pamiec-osob.mjs","['UPDATE',['OLD','NEW']]","",O],
   ["pamiec-osob.mjs","    if(o!==obce){\n      obce=o\n      osoby.clear()\n    }\n","",O],
@@ -280,7 +281,10 @@ const lista=[
   ["heritage/most.mjs","if(tam===nowa.normalize('NFC'))db.prepare","db.prepare",JK],
   ["heritage/most.mjs","if(tam===nowa.normalize('NFC'))db.prepare","if(tam===nowa)db.prepare",JK],
   ["heritage/most.mjs"," AND json_extract(dane,'$.nazwa')=?\").run(tam,konto,bezpieczna(stara))","\").run(tam,konto)",JK],
-  ["heritage/most.mjs","q.typ==='stan'&&p.mojaNazwa?{...widok,nazwaKonta:p.mojaNazwa(s.id)}:widok","widok",JK]
+  ["heritage/most.mjs","q.typ==='stan'&&p.mojaNazwa?{...widok,nazwaKonta:p.mojaNazwa(s.id)}:widok","widok",JK],
+  // Odczyt osoby zawsze z jej organizacji, a nie z tej, na której powstawała demonstracja.
+  ["platforma.mjs","const a=znajdz(poOsobie.get(o.id),konto),zakres=","const a=znajdz(poOsobie.get('bm'),konto),zakres=",JK],
+  ["platforma.mjs","zKalendarza(o,znajdz(poOsobie.get(o.id),konto)),zegar())","zKalendarza(o,znajdz(poOsobie.get('bm'),konto)),zegar())",JK]
 ]
 // Świadomie poza listą, bo zepsuty kod zachowuje się tak samo. To drugi zamek za innym albo warunek, którego nic dziś nie spełnia:
 // - autor i okres zgody przy odpowiedziach trenera (treningu z innej współpracy trener i tak nie dostaje),
