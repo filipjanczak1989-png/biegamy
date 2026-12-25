@@ -67,6 +67,12 @@ test('Sezon do maratonu: tygodnie bez dziur, wzrost do 10%, tydzień lżejszy co
   assert.deepEqual(t.slice(start+1).map(y=>y.rodzaj),['Regeneracja','Regeneracja','Regeneracja'])
   for(let i=1;i<x.bloki.length;i++)assert.equal(x.bloki[i].od,dodaj(x.bloki[i-1].do,1),'bloki stykają się')
   assert.ok(x.bloki.every(b=>b.nazwa.length<=60&&b.metryTygodnia>=1000))
+  // Najwyżej 10% wzrostu między cięższymi tygodniami, a lżejszy ma 75% poprzedniego cięższego. Kilometry są zaokrąglone do pełnych.
+  const sz=t.slice(0,start-2),sprawdz=l=>{let c=null;for(const y of l){if(y.lekki)assert.ok(Math.abs(y.metry-c*.75)<=1000,JSON.stringify(y));else{if(c)assert.ok(y.metry<=c*1.1+1000,JSON.stringify(y));c=y.metry}}}
+  assert.ok(sz.some(y=>y.lekki))
+  sprawdz(sz)
+  const stromo=ulozSezon({dzis:'2026-12-23',start:{dzien:'2027-04-25',metry:10000,nazwa:'Dycha'},teraz:20000,szczyt:200000}).tygodnie
+  sprawdz(stromo.filter(y=>['Baza','Budowa','Szczyt'].includes(y.rodzaj)))
 })
 test('Sezon: za mało czasu, nieosiągalny cel, wyjazd, start B i złe dane są nazwane',()=>{
   const start={dzien:'2027-02-07',metry:10000,nazwa:'Dycha'},x=ulozSezon({dzis:'2026-12-23',start,inne:[{dzien:'2027-01-17',nazwa:'Piątka',priorytet:'B'}],teraz:20000,szczyt:60000,przerwy:[{od:'2027-01-04',do:'2027-01-10',rodzaj:'Wyjazd'}]})

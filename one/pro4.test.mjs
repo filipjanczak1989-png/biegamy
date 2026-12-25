@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {DatabaseSync} from 'node:sqlite'
 import {swiat} from './convergence/swiat-fit.mjs'
 import {ics,fitTreningu,krokiFit} from './wymiana.mjs'
 import {setneZTekstu,wynikSlowem} from './widok-rekordow.mjs'
@@ -44,6 +45,7 @@ test('Sezon zapisuje się w całości albo wcale, z celem każdego tygodnia, i w
   assert.deepEqual((await okres(x.ania)).map(b=>b.celeTygodni),l.map(b=>b.celeTygodni))
   assert.equal(await x.st('zapiszSezon',q,x.piotr),409,'nakładanie bez jawnej zamiany')
   assert.equal(await x.st('zapiszSezon',{...q,zastap:[{id:l[0].id,wersja:1}]},x.piotr),409,'zamiana tylko części kolizji')
+  assert.equal(await x.st('zapiszSezon',{...q,zastap:[...l.map(b=>({id:b.id,wersja:b.wersja})),{id:'f'.repeat(32),wersja:1}]},x.piotr),409,'zamiana czegoś, co nie koliduje')
   assert.equal((await okres(x.piotr)).length,2,'nieudany zapis niczego nie ruszył')
   assert.deepEqual(await ok('zapiszSezon',{...q,bloki:[B('Nowa','Budowa','2027-01-04','2027-01-31',[1000,2000,0,4000])],zastap:l.map(b=>({id:b.id,wersja:b.wersja}))},x.piotr),{zapisano:1,zastapiono:2})
   for(const zle of [[B('A','Baza','2026-12-28','2027-01-03',[1,2])],[B('A','Inne','2026-12-28','2027-01-03',[1])],[B('A','Baza','2026-12-28','2027-01-03',[1]),B('B','Baza','2027-01-03','2027-01-09',[1])],[]])assert.equal(await x.st('zapiszSezon',{cel:'ania',bloki:zle,zastap:[]},x.piotr),400)
@@ -140,4 +142,20 @@ test('Trendy, rekordy i wykonania jednostki: obca osoba i trener bez zgody dosta
   x.g.cofnijZgody('ania',{org:'bm',odbiorca:'piotr',zakresy:['treningi']})
   const p=await x.wejdz('piotr','trener')
   for(const [typ,q] of P)assert.equal(await x.st(typ,{cel:'ania',...q},p),403,typ)
+})
+test('Połowa planu liczy tylko dni, które minęły, a czasy z World widzi wyłącznie właściciel',async t=>{
+  const x=await zaplecze(t),{ok}=x.s
+  await x.plan('2026-12-22','Spokojny bieg',8000)
+  await x.plan('2026-12-26','Długi bieg',18000)
+  await x.plan('2026-12-27','Spokojny bieg',6000)
+  await x.bieg('2026-12-22',8000,2700)
+  assert.match((await ok('czeslaw',{miejsce:'panel',tekst:'Kto wykonał mniej niż połowę planu w tym tygodniu?'},x.piotr)).tresc,/Nikt nie jest poniżej połowy planu/)
+  const db=new DatabaseSync(x.s.pliki.klub)
+  db.exec('CREATE TABLE IF NOT EXISTS u3_czas(org TEXT,konto TEXT,szlak TEXT,czas REAL,slad TEXT,PRIMARY KEY(org,konto,szlak))')
+  db.prepare('INSERT INTO u3_czas VALUES(?,?,?,?,?)').run('bm','ania','las/trening/1',171.5,'[]')
+  db.close()
+  const swiatowe=async(q,s)=>(await ok('rekordyOsoby',q,s)).dystanse.filter(d=>d.klasy.world).map(d=>[d.metry,d.klasy.world.zyciowy.setne])
+  assert.deepEqual(await swiatowe({},x.ania),[[800,17150]])
+  assert.deepEqual(await swiatowe({cel:'ania'},x.piotr),[])
+  assert.deepEqual(await swiatowe({},x.ela),[])
 })

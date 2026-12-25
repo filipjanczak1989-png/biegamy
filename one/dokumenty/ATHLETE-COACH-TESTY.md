@@ -87,3 +87,7 @@ Kalendarz pokazuje 25 osób na stronie, więc jego czas prawie nie rośnie. Pods
 
 1422 testy, 4 czerwone. Trzy odczyty sprawdzały treść pytania przed rolą, więc właściciel dostawał 400 zamiast odmowy. Danych nie widział. Rejestr izolacji przypisywał nowym odczytom dowód, którego próby nie dawały. Do prób doszły dane, które go dają, a limit odczytów bez dowodu został bez zmian. Czwarty test pilnował liczby prób.
 
+## Celowe usterki
+
+Szesnaście zmian psujących nowy kod, po jednej naraz, na osobnej kopii. Pierwszy przebieg: dziesięć złapanych, sześć przeszło (wzrost i tydzień lżejszy w sezonie, zamiana bloków z nadmiarowym numerem, czasy World u trenera, dni przed nami w „połowie planu”, źle dobrany wzorzec w FIT). Kod był poprawny, brakowało testów. Po ich dopisaniu wszystkie są wykrywane.
+
