@@ -1,0 +1,17 @@
+studio zbudowane
+trener sprawdzony
+Czesław sprawdzony
+bieg zapisany, ulica rośnie · miejsc 5 i 6
+Traceback (most recent call last):
+  File "/workspace/GC/gc2/../gi/nagraj.py", line 32, in <module>
+    try:runpy.run_path(str(script),run_name='__main__')
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/workspace/GC/gc2/one/convergence/proba-trasy.py", line 410, in <module>
+    trasa(b)
+  File "/workspace/GC/gc2/one/convergence/proba-trasy.py", line 283, in trasa
+    assert liczba(gra.locator('#metry').inner_text()) >= 5, gra.locator('#metry').inner_text()
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: 0 m

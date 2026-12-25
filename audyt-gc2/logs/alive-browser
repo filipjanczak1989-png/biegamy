@@ -1,0 +1,9 @@
+r ['index_01_r', 'middle_01_r', 'pinky_01_r', 'ring_01_r', 'thumb_01_r']
+l ['index_01_l', 'middle_01_l', 'pinky_01_l', 'ring_01_l', 'thumb_01_l']
+Full, gotowy po 4388 ms
+wariant Full
+audio [0, nan, False]
+lite Lite, gotowy po 60 ms
+static Static, gotowy po 0 ms
+text Bez grafiki. Rozmowa działa dalej.
+zewnętrzne [] wywołania [['mow', [True]], ['usta', [0]], ['stan', ['powitanie']], ['mow', [False]], ['stan', ['spoczynek']], ['stan', ['sluchanie']], ['pauza', [True]], ['pauza', [False]], ['zwolnij', []]]

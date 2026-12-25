@@ -1,0 +1,3 @@
+(node:394011) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"osob":50,"liczba":50,"ostatni":"2026-12-24","razem":{"brak planu na 7 dni":10,"brak danych o wykonaniu":50,"biegi bez rodzaju":50},"ms":{"pierwszy":952,"drugi":67,"strona2":55,"poZapisie":74,"brief":59,"pulpit":9,"rozmowy":54,"warsztat":3,"bol":20,"porownanie":74},"postoj":{"pierwszy":97,"drugi":61,"strona2":51,"poZapisie":71,"brief":52,"pulpit":6,"rozmowy":50,"warsztat":2,"bol":17,"porownanie":71},"bajty":17643}

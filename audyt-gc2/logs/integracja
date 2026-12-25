@@ -1,0 +1,68 @@
+b3e3ac5fd90cc53bf72216d10521778cc425d4f1
+refs/heads/codex/astra-total-design-transformation bf2110086c6b92947deef36f492b4ee1a8145f9d baza bf2110086c6b92947deef36f492b4ee1a8145f9d przodek True
+0 zmienionych 0 wspólnych []
+refs/heads/codex/athlete-coach-ultimate 69143e2182d2b6319c730e3552d7063562e676d8 baza 401a38672a0652e629178e5ffcd29b7828fc4a15 przodek False
+80 zmienionych 10 wspólnych ['one/convergence/proby.mjs', 'one/czeslaw/narzedzia.mjs', 'one/czeslaw/sport.mjs', 'one/mutacje-wspolne.mjs', 'one/serwer.mjs', 'one/styl.css', 'one/widok-planu.mjs', 'one/widok-startu.mjs', 'one/widok-trenera.mjs', 'one/widok-treningow.mjs']
+refs/heads/codex/centrum-ii-wspolne a6ece78c67eb36b4a9d0ffdd5b971ec1f671776a baza 1eba3cb1421a9138dff7d5dde43a5f405319cc29 przodek False
+99 zmienionych 0 wspólnych []
+refs/heads/codex/czeslaw-next-intelligence 5ad5c9055f60e33e46de9544a35b1996c2e8f202 baza 11ab4418bb6c7429456e1543bd84a3d40f18633d przodek False
+33 zmienionych 9 wspólnych ['one/convergence-usuwanie.test.mjs', 'one/convergence/izolacja-rejestr.json', 'one/convergence/mapa-danych.mjs', 'one/convergence/uprawnienia-rejestr.json', 'one/czeslaw-dzialania.test.mjs', 'one/czeslaw.test.mjs', 'one/czeslaw/narzedzia.mjs', 'one/czeslaw/sport.mjs', 'one/moduly.mjs']
+refs/heads/codex/one-grand-convergence 11ab4418bb6c7429456e1543bd84a3d40f18633d baza 11ab4418bb6c7429456e1543bd84a3d40f18633d przodek True
+0 zmienionych 0 wspólnych []
+refs/heads/codex/one-grand-convergence-ii b3e3ac5fd90cc53bf72216d10521778cc425d4f1 baza b3e3ac5fd90cc53bf72216d10521778cc425d4f1 przodek True
+0 zmienionych 0 wspólnych []
+refs/heads/codex/one-nastepne b3e3ac5fd90cc53bf72216d10521778cc425d4f1 baza b3e3ac5fd90cc53bf72216d10521778cc425d4f1 przodek True
+0 zmienionych 0 wspólnych []
+refs/heads/codex/studio-os-intelligent-gym 81eba4d853c62243669d070e0b902c27dc5120d8 baza 11ab4418bb6c7429456e1543bd84a3d40f18633d przodek False
+94 zmienionych 19 wspólnych ['one/convergence-usuwanie.test.mjs', 'one/convergence/kandydat.mjs', 'one/convergence/proby.mjs', 'one/convergence/tozsamosc.mjs', 'one/czeslaw-dzialania.test.mjs', 'one/czeslaw.test.mjs', 'one/czeslaw/lokalne.mjs', 'one/czeslaw/narzedzia.mjs', 'one/moduly.mjs', 'one/panel.mjs', 'one/serwer.mjs', 'one/studio/ekran/stanowisko.html', 'one/studio/ekran/stanowisko.mjs', 'one/studio/ekran/widok.mjs', 'one/studio/ekran/wspolny.mjs', 'one/wersje.json', 'one/zywe/ZYWE-STUDIO.md', 'one/zywe/serwer.mjs', 'one/zywe/start.mjs']
+refs/heads/codex/universe-4 4be098d49252769028d1c701726abf7da46324a5 baza 4be098d49252769028d1c701726abf7da46324a5 przodek True
+0 zmienionych 0 wspólnych []
+refs/heads/codex/universe-4-qa 614023d00f8eb26feb3dd853bb659f7aef4a71cd baza 4be098d49252769028d1c701726abf7da46324a5 przodek False
+1 zmienionych 1 wspólnych ['audyt-universe/stanowisko.py']
+refs/heads/codex/universe-4-rc4-contract b6d014d3770d54740cbc85c58a6216e16bacc5f6 baza 4be098d49252769028d1c701726abf7da46324a5 przodek False
+3 zmienionych 1 wspólnych ['audyt-universe/stanowisko.py']
+refs/heads/codex/world-great-expansion faa8125755343e60777e36e8e0134ea9cb0e977c baza 4be098d49252769028d1c701726abf7da46324a5 przodek False
+135 zmienionych 9 wspólnych ['audyt-universe/stanowisko.py', 'one/panel.mjs', 'one/skladniki.mjs', 'one/wersje.json', 'one/world/index.html', 'one/world/jezioro.mjs', 'one/world/start.mjs', 'one/world/styl.css', 'one/world/swiat.mjs']
+f8e3c3497700eb50c68a83f6246ac1e78863baf2 one/design3/one.css  | 4 ++--
+ one/signature.css    | 4 ++--
+ one/widok-startu.mjs | 6 +-----
+ 3 files changed, 5 insertions(+), 9 deletions(-)
+8339ae846948197df7ae9187e8ff000c1f5db3a1 audyt-universe/PORT-V4.md                          |  10 --
+ audyt-universe/UNIVERSE-4.md                       |  79 -------------
+ audyt-universe/centrum4.py                         |  29 -----
+ audyt-universe/gablota4.py                         |  48 --------
+ audyt-universe/pauza4.py                           |  60 ----------
+ audyt-universe/sektory.py                          |  59 ----------
+ audyt-universe/zasoby4.py                          |  50 --------
+ one/PARYTET.md                                     |  19 ---
+ one/beta-prawda.test.mjs                           |   5 +-
+ one/convergence/MODULY.md                          |   8 +-
+ one/convergence/mapa-danych.mjs                    |  14 +--
+ one/convergence/start.mjs                          |   2 +-
+ one/heritage-universe.test.mjs                     |   2 +-
+ one/heritage/akcje.mjs                             |  26 +----
+ one/heritage/organizator.mjs                       |   3 -
+ one/heritage/ulica-przyklad.json                   |   1 +
+ one/hosting/gospodarz.mjs                          |   7 +-
+ one/moduly.mjs                                     |  12 +-
+ one/panel.mjs                                      |  40 ++-----
+ one/serwer.mjs                                     |  27 -----
+ one/skladniki.mjs                                  |   4 -
+ one/styl.css                                       |  13 ---
+ .../arena4.test.mjs => one/universe-arena.test.mjs |   3 +-
+ .../duchy4.test.mjs => one/universe-duchy.test.mjs |  15 +--
+ .../universe-gospodarz.test.mjs                    |  11 +-
+ .../http4.test.mjs => one/universe-http.test.mjs   |   5 +-
+ one/universe-miasto.test.mjs                       |  39 +++++++
+ one/universe-podstawy.test.mjs                     | 104 +++++++++++++++++
+ one/universe-v3.test.mjs                           | 130 +++++++++++++++++++++
+ .../v4.test.mjs => one/universe-v4.test.mjs        |  15 +--
+ one/wersje.json                                    |  28 +----
+ one/widok-startu.mjs                               |   2 +-
+ one/world/atlas.mjs                                |   7 +-
+ one/world/gra.mjs                                  |   5 +-
+ one/world/index.html                               |  16 +--
+ one/world/start.mjs                                |  77 ++++++------
+ one/world/styl.css                                 |   7 +-
+ one/world/swiat.mjs                                |  43 ++-----
+ 38 files changed, 405 insertions(+), 620 deletions(-)

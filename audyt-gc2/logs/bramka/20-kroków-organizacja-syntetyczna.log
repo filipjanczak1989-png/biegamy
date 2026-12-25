@@ -1,0 +1,33 @@
+
+WSPÓLNY SCENARIUSZ ODBIOROWY
+ 1. zaliczony    Utworzenie organizacji · organizacja syntetyczna z listy bramki FIT, dopuszczona przez operatora. Druga założona samodzielnie, bez dopuszczenia
+ 2. zaliczony    Utworzenie kont
+ 3. zaliczony    Nadanie ról
+ 4. zaliczony    Nawiązanie relacji trenerskiej
+ 5. zaliczony    Udzielenie ograniczonej zgody
+ 6. zaliczony    Przygotowanie planu treningowego
+ 7. zaliczony    Rejestracja aktywności
+ 8. zaliczony    Zatwierdzenie aktywności · rzeczywisty port One (bramka-fit.mjs), HTTP 200
+ 9. zaliczony    Aktualizacja dziennika
+10. zaliczony    Ocena odznak
+11. zaliczony    Aktualizacja celu
+12. zaliczony    Świadome udostępnienie treningu
+13. zaliczony    Komentarz znajomego
+14. zaliczony    Powiadomienie we wspólnej skrzynce
+15. zaliczony    Korekta aktywności
+16. zaliczony    Cofnięcie zgody trenerowi
+17. zaliczony    Cofnięcie publikacji
+18. zaliczony    Zmiana organizacji · w zwykłej nowej organizacji zatwierdzenie FIT jest odrzucane (403) i niczego nie zapisuje
+19. zaliczony    Restart serwera
+20. zaliczony    Ponowna kontrola historii i uprawnień
+✔ wspólny scenariusz odbiorowy · 20 kroków, organizacja syntetyczna i nowe konta (1803.027296ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2683.985181
+
+

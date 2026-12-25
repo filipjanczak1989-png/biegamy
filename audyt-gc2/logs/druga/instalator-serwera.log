@@ -1,0 +1,6 @@
+ok  Złe parametry zatrzymują instalator, zanim cokolwiek zmieni
+
+Nie przeszło: --srodowisko test --domena test.one.example.com --email filip@example.com --wydanie b3e3ac5fd90cc53bf72216d10521778cc425d4f1
+BŁĄD: uruchom jako root
+
+

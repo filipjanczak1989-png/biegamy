@@ -1,0 +1,10 @@
+Sprawdzono składniki 32 Błędy 0
+ok  studio gotowe · zajęć 8, stanowisk 4
+ok  ruch z awariami · czynności 414, odmów limitu 0, nagłych końców 8, zwykłych restartów 2, urwanych połączeń 106, logowań 144, ponowień 2053
+ok  każda potwierdzona rzecz jest zapisana dokładnie raz · biegi 107, sila 24, wiadomosci 43, wpisy 30, world 45, konsultacje 15, stanowiska 19, plany 42
+ok  miejsca wydane raz · zajęcia 2/2 4/8 5/10 6/6 5/8 5/10 5/6 3/6
+ok  punkty i odznaki jak na serwerze bez awarii · punkty ania 130 bartek 130 hania 60 marta 60 zosia 120 olek 60, odznak 163
+ok  kopia po ruchu odtwarza ten sam stan
+Niezawodność: 414 czynności, 10 przerw, 106 urwanych połączeń, żadnej podwójnej ani zgubionej rzeczy · 38 s
+
+

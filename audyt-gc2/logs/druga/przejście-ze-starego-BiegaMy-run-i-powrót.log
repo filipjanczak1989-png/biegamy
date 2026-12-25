@@ -1,0 +1,32 @@
+ok  mapa zna każdą tabelę i kolumnę starej bazy · 533 rekordów · 58 ms
+ok  eksport jednej migawki i kontrola sum · 136 ms
+ok  zmieniony bajt w paczce zatrzymuje wczytanie · 12 ms
+ok  stara baza odtworzona z paczki do pustej bazy, identyczna co do bajta · 1.8 s
+ok  rejestr usunięć przy pustych bazach One · 5 ms
+ok  pierwsza fala: trener i dwie osoby · 765 ms
+ok  pozostałe osoby i rozliczenie każdej z nich · osób 17, treningów 391, nowych biegów 213 · 1.2 s
+ok  drugie wczytanie tej samej paczki niczego nie zmienia · 148 ms
+ok  zdjęcia i awatary: tylko zatwierdzone, a awatar czeka na moderatora · 618 ms
+ok  kopia One odtworzona w innym miejscu, rozliczenie zgodne także tam · 202 ms
+ok  dogrywka: nowy bieg ze starej aplikacji wchodzi raz · 444 ms
+ok  licznik akcji: bieg z One dochodzi raz, ten, który stara baza zna z zegarka, wcale, a podobny wpis z ręki czeka na zawodnika · 1462,7 km · 646 ms
+ok  powrót: bieg i wpis z One trafiają do starej bazy dokładnie raz · 1 bieg, 1 wpis · 407 ms
+ok  ponowne przejście po powrocie: te same osoby i biegi, bez powtórek · 535 ms
+ok  brakujący i powtórzony bieg w One są wykrywane · 303 ms
+PRZEJŚCIE: 15 z 15 kroków, osób 17, 11.5 s
+ROZLICZENIE: ZGODNE
+Osoby w One: 17. Do decyzji: bez logowania 1, drugi profil 1, zawieszone 0, inna fala 0, usunięte w One 0
+Treningi: 391 = w dzienniku 266 + czeka na decyzję osoby 116 + tylko w historii 6 + powtórzenia 1. Pary do sprawdzenia: 2
+Plany: 21 = w kalendarzu 7 + w historii 14
+Odznaki z dawną datą: 4, spoza dzisiejszego katalogu: 2
+Społeczność: wpisy 5, komentarze 4, brawa 2, znajomosci 1, obserwacje 3, blokady 1, pojedynki 1
+Wydarzenia: zawody 2, zapisy 3, starty 2, startyUsunieteWOne 0, wyniki 2, rekordy 3, akcje 2, udzialy 27, rozmowy 4
+Rekordy starej bazy: 533 = rozliczone 518 + osób z usuniętym kontem 10 + do decyzji 5
+Kilometry: 3406,44 w starej aplikacji, 2343,83 w dziennikach One. Osób z różnicą: 5
+  00000000-0000-4000-8000-000000000003: 535,77 → 528,27, powtórzenia 7,50
+  00000000-0000-4000-8000-000000000004: 215,50 → 0,00, czeka 173,00, bez czasu 14,50, wątpliwy czas 10,00, ze Stravy 8,00, data z przyszłości 10,00
+  00000000-0000-4000-8000-000000000022: 283,20 → 0,00, czeka 283,20
+  00000000-0000-4000-8000-000000000025: 283,20 → 0,00, czeka 283,20
+  00000000-0000-4000-8000-000000000028: 273,21 → 0,00, czeka 273,21
+
+

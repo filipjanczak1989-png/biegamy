@@ -1,0 +1,58 @@
+Sprawdzono składniki 35 Błędy 0
+Buduję studio i dziesięć tygodni historii. To potrwa chwilę, tylko za pierwszym razem.
+Sprawdzono składniki 35 Błędy 0
+studio: 3 karnety
+otwarcie 1560 ms
+życie, wydarzeń 1057 19170 ms
+przyszłość 1976 ms
+5× studioOs obecnosc → 409
+4× studioOs rezerwujDla → 409
+(node:498233) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+http://127.0.0.1:43327 • wspólna sesja One, Heritage i Genesis
+stan start-ciemny False None
+start-ciemny {"w": 390, "doc": 390, "title": null, "theme": {}, "small": [], "clip": []}
+stan Zawodnik-ciemny-390 False None
+Zawodnik-ciemny-390 {"w": 390, "doc": 390, "title": "MÓJ TYDZIEŃ", "theme": {"beta": "", "atlas": "", "studioOs": "", "czeslaw": "", "heritage": ""}, "small": [], "clip": []}
+menu Zawodnik ['Mój dzień', 'Wiesław', 'Moje wizyty', 'Moje studio', 'Kalendarz', 'Plan i wykonanie', 'Dziennik treningów', 'Generator planu', 'Siła', 'Starty', 'Sprzęt', 'Historia', 'Forma i analiza', 'Profil sportowy', 'Porównywarka', 'Cele', 'Wyzwania', 'Odznaki', 'Jedzenie', 'Dziennik żywieniowy', 'Ból i dyskomfort', 'Wiadomości', 'Powiadomienia', 'Społeczność', 'Pojedynki', 'Miasto Dobra', 'Profil', 'Dziś', 'Plan', 'Dziennik', 'Forma', 'Kuchnia']
+stan Zawodnik-ciemny-390-Wiesław False None
+Zawodnik-ciemny-390-Wiesław {"w": 390, "doc": 390, "title": "WIESŁAW", "theme": {"beta": "", "atlas": "", "studioOs": "", "czeslaw": "", "heritage": ""}, "small": [], "clip": []}
+stan Zawodnik-ciemny-390-Kalendarz False None
+Zawodnik-ciemny-390-Kalendarz {"w": 390, "doc": 390, "title": null, "theme": {"beta": "", "atlas": "", "studioOs": "", "czeslaw": "", "heritage": ""}, "small": [], "clip": []}
+stan Trener-ciemny-390 False None
+Trener-ciemny-390 {"w": 390, "doc": 390, "title": "PLANOWANIE", "theme": {"beta": "", "atlas": "", "studioOs": "", "czeslaw": "", "heritage": ""}, "small": [], "clip": []}
+menu Trener ['Pulpit', 'Zespół', 'Kalendarz', 'Warsztat', 'Rozmowy', 'Zawody']
+stan Trener-ciemny-390-Kalendarz False None
+Trener-ciemny-390-Kalendarz {"w": 390, "doc": 390, "title": "KALENDARZ", "theme": {"beta": "", "atlas": "", "studioOs": "", "czeslaw": "", "heritage": ""}, "small": [], "clip": []}
+stan Właściciel-ciemny-390 False None
+Właściciel-ciemny-390 {"w": 390, "doc": 390, "title": "MIŁO CIĘ WIDZIEĆ!", "theme": {"beta": "", "atlas": "", "studioOs": "", "czeslaw": "", "heritage": ""}, "small": [], "clip": []}
+menu Właściciel []
+stan Zawodnik-ciemny-1366 False None
+Zawodnik-ciemny-1366 {"w": 1366, "doc": 1366, "title": "MÓJ TYDZIEŃ", "theme": {"beta": "", "atlas": "", "studioOs": "", "czeslaw": "", "heritage": ""}, "small": [], "clip": []}
+stan Trener-ciemny-1366 False None
+Trener-ciemny-1366 {"w": 1366, "doc": 1366, "title": "PLANOWANIE", "theme": {"beta": "", "atlas": "", "studioOs": "", "czeslaw": "", "heritage": ""}, "small": [], "clip": []}
+stan Właściciel-ciemny-1366 False None
+Właściciel-ciemny-1366 {"w": 1366, "doc": 1366, "title": "MIŁO CIĘ WIDZIEĆ!", "theme": {"beta": "", "atlas": "", "studioOs": "", "czeslaw": "", "heritage": ""}, "small": [], "clip": []}
+stan start-jasny True jasny
+start-jasny {"w": 390, "doc": 390, "title": null, "theme": {}, "small": [], "clip": []}
+stan Zawodnik-jasny-390 True jasny
+Zawodnik-jasny-390 {"w": 390, "doc": 390, "title": "MÓJ TYDZIEŃ", "theme": {"beta": "", "atlas": "", "studioOs": "", "czeslaw": "", "heritage": ""}, "small": [], "clip": []}
+stan Trener-jasny-390 True jasny
+Trener-jasny-390 {"w": 390, "doc": 390, "title": "PLANOWANIE", "theme": {"beta": "", "atlas": "", "studioOs": "", "czeslaw": "", "heritage": ""}, "small": [], "clip": []}
+stan Właściciel-jasny-390 True jasny
+Właściciel-jasny-390 {"w": 390, "doc": 390, "title": "MIŁO CIĘ WIDZIEĆ!", "theme": {"beta": "", "atlas": "", "studioOs": "", "czeslaw": "", "heritage": ""}, "small": [], "clip": []}
+stan Zawodnik-jasny-1366 True jasny
+Zawodnik-jasny-1366 {"w": 1366, "doc": 1366, "title": "MÓJ TYDZIEŃ", "theme": {"beta": "", "atlas": "", "studioOs": "", "czeslaw": "", "heritage": ""}, "small": [], "clip": []}
+menu Zawodnik ['Mój dzień', 'Wiesław', 'Moje wizyty', 'Moje studio', 'Kalendarz', 'Plan i wykonanie', 'Dziennik treningów', 'Generator planu', 'Siła', 'Starty', 'Sprzęt', 'Historia', 'Forma i analiza', 'Profil sportowy', 'Porównywarka', 'Cele', 'Wyzwania', 'Odznaki', 'Jedzenie', 'Dziennik żywieniowy', 'Ból i dyskomfort', 'Wiadomości', 'Powiadomienia', 'Społeczność', 'Pojedynki', 'Miasto Dobra', 'Profil', 'Dziś', 'Plan', 'Dziennik', 'Forma', 'Kuchnia']
+stan Zawodnik-jasny-1366-Wiesław True jasny
+Zawodnik-jasny-1366-Wiesław {"w": 1366, "doc": 1366, "title": "WIESŁAW", "theme": {"beta": "", "atlas": "", "studioOs": "", "czeslaw": "", "heritage": ""}, "small": [], "clip": []}
+stan Zawodnik-jasny-1366-Kalendarz True jasny
+Zawodnik-jasny-1366-Kalendarz {"w": 1366, "doc": 1366, "title": null, "theme": {"beta": "", "atlas": "", "studioOs": "", "czeslaw": "", "heritage": ""}, "small": [], "clip": []}
+stan Trener-jasny-1366 True jasny
+Trener-jasny-1366 {"w": 1366, "doc": 1366, "title": "PLANOWANIE", "theme": {"beta": "", "atlas": "", "studioOs": "", "czeslaw": "", "heritage": ""}, "small": [], "clip": []}
+menu Trener ['Pulpit', 'Zespół', 'Kalendarz', 'Warsztat', 'Rozmowy', 'Zawody']
+stan Trener-jasny-1366-Kalendarz True jasny
+Trener-jasny-1366-Kalendarz {"w": 1366, "doc": 1366, "title": "KALENDARZ", "theme": {"beta": "", "atlas": "", "studioOs": "", "czeslaw": "", "heritage": ""}, "small": [], "clip": []}
+stan Właściciel-jasny-1366 True jasny
+Właściciel-jasny-1366 {"w": 1366, "doc": 1366, "title": "MIŁO CIĘ WIDZIEĆ!", "theme": {"beta": "", "atlas": "", "studioOs": "", "czeslaw": "", "heritage": ""}, "small": [], "clip": []}
+menu Właściciel []

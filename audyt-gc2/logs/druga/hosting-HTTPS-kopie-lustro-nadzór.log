@@ -1,0 +1,17 @@
+Sieć zewnętrzna: niedostępna
+ok  HTTPS: One odpowiada, nagłówki bezpieczeństwa obu warstw, bez nazwy serwera
+ok  Certyfikat jest naprawdę sprawdzany, a stary TLS odrzucany
+ok  HTTP tylko przekierowuje na HTTPS
+ok  Zapis z obcej strony, bez Origin i inną metodą jest odrzucany przed One
+ok  Kalendarz i World: polityka wymienia adres publiczny, a skrypty dochodzą do ramki bez własnego adresu
+ok  Zdrowie jest publiczne jednym słowem, szczegóły nie wychodzą na zewnątrz
+ok  Konto BiegaMy.run: pierwsze wejście i praca przez HTTPS
+ok  Zegarek: powrót ze zgody i powiadomienia intervals.icu przechodzą przez pośrednika, obce nie
+ok  Pierwszy start czeka na drugą lokalizację, zamiast otworzyć bazy bez niej
+ok  Druga lokalizacja i świadek: kopie i rejestr zaszyfrowane, odtwarzalne po utracie serwera
+ok  Usunięcie konta przez HTTPS czyści także drugą lokalizację
+ok  Zatrzymana usługa: czytelna odmowa, dziennik pośrednika bez adresów IP i nagłówków osób
+ok  Utrata serwera: stara kopia nie wskrzesza konta, a bez pewności One pozostaje zamknięte także przez HTTPS
+Hosting: 13 z 13 kroków, bez połączeń poza ten komputer.
+
+

@@ -1,0 +1,20 @@
+Commit b3e3ac5fd90cc53bf72216d10521778cc425d4f1 · logi /workspace/GC/gi/logs/druga
+zaliczona    bramka commita jak na GitHubie · 650 plików, 71546 dodanych linii · 1 s
+zaliczona    środowisko odbioru kompletne · Środowisko kompletne. Testy na tym komputerze: 200 plików w one/. · 0 s
+zaliczona    pełna regresja · 6235/6237, pominięte 2 · 1174 s
+zaliczona    20 kroków, organizacja syntetyczna · 20/20 zaliczonych, częściowe 0, niezaliczone 0 · 2 s
+zaliczona    15 kroków, dowolna nowa organizacja · 15/15 zaliczonych, częściowe 0, niezaliczone 0 · 3 s
+zaliczona    C1 i C2 · 3/3 · 2 s
+zaliczona    Heritage z wymaganym zatwierdzeniem FIT · 16–17 · drugi proces, stare sesje odcięte, identyczny klucz, stan odczytu i cofnięcie trwałe, po zmianie zgody historia bez zmian · 2 s
+zaliczona    bramka Beta Astry Cloud · 8/8 · 45 s
+zaliczona    restart trzech procesów · OK: trzy procesy, FIT z dwóch kart i zmiana tygodnia, odwołanie i przywrócenie, jednorazowe kody, stara sesja, posiłek, cztery medale, historia World, wizyta po · 4 s
+zaliczona    aktualizacja z Convergence III, RC1, Zero Ghosts i RC2, powrót · 4/4 · 21 s
+zaliczona    docelowy kontrakt FIT · OK · docelowy kontrakt: dowolna nowa organizacja przechodzi wyłącznie po decyzji operatora, dawna lista nie wystarcza, błąd zamyka, cofnięcie zostawia historię
+ · 13 s
+zaliczona    hosting: HTTPS, kopie, lustro, nadzór · Hosting: 13 z 13 · 9 s
+NIEZALICZONA Chromium pod izolacją · brak dowodu · kod 1 · 2096 s
+NIEZALICZONA instalator serwera · brak dowodu · kod 1 · 6 s
+zaliczona    niezawodność w ruchu · Niezawodność: 313 czynności, 10 przerw, 62 urwanych połączeń, żadnej podwójnej ani zgubionej rzeczy · 29 s · 29 s
+zaliczona    przejście ze starego BiegaMy.run i powrót · PRZEJŚCIE: 15 z 15 kroków, osób 17, 11.5 s · 12 s
+TO NIE JEST KANDYDAT. Brakuje: Chromium pod izolacją, instalator serwera
+WYDANIE: nie. Otwarte blokady: 15 (KANDYDAT-BETA.md)

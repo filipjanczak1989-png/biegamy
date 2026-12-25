@@ -1,0 +1,124 @@
+{
+ "commit": "b3e3ac5fd90cc53bf72216d10521778cc425d4f1",
+ "node": "24.12.0",
+ "bramki": [
+  {
+   "nazwa": "bramka commita jak na GitHubie",
+   "ok": true,
+   "wynik": "650 plików, 71546 dodanych linii",
+   "sekundy": 1,
+   "zakonczono": "2026-12-25T21:47:56.970Z"
+  },
+  {
+   "nazwa": "środowisko odbioru kompletne",
+   "ok": true,
+   "wynik": "Środowisko kompletne. Testy na tym komputerze: 200 plików w one/.",
+   "sekundy": 0,
+   "zakonczono": "2026-12-25T21:47:57.360Z"
+  },
+  {
+   "nazwa": "pełna regresja",
+   "ok": true,
+   "wynik": "6235/6237, pominięte 2",
+   "pominiete": [
+    "Izolacja POSIX na Windows odmawia przed przygotowaniem Chrome i procesu",
+    "baza: sam fakt z zegarka, jeden bonus na dzień, tylko tabele gry, nic w rankingu"
+   ],
+   "sekundy": 1174,
+   "zakonczono": "2026-12-25T22:07:31.546Z"
+  },
+  {
+   "nazwa": "20 kroków, organizacja syntetyczna",
+   "ok": true,
+   "wynik": "20/20 zaliczonych, częściowe 0, niezaliczone 0",
+   "sekundy": 2,
+   "zakonczono": "2026-12-25T22:07:34.028Z"
+  },
+  {
+   "nazwa": "15 kroków, dowolna nowa organizacja",
+   "ok": true,
+   "wynik": "15/15 zaliczonych, częściowe 0, niezaliczone 0",
+   "sekundy": 3,
+   "zakonczono": "2026-12-25T22:07:36.770Z"
+  },
+  {
+   "nazwa": "C1 i C2",
+   "ok": true,
+   "wynik": "3/3",
+   "sekundy": 2,
+   "zakonczono": "2026-12-25T22:07:39.146Z"
+  },
+  {
+   "nazwa": "Heritage z wymaganym zatwierdzeniem FIT",
+   "ok": true,
+   "wynik": "16–17 · drugi proces, stare sesje odcięte, identyczny klucz, stan odczytu i cofnięcie trwałe, po zmianie zgody historia bez zmian",
+   "sekundy": 2,
+   "zakonczono": "2026-12-25T22:07:41.439Z"
+  },
+  {
+   "nazwa": "bramka Beta Astry Cloud",
+   "ok": true,
+   "wynik": "8/8",
+   "sekundy": 45,
+   "zakonczono": "2026-12-25T22:08:26.478Z"
+  },
+  {
+   "nazwa": "restart trzech procesów",
+   "ok": true,
+   "wynik": "OK: trzy procesy, FIT z dwóch kart i zmiana tygodnia, odwołanie i przywrócenie, jednorazowe kody, stara sesja, posiłek, cztery medale, historia World, wizyta po",
+   "sekundy": 4,
+   "zakonczono": "2026-12-25T22:08:30.056Z"
+  },
+  {
+   "nazwa": "aktualizacja z Convergence III, RC1, Zero Ghosts i RC2, powrót",
+   "ok": true,
+   "wynik": "4/4",
+   "sekundy": 21,
+   "zakonczono": "2026-12-25T22:08:50.562Z"
+  },
+  {
+   "nazwa": "docelowy kontrakt FIT",
+   "ok": true,
+   "wynik": "OK · docelowy kontrakt: dowolna nowa organizacja przechodzi wyłącznie po decyzji operatora, dawna lista nie wystarcza, błąd zamyka, cofnięcie zostawia historię\n",
+   "sekundy": 13,
+   "zakonczono": "2026-12-25T22:09:03.301Z"
+  },
+  {
+   "nazwa": "hosting: HTTPS, kopie, lustro, nadzór",
+   "ok": true,
+   "wynik": "Hosting: 13 z 13",
+   "sekundy": 9,
+   "zakonczono": "2026-12-25T22:09:12.562Z"
+  },
+  {
+   "nazwa": "Chromium pod izolacją",
+   "ok": false,
+   "wynik": "brak dowodu",
+   "powod": "kod 1",
+   "sekundy": 2096,
+   "zakonczono": "2026-12-25T22:44:08.259Z"
+  },
+  {
+   "nazwa": "instalator serwera",
+   "ok": false,
+   "wynik": "brak dowodu",
+   "powod": "kod 1",
+   "sekundy": 6,
+   "zakonczono": "2026-12-25T22:44:14.164Z"
+  },
+  {
+   "nazwa": "niezawodność w ruchu",
+   "ok": true,
+   "wynik": "Niezawodność: 313 czynności, 10 przerw, 62 urwanych połączeń, żadnej podwójnej ani zgubionej rzeczy · 29 s",
+   "sekundy": 29,
+   "zakonczono": "2026-12-25T22:44:43.351Z"
+  },
+  {
+   "nazwa": "przejście ze starego BiegaMy.run i powrót",
+   "ok": true,
+   "wynik": "PRZEJŚCIE: 15 z 15 kroków, osób 17, 11.5 s",
+   "sekundy": 12,
+   "zakonczono": "2026-12-25T22:44:55.382Z"
+  }
+ ]
+}

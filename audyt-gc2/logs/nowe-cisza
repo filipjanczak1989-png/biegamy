@@ -1,0 +1,24 @@
+debiut za krótko undefined { punkty: 90, treningi: 3, bezPunktow: 0, dni: 3 }
+amator policzona { dzien: '2026-12-23', ctl: 20.8, atl: 23.1, tsb: -2.3 } { punkty: 1440, treningi: 24, bezPunktow: 0, dni: 24 }
+maraton policzona { dzien: '2026-12-23', ctl: 66.7, atl: 62.3, tsb: 4.4 } { punkty: 7560, treningi: 56, bezPunktow: 0, dni: 56 }
+przed powrotem cisza undefined { punkty: 945, treningi: 21, bezPunktow: 0, dni: 21 }
+siła policzona { dzien: '2026-12-23', ctl: 19.8, atl: 17, tsb: 2.8 } { punkty: 1680, treningi: 28, bezPunktow: 0, dni: 28 }
+luka braki undefined { punkty: 855, treningi: 20, bezPunktow: 1, dni: 20 }
+pusto brak wpisów undefined { punkty: 0, treningi: 0, bezPunktow: 0, dni: 0 }
+cztery lata policzona { dzien: '2026-12-23', ctl: 14.5, atl: 11.7, tsb: 2.7 } { punkty: 21900, treningi: 365, bezPunktow: 0, dni: 365 }
+✔ debiut (4.857764ms)
+✔ amator (52.156607ms)
+✔ maraton (34.663526ms)
+✔ przed powrotem (0.641876ms)
+✔ siła (31.974149ms)
+✔ luka (0.960907ms)
+✔ pusto (0.448582ms)
+✔ cztery lata (421.121929ms)
+ℹ tests 8
+ℹ suites 0
+ℹ pass 8
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 556.340233

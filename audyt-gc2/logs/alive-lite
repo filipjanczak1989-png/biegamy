@@ -1,0 +1,10 @@
+r ['index_01_r', 'middle_01_r', 'pinky_01_r', 'ring_01_r', 'thumb_01_r']
+l ['index_01_l', 'middle_01_l', 'pinky_01_l', 'ring_01_l', 'thumb_01_l']
+Lite, gotowy po 318 ms
+wariant Lite
+codec [4, None, 'maybe']
+audio [4.76854, 7, False]
+lite Lite, gotowy po 25 ms
+static Static, gotowy po 0 ms
+text Bez grafiki. Rozmowa działa dalej.
+zewnętrzne [] wywołania [['mow', [True]], ['usta', [0]], ['stan', ['powitanie']], ['usta', [0]], ['usta', [1]], ['usta', [3]], ['usta', [1]], ['usta', [3]], ['usta', [2]], ['usta', [3]], ['usta', [1]], ['usta', [3]], ['usta', [0]], ['usta', [1]], ['usta', [2]], ['usta', [2]], ['usta', [2]], ['usta', [0]], ['usta', [0]], ['usta', [1]], ['usta', [2]], ['usta', [1]], ['usta', [3]], ['usta', [4]], ['usta', [1]], ['stan', ['mowienie']], ['usta', [2]], ['usta', [2]], ['usta', [1]], ['usta', [1]], ['usta', [2]], ['usta', [0]], ['usta', [0]], ['usta', [1]], ['usta', [3]], ['usta', [0]], ['usta', [4]], ['usta', [1]], ['usta', [3]], ['usta', [2]], ['usta', [0]], ['usta', [2]], ['usta', [0]], ['usta', [1]], ['usta', [1]], ['mow', [False]], ['stan', ['spoczynek']], ['pauza', [True]], ['pauza', [False]], ['zwolnij', []]]

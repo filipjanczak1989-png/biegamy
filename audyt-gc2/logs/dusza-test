@@ -1,0 +1,23 @@
+(node:530587) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ galeria w repozytorium jest dokładnie tym, co odpowiada silnik; żadna odpowiedź nie łamie kontraktu ani granic osobowości (281.240658ms)
+(node:530588) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ tożsamość i tryby: Wiesław, Wiesiek, Wiesiu; siedem trybów, domyślnie swojski z umiarkowanym humorem; każde ustawienie zmienia się osobno (1.700108ms)
+✔ prośby o sposób rozmowy: zdania z polecenia Dyrektora i ich odmiany; „dzisiaj” działa tylko w tej rozmowie; pytanie nie jest prośbą (5.821636ms)
+✔ Wiesław wie, kiedy nie żartować: trudna chwila dostaje otuchę bez liczb i bez żartu, a żart o wadze, wyglądzie, wieku i chorobie nie istnieje (4.091244ms)
+✔ silnik humoru: sytuacja z danych, ustawienia, powaga, odstęp, powierzchnia i to, co już padło, decydują razem; to nie jest losowanie (1.34326ms)
+✔ pamięć żartów: same identyfikatory, dwadzieścia ostatnich, sześćdziesiąt dni, osobno dla osoby; znika z kontem i na żądanie (1.557106ms)
+✔ zwykłe ludzkie zdania: pizza, buty, „a ty sam biegasz”, deszcz, rower, siłownia; z humorem i bez; reakcja na żart (4.364796ms)
+✔ wstęp i emocja: wstęp rzadko i nigdy przy powadze; emocja z zamkniętej listy, bez treści i bez danych o zdrowiu (1.651746ms)
+✔ silnik: „Jak mi poszło?” opowiada trening z liczb, a żart wynika z tego, co naprawdę było w danych (64.80412ms)
+✔ silnik: odstęp między żartami, brak powtórek, wyłączenie na życzenie i trudna chwila w środku rozmowy (48.244809ms)
+✔ prawdziwy serwer: ustawienia działają od razu i są w „Co Wiesław pamięta”; emocja wychodzi tylko z prezentacją; na lustrze trudna chwila i docinki nie padają (1783.270583ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2283.424226

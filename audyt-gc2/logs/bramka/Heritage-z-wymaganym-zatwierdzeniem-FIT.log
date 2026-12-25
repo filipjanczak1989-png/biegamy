@@ -1,0 +1,13 @@
+Pełne zatwierdzenie FIT przeszło.
+1–3 · plan od trenera odebrany, pomiar zarejestrowany. Pomiar etapu sam nie zatwierdza pełnego treningu.
+4–7 · osobny import próbny One, rozstrzygnięcie, jedna aktywność, odznaka i wkład 5000 m
+Pojedynek · obcy odrzucony, dwa odczyty, bez treningu sprzed okresu, odebrano zgodę.
+8–10 · 12 żądań w dwóch sesjach, jeden wpis, komentarz, wspólna skrzynka, powtórny odczyt
+11–15 · 4000 m, odrzucono starą korektę, historia zachowana, brak komentarza i dostępu po cofnięciu
+16–17 · drugi proces, stare sesje odcięte, identyczny klucz, stan odczytu i cofnięcie trwałe, po zmianie zgody historia bez zmian
+
+(node:436101) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+(node:436179) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+

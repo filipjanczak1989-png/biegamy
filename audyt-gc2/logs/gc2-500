@@ -1,0 +1,22 @@
+(node:394261) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+node:internal/deps/undici/undici:15845
+      Error.captureStackTrace(err);
+            ^
+
+TypeError: fetch failed
+    at node:internal/deps/undici/undici:15845:13
+    at async surowe (file:///workspace/GC/gc2/one/convergence/srodowisko.mjs:90:13)
+    at async ok (file:///workspace/GC/gc2/one/convergence/srodowisko.mjs:100:13)
+    at async Object.zaloguj (file:///workspace/GC/gc2/one/convergence/srodowisko.mjs:106:14)
+    at async pomiar (file:///workspace/GC/gc2/one/convergence/pomiar-panelu.mjs:49:17)
+    at async file:///workspace/GC/gc2/one/convergence/pomiar-panelu.mjs:69:191 {
+  [cause]: Error: read ECONNRESET
+      at TCP.onStreamRead (node:internal/stream_base_commons:216:20) {
+    errno: -104,
+    code: 'ECONNRESET',
+    syscall: 'read'
+  }
+}
+
+Node.js v24.12.0

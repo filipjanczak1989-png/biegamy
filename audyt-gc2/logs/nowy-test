@@ -1,0 +1,21 @@
+(node:530610) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ dawne imię trenera nie wraca do kodu, stron ani dokumentów, a każdy wyjątek jest potrzebny (139.062108ms)
+✔ odmiana zostaje, nazwy techniczne też, a powtórzenie niczego nie zmienia (3.564444ms)
+✔ przypięte składniki wychodzą z serwera z obecnym imieniem, a Next działa dalej pod własną polityką skryptów (340.696ms)
+✔ rozmowa: obecne imię, dawne i zdrobnienia dają tę samą odpowiedź, a dawna rozmowa zostaje słowo w słowo (4634.618525ms)
+✔ dwanaście stanów, każdy z pozą, a droga zastępstw zawsze kończy się w spoczynku (2.452335ms)
+✔ stan odpowiedzi bierze się z jej kształtu, a zdrowie i brak wiedzy wygrywają z uśmiechem (0.39361ms)
+✔ na ekranie wspólnym z twarzy nie da się wyczytać zdrowia ani ostrzeżenia, na żadnej drodze (0.350837ms)
+✔ dzień, zespół i trening: mina zgadza się z tym, co stoi na ekranie (0.370185ms)
+✔ gest trwa tyle, ile czytanie, a słuchanie i namysł do następnego zdarzenia (0.414361ms)
+✔ wariant dla sprzętu: brak wiedzy to nie zapas, a wolna klatka schodzi niżej (0.728224ms)
+✔ wybór postaci zostaje na urządzeniu, nie zna śmieci i działa bez pamięci przeglądarki (2.144061ms)
+ℹ tests 11
+ℹ suites 0
+ℹ pass 11
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5460.2229

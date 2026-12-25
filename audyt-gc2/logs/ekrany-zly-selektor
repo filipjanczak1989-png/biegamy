@@ -1,0 +1,10 @@
+Sprawdzono składniki 32 Błędy 0
+Buduję studio i dziesięć tygodni historii. To potrwa chwilę, tylko za pierwszym razem.
+Sprawdzono składniki 32 Błędy 0
+studio: 3 karnety
+otwarcie 2571 ms
+Traceback (most recent call last):
+  File "/workspace/GC/gc2/../gi/ekrany.py", line 42, in <module>
+    for line in s.stdout:
+                ^^^^^^^^
+KeyboardInterrupt

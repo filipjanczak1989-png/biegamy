@@ -1,0 +1,33 @@
+Sprawdzono składniki 32 Błędy 0
+(node:407676) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+studio: 3 karnety
+otwarcie 2603 ms
+ODMOWA 2026-10-12T16:22:00.016Z studioOs obecnosc zcfe08c90-2026-10-12 ania Operacja niedostępna.
+ODMOWA 2026-10-12T16:22:00.024Z studioOs obecnosc zcfe08c90-2026-10-12 ania Operacja niedostępna.
+ODMOWA 2026-10-12T16:22:00.028Z studioOs obecnosc zcfe08c90-2026-10-12 zosia Operacja niedostępna.
+ODMOWA 2026-10-12T16:22:00.033Z studioOs obecnosc zcfe08c90-2026-10-12 zosia Operacja niedostępna.
+ODMOWA 2026-10-12T16:22:00.036Z studioOs obecnosc zcfe08c90-2026-10-12 hania Operacja niedostępna.
+ODMOWA 2026-10-12T16:22:00.044Z studioOs obecnosc zcfe08c90-2026-10-12 hania Operacja niedostępna.
+ODMOWA 2026-10-12T16:22:00.066Z studioOs obecnosc zcfe08c90-2026-10-12 ela Operacja niedostępna.
+ODMOWA 2026-10-12T16:22:00.075Z studioOs obecnosc zcfe08c90-2026-10-12 ela Operacja niedostępna.
+ODMOWA 2026-10-12T16:22:00.080Z studioOs obecnosc zcfe08c90-2026-10-12 olek Operacja niedostępna.
+ODMOWA 2026-10-12T16:22:00.091Z studioOs obecnosc zcfe08c90-2026-10-12 olek Operacja niedostępna.
+ODMOWA 2026-11-07T18:45:00.068Z studioOs rezerwujDla zc3c34316-2026-11-11 jan Operacja niedostępna.
+ODMOWA 2026-11-07T18:45:00.081Z studioOs rezerwujDla zc3c34316-2026-11-11 jan Operacja niedostępna.
+ODMOWA 2026-11-10T18:45:00.015Z studioOs rezerwujDla z36e718dd-2026-11-12 hania Operacja niedostępna.
+ODMOWA 2026-11-10T18:45:00.019Z studioOs rezerwujDla z36e718dd-2026-11-12 hania Operacja niedostępna.
+ODMOWA 2026-11-26T18:45:00.020Z studioOs rezerwujDla zcfe08c90-2026-11-30 ola Operacja niedostępna.
+ODMOWA 2026-11-26T18:45:00.024Z studioOs rezerwujDla zcfe08c90-2026-11-30 ola Operacja niedostępna.
+ODMOWA 2026-11-28T18:45:00.038Z studioOs rezerwujDla zdc8ade34-2026-11-29 ola Operacja niedostępna.
+ODMOWA 2026-11-28T18:45:00.043Z studioOs rezerwujDla zdc8ade34-2026-11-29 ola Operacja niedostępna.
+życie, wydarzeń 1054 52686 ms
+przyszłość 6993 ms
+5× studioOs obecnosc → 409
+   rita {"typ":"obecnosc","zajecia":"zcfe08c90-2026-10-12","konto":"ania"} · Operacja niedostępna.
+   rita {"typ":"obecnosc","zajecia":"zcfe08c90-2026-10-12","konto":"zosia"} · Operacja niedostępna.
+   rita {"typ":"obecnosc","zajecia":"zcfe08c90-2026-10-12","konto":"hania"} · Operacja niedostępna.
+4× studioOs rezerwujDla → 409
+   rita {"typ":"rezerwujDla","zajecia":"zc3c34316-2026-11-11","konto":"jan","cykl":0} · Operacja niedostępna.
+   rita {"typ":"rezerwujDla","zajecia":"z36e718dd-2026-11-12","konto":"hania","cykl":0} · Operacja niedostępna.
+   rita {"typ":"rezerwujDla","zajecia":"zcfe08c90-2026-11-30","konto":"ola","cykl":0} · Operacja niedostępna.

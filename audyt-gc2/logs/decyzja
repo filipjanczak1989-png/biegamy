@@ -1,0 +1,20 @@
+(node:412904) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Jutro w planie: Interwały 12 km. Najpierw 3 km biegu, potem 6 × 1 km po 3:25 do 3:30/km (między nimi 200 m truchtu), na koniec 2 km biegu.
+przed [{"co":"trening","id":1,"dzien":"2026-12-24","godzina":null,"nazwa":"Interwały","metry":12000,"minuty":null,"stan":"zaplanowany","autor":"trener"}]
+Fakty: Przygotowałem propozycję: Przesunąć trening Interwały z 2026-12-24 na 2026-12-25. Dzień 2026-12-25 jest w planie wolny.
+Rekomendacja: Nic się nie zmieni, dopóki jej nie zatwierdzisz. Propozycja czeka poniżej przez dobę.
+Uwaga: To jednostka od trenera. Zobaczy zmianę w planie.
+obce zatwierdzenie 404
+po [{"co":"trening","id":1,"dzien":"2026-12-25","godzina":null,"nazwa":"Interwały","metry":12000,"minuty":null,"stan":"zaplanowany","autor":"trener"}]
+jutro po zatwierdzeniu Jutro nie masz treningu w planie.
+restart [{"co":"trening","id":1,"dzien":"2026-12-25","godzina":null,"nazwa":"Interwały","metry":12000,"minuty":null,"stan":"zaplanowany","autor":"trener"}] Jutro nie masz treningu w planie.
+✔ Po przeniesieniu planu (6449.363417ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6461.927551

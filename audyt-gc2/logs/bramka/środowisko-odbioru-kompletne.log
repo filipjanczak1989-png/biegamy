@@ -1,0 +1,15 @@
+JEST  Node.js 24.12.0         v24.12.0
+JEST  strefa Europe/Warsaw    Europe/Warsaw
+JEST  node one/instaluj.mjs   next-lokalny i world gotowe
+JEST  rsync                   rsync  version 3.5.0  protocol version 32
+JEST  caddy 2.10.x            v2.10.2 h1:g/gTYjGMD0dec+UgMw8SnfmJ3I9+M2TdvoRL/Ovu6U8=
+JEST  age                     1.2.1
+JEST  sshd                    /usr/sbin/sshd
+JEST  Postgres 15, 16 lub 17  /usr/lib/postgresql/16/bin
+JEST  BM_CHROMIUM             Chromium 156.0.8078.79
+JEST  python3 z Pillow        Pillow 13.0.0
+JEST  python3 z playwright    python 3.12.14
+
+Środowisko kompletne. Testy na tym komputerze: 200 plików w one/.
+
+

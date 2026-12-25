@@ -1,0 +1,1233 @@
+>> wejdz(p,'Filip','Zawodnik');peek()
+BIEGAMY STUDIO / ZAWODNIK
+MÓJ TYDZIEŃ
+
+Dziś · Rytmy · pt., 25 grudnia
+
+DZIŚ · PIĄTEK, 25 GRUDNIA
+
+RYTMY
+8,5 KM
+4 km
+8 × 200 m
+1,5 km
+8 × 200 m interwał po 3:35/km, między nimi 200 m truchtu
+4 km
+rozgrzewka
+8 × 200 m
+interwał po 3:35/km, między nimi 200 m truchtu
+1,5 km
+schłodzenie
+Szybko, ale na luzie. Między odcinkami pełny trucht.
+Od trenera
+Zobacz trening
+Wpisz wykonanie
+
+Jutro: Długi bieg 18,5 km, 12:00 Bieżnia 1
+
+Pon
+Wt
+Śr
+Czw
+Pt
+25
+Sob
+26
+Ndz
+27
+Wybierz dzień, aby podejrzeć plan tygodnia.
+
+OKNO
+>> coach();ask('Co mam dzisiaj?')
+Czesław · z Twoich danych
+
+Dziś w planie: Rytmy 8,5 km. Najpierw 4 km rozgrzewki, potem 8 × 200 m po 3:35/km (między nimi 200 m truchtu), na koniec 1,5 km schłodzenia. Jutro: Długi bieg 18,5 km.
+
+Szybko, ale na luzie. Między odcinkami pełny trucht.
+Od trenera
+OKNO
+>> ask('Co mam jutro w planie?')
+Czesław · z Twoich danych
+
+Jutro w planie: Długi bieg 18,5 km.
+
+Ostatnie 4 km trochę żwawiej.
+Od trenera
+OKNO
+>> visit('Plan i wykonanie');peek(850)
+Wróć do tygodnia
+Odśwież widok
+Zapytaj Czesława
+PLAN I WYKONANIE
+
+Twój kalendarz: plan od trenera, własne treningi, starty, zajęcia i rezerwacje w studiu. Trening możesz przesunąć, skopiować, oznaczyć jako zrobiony albo dopisać własny. Trener nie jest do tego potrzebny.
+
+pon., 21 grudnia – niedz., 27 grudnia
+Poprzedni tydzień
+Następny tydzień
+Ten tydzień
+
+Kalendarz miesięczny
+Pon
+Wt
+Śr
+Czw
+Pt
+25
+Sob
+26
+Ndz
+27
+pon., 21 grudnia
+Spokojny bieg · 7,5 km · Luz w ramionach, oddech przez nos na pierwszych dwóch kilometrach.
+
+Trener · Wykonany · 7,61 km (101,5% dystansu) · 35:36 · rozpoznany po dniu i rodzaju
+
+To nie był ten trening
+wt., 22 grudnia
+Interwały · 9,8 km · Rozgrzewka · 2000 m / Interwał · 6 × 800 m · 3:56 min/km · między nimi 400 m truchtu / Schłodzenie · 1000 m · Szósty odcinek ma wyglądać jak pierwszy.
+
+Trener · Wykonany · 10,06 km 
+OKNO
+>> coach();ask('Przesuń jutrzejszy trening na niedzielę.')
+Czesław · z Twoich danych
+Fakty
+
+Przygotowałem propozycję: Przesunąć trening Długi bieg z 26 grudnia na 27 grudnia.
+
+W dniu 27 grudnia masz już w planie: Spokojny bieg 5,5 km.
+
+Rekomendacja
+
+Nic się nie zmieni, dopóki jej nie zatwierdzisz. Propozycja czeka poniżej przez dobę.
+
+Uwaga
+
+To jednostka od trenera. Zobaczy zmianę w planie.
+OKNO
+>> print(p.locator('[data-propozycja]').all_inner_texts())
+['Przesunąć trening Długi bieg z 26 grudnia na 27 grudnia.\n\nZatwierdź\nOdrzuć']
+OKNO
+>> klik(p,'Zatwierdź');print(p.locator('[data-propozycja]').count());peek(260)
+0
+Wróć
+Odśwież widok
+CZESŁAW
+
+Jestem Czesław. Odpowiadam z Twojego planu i dziennika. Czego nie ma w danych, tego nie wiem.
+
+Dobry wieczór!
+
+Dziś w planie: Rytmy 8,5 km.
+
+W tym tygodniu masz już 26,8 km z 62 km celu.
+
+Do startu „Bieg Sylwestrowy” zostało 6 dni.
+
+OKNO
+>> coach();ask('Co mam jutro w planie?')
+Czesław · z Twoich danych
+
+Jutro w planie: Długi bieg 18,5 km.
+
+Ostatnie 4 km trochę żwawiej.
+Od trenera
+OKNO
+>> home();p.locator('[data-drzwi=jezioro]').click();q=p.frame_locator('iframe[title=World]').locator;expect(q('#start')).to_be_enabled(timeout=90000);print(q('body').inner_text()[:620])
+WORLD 4.0
+WORLD / ATLAS · TYLKO WIRTUALNE
+JEZIOROŚWIETLIK
+Mapa i profil trasy
+
+Trzymaj W lub ↑, puść, by zwolnić. Dotknij „Bieg” albo naciśnij B, a pobiegniesz bez trzymania. + / − zmienia cel do 22 km/h. ← → zmieniają tor. Spacja to skok, ↓ to przysiad. Renderowanie CPU · maksymalnie Low.
+
+Środowisko
+Polska · Jezioro Świetlik
+Iten · Czerwona ziemia
+Góry · Grań Orła
+Wybrzeże · Biała latarnia
+Miasto · Nad rzeką
+Stadion · Bieżnia
+Wyprawa
+0.8 km · 1 × 800 m
+2.4 km · 3 × 800 m
+4.8 km · 6 × 800 m
+8.0 km · 10 × 800 m
+12.0 km · 15 × 800 m
+20.0 km · 25 × 800 m
+40.0 km · 50 × 800 m
+Pogoda
+Pogodnie
+Mgła
+Deszcz
+Zmienna
+Śnie
+OKNO
+>> for k,v in [('grafika','Potato'),('tryb','rower'),('naped','symulator'),('format','trening')]:q('#'+k).select_option(v)
+OKNO
+>> q('#atlas summary').click();q('#marszruta').fill('12');q('#dodaj').click();expect(q('#trasy button').first).to_be_visible(timeout=12000);q('#atlas summary').click()
+OKNO
+>> q('#start').click();q('#kadencja').fill('120');print(q('#metry').inner_text())
+0 m
+OKNO
+>> exec(open('../gi/jazda.py').read())
+rower 3.0 0 klatka
+rower 8.8 0 klatka
+rower 12.4 0 klatka
+rower 19.2 0 klatka
+rower 22.7 1 klatka
+rower 26.5 2 klatka
+rower 32.1 2 klatka
+rower 35.9 2 klatka
+rower 42.2 3 klatka
+rower 48.1 3 klatka
+rower 51.9 4 klatka
+rower 57.1 4 klatka
+rower 61.0 4 klatka
+rower 65.7 4 klatka
+rower 69.4 5 klatka
+rower 72.9 6 klatka
+rower 76.6 6 klatka
+rower 81.3 6 klatka
+rower 84.9 6 klatka
+rower 89.1 15 klatka
+rower 92.9 15 klatka
+rower 97.1 15 klatka
+rower 100.9 16 klatka
+rower 106.0 16 klatka
+rower 109.5 16 klatka
+rower 114.0 17 klatka
+rower 118.2 17 klatka
+rower 121.9 18 klatka
+rower 127.2 18 klatka
+rower 132.7 18 klatka
+rower 137.9 18 klatka
+rower 142.4 18 klatka
+rower 146.0 18 klatka
+rower 151.3 18 klatka
+rower 156.3 19 klatka
+rower 161.2 19 klatka
+rower 164.7 19 klatka
+rower 169.2 19 klatka
+rower 172.6 20 klatka
+rower 177.3 20 klatka
+rower 181.7 20 klatka
+rower 185.1 21 klatka
+rower 190.1 21 klatka
+rower 194.1 21 klatka
+rower 198.0 22 klatka
+rower 201.5 22 klatka
+rower 206.7 22 klatka
+rower 210.4 23 klatka
+rower 214.9 24 klatka
+rower 218.5 25 klatka
+rower 223.9 25 klatka
+rower 229.5 25 klatka
+rower 234.1 25 klatka
+rower 238.6 28 klatka
+rower 242.7 38 klatka
+rower 246.3 65 
+rower 250.2 100 
+rower 255.4 125 klatka
+rower 259.1 128 klatka
+rower 263.0 128 klatka
+rower 266.4 129 klatka
+rower 269.8 129 klatka
+rower 274.0 129 klatka
+rower 277.4 137 klatka
+rower 281.1 164 
+rower 286.1 201 
+rower 290.2 223 klatka
+rower 293.6 237 klatka
+rower 297.1 241 klatka
+rower 301.4 241 klatka
+rower 305.4 268 klatka
+rower 308.9 268 klatka
+rower 313.6 268 klatka
+rower 317.0 268 klatka
+rower 321.1 269 klatka
+rower 325.7 269 klatka
+rower 330.0 269 klatka
+rower 333.8 269 klatka
+rower 337.5 276 klatka
+rower 341.2 276 klatka
+rower 345.9 277 klatka
+rower 349.5 277 klatka
+rower 354.5 277 klatka
+rower 358.8 277 klatka
+rower 362.1 277 klatka
+rower 365.5 285 klatka
+rower 370.8 285 klatka
+rower 374.4 285 klatka
+rower 379.4 302 klatka
+rower 383.9 302 klatka
+rower 387.2 302 klatka
+rower 391.6 314 klatka
+rower 395.2 314 klatka
+rower 399.3 317 klatka
+rower 402.9 317 klatka
+rower 406.4 317 klatka
+rower 410.7 317 klatka
+rower 415.2 317 klatka
+rower 418.8 318 klatka
+rower 422.7 318 klatka
+rower 426.5 331 klatka
+rower 430.2 333 klatka
+rower 434.4 333 klatka
+rower 437.8 333 klatka
+rower 442.4 333 klatka
+rower 445.8 334 klatka
+rower 450.0 342 klatka
+rower 454.1 342 klatka
+rower 457.5 343 klatka
+rower 461.0 343 klatka
+rower 465.7 343 klatka
+rower 470.0 343 klatka
+rower 473.6 343 klatka
+rower 477.7 343 klatka
+rower 481.4 359 klatka
+rower 485.3 363 klatka
+rower 489.1 366 klatka
+rower 493.1 366 klatka
+rower 498.0 366 klatka
+rower 501.6 367 klatka
+rower 505.0 367 klatka
+rower 508.5 367 klatka
+rower 512.8 368 klatka
+rower 517.0 396 klatka
+rower 521.3 396 klatka
+rower 525.2 396 klatka
+rower 529.3 396 klatka
+rower 533.1 396 klatka
+rower 536.9 401 klatka
+rower 540.8 401 klatka
+rower 544.4 410 klatka
+rower 548.9 411 klatka
+rower 552.3 414 klatka
+rower 556.6 414 klatka
+rower 560.6 414 klatka
+rower 564.1 421 klatka
+rower 568.6 421 klatka
+rower 572.6 447 
+rower 577.0 471 klatka
+rower 580.9 494 klatka
+rower 585.0 505 klatka
+rower 588.9 515 klatka
+rower 593.0 515 klatka
+rower 597.0 515 klatka
+rower 601.3 516 klatka
+rower 605.0 516 klatka
+rower 608.4 521 klatka
+rower 612.4 521 klatka
+rower 615.7 524 klatka
+rower 619.8 542 klatka
+rower 623.5 546 klatka
+rower 627.9 546 klatka
+rower 631.5 546 klatka
+rower 634.9 553 klatka
+rower 638.5 560 klatka
+rower 642.3 560 klatka
+rower 645.8 560 klatka
+rower 649.6 565 klatka
+pauzy 154 wynik Symulacja bez sprzętu. Suwak reguluje rytm. Strzałki zmieniają tor. Esc kończy grę. Gra bez skoków. Renderowanie CPU · maksymalnie Low.
+OKNO
+>> print('world',q('#metry').inner_text(),q('#info').inner_text());print('stop',q('#stop').is_visible())
+world 565 m Symulacja bez sprzętu. Suwak reguluje rytm. Strzałki zmieniają tor. Esc kończy grę. Gra bez skoków. Renderowanie CPU · maksymalnie Low.
+stop True
+OKNO
+>> if q('#stop').is_visible():q('#stop').click()
+OKNO
+>> visit('Forma i analiza');peek(450)
+Wróć do tygodnia
+Odśwież widok
+FORMA I ANALIZA
+Forma
+Forma
+124,3 CTL
+-5,8 od pt., 18 grudnia
+Zmęczenie
+100,1 ATL
+-27,9 od pt., 18 grudnia
+Świeżość
++24,2 TSB
+duże wypoczęcie, forma może spadać
+Forma i zmęczenie
+Forma rośnie powoli, zmęczenie reaguje w kilka dni.
+Forma (CTL)
+Zmęczenie (ATL)
+100
+120
+140
+160
+25.12
+21.12
+17.12
+13.12
+9.12
+5.12
+1.12
+27.11
+23.11
+Liczby w tabeli
+Świeżość (TSB)
+Nad zerem przewaga wypoczęcia, pod zerem przewaga zmęczenia.
+-
+OKNO
+>> coach();ask('Co wynika z mojego ostatniego treningu?')
+Czesław · z Twoich danych
+
+Ostatni wpis w dzienniku: 24 grudnia, Tempo, 9,1 km, 38:37, 4:14/km.
+OKNO
+>> visit('Plan i wykonanie');print(p.locator('main').inner_text()[-1220:])
+na luzie. Między odcinkami pełny trucht.
+
+Trener · Zaplanowany
+
+Nie zrobiłem lub nie zrobiłam
+sob., 26 grudnia
+Długi bieg · 18,5 km · Ostatnie 4 km trochę żwawiej.
+
+Trener · Zaplanowany
+
+12:00–13:00 · Bieżnia 1 · zarezerwowane
+niedz., 27 grudnia
+Spokojny bieg · 5,5 km · Rozruch po długim biegu.
+
+Trener · Zaplanowany
+
+Jesteś swoim trenerem lub trenerką. Plan zmienisz w kalendarzu, w roli trenera.
+
+Otwórz dziennik treningów
+Raport treningów
+Okres raportu
+Tydzień
+Miesiąc
+Rok
+Dzień z tego okresu
+Pokaż raport
+pon., 21 grudnia – niedz., 27 grudnia
+Bieganie · 3
+26,78 km · 1:57:51
+Interwały · 1 · 10,06 km · 43:38 / Tempo · 1 · 9,11 km · 38:37 / Spokojny · 1 · 7,61 km · 35:36
+Siła · 1
+43:00
+Plan i wykonanie
+Bieganie
+plan · 6 treningów · 58,8 km
+wykonano · 3 treningi · 26,78 km i 1:57:51
+Siła
+plan · 1 trening · 45:00
+wykonano · 1 trening · 43:00
+
+Zaplanowane · 7 / wykonane · 4 / niewykonane · 0 / brak danych · 0 / przed nami · 3
+
+Dystans w wykonanych jednostkach · plan 26,3 km · wykonano 26,78 km (102%)
+
+Czas w wykonanych jednostkach · plan 45:00 · wykonano 43:00 (96%)
+
+Kilometry biegowe mają wyłącznie biegi. Czasu różnych rodzajów nie sumujemy. „Brak danych” to trening bez powiązanego zapisu, a nie opuszczony.
+OKNO
+>> visit('Moje wizyty');peek(630)
+Wróć do tygodnia
+Odśwież widok
+MOJE WIZYTY
+
+Pozostałe wejścia na karnecie · 0
+
+Masz też karnet studia. Szczegóły są w „Moje studio”.
+
+Grafik i lista oczekujących
+pt., 25 grudnia · 18:30 · Wspólna trasa nad jeziorem
+
+Wolne miejsca · 7
+
+Zarezerwuj · pt., 25 grudnia · 18:30
+sob., 26 grudnia · 10:00 · Sobotnie podjazdy
+
+Wolne miejsca · 1
+
+Zarezerwuj · sob., 26 grudnia · 10:00
+niedz., 27 grudnia · 10:00 · Pierwszy raz na bieżni
+
+Wolne miejsca · 4
+
+Zarezerwuj · niedz., 27 grudnia · 10:00
+pon., 28 grudnia · 18:30 · Interwały z Filipem
+
+Wolne miejsca · 8
+
+Zarezerwuj · pon., 28 grudnia · 18:30
+wt., 29 grudnia · 18:30 · Wspólna tras
+OKNO
+>> visit('Plan i wykonanie');print(p.locator('main').inner_text().split('sob.,')[-1][:405])
+ 26 grudnia
+Długi bieg · 18,5 km · Ostatnie 4 km trochę żwawiej.
+
+Trener · Zaplanowany
+
+12:00–13:00 · Bieżnia 1 · zarezerwowane
+niedz., 27 grudnia
+Spokojny bieg · 5,5 km · Rozruch po długim biegu.
+
+Trener · Zaplanowany
+
+Jesteś swoim trenerem lub trenerką. Plan zmienisz w kalendarzu, w roli trenera.
+
+Otwórz dziennik treningów
+Raport treningów
+Okres raportu
+Tydzień
+Miesiąc
+Rok
+Dzień z tego okresu
+Pokaż r
+OKNO
+>> coach();print(p.locator('main').inner_text()[-1350:])
+z Twojego planu i dziennika. Czego nie ma w danych, tego nie wiem.
+
+Dobry wieczór!
+
+Dziś w planie: Rytmy 8,5 km.
+
+W tym tygodniu masz już 26,8 km z 62 km celu.
+
+Do startu „Bieg Sylwestrowy” zostało 6 dni.
+
+Ty
+
+Co mam dzisiaj?
+
+Czesław · z Twoich danych
+
+Dziś w planie: Rytmy 8,5 km. Najpierw 4 km rozgrzewki, potem 8 × 200 m po 3:35/km (między nimi 200 m truchtu), na koniec 1,5 km schłodzenia. Jutro: Długi bieg 18,5 km.
+
+Ty
+
+Co mam jutro w planie?
+
+Czesław · z Twoich danych
+
+Jutro w planie: Długi bieg 18,5 km.
+
+Ty
+
+Przesuń jutrzejszy trening na niedzielę.
+
+Czesław · z Twoich danych
+
+Fakty: Przygotowałem propozycję: Przesunąć trening Długi bieg z 26 grudnia na 27 grudnia. W dniu 27 grudnia masz już w planie: Spokojny bieg 5,5 km.
+
+Rekomendacja: Nic się nie zmieni, dopóki jej nie zatwierdzisz. Propozycja czeka poniżej przez dobę.
+
+Uwaga: To jednostka od trenera. Zobaczy zmianę w planie.
+
+Ty
+
+Co mam jutro w planie?
+
+Czesław · z Twoich danych
+
+Jutro w planie: Długi bieg 18,5 km.
+
+Ty
+
+Co wynika z mojego ostatniego treningu?
+
+Czesław · z Twoich danych
+
+Ostatni wpis w dzienniku: 24 grudnia, Tempo, 9,1 km, 38:37, 4:14/km.
+
+Co mam dziś w planie?
+Jak wygląda moja forma przed startem?
+Co powinienem omówić z trenerem?
+Pytanie do Czesława
+Zapytaj
+
+Rozmowę pamiętam przez 30 dni. Widzisz ją tylko Ty i jest w kopii Twoich danych.
+
+Usuń tę rozmowę
+OKNO
+>> ask('Przesuń jutrzejszy trening na poniedziałek.')
+Czesław · z Twoich danych
+Fakty
+
+Przygotowałem propozycję: Przesunąć trening Długi bieg z 26 grudnia na 28 grudnia.
+
+W dniu 28 grudnia masz już w planie: Spokojny bieg 8 km.
+
+Hipoteza
+
+Dzień obok jest mocna jednostka: Interwały (29 grudnia). Dwa wymagające dni z rzędu to większe obciążenie.
+
+Rekomendacja
+
+Nic się nie zmieni, dopóki jej nie zatwierdzisz. Propozycja czeka poniżej przez dobę.
+
+Uwaga
+
+To jednostka od trenera. Zobaczy zmianę w planie.
+OKNO
+>> print(p.locator('[data-propozycja]').all_inner_texts())
+['Przesunąć trening Długi bieg z 26 grudnia na 28 grudnia.\n\nZatwierdź\nOdrzuć']
+OKNO
+>> p.on('response', lambda r:print('DECYZJA',r.status) if r.url.endswith('/v1') and (r.request.post_data_json or {}).get('typ') in ('czeslawZatwierdz','studioOs') else None)
+OKNO
+>> klik(p,'Zatwierdź');pause();print('alert',p.locator('[role=status],[role=alert]').all_inner_texts(),p.locator('main').inner_text()[-520:])
+DECYZJA 403
+alert ['Serwer odmówił: nie masz dziś uprawnień do tej zmiany.'] e: Spokojny bieg 8 km.
+
+Hipoteza
+
+Dzień obok jest mocna jednostka: Interwały (29 grudnia). Dwa wymagające dni z rzędu to większe obciążenie.
+
+Rekomendacja
+
+Nic się nie zmieni, dopóki jej nie zatwierdzisz. Propozycja czeka poniżej przez dobę.
+
+Uwaga
+
+To jednostka od trenera. Zobaczy zmianę w planie.
+
+Co mam dziś w planie?
+Jak wygląda moja forma przed startem?
+Co powinienem omówić z trenerem?
+Pytanie do Czesława
+Zapytaj
+
+Rozmowę pamiętam przez 30 dni. Widzisz ją tylko Ty i jest w kopii Twoich danych.
+
+Usuń tę rozmowę
+OKNO
+>> visit('Plan i wykonanie');print(p.locator('main').inner_text().split('sob.,')[-1][:400])
+ 26 grudnia
+Długi bieg · 18,5 km · Ostatnie 4 km trochę żwawiej.
+
+Trener · Zaplanowany
+
+12:00–13:00 · Bieżnia 1 · zarezerwowane
+niedz., 27 grudnia
+Spokojny bieg · 5,5 km · Rozruch po długim biegu.
+
+Trener · Zaplanowany
+
+Jesteś swoim trenerem lub trenerką. Plan zmienisz w kalendarzu, w roli trenera.
+
+Otwórz dziennik treningów
+Raport treningów
+Okres raportu
+Tydzień
+Miesiąc
+Rok
+Dzień z tego okresu
+Po
+OKNO
+>> home();rola(p,'/ Trener');peek(400)
+BIEGAMY STUDIO / TRENER
+PLANOWANIE
+
+Dziś trenuje 7 osób · wczoraj wykonane 4 z 4 · wymaga uwagi 5 osób · starty w 14 dni 2.
+
+Dziś trenuje
+7
+z 8 osób w zespole
+Wczoraj wykonane
+4 Z 4
+wykonane · 4
+Wymaga uwagi
+5
+od najpilniejszej sprawy
+Starty w 14 dni
+2
+czw., 31 grudnia · Filip
+Nowe wiadomości od podopiecznych · 5
+Zajęcia w studiu
+Grafik, obecności i stanowiska
+Czesław
+Kto wymaga uwagi i kto czeka 
+OKNO
+>> visit('Zespół');peek(435)
+Wróć do planowania
+Odśwież widok
+Zapytaj Czesława
+ZESPÓŁ
+
+Najpierw osoby, które czekają na Ciebie. Podsumowanie obejmuje cały zespół, nie tylko tę stronę.
+
+Grupa
+Wszyscy
+Pokaż grupę
+Poprzedni tydzień
+Następny tydzień
+pon., 21 grudnia – niedz., 27 grudnia
+Osoby · 8
+
+Czeka na odpowiedź · 2 osoby
+
+Niewykonane treningi · 4 osoby
+
+Brak planu na 7 dni · 1 osoba
+
+Biegi bez rodzaju · 1 osoba
+
+Brak danych o wykonaniu · 1 osoba
+
+Kilka ciężki
+OKNO
+>> def btn():print([k[:44] for k in p.locator('main button:visible').all_inner_texts()][:32])
+OKNO
+>> btn();print(p.locator('main').inner_text()[:935])
+['Wróć do planowania', 'Odśwież widok', 'Zapytaj Czesława', 'Pokaż grupę', 'Poprzedni tydzień', 'Następny tydzień', 'Wyczyść', 'Układ kart', 'Dziennik', 'Plan', 'Forma i analiza', 'Profil sportowy', 'Notatki i bloki', 'Dziennik', 'Plan', 'Forma i analiza', 'Profil sportowy', 'Notatki i bloki', 'Dziennik', 'Plan', 'Forma i analiza', 'Profil sportowy', 'Notatki i bloki', 'Dziennik', 'Plan', 'Forma i analiza', 'Profil sportowy', 'Notatki i bloki', 'Dziennik', 'Plan', 'Forma i analiza', 'Profil sportowy']
+Wróć do planowania
+Odśwież widok
+Zapytaj Czesława
+ZESPÓŁ
+
+Najpierw osoby, które czekają na Ciebie. Podsumowanie obejmuje cały zespół, nie tylko tę stronę.
+
+Grupa
+Wszyscy
+Pokaż grupę
+Poprzedni tydzień
+Następny tydzień
+pon., 21 grudnia – niedz., 27 grudnia
+Osoby · 8
+
+Czeka na odpowiedź · 2 osoby
+
+Niewykonane treningi · 4 osoby
+
+Brak planu na 7 dni · 1 osoba
+
+Biegi bez rodzaju · 1 osoba
+
+Brak danych o wykonaniu · 1 osoba
+
+Kilka ciężkich treningów · 1 osoba
+
+Szukaj wśród widocznych osób
+Wyniki na stronie · 8 z 8
+Wyczyść
+Układ kart
+Porównaj realizację planów
+Ania Jarzębina
+
+Czeka na odpowiedź · 1 · najstarszy trening pt., 25 grudnia
+
+Niewykonane w ostatnich 14 dniach · 1 · od sob., 12 grudnia
+
+Plan tygodnia · wykonane 3 z 5 · przed nami 2
+
+Bieganie
+plan · 4 treningi · 37 km
+wykonano · 3 treningi · 22,59 km i 1:56:58
+Pozostałe
+plan · 1 trening · 20:00
+wykonano · brak wpisów
+Dziennik
+Plan
+Forma i analiza
+Profil sportowy
+Notatki 
+OKNO
+>> print(p.locator('main article').all_inner_texts()[0][:240]);klik(p,'Dziennik');peek(400)
+wyjątek list index out of range
+OKNO
+>> visit('Zespół');klik(p,'Plan');peek(440);btn()
+wyjątek Locator.click: Timeout 20000ms exceeded.
+Call log:
+  - waiting for get_by_role("button", name="Plan", exact=True).first
+
+OKNO
+>> visit('Zespół');klik(p,'Dziennik');peek(400)
+wyjątek Locator.click: Timeout 20000ms exceeded.
+Call log:
+  - waiting for get_by_role("button", name="Dziennik", exact=True).first
+
+OKNO
+>> visit('Warsztat');new=p.locator('details').filter(has_text='Nowy szkic lub szablon').last;new.locator('summary').first.click();new.get_by_label('Nazwa', exact=True).fill('Kontrola RC4');klik(p,'Utwórz szkic');peek(300)
+Wróć do planowania
+Odśwież widok
+WARSZTAT PLANÓW
+
+Szkice i szablony widzisz tylko Ty. Zawodnik zobaczy trening dopiero, gdy zatwierdzisz plan dla niego.
+
+Wróć do szkiców
+Kontrola RC4
+
+Własny · 0 treningów
+
+Tydzień szkicu
+Tydzień 1 · pusty
+Tydzień 2 · pusty
+
+Ten tydzień jest pusty.
+
+Dodaj trening do 
+OKNO
+>> add=p.locator('details').filter(has_text='Dodaj trening do tygodnia').last;add.locator('summary').first.click();add.get_by_label('Rodzaj treningu').select_option('Trening siłowy');add.get_by_label('Czas w minutach').fill('25');klik(p,'Dodaj trening');peek(480)
+Wróć do planowania
+Odśwież widok
+WARSZTAT PLANÓW
+
+Szkice i szablony widzisz tylko Ty. Zawodnik zobaczy trening dopiero, gdy zatwierdzisz plan dla niego.
+
+Wróć do szkiców
+Kontrola RC4
+
+Własny · 1 trening
+
+Tydzień szkicu
+Tydzień 1 · 1 trening
+Tydzień 2 · pusty
+Dzień 1 · Trening siłowy · 25 min
+Zmień trening
+Usuń trening
+Dodaj trening do tygodnia
+Powiel lub wyczyść tydzień
+Wstaw mój szablon
+Nazwa i usunięcie szkicu
+Zatwierdź dla zawodników
+Pierwszy dzień planu
+Gdy dzień jest już
+OKNO
+>> home();rola(p,'/ Zawodnik');visit('Moje wizyty');peek(600)
+Wróć do tygodnia
+Odśwież widok
+MOJE WIZYTY
+
+Pozostałe wejścia na karnecie · 0
+
+Masz też karnet studia. Szczegóły są w „Moje studio”.
+
+Grafik i lista oczekujących
+pt., 25 grudnia · 18:30 · Wspólna trasa nad jeziorem
+
+Wolne miejsca · 7
+
+Zarezerwuj · pt., 25 grudnia · 18:30
+sob., 26 grudnia · 10:00 · Sobotnie podjazdy
+
+Wolne miejsca · 1
+
+Zarezerwuj · sob., 26 grudnia · 10:00
+niedz., 27 grudnia · 10:00 · Pierwszy raz na bieżni
+
+Wolne miejsca · 4
+
+Zarezerwuj · niedz., 27 grudnia · 10:00
+pon., 28 grudnia · 18:30 · Interwały z Filipem
+
+Wolne miejsca · 8
+
+Zarezerwuj · pon., 28 grudnia · 18:30
+wt., 29 
+OKNO
+>> p.get_by_role('button',name=re.compile('Zarezerwuj.*26 grudnia')).first.click();gotowe(p);pause();peek(580);btn()
+wyjątek Locator.click: Timeout 20000ms exceeded.
+Call log:
+  - waiting for get_by_role("button", name=re.compile(r"Zarezerwuj.*26 grudnia")).first
+    - waiting for navigation to finish...
+    - navigated to "http://127.0.0.1:43943/"
+    - waiting for "http://127.0.0.1:43943/genesis" navigation to finish...
+    - navigated to 
+OKNO
+>> print('komunikaty',p.locator('[role=status],[role=alert]').all_inner_texts())
+komunikaty ['']
+OKNO
+>> print(p.url.split('?')[0],p.inner_text('body')[:215]);wejdz(p,'Filip','Zawodnik');visit('Moje wizyty');btn()
+http://127.0.0.1:43943/ ONE
+Laboratorium
+Kontekst
+BiegaMy Studio / Trener
+BiegaMy Studio / Właściciel
+BiegaMy Studio / Zawodnik
+Zmień konto
+Arena
+Moje konto
+BIEGAMY STUDIO / ZAWODNIK
+MÓJ TYDZIEŃ
+
+Dziś · Rytmy · pt., 25 grudnia
+
+DZIŚ · PIĄT
+wyjątek Locator.click: Timeout 20000ms exceeded.
+Call log:
+  - waiting for locator(".osoby article").filter(has=get_by_role("heading", name="Filip", exact=True)).get_by_role("button", name="Zawodnik", exact=True)
+
+OKNO
+>> p.get_by_role('button',name=re.compile('Zarezerwuj.*26 grudnia',re.I)).first.click();gotowe(p);pause();peek(550);btn()
+wyjątek Locator.click: Timeout 20000ms exceeded.
+Call log:
+  - waiting for get_by_role("button", name=re.compile(r"Zarezerwuj.*26 grudnia", re.IGNORECASE)).first
+
+OKNO
+>> print(otworz(p,'Moje wizyty')[:320]);btn();p.get_by_role('button',name=re.compile('Zarezerwuj.*26 grudnia',re.I)).first.click();gotowe(p);pause();peek(550);btn()
+Wróć do tygodnia
+Odśwież widok
+MOJE WIZYTY
+
+Pozostałe wejścia na karnecie · 0
+
+Masz też karnet studia. Szczegóły są w „Moje studio”.
+
+Grafik i lista oczekujących
+pt., 25 grudnia · 18:30 · Wspólna trasa nad jeziorem
+
+Wolne miejsca · 7
+
+Zarezerwuj · pt., 25 grudnia · 18:30
+sob., 26 grudnia · 10:00 · Sobotnie podjazdy
+
+Wo
+['Wróć do tygodnia', 'Odśwież widok', 'Zarezerwuj · pt., 25 grudnia · 18:30', 'Zarezerwuj · sob., 26 grudnia · 10:00', 'Zarezerwuj · niedz., 27 grudnia · 10:00', 'Zarezerwuj · pon., 28 grudnia · 18:30', 'Zarezerwuj · wt., 29 grudnia · 18:30', 'Zarezerwuj · czw., 31 grudnia · 18:30', 'Zarezerwuj · pt., 1 stycznia · 18:30', 'Zarezerwuj · sob., 2 stycznia · 10:00', 'Zarezerwuj · niedz., 3 stycznia · 10:00', 'Zarezerwuj · pon., 4 stycznia · 18:30', 'Zarezerwuj · wt., 5 stycznia · 18:30', 'Zarezerwuj · śr., 6 stycznia · 18:30', 'Zarezerwuj · czw., 7 stycznia · 18:30', 'Zarezerwuj · pt., 8 stycznia · 18:30']
+Wróć do tygodnia
+Odśwież widok
+MOJE WIZYTY
+
+Pozostałe wejścia na karnecie · 0
+
+Masz też karnet studia. Szczegóły są w „Moje studio”.
+
+Grafik i lista oczekujących
+pt., 25 grudnia · 18:30 · Wspólna trasa nad jeziorem
+
+Wolne miejsca · 7
+
+Zarezerwuj · pt., 25 grudnia · 18:30
+niedz., 27 grudnia · 10:00 · Pierwszy raz na bieżni
+
+Wolne miejsca · 4
+
+Zarezerwuj · niedz., 27 grudnia · 10:00
+pon., 28 grudnia · 18:30 · Interwały z Filipem
+
+Wolne miejsca · 8
+
+Zarezerwuj · pon., 28 grudnia · 18:30
+wt., 29 grudnia · 18:30 · Wspólna trasa nad jeziorem
+
+Wolne m
+['Wróć do tygodnia', 'Odśwież widok', 'Zarezerwuj · pt., 25 grudnia · 18:30', 'Zarezerwuj · niedz., 27 grudnia · 10:00', 'Zarezerwuj · pon., 28 grudnia · 18:30', 'Zarezerwuj · wt., 29 grudnia · 18:30', 'Zarezerwuj · czw., 31 grudnia · 18:30', 'Zarezerwuj · pt., 1 stycznia · 18:30', 'Zarezerwuj · sob., 2 stycznia · 10:00', 'Zarezerwuj · niedz., 3 stycznia · 10:00', 'Zarezerwuj · pon., 4 stycznia · 18:30', 'Zarezerwuj · wt., 5 stycznia · 18:30', 'Zarezerwuj · śr., 6 stycznia · 18:30', 'Zarezerwuj · czw., 7 stycznia · 18:30', 'Zarezerwuj · pt., 8 stycznia · 18:30']
+OKNO
+>> print('komunikaty',p.locator('[role=status],[role=alert]').all_inner_texts())
+komunikaty ['Zarezerwowano miejsce.']
+OKNO
+>> filip=p;p=okno(b);wejdz(p,'Rita Wrona');peek(400);btn()
+BIEGAMY STUDIO / RECEPCJA
+MIŁO CIĘ WIDZIEĆ!
+Studio OS
+Kalendarz, recepcja, stanowiska i raporty
+Czesław
+Wolne miejsca, stanowiska i sprzęt
+Oprowadź gościa
+Grafik zajęć
+Stanowiska
+Karnety
+12
+Obecności
+322
+Wolne maszyny
+5 Z 5
+Pakiet
+STUDIO PREMIUM
+Klient
+Ania Jarzębina · wejścia 0
+Bartek Dąb · wejścia 0
+Ela Kalina · wejścia 0
+Filip · wejścia 0
+Hania Lis · wejścia 0
+Igor Modrzew · wejścia 0
+Jan Grab 
+['Studio OS\nKalendarz, recepcja, stanowiska i ', 'Czesław\nWolne miejsca, stanowiska i sprzęt', 'Oprowadź gościa', 'Zarezerwuj', 'Zarezerwuj', 'Zarezerwuj', 'Zarezerwuj', 'Zarezerwuj', 'Zarezerwuj', 'Zarezerwuj', 'Zarezerwuj', 'Zarezerwuj', 'Zarezerwuj', 'Zarezerwuj', 'Zarezerwuj', 'Zarezerwuj', 'Zarezerwuj']
+OKNO
+>> def around(x):t=p.locator('main').inner_text();i=t.find(x);print(i,t[max(0,i-74):i+228])
+OKNO
+>> around('Sobotnie podjazdy');print(filip.locator('main').inner_text()[:196])
+-1 
+
+OKNO
+>> p.get_by_role('button',name=re.compile('^Studio OS')).first.click();gotowe(p);pause();peek(355);btn()
+Wróć
+BiegaMy Studio
+Recepcja
+Kalendarz
+Klienci
+Stanowiska
+Na żywo
+Wyposażenie
+Zespół
+RECEPCJA
+Wejście
+Kod z telefonu klienta
+Sprawdź kod
+Albo wybierz klienta
+Ania Jarzębina · Kwartał bez limitu
+Bartek Dąb · Kwartał bez limitu
+Ela Kalina · Kwartał bez limitu
+Filip · Kwartał bez limitu
+Hania Lis · Miesiąc bez limitu
+Igor Modrzew
+Jan Grab
+Marta Wierzba · K
+['Wróć', 'Recepcja', 'Kalendarz', 'Klienci', 'Stanowiska', 'Na żywo', 'Wyposażenie', 'Zespół', 'Sprawdź kod', 'Sprawdź klienta', 'Lista', 'Cofnij', 'Rozmowa odbyta', 'Później']
+OKNO
+>> klik(p,'Kalendarz');pause();peek(400);btn();around('Sobotnie podjazdy')
+wyjątek Locator.click: Timeout 20000ms exceeded.
+Call log:
+  - waiting for get_by_role("button", name="Kalendarz", exact=True).first
+    - waiting for navigation to finish...
+    - navigated to "http://127.0.0.1:43943/"
+    - waiting for navigation to finish...
+    - navigated to "http://127.0.0.1:43943/genesis#one"
+
+OKNO
+>> p.get_by_role('button',name='Kalendarz',exact=True).filter(visible=True).first.click(timeout=2000);pause();peek(400);around('Sobotnie podjazdy')
+wyjątek Locator.click: Timeout 2000ms exceeded.
+Call log:
+  - waiting for get_by_role("button", name="Kalendarz", exact=True).filter(visible=True).first
+
+OKNO
+>> print(p.inner_text('body')[:240]);btn()
+ONE
+Laboratorium
+Kontekst
+BiegaMy Studio / Recepcja
+Zmień konto
+Arena
+Moje konto
+BIEGAMY STUDIO / RECEPCJA
+MIŁO CIĘ WIDZIEĆ!
+Studio OS
+Kalendarz, recepcja, stanowiska i raporty
+Czesław
+Wolne miejsca, stanowiska i sprzęt
+Oprowadź gościa
+Graf
+['Studio OS\nKalendarz, recepcja, stanowiska i ', 'Czesław\nWolne miejsca, stanowiska i sprzęt', 'Oprowadź gościa', 'Zarezerwuj', 'Zarezerwuj', 'Zarezerwuj', 'Zarezerwuj', 'Zarezerwuj', 'Zarezerwuj', 'Zarezerwuj', 'Zarezerwuj', 'Zarezerwuj', 'Zarezerwuj', 'Zarezerwuj', 'Zarezerwuj', 'Zarezerwuj', 'Zarezerwuj']
+OKNO
+>> p.get_by_role('button',name=re.compile('^Studio OS')).first.click();gotowe(p);klik(p,'Kalendarz');pause();peek(400);around('Sobotnie podjazdy');btn()
+Wróć
+BiegaMy Studio
+Recepcja
+Kalendarz
+Klienci
+Stanowiska
+Na żywo
+Wyposażenie
+Zespół
+KALENDARZ
+Poprzedni tydzień
+21 gru – 27 gru
+Następny tydzień
+pon., 21 gru
+18:30 Interwały z Filipem
+Filip
+3 z 8
+wt., 22 gru
+18:30 Wspólna trasa nad jeziorem
+Czesław
+5 z 10
+śr., 23 gru
+18:30 Siła dla biegaczy
+Lena Sikora
+4 z 6
+czw., 24 gru
+18:30 Trzy razy osiem z Leną
+Lena Sikora
+3 z 8
+pt., 25 gru
+18:30 Wspólna tra
+450 25 gru
+18:30 Wspólna trasa nad jeziorem
+Czesław
+3 z 10
+sob., 26 gru
+10:00 Sobotnie podjazdy
+Czesław
+6 z 6
+niedz., 27 gru
+10:00 Pierwszy raz na bieżni
+Lena Sikora
+2 z 6
+['Wróć', 'Recepcja', 'Kalendarz', 'Klienci', 'Stanowiska', 'Na żywo', 'Wyposażenie', 'Zespół', 'Poprzedni tydzień', 'Następny tydzień', '18:30 Interwały z Filipem\nFilip\n3 z 8', '18:30 Wspólna trasa nad jeziorem\nCzesław\n5 z', '18:30 Siła dla biegaczy\nLena Sikora\n4 z 6', '18:30 Trzy razy osiem z Leną\nLena Sikora\n3 z', '18:30 Wspólna trasa nad jeziorem\nCzesław\n3 z', '10:00 Sobotnie podjazdy\nCzesław\n6 z 6', '10:00 Pierwszy raz na bieżni\nLena Sikora\n2 z']
+OKNO
+>> p.get_by_role('button',name=re.compile('10:00 Sobotnie')).first.click();pause();print(p.inner_text('body')[-390:])
+1 gru
+18:30 Interwały z Filipem
+Filip
+3 z 8
+wt., 22 gru
+18:30 Wspólna trasa nad jeziorem
+Czesław
+5 z 10
+śr., 23 gru
+18:30 Siła dla biegaczy
+Lena Sikora
+4 z 6
+czw., 24 gru
+18:30 Trzy razy osiem z Leną
+Lena Sikora
+3 z 8
+pt., 25 gru
+18:30 Wspólna trasa nad jeziorem
+Czesław
+3 z 10
+sob., 26 gru
+10:00 Sobotnie podjazdy
+Czesław
+6 z 6
+niedz., 27 gru
+10:00 Pierwszy raz na bieżni
+Lena Sikora
+2 z 6
+OKNO
+>> print(p.inner_text('body')[:850]);print(p.locator('dialog').all_inner_texts())
+ONE
+Laboratorium
+Kontekst
+BiegaMy Studio / Recepcja
+Zmień konto
+Arena
+Moje konto
+Wróć
+BiegaMy Studio
+Recepcja
+Kalendarz
+Klienci
+Stanowiska
+Na żywo
+Wyposażenie
+Zespół
+KALENDARZ
+Poprzedni tydzień
+21 gru – 27 gru
+Następny tydzień
+Sobotnie podjazdy · sob., 26 gru 10:00
+
+Zajęcia grupowe · 60 min · Czesław
+
+Marta Wierzba
+Zwolnij miejsce
+Zosia Klon
+Zwolnij miejsce
+Hania Lis
+Zwolnij miejsce
+Piotr Olcha
+Zwolnij miejsce
+Ola Brzoza
+Zwolnij miejsce
+Filip
+pierwszy raz tutaj
+Zwolnij miejsce
+pon., 21 gru
+18:30 Interwały z Filipem
+Filip
+3 z 8
+wt., 22 gru
+18:30 Wspólna trasa nad jeziorem
+Czesław
+5 z 10
+śr., 23 gru
+18:30 Siła dla biegaczy
+Lena Sikora
+4 z 6
+czw., 24 gru
+18:30 Trzy razy osiem z Leną
+Lena Sikora
+3 z 8
+pt., 25 gru
+18:30 Wspólna trasa nad jeziorem
+Czesław
+3 z 10
+sob., 26 gru
+10:00 Sobotnie podjazdy
+Czesław
+6 z 6
+niedz., 27 gru
+10:00 Pierwszy ra
+[]
+OKNO
+>> restart();wejdz(p,'Filip','Zawodnik');print(otworz(p,'Moje wizyty')[:360]);around('Sobotnie podjazdy')
+koniec sesji 2 błędów 0 obcych
+Wróć do tygodnia
+Odśwież widok
+MOJE WIZYTY
+
+Pozostałe wejścia na karnecie · 0
+
+Masz też karnet studia. Szczegóły są w „Moje studio”.
+
+Grafik i lista oczekujących
+pt., 25 grudnia · 18:30 · Wspólna trasa nad jeziorem
+
+Wolne miejsca · 7
+
+Zarezerwuj · pt., 25 grudnia · 18:30
+niedz., 27 grudnia · 10:00 · Pierwszy raz na bieżni
+
+Wolne miejsca · 4
+
+Zarezerwuj · nie
+846 sca · 10
+
+Zarezerwuj · pt., 1 stycznia · 18:30
+sob., 2 stycznia · 10:00 · Sobotnie podjazdy
+
+Wolne miejsca · 6
+
+Zarezerwuj · sob., 2 stycznia · 10:00
+niedz., 3 stycznia · 10:00 · Pierwszy raz na bieżni
+
+Wolne miejsca · 6
+
+Zarezerwuj · niedz., 3 stycznia · 10:00
+pon., 4 stycznia · 18:30 · Interwały z F
+OKNO
+>> home();rola(p,'/ Trener');print(otworz(p,'Warsztat')[:320]);around('Kontrola RC4')
+Wróć do planowania
+Odśwież widok
+WARSZTAT PLANÓW
+
+Szkice i szablony widzisz tylko Ty. Zawodnik zobaczy trening dopiero, gdy zatwierdzisz plan dla niego.
+
+Nowy szkic lub szablon
+Ułóż szkic generatorem
+Zrób szkic z planu zawodnika
+Moje szkice i szablony
+Kontrola RC4
+Własny · 1 trening
+Otwórz
+Plan dla Igora: pierwsza dych
+252 łóż szkic generatorem
+Zrób szkic z planu zawodnika
+Moje szkice i szablony
+Kontrola RC4
+Własny · 1 trening
+Otwórz
+Plan dla Igora: pierwsza dycha
+Z generatora · 31 treningów · 8 tygodni · 162 km
+Otwórz
+Zatwierdzone plany
+
+Nic jeszcze nie zatwierdzono.
+OKNO
+>> home();otworz(p,'Moje wizyty') if False else print(p.inner_text('body')[:190]);btn()
+ONE
+Laboratorium
+Kontekst
+BiegaMy Studio / Trener
+BiegaMy Studio / Właściciel
+BiegaMy Studio / Zawodnik
+Zmień konto
+Arena
+Moje konto
+BIEGAMY STUDIO / TRENER
+PLANOWANIE
+
+Dziś trenuje 7 osób ·
+['Dziś trenuje\n7\nz 8 osób w zespole', 'Wczoraj wykonane\n4 Z 4\nwykonane · 4', 'Wymaga uwagi\n5\nod najpilniejszej sprawy', 'Starty w 14 dni\n2\nczw., 31 grudnia · Filip', 'Nowe wiadomości od podopiecznych · 5', 'Zajęcia w studiu\nGrafik, obecności i stanowi', 'Czesław\nKto wymaga uwagi i kto czeka na odpo', 'Cały kalendarz', 'Ania Jarzębina\nCzeka na odpowiedź · 1 · najs', 'Zosia Klon\nCzeka na odpowiedź · 1 · najstars', 'Igor Modrzew\nBrak planu na 7 dni', 'Olek Sosna\nNiewykonane w ostatnich 14 dniach', 'Filip\nNiewykonane w ostatnich 14 dniach · 1 ', 'Poranny przegląd', 'Zespół', 'Kalendarz', 'Czesław', 'Warsztat planów', 'Porównanie zawodników', 'Zajęcia w studiu', 'Rozmowy', 'Zawody', 'Ania Jarzębina', 'Bartek Dąb', 'Filip', 'Hania Lis', 'Igor Modrzew', 'Marta Wierzba', 'Olek Sosna', 'Zosia Klon', 'Kalendarz treningowy', 'Plan i wykonanie']
+OKNO
+>> rola(p,'/ Zawodnik');visit('Moje wizyty');print([x for x in p.inner_text('body').splitlines() if '26 grudnia' in x or '26 gru' in x or 'zygnuj' in x or 'ezerwacj' in x])
+['Twoje rezerwacje i wizyty', 'sob., 26 grudnia · 10:00 · Sobotnie podjazdy', 'Odwołaj rezerwację', 'Odwołaj rezerwację']
+OKNO
+błędy 2 obce 0

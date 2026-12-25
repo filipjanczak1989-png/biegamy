@@ -1,0 +1,12 @@
+ok  Złe parametry zatrzymują instalator, zanim cokolwiek zmieni
+ok  Pierwsza instalacja: konto, zapora, poprawki, klucz, kod wydania i Node z podpisem
+ok  Powtórna instalacja niczego nie zmienia
+ok  Dwa środowiska na jednym serwerze: osobne klucze, porty i strony HTTPS
+Nie przeszło: druga-lokalizacja test
+Adres drugiej lokalizacji (użytkownik@serwer:katalog): root@127.0.0.1:/tmp/instalator-sgzKcR/druga
+Port SSH [22]: 39773
+Adres świadka usunięć (https://…): https://localhost:35147/swiadek
+Dodaj ten klucz do konta w drugiej lokalizacji (authorized_keys):  [usunięto testowy klucz publiczny]
+Naciśnij Enter, gdy klucz jest dodany. 
+Nie padło pytanie: odciski zgadzają się
+

@@ -1,0 +1,21 @@
+(node:400890) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+pola [
+  'sezon',    'celOne',
+  'maksimum', 'celImportu',
+  'historia', 'spelnione',
+  'wersja',   'katalog',
+  'cele',     'post',
+  'biegi'
+]
+15 km, po grze i ponowieniu 15 km, identyczny widok sport
+duch zachowany, wycofanie i ponowne dołączenie OK
+✔ Wspólna tożsamość • kilometr gry, ponowienie i restart wobec udziału w ulicy (3040.642114ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3048.740428

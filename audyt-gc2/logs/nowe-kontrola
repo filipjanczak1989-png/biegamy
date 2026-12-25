@@ -1,0 +1,21 @@
+(node:497850) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+["Kiedy biegnę Bieg Wiosny?","Jutro: Interwały 12 km. Najpierw 3 km biegu, potem 6 × 1 km po 3:25 do 3:30/km (między nimi 200 m truchtu), na koniec 2 km biegu."]
+["Kiedy mam start?","Najbliższy start: Bieg Wiosny, 2027-03-21, 10 km. Zostało 88 dni."]
+["Ile powtórzeń mam zrobić jutro?","Fakty: W tym tygodniu nie widzę jednostki z planu, która ma zapisaną serię powtórzeń.\nRekomendacja: Wczytaj plik z zegarka do jednostki z planu. Wtedy rozbiorę serię na powtórzenia."]
+["Co mam jutro w planie?","Jutro w planie: Interwały 12 km. Najpierw 3 km biegu, potem 6 × 1 km po 3:25 do 3:30/km (między nimi 200 m truchtu), na koniec 2 km biegu."]
+["Jak usunąć historię rozmowy?","Fakty: Rok 2026: 1 bieg, 8 km. Pierwszy bieg w dzienniku: 2026-12-22.\nUwaga: Nie mam biegów z poprzedniego roku, więc nie porównam lat."]
+["Czy trener widzi moje tętno?","Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach."]
+["Boli achilles, zmień plan","Rekomendacja: Jeśli boli w trakcie biegu, przerwij i nie nadrabiaj dziś planu. Napisz trenerowi, zanim wrócisz do treningów. Ból, który nie mija albo wraca, pokaż lekarzowi lub fizjoterapeucie. Możesz go też zapisać w „Ból i dyskomfort”. Ból w klatce piersiowej, duszność, omdlenie albo nagły, silny ból: dzwoń pod 112.\nUwaga: Nie oceniam bólu ani urazów i nie zgaduję przyczyny."]
+["Co mam jutro w planie?","Jutro w planie: Interwały 12 km. Najpierw 3 km biegu, potem 6 × 1 km po 3:25 do 3:30/km (między nimi 200 m truchtu), na koniec 2 km biegu."]
+["Czy mam gorączkę, jeśli boli kolano?","Rekomendacja: Jeśli boli w trakcie biegu, przerwij i nie nadrabiaj dziś planu. Napisz trenerowi, zanim wrócisz do treningów. Ból, który nie mija albo wraca, pokaż lekarzowi lub fizjoterapeucie. Możesz go też zapisać w „Ból i dyskomfort”. Ból w klatce piersiowej, duszność, omdlenie albo nagły, silny ból: dzwoń pod 112.\nUwaga: Nie oceniam bólu ani urazów i nie zgaduję przyczyny."]
+["Mam gorączkę, biegać?","Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach."]
+✔ 150 pytań (1643.380054ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1648.333569

@@ -1,0 +1,18 @@
+✔ stany to dokładnie dwanaście nazw z kontraktu One, a każda emocja i gest istnieje (2.543301ms)
+✔ dłonie: po pięć palców z trzema stawami, dziesięć razem (33.73891ms)
+✔ każdy stan i gest: liczby skończone, stopy na ziemi, nadgarstki poza brzuchem (1275.66795ms)
+✔ usta zamykają się najpóźniej po 120 ms od końca mowy (9.844648ms)
+✔ stan da się przerwać w każdej chwili bez szarpnięcia (30.66106ms)
+✔ ograniczony ruch: ta sama poza po minucie, bez mrugania (259.631787ms)
+✔ budżety kontraktu: Full, World i Lite (4.272751ms)
+✔ model World działa z tym samym silnikiem ruchu (18.679909ms)
+✔ paczka nie sięga do sieci, pamięci przeglądarki ani eval (1.453063ms)
+✔ odrzucony wygląd nie może wejść do wydania: bez manifestu One zostaje przy dotychczasowym portrecie (0.491865ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1789.503426

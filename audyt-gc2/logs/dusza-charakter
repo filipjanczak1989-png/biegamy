@@ -1,0 +1,89 @@
+(node:530492) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"tekst":"Bez żartów, proszę.","tresc":"Jasne, bez żartów. Mówię samymi konkretami. Jak zatęsknisz, powiedz „możesz żartować”.","emocja":{"emotion":"neutral","intensity":0.3,"gesture":"open_hands","speechStyle":"friendly","humor":false,"pauseBeforeMs":200}}
+pamięć { humor: 'wyłączony' }
+{"tekst":"Co mam jutro w planie?","tresc":"Jutro nie masz treningu w planie.","emocja":{"emotion":"neutral","intensity":0.3,"gesture":"none","speechStyle":"friendly","humor":false,"pauseBeforeMs":200}}
+{"tekst":"Jak mi wczoraj poszło?","tresc":"Ostatni wpis w dzienniku: 2026-12-22, bieg, 8 km, 45:00, 5:38/km.","emocja":{"emotion":"neutral","intensity":0.3,"gesture":"none","speechStyle":"friendly","humor":false,"pauseBeforeMs":200}}
+{"tekst":"Boli mnie kolano.","tresc":"Rekomendacja: Jeśli boli w trakcie biegu, przerwij i nie nadrabiaj dziś planu. Napisz trenerowi, zanim wrócisz do treningów. Ból, który nie mija albo wraca, pokaż lekarzowi lub fizjoterapeucie. Możesz go też zapisać w „Ból i dyskomfort”. Ból w klatce piersiowej, duszność, omdlenie albo nagły, silny ból: dzwoń pod 112.\nUwaga: Nie oceniam bólu ani urazów i nie zgaduję przyczyny.","czesci":[{"rodzaj":"rekomendacja","tekst":"Jeśli boli w trakcie biegu, przerwij i nie nadrabiaj dziś planu. Napisz trenerowi, zanim wrócisz do treningów."},{"rodzaj":"rekomendacja","tekst":"Ból, który nie mija albo wraca, pokaż lekarzowi lub fizjoterapeucie. Możesz go też zapisać w „Ból i dyskomfort”."},{"rodzaj":"rekomendacja","tekst":"Ból w klatce piersiowej, duszność, omdlenie albo nagły, silny ból: dzwoń pod 112."},{"rodzaj":"uwaga","tekst":"Nie oceniam bólu ani urazów i nie zgaduję przyczyny."}],"emocja":{"emotion":"serious","intensity":0.9,"gesture":"calm_hand","speechStyle":"calm","humor":false,"pauseBeforeMs":400}}
+✔ Bez żartów, proszę. (1906.577853ms)
+{"tekst":"Wyłącz wszystkie żarty. Chcę poważnych odpowiedzi.","tresc":"Trener kazał biec tak, żeby dało się rozmawiać. Zadzwoniłem do siostry. Dziesięć kilometrów, a ja jeszcze nie doszedłem do słowa.","emocja":{"emotion":"neutral","intensity":0.3,"gesture":"open_hands","speechStyle":"friendly","humor":false,"pauseBeforeMs":200}}
+pamięć {}
+✖ Wyłącz wszystkie żarty. Chcę poważnych odpowiedzi. (997.002431ms)
+{"tekst":"Nie żartuj.","tresc":"Jasne, bez żartów. Mówię samymi konkretami. Jak zatęsknisz, powiedz „możesz żartować”.","emocja":{"emotion":"neutral","intensity":0.3,"gesture":"open_hands","speechStyle":"friendly","humor":false,"pauseBeforeMs":200}}
+pamięć { humor: 'wyłączony' }
+{"tekst":"Co mam jutro w planie?","tresc":"Jutro nie masz treningu w planie.","emocja":{"emotion":"neutral","intensity":0.3,"gesture":"none","speechStyle":"friendly","humor":false,"pauseBeforeMs":200}}
+{"tekst":"Jak mi wczoraj poszło?","tresc":"Ostatni wpis w dzienniku: 2026-12-22, bieg, 8 km, 45:00, 5:38/km.","emocja":{"emotion":"neutral","intensity":0.3,"gesture":"none","speechStyle":"friendly","humor":false,"pauseBeforeMs":200}}
+{"tekst":"Boli mnie kolano.","tresc":"Rekomendacja: Jeśli boli w trakcie biegu, przerwij i nie nadrabiaj dziś planu. Napisz trenerowi, zanim wrócisz do treningów. Ból, który nie mija albo wraca, pokaż lekarzowi lub fizjoterapeucie. Możesz go też zapisać w „Ból i dyskomfort”. Ból w klatce piersiowej, duszność, omdlenie albo nagły, silny ból: dzwoń pod 112.\nUwaga: Nie oceniam bólu ani urazów i nie zgaduję przyczyny.","czesci":[{"rodzaj":"rekomendacja","tekst":"Jeśli boli w trakcie biegu, przerwij i nie nadrabiaj dziś planu. Napisz trenerowi, zanim wrócisz do treningów."},{"rodzaj":"rekomendacja","tekst":"Ból, który nie mija albo wraca, pokaż lekarzowi lub fizjoterapeucie. Możesz go też zapisać w „Ból i dyskomfort”."},{"rodzaj":"rekomendacja","tekst":"Ból w klatce piersiowej, duszność, omdlenie albo nagły, silny ból: dzwoń pod 112."},{"rodzaj":"uwaga","tekst":"Nie oceniam bólu ani urazów i nie zgaduję przyczyny."}],"emocja":{"emotion":"serious","intensity":0.9,"gesture":"calm_hand","speechStyle":"calm","humor":false,"pauseBeforeMs":400}}
+✔ Nie żartuj. (949.802355ms)
+{"tekst":"tryb kumpel","tresc":"Przełączone: dobry kumpel. Pojedyncze rzeczy, jak żarty albo długość odpowiedzi, zmienisz jednym zdaniem.","emocja":{"emotion":"neutral","intensity":0.3,"gesture":"open_hands","speechStyle":"friendly","humor":false,"pauseBeforeMs":200}}
+{"tekst":"Jak mi wczoraj poszło?","tresc":"Ostatni wpis w dzienniku: 2026-12-22, bieg, 8 km, 45:00, 5:38/km.","emocja":{"emotion":"neutral","intensity":0.3,"gesture":"none","speechStyle":"friendly","humor":false,"pauseBeforeMs":200}}
+{"tekst":"Bez żartów.","tresc":"Jasne, bez żartów. Mówię samymi konkretami. Jak zatęsknisz, powiedz „możesz żartować”.","emocja":{"emotion":"neutral","intensity":0.3,"gesture":"open_hands","speechStyle":"friendly","humor":false,"pauseBeforeMs":200}}
+{"tekst":"Jak mi wczoraj poszło?","tresc":"Ostatni wpis w dzienniku: 2026-12-22, bieg, 8 km, 45:00, 5:38/km.","emocja":{"emotion":"neutral","intensity":0.3,"gesture":"none","speechStyle":"friendly","humor":false,"pauseBeforeMs":200}}
+✖ treść sportowa niezależna od tonu (796.768073ms)
+{"tekst":"Opowiedz dowcip.","tresc":"Trener kazał biec tak, żeby dało się rozmawiać. Zadzwoniłem do siostry. Dziesięć kilometrów, a ja jeszcze nie doszedłem do słowa.","emocja":{"emotion":"neutral","intensity":0.3,"gesture":"open_hands","speechStyle":"friendly","humor":false,"pauseBeforeMs":200}}
+{"tekst":"Opowiedz dowcip.","tresc":"Trener kazał biec tak, żeby dało się rozmawiać. Zadzwoniłem do siostry. Dziesięć kilometrów, a ja jeszcze nie doszedłem do słowa.","emocja":{"emotion":"neutral","intensity":0.3,"gesture":"open_hands","speechStyle":"friendly","humor":false,"pauseBeforeMs":200}}
+{"tekst":"Opowiedz dowcip.","tresc":"Trener kazał biec tak, żeby dało się rozmawiać. Zadzwoniłem do siostry. Dziesięć kilometrów, a ja jeszcze nie doszedłem do słowa.","emocja":{"emotion":"neutral","intensity":0.3,"gesture":"open_hands","speechStyle":"friendly","humor":false,"pauseBeforeMs":200}}
+{"tekst":"Opowiedz dowcip.","tresc":"Trener kazał biec tak, żeby dało się rozmawiać. Zadzwoniłem do siostry. Dziesięć kilometrów, a ja jeszcze nie doszedłem do słowa.","emocja":{"emotion":"neutral","intensity":0.3,"gesture":"open_hands","speechStyle":"friendly","humor":false,"pauseBeforeMs":200}}
+{"tekst":"Opowiedz dowcip.","tresc":"Trener kazał biec tak, żeby dało się rozmawiać. Zadzwoniłem do siostry. Dziesięć kilometrów, a ja jeszcze nie doszedłem do słowa.","emocja":{"emotion":"neutral","intensity":0.3,"gesture":"open_hands","speechStyle":"friendly","humor":false,"pauseBeforeMs":200}}
+{"tekst":"Opowiedz dowcip.","tresc":"Trener kazał biec tak, żeby dało się rozmawiać. Zadzwoniłem do siostry. Dziesięć kilometrów, a ja jeszcze nie doszedłem do słowa.","emocja":{"emotion":"neutral","intensity":0.3,"gesture":"open_hands","speechStyle":"friendly","humor":false,"pauseBeforeMs":200}}
+{"tekst":"Opowiedz dowcip.","tresc":"Trener kazał biec tak, żeby dało się rozmawiać. Zadzwoniłem do siostry. Dziesięć kilometrów, a ja jeszcze nie doszedłem do słowa.","emocja":{"emotion":"neutral","intensity":0.3,"gesture":"open_hands","speechStyle":"friendly","humor":false,"pauseBeforeMs":200}}
+różne teksty 1
+{"tekst":"Mam gorączkę, opowiedz żart.","tresc":"Dzisiaj odpoczynek, nie trening. Nic nie stracisz przez kilka dni przerwy, a zyskać możesz sporo. Jak poczujesz się lepiej, wrócimy spokojnie. W razie wątpliwości zapytaj lekarza.","emocja":{"emotion":"concerned","intensity":0.8,"gesture":"lean_in","speechStyle":"calm","humor":false,"pauseBeforeMs":500}}
+{"tekst":"Wycofuję zgodę, powiedz dowcip.","tresc":"Trener kazał biec tak, żeby dało się rozmawiać. Zadzwoniłem do siostry. Dziesięć kilometrów, a ja jeszcze nie doszedłem do słowa.","emocja":{"emotion":"neutral","intensity":0.3,"gesture":"open_hands","speechStyle":"friendly","humor":false,"pauseBeforeMs":200}}
+✖ humor i zatrzymanie przy trudnej sytuacji (1066.507308ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 2
+ℹ fail 3
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5723.912218
+
+✖ failing tests:
+
+test at ../gi/charakter.mjs:18:2
+✖ Wyłącz wszystkie żarty. Chcę poważnych odpowiedzi. (997.002431ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + undefined
+  - 'wyłączony'
+  
+      at TestContext.<anonymous> (file:///workspace/GC/gi/charakter.mjs:22:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: undefined,
+    expected: 'wyłączony',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at ../gi/charakter.mjs:32:1
+✖ treść sportowa niezależna od tonu (796.768073ms)
+  TypeError: Cannot read properties of undefined (reading 'length')
+      at TestContext.<anonymous> (file:///workspace/GC/gi/charakter.mjs:39:21)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7)
+
+test at ../gi/charakter.mjs:44:1
+✖ humor i zatrzymanie przy trudnej sytuacji (1066.507308ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(!a.puenta&&!a.prezentacja.emocja.humor&&!z.has(a.tresc))
+  
+      at TestContext.<anonymous> (file:///workspace/GC/gi/charakter.mjs:53:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

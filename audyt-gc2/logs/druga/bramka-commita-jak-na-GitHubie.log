@@ -1,0 +1,442 @@
+
+  BRAMKA — zakres 9404d5633fc8573fb57ed703d786f0475c85f24e..HEAD   [CI: blokuja tylko sekrety i anon]   (650 plików, 71546 dodanych linii)
+  ────────────────────────────────────────────────────────────────────────
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  DROP obiektu bazy
+     Nieodwracalne bez kopii zapasowej.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  DROP obiektu bazy
+     Nieodwracalne bez kopii zapasowej.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  DROP obiektu bazy
+     Nieodwracalne bez kopii zapasowej.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  DROP obiektu bazy
+     Nieodwracalne bez kopii zapasowej.
+
+  ⚠  DROP obiektu bazy
+     Nieodwracalne bez kopii zapasowej.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  DROP obiektu bazy
+     Nieodwracalne bez kopii zapasowej.
+
+  ⚠  DROP obiektu bazy
+     Nieodwracalne bez kopii zapasowej.
+
+  ⚠  DROP obiektu bazy
+     Nieodwracalne bez kopii zapasowej.
+
+  ⚠  DROP obiektu bazy
+     Nieodwracalne bez kopii zapasowej.
+
+  ⚠  DROP obiektu bazy
+     Nieodwracalne bez kopii zapasowej.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  DROP obiektu bazy
+     Nieodwracalne bez kopii zapasowej.
+
+  ⚠  DROP obiektu bazy
+     Nieodwracalne bez kopii zapasowej.
+
+  ⚠  DROP obiektu bazy
+     Nieodwracalne bez kopii zapasowej.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  GRANT / REVOKE
+     Zmiana uprawnień w bazie. Ten sam argument co migracja: CI tego nie cofnie.
+
+  ⚠  GRANT / REVOKE
+     Zmiana uprawnień w bazie. Ten sam argument co migracja: CI tego nie cofnie.
+
+  ⚠  GRANT / REVOKE
+     Zmiana uprawnień w bazie. Ten sam argument co migracja: CI tego nie cofnie.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  REVOKE dla roli anon (zawężenie dostępu)
+     Kierunek BEZPIECZNY — anon traci dostęp, nic nie wycieka. SPRAWDŹ JEDNO: czy `authenticated` ma WŁASNY grant, czy dziedziczył po `anon`.
+
+  ⚠  DROP obiektu bazy
+     Nieodwracalne bez kopii zapasowej.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  DROP obiektu bazy
+     Nieodwracalne bez kopii zapasowej.
+
+  ⚠  DROP obiektu bazy
+     Nieodwracalne bez kopii zapasowej.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  zmiana polityki RLS
+     RLS decyduje, kto widzi cudze dane. Wymaga własnego zwiadu, nie commita przy okazji.
+
+  ⚠  zmiana polityki RLS
+     RLS decyduje, kto widzi cudze dane. Wymaga własnego zwiadu, nie commita przy okazji.
+
+  ⚠  GRANT / REVOKE
+     Zmiana uprawnień w bazie. Ten sam argument co migracja: CI tego nie cofnie.
+
+  ⚠  GRANT / REVOKE
+     Zmiana uprawnień w bazie. Ten sam argument co migracja: CI tego nie cofnie.
+
+  ⚠  GRANT / REVOKE
+     Zmiana uprawnień w bazie. Ten sam argument co migracja: CI tego nie cofnie.
+
+  ⚠  REVOKE dla roli anon (zawężenie dostępu)
+     Kierunek BEZPIECZNY — anon traci dostęp, nic nie wycieka. SPRAWDŹ JEDNO: czy `authenticated` ma WŁASNY grant, czy dziedziczył po `anon`.
+
+  ⚠  REVOKE dla roli anon (zawężenie dostępu)
+     Kierunek BEZPIECZNY — anon traci dostęp, nic nie wycieka. SPRAWDŹ JEDNO: czy `authenticated` ma WŁASNY grant, czy dziedziczył po `anon`.
+
+  ⚠  REVOKE dla roli anon (zawężenie dostępu)
+     Kierunek BEZPIECZNY — anon traci dostęp, nic nie wycieka. SPRAWDŹ JEDNO: czy `authenticated` ma WŁASNY grant, czy dziedziczył po `anon`.
+
+  ⚠  REVOKE dla roli anon (zawężenie dostępu)
+     Kierunek BEZPIECZNY — anon traci dostęp, nic nie wycieka. SPRAWDŹ JEDNO: czy `authenticated` ma WŁASNY grant, czy dziedziczył po `anon`.
+
+  ⚠  REVOKE dla roli anon (zawężenie dostępu)
+     Kierunek BEZPIECZNY — anon traci dostęp, nic nie wycieka. SPRAWDŹ JEDNO: czy `authenticated` ma WŁASNY grant, czy dziedziczył po `anon`.
+
+  ⚠  REVOKE dla roli anon (zawężenie dostępu)
+     Kierunek BEZPIECZNY — anon traci dostęp, nic nie wycieka. SPRAWDŹ JEDNO: czy `authenticated` ma WŁASNY grant, czy dziedziczył po `anon`.
+
+  ⚠  REVOKE dla roli anon (zawężenie dostępu)
+     Kierunek BEZPIECZNY — anon traci dostęp, nic nie wycieka. SPRAWDŹ JEDNO: czy `authenticated` ma WŁASNY grant, czy dziedziczył po `anon`.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ⚠  nowa tabela / widok w public
+     W Supabase CREATE TABLE/VIEW nadaje anon pełne DML przez ALTER DEFAULT PRIVILEGES — bez żadnego GRANT w diffie. Dołóż `REVOKE ALL ON <obiekt> FROM anon;` w TEJ SAMEJ migracji albo zapisz świadomie, dlaczego anon ma widzieć.
+
+  ✅ Same ostrzeżenia — przechodzi.
+
+
+

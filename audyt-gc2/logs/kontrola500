@@ -1,0 +1,33 @@
+(node:405050) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+demo 200
+kontekst 200
+kontekst 200
+kontekst 200
+zapiszReczny 200
+demo 200
+kontekst 200
+kontekst 200
+kontekst 200
+panelTrenera 200
+kontekst 200
+panelTrenera 200
+kontekst 200
+panelTrenera 200
+kontekst 200
+zapiszReczny 200
+kontekst 200
+panelTrenera 200
+kontekst 200
+porannyBrief 200
+kontekst 200
+pulpit 200
+kontekst 200
+rozmowy 200
+kontekst 200
+warsztat 200
+kontekst 200
+noweBole 200
+kontekst 200
+porownajOsoby 200
+{"osob":500,"liczba":500,"ostatni":"2026-12-24","razem":{"brak planu na 7 dni":100,"brak danych o wykonaniu":500,"biegi bez rodzaju":500,"szybki wzrost kilometrów":11},"ms":{"pierwszy":19583,"drugi":2158,"strona2":2725,"poZapisie":2722,"brief":1439,"pulpit":30,"rozmowy":672,"warsztat":5,"bol":714,"porownanie":658},"postoj":{"pierwszy":3458,"drugi":1827,"strona2":2616,"poZapisie":2660,"brief":1399,"pulpit":18,"rozmowy":659,"warsztat":26,"bol":519,"porownanie":638},"bajty":38498}

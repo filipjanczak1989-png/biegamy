@@ -1,0 +1,27 @@
+(node:530832) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+e0849e722e66549aaa04bc78faf9cf4556f910f1 [ 'Czesław, pamiętasz mój plan?', 'Jestem Czesław.' ] { dni: 'wtorek, czwartek' }
+810e961cf81f140e1667ccbf42ddbfee5237a08c [
+  'Czesław, pamiętasz mój plan?',
+  'Jestem Czesław.',
+  'Jestem Wiesław.'
+] { dni: 'wtorek, czwartek' }
+e0849e722e66549aaa04bc78faf9cf4556f910f1 [
+  'Czesław, pamiętasz mój plan?',
+  'Jestem Czesław.',
+  'Jestem Wiesław.'
+] { dni: 'wtorek, czwartek' }
+810e961cf81f140e1667ccbf42ddbfee5237a08c [
+  'Czesław, pamiętasz mój plan?',
+  'Jestem Czesław.',
+  'Jestem Wiesław.'
+] { dni: 'wtorek, czwartek' }
+✔ stara baza, aktualizacja, powrót i kontrola izolacji (137.683081ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 148.714521
