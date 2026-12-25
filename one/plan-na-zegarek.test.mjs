@@ -26,9 +26,10 @@ test('zapis kroków: te same kilometry co w planie, składnia sprawdzona na zega
 
 async function scena(t){
   const x=await swiat(t),{s,icu}=x
-  // Zegar próby rusza w południe, żeby minuty i godziny między przebiegami nie przechodziły przez północ, gdy testy idą wieczorem.
+  // Zegar próby rusza o następnej pełnej godzinie, a wieczorem w południe, żeby minuty i godziny między przebiegami nie przechodziły przez północ.
+  // Nigdy nie zrównuje się z prawdziwym: wtedy zmiana planu wyglądałaby na sprzed chwili i czekała minutę spokoju. O 12:02 i 13:01 tak było.
   const [g,m]=new Date().toLocaleTimeString('sv-SE',{timeZone:'Europe/Warsaw'}).split(':').map(Number)
-  x.czas.skok=(12*60-g*60-m)*MIN
+  x.czas.skok=((g<20?g+1:12)*60-g*60-m)*MIN
   await x.zgoda()
   x.icu.osoba('i7')
   x.dz=n=>new Date(Date.now()+x.czas.skok+n*D).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
