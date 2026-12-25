@@ -23,3 +23,7 @@ Dołączyć design3/wejscie.css i design3/obszary.css po fundamencie. Galeria P0
 W design3/obszary.css są style posiłków, profilu, gabloty, Miasta i rozmowy. Z12, Z16, Z18, Z22, Z24–25, Z2, T3. Zachować obrazy odznak i panora­mę od Astry I. Światło na medalach reaguje jedynie na fokus i wskaźnik, bez udawania odblokowania. Zasady zgód, historia i podział wpłat pozostają po stronie One. Dla Klaudiusza II obowiązuje czeslaw/KONTRAKTY.md. Brak interpretacji emocji i nowych gestów. CSS nie wyprowadza mowy z prywatnych danych.
 
 W składniku G0 przenieść razem składanie arkusza w skladniki.mjs i design3/world.css. Arkusz jest dodany po pobraniu przypiętego stylu, bez zmiany sum kontrolnych. Dotyczy wyłącznie menu World. Nie kopiować arkusza do zamrożonego drzewa. Astra I i III zachowują mechanikę, HUD, scenę i zakres tras. Zrestartować laboratoryjny proces po zmianie składania.
+
+## Dodatkowy odbiór kalendarza i tabeli
+
+Przenieść widok-planu.mjs, widok-trenera.mjs i sport.css po checkpointach sportowych. Z6 → Kalendarz miesięczny → Pokaż miesiąc pobiera tylko po działaniu osoby brakujące tygodnie przez mojKalendarz. Źródłem wpisów są także zajęcia i rezerwacje. Liczba wpisów nie jest liczbą wykonanych treningów. Wybranie daty pokazuje szczegóły. Otwórz tydzień odtwarza widok z planem i wykonaniem. T2 → Porównaj realizację planów używa danych i filtrów bieżącej strony. Przycisk z nazwą przenosi do odpowiedniej karty. Nie udostępnia nowych pól. Odbiór zawiera dodatkowe kadry M i C.

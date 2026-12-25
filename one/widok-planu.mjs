@@ -198,6 +198,64 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api},otworzDziennik
     przycisk(belka,'Poprzedni tydzień',()=>{od=dodaj(od,-7);return pokaz()})
     przycisk(belka,'Następny tydzień',()=>{od=dodaj(od,7);return pokaz()})
     przycisk(belka,'Ten tydzień',()=>{od=null;return pokaz()})
+    if(kalendarz){
+      const miesiac=el(spis,'details','','ds-miesiac')
+      el(miesiac,'summary','Kalendarz miesięczny')
+      const wybor=el(miesiac,'div','','wiersz')
+      const pole=el(el(wybor,'label','Miesiąc'),'input')
+      pole.type='month'
+      pole.value=dodaj(t.od,3).slice(0,7)
+      const stan=el(miesiac,'p')
+      stan.setAttribute('role','status')
+      const dni=el(miesiac,'div','','ds-siatka')
+      const opisDnia=el(miesiac,'div')
+      opisDnia.setAttribute('aria-live','polite')
+      przycisk(wybor,'Pokaż miesiąc',async()=>{
+        dni.replaceChildren()
+        opisDnia.replaceChildren()
+        if(!/^\d{4}-(0[1-9]|1[0-2])$/.test(pole.value)){
+          stan.textContent='Wybierz rok i miesiąc.'
+          return
+        }
+        const [odM,doM]=granice(pole.value+'-01','miesiac')
+        const poczatek=granice(odM,'tydzien')[0],wpisy=[],braki=new Set()
+        stan.textContent='Wczytuję wpisy…'
+        try{
+          for(let pon=poczatek;pon<=doM;pon=dodaj(pon,7)){
+            if(!dni.isConnected)return
+            const k=pon===t.od?kalendarz:await api('mojKalendarz',{od:pon})
+            wpisy.push(...k.wpisy)
+            for(const z of k.brakuje)braki.add(z)
+          }
+        }catch(e){stan.textContent='Nie udało się wczytać całego miesiąca.';throw e}
+        if(!dni.isConnected)return
+        stan.textContent=new Date(odM).toLocaleDateString('pl-PL',{month:'long',year:'numeric',timeZone:'UTC'})+' · liczba wpisów w kalendarzu'+(braki.size?' · nie wczytano: '+[...braki].join(', '):'')
+        for(const n of ['Pon','Wt','Śr','Czw','Pt','Sob','Nd'])el(dni,'b',n)
+        for(let d=poczatek;d<odM;d=dodaj(d,1))el(dni,'span')
+        for(let d=odM;d<=doM;d=dodaj(d,1)){
+          const listaDnia=wpisy.filter(w=>w.dzien===d)
+          const b=el(dni,'button',String(Number(d.slice(-2))))
+          b.type='button'
+          b.setAttribute('aria-label',dzienPl(d)+' · widoczne wpisy '+listaDnia.length)
+          b.setAttribute('aria-pressed','false')
+          if(d===t.dzis)b.setAttribute('aria-current','date')
+          if(listaDnia.length)el(b,'span',String(listaDnia.length))
+          b.onclick=()=>{
+            for(const x of dni.querySelectorAll('button'))x.setAttribute('aria-pressed',String(x===b))
+            opisDnia.replaceChildren()
+            el(opisDnia,'h3',dzienPl(d))
+            for(const w of listaDnia)el(opisDnia,'p',opisWpisu(w))
+            if(!listaDnia.length)el(opisDnia,'p',braki.size?'Niepełne dane.':'Brak wpisów w kalendarzu.')
+            przycisk(opisDnia,'Otwórz tydzień',async()=>{
+              od=granice(d,'tydzien')[0]
+              await pokaz()
+              const dzien=spis.querySelector('[data-dzien="'+d+'"]')
+              if(dzien){dzien.tabIndex=-1;requestAnimationFrame(()=>dzien.focus())}
+            })
+          }
+        }
+      })
+    }
     const pas=pasTygodnia(spis,t,dzien=>spis.querySelector('[data-dzien="'+dzien+'"]').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}))
     pas.classList.add('sig-karta')
     const siatka=el(spis,'div','','sig-kalendarz')

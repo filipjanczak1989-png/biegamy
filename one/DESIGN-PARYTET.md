@@ -2,7 +2,7 @@
 
 Baza 11ab4418bb6c7429456e1543bd84a3d40f18633d. Identyfikator łączy ekran z plikami galerii. Warianty ról są osobnymi pozycjami. Zakres to odwiedzone punkty wejścia, nie wszystkie kombinacje rekordów i stanów formularzy. Status odbioru oznacza weryfikację techniczną w Chromium, nie akceptację Dyrektora ani certyfikat WCAG.
 
-Etap • VI–VIII, X–XI • moduły tematyczne i menu World
+Etap • Odbiór laboratoryjny • 147 wejść i 2 dodatkowe rozwinięcia
 
 | ID | Obszar | Ekran | Status |
 |---|---|---|---|
@@ -165,3 +165,12 @@ Etap • VI–VIII, X–XI • moduły tematyczne i menu World
 | Usunięcie konta i potwierdzanie płatności | ZABLOKOWANY | Bez operacji destrukcyjnych i finansowych. |
 | Zagnieżdżone edytory, zgody, zmiany pamięci, błędy i odmowy | W TRAKCIE | Wspólne style. Nie każda ścieżka otrzymała osobną próbę. |
 | World 3D i HUD | ZABLOKOWANY | Poza zakresem. G0 to wejście do modułu. |
+
+## Dodatkowe stany rozwinięte
+
+| ID | Ekran bazowy | Stan | Status |
+|---|---|---|---|
+| M | Z6 | Kalendarz miesięczny i podgląd dnia | ODEBRANY W CHROMIUM |
+| C | T2 | Tabela porównania planów | ODEBRANY W CHROMIUM |
+
+Oba stany są nowe, więc widok przed zmianą jest wspólny z ekranem bazowym. Dla P18 pierwotny zapis pokazał automatyczne przekierowanie. Powtórzono próbę z arkuszem bazowym z Git, przy zablokowanym w teście żądaniu /wydanie. Wersja strony i jej logika pozostały takie same.

@@ -91,3 +91,18 @@
  :root:has(#ds-jasny:checked) body main .sig-centrum .sig-dzisiaj[data-centrum]{background:linear-gradient(0deg,#fffcf5 75%,#fffcf500 100%),linear-gradient(90deg,#fffcf5,transparent 95%),var(--ds-photo) 75% top/auto 45% no-repeat,#fffcf5}
 }
 :root:has(#ds-jasny:checked) .sig-wynik>span{color:var(--tekst)}
+:root main .ds-miesiac{padding:10px 16px;margin-block:16px;background:var(--papier);border:1px solid var(--linia);border-radius:16px}
+:root main .ds-siatka{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center;max-width:780px}
+:root main .ds-siatka button{margin:0;padding:5px;min-width:0;display:grid;justify-items:center;gap:4px;font-size:16px}
+:root main .ds-siatka button span{background:#ff854d;color:#181209;border-radius:20px;min-width:1.6em;font-size:13px;font-weight:bold}
+:root main .ds-siatka [aria-current]{outline:2px solid var(--ds-pop);outline-offset:-3px}
+:root main .ds-siatka button[aria-pressed=true]{background:#ff985b;color:#181209}
+:root main .ds-tabela{max-width:100%;overflow:auto}
+:root main .ds-tabela table{background:var(--papier);color:var(--ds-ink);width:100%;min-width:530px;text-align:left}
+:root main .ds-tabela :is(th,td,caption){text-align:left;padding:10px}
+:root main .ds-tabela caption{color:var(--tekst)}
+:root main .ds-tabela tr[hidden]{display:none}
+@media(max-width:520px){
+ :root main .ds-miesiac{padding:8px}
+ :root main .ds-siatka{gap:2px;font-size:12px}
+}

@@ -120,6 +120,28 @@ export async function widokZespolu({root,el,przycisk,lista,api},otworz){
       uklad.setAttribute('aria-pressed','false')
       uklad.onclick=()=>uklad.setAttribute('aria-pressed',String(spis.classList.toggle('ds-karty')))
     }
+    if(p.osoby.length){
+      const por=el(skrot,'details','','ds-tabela')
+      el(por,'summary','Porównaj realizację planów')
+      const tab=el(por,'table')
+      el(tab,'caption','Bieżąca strona zespołu · '+dzienPl(p.od)+' – '+dzienPl(p.do))
+      const nag=el(el(tab,'thead'),'tr')
+      for(const nazwa of ['Osoba','Wykonane / plan','Brak danych','Sygnały'])el(nag,'th',nazwa).scope='col'
+      const body=el(tab,'tbody')
+      for(const [i,a] of p.osoby.entries()){
+        const w=el(body,'tr'),plan=a.tydzien?.plan,karta=spis.children[i]
+        const b=el(el(w,'th'), 'button',a.nazwa)
+        b.parentElement.scope='row'
+        b.type='button'
+        b.onclick=()=>{karta.tabIndex=-1;karta.focus()}
+        el(w,'td',!plan?'—':plan.jednostek?plan.wykonane+' / '+plan.jednostek:'Bez planu')
+        el(w,'td',String(plan?.brakDanych??'—'))
+        el(w,'td',a.sygnaly.map(s=>SYGNALY[s.rodzaj](s)).join(' · ')||'—')
+      }
+      const synchronizuj=()=>Array.from(body.rows,(w,i)=>{w.hidden=spis.children[i].hidden})
+      filtr?.addEventListener('input',synchronizuj)
+      filtr?.addEventListener('click',synchronizuj)
+    }
     if(!p.osoby.length)el(spis,'p',grupa?'W tej grupie nie ma nikogo.':'Nie masz jeszcze podopiecznych ze zgodą.')
     if(p.stron>1){
       const r=el(spis,'div','','wiersz')
