@@ -10,6 +10,7 @@ import {OSOBOWOSCI} from './osobowosci.mjs'
 import {ODCZYTY} from './narzedzia.mjs'
 import {propozycje} from './propozycje.mjs'
 import {pamiec} from './pamiec.mjs'
+import {odpowiedzSportowa} from './sport.mjs'
 import {odpowiedzLokalna,komentarzWorld} from './lokalne.mjs'
 
 export const LIMIT_PYTANIA=1000
@@ -67,13 +68,31 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
     async zapytaj(sesja,q){
       const {miejsce=null,...reszta}=q??{}
       if(!q||Object.keys(reszta).sort().join()!=='osobowosc,tekst'||!zwykly(q.tekst)||miejsce!==null&&typeof miejsce!=='string')throw blad(400,'zle-pytanie')
-      const k=await kto(sesja),o=osobowosc(k,q.osobowosc),ktx=await kontekst(sesja,k,o)
-      let wynik={tresc:odpowiedzLokalna(q.osobowosc,q.tekst,ktx,miejsce),zrodlo:'lokalna'}
-      if(!wynik.tresc){
-        const m=await model(k,o,daneModelu(o,ktx),q.tekst)
-        wynik=m?{tresc:m.tresc,zrodlo:'model',ai:m.ai}:{tresc:o.brak,zrodlo:'brak'}
+      const k=await kto(sesja),o=osobowosc(k,q.osobowosc)
+      // Inteligencja sportowa: odczyty na żądanie, tylko te, których wymaga pytanie, każdy sesją pytającego.
+      // Sprawdzenie roli i listy osobowości jest drugą linią: serwer i tak odmówi, a osobowość bez „analiza” tu nie trafia.
+      const dzis=new Date(zegar()).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
+      const daj=async(nazwa,arg=null)=>{
+        const n=Object.hasOwn(ODCZYTY,nazwa)?ODCZYTY[nazwa]:null
+        if(!n||!n.role.includes(k.rola)||![...o.narzedzia,...(o.analiza??[])].includes(nazwa))return null
+        const r=await wykonaj(sesja,n.typ,n.q({dzis,arg}))
+        return r?.s===200&&r.j?n.wynik(r.j):null
       }
-      if(o.pamiec){
+      daj.dzis=dzis
+      const sport=o.analiza?await odpowiedzSportowa(q.tekst,daj):null
+      let wynik
+      if(sport)wynik={tresc:sport.tresc,zrodlo:'lokalna',czesci:sport.czesci,...(sport.zdrowie?{zdrowie:true}:{})}
+      else{
+        const ktx=await kontekst(sesja,k,o)
+        wynik={tresc:odpowiedzLokalna(q.osobowosc,q.tekst,ktx,miejsce),zrodlo:'lokalna'}
+        if(!wynik.tresc){
+          const m=await model(k,o,daneModelu(o,ktx),q.tekst)
+          wynik=m?{tresc:m.tresc,zrodlo:'model',ai:m.ai}:{tresc:o.brak,zrodlo:'brak'}
+        }
+      }
+      // Odpowiedź, która użyła danych o zdrowiu (sen, HRV, tętno, posiłki), nie trafia do pamięci rozmów: po cofnięciu zgody
+      // nie zostaje po niej streszczenie, które trzeba by odszukać i skasować.
+      if(o.pamiec&&!wynik.zdrowie){
         rozmowy.dopisz(k,q.osobowosc,'czlowiek',q.tekst)
         rozmowy.dopisz(k,q.osobowosc,'czeslaw',wynik.tresc,wynik.zrodlo)
       }

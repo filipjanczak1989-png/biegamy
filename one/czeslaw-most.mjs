@@ -7,8 +7,10 @@ export const MIEJSCA=Object.freeze(['ogolne','kalendarz','trening','profil','pan
 const OSOBOWOSC={zawodnik:'asystent',trener:'trener',wlasciciel:'recepcjonista',pracownik:'recepcjonista'}
 // Podpowiedzi zależą od miejsca, z którego człowiek otworzył rozmowę. Każda ma odpowiedź lokalną, więc działa bez modelu.
 const PODPOWIEDZI={
-  asystent:{ogolne:['Co mam dziś w planie?','Ile kilometrów w tym tygodniu?','Kiedy mam start?'],kalendarz:['Co mam dziś w planie?','Ile kilometrów w tym tygodniu?'],
-    trening:['Jak wyglądał ostatni trening?','Ile kilometrów w tym tygodniu?'],profil:['Jakie mam rekordy?','Kiedy mam start?']},
+  asystent:{ogolne:['Co mam dziś w planie?','Jak wygląda moja forma przed startem?','Co powinienem omówić z trenerem?'],
+    kalendarz:['Co mam dziś w planie?','Jak wygląda realizacja planu w tym tygodniu?','Czy zwiększam kilometraż zbyt szybko?'],
+    trening:['Jak wyglądał ostatni trening?','Dlaczego ostatni trening poszedł gorzej?','Które interwały wykonałem najlepiej?'],
+    profil:['Jakie mam rekordy?','Czy robię postępy w porównaniu z poprzednim miesiącem?','Jak wygląda moja forma przed startem?']},
   trener:{ogolne:['Kto wymaga uwagi?','Kto czeka na odpowiedź?','Kto dziś trenuje?'],panel:['Kto wymaga uwagi?','Kto czeka na odpowiedź?','Kto dziś trenuje?','Jakie są najbliższe starty?']},
   recepcjonista:{ogolne:['Ile jest wolnych miejsc na zajęciach?','Jakie urządzenia są bez połączenia?']}
 }

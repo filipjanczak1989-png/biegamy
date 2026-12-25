@@ -4,7 +4,9 @@
 // pamiec: czy rozmowa jest zapisywana. Zapisujemy tylko tam, gdzie rozmowa dotyczy wyłącznie osoby, która rozmawia: rozmowa trenera
 // o podopiecznych niosłaby ich dane poza ich zgody i poza usunięcie ich kont.
 export const OSOBOWOSCI=Object.freeze({
-  'asystent':Object.freeze({nazwa:'Asystent zawodnika',role:['zawodnik'],narzedzia:['plan-tygodnia','ostatnie-treningi','starty','rekordy','cel-tygodnia'],cel:'czeslaw',pamiec:true,
+  'asystent':Object.freeze({nazwa:'Asystent zawodnika',role:['zawodnik'],narzedzia:['plan-tygodnia','ostatnie-treningi','starty','rekordy','cel-tygodnia'],
+    // analiza: odczyty inteligencji sportowej. Silnik sięga po nie dopiero wtedy, gdy pytanie ich wymaga.
+    analiza:['forma','okres','odcinki','odcinki-tetno','regeneracja','zywienie','rok'],cel:'czeslaw',pamiec:true,
     brak:'Tego nie wiem z danych, które mam.'}),
   'trener':Object.freeze({nazwa:'Trener',role:['trener'],narzedzia:['zespol','poranny-przeglad','zalegle-odpowiedzi'],cel:null,pamiec:false,
     brak:'Tego nie ma w danych, do których masz dziś dostęp.'}),

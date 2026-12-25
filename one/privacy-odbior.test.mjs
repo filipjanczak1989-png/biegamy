@@ -1120,7 +1120,10 @@ test('odbiór 16 · Czesław: rozmowę i propozycje widzi tylko ich właściciel
   x.g.utworzOrganizacje('op',{id:'inna',nazwa:'Inna organizacja',wlasciciel:'olek'})
   x.g.nadajRole('olek',{org:'inna',konto:'zenek',rola:'trener'})
   // Nikt niepowołany nie dostaje rozmowy ani propozycji żadnym poleceniem, a Czesław zapytany przez nich mówi tylko o ich danych.
-  const PYTANIA=['Kiedy mam start?','Jakie mam rekordy?','Jak wyglądał ostatni trening?','Kto wymaga uwagi?','Kto dziś trenuje?','Ile jest wolnych miejsc?'].map(tekst=>({tekst,miejsce:'ogolne'}))
+  // W tym pytania inteligencji sportowej: forma, postępy, interwały, kilometraż, sen i jedzenie. Odpowiedź powstaje z danych pytającego albo wcale.
+  const PYTANIA=['Kiedy mam start?','Jakie mam rekordy?','Jak wyglądał ostatni trening?','Kto wymaga uwagi?','Kto dziś trenuje?','Ile jest wolnych miejsc?','Dlaczego dzisiejszy trening poszedł mi gorzej?',
+    'Czy robię postępy w porównaniu z poprzednim miesiącem?','Jak wygląda moja forma przed półmaratonem?','Które interwały wykonałem najlepiej?','Czy ostatnio zwiększam kilometraż zbyt szybko?','Co powinienem omówić z trenerem?',
+    'Jak spałem?','Co dziś jadłem?','Jak wygląda mój rok?'].map(tekst=>({tekst,miejsce:'ogolne'}))
   for(const [opis,sesja,tylko] of [['zawodniczka Ela',await x.wejdz('ela'),ZNACZNIK],['trenerka Tola bez relacji',await x.tola(),ZNACZNIK],['właścicielka Ewa',await s.zaloguj('ewa','bm','wlasciciel'),ZNACZNIK],
     ['trener Zenek z obcej organizacji',await s.zaloguj('zenek','inna','trener'),ZNACZNIK],['trener Piotr o rozmowie Ani',await x.piotr(),/ANIA-PYTANIE|ANIA-START-OD-CZESLAWA/]]){
     const w=await przeglad(x,sesja,opis,{tylko:new RegExp(tylko.source+'|'+(opis.startsWith('trener Piotr')?'ANIA-PYTANIE|ANIA-START-OD-CZESLAWA':CZ.source)),dodatkowe:PYTANIA})
@@ -1186,5 +1189,43 @@ test('odbiór 17 · retencja Czesława: po terminie rozmowy i niczyjej propozycj
   for(const co of ['ANIA-PYTANIE','ANIA-START-ODRZUCONY'])assert.deepEqual(wPlikach(co),[],co)
   // Reszta danych Ani jest nietknięta: sprzątanie dotyczy wyłącznie tabel Czesława.
   assert.match(poMiesiacu,/ANIA-NOTATKA/)
+})
+
+test('odbiór 18 · inteligencja sportowa Czesława w Becie: bez zgody na dane o zdrowiu odpowiedzi ich nie zawierają, a zawodniczka dostaje swoje liczby z One, nie cudze',async t=>{
+  const x=await swiatBety(t,{zakresy:['plan','treningi','odczucia','tetno']}),{s}=x
+  await daneAni(x)
+  const ania=await x.wejdz('ania'),ela=await x.wejdz('ela')
+  const pytaj=(tekst,sesja)=>s.ok('czeslaw',{tekst,miejsce:'ogolne'},sesja)
+  // Ania zgodziła się w Becie na dane o jedzeniu i tętnie (daneAni). Czesław widzi wtedy jej posiłki, oznacza odpowiedź jako zdrowotną
+  // i nie zapisuje jej w pamięci rozmów.
+  await s.ok('wpisPosilku',{data:DZIS,klucz:'c'.repeat(32),wersja:null,pora:1,nazwa:'ANIA-POSILEK-CZESLAW',kcal:640,etykieta:null,mikro:null},ania)
+  const zeZgoda=await pytaj('Co dziś jadłem?',ania)
+  assert.deepEqual([zeZgoda.zdrowie,/Dziś zapisane: 640 kcal/.test(zeZgoda.tresc)],[true,true])
+  assert.doesNotMatch(zeZgoda.tresc,/ANIA-POSILEK/,'Czesław bierze energię dnia, nie nazwy posiłków')
+  assert.deepEqual((await s.ok('czeslawHistoria',{},ania)).wpisy,[],'odpowiedź z danymi o zdrowiu nie jest zapisywana')
+  // Cofnięcie zgody działa od razu: serwer nie oddaje już posiłków, więc Czesław nie ma liczb i mówi, że ich nie ma. W pamięci nie zostało nic do odcięcia.
+  await x.cofnijZdrowie('ania','zywienie')
+  const ania2=await x.wejdz('ania'),po=await pytaj('Co dziś jadłem?',ania2)
+  assert.notEqual(po.zdrowie,true)
+  assert.doesNotMatch(po.tresc,/640|kcal/)
+  // One po cofnięciu zgody oddaje pusty dziennik żywieniowy. Czesław mówi więc, że posiłków nie ma, i niczego nie pamięta.
+  assert.match(po.tresc,/nie ma w dzienniku żywieniowym posiłków|dopiero po Twojej osobnej zgodzie/)
+  const wPliku=readFileSync(s.pliki.klub).toString('latin1')
+  assert.ok(!wPliku.includes('Dzi\u015b zapisane: 640')&&!Buffer.from(wPliku,'latin1').toString('utf8').includes('zapisane: 640 kcal'),'zdanie o posiłkach w bazie Czesława')
+  // Sen i HRV nie mają w Becie zatwierdzonej zgody, więc One ich nie przyjmuje i Czesław ich nie ma.
+  for(const tekst of ['Jak spałem?','Jak moje HRV i regeneracja?']){
+    const w=await pytaj(tekst,ania2)
+    assert.notEqual(w.zdrowie,true,tekst)
+    assert.doesNotMatch(w.tresc,/średnio \d/,tekst)
+  }
+  // Liczby Ani trafiają do Ani. Ela na te same pytania dostaje odpowiedź o sobie: bez biegów Ani.
+  const moje=await pytaj('Czy robię postępy w porównaniu z poprzednim miesiącem?',ania2),o=await s.ok('raportOkresu',{rodzaj:'miesiac',dzien:DZIS},ania2)
+  assert.ok(o.okres.grupy.bieg.ile>0,'kontrola dodatnia: Ania ma biegi w tym miesiącu')
+  assert.match(moje.tresc,new RegExp('Ten miesiąc \\([^)]*\\): '+o.okres.grupy.bieg.ile+' bieg'))
+  assert.deepEqual((await pytaj('Czy robię postępy w porównaniu z poprzednim miesiącem?',ela)).czesci.filter(c=>c.rodzaj==='fakt').map(c=>c.tekst),['W tym miesiącu i w poprzednim nie ma biegów w dzienniku.'])
+  // Trener nie ma tej warstwy: pytanie o cudzą formę nie uruchamia analizy zawodnika.
+  const w=await pytaj('Jak wygląda forma Ani przed półmaratonem?',await x.piotr())
+  assert.equal(w.czesci,undefined)
+  assert.doesNotMatch(w.tresc,/CTL|TSB|Prognoza/)
 })
 

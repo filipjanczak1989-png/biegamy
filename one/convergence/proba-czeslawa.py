@@ -67,8 +67,8 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
                 klik(a, 'Czesław')
                 expect(a.locator('main')).to_contain_text('Czego nie ma w danych, tego nie wiem.')
                 expect(rozmowa(a).locator('[data-kto]')).to_have_count(0)
-                klik(a, 'Kiedy mam start?')
-                expect(rozmowa(a).locator('[data-kto=czlowiek]')).to_have_text('TyKiedy mam start?')
+                klik(a, 'Co mam dziś w planie?')
+                expect(rozmowa(a).locator('[data-kto=czlowiek]')).to_have_text('TyCo mam dziś w planie?')
                 expect(ostatnia(a)).to_contain_text('Czesław · z Twoich danych')
                 pierwsza = ostatnia(a).locator('p').inner_text()
                 assert pierwsza, 'pusta odpowiedź'
@@ -87,14 +87,14 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
                 expect(ostatnia(a)).not_to_contain_text('2031')
                 foto(a, 'czeslaw-rozmowa')
                 # 2. Rozmowa z kontekstu: plan tygodnia, dziennik treningów i profil sportowy mają własne podpowiedzi, a rozmowa jest ta sama.
-                for sekcja, podpowiedz, obca in [('Plan i wykonanie', 'Co mam dziś w planie?', 'Jakie mam rekordy?'), ('Dziennik treningów', 'Jak wyglądał ostatni trening?', 'Kiedy mam start?'),
-                                                 ('Profil sportowy', 'Jakie mam rekordy?', 'Co mam dziś w planie?')]:
+                for sekcja, podpowiedz, obca in [('Plan i wykonanie', 'Co mam dziś w planie?', 'Jakie mam rekordy?'), ('Dziennik treningów', 'Jak wyglądał ostatni trening?', 'Jakie mam rekordy?'),
+                                                 ('Profil sportowy', 'Jakie mam rekordy?', 'Jak wyglądał ostatni trening?')]:
                     klik(a, 'Wróć')
                     klik(a, sekcja)
                     klik(a, 'Zapytaj Czesława')
                     expect(a.get_by_role('button', name=podpowiedz, exact=True)).to_have_count(1)
                     expect(a.get_by_role('button', name=obca, exact=True)).to_have_count(0)
-                    expect(rozmowa(a).locator('[data-kto=czlowiek]').first).to_have_text('TyKiedy mam start?')
+                    expect(rozmowa(a).locator('[data-kto=czlowiek]').first).to_have_text('TyCo mam dziś w planie?')
                     ile = rozmowa(a).locator('[data-kto=czeslaw]').count()
                     klik(a, podpowiedz)
                     expect(rozmowa(a).locator('[data-kto=czeslaw]')).to_have_count(ile + 1)
@@ -103,6 +103,22 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
                     klik(a, 'Wróć · ' + sekcja)
                     expect(a.get_by_role('button', name='Zapytaj Czesława', exact=True)).to_have_count(1)
                     klik(a, 'Zapytaj Czesława')
+                # Inteligencja sportowa: odpowiedź w częściach. Fakty, hipotezy, rekomendacje i uwagi mają własne podpisy.
+                ile = rozmowa(a).locator('[data-kto=czeslaw]').count()
+                klik(a, 'Czy robię postępy w porównaniu z poprzednim miesiącem?')
+                expect(rozmowa(a).locator('[data-kto=czeslaw]')).to_have_count(ile + 1)
+                expect(ostatnia(a).locator('[data-czesc]').first).to_be_visible()
+                rodzaje = ostatnia(a).locator('[data-czesc]').evaluate_all('l=>l.map(e=>e.dataset.czesc)')
+                assert rodzaje and set(rodzaje) <= {'fakt', 'hipoteza', 'rekomendacja', 'uwaga'} and rodzaje == sorted(rodzaje, key=['fakt', 'hipoteza', 'rekomendacja', 'uwaga'].index), rodzaje
+                for r in rodzaje:
+                    expect(ostatnia(a).locator('[data-czesc=' + r + '] small')).to_have_text({'fakt': 'Fakty', 'hipoteza': 'Hipoteza', 'rekomendacja': 'Rekomendacja', 'uwaga': 'Uwaga'}[r])
+                klik(a, 'Jak wygląda moja forma przed startem?')
+                expect(ostatnia(a).locator('[data-czesc]').first).to_be_visible()
+                pole = a.get_by_label('Pytanie do Czesława')
+                pole.fill('Jak spałem?')
+                klik(a, 'Zapytaj')
+                expect(ostatnia(a).locator('[data-czesc]').first).to_be_visible()
+                foto(a, 'czeslaw-analiza')
                 foto(a, 'czeslaw-z-profilu')
                 # 3. Propozycja: nic się nie zmienia, dopóki człowiek nie zatwierdzi. Odrzucona znika bez śladu w startach.
                 for nazwa in ['Dycha Próbna', 'Piątka Odrzucona']:
@@ -124,7 +140,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
                 a.close()
                 a = konto('Zawodnik 02')
                 klik(a, 'Czesław')
-                expect(rozmowa(a).locator('[data-kto=czlowiek]').first).to_have_text('TyKiedy mam start?')
+                expect(rozmowa(a).locator('[data-kto=czlowiek]').first).to_have_text('TyCo mam dziś w planie?')
                 expect(rozmowa(a).locator('[data-kto=czeslaw]').first.locator('p')).to_have_text(pierwsza)
                 expect(a.locator('main')).to_contain_text('Rozmowę pamiętam przez 30 dni.')
                 klik(a, 'Usuń tę rozmowę')
@@ -142,7 +158,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
                 expect(t.get_by_role('button', name='Jakie są najbliższe starty?', exact=True)).to_have_count(1)
                 klik(t, 'Kto wymaga uwagi?')
                 expect(ostatnia(t)).to_contain_text('z Twoich danych')
-                expect(rozmowa(t)).not_to_contain_text('Kiedy mam start?')
+                expect(rozmowa(t)).not_to_contain_text('Co mam dziś w planie?')
                 foto(t, 'czeslaw-trener')
                 klik(t, 'Odśwież widok')
                 expect(rozmowa(t).locator('[data-kto]')).to_have_count(0)

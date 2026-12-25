@@ -128,3 +128,60 @@ trener z obcej organizacji i trener z relacją nie dostają rozmowy ani cudzych 
 ma pamięci, a rozmowa trenera o jednym zawodniku nie ma jeszcze osobnego kontekstu (etap 3). Przycisk „Zapytaj Czesława” jest dlatego
 tylko we własnych widokach, nie w widoku cudzego zawodnika.
 
+## Etap 2: inteligencja sportowa
+
+Czesław odpowiada na pytania o rzeczywistą sytuację zawodnika. Robi to z liczb, które One już policzył, i niczego nie liczy drugi raz.
+
+**Skąd biorą się liczby.** Nowe odczyty w `czeslaw/narzedzia.mjs`, każdy to istniejące polecenie serwera wołane sesją pytającego:
+
+| Odczyt | Polecenie One | Co z niego bierze |
+|---|---|---|
+| `forma` | `analiza` | stan formy, CTL, ATL, TSB, 12 tygodni obciążenia, profil 4 tygodni, sygnały, prognozy, wagi rodzajów treningu |
+| `okres` | `raportOkresu` | okres i poprzedni: biegi, kilometry, obciążenie, najdłuższy bieg, realizacja planu, CTL |
+| `odcinki` | `pomiary` | powtórzenia: tempo, kadencja, moc, zgodność z zakresem; serie |
+| `rok` | `statystykiStartow` | rok do dziś i rok wcześniej |
+| `odcinki-tetno` (zdrowie) | `pomiary` | tętno powtórzeń |
+| `regeneracja` (zdrowie) | `regeneracja` | średnie snu, HRV i tętna spoczynkowego: 7 dni i wcześniej |
+| `zywienie` (zdrowie) | `zywienie` | energia dnia i cel, 7 dni |
+
+Odczyty są wołane dopiero wtedy, gdy pytanie ich wymaga, i tylko dla asystenta zawodnika. Trener, recepcjonista i podcast ich nie mają.
+
+**Co Czesław liczy sam.** Trzy rzeczy, których One nie ma: różnicę tempa ostatniego biegu wobec trzech poprzednich tego samego rodzaju,
+rozrzut i kierunek tempa w serii powtórzeń oraz procent zmiany między dwoma okresami. Ocenę „za szybki wzrost kilometrów”, „zmęczenie nad
+formą” i „mało zróżnicowany tydzień” daje wyłącznie sygnał One (`forma.mjs`). Jeżeli Klaudiusz III doda te trzy liczby do swoich poleceń,
+Czesław powinien przejść na nie.
+
+**Fakt, hipoteza, rekomendacja, uwaga.** Każda odpowiedź analityczna ma pole `czesci`: lista `{rodzaj,tekst}` w stałej kolejności.
+`tresc` to te same części z podpisami, dla klientów bez własnego układu. Fakt to liczba z danych z datą albo okresem. Hipoteza wskazuje
+liczbę, z której wynika. Rekomendacja nigdy nie jest leczeniem ani zmianą planu bez trenera. Uwaga mówi, czego w danych brakuje.
+Progi hipotez są jawne (`PROGI` w `czeslaw/sport.mjs`) i przypięte próbą.
+
+**Pytania.** Dlaczego trening poszedł gorzej; postępy wobec poprzedniego miesiąca; forma przed startem; które interwały najlepiej;
+czy kilometraż rośnie za szybko; co omówić z trenerem; realizacja planu; regularność; rok; tempo; sen, HRV i tętno spoczynkowe; jedzenie.
+
+**Dane o zdrowiu.** Czesław nie ma własnej zgody ani własnego dostępu. Serwer oddaje tętno, sen, HRV i posiłki tylko wtedy, gdy osoba
+ma właściwą, aktywną zgodę, a po jej cofnięciu przestaje. Odpowiedź, która użyła takich danych, ma `zdrowie:true`, okno mówi
+„z danymi o zdrowiu, nie zapisuję” i ani pytanie, ani odpowiedź nie trafiają do pamięci rozmów. Po cofnięciu zgody nie ma więc
+w pamięci Czesława niczego do odszukania. Odczucia po treningu (oceny i notatki) nie są używane wcale. Sygnał One „kilka ciężkich
+treningów”, który powstaje z odczuć, jest odcinany w odczycie.
+
+**Bez diagnoz.** Odpowiedzi nie nazywają urazu, choroby ani leczenia. Pytanie „dlaczego” zawsze kończy się zastrzeżeniem, że to
+obserwacje z danych treningowych, a z bólem idzie się do lekarza. Próba sprawdza słownik wszystkich odpowiedzi.
+
+**Poprawiony błąd rdzenia.** Odpowiedź „Co mam dziś w planie?” czytała pole `dzien`, a jednostka planu ma `data`. Czesław zawsze mówił,
+że treningu nie ma. Próba rdzenia sprawdzała tylko pusty plan. Teraz jest próba z jednostką w planie.
+
+**Sprawdzone.** `czeslaw-sport.test.mjs` (10 prób: reguły co do zdania i prawdziwy serwer z ośmioma tygodniami treningu, startem,
+rekordem i interwałami z pliku FIT), odbiór 16 (pytania sportowe w przeglądzie izolacji), odbiór 18 (zgoda na żywienie: z nią liczby,
+po cofnięciu brak), próba Chromium `czeslaw` (części z podpisami). 26 celowych uszkodzeń, wszystkie wykryte.
+
+**Ograniczenia etapu 2.**
+- Rozumienie pytań to nadal wzorce słów. Pytanie sformułowane nietypowo trafi do starszych reguł albo dostanie „tego nie wiem”.
+- Interwały: tylko jednostki z planu bieżącego tygodnia, które mają wczytany plik. Starszych tygodni Czesław nie przegląda.
+- „Dlaczego gorzej” porównuje średnie tempo całego biegu. Dla jednostki interwałowej to słaba miara; lepszą daje pytanie o interwały.
+- Sen i HRV: w Becie nie ma zatwierdzonej zgody na te dane, więc One ich nie przyjmuje i reguły działają tylko w laboratorium.
+- Żywienie: tylko energia dnia wobec celu. Bez makroskładników, bez oceny diety.
+- Odpowiedź z tętnem nie jest zapisywana w całości, więc po powrocie do okna jej nie widać.
+- Sprawdzenie roli w odczycie na żądanie jest drugą linią obrony i żadna próba nie umie go ominąć, żeby je sprawdzić.
+- Trener nie ma jeszcze tej analizy dla swojego zawodnika. To etap 3 i 4.
+

@@ -2,6 +2,7 @@
 // z którego człowiek otworzył rozmowę (kalendarz, trening, profil, panel trenera). Odpowiedź jest zawsze zwykłym tekstem.
 // Zmiany w One powstają wyłącznie z propozycji, którą człowiek zatwierdza tutaj przyciskiem.
 const ZRODLO={lokalna:'z Twoich danych',model:'wygenerowane przez model',brak:''}
+const CZESCI={fakt:'Fakty',hipoteza:'Hipoteza',rekomendacja:'Rekomendacja',uwaga:'Uwaga'}
 const BLEDY={'400':'Tego pytania nie da się wysłać. Skróć je albo usuń nietypowe znaki.','403':'Ta rola nie ma dostępu do Czesława.','409':'Dane zmieniły się w międzyczasie. Odśwież widok.',
   '410':'Ta propozycja wygasła.','429':'Za dużo propozycji czeka na decyzję.','404':'Tej propozycji już nie ma.'}
 export async function widokCzeslawa(miejsce,{root,el,przycisk,api}){
@@ -12,11 +13,21 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api}){
   rozmowa.setAttribute('role','log')
   rozmowa.setAttribute('aria-live','polite')
   rozmowa.setAttribute('aria-label','Rozmowa z Czesławem')
-  const dymek=(kto,tekst,zrodlo=null)=>{
+  // Odpowiedź analityczna przychodzi w częściach. Fakt, hipoteza, rekomendacja i uwaga mają własne podpisy, żeby nikt nie wziął
+  // przypuszczenia za pewnik. Odpowiedź z danymi o zdrowiu nie jest zapisywana i okno mówi to od razu.
+  const dymek=(kto,tekst,zrodlo=null,czesci=null,zdrowie=false)=>{
     const d=el(rozmowa,'div','','uwaga')
     d.dataset.kto=kto
-    el(d,'b',kto==='czlowiek'?'Ty':'Czesław'+(zrodlo&&ZRODLO[zrodlo]?' · '+ZRODLO[zrodlo]:''))
-    el(d,'p',tekst)
+    el(d,'b',kto==='czlowiek'?'Ty':'Czesław'+(zrodlo&&ZRODLO[zrodlo]?' · '+ZRODLO[zrodlo]:'')+(zdrowie?' · z danymi o zdrowiu, nie zapisuję':''))
+    if(czesci?.length)for(const r of Object.keys(CZESCI)){
+      const l=czesci.filter(c=>c.rodzaj===r)
+      if(!l.length)continue
+      const blok=el(d,'div')
+      blok.dataset.czesc=r
+      el(blok,'small',CZESCI[r])
+      for(const c of l)el(blok,'p',c.tekst)
+    }
+    else for(const linia of String(tekst).split('\n'))el(d,'p',linia)
     d.scrollIntoView?.({block:'nearest'})
   }
   for(const w of start.historia)dymek(w.kto,w.tekst,w.zrodlo)
@@ -26,7 +37,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api}){
     dymek('czlowiek',t)
     try{
       const w=await api('czeslaw',{tekst:t,miejsce:m})
-      dymek('czeslaw',w.tresc,w.zrodlo)
+      dymek('czeslaw',w.tresc,w.zrodlo,w.czesci,w.zdrowie===true)
     }catch(e){
       if(!Object.hasOwn(BLEDY,e.message))throw e
       return BLEDY[e.message]
