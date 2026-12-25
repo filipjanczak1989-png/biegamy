@@ -24,7 +24,8 @@ const atrapa=(odpowiedz='Biegasz regularnie, tak trzymaj.',cele=['czeslaw','asys
 const TEKST_AI='# Zgody na AI (tekst próbny, tylko w tej próbie)\n\nWynik oznaczamy jako wygenerowany.\n\n'+['Czesław','Asystent studia'].map(n=>'## '+n+'\n\nZgadzam się na przekazanie danych w tym celu.\n\n- Dostawca: Atrapa Lokalna sp. z o.o.\n').join('\n')
 async function uklad(t,{zakresy=['plan','treningi'],model=null,modele=null}={}){
   const x=await swiat(t,{zakresy,srodowisko:{beta:'Zamknięta Beta'}}),{s}=x
-  const wolania=[],wykonaj=async(sesja,typ,q)=>{wolania.push(typ);return s.post(typ,q,sesja)}
+  // celTygodnia jest w One i odczytem (puste pytanie), i zapisem (z polami). Próby odróżniają te dwa wołania.
+  const wolania=[],wykonaj=async(sesja,typ,q)=>{wolania.push(typ==='celTygodnia'&&Object.keys(q??{}).length?'celTygodnia:zapis':typ);return s.post(typ,q,sesja)}
   const dostawcy=modele??(model?{atrapa:model}:{}),tekst=tekstyAI(TEKST_AI),ai=zgodyAI(x.g,tekst)
   const brama=bramaAI({uprawnienia:uprawnieniaZGenesis({g:x.g,zdrowie:zgodyZdrowotne(x.g),ai}),dostawcy})
   const cz=czeslaw({db:new DatabaseSync(':memory:'),wykonaj,brama,router:routerModeli({dostawcy})})
@@ -41,13 +42,13 @@ test('zawodnik: odpowiedzi lokalne z planu, dziennika, startów i rekordów, bez
   const model=atrapa(),u=await uklad(t,{model}),{cz,ania}=u
   await daneAni(u)
   const pytaj=tekst=>cz.zapytaj(ania,{osobowosc:'asystent',tekst})
-  assert.deepEqual(await pytaj('Co mam dziś w planie?'),{tresc:'Dziś nie masz treningu w planie.',zrodlo:'lokalna'})
+  assert.deepEqual(await pytaj('Co mam dziś w planie?'),{tresc:'Dziś nie masz treningu w planie.',zrodlo:'lokalna',puenta:'Dzień bez biegania. Nogi powiedzą dziękuję.'})
   assert.deepEqual(await pytaj('Ile kilometrów w tym tygodniu?'),{tresc:'W tygodniu od 2026-12-21 masz 1 bieg, razem 8 km. Twój cel tygodnia to 30 km.',zrodlo:'lokalna'})
   assert.deepEqual(await pytaj('Kiedy mam start?'),{tresc:'Najbliższy start: Bieg Wiosny, 2027-03-21, 10 km. Zostało 88 dni.',zrodlo:'lokalna'})
   assert.deepEqual(await pytaj('Jakie mam rekordy życiowe?'),{tresc:'Twoje rekordy: 10 km 46:40.',zrodlo:'lokalna'})
   assert.match((await pytaj('Jak wyglądał ostatni trening?')).tresc,/^Ostatni wpis w dzienniku: 2026-12-22, bieg, 8 km, 45:00\.$/)
   // Pytanie, na które reguły nie znają odpowiedzi. Zgody na AI nie ma, więc model nie dostaje niczego, a Czesław nie zmyśla.
-  assert.deepEqual(await pytaj('Czy powinnam zmienić buty?'),{tresc:'Tego nie wiem z danych, które mam.',zrodlo:'brak'})
+  assert.deepEqual(await pytaj('Czy powinnam zmienić buty?'),{tresc:'Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.',zrodlo:'brak'})
   assert.equal(model.dostala.length,0)
   // Czesław czytał wyłącznie poleceniami odczytu z listy narzędzi i pytaniem o tożsamość.
   const dozwolone=new Set(['kontekst',...Object.values(ODCZYTY).map(n=>n.typ)])
@@ -136,7 +137,9 @@ test('propozycje: Czesław niczego nie zapisuje. Zmiana powstaje dopiero po zatw
     [{narzedzie:'dodaj-start',dane:{nazwa:'X',dzien:'2027-05-01',metry:5000},typ:'usunKonto'},400,'zle-pola']])
     await assert.rejects(cz.zaproponuj(swieza,q),kod(k,powod),JSON.stringify(q))
   // Każda propozycja prowadzi do polecenia zapisu, którego Czesław sam nigdy nie woła.
-  for(const typ of Object.values(PROPOZYCJE).map(n=>n.typ))assert.ok(!Object.values(ODCZYTY).some(n=>n.typ===typ),typ)
+  // Polecenie zapisu nie jest poleceniem odczytu. Jedyny wyjątek to celTygodnia, który w One robi jedno i drugie: odczyt woła go z pustym pytaniem.
+  for(const typ of Object.values(PROPOZYCJE).map(n=>n.typ))assert.ok(typ==='celTygodnia'||!Object.values(ODCZYTY).some(n=>n.typ===typ),typ)
+  assert.deepEqual(ODCZYTY['cel-tygodnia'].q({dzis:'2026-12-23',arg:null}),{})
 })
 
 test('propozycja trenera: uprawnienia sprawdza serwer w chwili zatwierdzenia. Zgoda cofnięta po propozycji zatrzymuje zapis',async t=>{
@@ -168,7 +171,7 @@ test('pamięć rozmów: zakres jednej osoby i jednej osobowości, retencja, usuw
   const h=await cz.historia(ania,{osobowosc:'asystent'})
   assert.deepEqual(h.map(w=>[w.kto,w.tekst,w.zrodlo]),[['czlowiek','Kiedy mam start?',null],['czeslaw','Najbliższy start: Bieg Wiosny, 2027-03-21, 10 km. Zostało 88 dni.','lokalna']])
   assert.deepEqual((await cz.historia(ela,{osobowosc:'asystent'})).map(w=>w.tekst),['Jakie mam rekordy?','Nie masz jeszcze wpisanego rekordu.'])
-  // Odpowiedź trenerowi niesie dane podopiecznych, więc nie zostaje nigdzie. Podcast też nie ma pamięci.
+  // Odpowiedź trenerowi, która wymienia podopiecznych albo mogłaby ich wymieniać, nie zostaje nigdzie. Podcast też nie ma pamięci.
   assert.deepEqual(await cz.historia(await u.piotr(),{osobowosc:'trener'}),[])
   assert.deepEqual([cz.kopia('piotr').rozmowy,(await cz.historia(ania,{osobowosc:'podcast'}))],[[],[]])
   await assert.rejects(cz.historia(await u.piotr(),{osobowosc:'asystent'}),kod(403),'trener nie czyta rozmów zawodnika')
@@ -219,7 +222,7 @@ test('model przez bramę AI: bez zgody nic nie wychodzi, ze zgodą model dostaje
   // Tekst modelu jest tylko tekstem: nie powstała propozycja, nie przybył start, nie wykonało się żadne polecenie zapisu.
   assert.deepEqual(await cz.propozycje(ania),[])
   assert.deepEqual((await s.ok('mojeStarty',{},ania)).starty.map(x=>x.nazwa),['Bieg Wiosny'])
-  const zapisy=new Set(Object.values(PROPOZYCJE).map(n=>n.typ))
+  const zapisy=new Set(Object.values(PROPOZYCJE).map(n=>n.typ==='celTygodnia'?'celTygodnia:zapis':n.typ))
   assert.deepEqual(u.wolania.filter(typ=>zapisy.has(typ)),[])
   // Zgoda Ani nie otwiera danych Eli, a pytanie lokalne nadal nie idzie do modelu.
   assert.equal((await cz.zapytaj(u.ela,{osobowosc:'asystent',tekst:wstrzyk})).zrodlo,'brak')
@@ -340,7 +343,7 @@ test('propozycja należy do konta, organizacji i roli: ta sama osoba w innej rol
 
 test('kontrola budowy: silnik nie zna bramy, dostawców ani sieci; powstaje tylko w klubie, a serwer zna go tylko przez most',()=>{
   const katalog=new URL('czeslaw/',import.meta.url),pliki=readdirSync(katalog).filter(n=>n.endsWith('.mjs'))
-  assert.deepEqual(pliki.sort(),['kasowanie.mjs','lokalne.mjs','narzedzia.mjs','osobowosci.mjs','pamiec.mjs','propozycje.mjs','router.mjs','silnik.mjs','sport.mjs'])
+  assert.deepEqual(pliki.sort(),['dzialania.mjs','glos.mjs','kasowanie.mjs','lokalne.mjs','narzedzia.mjs','osobowosci.mjs','pamiec.mjs','propozycje.mjs','router.mjs','silnik.mjs','sport.mjs'])
   for(const n of pliki){
     const tresc=readFileSync(new URL(n,katalog),'utf8')
     assert.doesNotMatch(tresc,/\bfetch\(|node:https?|node:net|process\.env|XMLHttpRequest|WebSocket|node:child_process/,n+' sięga do sieci albo środowiska')
