@@ -104,7 +104,7 @@ async function jeden(n,m){
     const W=(t,q)=>R.os('szef0',t,q),o=await W('obiekt');await W('lokalizacja',{id:'a',nazwa:o.lokalizacje[0].nazwa,adres:'',wersja:o.lokalizacje[0].wersja,otwarte:Array(7).fill([0,1440])})
     const {id:produkt}=await W('produkt',{nazwa:'Open',rodzaj:'czasowy',dni:30,obejmuje:'wszystko',cena:17900}),maszyny=[]
     for(let i=0;i<MASZYN;i++){const {id:st}=await W('stanowisko',{sala:o.sale[0].id,nazwa:'Bieżnia '+i,rodzaj:'bieznia'}),{id}=await W('dodajUrzadzenie',{rola:'cardio',nazwa:'Bieżnia '+i,lokalizacja:'a',stanowisko:st}),{kod}=await W('parujUrzadzenie',{id});maszyny.push({id,nazwa:'Bieżnia '+i,zeton:(await R.urz({paruj:kod})).j.zeton})}
-    // Pozostałe kluby dochodzą po ułożeniu sali, bo każda zmiana stanowiska przelicza ludzi z całego serwera. To mierzy zmianaStanowiska.
+    // Pozostałe kluby dochodzą po ułożeniu sali, żeby układanie sali nie czekało na ich ludzi. Koszt przy pełnym serwerze mierzy zmianaStanowiska.
     for(let i=1;i<n;i++)await pytaj('ludzie',{od:i,do:i+1,klientow:m})
     if(n>1)await R.obcy.os('szef1','obiekt')
     const k=once(p,'exit');p.send(['koniec']);await k

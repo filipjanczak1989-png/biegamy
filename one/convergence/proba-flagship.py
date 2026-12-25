@@ -76,6 +76,15 @@ def main():
                             time.sleep(3)
                             P.ekran(w, 'Mapa')
                         assert len(re.findall('W użyciu', w.locator('.studio-ekran').inner_text())) >= 5
+                        # Lustra pracują: ktoś ma trening siłowy, a mapa mówi to słowem.
+                        for _ in range(20):
+                            m = w.locator('.studio-ekran').inner_text()
+                            if re.search(r'Smart Mir\S* \d\s+W użyciu', m):
+                                break
+                            time.sleep(3)
+                            P.ekran(w, 'Mapa')
+                        else:
+                            raise AssertionError('żadne lustro nie pracuje: ' + m[:1500])
                         przejdz(w, 'wlascicielka')
                         for kto, klucz, przycisk, rozmiar in [('Maks', 'manager', 'Studio OS', (1360, 900)), ('Sewer', 'technik', 'Studio OS', (1360, 900)), ('Fela', 'ksiegowosc', 'Studio OS', (1360, 900)), ('Lena', 'trenerka', 'Zajęcia w studiu', (1360, 900)), ('Ola', 'klientka', 'Moje studio', (390, 844))]:
                             przejdz(wejdz(b, url, kto, przycisk, *rozmiar), klucz)

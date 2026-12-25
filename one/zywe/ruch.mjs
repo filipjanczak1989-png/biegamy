@@ -56,6 +56,11 @@ export function klubNaZywo(R,{urzadzenia,klienci,cel=26,pisz=()=>{}}){
     // Arena i ruch nie wpuszczają nikogo bez karnetu. Ta sama odprawa co na recepcji.
     if(o?.wolne)await R.os('rita','wpusc',{odprawa:o.odprawa})
     else if(!o?.obecny&&!o?.wszedl)return
+    if(x.model==='lustro'){
+      // Przed lustrem człowiek prowadzi sesję sam: te same kroki, które wysyła ekran.
+      if(await R.os('rita','zacznijSesjeSily',{klucz:id,stanowisko:x.stanowisko,konto}))zajete.set(x.id,{konto,id,sila:true,nic:0,seria:null,od:Date.now(),do:Infinity})
+      return
+    }
     if(!await R.os('rita','przydzielTrening',{klucz:id,stanowisko:x.stanowisko,konto,scenariusz:({bieznia:'minutowki',lustro:'mobilnosc-20',sila:'sila-podstawy'})[x.model]??'rower-start'}))return
     const czeka=Math.random()<.12
     if(!czeka)await R.zdarzenie(x,'start',{trening:id})
@@ -66,6 +71,20 @@ export function klubNaZywo(R,{urzadzenia,klienci,cel=26,pisz=()=>{}}){
     if(z.czeka)await R.zdarzenie(x,'start',{trening:z.id})
     await R.zdarzenie(x,'wykonanie',{trening:z.id,krokow:3,sekundy:Math.max(1,Math.round((Date.now()-z.od)/1000))})
     await R.os('rita','odnotujWyjscie',{konto:z.konto,miejsce:'a'})
+  }
+  async function przedLustrem(x,m,z){
+    const co=d=>R.zdarzenie(x,'sesja',d),s=(await R.zdarzenie(x,'obecnosc',{stan:'gotowe',program:'symulator'}))?.stan.sila
+    if(!s){if(++z.nic>1){zajete.delete(x.id);await R.os('rita','odnotujWyjscie',{konto:z.konto,miejsce:'a'})}return}
+    z.nic=0
+    if(s.etap==='wybor'&&s.trwaMs>6000)await co({co:'wybierz',plan:'przed-lustrem'})
+    else if(s.etap==='prezentacja'&&s.trwaMs>9000)await co({co:'gotowe'})
+    else if(s.etap==='seria'){
+      if(z.seria!==s.seria){z.seria=s.seria;z.odSerii=Date.now()}
+      if(s.cel.powt!==null&&s.licznik>=s.cel.powt)await co({co:'koniecSerii'})
+      else await R.zdarzenie(x,m.zdarzenie,m.dane((Date.now()-z.odSerii)/1000))
+    }
+    else if(s.etap==='zapis'&&s.trwaMs>5000)await co({co:'zapisz',...(s.cel.powt===null?{sekundy:s.cel.sekundy}:{powt:s.licznik??s.cel.powt}),kg:s.cel.kg,rir:s.cel.rir??2})
+    else if(s.etap==='podsumowanie'&&s.trwaMs>12000)await co({co:'potwierdz'})
   }
   async function prowadzArene(){
     const teraz=(await R.os('lena','areny'))?.find(a=>['otwarta','trwa','pauza'].includes(a.stan))
@@ -86,12 +105,13 @@ export function klubNaZywo(R,{urzadzenia,klienci,cel=26,pisz=()=>{}}){
       for(const x of [...u,...(czujnik?[czujnik]:[])]){
         if(koniec)break
         const m=x===czujnik?C:M.get(x.id),z=zajete.get(x.id)
+        if(z?.sila){await przedLustrem(x,m,z);continue}
         if(przywitaj){await R.zdarzenie(x,'obecnosc',{stan:'gotowe',program:'symulator'});if(tura%40===0)await R.zdarzenie(x,'raport',m.raport())}
         if(x===czujnik?tura%20===0:z&&!z.czeka)await R.zdarzenie(x,m.zdarzenie,m.dane(z?(Date.now()-z.od)/1000:s))
       }
       for(const x of urzadzenia.filter(x=>!x.stanowisko&&x!==czujnik))if(przywitaj)await R.zdarzenie(x,'obecnosc',{stan:'gotowe'})
       for(const x of u)if(zajete.has(x.id)&&Date.now()>zajete.get(x.id).do)await zakoncz(x)
-      for(let i=0;i<(tura<cel?2:1)&&zajete.size<cel;i++){const w=u.filter(x=>!zajete.has(x.id));await nowaOsoba(los(tura<8?w.filter(x=>['bieznia','rower'].includes(x.model)):w)??los(w))}
+      for(let i=0;i<(tura<cel?2:1)&&zajete.size<cel;i++){const w=u.filter(x=>!zajete.has(x.id)&&(x.model!=='lustro'||[...zajete.values()].filter(z=>z.sila).length<3));await nowaOsoba(los(tura<2?w.filter(x=>x.model==='lustro'):tura<8?w.filter(x=>['bieznia','rower'].includes(x.model)):w)??los(w))}
       if(tura%5===4)await prowadzArene()
       tura++
     }catch(e){if(!koniec)pisz('Ruch: '+e.message)}finally{pracuje=false}

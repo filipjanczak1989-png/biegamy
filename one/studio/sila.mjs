@@ -106,7 +106,10 @@ export function silaStudia(db,{zegar,dziennik,obiekt,karnety,urzadzenia,hala,rel
     return Array.from({length:8},(_,i)=>({dzien:dodajDni(d,i),typy:(l[dzienTygodnia(d)+i]??[]).map(j=>j.typ)}))
   }
   // Trener zna osoby ze swoich zajęć i swoich podopiecznych. Nikogo więcej.
-  const znaOsobe=(k,konto)=>k.kim!=='T'||relacje.opiekun(k.org,konto)===k.konto||karnety.terminyDni(k,dodajDni(dzis(),-28),dodajDni(dzis(),28)).some(({z,t})=>t.prowadzacy===k.konto&&z.lista.includes(konto))
+  const zZajec=k=>new Set(karnety.terminyDni(k,dodajDni(dzis(),-28),dodajDni(dzis(),28)).flatMap(({z,t})=>t.prowadzacy===k.konto?z.lista:[]))
+  // Lista z zajęć powstaje raz na polecenie, a nie raz na osobę.
+  const znane=(k,l=null)=>konto=>k.kim!=='T'||relacje.opiekun(k.org,konto)===k.konto||(l??=zZajec(k)).has(konto)
+  const znaOsobe=(k,konto)=>znane(k)(konto)
   const polecenia={
     katalogSily:['WMRTZ','sila',(k,q)=>{pola(q);return {wzorce:WZORCE,uklady:UKLADY,cele:CELE,cwiczenia:Object.entries(RUCH).map(([nazwa,r])=>({nazwa,...r}))}}],
     planySily:['WMTZ','sila',(k,q)=>{pola(q);return (k.kim==='Z'?dlaKlientow(k.org):[...biblioteka(),...klubowe(k.org)]).map(opis)}],
@@ -206,13 +209,13 @@ export function silaStudia(db,{zegar,dziennik,obiekt,karnety,urzadzenia,hala,rel
     }],
     usunSesjeSily:['Z','sila',(k,q)=>{pola(q,'id');wymagaj(db.prepare('DELETE FROM studio_sila_sesje WHERE org=? AND id=? AND konto=? AND koniec IS NOT NULL').run(k.org,String(q.id),k.konto).changes,404);return true}],
     // Komu ten trener może przypisać plan. Tylko nazwa, bez wyników.
-    osobySily:['T','sila',(k,q)=>{pola(q);return k.port.klienci().filter(x=>znaOsobe(k,x.id)).map(({id,nazwa})=>({id,nazwa}))}],
+    osobySily:['T','sila',(k,q)=>{pola(q);const zna=znane(k);return k.port.klienci().filter(x=>zna(x.id)).map(({id,nazwa})=>({id,nazwa}))}],
     silaPodopiecznych:['T','sila',(k,q)=>{
       pola(q)
-      const nazwy=new Map(k.port.klienci().map(x=>[x.id,x.nazwa]))
+      const nazwy=new Map(k.port.klienci().map(x=>[x.id,x.nazwa])),zna=znane(k)
       return db.prepare('SELECT * FROM studio_sila_przypisania WHERE org=? AND trener=? ORDER BY czas DESC LIMIT 200').all(k.org,k.konto).map(x=>{
         const p=plan(k.org,x.plan)
-        if(!p||x.konto&&(!nazwy.has(x.konto)||!znaOsobe(k,x.konto)))return null
+        if(!p||x.konto&&(!nazwy.has(x.konto)||!zna(x.konto)))return null
         const h=x.pokaz?historia(k.org,x.konto,30).filter(y=>db.prepare('SELECT plan FROM studio_sila_sesje WHERE org=? AND id=?').get(k.org,y.id).plan===p.id):[]
         return {id:x.id,plan:p.id,nazwaPlanu:p.nazwa,zajecia:x.zajecia,kto:x.konto?nazwy.get(x.konto):null,pokaz:!!x.pokaz,...(x.pokaz?{sesje:h.slice(0,8).map(({id,...y})=>y),propozycje:propozycje(p,h.map(y=>y.sesja),dzis(),ciezary(k.org,x.konto))}:{})}
       }).filter(Boolean)

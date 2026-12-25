@@ -5,8 +5,8 @@ Stan na 25.12.2026. Beta to najwyżej 20 osób i ten dokument jej nie zmienia. O
 ## W skrócie
 
 - **Jedna instalacja obsługuje wiele organizacji już dziś.** Kto biega u trenera i ćwiczy w studiu, ma jedno konto, jedną nazwę i jeden kalendarz. Dziennik treningów i plan są osobne w każdej organizacji, bo trener widzi tylko swoją (zadanie 6).
-- **Bezpieczna granica tego wydania: 30 organizacji i 1500 osób na jednym serwerze z dwoma rdzeniami.** To pomiar, nie szacunek.
-- **Dwie rzeczy rosną razem z liczbą wszystkich ludzi na serwerze** i trzeba je zmienić przed setną organizacją: dziennik wizyt i odświeżanie ról.
+- **Granica sprzed zadań 1 i 2: 30 organizacji i 1500 osób na serwerze z dwoma rdzeniami.** Po nich 20 klubów po 1000 klientów działa płynnie na czterech rdzeniach (`dokumenty/STUDIO-OS.md`, „Skala”). Na dwóch rdzeniach nikt tego nie powtórzył.
+- **Dziennik wizyt i odświeżanie ról nie rosną już z liczbą ludzi na serwerze.** Rośnie pamięć i czas startu: 100 tysięcy osób to 3,4 GB i pół minuty.
 - **Serwera nie dzielimy na organizacje**, dopóki pomiar tego nie wymusi. Podział rozbiłby jedno konto i jeden kalendarz.
 
 ## Co ile kosztuje
@@ -22,7 +22,7 @@ Stan na 25.12.2026. Beta to najwyżej 20 osób i ten dokument jej nie zmienia. O
 
 One to jeden proces, więc czas zapisu i czekania dotyczy wtedy wszystkich naraz. Mocniejszy serwer pomoże tylko o tyle, o ile szybszy jest jeden rdzeń.
 
-Kluby z tysiącem klientów, maszynami i raportami mierzy `hosting/pomiar-studia.mjs`. Granica jest ta sama: zapis na zajęcia. Pięć takich klubów działa płynnie, dwadzieścia wymaga zadań 1 i 2 (`dokumenty/STUDIO-OS.md`, „Skala”).
+Kluby z tysiącem klientów, maszynami i raportami mierzy `hosting/pomiar-studia.mjs`. Po zadaniach 1 i 2 dwadzieścia takich klubów działa płynnie (`dokumenty/STUDIO-OS.md`, „Skala”).
 
 Pomiar znalazł brak indeksu: przy każdym żądaniu baza czytała członkostwa wszystkich ludzi na serwerze. Po poprawce czekanie przy 100 organizacjach spadło z 1,8 do 0,7 s.
 
@@ -42,7 +42,7 @@ Pomiar znalazł brak indeksu: przy każdym żądaniu baza czytała członkostwa 
 | Etap | Kiedy | Co trzeba |
 |---|---|---|
 | **A. Jedna instalacja** | do 30 organizacji i 1500 osób | nic ponad to wydanie i listę „Zanim wejdą obce organizacje” |
-| **B. Ta sama instalacja, tańszy zapis** | przed 100 organizacjami | zadania 1 i 2 |
+| **B. Ta sama instalacja, tańszy zapis** | przed 100 organizacjami | zadania 1 i 2, zrobione na gałęzi Studio OS, przed odbiorem |
 | **C. Osobna instalacja dla dużego klienta** | gdy umowa wymaga osobnych danych | zadanie 3. Ten klient ma wtedy własny serwer, kopie i aktualizacje |
 | **D. Podział według zadań, nie według organizacji** | gdy etap B przestanie wystarczać | konto, zgody i dziennik osoby zostają w jednym miejscu, a Studio OS przechodzi do osobnych procesów. Kalendarz osoby już dziś pyta moduły, a niczego sam nie przechowuje (`kalendarz-osoby.mjs`), więc ten podział go nie zmieni |
 
@@ -50,12 +50,12 @@ Przejścia na inną bazę danych dziś nie zalecam. Kosztowałoby więcej niż z
 
 ## Zadania
 
-1. **Dziennik wizyt jako tabela dopisywana.** Właściciel dziennika One: lokalna Astra, z zespołem Studio OS.
+1. **Dziennik wizyt jako tabela dopisywana. Zrobione na `codex/studio-os-intelligent-gym`, czeka na odbiór.** Właściciel dziennika One: lokalna Astra, z zespołem Studio OS.
    - Dziś każdy zapis na zajęcia zapisuje od nowa wizyty wszystkich organizacji. Przy 100 to około 35 MB na jedno kliknięcie.
    - Kontrakt: `seria-sqlite.mjs` dostaje tabelę `wizyty(nr, org, wpis)`, zapis dopisuje wiersz w tej samej transakcji co migawkę profili, a odtworzenie czyta wiersze po kolei. Treść i kolejność wpisów bez zmian. Usunięcie konta zamienia numer osoby w wierszach, tak jak dziś w migawce.
    - Numer budowy bazy rośnie, więc powrót do starszego wydania zapyta o zgodę.
    - Odbiór: przy 100 organizacjach zapis trwa najwyżej dwa razy tyle co przy jednej, a po restarcie stan jest identyczny.
-2. **Odświeżanie tylko zmienionych organizacji.** Klaudiusz I, Genesis.
+2. **Odświeżanie tylko zmienionych organizacji. Zrobione na `codex/studio-os-intelligent-gym`, czeka na odbiór.** Klaudiusz I, Genesis.
    - Dziś zmiana roli, zgody albo nazwy konta przelicza ludzi ze wszystkich organizacji.
    - Kontrakt: dziennik Genesis mówi, których organizacji dotyczą nowe zdarzenia. Zdarzenie bez organizacji dotyczy wszystkich, w których osoba ma rolę. Gdy nie da się tego ustalić, przeliczamy wszystko.
    - Odbiór: wszystkie próby cofniętej zgody i odebranej roli bez zmian, a czekanie przy 100 organizacjach poniżej 0,1 s.
@@ -77,7 +77,8 @@ Przejścia na inną bazę danych dziś nie zalecam. Kosztowałoby więcej niż z
 | Druga osoba, która umie obsłużyć serwer | Filip | brak |
 | Wsparcie i godziny | Filip | nieustalone |
 | Regulamin dla firm i cennik | Filip i prawnik | brak. One nie nalicza i nie fakturuje |
-| Zadania 1, 2, 5 i 6 | jak wyżej | do zrobienia |
+| Zadania 1 i 2 | jak wyżej | zrobione, przed odbiorem |
+| Zadania 5 i 6 | jak wyżej | do zrobienia |
 | Próba pod obciążeniem na docelowym serwerze | Klaudiusz I | po zakupie serwera |
 
 ## Co chroni organizacje przed sobą

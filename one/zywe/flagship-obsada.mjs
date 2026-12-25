@@ -12,6 +12,8 @@ export const PERSONEL=[
   osoba(WLASCICIEL,'Flora Świetlik','wlasciciel',{opis:'Właścicielka. Widzi całą siłownię: mapę na żywo, sprzedaż próbną, serwis i analizy.'}),
   osoba('max','Maks Orzeł','pracownik',{funkcja:'manager',opis:'Manager. Prowadzi dzień klubu, bez rozliczeń firmy.'}),
   osoba('sewer','Sewer Kruczek','pracownik',{funkcja:'technik',opis:'Technik. Naprawy, przeglądy i urządzenia na linii.'}),
+  osoba('igna','Ignacy Dzierzba','pracownik',{funkcja:'manager'}),
+  osoba('bozka','Bożena Pełzacz','pracownik',{funkcja:'technik'}),
   osoba('fela','Fela Srokosz','pracownik',{funkcja:'ksiegowosc',opis:'Księgowość. Finanse bez kartotek klientów.'}),
   ...RECEPCJA.map(([id,n],i)=>osoba(id,n,'pracownik',{funkcja:'recepcja',...(i?{}:{opis:'Recepcja. Wejścia, sprzedaż próbna i goście.'})})),
   ...TRENERZY.map(([id,n],i)=>osoba(id,n,'trener',{funkcja:i<10?'trener':'instruktor',...(i?{}:{opis:'Trenerka. Zajęcia i Studio Arena.'})}))
@@ -45,3 +47,10 @@ export const ZAJECIA=[
   ...co([2,4],'19:15','Razem po pracy','Sala Las',18,'kaja','razem-po-pracy'),...co([0,1,2,3],'20:15','Mobilność wieczorna','Sala Świt',14,'nina','mobilnosc-20'),
   ...co([5,6],'10:00','Wspólna trasa nad jeziorem','Sala Jezioro',20,'lena','wspolna-trasa'),...co([5],'11:30','Trzy razy osiem','Sala Jezioro',12,'hubert','progi'),...co([6],'11:30','Pierwszy raz na bieżni','Sala Las',8,'pola','pierwszy-raz')
 ]
+// Plany siłowe klubu. Ola dostaje swój od trenerki, zajęcia mają obwód.
+const c=(nazwa,powt,kg,rir,przerwa,wiecej={})=>({nazwa,powt,...(kg===null?{}:{kg}),rir,przerwa,...wiecej})
+export const PLAN_OLI={nazwa:'Ola: mocne nogi przed dziesiątką',rodzaj:'bieg',bloki:[
+  {uklad:'serie',rundy:3,przerwa:90,cwiczenia:[c('Przysiad z kettlem',8,12,2,90)]},
+  {uklad:'superseria',rundy:2,przerwa:60,cwiczenia:[c('Wykrok',10,null,3,0),c('Pompki',8,null,2,60)]}
+]}
+export const WIESLAW={wlaczony:true,zart:'delikatnie',szczegoly:'normalnie',godziny:[...Array(5).fill({od:'10:00',do:'20:00',przerwaOd:'14:30',przerwaDo:'15:00'}),{od:'10:00',do:'15:00',przerwaOd:null,przerwaDo:null},null]}

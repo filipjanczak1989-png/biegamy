@@ -10,7 +10,7 @@ export const DOMYSLNE=Object.freeze({wersja:0,wlaczony:true,miejsca:Object.keys(
 // Stany postaci z kontraktu INTEGRACJA-ALIVE.md. Na ekranie wspólnym nie ma troski ani ostrzeżenia. Mapowanie przejmie one/czeslaw/stany.mjs.
 export const STANY=['spoczynek','powitanie','sluchanie','namysl','mowienie','wyjasnianie','motywowanie','radosc','gratulacje','pozegnanie']
 // Zamknięta lista żartów. Wybiera je numer serii, nie los, więc to samo miejsce mówi to samo. Nową listę da Klaudiusz II.
-const ZARTY={przerwa:['Ja też posiedzę. W moim wieku to się należy.','W odpoczywaniu to akurat jestem mistrzem.','Woda dla Ciebie, herbata dla mnie.'],poczatek:['No to do roboty. Ja popatrzę.','Zaczynamy. Wąs już rozgrzany.'],koniec:['Dobra robota. Aż mi się pić zachciało.','Ładnie. Schody do szatni masz gratis.'],poPracy:['Wiesław poszedł już do domu. Zupa stygnie.']}
+const ZARTY={przerwa:['Ja też posiedzę. W moim wieku to się należy.','W odpoczywaniu to akurat jestem mistrzem.','Woda dla Ciebie, herbata dla mnie.'],poczatek:['No to do roboty. Ja popatrzę.','Zaczynamy. Czapka na głowie, można.'],koniec:['Dobra robota. Aż mi się pić zachciało.','Ładnie. Schody do szatni masz gratis.'],poPracy:['Wiesław poszedł już do domu. Zupa stygnie.']}
 const zart=(u,rodzaj,nr)=>u.zart==='bez'?'':' '+ZARTY[rodzaj][nr%ZARTY[rodzaj].length]
 export const ludzie=n=>n===1?'1 osoba':n%10>1&&n%10<5&&(n%100<10||n%100>20)?n+' osoby':n+' osób'
 const kg=n=>String(n).replace('.',',')+' kg'
