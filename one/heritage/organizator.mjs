@@ -20,7 +20,7 @@ export function organizator(db,{katalog,odczyt,zegar=Date.now}){
     wymagaj(klucz(e.org)&&Number.isSafeInteger(e.wersja)&&e.wersja>0)
     return e
   }
-  const raport=odczytAkcji(db,{wydarzenie:znajdz,odczyt,zegar})
+
   // Zamknięcie to decyzja operatora. GET nie może utrwalić niepełnego wyniku.
   db.exec('CREATE TABLE IF NOT EXISTS heritage_ulice_publiczne(org TEXT,id TEXT,nazwa TEXT,html TEXT,PRIMARY KEY(org,id))')
   const arch=db.prepare('SELECT nazwa,html FROM heritage_ulice_publiczne WHERE org=? AND id=?')
@@ -55,9 +55,14 @@ export function organizator(db,{katalog,odczyt,zegar=Date.now}){
       grupy.set(g.id,{opis:nazwa(g.nazwa)+(g.firma?' · '+nazwa(g.firma):''),n:0,m:0})
     }
     let starty=0
+    const teraz=zegar()
+    const stan=rozlicz(o,[],teraz).stan
+    const uczestnicy=stan==='otwarte'?[...e.uczestnicy]:[]
+    const migawka={id,org:e.org,wersja:e.wersja,okno:o,zatwierdzone:true,progi:e.progi,metryKoncowe:e.metryKoncowe,uczestnicy}
+    const raport=odczytAkcji(db,{wydarzenie:()=>migawka,odczyt,zegar:()=>teraz})
     const wynik=raport(id,metry=>{
       for(const [i,m] of metry.entries()){
-        const u=e.uczestnicy[i]
+        const u=uczestnicy[i]
         wymagaj(u.publikacja===true)
         if(u.bieg===true&&m>=e.dystansM)starty++
         if(u.druzyna==null)continue
@@ -67,14 +72,15 @@ export function organizator(db,{katalog,odczyt,zegar=Date.now}){
         g.m+=m
       }
     })
+    wymagaj(stan===rozlicz(o,[],zegar()).stan)
     if(o.zamknieta)wymagaj(wynik.stan==='archiwum'&&wynik.metry===e.metryKoncowe)
     wymagaj(znajdz(id)?.wersja===e.wersja&&Number.isSafeInteger(e.dystansM)&&e.dystansM>0)
     const otwarte=wynik.stan==='otwarte'
     // Przy małej grupie nie pokazujemy podziału, również przez odejmowanie.
-    const jawne=otwarte&&e.uczestnicy.length>=3
+    const jawne=otwarte&&uczestnicy.length>=3
     const metry=otwarte&&!jawne?null:wynik.metry
     const czlonkowie=[...grupy.values()]
-    const reszta=e.uczestnicy.length-czlonkowie.reduce((n,g)=>n+g.n,0)
+    const reszta=uczestnicy.length-czlonkowie.reduce((n,g)=>n+g.n,0)
     const podzial=jawne&&czlonkowie.every(g=>g.n>=3)&&(reszta===0||reszta>=3)
     const sponsorzy=e.sponsorzy.map(s=>{
       wymagaj([s.groszeKm,s.limitGr].every(x=>Number.isSafeInteger(x)&&x>=0))
@@ -90,7 +96,7 @@ export function organizator(db,{katalog,odczyt,zegar=Date.now}){
       (metry===null?'':'<progress aria-label="Cel ulicy" value="'+metry+'" max="'+o.celM+'"></progress>'+
        budynki.slice(0,postep).map(b=>'<img width="72" alt="" src="/assets/miasto/'+b+'.webp">').join(''))+
       '<p>Wirtualny bieg etapowy · '+km(e.dystansM)+' z zatwierdzonych aktywności · limit dzienny '+km(o.limitM)+
-      (jawne&&e.uczestnicy.filter(u=>u.bieg===true).length>=3?' · ukończenia '+starty:'')+'</p>'+
+      (jawne&&uczestnicy.filter(u=>u.bieg===true).length>=3?' · ukończenia '+starty:'')+'</p>'+
       '<h2>Drużyny i firmy</h2>'+czlonkowie.map(g=>'<p>'+g.opis+(podzial?' · '+km(g.m):'')+'</p>').join('')+
       '<h2>Deklaracje sponsorów</h2><p>Bez wpłat i płatności.</p>'+sponsorzy.map(x=>'<p>'+x+'</p>').join('')+'</main></html>'
   }
@@ -98,4 +104,54 @@ export function organizator(db,{katalog,odczyt,zegar=Date.now}){
     (arch.get(org,e.id)||rozlicz(e.okno,[],zegar()).stan!=='archiwum'))
     .map(e=>({id:e.id,nazwa:arch.get(org,e.id)?.nazwa??nazwa(e.nazwa)}))}
 
+}
+
+// Konsola lokalnego operatora. Baza rejestru zawiera wyłącznie publiczne dane
+// akcji. Uczestników i ich bieżące zgody dostarcza host przy każdym odczycie.
+export function rejestrUlic(db,{uczestnicy,odczyt,zegar=Date.now}){
+  db.exec('CREATE TABLE IF NOT EXISTS historia_ulic(id TEXT,wersja INTEGER,dane TEXT NOT NULL,PRIMARY KEY(id,wersja))')
+  const ostatnia=db.prepare('SELECT dane FROM historia_ulic WHERE id=? ORDER BY wersja DESC LIMIT 1')
+  const lista=db.prepare('SELECT dane FROM historia_ulic JOIN (SELECT id,max(wersja) AS wersja FROM historia_ulic GROUP BY id) USING(id,wersja)')
+  const katalog=()=>lista.all().map(r=>{
+    const e=JSON.parse(r.dane)
+    // Nie odczytuj listy uczestników przy wyświetlaniu spisu wydarzeń.
+    return {...e,get uczestnicy(){
+      return e.okno.zamknieta?[]:uczestnicy(e.org,e.id)
+    }}
+  })
+  const widok=organizator(db,{katalog,odczyt,zegar})
+  function zapisz(e){
+    db.exec('SAVEPOINT zmiana_ulicy')
+    try{
+      const stare=JSON.parse(ostatnia.get(e.id)?.dane??'null')
+      wymagaj(klucz(e.org)&&klucz(e.id)&&(!stare||stare.org===e.org)&&e.wersja===(stare?.wersja??0)+1)
+      wymagaj(typeof e.publiczna==='boolean'&&typeof e.okno.zamknieta==='boolean'&&typeof e.okno.wystartowala==='boolean')
+      const {start,koniec,limitM,celM,wystartowala,zamknieta}=e.okno
+      const okno={start,koniec,limitM,celM,wystartowala,zamknieta}
+      rozlicz(okno,[],zegar())
+      wymagaj(Number.isSafeInteger(celM)&&celM>0&&celM<=1e9&&Number.isSafeInteger(e.dystansM)&&e.dystansM>0)
+      const druzyny=e.druzyny.map(g=>{
+        wymagaj(klucz(g.id))
+        return {id:g.id,nazwa:nazwa(g.nazwa),firma:g.firma?nazwa(g.firma):null}
+      })
+      wymagaj(new Set(druzyny.map(g=>g.id)).size===druzyny.length)
+      const sponsorzy=e.sponsorzy.map(s=>{
+        wymagaj([s.limitGr,s.groszeKm].every(n=>Number.isSafeInteger(n)&&n>=0))
+        return {nazwa:nazwa(s.nazwa),limitGr:s.limitGr,groszeKm:s.groszeKm}
+      })
+      const dane={id:e.id,org:e.org,nazwa:nazwa(e.nazwa),okno,dystansM:e.dystansM,druzyny,sponsorzy,zatwierdzone:true,
+        metryKoncowe:zamknieta?e.metryKoncowe:null}
+      if(stare?.okno.zamknieta){
+        const {wersja,publiczna,...arch}=stare
+        wymagaj(JSON.stringify(arch)===JSON.stringify(dane))
+      }else if(zamknieta)wymagaj(e.publiczna&&Number.isSafeInteger(e.metryKoncowe)&&e.metryKoncowe>=0)
+      db.prepare('INSERT INTO historia_ulic VALUES (?,?,?)').run(e.id,e.wersja,JSON.stringify({...dane,wersja:e.wersja,publiczna:e.publiczna}))
+      if(zamknieta&&e.publiczna)widok.zamknij(e.id)
+      db.exec('RELEASE zmiana_ulicy')
+    }catch(err){
+      db.exec('ROLLBACK TO zmiana_ulicy; RELEASE zmiana_ulicy')
+      throw err
+    }
+  }
+  return {zapisz,publiczny:{strona:widok.strona,lista:widok.lista}}
 }
