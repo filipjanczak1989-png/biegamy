@@ -21,7 +21,7 @@ function zamknijModul(){
   otwarty=null
   root.classList.remove('modul')
 }
-async function pokazModul(nazwa,a,postep,dzien){
+async function pokazModul(nazwa,a,postep,dzien,datowane){
   zamknijModul()
   const sterowanie=new AbortController()
   otwarty=sterowanie
@@ -72,7 +72,7 @@ async function pokazModul(nazwa,a,postep,dzien){
     if(e.source!==okno.contentWindow||e.origin!=='null'||sygnal.aborted||sesja!==aktualna)return
     const w=e.data
     if(gra&&w?.typ==='gotowyWorld'){
-      const dzis=a.plan[postep.dzien]
+      const dzis=datowane?.[postep.dzien]?.map(w=>w.typ+(w.minuty?' '+w.minuty+' min':w.metry?' '+w.metry+' m':'')).join(' + ')||a.plan[postep.dzien]
       if(typeof dzis==='string'&&dzis)okno.contentWindow.postMessage({typ:'planWorld',plan:'Dziś w planie: '+dzis+'. Symulacja nie zamyka treningu.'},'*')
     }
     if(tydzien&&w?.typ==='gotowy'){
@@ -122,7 +122,7 @@ async function sciezki(a,datowane){
     el(p,'a','Sprawdź w Moim koncie').href=konto
   }
   if(!lokalny)przycisk(menu,'Generator planu',generatorPlanu)
-  if(!lokalny)for(const t of ['Kalendarz','Czesław Next','World'])przycisk(menu,t,()=>pokazModul(t,a,stan))
+  if(!lokalny)for(const t of ['Kalendarz','Czesław Next','World'])przycisk(menu,t,()=>pokazModul(t,a,stan,undefined,datowane))
   for(const [i,t] of a.plan.entries()){
     if(t!=='Mobilność'||datowane?.[i]?.some(w=>w.typ==='Dzień wolny'))continue
     const n=stan.serie[i]

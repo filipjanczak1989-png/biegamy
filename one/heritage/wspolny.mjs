@@ -393,6 +393,21 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
           p.setAttribute('aria-label',w.title)
         }
       }
+      const dzien=await starsze(()=>api('dzien'))
+      const plan=dzien?.tydzien?.biegowy?.flat()??[]
+      if(plan.length){
+        el(root,'h2','W planie na ten tydzień')
+        for(const [typ,w] of Object.entries(Object.groupBy(plan,x=>x.typ))){
+          const min=w.reduce((n,x)=>n+(x.minuty||0),0)
+          const m=w.reduce((n,x)=>n+(x.metry||0),0)
+          el(root,'p',typ+' × '+w.length+(min?' · '+min+' min':'')+(m?' · '+m/1000+' km':''))
+        }
+      }
+      const gry=await starsze(()=>api('historiaGry'))
+      if(gry?.length){
+        el(root,'h2','World · bieg i rower')
+        el(root,'p','Ukończone pętle w ostatnich '+gry.length+' próbach · '+gry.filter(w=>w.metry===800).length+' · poza odznakami i akcjami.')
+      }
       el(root,'h2','Wydarzenia specjalne')
       const info=await starsze(()=>api('wyzwania'))
       if(info&&!zgodne(post.archiwum,info.wyzwania))return el(root,'p','Rozbieżne definicje wydarzeń. Porównanie wstrzymane.','uwaga')
@@ -433,6 +448,11 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
   const ja=stan.osoby.find(o=>o.id===stan.kto)
   if(typ==='Pojedynki'){
     el(root,'p','Zaproś zawodnika w Profilu. Po akceptacji porównujemy wyłącznie wyniki z okresu pojedynku.')
+    if(stan.ranking?.length){
+      el(root,'h3','Top rywali w pojedynkach z Tobą')
+      el(root,'p','Punkty rywala · 3 za wygraną, 1 za remis. Tylko widoczne rozstrzygnięcia.')
+      for(const r of stan.ranking)el(root,'p',r.miejsce+'. '+r.nazwa+' · '+r.punkty+' pkt · spotkania '+r.mecze)
+    }
     if(!stan.pojedynki.length)el(root,'p','Brak pojedynków.')
     for(const d of stan.pojedynki){
       const a=el(root,'article')
