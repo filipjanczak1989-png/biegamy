@@ -9,12 +9,13 @@ from playwright.sync_api import sync_playwright, expect
 
 ONE = Path(__file__).resolve().parents[2]
 ZRZUTY = Path(sys.argv[1]) if len(sys.argv) > 1 else None
+# timeout jak na prawdziwym serwerze (hosting/gospodarz.mjs): próba czyta plik w trakcie gry i zapis ma na nią poczekać, a nie przepaść.
 SERWER = """import {serwer} from './one/serwer.mjs'
 import {klub} from './one/klub.mjs'
 import {seriaSQLite} from './one/seria-sqlite.mjs'
 import {DatabaseSync} from 'node:sqlite'
 const [,dir,port]=process.argv
-const s=serwer(null,seriaSQLite(dir+'/serie.sqlite'),undefined,null,klub(dir+'/klub.sqlite'),null,new DatabaseSync(dir+'/heritage.sqlite'))
+const s=serwer(null,seriaSQLite(dir+'/serie.sqlite'),undefined,null,klub(dir+'/klub.sqlite'),null,new DatabaseSync(dir+'/heritage.sqlite',{timeout:5000}))
 s.listen(Number(port),'127.0.0.1',()=>console.log(s.address().port))
 process.stdin.resume();process.stdin.on('end',()=>process.exit(0))"""
 SILNIK = """async()=>{
@@ -138,6 +139,16 @@ with tempfile.TemporaryDirectory() as dir, sync_playwright() as pw:
         przycisk.click()
         expect(przycisk).to_have_text('Bieg · sam')
 
+    def ruszaj(przycisk):
+        # Obraz liczony procesorem bywa wolny przy pierwszej klatce. Gra staje wtedy sama i prosi o wznowienie, a człowiek naciska „Wznów”.
+        f.locator(przycisk).click()
+        for _ in range(5):
+            p.wait_for_timeout(600)
+            if plotno.get_attribute('data-pauza') != 'klatka':
+                return
+            f.locator('#pauza').click()
+        raise AssertionError('gra nie rusza, ostatnia klatka %s ms' % plotno.get_attribute('data-opoznienie'))
+
     def przerwa():
         plotno.evaluate("c=>window.dispatchEvent(new Event('blur'))")
         expect(plotno).to_have_attribute('data-pauza', 'widok')
@@ -169,7 +180,7 @@ with tempfile.TemporaryDirectory() as dir, sync_playwright() as pw:
     f.locator('#format').select_option('progresja')
     f.locator('#partner').select_option('3')
     f.locator('#tryb').select_option('trening')
-    f.locator('#start').click()
+    ruszaj('#start')
     biegne()
     f.locator('#nastawa').evaluate("e=>{e.value=e.max;e.dispatchEvent(new Event('input'))}")
     expect(f.locator('#roznica')).to_contain_text('Partner (sym.)')
@@ -196,7 +207,7 @@ with tempfile.TemporaryDirectory() as dir, sync_playwright() as pw:
     assert st.stan() == s
     world()
     expect(f.locator('#atlas')).to_contain_text('1 → 2 → 3')
-    f.locator('#wznow').click()
+    ruszaj('#wznow')
     expect(plotno).to_have_attribute('data-trasa', 'polska')
     m = metry()
     assert int(e['punkt']['m']) <= m <= int(e['punkt']['m']) + 15, m
@@ -208,7 +219,7 @@ with tempfile.TemporaryDirectory() as dir, sync_playwright() as pw:
     zapis(lambda s: s['etap']['punkt']['m'] >= m, 'druga przerwa')
     st.zmien(lambda d: d['etap']['punkt'].update(m=770, t=300))
     world()
-    f.locator('#wznow').click()
+    ruszaj('#wznow')
     biegne()
     f.locator('#nastawa').evaluate("e=>{e.value=e.max;e.dispatchEvent(new Event('input'))}")
     expect(f.locator('#rozwidlenie button[aria-pressed=true]')).to_contain_text('Iten')
@@ -234,7 +245,7 @@ with tempfile.TemporaryDirectory() as dir, sync_playwright() as pw:
     st.zmien(lambda d: d['etap'].update(droga=[0, 1, 2], punkt={'m': 780, 't': 300}))
     for proba in range(2):
         world()
-        f.locator('#wznow').click()
+        ruszaj('#wznow')
         biegne()
         expect(f.locator('#info')).to_contain_text('Meta 2400 m', timeout=60000)
         expect(f.locator('#wznow')).to_be_hidden()
