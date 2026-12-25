@@ -91,7 +91,7 @@ w=x[:nk+nm];jeszcze={k:round(float(a),3) for k,a in zip(NA,w) if a>.02};print(je
 ex=np.zeros((n,3));ex[:NC]=extra
 for sl in(slice(14598,14670),slice(14670,14742)):
   c_=v[sl].mean(0);d_=np.linalg.norm(v[:NC]-c_,axis=1);ob_=np.argsort(d_)[:160];ex[sl]=extra[ob_].mean(0)
-u_=[L[k] for k in('kacl','kacp','warga','podst')];ex[14742:15128]=extra[u_].mean(0)
+u_=[L[k] for k in('kacl','kacp','warga','podst')];ex[14742:15128]=extra[u_].mean(0);ex[14992:15128]+=A([0,-.0015,.0045])   # zęby wyżej i bliżej warg
 jz=sorted({a for q,h in zip(f,g) if h=='helper-tongue' for a,_ in q});ex[jz]=extra[u_].mean(0)
 # pomocnicze siatki (gałki, zęby, język) jadą za najbliższą skórą
 np.savez_compressed(WY+'/podobienstwo.npz',ksztalt=(ex+np.tensordot(w[:nk],np.stack(BA),1)).astype(np.float32),pole=ex.astype(np.float32),kamery=x[nk+nm:].reshape(3,7),usmiech=w[nk:],nazwy=MN,punkty=json.dumps(L),wagi=json.dumps(jeszcze))

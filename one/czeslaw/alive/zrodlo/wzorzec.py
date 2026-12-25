@@ -33,6 +33,13 @@ def dodaj(n,P,T,m,UV=None,sub=0,kolor=None,spaw=True):
   me.materials.append(m);me.polygons.foreach_set('use_smooth',[True]*len(me.polygons));o=bpy.data.objects.new(n,me);SC.collection.objects.link(o)
   if sub:s=o.modifiers.new('s','SUBSURF');s.levels=s.render_levels=sub
   return o
+gl_w=np.zeros(NC)   # łagodniejsza fałda przy skrzydełkach nosa
+for s in 'lp':gl_w=np.maximum(gl_w,np.exp(-((v[:NC]-v[cialo.PUNKTY['idx']['skrz'+s]])**2).sum(1)/2/.010**2))
+kr1=np.concatenate([TB[:,[0,1]],TB[:,[1,2]],TB[:,[2,0]]])
+for _ in range(5):
+  su=np.zeros((NC,3));il=np.zeros(NC)
+  for a_,b_ in((0,1),(1,0)):np.add.at(su,kr1[:,a_],v[kr1[:,b_]]);np.add.at(il,kr1[:,a_],1)
+  v[:NC]+=.6*gl_w[:,None]*(su/np.maximum(il,1)[:,None]-v[:NC])
 for s in 'lp':   # gałka staje w szczelinie powiek, a powieki opinają gałkę
   I_=cialo.PUNKTY['idx'];sr_=(v[I_['pg'+s]]+v[I_['pd'+s]])/2;dd=sr_-OS[s];OS[s]=OS[s]+A([dd[0]*.92,0,dd[2]*.85]);r_=v[:NC]-OS[s];q_=np.linalg.norm(r_,axis=1);kk=np.where((q_<OR*1.055)&(r_[:,1]<OR*.15)&glowa_w)[0];nr=OR*(1.012+.043*np.clip((q_[kk]/OR-.72)/.33,0,1));NB_=normalne(v,TB);wn_=(NB_[kk]*r_[kk]).sum(1)/q_[kk]<.05;nr=np.where(wn_,OR*.97,nr);v[kk]=OS[s]+r_[kk]/q_[kk,None]*nr[:,None]
   print('powieka mm',s,round((v[I_['pg'+s]]-v[I_['pd'+s]])[2]*1000,1),len(kk));[c for c in CZ if c['naz']=='oko_'+s][0]['srodek']=OS[s].copy()
