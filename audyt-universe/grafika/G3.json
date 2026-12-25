@@ -1,0 +1,19 @@
+[
+  {
+    "id": "polska",
+    "geometries": 49,
+    "textures": 3,
+    "tlumienie": 1,
+    "wywolania": 68,
+    "trojkaty": 61600,
+    "programy": 10,
+    "profil": "Low",
+    "skala": 0.64,
+    "szerokosc": 417,
+    "wysokosc": 235,
+    "n": 28,
+    "fps": 17.54,
+    "low": 6.65,
+    "p95": 143.4
+  }
+]

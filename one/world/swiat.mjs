@@ -680,7 +680,7 @@ function azymut(m){
     const stok=Math.atan((szlak(s.m+1).y-szlak(s.m-1).y)/2)
     biegacz.baza.rotation.order='YXZ'
     biegacz.baza.rotation.x=stok
-    biegacz.poza(s,stok,g.stroj)
+    biegacz.poza(s,stok,g.stroj,Math.sin(azymut(s.m+1)-azymut(s.m-1))/2)
     cien.position.copy(v)
     cien.position.y+=.033
     cien.rotation.order='YXZ'
