@@ -27,3 +27,5 @@ W razie regresji zatrzymać proces i uruchomić poprzedni zweryfikowany katalog 
 Do każdego G dołączono audyt-universe/grafika/G*.jpg i JSON z Chromium SwiftShader. To syntetyczna próba portu 960×540, 28 znaczników po rozgrzewce, dt gry 0,1 s. FPS z mediany odstępu wysłania, low z najwolniejszego 1%, p95 w ms. Liczniki dotyczą kadru JPG. Krótka próba nie potwierdza płynności długiego treningu. Każdy etap uruchamia też testy World i v4. SHA w historii git log --format="%H %s".
 
 - G0 • Port U4, odpowiedzialności i profil bazowy. 28/28 testów World i v4. Bazowy U4 bez opcji Świetlika, test sumy portów od G1.
+
+- G1 • Jeden kontekst, rezerwa w idle, migawki U4 i skalowanie CPU. 28/28 testów World i v4. RC4 przeszedł siedem wyborów. Powrót do Polski 55 geometrii i 5 tekstur. Low Polska 22,78 FPS, regresja względem prostszego G0. Rezerwa buduje geometrię na głównym wątku. Przy bramie pozostaje cięcie.

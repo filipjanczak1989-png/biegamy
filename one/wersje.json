@@ -4,7 +4,7 @@
   "logo_transparent.png": "688c3c9aa6011aa9f12aa07478dc8629bdacdfec74b53caf5c9a49c351d3cf09",
   "world/index.html": "3347e84b5068d562bd90d72a8b88e7fd90b901b7fdd9cac8da970ce04256d7ce",
   "world/start.mjs": "3b73a599864910801818760a7f5e6ab0f729986d8ef5adfb417c53004d66383e",
-  "world/swiat.mjs": "b5e1c69dd73de0308742ec400493a47d23c26e7c9b95047f727d1d8ae0e2aa93",
+  "world/swiat.mjs": "58541dc2f73ab6d104d302524f36efa61035ecc50c4de3c22e94761d62e8e602",
   "world/postac.mjs": "6456809d0ed219027328f8dbda3945d5029a82f4def6e02359c325828c3a9fd0",
   "world/styl.css": "c857edf6b28f9047740c5b2e78b34532bc84e2480491e79709c2136a30b86a52",
   "world/gra.mjs": "158ee17f8dad78a984746370b8067ef367dad20eb82df911aea8085f44d18d65",
@@ -29,5 +29,6 @@
   "world/portret.mjs": "93ebee17affdd70ae72be2351b2cde6fd0207297bb40eeb066743d784e57a827",
   "world/trasy.mjs": "d8c0186bf57075839fe3d70a674de99317ec7b4af3922fae3f4f781a3fb2d824",
   "world/atlas.mjs": "81ecbe34aae578ecad5f8d7acd3cc0a7bcb71230b42586caaefb3ee9f9f9b9e7",
-  "one/czeslaw/lokalne.mjs": "12e88a901d932c7aeca87239fc85a21cbadc2d9220ab2cc7d776f9e529db1000"
+  "one/czeslaw/lokalne.mjs": "12e88a901d932c7aeca87239fc85a21cbadc2d9220ab2cc7d776f9e529db1000",
+  "world/jezioro.mjs": "91caa2f5f7262ad645fc4a6b6c7b38fc617ea50c02642d984dd8b06023448a26"
 }
