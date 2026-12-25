@@ -1433,8 +1433,12 @@ function tablicaAreny(k){
     }
     async function odswiez(){
       if(n!==runda||!tab.isConnected||moja!==sesja)return
-      try{await pokazStan('widok',n)}catch{
+      try{await pokazStan('widok',n)}catch(e){
         if(n===runda&&moja===sesja&&tab.isConnected){
+          if(e.message==='403'){
+            startAreny=null
+            return void el(Object.assign(tab,{textContent:''}),'p','Ten pokój jest już zamknięty. Poproś o nowy kod.')
+          }
           tab.textContent='Brak potwierdzenia. Ponawiam odczyt…'
           setTimeout(odswiez,5000)
         }

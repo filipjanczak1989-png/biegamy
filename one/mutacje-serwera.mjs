@@ -84,8 +84,7 @@ const lista=[
   ["hosting/polecenie.mjs","  }catch{return {stan:'nie odpowiada'}}\n","  }finally{}\n",H]
 ]
 // Świadomie poza listą, bo zepsuty kod zachowuje się tak samo:
-// - wzory pól numer, blad, czas, wydanie i kod (przy zapisie powstają z kodu, a obcy wiersz odpada już na jednym innym polu),
-// - katalog cudzego pliku w śladzie (adres spoza One odpada na wzorze ramki i na pytaniu, czy taki plik jest u nas).
+// wzory pól numer, blad, czas, wydanie i kod (przy zapisie powstają z kodu, a obcy wiersz odpada już na jednym innym polu).
 const testy=[D,H],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 for(const n of testy)if(!(await przebieg([adresTestu(n)])).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)

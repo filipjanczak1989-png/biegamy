@@ -64,12 +64,13 @@ test('dane osób nie wchodzą do dziennika żadną drogą: treść, ślad, nazwa
     d.zglos(Error(x),{typ:'treningi'})
     d.zglos(TypeError(`Cannot read properties of undefined (reading '${x}')`),{typ:'treningi'})
     d.zglos(zlap(()=>JSON.parse('{"imie":'+x)),{typ:'treningi'})
-    d.zglos(Object.assign(Error('x'),{name:x,code:x,stack:x}),{typ:x,podtyp:x,praca:x})
+    assert.ok(d.zglos(Object.assign(Error('x'),{name:x,code:x,stack:x}),{typ:x,podtyp:x,praca:x}),'nieznana nazwa nie gubi błędu')
     d.zglos(Object.assign(Error('x'),{code:'E'+x.toUpperCase().replace(/\W/g,''),kod:x}),{typ:'heritage',podtyp:x})
     // Treść udaje ślad: wskazuje istniejący plik i podaje „funkcję”.
     d.zglos(Error(x+'\n    at '+x.replace(/\W/g,'')+' ('+new URL('./serwer.mjs',import.meta.url).href+':1:1)'),{typ:'treningi'})
     // Treść zmieniona po utworzeniu wyjątku: ślad ma starą treść, więc nie da się jej odciąć.
     const zmieniony=Error(x+'\n    at '+x.replace(/\W/g,'')+' ('+new URL('./serwer.mjs',import.meta.url).href+':1:1)')
+    void zmieniony.stack
     zmieniony.message='inna'
     d.zglos(zmieniony,{typ:'treningi'})
     d.zglos(Object.assign(Error('x'),{cause:Error(x),dane:{imie:x},errors:[Error(x)]}),{typ:'treningi',q:{notatka:x},sesja:x})
@@ -99,6 +100,9 @@ test('ślad zna tylko nasze pliki, bez katalogu na dysku i bez cudzego kodu',t=>
     assert.ok(e.stack.includes('obcy.mjs'))
     assert.ok(slad.length&&slad.every(r=>/^diagnostyka\.test\.mjs:\d+/.test(r)),slad.join())
     assert.ok(!slad.join().includes(s.dir)&&!slad.join().includes('file:')&&!slad.join().includes('/'))
+    // Cudzy adres tej samej długości co nasz, zakończony nazwą naszego pliku, nadal jest cudzy.
+    const nasz=new URL('./',import.meta.url).href
+    assert.deepEqual(sladBledu({message:'x',stack:'Error: x\n    at a (file:///'+'x'.repeat(nasz.length-8)+'serwer.mjs:3:4)'}),[])
     // Ramka z naszym adresem, ale plikiem, którego nie ma, nie wchodzi.
     assert.deepEqual(sladBledu({message:'x',stack:'Error: x\n    at a ('+new URL('./nie-ma-mnie.mjs',import.meta.url).href+':3:4)'}),[])
     assert.deepEqual(sladBledu({message:'x',stack:'Error: x\n    at a ('+new URL('./serwer.mjs',import.meta.url).href+':3:4)'}),['serwer.mjs:3 a'])
@@ -150,6 +154,8 @@ test('częstotliwość jest pełna, a plik krótki: 20 wpisów na godzinę, pote
   assert.deepEqual([w.filter(x=>x.co==='blad').length,w.filter(x=>x.co==='seria').map(x=>x.ile)],[21,[30,5]])
   assert.equal(w.find(x=>x.ile===5).czas,'2026-12-25T10:59:59Z','powtórki należą do swojej godziny')
   assert.equal(d.stan().godzina,1)
+  s.czekaj(H)
+  assert.deepEqual([d.stan().godzina,d.stan().dzis],[0,56],'cicha godzina kończy alarm')
   // Po restarcie częstotliwość czyta się z plików.
   const po=s.nowy(),p=po.paczka()
   assert.equal(po.stan().dzis,56)
@@ -211,9 +217,9 @@ function dyskZ(usterka){
 test('pełny dysk: serwer dostaje numer jak zawsze, wpisy czekają w pamięci i wracają na dysk w kolejności',t=>{
   let pelny=false
   const s=srodowisko(t,{dysk:dyskZ((n,[plik,tresc])=>{
-    if(!pelny||n!=='appendFileSync')return
+    if(!pelny||n!=='appendFileSync'||!tresc)return
     // Prawdziwy pełny dysk potrafi przyjąć pół wiersza.
-    if(tresc)fs.appendFileSync(plik,tresc.slice(0,40))
+    fs.appendFileSync(plik,tresc.slice(0,40))
     throw Object.assign(Error('ENOSPC: no space left on device, write /srv/Zofia Testowa'),{code:'ENOSPC'})
   })}),d=s.nowy()
   const numery=[d.zglos(pustaWartosc(),{typ:'treningi'})]

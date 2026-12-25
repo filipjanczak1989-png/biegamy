@@ -326,7 +326,7 @@ function drogowskaz(){
   if(nr>=wyprawa.n||g.s.m<600||wyprawa.naped==='studio')return
   if(!wyb.hidden)return
   wyb.hidden=false
-  wyb.replaceChildren()
+  wyb.textContent='Za bramą '
   for(const [j,n] of kierunki(i).entries()){
     const b=document.createElement('button')
     b.textContent=(j?'← ':'→ ')+szlaki[n].nazwa.split(' ·')[0]
