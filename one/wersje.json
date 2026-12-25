@@ -2,11 +2,11 @@
   "kalendarz.html": "f6d2229bcf6a9add732275c125e9486e87ca8964a5e223cb9ed2c8f9cb2e106f",
   "css/styl-biegamy.css": "ee45a46a5d5f9c634ace9c3a27ca326532a9abfa5641a477d7894b090bbba742",
   "logo_transparent.png": "688c3c9aa6011aa9f12aa07478dc8629bdacdfec74b53caf5c9a49c351d3cf09",
-  "world/index.html": "cd8f923559931ccdbc1595b73fe9afe15e8030faa3425387693982397331c310",
-  "world/start.mjs": "d71aa3b725230e0d5e577742445ffdfaadd3f032e1d4351daa253e651f98db38",
-  "world/swiat.mjs": "ad2feb6bbfe9afccf967527b33bc5dff59e7c768b9675dd0fda2960df261f78d",
-  "world/postac.mjs": "2b27d399dcd63d178afceb0e220ae0bb068665c23674e1a71b88b5f03e581b5c",
-  "world/styl.css": "c857edf6b28f9047740c5b2e78b34532bc84e2480491e79709c2136a30b86a52",
+  "world/index.html": "65685de2991360fff5bcdd82cf1c9f787d332bd1b2671c1a98be25bb15af4fdd",
+  "world/start.mjs": "03d487fc360b18935f7e5355d6c96777865237787bfa5d90adad1c93341b7c97",
+  "world/swiat.mjs": "7d90c8fedb8727021f5451c3cdf5989cc19f74fdc4748e2270f1827a0fae7ad8",
+  "world/postac.mjs": "6456809d0ed219027328f8dbda3945d5029a82f4def6e02359c325828c3a9fd0",
+  "world/styl.css": "a54d517ad5489b56a877b4712ac3b87faa123e02f07b4e60eec9c0063a36277f",
   "world/portret.mjs": "93ebee17affdd70ae72be2351b2cde6fd0207297bb40eeb066743d784e57a827",
   "world/gra.mjs": "fc8ac656a84ec88f76c7a904c2b399d430ab5ce36f32008d95b4e08e6d464970",
   "world/trasy.mjs": "d8c0186bf57075839fe3d70a674de99317ec7b4af3922fae3f4f781a3fb2d824",
@@ -29,5 +29,6 @@
   "js/odznaki-katalog.js": "9cdb12d571b1263824239dc572432821a35152e224055ca02ffe5207bc7d0f69",
   "supabase/functions/_shared/reguly-treningow.mjs": "0c13a6701b3c348fb69b451a5118f9a85cb776627c2d055c9134a88bf2ddb1a7",
   "world/atlas.mjs": "e6de9213ab6d2ff9b8fea9f1f38619d23dfd0bcbfde9fc01e753f73ad7b7d15d",
-  "one/czeslaw/lokalne.mjs": "b6e02e58ea1db1a1a7840f15df36ac1cc74f46517eb15d0a38c8e5224a9df470"
+  "one/czeslaw/lokalne.mjs": "b6e02e58ea1db1a1a7840f15df36ac1cc74f46517eb15d0a38c8e5224a9df470",
+  "world/jezioro.mjs": "4218c1e8650a89c27ec5a439f675b93f1f7eb09d5f6015d3431df6ab21700cba"
 }

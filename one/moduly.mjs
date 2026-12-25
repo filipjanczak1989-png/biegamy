@@ -9,9 +9,10 @@ const NEXT={wlasciciel:'zespół Czesława',galaz:'codex/czeslaw-next-1.0',commi
 // zapowiedz: słowa, które muszą stać w polityce prywatności. Bez nich moduł działa tylko tam, gdzie nie ma dokumentów, czyli na danych syntetycznych.
 // testy i proby: wyłącznie własne próby modułu. Gdy moduł jest niedopuszczony, nie zatrzymują odbioru całości (convergence/kandydat.mjs).
 export const MODULY=Object.freeze([
-  {id:'world',nazwa:'World',stan:'laboratorium',wlasciciel:'Astra Cloud',galaz:'codex/universe-3',commit:'2c3aab5018cee918d29548093e33dc5bb7bff8ea',
+  // Mechanika i wyprawy z codex/universe-3, obraz doliny Świetlika z codex/world-beyond-reality (c38d7726), złożone w jedną scenę.
+  {id:'world',nazwa:'World',stan:'laboratorium',wlasciciel:'Astra Cloud (mechanika), lokalna Astra (obraz)',galaz:'codex/universe-3',commit:'2c3aab5018cee918d29548093e33dc5bb7bff8ea',
     czyta:'opis dnia z planu i długości jego odcinków, bez danych osoby',zapisuje:'wynik wirtualny na koncie zawodnika',polecenia:['wynikGry'],testy:['one/world/test.mjs'],proby:['--world'],
-    adresy:['index.html','start.mjs','gra.mjs','trasy.mjs','swiat.mjs','postac.mjs','portret.mjs','styl.css','atlas.mjs','lokalne.mjs','three.module.js','three.core.js','logo.png'].map(n=>'/world/'+n)},
+    adresy:['index.html','start.mjs','gra.mjs','trasy.mjs','swiat.mjs','postac.mjs','portret.mjs','styl.css','atlas.mjs','jezioro.mjs','lokalne.mjs','three.module.js','three.core.js','logo.png'].map(n=>'/world/'+n)},
   {id:'czeslaw-next',nazwa:'Czesław Next',stan:'laboratorium',...NEXT,czyta:'nic',zapisuje:'nic',polecenia:[],testy:[],proby:[],adresy:['/next.html']},
   {id:'czeslaw-prowadzenie',nazwa:'Czesław prowadzi ćwiczenia',stan:'dopuszczony',...NEXT,czyta:'mobilność z planu i trening wizyty w studiu',zapisuje:'potwierdzone powtórzenia, przez zwykłe polecenia One',polecenia:[],testy:['one/next/test.mjs'],proby:[],
     adresy:['/prowadzenie.mjs','/podcast.html','/podcast.css','/gesty.css','/napis.js','/world/alive.js','/world/alive.css','/world/postac.css','/silnik/']},

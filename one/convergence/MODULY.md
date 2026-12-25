@@ -17,7 +17,7 @@ World, Czesław Next i inne moduły powstają obok One, mają własnych właści
 
 | Moduł | Stan | Co musi się stać |
 |---|---|---|
-| World, wydanie Universe 3.0 (wyprawy do 40 km, partner, odcinki z planu) | laboratorium | odbiór na prawdziwej karcie graficznej i telefonie |
+| World: wyprawy Universe 3.0 i obraz doliny Świetlika w jednej scenie | laboratorium | odbiór na prawdziwej karcie graficznej i telefonie; przyjęcie złożenia przez obie Astry. Pogoda i jakość grafiki są jedne dla menu i panelu „Widok”, a na procesorze najwyżej Low |
 | Arena, zapisane wyprawy i drużyny World | tylko laboratorium | zdanie w polityce prywatności o kodzie drużyny (osoby z tym samym kodem widzą nawzajem swoje czasy, bez nazw), odbiór w sieci z dwoma studiami. Dane są już w mapie danych: znikają z kontem i są w jego kopii |
 | Czesław Next | laboratorium | zostaje pokazem na przykładowych danych |
 | Czesław, prowadzenie ćwiczeń | dopuszczony | nic. Prowadzi mobilność z planu i trening wizyty w studiu |
