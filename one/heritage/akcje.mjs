@@ -43,14 +43,15 @@ export function odczytAkcji(db,{wydarzenie,odczyt,odczytOdchodzacego=odczyt,zega
     wymagaj(Number.isSafeInteger(metry)&&metry>=0)
     m.sprawdzAktualnosc()
     const skrot=createHash('sha256').update(JSON.stringify([e.org,e.id,znak])).digest('hex')
-    db.exec('BEGIN IMMEDIATE')
+    const wewnatrz=db.isTransaction
+    db.exec(wewnatrz?'SAVEPOINT usun_wklad':'BEGIN IMMEDIATE')
     try{
       const nowe=pokwituj.run(...klucz,skrot).changes===1
       if(nowe&&metry)dopisz.run(...klucz,metry)
-      db.exec('COMMIT')
+      db.exec(wewnatrz?'RELEASE usun_wklad':'COMMIT')
       return {zachowano:nowe?metry:0,powtorka:!nowe}
     }catch(err){
-      db.exec('ROLLBACK')
+      db.exec(wewnatrz?'ROLLBACK TO usun_wklad; RELEASE usun_wklad':'ROLLBACK')
       throw err
     }
   }

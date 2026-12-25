@@ -67,3 +67,21 @@ test('Miesiąc bez obowiązku serii ani premii za liczbę treningów',()=>{
  assert.equal(s.miesiac,3)
  assert.equal(s.xp,30)
 })
+import {sumaPoUsunieciu} from '../one/heritage/miasto-one.mjs'
+import {odczytAkcji} from '../one/heritage/akcje.mjs'
+test('Miasto • migracja jednej sumy V3, ponowienie i odmowa dodania spornych sald',()=>{
+ const db=new DatabaseSync(':memory:')
+ try{
+   db.exec("CREATE TABLE u3_suma(org TEXT,id TEXT,metry INTEGER,n INTEGER,PRIMARY KEY(org,id));INSERT INTO u3_suma VALUES('bm','las',3500,3)")
+   const e={org:'bm',id:'las',zatwierdzone:true,wersja:1,uczestnicy:[],okno:{start:'2026-03-28',koniec:'2026-03-31',limitM:5000,celM:15000,wystartowala:true,zamknieta:false}}
+   for(let i=0;i<2;i++){
+     const {suma}=sumaPoUsunieciu(db)
+     assert.deepEqual(suma('bm','las'),{metry:3500,n:3})
+     const raport=odczytAkcji(db,{wydarzenie:()=>e,zegar:()=>Date.parse('2026-03-30T12:00Z')})
+     assert.equal(raport('las').metry,3500)
+   }
+   db.exec('UPDATE u3_suma SET metry=500')
+   assert.throws(()=>sumaPoUsunieciu(db))
+   assert.equal(db.prepare('SELECT metry FROM u3_suma').get().metry,500)
+ }finally{db.close()}
+})

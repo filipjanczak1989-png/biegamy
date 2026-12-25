@@ -82,7 +82,7 @@ export function organizator(db,{katalog,odczyt,zegar=Date.now}){
     // Przy małej grupie nie pokazujemy podziału, również przez odejmowanie.
     const anonim=suma(e.org,id)
     const jawne=otwarte&&uczestnicy.length+anonim.n>=3
-    const metry=otwarte?(jawne?wynik.metry+anonim.metry:null):wynik.metry
+    const metry=otwarte?(jawne?wynik.metry:null):wynik.metry
     wymagaj(metry===null||Number.isSafeInteger(metry))
     const tablica=uczestnicy.filter(u=>u.tablica===true).map(u=>nazwa(u.alias)).slice(0,40)
     const czlonkowie=[...grupy.values()]
