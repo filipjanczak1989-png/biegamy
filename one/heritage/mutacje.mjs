@@ -3,6 +3,7 @@ import '../bramka-mutacji.mjs'
 import {registerHooks} from 'node:module'
 import {spawnSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
+import {samWzorce} from '../wzorce-usterek.mjs'
 const mutacje=[
   ['one','fable','poprzednie.every(w=>znane.has(w.para))','true'],
   ['spolecznosc','fable',".filter(d=>d.stan==='oczekuje').length<oczekujace",".filter(d=>d.stan==='oczekuje').length<=oczekujace"],
@@ -30,6 +31,7 @@ const mutacje=[
   ['spolecznosc','most','q.zgoda===true&&q.wersja','true&&q.wersja'],
   ['akcje','akcje','!osoby.has(m.konto)','true']
 ]
+samWzorce(mutacje.map(([plik,,z])=>[new URL('./'+plik+'.mjs',import.meta.url),z]))
 if(process.env.HERITAGE_MUTACJA!==undefined){
   const [plik,,przed,po]=mutacje[Number(process.env.HERITAGE_MUTACJA)]
   registerHooks({load(url,ctx,next){

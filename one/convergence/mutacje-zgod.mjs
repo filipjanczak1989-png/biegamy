@@ -2,6 +2,7 @@ import '../bramka-mutacji.mjs'
 import {readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {przebieg,usterka} from '../genesis/przebieg.mjs'
+import {samWzorce} from '../wzorce-usterek.mjs'
 
 // Mutacje zgód na dane o zdrowiu: decyzja osoby, bramka przed zapisem, widok trenera, usuwanie po cofnięciu, kopie zapasowe i wersje tekstu.
 // Element: plik, wzorzec, zamiana, plik testów uruchamiany najpierw. Mutacja przeżywa dopiero po wszystkich.
@@ -131,6 +132,7 @@ const lista=[
   ['../dziennik-jedzenia.mjs',"filter(d=>d.data>dzienZgody)","filter(d=>d.data>=dzienZgody)",D],
   ['../zespol-trenera.mjs',"p.poczatekZakresu?.(s,a.id,'odczucia')??0,p.poczatekZakresu?.(s,a.id,'bol')??0,","",C],
 ]
+samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 const testy=[Z,K,J,T,R,H,P,G],adresTestu=n=>fileURLToPath(new URL('../'+n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 for(const n of testy)if(!(await przebieg([adresTestu(n)],{limit:DLUGI,test:240000})).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)

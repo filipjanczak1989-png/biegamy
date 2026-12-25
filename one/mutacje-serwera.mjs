@@ -2,6 +2,7 @@ import './bramka-mutacji.mjs'
 import {readFileSync,writeFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {przebieg,usterka} from './genesis/przebieg.mjs'
+import {samWzorce} from './wzorce-usterek.mjs'
 
 // Celowe usterki w tym, czego nie widać na ekranie: dziennik błędów serwera, jego awarie i praca przy padającym serwerze. Testy muszą wykryć każdą.
 // Czwarty element wskazuje plik testów uruchamiany najpierw.
@@ -90,6 +91,7 @@ const lista=[
   ["platforma.mjs","wymagaj(pokryte&&z.lista.length<z.limit&&!z.lista.includes(k.id),409)","wymagaj(pokryte&&!z.lista.includes(k.id),409)",N],
   ["dziennik-aktywnosci.mjs","&&pola(stara)===pola({...w,zegarek:stara.zegarek}))return {id,nowy:false}","&&false)return {id,nowy:false}",N]
 ]
+samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 // Świadomie poza listą, bo zepsuty kod zachowuje się tak samo:
 // wzory pól numer, blad, czas, wydanie i kod (przy zapisie powstają z kodu, a obcy wiersz odpada już na jednym innym polu).
 const testy=[D,H,N],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))

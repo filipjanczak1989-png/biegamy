@@ -2,6 +2,7 @@ import '../bramka-mutacji.mjs'
 import {readFileSync} from 'node:fs'
 import {przebieg,usterka} from '../genesis/przebieg.mjs'
 import {fileURLToPath} from 'node:url'
+import {samWzorce} from '../wzorce-usterek.mjs'
 
 // Mutacje spoiwa Convergence i prób kontraktu w plikach Astr. Testy muszą wykryć każdą.
 // Czwarty element wskazuje plik testów uruchamiany najpierw. Mutacja przeżywa dopiero po wszystkich.
@@ -607,14 +608,14 @@ const lista=[
   ["tozsamosc.mjs","        przedZamknieciem?.(konto)\n","",MD],
   ["../serwer.mjs","ulica&&bazaHeritage&&tozsamosc?.laboratorium&&","ulica&&bazaHeritage&&tozsamosc&&",MD],
   // Wiesław: ból poza pamięcią i bez propozycji, a słowa trenera tylko w oknie One.
-  ["../czeslaw/silnik.mjs","zrodlo:'brak',czesci:uloz(bol),zdrowie:true}","zrodlo:'brak',czesci:uloz(bol)}",TD],
-  ["../czeslaw/silnik.mjs","const bol=o.dzialania?oBolu(T,k.rola!=='zawodnik'):null","const bol=null",TD],
+  ["../czeslaw/silnik.mjs","czesci:uloz(bol.czesci),zdrowie:true,","czesci:uloz(bol.czesci),",TD],
+  ["../czeslaw/silnik.mjs","const bol=o.dzialania?objawy(T,k.rola!=='zawodnik'):null","const bol=null",TD],
   ["../czeslaw-most.mjs",":{...dlaPowierzchni(w,powierzchnia),",":{...dlaPowierzchni(w,powierzchnia),...(notatka?{notatka}:{}),",TD],
   // Wiesław nie mówi o dniu, którego nie sprawdził, że jest wolny, i odróżnia to, co było, od tego, co będzie.
   ["../czeslaw/silnik.mjs","          if(poNiedzieli(T,ktx['plan-tygodnia']))ktx['plan-dalej']=await daj('plan-dalej')\n","",TD],
   ["../czeslaw/dzialania.mjs","dni.some(x=>x>=p.do)?await d('plan-dalej'):null","dni.some(x=>x>=p.do)?null:null",TD],
   ["../czeslaw/dzialania.mjs","' masz już w planie: '+lista(juz)+'.'):widzi(p,data)?F(","' masz już w planie: '+lista(juz)+'.'):true?F(",TD],
-  ["../czeslaw/osobowosci.mjs","zawodnik:['plan-tygodnia','plan-dalej',","zawodnik:['plan-tygodnia',",TD],
+  ["../czeslaw/osobowosci.mjs","'rekordy-pelne','plan-tygodnia','plan-dalej',","'rekordy-pelne','plan-tygodnia',",TD],
   ["../czeslaw/lokalne.mjs","za&&MINIONY.test(t)?przesun(d,-7):","",TD],
   // Trener pyta o jednego zawodnika: bez cudzych notatek i bez udawania, że sen czy jedzenie to pytanie o plan. Grafik bez wzorów cyklu.
   ["../czeslaw/lokalne.mjs","...(n&&!daj.trener?{notatka:n}:{})","...(n?{notatka:n}:{})",TD],
@@ -640,6 +641,7 @@ const lista=[
   ["../genesis/most-one.mjs","if(!konteksty.has(id))wynik.konta.push({id,role:[]})","if(false)wynik.konta.push({id,role:[]})",MG],
   ["../convergence/mapa-danych.mjs","json_set(wpis,'$.klient',","json_set(wpis,'$.inny',",U]
 ]
+samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 // Poza listą, bo usunięcie nie zmienia wyniku:
 // - kontrola roli w otworz i przelacz oraz usunięcie starego uchwytu (powielają odmowę platformy One),
 // - kontrola zarządcy przy zapros, zaproszenia i nazwaOrganizacji (powielają odmowę Genesis),

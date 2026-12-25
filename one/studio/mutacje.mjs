@@ -1,3 +1,4 @@
+import '../bramka-mutacji.mjs'
 // Każda zmiana psuje jedno zabezpieczenie Studio OS. Testy muszą ją zauważyć. Zapisuje w plikach, więc uruchamiaj w osobnej kopii kodu.
 // Poza listą: organizacja przy odprawie w karnety.mjs. To drugi zamek, bo obcą osobę odrzuca też klientOk.
 // Druga taka: unieważnienie odczytu wejść w karnety.mjs, bo żadne dzisiejsze polecenie nie liczy wejść po ich zapisaniu.
@@ -6,6 +7,7 @@
 import {readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {przebieg,usterka} from '../genesis/przebieg.mjs'
+import {samWzorce} from '../wzorce-usterek.mjs'
 const O='obiekt',G='granice',K='karnety',C='centrum',U='urzadzenia',Z='zywe',P='produkt',I='innowacje',KA='silownia-kasa',RE='silownia-recepcja',HA='silownia-hala',AR='silownia-arena',RO='silownia-rozwoj',CZ='silownia-czeslaw',SI='silownia-sila',WI='silownia-wieslaw',KR='silownia-kreator'
 const lista=[
   ['index.mjs',"wymagaj(kto.includes(k.kim)&&!(k.kierownik&&CALA_ORGANIZACJA.includes(typ)),403)","",O],
@@ -80,6 +82,7 @@ const lista=[
   ['kreator.mjs',"wymagaj(q.lokalizacje.length===1||k.ma('multi'),403","wymagaj(true,403",KR],
   ['kreator.mjs',"if(q.sprawdz)throw COFNIJ","",KR]
 ]
+samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 const [cz,ile]=/^\d+\/\d+$/.test(process.argv[2]??'')?process.argv[2].split('/').map(Number):[1,1]
 const plikTestu=n=>[fileURLToPath(new URL('../studio-os-'+n+'.test.mjs',import.meta.url))]
 const wszystkie=[G,O,K,C,U,Z,P,I,KA,RE,HA,AR,RO,CZ,SI,WI,KR]

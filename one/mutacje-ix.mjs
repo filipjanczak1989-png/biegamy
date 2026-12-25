@@ -3,6 +3,7 @@ import './bramka-mutacji.mjs'
 import {spawnSync} from 'node:child_process'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
+import {samWzorce} from './wzorce-usterek.mjs'
 
 const grupy=[
   ['bramka-fit.test.mjs','bramka-fit.mjs',[
@@ -200,6 +201,7 @@ const grupy=[
     ['if(meta)dt=(petla-s.m)/s.v','']
   ]]
 ]
+samWzorce(grupy.flatMap(([,plik,zmiany])=>zmiany.map(([z])=>[new URL(plik,import.meta.url),z])))
 
 function uruchom(test,plik,z,na){
   const opcje=['--test','--test-reporter=tap',test]

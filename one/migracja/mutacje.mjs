@@ -2,6 +2,7 @@ import '../bramka-mutacji.mjs'
 import {readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {przebieg,usterka} from '../genesis/przebieg.mjs'
+import {samWzorce} from '../wzorce-usterek.mjs'
 
 // Mutacje narzędzi przejścia. Testy muszą wykryć każdą. Czwarty element to plik testów uruchamiany najpierw,
 // mutacja przeżywa dopiero po wszystkich. Wymaga Postgresa i programu caddy: node one/migracja/mutacje.mjs [od-do]
@@ -50,7 +51,7 @@ const lista=[
   ['powrot.mjs',"widok&&widok!=='publiczny'&&o.a.is_public===true","false",P],
   ['powrot.mjs',"&&(wazna.get(m.konto+'\\n'+m.id)??'ważna')==='ważna'","",P],
   ['powrot.mjs',"zapiszSql(nowe,zmiany.filter(z=>z.zgodne),","zapiszSql(nowe,zmiany,",P],
-  ['powrot.mjs',"    raport.zostajeWOne=resztaModulow(czytaj,org,osoba)\n","    raport.zostajeWOne={}\n",P],
+  ['powrot.mjs',"    raport.zostajeWOne=resztaModulow(czytaj,org,osoba,dziennikWizyt(bazy.serie))\n","    raport.zostajeWOne={}\n",P],
   ['powrot.mjs',"tabela==='zdarzenia'||ROZLICZONE[baza].includes(tabela)||","tabela==='zdarzenia'||",P],
   ['powrot.mjs',"dawny&&dawny!==obecny&&o.a.coach_id===dawny.sub","false",P],
   // Historia w One: tylko ta osoba, jedna decyzja, bez pól wewnętrznych.
@@ -184,6 +185,7 @@ const lista=[
   ['../convergence/dawne.mjs',"dane.od<=dzis&&(!dane.do||dane.do>=dzis)?stronaAkcji(dane.skrot):null","stronaAkcji(dane.skrot)",W],
   ['../convergence/dawne.mjs',"dane.od<=dzis&&(!dane.do||dane.do>=dzis)?stronaAkcji(dane.skrot):null","null",W]
 ]
+samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 const testy=[Z,O,P,C,X,K,N,L,Q,W],adresTestu=n=>fileURLToPath(new URL('../'+n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 for(const n of testy)if(!(await przebieg([adresTestu(n)])).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)

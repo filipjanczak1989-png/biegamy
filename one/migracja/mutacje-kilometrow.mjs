@@ -2,6 +2,7 @@ import '../bramka-mutacji.mjs'
 import {readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {przebieg,usterka} from '../genesis/przebieg.mjs'
+import {samWzorce} from '../wzorce-usterek.mjs'
 
 // Mutacje zasady „ten sam trening” i wszystkiego, co z niej korzysta: dziennika, pytań do zawodnika, licznika akcji, powrotu i opisu migawki.
 // Element: plik, wzorzec, zamiana, plik testów, wzór nazwy testu uruchamianego najpierw. Mutacja przeżywa dopiero po wszystkich plikach testów.
@@ -149,6 +150,7 @@ const lista=[
   ['../heritage/wspolny.mjs',"el(opis,'p','Stan z '+a.naDzien+' · '","el(opis,'p',(a.naZywo?'Stan z '+a.naDzien:'Zestawienie organizatora')+' · '",R,'audyt H1'],
   ['../convergence/mapa-danych.mjs',"map(({klucze,stoi,dawny,...z})=>","map(({klucze,stoi,...z})=>",R,'nie wierzy na słowo']
 ]
+samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 // Poza listą, bo druga kontrola daje tę samą odmowę: cudze pytanie po numerze (wpisu z tego pytania osoba nie ma w swojej historii).
 if(!(await import('../supabase-test/postgres.mjs')).jestPostgres)
   throw Error('Brak PostgreSQL dla prób migracji. Przerwano przed uruchomieniem testów i zapisem plików.')

@@ -3,6 +3,7 @@ import {createHash} from 'node:crypto'
 import {readFileSync,writeFileSync} from 'node:fs'
 import {spawnSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
+import {samWzorce} from '../../wzorce-usterek.mjs'
 
 // Celowe usterki World i Areny, których nie widać bez przeglądarki: wznowienie, brama, licznik, układ na telefonie i wspólny pokój.
 // Każdą musi wykryć próba na prawdziwej stronie. Awaria samej próby (brak Chrome, błąd składni) nie liczy się jako wykrycie.
@@ -31,6 +32,7 @@ const lista=[
   ['arena.mjs',"      u.kiedy=teraz\n","",A]
 ]
 const adres=p=>fileURLToPath(new URL('../../'+p,import.meta.url))
+samWzorce(lista.map(([plik,z])=>[adres(plik),z]))
 // Serwer nie wydaje pliku World, którego suma nie zgadza się z wersje.json. Bez nowej sumy każda usterka byłaby „wykryta” przez pustą stronę.
 const WERSJE=adres('wersje.json'),wersje=readFileSync(WERSJE,'utf8')
 function zapisz(plik,tresc){
