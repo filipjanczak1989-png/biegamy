@@ -178,7 +178,8 @@ export function urzadzeniaStudia(db,{zegar,obiekt,karnety,dziennik,scenariusze})
         wymagaj(w&&w.stanowisko===u.stanowisko,404)
         if(q.zdarzenie==='start'){zmien(u.org,w,'trwa');if(plus.wlaczone())plus.przyjmij(u,k,'start',d)}
         else{
-          zmien(u.org,w,'zakonczony',{krokow:d.krokow,sekundy:d.sekundy,metry:d.metry??null})
+          zmien(u.org,w,'zakonczony',{krokow:d.krokow,sekundy:d.sekundy,metry:d.metry??przydzial(u.org,w.id).metry})
+          if(plus.wlaczone())plus.przyjmij(u,k,'wykonanie',w)
           if(d.metry)zywa.metry(u.org,w.konto,d.metry)
         }
       }
@@ -198,7 +199,7 @@ export function urzadzeniaStudia(db,{zegar,obiekt,karnety,dziennik,scenariusze})
     if(u.rola==='ekran')return {...ekran(k,u.lokalizacja),...(plus.wlaczone()?plus.ekran(k,u.lokalizacja):{})}
     if(u.rola==='trener')return {zywa:zywa.dlaTrenera(u.org,u.lokalizacja)}
     if(u.rola==='world')return {zywa:zywa.dlaWorld(u.org,u.lokalizacja),...(plus.wlaczone()?plus.ekran(k,u.lokalizacja):{})}
-    if(u.rola==='recepcja')return {marka:ekran(k,u.lokalizacja).marka}
+    if(['recepcja','czytnik'].includes(u.rola))return {marka:ekran(k,u.lokalizacja).marka}
     if(!u.stanowisko)return {}
     const st=obiekt.stanowiska(u.org).find(s=>s.id===u.stanowisko),w=czynne(u.org).find(x=>x.stanowisko===u.stanowisko)
     const stan={stanowisko:st.nazwa,niedostepne:obiekt.wylaczone(u.org).get(st.id)??null}

@@ -327,7 +327,7 @@ async function api(typ,q){
     return lokalnie(typ,q)
   }
   const start={sesja,rewizja,generacja}
-  const foto=typ==='wyslijZdjecie'||typ==='heritage'&&q?.typ==='dodajFoto'||typ==='studioOs'&&['logo','zapiszScenariusz'].includes(q?.typ)
+  const foto=typ==='wyslijZdjecie'||typ==='heritage'&&q?.typ==='dodajFoto'||typ==='studioOs'&&['logo','zapiszScenariusz','dodajZdjecie','opublikujDokument','importProbny','zapiszMape'].includes(q?.typ)
   const r=await fetch(foto?'/v1/foto':'/v1',{signal:AbortSignal.timeout(foto?12000:4500),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ,q,sesja,rewizja})})
   // Odmowa bywa pytaniem: przy podobnym treningu serwer mówi, o który wpis chodzi.
   if(!r.ok)throw Object.assign(Error(String(r.status)),r.status===409||typ==='studioOs'?await r.json().catch(()=>({})):{})
@@ -1202,6 +1202,8 @@ async function pokaz(){
   el(root,'small',k.nazwa+'   /   '+role[k.rola])
   const t=k.rola
   root.dataset.rola=t
+  // Naklejka przy maszynie prowadzi prosto do niej. Adres znika od razu, więc powrót działa zwyczajnie.
+  if(maStudioOs&&t!=='operator'&&/^#usterka-[a-z0-9-]{1,64}$/.test(location.hash))return studioOs()
   const start=await import('./widok-startu.mjs')
   const pelny=document.documentElement.hasAttribute('data-heritage')
   if(pelny)start.nawigacja(skroty,t,{wykonaj,otworz:sekcja,pokaz,root})

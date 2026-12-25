@@ -4,7 +4,7 @@
 import {wymagaj,pola,tekst,liczba,zListy,kluczOk,wPolsce} from './wspolne.mjs'
 
 export const RODZAJE_ARENY=Object.freeze({wspolna:'Wspólny cel',druzyny:'Drużyny',sztafeta:'Sztafeta',interwaly:'Interwały',zawody:'Zawody'})
-const MASZYNY=['bieznia','rower','orbitrek','inne'],PORZUCONA=6*3600000
+const MASZYNY=['bieznia','rower','trenazer','orbitrek','wioslarz','schody','inne'],PORZUCONA=6*3600000
 export function arenaStudia(db,{zegar,dziennik,obiekt,karnety,urzadzenia,komunikat}){
   db.exec(`CREATE TABLE IF NOT EXISTS studio_areny(org TEXT NOT NULL,id TEXT NOT NULL,lokalizacja TEXT NOT NULL,nazwa TEXT NOT NULL,rodzaj TEXT NOT NULL,minuty INTEGER NOT NULL,druzyn INTEGER NOT NULL,etapy TEXT,prowadzi TEXT,stan TEXT NOT NULL,czas INTEGER NOT NULL,start INTEGER,pauza_od INTEGER,przesuniecie INTEGER NOT NULL,koniec INTEGER,podsumowanie TEXT,PRIMARY KEY(org,id)) STRICT;
   CREATE TABLE IF NOT EXISTS studio_areny_osoby(org TEXT NOT NULL,arena TEXT NOT NULL,tor INTEGER NOT NULL,stanowisko TEXT NOT NULL,konto TEXT NOT NULL,pseudonim TEXT,druzyna INTEGER NOT NULL,cel INTEGER NOT NULL,metry INTEGER NOT NULL,licznik INTEGER,zrodlo TEXT,PRIMARY KEY(org,arena,konto)) STRICT`)

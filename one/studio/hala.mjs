@@ -7,13 +7,14 @@ import {ADAPTERY} from './dekodery.mjs'
 export const STANY=Object.freeze({wolne:'Wolne',zarezerwowane:'Zarezerwowane',uzywane:'W użyciu',oczekuje:'Oczekuje na klienta',awaria:'Awaria',niedostepne:'Niedostępne'})
 export const ELEMENTY=['sala','strefa','stanowisko','wejscie','wyjscie','recepcja','ekran','serwis']
 export const PROGI=Object.freeze({co2:[1000,1500],temperatura:[25,28],wilgotnosc:[65,75],pm25:[25,50]})
+const SYMULACJA=' (symulacja)'
 export function halaStudia(db,{zegar,dziennik,obiekt,karnety,urzadzenia}){
   db.exec(`CREATE TABLE IF NOT EXISTS studio_plany(org TEXT NOT NULL,lokalizacja TEXT NOT NULL,szer INTEGER NOT NULL,wys INTEGER NOT NULL,elementy TEXT NOT NULL,wersja INTEGER NOT NULL,PRIMARY KEY(org,lokalizacja)) STRICT;
   CREATE TABLE IF NOT EXISTS studio_przekazane(org TEXT NOT NULL,trening TEXT NOT NULL,konto TEXT NOT NULL,czas INTEGER NOT NULL,PRIMARY KEY(org,trening)) STRICT;
   CREATE TABLE IF NOT EXISTS studio_srodowisko(org TEXT NOT NULL,urzadzenie TEXT NOT NULL,lokalizacja TEXT NOT NULL,godzina INTEGER NOT NULL,miara TEXT NOT NULL,suma REAL NOT NULL,probek INTEGER NOT NULL,najmniej REAL NOT NULL,najwiecej REAL NOT NULL,ostatnia REAL NOT NULL,PRIMARY KEY(org,urzadzenie,godzina,miara)) STRICT;
   CREATE INDEX IF NOT EXISTS studio_srodowisko_miejsca ON studio_srodowisko(org,lokalizacja,godzina)`)
   // Pomiary maszyn żyją w pamięci. Na dysk idzie dopiero podsumowanie treningu, które urządzenie wysyła na końcu.
-  const raporty=new Map(),pomiary=new Map(),klucz=(org,id)=>org+'/'+id
+  const raporty=new Map(),pomiary=new Map(),cwiczenia=new Map(),liczniki=new Map(),klucz=(org,id)=>org+'/'+id
   const plan=(org,lok)=>{const p=db.prepare('SELECT * FROM studio_plany WHERE org=? AND lokalizacja=?').get(org,lok);return p&&{szer:p.szer,wys:p.wys,elementy:JSON.parse(p.elementy),wersja:p.wersja}}
   // Sześć stanów dla ludzi. Zajęcia w sali zajmują stanowisko tak samo jak osoba, a cisza maszyny w trakcie treningu jest osobną uwagą.
   function stany(k){
@@ -93,7 +94,7 @@ export function halaStudia(db,{zegar,dziennik,obiekt,karnety,urzadzenia}){
     wynikiDoDziennika:['Z','urzadzenia',(k,q)=>{
       pola(q)
       const juz=new Set(db.prepare('SELECT trening FROM studio_przekazane WHERE org=? AND konto=?').all(k.org,k.konto).map(x=>x.trening)),st=new Map(obiekt.stanowiska(k.org).map(s=>[s.id,s]))
-      return db.prepare("SELECT * FROM studio_przydzialy WHERE org=? AND konto=? AND stan='zakonczony' AND koniec>? ORDER BY koniec DESC LIMIT 20").all(k.org,k.konto,zegar()-7*86400000).filter(w=>!juz.has(w.id)).map(w=>({id:w.id,nazwa:w.nazwa,dzien:wPolsce(w.start).dzien,minuty:Math.max(1,Math.round((w.sekundy??(w.koniec-w.start)/1000)/60)),metry:w.metry,stanowisko:st.get(w.stanowisko)?.nazwa??null,rodzaj:st.get(w.stanowisko)?.rodzaj??'inne'}))
+      return db.prepare("SELECT * FROM studio_przydzialy WHERE org=? AND konto=? AND stan='zakonczony' AND koniec>? ORDER BY koniec DESC LIMIT 20").all(k.org,k.konto,zegar()-7*86400000).filter(w=>!juz.has(w.id)).map(w=>({id:w.id,nazwa:w.nazwa,dzien:wPolsce(w.start).dzien,start:w.start,sekundy:Math.max(1,Math.round((w.koniec-w.start)/1000)),minuty:Math.max(1,Math.round((w.sekundy??(w.koniec-w.start)/1000)/60)),metry:w.metry,symulacja:w.nazwa.endsWith(SYMULACJA),stanowisko:st.get(w.stanowisko)?.nazwa??null,rodzaj:st.get(w.stanowisko)?.rodzaj??'inne'}))
     }],
     oznaczPrzekazany:['Z','urzadzenia',(k,q)=>{
       pola(q,'id')
@@ -112,11 +113,26 @@ export function halaStudia(db,{zegar,dziennik,obiekt,karnety,urzadzenia}){
     }],
     srodowisko:['WMAS','srodowisko',(k,q)=>{pola(q,'lokalizacja');const l=obiekt.moja(k,q.lokalizacja);return {tylkoOdczyt:true,progi:PROGI,...srodowisko(k,l.id)}}]
   }
+  // Wynik treningu rośnie z pomiarów maszyny, a nie z deklaracji ekranu. Licznik biegnie od włączenia, więc liczy się przyrost.
+  // Symulator dopisuje się do nazwy treningu na stałe: ani dziennik, ani serwis nie wezmą go potem za pomiar.
+  const symulator=(org,stanowisko)=>urzadzenia.wszystkie(org).some(u=>u.stanowisko===stanowisko&&/^symulator/i.test(raporty.get(klucz(org,u.id))?.adapter??''))
+  const oznacz=(org,w)=>{if(!w.nazwa.endsWith(SYMULACJA)&&symulator(org,w.stanowisko))db.prepare('UPDATE studio_przydzialy SET nazwa=nazwa||? WHERE org=? AND id=?').run(SYMULACJA,org,w.id)}
+  function przebieg(u,m){
+    const id=klucz(u.org,u.id),l=liczniki.get(id)
+    liczniki.set(id,m)
+    const w=db.prepare("SELECT * FROM studio_przydzialy WHERE org=? AND stan='trwa' AND stanowisko=?").get(u.org,u.stanowisko),d=l===undefined?0:m>=l?m-l:m
+    if(!w)return
+    oznacz(u.org,w)
+    if(d>0&&d<=1000)db.prepare('UPDATE studio_przydzialy SET metry=min(100000,coalesce(metry,0)+?) WHERE org=? AND id=?').run(d,u.org,w.id)
+  }
   // Zdarzenia, których uczy ten moduł. Woła je wejście urządzeń po sprawdzeniu żetonu i kształtu.
   function przyjmij(u,zdarzenie,d){
     const id=klucz(u.org,u.id),t=zegar()
     if(zdarzenie==='raport')raporty.set(id,{...d,czas:t})
+    if(zdarzenie==='pomiar'&&d.wartosci.dystans!==undefined)przebieg(u,Math.round(d.wartosci.dystans))
     if(zdarzenie==='pomiar')pomiary.set(id,{wartosci:{...pomiary.get(id)?.wartosci,...d.wartosci},czas:t})
+    // Lustro liczy powtórzenia u siebie i samo mówi, na ile jest tego pewne. Obraz nie wychodzi z urządzenia.
+    if(zdarzenie==='cwiczenie')cwiczenia.set(id,{...d,czas:t})
     if(zdarzenie==='srodowisko'){
       pomiary.set(id,{wartosci:d.wartosci,czas:t})
       const g=Math.floor(t/3600000),w=db.prepare('INSERT INTO studio_srodowisko VALUES(?,?,?,?,?,?,1,?,?,?) ON CONFLICT(org,urzadzenie,godzina,miara) DO UPDATE SET suma=suma+excluded.suma,probek=probek+1,najmniej=min(najmniej,excluded.najmniej),najwiecej=max(najwiecej,excluded.najwiecej),ostatnia=excluded.ostatnia')
@@ -125,6 +141,6 @@ export function halaStudia(db,{zegar,dziennik,obiekt,karnety,urzadzenia}){
     }
   }
   // Nowy trening zaczyna od zera: ekran i centrala nie pokazują wyniku poprzedniej osoby.
-  const wyczysc=(org,stanowisko)=>{for(const u of urzadzenia.wszystkie(org))if(u.stanowisko===stanowisko)pomiary.delete(klucz(org,u.id))}
-  return {polecenia,adapter:(org,id)=>raporty.get(klucz(org,id))?.adapter??null,stany,przyjmij,wyczysc,plan,uloz,srodowisko,pomiar:(org,stanowisko)=>urzadzenia.wszystkie(org).filter(u=>u.stanowisko===stanowisko).map(u=>pomiary.get(klucz(org,u.id))).find(Boolean)??null,roznicaDni}
+  const wyczysc=(org,stanowisko)=>{for(const u of urzadzenia.wszystkie(org))if(u.stanowisko===stanowisko){pomiary.delete(klucz(org,u.id));cwiczenia.delete(klucz(org,u.id))}}
+  return {polecenia,oznacz,cwiczenie:u=>{const c=cwiczenia.get(klucz(u.org,u.id));if(!c||zegar()-c.czas>CISZA_MS)return null;const {czas,...w}=c;return w},adapter:(org,id)=>raporty.get(klucz(org,id))?.adapter??null,stany,przyjmij,wyczysc,plan,uloz,srodowisko,pomiar:(org,stanowisko)=>urzadzenia.wszystkie(org).filter(u=>u.stanowisko===stanowisko).map(u=>pomiary.get(klucz(org,u.id))).find(Boolean)??null,roznicaDni}
 }

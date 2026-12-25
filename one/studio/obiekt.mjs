@@ -2,12 +2,12 @@
 // Grafiku, rezerwacji i obecności tu nie ma. Należą do dziennika wizyt One.
 import {wymagaj,pola,tekst,liczba,zListy,kluczOk,dzienOk,dodajDni,naMinuty,naGodzine,nachodza,numer,zJson,ID,wPolsce,roznicaDni,dzienTygodnia} from './wspolne.mjs'
 
-export const RODZAJE_STANOWISK=['bieznia','rower','orbitrek','lustro','sila','mata','inne']
+export const RODZAJE_STANOWISK=['bieznia','rower','trenazer','orbitrek','wioslarz','schody','lustro','sila','mata','sala','inne']
 export const FUNKCJE_PERSONELU=['manager','kierownik','recepcja','technik','ksiegowosc','trener','instruktor']
 export const NOWE_FUNKCJE=['kierownik','ksiegowosc','instruktor']
 const PILNOSC=['niska','zwykla','pilna'],STANY_SPRZETU=['sprawny','ograniczony','wylaczony','wycofany']
 const GODZINY=Array(7).fill([360,1320])
-const rodzajZNazwy=n=>/bie[zż]n/i.test(n)?'bieznia':/rower|ride/i.test(n)?'rower':/orbitrek/i.test(n)?'orbitrek':/mirror|lustr/i.test(n)?'lustro':'inne'
+const rodzajZNazwy=n=>/bie[zż]n/i.test(n)?'bieznia':/rower|ride/i.test(n)?'rower':/orbitrek/i.test(n)?'orbitrek':/wio[sś]l/i.test(n)?'wioslarz':/mirror|lustr/i.test(n)?'lustro':'inne'
 
 export function obiektStudia(db,{zegar,dziennik}){
   db.exec(`CREATE TABLE IF NOT EXISTS studio_lokalizacje(org TEXT NOT NULL,id TEXT NOT NULL,nazwa TEXT NOT NULL,adres TEXT NOT NULL,otwarte TEXT NOT NULL,zamknieta INTEGER NOT NULL,wersja INTEGER NOT NULL,PRIMARY KEY(org,id)) STRICT;

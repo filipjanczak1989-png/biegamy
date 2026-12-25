@@ -12,7 +12,7 @@ import {propozycje} from './propozycje.mjs'
 import {pamiec} from './pamiec.mjs'
 import {odpowiedzSportowa,tresc as trescCzesci,uloz} from './sport.mjs'
 import {rozpoznajDzialanie} from './dzialania.mjs'
-import {kiedyTrening,odpowiedzLokalna,komentarzWorld,poNiedzieli,zasadaTreningu} from './lokalne.mjs'
+import {kiedyTrening,odpowiedzLokalna,komentarzWorld,poNiedzieli,zasadaTreningu,odpowiedzStudia} from './lokalne.mjs'
 import {O_OSOBIE,grzecznosc,oBolu,odprawa,pogawedka,puenta} from './glos.mjs'
 
 export const LIMIT_PYTANIA=1000
@@ -91,7 +91,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       const dzis=new Date(zegar()).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
       const daj=async(nazwa,arg=null)=>{
         const n=Object.hasOwn(ODCZYTY,nazwa)?ODCZYTY[nazwa]:null
-        if(cel!==null?!(n?.cel&&o.zawodnik.includes(nazwa)):!n||!n.role.includes(k.rola)||![...o.narzedzia,...(o.analiza??[])].includes(nazwa))return null
+        if(cel!==null?!(n?.cel&&o.zawodnik.includes(nazwa)):!n||!n.role.includes(k.rola)||![...o.narzedzia,...(o.analiza??[]),...(o.studio?['studio']:[])].includes(nazwa))return null
         const r=await wykonaj(sesja,n.typ,{...n.q({dzis,arg}),...(cel!==null?{cel}:{})})
         return r?.s===200&&r.j?n.wynik(r.j):null
       }
@@ -112,6 +112,8 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       if(!wynik&&['asystent','trener'].includes(q.osobowosc))wynik=zasadaTreningu(q.tekst)
       if(!wynik&&cel!==null&&grzecznosc(q.tekst))wynik={tresc:pogawedka(q.tekst,q.osobowosc,k.konto+dzis+q.tekst),zrodlo:'brak'}
       if(!wynik&&(q.osobowosc==='asystent'||cel!==null))wynik=await kiedyTrening(q.tekst,daj)
+      // Studio odpowiada przed analizą sportową. Pytanie spoza jego tematów nie robi żadnego odczytu.
+      if(!wynik&&o.studio&&cel===null)wynik=await odpowiedzStudia(q.tekst,daj,k.rola)
       const sport=wynik?null:o.analiza||cel!==null?await odpowiedzSportowa(q.tekst,daj):null
       // Rozmowa o zawodniku nie spada do reguł zespołu: gdy serwer nie oddał niczego, Czesław mówi, że nie ma dostępu.
       if(wynik);

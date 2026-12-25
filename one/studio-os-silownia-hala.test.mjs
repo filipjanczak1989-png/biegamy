@@ -106,3 +106,33 @@ test('serwis: karta urządzenia, przydział technika, a maszyna wraca dopiero po
   assert.match(k.przeglad.podstawa,/co 180 dni/)
   assert.equal((await os('max','kalendarzSerwisu'))[0].dzien,dzien(180))
 })
+test('wynik z maszyny: dystans rośnie z przyrostów licznika, przestawiony licznik niczego nie odejmuje, symulacja zostaje podpisana',async t=>{
+  const x=await swiat(t),{os}=x,a=await x.stanowisko(),u=await x.maszyna('cardio',a)
+  await x.karnet('k1');await x.karnet('k2');await x.wejdz('k1');await x.wejdz('k2')
+  await u.slij('raport',RAPORT);await u.slij('pomiar',{wartosci:{predkosc:9,dystans:5000}})
+  const trening=async(konto,metry)=>{
+    const id=klucz()
+    await os('rita','przydzielTrening',{klucz:id,stanowisko:a,konto,scenariusz:'minutowki'});await u.slij('start',{trening:id})
+    for(const dystans of metry)await u.slij('pomiar',{wartosci:{predkosc:9,dystans}})
+    await x.czas(DZIS,new Date(Date.now()+3660000+60000).toISOString().slice(11,16))
+    await u.slij('wykonanie',{trening:id,krokow:1,sekundy:120})
+    return (await os(konto,'wynikiDoDziennika')).find(w=>w.id===id)
+  }
+  // 5000 m na liczniku należy do poprzedniej osoby. Liczy się 200, potem licznik spada do zera i dolicza dalsze 50.
+  const w=await trening('k1',[5100,5200,0,50])
+  assert.deepEqual([w.metry,w.symulacja],[250,false])
+  assert.ok(w.start<=Date.now()&&w.sekundy>0)
+  await u.slij('raport',{...RAPORT,adapter:'symulator bieznia 1.0'})
+  const s=await trening('k2',[100,150])
+  assert.deepEqual([s.metry,s.symulacja,s.nazwa.endsWith('(symulacja)')],[100,true,true])
+})
+test('lustro: licznik powtórzeń z pewnością, znika po ciszy i po zakończeniu treningu. Nagrań i opisu osoby kontrakt nie przyjmuje',async t=>{
+  const x=await swiat(t),{os}=x,a=await x.stanowisko('Smart Mirror 2','lustro'),u=await x.maszyna('lustro',a),id=klucz()
+  await x.karnet('k1');await x.wejdz('k1')
+  await u.slij('raport',{adapter:'kinect 1.0',zdolnosci:['powtorzenia'],sygnal:80,blad:null,jednostki:{powtorzenia:''}})
+  await os('rita','przydzielTrening',{klucz:id,stanowisko:a,konto:'k1',scenariusz:'sila-podstawy'});await u.slij('start',{trening:id})
+  assert.deepEqual((await u.slij('cwiczenie',{powtorzen:4,pewnosc:88,zakres:'pelny'})).stan.cwiczenie,{powtorzen:4,pewnosc:88,zakres:'pelny'})
+  for(const zle of [{powtorzen:4,pewnosc:88,obraz:'x'},{powtorzen:4,pewnosc:88,twarz:'x'},{powtorzen:4,pewnosc:120},{powtorzen:4,pewnosc:88,ocena:'zła technika'}])assert.equal((await u.proba('cwiczenie',zle)).s,400)
+  await u.slij('wykonanie',{trening:id,krokow:1,sekundy:60})
+  assert.ok(!(await u.slij('obecnosc',{stan:'gotowe'})).stan.cwiczenie)
+})

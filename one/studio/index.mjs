@@ -32,7 +32,7 @@ export function opisPlanu(j){
   return j.typ.toLocaleLowerCase('pl')+(m?' '+n+' × '+(ile??Math.round(m.sekundy/60)+' min'):j.metry?' '+String(Math.round(j.metry/100)/10).replace('.',',')+' km':j.minuty?' '+j.minuty+' min':'')
 }
 // Pliki przeglądarki i polecenia, które nie mieszczą się w zwykłym limicie żądania.
-export const EKRANY=[...['widok','wspolny','wlasciciel','recepcja','klient','stanowisko','qr','wykresy'].map(n=>['/studio/'+n+'.mjs','studio/ekran/'+n+'.mjs']),['/studio/styl.css','studio/ekran/styl.css'],['/stanowisko','studio/ekran/stanowisko.html']]
+export const EKRANY=[...['widok','wspolny','wlasciciel','recepcja','klient','stanowisko','qr','wykresy','mapa','tory','arena','kasa','relacje','serwis','firma','konto','chmura'].map(n=>['/studio/'+n+'.mjs','studio/ekran/'+n+'.mjs']),['/studio/styl.css','studio/ekran/styl.css'],['/studio/silownia.css','studio/ekran/silownia.css'],['/stanowisko','studio/ekran/stanowisko.html']]
 export const DUZE=['logo','zapiszScenariusz','dodajZdjecie','opublikujDokument','importProbny','zapiszMape']
 // Kierownik ma uprawnienia managera w swojej lokalizacji. Tego, co zmienia całą organizację, nie rusza.
 const CALA_ORGANIZACJA=['produkt','zapiszCennik','zapiszKod','kody','bony','zapiszFirme','naliczOdnowienia','umowy','zapiszAnkiete','lejek','korekta','zwrot','rozrachunki','kasa']
@@ -63,7 +63,7 @@ export function studioOs(db,{terminy,zegar=Date.now}){
   const chmura=chmuraStudia(db,{zegar,dziennik,obiekt,karnety,urzadzenia,produkt})
   const siec=siecStudiow(db,{zegar,dziennik,obiekt,karnety,centrum,analiza})
   const wdrozenie=wdrozenieStudia(db,{zegar,dziennik,obiekt,karnety,kasa,bramka,urzadzenia,produkt,relacje,witryna})
-  const asystent=asystentStudia({zegar,obiekt,karnety,centrum,analiza,utrzymanie,hala,innowacje})
+  const asystent=asystentStudia({zegar,obiekt,karnety,centrum,analiza,utrzymanie,hala,innowacje,witryna})
   // Inteligentna siłownia jest osobnym modułem (moduly.mjs, studio-os-silownia). Serwer otwiera ją tylko tam, gdzie wolno.
   // Zamknięta nie przyjmuje poleceń, ale jej ograniczenia zostają: karnet poranny nie staje się całodniowym, a maszyna po naprawie nie rusza sama.
   let otwarta=false
@@ -78,10 +78,11 @@ export function studioOs(db,{terminy,zegar=Date.now}){
     ekran:(k,lok)=>{const a=k.ma('arena')?arena.naEkran(k.org,lok):null;return a?{arena:a}:{}},
     stan(u,k){
       const p=hala.pomiar(u.org,u.stanowisko),a=k.ma('arena')?arena.czynne(u.org).map(x=>arena.naEkran(u.org,x.lokalizacja)).find(x=>x?.lokalizacja===u.lokalizacja):null,nazwa=obiekt.stanowiska(u.org).find(s=>s.id===u.stanowisko).nazwa,tor=a?.tory.find(t=>t.stanowisko===nazwa&&t.zmiana)
-      return {pomiar:p?.wartosci??null,...(tor?{tor:{...tor,arena:a.nazwa,stan:a.stan,etap:a.etap}}:{})}
+      return {pomiar:p?.wartosci??null,cwiczenie:hala.cwiczenie(u),...(tor?{tor:{...tor,arena:a.nazwa,stan:a.stan,etap:a.etap}}:{})}
     },
     przyjmij(u,k,zdarzenie,d){
       if(zdarzenie==='start')return hala.wyczysc(u.org,u.stanowisko)
+      if(zdarzenie==='wykonanie'){hala.oznacz(u.org,d);return hala.wyczysc(u.org,u.stanowisko)}
       if(zdarzenie==='postep')return k.ma('arena')&&arena.postep(u.org,u.lokalizacja,d.miejsce,d.metry)
       if(['identyfikator','wyjscie'].includes(zdarzenie)){
         wymagaj(k.ma('bramka'),403)

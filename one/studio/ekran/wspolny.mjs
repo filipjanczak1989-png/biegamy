@@ -11,7 +11,7 @@ export const zegar=s=>Math.floor(Math.max(0,s)/60)+':'+String(Math.max(0,Math.fl
 export const ile=(n,j,k,w)=>n+' '+(n===1?j:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?k:w)
 export const liczba=n=>n===null||n===undefined?'—':n.toLocaleString('pl-PL')
 export const DNI=['Pon','Wt','Śr','Czw','Pt','Sob','Ndz']
-export const RODZAJE=[['bieznia','Bieżnia'],['rower','Rower'],['orbitrek','Orbitrek'],['lustro','Smart Mirror'],['sila','Siła'],['mata','Mata'],['inne','Inne']]
+export const RODZAJE=[['bieznia','Bieżnia'],['rower','Rower'],['trenazer','Trenażer'],['orbitrek','Orbitrek'],['wioslarz','Wioślarz'],['schody','Schody'],['lustro','Smart Mirror'],['sila','Siła'],['mata','Mata'],['sala','Sala albo strefa'],['inne','Inne']]
 export const OBEJMUJE=[['wszystko','Wszystko'],['grupowe','Zajęcia grupowe'],['indywidualne','Treningi indywidualne'],['sala','Wejście na salę']]
 export const nazwaZ=(opcje,id)=>opcje.find(x=>x[0]===id)?.[1]??id
 export const krotko=t=>t.length>60?t.slice(0,57)+'…':t

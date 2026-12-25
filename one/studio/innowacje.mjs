@@ -63,7 +63,7 @@ export function innowacjeStudia(db,{zegar,obiekt,karnety,urzadzenia,zywe,dzienni
   const polecenia={
     mojPlanDnia:['Z','urzadzenia',(k,q)=>{
       pola(q)
-      const c=wPolsce(zegar()),okno={od:c.minuta,do:Math.min(1440,c.minuta+30)},bieg=['bieznia'],rower=['rower','orbitrek']
+      const c=wPolsce(zegar()),okno={od:c.minuta,do:Math.min(1440,c.minuta+30)},bieg=['bieznia'],rower=['rower','trenazer','orbitrek']
       return {dzien:c.dzien,jednostki:jednostkiDnia(k).map(j=>({...j,minut:Math.round(j.kroki.reduce((n,x)=>n+x.sekundy,0)/60)})),
         stanowiska:obiekt.stanowiska(k.org).filter(s=>!s.wycofane&&[...bieg,...rower,'lustro'].includes(s.rodzaj)).map(s=>({id:s.id,nazwa:s.nazwa,rodzaj:s.rodzaj,powod:karnety.rezerwacjaMozliwa(k,s,c.dzien,okno)}))}
     }],

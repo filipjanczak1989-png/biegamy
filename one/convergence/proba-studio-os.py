@@ -278,6 +278,7 @@ def dzien_studia(b):
         tablet.get_by_role('button', name='Zgłoś obsłudze').click()
         expect(tablet.locator('#stan')).to_have_text('Zgłoszono obsłudze. Dziękujemy!')
         t = wejdz(b, s, 'serwis', szer=1000)
+        ekran(t, 'Wyposażenie')
         expect(t.locator('.studio-ekran')).to_contain_text('Piszczy pas')
         klik(t, 'Zajmę się tym')
         expect(t.locator('.studio-ekran')).to_contain_text('zajmuje się Sewer Kruk')
@@ -445,14 +446,15 @@ def pierwszy_dzien(b):
         s.stdin.close()
         s.wait(timeout=20)
 
-with sync_playwright() as pw:
-    b = pw.chromium.launch(executable_path=os.environ.get('BM_CHROMIUM'))
-    czesci = {'dzien': dzien_studia, 'puste': pierwszy_dzien}
-    wybor = os.environ.get('BM_CZESC')
-    for nazwa, f in czesci.items():
-        if not wybor or wybor == nazwa:
-            f(b)
-    b.close()
-assert not obce, 'żądania poza serwer lokalny: ' + ', '.join(sorted(set(obce)))
-assert not bledy, 'błędy strony: ' + ' | '.join(bledy)
-print('OK: dzień studia z urządzeniami, zajęciami na żywo i ligą oraz pierwszy dzień pustego studia')
+if __name__ == '__main__':
+    with sync_playwright() as pw:
+        b = pw.chromium.launch(executable_path=os.environ.get('BM_CHROMIUM'))
+        czesci = {'dzien': dzien_studia, 'puste': pierwszy_dzien}
+        wybor = os.environ.get('BM_CZESC')
+        for nazwa, f in czesci.items():
+            if not wybor or wybor == nazwa:
+                f(b)
+        b.close()
+    assert not obce, 'żądania poza serwer lokalny: ' + ', '.join(sorted(set(obce)))
+    assert not bledy, 'błędy strony: ' + ' | '.join(bledy)
+    print('OK: dzień studia z urządzeniami, zajęciami na żywo i ligą oraz pierwszy dzień pustego studia')

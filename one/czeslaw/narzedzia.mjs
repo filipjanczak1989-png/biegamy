@@ -7,6 +7,7 @@ import {randomBytes} from 'node:crypto'
 
 const tekst=n=>v=>typeof v==='string'&&v.trim().length>0&&v.length<=n&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(v)
 const dzien=v=>typeof v==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(v)&&new Date(v+'T00:00:00Z').toJSON()?.slice(0,10)===v
+const godzina=v=>typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v)
 const liczba=(a,b)=>v=>Number.isSafeInteger(v)&&v>=a&&v<=b
 const wybierz=(o,pola)=>Object.fromEntries(pola.filter(p=>o?.[p]!==undefined&&o[p]!==null).map(p=>[p,o[p]]))
 const lista=(l,pola,ile=20)=>(Array.isArray(l)?l:[]).slice(0,ile).map(o=>wybierz(o,pola))
@@ -66,7 +67,10 @@ export const ODCZYTY=Object.freeze({
     return {...(dzis?{dzis}:{}),zajecia:l.filter(z=>!dzis||z.data).slice(0,60).map(z=>({nazwa:z.nazwa,godzina:z.godzina,miejsce:z.miejsce,limit:z.limit,zapisanych:(z.lista??[]).length,...(z.data?{data:z.data}:{})}))}
   }},
   'stanowiska':{role:['wlasciciel','pracownik'],typ:'studio',q:()=>({}),wynik:r=>({stanowiska:lista(r.stanowiska,['nazwa','miejsce'],60),miejsca:lista(r.miejsca,['id','nazwa'],20)})},
-  'urzadzenia':{role:['wlasciciel','pracownik'],typ:'studio',q:()=>({}),wynik:r=>({urzadzenia:lista(r.sprzet,['typ','miejsce','online'],60)})}
+  'urzadzenia':{role:['wlasciciel','pracownik'],typ:'studio',q:()=>({}),wynik:r=>({urzadzenia:lista(r.sprzet,['typ','miejsce','online'],60)})},
+  // Inteligentna siłownia (studio/asystent.mjs). O tym, który temat jest dla kogo, rozstrzyga serwer. Fakty przychodzą policzone i bez nazw klientów.
+  'studio':{role:['wlasciciel','pracownik','zawodnik','trener'],typ:'studioOs',q:c=>({typ:'asystent',...(c.arg??{temat:'klub'})}),wynik:r=>({...wybierz(r,['temat','dzien','symulacja']),fakty:lista(r.fakty,['co','wartosc'],12),
+    propozycja:r.propozycja?wybierz(r.propozycja,['stanowisko','zajecia','cykl','nazwa','dzien','od','minuty','wolne']):null})}
 })
 
 // Propozycje. pola: zamknięty wzór danych od człowieka albo z reguł. polecenie: z czego powstaje żądanie do serwera.
@@ -96,6 +100,13 @@ export const PROPOZYCJE=Object.freeze({
   'nowe-zajecia':{role:['wlasciciel','pracownik'],typ:'noweZajecia',pola:{nazwa:tekst(60),godzina:v=>typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v),limit:liczba(1,200),miejsce:tekst(64)},
     polecenie:d=>({nazwa:d.nazwa.trim(),godzina:d.godzina,limit:d.limit,miejsce:d.miejsce}),
     opis:d=>'Dodać zajęcia w studiu: '+d.nazwa.trim()+', godzina '+d.godzina+', miejsc '+d.limit+'.'},
+  // Rezerwacje w studiu. Miejsce jest wolne w chwili pytania, a rozstrzyga serwer przy zatwierdzeniu, tymi samymi regułami co ekran.
+  'rezerwuj-stanowisko':{role:['zawodnik'],typ:'studioOs',pola:{stanowisko:tekst(64),nazwa:tekst(60),dzien,od:godzina,minuty:liczba(15,240)},
+    polecenie:d=>({typ:'zarezerwujStanowisko',klucz:randomBytes(16).toString('hex'),stanowisko:d.stanowisko,dzien:d.dzien,od:d.od,minuty:d.minuty}),
+    opis:d=>'Zarezerwować Ci stanowisko '+d.nazwa+', '+d.dzien+' o '+d.od+', na '+d.minuty+' min.'},
+  'zapisz-na-zajecia':{role:['zawodnik'],typ:'zapiszMnie',pola:{zajecia:tekst(120),cykl:liczba(0,1e9),nazwa:tekst(60),dzien,od:godzina},
+    polecenie:d=>({zajecia:d.zajecia,cykl:d.cykl}),
+    opis:d=>'Zapisać Cię na zajęcia '+d.nazwa+', '+d.dzien+' o '+d.od+'.'},
   'notatka-o-zawodniku':{role:['trener'],typ:'zapiszNotatke',pola:{cel:tekst(64),dzien,tekst:tekst(500)},
     polecenie:d=>({cel:d.cel,id:randomBytes(16).toString('hex'),wersja:0,dzien:d.dzien,tekst:d.tekst.trim()}),
     opis:d=>'Zapisać Twoją notatkę o zawodniku z dnia '+d.dzien+': „'+d.tekst.trim()+'”.'}

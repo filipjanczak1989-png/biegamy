@@ -1,5 +1,5 @@
 // Ekrany klienta w aplikacji zawodnika: kod wejścia, zapisy, stanowiska, zajęcia na żywo i wspólne wyzwania.
-import {dzisiaj,dodaj,dzien,chwila,godzina,ile,zegar,OBEJMUJE,nazwaZ} from './wspolny.mjs'
+import {dzisiaj,dodaj,dzien,chwila,godzina,ile,zegar,OBEJMUJE,RODZAJE,nazwaZ} from './wspolny.mjs'
 import {rysujQr} from './qr.mjs'
 import {STAN_KARNETU,krokZajec,tablicaZajec,tabelaLigi} from './recepcja.mjs'
 
@@ -8,6 +8,7 @@ const gdzie=(n,id)=>n.o.lokalizacje.length>1?n.o.lokalizacje.find(l=>l.id===id)?
 
 export async function dzis(n,m){
   const [x,plan,treningi,pora]=await Promise.all([n.os('mojeStudio'),n.ma('urzadzenia')?n.os('mojPlanDnia'):null,n.os('mojeTreningi'),n.ma('opieka')&&n.o.lokalizacje.length?n.os('spokojnaPora',{lokalizacja:n.arg?.lokalizacja??n.o.lokalizacje[0].id}):null])
+  if(n.o.silownia){const k=await import('./konto.mjs');await k.powitanie(n,m);if(n.ma('urzadzenia'))await k.wyniki(n,m)}
   const nowe=x.komunikaty.filter(k=>!k.odczyt)
   if(nowe.length){
     const k=n.karta(m,'Wiadomości ze studia · '+nowe.length),l=n.el(k,'ul','','studio-lista')
@@ -38,15 +39,25 @@ export async function dzis(n,m){
   for(const c of wazne){const e=n.el(kl,'li'),t=n.el(e,'div');n.el(t,'b',c.nazwa);n.el(t,'small',nazwaZ(OBEJMUJE,c.obejmuje)+' · do '+dzien(c.do)+(c.wejscia===null?'':' · zostało '+c.zostalo+' z '+c.wejscia));n.chip(e,...STAN_KARNETU[c.stan])}
   const r=n.karta(s,'Twoje zapisy'),rl=n.el(r,'ul','','studio-lista')
   if(!x.przyszle.length&&!x.rezerwacje.length)n.pusto(r,'Nie masz zapisów. Zajrzyj do zajęć.')
-  for(const z of x.przyszle){const e=n.el(rl,'li'),t=n.el(e,'div');n.el(t,'b',dzien(z.data)+' '+z.godzina);n.el(t,'small',z.nazwa+(gdzie(n,z.miejsce)?' · '+gdzie(n,z.miejsce):''));if(n.ma('opieka')&&x.wizyt<=3)n.guzik(e,'Idę pierwszy raz',async()=>{const w=await n.os('ktosNaStart',{zajecia:z.id});return w.jest?w.imie+' przywita Cię przy wejściu.':'Na razie nikt z tych zajęć się nie zgłosił. Powiedz w recepcji, że to Twój pierwszy raz.'})}
-  for(const z of x.rezerwacje){const e=n.el(rl,'li'),t=n.el(e,'div');n.el(t,'b',dzien(z.dzien)+' '+godzina(z.od)+'–'+godzina(z.do));n.el(t,'small',z.stanowisko);if(z.stan==='obecny')n.chip(e,'wejście zapisane','dobrze');else n.guzik(e,'Odwołaj',async()=>{await n.os('odwolajStanowisko',{id:z.id});return n.odswiez('Rezerwacja odwołana.')})}
+  for(const z of x.przyszle){const e=n.el(rl,'li'),t=n.el(e,'div');n.el(t,'b',dzien(z.data)+' '+z.godzina);n.el(t,'small',z.nazwa+(gdzie(n,z.miejsce)?' · '+gdzie(n,z.miejsce):''));if(n.ma('opieka')&&x.wizyt<=3)n.guzik(e,'Idę pierwszy raz',async()=>{const w=await n.os('ktosNaStart',{zajecia:z.id});return w.jest?w.imie+' przywita Cię przy wejściu.':'Na razie nikt z tych zajęć się nie zgłosił. Powiedz w recepcji, że to Twój pierwszy raz.'});if(n.o.silownia)zmianaTerminu(n,e,z)}
+  for(const z of x.rezerwacje){const e=n.el(rl,'li'),t=n.el(e,'div');n.el(t,'b',dzien(z.dzien)+' '+godzina(z.od)+'–'+godzina(z.do));n.el(t,'small',z.stanowisko);if(z.stan==='obecny')n.chip(e,'wejście zapisane','dobrze');else{n.guzik(e,'Odwołaj',async()=>{await n.os('odwolajStanowisko',{id:z.id});return n.odswiez('Rezerwacja odwołana.')});if(n.o.silownia)n.formularz(n.rozwin(e,'Przenieś'),[{n:'stanowisko',e:'Stanowisko',t:'wybor',v:n.o.stanowiska.find(s=>s.nazwa===z.stanowisko)?.id,o:n.o.stanowiska.map(s=>[s.id,s.nazwa])},{n:'dzien',e:'Dzień',t:'data',v:z.dzien,min:dzisiaj()},{n:'od',e:'Od',t:'godzina',v:godzina(z.od)},{n:'minuty',e:'Minuty',t:'liczba',v:z.do-z.od,min:15,max:240}],'Przenieś rezerwację',async(q,id)=>{await n.os('przeniesStanowisko',{id:z.id,klucz:id,...q});return n.odswiez('Rezerwacja przeniesiona.')},{klasa:''})}}
   const biezacy=treningi.find(t=>['czeka','trwa'].includes(t.stan))
   if(biezacy)await trening(n,s,biezacy)
   else if(plan)planDnia(n,s,plan)
   if(pora)spokojna(n,s,pora)
 }
+function zmianaTerminu(n,e,z){
+  const r=n.rozwin(e,'Zmień termin')
+  r.ontoggle=async()=>{
+    if(!r.open||r.dataset.jest)return;r.dataset.jest='1'
+    const d=dzisiaj(),l=(await n.os('kalendarz',{od:d,do:dodaj(d,20)})).filter(x=>x.id!==z.id&&!x.odwolany&&x.wolne>0)
+    if(!l.length)return n.pusto(r,'W najbliższych trzech tygodniach nie ma wolnego miejsca.')
+    n.formularz(r,[{n:'na',e:'Nowy termin',t:'wybor',o:l.map(x=>[x.id,dzien(x.data)+' '+x.godzina+' · '+x.nazwa])}],'Przenieś mój zapis',async q=>{await n.os('przeniesZapis',{z:z.id,na:q.na});return n.odswiez('Zapis przeniesiony. Stare miejsce już wolne.')},{klasa:''})
+  }
+}
 async function trening(n,s,w){
   const k=n.karta(s,'Trening przy stanowisku · '+w.miejsce)
+  if(n.o.silownia&&n.o.stanowiska.length>1)n.formularz(n.rozwin(k,'Zmień stanowisko'),[{n:'stanowisko',e:'Przejdź na',t:'wybor',o:n.o.stanowiska.filter(x=>x.nazwa!==w.miejsce).map(x=>[x.id,x.nazwa])}],'Przenieś trening',async q=>{await n.os('przeniesTrening',{id:w.id,...q});return n.odswiez('Trening przeszedł razem z postępem.')},{klasa:''})
   n.el(k,'p',w.nazwa+' · '+zegar(w.kroki.reduce((a,x)=>a+x.sekundy,0))+' · '+(w.stan==='trwa'?'trwa':'czeka na Ciebie'))
   if(w.stan==='czeka'){n.guzik(k,'Zacznij',async()=>{await n.os('mojTrening',{id:w.id,stan:'trwa'});return n.odswiez('Ruszamy. Własne tempo.')},'glowny');n.guzik(k,'Nie teraz',async()=>{await n.os('mojTrening',{id:w.id,stan:'odrzucony'});return n.odswiez('Trening odłożony.')});return}
   const t=n.el(k,'div'),krok=()=>{let od=0;const ms=Date.now()-w.start;for(let i=0;i<w.kroki.length;i++){const d=w.kroki[i].sekundy*1000;if(ms<od+d)return [i,(od+d-ms)/1000];od+=d}return [w.kroki.length,0]}
@@ -108,6 +119,11 @@ async function zapis(n,z,akcja){
   return n.odswiez({zapiszMnie:'Masz miejsce. Wejście potwierdzisz w recepcji.',wypiszMnie:'Zwolniono miejsce.',czekaj:'Stoisz w kolejce. Gdy zwolni się miejsce, zapiszemy Cię sami.',nieCzekaj:'Opuszczono kolejkę.'}[akcja],null)
 }
 // Wspólne dla klienta i recepcji: dzień na stanowiskach, zajęte okna i nowa rezerwacja.
+function czesciej(n,g,st,klienci,d){
+  const kto=klienci?[{n:'konto',e:'Dla kogo',t:'wybor',o:klienci.map(x=>[x.konto,x.nazwa])}]:[]
+  n.formularz(n.rozwin(g,'Powtarzaj co tydzień'),[...kto,{n:'stanowisko',e:'Stanowisko',t:'wybor',o:st.map(s=>[s.id,s.nazwa])},{n:'dzien',e:'Pierwszy dzień',t:'data',v:d,min:d},{n:'od',e:'Od',t:'godzina',v:'18:00'},{n:'minuty',e:'Ile minut',t:'liczba',v:60,min:15,max:240},{n:'tygodni',e:'Ile tygodni',t:'liczba',v:4,min:2,max:12}],'Zarezerwuj serię',async(q,id)=>{const w=await n.os('stanowiskoCoTydzien',{klucz:id,...q}),nie=w.filter(x=>!x.ok);return 'Zapisano terminów: '+(w.length-nie.length)+' z '+w.length+'.'+(nie.length?' Bez miejsca: '+nie.map(x=>dzien(x.dzien)+' ('+x.powod+')').join(', '):'')},{klasa:''})
+  if(!klienci)n.formularz(n.rozwin(g,'Daj znać, gdy się zwolni'),[{n:'rodzaj',e:'Co',t:'wybor',o:[...new Set(n.o.stanowiska.map(s=>s.rodzaj))].map(r=>[r,nazwaZ(RODZAJE,r)])},{n:'lokalizacja',e:'Gdzie',t:'wybor',o:otwarte(n)},{n:'dzien',e:'Dzień',t:'data',v:d,min:d},{n:'od',e:'Od',t:'godzina',v:'17:00'},{n:'do',e:'Do',t:'godzina',v:'20:00'}],'Czekam na wolne',async q=>{await n.os('czekamNaStanowisko',q);return 'Napiszemy tutaj, gdy coś się zwolni. Miejsca nie blokujemy: kto pierwszy, ten trenuje.'},{klasa:''})
+}
 export async function rezerwacjeStanowisk(n,k,{klienci=null}={}){
   const g=n.el(k,'div'),d0=dzisiaj()
   let d=d0
@@ -121,6 +137,7 @@ export async function rezerwacjeStanowisk(n,k,{klienci=null}={}){
     if(!l.length)return n.pusto(g,'Studio nie dodało jeszcze stanowisk.')
     const czynne=l.filter(s=>s.otwarte&&!s.niedostepne)
     if(czynne.length)n.formularz(g,[...(klienci?[{n:'konto',e:'Dla kogo',t:'wybor',o:klienci.map(x=>[x.konto,x.nazwa])}]:[]),{n:'stanowisko',e:'Stanowisko',t:'wybor',o:czynne.map(s=>[s.id,s.nazwa])},{n:'od',e:'Od',t:'godzina',v:godzina(Math.min(1380,d===d0?Math.ceil((new Date().toLocaleTimeString('sv-SE',{timeZone:'Europe/Warsaw'}).split(':').reduce((a,x,i)=>i<2?a*60+Number(x):a,0)+1)/15)*15:Math.max(480,czynne[0].otwarte[0])))},{n:'minuty',e:'Ile minut',t:'wybor',v:30,o:[[15,'15'],[30,'30'],[45,'45'],[60,'60']]}],'Zarezerwuj stanowisko',async(q,id)=>{await n.os('zarezerwujStanowisko',{klucz:id,dzien:d,...q,minuty:Number(q.minuty)});await rysuj();return 'Zarezerwowano stanowisko.'})
+    if(czynne.length&&n.o.silownia)czesciej(n,g,czynne,klienci,d)
     const u=n.el(g,'ul','','studio-lista')
     for(const s of l){
       const e=n.el(u,'li'),t=n.el(e,'div');n.el(t,'b',s.nazwa);n.el(t,'small',s.otwarte?'czynne '+godzina(s.otwarte[0])+'–'+godzina(s.otwarte[1]):'zamknięte')

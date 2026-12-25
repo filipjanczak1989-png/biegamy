@@ -1,13 +1,17 @@
 // Odczyt dla Czesława. Krótkie fakty do powiedzenia, liczone tymi samymi regułami co ekrany i w granicach roli, która pyta.
 // Nazwisk klientów tu nie ma. Drugiego silnika rozmowy też nie: słowa układa Czesław (one/czeslaw/).
-import {wymagaj,pola,wPolsce,dodajDni,naGodzine,zListy,koniecMiesiaca} from './wspolne.mjs'
+import {DOKUMENTY} from './witryna.mjs'
+import {RODZAJE_STANOWISK} from './obiekt.mjs'
+import {dzienOk,naMinuty,liczba,tekst,wymagaj,pola,wPolsce,dodajDni,naGodzine,zListy,koniecMiesiaca} from './wspolne.mjs'
 
-const KTO={dzien:'WMRA',godziny:'WMRZ',karnety:'WMR',serwis:'WMRAS',zajecia:'WM',trenerzy:'WM',przychod:'WK',wolne:'WMRAZ'}
+const KTO={dzien:'WMRA',godziny:'WMRZ',karnety:'WMR',serwis:'WMRAS',zajecia:'WM',trenerzy:'WM',przychod:'WK',wolne:'WMRAZ',klub:'WMRATZ',miejsce:'Z',termin:'Z'}
 const zl=g=>Math.round(g/100).toLocaleString('pl-PL')+' zł'
-export function asystentStudia({zegar,obiekt,karnety,centrum,analiza,utrzymanie,hala,innowacje}){
+const GODZIN=l=>l.length?naGodzine(l[0])+'–'+naGodzine(l[1]):'zamknięte'
+export function asystentStudia({zegar,obiekt,karnety,centrum,analiza,utrzymanie,hala,innowacje,witryna}){
   const polecenia={
     asystent:['WMRASTZK',null,(k,q)=>{
-      pola(q,'temat')
+      // Miejsce i termin niosą szczegóły z rozmowy. Odpowiedź jest tylko propozycją, a miejsce zajmuje dopiero zatwierdzona rezerwacja.
+      pola(q,'temat','dzien rodzaj od minuty nazwa')
       wymagaj(KTO[zListy(q.temat,Object.keys(KTO))].includes(k.kim),403)
       const {dzien:d,minuta}=wPolsce(zegar()),fakty=[],caly=k.kim==='W'?{...k,miejsca:obiekt.lokalizacje(k.org).map(l=>l.id)}:k,f=(co,wartosc)=>fakty.push({co,wartosc:String(wartosc)})
       if(q.temat==='dzien'){
@@ -45,7 +49,28 @@ export function asystentStudia({zegar,obiekt,karnety,centrum,analiza,utrzymanie,
         const a=analiza.finanse(c,m+'-01',d).zrealizowane,b=analiza.finanse(c,p+'-01',doP).zrealizowane
         f('Należności netto w tym miesiącu, po '+dz+' dniach',zl(a.naleznosciNetto));f('Poprzedni miesiąc po tylu samo dniach',zl(b.naleznosciNetto));f('Wpłaty w tym miesiącu',zl(a.wplywy))
       }
-      return {temat:q.temat,dzien:d,fakty,...(q.temat==='przychod'?{symulacja:true}:{})}
+      if(q.temat==='klub'){
+        const w=witryna.dane(k.org),nr=(new Date(d+'T12:00:00Z').getUTCDay()+6)%7
+        for(const l of obiekt.lokalizacje(k.org).filter(l=>!l.zamknieta).slice(0,5))f(l.nazwa+(l.adres?', '+l.adres:'')+', dziś',GODZIN(l.otwarte[nr]??[]))
+        f('Pierwsza wizyta',w.gosc||'zacznij od recepcji, wystarczy strój i buty na zmianę')
+        if(w.telefon)f('Telefon',w.telefon)
+        for(const x of witryna.obowiazujace(k.org))f(DOKUMENTY[x.rodzaj],'wersja '+x.nr+' z '+x.od)
+      }
+      let propozycja=null
+      if(q.temat==='miejsce'){
+        const dz=dzienOk(q.dzien),od=naMinuty(q.od),okno={od,do:od+liczba(q.minuty,15,240)}
+        zListy(q.rodzaj,RODZAJE_STANOWISK);wymagaj(od%15===0&&q.minuty%15===0&&(dz>d||dz===d&&okno.od>=minuta-15),400,'Rezerwacja zaczyna się co kwadrans, w przyszłości.')
+        const l=obiekt.stanowiska(k.org).filter(s=>!s.wycofane&&s.rodzaj===q.rodzaj&&k.miejsca.includes(s.lokalizacja)),s=l.find(s=>!karnety.rezerwacjaMozliwa(k,s,dz,okno))
+        if(s)propozycja={stanowisko:s.id,nazwa:s.nazwa,dzien:dz,od:naGodzine(od),minuty:q.minuty}
+        f('Stanowisk tego rodzaju',l.length)
+      }
+      if(q.temat==='termin'){
+        const od=q.dzien?dzienOk(q.dzien):d,doDnia=q.dzien?od:dodajDni(d,13),slowa=tekst(q.nazwa??'',60,0).toLocaleLowerCase('pl').split(/\s+/).filter(s=>s.length>3).map(s=>s.slice(0,Math.max(4,s.length-2)))
+        const l=(od<d?[]:karnety.polecenia.kalendarz[2](k,{od,do:doDnia})).filter(z=>!z.odwolany&&!z.zapisany&&(z.data>d||z.od>minuta)),pasuje=z=>slowa.some(s=>z.nazwa.toLocaleLowerCase('pl').includes(s)),w=slowa.length&&l.some(pasuje)?l.filter(pasuje):q.dzien?l:[],z=w.find(z=>z.wolne>0)
+        if(z)propozycja={zajecia:z.id,cykl:z.cykl,nazwa:z.nazwa,dzien:z.data,od:z.godzina,wolne:z.wolne}
+        f('Pasujących terminów',w.length)
+      }
+      return {temat:q.temat,dzien:d,fakty,...(propozycja?{propozycja}:{}),...(q.temat==='przychod'?{symulacja:true}:{})}
     }]
   }
   return {polecenia}
