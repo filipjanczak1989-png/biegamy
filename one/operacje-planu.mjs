@@ -190,12 +190,12 @@ export function kalendarzOkresu({plan,bloki,starty,teczka,zmiany,dawne}){
       const b=dodaj(t,6),r=plan.zestaw(z.wpisy.filter(x=>x.dzien>=t&&x.dzien<=b),z.wynik.jednostki.filter(x=>x.data>=t&&x.data<=b))
       tygodnie.push({od:t,plan:r.plan,bieg:{planMetry:r.grupy.bieg.plan.metry,metry:r.grupy.bieg.metry,ile:r.grupy.bieg.ile}})
     }
-    const zachodzi=x=>x.od<=koniec&&x.do>=od
+    const zachodzi=x=>x.od<=koniec&&x.do>=od,waznosc=new Map(teczka(p,s,'planStartu',cel).map(x=>[x.id,x.priorytet]))
     return {od,do:koniec,dzis:dzis(),wersje:{trener:z.trenera?.wersja??0,wlasny:z.wlasne.wersja},sam:z.relacja===z.konto,...(trener?{podopieczny:p.nazwaPodopiecznego(s,z.konto)}:{}),dni,tygodnie,
       // Plan z wcześniejszej współpracy zostaje w historii zawodnika. Nowy trener go nie dostaje.
       dawne:trener?[]:dawne(p,s).filter(j=>w(j.data)).map(({data:d,typ,metry,minuty,wykonano})=>({data:d,typ,metry:metry??null,minuty:minuty??null,wykonano:wykonano??null})),
-      bloki:bloki(p,s,trener?{cel}:{}).bloki.filter(zachodzi).map(({id,nazwa,rodzaj,od:a,do:b,celMetry})=>({id,nazwa,rodzaj,od:a,do:b,celMetry})),
-      starty:starty(p,s,z).filter(x=>w(x.dzien)).map(({id,nazwa,dzien:d,metry,cel:c,stan,wynik})=>({id,nazwa,dzien:d,metry,cel:c,stan,wynik})),
+      bloki:bloki(p,s,trener?{cel}:{}).bloki.filter(zachodzi).map(({id,wersja,nazwa,rodzaj,od:a,do:b,celMetry,metryTygodnia,celeTygodni})=>({id,wersja,nazwa,rodzaj,od:a,do:b,celMetry,metryTygodnia,...(celeTygodni?{celeTygodni}:{})})),
+      starty:starty(p,s,z).filter(x=>w(x.dzien)).map(({id,nazwa,dzien:d,metry,cel:c,stan,wynik})=>({id,nazwa,dzien:d,metry,cel:c,stan,wynik,...(waznosc.has(id)?{priorytet:waznosc.get(id)}:{})})),
       przerwy:teczka(p,s,'przerwa',cel).filter(zachodzi),zmiany:zmiany(p,s,cel)}
   }
 }

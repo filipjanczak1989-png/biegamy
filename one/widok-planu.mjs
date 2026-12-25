@@ -190,6 +190,10 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api},otworzDziennik
       const s=el(b,'details')
       el(s,'summary','Struktura treningu')
       podgladBudowy(s,j.budowa,{el})
+      przycisk(s,'Pobierz trening na zegarek (FIT)',async()=>{
+        const [{fitTreningu},{pobierz}]=await Promise.all([import('./wymiana.mjs'),import('./eksport.mjs')])
+        try{const f=fitTreningu(j.budowa,{nazwa:opis(j).slice(0,38),sport:POZABIEGOWE.includes(j.typ)?j.typ:'bieg'});pobierz('trening-'+j.data+'.fit',f.bajty,'application/octet-stream');return 'Pobrano plik · kroków '+f.krokow+(f.wNotatkach.length?'. Jako notatka przy kroku: '+f.wNotatkach.join(', '):'')+'. Plik trzeba samemu wgrać do zegarka.'}catch(e){if(e.kod!==400)throw e;return e.message}
+      })
     }
     if(j.historia){
       const h=el(b,'details')

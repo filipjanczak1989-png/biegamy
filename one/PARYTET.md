@@ -467,6 +467,7 @@ Błędy i luki, na których już się sparzyliśmy, zebrane z prac nad dzienniki
 
 ### Klaudiusz III: Operation One i Signature
 
+0. Professional 4.0 (analiza z pliku, interwały, sezon, kalendarz zespołu, rekordy, odczyty Wiesława): stan w `dokumenty/ATHLETE-COACH-PARYTET.md`, scalanie w `dokumenty/PRZEKAZANIE-ATHLETE-COACH.md`.
 1. Przyjęcie zmian w ekranach planu i dnia (`convergence/GRAND-CONVERGENCE.md`). Potem tylko naprawy z odbioru w swoich modułach.
 2. Czeka na zatwierdzone teksty zgód: próba bólu i regeneracji z prawdziwymi dokumentami.
 

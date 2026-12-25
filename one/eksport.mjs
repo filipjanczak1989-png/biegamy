@@ -36,8 +36,8 @@ export function drukuj(tytul,zrodlo){
   addEventListener('afterprint',()=>{w.remove();document.title=stary},{once:true})
   print()
 }
-export function pobierz(nazwa,tresc){
-  const a=document.createElement('a'),adres=URL.createObjectURL(new Blob([tresc],{type:'text/csv;charset=utf-8'}))
+export function pobierz(nazwa,tresc,typ='text/csv;charset=utf-8'){
+  const a=document.createElement('a'),adres=URL.createObjectURL(new Blob([tresc],{type:typ}))
   Object.assign(a,{href:adres,download:nazwa})
   document.body.append(a)
   a.click()

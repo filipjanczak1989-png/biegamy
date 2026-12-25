@@ -4,6 +4,7 @@ import {rozwinPomiar} from './widok-pomiaru.mjs'
 import {AKTYWNOSCI,BIEGI,GRUPY} from './rodzaje.mjs'
 import {wpisReczny} from './wpis-biegu.mjs'
 import {szczegolyTreningu,szablony,wstawSzablon} from './widok-teczki.mjs'
+import {komentarzeFragmentow} from './widok-przebiegu.mjs'
 import {csv,pobierz,NAGLOWKI,wierszeTreningow} from './eksport.mjs'
 
 const ZRODLA={fit:'plik FIT',gpx:'GPX · szacunek',telefon:'telefon',reczny:'wpis ręczny',biegamy:'BiegaMy.run',aktywnosc:'wpis ręczny'}
@@ -29,13 +30,19 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
   const zakres=cel?{cel}:{},narzedzia={el,lista,przycisk,api}
   const wstep=el(root,'p',cel?'Treningi z okresu bieżącej zgody. Odczucia widzisz tylko pod tymi, które zawodnik Ci pokazał.':
     'Bieganie, rower, siła i pozostałe treningi. Pod każdym możesz zapisać, jak poszło, i pokazać to trenerowi.')
-  const skroty=el(root,'div'),spis=el(root,'div','','treningi'),stopka=el(root,'div','','wiersz')
   const beta=document.documentElement.hasAttribute('data-beta')
-  let zdrowie,wglad,czekaja,bezOdczuc=false,teczka={szczegoly:[],sprzety:[],odpowiedzi:[],czesci:[]},naEkranie=[]
+  if(beta){
+    const d=el(root,'details','','reczny')
+    d.dataset.blok='analiza-pliku'
+    el(d,'summary','Analiza treningu z pliku FIT, GPX lub TCX')
+    d.ontoggle=()=>{if(d.open&&d.children.length===1)przycisk.wykonaj(async()=>(await import('./widok-przebiegu.mjs')).widokPrzebiegu(cel,{root:d,el,przycisk,lista,api}))}
+  }
+  const skroty=el(root,'div'),spis=el(root,'div','','treningi'),stopka=el(root,'div','','wiersz')
+  let zdrowie,wglad,czekaja,bezOdczuc=false,teczka={szczegoly:[],sprzety:[],odpowiedzi:[],czesci:[],fragmenty:[]},naEkranie=[]
   const wczytajTeczke=async()=>{
     if(!beta)return
-    const [s,g,o,c]=await Promise.all([api('teczka',{...zakres,rodzaj:'szczegoly'}),api('teczka',{...zakres,rodzaj:'sprzet'}),cel?api('teczka',{rodzaj:'odpowiedz'}):null,api('teczka',{...zakres,rodzaj:'czesc'})])
-    teczka={szczegoly:s.wpisy,sprzety:g.wpisy,odpowiedzi:o?.wpisy??[],czesci:c.wpisy}
+    const [s,g,o,c,f]=await Promise.all([api('teczka',{...zakres,rodzaj:'szczegoly'}),api('teczka',{...zakres,rodzaj:'sprzet'}),cel?api('teczka',{rodzaj:'odpowiedz'}):null,api('teczka',{...zakres,rodzaj:'czesc'}),api('teczka',{...zakres,rodzaj:'fragment'})])
+    teczka={szczegoly:s.wpisy,sprzety:g.wpisy,odpowiedzi:o?.wpisy??[],czesci:c.wpisy,fragmenty:f.wpisy}
   }
   function pokazCzekajace(lista){
     if(!cel||!lista)return
@@ -178,7 +185,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
     wiersz(blok,[w.grupa==='bieg'?'Bieg · '+(w.rodzaj?w.rodzaj+(w.skad==='plan'?' (z planu)':''):'rodzaj nieoznaczony'):w.rodzaj,w.metry?[km(w.metry),'dystans']:null,[czas(w.czas),'czas'],
       w.zegarek?'zegarek':w.dawny?'BiegaMy.run':ZRODLA[w.dostawca]??'zegarek',tempo(w)?[tempo(w),'tempo']:null],{el})
     if(!cel&&w.grupa==='bieg'&&w.dostawca!=='fit')rodzajBiegu(blok,w)
-    if(beta){szczegolyTreningu(blok,w,teczka,narzedzia,()=>jeden(blok,w),cel);polacz(blok,w)}
+    if(beta){komentarzeFragmentow(blok,w,teczka.fragmenty,narzedzia,()=>jeden(blok,w),cel);szczegolyTreningu(blok,w,teczka,narzedzia,()=>jeden(blok,w),cel);polacz(blok,w)}
     if(w.odcinki){
       el(blok,'p','Ten bieg jest przypisany do planu z odcinkami. Odczucia i odpowiedź są przy odcinkach.','sub')
       rozwinPomiar(blok,w.odcinki,cel,false,narzedzia)

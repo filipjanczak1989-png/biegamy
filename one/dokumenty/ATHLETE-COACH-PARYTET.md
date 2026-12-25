@@ -64,3 +64,24 @@ Punkt wyjścia z `PARYTET.md`, 61 wierszy: 37 działa, 12 częściowo, 9 brak, 0
 | Miesiąc pracy klubu | XV | DZIAŁA · `prawdziwy-miesiac.test.mjs`, zakres w `ATHLETE-COACH-TESTY.md` |
 
 Tabele uzupełniam po każdym etapie. Wiersz dostaje DZIAŁA dopiero z próbą, której nazwa stoi obok.
+
+## Professional 4.0
+
+| Funkcja | Etap | Stan i dowód |
+| --- | --- | --- |
+| Dzień, tydzień, dwa tygodnie, miesiąc, kwartał, rok, sezon | 2 | DZIAŁA · próba `sezon` |
+| Przeciąganie, wybór dotykiem i klawiaturą, kopiowanie, cofanie, podgląd skutków | 2 | DZIAŁA · próby `sezon`, `narzedzia`, `operacje-planu.test.mjs` |
+| Kalendarz wielu zawodników | 2, 10 | DZIAŁA · `pro4.test.mjs`, próba `sezon` |
+| Siedem jednostek kontrolnych | 3 | DZIAŁA · `laboratorium-sportu.test.mjs`. Rower i bieg to dwie jednostki jednego dnia |
+| Sezon od startu, cele tygodni, oś z planem i wykonaniem | 4 | DZIAŁA · `nauka-okresow.test.mjs`, próba `sezon` |
+| Tygodnie, miesiące, lata, trend, bloki, przerwy | 5 | DZIAŁA · `nauka-okresow.test.mjs`, opis `ANALITYKA.md` |
+| Wykresy, trasa, fragmenty, okrążenia, porównanie z pliku | 6 | DZIAŁA · `przebieg.test.mjs`, próba `przebieg`. Bez podkładu mapy |
+| Powtórzenia, sześć pytań, porównanie z wcześniejszym | 7 | DZIAŁA · `przebieg.test.mjs`, próba `przebieg` |
+| Rekordy na 19 dystansach w czterech klasach | 8 | DZIAŁA · `nauka-okresow.test.mjs`, `pro4.test.mjs` |
+| Profil trasy z GPX w planie startu | 9 | DZIAŁA · `przebieg.test.mjs`, próba `narzedzia` |
+| Zapis najszybszego odcinka do rekordów | 8 | DZIAŁA · `pro4.test.mjs`, próba `przebieg` |
+| Filtry dnia, zapisane widoki, podsumowanie grupy, CSV | 10 | DZIAŁA · próba `sezon` |
+| Przekazanie zawodnika jednym przyciskiem, tagi | 10 | BRAK · `OGRANICZENIA-ATHLETE-COACH.md` |
+| Pytania trenera do Wiesława | 11 | DZIAŁA · `pro4.test.mjs`. Uzgodnienia z Klaudiuszem II nie ma |
+| ICS i FIT Workout | 12 | DZIAŁA poza zegarkiem · `pro4.test.mjs`, dekoder producenta |
+
