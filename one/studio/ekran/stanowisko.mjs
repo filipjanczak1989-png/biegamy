@@ -1,12 +1,12 @@
 // Strona dla urządzenia w studiu: ekran na ścianie, tablet przy maszynie, kiosk recepcji, głos prowadzącego.
 // Mówi wyłącznie kontraktem urządzeń, więc jest też działającym wzorem dla adapterów Astry. Nie zna kont ani nazwisk.
-import {zegar} from './wspolny.mjs'
+import {zegar,zepsute} from './wspolny.mjs'
 
 const root=document.querySelector('main'),stan=document.getElementById('stan'),KLUCZ='studio-urzadzenie'
 let ja=null,nr=0,logo=null,wersjaLogo,ostatni=null,rysunek='',glos=false,powiedziane=''
 try{ja=JSON.parse(localStorage.getItem(KLUCZ))}catch{}
 const el=(p,t,v='',c='')=>{const n=document.createElement(t);n.textContent=v;if(c)n.className=c;p.append(n);return n}
-const guzik=(p,v,fn,c='')=>{const b=el(p,'button',v,c);b.type='button';b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){stan.textContent=e.opis??'Nie udało się. Spróbuj ponownie.'}finally{b.disabled=false}};return b}
+const guzik=(p,v,fn,c='')=>{const b=el(p,'button',v,c);b.type='button';b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){stan.textContent=e.opis??zepsute(e)??'Nie udało się. Spróbuj ponownie.'}finally{b.disabled=false}};return b}
 async function wyslij(q){
   const r=await fetch('/v1',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(6000),body:JSON.stringify({typ:'urzadzenie',q:{wersja:1,...q}})}),d=await r.json().catch(()=>({}))
   if(!r.ok)throw Object.assign(Error(String(r.status)),d)

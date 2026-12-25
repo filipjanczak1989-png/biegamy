@@ -6,6 +6,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {DatabaseSync} from 'node:sqlite'
 import {serwer} from '../serwer.mjs'
+import {kodOdpowiedzi,sladBledu} from '../diagnostyka.mjs'
 import {klub} from '../klub.mjs'
 import {decyzjaImportu} from '../genesis/most-fit.mjs'
 import {archiwum} from '../archiwum.mjs'
@@ -34,12 +35,18 @@ export const WZORZEC={...dane,nowaOsoba:{cel:30000,tempo:300}}
 // wylaczone: moduły niezależne wyłączone na tym serwerze (moduly.mjs). Może być funkcją, gdy próba zmienia je między startami.
 // dziala: odpowiedź na pytanie o pliki modułów przypiętych. Bramka ról podaje „tak”, bo w CI nikt nie pobiera silnika World.
 // ulica: opis ulicy Miasta Dobra liczonej z dzienników (heritage/ulica-one.mjs). Znak usunięcia podaje próba.
+// zBledami: próba celowo wywołuje błąd serwera. Bez tego każdy wyjątek, którego kod nie przewidział, kończy próbę niepowodzeniem.
 // wzorzec: dane One bez wartości podstawionych, gdy próba ma zobaczyć osobę taką, jaka będzie poza laboratorium.
-export function srodowisko(t,{beta=null,tryby,docelowy=false,kody=false,moderujeFoto,zegarek,decyzjaFit=decyzjaImportu,trybFit,dokumenty=null,wzorzec=WZORZEC,przedUsunieciem=null,wylaczone,dziala,ulica=null}={}){
+export function srodowisko(t,{beta=null,tryby,docelowy=false,kody=false,moderujeFoto,zegarek,decyzjaFit=decyzjaImportu,trybFit,dokumenty=null,wzorzec=WZORZEC,przedUsunieciem=null,wylaczone,dziala,ulica=null,zBledami=false}={}){
   const bramka=kody?bilety():undefined
   // Dostawca testowy żyje dłużej niż serwer: dowody działają także po restarcie.
   const dostawca=dostawcaTestowy()
   const dir=mkdtempSync(join(tmpdir(),'convergence-'))
+  // Wyjątek bez kodu to błąd w kodzie, a nie odmowa. Złe dane Heritage mają swoją treść i odpowiedź 400.
+  const nieprzewidziane=[],dziennikProby={zglos(e,{typ,podtyp,praca}={}){
+    if(!Number.isInteger(e?.kod)&&kodOdpowiedzi(e)!==400)nieprzewidziane.push([e?.name,e?.message,praca??[typ,podtyp].filter(Boolean).join(':'),sladBledu(e).slice(0,3)])
+    return null
+  }}
   const pliki=Object.fromEntries(['klub','heritage','proba','serie'].map(n=>[n,join(dir,n+'.sqlite')]))
   const zgloszenia=[]
   let http,origin,g,straznik=null
@@ -56,7 +63,7 @@ export function srodowisko(t,{beta=null,tryby,docelowy=false,kody=false,moderuje
       osobowe:daneOsobowe(g,{pliki,zglos:x=>zgloszenia.push(x),przedUsunieciem:k=>{http?.wnetrze.ulica?.przedUsunieciem(k);przedUsunieciem?.(k,{pliki:{genesis:join(dir,'genesis.sqlite'),...pliki}});return zegarek&&odlozOdwolanie(pliki.klub,zegarek.ustawienia.klucz,k,zegarek.zegar?.())}}),pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{dostawcy:kody?[dostawca,dostawcaOperatora(bramka)]:[dostawca],laboratorium:!docelowy,numer:()=>numery.shift()??nowyNumer()})})
     const zamknij=()=>{heritage.close();serie.zamknij();zapis.zamknij();g.zamknij()}
     try{
-      http=serwer(zapis,serie,undefined,bramka,uslugi,null,heritage,moderujeFoto?nadzor(g,wspolna,moderujeFoto,true):wspolna,null,{wylaczone:typeof wylaczone==='function'?wylaczone():wylaczone,dziala,ulica:ulica&&{opis:ulica,znak:k=>'znak-usuniecia-'+createHash('sha256').update('proba:'+k).digest('hex')}})
+      http=serwer(zapis,serie,undefined,bramka,uslugi,null,heritage,moderujeFoto?nadzor(g,wspolna,moderujeFoto,true):wspolna,null,{wylaczone:typeof wylaczone==='function'?wylaczone():wylaczone,dziala,diagnostyka:dziennikProby,ulica:ulica&&{opis:ulica,znak:k=>'znak-usuniecia-'+createHash('sha256').update('proba:'+k).digest('hex')}})
     }catch(e){
       uslugi.zamknij()
       zamknij()
@@ -77,6 +84,7 @@ export function srodowisko(t,{beta=null,tryby,docelowy=false,kody=false,moderuje
   t.after(async()=>{
     if(http?.listening)await stop()
     rmSync(dir,{recursive:true,force:true})
+    if(!zBledami)assert.deepEqual(nieprzewidziane,[],'serwer rzucił wyjątek, którego kod nie przewidział')
   })
   async function surowe(typ,q,sesja,rewizja){
     const r=await fetch(origin+'/v1',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify({typ,q,sesja,rewizja})})
@@ -127,6 +135,6 @@ export function srodowisko(t,{beta=null,tryby,docelowy=false,kody=false,moderuje
     for(const klient of klienci)await ok('przyznajWejscia',{klient,ile,wejscia:0},wlasciciel)
     return zajecia+'-'+data
   }
-  return {pliki,zgloszenia,start,stop,post,ok,her,zaloguj,surowe,katalog:dir,adres:()=>origin,wejscie,dowod,zarejestruj,zetonDla,toz,cmd,termin,wydaj:konto=>bramka.wydaj(konto),zegarek:()=>straznik}
+  return {pliki,zgloszenia,nieprzewidziane,start,stop,post,ok,her,zaloguj,surowe,katalog:dir,adres:()=>origin,wejscie,dowod,zarejestruj,zetonDla,toz,cmd,termin,wydaj:konto=>bramka.wydaj(konto),zegarek:()=>straznik}
 }
 

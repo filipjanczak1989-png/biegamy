@@ -16,13 +16,15 @@ export const OBEJMUJE=[['wszystko','Wszystko'],['grupowe','Zajęcia grupowe'],['
 export const nazwaZ=(opcje,id)=>opcje.find(x=>x[0]===id)?.[1]??id
 export const krotko=t=>t.length>60?t.slice(0,57)+'…':t
 
+// Błąd serwera, a nie odmowa: człowiek dostaje numer, który może podać w zgłoszeniu (diagnostyka.mjs).
+export const zepsute=e=>e.numer?'Coś zepsuło się po stronie serwera. Zanim powtórzysz, sprawdź, czy zmiana już się zapisała. Numer zgłoszenia: '+e.numer+'.':null
 export function klocki({root,el,przycisk,sygnal},os){
   // Odmowa z opisem zostaje na ekranie jako zdanie. Zerwana sesja i brak sieci idą zwykłą drogą One.
   const bezpiecznie=fn=>async()=>{
     try{return await fn()}
     catch(e){
       if(e.message==='401'||e.name==='TypeError')throw e
-      return e.opis??({'403':'To konto nie ma dostępu do tej czynności.','404':'Tego wpisu już nie ma. Odśwież ekran.','409':'Coś się w tym czasie zmieniło. Odśwież ekran i spróbuj ponownie.','429':'Za dużo prób. Odczekaj minutę.'})[e.message]??'Nie udało się. Sprawdź dane i spróbuj ponownie.'
+      return e.opis??zepsute(e)??({'403':'To konto nie ma dostępu do tej czynności.','404':'Tego wpisu już nie ma. Odśwież ekran.','409':'Coś się w tym czasie zmieniło. Odśwież ekran i spróbuj ponownie.','429':'Za dużo prób. Odczekaj minutę.'})[e.message]??'Nie udało się. Sprawdź dane i spróbuj ponownie.'
     }
   }
   const guzik=(p,nazwa,fn,klasa='')=>{const b=przycisk(p,nazwa,bezpiecznie(fn),klasa);b.type='button';return b}

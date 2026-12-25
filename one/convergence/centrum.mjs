@@ -19,7 +19,7 @@ const stanyZaproszen={oczekuje:'Czeka na odpowiedź',przyjete:'Przyjęte',odrzuc
 const zmiany={'czlonkostwo.nadane':'rola nadana','czlonkostwo.odebrane':'rola odebrana'}
 const grupy=[['Właściciele i administratorzy',['wlasciciel','administrator']],['Pracownicy',['pracownik']],['Trenerzy',['trener']],['Zawodnicy',['zawodnik']],['Klub',['klub']]]
 const bledy={400:'Sprawdź wpisane dane.',401:'Sesja wygasła albo dostęp się zmienił. Zaloguj się ponownie.',403:'Brak uprawnień do tej operacji.',
-  404:'Nie znaleziono.',502:'Druga strona nie odpowiada. Spróbuj za chwilę.',503:'Usługa chwilowo nie odpowiada. Spróbuj za chwilę.',409:'Stan zmienił się w międzyczasie albo operacja jest niedozwolona w tym stanie.',428:'Regulamin zmienił się przed chwilą. Przeczytaj go i zaakceptuj.',429:'Osiągnięto limit.'}
+  404:'Nie znaleziono.',502:'Druga strona nie odpowiada. Spróbuj za chwilę.',503:'Usługa chwilowo nie odpowiada. Spróbuj za chwilę.',409:'Stan zmienił się w międzyczasie albo operacja jest niedozwolona w tym stanie.',428:'Regulamin zmienił się przed chwilą. Przeczytaj go i zaakceptuj.',429:'Osiągnięto limit.',500:'Coś zepsuło się po stronie serwera. Zanim powtórzysz, sprawdź, czy zmiana już się zapisała.'}
 const rolaZKodem=()=>ja.role.some(r=>srodowisko.roleWzmocnione.includes(r.rola))
 const zarzadza=()=>['wlasciciel','administrator'].includes(kontekst?.rola)
 
@@ -32,7 +32,11 @@ function el(rodzic,tag,tekst='',klasa=''){
 }
 async function surowe(typ,q={},sesja,rewizja){
   const r=await fetch('/v1',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({typ,q,sesja,rewizja})})
-  if(!r.ok)throw Object.assign(Error(bledy[r.status]??'Operacja nie powiodła się.'),{kod:r.status})
+  if(!r.ok){
+    // Przy błędzie serwera przychodzi numer zgłoszenia (diagnostyka.mjs).
+    const {numer}=r.status===500?await r.json().catch(()=>({})):{}
+    throw Object.assign(Error((bledy[r.status]??'Operacja nie powiodła się.')+(numer?' Numer zgłoszenia: '+numer+'.':'')),{kod:r.status})
+  }
   return r.json()
 }
 const wejscie=q=>surowe('wejscie',zeton?{...q,zeton}:q)

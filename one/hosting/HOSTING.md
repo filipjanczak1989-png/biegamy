@@ -76,7 +76,9 @@ Najwięcej, co można stracić przy całkowitej awarii serwera: **6 godzin** z k
 
 ## Nadzór (`nadzor.mjs`)
 
-`https://…/zdrowie` odpowiada `ok` (200) albo `uwaga` (503). Zewnętrzna usługa pyta co minutę i wysyła powiadomienie, gdy odpowiedź jest inna lub jej nie ma, więc wykryje też wyłączony serwer. „Uwaga" oznacza jedno z: kopia nieudana lub starsza niż 8 godzin, niedokończone usunięcie konta, usunięcie niepotwierdzone przez świadka po pół godzinie, druga lokalizacja starsza niż 26 godzin, kopie czekające na czyszczenie, nieaktualne klucze logowania, mniej niż 10 % wolnego miejsca, opóźnienie odpowiedzi ponad pół sekundy, brak programu do przerabiania zdjęć (`python3-pil`).
+`https://…/zdrowie` odpowiada `ok` (200) albo `uwaga` (503). Zewnętrzna usługa pyta co minutę i wysyła powiadomienie, gdy odpowiedź jest inna lub jej nie ma, więc wykryje też wyłączony serwer. „Uwaga" oznacza jedno z: kopia nieudana lub starsza niż 8 godzin, niedokończone usunięcie konta, usunięcie niepotwierdzone przez świadka po pół godzinie, druga lokalizacja starsza niż 26 godzin, kopie czekające na czyszczenie, nieaktualne klucze logowania, mniej niż 10 % wolnego miejsca, opóźnienie odpowiedzi ponad pół sekundy, brak programu do przerabiania zdjęć (`python3-pil`), więcej niż 20 błędów serwera w godzinie, dziennik błędów, który nie zapisuje.
+
+Błędy serwera mają osobny dziennik, bez danych osób: [`DIAGNOSTYKA.md`](DIAGNOSTYKA.md). Nadzór podaje z niego same liczby, ostrzega przy więcej niż 20 błędach w godzinie i wtedy, gdy sam dziennik nie zapisuje.
 
 Szczegóły widać tylko na serwerze: `curl 127.0.0.1:8192/szczegoly`. Nadzór i dziennik usługi nie zawierają nazw, adresów ani numerów kont.
 
