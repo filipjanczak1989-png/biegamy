@@ -58,6 +58,12 @@ try:
         emit(pauza=f.locator('canvas').get_attribute('data-pauza'))
         assert f.locator('canvas').get_attribute('data-pauza')=='sygnal'
         f.locator('#stop').click()
+    click('Wróć do tygodnia')
+    expect(p.locator('iframe')).to_have_count(0)
+    expect(p.locator('main')).to_have_attribute('aria-busy','false')
+    p.goto('about:blank')
+    p.close()
+    b.close()
     assert not errors,errors
 finally:
  s.stdin.close()
