@@ -343,7 +343,7 @@ test('propozycja należy do konta, organizacji i roli: ta sama osoba w innej rol
 
 test('kontrola budowy: silnik nie zna bramy, dostawców ani sieci; powstaje tylko w klubie, a serwer zna go tylko przez most',()=>{
   const katalog=new URL('czeslaw/',import.meta.url),pliki=readdirSync(katalog).filter(n=>n.endsWith('.mjs'))
-  assert.deepEqual(pliki.sort(),['dzialania.mjs','glos.mjs','kasowanie.mjs','lokalne.mjs','narzedzia.mjs','osobowosci.mjs','pamiec.mjs','propozycje.mjs','router.mjs','silnik.mjs','sport.mjs'])
+  assert.deepEqual(pliki.sort(),['dzialania.mjs','glos.mjs','kasowanie.mjs','kontrakty.mjs','lokalne.mjs','narzedzia.mjs','osobowosci.mjs','pamiec.mjs','propozycje.mjs','router.mjs','silnik.mjs','sport.mjs'])
   for(const n of pliki){
     const tresc=readFileSync(new URL(n,katalog),'utf8')
     assert.doesNotMatch(tresc,/\bfetch\(|node:https?|node:net|process\.env|XMLHttpRequest|WebSocket|node:child_process/,n+' sięga do sieci albo środowiska')

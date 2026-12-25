@@ -2,6 +2,8 @@
 // do tego samego serwera, tą samą sesją i rewizją, z którą przyszedł człowiek. Każde pytanie Czesława przechodzi więc przez te same
 // bramki co kliknięcie na ekranie: sesję, rewizję, zgody, zakresy, okresy zgody, wygaszanie. Nie ma drugiej ścieżki ani drugich uprawnień.
 // Czesław działa wyłącznie w laboratoryjnym One (serwer.mjs sprawdza tozsamosc.laboratorium).
+import {POWIERZCHNIE,dlaPowierzchni,prezentacja} from './czeslaw/kontrakty.mjs'
+
 export const POLECENIA_CZESLAWA=Object.freeze(['czeslawStart','czeslaw','czeslawHistoria','czeslawZapomnij','czeslawPropozycje','czeslawZaproponuj','czeslawZatwierdz','czeslawOdrzuc'])
 export const MIEJSCA=Object.freeze(['ogolne','kalendarz','trening','profil','panel','zawodnik'])
 const OSOBOWOSC={zawodnik:'asystent',trener:'trener',wlasciciel:'recepcjonista',pracownik:'recepcjonista'}
@@ -59,9 +61,16 @@ export function mostCzeslawa(uslugi){
           historia:pamiec?await cz.historia(u,{osobowosc:o,ile:20}):[],propozycje:await cz.propozycje(u),odprawa:await cz.odprawa(u,{osobowosc:o})}
       }
       if(typ==='czeslaw'){
-        if(!pola(q,'miejsce','tekst')&&!pola(q,'cel','miejsce','tekst'))throw blad(400)
+        // powierzchnia: gdzie odpowiedź zostanie pokazana albo wypowiedziana (kontrakty.mjs). Bez niej to okno w One i odpowiedź wraca bez zmian.
+        // To nie jest uprawnienie: dane i tak należą do pytającego. Chroni przed osobami obok, na lustrze, recepcji i przy robocie.
+        const {powierzchnia,...reszta}=q??{}
+        if(!pola(reszta,'miejsce','tekst')&&!pola(reszta,'cel','miejsce','tekst'))throw blad(400)
+        if(powierzchnia!==undefined&&!Object.hasOwn(POWIERZCHNIE,powierzchnia))throw blad(400)
         if((miejsce(q.miejsce)==='zawodnik')!==(q.cel!==undefined))throw blad(400)
-        return cz.zapytaj(u,{osobowosc:await osobowosc(u),tekst:q.tekst,miejsce:q.miejsce,...(q.cel!==undefined?{cel:q.cel}:{})})
+        const o=await osobowosc(u)
+        if(powierzchnia!==undefined&&!POWIERZCHNIE[powierzchnia].osobowosci.includes(o))throw blad(403)
+        const w=await cz.zapytaj(u,{osobowosc:o,tekst:q.tekst,miejsce:q.miejsce,...(q.cel!==undefined?{cel:q.cel}:{})})
+        return powierzchnia===undefined?w:{...dlaPowierzchni(w,powierzchnia),prezentacja:prezentacja(w,powierzchnia)}
       }
       if(typ==='czeslawHistoria'){
         if(!pola(q))throw blad(400)
