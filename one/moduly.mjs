@@ -15,7 +15,7 @@ export const MODULY=Object.freeze([
     adresy:['index.html','start.mjs','gra.mjs','trasy.mjs','swiat.mjs','postac.mjs','portret.mjs','styl.css','atlas.mjs','jezioro.mjs','zycie.mjs','kolekcja.mjs','audio-world.mjs','wieslaw.webp','lokalne.mjs','three.module.js','three.core.js','logo.png'].map(n=>'/world/'+n)},
   {id:'czeslaw-next',nazwa:'Wiesław Next',stan:'laboratorium',...NEXT,czyta:'nic',zapisuje:'nic',polecenia:[],testy:[],proby:[],adresy:['/next.html']},
   {id:'czeslaw-prowadzenie',nazwa:'Wiesław prowadzi ćwiczenia',stan:'dopuszczony',...NEXT,czyta:'mobilność z planu i trening wizyty w studiu',zapisuje:'potwierdzone powtórzenia, przez zwykłe polecenia One',polecenia:[],testy:['one/next/test.mjs'],proby:[],
-    adresy:['/prowadzenie.mjs','/podcast.html','/podcast.css','/gesty.css','/napis.js','/world/alive.js','/world/alive.css','/world/postac.css','/silnik/']},
+    adresy:['/prowadzenie.mjs','/podcast.html','/podcast.css','/gesty.css','/napis.js','/world/alive.js','/world/alive.css','/world/postac.css','/silnik/','/postac/']},
   {id:'kalendarz',nazwa:'Kalendarz',stan:'dopuszczony',wlasciciel:'BiegaMy.run, przypięty plik',galaz:'main',commit:'08ee2340aea33b1aa0718655a1f67aa6466e0786',czyta:'plan tygodnia, który zawodnik ma już na ekranie',zapisuje:'nic',polecenia:[],testy:[],proby:[],
     adresy:['/tydzien.html','/tydzien.js','/tydzien.css']},
   // Rozmowa jest częścią wydania, a nie przypiętym plikiem. Serwer włącza ją wyłącznie w laboratorium (serwer.mjs), więc w Becie jej nie ma.

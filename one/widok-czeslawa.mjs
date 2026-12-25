@@ -1,6 +1,8 @@
 import {wykres} from './signature.mjs'
 import {share} from './design3/share.mjs'
 import {wejscieDoWorld} from './laboratorium.mjs'
+import {postac,ustawWybor,wybor,WYBORY} from './widok-postaci.mjs'
+import {stanRozmowy} from './czeslaw/stany.mjs'
 // Okno rozmowy z Wiesławem. Jedno dla wszystkich ról; osobowość i podpowiedzi wybiera serwer na podstawie roli z sesji i miejsca,
 // z którego człowiek otworzył rozmowę (kalendarz, trening, profil, panel trenera). Odpowiedź jest zawsze zwykłym tekstem.
 // Zmiany w One powstają wyłącznie z propozycji, którą człowiek zatwierdza tutaj przyciskiem.
@@ -12,26 +14,25 @@ const slownie=t=>String(t).replace(/\b(20\d\d)-(\d\d)-(\d\d)\b/g,(calosc,r)=>{
 const ZRODLO={lokalna:'z Twoich danych',model:'wygenerowane przez model',brak:''}
 const CZESCI={fakt:'Fakty',hipoteza:'Hipoteza',brak:'Czego brakuje',rekomendacja:'Rekomendacja',uwaga:'Uwaga',granica:'Granice interpretacji'}
 const BLEDY={'400':'Tego pytania nie da się wysłać. Skróć je albo usuń nietypowe znaki.','403':'Ta rola nie ma dostępu do Wiesława.','409':'Dane zmieniły się w międzyczasie. Odśwież widok.',
-  '410':'Ta propozycja wygasła.','429':'Za dużo propozycji czeka na decyzję.','404':'Tej propozycji już nie ma.'}
-export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld},cel=null){
+  '410':'Ta propozycja wygasła.','503':'Dane jeszcze się liczą. Zapytaj za chwilę jeszcze raz.','429':'Za dużo propozycji czeka na decyzję.','404':'Tej propozycji już nie ma.'}
+export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,pytanie=null},cel=null){
   // cel: zawodnik, o którym rozmawia trener. Idzie w każdym pytaniu; o dostępie rozstrzyga serwer.
   const m=miejsce??'ogolne',osoba=cel?{cel}:{},start=await api('czeslawStart',{miejsce:m,...osoba})
   root.dataset.czeslaw=start.osobowosc
   const okno=el(root,'div','','cz-okno'),kto=el(okno,'section','','cz-kto'),czat=el(okno,'section','','cz-czat')
   kto.setAttribute('aria-label','Kim jest Wiesław i co dziś ważne')
   czat.setAttribute('aria-label','Rozmowa')
-  const portret=el(kto,'img')
-  portret.src='/media/czeslaw.webp'
-  portret.alt=''
-  portret.width=portret.height=160
+  const figura=postac(kto,{kadr:globalThis.matchMedia?.('(max-width:700px)').matches?'portret':'popiersie',rozmiar:220})
   const tytul=root.querySelector(':scope>h1')
   if(tytul)kto.append(tytul)
   const status=el(kto,'output','','s4-stan')
-  const stan=(n,opis)=>{
+  // faza: co się dzieje w oknie. Minę wybiera z niej stany.mjs, a przy odpowiedzi patrzy na jej kształt, nigdy na treść.
+  const stan=(faza,opis,odpowiedz=null)=>{
     status.textContent=opis
-    kto.dataset.stan=n
+    kto.dataset.stan=stanRozmowy(faza,odpowiedz)
+    figura.stan(kto.dataset.stan,{znakow:odpowiedz?.tresc?.length??0,trwale:faza==='pisze'||faza==='czeka'})
   }
-  stan('spoczynek',({trening:'Trening',kalendarz:'Plan tygodnia',panel:'Zespół',profil:'Profil',zawodnik:'Rozmowa o zawodniku'})[m]??'Rozmowa')
+  stan(start.historia.length?'cisza':'otwarcie',({trening:'Trening',kalendarz:'Plan tygodnia',panel:'Zespół',profil:'Profil',zawodnik:'Rozmowa o zawodniku'})[m]??'Rozmowa')
   el(kto,'p',start.powitanie,'sub')
   // Odprawa: co dziś ważne, zanim padnie pierwsze pytanie. Nie jest częścią rozmowy i nie jest zapisywana.
   if(start.odprawa){
@@ -97,15 +98,15 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld},cel=n
     const t=tekst.trim()
     if(!t)return 'Wpisz pytanie.'
     dymek('czlowiek',t)
-    stan('namysl','Analizuję…')
+    stan('czeka','Analizuję…')
     try{
       const w=await api('czeslaw',{tekst:t,miejsce:m,...osoba})
-      stan('spoczynek','Odpowiedź gotowa')
+      stan('odpowiedz','Odpowiedź gotowa',w)
       dymek('czeslaw',w.tresc,w.zrodlo,{czesci:w.czesci,zdrowie:w.zdrowie===true,puenta:w.puenta,notatka:w.notatka,world:w.world})
       // Odpowiedź przygotowała propozycję: lista pod rozmową pokazuje ją od razu, z przyciskami decyzji.
       if(w.propozycja)pokazPropozycje((await api('czeslawPropozycje',{})).propozycje)
     }catch(e){
-      stan('spoczynek','Nie udało się odpowiedzieć')
+      stan('blad','Nie udało się odpowiedzieć')
       if(!Object.hasOwn(BLEDY,e.message))throw e
       return BLEDY[e.message]
     }
@@ -117,7 +118,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld},cel=n
   const opis=el(pisz,'label'),pole=el(opis,'input')
   el(opis,'span','Pytanie do Wiesława')
   opis.prepend(opis.lastChild)
-  pole.oninput=()=>pole.value.trim()?stan('sluchanie','Piszesz…'):stan('spoczynek','Rozmowa')
+  pole.oninput=()=>pole.value.trim()?stan('pisze','Piszesz…'):stan('cisza','Rozmowa')
   pole.maxLength=1000
   pole.autocomplete='off'
   pole.enterKeyHint='send'
@@ -150,6 +151,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld},cel=n
           return BLEDY[e.message]
         }
         pokazPropozycje((await api('czeslawPropozycje',{})).propozycje)
+        stan(typ==='czeslawZatwierdz'?'zatwierdzono':'odrzucono',typ==='czeslawZatwierdz'?'Zapisane':'Rozmowa')
         return typ==='czeslawZatwierdz'?'Zatwierdzono. Zmiana jest zapisana.':'Odrzucono.'
       }
       const wiersz=el(blok,'div','','wiersz')
@@ -209,6 +211,13 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld},cel=n
       return 'Rozmowa usunięta.'
     })
   }else el(stopka,'p','Tej rozmowy nie zapisuję.','sub')
+  // Postać kosztuje komputer trochę pracy, więc o tym, czy się rusza, decyduje osoba, osobno na każdym urządzeniu.
+  const wyglad=el(stopka,'label','','cz-wyglad')
+  el(wyglad,'span','Postać na tym urządzeniu')
+  const jaka=el(wyglad,'select')
+  for(const [k,n] of WYBORY)el(jaka,'option',n).value=k
+  jaka.value=wybor()
+  jaka.onchange=()=>ustawWybor(jaka.value)
   // Pamięć trwała: wszystko, co Wiesław wie o osobie, w pięciu osobnych częściach. Każdy zapis da się tu poprawić i usunąć.
   if(start.osobowosc==='asystent'&&!cel){
     const pamiec=el(czat,'section','','cz-pamiec')
@@ -260,4 +269,6 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld},cel=n
       pamiec.scrollIntoView?.({block:'nearest'})
     })
   }
+  // Osoba przyszła tu z podpowiedzi na innym ekranie: pytanie, które z niej wynika, pada od razu.
+  if(pytanie)await pytaj(pytanie)
 }

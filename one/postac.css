@@ -1,0 +1,18 @@
+/* Rysunek trenera w komponencie widok-postaci.mjs. Doklejany po arkuszach przypiętego Next i działa tylko w cieniu komponentu. */
+:host{display:block;overflow:hidden}
+:host([hidden]){display:none}
+#scena{width:100%;height:100%;aspect-ratio:auto;margin:0;border-radius:inherit;background:none}
+#scena .gazeta,#scena .wynik,#podpis{display:none}
+.cz-postac[data-wariant] .cz-glowa ellipse.cz-skora{fill:url(#twarz)}
+.cz-postac[data-wariant] .cz-czapka{fill:url(#czapka)}
+.cz-postac[data-wariant] .cz-gwizdek{fill:url(#metal)}
+.cz-postac[data-wariant] .cz-dres{fill:url(#kurtka)}
+.cz-postac[data-wariant] .cz-dres-cien{fill:#152d53}
+.cz-postac[data-wariant] .cz-powieka{fill:#efb18a}
+/* Troska: brwi w górę, spojrzenie niżej i spokojne usta zamiast uśmiechu. */
+#scena[data-stan=skupienie]{--brwi:-6px;--y:4px}
+#scena[data-stan=skupienie] .u0{d:path("M340 530 C360 525 400 525 420 530")}
+/* Ostrzeżenie: ściągnięte brwi, płaskie usta i otwarta dłoń. */
+#scena[data-stan=liczy]{--brwi:10px;--x:0px}
+#scena.wlasneUsta .cz-usta{animation:none!important}
+#scena.nieruchoma,#scena.nieruchoma *{animation:none!important;transition:none!important}

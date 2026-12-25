@@ -13,7 +13,8 @@ export const NARAZ=3,DZIENNIE=6,ODLOZENIE=86400000,SLAD_DECYZJI=60*86400000,ODRZ
 export const DECYZJE=Object.freeze(['przyjmij','odrzuc','odloz'])
 const DZIEN=86400000
 const km=m=>(Math.round(m/100)/10).toLocaleString('pl-PL')+' km'
-const ile=(n,a,b,c)=>n+' '+(n===1?a:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?b:c)
+const kilka=n=>n%10>=2&&n%10<=4&&(n%100<12||n%100>14)
+const ile=(n,a,b,c)=>n+' '+(n===1?a:kilka(n)?b:c)
 const wymien=(l,max=5)=>l.slice(0,max).join(', ')+(l.length>max?' i '+(l.length-max)+' więcej':'')
 const plus=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')+n*DZIEN).toISOString().slice(0,10)
 const dni=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/DZIEN)
@@ -120,7 +121,7 @@ const TRENER=[
   r=>{
     const l=r.zalegle?.osoby??[]
     if(!l.length)return null
-    return {klucz:'odpowiedzi:'+r.dzis,rodzaj:'zalegle-odpowiedzi',tytul:'Na odpowiedź '+(l.length===1?'czeka 1 osoba':'czeka '+ile(l.length,'osoba','osoby','osób')),
+    return {klucz:'odpowiedzi:'+r.dzis,rodzaj:'zalegle-odpowiedzi',tytul:'Na odpowiedź '+(kilka(l.length)?'czekają ':'czeka ')+ile(l.length,'osoba','osoby','osób'),
       powod:'W Wiadomościach są nieprzeczytane wiadomości od zawodników.',podstawa:[wymien(l.map(a=>a.nazwa))+'.'],
       konsekwencje:{przyjecie:'Pokażę, kto czeka. Odpowiedzi piszesz i wysyłasz samodzielnie w Wiadomościach.',pominiecie:'Nic się nie zmieni. Wiadomości zostają nieprzeczytane.'},
       wygasa:doKonca(r.dzis),krok:{pytanie:'Kto czeka na odpowiedź?'}}

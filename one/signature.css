@@ -331,7 +331,7 @@ main .sig-medale small{color:var(--cichy);border:0;padding:0;margin:0;letter-spa
 .cz-okno{display:grid;gap:var(--odstep);align-items:start}
 .cz-okno>*{margin:0;min-width:0}
 main .cz-kto{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;align-items:center;border:1px solid #4a2a19;border-radius:18px;padding:clamp(14px,2vw,24px);background:radial-gradient(circle at 12% 0,#e8561e33,transparent 55%),linear-gradient(150deg,#1d120c,#111216 60%)}
-.cz-kto>img{grid-row:1/3;width:84px;height:84px;border-radius:50%;object-fit:cover;object-position:50% 20%;background:linear-gradient(#ff9a5c,#7a2b10);border:3px solid var(--ogień)}
+.cz-kto>:is(img,.w-postac){grid-row:1/3;width:84px;height:84px;border-radius:50%;object-fit:cover;object-position:50% 20%;background:linear-gradient(#ff9a5c,#7a2b10);border:3px solid var(--ogień)}
 .cz-kto>h1{margin:0;align-self:end;font-size:clamp(2.2rem,5vw,3.4rem)}
 .cz-kto>h1 svg{display:none}
 .cz-kto>p{margin:2px 0 0;align-self:start}
@@ -376,7 +376,7 @@ main .cz-pisz>label input:focus{border-color:var(--ogień);outline:2px solid #e8
 @media(min-width:1001px){
  .cz-okno{grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:28px}
  main .cz-kto{grid-template-columns:1fr;justify-items:center;text-align:center;position:sticky;top:74px}
- .cz-kto>img{grid-row:auto;width:168px;height:168px;margin-bottom:12px}
+ .cz-kto>:is(img,.w-postac){grid-row:auto;width:168px;height:168px;margin-bottom:12px}
  .cz-odprawa{width:100%;text-align:left}
  main .cz-czat{min-height:min(640px,calc(100dvh - 250px));grid-template-rows:1fr auto auto auto}
  .czeslaw,.cz-zacheta{grid-row:1}.cz-propozycje{grid-row:2}.cz-pisz{grid-row:3}.cz-stopka{grid-row:4}

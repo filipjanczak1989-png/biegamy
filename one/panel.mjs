@@ -339,6 +339,8 @@ function lista(p,nazwa,opcje,v){
   if(v!==undefined)s.value=v
   return s
 }
+// Odczyty całego zespołu i odpowiedzi Wiesława. Pierwszy po starcie serwera liczy wszystko od nowa, więc na wolnym komputerze trwa kilka sekund.
+const DLUGIE=new Set(['porannyBrief','panelTrenera','kalendarzZespolu','zestawienieZespolu','czeslawStart','czeslaw','czeslawPodpowiedzi'])
 async function api(typ,q){
   if(lokalny){
     const {lokalnie}=await import('./lokalnie.mjs')
@@ -346,7 +348,7 @@ async function api(typ,q){
   }
   const start={sesja,rewizja,generacja}
   const foto=typ==='wyslijZdjecie'||typ==='heritage'&&q?.typ==='dodajFoto'||typ==='studioOs'&&['logo','zapiszScenariusz','dodajZdjecie','opublikujDokument','importProbny','zapiszMape','dopiszWejscia'].includes(q?.typ)
-  const r=await fetch(foto?'/v1/foto':'/v1',{signal:AbortSignal.timeout(foto?12000:4500),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ,q,sesja,rewizja})})
+  const r=await fetch(foto?'/v1/foto':'/v1',{signal:AbortSignal.timeout(foto?12000:DLUGIE.has(typ)?25000:4500),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ,q,sesja,rewizja})})
   // Odmowa bywa pytaniem: przy podobnym treningu serwer mówi, o który wpis chodzi.
   // Przy błędzie serwera przychodzi numer zgłoszenia (diagnostyka.mjs).
   if(!r.ok)throw Object.assign(Error(String(r.status)),[400,409,500].includes(r.status)||typ==='studioOs'?await r.json().catch(()=>({})):{})

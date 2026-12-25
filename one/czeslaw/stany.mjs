@@ -16,9 +16,10 @@ export const WSPOLNE=Object.freeze(['lustro','recepcja','robot'])
 export const naPowierzchni=(stan,powierzchnia='one')=>!STANY.includes(stan)?'spoczynek':WSPOLNE.includes(powierzchnia)&&['troska','ostrzezenie'].includes(stan)?'namysl':stan
 
 // Odpowiedź z silnika (koperta z KONTRAKTY.md). Kolejność ma znaczenie: zdrowie i brak wiedzy wygrywają z uśmiechem.
+// Ostrzeżenie to odpowiedź, która od uwagi się zaczyna. Uwaga na końcu zwykłego zestawienia jest jego częścią.
 export function stanOdpowiedzi(o,powierzchnia='one'){
   const rodzaje=(Array.isArray(o?.czesci)?o.czesci:[]).map(c=>c?.rodzaj)
-  const stan=!o||o.zrodlo==='brak'?'namysl':o.zdrowie===true?'troska':rodzaje.includes('uwaga')&&!o.puenta?'ostrzezenie':o.propozycja||o.world?'wyjasnianie':o.puenta?'radosc':rodzaje.length?'wyjasnianie':'mowienie'
+  const stan=!o||o.zrodlo==='brak'?'namysl':o.zdrowie===true?'troska':rodzaje[0]==='uwaga'?'ostrzezenie':o.propozycja||o.world?'wyjasnianie':o.puenta?'radosc':rodzaje.length?'wyjasnianie':'mowienie'
   return naPowierzchni(stan,powierzchnia)
 }
 // Rozmowa: co się właśnie dzieje w oknie. Błąd połączenia nie jest miną: postać wraca do spoczynku, a o błędzie mówi tekst.
@@ -30,6 +31,10 @@ export const stanTreningu=(zdarzenie,powierzchnia='world')=>naPowierzchni(TRENIN
 // Centrum dnia zawodnika i pulpit trenera. Wynika z tego, co i tak stoi na ekranie, więc obraz nigdy nie mówi więcej niż tekst.
 export const stanDnia=({pierwszyRaz=false,treningi=0,wykonane=0,rekord=false}={})=>rekord?'gratulacje':pierwszyRaz?'powitanie':treningi&&wykonane>=treningi?'radosc':treningi?'motywowanie':'spoczynek'
 export const stanZespolu=({pierwszyRaz=false,uwagi=0,osob=0}={})=>pierwszyRaz?'powitanie':uwagi?'wyjasnianie':osob?'radosc':'spoczynek'
+// Sytuacja, którą Wiesław sam zauważył (proaktywny.mjs). O obciążeniu i o braku danych nie mówi z uśmiechem.
+const SYTUACJE={'rozmowa-o-obciazeniu':'troska','przypomnienie-o-treningu':'motywowanie','zblizajacy-sie-start':'motywowanie','rekord':'gratulacje','podsumowanie-tygodnia':'radosc','zmiana-regularnosci':'wyjasnianie','niepelne-dane':'wyjasnianie','brak-odczucia':'sluchanie',
+  'zawodnicy-do-uwagi':'wyjasnianie','zalegle-odpowiedzi':'sluchanie','pominiete-treningi':'wyjasnianie','brak-planu':'wyjasnianie','zblizajace-sie-starty':'motywowanie'}
+export const stanSytuacji=(rodzaj,powierzchnia='one')=>naPowierzchni(Object.hasOwn(SYTUACJE,rodzaj)?SYTUACJE[rodzaj]:'spoczynek',powierzchnia)
 // Jak długo stan ma trwać, zanim postać wróci do spoczynku. Gest jest jednorazowy, a mówienie trwa mniej więcej tyle, ile czytanie. null: do następnego zdarzenia.
 export function ileTrwa(stan,znakow=0){
   if(['spoczynek','sluchanie','namysl'].includes(stan))return null

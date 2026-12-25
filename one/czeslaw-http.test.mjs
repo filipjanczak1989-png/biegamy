@@ -9,7 +9,7 @@ import {dirname,basename,join} from 'node:path'
 import {swiat,utc} from './convergence/swiat-fit.mjs'
 import {serwer} from './serwer.mjs'
 import {ROLE} from './genesis/genesis.mjs'
-import {POLECENIA_CZESLAWA,MIEJSCA} from './czeslaw-most.mjs'
+import {POLECENIA_CZESLAWA,MIEJSCA,mostCzeslawa} from './czeslaw-most.mjs'
 import {RETENCJA} from './czeslaw/pamiec.mjs'
 
 const NR=n=>String(n).padStart(32,'0'),DOBA=86400000
@@ -171,3 +171,24 @@ test('rola wyznacza osobowość i pamięć: ta sama osoba jako trener nie widzi 
   }
 })
 
+
+test('wolny pierwszy odczyt zespołu: odprawa trenera czeka na niego, a gdy nie zdąży, serwer mówi „za chwilę”, a nie „błąd”',async t=>{
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{s}=x,piotr=await x.wejdz('piotr','trener'),dalej=globalThis.fetch
+  t.after(()=>{globalThis.fetch=dalej})
+  const szybka=await s.ok('czeslawStart',{miejsce:'panel'},piotr)
+  let wolne=0
+  // Ponad cztery sekundy, czyli więcej niż dawny limit. Tak liczy się pierwszy raz duży zespół na wolnym komputerze.
+  globalThis.fetch=async(adres,o)=>{
+    if(typeof o?.body==='string'&&/"typ":"porannyBrief"/.test(o.body)&&o.signal){wolne++;await new Promise(r=>setTimeout(r,4300))}
+    return dalej(adres,o)
+  }
+  assert.deepEqual((await s.ok('czeslawStart',{miejsce:'panel'},piotr)).odprawa.czesci,szybka.odprawa.czesci)
+  assert.ok(wolne>0,'odprawa czyta poranny przegląd')
+  globalThis.fetch=dalej
+  // Odczyt, który nie kończy się wcale: kod 503, a nie wyjątek serwera.
+  const http=(await import('node:http')).createServer(()=>{}).listen(0,'127.0.0.1')
+  await new Promise(r=>http.once('listening',r))
+  t.after(()=>{http.closeAllConnections();http.close()})
+  const u={id:'x',rewizja:1,adres:'http://127.0.0.1:'+http.address().port},most=mostCzeslawa({czeslaw:({wykonaj})=>({sprzataj(){},propozycje:u=>wykonaj(u,'porannyBrief',{})})},{krotki:40,dlugi:120})
+  await assert.rejects(most.polecenie('czeslawPropozycje',u,{}),{kod:503})
+})

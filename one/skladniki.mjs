@@ -67,6 +67,10 @@ const dodatki=new Map([
   ${pobierz('kalendarz.html').split('\n').slice(1159,1163).join('\n')}
   <script src="/tydzien.js"></script></body></html>`],
   ['/prowadzenie.mjs',()=>czytaj('prowadzenie.mjs')],
+  // Rysunek trenera dla wspólnego komponentu (widok-postaci.mjs). Te same przypięte pliki co w prowadzeniu ćwiczeń, tylko w cieniu strony.
+  ['/postac/rysunek.html',()=>'<!doctype html><html lang="pl"><meta charset="utf-8"><title>Wiesław</title><body>'+next('czeslaw-next/alive/index.html').match(/<section id="scena"[\s\S]*?<\/section>/)[0].replace(/<p id="podpis"[^>]*>[\s\S]*?<\/p>/,'')+'</body></html>'],
+  ['/postac/rysunek.css',()=>next('css/czeslaw-demo.css').replaceAll(':root',':host')+'\n'+next('czeslaw-next/alive/alive.css')+'\n'+czytaj('postac.css')],
+  ['/postac/portret.mjs',()=>world('portret.mjs')],
   ['/next.html',()=>jednaStrona(next('czeslaw-next.html'))]
 ])
 for(const f of Object.keys(wersje)){

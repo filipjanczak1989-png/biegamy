@@ -1,4 +1,6 @@
 import {share} from './design3/share.mjs'
+import {postac} from './widok-postaci.mjs'
+import {stanDnia,stanZespolu} from './czeslaw/stany.mjs'
 import {el,ikona,karta,kafel,plytki,pierscien,pasekPlanu,iskra,niepowodzenie,struktura} from './signature.mjs'
 import {dzisWKalendarzu} from './widok-kalendarza.mjs'
 import {km,czas,opis,opisWpisu,odcinkiDnia,dzienPl,ile,dodaj,wynik} from './widok-planu.mjs'
@@ -187,27 +189,39 @@ async function ulozDzien(p,r,{api,przycisk}){
   rysuj()
 }
 // Odprawa w granicach roli. Nie przenosimy historii ani stanu do pamięci przeglądarki.
-async function odprawa(p,api,przycisk,otworz,trener=false){
+// nastroj: stan postaci policzony z tego, co i tak stoi na ekranie (czeslaw/stany.mjs). Postać nie wie nic więcej.
+async function odprawa(p,api,przycisk,otworz,{trener=false,nastroj='spoczynek'}={}){
   if(!maja('data-czeslaw'))return
-  const b=el(p,'section','','s4-brief')
-  const portret=el(b,'img')
-  portret.src='/media/czeslaw.webp'
-  portret.alt=''
-  portret.onerror=()=>portret.remove()
+  const b=el(p,'section','','s4-brief'),figura=postac(b)
+  figura.stan('namysl',{trwale:true})
   const tekst=el(b,'div')
   el(tekst,'small',trener?'Wiesław  /  Zespół':'Wiesław  /  Na dziś')
   const lead=el(tekst,'p','Sprawdzam plan…')
   przycisk(b,'Porozmawiaj',()=>otworz('Wiesław'))
+  // Na wolnym komputerze pierwsza odprawa potrafi nie zdążyć. Serwer liczy dalej, więc pytamy jeszcze raz, zamiast mówić, że jej nie ma.
+  const pytaj=async(razy=2)=>{
+    try{return await api('czeslawStart',{miejsce:trener?'panel':'ogolne'})}catch(e){
+      if(!razy||!b.isConnected||e.message!=='503'&&e.name!=='TimeoutError')throw e
+      lead.textContent=trener?'Zbieram dane zespołu. To pierwszy odczyt dzisiaj…':'Zbieram Twoje dane…'
+      await new Promise(r=>setTimeout(r,1500))
+      return pytaj(razy-1)
+    }
+  }
   try{
-    const {odprawa:o}=await api('czeslawStart',{miejsce:trener?'panel':'ogolne'})
+    const {odprawa:o}=await pytaj()
     if(!b.isConnected)return
     lead.textContent=o?.czesci?.[0]?.tekst??'Nie mam jeszcze informacji na dziś.'
+    figura.stan(o?.czesci?.length?nastroj:'spoczynek',{znakow:lead.textContent.length})
     if(o?.czesci?.length>1){
       const wiecej=el(tekst,'details')
       el(wiecej,'summary','Cała odprawa')
       for(const x of o.czesci.slice(1))el(wiecej,'p',x.tekst)
     }
-  }catch{if(b.isConnected)lead.textContent='Odprawa jest teraz niedostępna.'}
+  }catch{
+    if(!b.isConnected)return
+    figura.stan('spoczynek')
+    lead.textContent='Odprawa jest teraz niedostępna.'
+  }
 }
 
 export async function centrumDnia(p,{api,przycisk,otworz,ustalCel,a,studio=null,doWorld=null,wpisz=null}){
@@ -225,7 +239,8 @@ export async function centrumDnia(p,{api,przycisk,otworz,ustalCel,a,studio=null,
   pas.dataset.pora=pora
   const dzis=el(pas,'section','','sig-start sig-dzisiaj')
   const boczny=el(pas,'div','','s4-side')
-  void odprawa(boczny,api,przycisk,otworz)
+  const dzisiejsze=t?.jednostki.filter(x=>x.data===t.dzis&&x.stan!=='odpoczynek')??[]
+  void odprawa(boczny,api,przycisk,otworz,{nastroj:stanDnia({pierwszyRaz:tr?.ile===0,treningi:dzisiejsze.length,wykonane:dzisiejsze.filter(x=>x.stan==='wykonany').length,rekord:!!rekord})})
   const stan=el(boczny,'section','','s4-cel')
   el(stan,'small',startDzis?'Dzisiaj start':rekord?'Wczorajszy rekord':a.cel?'Cel tygodnia':'Ten tydzień')
   el(stan,'strong',startDzis?.nazwa??rekord?.dystans??(a.metry.length?km(metry):'Brak biegów'))
@@ -327,7 +342,7 @@ export async function pulpitTrenera(p,{api,przycisk,otworz,beta,nowe=0,studio=nu
     niepowodzenie(p,'Nie udało się wczytać pulpitu zespołu. Planowanie poniżej działa dalej.')
     return b
   }
-  void odprawa(p,api,przycisk,otworz,true)
+  void odprawa(p,api,przycisk,otworz,{trener:true,nastroj:stanZespolu({uwagi:b.uwaga.length,osob:b.osob})})
   const r=plytki(p),dzis=new Set(b.planDzis.map(x=>x.id)).size,w=s=>b.planWczoraj.filter(x=>x.stan===s).length
   kafel(r,{nazwa:'Dziś trenuje',wartosc:String(dzis),opis:'z '+ile(b.osob,'osoby','osób','osób')+' w zespole',znak:'bieg',akcja:()=>wykonaj(()=>otworz('Poranny przegląd'))})
   const k=kafel(r,{nazwa:'Wczoraj wykonane',wartosc:b.planWczoraj.length?w('wykonany')+' z '+b.planWczoraj.length:'—',opis:b.planWczoraj.length?'':'nikt nie miał treningu',znak:'gotowe',akcja:()=>wykonaj(()=>otworz('Poranny przegląd'))})
