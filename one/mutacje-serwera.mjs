@@ -28,7 +28,8 @@ const lista=[
   ["diagnostyka.mjs","powod:znakBledu(znak)?znak:'odmowa'","powod:tekst(pole(e,'message'))",D],
   // Co jest błędem, a co odmową.
   ["diagnostyka.mjs","      if(!nieoczekiwany(e))return null\n","",D],
-  ["diagnostyka.mjs","return !(Number.isInteger(k)&&k>=400&&k<500)}","return !Number.isInteger(k)}",D],
+  ["diagnostyka.mjs","return !(Number.isInteger(k)&&k>=400&&k<500)&&pole(e,'odmowa')!==true}","return !Number.isInteger(k)}",D],
+  ["diagnostyka.mjs","&&pole(e,'odmowa')!==true}","}",D],
   ["diagnostyka.mjs","return Number.isInteger(k)&&k>=400&&k<600?k:","return k??",D],
   ["diagnostyka.mjs","?400:500\n}","?500:500\n}",D],
   ["diagnostyka.mjs","      if(kod>=500)r.awarie++\n","      r.awarie++\n",D],

@@ -8,6 +8,7 @@
 //   kopia     co trafia do kopii danych: etykieta, warunek i przekształcenie wiersza. m(numer, rola) zamienia
 //             numery innych osób na "trener 1", "zawodnik 2" itd. Niczyja nazwa nie wychodzi.
 //   osobowe   false z powodem, gdy tabela nie dotyczy osób.
+//   powstaje  tabela, której na starcie nie ma. Zakłada ją dopiero pierwszy zapis, więc bez niego poprzednie wydanie otworzy bazę.
 import {bezTetna} from '../lapy.mjs'
 import {ZGODY_AI} from '../genesis/zdarzenia.mjs'
 import {MAPA_STUDIA} from '../studio/mapa.mjs'
@@ -56,6 +57,8 @@ export const MAPA={
       kopia:{etykieta:'Grupy, do których trener przypisał zawodnika',gdzie:'konto=:k OR trener=:k',wiersz:(r,m)=>({grupa:r.grupa,zawodnik:m(r.konto,'zawodnik'),trener:m(r.trener,'trener')})}},
     notatki_trenera:{kolumny:'org,konto,trener,id,wersja,tekst,dzien,zapisano',usun:'konto=:k OR trener=:k',
       kopia:{etykieta:'Notatki trenera o zawodniku',gdzie:'konto=:k OR trener=:k',wiersz:(r,m)=>({dzien:r.dzien,tekst:r.tekst,zapisano:r.zapisano,zawodnik:m(r.konto,'zawodnik'),trener:m(r.trener,'trener')})}},
+    konsultacje:{kolumny:'org,konto,trener,id,wersja,dzien,od,minuty,forma,odwolal,zapisano',usun:'konto=:k OR trener=:k',powstaje:'z pierwszą konsultacją',
+      kopia:{etykieta:'Konsultacje: dzień, godzina i forma',gdzie:'konto=:k OR trener=:k',wiersz:(r,m)=>({dzien:r.dzien,od:r.od,minuty:r.minuty,forma:r.forma,odwolal:r.odwolal,zawodnik:m(r.konto,'zawodnik'),trener:m(r.trener,'trener')})}},
     bloki_planu:{kolumny:'org,konto,trener,id,wersja,nazwa,rodzaj,od,do,metry_tygodnia,zapisano',usun:'konto=:k',zostaje:{trener:PLAN},
       kopia:zwykla('Bloki planu','konto=:k',{trener:['trener']})},
     rekordy_osobiste:{kolumny:'org,konto,dystans,wersja,czas,dzien,zapisano',usun:'konto=:k',kopia:zwykla('Rekordy wpisane przez zawodnika','konto=:k')},

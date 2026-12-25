@@ -1,4 +1,5 @@
 import {el,ikona,karta,kafel,plytki,pierscien,pasekPlanu,iskra,niepowodzenie} from './signature.mjs'
+import {dzisWKalendarzu} from './widok-kalendarza.mjs'
 import {km,czas,opis,opisWpisu,odcinkiDnia,dzienPl,ile,dodaj,wynik} from './widok-planu.mjs'
 import {wyborStartu} from './wybor-startu.mjs'
 import {SYGNALY} from './widok-trenera.mjs'
@@ -62,7 +63,7 @@ function trescDnia(p,t,{przycisk,otworz,wpisz},wpisy,plan){
   const co=treningi.find(x=>x.metry)??treningi[0]
   if(co&&!zrobione.length&&!poza.length)przycisk(r,'Wpisz wykonanie',()=>wpisz?wpisz(co):otworz('Dziennik treningów'))
   // Zajęcia i rezerwacje z tego samego kalendarza. O starcie mówi sekcja „Na teraz”.
-  const inne=d=>wpisy.filter(w=>(['zajecia','stanowisko'].includes(w.co)||w.organizacja)&&w.dzien===d),dzis=inne(t.dzis)
+  const inne=d=>wpisy.filter(w=>(['zajecia','stanowisko','konsultacja'].includes(w.co)||w.organizacja)&&w.stan!=='odwołana'&&w.dzien===d),dzis=inne(t.dzis)
   if(dzis.length){
     const l=el(p,'ul','','sig-dzis-tez')
     l.setAttribute('aria-label','Dziś także')
@@ -216,7 +217,7 @@ export async function centrumDnia(p,{api,przycisk,otworz,ustalCel,a,studio=null,
 }
 
 export async function pulpitTrenera(p,{api,przycisk,otworz,beta,nowe=0,studio=null}){
-  const wykonaj=przycisk.wykonaj,[b,z]=await Promise.all([api('porannyBrief',{}),api('panelTrenera',{strona:0})].map(p=>p.catch(e=>{if(zmianaDostepu(e)||e.message==='403')throw e;return null})))
+  const wykonaj=przycisk.wykonaj,[b,z,ka]=await Promise.all([api('porannyBrief',{}),api('panelTrenera',{strona:0}),api('mojKalendarz',{})].map(p=>p.catch(e=>{if(zmianaDostepu(e)||e.message==='403')throw e;return null})))
   if(!p.isConnected)return b
   if(!b||!z){
     niepowodzenie(p,'Nie udało się wczytać pulpitu zespołu. Planowanie poniżej działa dalej.')
@@ -233,6 +234,11 @@ export async function pulpitTrenera(p,{api,przycisk,otworz,beta,nowe=0,studio=nu
     przycisk(pas,'Nowe wiadomości od podopiecznych · '+nowe,()=>otworz('Rozmowy'))
   }
   drzwiPracy(p,{wykonaj,otworz,studio,trener:true})
+  if(ka?.wpisy.length){
+    const x=karta(p,'Twój dzień',{znak:'tydzien'})
+    dzisWKalendarzu(x,ka,{el,akcja:m=>przycisk(m,'Cały kalendarz',()=>otworz('Kalendarz'))})
+    if(x.childElementCount<2)x.remove()
+  }
   const siatka=el(p,'div','','sig-dwa')
   const u=karta(siatka,'Najpierw oni',{znak:'uwaga'})
   if(!b.uwaga.length)el(u,'p','Nikt nie czeka na odpowiedź ani na plan.')
@@ -280,7 +286,7 @@ export function krokiStudia(p,s,{wykonaj,pokazMiejsce}){
 
 const NAWIGACJA={
   zawodnik:[['Dziś','bieg',null],['Plan','tydzien','Plan i wykonanie'],['Dziennik','dziennik','Dziennik treningów'],['Forma','forma','Forma i analiza'],['Kuchnia','jedzenie','Dziennik żywieniowy']],
-  trener:[['Pulpit','bieg',null],['Zespół','ludzie','Zespół'],['Warsztat','tydzien','Warsztat planów'],['Rozmowy','wiadomosc','Rozmowy'],['Zawody','start','Zawody']]
+  trener:[['Pulpit','bieg',null],['Zespół','ludzie','Zespół'],['Kalendarz','tydzien','Kalendarz'],['Warsztat','dziennik','Warsztat planów'],['Rozmowy','wiadomosc','Rozmowy'],['Zawody','start','Zawody']]
 }
 export function nawigacja(p,rola,{wykonaj,otworz,pokaz,root}){
   p.replaceChildren()

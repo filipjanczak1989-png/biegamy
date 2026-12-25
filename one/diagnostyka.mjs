@@ -129,7 +129,8 @@ export function sladBledu(e){
 }
 // Pomocnik, który tylko rzuca odmowę, stoi w każdym śladzie. Obszar i rodzaj błędu wskazuje dopiero ten, kto go zawołał.
 const POMOCNIK=/ (wymagaj|warunek|blad|odmow|sprawdz)$/
-export const nieoczekiwany=e=>{const k=pole(e,'kod');return !(Number.isInteger(k)&&k>=400&&k<500)}
+// odmowa: kod 5xx, który jest zamierzoną odpowiedzią, na przykład funkcja wyłączona na tym serwerze.
+export const nieoczekiwany=e=>{const k=pole(e,'kod');return !(Number.isInteger(k)&&k>=400&&k<500)&&pole(e,'odmowa')!==true}
 // Kod odpowiedzi. Kontrola danych Heritage rzuca wyjątek bez kodu także na złe żądanie, więc zostaje przy 400, ale do dziennika trafia.
 export const kodOdpowiedzi=e=>{
   const k=pole(e,'kod')

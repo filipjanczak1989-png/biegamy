@@ -14,7 +14,7 @@ async function sekcja(typ,cel=null,od=null){
   }
   zamknijModul()
   otwarty=new AbortController()
-  await widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal:otwarty.signal,od,generator:generatorPlanu,doWorld})
+  await widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal:otwarty.signal,od,generator:generatorPlanu,doWorld,studio:maStudioOs&&'studio' in root.dataset?studioOs:null})
 }
 // World otwarty z innego miejsca niż ekran startowy („Dziś”, rozmowa z Czesławem) dostaje ten sam plan dnia.
 async function doWorld(){
@@ -354,6 +354,7 @@ function wyczysc(){
   zamknijModul()
   generacja++
   delete root.dataset.rola
+  delete root.dataset.studio
   delete root.dataset.ekran
   root.replaceChildren()
   pasek.replaceChildren()
@@ -606,6 +607,7 @@ async function trener(k){
     const praca=el(root,'div','','wiersz sig-czyny')
     przycisk(praca,'Poranny przegląd',()=>sekcja('Poranny przegląd'),'glowny')
     przycisk(praca,'Zespół',()=>sekcja('Zespół'))
+    przycisk(praca,'Kalendarz',()=>sekcja('Kalendarz'))
     if(document.documentElement.hasAttribute('data-czeslaw'))przycisk(praca,'Czesław',()=>sekcja('Czesław'))
     przycisk(praca,'Warsztat planów',()=>sekcja('Warsztat planów'))
     przycisk(praca,'Porównanie zawodników',()=>sekcja('Porównanie zawodników'))
@@ -1205,6 +1207,8 @@ async function pokaz(){
   el(root,'small',k.nazwa+'   /   '+role[k.rola])
   const t=k.rola
   root.dataset.rola=t
+  if(k.studio)root.dataset.studio=''
+  else delete root.dataset.studio
   const start=await import('./widok-startu.mjs')
   const pelny=document.documentElement.hasAttribute('data-heritage')
   if(pelny)start.nawigacja(skroty,t,{wykonaj,otworz:sekcja,pokaz,root})

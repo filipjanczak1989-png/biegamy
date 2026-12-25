@@ -31,6 +31,7 @@ const pustaWartosc=()=>zlap(()=>{let osoba;return osoba.imie})
 test('nieprzewidziany wyjątek dostaje numer, miejsce w kodzie i wydanie, a odmowa nie jest błędem',t=>{
   const s=srodowisko(t),d=s.nowy()
   for(const kod of [400,401,403,404,409,428,429])assert.equal(d.zglos(Object.assign(Error('odmowa'),{kod}),{typ:'treningi',kod}),null)
+  assert.equal(d.zglos(Object.assign(Error('wyłączone na tym serwerze'),{kod:503,odmowa:true}),{typ:'dodajTelefon',kod:503}),null)
   assert.deepEqual([s.wiersze(),d.stan().rodzajow],[[],0])
   const numer=d.zglos(pustaWartosc(),{typ:'treningi'}),w=s.wiersze()
   assert.match(numer,/^[B-DF-HJ-NP-TV-XZ2-9]{4}-[B-DF-HJ-NP-TV-XZ2-9]{4}$/)

@@ -362,7 +362,7 @@ const NIE_NIESIE=`planPosilkow listaZakupow usunZJadlospisu kalendarzZawodow zap
   cofnijKopie zapiszGpx zapiszReczny podgladFit rozstrzygnijFit rejestrFit importFit sygnaly otworzUwage pomiar pomiary uwagaBiegu zlecBieg historiaSerii sezon komentuj zapisSerii ocenSerie koryguj medale symuluj odcinek
   treningWizyty dzien etykietaPorcji tydzienPosilkow posilkiDnia probaAkcji zamknijProbe skrzynka wiadomosc powiadomienia przeczytano publikacja wycofaj tablica wpisyGrupy reakcja wsparcie konta podgladKorekty
   celTygodnia importuj rozstrzygnij czekaj nieCzekaj zapiszMnie wypiszMnie mojeWizyty historiaGry wynikGry seria krok wlasne zgoda gra porownaj studioOs urzadzenie
-  mojKalendarz atlas arena udzialUlica`.trim().split(/\s+/)
+  mojKalendarz umowKonsultacje odwolajKonsultacje atlas arena udzialUlica`.trim().split(/\s+/)
 test('każde polecenie zawodnika ma decyzję: niesie dane o zdrowiu albo nie',()=>{
   const nazwy=poleceniaSerwera(['zawodnik']),heritage=new Set(['zatwierdzImport'])
   assert.ok(nazwy.length>50&&nazwy.includes('panelTrenera'),'spis obejmuje moduły podpięte całym obiektem')
