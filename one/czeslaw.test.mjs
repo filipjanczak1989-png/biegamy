@@ -197,8 +197,8 @@ test('pamięć rozmów: zakres jednej osoby i jednej osobowości, retencja, usuw
   assert.deepEqual(await cz.zapomnij(a2,{osobowosc:'asystent'}),{usunieto:2})
   assert.deepEqual([cz.kopia('ania').rozmowy.length,cz.kopia('ela').rozmowy.length],[0,2],'usunięcie rozmowy Ani nie rusza rozmowy Eli')
   await cz.zaproponuj(e2,{narzedzie:'dodaj-start',dane:{nazwa:'Start Eli',dzien:'2027-05-01',metry:5000}})
-  assert.deepEqual(cz.usunKonto('ela'),{rozmowy:2,propozycje:1,preferencje:0})
-  assert.deepEqual(cz.kopia('ela'),{rozmowy:[],propozycje:[],preferencje:[]})
+  assert.deepEqual(cz.usunKonto('ela'),{rozmowy:2,propozycje:1,preferencje:0,podpowiedzi:0})
+  assert.deepEqual(cz.kopia('ela'),{rozmowy:[],propozycje:[],preferencje:[],podpowiedzi:[]})
 })
 
 test('model przez bramę AI: bez zgody nic nie wychodzi, ze zgodą model dostaje tylko pola celu, a jego tekst niczego nie uruchamia',async t=>{
@@ -343,7 +343,7 @@ test('propozycja należy do konta, organizacji i roli: ta sama osoba w innej rol
 
 test('kontrola budowy: silnik nie zna bramy, dostawców ani sieci; powstaje tylko w klubie, a serwer zna go tylko przez most',()=>{
   const katalog=new URL('czeslaw/',import.meta.url),pliki=readdirSync(katalog).filter(n=>n.endsWith('.mjs'))
-  assert.deepEqual(pliki.sort(),['dzialania.mjs','glos.mjs','jezyk.mjs','kasowanie.mjs','kontrakty.mjs','lokalne.mjs','narzedzia.mjs','osobowosci.mjs','pamiec.mjs','preferencje.mjs','propozycje.mjs','router.mjs','rozmowa.mjs','silnik.mjs','sport-pro.mjs','sport.mjs'])
+  assert.deepEqual(pliki.sort(),['dzialania.mjs','glos.mjs','jezyk.mjs','kasowanie.mjs','kontrakty.mjs','lokalne.mjs','narzedzia.mjs','osobowosci.mjs','pamiec.mjs','preferencje.mjs','proaktywny.mjs','propozycje.mjs','router.mjs','rozmowa.mjs','silnik.mjs','sport-pro.mjs','sport.mjs','stany.mjs'])
   // Wspólne obliczenia sportowe to jedyne pliki spoza silnika. Każdy z nich i wszystko, co sam importuje, przechodzi tę samą kontrolę.
   const OBLICZENIA=['../nauka.mjs','../wyscig.mjs','../silownia.mjs'],czyste=new Set,kolejka=OBLICZENIA.map(n=>new URL(n,katalog).href)
   while(kolejka.length){

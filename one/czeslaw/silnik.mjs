@@ -18,6 +18,7 @@ import {O_OSOBIE,grzecznosc,oBolu,odprawa,pogawedka,puenta} from './glos.mjs'
 import {normalizuj,podziel,tematy,TEMATY} from './jezyk.mjs'
 import {stanyRozmow,dopelnij,watpliwosc} from './rozmowa.mjs'
 import {preferencje,rozpoznajPreferencje,konflikty,RODZAJE,DNI} from './preferencje.mjs'
+import {podpowiedzi as magazynPodpowiedzi,wykryj} from './proaktywny.mjs'
 
 export const LIMIT_PYTANIA=1000
 const blad=(kod,powod)=>Object.assign(Error('Czesław: '+powod),{kod,powod})
@@ -29,7 +30,7 @@ const OSTATECZNE=new Set(['brak-zgody','limit','rola-poza-celem','cudze-dane','d
 // brama: brama AI z dlaSesji(). router: routerModeli(). Oba opcjonalne.
 export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
   if(!db||typeof wykonaj!=='function')throw blad(500,'silnik bez bazy i bez serwera nie powstaje')
-  const prop=propozycje(db,{zegar}),rozmowy=pamiec(db,{zegar}),stany=stanyRozmow({zegar}),pref=preferencje(db,{zegar})
+  const prop=propozycje(db,{zegar}),rozmowy=pamiec(db,{zegar}),stany=stanyRozmow({zegar}),pref=preferencje(db,{zegar}),podp=magazynPodpowiedzi(db,{zegar})
   // Tożsamość pochodzi z serwera. Żądanie nie może podać konta, organizacji ani roli.
   async function kto(sesja){
     const r=await wykonaj(sesja,'kontekst',{})
@@ -116,6 +117,40 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
     c.push({rodzaj:'rekomendacja',tekst:'Wszystko zobaczysz, poprawisz i usuniesz przyciskiem „Co Czesław pamięta”.'})
     return uloz(c)
   }
+  // Proaktywny Czesław (etap 10): odczyty do wykrywania sytuacji. Te same narzędzia i ta sama sesja co w rozmowie.
+  async function sytuacje(sesja,k){
+    const dzis=dzienDzis(),godzina=Number(new Date(zegar()).toLocaleString('sv-SE',{timeZone:'Europe/Warsaw',hour:'2-digit',hour12:false}))
+    const czytaj=async(nazwa,arg=null,cel=null)=>{
+      const n=ODCZYTY[nazwa],r=await wykonaj(sesja,n.typ,{...n.q({dzis,arg}),...(cel?{cel}:{})})
+      return r?.s===200&&r.j?n.wynik(r.j):null
+    }
+    if(k.rola==='zawodnik'){
+      const plan=await czytaj('plan-tygodnia'),ostatnia=(plan?.jednostki??[]).filter(x=>x.id!=null&&x.stan==='wykonany'&&x.data<=dzis&&Date.parse(dzis)-Date.parse(x.data)<=86400000).sort((a,b)=>a.data<b.data?1:-1)[0]
+      // Odczucie: jeden odczyt, tylko dla treningu z dziś albo z wczoraj. Podpowiedź mówi jedynie, że go brakuje.
+      const z=ostatnia?await czytaj('odcinki-tetno',ostatnia.id):null
+      return wykryj('zawodnik',{dzis,godzina,plan,starty:await czytaj('starty'),rekordy:await czytaj('rekordy'),forma:await czytaj('forma'),odczucie:z?{plan:ostatnia.id,jest:z.odczucie!==null}:null})
+    }
+    if(k.rola==='trener'){
+      const przeglad=await czytaj('poranny-przeglad'),zalegle=await czytaj('zalegle-odpowiedzi')
+      // Brak planu na przyszły tydzień sprawdzamy od czwartku, najwyżej u dwunastu osób na jeden odczyt.
+      let bezPlanu=null
+      if((new Date(dzis+'T12:00:00Z').getUTCDay()+6)%7>=3){
+        const zespol=await czytaj('zespol'),osoby=zespol?.osoby??[],bez=[]
+        let sprawdzono=0,tydzien=null
+        for(const a of osoby.slice(0,12)){
+          const plan=await czytaj('plan-dalej',null,a.id)
+          if(!plan)continue
+          sprawdzono++
+          tydzien??=plan.od
+          if(!plan.jednostki.length)bez.push(a.nazwa)
+        }
+        if(tydzien)bezPlanu={tydzien,osoby:bez,sprawdzono,pominieto:osoby.length>12}
+      }
+      return wykryj('trener',{dzis,godzina,przeglad,zalegle,bezPlanu})
+    }
+    return []
+  }
+  const dlaCzlowieka=p=>({id:p.klucz,rodzaj:p.rodzaj,tytul:p.tytul,powod:p.powod,podstawa:p.podstawa,konsekwencje:p.konsekwencje,wazneDo:p.wygasa})
   return Object.freeze({
     osobowosci:async sesja=>{const k=await kto(sesja);return Object.entries(OSOBOWOSCI).filter(([,o])=>o.role.includes(k.rola)).map(([id,o])=>({id,nazwa:o.nazwa,pamiec:o.pamiec}))},
     async zapytaj(sesja,q){
@@ -320,9 +355,29 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       prop.usunPamieciowe(k,q?.rodzaj??null)
       return {usunieto}
     },
+    // Podpowiedzi: to, co Czesław sam zauważył. Lista jest krótka i nie powtarza tego, o czym człowiek już zdecydował.
+    async podpowiedzi(sesja){
+      const k=await kto(sesja)
+      return podp.wybierz(k,await sytuacje(sesja,k)).map(dlaCzlowieka)
+    },
+    // Decyzja człowieka. Przyjęcie oddaje następny krok; niczego nie wykonuje. Sytuacja, która już nie zachodzi, nie da się przyjąć.
+    async rozstrzygnijPodpowiedz(sesja,q){
+      if(typeof q?.id!=='string'||typeof q?.decyzja!=='string')throw blad(400,'zle-pola')
+      const k=await kto(sesja),p=q.decyzja==='przyjmij'?(await sytuacje(sesja,k)).find(x=>x.klucz===q.id):null
+      // Podpowiedź, której ta osoba nie ma albo która zniknęła z danych, jest po prostu nieaktualna: to zwykła odpowiedź, nie błąd.
+      // Cudzy albo zmyślony klucz daje to samo i niczego nie zmienia. Tę, która zniknęła, zamykamy, żeby nie wisiała.
+      try{
+        if(q.decyzja==='przyjmij'&&!p){podp.rozstrzygnij(k,q.id,'odrzuc');return {stan:'nieaktualna'}}
+        const w=podp.rozstrzygnij(k,q.id,q.decyzja)
+        return p?{...w,krok:p.krok}:w
+      }catch(e){
+        if(e.kod===404)return {stan:'nieaktualna'}
+        throw e
+      }
+    },
     // Dla mapy danych One: usunięcie konta i kopia danych. Bez sesji, woła je serwer przy usuwaniu konta.
-    usunKonto:konto=>({rozmowy:rozmowy.usunKonto(konto),propozycje:prop.usunKonto(konto),preferencje:pref.usunKonto(konto)}),
-    kopia:konto=>({rozmowy:rozmowy.kopia(konto),propozycje:prop.kopia(konto),preferencje:pref.kopia(konto)}),
-    sprzataj:()=>({rozmowy:rozmowy.sprzataj(),propozycje:prop.sprzataj()})
+    usunKonto:konto=>({rozmowy:rozmowy.usunKonto(konto),propozycje:prop.usunKonto(konto),preferencje:pref.usunKonto(konto),podpowiedzi:podp.usunKonto(konto)}),
+    kopia:konto=>({rozmowy:rozmowy.kopia(konto),propozycje:prop.kopia(konto),preferencje:pref.kopia(konto),podpowiedzi:podp.kopia(konto)}),
+    sprzataj:()=>({rozmowy:rozmowy.sprzataj(),propozycje:prop.sprzataj(),podpowiedzi:podp.sprzataj()})
   })
 }

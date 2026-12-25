@@ -210,6 +210,27 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
                 expect(panel.locator('[data-preferencja=dni] input')).to_have_value('')
                 assert one('czeslawPamiec', {}, kto)['preferencje'] == []
                 assert one('czeslawPropozycje', {}, kto)['propozycje'] == []
+                # 4c. Proaktywny Czesław: bliski start daje podpowiedź z powodem, podstawą i konsekwencjami. Odłożona znika i niczego nie zmienia.
+                import datetime
+                bliski = (datetime.date.today() + datetime.timedelta(days=5)).isoformat()
+                one('zapiszStart', {'id': 'c' * 32, 'wersja': 0, 'nazwa': 'Bieg Bliski', 'dzien': bliski, 'metry': 5000, 'cel': None}, kto)
+                starty_przed = json.dumps(one('mojeStarty', {}, kto), ensure_ascii=False)
+                klik(a, 'Odśwież widok')
+                karta_p = a.locator('[data-podpowiedz=zblizajacy-sie-start]')
+                expect(a.get_by_role('heading', name='Czesław podpowiada', exact=True)).to_be_visible()
+                expect(karta_p).to_have_count(1)
+                expect(karta_p).to_contain_text('Bieg Bliski')
+                expect(karta_p).to_contain_text('Jeśli przyjmiesz:')
+                expect(karta_p).to_contain_text('Jeśli pominiesz:')
+                expect(karta_p).to_contain_text('Ważne do')
+                for nazwa in ['Przyjmij', 'Odłóż', 'Odrzuć']:
+                    expect(karta_p.get_by_role('button', name=nazwa, exact=True)).to_have_count(1)
+                foto(a, 'czeslaw-podpowiedz')
+                karta_p.get_by_role('button', name='Odłóż', exact=True).click()
+                expect(a.locator('[data-podpowiedz=zblizajacy-sie-start]')).to_have_count(0)
+                expect(a.locator('body')).to_contain_text('Odłożone.')
+                assert [x['rodzaj'] for x in one('czeslawPodpowiedzi', {}, kto)['podpowiedzi']].count('zblizajacy-sie-start') == 0
+                assert json.dumps(one('mojeStarty', {}, kto), ensure_ascii=False) == starty_przed
                 # 5. Trener: z panelu, inne podpowiedzi, rozmowa nie jest zapisywana. Rozmowy zawodnika nie widzi.
                 t = konto('Studio • trzy role')
                 klik(t, 'Poranny przegląd')

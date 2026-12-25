@@ -4,7 +4,7 @@
 // Czesław działa wyłącznie w laboratoryjnym One (serwer.mjs sprawdza tozsamosc.laboratorium).
 import {POWIERZCHNIE,dlaPowierzchni,prezentacja} from './czeslaw/kontrakty.mjs'
 
-export const POLECENIA_CZESLAWA=Object.freeze(['czeslawStart','czeslaw','czeslawHistoria','czeslawZapomnij','czeslawPropozycje','czeslawZaproponuj','czeslawZatwierdz','czeslawOdrzuc','czeslawPamiec','czeslawPamietaj','czeslawPamiecUsun'])
+export const POLECENIA_CZESLAWA=Object.freeze(['czeslawStart','czeslaw','czeslawHistoria','czeslawZapomnij','czeslawPropozycje','czeslawZaproponuj','czeslawZatwierdz','czeslawOdrzuc','czeslawPamiec','czeslawPamietaj','czeslawPamiecUsun','czeslawPodpowiedzi','czeslawPodpowiedz'])
 export const MIEJSCA=Object.freeze(['ogolne','kalendarz','trening','profil','panel','zawodnik'])
 const OSOBOWOSC={zawodnik:'asystent',trener:'trener',wlasciciel:'recepcjonista',pracownik:'recepcjonista'}
 // Podpowiedzi zależą od miejsca, z którego człowiek otworzył rozmowę. Każda ma odpowiedź lokalną, więc działa bez modelu.
@@ -110,6 +110,17 @@ export function mostCzeslawa(uslugi){
         // Jeden rodzaj albo wszystko, zawsze z wyraźnym potwierdzeniem.
         if(!(pola(q,'potwierdzam','rodzaj')&&typeof q.rodzaj==='string'||pola(q,'potwierdzam','wszystko')&&q.wszystko===true)||q.potwierdzam!==true)throw blad(400)
         return cz.zapomnijPreferencje(u,{rodzaj:q.rodzaj??null})
+      }
+      // Proaktywny Czesław: lista podpowiedzi i decyzja człowieka (przyjmij, odrzuc, odloz). Decyzja niczego w One nie zmienia.
+      // Rola przed treścią: podpowiedzi mają zawodnik i trener. Właściciel i recepcja dostają odmowę.
+      if(['czeslawPodpowiedzi','czeslawPodpowiedz'].includes(typ)&&!['asystent','trener'].includes(await osobowosc(u)))throw blad(403)
+      if(typ==='czeslawPodpowiedzi'){
+        if(!pola(q))throw blad(400)
+        return {podpowiedzi:await cz.podpowiedzi(u)}
+      }
+      if(typ==='czeslawPodpowiedz'){
+        if(!pola(q,'decyzja','id')||typeof q.id!=='string'||q.id.length>120||!['przyjmij','odrzuc','odloz'].includes(q.decyzja))throw blad(400)
+        return cz.rozstrzygnijPodpowiedz(u,q)
       }
       throw blad(404)
     }

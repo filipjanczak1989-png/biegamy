@@ -101,3 +101,13 @@ na żadnej powierzchni poza oknem One (lustro, recepcja, World i robot ich nie d
 - **Klaudiusz III:** lista obliczeń do centralnej analityki i lista danych, których One nie ma, jest w `CZESLAW-SPORT.md`.
   `narzedzia.mjs` czyta teraz z `tydzienPlanu` pole `wykonanie` (metry, sekundy), z `pomiary` pola `bilans.przerwy` i `ocena.feel`,
   z `analiza` do pięciu wyników na rekord. Zmiana kształtu tych pól wymaga sprawdzenia listy w `narzedzia.mjs`.
+
+## Czesław Next, etap 10: pliki poza katalogiem Czesława
+
+- `czeslaw-most.mjs`: polecenia `czeslawPodpowiedzi` i `czeslawPodpowiedz` (zawodnik i trener; właściciel 403).
+- `convergence/mapa-danych.mjs`, `convergence-usuwanie.test.mjs`: tabela `czeslaw_podpowiedzi`.
+- `convergence/izolacja-rejestr.json`, `convergence/uprawnienia-rejestr.json`, `convergence/macierz-rol.mjs`, `moduly.mjs`: wpisy dwóch poleceń.
+- `widok-czeslawa.mjs`: sekcja „Czesław podpowiada” (`.cz-podpowiedzi`, `[data-podpowiedz=rodzaj]`). `convergence/proba-czeslawa.py`: krok 4c.
+- **Klaudiusz III:** do podpowiedzi „nietypowa realizacja planu” i „niekompletne jednostki” potrzebny jest odczyt zbiorczy o zespole
+  (na osobę: realizacja planu z ostatnich 7 dni, liczba jednostek bez odcinków albo celu). Dziś Czesław musiałby czytać plan każdej osoby.
+- **Klaudiusz I:** podpowiedzi nie są powiadomieniami. Jeżeli mają trafiać do telefonu, potrzebna jest osobna decyzja i zgoda.
