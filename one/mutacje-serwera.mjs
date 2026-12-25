@@ -88,7 +88,7 @@ const lista=[
   ["bramka-fit.mjs","JSON.stringify([utc,metry,czas])","JSON.stringify([utc,metry,czas,wersja])",N],
   ["studio/karnety.mjs","        if(juz){wymagaj(juz.konto===konto&&juz.stanowisko===st.id,409);return {id}}\n","",N],
   ["platforma.mjs","wymagaj(pokryte&&z.lista.length<z.limit&&!z.lista.includes(k.id),409)","wymagaj(pokryte&&!z.lista.includes(k.id),409)",N],
-  ["dziennik-aktywnosci.mjs","if(jest)return {id:jest.id,nowy:false}\n","",N]
+  ["dziennik-aktywnosci.mjs","&&pola(stara)===pola({...w,zegarek:stara.zegarek}))return {id,nowy:false}","&&false)return {id,nowy:false}",N]
 ]
 // Świadomie poza listą, bo zepsuty kod zachowuje się tak samo:
 // wzory pól numer, blad, czas, wydanie i kod (przy zapisie powstają z kodu, a obcy wiersz odpada już na jednym innym polu).
