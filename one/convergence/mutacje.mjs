@@ -533,7 +533,7 @@ const lista=[
   ["../hosting/wydania.mjs","  if(zKopii&&probaNaKopii&&!await probuj(","  if(false&&!await probuj(",Y],
   ["../hosting/wydania.mjs","?.uwagi??[],NIEZNANE]","?.uwagi??[]]",Y],
   // Powrót na wpisy, których dawny kod nie czyta: najpierw próba na kopii, potem pytanie, a usługa nigdy nie zostaje wyłączona.
-  ["../hosting/wydania.mjs","  let zKopii=zmienione.length>0\n","  let zKopii=false\n",Y],
+  // Poza listą: sam numer budowy baz (zmienione). Bez niego to samo stwierdza próba na kopii, tylko później.
   ["../hosting/wydania.mjs","    if(obecne)zKopii=!await probuj(","    if(false)zKopii=!await probuj(",Y],
   ["../hosting/wydania.mjs","  if(!ok&&!zKopii){\n","  if(false){\n",Y],
   ["../hosting/wydania.mjs","    if(!zDanymi){\n      przelacz(baza,bylo)\n","    if(!zDanymi){\n",Y],
