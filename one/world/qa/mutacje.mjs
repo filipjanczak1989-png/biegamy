@@ -23,7 +23,7 @@ const lista=[
   ['world/gra.mjs',"naTrasie:i=>({...naTrasie(i)})","naTrasie",W],
   ['world/swiat.mjs',"    for(const z of zasoby)z?.dispose()\n","",W],
   ['world/styl.css'," #rozwidlenie{top:auto;bottom:112px;width:max-content;max-width:88vw;white-space:normal;text-align:center}\n","",W],
-  ['panel.mjs',"try{await api('arena',{op:'ruch',kod:startAreny.kod,m:w.m})}","try{}",A],
+  ['panel.mjs',"try{obrazAreny(await api('arena',{op:'ruch',kod:startAreny.kod,m:w.m}),numer)}","try{}",A],
   ['panel.mjs',"      return 'Nie ma teraz takiego pokoju. Sprawdź kod.'\n","      throw e\n",A],
   ['panel.mjs',"return void el(Object.assign(tab,{textContent:''}),'p','Ten pokój jest już zamknięty. Poproś o nowy kod.')","return",A],
   ['arena.mjs',"brak:!!p.start&&!czas&&teraz-(ostatni??p.start)>20000","brak:false",A],
