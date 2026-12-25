@@ -1156,3 +1156,44 @@ test('odbiór 16 · Czesław: rozmowę i propozycje widzi tylko ich właściciel
   }
   assert.deepEqual((await s.ok('czeslawPropozycje',{},await x.piotr())).propozycje,[],'propozycja trenera o usuniętej osobie')
 })
+
+test('odbiór 17 · retencja Czesława: po terminie rozmowy i niczyjej propozycji nie ma w kopii danych ani w plikach baz, choć osoba od miesiąca nic nie zrobiła',async t=>{
+  const x=await swiatBety(t),{s}=x
+  const t0=Date.now(),DOBA=86400000
+  await daneAni(x)
+  await daneCzeslawa(x)
+  const ania=await x.wejdz('ania'),{id}=(await s.ok('czeslawPropozycje',{},ania)).propozycje[0]
+  // Druga propozycja zostaje odrzucona: to ślad decyzji i żyje 30 dni.
+  const druga=await s.ok('czeslawZaproponuj',{narzedzie:'dodaj-start',dane:{nazwa:'ANIA-START-ODRZUCONY',dzien:'2027-07-07',metry:5000}},ania)
+  await s.ok('czeslawOdrzuc',{id:druga.id},ania)
+  // Żeton wejścia żyje krótko, więc po każdym przesunięciu zegara Ania loguje się od nowa. Kopia musi się udać: pusta odpowiedź
+  // po odmowie wyglądałaby jak „danych nie ma”.
+  const kopia=async()=>{
+    const r=await s.wejscie({typ:'kopiaDanych',zeton:await s.zetonDla('sub-ania'),konto:'ania',dostawca:'test',dowod:s.dowod('sub-ania')})
+    assert.equal(r.s,200,'kopia danych')
+    assert.equal(r.j.format,'biegamy-one-kopia-danych')
+    return JSON.stringify(r.j)
+  }
+  const wPlikach=co=>Object.entries(s.pliki).filter(([,p])=>typeof p==='string').flatMap(([nazwa,p])=>{
+    const katalog=p.slice(0,p.lastIndexOf('/')),baza=p.slice(p.lastIndexOf('/')+1)
+    return readdirSync(katalog).filter(n=>n.startsWith(baza)).filter(n=>readFileSync(join(katalog,n)).toString('latin1').includes(co)).map(n=>nazwa+'/'+n)
+  })
+  // Kontrola dodatnia: przed terminem wszystko jest w kopii.
+  const przed=await kopia()
+  for(const co of ['ANIA-PYTANIE-DO-CZESLAWA','ANIA-START-OD-CZESLAWA','ANIA-START-ODRZUCONY'])assert.ok(przed.includes(co),co)
+  // Po dobie: niczyja propozycja wygasła. Kopia danych to pierwsze żądanie po terminie i już jej nie zawiera. Odrzucona i rozmowa zostają.
+  x.czas(t0+DOBA+60000)
+  const poDobie=await kopia()
+  assert.ok(!poDobie.includes('ANIA-START-OD-CZESLAWA'),'wygasła propozycja w kopii danych')
+  for(const co of ['ANIA-PYTANIE-DO-CZESLAWA','ANIA-START-ODRZUCONY'])assert.ok(poDobie.includes(co),co)
+  assert.deepEqual(wPlikach('ANIA-START-OD-CZESLAWA'),[])
+  assert.deepEqual(wPlikach('PROPOZYCJA-O-ANI'),[],'wygasła propozycja trenera o Ani')
+  // Po 30 dniach: Ania nie zrobiła nic. Pierwszym żądaniem jest od razu kopia danych.
+  x.czas(t0+31*DOBA)
+  const poMiesiacu=await kopia()
+  for(const co of ['ANIA-PYTANIE-DO-CZESLAWA','ANIA-START-ODRZUCONY'])assert.ok(!poMiesiacu.includes(co),'po terminie w kopii danych: '+co)
+  for(const co of ['ANIA-PYTANIE','ANIA-START-ODRZUCONY'])assert.deepEqual(wPlikach(co),[],co)
+  // Reszta danych Ani jest nietknięta: sprzątanie dotyczy wyłącznie tabel Czesława.
+  assert.match(poMiesiacu,/ANIA-NOTATKA/)
+})
+

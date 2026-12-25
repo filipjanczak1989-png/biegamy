@@ -4,6 +4,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {DatabaseSync} from 'node:sqlite'
+import {readdirSync,readFileSync} from 'node:fs'
+import {dirname,basename,join} from 'node:path'
 import {swiat,utc} from './convergence/swiat-fit.mjs'
 import {serwer} from './serwer.mjs'
 import {ROLE} from './genesis/genesis.mjs'
@@ -84,16 +86,16 @@ test('propozycja przez HTTP: zapis powstaje dopiero po zatwierdzeniu, poleceniem
   assert.equal((await s.post('czeslawOdrzuc',{id},ania)).s,409)
   assert.equal((await s.post('czeslawZatwierdz',{id:NR(9)},ania)).s,404)
   assert.equal((await starty()).match(/Dycha Majowa/g).length,1)
-  // Odrzucona propozycja nie zostawia zapisu, a wygasła jest odrzucana z osobnym kodem.
+  // Odrzucona propozycja nie zostawia zapisu. Wygasłą serwer kasuje sam przy pierwszym żądaniu po terminie, więc już jej nie ma.
   const druga=await s.ok('czeslawZaproponuj',{narzedzie:'dodaj-start',dane:{nazwa:'Piątka Letnia',dzien:'2027-07-01',metry:5000}},ania)
   await s.ok('czeslawOdrzuc',{id:druga.id},ania)
   const trzecia=await s.ok('czeslawZaproponuj',{narzedzie:'dodaj-start',dane:{nazwa:'Start Wygasły',dzien:'2027-08-01',metry:5000}},ania)
   x.czas(utc('2026-12-25T12:00:00Z')+DOBA+1)
-  assert.equal((await s.post('czeslawZatwierdz',{id:trzecia.id},await x.wejdz('ania'))).s,410)
+  assert.equal((await s.post('czeslawZatwierdz',{id:trzecia.id},await x.wejdz('ania'))).s,404)
   assert.doesNotMatch(await s.ok('mojeStarty',{},await x.wejdz('ania')).then(JSON.stringify),/Piątka Letnia|Start Wygasły/)
   // Retencja: rozstrzygnięte i wygasłe propozycje znikają z bazy przy pierwszej nowej propozycji po 30 dniach. Zatwierdzony start zostaje.
   const wBazie=()=>{const db=new DatabaseSync(s.pliki.klub,{readOnly:true});try{return db.prepare('SELECT opis FROM czeslaw_propozycje ORDER BY utworzono').all().map(w=>w.opis)}finally{db.close()}}
-  assert.equal(wBazie().length,3)
+  assert.deepEqual(wBazie().map(o=>o.match(/: (.*?),/)[1]),['Dycha Majowa','Piątka Letnia'],'nierozstrzygnięta propozycja zniknęła po dobie')
   x.czas(utc('2026-12-25T12:00:00Z')+31*DOBA)
   const pozniej=await x.wejdz('ania')
   await s.ok('czeslawZaproponuj',{narzedzie:'dodaj-start',dane:{nazwa:'Start Nowy',dzien:'2027-09-01',metry:5000}},pozniej)
@@ -112,18 +114,27 @@ test('pamięć przez HTTP: rozmowa wraca po restarcie, znika na żądanie i po o
   assert.deepEqual(po.historia.map(w=>w.kto),['czlowiek','czeslaw'])
   assert.match(po.historia[0].tekst,/PYTANIE-PIERWSZE/)
   assert.deepEqual(Object.keys(po.historia[0]).sort(),['czas','kto','tekst','zrodlo'])
-  // Usunięcie na żądanie: znika z odpowiedzi i z bazy.
+  // Usunięcie na żądanie: znika z odpowiedzi, z tabeli i z bajtów pliku (także dziennika WAL).
+  const wPliku=co=>readdirSync(dirname(s.pliki.klub)).filter(n=>n.startsWith(basename(s.pliki.klub))&&readFileSync(join(dirname(s.pliki.klub),n)).toString('latin1').includes(co))
+  assert.deepEqual(wPliku('PYTANIE-PIERWSZE'),[basename(s.pliki.klub)],'kontrola dodatnia: przed usunięciem treść jest w pliku')
   await s.ok('czeslawZapomnij',{potwierdzam:true},a)
   assert.deepEqual((await s.ok('czeslawHistoria',{},a)).wpisy,[])
   const wBazie=()=>{const db=new DatabaseSync(s.pliki.klub,{readOnly:true});try{return db.prepare('SELECT tekst FROM czeslaw_rozmowy').all().map(w=>w.tekst)}finally{db.close()}}
   assert.deepEqual(wBazie(),[])
-  // Retencja: po okresie przechowywania rozmowy nie widać, a pierwszy kolejny zapis usuwa ją fizycznie.
+  assert.deepEqual(wPliku('PYTANIE-PIERWSZE'),[],'usunięta rozmowa została w pliku bazy')
+  // Retencja bez aktywności tej osoby: po terminie wystarczy dowolne żądanie kogokolwiek (tu: nieudane, bez sesji), żeby rozmowa
+  // zniknęła z pliku bazy. Ania niczego nie zrobiła.
   await s.ok('czeslaw',{tekst:'Jakie mam rekordy? PYTANIE-STARE',miejsce:'profil'},a)
-  x.czas(utc('2026-12-25T12:00:00Z')+RETENCJA+DOBA)
+  x.czas(utc('2026-12-25T12:00:00Z')+RETENCJA-1)
+  await s.surowe('kontekst',{},'0'.repeat(64),0)
+  assert.ok(wBazie().some(w=>/PYTANIE-STARE/.test(w)),'milisekundę przed terminem rozmowa jeszcze jest')
+  x.czas(utc('2026-12-25T12:00:00Z')+RETENCJA+60000)
+  await s.surowe('kontekst',{},'0'.repeat(64),0)
+  assert.deepEqual(wBazie(),[],'rozmowa została w bazie po terminie')
+  assert.deepEqual(wPliku('PYTANIE-STARE'),[],'przeterminowana rozmowa została w pliku bazy')
   a=await x.wejdz('ania')
   assert.deepEqual((await s.ok('czeslawHistoria',{},a)).wpisy,[])
   await s.ok('czeslaw',{tekst:'Kiedy mam start? PYTANIE-NOWE',miejsce:'ogolne'},a)
-  assert.ok(!wBazie().some(w=>/PYTANIE-STARE/.test(w)),'stara rozmowa została w bazie')
   assert.ok(wBazie().some(w=>/PYTANIE-NOWE/.test(w)))
 })
 

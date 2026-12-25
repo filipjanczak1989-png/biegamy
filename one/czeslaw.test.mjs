@@ -11,8 +11,9 @@ import {czeslaw} from './czeslaw/silnik.mjs'
 import {routerModeli} from './czeslaw/router.mjs'
 import {OSOBOWOSCI} from './czeslaw/osobowosci.mjs'
 import {ODCZYTY,PROPOZYCJE} from './czeslaw/narzedzia.mjs'
-import {WAZNOSC,propozycje} from './czeslaw/propozycje.mjs'
-import {RETENCJA,LIMIT_WPISOW} from './czeslaw/pamiec.mjs'
+import {WAZNOSC,SLAD,propozycje} from './czeslaw/propozycje.mjs'
+import {RETENCJA,LIMIT_WPISOW,pamiec} from './czeslaw/pamiec.mjs'
+import {mostCzeslawa} from './czeslaw-most.mjs'
 
 const NR=n=>String(n).padStart(32,'0'),kod=(k,powod)=>e=>e.kod===k&&(!powod||e.powod===powod)
 // Atrapa modelu: pamięta, co dostała. Zewnętrznego modelu nie ma i nie będzie go tu bez osobnej decyzji.
@@ -174,6 +175,7 @@ test('pamięć rozmów: zakres jednej osoby i jednej osobowości, retencja, usuw
   await cz.zapytaj(await x.wejdz('ela'),{osobowosc:'asystent',tekst:'Jakie mam rekordy?'})
   assert.equal(cz.kopia('ela').rozmowy.length,2,'nowy wpis wyrzuca wszystko starsze niż retencja, bez czekania na sprzątanie')
   x.czas(Date.now()+RETENCJA+1)
+  assert.deepEqual([cz.kopia('ania').rozmowy,cz.kopia('ela').rozmowy],[[],[]],'kopia nie oddaje przeterminowanych wpisów także przed sprzątaniem')
   assert.ok(cz.sprzataj().rozmowy>0)
   assert.deepEqual([cz.kopia('ania').rozmowy,cz.kopia('ela').rozmowy],[[],[]])
   // Usuwanie na żądanie i przy usunięciu konta.
@@ -263,6 +265,51 @@ test('odmowa to nie pusty wynik: gdy serwer nie odda dziennika, Czesław nie twi
   assert.deepEqual(await pytaj(odp([])),{tresc:'W dzienniku nie masz jeszcze żadnego treningu.',zrodlo:'lokalna'})
 })
 
+test('retencja z kontrolowanym zegarem: przeterminowany wpis i propozycja nie wychodzą w kopii danych jeszcze przed sprzątaniem, a sprzątanie kasuje je bez udziału użytkownika',()=>{
+  let teraz=1_800_000_000_000
+  const db=new DatabaseSync(':memory:'),zegar=()=>teraz,pm=pamiec(db,{zegar}),pr=propozycje(db,{zegar}),k={org:'bm',konto:'ania',rola:'zawodnik'}
+  const wiersze=t=>db.prepare('SELECT count(*) n FROM '+t).get().n
+  pm.dopisz(k,'asystent','czlowiek','PYTANIE-STARE')
+  const stara=pr.zaproponuj(k,'dodaj-start',{nazwa:'Niczyja',dzien:'2027-05-01',metry:5000})
+  const odrzucona=pr.zaproponuj(k,'dodaj-start',{nazwa:'Odrzucona',dzien:'2027-05-02',metry:5000})
+  pr.odrzuc(k,odrzucona.id)
+  // Granica co do milisekundy: w ostatniej chwili ważności dane są, milisekundę później już nie. Nic po drodze nie sprzątało.
+  teraz+=WAZNOSC-1
+  assert.deepEqual(pr.kopia('ania').map(p=>p.stan).sort(),['czeka','odrzucona'])
+  teraz+=1
+  assert.deepEqual(pr.kopia('ania').map(p=>p.stan),['odrzucona'],'nierozstrzygnięta propozycja po wygaśnięciu nie wychodzi w kopii')
+  assert.deepEqual(pr.lista(k),[])
+  assert.equal(wiersze('czeslaw_propozycje'),2,'jeszcze nikt nie sprzątał')
+  assert.equal(pr.sprzataj(),1)
+  assert.equal(wiersze('czeslaw_propozycje'),1,'rozstrzygnięta zostaje jako ślad decyzji')
+  teraz+=RETENCJA-WAZNOSC-1
+  assert.deepEqual(pm.kopia('ania').map(w=>w.tekst),['PYTANIE-STARE'])
+  assert.equal(pr.kopia('ania').length,1)
+  teraz+=1
+  assert.equal(RETENCJA,SLAD)
+  assert.deepEqual([pm.kopia('ania'),pm.historia(k,'asystent'),pr.kopia('ania')],[[],[],[]],'po terminie kopia i historia są puste, choć wiersze jeszcze leżą w bazie')
+  assert.deepEqual([wiersze('czeslaw_rozmowy'),wiersze('czeslaw_propozycje')],[1,1])
+  // Sprzątanie nie potrzebuje żadnej sesji ani żadnego ruchu tej osoby.
+  assert.deepEqual([pm.sprzataj(),pr.sprzataj()],[1,1])
+  assert.deepEqual([wiersze('czeslaw_rozmowy'),wiersze('czeslaw_propozycje')],[0,0])
+})
+
+test('sprzątanie przez most: serwer woła je sam, najwyżej raz na minutę, a cofnięty zegar go nie blokuje; serwer ma też zegar bezczynności',()=>{
+  let wolania=0
+  const most=mostCzeslawa({czeslaw:()=>({sprzataj:()=>++wolania})})
+  assert.equal(wolania,1,'sprzątanie przy starcie serwera')
+  const t0=Date.now()+1000000
+  assert.equal(most.sprzataj(t0),2)
+  assert.equal(most.sprzataj(t0+59999),null)
+  assert.equal(most.sprzataj(t0+60000),3)
+  assert.equal(most.sprzataj(t0-5),4,'zegar cofnięty')
+  const serwer=readFileSync(new URL('serwer.mjs',import.meta.url),'utf8')
+  assert.match(serwer,/const \{typ,q=\{\},sesja,rewizja,karta\}=JSON\.parse\(tekst\)\n[^\n]*\n\s+czeslaw\?\.sprzataj\(\)/,'sprzątanie przed każdym poleceniem')
+  assert.match(serwer,/setInterval\(\(\)=>\{try\{czeslaw\.sprzataj\(\)\}catch\{\}\},3600000\)/)
+  assert.match(serwer,/sprzatanieCzeslawa\?\.unref\(\)/)
+  assert.match(serwer,/clearInterval\(sprzatanieCzeslawa\)/)
+})
+
 test('propozycja należy do konta, organizacji i roli: ta sama osoba w innej roli albo organizacji jej nie zatwierdzi',async()=>{
   let wykonane=0
   const p=propozycje(new DatabaseSync(':memory:')),trener={org:'bm',konto:'piotr',rola:'trener'},wykonaj=async()=>{wykonane++;return {s:200}}
@@ -280,7 +327,7 @@ test('propozycja należy do konta, organizacji i roli: ta sama osoba w innej rol
 
 test('kontrola budowy: silnik nie zna bramy, dostawców ani sieci; powstaje tylko w klubie, a serwer zna go tylko przez most',()=>{
   const katalog=new URL('czeslaw/',import.meta.url),pliki=readdirSync(katalog).filter(n=>n.endsWith('.mjs'))
-  assert.deepEqual(pliki.sort(),['lokalne.mjs','narzedzia.mjs','osobowosci.mjs','pamiec.mjs','propozycje.mjs','router.mjs','silnik.mjs'])
+  assert.deepEqual(pliki.sort(),['kasowanie.mjs','lokalne.mjs','narzedzia.mjs','osobowosci.mjs','pamiec.mjs','propozycje.mjs','router.mjs','silnik.mjs'])
   for(const n of pliki){
     const tresc=readFileSync(new URL(n,katalog),'utf8')
     assert.doesNotMatch(tresc,/\bfetch\(|node:https?|node:net|process\.env|XMLHttpRequest|WebSocket|node:child_process/,n+' sięga do sieci albo środowiska')

@@ -96,8 +96,26 @@ w sekcjach Plan i wykonanie (kalendarz), Dziennik treningów, Profil sportowy, P
 tekstem z podpisem źródła. Propozycje mają przyciski Zatwierdź i Odrzuć. To jedyne miejsce, w którym Czesław cokolwiek zmienia.
 
 **Dane osobowe.** Obie tabele są w `convergence/mapa-danych.mjs`: rozmowa i własne propozycje trafiają do kopii danych, a usunięcie konta
-kasuje rozmowę, własne propozycje i propozycje innych osób, które tej osoby dotyczą. Rozmowa żyje 30 dni, propozycja czeka dobę,
-rozstrzygnięte propozycje znikają po 30 dniach. Rozmowa trenera nie jest zapisywana.
+kasuje rozmowę, własne propozycje i propozycje innych osób, które tej osoby dotyczą. Rozmowa trenera nie jest zapisywana.
+
+**Retencja (poprawka po niezależnej kontroli `pamiec.mjs`).** Kontrola wykazała, że wpis starszy niż 30 dni znikał z historii, ale
+zostawał w kopii danych do pierwszego sprzątania. Poprawione w trzech warstwach:
+
+| Dane | Jak długo | Co je kasuje |
+|---|---|---|
+| rozmowa | 30 dni | sprzątanie serwera, każde dopisanie |
+| propozycja, której nikt nie rozstrzygnął | doba | sprzątanie serwera, każda nowa propozycja |
+| propozycja zatwierdzona, odrzucona albo nieudana | 30 dni, jako ślad decyzji | to samo |
+
+1. Kopia danych z silnika nie oddaje przeterminowanych wierszy także wtedy, gdy jeszcze leżą w bazie.
+2. Serwer sprząta sam: przy starcie, przed każdym żądaniem (czyimkolwiek, więc także przed kopią danych) i co godzinę, gdy nikt nic nie
+   robi. Osoba, której dane wygasły, nie musi niczego zrobić.
+3. Kasowanie nadpisuje bajty w pliku bazy i zrzuca dziennik WAL (`czeslaw/kasowanie.mjs`). Bez tego skasowany tekst zostawał na wolnych
+   stronach pliku. Dotyczy to też usuwania rozmowy na żądanie.
+
+Próby z kontrolowanym zegarem: `czeslaw.test.mjs` (granica co do milisekundy, sprzątanie przez most), `czeslaw-http.test.mjs`
+(plik bazy po terminie, bez ruchu tej osoby), odbiór 17 (kopia danych i pliki po dobie i po 31 dniach). Wygasła propozycja po sprzątaniu
+daje 404, a nie 410, bo już jej nie ma. Czego to nie obejmuje: starszych kopii zapasowych baz, które mają własne zasady w Convergence.
 
 **Rejestr izolacji.** Osiem poleceń w `convergence/izolacja-rejestr.json`: trzy odczyty ze znacznikiem (odbiór 12 potwierdza), pięć
 jako zmieniające. Limit odczytów bez podłożonych danych bez zmian.

@@ -61,6 +61,9 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
   const zegarek=tozsamosc?uslugi.zegarek?.({p,poZapisie:k=>heritage?.uniewaznij(k)})??null:null
   // Czesław: tylko w laboratoryjnym One. Czyta i proponuje wyłącznie poleceniami tego serwera, sesją pytającego (czeslaw-most.mjs).
   const czeslaw=tozsamosc?.laboratorium?mostCzeslawa(uslugi):null
+  // Przeterminowane rozmowy i propozycje znikają także wtedy, gdy nikt z serwera nie korzysta.
+  const sprzatanieCzeslawa=czeslaw?setInterval(()=>{try{czeslaw.sprzataj()}catch{}},3600000):null
+  sprzatanieCzeslawa?.unref()
   async function zdarzeniaSkrzynki(sesja,uchwyt,nr){
     const k=p.kontekst(sesja)
     let lista=[],wstrzymane=false
@@ -210,6 +213,8 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         if(tekst.length>(req.url==='/v1/foto'?1400000:4096)) return res.writeHead(413).end()
       }
       const {typ,q={},sesja,rewizja,karta}=JSON.parse(tekst)
+      // Zanim cokolwiek zostanie odczytane albo wydane w kopii danych: przeterminowana pamięć Czesława jest kasowana.
+      czeslaw?.sprzataj()
       if(req.url==='/v1/foto'&&(typ!=='heritage'||q?.typ!=='dodajFoto')&&typ!=='wyslijZdjecie')return res.writeHead(400).end('{}')
       if(typ==='obserwuj')return obserwuj(sesja,rewizja,res,karta)
       if(moduly.polecenie(typ))return res.writeHead(503).end('{}')
@@ -428,6 +433,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
   // przed oczekującym odczytem. Daj margines tylko bezczynnym gniazdom
   // wspólnego hosta. Bez zmiany reklamowanego czasu i ważności sesji.
   if(tozsamosc&&bazaHeritage)lokalny.keepAliveTimeoutBuffer=15000
+  lokalny.once('close',()=>clearInterval(sprzatanieCzeslawa))
   lokalny.once('close',uslugi.zamknij)
   // Dla narzędzia przejścia: ta sama kompozycja co w działającym serwerze, bez otwierania portu. HTTP tego nie widzi.
   lokalny.wnetrze=Object.freeze({p,heritage,historia})

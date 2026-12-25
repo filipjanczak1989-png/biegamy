@@ -1,0 +1,43 @@
+# Czesław: zmiany we wspólnych plikach
+
+Dla Klaudiusza I (wspólne wydanie) i Klaudiusza III (funkcje sportowe). Ten dokument mówi, co gałąź `codex/one-czeslaw-intelligence`
+zmienia poza katalogiem `one/czeslaw/`, żeby scalanie nie było zgadywaniem. Wszystkie zmiany są dopisaniami. Żadna nie usuwa ani nie
+zmienia istniejącego zachowania poza laboratorium. Punkt odniesienia: `7afa3e8f2e0a81e26233ac44db3687a4228d02be`.
+
+Aktualną listę daje polecenie:
+
+    git diff 7afa3e8f --stat -- one ':!one/czeslaw' ':!one/czeslaw*.mjs' ':!one/widok-czeslawa.mjs'
+
+## Pliki Klaudiusza III
+
+| Plik | Co doszło | Na co uważać przy scalaniu |
+|---|---|---|
+| `serwer.mjs` | import mostu; `const czeslaw=tozsamosc?.laboratorium?mostCzeslawa(uslugi):null`; zegar sprzątania co godzinę (zatrzymywany przy zamknięciu serwera); `czeslaw?.sprzataj()` zaraz po odczytaniu żądania; polecenia Czesława w warunku rewizji (409); jedna gałąź w rozdzielaniu poleceń; `/widok-czeslawa.mjs` w plikach statycznych; znacznik `data-czeslaw` w `index.html` | Warunek rewizji i rozdzielanie poleceń to długie linie, w których łatwo o konflikt tekstowy. Kolejność nie ma znaczenia, ważne, żeby oba dopiski przetrwały. `czeslaw.test.mjs` sprawdza cztery z nich wprost. |
+| `klub.mjs` | import silnika i pole `czeslaw:host=>…` w zwracanym obiekcie. Tabele `czeslaw_rozmowy` i `czeslaw_propozycje` powstają w bazie klubu przy pierwszym użyciu | Nowe pole nie jest poleceniem i nie trafia do `uslugi.trener`. |
+| `panel.mjs` | pozycja „Czesław” w `GRUPY_MENU` („Na dziś”), przycisk w menu zawodnika i w panelu trenera. Wszystkie trzy tylko przy `data-czeslaw` | Próby, które liczą przyciski menu, widzą jeden więcej w laboratorium. Wszystkie 32 próby Chromium przechodzą. |
+| `widok.mjs` | trasa `Czesław`, przycisk „Zapytaj Czesława” w pasku pięciu sekcji, napis „Wróć” dla tej trasy | Przycisk jest tylko we własnym widoku (`!cel`). |
+| `convergence/proby.mjs` | próba `czeslaw` na końcu listy | Liczba prób: 32. |
+
+## Pliki wspólne (prywatność i odbiór)
+
+| Plik | Co doszło |
+|---|---|
+| `convergence/mapa-danych.mjs` | dwie tabele Czesława: kolumny, usuwanie, kopia danych |
+| `convergence/izolacja-rejestr.json` | osiem poleceń Czesława; limit odczytów bez podłożonych danych bez zmian |
+| `convergence/przeglad-odbioru.mjs` | polecenia mostu doliczone do listy poleceń serwera |
+| `convergence-usuwanie.test.mjs` | wiersze obu tabel w danych próbnych |
+| `privacy-odbior.test.mjs` | odbiór 16 (izolacja) i 17 (retencja); dane Czesława podłożone w odbiorze 12 |
+
+## Zasady, które zmieniają zachowanie serwera
+
+1. **Sprzątanie przy każdym żądaniu.** W laboratorium serwer przed każdym poleceniem kasuje przeterminowane rozmowy i propozycje
+   Czesława. Najwyżej raz na minutę, dwa zapytania po indeksie. Poza laboratorium nic się nie dzieje.
+2. **Kasowanie nadpisuje bajty.** Na czas własnego kasowania Czesław włącza na połączeniu klubu `secure_delete` i przywraca poprzednią
+   wartość, a potem zrzuca dziennik WAL. Nie zmienia to trwale ustawień połączenia.
+3. **Nowe polecenie serwera musi trafić do rejestru izolacji.** To istniejąca bramka, przypominam tylko, że polecenia mostu też jej podlegają.
+
+## Jak dodać Czesławowi nowy odczyt
+
+Czesław nie liczy niczego sam, jeżeli One już to liczy. Nowy odczyt to wpis w `czeslaw/narzedzia.mjs`: nazwa istniejącego polecenia
+serwera i lista pól, które wolno z niego wziąć. Jeżeli potrzebnej liczby nie ma w żadnym poleceniu, właściwym miejscem jest moduł
+Klaudiusza III, a nie silnik Czesława. Takie braki zapisuję w `czeslaw/SILNIK.md` w części o ograniczeniach.

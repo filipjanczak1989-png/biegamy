@@ -2,10 +2,13 @@
 // danymi i zdaniem, które mówi, co się stanie. Polecenie wykonuje się dopiero, gdy ta sama osoba, w tej samej organizacji i roli,
 // zatwierdzi je własną sesją. Serwer sprawdza wtedy uprawnienia tak, jakby człowiek kliknął sam: zgoda cofnięta między propozycją
 // a zatwierdzeniem zatrzymuje zapis. Propozycja wygasa po dobie i wykonuje się najwyżej raz.
+// Retencja: propozycja, której nikt nie rozstrzygnął, znika po wygaśnięciu (doba). Rozstrzygnięta zostaje 30 dni jako ślad decyzji.
+// Przeterminowana nie wychodzi w kopii danych, także zanim sprzątanie ją skasuje.
 import {randomBytes} from 'node:crypto'
 import {sprawdzPropozycje} from './narzedzia.mjs'
+import {kasowanie} from './kasowanie.mjs'
 
-export const WAZNOSC=86400000,LIMIT_CZEKAJACYCH=20
+export const WAZNOSC=86400000,LIMIT_CZEKAJACYCH=20,SLAD=30*WAZNOSC
 const blad=(kod,powod)=>Object.assign(Error('Czesław: '+powod),{kod,powod})
 export function propozycje(db,{zegar=Date.now}={}){
   db.exec(`CREATE TABLE IF NOT EXISTS czeslaw_propozycje(
@@ -17,15 +20,17 @@ export function propozycje(db,{zegar=Date.now}={}){
   const czekajace=db.prepare("SELECT id,narzedzie,opis,utworzono FROM czeslaw_propozycje WHERE org=? AND konto=? AND rola=? AND stan='czeka' AND utworzono>? ORDER BY utworzono,id")
   const ile=db.prepare("SELECT count(*) n FROM czeslaw_propozycje WHERE org=? AND konto=? AND stan='czeka' AND utworzono>?")
   const rozstrzygnij=db.prepare("UPDATE czeslaw_propozycje SET stan=?,rozstrzygnieto=?,kod=? WHERE org=? AND konto=? AND id=? AND stan='czeka'")
-  const stare=db.prepare("DELETE FROM czeslaw_propozycje WHERE utworzono<=?")
+  db.exec('CREATE INDEX IF NOT EXISTS czeslaw_propozycje_czas ON czeslaw_propozycje(utworzono)')
+  const stare=db.prepare("DELETE FROM czeslaw_propozycje WHERE utworzono<=?1 OR stan='czeka' AND utworzono<=?2")
+  const kasuj=kasowanie(db),sprzataj=()=>kasuj(()=>stare.run(zegar()-SLAD,zegar()-WAZNOSC).changes)
   const osoby=db.prepare('DELETE FROM czeslaw_propozycje WHERE org=? AND konto=?'),konta=db.prepare('DELETE FROM czeslaw_propozycje WHERE konto=?')
-  const wszystkie=db.prepare('SELECT narzedzie,opis,stan,utworzono,rozstrzygnieto FROM czeslaw_propozycje WHERE konto=? ORDER BY utworzono,id')
+  const wszystkie=db.prepare("SELECT narzedzie,opis,stan,utworzono,rozstrzygnieto FROM czeslaw_propozycje WHERE konto=?1 AND utworzono>?2 AND (stan<>'czeka' OR utworzono>?3) ORDER BY utworzono,id")
   const swieze=()=>zegar()-WAZNOSC
   return {
     zaproponuj(k,narzedzie,dane){
       const w=sprawdzPropozycje(narzedzie,k.rola,dane)
       if(!w.n)throw blad(w.kod,w.powod)
-      stare.run(zegar()-30*WAZNOSC)
+      sprzataj()
       if(ile.get(k.org,k.konto,swieze()).n>=LIMIT_CZEKAJACYCH)throw blad(429,'za-duzo-propozycji')
       const id=randomBytes(16).toString('hex'),opis=w.n.opis(dane)
       dodaj.run(k.org,k.konto,k.rola,id,narzedzie,w.n.typ,JSON.stringify(w.n.polecenie(dane)),opis,zegar())
@@ -54,9 +59,9 @@ export function propozycje(db,{zegar=Date.now}={}){
       if(rozstrzygnij.run('odrzucona',zegar(),null,k.org,k.konto,id).changes!==1)throw blad(409,'juz-rozstrzygnieta')
       return {odrzucono:true}
     },
-    sprzataj:()=>stare.run(zegar()-30*WAZNOSC).changes,
-    usunOsobe:(org,konto)=>osoby.run(org,konto).changes,
-    usunKonto:konto=>konta.run(konto).changes,
-    kopia:konto=>wszystkie.all(konto)
+    sprzataj,
+    usunOsobe:(org,konto)=>kasuj(()=>osoby.run(org,konto).changes),
+    usunKonto:konto=>kasuj(()=>konta.run(konto).changes),
+    kopia:konto=>wszystkie.all(konto,zegar()-SLAD,zegar()-WAZNOSC)
   }
 }

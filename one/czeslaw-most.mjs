@@ -26,6 +26,15 @@ export function mostCzeslawa(uslugi){
     return {s:r.status,j:r.status===200?await r.json().catch(()=>null):null}
   }
   const cz=uslugi.czeslaw({wykonaj})
+  // Retencja bez udziału użytkownika. Serwer woła sprzątanie przy każdym żądaniu (także cudzym i także przed kopią danych) oraz co godzinę,
+  // gdy nikt nic nie robi. Najwyżej raz na minutę; cofnięty zegar nie blokuje sprzątania.
+  let ostatnio=-Infinity
+  const sprzataj=(teraz=Date.now())=>{
+    if(teraz>=ostatnio&&teraz-ostatnio<60000)return null
+    ostatnio=teraz
+    return cz.sprzataj()
+  }
+  sprzataj()
   const osobowosc=async u=>{
     const k=await wykonaj(u,'kontekst',{}),o=OSOBOWOSC[k.j?.rola]
     if(k.s!==200)throw blad(401)
@@ -34,7 +43,7 @@ export function mostCzeslawa(uslugi){
   }
   const miejsce=m=>{if(!MIEJSCA.includes(m))throw blad(400);return m}
   return {
-    typy:POLECENIA_CZESLAWA,
+    typy:POLECENIA_CZESLAWA,sprzataj,
     async polecenie(typ,u,q){
       if(typ==='czeslawStart'){
         if(!pola(q,'miejsce'))throw blad(400)

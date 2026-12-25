@@ -17,7 +17,7 @@ export const MODULY=Object.freeze([
   {id:'kalendarz',nazwa:'Kalendarz',stan:'dopuszczony',wlasciciel:'BiegaMy.run, przypięty plik',galaz:'main',commit:'08ee2340aea33b1aa0718655a1f67aa6466e0786',czyta:'plan tygodnia, który zawodnik ma już na ekranie',zapisuje:'nic',polecenia:[],testy:[],proby:[],
     adresy:['/tydzien.html','/tydzien.js','/tydzien.css']},
   // Rozmowa jest częścią wydania, a nie przypiętym plikiem. Serwer włącza ją wyłącznie w laboratorium (serwer.mjs), więc w Becie jej nie ma.
-  {id:'czeslaw-rozmowa',nazwa:'Czesław',stan:'tylko-laboratorium',wlasciciel:'Klaudiusz II',galaz:'codex/one-czeslaw-intelligence',commit:'40a06434',wlasne:true,
+  {id:'czeslaw-rozmowa',nazwa:'Czesław',stan:'tylko-laboratorium',wlasciciel:'Klaudiusz II',galaz:'codex/one-czeslaw-intelligence',commit:'7b9c9c59',wlasne:true,
     czyta:'to, co pytający sam widzi w One, jego sesją',zapisuje:'rozmowę na 30 dni i propozycje, które zatwierdza człowiek',polecenia:['czeslawStart','czeslaw','czeslawHistoria','czeslawZapomnij','czeslawPropozycje','czeslawZaproponuj','czeslawZatwierdz','czeslawOdrzuc'],testy:['one/czeslaw.test.mjs','one/czeslaw-http.test.mjs'],proby:['czeslaw'],adresy:['/widok-czeslawa.mjs']},
   {id:'miasto-wydarzenia',nazwa:'Wydarzenia Miasta Dobra',stan:'niedopuszczony',wlasciciel:'Astra Cloud',galaz:'codex/universe-handover',commit:'5bbeeeaacc1dcd4f0abb451bdc8f100c7d0975fc',
     powod:'Strony publiczne potrzebują listy uczestników i osobnej zgody na udział publiczny w Genesis. Kod jest w wydaniu, ale żaden serwer go nie uruchamia.'},
