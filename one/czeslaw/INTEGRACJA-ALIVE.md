@@ -1,13 +1,15 @@
-# Czesław Alive: kontrakt postaci dla BiegaMy One
+# Wiesław Alive: kontrakt postaci dla BiegaMy One
 
-**Wersja kontraktu: 1. Opublikował Klaudiusz I, 25.12.2026. Klaudiusz V jeszcze go nie potwierdził.** Publikacja to nie zgoda drugiej strony. Potwierdzenie albo zmiany wpisuje on sam w części 11.
+**Wersja kontraktu: 1, poprawka A. Opublikował Klaudiusz I, 25.12.2026. Klaudiusz V jeszcze go nie potwierdził.** Publikacja to nie zgoda drugiej strony. Potwierdzenie albo zmiany wpisuje on sam w części 11.
+
+**Poprawka A (25.12, 21:30, decyzje Dyrektora):** postać nazywa się **Wiesław**, wygląd się nie zmienia. Nie ma już zasady „zawsze ”, jest zasada „żadnego AI slopu” (warunki odbioru na końcu). Katalog `one/czeslaw/`, nazwy plików i poleceń zostają techniczne, bez zmian (`JEDEN-WIESLAW.md`).
 
 Dla Klaudiusza V (wygląd, mimika, ciało, animacja, usta). Do wiadomości: Klaudiusz II i IV, Astra Cloud II i III. Gałąź integracyjna: `codex/one-grand-convergence-ii`.
 
 ## 1. Co jest ustalone
 
-- Wygląd Czesława zatwierdzili Filip i Kasia. Obowiązuje grafika referencyjna, którą ma Klaudiusz V. Nikt nie projektuje drugiego Czesława.
-- Czesław jest jeden. Każdy ekran pokazuje tę samą postać z tej samej paczki. Ekran wybiera kadr i wariant, nigdy wygląd.
+- Wygląd Wiesława zatwierdzili Filip i Kasia. Obowiązuje grafika referencyjna, którą ma Klaudiusz V. Nikt nie projektuje drugiego.
+- Wiesław jest jeden. Każdy ekran pokazuje tę samą postać z tej samej paczki. Ekran wybiera kadr i wariant, nigdy wygląd.
 - Postać **niczego nie wie o człowieku**. Dostaje nazwę stanu, siłę i otwarcie ust. Nie dostaje treści odpowiedzi, imienia, planu, tempa ani tego, że coś dotyczy zdrowia.
 - Praca reszty zespołu nie czeka. Do czasu dostawy One pokazuje dotychczasowy portret (`media/czeslaw.webp`) przez ten sam komponent, więc podmiana jest wymianą plików.
 
@@ -19,7 +21,7 @@ Dla Klaudiusza V (wygląd, mimika, ciało, animacja, usta). Do wiadomości: Klau
 | `one/czeslaw/postac.mjs` | Klaudiusz I | jeden komponent dla wszystkich ekranów. Czyta manifest, wybiera wariant, pilnuje pauzy i zwalniania |
 | `one/czeslaw/stany.mjs` | Klaudiusz I | jedyne miejsce, w którym zdarzenie w aplikacji zamienia się w stan postaci. Czyste funkcje z testami |
 
-W przeglądarce paczka leży pod `/czeslaw/alive/…`. Czesław Next i World działają w ramkach bez własnego adresu (`sandbox="allow-scripts"`), więc paczka nie używa `localStorage`, ciasteczek, pracowników w tle ani żadnego adresu spoza paczki. Żadnych połączeń z siecią i żadnego `eval`: polityka bezpieczeństwa strony je blokuje.
+W przeglądarce paczka leży pod `/czeslaw/alive/…`. Ekran Next i World działają w ramkach bez własnego adresu (`sandbox="allow-scripts"`), więc paczka nie używa `localStorage`, ciasteczek, pracowników w tle ani żadnego adresu spoza paczki. Żadnych połączeń z siecią i żadnego `eval`: polityka bezpieczeństwa strony je blokuje.
 
 ## 3. Manifest
 
@@ -52,7 +54,7 @@ Lista jest zamknięta. Nowy stan to nowa wersja kontraktu.
 | `spoczynek` | nic się nie dzieje | spokojny oddech, mruganie, ciepła twarz | — |
 | `powitanie` | otwarcie rozmowy, centrum dnia pierwszy raz tego dnia | uniesiona dłoń, uśmiech. Raz, potem `spoczynek` | `radosc` |
 | `sluchanie` | człowiek pisze albo mówi | głowa lekko pochylona, wzrok na człowieku | `spoczynek` |
-| `namysl` | serwer liczy odpowiedź, Czesław czegoś nie wie | wzrok w bok, dłoń przy wąsie | `sluchanie` |
+| `namysl` | serwer liczy odpowiedź, Wiesław czegoś nie wie | wzrok w bok, dłoń przy wąsie | `sluchanie` |
 | `mowienie` | zwykła odpowiedź | żywa twarz, usta z części 5 | `spoczynek` |
 | `wyjasnianie` | analiza, propozycja zmiany, rozwidlenie w World | gest dłoni wskazujący na treść | `mowienie` |
 | `motywowanie` | trening przed Tobą, start, wznowienie | zaciśnięta dłoń, „dawaj” | `radosc` |
@@ -66,7 +68,7 @@ Zasady, których pilnuje One, a nie paczka:
 
 - Stan zawsze wynika z czegoś, co się stało. Nie ma losowej mimiki, która coś sugeruje.
 - Na ekranie wspólnym (lustro, recepcja, robot) nie ma `troska` ani `ostrzezenie`. Osoba obok nie może odczytać z twarzy, że odpowiedź dotyczyła zdrowia.
-- `radosc` i `gratulacje` nie pojawiają się przy odpowiedzi, której Czesław nie zna, ani przy danych o zdrowiu.
+- `radosc` i `gratulacje` nie pojawiają się przy odpowiedzi, której Wiesław nie zna, ani przy danych o zdrowiu.
 - Przejście między stanami trwa 200–400 ms i da się je przerwać w każdej chwili.
 
 ## 5. Głos i usta
@@ -120,7 +122,7 @@ export async function zbuduj({kontener, adres, kadr, ograniczony, sygnal}) {
 
 - Punkt odniesienia to komputer Dyrektora z Intel UHD 605. Tam domyślny jest Lite, a World działa na najniższych ustawieniach. Full nie może być warunkiem niczego.
 - One mierzy pierwsze sekundy. Gdy klatka trwa za długo, samo schodzi z Full do Lite i z Lite do Static. Osoba może wybrać wariant ręcznie.
-- Każdy wariant musi wyglądać jak ten sam człowiek. Lite i Static to nie szkic, tylko Czesław.
+- Każdy wariant musi wyglądać jak ten sam człowiek. Lite i Static to nie szkic, tylko Wiesław.
 
 ## 8. World, Studio OS i Smart Mirror
 
@@ -156,18 +158,19 @@ Poprzednie wydanie One zachowuje poprzednią paczkę. Powrót do niego oddaje ta
 
 | Checkpoint | Zawartość | Co to daje |
 |---|---|---|
-| **A1** | `referencja.webp` i portret `spoczynek` | nowa twarz wszędzie, gdzie dziś jest stara |
-| **A2** | portrety `sluchanie`, `namysl`, `mowienie`, `radosc`, `troska` | żywa rozmowa bez animacji |
+| **A1**, „Wiesław Express” | `manifest.json`, `referencja.webp` i portret `spoczynek` | nowa twarz wszędzie, gdzie dziś jest stara |
+| **A2**, „Wiesław Express” | portrety `sluchanie`, `namysl`, `mowienie`, `radosc`, `troska` | żywa rozmowa bez animacji |
 | **A3** | pozostałe sześć portretów | komplet stanów w wariancie Static |
-| **A4** | Lite: mruganie, usta 0–4, oddech | Czesław mówi |
+| **A4** | Lite: mruganie, usta 0–4, oddech | Wiesław mówi |
 | **A5** | Full i model do World | pełna postać |
 
-A1 jest warte więcej niż kompletny A5 za tydzień. Każdy checkpoint to osobny commit na `codex/czeslaw-alive`, bez zmian poza `one/czeslaw/alive/`. Jeśli czegoś w kontrakcie brakuje, wystarczy wpis w części 11.
+A1 jest warte więcej niż kompletny A5 za tydzień. Każdy checkpoint to osobny commit na Twojej gałęzi (dotąd `codex/czeslaw-alive`), bez zmian poza `one/czeslaw/alive/`. Jeśli czegoś w kontrakcie brakuje, wystarczy wpis w części 11.
 
 ## Warunki odbioru
 
 - Ta sama osoba co na grafice referencyjnej: twarz, wąs, czapka, bluza, brzuch.
-- **Pięć palców u każdej dłoni**, w każdym stanie, kadrze i wariancie. Sprawdza człowiek, na powiększeniu.
+- **Żadnego AI slopu.** Postać ma wyglądać na narysowaną albo wymodelowaną przez człowieka z jednym pomysłem. Liczba palców to decyzja stylu: może być uproszczona, byle celowo i tak samo w każdym stanie. Niedopuszczalne: dłonie zlane albo z przypadkowym palcem, twarz, która między portretami staje się inną osobą, wąs i czapka zmieniające kształt, plastikowa skóra, bezsensowne szwy i zamki, napisy udające litery, rozmyte tło udające głębię.
+- Wszystkie portrety z jednej ręki: to samo światło, ta sama kreska, te same proporcje, ten sam kadr. Ogląda człowiek, na powiększeniu, wszystkie obok siebie.
 - Dłonie, uszy, wąs i daszek nie przenikają przez siebie w żadnym przejściu.
 - Czytelna sylwetka na jasnym i ciemnym tle. Przezroczystość bez białej ani czarnej obwódki.
 - Żadnych napisów, znaków towarowych i logo innych firm na ubraniu.
@@ -179,4 +182,5 @@ A1 jest warte więcej niż kompletny A5 za tydzień. Każdy checkpoint to osobny
 | Data | Kto | Co |
 |---|---|---|
 | 25.12.2026 | Klaudiusz I | opublikował wersję 1 |
+| 25.12.2026 | Klaudiusz I | poprawka A: imię Wiesław, warunek „żadnego AI slopu” zamiast liczby palców |
 | | Klaudiusz V | *czeka na potwierdzenie albo zmiany* |
