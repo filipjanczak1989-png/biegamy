@@ -83,8 +83,8 @@ test('prośba bez kompletu danych albo nie do wykonania: Czesław mówi, czego b
   assert.equal(zawody.propozycja.opis,'Dodać do Twoich startów: Bieg X, 2027-05-01, 10 km.')
   await s.ok('czeslawOdrzuc',{id:zawody.propozycja.id},ania)
   // Lista narzędzi propozycji jest zamknięta, a każde ma role. Kształt danych jest ścisły także dla wywołania bez rozmowy.
-  assert.deepEqual(Object.keys(PROPOZYCJE).sort(),['cel-tygodnia','dodaj-start','dodaj-trening','dodaj-zawody','notatka-o-zawodniku','nowe-zajecia','przesun-trening','rezerwuj-stanowisko','zapisz-na-zajecia','zlec-trening'])
-  assert.deepEqual(Object.entries(PROPOZYCJE).filter(([,p])=>p.role.includes('zawodnik')).map(([n])=>n).sort(),['cel-tygodnia','dodaj-start','dodaj-trening','przesun-trening','rezerwuj-stanowisko','zapisz-na-zajecia'])
+  assert.deepEqual(Object.keys(PROPOZYCJE).sort(),['cel-tygodnia','dodaj-start','dodaj-trening','dodaj-zawody','notatka-o-zawodniku','nowe-zajecia','przesun-trening','rezerwuj-stanowisko','zapamietaj','zapisz-na-zajecia','zlec-trening'])
+  assert.deepEqual(Object.entries(PROPOZYCJE).filter(([,p])=>p.role.includes('zawodnik')).map(([n])=>n).sort(),['cel-tygodnia','dodaj-start','dodaj-trening','przesun-trening','rezerwuj-stanowisko','zapamietaj','zapisz-na-zajecia'])
   assert.equal(sprawdzPropozycje('zlec-trening','zawodnik',{cel:'ela',data:'2026-12-25',typ:'Spokojny bieg',metry:8000,wersja:0}).kod,403)
   assert.equal(sprawdzPropozycje('cel-tygodnia','zawodnik',{metry:999,wersja:0}).kod,400)
   assert.equal(sprawdzPropozycje('dodaj-trening','zawodnik',{data:'2026-12-25',typ:'Spokojny bieg',metry:8000,wersja:0,cel:'ela'}).kod,400)
@@ -120,8 +120,7 @@ test('trener: trening dla zawodnika, notatka i zawody jako propozycje; serwer sp
   assert.equal((await s.post('czeslaw',{tekst:'Zleć spokojny bieg 5 km jutro',miejsce:'zawodnik',cel:'ania'},piotr)).s,403)
   // Rozmowa trenera o zawodniku z propozycją nadal nie jest zapisywana.
   const db=new DatabaseSync(s.pliki.klub,{readOnly:true})
-  t.after(()=>db.close())
-  assert.equal(db.prepare("SELECT count(*) n FROM czeslaw_rozmowy WHERE osobowosc='trener' AND tekst LIKE '%Zle%'").get().n,0)
+  try{assert.equal(db.prepare("SELECT count(*) n FROM czeslaw_rozmowy WHERE osobowosc='trener' AND tekst LIKE '%Zle%'").get().n,0)}finally{db.close()}
 })
 
 test('reguły działań na podanych odczytach: konsekwencje z planu, formy i startów; rola i kontekst rozstrzygają, które działanie w ogóle istnieje',async()=>{

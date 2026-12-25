@@ -165,6 +165,10 @@ header{background:#0b0d11ed;border-bottom:1px solid #ffffff25}
 #atlas,#wezel{padding:12px;background:#0e151ef5;color:white;border:1px solid #546270;border-radius:14px}
 #atlas summary,#mapa g{cursor:pointer}
 #mapa svg{width:100%;display:block}
+#atlas #profil,#atlas #kronika{display:block;color:#d5dbe2;font-size:.86rem;font-weight:400;letter-spacing:0;line-height:1.4;text-transform:none;margin:8px 0}
+#atlas label{display:grid;gap:6px;margin:10px 0 8px}
+#atlas input{width:100%;box-sizing:border-box;background:#111319;color:inherit;border:1px solid #ffffff38;border-radius:9px;padding:9px 11px;font:inherit}
+#trasy{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 #wezel button,#wznow{margin:5px 2px;color:#87f5dd}
 body[data-meteo=deszcz]:not([data-trasa=polska]):before{content:'';position:fixed;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(110deg,transparent 0 22px,#bed5fc24 23px,transparent 24px 58px);background-size:120px 210px;animation:opad .6s linear infinite}
 @keyframes opad{to{background-position:-120px 210px}}
@@ -233,7 +237,7 @@ footer{background:linear-gradient(transparent,#07070ab3);box-sizing:border-box}
  body:not(.gra):before{background:#07070aa8}
  #menu{top:calc(50% + 24px);left:4vw}
  #menu h1{font-size:2.7rem}
- #dalej{top:196px;left:auto;right:3vw;transform:none;font-size:.75rem}
+ #dalej{top:178px;left:auto;right:3vw;transform:none;font-size:.75rem}
  #liczby{max-width:170px}
  .gra .trener{max-width:90vw;bottom:110px}
  #trener{height:65px;flex-basis:48px}
@@ -251,6 +255,19 @@ footer{background:linear-gradient(transparent,#07070ab3);box-sizing:border-box}
  .gra[data-uklad=Studio] .trener{bottom:calc(6% + 116px)}
 }
 @media(max-width:640px){
+ /* Odcinek z partnerem ma długi opis. Zawija się, zamiast wchodzić pod przyciski po prawej, a regulator zaczyna się pod nim. */
+ #zegar{max-width:calc(94vw - 122px);box-sizing:border-box}
+ #regulator{top:226px}
  .gra .trener{bottom:116px}
+ /* Wybór drogi zajmuje miejsce dymku Czesława, więc nic go nie przykrywa także na małym telefonie. */
+ #rozwidlenie{top:auto;bottom:112px;width:max-content;max-width:88vw;white-space:normal;text-align:center}
+ .gra:has(#rozwidlenie:not([hidden])) .trener{display:none}
  #przyciski{bottom:27px}
+}
+/* Mały telefon: dymek bez portretu i najwyżej dwa wiersze, żeby zmieścił się pod regulatorem. */
+@media(max-width:640px) and (max-height:560px){
+ #rozwidlenie{bottom:90px}
+ .gra .trener{bottom:92px;padding-left:14px}
+ .gra .trener #trener{display:none}
+ .gra .trener p{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 }

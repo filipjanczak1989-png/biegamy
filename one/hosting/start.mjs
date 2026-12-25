@@ -19,6 +19,8 @@ if(!process.exitCode&&process.env.BIEGAMY_ONE_KONFIGURACJA){
   const {gospodarz}=await import('./gospodarz.mjs')
   // Odmowa kończy proces, a systemd ponawia start. Dopóki druga lokalizacja nie potwierdzi rejestru usunięć, bazy są zamknięte.
   const usluga=await gospodarz(wczytaj(process.env.BIEGAMY_ONE_KONFIGURACJA))
+  // Wyjątek poza żądaniem i tak kończy proces, a systemd startuje go od nowa. Zostaje po nim wpis, w którym miejscu kodu się to stało.
+  process.on('uncaughtExceptionMonitor',e=>usluga.diagnostyka.zglos(e,{praca:'proces'}))
   void usluga.koniec.then(()=>process.exit(1))
   for(const s of ['SIGTERM','SIGINT'])process.once(s,()=>usluga.stop().then(()=>process.exit(0),()=>process.exit(1)))
   // Kopia na żądanie obsługi, na przykład przed aktualizacją.

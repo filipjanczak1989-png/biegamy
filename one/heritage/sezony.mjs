@@ -10,6 +10,8 @@ export function sezon(aktywnosci,t,pon){
   }
   const rok=dzis.slice(0,4)
   const xp=[...dni].filter(d=>d.startsWith(rok)).length*10
-  return {rok,xp,poziom:1+Math.floor(xp/50),dzien:dni.has(dzis),tydzien:[...dni].filter(d=>d>=pon).length,
+  // Tylko jeden znacznik na tydzień miesiąca. Dalsza aktywność niczego nie wymusza.
+  const tygodnie=new Set([...dni].filter(d=>d.slice(0,7)===dzis.slice(0,7)).map(d=>Math.floor((Number(d.slice(8))-1)/7)))
+  return {miesiac:Math.min(3,tygodnie.size),rok,xp,poziom:1+Math.floor(xp/50),dzien:dni.has(dzis),tydzien:[...dni].filter(d=>d>=pon).length,
     historia:[...miesiace].sort().reverse().slice(0,12)}
 }

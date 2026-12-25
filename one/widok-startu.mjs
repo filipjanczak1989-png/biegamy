@@ -1,4 +1,5 @@
-import {el,ikona,karta,kafel,plytki,pierscien,pasekPlanu,iskra,niepowodzenie} from './signature.mjs'
+import {el,ikona,karta,kafel,plytki,pierscien,pasekPlanu,iskra,niepowodzenie,struktura} from './signature.mjs'
+import {dzisWKalendarzu} from './widok-kalendarza.mjs'
 import {km,czas,opis,opisWpisu,odcinkiDnia,dzienPl,ile,dodaj,wynik} from './widok-planu.mjs'
 import {wyborStartu} from './wybor-startu.mjs'
 import {SYGNALY} from './widok-trenera.mjs'
@@ -41,6 +42,7 @@ function trescDnia(p,t,{przycisk,otworz,wpisz},wpisy,plan){
     el(p,'h2',x.typ)
     if(minuty)el(p,'strong',minuty,'sig-miara')
     if(x.odcinki){
+      struktura(p,x.odcinki,odcinkiDnia(x.odcinki))
       const l=el(p,'ul','','sig-odcinki')
       for(const [liczba,co] of odcinkiDnia(x.odcinki))el(el(l,'li'),'b',liczba).after(' '+co)
     }
@@ -62,7 +64,7 @@ function trescDnia(p,t,{przycisk,otworz,wpisz},wpisy,plan){
   const co=treningi.find(x=>x.metry)??treningi[0]
   if(co&&!zrobione.length&&!poza.length)przycisk(r,'Wpisz wykonanie',()=>wpisz?wpisz(co):otworz('Dziennik treningów'))
   // Zajęcia i rezerwacje z tego samego kalendarza. O starcie mówi sekcja „Na teraz”.
-  const inne=d=>wpisy.filter(w=>(['zajecia','stanowisko'].includes(w.co)||w.organizacja)&&w.dzien===d),dzis=inne(t.dzis)
+  const inne=d=>wpisy.filter(w=>(['zajecia','stanowisko','konsultacja'].includes(w.co)||w.organizacja)&&w.stan!=='odwołana'&&w.dzien===d),dzis=inne(t.dzis)
   if(dzis.length){
     const l=el(p,'ul','','sig-dzis-tez')
     l.setAttribute('aria-label','Dziś także')
@@ -124,7 +126,7 @@ export function rzadDrzwi(p,l,wykonaj){
     const b=el(s,'button')
     b.dataset.drzwi=id
     if(samaNazwa){b.setAttribute('aria-label',nazwa);b.title=tekst}
-    b.onclick=()=>wykonaj(fn)
+    b.onclick=()=>wykonaj(fn).then(()=>scrollTo({top:0}))
     const o=el(b,'span')
     el(o,'b',nazwa)
     el(o,'small',tekst)
@@ -163,7 +165,25 @@ export async function centrumDnia(p,{api,przycisk,otworz,ustalCel,a,studio=null,
   g.append('Dziś · '+new Date(dzien+'T12:00Z').toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}))
   if(t){
     trescDnia(dzis,t,{przycisk,otworz,wpisz},[ka,ka2].flatMap(k=>k?.wpisy??[]),[t,t2].flatMap(x=>x?.jednostki??[]))
-    pasTygodnia(dzis,t)
+    const podglad=el(dzis,'div','','ds-dzien')
+    const tresc=el(podglad,'div')
+    tresc.setAttribute('aria-live','polite')
+    const pas=pasTygodnia(podglad,t,data=>{
+      const plan=t.jednostki.filter(x=>x.data===data)
+      const dodatkowe=t.pozaPlanem.filter(x=>x.dzien===data)
+      const inne=(ka?.wpisy??[]).filter(w=>w.dzien===data&&(w.co!=='trening'||w.organizacja))
+      tresc.replaceChildren()
+      el(tresc,'b',dzienPl(data))
+      for(const x of plan)el(tresc,'p',opis(x)+' · '+(STANY[x.stan]??x.stan))
+      for(const x of dodatkowe)el(tresc,'p','Poza planem · '+x.rodzaj)
+      for(const x of inne)el(tresc,'p',opisWpisu(x))
+      if(!plan.length&&!dodatkowe.length&&!inne.length)el(tresc,'p','Brak wpisów w tym dniu.')
+      for(const w of pas.children)w.firstElementChild.setAttribute('aria-pressed',String(w.dataset.data===data))
+    })
+    for(const [i,w] of Array.from(pas.children).entries())w.dataset.data=dodaj(t.od,i)
+    podglad.prepend(pas)
+    el(tresc,'span','Wybierz dzień, aby podejrzeć plan tygodnia.')
+    dzis.dataset.sport=t.jednostki.some(x=>x.data===t.dzis&&x.stan!=='odpoczynek')?'trening':'wolne'
   }else niepowodzenie(dzis,'Nie udało się wczytać planu. Odśwież stronę za chwilę.')
   const sprawy=naTeraz({an,tr,st,t},a.cel)
   if(sprawy.length){
@@ -216,7 +236,7 @@ export async function centrumDnia(p,{api,przycisk,otworz,ustalCel,a,studio=null,
 }
 
 export async function pulpitTrenera(p,{api,przycisk,otworz,beta,nowe=0,studio=null}){
-  const wykonaj=przycisk.wykonaj,[b,z]=await Promise.all([api('porannyBrief',{}),api('panelTrenera',{strona:0})].map(p=>p.catch(e=>{if(zmianaDostepu(e)||e.message==='403')throw e;return null})))
+  const wykonaj=przycisk.wykonaj,[b,z,ka]=await Promise.all([api('porannyBrief',{}),api('panelTrenera',{strona:0}),api('mojKalendarz',{})].map(p=>p.catch(e=>{if(zmianaDostepu(e)||e.message==='403')throw e;return null})))
   if(!p.isConnected)return b
   if(!b||!z){
     niepowodzenie(p,'Nie udało się wczytać pulpitu zespołu. Planowanie poniżej działa dalej.')
@@ -233,6 +253,11 @@ export async function pulpitTrenera(p,{api,przycisk,otworz,beta,nowe=0,studio=nu
     przycisk(pas,'Nowe wiadomości od podopiecznych · '+nowe,()=>otworz('Rozmowy'))
   }
   drzwiPracy(p,{wykonaj,otworz,studio,trener:true})
+  if(ka?.wpisy.length){
+    const x=karta(p,'Twój dzień',{znak:'tydzien'})
+    dzisWKalendarzu(x,ka,{el,akcja:m=>przycisk(m,'Cały kalendarz',()=>otworz('Kalendarz'))})
+    if(x.childElementCount<2)x.remove()
+  }
   const siatka=el(p,'div','','sig-dwa')
   const u=karta(siatka,'Najpierw oni',{znak:'uwaga'})
   if(!b.uwaga.length)el(u,'p','Nikt nie czeka na odpowiedź ani na plan.')
@@ -280,7 +305,7 @@ export function krokiStudia(p,s,{wykonaj,pokazMiejsce}){
 
 const NAWIGACJA={
   zawodnik:[['Dziś','bieg',null],['Plan','tydzien','Plan i wykonanie'],['Dziennik','dziennik','Dziennik treningów'],['Forma','forma','Forma i analiza'],['Kuchnia','jedzenie','Dziennik żywieniowy']],
-  trener:[['Pulpit','bieg',null],['Zespół','ludzie','Zespół'],['Warsztat','tydzien','Warsztat planów'],['Rozmowy','wiadomosc','Rozmowy'],['Zawody','start','Zawody']]
+  trener:[['Pulpit','bieg',null],['Zespół','ludzie','Zespół'],['Kalendarz','tydzien','Kalendarz'],['Warsztat','dziennik','Warsztat planów'],['Rozmowy','wiadomosc','Rozmowy'],['Zawody','start','Zawody']]
 }
 export function nawigacja(p,rola,{wykonaj,otworz,pokaz,root}){
   p.replaceChildren()

@@ -62,6 +62,8 @@ export function propozycje(db,{zegar=Date.now}={}){
     sprzataj,
     usunOsobe:(org,konto)=>kasuj(()=>osoby.run(org,konto).changes),
     usunKonto:konto=>kasuj(()=>konta.run(konto).changes),
+    // Usunięta preferencja nie zostaje w śladzie propozycji: znikają propozycje zapamiętania tego rodzaju (albo wszystkie), także czekające.
+    usunPamieciowe:(k,rodzaj=null)=>kasuj(()=>db.prepare("DELETE FROM czeslaw_propozycje WHERE org=?1 AND konto=?2 AND narzedzie='zapamietaj' AND (?3 IS NULL OR json_extract(polecenie,'$.rodzaj')=?3)").run(k.org,k.konto,rodzaj).changes),
     kopia:konto=>wszystkie.all(konto,zegar()-SLAD,zegar()-WAZNOSC)
   }
 }

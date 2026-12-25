@@ -1,0 +1,44 @@
+:root [data-strona] :is(h1,h2,.stopka>p,.opcje b){text-transform:uppercase;letter-spacing:-.02em;color:var(--ds-ink)}
+:root [data-strona] h1{font-size:clamp(48px,7vw,114px);max-width:14ch}
+:root [data-strona] .nad{display:flex;align-items:center;gap:12px;font-size:13px;text-transform:uppercase;letter-spacing:.11em}
+:root [data-strona] .nad::before{content:"";flex:none;width:24px;height:20px;transform:skew(-20deg);background:repeating-linear-gradient(90deg,var(--ds-mark) 0 5px,transparent 5px 8px)}
+:root [data-strona] .gora figure img{border-radius:0 36px 0 0}
+:root [data-strona] .gora:has(.ekran){background:radial-gradient(ellipse at 75% 55%,#e8561e24,transparent 50%)}
+:root [data-strona] .gora:not(.z-obrazem),:root [data-strona=start] .gora{
+ --ds-scene:url(media/ruch.webp);--ds-fade:linear-gradient(90deg,#07070afc,#07070add 30%,#07070a3a 77%);
+ margin-inline:calc(-1 * var(--bok));padding-inline:var(--bok);background:var(--ds-fade),var(--ds-scene) center 40%/cover}
+:root [data-strona=world] .gora:not(.z-obrazem),:root [data-strona=miasto-dobra] .gora:not(.z-obrazem){--ds-scene:url(media/world.webp)}
+:root [data-strona=start] .gora{min-height:min(760px,83vh);grid-template-columns:1fr auto;align-content:center}
+:root [data-strona=start] h1{font-size:clamp(74px,10.4vw,174px);line-height:.86;max-width:8ch}
+:root [data-strona=start] .gora figure{align-self:end;width:156px;padding:8px;background:var(--papier);box-shadow:0 12px 25px #07070a44;transform:rotate(3deg)}
+:root [data-strona=start] .gora figure img{border-radius:0}
+:root [data-strona=start] .gora figcaption{font-size:13px;line-height:1.35}
+:root [data-strona] .opcje a{border:0;border-top:3px solid var(--ds-mark);border-radius:0 0 16px 16px}
+:root [data-strona] .opcje b{font:400 2rem/1 var(--naglowek)}
+:root [data-strona] :is(.opcje a:hover,.stopka,.miejsce,.wezwanie){background:var(--papier2)}
+:root [data-strona] .miejsce{color:var(--tekst);border-color:var(--linia)}
+:root:has(#ds-jasny:checked) [data-strona] .gora:is(:not(.z-obrazem),.z-obrazem){--ds-fade:linear-gradient(90deg,#faf7f0,#faf7f0ee 34%,#faf7f000 87%)}
+:root:has(#ds-jasny:checked) [data-strona=start] .gora{--ds-scene:url(media/day.webp)}
+:root:has(#ds-jasny:checked) [data-strona] :is(.opcje span,.miejsce *,.lid,.stopka b,.stopka a,.waska summary){color:var(--tekst)}
+:root:has(#ds-jasny:checked) [data-strona] :is(.szeroka a:hover,.guzik:not(.glowny),.siatka article,.blok details){background:var(--papier)}
+:root :is(.kim-jestes h2,.kim-jestes h3,#zakladki~main h2){text-transform:uppercase}
+:root body .kim-jestes .osoby article:first-child{background:linear-gradient(90deg,#0d0e10 8%,#0d0e10ce 45%,#0d0e1033),url(media/tor.webp) center 55%/cover;border:none;padding:32px}
+:root body .kim-jestes .osoby article:first-child :is(h3,p){color:white}
+:root #zakladki{gap:6px;border-bottom:1px solid var(--linia);margin-bottom:20px}
+:root body:has(#zakladki) button:not(.drugi,.grozny,nav button){background:var(--ds-cta);color:#160700}
+@media(max-width:1190px){
+ :root [data-strona] .szeroka{display:none}
+ :root [data-strona] .waska{display:block;order:3;margin:0}
+ :root [data-strona] .wejscie{margin-left:auto}
+}
+@media(max-width:800px){
+ :root [data-strona] .gora:not(.z-obrazem),:root [data-strona=start] .gora{grid-template-columns:1fr;gap:18px;background:linear-gradient(0deg,var(--czern) 50%,transparent 93%),var(--ds-scene) 78% top/auto 55% no-repeat;padding-top:clamp(165px,46vw,300px)}
+ :root [data-strona=start] .gora figure{display:flex;align-items:center;width:100%;gap:16px;box-shadow:none;background:none;transform:none;padding:0}
+ :root [data-strona=start] .gora figure::before{content:none}
+ :root [data-strona=start] .gora figure img{width:72px}
+ :root [data-strona] header{gap:5px;padding:8px 3vw;flex-wrap:wrap}
+ :root [data-strona] .logo img{width:clamp(80px,23vw,120px)}
+ :root [data-strona] header :is(.guzik,summary){padding:10px;font-size:14px}
+ :root body .kim-jestes .osoby article:first-child{padding:18px}
+ :root .kim-jestes .osoby{grid-template-columns:1fr}
+}

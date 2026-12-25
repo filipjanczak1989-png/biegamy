@@ -21,7 +21,12 @@ const odmowy=t=>t.split('\n').filter(l=>/^\d+× /.test(l)&&!SPODZIEWANE.test(l))
 
 test('żywe laboratorium: historia powstaje z poleceń produktu, dogania dni, w których było wyłączone, i jest spójna',async t=>{
   const katalog=mkdtempSync(join(tmpdir(),'one-zywe-'))
-  t.after(()=>rmSync(katalog,{recursive:true,force:true}))
+  let L
+  // Windows nie kasuje katalogu z otwartą bazą, więc serwer zamyka się przed sprzątaniem.
+  t.after(async()=>{
+    await L?.zamknij()
+    rmSync(katalog,{recursive:true,force:true})
+  })
   // Ślad po budowie przerwanej w połowie: baza bez pliku stanu.
   writeFileSync(join(katalog,'klub.sqlite'),'przerwana budowa')
   const przedwczoraj=Date.now()-2*DOBA-3*3600000,pierwszy=zbuduj(katalog,przedwczoraj)
@@ -39,8 +44,7 @@ test('żywe laboratorium: historia powstaje z poleceń produktu, dogania dni, w 
   const trzeci=zbuduj(katalog)
   assert.deepEqual([trzeci.status,/wydarzeń/.test(trzeci.stdout),stan()],[0,false,s2],'świeżego studia nic nie dopisuje')
 
-  const L=await otworz(katalog,kontaOsob(katalog,OSOBY),{budowa:true,ulica:s2.ulica})
-  t.after(()=>L.zamknij())
+  L=await otworz(katalog,kontaOsob(katalog,OSOBY),{budowa:true,ulica:s2.ulica})
   assert.equal(new URL(L.adres).hostname,'127.0.0.1')
   const post=async(typ,q,s)=>{
     const r=await fetch(L.adres+'/v1',{method:'POST',headers:{origin:L.adres,'content-type':'application/json'},body:JSON.stringify({typ,q,...(s?{sesja:s.id,rewizja:s.rewizja}:{})})})
@@ -81,7 +85,11 @@ test('żywe laboratorium: historia powstaje z poleceń produktu, dogania dni, w 
 
 test('start żywego laboratorium: osoby do wyboru, ten komputer i nic poza nim; inne wydanie nie dotyka cudzego studia',async t=>{
   const katalog=mkdtempSync(join(tmpdir(),'one-zywe-'))
-  t.after(()=>rmSync(katalog,{recursive:true,force:true}))
+  let sprzatanie
+  t.after(async()=>{
+    await sprzatanie?.()
+    rmSync(katalog,{recursive:true,force:true})
+  })
   writeFileSync(join(katalog,'stan.json'),JSON.stringify({wersja:1,do:Date.now()}))
   const obce=zbuduj(katalog)
   assert.deepEqual([obce.status,existsSync(join(katalog,'konta.json'))],[1,false])
@@ -90,8 +98,8 @@ test('start żywego laboratorium: osoby do wyboru, ten komputer i nic poza nim; 
   const dzien=dzis(Date.now()),konta=kontaOsob(katalog,OSOBY),puste=await otworz(katalog,konta,{budowa:true})
   await puste.zamknij()
   writeFileSync(join(katalog,'stan.json'),JSON.stringify({wersja:2,poczatek:dzien,budowa:dzien,do:Date.now(),ulica:null}))
-  const p=spawn(process.execPath,['--no-warnings',plik('start.mjs')],{env:{...process.env,BM_ZYWE:katalog},stdio:['pipe','pipe','pipe']})
-  t.after(()=>p.kill())
+  const p=spawn(process.execPath,['--no-warnings',plik('start.mjs')],{env:{...process.env,BM_ZYWE:katalog},stdio:['pipe','pipe','pipe']}),koniec=new Promise(r=>p.once('exit',r))
+  sprzatanie=async()=>{if(p.exitCode===null){p.kill();await koniec}}
   let wyjscie=''
   p.stdout.on('data',d=>wyjscie+=d)
   p.stderr.on('data',d=>wyjscie+=d)
@@ -107,7 +115,7 @@ test('start żywego laboratorium: osoby do wyboru, ten komputer i nic poza nim; 
   assert.equal((await post('demo',{}))[0],403,'kody z dawnej wersji nie otwierają tego studia')
   const zanim=JSON.parse(readFileSync(join(katalog,'stan.json'),'utf8')).do
   p.stdin.end()
-  assert.equal(await new Promise(r=>p.once('exit',r)),0)
+  assert.equal(await koniec,0)
   assert.ok(JSON.parse(readFileSync(join(katalog,'stan.json'),'utf8')).do>=zanim,'zamknięcie zapisuje, do kiedy studio żyło')
 })
 

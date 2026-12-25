@@ -290,7 +290,7 @@ test('pliki wgrane ręcznie, z pominięciem odtworzenia: usunięcia wracają prz
   assert.match((await probaStartu(t,reczne,kopie)).powod,/uszkodzony/)
 })
 
-test('cały serwer cofnięty do starego obrazu: druga lokalizacja nie pozwala go otworzyć',async t=>{
+test('cały serwer cofnięty do starego obrazu: druga lokalizacja nie pozwala go otworzyć',{skip:process.platform==='win32'&&'druga lokalizacja działa tylko na serwerze z Linuksem'},async t=>{
   const x=await swiat(t),{kopie}=x,klucz='ab'.repeat(32),bk=Buffer.from(klucz,'hex'),poza=mkdtempSync(join(tmpdir(),'poza-')),robocze=join(poza,'robocze'),cel=join(poza,'druga'),obraz=join(poza,'obraz'),bazy=join(poza,'bazy'),kp=join(poza,'kopie')
   t.after(()=>rmSync(poza,{recursive:true,force:true}))
   const wyslano=()=>{mkdirSync(join(cel,'rejestr'),{recursive:true});writeFileSync(join(cel,'rejestr',nazwaRejestru(glowa(czytajRejestr(kp,{klucz:bk})),bk)),'zaszyfrowane')}
@@ -329,7 +329,7 @@ test('cały serwer cofnięty do starego obrazu: druga lokalizacja nie pozwala go
   assert.equal(potwierdzonyStart(stanLustra(join(robocze,'stan.json')),czytajRejestr(kp,{klucz:bk}),{rozruch:'rozruch-3'}).ok,false)
 })
 
-test('potwierdzenie z drugiej lokalizacji traci ważność, a pracujący serwer zamyka się, gdy dane okażą się cofnięte',async t=>{
+test('potwierdzenie z drugiej lokalizacji traci ważność, a pracujący serwer zamyka się, gdy dane okażą się cofnięte',{skip:process.platform==='win32'&&'druga lokalizacja działa tylko na serwerze z Linuksem'},async t=>{
   const x=await swiat(t),{kopie}=x,klucz='cd'.repeat(32),bk=Buffer.from(klucz,'hex'),poza=mkdtempSync(join(tmpdir(),'poza-')),robocze=join(poza,'robocze'),cel=join(poza,'druga'),bazy=join(poza,'bazy'),kp=join(poza,'kopie'),dziennik=[]
   t.after(()=>rmSync(poza,{recursive:true,force:true}))
   mkdirSync(bazy)

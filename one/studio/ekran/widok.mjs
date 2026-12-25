@@ -75,7 +75,7 @@ export async function studioOs(panel,{operator=false}={}){
     try{await m[x[2]](n,ekran)}
     catch(e){
       if(e.message==='401'||e.name==='TypeError')throw e
-      el(ekran,'p',e.opis??'Nie udało się odczytać tego ekranu.','studio-pusto')
+      el(ekran,'p',e.opis??(e.numer?'Nie udało się odczytać tego ekranu. Numer zgłoszenia: '+e.numer+'.':'Nie udało się odczytać tego ekranu.'),'studio-pusto')
     }
     if(sygnal.aborted)return
     root.replaceChildren(rama)

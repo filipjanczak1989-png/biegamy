@@ -94,11 +94,12 @@ test('usunięcie konta zostawia w sumie jedną liczbę, bez osoby; kto stracił 
   // Konto Eli znika decyzją operatora. Jej 5 km zostaje w sumie jako jedna liczba, a zapis udziału znika.
   g.usunKonto(SYSTEM,{konto:'ela',powod:'decyzja-operatora'})
   const po=await widok('ania'),db=new DatabaseSync(s.pliki.heritage,{readOnly:true})
-  t.after(()=>db.close())
-  assert.deepEqual([po.ulica.metry,po.ulica.liczby.uczestnicy],[58000,3])
-  assert.deepEqual(db.prepare('SELECT * FROM heritage_akcja_odeszli').all().map(r=>({...r})),[{org:'bm',id:ULICA.id,metry:5000}])
-  assert.equal(db.prepare("SELECT count(*) n FROM heritage_akcja_udzialy WHERE konto='ela'").get().n,0)
-  assert.doesNotMatch(JSON.stringify(db.prepare('SELECT * FROM heritage_akcja_pokwitowania').all()),/ela/)
+  try{
+    assert.deepEqual([po.ulica.metry,po.ulica.liczby.uczestnicy],[58000,3])
+    assert.deepEqual(db.prepare('SELECT * FROM heritage_akcja_odeszli').all().map(r=>({...r})),[{org:'bm',id:ULICA.id,metry:5000}])
+    assert.equal(db.prepare("SELECT count(*) n FROM heritage_akcja_udzialy WHERE konto='ela'").get().n,0)
+    assert.doesNotMatch(JSON.stringify(db.prepare('SELECT * FROM heritage_akcja_pokwitowania').all()),/ela/)
+  }finally{db.close()}
   await x.restart()
   assert.equal((await widok('ania')).ulica.metry,58000,'po restarcie nie dolicza się drugi raz')
   // Jan traci rolę zawodnika: jego kilometry wypadają, a reszta liczy się dalej.

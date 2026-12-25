@@ -19,7 +19,7 @@ const stanyZaproszen={oczekuje:'Czeka na odpowiedź',przyjete:'Przyjęte',odrzuc
 const zmiany={'czlonkostwo.nadane':'rola nadana','czlonkostwo.odebrane':'rola odebrana'}
 const grupy=[['Właściciele i administratorzy',['wlasciciel','administrator']],['Pracownicy',['pracownik']],['Trenerzy',['trener']],['Zawodnicy',['zawodnik']],['Klub',['klub']]]
 const bledy={400:'Sprawdź wpisane dane.',401:'Sesja wygasła albo dostęp się zmienił. Zaloguj się ponownie.',403:'Brak uprawnień do tej operacji.',
-  404:'Nie znaleziono.',502:'Druga strona nie odpowiada. Spróbuj za chwilę.',503:'Usługa chwilowo nie odpowiada. Spróbuj za chwilę.',409:'Stan zmienił się w międzyczasie albo operacja jest niedozwolona w tym stanie.',428:'Regulamin zmienił się przed chwilą. Przeczytaj go i zaakceptuj.',429:'Osiągnięto limit.'}
+  404:'Nie znaleziono.',502:'Druga strona nie odpowiada. Spróbuj za chwilę.',503:'Usługa chwilowo nie odpowiada. Spróbuj za chwilę.',409:'Stan zmienił się w międzyczasie albo operacja jest niedozwolona w tym stanie.',428:'Regulamin zmienił się przed chwilą. Przeczytaj go i zaakceptuj.',429:'Osiągnięto limit.',500:'Coś zepsuło się po stronie serwera. Zanim powtórzysz, sprawdź, czy zmiana już się zapisała.'}
 const rolaZKodem=()=>ja.role.some(r=>srodowisko.roleWzmocnione.includes(r.rola))
 const zarzadza=()=>['wlasciciel','administrator'].includes(kontekst?.rola)
 
@@ -32,7 +32,11 @@ function el(rodzic,tag,tekst='',klasa=''){
 }
 async function surowe(typ,q={},sesja,rewizja){
   const r=await fetch('/v1',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({typ,q,sesja,rewizja})})
-  if(!r.ok)throw Object.assign(Error(bledy[r.status]??'Operacja nie powiodła się.'),{kod:r.status})
+  if(!r.ok){
+    // Przy błędzie serwera przychodzi numer zgłoszenia (diagnostyka.mjs).
+    const {numer}=r.status===500?await r.json().catch(()=>({})):{}
+    throw Object.assign(Error((bledy[r.status]??'Operacja nie powiodła się.')+(numer?' Numer zgłoszenia: '+numer+'.':'')),{kod:r.status})
+  }
   return r.json()
 }
 const wejscie=q=>surowe('wejscie',zeton?{...q,zeton}:q)
@@ -197,7 +201,13 @@ async function otworzOne(){
 function potwierdzenie(s){
   const d=kontoweLogowanie()
   if(d){
-    const dowod=polaKonta(s,d)
+    // Żywe laboratorium: hasła zmyślonej osoby nikt nie zna. Potwierdza ją ten sam próbny wydawca, u którego weszła jednym kliknięciem.
+    const probna=srodowisko.osobyProbne&&(async()=>{
+      const o=(await surowe('wejscie',{typ:'dostawcy'})).osobyProbne.find(o=>o.email===ja.konto+'@example.test')
+      return (await import('/logowanie.mjs')).dowodBiegaMy(d.publiczne,o)
+    })
+    if(probna)el(s,'p','Ta osoba jest zmyślona i nikt nie zna jej hasła, więc w żywym laboratorium potwierdza się sama.','cichy')
+    const dowod=probna||polaKonta(s,d)
     return async uzyj=>{
       const w=await dowod()
       try{return await uzyj({dostawca:d.nazwa,dowod:w.dowod})}finally{await w.zakoncz()}
@@ -569,6 +579,7 @@ const sekcje={
       wyczysc()
       ostatniEmail=''
       await zamknijKonto()
+      srodowisko=null
       return w.gotowe?'Konto One i jego dane zostały usunięte.':'Konto One zostało zamknięte. Usuwanie danych dokończy się automatycznie.'
     },'grozny')
   },
@@ -854,7 +865,8 @@ const sekcje={
     if(!zdarzenia.length)el(s,'p','Brak powiadomień.')
     for(const z of zdarzenia.slice().reverse()){
       const w=el(s,'div','','wiersz')
-      el(w,'span',z.typ+' · '+kiedy(z.czas))
+      // Odznaka i ukończone wyzwanie liczą się przy odczycie sportu, więc nie mają swojej godziny.
+      el(w,'span',z.typ+(Number.isFinite(z.czas)?' · '+kiedy(z.czas):''))
       if(z.nowa){
         el(w,'span','nowe','znak nowa')
         przycisk(w,'Przeczytane',async()=>{await one('zdarzenia',{nr:String(z.nr)})},'drugi')

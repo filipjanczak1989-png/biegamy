@@ -2,6 +2,7 @@ import {rozpisz,edytorOdcinkow,czasPlanu,celBiegu} from './odcinki.mjs'
 import {AKTYWNOSCI,GRUPY,POZABIEGOWE} from './rodzaje.mjs'
 import {granice} from './okres.mjs'
 import {pasTygodnia} from './widok-startu.mjs'
+import {miesiac} from './widok-miesiaca.mjs'
 
 export const klucz=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
 export const km=m=>(m/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km'
@@ -29,14 +30,15 @@ export const wynik=w=>[w.metry!=null&&w.metry>0?km(w.metry)+(w.procent.metry!=nu
 
 // Pozostałe wpisy jednego kalendarza: starty, zajęcia i rezerwacje (kalendarz-osoby.mjs). Zmienia się je tam, gdzie mieszkają, więc prowadzi tam przycisk.
 const EKRAN={start:'Starty',zajecia:'Moje wizyty'}
-const STANY_WPISU={zapisany:'masz miejsce',obecny:'obecność potwierdzona','bez obecności':'bez potwierdzonej obecności',rezerwacja:'zarezerwowane','ukończony':'ukończony'}
-export const opisWpisu=w=>[w.godzina?w.godzina+(w.koniec?'–'+w.koniec:''):w.co==='start'?'Start':'',w.nazwa,['start','trening'].includes(w.co)&&w.metry?km(w.metry):'',w.stan==='w kolejce'?'w kolejce, miejsce '+w.pozycja:STANY_WPISU[w.stan]??'',w.organizacja].filter(Boolean).join(' · ')
-export function wpisyKalendarza(p,lista,{el,przycisk,otworz}){
+const STANY_WPISU={'umówiona':'umówiona','odwołana':'odwołana',zapisany:'masz miejsce',obecny:'obecność potwierdzona','bez obecności':'bez potwierdzonej obecności',rezerwacja:'zarezerwowane','ukończony':'ukończony'}
+export const opisWpisu=w=>[w.godzina?w.godzina+(w.koniec?'–'+w.koniec:''):w.co==='start'?'Start':'',w.nazwa,['start','trening'].includes(w.co)&&w.metry?km(w.metry):'',w.forma??'',w.stan==='w kolejce'?'w kolejce, miejsce '+w.pozycja:(STANY_WPISU[w.stan]??'')+(w.odwolal?w.odwolal==='trener'?' przez trenera':' przez Ciebie':''),w.organizacja].filter(Boolean).join(' · ')
+export function wpisyKalendarza(p,lista,{el,przycisk,otworz,odwolaj}){
   for(const w of lista){
     const r=el(p,'div','','linia sig-wpis')
     r.dataset.kalendarz=w.co
     el(r,'span',opisWpisu(w)).style.overflowWrap='anywhere'
     if(EKRAN[w.co]&&otworz&&!w.organizacja)przycisk(r,'Otwórz'+(w.co==='start'?' starty':' wizyty'),()=>otworz(EKRAN[w.co]))
+    if(w.co==='konsultacja'&&w.stan==='umówiona'&&odwolaj&&!w.organizacja&&w.dzien>=dzis())przycisk(r,'Odwołaj konsultację',()=>odwolaj(w))
   }
 }
 // Edytor własnej jednostki. Zwraca treść polecenia albo null, gdy pola są niepełne.
@@ -198,8 +200,10 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api},otworzDziennik
     przycisk(belka,'Poprzedni tydzień',()=>{od=dodaj(od,-7);return pokaz()})
     przycisk(belka,'Następny tydzień',()=>{od=dodaj(od,7);return pokaz()})
     przycisk(belka,'Ten tydzień',()=>{od=null;return pokaz()})
+    if(kalendarz)miesiac(spis,{od:t.od,k:kalendarz,siatka:spis,opisz:opisWpisu,doTygodnia:pon=>{od=pon;return pokaz()}},{el,przycisk,api})
     const pas=pasTygodnia(spis,t,dzien=>spis.querySelector('[data-dzien="'+dzien+'"]').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}))
     pas.classList.add('sig-karta')
+    if(kalendarz?.kolizje?.length)(await import('./widok-kalendarza.mjs')).kolizjeTygodnia(spis,kalendarz,{el})
     const siatka=el(spis,'div','','sig-kalendarz')
     for(let i=0;i<7;i++){
       const dzien=dodaj(t.od,i),d=el(siatka,'section','','zapis')
@@ -218,7 +222,7 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api},otworzDziennik
       const j=t.jednostki.filter(x=>x.data===dzien),poza=t.pozaPlanem.filter(x=>x.dzien===dzien),obok=inne.filter(w=>w.dzien===dzien)
       wpisyKalendarza(d,obok.filter(w=>w.co==='start'),{el,przycisk,otworz})
       for(const x of j)jednostka(d,t,x)
-      wpisyKalendarza(d,obok.filter(w=>w.co!=='start'),{el,przycisk,otworz})
+      wpisyKalendarza(d,obok.filter(w=>w.co!=='start'),{el,przycisk,otworz,odwolaj:w=>zmien('odwolajKonsultacje',{id:w.id,wersja:w.wersja},'Odwołano. Trener zobaczy to w swoim kalendarzu.')})
       for(const w of poza)el(d,'p','Poza planem · '+wpis(w).split(' · ').slice(1).join(' · '))
       for(const w of (t.dawne??[]).filter(x=>x.data===dzien))el(d,'p','Z wcześniejszej współpracy · '+opis(w)+(w.wykonano===undefined?'':' · wykonano '+km(w.wykonano)),'sub')
       if(!j.length&&!poza.length&&!obok.length)el(d,'p','Bez planu i bez wpisów.','sub')

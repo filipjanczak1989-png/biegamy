@@ -7,7 +7,7 @@ node one/instaluj.mjs                                # raz, składniki wydania
 node one/zywe/start.mjs --zegarek --port-8191        # otwórz adres, który się wypisze
 ```
 
-Za pierwszym razem studio buduje dziesięć tygodni historii. Na Linuksie trwa to około 20 sekund, na Windows nikt tego jeszcze nie zmierzył. Każdy następny start dogania dni, w których studio było wyłączone: ludzie trenują, trener planuje następny tydzień i ogłasza kolejne zawody, zajęcia się odbywają. Trening Filipa z dnia, w którym studio zamknięto przed wieczorem, dopisuje się sam, jeśli nikt go nie wpisał.
+Za pierwszym razem studio buduje dziesięć tygodni historii. Trwa to około 20 sekund, tyle samo na Linuksie i na Windows Server w GitHubie. Każdy następny start dogania dni, w których studio było wyłączone: ludzie trenują, trener planuje następny tydzień i ogłasza kolejne zawody, zajęcia się odbywają. Trening Filipa z dnia, w którym studio zamknięto przed wieczorem, dopisuje się sam, jeśli nikt go nie wpisał.
 
 ## Flagship: pełna inteligentna siłownia
 
@@ -42,6 +42,27 @@ Dopóki okno jest otwarte, klub żyje: maszyny wysyłają pomiary co trzy sekund
 
 Drugą stroną tej samej historii są Ania (zawodniczka), Ela (klientka studia bez trenera, jeszcze nie biega dla ulicy) i Rita (recepcja).
 
+## Tydzień: dalsza część trasy
+
+Żywe studio ma za sobą dziesięć tygodni, więc bieżący tydzień wygląda jak u prawdziwej grupy. Te kroki pokazują go od środka:
+
+| Krok | Gdzie | Co zobaczysz |
+|---|---|---|
+| 7. Zespół w tym tygodniu | „Trener”, „Zespół” | osiem osób: zrobione, przed nami, niewykonane i bez wpisu. Rozwiń „Porównaj realizację planów” |
+| 8. Zmiana planu | „Zespół”, „Plan” przy Ani, potem wejdź jako Ania | zmieniony trening jest u niej od razu, z historią zmian |
+| 9. Odczucia i odpowiedź | Ania, „Dziennik”, „Jak poszło?” z notatką dla trenera, potem Filip, „Dziennik” przy Ani | notatka, odpowiedź pod treningiem i jej odczytanie |
+| 10. Kalendarz trenera | „Trener”, „Kalendarz” | zajęcia, grafik, zawody, własne treningi, konsultacje i konflikty. „Umów konsultację” z Anią zobaczy też ona |
+| 11. Odprawa Czesława | „Czesław” jako trener, a potem jako zawodnik | trener słyszy, kto trenuje i kto czeka, zawodnik, ile ma kilometrów i co przed nim |
+| 12. Arena | „Arena” w nagłówku jako trener, kod do drugiego okna z Anią | wspólny bieg na numerach torów. Dziennik się nie zmienia |
+| 13. Podsumowanie | „Dziennik”, „Cele”, „Plan i wykonanie”, „Forma”, Czesław, a u trenera „Zespół” | te same kilometry, liczba biegów i plan na każdym ekranie |
+| 14. Cofnięta zgoda | Ania, „Moje konto”, „Zgody”, „Cofnij: Treningi i raporty” | Filip od razu widzi tylko „Brak zgody na treningi”. U Ani nic nie znika |
+| 15. Usunięte konto | Ela, „Moje konto”, „Moje dane”, wpisz USUŃ KONTO | znika z wejścia i ze studia. Zmyślona osoba potwierdza się sama, bo nikt nie zna jej hasła |
+
+Po krokach 14 i 15 świeże studio daje `node one/zywe/start.mjs --od-nowa`. Dawne zostaje obok.
+
+Pełny tydzień z przebiegiem dzień po dniu i porównaniem wszystkich modułów jest w [TYDZIEN.md](TYDZIEN.md). Przeżywa go `node one/zywe/tydzien.mjs`: dwóch trenerów,
+pięcioro biegaczy, studio z kolejką, zegarek, World, Arena, ulica, zmiana planu, bieg zapisany dwa razy, cofnięta zgoda i usunięte konto. Co wieczór każdy moduł dostaje to samo pytanie.
+
 ## Jak to działa
 
 | Plik | Rola |
@@ -52,6 +73,7 @@ Drugą stroną tej samej historii są Ania (zawodniczka), Ela (klientka studia b
 | `serwer.mjs` | jeden serwer One na tych danych, z logowaniem u próbnego wydawcy |
 | `zegarek.mjs` | próbny zegarek Filipa, jeden trening dziennie |
 | `flagship-obsada.mjs`, `zbuduj-flagship.mjs`, `ruch.mjs` | ludzie i sprzęt Flagship, budowa historii prawdziwymi poleceniami, ruch na żywo |
+| `tydzien.mjs` | syntetyczny tydzień z własnym zegarem i wieczornym porównaniem modułów, raport w `TYDZIEN.md` |
 | `start.mjs` | wejście. `--przygotuj` tylko buduje, `--od-nowa` zaczyna od świeżego studia i zostawia dawne obok jako kopię |
 
 Dane leżą w `one/zywe-lokalne/` (poza repozytorium). Budowa przerwana w połowie jest odkładana na bok i zaczyna się od zera. Studio zbudowane przez inne wydanie nie zostanie zmienione: start poprosi o `--od-nowa`.
@@ -68,7 +90,8 @@ Dane leżą w `one/zywe-lokalne/` (poza repozytorium). Budowa przerwana w połow
 - `one/zywe-flagship.test.mjs` i `one/convergence/proba-flagship.py`: skład klubu, historia, ruch maszyn i 78 ekranów sześciu osób w Chromium.
 - `one/ulica.test.mjs`: siedem zasad ulicy, w tym usunięcie konta.
 - `one/trasa.test.mjs`: Czesław o treningu, ból bez diagnozy i bez zapisu, słowa trenera tylko w oknie One.
-- `one/convergence/proba-trasy.py`: cała trasa w prawdziwym Chromium, zapisany bieg w dzienniku i na ulicy, potem każdy ekran z menu bez surowych dat, ogonów po przecinku i pustych obrazów, na końcu telefon.
+- `one/convergence/proba-trasy.py`: cała trasa w prawdziwym Chromium, zapisany bieg w dzienniku i na ulicy, potem każdy ekran z menu bez surowych dat, ogonów po przecinku i pustych obrazów, na końcu telefon. Część druga: ten sam tydzień na wszystkich ekranach, cofnięta zgoda i usunięte konto.
+- `one/zywe-tydzien.test.mjs`: syntetyczny tydzień, ponad 3500 porównań modułów z kartką liczoną osobno.
 
 ## Zmiany w cudzych plikach, do przyjęcia albo odrzucenia
 

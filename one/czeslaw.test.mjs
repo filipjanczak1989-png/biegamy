@@ -200,8 +200,8 @@ test('pamięć rozmów: zakres jednej osoby i jednej osobowości, retencja, usuw
   assert.deepEqual(await cz.zapomnij(a2,{osobowosc:'asystent'}),{usunieto:2})
   assert.deepEqual([cz.kopia('ania').rozmowy.length,cz.kopia('ela').rozmowy.length],[0,2],'usunięcie rozmowy Ani nie rusza rozmowy Eli')
   await cz.zaproponuj(e2,{narzedzie:'dodaj-start',dane:{nazwa:'Start Eli',dzien:'2027-05-01',metry:5000}})
-  assert.deepEqual(cz.usunKonto('ela'),{rozmowy:2,propozycje:1})
-  assert.deepEqual(cz.kopia('ela'),{rozmowy:[],propozycje:[]})
+  assert.deepEqual(cz.usunKonto('ela'),{rozmowy:2,propozycje:1,preferencje:0})
+  assert.deepEqual(cz.kopia('ela'),{rozmowy:[],propozycje:[],preferencje:[]})
 })
 
 test('model przez bramę AI: bez zgody nic nie wychodzi, ze zgodą model dostaje tylko pola celu, a jego tekst niczego nie uruchamia',async t=>{
@@ -325,8 +325,8 @@ test('sprzątanie przez most: serwer woła je sam, najwyżej raz na minutę, a c
   assert.equal(most.sprzataj(t0+60000),3)
   assert.equal(most.sprzataj(t0-5),4,'zegar cofnięty')
   const serwer=readFileSync(new URL('serwer.mjs',import.meta.url),'utf8')
-  assert.match(serwer,/const \{typ,q=\{\},sesja,rewizja,karta\}=JSON\.parse\(tekst\)\n[^\n]*\n\s+czeslaw\?\.sprzataj\(\)/,'sprzątanie przed każdym poleceniem')
-  assert.match(serwer,/setInterval\(\(\)=>\{try\{czeslaw\.sprzataj\(\)\}catch\{\}\},3600000\)/)
+  assert.match(serwer,/const \{typ,q=\{\},sesja,rewizja,karta\}=zadanie\n[^\n]*\n[^\n]*\n\s+czeslaw\?\.sprzataj\(\)/,'sprzątanie przed każdym poleceniem')
+  assert.match(serwer,/setInterval\(\(\)=>\{try\{czeslaw\.sprzataj\(\)\}catch\(e\)\{diagnostyka\?\.zglos\(e,\{praca:'pamięć Czesława'\}\)\}\},3600000\)/)
   assert.match(serwer,/sprzatanieCzeslawa\?\.unref\(\)/)
   assert.match(serwer,/clearInterval\(sprzatanieCzeslawa\)/)
 })
@@ -348,7 +348,7 @@ test('propozycja należy do konta, organizacji i roli: ta sama osoba w innej rol
 
 test('kontrola budowy: silnik nie zna bramy, dostawców ani sieci; powstaje tylko w klubie, a serwer zna go tylko przez most',()=>{
   const katalog=new URL('czeslaw/',import.meta.url),pliki=readdirSync(katalog).filter(n=>n.endsWith('.mjs'))
-  assert.deepEqual(pliki.sort(),['dzialania.mjs','glos.mjs','kasowanie.mjs','kontrakty.mjs','lokalne.mjs','narzedzia.mjs','osobowosci.mjs','pamiec.mjs','propozycje.mjs','router.mjs','silnik.mjs','sport.mjs'])
+  assert.deepEqual(pliki.sort(),['dzialania.mjs','glos.mjs','jezyk.mjs','kasowanie.mjs','kontrakty.mjs','lokalne.mjs','narzedzia.mjs','osobowosci.mjs','pamiec.mjs','preferencje.mjs','propozycje.mjs','router.mjs','rozmowa.mjs','silnik.mjs','sport-pro.mjs','sport.mjs'])
   for(const n of pliki){
     const tresc=readFileSync(new URL(n,katalog),'utf8')
     assert.doesNotMatch(tresc,/\bfetch\(|node:https?|node:net|process\.env|XMLHttpRequest|WebSocket|node:child_process/,n+' sięga do sieci albo środowiska')
@@ -356,7 +356,7 @@ test('kontrola budowy: silnik nie zna bramy, dostawców ani sieci; powstaje tylk
   }
   // Silnik powstaje w jednym miejscu, na bazie klubu, a serwer rozmawia z nim wyłącznie przez most. Mapa danych zna obie tabele.
   // Listy celowych usterek wymieniają pliki z nazwy, ale niczego nie uruchamiają.
-  const one=new URL('./',import.meta.url),zrodla=readdirSync(one,{recursive:true}).filter(n=>/\.(mjs|js|html)$/.test(n)&&!/(^|\/)(node_modules|next-lokalny|czeslaw)\//.test(n)&&!n.endsWith('.test.mjs')&&!/(^|\/)mutacje[a-z-]*\.mjs$/.test(n))
+  const one=new URL('./',import.meta.url),zrodla=readdirSync(one,{recursive:true}).map(n=>n.replaceAll('\\','/')).filter(n=>/\.(mjs|js|html)$/.test(n)&&!/(^|\/)(node_modules|next-lokalny|czeslaw)\//.test(n)&&!n.endsWith('.test.mjs')&&!/(^|\/)mutacje[a-z-]*\.mjs$/.test(n))
   const kto=wzor=>zrodla.filter(n=>wzor.test(readFileSync(new URL(n,one),'utf8'))).sort()
   assert.deepEqual(kto(/czeslaw\/silnik\.mjs/),['klub.mjs'])
   assert.deepEqual(kto(/czeslaw-most\.mjs/),['convergence/przeglad-odbioru.mjs','serwer.mjs'])

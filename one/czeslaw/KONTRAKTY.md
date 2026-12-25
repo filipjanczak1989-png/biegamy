@@ -15,7 +15,7 @@ To, co wraca z polecenia `czeslaw`. Sprawdza ją `sprawdzOdpowiedz(o)` (pusta li
 |---|---|---|
 | `tresc` | tekst | cała odpowiedź, gotowa do pokazania bez własnego układu |
 | `zrodlo` | `lokalna`, `model`, `brak` | skąd odpowiedź; `brak` znaczy „nie wiem” |
-| `czesci` | lista `{rodzaj, tekst}` | `fakt`, `hipoteza`, `rekomendacja`, `uwaga`, zawsze w tej kolejności |
+| `czesci` | lista `{rodzaj, tekst}` | `fakt`, `hipoteza`, `brak`, `rekomendacja`, `uwaga`, `granica`, zawsze w tej kolejności; `brak` (czego w danych nie ma) i `granica` (czego nie wolno wnioskować) doszły w etapie 9 |
 | `puenta` | tekst | jedno zdanie od Czesława; bez liczb, nigdy przy zdrowiu ani przy tekście modelu |
 | `zdrowie` | `true` | odpowiedź użyła danych o zdrowiu; nie jest zapisywana |
 | `propozycja` | `{id, opis}` | zmiana czeka na decyzję człowieka |

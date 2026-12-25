@@ -1,16 +1,19 @@
 """Trasa Dyrektora w prawdziwym Chromium: żywe laboratorium, jedno kliknięcie „Filip” i cały produkt po kolei. Trener, zawodnik, Czesław,
 studio, Jezioro Świetlik i Miasto Dobra. Potem każdy ekran z menu: ma się otworzyć i nie pokazywać śladów maszyny, czyli surowych dat,
-ogonów po przecinku ani słów z kodu. Ludzie i treningi są zmyśleni, katalog jest tymczasowy. Żądanie poza ten komputer kończy próbę błędem."""
+ogonów po przecinku ani słów z kodu. Ludzie i treningi są zmyśleni, katalog jest tymczasowy. Żądanie poza ten komputer kończy próbę błędem.
+Część 2 to ten sam tydzień na wszystkich ekranach, Moje konto, cofnięta zgoda i usunięte konto. Bez argumentu idą obie: proba-trasy.py [1|2]"""
 from datetime import datetime, timedelta
 from pathlib import Path
 from subprocess import Popen, PIPE, STDOUT
 from zoneinfo import ZoneInfo
 from playwright.sync_api import sync_playwright, expect
-import os, re, subprocess, tempfile
+import os, re, subprocess, sys, tempfile
 
 GLOWNY = Path(__file__).resolve().parents[2]
-SLADY = re.compile(r'undefined|\bNaN\b|\bnull\b|\[object|(?<![\d.])\d+[.,]\d{4,}|\b20\d\d-\d\d-\d\d\b|Nie udało się dokończyć')
+SLADY = re.compile(r'undefined|Invalid Date|\bNaN\b|\bnull\b|\[object|(?<![\d.])\d+[.,]\d{4,}|\b20\d\d-\d\d-\d\d\b|Nie udało się dokończyć')
 obce, bledy, wady = [], [], []
+CZESCI = sys.argv[1:] or ['1', '2']
+assert set(CZESCI) <= {'1', '2'}, CZESCI
 teraz = datetime.now(ZoneInfo('Europe/Warsaw'))
 
 def foto(p, nazwa):
@@ -31,6 +34,14 @@ def sprawdz(p, nazwa):
         wady.append(nazwa + ': ' + slad.group(0))
     if not p.evaluate('document.documentElement.scrollWidth <= innerWidth'):
         wady.append(nazwa + ': przewijanie w poziomie')
+    # Tekst, który nie mieści się w swoim polu i jest po cichu ucinany. Zależy od czcionki, a ta jest inna na Windows i na Linuksie.
+    uciete = p.evaluate("""[...document.querySelectorAll('header *, nav *, main *')].filter(e=>{
+      if(e.clientWidth<=1||e.clientHeight<=1||!e.innerText?.trim()||e.closest('[inert],.sig-ukryte'))return false
+      const s=getComputedStyle(e)
+      return s.visibility==='visible'&&(/hidden|clip/.test(s.overflowX)&&e.scrollWidth>e.clientWidth+1||/hidden|clip/.test(s.overflowY)&&e.scrollHeight>e.clientHeight+4)
+    }).map(e=>e.tagName+'.'+e.className+' „'+e.innerText.trim().slice(0,40).replace(/\\s+/g,' ')+'” '+[e.scrollWidth,e.clientWidth,e.scrollHeight,e.clientHeight])""")
+    if uciete:
+        wady.append(nazwa + ': ucięty tekst ' + '; '.join(uciete[:4]))
     puste = p.evaluate("[...document.images].filter(i=>i.complete&&!i.naturalWidth&&i.getAttribute('src')).map(i=>i.getAttribute('src'))")
     if puste:
         wady.append(nazwa + ': brak obrazu ' + ', '.join(puste[:3]))
@@ -87,6 +98,7 @@ def kafel(p, nazwa):
 
 def menu(p, pomin):
     """Wszystkie wejścia z menu, każde od świeżej strony."""
+    dzis(p)
     nazwy = p.evaluate("[...new Set([...document.querySelectorAll('.sig-nawigacja button,.sig-menu button')].map(b=>b.textContent.trim()))].filter(Boolean)")
     for n in nazwy:
         if n in pomin:
@@ -99,12 +111,284 @@ def menu(p, pomin):
         sprawdz(p, n)
     return nazwy
 
+def otworz(p, nazwa):
+    dzis(p)
+    p.evaluate("n=>[...document.querySelectorAll('.sig-nawigacja button,.sig-menu button')].find(b=>b.textContent.trim()===n).click()", nazwa)
+    gotowe(p)
+    return p.locator('main').inner_text()
+
+def ten_sam_tydzien(p):
+    """Tydzień jednej osoby na jej ekranach. Każda para liczb pochodzi z innego modułu i musi być taka sama."""
+    dzis(p)
+    km, plan = liczba(kafel(p, 'Cel tygodnia').split('\n')[1]), re.search(r'(\d+)\s*z\s*(\d+)', kafel(p, 'Plan tygodnia'), re.I).groups()
+    tsb, ulica = re.search(r'([+-]?[\d,]+)\s*TSB', kafel(p, 'Forma'), re.I).group(1), re.search(r'(\d+)% drogi', p.locator('[data-drzwi=miasto]').inner_text())
+    dziennik = re.search(r'Bieganie\s*·\s*(\d+)\s*·\s*([\d,]+) km\s*·\s*([\d:]+)', otworz(p, 'Dziennik treningów'))
+    biegow, czas = int(dziennik.group(1)), dziennik.group(3)
+    assert liczba(dziennik.group(2)) == km, ('dziennik', dziennik.groups(), km)
+    cele = re.search(r'Tydzień od [^\n]+\n+([\d,]+) km · ([\d:]+)', otworz(p, 'Cele'))
+    assert (liczba(cele.group(1)), cele.group(2)) == (km, czas), ('cele', cele.groups(), km, czas)
+    otworz(p, 'Plan i wykonanie')
+    stany = p.evaluate("[...document.querySelectorAll('[data-jednostka]')].map(b=>b.dataset.stan).filter(s=>s!=='odpoczynek')")
+    assert (str(stany.count('wykonany')), str(len(stany))) == plan, ('plan', stany, plan)
+    forma = re.search(r'TSB ([+-]?[\d,]+)', otworz(p, 'Forma i analiza')).group(1)
+    assert forma == tsb, ('forma', forma, tsb)
+    if ulica:
+        miasto = re.search(r'· (\d+)%', otworz(p, 'Miasto Dobra')).group(1)
+        assert miasto == ulica.group(1), ('ulica', miasto, ulica.group(1))
+    otworz(p, 'Czesław')
+    odpowiedz = re.search(r'masz (\d+) bieg\w*, razem ([\d,]+) km', pytaj(p, 'Ile przebiegłem w tym tygodniu?'))
+    assert odpowiedz and int(odpowiedz.group(1)) == biegow and abs(liczba(odpowiedz.group(2)) - km) <= .051, ('Czesław', odpowiedz and odpowiedz.groups(), biegow, km)
+    return {'km': km, 'czas': czas, 'biegow': biegow, 'plan': plan}
+
+def oczami_trenera(p, osoba, w):
+    otworz(p, 'Zespół')
+    karta = p.locator('section[data-osoba]').filter(has_text=osoba).first.inner_text()
+    bieg = re.search(r'Bieganie[\s\S]*?wykonano · (\d+) trening\w* · ([\d,]+) km i ([\d:]+)', karta)
+    assert bieg and (int(bieg.group(1)), liczba(bieg.group(2)), bieg.group(3)) == (w['biegow'], w['km'], w['czas']), ('karta trenera', osoba, bieg and bieg.groups(), w)
+    assert re.search(r'Plan tygodnia · wykonane (\d+) z (\d+)', karta).groups() == w['plan'], (karta, w)
+
+def konto(p, karta=None):
+    dzis(p)
+    p.get_by_role('link', name='Moje konto', exact=True).click()
+    p.wait_for_selector('#zakladki button')
+    gotowe(p)
+    if karta:
+        p.locator('#zakladki button').filter(has_text=re.compile('^' + karta + '$')).click()
+        gotowe(p)
+
 def pytaj(p, tekst):
     ile = p.locator('[data-kto=czeslaw]').count()
     p.get_by_label('Pytanie do Czesława').fill(tekst)
     p.keyboard.press('Enter')
     expect(p.locator('[data-kto=czeslaw]')).to_have_count(ile + 1)
     return p.locator('[data-kto=czeslaw]').last.inner_text()
+
+def trasa(b):
+    # 1. Jedno kliknięcie i jestem trenerem. Nie ma kodu, hasła ani wyboru konta z listy.
+    p = okno(b)
+    p.goto(url)
+    expect(p.get_by_role('heading', name='Kim dziś jesteś?')).to_be_visible()
+    foto(p, 'wejscie')
+    wejdz(p, 'Filip', 'Trener')
+    expect(p.locator('main h1')).to_have_text('Planowanie')
+    assert liczba(kafel(p, 'Dziś trenuje').split('\n')[1]) >= 1
+    uwaga = int(liczba(kafel(p, 'Wymaga uwagi').split('\n')[1]))
+    assert p.locator('.sig-osoba').count() == min(6, uwaga), 'lista „Najpierw oni” zgadza się z kaflem'
+    sprawdz(p, 'trener')
+    p.reload()
+    p.wait_for_selector('header select')
+    gotowe(p)
+    expect(p.locator('main h1')).to_have_text('Planowanie')
+    # 2. Czesław trenera mówi o ludziach z danych, a nie ogólnikami.
+    p.locator('[data-drzwi=czeslaw]').click()
+    gotowe(p)
+    imiona = re.compile('Ania|Olek|Hania|Bartek|Zosia|Marta|Igor|Filip')
+    assert imiona.search(pytaj(p, 'Kto wymaga uwagi?'))
+    print('trener sprawdzony')
+
+    # 3. Ten sam człowiek jako zawodnik: trening dnia, kilometry, drzwi do reszty produktu.
+    rola(p, '/ Zawodnik')
+    dzis(p)
+    expect(p.locator('main h1')).to_have_text('Mój tydzień')
+    dzien = p.locator('.sig-dzisiaj')
+    trening = dzien.locator('h2').first.inner_text()
+    miara = dzien.locator('.sig-miara').first.inner_text()
+    assert trening.lower() != 'dzień bez planu'
+    for d in ['czeslaw', 'studio', 'jezioro', 'miasto']:
+        expect(p.locator('[data-drzwi=' + d + ']')).to_be_visible()
+    expect(p.locator('[data-drzwi=jezioro]')).to_contain_text('Laboratorium')
+    sprawdz(p, 'zawodnik')
+    tydzien = liczba(kafel(p, 'Cel tygodnia').split('\n')[1])
+
+    # 4. Czesław: trening na dziś, ból bez diagnozy i bez zmian w planie, zwykłe dziękuję.
+    p.locator('[data-drzwi=czeslaw]').click()
+    gotowe(p)
+    assert trening.lower() in pytaj(p, 'Co mam dziś w planie?').lower()
+    bol = pytaj(p, 'Boli mnie łydka')
+    assert 'lekarzowi lub fizjoterapeucie' in bol and '112' in bol, bol
+    expect(p.locator('[data-propozycja]')).to_have_count(0)
+    assert pytaj(p, 'Dziękuję')
+    sprawdz(p, 'rozmowa')
+    print('Czesław sprawdzony')
+
+    # 5. Zapisany bieg od razu widać na „Dziś”, w „Moim dniu” i na ulicy Miasta Dobra.
+    dzis(p)
+    p.locator('[data-drzwi=miasto]').click()
+    gotowe(p)
+    miasto = p.locator('.um')
+    expect(miasto).to_be_visible()
+    suma, moje = liczba(miasto.locator('.um-liczby strong').first.inner_text()), liczba(miasto.locator('.um-moje strong').inner_text())
+    domow = miasto.locator('.um-dom:not(.um-plac)').count()
+    sprawdz(p, 'miasto przed biegiem')
+    dzis(p)
+    dystans, po_polnocy = 8.5, teraz.hour * 60 + teraz.minute < 70
+    if 'km' in miara.lower() and p.get_by_role('button', name='Wpisz wykonanie', exact=True).count():
+        dystans = liczba(miara)
+        klik(p, 'Wpisz wykonanie')
+        f = p.locator('.importy > .reczny')
+        expect(f).to_have_attribute('open', '')
+        assert liczba(f.locator('[data-pole=dystans]').input_value().replace('.', ',')) == dystans, 'dystans jest z planu'
+        expect(f.locator('input[type=time]')).to_be_focused()
+    else:
+        p.locator('.importy > .reczny > summary').click()
+        f = p.locator('.importy > .reczny')
+        f.locator('[data-pole=dystans]').fill(str(dystans))
+    start = teraz - timedelta(minutes=65)
+    f.locator('input[type=date]').fill(start.strftime('%Y-%m-%d'))
+    f.locator('input[type=time]').fill(start.strftime('%H:%M'))
+    f.get_by_label('Czas (minuty)').fill('40')
+    klik(p, 'Sprawdź bieg')
+    klik(p, 'Zapisz bieg ręczny')
+    if p.get_by_role('button', name='To osobny trening, zapisz go').count():
+        klik(p, 'To osobny trening, zapisz go')
+    expect(p.locator('[role=status]').first).to_have_text('Zapisano ręczny wpis biegu.')
+    if not (po_polnocy and start.weekday() == 6):
+        po = liczba(kafel(p, 'Cel tygodnia').split('\n')[1])
+        assert abs(po - tydzien - dystans) < .02, (tydzien, dystans, po)
+        p.evaluate("[...document.querySelectorAll('.sig-menu button')].find(b=>b.textContent.trim()==='Mój dzień').click()")
+        gotowe(p)
+        km = re.search(r'([\d,]+) z [\d,]+ km', p.locator('main').inner_text())
+        assert km and abs(liczba(km.group(1)) - po) < .02, '„Mój dzień” i „Dziś” mają te same kilometry'
+    dzis(p)
+    if not po_polnocy and 'km' in miara.lower():
+        expect(p.locator('.sig-zrobione').first).to_contain_text('Zrobione')
+    p.locator('[data-drzwi=miasto]').click()
+    gotowe(p)
+    assert abs(liczba(miasto.locator('.um-moje strong').inner_text()) - moje - dystans) < .11, 'mój wkład rośnie o ten bieg'
+    assert abs(liczba(miasto.locator('.um-liczby strong').first.inner_text()) - suma - dystans) < .11, 'suma ulicy rośnie o ten bieg'
+    assert miasto.locator('.um-dom:not(.um-plac)').count() >= domow
+    foto(p, 'miasto-po-biegu')
+    print('bieg zapisany, ulica rośnie · miejsc', domow, 'i', miasto.locator('.um-dom:not(.um-plac)').count())
+
+    # 6. Studio.
+    dzis(p)
+    p.locator('[data-drzwi=studio]').click()
+    gotowe(p)
+    expect(p.locator('main')).to_contain_text('Pokaż mój kod')
+    sprawdz(p, 'moje studio')
+
+    # 7. Jezioro Świetlik: jeden dotyk i biegnę. Metry są wirtualne, więc dziennik i ulica stoją.
+    dzis(p)
+    p.locator('[data-drzwi=jezioro]').click()
+    gra = p.frame_locator('iframe[title=World]')
+    gra.locator('#start:not([disabled])').wait_for(timeout=90000)
+    pasek = gra.locator('#start').bounding_box()
+    assert pasek['y'] + pasek['height'] <= 900, 'przycisk startu widać bez przewijania'
+    gra.locator('#start').click()
+    gra.locator('[data-akcja=bieg]').click(delay=60)
+    for _ in range(60):
+        p.wait_for_timeout(500)
+        if liczba(gra.locator('#metry').inner_text()) >= 5:
+            break
+    assert liczba(gra.locator('#metry').inner_text()) >= 5, gra.locator('#metry').inner_text()
+    foto(p, 'jezioro')
+    dzis(p)
+    assert abs(liczba(kafel(p, 'Cel tygodnia').split('\n')[1]) - (po if not (po_polnocy and start.weekday() == 6) else tydzien)) < .02, 'gra nie dokłada kilometrów'
+    print('studio i jezioro sprawdzone')
+
+    # 9. Każdy ekran zawodnika i trenera z menu.
+    ile = len(menu(p, {'Dziś', 'Całe menu'}))
+    rola(p, '/ Trener')
+    ile += len(menu(p, {'Pulpit', 'Całe menu'}))
+    rola(p, '/ Właściciel')
+    dzis(p)
+    sprawdz(p, 'właściciel')
+    assert ile >= 30, ('menu jest krótsze niż produkt', ile)
+    print('ekranów z menu', ile)
+
+    # 10. Ela nie ma trenera i jeszcze nie biega dla ulicy. Dołącza sama i sama się wycofuje. Cudzego wkładu nie widzi nikt.
+    e = okno(b, 390, 844)
+    wejdz(e, 'Ela Kalina')
+    sprawdz(e, 'ela na telefonie')
+    e.locator('[data-drzwi=miasto]').click()
+    gotowe(e)
+    expect(e.locator('.um')).to_contain_text('7')
+    assert not imiona.search(e.locator('.um').inner_text()), 'na ulicy nie ma nazwisk'
+    e.locator('.um-zgoda input').check()
+    klik(e, 'Biegnę dla tej ulicy')
+    expect(e.locator('.um-moje')).to_be_visible()
+    sprawdz(e, 'ela na ulicy')
+    klik(e, 'Wycofaj mój udział')
+    expect(e.locator('.um-moje')).to_have_count(0)
+    expect(e.locator('.um-zgoda input')).not_to_be_checked()
+    # Dzień bez biegu: „Wpisz wykonanie” otwiera formularz treningu, wypełniony tym, co jest w planie.
+    dzis(e)
+    plan = zrob(e, 'tydzienPlanu', {})
+    zrob(e, 'wlasnyTrening', {'id': None, 'wersja': plan['wersje']['wlasny'], 'data': plan['dzis'], 'typ': 'Trening siłowy', 'metry': None, 'minuty': 40})
+    dzis(e)
+    klik(e, 'Wpisz wykonanie')
+    sila = e.locator('[data-wpis=inny]')
+    expect(sila).to_have_attribute('open', '')
+    expect(sila.locator('[data-pole=minuty]')).to_be_focused()
+    assert [sila.locator('select').input_value(), sila.locator('[data-pole=minuty]').input_value()] == ['Trening siłowy', '40'], 'rodzaj i czas są z planu'
+    klik(e, 'Zapisz trening')
+    dzis(e)
+    expect(e.locator('.sig-zrobione')).to_contain_text('Zrobione · 40:00')
+    # 11. Telefon: te same drzwi mieszczą się na ekranie.
+    m = okno(b, 390, 844)
+    wejdz(m, 'Filip', 'Zawodnik')
+    sprawdz(m, 'filip na telefonie')
+    m.locator('[data-drzwi=miasto]').click()
+    gotowe(m)
+    sprawdz(m, 'miasto na telefonie')
+
+def tydzien_i_konto(b):
+    """Druga część trasy: ten sam tydzień na wszystkich ekranach, a potem Moje konto, cofnięta zgoda i usunięte konto."""
+    p = okno(b)
+    wejdz(p, 'Filip', 'Zawodnik')
+    # 1. Jeden tydzień, wiele ekranów: dziennik, cele, plan, forma, ulica, Czesław i karta u trenera mówią to samo.
+    tydzien_filipa = ten_sam_tydzien(p)
+    a = okno(b)
+    wejdz(a, 'Ania Jarzębina')
+    tydzien_ani = ten_sam_tydzien(a)
+    a.context.close()
+    rola(p, '/ Trener')
+    oczami_trenera(p, 'Filip', tydzien_filipa)
+    oczami_trenera(p, 'Ania Jarzębina', tydzien_ani)
+    print('tydzień zgodny na wszystkich ekranach', tydzien_filipa, tydzien_ani)
+
+    # 2. Moje konto: każda karta, a potem cofnięcie zgody. Trener traci treningi Ani od razu, ona nie traci niczego.
+    a = okno(b)
+    wejdz(a, 'Ania Jarzębina')
+    konto(a)
+    for karta in a.locator('#zakladki button').all_inner_texts():
+        konto(a, karta)
+        sprawdz(a, 'moje konto ' + karta)
+    konto(a, 'Zgody')
+    przed = len(bledy)
+    klik(a, 'Cofnij: Treningi i raporty')
+    expect(a.locator('#komunikat')).to_have_text('Cofnięto zgodę.')
+    tr = okno(b)
+    wejdz(tr, 'Filip', 'Trener')
+    otworz(tr, 'Zespół')
+    karta = tr.locator('section[data-osoba]').filter(has_text='Ania Jarzębina').inner_text()
+    assert 'Brak zgody na treningi' in karta and 'wykonano' not in karta and ' km' not in karta, karta
+    assert ten_sam_tydzien(a) == tydzien_ani, 'własny tydzień Ani po cofnięciu zgody'
+    print('zgoda cofnięta, tydzień Ani bez zmian')
+
+    # 3. Ela usuwa konto. Znika z wejścia i ze studia, a tydzień Filipa zostaje taki, jaki był.
+    e = okno(b, 390, 844)
+    wejdz(e, 'Ela Kalina')
+    konto(e, 'Moje dane')
+    e.get_by_label('Wpisz USUŃ KONTO').fill('USUŃ KONTO')
+    klik(e, 'Usuń konto na zawsze')
+    expect(e.get_by_role('heading', name='Kim dziś jesteś?')).to_be_visible()
+    expect(e.get_by_role('heading', name='Ela Kalina', exact=True)).to_have_count(0)
+    expect(e.locator('.osoby article')).to_have_count(3)
+    rola(p, '/ Właściciel')
+    dzis(p)
+    p.locator('[data-drzwi=studio]').click()
+    gotowe(p)
+    p.locator('.studio-menu button').filter(has_text=re.compile('^Klienci$')).click()
+    gotowe(p)
+    klienci = p.locator('main').inner_text()
+    assert 'Piotr Olcha' in klienci and 'Ela Kalina' not in klienci, klienci[:600]
+    rola(p, '/ Zawodnik')
+    assert ten_sam_tydzien(p) == tydzien_filipa, 'tydzień Filipa po usunięciu konta Eli'
+    # Zmiana zgody i usunięcie konta zamykają otwarte sesje (401 przy następnym pytaniu), a Pulpit pyta o plan także przy Ani i słyszy odmowę.
+    spodziewane = re.compile(r'^401 \S+ \{"typ":"kontekst"|^403 \S+ \{"typ":"tydzienPlanu","q":\{"cel":"ania"')
+    bledy[przed:] = [x for x in bledy[przed:] if not spodziewane.search(x)]
+    print('konto Eli usunięte, reszta bez zmian')
 
 with tempfile.TemporaryDirectory(prefix='one-trasa-', ignore_cleanup_errors=True) as tmp:
     with Popen(['node', '--no-warnings', 'one/zywe/start.mjs'], cwd=GLOWNY, env={**os.environ, 'BM_ZYWE': tmp}, stdin=PIPE, stdout=PIPE, stderr=STDOUT, text=True, encoding='utf-8',
@@ -122,172 +406,10 @@ with tempfile.TemporaryDirectory(prefix='one-trasa-', ignore_cleanup_errors=True
             with sync_playwright() as pw:
                 b = pw.chromium.launch(headless=True, executable_path=os.getenv('BM_CHROMIUM') or None, args=['--enable-unsafe-swiftshader'])
                 try:
-                    # 1. Jedno kliknięcie i jestem trenerem. Nie ma kodu, hasła ani wyboru konta z listy.
-                    p = okno(b)
-                    p.goto(url)
-                    expect(p.get_by_role('heading', name='Kim dziś jesteś?')).to_be_visible()
-                    foto(p, 'wejscie')
-                    wejdz(p, 'Filip', 'Trener')
-                    expect(p.locator('main h1')).to_have_text('Planowanie')
-                    assert liczba(kafel(p, 'Dziś trenuje').split('\n')[1]) >= 1
-                    uwaga = int(liczba(kafel(p, 'Wymaga uwagi').split('\n')[1]))
-                    assert p.locator('.sig-osoba').count() == min(6, uwaga), 'lista „Najpierw oni” zgadza się z kaflem'
-                    sprawdz(p, 'trener')
-                    p.reload()
-                    p.wait_for_selector('header select')
-                    gotowe(p)
-                    expect(p.locator('main h1')).to_have_text('Planowanie')
-                    # 2. Czesław trenera mówi o ludziach z danych, a nie ogólnikami.
-                    p.locator('[data-drzwi=czeslaw]').click()
-                    gotowe(p)
-                    imiona = re.compile('Ania|Olek|Hania|Bartek|Zosia|Marta|Igor|Filip')
-                    assert imiona.search(pytaj(p, 'Kto wymaga uwagi?'))
-                    print('trener sprawdzony')
-
-                    # 3. Ten sam człowiek jako zawodnik: trening dnia, kilometry, drzwi do reszty produktu.
-                    rola(p, '/ Zawodnik')
-                    dzis(p)
-                    expect(p.locator('main h1')).to_have_text('Mój tydzień')
-                    dzien = p.locator('.sig-dzisiaj')
-                    trening = dzien.locator('h2').first.inner_text()
-                    miara = dzien.locator('.sig-miara').first.inner_text()
-                    assert trening.lower() != 'dzień bez planu'
-                    for d in ['czeslaw', 'studio', 'jezioro', 'miasto']:
-                        expect(p.locator('[data-drzwi=' + d + ']')).to_be_visible()
-                    expect(p.locator('[data-drzwi=jezioro]')).to_contain_text('Laboratorium')
-                    sprawdz(p, 'zawodnik')
-                    tydzien = liczba(kafel(p, 'Cel tygodnia').split('\n')[1])
-
-                    # 4. Czesław: trening na dziś, ból bez diagnozy i bez zmian w planie, zwykłe dziękuję.
-                    p.locator('[data-drzwi=czeslaw]').click()
-                    gotowe(p)
-                    assert trening.lower() in pytaj(p, 'Co mam dziś w planie?').lower()
-                    bol = pytaj(p, 'Boli mnie łydka')
-                    assert 'lekarzowi lub fizjoterapeucie' in bol and '112' in bol, bol
-                    expect(p.locator('[data-propozycja]')).to_have_count(0)
-                    assert pytaj(p, 'Dziękuję')
-                    sprawdz(p, 'rozmowa')
-                    print('Czesław sprawdzony')
-
-                    # 5. Zapisany bieg od razu widać na „Dziś”, w „Moim dniu” i na ulicy Miasta Dobra.
-                    dzis(p)
-                    p.locator('[data-drzwi=miasto]').click()
-                    gotowe(p)
-                    miasto = p.locator('.um')
-                    expect(miasto).to_be_visible()
-                    suma, moje = liczba(miasto.locator('.um-liczby strong').first.inner_text()), liczba(miasto.locator('.um-moje strong').inner_text())
-                    domow = miasto.locator('.um-dom:not(.um-plac)').count()
-                    sprawdz(p, 'miasto przed biegiem')
-                    dzis(p)
-                    dystans, po_polnocy = 8.5, teraz.hour * 60 + teraz.minute < 70
-                    if 'km' in miara.lower() and p.get_by_role('button', name='Wpisz wykonanie', exact=True).count():
-                        dystans = liczba(miara)
-                        klik(p, 'Wpisz wykonanie')
-                        f = p.locator('.importy > .reczny')
-                        expect(f).to_have_attribute('open', '')
-                        assert liczba(f.locator('[data-pole=dystans]').input_value().replace('.', ',')) == dystans, 'dystans jest z planu'
-                        expect(f.locator('input[type=time]')).to_be_focused()
-                    else:
-                        p.locator('.importy > .reczny > summary').click()
-                        f = p.locator('.importy > .reczny')
-                        f.locator('[data-pole=dystans]').fill(str(dystans))
-                    start = teraz - timedelta(minutes=65)
-                    f.locator('input[type=date]').fill(start.strftime('%Y-%m-%d'))
-                    f.locator('input[type=time]').fill(start.strftime('%H:%M'))
-                    f.get_by_label('Czas (minuty)').fill('40')
-                    klik(p, 'Sprawdź bieg')
-                    klik(p, 'Zapisz bieg ręczny')
-                    if p.get_by_role('button', name='To osobny trening, zapisz go').count():
-                        klik(p, 'To osobny trening, zapisz go')
-                    expect(p.locator('[role=status]').first).to_have_text('Zapisano ręczny wpis biegu.')
-                    if not (po_polnocy and start.weekday() == 6):
-                        po = liczba(kafel(p, 'Cel tygodnia').split('\n')[1])
-                        assert abs(po - tydzien - dystans) < .02, (tydzien, dystans, po)
-                        p.evaluate("[...document.querySelectorAll('.sig-menu button')].find(b=>b.textContent.trim()==='Mój dzień').click()")
-                        gotowe(p)
-                        km = re.search(r'([\d,]+) z [\d,]+ km', p.locator('main').inner_text())
-                        assert km and abs(liczba(km.group(1)) - po) < .02, '„Mój dzień” i „Dziś” mają te same kilometry'
-                    dzis(p)
-                    if not po_polnocy and 'km' in miara.lower():
-                        expect(p.locator('.sig-zrobione').first).to_contain_text('Zrobione')
-                    p.locator('[data-drzwi=miasto]').click()
-                    gotowe(p)
-                    assert abs(liczba(miasto.locator('.um-moje strong').inner_text()) - moje - dystans) < .11, 'mój wkład rośnie o ten bieg'
-                    assert abs(liczba(miasto.locator('.um-liczby strong').first.inner_text()) - suma - dystans) < .11, 'suma ulicy rośnie o ten bieg'
-                    assert miasto.locator('.um-dom:not(.um-plac)').count() >= domow
-                    foto(p, 'miasto-po-biegu')
-                    print('bieg zapisany, ulica rośnie · miejsc', domow, 'i', miasto.locator('.um-dom:not(.um-plac)').count())
-
-                    # 6. Studio.
-                    dzis(p)
-                    p.locator('[data-drzwi=studio]').click()
-                    gotowe(p)
-                    expect(p.locator('main')).to_contain_text('Pokaż mój kod')
-                    sprawdz(p, 'moje studio')
-
-                    # 7. Jezioro Świetlik: jeden dotyk i biegnę. Metry są wirtualne, więc dziennik i ulica stoją.
-                    dzis(p)
-                    p.locator('[data-drzwi=jezioro]').click()
-                    gra = p.frame_locator('iframe[title=World]')
-                    gra.locator('#start:not([disabled])').wait_for(timeout=90000)
-                    pasek = gra.locator('#start').bounding_box()
-                    assert pasek['y'] + pasek['height'] <= 900, 'przycisk startu widać bez przewijania'
-                    gra.locator('#start').click()
-                    gra.locator('[data-akcja=bieg]').click(delay=60)
-                    for _ in range(60):
-                        p.wait_for_timeout(500)
-                        if liczba(gra.locator('#metry').inner_text()) >= 5:
-                            break
-                    assert liczba(gra.locator('#metry').inner_text()) >= 5, gra.locator('#metry').inner_text()
-                    foto(p, 'jezioro')
-                    dzis(p)
-                    assert abs(liczba(kafel(p, 'Cel tygodnia').split('\n')[1]) - (po if not (po_polnocy and start.weekday() == 6) else tydzien)) < .02, 'gra nie dokłada kilometrów'
-                    print('studio i jezioro sprawdzone')
-
-                    # 8. Każdy ekran zawodnika i trenera z menu.
-                    ile = len(menu(p, {'Dziś', 'Całe menu'}))
-                    rola(p, '/ Trener')
-                    ile += len(menu(p, {'Pulpit', 'Całe menu'}))
-                    rola(p, '/ Właściciel')
-                    dzis(p)
-                    sprawdz(p, 'właściciel')
-                    print('ekranów z menu', ile)
-
-                    # 9. Ela nie ma trenera i jeszcze nie biega dla ulicy. Dołącza sama i sama się wycofuje. Cudzego wkładu nie widzi nikt.
-                    e = okno(b, 390, 844)
-                    wejdz(e, 'Ela Kalina')
-                    sprawdz(e, 'ela na telefonie')
-                    e.locator('[data-drzwi=miasto]').click()
-                    gotowe(e)
-                    expect(e.locator('.um')).to_contain_text('7')
-                    assert not imiona.search(e.locator('.um').inner_text()), 'na ulicy nie ma nazwisk'
-                    e.locator('.um-zgoda input').check()
-                    klik(e, 'Biegnę dla tej ulicy')
-                    expect(e.locator('.um-moje')).to_be_visible()
-                    sprawdz(e, 'ela na ulicy')
-                    klik(e, 'Wycofaj mój udział')
-                    expect(e.locator('.um-moje')).to_have_count(0)
-                    expect(e.locator('.um-zgoda input')).not_to_be_checked()
-                    # Dzień bez biegu: „Wpisz wykonanie” otwiera formularz treningu, wypełniony tym, co jest w planie.
-                    dzis(e)
-                    plan = zrob(e, 'tydzienPlanu', {})
-                    zrob(e, 'wlasnyTrening', {'id': None, 'wersja': plan['wersje']['wlasny'], 'data': plan['dzis'], 'typ': 'Trening siłowy', 'metry': None, 'minuty': 40})
-                    dzis(e)
-                    klik(e, 'Wpisz wykonanie')
-                    sila = e.locator('[data-wpis=inny]')
-                    expect(sila).to_have_attribute('open', '')
-                    expect(sila.locator('[data-pole=minuty]')).to_be_focused()
-                    assert [sila.locator('select').input_value(), sila.locator('[data-pole=minuty]').input_value()] == ['Trening siłowy', '40'], 'rodzaj i czas są z planu'
-                    klik(e, 'Zapisz trening')
-                    dzis(e)
-                    expect(e.locator('.sig-zrobione')).to_contain_text('Zrobione · 40:00')
-                    # 10. Telefon: te same drzwi mieszczą się na ekranie.
-                    m = okno(b, 390, 844)
-                    wejdz(m, 'Filip', 'Zawodnik')
-                    sprawdz(m, 'filip na telefonie')
-                    m.locator('[data-drzwi=miasto]').click()
-                    gotowe(m)
-                    sprawdz(m, 'miasto na telefonie')
+                    if '1' in CZESCI:
+                        trasa(b)
+                    if '2' in CZESCI:
+                        tydzien_i_konto(b)
                 finally:
                     b.close()
         finally:
@@ -299,4 +421,4 @@ with tempfile.TemporaryDirectory(prefix='one-trasa-', ignore_cleanup_errors=True
 assert not obce, obce
 assert not bledy, bledy
 assert not wady, wady
-print('Trasa Dyrektora przeszła: trener, zawodnik, Czesław, bieg, studio, jezioro i miasto w jednym produkcie')
+print('Trasa Dyrektora przeszła: ' + ' oraz '.join({'1': 'trener, zawodnik, Czesław, bieg, studio, jezioro i miasto w jednym produkcie', '2': 'jeden tydzień na wszystkich ekranach, cofnięta zgoda i usunięte konto'}[c] for c in CZESCI))

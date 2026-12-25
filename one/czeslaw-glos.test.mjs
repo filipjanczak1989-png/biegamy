@@ -79,8 +79,7 @@ test('prawdziwy serwer: odprawa trenera zgadza się z porannym przeglądem One, 
   assert.equal(zdania.some(z=>z.startsWith('Najbliższe starty: Konto ania (Dycha Zimowa, 2027-01-03)')),brief.starty.some(a=>a.id==='ania'))
   assert.deepEqual([start.historia,(await s.ok('czeslawHistoria',{},piotr)).wpisy],[[],[]],'odprawa nie jest rozmową')
   const db=new DatabaseSync(s.pliki.klub,{readOnly:true})
-  t.after(()=>db.close())
-  assert.equal(db.prepare('SELECT count(*) n FROM czeslaw_rozmowy').get().n,0)
+  try{assert.equal(db.prepare('SELECT count(*) n FROM czeslaw_rozmowy').get().n,0)}finally{db.close()}
   // Trenerka bez podopiecznych dostaje odprawę o pustym zespole, bez Ani. Zawodniczka dostaje swoją, bez zespołu.
   const tola=await s.ok('czeslawStart',{miejsce:'panel'},await x.wejdz('tola','trener'))
   assert.deepEqual(tola.odprawa.czesci.map(c=>c.tekst),['Nie masz jeszcze zawodników w zespole.'])

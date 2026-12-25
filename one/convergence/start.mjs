@@ -25,6 +25,7 @@ import {dane} from '../dane.mjs'
 
 if(!process.exitCode){
   const {serwer}=await import('../serwer.mjs')
+  const {diagnostyka,wydanieLaboratorium}=await import('../diagnostyka.mjs')
   const {klub}=await import('../klub.mjs')
   const {bilety,nazwaKonta}=await import('../bilety.mjs')
   const {seriaSQLite}=await import('../seria-sqlite.mjs')
@@ -67,7 +68,7 @@ if(!process.exitCode){
     dostawcy.unshift(dostawcaBiegaMy({wydawca:adresWydawcy,zrodlo,laboratorium:true,kluczPubliczny:wydawca.kluczPubliczny}))
   }
   const http=serwer(zapis,serie,undefined,bramka,uslugi,null,heritage,tozsamosc(g,dane,{demo,beta:process.argv.includes('--beta')?'Laboratorium':null,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(),osobowe:daneOsobowe(g,{pliki,przedUsunieciem:k=>zegarek&&odlozOdwolanie(pliki.klub,zegarek.klucz,k)}),
-    pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{dostawcy,laboratorium:true})}))
+    pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{dostawcy,laboratorium:true})}),null,{diagnostyka:diagnostyka({katalog:join(katalog,'diagnostyka-lokalna'),wydanie:wydanieLaboratorium()})})
   const konta=g.spis(SYSTEM).konta
   const terminal=createInterface({input:process.stdin,output:process.stdout})
   console.log((demo?'TRYB DEMONSTRACYJNY · ':'')+'Podaj nazwę konta, aby wydać kod na dwie minuty.')

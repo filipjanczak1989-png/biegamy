@@ -39,6 +39,9 @@
   "one:czeslawHistoria": [
    "beta"
   ],
+  "one:czeslawPamiec": [
+   "beta"
+  ],
   "one:czeslawPropozycje": [
    "beta"
   ],
@@ -251,6 +254,8 @@
   "one:czekaj": "zmienia",
   "one:czeslaw": "zmienia",
   "one:czeslawOdrzuc": "zmienia",
+  "one:czeslawPamiecUsun": "zmienia",
+  "one:czeslawPamietaj": "zmienia",
   "one:czeslawZapomnij": "zmienia",
   "one:czeslawZaproponuj": "zmienia",
   "one:czeslawZatwierdz": "zmienia",
@@ -310,6 +315,7 @@
   "one:odpowiedzTreningu": "zmienia",
   "one:odrzuc": "zmienia",
   "one:odwolaj": "zmienia",
+  "one:odwolajKonsultacje": "zmienia",
   "one:odwolajTermin": "zmienia",
   "one:opis": "bez-znacznika",
   "one:otwarcie": "bez-znacznika",
@@ -366,6 +372,7 @@
   "one:tydzienPosilkow": "bez-znacznika",
   "one:tydzienSzkicu": "bez-znacznika",
   "one:udzialUlica": "zmienia",
+  "one:umowKonsultacje": "zmienia",
   "one:uniewaznij": "zmienia",
   "one:urzadzenie": "zmienia",
   "one:ustawGrupe": "zmienia",

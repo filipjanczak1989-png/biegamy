@@ -13,12 +13,21 @@ export function krajobraz(canvas){
   const r=new T.WebGLRenderer({canvas,antialias:!procesor,powerPreference:'low-power'})
   const kolejka=kolejkaObrazu(r.getContext())
   canvas.addEventListener('webglcontextlost',kolejka.zwolnij)
-  let widok
+  let widok,rezerwa
+  function przygotuj(id){
+    if(rezerwa?.id===id)return
+    const trasa=szlaki.find(x=>x.id===id)
+    if(!trasa)throw RangeError()
+    rezerwa?.scena.zwolnij()
+    rezerwa={id,scena:zbuduj(trasa,r,canvas,kolejka,procesor)}
+  }
   function wybierz(id){
     const trasa=szlaki.find(x=>x.id===id)
     if(!trasa)throw RangeError()
     widok?.zwolnij()
-    widok=zbuduj(trasa,r,canvas,kolejka,procesor)
+    przygotuj(id)
+    widok=rezerwa.scena
+    rezerwa=null
     canvas.dataset.trasa=id
     return widok
   }
@@ -46,7 +55,7 @@ function azymut(m){
   Object.assign(slonce.shadow.camera,{left:-22,right:22,top:25,bottom:-25,near:1,far:110})
   slonce.shadow.camera.updateProjectionMatrix()
   slonce.shadow.normalBias=.018
-  r.shadowMap.type=T.PCFShadowMap
+
   scena.fog=new T.FogExp2(0xffe5bd,.0046)
   const niebo=new T.Mesh(new T.SphereGeometry(490,44,24),new T.ShaderMaterial({
     side:T.BackSide,depthWrite:false,
@@ -524,7 +533,10 @@ function azymut(m){
     slonce.shadow.radius=nazwa==='Ultra'?2.4:1.2
     r.shadowMap.type=nazwa==='Medium'?T.BasicShadowMap:T.PCFShadowMap
     canvas.dataset.profil=nazwa
-    if(odtworz)scena.traverse(m=>{if(m.material)m.material.needsUpdate=true})
+    if(odtworz){
+      poprzedni=null
+      scena.traverse(m=>{if(m.material)m.material.needsUpdate=true})
+    }
     rozmiar()
     return true
   }
@@ -541,7 +553,7 @@ function azymut(m){
     r.setSize(w,h,false)
   }
   const cel=new T.Vector3()
-  let poprzedni=null
+  let poprzedni=null,plynnosc=1
   function rysuj(g,dt){
     const s=g.s
     // Tylko bufor obrazu. Próg 500 ms jest sprawdzany przed wejściem tutaj.
@@ -577,7 +589,7 @@ function azymut(m){
     const stok=Math.atan((szlak(s.m+1).y-szlak(s.m-1).y)/2)
     biegacz.baza.rotation.order='YXZ'
     biegacz.baza.rotation.x=stok
-    biegacz.poza(s,stok,opcje.stroj)
+    biegacz.poza(s,stok,g.stroj)
     cien.position.copy(v)
     cien.position.y+=.033
     cien.rotation.order='YXZ'
@@ -616,8 +628,10 @@ function azymut(m){
     przod.y+=hy
     biegacz.baza.visible=widok||opcje.kamera!=='Oczy'
     cien.visible=biegacz.baza.visible
-    const k=poprzedni===g&&dt>0?1-Math.exp(-(opcje.stabilna?6:14)*dt):1
-    poprzedni=g
+    // Kadr jest za każdym razem nowym obiektem, więc ciągłość kamery rozpoznajemy po numerze ujęcia.
+    const k=poprzedni!==null&&poprzedni===g.ujecie&&dt>0?1-Math.exp(-(opcje.stabilna?6:14)*dt):1
+    poprzedni=g.ujecie??null
+    plynnosc=k
     oko.position.lerp(tyl,k)
     cel.lerp(przod,k)
     oko.lookAt(cel)
@@ -640,6 +654,6 @@ function azymut(m){
     for(const z of zasoby)z?.dispose()
     r.renderLists.dispose()
   }
-  return {opcje,szlak,wybierz,zwolnij,gotowa:kolejka.gotowa,jakosc,pora,rysuj,rozmiar,info:()=>({...r.info.memory,wywolania:r.info.render.calls,trojkaty:r.info.render.triangles,programy:r.info.programs.length,profil:aktywna,skala:skalaDynamiczna,szerokosc:canvas.width,wysokosc:canvas.height})}
+  return {opcje,szlak,wybierz,przygotuj,zwolnij,gotowa:kolejka.gotowa,jakosc,pora,rysuj,rozmiar,info:()=>({...r.info.memory,wywolania:r.info.render.calls,trojkaty:r.info.render.triangles,programy:r.info.programs.length,profil:aktywna,skala:skalaDynamiczna,plynnosc,szerokosc:canvas.width,wysokosc:canvas.height})}
 }
 }

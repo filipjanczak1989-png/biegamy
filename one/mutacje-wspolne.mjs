@@ -5,7 +5,7 @@ import {przebieg,sprawdz} from './genesis/przebieg.mjs'
 
 // Celowe usterki w tym, co doszło po Feature Parity II: rozmowa pod treningiem, dziennik aktywności, wykonanie planu, warsztat trenera,
 // forma, żywienie i styki między nimi. Testy muszą wykryć każdą. Czwarty element wskazuje plik testów uruchamiany najpierw.
-const A='beta-odczucia.test.mjs',D='beta-dziennik.test.mjs',E='beta-plan-wykonanie.test.mjs',C='coach-pro.test.mjs',P='beta-jeden-plan.test.mjs',B='beta-prawda.test.mjs',W='wspolne-one.test.mjs',G='wspolne-granice.test.mjs',V='migracja-powrot.test.mjs',Z='convergence-zdrowie.test.mjs',U='convergence-usuwanie.test.mjs',F='forma-analiza.test.mjs',J='dziennik-jedzenia.test.mjs',S='samodzielny.test.mjs',K='komunikacja.test.mjs',X='zawody.test.mjs',L='jadlospis.test.mjs',M='bol.test.mjs',N='profil-porownanie.test.mjs',O='panel-zespolu.test.mjs',Q='pierwsze-nadanie.test.mjs',KA='kalendarz-osoby.test.mjs',JK='jedno-konto.test.mjs'
+const A='beta-odczucia.test.mjs',D='beta-dziennik.test.mjs',E='beta-plan-wykonanie.test.mjs',C='coach-pro.test.mjs',P='beta-jeden-plan.test.mjs',B='beta-prawda.test.mjs',W='wspolne-one.test.mjs',G='wspolne-granice.test.mjs',V='migracja-powrot.test.mjs',Z='convergence-zdrowie.test.mjs',U='convergence-usuwanie.test.mjs',F='forma-analiza.test.mjs',J='dziennik-jedzenia.test.mjs',S='samodzielny.test.mjs',K='komunikacja.test.mjs',X='zawody.test.mjs',L='jadlospis.test.mjs',M='bol.test.mjs',N='profil-porownanie.test.mjs',O='panel-zespolu.test.mjs',Q='pierwsze-nadanie.test.mjs',KA='kalendarz-osoby.test.mjs',WY='wyglad.test.mjs',TY='zywe-tydzien.test.mjs',JK='jedno-konto.test.mjs'
 const lista=[
   // Rozmowa pod treningiem: kto co widzi i czego nie da się zapisać.
   ["rozmowa-treningu.mjs","widoczna=!!z.odbiorca&&n?.dla===z.odbiorca","widoczna=!!n",A],
@@ -177,7 +177,7 @@ const lista=[
   ["ustawienia-powiadomien.mjs","dozwolone.includes(x)&&!STALE.includes(x)","dozwolone.includes(x)",K],
   ["ustawienia-powiadomien.mjs","z.nowa&&!w.has(kategoria(z.typ))","z.nowa",K],
   ["push.mjs","!u.port&&","",K],
-  ["push.mjs","      wymagaj(port,503)\n","",K],
+  ["push.mjs","      if(!port)throw Object.assign(Error('Powiadomienia na telefon są na tym serwerze wyłączone.'),{kod:503,odmowa:true})\n","",K],
   ["push.mjs","!port||wyciszona(org,konto,rodzaj)","!port",K],
   ["push.mjs","        db.prepare('DELETE FROM urzadzenia_push WHERE skrot=?').run(skrot)\n","        db.prepare('UPDATE urzadzenia_push SET skrot=id WHERE skrot=?').run(skrot)\n",K],
   ["serwer.mjs","if(uslugi.telefon)pliki.set('/powiadomienia-sw.js'","if(true)pliki.set('/powiadomienia-sw.js'",K],
@@ -241,7 +241,8 @@ const lista=[
   ["profil-sportowy.mjs","z.wpisy.filter(x=>x.grupa==='bieg'&&","z.wpisy.filter(x=>",N],
   ["zespol-trenera.mjs","!ZDROWOTNE.includes(x.rodzaj)&&","",M],
   ["zespol-trenera.mjs","z.bol===true,p.poczatekZakresu?.(s,a.id,'odczucia')??0,p.poczatekZakresu?.(s,a.id,'bol')??0,","p.poczatekZakresu?.(s,a.id,'odczucia')??0,",M],
-  ["zespol-trenera.mjs","z.odczucia===true,","",O],
+  // Zgodę na odczucia i jej początek razem: od zasady pierwszego nadania sam początek wystarcza, więc usunięcie samej zgody niczego nie zmienia.
+  ["zespol-trenera.mjs","z.odczucia===true,z.bol===true,p.poczatekZakresu?.(s,a.id,'odczucia')??0,","z.bol===true,",O],
   ["zespol-trenera.mjs",",p.sladDziennika(s,a.id)]","]",O],
   ["pamiec-osob.mjs","['UPDATE',['OLD','NEW']]","",O],
   ["pamiec-osob.mjs","    if(o!==obce){\n      obce=o\n      osoby.clear()\n    }\n","",O],
@@ -259,7 +260,39 @@ const lista=[
   ["historia-serii.mjs","||r.dla!==odbiorca||!(r.czas>odOdczuc))))return null","||r.dla!==odbiorca)))return null",Q],
   ["historia-serii.mjs","mozna(w)&&r.dla===odbiorca&&r.czas>odOdczuc}","mozna(w)&&r.dla===odbiorca}",Q],
   // Jedno konto: jedna nazwa, jeden kalendarz, jedno zwolnienie miejsc. Kalendarz tylko czyta, więc każda usterka to błędny albo cudzy tydzień.
-  ["kalendarz-osoby.mjs","k.rola!=='zawodnik'||k.zablokowane","k.zablokowane",KA],
+  // Kalendarz trenera: czyje wpisy, w jakiej roli i co jest konfliktem. Konsultacje: kto z kim, wersja, rozstanie.
+  ["kalendarz-osoby.mjs","if(z.moje||trener)wpisy.push","wpisy.push",KA],
+  ["kalendarz-osoby.mjs","rola:rola==='zawodnik'?'zawodnik':'trener'","rola:'trener'",KA],
+  ["kalendarz-osoby.mjs","tutaj:x===s","tutaj:true",KA],
+  ["kalendarz-osoby.mjs","zapisani:w.zapisani.length","zapisani:w.zapisani",KA],
+  ["kalendarz-osoby.mjs","for(const z of studio(p,s,{typ:'zmiany',od,do:koniec}))if(z.moja)","for(const z of studio(p,s,{typ:'zmiany',od,do:koniec}))",KA],
+  ["kalendarz-osoby.mjs","stan:z.odwolany?'odwołane':","stan:",KA],
+  ["kalendarz-osoby.mjs","    if(od>=po2||od2>=po)continue\n","    if(od>po2||od2>po)continue\n",KA],
+  ["kalendarz-osoby.mjs","    if(a.w.dzien!==b.w.dzien)continue\n","",KA],
+  ["kalendarz-osoby.mjs","&&!WOLNE.includes(w.stan)&&w.godzina)","&&w.godzina)",KA],
+  ["kalendarz-osoby.mjs","&&a.w.organizacja===b.w.organizacja&&['prowadze'","&&['prowadze'",KA],
+  ["kalendarz-osoby.mjs","&&['prowadze','indywidualny'].includes(a.w.co==='zmiana'?b.w.co:a.w.co))continue",")continue",KA],
+  ["kalendarz-osoby.mjs","if(w.co==='start'&&['plan','zapisany'].includes(w.stan))","if(w.co==='start')",KA],
+  ["kalendarz-osoby.mjs","praca?['trener','pracownik','zawodnik']:['zawodnik'])","['trener','pracownik','zawodnik'])",KA],
+  ["kalendarz-osoby.mjs","praca?['trener','pracownik','zawodnik']:['zawodnik'])","praca?['trener','zawodnik']:['zawodnik'])",KA],
+  ["kalendarz-osoby.mjs","const jeden=praca?wpisy.filter(","const jeden=0?wpisy.filter(",KA],
+  ["kalendarz-osoby.mjs","for(const x of wpisy)if(x.co==='zajecia'&&kiedy.has(x.id))x.koniec=godzina(kiedy.get(x.id))","",KA],
+  ["convergence/tozsamosc.mjs","role.includes(r.rola)&&(r.org!==u.org||r.rola!==u.rola)","role.includes(r.rola)&&r.org!==u.org",KA],
+  ["convergence/tozsamosc.mjs","role.includes(r.rola)&&(r.org!==u.org||r.rola!==u.rola)","r.org!==u.org||r.rola!==u.rola",KA],
+  ["konsultacje.mjs","    odmowa(wspolpraca(p,s,{konto:q.zawodnik,trener:k.konto}),403)\n","",KA],
+  ["konsultacje.mjs","      .filter(w=>wspolpraca(p,s,w)||!trener&&w.dzien<teraz)\n","",KA],
+  ["konsultacje.mjs","wspolpraca(p,s,w)||!trener&&w.dzien<teraz","wspolpraca(p,s,w)",KA],
+  ["konsultacje.mjs","byl.trener===k.konto&&byl.konto===q.zawodnik,403)","byl.trener===k.konto,403)",KA],
+  ["konsultacje.mjs","odmowa((byl?.wersja??0)===q.wersja&&!byl?.odwolal,409)","odmowa((byl?.wersja??0)===q.wersja,409)",KA],
+  ["konsultacje.mjs","odmowa((byl?.wersja??0)===q.wersja&&!byl?.odwolal,409)","odmowa(!byl?.odwolal,409)",KA],
+  ["konsultacje.mjs","odmowa(q.dzien>=teraz&&q.dzien<=dodaj(teraz,NAPRZOD),409)","odmowa(q.dzien>=teraz,409)",KA],
+  ["konsultacje.mjs","odmowa(q.dzien>=teraz&&q.dzien<=dodaj(teraz,NAPRZOD),409)","odmowa(q.dzien<=dodaj(teraz,NAPRZOD),409)",KA],
+  ["konsultacje.mjs","===k.konto&&wspolpraca(p,s,w),404)","===k.konto,404)",KA],
+  ["konsultacje.mjs","    if(!jest())return []\n","    db.exec(TABELA_KONSULTACJI)\n",KA],
+  ["konsultacje.mjs","&&FORMY.includes(q.forma))",")",KA],
+  ["convergence/mapa-danych.mjs","konsultacje:{kolumny:'org,konto,trener,id,wersja,dzien,od,minuty,forma,odwolal,zapisano',usun:'konto=:k OR trener=:k'","konsultacje:{kolumny:'org,konto,trener,id,wersja,dzien,od,minuty,forma,odwolal,zapisano',usun:'trener=:k'",KA],
+  ["kalendarz-osoby.mjs","if(!praca&&k.rola!=='zawodnik'||k.zablokowane)throw blad(403)","if(k.zablokowane)throw blad(403)",KA],
+  ["kalendarz-osoby.mjs","if(!praca&&k.rola!=='zawodnik'||k.zablokowane)throw blad(403)","if(!praca&&k.rola!=='zawodnik')throw blad(403)",KA],
   ["kalendarz-osoby.mjs","pola!=='od'||!data(q.od)","!data(q.od)",KA],
   ["kalendarz-osoby.mjs","if([401,409].includes(e.kod))throw e\n","",KA],
   ["kalendarz-osoby.mjs","if(![403,404].includes(e.kod))brakuje.push(nazwa)","",KA],
@@ -268,10 +301,9 @@ const lista=[
   ["kalendarz-osoby.mjs","if(z.pozycja&&z.data&&tydzien(z.data))","if(z.data&&tydzien(z.data))",KA],
   ["kalendarz-osoby.mjs","if(tydzien(r.dzien))wpisy.push({co:'stanowisko'","wpisy.push({co:'stanowisko'",KA],
   ["serwer.mjs","'studioOs','mojKalendarz'].includes(typ)","'studioOs'].includes(typ)",KA],
-  ["serwer.mjs","stanowiska:uslugi.studioOs&&!moduly.polecenie('studioOs')?","stanowiska:uslugi.studioOs?",KA],
-  ["kalendarz-osoby.mjs","wpisy:w.wpisy.map(y=>({...y,organizacja:nazwa}))","wpisy:w.wpisy",JK],
-  ["kalendarz-osoby.mjs","catch(e){if([401,409].includes(e.kod))return {wpisy:[],brakuje:[]};throw e}","catch(e){throw e}",KA],
-  ["convergence/tozsamosc.mjs","filter(r=>r.rola==='zawodnik'&&r.org!==u.org)","filter(r=>r.org!==u.org)",JK],
+  ["serwer.mjs","const studio=uslugi.studioOs&&!moduly.polecenie('studioOs')?","const studio=uslugi.studioOs?",KA],
+  ["kalendarz-osoby.mjs","x===s?y:{...y,organizacja:nazwa}","y",JK],
+  ["kalendarz-osoby.mjs","catch(e){if([401,403,409].includes(e.kod))return {wpisy:[],brakuje:[]};throw e}","catch(e){throw e}",KA],
   ["convergence/tozsamosc.mjs","        try{return fn(s)}finally{zamknij(s)}","        return fn(s)",JK],
   ["platforma.mjs","    poOdejsciu(o.id,o.klienci.map(k=>k.id))\n","",JK],
   ["studio/karnety.mjs","if(!klienci.includes(konto))db.prepare","db.prepare",JK],
@@ -280,7 +312,25 @@ const lista=[
   ["heritage/most.mjs","if(tam===nowa.normalize('NFC'))db.prepare","db.prepare",JK],
   ["heritage/most.mjs","if(tam===nowa.normalize('NFC'))db.prepare","if(tam===nowa)db.prepare",JK],
   ["heritage/most.mjs"," AND json_extract(dane,'$.nazwa')=?\").run(tam,konto,bezpieczna(stara))","\").run(tam,konto)",JK],
-  ["heritage/most.mjs","q.typ==='stan'&&p.mojaNazwa?{...widok,nazwaKonta:p.mojaNazwa(s.id)}:widok","widok",JK]
+  ["heritage/most.mjs","q.typ==='stan'&&p.mojaNazwa?{...widok,nazwaKonta:p.mojaNazwa(s.id)}:widok","widok",JK],
+  // Odczyt osoby zawsze z jej organizacji, a nie z tej, na której powstawała demonstracja.
+  ["platforma.mjs","const a=znajdz(poOsobie.get(o.id),konto),zakres=","const a=znajdz(poOsobie.get('bm'),konto),zakres=",JK],
+  ["platforma.mjs","zKalendarza(o,znajdz(poOsobie.get(o.id),konto)),zegar())","zKalendarza(o,znajdz(poOsobie.get('bm'),konto)),zegar())",JK],
+  // Wygląd: arkusze z serwera przy każdym wejściu, w numerze wydania i na każdym dokumencie.
+  ["publiczne.mjs","trwale:!ARKUSZ.test(f)","trwale:true",WY],
+  // Prawdziwy tydzień: rozjazd jednego modułu z resztą wychodzi na wieczornym porównaniu.
+  ["czeslaw/sport.mjs","jednostki?.filter(j=>j.stan==='zaplanowany').length??0:0","jednostki?.filter(j=>j.stan!=='wykonany').length??0:0",TY],
+  ["czeslaw/glos.mjs","bez=p.bezWgladu??0,widze=p.osob-bez","bez=p.bezWgladu??0,widze=p.osob",TY],
+  ["czeslaw/narzedzia.mjs","bezWgladu:new Set([...(r.bezPlanu??[]),...(r.bezTreningow??[])]","bezWgladu:new Set([...(r.bezPlanu??[])]",TY],
+  ["wykonanie.mjs","'wykonany':j.data>=dzis?'zaplanowany':'brak danych'","'wykonany':j.data>dzis?'zaplanowany':'brak danych'",TY],
+  ["kalendarz-osoby.mjs","stan:z.obecny?'obecny':z.data<teraz?'bez obecności':'zapisany'","stan:z.obecny?'obecny':'zapisany'",TY],
+  // Śmieci w żądaniu to odmowa, a nie błąd serwera.
+  ["heritage/magazyn.mjs","typeof id==='string'||id==null&&!['blok',","typeof id==='string'||id==null||!['blok',",'odpornosc-polecen.test.mjs'],
+  ["serwer.mjs",",...publicznie.arkusze()]","]",WY],
+  ["convergence/powrot.html",'<link rel="stylesheet" href="/design3/one.css">\n',"",WY],
+  ["convergence/dokumenty.mjs",'<link rel="stylesheet" href="/design3/one.css">\n',"",WY],
+  ["design3/one.css",'@import url("./sport.css");\n',"",WY],
+  ["design3/motyw.mjs","==='jasny'","==='ciemny'",WY]
 ]
 // Świadomie poza listą, bo zepsuty kod zachowuje się tak samo. To drugi zamek za innym albo warunek, którego nic dziś nie spełnia:
 // - autor i okres zgody przy odpowiedziach trenera (treningu z innej współpracy trener i tak nie dostaje),
@@ -291,8 +341,9 @@ const lista=[
 // - zgoda na plan przy liście odbiorców szkicu (lista osób trenera już ją uwzględnia) i grupa wpisu przy jednostce innej niż bieg,
 // - zakres „żywienie” w dziennik-jedzenia.mjs (wcześniej odmawia bramka Genesis),
 // - rola przy zapisie profilu sportowego (trenerowi wcześniej odmawia bramka Genesis),
+// - właściciel konsultacji przy odwołaniu (rozmowa dwóch osób i tak rozpoznaje tylko te dwie),
 // - zapominanie wyniku osoby bez zgody na treningi (dostęp i tak sprawdzamy przy każdym odczycie, to tylko mniej danych w pamięci).
-const testy=[A,D,E,C,P,B,W,G,V,Z,U,F,J,S,K,X,L,M,N,O,Q,KA,JK],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
+const testy=[A,D,E,C,P,B,W,G,V,Z,U,F,J,S,K,X,L,M,N,O,Q,KA,JK,WY],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 for(const n of testy)if(!(await przebieg([adresTestu(n)])).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)
 let przezyly=0

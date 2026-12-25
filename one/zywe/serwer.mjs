@@ -7,6 +7,7 @@ import {createHmac,randomBytes,randomUUID} from 'node:crypto'
 import {once} from 'node:events'
 import {DatabaseSync} from 'node:sqlite'
 import {serwer} from '../serwer.mjs'
+import {diagnostyka,wydanieLaboratorium} from '../diagnostyka.mjs'
 import {klub} from '../klub.mjs'
 import {archiwum} from '../archiwum.mjs'
 import {seriaSQLite} from '../seria-sqlite.mjs'
@@ -24,6 +25,8 @@ import {daneOsobowe} from '../convergence/dane-osobowe.mjs'
 import {odlozOdwolanie,zegarekIntervals} from '../convergence/intervals.mjs'
 import {nowySekret,totp,wydawcaProbny} from '../convergence/wydawca-probny.mjs'
 
+// Ten sam dziennik błędów co na serwerze, w katalogu laboratorium.
+export const dziennikBledow=katalog=>diagnostyka({katalog:join(katalog,'diagnostyka'),wydanie:wydanieLaboratorium()})
 export const bazy=katalog=>Object.fromEntries(['genesis','klub','heritage','proba','serie'].map(n=>[n,join(katalog,n+'.sqlite')]))
 // Konta logowania. Hasła i sekrety drugiego składnika powstają tutaj, w katalogu laboratorium, i nie opuszczają tego komputera.
 export function kontaOsob(katalog,osoby){
@@ -49,12 +52,13 @@ export async function otworz(katalog,konta,{budowa=false,ruch=false,zegarek=null
   const uslugi=klub(pliki.klub,{dopuszczona:k=>decyzjaImportu(g,k).ok,...(zegarek?{zegarek:h=>straznik=zegarekIntervals(zegarek,{laboratorium:true})(h)}:{})})
   const zapis=archiwum(pliki.proba),serie=seriaSQLite(pliki.serie)
   // Kod z aplikacji liczymy przy każdym pytaniu, bo żyje pół minuty.
-  const osobyProbne=()=>trasa(konta.map(k=>({...k,kod:totp(k.totp,Date.now())})))
+  const osobyProbne=()=>trasa(konta.filter(k=>!g.usuniete(k.konto)).map(k=>({...k,kod:totp(k.totp,Date.now())})))
   const wspolna=tozsamosc(g,dane,{beta:'Laboratorium',osobyProbne:budowa?null:osobyProbne,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(),
     osobowe:daneOsobowe(g,{pliki,przedUsunieciem:k=>{http?.wnetrze.ulica?.przedUsunieciem(k);return zegarek&&odlozOdwolanie(pliki.klub,zegarek.klucz,k)}}),
     pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{dostawcy:[...(testowy?[testowy]:[]),dostawca],laboratorium:true})})
   wspolna.publiczne=publiczne({podglad:true})
-  http=serwer(zapis,serie,undefined,undefined,uslugi,null,heritage,wspolna,null,{ulica:ulica&&{opis:ulica,znak}})
+  const bledy=dziennikBledow(katalog)
+  http=serwer(zapis,serie,undefined,undefined,uslugi,null,heritage,wspolna,null,{ulica:ulica&&{opis:ulica,znak},diagnostyka:bledy})
   http.listen(port,'127.0.0.1')
   await once(http,'listening')
   async function zamknij(){
@@ -62,8 +66,9 @@ export async function otworz(katalog,konta,{budowa=false,ruch=false,zegarek=null
     http.closeAllConnections()
     http.close()
     await once(http,'close')
+    bledy.zrzut()
     await wydawca.zamknij()
     heritage.close();serie.zamknij();zapis.zamknij();g.zamknij()
   }
-  return {http,g,dostawca,testowy,adres:'http://127.0.0.1:'+http.address().port,straznik:()=>straznik,zamknij}
+  return {http,g,dostawca,testowy,bledy,adres:'http://127.0.0.1:'+http.address().port,straznik:()=>straznik,zamknij}
 }

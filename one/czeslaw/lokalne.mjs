@@ -253,7 +253,7 @@ const TRENER=[
   [/dzis|dzisiaj|trenuje/,k=>{
     const p=k['poranny-przeglad']
     if(!p)return null
-    return p.planDzis.length?'Dziś '+robi(p.planDzis.length,'trenuje','trenują')+' '+osob(p.planDzis.length)+': '+wymien(p.planDzis.map(a=>a.nazwa+' ('+a.typ+')'),8)+'.':'Dziś nikt nie ma treningu w planie.'
+    return (p.planDzis.length?'Dziś '+robi(p.planDzis.length,'trenuje','trenują')+' '+osob(p.planDzis.length)+': '+wymien(p.planDzis.map(a=>a.nazwa+' ('+a.typ+')'),8)+'.':'Dziś nikt nie ma treningu w planie.')+(p.bezWgladu?' Bez pełnej zgody, więc poza moim widokiem: '+osob(p.bezWgladu)+'.':'')
   }],
   [/ilu|zespol|zawodnik|podopieczn/,k=>{
     const z=k['zespol']

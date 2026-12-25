@@ -175,7 +175,12 @@ export function wykres(p,{tytul,opis='',x,etykieta=v=>v,krotko=etykieta,serie,wa
     }
     if(wybrany!==null&&!slupki)rysuj(s,'line',{class:'celownik',x1:rysX(wybrany),x2:rysX(wybrany),y1:gora,y2:gora+H})
   }
-  function pokaz(i){
+  // Sprzężenie tylko dla wykresów z tym samym wektorem dat w obrębie jednego widoku.
+  p.addEventListener('ds-odczyt',e=>{
+    if(e.detail.x===x&&e.detail.k!==k) pokaz(e.detail.i,false)
+  })
+  function pokaz(i,nadaj=true){
+    if(nadaj)p.dispatchEvent(new CustomEvent('ds-odczyt',{detail:{i,x,k}}))
     wybrany=i
     rys()
     dymek.hidden=i===null
@@ -235,4 +240,52 @@ export function iskra(p,wartosci){
   if(l.length<2)return
   const min=Math.min(...l),roz=Math.max(...l)-min||1,s=rysuj(p,'svg',{viewBox:'0 0 100 28',preserveAspectRatio:'none','aria-hidden':'true',class:'sig-iskra'})
   rysuj(s,'path',{d:'M'+l.map((v,i)=>(100*i/(l.length-1)).toFixed(1)+' '+(25-22*(v-min)/roz).toFixed(1)).join('L')})
+}
+
+// Filtr dotyczy tylko otwartej strony. Korzysta wyłącznie z etykiet przekazanych do widoku.
+export function filtrStrony(p,etykieta,karty){
+  if(karty.length<2)return
+  const pas=el(p,'div','','ds-filtr')
+  const pole=el(el(pas,'label',etykieta),'input')
+  pole.type='search'
+  pole.autocomplete='off'
+  const wynik=el(pas,'output')
+  const reset=el(pas,'button','Wyczyść')
+  reset.type='button'
+  function odswiez(){
+    const q=pole.value.trim().toLocaleLowerCase('pl')
+    let ile=0
+    for(const [w,nazwa] of karty){
+      w.hidden=!nazwa.toLocaleLowerCase('pl').includes(q)
+      if(!w.hidden)ile++
+    }
+    wynik.textContent=ile?'Wyniki na stronie · '+ile+' z '+karty.length:'Brak wyników na tej stronie.'
+  }
+  pole.oninput=odswiez
+  reset.onclick=()=>{pole.value='';odswiez();pole.focus()}
+  odswiez()
+  return pas
+}
+
+// Każdy blok ma równą szerokość. Kreski oznaczają kolejne powtórzenia, nie intensywność.
+export function struktura(p,odcinki,opisy){
+  if(!odcinki.length)return
+  const grupa=el(p,'div','','ds-etapy')
+  const przyciski=el(grupa,'div')
+  const tekst=el(grupa,'output')
+  odcinki.forEach((o,i)=>{
+    const b=el(przyciski,'button')
+    b.type='button'
+    b.setAttribute('aria-label','Etap '+(i+1)+' · '+opisy[i].join(' '))
+    const n=Math.min(24,o.powtorzenia??1)
+    const s=rysuj(b,'svg',{viewBox:'0 0 120 18','aria-hidden':'true',preserveAspectRatio:'none'})
+    for(let j=0;j<n;j++)rysuj(s,'rect',{x:j*120/n,y:0,width:120/n-2,height:18,rx:1})
+    el(b,'span',opisy[i][0])
+    function wybierz(){
+      for(const x of przyciski.children)x.setAttribute('aria-pressed',String(x===b))
+      tekst.textContent=opisy[i].join(' ')
+    }
+    b.onclick=wybierz
+  })
+  przyciski.children[Math.floor(odcinki.length/2)].onclick()
 }

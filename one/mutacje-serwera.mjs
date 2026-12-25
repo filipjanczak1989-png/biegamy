@@ -1,0 +1,110 @@
+import './bramka-mutacji.mjs'
+import {readFileSync,writeFileSync} from 'node:fs'
+import {fileURLToPath} from 'node:url'
+import {przebieg,sprawdz} from './genesis/przebieg.mjs'
+
+// Celowe usterki w tym, czego nie widać na ekranie: dziennik błędów serwera, jego awarie i praca przy padającym serwerze. Testy muszą wykryć każdą.
+// Czwarty element wskazuje plik testów uruchamiany najpierw.
+const D='diagnostyka.test.mjs',H='hosting-diagnostyka.test.mjs',N='niezawodnosc.test.mjs'
+const lista=[
+  // Czego dziennik nie może znać.
+  ["diagnostyka.mjs","opis:OPISY.find(o=>o[0].test(tresc))?.[1]??INNY","opis:OPISY.find(o=>o[0].test(tresc))?.[1]??tresc",D],
+  ["diagnostyka.mjs","  if(!pola||!pola.every(p=>WZORY[p](w[p])))return null\n","  if(!pola)return null\n",D],
+  ["diagnostyka.mjs","  return Object.fromEntries(pola.map(p=>[p,Array.isArray(w[p])?[...w[p]]:w[p]]))","  return {...w}",D],
+  ["diagnostyka.mjs","  opis:x=>x===INNY||OPISY.some(o=>o[1]===x),","  opis:x=>typeof x==='string',",D],
+  ["diagnostyka.mjs","  operacja:x=>x===NIEZNANE||PRACE.includes(x)||znane().has(x),","  operacja:x=>typeof x==='string',",D],
+  ["diagnostyka.mjs","  modul:x=>MODULY_DZIENNIKA.includes(x),","  modul:x=>typeof x==='string',",D],
+  ["diagnostyka.mjs","const RAMKA=/^[a-z0-9_\\-./]{1,90}\\.m?js:\\d{1,6}( [A-Za-z_$][\\w$.]{0,80})?$/i","const RAMKA=/./",D],
+  ["diagnostyka.mjs","rodzaj:RODZAJE.has(nazwa)?nazwa:'Inny'","rodzaj:nazwa",D],
+  ["diagnostyka.mjs","znak:znakBledu(znak)?znak:null,","znak,",D],
+  ["diagnostyka.mjs","(ZNAKI.has(x)||/^(UND_)?ERR_[A-Z0-9_]{1,50}$/.test(x))","/^[A-Z0-9_]+$/.test(x)",D],
+  ["diagnostyka.mjs","reszta=i>=0?caly.slice(i+tresc.length):caly","reszta=caly",D],
+  ["diagnostyka.mjs","const pewny=!tresc||i>=0,","const pewny=true,",D],
+  ["diagnostyka.mjs","    if(!m||!m[2].startsWith(KORZEN.href))continue\n","    if(!m)continue\n",D],
+  ["diagnostyka.mjs","||plik.includes('..')||!existsSync(new URL(plik,KORZEN)))continue","||plik.includes('..'))continue",D],
+  ["diagnostyka.mjs","  return pelna&&znane().has(pelna)?pelna:znane().has(typ)?typ:NIEZNANE\n","  return pelna??typ\n",D],
+  ["diagnostyka.mjs","operacja:PRACE.includes(praca)?praca:operacjaZadania(typ,podtyp)","operacja:praca??operacjaZadania(typ,podtyp)",D],
+  ["diagnostyka.mjs","        try{w=l&&sito(JSON.parse(l))}catch{}\n","        try{w=l&&JSON.parse(l)}catch{}\n",D],
+  ["diagnostyka.mjs","powod:znakBledu(znak)?znak:'odmowa'","powod:tekst(pole(e,'message'))",D],
+  // Co jest błędem, a co odmową.
+  ["diagnostyka.mjs","      if(!nieoczekiwany(e))return null\n","",D],
+  ["diagnostyka.mjs","return !(Number.isInteger(k)&&k>=400&&k<500)&&pole(e,'odmowa')!==true}","return !Number.isInteger(k)}",D],
+  ["diagnostyka.mjs","&&pole(e,'odmowa')!==true}","}",D],
+  ["diagnostyka.mjs","return Number.isInteger(k)&&k>=400&&k<600?k:","return k??",D],
+  ["diagnostyka.mjs","?400:500\n}","?500:500\n}",D],
+  ["diagnostyka.mjs","      if(kod>=500)r.awarie++\n","      r.awarie++\n",D],
+  // Rodzaj, częstotliwość, granice.
+  ["diagnostyka.mjs","slad.find(r=>!POMOCNIK.test(r))??slad[0]??''","slad[0]??''",D],
+  ["diagnostyka.mjs","JSON.stringify([w.rodzaj,w.znak,w.opis,miejsce])","JSON.stringify([w.rodzaj,w.znak,w.opis])",D],
+  ["diagnostyka.mjs","      if(r.wpisow>=WPISOW_NA_GODZINE){r.pominiete++;return w.blad}\n","",D],
+  ["diagnostyka.mjs","{r.pominiete++;return w.blad}","{return w.blad}",D],
+  ["diagnostyka.mjs","new Date(Math.min(zegar(),(r.godzina+1)*H-1000))","new Date(zegar())",D],
+  ["diagnostyka.mjs","      r.pominiete=0\n","",D],
+  ["diagnostyka.mjs","(r.godzina===teraz?r.awarie:0)","r.awarie",D],
+  ["diagnostyka.mjs","  for(const w of wczytaj())dolicz(w,w.ile??1)\n","",D],
+  ["diagnostyka.mjs","for(const w of wczytaj())dolicz(w,w.ile??1)","for(const w of wczytaj())dolicz(w)",D],
+  ["diagnostyka.mjs","      const ile=w.ile??1\n      g.ile+=ile\n","      const ile=1\n      g.ile+=ile\n",D],
+  ["diagnostyka.mjs","ROZMIAR_DNIA*(w.co==='seria'?1.1:1)","Infinity",D],
+  ["diagnostyka.mjs","ROZMIAR_DNIA*(w.co==='seria'?1.1:1)","ROZMIAR_DNIA",D],
+  ["diagnostyka.mjs","-(dni-1)*DOBA)dysk.rmSync(join(katalog,n))","-(dni+30)*DOBA)dysk.rmSync(join(katalog,n))",D],
+  ["diagnostyka.mjs","PLIK.exec(n)?.[1]??PACZKA.exec(n)?.slice(1).join('-')","PLIK.exec(n)?.[1]",D],
+  ["diagnostyka.mjs","for(const d of Object.keys(r.dni))if(d<granica){r.ile-=r.dni[d];delete r.dni[d]}","",D],
+  ["diagnostyka.mjs","      if(!Object.keys(r.dni).length)rodzaje.delete(blad)\n","",D],
+  // Awaria samego dziennika.
+  ["diagnostyka.mjs","      kolejka.shift()\n      odNowej=false\n","      odNowej=false\n      break\n",D],
+  ["diagnostyka.mjs","    while(kolejka.length>200){kolejka.shift();zgubione++}\n","",D],
+  ["diagnostyka.mjs","{kolejka.shift();zgubione++}","{kolejka.shift()}",D],
+  ["diagnostyka.mjs","      odNowej=true\n      const znak=","      const znak=",D],
+  ["diagnostyka.mjs","sprzatano=null,odNowej=true","sprzatano=null,odNowej=false",D],
+  ["diagnostyka.mjs","      awaria=null\n    }catch(e){","    }catch(e){",D],
+  ["diagnostyka.mjs","      if(zegar()-ostrzezono>=H){","      if(true){",D],
+  ["diagnostyka.mjs","    try{serie(true);zapisz()}catch{zgubione++}","    try{serie(true)}catch{zgubione++}",D],
+  ["diagnostyka.mjs","  // Dziennik, który nie zapisuje, ma być widać od startu, a nie dopiero przy pierwszym błędzie.\n  zapisz()\n","",D],
+  ["diagnostyka.mjs","    }catch{\n      zgubione++\n      return null\n    }\n  }\n  const stan=","    }catch(x){\n      throw x\n    }\n  }\n  const stan=",D],
+  ["diagnostyka.mjs","      try{pisz('blad-serwera',{numer:w.numer,blad:w.blad,modul:w.modul,operacja:w.operacja,opis:w.opis})}catch{}","      pisz('blad-serwera',{numer:w.numer,blad:w.blad,modul:w.modul,operacja:w.operacja,opis:w.opis})",D],
+  ["diagnostyka.mjs","const pole=(e,n)=>{try{return e?.[n]}catch{return undefined}}","const pole=(e,n)=>e?.[n]",D],
+  ["diagnostyka.mjs","const wpisy=[...wczytaj(),...kolejka]","const wpisy=wczytaj()",D],
+  ["diagnostyka.mjs","dysk.writeFileSync(plik,JSON.stringify(paczka(dodatek),null,1)+'\\n',{mode:0o600})","dysk.writeFileSync(plik,JSON.stringify(paczka(dodatek),null,1)+'\\n')",D],
+  // Serwer.
+  ["serwer.mjs","numer=diagnostyka?.zglos(e,{...polecenie,kod})","numer=null",D],
+  ["serwer.mjs","numer=diagnostyka?.zglos(e,{...polecenie,kod})","numer=diagnostyka.zglos(e,{...polecenie,kod})",D],
+  ["serwer.mjs",":numer?{numer}:{}",":numer?{numer,powod:e.message}:{}",D],
+  ["serwer.mjs","      polecenie={typ:q.q?'genesis':typ,podtyp:q.q?.typ??q.typ}\n","",D],
+  ["serwer.mjs","if(tekst.length>(req.url==='/v1/foto'?1400000:4096)) return res.writeHead(413).end()\n      }}catch{return res.destroy()}","if(tekst.length>(req.url==='/v1/foto'?1400000:4096)) return res.writeHead(413).end()\n      }}finally{}",D],
+  ["serwer.mjs","      try{zadanie=JSON.parse(tekst)}catch{}\n","      zadanie=JSON.parse(tekst)\n",D],
+  ["serwer.mjs","    diagnostyka?.zglos(e,{praca:'plik strony'})\n    if(res.headersSent)return res.destroy()\n","    if(res.headersSent)return res.destroy()\n",D],
+  ["serwer.mjs","    if(res.headersSent)return res.destroy()\n    res.writeHead(500).end()\n","    res.writeHead(500).end()\n",D],
+  // Gospodarz, nadzór, polecenie obsługi.
+  ["hosting/gospodarz.mjs","null,{wylaczone,diagnostyka:bledy})","null,{wylaczone})",H],
+  ["hosting/gospodarz.mjs","dziennikBledow=join(dirname(kopie),'diagnostyka')","dziennikBledow=join(kopie,'diagnostyka')",H],
+  ["hosting/gospodarz.mjs","    await trwa\n    bledy.zrzut()\n","    await trwa\n",H],
+  ["hosting/gospodarz.mjs","dziennik:()=>g.stan().nr,bledy:bledy.stan,","dziennik:()=>g.stan().nr,",H],
+  ["hosting/nadzor.mjs","      if(!b.dziala)return 'dziennik błędów nie zapisuje: '+b.powod\n","",H],
+  ["hosting/nadzor.mjs","return b.godzina>p.bledy?","return b.godzina>p.bledy*2?",H],
+  ["hosting/start.mjs","  process.on('uncaughtExceptionMonitor',e=>usluga.diagnostyka.zglos(e,{praca:'proces'}))\n","",H],
+  ["hosting/polecenie.mjs","  }catch{return {stan:'nie odpowiada'}}\n","  }finally{}\n",H],
+  // Ta sama rzecz wysłana dwa razy po urwanym połączeniu, miejsce wydane dwa razy i punkty liczone od nowa.
+  ["klub.mjs","wiadomosc.run(org,konto,stan.data,autor,q.klucz,tekst,watek)","wiadomosc.run(org,konto,stan.data,autor,q.klucz+Math.random(),tekst,watek)",N],
+  ["bramka-fit.mjs","JSON.stringify([utc,metry,czas])","JSON.stringify([utc,metry,czas,wersja])",N],
+  ["studio/karnety.mjs","        if(juz){wymagaj(juz.konto===konto&&juz.stanowisko===st.id,409);return {id}}\n","",N],
+  ["platforma.mjs","wymagaj(pokryte&&z.lista.length<z.limit&&!z.lista.includes(k.id),409)","wymagaj(pokryte&&!z.lista.includes(k.id),409)",N],
+  ["dziennik-aktywnosci.mjs","&&pola(stara)===pola({...w,zegarek:stara.zegarek}))return {id,nowy:false}","&&false)return {id,nowy:false}",N]
+]
+// Świadomie poza listą, bo zepsuty kod zachowuje się tak samo:
+// wzory pól numer, blad, czas, wydanie i kod (przy zapisie powstają z kodu, a obcy wiersz odpada już na jednym innym polu).
+const testy=[D,H,N],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
+const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
+for(const n of testy)if(!(await przebieg([adresTestu(n)])).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)
+let przezyly=0
+for(const [i,[plik,z,na,najpierw]] of wybrane.entries()){
+  const adres=new URL(plik,import.meta.url),oryginal=readFileSync(adres,'utf8')
+  if(oryginal.split(z).length!==2)throw Error('Wzorzec mutacji niejednoznaczny: '+plik+' '+z.slice(0,60))
+  writeFileSync(adres,oryginal.replace(z,()=>na))
+  let w
+  try{w=await sprawdz([najpierw,...testy.filter(x=>x!==najpierw)].map(n=>()=>przebieg([adresTestu(n)])))}
+  finally{writeFileSync(adres,oryginal)}
+  if(!w.wykryta)przezyly++
+  console.log(od+i,w.opis,plik,z.slice(0,80).replace(/\n/g,' '))
+}
+console.log(przezyly?'Niewykryte mutacje: '+przezyly:'Wykryto wszystkie '+wybrane.length+(wybrane.length<lista.length?' z wybranych (całość: '+lista.length+')':''))
+process.exitCode=przezyly?1:0

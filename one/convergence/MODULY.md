@@ -17,15 +17,15 @@ World, Czesław Next i inne moduły powstają obok One, mają własnych właści
 
 | Moduł | Stan | Co musi się stać |
 |---|---|---|
-| World: wyprawy Universe 3.0 i obraz doliny Świetlika w jednej scenie | laboratorium | odbiór na prawdziwej karcie graficznej i telefonie; przyjęcie złożenia przez obie Astry. Pogoda i jakość grafiki są jedne dla menu i panelu „Widok”, a na procesorze najwyżej Low |
-| Arena, zapisane wyprawy i drużyny World | tylko laboratorium | zdanie w polityce prywatności o kodzie drużyny (osoby z tym samym kodem widzą nawzajem swoje czasy, bez nazw), odbiór w sieci z dwoma studiami. Dane są już w mapie danych: znikają z kontem i są w jego kopii |
+| World: wyprawy Universe 4.0 i obraz doliny Świetlika w jednej scenie | laboratorium | odbiór na prawdziwej karcie graficznej i telefonie; przyjęcie złożenia przez obie Astry. Pogoda, jakość grafiki i strój mają po jednym polu, a na procesorze jakość to najwyżej Low. Renderer dostaje zamrożony kadr gry i nie może jej zmienić |
+| Arena, zapisane wyprawy z punktem wznowienia, ulubione trasy i drużyny World | tylko laboratorium | zdanie w polityce prywatności o kodzie drużyny (osoby z tym samym kodem widzą nawzajem swoje czasy, bez nazw), odbiór w sieci z dwoma studiami. Dane są już w mapie danych: znikają z kontem i są w jego kopii |
 | Czesław Next | laboratorium | zostaje pokazem na przykładowych danych |
 | Czesław, prowadzenie ćwiczeń | dopuszczony | nic. Prowadzi mobilność z planu i trening wizyty w studiu |
 | Kalendarz | dopuszczony | nic |
 | Studio OS (obiekt, karnety, zajęcia na żywo, urządzenia) | dopuszczony | niezależny odbiór tego wydania. Część 14 polityki prywatności i umowa ze studiem u prawnika. Bez tej części w polityce moduł zamyka się sam, a zwykłe studio One działa dalej |
 | Czesław, rozmowa o planie i dzienniku | tylko laboratorium | zdanie w polityce prywatności o rozmowach (30 dni), odbiór prywatności na serwerze testowym, decyzja Dyrektora. Odpowiada z danych, bez modelu AI. Model wymaga osobnej, zatwierdzonej zgody |
 | Ulica Miasta Dobra | tylko laboratorium | tekst zgody na udział u prawnika, rozdział w polityce prywatności, decyzja, kto zakłada ulicę w organizacji, odbiór prywatności. Liczy kilometry z dziennika tylko tych osób, które zapisały zgodę, a sumę pokazuje od trzech osób |
-| Wydarzenia Miasta Dobra | niedopuszczony | zapis zgody na udział publiczny w Genesis (tekst u prawnika), bo dziś żyje tylko w sesji; jeden mechanizm sumy po usunięciu konta (`heritage_akcja_odeszli`, a nie druga tabela `u3_suma`); tabele `heritage_ulice_publiczne` i `historia_ulic` w mapie danych; odbiór. Działa w osobnym laboratorium: `node one/universe-lab.mjs <projekt.json>` |
+| Wydarzenia Miasta Dobra | niedopuszczony | zapis zgody na udział publiczny w Genesis (tekst u prawnika), bo dziś żyje tylko w sesji; trwały rejestr uczestników; tabele `heritage_ulice_publiczne`, `historia_ulic` i `u3_suma` (sama liczba osób, które odeszły) w mapie danych; odbiór. Sumę po usunięciu konta trzyma już jeden licznik, `heritage_akcja_odeszli`. Działa w osobnym laboratorium: `node one/universe-lab.mjs <projekt.json>` |
 | Czesław Live (bieg z GPS) | niedopuszczony | zapis do dziennika One zamiast własnej pamięci przeglądarki, zgoda na położenie, odbiór w terenie |
 | Aplikacja na Androida | niedopuszczony | ustalenie, dlaczego Samsung odrzuca instalację |
 
@@ -33,7 +33,7 @@ World, Czesław Next i inne moduły powstają obok One, mają własnych właści
 
 1. **Jedno konto i jedne uprawnienia.** Moduł nie zna konta, sesji ani innych osób. Otwiera go zalogowana osoba w One, a One przekazuje mu tylko to, co wymienia kolumna „czyta”.
 2. **Ramka bez dostępu.** World, Czesław Next i Kalendarz działają w ramce `sandbox="allow-scripts"`, bez sieci, kamery, mikrofonu i położenia. Rozmawiają z One wyłącznie wiadomościami, które One sprawdza.
-3. **Zapis tylko przez One.** Z ramki wychodzą tylko wyniki wirtualne World: polecenie `wynikGry`, a w laboratorium także `atlas` (wyprawa i czasy tras) i `arena`. Nie trafiają do dziennika, odznak, planu ani Miasta Dobra. W drugą stronę World dostaje opis dnia i długości odcinków, bez tempa, tętna i słów trenera. Czesław w rozmowie nie zapisuje niczego w One: czyta poleceniami serwera, sesją pytającego, i zostawia propozycję, którą człowiek zatwierdza sam.
+3. **Zapis tylko przez One.** Z ramki wychodzą tylko wyniki wirtualne World: polecenie `wynikGry`, a w laboratorium także `atlas` (wyprawa, ulubione trasy i czasy tras) i `arena`. Nie trafiają do dziennika, odznak, planu ani Miasta Dobra. W drugą stronę World dostaje opis dnia i długości odcinków, bez tempa, tętna i słów trenera. Czesław w rozmowie nie zapisuje niczego w One: czyta poleceniami serwera, sesją pytającego, i zostawia propozycję, którą człowiek zatwierdza sam.
 4. **Przypięte wydanie.** Każdy plik ma sumę SHA-256 w `one/wersje.json`. Moduł, którego pliki się nie zgadzają, sam staje się niedopuszczony. Pozostałe działają. Rozmowa z Czesławem i Studio OS są częścią wydania, więc pilnuje ich zwykły odbiór.
 5. **Najpierw polityka prywatności.** Moduł z polem `zapowiedz` działa na prawdziwym serwerze dopiero wtedy, gdy polityka ma rozdział o tej nazwie.
 

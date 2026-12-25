@@ -116,13 +116,14 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
       }
       return u
     }
-    // Ta sama osoba w pozostałych organizacjach, w których jest zawodnikiem. Taka sesja żyje tylko w tym wywołaniu, nie wychodzi z serwera
-    // i nie liczy się do limitu otwartych, więc nikogo nie wylogowuje. Korzysta z niej wyłącznie własny kalendarz osoby.
-    function wInnychOrganizacjach(id,fn){
+    // Ta sama osoba w pozostałych swoich rolach. Zawodnik pyta o inne organizacje, w których trenuje, a trener także o te, w których prowadzi.
+    // Taka sesja żyje tylko w tym wywołaniu, nie wychodzi z serwera i nie liczy się do limitu otwartych, więc nikogo nie wylogowuje.
+    // Korzysta z niej wyłącznie własny kalendarz osoby.
+    function wInnychOrganizacjach(id,fn,role=['zawodnik']){
       const u=sprawdz(id)
-      return g.kontekst(u.konto).role.filter(r=>r.rola==='zawodnik'&&r.org!==u.org).map(({org})=>{
-        const s=p.otworz(u.konto,org,'zawodnik')
-        zwiaz(s,u.konto,org,'zawodnik',u.wzmocniona,u.logowanie)
+      return g.kontekst(u.konto).role.filter(r=>role.includes(r.rola)&&(r.org!==u.org||r.rola!==u.rola)).map(({org,rola:r})=>{
+        const s=p.otworz(u.konto,org,r)
+        zwiaz(s,u.konto,org,r,u.wzmocniona,u.logowanie)
         try{return fn(s)}finally{zamknij(s)}
       })
     }

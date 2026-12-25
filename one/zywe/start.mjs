@@ -3,6 +3,7 @@
 //   node one/zywe/start.mjs --przygotuj      tylko buduje albo dogania dzisiejszy dzień
 //   node one/zywe/start.mjs --od-nowa        zaczyna od świeżego studia, dawne zostaje obok jako kopia
 //   --flagship                               drugi klub: BiegaMy Smart Fitness, pełna siłownia z ruchem na żywo (osobny katalog)
+//   node one/zywe/start.mjs --diagnostyka    paczka z błędami serwera dla kogoś, kto naprawia. Bez danych osób, działa też przy otwartym One
 //   --zegarek --port-8191                    do tego próbny zegarek Filipa z dzisiejszym treningiem (Moje konto, Zegarek). Wymaga stałego adresu
 import '../przygotuj.mjs'
 import {spawnSync} from 'node:child_process'
@@ -17,6 +18,11 @@ if(jest('--zegarek')&&!jest('--port-8191')){console.error('Próbny zegarek wymag
 if(jest('--zegarek')&&flagship){console.error('Próbny zegarek jest w studiu Świetlik, bez --flagship.');process.exitCode=1}
 if(!process.exitCode){
   const katalog=process.env.BM_ZYWE??fileURLToPath(new URL('../zywe-lokalne'+(flagship?'-flagship':''),import.meta.url)),stan=join(katalog,'stan.json')
+  if(jest('--diagnostyka')){
+    const plik=(await import('./serwer.mjs')).dziennikBledow(katalog).zapiszPaczke(join(katalog,'diagnostyka'),{usluga:null})
+    console.log('Paczka: '+plik+'\nNie ma w niej danych osób: tylko rodzaje błędów, miejsca w kodzie i liczby.')
+    process.exit(0)
+  }
   if(jest('--od-nowa')&&existsSync(katalog))renameSync(katalog,katalog+'-'+new Date().toISOString().replace(/\D/g,'').slice(0,14))
   console.log(flagship?existsSync(stan)?'Otwieram Flagship Studio. Świeżą historię do dziś zbuduje --od-nowa.':'Buduję Flagship Studio: 500 klientów, 56 stanowisk i pięć tygodni historii. To potrwa półtorej minuty, tylko za pierwszym razem.':existsSync(stan)?'Sprawdzam, co działo się w studiu od ostatniego razu.':'Buduję studio i dziesięć tygodni historii. To potrwa chwilę, tylko za pierwszym razem.')
   const b=spawnSync(process.execPath,['--no-warnings',fileURLToPath(new URL(flagship?'zbuduj-flagship.mjs':'zbuduj.mjs',import.meta.url)),katalog],{stdio:['ignore','inherit','inherit'],timeout:600000,windowsHide:true})
@@ -25,7 +31,7 @@ if(!process.exitCode){
   const {kontaOsob,otworz}=await import('./serwer.mjs')
   const nazwyRol={trener:'trener',zawodnik:'zawodnik',wlasciciel:'właściciel',pracownik:'recepcja'}
   // Na stronie logowania stoją tylko osoby, które warto odwiedzić. Reszta żyje w tle.
-  const trasa=konta=>OSOBY.filter(o=>o.opis).map(o=>{
+  const trasa=konta=>OSOBY.filter(o=>o.opis&&konta.some(k=>k.konto===o.id)).map(o=>{
     const k=konta.find(k=>k.konto===o.id)
     const kolejnosc=['trener','zawodnik','wlasciciel','pracownik']
     return {nazwa:o.nazwa,opis:o.opis,email:k.email,haslo:k.haslo,kod:k.kod,wejscia:kolejnosc.filter(r=>o.role.includes(r)).map(rola=>({org:ORG,rola,nazwa:nazwyRol[rola]}))}

@@ -8,6 +8,7 @@
 //   kopia     co trafia do kopii danych: etykieta, warunek i przekształcenie wiersza. m(numer, rola) zamienia
 //             numery innych osób na "trener 1", "zawodnik 2" itd. Niczyja nazwa nie wychodzi.
 //   osobowe   false z powodem, gdy tabela nie dotyczy osób.
+//   powstaje  tabela, której na starcie nie ma. Zakłada ją dopiero pierwszy zapis, więc bez niego poprzednie wydanie otworzy bazę.
 import {bezTetna} from '../lapy.mjs'
 import {ZGODY_AI} from '../genesis/zdarzenia.mjs'
 import {MAPA_STUDIA} from '../studio/mapa.mjs'
@@ -56,6 +57,8 @@ export const MAPA={
       kopia:{etykieta:'Grupy, do których trener przypisał zawodnika',gdzie:'konto=:k OR trener=:k',wiersz:(r,m)=>({grupa:r.grupa,zawodnik:m(r.konto,'zawodnik'),trener:m(r.trener,'trener')})}},
     notatki_trenera:{kolumny:'org,konto,trener,id,wersja,tekst,dzien,zapisano',usun:'konto=:k OR trener=:k',
       kopia:{etykieta:'Notatki trenera o zawodniku',gdzie:'konto=:k OR trener=:k',wiersz:(r,m)=>({dzien:r.dzien,tekst:r.tekst,zapisano:r.zapisano,zawodnik:m(r.konto,'zawodnik'),trener:m(r.trener,'trener')})}},
+    konsultacje:{kolumny:'org,konto,trener,id,wersja,dzien,od,minuty,forma,odwolal,zapisano',usun:'konto=:k OR trener=:k',powstaje:'z pierwszą konsultacją',
+      kopia:{etykieta:'Konsultacje: dzień, godzina i forma',gdzie:'konto=:k OR trener=:k',wiersz:(r,m)=>({dzien:r.dzien,od:r.od,minuty:r.minuty,forma:r.forma,odwolal:r.odwolal,zawodnik:m(r.konto,'zawodnik'),trener:m(r.trener,'trener')})}},
     bloki_planu:{kolumny:'org,konto,trener,id,wersja,nazwa,rodzaj,od,do,metry_tygodnia,zapisano',usun:'konto=:k',zostaje:{trener:PLAN},
       kopia:zwykla('Bloki planu','konto=:k',{trener:['trener']})},
     rekordy_osobiste:{kolumny:'org,konto,dystans,wersja,czas,dzien,zapisano',usun:'konto=:k',kopia:zwykla('Rekordy wpisane przez zawodnika','konto=:k')},
@@ -78,6 +81,8 @@ export const MAPA={
     czeslaw_rozmowy:{kolumny:'nr,org,konto,osobowosc,kto,tekst,zrodlo,czas',usun:'konto=:k',kopia:zwykla('Rozmowy z Czesławem','konto=:k',{pomin:['nr']})},
     czeslaw_propozycje:{kolumny:'org,konto,rola,id,narzedzie,typ,polecenie,opis,stan,utworzono,rozstrzygnieto,kod',usun:"konto=:k OR json_extract(polecenie,'$.cel')=:k",
       kopia:zwykla('Propozycje Czesława','konto=:k',{pomin:['id','typ','polecenie','kod']})},
+    // Preferencje zatwierdzone przez osobę (etap 8). Bez danych o zdrowiu: zapis ich nie przyjmuje.
+    czeslaw_preferencje:{kolumny:'org,konto,rodzaj,wartosc,zrodlo,zapisano,potwierdzono',usun:'konto=:k',kopia:zwykla('Co Czesław o Tobie pamięta','konto=:k')},
     urzadzenia_push:{kolumny:'org,konto,id,skrot,adres,p256dh,auth,od,bledy',usun:'konto=:k',
       kopia:{etykieta:'Telefony z powiadomieniami',gdzie:'konto=:k',wiersz:r=>({od:r.od,serwer_przegladarki:new URL(r.adres).hostname})}},
     regeneracja:{kolumny:'org,konto,dzien,wersja,sen,hrv,tetno,zapisano',usun:'konto=:k',kopia:zwykla('Sen, HRV i tętno spoczynkowe','konto=:k')},
@@ -144,9 +149,9 @@ export const MAPA={
   // Kolejność ma znaczenie: najpierw to, co zależy od wpisów osoby, potem wpisy, numer profilu na końcu.
   heritage:{
     // World: wyprawa, czasy tras i kod drużyny. Wyniki wirtualne, tylko w laboratorium (moduly.mjs, moduł Arena).
-    u3_stan:{kolumny:'org,konto,dane',usun:'konto=:k',kopia:{etykieta:'World: wyprawa, drużyna i kolor awatara',gdzie:'konto=:k',wiersz:r=>j(r.dane)}},
-    u3_czas:{kolumny:'org,konto,szlak,czas,slad',usun:'konto=:k',kopia:{etykieta:'World: najlepsze czasy tras',gdzie:'konto=:k',wiersz:r=>({trasa:r.szlak,sekundy:r.czas,slad:j(r.slad)})}},
-    u3_odcinki:{kolumny:'org,konto,szlak,nr,czas',usun:'konto=:k',kopia:{etykieta:'World: najlepsze czasy odcinków',gdzie:'konto=:k',wiersz:r=>({trasa:r.szlak,odcinek:r.nr+1,sekundy:r.czas})}},
+    u3_stan:{kolumny:'org,konto,dane',usun:'konto=:k',kopia:{etykieta:'Atlas World: wyprawa z punktem wznowienia, ulubione trasy, odwiedzone miejsca, historia, drużyna i kolor awatara',gdzie:'konto=:k',wiersz:r=>j(r.dane)}},
+    u3_czas:{kolumny:'org,konto,szlak,czas,slad',usun:'konto=:k',kopia:{etykieta:'Duchy World: najlepsze czasy tras',gdzie:'konto=:k',wiersz:r=>({trasa:r.szlak,sekundy:r.czas,slad:j(r.slad)})}},
+    u3_odcinki:{kolumny:'org,konto,szlak,nr,czas',usun:'konto=:k',kopia:{etykieta:'Odcinki World: najlepsze czasy odcinków',gdzie:'konto=:k',wiersz:r=>({trasa:r.szlak,odcinek:r.nr+1,sekundy:r.czas})}},
     hv_zgloszenia:{kolumny:'org,t,id,kto,dane',
       usun:`t='wpisy' AND ${wpisOsoby('hv_zgloszenia')}id) OR t='komentarze' AND EXISTS(SELECT 1 FROM hv_komentarze c WHERE c.org=hv_zgloszenia.org AND c.id=hv_zgloszenia.id
         AND (c.autor=:k OR EXISTS(SELECT 1 FROM hv_wpisy w WHERE w.org=c.org AND w.id=c.rodzic AND w.autor=:k)))`,
