@@ -27,3 +27,9 @@ Porównano komentarzWorld w One i codex/czeslaw-next-intelligence 9adf2a441c2165
 ## Cofnięcie
 
 Zatrzymać pokaz. W oddzielnej kopii laboratoryjnej odtworzyć bazowy SHA wraz z jego przypięciami i uruchomić kontrolę składników i testy. Nie cofać baz ani stanu zgód. W razie konfliktu po zmianach w One połączyć ręcznie panel, start, styl, indeks i listę modułów. Nie kopiować całych starszych plików.
+
+## Kontrola wyłącznika modułu
+
+Cztery nowe adresy World (zycie.mjs, kolekcja.mjs, audio-world.mjs i wieslaw.webp) należą do listy world w one/moduly.mjs. Przy scaleniu zachować je razem z one/skladniki.mjs. Wyłączenie World obejmuje wszystkie cztery. Wpisy pozostałych modułów pozostają bez zmian. Portret korzysta z istniejącego lokalnego pliku One. Laboratorium samodzielne ma wyłącznie statyczny zakres /world/ na pętli zwrotnej.
+
+Weryfikacja obejmuje uruchomienie node one/przygotuj.mjs i testów one/moduly.test.mjs, one/world/test.mjs, one/world/qa/zycie.test.mjs, one/universe-*.test.mjs oraz prób laboratoryjnych z QA-LIVING.md.

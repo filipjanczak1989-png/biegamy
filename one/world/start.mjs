@@ -178,7 +178,7 @@ function mow(t,stan='skupienie',wazne=false){
   if(milczy()||!wazne&&teraz-komunikatOd<Math.max(3,odstep)*1000)return false
   komunikatOd=teraz
   cisza()
-  $('tekst').textContent=t
+  $('tekst').textContent=wazne?'':t
   swiat.opcje.stan=wazne?'spoczynek':({brawo:'gratulacje',witaj:'powitanie',liczy:'wyjasnianie',macha:'motywowanie',zegarek:'namysl'})[stan]??'mowienie'
   $('trener').dataset.stan=swiat.opcje.stan
   if(!document.hidden&&odstep>=0)powiedz(t)
@@ -820,7 +820,12 @@ async function uruchom(){
   }
   $('stop').onclick=koniec
   $('pauza').onclick=()=>{pauza();$('pauza').blur()}
-  window.addEventListener('resize',()=>{swiat.rozmiar();rysuj(0)})
+  // Podczas biegu rysuje wyłącznie pętla gry po sprawdzeniu gotowości karty.
+  window.addEventListener('resize',()=>{
+    if(brakObrazu)return
+    swiat.rozmiar()
+    if(g.s.stan!=='gra')rysuj(0)
+  })
   $('oszczedny').onclick=()=>{
     if(brakObrazu||g.s.stan!=='pauza')return
     $('grafika').value='Low'

@@ -14,7 +14,7 @@ export function kolekcja({id,partia,inst,szlak,grunt,azymut,scena,los,teren,opcj
     const v=(ziemia?grunt:szlak)(m,x)
     v.y+=y
     if(typ.count>=typ.instanceMatrix.count)throw RangeError('Zbyt wiele instancji '+id)
-    if(!gotowe&&id!=='stadion'&&Math.abs(x)<30){
+    if(!gotowe&&id!=='stadion'&&(Math.abs(x)<30||id==='miasto'&&typ===neon)){
       if(!odcinki.has(typ))odcinki.set(typ,[])
       odcinki.get(typ).push([typ.count,m])
     }
@@ -160,7 +160,7 @@ export function kolekcja({id,partia,inst,szlak,grunt,azymut,scena,los,teren,opcj
     for(const m of [42,244,543,735]){
       daj(m,-13,7,48,.85,5,0x1a2539,box,false)
       daj(m,-13,7.6,48,.15,5.2,0xffbd76,neon,false)
-      for(const x of [-27,-6,5]){
+      for(const x of [-27,-6,6.96]){
         daj(m,x,7,.8,20,.8,0x364459,box,false)
         daj(m,x,17,1,.62,1,0xe8561e,neon,false)
       }
@@ -169,22 +169,37 @@ export function kolekcja({id,partia,inst,szlak,grunt,azymut,scena,los,teren,opcj
     const auta=partia(new T.BoxGeometry(),36)
     const lampy=partia(new T.BoxGeometry(),36)
     lampy.material.emissive.set(0xff6a22)
-    animuj=s=>{
+    animuj=(s,noc,profil)=>{
       auta.count=lampy.count=0
       for(let i=0;i<36;i++){
         const d=(s.t*8+i*22.2)%800
+        // Wspólny korytarz komunikacyjny. Rezerwa na trzy wagony i odstęp.
+        const tramwaj=61+(opcje.stabilna?0:s.t+(opcje.odcinek||0)*13)*6
+        if(Math.abs((d-tramwaj%800+1200)%800-400)<20)continue
+        if((profil==='Potato'||profil==='Low')&&(d-s.m+824)%800>116)continue
         daj(d,5.2,.58,1.52,1.04,3.6,i%2?0x7592af:0xaf4747,auta,false)
         daj(d-1.82,5.2,.7,1.38,.13,.06,0xff5124,lampy,false)
       }
-      for(const a of [auta,lampy]){a.instanceMatrix.needsUpdate=true;a.frustumCulled=false}
+      for(const a of [auta,lampy]){
+        a.instanceMatrix.needsUpdate=true
+        if(a.instanceColor)a.instanceColor.needsUpdate=true
+        a.frustumCulled=false
+      }
+    }
+    const niedroga={value:0}
+    const ruch=animuj
+    animuj=(s,noc,profil)=>{
+      niedroga.value=+(profil==='Potato'||profil==='Low')
+      ruch(s,noc,profil)
     }
     teren.material.onBeforeCompile=s=>{
+      s.uniforms.niedroga=niedroga
       s.vertexShader='varying vec3 droga;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\ndroga=position;')
-      s.fragmentShader='varying vec3 droga;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
+      s.fragmentShader='uniform float niedroga; varying vec3 droga;\n'+s.fragmentShader.replace('#include <opaque_fragment>',`
         vec2 p=droga.xz;
-        float a=atan(p.y,p.x)*127.324;
+        float a=niedroga>.5?p.x+p.y:atan(p.y,p.x)*127.324;
         float x=length(p)-127.324;
-        float r=.61+.22*sin(59.*p.x+sin(31.*p.y))+.16*cos(112.*p.y);
+        float r=niedroga>.5?.54:.61+.22*sin(59.*p.x+sin(31.*p.y))+.16*cos(112.*p.y);
         float pole=exp(-abs(mod(a+5.,10.)-5.)*.9);
         outgoingLight+=r*pole*(vec3(.06,.22,.38)*smoothstep(0.,3.4,-x)+vec3(.54,.18,.04)*smoothstep(0.,3.4,x));
         #include <opaque_fragment>

@@ -7,7 +7,8 @@ w,h=map(int,sys.argv[2:4])
 def emit(**v):print(json.dumps(v,ensure_ascii=False),flush=True)
 srv="""import {serwer} from './one/serwer.mjs'
 import {DatabaseSync} from 'node:sqlite'
-const s=serwer(null,null,undefined,null,undefined,null,new DatabaseSync(':memory:')).listen(0,'127.0.0.1',()=>console.log('http://127.0.0.1:'+s.address().port))
+import {seriaSQLite} from './one/seria-sqlite.mjs'
+const s=serwer(null,seriaSQLite(':memory:'),undefined,null,undefined,null,new DatabaseSync(':memory:')).listen(0,'127.0.0.1',()=>console.log('http://127.0.0.1:'+s.address().port))
 process.stdin.resume(); process.stdin.on('end',()=>process.exit(0))"""
 s=sp.Popen(['node','--no-warnings','--input-type=module','-e',srv],stdout=sp.PIPE,stdin=sp.PIPE,text=True)
 url=s.stdout.readline().strip()
@@ -54,6 +55,8 @@ try:
     f.locator('canvas').evaluate("c=>{const t=performance.now();while(performance.now()-t<700){}}")
     expect(f.locator('canvas')).to_have_attribute('data-pauza','klatka')
     emit(stop=f.locator('canvas').get_attribute('data-opoznienie'))
+    p.goto('about:blank')
+    b.close()
     assert not errors,errors
 finally:
  s.stdin.close()

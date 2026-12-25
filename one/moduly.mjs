@@ -12,7 +12,7 @@ export const MODULY=Object.freeze([
   // Mechanika, wyprawy i wznowienia z codex/universe-4, obraz doliny Świetlika z codex/world-beyond-reality (c38d7726), złożone w jedną scenę.
   {id:'world',nazwa:'World',stan:'laboratorium',wlasciciel:'Astra Cloud (mechanika), lokalna Astra (obraz)',galaz:'codex/universe-4',commit:'4be098d49252769028d1c701726abf7da46324a5',
     czyta:'opis dnia z planu i długości jego odcinków, bez danych osoby',zapisuje:'wynik wirtualny na koncie zawodnika',polecenia:['wynikGry'],testy:['one/world/test.mjs'],proby:['--world','world-wyprawa'],
-    adresy:['index.html','start.mjs','gra.mjs','trasy.mjs','swiat.mjs','postac.mjs','portret.mjs','styl.css','atlas.mjs','jezioro.mjs','lokalne.mjs','three.module.js','three.core.js','logo.png'].map(n=>'/world/'+n)},
+    adresy:['index.html','start.mjs','gra.mjs','trasy.mjs','swiat.mjs','postac.mjs','portret.mjs','styl.css','atlas.mjs','jezioro.mjs','zycie.mjs','kolekcja.mjs','audio-world.mjs','wieslaw.webp','lokalne.mjs','three.module.js','three.core.js','logo.png'].map(n=>'/world/'+n)},
   {id:'czeslaw-next',nazwa:'Czesław Next',stan:'laboratorium',...NEXT,czyta:'nic',zapisuje:'nic',polecenia:[],testy:[],proby:[],adresy:['/next.html']},
   {id:'czeslaw-prowadzenie',nazwa:'Czesław prowadzi ćwiczenia',stan:'dopuszczony',...NEXT,czyta:'mobilność z planu i trening wizyty w studiu',zapisuje:'potwierdzone powtórzenia, przez zwykłe polecenia One',polecenia:[],testy:['one/next/test.mjs'],proby:[],
     adresy:['/prowadzenie.mjs','/podcast.html','/podcast.css','/gesty.css','/napis.js','/world/alive.js','/world/alive.css','/world/postac.css','/silnik/']},
