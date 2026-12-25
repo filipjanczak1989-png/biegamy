@@ -134,7 +134,7 @@ Moduły z różnych zespołów pracują na jednym koncie. Stan każdego modułu 
 | Część | Teraz | Dowód |
 |---|---|---|
 | Jedno konto i jedna nazwa | Zmiana w „Moim koncie” jest od razu u trenera, w studiu, w społeczności i w kopii danych. Pseudonim wybrany w społeczności zostaje, a osoba dostaje o tym informację | `jedno-konto.test.mjs` |
-| Jeden kalendarz | „Plan i wykonanie” oraz „Dziś” pokazują razem treningi, starty, zajęcia i rezerwacje stanowisk. Kalendarz tylko czyta. Każdy wpis zmienia się tam, gdzie mieszka | `kalendarz-osoby.test.mjs`, `jedno-konto.test.mjs` |
+| Jeden kalendarz | „Plan i wykonanie” oraz „Dziś” pokazują razem treningi, starty, zajęcia i rezerwacje stanowisk. Także wtedy, gdy trener jest w jednej organizacji, a studio w drugiej. Kalendarz tylko czyta. Każdy wpis zmienia się tam, gdzie mieszka. Dziennik i plan są nadal osobne w każdej organizacji (`hosting/WIELE-ORGANIZACJI.md`, zadanie 6) | `kalendarz-osoby.test.mjs`, `jedno-konto.test.mjs` |
 | Jeden system uprawnień | Zawieszenie konta, odebrana rola i cofnięta zgoda zamykają wszystkie moduły naraz. Kto odszedł ze studia, oddaje przyszłe miejsca na zajęciach i stanowiska w tej samej chwili | `jedno-konto.test.mjs`, `uprawnienia-polecen.test.mjs`, `studio-os-dostep.test.mjs` |
 | Jedno usunięcie | Po skasowaniu konta nie zna go żaden moduł, a jego nazwy nie ma w plikach baz | `jedno-konto.test.mjs`, `convergence-usuwanie.test.mjs` |
 | Instalacja, aktualizacje i praca bez internetu | One instaluje się jako aplikacja, sama się aktualizuje i mówi wprost, gdy nie ma sieci. Nie przechowuje ekranów ani danych osoby | `convergence/PWA.md` |
@@ -477,4 +477,4 @@ Błędy i luki, na których już się sparzyliśmy, zebrane z prac nad dzienniki
 6. Sprawy z części 7 tej strony, które nie blokują Bety: powiadomienia, dawne dane o zdrowiu, radio, gra i pozostałe.
 7. Studio OS w Becie: od pierwszego dnia czy po kilku dniach pracy bez niego. Rekomendacja i powód: `hosting/POWROT.md`.
 8. Wygląd: Signature, jeden z trzech kierunków Klaudiusza IV albo propozycja lokalnej Astry. Do wyboru zostaje Signature.
-9. Co widzi klub, który przekroczył liczbę osób w pakiecie: `hosting/WIELE-ORGANIZACJI.md`, zadanie 5.
+9. Zanim wejdą obce studia i kluby: co widzi klub po przekroczeniu liczby osób w pakiecie i czy bieg należy do osoby, czy do organizacji. `hosting/WIELE-ORGANIZACJI.md`, zadania 5 i 6.

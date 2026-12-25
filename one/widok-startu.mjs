@@ -53,7 +53,7 @@ function trescDnia(p,t,{przycisk,otworz},kalendarz){
   else przycisk(r,treningi.length?'Zobacz trening':t.sam?'Zobacz plan':'Zaplanuj trening',()=>otworz('Plan i wykonanie'),'glowny')
   if(treningi.length&&!zrobione.length&&!poza.length)przycisk(r,'Wpisz wykonanie',()=>otworz('Dziennik treningów'))
   // Zajęcia i rezerwacje z tego samego kalendarza. O starcie mówi sekcja „Na teraz”.
-  const inne=d=>(kalendarz?.wpisy??[]).filter(w=>['zajecia','stanowisko'].includes(w.co)&&w.dzien===d),dzis=inne(t.dzis)
+  const inne=d=>(kalendarz?.wpisy??[]).filter(w=>(['zajecia','stanowisko'].includes(w.co)||w.organizacja)&&w.dzien===d),dzis=inne(t.dzis)
   if(dzis.length){
     const l=el(p,'ul','','sig-dzis-tez')
     l.setAttribute('aria-label','Dziś także')

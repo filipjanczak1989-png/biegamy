@@ -55,6 +55,10 @@ test('jeden kalendarz: brakująca część jest nazwana, a zmiana dostępu zamyk
   assert.deepEqual(licz({},{...p,wykonaj:rzuc(403)}).brakuje,[])
   for(const kod of [401,409])assert.throws(()=>licz({plan:rzuc(kod)}),{kod})
   assert.throws(()=>licz({},{...p,kontekst:()=>({rola:'zawodnik',zablokowane:true})}),{kod:403})
+  // Druga organizacja: jej brak jest nazwany razem z nią, a utracony w tej chwili dostęp do niej nie zamyka kalendarza.
+  const dwie=(zmiany,kod)=>licz({inne:fn=>[fn('druga')],plan:(_,s)=>{if(s==='druga')rzuc(kod)();return {jednostki:[]}},...zmiany},{...p,kontekst:s=>({rola:'zawodnik',nazwa:s==='druga'?'Studio Bór':'Las'})})
+  assert.deepEqual(dwie({},500).brakuje,['plan (Studio Bór)'])
+  for(const kod of [401,409])assert.deepEqual([dwie({},kod).brakuje,dwie({},kod).wpisy],[[],[]])
 })
 
 test('jeden kalendarz nie ma własnej bazy: czyta, a nie zapisuje',()=>{

@@ -34,7 +34,8 @@ const lista=[
   ['innowacje.mjs',"cien:l.length>=PROG_ANONIMOWOSCI?","cien:true?",I],
   ['../platforma.mjs',"if(karnet===undefined)k.wejscia--","k.wejscia--",K],
   ['../platforma.mjs',"if(nr!==karnet)continue\n","\n",K],
-  ['../convergence/tozsamosc.mjs',"if(typ==='pakiet')pakiety?.zapisz(q.org,q.pakiet)","",P]
+  ['../convergence/tozsamosc.mjs',"if(typ==='pakiet')pakiety?.zapisz(q.org,q.pakiet)","",P],
+  ['../convergence/tozsamosc.mjs',"&&g.organizacja(org).stan==='aktywna',403);return {...p.obiektUrzadzenia",",403);return {...p.obiektUrzadzenia",U]
 ]
 const [cz,ile]=/^\d+\/\d+$/.test(process.argv[2]??'')?process.argv[2].split('/').map(Number):[1,1]
 const plikTestu=n=>[fileURLToPath(new URL('../studio-os-'+n+'.test.mjs',import.meta.url))]

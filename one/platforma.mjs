@@ -475,7 +475,10 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     return x
   }
   function zapisz(s,typ){
+    // Czyta to wyłącznie operator platformy, dwanaście ostatnich czynności operatorów. Wpisy pozostałych tylko zajmowałyby pamięć serwera.
+    if(s.rola!=='operator')return
     dziennik.push({kiedy:zegar(),konto:s.konto,org:s.org,rola:s.rola,typ})
+    if(dziennik.length>100)dziennik.splice(0,80)
   }
   // Wersja odczytu trenera jest prywatna dla jego sesji. Cofnięcie
   // nie powinno ujawniać aktywności zawodnika innym pracownikom.

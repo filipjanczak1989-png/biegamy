@@ -23,13 +23,13 @@ export const wynik=w=>[w.metry!=null&&w.metry>0?km(w.metry)+(w.procent.metry!=nu
 // Pozostałe wpisy jednego kalendarza: starty, zajęcia i rezerwacje (kalendarz-osoby.mjs). Zmienia się je tam, gdzie mieszkają, więc prowadzi tam przycisk.
 const EKRAN={start:'Starty',zajecia:'Moje wizyty'}
 const STANY_WPISU={zapisany:'masz miejsce',obecny:'obecność potwierdzona','bez obecności':'bez potwierdzonej obecności',rezerwacja:'zarezerwowane','ukończony':'ukończony'}
-export const opisWpisu=w=>[w.godzina?w.godzina+(w.koniec?'–'+w.koniec:''):w.co==='start'?'Start':'',w.nazwa,w.co==='start'&&w.metry?km(w.metry):'',w.stan==='w kolejce'?'w kolejce, miejsce '+w.pozycja:STANY_WPISU[w.stan]??''].filter(Boolean).join(' · ')
+export const opisWpisu=w=>[w.godzina?w.godzina+(w.koniec?'–'+w.koniec:''):w.co==='start'?'Start':'',w.nazwa,['start','trening'].includes(w.co)&&w.metry?km(w.metry):'',w.stan==='w kolejce'?'w kolejce, miejsce '+w.pozycja:STANY_WPISU[w.stan]??'',w.organizacja].filter(Boolean).join(' · ')
 export function wpisyKalendarza(p,lista,{el,przycisk,otworz}){
   for(const w of lista){
     const r=el(p,'div','','linia sig-wpis')
     r.dataset.kalendarz=w.co
     el(r,'span',opisWpisu(w)).style.overflowWrap='anywhere'
-    if(EKRAN[w.co]&&otworz)przycisk(r,'Otwórz'+(w.co==='start'?' starty':' wizyty'),()=>otworz(EKRAN[w.co]))
+    if(EKRAN[w.co]&&otworz&&!w.organizacja)przycisk(r,'Otwórz'+(w.co==='start'?' starty':' wizyty'),()=>otworz(EKRAN[w.co]))
   }
 }
 // Edytor własnej jednostki. Zwraca treść polecenia albo null, gdy pola są niepełne.
@@ -182,7 +182,8 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api},otworzDziennik
   async function pokaz(){
     const [t,kalendarz]=await Promise.all([api('tydzienPlanu',{...zakres,...(od?{od}:{})}),cel?null:api('mojKalendarz',od?{od}:{})])
     if(!spis.isConnected)return
-    const inne=(kalendarz?.wpisy??[]).filter(w=>w.co!=='trening')
+    // Treningi z tej organizacji stoją niżej jako karty, które można zmieniać. Z innej tylko je widać.
+    const inne=(kalendarz?.wpisy??[]).filter(w=>w.co!=='trening'||w.organizacja)
     od=t.od
     belka.replaceChildren()
     spis.replaceChildren()

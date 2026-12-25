@@ -29,7 +29,7 @@ Stan każdego modułu i powód, gdy nie jest dopuszczony: `MODULY.md`. Poza kata
 
 ## Odtworzenie
 
-Jak w `ODBIOR-RC3.md`, część 1. Różnice: 39 prób Chromium i dwie próby, których bramka nie uruchamia sama:
+Jak w `ODBIOR-RC3.md`, część 1. Różnice: 32 składniki zamiast 28, 39 prób Chromium i dwie próby, których bramka nie uruchamia sama:
 
 ```bash
 node one/hosting/proba-wydan.mjs <czysta kopia 3e2d6845 po „node one/instaluj.mjs”>   # aktualizacja i powrót dwóch prawdziwych wydań
@@ -42,7 +42,7 @@ node one/hosting/pomiar-organizacji.mjs 1 30                                    
 2. **Studio OS** (`studio/`, `uprawnienia-studio.json`). 95 poleceń, osiem rodzajów osób, dwie lokalizacje, dwa studia. Czy recepcja, technik albo trener zobaczą klienta, którego nie powinni. Urządzenie z odebranym kluczem. Kod wejścia użyty dwa razy.
 3. **Oddanie miejsc przy odejściu** (`platforma.mjs`: `zwolnijMiejsca`, `studio/karnety.mjs`: `oddajStanowiska`). Zawieszenie, usunięcie, odebrana rola, powrót. Czy zniknie coś, co się już odbyło.
 4. **Jedna nazwa** (`heritage/most.mjs`: `nazwaKonta`). Pseudonim, dwie organizacje, znaki złożone i rozłożone. Czy z odpowiedzi da się poznać czyjś pseudonim.
-5. **Jeden kalendarz** (`kalendarz-osoby.mjs`). Stara sesja, zmiana roli w trakcie, moduł wyłączony, moduł zepsuty. Czy ktoś zobaczy tydzień bez zajęć i uzna go za pusty.
+5. **Jeden kalendarz** (`kalendarz-osoby.mjs`, `tozsamosc.mjs`: `wInnychOrganizacjach`). Stara sesja, zmiana roli w trakcie, moduł wyłączony, moduł zepsuty. Czy ktoś zobaczy tydzień bez zajęć i uzna go za pusty. Osoba w dwóch organizacjach: czy którakolwiek dowie się o drugiej.
 6. **Aplikacja na telefonie** (`aplikacja.mjs`, `bez-internetu*.mjs`). Czy pracownik zapamięta cokolwiek poza stroną zapasową i planem na życzenie. Nowe wydanie, wyłącznik, wylogowanie na wspólnym telefonie.
 7. **World i Arena** (`szlaki.mjs`, `arena.mjs`). Czy wynik wirtualny dojdzie do dziennika, odznak albo akcji. Czy w Becie powstają tabele albo adresy, których tam nie ma być.
 8. **Strony publiczne** (`publiczne.mjs`, `tresci/`). Treść z katalogu na serwerze, wyszukiwarki poza Betą, wizytówka trenera bez jego decyzji.

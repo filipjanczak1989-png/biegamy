@@ -118,3 +118,11 @@ test('recepcja Czesława: kod z telefonu, imię bez nazwiska i wejście, a ekran
   await x.restart()
   await e.slij('obecnosc',{stan:'gotowe'},99)
 })
+
+test('zamknięte studio: urządzenie, które zostało na ścianie, nie dostaje już niczego',async t=>{
+  const x=await obiekt(t,{drugie:true}),{s}=x,{id}=await x.os('wera','dodajUrzadzenie',{rola:'ekran',nazwa:'Ekran w Borze',lokalizacja:'a'}),{kod}=await x.os('wera','parujUrzadzenie',{id}),{zeton}=(await x.surowe({paruj:kod})).j
+  assert.equal((await x.surowe({zeton,nr:1,zdarzenie:'obecnosc',dane:{stan:'gotowe'}})).s,200)
+  await s.cmd(x.z.obca,'bor','zawodnik',{typ:'opusc',klucz:'o'})
+  await s.cmd(x.z.wera,'bor','wlasciciel',{typ:'zamknijOrganizacje',klucz:'z'})
+  assert.equal((await x.surowe({zeton,nr:2,zdarzenie:'obecnosc',dane:{stan:'gotowe'}})).s,403)
+})

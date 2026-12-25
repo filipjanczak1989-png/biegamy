@@ -16,7 +16,7 @@ $DIR='wspolne-'+$SHA.Substring(0,8)
 git fetch origin codex/one-grand-convergence
 git worktree add --detach "../$DIR" $SHA
 Set-Location "../$DIR"
-node one/instaluj.mjs                              # Sprawdzono składniki 28 Błędy 0
+node one/instaluj.mjs                              # Sprawdzono składniki 32 Błędy 0
 git rev-parse HEAD                                 # ten sam numer
 git status --porcelain --untracked-files=all       # pusto
 ~~~

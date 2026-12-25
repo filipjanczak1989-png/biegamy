@@ -365,7 +365,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       // Jeden kalendarz osoby: plan, starty, zajęcia i rezerwacje z miejsc, które je prowadzą.
       else if(typ==='mojKalendarz'){
         if(!tozsamosc)return res.writeHead(403).end('{}')
-        wynik=kalendarzOsoby(p,sesja,q,{plan:uslugi.plan.tydzienPlanu,starty:uslugi.trener.mojeStarty,
+        wynik=kalendarzOsoby(p,sesja,q,{inne:fn=>p.wInnychOrganizacjach(sesja,fn),plan:uslugi.plan.tydzienPlanu,starty:uslugi.trener.mojeStarty,
           stanowiska:uslugi.studioOs&&!moduly.polecenie('studioOs')?(p,s)=>uslugi.studioOs.polecenie(p,s,{typ:'mojeStudio'}).rezerwacje:null})
       }
       else if(['tydzienPlanu','wlasnyTrening','decyzjaWlasna','przesunTrening','wykonanieTreningu','raportTreningow'].includes(typ)){

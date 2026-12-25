@@ -73,6 +73,39 @@ test('jeden kalendarz i jeden dziennik: ten sam bieg, trening i start widzi zawo
   assert.equal((await s.ok('mojKalendarz',{},await x.sesja('k1'))).wpisy.length,4,'zawodniczka nie traci niczego')
 })
 
+test('jeden kalendarz w dwóch organizacjach: trener w jednej, studio w drugiej, a każda widzi tylko swoje',async t=>{
+  const x=await dom(t,{drugie:true}),{s}=x
+  await s.cmd(x.z.wera,'bor','wlasciciel',{typ:'zapros',konto:'k1',rola:'zawodnik',klucz:'bor-k1'})
+  await s.toz(x.z.k1,{typ:'odpowiedz',org:'bor',rola:'zawodnik',tak:true,klucz:'bor-k1'})
+  x.odNowa()
+  const {wzor}=await x.os('wera','zaplanuj',{nazwa:'Joga w Borze',godzina:'19:00',miejsce:'a',limit:3,rodzaj:'grupowe',minuty:60,od:dzien(3),tygodnie:1})
+  await x.os('wera','wydajKarnet',{klucz:klucz(),konto:'k1',produkt:(await x.os('wera','produkt',{nazwa:'Miesiąc',rodzaj:'czasowy',dni:30,obejmuje:'wszystko'})).id})
+  const las=await x.sesja('k1'),bor=await x.sesja('k1','bor','zawodnik')
+  await s.ok('zapiszMnie',{zajecia:wzor+'-'+dzien(3),cykl:0},bor)
+  const skrot=k=>k.wpisy.map(w=>[w.co,w.nazwa,w.organizacja??null])
+  const wLesie=[['trening','Spokojny bieg'],['zajecia','Interwały'],['stanowisko','Bieżnia 1']],start=['start','Start Ani'],joga=['zajecia','Joga w Borze']
+  assert.deepEqual(skrot(await s.ok('mojKalendarz',{},las)),[...wLesie.map(w=>[...w,null]),[...joga,'Studio Bór'],[...start,null]])
+  assert.deepEqual(skrot(await s.ok('mojKalendarz',{},bor)),[...wLesie.map(w=>[...w,'Studio Las']),[...joga,null],[...start,'Studio Las']])
+  // Druga organizacja nie dowiaduje się niczego: ani trener z Lasu o studiu w Borze, ani Bór o planie i starcie z Lasu.
+  assert.doesNotMatch(JSON.stringify([await s.ok('tydzienPlanu',{cel:'k1'},await x.sesja('tomek')),await s.ok('panelTrenera',{},await x.sesja('tomek'))]),/Joga w Borze|Bór/)
+  assert.doesNotMatch(JSON.stringify([await x.os('wera','klienci'),await x.os('wera','kartoteka',{konto:'k1'}).catch(()=>null)]),/Start Ani|Spokojny bieg|Studio Las/)
+  // Dziesięć otwartych ekranów tej osoby: kalendarz nie zamyka żadnego, choć zagląda do drugiej organizacji.
+  const ekrany=[],ekran=async()=>ekrany.push((await s.toz(x.z.k1,{typ:'wejdz',org:'las',rola:'zawodnik'})).sesja)
+  for(let i=0;i<7;i++)await ekran()
+  for(let i=0;i<3;i++)await s.ok('mojKalendarz',{},bor)
+  await ekran()
+  for(const e of [las,bor,...ekrany])assert.equal((await s.post('kontekst',{},e)).s,200)
+  // Trener z Lasu, który w Borze ćwiczy, ma w kalendarzu tylko to, co robi jako zawodnik.
+  await s.cmd(x.z.wera,'bor','wlasciciel',{typ:'zapros',konto:'tomek',rola:'zawodnik',klucz:'bor-t'})
+  await s.toz(x.z.tomek,{typ:'odpowiedz',org:'bor',rola:'zawodnik',tak:true,klucz:'bor-t'})
+  x.odNowa()
+  assert.deepEqual((await s.ok('mojKalendarz',{},await x.sesja('tomek','bor','zawodnik'))).wpisy,[])
+  // Koniec członkostwa w Borze: w Lesie zostaje reszta kalendarza.
+  await s.cmd(x.z.k1,'bor','zawodnik',{typ:'opusc',klucz:'o'})
+  x.odNowa()
+  assert.deepEqual(skrot(await s.ok('mojKalendarz',{},await x.sesja('k1'))),[...wLesie.map(w=>[...w,null]),[...start,null]])
+})
+
 test('jedne uprawnienia: zawieszone konto i odebrana rola zamykają wszystkie moduły jednym ruchem',async t=>{
   const x=await dom(t,{serwer:{docelowy:false}}),{s}=x
   const wolania=[['mojKalendarz',{}],['treningi',{}],['studioOs',{typ:'mojeStudio'}],['heritage',{typ:'stan'}],['atlas',{op:'stan'}],['czeslawStart',{miejsce:'ogolne'}],['genesis',{typ:'ja'}],['mojeWizyty',{grafik:true}],['rozmowy',{}]]

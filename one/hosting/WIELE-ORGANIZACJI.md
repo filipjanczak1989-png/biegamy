@@ -4,7 +4,7 @@ Stan na 25.12.2026. Beta to najwyżej 20 osób i ten dokument jej nie zmienia. O
 
 ## W skrócie
 
-- **Jedna instalacja obsługuje wiele organizacji już dziś.** Osoba ma jedno konto, profil i kalendarz, także gdy należy do klubu i do studia.
+- **Jedna instalacja obsługuje wiele organizacji już dziś.** Kto biega u trenera i ćwiczy w studiu, ma jedno konto, jedną nazwę i jeden kalendarz. Dziennik treningów i plan są osobne w każdej organizacji, bo trener widzi tylko swoją (zadanie 6).
 - **Bezpieczna granica tego wydania: 30 organizacji i 1500 osób na jednym serwerze z dwoma rdzeniami.** To pomiar, nie szacunek.
 - **Dwie rzeczy rosną razem z liczbą wszystkich ludzi na serwerze** i trzeba je zmienić przed setną organizacją: dziennik wizyt i odświeżanie ról.
 - **Serwera nie dzielimy na organizacje**, dopóki pomiar tego nie wymusi. Podział rozbiłby jedno konto i jeden kalendarz.
@@ -61,6 +61,11 @@ Przejścia na inną bazę danych dziś nie zalecam. Kosztowałoby więcej niż z
 4. **Eksport i odtworzenie jednej organizacji.** Klaudiusz I. Dziś kopia obejmuje całą instalację, więc nie da się cofnąć jednego klubu bez cofania pozostałych ani przenieść klienta do osobnej instalacji. To warunek etapu C dla kogoś, kto już pracuje w One.
 5. **Limit osób w pakiecie.** Klaudiusz I. Pakiet ma liczbę zawodników i trenerów, ale przyjęcie zaproszenia jej nie sprawdza. Pilnowane są tylko lokalizacje i urządzenia. Najpierw decyzja Filipa, co widzi klub po przekroczeniu.
 
+6. **Jeden dziennik osoby w kilku organizacjach.** Decyzja Filipa, potem lokalna Astra i Klaudiusz I.
+   - Dziś bieg zapisany w klubie nie istnieje w studiu i odwrotnie. Forma, kilometry i odznaki liczą się w każdej organizacji osobno, a zegarek łączy się z jedną.
+   - Propozycja: bieg należy do osoby, a organizacja widzi go tylko za jej zgodą, tak jak dziś trener. Kalendarz już tak działa: osoba widzi całość, a żadna organizacja nie dowiaduje się o drugiej.
+   - W Becie nie ma to znaczenia, dopóki działa w niej jedna organizacja.
+
 ## Zanim wejdą obce organizacje
 
 | Co | Kto | Stan |
@@ -70,7 +75,7 @@ Przejścia na inną bazę danych dziś nie zalecam. Kosztowałoby więcej niż z
 | Druga osoba, która umie obsłużyć serwer | Filip | brak |
 | Wsparcie i godziny | Filip | nieustalone |
 | Regulamin dla firm i cennik | Filip i prawnik | brak. One nie nalicza i nie fakturuje |
-| Zadania 1, 2 i 5 | jak wyżej | do zrobienia |
+| Zadania 1, 2, 5 i 6 | jak wyżej | do zrobienia |
 | Próba pod obciążeniem na docelowym serwerze | Klaudiusz I | po zakupie serwera |
 
 ## Co chroni organizacje przed sobą

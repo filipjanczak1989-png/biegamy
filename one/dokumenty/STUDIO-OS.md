@@ -92,7 +92,7 @@ Istniejące zapisy dziennika wizyt czytają się bez zmian. Wpis z polem `karnet
 
 - Testy: `node --test one/studio-os-*.test.mjs` (Node 24, `TZ=Europe/Warsaw`).
 - Obieg w Chromium: `node one/convergence/proby.mjs studio-os`. Jeden dzień studia z dwoma miesiącami historii: właścicielka, recepcja, trener, technik, klienci na telefonach, operator i cztery urządzenia naraz, potem pierwszy dzień pustego studia.
-- Mutacje: `node one/studio/mutacje.mjs` psuje po kolei 29 zabezpieczeń i sprawdza, że testy to widzą. Zapisuje w plikach, więc uruchamiaj w osobnej kopii kodu.
+- Mutacje: `node one/studio/mutacje.mjs` psuje po kolei 30 zabezpieczeń i sprawdza, że testy to widzą. Zapisuje w plikach, więc uruchamiaj w osobnej kopii kodu.
 - Kod QR: 202 losowe kody odczytane dwoma niezależnymi czytnikami (ZXing 202 z 202, OpenCV 200 z 202).
 
 | Etapy | Zmiana |

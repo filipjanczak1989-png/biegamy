@@ -112,6 +112,16 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
       }
       return u
     }
+    // Ta sama osoba w pozostałych organizacjach, w których jest zawodnikiem. Taka sesja żyje tylko w tym wywołaniu, nie wychodzi z serwera
+    // i nie liczy się do limitu otwartych, więc nikogo nie wylogowuje. Korzysta z niej wyłącznie własny kalendarz osoby.
+    function wInnychOrganizacjach(id,fn){
+      const u=sprawdz(id)
+      return g.kontekst(u.konto).role.filter(r=>r.rola==='zawodnik'&&r.org!==u.org).map(({org})=>{
+        const s=p.otworz(u.konto,org,'zawodnik')
+        zwiaz(s,u.konto,org,'zawodnik',u.wzmocniona,u.logowanie)
+        try{return fn(s)}finally{zamknij(s)}
+      })
+    }
     function odnow(id){
       const u=uchwyty.get(id)
       if(u&&rola(u.konto,u.org,u.rola))u.rewizja=g.kontekst(u.konto).rewizja
@@ -213,11 +223,11 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
     }
     // Nieznane Genesis konto nie jest oferowane do logowania.
     const dostepne=()=>{odswiez();return p.dostepne().filter(k=>rola(k.id,k.org,k.rola))}
-    return {...p,otworz,przelacz,zamknij,wykonaj,kontekst,dostepne,mojaNazwa:id=>nazwaOsoby(sprawdz(id).konto),tetnoZaZgoda:zdrowie.wlaczone,
+    return {...p,otworz,przelacz,zamknij,wykonaj,kontekst,dostepne,wInnychOrganizacjach,mojaNazwa:id=>nazwaOsoby(sprawdz(id).konto),tetnoZaZgoda:zdrowie.wlaczone,
       potwierdzone:id=>{sprawdz(id);return p.potwierdzone(id)},
       // Port Studio OS. Po zmianie struktury obiektu One przyjmuje ją od razu, tą samą drogą co zmianę ról.
       obiekt:id=>{sprawdz(id);return {...p.obiekt(id),nazwaKonta:nazwaOsoby,przyjmij:()=>p.przyjmij(dane())}},
-      obiektUrzadzenia:(org,miejsca)=>{odswiez();wymagaj(g.spis(SYSTEM).organizacje.includes(org),403);return {...p.obiektUrzadzenia(org,miejsca),nazwaKonta:nazwaOsoby}},
+      obiektUrzadzenia:(org,miejsca)=>{odswiez();wymagaj(g.spis(SYSTEM).organizacje.includes(org)&&g.organizacja(org).stan==='aktywna',403);return {...p.obiektUrzadzenia(org,miejsca),nazwaKonta:nazwaOsoby}},
       podopieczni:id=>{sprawdz(id);return p.podopieczni(id)},
       sladDziennika:(id,konto)=>{sprawdz(id);return p.sladDziennika(id,konto)},
       biegiDoPorownania:(id,konto)=>{sprawdz(id);return p.biegiDoPorownania(id,konto)},
