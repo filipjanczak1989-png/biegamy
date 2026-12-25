@@ -1,3 +1,4 @@
+import {share} from './design3/share.mjs'
 import {celTygodnia} from '/cele.mjs'
 import {prosbaOZgode} from '/odczucia.mjs'
 import {pusty} from '/signature.mjs'
@@ -29,7 +30,8 @@ const maStudioOs=globalThis.document?.documentElement?.hasAttribute('data-studio
 async function studioOs(){
   zamknijModul()
   otwarty=new AbortController()
-  await (await import('/studio/widok.mjs')).studioOs({root,el,przycisk,api,pokaz,sygnal:otwarty.signal},{operator:root.dataset.rola==='operator'})
+  await (await import('/studio/widok.mjs')).studioOs({root,el,przycisk,api,pokaz,sygnal:otwarty.signal,
+    rozmowa:document.documentElement.hasAttribute('data-czeslaw')&&['zawodnik','trener','wlasciciel','pracownik'].includes(root.dataset.rola)?()=>sekcja('Czesław'):null},{operator:root.dataset.rola==='operator'})
 }
 let otwarty
 function zamknijModul(){
@@ -131,7 +133,10 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
     if(gra&&w?.typ==='wynik'){
       try{
         const r=await api('wynikGry',{kanal,nr:++kolejnosc,punkty:w.punkty,metry:w.metry,zrodlo:w.zrodlo})
-        if(!sygnal.aborted)opis.textContent='Wynik wirtualny zapisany · '+r.punkty+' pkt · '+r.metry+' m'
+        if(!sygnal.aborted){
+          opis.textContent='Wynik wirtualny zapisany · '+r.punkty+' pkt · '+r.metry+' m'
+          share(opis,'World · wynik wirtualny',[['Wirtualnie',r.metry+' m'],['Punkty',String(r.punkty)]],'gory')
+        }
       }catch{opis.textContent='Nie potwierdzono wyniku gry. Sprawdź profil.'}
     }
   },{signal:sygnal})
@@ -183,7 +188,7 @@ function znak(b){
   b.prepend(svg)
 }
 // Menu w stałych grupach. Nazwa spoza listy (na przykład nowa wizyta albo seria mobilności) trafia na początek, do spraw na dziś.
-const GRUPY_MENU=[['Na dziś',['Mój dzień','Czesław']],['Plan i trening',['Kalendarz','Plan i wykonanie','Dziennik treningów','Generator planu','Starty','Historia']],['Wyniki',['Forma i analiza','Profil sportowy','Porównywarka','Cele','Wyzwania','Odznaki']],
+const GRUPY_MENU=[['Na dziś',['Mój dzień','Wiesław','Czesław']],['Plan i trening',['Kalendarz','Plan i wykonanie','Dziennik treningów','Generator planu','Starty','Historia']],['Wyniki',['Forma i analiza','Profil sportowy','Porównywarka','Cele','Wyzwania','Odznaki']],
   ['Zdrowie i jedzenie',['Jedzenie','Dziennik żywieniowy','Ból i dyskomfort']],['Ludzie',['Wiadomości','Powiadomienia','Społeczność','Pojedynki','Miasto Dobra','Profil']]]
 function grupujMenu(menu){
   const wszystkie=[...menu.children],znane=GRUPY_MENU.flatMap(g=>g[1])
@@ -222,7 +227,7 @@ async function sciezki(a,datowane){
     przycisk(menu,typ,()=>sekcja(typ))
   }
   if(!lokalny&&document.documentElement.hasAttribute('data-heritage'))for(const t of ['Plan i wykonanie','Dziennik treningów','Forma i analiza','Dziennik żywieniowy','Ból i dyskomfort','Profil sportowy','Porównywarka','Profil','Cele','Wyzwania','Pojedynki','Starty'])przycisk(menu,t,()=>sekcja(t))
-  if(!lokalny&&document.documentElement.hasAttribute('data-czeslaw'))przycisk(menu,'Czesław',()=>sekcja('Czesław'))
+  if(!lokalny&&document.documentElement.hasAttribute('data-czeslaw'))przycisk(menu,'Wiesław',()=>sekcja('Czesław'))
   if(!lokalny&&a.studio)przycisk(menu,'Moje wizyty',()=>sekcja('Moje wizyty'))
   if(!lokalny&&a.studio&&maStudioOs)przycisk(menu,'Moje studio',studioOs)
   if(!lokalny&&(a.zgoda||beta)){
@@ -608,7 +613,7 @@ async function trener(k){
     przycisk(praca,'Poranny przegląd',()=>sekcja('Poranny przegląd'),'glowny')
     przycisk(praca,'Zespół',()=>sekcja('Zespół'))
     przycisk(praca,'Kalendarz',()=>sekcja('Kalendarz'))
-    if(document.documentElement.hasAttribute('data-czeslaw'))przycisk(praca,'Czesław',()=>sekcja('Czesław'))
+    if(document.documentElement.hasAttribute('data-czeslaw'))przycisk(praca,'Wiesław',()=>sekcja('Czesław'))
     przycisk(praca,'Warsztat planów',()=>sekcja('Warsztat planów'))
     przycisk(praca,'Porównanie zawodników',()=>sekcja('Porównanie zawodników'))
     if(maStudioOs&&k?.studio)przycisk(praca,'Zajęcia w studiu',studioOs)
