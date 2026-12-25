@@ -9,9 +9,16 @@ const dwa=n=>String(n).padStart(2,'0')
 export const czas=s=>s>=3600?Math.floor(s/3600)+':'+dwa(Math.floor(s%3600/60))+':'+dwa(s%60):Math.floor(s/60)+':'+dwa(s%60)
 export const dodaj=(d,n)=>new Date(Date.parse(d)+n*86400000).toISOString().slice(0,10)
 export const dzienPl=d=>new Date(d+'T12:00:00Z').toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'long',timeZone:'UTC'})
+// W liście, która sięga innych lat, rok stoi przy dacie tylko wtedy, gdy nie jest bieżący.
+export const dzienZRokiem=d=>new Date(d+'T12:00:00Z').toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'long',...(d.slice(0,4)===dzis().slice(0,4)?{}:{year:'numeric'}),timeZone:'UTC'})
 export const dzis=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
 const kiedy=ms=>new Date(ms).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Warsaw'})
 export const opis=j=>[j.typ,j.minuty?j.minuty+' min':celBiegu(j.metry,czasPlanu(j)),j.odcinki?rozpisz(j.odcinki).opis:'',j.opis].filter(Boolean).join(' · ')
+// Odcinki do przeczytania na stadionie: liczba, a za nią, co z nią zrobić. Te same dane co opis(), inny układ.
+export const odcinkiDnia=l=>l.map(w=>{
+  const n=w.powtorzenia??1,ile=w.sekundy?w.sekundy<60?w.sekundy+' s':czas(w.sekundy)+' min':w.metry>=1000?km(w.metry):w.metry+' m',przerwa=w.truchtSek?w.truchtSek+' s truchtu':w.postojSek?w.postojSek+' s postoju':w.przerwa?(w.przerwa>=1000?km(w.przerwa):w.przerwa+' m')+' truchtu':''
+  return [(n>1?n+' × ':'')+ile,[w.rodzaj.toLowerCase()+(w.tempo?' po '+czas(w.tempo)+(w.tempoDo?' do '+czas(w.tempoDo):'')+'/km':''),n>1&&przerwa?'między nimi '+przerwa:'',w.strefa?'strefa tętna '+w.strefa:'',w.kadencja?w.kadencja+' kroków/min':''].filter(Boolean).join(', ')]
+})
 const STANY={wykonany:'Wykonany',niewykonany:'Niewykonany',zaplanowany:'Zaplanowany','brak danych':'Brak danych o wykonaniu',odpoczynek:''}
 const SPOSOBY={plik:'z pliku FIT',wybór:'wskazany przez zawodnika',automat:'rozpoznany po dniu i rodzaju',seria:'mobilność z Czesławem'}
 export const ile=(n,a,b,c)=>n+' '+(n===1?a:n%10>1&&n%10<5&&(n%100<12||n%100>14)?b:c)
@@ -285,7 +292,7 @@ export async function zestawienie(root,cel,{el,przycisk,lista,api}){
     if(!data.reportValidity())return 'Wybierz dzień.'
     const [od,koniec]=granice(data.value,okres.value),x=await api('raportTreningow',{...(cel?{cel}:{}),od,do:koniec})
     wynikRaportu.replaceChildren()
-    el(wynikRaportu,'h3',od+' – '+koniec)
+    el(wynikRaportu,'h3',dzienPl(od)+' – '+dzienPl(koniec))
     wierszeRaportu(wynikRaportu,x,{el})
     if(x.plan.jednostek){el(wynikRaportu,'h3','Plan i wykonanie');porownanie(wynikRaportu,x.grupy,{el})}
     planRaportu(wynikRaportu,x.plan,{el})
@@ -296,7 +303,7 @@ export async function zestawienie(root,cel,{el,przycisk,lista,api}){
       el(d,'summary','Tydzień po tygodniu · '+x.tygodnie.length)
       for(const t of x.tygodnie){
         const l=el(d,'div','','linia'),g=Object.entries(GRUPY).filter(([k])=>t.grupy[k].ile).map(([k,n])=>n+' '+(t.grupy[k].metry?km(t.grupy[k].metry)+' · ':'')+czas(t.grupy[k].czas))
-        el(l,'b',t.od+' – '+t.do+(t.pelny?'':' · niepełny'))
+        el(l,'b',dzienPl(t.od)+' – '+dzienPl(t.do)+(t.pelny?'':' · niepełny'))
         el(l,'span',(g.join(' / ')||'brak treningów')+(t.plan.jednostek?' · plan '+t.plan.wykonane+' z '+t.plan.jednostek:''))
       }
     }

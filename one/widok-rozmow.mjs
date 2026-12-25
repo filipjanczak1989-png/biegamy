@@ -75,6 +75,7 @@ export function wyslijZeZdjeciem(r,adres,pole,{el,api}){
   }}
 }
 
+const dzienWiadomosci=d=>new Date(d+'T12:00Z').toLocaleDateString('pl-PL',{day:'numeric',month:'long',timeZone:'UTC'})
 const skrot=o=>!o.ostatnia?'Bez wiadomości':(o.ostatnia.wlasna?'Ty: ':'')+(o.ostatnia.tekst||'Wiadomość usunięta')
 export function listaZawodnikow(root,dane,{el,przycisk},otworz){
   const s=el(root,'section')
@@ -82,7 +83,7 @@ export function listaZawodnikow(root,dane,{el,przycisk},otworz){
   el(s,'h2','Zawodnicy')
   if(!dane.zawodnicy.length)el(s,'p','Pisać możesz ze znajomymi. Zaprosisz ich w „Profil”, w części „Osoby w organizacji”.')
   for(const o of dane.zawodnicy){
-    const a=el(s,'div','','wiersz'),opis=el(a,'div')
+    const a=el(s,'div','','wiersz sig-wiersz'),opis=el(a,'div')
     el(opis,'strong',o.nazwa+(o.nowe?' · nowe: '+o.nowe:''))
     el(opis,'p',skrot(o),'sub')
     przycisk(a,'Rozmowa · '+o.nazwa,()=>otworz({z:o.id}))
@@ -169,10 +170,10 @@ export async function widokRozmowTrenera({root,el,przycisk,api},otworz){
   const {podopieczni}=await api('rozmowy',{})
   if(!podopieczni.length)el(root,'p','Nie masz jeszcze podopiecznych ze zgodą na plan i treningi.')
   for(const o of podopieczni){
-    const a=el(root,'div','','wiersz'),opis=el(a,'div')
+    const a=el(root,'div','','wiersz sig-wiersz'),opis=el(a,'div')
     opis.dataset.rozmowca=o.nazwa
     el(opis,'strong',o.nazwa+(o.nowe?' · nowe: '+o.nowe:''))
-    el(opis,'p',skrot(o)+(o.ostatnia?' · '+o.ostatnia.dzien:''),'sub')
+    el(opis,'p',skrot(o)+(o.ostatnia?' · '+dzienWiadomosci(o.ostatnia.dzien):''),'sub')
     przycisk(a,'Rozmowa · '+o.nazwa,()=>otworz('Wiadomości',o.id))
   }
   await ustawienia(root,{el,przycisk,api},()=>otworz('Rozmowy',null))
@@ -224,6 +225,16 @@ export async function wlaczTelefon(kluczSerwera,api,{nawigator=navigator,powiado
 }
 
 // Centrum powiadomień zawodnika: wszystko, co nowe, w jednym miejscu, z przejściem tam, gdzie się to załatwia.
+// Zdarzenia tego samego rodzaju stoją w jednym wierszu. Kto wraca po tygodniu, nie przewija czterdziestu razy tego samego zdania.
+export const WIELE={'Zdobyta odznaka':'Zdobyte odznaki','Komentarz':'Komentarze','Przyjęte zaproszenie':'Przyjęte zaproszenia','Zaproszenie do znajomych':'Zaproszenia do znajomych','Nowy obserwujący':'Nowi obserwujący','Osiągnięty cel':'Osiągnięte cele','Ukończone wyzwanie':'Ukończone wyzwania','Zaproszenie do pojedynku':'Zaproszenia do pojedynku','Rozstrzygnięcie pojedynku':'Rozstrzygnięte pojedynki'}
+export function noweZdarzenia(p,zdarzenia,{el,przycisk,przeczytaj,dalej,odznaki}){
+  for(const [typ,l] of Object.entries(Object.groupBy(zdarzenia.filter(z=>z.nowa),z=>z.typ))){
+    const a=el(p,'div','','wiersz sig-wiersz'),ost=l.map(z=>z.czas).filter(Boolean).sort().at(-1)
+    el(a,'p',(l.length>1?(WIELE[typ]??typ)+' · '+l.length:typ)+(ost?' · '+kiedy(ost):''))
+    if(typ==='Zdobyta odznaka'&&odznaki)przycisk(a,'Zobacz odznaki',odznaki)
+    przycisk(a,'Przeczytano · '+typ,async()=>{for(const z of l)await przeczytaj(z.nr);await dalej()})
+  }
+}
 export async function widokPowiadomien(n,otworz,dalej){
   const {root,el,przycisk,api}=n,info=await api('powiadomienia'),{zdarzenia,wstrzymane}=await api('zdarzenia',{}),nowe=zdarzenia.filter(z=>z.nowa)
   if(wstrzymane)el(root,'p','Zdarzenia oczekują na decyzję o imporcie.','uwaga')
@@ -233,15 +244,11 @@ export async function widokPowiadomien(n,otworz,dalej){
   const wpisy=[[info.nowe,'Wiadomości od trenera','Wiadomości'],[info.znajomi,'Wiadomości od zawodników','Wiadomości'],[info.odpowiedzi,'Odpowiedzi trenera na oceny biegów','Wiadomości'],
     [info.podTreningami,'Odpowiedzi trenera pod treningami','Dziennik treningów'],[info.biegi?.nieprzeczytane,'Zmiany w planie od trenera','Historia']].filter(w=>w[0])
   for(const [ile,nazwa,ekran] of wpisy){
-    const a=el(s,'div','','wiersz')
+    const a=el(s,'div','','wiersz sig-wiersz')
     el(a,'p',nazwa+' · '+ile)
     przycisk(a,'Otwórz · '+nazwa,()=>otworz(ekran))
   }
-  for(const z of nowe){
-    const a=el(s,'div','','wiersz')
-    el(a,'p',z.typ+(z.czas?' · '+kiedy(z.czas):''))
-    przycisk(a,'Przeczytano · '+z.typ,async()=>{await api('zdarzenia',{nr:z.nr});await dalej()})
-  }
+  noweZdarzenia(s,nowe,{el,przycisk,przeczytaj:nr=>api('zdarzenia',{nr}),dalej,odznaki:()=>otworz('Odznaki')})
   if(nowe.length>1)przycisk(s,'Oznacz zdarzenia jako przeczytane · '+nowe.length,async()=>{
     for(const z of nowe)await api('zdarzenia',{nr:z.nr})
     await dalej()

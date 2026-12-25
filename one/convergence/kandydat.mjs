@@ -115,7 +115,7 @@ export const BRAMKI=[
   {nazwa:'docelowy kontrakt FIT',polecenie:node('one/convergence/proba-kontraktu-fit.mjs'),dowod:zawiera(/^OK · docelowy kontrakt[\s\S]+^OK · testy bramki One.+$/m)},
   {nazwa:'hosting: HTTPS, kopie, lustro, nadzór',polecenie:['unshare','-rn','python3','one/hosting/bez-sieci.py',...node('one/hosting/proba.mjs')],
     dowod:log=>({ok:/^Hosting: 13 z 13 kroków/m.test(log)&&/^Sieć zewnętrzna: niedostępna$/m.test(log),wynik:log.match(/^Hosting: \d+ z \d+/m)?.[0]??'brak dowodu'})},
-  {nazwa:'Chromium pod izolacją',polecenie:node('one/convergence/proby.mjs'),dowod:zawiera(new RegExp('^Wszystkie próby czyste: '+(39-OBOK.proby.length)+'$','m'))},
+  {nazwa:'Chromium pod izolacją',polecenie:node('one/convergence/proby.mjs'),dowod:zawiera(new RegExp('^Wszystkie próby czyste: '+(40-OBOK.proby.length)+'$','m'))},
   // Potrzebuje Postgresa 15, 16 albo 17 na tym komputerze. Baza powstaje na czas próby i znika.
   {nazwa:'przejście ze starego BiegaMy.run i powrót',polecenie:node('one/migracja/polecenie.mjs','proba'),dowod:zawiera(/^PRZEJŚCIE: 15 z 15 kroków.+$/m)}
 ]

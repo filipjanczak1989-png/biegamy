@@ -110,7 +110,8 @@ export function rozmowy(db,{skrzynka,wyslij,poWiadomosci=()=>{},wyciszona=()=>fa
         return {podopieczni,nowe:wyciszona(k.org,k.konto,'trener')?0:podopieczni.reduce((n,o)=>n+o.nowe,0)}
       }
       zawodnik(p,s)
-      return {trener:p.rozmowa(s,k.konto)?skrzynka(p,s,k.konto):null,zawodnicy:lista(p,k).map(o=>{
+      const prowadzi=p.rozmowa(s,k.konto)
+      return {trener:prowadzi?skrzynka(p,s,k.konto):null,...(prowadzi===k.konto?{samTrener:true}:{}),zawodnicy:lista(p,k).map(o=>{
         const w=ostatnia.get(k.org,o.relacja)
         return {id:o.id,nazwa:o.nazwa,nowe:nowaOd(k,o),ostatnia:w?{nr:w.nr,czas:w.czas,wlasna:w.autor===k.konto,tekst:w.stan==='jest'?w.tekst.slice(0,80):''}:null}
       }).sort((a,b)=>(b.ostatnia?.nr??0)-(a.ostatnia?.nr??0))}

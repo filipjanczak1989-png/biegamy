@@ -14,7 +14,12 @@ async function sekcja(typ,cel=null,od=null){
   }
   zamknijModul()
   otwarty=new AbortController()
-  await widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal:otwarty.signal,od,generator:generatorPlanu})
+  await widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal:otwarty.signal,od,generator:generatorPlanu,doWorld})
+}
+// World otwarty z innego miejsca niż ekran startowy („Dziś”, rozmowa z Czesławem) dostaje ten sam plan dnia.
+async function doWorld(){
+  const a=await api('wlasne',{tydzien:true}),stan=await api('seria'),{tydzien}=await api('dzien')
+  await pokazModul('World',a,stan,undefined,tydzien.biegowy)
 }
 // Wspólny start w World. Serwer włącza go tylko w laboratorium (moduly.mjs).
 const maArene=globalThis.document?.documentElement?.hasAttribute('data-atlas')??false
@@ -74,13 +79,18 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
     if(sygnal.aborted)return
     biegi=d.tydzien.biegowy.map(lista=>lista.map(planKalendarza))
   }
-  const opis=el(root,'p',gra?'Tylko wirtualne punkty. Bez kilometrów sportowych i charytatywnych.':
+  const opis=el(root,'p',gra?LABORATORIUM?.World?'':'Tylko wirtualne punkty. Bez kilometrów sportowych i charytatywnych.':
     tydzien?'Plan zatwierdzony · dystanse zaplanowane przez trenera. Tylko odczyt.':
     'Osobne dane demonstracyjne Next. Kamera, mikrofon i połączenia zewnętrzne są wyłączone.')
   opis.setAttribute('role','status')
   const okno=el(root,'iframe')
   okno.title=nazwa
   okno.setAttribute('sandbox','allow-scripts')
+  if(gra){
+    // Najpierw gra, pod nią wyjaśnienie i stan zapisu. Przycisk „Rozpocznij” mieści się dzięki temu na ekranie.
+    root.append(...root.querySelectorAll(':scope>.uwaga'),opis)
+    if(okno.requestFullscreen)przycisk(gora,'Pełny ekran',()=>okno.requestFullscreen().catch(()=>'Przeglądarka nie pozwoliła na pełny ekran. Spróbuj klawiszem F11.')).classList.add('na-koniec')
+  }
   const strona=gra?'/world/index.html':tydzien?'/tydzien.html':'/next.html'
   const sprawdz=await fetch(strona,{method:'HEAD',signal:sygnal})
   if(!sprawdz.ok){
@@ -97,7 +107,7 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
     if(gra&&['gotowyWorld','etap','duch'].includes(w?.typ)&&document.documentElement.hasAttribute('data-atlas')){
       try{
         const stan=await api('atlas',w?.typ==='gotowyWorld'?{op:'stan'}:w?.typ==='duch'?{op:'duch',klucz:w.klucz,slad:w.slad}:{op:'etap',z:w.z})
-        if(!sygnal.aborted&&sesja===aktualna)okno.contentWindow.postMessage({typ:'atlas',stan:{etap:stan.etap,duchy:stan.duchy}},'*')
+        if(!sygnal.aborted&&sesja===aktualna)okno.contentWindow?.postMessage({typ:'atlas',stan:{etap:stan.etap,duchy:stan.duchy}},'*')
       }catch{if(!sygnal.aborted)opis.textContent='Archiwum World niedostępne. Gra działa w tej sesji.'}
     }
     if(gra&&w?.typ==='arena'&&startAreny?.sesja===aktualna){
@@ -106,14 +116,14 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
     }
     if(gra&&w?.typ==='gotowyWorld'&&startAreny?.sesja===aktualna){
       const r=await api('arena',{op:'widok',kod:startAreny.kod}).catch(()=>null)
-      if(!sygnal.aborted&&r?.moj&&r.za!==null)okno.contentWindow.postMessage({typ:'arena',za:r.za},'*')
+      if(!sygnal.aborted&&r?.moj&&r.za!==null)okno.contentWindow?.postMessage({typ:'arena',za:r.za},'*')
     }
     if(gra&&w?.typ==='gotowyWorld'){
-      const dzis=datowane?.[postep.dzien]?.map(w=>w.typ+(w.minuty?' '+w.minuty+' min':w.metry?' '+w.metry+' m':'')).join(' + ')||a.plan[postep.dzien]
-      if(typeof dzis==='string'&&dzis)okno.contentWindow.postMessage({typ:'planWorld',odcinki:datowane?.[postep.dzien]?.flatMap(w=>w.odcinki??(w.metry?[{rodzaj:w.typ,metry:w.metry}]:[])).map(({rodzaj,metry,sekundy,powtorzenia,przerwa,truchtSek,postojSek})=>({rodzaj,metry,sekundy,powtorzenia,przerwa,truchtSek,postojSek})),plan:'Dziś w planie: '+dzis+'. Symulacja nie zamyka treningu.'},'*')
+      const dzis=datowane?.[postep.dzien]?.map(w=>w.typ+(w.minuty?' '+w.minuty+' min':w.metry?' '+km(w.metry):'')).join(' + ')||a.plan[postep.dzien]
+      if(typeof dzis==='string'&&dzis)okno.contentWindow?.postMessage({typ:'planWorld',odcinki:datowane?.[postep.dzien]?.flatMap(w=>w.odcinki??(w.metry?[{rodzaj:w.typ,metry:w.metry}]:[])).map(({rodzaj,metry,sekundy,powtorzenia,przerwa,truchtSek,postojSek})=>({rodzaj,metry,sekundy,powtorzenia,przerwa,truchtSek,postojSek})),plan:'Dziś w planie: '+dzis+'. Symulacja nie zamyka treningu.'},'*')
     }
     if(tydzien&&w?.typ==='gotowy'){
-      okno.contentWindow.postMessage({typ:'plan',plan:a.plan,tydzien:postep.tydzien,serie:postep.serie,biegi},'*')
+      okno.contentWindow?.postMessage({typ:'plan',plan:a.plan,tydzien:postep.tydzien,serie:postep.serie,biegi},'*')
     }
     if(tydzien&&w?.typ==='tydzien'&&w.dni===7)okno.dataset.gotowy='tak'
     if(gra&&w?.typ==='wynik'){
@@ -127,7 +137,7 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
     okno.addEventListener('load',()=>{
       globalThis.BM_STUDIO.obserwuj(({typ,ms,gest,t})=>{
         if(!sygnal.aborted&&sesja===aktualna&&performance.timeOrigin+performance.now()-t<=250)
-          okno.contentWindow.postMessage({typ:'odczyt',sensor:typ,ms,gest,t},'*')
+          okno.contentWindow?.postMessage({typ:'odczyt',sensor:typ,ms,gest,t},'*')
       },sygnal)
     },{once:true,signal:sygnal})
   }
@@ -187,7 +197,7 @@ function grupujMenu(menu){
 async function sciezki(a,datowane){
   const stan=await api('seria')
   const zadane=datowane?.[stan.dzien]?.map(w=>w.typ).join(' + ')
-  const dzis=el(root,'p','Dziś · '+(zadane||a.plan[stan.dzien]||'Bez planu')+' · '+stan.data,'sig-dzis')
+  const dzis=el(root,'p','Dziś · '+(zadane||a.plan[stan.dzien]||'Bez planu')+' · '+(beta?dzienWpisu(stan.data):stan.data),'sig-dzis')
   root.querySelector('.tydzien')?.children[stan.dzien]?.setAttribute('aria-current','date')
   const menu=el(root,'div','','wiersz')
   if(!lokalny){
@@ -222,11 +232,25 @@ async function sciezki(a,datowane){
     else if(info.dostepne||beta){
       przycisk(menu,'Wiadomości',()=>sekcja('Wiadomości'))
       if(beta)przycisk(menu,'Powiadomienia',()=>sekcja('Powiadomienia'))
-      if(info.znajomi)el(root,'p','Nowe wiadomości od zawodników · '+info.znajomi,'uwaga')
-      if(info.spolecznosc)el(root,'p','Nowe zdarzenia · '+info.spolecznosc,'uwaga')
-      if(info.odpowiedzi)el(root,'p','Nowe odpowiedzi trenera · '+info.odpowiedzi,'uwaga')
-      if(info.podTreningami)el(root,'p','Nowe odpowiedzi trenera pod treningami · '+info.podTreningami,'uwaga')
-      if(info.nowe)el(root,'p','Nieprzeczytane wśród ostatnich 30 wiadomości · '+info.nowe,'uwaga')
+      // Nowość prowadzi tam, gdzie można ją przeczytać. Z „Centrum dnia” stoi tuż pod dzisiejszym treningiem.
+      const centrum=root.querySelector(':scope>.sig-centrum')
+      let pas
+      const nowosc=(ile,tekst,typ)=>{
+        if(!ile)return
+        if(!centrum?.firstElementChild)return el(root,'p',tekst+' · '+ile,'uwaga')
+        if(!pas){
+          pas=el(centrum,'div','','sig-nowe')
+          pas.setAttribute('role','group')
+          pas.setAttribute('aria-label','Nowości')
+          centrum.firstElementChild.after(pas)
+        }
+        przycisk(pas,tekst+' · '+ile,()=>sekcja(typ))
+      }
+      nowosc(info.znajomi,'Nowe wiadomości od zawodników','Wiadomości')
+      nowosc(info.spolecznosc,'Nowe zdarzenia','Społeczność')
+      nowosc(info.odpowiedzi,'Nowe odpowiedzi trenera','Wiadomości')
+      nowosc(info.podTreningami,'Nowe odpowiedzi trenera pod treningami','Dziennik treningów')
+      nowosc(info.nowe,'Nieprzeczytane wśród ostatnich 30 wiadomości','Wiadomości')
     }else el(root,'p','Skrzynka niedostępna. Brak aktywnego połączenia z trenerem.')
   }
   // O powtórzeniach rozstrzyga zawodnik w Moim koncie, a pytanie po dogrywce przychodzi, gdy nikt tam już nie zagląda.
@@ -257,7 +281,7 @@ async function sciezki(a,datowane){
     el(root,'p','Potwierdzenia zostają na tym urządzeniu. Zmiana tygodnia rozpoczyna nową serię.','sub')
     return
   }
-  el(root,'p',beta?'Postęp mobilności zapisuje się na Twoim koncie.':stan.trwale?'Postęp mobilności zapisuje się na tym komputerze.':'Postęp trwa do restartu serwera.','sub')
+  if(!beta||a.plan.includes('Mobilność'))el(root,'p',beta?'Postęp mobilności zapisuje się na Twoim koncie.':stan.trwale?'Postęp mobilności zapisuje się na tym komputerze.':'Postęp trwa do restartu serwera.','sub')
   const w=await api('historiaGry')
   if(w.length){
     const historia=el(root,'details')
@@ -378,6 +402,8 @@ async function wejscie(){
   wybrany=null
   wyzerujTrenera()
   const chronione=await api('czyKod')
+  // Żywe laboratorium: od razu wybór osoby. Gdy ktoś jest już zalogowany, wraca sam (convergence/odnawianie.mjs).
+  if(chronione==='osoby')return (await import('/logowanie.mjs')).pamiec.jest()?null:location.replace('/genesis')
   if(chronione==='konto'){
     el(root,'h1','BiegaMy One')
     el(root,'p','Zaloguj się tym samym kontem, którego używasz w BiegaMy.run.')
@@ -520,7 +546,7 @@ function tydzien(a,dni,zmienDzien,zamien,datowane){
     if(!wpisy.length||t==='Mobilność'&&!wpisy.some(w=>['Dzień wolny',t].includes(w.typ)))el(pole,'b',t||'Bez planu')
     if(wpisy.length)d.classList.add('datowany')
     for(const w of wpisy){
-      el(pole,'b',w.typ+(w.minuty?' · '+w.minuty+' min':w.metry?' · '+w.metry/1000+' km':''))
+      el(pole,'b',w.typ+(w.minuty?' · '+w.minuty+' min':w.metry?' · '+km(w.metry):''))
       if(w.opis)el(pole,'small',w.opis)
     }
     if(zamien){
@@ -581,20 +607,23 @@ async function trener(k){
     przycisk(praca,'Warsztat planów',()=>sekcja('Warsztat planów'))
     przycisk(praca,'Porównanie zawodników',()=>sekcja('Porównanie zawodników'))
     if(maStudioOs&&k?.studio)przycisk(praca,'Zajęcia w studiu',studioOs)
+    let nowe=0
     if(beta){
-      const {nowe}=await api('rozmowy',{})
+      nowe=(await api('rozmowy',{})).nowe
       przycisk(praca,'Rozmowy',()=>sekcja('Rozmowy'))
       przycisk(praca,'Zawody',()=>sekcja('Zawody'))
-      if(nowe)el(root,'p','Nowe wiadomości od podopiecznych · '+nowe,'uwaga')
     }
     // Bez zakresu „Ból i dyskomfort” od choćby jednej osoby tego przycisku nie ma.
     const zgloszenia=await api('noweBole',{})
     if(zgloszenia.osoby.length)przycisk(praca,'Zgłoszenia bólu'+(zgloszenia.nowe?' · '+zgloszenia.nowe:''),()=>sekcja('Zgłoszenia bólu'),zgloszenia.nowe?'glowny':'')
     const skrot=el(root,'p','','uwaga'),pulpit=el(root,'div','','sig-centrum')
     skrot.dataset.przeglad='skrót'
+    // Najpierw zespół i liczby, potem przyciski. Te same liczby zdaniem zostają dla czytnika ekranu.
+    pulpit.after(praca)
     // Przegląd jest dodatkiem do planowania. Gdy się nie wczyta, ekran działa dalej, a odmowa dostępu zamyka go jak każda inna.
-    const {pulpitTrenera}=await import('./widok-startu.mjs'),brief=await pulpitTrenera(pulpit,{api,przycisk,otworz:sekcja,beta})
-    skrot.textContent=brief?(await import('./widok-trenera.mjs')).skrotBriefu(brief):'Nie udało się przygotować porannego przeglądu. Otwórz go przyciskiem powyżej.'
+    const {pulpitTrenera}=await import('./widok-startu.mjs'),brief=await pulpitTrenera(pulpit,{api,przycisk,otworz:sekcja,beta,nowe,studio:maStudioOs&&k?.studio?studioOs:null})
+    skrot.textContent=brief?(await import('./widok-trenera.mjs')).skrotBriefu(brief):'Nie udało się przygotować porannego przeglądu. Otwórz go przyciskiem poniżej.'
+    skrot.classList.toggle('sig-ukryte',!!brief)
   }
   strona=wynik.strona
   if(stron>1||filtr){
@@ -720,7 +749,7 @@ async function tydzienKalendarza(a,dni,od){
   })
   const h=el(root,'div','','wiersz')
   el(h,'h2','Plan tygodnia')
-  el(h,'span','Od '+od+' · wersja '+wersja)
+  el(h,'span',beta?'Od '+dzienWpisu(od):'Od '+od+' · wersja '+wersja)
   tydzien(a,dni,null,null,wpisy)
   el(root,'p',wlasne.length?'Plan od Ciebie i treningi, które zawodnik dopisał sobie sam. Swój plan zmienisz w kalendarzu treningowym.':
     wpisy.some(d=>d.length)?'Zawodnik widzi ten plan w swoim tygodniu. Zmienisz go w kalendarzu treningowym.':
@@ -777,7 +806,7 @@ function noweZajecia(miejsca){
 async function studio(k){
   const s=await api('studio')
   const wl=k.rola==='wlasciciel'
-  if(maStudioOs)przycisk(root,'Studio OS',studioOs,'glowny')
+  if(maStudioOs)(await import('./widok-startu.mjs')).drzwiPracy(root,{wykonaj,otworz:sekcja,studio:studioOs,czeslaw:['wlasciciel','pracownik'].includes(k.rola)})
   await wejscieModeracji()
   const czyny=el(root,'div','','sig-czyny')
   if(s.obsluga)przycisk(czyny,'Oprowadź gościa',async()=>{
@@ -874,14 +903,22 @@ async function studio(k){
     const widoczne=s.zajecia.filter(z=>wl||!z.wzor)
     const minione=widoczne.filter(z=>z.archiwalny).sort((a,b)=>kolejnosc(b,a))
     const biezace=widoczne.filter(z=>!z.archiwalny).sort(kolejnosc)
-    let archiwum
+    // Grafik sięga wielu tygodni naprzód. W Becie widać dwa najbliższe, a dalsze terminy czekają zwinięte.
+    const za=dniOdDzis(14),dalsze=new Set(beta?biezace.filter(z=>z.data&&z.data>za):[])
+    if(dalsze.size<=10)dalsze.clear()
+    let archiwum,pozniej
     for(const z of [...biezace,...minione]){
       if(z.archiwalny&&!archiwum){
         archiwum=el(root,'details')
         el(archiwum,'summary','Archiwum terminów ('+minione.length+')')
       }
-      const d=el(archiwum??root,'div','','linia')
-      el(d,'b',(z.data?z.data+' · ':'')+z.godzina+'   '+z.nazwa)
+      if(dalsze.has(z)&&!pozniej){
+        pozniej=el(root,'details')
+        el(pozniej,'summary','Dalsze terminy · '+dalsze.size)
+      }
+      const d=el(archiwum??(dalsze.has(z)?pozniej:root),'div','','linia')
+      if(z.data)d.dataset.dzien=z.data
+      el(d,'b',(z.data?dzienWpisu(z.data)+' · ':'')+z.godzina+'   '+z.nazwa)
       if(z.wzor){
         el(d,'span','Wzór zajęć · miejsc '+z.limit)
         const usun=el(d,'details')
@@ -896,7 +933,7 @@ async function studio(k){
       if(wl&&z.data&&!poTerminie&&!z.lista.length&&!z.kolejka?.length){
         const odwolaj=el(d,'details')
         el(odwolaj,'summary','Odwołaj pusty termin')
-        przycisk(odwolaj,'Potwierdź odwołanie · '+z.data,()=>zmien('odwolajTermin',{zajecia:z.id},'Termin odwołany.'))
+        przycisk(odwolaj,'Potwierdź odwołanie · '+dzienWpisu(z.data),()=>zmien('odwolajTermin',{zajecia:z.id},'Termin odwołany.'))
       }
       el(d,'span','Zajęte miejsca · '+z.lista.length+'/'+z.limit)
       if(z.kolejka?.length){
@@ -935,7 +972,7 @@ async function studio(k){
         rezygnacja.ontoggle=()=>{
           if(rezygnacja.open&&stan.textContent==='Rezerwacja zapisana.')stan.textContent=''
         }
-        el(rezygnacja,'p',kto.selectedOptions[0].textContent+' · '+z.nazwa+' · '+(z.data?z.data+' · ':'')+z.godzina)
+        el(rezygnacja,'p',kto.selectedOptions[0].textContent+' · '+z.nazwa+' · '+(z.data?dzienWpisu(z.data)+' · ':'')+z.godzina)
         przycisk(rezygnacja,'Zwolnij miejsce',()=>zmien('zwolnij',dane,'Miejsce zwolnione. Stan karnetu bez zmian.'))
       }
       else if(poTerminie)continue
@@ -944,6 +981,7 @@ async function studio(k){
     }
   }else el(root,'p','Zarządzanie stanowiskami · rezerwacje i obsługę klientów prowadzi recepcja.')
   skrot(el(root,'h2','Stanowiska'))
+  if(beta&&!s.sprzet.length)el(root,'p',maStudioOs?'Stanowiska, sprzęt i serwis prowadzisz w Studio OS. Wejście jest na górze tej strony.':'Nie ma jeszcze stanowisk.','sub')
   for(const u of s.sprzet){
     const d=el(root,'div','','linia')
     el(d,'b',u.typ)
@@ -966,11 +1004,13 @@ async function studio(k){
       const v=await api('rozlicz')
       return (beta?'Wykorzystanie, bez płatności · ':'Symulacja bez płatności · ')+Object.keys(v.limity).map(x=>x+' '+v.wykorzystanie[x]+'/'+v.limity[x]).join(' · ')
     })
-    for(const konto of s.wstrzymane){
+    // Ludzi, role i zaproszenia prowadzi Moje konto. Tu zostają tylko przyciski próby.
+    if(beta)el(d,'a','Ludzie i role','centrum-link').href='/genesis#konto'
+    for(const konto of beta?[]:s.wstrzymane){
       przycisk(d,'Przywróć członkostwo · '+nazwy[konto],()=>confirm('Przywrócić początkowe role w tej organizacji? Zgoda na analizę pozostanie wyłączona.')?
         zmien('przywrocDemo',{konto},'Przywrócono członkostwo testowe.'):null)
     }
-    if(s.czlonkowie.length){
+    if(!beta&&s.czlonkowie.length){
       const kto=lista(d,'Członkostwo',s.czlonkowie.map(x=>[x,nazwy[x]]))
       przycisk(d,'Odbierz dostęp',()=>confirm(s.trwale?'Odebrać dostęp w tym studiu również po restarcie?':'Odebrać dostęp w tym studiu do restartu próby?')?zmien('odwolaj',{konto:kto.value},'Dostęp odwołany.'):null)
     }
@@ -1004,6 +1044,9 @@ function podsumowanieBiegu(kontener,{cel,wpisy,raport,para}){
   for(const w of wpisy)if(w.nazwa)el(opis,'p',w.nazwa+' · '+czas(w.czas)+' łącznie · '+(w.ruch===null?'brak czasu ruchu':czas(w.ruch)+' ruchu'))
   if(wynik&&wpisy.some(w=>!w.wersja))el(opis,'p','Wkład do celu w tygodniu importu · '+wynik.procent+'% z '+km(cel))
 }
+// Próby poza Betą czytają dzień w zapisie RRRR-MM-DD, więc tam zostaje bez zmian.
+const dniOdDzis=n=>{const d=new Date(new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})+'T12:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10)}
+const dzienWpisu=d=>!beta?d:new Date(d+'T12:00Z').toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'long',...(d.slice(0,4)===String(new Date().getFullYear())?{}:{year:'numeric'}),timeZone:'UTC'})
 // Prawdziwy dziennik rośnie z każdym biegiem: najnowsze na górze, po dziesięć, z datą. Próbki mają stały układ.
 function edytujImport(d,{historia,wersja},od=0){
   const prawdziwy=historia.every(w=>w.wersje[0].dostawca),na=10
@@ -1011,6 +1054,7 @@ function edytujImport(d,{historia,wersja},od=0){
   for(const w of prawdziwy?biegi.slice(od,od+na):biegi){
     const stan=w.wersje.at(-1)
     const blok=el(d,'details')
+    blok.dataset.dzien=w.dzien
     if(w.dostawca==='fit'){
       el(blok,'summary','FIT · '+w.dzien+' · '+(stan.aktywny?km(stan.metry):'wycofano'))
       for(const z of w.wersje)el(blok,'p',z.wersja+'. '+z.typ+' · '+km(z.metry)+' · '+czas(z.czas)+' · plan '+z.bieg+' · wersja '+z.plan)
@@ -1018,8 +1062,9 @@ function edytujImport(d,{historia,wersja},od=0){
       continue
     }
     const nazwa=w.dostawca==='reczny'?'Wpis ręczny':w.dostawca==='gpx'?'GPX · szacunek':w.dostawca==='telefon'?'Telefon':w.dostawca==='biegamy'?'BiegaMy.run':'Zegarek'
-    el(blok,'summary',nazwa+(prawdziwy?' · '+w.dzien:'')+' · '+(stan.aktywny?km(stan.metry):'wycofano')+' · wersja '+stan.wersja)
-    el(blok,'p','Data aktywności · '+w.dzien+' · Identyfikator wpisu · '+w.id)
+    // Dzień i kilometry najpierw. O wersji człowiek dowiaduje się tylko wtedy, gdy coś poprawił.
+    el(blok,'summary',prawdziwy&&beta?dzienWpisu(w.dzien)+' · '+(stan.aktywny?km(stan.metry):'wycofano')+' · '+nazwa+(stan.wersja>1?' · poprawiony':''):nazwa+(prawdziwy?' · '+w.dzien:'')+' · '+(stan.aktywny?km(stan.metry):'wycofano')+' · wersja '+stan.wersja)
+    el(blok,'p',beta?'Data aktywności · '+dzienWpisu(w.dzien):'Data aktywności · '+w.dzien+' · Identyfikator wpisu · '+w.id)
     for(const z of w.wersje){
       const przypisanie=z.przypisanie?'Przypisanie do biegu nr '+z.przypisanie.id+' · wersja '+z.przypisanie.wersja:'Odłączenie od planu'
       const opis={przypisanie,import:'Import',wycofaj:'Wycofanie',przywroc:'Przywrócenie',dystans:'Korekta',opis:'Nazwa i czas'}
@@ -1080,68 +1125,12 @@ function edytujImport(d,{historia,wersja},od=0){
     })
   }
 }
-function wpisReczny(d,wersja){
-  const pole=el(d,'details','','reczny')
-  el(pole,'summary','Dodaj bieg ręcznie')
-  el(pole,'p','Wpis trafi do dziennika jako ręczny. Start według czasu w Polsce. Nie dodawaj ponownie biegu z zegarka lub pliku.')
-  const r=el(pole,'div','','wiersz')
-  function input(opis,typ,min,max,krok=1){
-    const x=el(el(r,'label',opis),'input')
-    x.type=typ
-    x.required=true
-    x.min=min
-    x.max=max
-    x.step=krok
-    return x
-  }
-  const dzis=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
-  const data=input('Data biegu','date','2000-01-01',dzis)
-  data.value=dzis
-  const godzina=input('Start biegu','time','00:00','23:59',60)
-  const dystans=input('Dystans biegu (km)','number',0.001,10000,0.001)
-  const min=input('Czas (minuty)','number',0,2880)
-  const sek=input('Dodatkowe sekundy','number',0,59)
-  sek.value=0
-  const decyzja=el(pole,'div')
-  decyzja.setAttribute('aria-live','polite')
-  r.oninput=()=>decyzja.replaceChildren()
-  przycisk(r,'Sprawdź bieg',()=>{
-    decyzja.replaceChildren()
-    if(![data,godzina,dystans,min,sek].every(x=>x.reportValidity()))return 'Uzupełnij dane biegu.'
-    const czasBiegu=min.valueAsNumber*60+sek.valueAsNumber,metry=Math.round(dystans.valueAsNumber*1000)
-    const start=data.value+' '+godzina.value
-    const lokalnie=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})
-    const chwile=['+02:00','+01:00'].map(z=>Date.parse(data.value+'T'+godzina.value+z)).filter(t=>lokalnie.format(t)===start)
-    if(!chwile.length)return 'Ta godzina nie istnieje w Polsce w dniu zmiany czasu.'
-    if(!czasBiegu||czasBiegu>172800)return 'Podaj czas od jednej sekundy do 48 godzin.'
-    el(decyzja,'p',start+' · '+km(metry)+' · '+czas(czasBiegu)+' · '+tempo(Math.round(czasBiegu*1000/metry)))
-    if(chwile.length===2)el(decyzja,'p','Godzina występuje dwa razy. Wybierz właściwy czas startu.')
-    for(const utc of chwile){
-      const etykieta=chwile.length===1?'Zapisz bieg ręczny':'Zapisz · czas '+(utc===chwile[0]?'letni':'zimowy')
-      const zapisz=async osobny=>{
-        if(utc+czasBiegu*1000>Date.now())return 'Nie można zapisać biegu, który jeszcze się nie zakończył.'
-        try{
-          const w=await api('zapiszReczny',{utc,metry,czas:czasBiegu,wersja,potwierdzam:true,...(osobny?{osobny}:{})})
-          await pokaz()
-          return w.powtorzenie?'Ten bieg jest już w dzienniku.':'Zapisano ręczny wpis biegu.'
-        }catch(e){
-          if(e.message!=='409')throw e
-          if(e.kolizje)return (await import('/widok-fit.mjs')).zapytajOPodobne(decyzja,e.kolizje,{el,przycisk},()=>zapisz(true))
-          decyzja.replaceChildren()
-          el(decyzja,'p','Dziennik uległ zmianie albo ten bieg jest wycofany. Sprawdź historię.')
-          przycisk(decyzja,'Odśwież dziennik',pokaz)
-        }
-      }
-      przycisk(decyzja,etykieta,()=>zapisz(false),'glowny')
-    }
-  })
-}
 async function importy(){
   const wynik=await api('porownaj')
   const {raport,para,wersja,trwale}=wynik
   const d=el(root,'section','','importy')
   el(d,'h2',beta?'Twój dziennik biegów':'Porównanie importów')
-  if(!lokalny&&!para&&document.documentElement.hasAttribute('data-heritage')&&wynik.historia.every(w=>w.wersje[0].dostawca))wpisReczny(d,wersja)
+  if(!lokalny&&!para&&document.documentElement.hasAttribute('data-heritage')&&wynik.historia.every(w=>w.wersje[0].dostawca))(await import('/wpis-biegu.mjs')).wpisReczny(d,wersja,{el,przycisk,api,odswiez:pokaz})
   if(wynik.historia.some(x=>x.wersje[0].dostawca)){
     if(wynik.historia.every(x=>x.wersje[0].dostawca)){
       podsumowanieBiegu(d,wynik)
@@ -1219,7 +1208,6 @@ async function pokaz(){
   startAreny=null
   if(maArene&&['zawodnik','trener','wlasciciel','pracownik'].includes(t))przycisk(pasek,'Arena',()=>tablicaAreny(k))
   el(root,'h1',t==='trener'?'Planowanie':t==='operator'?'Organizacje':t==='zawodnik'?'Mój tydzień':t==='klub'?'Wydarzenia':k.marka.powitanie)
-  if(beta&&['trener','zawodnik'].includes(t))el(root,'a','Co działa w Becie, a czego jeszcze nie ma','centrum-link').href='/ograniczenia'
   if(t==='trener'){
     await trener(k)
     await wejscieModeracji()
@@ -1229,7 +1217,9 @@ async function pokaz(){
     const a=await api('wlasne',{tydzien:true})
     if(pelny){
       const centrum=el(root,'div','','sig-centrum')
-      await start.centrumDnia(centrum,{api,przycisk,otworz:sekcja,a,ustalCel(){
+      await start.centrumDnia(centrum,{api,przycisk,otworz:sekcja,a,doWorld,studio:a.studio&&maStudioOs?studioOs:null,async wpiszBieg(metry){
+        if(!(await import('/wpis-biegu.mjs')).zPlanu(root.querySelector('.importy>.reczny'),metry))return sekcja('Dziennik treningów')
+      },ustalCel(){
         const d=root.querySelector('.cel-tygodnia')
         if(!d)return
         d.open=true
@@ -1241,12 +1231,20 @@ async function pokaz(){
     celZawodnika(a)
     const datowane=!lokalny&&document.documentElement.hasAttribute('data-heritage')?(await api('dzien')).tydzien.biegowy:null
     tydzien(a,['Pon','Wt','Śr','Czw','Pt','Sob','Ndz'],null,null,datowane)
-    // Bez trenera nie ma komu cofnąć ani przywrócić dostępu.
-    if(beta&&a.maTrenera&&!a.zgoda)el(root,'p','Trener widzi tylko to, na co pozwolisz. Ten przycisk udostępnia mu plan, treningi i raporty. Tętno, odczucia, żywienie i wizyty udostępnisz osobno, w zakładce Zgody w Moim koncie.','sub')
-    if(a.maTrenera!==false)przycisk(root,a.zgoda?'Cofnij dostęp trenerowi':beta?'Daj dostęp trenerowi':'Przywróć dostęp trenerowi',()=>zmien('zgoda',{tak:!a.zgoda},beta?'Zaktualizowano zgodę.':'Zaktualizowano zgodę testową.'))
     await sciezki(a,datowane)
     await wejscieModeracji()
     await importy()
+    const lab=root.querySelector(':scope>.laboratorium')
+    if(lab)root.append(lab)
+    // Bez trenera nie ma komu cofnąć ani przywrócić dostępu.
+    if(a.maTrenera!==false){
+      const d=el(root,'section','','sig-dostep')
+      if(beta){
+        el(d,'h2','Dostęp trenera')
+        el(d,'p',a.zgoda?'Trener widzi Twój plan, treningi i raporty. Tętno, odczucia, żywienie i wizyty udostępniasz osobno, w zakładce Zgody w Moim koncie.':'Trener widzi tylko to, na co pozwolisz. Ten przycisk udostępnia mu plan, treningi i raporty. Tętno, odczucia, żywienie i wizyty udostępnisz osobno, w zakładce Zgody w Moim koncie.','sub')
+      }
+      przycisk(d,a.zgoda?'Cofnij dostęp trenerowi':beta?'Daj dostęp trenerowi':'Przywróć dostęp trenerowi',()=>zmien('zgoda',{tak:!a.zgoda},beta?'Zaktualizowano zgodę.':'Zaktualizowano zgodę testową.'))
+    }
     // Kto trzyma plan na tym urządzeniu, dostaje świeży przy każdym otwarciu tygodnia. Ekran na to nie czeka.
     if(beta)void import('/bez-internetu.mjs').then(m=>m.odswiezPlan(k,api)).catch(()=>{})
   }else if(t==='klub'){
@@ -1255,6 +1253,7 @@ async function pokaz(){
     for(const e of wydarzenia)el(root,'p',e)
   }
   else await studio(k)
+  if(beta&&['trener','zawodnik'].includes(t))el(root,'a','Co działa w Becie, a czego jeszcze nie ma','centrum-link').href='/ograniczenia'
 }
 let nasluch
 async function obserwuj(sygnal){
@@ -1378,6 +1377,8 @@ function tablicaAreny(k){
   root.dataset.ekran='Arena'
   el(root,'h1','Arena · 800 m')
   el(root,'p','Wirtualny trening grupowy · Polska · swobodny bieg · symulator. Jedna próba od wspólnego startu. Udostępniasz numer, metry i czas studiom w pokoju. Bez zapisu sportowego.')
+  const zaklada=['trener','wlasciciel'].includes(k.rola)
+  el(root,'p',zaklada?'Utwórz pokój i podaj jego kod biegaczom. Drugie studio dołącza tym samym kodem.':'Kod pokoju poda Ci trener albo studio.','sub')
   const kod=el(el(root,'label','Kod pokoju'),'input')
   kod.maxLength=20
   const menu=el(root,'div','','wiersz'),tab=el(root,'section')
@@ -1414,11 +1415,18 @@ function tablicaAreny(k){
       try{await pokazStan('widok',n)}catch{if(n===runda)tab.textContent='Pokój niedostępny.'}
     },2300)
   }
-  if(['trener','wlasciciel'].includes(k.rola)){
-    przycisk(menu,'Utwórz pokój',()=>pokazStan('otworz'))
-    przycisk(menu,'Dołącz studio',()=>pokazStan('studio'))
+  const zKodem=op=>async()=>{
+    if(!kod.value.trim())return 'Najpierw wpisz kod pokoju.'
+    try{await pokazStan(op)}catch(e){
+      if(!['403','404','409'].includes(e.message))throw e
+      return 'Nie ma teraz takiego pokoju. Sprawdź kod.'
+    }
   }
-  if(k.rola==='zawodnik')przycisk(menu,'Zgadzam się i startuję',()=>pokazStan('startuje'))
-  przycisk(menu,'Obserwuj',()=>pokazStan('widok'))
+  if(zaklada){
+    przycisk(menu,'Utwórz pokój',()=>pokazStan('otworz'))
+    przycisk(menu,'Dołącz studio',zKodem('studio'))
+  }
+  if(k.rola==='zawodnik')przycisk(menu,'Zgadzam się i startuję',zKodem('startuje'))
+  przycisk(menu,'Obserwuj',zKodem('widok'))
   przycisk(menu,'Wróć',pokaz)
 }

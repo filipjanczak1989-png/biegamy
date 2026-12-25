@@ -8,7 +8,7 @@ export function jadlo(d,{root,el,przycisk,lista,api,dalej}){
   const plan=zaplanowane?.length?zaplanowane.map(w=>w.typ).join(' + '):d.plan
   el(root,'h2',plan+' · '+d.wskazowka.nazwa)
   for(const w of d.wskazowka.wiersze??[d.wskazowka.tekst])el(root,'p',w)
-  el(root,'h2','Posiłki · '+d.data)
+  el(root,'h2','Posiłki · '+(document.documentElement.hasAttribute('data-beta')?new Date(d.data+'T12:00Z').toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}):d.data))
   if(d.zdrowie?.zywienie===false){
     prosbaOZgode(root,el,'zywienie')
     if(d.lista.length)podsumowanie(d,root,el)

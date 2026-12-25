@@ -43,7 +43,7 @@ button.glowny:hover:not(:disabled){background:#ff6f35}
 @media(min-width:1001px){
  body{display:flex;flex-direction:column}
  body>header{order:0}body>.sig-nawigacja{order:1;position:sticky;top:0;border-bottom:1px solid var(--linia);padding-inline:max(4%,(100vw - 1280px)/2);width:100%}
- body>aside{order:2}body>main{order:3}
+ body>aside{order:2;margin-block:0}body>main{order:3;margin-block:0}
  .sig-nawigacja button{gap:9px;padding:12px 18px;min-height:50px;font-size:.92rem}
  .sig-nawigacja button:first-child{margin-left:-18px}
  .sig-nawigacja button[aria-current]{box-shadow:inset 0 -3px var(--ogień)}
@@ -98,6 +98,7 @@ button.sig-kafel:hover{border-color:#5c3423;background:#15161b}
 .sig-kafel .sig-pasek,.sig-kafel .sig-iskra{width:100%;margin-top:auto}
 .sig-kafel.z-pierscieniem{padding-right:82px}
 .sig-pierscien{position:absolute;right:13px;top:13px;width:62px;height:62px}
+@media(max-width:480px){.sig-kafel.z-pierscieniem{padding-right:14px}.sig-pierscien{top:auto;bottom:12px;width:48px;height:48px}}
 .sig-pierscien circle{fill:none;stroke-width:11;stroke:#2b2d34}
 .sig-pierscien .wynik{stroke:var(--ogień);stroke-linecap:round}
 .sig-pierscien text{fill:#fff;font:400 35px var(--naglowek)}
@@ -308,3 +309,180 @@ main .sig-pory{grid-template-columns:repeat(auto-fit,minmax(min(130px,46%),1fr))
 .sig-medale img{object-fit:contain}
 main .sig-medale small{color:var(--cichy);border:0;padding:0;margin:0;letter-spacing:.02em;text-transform:none;font-weight:500}
 @media(max-width:600px){.sig-medale>div{flex-basis:42%}}
+
+/* Rozmowa z Czesławem: kim jest i co dziś ważne po lewej, rozmowa po prawej. Na telefonie jedno pod drugim, a pole pytania stoi zawsze pod ręką. */
+.cz-okno{display:grid;gap:var(--odstep);align-items:start}
+.cz-okno>*{margin:0;min-width:0}
+main .cz-kto{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;align-items:center;border:1px solid #4a2a19;border-radius:18px;padding:clamp(14px,2vw,24px);background:radial-gradient(circle at 12% 0,#e8561e33,transparent 55%),linear-gradient(150deg,#1d120c,#111216 60%)}
+.cz-kto>img{grid-row:1/3;width:84px;height:84px;border-radius:50%;object-fit:cover;object-position:50% 20%;background:linear-gradient(#ff9a5c,#7a2b10);border:3px solid var(--ogień)}
+.cz-kto>h1{margin:0;align-self:end;font-size:clamp(2.2rem,5vw,3.4rem)}
+.cz-kto>h1 svg{display:none}
+.cz-kto>p{margin:2px 0 0;align-self:start}
+.cz-odprawa{grid-column:1/-1;margin-top:14px;padding-top:12px;border-top:1px solid #ffffff14}
+.cz-odprawa>b{color:#fff;font-size:1.06rem}
+.cz-odprawa>p{margin:7px 0 0;padding-left:12px;border-left:3px solid var(--ogień)}
+main .cz-czat{display:grid;gap:12px;border:0;padding:0;background:none}
+.czeslaw{display:grid;gap:12px;align-content:start}
+.czeslaw:empty{display:none}
+.cz-zacheta{display:none;align-self:center;justify-self:center;text-align:center;max-width:460px;padding:clamp(18px,5vh,60px) 12px;color:var(--cichy)}
+.czeslaw:empty+.cz-zacheta{display:block}
+.cz-zacheta b{display:block;color:#fff;font:400 clamp(1.7rem,4vw,2.4rem)/1.05 var(--naglowek);margin-bottom:8px}
+.cz-dymek{max-width:min(660px,92%);justify-self:start;background:var(--papier2);border:1px solid var(--linia);border-radius:18px 18px 18px 5px;padding:11px 16px 13px;scroll-margin:90px 0 250px;overflow-wrap:anywhere}
+.cz-dymek>b{display:block;color:var(--cichy);font-size:.78rem;font-weight:600;margin-bottom:3px}
+.cz-dymek p{margin:4px 0 0;color:#eceaf0;line-height:1.5}
+.cz-dymek[data-kto=czlowiek]{justify-self:end;background:#3a1a0d;border-color:#6d3a20;border-radius:18px 18px 5px 18px;padding-block:9px}
+.cz-dymek[data-kto=czlowiek]>b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.cz-dymek[data-kto=czlowiek] p{margin:0;color:#fff}
+.cz-dymek [data-czesc]{margin-top:9px}
+main .cz-dymek [data-czesc] small{display:block;color:var(--zar);font-size:.76rem;font-weight:700;letter-spacing:.02em;text-transform:none;border:0;padding:0;margin:0}
+.cz-dymek [data-czesc=rekomendacja]{background:#24140d;border-radius:10px;padding:9px 12px}
+.cz-dymek [data-czesc=uwaga] p{color:var(--cichy);font-size:.92rem}
+.cz-dymek blockquote{margin:10px 0 0;padding:9px 13px;border-left:3px solid var(--ogień);background:#ffffff0a;border-radius:0 10px 10px 0;color:#fff;white-space:pre-wrap}
+.cz-dymek cite{display:block;color:var(--cichy);font-size:.8rem;font-style:normal;margin-top:4px}
+.cz-dymek [data-puenta]{color:var(--zar);font-style:italic}
+main .cz-propozycje{margin:0;border:1px solid var(--ogień);border-radius:var(--promien);padding:14px 18px;background:#1b110c}
+.cz-propozycje:empty{display:none}
+.cz-propozycje h2{font-size:1.1rem;margin:0}
+.cz-propozycje .uwaga{background:#ffffff0a;margin-top:10px}
+.cz-pisz{position:sticky;bottom:calc(66px + env(safe-area-inset-bottom));z-index:3;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px 0 12px;background:linear-gradient(transparent,var(--czern) 16px)}
+.cz-pisz>label{display:block;margin:0;width:100%;max-width:none}
+.cz-pisz>label>span{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+main .cz-pisz>label input{width:100%;max-width:none;margin:0;min-height:52px;border-radius:26px;padding:0 20px;background:#17181d;border:1px solid #3a3c45;color:#fff;font-size:1rem}
+main .cz-pisz>label input:focus{border-color:var(--ogień);outline:2px solid #e8561e66}
+.cz-pisz>button{min-height:52px;border-radius:26px;padding:0 24px;margin:0}
+.cz-skroty{grid-column:1/-1;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.cz-skroty button{flex:none;margin:0;border-radius:99px;padding:9px 15px;background:#17181d;border:1px solid var(--linia);color:var(--tekst);font-size:.92rem}
+.cz-skroty button:hover{border-color:var(--ogień);color:#fff}
+.cz-stopka{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:center;justify-content:space-between;font-size:.86rem}
+.cz-stopka p{margin:0;flex:1 1 320px;font-size:.86rem}
+.cz-stopka button{background:none;border:0;color:var(--cichy);text-decoration:underline;padding:8px 0;margin:0;font-size:.86rem}
+@media(min-width:1001px){
+ .cz-okno{grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:28px}
+ main .cz-kto{grid-template-columns:1fr;justify-items:center;text-align:center;position:sticky;top:74px}
+ .cz-kto>img{grid-row:auto;width:168px;height:168px;margin-bottom:12px}
+ .cz-odprawa{width:100%;text-align:left}
+ main .cz-czat{min-height:min(640px,calc(100dvh - 250px));grid-template-rows:1fr auto auto auto}
+ .czeslaw,.cz-zacheta{grid-row:1}.cz-propozycje{grid-row:2}.cz-pisz{grid-row:3}.cz-stopka{grid-row:4}
+ .cz-pisz{bottom:0;padding-bottom:16px}
+ .cz-skroty{flex-wrap:wrap}
+ .cz-dymek{scroll-margin-bottom:170px}
+}
+
+/* World w One: gra zajmuje całe okno, a oznaczenie laboratorium i stan zapisu stoją pod nią. */
+main.modul[data-ekran=World]{padding-top:0}
+main.modul[data-ekran=World]>.wiersz:first-child{margin:0;min-height:52px;flex-wrap:nowrap;align-items:center}
+main.modul[data-ekran=World]>.wiersz small{margin:0}
+main.modul[data-ekran=World] .na-koniec{margin-left:auto}
+main.modul[data-ekran=World]>iframe{display:block;height:calc(100dvh - 196px);min-height:420px}
+main.modul[data-ekran=World]>.uwaga{margin:12px 0 0}
+@media(max-width:1000px){main.modul[data-ekran=World]>iframe{height:calc(100dvh - 232px);min-height:460px}}
+
+/* Drzwi z „Dziś” do reszty BiegaMy */
+.sig-drzwi{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));grid-auto-flow:column;gap:12px}
+.sig-drzwi button{position:relative;overflow:hidden;display:flex;align-items:flex-end;text-align:left;min-height:190px;margin:0;padding:16px;border:1px solid var(--linia);border-radius:var(--promien);background:#15161b center/cover no-repeat;color:#fff}
+.sig-drzwi button::before{content:"";position:absolute;inset:0;background:linear-gradient(transparent 30%,#07070ad9 78%)}
+.sig-drzwi button>span{position:relative;display:grid;gap:3px;min-width:0}
+.sig-drzwi b{color:#fff;font:400 clamp(1.5rem,2.2vw,2rem)/1 var(--naglowek);letter-spacing:.012em}
+main .sig-drzwi small{color:#eceaf0;font-size:.86rem;font-weight:500;line-height:1.3;letter-spacing:0;text-transform:none;border:0;padding:0;margin:0}
+.sig-drzwi button:hover{border-color:var(--ogień)}
+[data-drzwi=czeslaw]{background-image:url(/media/czeslaw.webp),linear-gradient(135deg,#ff8a55,#7a2b10)!important;background-size:auto 88%,cover!important;background-position:right -8px top 6px,center!important}
+[data-drzwi=studio]{background-image:url(/media/studio.webp)!important}
+[data-drzwi=jezioro]{background-image:url(/media/swietlik.webp)!important}
+[data-drzwi=miasto]{background-image:url(/assets/miasto/ulica-zbudowana.webp),linear-gradient(#24465e,#4d6b3a)!important;background-size:92% auto,cover!important;background-position:center 12px,center!important}
+@media(max-width:900px){.sig-drzwi{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}.sig-drzwi button{min-height:150px;padding:12px}}
+@media(prefers-reduced-motion:no-preference){.sig-drzwi button{transition:transform .18s,border-color .18s}.sig-drzwi button:hover{transform:translateY(-3px)}}
+
+/* „Dziś”: odcinki treningu, słowa trenera i nowości. Liczniki, które pokazują już kafle, nie wracają niżej drugi raz. */
+.sig-odcinki{list-style:none;margin:8px 0 4px;padding:0;display:grid;gap:5px}
+.sig-odcinki li{display:grid;grid-template-columns:5.9em minmax(0,1fr)}
+.sig-odcinki b{color:#fff}
+.sig-cytat{margin:10px 0 4px;padding:9px 14px;border-left:3px solid var(--ogień);background:#ffffff0a;border-radius:0 10px 10px 0;color:#fff;max-width:60ch}
+.sig-cytat cite{display:block;color:var(--cichy);font-size:.82rem;font-style:normal;margin-top:3px}
+.sig-nowe{display:flex;flex-wrap:wrap;gap:8px}
+.sig-nowe button{margin:0;border-radius:99px;padding:9px 16px;background:#24140d;border:1px solid #6d3a20;color:#ffd9c7}
+.sig-nowe button:hover{border-color:var(--ogień)}
+main:has(>.sig-centrum>.sig-plytki)>.miary,main:has(>.sig-centrum>.sig-plytki)>.miary+progress,main:has(>.sig-centrum>.sig-plytki)>.miary+progress+p{display:none}
+.sig-dostep{border-top:1px solid var(--linia);margin-top:28px;padding-top:6px}
+main>.centrum-link{display:inline-block;margin-top:22px}
+
+.sig-ukryte{position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)}
+main>.sig-drzwi{margin:0 0 20px;width:100%}
+.sig-drzwi:has(>:only-child) button,.sig-drzwi:has(>:nth-child(2):last-child) button{background-position:center 38%;min-height:210px}
+.sig-drzwi:has(>:nth-child(2):last-child) [data-drzwi=czeslaw]{background-size:auto 104%,cover!important;background-position:right 24px top 10px,center!important}
+
+/* Ulica Miasta Dobra */
+main .um{border:1px solid #6d4a20;border-radius:18px;padding:0 0 18px;margin:0 0 26px;background:#14120f;overflow:hidden}
+.um>:not(.um-okno){margin-inline:clamp(14px,2.2vw,26px)}
+.um-naglowek{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:4px 18px;padding:16px 0 12px}
+main .um-naglowek h2{margin:0;font:400 clamp(2rem,4.6vw,3.2rem)/1 var(--naglowek);color:#fff}
+main .um-naglowek h2::before{content:none}
+.um-znak{color:var(--cichy);font-size:.86rem}
+.um-okno{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;outline-offset:-3px}
+.um-scena{position:relative;min-width:980px;aspect-ratio:100/33;overflow:hidden;background:linear-gradient(#9fd3ee,#d9eef6 58%,#b9c46a 58%,#8fae4e)}
+.um-scena>*{position:absolute}
+.um-scena img{user-select:none}
+.um-wzgorza{left:0;width:100%;bottom:33%}
+.um-ziemia{left:0;right:0;bottom:8%;height:22%;background:repeating-linear-gradient(97deg,#8a6137 0 26px,#93683c 26px 41px,#7e5831 41px 60px);border-block:4px solid #5f4022}
+.um-droga{left:0;bottom:8%;height:22%;background:url(/assets/ulica/droga.webp) left center/auto 118%;border-right:6px solid #3b2a18}
+.um-dom{bottom:28.5%;transform:translateX(-50%);height:auto;transform-origin:50% 100%}
+.um-latarnia{bottom:27%;height:22%;transform:translateX(-50%)}
+.um-slupek{bottom:28%;height:11%;transform:translateX(-50%)}
+.um-walec{bottom:13%;width:8.6%;transform:translateX(-50%)}
+.um-koparka{bottom:14%;width:10.4%;transform:translateX(-50%)}
+.um-budowniczy{bottom:11%;width:3.1%;transform:translateX(-50%)}
+.um-drzewo{bottom:25%;width:7%;transform:translateX(-50%)}
+.um-przod{left:0;right:0;bottom:0;height:11%;background:url(/assets/ulica/pierwszy-plan.webp) repeat-x left bottom/auto 100%}
+.um-tablica{bottom:26%;width:11.5%}
+.um-tablica img{display:block;width:100%}
+.um-tablica b{position:absolute;inset:5% 9% 44%;display:grid;place-items:center;text-align:center;font-weight:800;font-size:.8rem;line-height:1.05;color:#3a240c}
+.um-start{left:.6%}.um-meta{right:.6%}.um-meta b{color:#fff}
+.um-liczby{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px 22px;padding-top:16px}
+.um-liczby strong{display:block;font:400 clamp(1.7rem,3.4vw,2.5rem)/1 var(--naglowek);color:#fff}
+.um-liczby span{color:var(--cichy);font-size:.92rem}
+.um-liczby .um-moje strong{color:var(--zar)}
+.um progress{display:block;width:calc(100% - 2*clamp(14px,2.2vw,26px));margin-block:14px}
+.um-udzial{margin-top:6px}
+main .um-zgoda{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:start;max-width:80ch;margin:0 0 12px;line-height:1.5}
+.um-zgoda input{width:22px;height:22px;margin:2px 0 0;min-height:0}
+@media(prefers-reduced-motion:no-preference){
+ @keyframes um-staje{from{opacity:0;transform:translateX(-50%) scaleY(.2)}}
+ @keyframes um-jedzie{50%{transform:translateX(calc(-50% - 9px))}}
+ @keyframes um-kopie{50%{transform:translateX(-50%) rotate(-2.5deg)}}
+ .um-dom:not(.um-plac){animation:um-staje .5s cubic-bezier(.2,1.4,.5,1) calc(.09s*var(--nr)) backwards}
+ .um-walec{animation:um-jedzie 3.4s ease-in-out infinite}
+ .um-koparka{animation:um-kopie 2.6s ease-in-out infinite;transform-origin:30% 100%}
+}
+.um-reszta>summary{font-weight:650;padding:14px 0}
+
+/* Lista osób i zdarzeń: nazwa z lewej, przyciski z prawej, jedna linia na jedną sprawę. */
+main .sig-wiersz{justify-content:space-between;align-items:center;margin:0;padding:12px 2px;border-bottom:1px solid var(--linia)}
+.sig-wiersz>:first-child{flex:1 1 240px;min-width:0;margin:0}
+.sig-wiersz p{margin:3px 0 0;overflow-wrap:anywhere}
+.sig-wiersz>p:first-child{color:#fff}
+main .sig-wiersz button{margin:0}
+main .wiersz>label:has(textarea){flex:1 1 340px}
+main .wiersz>label textarea{width:100%}
+
+/* Wpis znajomego: kto i kiedy, treść, brawa ze zgłoszeniem w jednej linii, komentarz z przyciskiem obok. */
+main[data-ekran=Społeczność]>article{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:18px clamp(16px,2.4vw,24px)}
+main[data-ekran=Społeczność]>article>:is(h3,p,small){margin:0}
+main[data-ekran=Społeczność]>article>h3{font-size:1.2rem}
+main[data-ekran=Społeczność]>article>small{color:var(--cichy)}
+main[data-ekran=Społeczność]>article>small+p{flex:1 0 100%;font-size:1.12rem;color:#fff;margin:2px 0 6px}
+main[data-ekran=Społeczność]>article>:is(div,section,figure,details[open]){flex:1 0 100%;margin:0}
+main[data-ekran=Społeczność]>article>div>p{margin:8px 0 0}
+main[data-ekran=Społeczność]>article>details{border:0;margin:0}
+main[data-ekran=Społeczność]>article>details:not([open]){margin-left:auto}
+main[data-ekran=Społeczność]>article>details>summary,main[data-ekran=Społeczność]>article>div summary{color:var(--cichy);font-weight:500;font-size:.88rem}
+main[data-ekran=Społeczność]>article>label{flex:1 1 260px;margin:0}
+main[data-ekran=Społeczność]>article>label:has(select){flex:0 1 180px}
+main[data-ekran=Społeczność]>article>label :is(input,select){width:100%}
+main[data-ekran=Społeczność]>article>button{margin:0;align-self:end}
+
+/* Pole wyboru stoi przed swoim podpisem, w jednej linii, a grupa pól ma ramkę jak reszta kart. */
+main label:not(.um-zgoda):has(>input:is([type=checkbox],[type=radio])){display:flex;align-items:center;gap:10px;min-height:40px;font-size:.95rem;line-height:1.45;cursor:pointer}
+main label:not(.um-zgoda)>input:is([type=checkbox],[type=radio]){order:-1;flex:none;margin:0;width:22px;height:22px;min-height:22px;accent-color:var(--ogień)}
+main fieldset{border:1px solid var(--linia);border-radius:12px;padding:6px 16px 12px;margin:12px 0;min-width:0}
+main fieldset>legend{padding:0 8px;font-weight:650}
+main fieldset.wiersz{gap:4px 22px;align-items:center}
+main fieldset.wiersz>legend{margin-left:-8px}

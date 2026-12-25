@@ -81,7 +81,9 @@ export function panelOkresu(root,h,{api,zakres,el,lista,przycisk,km}){
   data.required=true
   data.min='1900-01-01'
   data.max='9999-12-31'
-  data.value=h.realizacja.find(w=>w.wykonanie)?.data??h.realizacja[0].data
+  // W Becie raport zaczyna się od bieżącego tygodnia, o ile coś w nim zaplanowano.
+  const dzisiaj=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'}),[pon,ndz]=granice(dzisiaj,'tydzien')
+  data.value=beta&&h.realizacja.some(w=>w.data>=pon&&w.data<=ndz)?dzisiaj:h.realizacja.find(w=>w.wykonanie)?.data??h.realizacja[0].data
   const etykieta=el(pole,'label','Koniec sezonu')
   const koniec=el(etykieta,'input')
   koniec.type='date'
@@ -117,7 +119,8 @@ export function panelOkresu(root,h,{api,zakres,el,lista,przycisk,km}){
     if(sezon&&!koniec.validity.valid)return el(podsumowanie,'p',koniec.validity.rangeUnderflow?
       'Koniec sezonu nie może poprzedzać początku.':'Wybierz ostatni dzień sezonu.')
     const r=raport(h.realizacja,data.value,wybor.value,koniec.value)
-    el(podsumowanie,'p',r.od+' do '+r.doDnia+(beta?'':' · import próbny'))
+    const slownie=d=>new Date(d+'T12:00Z').toLocaleDateString('pl-PL',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})
+    el(podsumowanie,'p',beta?slownie(r.od)+' – '+slownie(r.doDnia):r.od+' do '+r.doDnia+' · import próbny')
     if(!r.liczba)return el(podsumowanie,'p','Brak biegów w planie na ten okres.')
     el(podsumowanie,'strong','Plan okresu · '+(r.planSekundy?celBiegu(r.planMetry,r.planSekundy):km(r.planMetry))+' · Bez wyniku · '+r.bezWyniku)
     if(r.wykonanoMetry!==null)el(podsumowanie,'p','Powiązane biegi · '+km(r.wykonanoMetry)+' z '+km(r.powiazanyPlanMetry)+' · '+r.procent.toLocaleString('pl-PL')+'%')

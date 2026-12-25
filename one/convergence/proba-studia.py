@@ -133,7 +133,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta'], cwd=Path(__f
             klik(w, 'Dodaj wejścia', k)
             stan(w, 'Dodano wejścia. To zapis w studiu, bez płatności.')
             expect(w.get_by_label('Klient')).to_contain_text('Druga Klientka · wejścia 3')
-            termin = w.locator('.linia', has_text=dzis.isoformat()).first
+            termin = w.locator('.linia[data-dzien="' + dzis.isoformat() + '"]').first
             klik(w, 'Zarezerwuj', termin)
             klik(w, 'Potwierdź wejście', termin)
             klik(w, 'Rozpocznij sesję', termin)
@@ -164,7 +164,8 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta'], cwd=Path(__f
             expect(z.locator('main')).not_to_contain_text('Potwierdzenia ręczne')
             expect(z.locator('main')).not_to_contain_text('Ćwicz z Czesławem')
             nastepny = (dzis + timedelta(days=7)).isoformat()
-            klik(z, 'Zarezerwuj · ' + nastepny + ' · 23:59')
+            z.locator('[data-termin="' + nastepny + ' 23:59"]').click()
+            expect(z.locator('[aria-busy=true]')).to_have_count(0, timeout=15000)
             stan(z, 'Zarezerwowano miejsce.')
             foto(z, 'zawodniczka-wizyty')
             # Trenerka zleca bieg, a potem współpraca się kończy. Plan zostaje u zawodniczki.
@@ -188,7 +189,8 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta'], cwd=Path(__f
             klik(z, 'Historia')
             dawny = z.locator('.linia', has_text='8,123 km')
             expect(dawny).to_have_count(1)
-            expect(dawny).to_contain_text(nastepny + ' · Rytmy')
+            expect(dawny).to_have_attribute('data-dzien', nastepny)
+            expect(dawny).to_contain_text(' · Rytmy')
             expect(dawny).to_contain_text('Z wcześniejszej współpracy')
             assert dawny.get_by_role('button').count() == 0, 'dawna jednostka nie otwiera pomiarów bieżącego planu'
             foto(z, 'zawodniczka-dawny-plan')

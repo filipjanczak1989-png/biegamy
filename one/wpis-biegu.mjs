@@ -1,0 +1,73 @@
+// Bieg dopisany ręcznie. Ten sam formularz stoi na „Dziś”, przy planie dnia, i w „Dzienniku treningów”.
+// wersja: numer dziennika albo funkcja, która go pobierze w chwili zapisu.
+const km=m=>(m/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km'
+const czas=s=>s>=3600?Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'):Math.floor(s/60)+':'+String(s%60).padStart(2,'0')
+const tempo=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' min/km'
+export function wpisReczny(d,wersja,{el,przycisk,api,odswiez}){
+  const pole=el(d,'details','','reczny')
+  el(pole,'summary','Dodaj bieg ręcznie')
+  el(pole,'p','Wpis trafi do dziennika jako ręczny. Start według czasu w Polsce. Nie dodawaj ponownie biegu z zegarka lub pliku.')
+  const r=el(pole,'div','','wiersz')
+  function input(opis,typ,min,max,krok=1){
+    const x=el(el(r,'label',opis),'input')
+    x.type=typ
+    x.required=true
+    x.min=min
+    x.max=max
+    x.step=krok
+    return x
+  }
+  const dzis=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
+  const data=input('Data biegu','date','2000-01-01',dzis)
+  data.value=dzis
+  const godzina=input('Start biegu','time','00:00','23:59',60)
+  const dystans=input('Dystans biegu (km)','number',0.001,10000,0.001)
+  dystans.dataset.pole='dystans'
+  const min=input('Czas (minuty)','number',0,2880)
+  const sek=input('Dodatkowe sekundy','number',0,59)
+  sek.value=0
+  const decyzja=el(pole,'div')
+  decyzja.setAttribute('aria-live','polite')
+  r.oninput=()=>decyzja.replaceChildren()
+  przycisk(r,'Sprawdź bieg',()=>{
+    decyzja.replaceChildren()
+    if(![data,godzina,dystans,min,sek].every(x=>x.reportValidity()))return 'Uzupełnij dane biegu.'
+    const czasBiegu=min.valueAsNumber*60+sek.valueAsNumber,metry=Math.round(dystans.valueAsNumber*1000)
+    const start=data.value+' '+godzina.value
+    const lokalnie=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw',year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'})
+    const chwile=['+02:00','+01:00'].map(z=>Date.parse(data.value+'T'+godzina.value+z)).filter(t=>lokalnie.format(t)===start)
+    if(!chwile.length)return 'Ta godzina nie istnieje w Polsce w dniu zmiany czasu.'
+    if(!czasBiegu||czasBiegu>172800)return 'Podaj czas od jednej sekundy do 48 godzin.'
+    el(decyzja,'p',new Date(data.value+'T12:00Z').toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})+', '+godzina.value+' · '+km(metry)+' · '+czas(czasBiegu)+' · '+tempo(Math.round(czasBiegu*1000/metry)))
+    if(chwile.length===2)el(decyzja,'p','Godzina występuje dwa razy. Wybierz właściwy czas startu.')
+    for(const utc of chwile){
+      const etykieta=chwile.length===1?'Zapisz bieg ręczny':'Zapisz · czas '+(utc===chwile[0]?'letni':'zimowy')
+      const zapisz=async osobny=>{
+        if(utc+czasBiegu*1000>Date.now())return 'Nie można zapisać biegu, który jeszcze się nie zakończył.'
+        try{
+          const w=await api('zapiszReczny',{utc,metry,czas:czasBiegu,wersja:typeof wersja==='function'?await wersja():wersja,potwierdzam:true,...(osobny?{osobny}:{})})
+          await odswiez()
+          return w.powtorzenie?'Ten bieg jest już w dzienniku.':'Zapisano ręczny wpis biegu.'
+        }catch(e){
+          if(e.message!=='409')throw e
+          if(e.kolizje)return (await import('/widok-fit.mjs')).zapytajOPodobne(decyzja,e.kolizje,{el,przycisk},()=>zapisz(true))
+          decyzja.replaceChildren()
+          el(decyzja,'p','Dziennik uległ zmianie albo ten bieg jest wycofany. Sprawdź historię.')
+          przycisk(decyzja,'Odśwież dziennik',odswiez)
+        }
+      }
+      przycisk(decyzja,etykieta,()=>zapisz(false),'glowny')
+    }
+  })
+  return pole
+}
+// Otwiera formularz z dystansem z planu. Dzień jest dzisiejszy, więc zostaje godzina i czas.
+export function zPlanu(pole,metry){
+  if(!pole)return false
+  pole.open=true
+  if(metry)pole.querySelector('[data-pole=dystans]').value=metry/1000
+  pole.scrollIntoView({block:'center'})
+  // Na czas akcji przycisku ekran jest nieczynny, więc kursor wskakuje w pole dopiero po niej.
+  setTimeout(()=>pole.querySelector('input[type=time]').focus({preventScroll:true}))
+  return true
+}

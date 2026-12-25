@@ -1,6 +1,7 @@
 import {formularzOceny,odczucia} from './odczucia.mjs'
 import {rozwinPomiar} from './widok-pomiaru.mjs'
 import {AKTYWNOSCI,BIEGI,GRUPY} from './rodzaje.mjs'
+import {wpisReczny} from './wpis-biegu.mjs'
 
 const ZRODLA={fit:'plik FIT',gpx:'GPX · szacunek',telefon:'telefon',reczny:'wpis ręczny',biegamy:'BiegaMy.run',aktywnosc:'wpis ręczny'}
 const klucz=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
@@ -184,6 +185,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
     if(r.nowe)el(skroty,'p','Nowe odpowiedzi trenera · '+r.nowe+(r.noweDni?.length?' · '+r.noweDni.map(dzienMiesiaca).join(', '):''),'uwaga')
     if(r.tydzien)podsumowanie(r.tydzien)
     if(!cel&&!od){
+      if(document.documentElement.hasAttribute('data-heritage'))wpisReczny(skroty,async()=>(await api('porownaj')).wersja,{el,przycisk,api,odswiez:()=>strona(0)})
       formularzAktywnosci(skroty,'Dodaj trening inny niż bieg')
       if(r.propozycje.length)zZegarka(r.propozycje)
     }
