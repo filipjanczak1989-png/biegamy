@@ -1,4 +1,5 @@
 import {km,czas,dodaj,dzienPl,dzis,wierszeRaportu,planRaportu,porownanie,ile} from './widok-planu.mjs'
+import {wykres,kafel,plytki,pasekPlanu,karta,KOLORY} from './signature.mjs'
 
 const NAZWY={'5 km':5000,'10 km':10000,'półmaraton':21097.5,'maraton':42195}
 const znak=n=>(n>0?'+':'')+String(n).replace('.',',')
@@ -14,6 +15,17 @@ const OPISY={'przeciążenie':'zmęczenie dużo wyższe niż forma','obciążeni
 
 function czescFormy(r,f,cel,{el,przycisk},otworz){
   el(r,'h2','Forma')
+  if(f.stan==='policzona'){
+    const p=plytki(r),d=f.dawniej.find(w=>w.dzien),zm=n=>d?znak(Math.round((f.dzis[n]-d[n])*10)/10)+' od '+dzienPl(d.dzien):''
+    kafel(p,{nazwa:'Forma',wartosc:l1(f.dzis.ctl),jednostka:'CTL',opis:zm('ctl'),znak:'forma'})
+    kafel(p,{nazwa:'Zmęczenie',wartosc:l1(f.dzis.atl),jednostka:'ATL',opis:zm('atl'),znak:'bieg'})
+    kafel(p,{nazwa:'Świeżość',wartosc:znak(f.dzis.tsb),jednostka:'TSB',opis:OPISY[f.opis]??f.opis,znak:'zegar'})
+    const g=el(r,'div','','sig-dwa'),x=f.seria.map(w=>w.dzien),wspolne={x,etykieta:dzienPl,krotko:dzienKrotko,wartosc:l1}
+    if(x.length>1){
+      wykres(g,{...wspolne,tytul:'Forma i zmęczenie',opis:'Forma rośnie powoli, zmęczenie reaguje w kilka dni.',serie:[{nazwa:'Forma (CTL)',kolor:KOLORY.forma,wartosci:f.seria.map(w=>w.ctl)},{nazwa:'Zmęczenie (ATL)',kolor:KOLORY.druga,wartosci:f.seria.map(w=>w.atl)}]})
+      wykres(g,{...wspolne,wartosc:znak,osY:l1,tytul:'Świeżość (TSB)',opis:'Nad zerem przewaga wypoczęcia, pod zerem przewaga zmęczenia.',serie:[{nazwa:'TSB',rodzaj:'slupek',kolor:KOLORY.forma,kolorDla:v=>v<0?KOLORY.druga:KOLORY.forma,wartosci:f.seria.map(w=>w.tsb)}]})
+    }
+  }
   const b=el(r,'div','','zapis')
   b.dataset.forma=f.stan
   if(f.stan==='policzona'){
@@ -22,9 +34,6 @@ function czescFormy(r,f,cel,{el,przycisk},otworz){
     for(const w of f.dawniej)el(b,'p',dzienPl(w.dzien)+' · CTL '+l1(w.ctl)+' · ATL '+l1(w.atl)+' · TSB '+znak(w.tsb))
     el(b,'p','Monotonia 7 dni · '+l1(f.monotonia_7d)+' · napięcie tygodnia · '+f.strain_7d)
     if(f.starszeBraki)el(b,'p','Starsze treningi bez rodzaju lub czasu · '+f.starszeBraki+'. Nie weszły do obliczeń, więc CTL może być zaniżone.')
-    const d=el(b,'details')
-    el(d,'summary','Dzień po dniu')
-    for(const w of [...f.seria].reverse())el(d,'p',dzienPl(w.dzien)+' · '+l1(w.ctl)+' / '+l1(w.atl)+' / '+znak(w.tsb))
   }else{
     el(b,'b','Formy jeszcze nie liczymy')
     el(b,'p',{'brak wpisów':'W dzienniku nie ma treningów.',
@@ -176,6 +185,23 @@ async function czescRegeneracji(root,{el,przycisk,api}){
   }
   await pokaz()
 }
+const dzienKrotko=d=>Number(d.slice(8))+'.'+d.slice(5,7)
+// Plan obok wykonania z ośmiu tygodni. Opisuje rozliczone jednostki, więc nie ocenia tygodni bez planu.
+async function realizacja(root,x,cel,{el,api}){
+  const l=x.tygodnie.slice(-8),r=await api('raportTreningow',{...(cel?{cel}:{}),od:l[0].od,do:dodaj(l.at(-1).od,6)})
+  if(!root.isConnected||!r.plan.jednostek)return
+  const k=karta(root,'Realizacja planu',{znak:'tydzien',klasa:'sig-plan-tygodni'})
+  k.dataset.realizacja=''
+  for(const t of r.tygodnie.filter(t=>t.plan.jednostek).reverse()){
+    const w=el(k,'div','','sig-realizacja')
+    el(w,'b',dzienPl(t.od)+(t.do>=x.dzis?' · trwa':''))
+    el(w,'span',t.plan.wykonane+' z '+t.plan.jednostek)
+    pasekPlanu(w,t.plan,{podpis:false})
+  }
+  el(k,'b','Razem · '+r.plan.wykonane+' z '+r.plan.jednostek,'sig-razem')
+  pasekPlanu(k,r.plan)
+  el(k,'p','„Bez danych” to trening bez zapisu w dzienniku. Nie oznacza opuszczonego.','sub')
+}
 export async function widokAnalizy(cel,n,otworz){
   const {root,el,api}=n,miejsce=el(root,'div')
   async function pokaz(){
@@ -192,7 +218,16 @@ export async function widokAnalizy(cel,n,otworz){
     czescFormy(miejsce,x.forma,cel,n,otworz)
     metoda(miejsce,x.wagi,cel,n)
     el(miejsce,'h2','Obciążenie tydzień po tygodniu')
-    const t=el(miejsce,'div','','zapis')
+    // Tydzień bez wpisów to brak danych. Zero punktów wpisalibyśmy tylko wtedy, gdyby trening je miał.
+    if(x.tygodnie.some(w=>w.treningi)){
+      const g=el(miejsce,'div','','sig-dwa'),od=x.tygodnie.findIndex(w=>w.treningi),l=x.tygodnie.slice(od),wspolne={x:l.map(w=>w.od),etykieta:d=>'Tydzień od '+dzienPl(d),krotko:dzienKrotko,niepelny:l.flatMap((w,i)=>w.trwa?[i]:[])}
+      wykres(g,{...wspolne,tytul:'Obciążenie treningowe',opis:'Punkty tygodnia ze wszystkich treningów.',wartosc:v=>v+' pkt',osY:String,dodatkowo:i=>l[i].treningi?ile(l[i].treningi,'trening','treningi','treningów')+(l[i].bezPunktow?' · bez punktów '+l[i].bezPunktow:''):'',serie:[{nazwa:'Obciążenie',rodzaj:'slupek',kolor:KOLORY.forma,wartosci:l.map(w=>w.treningi?w.punkty:null)}]})
+      wykres(g,{...wspolne,tytul:'Kilometry biegowe',opis:'Tylko biegi z podanym dystansem.',wartosc:km,osY:v=>String(v/1000),serie:[{nazwa:'Kilometry',rodzaj:'slupek',kolor:KOLORY.druga,wartosci:l.map(w=>w.treningi?w.metry:null)}]})
+    }
+    await realizacja(miejsce,x,cel,n)
+    if(!miejsce.isConnected)return
+    const t=el(el(miejsce,'details'),'div','','zapis')
+    t.before(Object.assign(document.createElement('summary'),{textContent:'Tygodnie w liczbach'}))
     t.dataset.tygodnie=''
     for(const w of [...x.tygodnie].reverse()){
       const l=el(t,'div','','linia')

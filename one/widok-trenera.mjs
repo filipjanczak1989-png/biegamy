@@ -8,7 +8,7 @@ const ZRODLA={własny:'Własny',generator:'Z generatora',zawodnik:'Z planu zawod
 const poniedzialekPo=d=>{const n=(new Date(d+'T00:00:00Z').getUTCDay()+6)%7;return dodaj(d,n?7-n:0)}
 const poleW=(r,el)=>(nazwa,typ,o={})=>Object.assign(el(el(r,'label',nazwa),'input'),{type:typ,required:true,...o})
 
-const SYGNALY={...SYGNALY_FORMY,
+export const SYGNALY={...SYGNALY_FORMY,
   'zgłoszony ból':x=>['Zgłoszenie bólu lub dyskomfortu',x.nowe?'nowe · '+x.nowe:'',x.trwa?'trwa od '+dzienPl(x.od):''].filter(Boolean).join(' · '),
   'czeka na odpowiedź':x=>'Czeka na odpowiedź · '+x.ile+' · najstarszy trening '+dzienPl(x.od),
   'brak planu na 7 dni':x=>'Brak planu na 7 dni'+(x.do?' · ostatni trening w planie '+dzienPl(x.do):''),

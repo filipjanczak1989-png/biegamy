@@ -1,0 +1,236 @@
+import {el,ikona,karta,kafel,plytki,pierscien,pasekPlanu,iskra,niepowodzenie} from './signature.mjs'
+import {km,czas,opis,dzienPl,ile,dodaj,wynik} from './widok-planu.mjs'
+import {SYGNALY} from './widok-trenera.mjs'
+
+// Ekrany startowe zawodnika, trenera i właściciela. Same składają to, co już odpowiadają istniejące polecenia, więc nie znają niczego ponad uprawnienia osoby.
+const DNI=['Pon','Wt','Śr','Czw','Pt','Sob','Ndz']
+const STANY={wykonany:'zrobione',niewykonany:'niewykonany',zaplanowany:'w planie','brak danych':'bez danych',odpoczynek:'wolne'}
+const zmianaDostepu=e=>['401','409'].includes(e.message)
+const znak=n=>(n>0?'+':'')+String(n).replace('.',',')
+// Jedna część ekranu może nie odpowiedzieć, a reszta działa dalej. Zmiana dostępu zamyka całość, jak każdy inny ekran.
+const albo=p=>p.catch(e=>{if(zmianaDostepu(e))throw e;return e.message==='428'?{zgoda:false}:null})
+const FORMY={'brak wpisów':'Zapisz pierwszy trening','cisza':'Dłuższa przerwa w dzienniku','za krótko':'Potrzeba sześciu tygodni dziennika','braki':'Uzupełnij braki, a policzę formę'}
+const OPISY={'przeciążenie':'zmęczenie dużo wyższe niż forma','obciążenie':'budujesz formę','neutralna':'równowaga','optimum':'wypoczęcie dobre na start','świeżość':'duże wypoczęcie'}
+
+export function pasTygodnia(p,t,wybierz){
+  const pas=el(p,'ol','','sig-dni')
+  pas.setAttribute('aria-label','Ten tydzień')
+  for(let i=0;i<7;i++){
+    const dzien=dodaj(t.od,i),j=t.jednostki.filter(x=>x.data===dzien),poza=t.pozaPlanem.filter(x=>x.dzien===dzien)
+    const w=el(pas,'li'),stan=j.some(x=>x.stan==='wykonany')||!j.length&&poza.length?'wykonany':j.find(x=>x.stan!=='odpoczynek')?.stan??(j.length?'odpoczynek':'pusty')
+    w.dataset.stan=stan
+    if(dzien===t.dzis)w.setAttribute('aria-current','date')
+    const cel=wybierz?el(w,'button'):w
+    if(wybierz)cel.onclick=()=>wybierz(dzien)
+    cel.setAttribute('aria-label',dzienPl(dzien)+' · '+(j.map(x=>opis(x)+', '+(STANY[x.stan]??x.stan)).join(' i ')||(poza.length?'trening poza planem':'bez planu')))
+    el(cel,'span',DNI[i]).ariaHidden='true'
+    const k=el(cel,'i')
+    k.ariaHidden='true'
+    if(stan==='wykonany')ikona(k,'gotowe')
+    else k.textContent=String(+dzien.slice(8))
+  }
+  return pas
+}
+function trescDnia(p,t,{przycisk,otworz}){
+  const j=t.jednostki.filter(x=>x.data===t.dzis),poza=t.pozaPlanem.filter(x=>x.dzien===t.dzis),jutro=t.jednostki.filter(x=>x.data===dodaj(t.dzis,1)&&x.stan!=='odpoczynek')
+  const zrobione=j.filter(x=>x.stan==='wykonany'),treningi=j.filter(x=>x.stan!=='odpoczynek')
+  for(const x of j){
+    const minuty=x.minuty?x.minuty+' min':x.metry?km(x.metry):''
+    el(p,'h2',x.typ)
+    if(minuty)el(p,'strong',minuty,'sig-miara')
+    const reszta=opis(x).split(' · ').slice(x.metry||x.minuty?2:1).join(' · ')
+    if(reszta)el(p,'p',reszta)
+    if(x.wykonanie)el(p,'p','Zrobione · '+(x.wykonanie.id?wynik(x.wykonanie):'mobilność z Czesławem'),'sig-zrobione')
+    else if(x.stan==='niewykonany')el(p,'p','Oznaczony jako niewykonany.')
+  }
+  if(!j.length){
+    el(p,'h2',poza.length?'Trening zrobiony':'Dzień bez planu')
+    el(p,'p',poza.length?poza.map(w=>[w.grupa==='bieg'?'Bieg':w.rodzaj,w.metry?km(w.metry):'',czas(w.czas)].filter(Boolean).join(' · ')).join(', '):'Odpocznij albo dopisz własny trening.')
+  }
+  const r=el(p,'div','','wiersz akcje-dnia')
+  if(zrobione.length||poza.length)przycisk(r,'Zapisz, jak poszło',()=>otworz('Dziennik treningów'),'glowny')
+  else przycisk(r,treningi.length?'Zobacz trening':t.sam?'Zobacz plan':'Zaplanuj trening',()=>otworz('Plan i wykonanie'),'glowny')
+  if(treningi.length&&!zrobione.length&&!poza.length)przycisk(r,'Wpisz wykonanie',()=>otworz('Dziennik treningów'))
+  if(jutro.length)el(p,'p','Jutro · '+jutro.map(opis).join(' + '),'sig-jutro')
+}
+// Najwyżej trzy sprawy, od najpilniejszej. Gdy nic nie czeka, sekcji nie ma.
+function naTeraz({an,tr,st,t},cel){
+  const l=[],ost=tr?.wpisy?.[0]
+  if(tr?.nowe)l.push(['wiadomosc','Trener odpowiedział pod treningiem','Nowe odpowiedzi · '+tr.nowe,'Dziennik treningów'])
+  const start=st?.starty?.filter(x=>x.dzien>=st.dzis&&['plan','zapisany'].includes(x.stan)).sort((a,b)=>a.dzien<b.dzien?-1:1)[0],dni=start&&Math.round((Date.parse(start.dzien)-Date.parse(st.dzis))/86400000)
+  if(start&&dni<=14)l.push(['start',dni?ile(dni,'dzień','dni','dni')+' do startu':'Start jest dzisiaj',start.nazwa+' · '+km(start.metry),'Starty'])
+  if(ost&&ost.mozna!==false&&!ost.ocena&&!ost.odcinki&&t&&ost.dzien>=dodaj(t.dzis,-2))l.push(['dziennik','Zapisz, jak poszło',dzienPl(ost.dzien)+' · '+(ost.metry?km(ost.metry):czas(ost.czas)),'Dziennik treningów'])
+  const niewiadome=t?.jednostki.filter(j=>j.stan==='brak danych')??[]
+  if(niewiadome.length)l.push(['tydzien','Rozlicz plan z tego tygodnia',ile(niewiadome.length,'trening','treningi','treningów')+' bez danych o wykonaniu','Plan i wykonanie'])
+  else if(an?.forma.stan==='braki')l.push(['forma','Uzupełnij braki w dzienniku','Do policzenia formy brakuje danych · '+an.forma.brakow,'Forma i analiza'])
+  if(cel===null&&an?.tygodnie.some(w=>w.treningi))l.push(['cel','Ustal cel tygodnia','Zobaczysz postęp przy każdym biegu',null])
+  return l.slice(0,3)
+}
+function krokiPokaz(p,tytul,kroki,wykonaj){
+  const zrobione=kroki.filter(k=>k.gotowe).length
+  if(zrobione===kroki.length)return
+  const d=el(p,'details','','sig-karta sig-kroki')
+  d.dataset.kroki=''
+  d.open=zrobione<kroki.length/2
+  const s=el(d,'summary',tytul)
+  el(s,'span',zrobione+' z '+kroki.length)
+  const b=el(d,'progress')
+  b.max=kroki.length
+  b.value=zrobione
+  b.setAttribute('aria-label',tytul)
+  const l=el(d,'ol')
+  for(const k of kroki){
+    const w=el(l,'li')
+    w.dataset.gotowe=k.gotowe?'tak':'nie'
+    const i=el(w,'i')
+    if(k.gotowe)ikona(i,'gotowe')
+    const o=el(w,'div')
+    el(o,'b',k.nazwa+(k.gotowe?' · zrobione':''))
+    el(o,'p',k.opis)
+    if(k.gotowe)continue
+    if(k.adres)el(w,'a',k.akcja,'sig-przycisk').href=k.adres
+    else{
+      const n=el(w,'button',k.akcja)
+      n.onclick=()=>wykonaj(k.fn)
+    }
+  }
+}
+
+export async function centrumDnia(p,{api,przycisk,otworz,ustalCel,a}){
+  const wykonaj=przycisk.wykonaj,dzien=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
+  const [t,an,st,tr,zy,pr]=await Promise.all([api('tydzienPlanu',{}),api('analiza',{}),api('mojeStarty',{}),api('treningi',{}),api('zywienie',{data:dzien}),api('profilSportowy',{})].map(albo))
+  if(!p.isConnected)return
+  const dzis=el(p,'section','','sig-start sig-dzisiaj')
+  dzis.dataset.centrum='dzień'
+  const g=el(dzis,'p','','sig-nad')
+  g.append('Dziś · '+new Date(dzien+'T12:00Z').toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}))
+  if(t){
+    trescDnia(dzis,t,{przycisk,otworz})
+    pasTygodnia(dzis,t)
+  }else niepowodzenie(dzis,'Nie udało się wczytać planu. Odśwież stronę za chwilę.')
+  const sprawy=naTeraz({an,tr,st,t},a.cel)
+  if(sprawy.length){
+    const k=el(p,'section','','sig-sprawy')
+    k.setAttribute('aria-label','Na teraz')
+    for(const [z,tytul,tekst,cel] of sprawy){
+      const b=el(k,'button')
+      ikona(b,z)
+      const o=el(b,'span')
+      el(o,'b',tytul)
+      el(o,'small',tekst)
+      b.onclick=()=>cel?wykonaj(()=>otworz(cel)):ustalCel()
+    }
+  }
+  const r=plytki(p),metry=a.metry.reduce((n,m)=>n+m,0)
+  if(a.cel){
+    const k=kafel(r,{nazwa:'Cel tygodnia',wartosc:km(metry),opis:metry>=a.cel?'z '+km(a.cel)+' · cel osiągnięty':'z '+km(a.cel),znak:'cel',akcja:ustalCel})
+    k.classList.add('z-pierscieniem')
+    pierscien(k,{wartosc:metry,cel:a.cel,opis:'Realizacja celu tygodnia'})
+  }else kafel(r,{nazwa:'Kilometry tygodnia',wartosc:a.metry.length?km(metry):'—',opis:a.metry.length?ile(a.metry.length,'bieg','biegi','biegów'):'bez biegów w tym tygodniu',znak:'cel',akcja:ustalCel})
+  if(t){
+    const plan=t.jednostki.filter(j=>j.stan!=='odpoczynek'),n=s=>plan.filter(j=>j.stan===s).length
+    const k=kafel(r,{nazwa:'Plan tygodnia',wartosc:plan.length?n('wykonany')+' z '+plan.length:'—',opis:plan.length?'':'brak treningów w planie',znak:'tydzien',akcja:()=>wykonaj(()=>otworz('Plan i wykonanie'))})
+    if(plan.length)pasekPlanu(k,{wykonane:n('wykonany'),niewykonane:n('niewykonany'),brakDanych:n('brak danych'),przedNami:n('zaplanowany')})
+  }
+  if(an){
+    const f=an.forma,jest=f.stan==='policzona'
+    const k=kafel(r,{nazwa:'Forma',wartosc:jest?znak(f.dzis.tsb):'—',jednostka:jest?'TSB':'',opis:jest?OPISY[f.opis]??f.opis:FORMY[f.stan]??'Za mało danych',znak:'forma',akcja:()=>wykonaj(()=>otworz('Forma i analiza'))})
+    if(jest)iskra(k,f.seria.map(x=>x.ctl))
+  }
+  const start=st?.starty?.filter(x=>x.dzien>=st.dzis&&['plan','zapisany'].includes(x.stan)).sort((x,y)=>x.dzien<y.dzien?-1:1)[0]
+  if(st){
+    const dni=start&&Math.round((Date.parse(start.dzien)-Date.parse(st.dzis))/86400000)
+    kafel(r,{nazwa:'Najbliższy start',wartosc:start?dni?ile(dni,'dzień','dni','dni'):'dziś':'—',opis:start?start.nazwa+' · '+km(start.metry):'wybierz bieg, który Cię kręci',znak:'start',akcja:()=>wykonaj(()=>otworz('Starty'))})
+  }
+  if(zy?.dzien){
+    const jest=zy.dzien.lista.length
+    kafel(r,{nazwa:'Jedzenie dziś',wartosc:jest?zy.dzien.kcal.toLocaleString('pl-PL'):'—',jednostka:jest?'kcal':'',opis:!jest?'bez wpisów, a to nie zero':zy.cel.kcal?'cel · '+zy.cel.kcal.toLocaleString('pl-PL')+' kcal':ile(jest,'posiłek','posiłki','posiłków'),znak:'jedzenie',akcja:()=>wykonaj(()=>otworz('Dziennik żywieniowy'))})
+  }
+  const ost=tr?.wpisy?.[0]
+  if(ost)kafel(r,{nazwa:'Ostatni trening',wartosc:ost.metry?km(ost.metry):czas(ost.czas),opis:[dzienPl(ost.dzien),ost.grupa==='bieg'?ost.rodzaj??'Bieg':ost.rodzaj].join(' · '),znak:'bieg',akcja:()=>wykonaj(()=>otworz('Dziennik treningów'))})
+  if(tr&&t&&pr)krokiPokaz(p,'Pierwsze kroki',[
+    {nazwa:'Zapisz pierwszy trening',opis:'Bieg, rower albo siła. Od niego zaczyna się dziennik i forma.',gotowe:tr.ile>0,akcja:'Otwórz dziennik',fn:()=>otworz('Dziennik treningów')},
+    {nazwa:'Miej plan na tydzień',opis:'Dopisz własny trening albo użyj generatora. Plan trenera pojawi się tu sam.',gotowe:t.jednostki.length>0,akcja:'Zaplanuj',fn:()=>otworz('Plan i wykonanie')},
+    {nazwa:'Ustal cel tygodnia',opis:'Kilometry, które chcesz przebiec. Możesz go zmienić w każdej chwili.',gotowe:a.cel!==null&&a.cel!==undefined,akcja:'Ustal cel',fn:ustalCel},
+    {nazwa:'Powiedz, jak biegasz',opis:'Dni treningowe, główny dystans i Twój cel własnymi słowami.',gotowe:pr.wypelniono>0,akcja:'Wypełnij profil',fn:()=>otworz('Profil sportowy')}
+  ],wykonaj)
+}
+
+export async function pulpitTrenera(p,{api,przycisk,otworz,beta}){
+  const wykonaj=przycisk.wykonaj,[b,z]=await Promise.all([api('porannyBrief',{}),api('panelTrenera',{strona:0})].map(p=>p.catch(e=>{if(zmianaDostepu(e)||e.message==='403')throw e;return null})))
+  if(!p.isConnected)return b
+  if(!b||!z){
+    niepowodzenie(p,'Nie udało się wczytać pulpitu zespołu. Planowanie poniżej działa dalej.')
+    return b
+  }
+  const r=plytki(p),dzis=new Set(b.planDzis.map(x=>x.id)).size,w=s=>b.planWczoraj.filter(x=>x.stan===s).length
+  kafel(r,{nazwa:'Dziś trenuje',wartosc:String(dzis),opis:'z '+ile(b.osob,'osoby','osób','osób')+' w zespole',znak:'bieg',akcja:()=>wykonaj(()=>otworz('Poranny przegląd'))})
+  const k=kafel(r,{nazwa:'Wczoraj wykonane',wartosc:b.planWczoraj.length?w('wykonany')+' z '+b.planWczoraj.length:'—',opis:b.planWczoraj.length?'':'nikt nie miał treningu',znak:'gotowe',akcja:()=>wykonaj(()=>otworz('Poranny przegląd'))})
+  if(b.planWczoraj.length)pasekPlanu(k,{wykonane:w('wykonany'),niewykonane:w('niewykonany'),brakDanych:w('brak danych')})
+  kafel(r,{nazwa:'Wymaga uwagi',wartosc:String(b.uwaga.length),opis:b.uwaga.length?'od najpilniejszej sprawy':'nikt nie czeka',znak:'uwaga',ton:b.uwaga.length?'uwaga':'',akcja:()=>wykonaj(()=>otworz('Poranny przegląd'))})
+  kafel(r,{nazwa:'Starty w 14 dni',wartosc:String(b.starty.length),opis:b.starty[0]?dzienPl(b.starty[0].dzien)+' · '+b.starty[0].nazwa:'nic w najbliższym czasie',znak:'start',akcja:()=>wykonaj(()=>otworz(beta?'Zawody':'Poranny przegląd'))})
+  const siatka=el(p,'div','','sig-dwa')
+  const u=karta(siatka,'Najpierw oni',{znak:'uwaga'})
+  if(!b.uwaga.length)el(u,'p','Nikt nie czeka na odpowiedź ani na plan.')
+  for(const o of b.uwaga.slice(0,4)){
+    const n=el(u,'button','','sig-osoba')
+    el(n,'b',o.nazwa)
+    el(n,'span',o.sygnaly.map(x=>SYGNALY[x.rodzaj](x)).join(' · '))
+    const dokad=o.sygnaly[0].rodzaj==='czeka na odpowiedź'||!o.plan?'Dziennik treningów':'Plan i wykonanie'
+    n.onclick=()=>wykonaj(()=>otworz(dokad,o.id))
+  }
+  const t=karta(siatka,'Realizacja planu w tym tygodniu',{znak:'tydzien'}),osoby=z.osoby.filter(o=>o.tydzien).slice(0,8)
+  if(!osoby.length)el(t,'p','Nie ma jeszcze osób, które dały Ci zgodę na plan i treningi.')
+  for(const o of osoby){
+    const plan=o.tydzien.plan,bieg=o.tydzien.grupy.bieg,l=el(t,'div','','sig-realizacja')
+    el(l,'b',o.nazwa)
+    el(l,'span',(plan.jednostek?plan.wykonane+' z '+plan.jednostek:'bez planu')+(bieg?.metry?' · '+km(bieg.metry):''))
+    if(plan.jednostek)pasekPlanu(l,plan,{podpis:false})
+  }
+  if(osoby.length){
+    const l=el(t,'div','','sig-legenda')
+    for(const [s,n] of [['wykonane','wykonane'],['niewykonane','niewykonane'],['brakDanych','bez danych'],['przedNami','przed nami']]){
+      const x=el(l,'span')
+      el(x,'i').dataset.stan=s
+      x.append(n)
+    }
+  }
+  krokiPokaz(p,'Pierwsze kroki trenera',[
+    {nazwa:'Zaproś zawodnika',opis:'Zaproszenie wyślesz z zakładki „Zaproszenia organizacji” w Moim koncie. Zawodnik sam decyduje, co Ci pokaże.',gotowe:b.osob>0||b.bezZgody>0,akcja:'Moje konto',adres:'/genesis#konto'},
+    {nazwa:'Poczekaj na zgodę',opis:'Dane zobaczysz dopiero, gdy zawodnik udostępni plan i treningi.',gotowe:z.osoby.some(o=>o.zakresy.plan&&o.zakresy.treningi),akcja:'Zobacz zespół',fn:()=>otworz('Zespół')},
+    {nazwa:'Ułóż pierwszy plan',opis:'W kalendarzu zawodnika albo jako szkic dla kilku osób naraz.',gotowe:osoby.some(o=>o.tydzien.plan.jednostek)||b.planDzis.length>0,akcja:'Warsztat planów',fn:()=>otworz('Warsztat planów')}
+  ],wykonaj)
+  return b
+}
+
+// Właściciel zaczyna od zajęć, terminów i ludzi. Kroki czytają stan studia, więc same znikają, gdy studio działa.
+export function krokiStudia(p,s,{wykonaj,pokazMiejsce}){
+  krokiPokaz(p,'Uruchom studio',[
+    {nazwa:'Dodaj zajęcia',opis:'Nazwa, godzina i liczba miejsc.',gotowe:s.zajecia.length>0,akcja:'Dodaj zajęcia',fn:()=>pokazMiejsce('.nowe-zajecia')},
+    {nazwa:'Ułóż cotygodniowe terminy',opis:'Wybierz wzór i dni. Pojedynczy termin możesz potem odwołać.',gotowe:s.zajecia.some(z=>z.data),akcja:'Ułóż terminy',fn:()=>pokazMiejsce('.cykl-grafiku')},
+    {nazwa:'Zaproś zespół i klientów',opis:'Trenera, recepcję i klientów zaprosisz w Moim koncie. Każdy dostaje tylko swoją rolę.',gotowe:s.klienci.length>0,akcja:'Moje konto',adres:'/genesis#konto'}
+  ],wykonaj)
+}
+
+const NAWIGACJA={
+  zawodnik:[['Dziś','bieg',null],['Plan','tydzien','Plan i wykonanie'],['Dziennik','dziennik','Dziennik treningów'],['Forma','forma','Forma i analiza'],['Kuchnia','jedzenie','Dziennik żywieniowy']],
+  trener:[['Pulpit','bieg',null],['Zespół','ludzie','Zespół'],['Warsztat','tydzien','Warsztat planów'],['Rozmowy','wiadomosc','Rozmowy'],['Zawody','start','Zawody']]
+}
+export function nawigacja(p,rola,{wykonaj,otworz,pokaz,root}){
+  p.replaceChildren()
+  const l=NAWIGACJA[rola]
+  p.hidden=!l
+  if(!l)return
+  const oznacz=()=>{for(const b of p.children)b.dataset.cel===(root.dataset.ekran??'')?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current')}
+  for(const [nazwa,z,cel] of l){
+    const b=el(p,'button')
+    ikona(b,z)
+    b.append(nazwa)
+    b.dataset.cel=cel??''
+    b.onclick=()=>wykonaj(()=>cel?otworz(cel):pokaz()).then(()=>scrollTo({top:0}))
+  }
+  p.obserwator?.disconnect()
+  p.obserwator=new MutationObserver(oznacz)
+  p.obserwator.observe(root,{attributes:true,attributeFilter:['data-ekran']})
+  oznacz()
+}
