@@ -192,11 +192,19 @@ function wyswietl(){
   if(postep.value!==metry+przed)postep.value=metry+przed
 }
 import {program,trasa,prowadz,mapa,wysokosc,kierunki,dystanse,poprawny} from './atlas.mjs'
+let toryWorld=null
 let napedAreny='symulator',trybAreny='trening',powrotAreny=0
 let wyprawa,zapisana,cykl=-1,arenaOd=null,ostatnieM=-1,pakiet=null,ostatnieT=-1,odczytMS
 window.addEventListener('message',e=>{
   if(parent===window||e.source!==parent||e.origin!==location.origin)return
   const w=e.data
+  if(w?.typ==='toryWorld'){
+    toryWorld=w
+    swiat?.arena(w)
+    const i=w.tor.findIndex(t=>t.nr===w.moj)
+    napis('grupaWorld',i<0?'':('Arena · tor '+w.moj+' · '+(i+1)+'/'+w.tor.length+
+      (w.format==='sztafeta'?' · sztafeta':'')+(w.tor[i].czas?' · '+(w.tor[i].czas/1000).toFixed(2)+' s':'')))
+  }
   if(w?.typ==='arena'){
     arenaOd=performance.now()+w.za
     powrotAreny=w.metry??0
@@ -646,6 +654,7 @@ async function uruchom(){
   }
   for(const z of szlaki)$('szlak').add(new Option(z.nazwa,z.id))
   swiat=krajobraz(canvas)
+  swiat.arena(toryWorld)
   $('szlak').onchange=()=>{
     if(document.body.classList.contains('gra')||brakObrazu)return
     const z=szlaki[$('szlak').selectedIndex]

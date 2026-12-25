@@ -2,10 +2,10 @@
   "kalendarz.html": "f6d2229bcf6a9add732275c125e9486e87ca8964a5e223cb9ed2c8f9cb2e106f",
   "css/styl-biegamy.css": "ee45a46a5d5f9c634ace9c3a27ca326532a9abfa5641a477d7894b090bbba742",
   "logo_transparent.png": "688c3c9aa6011aa9f12aa07478dc8629bdacdfec74b53caf5c9a49c351d3cf09",
-  "world/index.html": "3347e84b5068d562bd90d72a8b88e7fd90b901b7fdd9cac8da970ce04256d7ce",
-  "world/start.mjs": "3b73a599864910801818760a7f5e6ab0f729986d8ef5adfb417c53004d66383e",
-  "world/swiat.mjs": "47c24ee6d2b8bf73e7798c82861e6de3ac1347a3e07eaf8b67e46434894e4bf8",
-  "world/postac.mjs": "cb53afe8d4002091497b009cb31fa7cf88234e4c265b9e74811e3405e4b9b21c",
+  "world/index.html": "9790aef7de75d186fb5e1f9778b5c3f24ec365af5fe88900e8710266240ad3f9",
+  "world/start.mjs": "a378812e4521fe079e9f60545b5c3e7a6530aac03c37e6f47a44cfd14194c1ef",
+  "world/swiat.mjs": "c1b826c573e9b5ca9679fd91f09a80f5fbe063add1965ee01b91cfba0e027841",
+  "world/postac.mjs": "fa82532f0c18dc0f059926b6c25e965523704f5269169d6a7ae495f6dd8f5431",
   "world/styl.css": "c857edf6b28f9047740c5b2e78b34532bc84e2480491e79709c2136a30b86a52",
   "world/gra.mjs": "158ee17f8dad78a984746370b8067ef367dad20eb82df911aea8085f44d18d65",
   "world/node_modules/three/build/three.module.js": "c8211c69345d2e9949dc7a8ac969380497aa0600a5a8ac6a459c8cd02dd9cb8a",
@@ -31,5 +31,5 @@
   "world/atlas.mjs": "81ecbe34aae578ecad5f8d7acd3cc0a7bcb71230b42586caaefb3ee9f9f9b9e7",
   "one/czeslaw/lokalne.mjs": "12e88a901d932c7aeca87239fc85a21cbadc2d9220ab2cc7d776f9e529db1000",
   "world/jezioro.mjs": "0961e4e6e37e5db89e4de965490844266c10ccccbf2c7f7c627a2be2ffadf43b",
-  "world/kolekcja.mjs": "1b60f0d0ed779a46bbbe1e7b2715209edf0a27930f73a363e20dfbc6bbd899d0"
+  "world/kolekcja.mjs": "e16ad90a7809d9bbaecffd575bbff023dd0b5e377dac7130a3e0085916b3ac68"
 }

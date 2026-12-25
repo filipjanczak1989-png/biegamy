@@ -1,4 +1,4 @@
-import {kolekcja} from './kolekcja.mjs'
+import {kolekcja,uczestnicy} from './kolekcja.mjs'
 import * as T from './three.module.js'
 import {dolina} from './jezioro.mjs'
 import {petla,profile,kolejkaObrazu,rysujeProcesor} from './gra.mjs'
@@ -538,6 +538,7 @@ function azymut(m){
     for(const lodz of lodzie)lodz.visible=false
     pomost.visible=fale.visible=false
   }
+  const grupaAreny=uczestnicy({partia,inst,szlak,azymut})
   const zestaw=kolekcja({id:trasa.id,partia,inst,szlak,grunt,azymut,scena,los,teren,opcje})
   const zycie=dolina({polska,iten,scena,partia,inst,grunt,szlak,azymut,los,bryla,teren,igly,trawy,liscie})
   const duch=new T.Group()
@@ -554,6 +555,7 @@ function azymut(m){
   scena.add(duch,partner)
   const biegacz=zawodnik()
   scena.add(biegacz.baza)
+  let zestawStroju
   const cien=dodaj(new T.CircleGeometry(1,24),new T.MeshBasicMaterial({color:0x321f26,transparent:true,opacity:.32}))
   cien.scale.set(.36,.56,1)
   cien.rotation.x=-pi/2
@@ -698,6 +700,7 @@ function azymut(m){
     widocznosc(s.m)
     niebo.material.uniforms.zegar.value=s.t
     niebo.material.uniforms.chmury.value=['Deszcz','Śnieg','Mgła'].includes(opcje.pogoda)?.23:0
+    grupaAreny.pokaz(s,dt)
     zestaw(s,noc,aktywna)
     const klimat=opcje.pogoda!=='Pogodnie'?opcje.pogoda:
       iten&&s.v>0?'Kurz':polska&&opcje.sezon==='Zima'?'Śnieg':polska&&opcje.sezon==='Jesień'?'Liście':'Pogodnie'
@@ -721,6 +724,10 @@ function azymut(m){
     const stok=Math.atan((szlak(s.m+1).y-szlak(s.m-1).y)/2)
     biegacz.baza.rotation.order='YXZ'
     biegacz.baza.rotation.x=stok
+    if(zestawStroju!==opcje.ubior){
+      zestawStroju=opcje.ubior
+      biegacz.ubierz(zestawStroju)
+    }
     biegacz.poza(s,stok,g.stroj,Math.sin(azymut(s.m+1)-azymut(s.m-1))/2)
     cien.position.copy(v)
     cien.position.y+=.033
@@ -790,6 +797,6 @@ function azymut(m){
     for(const z of zasoby)z?.dispose()
     r.renderLists.dispose()
   }
-  return {opcje,szlak,wybierz,przygotuj,usun,zwolnij,gotowa:kolejka.gotowa,jakosc,pora,rysuj,rozmiar,info:()=>({...r.info.memory,tlumienie,wywolania:r.info.render.calls+koszt,trojkaty:r.info.render.triangles+sciany,programy:r.info.programs.length,profil:aktywna,skala:skalaDynamiczna,szerokosc:canvas.width,wysokosc:canvas.height})}
+  return {arena:grupaAreny.arena,opcje,szlak,wybierz,przygotuj,usun,zwolnij,gotowa:kolejka.gotowa,jakosc,pora,rysuj,rozmiar,info:()=>({...r.info.memory,tlumienie,wywolania:r.info.render.calls+koszt,trojkaty:r.info.render.triangles+sciany,programy:r.info.programs.length,profil:aktywna,skala:skalaDynamiczna,szerokosc:canvas.width,wysokosc:canvas.height})}
 }
 }

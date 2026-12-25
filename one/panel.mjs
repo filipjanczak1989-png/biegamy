@@ -76,6 +76,14 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
   let kolejnosc=0
   const kanal=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
   const aktualna=sesja
+  // Projekcja już odebranego widoku. Żadnego kodu pokoju ani identyfikatora sesji.
+  let wydano=0,przyjeto=0
+  function obrazAreny(r,n){
+    if(n<=przyjeto||sygnal.aborted||sesja!==aktualna||!okno.isConnected)return
+    przyjeto=n
+    const tor=r?.moj&&Array.isArray(r.tor)?r.tor.map(({nr,m,studio,brak,czas})=>({nr,m,studio,brak,czas})):[]
+    okno.contentWindow.postMessage({typ:'toryWorld',moj:r?.moj,format:r?.format,tor},'*')
+  }
   window.addEventListener('message',async e=>{
     if(e.source!==okno.contentWindow||e.origin!=='null'||sygnal.aborted||sesja!==aktualna)return
     const w=e.data
@@ -86,11 +94,14 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
       }catch{if(!sygnal.aborted)opis.textContent='Archiwum World niedostępne. Gra działa w tej sesji.'}
     }
     if(gra&&w?.typ==='arena'&&startAreny?.sesja===aktualna){
-      try{await api('arena',{op:'ruch',kod:startAreny.kod,m:w.m})}
-      catch{if(!sygnal.aborted)opis.textContent='Arena nie potwierdziła pomiaru.'}
+      const numer=++wydano
+      try{obrazAreny(await api('arena',{op:'ruch',kod:startAreny.kod,m:w.m}),numer)}
+      catch{obrazAreny(null,numer);if(!sygnal.aborted)opis.textContent='Arena nie potwierdziła pomiaru.'}
     }
     if(gra&&w?.typ==='gotowyWorld'&&startAreny?.sesja===aktualna){
+      const numer=++wydano
       const r=await api('arena',{op:'widok',kod:startAreny.kod}).catch(()=>null)
+      obrazAreny(r,numer)
       if(!sygnal.aborted&&r?.moj&&r.za!==null)okno.contentWindow.postMessage({typ:'arena',za:r.za,format:r.format,metry:r.metry,sensor:r.sensor},'*')
     }
     if(gra&&w?.typ==='gotowyWorld'){

@@ -219,3 +219,50 @@ export function kolekcja({id,partia,inst,szlak,grunt,azymut,scena,los,teren,opcj
     animuj(s,noc,profil)
   }
 }
+
+// Tylko ostatni autoryzowany widok Areny. Bez ekstrapolacji za serwer.
+export function uczestnicy({partia,inst,szlak,azymut}){
+  const ciala=partia(new T.SphereGeometry(1,7,5),60*7)
+  const pozycje=new Map()
+  let tor=[],wiek=0,format,moj
+  function arena(dane){
+    wiek=0
+    moj=dane?.moj
+    format=dane?.format
+    tor=Array.isArray(dane?.tor)?dane.tor.filter(t=>Number.isSafeInteger(t?.nr)&&t.nr>0&&Number.isFinite(t.m)&&t.m>=0&&t.m<=800&&!t.brak).slice(0,60):[]
+    const aktywne=new Set(tor.map(t=>t.nr))
+    for(const n of pozycje.keys())if(!aktywne.has(n))pozycje.delete(n)
+  }
+  function pokaz(s,dt){
+    wiek+=dt
+    if(wiek>20&&tor.length)arena(null)
+    ciala.count=0
+    const faza=1-Math.exp(-dt*3)
+    for(const t of tor){
+      if(t.nr===moj)continue
+      const m=(pozycje.get(t.nr)??t.m)*(1-faza)+t.m*faza
+      pozycje.set(t.nr,m)
+      const d=m-s.m
+      if(d< -10||d>95)continue
+      const kolor=t.studio===2?0x9c77ff:0x26cbee
+      const x=[-2.23,-1.34,.98,2.1][t.nr%4]
+      const v=szlak(m,x),yaw=azymut(m),r=Math.sin(m*2.6)
+      const czesc=(x,y,z,w,h,b,k)=>{
+        const p=new T.Vector3(x,y,z).applyAxisAngle(new T.Vector3(0,1,0),yaw).add(v)
+        inst(ciala,p,w,h,b,k,yaw)
+      }
+      czesc(0,1.22,0,.225,.38,.16,kolor)
+      czesc(0,1.7,-.04,.13,.15,.13,0x29354a)
+      for(const bok of [-1,1]){
+        czesc(.1*bok,.49,.19*r*bok,.089,.49,.1,0x1b2b44)
+        if(d<38)czesc(.24*bok,1.24,-.15*r*bok,.066,.29,.084,kolor)
+      }
+      if(d<38)czesc(0,1.99,0,.095,.095,.095,format==='sztafeta'?0xffb52c:kolor)
+    }
+    ciala.visible=!!ciala.count
+    ciala.frustumCulled=false
+    ciala.instanceMatrix.needsUpdate=true
+    if(ciala.instanceColor)ciala.instanceColor.needsUpdate=true
+  }
+  return {arena,pokaz}
+}

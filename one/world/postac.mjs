@@ -242,5 +242,19 @@ export function zawodnik(wariant='klub'){
     }
     for(const k of kola) k.rotation.x=-s.m/.337
   }
-  return {baza,poza}
+  // Projekcja wyposażenia zatwierdzonego przez hosta, bez trwałego stanu.
+  const medal=owal(tulow,0xffbd3d,0,.32,-.16,.042,.044,.014)
+  const nogawki=nogi.map(({lydka})=>stozek(lydka,czern,0,-.18,0,.079,.049,.4))
+  const rekawy=rece.map(({lokiec})=>stozek(lokiec,koszulka,0,-.105,0,.063,.043,.245))
+  function ubierz({numerStartowy='03',rower='turkus',dol,gora,odznaczenie}={}){
+    const nr=/^[0-9]{1,4}$/.test(String(numerStartowy))?String(numerStartowy):'03'
+    ctx.fillStyle='#101828';ctx.fillRect(0,62,256,167)
+    ctx.fillStyle='#fff';ctx.fillText(nr,124,213,242);mapa.needsUpdate=true
+    materialy.get(0x05a6a7).color.set(({turkus:0x05a6a7,pomarancz:0xe8561e,stal:0x7791b7})[rower]??0x05a6a7)
+    for(const a of nogawki)a.visible=dol==='legginsy'
+    for(const a of rekawy)a.visible=gora==='kurtka'
+    medal.visible=odznaczenie==='medal'
+  }
+  ubierz()
+  return {baza,poza,ubierz}
 }
