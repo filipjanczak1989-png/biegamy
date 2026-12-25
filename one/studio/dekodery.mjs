@@ -80,4 +80,4 @@ export const ADAPTERY=Object.freeze([
   {id:'ftms',nazwa:'Bluetooth FTMS',stan:'dekoder sprawdzony na bajtach, bez fizycznej maszyny'},{id:'ble-hr',nazwa:'Bluetooth Heart Rate',stan:'dekoder sprawdzony na bajtach, wynik zostaje na urządzeniu'},
   {id:'symulator',nazwa:'Symulator maszyn',stan:'działa'},{id:'reczny',nazwa:'Wpis z ekranu przy stanowisku',stan:'działa'},
   {id:'ant',nazwa:'ANT+',stan:'brak: potrzebny odbiornik i warunki licencyjne'},{id:'producent',nazwa:'Chmura producenta maszyn',stan:'brak: potrzebna umowa z producentem'},
-  {id:'kinect',nazwa:'Kinect i Smart Mirror',stan:'należy do lokalnej Astry, tu jest tylko kontrakt'}])
+  {id:'kinect',nazwa:'Kinect i Smart Mirror',stan:'kontrakt gotowy, czeka na urządzenie'}])

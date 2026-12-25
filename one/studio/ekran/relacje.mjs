@@ -8,7 +8,7 @@ const KONTAKTY=[['telefon','Telefon'],['wiadomosc','Wiadomość'],['spotkanie','
 export async function zapytania(n,m){
   if(n.arg?.id)return karta(n,m,n.arg.id)
   const szef='WM'.includes(n.kim)&&!n.o.kierownik,d=dzisiaj(),[l,lj]=await Promise.all([n.os('leady'),szef?n.os('lejek',{od:dodaj(d,-89),do:d}):null])
-  if(lj)n.miary(m,[['Zapytania, 90 dni',lj.zapytan],['Zostali klientami',lj.konwersja===null?'—':lj.konwersja+'%'],['Po próbie',lj.poProbie===null?'—':lj.poProbie+'%'],['Próby',lj.prob]])
+  if(lj)n.miary(m,[['Zapytania, 90 dni',lj.zapytan],['Zostali klientami',lj.konwersja===null?'—':lj.konwersja+'%'],['Po próbie',lj.poProbie===null?'—':lj.poProbie+'%'],['Pierwsze wizyty',lj.prob]])
   const g=n.el(m,'div','','studio-lejek')
   for(const [id,nazwa] of ETAPY.slice(0,5)){
     const w=l.filter(x=>x.etap===id),k=n.el(g,'section');n.el(k,'h2',nazwa+' · '+w.length)

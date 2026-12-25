@@ -43,6 +43,8 @@ Odpowiedź nie zawiera nazwisk klientów. `przychod` dostaje tylko właściciel 
 
 **Dostęp wsparcia.** Operator prosi, właściciel zatwierdza na czas od 15 do 240 minut, każdy odczyt zapisuje się w dzienniku widocznym dla właściciela. Zakres to konfiguracja i stan urządzeń. Dane klientów nie wchodzą w zakres nawet po zatwierdzeniu.
 
+**Technik i księgowość.** `genesis/most-one.mjs` dopisuje do ich przydziału `bezObslugi`, a `platforma.mjs` odmawia wtedy sześciu dawnych poleceń recepcji i nie pokazuje klientów w `studio`. Rola w Genesis się nie zmienia. Do przyjęcia.
+
 ## Klaudiusz III: zawodnik, trener, warsztat
 
 - Plan dnia na stanowisku czyta `terminy.tydzien` tak jak dotąd. Kroki powstają w `krokiZPlanu` i nie zmieniają planu.

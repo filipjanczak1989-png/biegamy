@@ -130,8 +130,10 @@ Czego pomiar nie obejmuje: Internetu, telefonów, zdjęć, lat historii, wielu k
 
 | Plik | Co zmieniono | Dla kogo |
 |---|---|---|
-| `platforma.mjs` | port obiektu; wizyta może wskazać karnet (`karnet` we wpisie); klient może chodzić do kilku lokalizacji; wspólna droga zmian grafiku `zmienGrafik`; `kontekst` podaje `studio:true` | One |
-| `genesis/most-one.mjs` | struktura obiektu i dostęp do lokalizacji ze Studio OS, gdy organizacja ją prowadzi | Genesis |
+| `platforma.mjs` | przydział z `bezObslugi` nie prowadzi recepcji; port obiektu; wizyta może wskazać karnet (`karnet` we wpisie); klient może chodzić do kilku lokalizacji; wspólna droga zmian grafiku `zmienGrafik`; `kontekst` podaje `studio:true` | One |
+| `genesis/most-one.mjs` | struktura obiektu i dostęp do lokalizacji ze Studio OS, gdy organizacja ją prowadzi; technik i księgowość dostają `bezObslugi`, a rola w Genesis się nie zmienia | Genesis |
+| `convergence/tozsamosc.mjs` | pomiar z urządzenia sprawdza jedną organizację zamiast spisu wszystkich kont | Genesis |
+| `dane.mjs` | największy pakiet mieści 5000 klientów i 500 urządzeń | One |
 | `convergence/tozsamosc.mjs`, `convergence/pakiety.mjs` | podłączenie portu; pakiet zmieniony przez operatora przeżywa restart. Wcześniej wracał do startowego | Genesis |
 | `klub.mjs`, `serwer.mjs` | jedna usługa, jedno polecenie, wejście dla urządzeń, pliki ekranów | One |
 | `panel.mjs` | przyciski wejścia: „Studio OS”, „Moje studio”, „Zajęcia w studiu”, „Studio OS · pakiety funkcji” | One |
@@ -145,19 +147,23 @@ Istniejące zapisy dziennika wizyt czytają się bez zmian. Wpis z polem `karnet
 
 ## Sprawdzenie
 
+Odbiór końcowy: pełny zestaw testów One, wszystkie próby Chromium i 60 zabezpieczeń. Nie przechodzą trzy testy drugiej lokalizacji kopii. Tak samo nie przechodziły na `11ab4418`, przed zmianami Studio OS.
+
 - Testy: `node --test one/studio-os-*.test.mjs` (Node 24, `TZ=Europe/Warsaw`).
 - Obieg w Chromium: `node one/convergence/proby.mjs studio-os`. Jeden dzień studia z dwoma miesiącami historii: właścicielka, recepcja, trener, technik, klienci na telefonach, operator i cztery urządzenia naraz, potem pierwszy dzień pustego studia.
 - Siłownia w Chromium: `node one/convergence/proby.mjs silownia flagship`.
 - Skala: `node one/hosting/pomiar-studia.mjs 1x100 1x2000 5x1000 20x1000`.
-- Mutacje: `node one/studio/mutacje.mjs` psuje po kolei 57 zabezpieczeń i sprawdza, że testy to widzą. Zapisuje w plikach, więc uruchamiaj w osobnej kopii kodu.
+- Mutacje: `node one/studio/mutacje.mjs` psuje po kolei 60 zabezpieczeń i sprawdza, że testy to widzą. Zapisuje w plikach, więc uruchamiaj w osobnej kopii kodu.
 - Kod QR: 202 losowe kody odczytane dwoma niezależnymi czytnikami (ZXing 202 z 202, OpenCV 200 z 202).
 
 | Etapy | Zmiana |
 |---|---|
 | 1–7, serwer | `644b8137d7750791790067a242cf06ed1451d4f0` |
-| siłownia, kontrakty i audyt | `a94b8dab` |
+| siłownia, kontrakty i audyt | `a94b8dab6fb6305d43f2b1456cae0a871fdce6b1` |
 | siłownia, serwer | `e40e3e792993c68ad610279e9f64387a275b294b` |
 | siłownia, ekrany, symulator, QR, Czesław | `1b82ca32dade6026e51e5960fe605ba1c1481253` |
+| siłownia, Flagship, pomiar skali, gotowość handlowa | `a8168a7fdc483100a48bd680a901c6a3989f3b99` |
+| siłownia, technik i księgowość poza dawną recepcją, odbiór końcowy | ostatnia zmiana na `codex/studio-os-intelligent-gym` |
 | 1–7, ekrany, próba Chromium, dokumentacja | zmiana, która dodaje ten plik: `git log --diff-filter=A --format=%H -- one/dokumenty/STUDIO-OS.md` |
 
 Etapy mają wspólne tabele i wspólny port, więc serwer wszedł jedną zmianą. Osobno dla każdego etapu są testy: `obiekt`, `karnety`, `centrum`, `urzadzenia`, `zywe`, `produkt`, `innowacje`, a odmowy między lokalizacjami i stanowiskami zbiera `granice`.
@@ -172,7 +178,6 @@ Etapy mają wspólne tabele i wspólny port, więc serwer wszedł jedną zmianą
 - Metry z World i maszyn przyjmujemy tak, jak podało urządzenie. Dlatego zostają przy zajęciach.
 - Pierwsza część nie zna pieniędzy. Druga prowadzi rozrachunki próbne, nie wystawia faktur i nie łączy się z KSeF.
 - Skalę zmierzono na jednym komputerze, bez Internetu i telefonów. Wyniki i granice są w „Skala”.
-- Dawne polecenia recepcji w One traktują każdego pracownika tak samo, więc technika i księgowość ograniczają dopiero polecenia Studio OS.
 - Organizacja mieści mniej niż 250 bieżących wpisów grafiku. Flagship z 22 cyklami planuje dziesięć tygodni.
 - Kiosk i ekran działają tylko z siecią. Bez niej pokazują ostatni stan i czekają.
 - Uwaga w kartotece jest zwykłym tekstem. Ekran prosi, żeby nie wpisywać zdrowia, i klient widzi wpis, ale system treści nie ocenia.

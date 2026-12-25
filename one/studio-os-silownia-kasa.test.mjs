@@ -114,6 +114,13 @@ test('księgowość widzi pieniądze bez kartotek, kierownik nie zmienia oferty 
   await os('wiola','przypiszPersonel',{konto:'max',funkcja:'kierownik',lokalizacje:['a'],wersja:wersja('max')})
   assert.equal((await os('rita','rozrachunki')).zalegle[0].saldo,10000)
   for(const typ of ['klienci','kartoteka','leady','sprzedaz','personel'])await odmowa(403,'rita',typ)
+  // Dawne polecenia recepcji w One: księgowość i technik mają tę samą rolę w Genesis co recepcja, a klientów nie obsługują.
+  for(const kto of ['rita','serwis']){
+    const sesja=await x.sesja(kto),o=await x.s.ok('studio',{},sesja)
+    assert.deepEqual([o.obsluga,o.klienci,o.zajecia,o.stanowiska],[false,[],[],[]])
+    for(const [typ,q] of [['przyznajWejscia',{klient:'k1',ile:1,wejscia:0}],['rezerwuj',{klient:'k1',zajecia:'x',cykl:0}],['zwolnij',{klient:'k1',zajecia:'x',cykl:0}],['obecnosc',{klient:'k1',zajecia:'x',cykl:0}],['rozpocznij',{klient:'k1',zajecia:'x',cykl:0}],['zakoncz',{klient:'k1',zajecia:'x',cykl:0}]])assert.equal((await x.s.post(typ,q,sesja)).s,403,kto+' '+typ)
+  }
+  assert.ok((await x.s.ok('studio',{},await x.sesja('max'))).klienci.length)
   assert.equal((await os('max','obiekt')).kierownik,true)
   await odmowa(403,'max','produkt',{nazwa:'X',rodzaj:'czasowy',dni:30,obejmuje:'wszystko'})
   await os('max','klienci')

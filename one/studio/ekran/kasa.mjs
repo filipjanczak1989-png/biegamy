@@ -3,7 +3,7 @@ import {dzisiaj,dodaj,dzien,chwila,liczba,ile,DNI,nazwaZ,klucz} from './wspolny.
 
 export const zl=x=>x===null||x===undefined?'—':(x/100).toLocaleString('pl-PL',{minimumFractionDigits:2,maximumFractionDigits:2})+' zł'
 const grosze=x=>Math.round(x*100)
-export const symulacja=(n,m,t='Symulacja. Nikt nie płaci, terminal nie pracuje, a dokument nie jest fakturą.')=>n.el(m,'p',t,'studio-syntetyczne')
+export const symulacja=(n,m,t='To nie jest prawdziwa kasa. Nikt nie płaci, terminal nie pracuje, a dokument nie jest fakturą.')=>n.el(m,'p',t,'studio-syntetyczne')
 const METODY=[['gotowka','Gotówka (próba)'],['karta','Karta (próba)'],['przelew','Przelew (próba)'],['online','Online (próba)']]
 const KATEGORIE=[['miesieczny','Miesięczny'],['roczny','Roczny'],['open','OPEN'],['godzinowy','W wybranych godzinach'],['poranny','Poranny'],['weekendowy','Weekendowy'],['wejscia','Pakiet wejść'],['jednorazowe','Jednorazowe wejście'],['trening','Trening personalny'],['pakiet','Pakiet treningów'],['grupowe','Zajęcia grupowe'],['rodzinny','Rodzinny'],['firmowy','Firmowy'],['sieciowy','Wiele lokalizacji'],['probne','Wejście próbne'],['wynajem','Wynajem stanowiska lub sali']]
 const NAZWY={naleznosc:'sprzedaż',korekta:'korekta',wplata:'wpłata',zwrot:'zwrot'}

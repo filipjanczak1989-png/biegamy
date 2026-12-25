@@ -62,7 +62,7 @@ async function finanse(n,m,q){
 async function klienciA(n,m,q){
   const x=await n.os('analizaKlientow',q);n.miary(m,[['Aktywni',x.aktywni,'z '+x.wszyscy],['Nowi',x.nowi],['Odejścia',x.odejscia],['Wizyty na osobę',x.naTydzien===null?'—':liczba(x.naTydzien),'w tygodniu'],['Średnia wizyta',x.czasWizyty===null?'—':x.czasWizyty+' min','z '+x.zWyjsciem+' wizyt z wyjściem'],['Niewykorzystane pakiety',x.niewykorzystane]])
   const s=n.el(m,'div','','studio-siatka'),r=n.karta(s,'Retencja'),l=x.retencja.filter(w=>w.procent!==null);if(l.length)kolumny(r,n,{opis:'Część osób, która wróciła w następnym miesiącu',dane:l.map(w=>({e:w.miesiac.slice(5)+'.'+w.miesiac.slice(2,4),v:w.procent})),jednostka:'%',naglowek:'Miesiąc'});else n.pusto(r,'Potrzebne są co najmniej dwa miesiące wizyt.')
-  const k=n.karta(s,'Od zapytania do klienta');n.miary(k,[['Zapytania',x.lejek.zapytan],['Próby',x.lejek.prob],['Konwersja',x.lejek.konwersja===null?'—':x.lejek.konwersja+'%']]);if(x.lejek.zrodla.length)n.tabela(k,['Źródło','Zapytania','Klienci'],x.lejek.zrodla.map(w=>[w.nazwa,w.ile,w.klientow]),'Źródła')
+  const k=n.karta(s,'Od zapytania do klienta');n.miary(k,[['Zapytania',x.lejek.zapytan],['Pierwsze wizyty',x.lejek.prob],['Konwersja',x.lejek.konwersja===null?'—':x.lejek.konwersja+'%']]);if(x.lejek.zrodla.length)n.tabela(k,['Źródło','Zapytania','Klienci'],x.lejek.zrodla.map(w=>[w.nazwa,w.ile,w.klientow]),'Źródła')
 }
 async function obiektA(n,m,q){
   const x=await n.os('analizaObiektu',q),k=n.karta(m,'Kiedy przychodzą'),od=5,do_=23,max=Math.max(.1,...x.oblozenie.flat())

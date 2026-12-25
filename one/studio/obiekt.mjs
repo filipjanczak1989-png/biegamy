@@ -78,7 +78,9 @@ export function obiektStudia(db,{zegar,dziennik}){
         if(!['pracownik','trener'].includes(rola))return wszystkie
         const x=zJson(pyt.osoba.get(org,konto)?.lokalizacje)?.filter(id=>wszystkie.includes(id))
         return x?.length?x:rola==='trener'?wszystkie:[dom]
-      }}
+      },
+      // Technik i księgowość mają w Genesis rolę pracownika, ale klientów nie obsługują, także starymi poleceniami One.
+      bezObslugi:(konto,rola)=>rola==='pracownik'&&['technik','ksiegowosc'].includes(pyt.osoba.get(org,konto)?.funkcja)}
   }
   // Granice pakietu i maszyny czekające na dopuszczenie po naprawie dopowiada rozszerzenie (index.mjs).
   const straz={dodaj:()=>{},wylaczone:()=>[],funkcje:FUNKCJE_PERSONELU.filter(f=>!NOWE_FUNKCJE.includes(f))}

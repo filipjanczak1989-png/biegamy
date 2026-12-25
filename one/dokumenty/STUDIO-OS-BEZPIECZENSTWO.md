@@ -8,6 +8,7 @@ Stan na 25 grudnia 2026. Mówi, co jest sprawdzone testem, czego nie ma i o co z
 |---|---|---|
 | Izolacja organizacji | organizację daje sesja, nigdy treść żądania; każde polecenie próbowane z obcego klubu | `izolacja-polecen.test.mjs`, `studio-os-dostep.test.mjs`, pomiar przy 20 klubach |
 | Role | rejestr wszystkich poleceń i ról w `convergence/uprawnienia-studio.json`; nowe polecenie bez wpisu zatrzymuje testy | `studio-os-dostep.test.mjs` |
+| Technik i księgowość | nie obsługują klientów także starymi poleceniami One, choć w Genesis mają rolę pracownika | `studio-os-silownia-kasa.test.mjs` |
 | Dziennik zmian | kto, co i kiedy; widzi go właściciel, operator bez nazwisk | `studio-os-obiekt.test.mjs` |
 | Dostęp wsparcia | prośba operatora, zgoda właściciela, 15–240 minut, ślad każdego odczytu, bez danych klientów | `studio-os-silownia-rozwoj.test.mjs` |
 | Dane o zdrowiu | kontrakt urządzeń odrzuca tętno, masę i skład ciała; zapytania odrzucają słowa o zdrowiu | `convergence-zdrowie.test.mjs`, `studio-os-silownia-recepcja.test.mjs` |
@@ -15,7 +16,7 @@ Stan na 25 grudnia 2026. Mówi, co jest sprawdzone testem, czego nie ma i o co z
 | Karty i opaski | w bazie leży skrót numeru, nie numer | `studio-os-silownia-recepcja.test.mjs` |
 | Rozrachunki | dopisywane; pomyłkę poprawia korekta, nie edycja; klucz chroni przed podwójną wpłatą | `studio-os-silownia-kasa.test.mjs` |
 | Wyłączenie prądu | proces zabity w trakcie pracy: wejścia i zapisy te same po starcie | `hosting/pomiar-studia.mjs` |
-| Skuteczność testów | celowe psucie 57 zabezpieczeń | `studio/mutacje.mjs` |
+| Skuteczność testów | celowe psucie 60 zabezpieczeń | `studio/mutacje.mjs` |
 
 ## Kopie i odtworzenie
 
@@ -44,7 +45,6 @@ Kolumna „Dziś” jest faktem. Poza zapytaniami nic nie usuwa się samo po ter
 
 ## Znane słabości
 
-- Dawne polecenia recepcji w One traktują każdego pracownika tak samo. Technik i księgowość nie mają ich na ekranach, ale serwer One rozróżnia ich dopiero w poleceniach Studio OS. To do zamknięcia przed prawdziwymi danymi.
 - Wolny tekst (uwaga, powód, opis usterki) może zawierać dane, których nie powinien. Blokujemy oczywiste słowa, reszta zależy od ludzi.
 - Wartości z maszyn przyjmujemy od sparowanego urządzenia na słowo. Sparowany, ale przejęty tablet może kłamać o metrach, nie o tożsamości.
 - Sesje są w pamięci serwera, a otwartych logowań może być naraz 1000 na całej instalacji. Dwadzieścia pełnych klubów wymaga podniesienia tej granicy.

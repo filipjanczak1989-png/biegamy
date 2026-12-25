@@ -680,7 +680,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
   function wykonaj(id,typ,q={}){
     const s=sesje.get(id)
     const {o,p,przydzial}=dostep(s)
-    wymagaj(zdolnosci[s.rola].includes(typ))
+    wymagaj(zdolnosci[s.rola].includes(typ)&&(!przydzial?.bezObslugi||typ==='studio'))
     wymagaj(q && Object.getPrototypeOf(q)===Object.prototype,400)
     const audyt=()=>zapisz(s,typ)
     if(typ==='platforma') return structuredClone({
@@ -939,7 +939,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
     const sprzet=o.sprzet.filter(lokalne)
     const zajecia=o.zajecia.filter(lokalne)
     const klient=o.klienci.filter(k=>lokalne(k)||k.miejsca?.some(m=>przydzial.miejsca.includes(m)))
-    const obsluga=zdolnosci[s.rola].includes('rezerwuj')
+    const obsluga=zdolnosci[s.rola].includes('rezerwuj')&&!przydzial.bezObslugi
     if(['cyklGrafiku','odwolajTermin','noweZajecia','usunZajecia','przyznajWejscia'].includes(typ)){
       const wynik=zmienGrafik(o,przydzial.miejsca,typ,q)
       audyt()
