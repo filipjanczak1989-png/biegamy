@@ -1,0 +1,54 @@
+[
+  {
+    "s": {
+      "tryb": "trening",
+      "m": 800,
+      "t": 100,
+      "tor": 0,
+      "x": 0,
+      "wynik": 320,
+      "monety": 12,
+      "bramy": 4,
+      "ominiete": 0,
+      "skok": 0,
+      "nisko": 0,
+      "v": 0,
+      "stan": "koniec",
+      "ruch": 1068.1415022205317
+    },
+    "pomiary": [
+      {
+        "geometries": 37,
+        "textures": 4,
+        "tlumienie": 0.9990881180344455,
+        "plynnosc": 0.9990881180344455,
+        "wywolania": 44,
+        "trojkaty": 36461,
+        "programy": 11,
+        "profil": "Low",
+        "skala": 0.64,
+        "szerokosc": 417,
+        "wysokosc": 235
+      },
+      {
+        "geometries": 38,
+        "textures": 5,
+        "tlumienie": 0.9990881180344455,
+        "plynnosc": 0.9990881180344455,
+        "wywolania": 45,
+        "trojkaty": 34713,
+        "programy": 11,
+        "profil": "Low",
+        "skala": 0.64,
+        "szerokosc": 417,
+        "wysokosc": 235
+      }
+    ],
+    "heap": 25638354,
+    "n": 200,
+    "fps": 29.67,
+    "low": 4.33,
+    "p95": 76.0,
+    "id": "miasto"
+  }
+]

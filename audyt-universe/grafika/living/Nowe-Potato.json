@@ -1,0 +1,314 @@
+[
+  {
+    "s": {
+      "tryb": "trening",
+      "m": 800,
+      "t": 100,
+      "tor": 0,
+      "x": 0,
+      "wynik": 320,
+      "monety": 12,
+      "bramy": 4,
+      "ominiete": 0,
+      "skok": 0,
+      "nisko": 0,
+      "v": 0,
+      "stan": "koniec",
+      "ruch": 1068.1415022205317
+    },
+    "pomiary": [
+      {
+        "geometries": 44,
+        "textures": 7,
+        "tlumienie": 0.9990881180344455,
+        "plynnosc": 0.9990881180344455,
+        "wywolania": 49,
+        "trojkaty": 41278,
+        "programy": 12,
+        "profil": "Potato",
+        "skala": 0.52,
+        "szerokosc": 239,
+        "wysokosc": 134
+      },
+      {
+        "geometries": 47,
+        "textures": 10,
+        "tlumienie": 0.9990881180344455,
+        "plynnosc": 0.9990881180344455,
+        "wywolania": 56,
+        "trojkaty": 49302,
+        "programy": 12,
+        "profil": "Potato",
+        "skala": 0.52,
+        "szerokosc": 239,
+        "wysokosc": 134
+      }
+    ],
+    "heap": 26636120,
+    "n": 200,
+    "fps": 29.5,
+    "low": 3.86,
+    "p95": 66.1,
+    "id": "polska"
+  },
+  {
+    "s": {
+      "tryb": "rower",
+      "m": 800,
+      "t": 100,
+      "tor": 0,
+      "x": 0,
+      "wynik": 320,
+      "monety": 12,
+      "bramy": 4,
+      "ominiete": 0,
+      "skok": 0,
+      "nisko": 0,
+      "v": 0,
+      "stan": "koniec",
+      "ruch": 1087.9974557886728
+    },
+    "pomiary": [
+      {
+        "geometries": 50,
+        "textures": 5,
+        "tlumienie": 0.9990881180344455,
+        "plynnosc": 0.9990881180344455,
+        "wywolania": 60,
+        "trojkaty": 28546,
+        "programy": 10,
+        "profil": "Potato",
+        "skala": 0.52,
+        "szerokosc": 239,
+        "wysokosc": 134
+      },
+      {
+        "geometries": 51,
+        "textures": 6,
+        "tlumienie": 0.9990881180344455,
+        "plynnosc": 0.9990881180344455,
+        "wywolania": 60,
+        "trojkaty": 27226,
+        "programy": 10,
+        "profil": "Potato",
+        "skala": 0.52,
+        "szerokosc": 239,
+        "wysokosc": 134
+      }
+    ],
+    "heap": 38148078,
+    "n": 200,
+    "fps": 30.03,
+    "low": 5.29,
+    "p95": 49.8,
+    "id": "iten"
+  },
+  {
+    "s": {
+      "tryb": "trening",
+      "m": 800,
+      "t": 100,
+      "tor": 0,
+      "x": 0,
+      "wynik": 320,
+      "monety": 12,
+      "bramy": 4,
+      "ominiete": 0,
+      "skok": 0,
+      "nisko": 0,
+      "v": 0,
+      "stan": "koniec",
+      "ruch": 1068.1415022205317
+    },
+    "pomiary": [
+      {
+        "geometries": 34,
+        "textures": 1,
+        "tlumienie": 0.9990881180344455,
+        "plynnosc": 0.9990881180344455,
+        "wywolania": 46,
+        "trojkaty": 28078,
+        "programy": 10,
+        "profil": "Potato",
+        "skala": 0.52,
+        "szerokosc": 239,
+        "wysokosc": 134
+      },
+      {
+        "geometries": 34,
+        "textures": 1,
+        "tlumienie": 0.9990881180344455,
+        "plynnosc": 0.9990881180344455,
+        "wywolania": 48,
+        "trojkaty": 28444,
+        "programy": 10,
+        "profil": "Potato",
+        "skala": 0.52,
+        "szerokosc": 239,
+        "wysokosc": 134
+      }
+    ],
+    "heap": 26223981,
+    "n": 200,
+    "fps": 29.94,
+    "low": 5.45,
+    "p95": 52.2,
+    "id": "gory"
+  },
+  {
+    "s": {
+      "tryb": "rower",
+      "m": 800,
+      "t": 100,
+      "tor": 0,
+      "x": 0,
+      "wynik": 320,
+      "monety": 12,
+      "bramy": 4,
+      "ominiete": 0,
+      "skok": 0,
+      "nisko": 0,
+      "v": 0,
+      "stan": "koniec",
+      "ruch": 1087.9974557886728
+    },
+    "pomiary": [
+      {
+        "geometries": 49,
+        "textures": 1,
+        "tlumienie": 0.9990881180344455,
+        "plynnosc": 0.9990881180344455,
+        "wywolania": 57,
+        "trojkaty": 50548,
+        "programy": 10,
+        "profil": "Potato",
+        "skala": 0.52,
+        "szerokosc": 239,
+        "wysokosc": 134
+      },
+      {
+        "geometries": 49,
+        "textures": 1,
+        "tlumienie": 0.9990881180344455,
+        "plynnosc": 0.9990881180344455,
+        "wywolania": 62,
+        "trojkaty": 50009,
+        "programy": 10,
+        "profil": "Potato",
+        "skala": 0.52,
+        "szerokosc": 239,
+        "wysokosc": 134
+      }
+    ],
+    "heap": 44436773,
+    "n": 200,
+    "fps": 29.94,
+    "low": 6.63,
+    "p95": 49.2,
+    "id": "morze"
+  },
+  {
+    "s": {
+      "tryb": "trening",
+      "m": 800,
+      "t": 100,
+      "tor": 0,
+      "x": 0,
+      "wynik": 320,
+      "monety": 12,
+      "bramy": 4,
+      "ominiete": 0,
+      "skok": 0,
+      "nisko": 0,
+      "v": 0,
+      "stan": "koniec",
+      "ruch": 1068.1415022205317
+    },
+    "pomiary": [
+      {
+        "geometries": 37,
+        "textures": 4,
+        "tlumienie": 0.9990881180344455,
+        "plynnosc": 0.9990881180344455,
+        "wywolania": 43,
+        "trojkaty": 47811,
+        "programy": 11,
+        "profil": "Potato",
+        "skala": 0.52,
+        "szerokosc": 239,
+        "wysokosc": 134
+      },
+      {
+        "geometries": 38,
+        "textures": 5,
+        "tlumienie": 0.9990881180344455,
+        "plynnosc": 0.9990881180344455,
+        "wywolania": 45,
+        "trojkaty": 46635,
+        "programy": 11,
+        "profil": "Potato",
+        "skala": 0.52,
+        "szerokosc": 239,
+        "wysokosc": 134
+      }
+    ],
+    "heap": 32382159,
+    "n": 200,
+    "fps": 29.85,
+    "low": 3.87,
+    "p95": 52.1,
+    "id": "miasto"
+  },
+  {
+    "s": {
+      "tryb": "rower",
+      "m": 800,
+      "t": 100,
+      "tor": 0,
+      "x": 0,
+      "wynik": 320,
+      "monety": 12,
+      "bramy": 4,
+      "ominiete": 0,
+      "skok": 0,
+      "nisko": 0,
+      "v": 0,
+      "stan": "koniec",
+      "ruch": 1087.9974557886728
+    },
+    "pomiary": [
+      {
+        "geometries": 48,
+        "textures": 2,
+        "tlumienie": 0.9990881180344455,
+        "plynnosc": 0.9990881180344455,
+        "wywolania": 52,
+        "trojkaty": 25170,
+        "programy": 11,
+        "profil": "Potato",
+        "skala": 0.52,
+        "szerokosc": 239,
+        "wysokosc": 134
+      },
+      {
+        "geometries": 48,
+        "textures": 2,
+        "tlumienie": 0.9990881180344455,
+        "plynnosc": 0.9990881180344455,
+        "wywolania": 54,
+        "trojkaty": 23982,
+        "programy": 11,
+        "profil": "Potato",
+        "skala": 0.52,
+        "szerokosc": 239,
+        "wysokosc": 134
+      }
+    ],
+    "heap": 36161200,
+    "n": 200,
+    "fps": 29.94,
+    "low": 5.12,
+    "p95": 47.7,
+    "id": "stadion"
+  }
+]

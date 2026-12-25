@@ -1,0 +1,314 @@
+[
+  {
+    "s": {
+      "tryb": "trening",
+      "m": 800,
+      "t": 100,
+      "tor": 0,
+      "x": 0,
+      "wynik": 320,
+      "monety": 12,
+      "bramy": 4,
+      "ominiete": 0,
+      "skok": 0,
+      "nisko": 0,
+      "v": 0,
+      "stan": "koniec",
+      "ruch": 1068.1415022205317
+    },
+    "pomiary": [
+      {
+        "geometries": 52,
+        "textures": 7,
+        "tlumienie": 0.9990881180344455,
+        "plynnosc": 0.9990881180344455,
+        "wywolania": 56,
+        "trojkaty": 52812,
+        "programy": 14,
+        "profil": "Low",
+        "skala": 0.64,
+        "szerokosc": 417,
+        "wysokosc": 235
+      },
+      {
+        "geometries": 62,
+        "textures": 10,
+        "tlumienie": 0.9990881180344455,
+        "plynnosc": 0.9990881180344455,
+        "wywolania": 63,
+        "trojkaty": 66405,
+        "programy": 14,
+        "profil": "Low",
+        "skala": 0.64,
+        "szerokosc": 417,
+        "wysokosc": 235
+      }
+    ],
+    "heap": 27439601,
+    "n": 200,
+    "fps": 19.61,
+    "low": 3.32,
+    "p95": 100.1,
+    "id": "polska"
+  },
+  {
+    "s": {
+      "tryb": "rower",
+      "m": 800,
+      "t": 100,
+      "tor": 0,
+      "x": 0,
+      "wynik": 320,
+      "monety": 12,
+      "bramy": 4,
+      "ominiete": 0,
+      "skok": 0,
+      "nisko": 0,
+      "v": 0,
+      "stan": "koniec",
+      "ruch": 1087.9974557886728
+    },
+    "pomiary": [
+      {
+        "geometries": 50,
+        "textures": 5,
+        "tlumienie": 0.9990881180344455,
+        "plynnosc": 0.9990881180344455,
+        "wywolania": 60,
+        "trojkaty": 29438,
+        "programy": 10,
+        "profil": "Low",
+        "skala": 0.64,
+        "szerokosc": 417,
+        "wysokosc": 235
+      },
+      {
+        "geometries": 51,
+        "textures": 6,
+        "tlumienie": 0.9990881180344455,
+        "plynnosc": 0.9990881180344455,
+        "wywolania": 60,
+        "trojkaty": 28074,
+        "programy": 10,
+        "profil": "Low",
+        "skala": 0.64,
+        "szerokosc": 417,
+        "wysokosc": 235
+      }
+    ],
+    "heap": 26358447,
+    "n": 200,
+    "fps": 29.67,
+    "low": 3.83,
+    "p95": 68.5,
+    "id": "iten"
+  },
+  {
+    "s": {
+      "tryb": "trening",
+      "m": 800,
+      "t": 100,
+      "tor": 0,
+      "x": 0,
+      "wynik": 320,
+      "monety": 12,
+      "bramy": 4,
+      "ominiete": 0,
+      "skok": 0,
+      "nisko": 0,
+      "v": 0,
+      "stan": "koniec",
+      "ruch": 1068.1415022205317
+    },
+    "pomiary": [
+      {
+        "geometries": 34,
+        "textures": 1,
+        "tlumienie": 0.9990881180344455,
+        "plynnosc": 0.9990881180344455,
+        "wywolania": 47,
+        "trojkaty": 29178,
+        "programy": 10,
+        "profil": "Low",
+        "skala": 0.64,
+        "szerokosc": 417,
+        "wysokosc": 235
+      },
+      {
+        "geometries": 34,
+        "textures": 1,
+        "tlumienie": 0.9990881180344455,
+        "plynnosc": 0.9990881180344455,
+        "wywolania": 48,
+        "trojkaty": 29992,
+        "programy": 10,
+        "profil": "Low",
+        "skala": 0.64,
+        "szerokosc": 417,
+        "wysokosc": 235
+      }
+    ],
+    "heap": 26572389,
+    "n": 200,
+    "fps": 29.33,
+    "low": 5.11,
+    "p95": 67.8,
+    "id": "gory"
+  },
+  {
+    "s": {
+      "tryb": "rower",
+      "m": 800,
+      "t": 100,
+      "tor": 0,
+      "x": 0,
+      "wynik": 320,
+      "monety": 12,
+      "bramy": 4,
+      "ominiete": 0,
+      "skok": 0,
+      "nisko": 0,
+      "v": 0,
+      "stan": "koniec",
+      "ruch": 1087.9974557886728
+    },
+    "pomiary": [
+      {
+        "geometries": 54,
+        "textures": 1,
+        "tlumienie": 0.9990881180344455,
+        "plynnosc": 0.9990881180344455,
+        "wywolania": 57,
+        "trojkaty": 50676,
+        "programy": 11,
+        "profil": "Low",
+        "skala": 0.64,
+        "szerokosc": 417,
+        "wysokosc": 235
+      },
+      {
+        "geometries": 61,
+        "textures": 1,
+        "tlumienie": 0.9990881180344455,
+        "plynnosc": 0.9990881180344455,
+        "wywolania": 62,
+        "trojkaty": 50039,
+        "programy": 11,
+        "profil": "Low",
+        "skala": 0.64,
+        "szerokosc": 417,
+        "wysokosc": 235
+      }
+    ],
+    "heap": 25437192,
+    "n": 200,
+    "fps": 28.82,
+    "low": 5.51,
+    "p95": 71.9,
+    "id": "morze"
+  },
+  {
+    "s": {
+      "tryb": "trening",
+      "m": 800,
+      "t": 100,
+      "tor": 0,
+      "x": 0,
+      "wynik": 320,
+      "monety": 12,
+      "bramy": 4,
+      "ominiete": 0,
+      "skok": 0,
+      "nisko": 0,
+      "v": 0,
+      "stan": "koniec",
+      "ruch": 1068.1415022205317
+    },
+    "pomiary": [
+      {
+        "geometries": 37,
+        "textures": 4,
+        "tlumienie": 0.9990881180344455,
+        "plynnosc": 0.9990881180344455,
+        "wywolania": 44,
+        "trojkaty": 47921,
+        "programy": 11,
+        "profil": "Low",
+        "skala": 0.64,
+        "szerokosc": 417,
+        "wysokosc": 235
+      },
+      {
+        "geometries": 38,
+        "textures": 5,
+        "tlumienie": 0.9990881180344455,
+        "plynnosc": 0.9990881180344455,
+        "wywolania": 45,
+        "trojkaty": 46665,
+        "programy": 11,
+        "profil": "Low",
+        "skala": 0.64,
+        "szerokosc": 417,
+        "wysokosc": 235
+      }
+    ],
+    "heap": 32412036,
+    "n": 200,
+    "fps": 20.04,
+    "low": 3.21,
+    "p95": 84.6,
+    "id": "miasto"
+  },
+  {
+    "s": {
+      "tryb": "rower",
+      "m": 800,
+      "t": 100,
+      "tor": 0,
+      "x": 0,
+      "wynik": 320,
+      "monety": 12,
+      "bramy": 4,
+      "ominiete": 0,
+      "skok": 0,
+      "nisko": 0,
+      "v": 0,
+      "stan": "koniec",
+      "ruch": 1087.9974557886728
+    },
+    "pomiary": [
+      {
+        "geometries": 48,
+        "textures": 2,
+        "tlumienie": 0.9990881180344455,
+        "plynnosc": 0.9990881180344455,
+        "wywolania": 53,
+        "trojkaty": 34274,
+        "programy": 11,
+        "profil": "Low",
+        "skala": 0.64,
+        "szerokosc": 417,
+        "wysokosc": 235
+      },
+      {
+        "geometries": 48,
+        "textures": 2,
+        "tlumienie": 0.9990881180344455,
+        "plynnosc": 0.9990881180344455,
+        "wywolania": 54,
+        "trojkaty": 32982,
+        "programy": 11,
+        "profil": "Low",
+        "skala": 0.64,
+        "szerokosc": 417,
+        "wysokosc": 235
+      }
+    ],
+    "heap": 53408203,
+    "n": 200,
+    "fps": 29.94,
+    "low": 5.43,
+    "p95": 43.5,
+    "id": "stadion"
+  }
+]
