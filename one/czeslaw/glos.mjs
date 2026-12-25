@@ -37,8 +37,10 @@ export function odprawa(osobowosc,ktx,{godzina,propozycji=0}){
     if(!p.osob){
       F('Nie masz jeszcze zawodników w zespole.')
     }else{
-      const dzis=new Set(p.planDzis.map(a=>a.id)).size
-      F(dzis?'Dziś '+robi(dzis,'trenuje','trenują')+' '+dzis+' z '+ile(p.osob,'zawodnika','zawodników','zawodników')+'.':'Dziś nikt z '+ile(p.osob,'zawodnika','zawodników','zawodników')+' nie ma treningu w planie.')
+      // Kto nie dał zgody na plan i treningi, nie jest kimś, kto dziś odpoczywa. Mówimy, ilu osób nie widać.
+      const dzis=new Set(p.planDzis.map(a=>a.id)).size,bez=p.bezWgladu??0,widze=p.osob-bez
+      if(widze)F(dzis?'Dziś '+robi(dzis,'trenuje','trenują')+' '+dzis+' z '+ile(widze,'zawodnika','zawodników','zawodników')+'.':'Dziś nikt z '+ile(widze,'zawodnika','zawodników','zawodników')+' nie ma treningu w planie.')
+      if(bez)F('Bez pełnej zgody '+robi(bez,'jest','są')+' '+ile(bez,'osoba','osoby','osób')+', więc o '+(bez===1?'jej':'ich')+' dzisiejszym planie nic nie powiem.')
       F(p.uwaga.length?'Uwagi '+robi(p.uwaga.length,'wymaga','wymagają')+' '+ile(p.uwaga.length,'osoba','osoby','osób')+': '+wymien(p.uwaga.map(a=>a.nazwa+' ('+a.sygnaly.join(', ')+')'))+'.':'Nikt nie wymaga dziś szczególnej uwagi.')
       const otwarte=[...new Map(p.planWczoraj.filter(a=>a.stan==='brak danych').map(a=>[a.id,a.nazwa])).values()]
       if(otwarte.length)F('Wczorajszy trening bez rozliczenia: '+wymien(otwarte)+'.')

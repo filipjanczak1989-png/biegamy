@@ -56,7 +56,7 @@ export const ODCZYTY=Object.freeze({
     poprzednio:r.bieganie?.poprzednio?wybierz(r.bieganie.poprzednio,['biegow','metry','czas']):null})},
   'zespol':{role:['trener'],typ:'panelTrenera',q:()=>({}),wynik:r=>({dzis:r.dzis,liczba:r.liczba,bezZgody:r.bezZgody,
     osoby:(r.osoby??[]).slice(0,60).map(a=>({id:a.id,nazwa:a.nazwa,sygnaly:(a.sygnaly??[]).map(x=>x.rodzaj)}))})},
-  'poranny-przeglad':{role:['trener'],typ:'porannyBrief',q:()=>({}),wynik:r=>({dzis:r.dzis,osob:r.osob,planDzis:lista(r.planDzis,['id','nazwa','typ','stan'],60),
+  'poranny-przeglad':{role:['trener'],typ:'porannyBrief',q:()=>({}),wynik:r=>({dzis:r.dzis,osob:r.osob,bezWgladu:new Set([...(r.bezPlanu??[]),...(r.bezTreningow??[])].map(a=>a.id)).size,planDzis:lista(r.planDzis,['id','nazwa','typ','stan'],60),
     planWczoraj:lista(r.planWczoraj,['id','nazwa','typ','stan'],60),starty:lista(r.starty,['id','nazwa','start','dzien']),uwaga:(r.uwaga??[]).map(a=>({id:a.id,nazwa:a.nazwa,sygnaly:(a.sygnaly??[]).map(x=>x.rodzaj)}))})},
   'zalegle-odpowiedzi':{role:['trener'],typ:'rozmowy',q:()=>({}),wynik:r=>({nowe:r.nowe??0,osoby:(r.podopieczni??[]).filter(a=>a.nowe>0).map(a=>({id:a.id,nazwa:a.nazwa,nowe:a.nowe}))})},
   // Studio: liczby i nazwy zajęć. Bez nazw klientów, bo recepcjonista odpowiada na pytania o grafik, a nie o osoby.
