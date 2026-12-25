@@ -14,7 +14,7 @@ krajobraz(canvas) tworzy jeden kontekst WebGL2. Sterownik woła widok.rysuj(kadr
 
 Od 600 m przygotuj(id) rezerwuje najwyżej jedną następną scenę. Powtórzenie nie zmienia rezerwy. Zmiana wyboru zwalnia starą rezerwę. Tylko widok = widok.wybierz(id) zmienia aktywny sektor i data-trasa. Następnie jakosc(nazwa), pora(id), rozmiar(). szlak(m,x) zwraca lokalne XYZ. opcje zawierają kamera, pogoda, trener i stabilna. info() zwraca liczniki Three, profil, skalę i rozdzielczość. zwolnij() kończy widok. Numer ujęcia jest lokalny, nie porównywać tożsamości kolejnych migawek.
 
-Arena w panel.mjs przekazuje do ramki tylko za, format, metry, sensor. Dla wizualizacji innych torów proponujemy oddzielne wywołanie widok.arena({moj,tor}) na już autoryzowanym widoku z serwera. Bez kodu pokoju, tożsamości, tętna i własnego pobierania danych. Wymaga przekazania torów przez właściciela panelu. Brak danych oznacza brak uczestników. Tło, duch i partner są odrębne. Nie zmieniamy uprawnień obserwatora.
+W bazie RC4 Arena w panel.mjs przekazuje do ramki tylko za, format, metry, sensor. Dla wizualizacji innych torów proponujemy oddzielne wywołanie widok.arena({moj,tor}) na już autoryzowanym widoku z serwera. Bez kodu pokoju, tożsamości, tętna i własnego pobierania danych. Wymaga przekazania torów przez właściciela panelu. Brak danych oznacza brak uczestników. Tło, duch i partner są odrębne. Nie zmieniamy uprawnień obserwatora.
 
 ## Odbiór i powrót
 
@@ -24,7 +24,7 @@ W razie regresji zatrzymać proces i uruchomić poprzedni zweryfikowany katalog 
 
 ## Checkpointy
 
-Do każdego G dołączono audyt-universe/grafika/G*.jpg i JSON z Chromium SwiftShader. To syntetyczna próba portu 960×540, 28 znaczników po rozgrzewce, dt gry 0,1 s. FPS z mediany odstępu wysłania, low z najwolniejszego 1%, p95 w ms. Liczniki dotyczą kadru JPG. Krótka próba nie potwierdza płynności długiego treningu. Każdy etap uruchamia też testy World i v4. SHA w historii git log --format="%H %s".
+Do G0–G8 dołączono audyt-universe/grafika/G*.jpg i JSON z Chromium SwiftShader. To syntetyczna próba portu 960×540, 28 znaczników po rozgrzewce, dt gry 0,1 s. FPS z mediany odstępu wysłania, low z najwolniejszego 1%, p95 w ms. Liczniki dotyczą kadru JPG. Krótka próba nie potwierdza płynności długiego treningu. Każdy etap uruchamia też testy World i v4. SHA w historii git log --format="%H %s".
 
 - G0 • Port U4, odpowiedzialności i profil bazowy. 28/28 testów World i v4. Bazowy U4 bez opcji Świetlika, test sumy portów od G1.
 
@@ -43,3 +43,9 @@ Do każdego G dołączono audyt-universe/grafika/G*.jpg i JSON z Chromium SwiftS
 - G7 • Arena z istniejących odpowiedzi panelu i moduły wyposażenia Heritage. 28/28 testów World i v4. one/panel.mjs przekazuje do własnej ramki toryWorld z projekcji wyników widok i ruch, bez nowego API. Bez potwierdzenia Klaudiusza I. Próba syntetyczna, obserwator pozostaje na tablicy U4. opcje.ubior obsługuje numerStartowy, dol, gora, odznaczenie i rower, wymaga doboru przez uprawniony host.
 
 - G8 • Widok, osiem kamer, Czesław, HUD i dźwięki Web Audio. 28/28 testów World i v4. RC4 i restart Chromium przeszły. Tło, ruch i sygnały są syntetyczne. Brak sprzętowego testu odsłuchu i automatycznej powtórki. Zachowano filtr U4 i brak tętna.
+
+## Stan przekazania
+
+Od G7 w gałęzi rozwojowej istnieje także wąska zmiana one/panel.mjs. Przy scalaniu zweryfikować obsługę toryWorld i pochodzenie komunikatów dla ramki World. Zachować sprawdzanie źródła, bieżące uprawnienia, odłączenie uczestników i istniejące odpowiedzi serwera. QA-U4.md zawiera procedurę, pomiary G9 i otwarte prace. Galeria i dowody są poza paczką aplikacji.
+
+- G9 • Regresja sześciu sektorów, galeria i odbiór lokalny. 28/28 testów World i v4. 62/62 w rozszerzonej próbie. Nierozstrzygnięte wznowienie pod obciążeniem, odbiór sprzętowy otwarty.
