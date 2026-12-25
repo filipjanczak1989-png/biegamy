@@ -13,3 +13,7 @@ Pliki design3/one.css i motyw.mjs, lokalne media i licencja OFL. Publiczne.mjs z
 ## III–V. Priorytety sportowe
 
 Przenieść razem signature.mjs, widok-startu.mjs, widok-trenera.mjs, widok-treningow.mjs, tydzien.css i design3/sport.css. W galerii Z0, Z5–7, Z11, T0, T2, T4. Zachować adapter tygodnia i obliczenia formy. Pasek tygodnia zmienia podgląd, akcje treningu pozostają związane z dzisiaj. Segmenty mają równą szerokość, kreski oznaczają powtórzenia. Synchronizacja wykresów tylko dla tej samej osi. Wyszukiwanie działa w obrębie pobranej strony. Przełącznik kart nie zmienia kolejności. Brak zapisu filtrów i eksportu danych. Testy pierwszego zestawu 52/52. Klaudiusz III powinien skontrolować granice stronicowania, dat i uprawnień przy kolejnych zmianach.
+
+## II, IX, XII. Strony, konto i Studio OS
+
+Dołączyć design3/wejscie.css i design3/obszary.css po fundamencie. Galeria P0–19, ZA, TA, WA i WS. Start wykorzystuje lokalne zdjęcia ilustracyjne oraz osobne zdjęcie z podpisem redakcji. Nie przypisywać ilustracjom tożsamości trenerów. Publiczny motyw obowiązuje do przejścia na następną stronę, co zachowuje działanie bez JS. W Studio zachować token marki, reguły widoczności i uprawnienia stanowiska. Klaudiusz IV oraz Astra lokalna mogą odtworzyć sprawdzenie na urządzeniach po sparowaniu w swoim laboratorium. Brak odbioru z odległości kilku metrów.
