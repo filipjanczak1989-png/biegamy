@@ -12,12 +12,14 @@ const tylko=(o,...pola)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(
 // 1. Koperta odpowiedzi: to, co wraca z polecenia „czeslaw”. Zwraca listę błędów; pusta znaczy, że odpowiedź trzyma kontrakt.
 export function sprawdzOdpowiedz(o){
   const b=[]
-  if(!tylko(o,'tresc','zrodlo','czesci','puenta','zdrowie','propozycja','world','ai'))return ['nieznane pole albo zły kształt']
+  if(!tylko(o,'tresc','zrodlo','czesci','puenta','wstep','zdrowie','propozycja','world','ai'))return ['nieznane pole albo zły kształt']
   if(!napis(o.tresc,8000))b.push('tresc')
   if(!ZRODLA.includes(o.zrodlo))b.push('zrodlo')
   if(o.czesci!==undefined&&!(Array.isArray(o.czesci)&&o.czesci.length>0&&o.czesci.every(c=>tylko(c,'rodzaj','tekst')&&RODZAJE.includes(c.rodzaj)&&napis(c.tekst,2000))
     &&o.czesci.every((c,i)=>!i||RODZAJE.indexOf(c.rodzaj)>=RODZAJE.indexOf(o.czesci[i-1].rodzaj))))b.push('czesci')
   if(o.puenta!==undefined&&(!napis(o.puenta,200)||/\d/.test(o.puenta)||o.zdrowie===true||o.zrodlo!=='lokalna'))b.push('puenta')
+  // Wstęp: jedno krótkie zdanie na otwarcie, bez liczb, tylko przy odpowiedzi z danych i nigdy przy zdrowiu.
+  if(o.wstep!==undefined&&(!napis(o.wstep,80)||/\d/.test(o.wstep)||o.zdrowie===true||o.zrodlo!=='lokalna'))b.push('wstep')
   if(o.zdrowie!==undefined&&o.zdrowie!==true)b.push('zdrowie')
   if(o.propozycja!==undefined&&!(tylko(o.propozycja,'id','opis')&&/^[0-9a-f]{32}$/.test(o.propozycja.id)&&napis(o.propozycja.opis,700)))b.push('propozycja')
   if(o.world!==undefined&&!(tylko(o.world,'metry','tempo','zrodlo')&&Number.isSafeInteger(o.world.metry)&&o.world.metry>0&&(o.world.tempo===null||Number.isFinite(o.world.tempo)&&o.world.tempo>0)&&['plan','domyslny'].includes(o.world.zrodlo)))b.push('world')
@@ -52,17 +54,21 @@ export function dlaPowierzchni(odpowiedz,powierzchnia){
 // 3. Kontrakt wizualny (Astra Cloud II): stan postaci z zamkniętych list. Animacja i głos nie interpretują tekstu, tylko ten stan.
 // Robot dostaje dokładnie to samo. Żaden stan nie uruchamia ruchu w stronę człowieka ani działania w świecie.
 export const NASTROJE=Object.freeze(['neutralny','radosny','powazny','zamyslony']),GESTY=Object.freeze(['brak','kciuk','wskazanie','namysl','rozlozone-rece'])
-export function prezentacja(odpowiedz,powierzchnia='one'){
+// emocja: stan z kontraktu emocji (wieslaw.mjs, dla Klaudiusza V). Gdy odpowiedź została na tej powierzchni ukryta, postać jest neutralna:
+// z samej miny nie może wynikać, że rozmowa dotyczyła zdrowia albo trudnej chwili.
+const NEUTRALNA=Object.freeze({emotion:'neutral',intensity:.3,gesture:'none',speechStyle:'friendly',humor:false,pauseBeforeMs:200})
+export function prezentacja(odpowiedz,powierzchnia='one',emocja=null){
   const o=dlaPowierzchni(odpowiedz,powierzchnia),p=POWIERZCHNIE[powierzchnia]
   if(!o)return null
+  const ukryta=o.tresc!==odpowiedz.tresc
   const rodzaje=(o.czesci??[]).map(c=>c.rodzaj),powazna=odpowiedz.zdrowie===true||rodzaje.includes('hipoteza')&&rodzaje.includes('uwaga')
   const nastroj=o.zrodlo==='brak'?'zamyslony':powazna?'powazny':o.puenta?'radosny':'neutralny'
   const gest=o.zrodlo==='brak'?'rozlozone-rece':o.propozycja?'wskazanie':o.puenta?'kciuk':rodzaje.includes('hipoteza')?'namysl':'brak'
   // Co powiedzieć na głos: na wspólnej powierzchni tylko fakty i rekomendacje, bez hipotez o człowieku. Najwyżej 400 znaków.
   const doMowy=p.glos?(o.czesci?o.czesci.filter(c=>p.prywatna||c.rodzaj==='fakt'||c.rodzaj==='rekomendacja').map(c=>c.tekst).join(' '):o.tresc):null
   return {wersja:WERSJA,powierzchnia,nastroj,gest,akcent:rodzaje.includes('hipoteza')?'hipoteza':rodzaje[0]??null,
-    etykiety:[...new Set(rodzaje)],zrodlo:o.zrodlo,mowa:doMowy?{tekst:doMowy.slice(0,400),przerywalna:true}:null,
-    ekran:p.ekran?{tresc:o.tresc,...(o.czesci?{czesci:o.czesci}:{}),...(o.puenta?{puenta:o.puenta}:{}),...(o.propozycja?{propozycja:o.propozycja}:{})}:null}
+    etykiety:[...new Set(rodzaje)],zrodlo:o.zrodlo,...(emocja?{emocja:ukryta||!p.prywatna&&odpowiedz.zdrowie===true?NEUTRALNA:emocja}:{}),mowa:doMowy?{tekst:doMowy.slice(0,400),przerywalna:true}:null,
+    ekran:p.ekran?{tresc:o.tresc,...(o.czesci?{czesci:o.czesci}:{}),...(o.wstep?{wstep:o.wstep}:{}),...(o.puenta?{puenta:o.puenta}:{}),...(o.propozycja?{propozycja:o.propozycja}:{})}:null}
 }
 
 // 4. Komunikacja podczas treningu (Astra Cloud I i III: World, bieżnia, sala). Klient wysyła zdarzenie z trasy, Czesław odpowiada

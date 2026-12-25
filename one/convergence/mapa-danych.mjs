@@ -80,6 +80,8 @@ export const MAPA={
       kopia:zwykla('Propozycje Czesława','konto=:k',{pomin:['id','typ','polecenie','kod']})},
     // Preferencje zatwierdzone przez osobę (etap 8). Bez danych o zdrowiu: zapis ich nie przyjmuje.
     czeslaw_preferencje:{kolumny:'org,konto,rodzaj,wartosc,zrodlo,zapisano,potwierdzono',usun:'konto=:k',kopia:zwykla('Co Czesław o Tobie pamięta','konto=:k')},
+    // Żarty, które osoba już słyszała (osobowość Wiesława): same identyfikatory zdań, żeby się nie powtarzać.
+    czeslaw_zarty:{kolumny:'org,konto,zart,czas',usun:'konto=:k',kopia:zwykla('Żarty Wiesława, które już padły','konto=:k')},
     // Decyzje o podpowiedziach Czesława (etap 10): tylko klucz sytuacji i decyzja, bez treści i bez nazw innych osób.
     czeslaw_podpowiedzi:{kolumny:'org,konto,rola,klucz,rodzaj,stan,pokazano,rozstrzygnieto,odlozono_do',usun:'konto=:k',kopia:zwykla('Twoje decyzje o podpowiedziach Czesława','konto=:k',{pomin:['klucz','odlozono_do']})},
     urzadzenia_push:{kolumny:'org,konto,id,skrot,adres,p256dh,auth,od,bledy',usun:'konto=:k',

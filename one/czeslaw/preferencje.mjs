@@ -8,7 +8,11 @@ import {kasowanie} from './kasowanie.mjs'
 
 export const WAZNOSC_PREFERENCJI=180*86400000,LIMIT_WARTOSCI=160
 export const RODZAJE=Object.freeze({dni:'Preferowane dni treningowe',czas:'Dostępny czas',cel:'Cel sportowy',dystanse:'Ulubione dystanse',styl:'Styl komunikacji',
-  doswiadczenie:'Doświadczenie',pory:'Preferowane godziny',sprzet:'Sprzęt',trening:'Preferencje treningowe'})
+  doswiadczenie:'Doświadczenie',pory:'Preferowane godziny',sprzet:'Sprzęt',trening:'Preferencje treningowe',
+  // Ustawienia osobowości Wiesława (wieslaw.mjs). Wartości z zamkniętych list, poza imieniem.
+  imie:'Jak się do Ciebie zwracać',tryb:'Styl Wiesława',humor:'Humor',docinki:'Przyjacielskie docinki',bezposredniosc:'Bezpośredniość',motywowanie:'Motywowanie'})
+export const WARTOSCI=Object.freeze({tryb:['profesjonalny','przyjazny','swojski','motywator','kumpel','analityk','minimalista'],humor:['wyłączony','rzadko','umiarkowanie','często'],docinki:['tak','nie'],
+  bezposredniosc:['łagodnie','wprost'],motywowanie:['rzadko','często']})
 export const STYLE=Object.freeze(['krótko','szczegółowo'])
 export const DNI=Object.freeze(['poniedziałek','wtorek','środa','czwartek','piątek','sobota','niedziela'])
 const RDZENIE_DNI=['poniedzial','wtor','srod','czwart','piat','sobot','niedziel']
@@ -27,6 +31,8 @@ export function sprawdzPreferencje(rodzaj,wartosc){
   // Pas do pomiaru tętna to sprzęt, nie informacja o zdrowiu.
   if(oZdrowiu(rodzaj==='sprzet'?plaski(w).replace(/\bpas\w*( piersiow\w+)?( na| do)?( pomiaru)? (tetn\w+|puls\w*|hr)\b/g,'pas'):w))return {powod:'zdrowie'}
   if(rodzaj==='styl'&&!STYLE.includes(w))return {powod:'zla-wartosc'}
+  if(Object.hasOwn(WARTOSCI,rodzaj)&&!WARTOSCI[rodzaj].includes(w))return {powod:'zla-wartosc'}
+  if(rodzaj==='imie'&&!/^\p{Lu}[\p{L}-]{1,19}$/u.test(w))return {powod:'zla-wartosc'}
   if(rodzaj==='dni'){
     const dni=w.split(/,\s*/)
     if(!dni.every(d=>DNI.includes(d))||new Set(dni).size!==dni.length)return {powod:'zla-wartosc'}

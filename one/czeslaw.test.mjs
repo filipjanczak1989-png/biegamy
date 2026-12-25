@@ -42,7 +42,7 @@ test('zawodnik: odpowiedzi lokalne z planu, dziennika, startów i rekordów, bez
   const model=atrapa(),u=await uklad(t,{model}),{cz,ania}=u
   await daneAni(u)
   const pytaj=tekst=>cz.zapytaj(ania,{osobowosc:'asystent',tekst})
-  assert.deepEqual(await pytaj('Co mam dziś w planie?'),{tresc:'Dziś nie masz treningu w planie.',zrodlo:'lokalna',puenta:'Dzień bez biegania. Nogi powiedzą dziękuję.'})
+  assert.deepEqual(await pytaj('Co mam dziś w planie?'),{tresc:'Dziś nie masz treningu w planie.',zrodlo:'lokalna',puenta:'Wolne. Daj tym nogom chwilę spokoju.'})
   assert.deepEqual(await pytaj('Ile kilometrów w tym tygodniu?'),{tresc:'W tygodniu od 2026-12-21 masz 1 bieg, razem 8 km. Twój cel tygodnia to 30 km.',zrodlo:'lokalna'})
   assert.deepEqual(await pytaj('Kiedy mam start?'),{tresc:'Najbliższy start: Bieg Wiosny, 2027-03-21, 10 km. Zostało 88 dni.',zrodlo:'lokalna'})
   assert.deepEqual(await pytaj('Jakie mam rekordy życiowe?'),{tresc:'Twoje rekordy: 10 km 46:40.',zrodlo:'lokalna'})
@@ -197,8 +197,8 @@ test('pamięć rozmów: zakres jednej osoby i jednej osobowości, retencja, usuw
   assert.deepEqual(await cz.zapomnij(a2,{osobowosc:'asystent'}),{usunieto:2})
   assert.deepEqual([cz.kopia('ania').rozmowy.length,cz.kopia('ela').rozmowy.length],[0,2],'usunięcie rozmowy Ani nie rusza rozmowy Eli')
   await cz.zaproponuj(e2,{narzedzie:'dodaj-start',dane:{nazwa:'Start Eli',dzien:'2027-05-01',metry:5000}})
-  assert.deepEqual(cz.usunKonto('ela'),{rozmowy:2,propozycje:1,preferencje:0,podpowiedzi:0})
-  assert.deepEqual(cz.kopia('ela'),{rozmowy:[],propozycje:[],preferencje:[],podpowiedzi:[]})
+  assert.deepEqual(cz.usunKonto('ela'),{rozmowy:2,propozycje:1,preferencje:0,podpowiedzi:0,zarty:0})
+  assert.deepEqual(cz.kopia('ela'),{rozmowy:[],propozycje:[],preferencje:[],podpowiedzi:[],zarty:[]})
 })
 
 test('model przez bramę AI: bez zgody nic nie wychodzi, ze zgodą model dostaje tylko pola celu, a jego tekst niczego nie uruchamia',async t=>{
@@ -343,7 +343,7 @@ test('propozycja należy do konta, organizacji i roli: ta sama osoba w innej rol
 
 test('kontrola budowy: silnik nie zna bramy, dostawców ani sieci; powstaje tylko w klubie, a serwer zna go tylko przez most',()=>{
   const katalog=new URL('czeslaw/',import.meta.url),pliki=readdirSync(katalog).filter(n=>n.endsWith('.mjs'))
-  assert.deepEqual(pliki.sort(),['dzialania.mjs','glos.mjs','jezyk.mjs','kasowanie.mjs','kontrakty.mjs','lokalne.mjs','narzedzia.mjs','osobowosci.mjs','pamiec.mjs','preferencje.mjs','proaktywny.mjs','propozycje.mjs','router.mjs','rozmowa.mjs','silnik.mjs','sport-pro.mjs','sport.mjs'])
+  assert.deepEqual(pliki.sort(),['dzialania.mjs','glos.mjs','jezyk.mjs','kasowanie.mjs','kontrakty.mjs','lokalne.mjs','narzedzia.mjs','osobowosci.mjs','pamiec.mjs','preferencje.mjs','proaktywny.mjs','propozycje.mjs','router.mjs','rozmowa.mjs','silnik.mjs','sport-pro.mjs','sport.mjs','wieslaw.mjs'])
   for(const n of pliki){
     const tresc=readFileSync(new URL(n,katalog),'utf8')
     assert.doesNotMatch(tresc,/\bfetch\(|node:https?|node:net|process\.env|XMLHttpRequest|WebSocket|node:child_process/,n+' sięga do sieci albo środowiska')

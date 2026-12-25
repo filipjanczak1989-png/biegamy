@@ -71,8 +71,9 @@ export function mostCzeslawa(uslugi){
         if(powierzchnia!==undefined&&!POWIERZCHNIE[powierzchnia].osobowosci.includes(o))throw blad(403)
         // notatka: słowa trenera albo własne, dopisane do treningu. Widzi je tylko okno w One. Na inną powierzchnię nie wychodzą.
         const osobiste=powierzchnia===undefined||powierzchnia==='one'||powierzchnia==='next'
-        const {notatka,...w}=await cz.zapytaj(u,{osobowosc:o,tekst:q.tekst,miejsce:q.miejsce,osobiste,...(q.cel!==undefined?{cel:q.cel}:{})})
-        return powierzchnia===undefined?{...w,...(notatka?{notatka}:{})}:{...dlaPowierzchni(w,powierzchnia),prezentacja:prezentacja(w,powierzchnia)}
+        const calosc=await cz.zapytaj(u,{osobowosc:o,tekst:q.tekst,miejsce:q.miejsce,osobiste,...(powierzchnia!==undefined?{powierzchnia}:{}),...(q.cel!==undefined?{cel:q.cel}:{})}),{notatka,...w}=calosc
+        // Emocja idzie do warstwy animacji tylko razem z prezentacją, czyli gdy klient podał powierzchnię (także „one”).
+        return powierzchnia===undefined?{...w,...(notatka?{notatka}:{})}:{...dlaPowierzchni(w,powierzchnia),prezentacja:prezentacja(w,powierzchnia,cz.emocja(calosc))}
       }
       if(typ==='czeslawHistoria'){
         if(!pola(q))throw blad(400)

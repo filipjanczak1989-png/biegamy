@@ -63,6 +63,43 @@ export function regulyPro({wynik,tempo,ile,lp,srednia,km,godz,czas,formaOpis,NIE
     return null
   }
 
+  // Co się w treningu wydarzyło, w znacznikach dla osobowości. Tylko z liczb: plan, okrążenia, seria.
+  const SPOKOJNE=/spokojn|regenerac|rozbiegan|wybiegan|dlugi|długi/i
+  function sygnalyTreningu(w,{j,praca,seria,r,p}){
+    if(praca.length<3)return
+    const sr=tempoCzesci(praca),pierwszy=praca[0].tempo,ostatni=praca.at(-1).tempo
+    // Spokojny bieg wyraźnie szybszy od zakresu z planu.
+    const blok=(j.odcinki??[]).find(b=>b.tempo>0)
+    if(!seria&&SPOKOJNE.test(j.typ)&&blok&&sr<blok.tempo*(1-PROGI_PRO.rowno))w.sygnal('za-szybko-spokojny',{plan:blok.tempo,bylo:sr})
+    else if(pierwszy<sr*(1-PROGI_PRO.rowno)&&ostatni>sr*(1+PROGI_PRO.rowno)&&p&&(p.b-p.a)/p.a>=PROGI_PRO.polowy)w.sygnal('za-szybki-start',{pierwszy,ostatni})
+    else if(p&&(p.b-p.a)/p.a<=-PROGI_PRO.polowy)w.sygnal('ujemny-split',{a:p.a,b:p.b})
+    else if(seria&&seria.wCelu!=null&&seria.wCelu===seria.zTempem&&r!==null&&r<=PROGI_PRO.rowno)w.sygnal('seria-w-zakresie')
+    else if(r!==null&&r<=PROGI_PRO.rowno)w.sygnal('rowno')
+  }
+  // „Jak mi dzisiaj poszło?”: trzy zdania o przebiegu, z liczbami. Pełny rozbiór daje analiza treningu.
+  async function opowiedzTrening(d){
+    const s=await sesja(d,d.kiedy?.dzien??null)
+    if(!s?.j)return null
+    const w=wynik(d.trener),{j,o}=s,lapy=o.wpisy.filter(x=>x.etap>0&&x.metry>0&&x.sekundy>0&&x.tempo>0).sort((a,b)=>a.etap-b.etap||a.raz-b.raz)
+    const seria=[...o.serie].sort((a,b)=>b.zapisano-a.zapisano)[0]??null,praca=seria?lapy.filter(x=>x.etap===seria.etap):lapy
+    if(praca.length<3)return null
+    const sr=tempoCzesci(praca),r=rozrzut(praca.map(x=>x.tempo)),p=polowy(praca),pierwszy=praca[0].tempo,ostatni=praca.at(-1).tempo
+    w.F(j.typ+' z '+j.data+(j.wykonano?.metry?': '+km(j.wykonano.metry)+(j.wykonano.sekundy?' w '+czas(j.wykonano.sekundy):''):'')+(j.metry&&j.wykonano?.metry?', czyli '+Math.round(j.wykonano.metry/j.metry*100)+'% planu.':'.'))
+    const poczatek=pierwszy<sr*(1-PROGI_PRO.rowno)?'Początek mocny ('+tempo(pierwszy)+')':pierwszy>sr*(1+PROGI_PRO.polowy)?'Początek spokojny ('+tempo(pierwszy)+')':'Początek w tempie całości ('+tempo(pierwszy)+')'
+    // Bieg, który z okrążenia na okrążenie tylko przyspiesza albo tylko zwalnia, nie „faluje”: ma kierunek.
+    const coraz=znak=>praca.every((x,i)=>!i||znak*(x.tempo-praca[i-1].tempo)<=praca[i-1].tempo*.01)
+    const srodek=r<=PROGI_PRO.rowno?(seria?'powtórzenia równe':'potem równo'):coraz(1)?'potem coraz szybciej':coraz(-1)?'potem coraz wolniej':'potem tempo falowało, od '+tempo(Math.min(...praca.map(x=>x.tempo)))+' do '+tempo(Math.max(...praca.map(x=>x.tempo)))
+    const koniec=coraz(-1)&&r>PROGI_PRO.rowno?'aż do '+tempo(ostatni)+' na końcu':ostatni<sr*(1-PROGI_PRO.polowy)?'a na końcu jeszcze było z czego dołożyć ('+tempo(ostatni)+')':ostatni>sr*(1+PROGI_PRO.rowno)?'a końcówka już wolniejsza ('+tempo(ostatni)+')':'i tak do końca ('+tempo(ostatni)+')'
+    // Bieg bez kierunku i bez wyraźnej różnicy połów: jedno zdanie o falowaniu, bez opowieści o początku i końcu.
+    const bezObrazu=r>PROGI_PRO.rowno&&!coraz(1)&&!coraz(-1)&&p&&Math.abs(p.b-p.a)/p.a<PROGI_PRO.polowy
+    w.F(bezObrazu?'Tempo falowało przez cały bieg, od '+tempo(Math.min(...praca.map(x=>x.tempo)))+' do '+tempo(Math.max(...praca.map(x=>x.tempo)))+', a obie połowy wyszły podobnie.':poczatek+', '+srodek+', '+koniec+'.')
+    if(seria&&seria.wCelu!=null)w.F('W zadanym zakresie tempa: '+seria.wCelu+' z '+seria.zTempem+' powtórzeń.')
+    sygnalyTreningu(w,{j,praca,seria,r,p})
+    w.R('Chcesz szczegóły? Powiedz „przeanalizuj ten trening”, a rozbiorę go na części.')
+    w.RT('Pełny rozbiór dostaniesz po „przeanalizuj jej trening”.')
+    return w.koniec()
+  }
+
   // 1. Jeden trening: założenia, równość tempa, połowy, rozkład czasu, tętno, powtórzenia, przerwy, podobny trening wcześniej, odczucie.
   async function analizaTreningu(d){
     const s=await sesja(d,d.kiedy?.dzien??null)
@@ -136,6 +173,7 @@ export function regulyPro({wynik,tempo,ile,lp,srednia,km,godz,czas,formaOpis,NIE
     if(r!==null&&r>PROGI_PRO.rowno&&!seria)w.R('Następny bieg tego rodzaju spróbuj pobiec równiej: pierwsze kilometry w tempie, które utrzymasz do końca.')
     w.R('Jeżeli po tej analizie chcesz coś zmienić w planie, zrób to z trenerem albo poproś mnie o propozycję do zatwierdzenia.')
     w.RT('Decyzja o korekcie następnej jednostki należy do Ciebie. Mogę przygotować propozycję zmiany do zatwierdzenia.')
+    sygnalyTreningu(w,{j,praca,seria,r,p})
     w.G('To jeden trening. O formie mówi dopiero kilka podobnych jednostek z rzędu.')
     w.G('Tempo pochodzi z okrążeń zegarka. Trasa, wiatr i sygnał GPS potrafią je zmienić o kilka sekund na kilometr.')
     if(w.maZdrowie())w.G(NIE_MEDYCZNE)
@@ -179,9 +217,11 @@ export function regulyPro({wynik,tempo,ile,lp,srednia,km,godz,czas,formaOpis,NIE
     // Blok budowania albo schodzenia: co najmniej trzy kolejne tygodnie zmiany w tę samą stronę, licząc od końca.
     let seria=1
     const kierunek=Math.sign(kmT(pelne.at(-1))-kmT(pelne.at(-2)))
-    while(kierunek!==0&&seria<pelne.length-1&&Math.sign(kmT(pelne.at(-seria-1))-kmT(pelne.at(-seria-2)))===kierunek)seria++
+    // Blok nie sięga przez pusty tydzień: pierwszy tydzień po przerwie to powrót, nie budowanie od zera.
+    while(kierunek!==0&&seria<pelne.length-1&&pelne.at(-seria-2).treningi>0&&Math.sign(kmT(pelne.at(-seria-1))-kmT(pelne.at(-seria-2)))===kierunek)seria++
     if(kierunek!==0&&seria>=2){
       const blok=pelne.slice(-seria-1),przyrost=(kmT(blok.at(-1))/Math.max(kmT(blok[0]),1))**(1/seria)-1
+      if(kierunek>0&&przyrost<=PROGI_PRO.wzrost)w.sygnal('blok-budowania')
       w.F((kierunek>0?'Blok budowania':'Schodzenie z objętości')+': '+ile(seria+1,'tydzień','tygodnie','tygodni')+' z rzędu ('+opis(blok)+' km).')
       if(kierunek>0&&przyrost>PROGI_PRO.wzrost)w.H('Kilometry rosły średnio o '+Math.round(przyrost*100)+'% na tydzień. Przy takim tempie przyrostu łatwo o przeciążenie; dane nie mówią, czy do niego doszło.')
     }
@@ -193,6 +233,7 @@ export function regulyPro({wynik,tempo,ile,lp,srednia,km,godz,czas,formaOpis,NIE
       let poczatek=koniecPrzerwy-1
       while(poczatek>0&&pusty(pelne[poczatek-1]))poczatek--
       const przed=pelne.slice(Math.max(0,poczatek-4),poczatek).filter(t=>!pusty(t)),po=pelne.slice(koniecPrzerwy)
+      w.sygnal('powrot-po-przerwie')
       w.F('Przerwa: '+ile(koniecPrzerwy-poczatek,'tydzień','tygodnie','tygodni')+' bez treningu, do '+pelne[koniecPrzerwy-1].do+'. Po powrocie: '+opis(po)+' km w kolejnych tygodniach'
         +(przed.length?', a przed przerwą średnio '+lp(sr(przed.map(kmT)).toFixed(1))+' km.':'.'))
       if(przed.length&&po.length&&kmT(po[0])>sr(przed.map(kmT))*.8)w.H('Pierwszy tydzień po przerwie miał prawie tyle kilometrów, co tygodnie przed nią. Powrót od razu na dawną objętość bywa za szybki; to obserwacja z liczb, nie ocena zdrowia.')
@@ -260,5 +301,5 @@ export function regulyPro({wynik,tempo,ile,lp,srednia,km,godz,czas,formaOpis,NIE
     w.G(NIE_MEDYCZNE)
     return w.koniec()
   }
-  return {analizaTreningu,analizaDlugoterminowa,regeneracjaObciazenie}
+  return {analizaTreningu,analizaDlugoterminowa,regeneracjaObciazenie,opowiedzTrening}
 }

@@ -42,10 +42,12 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld},cel=n
   el(zacheta,'span','Wybierz pytanie albo napisz własne. Mogę też przygotować zmianę, a zapisze się dopiero po Twoim „Zatwierdź”.')
   // Odpowiedź analityczna przychodzi w częściach. Fakt, hipoteza, rekomendacja i uwaga mają własne podpisy, żeby nikt nie wziął
   // przypuszczenia za pewnik. Odpowiedź z danymi o zdrowiu nie jest zapisywana i okno mówi to od razu.
-  const dymek=(kto,tekst,zrodlo=null,{czesci=null,zdrowie=false,puenta=null,notatka=null,world=null}={})=>{
+  const dymek=(kto,tekst,zrodlo=null,{czesci=null,zdrowie=false,puenta=null,wstep=null,notatka=null,world=null}={})=>{
     const d=el(rozmowa,'div','','cz-dymek')
     d.dataset.kto=kto
     el(d,'b',kto==='czlowiek'?'Ty':'Czesław'+(zrodlo&&ZRODLO[zrodlo]?' · '+(cel&&zrodlo==='lokalna'?'z danych zawodnika, które dziś widzisz':ZRODLO[zrodlo]):'')+(zdrowie?' · o zdrowiu, nie zapisuję':''))
+    // Wstęp: jedno zdanie Wiesława na otwarcie. Osobno od danych, tak jak puenta.
+    if(wstep)el(d,'p',wstep,'sub').dataset.wstep=''
     if(czesci?.length)for(const r of Object.keys(CZESCI)){
       const l=czesci.filter(c=>c.rodzaj===r)
       if(!l.length)continue
@@ -72,7 +74,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld},cel=n
     dymek('czlowiek',t)
     try{
       const w=await api('czeslaw',{tekst:t,miejsce:m,...osoba})
-      dymek('czeslaw',w.tresc,w.zrodlo,{czesci:w.czesci,zdrowie:w.zdrowie===true,puenta:w.puenta,notatka:w.notatka,world:w.world})
+      dymek('czeslaw',w.tresc,w.zrodlo,{czesci:w.czesci,zdrowie:w.zdrowie===true,puenta:w.puenta,wstep:w.wstep,notatka:w.notatka,world:w.world})
       // Odpowiedź przygotowała propozycję: lista pod rozmową pokazuje ją od razu, z przyciskami decyzji.
       if(w.propozycja)pokazPropozycje((await api('czeslawPropozycje',{})).propozycje)
     }catch(e){

@@ -187,7 +187,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
                     expect(panel.get_by_role('heading', name=naglowek, exact=True)).to_be_visible()
                 dni = panel.locator('[data-preferencja=dni]')
                 expect(dni.locator('input')).to_have_value('wtorek, czwartek')
-                expect(panel.locator('[data-preferencja]')).to_have_count(9)
+                expect(panel.locator('[data-preferencja]')).to_have_count(15)
                 foto(a, 'czeslaw-pamiec')
                 # Panel rysuje się od nowa po każdym zapisie, więc próba czeka, aż strona skończy, zanim wypełni następne pole.
                 def wPanelu(wiersz, nazwa):

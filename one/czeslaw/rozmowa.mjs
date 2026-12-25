@@ -48,6 +48,10 @@ export function dopelnij(kanon,stan,dzis){
     const i=nr>=0&&nr<stan.wybor.length?nr:poSlowie
     if(i>=0)return {kanon:pelne(stan.wybor[i],stan.tryb??null),temat:stan.wybor[i],kiedy:stan.kiedy??null,tryb:stan.tryb??null,zKontekstu:true}
   }
+  // „A mogę to zrobić jutro?” po rozmowie o planie dnia to prośba o przesunięcie dzisiejszego treningu. Powstanie z niej propozycja
+  // do zatwierdzenia, nie zmiana.
+  const przeloz=stan?.temat==='plan-dnia'?/^(a |to |no to |ale )?(czy )?(moge|mozna|da sie|dam rade) (to |go |ja |ten trening )?(zrobic|przelozyc|przesunac|pobiec|przebiec|odrobic)\b.*?\b(jutro|pojutrze|(?:w|we|na) (poniedzialek|wtorek|srode|czwartek|piatek|sobote|niedziele))\b/.exec(kanon):null
+  if(przeloz)return {kanon:'przesun dzisiejszy trening na '+(przeloz[7]??przeloz[6]),temat:'plan-dnia',kiedy:null,tryb:null,zKontekstu:true}
   const kiedy=dzienZTekstu(kanon,dzis),tryb=TRYBY.find(([,w])=>w.test(kanon))?.[0]??null,wlasny=tematy(kanon)[0]
   // 2. Dopytanie: zdanie niepełne dziedziczy temat rozmowy. Własny, mocny temat w zdaniu zawsze wygrywa z odziedziczonym.
   // Sam dzień jest dopytaniem z łącznikiem („a wczoraj?”, „a w sobotę?”) albo jako jedno, dwa słowa („wczoraj?”). „Co miałam w poniedziałek?” to pełne pytanie.

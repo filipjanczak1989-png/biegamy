@@ -117,3 +117,9 @@ z `czeslaw-kontrakty.test.mjs` są wtedy testem zgodności.
 - Rozpoznawania mowy i syntezy. Kontrakt mówi, co powiedzieć, nie jak brzmieć.
 - Logowania na lustrze i przy robocie. Dopóki go nie ma, te powierzchnie mogą nosić tylko komentatora i odpowiedzi bez danych osoby.
 - Heritage: stara aplikacja jest zamrożona. Czesław czyta wyłącznie One.
+
+## Dodatek: osobowość Wiesława
+
+- Koperta odpowiedzi ma nowe opcjonalne pole `wstep`: jedno zdanie do 80 znaków, bez cyfr, tylko przy `zrodlo: "lokalna"` i nigdy przy `zdrowie: true`.
+- `prezentacja` ma nowe pole `emocja` (`WIESLAW-EMOCJE.md`) oraz `ekran.wstep`. Parametr `powierzchnia` przyjmuje także `one`.
+- Na powierzchni wspólnej przy odpowiedzi ukrytej albo zdrowotnej emocja jest zawsze `neutral`.
