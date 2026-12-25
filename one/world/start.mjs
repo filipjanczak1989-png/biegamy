@@ -1,7 +1,7 @@
 import {komentarzWorld} from './lokalne.mjs'
 import {szlaki,proba,komunikat as ocena} from './trasy.mjs'
 import {portret} from './portret.mjs'
-import {regulator,gra,naped,ruch,petlaKlatek,sladKlatek,czasKlatki} from './gra.mjs'
+import {kadr,regulator,gra,naped,ruch,petlaKlatek,sladKlatek,czasKlatki} from './gra.mjs'
 const $=id=>document.getElementById(id)
 const canvas=document.querySelector('canvas')
 let swiat,g=gra(),biegnie=false,ostatni=0,klatki=0,od=0
@@ -161,7 +161,7 @@ function ustaw(){
 }
 function rysuj(dt){
   if(brakObrazu)return
-  swiat.rysuj(g,dt)
+  swiat.rysuj(kadr(g),dt)
   napis('skala',canvas.dataset.skala==='100'?'':' · obraz '+canvas.dataset.skala+'%')
   if(dt===0)canvas.dataset.scena=JSON.stringify(swiat.info())
 }
