@@ -66,6 +66,7 @@ export async function studioOs(panel,{operator=false}={}){
     const gora=el(rama,'div','','studio-gora')
     przycisk(gora,operator?'Wróć do organizacji':'Wróć',pokaz,'studio-wroc')
     el(gora,'strong',o.nazwa)
+    if(panel.rozmowa&&!operator)przycisk(gora,'Wiesław',panel.rozmowa,'s4-kontakt')
     const menu=el(rama,'nav','','studio-menu')
     menu.setAttribute('aria-label','Studio OS')
     for(const [grupa,l] of grupy()){if(grupa)el(menu,'span',grupa,'studio-grupa');for(const [t] of l){const b=przycisk(menu,t,k.bezpiecznie(()=>idz(t)));if(t===x[0])b.setAttribute('aria-current','page')}}

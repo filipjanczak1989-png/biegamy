@@ -100,7 +100,7 @@ export function publiczne({podglad=true,adres='',indeksuj=false,katalog=WZORZEC}
   if(adres&&!/^https:\/\/[a-z0-9.-]+$/.test(adres))throw Error('Adres serwisu to samo https:// i domena, bez ukośnika na końcu.')
   const pamiec=new Map(),pliki=new Map([['/publiczne.css','publiczne.css'],['/media/logo.webp','media/logo.webp'],['/media/ikona.png','../favicon-32.png'],['/media/udostepnianie.jpg','../og-image.jpg']])
   // Wyłącznie wskazane zasoby warstwy prezentacji. Brak odczytu dowolnych ścieżek.
-  for(const f of ['one.css','sport.css','obszary.css','wejscie.css','motyw.mjs','media/stride.ttf','media/tor.webp','media/ruch.webp','media/day.webp','media/stol.webp','media/world.webp']){
+  for(const f of ['share.mjs','signature4.css','one.css','sport.css','obszary.css','wejscie.css','motyw.mjs','media/stride.ttf','media/tor.webp','media/ruch.webp','media/day.webp','media/stol.webp','media/world.webp']){
     pliki.set('/design3/'+f,'design3/'+f)
   }
   for(const [n,[,,f,maly,mw]] of Object.entries(OBRAZY)){
