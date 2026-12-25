@@ -86,7 +86,7 @@ const zmien=(plik,...pary)=>{let t=readFileSync(join(robota,plik),'utf8');for(co
 g(robota,'checkout','-q',dobre,'--','one/hosting/start.mjs')
 zmien('one/genesis/genesis.mjs',[/(\bWERSJA=)(\d+)/,(_,a,n)=>a+(Number(n)+1)],[/,WERSJA\]\.includes\(wersja\)/,',WERSJA-1,WERSJA].includes(wersja)'],[/PRAGMA application_id=\$\{ID_BAZY\}; PRAGMA user_version/,'CREATE TABLE IF NOT EXISTS g_jutro(konto TEXT PRIMARY KEY) STRICT; CREATE INDEX IF NOT EXISTS g_jutro_stan ON g_konta(stan); $&'])
 zmien('one/klub.mjs',[/if\(!pola\.includes\('watek'\)\)[^\n]+/,"$&\n      if(!pola.includes('jutro'))db.exec('ALTER TABLE zdarzenia ADD COLUMN jutro TEXT')"])
-zmien('one/convergence/mapa-danych.mjs',[/(WERSJA_MAPY=)(\d+)/,(_,a,n)=>a+(Number(n)+1)],[/wartosc,tresc,watek'/,"wartosc,tresc,watek,jutro'"])
+zmien('one/convergence/mapa-danych.mjs',[/(WERSJA_MAPY=)(\d+)/,(_,a,n)=>a+(Number(n)+1)],[/wartosc,tresc,watek,zapisano'/,"wartosc,tresc,watek,zapisano,jutro'"])
 g(robota,'commit','-qam','inna budowa baz')
 const nowsze=g(robota,'rev-parse','HEAD')
 g(robota,'push','-q','origin',nowsze+':refs/heads/wydania')

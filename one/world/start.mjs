@@ -305,6 +305,8 @@ function bezWlasnejTrasy(){
   $('marszruta').value=''
   atlas()
 }
+// Naciśnięcie nie zabiera polu kursora. Inaczej opis trasy skracałby się przed puszczeniem palca, przycisk uciekał spod niego i pierwsze dotknięcie przepadało.
+$('dodaj').onmousedown=e=>e.preventDefault()
 $('dodaj').onclick=()=>{
   const droga=wybrana()
   wybierzDroge(droga)

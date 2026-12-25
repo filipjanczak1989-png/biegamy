@@ -203,7 +203,7 @@ body:has(>main>.pokazStudia[data-widok=okno]) :is(header,main>:not(.pokazStudia)
 }
 
 .dni-biegow{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px;max-width:36rem;text-align:center;margin-top:1rem}
-.dni-biegow span{font-size:.8rem;color:#ddd}
+.dni-biegow span{font-size:.8rem;color:var(--tekst,#ddd)}
 .dni-biegow button{padding:0;font-size:.88rem}
 .linia[hidden]{display:none}
 
@@ -417,7 +417,7 @@ main:is([data-rola=wlasciciel],[data-rola=administrator],[data-rola=pracownik])>
 .sig-skroty a::after{content:"↓";margin-left:7px}
 main>h2[id]{scroll-margin-top:60px}
 main[data-ekran=Jedzenie]>h2:first-of-type{border-bottom:2px solid #a6c76d;padding-bottom:15px}
-main[data-ekran=Jedzenie]>.wiersz:has(input[type=number]),.karnet .wiersz{background:#16191a;padding:14px;border-radius:12px}
+main[data-ekran=Jedzenie]>.wiersz:has(input[type=number]),.karnet .wiersz{background:var(--papier,#16191a);padding:14px;border-radius:12px}
 main[data-ekran=Jedzenie]>.wiersz label{flex:1 1 155px}
 main[data-ekran=Jedzenie]>.wiersz input{width:100%}
 main[data-ekran=Społeczność] .foto-hv{border-radius:8px}

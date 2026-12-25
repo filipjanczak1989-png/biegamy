@@ -170,6 +170,46 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
                 klik(a, 'Odśwież widok')
                 expect(rozmowa(a).locator('[data-kto]')).to_have_count(0)
                 assert one('czeslawHistoria', {}, sesje['Zawodnik 02'])['wpisy'] == []
+                # 4b. Pamięć trwała: zdanie staje się propozycją, zapis następuje po „Zatwierdź”, a panel pokazuje pięć osobnych części.
+                # Zapis da się poprawić i usunąć, a informacja o zdrowiu nie przechodzi.
+                kto = sesje['Zawodnik 02']
+                pole = a.get_by_label('Pytanie do Czesława')
+                pole.fill('Najchętniej biegam we wtorki i czwartki')
+                klik(a, 'Zapytaj')
+                expect(ostatnia(a)).to_contain_text('Zapamiętam dopiero, gdy zatwierdzisz.')
+                expect(a.locator('[data-propozycja=zapamietaj]')).to_have_count(1)
+                assert one('czeslawPamiec', {}, kto)['preferencje'] == []
+                a.locator('[data-propozycja=zapamietaj]').get_by_role('button', name='Zatwierdź', exact=True).click()
+                expect(a.locator('[data-propozycja]')).to_have_count(0)
+                klik(a, 'Co Czesław pamięta')
+                panel = a.locator('.cz-pamiec')
+                for naglowek in ['Co Czesław pamięta', 'Zatwierdzone preferencje', 'Ta rozmowa', 'Historia rozmów', 'Z Twojego profilu sportowego', 'Dane dostępne czasowo, na podstawie Twojej zgody']:
+                    expect(panel.get_by_role('heading', name=naglowek, exact=True)).to_be_visible()
+                dni = panel.locator('[data-preferencja=dni]')
+                expect(dni.locator('input')).to_have_value('wtorek, czwartek')
+                expect(panel.locator('[data-preferencja]')).to_have_count(9)
+                foto(a, 'czeslaw-pamiec')
+                # Panel rysuje się od nowa po każdym zapisie, więc próba czeka, aż strona skończy, zanim wypełni następne pole.
+                def wPanelu(wiersz, nazwa):
+                    wiersz.get_by_role('button', name=nazwa, exact=True).click()
+                    expect(a.locator('[aria-busy=true]')).to_have_count(0, timeout=15000)
+                    expect(a.locator('[inert]')).to_have_count(0)
+                dni.locator('input').fill('sobota')
+                wPanelu(dni, 'Zapisz')
+                expect(panel.locator('[data-preferencja=dni] input')).to_have_value('sobota')
+                assert [(x['rodzaj'], x['wartosc'], x['zrodlo']) for x in one('czeslawPamiec', {}, kto)['preferencje']] == [('dni', 'sobota', 'reczne')]
+                cel = panel.locator('[data-preferencja=cel]')
+                cel.locator('input').fill('wrócić po kontuzji kolana')
+                wPanelu(cel, 'Zapisz')
+                expect(a.locator('body')).to_contain_text('Informacji o zdrowiu nie zapisuję w preferencjach.')
+                # Odmowa 422 jest tu oczekiwana. Każdy inny błąd odpowiedzi nadal kończy próbę.
+                assert [b for b in bledy if b.startswith('422 ')] and len([b for b in bledy if b.startswith('422 ')]) == 1, bledy
+                bledy[:] = [b for b in bledy if not b.startswith('422 ')]
+                assert [x['rodzaj'] for x in one('czeslawPamiec', {}, kto)['preferencje']] == ['dni']
+                wPanelu(panel.locator('[data-preferencja=dni]'), 'Usuń')
+                expect(panel.locator('[data-preferencja=dni] input')).to_have_value('')
+                assert one('czeslawPamiec', {}, kto)['preferencje'] == []
+                assert one('czeslawPropozycje', {}, kto)['propozycje'] == []
                 # 5. Trener: z panelu, inne podpowiedzi, rozmowa nie jest zapisywana. Rozmowy zawodnika nie widzi.
                 t = konto('Studio • trzy role')
                 klik(t, 'Poranny przegląd')
@@ -200,7 +240,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
                 klik(t, 'Odśwież widok')
                 expect(rozmowa(t).locator('[data-kto]')).to_have_count(0)
                 assert not bledy, bledy
-                print('OK · Czesław: menu, plan, dziennik, profil, panel trenera, propozycja z zatwierdzeniem, pamięć i jej usunięcie, bez obcych żądań')
+                print('OK · Czesław: menu, plan, dziennik, profil, panel trenera, propozycja z zatwierdzeniem, pamięć rozmów i jej usunięcie, preferencje za zgodą z poprawką i usunięciem, bez obcych żądań')
             except Exception:
                 for c in browser.contexts:
                     for p in c.pages:

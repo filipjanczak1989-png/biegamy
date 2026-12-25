@@ -156,8 +156,9 @@ const DZIALANIA=[
 ]
 
 // Zwraca null (to nie prośba o działanie), {brak:[części]} (prośba, ale nie da się jej przygotować) albo {narzedzie,dane,konsekwencje}.
-export async function rozpoznajDzialanie(tekst,daj,{rola,cel=null,dzis}){
-  const t=plaski(tekst)
+// kanon: zdanie po normalizacji języka (skróty, literówki). Nazwy własne bierzemy zawsze z oryginału.
+export async function rozpoznajDzialanie(tekst,daj,{rola,cel=null,dzis,kanon=null}){
+  const t=kanon??plaski(tekst)
   for(const a of DZIALANIA)if(a.role.includes(rola)&&a.cel===(cel!==null)&&a.wzor.test(t)){
     const w=await a.przygotuj(t,daj,{dzis,cel,tekst})
     if(w)return w

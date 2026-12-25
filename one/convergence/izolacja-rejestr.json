@@ -39,6 +39,9 @@
   "one:czeslawHistoria": [
    "beta"
   ],
+  "one:czeslawPamiec": [
+   "beta"
+  ],
   "one:czeslawPropozycje": [
    "beta"
   ],
@@ -261,6 +264,8 @@
   "one:czekaj": "zmienia",
   "one:czeslaw": "zmienia",
   "one:czeslawOdrzuc": "zmienia",
+  "one:czeslawPamiecUsun": "zmienia",
+  "one:czeslawPamietaj": "zmienia",
   "one:czeslawZapomnij": "zmienia",
   "one:czeslawZaproponuj": "zmienia",
   "one:czeslawZatwierdz": "zmienia",

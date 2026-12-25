@@ -55,3 +55,49 @@ Klaudiusza III, a nie silnik Czesława. Takie braki zapisuję w `czeslaw/SILNIK.
 - Liczby, których Czesław potrzebuje, a One nie liczy (różnica tempa wobec poprzednich biegów tego samego rodzaju, rozrzut tempa
   w serii, procent zmiany między okresami), są dziś w `czeslaw/sport.mjs`. Właściwym miejscem na nie jest analityka Klaudiusza III.
 
+
+## Czesław Next, etap 7: zmiany w plikach, które po mojej dostawie rozwijał Klaudiusz I
+
+Gałąź `codex/czeslaw-next-intelligence` wychodzi z Grand Convergence, więc zawiera wszystkie poprawki Klaudiusza I. Zmieniłem pięć
+plików silnika, które on też zmieniał. Niczego nie usunąłem; jego próby przechodzą bez zmian.
+
+- `czeslaw/silnik.mjs`: dotychczasowa kaskada jest teraz funkcją wołaną raz na pytanie; przed nią język i kontekst rozmowy.
+- `czeslaw/sport.mjs`: dopytania o interwały (`sesjeZSeria`, porównanie, tętno, propozycja do oceny) przed listą reguł.
+- `czeslaw/narzedzia.mjs`: odczyt `plan-wstecz` na istniejącym poleceniu `tydzienPlanu` (parametr `od`), obok `plan-dalej`.
+- `czeslaw/osobowosci.mjs`: `plan-wstecz` w analizie asystenta i w odczytach trenera o zawodniku.
+- `czeslaw/dzialania.mjs`: rozpoznanie prośby na postaci kanonicznej, nazwy własne nadal z oryginału.
+- Nowe pliki: `czeslaw/jezyk.mjs`, `czeslaw/rozmowa.mjs`, `czeslaw-jezyk.test.mjs`. Poza `one/` nic.
+
+Dla Klaudiusza I przy scalaniu: reguły w `lokalne.mjs` i `sport.mjs` dostają teraz tekst kanoniczny (małe litery, bez polskich znaków,
+slang zamieniony). Nowa reguła powinna rozpoznawać słowa kanoniczne z `ZAMIANY` w `jezyk.mjs`, na przykład `interwaly`, `rekord`, `tetno`.
+
+Dla Klaudiusza III: porównanie serii między tygodniami (średnie tempo serii, rozrzut) liczy dziś `sport.mjs` z odczytów `pomiary`.
+To kandydat do centralnej analityki One razem z liczbami wymienionymi wyżej.
+
+## Czesław Next, etap 8: pliki poza katalogiem Czesława
+
+- `czeslaw-most.mjs`: polecenia `czeslawPamiec`, `czeslawPamietaj`, `czeslawPamiecUsun` (kontrakt w `CZESLAW-PAMIEC.md`). Tylko zawodnik.
+- `convergence/mapa-danych.mjs`: tabela `czeslaw_preferencje` (usuwanie z kontem, kopia danych „Co Czesław o Tobie pamięta”).
+- `convergence/izolacja-rejestr.json`: `czeslawPamiec` ze znacznikiem (beta), dwa pozostałe jako zmieniające.
+- `convergence/uprawnienia-rejestr.json` i `convergence/macierz-rol.mjs`: trzy polecenia z rolami „T--”.
+- `moduly.mjs`: lista poleceń i prób modułu Czesława.
+- `convergence-usuwanie.test.mjs`: wiersz preferencji w danych podkładanych przed usunięciem konta.
+- `czeslaw.test.mjs`: kształt `usunKonto` i `kopia` silnika, lista plików silnika.
+- `widok-czeslawa.mjs`: panel „Co Czesław pamięta” (tylko asystent zawodnika). Bez nowych klas CSS; Astra Cloud II może go ostylować
+  po selektorach `.cz-pamiec` i `[data-preferencja]`.
+- `convergence/proba-czeslawa.py`: krok 4b (preferencje za zgodą, poprawka, odmowa zdrowia, usunięcie).
+
+Dla Klaudiusza I: żadna z tych zmian nie dotyka jego reguł. Dla Klaudiusza III: nic. Dla Klaudiusza IV i Astry: preferencji nie widać
+na żadnej powierzchni poza oknem One (lustro, recepcja, World i robot ich nie dostają).
+
+## Czesław Next, etap 9
+
+- Bez nowych poleceń serwera i bez zmian poza katalogiem Czesława, z wyjątkiem `widok-czeslawa.mjs` (podpisy dwóch nowych części).
+- **Astra Cloud II, Klaudiusz IV, Astra Cloud I i III:** koperta odpowiedzi ma dwa nowe rodzaje części, `brak` („Czego brakuje”)
+  i `granica` („Granice interpretacji”). Kolejność: `fakt`, `hipoteza`, `brak`, `rekomendacja`, `uwaga`, `granica`. Klient, który nie
+  zna rodzaju, powinien pokazać go jak `uwaga`. Selektory w oknie One: `[data-czesc=brak]`, `[data-czesc=granica]`.
+- **Klaudiusz I:** trzy reguły Pro stoją na liście `REGULY` w `sport.mjs` po World i przed „dlaczego”. Wzorce wymagają wyraźnych słów
+  analizy (analiza, przeanalizuj, rozbierz, split, trend, bloki, „po przerwie”, „regeneracja … obciążenie”). Jego próby przechodzą bez zmian.
+- **Klaudiusz III:** lista obliczeń do centralnej analityki i lista danych, których One nie ma, jest w `CZESLAW-SPORT.md`.
+  `narzedzia.mjs` czyta teraz z `tydzienPlanu` pole `wykonanie` (metry, sekundy), z `pomiary` pola `bilans.przerwy` i `ocena.feel`,
+  z `analiza` do pięciu wyników na rekord. Zmiana kształtu tych pól wymaga sprawdzenia listy w `narzedzia.mjs`.

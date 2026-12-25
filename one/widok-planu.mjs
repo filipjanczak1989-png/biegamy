@@ -5,6 +5,7 @@ import {granice} from './okres.mjs'
 import {opisBudowy} from './trening.mjs'
 import {edytorBudowy,podgladBudowy,typBudowy} from './widok-treningu.mjs'
 import {pasTygodnia} from './widok-startu.mjs'
+import {miesiac} from './widok-miesiaca.mjs'
 
 export const klucz=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
 export const km=m=>(m/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km'
@@ -219,6 +220,7 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api},otworzDziennik
     przycisk(belka,'Poprzedni tydzień',()=>{od=dodaj(od,-7);return pokaz()})
     przycisk(belka,'Następny tydzień',()=>{od=dodaj(od,7);return pokaz()})
     przycisk(belka,'Ten tydzień',()=>{od=null;return pokaz()})
+    if(kalendarz)miesiac(spis,{od:t.od,k:kalendarz,siatka:spis,opisz:opisWpisu,doTygodnia:pon=>{od=pon;return pokaz()}},{el,przycisk,api})
     const pas=pasTygodnia(spis,t,dzien=>spis.querySelector('[data-dzien="'+dzien+'"]').scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'}))
     pas.classList.add('sig-karta')
     if(kalendarz?.kolizje?.length)(await import('./widok-kalendarza.mjs')).kolizjeTygodnia(spis,kalendarz,{el})

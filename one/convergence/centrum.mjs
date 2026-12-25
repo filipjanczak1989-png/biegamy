@@ -201,7 +201,13 @@ async function otworzOne(){
 function potwierdzenie(s){
   const d=kontoweLogowanie()
   if(d){
-    const dowod=polaKonta(s,d)
+    // Żywe laboratorium: hasła zmyślonej osoby nikt nie zna. Potwierdza ją ten sam próbny wydawca, u którego weszła jednym kliknięciem.
+    const probna=srodowisko.osobyProbne&&(async()=>{
+      const o=(await surowe('wejscie',{typ:'dostawcy'})).osobyProbne.find(o=>o.email===ja.konto+'@example.test')
+      return (await import('/logowanie.mjs')).dowodBiegaMy(d.publiczne,o)
+    })
+    if(probna)el(s,'p','Ta osoba jest zmyślona i nikt nie zna jej hasła, więc w żywym laboratorium potwierdza się sama.','cichy')
+    const dowod=probna||polaKonta(s,d)
     return async uzyj=>{
       const w=await dowod()
       try{return await uzyj({dostawca:d.nazwa,dowod:w.dowod})}finally{await w.zakoncz()}
@@ -573,6 +579,7 @@ const sekcje={
       wyczysc()
       ostatniEmail=''
       await zamknijKonto()
+      srodowisko=null
       return w.gotowe?'Konto One i jego dane zostały usunięte.':'Konto One zostało zamknięte. Usuwanie danych dokończy się automatycznie.'
     },'grozny')
   },
@@ -858,7 +865,8 @@ const sekcje={
     if(!zdarzenia.length)el(s,'p','Brak powiadomień.')
     for(const z of zdarzenia.slice().reverse()){
       const w=el(s,'div','','wiersz')
-      el(w,'span',z.typ+' · '+kiedy(z.czas))
+      // Odznaka i ukończone wyzwanie liczą się przy odczycie sportu, więc nie mają swojej godziny.
+      el(w,'span',z.typ+(Number.isFinite(z.czas)?' · '+kiedy(z.czas):''))
       if(z.nowa){
         el(w,'span','nowe','znak nowa')
         przycisk(w,'Przeczytane',async()=>{await one('zdarzenia',{nr:String(z.nr)})},'drugi')

@@ -20,6 +20,8 @@ if(!process.argv[2])throw Error('Użycie: node one/hosting/proba-wydan.mjs <kata
 const dawne=resolve(process.argv[2]),obecne=fileURLToPath(new URL('../../',import.meta.url))
 const commit=kat=>execFileSync('git',['-C',kat,'rev-parse','HEAD'],{encoding:'utf8'}).trim(),STARE=commit(dawne),NOWE=commit(obecne)
 assert.notEqual(STARE,NOWE,'to jest to samo wydanie')
+// Czego dawne wydanie jeszcze nie zna, wynika z jego plików. Od tego zależy, czy powrót po użyciu nowości cokolwiek kosztuje.
+const znaKarnety=existsSync(join(dawne,'one/studio/karnety.mjs')),znaKonsultacje=existsSync(join(dawne,'one/konsultacje.mjs'))
 const osoby=[{email:'wiola@example.test',haslo:'haslo-wioli-1',totp:nowySekret()},{email:'ania@example.test',haslo:'haslo-ani-22'}]
 const dir=mkdtempSync(join(tmpdir(),'wydania-')),bazy=join(dir,'bazy'),kopie=join(dir,'kopie'),w=wydawcaProbny(osoby),wydawca=await w.start(),czekaj=ms=>new Promise(r=>setTimeout(r,ms))
 mkdirSync(join(dir,'wydania'))
@@ -80,6 +82,7 @@ async function jako(kto,rola){
 }
 const biegi=async()=>(await (await jako(1,'zawodnik'))('treningi')).wpisy.map(x=>x.metry).sort()
 const wizyty=pliki=>{const db=new DatabaseSync(pliki.serie,{readOnly:true});try{return JSON.parse(db.prepare('SELECT dane FROM migawka').get().dane).wizyty.filter(z=>z.karnet).length}finally{db.close()}}
+const konsultacje=pliki=>{const db=new DatabaseSync(pliki.klub,{readOnly:true});try{return db.prepare("SELECT 1 FROM sqlite_master WHERE name='konsultacje'").get()?db.prepare('SELECT count(*) n FROM konsultacje').get().n:0}finally{db.close()}}
 const krok=t=>console.log('OK '+t)
 
 try{
@@ -88,6 +91,11 @@ try{
   await one('wejscie',{typ:'zaloz',zeton:zetony[0],id:'las',nazwa:'Studio Las',rodzaj:'studio',klucz:'o'})
   await one('wejscie',{typ:'polecenie',zeton:zetony[0],org:'las',rola:'wlasciciel',q:{typ:'zapros',konto:osoby[1].konto,rola:'zawodnik',klucz:'z'}})
   await one('wejscie',{typ:'odpowiedz',zeton:zetony[1],org:'las',rola:'zawodnik',tak:true,klucz:'z'})
+  // Wiola prowadzi studio i jest też trenerką Ani.
+  await one('wejscie',{typ:'polecenie',zeton:zetony[0],org:'las',rola:'wlasciciel',q:{typ:'zapros',konto:osoby[0].konto,rola:'trener',klucz:'t1'}})
+  await one('wejscie',{typ:'odpowiedz',zeton:zetony[0],org:'las',rola:'trener',tak:true,klucz:'t2'})
+  await one('wejscie',{typ:'polecenie',zeton:zetony[0],org:'las',rola:'wlasciciel',q:{typ:'polacz',zawodnik:osoby[1].konto,trener:osoby[0].konto,klucz:'p'}})
+  await one('wejscie',{typ:'polecenie',zeton:zetony[1],org:'las',rola:'zawodnik',q:{typ:'udziel',odbiorca:osoby[0].konto,zakresy:['plan','treningi'],klucz:'zg'}})
   const zapisz=async(metry,godzin,wersja)=>(await jako(1,'zawodnik'))('zapiszReczny',{utc:Date.now()-godzin*3600000,metry,czas:Math.round(metry*.36),wersja,potwierdzam:true})
   await zapisz(4000,30,0)
   krok('poprzednie wydanie '+STARE.slice(0,8)+' działa, ma studio, dwie osoby i trening')
@@ -99,7 +107,7 @@ try{
 
   const bez=await cofnij({...o,sha:STARE,kopia:ostatnia('przed-aktualizacja')})
   assert.deepEqual([bez.wynik,bez.bazy,(await usluga.stan()).commit,await biegi()],['cofniete','bez zmian',STARE,[4000,5000]])
-  krok('powrót, gdy nikt nie użył karnetów: nic nie ginie, także trening po aktualizacji'+(bez.uwaga?'. '+bez.uwaga.slice(0,120):''))
+  krok('powrót, gdy nikt nie użył nowości: nic nie ginie, także trening po aktualizacji'+(bez.uwaga?'. '+bez.uwaga.slice(0,120):''))
 
   assert.equal((await wdroz({...o,sha:NOWE})).wynik,'wdrozone')
   const wiola=await jako(0,'wlasciciel'),os=(typ,q={})=>wiola('studioOs',{typ,...q})
@@ -107,19 +115,34 @@ try{
   await os('wydajKarnet',{klucz:klucz(),konto:osoby[1].konto,produkt})
   const {wzor}=await os('zaplanuj',{nazwa:'Interwały',godzina:'18:00',miejsce:'a',limit:3,rodzaj:'grupowe',minuty:60,od:dzien(1),tygodnie:1})
   await (await jako(1,'zawodnik'))('zapiszMnie',{zajecia:wzor+'-'+dzien(1),cykl:0})
-  assert.equal(wizyty(plikiW(bazy)),1,'zapis na zajęcia opłacony karnetem')
-  const {od}=await usluga.stan(),pytanie=await cofnij({...o,sha:STARE,kopia:ostatnia('przed-aktualizacja')})
-  assert.deepEqual([pytanie.wynik,pytanie.dziala,(await usluga.stan()).od],['zgoda',NOWE,od])
-  krok('powrót po użyciu karnetów: dawny kod nie czyta wizyty („'+powodProby+'”), więc polecenie pyta o zgodę, a usługa pracuje bez przerwy')
+  await (await jako(0,'trener'))('umowKonsultacje',{id:klucz(),wersja:0,zawodnik:osoby[1].konto,dzien:dzien(2),od:1080,minuty:30,forma:'telefon'})
+  assert.deepEqual([wizyty(plikiW(bazy)),konsultacje(plikiW(bazy))],[1,1],'zapis na zajęcia opłacony karnetem i konsultacja')
+  const {od}=await usluga.stan(),powrot=await cofnij({...o,sha:STARE,kopia:ostatnia('przed-aktualizacja')})
+  if(znaKarnety){
+    // Dawne wydanie czyta wszystko poza tabelą, której nie zna. Zapisy zostają w pliku i wracają na ekran po następnej aktualizacji.
+    assert.deepEqual([powrot.wynik,powrot.bazy,(await usluga.stan()).commit,await biegi()],['cofniete','bez zmian',STARE,[4000,5000]])
+    assert.deepEqual([wizyty(plikiW(bazy)),konsultacje(plikiW(bazy))],[1,1])
+    assert.equal(/konsultacje/.test(powrot.uwaga??''),!znaKonsultacje,powrot.uwaga)
+    krok('powrót po użyciu nowości: sam kod, zapisy zostają w bazach'+(powrot.uwaga?'. '+powrot.uwaga:''))
 
-  const po=await cofnij({...o,sha:STARE,kopia:ostatnia('przed-aktualizacja'),zDanymi:true})
-  assert.deepEqual([po.wynik,(await usluga.stan()).commit,await biegi()],['cofniete',STARE,[4000,5000]])
-  assert.equal(wizyty(plikiW(join(kopie,po.bazy.odlozone))),1,'zapisy z czasu po aktualizacji leżą obok')
-  krok('po zgodzie wracają dane z chwili aktualizacji, a nowsze bazy są odłożone')
+    assert.equal((await wdroz({...o,sha:NOWE})).wynik,'wdrozone')
+    const kalendarz=(await (await jako(1,'zawodnik'))('mojKalendarz',{od:dzien(1)})).wpisy.map(x=>x.co)
+    assert.deepEqual([await biegi(),wizyty(plikiW(bazy)),kalendarz.filter(x=>x==='konsultacja').length,kalendarz.filter(x=>x==='zajecia').length],[[4000,5000],1,1,1])
+    assert.deepEqual((await usluga.stan()).uwagi?.filter(u=>/nie zna|konsultacje/.test(u))??[],[])
+    krok('druga aktualizacja: konsultacja i zajęcia są znowu w kalendarzu zawodniczki')
+  }else{
+    assert.deepEqual([powrot.wynik,powrot.dziala,(await usluga.stan()).od],['zgoda',NOWE,od])
+    krok('powrót po użyciu karnetów: dawny kod nie czyta wizyty („'+powodProby+'”), więc polecenie pyta o zgodę, a usługa pracuje bez przerwy')
 
-  assert.equal((await wdroz({...o,sha:NOWE})).wynik,'wdrozone')
-  assert.deepEqual([await biegi(),wizyty(plikiW(bazy))],[[4000,5000],0])
-  krok('druga aktualizacja z tych samych danych')
+    const po=await cofnij({...o,sha:STARE,kopia:ostatnia('przed-aktualizacja'),zDanymi:true})
+    assert.deepEqual([po.wynik,(await usluga.stan()).commit,await biegi()],['cofniete',STARE,[4000,5000]])
+    assert.equal(wizyty(plikiW(join(kopie,po.bazy.odlozone))),1,'zapisy z czasu po aktualizacji leżą obok')
+    krok('po zgodzie wracają dane z chwili aktualizacji, a nowsze bazy są odłożone')
+
+    assert.equal((await wdroz({...o,sha:NOWE})).wynik,'wdrozone')
+    assert.deepEqual([await biegi(),wizyty(plikiW(bazy))],[[4000,5000],0])
+    krok('druga aktualizacja z tych samych danych')
+  }
 }finally{
   await usluga.stop()
   await w.zamknij()

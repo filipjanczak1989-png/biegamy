@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import http from 'node:http'
 import {once} from 'node:events'
-import {readFileSync,writeFileSync,chmodSync,mkdtempSync,rmSync} from 'node:fs'
+import {existsSync,readFileSync,writeFileSync,chmodSync,mkdtempSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {posrednik,klasyfikuj,izolowane} from './convergence/siec.mjs'
@@ -101,6 +101,10 @@ test('lista prób pod izolacją obejmuje One, Heritage i Control Center',()=>{
   for(const wzor of ["['--world']","['heritage']","['control-center']","['fit']","['beta-relacje']","['beta-foto']","one/heritage/proba.py","one/convergence/proba.py","one/convergence/proba-fit.py","one/heritage/izolacja-beta.py"])assert.ok(proby.includes(wzor),wzor)
   for(const n of ['proba.py','proba-fit.py'])assert.match(readFileSync(new URL('./convergence/'+n,import.meta.url),'utf8'),/executable_path=os\.environ\.get\('BM_CHROMIUM'\)/)
   assert.match(readFileSync(new URL('./heritage/proba.py',import.meta.url),'utf8'),/shutil\.which\('chromium'\)/,'próba Heritage nadal szuka przeglądarki po nazwie')
+  // Bramka wymaga dokładnie tylu czystych prób, ile jest na liście, a każda nazwa prowadzi do pliku, który istnieje.
+  const warianty=new Function('return '+/const warianty=(\[.*\])$/m.exec(proby)[1])(),bramka=Number(/Wszystkie próby czyste: '\+\((\d+)-OBOK/.exec(readFileSync(new URL('./convergence/kandydat.mjs',import.meta.url),'utf8'))[1])
+  assert.deepEqual([warianty.length,new Set(warianty.map(w=>w.join(' '))).size],[bramka,bramka])
+  for(const [,plik] of proby.matchAll(/'(one\/[^']+\.py)'/g))assert.ok(existsSync(new URL('../'+plik,import.meta.url)),plik)
 })
 
 test('kopia oryginalnego wejścia podawana próbie nie zawiera wskazówek połączeń',()=>{

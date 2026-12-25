@@ -3,7 +3,7 @@
   "css/styl-biegamy.css": "ee45a46a5d5f9c634ace9c3a27ca326532a9abfa5641a477d7894b090bbba742",
   "logo_transparent.png": "688c3c9aa6011aa9f12aa07478dc8629bdacdfec74b53caf5c9a49c351d3cf09",
   "world/index.html": "f97647e1476ca8de29a1e817274b2afd72a0d7434fa5566c74e9b506a75289ac",
-  "world/start.mjs": "f7d2e925f809dc05af6437d4e2d72ce8b0724673323ac394a40ec21eeae7a2b6",
+  "world/start.mjs": "9dab9e6ba3be817653baf5cc5a7ef9f16b2807bcf98d98727680ad33bc4f02f0",
   "world/swiat.mjs": "3d27a6d286abf632cff03c1dfbda7fc4807ac09b0dd7f9684e2446b5ec771a14",
   "world/postac.mjs": "6456809d0ed219027328f8dbda3945d5029a82f4def6e02359c325828c3a9fd0",
   "world/styl.css": "66f867af34ce22ad11f54f04288b9ebf6b77d1d67d7a141d496b20dc6198f3ac",
@@ -29,6 +29,6 @@
   "js/odznaki-katalog.js": "9cdb12d571b1263824239dc572432821a35152e224055ca02ffe5207bc7d0f69",
   "supabase/functions/_shared/reguly-treningow.mjs": "0c13a6701b3c348fb69b451a5118f9a85cb776627c2d055c9134a88bf2ddb1a7",
   "world/atlas.mjs": "b4e9e7171aea125215361a8056d3c7fa5ab3d5dc219213a3b08d7a02f3e10f1f",
-  "one/czeslaw/lokalne.mjs": "8a89d2a929e938b4c41e3c051dc932a1c8bcf6b8425be11037c4d36114b017bb",
+  "one/czeslaw/lokalne.mjs": "1246cd47225b1fc041aa45f1283f1af499cea559ff0cf59b30671e252be09551",
   "world/jezioro.mjs": "4218c1e8650a89c27ec5a439f675b93f1f7eb09d5f6015d3431df6ab21700cba"
 }

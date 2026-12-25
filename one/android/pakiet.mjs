@@ -11,7 +11,7 @@ export function przygotuj(cel){
   const sumy=JSON.parse(czytaj('wersje.json'))
   const dodaj=(n,f)=>{
     const bajty=czytaj(f)
-    const dane=/\.(png|ttf)$/.test(f)?bajty:bajty.toString().replaceAll('\r','')
+    const dane=/\.(png|ttf|webp)$/.test(f)?bajty:bajty.toString().replaceAll('\r','')
     const hash=sumy[f==='../logo_transparent.png'?'logo_transparent.png':f]
     if((f.startsWith('next-lokalny/')||f.endsWith('.png'))&&
       createHash('sha256').update(dane).digest('hex')!==hash)throw Error('Sprawdź '+f)
@@ -39,6 +39,9 @@ export function przygotuj(cel){
   dodaj('signature.css','signature.css')
   dodaj('fonty/bebas-neue.ttf','../assets/fonty/BebasNeue-Regular.ttf')
   dodaj('znak.png','../logo_transparent.png')
+  // Wygląd Design System 3.0: ten sam index.html, więc te same arkusze, krój i obrazy leżą w pakiecie.
+  for(const n of ['one.css','sport.css','obszary.css','wejscie.css','motyw.mjs'])dodaj('design3/'+n,'design3/'+n)
+  for(const n of ['stride.ttf',...['tor','ruch','day','stol','world'].map(n=>n+'.webp')])dodaj('design3/media/'+n,'design3/media/'+n)
   for(const n of ['czeslaw-next/body/sesja.mjs','czeslaw-next/body/biblioteka.mjs',
     'czeslaw-next/body/oddech641.js','js/cwiczenia-nazwy.mjs','js/czeslaw-trening.mjs',
     'czeslaw-next/vision/js/czeslaw-kamera.mjs','czeslaw-next/vision/poza.js']){

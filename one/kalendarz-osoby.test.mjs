@@ -196,7 +196,8 @@ test('konsultacja: umawia trener ze swoją osobą, widzą ją dwie osoby, odwoł
   assert.deepEqual(plik(),[{konto:'k1',trener:'tomek',dzien:dzien(1),od:600,minuty:60,forma:'spotkanie',odwolal:null,wersja:2}])
   // Odwołuje zawodniczka. Obie strony widzą, kto odwołał. Drugi raz i cudza ręka niczego nie zmienią.
   const odwolaj=async(kto,wersja=2)=>s.post('odwolajKonsultacje',{id,wersja},await x.sesja(kto))
-  for(const kto of ['k2','wiola'])assert.ok([403,404].includes((await odwolaj(kto)).s),kto)
+  // k3 ma tego samego trenera, k2 żadnego, a Wiola prowadzi studio.
+  for(const kto of ['k2','k3','wiola'])assert.ok([403,404].includes((await odwolaj(kto)).s),kto)
   assert.deepEqual([(await odwolaj('k1')).j,(await odwolaj('k1')).j],[{wersja:3,ponowienie:false},{wersja:3,ponowienie:true}])
   assert.equal((await odwolaj('tomek',3)).s,409)
   assert.deepEqual([(await u('tomek')).map(w=>[w.stan,w.odwolal]),(await u('k1')).map(w=>[w.stan,w.odwolal])],[[['odwołana','zawodnik']],[['odwołana','zawodnik']]])
@@ -205,14 +206,17 @@ test('konsultacja: umawia trener ze swoją osobą, widzą ją dwie osoby, odwoł
 
 test('konsultacje po rozstaniu i po usunięciu konta: były trener ich nie widzi, kopia danych je zna, a wiersze znikają',async t=>{
   const x=await trener(t),{s}=x
+  const id=x.id()
   await x.umow({dzien:DZIS})
-  await x.umow({dzien:dzien(2)})
+  await x.umow({id,dzien:dzien(2)})
   await x.czas(dzien(1))
   const u=async kto=>(await s.ok('mojKalendarz',{},await x.sesja(kto))).wpisy.filter(w=>w.co==='konsultacja').map(w=>w.dzien)
   assert.deepEqual([await u('tomek'),await u('k1')],[[DZIS,dzien(2)],[DZIS,dzien(2)]])
   await s.cmd(x.z.k1,'las','zawodnik',{typ:'cofnij',odbiorca:'tomek',zakresy:['plan','treningi'],klucz:'koniec'})
   x.odNowa()
   assert.deepEqual([await u('tomek'),await u('k1')],[[],[DZIS]],'przyszła znika u obojga, miniona zostaje w historii zawodniczki')
+  // Ekran sprzed rozstania nie odwoła już niczego, bo dla obojga tej konsultacji nie ma.
+  for(const kto of ['tomek','k1'])assert.equal((await s.post('odwolajKonsultacje',{id,wersja:1},await x.sesja(kto))).s,404,kto)
   // Kopia danych: obie strony mają swoje konsultacje, a druga osoba jest rolą, nie nazwiskiem.
   const etykieta='Konsultacje: dzień, godzina i forma',kopia=kto=>kopiaPlikow(s.pliki,kto),w=JSON.stringify(kopia('k1'))
   assert.ok(w.includes(etykieta)&&w.includes('trener 1')&&!w.includes('tomek')&&!w.includes('Tomek'))

@@ -26,6 +26,7 @@ export const WYMAGANIA=[
   ['rsync',()=>program('rsync',['--version'],/rsync\s+version 3\./),'kopie zapasowe i wydania (hosting-*)'],
   ['caddy 2.10.x',()=>program('caddy',['version'],/^v2\.10\./),'migracja-przejscie, próba https'],
   ['age',()=>program('age',['--version']),'szyfrowanie kopii (hosting-kopie)'],
+  ['sshd',()=>{const jest=existsSync('/usr/sbin/sshd');return {ok:jest,opis:jest?'/usr/sbin/sshd':'brak /usr/sbin/sshd'}},'próba instalatora: druga lokalizacja kopii przez prawdziwy SSH na tym komputerze'],
   ['Postgres 15, 16 lub 17',()=>({ok:!!POSTGRES,opis:POSTGRES??'brak initdb w /usr/lib/postgresql/*/bin'}),'testy migracja-* i rc3-*; bez niego są pomijane'],
   ['BM_CHROMIUM',()=>!chromium||!existsSync(chromium)?{ok:false,opis:chromium?'brak pliku '+chromium:'zmienna nieustawiona'}:program(chromium,['--version']),'wszystkie próby Chromium'],
   ['python3 z Pillow',()=>program('python3',['-I','-c','import PIL;print("Pillow",PIL.__version__)']),'każde zdjęcie: serwer dekoduje JPEG przez heritage/jpeg.py. Bez Pillow każde wysłanie zdjęcia kończy się kodem 415'],

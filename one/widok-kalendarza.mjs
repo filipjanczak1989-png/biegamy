@@ -1,4 +1,5 @@
 import {dzienPl,dodaj,km,ile} from './widok-planu.mjs'
+import {miesiac} from './widok-miesiaca.mjs'
 
 // Kalendarz trenera: jego zajęcia, zmiany, konsultacje, zawody, wydarzenia, grafik studia i własne treningi na jednej osi (kalendarz-osoby.mjs).
 // Tylko pokazuje i prowadzi tam, gdzie wpis mieszka. Wyjątkiem są konsultacje: umawia się je i odwołuje tutaj, bo nigdzie indziej ich nie ma.
@@ -29,9 +30,9 @@ export function kolizjeTygodnia(p,k,{el}){
 }
 
 export async function widokKalendarza({root,el,przycisk,lista,api},idz,{studio=null}={}){
-  let od=null,widok='wszystko',gdzie=''
+  let od=null,widok='wszystko',gdzie='',przerysujMiesiac=()=>{}
   el(root,'p','Twoje zajęcia, zmiany, konsultacje, zawody i własne treningi w jednym miejscu. Dzienników zawodników tu nie ma.','sub')
-  const belka=el(root,'div','','wiersz'),filtry=el(root,'div','','wiersz sig-filtry'),formularz=el(root,'details','','reczny'),uwagi=el(root,'div'),siatka=el(root,'div','','sig-kalendarz'),stopka=el(root,'div')
+  const belka=el(root,'div','','wiersz'),filtry=el(root,'div','','wiersz sig-filtry'),formularz=el(root,'details','','reczny'),caly=el(root,'div'),uwagi=el(root,'div'),siatka=el(root,'div','','sig-kalendarz'),stopka=el(root,'div')
   filtry.setAttribute('role','group')
   filtry.setAttribute('aria-label','Co pokazać')
   el(formularz,'summary','Umów konsultację')
@@ -47,10 +48,15 @@ export async function widokKalendarza({root,el,przycisk,lista,api},idz,{studio=n
     przycisk(belka,'Ten tydzień',()=>{od=null;return pokaz()})
     const organizacje=[...new Set(k.wpisy.map(w=>w.organizacja))].sort((a,b)=>a.localeCompare(b,'pl'))
     if(gdzie&&!organizacje.includes(gdzie))gdzie=''
+    caly.replaceChildren()
+    przerysujMiesiac=miesiac(caly,{od:k.od,k,siatka,opisz:w=>[kiedy(w),RODZAJ[w.co],w.nazwa,szczegoly(w)].filter(Boolean).join(' · '),widac,doTygodnia:pon=>{od=pon;return pokaz()}},{el,przycisk,api})
     rysuj(k,organizacje)
   }
+  function widac(w){
+    const rodzaje=WIDOKI.find(x=>x[0]===widok)[2]
+    return (!rodzaje||rodzaje.includes(w.co))&&(!gdzie||w.organizacja===gdzie)
+  }
   function rysuj(k,organizacje){
-    const rodzaje=WIDOKI.find(x=>x[0]===widok)[2],widac=w=>(!rodzaje||rodzaje.includes(w.co))&&(!gdzie||w.organizacja===gdzie)
     filtry.replaceChildren()
     for(const [id,nazwa] of WIDOKI){
       const b=przycisk(filtry,nazwa,()=>{widok=id;rysuj(k,organizacje)})
@@ -60,6 +66,7 @@ export async function widokKalendarza({root,el,przycisk,lista,api},idz,{studio=n
       const w=lista(filtry,'Organizacja',[['','Wszystkie organizacje'],...organizacje.map(o=>[o,o])],gdzie)
       w.onchange=()=>{gdzie=w.value;rysuj(k,organizacje)}
     }
+    przerysujMiesiac()
     // Konflikt widać zawsze w całości, także gdy filtr chowa jedną z jego stron.
     uwagi.replaceChildren()
     kolizjeTygodnia(uwagi,k,{el})

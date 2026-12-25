@@ -5,7 +5,7 @@ import {przebieg,sprawdz} from './genesis/przebieg.mjs'
 
 // Celowe usterki w tym, co doszło po Feature Parity II: rozmowa pod treningiem, dziennik aktywności, wykonanie planu, warsztat trenera,
 // forma, żywienie i styki między nimi. Testy muszą wykryć każdą. Czwarty element wskazuje plik testów uruchamiany najpierw.
-const A='beta-odczucia.test.mjs',D='beta-dziennik.test.mjs',E='beta-plan-wykonanie.test.mjs',C='coach-pro.test.mjs',P='beta-jeden-plan.test.mjs',B='beta-prawda.test.mjs',W='wspolne-one.test.mjs',G='wspolne-granice.test.mjs',V='migracja-powrot.test.mjs',Z='convergence-zdrowie.test.mjs',U='convergence-usuwanie.test.mjs',F='forma-analiza.test.mjs',J='dziennik-jedzenia.test.mjs',S='samodzielny.test.mjs',K='komunikacja.test.mjs',X='zawody.test.mjs',L='jadlospis.test.mjs',M='bol.test.mjs',N='profil-porownanie.test.mjs',O='panel-zespolu.test.mjs',Q='pierwsze-nadanie.test.mjs',KA='kalendarz-osoby.test.mjs',JK='jedno-konto.test.mjs'
+const A='beta-odczucia.test.mjs',D='beta-dziennik.test.mjs',E='beta-plan-wykonanie.test.mjs',C='coach-pro.test.mjs',P='beta-jeden-plan.test.mjs',B='beta-prawda.test.mjs',W='wspolne-one.test.mjs',G='wspolne-granice.test.mjs',V='migracja-powrot.test.mjs',Z='convergence-zdrowie.test.mjs',U='convergence-usuwanie.test.mjs',F='forma-analiza.test.mjs',J='dziennik-jedzenia.test.mjs',S='samodzielny.test.mjs',K='komunikacja.test.mjs',X='zawody.test.mjs',L='jadlospis.test.mjs',M='bol.test.mjs',N='profil-porownanie.test.mjs',O='panel-zespolu.test.mjs',Q='pierwsze-nadanie.test.mjs',KA='kalendarz-osoby.test.mjs',WY='wyglad.test.mjs',TY='zywe-tydzien.test.mjs',JK='jedno-konto.test.mjs'
 const lista=[
   // Rozmowa pod treningiem: kto co widzi i czego nie da się zapisać.
   ["rozmowa-treningu.mjs","widoczna=!!z.odbiorca&&n?.dla===z.odbiorca","widoczna=!!n",A],
@@ -177,7 +177,7 @@ const lista=[
   ["ustawienia-powiadomien.mjs","dozwolone.includes(x)&&!STALE.includes(x)","dozwolone.includes(x)",K],
   ["ustawienia-powiadomien.mjs","z.nowa&&!w.has(kategoria(z.typ))","z.nowa",K],
   ["push.mjs","!u.port&&","",K],
-  ["push.mjs","      wymagaj(port,503)\n","",K],
+  ["push.mjs","      if(!port)throw Object.assign(Error('Powiadomienia na telefon są na tym serwerze wyłączone.'),{kod:503,odmowa:true})\n","",K],
   ["push.mjs","!port||wyciszona(org,konto,rodzaj)","!port",K],
   ["push.mjs","        db.prepare('DELETE FROM urzadzenia_push WHERE skrot=?').run(skrot)\n","        db.prepare('UPDATE urzadzenia_push SET skrot=id WHERE skrot=?').run(skrot)\n",K],
   ["serwer.mjs","if(uslugi.telefon)pliki.set('/powiadomienia-sw.js'","if(true)pliki.set('/powiadomienia-sw.js'",K],
@@ -288,7 +288,6 @@ const lista=[
   ["konsultacje.mjs","odmowa(q.dzien>=teraz&&q.dzien<=dodaj(teraz,NAPRZOD),409)","odmowa(q.dzien>=teraz,409)",KA],
   ["konsultacje.mjs","odmowa(q.dzien>=teraz&&q.dzien<=dodaj(teraz,NAPRZOD),409)","odmowa(q.dzien<=dodaj(teraz,NAPRZOD),409)",KA],
   ["konsultacje.mjs","===k.konto&&wspolpraca(p,s,w),404)","===k.konto,404)",KA],
-  ["konsultacje.mjs","odmowa(w&&w[k.rola==='trener'?'trener':'konto']===k.konto&&","odmowa(w&&",KA],
   ["konsultacje.mjs","    if(!jest())return []\n","    db.exec(TABELA_KONSULTACJI)\n",KA],
   ["konsultacje.mjs","&&FORMY.includes(q.forma))",")",KA],
   ["convergence/mapa-danych.mjs","konsultacje:{kolumny:'org,konto,trener,id,wersja,dzien,od,minuty,forma,odwolal,zapisano',usun:'konto=:k OR trener=:k'","konsultacje:{kolumny:'org,konto,trener,id,wersja,dzien,od,minuty,forma,odwolal,zapisano',usun:'trener=:k'",KA],
@@ -316,7 +315,22 @@ const lista=[
   ["heritage/most.mjs","q.typ==='stan'&&p.mojaNazwa?{...widok,nazwaKonta:p.mojaNazwa(s.id)}:widok","widok",JK],
   // Odczyt osoby zawsze z jej organizacji, a nie z tej, na której powstawała demonstracja.
   ["platforma.mjs","const a=znajdz(poOsobie.get(o.id),konto),zakres=","const a=znajdz(poOsobie.get('bm'),konto),zakres=",JK],
-  ["platforma.mjs","zKalendarza(o,znajdz(poOsobie.get(o.id),konto)),zegar())","zKalendarza(o,znajdz(poOsobie.get('bm'),konto)),zegar())",JK]
+  ["platforma.mjs","zKalendarza(o,znajdz(poOsobie.get(o.id),konto)),zegar())","zKalendarza(o,znajdz(poOsobie.get('bm'),konto)),zegar())",JK],
+  // Wygląd: arkusze z serwera przy każdym wejściu, w numerze wydania i na każdym dokumencie.
+  ["publiczne.mjs","trwale:!ARKUSZ.test(f)","trwale:true",WY],
+  // Prawdziwy tydzień: rozjazd jednego modułu z resztą wychodzi na wieczornym porównaniu.
+  ["czeslaw/sport.mjs","jednostki?.filter(j=>j.stan==='zaplanowany').length??0:0","jednostki?.filter(j=>j.stan!=='wykonany').length??0:0",TY],
+  ["czeslaw/glos.mjs","bez=p.bezWgladu??0,widze=p.osob-bez","bez=p.bezWgladu??0,widze=p.osob",TY],
+  ["czeslaw/narzedzia.mjs","bezWgladu:new Set([...(r.bezPlanu??[]),...(r.bezTreningow??[])]","bezWgladu:new Set([...(r.bezPlanu??[])]",TY],
+  ["wykonanie.mjs","'wykonany':j.data>=dzis?'zaplanowany':'brak danych'","'wykonany':j.data>dzis?'zaplanowany':'brak danych'",TY],
+  ["kalendarz-osoby.mjs","stan:z.obecny?'obecny':z.data<teraz?'bez obecności':'zapisany'","stan:z.obecny?'obecny':'zapisany'",TY],
+  // Śmieci w żądaniu to odmowa, a nie błąd serwera.
+  ["heritage/magazyn.mjs","typeof id==='string'||id==null&&!['blok',","typeof id==='string'||id==null||!['blok',",'odpornosc-polecen.test.mjs'],
+  ["serwer.mjs",",...publicznie.arkusze()]","]",WY],
+  ["convergence/powrot.html",'<link rel="stylesheet" href="/design3/one.css">\n',"",WY],
+  ["convergence/dokumenty.mjs",'<link rel="stylesheet" href="/design3/one.css">\n',"",WY],
+  ["design3/one.css",'@import url("./sport.css");\n',"",WY],
+  ["design3/motyw.mjs","==='jasny'","==='ciemny'",WY]
 ]
 // Świadomie poza listą, bo zepsuty kod zachowuje się tak samo. To drugi zamek za innym albo warunek, którego nic dziś nie spełnia:
 // - autor i okres zgody przy odpowiedziach trenera (treningu z innej współpracy trener i tak nie dostaje),
@@ -327,8 +341,9 @@ const lista=[
 // - zgoda na plan przy liście odbiorców szkicu (lista osób trenera już ją uwzględnia) i grupa wpisu przy jednostce innej niż bieg,
 // - zakres „żywienie” w dziennik-jedzenia.mjs (wcześniej odmawia bramka Genesis),
 // - rola przy zapisie profilu sportowego (trenerowi wcześniej odmawia bramka Genesis),
+// - właściciel konsultacji przy odwołaniu (rozmowa dwóch osób i tak rozpoznaje tylko te dwie),
 // - zapominanie wyniku osoby bez zgody na treningi (dostęp i tak sprawdzamy przy każdym odczycie, to tylko mniej danych w pamięci).
-const testy=[A,D,E,C,P,B,W,G,V,Z,U,F,J,S,K,X,L,M,N,O,Q,KA,JK],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
+const testy=[A,D,E,C,P,B,W,G,V,Z,U,F,J,S,K,X,L,M,N,O,Q,KA,JK,WY],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 for(const n of testy)if(!(await przebieg([adresTestu(n)])).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)
 let przezyly=0
