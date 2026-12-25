@@ -2,19 +2,19 @@
 
 Baza 11ab4418bb6c7429456e1543bd84a3d40f18633d. Identyfikator łączy ekran z plikami galerii. Warianty ról są osobnymi pozycjami. Zakres to odwiedzone punkty wejścia, nie wszystkie kombinacje rekordów i stanów formularzy. Status odbioru oznacza weryfikację techniczną w Chromium, nie akceptację Dyrektora ani certyfikat WCAG.
 
-Etap • II, IX, XII • treści, konto, Studio OS
+Etap • VI–VIII, X–XI • moduły tematyczne i menu World
 
 | ID | Obszar | Ekran | Status |
 |---|---|---|---|
-|A0|Zawodniczka|Pulpit|W TRAKCIE|
+|A0|Zawodniczka|Pulpit|ODEBRANY W CHROMIUM|
 |G0|World|World|ODEBRANY W CHROMIUM|
-|K0|Klientka|Pulpit|W TRAKCIE|
-|KS0|Klientka · Studio OS|Dziś|W TRAKCIE|
-|KS1|Klientka · Studio OS|Zajęcia|W TRAKCIE|
-|KS2|Klientka · Studio OS|Stanowiska|W TRAKCIE|
-|KS3|Klientka · Studio OS|Na żywo|W TRAKCIE|
-|KS4|Klientka · Studio OS|Razem|W TRAKCIE|
-|KS5|Klientka · Studio OS|O mnie|W TRAKCIE|
+|K0|Klientka|Pulpit|ODEBRANY W CHROMIUM|
+|KS0|Klientka · Studio OS|Dziś|ODEBRANY W CHROMIUM|
+|KS1|Klientka · Studio OS|Zajęcia|ODEBRANY W CHROMIUM|
+|KS2|Klientka · Studio OS|Stanowiska|ODEBRANY W CHROMIUM|
+|KS3|Klientka · Studio OS|Na żywo|ODEBRANY W CHROMIUM|
+|KS4|Klientka · Studio OS|Razem|ODEBRANY W CHROMIUM|
+|KS5|Klientka · Studio OS|O mnie|ODEBRANY W CHROMIUM|
 |L0|Tryb pamięciowy|Studio|ODEBRANY W CHROMIUM|
 |L1|Tryb pamięciowy|Zawodnik 02|ODEBRANY W CHROMIUM|
 |L2|Tryb pamięciowy|Recepcja|ODEBRANY W CHROMIUM|
@@ -45,14 +45,14 @@ Etap • II, IX, XII • treści, konto, Studio OS
 |P17|Publiczne i wejście|ograniczenia|ODEBRANY W CHROMIUM|
 |P18|Publiczne i wejście|bez-internetu|ODEBRANY W CHROMIUM|
 |P19|Publiczne i wejście|stanowisko|ODEBRANY W CHROMIUM|
-|R0|Recepcja|Pulpit|W TRAKCIE|
-|RS0|Recepcja · Studio OS|Recepcja|W TRAKCIE|
-|RS1|Recepcja · Studio OS|Kalendarz|W TRAKCIE|
-|RS2|Recepcja · Studio OS|Klienci|W TRAKCIE|
-|RS3|Recepcja · Studio OS|Stanowiska|W TRAKCIE|
-|RS4|Recepcja · Studio OS|Na żywo|W TRAKCIE|
-|RS5|Recepcja · Studio OS|Wyposażenie|W TRAKCIE|
-|RS6|Recepcja · Studio OS|Zespół|W TRAKCIE|
+|R0|Recepcja|Pulpit|ODEBRANY W CHROMIUM|
+|RS0|Recepcja · Studio OS|Recepcja|ODEBRANY W CHROMIUM|
+|RS1|Recepcja · Studio OS|Kalendarz|ODEBRANY W CHROMIUM|
+|RS2|Recepcja · Studio OS|Klienci|ODEBRANY W CHROMIUM|
+|RS3|Recepcja · Studio OS|Stanowiska|ODEBRANY W CHROMIUM|
+|RS4|Recepcja · Studio OS|Na żywo|ODEBRANY W CHROMIUM|
+|RS5|Recepcja · Studio OS|Wyposażenie|ODEBRANY W CHROMIUM|
+|RS6|Recepcja · Studio OS|Zespół|ODEBRANY W CHROMIUM|
 |T0|Trener|Pulpit|ODEBRANY W CHROMIUM|
 |T1|Trener|Poranny przegląd|ODEBRANY W CHROMIUM|
 |T2|Trener|Zespół|ODEBRANY W CHROMIUM|
@@ -88,14 +88,14 @@ Etap • II, IX, XII • treści, konto, Studio OS
 |WA0|Właściciel · Konto|Konto|ODEBRANY W CHROMIUM|
 |WA1|Właściciel · Konto|Zaproszenia|ODEBRANY W CHROMIUM|
 |WA2|Właściciel · Konto|Nowa organizacja|ODEBRANY W CHROMIUM|
-|WA3|Właściciel · Konto|Moje dane|W TRAKCIE|
-|WA5|Właściciel · Konto|Organizacja|W TRAKCIE|
-|WA6|Właściciel · Konto|Członkowie|W TRAKCIE|
-|WA7|Właściciel · Konto|Zaproszenia organizacji|W TRAKCIE|
-|WA8|Właściciel · Konto|Relacje|W TRAKCIE|
-|WA9|Właściciel · Konto|Moderatorzy|W TRAKCIE|
-|WA10|Właściciel · Konto|Historia|W TRAKCIE|
-|WA11|Właściciel · Konto|Powiadomienia|W TRAKCIE|
+|WA3|Właściciel · Konto|Moje dane|ODEBRANY W CHROMIUM|
+|WA5|Właściciel · Konto|Organizacja|ODEBRANY W CHROMIUM|
+|WA6|Właściciel · Konto|Członkowie|ODEBRANY W CHROMIUM|
+|WA7|Właściciel · Konto|Zaproszenia organizacji|ODEBRANY W CHROMIUM|
+|WA8|Właściciel · Konto|Relacje|ODEBRANY W CHROMIUM|
+|WA9|Właściciel · Konto|Moderatorzy|ODEBRANY W CHROMIUM|
+|WA10|Właściciel · Konto|Historia|ODEBRANY W CHROMIUM|
+|WA11|Właściciel · Konto|Powiadomienia|ODEBRANY W CHROMIUM|
 |WG1|Właściciel · Arena|Arena|ODEBRANY W CHROMIUM|
 |WS0|Właściciel · Studio OS|Pulpit|ODEBRANY W CHROMIUM|
 |WS1|Właściciel · Studio OS|Stanowiska|ODEBRANY W CHROMIUM|

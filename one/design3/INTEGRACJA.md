@@ -17,3 +17,9 @@ Przenieść razem signature.mjs, widok-startu.mjs, widok-trenera.mjs, widok-tren
 ## II, IX, XII. Strony, konto i Studio OS
 
 Dołączyć design3/wejscie.css i design3/obszary.css po fundamencie. Galeria P0–19, ZA, TA, WA i WS. Start wykorzystuje lokalne zdjęcia ilustracyjne oraz osobne zdjęcie z podpisem redakcji. Nie przypisywać ilustracjom tożsamości trenerów. Publiczny motyw obowiązuje do przejścia na następną stronę, co zachowuje działanie bez JS. W Studio zachować token marki, reguły widoczności i uprawnienia stanowiska. Klaudiusz IV oraz Astra lokalna mogą odtworzyć sprawdzenie na urządzeniach po sparowaniu w swoim laboratorium. Brak odbioru z odległości kilku metrów.
+
+## VI–VIII, X–XI. Moduły tematyczne
+
+W design3/obszary.css są style posiłków, profilu, gabloty, Miasta i rozmowy. Z12, Z16, Z18, Z22, Z24–25, Z2, T3. Zachować obrazy odznak i panora­mę od Astry I. Światło na medalach reaguje jedynie na fokus i wskaźnik, bez udawania odblokowania. Zasady zgód, historia i podział wpłat pozostają po stronie One. Dla Klaudiusza II obowiązuje czeslaw/KONTRAKTY.md. Brak interpretacji emocji i nowych gestów. CSS nie wyprowadza mowy z prywatnych danych.
+
+W składniku G0 przenieść razem składanie arkusza w skladniki.mjs i design3/world.css. Arkusz jest dodany po pobraniu przypiętego stylu, bez zmiany sum kontrolnych. Dotyczy wyłącznie menu World. Nie kopiować arkusza do zamrożonego drzewa. Astra I i III zachowują mechanikę, HUD, scenę i zakres tras. Zrestartować laboratoryjny proces po zmianie składania.

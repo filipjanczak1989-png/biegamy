@@ -1,0 +1,12 @@
+/* Wyłącznie menu przed startem, bez reguł dla HUD i sceny. */
+body:not(.gra) #menu{box-sizing:border-box;border:1px solid #ffffff35;border-top:3px solid #e8561e;border-radius:16px;padding:clamp(12px,1.3vw,24px);background:#09090bf0;box-shadow:0 14px 40px #07070a40}
+#menu h1{font-size:clamp(28px,5vh,58px);text-transform:uppercase;letter-spacing:-.04em}
+#menu select{border-radius:8px;min-height:44px}
+#menu summary{padding:9px 0}
+#menu :focus-visible{outline:3px solid #ff804a;outline-offset:2px}
+@media(prefers-color-scheme:light){
+ body:not(.gra) #menu{background:#fffaf2f7;color:#201d18}
+ #menu :is(fieldset,select,#atlas){background:#f2ede5;color:#201d18;border-color:#817971}
+ #menu :is(small,label,p,summary,#profil,#wczoraj,#roznica){color:#433e38}
+ #menu h1 span{color:#ac340d}
+}

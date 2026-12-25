@@ -27,3 +27,59 @@
 }
 :root .studio-paski span{color:var(--tekst)}
 :root .studio-paski .tor{background:var(--linia)}
+:root body.urzadzenie main{width:auto;box-sizing:border-box}
+:root body.urzadzenie *{box-sizing:border-box}
+:root:has(#ds-jasny:checked) body.urzadzenie :is(summary,p,span){color:var(--tekst)}
+:root:has(#ds-jasny:checked) body.urzadzenie [role=status]{background:var(--papier2);color:var(--ds-ink)}
+:root:has(#ds-jasny:checked) .ds-etapy button[aria-pressed=true] span{color:#160700;background:#ff985b;border-radius:4px;padding:2px}
+/* Profil prywatny, społeczność i kuchnia. Fotografie to tło, nie dane osoby. */
+:root main:is([data-ekran="Dziennik żywieniowy"],[data-ekran="Dieta zawodnika"],[data-ekran="Profil sportowy"],[data-ekran="Społeczność"])>h1{
+ background:linear-gradient(90deg,#09090af7,#09090adb 42%,#09090a12),var(--scena,url(media/stol.webp)) center 48%/cover;
+ color:#fff;min-height:clamp(160px,17vw,310px);padding:clamp(18px,3vw,54px) 25% 24px 4%;border-radius:16px;align-content:center;line-height:1.04}
+:root main[data-ekran="Profil sportowy"]{--scena:url(media/tor.webp)}
+:root main[data-ekran="Społeczność"]{--scena:url(media/ruch.webp)}
+:root main [data-suma] .sig-kafel{border-top:4px solid var(--ds-mark)}
+:root main [data-suma] .sig-kafel:nth-child(2){border-color:#318c8c}
+:root main [data-suma] .sig-kafel:nth-child(3){border-color:#ce942c}
+:root main [data-suma] .sig-kafel:nth-child(4){border-color:#886ebb}
+:root main [data-suma].uwaga{background:var(--papier);border:0}
+:root main[data-ekran="Ból i dyskomfort"] .uwaga{border-left:4px solid var(--ds-mark);padding:20px}
+:root main .sig-wizytowka{background:linear-gradient(115deg,var(--papier) 50%,#e8561e21);border-color:var(--linia)}
+:root main .sig-wizytowka h2{font:400 clamp(36px,4vw,82px)/1 var(--naglowek);text-transform:uppercase}
+:root main .sig-medale{padding-block:16px;gap:14px}
+:root main .sig-medale>div,:root main .kolekcja article{position:relative;background:radial-gradient(ellipse at 50% 25%,#d89b5135,transparent 58%),var(--papier);border:1px solid var(--linia);border-bottom:3px solid #aa7743;border-radius:20px;box-shadow:0 12px 20px #0001}
+:root main .sig-medale img{width:clamp(82px,9vw,140px);height:auto;aspect-ratio:1;filter:drop-shadow(0 10px 7px #0004)}
+:root main .kolekcja img{filter:drop-shadow(0 6px 6px #0003)}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ .sig-medale img,.kolekcja img{transition:transform .32s ease,filter .32s}
+ :root main :is(.sig-medale>div,.kolekcja article):is(:hover,:focus-within) img{transform:perspective(420px) rotateY(-16deg) rotateX(7deg) translateY(-4px);filter:brightness(1.13) drop-shadow(8px 14px 12px #a6764638)}
+}
+/* Miasto zachowuje interaktywną panoramę i liczniki serwera. */
+:root main .um{background:linear-gradient(155deg,#ff982812,transparent 75%),var(--papier);border-color:var(--linia);box-shadow:var(--ds-shadow)}
+:root main .um-naglowek h2{font:400 clamp(32px,3.8vw,60px)/1 var(--naglowek);text-transform:uppercase;margin-block:8px}
+:root main .um-liczby{padding-block:26px;gap:20px}
+:root main .um-liczby>div{border-left:2px solid #ca782d;padding-left:14px}
+:root main .um-liczby strong{color:var(--ds-ink)}
+:root main .um-liczby .um-moje strong{color:var(--ds-pop)}
+:root:has(#ds-jasny:checked) main .um-meta b{color:#fff}
+:root main .um-okno{scrollbar-width:thin;scrollbar-color:#b76829 var(--papier)}
+/* Czesław – oprawa istniejącego stanu, bez interpretacji treści. */
+:root main .cz-kto{background:radial-gradient(ellipse at 50% 0%,#ec5a1b29,transparent 66%),var(--papier);border:1px solid var(--linia);border-radius:24px;padding:24px}
+:root main .cz-kto>img{outline:2px solid var(--ds-mark);outline-offset:5px;margin:9px}
+:root main .cz-kto h1{font-family:var(--naglowek);text-transform:uppercase;color:var(--ds-ink)}
+:root main .cz-odprawa{border-top:1px solid var(--linia);text-align:left}
+:root main .cz-odprawa>b{color:var(--ds-ink)}
+:root main .cz-dymek{padding:16px 20px;line-height:1.6}
+:root main .cz-pisz{background:var(--czern)}
+:root:has(#ds-jasny:checked) main .cz-dymek{background:var(--papier)}
+:root:has(#ds-jasny:checked) main :is(.cz-dymek[data-kto=czlowiek],.cz-dymek [data-czesc=rekomendacja]){background:#ffead9;border-color:#e1b394}
+:root main[data-ekran=World] iframe{border:1px solid var(--linia);border-radius:18px;background:var(--papier)}
+@media(max-width:700px){
+ :root main[data-ekran]>h1{font-size:clamp(30px,8.5vw,46px);padding-right:4%}
+ :root main .sig-medale>div{flex-basis:120px;padding:12px 6px}
+ :root main .cz-kto{padding:15px}
+}
+:root:has(#ds-jasny:checked) main:is([data-ekran="Dziennik żywieniowy"],[data-ekran="Dieta zawodnika"],[data-ekran="Profil sportowy"],[data-ekran="Społeczność"])>h1{color:#fff}
+:root:has(#ds-jasny:checked) body .kim-jestes .osoby article:first-child{
+ background:linear-gradient(90deg,#fffcf5,#fffcf5f2 42%,#fffcf500),url(media/tor.webp) center 55%/cover}
+:root:has(#ds-jasny:checked) body .kim-jestes .osoby article:first-child :is(h3,p){color:var(--ds-ink)}
