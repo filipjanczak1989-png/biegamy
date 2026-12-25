@@ -7,6 +7,7 @@ export const dzien=(d,o={weekday:'short',day:'numeric',month:'short'})=>d?new Da
 export const chwila=t=>new Date(t).toLocaleString('pl-PL',{timeZone:'Europe/Warsaw',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})
 export const godzina=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')
 export const minuty=g=>Number(g.slice(0,2))*60+Number(g.slice(3))
+export const zamkniecie=g=>g==='23:59'?1440:minuty(g)
 export const zegar=s=>Math.floor(Math.max(0,s)/60)+':'+String(Math.max(0,Math.floor(s))%60).padStart(2,'0')
 export const ile=(n,j,k,w)=>n+' '+(n===1?j:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?k:w)
 export const liczba=n=>n===null||n===undefined?'—':n.toLocaleString('pl-PL')
@@ -82,11 +83,12 @@ export function klocki({root,el,przycisk,sygnal},os){
       else if(x.t==='wybor')for(const [v,t] of x.o){const w=el(i,'option',t);w.value=v;w.selected=String(v)===String(x.v??x.o[0]?.[0])}
       else{
         if(x.t!=='dlugi')i.type=({liczba:'number',data:'date',godzina:'time',kolor:'color'})[x.t]??'text'
-        i.value=x.v??''
+        // Pole godziny nie zna 24:00. Zapisuje je jako 23:59.
+        i.value=x.t==='godzina'&&x.v==='24:00'?'23:59':x.v??''
         if(x.min!==undefined)i.min=x.min
         if(x.max!==undefined)i[x.t==='liczba'||x.t==='data'?'max':'maxLength']=x.max
         i.required=!x.puste
-        if(x.t==='godzina')i.step=900
+        if(x.t==='godzina')i.step=i.value==='23:59'?60:900
         if(x.p)i.placeholder=x.p
       }
       wej[x.n]=i

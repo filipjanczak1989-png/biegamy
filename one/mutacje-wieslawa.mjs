@@ -1,0 +1,69 @@
+import './bramka-mutacji.mjs'
+import {readFileSync} from 'node:fs'
+import {fileURLToPath} from 'node:url'
+import {przebieg,usterka} from './genesis/przebieg.mjs'
+import {samWzorce} from './wzorce-usterek.mjs'
+
+// Celowe usterki Wiesława: co mówi, gdy ktoś zgłasza objaw, czego nie zdradza na wspólnym ekranie, czy odpowiada na to pytanie, które padło,
+// i czy umie nie żartować. Każdą musi wykryć nazwany test. Czwarty element wskazuje plik testów uruchamiany najpierw.
+const O='czeslaw-objawy.test.mjs',E='czeslaw-egzamin.test.mjs',W='wieslaw.test.mjs',P='postac.test.mjs',H='czeslaw-http.test.mjs',T='trasa.test.mjs',K='czeslaw-kontrakty.test.mjs',J='czeslaw-jezyk.test.mjs',C='czeslaw.test.mjs'
+const lista=[
+  // Objaw zatrzymuje wysiłek bez warunku, a wspólny ekran każe się zatrzymać i nie mówi dlaczego.
+  ["czeslaw/glos.mjs","  if(slyszane.length){","  if(false){",O],
+  ["czeslaw/glos.mjs","  if(NAGLE.test(t))return","  if(false)return",O],
+  ["czeslaw/glos.mjs","'Przerwij wysiłek teraz. '+co+","'Jeśli boli, przerwij wysiłek. '+co+",O],
+  ["czeslaw/glos.mjs","const co=duza(spis(slyszane))+' to powód,","const co='To jest powód,",O],
+  ["czeslaw/glos.mjs","\\b(?! (posz|idzie|szlo|wysz|wychodzi|sie bieg|bieg))","\\b",O],
+  ["czeslaw/glos.mjs","\\bzawrot(y|ow|om|ami|ach)?\\b( glowy)?","\\bzawrot",O],
+  ["czeslaw/glos.mjs","BOL.test(t.replace(/\\b(nic )?(mnie |mi )?nie bol(i|a|ala|alo|aly)\\b|\\bbez bolu\\b/g,' '))","BOL.test(t)",O],
+  ["czeslaw/kontrakty.mjs","{tresc:odpowiedz.pilne?ZATRZYMAJ_SIE:NA_SWOIM_EKRANIE,","{tresc:NA_SWOIM_EKRANIE,",O],
+  ["czeslaw/kontrakty.mjs","!(o.pilne===true&&o.zdrowie===true)","!(o.pilne===true)",O],
+  ["czeslaw/silnik.mjs","...(bol.pilne?{pilne:true}:{})}","}",O],
+  ["czeslaw/silnik.mjs","...(odpowiedzi.some(w=>w.pilne)?{pilne:true}:{}),","",O],
+  ["czeslaw/silnik.mjs","{cisza:trudna||zBolu?CISZA_PO_TRUDNEJ:","{cisza:trudna?CISZA_PO_TRUDNEJ:",O],
+  ["czeslaw/stany.mjs","o?.pilne===true?'ostrzezenie':","",P],
+  ["czeslaw/stany.mjs","o?.zdrowie===true?emocja==='ostrzezenie'?emocja:'troska':","",P],
+  ["czeslaw/stany.mjs","celebrating:'gratulacje'","celebrating:'radosc'",P],
+  // Odpowiedź na pytanie, które padło (egzamin 150 pytań).
+  ["czeslaw/silnik.mjs","        else if(prosto)wynik=prosto\n","",E],
+  ["czeslaw/wprost.mjs","  if(x)return lok(oCelu?","  if(false)return lok(oCelu?",E],
+  ["czeslaw/wprost.mjs","  if(nazwany&&kiedy&&","  if(false&&nazwany&&kiedy&&",E],
+  ["czeslaw/wprost.mjs","powt=serie.reduce((a,o)=>a+o.powtorzenia,0)","powt=serie.length",E],
+  ["czeslaw/wprost.mjs","  if(ZMIANA.test(t)||/","  if(/",E],
+  ["czeslaw/wprost.mjs","(l.some(j=>j.typ===typ)?'Tak. ':'Nie. ')","'Tak. '",E],
+  ["czeslaw/wprost.mjs","razem>=prog?'Tak. ':'Nie. '","'Tak. '",E],
+  ["czeslaw/wprost.mjs","w=l.filter(y=>y.dzien===x.dzien)\n","w=l.slice(0,1)\n",E],
+  ["czeslaw/wprost.mjs","przesun(daj.dzis,-((teraz-nr+7)%7))","przesun(daj.dzis,((nr-teraz+7)%7))",E],
+  ["czeslaw/wprost.mjs","m>=prog?'Tak. ':'Jeszcze nie. '","'Tak. '",E],
+  ["czeslaw/wprost.mjs","a.czas<prog?'Tak. '+najl","a.czas>prog?'Tak. '+najl",E],
+  ["czeslaw/wprost.mjs","(w[z[1]]?' trener dziś widzi","(!w[z[1]]?' trener dziś widzi",E],
+  ["czeslaw/wprost.mjs","  if(osobowosc==='recepcjonista')return klient(t)??await dzienStudia(t,daj)\n","",E],
+  ["czeslaw/wprost.mjs","  if(oTetno)return b.reczny?","  if(oTetno)return !b.reczny?",E],
+  ["czeslaw/lokalne.mjs","\\bprzychod(y|ow|u|om|em|ami|ach)?\\b","przychod",E],
+  ["czeslaw/osobowosci.mjs","\n      'sprzet','przerwy',","\n      'przerwy',",E],
+  ["czeslaw/jezyk.mjs","[/\\bjtro\\b|\\bjuto\\b|\\bjutor\\b|\\bjurto\\b/g,'jutro'],","",E],
+  // Pytanie z panelu klubu i słowa trenera: gdzie wolno, a gdzie nie.
+  ["czeslaw-most.mjs","'zawodnik','studio'])","'zawodnik'])",H],
+  ["czeslaw-most.mjs","const dopisek=notatka&&(powierzchnia===undefined||powierzchnia==='one')","const dopisek=notatka",T],
+  // Osobowość: kiedy nie żartować i komu nie dogryzać.
+  ["czeslaw/wieslaw.mjs","u.humor>0&&!powaga&&!cisza&&","u.humor>0&&!powaga&&",W],
+  ["czeslaw/wieslaw.mjs","&&!sygnaly.some(s=>BEZ_HUMORU.has(s.id))","",W],
+  ["czeslaw/wieslaw.mjs","&&odZartu>=ODSTEP_ZARTU[u.humor]-1","",W],
+  ["czeslaw/wieslaw.mjs","docinki:u.docinki&&!publiczna","docinki:u.docinki",W],
+  ["czeslaw/wieslaw.mjs","  if(u.humor===0)u.docinki=false\n","",W],
+  ["czeslaw/wieslaw.mjs","powaga||u.szczegoly==='krotko'||odWstepu<4","powaga||u.szczegoly==='krotko'",W]
+]
+// Poza listą: „!prosto” przy rozpoznawaniu działań. O pierwszeństwie rozstrzyga kolejność odpowiedzi, a ten warunek tylko oszczędza odczyty.
+samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
+const testy=[O,E,W,P,H,T,K,J,C],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
+const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
+for(const n of testy)if(!(await przebieg([adresTestu(n)])).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)
+let przezyly=0
+for(const [i,[plik,z,na,najpierw]] of wybrane.entries()){
+  const adres=new URL(plik,import.meta.url),oryginal=readFileSync(adres,'utf8')
+  const w=await usterka(adres,oryginal,oryginal.replace(z,()=>na),[najpierw,...testy.filter(x=>x!==najpierw)].map(n=>()=>przebieg([adresTestu(n)])))
+  if(!w.wykryta)przezyly++
+  console.log(od+i,w.opis,plik,z.slice(0,80).replace(/\n/g,' '))
+}
+console.log(przezyly?'Niewykryte mutacje: '+przezyly:'Wykryto wszystkie '+wybrane.length+(wybrane.length<lista.length?' z wybranych (całość: '+lista.length+')':''))
+process.exitCode=przezyly?1:0

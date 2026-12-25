@@ -9,10 +9,12 @@ const osob=n=>n===1?'1 osoba':n+(kilka(n)?' osoby':' osób')
 export const robi=(n,jedna,wiele)=>kilka(n)?wiele:jedna
 const wymien=(l,ile=5)=>l.slice(0,ile).join(', ')+(l.length>ile?' i jeszcze '+(l.length-ile):'')
 
-const przesun=(dzien,n)=>new Date(Date.parse(dzien+'T12:00:00Z')+n*86400000).toISOString().slice(0,10)
+export const przesun=(dzien,n)=>new Date(Date.parse(dzien+'T12:00:00Z')+n*86400000).toISOString().slice(0,10)
 const dystans=m=>m>=1000?km(m):m+' m'
+// Jeden wpis z dziennika słowami: rodzaj, dystans, czas i tempo.
+export const opisWpisu=t=>(t.rodzaj??({bieg:'bieg',rower:'rower'}[t.grupa]??'trening'))+(t.metry?', '+km(t.metry):'')+(t.czas?', '+czas(t.czas):'')+(t.grupa==='bieg'&&t.metry&&t.czas?', '+czas(Math.round(t.czas*1000/t.metry))+'/km':'')
 const zadanie=j=>j.typ+(j.metry?' '+km(j.metry):j.minuty?' '+j.minuty+' min':'')
-const naDzien=(p,d)=>p.jednostki.filter(j=>j.data===d&&j.stan!=='odpoczynek')
+export const naDzien=(p,d)=>p.jednostki.filter(j=>j.data===d&&j.stan!=='odpoczynek')
 // Odcinki jednym zdaniem, tak jak powiedziałby je trener na stadionie. Liczby są z planu, Wiesław ich nie układa.
 const CO={Rozgrzewka:'rozgrzewki',Schłodzenie:'schłodzenia',Bieg:'biegu',Interwał:'',Podbieg:'podbiegu',Progresja:'progresji',Fartlek:'fartleku'}
 const wTempie=w=>w.tempo?czas(w.tempo)+(w.tempoDo?' do '+czas(w.tempoDo):'')+'/km':''
@@ -29,7 +31,7 @@ function przebieg(odcinki){
 }
 // Słowa dopisane do treningu idą osobnym polem. Napisał je człowiek do człowieka, więc nie trafiają do pamięci rozmowy ani na lustro czy recepcję.
 const notatka=l=>l.filter(j=>j.opis).map(j=>({od:j.autor==='trener'?'trener':'ty',tekst:j.opis}))[0]??null
-const wDniu=(p,d,kiedy,potem='')=>{
+export const wDniu=(p,d,kiedy,potem='')=>{
   const l=naDzien(p,d),zrobione=l.length>0&&l.every(j=>j.stan==='wykonany')
   if(!l.length)return kiedy+' nie masz treningu w planie.'
   if(zrobione)return kiedy+' plan jest już zrobiony: '+l.map(zadanie).join(', ')+'.'+potem
@@ -58,14 +60,14 @@ const MIESIACE=['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca',
 const DATA=new RegExp('\\b(\\d{1,2})\\.? ('+MIESIACE.join('|')+')')
 const DZIEN_W_PYTANIU='jutr|poniedzial|wtor|srod|czwart|piat|sobot|niedziel|'+DATA.source
 // „31 grudnia” bez roku to najbliższa taka data.
-function dataSlowami(t,dzis){
+export function dataSlowami(t,dzis){
   const [,dd,mm]=t.match(DATA)??[]
   if(!dd)return null
   const koniec='-'+String(MIESIACE.indexOf(mm)+1).padStart(2,'0')+'-'+dd.padStart(2,'0')
   return [-1,0,1].map(o=>+dzis.slice(0,4)+o+koniec).filter(d=>new Date(d+'T12:00:00Z').toJSON()?.slice(0,10)===d).sort((a,b)=>Math.abs(dni(dzis,a))-Math.abs(dni(dzis,b)))[0]??null
 }
 // Dzień, o który pyta człowiek. Nazwa dnia znaczy najbliższy taki dzień, chyba że pytanie jest o coś, co już było.
-function dzienPytania(p,t){
+export function dzienPytania(p,t){
   if(/pojutrz/.test(t))return [przesun(p.dzis,2),'Pojutrze']
   if(/jutr/.test(t))return [przesun(p.dzis,1),'Jutro']
   const data=dataSlowami(t,p.dzis),nr=DNI_TYGODNIA.findIndex(([w])=>w.test(t))
@@ -80,7 +82,7 @@ export function poNiedzieli(tekst,p){
   const t=plaski(tekst),d=dzienPytania(p,t)
   return TYDZIEN_DALEJ.test(t)||/weekend/.test(t)&&PRZYSZLY.test(t)||(d?d[0]>p.do:p.dzis===p.do)
 }
-const tydzienZ=(k,d)=>[k['plan-tygodnia'],k['plan-dalej']].find(p=>p&&(!p.od||d>=p.od&&d<=p.do))??null
+export const tydzienZ=(k,d)=>[k['plan-tygodnia'],k['plan-dalej']].find(p=>p&&(!p.od||d>=p.od&&d<=p.do))??null
 // Cały tydzień dzień po dniu. W bieżącym tylko to, co jeszcze przed nami.
 function planTygodnia(p,od,poczatek,pusto){
   const l=p.jednostki.filter(j=>j.data>=od&&!['odpoczynek','wykonany','niewykonany'].includes(j.stan)),metry=l.reduce((n,j)=>n+(j.metry??0),0)
@@ -175,7 +177,7 @@ const O_TRENINGU=[
     if(!Array.isArray(l))return null
     const typ=/ostatni|poprzedni/.test(tekst)&&PO_CO.find(([w])=>w.test(tekst))?.[1],w=typ&&(W_DZIENNIKU[typ]??typ),t=w?l.find(x=>x.rodzaj===w):l[0]
     if(w&&!t)return 'Wśród '+l.length+' ostatnich wpisów w dzienniku nie ma treningu: '+typ+'.'
-    return t?(w?'Ostatni taki trening w dzienniku: ':'Ostatni wpis w dzienniku: ')+t.dzien+', '+(t.rodzaj??(t.grupa==='bieg'?'bieg':'trening'))+(t.metry?', '+km(t.metry):'')+(t.czas?', '+czas(t.czas):'')+(t.grupa==='bieg'&&t.metry&&t.czas?', '+czas(Math.round(t.czas*1000/t.metry))+'/km':'')+'.':'W dzienniku nie masz jeszcze żadnego treningu.'
+    return t?(w?'Ostatni taki trening w dzienniku: ':'Ostatni wpis w dzienniku: ')+t.dzien+', '+opisWpisu(t)+'.':'W dzienniku nie masz jeszcze żadnego treningu.'
   },'ostatni'],
 ]
 const O_DNIU=[
@@ -231,7 +233,7 @@ const TRENER=[
     const z=s=>l.filter(a=>a.stan===s).map(a=>a.nazwa+' ('+a.typ+')'),nie=z('niewykonany'),brak=z('brak danych')
     return l.length?'Wczoraj z planu wykonane '+z('wykonany').length+' z '+l.length+'.'+(nie.length?' Niewykonane: '+wymien(nie,8)+'.':'')+(brak.length?' Bez rozliczenia: '+wymien(brak,8)+'.':''):'Wczoraj nikt nie miał treningu w planie.'
   }],
-  [/opuscil|opuszcz|niewykonan|zaniedb|nie zrobil/,k=>zSygnalem(k,/^niewykonane/,'Niewykonane treningi z ostatnich dwóch tygodni','Nikt nie ma dziś sygnału o niewykonanych treningach.')],
+  [/opuscil|opuszcz|niewykonan|zaniedb|nie (zrobil|wykonal|zrealizowal)/,k=>zSygnalem(k,/^niewykonane/,'Niewykonane treningi z ostatnich dwóch tygodni','Nikt nie ma dziś sygnału o niewykonanych treningach.')],
   [/zmeczon|przeciaz|za duzo|przetrenow/,k=>zSygnalem(k,/^(zmęczenie|szybki wzrost)/,'Zmęczenie nad formą albo szybki wzrost kilometrów','One nie zgłasza dziś u nikogo zmęczenia nad formą ani szybkiego wzrostu kilometrów.')],
   [/odpoczyw|\bwolne\b|nie (trenuj|biega)/,k=>{
     const p=k['poranny-przeglad'],z=k['zespol']
@@ -277,7 +279,7 @@ const RECEPCJA=[
     const g=k['grafik']
     if(!g)return null
     if(g.dzis)return zajeciaDnia(g,t)
-    if(!/woln|miejsc|zajec|grafik/.test(t))return null
+    if(!/woln|miejsc|zajec|grafik|studi|klub|zapis/.test(t))return null
     return g.zajecia.length?'Zajęcia: '+wymien(g.zajecia.map(z=>z.nazwa+' '+z.godzina+', wolnych miejsc '+Math.max(0,z.limit-z.zapisanych)+' z '+z.limit),6)+'.':'W grafiku nie ma dziś zajęć.'
   }],
   [/urzadz|online|sprzet|nie dziala|polaczeni/,k=>{
@@ -318,22 +320,27 @@ export async function oZawodniku(tekst,daj){
 // Pytania o klub. Temat wybiera reguła, liczby i zakres daje serwer (studio/asystent.mjs), a Wiesław układa z nich zdanie.
 const MASZYNA='biezni|rower|orbitrek|wioslarz|ergometr|trenazer|stanowisk|maszyn|schod'
 const STUDIO=[
-  ['przychod',/przychod|\bobrot|utarg|zarobil|sprzedaz/,'wlasciciel'],
+  ['mojDzien',/(ile (mam )?osob|moje zajecia|co mam dzis|moj dzien|grafik na dzis).*(dzis|zajec)|ile osob mam/,'trener'],
+  ['silaKiedy',/(kiedy|ktorego dnia|w ktory dzien) .*(sil[eay]\b|silown|silow)/,'klient'],
+  ['silaZmiany',/(dolozyc|wiecej|zwiekszy|zmieni|mniej|lzej|propozycj)\w* .*(ciezar|kilogram|sil(e|a|owy|owni|ownie)\b|plan\w* silow)|jaki ciezar/,'klient'],
+  ['silaWyniki',/(wynik|rekord|historia|ostatni|poprzedni)\w* .*(silown|silow|sile\b|ciezar)/,'klient'],
+  ['sila',/(wyjasni|wytlumacz|opowiedz|pokaz|jaki mam|co mam).*(plan\w* silow|silown|trening\w* silow)|\bplan silowy\b/,'klient'],
+  ['przychod',/\bprzychod(y|ow|u|om|em|ami|ach)?\b|\bobrot|utarg|zarobil|sprzedaz/,'wlasciciel'],
   ['karnety',/(karnet|abonament)\w* .*(koncz|wygas|przedluz)|(koncz|wygas)\w* .*(karnet|abonament)/,'obsluga'],
   ['godziny',/najwiekszy ruch|\btlo(k|cz)|oblozon|najspokojni|najluzni|godzin\w* szczyt|spokojn\w* (godzin|por)/,'wszyscy'],
   ['serwis',/serwis|przeglad\w* (urzadz|sprzet|maszyn|techn)|napraw|usterk|awari/,'obsluga'],
   ['zajecia',/zajec\w* .*(najmniej|najwiecej|frekwencj|popularn|najslab)|(najmniej|najwiecej|najslab|najpopularn)\w* .*zajec|frekwencj/,'obsluga'],
-  ['trenerzy',/(oblozeni|wypelnieni|zajeto\w*|ile (zajec|godzin)) .*(trener|prowadzac|instruktor)|(trener|prowadzac|instruktor)\w* .*(oblozeni|wypelnieni|godzin|zajec)/,'obsluga'],
+  ['trenerzy',/(oblozeni\w*|wypelnieni\w*|zajeto\w*|ile (zajec|godzin)) .*(trener|prowadzac|instruktor)|(trener|prowadzac|instruktor)\w* .*(oblozeni|wypelnieni|godzin|zajec)/,'obsluga'],
   ['wolne',new RegExp('\\bwoln(a|e|ych|y)\\b (?!bieg)(\\w+ )?('+MASZYNA+')|('+MASZYNA+')\\w* (\\w+ )?(jest |sa )?woln(a|e|ych|y)\\b(?! bieg)'),'wszyscy'],
   ['dzien',/ile (\w+ )?(osob |ludzi )?(dzis |dzisiaj )?(bylo|weszlo|wejsc|przyszlo)|wejsc\w* dzis|jak idzie dzis|podsumuj dzien|co sie dzieje (dzis )?w (klubie|studiu|obiekcie)/,'obsluga'],
   ['klub',/regulamin|zasad\w* (klubu|studia|obiektu|silowni)|pierwsz\w* (wizyt|raz .*(klub|studi|silown|zajec))|godzin\w* otwarc|(ktorej|kiedy|czy) .*(otwart|otwier|zamyk|czynn)|co zabrac (do|na) (klub|studi|silown|zajec)/,'wszyscy']
 ]
 export async function odpowiedzStudia(tekst,daj,rola){
-  const t=plaski(tekst),kto={wlasciciel:['wlasciciel','obsluga','wszyscy'],pracownik:['obsluga','wszyscy']}[rola]??['wszyscy'],r=STUDIO.find(([,w,k])=>kto.includes(k)&&w.test(t))
+  const t=plaski(tekst),kto={wlasciciel:['wlasciciel','obsluga','wszyscy'],pracownik:['obsluga','wszyscy'],trener:['trener','wszyscy'],zawodnik:['klient','wszyscy']}[rola]??['wszyscy'],r=STUDIO.find(([,w,k])=>kto.includes(k)&&w.test(t))
   if(!r)return null
   const w=await daj('studio',{temat:r[0]})
   if(!w?.fakty?.length)return null
-  return {tresc:(w.symulacja?'To dane z symulowanej sprzedaży. ':'')+w.fakty.map(f=>f.co+': '+f.wartosc).join('. ')+'.',zrodlo:'lokalna'}
+  return {tresc:(w.symulacja?'To dane z symulowanej sprzedaży. ':'')+w.fakty.map(f=>(f.co?f.co+': ':'')+f.wartosc).join('. ')+'.',zrodlo:'lokalna'}
 }
 const REGULY={asystent:ASYSTENT,trener:TRENER,recepcjonista:RECEPCJA,podcast:PODCAST,komentator:[]}
 // Miejsce, z którego człowiek pyta, rozstrzyga pytania ogólne: „co słychać” w kalendarzu znaczy plan, a w dzienniku ostatni trening.

@@ -13,6 +13,7 @@
 :root main .studio-chip{white-space:normal;color:var(--tekst)}
 :root:has(#ds-jasny:checked) .studio-os :is(.studio-chip,.studio-znacznik,.studio-dopisek,.studio-godziny,.studio-pory,.studio-legenda,.studio-syntetyczne){color:var(--tekst)}
 :root:has(#ds-jasny:checked) .studio-os :is(.studio-termin,.studio-pusto,.studio-lista>*,.studio-podglad,.studio-syntetyczne){background:var(--papier);color:var(--tekst)}
+:root:has(#ds-jasny:checked) .studio-os .studio-menu .studio-grupa{color:var(--tekst)}
 :root:has(#ds-jasny:checked) .studio-os .studio-menu button[aria-current]{background:var(--papier);box-shadow:inset 4px 0 var(--marka,var(--ds-mark))}
 :root:has(#ds-jasny:checked) .znak{background:var(--papier2);color:var(--tekst)}
 :root:has(#ds-jasny:checked) .tak.znak{color:#085831;background:#dbf8e6}

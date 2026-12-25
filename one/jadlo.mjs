@@ -2,13 +2,15 @@ import '../js/tekst.mjs'
 import '../js/przepisy-szukaj.mjs'
 import {prosbaOZgode} from './odczucia.mjs'
 import {porownajEnergie,celEnergii,skladPorcji,celMakro,porownajMakro} from './posilki.mjs'
+// Dzień tygodnia i data słowami, zawsze tak samo: bez zapisu komputerowego na ekranie.
+const dzienPl=d=>new Date(d+'T12:00Z').toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'})
 const klucz=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
 export function jadlo(d,{root,el,przycisk,lista,api,dalej}){
   const zaplanowane=d.tydzien?.biegowy?.[d.tydzien.indeks]
   const plan=zaplanowane?.length?zaplanowane.map(w=>w.typ).join(' + '):d.plan
   el(root,'h2',plan+' · '+d.wskazowka.nazwa)
   for(const w of d.wskazowka.wiersze??[d.wskazowka.tekst])el(root,'p',w)
-  el(root,'h2','Posiłki · '+(document.documentElement.hasAttribute('data-beta')?new Date(d.data+'T12:00Z').toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}):d.data))
+  el(root,'h2','Posiłki · '+dzienPl(d.data))
   if(d.zdrowie?.zywienie===false){
     prosbaOZgode(root,el,'zywienie')
     if(d.lista.length)podsumowanie(d,root,el)
@@ -321,7 +323,7 @@ export function jadlo(d,{root,el,przycisk,lista,api,dalej}){
     }
     for(const w of b.dni){
       const r=el(raport,'div','','linia dzien-jedzenia')
-      el(r,'span',w.data)
+      el(r,'span',dzienPl(w.data))
       const cel=celEnergii(k,w.data)
       if(cel)el(r,'span','Cel · '+cel+' kcal')
       el(r,'strong',w.kcal===null?'Brak wpisów':w.kcal+' kcal')

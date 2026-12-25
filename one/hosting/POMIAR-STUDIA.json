@@ -4,203 +4,432 @@
   "rdzeni": 4
  },
  "node": "v24.12.0",
+ "przed": {
+  "wydanie": "81eba4d853c62243669d070e0b902c27dc5120d8",
+  "wyniki": [
+   {
+    "organizacji": 5,
+    "klientow": 5000,
+    "wizyt": 85070,
+    "wejsc": 200000,
+    "budowaS": 23,
+    "startMs": 1756,
+    "zmianaStanowiska": {
+     "p50": 827,
+     "p95": 835,
+     "p99": 835,
+     "max": 835
+    },
+    "zmianaRoli": {
+     "p50": 891,
+     "p95": 1270,
+     "p99": 1270,
+     "max": 1270
+    },
+    "lista_klientow": {
+     "p50": 84,
+     "p95": 127,
+     "p99": 127,
+     "max": 127
+    },
+    "kartoteka": {
+     "p50": 8,
+     "p95": 15,
+     "p99": 15,
+     "max": 15
+    },
+    "wejscie": {
+     "p50": 7,
+     "p95": 9,
+     "p99": 9,
+     "max": 9
+    },
+    "wejscia_naraz": {
+     "osob": 40,
+     "wpuszczono": 40,
+     "razemMs": 237,
+     "p50": 129,
+     "p95": 234,
+     "p99": 237,
+     "max": 237
+    },
+    "zapisy_naraz": {
+     "osob": 60,
+     "miejsc": 20,
+     "powtorzen": 3,
+     "zapisanych": 20,
+     "zawszeDokladnie": true,
+     "odmowBezMiejsca": 120,
+     "razemMs": 1870,
+     "naSekunde": 32,
+     "procesorMsNaZapis": 30.381,
+     "p50": 1820,
+     "p95": 1873,
+     "p99": 1895,
+     "max": 1896
+    },
+    "sasiad_w_szczycie": {
+     "cicho": {
+      "p50": 8,
+      "p95": 13,
+      "p99": 13,
+      "max": 13
+     },
+     "wSzczycie": {
+      "p50": 31,
+      "p95": 1764,
+      "p99": 1764,
+      "max": 1764
+     }
+    },
+    "wieczor_w_klubach": {
+     "klubow": 5,
+     "osob": 60,
+     "zapisanych": 60,
+     "razemMs": 5068,
+     "p50": 2599,
+     "p95": 4900,
+     "p99": 5068,
+     "max": 5068
+    },
+    "pulpit": {
+     "p50": 218,
+     "p95": 249,
+     "p99": 249,
+     "max": 249
+    },
+    "raport": {
+     "p50": 201,
+     "p95": 211,
+     "p99": 211,
+     "max": 211
+    },
+    "finanse": {
+     "p50": 80,
+     "p95": 97,
+     "p99": 97,
+     "max": 97
+    },
+    "klienci_analiza": {
+     "p50": 296,
+     "p95": 305,
+     "p99": 305,
+     "max": 305
+    },
+    "obiekt_analiza": {
+     "p50": 76,
+     "p95": 77,
+     "p99": 77,
+     "max": 77
+    },
+    "podpowiedzi": {
+     "p50": 278,
+     "p95": 313,
+     "p99": 313,
+     "max": 313
+    },
+    "maszyny": {
+     "urzadzen": 60,
+     "pomiarowNaSekunde": 282,
+     "procesorMsNaPomiar": 1.291,
+     "p50": 3,
+     "p95": 37,
+     "p99": 65,
+     "max": 70,
+     "recepcjaObok": {
+      "p50": 4,
+      "p95": 74,
+      "p99": 74,
+      "max": 74
+     }
+    },
+    "izolacja": {
+     "prob": 5,
+     "przeciekow": 0
+    },
+    "pamiecMB": 552,
+    "bazyMB": 72,
+    "poZerwaniu": {
+     "startMs": 1595,
+     "wejsciaTeSame": true,
+     "zapisyTeSame": true
+    },
+    "bledowSerwera": 0,
+    "odmowy": {
+     "zapiszMnie → 409": 120
+    }
+   },
+   {
+    "organizacji": 20,
+    "klientow": 20000,
+    "wizyt": 340280,
+    "wejsc": 800000,
+    "budowaS": 36,
+    "startMs": 5705,
+    "zmianaStanowiska": {
+     "p50": 3677,
+     "p95": 4058,
+     "p99": 4058,
+     "max": 4058
+    },
+    "zmianaRoli": {
+     "p50": 2728,
+     "p95": 4280,
+     "p99": 4280,
+     "max": 4280
+    },
+    "lista_klientow": {
+     "p50": 101,
+     "p95": 108,
+     "p99": 108,
+     "max": 108
+    },
+    "kartoteka": {
+     "p50": 18,
+     "p95": 21,
+     "p99": 21,
+     "max": 21
+    },
+    "wejscie": {
+     "p50": 9,
+     "p95": 12,
+     "p99": 12,
+     "max": 12
+    },
+    "wejscia_naraz": {
+     "osob": 40,
+     "wpuszczono": 40,
+     "razemMs": 284,
+     "p50": 145,
+     "p95": 280,
+     "p99": 284,
+     "max": 284
+    },
+    "zapisy_naraz": {
+     "osob": 60,
+     "miejsc": 20,
+     "powtorzen": 3,
+     "zapisanych": 20,
+     "zawszeDokladnie": true,
+     "odmowBezMiejsca": 120,
+     "razemMs": 8193,
+     "naSekunde": 7,
+     "procesorMsNaZapis": 137.374,
+     "p50": 7705,
+     "p95": 8579,
+     "p99": 8587,
+     "max": 8588
+    },
+    "sasiad_w_szczycie": {
+     "cicho": {
+      "p50": 16,
+      "p95": 26,
+      "p99": 26,
+      "max": 26
+     },
+     "wSzczycie": {
+      "p50": 375,
+      "p95": 7560,
+      "p99": 8098,
+      "max": 8098
+     }
+    },
+    "wieczor_w_klubach": {
+     "klubow": 5,
+     "osob": 60,
+     "zapisanych": 60,
+     "razemMs": 27543,
+     "p50": 13051,
+     "p95": 26453,
+     "p99": 27543,
+     "max": 27543
+    },
+    "pulpit": {
+     "p50": 387,
+     "p95": 462,
+     "p99": 462,
+     "max": 462
+    },
+    "raport": {
+     "p50": 278,
+     "p95": 284,
+     "p99": 284,
+     "max": 284
+    },
+    "finanse": {
+     "p50": 117,
+     "p95": 122,
+     "p99": 122,
+     "max": 122
+    },
+    "klienci_analiza": {
+     "p50": 369,
+     "p95": 374,
+     "p99": 374,
+     "max": 374
+    },
+    "obiekt_analiza": {
+     "p50": 108,
+     "p95": 124,
+     "p99": 124,
+     "max": 124
+    },
+    "podpowiedzi": {
+     "p50": 304,
+     "p95": 308,
+     "p99": 308,
+     "max": 308
+    },
+    "maszyny": {
+     "urzadzen": 60,
+     "pomiarowNaSekunde": 274,
+     "procesorMsNaPomiar": 1.635,
+     "p50": 7,
+     "p95": 55,
+     "p99": 90,
+     "max": 97,
+     "recepcjaObok": {
+      "p50": 8,
+      "p95": 100,
+      "p99": 100,
+      "max": 100
+     }
+    },
+    "izolacja": {
+     "prob": 5,
+     "przeciekow": 0
+    },
+    "pamiecMB": 814,
+    "bazyMB": 285,
+    "poZerwaniu": {
+     "startMs": 9444,
+     "wejsciaTeSame": true,
+     "zapisyTeSame": true
+    },
+    "bledowSerwera": 0,
+    "odmowy": {
+     "zapiszMnie → 409": 120
+    }
+   }
+  ]
+ },
  "wyniki": [
   {
    "organizacji": 1,
    "klientow": 100,
    "wizyt": 1702,
    "wejsc": 4000,
-   "budowaS": 3,
-   "startMs": 407,
+   "budowaS": 2,
+   "startMs": 450,
    "zmianaStanowiska": {
-    "p50": 29,
-    "p95": 48,
-    "max": 48
+    "p50": 15,
+    "p95": 17,
+    "p99": 17,
+    "max": 17
    },
    "lista_klientow": {
-    "p50": 11,
-    "p95": 11,
-    "max": 11
+    "p50": 10,
+    "p95": 13,
+    "p99": 13,
+    "max": 13
    },
    "kartoteka": {
-    "p50": 3,
-    "p95": 6,
-    "max": 6
+    "p50": 4,
+    "p95": 8,
+    "p99": 8,
+    "max": 8
    },
    "wejscie": {
     "p50": 4,
-    "p95": 7,
-    "max": 7
+    "p95": 8,
+    "p99": 8,
+    "max": 8
    },
    "wejscia_naraz": {
     "osob": 20,
     "wpuszczono": 20,
-    "razemMs": 54,
-    "p50": 41,
-    "p95": 54,
-    "max": 54
+    "razemMs": 50,
+    "p50": 37,
+    "p95": 50,
+    "p99": 50,
+    "max": 50
    },
    "zapisy_naraz": {
     "osob": 60,
     "miejsc": 20,
+    "powtorzen": 3,
     "zapisanych": 20,
-    "odmowBezMiejsca": 40,
-    "razemMs": 164,
-    "p50": 146,
-    "p95": 161,
-    "max": 162
+    "zawszeDokladnie": true,
+    "odmowBezMiejsca": 120,
+    "razemMs": 147,
+    "naSekunde": 409,
+    "procesorMsNaZapis": 2.466,
+    "p50": 126,
+    "p95": 146,
+    "p99": 151,
+    "max": 152
    },
    "pulpit": {
-    "p50": 22,
-    "p95": 31,
-    "max": 31
+    "p50": 30,
+    "p95": 40,
+    "p99": 40,
+    "max": 40
    },
    "raport": {
-    "p50": 18,
+    "p50": 22,
+    "p95": 23,
+    "p99": 23,
+    "max": 23
+   },
+   "finanse": {
+    "p50": 11,
+    "p95": 17,
+    "p99": 17,
+    "max": 17
+   },
+   "klienci_analiza": {
+    "p50": 17,
     "p95": 19,
+    "p99": 19,
     "max": 19
    },
-   "finanse": {
-    "p50": 14,
-    "p95": 16,
-    "max": 16
-   },
-   "klienci_analiza": {
-    "p50": 31,
-    "p95": 37,
-    "max": 37
-   },
    "obiekt_analiza": {
-    "p50": 16,
-    "p95": 22,
-    "max": 22
+    "p50": 15,
+    "p95": 17,
+    "p99": 17,
+    "max": 17
    },
    "podpowiedzi": {
-    "p50": 26,
-    "p95": 28,
-    "max": 28
+    "p50": 12,
+    "p95": 23,
+    "p99": 23,
+    "max": 23
    },
    "maszyny": {
     "urzadzen": 60,
-    "pomiarowNaSekunde": 280,
-    "procesorMsNaPomiar": 1.588,
-    "p50": 4,
-    "p95": 46,
-    "max": 85,
+    "pomiarowNaSekunde": 279,
+    "procesorMsNaPomiar": 1.555,
+    "p50": 3,
+    "p95": 45,
+    "p99": 64,
+    "max": 70,
     "recepcjaObok": {
      "p50": 2,
-     "p95": 87,
-     "max": 87
+     "p95": 71,
+     "p99": 71,
+     "max": 71
     }
    },
-   "pamiecMB": 211,
+   "pamiecMB": 208,
    "bazyMB": 3,
    "poZerwaniu": {
-    "startMs": 376,
+    "startMs": 415,
     "wejsciaTeSame": true,
     "zapisyTeSame": true
    },
+   "bledowSerwera": 0,
    "odmowy": {
-    "zapiszMnie → 409": 40
-   }
-  },
-  {
-   "organizacji": 1,
-   "klientow": 2000,
-   "wizyt": 34028,
-   "wejsc": 80000,
-   "budowaS": 29,
-   "startMs": 1148,
-   "zmianaStanowiska": {
-    "p50": 616,
-    "p95": 719,
-    "max": 719
-   },
-   "lista_klientow": {
-    "p50": 192,
-    "p95": 225,
-    "max": 225
-   },
-   "kartoteka": {
-    "p50": 16,
-    "p95": 29,
-    "max": 29
-   },
-   "wejscie": {
-    "p50": 14,
-    "p95": 21,
-    "max": 21
-   },
-   "wejscia_naraz": {
-    "osob": 40,
-    "wpuszczono": 40,
-    "razemMs": 475,
-    "p50": 250,
-    "p95": 470,
-    "max": 475
-   },
-   "zapisy_naraz": {
-    "osob": 60,
-    "miejsc": 20,
-    "zapisanych": 20,
-    "odmowBezMiejsca": 40,
-    "razemMs": 920,
-    "p50": 870,
-    "p95": 916,
-    "max": 917
-   },
-   "pulpit": {
-    "p50": 561,
-    "p95": 582,
-    "max": 582
-   },
-   "raport": {
-    "p50": 423,
-    "p95": 436,
-    "max": 436
-   },
-   "finanse": {
-    "p50": 163,
-    "p95": 163,
-    "max": 163
-   },
-   "klienci_analiza": {
-    "p50": 657,
-    "p95": 680,
-    "max": 680
-   },
-   "obiekt_analiza": {
-    "p50": 142,
-    "p95": 209,
-    "max": 209
-   },
-   "podpowiedzi": {
-    "p50": 505,
-    "p95": 509,
-    "max": 509
-   },
-   "maszyny": {
-    "urzadzen": 60,
-    "pomiarowNaSekunde": 278,
-    "procesorMsNaPomiar": 1.574,
-    "p50": 4,
-    "p95": 43,
-    "max": 78,
-    "recepcjaObok": {
-     "p50": 8,
-     "p95": 85,
-     "max": 85
-    }
-   },
-   "pamiecMB": 591,
-   "bazyMB": 30,
-   "poZerwaniu": {
-    "startMs": 1127,
-    "wejsciaTeSame": true,
-    "zapisyTeSame": true
-   },
-   "odmowy": {
-    "zapiszMnie → 409": 40
+    "zapiszMnie → 409": 120
    }
   },
   {
@@ -208,102 +437,151 @@
    "klientow": 5000,
    "wizyt": 85070,
    "wejsc": 200000,
-   "budowaS": 15,
-   "startMs": 1496,
+   "budowaS": 10,
+   "startMs": 2033,
    "zmianaStanowiska": {
-    "p50": 655,
-    "p95": 680,
-    "max": 680
+    "p50": 58,
+    "p95": 115,
+    "p99": 115,
+    "max": 115
+   },
+   "zmianaRoli": {
+    "p50": 77,
+    "p95": 87,
+    "p99": 87,
+    "max": 87
    },
    "lista_klientow": {
-    "p50": 107,
-    "p95": 108,
-    "max": 108
+    "p50": 114,
+    "p95": 116,
+    "p99": 116,
+    "max": 116
    },
    "kartoteka": {
-    "p50": 9,
-    "p95": 11,
-    "max": 11
+    "p50": 11,
+    "p95": 13,
+    "p99": 13,
+    "max": 13
    },
    "wejscie": {
-    "p50": 8,
+    "p50": 7,
     "p95": 11,
+    "p99": 11,
     "max": 11
    },
    "wejscia_naraz": {
     "osob": 40,
     "wpuszczono": 40,
-    "razemMs": 243,
-    "p50": 196,
-    "p95": 239,
-    "max": 243
+    "razemMs": 260,
+    "p50": 210,
+    "p95": 255,
+    "p99": 259,
+    "max": 259
    },
    "zapisy_naraz": {
     "osob": 60,
     "miejsc": 20,
+    "powtorzen": 3,
     "zapisanych": 20,
-    "odmowBezMiejsca": 40,
-    "razemMs": 1980,
-    "p50": 1912,
-    "p95": 1975,
-    "max": 1977
+    "zawszeDokladnie": true,
+    "odmowBezMiejsca": 120,
+    "razemMs": 113,
+    "naSekunde": 531,
+    "procesorMsNaZapis": 1.931,
+    "p50": 80,
+    "p95": 141,
+    "p99": 145,
+    "max": 145
+   },
+   "sasiad_w_szczycie": {
+    "cicho": {
+     "p50": 7,
+     "p95": 11,
+     "p99": 11,
+     "max": 11
+    },
+    "wSzczycie": {
+     "p50": 25,
+     "p95": 62,
+     "p99": 62,
+     "max": 62
+    }
+   },
+   "wieczor_w_klubach": {
+    "klubow": 5,
+    "osob": 60,
+    "zapisanych": 60,
+    "razemMs": 75,
+    "p50": 41,
+    "p95": 72,
+    "p99": 75,
+    "max": 75
    },
    "pulpit": {
-    "p50": 261,
-    "p95": 266,
-    "max": 266
+    "p50": 196,
+    "p95": 216,
+    "p99": 216,
+    "max": 216
    },
    "raport": {
-    "p50": 205,
-    "p95": 217,
-    "max": 217
+    "p50": 173,
+    "p95": 173,
+    "p99": 173,
+    "max": 173
    },
    "finanse": {
-    "p50": 75,
-    "p95": 104,
-    "max": 104
+    "p50": 87,
+    "p95": 108,
+    "p99": 108,
+    "max": 108
    },
    "klienci_analiza": {
-    "p50": 302,
-    "p95": 328,
-    "max": 328
+    "p50": 164,
+    "p95": 182,
+    "p99": 182,
+    "max": 182
    },
    "obiekt_analiza": {
-    "p50": 72,
-    "p95": 101,
-    "max": 101
+    "p50": 76,
+    "p95": 92,
+    "p99": 92,
+    "max": 92
    },
    "podpowiedzi": {
-    "p50": 235,
-    "p95": 249,
-    "max": 249
+    "p50": 125,
+    "p95": 127,
+    "p99": 127,
+    "max": 127
    },
    "maszyny": {
     "urzadzen": 60,
-    "pomiarowNaSekunde": 277,
-    "procesorMsNaPomiar": 1.728,
-    "p50": 4,
-    "p95": 45,
-    "max": 84,
+    "pomiarowNaSekunde": 278,
+    "procesorMsNaPomiar": 1.891,
+    "p50": 3,
+    "p95": 54,
+    "p99": 90,
+    "max": 99,
     "recepcjaObok": {
-     "p50": 5,
-     "p95": 88,
-     "max": 88
+     "p50": 6,
+     "p95": 105,
+     "p99": 105,
+     "max": 105
     }
    },
    "izolacja": {
     "prob": 5,
     "przeciekow": 0
    },
-   "pamiecMB": 468,
-   "bazyMB": 72,
+   "pamiecMB": 478,
+   "bazyMB": 66,
    "poZerwaniu": {
-    "startMs": 1496,
+    "startMs": 1511,
     "wejsciaTeSame": true,
     "zapisyTeSame": true
    },
+   "bledowSerwera": 0,
    "odmowy": {
-    "zapiszMnie → 409": 40
+    "zapiszMnie → 409": 120
    }
   },
   {
@@ -311,102 +589,151 @@
    "klientow": 20000,
    "wizyt": 340280,
    "wejsc": 800000,
-   "budowaS": 34,
-   "startMs": 6181,
+   "budowaS": 21,
+   "startMs": 6518,
    "zmianaStanowiska": {
-    "p50": 3176,
-    "p95": 4077,
-    "max": 4077
+    "p50": 89,
+    "p95": 264,
+    "p99": 264,
+    "max": 264
+   },
+   "zmianaRoli": {
+    "p50": 103,
+    "p95": 111,
+    "p99": 111,
+    "max": 111
    },
    "lista_klientow": {
-    "p50": 111,
-    "p95": 121,
-    "max": 121
+    "p50": 87,
+    "p95": 112,
+    "p99": 112,
+    "max": 112
    },
    "kartoteka": {
-    "p50": 17,
-    "p95": 17,
-    "max": 17
+    "p50": 9,
+    "p95": 25,
+    "p99": 25,
+    "max": 25
    },
    "wejscie": {
-    "p50": 9,
-    "p95": 11,
-    "max": 11
+    "p50": 10,
+    "p95": 12,
+    "p99": 12,
+    "max": 12
    },
    "wejscia_naraz": {
     "osob": 40,
     "wpuszczono": 40,
-    "razemMs": 295,
-    "p50": 167,
-    "p95": 293,
-    "max": 295
+    "razemMs": 222,
+    "p50": 181,
+    "p95": 219,
+    "p99": 221,
+    "max": 221
    },
    "zapisy_naraz": {
     "osob": 60,
     "miejsc": 20,
+    "powtorzen": 3,
     "zapisanych": 20,
-    "odmowBezMiejsca": 40,
-    "razemMs": 8656,
-    "p50": 8599,
-    "p95": 8651,
-    "max": 8653
+    "zawszeDokladnie": true,
+    "odmowBezMiejsca": 120,
+    "razemMs": 153,
+    "naSekunde": 393,
+    "procesorMsNaZapis": 3.656,
+    "p50": 124,
+    "p95": 195,
+    "p99": 199,
+    "max": 200
+   },
+   "sasiad_w_szczycie": {
+    "cicho": {
+     "p50": 6,
+     "p95": 13,
+     "p99": 13,
+     "max": 13
+    },
+    "wSzczycie": {
+     "p50": 21,
+     "p95": 65,
+     "p99": 65,
+     "max": 65
+    }
+   },
+   "wieczor_w_klubach": {
+    "klubow": 5,
+    "osob": 60,
+    "zapisanych": 60,
+    "razemMs": 85,
+    "p50": 42,
+    "p95": 82,
+    "p99": 85,
+    "max": 85
    },
    "pulpit": {
-    "p50": 298,
-    "p95": 304,
-    "max": 304
+    "p50": 234,
+    "p95": 239,
+    "p99": 239,
+    "max": 239
    },
    "raport": {
-    "p50": 397,
-    "p95": 411,
-    "max": 411
+    "p50": 176,
+    "p95": 226,
+    "p99": 226,
+    "max": 226
    },
    "finanse": {
-    "p50": 144,
-    "p95": 168,
-    "max": 168
+    "p50": 91,
+    "p95": 92,
+    "p99": 92,
+    "max": 92
    },
    "klienci_analiza": {
-    "p50": 338,
-    "p95": 360,
-    "max": 360
+    "p50": 170,
+    "p95": 176,
+    "p99": 176,
+    "max": 176
    },
    "obiekt_analiza": {
-    "p50": 110,
-    "p95": 116,
-    "max": 116
+    "p50": 61,
+    "p95": 76,
+    "p99": 76,
+    "max": 76
    },
    "podpowiedzi": {
-    "p50": 248,
-    "p95": 297,
-    "max": 297
+    "p50": 107,
+    "p95": 123,
+    "p99": 123,
+    "max": 123
    },
    "maszyny": {
     "urzadzen": 60,
-    "pomiarowNaSekunde": 278,
-    "procesorMsNaPomiar": 1.637,
+    "pomiarowNaSekunde": 281,
+    "procesorMsNaPomiar": 1.508,
     "p50": 3,
-    "p95": 49,
-    "max": 94,
+    "p95": 50,
+    "p99": 82,
+    "max": 89,
     "recepcjaObok": {
-     "p50": 7,
-     "p95": 99,
-     "max": 99
+     "p50": 6,
+     "p95": 94,
+     "p99": 94,
+     "max": 94
     }
    },
    "izolacja": {
     "prob": 5,
     "przeciekow": 0
    },
-   "pamiecMB": 709,
-   "bazyMB": 285,
+   "pamiecMB": 699,
+   "bazyMB": 261,
    "poZerwaniu": {
-    "startMs": 8648,
+    "startMs": 5113,
     "wejsciaTeSame": true,
     "zapisyTeSame": true
    },
+   "bledowSerwera": 0,
    "odmowy": {
-    "zapiszMnie → 409": 40
+    "zapiszMnie → 409": 120
    }
   },
   {
@@ -414,102 +741,151 @@
    "klientow": 100000,
    "wizyt": 1701400,
    "wejsc": 4000000,
-   "budowaS": 248,
-   "startMs": 102113,
+   "budowaS": 87,
+   "startMs": 31610,
    "zmianaStanowiska": {
-    "p50": 40204,
-    "p95": 63264,
-    "max": 63264
+    "p50": 569,
+    "p95": 665,
+    "p99": 665,
+    "max": 665
+   },
+   "zmianaRoli": {
+    "p50": 277,
+    "p95": 299,
+    "p99": 299,
+    "max": 299
    },
    "lista_klientow": {
-    "p50": 241,
-    "p95": 284,
-    "max": 284
+    "p50": 115,
+    "p95": 131,
+    "p99": 131,
+    "max": 131
    },
    "kartoteka": {
-    "p50": 98,
-    "p95": 120,
-    "max": 120
+    "p50": 8,
+    "p95": 21,
+    "p99": 21,
+    "max": 21
    },
    "wejscie": {
-    "p50": 14,
-    "p95": 27,
-    "max": 27
+    "p50": 10,
+    "p95": 46,
+    "p99": 46,
+    "max": 46
    },
    "wejscia_naraz": {
     "osob": 40,
     "wpuszczono": 40,
-    "razemMs": 390,
-    "p50": 218,
-    "p95": 387,
-    "max": 390
+    "razemMs": 270,
+    "p50": 163,
+    "p95": 268,
+    "p99": 270,
+    "max": 270
    },
    "zapisy_naraz": {
     "osob": 60,
     "miejsc": 20,
+    "powtorzen": 3,
     "zapisanych": 20,
-    "odmowBezMiejsca": 40,
-    "razemMs": 47441,
-    "p50": 47423,
-    "p95": 47436,
-    "max": 47436
+    "zawszeDokladnie": true,
+    "odmowBezMiejsca": 120,
+    "razemMs": 146,
+    "naSekunde": 411,
+    "procesorMsNaZapis": 2.41,
+    "p50": 113,
+    "p95": 170,
+    "p99": 189,
+    "max": 189
+   },
+   "sasiad_w_szczycie": {
+    "cicho": {
+     "p50": 10,
+     "p95": 27,
+     "p99": 27,
+     "max": 27
+    },
+    "wSzczycie": {
+     "p50": 19,
+     "p95": 61,
+     "p99": 61,
+     "max": 61
+    }
+   },
+   "wieczor_w_klubach": {
+    "klubow": 5,
+    "osob": 60,
+    "zapisanych": 60,
+    "razemMs": 99,
+    "p50": 57,
+    "p95": 95,
+    "p99": 99,
+    "max": 99
    },
    "pulpit": {
-    "p50": 363,
-    "p95": 410,
-    "max": 410
+    "p50": 237,
+    "p95": 242,
+    "p99": 242,
+    "max": 242
    },
    "raport": {
-    "p50": 469,
-    "p95": 500,
-    "max": 500
+    "p50": 183,
+    "p95": 196,
+    "p99": 196,
+    "max": 196
    },
    "finanse": {
-    "p50": 171,
-    "p95": 183,
-    "max": 183
+    "p50": 97,
+    "p95": 102,
+    "p99": 102,
+    "max": 102
    },
    "klienci_analiza": {
-    "p50": 481,
-    "p95": 505,
-    "max": 505
+    "p50": 143,
+    "p95": 146,
+    "p99": 146,
+    "max": 146
    },
    "obiekt_analiza": {
-    "p50": 152,
-    "p95": 175,
-    "max": 175
+    "p50": 60,
+    "p95": 66,
+    "p99": 66,
+    "max": 66
    },
    "podpowiedzi": {
-    "p50": 321,
-    "p95": 367,
-    "max": 367
+    "p50": 94,
+    "p95": 114,
+    "p99": 114,
+    "max": 114
    },
    "maszyny": {
     "urzadzen": 60,
-    "pomiarowNaSekunde": 270,
-    "procesorMsNaPomiar": 1.648,
-    "p50": 7,
-    "p95": 55,
-    "max": 117,
+    "pomiarowNaSekunde": 279,
+    "procesorMsNaPomiar": 1.579,
+    "p50": 4,
+    "p95": 43,
+    "p99": 85,
+    "max": 93,
     "recepcjaObok": {
-     "p50": 6,
-     "p95": 126,
-     "max": 126
+     "p50": 5,
+     "p95": 99,
+     "p99": 99,
+     "max": 99
     }
    },
    "izolacja": {
     "prob": 5,
     "przeciekow": 0
    },
-   "pamiecMB": 1758,
-   "bazyMB": 1438,
+   "pamiecMB": 3435,
+   "bazyMB": 1317,
    "poZerwaniu": {
-    "startMs": 109262,
+    "startMs": 25183,
     "wejsciaTeSame": true,
     "zapisyTeSame": true
    },
+   "bledowSerwera": 0,
    "odmowy": {
-    "zapiszMnie → 409": 40
+    "zapiszMnie → 409": 120
    }
   }
  ]

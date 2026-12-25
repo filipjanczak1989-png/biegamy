@@ -14,7 +14,7 @@ Można pokazać działającą siłownię: `node one/zywe/start.mjs --flagship`. 
 
 1. polityki prywatności i umowy powierzenia obejmujących rozrachunki, zapytania i identyfikatory,
 2. niezależnego odbioru bezpieczeństwa,
-3. przyłączenia choć jednej prawdziwej maszyny i jednego czytnika,
+3. przyłączenia choć jednej prawdziwej maszyny, czytnika i lustra,
 4. próby na docelowym serwerze,
 5. osoby, która odbierze telefon, gdy recepcja stanie.
 
@@ -53,24 +53,26 @@ Rynek: przychody branży fitness w Polsce według PKD 93.13.Z to około 1,5 mld 
 2. Plan od prawdziwego trenera na stanowisku, bez wymiany maszyn.
 3. Klient widzi wszystko, co klub o nim zapisał. Właściciel nie widzi tętna ani planu.
 4. Arena, w której wygrywa udział we własnym celu.
-5. Wiesław odpowiada z danych klubu, bez kosztu modelu językowego.
+5. Wiesław odpowiada z danych klubu, bez kosztu modelu językowego. Prowadzi serię przed lustrem, a po dwunastu godzinach idzie do domu.
 
 ### Słabości
 
 Brak płatności i faktur, brak aplikacji w sklepach, brak podłączonego sprzętu, brak wdrożeń, brak zespołu wsparcia. Każdy z wymienionych konkurentów ma to dziś.
 
-## Pakiety
+## Cztery warianty
 
-Pakiety są danymi, które operator zmienia w „Business Cloud”: funkcje, liczba lokalizacji, stanowisk i urządzeń, okres próbny. Bez cen.
+Propozycja do oceny Dyrektora. Warianty są danymi, które operator zmienia w „Business Cloud”, a klub widzi je w „Warianty” bez cen i bez przycisku zakupu.
 
-| Pakiet | Dla kogo | Czym różni się od poprzedniego |
-|---|---|---|
-| Trainer | trener z salą | karnety, rozrachunki, zapytania, opiekun powrotu |
-| Studio | studio treningowe | raporty, wejścia i identyfikatory, zajęcia na żywo, marka |
-| Gym | siłownia | serwis sprzętu, wiele lokalizacji |
-| Smart Gym | siłownia z maszynami w sieci | urządzenia i pomiary, czujniki obiektu |
-| Arena | klub z zajęciami rywalizacyjnymi | Studio Arena |
-| Enterprise | sieć | wszystko, bez granic w pakiecie |
+| | Studio Start | Studio Pro | Studio Smart | Studio Enterprise |
+|---|---|---|---|---|
+| Dla kogo | małe studio z zeszytem albo arkuszem | klub z recepcją, trenerami i siłownią | siłownia, która chce wyróżnić się maszynami | sieć, franczyza, własna domena |
+| Zakres | centrum właściciela, relacje, opieka i podpowiedzi | + rozrachunki, recepcja, serwis, zajęcia na żywo, marka, trening siłowy i lustro, wiele lokalizacji | + urządzenia, czujniki, Arena, Wiesław w klubie | te same funkcje, bez granic |
+| Granice | 300 klientów, 15 stanowisk, 1 lokalizacja, 5 urządzeń | 1500, 60, 3, 30 | 3000, 150, 5, 250 | bez granic w pakiecie |
+| Wymagania techniczne | komputer lub tablet i internet | + czytnik kodów, ekran na ścianie | + tablety, Smart Mirror, adaptery maszyn | jak Smart w każdym klubie, osobno umowa o serwer |
+| Nakład wdrożenia [założenie] | 1 dzień | 3 dni i tydzień opieki | 2–4 tygodnie | projekt etapami |
+| Główne ryzyko | wsparcie zjada niską opłatę | brak płatności online i kasy fiskalnej | sterowniki maszyn i kamera lustra czekają na odbiór | oczekuje SLA i historii wdrożeń, których nie mamy |
+
+Lustro jest w Pro, bo do samego prowadzenia serii wystarcza ekran i przeglądarka. Kamera i liczenie powtórzeń to już Smart.
 
 ## Model licencji i abonamentu
 
@@ -85,7 +87,7 @@ Pakiety są danymi, które operator zmienia w „Business Cloud”: funkcje, lic
 |---|---|---|
 | Serwer, 2 rdzenie i 4 GB | od około 20 zł brutto miesięcznie | [rynek], `hosting/HOSTING.md` |
 | Druga lokalizacja kopii | kilka do dwudziestu złotych miesięcznie | [założenie] |
-| Ile klubów mieści jeden serwer | 5 klubów po 1000 klientów płynnie; 20 dopiero po zadaniach 1 i 2 ([Skala](STUDIO-OS.md)) | [pomiar] na 4 rdzeniach, nie na najtańszym serwerze |
+| Ile klubów mieści jeden serwer | 20 klubów po 1000 klientów płynnie, 0,7 GB pamięci ([Skala](STUDIO-OS.md)) | [pomiar] na 4 rdzeniach, nie na najtańszym serwerze |
 | Wiesław w studiu | 0 zł: reguły na serwerze, żadne pytanie nie idzie do modelu | [pomiar] |
 | Wiesław z modelem językowym | nie liczę, dopóki nie ma dostawcy, zgody i pomiaru długości rozmów | — |
 | Wsparcie jednego klubu | 1,5 godziny miesięcznie po rozruchu, 3 godziny w pilotażu | [założenie] |
@@ -94,17 +96,18 @@ Pakiety są danymi, które operator zmienia w „Business Cloud”: funkcje, lic
 
 **Koszt jednego klubu to prawie w całości człowiek, nie serwer:** 1,5 × 120 zł i około 10 zł infrastruktury, razem 190 zł.
 
-### Warianty, bez zobowiązań
+### Propozycja abonamentów, bez zobowiązań
 
-Ceny są przykładami do rachunku. Żadna nie jest propozycją.
+Ceny netto za lokalizację są **przykładem do rachunku, nie ofertą**. Nikt ich nie zatwierdził i system ich nie zna.
 
-| Abonament netto za lokalizację [założenie] | Zostaje z klubu | Ile klubów pokrywa stałe koszty |
-|---|---|---|
-| 199 zł | 9 zł | 717 |
-| 399 zł | 209 zł | 31 |
-| 799 zł | 609 zł | 11 |
+| Wariant | Wsparcie miesięcznie [założenie] | Nasz koszt klubu | Przykładowy abonament [założenie] | Zostaje | Ile takich klubów pokrywa 6 450 zł stałych | Nasza praca przy wdrożeniu |
+|---|---|---|---|---|---|---|
+| Start | 0,5 godziny | 70 zł | 199 zł | 129 zł | 50 | 8 godzin, 960 zł |
+| Pro | 1,5 godziny | 190 zł | 449 zł | 259 zł | 25 | 32 godziny, 3 840 zł |
+| Smart | 3 godziny | 370 zł | 999 zł | 629 zł | 11 | 80–160 godzin, 9 600–19 200 zł |
+| Enterprise | 6 godzin | 730 zł | 1 990 zł | 1 260 zł | 6 | wycena osobna |
 
-Rachunek: (cena − 190 zł) i 6 450 zł podzielone przez resztę, w górę. Wniosek nie zależy od dokładnych kwot: **przy cenie z dolnej półki rynku wsparcie zjada cały przychód.** Opłaca się wyższa półka z maszynami i Areną albo wsparcie bez telefonu.
+Rachunek: godziny × 120 zł i 10 zł infrastruktury; potem 6 450 zł podzielone przez resztę, w górę. **Start sam się nie utrzyma**, jest drzwiami do Pro. Wdrożenie Smart musi być płatne osobno, bo zwraca się z abonamentu dopiero po 15–31 miesiącach.
 
 ## Sprzęt po stronie klubu
 
@@ -123,7 +126,7 @@ Koszt integracji jednego nowego modelu maszyny: 1–3 dni pracy adaptera i jeden
 
 ## Wdrożenie, wsparcie, aktualizacje
 
-- **Wdrożenie:** kreator w Studio OS prowadzi przez piętnaście kroków i sam sprawdza wejście, rezerwację i stanowisko. Założenie: jeden dzień z klubem i dwa krótkie telefony w pierwszym tygodniu.
+- **Wdrożenie:** kreator w Studio OS stawia salę, stanowiska, ofertę i dokumenty w jednym kroku, a potem prowadzi przez piętnaście punktów i sam sprawdza wejście, rezerwację i stanowisko. Założenie: jeden dzień z klubem i dwa krótkie telefony w pierwszym tygodniu.
 - **Aktualizacje:** jedna wersja dla wszystkich. Powrót do poprzedniej opisuje `hosting/POWROT.md`.
 - **Wsparcie:** zgłoszenia w Studio OS. Dostęp do ustawień klubu tylko po zgodzie właściciela, na czas, ze śladem. Danych klientów wsparcie nie widzi.
 
@@ -145,7 +148,8 @@ Jeden serwer i jedna osoba nie udźwigną obietnicy 99,9%. Klub ma na czas przer
 | Brak płatności cyklicznych | klub nie zrezygnuje z obecnego systemu | operator płatności przed grupą „Siłownia” |
 | Dane osobowe w większej skali | kara i utrata zaufania | prawnik i audyt przed pierwszym klubem |
 | Maszyny bez otwartego Bluetooth | pusta mapa sali | sprawdzić modele klubu przed umową |
-| Zapis na zajęcia wolniejszy z każdym klubem | 2 s w szczycie przy 5 klubach, 9 s przy 20 | zadania 1 i 2 z `hosting/WIELE-ORGANIZACJI.md` |
+| Nowy sposób zapisu dziennika wizyt | błąd dotknąłby wszystkich klubów, a starsze wydanie nie otworzy bazy | niezależny odbiór, kopia przed aktualizacją |
+| Kamera przy lustrze | dane o ruchu ciała, sprzeciw klientów | lustro działa bez kamery; kamera dopiero po ocenie skutków dla ochrony danych |
 | Uraz przy maszynie | roszczenie | system niczego nie steruje; opinia specjalisty i ubezpieczenie |
 
 ## Pilotaż w pięciu klubach
@@ -173,6 +177,48 @@ Co mówią źródła urzędowe:
 - Faktury dla konsumentów w KSeF są dobrowolne.
 
 Dla księgowej zostają: karnety i kasa fiskalna, stawki VAT poszczególnych usług, bony, zaliczki, numer KSeF w przelewach.
+
+## Gotowość do pilotażu
+
+| Obszar | Stan | Co potwierdza |
+|---|---|---|
+| Funkcje klubu, siła, lustro bez kamery, Wiesław | działa w laboratorium | testy, próby Chromium, klub Flagship |
+| 20 klubów na serwerze | zmierzone na komputerze pomiarowym | `hosting/POMIAR-STUDIA.json` |
+| Docelowy serwer | nie sprawdzony | — |
+| Prawdziwe maszyny, czytnik, lustro | nie podłączone | lokalna Astra |
+| Liczenie powtórzeń kamerą | nie istnieje; laboratorium używa symulatora | — |
+| Niezależny odbiór bezpieczeństwa | nie zrobiony | — |
+| Dokumenty prawne | nie zrobione | lista niżej |
+| Wsparcie | jedna osoba | — |
+
+**Wynik: gotowe do pokazu, niegotowe do pilotażu z prawdziwymi klientami.**
+
+### Co blokuje pierwszą sprzedaż
+
+| Nr | Zadanie | Kto | Skończone, gdy |
+|---|---|---|---|
+| 1 | Polityka prywatności i umowa powierzenia obejmują siłownię, plany siłowe i lustro | Dyrektor i prawnik | podpisany tekst; wtedy można zdjąć blokadę „tylko laboratorium” |
+| 2 | Niezależny odbiór bezpieczeństwa i nowego dziennika wizyt | odbiorca spoza zespołu | raport bez otwartych uwag krytycznych |
+| 3 | Jedna maszyna, jeden czytnik i jedno lustro przez kontrakt urządzeń | lokalna Astra | wynik zgodny z konsolą maszyny w granicy 2% przez 7 dni |
+| 4 | Próba na docelowym serwerze, z powrotem z kopii | Klaudiusz I | `pomiar-studia.mjs 5x1000` na tym serwerze i odtworzona kopia |
+| 5 | Sprzedaż i kasa: operator płatności albo decyzja, że klub zostaje przy swojej kasie | Dyrektor i księgowa | decyzja na piśmie |
+| 6 | Druga osoba do serwera i wsparcia | Dyrektor | dyżur obsadzony na godziny pracy klubu |
+| 7 | Złożenie gałęzi w jedno wydanie | Klaudiusz I | pełny odbiór na wspólnym drzewie |
+
+### Do sprawdzenia przez prawnika i specjalistów
+
+To lista pytań, nie ocena zgodności.
+
+1. RODO: role klubu i BiegaMy, umowa powierzenia, podstawy i czas przechowywania wejść, planów siłowych i zapytań.
+2. Czy historia ciężarów i odczucie wysiłku (RPE, RIR) może w danym użyciu być daną o zdrowiu.
+3. Ocena skutków dla ochrony danych: lustro z kamerą, mapa sali na żywo, identyfikatory.
+4. Oznaczenie Wiesława jako programu i obowiązki z AI Act, także dla przyszłego głosu i modelu językowego.
+5. Trening siłowy: granica między poradą sportową a medyczną, odpowiedzialność za uraz, ubezpieczenie, instrukcja przy stanowisku.
+6. Regulaminy klubów, odnowienia i wypowiedzenie umów z konsumentem. Wzory w kreatorze to przykłady.
+7. Kasa fiskalna, stawki VAT, bony, KSeF.
+8. Osoby niepełnoletnie w siłowni i zgoda opiekuna.
+9. Prawa do wizerunku Wiesława, głosu, nazwy i czcionek.
+10. Dostępność cyfrowa ekranów wspólnych i aplikacji.
 
 ## Decyzje Dyrektora
 

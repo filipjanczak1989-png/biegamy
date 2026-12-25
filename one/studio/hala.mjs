@@ -23,7 +23,7 @@ export function halaStudia(db,{zegar,dziennik,obiekt,karnety,urzadzenia}){
     return obiekt.stanowiska(k.org).filter(s=>!s.wycofane&&k.miejsca.includes(s.lokalizacja)).map(s=>{
       const w=cz.find(x=>x.stanowisko===s.id),r=rez.find(x=>x.stanowisko===s.id&&x.od<=t.minuta&&t.minuta<x.do),n=rez.filter(x=>x.stanowisko===s.id&&x.od>t.minuta)[0],z=zaj.find(x=>x.t.sala===s.sala),g=obiekt.otwarteW(k.org,s.lokalizacja,t.dzien),u=urz.filter(x=>x.stanowisko===s.id&&x.zeton),zywe=u.filter(x=>urzadzenia.stanUrzadzenia(x)),blad=zywe.some(x=>['blad','serwis'].includes(urzadzenia.stanUrzadzenia(x).stan)||raporty.get(klucz(k.org,x.id))?.blad),ogr=sprzet.some(x=>x.stanowisko===s.id&&x.stan==='ograniczony')
       const zamkniete=!g||t.minuta<g[0]||t.minuta>=g[1]
-      const stan=wyl.has(s.id)||blad?'awaria':zamkniete&&!w?'niedostepne':w?.stan==='trwa'||sesje.has(s.id)||z||r?.stan==='obecny'?'uzywane':w||r?'oczekuje':n&&n.od-t.minuta<=30?'zarezerwowane':'wolne'
+      const stan=wyl.has(s.id)||blad?'awaria':zamkniete&&!w?'niedostepne':w?.stan==='trwa'||sesje.has(s.id)||z||r?.stan==='obecny'||urzadzenia.plus.gosc?.(k.org,s.id)?'uzywane':w||r?'oczekuje':n&&n.od-t.minuta<=30?'zarezerwowane':'wolne'
       return {id:s.id,nazwa:s.nazwa,rodzaj:s.rodzaj,lokalizacja:s.lokalizacja,sala:s.sala,stan,opis:STANY[stan],powod:wyl.get(s.id)??(blad?'Urządzenie zgłasza błąd':z?'Zajęcia: '+z.t.nazwa:zamkniete&&!w?'Poza godzinami otwarcia':null),konto:w?.konto??sesje.get(s.id)??r?.konto??null,trening:w??null,nastepna:n?naGodzine(n.od):null,ograniczone:ogr,
         bezSygnalu:w?.stan==='trwa'&&u.length>0&&!zywe.length,pomiar:zywe.map(x=>pomiary.get(klucz(k.org,x.id))).find(p=>p&&zegar()-p.czas<CISZA_MS)??null}
     })
@@ -86,6 +86,7 @@ export function halaStudia(db,{zegar,dziennik,obiekt,karnety,urzadzenia}){
       wymagaj(k.miejsca.includes(st.lokalizacja),403)
       const s=stany({...k,miejsca:[st.lokalizacja]}).find(x=>x.id===st.id)
       wymagaj(s&&(s.stan==='wolne'||s.konto===w.konto&&!s.trening&&s.stan!=='awaria'),409,'To stanowisko nie jest teraz wolne.')
+      if(w.zrodlo==='sila')urzadzenia.plus.przenies(k.org,w.id,st)
       db.prepare("UPDATE studio_przydzialy SET stanowisko=? WHERE org=? AND id=? AND stan IN ('czeka','trwa')").run(st.id,k.org,w.id)
       dziennik(k,'trening.przeniesiony',st.id)
       return {stanowisko:st.nazwa}

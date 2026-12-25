@@ -1,7 +1,8 @@
 import './bramka-mutacji.mjs'
-import {readFileSync,writeFileSync} from 'node:fs'
+import {readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
-import {przebieg,sprawdz} from './genesis/przebieg.mjs'
+import {przebieg,usterka} from './genesis/przebieg.mjs'
+import {samWzorce} from './wzorce-usterek.mjs'
 
 // Celowe usterki w tym, co doszło po Feature Parity II: rozmowa pod treningiem, dziennik aktywności, wykonanie planu, warsztat trenera,
 // forma, żywienie i styki między nimi. Testy muszą wykryć każdą. Czwarty element wskazuje plik testów uruchamiany najpierw.
@@ -194,7 +195,7 @@ const lista=[
   ["zawody.mjs","      if(b<pierwszy)return null\n","",X],
   ["zawody.mjs","d.oficjalny>0&&","",X],
   ["zawody.mjs","u.protocol==='https:'&&","",X],
-  ["analiza.mjs","w.stan==='ukończony'&&w.wynik","w.wynik||w.stan==='DNF'",X],
+  ["analiza.mjs","const zawody=starty(p,s,z).filter(w=>w.stan==='ukończony'&&w.wynik)","const zawody=starty(p,s,z).filter(w=>w.wynik||w.stan==='DNF')",X],
   ["analiza.mjs","v.metry>=Math.floor(m)&&","",X],
   ["samodzielny.mjs","!z.trener||odbiorca&&w.odbiorca===odbiorca","true",X],
   // Jadłospis i zakupy.
@@ -332,6 +333,7 @@ const lista=[
   ["design3/one.css",'@import url("./sport.css");\n',"",WY],
   ["design3/motyw.mjs","==='jasny'","==='ciemny'",WY]
 ]
+samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 // Świadomie poza listą, bo zepsuty kod zachowuje się tak samo. To drugi zamek za innym albo warunek, którego nic dziś nie spełnia:
 // - autor i okres zgody przy odpowiedziach trenera (treningu z innej współpracy trener i tak nie dostaje),
 // - stan „odwołano” przy rozmowie pod odcinkami (plik wskazuje wersję, a odwołanie jest nową wersją),
@@ -350,10 +352,7 @@ let przezyly=0
 for(const [i,[plik,z,na,najpierw]] of wybrane.entries()){
   const adres=new URL(plik,import.meta.url),oryginal=readFileSync(adres,'utf8')
   if(oryginal.split(z).length!==2)throw Error('Wzorzec mutacji niejednoznaczny: '+plik+' '+z.slice(0,60))
-  writeFileSync(adres,oryginal.replace(z,()=>na))
-  let w
-  try{w=await sprawdz([najpierw,...testy.filter(x=>x!==najpierw)].map(n=>()=>przebieg([adresTestu(n)])))}
-  finally{writeFileSync(adres,oryginal)}
+  const w=await usterka(adres,oryginal,oryginal.replace(z,()=>na),[najpierw,...testy.filter(x=>x!==najpierw)].map(n=>()=>przebieg([adresTestu(n)])))
   if(!w.wykryta)przezyly++
   console.log(od+i,w.opis,plik,z.slice(0,80).replace(/\n/g,' '))
 }

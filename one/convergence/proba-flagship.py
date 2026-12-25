@@ -44,6 +44,8 @@ def przejdz(p, kto):
         czasy[n] = round((time.time() - t) * 1000)
         tekst = p.locator('.studio-ekran').inner_text()
         assert 'Nie udało się odczytać' not in tekst and 'nie ma dostępu' not in tekst, (kto, n, tekst[:300])
+        ucieta = p.evaluate("[...document.querySelectorAll('.studio-miary strong')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.textContent)")
+        assert not ucieta, (kto, n, 'ucięte liczby', ucieta)
         foto(p, kto + '-' + re.sub(r'\W+', '-', n.lower()))
     najwolniejsze = sorted(czasy.items(), key=lambda x: -x[1])[:3]
     print(kto, len(czasy), 'ekranów, najwolniejsze:', najwolniejsze)
@@ -76,6 +78,19 @@ def main():
                             time.sleep(3)
                             P.ekran(w, 'Mapa')
                         assert len(re.findall('W użyciu', w.locator('.studio-ekran').inner_text())) >= 5
+                        # Lustra pracują: ktoś ma trening siłowy, a mapa mówi to słowem.
+                        for _ in range(20):
+                            m = w.locator('.studio-ekran').inner_text()
+                            if re.search(r'Smart Mir\S* \d\s+W użyciu', m):
+                                break
+                            time.sleep(3)
+                            P.ekran(w, 'Mapa')
+                        else:
+                            raise AssertionError('żadne lustro nie pracuje: ' + m[:1500])
+                        # Klub całodobowy ma w kreatorze godzinę zamknięcia, którą formularz przyjmuje.
+                        P.ekran(w, 'Kreator klubu')
+                        P.klik(w, 'Pokaż, co powstanie')
+                        expect(w.get_by_role('heading', name='Powstanie')).to_be_visible()
                         przejdz(w, 'wlascicielka')
                         for kto, klucz, przycisk, rozmiar in [('Maks', 'manager', 'Studio OS', (1360, 900)), ('Sewer', 'technik', 'Studio OS', (1360, 900)), ('Fela', 'ksiegowosc', 'Studio OS', (1360, 900)), ('Lena', 'trenerka', 'Zajęcia w studiu', (1360, 900)), ('Ola', 'klientka', 'Moje studio', (390, 844))]:
                             przejdz(wejdz(b, url, kto, przycisk, *rozmiar), klucz)

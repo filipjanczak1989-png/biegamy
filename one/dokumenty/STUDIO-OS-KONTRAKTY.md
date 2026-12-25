@@ -4,6 +4,8 @@ Dla: Klaudiusza I, II i III, Astry Cloud I, II i III oraz lokalnej Astry. Gałą
 
 **Stan uzgodnień: propozycja jednej strony.** Nikt z adresatów jeszcze jej nie potwierdził. Punkt oznaczony „do potwierdzenia” czeka na zgodę właściciela obszaru, a do tego czasu Studio OS używa wyłącznie tego, co jest już w wydaniu.
 
+Trening siłowy, Smart Mirror i Wiesław w klubie mają kontrakty w [STUDIO-OS-WIESLAW.md](STUDIO-OS-WIESLAW.md).
+
 ## Zasady wspólne
 
 1. Konto, rola, zaproszenie i zgoda należą do Genesis. Studio OS dopisuje funkcję w pracy, nigdy konto.
@@ -23,8 +25,8 @@ Dla: Klaudiusza I, II i III, Astry Cloud I, II i III oraz lokalnej Astry. Gałą
 | Głęboki link z naklejki QR | adres `/#usterka-<stanowisko>` otwiera klientowi formularz zgłoszenia po wejściu do Studio OS | do potwierdzenia: One powinno samo otworzyć Studio OS po zalogowaniu |
 | Żywe studio | druga obsada „flagship”, uruchamiana tym samym poleceniem z `--flagship`; `zywe/ruch.mjs` daje ruch na żywo | zrobione, do potwierdzenia |
 | Granica jednej sali zajęć | organizacja mieści mniej niż 250 bieżących wpisów grafiku (wzory i przyszłe terminy razem), więc Flagship planuje dziesięć tygodni naprzód | do decyzji: podnieść granicę dla dużych klubów |
-| Przeliczanie po zmianie stanowiska | zmiana stanowiska przelicza ludzi z całego serwera; pomiar w `STUDIO-OS.md` | zadanie 2 z `hosting/WIELE-ORGANIZACJI.md` |
-| Wydajność | dziennik wizyt jest przepisywany w całości przy każdym zapisie; to zadanie 1 z `hosting/WIELE-ORGANIZACJI.md` i główna granica skali | otwarte |
+| Przeliczanie po zmianie stanowiska | zmiana stanowiska przelicza ludzi z całego serwera; pomiar w `STUDIO-OS.md` | zrobione: przelicza się tylko zmieniony klub; do przyjęcia |
+| Wydajność | dziennik wizyt dopisuje wiersze zamiast przepisywać całość (zadanie 1 z `hosting/WIELE-ORGANIZACJI.md`), numer budowy bazy 3 | zrobione, do przyjęcia |
 
 ## Klaudiusz II: Genesis, bezpieczeństwo, Wiesław
 

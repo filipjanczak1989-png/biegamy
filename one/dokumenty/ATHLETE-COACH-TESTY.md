@@ -59,3 +59,39 @@ Dane próby liczyły „60 i 61 dni temu” jako wielokrotność 24 godzin. 25.1
 ## Czego nie sprawdzono
 
 Prawdziwego telefonu, czytnika ekranu, Windows, drukarki, wieloletnich dzienników, wielu trenerów pracujących naraz pod obciążeniem.
+
+# Professional 4.0
+
+## Co sprawdza regresja
+
+- Pełny zestaw `node --test` i wszystkie próby Chromium z listy `convergence/proby.mjs` (50 pozycji, w tym nowe `przebieg` i `sezon`).
+- Niezależne rachunki: `nauka-okresow.test.mjs`, `przebieg.test.mjs`, `laboratorium-sportu.test.mjs`. Wzorce policzono na kartce albo drugą, prostą drogą.
+- Pliki FIT, aktywność i trening, odczytuje oficjalny `garmin-fit-sdk`.
+- Dwa równoczesne zapisy tego samego planu: jeden wchodzi, drugi dostaje konflikt. Rok i zmiana czasu: `pro4.test.mjs`.
+
+## Wydajność na komputerze prób
+
+Mediana z pięciu pytań, cały serwer przez HTTP. `node convergence/pomiar-zespolu.mjs 500`.
+
+| Osób | Zespół | Poranny przegląd | Kalendarz zespołu, 4 tygodnie | Podsumowanie grupy |
+| --- | --- | --- | --- | --- |
+| 10 | 14 ms | 13 ms | 27 ms | 22 ms |
+| 50 | 48 ms | 43 ms | 41 ms | 81 ms |
+| 100 | 81 ms | 87 ms | 39 ms | 158 ms |
+| 250 | 203 ms | 264 ms | 47 ms | 411 ms |
+| 500 | 416 ms | 415 ms | 51 ms | 808 ms |
+
+Kalendarz pokazuje 25 osób na stronie, więc jego czas prawie nie rośnie. Podsumowanie grupy liczy wszystkich i przy 500 osobach trwa niecałą sekundę.
+
+## Co wykrył pierwszy pełny odbiór (`13d3e55f`)
+
+1422 testy, 4 czerwone. Trzy odczyty sprawdzały treść pytania przed rolą, więc właściciel dostawał 400 zamiast odmowy. Danych nie widział. Rejestr izolacji przypisywał nowym odczytom dowód, którego próby nie dawały. Do prób doszły dane, które go dają, a limit odczytów bez dowodu został bez zmian. Czwarty test pilnował liczby prób.
+
+## Celowe usterki
+
+Szesnaście zmian psujących nowy kod, po jednej naraz, na osobnej kopii. Pierwszy przebieg: dziesięć złapanych, sześć przeszło (wzrost i tydzień lżejszy w sezonie, zamiana bloków z nadmiarowym numerem, czasy World u trenera, dni przed nami w „połowie planu”, źle dobrany wzorzec w FIT). Kod był poprawny, brakowało testów. Po ich dopisaniu wszystkie są wykrywane.
+
+## Co wykrył drugi pełny odbiór (`59f9d19d`)
+
+1423 testy: 1421 zielonych, 1 pominięty (Windows), 1 czerwony. Kalendarz zespołu oddawał trenerowi nazwę jego własnej grupy także wtedy, gdy w grupie był tylko dawny zawodnik. Planu, treningów ani danych o zdrowiu tam nie było. Teraz taka nazwa znika, tak jak w panelu zespołu. Z 50 prób 49 było zielonych, czerwone `przejscie` szukało tekstu z dokładną wielkością liter.
+

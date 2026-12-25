@@ -85,5 +85,10 @@ export const MAPA_STUDIA={
   studio_sieci_studia:obiektu('siec,org,finanse,czas','Kluby w sieci, tylko organizacje'),
   studio_firma:obiektu('org,nazwa,nip,adres,rodzaj,wersja','Dane firmy prowadzącej klub'),
   studio_proby:obiektu('org,co,wynik,czas','Wyniki prób wdrożenia, bez danych osób'),
+  studio_sila_plany:{kolumny:'org,id,nazwa,cel,opis,bloki,autor,widoczny,aktywny,wersja',zamien:bezOsoby('studio_sila_plany','autor'),kopia:{etykieta:'Plany siłowe, które ułożono pod Twoim nazwiskiem',gdzie:'autor=:k',wiersz:r=>({nazwa:r.nazwa,cel:r.cel,opis:r.opis,bloki:j(r.bloki)})}},
+  studio_sila_przypisania:{kolumny:'org,id,plan,konto,zajecia,trener,pokaz,czas',usun:'konto=:k',zamien:bezOsoby('studio_sila_przypisania','trener'),kopia:zwykla('Plany siłowe przypisane w studiu',['id','trener'])},
+  studio_sila_sesje:{kolumny:'org,id,konto,plan,nazwa,stanowisko,serie,stan,dzien,czas,koniec',usun:'konto=:k',kopia:{etykieta:'Treningi siłowe w studiu',gdzie:'konto=:k',wiersz:r=>({nazwa:r.nazwa,dzien:r.dzien,koniec:r.koniec,serie:j(r.stan).wyniki})}},
+  studio_sila_ciezary:{kolumny:'org,konto,cwiczenie,kg,czas',usun:'konto=:k',kopia:zwykla('Twoje ciężary w planach siłowych')},
+  studio_wieslaw:obiektu('org,dane,wersja','Ustawienia Wiesława w klubie, bez danych osób'),
   studio_dziennik:{kolumny:'nr,org,czas,konto,czynnosc,cel',zamien:bezOsoby('studio_dziennik','konto','cel'),kopia:{etykieta:'Twoje czynności w Studio OS',gdzie:'konto=:k',wiersz:r=>({czas:r.czas,czynnosc:r.czynnosc})}}
 }

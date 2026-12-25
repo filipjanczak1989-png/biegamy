@@ -27,10 +27,10 @@ test('Cykl • zmiana czasu, wyjątek, konflikt jednego dnia, uprawnienia i atom
     for(const x of [{od:'2026-02-31'},{tygodnie:0},{tygodnie:13},{wyjatki:['2026-03-30']}])
       assert.throws(()=>szef('cyklGrafiku',{...q,...x}),{kod:400})
     assert.throws(()=>szef('cyklGrafiku',{...q,org:'fit'}),{kod:403})
-    const zapis=db.utrwal
-    db.utrwal=()=>{throw Error('dysk')}
+    const zapis=db.utrwal,dopis=db.dopiszWizyty
+    db.dopiszWizyty=db.utrwal=()=>{throw Error('dysk')}
     assert.throws(()=>szef('cyklGrafiku',q),/dysk/)
-    db.utrwal=zapis
+    db.utrwal=zapis;db.dopiszWizyty=dopis
     assert.equal(szef('studio').zajecia.length,2)
     assert.equal(szef('cyklGrafiku',q).dodano,3)
     assert.equal(szef('cyklGrafiku',q).dodano,0)

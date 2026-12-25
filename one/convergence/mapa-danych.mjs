@@ -85,6 +85,8 @@ export const MAPA={
       kopia:zwykla('Propozycje Wiesława','konto=:k',{pomin:['id','typ','polecenie','kod']})},
     // Preferencje zatwierdzone przez osobę (etap 8). Bez danych o zdrowiu: zapis ich nie przyjmuje.
     czeslaw_preferencje:{kolumny:'org,konto,rodzaj,wartosc,zrodlo,zapisano,potwierdzono',usun:'konto=:k',kopia:zwykla('Co Wiesław o Tobie pamięta','konto=:k')},
+    // Żarty, które osoba już słyszała (osobowość Wiesława): same identyfikatory zdań, żeby się nie powtarzać.
+    czeslaw_zarty:{kolumny:'org,konto,zart,czas',usun:'konto=:k',kopia:zwykla('Żarty Wiesława, które już padły','konto=:k')},
     // Decyzje o podpowiedziach Wiesława (etap 10): tylko klucz sytuacji i decyzja, bez treści i bez nazw innych osób.
     czeslaw_podpowiedzi:{kolumny:'org,konto,rola,klucz,rodzaj,stan,pokazano,rozstrzygnieto,odlozono_do',usun:'konto=:k',kopia:zwykla('Twoje decyzje o podpowiedziach Wiesława','konto=:k',{pomin:['klucz','odlozono_do']})},
     urzadzenia_push:{kolumny:'org,konto,id,skrot,adres,p256dh,auth,od,bledy',usun:'konto=:k',
@@ -147,8 +149,13 @@ export const MAPA={
   serie:{
     kroki:{kolumny:'k,nr',usun:"substr(k,1,instr(k,'/')-1) IN (SELECT value FROM json_each(:numery))",
       kopia:{etykieta:'Potwierdzone kroki serii',gdzie:"substr(k,1,instr(k,'/')-1) IN (SELECT value FROM json_each(:numery))",wiersz:r=>({tydzien_i_dzien:r.k.slice(r.k.indexOf('/')+1),krok:r.nr})}},
-    // Jeden dokument z profilami, wizytami i odmowami. Czyści go One w pamięci (zapomnij), a w kopii zapasowej oczyscMigawke.
-    migawka:{kolumny:'id,nr,dane',zostaje:{dane:'Numer trenera przy decyzjach w cudzym planie'},dokument:true}
+    // Odmowy, a w bazie sprzed trzeciej wersji także profile i wizyty. Czyści go One w pamięci (zapomnij), a w kopii zapasowej oczyscMigawke.
+    migawka:{kolumny:'id,nr,dane',zostaje:{dane:'Numer trenera przy decyzjach w cudzym planie'},dokument:true},
+    // Wizyta zostaje dla liczby zajęć, a osoba zamienia się w losowy znak, jeden na organizację.
+    wizyty:{kolumny:'nr,org,klient,wpis',zamien:`UPDATE wizyty SET wpis=json_set(wpis,'$.klient',json_extract(:znaki,'$."'||org||'"')),klient=json_extract(:znaki,'$."'||org||'"') WHERE klient=:k`,
+      kopia:{etykieta:'Wizyty w studiu',gdzie:'klient=:k',wiersz:r=>bez(JSON.parse(r.wpis),'klient','org')}},
+    profile:{kolumny:'zakres,dane',usun:'zakres IN (SELECT value FROM json_each(:numery))',zostaje:{dane:'Numer trenera przy decyzjach w cudzym planie'},
+      kopia:{etykieta:'Plan tygodniowy i jego zmiany',gdzie:'zakres IN (SELECT value FROM json_each(:numery))',wiersz:(r,m)=>planOsoby(JSON.parse(r.dane),m)}}
   },
   // Kolejność ma znaczenie: najpierw to, co zależy od wpisów osoby, potem wpisy, numer profilu na końcu.
   heritage:{
@@ -245,6 +252,7 @@ export const DANE_O_ZDROWIU={
     {tabela:'dawne',gdzie:"konto=:k AND rodzaj='trening' AND coalesce(json_extract(dane,'$.komentarz'),json_extract(dane,'$.trener')) IS NOT NULL",popraw:bezNotatki}]},
   zywienie:{klub:[{tabela:'zdarzenia',gdzie:"konto=:k AND rodzaj IN ('posilek','porcja','etykieta')"},{tabela:'prywatna_kuchnia',gdzie:'konto=:k'},{tabela:'jadlospis',gdzie:'konto=:k'},{tabela:'zakupy',gdzie:'konto=:k'},{tabela:'teczka_osoby',gdzie:"konto=:k AND rodzaj='nawodnienie'"}]}
 }
+const planOsoby=(p,m)=>({...bez(p,'zakres','szkic','okresZgody','okresPlanu','okresTreningow'),historia:(p.historia??[]).map(h=>({...h,autor:m(h.autor,'trener')}))})
 // Kolejność plików: numery profili leżą w heritage, więc ten plik jest ostatni. Przerwane czyszczenie da się wznowić.
 export const PLIKI=['klub','proba','serie','heritage']
 
@@ -261,10 +269,9 @@ export function oczyscMigawke(dane,{konto,numery,znak}){
 export function kopiaMigawki(dane,{konto,numery},m){
   if(!dane||Array.isArray(dane))return []
   const nr=new Set(numery.map(Number)),wynik=[]
-  const profile=(dane.profile??[]).filter(p=>nr.has(p.zakres)).map(p=>({...bez(p,'zakres','szkic','okresZgody','okresPlanu','okresTreningow'),
-    historia:(p.historia??[]).map(h=>({...h,autor:m(h.autor,'trener')}))}))
+  const profile=(Array.isArray(dane.profile)?dane.profile:[]).filter(p=>nr.has(p.zakres)).map(p=>planOsoby(p,m))
   if(profile.length)wynik.push({sekcja:'Plan tygodniowy i jego zmiany',wiersze:profile})
-  const wizyty=(dane.wizyty??[]).filter(w=>w.klient===konto).map(w=>bez(w,'klient','org'))
+  const wizyty=(Array.isArray(dane.wizyty)?dane.wizyty:[]).filter(w=>w.klient===konto).map(w=>bez(w,'klient','org'))
   if(wizyty.length)wynik.push({sekcja:'Wizyty w studiu',wiersze:wizyty})
   return wynik
 }

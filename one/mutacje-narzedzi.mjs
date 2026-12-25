@@ -1,7 +1,8 @@
 import './bramka-mutacji.mjs'
-import {readFileSync,writeFileSync} from 'node:fs'
+import {readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
-import {przebieg,sprawdz} from './genesis/przebieg.mjs'
+import {przebieg,usterka} from './genesis/przebieg.mjs'
+import {samWzorce} from './wzorce-usterek.mjs'
 
 // Celowe usterki w kalendarzu okresu, wspólnej zmianie wielu treningów, teczce, sprzęcie, starcie, sile, eksporcie i filtrach zespołu.
 // Uruchamiać w osobnej kopii katalogu, bo sterownik na chwilę zmienia pliki.
@@ -35,16 +36,14 @@ const lista=[
   ["zespol-trenera.mjs","    if(PORZADKI[sortuj])wybrane.sort(","    if(false)wybrane.sort(",N],
   ["zespol-trenera.mjs","Object.hasOwn(PORZADKI,sortuj)&&","",N]
 ]
+samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 const testy=[O,T,N],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
 for(const [plik,z] of lista)if(readFileSync(new URL(plik,import.meta.url),'utf8').split(z).length!==2)throw Error('Wzorzec mutacji niejednoznaczny: '+plik+' '+z.slice(0,60))
 for(const n of testy)if(!(await przebieg([adresTestu(n)])).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)
 let przezyly=0
 for(const [plik,z,na,najpierw] of lista){
   const adres=new URL(plik,import.meta.url),oryginal=readFileSync(adres,'utf8')
-  writeFileSync(adres,oryginal.replace(z,()=>na))
-  let w
-  try{w=await sprawdz([najpierw,...testy.filter(x=>x!==najpierw)].map(n=>()=>przebieg([adresTestu(n)])))}
-  finally{writeFileSync(adres,oryginal)}
+  const w=await usterka(adres,oryginal,oryginal.replace(z,()=>na),[najpierw,...testy.filter(x=>x!==najpierw)].map(n=>()=>przebieg([adresTestu(n)])))
   if(!w.wykryta)przezyly++
   console.log(w.opis,plik,z.slice(0,80).replace(/\n/g,' '))
 }

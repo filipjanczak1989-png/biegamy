@@ -2,12 +2,11 @@
 // Studio OS nigdy niczego nie wysyła. Podpowiedź to powód i szkic słów, a rozmowę prowadzi człowiek.
 // Zdrowia, treningów i samopoczucia te reguły nie znają: widzą wizyty, karnety i to, co osoba sama powiedziała studiu.
 import {randomBytes} from 'node:crypto'
-import {wymagaj,pola,tekst,liczba,zListy,kluczOk,dzienOk,dodajDni,wPolsce,roznicaDni,numer} from './wspolne.mjs'
+import {wymagaj,pola,tekst,liczba,zListy,kluczOk,dzienOk,dodajDni,wPolsce,roznicaDni,numer,bezZdrowia} from './wspolne.mjs'
 
 export const ETAPY=Object.freeze({nowy:'Nowe zapytanie',rozmowa:'Po rozmowie',umowiony:'Umówiona próba',proba:'Po próbie',oferta:'Dostał ofertę',klient:'Został klientem',nie:'Nie teraz'})
 export const ZRODLA=Object.freeze({telefon:'Telefon',strona:'Strona',recepcja:'Wizyta w klubie',polecenie:'Polecenie',wydarzenie:'Wydarzenie',firma:'Firma',inne:'Inne'})
 const KONTAKTY=['telefon','wiadomosc','spotkanie','oferta','notatka'],PRZECHOWANIE_DNI=365,PROG=5
-const ZDROWIE=/\b(chor[oyau]|ci[aą]ż|kontuzj|operacj|lek[iaó]|nadci[sś]n|cukrzyc|depresj|diagnoz|rehabilit|b[oó]l\b|serc)/i
 export function relacjeStudia(db,{zegar,dziennik,obiekt,karnety}){
   db.exec(`CREATE TABLE IF NOT EXISTS studio_leady(org TEXT NOT NULL,id TEXT NOT NULL,nazwa TEXT NOT NULL,kontakt TEXT NOT NULL,zrodlo TEXT NOT NULL,etap TEXT NOT NULL,opiekun TEXT,zgoda_kontakt INTEGER NOT NULL,zgoda_oferty INTEGER NOT NULL,konto TEXT,polecil TEXT,nastepny TEXT,powod TEXT,proba TEXT,utworzono INTEGER NOT NULL,zmieniono INTEGER NOT NULL,wersja INTEGER NOT NULL,PRIMARY KEY(org,id)) STRICT;
   CREATE TABLE IF NOT EXISTS studio_leady_wpisy(nr INTEGER PRIMARY KEY,org TEXT NOT NULL,lead TEXT NOT NULL,rodzaj TEXT NOT NULL,tekst TEXT NOT NULL,kto TEXT,czas INTEGER NOT NULL) STRICT;
@@ -26,16 +25,10 @@ export function relacjeStudia(db,{zegar,dziennik,obiekt,karnety}){
     db.prepare('DELETE FROM studio_leady WHERE org=? AND zmieniono<?').run(org,stare)
   }
   const wpis=(k,id,rodzaj,t)=>db.prepare('INSERT INTO studio_leady_wpisy(org,lead,rodzaj,tekst,kto,czas) VALUES(?,?,?,?,?,?)').run(k.org,id,rodzaj,t,k.konto,zegar())
-  const bezZdrowia=t=>{wymagaj(!ZDROWIE.test(t),400,'Nie zapisuj tu zdrowia. Takie rozmowy zostają między klientem a trenerem.');return t}
   const pracownikOk=(k,konto)=>wymagaj(k.port.konta().some(o=>o.konto===konto&&o.role.some(r=>['wlasciciel','pracownik','trener'].includes(r))),404)
   const widok=(k,x)=>({id:x.id,nazwa:x.nazwa,kontakt:x.kontakt,zrodlo:x.zrodlo,etap:x.etap,opiekun:x.opiekun?k.port.nazwaKonta(x.opiekun):null,zgodaKontakt:!!x.zgoda_kontakt,zgodaOferty:!!x.zgoda_oferty,konto:x.konto,zPolecenia:!!x.polecil,nastepny:x.nastepny,powod:x.powod,proba:x.proba,utworzono:x.utworzono,zmieniono:x.zmieniono,wersja:x.wersja})
   const wszedzie=k=>({...k,miejsca:obiekt.lokalizacje(k.org).map(l=>l.id)})
-  function wizyty(k){
-    const m=new Map()
-    for(const w of karnety.wejsciaDnia(wszedzie(k),'2000-01-01',dzis())){const l=m.get(w.konto)??[];l.push(w.dzien);m.set(w.konto,l)}
-    for(const l of m.values())l.sort()
-    return m
-  }
+  const wizyty=k=>karnety.dniWizyt(wszedzie(k),dzis())
   // Początek to pierwszy karnet albo pierwsza wizyta, cokolwiek było wcześniej.
   function poczatki(k,w=wizyty(k)){
     const m=new Map()

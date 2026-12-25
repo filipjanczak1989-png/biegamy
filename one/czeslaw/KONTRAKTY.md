@@ -18,6 +18,7 @@ To, co wraca z polecenia `czeslaw`. Sprawdza ją `sprawdzOdpowiedz(o)` (pusta li
 | `czesci` | lista `{rodzaj, tekst}` | `fakt`, `hipoteza`, `brak`, `rekomendacja`, `uwaga`, `granica`, zawsze w tej kolejności; `brak` (czego w danych nie ma) i `granica` (czego nie wolno wnioskować) doszły w etapie 9 |
 | `puenta` | tekst | jedno zdanie od Wiesława; bez liczb, nigdy przy zdrowiu ani przy tekście modelu |
 | `zdrowie` | `true` | odpowiedź użyła danych o zdrowiu; nie jest zapisywana |
+| `pilne` | `true` | człowiek zgłosił objaw, przy którym trzeba się zatrzymać teraz; zawsze razem z `zdrowie` |
 | `propozycja` | `{id, opis}` | zmiana czeka na decyzję człowieka |
 | `world` | `{metry, tempo, zrodlo}` | ustawienia treningu dla World; start należy do człowieka |
 | `ai` | obiekt | oznaczenie treści wygenerowanej; tylko przy `zrodlo: model` |
@@ -125,3 +126,12 @@ z `czeslaw-kontrakty.test.mjs` są wtedy testem zgodności.
 - Rozpoznawania mowy i syntezy. Kontrakt mówi, co powiedzieć, nie jak brzmieć.
 - Logowania na lustrze i przy robocie. Dopóki go nie ma, te powierzchnie mogą nosić tylko komentatora i odpowiedzi bez danych osoby.
 - Heritage: stara aplikacja jest zamrożona. Wiesław czyta wyłącznie One.
+
+## Dodatek: osobowość Wiesława
+
+- Koperta odpowiedzi ma nowe opcjonalne pole `wstep`: jedno zdanie do 80 znaków, bez cyfr, tylko przy `zrodlo: "lokalna"` i nigdy przy `zdrowie: true`.
+- `prezentacja` ma nowe pole `emocja` (`WIESLAW-EMOCJE.md`) oraz `ekran.wstep`. Parametr `powierzchnia` przyjmuje także `one`.
+- Na powierzchni wspólnej przy odpowiedzi ukrytej albo zdrowotnej emocja jest zawsze `neutral`.
+- Odpowiedź `pilne` na lustrze, w recepcji, w World i przy robocie zamienia się w zdanie „Zatrzymaj się teraz i poproś o pomoc kogoś obok. W nagłym
+  wypadku dzwoń pod 112. Resztę powiem na Twoim ekranie.” Samo odesłanie do telefonu byłoby niebezpieczne, a nazwa objawu tam nie pada.
+- `powierzchnia: "one"` oddaje też `notatka` (słowa trenera przy treningu). Pozostałe powierzchnie jej nie dostają.

@@ -51,7 +51,7 @@ POST /v1  {"typ":"urzadzenie","q":{"wersja":1,"zeton":"…","nr":1772380800000,"
 | `czytnik` | czytnik przy wejściu | obecnosc, raport, kod, identyfikator, wejscie, wyjscie, usterka | stop | nie |
 | `czujnik` | czujnik w sali | obecnosc, raport, srodowisko | stop | nie |
 
-„Inteligentna siłownia” (moduł `studio-os-silownia`, na razie tylko laboratorium) dodaje rolom przy stanowisku zdarzenie `raport`, maszynom także `pomiar`, lustru `cwiczenie`, a recepcji `identyfikator` i `wyjscie`. Dawne adaptery działają bez zmian, wersja zostaje 1.
+„Inteligentna siłownia” (moduł `studio-os-silownia`, na razie tylko laboratorium) dodaje rolom przy stanowisku zdarzenie `raport`, maszynom także `pomiar`, lustru `cwiczenie`, a lustru, tabletowi i maszynie siłowej `sesja`, a recepcji `identyfikator` i `wyjscie`. Dawne adaptery działają bez zmian, wersja zostaje 1.
 
 ## Zdarzenia
 
@@ -70,6 +70,7 @@ POST /v1  {"typ":"urzadzenie","q":{"wersja":1,"zeton":"…","nr":1772380800000,"
 | `srodowisko` | `wartosci` czujnika sali |
 | `identyfikator`, `wyjscie` | `numer` z karty, opaski albo kodu, 6–64 znaki |
 | `cwiczenie` | `powtorzen`, `pewnosc` 0–100, opcjonalnie `zakres`: pelny, niepelny, niepewny. Liczone na urządzeniu |
+| `sesja` | `co` i pola kroku treningu siłowego: `gosc`, `wybierz` (`plan`), `gotowe`, `stoj`, `koniecSerii`, `zapisz` (`powt` albo `sekundy`, `kg`, `rir` albo `rpe`), `dalej`, `dluzej`, `pomin`, `pominCwiczenie`, `zamien` (`nazwa`), `pauza`, `wznow`, `zakoncz`, `potwierdz`. Wysyła je dotknięcie ekranu, nigdy samo urządzenie |
 
 Jednostki pomiarów: `predkosc` km/h, `nachylenie` %, `dystans` m, `kadencja` 1/min, `moc` W, `ciezar` kg, `kalorie` kcal; bez jednostki `opor`, `kroki`, `powtorzenia`. Czujnik: `temperatura` °C, `wilgotnosc` %, `co2` ppm, `pm25` µg/m³, `energia` kWh, `oswietlenie` i `wentylacja` %, `osoby`, `szafki`. Inna jednostka w `raport` kończy się odmową, więc mile przelicza adapter.
 
@@ -86,6 +87,7 @@ Jednostki pomiarów: `predkosc` km/h, `nachylenie` %, `dystans` m, `kadencja` 1/
 | `world` | `zywa` z listą `uczestnicy:[{miejsce, kto, metry}]` albo null |
 | `recepcja` | `marka` |
 | `lustro`, `cardio`, `tablet` | `stanowisko`, `niedostepne`, `marka`, `trening` albo null |
+| te same i `sila`, gdy trwa trening siłowy | dodatkowo `sila`: `etap`, `seria`, `serii`, `cwiczenie`, `cel`, `zostaloMs`, `licznik`; `silaMozliwa`, gdy stanowisko przyjmie gościa; `wieslaw`: `{jest, tekst, stan}`. Bez historii i rekordów |
 | `kamera` | `stanowisko`, `niedostepne` |
 | `robot` | pusty |
 

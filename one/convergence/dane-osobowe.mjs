@@ -74,6 +74,7 @@ export function wyczyscPliki(pliki,konto){
       try{
         for(const [t,m] of poKolei(db,nazwa)){
           if(m.usun)wiersze+=Number(db.prepare(usunWiersze(db,t,m)).run(dla(m.usun,parametry)).changes)
+          if(m.zamien?.includes(':znaki'))parametry.znaki=JSON.stringify(Object.fromEntries(db.prepare('SELECT DISTINCT org FROM '+bezpieczna(t)+' WHERE klient=?').all(konto).map(({org})=>[org,znak(org)])))
           if(m.zamien)db.prepare(m.zamien).run(dla(m.zamien,parametry))
           if(m.dokument){
             const w=db.prepare('SELECT nr,dane FROM migawka WHERE id=1').get()

@@ -17,7 +17,9 @@ DatabaseSync.prototype.exec=function(sql){
   if(!znane.has(this)){znane.add(this);wykonaj.call(this,'PRAGMA synchronous=OFF; PRAGMA journal_mode=MEMORY')}
   return wykonaj.call(this,sql.replaceAll('synchronous=FULL','synchronous=OFF'))
 }
-const F=await import('./flagship-obsada.mjs'),{bazy,kontaOsob,otworz}=await import('./serwer.mjs'),{ruchy}=await import('./ruch.mjs'),{SYSTEM}=await import('../genesis/genesis.mjs'),{BIBLIOTEKA}=await import('../studio/scenariusze.mjs'),{dodaj,dzis,dzienTygodnia,chwila}=await import('./zycie.mjs')
+const F=await import('./flagship-obsada.mjs'),{bazy,kontaOsob,otworz}=await import('./serwer.mjs'),{ruchy}=await import('./ruch.mjs'),{SYSTEM}=await import('../genesis/genesis.mjs'),{BIBLIOTEKA}=await import('../studio/scenariusze.mjs'),{dodaj,dzis,dzienTygodnia,chwila}=await import('./zycie.mjs'),{MIEJSCA}=await import('../studio/wieslaw.mjs')
+// Niezgodne przypięcie kończy proces błędem, ale dopiero po całej budowie. Lepiej powiedzieć to od razu.
+if(process.exitCode){console.error('Budowa zatrzymana przed startem: najpierw zgodność plików (node one/przypiecia.mjs).');process.exit(1)}
 const katalog=resolve(process.argv[2]??''),plik=join(katalog,'stan.json'),DNI=Number(process.env.BM_FLAGSHIP_DNI)||35,KLIENCI=F.KLIENCI.slice(0,Number(process.env.BM_FLAGSHIP_OSOB)||500)
 if(existsSync(plik))process.exit(0)
 const przerwane=Object.values(bazy(katalog)).flatMap(p=>[p,p+'-wal',p+'-shm']).filter(p=>existsSync(p))
@@ -39,7 +41,7 @@ try{
   L.g.utworzKonto(SYSTEM,{id:'operator',nazwa:'Operator'});L.g.powiazKonto(SYSTEM,{konto:'operator',dostawca:'test',podmiot:'sub-operator'});L.g.nadajRole(SYSTEM,{org:'platforma',konto:'operator',rola:'operator'})
   await toz(F.WLASCICIEL,{typ:'zaloz',id:F.ORG,nazwa:F.STUDIO,rodzaj:'studio',klucz:'org'})
   const operator=async(typ,q)=>{const s=(await toz('operator',{typ:'wejdz',org:'platforma',rola:'operator'})).sesja,r=(await wyslij('kontekst',{},s)).j.rewizja,w=await wyslij(typ,q,s,r);if(w.s!==200)throw Error(typ+' '+q.typ+' → '+w.s+' '+w.j?.opis);return w.j}
-  // Pięciuset klientów i sto urządzeń mieści dopiero największy pakiet One.
+  // Pięciuset klientów i sto urządzeń mieści dopiero największy pakiet One. W ofercie klubowej to wariant Studio Smart.
   await operator('pakiet',{org:F.ORG,pakiet:'max',wersja:(await operator('platforma',{})).organizacje.find(o=>o.id===F.ORG).wersja})
   R.odNowa()
   const polecenie=q=>toz(F.WLASCICIEL,{typ:'polecenie',org:F.ORG,rola:'wlasciciel',q})
@@ -48,7 +50,8 @@ try{
   }
   R.odNowa();lap('ludzie')
   const W=(typ,q)=>os(F.WLASCICIEL,typ,q)
-  for(const p of await W('personel'))if(p.konto!==F.WLASCICIEL)await W('przypiszPersonel',{konto:p.konto,funkcja:F.PERSONEL.find(o=>o.id===p.konto).funkcja,lokalizacje:['a'],wersja:p.wersja})
+  // Administrator ma rolę w organizacji, a nie funkcję w klubie, więc grafiku i lokalizacji nie dostaje.
+  for(const p of await W('personel'))if(F.PERSONEL.find(o=>o.id===p.konto)?.funkcja)await W('przypiszPersonel',{konto:p.konto,funkcja:F.PERSONEL.find(o=>o.id===p.konto).funkcja,lokalizacje:['a'],wersja:p.wersja})
   await W('lokalizacja',{id:'a',nazwa:'Flagship nad jeziorem',adres:'ul. Świetlikowa 1',wersja:1,otwarte:Array(7).fill([0,1440])})
   for(const [nazwa,pojemnosc] of F.SALE)await W('sala',{lokalizacja:'a',nazwa,pojemnosc})
   let o=await W('obiekt')
@@ -77,8 +80,10 @@ try{
   for(const [i,s] of (await W('wyposazenie')).sprzet.entries())await W('zapiszKarteSprzetu',{id:s.id,wersja:0,producent:z(['Pracownia Jezioro','Zakłady Świt','Warsztat Las']),model:'LAB-'+(100+i),zakup:dodaj(poczatek,-miedzy(60,700)),cena:miedzy(8000,42000)*100,gwarancja:dodaj(poczatek,miedzy(-60,600)),metryStart:miedzy(100,3000)*1000,godzinyStart:miedzy(80,1800)})
   for(const [k] of F.TRENERZY)await W('zapiszStawke',{konto:k,zaZajecia:9000,zaGodzine:0,wersja:0})
   await os('max','ulozMape',{lokalizacja:'a'}).then(p=>p?.elementy&&os('max','zapiszMape',{lokalizacja:'a',szer:p.szer,wys:p.wys,elementy:p.elementy.map(({nazwa,...e})=>e.cel?e:{...e,nazwa}),wersja:0}))
+  await operator('studioOs',{typ:'przydzielPakiet',org:F.ORG,pakiet:'studio-smart',wersja:0})
   await operator('studioOs',{typ:'zapiszAbonament',org:F.ORG,stan:'proba',etap:'dzialajace',od:poczatek,do:dodaj(ostatni,30),uwaga:'Klub pokazowy',wersja:0})
   lap('obiekt')
+  await W('zapiszWieslawa',{...F.WIESLAW,miejsca:Object.keys(MIEJSCA),wersja:0})
   const zaj=[]
   for(const [d,godzina,nazwa,s,limit,prowadzacy,scenariusz] of F.ZAJECIA){
     const od=dodaj(poczatek,(d-dzienTygodnia(poczatek)+7)%7),w=await W('zaplanuj',{nazwa,godzina,miejsce:'a',limit,rodzaj:'grupowe',minuty:55,od,tygodnie:10,prowadzacy,scenariusz,sala:sala(s)})
@@ -89,41 +94,85 @@ try{
   lap('grafik')
   // Klienci: produkt, zwyczajowa pora i dni. Część zaczyna później, część przestaje przychodzić.
   const wagi=F.OFERTA.map(p=>p[3]),suma=wagi.reduce((a,b)=>a+b),losuj=()=>{let x=los()*suma;return wagi.findIndex(w=>(x-=w)<0)}
-  const kl=KLIENCI.map(({id},i)=>{const p=i?losuj():0,razy=F.OFERTA[p][4]*(.5+los());return {id,p,razy,od:i?Math.floor((DNI-2)*los()**1.7):0,do:i&&los()<.09?miedzy(8,DNI-6):DNI+1,pora:p===2?miedzy(390,760):los()<.3?miedzy(380,560):los()<.25?miedzy(620,900):miedzy(960,1230),sprzedany:null,trener:los()<.2?z(F.TRENERZY.slice(0,10))[0]:null}})
-  const wejscia={},zdarzenia=[],o_=(dzien,min,fn)=>zdarzenia.push([chwila(dzien,g(Math.max(1,Math.min(1435,min)))),fn])
+  const kl=KLIENCI.map(({id},i)=>{const p=i?losuj():0,razy=F.OFERTA[p][4]*(.5+los());return {id,p,razy,od:i?Math.floor((DNI-2)*los()**1.7):0,do:i&&los()<.09?miedzy(8,DNI-6):DNI+1,pora:p===2?miedzy(390,760):los()<.3?miedzy(380,560):los()<.25?miedzy(620,900):miedzy(960,1230),wazny:'',trener:los()<.2?z(F.TRENERZY.slice(0,10))[0]:null}})
+  kl[0].trener='lena'
+  // Opiekun jest od początku, bo bez niego trener nie przypisze planu.
+  for(const k of kl.filter(k=>k.trener))await os('max','przypiszOpiekuna',{konto:k.id,opiekun:k.trener})
+  const {id:planOli}=await os('lena','zapiszPlanSily',F.PLAN_OLI),lustra=st.filter(s=>s.rodzaj==='lustro').map(s=>s.id),sesjeSily={start:0,koniec:0}
+  // Kto ćwiczy siłę: Ola z planem od Leny i dwadzieścia osób, które mają trenera. Raz w tygodniu, przed lustrem.
+  const silowi=kl.filter(k=>k!==kl[0]&&k.trener&&[0,1,5].includes(k.p)&&k.do>DNI).slice(0,24)
+  const przypisz=async(k,plan,trener)=>{const id=nr();if(await os(trener,'przypiszPlanSily',{klucz:id,plan,konto:k.id})){k.plan='moj-'+id;if(k===kl[0]||los()<.5)await os(k.id,'pokazSileTrenerowi',{id,tak:true})}}
+  const wejscia={},zdarzenia=[],zajeteDo=new Map(),zepsute=new Set(),zapisani=new Set()
+  const wolne=(l,od,ile)=>{const w=l.filter(s=>!zepsute.has(s)&&(zajeteDo.get(s)??0)<od);if(!w.length)return null;const s=z(w);zajeteDo.set(s,od+ile*60000);return s},o_=(dzien,min,fn)=>zdarzenia.push([chwila(dzien,g(Math.max(1,Math.min(1435,min)))),fn])
+  const cardio=urzadzenia.filter(u=>u.stanowisko&&['bieznia','rower','orbitrek','wioslarz'].includes(u.model)).map(u=>u.stanowisko)
   const REC=['rita','magda','jacek','klara','alan'],rec=()=>z(REC)
+  // Cały trening siłowy tymi samymi krokami, którymi prowadzi lustro. Godzina każdego kroku wynika z planu.
+  async function silowy(k){
+    const s=wolne(lustra,Date.now(),50)
+    if(!s||!await os(k.id,'zacznijSesjeSily',{klucz:nr(),stanowisko:s,plan:k.plan}))return
+    sesjeSily.start++
+    const krok=q=>os(k.id,'krokSesjiSily',{krok:q}),potem=(sek,fn)=>zdarzenia.push([Date.now()+sek*1000,fn]),serii=los()<.12?miedzy(2,6):99
+    const start=async()=>{const w=await krok({co:'gotowe'});if(w)potem(5+(w.cel.sekundy??w.cel.powt*3)+2,()=>po(w))}
+    const po=async w=>{
+      if(w.cel.sekundy===null&&!await krok({co:'koniecSerii'}))return
+      // Tydzień po tygodniu przybywa sił: zapas rośnie, aż plan zaproponuje więcej.
+      const slabo=los()<.12,r=await krok({co:'zapisz',...(w.cel.sekundy===null?{powt:Math.max(1,w.cel.powt-(slabo?miedzy(1,2):0))}:{sekundy:w.cel.sekundy}),kg:w.cel.kg,rir:slabo?0:Math.min(5,Math.max(1,(w.cel.rir??2)+miedzy(0,2)))})
+      if(!r)return
+      if(r.etap==='podsumowanie'){sesjeSily.koniec++;potem(20,()=>krok({co:'potwierdz'}))}
+      else if(r.seria>serii){await krok({co:'zakoncz'});potem(15,()=>krok({co:'potwierdz'}))}
+      else potem(Math.ceil((r.zostaloMs??0)/1000)+6,start)
+    }
+    potem(25,start)
+  }
+  // Przed treningiem osoba patrzy na propozycję i sama ją przyjmuje. Ostatnia propozycja Oli czeka na jej decyzję.
+  async function przyjmij(k){
+    for(const p of (await os(k.id,'mojaSila'))?.plany.find(p=>p.wybor===k.plan)?.propozycje??[])if(p.co!=='powtorz')await os(k.id,'przyjmijCiezar',{cwiczenie:p.nazwa,kg:p.kg})
+  }
   async function sprzedaj(k,p){
     const dlug=los()<.05,q={klucz:nr(),konto:k.id,produkt:produkty[p],...(dlug?{}:{metoda:z(['karta','karta','online','gotowka','przelew'])}),...(los()<.12?{kod:'START20'}:{}),...(p===4&&firma?{firma}:{}),...(F.OFERTA[p][2].odnawialny&&los()<.75?{odnawialna:true}:{})}
     const w=await os(rec(),'sprzedaz',q)
     if(w&&dlug&&los()<.5)o_(dodaj(dzis(Date.now()),miedzy(2,9)),miedzy(600,1200),()=>os(rec(),'wplata',{klucz:nr(),dotyczy:w.naleznosc,kwota:w.doZaplaty,metoda:'karta'}))
-    k.sprzedany={dzien:dzis(Date.now()),odnawialna:!!q.odnawialna}
+    if(w)k.wazny=q.odnawialna?'9999-12-31':dodaj(dzis(Date.now()),F.OFERTA[p][1].dni-1)
     return w
   }
-  async function wejdz(k,min,dzien){
+  // Karnet, który się skończył, część osób kupuje od nowa przy recepcji. Reszta odchodzi i to widać w analizach.
+  const maKarnet=async k=>k.wazny>=dzis(Date.now())||!k.odszedl&&(los()<.6?!!await sprzedaj(k,k.p):!(k.odszedl=true))
+  async function wejdz(k,min,dzien,dlugo=false){
+    if(!await maKarnet(k))return false
     const p=await os(rec(),'odprawa',{miejsce:'a',konto:k.id})
     if(!p?.wolne)return false
     if(!await os('rita','wpusc',{odprawa:p.odprawa}))return false
-    if(los()<.7)o_(dzien,min+miedzy(40,105),()=>os('rita','odnotujWyjscie',{konto:k.id,miejsce:'a'}))
+    if(dlugo||los()<.7)o_(dzien,min+miedzy(dlugo?62:40,105),()=>os('rita','odnotujWyjscie',{konto:k.id,miejsce:'a'}))
     return true
   }
   const LEADY=['Ada','Bruno','Celia','Darek','Eliza','Fryderyk','Gosia','Henryk','Irena','Julek','Kornel','Liwia','Mikołaj','Nadia','Olgierd','Patrycja','Radek','Sonia','Teresa','Wojtek']
   for(let n=0;n<=DNI;n++){
     const d=dodaj(poczatek,n),dt=dzienTygodnia(d),zajete=new Set()
     for(const k of kl)if(k.od===n)o_(d,miedzy(361,375)-1,()=>sprzedaj(k,k.p))
+    for(const [i,k] of [kl[0],...silowi].entries()){
+      if(k.od+1===n)o_(d,miedzy(620,680),()=>przypisz(k,i?z(['przed-lustrem','sila-biegacza']):planOli,i?k.trener:'lena'))
+      if(k.od+1<n&&n<=DNI&&(i?dt===i%5:[0,3].includes(dt))&&los()<(i?.8:2)){
+        zajete.add(k.id);const min=i?miedzy(600,1240):1100
+        o_(d,min,async()=>{if(k.plan&&await wejdz(k,min,d,true)){if(n%7<4)await przyjmij(k);await silowy(k)}})
+      }
+    }
     // Zajęcia: zapis rano, obecność przed startem. Nie każdy przychodzi.
     for(const x of zaj.filter(x=>x.d===dt)){
       const l=kl.filter(k=>k.od<n&&n<k.do&&!zajete.has(k.id)&&[0,1,3,5].includes(k.p)&&(k.p!==3||dt>4)&&Math.abs(k.pora-x.min)<200).sort(()=>los()-.5).slice(0,Math.round(x.limit*(.45+.5*los())))
-      for(const k of l){zajete.add(k.id);o_(d,Math.max(362,x.min-miedzy(120,300)),()=>os('rita','rezerwujDla',{zajecia:x.wzor+'-'+d,konto:k.id,cykl:0}));if(los()<.9)o_(d,x.min-miedzy(2,12),()=>os('rita','obecnosc',{zajecia:x.wzor+'-'+d,konto:k.id}))}
+      for(const k of l){zajete.add(k.id);o_(d,Math.max(362,x.min-miedzy(120,300)),async()=>{if(await maKarnet(k)&&await os('rita','rezerwujDla',{zajecia:x.wzor+'-'+d,konto:k.id,cykl:0}))zapisani.add(x.wzor+d+k.id)});if(los()<.9)o_(d,x.min-miedzy(2,12),()=>zapisani.has(x.wzor+d+k.id)&&os('rita','obecnosc',{zajecia:x.wzor+'-'+d,konto:k.id}))}
     }
     for(const k of kl)if(k.od<=n&&n<k.do&&!zajete.has(k.id)&&(k.p!==3||dt>4)&&los()<k.razy/(k.p===3?2:7)*(dt>4&&k.p!==3?.6:1.1)){
       const min=Math.min(k.p===2?830:1290,Math.max(365,k.pora+miedzy(-45,45)))
       // Czterdzieści na sto wejść ma trening prowadzony na maszynie. Z nich bierze się przebieg i popularność stanowisk.
       o_(d,min,async()=>{
         if(!await wejdz(k,min,d)||los()>.4)return
-        const u=z(urzadzenia.filter(u=>u.stanowisko&&['bieznia','rower','orbitrek','wioslarz'].includes(u.model)))
+        // Trening dostaje tylko wolna i sprawna maszyna. Losowanie z całej sali dawało konflikty 409.
+        const dl=miedzy(18,42),s=wolne(cardio,Date.now(),dl+4)
+        if(!s)return
+        const u=urzadzenia.find(u=>u.stanowisko===s)
         const id=nr(),scenariusz=u.model==='bieznia'?z(['spokojny-bieg','minutowki','progi']):'rower-start',krokow=BIBLIOTEKA.find(s=>s.id===scenariusz).kroki.length-(los()<.2?1:0),r=await os('rita','przydzielTrening',{klucz:id,stanowisko:u.stanowisko,konto:k.id,scenariusz})
         if(!r)return
-        const dl=miedzy(18,42);o_(d,min+2,()=>R.zdarzenie(u,'start',{trening:id}));o_(d,min+2+dl,()=>R.zdarzenie(u,'wykonanie',{trening:id,krokow,sekundy:dl*60,metry:Math.round(dl*(u.model==='rower'?430:155)*(.85+.3*los()))}))
+        o_(d,min+2,()=>R.zdarzenie(u,'start',{trening:id}));o_(d,min+2+dl,()=>R.zdarzenie(u,'wykonanie',{trening:id,krokow,sekundy:dl*60,metry:Math.round(dl*(u.model==='rower'?430:155)*(.85+.3*los()))}))
       })
     }
     if(n%2===0&&n<DNI)o_(d,miedzy(600,1100),async()=>{
@@ -134,11 +183,12 @@ try{
       if(e===4&&los()<.6||n<6)await os('max','etapLeada',{id,wersja:w,etap:'klient',konto:z(kl.filter(k=>k.od<=n)).id})
     })
     if([6,14,22,30].includes(n))o_(d,miedzy(700,1000),async()=>{
-      const s=z(st.filter(s=>s.rodzaj!=='lustro')),id=nr()
-      if(!await os('rita','zglos',{klucz:id,opis:z(['Skrzypi przy obciążeniu','Ekran przygasa','Luz na pedale','Pas schodzi na bok']),stanowisko:s.id,pilnosc:'zwykla',wylacza:los()<.5}))return
+      const s=z(st.filter(s=>s.rodzaj!=='lustro'&&(zajeteDo.get(s.id)??0)<Date.now())),id=nr(),wylacza=los()<.5
+      if(!await os('rita','zglos',{klucz:id,opis:z(['Skrzypi przy obciążeniu','Ekran przygasa','Luz na pedale','Pas schodzi na bok']),stanowisko:s.id,pilnosc:'zwykla',wylacza}))return
+      if(wylacza)zepsute.add(s.id)
       if(n===30){await os('max','przydzielNaprawe',{zgloszenie:id,technik:'sewer',termin:dodaj(d,DNI>30?7:1)});return}
       await os('max','przydzielNaprawe',{zgloszenie:id,technik:'sewer'});await os('sewer','zgloszenie',{id,wersja:1,stan:'przyjete'});await os('sewer','zgloszenie',{id,wersja:2,stan:'zamkniete',wynik:'Wyregulowano i sprawdzono'})
-      await os('max','dopuscSprzet',{zgloszenie:id,uwaga:'Sprawdzone pod obciążeniem'});const e=(await os('max','wyposazenie')).sprzet.find(w=>w.stanowisko===s.id);if(e)await os('max','kosztSprzetu',{id:e.id,kwota:miedzy(12,90)*1000,opis:'Części i robocizna',zgloszenie:id})
+      await os('max','dopuscSprzet',{zgloszenie:id,uwaga:'Sprawdzone pod obciążeniem'});const e=(await os('max','wyposazenie')).sprzet.find(w=>w.stanowisko===s.id);zepsute.delete(s.id);if(e)await os('max','kosztSprzetu',{id:e.id,kwota:miedzy(12,90)*1000,opis:'Części i robocizna',zgloszenie:id})
     })
   }
   // Odnowienia nalicza manager, raz dziennie. Umowy, które doszły do końca okresu, dostają kolejny karnet.
@@ -149,19 +199,22 @@ try{
     const [kiedy,fn]=zdarzenia[i]
     if(kiedy>teraz)break
     const ilu=zdarzenia.length;ustaw(kiedy);await fn();ile++
-    if(zdarzenia.length>ilu){const reszta=zdarzenia.splice(i+1).sort((a,b)=>a[0]-b[0]);zdarzenia.push(...reszta)}
+    for(const n of zdarzenia.splice(ilu)){let a=i+1,b=zdarzenia.length;while(a<b){const c=a+b>>1;if(zdarzenia[c][0]<=n[0])a=c+1;else b=c}zdarzenia.splice(a,0,n)}
     const d=dzis(kiedy);if(d!==dzienTeraz){dzienTeraz=d;if(process.env.BM_ZYWE_POKAZ)lap(d)}
   }
-  lap('życie, wydarzeń '+ile)
+  lap('życie, wydarzeń '+ile+', treningów siłowych '+sesjeSily.start+' (całych '+sesjeSily.koniec+')')
   ustaw(teraz)
   // Dzień dzisiejszy: opiekunowie, ankieta, wydarzenie, Ola z planem i zgodą, rezerwacje na jutro.
-  for(const k of kl.filter(k=>k.trener))await os('max','przypiszOpiekuna',{konto:k.id,opiekun:k.trener})
+  const jutro=dodaj(ostatni,1)
+  await os('borys','przypiszPlanSily',{klucz:nr(),plan:'obwod-grupowy',zajecia:zaj.find(x=>x.nazwa==='Siła dla biegaczy').wzor})
   const ankieta=nr();await W('zapiszAnkiete',{klucz:ankieta,pytanie:'Jak bardzo polecisz nas znajomym?',do:dodaj(ostatni,20)})
   for(const k of kl.filter(k=>k.do>DNI).slice(0,24))await os(k.id,'odpowiedzAnkieta',{id:ankieta,ocena:miedzy(6,10)})
   await os('max','zapiszWydarzenie',{klucz:nr(),nazwa:'Wieczór nad Jeziorem Świetlik',opis:'Wspólny bieg na dwunastu bieżniach i herbata.',lokalizacja:'a',dzien:dodaj(ostatni,9),godzina:'18:00',miejsc:40})
   await proba('g001','wlasnyTrening',{id:null,wersja:0,data:ostatni,typ:'Interwały',metry:8000})
   await os('g001','mojeWybory',{wita:true});await os('g001','akceptujDokument',{rodzaj:'regulamin',nr:1})
-  for(let i=0;i<14;i++)await os(kl[(20+i*3)%kl.length].id,'zarezerwujStanowisko',{klucz:nr(),stanowisko:st[i%22].id,dzien:dodaj(ostatni,1),od:g(960+15*(i%8)),minuty:45})
+  const wazni=[];for(const k of kl.slice(1)){if(wazni.length>13)break;if(k.do>DNI&&[0,1,5].includes(k.p)&&(await os('max','kartoteka',{konto:k.id}))?.karnety?.some(q=>q.do>=jutro))wazni.push(k)}
+  const sprawne=st.slice(0,22).filter(s=>!zepsute.has(s.id))
+  for(const [i,k] of wazni.entries())await os(k.id,'zarezerwujStanowisko',{klucz:nr(),stanowisko:sprawne[i].id,dzien:jutro,od:g(960+15*(i%8)),minuty:45})
   for(const [k,l] of R.odmowy)console.log(l.length+'× '+k+(process.env.BM_ZYWE_POKAZ?'\n   '+l.slice(0,3).join('\n   '):''))
   lap('dziś')
   writeFileSync(join(katalog,'urzadzenia.json'),JSON.stringify(urzadzenia),{mode:0o600})

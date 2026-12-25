@@ -174,7 +174,7 @@ def prawda_na_ekranie(tr, a):
         expect(a.get_by_role('button', name=nazwa)).to_have_count(1)
         lab.get_by_role('button', name=nazwa).click()
         gotowe(a)
-        expect(a.locator('main')).to_contain_text('Laboratorium · ' + ('gra' if nazwa == 'World' else 'dane przykładowe'))
+        expect(a.locator('main')).to_contain_text('World · wynik wirtualny' if nazwa == 'World' else 'Pokaz · dane przykładowe')
         expect(a.locator('iframe')).to_be_visible()
         foto(a, 'laboratorium-' + nazwa.split()[0], False)
         klik(a, 'Wróć do tygodnia')

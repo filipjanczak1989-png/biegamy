@@ -219,16 +219,20 @@ export function zycie({adres,wystaw,g,SYSTEM,konta,ulica=null,ustaw,pisz=()=>{}}
       if(p)await os('rita','wydajKarnet',{klucz:id32('karnet',konto,d),konto,produkt:p.id})
     }
   }
-  const maKarnet=(k,d,{poczatek,ostatni,budowa=ostatni})=>KARNETY.some(([kto,kiedy,nazwa])=>{const od=kiedy<0?dodaj(budowa,kiedy):dodaj(poczatek,kiedy);return kto===k&&d>=od&&d<dodaj(od,nazwa==='Miesiąc bez limitu'?30:nazwa==='12 wejść'?60:90)})
-  const ktoIdzie=(z,d,h)=>klienci.filter(k=>maKarnet(k,d,h)&&los(k,d,'zajecia')<(k==='olek'?.2:.66)).slice(0,z.limit-1)
-  // Obecność ma tylko ten, kto się zapisał. Po przerwie tego procesu nie pamiętamy zapisów, więc pytamy serwer o każdego.
-  const zapisani=new Set()
+  // kupiony: do którego dnia karnet musi już być w ręku. Zapis z wyprzedzeniem na dzień po końcu karnetu studio słusznie odrzuca,
+  // nawet gdy osoba kupi następny jutro, więc nikt tu o taki zapis nie prosi.
+  const maKarnet=(k,d,{poczatek,ostatni,budowa=ostatni},kupiony=d)=>KARNETY.some(([kto,kiedy,nazwa])=>{const od=kiedy<0?dodaj(budowa,kiedy):dodaj(poczatek,kiedy);return kto===k&&od<=kupiony&&d>=od&&d<dodaj(od,nazwa==='Miesiąc bez limitu'?30:nazwa==='12 wejść'?60:90)})
+  const ktoIdzie=(z,d,h,kupiony=d)=>klienci.filter(k=>maKarnet(k,d,h,kupiony)&&los(k,d,'zajecia')<(k==='olek'?.2:.66)).slice(0,z.limit-1)
   const naIle=(k,d)=>[1,1,2,4][Math.floor(los(k,d,'kiedy')*4)]
   async function zapisyNaZajecia(d,h){
-    for(const n of [1,2,4])for(const z of await zajeciaDnia(dodaj(d,n)))for(const konto of ktoIdzie(z,z.data,h))if(naIle(konto,z.data)===n&&await os('rita','rezerwujDla',{zajecia:z.id,konto,cykl:0}))zapisani.add(z.id+konto)
+    for(const n of [1,2,4])for(const z of await zajeciaDnia(dodaj(d,n)))for(const konto of ktoIdzie(z,z.data,h,d))if(naIle(konto,z.data)===n)await os('rita','rezerwujDla',{zajecia:z.id,konto,cykl:0})
   }
   async function obecnosci(d,h){
-    for(const z of await zajeciaDnia(d))for(const konto of ktoIdzie(z,d,h))if((!zapisani.size||zapisani.has(z.id+konto))&&los(konto,d,'jest')<.93)await os('rita','obecnosc',{zajecia:z.id,konto})
+    // Recepcja potwierdza tylko tych, którzy są na liście. Lista jest na serwerze, więc przerwa w budowie niczego nie gubi.
+    for(const z of await zajeciaDnia(d)){
+      const lista=new Set((await os('rita','uczestnicy',{zajecia:z.id}))?.lista.filter(x=>!x.obecny).map(x=>x.konto)??[])
+      for(const konto of ktoIdzie(z,d,h))if(lista.has(konto)&&los(konto,d,'jest')<.93)await os('rita','obecnosc',{zajecia:z.id,konto})
+    }
   }
   // Wejście własne: rezerwacja stanowiska, odprawa w recepcji i godzina ruchu.
   let stanowiska=null
@@ -258,12 +262,13 @@ export function zycie({adres,wystaw,g,SYSTEM,konta,ulica=null,ustaw,pisz=()=>{}}
     const w=await her(kto,{typ:'post',tresc,widok:'publiczny',klucz:'post-'+d})
     await reaguj(d,w?.wpisy?.[0]?.id,kto,.6)
   }
+  // Klucz ma numer wpisu: ta sama osoba potrafi jednego dnia pochwalić się biegiem i napisać na tablicy.
   async function reaguj(d,id,autor,ile){
     if(!id)return
     const reszta=biegacze.filter(k=>k!==autor&&!PODOPIECZNI[k].nowy&&los(k,d,autor,'brawo')<ile)
-    for(const k of reszta)await her(k,{typ:'reakcja',id,brawo:true,klucz:'b-'+d+autor})
+    for(const k of reszta)await her(k,{typ:'reakcja',id,brawo:true,klucz:'b-'+d+autor+id})
     const mowi=reszta.find(k=>k!==TRENER&&los(k,d,autor,'mowi')<.45)
-    if(mowi)await her(mowi,{typ:'komentarz',id,tresc:wybierz(BRAWA,d,autor,mowi),klucz:'k-'+d+autor})
+    if(mowi)await her(mowi,{typ:'komentarz',id,tresc:wybierz(BRAWA,d,autor,mowi),klucz:'k-'+d+autor+id})
   }
   // Filip prowadzi dziennik żywienia w ostatnich dniach, żeby kuchnia i kafelek na ekranie Dziś miały treść.
   const POSILKI=[['Owsianka z bananem i orzechami',520,0],['Makaron z kurczakiem i szpinakiem',780,2],['Skyr z jagodami',210,1],['Kanapki z twarogiem i pomidorem',430,3]]
@@ -402,6 +407,8 @@ export function zycie({adres,wystaw,g,SYSTEM,konta,ulica=null,ustaw,pisz=()=>{}}
   // budowa: dzień, w którym powstała historia. Karnety mają daty względem niego, a reszta życia toczy się względem dzisiaj.
   async function zyj({od,do:koniec,poczatek,ostatni,budowa=ostatni,sceny:zeScenami=false}){
     let ile=0
+    // Studio zamknięte po 21:30 nie doczekało się już wieczornego domknięcia dnia. Nadrabiamy je, zanim ruszą następne dni.
+    if(!zeScenami&&dzis(od)<ostatni&&od>=chwila(dzis(od),'21:30')){ustaw(od+1000);await domknij(dzis(od),ostatni);ile++}
     for(let d=dzis(od);d<=ostatni;d=dodaj(d,1))for(const [t,fn] of plan(d,{poczatek,ostatni,budowa},zeScenami))if(t>od&&t<=koniec){
       ustaw(t)
       try{await fn();ile++}catch(e){odmowy.set('wyjątek: '+e.message.slice(0,120),[...(odmowy.get('wyjątek: '+e.message.slice(0,120))??[]),d])}

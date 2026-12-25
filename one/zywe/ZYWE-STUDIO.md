@@ -15,18 +15,21 @@ Za pierwszym razem studio buduje dziesięć tygodni historii. Trwa to około 20 
 node one/zywe/start.mjs --flagship
 ```
 
-„BiegaMy Smart Fitness — Flagship Studio”: 500 klientów, 15 trenerów, 5 recepcjonistów, manager, technik, księgowość i właścicielka. 12 bieżni, 10 rowerów, 6 orbitreków, 4 wioślarze, 20 stanowisk siłowych, 4 lustra, 3 sale, 5 ekranów i 2 recepcje. Pierwsze uruchomienie buduje 35 dni historii, około półtorej minuty.
+„BiegaMy Smart Fitness — Flagship Studio”: 500 klientów, 26 osób zespołu: 15 trenerów, 5 osób recepcji, 2 menedżerów, 2 techników, księgowość i właścicielka, a do tego administratorka. 12 bieżni, 10 rowerów, 6 orbitreków, 4 wioślarze, 20 stanowisk siłowych, 4 lustra, 3 sale, 5 ekranów i 2 recepcje. W historii są też plany siłowe i treningi przed lustrem, a Wiesław ma swój grafik z przerwą na herbatę. Pierwsze uruchomienie buduje 35 dni historii, około półtorej minuty. Budowa kończy się bez żadnej odmowy; jeśli jakąś wypisze, to jest błąd.
+
+Raport finansowy i operacyjny tego klubu: `node one/zywe/raport-flagship.mjs <katalog> <plik.md>`, przykład w `dokumenty/FLAGSHIP-RAPORT.md`.
 
 | Kto | Co zobaczyć |
 |---|---|
 | Flora, właścicielka | „Studio OS”: mapa sali na żywo, pulpit, finanse próbne, serwis, zapytania, Arena |
-| Maks, manager | dzień klubu bez rozliczeń firmy |
+| Ada, administratorka | ustawienia, ludzie i urządzenia klubu, bez kartotek klientów |
+| Maks, menedżer | dzień klubu bez rozliczeń firmy |
 | Sewer, technik | naprawy i przeglądy, bez klientów |
 | Rita, recepcja | wejście, karta klienta, sprzedaż próbna |
-| Lena, trenerka | „Zajęcia w studiu” i prowadzenie Areny |
-| Ola, klientka | „Moje studio”: powitanie, plan na stanowisku, wynik do dziennika |
+| Lena, trenerka klubowa | „Zajęcia w studiu” i prowadzenie Areny |
+| Ola, klientka | „Moje studio”: powitanie, plan na stanowisku, wynik do dziennika, „Siła” z historią i propozycją ciężaru |
 
-Dopóki okno jest otwarte, klub żyje: maszyny wysyłają pomiary co trzy sekundy, ludzie wchodzą i wychodzą. Pomiary pochodzą z symulatora i ekran to mówi. Flagship nie dogania dni, w których był wyłączony: po przerwie uruchom go z `--od-nowa`. Nie łączy się z `--zegarek`.
+Dopóki okno jest otwarte, klub żyje: maszyny wysyłają pomiary co trzy sekundy, przed trzema lustrami ktoś ćwiczy, a czwarte czeka na gościa, ludzie wchodzą i wychodzą. Pomiary pochodzą z symulatora i ekran to mówi. Flagship nie dogania dni, w których był wyłączony: po przerwie uruchom go z `--od-nowa`. Nie łączy się z `--zegarek`.
 
 ## Trasa
 
@@ -87,7 +90,7 @@ Dane leżą w `one/zywe-lokalne/` (poza repozytorium). Budowa przerwana w połow
 ## Dowody
 
 - `one/zywe.test.mjs`: budowa, doganianie dni, spójność kilometrów, planów i ulicy, zegarek, odcięcie od Bety.
-- `one/zywe-flagship.test.mjs` i `one/convergence/proba-flagship.py`: skład klubu, historia, ruch maszyn i 78 ekranów sześciu osób w Chromium.
+- `one/zywe-flagship.test.mjs` i `one/convergence/proba-flagship.py`: skład klubu, historia, ruch maszyn i 88 ekranów sześciu osób w Chromium.
 - `one/ulica.test.mjs`: siedem zasad ulicy, w tym usunięcie konta.
 - `one/trasa.test.mjs`: Wiesław o treningu, ból bez diagnozy i bez zapisu, słowa trenera tylko w oknie One.
 - `one/convergence/proba-trasy.py`: cała trasa w prawdziwym Chromium, zapisany bieg w dzienniku i na ulicy, potem każdy ekran z menu bez surowych dat, ogonów po przecinku i pustych obrazów, na końcu telefon. Część druga: ten sam tydzień na wszystkich ekranach, cofnięta zgoda i usunięte konto.
@@ -108,3 +111,7 @@ Znalezione przy przejściu wszystkich ekranów jak zwykły człowiek. Daty w sł
 | `heritage/akcje.mjs`, `heritage/most.mjs`, `heritage/wspolny.mjs`, `heritage/ciaglosc.mjs`, `heritage/spolecznosc.mjs`, nowe `heritage/ulica-one.mjs` i `heritage/ulica-scena.mjs` | żywa ulica liczona Twoim licznikiem i Twoim zachowaniem sumy po usunięciu konta. Udostępniony trening pokazywał znacznik chwili zamiast czasu biegu, teraz pokazuje czas. Wpis znajomego ma dzień publikacji i zwarty układ. Liczby w wyzwaniach bez ogonów | Astra Cloud |
 | `privacy-odbior.test.mjs` | zamek 6f zna ulicę z laboratorium i pilnuje, że nie ma jej nigdzie indziej | Klaudiusz II |
 | `convergence/proba-studia.py`, `proba-zegarka.py` | czytają dzień ze znacznika `data-dzien` i `data-termin`, a nie z napisu | to wydanie |
+
+## Film
+
+`python3 one/zywe/film.py film.mp4` buduje klub od nowa i nagrywa dwuminutowy film z prawdziwych ekranów: pulpit, mapa, Arena, finanse, wykorzystanie, plany trenerki, kreator, grafik Wiesława i jedna seria przed Smart Mirror z telefonem obok. Zegar klubu stoi na 17:40, żeby na sali był ruch niezależnie od pory nagrania. Potrzebuje Playwright i `ffmpeg`, trwa około pięciu minut.

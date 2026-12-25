@@ -29,7 +29,7 @@ const zmiana=p=>p===null?'brak punktu odniesienia':p===0?'bez zmiany':(p>0?'+':'
 const ile=(n,a,b,c)=>n+' '+(n===1?a:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?b:c)
 const lp=n=>String(n).replace('.',',')
 const srednia=l=>l.reduce((a,b)=>a+b,0)/l.length
-const formaOpis=(f,trener=false)=>({
+export const formaOpis=(f,trener=false)=>({
   'brak wpisów':'One nie liczy jeszcze formy: w dzienniku nie ma wpisów.',
   'za krótko':'One policzy formę'+(f.pelnaOd?' od '+f.pelnaOd:'')+': potrzebuje 42 dni ciągłego treningu.',
   'cisza':'Forma jest wstrzymana: ostatni wpis w dzienniku jest z '+(f.ostatni??'dawna')+', ponad 14 dni temu.',
@@ -45,12 +45,14 @@ const opisSygnalu=s=>({
 // trener: odpowiedź dla trenera o jego zawodniku. Fakty i hipotezy są te same, w trzeciej osobie. Rady dla zawodnika (R) znikają,
 // bo decyzja należy do trenera; zostają rady dla trenera (RT). t(ty,on) wybiera formę zdania.
 function wynik(trener=false){
-  const czesci=[]
+  const czesci=[],sygnaly=[]
   let zdrowie=false
   const dodaj=rodzaj=>tekst=>{czesci.push({rodzaj,tekst});return true},nic=()=>true
-  return {F:dodaj('fakt'),H:dodaj('hipoteza'),B:dodaj('brak'),G:dodaj('granica'),R:trener?nic:dodaj('rekomendacja'),RT:trener?dodaj('rekomendacja'):nic,U:dodaj('uwaga'),t:(ty,on)=>trener?on:ty,trener,zdrowie:()=>{zdrowie=true},maZdrowie:()=>zdrowie,ma:r=>czesci.some(c=>c.rodzaj===r),
+  return {F:dodaj('fakt'),H:dodaj('hipoteza'),B:dodaj('brak'),G:dodaj('granica'),R:trener?nic:dodaj('rekomendacja'),RT:trener?dodaj('rekomendacja'):nic,U:dodaj('uwaga'),t:(ty,on)=>trener?on:ty,trener,zdrowie:()=>{zdrowie=true},maZdrowie:()=>zdrowie,
+    // Sygnał dla osobowości: co się w danych wydarzyło (za szybki początek, równa seria). Nie jest częścią odpowiedzi.
+    sygnal:(id,dane={})=>{sygnaly.push({id,dane})},ma:r=>czesci.some(c=>c.rodzaj===r),
     // Części wychodzą w stałej kolejności: fakty, hipotezy, rekomendacje, uwagi.
-    koniec:()=>czesci.length?{czesci:Object.keys(ETYKIETY).flatMap(r=>czesci.filter(c=>c.rodzaj===r)),zdrowie}:null}
+    koniec:()=>czesci.length?{czesci:Object.keys(ETYKIETY).flatMap(r=>czesci.filter(c=>c.rodzaj===r)),zdrowie,sygnaly}:null}
 }
 const biegi=t=>(t?.treningi??[]).filter(x=>x.grupa==='bieg'&&x.metry>0&&x.czas>0).sort((a,b)=>a.dzien<b.dzien?1:-1)
 const dystansPytania=tekst=>/polmaraton/.test(tekst)?21097.5:/maraton/.test(tekst)?42195:/\b10 ?km|\bdych/.test(tekst)?10000:/\b5 ?km|\bpiatke/.test(tekst)?5000:null
@@ -311,7 +313,7 @@ async function interwalyTetno(d){
 }
 // „To co byś zmienił?”: propozycja do oceny, zbudowana z tego, co reguła tematu już ustaliła. Niczego nie zmienia i nie zapisuje.
 async function coZmienic(d,tekst){
-  const baza=d.temat==='interwaly'?interwaly:d.temat==='kilometraz'||d.temat==='kilometry'?kilometraz:d.temat==='forma'?formaPrzedStartem:d.temat==='postepy'?postepy:d.temat==='realizacja'?realizacja:d.temat==='regularnosc'?regularnosc:dlaczego
+  const baza=d.temat==='ostatni-trening'?pro.analizaTreningu:d.temat==='interwaly'?interwaly:d.temat==='kilometraz'||d.temat==='kilometry'?kilometraz:d.temat==='forma'?formaPrzedStartem:d.temat==='postepy'?postepy:d.temat==='realizacja'?realizacja:d.temat==='regularnosc'?regularnosc:dlaczego
   const b=await baza(d,tekst)
   if(!b)return null
   const w=wynik(d.trener),hip=b.czesci.filter(c=>c.rodzaj==='hipoteza'),rek=b.czesci.filter(c=>c.rodzaj==='rekomendacja')
@@ -657,6 +659,8 @@ const REGULY=[
   // Sport Intelligence Pro (etap 9): wyraźna prośba o analizę wygrywa z krótką odpowiedzią na ten sam temat.
   [/\banaliz\w* .*(trening|bieg|jednostk|interwal)|przeanalizuj|rozbierz|rozloz\w* .*(trening|bieg)|\bsplit|\bdryf|rowno (pobieg|biegl|poszl)|(pobieg|biegl|poszl)\w* rowno|stabiln\w* temp|rownomiern/,pro.analizaTreningu],
   [/obciazeni\w*.*regenerac|regenerac\w*.*obciazeni|czy .{0,24}regeneruj|nadaz\w* z regenerac|regenerac\w* nadaz|\bprzemecz/,pro.regeneracjaObciazenie],
+  // „Jak mi dzisiaj poszło?”: krótka opowieść o ostatnim treningu, gdy są okrążenia. Bez nich pytanie idzie dalej, do dziennika.
+  [/\bjak (mi |nam |jej |jemu |mu |im )?(dzis\w* |wczoraj\w* |ostatnio )?(poszlo|poszedl|poszla|wypadl\w*|bylo)\b(?!.*interwal)|\bjak (ci sie|sie) podobal/,pro.opowiedzTrening],
   [/dlugotermin|dlugofalow|\btrend|ostatni\w* (trzy|3|dwa|2|kilka) miesi|\bkwartal|12 tygodni|kilkanascie tygodni|blok\w* (trening|budowa|przygotow)|\bbloki\b|obciazeni\w* w czasie|jak (mi |jej |mu )?idzie (trening|przygotowani)|po przerwie/,pro.analizaDlugoterminowa],
   [/dlaczego|czemu|gorzej|slabo|slabiej|nie poszl|ciezko mi/,dlaczego],
   [/omowi|porozmawia|z trenerem|trenerowi|zapytac trenera/,zTrenerem],
@@ -706,7 +710,7 @@ export async function odpowiedzSportowa(tekst,daj){
   }
   for(const [wzor,regula] of REGULY)if(wzor.test(t)){
     const w=await regula(daj,t)
-    if(w)return {tresc:tresc(w.czesci),czesci:w.czesci,zdrowie:w.zdrowie,...(w.world?{world:w.world}:{})}
+    if(w)return {tresc:tresc(w.czesci),czesci:w.czesci,zdrowie:w.zdrowie,...(w.world?{world:w.world}:{}),...(w.sygnaly?.length?{sygnaly:w.sygnaly}:{})}
   }
   return null
 }

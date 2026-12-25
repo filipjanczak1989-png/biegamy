@@ -3,6 +3,7 @@ import './bramka-mutacji.mjs'
 import {spawnSync} from 'node:child_process'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
+import {samWzorce} from './wzorce-usterek.mjs'
 
 const grupy=[
   ['bramka-fit.test.mjs','bramka-fit.mjs',[
@@ -183,7 +184,7 @@ const grupy=[
     ['if(aktywny&&(karnet||klient.wejscia>0))','if(karnet||klient.wejscia>0)'],
     ['z.kolejka.shift()','z.kolejka.pop()'],
     ['z.kolejka.indexOf(id)+1','1'],
-    ['\n      utrwal(new Map(),odwolane,[...wizyty,...zmiany])','\n      utrwal(new Map(),odwolane,[...wizyty,zmiany[0]])'],
+    ['\n      dopiszWizyty(zmiany)\n      Object.assign(z,kopia)','\n      dopiszWizyty([zmiany[0]])\n      Object.assign(z,kopia)'],
     ["Object.keys(q).sort().join(',')==='cykl,zajecia'","true"],
     ['wLokalizacji(k,z)&&!z.obecni.includes(id)','true'],
     ['wymagaj(cykl===(z.cykle?.get(k.id)??0),409)','wymagaj(true,409)'],
@@ -200,6 +201,7 @@ const grupy=[
     ['if(meta)dt=(petla-s.m)/s.v','']
   ]]
 ]
+samWzorce(grupy.flatMap(([,plik,zmiany])=>zmiany.map(([z])=>[new URL(plik,import.meta.url),z])))
 
 function uruchom(test,plik,z,na){
   const opcje=['--test','--test-reporter=tap',test]

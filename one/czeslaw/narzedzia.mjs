@@ -33,7 +33,8 @@ export const ODCZYTY=Object.freeze({
   // Jeden kalendarz osoby (kalendarz-osoby.mjs): zapisy na zajęcia i rezerwacje stanowisk z tego tygodnia.
   'moj-kalendarz':{role:['zawodnik'],typ:'mojKalendarz',q:()=>({}),wynik:r=>({dzis:r.dzis,wpisy:lista(r.wpisy,['co','dzien','godzina','nazwa','stan','organizacja'],40)})},
   'ostatnie-treningi':{role:['zawodnik'],cel:true,typ:'treningi',q:()=>({}),wynik:r=>({tydzienOd:r.tydzien?.od??null,bieg:wybierz(r.tydzien?.grupy?.bieg,['ile','metry','czas']),
-    treningi:lista(r.wpisy,['dzien','grupa','rodzaj','metry','czas'],10)})},
+    // odpowiedzi: ile odpowiedzi trenera stoi pod wpisem. Bez treści, bo to słowa człowieka do człowieka.
+    treningi:(Array.isArray(r.wpisy)?r.wpisy:[]).slice(0,10).map(x=>({...wybierz(x,['dzien','grupa','rodzaj','metry','czas']),...(x?.dostawca==='reczny'?{reczny:true}:{}),...(x?.odpowiedzi?.length?{odpowiedzi:x.odpowiedzi.length}:{})}))})},
   'starty':{role:['zawodnik'],cel:true,typ:'mojeStarty',q:()=>({}),wynik:r=>({dzis:r.dzis,starty:lista(r.starty,['nazwa','dzien','metry','cel','stan','wynik'])})},
   'rekordy':{role:['zawodnik'],cel:true,typ:'analiza',q:()=>({}),wynik:r=>({rekordy:(r.rekordy??[]).flatMap(x=>(x.wyniki??[]).slice(0,1).map(w=>({dystans:x.dystans,...wybierz(w,['czas','dzien'])})))})},
   // Historia rekordów: do pięciu najlepszych wyników na dystans, żeby pokazać rekord na tle wcześniejszego wyniku.
@@ -60,7 +61,14 @@ export const ODCZYTY=Object.freeze({
   'odcinki-tetno':{role:['zawodnik'],zdrowie:true,typ:'pomiary',q:c=>({plan:c.arg}),wynik:r=>({wpisy:lista(r.wpisy,['etap','raz','tetno'],60),odczucie:typeof r.ocena?.feel==='string'?r.ocena.feel:null})},
   'regeneracja':{role:['zawodnik'],zdrowie:true,typ:'regeneracja',q:()=>({}),wynik:r=>({dzis:r.dzis,
     trendy:Object.fromEntries(['sen','hrv','tetno'].map(n=>[n,{tydzien:wybierz(r.trendy?.[n]?.tydzien,['pomiarow','srednia']),wczesniej:wybierz(r.trendy?.[n]?.wczesniej,['pomiarow','srednia'])}]))})},
-  'zywienie':{role:['zawodnik'],zdrowie:true,typ:'zywienie',q:c=>({data:c.dzis}),wynik:r=>({dzis:r.dzis,cel:r.cel?.kcal??null,dni:lista(r.tydzien?.dni,['data','kcal','cel','wpisy'],7)})},
+  'zywienie':{role:['zawodnik'],zdrowie:true,typ:'zywienie',q:c=>({data:c.dzis}),wynik:r=>({dzis:r.dzis,cel:r.cel?.kcal??null,dni:lista(r.tydzien?.dni,['data','kcal','cel','wpisy'],7),
+    dzien:{kcal:r.dzien?.kcal??0,bialko:Array.isArray(r.dzien?.makro)?r.dzien.makro[0]:null,posilki:(r.dzien?.lista??[]).map(x=>r.posilki?.[x.pora]).filter(x=>typeof x==='string')}})},
+  // Jadłospis na dziś: pora i nazwa posiłku z planu, który osoba sama ułożyła.
+  'jadlospis':{role:['zawodnik'],zdrowie:true,typ:'planPosilkow',q:c=>({od:c.dzis}),wynik:r=>({posilki:(r.dni?.[0]?.lista??[]).slice(0,12).map(x=>({pora:r.posilki?.[x.pora]??'',nazwa:x.nazwa,zjedzony:x.zjedzony===true}))})},
+  // Czy coś czeka od trenera. Sama liczba i dzień, bez treści wiadomości.
+  'wiadomosci':{role:['zawodnik'],typ:'rozmowy',q:()=>({}),wynik:r=>({nowe:r.trener?.nowe??0,ostatnia:r.trener?.ostatnia?wybierz(r.trener.ostatnia,['dzien','wlasna']):null})},
+  // Co trener widzi dzięki zgodom osoby. Same odpowiedzi tak albo nie.
+  'wglad':{role:['zawodnik'],typ:'kontekst',q:()=>({}),wynik:r=>Object.fromEntries([['pomiary','tetno'],['samopoczucie','odczucia'],['posilki','zywienie'],['sen','regeneracja'],['dolegliwosci','bol']].map(([nazwa,z])=>[nazwa,r.wgladTrenera?.[z]===true]))},
   'rok':{role:['zawodnik'],cel:true,typ:'statystykiStartow',q:()=>({}),wynik:r=>({rok:r.bieganie?.rok,pierwszy:r.bieganie?.pierwszy??null,teraz:wybierz(r.bieganie?.teraz,['biegow','metry','czas']),
     poprzednio:r.bieganie?.poprzednio?wybierz(r.bieganie.poprzednio,['biegow','metry','czas']):null})},
   // Teczka osoby: sprzęt, wyjazdy, plan startu i trening siłowy. Serwer oddaje trenerowi tylko wpisy z okresu jego obecnej zgody.

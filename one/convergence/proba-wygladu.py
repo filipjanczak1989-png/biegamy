@@ -188,7 +188,7 @@ if len(sys.argv) > 2:
     Path(sys.argv[2]).write_text(json.dumps(ekrany, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
 assert not obce, obce
 assert not bledy, bledy
-assert not wady, wady
+assert not wady, sorted({re.sub(r"^.*?: (?=kontrast|tekst|za )", "", w) for w in wady}) + wady[:40]
 assert len(ekrany) > 60 and sum(e['teksty'] for e in ekrany.values()) > 3000, 'próba nie obejrzała całego produktu'
 uklad = [n for n, e in ekrany.items() if not e['wlasne']]
 print('Motyw', MOTYW, '· ekranów', len(ekrany), '· sprawdzonych tekstów', sum(e['teksty'] for e in ekrany.values()), '· w układzie Signature', len(uklad))

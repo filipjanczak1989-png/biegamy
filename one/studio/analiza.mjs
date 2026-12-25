@@ -75,8 +75,7 @@ export function analizaStudia(db,{zegar,dziennik,obiekt,karnety,centrum,kasa,rel
     return [...g.values()].map(w=>({...w,przychod:Math.round(w.przychod),wynik:w.bezStawki?null:Math.round(w.przychod-w.koszt)})).sort((a,b)=>b.przychod-a.przychod).slice(0,60)
   }
   function klienci(k,od,koniec){
-    const d=dzis(),w=karnety.wejsciaDnia(k,od,koniec),wszystkie=karnety.wejsciaDnia({...k,miejsca:obiekt.lokalizacje(k.org).map(l=>l.id)},'2000-01-01',d),ost=new Map(),osoby=new Set(w.map(x=>x.konto)),pocz=relacje.poczatki(k),znani=new Set(k.port.klienci().map(x=>x.id))
-    for(const x of wszystkie)if(x.dzien>(ost.get(x.konto)??''))ost.set(x.konto,x.dzien)
+    const d=dzis(),w=karnety.wejsciaDnia(k,od,koniec),ost=karnety.ostatnieWizyty({...k,miejsca:obiekt.lokalizacje(k.org).map(l=>l.id)},'2000-01-01',d),osoby=new Set(w.map(x=>x.konto)),pocz=relacje.poczatki(k),znani=new Set(k.port.klienci().map(x=>x.id))
     const koncowe=new Map()
     for(const x of karnety.wszystkieKarnety(k.org))if(!x.anulowany&&karnety.koniec(x)>(koncowe.get(x.konto)??''))koncowe.set(x.konto,karnety.koniec(x))
     const odejscia=[...koncowe].filter(([o,do_])=>do_>=od&&do_<=koniec&&do_<d&&(ost.get(o)??'')<dodajDni(d,-30)&&roznicaDni(do_,d)>=30).length
