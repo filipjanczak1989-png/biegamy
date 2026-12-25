@@ -14,6 +14,8 @@ import {odpowiedzSportowa,tresc as trescCzesci,uloz} from './sport.mjs'
 import {rozpoznajDzialanie} from './dzialania.mjs'
 import {kiedyTrening,odpowiedzLokalna,komentarzWorld,poNiedzieli,zasadaTreningu} from './lokalne.mjs'
 import {O_OSOBIE,grzecznosc,oBolu,odprawa,pogawedka,puenta} from './glos.mjs'
+import {normalizuj,podziel,tematy,TEMATY} from './jezyk.mjs'
+import {stanyRozmow,dopelnij,watpliwosc} from './rozmowa.mjs'
 
 export const LIMIT_PYTANIA=1000
 const blad=(kod,powod)=>Object.assign(Error('Czesław: '+powod),{kod,powod})
@@ -25,7 +27,7 @@ const OSTATECZNE=new Set(['brak-zgody','limit','rola-poza-celem','cudze-dane','d
 // brama: brama AI z dlaSesji(). router: routerModeli(). Oba opcjonalne.
 export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
   if(!db||typeof wykonaj!=='function')throw blad(500,'silnik bez bazy i bez serwera nie powstaje')
-  const prop=propozycje(db,{zegar}),rozmowy=pamiec(db,{zegar})
+  const prop=propozycje(db,{zegar}),rozmowy=pamiec(db,{zegar}),stany=stanyRozmow({zegar})
   // Tożsamość pochodzi z serwera. Żądanie nie może podać konta, organizacji ani roli.
   async function kto(sesja){
     const r=await wykonaj(sesja,'kontekst',{})
@@ -97,39 +99,83 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       }
       daj.dzis=dzis
       daj.trener=cel!==null
-      // Najpierw prośba o działanie: z rozmowy powstaje propozycja z konsekwencjami. Zapis nastąpi dopiero po zatwierdzeniu przez człowieka.
-      // Ból ma pierwszeństwo przed planem, formą i każdą prośbą o zmianę.
-      const bol=o.dzialania?oBolu(q.tekst,k.rola!=='zawodnik'):null
-      const dzialanie=o.dzialania&&!bol?await rozpoznajDzialanie(q.tekst,daj,{rola:k.rola,cel,dzis}):null
-      let wynik=null,ktx=null
-      if(bol)wynik={tresc:trescCzesci(bol),zrodlo:'brak',czesci:uloz(bol),zdrowie:true}
-      else if(dzialanie?.brak)wynik={tresc:trescCzesci(dzialanie.brak),zrodlo:'lokalna',czesci:uloz(dzialanie.brak)}
-      else if(dzialanie){
-        const p=prop.zaproponuj(k,dzialanie.narzedzie,dzialanie.dane)
-        const czesci=uloz([{rodzaj:'fakt',tekst:'Przygotowałem propozycję: '+p.opis},...dzialanie.konsekwencje,{rodzaj:'rekomendacja',tekst:'Nic się nie zmieni, dopóki jej nie zatwierdzisz. Propozycja czeka poniżej przez dobę.'}])
-        wynik={tresc:trescCzesci(czesci),zrodlo:'lokalna',czesci,propozycja:p}
-      }
-      if(!wynik&&['asystent','trener'].includes(q.osobowosc))wynik=zasadaTreningu(q.tekst)
-      if(!wynik&&cel!==null&&grzecznosc(q.tekst))wynik={tresc:pogawedka(q.tekst,q.osobowosc,k.konto+dzis+q.tekst),zrodlo:'brak'}
-      if(!wynik&&(q.osobowosc==='asystent'||cel!==null))wynik=await kiedyTrening(q.tekst,daj)
-      const sport=wynik?null:o.analiza||cel!==null?await odpowiedzSportowa(q.tekst,daj):null
-      // Rozmowa o zawodniku nie spada do reguł zespołu: gdy serwer nie oddał niczego, Czesław mówi, że nie ma dostępu.
-      if(wynik);
-      else if(cel!==null&&!sport)wynik={tresc:'Nie mam dziś dostępu do planu ani dziennika tego zawodnika.',zrodlo:'brak'}
-      else if(sport)wynik={tresc:sport.tresc,zrodlo:'lokalna',...(sport.czesci?{czesci:sport.czesci}:{}),...(sport.zdrowie?{zdrowie:true}:{}),...(sport.world?{world:sport.world}:{})}
-      else{
-        ktx=await kontekst(sesja,k,o)
-        if(poNiedzieli(q.tekst,ktx['plan-tygodnia']))ktx['plan-dalej']=await daj('plan-dalej')
-        // „Cześć” i „dziękuję” nie potrzebują danych ani modelu. Trener, który pyta o jedną osobę, dowiaduje się, gdzie o niej porozmawiać.
-        const rozmowa=pogawedka(q.tekst,q.osobowosc,k.konto+dzis+q.tekst)??(q.osobowosc==='trener'&&wymieniaOsobe(q.tekst,ktx)?O_OSOBIE:null)
-        const lokalna=odpowiedzLokalna(q.osobowosc,q.tekst,ktx,rozmowa?null:miejsce)
-        if(lokalna)wynik={zrodlo:'lokalna',...lokalna}
-        else if(rozmowa)wynik={tresc:rozmowa,zrodlo:'brak'}
-        else{
-          const m=await model(k,o,daneModelu(o,ktx),q.tekst)
-          wynik=m?{tresc:m.tresc,zrodlo:'model',ai:m.ai}:{tresc:o.brak,zrodlo:'brak'}
+      // Jedno pytanie przez wszystkie warstwy reguł. T: zdanie kanoniczne (jezyk.mjs). oryginal: słowa człowieka, dla nazw własnych i modelu.
+      let ktx=null
+      const jedna=async(T,oryginal,rozm)=>{
+        daj.temat=rozm.temat
+        daj.tryb=rozm.tryb
+        daj.kiedy=rozm.kiedy
+        // Najpierw prośba o działanie: z rozmowy powstaje propozycja z konsekwencjami. Zapis nastąpi dopiero po zatwierdzeniu przez człowieka.
+        // Ból ma pierwszeństwo przed planem, formą i każdą prośbą o zmianę.
+        const bol=o.dzialania?oBolu(T,k.rola!=='zawodnik'):null
+        const dzialanie=o.dzialania&&!bol?await rozpoznajDzialanie(oryginal,daj,{rola:k.rola,cel,dzis,kanon:T}):null
+        let wynik=null
+        if(bol)wynik={tresc:trescCzesci(bol),zrodlo:'brak',czesci:uloz(bol),zdrowie:true}
+        else if(dzialanie?.brak)wynik={tresc:trescCzesci(dzialanie.brak),zrodlo:'lokalna',czesci:uloz(dzialanie.brak)}
+        else if(dzialanie){
+          const p=prop.zaproponuj(k,dzialanie.narzedzie,dzialanie.dane)
+          const czesci=uloz([{rodzaj:'fakt',tekst:'Przygotowałem propozycję: '+p.opis},...dzialanie.konsekwencje,{rodzaj:'rekomendacja',tekst:'Nic się nie zmieni, dopóki jej nie zatwierdzisz. Propozycja czeka poniżej przez dobę.'}])
+          wynik={tresc:trescCzesci(czesci),zrodlo:'lokalna',czesci,propozycja:p}
         }
+        if(!wynik&&['asystent','trener'].includes(q.osobowosc))wynik=zasadaTreningu(T)
+        if(!wynik&&cel!==null&&grzecznosc(T))wynik={tresc:pogawedka(T,q.osobowosc,k.konto+dzis+oryginal),zrodlo:'brak'}
+        if(!wynik&&(q.osobowosc==='asystent'||cel!==null))wynik=await kiedyTrening(T,daj)
+        const sport=wynik?null:o.analiza||cel!==null?await odpowiedzSportowa(T,daj):null
+        // Rozmowa o zawodniku nie spada do reguł zespołu: gdy serwer nie oddał niczego, Czesław mówi, że nie ma dostępu.
+        if(wynik);
+        else if(cel!==null&&!sport)wynik={tresc:'Nie mam dziś dostępu do planu ani dziennika tego zawodnika.',zrodlo:'brak'}
+        else if(sport)wynik={tresc:sport.tresc,zrodlo:'lokalna',...(sport.czesci?{czesci:sport.czesci}:{}),...(sport.zdrowie?{zdrowie:true}:{}),...(sport.world?{world:sport.world}:{})}
+        else{
+          ktx=await kontekst(sesja,k,o)
+          if(poNiedzieli(T,ktx['plan-tygodnia']))ktx['plan-dalej']=await daj('plan-dalej')
+          // „Cześć” i „dziękuję” nie potrzebują danych ani modelu. Trener, który pyta o jedną osobę, dowiaduje się, gdzie o niej porozmawiać.
+          const rozmowa=pogawedka(T,q.osobowosc,k.konto+dzis+oryginal)??(q.osobowosc==='trener'&&wymieniaOsobe(oryginal,ktx)?O_OSOBIE:null)
+          const lokalna=odpowiedzLokalna(q.osobowosc,T,ktx,rozmowa?null:miejsce)
+          if(lokalna)wynik={zrodlo:'lokalna',...lokalna}
+          else if(rozmowa)wynik={tresc:rozmowa,zrodlo:'brak'}
+          else{
+            const m=await model(k,o,daneModelu(o,ktx),oryginal)
+            wynik=m?{tresc:m.tresc,zrodlo:'model',ai:m.ai}:{tresc:o.brak,zrodlo:'brak',pusta:true}
+          }
+        }
+        return wynik
       }
+      // Rozumienie języka: kanon, podział na pytania, dopełnienie z kontekstu rozmowy, a przy pustej odpowiedzi druga próba pytaniem tematu
+      // albo krótkie doprecyzowanie. Stan rozmowy trzyma tylko temat i dzień, nigdy treść.
+      const N=normalizuj(q.tekst),kluczStanu=[k.org,k.konto,q.osobowosc,cel??''].join('\u0000'),czesciPytania=podziel(N.kanon)
+      // Kontekst rozmowy mają asystent zawodnika i rozmowa trenera o jednym zawodniku. Pytania o zespół i studio są samodzielne.
+      const zKontekstem=Boolean(o.analiza)||cel!==null
+      let stan=zKontekstem?stany.wez(kluczStanu):null,wynik=null
+      const odpowiedzi=[]
+      for(const p of czesciPytania){
+        const rozm=dopelnij(p,stan,dzis),oryginal=czesciPytania.length===1?q.tekst:p
+        let wybor=null,trybWyboru=null
+        let w=rozm.dopytaj?{tresc:rozm.dopytaj.tresc,zrodlo:'brak',dopytanie:true}:await jedna(rozm.kanon,oryginal,rozm)
+        if(rozm.dopytaj){wybor=rozm.dopytaj.wybor;trybWyboru=rozm.dopytaj.tryb}
+        // Tylko gdy żadna warstwa nie odpowiedziała. Wyjaśnienie pojęcia, pogawędka i zasada treningu też mają źródło „brak”, ale są odpowiedzią.
+        if(w.pusta&&zKontekstem&&!rozm.dopytaj){
+          const niejasne=watpliwosc(rozm.kanon),naj=tematy(rozm.kanon)[0]
+          if(niejasne){w={tresc:niejasne.tresc,zrodlo:'brak',dopytanie:true};wybor=niejasne.wybor}
+          // Druga próba pytaniem tematu tylko dla krótkiego zdania. Długi wywód z jednym znajomym słowem to nie jest pytanie o ten temat.
+          else if(naj?.punkty>=2&&TEMATY[naj.temat].pytanie!==rozm.kanon&&rozm.kanon.split(' ').length<=8){
+            const druga=await jedna(TEMATY[naj.temat].pytanie,oryginal,{...rozm,temat:naj.temat})
+            if(!druga.pusta&&druga.zrodlo!=='brak'){w=druga;rozm.temat=naj.temat}
+          }
+        }
+        // Temat zostaje w rozmowie tylko po prawdziwej odpowiedzi. Dopytanie Czesława czeka na jedną następną wiadomość.
+        stan={temat:w.zrodlo!=='brak'?rozm.temat??stan?.temat??null:stan?.temat??null,kiedy:rozm.kiedy??(rozm.zKontekstu?stan?.kiedy??null:null),wybor,tryb:trybWyboru}
+        odpowiedzi.push(w)
+      }
+      if(zKontekstem)stany.zapisz(kluczStanu,stan)
+      if(odpowiedzi.length===1)wynik=odpowiedzi[0]
+      else{
+        // Kilka pytań w jednej wiadomości: odpowiedzi po kolei, każda pod swoim pytaniem. Części nie mieszamy między pytaniami.
+        const zrodla=new Set(odpowiedzi.map(w=>w.zrodlo)),p=odpowiedzi.find(w=>w.propozycja),wl=odpowiedzi.find(w=>w.world)
+        wynik={tresc:odpowiedzi.map((w,i)=>(i+1)+'. '+w.tresc).join('\n\n'),zrodlo:zrodla.has('model')?'model':zrodla.has('lokalna')?'lokalna':'brak',
+          ...(odpowiedzi.some(w=>w.zdrowie)?{zdrowie:true}:{}),...(p?{propozycja:p.propozycja}:{}),...(wl?{world:wl.world}:{}),...(odpowiedzi.find(w=>w.ai)?{ai:odpowiedzi.find(w=>w.ai).ai}:{})}
+      }
+      delete wynik.dopytanie
+      delete wynik.pusta
       // Charakter: jedno zdanie na koniec, osobnym polem. Stałe dla osoby, dnia i pytania, żeby ta sama odpowiedź nie zmieniała tonu.
       const zart=puenta(wynik,k.konto+dzis+q.tekst)
       if(zart)wynik.puenta=zart
@@ -169,6 +215,8 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
     async zapomnij(sesja,q={}){
       const k=await kto(sesja)
       if(q.osobowosc!==undefined)osobowosc(k,q.osobowosc)
+      // Razem z historią znika kontekst bieżącej rozmowy.
+      stany.usun([k.org,k.konto,''].join('\u0000'))
       return {usunieto:rozmowy.zapomnij(k,q.osobowosc??null)}
     },
     // Dla mapy danych One: usunięcie konta i kopia danych. Bez sesji, woła je serwer przy usuwaniu konta.

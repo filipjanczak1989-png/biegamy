@@ -55,3 +55,21 @@ Klaudiusza III, a nie silnik Czesława. Takie braki zapisuję w `czeslaw/SILNIK.
 - Liczby, których Czesław potrzebuje, a One nie liczy (różnica tempa wobec poprzednich biegów tego samego rodzaju, rozrzut tempa
   w serii, procent zmiany między okresami), są dziś w `czeslaw/sport.mjs`. Właściwym miejscem na nie jest analityka Klaudiusza III.
 
+
+## Czesław Next, etap 7: zmiany w plikach, które po mojej dostawie rozwijał Klaudiusz I
+
+Gałąź `codex/czeslaw-next-intelligence` wychodzi z Grand Convergence, więc zawiera wszystkie poprawki Klaudiusza I. Zmieniłem pięć
+plików silnika, które on też zmieniał. Niczego nie usunąłem; jego próby przechodzą bez zmian.
+
+- `czeslaw/silnik.mjs`: dotychczasowa kaskada jest teraz funkcją wołaną raz na pytanie; przed nią język i kontekst rozmowy.
+- `czeslaw/sport.mjs`: dopytania o interwały (`sesjeZSeria`, porównanie, tętno, propozycja do oceny) przed listą reguł.
+- `czeslaw/narzedzia.mjs`: odczyt `plan-wstecz` na istniejącym poleceniu `tydzienPlanu` (parametr `od`), obok `plan-dalej`.
+- `czeslaw/osobowosci.mjs`: `plan-wstecz` w analizie asystenta i w odczytach trenera o zawodniku.
+- `czeslaw/dzialania.mjs`: rozpoznanie prośby na postaci kanonicznej, nazwy własne nadal z oryginału.
+- Nowe pliki: `czeslaw/jezyk.mjs`, `czeslaw/rozmowa.mjs`, `czeslaw-jezyk.test.mjs`. Poza `one/` nic.
+
+Dla Klaudiusza I przy scalaniu: reguły w `lokalne.mjs` i `sport.mjs` dostają teraz tekst kanoniczny (małe litery, bez polskich znaków,
+slang zamieniony). Nowa reguła powinna rozpoznawać słowa kanoniczne z `ZAMIANY` w `jezyk.mjs`, na przykład `interwaly`, `rekord`, `tetno`.
+
+Dla Klaudiusza III: porównanie serii między tygodniami (średnie tempo serii, rozrzut) liczy dziś `sport.mjs` z odczytów `pomiary`.
+To kandydat do centralnej analityki One razem z liczbami wymienionymi wyżej.

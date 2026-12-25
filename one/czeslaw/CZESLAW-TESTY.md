@@ -1,0 +1,38 @@
+# Czesław Next: próby
+
+Każdy etap kończy się tym samym zestawem: próby etapu, wszystkie próby One, próby Chromium i mutacje. Błąd środowiska nie jest
+zaliczeniem: przed każdym przebiegiem `node one/odbior-srodowisko.mjs` musi zakończyć się kodem 0.
+
+```bash
+export PATH=/tmp/n24/node_modules/.bin:/tmp/narz:$PATH TZ=Europe/Warsaw BM_CHROMIUM=/usr/bin/google-chrome
+node one/odbior-srodowisko.mjs
+node --test --test-concurrency=2 "one/*.test.mjs"
+node one/convergence/proby.mjs
+```
+
+## Stan wyjściowy
+
+| Drzewo | Próby One | Wynik |
+|---|---|---|
+| Grand Convergence `11ab4418` (nietknięte) | 1213 | 1212 zaliczonych, 0 niezaliczonych, 1 pominięta (tylko Windows) |
+
+## Etap 7
+
+| Zestaw | Wynik |
+|---|---|
+| `czeslaw-jezyk.test.mjs` | 10 z 10 |
+| Mutacje (język, rozmowa, silnik, reguły) | 35 z 35 wykrytych po uzupełnieniu prób; pierwszy przebieg 25 z 30 |
+| Wszystkie próby One | 1223: 1222 zaliczone, 0 niezaliczonych, 1 pominięta (tylko Windows) |
+| Chromium | 40 prób: 39 zaliczonych w pełnym przebiegu; `offline` nie przeszła w pełnym przebiegu (przekroczony czas powrotu po przerwie serwera, gdy na tej samej maszynie szły równolegle inne próby) i przeszła uruchomiona osobno na tym samym drzewie. Próba `czeslaw` zaliczona. |
+
+Mutacje, które pierwszy przebieg przepuścił, i próby, które je teraz łapią: poprawianie zwykłych słów („stara” na „start”),
+polecenie z samym dniem jako dopytanie, pełne pytanie „dlaczego” jako dopytanie, zdanie z dniem i własnym tematem,
+zestawienie tempa serii o różnej długości odcinków, dwa przestawienia liter w krótkim słowie.
+
+Pierwszy pełny przebieg prób One na etapie 7 dał 1219 z 1223 (3 niezaliczone w `trasa.test.mjs`, 1 pominięta). Przyczyny i poprawki
+są opisane w `CZESLAW-NEXT.md`. Wynik w tabeli pochodzi z przebiegu po poprawkach.
+
+## Wielki Egzamin (etap 21)
+
+Zestaw co najmniej 1000 przypadków powstaje w etapie 21. Reguły nie są dopasowywane do pytań z niezależnego zestawu
+odbiorowego Astry Cloud I: ten zestaw nie jest czytany przy pracy nad silnikiem.

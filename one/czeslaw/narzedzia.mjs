@@ -24,6 +24,8 @@ export const ODCZYTY=Object.freeze({
   'plan-tygodnia':{role:['zawodnik'],cel:true,typ:'tydzienPlanu',q:()=>({}),wynik:planTygodnia},
   // Następny tydzień tym samym poleceniem. Silnik sięga po niego dopiero, gdy pytanie wychodzi poza niedzielę.
   'plan-dalej':{role:['zawodnik'],cel:true,typ:'tydzienPlanu',q:c=>({od:zaTydzien(c.dzis)}),wynik:planTygodnia},
+  // Wcześniejsze tygodnie tym samym poleceniem: arg to liczba tygodni wstecz (1 do 8). Dla porównań z poprzednimi treningami.
+  'plan-wstecz':{role:['zawodnik'],cel:true,typ:'tydzienPlanu',q:c=>({od:new Date(Date.parse(c.dzis+'T12:00:00Z')-7*86400000*Math.min(8,Math.max(1,Number(c.arg)||1))).toISOString().slice(0,10)}),wynik:planTygodnia},
   // Jeden kalendarz osoby (kalendarz-osoby.mjs): zapisy na zajęcia i rezerwacje stanowisk z tego tygodnia.
   'moj-kalendarz':{role:['zawodnik'],typ:'mojKalendarz',q:()=>({}),wynik:r=>({dzis:r.dzis,wpisy:lista(r.wpisy,['co','dzien','godzina','nazwa','stan','organizacja'],40)})},
   'ostatnie-treningi':{role:['zawodnik'],cel:true,typ:'treningi',q:()=>({}),wynik:r=>({tydzienOd:r.tydzien?.od??null,bieg:wybierz(r.tydzien?.grupy?.bieg,['ile','metry','czas']),
