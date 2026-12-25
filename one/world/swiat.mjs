@@ -389,9 +389,9 @@ function azymut(m){
     duch.add(czesc)
   }
   const partner=duch.clone()
-  const zloto=blask.clone()
-  zloto.color.set(0xffbf42)
-  for(const p of partner.children)p.material=zloto
+  const bursztynPartnera=blask.clone()
+  bursztynPartnera.color.set(0xffbf42)
+  for(const p of partner.children)p.material=bursztynPartnera
   scena.add(duch,partner)
   const biegacz=zawodnik()
   scena.add(biegacz.baza)
