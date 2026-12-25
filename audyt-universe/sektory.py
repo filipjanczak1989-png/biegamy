@@ -44,7 +44,7 @@ try:
     miejsca=set()
     while time.monotonic()-t<float(sys.argv[4]):
         p.wait_for_timeout(5000)
-        z=f.locator('canvas').evaluate("""c=>({fps:document.querySelector('#fps').textContent,m:document.querySelector('#metry').textContent,trasa:c.dataset.trasa,pauza:c.dataset.pauza,heap:performance.memory.usedJSHeapSize,scena:JSON.parse(c.dataset.scena||'{}')})""")
+        z=f.locator('canvas').evaluate("""c=>({fps:document.querySelector('#fps').textContent,m:document.querySelector('#metry').textContent,trasa:c.dataset.trasa,pauza:c.dataset.pauza,opoznienie:c.dataset.opoznienie,heap:performance.memory.usedJSHeapSize,scena:JSON.parse(c.dataset.scena||'{}')})""")
         emit(t=round(time.monotonic()-t,1),**z)
         if z['trasa'] not in miejsca:
             miejsca.add(z['trasa'])
