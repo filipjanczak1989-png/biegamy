@@ -4,7 +4,7 @@
 // Czesław działa wyłącznie w laboratoryjnym One (serwer.mjs sprawdza tozsamosc.laboratorium).
 import {POWIERZCHNIE,dlaPowierzchni,prezentacja} from './czeslaw/kontrakty.mjs'
 
-export const POLECENIA_CZESLAWA=Object.freeze(['czeslawStart','czeslaw','czeslawHistoria','czeslawZapomnij','czeslawPropozycje','czeslawZaproponuj','czeslawZatwierdz','czeslawOdrzuc'])
+export const POLECENIA_CZESLAWA=Object.freeze(['czeslawStart','czeslaw','czeslawHistoria','czeslawZapomnij','czeslawPropozycje','czeslawZaproponuj','czeslawZatwierdz','czeslawOdrzuc','czeslawPamiec','czeslawPamietaj','czeslawPamiecUsun'])
 export const MIEJSCA=Object.freeze(['ogolne','kalendarz','trening','profil','panel','zawodnik'])
 const OSOBOWOSC={zawodnik:'asystent',trener:'trener',wlasciciel:'recepcjonista',pracownik:'recepcjonista'}
 // Podpowiedzi zależą od miejsca, z którego człowiek otworzył rozmowę. Każda ma odpowiedź lokalną, więc działa bez modelu.
@@ -70,7 +70,8 @@ export function mostCzeslawa(uslugi){
         const o=await osobowosc(u)
         if(powierzchnia!==undefined&&!POWIERZCHNIE[powierzchnia].osobowosci.includes(o))throw blad(403)
         // notatka: słowa trenera albo własne, dopisane do treningu. Widzi je tylko okno w One. Na inną powierzchnię nie wychodzą.
-        const {notatka,...w}=await cz.zapytaj(u,{osobowosc:o,tekst:q.tekst,miejsce:q.miejsce,...(q.cel!==undefined?{cel:q.cel}:{})})
+        const osobiste=powierzchnia===undefined||powierzchnia==='one'||powierzchnia==='next'
+        const {notatka,...w}=await cz.zapytaj(u,{osobowosc:o,tekst:q.tekst,miejsce:q.miejsce,osobiste,...(q.cel!==undefined?{cel:q.cel}:{})})
         return powierzchnia===undefined?{...w,...(notatka?{notatka}:{})}:{...dlaPowierzchni(w,powierzchnia),prezentacja:prezentacja(w,powierzchnia)}
       }
       if(typ==='czeslawHistoria'){
@@ -93,6 +94,22 @@ export function mostCzeslawa(uslugi){
       if(typ==='czeslawZatwierdz'||typ==='czeslawOdrzuc'){
         if(!pola(q,'id'))throw blad(400)
         return typ==='czeslawZatwierdz'?cz.zatwierdz(u,q):cz.odrzuc(u,q)
+      }
+      // Pamięć trwała: obraz, zapis (poprawka ręczna albo zatwierdzona propozycja) i usuwanie. Tylko zawodnik, tylko o sobie.
+      // Rola przed treścią żądania: trener i właściciel dostają odmowę niezależnie od tego, co wyślą.
+      if(['czeslawPamiec','czeslawPamietaj','czeslawPamiecUsun'].includes(typ)&&await osobowosc(u)!=='asystent')throw blad(403)
+      if(typ==='czeslawPamiec'){
+        if(!pola(q))throw blad(400)
+        return cz.pamiec(u)
+      }
+      if(typ==='czeslawPamietaj'){
+        if(!pola(q,'rodzaj','wartosc')&&!pola(q,'rodzaj','wartosc','zrodlo'))throw blad(400)
+        return cz.pamietaj(u,q)
+      }
+      if(typ==='czeslawPamiecUsun'){
+        // Jeden rodzaj albo wszystko, zawsze z wyraźnym potwierdzeniem.
+        if(!(pola(q,'potwierdzam','rodzaj')&&typeof q.rodzaj==='string'||pola(q,'potwierdzam','wszystko')&&q.wszystko===true)||q.potwierdzam!==true)throw blad(400)
+        return cz.zapomnijPreferencje(u,{rodzaj:q.rodzaj??null})
       }
       throw blad(404)
     }

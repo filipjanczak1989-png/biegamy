@@ -312,3 +312,37 @@ Czesława nie ma adresów sieciowych, kluczy ani bibliotek dostawców. Sprawdzon
 - Wybór modelu według trudności pytania nie istnieje. Kolejność wynika z warstwy, kosztu i opóźnienia.
 - Komunikaty treningowe i stan wizualny nie mają jeszcze klienta. Żaden ekran World, lustra ani robota ich dziś nie używa.
 
+
+## Etap 7: język i kontekst rozmowy (Czesław Next)
+
+Kolejność w `zapytaj` po etapie 7:
+
+1. `normalizuj` (`jezyk.mjs`): oryginał zostaje do pamięci i do nazw własnych, reguły dostają postać kanoniczną.
+2. `podziel`: do trzech pytań z jednej wiadomości. Dzieli znak zapytania i spójnik przed słowem pytającym. Kropka nie dzieli.
+3. Dla każdego pytania `dopelnij` (`rozmowa.mjs`): odpowiedź na wcześniejsze dopytanie, dziedziczenie tematu albo pytanie doprecyzowujące.
+4. Dotychczasowa kaskada bez zmian kolejności: ból, prośba o działanie, zasada treningu, pogawędka, „kiedy trening”, reguły sportowe,
+   reguły lokalne, model przez bramę, „nie wiem”. Reguły sportowe dostają `temat`, `tryb` i `kiedy` z rozmowy.
+5. Gdy nic nie odpowiedziało: remis dwóch tematów daje pytanie doprecyzowujące; jeden wyraźny temat w krótkim zdaniu daje drugą próbę
+   pytaniem kanonicznym tematu.
+6. Stan rozmowy (`temat`, `kiedy`, `wybor`, `tryb`) zapisuje się pod kluczem organizacja + konto + osobowość + zawodnik trenera.
+
+Stan rozmowy nie zawiera treści pytań ani odpowiedzi, nie trafia do bazy i nie jest częścią eksportu: to cztery pola robocze,
+które znikają po 30 minutach ciszy, po „Usuń tę rozmowę” i po restarcie. Limit 5000 rozmów naraz, najstarsza ustępuje.
+
+Szczegóły, przykłady rozmów i ograniczenia: `CZESLAW-NEXT.md`.
+
+## Etap 8: preferencje (Czesław Next)
+
+`czeslaw/preferencje.mjs`: rozpoznanie zdań, kontrola wartości, tabela `czeslaw_preferencje`, sprzeczności z profilem.
+W `zapytaj`, po bólu i przed prośbą o działanie: pytanie „co o mnie pamiętasz” daje obraz pięciu pamięci (odpowiedź nie trafia
+do historii), a zdanie o preferencjach staje się propozycją `zapamietaj`. Zatwierdzenie wykonuje polecenie `czeslawPamietaj` sesją
+osoby, jak każda inna propozycja. Personalizacja czyta tylko zapisy aktualne i tylko we własnej rozmowie zawodnika.
+Silnik ma trzy nowe wejścia: `pamiec`, `pamietaj`, `zapomnijPreferencje`. `usunKonto` i `kopia` obejmują preferencje.
+Szczegóły: `CZESLAW-PAMIEC.md`.
+
+## Etap 9: Sport Intelligence Pro (Czesław Next)
+
+`czeslaw/sport-pro.mjs` dostaje pomocników z `sport.mjs` i oddaje trzy reguły wpisane na listę `REGULY` przed regułami krótkich
+odpowiedzi: wyraźna prośba o analizę wygrywa z krótką odpowiedzią na ten sam temat. `wynik()` ma dwie nowe części: `B` (brak)
+i `G` (granica). Analiza regeneracji należy do `TYLKO_ZAWODNIK`. Nowe i rozszerzone odczyty: `rekordy-historia`, `wykonano`
+w planie tygodnia, `przerwy` w bilansie okrążeń, `odczucie` w odczycie zdrowotnym. Szczegóły: `CZESLAW-SPORT.md`.

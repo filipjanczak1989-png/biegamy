@@ -3,6 +3,7 @@
 //             zgoda, zakres, okres zgody i izolacja organizacji działa tak samo jak na ekranie. Wynik przechodzi przez listę pól.
 //  propozycja opisuje jedno polecenie zapisu. Nie wykonuje go. Wykonanie należy do człowieka (propozycje.mjs).
 // O tym, którego narzędzia użyć, rozstrzygają reguły silnika i osobowość. Model nigdy nie wybiera narzędzia i żadnego nie dostaje.
+import {RODZAJE,sprawdzPreferencje} from './preferencje.mjs'
 import {randomBytes} from 'node:crypto'
 
 const tekst=n=>v=>typeof v==='string'&&v.trim().length>0&&v.length<=n&&!/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/.test(v)
@@ -13,7 +14,9 @@ const lista=(l,pola,ile=20)=>(Array.isArray(l)?l:[]).slice(0,ile).map(o=>wybierz
 
 const zaTydzien=d=>new Date(Date.parse(d+'T12:00:00Z')+7*86400000).toISOString().slice(0,10)
 const planTygodnia=r=>({od:r.od,do:r.do,dzis:r.dzis,typy:(r.typy??[]).filter(t=>typeof t==='string').slice(0,30),wersje:wybierz(r.wersje,['trener','wlasny']),
-  jednostki:lista(r.jednostki,['id','wersja','data','typ','metry','minuty','odcinki','opis','stan','autor'],21)})
+  // wykonano: dystans i czas wykonania jednostki, do analiz Pro (etap 9). To liczby z dziennika, nie dane o zdrowiu.
+  jednostki:(Array.isArray(r.jednostki)?r.jednostki:[]).slice(0,21).map(j=>({...wybierz(j,['id','wersja','data','typ','metry','minuty','odcinki','opis','stan','autor']),
+    ...(j?.wykonanie?.metry>0?{wykonano:wybierz(j.wykonanie,['metry','sekundy'])}:{})}))})
 
 // Odczyty. wynik: to, co zostaje z odpowiedzi serwera. q(c): pytanie do serwera; c niesie dzień (czas warszawski) i ewentualny argument.
 // cel:true: trener może zawołać ten odczyt dla jednego swojego zawodnika. Silnik dopisuje wtedy do pytania pole cel, a serwer sprawdza
@@ -24,12 +27,16 @@ export const ODCZYTY=Object.freeze({
   'plan-tygodnia':{role:['zawodnik'],cel:true,typ:'tydzienPlanu',q:()=>({}),wynik:planTygodnia},
   // Następny tydzień tym samym poleceniem. Silnik sięga po niego dopiero, gdy pytanie wychodzi poza niedzielę.
   'plan-dalej':{role:['zawodnik'],cel:true,typ:'tydzienPlanu',q:c=>({od:zaTydzien(c.dzis)}),wynik:planTygodnia},
+  // Wcześniejsze tygodnie tym samym poleceniem: arg to liczba tygodni wstecz (1 do 8). Dla porównań z poprzednimi treningami.
+  'plan-wstecz':{role:['zawodnik'],cel:true,typ:'tydzienPlanu',q:c=>({od:new Date(Date.parse(c.dzis+'T12:00:00Z')-7*86400000*Math.min(8,Math.max(1,Number(c.arg)||1))).toISOString().slice(0,10)}),wynik:planTygodnia},
   // Jeden kalendarz osoby (kalendarz-osoby.mjs): zapisy na zajęcia i rezerwacje stanowisk z tego tygodnia.
   'moj-kalendarz':{role:['zawodnik'],typ:'mojKalendarz',q:()=>({}),wynik:r=>({dzis:r.dzis,wpisy:lista(r.wpisy,['co','dzien','godzina','nazwa','stan','organizacja'],40)})},
   'ostatnie-treningi':{role:['zawodnik'],cel:true,typ:'treningi',q:()=>({}),wynik:r=>({tydzienOd:r.tydzien?.od??null,bieg:wybierz(r.tydzien?.grupy?.bieg,['ile','metry','czas']),
     treningi:lista(r.wpisy,['dzien','grupa','rodzaj','metry','czas'],10)})},
   'starty':{role:['zawodnik'],cel:true,typ:'mojeStarty',q:()=>({}),wynik:r=>({dzis:r.dzis,starty:lista(r.starty,['nazwa','dzien','metry','cel','stan','wynik'])})},
   'rekordy':{role:['zawodnik'],cel:true,typ:'analiza',q:()=>({}),wynik:r=>({rekordy:(r.rekordy??[]).flatMap(x=>(x.wyniki??[]).slice(0,1).map(w=>({dystans:x.dystans,...wybierz(w,['czas','dzien'])})))})},
+  // Historia rekordów: do pięciu najlepszych wyników na dystans, żeby pokazać rekord na tle wcześniejszego wyniku.
+  'rekordy-historia':{role:['zawodnik'],cel:true,typ:'analiza',q:()=>({}),wynik:r=>({rekordy:(r.rekordy??[]).map(x=>({dystans:x.dystans,wyniki:lista(x.wyniki,['czas','dzien'],5)}))})},
   'cel-tygodnia':{role:['zawodnik'],typ:'celTygodnia',q:()=>({}),wynik:r=>wybierz(r,['metry','wersja'])},
   // Inteligencja sportowa (etap 2). Wszystkie liczby policzył już One: forma, obciążenie, sygnały i prognozy pochodzą z polecenia „analiza”,
   // porównanie okresów z „raportOkresu”, odcinki z „pomiary”. Czesław ich nie przelicza, tylko czyta i zestawia.
@@ -47,8 +54,9 @@ export const ODCZYTY=Object.freeze({
       obciazenie:wybierz(o.obciazenie,['punkty','treningi','dni']),najdluzszy:o.najdluzszy?wybierz(o.najdluzszy,['dzien','metry']):null,ctl:o.forma?.dzis?.ctl??null})
     return {rodzaj:r.rodzaj,trwa:r.trwa,poprzedniPelny:r.poprzedniPelny,okres:czesc(r.okres),poprzedni:czesc(r.poprzedni)}}},
   'odcinki':{role:['zawodnik'],cel:true,typ:'pomiary',q:c=>({plan:c.arg}),wynik:r=>({wpisy:lista(r.wpisy,['etap','raz','metry','sekundy','tempo','kadencja','moc','wCelu'],60),
-    serie:lista(r.serie,['etap','zapisano','zTempem','wCelu','tempo'],10),bilans:wybierz(r.bilans,['metry','sekundy','tempo','ile','zgodne'])})},
-  'odcinki-tetno':{role:['zawodnik'],zdrowie:true,typ:'pomiary',q:c=>({plan:c.arg}),wynik:r=>({wpisy:lista(r.wpisy,['etap','raz','tetno'],60)})},
+    serie:lista(r.serie,['etap','zapisano','zTempem','wCelu','tempo'],10),bilans:wybierz(r.bilans,['metry','sekundy','tempo','ile','zgodne','przerwy'])})},
+  // odczucie: własna ocena biegu (great, good, mid, bad). Bez komentarza: to słowa osoby, których Czesław nie powtarza.
+  'odcinki-tetno':{role:['zawodnik'],zdrowie:true,typ:'pomiary',q:c=>({plan:c.arg}),wynik:r=>({wpisy:lista(r.wpisy,['etap','raz','tetno'],60),odczucie:typeof r.ocena?.feel==='string'?r.ocena.feel:null})},
   'regeneracja':{role:['zawodnik'],zdrowie:true,typ:'regeneracja',q:()=>({}),wynik:r=>({dzis:r.dzis,
     trendy:Object.fromEntries(['sen','hrv','tetno'].map(n=>[n,{tydzien:wybierz(r.trendy?.[n]?.tydzien,['pomiarow','srednia']),wczesniej:wybierz(r.trendy?.[n]?.wczesniej,['pomiarow','srednia'])}]))})},
   'zywienie':{role:['zawodnik'],zdrowie:true,typ:'zywienie',q:c=>({data:c.dzis}),wynik:r=>({dzis:r.dzis,cel:r.cel?.kcal??null,dni:lista(r.tydzien?.dni,['data','kcal','cel','wpisy'],7)})},
@@ -98,7 +106,12 @@ export const PROPOZYCJE=Object.freeze({
     opis:d=>'Dodać zajęcia w studiu: '+d.nazwa.trim()+', godzina '+d.godzina+', miejsc '+d.limit+'.'},
   'notatka-o-zawodniku':{role:['trener'],typ:'zapiszNotatke',pola:{cel:tekst(64),dzien,tekst:tekst(500)},
     polecenie:d=>({cel:d.cel,id:randomBytes(16).toString('hex'),wersja:0,dzien:d.dzien,tekst:d.tekst.trim()}),
-    opis:d=>'Zapisać Twoją notatkę o zawodniku z dnia '+d.dzien+': „'+d.tekst.trim()+'”.'}
+    opis:d=>'Zapisać Twoją notatkę o zawodniku z dnia '+d.dzien+': „'+d.tekst.trim()+'”.'},
+  // Etap 8: zapamiętanie preferencji. Jedyny zapis Czesława we własnej pamięci trwałej idzie tą samą drogą co każda zmiana:
+  // propozycja, zatwierdzenie przez osobę, polecenie serwera wykonane jej sesją. Wartość o zdrowiu nie przejdzie już tutaj.
+  'zapamietaj':{role:['zawodnik'],typ:'czeslawPamietaj',pola:{rodzaj:v=>typeof v==='string'&&Object.hasOwn(RODZAJE,v),wartosc:v=>typeof v==='string'},
+    polecenie:d=>({rodzaj:d.rodzaj,wartosc:d.wartosc,zrodlo:'rozmowa'}),
+    opis:d=>'Zapamiętać w preferencjach: '+RODZAJE[d.rodzaj].toLowerCase()+': „'+d.wartosc+'”.'}
 })
 export function sprawdzPropozycje(narzedzie,rola,dane){
   const n=Object.hasOwn(PROPOZYCJE,narzedzie)?PROPOZYCJE[narzedzie]:null
@@ -107,5 +120,9 @@ export function sprawdzPropozycje(narzedzie,rola,dane){
   const pola=Object.keys(n.pola)
   if(!dane||typeof dane!=='object'||Array.isArray(dane)||Object.keys(dane).sort().join()!==pola.sort().join())return {kod:400,powod:'zle-pola'}
   if(!pola.every(p=>n.pola[p](dane[p])))return {kod:400,powod:'zly-ksztalt'}
+  if(narzedzie==='zapamietaj'){
+    const w=sprawdzPreferencje(dane.rodzaj,dane.wartosc)
+    if(!w.wartosc)return {kod:w.powod==='zdrowie'?422:400,powod:w.powod}
+  }
   return {n}
 }

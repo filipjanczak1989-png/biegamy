@@ -5,7 +5,7 @@
 import {komentarzWorld} from './lokalne.mjs'
 
 export const WERSJA=1
-const RODZAJE=['fakt','hipoteza','rekomendacja','uwaga'],ZRODLA=['lokalna','model','brak']
+const RODZAJE=['fakt','hipoteza','brak','rekomendacja','uwaga','granica'],ZRODLA=['lokalna','model','brak']
 const napis=(v,max)=>typeof v==='string'&&v.length>0&&v.length<=max
 const tylko=(o,...pola)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(o).every(k=>pola.includes(k))
 

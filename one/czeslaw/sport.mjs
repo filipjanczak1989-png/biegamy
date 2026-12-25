@@ -10,11 +10,13 @@
 //   uwaga         czego w danych brakuje i co z tego wynika dla odpowiedzi
 // Czego nie ma w danych, tego w odpowiedzi nie ma. Reguła, której serwer odmówił danych, mówi to wprost albo oddaje pytanie dalej (null).
 import {plaski,km,czas,dni,oZawodniku} from './lokalne.mjs'
+import {regulyPro} from './sport-pro.mjs'
 
 // sen: minuty różnicy średnich; hrv: ułamek spadku; tetno: uderzenia wzrostu; mocny: waga rodzaju treningu z One; rowne i spadek: rozrzut tempa;
 // zmiana: od jakiej różnicy między okresami mówimy „więcej” albo „mniej”; start: ile dni przed startem to temat do rozmowy z trenerem.
 export const PROGI=Object.freeze({sen:30,hrv:.1,tetno:5,mocny:3.5,rowne:.03,spadek:.03,zmiana:.1,start:21})
-export const ETYKIETY=Object.freeze({fakt:'Fakty',hipoteza:'Hipoteza',rekomendacja:'Rekomendacja',uwaga:'Uwaga'})
+// Etap 9 dodał dwa rodzaje: brak (czego w danych nie ma) i granica (czego z danych nie wolno wnioskować). Używają ich analizy Pro.
+export const ETYKIETY=Object.freeze({fakt:'Fakty',hipoteza:'Hipoteza',brak:'Czego brakuje',rekomendacja:'Rekomendacja',uwaga:'Uwaga',granica:'Granice interpretacji'})
 const DYSTANSE={'5 km':5000,'10 km':10000,'półmaraton':21097.5,'maraton':42195}
 const NIE_MEDYCZNE='To obserwacje z danych treningowych, a nie ocena zdrowia. Ból, zawroty głowy albo duszność to sprawa dla lekarza, nie dla mnie.'
 
@@ -44,7 +46,7 @@ function wynik(trener=false){
   const czesci=[]
   let zdrowie=false
   const dodaj=rodzaj=>tekst=>{czesci.push({rodzaj,tekst});return true},nic=()=>true
-  return {F:dodaj('fakt'),H:dodaj('hipoteza'),R:trener?nic:dodaj('rekomendacja'),RT:trener?dodaj('rekomendacja'):nic,U:dodaj('uwaga'),t:(ty,on)=>trener?on:ty,trener,zdrowie:()=>{zdrowie=true},ma:r=>czesci.some(c=>c.rodzaj===r),
+  return {F:dodaj('fakt'),H:dodaj('hipoteza'),B:dodaj('brak'),G:dodaj('granica'),R:trener?nic:dodaj('rekomendacja'),RT:trener?dodaj('rekomendacja'):nic,U:dodaj('uwaga'),t:(ty,on)=>trener?on:ty,trener,zdrowie:()=>{zdrowie=true},maZdrowie:()=>zdrowie,ma:r=>czesci.some(c=>c.rodzaj===r),
     // Części wychodzą w stałej kolejności: fakty, hipotezy, rekomendacje, uwagi.
     koniec:()=>czesci.length?{czesci:Object.keys(ETYKIETY).flatMap(r=>czesci.filter(c=>c.rodzaj===r)),zdrowie}:null}
 }
@@ -222,14 +224,120 @@ async function formaPrzedStartem(d,tekst){
 }
 
 // Interwały: ostatnia jednostka z planu, która ma zapisane odcinki. Tempo, kadencja i moc z pliku; tętno tylko za zgodą osoby.
-async function interwaly(d){
+// Jednostki z planu, które mają zapisaną serię powtórzeń, od najnowszej. Bieżący tydzień, a gdy trzeba, wcześniejsze (do czterech).
+// dzien: tylko jednostki z tego dnia. przed: tylko starsze niż ta data. Odczytów jest najwyżej kilkanaście na pytanie.
+async function sesjeZSeria(d,{dzien=null,przed=null,ile=1,tygodni=0}={}){
   const p=await d('plan-tygodnia')
   if(!p)return null
-  const w=wynik(d.trener),kandydaci=p.jednostki.filter(j=>j.id!=null&&j.data<=p.dzis&&j.stan!=='odpoczynek').sort((a,b)=>a.data<b.data?1:-1).slice(0,4)
-  let j=null,o=null
-  for(const k of kandydaci){
-    const x=await d('odcinki',k.id)
-    if(x?.serie.length){j=k;o=x;break}
+  const znalezione=[]
+  let odczyty=0
+  for(let t=0;t<=tygodni&&znalezione.length<ile;t++){
+    const plan=t===0?p:await d('plan-wstecz',t)
+    if(!plan)break
+    const kandydaci=plan.jednostki.filter(j=>j.id!=null&&j.data<=p.dzis&&j.stan!=='odpoczynek'&&(!dzien||j.data===dzien)&&(!przed||j.data<przed)).sort((a,b)=>a.data<b.data?1:-1)
+    for(const k of kandydaci){
+      if(znalezione.length>=ile||odczyty>=12)break
+      odczyty++
+      const x=await d('odcinki',k.id)
+      if(x?.serie.length)znalezione.push({j:k,o:x})
+    }
+    // Dzień sprzed bieżącego tygodnia: szukamy tylko w tygodniu, w którym leży.
+    if(dzien&&dzien>=plan.od)break
+  }
+  return {dzis:p.dzis,sesje:znalezione}
+}
+const opisSerii=o=>{
+  const seria=o.serie[0],pow=o.wpisy.filter(x=>x.etap===seria.etap&&x.tempo>0).sort((a,b)=>a.raz-b.raz)
+  if(pow.length<2)return {seria,pow,rozrzut:null,trend:null,metry:pow[0]?.metry??null}
+  const naj=pow.reduce((a,b)=>b.tempo<a.tempo?b:a),slab=pow.reduce((a,b)=>b.tempo>a.tempo?b:a),sr=srednia(pow.map(x=>x.tempo))
+  return {seria,pow,naj,slab,sr,rozrzut:(slab.tempo-naj.tempo)/sr,trend:(pow.at(-1).tempo-pow[0].tempo)/pow[0].tempo,metry:Math.round(srednia(pow.map(x=>x.metry??0)))}
+}
+// „A w porównaniu z poprzednimi?”: ostatnia seria na tle wcześniejszych. Tempa porównujemy tylko przy odcinkach tej samej długości.
+async function interwalyPorownanie(d){
+  const s=await sesjeZSeria(d,{dzien:d.kiedy?.dzien??null,tygodni:d.kiedy?4:0})
+  if(!s)return null
+  const w=wynik(d.trener),teraz=s.sesje[0]
+  if(!teraz){
+    w.F('Nie widzę treningu z zapisaną serią powtórzeń'+(d.kiedy?' z dnia '+d.kiedy.dzien:' w tym tygodniu')+', więc nie mam czego porównać.')
+    return w.koniec()
+  }
+  const a=opisSerii(teraz.o),wczesniej=(await sesjeZSeria(d,{przed:teraz.j.data,ile:3,tygodni:4})).sesje
+  w.F('Ten trening: '+teraz.j.typ+' z '+teraz.j.data+', '+ile(a.seria.zapisano,'powtórzenie','powtórzenia','powtórzeń')+(a.metry?' po '+(a.metry>=1000?km(a.metry):a.metry+' m'):'')+', średnio '+tempo(a.seria.tempo)+'.')
+  if(!wczesniej.length){
+    w.U('W ostatnich czterech tygodniach nie ma wcześniejszej jednostki z zapisaną serią. Porównam, gdy będzie druga.')
+    return w.koniec()
+  }
+  let porownywalne=0
+  for(const x of wczesniej){
+    const b=opisSerii(x.o),teSame=a.metry&&b.metry&&Math.abs(a.metry-b.metry)<=a.metry*.05
+    w.F('Wcześniej: '+x.j.typ+' z '+x.j.data+', '+ile(b.seria.zapisano,'powtórzenie','powtórzenia','powtórzeń')+(b.metry?' po '+(b.metry>=1000?km(b.metry):b.metry+' m'):'')+', średnio '+tempo(b.seria.tempo)
+      +(b.seria.wCelu!=null?', w zakresie '+b.seria.wCelu+' z '+b.seria.zTempem:'')+'.')
+    if(teSame&&!porownywalne++){
+      const r=Math.round(a.seria.tempo-b.seria.tempo)
+      w.H(r===0?'Średnie tempo serii jest takie samo jak '+x.j.data+'.':'Średnie tempo serii było o '+Math.abs(r)+' s/km '+(r<0?'szybsze':'wolniejsze')+' niż '+x.j.data+', przy odcinkach tej samej długości.')
+      if(a.rozrzut!=null&&b.rozrzut!=null)w.F('Rozrzut tempa między powtórzeniami: teraz '+lp((a.rozrzut*100).toFixed(1))+'%, wtedy '+lp((b.rozrzut*100).toFixed(1))+'%.')
+    }
+  }
+  if(!porownywalne)w.U('Wcześniejsze serie miały odcinki innej długości, więc tempa nie zestawiam wprost.')
+  w.U('Jedna seria szybsza albo wolniejsza to jeszcze nie trend. Pogoda, trasa i dzień tygodnia też mają tu głos.')
+  return w.koniec()
+}
+// „A tętno?” w rozmowie o interwałach: samo tętno powtórzeń, jeśli One je ma. Trener nie dostaje go w tej rozmowie.
+async function interwalyTetno(d){
+  const w=wynik(d.trener)
+  if(d.trener){
+    w.U('Tętno zawodnika nie jest częścią tej rozmowy. Zobaczysz je na jego ekranie treningu, jeśli dał Ci taki zakres.')
+    return w.koniec()
+  }
+  const s=await sesjeZSeria(d,{dzien:d.kiedy?.dzien??null,tygodni:d.kiedy?4:0}),teraz=s?.sesje[0]
+  if(!s)return null
+  if(!teraz){
+    w.F('Nie widzę treningu z zapisaną serią powtórzeń'+(d.kiedy?' z dnia '+d.kiedy.dzien:' w tym tygodniu')+'.')
+    return w.koniec()
+  }
+  const seria=teraz.o.serie[0],t=await d('odcinki-tetno',teraz.j.id),hr=(t?.wpisy??[]).filter(x=>x.etap===seria.etap&&x.tetno>0).sort((a,b)=>a.raz-b.raz)
+  if(hr.length<2){
+    w.U('Nie mam tętna z treningu '+teraz.j.typ+' z '+teraz.j.data+'. One przyjmuje tętno z pliku dopiero po Twojej osobnej zgodzie, a plik musi je nieść.')
+    return w.koniec()
+  }
+  w.zdrowie()
+  w.F('Tętno na powtórzeniach ('+teraz.j.typ+', '+teraz.j.data+'): '+hr.map(x=>x.tetno).join(', ')+'.')
+  w.F('Najwyższe: '+Math.max(...hr.map(x=>x.tetno))+'. Różnica między pierwszym a ostatnim powtórzeniem: '+(hr.at(-1).tetno-hr[0].tetno)+' uderzeń.')
+  w.H(hr.at(-1).tetno-hr[0].tetno>=PROGI.tetno?'Tętno rosło z powtórzenia na powtórzenie. Przy równym tempie tak zwykle wygląda narastające zmęczenie w serii.':'Tętno trzymało się na podobnym poziomie przez całą serię.')
+  w.U('To odczyt z zegarka, nie badanie. Pasek, temperatura i kofeina potrafią go zmienić.')
+  return w.koniec()
+}
+// „To co byś zmienił?”: propozycja do oceny, zbudowana z tego, co reguła tematu już ustaliła. Niczego nie zmienia i nie zapisuje.
+async function coZmienic(d,tekst){
+  const baza=d.temat==='interwaly'?interwaly:d.temat==='kilometraz'||d.temat==='kilometry'?kilometraz:d.temat==='forma'?formaPrzedStartem:d.temat==='postepy'?postepy:d.temat==='realizacja'?realizacja:d.temat==='regularnosc'?regularnosc:dlaczego
+  const b=await baza(d,tekst)
+  if(!b)return null
+  const w=wynik(d.trener),hip=b.czesci.filter(c=>c.rodzaj==='hipoteza'),rek=b.czesci.filter(c=>c.rodzaj==='rekomendacja')
+  if(!hip.length&&!rek.length){
+    w.F('Z tych danych nie wynika żadna zmiana, którą umiałbym uzasadnić.')
+    w.U('Jeśli coś Ci nie pasuje w odczuciu, powiedz co. Liczby tego nie pokażą.')
+    return w.koniec()
+  }
+  for(const c of hip)w.F('Podstawa: '+c.tekst)
+  if(d.temat==='interwaly'){
+    const s=await sesjeZSeria(d,{dzien:d.kiedy?.dzien??null,tygodni:d.kiedy?4:0}),a=s?.sesje[0]?opisSerii(s.sesje[0].o):null
+    if(a?.trend>=PROGI.spadek)(d.trener?w.RT:w.R)('Propozycja do oceny: zacząć kolejną taką serię w tempie średniej z tej, czyli około '+tempo(a.sr)+', zamiast '+tempo(a.pow[0].tempo)+' na pierwszym powtórzeniu.')
+    else if(a?.trend<=-PROGI.spadek)(d.trener?w.RT:w.R)('Propozycja do oceny: pierwsze powtórzenie od razu w tempie średniej z tej serii, czyli około '+tempo(a.sr)+'.')
+  }
+  // Rada ogólna z reguły tematu zostaje tylko wtedy, gdy nie ma konkretnej, z liczbą.
+  if(!w.ma('rekomendacja'))for(const c of rek)(d.trener?w.RT:w.R)('Propozycja do oceny: '+c.tekst)
+  w.U(w.t('To propozycja do oceny, nie zmiana planu. Decyzja należy do Ciebie i trenera.','To propozycja do oceny, nie zmiana planu. Decyzja należy do Ciebie.'))
+  // Propozycja powtarza tylko hipotezy i rady. Zdrowotna jest wtedy, gdy podstawą były sen, HRV albo tętno spoczynkowe.
+  return {...w.koniec(),zdrowie:baza===dlaczego&&b.zdrowie===true}
+}
+async function interwaly(d){
+  const s=await sesjeZSeria(d,{dzien:d.kiedy?.dzien??null,tygodni:d.kiedy?4:0})
+  if(!s)return null
+  const w=wynik(d.trener),j=s.sesje[0]?.j??null,o=s.sesje[0]?.o??null
+  if(!o&&d.kiedy){
+    w.F('Z dnia '+d.kiedy.dzien+' nie widzę jednostki z planu, która ma zapisaną serię powtórzeń.')
+    w.R('Wczytaj plik z zegarka do jednostki z planu. Wtedy rozbiorę serię na powtórzenia.')
+    return w.koniec()
   }
   if(!o){
     const x=biegi(await d('ostatnie-treningi')).find(b=>['Interwały','Rytmy','Podbiegi'].includes(b.rodzaj))
@@ -475,10 +583,15 @@ async function karta(d,tekst){
   return czesci.length?{czesci:Object.keys(ETYKIETY).flatMap(r=>czesci.filter(c=>c.rodzaj===r)),zdrowie:false}:null
 }
 // Kolejność ma znaczenie: pytanie „dlaczego” wygrywa z tematem, o który pyta.
+const pro=regulyPro({wynik,tempo,ile,lp,srednia,km,godz,czas,formaOpis,NIE_MEDYCZNE})
 const REGULY=[
   [/\braport|podsumuj|podsumowani/,raport],
   [/podcast|scenariusz/,scenariuszPodcastu],
   [/\bworld\b|jezior|swietlik|wirtualn/,treningWWorld],
+  // Sport Intelligence Pro (etap 9): wyraźna prośba o analizę wygrywa z krótką odpowiedzią na ten sam temat.
+  [/\banaliz\w* .*(trening|bieg|jednostk|interwal)|przeanalizuj|rozbierz|rozloz\w* .*(trening|bieg)|\bsplit|\bdryf|rowno (pobieg|biegl|poszl)|(pobieg|biegl|poszl)\w* rowno|stabiln\w* temp|rownomiern/,pro.analizaTreningu],
+  [/obciazeni\w*.*regenerac|regenerac\w*.*obciazeni|czy .{0,24}regeneruj|nadaz\w* z regenerac|regenerac\w* nadaz|\bprzemecz/,pro.regeneracjaObciazenie],
+  [/dlugotermin|dlugofalow|\btrend|ostatni\w* (trzy|3|dwa|2|kilka) miesi|\bkwartal|12 tygodni|kilkanascie tygodni|blok\w* (trening|budowa|przygotow)|\bbloki\b|obciazeni\w* w czasie|jak (mi |jej |mu )?idzie (trening|przygotowani)|po przerwie/,pro.analizaDlugoterminowa],
   [/dlaczego|czemu|gorzej|slabo|slabiej|nie poszl|ciezko mi/,dlaczego],
   [/omowi|porozmawia|z trenerem|trenerowi|zapytac trenera/,zTrenerem],
   [/\b(dam rade|pobiegne|zlam\w*|zejde|zejsc|przebiegne)\b.*(dych|maraton|\bpiatke|\b\d+ ?km\b|\bstart|\bzawod(?!ni))|(dych|maraton|\bpiatke)\w*.*(ponizej|\bmin|\bw \d)/,formaPrzedStartem],
@@ -504,9 +617,15 @@ export const tresc=czesci=>{
 }
 // daj(nazwa,arg) → wynik odczytu albo null, gdy serwer go nie oddał. Zwraca {tresc,czesci,zdrowie} albo null (pytanie nie dla tej warstwy).
 // Reguły, które są wyłącznie sprawą zawodnika: jego rozmowa z trenerem, jego sen i jego jedzenie. Trener ich nie ma.
-const TYLKO_ZAWODNIK=new Set([zTrenerem,regeneracja,zywienie])
+const TYLKO_ZAWODNIK=new Set([zTrenerem,regeneracja,zywienie,pro.regeneracjaObciazenie])
+// Dopytania z rozmowy (rozmowa.mjs): tryb i temat przychodzą ze stanu rozmowy, nie ze słów tego jednego zdania.
+const DOPYTANIA=async(daj,t)=>daj.tryb==='zmiana'&&daj.temat?coZmienic(daj,t):daj.temat==='interwaly'&&daj.tryb==='porownanie'?interwalyPorownanie(daj):daj.temat==='interwaly'&&daj.tryb==='tetno'?interwalyTetno(daj):null
 export async function odpowiedzSportowa(tekst,daj){
   const t=plaski(tekst)
+  if(daj.tryb){
+    const w=await DOPYTANIA(daj,t)
+    if(w)return {tresc:tresc(w.czesci),czesci:w.czesci,zdrowie:!daj.trener&&w.zdrowie===true}
+  }
   if(daj.trener){
     for(const [wzor,regula] of REGULY)if(!TYLKO_ZAWODNIK.has(regula)&&wzor.test(t)){
       const w=await regula(daj,t)
