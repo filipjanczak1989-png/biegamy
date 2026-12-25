@@ -1,0 +1,163 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# ONE NA WINDOWS · żywe studio i przycisk w Centrum II na prawdziwym Windows.
+#
+# Dlaczego osobno: autor złożenia pracuje na Linuksie, a Dyrektor otwiera produkt na Windows.
+# Co sprawdza:
+#  1. Świeża kopia, instalacja, zbudowanie żywego studia i drugie otwarcie tego samego studia.
+#  2. Trasa Dyrektora w Chrome: trener, zawodnik, Czesław, bieg, studio, jezioro, miasto i każdy ekran z menu.
+#  3. Pełny zestaw testów One. Próby, które potrzebują Linuksa, mówią o tym same i są pominięte z podaniem powodu.
+#  4. Centrum II: kroki z one/delivery/STUDIO-EXPERIENCE.md słowo w słowo i próby przycisku „Otwórz BiegaMy One”.
+#
+# Czego nie sprawdza: skrótu na pulpicie, karty graficznej, kamery, dźwięku, drukarki ani komputera Dyrektora.
+# To Windows Server z GitHuba, więc zielony wynik nie zastępuje odbioru na prawdziwym sprzęcie.
+# Tylko odczyt, bez sekretów, nic nie wdraża. Ludzie i treningi są zmyśleni.
+#
+# Zadanie stoi na osobnej gałęzi, bo złożenie One nie zmienia plików poza one/. Gałąź to zawsze: wydanie i ten jeden plik.
+name: one-windows
+
+on:
+  push:
+    branches: ['claude/trasa-windows']
+    paths:
+      - 'one/**'
+      - '.github/workflows/one-windows.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: one-windows-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  TZ: Europe/Warsaw
+  BM_CHROMIUM: 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+  PYTHONUTF8: '1'
+
+jobs:
+  zywe:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.12.0'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Playwright do prowadzenia Chrome i strefa czasowa dla Pythona
+        run: pip install --quiet playwright tzdata pillow
+
+      - name: Instalacja
+        run: node one/instaluj.mjs
+
+      - name: Żywe studio, pierwsze zbudowanie
+        run: Measure-Command { node one/zywe/start.mjs --przygotuj | Out-Host } | Select-Object -ExpandProperty TotalSeconds
+
+      - name: Żywe studio, drugie otwarcie
+        run: Measure-Command { node one/zywe/start.mjs --przygotuj | Out-Host } | Select-Object -ExpandProperty TotalSeconds
+
+      - name: Kopia zostaje czysta
+        run: if (git status --porcelain) { git status --porcelain; exit 1 }
+
+      - name: Trasa Dyrektora w Chrome
+        if: ${{ !cancelled() }}
+        run: |
+          New-Item -ItemType Directory -Force "$env:RUNNER_TEMP/zrzuty" | Out-Null
+          $env:BM_ZRZUTY="$env:RUNNER_TEMP/zrzuty"
+          python -u one/convergence/proba-trasy.py
+
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: trasa-windows
+          path: ${{ runner.temp }}/zrzuty
+          if-no-files-found: ignore
+          retention-days: 7
+
+  testy:
+    name: testy ${{ matrix.czesc }}/4
+    runs-on: windows-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        czesc: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.12.0'
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Pillow do dekodowania zdjęć
+        run: pip install --quiet pillow tzdata
+
+      - name: Instalacja
+        run: node one/instaluj.mjs
+
+      # Test inwentaryzacji porównuje całe drzewo z bazą złożenia. Ten plik jest jedyną różnicą tej gałęzi.
+      - name: Baza porównania
+        run: |
+          git fetch --quiet --depth=1 origin 22628977d5c07ebfe076df56ca3941b028d823cc
+          Remove-Item .github/workflows/one-windows.yml
+
+      - name: Testy One
+        run: node --test --test-concurrency=2 --test-timeout=300000 --test-shard=${{ matrix.czesc }}/4 "one/*.test.mjs" one/world/test.mjs one/next/test.mjs
+
+  centrum:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: codex/centrum-ii-wspolne
+          path: centrum-ii
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.12.0'
+
+      - name: Składniki samego Centrum
+        working-directory: centrum-ii
+        run: node one/instaluj.mjs
+
+      - name: Wydanie obok Centrum, kroki z instrukcji
+        working-directory: centrum-ii
+        run: |
+          $sha = (Select-String -Path one/delivery/rc2.mjs -Pattern "wspolneSha='([a-f0-9]{40})'").Matches[0].Groups[1].Value
+          $dir = '../wspolne-' + $sha.Substring(0,8)
+          git fetch --depth=1 origin $sha
+          git worktree add --detach $dir $sha
+          Set-Location $dir
+          node one/instaluj.mjs
+          if ($LASTEXITCODE) { exit 1 }
+          node one/zywe/start.mjs --przygotuj
+          if ($LASTEXITCODE) { exit 1 }
+          if (git status --porcelain) { git status --porcelain; exit 1 }
+
+      - name: Przycisk „Otwórz BiegaMy One”
+        working-directory: centrum-ii
+        env:
+          BM_STUDIO: '1'
+        run: node --test --test-isolation=none --test-concurrency=1 --test-name-pattern='^wspolne ' one/delivery/rc2.test.mjs
+
+      - name: Wejścia Czesława, sprzęt i skrót
+        if: ${{ !cancelled() }}
+        working-directory: centrum-ii
+        env:
+          BM_STUDIO: '1'
+        run: |
+          node --test --test-isolation=none --test-concurrency=1 one/delivery/studio.test.mjs
+          $a = $LASTEXITCODE
+          node --test --test-isolation=none --test-timeout=18000 one/delivery/sprzet.test.mjs one/delivery/start-centrum.test.mjs one/delivery/centrum.test.mjs
+          if ($a -or $LASTEXITCODE) { exit 1 }
