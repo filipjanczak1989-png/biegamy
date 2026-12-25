@@ -1,0 +1,26 @@
+# Jezioro Świetlik · odbiór artystyczny
+
+Gałąź `codex/world-beyond-reality` powstała z `codex/universe-handover` na 1ab1912590f125095b154eb47288950a8379b856. Zawiera World 2.0 i one/ODBIOR.md. Przy odbiorze brakowało Universe3.zip oraz obiektów 2c3aab5018cee918d29548093e33dc5bb7bff8ea i 50b036c1da46855dc62b885efae5b173c790a109 na origin. Przed włączeniem do Universe 3 należy porównać obie wersje z właścicielem mechaniki. To demonstracja na danych syntetycznych.
+
+## Przejazd
+
+Uruchom One zgodnie z one/ODBIOR.md w osobnej kopii. W przeglądarce lokalnego serwera otwórz /world/index.html. Można też użyć osobnej paczki demonstracyjnej z Node 24.12.0. Wybierz Swobodny bieg i Bieżnia • symulator albo Rower i Trenażer • sym. Klawiatura wymaga trzymania W lub ↑. Strzałki zmieniają tor. P wstrzymuje, C zmienia kamerę, Esc kończy sesję poza polem wyboru. W trybie pełnoekranowym przeglądarka może przejąć Esc.
+
+Widok otwiera ustawienia także podczas jazdy. Profil można zmienić w ruchu. Film porusza kamerą na żywo. Mniej ruchu wyłącza orbitowanie i spowalnia podążanie. Po zmianie kamery blisko lasu sprawdź, czy geometria nie wchodzi w kadr. Za 130 m zaczyna się las, przy 270 m odcinek z desek, za 320 m zabudowa, ok. 500 m znów las. Po 600 m wypatruj saren na prawym zboczu. Czesław przy trasie stoi przed metą. Obok uruchamia partnera w granatowym stroju. Wyłącz ukrywa też portret, głos ma osobny przełącznik.
+
+## Integracja i audyt
+
+- `one/world/swiat.mjs` zachowuje jeden WebGLRenderer i zwalnia scenę przy zmianie trasy. Renderuje Three.js r180 w WebGL2. Widok odczytuje stan z gra.mjs. Zmiany obrazu nie zapisują wyniku. Sygnały, limiter czasu, zegar, bramy i punktacja pozostają w istniejących modułach. Profil wizualny Potato jest lokalnym rozszerzeniem tabeli renderera.
+- `jezioro.mjs` instancjonuje las, używa mapy alfa z CanvasTexture, deformacji wierzchołków i szumu w materiale podłoża. Druga warstwa lasu pozostaje widoczna na odległym brzegu. Ma koszt nawet w Potato. Pierwotne paczki co 25 m mają LOD i odrzucanie poza kadrem. Shader tafli używa przybliżenia sylwetki grzbietu, koloru nieba i kierunku światła. Brakuje odbić konkretnych łodzi i drzew. Kamera ogranicza wychylenie i wysokość nad gruntem, bez pełnego testu brył przeszkód.
+- `postac.mjs` rozszerza oryginalną hierarchię przegubów i dwuczłonową IK. Postacie K i M to warianty jednego modelu. Pozycja, rytm i nachylenie sterują pozą. Buty, odzież, okulary, zegarek, czapka i numer są proceduralne. Wymaga dopracowania kontakt stóp przy dużej prędkości, chwyt kierownicy, anatomia, twarz, regeneracja i przejścia po zatrzymaniu. Brak danych mocap. Model Czesława to szkic 3D z czerwonym nakryciem głowy, wąsami i gwizdkiem. Zachowano oryginalny portret SVG i moduł komunikatów.
+- `start.mjs`, `index.html`, `styl.css` obsługują nakładki. Etap oznacza odcinek do kolejnej bramy co 200 m. Nachylenie jest pochodną wysokości wirtualnej. Moc i kadencja pochodzą z symulatora, brak źródła tętna. Transmisja zmienia układ lokalny. Brak wysyłania obrazu. Pięć pór dnia i kamery dotyczą wszystkich tras. Dekoracje, opad i mokra nawierzchnia są lokalne dla Polski.
+- `one/skladniki.mjs` udostępnia dodatkowy moduł przez istniejącą listę zasobów. `one/wersje.json` zawiera jego sumę i nowe sumy zmienionych zasobów. Przy integracji przeliczać tylko sprawdzone pliki World zgodnie z normalizacją CR w składniki. Sprawdzić `node one/przygotuj.mjs`. Żaden wpis produkcyjny nie wymaga zmiany.
+- Utrzymano limit 500 ms, ogrodzenie GPU przez fenceSync i adaptację bufora. Domyślne Low dla renderera programowego można ręcznie nadpisać. Wysokie profile mogą spowodować pauzę bezpieczeństwa. Najpierw zmierzyć osobno cienie, koszt rysowania całego lasu i liczbę wywołań zawodników. Następny eksperyment to podział lasu na klastry oraz scalanie części stroju na kość. WebGPU, kaskady cieni, glTF, Meshopt, KTX2 i worker wymagają porównania na GPU. Dziś brak dużych plików modeli i tekstur do strumieniowania.
+
+## Propozycja dla Astry Cloud I
+
+Do uzgodnienia po akceptacji. Właściciel mechaniki publikuje tylko identyfikator następnego sektora i odległość do granicy. Widok przygotowuje niskie LOD następnej sceny w tle przy zachowaniu limitu pamięci, kompiluje materiały przed zakrętem i wyrównuje lokalne osie po stycznej do trasy. Wspólna strefa 30 m ma jeden pas drogi i jedną kamerę. Następny sektor przejmuje wyłącznie warstwę wizualną po sygnale silnika. Gdy nie jest gotowy, pozostaje istniejący widok. Poprzednie zasoby zwolnić po przejściu ogrodzenia GPU. Wyłącznie mechanika decyduje o wyniku, pauzie, końcu 800 m i rozpoczęciu następnej próby. Nie wdrożono automatycznego przechodzenia.
+
+## Pochodzenie
+
+Kod, logo BiegaMy, modele bazowe, mechanika i portret pochodzą z repozytorium projektu. Next jest przypięty przez one/przygotuj.mjs do 1b1c0a4079d4b92b1abc78d9d117b0dd17b3a47c. Materiały wewnętrzne do odbioru w projekcie. Nowa geometria, tekstury generowane w przeglądarce, shadery, ikona i pozy powstały w tej gałęzi. Three.js 0.180.0 na licencji MIT, tekst licencji w node_modules/three/LICENSE. Fonty systemowe. Bez zakupów, zewnętrznych modeli ani materiałów z gier. Zrzuty i nagranie powstają bezpośrednio w Chromium z symulacji, bez ilustracji koncepcyjnych.

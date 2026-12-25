@@ -39,7 +39,7 @@ export function dolina({scena,partia,inst,grunt,szlak,azymut,los,bryla,teren,igl
     const tunel=m>132&&m<242||m>498&&m<610
     const x=tunel&&los()<.43?-4-los()*3:4.7+los()**2*44
     if(m<65&&x<9||m>320&&m<398&&x<16)continue
-    const p=grunt(m,x),h=5+los()*14
+    const p=grunt(m,x),h=Math.min(5+los()*14,(Math.abs(x)-2.84)*5)
     p.y+=h*.47
     for(const a of [0,Math.PI/2])inst(las,p,h*.46,h,1,[0x235149,0x366954,0x53805b,0x254942][i%4],a+m)
   }
@@ -76,8 +76,8 @@ export function dolina({scena,partia,inst,grunt,szlak,azymut,los,bryla,teren,igl
       outgoingLight*=.79+detal*(ziarnisty-.42)+cien*.24;
       outgoingLight*=1.-.26*smoothstep(1.75,3.,abs(x));
       if(abs(x)<2.9){
-        float w=smoothstep(.61,.65,szum(p*vec2(.8,2.4))+.09*ziarnisty);
-        outgoingLight=mix(outgoingLight,outgoingLight*.46+vec3(.27,.34,.41)*w,mokro);
+        float w=smoothstep(.68,.76,szum(p*vec2(.8,2.4))+.09*ziarnisty);
+        outgoingLight=mix(outgoingLight,outgoingLight*.46+vec3(.085,.112,.14)*w*(1.-noc*.8),mokro);
         float l=length(vec2(x-3.,mod(m+10.,20.)-10.));
         outgoingLight+=noc*vec3(.65,.31,.095)*exp(-l*l*.075);
       }
@@ -103,7 +103,7 @@ export function dolina({scena,partia,inst,grunt,szlak,azymut,los,bryla,teren,igl
       bryla(m,x,1,.14,.12,.29,0xbd8655)
     }
   }
-  const znaki=[]
+
   for(let m=100;m<=800;m+=100){
     const c=document.createElement('canvas');c.width=256;c.height=160
     const g=c.getContext('2d')
@@ -116,8 +116,31 @@ export function dolina({scena,partia,inst,grunt,szlak,azymut,los,bryla,teren,igl
     const znak=new T.Mesh(new T.PlaneGeometry(.96,.6),new T.MeshBasicMaterial({map}))
     znak.position.copy(szlak(m,3.35));znak.position.y+=1.75
     znak.rotation.y=azymut(m)-.24
-    scena.add(znak);znaki.push(znak)
+    scena.add(znak)
   }
+  // Sarny na skraju polany przy drugim wyjściu z lasu.
+  const stado=new T.Group()
+  const futro=new T.MeshLambertMaterial({color:0xb2794d})
+  const owal=new T.IcosahedronGeometry(1,1)
+  for(const [m,x] of [[636,7],[640,9],[643,8]]){
+    const sarna=new T.Group()
+    sarna.position.copy(grunt(m,x))
+    sarna.rotation.y=azymut(m)-.56
+    stado.add(sarna)
+    function czesc(x,y,z,w,h,d){
+      const o=new T.Mesh(owal,futro)
+      o.position.set(x,y,z);o.scale.set(w,h,d);sarna.add(o)
+      return o
+    }
+    czesc(0,.84,0,.21,.23,.57)
+    czesc(0,1.08,-.42,.13,.34,.12).rotation.x=-.48
+    czesc(0,1.34,-.64,.12,.13,.24)
+    for(const bok of [-1,1]){
+      czesc(.085*bok,1.49,-.55,.054,.145,.05).rotation.z=-.42*bok
+      for(const z of [-.32,.32])czesc(.119*bok,.4,z,.043,.48,.042)
+    }
+  }
+  scena.add(stado)
   const ludzie=[ [19,2.5,-2.14],[56,1.2,2.16],[92,5.6,-2.2],[207,2.9,2.2],[350,0,-2.66],[603,0,2.65],[0,0,-2.2] ].map(([m,v,x],i)=>{
     const a=zawodnik(i===6?'czeslaw':i%2?'klub':'mieta')
     scena.add(a.baza)
@@ -133,6 +156,8 @@ export function dolina({scena,partia,inst,grunt,szlak,azymut,los,bryla,teren,igl
     noc.value=+ciemno
     lampy.material.emissiveIntensity=ciemno?2:.1
     const tani=profil==='Potato'
+    stado.visible=!tani&&s.m>555&&s.m<659
+    for(const [i,sarna] of stado.children.entries())sarna.rotation.y=azymut(636)-.56+.21*Math.sin(s.t+i)
     opad.visible=['Deszcz','Śnieg','Kurz','Liście'].includes(pogoda)
     if(opad.visible){
       const kurz=pogoda==='Kurz',lisc=pogoda==='Liście'

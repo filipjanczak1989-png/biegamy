@@ -368,7 +368,7 @@ async function uruchom(){
     swiat=swiat.wybierz(z.id)
     widok()
     swiat.jakosc($('grafika').value)
-    swiat.pora($('pora').value,false)
+    swiat.pora($('pora').value)
     canvas.setAttribute('aria-label',z.nazwa)
     document.querySelector('#menu h1').textContent=z.nazwa.split(' · ')[1]
     ustaw()

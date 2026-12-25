@@ -236,7 +236,7 @@ function azymut(m){
     const x=los()<.14&&m>40&&m<760&&(!polska||m>125&&m<245||m>490&&m<620)?-3.8-los()*3:(m<46||m>760?10:5)+los()**2*55
     if(polska&&m>318&&m<398&&x<16)continue
     const v=grunt(m,x)
-    const h=4+los()*9
+    const h=Math.min(4+los()*9,polska?(Math.abs(x)-2.75)*4:20)
     const y=v.y
     v.y=y+h*.24
     inst(pnie,v,h*.023,h*.55,h*.023,0x634335)
@@ -595,14 +595,17 @@ function azymut(m){
       'Blisko':[2.78,.53,1.45,5,-.4,1.66],
       'Oczy':[0,0,1.67,15,0,1.46],
       'Bok':[1.1,-3.6,1.25,1,0,1.05],
-      'Panorama':[6,5.6,4.2,7,-9,2.72],
+      'Panorama':[6,3.8,3.5,4,-4.6,.38],
       'Dron':[9,0,16,6,0,0],
       'Film':[5+film*2,film*4,2.7+film,3,-film*2,1.48]
     }
     const [tylM,bok,h,celM,dx,hy]=widok?[4.9,3.8,1.76,4,-7.8,1.52]:kamery[opcje.kamera]
-    const przesuniecie=Math.min(3.8,Math.max(-3.8,bok+x))
-    const tyl=szlak(s.m-tylM,przesuniecie)
-    tyl.y=Math.max(v.y+h,grunt(s.m-tylM,przesuniecie).y+.45)
+    const las=polska&&(s.m>120&&s.m<252||s.m>486&&s.m<630)
+    const limit=las||polska&&s.m>265&&s.m<315?2.58:3.8
+    const przesuniecie=Math.min(limit,Math.max(-limit,bok+x))
+    const za=limit<3&&opcje.kamera==='Bok'?2.9:tylM
+    const tyl=szlak(s.m-za,przesuniecie)
+    tyl.y=Math.max(v.y+h,grunt(s.m-za,przesuniecie).y+.45)
     const przod=szlak(s.m+celM,x*.82+dx)
     przod.y+=hy
     biegacz.baza.visible=widok||opcje.kamera!=='Oczy'

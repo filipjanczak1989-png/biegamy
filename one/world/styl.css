@@ -230,3 +230,16 @@ footer{background:linear-gradient(transparent,#07070ab3);box-sizing:border-box}
  .gra[data-uklad=Studio] #mapa{display:flex;top:244px;transform:scale(.7);transform-origin:top left}
  .gra[data-uklad=Studio] #mapa>svg{width:65px}
 }
+@media(max-width:850px) and (min-height:650px){
+ .gra .trener{bottom:calc(6% + 94px)}
+ #przyciski{bottom:4%}
+}
+@media(orientation:portrait) and (min-height:800px){
+ .gra[data-uklad=Studio] #mapa{display:flex;top:230px}
+ .gra[data-uklad=Studio] #kmh{font-size:clamp(2rem,8vw,5rem)}
+ .gra[data-uklad=Studio] .trener{bottom:calc(6% + 116px)}
+}
+@media(max-width:640px){
+ .gra .trener{bottom:116px}
+ #przyciski{bottom:27px}
+}

@@ -3,10 +3,10 @@
   "css/styl-biegamy.css": "ee45a46a5d5f9c634ace9c3a27ca326532a9abfa5641a477d7894b090bbba742",
   "logo_transparent.png": "688c3c9aa6011aa9f12aa07478dc8629bdacdfec74b53caf5c9a49c351d3cf09",
   "world/index.html": "b8625f96ae3bc784c4f859e7be53c658edb5b05de4c64cdfe6dcb6b781d49c56",
-  "world/start.mjs": "3dd68c96997eaf5b0c4edb578de2c73d0df250cc131261a004b6faf01cee8808",
-  "world/swiat.mjs": "c8b6be87c4203503903011c100cb433b964eb703da89de7fd21935e615d3c0a2",
+  "world/start.mjs": "fdeab822c6d803ec11186198edf6614a45026781ae58b1f229ee6d61423032ff",
+  "world/swiat.mjs": "f0255df62f7b8238a38437689ce713fb594f96b1f27a81cd1f896db8e2c9b784",
   "world/postac.mjs": "6456809d0ed219027328f8dbda3945d5029a82f4def6e02359c325828c3a9fd0",
-  "world/styl.css": "3d6bb9bf4acf0fac99ff70c729728d966773720dfec1af9415aaa60b8a43180b",
+  "world/styl.css": "32db55042d2673cf12def7b0a75716b85bbf035c96801319778aadf9124baa90",
   "world/gra.mjs": "6a6bebb24c445ad889488c3e65274c4492f9d0c78950b584c977886b20237dfd",
   "world/node_modules/three/build/three.module.js": "c8211c69345d2e9949dc7a8ac969380497aa0600a5a8ac6a459c8cd02dd9cb8a",
   "world/node_modules/three/build/three.core.js": "eb077d2417f61d3e6d9264c317cabc4ea35769ed6b0ab533067292a550784c20",
@@ -28,5 +28,5 @@
   "supabase/functions/_shared/reguly-treningow.mjs": "0c13a6701b3c348fb69b451a5118f9a85cb776627c2d055c9134a88bf2ddb1a7",
   "world/portret.mjs": "93ebee17affdd70ae72be2351b2cde6fd0207297bb40eeb066743d784e57a827",
   "world/trasy.mjs": "d8c0186bf57075839fe3d70a674de99317ec7b4af3922fae3f4f781a3fb2d824",
-  "world/jezioro.mjs": "78c8059f66fe7e953037c19305c4f97d709da9dff4753c5770e37b9928189ea3"
+  "world/jezioro.mjs": "4218c1e8650a89c27ec5a439f675b93f1f7eb09d5f6015d3431df6ab21700cba"
 }
