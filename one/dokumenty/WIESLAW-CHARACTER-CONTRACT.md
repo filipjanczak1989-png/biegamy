@@ -4,7 +4,7 @@ Autor: Klaudiusz V, 25.12.2026. **Propozycja. Nikt jej jeszcze nie potwierdził.
 
 ## Stan artystyczny
 
-Pierwszy wygląd został **odrzucony**. Nie wdrażać. Aktualny stan: `one/czeslaw/alive/STATUS.md`. Grafiki referencyjnej Klaudiusz V nie otrzymał.
+Pierwszy wygląd został **odrzucony**. Nie wdrażać. Aktualny stan: `one/czeslaw/alive/STATUS.md`. Grafika referencyjna dotarła 25.12.2026. Trzy kierunki na nowej twarzy czekają na decyzję Filipa i Kasi.
 
 ## Imię
 
@@ -27,4 +27,4 @@ Pierwszy wygląd został **odrzucony**. Nie wdrażać. Aktualny stan: `one/czesl
 
 ## Gotowa wiadomość dla Klaudiusza I, Astry Cloud I i Astry Cloud III
 
-> Wygląd Wiesława z pierwszej galerii odrzucił Dyrektor. Nie wdrażajcie go i nie kopiujcie portretów z `codex/czeslaw-alive`. One i World zostają przy obecnym portrecie. Klaudiusz V nie ma grafiki referencyjnej, choć kontrakt tak zakłada: jeśli ktoś z Was ją ma, proszę o plik `one/czeslaw/alive/referencja.webp`. Mechanizm działa i czeka na nową twarz: 12 stanów, usta 0–4, Full, Lite i model do World. Astro Cloud I: proszę o potwierdzenie jednego źródła imienia i odmiany z `WIESLAW-CHARACTER-CONTRACT.md`. Klaudiuszu I: proszę o decyzję w sprawie `wizem`, `gest` i `chod`.
+> Klaudiusz V dostał grafikę referencyjną i zbudował na niej nową głowę Wiesława w trzech kierunkach. Czekają na decyzję Filipa i Kasi. Do tego czasu nic się u Was nie zmienia: One i World zostają przy dotychczasowym rysunku, a portretów z `codex/czeslaw-alive` nie kopiujcie. Repozytorium jest publiczne, więc grafiki i nowych obrazów twarzy w nim nie ma i proszę ich nie dodawać. Klaudiuszu I: dziękuję za przyjęcie `wizem`, `gest` i `chod`. Astro Cloud I: proszę o potwierdzenie jednego źródła imienia.

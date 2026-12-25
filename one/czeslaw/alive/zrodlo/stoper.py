@@ -1,4 +1,5 @@
 # Stoper A: czarny elektroniczny stoper trenerski z LCD, trzema przyciskami i pomarańczową smyczą. Wariant C to ta sama bryła w dłoni.
+SMY=os.environ.get('SMYCZ','czarna')
 def lcd(p):
   from PIL import ImageDraw
   W,H=768,512;im=Image.new('RGB',(W,H),'#b4bfa6');d=ImageDraw.Draw(im);SEG={'0':'abcdef','1':'bc','2':'abged','3':'abgcd','4':'fgbc','5':'afgcd','6':'afgedc','7':'abc','8':'abcdefg','9':'abcdfg'}
@@ -25,7 +26,7 @@ def nadel(w,h,p,zw=0):
   return f
 def stoper_a(poz,obr=None):
   W_=.0315;H_=.0355;G=[]
-  cz,_,_=mat('st_korpus',Base_Color='#101113',Roughness=.42,Coat_Weight=.15);gu,_,_=mat('st_guma',Base_Color='#1c1d20',Roughness=.7);pom,_,_=mat('st_pom',Base_Color='#f0601a',Roughness=.4);sz,_,_=mat('st_szara',Base_Color='#b9bdc2',Roughness=.35,Metallic=.7);ek,te,be=mat('st_lcd',Roughness=.18,Coat_Weight=1.,Coat_Roughness=.02);te.links.new(obr_(te,WY+'/lcd.png').outputs[0],be.inputs['Base Color'])
+  cz,_,_=mat('st_korpus',Base_Color='#101113',Roughness=.42,Coat_Weight=.15);gu,_,_=mat('st_guma',Base_Color='#1c1d20',Roughness=.7);pom,_,_=mat('st_pom',Base_Color='#f0601a' if SMY=='pom' else '#26282c',Roughness=.5);zol,_,_=mat('st_zol',Base_Color='#b79a3c',Roughness=.5);sz,_,_=mat('st_szara',Base_Color='#b9bdc2',Roughness=.35,Metallic=.7);ek,te,be=mat('st_lcd',Roughness=.18,Coat_Weight=1.,Coat_Roughness=.02);te.links.new(obr_(te,WY+'/lcd.png').outputs[0],be.inputs['Base Color'])
   def d(n,V,F,m,sub=1,UV=None):o=dodaj(n,V,F,m,UV,sub,spaw=False);G.append(o);return o
   V,F=bryla(nadel(W_,H_,3.2,.10),[(-.004,.0085),(-.0008,.0078),(0,.005),(0,-.003),(-.0010,-.0062),(-.0032,-.0076),(-.0045,-.0078)]);d('st_korpus',V,F,cz)
   V,F=bryla(nadel(W_,H_,3.2,.10),[(.0002,.0022),(.0013,.0018),(.0013,-.0008),(.0002,-.0012)]);d('st_pas',V,F,pom)
@@ -33,7 +34,7 @@ def stoper_a(poz,obr=None):
   V,F=bryla(nadel(.0250,.0178,5),[(.0008,-.0074),(.0008,-.0088),(-.0008,-.0092),(-.0014,-.0084)]);V[:,2]+=-.0035;d('st_ramka',V,F,sz)
   e=.0232;f=.0157;V=A([[-e,-.0087,-f],[e,-.0087,-f],[e,-.0087,f],[-e,-.0087,f]]);V[:,2]+=-.0035;d('st_lcd',V,A([[0,1,2],[0,2,3]]),ek,0,A([[0,1],[1,1],[1,0],[0,0]]))
   # trzy przyciski na górze, środkowy z uchem na smycz
-  for x,r,k,m in((-.0195,.0056,-26,pom),(.0195,.0056,26,sz),(0,.0062,0,gu)):
+  for x,r,k,m in((-.0195,.0056,-26,zol),(.0195,.0056,26,zol),(0,.0062,0,gu)):
     V,F=bryla(nadel(r,r,2),[(-.001,0),(0,.0006),(0,.0058),(-.0009,.0072),(-.0022,.0077)],32);q=math.radians(k);z=.0335 if x==0 else .0300;V=np.stack([V[:,0]*math.cos(q)+V[:,1]*math.sin(q)+x,V[:,2]*.95,-V[:,0]*math.sin(q)+V[:,1]*math.cos(q)+z],1);d('st_przycisk',V,F,m)
   import bmesh
   a=np.linspace(0,2*math.pi,25)[:-1];b=np.linspace(0,2*math.pi,11)[:-1];V=A([[(.0052+.0011*math.cos(y))*math.sin(x),.0011*math.sin(y),.0455+(.0052+.0011*math.cos(y))*math.cos(x)] for x in a for y in b]);F=troj([(i*10+j,((i+1)%24)*10+j,((i+1)%24)*10+(j+1)%10,i*10+(j+1)%10) for i in range(24) for j in range(10)]);d('st_kolko',V,F,sz)
@@ -45,8 +46,8 @@ def smycz(P,sz_=.0095,gr=.0011):
   for p in P:q=BL_.find_nearest(Vector(p));n.append(A(q[1]))
   n=nor(ml.nd.gaussian_filter1d(A(n),2,axis=0,mode='nearest'));b=nor(np.cross(t,n));n=np.cross(b,t);L=[]
   for x,y in((-1,0),(-.8,1),(.8,1),(1,0),(.8,-1),(-.8,-1)):L.append(P+b*x*sz_/2+n*(y*gr/2+gr))
-  V=A(L).transpose(1,0,2).reshape(-1,3);k=len(P);F=troj([(i*6+j,i*6+(j+1)%6,(i+1)*6+(j+1)%6,(i+1)*6+j) for i in range(k-1) for j in range(6)]);m,tt,bb=mat('smycz',Base_Color='#ee5a14',Roughness=.75,Sheen_Weight=.3);w=tt.nodes.new('ShaderNodeTexWave');w.inputs['Scale'].default_value=260;c=tt.nodes.new('ShaderNodeTexCoord');tt.links.new(c.outputs['Object'],w.inputs['Vector']);garb(tt,bb,w.outputs[1],.5,.0004);dodaj('smycz',V,F,m,None,1,spaw=False)
-bl=C2['bluza'];BL_=BVHTree.FromPolygons(bl['P'].tolist(),np.asarray(bl['T']).tolist());zs_=KP[KI['upperarm_l'],2]-.155
+  V=A(L).transpose(1,0,2).reshape(-1,3);k=len(P);F=troj([(i*6+j,i*6+(j+1)%6,(i+1)*6+(j+1)%6,(i+1)*6+j) for i in range(k-1) for j in range(6)]);m,tt,bb=mat('smycz',Base_Color='#ee5a14' if SMY=='pom' else '#1a1b1e',Roughness=.8,Sheen_Weight=.3);w=tt.nodes.new('ShaderNodeTexWave');w.inputs['Scale'].default_value=260;c=tt.nodes.new('ShaderNodeTexCoord');tt.links.new(c.outputs['Object'],w.inputs['Vector']);garb(tt,bb,w.outputs[1],.5,.0004);dodaj('smycz',V,F,m,None,1,spaw=False)
+bl=C2['bluza'];BL_=BVHTree.FromPolygons(bl['P'].tolist(),np.asarray(bl['T']).tolist());KOLN=pickle.load(open(WY+'/czesci.pkl','rb')).get('KOLN');zs_=float(KOLN[0][0][2])-.20
 h=BL_.ray_cast(Vector((0,-1,zs_)),Vector((0,1,0)));h2=BL_.ray_cast(Vector((0,-1,zs_-.03)),Vector((0,1,0)));h3=BL_.ray_cast(Vector((0,-1,zs_+.03)),Vector((0,1,0)));poch=math.atan2(h3[0][1]-h2[0][1],.06)
 if os.environ.get('STOPER','A')=='A':
   y0=h[0][1]-.0115;stoper_a((0,y0,zs_),(-poch*1.0,0,math.radians(3)));sn=C2['sznurek']['P'].reshape(7,-1,3)[:-1].mean(0);k=len(sn);uch=A([0,y0-.0455*math.sin(-poch)*-1*0+poch*0,zs_+.047]);T_=[]
@@ -57,4 +58,4 @@ if os.environ.get('STOPER','A')=='A':
   for i in range(len(T_)):
     q=BL_.ray_cast(Vector((T_[i,0],-1,T_[i,2])),Vector((0,1,0)))
     if q[0] and T_[i,1]<0:T_[i,1]=min(T_[i,1],q[0][1]-.0015)
-  smycz(T_)
+  smycz(T_,*((.0095,.0011) if SMY=='pom' else (.0046,.0032)))

@@ -8,7 +8,7 @@ Dla Klaudiusza V (wygląd, mimika, ciało, animacja, usta). Do wiadomości: Klau
 
 ## 1. Co jest ustalone
 
-- Wygląd Wiesława zatwierdzają Filip i Kasia. Grafika, którą zaakceptowali, **jeszcze do Klaudiusza V nie dotarła** (wpis z 25.12.2026 w części 11). Do jej dostawy obowiązuje dotychczasowy rysunek i nikt nie projektuje drugiego.
+- Wygląd Wiesława zatwierdzają Filip i Kasia. Grafika, którą zaakceptowali, dotarła do Klaudiusza V 25.12.2026. Nowa twarz czeka na ich decyzję. Do tego czasu obowiązuje dotychczasowy rysunek i nikt nie projektuje drugiego.
 - Wiesław jest jeden. Każdy ekran pokazuje tę samą postać z tej samej paczki. Ekran wybiera kadr i wariant, nigdy wygląd.
 - Postać **niczego nie wie o człowieku**. Dostaje nazwę stanu, siłę i otwarcie ust. Nie dostaje treści odpowiedzi, imienia, planu, tempa ani tego, że coś dotyczy zdrowia.
 - Praca reszty zespołu nie czeka. Do czasu dostawy One pokazuje dotychczasowy rysunek przez ten sam komponent: w dwunastu stanach, w wariancie ruchomym i nieruchomym. Podmiana wyglądu nie zmienia ekranów.
@@ -187,3 +187,4 @@ A1 jest warte więcej niż kompletny A5 za tydzień. Każdy checkpoint to osobny
 | 25.12.2026 | Klaudiusz V | przyjmuje stany, interfejs wariantów, budżety i zasady prywatności z wersji 1 z poprawką A. Prosi o `wizem`, `gest` i `chod` jako dodatki (`one/dokumenty/WIESLAW-CHARACTER-CONTRACT.md`) |
 | 25.12.2026 | Klaudiusz V | sprostowanie: grafiki referencyjnej nie ma i nie miał. A1–A3 wstrzymane, pierwszy wygląd odrzucił Dyrektor. Technika została na `codex/czeslaw-alive`, c3d9c3d7 |
 | 25.12.2026 | Klaudiusz I | poprawka B: komponent działa na dotychczasowym rysunku, z dwunastoma stanami ze zdarzeń. `wizem(nazwa, siła)`, `gest(nazwa)` i `chod(prędkość)` przyjęte jako nieobowiązkowe metody Full i World: One woła je tylko wtedy, gdy istnieją. `niedowierzanie` i `duma` wejdą z drugą wersją kontraktu |
+| 25.12.2026 | Klaudiusz V | grafika referencyjna dotarła. Trzy kierunki nowej twarzy czekają na decyzję Filipa i Kasi, manifestu nadal nie ma (`alive/STATUS.md`) |
