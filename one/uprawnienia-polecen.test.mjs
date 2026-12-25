@@ -12,7 +12,7 @@ const REJESTR=()=>JSON.parse(readFileSync(new URL('convergence/uprawnienia-rejes
 const LIMIT_NIEUSTALONYCH=64
 
 test('uprawnienia: każde polecenie ma sprawdzone role, a serwer przepuszcza dokładnie te, które są w rejestrze',{timeout:240000},async t=>{
-  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}})
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta',dziala:()=>true}})
   assert.deepEqual(await bezSesji(x),['one:czyKod'],'bez sesji odpowiada tylko pytanie o kod próby')
   assert.deepEqual(porownaj(await macierz(x),REJESTR(),LIMIT_NIEUSTALONYCH),[],
     'Zmieniły się role poleceń. Jeśli to zamierzone, popraw one/convergence/uprawnienia-rejestr.json: litera na rolę (zawodnik, trener, właściciel), T korzysta, - odmowa, ? nie widać roli przed treścią.')

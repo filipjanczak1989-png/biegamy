@@ -385,5 +385,12 @@ export function karnetyStudia(db,{zegar,dziennik,obiekt,komunikat}){
     return w
   }
   return {polecenia,pokrycie,ustawienia,opisKarnetu,karnety:(org,konto)=>pyt.karnety.all(org,konto),wszystkieKarnety:org=>pyt.wszystkie.all(org),produkty:org=>pyt.produkty.all(org),koniec,czynny,wybierz,termin,terminyDni,znajdzTermin,metaZajec,wzorZ,
+    // Kto stracił rolę albo dostęp, oddaje przyszłe stanowiska. Woła to One w tej samej chwili, w której oddaje jego miejsca na zajęciach
+    // (platforma.mjs, zwolnijMiejsca). To, co się odbyło, zostaje.
+    oddajStanowiska(org,klienci){
+      const d=dzis()
+      for(const {konto} of db.prepare("SELECT DISTINCT konto FROM studio_rezerwacje WHERE org=? AND stan='rezerwacja' AND dzien>=?").all(org,d))
+        if(!klienci.includes(konto))db.prepare("UPDATE studio_rezerwacje SET stan='odwolana' WHERE org=? AND konto=? AND stan='rezerwacja' AND dzien>=?").run(org,konto,d)
+    },
     rezerwacje:(...a)=>pyt.rez.all(...a),wejsciaDnia,rezerwacjaMozliwa,zajeteStanowisko,odprawa:(k,kod,miejsce)=>karta(k,zKodu(k.org,kod),miejsce,'urzadzenie'),zOdprawy,klientOk}
 }

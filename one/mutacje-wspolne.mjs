@@ -5,7 +5,7 @@ import {przebieg,sprawdz} from './genesis/przebieg.mjs'
 
 // Celowe usterki w tym, co doszło po Feature Parity II: rozmowa pod treningiem, dziennik aktywności, wykonanie planu, warsztat trenera,
 // forma, żywienie i styki między nimi. Testy muszą wykryć każdą. Czwarty element wskazuje plik testów uruchamiany najpierw.
-const A='beta-odczucia.test.mjs',D='beta-dziennik.test.mjs',E='beta-plan-wykonanie.test.mjs',C='coach-pro.test.mjs',P='beta-jeden-plan.test.mjs',B='beta-prawda.test.mjs',W='wspolne-one.test.mjs',G='wspolne-granice.test.mjs',V='migracja-powrot.test.mjs',Z='convergence-zdrowie.test.mjs',U='convergence-usuwanie.test.mjs',F='forma-analiza.test.mjs',J='dziennik-jedzenia.test.mjs',S='samodzielny.test.mjs',K='komunikacja.test.mjs',X='zawody.test.mjs',L='jadlospis.test.mjs',M='bol.test.mjs',N='profil-porownanie.test.mjs',O='panel-zespolu.test.mjs',Q='pierwsze-nadanie.test.mjs'
+const A='beta-odczucia.test.mjs',D='beta-dziennik.test.mjs',E='beta-plan-wykonanie.test.mjs',C='coach-pro.test.mjs',P='beta-jeden-plan.test.mjs',B='beta-prawda.test.mjs',W='wspolne-one.test.mjs',G='wspolne-granice.test.mjs',V='migracja-powrot.test.mjs',Z='convergence-zdrowie.test.mjs',U='convergence-usuwanie.test.mjs',F='forma-analiza.test.mjs',J='dziennik-jedzenia.test.mjs',S='samodzielny.test.mjs',K='komunikacja.test.mjs',X='zawody.test.mjs',L='jadlospis.test.mjs',M='bol.test.mjs',N='profil-porownanie.test.mjs',O='panel-zespolu.test.mjs',Q='pierwsze-nadanie.test.mjs',KA='kalendarz-osoby.test.mjs',JK='jedno-konto.test.mjs'
 const lista=[
   // Rozmowa pod treningiem: kto co widzi i czego nie da się zapisać.
   ["rozmowa-treningu.mjs","widoczna=!!z.odbiorca&&n?.dla===z.odbiorca","widoczna=!!n",A],
@@ -83,7 +83,7 @@ const lista=[
   ["serwer.mjs","          if(e.kod!==403)throw e\n          zapis=false\n","          throw e\n",B],
   ["serwer.mjs","if(zapis)try{portFit.prawo(sesja)}","if(false)try{portFit.prawo(sesja)}",B],
   ["serwer.mjs","wynik.realizacja=wiersze&&tozsamosc?uslugi.plan.realizacja(p,sesja,q.cel,wiersze):wiersze","wynik.realizacja=wiersze",W],
-  ["serwer.mjs","if(uslugi.trener&&Object.hasOwn(uslugi.trener,typ)||['tydzienPlanu',","if(['tydzienPlanu',",G],
+  ["serwer.mjs","||uslugi.trener&&Object.hasOwn(uslugi.trener,typ)||['tydzienPlanu',","||['tydzienPlanu',",G],
   ["serwer.mjs","||['tydzienPlanu','wlasnyTrening','decyzjaWlasna','przesunTrening','wykonanieTreningu','raportTreningow','zapiszAktywnosc',","||['zapiszAktywnosc',",G],
   // Polecenie podpięte bez decyzji o danych zdrowotnych.
   ["klub.mjs","trener:{...szkice.polecenia","trener:{poleceniePodpieteBezDecyzji:()=>({}),...szkice.polecenia",Z],
@@ -257,7 +257,25 @@ const lista=[
   ["pomiar-biegu.mjs","w.ocena?.dlaTrenera&&(w.ocena.feel||w.ocena.comment)?","w.ocena?.dlaTrenera?",Q],
   ["pomiar-biegu.mjs","return dawna&&w.ocena?.dlaTrenera","return w.ocena?.dlaTrenera",Q],
   ["historia-serii.mjs","||r.dla!==odbiorca||!(r.czas>odOdczuc))))return null","||r.dla!==odbiorca)))return null",Q],
-  ["historia-serii.mjs","mozna(w)&&r.dla===odbiorca&&r.czas>odOdczuc}","mozna(w)&&r.dla===odbiorca}",Q]
+  ["historia-serii.mjs","mozna(w)&&r.dla===odbiorca&&r.czas>odOdczuc}","mozna(w)&&r.dla===odbiorca}",Q],
+  // Jedno konto: jedna nazwa, jeden kalendarz, jedno zwolnienie miejsc. Kalendarz tylko czyta, więc każda usterka to błędny albo cudzy tydzień.
+  ["kalendarz-osoby.mjs","k.rola!=='zawodnik'||k.zablokowane","k.zablokowane",KA],
+  ["kalendarz-osoby.mjs","pola!=='od'||!data(q.od)","!data(q.od)",KA],
+  ["kalendarz-osoby.mjs","if([401,409].includes(e.kod))throw e\n","",KA],
+  ["kalendarz-osoby.mjs","if(![403,404].includes(e.kod))brakuje.push(nazwa)","",KA],
+  ["kalendarz-osoby.mjs","if(![403,404].includes(e.kod))brakuje.push(nazwa)","brakuje.push(nazwa)",KA],
+  ["kalendarz-osoby.mjs","if(tydzien(w.dzien))wpisy.push({co:'start'","wpisy.push({co:'start'",KA],
+  ["kalendarz-osoby.mjs","if(z.pozycja&&z.data&&tydzien(z.data))","if(z.data&&tydzien(z.data))",KA],
+  ["kalendarz-osoby.mjs","if(tydzien(r.dzien))wpisy.push({co:'stanowisko'","wpisy.push({co:'stanowisko'",KA],
+  ["serwer.mjs","'studioOs','mojKalendarz'].includes(typ)","'studioOs'].includes(typ)",JK],
+  ["serwer.mjs","stanowiska:uslugi.studioOs&&!moduly.polecenie('studioOs')?","stanowiska:uslugi.studioOs?",KA],
+  ["platforma.mjs","    poOdejsciu(o.id,o.klienci.map(k=>k.id))\n","",JK],
+  ["studio/karnety.mjs","if(!klienci.includes(konto))db.prepare","db.prepare",JK],
+  ["studio/karnety.mjs","AND stan='rezerwacja' AND dzien>=?\").run(org,konto,d)","AND stan='rezerwacja'\").run(org,konto)",JK],
+  ["convergence/tozsamosc.mjs","pseudonim:poNazwie(konto,przed,g.kontekst(konto).nazwa)","pseudonim:null",JK],
+  ["heritage/most.mjs","if(bezpieczna(nowa)===nowa)db.prepare","db.prepare",JK],
+  ["heritage/most.mjs"," AND json_extract(dane,'$.nazwa')=?\").run(nowa,konto,stara)","\").run(nowa,konto)",JK],
+  ["heritage/most.mjs","q.typ==='stan'&&p.mojaNazwa?{...widok,nazwaKonta:p.mojaNazwa(s.id)}:widok","widok",JK]
 ]
 // Świadomie poza listą, bo zepsuty kod zachowuje się tak samo. To drugi zamek za innym albo warunek, którego nic dziś nie spełnia:
 // - autor i okres zgody przy odpowiedziach trenera (treningu z innej współpracy trener i tak nie dostaje),
@@ -269,7 +287,7 @@ const lista=[
 // - zakres „żywienie” w dziennik-jedzenia.mjs (wcześniej odmawia bramka Genesis),
 // - rola przy zapisie profilu sportowego (trenerowi wcześniej odmawia bramka Genesis),
 // - zapominanie wyniku osoby bez zgody na treningi (dostęp i tak sprawdzamy przy każdym odczycie, to tylko mniej danych w pamięci).
-const testy=[A,D,E,C,P,B,W,G,V,Z,U,F,J,S,K,X,L,M,N,O,Q],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
+const testy=[A,D,E,C,P,B,W,G,V,Z,U,F,J,S,K,X,L,M,N,O,Q,KA,JK],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 for(const n of testy)if(!(await przebieg([adresTestu(n)])).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)
 let przezyly=0

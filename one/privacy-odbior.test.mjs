@@ -682,7 +682,8 @@ async function daneEtapow(x){
 const SUROWY=readFileSync(tu('widoki/konta.jpg'))
 const EXIF=Buffer.concat([Buffer.from('Exif\0\0'),Buffer.from('MM\0*\0\0\0\x08\0\0\0\0\0\0'),Buffer.from('ANIA-GPS-TAJNE-MIEJSCE')])
 const JPEG_Z_MIEJSCEM=Buffer.concat([SUROWY.subarray(0,2),Buffer.from([0xff,0xe1,(EXIF.length+2)>>8,(EXIF.length+2)&255]),EXIF,SUROWY.subarray(2)]).toString('base64')
-const ksztaltyZdjec=x=>[{op:'stan'},...[x.fotoEli,x.fotoTrenera].flatMap(id=>[{id,mini:false},{id,mini:true},{id,mini:false,cel:'ania'},{id,mini:false,z:'ania'}])]
+// Do kształtów wspólnych: stan World i tydzień, w którym Ania ma start (jeden kalendarz osoby).
+const ksztaltyZdjec=x=>[{op:'stan'},{od:'2027-05-10'},...[x.fotoEli,x.fotoTrenera].flatMap(id=>[{id,mini:false},{id,mini:true},{id,mini:false,cel:'ania'},{id,mini:false,z:'ania'}])]
 
 test('odbiór 11 · własne starty, jadłospis, zakupy i rozmowy zawodników: tylko właścicielka i jej rozmówczyni, w kopii danych i do usunięcia',async t=>{
   const x=await swiatBety(t),{s}=x

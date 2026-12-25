@@ -7,6 +7,7 @@ import {nazwaKonta} from './bilety.mjs'
 import {klub} from './klub.mjs'
 import {skladnik} from './skladniki.mjs'
 import {dopuszczenia} from './moduly.mjs'
+import {kalendarzOsoby} from './kalendarz-osoby.mjs'
 import http from 'node:http'
 import {readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
@@ -29,14 +30,15 @@ for(const f of ['swiat-miasto','swiat-kosmos','swiat-dinozaury','swiat-pilka','s
 }
 // Wyłącznie lokalny wybór fikcyjnych kont. Proces nie ma połączenia z Supabase.
 // Convergence: opcjonalna wspólna tożsamość. Bez niej serwer działa jak dotąd na danych demonstracyjnych.
-export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kalendarz=null,bazaHeritage=null,tozsamosc=null,organizator=null,{wylaczone=[]}={}){
+export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kalendarz=null,bazaHeritage=null,tozsamosc=null,organizator=null,{wylaczone=[],dziala}={}){
   // organizator: strony wydarzeń Miasta Dobra (heritage/organizator.mjs). Dziś żaden gospodarz go nie podaje, powód jest w moduly.mjs.
   // Moduły niezależne: co z nich wychodzi z tego serwera, a co jest niedopuszczone (moduly.mjs).
-  const moduly=dopuszczenia(wylaczone,{polityka:tozsamosc?.polityka??null})
+  // dziala: wyłącznie dla bramki ról, która mierzy polecenia, a nie obecność przypiętych plików. Gospodarz tego nie podaje.
+  const moduly=dopuszczenia(wylaczone,{dziala,polityka:tozsamosc?.polityka??null})
   // Studio OS mówi platformie, co obejmuje karnet, a tożsamości, jakie lokalizacje i stanowiska ma obiekt. Dziennik wizyt wskazuje jedno i drugie,
   // więc ten port działa także wtedy, gdy ekrany Studio OS są wyłączone.
   if(uslugi.studioOs)tozsamosc?.podlaczObiekt?.(uslugi.studioOs.struktura)
-  const surowa=platforma(tozsamosc?tozsamosc.dane(bazaSerii?.migawka?.wizyty):dane,Date.now,archiwum,bazaSerii,uslugi.korekty,uslugi.wyniki,uslugi.importy?.odczyt,tozsamosc?.zakresyTrenera,uslugi.terminy?.siatka,tozsamosc&&uslugi.studioOs?.pokrycie||undefined)
+  const surowa=platforma(tozsamosc?tozsamosc.dane(bazaSerii?.migawka?.wizyty):dane,Date.now,archiwum,bazaSerii,uslugi.korekty,uslugi.wyniki,uslugi.importy?.odczyt,tozsamosc?.zakresyTrenera,uslugi.terminy?.siatka,tozsamosc&&uslugi.studioOs?.pokrycie||undefined,tozsamosc&&uslugi.studioOs?.oddajStanowiska||undefined)
   const p=tozsamosc?tozsamosc.oslona(surowa):surowa
   // Samo One działa bez checkoutu Heritage. Gdy host podaje bazę, brak adaptera zatrzymuje start.
   const pliki=new Map(podstawowe)
@@ -77,6 +79,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
     try{await wyciszSkrzynke(heritage,{id:s,rewizja:p.kontekst(s).rewizja},{tylko:SPORTOWE})}finally{p.zamknij(s)}
   }})??null:null
   const heritage=bazaHeritage&&most(bazaHeritage,p,Date.now,async s=>(await uslugi.medale(p,s,{})).zmiany,{organizator,...(portFit?{import:portFit}:{}),...(historia?{starty:historia.starty,akcje:historia.akcje}:{}),...(rodzaje?{rodzaje}:{}),pojedynek:(s,d,t)=>p.wynikiPojedynku(s,d,t,punkty,kontrola.sprawdzWynik),...(portSkrzynki?{one:portSkrzynki}:{})})
+  if(heritage)tozsamosc?.podlaczNazwe?.(heritage.nazwaKonta)
   if(bazaHeritage&&tozsamosc)uslugi.rozmowyOsob.polacz(wymagany('./heritage/znajomi.mjs').znajomi(bazaHeritage))
   // Próba kontraktu w Convergence, do przyjęcia przez właściciela One. Adapter zegarka działa za tą samą osłoną co reszta.
   const zegarek=tozsamosc?uslugi.zegarek?.({p,poZapisie:k=>heritage?.uniewaznij(k)})??null:null
@@ -242,7 +245,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       if(typ==='obserwuj')return obserwuj(sesja,rewizja,res,karta)
       if(moduly.polecenie(typ))return res.writeHead(503).end('{}')
       // Wysłany przed cofnięciem dostęp nie odżywa po kolejnej zgodzie.
-      if(czeslaw?.typy.includes(typ)||uslugi.trener&&Object.hasOwn(uslugi.trener,typ)||['tydzienPlanu','wlasnyTrening','decyzjaWlasna','przesunTrening','wykonanieTreningu','raportTreningow','zapiszAktywnosc','przyjmijZZegarka','wycofajAktywnosc','rodzajBiegu','treningi','ocenaTreningu','odpowiedzTreningu','odczytTreningu','zapiszReczny','zapiszGpx','czekaj','nieCzekaj','rejestrFit','importFit','sygnaly','otworzUwage','uwagaBiegu','ocenaBiegu','pomiar','pomiary','odcinek','treningWizyty','grupaBiegow','kopiujBiegi','cofnijKopie','historiaBiegow','odczytBiegow','decyzjaBiegu','zlecBieg','zapiszMnie','wypiszMnie','ocenaSerii','sezon','raportSerii','raportBiegu','koryguj','heritage','podgladFit','rozstrzygnijFit','decyzjePlanu','historiaSerii','komentuj','wiadomosc','przeczytano','skrzynka','powiadomienia','studioOs'].includes(typ)||(typ==='zgoda'&&q.tak===true)){
+      if(czeslaw?.typy.includes(typ)||uslugi.trener&&Object.hasOwn(uslugi.trener,typ)||['tydzienPlanu','wlasnyTrening','decyzjaWlasna','przesunTrening','wykonanieTreningu','raportTreningow','zapiszAktywnosc','przyjmijZZegarka','wycofajAktywnosc','rodzajBiegu','treningi','ocenaTreningu','odpowiedzTreningu','odczytTreningu','zapiszReczny','zapiszGpx','czekaj','nieCzekaj','rejestrFit','importFit','sygnaly','otworzUwage','uwagaBiegu','ocenaBiegu','pomiar','pomiary','odcinek','treningWizyty','grupaBiegow','kopiujBiegi','cofnijKopie','historiaBiegow','odczytBiegow','decyzjaBiegu','zlecBieg','zapiszMnie','wypiszMnie','ocenaSerii','sezon','raportSerii','raportBiegu','koryguj','heritage','podgladFit','rozstrzygnijFit','decyzjePlanu','historiaSerii','komentuj','wiadomosc','przeczytano','skrzynka','powiadomienia','studioOs','mojKalendarz'].includes(typ)||(typ==='zgoda'&&q.tak===true)){
         if(p.kontekst(sesja).rewizja!==rewizja)return res.writeHead(409).end('{}')
       }
       let wynik
@@ -358,6 +361,12 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       else if(uslugi.trener&&Object.hasOwn(uslugi.trener,typ)){
         if(!tozsamosc)return res.writeHead(403).end('{}')
         wynik=await uslugi.trener[typ](p,sesja,q)
+      }
+      // Jeden kalendarz osoby: plan, starty, zajęcia i rezerwacje z miejsc, które je prowadzą.
+      else if(typ==='mojKalendarz'){
+        if(!tozsamosc)return res.writeHead(403).end('{}')
+        wynik=kalendarzOsoby(p,sesja,q,{plan:uslugi.plan.tydzienPlanu,starty:uslugi.trener.mojeStarty,
+          stanowiska:uslugi.studioOs&&!moduly.polecenie('studioOs')?(p,s)=>uslugi.studioOs.polecenie(p,s,{typ:'mojeStudio'}).rezerwacje:null})
       }
       else if(['tydzienPlanu','wlasnyTrening','decyzjaWlasna','przesunTrening','wykonanieTreningu','raportTreningow'].includes(typ)){
         if(!tozsamosc)return res.writeHead(403).end('{}')

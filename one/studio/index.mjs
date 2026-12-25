@@ -127,5 +127,5 @@ export function studioOs(db,{terminy,zegar=Date.now}){
       zywa:z?zywe.widok(z):null}
   }
   const urzadzenie=(p,q)=>urzadzenia.urzadzenie(q,{ekran,zywa:zywe,kontekst:(org,miejsca)=>zPortu(p.obiektUrzadzenia(org,miejsca),{kim:'U',miejsca})})
-  return {polecenie,urzadzenie,pokrycie:karnety.pokrycie,struktura:org=>obiekt.struktura(org,produkt.markaOne),nazwy:Object.keys(WSZYSTKIE),dostep:Object.fromEntries(Object.entries(WSZYSTKIE).map(([n,[kto,f]])=>[n,{kto,funkcja:f}]))}
+  return {polecenie,urzadzenie,pokrycie:karnety.pokrycie,oddajStanowiska:karnety.oddajStanowiska,struktura:org=>obiekt.struktura(org,produkt.markaOne),nazwy:Object.keys(WSZYSTKIE),dostep:Object.fromEntries(Object.entries(WSZYSTKIE).map(([n,[kto,f]])=>[n,{kto,funkcja:f}]))}
 }

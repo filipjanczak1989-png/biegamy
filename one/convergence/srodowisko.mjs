@@ -31,8 +31,9 @@ export const WZORZEC={...dane,nowaOsoba:{cel:30000,tempo:300}}
 // trybFit: na jakich danych pracuje środowisko. Bez niego: syntetyczne.
 // dokumenty: regulamin i polityka, jak poza laboratorium. Może być funkcją, gdy próba zmienia ich treść między startami.
 // wylaczone: moduły niezależne wyłączone na tym serwerze (moduly.mjs). Może być funkcją, gdy próba zmienia je między startami.
+// dziala: odpowiedź na pytanie o pliki modułów przypiętych. Bramka ról podaje „tak”, bo w CI nikt nie pobiera silnika World.
 // wzorzec: dane One bez wartości podstawionych, gdy próba ma zobaczyć osobę taką, jaka będzie poza laboratorium.
-export function srodowisko(t,{beta=null,tryby,docelowy=false,kody=false,moderujeFoto,zegarek,decyzjaFit=decyzjaImportu,trybFit,dokumenty=null,wzorzec=WZORZEC,przedUsunieciem=null,wylaczone}={}){
+export function srodowisko(t,{beta=null,tryby,docelowy=false,kody=false,moderujeFoto,zegarek,decyzjaFit=decyzjaImportu,trybFit,dokumenty=null,wzorzec=WZORZEC,przedUsunieciem=null,wylaczone,dziala}={}){
   const bramka=kody?bilety():undefined
   // Dostawca testowy żyje dłużej niż serwer: dowody działają także po restarcie.
   const dostawca=dostawcaTestowy()
@@ -53,7 +54,7 @@ export function srodowisko(t,{beta=null,tryby,docelowy=false,kody=false,moderuje
       osobowe:daneOsobowe(g,{pliki,zglos:x=>zgloszenia.push(x),przedUsunieciem:k=>{przedUsunieciem?.(k,{pliki:{genesis:join(dir,'genesis.sqlite'),...pliki}});return zegarek&&odlozOdwolanie(pliki.klub,zegarek.ustawienia.klucz,k,zegarek.zegar?.())}}),pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{dostawcy:kody?[dostawca,dostawcaOperatora(bramka)]:[dostawca],laboratorium:!docelowy,numer:()=>numery.shift()??nowyNumer()})})
     const zamknij=()=>{heritage.close();serie.zamknij();zapis.zamknij();g.zamknij()}
     try{
-      http=serwer(zapis,serie,undefined,bramka,uslugi,null,heritage,moderujeFoto?nadzor(g,wspolna,moderujeFoto,true):wspolna,null,{wylaczone:typeof wylaczone==='function'?wylaczone():wylaczone})
+      http=serwer(zapis,serie,undefined,bramka,uslugi,null,heritage,moderujeFoto?nadzor(g,wspolna,moderujeFoto,true):wspolna,null,{wylaczone:typeof wylaczone==='function'?wylaczone():wylaczone,dziala})
     }catch(e){
       uslugi.zamknij()
       zamknij()

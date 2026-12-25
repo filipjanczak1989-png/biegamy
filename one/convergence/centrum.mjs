@@ -424,7 +424,7 @@ const sekcje={
       przycisk(s,'Sprawdź treningi ('+dawna.get(kontekst.org).pytan+')',async()=>{aktywna='Historia BiegaMy.run'})
     }
     const nazwa=pole(s,'Imię lub pseudonim',ja.nazwa)
-    if(kontekst)przycisk(s,'Zapisz nazwę',async()=>{await gen({typ:'nazwa',nazwa:nazwa.value.trim(),klucz:klucz()});return 'Zapisano.'})
+    if(kontekst)przycisk(s,'Zapisz nazwę',async()=>{const {pseudonim}=await gen({typ:'nazwa',nazwa:nazwa.value.trim(),klucz:klucz()});return 'Zapisano. Tak widzą Cię trener, studio i organizacja.'+(pseudonim?' W społeczności występujesz jako „'+pseudonim+'”. Zmienisz to w Profilu.':'')})
     else el(s,'p','Nazwę zmienisz po dołączeniu do organizacji.','cichy')
     el(s,'h3','Twoje role')
     if(!ja.role.length)el(s,'p','Nie masz jeszcze żadnej roli. Przyjmij zaproszenie albo załóż organizację.')

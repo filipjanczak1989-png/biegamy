@@ -574,7 +574,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
       const a=await api('atlas',{op:'stan'}),obraz=root.querySelector('img')
       if(obraz)obraz.style.outline='4px solid '+({zloto:'#e2ba49',miedz:'#ce7951',turkus:'#44cbbc'}[a.ramka]??'#ce7951')
     }
-    const nazwa=pole(u,'Moja nazwa',ja?.nazwa??'')
+    const nazwa=pole(u,'Moja nazwa',ja?.nazwa??stan.nazwaKonta??'')
     const w=lista(u,'Widoczność',WIDOCZNOSC,ja?.widok)
     el(u,'p','Nikt spoza Twojej organizacji nie zobaczy profilu.')
     const pokaz=pole(u,'Pokazuj w organizacji trzy ostatnie jawne odznaki z ostatniej oceny')

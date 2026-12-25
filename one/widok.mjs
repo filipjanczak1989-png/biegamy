@@ -70,7 +70,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     return cel?m.widokDiety(cel,n):m.widokZywienia(n)
   }
   if(typ==='Forma i analiza')return (await import('./widok-analizy.mjs')).widokAnalizy(cel,{root,el,przycisk,lista,api},idz)
-  if(typ==='Plan i wykonanie')return (await import('./widok-planu.mjs')).widokPlanu(cel,{root,el,przycisk,lista,api},()=>idz('Dziennik treningów',cel),od)
+  if(typ==='Plan i wykonanie')return (await import('./widok-planu.mjs')).widokPlanu(cel,{root,el,przycisk,lista,api},()=>idz('Dziennik treningów',cel),od,t=>idz(t))
   if(typ==='Moje wizyty'){
     const {wpisy,wejscia,terminy}=await api('mojeWizyty',{grafik:true})
     el(root,'p','Pozostałe wejścia na karnecie · '+wejscia,'uwaga')

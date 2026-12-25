@@ -44,6 +44,8 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   let zPrzykladow=new Set()
   // Studio OS podaje strukturę obiektu. Podłącza go serwer przed pierwszym odczytem danych.
   let obiekt=()=>null
+  // Jedna nazwa osoby. Kto w społeczności występuje pod nazwą konta, po jej zmianie ma tę samą także tam. Pseudonimu wybranego osobno nie ruszamy.
+  let poNazwie=()=>null
   function dane(wizyty){
     const wzorcowe=new Set(wzorzec.organizacje[0].zajecia.map(z=>z.id))
     if(wizyty)zPrzykladow=new Set(wizyty.filter(w=>wzorcowe.has(w.zajecia)||wzorcowe.has(w.q?.wzor)).map(w=>w.org))
@@ -211,7 +213,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
     }
     // Nieznane Genesis konto nie jest oferowane do logowania.
     const dostepne=()=>{odswiez();return p.dostepne().filter(k=>rola(k.id,k.org,k.rola))}
-    return {...p,otworz,przelacz,zamknij,wykonaj,kontekst,dostepne,tetnoZaZgoda:zdrowie.wlaczone,
+    return {...p,otworz,przelacz,zamknij,wykonaj,kontekst,dostepne,mojaNazwa:id=>nazwaOsoby(sprawdz(id).konto),tetnoZaZgoda:zdrowie.wlaczone,
       potwierdzone:id=>{sprawdz(id);return p.potwierdzone(id)},
       // Port Studio OS. Po zmianie struktury obiektu One przyjmuje ją od razu, tą samą drogą co zmianę ról.
       obiekt:id=>{sprawdz(id);return {...p.obiekt(id),nazwaKonta:nazwaOsoby,przyjmij:()=>p.przyjmij(dane())}},
@@ -264,7 +266,10 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
       case 'powiadomienia':return g.powiadomienia(konto,org)
       case 'historia':return g.historiaCzlonkostwa(konto,{org,konto})
       case 'historiaKonta':wymagaj(zarzadca,403);return g.historiaCzlonkostwa(konto,{org,konto:q.konto})
-      case 'nazwa':return po(g.zmienKonto(konto,{id:konto,nazwa:q.nazwa},q.klucz))
+      case 'nazwa':{
+        const przed=g.kontekst(konto).nazwa,w=po(g.zmienKonto(konto,{id:konto,nazwa:q.nazwa},q.klucz))
+        return {...w,pseudonim:poNazwie(konto,przed,g.kontekst(konto).nazwa)}
+      }
       case 'nazwaOrganizacji':wymagaj(u.rola==='wlasciciel',403);return po(g.zmienOrganizacje(konto,{org,nazwa:q.nazwa},q.klucz))
       case 'zaloz':return po(zaloz(konto,q))
       case 'opusc':return po(g.opuscOrganizacje(konto,{org},q.klucz))
@@ -445,7 +450,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   // Port importu FIT z drugim zamkiem po stronie Genesis. trybFit: na jakich danych musi być wydane dopuszczenie organizacji.
   const importFit=(p,port)=>portImportu(g,{sesja:id=>p.genesis.sprawdz(id),port,tryb:trybFit})
   // beta: nazwa środowiska z prawdziwym logowaniem. Tam nie ma próbnych biegów, a ekrany nie mówią o danych testowych.
-  return {polityka:dokumenty?.strona('/prywatnosc')??null,podlaczObiekt:f=>{obiekt=f},zakresyTrenera:(s,cel)=>({plan:ma(s,cel,'plan'),treningi:ma(s,cel,'treningi'),tetno:ma(s,cel,'tetno'),odczucia:ma(s,cel,'odczucia'),zywienie:ma(s,cel,'zywienie'),regeneracja:ma(s,cel,'regeneracja'),bol:ma(s,cel,'bol')}),dane,oslona,polecenie,wejscie,brama,dolacz,importFit,demo,wygaszanie,beta,aplikacja:ekranTelefonu,
+  return {polityka:dokumenty?.strona('/prywatnosc')??null,podlaczObiekt:f=>{obiekt=f},podlaczNazwe:f=>{poNazwie=f},zakresyTrenera:(s,cel)=>({plan:ma(s,cel,'plan'),treningi:ma(s,cel,'treningi'),tetno:ma(s,cel,'tetno'),odczucia:ma(s,cel,'odczucia'),zywienie:ma(s,cel,'zywienie'),regeneracja:ma(s,cel,'regeneracja'),bol:ma(s,cel,'bol')}),dane,oslona,polecenie,wejscie,brama,dolacz,importFit,demo,wygaszanie,beta,aplikacja:ekranTelefonu,
     // Pytanie do wydawcy, jeśli tak sprawdza się dowód. Sieć tylko tutaj, reszta wejścia jest synchroniczna.
     przedWejsciem:async q=>{if(typeof q?.dowod==='string'&&zwykly(q,polaWejscia))await uwierzytelnienie?.przygotuj(q)},
     // Strona logowania łączy się wprost z dostawcą. Tylko te adresy dopuszcza jej polityka bezpieczeństwa.

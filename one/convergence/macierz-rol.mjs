@@ -48,7 +48,7 @@ export async function bezSesji(x){
   const otwarte=[]
   for(const nazwa of polecenia()){
     const [grupa,typ]=nazwa.split(':'),r=await x.s.surowe(grupa==='one'?typ:grupa,grupa==='one'?{}:{typ},undefined,undefined)
-    if(![401,403].includes(r.s))otwarte.push(nazwa)
+    if(![401,403].includes(r.s))otwarte.push(r.s===200?nazwa:nazwa+' → '+r.s+' '+JSON.stringify(r.j))
   }
   return otwarte
 }

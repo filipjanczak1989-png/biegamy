@@ -10,7 +10,7 @@ const F='convergence-fit.test.mjs',K='convergence-fit-kontrakt.test.mjs',L='conv
 const G='world/test.mjs',V='pokaz.test.mjs',X='convergence-zdjecia.test.mjs',N='convergence-logowanie.test.mjs',M='rc3-plan-tygodnia.test.mjs',PZ='plan-na-zegarek.test.mjs'
 const lista=[
   // Bramka FIT i jej drugi zamek.
-  ['../serwer.mjs',"{...(portFit?{import:portFit}:{}),...(historia?","{...(historia?",F],
+  ['../serwer.mjs',"{organizator,...(portFit?{import:portFit}:{}),...(historia?","{organizator,...(historia?",F],
   ['../serwer.mjs',"uslugi.wyniki,uslugi.importy?.odczyt,","uslugi.wyniki,undefined,",F],
   ['../serwer.mjs',"'koryguj','rozstrzygnijFit','importFit','zapiszReczny'].includes(typ)||typ==='heritage'","'koryguj','zapiszReczny'].includes(typ)||typ==='heritage'",F],
   ['tozsamosc.mjs',"const importFit=(p,port)=>portImportu(g,{sesja:id=>p.genesis.sprawdz(id),port,tryb:trybFit})","const importFit=(p,port)=>port",F],

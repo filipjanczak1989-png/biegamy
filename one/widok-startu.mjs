@@ -1,5 +1,5 @@
 import {el,ikona,karta,kafel,plytki,pierscien,pasekPlanu,iskra,niepowodzenie} from './signature.mjs'
-import {km,czas,opis,dzienPl,ile,dodaj,wynik} from './widok-planu.mjs'
+import {km,czas,opis,opisWpisu,dzienPl,ile,dodaj,wynik} from './widok-planu.mjs'
 import {wyborStartu} from './wybor-startu.mjs'
 import {SYGNALY} from './widok-trenera.mjs'
 
@@ -32,7 +32,7 @@ export function pasTygodnia(p,t,wybierz){
   }
   return pas
 }
-function trescDnia(p,t,{przycisk,otworz}){
+function trescDnia(p,t,{przycisk,otworz},kalendarz){
   const j=t.jednostki.filter(x=>x.data===t.dzis),poza=t.pozaPlanem.filter(x=>x.dzien===t.dzis),jutro=t.jednostki.filter(x=>x.data===dodaj(t.dzis,1)&&x.stan!=='odpoczynek')
   const zrobione=j.filter(x=>x.stan==='wykonany'),treningi=j.filter(x=>x.stan!=='odpoczynek')
   for(const x of j){
@@ -52,7 +52,15 @@ function trescDnia(p,t,{przycisk,otworz}){
   if(zrobione.length||poza.length)przycisk(r,'Zapisz, jak poszło',()=>otworz('Dziennik treningów'),'glowny')
   else przycisk(r,treningi.length?'Zobacz trening':t.sam?'Zobacz plan':'Zaplanuj trening',()=>otworz('Plan i wykonanie'),'glowny')
   if(treningi.length&&!zrobione.length&&!poza.length)przycisk(r,'Wpisz wykonanie',()=>otworz('Dziennik treningów'))
-  if(jutro.length)el(p,'p','Jutro · '+jutro.map(opis).join(' + '),'sig-jutro')
+  // Zajęcia i rezerwacje z tego samego kalendarza. O starcie mówi sekcja „Na teraz”.
+  const inne=d=>(kalendarz?.wpisy??[]).filter(w=>['zajecia','stanowisko'].includes(w.co)&&w.dzien===d),dzis=inne(t.dzis)
+  if(dzis.length){
+    const l=el(p,'ul','','sig-dzis-tez')
+    l.setAttribute('aria-label','Dziś także')
+    for(const w of dzis)el(l,'li',opisWpisu(w)).dataset.kalendarz=w.co
+  }
+  const nast=[...jutro.map(opis),...inne(dodaj(t.dzis,1)).map(opisWpisu)]
+  if(nast.length)el(p,'p','Jutro · '+nast.join(' + '),'sig-jutro')
 }
 // Najwyżej trzy sprawy, od najpilniejszej. Gdy nic nie czeka, sekcji nie ma.
 function naTeraz({an,tr,st,t},cel){
@@ -99,14 +107,14 @@ function krokiPokaz(p,tytul,kroki,wykonaj){
 
 export async function centrumDnia(p,{api,przycisk,otworz,ustalCel,a}){
   const wykonaj=przycisk.wykonaj,dzien=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
-  const [t,an,st,tr,zy,pr]=await Promise.all([api('tydzienPlanu',{}),api('analiza',{}),api('mojeStarty',{}),api('treningi',{}),api('zywienie',{data:dzien}),api('profilSportowy',{})].map(albo))
+  const [t,an,st,tr,zy,pr,ka]=await Promise.all([api('tydzienPlanu',{}),api('analiza',{}),api('mojeStarty',{}),api('treningi',{}),api('zywienie',{data:dzien}),api('profilSportowy',{}),api('mojKalendarz',{})].map(albo))
   if(!p.isConnected)return
   const dzis=el(p,'section','','sig-start sig-dzisiaj')
   dzis.dataset.centrum='dzień'
   const g=el(dzis,'p','','sig-nad')
   g.append('Dziś · '+new Date(dzien+'T12:00Z').toLocaleDateString('pl-PL',{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}))
   if(t){
-    trescDnia(dzis,t,{przycisk,otworz})
+    trescDnia(dzis,t,{przycisk,otworz},ka)
     pasTygodnia(dzis,t)
   }else niepowodzenie(dzis,'Nie udało się wczytać planu. Odśwież stronę za chwilę.')
   const sprawy=naTeraz({an,tr,st,t},a.cel)

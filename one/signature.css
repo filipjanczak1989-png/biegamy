@@ -63,6 +63,9 @@ aside:not(:empty){bottom:calc(74px + env(safe-area-inset-bottom));top:auto;posit
 .sig-dzisiaj .sig-zrobione{color:#8fd9ae;font-weight:650}
 .sig-dzisiaj .sig-jutro{color:var(--cichy);font-size:.92rem}
 .sig-dzisiaj .akcje-dnia{margin:12px 0 6px}
+.sig-dzis-tez{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
+.sig-dzis-tez li{padding:8px 12px;border-left:3px solid var(--ogień);background:#ffffff0a;border-radius:0 8px 8px 0;overflow-wrap:anywhere}
+.sig-wpis{border-left:3px solid var(--ogień);padding-left:10px}
 .sig-dni{list-style:none;margin:14px 0 0;padding:14px 0 0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;border-top:1px solid #ffffff14}
 .sig-dni li{display:grid;justify-items:center;gap:6px;font-size:.78rem}
 .sig-dni li>span{color:var(--cichy)}

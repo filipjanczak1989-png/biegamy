@@ -41,7 +41,7 @@ function numeryProfili(dodatkowe=[]){
   }
   return mapa
 }
-export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],wyniki,przyjete=()=>[],zgodyTrenera,siatka=null,pokrycie=()=>null){
+export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],wyniki,przyjete=()=>[],zgodyTrenera,siatka=null,pokrycie=()=>null,poOdejsciu=()=>{}){
   const zewnetrzna=dane.tozsamosc===true,probki=dane.probki!==false
   const zakresy=numeryProfili(zewnetrzna?dane.zakresy:[])
   // Przy prawdziwych kontach plan jest jeden: kalendarz trenera. Tydzień liczymy z niego przy każdym odczycie, a stara siatka nie przyjmuje zmian.
@@ -240,6 +240,8 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       for(const id of [...z.kolejka??[]])if(byly(id))zapisz(id,'nieCzekaj')
       for(const id of [...z.lista])if(byly(id)&&!z.obecni.includes(id))zapisz(id,'zwolnij')
     }
+    // Rezerwacje stanowisk prowadzi Studio OS. Zwalnia je ta sama chwila, a nie następne wejście obsługi na ekran.
+    poOdejsciu(o.id,o.klienci.map(k=>k.id))
   }
   function zapiszWizyte(o,k,z,typ,q){
     const cykl=Object.hasOwn(q,'cykl')?q.cykl:0

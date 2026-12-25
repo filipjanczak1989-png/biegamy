@@ -127,6 +127,22 @@ Wygląd i prowadzenie osoby. Stany macierzy bez zmian, bo nie doszła żadna fun
 | Strony publiczne | 14 stron i wizytówki trenerów, treść w plikach, dane dla wyszukiwarek, domyślnie zamknięte | `publiczne.test.mjs`, `convergence/proba-publiczna.py` |
 | Wybór roli i celu, powrót z BiegaMy.run | Od strony „Zacznij” przez konto do pierwszych kroków. Niczego nie nadaje | jw. |
 
+### Grand Convergence: wspólne wydanie
+
+Moduły z różnych zespołów pracują na jednym koncie. Stan każdego modułu i powód, gdy nie jest dopuszczony: `convergence/MODULY.md` albo `node one/moduly.mjs`.
+
+| Część | Teraz | Dowód |
+|---|---|---|
+| Jedno konto i jedna nazwa | Zmiana w „Moim koncie” jest od razu u trenera, w studiu, w społeczności i w kopii danych. Pseudonim wybrany w społeczności zostaje, a osoba dostaje o tym informację | `jedno-konto.test.mjs` |
+| Jeden kalendarz | „Plan i wykonanie” oraz „Dziś” pokazują razem treningi, starty, zajęcia i rezerwacje stanowisk. Kalendarz tylko czyta. Każdy wpis zmienia się tam, gdzie mieszka | `kalendarz-osoby.test.mjs`, `jedno-konto.test.mjs` |
+| Jeden system uprawnień | Zawieszenie konta, odebrana rola i cofnięta zgoda zamykają wszystkie moduły naraz. Kto odszedł ze studia, oddaje przyszłe miejsca na zajęciach i stanowiska w tej samej chwili | `jedno-konto.test.mjs`, `uprawnienia-polecen.test.mjs`, `studio-os-dostep.test.mjs` |
+| Jedno usunięcie | Po skasowaniu konta nie zna go żaden moduł, a jego nazwy nie ma w plikach baz | `jedno-konto.test.mjs`, `convergence-usuwanie.test.mjs` |
+| Instalacja, aktualizacje i praca bez internetu | One instaluje się jako aplikacja, sama się aktualizuje i mówi wprost, gdy nie ma sieci. Nie przechowuje ekranów ani danych osoby | `convergence/PWA.md` |
+| Studio OS | Obiekt, karnety, recepcja, zajęcia na żywo, urządzenia i raporty. Poza laboratorium otwiera się dopiero z rozdziałem o studiu w polityce prywatności | `dokumenty/STUDIO-OS.md`, `studio-os-*.test.mjs` |
+| World, dolina Świetlika | Jedna scena z dwóch dostaw. Wyprawy, drużyny i Arena działają wyłącznie w laboratorium | `convergence/MODULY.md`, `heritage-universe.test.mjs` |
+| Czesław, inteligencja sportowa | Wyłącznie w laboratorium. W Becie go nie ma | `czeslaw-sport.test.mjs` |
+| Wydarzenia Miasta Dobra, Czesław Live, aplikacja na Androida | Niedopuszczone, z podanym powodem. Nie zatrzymują reszty | `convergence/MODULY.md` |
+
 ## 1. Wniosek
 
 - **Zamknięta Beta:** parytet jej nie blokuje, bo stara aplikacja działa obok. **5 rzeczy w produkcie** (B-1 do B-5) wykonano w fazie II i czekają na audyt. Osobno pozostają bramki odbiorowe B1–B15 z `KANDYDAT-BETA.md`.

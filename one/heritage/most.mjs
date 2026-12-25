@@ -13,7 +13,7 @@ import {createHash} from 'node:crypto'
 import {dziennikOne} from './one.mjs'
 import {historia,utworzTabeleOdznak} from './historia.mjs'
 import {aktywnosci,definicje,wymagaj} from './reguly.mjs'
-import {spolecznosc} from './spolecznosc.mjs'
+import {spolecznosc,bezpieczna} from './spolecznosc.mjs'
 import {polecenie} from './polecenia.mjs'
 import {okresy,postep} from './postep.mjs'
 import {celTygodnia,celW,poniedzialek} from '../cele.mjs'
@@ -155,7 +155,9 @@ export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
         for(const osoba of stan.osoby)if(osoba.kolekcja&&osoba.widok==='publiczny')
           osoba.odznaki=wybrane(k.org,osoba.id)
       }
-      return foto.oznacz(k,q.typ==='strona'?stan:skrot(stan))
+      const widok=foto.oznacz(k,q.typ==='strona'?stan:skrot(stan))
+      // Podpowiedź dla nowego profilu: nazwa z konta. Profilu, który już jest, nie zmienia.
+      return q.typ==='stan'&&p.mojaNazwa?{...widok,nazwaKonta:p.mojaNazwa(s.id)}:widok
     }
     if(q.typ==='sport'){
       const h=historia(db,m),decyzje=await oceny(s.id)
@@ -192,6 +194,12 @@ export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
     m.sprawdzAktualnosc()
     if(q.typ==='przeczytano')wymagaj(typeof q.nr==='string'&&lista.some(w=>w.nr===q.nr))
     return wlasciciel.skrzynka(k,lista,q.nr,sprawdz)
+  }
+  // Zmiana nazwy konta w Genesis. Zwraca pseudonim, pod którym osoba nadal występuje w społeczności, gdy sama wybrała inny.
+  wykonaj.nazwaKonta=(konto,stara,nowa)=>{
+    // Nazwa, której społeczność by nie przyjęła, zostaje tam po staremu.
+    if(bezpieczna(nowa)===nowa)db.prepare("UPDATE hv_osoby SET dane=json_set(dane,'$.nazwa',?) WHERE id=? AND json_extract(dane,'$.nazwa')=?").run(nowa,konto,stara)
+    return db.prepare("SELECT json_extract(dane,'$.nazwa') AS nazwa FROM hv_osoby WHERE id=? AND json_extract(dane,'$.nazwa')<>?").get(konto,nowa)?.nazwa??null
   }
   wykonaj.uniewaznij=({org,konto})=>db.prepare('DELETE FROM heritage_sygnaly WHERE org=? AND konto=?').run(org,konto)
   return wykonaj
