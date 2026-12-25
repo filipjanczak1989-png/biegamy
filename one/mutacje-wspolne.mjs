@@ -273,8 +273,9 @@ const lista=[
   ["studio/karnety.mjs","if(!klienci.includes(konto))db.prepare","db.prepare",JK],
   ["studio/karnety.mjs","AND stan='rezerwacja' AND dzien>=?\").run(org,konto,d)","AND stan='rezerwacja'\").run(org,konto)",JK],
   ["convergence/tozsamosc.mjs","pseudonim:poNazwie(konto,przed,g.kontekst(konto).nazwa)","pseudonim:null",JK],
-  ["heritage/most.mjs","if(bezpieczna(nowa)===nowa)db.prepare","db.prepare",JK],
-  ["heritage/most.mjs"," AND json_extract(dane,'$.nazwa')=?\").run(nowa,konto,stara)","\").run(nowa,konto)",JK],
+  ["heritage/most.mjs","if(tam===nowa.normalize('NFC'))db.prepare","db.prepare",JK],
+  ["heritage/most.mjs","if(tam===nowa.normalize('NFC'))db.prepare","if(tam===nowa)db.prepare",JK],
+  ["heritage/most.mjs"," AND json_extract(dane,'$.nazwa')=?\").run(tam,konto,bezpieczna(stara))","\").run(tam,konto)",JK],
   ["heritage/most.mjs","q.typ==='stan'&&p.mojaNazwa?{...widok,nazwaKonta:p.mojaNazwa(s.id)}:widok","widok",JK]
 ]
 // Świadomie poza listą, bo zepsuty kod zachowuje się tak samo. To drugi zamek za innym albo warunek, którego nic dziś nie spełnia:

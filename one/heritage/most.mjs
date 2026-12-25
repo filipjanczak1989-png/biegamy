@@ -197,9 +197,10 @@ export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
   }
   // Zmiana nazwy konta w Genesis. Zwraca pseudonim, pod którym osoba nadal występuje w społeczności, gdy sama wybrała inny.
   wykonaj.nazwaKonta=(konto,stara,nowa)=>{
-    // Nazwa, której społeczność by nie przyjęła, zostaje tam po staremu.
-    if(bezpieczna(nowa)===nowa)db.prepare("UPDATE hv_osoby SET dane=json_set(dane,'$.nazwa',?) WHERE id=? AND json_extract(dane,'$.nazwa')=?").run(nowa,konto,stara)
-    return db.prepare("SELECT json_extract(dane,'$.nazwa') AS nazwa FROM hv_osoby WHERE id=? AND json_extract(dane,'$.nazwa')<>?").get(konto,nowa)?.nazwa??null
+    // Nazwa, której społeczność by nie przyjęła, zostaje tam po staremu. Znak złożony i rozłożony (ą) to ta sama nazwa.
+    const tam=bezpieczna(nowa)
+    if(tam===nowa.normalize('NFC'))db.prepare("UPDATE hv_osoby SET dane=json_set(dane,'$.nazwa',?) WHERE id=? AND json_extract(dane,'$.nazwa')=?").run(tam,konto,bezpieczna(stara))
+    return db.prepare("SELECT json_extract(dane,'$.nazwa') AS nazwa FROM hv_osoby WHERE id=? AND json_extract(dane,'$.nazwa')<>?").get(konto,tam)?.nazwa??null
   }
   wykonaj.uniewaznij=({org,konto})=>db.prepare('DELETE FROM heritage_sygnaly WHERE org=? AND konto=?').run(org,konto)
   return wykonaj

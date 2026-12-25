@@ -4,6 +4,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readdirSync,readFileSync} from 'node:fs'
 import {basename,dirname,join} from 'node:path'
+import {DatabaseSync} from 'node:sqlite'
 import {SYSTEM} from './genesis/genesis.mjs'
 import {swiat,klucz,DZIS,dzien} from './studio/swiat-testowy.mjs'
 
@@ -18,6 +19,7 @@ async function dom(t,opcje={}){
   await x.karnet('k1')
   x.zajecia1=await x.zajecia({prowadzacy:'tomek'})
   await x.zapisz('k1',x.zajecia1)
+  x.stanowisko=stanowisko
   await os('k1','zarezerwujStanowisko',{klucz:klucz(),stanowisko,dzien:dzien(1),od:'12:00',minuty:60})
   const ja=await x.sesja('k1'),ela=await x.sesja('k2')
   await s.ok('wlasnyTrening',{id:null,wersja:0,data:DZIS,typ:'Spokojny bieg',metry:5000},ja)
@@ -35,6 +37,13 @@ test('jedna nazwa: zmiana w Moim koncie jest od razu u trenera, w studiu, w spo�
   assert.deepEqual(await wszedzie(),Array(4).fill('Ania Pierwsza'))
   assert.equal((await s.her(await x.sesja('k1'),{typ:'stan'})).nazwaKonta,'Ania Pierwsza','nowy profil dostaje nazwę z konta')
   assert.equal((await s.cmd(x.z.k1,'las','zawodnik',{typ:'nazwa',nazwa:'Ania Nowa',klucz:'n1'})).pseudonim,null)
+  x.odNowa()
+  assert.deepEqual(await wszedzie(),Array(4).fill('Ania Nowa'))
+  // Społeczność nie przyjmuje nazwy bez liter i cyfr. Zostaje tam dotychczasowa, a osoba się o tym dowiaduje.
+  assert.equal((await s.cmd(x.z.k1,'las','zawodnik',{typ:'nazwa',nazwa:'---',klucz:'n1b'})).pseudonim,'Ania Nowa')
+  await s.cmd(x.z.k1,'las','zawodnik',{typ:'nazwa',nazwa:'Ania Nowa',klucz:'n1c'})
+  // „ą” wpisane jako dwa znaki to nadal ta sama nazwa: przy tej i przy następnej zmianie.
+  for(const [n,klucz] of [['Ania Ząb'.normalize('NFD'),'n1d'],['Ania Nowa','n1e']])assert.equal((await s.cmd(x.z.k1,'las','zawodnik',{typ:'nazwa',nazwa:n,klucz})).pseudonim,null,n)
   x.odNowa()
   assert.deepEqual(await wszedzie(),Array(4).fill('Ania Nowa'))
   const kopia=JSON.stringify((await s.wejscie({typ:'kopiaDanych',zeton:x.z.k1,konto:'k1',dostawca:'test',dowod:s.dowod('sub-k1')})).j)
@@ -84,6 +93,16 @@ test('jedne uprawnienia: zawieszone konto i odebrana rola zamykają wszystkie mo
   x.g.odbierzRole(SYSTEM,{org:'las',konto:'k1',rola:'zawodnik',powod:'koniec członkostwa'})
   assert.deepEqual(await kody(ja),wolania.map(()=>401))
   assert.ok(!(await x.os('rita','klienci')).some(o=>o.konto==='k1'))
+})
+
+test('kto odchodzi, oddaje tylko to, co przed nim: wczorajsza rezerwacja i zapis zostają w historii studia',async t=>{
+  const x=await dom(t)
+  await x.os('k1','zarezerwujStanowisko',{klucz:klucz(),stanowisko:x.stanowisko,dzien:DZIS,od:'20:00',minuty:60})
+  await x.czas(dzien(1),'09:00')
+  x.g.zawiesKonto(SYSTEM,{id:'k1',powod:'przerwa'},'z1')
+  assert.ok((await x.os('rita','stanowiskaDnia',{dzien:dzien(1)})).every(st=>!st.zajete.length))
+  const db=new DatabaseSync(x.s.pliki.klub,{readOnly:true})
+  try{assert.deepEqual(db.prepare('SELECT dzien,stan FROM studio_rezerwacje ORDER BY dzien').all().map(r=>[r.dzien,r.stan]),[[DZIS,'rezerwacja'],[dzien(1),'odwolana']])}finally{db.close()}
 })
 
 test('jedno usunięcie: po skasowaniu konta nie zna go żaden moduł, a w plikach baz nie ma jego nazwy',async t=>{

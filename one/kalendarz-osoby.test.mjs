@@ -6,7 +6,8 @@ import {kalendarzOsoby} from './kalendarz-osoby.mjs'
 import {swiat,klucz,dzien,DZIS} from './studio/swiat-testowy.mjs'
 
 test('jeden kalendarz: plan, start, zajęcia, kolejka i rezerwacja stanowiska w jednym tygodniu, po kolei i tylko własne',async t=>{
-  const x=await swiat(t,{osoby:3,drugie:true}),{s,os}=x
+  let wylaczone=[]
+  const x=await swiat(t,{osoby:3,drugie:true,serwer:{wylaczone:()=>wylaczone}}),{s,os}=x
   for(const k of ['k1','k2','k3'])await x.karnet(k)
   const st=(await os('wiola','stanowisko',{sala:'a-1',nazwa:'Bieżnia 1',rodzaj:'bieznia'})).id
   const a=await x.zajecia({godzina:'18:00'}),b=await x.zajecia({nazwa:'Siła',godzina:'19:00',limit:1,od:dzien(2)})
@@ -28,6 +29,7 @@ test('jeden kalendarz: plan, start, zajęcia, kolejka i rezerwacja stanowiska w 
   assert.deepEqual(skrot(await s.ok('mojKalendarz',{},await x.sesja('k2'))),[[dzien(2),'zajecia','19:00','Siła','zapisany']])
   for(const kto of ['tomek','wiola','rita'])assert.equal((await s.post('mojKalendarz',{},await x.sesja(kto))).s,403,kto)
   for(const q of [{od:'jutro'},{cel:'k1'},{od:DZIS,cel:'k1'}])assert.equal((await s.post('mojKalendarz',q,ja)).s,400,JSON.stringify(q))
+  assert.equal((await s.surowe('mojKalendarz',{},ja,'dawna')).s,409,'pytanie wysłane przed zmianą dostępu')
   // Zmiana w miejscu, w którym wpis mieszka, zmienia kalendarz bez żadnej synchronizacji.
   await os('wiola','odwolajZajecia',{zajecia:a,powod:'Choroba prowadzącego'})
   await s.ok('usunStart',{id:'a'.repeat(32),wersja:1},ja)
@@ -36,6 +38,11 @@ test('jeden kalendarz: plan, start, zajęcia, kolejka i rezerwacja stanowiska w 
   await x.czas(dzien(1),'09:00')
   await x.restart()
   assert.deepEqual(skrot(await s.ok('mojKalendarz',{},await x.sesja('k1'))).map(w=>[w[1],w[4]]),[['trening','brak danych'],['stanowisko','rezerwacja']])
+  // Studio OS wyłączone na serwerze: kalendarz nie pokazuje rezerwacji, których nie ma gdzie zmienić, i nie mówi o awarii.
+  wylaczone=['studio-os']
+  await x.restart()
+  const bezStudia=await s.ok('mojKalendarz',{},await x.sesja('k1'))
+  assert.deepEqual([bezStudia.wpisy.map(w=>w.co),bezStudia.brakuje],[['trening'],[]])
 })
 
 test('jeden kalendarz: brakująca część jest nazwana, a zmiana dostępu zamyka całość',()=>{
