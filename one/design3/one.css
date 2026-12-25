@@ -92,6 +92,7 @@ dialog::backdrop{background:#07070ab8}
 :root:has(#ds-jasny:checked) :is(button,.sig-przycisk,.centrum-link,.guzik):not([data-drzwi]){
  color:var(--ds-ink);background-color:var(--papier2);border-color:#bcb5a9}
 :root:has(#ds-jasny:checked) :is(button[aria-current],button[aria-pressed=true],button.glowny,.sig-przycisk.glowny,.guzik.glowny,button:hover:not([data-drzwi])){background:#ff854d;color:#181209;border-color:#bb4518}
+:root:has(#ds-jasny:checked) .sig-nawigacja button:hover:not([aria-current]){background:var(--papier);color:var(--ds-ink);border-color:transparent}
 :root:has(#ds-jasny:checked) :is(.sig-drzwi,.ds-foto) :is(b,span,small,p){color:white}
 :root:has(#ds-jasny:checked) :is(.sig-kalendarz>[data-dzis],.tydzien>[aria-current]){background:#ffead9}
 :root:has(#ds-jasny:checked) .sig-plotno :is(.siatka,.zero){stroke:var(--linia)}

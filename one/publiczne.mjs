@@ -92,6 +92,7 @@ const BLOKI={
   profile:(b,lista)=>Object.entries(RODZAJE).map(([r,nazwa])=>[nazwa,lista.filter(p=>p.rodzaj===r)]).filter(([,l])=>l.length).map(([nazwa,l])=>`<h2>${nazwa}</h2><ul class="siatka opcje">${l.map(p=>`<li><a href="/trenerzy/${p.id}"><b>${t(p.naglowek)}</b><span>${t(p.nadtytul??p.opis)}</span></a></li>`).join('')}</ul>`).join('')||naglowek(b)+`<p class="lid">${t(b.pusto)}</p>`,
   miejsce:b=>`<p><b>Miejsce na materiał</b></p><p>${t(b.co)}</p>${b.wskazowka?`<p class="podpis">${t(b.wskazowka)}</p>`:''}`
 }
+const ARKUSZ=/\.(css|mjs)$/
 const TYP={mjs:'text/javascript;charset=utf-8',webp:'image/webp',png:'image/png',css:'text/css;charset=utf-8',ttf:'font/ttf',jpg:'image/jpeg',txt:'text/plain;charset=utf-8',xml:'application/xml;charset=utf-8'}
 
 // podglad: pokazuje oznaczone miejsca na materiały. adres: publiczny adres serwisu, potrzebny do danych udostępniania. indeksuj: zgoda na wyszukiwarki.
@@ -99,7 +100,7 @@ export function publiczne({podglad=true,adres='',indeksuj=false,katalog=WZORZEC}
   if(adres&&!/^https:\/\/[a-z0-9.-]+$/.test(adres))throw Error('Adres serwisu to samo https:// i domena, bez ukośnika na końcu.')
   const pamiec=new Map(),pliki=new Map([['/publiczne.css','publiczne.css'],['/media/logo.webp','media/logo.webp'],['/media/ikona.png','../favicon-32.png'],['/media/udostepnianie.jpg','../og-image.jpg']])
   // Wyłącznie wskazane zasoby warstwy prezentacji. Brak odczytu dowolnych ścieżek.
-  for(const f of ['one.css','sport.css','obszary.css','wejscie.css','motyw.mjs','media/stride.ttf','media/tor.webp','media/ruch.webp','media/day.webp','media/sport.webp','media/stol.webp','media/world.webp']){
+  for(const f of ['one.css','sport.css','obszary.css','wejscie.css','motyw.mjs','media/stride.ttf','media/tor.webp','media/ruch.webp','media/day.webp','media/stol.webp','media/world.webp']){
     pliki.set('/design3/'+f,'design3/'+f)
   }
   for(const [n,[,,f,maly,mw]] of Object.entries(OBRAZY)){
@@ -191,8 +192,11 @@ ${widoczne.map(b=>`<section class="blok ${b.blok}"${b.id?` id="${e(b.id)}"`:''}>
       if(url==='/robots.txt')return {typ:TYP.txt,tresc:indeksuj?'User-agent: *\n'+STRONY.map(n=>'Allow: '+adresStrony(n)+'$').join('\n')+'\nAllow: /trenerzy/\nAllow: /media/\nAllow: /publiczne.css\nAllow: /fonty/\nDisallow: /\n'+(adres?'Sitemap: '+adres+'/sitemap.xml\n':''):'User-agent: *\nDisallow: /\n'}
       if(url==='/sitemap.xml'&&adres&&indeksuj)return {typ:TYP.xml,tresc:'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'+[...STRONY.map(adresStrony),...wizytowki().map(p=>'/trenerzy/'+p.id)].map(a=>'<url><loc>'+adres+a+'</loc></url>').join('\n')+'\n</urlset>\n'}
       const f=pliki.get(url)
-      return f?{typ:TYP[f.split('.').at(-1)],tresc:readFileSync(join(TU,f)),trwale:true}:null
-    }
+      // Obrazy i kroje pisma zostają w przeglądarce na dobę. Arkusz i skrypt zmieniają się z wydaniem, więc idą zawsze z serwera, jak ekrany One.
+      return f?{typ:TYP[f.split('.').at(-1)],tresc:readFileSync(join(TU,f)),trwale:!ARKUSZ.test(f)}:null
+    },
+    // Do numeru wydania: arkusze i skrypty, które stąd idą do przeglądarki. Bez nich nowy wygląd nie zmieniałby numeru.
+    arkusze:()=>[...pliki.values()].filter(f=>ARKUSZ.test(f)).sort().map(f=>readFileSync(join(TU,f)))
   }
 }
 

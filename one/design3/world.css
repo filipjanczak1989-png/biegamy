@@ -7,6 +7,8 @@ body:not(.gra) #menu{box-sizing:border-box;border:1px solid #ffffff35;border-top
 @media(prefers-color-scheme:light){
  body:not(.gra) #menu{background:#fffaf2f7;color:#201d18}
  #menu :is(fieldset,select,#atlas){background:#f2ede5;color:#201d18;border-color:#817971}
+ #menu input:not([type=checkbox],[type=radio],[type=range]){background:#fffdf9;color:#201d18;border:1px solid #817971}
+ #menu #atlas button{background:#fffdf9;color:#201d18;border:1px solid #817971}
  #menu :is(small,label,p,summary,#profil,#wczoraj,#roznica){color:#433e38}
  #menu h1 span{color:#ac340d}
 }
