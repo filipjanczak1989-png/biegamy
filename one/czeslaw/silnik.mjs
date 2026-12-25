@@ -54,10 +54,13 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
     const ai=brama.dlaSesji(k)
     for(const dostawca of router.dla(o.cel)){
       try{
-        const w=await ai.wywolaj({podmiot:o.cel==='asystent-studia'?k.org:k.konto,cel:o.cel,dostawca,dane,...(o.cel==='czeslaw'?{pytanie}:{})})
+        const od=zegar(),w=await ai.wywolaj({podmiot:o.cel==='asystent-studia'?k.org:k.konto,cel:o.cel,dostawca,dane,...(o.cel==='czeslaw'?{pytanie}:{})})
+        router.zglos?.(dostawca,{ok:true,ms:zegar()-od})
         return {tresc:w.tresc,ai:w.ai}
       }catch(e){
+        // Odmowa bramy (brak zgody, limit, cudze dane) to nie awaria dostawcy: router o niej nie słyszy i nikogo nie odcina.
         if(OSTATECZNE.has(String(e.powod).split(':')[0]))return null
+        router.zglos?.(dostawca,{ok:false})
       }
     }
     return null

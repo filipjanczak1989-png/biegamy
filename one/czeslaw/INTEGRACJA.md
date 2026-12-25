@@ -41,3 +41,17 @@ Aktualną listę daje polecenie:
 Czesław nie liczy niczego sam, jeżeli One już to liczy. Nowy odczyt to wpis w `czeslaw/narzedzia.mjs`: nazwa istniejącego polecenia
 serwera i lista pól, które wolno z niego wziąć. Jeżeli potrzebnej liczby nie ma w żadnym poleceniu, właściwym miejscem jest moduł
 Klaudiusza III, a nie silnik Czesława. Takie braki zapisuję w `czeslaw/SILNIK.md` w części o ograniczeniach.
+
+## Etapy 2–6: co jeszcze doszło poza katalogiem Czesława
+
+- `widok.mjs`: przycisk „Zapytaj Czesława o zawodnika” (etap 3). `widok-czeslawa.mjs`: części z podpisami, odprawa, puenta, propozycje z rozmowy.
+- `privacy-odbior.test.mjs`: odbiory 16, 17 i 18; pytania sportowe, prośby o działanie i rozmowa trenera o zawodniku w przeglądzie izolacji.
+- `convergence/proba-czeslawa.py`: jedna próba Chromium, rozbudowywana z każdym etapem.
+- Żadnych nowych poleceń serwera po etapie 1. Pola `cel` i `powierzchnia` to parametry istniejących poleceń `czeslaw` i `czeslawStart`.
+- Czesław woła wyłącznie istniejące polecenia One. Lista jest w `czeslaw/narzedzia.mjs` (`ODCZYTY` i `PROPOZYCJE`). Zmiana kształtu
+  odpowiedzi `analiza`, `raportOkresu`, `pomiary`, `tydzienPlanu`, `treningi`, `mojeStarty`, `porannyBrief`, `panelTrenera`, `rozmowy`,
+  `studio`, `regeneracja`, `zywienie`, `statystykiStartow` albo `celTygodnia` wymaga sprawdzenia listy pól w tym pliku;
+  `czeslaw-sport.test.mjs` i `czeslaw-dzialania.test.mjs` uruchamiają je na prawdziwym serwerze i wykryją rozjazd.
+- Liczby, których Czesław potrzebuje, a One nie liczy (różnica tempa wobec poprzednich biegów tego samego rodzaju, rozrzut tempa
+  w serii, procent zmiany między okresami), są dziś w `czeslaw/sport.mjs`. Właściwym miejscem na nie jest analityka Klaudiusza III.
+

@@ -276,3 +276,38 @@ treść bez zapisu, osobowości bez działań), odbiór 16 z prośbami o działa
 - Raport i scenariusz to tekst w rozmowie. Nie ma jeszcze eksportu do pliku ani wysyłki do trenera.
 - Czesław nie proponuje zmian sam z siebie (na przykład w odprawie trenera). Propozycja powstaje na prośbę człowieka.
 
+## Etap 5: kontrakty ekosystemu
+
+Pełny opis dla zespołów: `czeslaw/KONTRAKTY.md`. W skrócie: jedna koperta odpowiedzi, rejestr siedmiu powierzchni (okno w One, Czesław
+Next, World, Studio OS, Smart Mirror, recepcja, robot), kontrakt wizualny dla animacji i robota oraz kontrakt komunikatów podczas
+treningu. Kod to czyste funkcje w `czeslaw/kontrakty.mjs`. Polecenie `czeslaw` przyjmuje pole `powierzchnia`: serwer sam przycina
+odpowiedź (zdrowie, propozycje, tekst modelu, puenta) i dokłada pole `prezentacja`. Nowego polecenia serwera nie ma.
+
+Sprawdzone: `czeslaw-kontrakty.test.mjs` (6 prób, w tym 84 prawdziwe odpowiedzi serwera dla czterech ról i przycinanie po stronie serwera).
+
+## Etap 6: router inteligencji
+
+`routerInteligencji` w `czeslaw/router.mjs`. Cztery warstwy w stałej kolejności: reguły lokalne, analityka One, model lokalny, chmura.
+Silnik obsługuje dwie pierwsze sam i sięga po model dopiero wtedy, gdy nie mają odpowiedzi. Router oddaje kolejność modeli,
+a wywołanie idzie przez bramę AI. Wynik każdego wywołania wraca do routera (`zglos`).
+
+| Mechanizm | Jak działa |
+|---|---|
+| Polityka chmury | wyłączona domyślnie; dostawca musi być osobno zatwierdzony; z modelu lokalnego do chmury tylko przy `eskalacja` |
+| Koszty | koszt na wywołanie, dzienny budżet; po jego wyczerpaniu płatni dostawcy znikają do następnego dnia; porażka nie kosztuje |
+| Limity | na minutę i na dzień, osobno dla dostawcy |
+| Opóźnienia | budżet czasu odpowiedzi; liczy się średnia z pomiarów, nie deklaracja |
+| Awarie | trzy porażki z rzędu odcinają dostawcę na minutę; potem jedna próba; odmowa bramy (brak zgody) nie jest awarią |
+| Przełączanie | w stronę bardziej prywatnej warstwy zawsze, w stronę chmury tylko za zgodą polityki |
+| Wgląd | `plan(cel)` podaje dla każdego dostawcy, czy został przyjęty, a jeśli nie, to dlaczego; `stan()` podaje wydatki i awarie |
+
+Każdy model jest dziś atrapą. Prawdziwego dostawcy nie da się zarejestrować: router rzuca błąd, a próba budowy pilnuje, że w katalogu
+Czesława nie ma adresów sieciowych, kluczy ani bibliotek dostawców. Sprawdzone: `czeslaw-router.test.mjs` (7 prób, kontrolowany zegar).
+
+**Ograniczenia etapów 5 i 6.**
+- Stan routera (liczniki, wydatki, przerwy) żyje w pamięci procesu. Po restarcie serwera zaczyna od zera.
+- Koszt jest liczbą umowną na wywołanie. Rozliczenie według tokenów wymaga prawdziwego dostawcy.
+- Serwer One nie tworzy dziś routera inteligencji: w laboratorium nie ma żadnego modelu. Router jest gotowy do wstrzyknięcia w `klub.mjs`.
+- Wybór modelu według trudności pytania nie istnieje. Kolejność wynika z warstwy, kosztu i opóźnienia.
+- Komunikaty treningowe i stan wizualny nie mają jeszcze klienta. Żaden ekran World, lustra ani robota ich dziś nie używa.
+
