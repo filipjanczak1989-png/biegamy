@@ -8,6 +8,8 @@ import csv, io, json, os, re, struct, zlib
 
 zrzuty = os.environ.get('BM_ZRZUTY')
 obce, bledy = [], []
+# Ekrany studia odświeżają się same co pięć sekund. Czekanie równe temu okresowi raz zdąży, a raz nie, więc trwa dłużej niż dwa takie okresy.
+expect.set_options(timeout=12000)
 SMIECI = re.compile(r'undefined|NaN|\bnull\b|\[object|Invalid Date|Nie udało')
 
 def serwer(*flagi):
