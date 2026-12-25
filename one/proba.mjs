@@ -434,9 +434,11 @@ try{
   sessionId=rodzic
   await foto('iron-pauza','Wróć do tygodnia')
   sessionId=graId
-  assert.equal(await ramka("document.querySelector('#grafika').value"),'Medium')
-  assert.equal(await ramka("document.querySelector('#oszczedny').getClientRects().length"),1)
-  await ramka("document.querySelector('#oszczedny').click()")
+  // Gdy obraz rysuje procesor, World sam zostaje na profilu Low i nie ma czego odciążać. Na karcie graficznej osoba dostaje przycisk.
+  const naProcesorze=obraz.rysuje==='procesor'
+  assert.equal(await ramka("document.querySelector('#grafika').value"),naProcesorze?'Low':'Medium')
+  assert.equal(await ramka("document.querySelector('#oszczedny').getClientRects().length"),naProcesorze?0:1)
+  if(!naProcesorze)await ramka("document.querySelector('#oszczedny').click()")
   assert.equal(await ramka("document.querySelector('#grafika').value"),'Low')
   assert.equal(await odczyt(),przedAwaria)
   await pauza()

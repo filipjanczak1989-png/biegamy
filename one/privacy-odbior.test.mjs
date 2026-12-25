@@ -655,13 +655,15 @@ test('odbiór 10 · kopia danych i usunięcie po etapach 1 do 3: komplet własny
 
 // ---------------------------------------------------------------------------------------------------------------------------------
 // Etapy 5 do 8 Operation One (złożenie 7c20967c): własne plany i starty, rozmowy między zawodnikami, zawody, jadłospis i lista zakupów.
-const NOWSZE=/ANIA-START|ANIA-JADLOSPIS|ANIA-SKLADNIK|ANIA-ZAKUP|ANIA-ROZMOWA|ANIA-ZDJECIE|ANIA-GPS|ELA-ODPOWIEDZ|\b2987\b|\b2777\b|"jpeg":"/
+const NOWSZE=/ANIA-START|ANIA-JADLOSPIS|ANIA-SKLADNIK|ANIA-ZAKUP|ANIA-WORLD|ANIA-ROZMOWA|ANIA-ZDJECIE|ANIA-GPS|ELA-ODPOWIEDZ|\b2987\b|\b2777\b|"jpeg":"/
 async function daneEtapow(x){
   const {s}=x,ania=await x.wejdz('ania'),ela=await x.wejdz('ela')
   await znajomosc(x,ania,ela)
   await s.ok('zapiszStart',{id:NR32(11),wersja:0,nazwa:'ANIA-START-TAJNY',dzien:'2027-05-10',metry:10000,cel:null},ania)
   await s.ok('zapiszWJadlospisie',{id:NR32(12),wersja:0,dzien:DZIS,pora:1,nazwa:'ANIA-JADLOSPIS-TAJNY',gramy:300,etykieta:{kcal:100,bialko:2,tluszcz:0,wegle:22},skladniki:[{nazwa:'ANIA-SKLADNIK-TAJNY',gramy:200}]},ania)
   await s.ok('zapiszZakupy',{wersja:0,wlasne:[{nazwa:'ANIA-ZAKUP-TAJNY',kupione:false}]},ania)
+  // World zna tylko kod drużyny, który osoba wpisała sama. Nikt spoza tej drużyny nie ma go zobaczyć.
+  await s.ok('atlas',{op:'klub',klub:'ANIA-WORLD',ramka:'miedz'},ania)
   await s.ok('napisz',{do:'ela',klucz:'a'.repeat(32),tekst:'ANIA-ROZMOWA-DO-ELI'},ania)
   await s.ok('napisz',{do:'ania',klucz:'b'.repeat(32),tekst:'ELA-ODPOWIEDZ-DO-ANI'},ela)
   // Wynik startu i zdjęcia: jedno w rozmowie z Elą, jedno w rozmowie z trenerem. Zdjęcie niesie w EXIF miejsce wykonania.
@@ -680,7 +682,7 @@ async function daneEtapow(x){
 const SUROWY=readFileSync(tu('widoki/konta.jpg'))
 const EXIF=Buffer.concat([Buffer.from('Exif\0\0'),Buffer.from('MM\0*\0\0\0\x08\0\0\0\0\0\0'),Buffer.from('ANIA-GPS-TAJNE-MIEJSCE')])
 const JPEG_Z_MIEJSCEM=Buffer.concat([SUROWY.subarray(0,2),Buffer.from([0xff,0xe1,(EXIF.length+2)>>8,(EXIF.length+2)&255]),EXIF,SUROWY.subarray(2)]).toString('base64')
-const ksztaltyZdjec=x=>[x.fotoEli,x.fotoTrenera].flatMap(id=>[{id,mini:false},{id,mini:true},{id,mini:false,cel:'ania'},{id,mini:false,z:'ania'}])
+const ksztaltyZdjec=x=>[{op:'stan'},...[x.fotoEli,x.fotoTrenera].flatMap(id=>[{id,mini:false},{id,mini:true},{id,mini:false,cel:'ania'},{id,mini:false,z:'ania'}])]
 
 test('odbiór 11 · własne starty, jadłospis, zakupy i rozmowy zawodników: tylko właścicielka i jej rozmówczyni, w kopii danych i do usunięcia',async t=>{
   const x=await swiatBety(t),{s}=x
@@ -721,12 +723,12 @@ test('odbiór 11 · własne starty, jadłospis, zakupy i rozmowy zawodników: ty
   // Wynik startu i statystyki: Ela i trener bez relacji nie dostają ich żadnym poleceniem (przegląd wyżej i niżej), trener Ani tak.
   assert.match(JSON.stringify(await s.ok('statystykiStartow',{cel:'ania'},await x.piotr())),/\b2987\b|ANIA-START-UKONCZONY/)
   // Ela zna rozmowę, ale nie starty, jadłospis ani zakupy Ani. Trener nie czyta rozmów zawodników ani, bez zakresu żywienia, jadłospisu i zakupów.
-  assert.deepEqual((await przeglad(x,await x.wejdz('ela'),'zawodniczka Ela',{tylko:/ANIA-START|ANIA-JADLOSPIS|ANIA-SKLADNIK|ANIA-ZAKUP|ANIA-ZDJECIE-DLA-TRENERA|\b2987\b|\b2777\b/,dodatkowe:ksztaltyZdjec(x)})).przecieki,[])
-  assert.deepEqual((await przeglad(x,await x.piotr(),'trener Piotr',{tylko:/ANIA-ROZMOWA|ELA-ODPOWIEDZ|ANIA-JADLOSPIS|ANIA-SKLADNIK|ANIA-ZAKUP/,dodatkowe:ksztaltyZdjec(x)})).przecieki,[])
+  assert.deepEqual((await przeglad(x,await x.wejdz('ela'),'zawodniczka Ela',{tylko:/ANIA-START|ANIA-JADLOSPIS|ANIA-SKLADNIK|ANIA-ZAKUP|ANIA-WORLD|ANIA-ZDJECIE-DLA-TRENERA|\b2987\b|\b2777\b/,dodatkowe:ksztaltyZdjec(x)})).przecieki,[])
+  assert.deepEqual((await przeglad(x,await x.piotr(),'trener Piotr',{tylko:/ANIA-ROZMOWA|ELA-ODPOWIEDZ|ANIA-JADLOSPIS|ANIA-SKLADNIK|ANIA-ZAKUP|ANIA-WORLD/,dodatkowe:ksztaltyZdjec(x)})).przecieki,[])
   // Kopia danych: komplet, a z rozmowy to, co Ania napisała i dostała, bez wskazania drugiej osoby.
   const q=(typ,dodatek={})=>s.wejscie({typ,zeton:x.zeton.ania,konto:'ania',dostawca:'test',dowod:s.dowod('sub-ania'),...dodatek})
   const tekst=JSON.stringify((await q('kopiaDanych')).j)
-  for(const co of ['ANIA-START-TAJNY','ANIA-START-UKONCZONY','2987','ANIA-JADLOSPIS-TAJNY','ANIA-SKLADNIK-TAJNY','ANIA-ZAKUP-TAJNY','ANIA-ROZMOWA-DO-ELI','ANIA-ROZMOWA-ZDJECIE','ANIA-ZDJECIE-DLA-TRENERA','jpeg_base64'])assert.ok(tekst.includes(co),'kopia danych zawiera: '+co)
+  for(const co of ['ANIA-START-TAJNY','ANIA-START-UKONCZONY','2987','ANIA-JADLOSPIS-TAJNY','ANIA-SKLADNIK-TAJNY','ANIA-ZAKUP-TAJNY','ANIA-WORLD','ANIA-ROZMOWA-DO-ELI','ANIA-ROZMOWA-ZDJECIE','ANIA-ZDJECIE-DLA-TRENERA','jpeg_base64'])assert.ok(tekst.includes(co),'kopia danych zawiera: '+co)
   assert.ok(!tekst.includes('GPS-TAJNE')&&!Buffer.from(tekst.match(/"jpeg_base64":"([^"]+)"/)?.[1]??'','base64').toString('latin1').includes('GPS-TAJNE'),'kopia danych niesie miejsce wykonania zdjęcia')
   for(const co of ['"ela"','Konto ela'])assert.ok(!tekst.includes(co),'kopia danych wskazuje inną osobę: '+co)
   // Usunięcie: nic Ani nie zostaje w bazach. To, co napisała Ela, należy do Eli.
@@ -734,7 +736,7 @@ test('odbiór 11 · własne starty, jadłospis, zakupy i rozmowy zawodników: ty
   const bajty=Object.entries(s.pliki).filter(([,p])=>typeof p==='string').flatMap(([nazwa,p])=>{
     const katalog=p.slice(0,p.lastIndexOf('/')),baza=p.slice(p.lastIndexOf('/')+1)
     return readdirSync(katalog).filter(n=>n.startsWith(baza)).map(n=>[nazwa+'/'+n,readFileSync(join(katalog,n)).toString('latin1')])})
-  for(const [nazwa,b] of bajty)for(const co of ['ANIA-START','ANIA-JADLOSPIS','ANIA-SKLADNIK','ANIA-ZAKUP','ANIA-ROZMOWA','ANIA-ZDJECIE',odEli.slice(40,120),Buffer.from(odEli,'base64').subarray(200,264).toString('latin1')])assert.ok(!b.includes(co),nazwa+' nadal zawiera '+co.slice(0,24))
+  for(const [nazwa,b] of bajty)for(const co of ['ANIA-START','ANIA-JADLOSPIS','ANIA-SKLADNIK','ANIA-ZAKUP','ANIA-WORLD','ANIA-ROZMOWA','ANIA-ZDJECIE',odEli.slice(40,120),Buffer.from(odEli,'base64').subarray(200,264).toString('latin1')])assert.ok(!b.includes(co),nazwa+' nadal zawiera '+co.slice(0,24))
   assert.equal(await jpegDla(await x.wejdz('ela'),{id:x.fotoEli,mini:false}),null,'zdjęcie usuniętej osoby nie wychodzi')
   const uEli=JSON.stringify(await s.post('rozmowa',{z:'ania'},await x.wejdz('ela')))
   assert.doesNotMatch(uEli,/ANIA-ROZMOWA/,'Ela nie dostaje już słów usuniętej osoby')

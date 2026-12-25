@@ -1,3 +1,4 @@
+import {sezon} from './sezony.mjs'
 import {wybor} from './ciaglosc.mjs'
 import {publikacje} from './publikacje.mjs'
 import {mojWklad,tabeleAkcji} from './akcje.mjs'
@@ -116,7 +117,10 @@ export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
       sprawdz()
       if(q.typ==='starty')return centrum(k,dane)
       const wynik={...dziedzictwo(),...ulica(k,dane?.bezUlicy?null:dane)}
-      if(porty.organizator)wynik.ulice=porty.organizator.lista(k.org)
+      if(porty.organizator){
+        wynik.ulice=porty.organizator.lista(k.org)
+        wynik.udzialUlica=!!porty.organizator.udzial
+      }
       if(dane?.historiaAkcji){
         wymagaj(k.org===dane.org&&k.konto===dane.konto)
         wynik.historiaAkcji=dane.historiaAkcji
@@ -174,7 +178,7 @@ export function most(db,p,zegar=Date.now,oceny=async()=>[],porty={}){
       const wyzwania=cele.slice(0,2).flatMap(({okres,start})=>post[okres].map(w=>({...w,okres,start})))
       const sport=zdarzenia(m.org,{kto:stan.kto,cele:stan.cele,osoby:[],relacje:[],wpisy:[],pojedynki:[]},medale,cele,wyzwania)
       db.prepare('INSERT OR REPLACE INTO heritage_sygnaly VALUES(?,?,?)').run(m.org,m.konto,JSON.stringify(sport))
-      return {celOne:m.cel,maksimum:biegi.reduce((m,z)=>Math.max(m,z.metry),0),celImportu:celTygodnia({cel:celDawny,metry:tydzienImportu(biegi).map(b=>b.metry)}),
+      return {sezon:sezon(biegi,t,cele[0].start),celOne:m.cel,maksimum:biegi.reduce((m,z)=>Math.max(m,z.metry),0),celImportu:celTygodnia({cel:celDawny,metry:tydzienImportu(biegi).map(b=>b.metry)}),
         historia:medale.map(b=>({...b,ocena:polityka(b,{
           spelniona:wynik.spelnione.includes(b.id),
           zamkniete:post.archiwum.some(w=>w.id===b.id&&w.koniec<kluczDaty(new Date(t)))})})),spelnione:wynik.spelnione,wersja:m.wersja,

@@ -220,10 +220,33 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     const m=await czytaj('akcje')
     el(root,'h2','Ulice Miasta Dobra')
     for(const u of m.ulice??[]){
-      const link=el(el(root,'p'),'a',u.nazwa+' · strona wydarzenia')
+      const link=el(el(root,'p'),'a',u.nazwa+(u.archiwum?' · archiwum wydarzenia':' · strona wydarzenia'))
       link.href='/wydarzenia/'+u.id
       link.target='_blank'
       link.rel='noopener noreferrer'
+      if(m.udzialUlica&&!u.archiwum){
+        const doc=el(root,'article')
+        const id=u.id
+        const status=await api('udzialUlica',{op:'stan',id}).catch(()=>null)
+        if(!status){el(doc,'p','Zapisy niedostępne');continue}
+        if(status.uczestnicze){
+          el(doc,'p','Twój udział jest aktywny w laboratorium.')
+          przycisk(doc,'Wycofaj udział',async()=>{await api('udzialUlica',{op:'wyjdz',id});await dalej()})
+        }
+        const druzyna=lista(doc,'Drużyna',[['','Indywidualnie'],...status.druzyny.map(d=>[d.id,d.nazwa])])
+        const bieg=el(el(doc,'label','Biorę udział w biegu etapowym'),'input')
+        bieg.type='checkbox'
+        const tablica=el(el(doc,'label','Pokaż na tablicy mój losowy pseudonim (bez wyniku osobistego)'),'input')
+        tablica.type='checkbox'
+        const zgoda=el(el(doc,'label','Wyrażam zgodę na doliczenie zatwierdzonych aktywności do publicznych sum tej akcji i drużyny. Po usunięciu konta suma pozostanie anonimowa.'),'input')
+        zgoda.type='checkbox'
+        const zapisz=przycisk(doc,status.uczestnicze?'Ponów zgodę w tej sesji':'Dołącz do akcji',async()=>{
+          await api('udzialUlica',{id,op:'dolacz',zgoda:zgoda.checked,bieg:bieg.checked,druzyna:druzyna.value,tablica:tablica.checked})
+          await dalej()
+        })
+        zapisz.disabled=true
+        zgoda.onchange=()=>{zapisz.disabled=!zgoda.checked}
+      }
     }
     const panorama=el(root,'figure','','panorama-hv')
     const mapa=el(panorama,'img','','mapa-miasta')
@@ -368,7 +391,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     return galeria(root,sport)
   }
   if(typ==='Cele'||typ==='Wyzwania'){
-    const {cele,post,celImportu,celOne,katalog,historia:medale}=await czytaj('sport')
+    const {sezon,cele,post,celImportu,celOne,katalog,historia:medale}=await czytaj('sport')
     if(typ==='Cele'){
       const stan=await czytaj('stan')
       await kartyCelow(root,{api})
@@ -391,6 +414,37 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
       })
       akcja(u,'Zapisz cele','cele',null,()=>Object.fromEntries(pola.map(([k,a,ile])=>[k,a.valueAsNumber*ile])))
     }else{
+      if(sezon){
+        const karta=el(root,'article')
+        el(karta,'small','SEZON '+sezon.rok+' · 10 XP za aktywny dzień')
+        el(karta,'h2','Poziom '+sezon.poziom+' · '+sezon.xp+' XP')
+        const pasek=el(karta,'progress')
+        pasek.max=50;pasek.value=sezon.xp%50;pasek.setAttribute('aria-label','Do kolejnego poziomu')
+        el(karta,'p','Dziś · '+(sezon.dzien?'aktywność zaliczona':'zapisz aktywność')+' / Tydzień · '+Math.min(3,sezon.tydzien)+' z 3 dni')
+        el(karta,'p','Kolekcja · '+medale.length+' osiągnięć')
+        const historia=el(karta,'details')
+        el(historia,'summary','Ostatnie aktywne miesiące')
+        for(const [m,n] of sezon.historia)el(historia,'p',m+' · '+n+' treningów')
+        if(!sezon.historia.length)el(historia,'p','Brak zatwierdzonych treningów.')
+        if(document.documentElement.hasAttribute('data-atlas')){
+          const a=await api('atlas',{op:'stan'})
+          const nazwy=[['miedz','Miedź'],['turkus','Turkus'],['zloto','Złoto']].slice(0,Math.min(3,sezon.poziom))
+          const ramka=lista(karta,'Obramowanie awatara',nazwy)
+          ramka.value=nazwy.find(r=>r[0]===a.ramka)?.[0]??'miedz'
+          el(karta,'small','Nowe kolory na poziomach 2 i 3')
+          const kod=pole(karta,'Kod drużyny World',a.klub??'')
+          el(karta,'p','Wpisując kod zgadzasz się pokazać wszystkim z tym kodem w organizacji czasy tras bez nazwy. Wyczyść kod, aby wyjść.')
+          przycisk(karta,'Zapisz wybór',async()=>{
+            await api('atlas',{op:'klub',klub:kod.value.trim().toUpperCase(),ramka:ramka.value})
+            await dalej()
+          })
+          if(a.klub){
+            el(karta,'h3',a.klub+' · '+a.zespol+' osób')
+            el(karta,'p','Cel zespołu · '+Math.min(a.cel,12)+' / 12 wariantów. Wyniki wirtualne z urządzeń graczy.')
+            for(const r of a.ranking)el(karta,'p',r.miejsce+'. '+r.szlak.replaceAll('/',' · ')+' · '+r.czas.toFixed(1)+' s'+(r.moje?' · Ty':''))
+          }
+        }
+      }
       const rok=cele.find(w=>w.okres==='rok')
       if(rok)el(root,'p','W tym roku · '+kmy(rok.metry)+' · dni z biegiem '+rok.dni)
       for(const k of ['tydzien','miesiac']){
@@ -516,6 +570,10 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     u.dataset.ustawieniaProfilu=''
     el(u,'h2',ja?'Ustawienia profilu':'Uzupełnij profil')
     if(ja)await zdjecie(u,{id:'@awatar',rodzaj:'tekst',nazwa:ja.nazwa,zdjecie:ja.awatarStan,fotoId:ja.awatarId},true)
+    if(ja&&document.documentElement.hasAttribute('data-atlas')){
+      const a=await api('atlas',{op:'stan'}),obraz=root.querySelector('img')
+      if(obraz)obraz.style.outline='4px solid '+({zloto:'#e2ba49',miedz:'#ce7951',turkus:'#44cbbc'}[a.ramka]??'#ce7951')
+    }
     const nazwa=pole(u,'Moja nazwa',ja?.nazwa??'')
     const w=lista(u,'Widoczność',WIDOCZNOSC,ja?.widok)
     el(u,'p','Nikt spoza Twojej organizacji nie zobaczy profilu.')

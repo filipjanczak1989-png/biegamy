@@ -32,8 +32,11 @@ test('dopuszczenie na danych syntetycznych nie pokazuje przycisku tam, gdzie są
 
 test('Czesław Next i World mają oznaczenie laboratorium wszędzie, gdzie można je otworzyć, a ich kod zostaje',()=>{
   assert.deepEqual(Object.keys(LABORATORIUM),['Czesław Next','World'])
-  // Jedyną drogą do tych modułów jest sekcja Laboratorium.
-  for(const plik of ['panel.mjs','widok.mjs'])for(const linia of kod(plik).split('\n').filter(l=>/'(Czesław Next|World)'/.test(l)&&!l.includes("nazwa==='World'")))
+  // Jedyną drogą do tych modułów jest sekcja Laboratorium, a na serwerze laboratoryjnym także Arena. Napis „Laboratorium” dodaje samo okno modułu.
+  const arena=kod('panel.mjs').match(/\nfunction tablicaAreny\(k\)\{[\s\S]+?\n\}\n/)[0]
+  assert.equal(arena.split("pokazModul('World'").length,2)
+  assert.deepEqual(kod('panel.mjs').split('\n').filter(l=>l.includes('tablicaAreny(')).map(l=>/^function |if\(maArene&&/.test(l.trim())),[true,true],'do Areny wchodzi się tylko wtedy, gdy serwer ją włączył')
+  for(const plik of ['panel.mjs','widok.mjs'])for(const linia of kod(plik).replace(arena,'\n').split('\n').filter(l=>/'(Czesław Next|World)'/.test(l)&&!l.includes("nazwa==='World'")))
     assert.match(linia,/laboratorium\(/,plik+': '+linia)
   assert.match(kod('panel.mjs'),/LABORATORIUM\?\.\[nazwa\]/)
 })

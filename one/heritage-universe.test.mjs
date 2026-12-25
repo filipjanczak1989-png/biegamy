@@ -10,6 +10,7 @@ import {organizator,rejestrUlic} from './heritage/organizator.mjs'
 import {portAktywnosci} from './heritage/aktywnosci.mjs'
 import {odczytAkcji} from './heritage/akcje.mjs'
 import {serwer} from './serwer.mjs'
+import {SYSTEM} from './genesis/genesis.mjs'
 import {swiat} from './convergence/swiat-fit.mjs'
 for(const typ of ['trening','rower'])test('800 m i duch • '+typ,()=>{
   const g=gra(typ),p=proba()
@@ -123,13 +124,59 @@ test('strona wydarzenia nie zdradza wkładu osoby, która usunęła konto',t=>{
   assert.doesNotMatch(o.strona(e.id),/2,345|12 km/)
 })
 
-test('w tym wydaniu strony wydarzeń nie istnieją, a World dostaje tylko opis dnia',async t=>{
+test('w tym wydaniu strony wydarzeń nie istnieją, a World dostaje tylko opis dnia i długości odcinków',async t=>{
   const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),ania=await x.wejdz('ania')
   for(const a of ['/wydarzenia/wiosna','/wydarzenia/'])assert.notEqual((await fetch(x.s.adres()+a)).status,200,a)
   assert.equal((await x.s.her(ania,{typ:'akcje'})).ulice,undefined)
-  // Umowa z moduly.mjs: „opis dnia z planu, bez danych osoby”.
+  // Umowa z moduly.mjs: „opis dnia z planu i długości jego odcinków, bez danych osoby”. Tempo, strefa tętna i słowa trenera zostają w One.
   const {readFileSync}=await import('node:fs'),panel=readFileSync(new URL('./panel.mjs',import.meta.url),'utf8'),wiersze=panel.split('\n').filter(l=>l.includes('planWorld'))
   assert.equal(wiersze.length,1)
-  assert.match(wiersze[0],/postMessage\(\{typ:'planWorld',plan:'Dziś w planie: '\+dzis\+'\. Symulacja nie zamyka treningu\.'\},'\*'\)/)
-  assert.ok(!/konto|sesja|nazwa/.test(wiersze[0]))
+  assert.match(wiersze[0],/plan:'Dziś w planie: '\+dzis\+'\. Symulacja nie zamyka treningu\.'\},'\*'\)/)
+  assert.match(wiersze[0],/\.map\(\(\{([a-zA-Z,]+)\}\)=>\(\{\1\}\)\),plan:/)
+  assert.deepEqual(wiersze[0].match(/\.map\(\(\{([a-zA-Z,]+)\}\)/)[1].split(',').sort(),['metry','postojSek','powtorzenia','przerwa','rodzaj','sekundy','truchtSek'])
+  assert.ok(!/konto|sesja|nazwa|tempo|strefa|opis/.test(wiersze[0]))
+})
+
+test('World na wspólnym koncie: rekordy zostają po restarcie, drużyna widzi czasy bez nazw, a inna organizacja i usunięte konto nic',async t=>{
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{s}=x,szlak='polska/trening/symulator/false',slad=krok=>Array.from({length:161},(_,i)=>i*krok)
+  const ania=await x.wejdz('ania'),ela=await x.wejdz('ela')
+  for(const [sesja,krok] of [[ania,.5],[ela,.6]]){
+    await s.ok('atlas',{op:'klub',klub:'LAS-1',ramka:'miedz'},sesja)
+    await s.ok('atlas',{op:'duch',klucz:szlak,slad:slad(krok)},sesja)
+  }
+  const e=await s.ok('atlas',{op:'stan'},ela)
+  assert.deepEqual([e.zespol,e.ranking.map(r=>[r.miejsce,r.czas,!!r.moje])],[2,[[1,80,false],[2,96,true]]])
+  assert.doesNotMatch(JSON.stringify(e.ranking),/ania|konto/i,'drużyna widzi czasy, a nie osoby')
+  // Kolory 2 i 3 wymagają poziomu sezonu, czyli prawdziwych aktywnych dni. Sama gra go nie daje.
+  assert.equal((await s.post('atlas',{op:'klub',klub:'LAS-1',ramka:'zloto'},ania)).s,400)
+  assert.deepEqual([(await s.post('atlas',{op:'stan'},await x.wejdz('piotr','trener'))).s,(await s.post('atlas',{op:'duch',klucz:szlak,slad:slad(.01)},ania)).s],[403,400],'trener nie gra za zawodnika, a niemożliwy czas nie przechodzi')
+  // Kto wyjdzie z drużyny, znika z rankingu od następnego odczytu.
+  await s.ok('atlas',{op:'klub',klub:'',ramka:'miedz'},ania)
+  assert.deepEqual((await s.ok('atlas',{op:'stan'},ela)).ranking.map(r=>r.czas),[96])
+  await s.ok('atlas',{op:'klub',klub:'LAS-1',ramka:'miedz'},ania)
+  await x.restart()
+  assert.deepEqual((await s.ok('atlas',{op:'stan'},await x.wejdz('ania'))).duchy.map(d=>[d.szlak,d.czas]),[[szlak,80]])
+  const q=async(typ,dodatek={})=>s.wejscie({typ,zeton:await s.zetonDla('sub-ania'),konto:'ania',dostawca:'test',dowod:s.dowod('sub-ania'),...dodatek})
+  x.g.powiazKonto(SYSTEM,{konto:'ania',dostawca:'test',podmiot:'sub-ania'})
+  const kopia=JSON.stringify((await q('kopiaDanych')).j)
+  assert.ok(kopia.includes('LAS-1')&&kopia.includes(szlak),'wyniki World są w kopii danych')
+  assert.equal((await q('usunKonto',{potwierdzenie:'USUŃ KONTO',klucz:'usun-ania'})).s,200)
+  const po=await s.ok('atlas',{op:'stan'},await x.wejdz('ela'))
+  assert.deepEqual([po.zespol,po.ranking.map(r=>r.czas)],[1,[96]])
+})
+
+test('Arena: trener otwiera salę, zawodnik wchodzi za zgodą, a tablica zna tylko numery torów',async t=>{
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{s}=x,piotr=await x.wejdz('piotr','trener'),ania=await x.wejdz('ania')
+  assert.equal((await s.post('arena',{op:'otworz'},ania)).s,403,'zawodnik nie otwiera sali')
+  const {kod}=await s.ok('arena',{op:'otworz'},piotr)
+  assert.equal((await s.post('arena',{op:'startuje',kod,zgoda:false},ania)).s,403,'bez zgody nie ma startu')
+  await s.ok('arena',{op:'startuje',kod,zgoda:true},ania)
+  const tablica=await s.ok('arena',{op:'widok',kod},piotr)
+  assert.deepEqual([tablica.tor,tablica.studia],[[{studio:1,nr:1,m:0}],[0]])
+  assert.doesNotMatch(JSON.stringify(tablica),/ania/i)
+  // Wycofana zgoda na rolę albo wyjście z konta zdejmuje tor przy następnym odczycie.
+  await s.ok('wyjdz',{},ania).catch(()=>{})
+  assert.deepEqual((await s.ok('arena',{op:'widok',kod},piotr)).tor,[])
+  await s.ok('arena',{op:'zamknij',kod},piotr)
+  assert.equal((await s.post('arena',{op:'widok',kod},piotr)).s,403)
 })

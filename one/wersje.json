@@ -2,13 +2,13 @@
   "kalendarz.html": "f6d2229bcf6a9add732275c125e9486e87ca8964a5e223cb9ed2c8f9cb2e106f",
   "css/styl-biegamy.css": "ee45a46a5d5f9c634ace9c3a27ca326532a9abfa5641a477d7894b090bbba742",
   "logo_transparent.png": "688c3c9aa6011aa9f12aa07478dc8629bdacdfec74b53caf5c9a49c351d3cf09",
-  "world/index.html": "ffa596c0138bef10716cffc588b5ece2fde0804b8f9c3c5a3bc823cffa999059",
-  "world/start.mjs": "bc12a796fd1c87e1335803701840186cea17c99e0664051bfa593b2b8052d85a",
-  "world/swiat.mjs": "9789a30d65b03e7cf624cfa5458fc3b4c2e8fddc7639e3fbdef8cc5104e7c08a",
+  "world/index.html": "cd8f923559931ccdbc1595b73fe9afe15e8030faa3425387693982397331c310",
+  "world/start.mjs": "d71aa3b725230e0d5e577742445ffdfaadd3f032e1d4351daa253e651f98db38",
+  "world/swiat.mjs": "ad2feb6bbfe9afccf967527b33bc5dff59e7c768b9675dd0fda2960df261f78d",
   "world/postac.mjs": "2b27d399dcd63d178afceb0e220ae0bb068665c23674e1a71b88b5f03e581b5c",
-  "world/styl.css": "95738116c00c26afe72d0e3a8420f99ae9e7276449d8535ad5ef8a13f53e0326",
+  "world/styl.css": "c857edf6b28f9047740c5b2e78b34532bc84e2480491e79709c2136a30b86a52",
   "world/portret.mjs": "93ebee17affdd70ae72be2351b2cde6fd0207297bb40eeb066743d784e57a827",
-  "world/gra.mjs": "6a6bebb24c445ad889488c3e65274c4492f9d0c78950b584c977886b20237dfd",
+  "world/gra.mjs": "fc8ac656a84ec88f76c7a904c2b399d430ab5ce36f32008d95b4e08e6d464970",
   "world/trasy.mjs": "d8c0186bf57075839fe3d70a674de99317ec7b4af3922fae3f4f781a3fb2d824",
   "world/node_modules/three/build/three.module.js": "c8211c69345d2e9949dc7a8ac969380497aa0600a5a8ac6a459c8cd02dd9cb8a",
   "world/node_modules/three/build/three.core.js": "eb077d2417f61d3e6d9264c317cabc4ea35769ed6b0ab533067292a550784c20",
@@ -27,5 +27,7 @@
   "supabase/functions/_shared/domknij-plan.mjs": "ca9cb21cc59ed5cabfdc957cccf9ae0e9eaab07a73a3e6523b80110f0cfdb55b",
   "zawodnik.html": "2951c05c019151f2163b08716dfaeb9f5701909f0547fc0a87f6c8bee3719811",
   "js/odznaki-katalog.js": "9cdb12d571b1263824239dc572432821a35152e224055ca02ffe5207bc7d0f69",
-  "supabase/functions/_shared/reguly-treningow.mjs": "0c13a6701b3c348fb69b451a5118f9a85cb776627c2d055c9134a88bf2ddb1a7"
+  "supabase/functions/_shared/reguly-treningow.mjs": "0c13a6701b3c348fb69b451a5118f9a85cb776627c2d055c9134a88bf2ddb1a7",
+  "world/atlas.mjs": "e6de9213ab6d2ff9b8fea9f1f38619d23dfd0bcbfde9fc01e753f73ad7b7d15d",
+  "one/czeslaw/lokalne.mjs": "b6e02e58ea1db1a1a7840f15df36ac1cc74f46517eb15d0a38c8e5224a9df470"
 }

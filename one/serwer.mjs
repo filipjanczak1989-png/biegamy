@@ -51,6 +51,22 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
   // Rodzaj biegu dla odznak: ten sam, który zawodnik widzi w dzienniku.
   const rodzaje=tozsamosc&&uslugi.plan?s=>uslugi.plan.rodzajeBiegow(p,s):undefined
   const kontrola=bazaHeritage&&dziennikOne(bazaHeritage,p,Date.now,rodzaje)
+  const probaUlic=!!(organizator?.udzial&&tozsamosc?.demo&&tozsamosc.laboratorium)
+  // Wyprawy, drużyny i Arena World: wyłącznie laboratorium (moduly.mjs). Poza nim nie powstają nawet tabele.
+  const atlas=bazaHeritage&&(!tozsamosc||tozsamosc.laboratorium)&&!moduly.polecenie('atlas')
+  function archiwumWorld(s){
+    const t=Date.now()
+    const {sezon}=wymagany('./heritage/sezony.mjs')
+    const {aktywnosci}=wymagany('./heritage/reguly.mjs')
+    return wymagany('./szlaki.mjs').szlakiOne(bazaHeritage,()=>{
+      const m=kontrola.odczyt(s)
+      const poziom=sezon(aktywnosci(m.zmiany,t),t,'').poziom
+      m.sprawdzAktualnosc()
+      return poziom
+    })
+  }
+  const wyprawy=atlas?wymagany('./szlaki.mjs').szlakiOne(bazaHeritage):null
+  const arenaWorld=atlas?wymagany('./arena.mjs').arena(id=>p.kontekst(id)):null
   // Rzeczywisty port zatwierdzania FIT z One. Ze wspólną tożsamością pyta też o dopuszczenie w Genesis.
   const portOneFit=uslugi.importy?.port(p),portFit=portOneFit&&tozsamosc?tozsamosc.importFit(p,portOneFit):portOneFit
   // Convergence: jeden stan przeczytania zdarzeń w tabeli One, wspólny dla Heritage i Genesis.
@@ -181,6 +197,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         if(moduly.zamkniete.length&&f==='index.html')wynik=wynik.toString().replace('<html lang="pl"','<html lang="pl" data-zamkniete="'+moduly.zamkniete.join('|')+'"')
         if(czeslaw&&!moduly.zamkniete.includes('Czesław')&&f==='index.html')wynik=wynik.toString().replace('<html lang="pl"','<html lang="pl" data-czeslaw')
         if(tozsamosc&&!moduly.zamkniete.includes('Studio OS')&&f==='index.html')wynik=wynik.toString().replace('<html lang="pl"','<html lang="pl" data-studio-os')
+        if(atlas&&f==='index.html')wynik=wynik.toString().replace('<html lang="pl"','<html lang="pl" data-atlas')
         if(tozsamosc?.beta&&f==='index.html')wynik=(tozsamosc.aplikacja?.strona(wynik)??wynik).toString().replace('<html lang="pl"','<html lang="pl" data-beta')
           .replace(' • Panel testowy</title>','</title>').replace('<span>Dane testowe</span>','<span>'+tozsamosc.beta+'</span>')
         // Przy logowaniu kontem BiegaMy.run otwarta strona One przedłuża sesję osoby, a po przeładowaniu wraca do niej sama.
@@ -242,6 +259,14 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
           if(!e.kod)throw e
           return res.writeHead(e.kod).end(JSON.stringify({opis:e.message}))
         }
+      }
+      else if(typ==='udzialUlica'&&probaUlic)wynik=organizator.udzial(uchwyt,q)
+      else if(typ==='arena'&&arenaWorld)wynik=arenaWorld(uchwyt,q)
+      else if(typ==='atlas'&&atlas){
+        const k=p.kontekst(sesja)
+        if(k.rola!=='zawodnik')return res.writeHead(403).end('{}')
+        if(k.rewizja!==rewizja)return res.writeHead(409).end('{}')
+        wynik=(q.op==='klub'?archiwumWorld(uchwyt):wyprawy)(k,q)
       }
       else if(typ==='zdarzenia'&&portSkrzynki){
         // Skrzynka zdarzeń dostawców należy do One i nie zależy od rozmowy z trenerem.

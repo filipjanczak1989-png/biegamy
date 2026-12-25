@@ -16,6 +16,9 @@ async function sekcja(typ,cel=null,od=null){
   otwarty=new AbortController()
   await widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal:otwarty.signal,od,generator:generatorPlanu})
 }
+// Wspólny start w World. Serwer włącza go tylko w laboratorium (moduly.mjs).
+const maArene=globalThis.document?.documentElement?.hasAttribute('data-atlas')??false
+let startAreny=null
 // Studio OS: obiekt, rezerwacje i centrum właściciela. Osobny moduł, wczytywany dopiero po wejściu.
 const maStudioOs=globalThis.document?.documentElement?.hasAttribute('data-studio-os')??false
 async function studioOs(){
@@ -91,9 +94,23 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
   window.addEventListener('message',async e=>{
     if(e.source!==okno.contentWindow||e.origin!=='null'||sygnal.aborted||sesja!==aktualna)return
     const w=e.data
+    if(gra&&['gotowyWorld','etap','duch'].includes(w?.typ)&&document.documentElement.hasAttribute('data-atlas')){
+      try{
+        const stan=await api('atlas',w?.typ==='gotowyWorld'?{op:'stan'}:w?.typ==='duch'?{op:'duch',klucz:w.klucz,slad:w.slad}:{op:'etap',z:w.z})
+        if(!sygnal.aborted&&sesja===aktualna)okno.contentWindow.postMessage({typ:'atlas',stan:{etap:stan.etap,duchy:stan.duchy}},'*')
+      }catch{if(!sygnal.aborted)opis.textContent='Archiwum World niedostępne. Gra działa w tej sesji.'}
+    }
+    if(gra&&w?.typ==='arena'&&startAreny?.sesja===aktualna){
+      try{await api('arena',{op:'ruch',kod:startAreny.kod,m:w.m})}
+      catch{if(!sygnal.aborted)opis.textContent='Arena nie potwierdziła pomiaru.'}
+    }
+    if(gra&&w?.typ==='gotowyWorld'&&startAreny?.sesja===aktualna){
+      const r=await api('arena',{op:'widok',kod:startAreny.kod}).catch(()=>null)
+      if(!sygnal.aborted&&r?.moj&&r.za!==null)okno.contentWindow.postMessage({typ:'arena',za:r.za},'*')
+    }
     if(gra&&w?.typ==='gotowyWorld'){
       const dzis=datowane?.[postep.dzien]?.map(w=>w.typ+(w.minuty?' '+w.minuty+' min':w.metry?' '+w.metry+' m':'')).join(' + ')||a.plan[postep.dzien]
-      if(typeof dzis==='string'&&dzis)okno.contentWindow.postMessage({typ:'planWorld',plan:'Dziś w planie: '+dzis+'. Symulacja nie zamyka treningu.'},'*')
+      if(typeof dzis==='string'&&dzis)okno.contentWindow.postMessage({typ:'planWorld',odcinki:datowane?.[postep.dzien]?.flatMap(w=>w.odcinki??(w.metry?[{rodzaj:w.typ,metry:w.metry}]:[])).map(({rodzaj,metry,sekundy,powtorzenia,przerwa,truchtSek,postojSek})=>({rodzaj,metry,sekundy,powtorzenia,przerwa,truchtSek,postojSek})),plan:'Dziś w planie: '+dzis+'. Symulacja nie zamyka treningu.'},'*')
     }
     if(tydzien&&w?.typ==='gotowy'){
       okno.contentWindow.postMessage({typ:'plan',plan:a.plan,tydzien:postep.tydzien,serie:postep.serie,biegi},'*')
@@ -106,6 +123,14 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
       }catch{opis.textContent='Nie potwierdzono wyniku gry. Sprawdź profil.'}
     }
   },{signal:sygnal})
+  if(gra&&globalThis.BM_STUDIO?.obserwuj){
+    okno.addEventListener('load',()=>{
+      globalThis.BM_STUDIO.obserwuj(({typ,ms,gest,t})=>{
+        if(!sygnal.aborted&&sesja===aktualna&&performance.timeOrigin+performance.now()-t<=250)
+          okno.contentWindow.postMessage({typ:'odczyt',sensor:typ,ms,gest,t},'*')
+      },sygnal)
+    },{once:true,signal:sygnal})
+  }
   okno.src=strona
 }
 // Znaki Signature są dekoracyjne. Dostępna nazwa i akcja pozostają na przycisku.
@@ -1191,6 +1216,8 @@ async function pokaz(){
   const start=await import('./widok-startu.mjs')
   const pelny=document.documentElement.hasAttribute('data-heritage')
   if(pelny)start.nawigacja(skroty,t,{wykonaj,otworz:sekcja,pokaz,root})
+  startAreny=null
+  if(maArene&&['zawodnik','trener','wlasciciel','pracownik'].includes(t))przycisk(pasek,'Arena',()=>tablicaAreny(k))
   el(root,'h1',t==='trener'?'Planowanie':t==='operator'?'Organizacje':t==='zawodnik'?'Mój tydzień':t==='klub'?'Wydarzenia':k.marka.powitanie)
   if(beta&&['trener','zawodnik'].includes(t))el(root,'a','Co działa w Becie, a czego jeszcze nie ma','centrum-link').href='/ograniczenia'
   if(t==='trener'){
@@ -1343,4 +1370,55 @@ async function generatorPlanu(start={}){
   root.dataset.ekran='Generator planu'
   przycisk(root,'Wróć do tygodnia',pokaz)
   await widokGeneratora({root,el,przycisk,lista,api},{start,beta,prosbaOZgode,naPlan:od=>sekcja('Plan i wykonanie',null,od)})
+}
+
+function tablicaAreny(k){
+  zamknijModul()
+  root.replaceChildren()
+  root.dataset.ekran='Arena'
+  el(root,'h1','Arena · 800 m')
+  el(root,'p','Wirtualny trening grupowy · Polska · swobodny bieg · symulator. Jedna próba od wspólnego startu. Udostępniasz numer, metry i czas studiom w pokoju. Bez zapisu sportowego.')
+  const kod=el(el(root,'label','Kod pokoju'),'input')
+  kod.maxLength=20
+  const menu=el(root,'div','','wiersz'),tab=el(root,'section')
+  tab.className='arena3'
+  const moja=sesja
+  let runda=0
+  async function pokazStan(op,n=++runda){
+    const r=await api('arena',{op,kod:kod.value.trim(),zgoda:op==='startuje'})
+    if(!tab.isConnected||sesja!==moja||n!==runda)return
+    tab.replaceChildren()
+    if(!r.kod){startAreny=null;return pokaz()}
+    kod.value=r.kod
+    el(tab,'h2',r.za===null?'Zapisy otwarte':r.za?'Start za '+Math.ceil(r.za/1000)+' s':'Na trasie')
+    if(r.host){
+      if(r.za===null)przycisk(tab,'Start za 5 sekund',()=>pokazStan('start'))
+      przycisk(tab,'Zamknij pokój',()=>pokazStan('zamknij'))
+    }
+    if(r.moj){
+      przycisk(tab,'Wycofaj udział',()=>pokazStan('wyjdz'))
+      if(r.za!==null)przycisk(tab,'Do World',async()=>{
+        startAreny={kod:r.kod,sesja:moja}
+        const a=await api('wlasne',{tydzien:true}),stan=await api('seria')
+        await pokazModul('World',a,stan)
+      })
+    }
+    for(const [i,m] of r.studia.entries())el(tab,'h3','Studio '+(i+1)+' · '+m+' m')
+    for(const tor of r.tor){
+      el(tab,'p','S'+tor.studio+' / Tor '+tor.nr+(tor.nr===r.moj?' · Ty':'')+' · '+tor.m+' m'+(tor.czas?' · '+(tor.czas/1000).toFixed(1)+' s':''))
+      const b=el(tab,'progress')
+      b.max=800;b.value=tor.m;b.setAttribute('aria-label','Tor '+tor.nr)
+    }
+    setTimeout(async()=>{
+      if(n!==runda||!tab.isConnected||moja!==sesja)return
+      try{await pokazStan('widok',n)}catch{if(n===runda)tab.textContent='Pokój niedostępny.'}
+    },2300)
+  }
+  if(['trener','wlasciciel'].includes(k.rola)){
+    przycisk(menu,'Utwórz pokój',()=>pokazStan('otworz'))
+    przycisk(menu,'Dołącz studio',()=>pokazStan('studio'))
+  }
+  if(k.rola==='zawodnik')przycisk(menu,'Zgadzam się i startuję',()=>pokazStan('startuje'))
+  przycisk(menu,'Obserwuj',()=>pokazStan('widok'))
+  przycisk(menu,'Wróć',pokaz)
 }

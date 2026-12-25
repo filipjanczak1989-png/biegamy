@@ -7,30 +7,37 @@
 <canvas aria-label="Trasa wokół jeziora"></canvas>
 <header><div class="marka"><svg viewBox="72 101 179 60" width="125" height="42" aria-label="BiegaMy" role="img">
 <defs><filter id="barwy" color-interpolation-filters="sRGB"><feColorMatrix values="-.11 0 .11 0 1  -.84 0 .84 0 1  -1.11 0 1.11 0 1  0 0 0 1 0"/></filter><clipPath id="znak"><path d="M72 101H251V129H243L238 161H72Z"/></clipPath></defs>
-<image href="/logo.png" width="380" height="253" filter="url(#barwy)" clip-path="url(#znak)"/></svg>WORLD 2.0</div>
+<image href="/logo.png" width="380" height="253" filter="url(#barwy)" clip-path="url(#znak)"/></svg>WORLD 3.0</div>
 <div class="pomiar"><div>Czas<b id="czas">00:00</b></div><div>Trasa<b id="metry">0 m</b></div><div>Punkty<b id="punkty">0</b></div></div>
 <div><button id="pauza" hidden>Pauza</button> <button id="stop" hidden>■ Stop</button></div></header>
 <progress max="800" value="0" aria-label="Trasa 800 m"></progress>
 <div id="menu">
-<small>WORLD / 800 m · Tylko wirtualne</small>
+<small>WORLD / ATLAS · Tylko wirtualne</small>
 <h1>Jezioro<br><span>Świetlik</span></h1>
+<section id="wezel" hidden></section>
+<details id="atlas"><summary>Mapa i profil trasy</summary><div id="mapa"></div><small id="profil"></small></details>
 <p id="info">Przygotowuję trasę…</p>
 <fieldset>
 <label>Środowisko<select id="szlak"></select></label>
-<label>Cel sesji<select id="format"><option value="trening">Trening</option><option value="zawody">Zawody na czas</option><option value="wyzwanie">Wyzwanie · 12 obręczy</option></select></label>
+<label>Wyprawa<select id="etapy"></select></label>
+<label>Pogoda<select id="pogoda"><option value="sucho">Pogodnie</option><option value="mgla">Mgła</option><option value="deszcz">Deszcz</option><option value="cykl">Zmienna</option></select></label>
+<label>Cel sesji<select id="format"><option value="trening">Trening</option><option value="plan" disabled>Odcinki z One</option><option value="interwaly">Interwały 4 × 150 m</option><option value="zawody">Zawody na czas</option><option value="wyzwanie">Wyzwanie · 12 obręczy</option></select></label>
 <label>Tryb<select id="tryb"><option value="przygoda">Przygoda</option><option value="trening">Swobodny bieg</option><option value="dzieci">Spokojna gra</option><option value="rower">Rower</option></select></label>
 <label>Napęd<select id="naped"><option value="klawisze">Klawiatura</option><option value="symulator">Bieżnia • symulator</option><option value="ruch">Ruch • symulator</option></select></label>
-<label>Grafika<select id="grafika"><option>Low</option><option selected>Medium</option><option>High</option><option>Ultra</option></select></label>
+<label>Partner • symulacja<select id="partner"><option value="0">Bez partnera</option><option value="2">7,2 km/h</option><option value="3">10,8 km/h</option><option value="5">18 km/h</option><option value="8">28,8 km/h</option></select></label>
+<label>Czesław<select id="stylC"><option value="spokojny">Spokojny</option><option value="sport">Sportowy</option><option value="liczby">Tylko etapy</option></select></label>
+<label>Grafika<select id="grafika"><option>Potato</option><option>Low</option><option selected>Medium</option><option>High</option><option>Ultra</option></select></label>
 <label>Światło<select id="pora"><option value="wschod">Świt</option><option value="dzien">Dzień</option><option value="wieczor">Zmierzch</option></select></label>
 </fieldset>
 <div class="opcje"><label><input id="lekt" type="checkbox" disabled> Głos Czesława</label>
 <label id="skoki"><input type="checkbox" id="bez"> Bez podskoków</label></div><small id="stanGlosu">Napisy · sprawdzam głos lokalny</small>
-<p id="wczoraj"></p>
+<p id="wczoraj"></p><p id="splity" hidden></p>
+<button id="wznow" hidden>Wznów wyprawę</button>
 <button id="start" disabled>Rozpocznij &nbsp; →</button>
 </div>
 <div id="hud" hidden>
-<div id="zegar"><b id="kmh">0,0</b> km/h<div id="liczby"></div><div id="roznica"></div></div>
-<div id="regulator">
+<div id="zegar"><b id="kmh">0,0</b> km/h<div id="liczby"></div><div id="okolica"></div><div id="roznica"></div></div>
+<div id="rozwidlenie" hidden></div><div id="regulator">
 <button id="minus" aria-label="Zmniejsz prędkość docelową">−</button>
 <label>Cel <output id="cel" for="nastawa"></output><input id="nastawa" aria-label="Cel w kilometrach na godzinę" type="range" min="1" step="0.5"></label>
 <button id="plus" aria-label="Zwiększ prędkość docelową">+</button></div>

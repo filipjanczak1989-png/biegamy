@@ -1,0 +1,40 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; form-action 'none'">
+<title>Miasto Dobra • lokalny organizator</title>
+<style>body{background:#10141a;color:white;font:16px system-ui;max-width:680px;margin:4vh auto;padding:16px}form{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:15px}label{display:grid;gap:6px}input,textarea,button{box-sizing:border-box;width:100%;padding:12px;border:1px solid #536474;background:#1a222f;color:white;font:inherit;border-radius:9px}button{background:#ff843c;color:#161413;font-weight:bold}small{color:#ff9944}textarea,button{grid-column:1/-1}</style>
+<small>MIASTO DOBRA / DANE TESTOWE</small><h1>Organizator ulicy</h1>
+<p>Przygotuj wersję do zatwierdzenia przez operatora. Bez danych uczestników i wpłat. Aby wycofać stronę, zwiększ wersję i wyłącz publikację.</p>
+<form>
+<label>Organizacja<input name="org" required pattern="[a-z0-9_]{1,48}"></label>
+<label>Ulica • identyfikator<input name="id" required pattern="[a-z0-9_]{1,48}"></label>
+<label>Nazwa<input name="nazwa" required maxlength="96"></label>
+<label>Wersja<input name="wersja" type="number" value="1" required min="1"></label>
+<label>Początek<input type="date" name="start" required></label>
+<label>Koniec<input type="date" name="koniec" required></label>
+<label>Cel w metrach<input type="number" min="1" required name="cel"></label>
+<label>Limit dzienny w metrach<input type="number" min="1" required name="limit"></label>
+<label>Bieg w metrach<input type="number" min="1" required name="bieg"></label>
+<label>Wynik końcowy w metrach • zamyka akcję<input type="number" min="0" name="wynik"></label>
+<label>Drużyny i firmy • JSON<textarea name="grupy">[]</textarea></label>
+<label>Sponsorzy • JSON<textarea name="sponsorzy">[]</textarea></label>
+<label>Publikacja<input type="checkbox" name="publikuj"></label>
+<button>Pobierz projekt JSON</button></form>
+<p role="status"></p>
+<script>
+document.querySelector('form').onsubmit=e=>{
+ e.preventDefault()
+ const d=Object.fromEntries(new FormData(e.target)),status=document.querySelector('[role=status]')
+ try{
+  if(d.start>d.koniec)throw Error()
+  const z={org:d.org,id:d.id,nazwa:d.nazwa,wersja:+d.wersja,publiczna:!!d.publikuj,dystansM:+d.bieg,
+   okno:{start:d.start,koniec:d.koniec,limitM:+d.limit,celM:+d.cel,wystartowala:true,zamknieta:d.wynik!==''},
+   druzyny:JSON.parse(d.grupy),sponsorzy:JSON.parse(d.sponsorzy)}
+  if(z.okno.zamknieta)z.metryKoncowe=+d.wynik
+  if(![z.druzyny,z.sponsorzy].every(Array.isArray))throw Error()
+  const a=document.createElement('a')
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(z)],{type:'application/json'}))
+  a.download=d.id+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+  status.textContent='Projekt gotowy. Ostateczna walidacja w ulica-cli.mjs.'
+ }catch{status.textContent='Sprawdź daty i tablice JSON.'}
+}
+</script></html>

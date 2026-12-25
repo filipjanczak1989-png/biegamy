@@ -143,6 +143,10 @@ export const MAPA={
   },
   // Kolejność ma znaczenie: najpierw to, co zależy od wpisów osoby, potem wpisy, numer profilu na końcu.
   heritage:{
+    // World: wyprawa, czasy tras i kod drużyny. Wyniki wirtualne, tylko w laboratorium (moduly.mjs, moduł Arena).
+    u3_stan:{kolumny:'org,konto,dane',usun:'konto=:k',kopia:{etykieta:'World: wyprawa, drużyna i kolor awatara',gdzie:'konto=:k',wiersz:r=>j(r.dane)}},
+    u3_czas:{kolumny:'org,konto,szlak,czas,slad',usun:'konto=:k',kopia:{etykieta:'World: najlepsze czasy tras',gdzie:'konto=:k',wiersz:r=>({trasa:r.szlak,sekundy:r.czas,slad:j(r.slad)})}},
+    u3_odcinki:{kolumny:'org,konto,szlak,nr,czas',usun:'konto=:k',kopia:{etykieta:'World: najlepsze czasy odcinków',gdzie:'konto=:k',wiersz:r=>({trasa:r.szlak,odcinek:r.nr+1,sekundy:r.czas})}},
     hv_zgloszenia:{kolumny:'org,t,id,kto,dane',
       usun:`t='wpisy' AND ${wpisOsoby('hv_zgloszenia')}id) OR t='komentarze' AND EXISTS(SELECT 1 FROM hv_komentarze c WHERE c.org=hv_zgloszenia.org AND c.id=hv_zgloszenia.id
         AND (c.autor=:k OR EXISTS(SELECT 1 FROM hv_wpisy w WHERE w.org=c.org AND w.id=c.rodzic AND w.autor=:k)))`,

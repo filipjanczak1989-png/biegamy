@@ -23,6 +23,9 @@
    "beta",
    "pelny"
   ],
+  "one:atlas": [
+   "beta"
+  ],
   "one:blokiPlanu": [
    "beta",
    "pelny"
@@ -236,6 +239,7 @@
   "heritage:zglos": "zmienia",
   "heritage:znajomi": "bez-znacznika",
   "one:archiwum": "bez-znacznika",
+  "one:arena": "zmienia",
   "one:branding": "zmienia",
   "one:cofnijKopie": "zmienia",
   "one:cofnijPlan": "zmienia",
@@ -358,6 +362,7 @@
   "one:treningWizyty": "bez-znacznika",
   "one:tydzienPosilkow": "bez-znacznika",
   "one:tydzienSzkicu": "bez-znacznika",
+  "one:udzialUlica": "zmienia",
   "one:uniewaznij": "zmienia",
   "one:urzadzenie": "zmienia",
   "one:ustawGrupe": "zmienia",

@@ -22,7 +22,7 @@ BiegaMy One nie zastępuje jeszcze BiegaMy.run. Stara aplikacja działa obok i n
 
 ## Laboratorium
 
-Czesław Next i World to pokazy. Czesław Next działa na przykładowych danych i nie zna Twoich treningów. World to gra: zna tylko opis Twojego planu na dziś, a jej punkty i metry są wirtualne. Oba nie dają porad i nie wpływają na plan, odznaki ani Miasto Dobra.
+Czesław Next i World to pokazy. Czesław Next działa na przykładowych danych i nie zna Twoich treningów. World to gra: zna tylko opis Twojego planu na dziś i długości jego odcinków, a jej punkty i metry są wirtualne. Oba nie dają porad i nie wpływają na plan, odznaki ani Miasto Dobra.
 
 ## O czym pamiętać w dzienniku
 

@@ -459,3 +459,9 @@ main[data-rola=trener]>.tydzien .zmiana button[aria-pressed=true]{box-shadow:ins
 main[data-rola=trener]>.tydzien button[aria-pressed=true]{color:#fff}
 main[data-rola=trener]>.tydzien button:hover{border-color:#ff9458}
 main[data-rola=trener]>.tydzien button:focus-visible{outline-offset:-4px}
+.ulica3{display:flex;flex-wrap:wrap;align-items:end;justify-content:center;min-height:180px;background:#172b30 url(/assets/miasto/tlo-mapy.webp) center/cover;border-radius:20px;overflow:hidden;padding-bottom:12px}
+.ulica3 img{width:22%;max-width:145px;filter:drop-shadow(0 6px 6px #102f37aa)}
+.dzielnice{width:100%;height:auto;background:#ffe8b355}
+html[data-atlas] .arena3 progress{width:100%;accent-color:#ff7935}
+html[data-atlas] .arena3{font-variant-numeric:tabular-nums}
+html[data-atlas] .arena3 h3{font-size:clamp(1.3rem,4vw,2.4rem)}

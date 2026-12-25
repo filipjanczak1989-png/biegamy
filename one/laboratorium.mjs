@@ -1,8 +1,8 @@
-// Moduły, które stoją w One jako pokaz. Czesław Next ma własne, przykładowe dane. World dostaje tylko opis dzisiejszego treningu z planu.
+// Moduły, które stoją w One jako pokaz. Czesław Next ma własne, przykładowe dane. World dostaje tylko opis dzisiejszego treningu z planu i długości jego odcinków.
 // Oznaczenie znika dopiero razem z prawdziwą integracją.
 export const LABORATORIUM={
   'Czesław Next':'Pokaz przyszłego asystenta na przykładowych danych. Nie zna Twoich treningów, niczego nie zapisuje i nie daje porad dla Ciebie.',
-  'World':'Gra. Zna tylko opis Twojego planu na dziś. Punkty i metry są wirtualne: nie trafiają do dziennika, odznak, planu ani Miasta Dobra.'}
+  'World':'Gra. Zna tylko opis Twojego planu na dziś i długości jego odcinków. Punkty i metry są wirtualne: nie trafiają do dziennika, odznak, planu ani Miasta Dobra.'}
 // Moduł, którego serwer nie dopuszcza (moduly.mjs). Nazwy są na stronie, więc ekran nie pyta o nie serwera.
 export const zamkniety=nazwa=>(globalThis.document?.documentElement?.dataset?.zamkniete??'').split('|').includes(nazwa)
 export const ZAMKNIETY='Ten moduł jest teraz wyłączony. Reszta One działa bez zmian.'

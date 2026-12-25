@@ -17,6 +17,9 @@ const WLASNE={'one:czeslawStart':[{miejsce:'ogolne'}],'one:czeslaw':[{miejsce:'o
   // Podpolecenia Studio OS mają własną bramkę: one/studio-os-dostep.test.mjs.
   'one:studioOs':[{typ:'obiekt'}],
   'one:czeslawOdrzuc':[propozycja],'one:czeslawZatwierdz':[propozycja]}
+// Trener i właściciel otwierają salę, a próba zaraz ją zamyka, żeby następna rola też mogła. Zawodnik wchodzi dopiero z kodem sali.
+const sala=async pytaj=>{const r=await pytaj('arena',{op:'otworz'});return r.s===200?{op:'zamknij',kod:r.j.kod}:{op:'otworz'}}
+Object.assign(WLASNE,{'one:atlas':[{op:'stan'}],'one:arena':[sala]})
 export async function macierz(x,{cel='ania',dzis='2026-12-23'}={}){
   const {s}=x,wynik={},ksztalty=[{},{cel},{cel,plan:1},{cel,data:dzis},{cel,dzien:dzis},{cel,rodzaj:'tydzien',dzien:dzis},{konto:cel},{zawodnik:cel},{klient:cel},{id:cel},{grafik:true},
     {data:dzis},{dzien:dzis},{od:dzis},{rodzaj:'tydzien',dzien:dzis},{plan:1},{nr:1},{id:1},{org:'bm'},{pakiet:'plus'},{wersja:1}]

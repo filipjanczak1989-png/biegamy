@@ -17,13 +17,14 @@ World, Czesław Next i inne moduły powstają obok One, mają własnych właści
 
 | Moduł | Stan | Co musi się stać |
 |---|---|---|
-| World 2.0, wydanie Universe (sześć tras, duch, próby) | laboratorium | odbiór na prawdziwej karcie graficznej i telefonie |
+| World, wydanie Universe 3.0 (wyprawy do 40 km, partner, odcinki z planu) | laboratorium | odbiór na prawdziwej karcie graficznej i telefonie |
+| Arena, zapisane wyprawy i drużyny World | tylko laboratorium | zdanie w polityce prywatności o kodzie drużyny (osoby z tym samym kodem widzą nawzajem swoje czasy, bez nazw), odbiór w sieci z dwoma studiami. Dane są już w mapie danych: znikają z kontem i są w jego kopii |
 | Czesław Next | laboratorium | zostaje pokazem na przykładowych danych |
 | Czesław, prowadzenie ćwiczeń | dopuszczony | nic. Prowadzi mobilność z planu i trening wizyty w studiu |
 | Kalendarz | dopuszczony | nic |
 | Studio OS (obiekt, karnety, zajęcia na żywo, urządzenia) | dopuszczony | niezależny odbiór tego wydania. Część 14 polityki prywatności i umowa ze studiem u prawnika. Bez tej części w polityce moduł zamyka się sam, a zwykłe studio One działa dalej |
 | Czesław, rozmowa o planie i dzienniku | tylko laboratorium | zdanie w polityce prywatności o rozmowach (30 dni), odbiór prywatności na serwerze testowym, decyzja Dyrektora. Odpowiada z danych, bez modelu AI. Model wymaga osobnej, zatwierdzonej zgody |
-| Wydarzenia Miasta Dobra | niedopuszczony | zgoda na udział publiczny (tekst u prawnika), lista uczestników z Genesis, tabele `heritage_ulice_publiczne` i `historia_ulic` w mapie danych, strona w polityce prywatności, odbiór |
+| Wydarzenia Miasta Dobra | niedopuszczony | zapis zgody na udział publiczny w Genesis (tekst u prawnika), bo dziś żyje tylko w sesji; jeden mechanizm sumy po usunięciu konta (`heritage_akcja_odeszli`, a nie druga tabela `u3_suma`); tabele `heritage_ulice_publiczne` i `historia_ulic` w mapie danych; odbiór. Działa w osobnym laboratorium: `node one/universe-lab.mjs <projekt.json>` |
 | Czesław Live (bieg z GPS) | niedopuszczony | zapis do dziennika One zamiast własnej pamięci przeglądarki, zgoda na położenie, odbiór w terenie |
 | Aplikacja na Androida | niedopuszczony | ustalenie, dlaczego Samsung odrzuca instalację |
 
@@ -31,7 +32,7 @@ World, Czesław Next i inne moduły powstają obok One, mają własnych właści
 
 1. **Jedno konto i jedne uprawnienia.** Moduł nie zna konta, sesji ani innych osób. Otwiera go zalogowana osoba w One, a One przekazuje mu tylko to, co wymienia kolumna „czyta”.
 2. **Ramka bez dostępu.** World, Czesław Next i Kalendarz działają w ramce `sandbox="allow-scripts"`, bez sieci, kamery, mikrofonu i położenia. Rozmawiają z One wyłącznie wiadomościami, które One sprawdza.
-3. **Zapis tylko przez One.** Jedyny zapis z ramki to wynik wirtualny World, polecenie `wynikGry`. Nie trafia do dziennika, odznak, planu ani Miasta Dobra. Czesław w rozmowie nie zapisuje niczego w One: czyta poleceniami serwera, sesją pytającego, i zostawia propozycję, którą człowiek zatwierdza sam.
+3. **Zapis tylko przez One.** Z ramki wychodzą tylko wyniki wirtualne World: polecenie `wynikGry`, a w laboratorium także `atlas` (wyprawa i czasy tras) i `arena`. Nie trafiają do dziennika, odznak, planu ani Miasta Dobra. W drugą stronę World dostaje opis dnia i długości odcinków, bez tempa, tętna i słów trenera. Czesław w rozmowie nie zapisuje niczego w One: czyta poleceniami serwera, sesją pytającego, i zostawia propozycję, którą człowiek zatwierdza sam.
 4. **Przypięte wydanie.** Każdy plik ma sumę SHA-256 w `one/wersje.json`. Moduł, którego pliki się nie zgadzają, sam staje się niedopuszczony. Pozostałe działają. Rozmowa z Czesławem i Studio OS są częścią wydania, więc pilnuje ich zwykły odbiór.
 5. **Najpierw polityka prywatności.** Moduł z polem `zapowiedz` działa na prawdziwym serwerze dopiero wtedy, gdy polityka ma rozdział o tej nazwie.
 
