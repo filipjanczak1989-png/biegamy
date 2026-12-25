@@ -15,7 +15,7 @@ Aktualną listę daje polecenie:
 | `serwer.mjs` | import mostu; `const czeslaw=tozsamosc?.laboratorium?mostCzeslawa(uslugi):null`; zegar sprzątania co godzinę (zatrzymywany przy zamknięciu serwera); `czeslaw?.sprzataj()` zaraz po odczytaniu żądania; polecenia Czesława w warunku rewizji (409); jedna gałąź w rozdzielaniu poleceń; `/widok-czeslawa.mjs` w plikach statycznych; znacznik `data-czeslaw` w `index.html` | Warunek rewizji i rozdzielanie poleceń to długie linie, w których łatwo o konflikt tekstowy. Kolejność nie ma znaczenia, ważne, żeby oba dopiski przetrwały. `czeslaw.test.mjs` sprawdza cztery z nich wprost. |
 | `klub.mjs` | import silnika i pole `czeslaw:host=>…` w zwracanym obiekcie. Tabele `czeslaw_rozmowy` i `czeslaw_propozycje` powstają w bazie klubu przy pierwszym użyciu | Nowe pole nie jest poleceniem i nie trafia do `uslugi.trener`. |
 | `panel.mjs` | pozycja „Czesław” w `GRUPY_MENU` („Na dziś”), przycisk w menu zawodnika i w panelu trenera. Wszystkie trzy tylko przy `data-czeslaw` | Próby, które liczą przyciski menu, widzą jeden więcej w laboratorium. Wszystkie 32 próby Chromium przechodzą. |
-| `widok.mjs` | trasa `Czesław`, przycisk „Zapytaj Czesława” w pasku pięciu sekcji, napis „Wróć” dla tej trasy | Przycisk jest tylko we własnym widoku (`!cel`). |
+| `widok.mjs` | trasa `Czesław`, przycisk „Zapytaj Czesława” w pasku pięciu sekcji, napis „Wróć” dla tej trasy; od etapu 3 także „Zapytaj Czesława o zawodnika” w czterech widokach podopiecznego | Pierwszy przycisk jest tylko we własnym widoku (`!cel`), drugi tylko w widoku podopiecznego (`cel`). |
 | `convergence/proby.mjs` | próba `czeslaw` na końcu listy | Liczba prób: 32. |
 
 ## Pliki wspólne (prywatność i odbiór)

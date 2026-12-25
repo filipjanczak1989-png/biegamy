@@ -12,6 +12,7 @@ import {propozycje} from './propozycje.mjs'
 import {pamiec} from './pamiec.mjs'
 import {odpowiedzSportowa} from './sport.mjs'
 import {odpowiedzLokalna,komentarzWorld} from './lokalne.mjs'
+import {puenta,odprawa} from './glos.mjs'
 
 export const LIMIT_PYTANIA=1000
 const blad=(kod,powod)=>Object.assign(Error('Czesław: '+powod),{kod,powod})
@@ -63,40 +64,65 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
   // Rekordy dla modelu: tylko treningi osoby, która pyta, w polach celu. Resztę i tak wytnie brama.
   const daneModelu=(o,ktx)=>o.cel==='czeslaw'?(ktx['ostatnie-treningi']?.treningi??[]).filter(t=>t.dzien&&t.metry&&t.czas).map(t=>({dzien:t.dzien,rodzaj:t.rodzaj??'bieg',metry:t.metry,czas:t.czas}))
     :o.cel==='asystent-studia'?(ktx['grafik']?.zajecia??[]).map(z=>({dzien:new Date(zegar()).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'}),zajecia:z.nazwa,limit:z.limit,zapisanych:z.zapisanych})):[]
+  // Czy tekst wymienia kogoś z zespołu. Nazwy bierzemy z odczytów trenera. Polskie imiona się odmieniają, więc porównujemy rdzeń
+  // słowa (bez ostatniej litery), od trzech liter w górę. Fałszywy alarm oznacza tylko, że rozmowa nie zostanie zapisana.
+  const plaskie=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/Ł/g,'L').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)
+  function wymieniaOsobe(tekst,ktx){
+    const nazwy=[...(ktx?.zespol?.osoby??[]),...(ktx?.['poranny-przeglad']?.planDzis??[]),...(ktx?.['poranny-przeglad']?.planWczoraj??[]),...(ktx?.['poranny-przeglad']?.starty??[]),
+      ...(ktx?.['poranny-przeglad']?.uwaga??[]),...(ktx?.['zalegle-odpowiedzi']?.osoby??[])].flatMap(a=>[a.nazwa,a.id]).filter(v=>typeof v==='string')
+    // Słowa wspólne dla wielu nazw (na przykład „Konto”) nie wskazują osoby.
+    const rdzenie=new Set(nazwy.flatMap(plaskie).filter(s=>s.length>=3&&s!=='konto').map(s=>s.length>3?s.slice(0,-1):s)),slowa=plaskie(tekst)
+    return ktx===null||slowa.some(s=>[...rdzenie].some(r=>s.startsWith(r)))
+  }
   return Object.freeze({
     osobowosci:async sesja=>{const k=await kto(sesja);return Object.entries(OSOBOWOSCI).filter(([,o])=>o.role.includes(k.rola)).map(([id,o])=>({id,nazwa:o.nazwa,pamiec:o.pamiec}))},
     async zapytaj(sesja,q){
-      const {miejsce=null,...reszta}=q??{}
+      const {miejsce=null,cel=null,...reszta}=q??{}
       if(!q||Object.keys(reszta).sort().join()!=='osobowosc,tekst'||!zwykly(q.tekst)||miejsce!==null&&typeof miejsce!=='string')throw blad(400,'zle-pytanie')
+      // cel: zawodnik, o którego pyta trener. Tylko osobowość trenera go przyjmuje. To wskazanie, nie uprawnienie: serwer sprawdzi relację i zgody.
+      if(cel!==null&&(typeof cel!=='string'||!/^[A-Za-z0-9_-]{1,64}$/.test(cel)||!OSOBOWOSCI[q.osobowosc]?.zawodnik))throw blad(400,'zly-cel')
       const k=await kto(sesja),o=osobowosc(k,q.osobowosc)
       // Inteligencja sportowa: odczyty na żądanie, tylko te, których wymaga pytanie, każdy sesją pytającego.
       // Sprawdzenie roli i listy osobowości jest drugą linią: serwer i tak odmówi, a osobowość bez „analiza” tu nie trafia.
       const dzis=new Date(zegar()).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
       const daj=async(nazwa,arg=null)=>{
         const n=Object.hasOwn(ODCZYTY,nazwa)?ODCZYTY[nazwa]:null
-        if(!n||!n.role.includes(k.rola)||![...o.narzedzia,...(o.analiza??[])].includes(nazwa))return null
-        const r=await wykonaj(sesja,n.typ,n.q({dzis,arg}))
+        if(cel!==null?!(n?.cel&&o.zawodnik.includes(nazwa)):!n||!n.role.includes(k.rola)||![...o.narzedzia,...(o.analiza??[])].includes(nazwa))return null
+        const r=await wykonaj(sesja,n.typ,{...n.q({dzis,arg}),...(cel!==null?{cel}:{})})
         return r?.s===200&&r.j?n.wynik(r.j):null
       }
       daj.dzis=dzis
-      const sport=o.analiza?await odpowiedzSportowa(q.tekst,daj):null
-      let wynik
-      if(sport)wynik={tresc:sport.tresc,zrodlo:'lokalna',czesci:sport.czesci,...(sport.zdrowie?{zdrowie:true}:{})}
+      daj.trener=cel!==null
+      const sport=o.analiza||cel!==null?await odpowiedzSportowa(q.tekst,daj):null
+      let wynik,ktx=null
+      // Rozmowa o zawodniku nie spada do reguł zespołu: gdy serwer nie oddał niczego, Czesław mówi, że nie ma dostępu.
+      if(cel!==null&&!sport)wynik={tresc:'Nie mam dziś dostępu do planu ani dziennika tego zawodnika.',zrodlo:'brak'}
+      else if(sport)wynik={tresc:sport.tresc,zrodlo:'lokalna',czesci:sport.czesci,...(sport.zdrowie?{zdrowie:true}:{})}
       else{
-        const ktx=await kontekst(sesja,k,o)
+        ktx=await kontekst(sesja,k,o)
         wynik={tresc:odpowiedzLokalna(q.osobowosc,q.tekst,ktx,miejsce),zrodlo:'lokalna'}
         if(!wynik.tresc){
           const m=await model(k,o,daneModelu(o,ktx),q.tekst)
           wynik=m?{tresc:m.tresc,zrodlo:'model',ai:m.ai}:{tresc:o.brak,zrodlo:'brak'}
         }
       }
+      // Charakter: jedno zdanie na koniec, osobnym polem. Stałe dla osoby, dnia i pytania, żeby ta sama odpowiedź nie zmieniała tonu.
+      const zart=puenta(wynik,k.konto+dzis+q.tekst)
+      if(zart)wynik.puenta=zart
       // Odpowiedź, która użyła danych o zdrowiu (sen, HRV, tętno, posiłki), nie trafia do pamięci rozmów: po cofnięciu zgody
       // nie zostaje po niej streszczenie, które trzeba by odszukać i skasować.
-      if(o.pamiec&&!wynik.zdrowie){
+      // Pamięć ogólna trenera: tylko rozmowa, w której nie pada żaden zawodnik. Rozmowa o konkretnej osobie nie zostaje nigdzie.
+      const ogolna=o.pamiec!=='ogolna'||cel===null&&!wymieniaOsobe(q.tekst+' '+wynik.tresc,ktx)
+      if(o.pamiec&&!wynik.zdrowie&&ogolna){
         rozmowy.dopisz(k,q.osobowosc,'czlowiek',q.tekst)
         rozmowy.dopisz(k,q.osobowosc,'czeslaw',wynik.tresc,wynik.zrodlo)
       }
       return wynik
+    },
+    // Odprawa na dzień dobry: co dziś ważne. Z tych samych odczytów co rozmowa, niczego nie zapisuje.
+    async odprawa(sesja,q){
+      const k=await kto(sesja),o=osobowosc(k,q?.osobowosc)
+      return odprawa(q.osobowosc,await kontekst(sesja,k,o),{godzina:Number(new Date(zegar()).toLocaleString('sv-SE',{timeZone:'Europe/Warsaw',hour:'2-digit',hour12:false})),propozycji:prop.lista(k).length})
     },
     komentarz:komentarzWorld,
     async zaproponuj(sesja,q){

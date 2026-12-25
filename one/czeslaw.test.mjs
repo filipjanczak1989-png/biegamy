@@ -41,13 +41,13 @@ test('zawodnik: odpowiedzi lokalne z planu, dziennika, startów i rekordów, bez
   const model=atrapa(),u=await uklad(t,{model}),{cz,ania}=u
   await daneAni(u)
   const pytaj=tekst=>cz.zapytaj(ania,{osobowosc:'asystent',tekst})
-  assert.deepEqual(await pytaj('Co mam dziś w planie?'),{tresc:'Dziś nie masz treningu w planie.',zrodlo:'lokalna'})
+  assert.deepEqual(await pytaj('Co mam dziś w planie?'),{tresc:'Dziś nie masz treningu w planie.',zrodlo:'lokalna',puenta:'Dzień bez biegania. Nogi powiedzą dziękuję.'})
   assert.deepEqual(await pytaj('Ile kilometrów w tym tygodniu?'),{tresc:'W tygodniu od 2026-12-21 masz 1 bieg, razem 8 km. Twój cel tygodnia to 30 km.',zrodlo:'lokalna'})
   assert.deepEqual(await pytaj('Kiedy mam start?'),{tresc:'Najbliższy start: Bieg Wiosny, 2027-03-21, 10 km. Zostało 88 dni.',zrodlo:'lokalna'})
   assert.deepEqual(await pytaj('Jakie mam rekordy życiowe?'),{tresc:'Twoje rekordy: 10 km 46:40.',zrodlo:'lokalna'})
   assert.match((await pytaj('Jak wyglądał ostatni trening?')).tresc,/^Ostatni wpis w dzienniku: 2026-12-22, bieg, 8 km, 45:00\.$/)
   // Pytanie, na które reguły nie znają odpowiedzi. Zgody na AI nie ma, więc model nie dostaje niczego, a Czesław nie zmyśla.
-  assert.deepEqual(await pytaj('Czy powinnam zmienić buty?'),{tresc:'Tego nie wiem z danych, które mam.',zrodlo:'brak'})
+  assert.deepEqual(await pytaj('Czy powinnam zmienić buty?'),{tresc:'Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.',zrodlo:'brak'})
   assert.equal(model.dostala.length,0)
   // Czesław czytał wyłącznie poleceniami odczytu z listy narzędzi i pytaniem o tożsamość.
   const dozwolone=new Set(['kontekst',...Object.values(ODCZYTY).map(n=>n.typ)])
@@ -168,7 +168,7 @@ test('pamięć rozmów: zakres jednej osoby i jednej osobowości, retencja, usuw
   const h=await cz.historia(ania,{osobowosc:'asystent'})
   assert.deepEqual(h.map(w=>[w.kto,w.tekst,w.zrodlo]),[['czlowiek','Kiedy mam start?',null],['czeslaw','Najbliższy start: Bieg Wiosny, 2027-03-21, 10 km. Zostało 88 dni.','lokalna']])
   assert.deepEqual((await cz.historia(ela,{osobowosc:'asystent'})).map(w=>w.tekst),['Jakie mam rekordy?','Nie masz jeszcze wpisanego rekordu.'])
-  // Odpowiedź trenerowi niesie dane podopiecznych, więc nie zostaje nigdzie. Podcast też nie ma pamięci.
+  // Odpowiedź trenerowi, która wymienia podopiecznych albo mogłaby ich wymieniać, nie zostaje nigdzie. Podcast też nie ma pamięci.
   assert.deepEqual(await cz.historia(await u.piotr(),{osobowosc:'trener'}),[])
   assert.deepEqual([cz.kopia('piotr').rozmowy,(await cz.historia(ania,{osobowosc:'podcast'}))],[[],[]])
   await assert.rejects(cz.historia(await u.piotr(),{osobowosc:'asystent'}),kod(403),'trener nie czyta rozmów zawodnika')
@@ -340,7 +340,7 @@ test('propozycja należy do konta, organizacji i roli: ta sama osoba w innej rol
 
 test('kontrola budowy: silnik nie zna bramy, dostawców ani sieci; powstaje tylko w klubie, a serwer zna go tylko przez most',()=>{
   const katalog=new URL('czeslaw/',import.meta.url),pliki=readdirSync(katalog).filter(n=>n.endsWith('.mjs'))
-  assert.deepEqual(pliki.sort(),['kasowanie.mjs','lokalne.mjs','narzedzia.mjs','osobowosci.mjs','pamiec.mjs','propozycje.mjs','router.mjs','silnik.mjs','sport.mjs'])
+  assert.deepEqual(pliki.sort(),['glos.mjs','kasowanie.mjs','lokalne.mjs','narzedzia.mjs','osobowosci.mjs','pamiec.mjs','propozycje.mjs','router.mjs','silnik.mjs','sport.mjs'])
   for(const n of pliki){
     const tresc=readFileSync(new URL(n,katalog),'utf8')
     assert.doesNotMatch(tresc,/\bfetch\(|node:https?|node:net|process\.env|XMLHttpRequest|WebSocket|node:child_process/,n+' sięga do sieci albo środowiska')

@@ -5,20 +5,28 @@ const ZRODLO={lokalna:'z Twoich danych',model:'wygenerowane przez model',brak:''
 const CZESCI={fakt:'Fakty',hipoteza:'Hipoteza',rekomendacja:'Rekomendacja',uwaga:'Uwaga'}
 const BLEDY={'400':'Tego pytania nie da się wysłać. Skróć je albo usuń nietypowe znaki.','403':'Ta rola nie ma dostępu do Czesława.','409':'Dane zmieniły się w międzyczasie. Odśwież widok.',
   '410':'Ta propozycja wygasła.','429':'Za dużo propozycji czeka na decyzję.','404':'Tej propozycji już nie ma.'}
-export async function widokCzeslawa(miejsce,{root,el,przycisk,api}){
-  const m=miejsce??'ogolne',start=await api('czeslawStart',{miejsce:m})
+export async function widokCzeslawa(miejsce,{root,el,przycisk,api},cel=null){
+  // cel: zawodnik, o którym rozmawia trener. Idzie w każdym pytaniu; o dostępie rozstrzyga serwer.
+  const m=miejsce??'ogolne',osoba=cel?{cel}:{},start=await api('czeslawStart',{miejsce:m,...osoba})
   root.dataset.czeslaw=start.osobowosc
   el(root,'p',start.powitanie,'sub')
+  // Odprawa: co dziś ważne, zanim padnie pierwsze pytanie. Nie jest częścią rozmowy i nie jest zapisywana.
+  if(start.odprawa){
+    const o=el(root,'div','','uwaga')
+    o.dataset.odprawa=start.osobowosc
+    el(o,'b',start.odprawa.powitanie)
+    for(const c of start.odprawa.czesci)el(o,'p',c.tekst)
+  }
   const rozmowa=el(root,'div','','czeslaw')
   rozmowa.setAttribute('role','log')
   rozmowa.setAttribute('aria-live','polite')
   rozmowa.setAttribute('aria-label','Rozmowa z Czesławem')
   // Odpowiedź analityczna przychodzi w częściach. Fakt, hipoteza, rekomendacja i uwaga mają własne podpisy, żeby nikt nie wziął
   // przypuszczenia za pewnik. Odpowiedź z danymi o zdrowiu nie jest zapisywana i okno mówi to od razu.
-  const dymek=(kto,tekst,zrodlo=null,czesci=null,zdrowie=false)=>{
+  const dymek=(kto,tekst,zrodlo=null,czesci=null,zdrowie=false,puenta=null)=>{
     const d=el(rozmowa,'div','','uwaga')
     d.dataset.kto=kto
-    el(d,'b',kto==='czlowiek'?'Ty':'Czesław'+(zrodlo&&ZRODLO[zrodlo]?' · '+ZRODLO[zrodlo]:'')+(zdrowie?' · z danymi o zdrowiu, nie zapisuję':''))
+    el(d,'b',kto==='czlowiek'?'Ty':'Czesław'+(zrodlo&&ZRODLO[zrodlo]?' · '+(cel&&zrodlo==='lokalna'?'z danych zawodnika, które dziś widzisz':ZRODLO[zrodlo]):'')+(zdrowie?' · z danymi o zdrowiu, nie zapisuję':''))
     if(czesci?.length)for(const r of Object.keys(CZESCI)){
       const l=czesci.filter(c=>c.rodzaj===r)
       if(!l.length)continue
@@ -28,6 +36,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api}){
       for(const c of l)el(blok,'p',c.tekst)
     }
     else for(const linia of String(tekst).split('\n'))el(d,'p',linia)
+    if(puenta)el(d,'p',puenta,'sub').dataset.puenta=''
     d.scrollIntoView?.({block:'nearest'})
   }
   for(const w of start.historia)dymek(w.kto,w.tekst,w.zrodlo)
@@ -36,8 +45,8 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api}){
     if(!t)return 'Wpisz pytanie.'
     dymek('czlowiek',t)
     try{
-      const w=await api('czeslaw',{tekst:t,miejsce:m})
-      dymek('czeslaw',w.tresc,w.zrodlo,w.czesci,w.zdrowie===true)
+      const w=await api('czeslaw',{tekst:t,miejsce:m,...osoba})
+      dymek('czeslaw',w.tresc,w.zrodlo,w.czesci,w.zdrowie===true,w.puenta)
     }catch(e){
       if(!Object.hasOwn(BLEDY,e.message))throw e
       return BLEDY[e.message]
@@ -81,7 +90,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api}){
   }
   pokazPropozycje(start.propozycje)
   if(start.pamiec){
-    el(root,'p','Rozmowę pamiętam przez 30 dni. Widzisz ją tylko Ty i jest w kopii Twoich danych.','sub')
+    el(root,'p',start.pamiec==='ogolna'?'Pamiętam przez 30 dni tylko rozmowy, w których nie pada żaden zawodnik. Rozmów o konkretnych osobach nie zapisuję.':'Rozmowę pamiętam przez 30 dni. Widzisz ją tylko Ty i jest w kopii Twoich danych.','sub')
     przycisk(root,'Usuń tę rozmowę',async()=>{
       await api('czeslawZapomnij',{potwierdzam:true})
       rozmowa.replaceChildren()

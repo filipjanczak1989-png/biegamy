@@ -3,7 +3,7 @@
 // bramki co kliknięcie na ekranie: sesję, rewizję, zgody, zakresy, okresy zgody, wygaszanie. Nie ma drugiej ścieżki ani drugich uprawnień.
 // Czesław działa wyłącznie w laboratoryjnym One (serwer.mjs sprawdza tozsamosc.laboratorium).
 export const POLECENIA_CZESLAWA=Object.freeze(['czeslawStart','czeslaw','czeslawHistoria','czeslawZapomnij','czeslawPropozycje','czeslawZaproponuj','czeslawZatwierdz','czeslawOdrzuc'])
-export const MIEJSCA=Object.freeze(['ogolne','kalendarz','trening','profil','panel'])
+export const MIEJSCA=Object.freeze(['ogolne','kalendarz','trening','profil','panel','zawodnik'])
 const OSOBOWOSC={zawodnik:'asystent',trener:'trener',wlasciciel:'recepcjonista',pracownik:'recepcjonista'}
 // Podpowiedzi zależą od miejsca, z którego człowiek otworzył rozmowę. Każda ma odpowiedź lokalną, więc działa bez modelu.
 const PODPOWIEDZI={
@@ -11,7 +11,8 @@ const PODPOWIEDZI={
     kalendarz:['Co mam dziś w planie?','Jak wygląda realizacja planu w tym tygodniu?','Czy zwiększam kilometraż zbyt szybko?'],
     trening:['Jak wyglądał ostatni trening?','Dlaczego ostatni trening poszedł gorzej?','Które interwały wykonałem najlepiej?'],
     profil:['Jakie mam rekordy?','Czy robię postępy w porównaniu z poprzednim miesiącem?','Jak wygląda moja forma przed startem?']},
-  trener:{ogolne:['Kto wymaga uwagi?','Kto czeka na odpowiedź?','Kto dziś trenuje?'],panel:['Kto wymaga uwagi?','Kto czeka na odpowiedź?','Kto dziś trenuje?','Jakie są najbliższe starty?']},
+  trener:{zawodnik:['Jak wygląda jego forma?','Czy kilometraż rośnie zbyt szybko?','Jak wygląda realizacja planu w tym tygodniu?','Czy robi postępy w porównaniu z poprzednim miesiącem?','Które interwały wykonał najlepiej?'],
+    ogolne:['Kto wymaga uwagi?','Kto czeka na odpowiedź?','Kto dziś trenuje?'],panel:['Kto wymaga uwagi?','Kto czeka na odpowiedź?','Kto dziś trenuje?','Jakie są najbliższe starty?']},
   recepcjonista:{ogolne:['Ile jest wolnych miejsc na zajęciach?','Jakie urządzenia są bez połączenia?']}
 }
 const POWITANIE={asystent:'Jestem Czesław. Odpowiadam z Twojego planu i dziennika. Czego nie ma w danych, tego nie wiem.',
@@ -48,14 +49,19 @@ export function mostCzeslawa(uslugi){
     typy:POLECENIA_CZESLAWA,sprzataj,
     async polecenie(typ,u,q){
       if(typ==='czeslawStart'){
-        if(!pola(q,'miejsce'))throw blad(400)
+        // cel: zawodnik, o którym trener chce rozmawiać. Wymagany dokładnie wtedy, gdy miejsce to „zawodnik”.
+        if(!pola(q,'miejsce')&&!pola(q,'cel','miejsce'))throw blad(400)
         const m=miejsce(q.miejsce),o=await osobowosc(u),lista=await cz.osobowosci(u),pamiec=lista.find(x=>x.id===o).pamiec
+        if((m==='zawodnik')!==(q.cel!==undefined)||m==='zawodnik'&&o!=='trener')throw blad(400)
+        if(m==='zawodnik')return {osobowosc:o,miejsce:m,cel:q.cel,powitanie:'Rozmawiamy o jednym zawodniku. Mówię tyle, ile wolno Ci dziś o nim zobaczyć.',podpowiedzi:PODPOWIEDZI.trener.zawodnik,pamiec:false,historia:[],
+          propozycje:await cz.propozycje(u),odprawa:null}
         return {osobowosc:o,miejsce:m,powitanie:POWITANIE[o],podpowiedzi:PODPOWIEDZI[o][m]??PODPOWIEDZI[o].ogolne,pamiec,
-          historia:pamiec?await cz.historia(u,{osobowosc:o,ile:20}):[],propozycje:await cz.propozycje(u)}
+          historia:pamiec?await cz.historia(u,{osobowosc:o,ile:20}):[],propozycje:await cz.propozycje(u),odprawa:await cz.odprawa(u,{osobowosc:o})}
       }
       if(typ==='czeslaw'){
-        if(!pola(q,'miejsce','tekst'))throw blad(400)
-        return cz.zapytaj(u,{osobowosc:await osobowosc(u),tekst:q.tekst,miejsce:miejsce(q.miejsce)})
+        if(!pola(q,'miejsce','tekst')&&!pola(q,'cel','miejsce','tekst'))throw blad(400)
+        if((miejsce(q.miejsce)==='zawodnik')!==(q.cel!==undefined))throw blad(400)
+        return cz.zapytaj(u,{osobowosc:await osobowosc(u),tekst:q.tekst,miejsce:q.miejsce,...(q.cel!==undefined?{cel:q.cel}:{})})
       }
       if(typ==='czeslawHistoria'){
         if(!pola(q))throw blad(400)

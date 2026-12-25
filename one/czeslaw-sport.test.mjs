@@ -343,3 +343,110 @@ test('silnik: odczyty analizy na żądanie i najwyżej raz, tylko dla asystenta 
   assert.deepEqual([tr.czesci,/zgodzie|pomiar/.test(tr.tresc)],[undefined,false],'trener nie dostaje odpowiedzi z warstwy zawodnika')
   assert.ok(!wolania.some(x=>/pomiary|regeneracja|analiza|raportOkresu|zywienie/.test(x)),wolania.join())
 })
+
+// --- Etap 3: trener o jednym zawodniku i pamięć ogólna trenera -----------------------------------------------------------------
+
+test('trener o zawodniku: te same fakty w trzeciej osobie, rady dla trenera zamiast rad dla zawodnika, bez snu, jedzenia i „omów z trenerem”',async()=>{
+  const dla=(dane,pytane=[])=>Object.assign(swiatek(dane,pytane),{trener:true})
+  const pytajT=(tekst,dane=WSZYSTKO,pytane)=>odpowiedzSportowa(tekst,dla(dane,pytane))
+  // Forma: fakty identyczne jak u zawodniczki, hipoteza w trzeciej osobie, rada dla trenera.
+  const [z,t]=[await pytaj(PYTANIA[2],WSZYSTKO),await pytajT('Jak wygląda jej forma przed półmaratonem?')]
+  assert.deepEqual(czesc(t,'fakt'),czesc(z,'fakt'))
+  assert.match(czesc(t,'hipoteza')[0],/^TSB jest ujemne \(-6\): zawodnik jest w trakcie obciążenia/)
+  assert.deepEqual(czesc(t,'rekomendacja'),[],'81 dni do startu: za wcześnie na radę o ostatnich jednostkach')
+  assert.deepEqual(czesc(await pytajT('Jak wygląda jej forma przed startem?'),'rekomendacja'),['Do startu 11 dni: czas ustalić ostatnie jednostki i tempo startowe.'])
+  // Żadna odpowiedź dla trenera nie zwraca się do zawodnika i nie odsyła do trenera.
+  const pytania=['Dlaczego ostatni trening poszedł gorzej?','Czy robi postępy w porównaniu z poprzednim miesiącem?','Jak wygląda forma?','Które interwały wykonała najlepiej?','Czy kilometraż rośnie zbyt szybko?',
+    'Jak wygląda realizacja planu w tym tygodniu?','Jak z regularnością?','Jak wygląda rok?','Jakie ma tempo?','Co u niej słychać?']
+  for(const tekst of pytania){
+    const w=await pytajT(tekst)
+    assert.ok(w&&w.czesci.some(c=>c.rodzaj==='fakt'),tekst)
+    assert.equal(w.zdrowie,false,tekst)
+    assert.doesNotMatch(w.tresc,/Twoj|Twoi|Tobą|Trenujesz|[Mm]asz |Zapisz|Zapytaj trenera|z trenerem|trenerowi|lekarz|Tętno|Śpisz|HRV|kcal/,tekst)
+  }
+  // Sen, jedzenie i „co omówić z trenerem” nie istnieją w rozmowie trenera: pytanie o nie daje kartę zawodnika, bez danych o zdrowiu.
+  const pytane=[]
+  for(const tekst of ['Jak ona śpi?','Co dziś jadła?','Co powinna omówić z trenerem?']){
+    const w=await pytajT(tekst,WSZYSTKO,pytane)
+    assert.match(w.tresc,/Forma dziś: CTL 52/,tekst)
+    assert.doesNotMatch(w.tresc,/średnio 6:40|1500 kcal|Sygnał One/,tekst)
+  }
+  assert.ok(!pytane.some(n=>/regeneracja|zywienie|tetno/.test(n)),pytane.join())
+  // Interwały u trenera: tętno nie jest nawet pytane.
+  const i=await pytajT('Które interwały wykonał najlepiej?',{'plan-tygodnia':PLAN,odcinki:seria([220,216,212,208,204])})
+  assert.match(czesc(i,'hipoteza')[0],/^Zawodnik kończył szybciej, niż zaczynał/)
+  // Karta: forma, kilometraż i plan razem, każde zdanie raz, części w stałej kolejności.
+  const k=await pytajT('Co u niej słychać?')
+  assert.match(k.tresc,/^Fakty: .*Forma dziś: CTL 52.*Kilometry w ostatnich tygodniach: 40 km.*Plan w tym tygodniu/s)
+  assert.equal(new Set(k.czesci.map(c=>c.tekst)).size,k.czesci.length)
+  assert.equal(await pytajT('Co u niej słychać?',{}),null,'serwer nie oddał niczego')
+})
+
+test('silnik i serwer: trener pyta o swoją zawodniczkę przez odczyty z polem cel; bez zgody, bez relacji i dla cudzej osoby nie dostaje niczego; rozmowa nie jest zapisywana',async t=>{
+  const {x,s,ania}=await sezon(t)
+  const piotr=await x.wejdz('piotr','trener'),o=(tekst,sesja,cel='ania')=>s.post('czeslaw',{tekst,miejsce:'zawodnik',cel},sesja)
+  const a=await s.ok('analiza',{cel:'ania'},piotr),lp=n=>String(n).replace('.',',')
+  let w=(await o('Jak wygląda jej forma przed półmaratonem?',piotr)).j
+  assert.equal(w.zrodlo,'lokalna')
+  assert.ok(w.tresc.includes('Forma dziś: CTL '+lp(a.forma.dzis.ctl)+', ATL '+lp(a.forma.dzis.atl)+', TSB '+lp(a.forma.dzis.tsb)+'.'),'liczby z tego, co One pokazuje trenerowi')
+  assert.match(w.tresc,/Start: Półmaraton Wiosenny, 2027-01-10.*zawodnik jest w trakcie obciążenia.*Rekomendacja: Do startu 18 dni/s)
+  w=(await o('Które interwały wykonała najlepiej?',piotr)).j
+  // Ania nie pokazała trenerowi pomiaru tego biegu, więc One nie oddaje mu powtórzeń. Czesław mówi to samo co ekran trenera: serii nie widać.
+  assert.deepEqual((await s.ok('pomiary',{cel:'ania',plan:1},piotr)).wpisy,[])
+  assert.match(w.tresc,/nie widzę jednostki z planu, która ma zapisaną serię powtórzeń/)
+  assert.doesNotMatch(w.tresc,/3:2\d\/km|powtórzeń, średnie|Tętno|Kadencja|Moc/,'powtórzenia Ani nie wychodzą do trenera bokiem')
+  assert.notEqual(w.zdrowie,true)
+  // Start rozmowy o zawodniku: bez odprawy, bez historii, bez pamięci. Kształt żądania jest ścisły.
+  const st=await s.ok('czeslawStart',{miejsce:'zawodnik',cel:'ania'},piotr)
+  assert.deepEqual([st.osobowosc,st.cel,st.pamiec,st.historia,st.odprawa],['trener','ania',false,[],null])
+  for(const [typ,q,sesja] of [['czeslawStart',{miejsce:'zawodnik'},piotr],['czeslawStart',{miejsce:'panel',cel:'ania'},piotr],['czeslaw',{tekst:'Forma?',miejsce:'zawodnik'},piotr],['czeslaw',{tekst:'Forma?',miejsce:'panel',cel:'ania'},piotr],
+    ['czeslaw',{tekst:'Forma?',miejsce:'zawodnik',cel:'../ania'},piotr],['czeslaw',{tekst:'Forma?',miejsce:'zawodnik',cel:['ania']},piotr],['czeslawStart',{miejsce:'zawodnik',cel:'ela'},ania],['czeslaw',{tekst:'Forma?',miejsce:'zawodnik',cel:'ela'},ania]])
+    // Zły kształt celu zatrzymuje albo bramka tożsamości serwera (403), albo silnik (400). Ważne, że nic nie przechodzi.
+    assert.ok([400,403].includes((await s.post(typ,q,sesja)).s),typ+' '+JSON.stringify(q))
+  // Nic z rozmów o Ani nie zostało w bazie Czesława ani w historii trenera.
+  const db=new DatabaseSync(s.pliki.klub,{readOnly:true})
+  t.after(()=>db.close())
+  const wBazie=()=>db.prepare("SELECT tekst FROM czeslaw_rozmowy WHERE osobowosc='trener'").all().map(r=>r.tekst)
+  assert.deepEqual([wBazie(),(await s.ok('czeslawHistoria',{},piotr)).wpisy],[[],[]])
+  // Trenerka bez relacji i trener pytający o nieistniejącą osobę: serwer odrzuca polecenie na bramce tożsamości, zanim Czesław cokolwiek przeczyta.
+  for(const r of [await o('Jak wygląda jej forma?',await x.wejdz('tola','trener')),await o('Jak wygląda jej forma?',piotr,'nieznana')]){
+    assert.equal(r.s,403)
+    assert.doesNotMatch(JSON.stringify(r.j),/CTL|Półmaraton|56 km/)
+  }
+  // Ania cofa trenerowi zgody: od następnego pytania Czesław nie mówi o niej nic. W pamięci nie ma czego odcinać, bo nic nie zapisał.
+  x.g.cofnijZgody('ania',{org:'bm',odbiorca:'piotr',zakresy:['plan','treningi']},'cofniecie-proba')
+  const po=await o('Jak wygląda jej forma przed półmaratonem?',await x.wejdz('piotr','trener'))
+  assert.equal(po.s,403,'po cofnięciu zgód serwer nie wpuszcza pytania o tę osobę')
+  assert.doesNotMatch(JSON.stringify(po.j),/CTL \d|TSB -|56 km|Półmaraton Wiosenny|46:40|Prognoza/)
+  assert.deepEqual(wBazie(),[])
+})
+
+test('pamięć ogólna trenera: zostaje tylko rozmowa, w której nie pada żaden zawodnik, także w pytaniu i w odmienionej formie',async()=>{
+  const odp={kontekst:{konto:'piotr',org:'bm',rola:'trener'},panelTrenera:{dzis:DZIS,liczba:2,bezZgody:0,osoby:[{id:'k1',nazwa:'Ania Kowalska',sygnaly:[]},{id:'k2',nazwa:'Ela',sygnaly:[]}]},
+    porannyBrief:{dzis:DZIS,osob:2,planDzis:[],planWczoraj:[],starty:[],uwaga:[]},rozmowy:{nowe:0,podopieczni:[]}}
+  const wykonaj=async(sesja,typ)=>odp[typ]?{s:200,j:structuredClone(odp[typ])}:{s:403,j:null}
+  const db=new DatabaseSync(':memory:'),cz=czeslaw({db,wykonaj}),pytaj=tekst=>cz.zapytaj('s',{osobowosc:'trener',tekst})
+  const wBazie=()=>db.prepare('SELECT tekst FROM czeslaw_rozmowy ORDER BY nr').all().map(w=>w.tekst)
+  // Odpowiedzi bez osób zostają.
+  await pytaj('Kto czeka na odpowiedź?')
+  await pytaj('Ilu mam podopiecznych?')
+  assert.deepEqual(wBazie(),['Kto czeka na odpowiedź?','Nikt nie czeka na Twoją odpowiedź.','Ilu mam podopiecznych?','Masz w zespole 2 osoby.'])
+  assert.deepEqual((await cz.historia('s',{osobowosc:'trener'})).map(w=>w.kto),['czlowiek','czeslaw','czlowiek','czeslaw'])
+  // Odpowiedź z nazwą zawodnika, pytanie z imieniem w odmianie albo z nazwiskiem: nic nie zostaje.
+  odp.porannyBrief.uwaga=[{id:'k2',nazwa:'Ela',sygnaly:[{rodzaj:'nagła przerwa'}]}]
+  assert.match((await pytaj('Kto wymaga uwagi?')).tresc,/Ela \(nagła przerwa\)/)
+  odp.porannyBrief.uwaga=[]
+  for(const tekst of ['Co słychać u Ani?','Czy Kowalskiej coś dolega?','A co z Elą, kto dziś trenuje?'])await pytaj(tekst)
+  assert.equal(wBazie().length,4,wBazie().slice(4).join(' | '))
+  // Rozmowa o konkretnej osobie nie zostaje nigdy, nawet gdy odpowiedź jest odmową.
+  // Serwer nie oddaje o tej osobie niczego. Czesław mówi, że nie ma dostępu, i nie odpowiada z danych zespołu, choć pytanie brzmi jak zespołowe.
+  odp.porannyBrief.uwaga=[{id:'k2',nazwa:'Ela',sygnaly:[{rodzaj:'nagła przerwa'}]}]
+  for(const tekst of ['Jak forma?','Kto wymaga uwagi?','Kto czeka na odpowiedź?'])
+    assert.deepEqual(await cz.zapytaj('s',{osobowosc:'trener',tekst,cel:'k1'}),{tresc:'Nie mam dziś dostępu do planu ani dziennika tego zawodnika.',zrodlo:'brak'},tekst)
+  odp.porannyBrief.uwaga=[]
+  assert.equal(wBazie().length,4)
+  // Zawodnik nie może podać celu, a cel o złym kształcie jest odrzucany przed jakimkolwiek odczytem.
+  odp.kontekst.rola='zawodnik'
+  await assert.rejects(cz.zapytaj('s',{osobowosc:'asystent',tekst:'Jak forma?',cel:'k2'}),e=>e.kod===400&&e.powod==='zly-cel')
+})
+

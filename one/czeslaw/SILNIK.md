@@ -185,3 +185,50 @@ po cofnięciu brak), próba Chromium `czeslaw` (części z podpisami). 26 celowy
 - Sprawdzenie roli w odczycie na żądanie jest drugą linią obrony i żadna próba nie umie go ominąć, żeby je sprawdzić.
 - Trener nie ma jeszcze tej analizy dla swojego zawodnika. To etap 3 i 4.
 
+## Etap 3: pamięć i osobowość
+
+**Głos (`czeslaw/glos.mjs`).** Czesław wita się zależnie od pory dnia w Warszawie, a na otwarcie okna daje odprawę: co dziś ważne,
+zanim padnie pierwsze pytanie. Na końcu lekkiej odpowiedzi może dodać jedno zdanie od siebie (`puenta`). Puenta jest osobnym polem,
+nie niesie liczb, jest stała dla osoby, dnia i pytania, i nie pojawia się przy zdrowiu, zmęczeniu, bólu, brakach danych, opuszczonych
+treningach, odmowie ani przy tekście modelu. Gdy Czesław nie wie, mówi to i podpowiada, o co można zapytać.
+
+**Odprawa trenera.** Pole `odprawa` w `czeslawStart`: ilu zawodników dziś trenuje, kto wymaga uwagi i z jakiego sygnału, czyj wczorajszy
+trening czeka na rozliczenie, najbliższe starty, kto czeka na odpowiedź, ile propozycji czeka na decyzję. Wszystko z porannego przeglądu
+One (`porannyBrief`), który sam wybiera osoby wymagające uwagi i pomija sygnały zdrowotne. Odprawa nie jest rozmową i nie jest zapisywana.
+Zawodnik dostaje własną: plan na dziś, kilometry tygodnia wobec celu, dni do startu.
+
+**Trener o jednym zawodniku.** Miejsce `zawodnik` z polem `cel` w `czeslawStart` i `czeslaw`. Silnik dopisuje `cel` do tych samych
+odczytów, z których korzysta zawodnik (forma, okres, odcinki, plan, dziennik, starty, rekordy, rok), a serwer sprawdza relację, zakresy
+i okres zgody dokładnie tak jak na ekranie trenera. Czesław nie mówi o zawodniku więcej, niż trener widzi: powtórzeń biegu, którego
+zawodnik trenerowi nie pokazał, nie ma także w odpowiedzi. Odpowiedź jest w trzeciej osobie, rady dla zawodnika znikają, zostają rady
+dla trenera. Sen, HRV, tętno, jedzenie i „co omówić z trenerem” nie istnieją w rozmowie trenera: reguły ich nawet nie pytają.
+Pytanie ogólne („co u niej?”) daje kartę: forma, kilometraż, plan tygodnia. Wejście: przycisk „Zapytaj Czesława o zawodnika”
+w widokach podopiecznego (Plan i wykonanie, Dziennik treningów, Profil sportowy, Forma i analiza).
+
+**Pamięć.**
+
+| Czyja rozmowa | Co zostaje | Jak długo |
+|---|---|---|
+| zawodnik | pytania i odpowiedzi, poza odpowiedziami z danymi o zdrowiu | 30 dni |
+| trener, ogólna | tylko rozmowa, w której nie pada żaden zawodnik, ani w pytaniu, ani w odpowiedzi | 30 dni |
+| trener o jednym zawodniku | nic | — |
+| recepcja, podcast, komentator | nic | — |
+
+Pamięć ogólna trenera jest oddzielona od kontekstu zawodników w najprostszy możliwy sposób: kontekst zawodnika w ogóle do niej nie
+trafia. Dzięki temu cofnięcie zgody nie zostawia w pamięci Czesława streszczeń, indeksów ani pamięci podręcznej, które trzeba by
+odszukać i odciąć, a ponowne nadanie zgody niczego starego nie odsłania. Rozpoznawanie osób w tekście trenera porównuje rdzenie słów
+z nazwami z jego zespołu (imiona się odmieniają); pomyłka w stronę ostrożności oznacza tylko, że rozmowa nie zostanie zapisana.
+
+**Sprawdzone.** `czeslaw-glos.test.mjs` (6 prób), trzy nowe próby w `czeslaw-sport.test.mjs` (trener o zawodniku na regułach i na
+prawdziwym serwerze, pamięć ogólna), odbiór 16 z pytaniami o cudzego zawodnika, próba Chromium `czeslaw` (odprawa, puenta, rozmowa
+trenera o zawodniku). 22 celowe uszkodzenia: 20 wykrytych, 2 równoważne (druga linia obrony w silniku, której żadna reguła nie omija).
+
+**Ograniczenia i decyzje dla Dyrektora.**
+- Rozmowa trenera o konkretnym zawodniku nie ma pamięci. Żeby ją dodać, potrzebna jest decyzja: czy taka rozmowa trafia do kopii danych
+  zawodnika, czy do kopii trenera, i co dzieje się z nią po ponownym nadaniu zgody. Do tej decyzji bezpieczniej jest nie zapisywać.
+- Odprawa nie mówi trenerowi o jego własnym treningu („masz dziś swoje 12 km”): w roli trenera Czesław nie czyta jego planu zawodnika.
+- Odprawa podaje rodzaje sygnałów, bez liczb. Liczby są w Zespole i w rozmowie o konkretnym zawodniku.
+- Zgłoszenia bólu nie wchodzą do odprawy ani do rozmowy. To dane o zdrowiu z osobną zgodą i osobnym ekranem.
+- Rozpoznawanie imion w pytaniu trenera jest przybliżone. Imię, którego nie ma w nazwie konta, nie zostanie rozpoznane.
+- Puent jest kilkanaście. Przy częstym użyciu będą się powtarzać.
+

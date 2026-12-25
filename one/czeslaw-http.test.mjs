@@ -24,7 +24,7 @@ async function uklad(t){
 test('okno rozmowy: start zależy od roli i miejsca, a rozmowa z kalendarza, treningu, profilu i panelu trenera odpowiada z danych pytającego',async t=>{
   const {x,s,ania}=await uklad(t)
   const start=await s.ok('czeslawStart',{miejsce:'ogolne'},ania)
-  assert.deepEqual(Object.keys(start).sort(),['historia','miejsce','osobowosc','pamiec','podpowiedzi','powitanie','propozycje'])
+  assert.deepEqual(Object.keys(start).sort(),['historia','miejsce','odprawa','osobowosc','pamiec','podpowiedzi','powitanie','propozycje'])
   assert.deepEqual([start.osobowosc,start.pamiec,start.historia,start.propozycje],['asystent',true,[],[]])
   // Każda podpowiedź z każdego miejsca ma odpowiedź lokalną: okno nigdy nie proponuje pytania, na które Czesław nie umie odpowiedzieć.
   for(const [sesja,miejsca] of [[ania,['ogolne','kalendarz','trening','profil']],[await x.wejdz('piotr','trener'),['ogolne','panel']],[await s.zaloguj('ewa','bm','wlasciciel'),['ogolne']]])for(const miejsce of miejsca){
@@ -47,10 +47,12 @@ test('okno rozmowy: start zależy od roli i miejsca, a rozmowa z kalendarza, tre
   // Pusty dziennik to też odpowiedź z danych: podpowiedź z okna nie kończy się na „nie wiem”.
   const ela=await x.wejdz('ela')
   assert.deepEqual(await s.ok('czeslaw',{tekst:'Jak wyglądał ostatni trening?',miejsce:'trening'},ela),{tresc:'W dzienniku nie masz jeszcze żadnego treningu.',zrodlo:'lokalna'})
-  // Trener: rozmowa nie jest zapisywana, a start mówi to wprost.
+  // Trener: w pamięci zostaje tylko rozmowa, w której nie pada żaden zawodnik. Tu każda odpowiedź mówi o zespole, więc historia jest pusta.
   const piotr=await x.wejdz('piotr','trener'),sp=await s.ok('czeslawStart',{miejsce:'panel'},piotr)
-  assert.deepEqual([sp.osobowosc,sp.pamiec,sp.historia],['trener',false,[]])
-  assert.deepEqual((await s.ok('czeslawHistoria',{},piotr)).wpisy,[])
+  assert.deepEqual([sp.osobowosc,sp.pamiec],['trener','ogolna'])
+  const pamietane=(await s.ok('czeslawHistoria',{},piotr)).wpisy.map(w=>w.tekst)
+  assert.ok(pamietane.includes('Nikt nie czeka na Twoją odpowiedź.'),'odpowiedź bez osób zostaje w pamięci ogólnej')
+  assert.doesNotMatch(pamietane.join(' '),/Konto|ania|ela/i,'w pamięci trenera nie ma żadnego zawodnika')
   // Miejsce to wyłącznie podpowiedź dla odpowiedzi: zawodnik nie dostanie panelu trenera, podając jego nazwę.
   const obce=await s.ok('czeslawStart',{miejsce:'panel'},ania)
   assert.deepEqual([obce.osobowosc,obce.podpowiedzi],['asystent',start.podpowiedzi])
@@ -149,7 +151,7 @@ test('poza laboratorium Czesława nie ma: serwer bez tożsamości laboratoryjnej
     assert.doesNotMatch(await r.text(),/Czesław|osobowosc|powitanie/)
   }
   assert.doesNotMatch(await (await fetch(origin+'/')).text(),/data-czeslaw/)
-  assert.deepEqual([...MIEJSCA],['ogolne','kalendarz','trening','profil','panel'])
+  assert.deepEqual([...MIEJSCA],['ogolne','kalendarz','trening','profil','panel','zawodnik'])
 })
 
 test('rola wyznacza osobowość i pamięć: ta sama osoba jako trener nie widzi w oknie swojej rozmowy zawodnika, a rola bez osobowości nie ma Czesława',async t=>{
@@ -158,7 +160,7 @@ test('rola wyznacza osobowość i pamięć: ta sama osoba jako trener nie widzi 
   // Ania dostaje w tej samej organizacji drugą rolę. Rozmowa należy do osobowości asystenta, nie do konta w ogóle.
   x.g.nadajRole('ewa',{org:'bm',konto:'ania',rola:'trener'})
   const jakoTrener=await x.wejdz('ania','trener'),st=await s.ok('czeslawStart',{miejsce:'panel'},jakoTrener)
-  assert.deepEqual([st.osobowosc,st.pamiec,st.historia],['trener',false,[]])
+  assert.deepEqual([st.osobowosc,st.pamiec,st.historia],['trener','ogolna',[]])
   assert.deepEqual((await s.ok('czeslawHistoria',{},jakoTrener)).wpisy,[])
   assert.match(JSON.stringify((await s.ok('czeslawStart',{miejsce:'ogolne'},await x.wejdz('ania'))).historia),/ROZMOWA-ZAWODNICZKI/)
   // Role, dla których nie ma osobowości, dostają odmowę, a nie błąd serwera ani cudzą osobowość.
