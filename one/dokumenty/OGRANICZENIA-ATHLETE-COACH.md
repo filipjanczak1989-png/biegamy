@@ -13,6 +13,8 @@
 - podkładu mapowego: trasa jest rysunkiem, bo podkład oznacza zewnętrznego dostawcę,
 - wykrywania powtórzeń na rowerze i osobnych bloków dla roweru i biegu w jednej jednostce: rower i bieg planuje się jako dwie jednostki tego samego dnia,
 - przekazania zawodnika innemu trenerowi jednym przyciskiem: robi to administrator przez role, a zgodę nadaje zawodnik,
+- prognoz wyniku poza 5 km, 10 km, półmaratonem i maratonem: dla innych dystansów metoda nie ma sprawdzonej podstawy,
+- osobnego filtra nieprzeczytanych wiadomości w zespole: są w „Rozmowy”, a filtr „bez odpowiedzi” pokazuje treningi czekające na komentarz,
 - samodzielnych tagów: ich rolę pełnią grupy, osoba może być w wielu.
 
 ## Decyzje dla Filipa

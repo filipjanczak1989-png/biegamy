@@ -105,6 +105,7 @@ async function js(expression){
   assert.ok(!w.exceptionDetails,expression)
   return w.result.value
 }
+// Wielkość liter należy do wyglądu: nagłówek pisany wersalikami to dalej ten sam nagłówek.
 async function ekran(t){
   for(let i=0;i<80;i++){
     if(await js("document.querySelector('main')!==null && !document.querySelector('main').inert && document.body.innerText.toLowerCase().includes("+JSON.stringify(t.toLowerCase())+")"))return

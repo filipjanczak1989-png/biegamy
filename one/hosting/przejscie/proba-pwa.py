@@ -101,7 +101,7 @@ with Popen(['node', '--no-warnings', 'serwer-probny.mjs'], cwd=Path(__file__).pa
             krok('nowy service worker przejmuje otwarty ekran', wymiana(p))
             krok('otwarty stary ekran nie znika podczas pisania', p.locator('#notatka').input_value() == 'niedokończona notatka')
             p.reload()
-            krok('po przeładowaniu jest One', czekaj(p, lambda: 'Mój tydzień' in tresc(p), 30000), p.url.removeprefix(url))
+            krok('po przeładowaniu jest One', czekaj(p, lambda: 'mój tydzień' in tresc(p).lower(), 30000), p.url.removeprefix(url))
             krok('bez hasła, na tym samym koncie', sesja(p)['user']['id'] == ala['id'] and p.evaluate("localStorage.getItem('one-konto')") is None)
             krok('sesja odnowiona w dawnym miejscu', sesja(p)['refresh_token'] != przed['refresh_token'])
             krok('zostaje tylko pamięć radia', pamieci(p) == ['biegamy-radio-v1'], str(pamieci(p)))
@@ -110,10 +110,10 @@ with Popen(['node', '--no-warnings', 'serwer-probny.mjs'], cwd=Path(__file__).pa
             # Ikona na telefonie otwiera stronę główną. Zakładki i stare powiadomienia prowadzą do dawnych ekranów.
             q = karta()
             q.goto(url)
-            krok('ikona otwiera One', czekaj(q, lambda: 'Mój tydzień' in tresc(q), 30000))
+            krok('ikona otwiera One', czekaj(q, lambda: 'mój tydzień' in tresc(q).lower(), 30000))
             for adres in ['/zawodnik.html?wpis=1', '/kalendarz.html', '/trener']:
                 q.goto(url + adres)
-                krok('dawny adres ' + adres + ' prowadzi do One', czekaj(q, lambda: 'Mój tydzień' in tresc(q), 30000))
+                krok('dawny adres ' + adres + ' prowadzi do One', czekaj(q, lambda: 'mój tydzień' in tresc(q).lower(), 30000))
             q.goto(url + '/index.html?reset=1')
             krok('link z e-maila o nowym haśle otwiera stronę konta', 'Konto BiegaMy.run' in q.content())
             q.goto(url + '/dla-fabianka.html')
@@ -121,7 +121,7 @@ with Popen(['node', '--no-warnings', 'serwer-probny.mjs'], cwd=Path(__file__).pa
             q.goto(url + '/privacy')
             krok('dokumenty działają dalej', 'Polityka' in q.title())
             q.goto(url)
-            czekaj(q, lambda: 'Mój tydzień' in tresc(q), 30000)
+            czekaj(q, lambda: 'mój tydzień' in tresc(q).lower(), 30000)
             k.set_offline(True)
             try:
                 q.reload()
@@ -166,7 +166,7 @@ with Popen(['node', '--no-warnings', 'serwer-probny.mjs'], cwd=Path(__file__).pa
             # Drugie przejście. Wylogowanie w One kończy też sesję starej aplikacji na tym telefonie.
             przelacz('one')
             p.goto(url)
-            czekaj(p, lambda: 'Mój tydzień' in tresc(p), 30000)
+            czekaj(p, lambda: 'mój tydzień' in tresc(p).lower(), 30000)
             krok('drugie przejście: następca wchodzi znowu', wymiana(p))
             p.goto(url + '/genesis#konto')
             p.get_by_role('button', name='Wyloguj', exact=True).click()

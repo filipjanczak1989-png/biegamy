@@ -39,8 +39,8 @@ export const POMIN=new Set(['obserwuj','wyjdz','odwolaj','wyloguj','zmien','demo
 // Polecenia, które odpowiadają dopiero na własny kształt żądania. Wspólne kształty dostałyby od nich 400, więc przegląd niczego by nie sprawdził.
 export const WLASNE_KSZTALTY=Object.freeze({
   trendy:cel=>[{cel,skala:'tydzien'},{cel,skala:'rok'},{skala:'tydzien'}],
-  wykonaniaJednostki:cel=>['Spokojny bieg','Bieg ciągły'].flatMap(typ=>[{cel,typ},{typ}]),
-  kalendarzZespolu:(cel,dzis)=>[{od:dzis,dni:7},{od:dzis,dni:28}],
+  wykonaniaJednostki:cel=>['Spokojny bieg','Bieg ciągły','Interwały'].flatMap(typ=>[{cel,typ},{typ}]),
+  kalendarzZespolu:(cel,dzis)=>[{od:dzis,dni:7},{od:dzis,dni:28},{od:'2026-12-14',dni:14}],
   zestawienieZespolu:(cel,dzis)=>[{od:dzis,do:dzis}]
 })
 // cel: osoba, o którą pyta niepowołana sesja. dodatkowe: własne kształty żądania próby (na przykład numer zajęć).
