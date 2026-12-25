@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="claude:search" content="BiegaMy One, trzy kierunki artystyczne: Tor, Światło, Numer. Działające prototypy oraz zrzuty przed i po.">
+<title>Trzy kierunki dla BiegaMy One</title>
+<style>
+@font-face{font-family:A;font-weight:100 900;font-stretch:62% 125%;src:url(fonty/archivo-latin-ext-standard-normal.woff2);unicode-range:U+0100-02FF,U+1E00-1EFF}
+@font-face{font-family:A;font-weight:100 900;font-stretch:62% 125%;src:url(fonty/archivo-latin-standard-normal.woff2);unicode-range:U+0000-00FF,U+2000-22FF}
+:root{--tlo:#e9eaed;--karta:#fff;--tekst:#07070a;--cichy:#54565f;--linia:#07070a26;--akcent:#b23c0b;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--tlo:#1b1c21;--karta:#07070a;--tekst:#f5f5f6;--cichy:#a9abb5;--linia:#ffffff2e;--akcent:#ff8f57;color-scheme:dark}}
+:root[data-theme=dark]{--tlo:#1b1c21;--karta:#07070a;--tekst:#f5f5f6;--cichy:#a9abb5;--linia:#ffffff2e;--akcent:#ff8f57;color-scheme:dark}
+*{box-sizing:border-box;margin:0;min-width:0}
+body{background:var(--tlo);color:var(--tekst);font:400 17px/1.55 A,sans-serif;padding:clamp(28px,5vw,72px) clamp(16px,4vw,56px)}
+body>*{max-width:1480px;margin-inline:auto}
+h1{font-size:clamp(34px,4.6vw,64px);line-height:1.02;letter-spacing:-.03em;font-weight:750;text-wrap:balance}
+h2{font-size:clamp(25px,2.6vw,36px);line-height:1.1;letter-spacing:-.02em;font-weight:700;margin-bottom:14px}
+h3{font-size:20px;font-weight:700;margin-bottom:6px}
+p{max-width:66ch;text-wrap:pretty}.cichy{color:var(--cichy)}
+header{margin-bottom:36px}header p{margin-top:16px;font-size:19px}
+section{margin-top:clamp(52px,7vw,96px)}
+button,a{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--akcent);outline-offset:2px}
+.panel{position:sticky;top:0;z-index:3;background:var(--tlo);padding:10px 0;display:flex;flex-wrap:wrap;gap:6px 28px;border-bottom:1px solid var(--linia)}
+.rzad{display:flex;overflow-x:auto;scrollbar-width:none}
+.rzad button{flex:none;min-height:46px;min-width:44px;padding:0 14px;border:0;background:none;cursor:pointer;white-space:nowrap;color:var(--cichy)}
+.rzad button[aria-pressed=true]{background:var(--tekst);color:var(--tlo);font-weight:650}
+.para{display:grid;gap:28px;margin-top:26px;align-items:start}
+.para.k{grid-template-columns:1fr 1fr}.para.t{grid-template-columns:repeat(2,minmax(0,390px));justify-content:center}
+.para.jeden{grid-template-columns:minmax(0,1100px);justify-content:center}.para.jeden.t{grid-template-columns:repeat(2,minmax(0,390px))}
+figcaption{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;font-weight:650}
+figcaption button{white-space:nowrap;min-height:44px;padding:0 16px;border:2px solid var(--tekst);background:none;cursor:pointer;font-weight:650}
+.kadr{overflow:hidden;background:var(--karta);position:relative}.kadr img{display:block;width:100%;height:auto}
+.kadr iframe{position:absolute;left:0;top:0;border:0;transform-origin:0 0}
+.trzy{display:grid;grid-template-columns:repeat(3,1fr);gap:36px}.trzy article{border-top:4px solid var(--tekst);padding-top:16px}.trzy p+p{margin-top:10px}
+.pion{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}.pion img{width:100%;display:block}
+ol{padding-left:22px;max-width:66ch}li+li{margin-top:10px}
+@media(max-width:900px){.panel{position:static}.para.k,.trzy{grid-template-columns:1fr}.para.t,.para.jeden.t{gap:12px}.pion{gap:10px}figcaption button{padding:0 12px}.para.zywo{grid-template-columns:1fr!important}.para.zywo figure:not(:last-child){display:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Trzy kierunki dla BiegaMy One</h1>
+<p>Polecam Tor. Wyrasta z Waszego logo i ze zdjęcia na bieżni, a jego kształt da się przenieść na kalendarz, trenera, studio i World. Poniżej porównasz każdy ekran z dzisiejszym wyglądem i uruchomisz go na żywo.</p>
+</header>
+
+<main>
+<div class="panel"><div class="rzad" data-g="k" aria-label="Kierunek"></div><div class="rzad" data-g="e" aria-label="Ekran"></div><div class="rzad" data-g="u" aria-label="Urządzenie"></div></div>
+<div id="para"></div>
+<p class="cichy" style="margin-top:22px">Po lewej prawdziwe zrzuty z laboratorium One i obecnej strony głównej. Laboratorium ma mało wpisów, dlatego wygląda pusto. Po prawej prototyp z wymyślonym, pełnym tygodniem. Różnica w ilości danych nie jest zasługą projektu.</p>
+
+<section><h2>Czym się różnią</h2><div class="trzy">
+<article><h3>Tor</h3><p>Tydzień to siedem torów na bieżni. Kilometry wypełniają tor, a u trenera każdy zawodnik ma własny. Pomarańcz jest nawierzchnią, nie ozdobą.</p><p class="cichy">Ryzyko: jest głośny. Długie formularze i czytanie potrzebują spokojniejszej wersji.</p></article>
+<article><h3>Światło</h3><p>Trening to ślad światła czołówki na zboczu. Przesuwasz palcem i widzisz tempo oraz tętno w danym miejscu.</p><p class="cichy">Ryzyko: ciemny nastrój spotyka się dziś w wielu aplikacjach sportowych. Rysunek na żywo kosztuje też najwięcej mocy telefonu.</p></article>
+<article><h3>Numer</h3><p>Dzisiejszy trening to numer startowy. Po biegu odrywasz odcinek „Zrobione”, a plan i wyniki czytasz jak listę z zawodów.</p><p class="cichy">Ryzyko: najczytelniejszy w tabelach, ale najmniej własny na stronie publicznej i w World.</p></article>
+</div></section>
+
+<section><h2>Pionowy ekran studia</h2><p style="margin-bottom:22px">1080 × 1920, ten sam odcinek treningu w trzech wersjach.</p><div class="pion">
+<figure><img loading="lazy" src="galeria/tor-studio-1080.webp" alt="Tor, ekran studia z odliczaniem"><figcaption>Tor</figcaption></figure>
+<figure><img loading="lazy" src="galeria/swiatlo-studio-1080.webp" alt="Światło, ekran studia z odliczaniem"><figcaption>Światło</figcaption></figure>
+<figure><img loading="lazy" src="galeria/numer-studio-1080.webp" alt="Numer, ekran studia z odliczaniem"><figcaption>Numer</figcaption></figure>
+</div></section>
+
+<section><h2>Co proponuję</h2><ol>
+<li>Tor jako kierunek całego One.</li>
+<li>Z Numeru biorę tabele wyników i odrywanie „Zrobione”. Najlepiej działają tam, gdzie Tor jest za głośny.</li>
+<li>Po Twojej zgodzie powstaje pełny system komponentów, a potem ekrany wchodzą do One po kolei, bez zmiany funkcji.</li>
+</ol></section>
+</main>
+<script type="module">
+const G={k:[['tor','Tor'],['swiatlo','Światło'],['numer','Numer']],e:[['dzis','Dziś'],['kalendarz','Kalendarz'],['aktywnosc','Aktywność'],['forma','Forma'],['trener','Coach Pro'],['studio','Studio'],['start','Strona publiczna']],u:[['1280','Komputer'],['390','Telefon']]}
+const stan={k:'tor',e:'dzis',u:innerWidth<900?'390':'1280'},naz=(g,v)=>G[g].find(x=>x[0]===v)[1],para=document.querySelector('#para')
+const kadr=(src,alt,u)=>`<div class="kadr"><img src="galeria/${src}-${u}.webp" alt="${alt}" width="${u==='390'?780:1920}" height="${u==='390'?1688:1200}"></div>`
+function pokaz(){
+  for(const g in G)document.querySelector(`[data-g=${g}]`).innerHTML=G[g].map(([v,n])=>`<button data-v="${v}" aria-pressed="${stan[g]===v}">${n}</button>`).join('')
+  const {k,e,u}=stan,bez=e==='studio'
+  para.className='para '+(u==='390'?'t':'k')+(bez?' jeden':'')
+  para.innerHTML=(bez?'':`<figure><figcaption>Obecnie</figcaption>${kadr('przed-'+e,'Obecny wygląd: '+naz('e',e),u)}</figure>`)+`<figure><figcaption><span>${naz('k',k)}</span><button data-zywo>Na żywo</button></figcaption>${kadr(k+'-'+e,naz('k',k)+': '+naz('e',e),u)}</figure>`
+}
+document.querySelector('.panel').onclick=x=>{const b=x.target.closest('button');if(!b)return;const g=b.parentNode.dataset.g;stan[g]=b.dataset.v;pokaz();document.querySelector(`[data-g=${g}] [aria-pressed=true]`).focus({preventScroll:true})}
+para.onclick=x=>{const b=x.target.closest('[data-zywo]');if(!b)return
+  const box=b.closest('figure').querySelector('.kadr'),stary=box.querySelector('iframe');if(stary){stary.remove();para.classList.remove('zywo');b.textContent='Na żywo';return}
+  para.classList.add('zywo');const f=document.createElement('iframe'),w=+stan.u,h=w===390?844:800;f.src=`${stan.k}/index.html#${stan.e}`;f.title='Działający prototyp '+naz('k',stan.k);f.style.cssText=`width:${w}px;height:${h}px;transform:scale(${box.clientWidth/w})`;box.append(f);b.textContent='Zatrzymaj'}
+addEventListener('resize',()=>{const f=para.querySelector('iframe');if(f)f.style.transform=`scale(${f.parentNode.clientWidth/+stan.u})`})
+pokaz()
+</script>
+</body>
+</html>
