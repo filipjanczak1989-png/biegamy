@@ -352,7 +352,7 @@ async function uruchom(){
     document.querySelector('#menu h1').textContent=z.nazwa.split(' · ')[1]
     ustaw()
   }
-  if(navigator.deviceMemory<=4)$('grafika').value='Low'
+  if(canvas.dataset.obraz==='procesor'||navigator.deviceMemory<=4)$('grafika').value='Low'
   swiat.jakosc($('grafika').value)
   ustaw()
   $('start').disabled=false

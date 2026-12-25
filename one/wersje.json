@@ -3,8 +3,8 @@
   "css/styl-biegamy.css": "ee45a46a5d5f9c634ace9c3a27ca326532a9abfa5641a477d7894b090bbba742",
   "logo_transparent.png": "688c3c9aa6011aa9f12aa07478dc8629bdacdfec74b53caf5c9a49c351d3cf09",
   "world/index.html": "ffa596c0138bef10716cffc588b5ece2fde0804b8f9c3c5a3bc823cffa999059",
-  "world/start.mjs": "bc12a796fd1c87e1335803701840186cea17c99e0664051bfa593b2b8052d85a",
-  "world/swiat.mjs": "9789a30d65b03e7cf624cfa5458fc3b4c2e8fddc7639e3fbdef8cc5104e7c08a",
+  "world/start.mjs": "d3ac558b9a385d9ce6e1906907839cc381c77e513278d03fbbfd89f2ec86c83c",
+  "world/swiat.mjs": "c8b6be87c4203503903011c100cb433b964eb703da89de7fd21935e615d3c0a2",
   "world/postac.mjs": "2b27d399dcd63d178afceb0e220ae0bb068665c23674e1a71b88b5f03e581b5c",
   "world/styl.css": "95738116c00c26afe72d0e3a8420f99ae9e7276449d8535ad5ef8a13f53e0326",
   "world/gra.mjs": "6a6bebb24c445ad889488c3e65274c4492f9d0c78950b584c977886b20237dfd",
@@ -27,5 +27,6 @@
   "js/odznaki-katalog.js": "9cdb12d571b1263824239dc572432821a35152e224055ca02ffe5207bc7d0f69",
   "supabase/functions/_shared/reguly-treningow.mjs": "0c13a6701b3c348fb69b451a5118f9a85cb776627c2d055c9134a88bf2ddb1a7",
   "world/portret.mjs": "93ebee17affdd70ae72be2351b2cde6fd0207297bb40eeb066743d784e57a827",
-  "world/trasy.mjs": "d8c0186bf57075839fe3d70a674de99317ec7b4af3922fae3f4f781a3fb2d824"
+  "world/trasy.mjs": "d8c0186bf57075839fe3d70a674de99317ec7b4af3922fae3f4f781a3fb2d824",
+  "world/jezioro.mjs": "78c8059f66fe7e953037c19305c4f97d709da9dff4753c5770e37b9928189ea3"
 }
