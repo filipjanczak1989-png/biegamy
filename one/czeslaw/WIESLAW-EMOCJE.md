@@ -58,6 +58,25 @@ Pola `nastroj` i `gest` to wcześniejszy, uboższy kontrakt (Astra Cloud II). Zo
 Stany `listening`, `motivating` i `surprised` są na liście, ale silnik ich dziś nie wysyła: `listening` należy do klienta (trwa,
 gdy człowiek pisze albo mówi), a dla dwóch pozostałych nie ma jeszcze reguł.
 
+## Jeden kontrakt z ekranami
+
+Postać w One ma dwanaście stanów (`stany.mjs`, `INTEGRACJA-ALIVE.md`). Tabela `Z_EMOCJI` zamienia emocję z silnika na stan, więc
+paczka grafiki dostaje jeden zestaw nazw, bez drugiego źródła prawdy:
+
+| emotion | stan postaci |
+|---|---|
+| `neutral` | `mowienie`, a przy „tego nie wiem” `namysl` |
+| `listening` | `sluchanie` |
+| `thinking` | `namysl` |
+| `smiling`, `amused`, `proud`, `surprised` | `radosc` |
+| `celebrating` | `gratulacje` |
+| `concerned` | `troska` |
+| `serious` | `ostrzezenie` |
+| `explaining` | `wyjasnianie` |
+| `motivating` | `motywowanie` |
+
+Okno w One pyta z `powierzchnia: "one"` i bierze stan właśnie stąd. Bez emocji (starszy klient) stan wynika z kształtu odpowiedzi.
+
 ## Prywatność
 
 - Emocja nie zawiera treści odpowiedzi, liczb ani żadnej danej o zdrowiu.

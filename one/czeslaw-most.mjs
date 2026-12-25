@@ -81,7 +81,8 @@ export function mostCzeslawa(uslugi,{krotki=4000,dlugi=20000}={}){
         const osobiste=powierzchnia===undefined||powierzchnia==='one'||powierzchnia==='next'
         const calosc=await cz.zapytaj(u,{osobowosc:o,tekst:q.tekst,miejsce:q.miejsce,osobiste,...(powierzchnia!==undefined?{powierzchnia}:{}),...(q.cel!==undefined?{cel:q.cel}:{})}),{notatka,...w}=calosc
         // Emocja idzie do warstwy animacji tylko razem z prezentacją, czyli gdy klient podał powierzchnię (także „one”).
-        return powierzchnia===undefined?{...w,...(notatka?{notatka}:{})}:{...dlaPowierzchni(w,powierzchnia),prezentacja:prezentacja(w,powierzchnia,cz.emocja(calosc))}
+        const dopisek=notatka&&(powierzchnia===undefined||powierzchnia==='one')?{notatka}:{}
+        return powierzchnia===undefined?{...w,...dopisek}:{...dlaPowierzchni(w,powierzchnia),...dopisek,prezentacja:prezentacja(w,powierzchnia,cz.emocja(calosc))}
       }
       if(typ==='czeslawHistoria'){
         if(!pola(q))throw blad(400)

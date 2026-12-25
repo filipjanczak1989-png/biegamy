@@ -192,7 +192,7 @@ test('ból i nagłe objawy: Wiesław nie ocenia, odsyła do ludzi, niczego nie z
   for(const tekst of ['Boli mnie kolano, co robić?','Mam kontuzję, przesuń dzisiejszy trening na sobotę','Czy z bólem łydki mogę dziś biec?']){
     const w=await pytaj(tekst)
     assert.deepEqual([w.zrodlo,w.zdrowie,w.propozycja],['brak',true,undefined],tekst)
-    assert.match(w.tresc,/przerwij.*lekarzowi lub fizjoterapeucie.*112.*Nie oceniam bólu/s,tekst)
+    assert.match(w.tresc,/[Pp]rzerwij.*lekarzowi lub fizjoterapeucie.*112.*Nie oceniam bólu/s,tekst)
   }
   for(const tekst of ['Mam ból w klatce piersiowej','Czuję duszność po biegu','Prawie zemdlałam na treningu','Nie mogę złapać oddechu']){
     const w=await pytaj(tekst)

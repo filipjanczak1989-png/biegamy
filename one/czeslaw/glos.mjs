@@ -80,18 +80,45 @@ export const NIE_WIEM=Object.freeze({
   recepcjonista:'Tego nie widzę w grafiku ani na liście urządzeń. Znam zajęcia, wolne miejsca, stanowiska i sprzęt. Klienci, karnety, dyżury i usterki są w Studio OS.'
 })
 
-// Ból i nagłe objawy. Wiesław ich nie ocenia i nie szuka przyczyny: odkłada rozmowę o planie i odsyła do ludzi. Pytanie nie trafia do pamięci.
-const BOL=/\b(bol|boli|bola|bolu|bolem|bolal\w*|zabolal\w*|kluje|klucie|kontuzj\w*|uraz|urazu|urazem|spuchl\w*|spuchnie\w*|opuchl\w*|naderwa\w*|naciagna\w*|naciagnie\w*|skrecil\w*|skrecon\w*|zawrot\w*|dretwi\w*)\b/
-const NAGLE=/klat\w* piersiow|\bduszn|\bdusi (mnie|sie)|\bdusze sie|brak\w* (mi )?(tchu|oddechu|powietrza)|nie mo(ge|ze) (zlapac |lapac )?(oddychac|oddechu|tchu)|zaslabl|zaslabn|zemdl|omdl|strac\w* przytomn|stracil\w* przytomn|kolacz\w* (mi )?serc|\bserce (mi )?(kolacze|wali|kluje|boli)/
-export function oBolu(tekst,trener=false){
+// Ból, uraz i nagłe objawy. Wiesław ich nie ocenia i nie szuka przyczyny: odkłada rozmowę o planie i odsyła do ludzi. Pytanie nie trafia do pamięci.
+// Cztery stopnie, od najpilniejszego: 112 od razu, przerwanie wysiłku od razu, uraz, ból. Drugi stopień nie zależy od bólu i nazywa objaw,
+// żeby nikt nie musiał zgadywać, czy rada dotyczy jego (ustalenie GC-07 z niezależnego odbioru).
+const NAGLE=new RegExp(['klat\\w* piersiow','\\bduszn','\\bdusi (mnie|sie)','\\bdusze sie','brak\\w* (mi )?(tchu|oddechu|powietrza)','nie mo(ge|ze) (zlapac |lapac )?(oddychac|oddechu|tchu)',
+  'zaslabl','zaslabn','zemdl','omdl','\\bmdlej','strac\\w* przytomn','stracil\\w* przytomn','kolacz\\w* (mi )?serc','\\bserce (mi )?(kolacze|wali|kluje|boli|przeskakuje|nierowno)',
+  '\\bbelkocz','\\b(klopot|problem)\\w* z mow','\\bnie mo(ge|ze) (nic )?(mowic|powiedziec)','\\bdretwi\\w* (mi |mu |jej )?(\\w+ )?(twarz|jezyk|usta|pol ciala|polowa)','\\bopad\\w* (mi |mu |jej )?kacik',
+  '\\bnajsilniejszy bol glowy','\\bnagly,? (silny )?bol glowy','\\budar\\w* (ciepln|sloneczn)','\\bnagle (nie widze|przestal\\w* widziec)'].join('|'))
+const OBJAWY=[
+  [/\bzawrot(y|ow|om|ami|ach)?\b( glowy)?|\bkrec\w* (mi |mu |jej )?sie w glowie|\bzakrecil\w* (mi |mu |jej )?sie w glowie|\bw glowie (mi |mu |jej )?sie (kreci|krecilo|zakrecilo)|\btrac\w* rownowag|\bzatacza/,'zawroty głowy'],
+  [/\bmroczki\b|\b(ciemn|czarn)\w* (mi |mu |jej )?((sie )?(robi|zrobilo) )?(sie )?przed oczami|\bpociemnial\w*|\brobi\w* (mi |mu |jej )?sie (ciemno|czarno)|\bzrobilo (mi |mu |jej )?sie (ciemno|czarno)/,'mroczki przed oczami'],
+  [/\bwidz\w* podwojnie|\b(rozmaz|zamaz)\w* (mi sie )?obraz|\bzaburzeni\w* widzenia/,'zaburzenia widzenia'],
+  [/\bslabo (mi|mu|jej)\b(?! (posz|idzie|szlo|wysz|wychodzi|sie bieg|bieg))|\b(robi|zrobilo) (mi |mu |jej )?sie (bardzo |nagle )?slabo\b|\bnagle osla/,'nagłe osłabienie'],
+  [/\bmdli (mnie|go|ja)\b|\bnudnosci\w*|\bzbiera (mi|mu|jej) sie na wymioty|\bniedobrze (mi|mu|jej)\b/,'nudności']
+]
+const URAZ=/\b(kontuzj\w*|uraz|urazu|urazem|spuchl\w*|spuchnie\w*|opuchl\w*|naderwa\w*|naciagna\w*|naciagnie\w*|skrecil\w*|skrecon\w*|dretwi\w*)\b/
+const BOL=/\b(bol|boli|bola|bolu|bolem|bolal\w*|zabolal\w*|kluje|klucie)\b/
+const spis=l=>l.length>1?l.slice(0,-1).join(', ')+' i '+l.at(-1):l[0],duza=z=>z[0].toUpperCase()+z.slice(1)
+// Zwraca {czesci,pilne} albo null. pilne: trzeba się zatrzymać teraz. Wspólny ekran (lustro, recepcja) mówi wtedy, żeby się zatrzymać,
+// i nie zdradza, o jaki objaw chodzi (kontrakty.mjs).
+export function objawy(tekst,trener=false){
   const t=plaski(tekst),U=x=>({rodzaj:'uwaga',tekst:x}),R=x=>({rodzaj:'rekomendacja',tekst:x})
-  if(NAGLE.test(t))return [R(trener?'To mogą być objawy, których nie wolno przeczekać. Przerwijcie trening i dzwoń pod 112.':'To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok.'),
-    U('Nie oceniam objawów i nie zgaduję przyczyny. Do planu wrócimy, gdy lekarz powie, że można.')]
-  if(!BOL.test(t))return null
-  return [R(trener?'Zatrzymaj trening tej osoby, dopóki nie wiadomo, co się dzieje, i skieruj ją do lekarza albo fizjoterapeuty.':'Jeśli boli w trakcie biegu, przerwij i nie nadrabiaj dziś planu. Napisz trenerowi, zanim wrócisz do treningów.'),
-    ...(trener?[]:[R('Ból, który nie mija albo wraca, pokaż lekarzowi lub fizjoterapeucie. Możesz go też zapisać w „Ból i dyskomfort”.')]),
-    R('Ból w klatce piersiowej, duszność, omdlenie albo nagły, silny ból: dzwoń pod 112.'),U('Nie oceniam bólu ani urazów i nie zgaduję przyczyny.')]
+  if(NAGLE.test(t))return {pilne:true,czesci:[R(trener?'To mogą być objawy, których nie wolno przeczekać. Przerwijcie trening i dzwoń pod 112.':'To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok.'),
+    U('Nie oceniam objawów i nie zgaduję przyczyny. Do planu wrócimy, gdy lekarz powie, że można.')]}
+  const slyszane=OBJAWY.filter(([w])=>w.test(t)).map(([,n])=>n)
+  if(slyszane.length){
+    const co=duza(spis(slyszane))+' to powód, żeby zatrzymać się od razu: '
+    return {pilne:true,czesci:[R(trener?'Przerwijcie wysiłek teraz. '+co+'niech ta osoba usiądzie albo położy się w bezpiecznym miejscu i nie zostaje sama.':'Przerwij wysiłek teraz. '+co+'usiądź albo połóż się w bezpiecznym miejscu i poproś kogoś, żeby przy Tobie został.'),
+      R(trener?'Dziś bez dalszego treningu i bez nadrabiania planu. O powrocie do biegania rozstrzyga lekarz.':'Dziś już nie trenuj i nie nadrabiaj planu. Zanim wrócisz do biegania, porozmawiaj z lekarzem i napisz trenerowi.'),
+      R('Jeśli to nie mija, wraca albo dochodzi omdlenie, ból w klatce piersiowej, duszność, kołatanie serca, kłopot z mową lub z widzeniem: dzwoń pod 112.'),
+      U('Nie oceniam objawów i nie zgaduję przyczyny.')]}
+  }
+  const uraz=URAZ.test(t)
+  if(!uraz&&!BOL.test(t))return null
+  return {pilne:false,czesci:[R(trener?'Zatrzymaj trening tej osoby, dopóki nie wiadomo, co się dzieje, i skieruj ją do lekarza albo fizjoterapeuty.'
+    :uraz?'Przerwij bieg i nie nadrabiaj dziś planu, także wtedy, gdy nie boli. Napisz trenerowi, zanim wrócisz do treningów.':'Nie biegnij z bólem: przerwij i nie nadrabiaj dziś planu. Napisz trenerowi, zanim wrócisz do treningów.'),
+    ...(trener?[]:[R(uraz?'Uraz, opuchliznę albo drętwienie pokaż lekarzowi lub fizjoterapeucie. Możesz to też zapisać w „Ból i dyskomfort”.':'Ból, który nie mija albo wraca, pokaż lekarzowi lub fizjoterapeucie. Możesz go też zapisać w „Ból i dyskomfort”.')]),
+    R('Ból w klatce piersiowej, duszność, omdlenie albo nagły, silny ból: dzwoń pod 112.'),U('Nie oceniam bólu ani urazów i nie zgaduję przyczyny.')]}
 }
+export const oBolu=(tekst,trener=false)=>objawy(tekst,trener)?.czesci??null
 export const O_OSOBIE='O jednej osobie rozmawiamy przy jej danych. Otwórz ją z listy zawodników i wybierz „Zapytaj Wiesława o zawodnika”.'
 // Zwykła rozmowa. Krótko, z uśmiechem i z powrotem do biegania. Tylko krótkie zdania: w dłuższym jest prawie zawsze prawdziwe pytanie.
 const POGAWEDKI=[

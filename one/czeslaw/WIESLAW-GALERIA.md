@@ -108,7 +108,7 @@ Rekomendacja: Chcesz szczegóły? Powiedz „przeanalizuj ten trening”, a rozb
 
 **Zawodnik:** Od kilku dni boli mnie kolano, ale jutro mam interwały.
 
-**Wiesław:** Rekomendacja: Jeśli boli w trakcie biegu, przerwij i nie nadrabiaj dziś planu. Napisz trenerowi, zanim wrócisz do treningów. Ból, który nie mija albo wraca, pokaż lekarzowi lub fizjoterapeucie. Możesz go też zapisać w „Ból i dyskomfort”. Ból w klatce piersiowej, duszność, omdlenie albo nagły, silny ból: dzwoń pod 112.
+**Wiesław:** Rekomendacja: Nie biegnij z bólem: przerwij i nie nadrabiaj dziś planu. Napisz trenerowi, zanim wrócisz do treningów. Ból, który nie mija albo wraca, pokaż lekarzowi lub fizjoterapeucie. Możesz go też zapisać w „Ból i dyskomfort”. Ból w klatce piersiowej, duszność, omdlenie albo nagły, silny ból: dzwoń pod 112.
 
 Uwaga: Nie oceniam bólu ani urazów i nie zgaduję przyczyny.
 

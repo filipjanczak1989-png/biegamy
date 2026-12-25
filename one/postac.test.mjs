@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
-import {STANY,ZASTEPSTWA,WSPOLNE,WARIANTY,najblizszy,naPowierzchni,stanOdpowiedzi,stanRozmowy,stanTreningu,stanDnia,stanZespolu,stanSytuacji,ileTrwa,wariant} from './czeslaw/stany.mjs'
+import {STANY,ZASTEPSTWA,WSPOLNE,WARIANTY,najblizszy,naPowierzchni,stanOdpowiedzi,stanRozmowy,stanTreningu,stanDnia,stanZespolu,stanSytuacji,ileTrwa,wariant,Z_EMOCJI} from './czeslaw/stany.mjs'
+import {EMOCJE} from './czeslaw/wieslaw.mjs'
 import {POZY,WYBORY,wybor,ustawWybor} from './widok-postaci.mjs'
 import {EKRANY} from './widok-obecnosci.mjs'
 import {RODZAJE_PODPOWIEDZI} from './czeslaw/proaktywny.mjs'
@@ -32,6 +33,12 @@ test('stan odpowiedzi bierze się z jej kształtu, a zdrowie i brak wiedzy wygry
   assert.equal(stanOdpowiedzi({zrodlo:'lokalna',propozycja:{}}),'wyjasnianie')
   assert.equal(stanOdpowiedzi({zrodlo:'lokalna',puenta:'x'}),'radosc')
   assert.equal(stanOdpowiedzi({zrodlo:'lokalna',tresc:'x'}),'mowienie')
+  // Jeden kontrakt emocji: każda emocja silnika ma stan, a objaw i zdrowie wygrywają także z nią.
+  const e=(emotion,o={})=>({zrodlo:'lokalna',tresc:'x',prezentacja:{emocja:{emotion}},...o})
+  assert.deepEqual(Object.keys(Z_EMOCJI).sort(),[...EMOCJE].sort())
+  assert.ok(Object.values(Z_EMOCJI).every(s=>STANY.includes(s)))
+  assert.deepEqual(['celebrating','amused','serious','neutral','constructor'].map(x=>stanOdpowiedzi(e(x))),['gratulacje','radosc','ostrzezenie','mowienie','mowienie'])
+  assert.deepEqual([stanOdpowiedzi(e('amused',{zdrowie:true})),stanOdpowiedzi(e('concerned',{zdrowie:true,zrodlo:'brak'})),stanOdpowiedzi(e('amused',{zdrowie:true,pilne:true})),stanOdpowiedzi(e('neutral',{zrodlo:'brak'}))],['troska','troska','ostrzezenie','namysl'])
   assert.deepEqual(['otwarcie','pisze','czeka','blad','zatwierdzono','odrzucono','cisza'].map(f=>stanRozmowy(f)),['powitanie','sluchanie','namysl','spoczynek','radosc','spoczynek','spoczynek'])
 })
 

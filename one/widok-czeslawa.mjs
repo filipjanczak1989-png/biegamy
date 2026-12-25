@@ -102,7 +102,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,pytani
     dymek('czlowiek',t)
     stan('czeka','Analizuję…')
     try{
-      const w=await api('czeslaw',{tekst:t,miejsce:m,...osoba})
+      const w=await api('czeslaw',{tekst:t,miejsce:m,powierzchnia:'one',...osoba})
       stan('odpowiedz','Odpowiedź gotowa',w)
       dymek('czeslaw',w.tresc,w.zrodlo,{czesci:w.czesci,zdrowie:w.zdrowie===true,puenta:w.puenta,wstep:w.wstep,notatka:w.notatka,world:w.world})
       // Odpowiedź przygotowała propozycję: lista pod rozmową pokazuje ją od razu, z przyciskami decyzji.

@@ -15,11 +15,15 @@ export function najblizszy(stan,jest){
 export const WSPOLNE=Object.freeze(['lustro','recepcja','robot'])
 export const naPowierzchni=(stan,powierzchnia='one')=>!STANY.includes(stan)?'spoczynek':WSPOLNE.includes(powierzchnia)&&['troska','ostrzezenie'].includes(stan)?'namysl':stan
 
-// Odpowiedź z silnika (koperta z KONTRAKTY.md). Kolejność ma znaczenie: zdrowie i brak wiedzy wygrywają z uśmiechem.
-// Ostrzeżenie to odpowiedź, która od uwagi się zaczyna. Uwaga na końcu zwykłego zestawienia jest jego częścią.
+// Jeden kontrakt emocji: silnik mówi, co czuje Wiesław (WIESLAW-EMOCJE.md), a tu emocja dostaje jeden z naszych dwunastu stanów.
+export const Z_EMOCJI=Object.freeze({neutral:'mowienie',listening:'sluchanie',thinking:'namysl',smiling:'radosc',amused:'radosc',proud:'radosc',celebrating:'gratulacje',concerned:'troska',serious:'ostrzezenie',explaining:'wyjasnianie',motivating:'motywowanie',surprised:'radosc'})
+// Odpowiedź z silnika (koperta z KONTRAKTY.md). Kolejność ma znaczenie: objaw, który każe się zatrzymać, i zdrowie wygrywają ze wszystkim,
+// a brak wiedzy z uśmiechem. Bez emocji rozstrzyga kształt odpowiedzi: ostrzeżenie to odpowiedź, która od uwagi się zaczyna.
+// Uwaga na końcu zwykłego zestawienia jest jego częścią.
 export function stanOdpowiedzi(o,powierzchnia='one'){
   const rodzaje=(Array.isArray(o?.czesci)?o.czesci:[]).map(c=>c?.rodzaj)
-  const stan=!o||o.zrodlo==='brak'?'namysl':o.zdrowie===true?'troska':rodzaje[0]==='uwaga'?'ostrzezenie':o.propozycja||o.world?'wyjasnianie':o.puenta?'radosc':rodzaje.length?'wyjasnianie':'mowienie'
+  const e=o?.prezentacja?.emocja?.emotion,emocja=typeof e==='string'&&Object.hasOwn(Z_EMOCJI,e)&&e!=='neutral'?Z_EMOCJI[e]:null
+  const stan=o?.pilne===true?'ostrzezenie':o?.zdrowie===true?emocja==='ostrzezenie'?emocja:'troska':emocja?emocja:!o||o.zrodlo==='brak'?'namysl':rodzaje[0]==='uwaga'?'ostrzezenie':o.propozycja||o.world?'wyjasnianie':o.puenta?'radosc':rodzaje.length?'wyjasnianie':'mowienie'
   return naPowierzchni(stan,powierzchnia)
 }
 // Rozmowa: co się właśnie dzieje w oknie. Błąd połączenia nie jest miną: postać wraca do spoczynku, a o błędzie mówi tekst.

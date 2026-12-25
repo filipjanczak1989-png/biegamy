@@ -15,7 +15,7 @@ import {odpowiedzZespolu,ostatnieWykonania} from './zespol.mjs'
 import {odpowiedzSportowa,tresc as trescCzesci,uloz} from './sport.mjs'
 import {rozpoznajDzialanie} from './dzialania.mjs'
 import {kiedyTrening,odpowiedzLokalna,komentarzWorld,poNiedzieli,zasadaTreningu,odpowiedzStudia} from './lokalne.mjs'
-import {O_OSOBIE,grzecznosc,oBolu,odprawa,pogawedka,powazna,SYGNALY_Z_TRESCI} from './glos.mjs'
+import {O_OSOBIE,grzecznosc,objawy,odprawa,pogawedka,powazna,SYGNALY_Z_TRESCI} from './glos.mjs'
 import {normalizuj,podziel,tematy,TEMATY} from './jezyk.mjs'
 import {stanyRozmow,dopelnij,watpliwosc} from './rozmowa.mjs'
 import {preferencje,rozpoznajPreferencje,konflikty,RODZAJE,DNI} from './preferencje.mjs'
@@ -194,7 +194,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         daj.kiedy=rozm.kiedy
         // Najpierw prośba o działanie: z rozmowy powstaje propozycja z konsekwencjami. Zapis nastąpi dopiero po zatwierdzeniu przez człowieka.
         // Ból ma pierwszeństwo przed planem, formą i każdą prośbą o zmianę.
-        const bol=o.dzialania?oBolu(T,k.rola!=='zawodnik'):null
+        const bol=o.dzialania?objawy(T,k.rola!=='zawodnik'):null
         if(bol)zBolu=true
         // Pamięć trwała: zdanie o preferencjach staje się propozycją zapamiętania. Pytanie „co o mnie pamiętasz” dostaje pełny obraz.
         // Ból i tak wygrywa: jego odpowiedź stoi pierwsza w kolejności poniżej.
@@ -235,7 +235,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         if(coPamieta||doPamieci)rozm.temat=null
         const dzialanie=o.dzialania&&!bol&&!wczesna&&!coPamieta&&!doPamieci?await rozpoznajDzialanie(oryginal,daj,{rola:k.rola,cel,dzis,kanon:T}):null
         let wynik=null
-        if(bol)wynik={tresc:trescCzesci(bol),zrodlo:'brak',czesci:uloz(bol),zdrowie:true}
+        if(bol)wynik={tresc:trescCzesci(bol.czesci),zrodlo:'brak',czesci:uloz(bol.czesci),zdrowie:true,...(bol.pilne?{pilne:true}:{})}
         else if(wczesna)wynik=wczesna
         else if(coPamieta&&!osobiste)wynik={tresc:'O tym, co pamiętam, rozmawiamy tylko w oknie Wiesława w One.',zrodlo:'brak'}
         else if(coPamieta){
@@ -329,7 +329,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         // Kilka pytań w jednej wiadomości: odpowiedzi po kolei, każda pod swoim pytaniem. Części nie mieszamy między pytaniami.
         const zrodla=new Set(odpowiedzi.map(w=>w.zrodlo)),p=odpowiedzi.find(w=>w.propozycja),wl=odpowiedzi.find(w=>w.world)
         wynik={tresc:odpowiedzi.map((w,i)=>(i+1)+'. '+w.tresc).join('\n\n'),zrodlo:zrodla.has('model')?'model':zrodla.has('lokalna')?'lokalna':'brak',
-          ...(odpowiedzi.some(w=>w.zdrowie)?{zdrowie:true}:{}),...(p?{propozycja:p.propozycja}:{}),...(wl?{world:wl.world}:{}),...(odpowiedzi.find(w=>w.ai)?{ai:odpowiedzi.find(w=>w.ai).ai}:{})}
+          ...(odpowiedzi.some(w=>w.zdrowie)?{zdrowie:true}:{}),...(odpowiedzi.some(w=>w.pilne)?{pilne:true}:{}),...(p?{propozycja:p.propozycja}:{}),...(wl?{world:wl.world}:{}),...(odpowiedzi.find(w=>w.ai)?{ai:odpowiedzi.find(w=>w.ai).ai}:{})}
       }
       delete wynik.dopytanie
       delete wynik.pusta

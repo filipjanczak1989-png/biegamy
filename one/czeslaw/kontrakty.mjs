@@ -12,7 +12,7 @@ const tylko=(o,...pola)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(
 // 1. Koperta odpowiedzi: to, co wraca z polecenia „czeslaw”. Zwraca listę błędów; pusta znaczy, że odpowiedź trzyma kontrakt.
 export function sprawdzOdpowiedz(o){
   const b=[]
-  if(!tylko(o,'tresc','zrodlo','czesci','puenta','wstep','zdrowie','propozycja','world','ai'))return ['nieznane pole albo zły kształt']
+  if(!tylko(o,'tresc','zrodlo','czesci','puenta','wstep','zdrowie','pilne','propozycja','world','ai'))return ['nieznane pole albo zły kształt']
   if(!napis(o.tresc,8000))b.push('tresc')
   if(!ZRODLA.includes(o.zrodlo))b.push('zrodlo')
   if(o.czesci!==undefined&&!(Array.isArray(o.czesci)&&o.czesci.length>0&&o.czesci.every(c=>tylko(c,'rodzaj','tekst')&&RODZAJE.includes(c.rodzaj)&&napis(c.tekst,2000))
@@ -21,6 +21,8 @@ export function sprawdzOdpowiedz(o){
   // Wstęp: jedno krótkie zdanie na otwarcie, bez liczb, tylko przy odpowiedzi z danych i nigdy przy zdrowiu.
   if(o.wstep!==undefined&&(!napis(o.wstep,80)||/\d/.test(o.wstep)||o.zdrowie===true||o.zrodlo!=='lokalna'))b.push('wstep')
   if(o.zdrowie!==undefined&&o.zdrowie!==true)b.push('zdrowie')
+  // pilne: trzeba się zatrzymać teraz. Zawsze razem ze zdrowiem.
+  if(o.pilne!==undefined&&!(o.pilne===true&&o.zdrowie===true))b.push('pilne')
   if(o.propozycja!==undefined&&!(tylko(o.propozycja,'id','opis')&&/^[0-9a-f]{32}$/.test(o.propozycja.id)&&napis(o.propozycja.opis,700)))b.push('propozycja')
   if(o.world!==undefined&&!(tylko(o.world,'metry','tempo','zrodlo')&&Number.isSafeInteger(o.world.metry)&&o.world.metry>0&&(o.world.tempo===null||Number.isFinite(o.world.tempo)&&o.world.tempo>0)&&['plan','domyslny'].includes(o.world.zrodlo)))b.push('world')
   if(o.ai!==undefined&&o.zrodlo!=='model')b.push('ai')
@@ -39,12 +41,14 @@ export const POWIERZCHNIE=Object.freeze({
   'robot':Object.freeze({nazwa:'Robot',prywatna:false,ekran:false,glos:true,zdrowie:false,propozycje:false,puenta:true,osobowosci:['asystent','komentator','recepcjonista']})
 })
 export const NA_SWOIM_EKRANIE='To powiem Ci na Twoim ekranie.'
+// Przy objawie, który każe się zatrzymać, samo odesłanie do telefonu byłoby niebezpieczne. Wspólny ekran mówi więc, co zrobić, bez nazwy objawu.
+export const ZATRZYMAJ_SIE='Zatrzymaj się teraz i poproś o pomoc kogoś obok. W nagłym wypadku dzwoń pod 112. Resztę powiem na Twoim ekranie.'
 // Odpowiedź dopasowana do powierzchni. Nie dodaje treści: może tylko ująć. Odpowiedź z danymi o zdrowiu na powierzchni, która ich
 // nie nosi, zamienia się w jedno zdanie bez żadnej liczby. Propozycja zostaje jako informacja, bez numeru do zatwierdzenia.
 export function dlaPowierzchni(odpowiedz,powierzchnia){
   const p=Object.hasOwn(POWIERZCHNIE,powierzchnia)?POWIERZCHNIE[powierzchnia]:null
   if(!p||sprawdzOdpowiedz(odpowiedz).length)return null
-  if(odpowiedz.zdrowie&&!p.zdrowie)return {tresc:NA_SWOIM_EKRANIE,zrodlo:'brak'}
+  if(odpowiedz.zdrowie&&!p.zdrowie)return {tresc:odpowiedz.pilne?ZATRZYMAJ_SIE:NA_SWOIM_EKRANIE,zrodlo:'brak'}
   const {puenta,propozycja,ai,...reszta}=odpowiedz
   // Tekst modelu poza prywatnym ekranem nie wychodzi: oznaczenie „wygenerowane przez model” musi być widoczne, a głos go nie niesie.
   if(odpowiedz.zrodlo==='model'&&!p.prywatna)return {tresc:NA_SWOIM_EKRANIE,zrodlo:'brak'}
