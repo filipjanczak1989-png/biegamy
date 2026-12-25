@@ -1,0 +1,73 @@
+// Most między serwerem One a silnikiem Czesława. Silnik nie zna HTTP. Tu powstaje jego jedyna droga do danych: polecenie wysłane
+// do tego samego serwera, tą samą sesją i rewizją, z którą przyszedł człowiek. Każde pytanie Czesława przechodzi więc przez te same
+// bramki co kliknięcie na ekranie: sesję, rewizję, zgody, zakresy, okresy zgody, wygaszanie. Nie ma drugiej ścieżki ani drugich uprawnień.
+// Czesław działa wyłącznie w laboratoryjnym One (serwer.mjs sprawdza tozsamosc.laboratorium).
+export const POLECENIA_CZESLAWA=Object.freeze(['czeslawStart','czeslaw','czeslawHistoria','czeslawZapomnij','czeslawPropozycje','czeslawZaproponuj','czeslawZatwierdz','czeslawOdrzuc'])
+export const MIEJSCA=Object.freeze(['ogolne','kalendarz','trening','profil','panel'])
+const OSOBOWOSC={zawodnik:'asystent',trener:'trener',wlasciciel:'recepcjonista',pracownik:'recepcjonista'}
+// Podpowiedzi zależą od miejsca, z którego człowiek otworzył rozmowę. Każda ma odpowiedź lokalną, więc działa bez modelu.
+const PODPOWIEDZI={
+  asystent:{ogolne:['Co mam dziś w planie?','Ile kilometrów w tym tygodniu?','Kiedy mam start?'],kalendarz:['Co mam dziś w planie?','Ile kilometrów w tym tygodniu?'],
+    trening:['Jak wyglądał ostatni trening?','Ile kilometrów w tym tygodniu?'],profil:['Jakie mam rekordy?','Kiedy mam start?']},
+  trener:{ogolne:['Kto wymaga uwagi?','Kto czeka na odpowiedź?','Kto dziś trenuje?'],panel:['Kto wymaga uwagi?','Kto czeka na odpowiedź?','Kto dziś trenuje?','Jakie są najbliższe starty?']},
+  recepcjonista:{ogolne:['Ile jest wolnych miejsc na zajęciach?','Jakie urządzenia są bez połączenia?']}
+}
+const POWITANIE={asystent:'Jestem Czesław. Odpowiadam z Twojego planu i dziennika. Czego nie ma w danych, tego nie wiem.',
+  trener:'Jestem Czesław. Mówię o zespole tyle, ile wolno Ci dziś zobaczyć.',recepcjonista:'Jestem Czesław. Znam grafik, stanowiska i urządzenia studia.'}
+const blad=kod=>Object.assign(Error('Czesław'),{kod})
+const pola=(q,...nazwy)=>q&&typeof q==='object'&&!Array.isArray(q)&&Object.keys(q).sort().join()===nazwy.sort().join()
+
+export function mostCzeslawa(uslugi){
+  if(typeof uslugi?.czeslaw!=='function')return null
+  // u: {id,rewizja,adres}. Silnik traktuje to jak nieprzezroczysty uchwyt sesji i tylko podaje dalej.
+  const wykonaj=async(u,typ,q)=>{
+    const r=await fetch(u.adres+'/v1',{method:'POST',signal:AbortSignal.timeout(4000),headers:{origin:u.adres,'content-type':'application/json'},
+      body:JSON.stringify({typ,q,sesja:u.id,rewizja:u.rewizja})})
+    return {s:r.status,j:r.status===200?await r.json().catch(()=>null):null}
+  }
+  const cz=uslugi.czeslaw({wykonaj})
+  const osobowosc=async u=>{
+    const k=await wykonaj(u,'kontekst',{}),o=OSOBOWOSC[k.j?.rola]
+    if(k.s!==200)throw blad(401)
+    if(!o)throw blad(403)
+    return o
+  }
+  const miejsce=m=>{if(!MIEJSCA.includes(m))throw blad(400);return m}
+  return {
+    typy:POLECENIA_CZESLAWA,
+    async polecenie(typ,u,q){
+      if(typ==='czeslawStart'){
+        if(!pola(q,'miejsce'))throw blad(400)
+        const m=miejsce(q.miejsce),o=await osobowosc(u),lista=await cz.osobowosci(u),pamiec=lista.find(x=>x.id===o).pamiec
+        return {osobowosc:o,miejsce:m,powitanie:POWITANIE[o],podpowiedzi:PODPOWIEDZI[o][m]??PODPOWIEDZI[o].ogolne,pamiec,
+          historia:pamiec?await cz.historia(u,{osobowosc:o,ile:20}):[],propozycje:await cz.propozycje(u)}
+      }
+      if(typ==='czeslaw'){
+        if(!pola(q,'miejsce','tekst'))throw blad(400)
+        return cz.zapytaj(u,{osobowosc:await osobowosc(u),tekst:q.tekst,miejsce:miejsce(q.miejsce)})
+      }
+      if(typ==='czeslawHistoria'){
+        if(!pola(q))throw blad(400)
+        return {wpisy:await cz.historia(u,{osobowosc:await osobowosc(u),ile:50})}
+      }
+      if(typ==='czeslawZapomnij'){
+        // Usunięcie wymaga wyraźnego potwierdzenia w żądaniu. Puste żądanie niczego nie kasuje.
+        if(!pola(q,'potwierdzam')||q.potwierdzam!==true)throw blad(400)
+        return cz.zapomnij(u,{})
+      }
+      if(typ==='czeslawPropozycje'){
+        if(!pola(q))throw blad(400)
+        return {propozycje:await cz.propozycje(u)}
+      }
+      if(typ==='czeslawZaproponuj'){
+        if(!pola(q,'dane','narzedzie'))throw blad(400)
+        return cz.zaproponuj(u,q)
+      }
+      if(typ==='czeslawZatwierdz'||typ==='czeslawOdrzuc'){
+        if(!pola(q,'id'))throw blad(400)
+        return typ==='czeslawZatwierdz'?cz.zatwierdz(u,q):cz.odrzuc(u,q)
+      }
+      throw blad(404)
+    }
+  }
+}

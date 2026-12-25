@@ -254,6 +254,15 @@ test('minimalizacja kontekstu: z odpowiedzi serwera zostają tylko pola z listy 
   assert.doesNotMatch(wyniki['zespol']+wyniki['poranny-przeglad'],/"tydzien"|"metry"|"forma"/,'zespół niesie nazwy i rodzaje sygnałów, bez liczb z dziennika')
 })
 
+test('odmowa to nie pusty wynik: gdy serwer nie odda dziennika, Czesław nie twierdzi, że dziennik jest pusty',async()=>{
+  const odp=odmowa=>async(sesja,typ)=>typ==='kontekst'?{s:200,j:{konto:'ania',org:'bm',rola:'zawodnik',nazwa:'Ania'}}:odmowa.includes(typ)?{s:403,j:null}:typ==='treningi'?{s:200,j:{dzis:'2026-12-25',treningi:[]}}:{s:403,j:null}
+  const pytaj=wykonaj=>czeslaw({db:new DatabaseSync(':memory:'),wykonaj}).zapytaj('sesja',{osobowosc:'asystent',tekst:'Jak wyglądał ostatni trening?'})
+  assert.equal((await pytaj(odp(['treningi']))).zrodlo,'brak')
+  assert.doesNotMatch((await pytaj(odp(['treningi']))).tresc,/nie masz/)
+  // Kontrola dodatnia: ten sam układ z pustym dziennikiem, który serwer oddał.
+  assert.deepEqual(await pytaj(odp([])),{tresc:'W dzienniku nie masz jeszcze żadnego treningu.',zrodlo:'lokalna'})
+})
+
 test('propozycja należy do konta, organizacji i roli: ta sama osoba w innej roli albo organizacji jej nie zatwierdzi',async()=>{
   let wykonane=0
   const p=propozycje(new DatabaseSync(':memory:')),trener={org:'bm',konto:'piotr',rola:'trener'},wykonaj=async()=>{wykonane++;return {s:200}}
@@ -269,7 +278,7 @@ test('propozycja należy do konta, organizacji i roli: ta sama osoba w innej rol
   assert.deepEqual([w.map(x=>x.status).sort(),wykonane],[['fulfilled','rejected'],1])
 })
 
-test('kontrola budowy: silnik nie zna bramy, dostawców ani sieci, nie jest podłączony do serwera i nie tworzy tabel w bazach One',()=>{
+test('kontrola budowy: silnik nie zna bramy, dostawców ani sieci; powstaje tylko w klubie, a serwer zna go tylko przez most',()=>{
   const katalog=new URL('czeslaw/',import.meta.url),pliki=readdirSync(katalog).filter(n=>n.endsWith('.mjs'))
   assert.deepEqual(pliki.sort(),['lokalne.mjs','narzedzia.mjs','osobowosci.mjs','pamiec.mjs','propozycje.mjs','router.mjs','silnik.mjs'])
   for(const n of pliki){
@@ -277,8 +286,12 @@ test('kontrola budowy: silnik nie zna bramy, dostawców ani sieci, nie jest pod�
     assert.doesNotMatch(tresc,/\bfetch\(|node:https?|node:net|process\.env|XMLHttpRequest|WebSocket|node:child_process/,n+' sięga do sieci albo środowiska')
     for(const [,z] of tresc.matchAll(/from\s+'([^']+)'/g))assert.ok(/^\.\/[a-z-]+\.mjs$/.test(z)||z==='node:crypto',n+' importuje spoza silnika: '+z)
   }
-  // Nic w produkcie jeszcze silnika nie woła: wpięcie do serwera wymaga rejestru izolacji, mapy danych i osobnego odbioru.
-  const one=new URL('./',import.meta.url)
-  const wolajacy=readdirSync(one,{recursive:true}).filter(n=>/\.(mjs|js|html)$/.test(n)&&!/(^|\/)(node_modules|next-lokalny|czeslaw)\//.test(n)&&!n.endsWith('.test.mjs')&&/czeslaw\/silnik\.mjs/.test(readFileSync(new URL(n,one),'utf8')))
-  assert.deepEqual(wolajacy,[])
+  // Silnik powstaje w jednym miejscu, na bazie klubu, a serwer rozmawia z nim wyłącznie przez most. Mapa danych zna obie tabele.
+  const one=new URL('./',import.meta.url),zrodla=readdirSync(one,{recursive:true}).filter(n=>/\.(mjs|js|html)$/.test(n)&&!/(^|\/)(node_modules|next-lokalny|czeslaw)\//.test(n)&&!n.endsWith('.test.mjs'))
+  const kto=wzor=>zrodla.filter(n=>wzor.test(readFileSync(new URL(n,one),'utf8'))).sort()
+  assert.deepEqual(kto(/czeslaw\/silnik\.mjs/),['klub.mjs'])
+  assert.deepEqual(kto(/czeslaw-most\.mjs/),['convergence/przeglad-odbioru.mjs','serwer.mjs'])
+  assert.match(readFileSync(new URL('serwer.mjs',one),'utf8'),/const czeslaw=tozsamosc\?\.laboratorium\?mostCzeslawa\(uslugi\):null/,'Czesław poza laboratorium')
+  const mapa=readFileSync(new URL('convergence/mapa-danych.mjs',one),'utf8')
+  for(const t of ['czeslaw_rozmowy','czeslaw_propozycje'])assert.match(mapa,new RegExp(t+':\\{kolumny:'),t)
 })

@@ -11,6 +11,7 @@ import {jadlospis} from './jadlospis.mjs'
 import {warsztat} from './warsztat.mjs'
 import {zespol} from './zespol-trenera.mjs'
 import {dziennikBolu} from './bol.mjs'
+import {czeslaw as silnikCzeslawa} from './czeslaw/silnik.mjs'
 import {porownywarka} from './porownywarka.mjs'
 import {profilSportowy} from './profil-sportowy.mjs'
 import {analiza} from './analiza.mjs'
@@ -463,6 +464,6 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona,telefon=null}={})
         return {zapisano:true,powtorzenie:!wynik.changes}
       }
     }
-    return {zegarek:zegarek&&(host=>zegarek({db,importy,terminy:kalendarz,...host})),dawne:host=>dawne({db,importy,aktywnosci,terminy:kalendarz,starty:samemu.starty,...host}),importy,wyniki,wykonaj,medale,koryguj,korekty,terminy:kalendarz,rozmowy:dziennikRozmow,plan:planOsoby,rozmowyOsob,ustawienia,telefon:naTelefon.aktywne,trener:{...szkice.polecenia,...grupaTrenera.polecenia,...bole.polecenia,...porownania.polecenia,...oSobie.polecenia,...analizy.polecenia,...samemu.polecenia,...oZawodach.polecenia,...rozmowyOsob.polecenia,...ustawienia.polecenia,...naTelefon.polecenia,...dziennikJedzenia(db,{dzien:dzienJedzenia}).polecenia,...jadlospis(db).polecenia},aktywnosci,sesje:historiaSerii(db,wpis,medal),zamknij(){grupaTrenera.zamknij();db.close()}}
+    return {czeslaw:host=>silnikCzeslawa({db,...host}),zegarek:zegarek&&(host=>zegarek({db,importy,terminy:kalendarz,...host})),dawne:host=>dawne({db,importy,aktywnosci,terminy:kalendarz,starty:samemu.starty,...host}),importy,wyniki,wykonaj,medale,koryguj,korekty,terminy:kalendarz,rozmowy:dziennikRozmow,plan:planOsoby,rozmowyOsob,ustawienia,telefon:naTelefon.aktywne,trener:{...szkice.polecenia,...grupaTrenera.polecenia,...bole.polecenia,...porownania.polecenia,...oSobie.polecenia,...analizy.polecenia,...samemu.polecenia,...oZawodach.polecenia,...rozmowyOsob.polecenia,...ustawienia.polecenia,...naTelefon.polecenia,...dziennikJedzenia(db,{dzien:dzienJedzenia}).polecenia,...jadlospis(db).polecenia},aktywnosci,sesje:historiaSerii(db,wpis,medal),zamknij(){grupaTrenera.zamknij();db.close()}}
   }catch(e){db.close();throw e}
 }

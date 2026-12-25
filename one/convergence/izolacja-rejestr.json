@@ -33,6 +33,15 @@
   "one:celTygodnia": [
    "beta"
   ],
+  "one:czeslawHistoria": [
+   "beta"
+  ],
+  "one:czeslawPropozycje": [
+   "beta"
+  ],
+  "one:czeslawStart": [
+   "beta"
+  ],
   "one:decyzjePlanu": [
    "pelny"
   ],
@@ -233,6 +242,11 @@
   "one:cofnijWdrozenie": "zmienia",
   "one:cyklGrafiku": "zmienia",
   "one:czekaj": "zmienia",
+  "one:czeslaw": "zmienia",
+  "one:czeslawOdrzuc": "zmienia",
+  "one:czeslawZapomnij": "zmienia",
+  "one:czeslawZaproponuj": "zmienia",
+  "one:czeslawZatwierdz": "zmienia",
   "one:czyKod": "bez-znacznika",
   "one:dawne": "bez-znacznika",
   "one:decyzjaBiegu": "zmienia",

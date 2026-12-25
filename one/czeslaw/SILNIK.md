@@ -68,3 +68,45 @@ Mutacje, uruchomione ręcznie: 19 wzorców. 15 wykrytych od razu. Trzy pokazały
 7. **Propozycje tworzy dziś wywołujący, nie Czesław z rozmowy.** Mechanizm zatwierdzania jest gotowy; reguł, które same proponują zmianę planu na podstawie danych, nie ma.
 8. **Studio:** stan urządzeń pochodzi z `studio.sprzet`; rezerwacje pojedynczych osób są pominięte celowo.
 9. **Bez prób Chromium**, bo nie ma ekranu.
+
+## Etap 1 operacji „Alive”: Czesław wpięty w laboratoryjne One
+
+Stan na dane syntetyczne, bez modeli i bez płatnych usług. Poza laboratorium (`tozsamosc.laboratorium`) poleceń, strony i przycisków nie ma.
+
+**Jak jest podłączony.** `klub.mjs` tworzy silnik na bazie klubu (tabele `czeslaw_rozmowy`, `czeslaw_propozycje`). `serwer.mjs` zna go tylko
+przez `czeslaw-most.mjs`. Most nie ma własnej drogi do danych: każde pytanie silnika jest poleceniem HTTP do tego samego serwera, sesją
+i rewizją człowieka, który pyta. Nie ma drugiego systemu kont, ról ani zgód. Osobowość wynika z roli w sesji, a nie z żądania.
+
+**Polecenia** (`POST /v1`, wszystkie pod kontrolą rewizji):
+
+| Polecenie | Pola | Co robi |
+|---|---|---|
+| `czeslawStart` | `miejsce` | powitanie, podpowiedzi dla miejsca, historia (jeśli osobowość ma pamięć), czekające propozycje |
+| `czeslaw` | `miejsce`, `tekst` | odpowiedź; `zrodlo`: `lokalna`, `model` albo `brak` |
+| `czeslawHistoria` | — | własna rozmowa, do 50 wpisów |
+| `czeslawZapomnij` | `potwierdzam: true` | usuwa własną rozmowę |
+| `czeslawPropozycje` | — | własne czekające propozycje |
+| `czeslawZaproponuj` | `narzedzie`, `dane` | zapisuje propozycję; niczego nie zmienia |
+| `czeslawZatwierdz`, `czeslawOdrzuc` | `id` | decyzja człowieka; zatwierdzenie wykonuje zwykłe polecenie serwera jego sesją |
+
+Miejsca: `ogolne`, `kalendarz`, `trening`, `profil`, `panel`. Miejsce wybiera tylko podpowiedzi i odpowiedź domyślną. Nie daje uprawnień.
+
+**Okno rozmowy.** `widok-czeslawa.mjs`. Wejścia: pozycja „Czesław” w menu zawodnika i w panelu trenera oraz przycisk „Zapytaj Czesława”
+w sekcjach Plan i wykonanie (kalendarz), Dziennik treningów, Profil sportowy, Poranny przegląd i Zespół. Odpowiedź jest zawsze zwykłym
+tekstem z podpisem źródła. Propozycje mają przyciski Zatwierdź i Odrzuć. To jedyne miejsce, w którym Czesław cokolwiek zmienia.
+
+**Dane osobowe.** Obie tabele są w `convergence/mapa-danych.mjs`: rozmowa i własne propozycje trafiają do kopii danych, a usunięcie konta
+kasuje rozmowę, własne propozycje i propozycje innych osób, które tej osoby dotyczą. Rozmowa żyje 30 dni, propozycja czeka dobę,
+rozstrzygnięte propozycje znikają po 30 dniach. Rozmowa trenera nie jest zapisywana.
+
+**Rejestr izolacji.** Osiem poleceń w `convergence/izolacja-rejestr.json`: trzy odczyty ze znacznikiem (odbiór 12 potwierdza), pięć
+jako zmieniające. Limit odczytów bez podłożonych danych bez zmian.
+
+**Sprawdzone.** `czeslaw-http.test.mjs` (5 prób), odbiór 16 w `privacy-odbior.test.mjs` (obcy zawodnik, trener bez relacji, właściciel,
+trener z obcej organizacji i trener z relacją nie dostają rozmowy ani cudzych propozycji żadnym poleceniem; kopia; usunięcie co do bajtu),
+`convergence-usuwanie.test.mjs` z wierszami obu tabel, próba Chromium `czeslaw` (`convergence/proba-czeslawa.py`).
+
+**Czego jeszcze nie ma.** Propozycje tworzy wywołujący, a nie rozmowa (etap 4). Rozumienie pytań to nadal reguły (etap 2). Trener nie
+ma pamięci, a rozmowa trenera o jednym zawodniku nie ma jeszcze osobnego kontekstu (etap 3). Przycisk „Zapytaj Czesława” jest dlatego
+tylko we własnych widokach, nie w widoku cudzego zawodnika.
+

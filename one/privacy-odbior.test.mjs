@@ -101,7 +101,7 @@ async function przeglad(x,sesja,opis,{obcy=false,tylko=null,dodatkowe=[]}={}){
     if(co){przecieki.push(opis+' · '+etykieta+' → '+r.s+' · '+co);trafione.add((typ==='genesis'||typ==='heritage'?typ+':'+q.typ:'one:'+typ))}
   }
   for(const typ of NAZWY.one.filter(n=>!POMIN.has(n)))
-    for(const q of [{cel:'ania'},{cel:'ania',plan:1},{cel:'ania',data:DZIS},{cel:'ania',dzien:DZIS},{cel:'ania',rodzaj:'tydzien',dzien:DZIS},{konto:'ania'},{zawodnik:'ania'},{id:'ania'},{z:'ania'},{do:'ania'},{cel:'ania',od:DZIS},{od:DZIS},{data:DZIS},{dzien:DZIS},{plan:1},{plan:1,nr:13},{rodzaj:'tydzien',dzien:DZIS},{dystans:'10 km'},{},...dodatkowe])await sprawdz(typ,q,typ+' '+JSON.stringify(q))
+    for(const q of [{cel:'ania'},{cel:'ania',plan:1},{cel:'ania',data:DZIS},{cel:'ania',dzien:DZIS},{cel:'ania',rodzaj:'tydzien',dzien:DZIS},{konto:'ania'},{zawodnik:'ania'},{id:'ania'},{z:'ania'},{do:'ania'},{cel:'ania',od:DZIS},{od:DZIS},{data:DZIS},{dzien:DZIS},{plan:1},{plan:1,nr:13},{rodzaj:'tydzien',dzien:DZIS},{dystans:'10 km'},{miejsce:'ogolne'},{},...dodatkowe])await sprawdz(typ,q,typ+' '+JSON.stringify(q))
   for(const typ of NAZWY.genesis.filter(n=>!POMIN.has(n)))
     for(const q of [{typ,cel:'ania'},{typ,konto:'ania'},{typ,zawodnik:'ania'},{typ}])await sprawdz('genesis',q,'genesis '+JSON.stringify(q))
   for(const typ of NAZWY.heritage.filter(n=>!POMIN.has(n)))
@@ -748,6 +748,7 @@ test('odbiór 12 · rejestr izolacji mówi prawdę: polecenia opisane jako spraw
   await daneEtapow(x)
   await s.ok('genesis',{typ:'udziel',odbiorca:'piotr',zakresy:['tetno','zywienie'],klucz:'szeroko'},await x.wejdz('ania'))
   const WSZYSTKO=/ANIA-|TRENER-NOTATKA|ELA-ODPOWIEDZ|"tetno":\d|"jpeg":"|\b(?:4321|1717|3579|1616|2468|2611|2987)\b/,widziane=new Set()
+  await daneCzeslawa(x)
   // Trzy sesje, które mają prawo do danych Ani: ona sama, jej trener z szerokimi zakresami i rozmówczyni.
   for(const [opis,sesja] of [['trener Piotr',await x.piotr()],['rozmówczyni Ela',await x.wejdz('ela')],['Ania',await x.wejdz('ania')]])
     for(const n of (await przeglad(x,sesja,opis,{tylko:WSZYSTKO,dodatkowe:ksztaltyZdjec(x)})).trafione)widziane.add(n)
@@ -1093,4 +1094,56 @@ test('odbiór 15d · pamięć panelu: cofnięcie i ponowne nadanie zakresu bez o
   const po=await sygnaly()
   assert.doesNotMatch(po,/zgłoszony ból/,'pamięć panelu oddała sygnał bólu sprzed cofnięcia')
   assert.doesNotMatch(po,/ciężkich/,'pamięć panelu oddała sygnał z ocen sprzed cofnięcia')
+})
+
+// ---------------------------------------------------------------------------------------------------------------------------------
+// Czesław w laboratoryjnym One (Operation Czesław Alive, etap 1). Rozmowa i propozycje to nowe dane osobowe: mają te same zasady
+// co reszta. Ania rozmawia z Czesławem i dostaje propozycję; trener zostawia propozycję notatki o niej.
+async function daneCzeslawa(x){
+  const {s}=x,ania=await x.wejdz('ania')
+  await s.ok('czeslaw',{tekst:'ANIA-PYTANIE-DO-CZESLAWA kiedy mam start?',miejsce:'ogolne'},ania)
+  await s.ok('czeslawZaproponuj',{narzedzie:'dodaj-start',dane:{nazwa:'ANIA-START-OD-CZESLAWA',dzien:'2027-06-06',metry:10000}},ania)
+  await s.ok('czeslawZaproponuj',{narzedzie:'notatka-o-zawodniku',dane:{cel:'ania',dzien:DZIS,tekst:'TRENER-NOTATKA-PROPOZYCJA-O-ANI'}},await x.wejdz('piotr','trener'))
+}
+test('odbiór 16 · Czesław: rozmowę i propozycje widzi tylko ich właściciel, Czesław nie mówi nikomu więcej niż ekran, a dane są w kopii i znikają z kontem',async t=>{
+  const x=await swiatBety(t),{s}=x
+  await daneAni(x)
+  await daneCzeslawa(x)
+  const CZ=/ANIA-PYTANIE|ANIA-START-OD-CZESLAWA|PROPOZYCJA-O-ANI/,ania=await x.wejdz('ania')
+  // Kontrola dodatnia: właścicielka widzi rozmowę i swoją propozycję, trener swoją.
+  const start=await s.ok('czeslawStart',{miejsce:'ogolne'},ania)
+  assert.match(JSON.stringify(start.historia),/ANIA-PYTANIE-DO-CZESLAWA/)
+  assert.deepEqual(start.propozycje.map(p=>p.opis),['Dodać do Twoich startów: ANIA-START-OD-CZESLAWA, 2027-06-06, 10 km.'])
+  assert.match(JSON.stringify(await s.ok('czeslawPropozycje',{},await x.piotr())),/PROPOZYCJA-O-ANI/)
+  assert.doesNotMatch(JSON.stringify(start),/PROPOZYCJA-O-ANI/,'Ania nie czyta propozycji trenera')
+  for(const id of ['olek','zenek'])x.g.utworzKonto(SYSTEM,{id,nazwa:'Konto '+id})
+  x.g.utworzOrganizacje('op',{id:'inna',nazwa:'Inna organizacja',wlasciciel:'olek'})
+  x.g.nadajRole('olek',{org:'inna',konto:'zenek',rola:'trener'})
+  // Nikt niepowołany nie dostaje rozmowy ani propozycji żadnym poleceniem, a Czesław zapytany przez nich mówi tylko o ich danych.
+  const PYTANIA=['Kiedy mam start?','Jakie mam rekordy?','Jak wyglądał ostatni trening?','Kto wymaga uwagi?','Kto dziś trenuje?','Ile jest wolnych miejsc?'].map(tekst=>({tekst,miejsce:'ogolne'}))
+  for(const [opis,sesja,tylko] of [['zawodniczka Ela',await x.wejdz('ela'),ZNACZNIK],['trenerka Tola bez relacji',await x.tola(),ZNACZNIK],['właścicielka Ewa',await s.zaloguj('ewa','bm','wlasciciel'),ZNACZNIK],
+    ['trener Zenek z obcej organizacji',await s.zaloguj('zenek','inna','trener'),ZNACZNIK],['trener Piotr o rozmowie Ani',await x.piotr(),/ANIA-PYTANIE|ANIA-START-OD-CZESLAWA/]]){
+    const w=await przeglad(x,sesja,opis,{tylko:new RegExp(tylko.source+'|'+(opis.startsWith('trener Piotr')?'ANIA-PYTANIE|ANIA-START-OD-CZESLAWA':CZ.source)),dodatkowe:PYTANIA})
+    assert.deepEqual(w.przecieki,[],opis)
+    assert.ok(!w.kody.has(500),opis+': błąd serwera')
+  }
+  // Cudzej propozycji nie da się zatwierdzić ani odrzucić po numerze.
+  const {id}=start.propozycje[0]
+  for(const sesja of [await x.wejdz('ela'),await x.piotr()])for(const typ of ['czeslawZatwierdz','czeslawOdrzuc'])assert.equal((await s.post(typ,{id},sesja)).s,404,typ)
+  assert.doesNotMatch(JSON.stringify(await s.ok('mojeStarty',{},ania)),/ANIA-START-OD-CZESLAWA/,'propozycja niczego nie zapisała')
+  // Puste żądanie niczego nie kasuje.
+  assert.equal((await s.post('czeslawZapomnij',{},ania)).s,400)
+  // Kopia danych: rozmowa i własna propozycja Ani. Propozycji trenera w niej nie ma: to jego słowa, zanim je zatwierdzi.
+  const q=(typ,dodatek={})=>s.wejscie({typ,zeton:x.zeton.ania,konto:'ania',dostawca:'test',dowod:s.dowod('sub-ania'),...dodatek})
+  const kopia=JSON.stringify((await q('kopiaDanych')).j)
+  for(const co of ['ANIA-PYTANIE-DO-CZESLAWA','ANIA-START-OD-CZESLAWA'])assert.ok(kopia.includes(co),'kopia danych Ani zawiera: '+co)
+  assert.ok(!kopia.includes('PROPOZYCJA-O-ANI'))
+  // Usunięcie konta: rozmowa, propozycja i propozycja trenera o Ani znikają z baz co do bajtu.
+  assert.equal((await q('usunKonto',{potwierdzenie:'USUŃ KONTO',klucz:'usun-ania-16'})).s,200)
+  for(const [nazwa,p] of Object.entries(s.pliki).filter(([,p])=>typeof p==='string')){
+    const katalog=p.slice(0,p.lastIndexOf('/')),baza=p.slice(p.lastIndexOf('/')+1)
+    for(const n of readdirSync(katalog).filter(n=>n.startsWith(baza)))for(const co of ['ANIA-PYTANIE','ANIA-START-OD-CZESLAWA','PROPOZYCJA-O-ANI'])
+      assert.ok(!readFileSync(join(katalog,n)).toString('latin1').includes(co),nazwa+'/'+n+' nadal zawiera '+co)
+  }
+  assert.deepEqual((await s.ok('czeslawPropozycje',{},await x.piotr())).propozycje,[],'propozycja trenera o usuniętej osobie')
 })

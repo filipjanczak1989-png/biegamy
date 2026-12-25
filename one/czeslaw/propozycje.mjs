@@ -25,6 +25,7 @@ export function propozycje(db,{zegar=Date.now}={}){
     zaproponuj(k,narzedzie,dane){
       const w=sprawdzPropozycje(narzedzie,k.rola,dane)
       if(!w.n)throw blad(w.kod,w.powod)
+      stare.run(zegar()-30*WAZNOSC)
       if(ile.get(k.org,k.konto,swieze()).n>=LIMIT_CZEKAJACYCH)throw blad(429,'za-duzo-propozycji')
       const id=randomBytes(16).toString('hex'),opis=w.n.opis(dane)
       dodaj.run(k.org,k.konto,k.rola,id,narzedzie,w.n.typ,JSON.stringify(w.n.polecenie(dane)),opis,zegar())

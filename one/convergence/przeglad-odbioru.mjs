@@ -3,6 +3,7 @@
 import {readFileSync,readdirSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {klub} from '../klub.mjs'
+import {POLECENIA_CZESLAWA} from '../czeslaw-most.mjs'
 
 const tu=n=>fileURLToPath(new URL('../'+n,import.meta.url))
 export function nazwyPolecen(){
@@ -22,6 +23,8 @@ export function nazwyPolecen(){
   // Dlatego ich lista pochodzi z działającego klubu: to ten sam obiekt, z którego serwer wybiera polecenie.
   const uslugi=klub()
   try{for(const n of Object.keys(uslugi.trener))one.add(n)}finally{uslugi.zamknij()}
+  // Polecenia Czesława rejestruje most serwera, poza klubem.
+  for(const n of POLECENIA_CZESLAWA)one.add(n)
   zbierz('convergence/tozsamosc.mjs',genesis)
   for(const p of readdirSync(tu('heritage/')).filter(n=>n.endsWith('.mjs')))zbierz('heritage/'+p,heritage)
   // Wzorce łapią też porównania typów (typeof x==='string') i nazwy klas. To nie są polecenia.

@@ -32,8 +32,11 @@ const ASYSTENT=[
     return r.rekordy.length?'Twoje rekordy: '+r.rekordy.map(x=>x.dystans+' '+czas(x.czas)).join(', ')+'.':'Nie masz jeszcze wpisanego rekordu.'
   }],
   [/ostatni|wczoraj|poprzedni/,k=>{
-    const t=k['ostatnie-treningi']?.treningi?.[0]
-    return t?'Ostatni wpis w dzienniku: '+t.dzien+', '+(t.rodzaj??(t.grupa==='bieg'?'bieg':'trening'))+(t.metry?', '+km(t.metry):'')+(t.czas?', '+czas(t.czas):'')+'.':null
+    // Brak odczytu (serwer odmówił) to co innego niż pusty dziennik: o pierwszym Czesław milczy, o drugim mówi wprost.
+    const l=k['ostatnie-treningi']?.treningi
+    if(!Array.isArray(l))return null
+    const t=l[0]
+    return t?'Ostatni wpis w dzienniku: '+t.dzien+', '+(t.rodzaj??(t.grupa==='bieg'?'bieg':'trening'))+(t.metry?', '+km(t.metry):'')+(t.czas?', '+czas(t.czas):'')+'.':'W dzienniku nie masz jeszcze żadnego treningu.'
   }]
 ]
 const TRENER=[
@@ -88,13 +91,17 @@ const PODCAST=[
   }]
 ]
 const REGULY={asystent:ASYSTENT,trener:TRENER,recepcjonista:RECEPCJA,podcast:PODCAST,komentator:[]}
-export function odpowiedzLokalna(osobowosc,tekst,kontekst){
-  const t=plaski(tekst)
-  for(const [wzor,odpowiedz] of REGULY[osobowosc]??[])if(wzor.test(t)){
+// Miejsce, z którego człowiek pyta, rozstrzyga pytania ogólne: „co słychać” w kalendarzu znaczy plan, a w dzienniku ostatni trening.
+// To wybór reguły, nie nowe dane: odpowiedź nadal powstaje z tego samego kontekstu.
+const Z_MIEJSCA={asystent:{kalendarz:0,trening:4,profil:3},trener:{panel:1}}
+export function odpowiedzLokalna(osobowosc,tekst,kontekst,miejsce=null){
+  const t=plaski(tekst),reguly=REGULY[osobowosc]??[]
+  for(const [wzor,odpowiedz] of reguly)if(wzor.test(t)){
     const w=odpowiedz(kontekst)
     if(w)return w
   }
-  return null
+  const nr=Z_MIEJSCA[osobowosc]?.[miejsce]
+  return nr===undefined?null:reguly[nr][1](kontekst)
 }
 // Komentarz World: zdarzenie z trasy i liczby z symulatora. Żadnych danych osoby poza tym, co właśnie widzi na ekranie.
 export function komentarzWorld(z){

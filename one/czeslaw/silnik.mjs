@@ -65,9 +65,10 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
   return Object.freeze({
     osobowosci:async sesja=>{const k=await kto(sesja);return Object.entries(OSOBOWOSCI).filter(([,o])=>o.role.includes(k.rola)).map(([id,o])=>({id,nazwa:o.nazwa,pamiec:o.pamiec}))},
     async zapytaj(sesja,q){
-      if(!q||Object.keys(q).sort().join()!=='osobowosc,tekst'||!zwykly(q.tekst))throw blad(400,'zle-pytanie')
+      const {miejsce=null,...reszta}=q??{}
+      if(!q||Object.keys(reszta).sort().join()!=='osobowosc,tekst'||!zwykly(q.tekst)||miejsce!==null&&typeof miejsce!=='string')throw blad(400,'zle-pytanie')
       const k=await kto(sesja),o=osobowosc(k,q.osobowosc),ktx=await kontekst(sesja,k,o)
-      let wynik={tresc:odpowiedzLokalna(q.osobowosc,q.tekst,ktx),zrodlo:'lokalna'}
+      let wynik={tresc:odpowiedzLokalna(q.osobowosc,q.tekst,ktx,miejsce),zrodlo:'lokalna'}
       if(!wynik.tresc){
         const m=await model(k,o,daneModelu(o,ktx),q.tekst)
         wynik=m?{tresc:m.tresc,zrodlo:'model',ai:m.ai}:{tresc:o.brak,zrodlo:'brak'}
