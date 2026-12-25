@@ -607,7 +607,7 @@ const lista=[
   ["../serwer.mjs","ulica&&bazaHeritage&&tozsamosc?.laboratorium&&","ulica&&bazaHeritage&&tozsamosc&&",MD],
   // Czesław: ból poza pamięcią i bez propozycji, a słowa trenera tylko w oknie One.
   ["../czeslaw/silnik.mjs","zrodlo:'brak',czesci:uloz(bol),zdrowie:true}","zrodlo:'brak',czesci:uloz(bol)}",TD],
-  ["../czeslaw/silnik.mjs","o.dzialania&&!bol?await rozpoznajDzialanie","o.dzialania?await rozpoznajDzialanie",TD],
+  ["../czeslaw/silnik.mjs","const bol=o.dzialania?oBolu(q.tekst,k.rola!=='zawodnik'):null","const bol=null",TD],
   ["../czeslaw-most.mjs",":{...dlaPowierzchni(w,powierzchnia),",":{...dlaPowierzchni(w,powierzchnia),...(notatka?{notatka}:{}),",TD],
   // Czesław nie mówi o dniu, którego nie sprawdził, że jest wolny, i odróżnia to, co było, od tego, co będzie.
   ["../czeslaw/silnik.mjs","        if(poNiedzieli(q.tekst,ktx['plan-tygodnia']))ktx['plan-dalej']=await daj('plan-dalej')\n","",TD],
@@ -633,6 +633,7 @@ const lista=[
 // - pozostałości po ponowionym usunięciu (wykonawca czyszczenia sprawdza to samo wcześniej),
 // - słowo 'osobny' przy porównaniu decyzji w bramka-fit (wpis z inną decyzją nigdy nie trafia do dziennika),
 // - rola przy planowaniu tygodnia i w kalendarzu trenera (powielają odmowę platformy i zakresu planu),
+// - pominięcie działań przy bólu w silniku Czesława (o pierwszeństwie bólu rozstrzyga kolejność odpowiedzi, a propozycja powstaje dopiero po niej),
 // - drugi zamek przy rozstrzyganiu kolizji FIT i przy zapisie GPX (bramka One pyta o tę samą decyzję operatora i sama daje tę odmowę).
 const testy=[R,F,K,L,B,O,C,T,'convergence-odbior.test.mjs','convergence-final.test.mjs','convergence-wejscie.test.mjs','convergence-migracja.test.mjs',S,W,Q,U,Z,Y,D,P,I,J,E,H,$,M,'ra3-tydzien.test.mjs','rc3-dziennik.test.mjs','rc3-tydzien.test.mjs','plan-importu.test.mjs','convergence-rc2.test.mjs',G,V,X,N,PZ,MD,TD,ZL]
 // Opcjonalne numery, np. 101-120 albo 180,184,252. Inny argument to pomyłka, a nie prośba o cztery godziny zmian w plikach.

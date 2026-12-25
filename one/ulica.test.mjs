@@ -87,7 +87,7 @@ test('trener, właściciel i osoba z innej organizacji nie dołączą ani nie zo
   assert.deepEqual([w.ulica,w.udzial],[null,undefined])
 })
 
-test('usunięcie konta zostawia w sumie jedną liczbę, bez osoby; kto stracił rolę albo ma sporny import, nie zatrzymuje licznika',async t=>{
+test('usunięcie konta zostawia w sumie jedną liczbę, bez osoby; kto stracił rolę, nie zatrzymuje licznika',async t=>{
   const {x,s,g,widok,udzial}=await miasto(t)
   for(const id of ['ania','ela','jan','ola'])await udzial(id,'dolacz',true)
   assert.equal((await widok('ania')).ulica.metry,58000)
@@ -104,6 +104,20 @@ test('usunięcie konta zostawia w sumie jedną liczbę, bez osoby; kto stracił 
   // Jan traci rolę zawodnika: jego kilometry wypadają, a reszta liczy się dalej.
   x.g.odbierzRole('ewa',{org:'bm',konto:'jan',rola:'zawodnik',powod:'koniec współpracy'})
   assert.deepEqual([(await widok('ania')).udzial.osob],[2])
+})
+
+test('kto ma dwa podobne biegi do rozstrzygnięcia, czeka ze swoimi kilometrami, a licznik reszty idzie dalej',async t=>{
+  // Taki import jest tylko w laboratorium bez trybu Bety.
+  const {x,s,g,widok,udzial}=await miasto(t,{beta:undefined})
+  g.utworzKonto(SYSTEM,{id:'iga',nazwa:'Konto iga'})
+  g.nadajRole('ewa',{org:'bm',konto:'iga',rola:'zawodnik'})
+  for(const id of ['ania','ela','jan','iga'])await udzial(id,'dolacz',true)
+  assert.deepEqual([(await widok('ania')).udzial.osob,(await widok('ania')).ulica.metry],[4,55000])
+  const iga=await x.wejdz('iga')
+  await s.ok('importuj',{},iga)
+  assert.ok((await s.ok('porownaj',{},iga)).para,'kontrola dodatnia: import czeka na decyzję')
+  const po=await widok('ania')
+  assert.deepEqual([po.udzial.osob,po.ulica.metry,po.wklad.metry],[3,55000,20000])
 })
 
 test('osoba sama usuwa konto: do sumy trafia także bieg dopisany po ostatnim przeliczeniu',async t=>{
