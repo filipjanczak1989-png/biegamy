@@ -4,7 +4,7 @@ import {swiat,klucz,DZIS} from './studio/swiat-testowy.mjs'
 
 const raport=a=>({adapter:a,zdolnosci:['dystans'],sygnal:80})
 async function hala(t,{osoby=3}={}){
-  const x=await swiat(t,{osoby,drugie:true}),st=[],u=[]
+  const x=await swiat(t,{osoby:osoby+1,drugie:true}),st=[],u=[]
   for(let i=1;i<=osoby;i++){st.push(await x.stanowisko('Bieżnia '+i));u.push(await x.maszyna('cardio',st.at(-1)));await x.karnet('k'+i);await x.wejdz('k'+i)}
   await x.zajecia({godzina:'10:30',prowadzacy:'tomek',limit:10})
   return {x,st,u,otworz:async(rodzaj,q={})=>(await x.os('tomek','otworzArene',{klucz:klucz(),nazwa:'Jezioro Świetlik',rodzaj,minuty:10,lokalizacja:'a',...q})).id}
@@ -12,6 +12,7 @@ async function hala(t,{osoby=3}={}){
 test('arena: procent własnego celu, przyrost licznika, restart maszyny, pauza i rozdzielone źródła wyniku',async t=>{
   const {x,st,u,otworz}=await hala(t),{os,odmowa}=x,id=await otworz('wspolna')
   await odmowa(409,'tomek','otworzArene',{klucz:klucz(),nazwa:'Druga',rodzaj:'wspolna',minuty:10,lokalizacja:'a'},/trwa już/)
+  await odmowa(409,'k4','dolaczDoAreny',{id,stanowisko:st[0],cel:1000,pseudonim:null},/potwierdź wejście/)
   await os('k1','dolaczDoAreny',{id,stanowisko:st[0],cel:1000,pseudonim:'Zając'})
   await odmowa(409,'k2','dolaczDoAreny',{id,stanowisko:st[0],cel:1000,pseudonim:null},/zajęty/)
   await odmowa(409,'k2','dolaczDoAreny',{id,stanowisko:st[1],cel:1000,pseudonim:'zając'},/pseudonim/)

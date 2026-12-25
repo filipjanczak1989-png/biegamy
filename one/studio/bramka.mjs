@@ -151,7 +151,7 @@ export function bramkaStudia(db,{zegar,dziennik,obiekt,karnety,kasa,terminy}){
       const zaj=karnety.terminyDni({...k,miejsca:obiekt.lokalizacje(k.org).map(l=>l.id)},t.dzien,t.dzien).find(({z,t:x})=>!x.odwolany&&z.lista.includes(k.konto)&&x.do>t.minuta)?.t
       const zdania=['Cześć, '+imie+'!']
       if(plan[0])zdania.push('Dzisiaj masz w planie: '+plan[0].opis+'.')
-      if(zaj)zdania.push('O '+zaj.godzina+' zaczynają się Twoje zajęcia: '+zaj.nazwa+'.')
+      if(zaj)zdania.push(zaj.od>t.minuta?'O '+zaj.godzina+' zaczynają się Twoje zajęcia: '+zaj.nazwa+'.':'Trwają Twoje zajęcia: '+zaj.nazwa+'.')
       if(st){const za=rez.od-t.minuta;zdania.push(za>0?'Twoje stanowisko, '+st.nazwa+', będzie Twoje za '+za+' min.':'Twoje stanowisko, '+st.nazwa+', czeka na Ciebie do '+naGodzine(rez.do)+'.')}
       if(!plan[0]&&!zaj&&!st)zdania.push('Nie masz dziś nic zarezerwowanego. Wybierz wolne stanowisko albo zajęcia.')
       return {tekst:zdania.join(' '),pytanie:plan[0]?'Czy przygotować trening?':null,plan:plan[0]?.nr??null,stanowisko:st?.id??null,publicznie:'Cześć, '+imie+'!'}

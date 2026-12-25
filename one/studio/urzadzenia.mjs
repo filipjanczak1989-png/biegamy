@@ -142,7 +142,7 @@ export function urzadzeniaStudia(db,{zegar,obiekt,karnety,dziennik,scenariusze})
     }]
   }
   // Wejście urządzeń, bez sesji osoby. host daje port organizacji, gdy żeton jest ważny.
-  function urzadzenie(q,{kontekst,ekran,zywa}){
+  function urzadzenie(q,{kontekst,ekran,marka,zywa}){
     if(Object.hasOwn(q??{},'paruj')){
       pola(q,'wersja paruj')
       wymagaj(q.wersja===WERSJA,409,'Inna wersja kontraktu.')
@@ -190,22 +190,23 @@ export function urzadzeniaStudia(db,{zegar,obiekt,karnety,dziennik,scenariusze})
     }else stara.kiedy=zegar()
     const l=(kolejki.get(id)??[]).filter(x=>x.do>zegar())
     kolejki.delete(id)
-    return {wersja:WERSJA,przyjeto,...(wynik?{wynik}:{}),stan:stanDla(u,k,{ekran:(a,b)=>ekran(a,b,q.zdarzenie==='obecnosc'?d.logo:undefined),zywa}),polecenia:l.sort((a,b)=>Number(b.typ==='stop')-Number(a.typ==='stop')).map(x=>({nr:x.nr,typ:x.typ,dane:x.dane,wazneMs:x.do-zegar()}))}
+    const logo=q.zdarzenie==='obecnosc'?d.logo:undefined
+    return {wersja:WERSJA,przyjeto,...(wynik?{wynik}:{}),stan:stanDla(u,k,{ekran:(a,b)=>ekran(a,b,logo),marka:marka(k,logo),zywa}),polecenia:l.sort((a,b)=>Number(b.typ==='stop')-Number(a.typ==='stop')).map(x=>({nr:x.nr,typ:x.typ,dane:x.dane,wazneMs:x.do-zegar()}))}
   }
   const zastepczy=u=>{const s=obiekt.sprzet(u.org).find(x=>x.lokalizacja===u.lokalizacja&&!x.stanowisko)??obiekt.sprzet(u.org).find(x=>x.lokalizacja===u.lokalizacja);wymagaj(s,409,'Brak wyposażenia, do którego można przypisać usterkę.');return s.id}
   // Kiosk stoi przy ludziach, więc zna tylko imię i to, co ta osoba może teraz zrobić.
   const skroc=o=>({odprawa:o.odprawa,imie:imie(o.nazwa),zajecia:o.zajecia.filter(z=>z.teraz).map(({id,nazwa,godzina})=>({id,nazwa,godzina})),rezerwacje:o.rezerwacje.filter(r=>r.teraz).map(({id,stanowisko,od})=>({id,stanowisko,od})),wolne:o.wolne,bylJuz:o.bylJuz})
-  function stanDla(u,k,{ekran,zywa}){
+  function stanDla(u,k,{ekran,marka,zywa}){
     if(u.rola==='ekran')return {...ekran(k,u.lokalizacja),...(plus.wlaczone()?plus.ekran(k,u.lokalizacja):{})}
     if(u.rola==='trener')return {zywa:zywa.dlaTrenera(u.org,u.lokalizacja)}
     if(u.rola==='world')return {zywa:zywa.dlaWorld(u.org,u.lokalizacja),...(plus.wlaczone()?plus.ekran(k,u.lokalizacja):{})}
-    if(['recepcja','czytnik'].includes(u.rola))return {marka:ekran(k,u.lokalizacja).marka}
+    if(['recepcja','czytnik'].includes(u.rola))return {marka}
     if(!u.stanowisko)return {}
     const st=obiekt.stanowiska(u.org).find(s=>s.id===u.stanowisko),w=czynne(u.org).find(x=>x.stanowisko===u.stanowisko)
     const stan={stanowisko:st.nazwa,niedostepne:obiekt.wylaczone(u.org).get(st.id)??null}
     if(u.rola==='kamera')return stan
     const osoba=w&&k.port.klienci().find(x=>x.id===w.konto)
-    return {...stan,marka:ekran(k,u.lokalizacja).marka,trening:w?{id:w.id,imie:imie(osoba?.nazwa??'Gość'),nazwa:w.nazwa,kroki:JSON.parse(w.kroki),stan:w.stan,start:w.start,teraz:zegar()}:null,...(plus.wlaczone()?plus.stan(u,k,w):{})}
+    return {...stan,marka,trening:w?{id:w.id,imie:imie(osoba?.nazwa??'Gość'),nazwa:w.nazwa,kroki:JSON.parse(w.kroki),stan:w.stan,start:w.start,teraz:zegar()}:null,...(plus.wlaczone()?plus.stan(u,k,w):{})}
   }
   // Godziny pracy stanowiska od danego dnia: rezerwacje, które się odbyły, sesje i przydziały.
   function godziny(k,stanowisko,odDnia){

@@ -240,12 +240,14 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
       return p.kontekst(id)
     }
     // Nieznane Genesis konto nie jest oferowane do logowania.
+    const stanOrganizacji=org=>{try{return g.organizacja(org).stan}catch(e){if(e.kod===404)return null;throw e}}
     const dostepne=()=>{odswiez();return p.dostepne().filter(k=>rola(k.id,k.org,k.rola))}
     return {...p,otworz,przelacz,zamknij,wykonaj,kontekst,dostepne,wInnychOrganizacjach,zUczestnikami,mojaNazwa:id=>nazwaOsoby(sprawdz(id).konto),tetnoZaZgoda:zdrowie.wlaczone,
       potwierdzone:id=>{sprawdz(id);return p.potwierdzone(id)},
       // Port Studio OS. Po zmianie struktury obiektu One przyjmuje ją od razu, tą samą drogą co zmianę ról.
       obiekt:id=>{sprawdz(id);return {...p.obiekt(id),nazwaKonta:nazwaOsoby,przyjmij:()=>p.przyjmij(dane())}},
-      obiektUrzadzenia:(org,miejsca)=>{odswiez();wymagaj(g.spis(SYSTEM).organizacje.includes(org)&&g.organizacja(org).stan==='aktywna',403);return {...p.obiektUrzadzenia(org,miejsca),nazwaKonta:nazwaOsoby}},
+      // Maszyna mówi co sekundę, więc pytamy o jedną organizację, a nie o spis wszystkich kont.
+      obiektUrzadzenia:(org,miejsca)=>{odswiez();wymagaj(org!=='platforma'&&stanOrganizacji(org)==='aktywna',403);return {...p.obiektUrzadzenia(org,miejsca),nazwaKonta:nazwaOsoby}},
       podopieczni:id=>{sprawdz(id);return p.podopieczni(id)},
       sladDziennika:(id,konto)=>{sprawdz(id);return p.sladDziennika(id,konto)},
       biegiDoPorownania:(id,konto)=>{sprawdz(id);return p.biegiDoPorownania(id,konto)},

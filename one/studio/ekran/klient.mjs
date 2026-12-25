@@ -64,6 +64,7 @@ async function trening(n,s,w){
   const rysuj=()=>{const [i,z]=krok();t.replaceChildren();const q=n.el(t,'div','','studio-krok');n.el(q,'strong',w.kroki[i]?.nazwa??'Gotowe!');if(w.kroki[i]){n.el(q,'span',zegar(z),'czas');n.el(q,'p',w.kroki[i].wskazowka)}}
   rysuj();n.co(1000,t,async()=>rysuj())
   n.guzik(k,'Zakończ trening',async()=>{await n.os('mojTrening',{id:w.id,stan:'zakonczony',krokow:krok()[0]});return n.odswiez('Trening zakończony. Dystans do dziennika dodaj z zegarka albo ręcznie.')},'glowny')
+  n.el(k,'p','To kończy zapis. Maszynę zatrzymaj jej własnym przyciskiem.')
 }
 function planDnia(n,s,d){
   const k=n.karta(s,'Plan od trenera na stanowisko')

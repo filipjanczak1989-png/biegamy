@@ -25,9 +25,9 @@ export const MODULY=Object.freeze([
     czyta:'role i osoby swojej organizacji z Genesis, grafik i wizyty z dziennika One, nazwę i kroki treningu, gdy zawodnik sam ustawi swój plan na maszynie',zapisuje:'kartoteki, karnety, rezerwacje, wejścia i urządzenia w tabelach studio_*. Obecność na zajęciach wyłącznie w dzienniku wizyt One',
     polecenia:['studioOs','urzadzenie'],testy:['centrum','granice','innowacje','karnety','obiekt','produkt','urzadzenia','zywe'].map(n=>'one/studio-os-'+n+'.test.mjs'),proby:['studio-os'],adresy:['/studio/','/stanowisko']},
   // Druga część Studio OS. Ma nowe rodzaje danych osobowych (rozrachunki, zapytania, identyfikatory), więc poza laboratorium jest zamknięta.
-  {id:'studio-os-silownia',nazwa:'Inteligentna siłownia',stan:'tylko-laboratorium',wlasciciel:'Klaudiusz IV, zespół Studio OS',galaz:'codex/studio-os-intelligent-gym',commit:'a94b8dab',wlasne:true,zapowiedz:'Rozrachunki, identyfikatory i zapytania w Studio OS',
+  {id:'studio-os-silownia',nazwa:'Inteligentna siłownia',stan:'tylko-laboratorium',wlasciciel:'Klaudiusz IV, zespół Studio OS',galaz:'codex/studio-os-intelligent-gym',commit:'1b82ca32',wlasne:true,zapowiedz:'Rozrachunki, identyfikatory i zapytania w Studio OS',
     czyta:'to, co Studio OS, oraz pomiary maszyn i czujników z ich adapterów',zapisuje:'symulowane rozrachunki, identyfikatory, zapytania, serwis, areny i wdrożenie w nowych tabelach studio_*. Maszynami, drzwiami i instalacjami nie steruje',
-    polecenia:['studioOs:silownia'],testy:['arena','hala','kasa','recepcja','rozwoj'].map(n=>'one/studio-os-silownia-'+n+'.test.mjs'),proby:['silownia']},
+    polecenia:['studioOs:silownia'],testy:['arena','czeslaw','hala','kasa','recepcja','rozwoj'].map(n=>'one/studio-os-silownia-'+n+'.test.mjs'),proby:['silownia','flagship']},
   // Zapisane wyprawy i rekordy World, drużyny po kodzie i wspólny start. Poza laboratorium nie ma ich serwer, a w bazie nie powstają nawet tabele.
   {id:'arena',nazwa:'Arena',stan:'tylko-laboratorium',wlasciciel:'Astra Cloud',galaz:'codex/universe-3',commit:'2c3aab5018cee918d29548093e33dc5bb7bff8ea',wlasne:true,
     czyta:'rolę i organizację, a przy wyborze koloru awatara poziom sezonu',zapisuje:'wyprawę, czasy i kod drużyny World w tabelach u3_*. Pokój wspólnego startu tylko w pamięci serwera',polecenia:['atlas','arena'],testy:[],proby:[],adresy:[]},

@@ -208,7 +208,7 @@ export async function stanowiska(n,m){
     const e=n.el(l,'li'),t=n.el(e,'div');n.el(t,'b',u.nazwa);n.el(t,'small',u.opis+(u.przy?' · '+u.przy:''));urzadzenie(e,u,true)
     if(u.online&&u.polecenia.includes('powitaj')){const r=n.rozwin(e,'Powitaj');n.formularz(r,[{n:'tekst',e:'Co powiedzieć',max:120,v:'Dzień dobry! Dobrze Cię widzieć.'}],'Wyślij powitanie',async q=>{await n.os('polecenieUrzadzenia',{id:u.id,polecenie:'powitaj',...q});return 'Wysłano. Urządzenie ma na to 10 sekund.'},{klasa:''})}
     if(u.online&&u.polecenia.includes('gest')){const r=n.rozwin(e,'Gest');n.formularz(r,[{n:'gest',e:'Gest',t:'wybor',o:kontrakt.gesty.map(x=>[x,x])}],'Wykonaj gest',async q=>{await n.os('polecenieUrzadzenia',{id:u.id,polecenie:'gest',...q});return 'Wysłano gest.'},{klasa:''})}
-    if(u.online)n.guzik(e,'Stop',async()=>{await n.os('polecenieUrzadzenia',{id:u.id,polecenie:'stop'});return 'Wysłano stop · '+u.nazwa})
+    if(u.online)n.guzik(e,'Stop',async()=>{await n.os('polecenieUrzadzenia',{id:u.id,polecenie:'stop'});return 'Wysłano stop · '+u.nazwa+'. To kończy zapis, a nie ruch maszyny.'})
     if(mozeUrz){
       n.guzik(e,u.sparowane?'Sparuj ponownie':'Sparuj',async()=>{const w=await n.os('parujUrzadzenie',{id:u.id});kod.replaceChildren();n.el(kod,'p','Kod dla „'+u.nazwa+'”. Otwórz na tym urządzeniu adres '+location.origin+'/stanowisko i wpisz:');n.el(kod,'strong',w.kod);n.el(kod,'p','Kod działa 5 minut i tylko raz.');kod.scrollIntoView({block:'center'});return 'Kod parowania jest gotowy.'})
       n.guzik(e,'Usuń',async()=>{await n.os('usunUrzadzenie',{id:u.id});return n.odswiez('Usunięto urządzenie · '+u.nazwa)})

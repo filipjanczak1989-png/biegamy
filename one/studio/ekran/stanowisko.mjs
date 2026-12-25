@@ -97,6 +97,7 @@ const WIDOKI={
       const k=t.kroki[i]
       if(k)krok(root,{nr:i,...k},t.kroki.length,(od+k.sekundy*1000-ms)/1000,t.kroki[i+1]);else el(el(root,'section','','u-krok'),'h1','Wszystkie kroki za Tobą!')
       guzik(root,'Zakończ trening',async()=>{await zdarzenie('wykonanie',{trening:t.id,krokow:i,sekundy:Math.min(14400,Math.round(ms/1000))});stan.textContent='Zapisano. Dobra robota!';rysuj(true)},'glowny')
+      el(root,'p','To kończy zapis. Maszynę zatrzymaj jej własnym przyciskiem.')
     }
     const d=el(root,'details');el(d,'summary','Coś nie działa');const i=el(d,'input');i.maxLength=300;i.placeholder='Napisz, co się dzieje';i.setAttribute('aria-label','Opis usterki')
     guzik(d,'Zgłoś obsłudze',async()=>{if(i.value.trim().length<3){stan.textContent='Napisz kilka słów.';return}await zdarzenie('usterka',{opis:i.value.trim()});i.value='';d.open=false;stan.textContent='Zgłoszono obsłudze. Dziękujemy!'})

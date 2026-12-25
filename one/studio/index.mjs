@@ -33,7 +33,7 @@ export function opisPlanu(j){
 }
 // Pliki przeglądarki i polecenia, które nie mieszczą się w zwykłym limicie żądania.
 export const EKRANY=[...['widok','wspolny','wlasciciel','recepcja','klient','stanowisko','qr','wykresy','mapa','tory','arena','kasa','relacje','serwis','firma','konto','chmura'].map(n=>['/studio/'+n+'.mjs','studio/ekran/'+n+'.mjs']),['/studio/styl.css','studio/ekran/styl.css'],['/studio/silownia.css','studio/ekran/silownia.css'],['/stanowisko','studio/ekran/stanowisko.html']]
-export const DUZE=['logo','zapiszScenariusz','dodajZdjecie','opublikujDokument','importProbny','zapiszMape']
+export const DUZE=['logo','zapiszScenariusz','dodajZdjecie','opublikujDokument','importProbny','zapiszMape','dopiszWejscia']
 // Kierownik ma uprawnienia managera w swojej lokalizacji. Tego, co zmienia całą organizację, nie rusza.
 const CALA_ORGANIZACJA=['produkt','zapiszCennik','zapiszKod','kody','bony','zapiszFirme','naliczOdnowienia','umowy','zapiszAnkiete','lejek','korekta','zwrot','rozrachunki','kasa']
 export function studioOs(db,{terminy,zegar=Date.now}){
@@ -101,7 +101,14 @@ export function studioOs(db,{terminy,zegar=Date.now}){
     }})
   const komunikatyOsoby=db.prepare('SELECT nr,rodzaj,tekst,cel,czas,odczyt FROM studio_komunikaty WHERE org=? AND konto=? ORDER BY nr DESC LIMIT 40')
 
-  const zPortu=(port,{konto='',kim,rola='urzadzenie',miejsca=port.miejsca,p=null,s=null})=>{
+  // Jedno polecenie czyta zajęcia raz. Każda zmiana w dzienniku One unieważnia ten odczyt.
+  const zPortu=(zrodlo,opcje)=>{
+    let zaj=null,wiz=null
+    const po=f=>(...a)=>{zaj=wiz=null;return f(...a)},port={...zrodlo,zajecia:()=>zaj??=zrodlo.zajecia(),wizyty:()=>wiz??=zrodlo.wizyty()}
+    for(const f of ['wizyta','grafik','odwolaj','przyjmij'])if(zrodlo[f])port[f]=po(zrodlo[f])
+    return kontekstPortu(port,opcje)
+  }
+  const kontekstPortu=(port,{konto='',kim,rola='urzadzenie',miejsca=port.miejsca,p=null,s=null})=>{
     const f=new Set(kim==='O'?Object.keys(FUNKCJE):produkt.funkcje(port.org))
     return {org:port.org,nazwa:port.nazwa,konto,kim,rola,miejsca,port,p,s,limity:port.limity,ma:x=>f.has(x),scenariusz:id=>scenariusze.jeden(port.org,id),zmiana:()=>port.przyjmij?.()}
   }
@@ -142,8 +149,7 @@ export function studioOs(db,{terminy,zegar=Date.now}){
     }],
     klienci:['WMR',null,(k,q)=>{
       pola(q)
-      const d=wPolsce(zegar()).dzien,ost=new Map()
-      for(const w of karnety.wejsciaDnia({...k,miejsca:obiekt.lokalizacje(k.org).map(l=>l.id)},'2000-01-01',d))ost.set(w.konto,w.dzien>(ost.get(w.konto)??'')?w.dzien:ost.get(w.konto))
+      const d=wPolsce(zegar()).dzien,ost=karnety.ostatnieWizyty({...k,miejsca:obiekt.lokalizacje(k.org).map(l=>l.id)},'2000-01-01',d)
       return k.port.klienci().map(o=>{
         const l=karnety.karnety(k.org,o.id).map(w=>karnety.opisKarnetu(k,w)),c=l.find(x=>x.stan==='czynny'),karta=obiekt.karta(k.org,o.id)
         return {konto:o.id,nazwa:o.nazwa,lokalizacja:o.miejsce,wejscia:o.wejscia,karnet:c?{nazwa:c.nazwa,do:c.do,zostalo:c.zostalo}:null,ostatnio:ost.get(o.id)??null,etykiety:karta.etykiety}
@@ -169,7 +175,7 @@ export function studioOs(db,{terminy,zegar=Date.now}){
   }
   function kartoteka(k,konto){
     const o=karnety.klientOk(k,konto),x=obiekt.karta(k.org,konto),d=wPolsce(zegar()).dzien,wsz={...k,miejsca:obiekt.lokalizacje(k.org).map(l=>l.id)}
-    const w=karnety.wejsciaDnia(wsz,'2000-01-01',d).filter(v=>v.konto===konto).sort((a,b)=>b.czas-a.czas)
+    const w=karnety.wejsciaDnia(wsz,'2000-01-01',d,konto).toSorted((a,b)=>b.czas-a.czas)
     return {konto,nazwa:o.nazwa,lokalizacja:o.miejsce,etykiety:x.etykiety,uwaga:x.uwaga,wersja:x.wersja,wejscia:o.wejscia,karnety:karnety.karnety(k.org,konto).map(v=>karnety.opisKarnetu(k,v)),
       wizyt:w.length,historia:w.slice(0,60).map(({konto:_,cel,...v})=>v),
       przyszle:karnety.terminyDni(wsz,d,'2100-01-01').filter(({z,t})=>!t.odwolany&&z.lista.includes(konto)&&!z.obecni.includes(konto)).map(({z,t})=>({id:t.id,nazwa:t.nazwa,data:t.data,godzina:t.godzina,miejsce:t.miejsce,cykl:z.cykle[konto]??0}))}
@@ -192,12 +198,13 @@ export function studioOs(db,{terminy,zegar=Date.now}){
     return w
   }
   // Ekran na ścianie. Nazwy zajęć, godziny i wolne miejsca. Nazwisk nie zna, a na liście wyników są pseudonimy, które osoby podały same.
+  const markaEkranu=(k,znaneLogo)=>{const m=produkt.widokMarki(k);return {nazwa:m.nazwa,kolor:m.kolor,powitanie:m.powitanie,haslo:m.haslo,wersja:m.wersja,...(znaneLogo===m.wersja?{}:{logo:m.logo})}}
   function ekran(k,lok,znaneLogo){
-    const m=produkt.widokMarki(k),c=wPolsce(zegar()),z=zywe.czynne(k.org).find(x=>x.lokalizacja===lok)
-    return {marka:{nazwa:m.nazwa,kolor:m.kolor,powitanie:m.powitanie,haslo:m.haslo,wersja:m.wersja,...(znaneLogo===m.wersja?{}:{logo:m.logo})},czas:obiekt.naGodzine(c.minuta),
+    const c=wPolsce(zegar()),z=zywe.czynne(k.org).find(x=>x.lokalizacja===lok)
+    return {marka:markaEkranu(k,znaneLogo),czas:obiekt.naGodzine(c.minuta),
       zajecia:karnety.terminyDni({...k,miejsca:[lok]},c.dzien,c.dzien).filter(({t})=>t.do>c.minuta).slice(0,8).map(({t})=>({nazwa:t.nazwa,godzina:t.godzina,prowadzi:t.prowadzi,wolne:t.wolne,odwolany:t.odwolany,trwa:t.od<=c.minuta})),
       zywa:z?zywe.widok(z):null}
   }
-  const urzadzenie=(p,q)=>urzadzenia.urzadzenie(q,{ekran,zywa:zywe,kontekst:(org,miejsca)=>zPortu(p.obiektUrzadzenia(org,miejsca),{kim:'U',miejsca})})
+  const urzadzenie=(p,q)=>urzadzenia.urzadzenie(q,{ekran,marka:markaEkranu,zywa:zywe,kontekst:(org,miejsca)=>zPortu(p.obiektUrzadzenia(org,miejsca),{kim:'U',miejsca})})
   return {polecenie,urzadzenie,otworzSilownie,rozszerzenie:[...zNowych],pokrycie:karnety.pokrycie,oddajStanowiska:karnety.oddajStanowiska,struktura:org=>obiekt.struktura(org,produkt.markaOne),nazwy:Object.keys(WSZYSTKIE),dostep:Object.fromEntries(Object.entries(WSZYSTKIE).map(([n,[kto,f]])=>[n,{kto,funkcja:f}]))}
 }

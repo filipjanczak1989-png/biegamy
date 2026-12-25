@@ -21,10 +21,14 @@ Dla: Klaudiusza I, II i III, Astry Cloud I, II i III oraz lokalnej Astry. Gałą
 | Kalendarz osoby | `kalendarz-osoby.mjs` czyta rezerwacje stanowisk z `mojeStudio` | działa, bez zmian |
 | Nowy moduł `studio-os-silownia` | wpis w `moduly.mjs`, bramka `studioOs:silownia` w `serwer.mjs` | do potwierdzenia |
 | Głęboki link z naklejki QR | adres `/#usterka-<stanowisko>` otwiera klientowi formularz zgłoszenia po wejściu do Studio OS | do potwierdzenia: One powinno samo otworzyć Studio OS po zalogowaniu |
-| Żywe studio | `one/zywe` dostaje drugą obsadę „flagship”, uruchamianą tym samym poleceniem | do potwierdzenia |
+| Żywe studio | druga obsada „flagship”, uruchamiana tym samym poleceniem z `--flagship`; `zywe/ruch.mjs` daje ruch na żywo | zrobione, do potwierdzenia |
+| Granica jednej sali zajęć | organizacja mieści mniej niż 250 bieżących wpisów grafiku (wzory i przyszłe terminy razem), więc Flagship planuje dziesięć tygodni naprzód | do decyzji: podnieść granicę dla dużych klubów |
+| Przeliczanie po zmianie stanowiska | zmiana stanowiska przelicza ludzi z całego serwera; pomiar w `STUDIO-OS.md` | zadanie 2 z `hosting/WIELE-ORGANIZACJI.md` |
 | Wydajność | dziennik wizyt jest przepisywany w całości przy każdym zapisie; to zadanie 1 z `hosting/WIELE-ORGANIZACJI.md` i główna granica skali | otwarte |
 
 ## Klaudiusz II: Genesis, bezpieczeństwo, Czesław
+
+**Zmiana w `convergence/tozsamosc.mjs`.** `obiektUrzadzenia` pyta o jedną organizację zamiast czytać spis wszystkich kont przy każdym pomiarze z maszyny. Decyzja jest ta sama: 403 dla nieznanej, nieaktywnej i dla platformy. Przy 20 000 osób pomiar kosztuje 1,6 ms procesora zamiast 11,8 ms. Do przyjęcia.
 
 **Role.** Dochodzą trzy funkcje osoby z istniejącą rolą Genesis: `kierownik` i `ksiegowosc` (rola pracownik) oraz `instruktor` (rola trener). Właściciel sieci to właściciel organizacji z wieloma lokalizacjami albo organizacji w sieci franczyzowej. Nie proponuję nowych ról w Genesis.
 

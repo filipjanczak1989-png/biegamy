@@ -47,6 +47,11 @@ POST /v1  {"typ":"urzadzenie","q":{"wersja":1,"zeton":"…","nr":1772380800000,"
 | `world` | BiegaMy World | obecnosc, postep | stop | nie |
 | `ekran` | ekran informacyjny | obecnosc | stop | nie |
 | `robot` | robot | obecnosc | stop, gest | nie |
+| `sila` | maszyna siłowa | jak cardio | stop | tak |
+| `czytnik` | czytnik przy wejściu | obecnosc, raport, kod, identyfikator, wejscie, wyjscie, usterka | stop | nie |
+| `czujnik` | czujnik w sali | obecnosc, raport, srodowisko | stop | nie |
+
+„Inteligentna siłownia” (moduł `studio-os-silownia`, na razie tylko laboratorium) dodaje rolom przy stanowisku zdarzenie `raport`, maszynom także `pomiar`, lustru `cwiczenie`, a recepcji `identyfikator` i `wyjscie`. Dawne adaptery działają bez zmian, wersja zostaje 1.
 
 ## Zdarzenia
 
@@ -60,6 +65,15 @@ POST /v1  {"typ":"urzadzenie","q":{"wersja":1,"zeton":"…","nr":1772380800000,"
 | `usterka` | `opis` |
 | `zajetosc` | `zajete`: true albo false. Tylko tyle, bez obrazu i liczby osób |
 | `postep` | `miejsce` uczestnika i `metry` od początku zajęć |
+| `raport` | `adapter` (nazwa i wersja), `zdolnosci` (lista wielkości), `sygnal` 0–100, opcjonalnie `jednostki` i `blad` |
+| `pomiar` | `wartosci`: suma i stan od początku treningu, najczęściej co sekundę |
+| `srodowisko` | `wartosci` czujnika sali |
+| `identyfikator`, `wyjscie` | `numer` z karty, opaski albo kodu, 6–64 znaki |
+| `cwiczenie` | `powtorzen`, `pewnosc` 0–100, opcjonalnie `zakres`: pelny, niepelny, niepewny. Liczone na urządzeniu |
+
+Jednostki pomiarów: `predkosc` km/h, `nachylenie` %, `dystans` m, `kadencja` 1/min, `moc` W, `ciezar` kg, `kalorie` kcal; bez jednostki `opor`, `kroki`, `powtorzenia`. Czujnik: `temperatura` °C, `wilgotnosc` %, `co2` ppm, `pm25` µg/m³, `energia` kWh, `oswietlenie` i `wentylacja` %, `osoby`, `szafki`. Inna jednostka w `raport` kończy się odmową, więc mile przelicza adapter.
+
+**Suma, nie przyrost.** `dystans` rośnie od początku treningu. Po utracie sieci adapter wysyła ostatnią sumę i nic nie ginie ani nie liczy się dwa razy.
 
 `wynik` kodu: `{odprawa, imie, zajecia:[{id,nazwa,godzina}], rezerwacje:[{id,stanowisko,od}], wolne, bylJuz}`. Kod jest jednorazowy i ważny 90 sekund.
 
@@ -93,3 +107,5 @@ Zmiana, której stary adapter by nie zrozumiał, dostaje nowy numer `wersja`. Ni
 2. Smart Mirror: `trening.kroki` jako przewodnik, `wykonanie` z `powtorzen`.
 3. Kinect i kamera: wyłącznie `zajetosc`, policzona na miejscu.
 4. Czesław: `kod`, `powitaj` i `kwestia` własnym polskim głosem.
+5. Bluetooth: ramki FTMS i Heart Rate czyta gotowy `studio/dekodery.mjs`. Połączenie, ponowienie i zgoda systemu są po stronie adaptera. Tętno zostaje na ekranie urządzenia.
+6. Zgodność z konsolą maszyny: pięć minut biegu, różnica dystansu i prędkości zapisana w tym pliku. Dziś nie zrobiona dla żadnej maszyny.

@@ -44,9 +44,9 @@ export function relacjeStudia(db,{zegar,dziennik,obiekt,karnety}){
     return m
   }
   function pierwszeDni(k){
-    const w=wizyty(k),p=poczatki(k,w),d=dzis()
+    const w=wizyty(k),p=poczatki(k,w),d=dzis(),zapisani=new Set(k.port.zajecia().filter(z=>z.data>=d&&!z.odwolany).flatMap(z=>z.lista))
     return k.port.klienci().filter(o=>p.has(o.id)&&p.get(o.id)<=d&&roznicaDni(p.get(o.id),d)<30).map(o=>{
-      const dzien=roznicaDni(p.get(o.id),d)+1,ile=(w.get(o.id)??[]).length,zapisany=k.port.zajecia().some(z=>z.data>=d&&!z.odwolany&&z.lista.includes(o.id))
+      const dzien=roznicaDni(p.get(o.id),d)+1,ile=(w.get(o.id)??[]).length,zapisany=zapisani.has(o.id)
       const kroki=[['wizyta','Pierwsza wizyta',ile>0],['druga','Druga wizyta w dwa tygodnie',ile>1],['zapis','Ma coś w kalendarzu',zapisany],['rytm','Cztery wizyty w miesiącu',ile>3]].map(([id,nazwa,gotowe])=>({id,nazwa,gotowe}))
       return {konto:o.id,nazwa:o.nazwa,dzien,wizyt:ile,kroki,uwaga:!ile&&dzien>5||ile===1&&dzien>14&&!zapisany}
     }).sort((a,b)=>Number(b.uwaga)-Number(a.uwaga)||a.dzien-b.dzien)

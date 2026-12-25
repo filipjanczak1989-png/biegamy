@@ -88,14 +88,14 @@ export function innowacjeStudia(db,{zegar,obiekt,karnety,urzadzenia,zywe,dzienni
     // Własny rytm osoby, bez średniej z grupy i bez zgadywania powodu. Kto się wypisze, nie pojawia się na liście.
     opieka:['WMR','opieka',(k,q)=>{
       pola(q)
-      const d=dzis(),w=wszystkieWejscia(k),kontakty=new Map(ostatnieKontakty.all(k.org).map(x=>[x.konto,x.czas]))
+      const d=dzis(),w=Map.groupBy(wszystkieWejscia(k),x=>x.konto),wracaja=new Set(k.port.zajecia().filter(z=>z.data>=d&&!z.odwolany).flatMap(z=>z.lista)),kontakty=new Map(ostatnieKontakty.all(k.org).map(x=>[x.konto,x.czas]))
       return k.port.klienci().map(o=>{
-        const karta=obiekt.karta(k.org,o.id),dni=[...new Set(w.filter(x=>x.konto===o.id).map(x=>x.dzien))].sort()
+        const karta=obiekt.karta(k.org,o.id),dni=[...new Set((w.get(o.id)??[]).map(x=>x.dzien))].sort()
         if(!karta.opieka||dni.length<4)return null
         const rytm=mediana(dni.slice(1).map((x,i)=>roznicaDni(dni[i],x))),bez=roznicaDni(dni.at(-1),d),kontakt=kontakty.get(o.id)
         if(bez<=Math.max(7,2*rytm)||bez>90||kontakt&&zegar()-kontakt<21*86400000)return null
         // Rezerwacja na przyszłość znaczy, że osoba wraca sama.
-        if(k.port.zajecia().some(z=>z.data>=d&&!z.odwolany&&z.lista.includes(o.id)))return null
+        if(wracaja.has(o.id))return null
         return {konto:o.id,nazwa:o.nazwa,rytm:Math.round(rytm),bezWizyty:bez,ostatnio:dni.at(-1)}
       }).filter(Boolean).sort((a,b)=>b.bezWizyty/b.rytm-a.bezWizyty/a.rytm).slice(0,20)
     }],

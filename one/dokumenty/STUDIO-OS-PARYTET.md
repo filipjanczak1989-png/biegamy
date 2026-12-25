@@ -52,6 +52,12 @@ Stan na 25 grudnia 2026, podstawa `11ab4418`. Etap zero operacji „Inteligentna
 
 Bieżnie i rowery z FTMS, pas tętna, Kinect i Smart Mirror, czytniki RFID i NFC, czujniki CO₂. Kod jest sprawdzony na symulatorach i na bajtach ze specyfikacji. **Żadne fizyczne urządzenie nie było podłączone do tej gałęzi.**
 
+## Po operacji
+
+Kolumna „Co powstaje” z pierwszej tabeli jest zrobiona w całości i działa w laboratorium. Opis funkcji i pomiar skali: [STUDIO-OS.md](STUDIO-OS.md). Droga do sprzedaży: [STUDIO-OS-COMMERCIAL-READINESS.md](STUDIO-OS-COMMERCIAL-READINESS.md). Lista dla prawnika, księgowej i specjalisty od maszyn: [STUDIO-OS-BEZPIECZENSTWO.md](STUDIO-OS-BEZPIECZENSTWO.md).
+
+Tabele „Czego brakuje do sprzedaży” i „Co wymaga sprzętu” są nadal aktualne w całości.
+
 ## Rynek: co oferują inni
 
 Źródła to publiczne strony i prasa branżowa, w większości materiały producentów. Nie sprawdzałem tych produktów w działaniu.

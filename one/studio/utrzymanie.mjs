@@ -21,7 +21,7 @@ export function utrzymanieStudia(db,{zegar,dziennik,obiekt,urzadzenia}){
     const d=dzis(),zDni=s.przeglad_dni===null?null:dodajDni(s.ostatni,s.przeglad_dni),od=s.stanowisko?urzadzenia.godziny(k,s.stanowisko,s.ostatni):0
     const zGodzin=s.przeglad_godzin===null||p.godzinTygodniowo<=0?null:dodajDni(d,Math.max(0,Math.floor((s.przeglad_godzin-od)/(p.godzinTygodniowo/7))))
     const dzien=[zDni,zGodzin].filter(Boolean).sort()[0]??null
-    return {dzien,za:dzien?roznicaDni(d,dzien):null,podstawa:!dzien?null:dzien===zGodzin&&dzien!==zDni?'godziny pracy: '+od+' z '+s.przeglad_godzin+' h, średnio '+p.godzinTygodniowo+' h na tydzień':'co '+s.przeglad_dni+' dni od '+s.ostatni}
+    return {dzien,za:dzien?roznicaDni(d,dzien):null,podstawa:!dzien?null:dzien===zGodzin&&dzien!==zDni?'godziny pracy: '+od+' z '+s.przeglad_godzin+' h, średnio '+p.godzinTygodniowo+' h na tydzień':'co '+s.przeglad_dni+' dni od '+s.ostatni.split('-').reverse().join('.')}
   }
   const koszty=(org,id)=>db.prepare('SELECT nr,kwota,opis,dzien,zgloszenie FROM studio_koszty WHERE org=? AND sprzet=? ORDER BY nr DESC').all(org,id)
   // Naprawa z przydzielonym technikiem trzyma maszynę zamkniętą aż do dopuszczenia, nawet gdy zgłoszenie jest już zamknięte.

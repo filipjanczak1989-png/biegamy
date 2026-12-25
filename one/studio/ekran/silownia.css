@@ -127,4 +127,4 @@
  body[data-druk=naklejki] .studio-naklejki{grid-template-columns:repeat(4,1fr)}
  body[data-druk=naklejki] figure{break-inside:avoid}
 }
-.studio-miary:has(>:only-child){grid-template-columns:1fr;justify-self:start}
+.studio-miary:has(>:only-child){grid-template-columns:minmax(220px,1fr);width:fit-content}
