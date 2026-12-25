@@ -38,7 +38,7 @@ export function dolina({scena,partia,inst,grunt,szlak,azymut,los,bryla,teren,igl
     const m=los()*800
     const tunel=m>132&&m<242||m>498&&m<610
     const x=tunel&&los()<.43?-4-los()*3:4.7+los()**2*44
-    if(m<65&&x<9||m>320&&m<398&&x<16)continue
+    if((m<65||m>760)&&x<9||m>320&&m<398&&x<16)continue
     const p=grunt(m,x),h=Math.min(5+los()*14,(Math.abs(x)-2.84)*5)
     p.y+=h*.47
     for(const a of [0,Math.PI/2])inst(las,p,h*.46,h,1,[0x235149,0x366954,0x53805b,0x254942][i%4],a+m)
@@ -76,6 +76,7 @@ export function dolina({scena,partia,inst,grunt,szlak,azymut,los,bryla,teren,igl
       outgoingLight*=.79+detal*(ziarnisty-.42)+cien*.24;
       outgoingLight*=1.-.26*smoothstep(1.75,3.,abs(x));
       if(abs(x)<2.9){
+        outgoingLight*=1.-.16*(1.-smoothstep(.02,.18,abs(abs(x)-.97+sin(m*.3)*.06)))*detal;
         float w=smoothstep(.68,.76,szum(p*vec2(.8,2.4))+.09*ziarnisty);
         outgoingLight=mix(outgoingLight,outgoingLight*.46+vec3(.085,.112,.14)*w*(1.-noc*.8),mokro);
         float l=length(vec2(x-3.,mod(m+10.,20.)-10.));

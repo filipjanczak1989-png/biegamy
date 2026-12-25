@@ -20,12 +20,13 @@ def run(test,w=960,h=540):
     p.on('pageerror',lambda e: errors.append(str(e)))
     p.on('console',lambda e: errors.append(e.text[:600]) if e.type=='error' else None)
     p.route('**/*',lambda r:r.fulfill(content_type='text/html',body='<body style="margin:0"><canvas style="width:100vw;height:100vh;display:block"></canvas>') if r.request.url==url+'/' else r.continue_() if r.request.url.startswith(url+'/') else r.abort())
+    if os.getenv('GALERIA'):p.add_init_script('window.galeria=true')
     p.goto(url)
     print(b.version,p.evaluate("""async()=>{
       const {krajobraz}=await import('./swiat.mjs')
       Object.assign(window,await import('./gra.mjs'))
       window.c=document.querySelector('canvas')
-      window.view=krajobraz(c)
+      window.view=krajobraz(c,{galeria:!!window.galeria})
       window.setRoute=(id,q='Low')=>{
         view.przygotuj(id);view=view.wybierz(id);view.jakosc(q);view.rozmiar()
       }
@@ -57,6 +58,10 @@ def stage(p):
  rows=[]
  for id in sys.argv[2:]:
   p.evaluate('id=>setRoute(id)',id)
+  if tag=='G2':
+   p.evaluate("view.jakosc('High')")
+   shot(p,'G2-odbicie',cam='Panorama',day='wieczor')
+   p.evaluate("view.jakosc('Low')")
   extra={'sezon':'Jesień'} if tag=='G4' else {}
   if tag=='G7':p.evaluate('view.arena({moj:1,tor:[{nr:2,m:11},{nr:3,m:16}]})')
   info=shot(p,tag+'-'+id,m=5,day='noc' if id=='miasto' and tag=='G6' else 'wschod',mode='rower' if tag=='G3' else 'trening',extra=extra)

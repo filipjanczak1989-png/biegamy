@@ -29,3 +29,5 @@ Do każdego G dołączono audyt-universe/grafika/G*.jpg i JSON z Chromium SwiftS
 - G0 • Port U4, odpowiedzialności i profil bazowy. 28/28 testów World i v4. Bazowy U4 bez opcji Świetlika, test sumy portów od G1.
 
 - G1 • Jeden kontekst, rezerwa w idle, migawki U4 i skalowanie CPU. 28/28 testów World i v4. RC4 przeszedł siedem wyborów. Powrót do Polski 55 geometrii i 5 tekstur. Low Polska 22,78 FPS, regresja względem prostszego G0. Rezerwa buduje geometrię na głównym wątku. Przy bramie pozostaje cięcie.
+
+- G2 • Odbicie planarne, pomost, trzciny i ślady na nawierzchni. 28/28 testów World i v4. High i Ultra korzystają z bufora 384×216 co 130 ms. Niższe profile mają aproksymację. G2 wykonano z GALERIA=1, Low ma większy bufor 652×367, bez porównania wprost z G1.
