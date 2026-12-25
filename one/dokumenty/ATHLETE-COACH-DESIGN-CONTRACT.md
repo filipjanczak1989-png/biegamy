@@ -67,7 +67,7 @@ Pełne kształty odpowiedzi stoją w próbach: `beta-plan-wykonanie.test.mjs`, `
 
 Kolumna „stan” mówi, czy pole już przychodzi z serwera. PLAN znaczy: nazwa i kształt ustalone, kod w drodze.
 
-### 4.1 Trening ze strukturą (Z5, Z6, T4, T8) · PLAN
+### 4.1 Trening ze strukturą (Z5, Z6, T4, T8) · DZIAŁA
 
 Jednostka planu dostaje `budowa`. Podsumowanie i dane wykresu liczy `trening.mjs` (działa też w przeglądarce, bez zapytania).
 
@@ -75,20 +75,21 @@ Jednostka planu dostaje `budowa`. Podsumowanie i dane wykresu liczy `trening.mjs
 // 3 km spokojnie + 3 × (4 × 400 m po 78–80 s, 200 m truchtu), 3 min między seriami + 2 km schłodzenia
 budowa: {kroki: [
   {rodzaj:'Spokojny', metry:3000},
-  {powtorz:3, kroki:[{powtorz:4, kroki:[{rodzaj:'Interwał', metry:400, cel:{typ:'czas', od:78, do:80}}], przerwa:{rodzaj:'Trucht', metry:200}}], przerwa:{rodzaj:'Przerwa', sekundy:180}},
+  {powtorz:3, kroki:[{powtorz:4, kroki:[{rodzaj:'Interwał', metry:400, cel:{miara:'czas', od:78, do:80}}], przerwa:{rodzaj:'Trucht', metry:200}}], przerwa:{rodzaj:'Przerwa', sekundy:180}},
   {rodzaj:'Schłodzenie', metry:2000}]}
 
-podsumuj(budowa) → {
+podsumuj(budowa, {prog, spokojne, waga}) → {
   dystans:  {od:11600, do:11600, pelne:true},
   czas:     {od:1296, do:1320, pelne:false, bez:['Spokojny 3 km','Trucht 200 m','Schłodzenie 2 km']},
-  glowna:   {dystans:4800, zPrzerwami:6600},
-  powtorzen:12, praca:{od:936,do:960,pelne:true}, odpoczynek:{od:360,do:360,pelne:false},
-  intensywnosc:[{cel, metry, sekundy}], obciazenie:null }
+  glowna:   {dystans:{od,do,pelne}, zPrzerwami:{od,do,pelne}, czas:{od,do,pelne}},
+  powtorzen:12, odpoczynek:{od:360,do:360,pelne:false}, obciazenie:null, szacunek:null }
 
-segmenty(budowa) → [{nr, rodzaj, rola:'rozgrzewka'|'praca'|'przerwa'|'schlodzenie', metry, sekundy, szerokosc, poziom, seria:[2,3], powt:[1,4], etykieta}]
+segmenty(budowa) → [{rodzaj, rola, metry, sekundy, szerokosc, umowna, poziom, poziomZRodzaju, miejsce:[[2,3],[1,4]], etykieta, …cel}]
 ```
 
-`szerokosc` (0–1, suma 1) to udział do narysowania. Gdy czas jest nieznany, pochodzi z dystansu i wtedy segment ma `umowna:true`. `poziom` (0–5) to wysokość słupka, `null` gdy nie zadano intensywności: rysuj wtedy fakturą, a nie zerową wysokością.
+`szerokosc` (0–1, suma 1) to udział do narysowania. Gdy brakuje czasu choć jednej części, wszystkie szerokości są umowne (`umowna:true`). `poziom` (0–5) to wysokość słupka. Gdy trener nie zadał intensywności, wysokość wynika z rodzaju kroku i jest oznaczona `poziomZRodzaju:true`. `null` znaczy „nie wiadomo”: rysuj fakturą, a nie zerową wysokością. `miejsce` to numer powtórzenia od zewnątrz: `[[2,3],[1,4]]` czytaj „seria 2 z 3, powtórzenie 1 z 4”.
+
+Na ekranie: `[data-blok=budowa]` to edytor, `[data-blok=trening]` podgląd, a każda część w liście ma `data-rola`, `data-poziom`, `data-szerokosc`. Wykres możesz zbudować z tych atrybutów albo wprost z `segmenty()`.
 
 ### 4.2 Zespół trenera (T2) · PLAN
 
@@ -114,9 +115,18 @@ segmenty(budowa) → [{nr, rodzaj, rola:'rozgrzewka'|'praca'|'przerwa'|'schlodze
 
 `silownia` → `cwiczenia[]`, `zestawy[]`, `sesje[]: {dzien, pozycje[]: {cwiczenie, serie[]: {powtorzenia, kg, rir}}}`, `rekordy[]`.
 
-### 4.8 Wskaźniki sportowe (Z11, T14) · PLAN
+### 4.8 Wskaźniki sportowe (Z11, T14) · DZIAŁA
 
-Każdy wskaźnik ma ten sam kształt, więc wystarczy jeden komponent: `{id, nazwa, wartosc|null, jednostka, zakres?, powod?, pomiarow, minimum, od, do, metoda}`. Przy `wartosc:null` pokaż `powod`.
+`analiza` → `wskazniki: {progowe, strefy, rozklad, regularnosc}`. Każdy ma `stan`. „policzone” niesie liczby, „za mało danych” ma `{jest, trzeba, czego}`, „za długie okrążenia” nie ma liczb. Zdania do każdego stanu są w `widok-nauki.mjs`, metody w `SPORT-SCIENCE.md`.
+
+```js
+progowe: {stan:'policzone', od:246, do:248, tempo:247, zrodlo:{dystans:'10 km', czas:2400, dzien, skad}}   // s/km
+strefy:  [{strefa:1, szybciej:319, wolniej:null}, … {strefa:5, szybciej:null, wolniej:245}]                 // granice w s/km
+rozklad: {stan, od, do, biegow, bezRodzaju, sekundy:{lekko,srednio,mocno}, procent:{lekko:86,srednio:7,mocno:7}}
+regularnosc: {stan, tygodni, aktywnych, dniTygodnia, przerwa}
+```
+
+Bloki: `[data-blok=wskazniki]` w Formie i analizie, `[data-blok=przebieg]` pod pomiarami biegu ciągłego.
 
 ## 5. Dane syntetyczne do projektowania
 
@@ -127,3 +137,4 @@ Nie potrzeba kont ani serwera. Serwer próbny z odtwarzalnymi osobami: `node one
 | Wersja | Co |
 |---|---|
 | 1 | Pierwsze wydanie. Rozdział 3 działa, rozdział 4 to ustalone kształty |
+| 2 | Trening ze strukturą i wskaźniki działają. W celu kroku pole nazywa się `miara` (było `typ`). `glowna` niesie przedziały, a `miejsce` zastąpiło `seria` i `powt` |

@@ -1,7 +1,7 @@
 // Inteligencja sportowa Czesława (etap 2). Odpowiada na pytania o sytuację zawodnika z liczb, które One już policzył: forma (CTL, ATL,
 // TSB), obciążenie tygodni, sygnały, prognozy, porównanie okresów, realizacja planu, odcinki z pliku. Czesław niczego z tego nie przelicza.
-// Sam robi tylko trzy rzeczy: zestawia liczby obok siebie, porównuje tempo ostatniego biegu z poprzednimi tego samego rodzaju i opisuje
-// rozrzut tempa w serii. Progi, od których mówi o hipotezie, są jawne (PROGI) i dotyczą wyłącznie sposobu mówienia, nie oceny zdrowia.
+// Zmianę między okresami, tempo na tle podobnych biegów i rozrzut serii liczy wspólna analityka (nauka.mjs), ta sama co na ekranach.
+// Sam tylko zestawia te liczby obok siebie. Progi, od których mówi o hipotezie, są jawne (PROGI) i dotyczą wyłącznie sposobu mówienia, nie oceny zdrowia.
 //
 // Każda odpowiedź składa się z części czterech rodzajów:
 //   fakt          liczba albo stan prosto z danych, z datą albo okresem
@@ -10,6 +10,7 @@
 //   uwaga         czego w danych brakuje i co z tego wynika dla odpowiedzi
 // Czego nie ma w danych, tego w odpowiedzi nie ma. Reguła, której serwer odmówił danych, mówi to wprost albo oddaje pytanie dalej (null).
 import {plaski,km,czas,dni,oZawodniku} from './lokalne.mjs'
+import {zmianaProcent as proc,wobecPodobnych,seria as miarySerii} from '../nauka.mjs'
 
 // sen: minuty różnicy średnich; hrv: ułamek spadku; tetno: uderzenia wzrostu; mocny: waga rodzaju treningu z One; rowne i spadek: rozrzut tempa;
 // zmiana: od jakiej różnicy między okresami mówimy „więcej” albo „mniej”; start: ile dni przed startem to temat do rozmowy z trenerem.
@@ -20,7 +21,6 @@ const NIE_MEDYCZNE='To obserwacje z danych treningowych, a nie ocena zdrowia. B�
 
 const tempo=s=>czas(Math.round(s))+'/km'
 const godz=min=>Math.floor(min/60)+':'+String(Math.round(min%60)).padStart(2,'0')
-const proc=(a,b)=>b>0?Math.round((a-b)/b*100):null
 const zmiana=p=>p===null?'brak punktu odniesienia':p===0?'bez zmiany':(p>0?'+':'')+p+'%'
 const ile=(n,a,b,c)=>n+' '+(n===1?a:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?b:c)
 const lp=n=>String(n).replace('.',',')
@@ -77,13 +77,13 @@ async function dlaczego(d,tekst){
   const to=o.czas*1000/o.metry
   w.F('Ostatni bieg: '+o.dzien+', '+(o.rodzaj??'bez oznaczonego rodzaju')+', '+km(o.metry)+', tempo '+tempo(to)+'.')
   if(/dzis|dzisiaj|dzisiejsz/.test(tekst)&&o.dzien!==d.dzis)w.U('Dzisiejszego biegu nie ma jeszcze w dzienniku, więc mówię o ostatnim zapisanym.')
-  const wczesniej=o.rodzaj?l.slice(1).filter(x=>x.rodzaj===o.rodzaj).slice(0,3):[]
+  const wobec=wobecPodobnych(o,l)
   let wolniej=null
-  if(wczesniej.length>=2){
-    const sr=wczesniej.reduce((a,x)=>a+x.czas,0)*1000/wczesniej.reduce((a,x)=>a+x.metry,0),r=Math.round(to-sr)
+  if(wobec.stan==='policzone'){
+    const {srednie:sr,roznica:r}=wobec
     wolniej=r>0
-    w.F('Poprzednie '+ile(wczesniej.length,'bieg','biegi','biegów')+' tego rodzaju: średnio '+tempo(sr)+'. Ten był '+(r===0?'w tym samym tempie.':'o '+Math.abs(r)+' s/km '+(r>0?'wolniejszy.':'szybszy.')))
-  }else w.U('Za mało wcześniejszych biegów tego samego rodzaju, żeby porównać tempo (mam '+wczesniej.length+', potrzebuję 2).'+(o.rodzaj||w.trener?'':' Oznaczaj rodzaj biegu w dzienniku.'))
+    w.F('Poprzednie '+ile(wobec.biegow,'bieg','biegi','biegów')+' tego rodzaju: średnio '+tempo(sr)+'. Ten był '+(r===0?'w tym samym tempie.':'o '+Math.abs(r)+' s/km '+(r>0?'wolniejszy.':'szybszy.')))
+  }else w.U('Za mało wcześniejszych biegów tego samego rodzaju, żeby porównać tempo (mam '+wobec.jest+', potrzebuję '+wobec.trzeba+').'+(o.rodzaj||w.trener?'':' Oznaczaj rodzaj biegu w dzienniku.'))
   if(wolniej===false)w.F('W tempie nie widać, żeby ten trening był słabszy. '+w.t('Jeśli był cięższy w odczuciu, liczby tego nie pokazują.','Jeśli zawodnik odebrał go jako cięższy, liczby tego nie pokazują.'))
   const f=await d('forma')
   if(f){
@@ -244,8 +244,7 @@ async function interwaly(d){
     w.U('Tempo ma tylko '+ile(pow.length,'powtórzenie','powtórzenia','powtórzeń')+', więc nie porównam ich między sobą.')
     return w.koniec()
   }
-  const naj=pow.reduce((a,b)=>b.tempo<a.tempo?b:a),slab=pow.reduce((a,b)=>b.tempo>a.tempo?b:a),sr=srednia(pow.map(x=>x.tempo)),rozrzut=(slab.tempo-naj.tempo)/sr
-  const pierwsze=pow[0],ostatnie=pow.at(-1),trend=(ostatnie.tempo-pierwsze.tempo)/pierwsze.tempo
+  const {najszybsze:naj,najwolniejsze:slab,pierwsze,ostatnie,rozrzut,trend}=miarySerii(pow)
   w.F('Najlepsze powtórzenie: nr '+naj.raz+', '+tempo(naj.tempo)+'. Najwolniejsze: nr '+slab.raz+', '+tempo(slab.tempo)+'. Pierwsze '+tempo(pierwsze.tempo)+', ostatnie '+tempo(ostatnie.tempo)+'.')
   if(seria.wCelu!=null)w.F('W zadanym zakresie tempa: '+seria.wCelu+' z '+seria.zTempem+'.')
   const kad=pow.filter(x=>x.kadencja>0),moc=pow.filter(x=>x.moc>0)

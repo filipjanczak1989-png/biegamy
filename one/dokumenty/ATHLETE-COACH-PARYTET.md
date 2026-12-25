@@ -33,9 +33,9 @@ Punkt wyjścia z `PARYTET.md`, 61 wierszy: 37 działa, 12 częściowo, 9 brak, 0
 
 | Funkcja | Etap | Stan |
 |---|---|---|
-| Budowanie treningu ze strukturą, seriami w seriach i zakresami | IV | W BUDOWIE |
-| Czytanie treningu zapisanego słowami | IV | W BUDOWIE |
-| Wspólne obliczenia sportowe dla profilu, trenera i Czesława | VII | W BUDOWIE |
+| Budowanie treningu ze strukturą, seriami w seriach i zakresami | IV | DZIAŁA · `trening.test.mjs`, próba `trening` |
+| Czytanie treningu zapisanego słowami | IV | DZIAŁA · jw. |
+| Wspólne obliczenia sportowe dla profilu, trenera i Czesława | VII | DZIAŁA · `nauka.test.mjs`, `czeslaw-sport.test.mjs`. Przewyższenia i obciążenie z tętna nie, bo brak danych |
 | Szukanie, filtry, ulubieni i oznaczenia w panelu zespołu | VIII | W BUDOWIE |
 | Zmiany wielu treningów naraz z podglądem i cofnięciem | III, VIII | W BUDOWIE |
 | Kalendarz miesiąca, roku, bloku i przygotowań do startu | III | W BUDOWIE |

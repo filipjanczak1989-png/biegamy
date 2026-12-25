@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto'
 import generator from '../js/generator-planu.js'
-import {kolizjaDnia,RODZAJE_BIEGU} from './terminy.mjs'
+import {kolizjaDnia,RODZAJE_BIEGU,zBudowy} from './terminy.mjs'
 import {dzis,data,dodaj} from './plan-zawodnika.mjs'
 import {POZABIEGOWE} from './rodzaje.mjs'
 
@@ -15,7 +15,7 @@ const DNI=371,JEDNOSTEK=400,OSOB=30
 const nazwaOk=n=>typeof n==='string'&&n.trim()===n&&n.length>0&&n.length<=80&&!/[\u0000-\u001f\u007f]/.test(n)
 const liczba=(n,a,b)=>Number.isSafeInteger(n)&&n>=a&&n<=b
 const PLAN_Z_GENERATORA={'Bieg spokojny':'Spokojny bieg','Wybieganie':'Długi bieg','Tempo':'Bieg ciągły','Interwały':'Interwały','Podbiegi':'Podbiegi','Rytmy':'Rytmy','Progresja':'Progresja','Fartlek':'Fartlek'}
-const tresc=({typ,metry,minuty,opis,odcinki})=>({typ,metry:metry??null,...(minuty===undefined?{}:{minuty}),...(opis?{opis}:{}),...(odcinki?{odcinki}:{})})
+const tresc=({typ,metry,minuty,opis,odcinki,budowa})=>({typ,metry:metry??null,...(minuty===undefined?{}:{minuty}),...(opis?{opis}:{}),...(odcinki?{odcinki}:{}),...(budowa?{budowa}:{})})
 
 // Inna objętość tej samej jednostki. Rozpis na odcinki zostaje bez zmian, bo przestałby się zgadzać.
 export const skaluj=(j,procent)=>{
@@ -124,7 +124,10 @@ export function warsztat(db,{terminy,plan}){
   // Jedna jednostka naraz: nr:null dodaje, jednostka:null usuwa.
   function jednostkaSzkicu(p,s,q){
     wymagaj(klucze(q,'id','wersja','nr','jednostka')&&(q.nr===null||liczba(q.nr,1,1e6))&&(q.nr!==null||q.jednostka))
-    if(q.jednostka)wymagaj(Object.keys(q.jednostka).every(n=>['dzien','typ','metry','minuty','opis','odcinki'].includes(n)))
+    if(q.jednostka){
+      wymagaj(Object.keys(q.jednostka).every(n=>['dzien','typ','metry','minuty','opis','odcinki','budowa'].includes(n)))
+      q={...q,jednostka:zBudowy(q.jednostka)}
+    }
     return zmien(p,s,q,w=>{
       wymagaj(w.aktywny&&(q.nr===null||w.jednostki.some(j=>j.nr===q.nr)),404)
       const reszta=w.jednostki.filter(j=>j.nr!==q.nr)
