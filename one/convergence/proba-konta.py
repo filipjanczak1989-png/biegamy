@@ -4,7 +4,7 @@ i działa na tym komputerze. Sesja przeżywa przeładowanie, przedłuża się w 
 Każde żądanie poza dwa lokalne adresy kończy próbę błędem."""
 from pathlib import Path
 from subprocess import Popen, PIPE
-from playwright.sync_api import sync_playwright, expect
+from playwright.sync_api import sync_playwright, expect, Error
 import base64, hashlib, hmac, json, os, re, struct, tempfile, time
 
 zrzuty = os.environ.get('BM_ZRZUTY')
@@ -48,6 +48,16 @@ def dane_konta(p, o, haslo=None, kod=None):
     p.get_by_label('E-mail').fill(o['email'])
     p.get_by_label('Hasło').fill(haslo or o['haslo'])
     p.get_by_label('Kod z aplikacji').fill(kod or '')
+
+def przeladuj(p):
+    # Po zmianie dostępu otwarte One samo wczytuje się od nowa (pwa.mjs). Gdy zacznie w tej samej chwili co próba, przeglądarka odrzuca
+    # nasze przeładowanie, a strona i tak wraca. Każdy inny błąd kończy próbę.
+    try:
+        p.reload()
+    except Error as e:
+        if 'Not attached to an active page' not in str(e):
+            raise
+        p.wait_for_load_state('load')
 
 def rola_w_one(p, nazwa):
     expect(p.get_by_label('Kontekst')).to_contain_text(nazwa, timeout=15000)
@@ -180,7 +190,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta', '--beta', '-
             assert a.evaluate("sessionStorage.getItem('one-wejscie')") is None, 'sesja One jest przekazywana raz'
             foto(a, 'konta-one')
             # Przeładowanie: bez hasła z powrotem do tej samej osoby i roli.
-            a.reload()
+            przeladuj(a)
             expect(a.locator('main')).to_contain_text('Mój tydzień', timeout=15000)
             expect(a.locator('main')).to_contain_text('Studio Las')
             assert a.url == url + '/', a.url
@@ -189,10 +199,10 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta', '--beta', '-
             w.get_by_label('Członek').select_option(nr_ani)
             w.get_by_label('Dodatkowa rola').select_option('pracownik')
             klik(w, 'Nadaj rolę')
-            a.reload()
+            przeladuj(a)
             rola_w_one(a, 'Studio Las / Recepcja')
             expect(a.locator('main small').first).to_have_text(re.compile('Recepcja'), timeout=15000)
-            a.reload()
+            przeladuj(a)
             expect(a.locator('main small').first).to_have_text(re.compile('Recepcja'), timeout=15000)
             a.get_by_role('link', name='Moje konto').click()
             expect(a.locator('#kto')).to_have_text('Ania Zawodniczka · Pracownik · Studio Las', timeout=15000)
