@@ -1352,11 +1352,17 @@ function tablicaAreny(k){
       przycisk(tab,'Wycofaj udział',()=>pokazStan('wyjdz'))
       przycisk(tab,'Dopinguj',()=>pokazStan('doping'))
       if(r.czeka)el(tab,'p','Poczekaj na przekazanie pałeczki')
-      if(!r.czeka&&r.za!==null&&r.metry<800)przycisk(tab,'Do World',async()=>{
-        startAreny={kod:r.kod,sesja:moja}
-        const a=await api('wlasne',{tydzien:true}),stan=await api('seria')
-        await pokazModul('World',a,stan)
-      })
+      if(!r.czeka&&r.za!==null&&r.metry<800){
+        const {laboratorium}=await import('./laboratorium.mjs')
+        if(!tab.isConnected||sesja!==moja||n!==runda)return
+        const wejscie=(rodzic,nazwa,akcja)=>przycisk(rodzic,'Do '+nazwa,akcja)
+        laboratorium(tab,{el,przycisk:wejscie},['World'],async nazwa=>{
+          const a=await api('wlasne',{tydzien:true}),stan=await api('seria')
+          if(!tab.isConnected||sesja!==moja)return
+          startAreny={kod:r.kod,sesja:moja}
+          await pokazModul(nazwa,a,stan)
+        })
+      }
     }
     for(const [i,m] of r.studia.entries())el(tab,'h3','Studio '+(i+1)+' · '+m+' m')
     for(const tor of r.tor){
