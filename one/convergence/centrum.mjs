@@ -678,7 +678,7 @@ const sekcje={
     const z=await gen({typ:'zgody'})
     el(s,'h2','Zgody dla trenera')
     if(!z.trenerzy.length)el(s,'p','Nie masz przypisanego trenera w tej organizacji.')
-    else el(s,'p','Zgoda na dane o zdrowiu obejmuje to, co zapiszesz od tej chwili, a na żywienie od dnia zgody. Wcześniejszych danych trener nie zobaczy, także gdy zgodę cofniesz i dasz ponownie. Ocenę, notatkę albo zgłoszenie bólu pokażesz mu, zapisując je jeszcze raz.','cichy')
+    else el(s,'p','Zgoda na dane o zdrowiu obejmuje to, co zapiszesz od tej chwili. Wcześniejszych danych trener nie zobaczy, także gdy zgodę cofniesz i dasz ponownie. Ocenę, notatkę albo zgłoszenie bólu pokażesz mu, zapisując je jeszcze raz.','cichy')
     for(const t of z.trenerzy){
       el(s,'h3',t.nazwa)
       for(const zakres of z.zakresy){

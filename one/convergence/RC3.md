@@ -8,7 +8,7 @@ Gałąź `codex/biegamy-rc3-zlozenie`: **jedno wspólne wydanie One do odbioru**
 | lokalna Astra, Windows i Centrum II | `PAKIET-WINDOWS.md` |
 | Filip | braki i ich właściciele: `../PARYTET.md`. Warunki Bety: `KANDYDAT-BETA.md` |
 
-Wcześniejsze złożenia zostają bez zmian: `1d0ff4d3` (BLOCK od Astry Cloud za K1, K2, K3 i H1), `30755e3e` (poprawki, tydzień trenera i zgody na dane o zdrowiu) i kolejne wspólne `35a00f30`, `03967916`, `f796a42f`. Poza katalogiem `one` nie zmienił się ani jeden plik. Wyniki dla dokładnego SHA podaje raport, bo commit nie może zawierać wyniku własnego odbioru.
+Wcześniejsze złożenia zostają bez zmian: `1d0ff4d3` (BLOCK od Astry Cloud za K1, K2, K3 i H1), `30755e3e` (poprawki, tydzień trenera i zgody na dane o zdrowiu) i kolejne wspólne `35a00f30`, `03967916`, `f796a42f`, `56d0ecc9`. Poza katalogiem `one` doszedł jeden plik: bramka `.github/workflows/one-izolacja.yml`, włączona decyzją Dyrektora z 25.12.2026. Wyniki dla dokładnego SHA podaje raport, bo commit nie może zawierać wyniku własnego odbioru.
 
 ## Skład
 
@@ -37,6 +37,7 @@ Wcześniejsze złożenia zostają bez zmian: `1d0ff4d3` (BLOCK od Astry Cloud za
 | Final Functional Polish: zgłaszanie bólu, profil sportowy, porównywarka, poranny przegląd, szybki panel dużej grupy | claude/sweet-hamilton-fh9lie | `05b62087`, przekazanie `e54a6032` | w całym RC3 |
 | Finalizacja bezpieczeństwa: rejestr 320 poleceń z bramką izolacji, kontrola środowiska odbioru, pakiet prawny | codex/one-privacy-security | `e4053bc9` | w całym RC3 |
 | Cykl życia zgód zdrowotnych: okres każdego zakresu liczony w Genesis, odbiór 15 do 15d, jeden projekt zgody na ból | codex/one-privacy-security | `d1763979`, zawiera dwa wiersze wyżej | w całym RC3 |
+| Dokładna granica zgody na żywienie i próba „historia” w czterech stałych chwilach | claude/sweet-hamilton-fh9lie | `10e1fdae`, na checkpoincie `56d0ecc9` | w całym RC3 |
 | Dawny plan, rower, siła, zapisy i cele przy przejściu, plan na zegarek | to złożenie | commity po `35a00f30` | w całym RC3 |
 
 Rozliczone maszynowo 25.12.2026 na tym wydaniu: z 304 gałęzi repozytorium 274 są w całości w tym wydaniu. Poza nim świadomie zostają:
@@ -121,7 +122,7 @@ Sprawdzone maszynowo linia po linii, dla `1d0ff4d3`: **żadna linia usunięta pr
 
 ### Scalenia po `35a00f30`
 
-Sześć scaleń, konflikty w czterech. Policzone ponownie z historii (`git merge-tree`). Końcowa dostawa weszła jednym scaleniem, bo gałąź prywatności miała już w sobie dostawę funkcjonalną.
+Siedem scaleń, konflikty w czterech. Policzone ponownie z historii (`git merge-tree`). Końcowa dostawa weszła jednym scaleniem, bo gałąź prywatności miała już w sobie dostawę funkcjonalną.
 
 | Dostawa | Pliki w konflikcie | Rozstrzygnięcie |
 |---|---|---|
@@ -129,7 +130,7 @@ Sześć scaleń, konflikty w czterech. Policzone ponownie z historii (`git merge
 | etapy 6 i 7 | `PARYTET.md`, `OPERATION-ONE.md`, `klub.mjs` | skład klubu ma moduły obu stron |
 | etap 8 | `PARYTET.md`, `OPERATION-ONE.md`, `klub.mjs`, `migracja/powrot.mjs`, `migracja-powrot.test.mjs`, `mutacje-wspolne.mjs`, `zawody.test.mjs` | przy testach i usterkach wersje autora. Raport powrotu liczy posiłki i tylko nowe starty |
 | prywatność, faza III | `kandydat.mjs`, `mutacje-zgod.mjs`, `proba-zdrowia.py`, `tozsamosc.mjs`, `migracja-powrot.test.mjs` | podpowiedź o wglądzie trenera korzysta z listy dostępnych kategorii, próba przechodzi obie drogi nadania zgody |
-| prywatność, faza II; końcowa dostawa bezpieczeństwa i funkcji | brak | poprawki na styku są w osobnych commitach po scaleniu |
+| prywatność, faza II; końcowa dostawa bezpieczeństwa i funkcji; granica zgody na żywienie | brak | poprawki na styku są w osobnych commitach po scaleniu |
 
 ## Uprawnienia
 
@@ -168,7 +169,7 @@ Listy tego, co wolno poszczególnym rolom w One, są takie same jak w RC2. Żadn
 | `porownanie`, `ustawPorownania` | dwaj zawodnicy | znajomość i kategorie włączone przez obie strony. Domyślnie wyłączone |
 | `porownajOsoby`, `porannyBrief` | tylko trener | wyłącznie podopieczni ze zgodą na treningi, plan tylko ze zgodą na plan. Bez danych o zdrowiu |
 
-Każdy zakres zdrowotny (tętno, odczucia, żywienie, ból) obejmuje dane zapisane od chwili zgody, a żywienie od dnia zgody. Zasady i ograniczenia: `CYKL-ZGODY.md`.
+Każdy zakres zdrowotny (tętno, odczucia, żywienie, ból) obejmuje dane zapisane od chwili zgody. Zasady i ograniczenia: `CYKL-ZGODY.md`.
 
 Dowód: siedem ról i dziewięć poleceń w `rc3-wspolne.test.mjs`. Dopuszczenie organizacji nie daje nikomu cudzego dziennika.
 
@@ -177,7 +178,7 @@ Dowód: siedem ról i dziewięć poleceń w `rc3-wspolne.test.mjs`. Dopuszczenie
 | Co | RC2 | RC3 | Podniesienie |
 |---|---|---|---|
 | Baza Genesis | 6 | 8: przyjęte regulaminy, zgody na dane o zdrowiu i ich cofnięcia. Rodzaje zgód: także regeneracja, ból i siedem celów AI, w wydaniu zamknięte | sama się dodaje, dziennik bez zmian, nikt nie dostaje zgody. Przejście ze starej aplikacji liczy na zamrożonej liście sześciu zakresów (`ZAKRESY_MIGRACJI`) |
-| `klub.zdarzenia` | 8 kolumn | dochodzą `tresc` i `watek` | sama się dodaje |
+| `klub.zdarzenia` | 8 kolumn | dochodzą `tresc`, `watek` i `zapisano`, czyli chwila zapisu posiłku | sama się dodaje. Posiłki sprzed niej są dla trenera zakryte |
 | Mapa danych osobowych | 3 | 5 | konta usunięte wcześniej są czyszczone jeszcze raz według nowej mapy |
 | `hv_media` | zdjęcia wpisów | także awatary | bez zmiany budowy |
 | `klub.dawne_pytania` | nie było | pytania o powtórzone treningi i odpowiedzi | nowa tabela, jest w mapie danych, w kopii danych i w usuwaniu konta |

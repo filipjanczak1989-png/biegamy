@@ -13,6 +13,7 @@ export TZ=Europe/Warsaw BM_CHROMIUM=/ścieżka/do/chrome
 git status --porcelain                                                   # pusto
 node one/instaluj.mjs                                                    # Sprawdzono składniki 28 Błędy 0
 node one/odbior-srodowisko.mjs                                           # Środowisko kompletne
+node --test one/uprawnienia-polecen.test.mjs                             # role 303 poleceń na prawdziwym serwerze
 node one/convergence/kandydat.mjs --logi /katalog/poza/repo              # 14 bramek, około 25 minut na dwóch rdzeniach
 node one/convergence/kandydat.mjs --mutacje --logi /katalog/poza/repo    # ten sam katalog: dochodzi dziesięć zestawów mutacji, około 4 godzin
 node one/hosting/vps/proba-instalatora.mjs                               # 19 kroków, wymaga też root, sshd, gpg, age, rsync
@@ -59,6 +60,7 @@ Od najbardziej ryzykownych:
 
 | Plik | Zmiana | Czyj |
 |---|---|---|
+| `.github/workflows/one-izolacja.yml` | jedyny plik poza `one/`. Bramka izolacji Klaudiusza II z dodatkowym krokiem: role każdego polecenia (`macierz-rol.mjs`, `uprawnienia-rejestr.json`) | prywatność |
 | `one/heritage/wspolny.mjs` | przy trwającej akcji odnośnik do żywego licznika, a liczba podpisana dniem przejścia. W Becie dawne zawody pokazują tylko to, co minęło | Astra Cloud |
 | `one/widok-treningow.mjs`, `one/rozmowa-treningu.mjs`, `one/convergence/tozsamosc.mjs` | bez zakresu odczuć ekran nie mówi już „Trener widzi ten wpis”, a trener dowiaduje się, że nie ma tej zgody. Zawodnik może ją dać od razu pod zgodą na zapisywanie (`centrum.mjs`) | Feature Parity II, prywatność |
 | `one/plan-importu.mjs` | bieg ze starej aplikacji zalicza zadany trening tak samo jak bieg z zegarka | lokalna Astra |
