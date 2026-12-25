@@ -98,6 +98,10 @@ Z każdego zdjęcia i awatara usuwamy metadane, na przykład miejsce i model tel
 
 Nie używamy ciasteczek. Sesja jest zapisana w pamięci przeglądarki i znika po zamknięciu karty. Jeśli zaznaczysz „Zapamiętaj mnie", zostaje na tym urządzeniu do wylogowania. Nie zaznaczaj tego na wspólnym komputerze.
 
+One zapisuje też na urządzeniu stronę, którą zobaczysz bez połączenia. Nie ma na niej danych o Tobie.
+
+**Plan bez internetu** to osobna opcja w Moim koncie, wyłączona, dopóki sam lub sama jej nie włączysz. Na urządzeniu leży wtedy Twój plan na dwa tygodnie: rodzaj treningu, dystans albo czas, odcinki, nazwa organizacji i to, że trening jest zrobiony. Bez wyników, ocen, pomiarów, wiadomości i słów trenera. Przeczyta go każdy, kto ma dostęp do odblokowanego urządzenia. Plan znika po wyłączeniu i po wylogowaniu, a po dwóch tygodniach bez odświeżenia One przestaje go pokazywać i usuwa go przy najbliższym otwarciu.
+
 ## 12. Bezpieczeństwo
 
 Połączenie jest szyfrowane. Trenerzy, właściciele i obsługa logują się z drugim składnikiem. Serwer nie zapisuje dziennika odwiedzin ani adresów IP w dzienniku błędów. Kopie poza serwerem są zaszyfrowane kluczem, którego na serwerze nie ma. Jeśli dojdzie do naruszenia, które może Ci zaszkodzić, napiszemy do Ciebie.

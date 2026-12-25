@@ -212,10 +212,12 @@ async function ustawienia(root,{el,przycisk,api},dalej){
   return u
 }
 // Przeglądarka pyta o zgodę sama. Bez niej niczego nie wysyłamy na serwer.
-export async function wlaczTelefon(kluczSerwera,api,{nawigator=navigator,powiadomienia=globalThis.Notification}={}){
+// Tam, gdzie One jest aplikacją na telefon, powiadomienia obsługuje jej pracownik: jeden adres może mieć tylko jednego (convergence/PWA.md).
+const PRACOWNIK=globalThis.document?.querySelector('meta[name="one-wydanie"]')?'/one-sw.js':'/powiadomienia-sw.js'
+export async function wlaczTelefon(kluczSerwera,api,{nawigator=navigator,powiadomienia=globalThis.Notification,pracownik=PRACOWNIK}={}){
   if(!nawigator.serviceWorker||!powiadomienia)return {odmowa:'Ta przeglądarka nie obsługuje powiadomień. Na iPhonie dodaj One do ekranu początkowego.'}
   if(await powiadomienia.requestPermission()!=='granted')return {odmowa:'Przeglądarka nie pozwoliła na powiadomienia. Zmienisz to w jej ustawieniach.'}
-  const r=await nawigator.serviceWorker.register('/powiadomienia-sw.js'),b=atob(kluczSerwera.replaceAll('-','+').replaceAll('_','/'))
+  const r=await nawigator.serviceWorker.register(pracownik),b=atob(kluczSerwera.replaceAll('-','+').replaceAll('_','/'))
   const s=(await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:Uint8Array.from(b,c=>c.charCodeAt(0))})).toJSON()
   return api('dodajTelefon',{adres:s.endpoint,p256dh:s.keys.p256dh,auth:s.keys.auth})
 }

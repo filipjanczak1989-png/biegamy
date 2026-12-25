@@ -99,8 +99,12 @@ function wyczysc(){
   aktywna='Konto'
   sesjeOne.clear()
   dawna.clear()
+  planNaUrzadzeniu(m=>m.usunPlan())
 }
 let odnowiono=null
+// Numer wydania jest tylko tam, gdzie One jest aplikacją na telefon (PWA.md). Plan na urządzeniu znika razem z wyjściem z konta, a na innym
+// koncie, zanim ktokolwiek go zobaczy.
+const wydanie=document.querySelector('meta[name="one-wydanie"]')?.content,planNaUrzadzeniu=co=>{if(wydanie)void import('/bez-internetu.mjs').then(co).catch(()=>{})}
 const zapamietaj=w=>{zeton=w.zeton;pierwsze=null;odnowiono=Date.now()}
 const kontoweLogowanie=()=>srodowisko.dostawcy.find(d=>d.publiczne)
 const wyloguj=async()=>{await wejscie({typ:'wyloguj'}).catch(()=>{});wyczysc();await zamknijKonto()}
@@ -407,6 +411,7 @@ const sekcje={
     }
     if(kontekst)przycisk(s,'Otwórz One',otworzOne)
     przycisk(s,'Wyloguj',wyloguj,'drugi')
+    await naUrzadzeniu()
   },
   // Urządzenia obsługuje ten sam moduł co w BiegaMy.run. Tam karta jest tylko u trenerów, a tutaj potrzebuje jej każdy, kto zarządza.
   async 'Kod z aplikacji'(s){
@@ -807,12 +812,52 @@ function dostepne(){
   lista.push('Historia','Powiadomienia')
   return lista
 }
+// Instalacja, plan bez internetu i numer wydania.
+let poInstalacji=null
+addEventListener('one-instalacja',()=>poInstalacji?.())
+async function naUrzadzeniu(){
+  if(!wydanie)return
+  const [aplikacja,plan]=await Promise.all([import('/pwa.mjs'),import('/bez-internetu.mjs')]),r=el(widok,'section'),miejsce=(el(r,'h2','One na tym urządzeniu'),el(r,'div'))
+  poInstalacji=()=>{
+    if(!miejsce.isConnected)return
+    miejsce.replaceChildren()
+    if(aplikacja.zainstalowana())el(miejsce,'p','One działa tu jak aplikacja.')
+    else if(aplikacja.mozeInstalowac()){
+      el(miejsce,'p','Możesz mieć One na ekranie z aplikacjami. Otwiera się wtedy na całym ekranie.')
+      przycisk(miejsce,'Zainstaluj One',async()=>await aplikacja.zainstaluj()?'One jest już wśród Twoich aplikacji.':'Nie zainstalowano. Możesz to zrobić później.')
+    // iPad przedstawia się jak Mac, ale ma ekran dotykowy.
+    }else el(miejsce,'p',/iPhone|iPad/.test(navigator.userAgent)||/Mac/.test(navigator.platform)&&navigator.maxTouchPoints>1?
+      'Żeby mieć One jak aplikację, otwórz je w Safari, stuknij „Udostępnij”, a potem „Do ekranu początkowego”. Po otwarciu z ikony zaloguj się jeszcze raz.':
+      'Żeby mieć One jak aplikację, otwórz menu przeglądarki i wybierz „Zainstaluj” albo „Dodaj do ekranu głównego”.')
+  }
+  poInstalacji()
+  if(!srodowisko.planBezInternetu)plan.usunPlan()
+  else if(kontekst?.rola==='zawodnik'){
+    el(r,'h3','Plan bez internetu')
+    if(plan.wlaczony(ja.konto)){
+      const p=plan.czytajPlan()
+      el(r,'p',p?'Twój plan na dwa tygodnie jest na tym urządzeniu. Stan z '+kiedy(p.zapisano)+'.':'Włączony. Plan zapisze się, gdy otworzysz swój tydzień w One.')
+      przycisk(r,'Usuń plan z tego urządzenia',async()=>{plan.usunPlan();return 'Usunięto plan z tego urządzenia.'},'drugi')
+    }else{
+      el(r,'p','Możesz trzymać tu swój plan na dwa tygodnie i przeczytać go bez zasięgu. Zapisujemy rodzaj treningu, dystans albo czas, odcinki i to, że trening jest zrobiony. Nie ma tam Twoich wyników, ocen, pomiarów tętna, posiłków, wiadomości ani słów trenera. Po wylogowaniu znika.')
+      if(!kontoweLogowanie()||(await import('/logowanie.mjs')).pamiec.naStale())przycisk(r,'Włącz plan bez internetu',async()=>plan.wlacz(ja.konto)?'Włączono. Plan zapisze się, gdy otworzysz swój tydzień w One.':'Ta przeglądarka nie pozwala niczego zapisać.')
+      else el(r,'p','Dostępne, gdy przy logowaniu zaznaczysz „Zapamiętaj mnie”. Nie rób tego na wspólnym komputerze.','cichy')
+    }
+  }
+  el(r,'p','Wydanie '+wydanie,'cichy')
+  przycisk(r,'Sprawdź, czy jest nowsze',async()=>{
+    if(!await aplikacja.jestInne())return 'To jest najnowsze wydanie.'
+    location.reload()
+    return 'Wczytuję nowe wydanie.'
+  },'drugi')
+}
 // Kto nie zgadza się na nowy regulamin, nadal decyduje o swoich danych: pobierze je, cofnie zgodę albo usunie konto.
 const bezZgodyNaRegulamin=()=>['Regulamin',...(Object.values(ja.zdrowie??{}).some(v=>['udzielona','do-potwierdzenia'].includes(v))?['Dane o zdrowiu']:[]),'Moje dane']
 async function rysuj(){
   widok.replaceChildren()
   if(!zeton)return logowanie()
   ja=await wejscie({typ:'ja'})
+  planNaUrzadzeniu(m=>m.tylkoDla(ja.konto))
   srodowisko??=await surowe('wejscie',{typ:'dostawcy'})
   const bezRegulaminu=ja.regulamin===false
   if(bezRegulaminu){

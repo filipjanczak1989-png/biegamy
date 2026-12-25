@@ -109,6 +109,15 @@ Plików bazy na działającym serwerze nie otwieraj innym programem. One czeka w
 
 Aktualizacja najpierw uruchamia nowe wydanie na kopii danych. Gdy tam nie wstanie, polecenie wypisuje powód, a działające One nie jest nawet zatrzymywane. Gdy zawiedzie później, wraca poprzednie. Samo.
 
+## Wyłączniki
+
+Dwa ustawienia w `/etc/biegamy-one/<środowisko>/konfiguracja.json`. Po zmianie: `systemctl restart biegamy-one@<środowisko>`. Zostają przy zmianie logowania i zegarków.
+
+| Ustawienie | Co robi |
+|---|---|
+| `"offline": false` | wyłącza stronę bez internetu i sprząta telefony, które ją mają (`one/convergence/PWA.md`) |
+| `"wylaczone": ["world"]` | wyłącza moduł niezależny, a reszta One działa dalej (`one/convergence/MODULY.md`). Nieznana nazwa zatrzymuje start, żeby literówka nie zostawiła modułu włączonego |
+
 ## Gdy coś się stanie
 
 - **One nie odpowiada.** Po trzech minutach ciszy serwer uruchamia je ponownie. `biegamy-one stan` powie, na co czeka.

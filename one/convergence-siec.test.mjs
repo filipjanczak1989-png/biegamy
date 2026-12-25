@@ -35,9 +35,16 @@ test('każdy moduł, który ładują ekrany, jest podawany: samo One i wspólna 
   const bez=await moduly('http://127.0.0.1:'+samo.address().port,'/panel.mjs',false)
   for(const m of ['/widok.mjs'])for(const [p,kod] of await moduly('http://127.0.0.1:'+samo.address().port,m,false))bez.set(p,kod)
   const wspolna=await moduly(s.adres(),'/panel.mjs',true)
-  // Trzy moduły ładuje wyłącznie strona zapisana w aplikacji na telefonie (data-lokalnie), nigdy strona z serwera.
-  for(const p of ['/telefon.mjs','/lokalnie.mjs','/asysta.mjs']){assert.equal(wspolna.get(p),403,p);wspolna.delete(p)}
-  assert.deepEqual([zle(bez),zle(wspolna)],[[],[]])
+  // Trzy moduły ładuje wyłącznie strona zapisana w aplikacji na telefonie (data-lokalnie), nigdy strona z serwera. Plan bez internetu istnieje
+  // tylko tam, gdzie One ma nazwę środowiska (data-beta, convergence/PWA.md). Tam musi być podawany razem z całą resztą.
+  const lokalne=['/telefon.mjs','/lokalnie.mjs','/asysta.mjs']
+  for(const p of [...lokalne,'/bez-internetu.mjs']){assert.equal(wspolna.get(p),403,p);wspolna.delete(p)}
+  const b=srodowisko(t,{beta:'Zamknięta Beta'}),beta=new Map()
+  await b.start()
+  for(const m of ['/panel.mjs','/genesis.mjs','/pwa.mjs','/zapas/strona.mjs'])for(const [p,kod] of await moduly(b.adres(),m,true))beta.set(p,kod)
+  for(const p of lokalne){assert.equal(beta.get(p),403,p);beta.delete(p)}
+  assert.deepEqual([zle(bez),zle(wspolna),zle(beta)],[[],[],[]])
+  assert.ok(beta.has('/bez-internetu.mjs')&&beta.has('/zapas/plan.mjs')&&beta.has('/logowanie.mjs'))
   assert.ok(bez.has('/heritage/ciaglosc.mjs')&&wspolna.has('/heritage/wspolny.mjs')&&wspolna.size>bez.size,'próba naprawdę doszła do ekranów')
 })
 

@@ -46,7 +46,10 @@ test('strona z ograniczeniami otwiera się przed zalogowaniem i nie obiecuje wi�
   for(const nazwa of Object.keys(LABORATORIUM))assert.ok(tekst.includes(nazwa),nazwa)
   // Gdy któreś z tych zdań przestanie być prawdą, ten test każe poprawić stronę.
   const ania=await x.wejdz('ania'),piotr=await x.wejdz('piotr','trener')
-  assert.notEqual((await fetch(x.s.adres()+'/sw.js')).status,200,'powiadomienia i praca bez internetu')
+  assert.notEqual((await fetch(x.s.adres()+'/sw.js')).status,200,'powiadomienia')
+  // Bez połączenia jest tylko strona zapasowa i, na życzenie, plan. Zapisu i dziennika pracownik nie obsługuje (convergence/PWA.md).
+  const pracownik=await (await fetch(x.s.adres()+'/one-sw.js')).text()
+  assert.deepEqual([/r\.method!=='GET'/.test(pracownik),pracownik.includes('/v1'),(await x.s.wejscie({typ:'dostawcy'})).j.planBezInternetu],[true,false,true],'praca bez internetu')
   assert.deepEqual(await x.s.ok('telefon',{},ania),{dostepne:false})
   assert.equal(await x.st('zlecBieg',{cel:'ania',id:null,data:'2026-12-23',typ:'Rower',metry:null,minuty:30,wersja:0},ania),403,'planu trenera nie zapisuje zawodnik')
   assert.equal(await x.st('zapiszStart',{id:'b'.repeat(32),wersja:0,nazwa:'Bieg',dzien:'2027-03-21',metry:5000,cel:null,wynik:1500},ania),400,'wynik wpisuje się osobno, po starcie')

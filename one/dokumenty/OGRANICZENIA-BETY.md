@@ -5,7 +5,7 @@ BiegaMy One nie zastępuje jeszcze BiegaMy.run. Stara aplikacja działa obok i n
 ## Czego One jeszcze nie robi
 
 - **Powiadomienia na telefon.** One ich nie wysyła. Wszystko, co nowe, zobaczysz po otwarciu aplikacji, w „Powiadomienia”.
-- **Praca bez internetu.** Bez połączenia One się nie otworzy i niczego nie zapisze.
+- **Praca bez internetu.** Bez połączenia One niczego nie zapisze i nie pokaże dziennika. Zobaczysz stronę, która sama wróci, gdy wróci sieć. Jeśli włączysz to w Moim koncie, przeczytasz na niej swój plan na dwa tygodnie.
 - **Sen, tętno spoczynkowe i zmienność rytmu serca.** One ich jeszcze nie zapisuje. Włączymy to, gdy będzie gotowa osobna zgoda.
 - **Zgłaszanie bólu.** Ekran „Ból i dyskomfort” jest gotowy, ale zapis włączymy dopiero z osobną zgodą. Do tego czasu powiedz o bólu trenerowi. Także potem One nie wyśle mu wiadomości na telefon, nie rozpozna przyczyny i nie powie, czy możesz trenować.
 - **Plan na zegarek.** Na zegarek mogą trafiać biegi z planu, przez intervals.icu i po Twojej osobnej zgodzie. Siły, roweru i odpoczynku nie wysyłamy. Prawdziwy zegarek jeszcze tego nie sprawdził, więc przed startem w zawodach nie polegaj tylko na nim.

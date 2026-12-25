@@ -126,10 +126,10 @@ export async function przelaczStrone(tryb,{system=(...a)=>execFileSync('systemct
   await postaw(przed)
   return {wynik:'wycofane',domena:s.domena,tryb:s.tryb,powod}
 }
-// Konfiguracja usługi. Istniejących ustawień logowania nie nadpisuje pustymi.
+// Konfiguracja usługi. Istniejących ustawień logowania nie nadpisuje pustymi. Zostają też wyłączniki: strona zapasowa (offline, convergence/PWA.md) i moduły (wylaczone, one/moduly.mjs).
 export function konfiguracja(s,{domena,logowanie=null,zegarek=false}){
   const g=gdzie(s),p=join(g.etc,'konfiguracja.json'),stara=existsSync(p)?json(p):{}
-  const k={tryb:stara.tryb??(s==='beta'?'beta':'test'),domena,katalog:g.bazy,kopie:g.kopie,lustro:g.stan,...SRODOWISKA[s],logowanie:logowanie??stara.logowanie??null,miejsca:stara.miejsca??MIEJSCA,zegarek:zegarek||stara.zegarek===true}
+  const k={tryb:stara.tryb??(s==='beta'?'beta':'test'),domena,katalog:g.bazy,kopie:g.kopie,lustro:g.stan,...SRODOWISKA[s],logowanie:logowanie??stara.logowanie??null,miejsca:stara.miejsca??MIEJSCA,zegarek:zegarek||stara.zegarek===true,...(stara.offline===false?{offline:false}:{}),...(stara.wylaczone?.length?{wylaczone:stara.wylaczone}:{})}
   zapisz(p,JSON.stringify(k,null,1)+'\n')
   return k
 }

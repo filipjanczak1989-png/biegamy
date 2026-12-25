@@ -66,6 +66,12 @@ for(const f of Object.keys(wersje)){
   }
 }
 for(const [n,p] of trasa)dodatki.set('/world/'+n,p)
+export const adresySkladnikow=()=>[...dodatki.keys()]
+// Czy wszystko spod wskazanych adresów daje się złożyć z przypiętego wydania. pasuje: adres => tak albo nie.
+export function sprawny(pasuje){
+  const adresy=adresySkladnikow().filter(pasuje)
+  try{for(const a of adresy)dodatki.get(a)();return adresy.length>0}catch{return false}
+}
 export function skladnik(req,res){
   const u=req.url
   if(!['GET','HEAD'].includes(req.method)||!dodatki.has(u))return false

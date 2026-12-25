@@ -31,4 +31,11 @@ if(sessionStorage.getItem('one-wejscie')===null){
   setInterval(odnow,30000)
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)void odnow()})
   addEventListener('one-wyjscie',()=>void wyjdz())
+  // Po ponownym starcie serwera sesja One znika, a zapamiętane logowanie zostaje. Wracamy sami do tej samej roli, najwyżej raz na minutę.
+  addEventListener('one-wygasla',()=>{
+    const teraz=Date.now()
+    if(!pamiec.jest()||teraz-Number(sessionStorage.getItem('one-wrocil'))<60000)return
+    sessionStorage.setItem('one-wrocil',String(teraz))
+    location.replace('/genesis#one')
+  })
 }

@@ -33,6 +33,12 @@ async function pokazModul(nazwa,a,postep,dzien){
   const wroc=()=>wykonaj(pokaz)
   przycisk(gora,'Wróć do tygodnia',pokaz)
   el(gora,'small',a.nazwa+' · '+nazwa+(beta?'':' · próba lokalna'))
+  const {LABORATORIUM,zamkniety,ZAMKNIETY}=lokalny?{}:await import('./laboratorium.mjs')
+  if(sygnal.aborted)return
+  if(zamkniety?.(nazwa==='Mobilność'?'Czesław prowadzi ćwiczenia':nazwa)){
+    el(root,'p',ZAMKNIETY,'uwaga')
+    return
+  }
   if(nazwa==='Mobilność'){
     const panel=el(root,'section','','prowadzenie')
     el(panel,'small','Czesław · bez kamery')
@@ -41,8 +47,6 @@ async function pokazModul(nazwa,a,postep,dzien){
     if(!sygnal.aborted)prowadz({kontener:panel,el,postep,lokalny,pomoc,dzien,zapisz:q=>api('krok',q),zamknij:wroc,sygnal})
     return
   }
-  const {LABORATORIUM}=lokalny?{}:await import('./laboratorium.mjs')
-  if(sygnal.aborted)return
   if(LABORATORIUM?.[nazwa]){
     const o=el(root,'section','','uwaga')
     el(o,'b','Laboratorium · dane przykładowe')
@@ -70,7 +74,7 @@ async function pokazModul(nazwa,a,postep,dzien){
   const sprawdz=await fetch(strona,{method:'HEAD',signal:sygnal})
   if(!sprawdz.ok){
     okno.remove()
-    opis.textContent='Brak zgodnej wersji modułu. Sprawdź lokalną instalację.'
+    opis.textContent=ZAMKNIETY??'Brak zgodnej wersji modułu.'
     return
   }
   let kolejnosc=0
@@ -300,7 +304,10 @@ async function wykonaj(akcja){
   }catch(e){
     wyczysc()
     stan.textContent=lokalny?(e.message==='409'?'Zmienił się dzień lub stan zapisu. Odśwież widok.':'Nie można odczytać danych. Sprawdź pamięć i odśwież widok.'):({'429':'Osiągnięto dzienny limit. Spróbuj jutro.','404':'Ta treść nie jest już widoczna.','428':'Ten zapis wymaga Twojej zgody na dane o zdrowiu. Zdecydujesz w Moim koncie, w zakładce Dane o zdrowiu.','503':'Nie można potwierdzić stanu próby. Sprawdź lokalny zapis i uruchom serwer ponownie.','401':'Sesja wygasła. Wybierz konto testowe.','403':'Brak dostępu do tej operacji.','409':'Dane się zmieniły lub przekroczono limit. Odśwież widok.','400':'Sprawdź dane formularza.',...(beta?bledyBety:{})})[e.message]??(beta?'Serwer':'Serwer lokalny')+' nie odpowiada. Sprawdź stan przed ponowieniem.'
-    if(e.message==='401')sesja=null
+    if(e.message==='401'){
+      sesja=null
+      dispatchEvent(new Event('one-wygasla'))
+    }
     if(!lokalny&&e.name==='TypeError')stan.textContent='Utracono połączenie. Po jego odzyskaniu odśwież widok i sprawdź, czy operacja została zapisana.'
     przycisk(root,'Odśwież',()=>sesja?pokaz():wejscie())
     if(!lokalny)przycisk(root,beta?'Zaloguj się':'Wybierz konto',wejscie)
@@ -321,6 +328,7 @@ async function wejscie(){
     await api('wyjdz')
     // Wyjście kończy też logowanie na tym urządzeniu. Inaczej następna osoba weszłaby na cudze konto.
     dispatchEvent(new Event('one-wyjscie'))
+    if(beta)await import('/bez-internetu.mjs').then(m=>m.usunPlan(),()=>{})
   }
   sesja=przekazana()
   if(sesja)return pokaz()
@@ -734,6 +742,8 @@ async function studio(k){
       sygnal:kontrola.signal,stanowiska:s.stanowiska.map(w=>w.id)})
   })
   if(wl)przycisk(root,'Podcast Studio',async()=>{
+    const {zamkniety,ZAMKNIETY}=await import('./laboratorium.mjs')
+    if(zamkniety('Czesław prowadzi ćwiczenia'))return ZAMKNIETY
     zamknijModul()
     const {podcast}=await import('/podcast.mjs')
     otwarty=new AbortController()
@@ -1174,6 +1184,8 @@ async function pokaz(){
     await sciezki(a,datowane)
     await wejscieModeracji()
     await importy()
+    // Kto trzyma plan na tym urządzeniu, dostaje świeży przy każdym otwarciu tygodnia. Ekran na to nie czeka.
+    if(beta)void import('/bez-internetu.mjs').then(m=>m.odswiezPlan(k,api)).catch(()=>{})
   }else if(t==='klub'){
     const wydarzenia=await api('wydarzenia')
     if(!wydarzenia.length)el(root,'p','Nie ma jeszcze wydarzeń.','sub')
@@ -1190,6 +1202,8 @@ async function obserwuj(sygnal){
         signal:AbortSignal.any([sygnal,AbortSignal.timeout(30000)]),
         body:JSON.stringify({typ:'obserwuj',sesja,rewizja,karta})})
       if(odpowiedz.status===429){await new Promise(ok=>setTimeout(ok,3000));continue}
+      // Przerwa serwera, na przykład aktualizacja, nic nie mówi o dostępie. O zamknięciu widoku decyduje kontrola.
+      if(przerwa(odpowiedz.status)){await new Promise(ok=>setTimeout(ok,1000));continue}
       if(odpowiedz.ok&&await odpowiedz.json()===false)continue
     }catch{
       if(sygnal.aborted)return
@@ -1222,7 +1236,7 @@ async function obserwuj(sygnal){
 // Jedno zapytanie naraz. Nie przywracamy odpowiedzi starego kontekstu.
 // Telefon gubi sieć na chwilę, więc widok zamyka dopiero drugie z rzędu pytanie bez odpowiedzi. Odmowa serwera zamyka go od razu.
 let trwaKontrola=false,bezOdpowiedzi=0
-const brakSieci=e=>['TypeError','TimeoutError'].includes(e.name)
+const brakSieci=e=>['TypeError','TimeoutError'].includes(e.name),przerwa=kod=>[502,503,504].includes(Number(kod))
 async function kontrola(){
   if(!sesja || blokada || trwaKontrola || document.hidden || !pasek.children.length)return
   const nr=generacja
@@ -1244,6 +1258,8 @@ async function kontrola(){
       stan.textContent='Nie można potwierdzić dostępu. Widok został zamknięty.'
       przycisk(root,'Sprawdź dostęp',pokaz)
       przycisk(root,beta?'Zaloguj się':'Wybierz konto',wejscie)
+      // Widok jest już pusty, więc gdy serwer wróci, strona może otworzyć się sama (convergence/pwa.mjs).
+      if(brakSieci(e)||przerwa(e.message))dispatchEvent(new Event('one-przerwa'))
     }
   }finally{trwaKontrola=false}
 }

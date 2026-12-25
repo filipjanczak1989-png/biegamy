@@ -1,9 +1,14 @@
 // Strona One za prawdziwym Caddy, z konfiguracją z repozytorium: ten sam układ co na serwerze, tylko certyfikat wystawia lokalny
-// urząd Caddy. Próbny wydawca logowania, dane syntetyczne, katalog tymczasowy. Używa jej proba-https.py.
-// Pierwsza linia wyjścia to adres, druga: wydawca i konta. Koniec wejścia kończy pracę.
+// urząd Caddy. Próbny wydawca logowania, dane syntetyczne, katalog tymczasowy. Używają jej proba-https.py i proba-offline.py.
+// Pierwsza linia wyjścia to adres, druga: wydawca i konta. Koniec wejścia kończy pracę. Polecenia, każde z odpowiedzią „gotowe”:
+//   przerwa      One staje, Caddy odpowiada 502
+//   start        One wstaje na tych samych danych
+//   cisza        serwer przyjmuje połączenia i milczy, jak przy bardzo słabym zasięgu
+//   bez-zapasu   One wstaje z wyłączoną stroną zapasową (offline:false), czyli jako inne wydanie
 import {spawn} from 'node:child_process'
 import {randomBytes} from 'node:crypto'
 import net from 'node:net'
+import {createInterface} from 'node:readline'
 import {once} from 'node:events'
 import {existsSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs'
 import {tmpdir} from 'node:os'
@@ -16,7 +21,9 @@ const [hs,h]=[await wolny(),await wolny()],domena='localhost:'+hs,strona='https:
 const osoby=[['wiola@example.test','Wiola Właścicielka','trener'],['ania@example.test','Ania Zawodniczka','zawodnik']]
   .map(([email,nazwa,rola])=>({email,nazwa,rola,haslo:'proba-'+randomBytes(9).toString('base64url'),...(rola==='trener'?{totp:nowySekret()}:{})}))
 const wydawca=wydawcaProbny(osoby,{dozwolone:o=>o===strona}),adres=await wydawca.start()
-const usluga=await gospodarz({tryb:'proba',beta:'Zamknięta Beta',katalog:join(dir,'bazy'),kopie:join(dir,'kopie'),logowanie:{wydawca:adres,klucz:wydawca.kluczPubliczny},pisz(){}})
+const wstan=dodatki=>gospodarz({tryb:'proba',beta:'Zamknięta Beta',katalog:join(dir,'bazy'),kopie:join(dir,'kopie'),logowanie:{wydawca:adres,klucz:wydawca.kluczPubliczny},pisz(){},...dodatki})
+let usluga=await wstan()
+const porty={port:usluga.port,zdrowie:usluga.zdrowie}
 const plik=join(dir,'Caddyfile')
 writeFileSync(plik,readFileSync(join(import.meta.dirname,'Caddyfile'),'utf8').replace('admin off','admin off\n\tlocal_certs\n\tskip_install_trust\n\thttp_port '+h+'\n\thttps_port '+hs+'\n\tstorage file_system '+join(dir,'caddy'))
   .replaceAll('127.0.0.1:8191','127.0.0.1:'+usluga.port).replaceAll('127.0.0.1:8192','127.0.0.1:'+usluga.zdrowie))
@@ -26,15 +33,24 @@ async function zamknij(kod){
   if(koniec)return
   koniec=true
   caddy.kill('SIGKILL')
-  await usluga.stop()
+  await usluga?.stop()
   await wydawca.zamknij()
   rmSync(dir,{recursive:true,force:true})
   process.exit(kod)
 }
 caddy.once('error',()=>{console.error('Brak programu caddy');void zamknij(2)})
 caddy.once('exit',()=>void zamknij(3))
-process.stdin.once('end',()=>void zamknij(0))
-process.stdin.resume()
+let kolejka=Promise.resolve()
+createInterface({input:process.stdin}).on('line',polecenie=>{kolejka=kolejka.then(async()=>{
+  await usluga?.stop()
+  usluga=null
+  if(polecenie==='cisza'){
+    const polaczenia=new Set(),s=net.createServer(c=>{polaczenia.add(c);c.on('error',()=>{});c.once('close',()=>polaczenia.delete(c))}).listen(porty.port,'127.0.0.1')
+    await once(s,'listening')
+    usluga={stop:async()=>{s.close();for(const c of polaczenia)c.destroy();await once(s,'close')}}
+  }else if(polecenie!=='przerwa')usluga=await wstan({...porty,offline:polecenie!=='bez-zapasu'})
+  console.log('gotowe')
+}).catch(e=>{console.error(e);void zamknij(4)})}).once('close',()=>void zamknij(0))
 const korzen=join(dir,'caddy','pki','authorities','local','root.crt'),gotowe=()=>new Promise(ok=>net.connect(hs,'127.0.0.1').once('connect',function(){this.destroy();ok(true)}).once('error',()=>ok(false)))
 for(let i=0;i<200&&!(existsSync(korzen)&&await gotowe());i++)await new Promise(r=>setTimeout(r,50))
 console.log(strona+'\n'+JSON.stringify({wydawca:adres,osoby}))

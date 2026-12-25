@@ -78,3 +78,18 @@ Pytania:
 1. Czy tekst ujawnienia wystarcza jako podstawa przekazania danych do intervals.icu i czy potrzebna jest umowa albo wpis w polityce prywatności o tym odbiorcy?
 2. Opis treningu pisze trener i może w nim wspomnieć o zdrowiu zawodnika. Czy zgoda zawodnika obejmuje takie treści i czy trener powinien dostać ostrzeżenie przy polu opisu, tak jak przy notatkach?
 3. Po wyłączeniu przyszłe treningi znikają z intervals.icu. Co z treningami, które już minęły i tam zostały?
+
+## 9. Strona bez połączenia i plan na urządzeniu (dodane 25.12.2026)
+
+Stan w kodzie (`convergence/PWA.md`, sprawdzony próbami `pwa.test.mjs` i `hosting/proba-offline.py`):
+
+- One zapisuje w przeglądarce stronę, którą osoba zobaczy bez połączenia. Nie ma na niej danych osoby.
+- „Plan bez internetu” włącza sama osoba, tylko gdy zaznaczyła „Zapamiętaj mnie”. Na urządzeniu leży wtedy jej plan na dwa tygodnie, bez wyników, ocen, pomiarów, wiadomości i słów trenera.
+- W planie może być zadana strefa tętna, na przykład „strefa tętna 4”. To polecenie trenera, a nie pomiar.
+- Projekt opisu jest w polityce prywatności, część 11.
+
+Pytania:
+
+1. Czy opis w części 11 i tekst przy przycisku wystarczają, czy potrzebna jest osobna, zapisana zgoda na przechowywanie planu na urządzeniu?
+2. Czy zadana strefa tętna w planie jest daną o zdrowiu? Jeśli tak, usuniemy ją z planu na urządzeniu.
+3. Czy strona zapasowa bez danych osoby mieści się w pamięci niezbędnej do działania usługi, której nie trzeba osobno potwierdzać?

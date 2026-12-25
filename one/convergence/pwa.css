@@ -1,0 +1,4 @@
+#one-nowe{position:fixed;z-index:50;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;width:max-content;max-width:calc(100vw - 32px);box-sizing:border-box;padding:12px 16px;border:1px solid #e8561e;border-radius:12px;background:#1b1b21;color:#f4f4f6;font-size:16px;box-shadow:0 8px 24px #000a}
+#one-nowe p{margin:0}
+#one-nowe button{min-height:44px;margin:0}
+#one-nowe .drugi{background:transparent;border:1px solid #45454f;color:#f4f4f6}

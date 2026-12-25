@@ -12,7 +12,7 @@ Przekazanie z 24.12.2026. **Wszystko w tym pakiecie jest projektem. Nic nie jest
 | 2b | `one/convergence/CYKL-ZGODY.md` | Jak działa cofnięcie i ponowne nadanie zakresu trenerowi. Tło do zdania polityki „Ponowna zgoda nie odsłania tego, co było przed jej cofnięciem” | opis techniczny |
 | 3 | `one/convergence/PROJEKT-ZGODY-AI.md` | Siedem zgód na przekazanie danych modelowi AI, po jednej na cel | projekt, z miejscami do uzupełnienia |
 | 4 | `one/convergence/DO-KONSULTACJI-PRAWNEJ.md` | Pytania do prawnika w ośmiu rozdziałach, ze stanem faktycznym przy każdym | lista pytań |
-| 5 | `one/dokumenty/POLITYKA-PRYWATNOSCI.md`, `REGULAMIN-BETY.md`, `RETENCJA.md` | Dokumenty Bety, do których projekty się odnoszą | obowiązują, bez zmian |
+| 5 | `one/dokumenty/POLITYKA-PRYWATNOSCI.md`, `REGULAMIN-BETY.md`, `RETENCJA.md` | Dokumenty Bety, do których projekty się odnoszą. 25.12.2026 w polityce doszły dwa akapity w części 11: strona bez połączenia i plan na urządzeniu (pytania w `DO-KONSULTACJI-PRAWNEJ.md`, część 9) | projekty do zatwierdzenia |
 | 6 | `one/BRAMA-AI-KONTRAKT.md` | Co technicznie dostaje model i czego nie może. Tło do punktu 3 | opis techniczny |
 
 ## Co się stanie po zatwierdzeniu, a co nie

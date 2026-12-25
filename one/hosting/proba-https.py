@@ -40,7 +40,8 @@ with Popen(['node', '--no-warnings', 'strona-https.mjs'], cwd=Path(__file__).par
         opis = json.loads(serwer.stdout.readline())
         wydawca, wiola = opis['wydawca'].removesuffix('/auth/v1'), opis['osoby'][0]
         with sync_playwright() as pw:
-            b = pw.chromium.launch(headless=True, executable_path=os.environ.get('BM_CHROMIUM') or None)
+            # Pracownik ze stroną zapasową nie zarejestruje się przy certyfikacie, którego przeglądarka nie zna. Flaga dotyczy tylko tej próby.
+            b = pw.chromium.launch(headless=True, executable_path=os.environ.get('BM_CHROMIUM') or None, args=['--ignore-certificate-errors'])
             # Certyfikat wystawia lokalny urząd Caddy. Jego sprawdzanie ma osobny krok w proba.mjs.
             k = b.new_context(ignore_https_errors=True, viewport={'width': 390, 'height': 844})
             def trasa(route):

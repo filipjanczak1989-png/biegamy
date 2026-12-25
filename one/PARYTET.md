@@ -209,7 +209,7 @@ Kolumna „Blokuje”: **Beta**, **Migracja**, **—** (nie blokuje), **Decyzja*
 | Wiadomości trener–zawodnik | CZĘŚCIOWO | `zawodnik.html:11289` (media, GIF) | [P] tekst i zdjęcia w obie strony, lista rozmów trenera. Bez wideo i GIF | Migracja |
 | Skrzynka i licznik nieprzeczytanych | DZIAŁA | nie porównywałem | [P] | — |
 | Powiadomienia na telefon | BRAK | `sw.js:500`, `send-push` | [P] mechanizm gotowy, nieaktywny (`push.mjs`). `/sw.js` nadal 403 | Decyzja |
-| Działanie bez internetu | BRAK | `sw.js`, `offline.html` | [P] jak wyżej | Migracja |
+| Działanie bez internetu | DZIAŁA | `js/dzis-offline.js`, `sw.js`, `offline.html` | [P] strona zapasowa, plan na dwa tygodnie na życzenie osoby, powrót bez jej udziału, wiadomość o nowym wydaniu i wyłącznik: `pwa.test.mjs`, `hosting/proba-offline.py`, zasady w `convergence/PWA.md`. Bez zapisu bez sieci (stara aplikacja też go nie ma) i bez ostatnich treningów, które ona pokazywała z migawki. Prawdziwy telefon do odbioru (B11) | — |
 | Wiadomości między zawodnikami | DZIAŁA | `zawodnik.html:12184` | [P] `rozmowy.mjs`, tylko znajomi. Dawne rozmowy w historii | — |
 
 ### 3.7 Zegarki
@@ -320,7 +320,7 @@ Pełna lista to B1–B15 w `convergence/KANDYDAT-BETA.md`. Najważniejsze: audyt
 | M-6 | Waga i tętno maksymalne w profilu. Reszta profilu sportowego jest | M-5 |
 | M-7 | Wysyłka porannego przeglądu i raportu. Na ekranie oba są | M-9 |
 | M-8 | Zamknięte w etapie 3. Rekordy z dziennika i wpisane, przewidywane czasy jako przedział | — |
-| M-9 | Włączenie powiadomień na telefon (mechanizm gotowy, nieaktywny) i praca bez internetu. Ustawienia są | decyzja Dyrektora |
+| M-9 | Włączenie powiadomień na telefon (mechanizm gotowy, nieaktywny). Ustawienia są. Praca bez internetu działa od 25.12.2026 | decyzja Dyrektora |
 | M-10 | Zrobione na próbnym intervals.icu. Zostaje odbiór na prawdziwym zegarku i drugi zakres w zgłoszeniu aplikacji (`convergence/INTERVALS.md`) | prawdziwy odbiór zegarka |
 | M-11 | Żywienie: produkty z markami i kodami kreskowymi, dawne przepisy ze zdjęciami, włączenie wglądu trenera | treść zgody zdrowotnej |
 | M-12 | Miasto Dobra na żywo i filmy w rozmowach. Zawody z zapisami i wynikami są | — |
@@ -357,7 +357,7 @@ Formy nie warto robić przed etapem 4. Dopóki dziennik jest niekompletny, wykre
 
 1. Czy B-1 jest warunkiem Bety? **Decyzja: tak.** Wykonane.
 2. Czesław Next i World w Becie: ukryć czy oznaczyć? **Decyzja: oznaczyć jako laboratoryjne, kod zostaje.** Wykonane.
-3. Powiadomienia wymagają cofnięcia zasady „bez service workera”. Kiedy? **Rekomendacja: zaraz po starcie Bety.**
+3. Powiadomienia na telefon: kiedy je włączyć? **Rekomendacja: zaraz po starcie Bety.** Zasada „bez service workera” jest cofnięta decyzją Dyrektora z 25.12.2026 (Grand Convergence, punkt 5). Pracownik One nie zapamiętuje ekranów ani danych, a powiadomienia dopiszą się do niego po włączeniu (`convergence/PWA.md`).
 4. Dawne dane zdrowotne: przeniesienie za osobną zgodą czy plik dla zawodnika? Potrzebne dopiero przed etapem 8.
 5. Rozmowa z Czesławem w One: po zamknięciu prac nad bramą prywatności AI.
 6. Radio, GIF, gra, odczyt zrzutów i zdjęć: przenieść czy świadomie pożegnać?
