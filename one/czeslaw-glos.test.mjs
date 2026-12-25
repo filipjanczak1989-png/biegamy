@@ -17,7 +17,7 @@ test('powitanie zależy od pory dnia w Warszawie',()=>{
 
 test('puenta: tylko przy lekkich tematach, zawsze osobnym polem, stała dla osoby i dnia; przy zdrowiu, zmęczeniu, brakach i modelu milczy',()=>{
   const WESOLE=['Fakty: Rekord z tego miesiąca: 10 km 46:40 (2026-12-06).','Rekomendacja: Wszystko w zakresie i równo. Zapytaj trenera, czy zakres tempa nie jest już za łatwy.',
-    'Hipoteza: Nie opuściłeś żadnego tygodnia. Regularność to zwykle najpewniejsza droga do postępu.','Dziś nie masz treningu w planie.','Nikt z zespołu nie wymaga dziś uwagi.']
+    'Hipoteza: Żaden tydzień nie jest pusty. Regularność to zwykle najpewniejsza droga do postępu.','Dziś nie masz treningu w planie.','Nikt z zespołu nie wymaga dziś uwagi.']
   for(const t of WESOLE){
     const p=puenta(lok(t),'ania2026-12-23')
     assert.ok(typeof p==='string'&&p.length>10&&!t.includes(p),t)

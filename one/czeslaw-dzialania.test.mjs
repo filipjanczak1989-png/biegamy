@@ -212,7 +212,7 @@ test('raport, scenariusz podcastu i trening w World: gotowa treść z danych, be
   // World: ustawienia z planu na dziś i z tempa spokojnego jako osobny obiekt dla klienta World. Bez planu i tempa: 5 km bez tempa.
   const w=await odpowiedzSportowa('Przygotuj trening w World',daj(DANE))
   assert.deepEqual(w.world,{metry:8000,tempo:335,zrodlo:'plan'})
-  assert.match(w.tresc,/Na dziś w planie: Spokojny bieg 8 km.*tempo spokojne z ostatnich tygodni to 5:35\/km.*Trening uruchamiasz sam w World/s)
+  assert.match(w.tresc,/Na dziś w planie: Spokojny bieg 8 km.*tempo spokojne z ostatnich tygodni to 5:35\/km.*Trening zaczyna się dopiero po Twoim „Rozpocznij” w World/s)
   const pusty=await odpowiedzSportowa('Trening w World',daj({'plan-tygodnia':{dzis:DZIS,jednostki:[]}}))
   assert.deepEqual([pusty.world,/bez tempa odniesienia/.test(pusty.tresc)],[{metry:5000,tempo:null,zrodlo:'domyslny'},true])
   assert.equal(await odpowiedzSportowa('Trening w World',daj({})),null)

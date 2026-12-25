@@ -13,7 +13,7 @@ import {pamiec} from './pamiec.mjs'
 import {odpowiedzSportowa,tresc as trescCzesci,uloz} from './sport.mjs'
 import {rozpoznajDzialanie} from './dzialania.mjs'
 import {kiedyTrening,odpowiedzLokalna,komentarzWorld,poNiedzieli,zasadaTreningu} from './lokalne.mjs'
-import {O_OSOBIE,oBolu,odprawa,pogawedka,puenta} from './glos.mjs'
+import {O_OSOBIE,grzecznosc,oBolu,odprawa,pogawedka,puenta} from './glos.mjs'
 
 export const LIMIT_PYTANIA=1000
 const blad=(kod,powod)=>Object.assign(Error('Czesław: '+powod),{kod,powod})
@@ -109,12 +109,14 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         const czesci=uloz([{rodzaj:'fakt',tekst:'Przygotowałem propozycję: '+p.opis},...dzialanie.konsekwencje,{rodzaj:'rekomendacja',tekst:'Nic się nie zmieni, dopóki jej nie zatwierdzisz. Propozycja czeka poniżej przez dobę.'}])
         wynik={tresc:trescCzesci(czesci),zrodlo:'lokalna',czesci,propozycja:p}
       }
-      if(!wynik&&q.osobowosc==='asystent')wynik=zasadaTreningu(q.tekst)??await kiedyTrening(q.tekst,daj)
+      if(!wynik&&['asystent','trener'].includes(q.osobowosc))wynik=zasadaTreningu(q.tekst)
+      if(!wynik&&cel!==null&&grzecznosc(q.tekst))wynik={tresc:pogawedka(q.tekst,q.osobowosc,k.konto+dzis+q.tekst),zrodlo:'brak'}
+      if(!wynik&&(q.osobowosc==='asystent'||cel!==null))wynik=await kiedyTrening(q.tekst,daj)
       const sport=wynik?null:o.analiza||cel!==null?await odpowiedzSportowa(q.tekst,daj):null
       // Rozmowa o zawodniku nie spada do reguł zespołu: gdy serwer nie oddał niczego, Czesław mówi, że nie ma dostępu.
       if(wynik);
       else if(cel!==null&&!sport)wynik={tresc:'Nie mam dziś dostępu do planu ani dziennika tego zawodnika.',zrodlo:'brak'}
-      else if(sport)wynik={tresc:sport.tresc,zrodlo:'lokalna',czesci:sport.czesci,...(sport.zdrowie?{zdrowie:true}:{}),...(sport.world?{world:sport.world}:{})}
+      else if(sport)wynik={tresc:sport.tresc,zrodlo:'lokalna',...(sport.czesci?{czesci:sport.czesci}:{}),...(sport.zdrowie?{zdrowie:true}:{}),...(sport.world?{world:sport.world}:{})}
       else{
         ktx=await kontekst(sesja,k,o)
         if(poNiedzieli(q.tekst,ktx['plan-tygodnia']))ktx['plan-dalej']=await daj('plan-dalej')

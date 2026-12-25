@@ -45,7 +45,7 @@ test('dlaczego trening poszedł gorzej: fakty z dziennika, hipotezy tylko z dany
   assert.deepEqual(czesc(w,'fakt'),['Ostatni bieg: 2026-12-22, Spokojny, 8 km, tempo 5:45/km.','Poprzednie 3 biegi tego rodzaju: średnio 5:30/km. Ten był o 15 s/km wolniejszy.'])
   assert.deepEqual(czesc(w,'hipoteza'),['Zmęczenie jest wyraźnie nad formą (TSB -34 przy progu -30). To może tłumaczyć słabszy dzień.',
     'Kilometraż rośnie szybko: ostatnie 7 dni to 62 km przy średniej 44 km z czterech wcześniejszych tygodni. Po takim skoku nogi często są cięższe.',
-    'Dzień lub dwa wcześniej (2026-12-21) był mocny trening: Interwały. Mogłeś biec na niepełnej świeżości.',
+    'Dzień lub dwa wcześniej (2026-12-21) był mocny trening: Interwały. Bieg mógł wypaść na niepełnej świeżości.',
     'Śpisz ostatnio krócej: średnio 6:40 z ostatnich 7 dni wobec 7:30 wcześniej.','HRV z ostatnich 7 dni (średnio 52) jest niższe niż wcześniej (60).','Tętno spoczynkowe z ostatnich 7 dni (średnio 55) jest wyższe niż wcześniej (48).'])
   assert.equal(w.zdrowie,true,'odpowiedź użyła snu i HRV')
   assert.match(czesc(w,'uwaga').join(' '),/Dzisiejszego biegu nie ma jeszcze w dzienniku.*a nie ocena zdrowia/)
@@ -155,7 +155,7 @@ test('interwały: najlepsze powtórzenie, rozrzut i kierunek tempa; kadencja i m
   assert.deepEqual([czesc(w,'hipoteza'),czesc(w,'rekomendacja')],[['Tempo było równe: rozrzut między powtórzeniami to 0,9%.'],['Wszystko w zakresie i równo. Zapytaj trenera, czy zakres tempa nie jest już za łatwy.']])
   assert.match(czesc(w,'uwaga')[0],/Plik nie niesie kadencji ani mocy/)
   w=await z([220,216,212,208,204])
-  assert.match(czesc(w,'hipoteza')[0],/^Kończyłeś szybciej, niż zaczynałeś: ostatnie powtórzenie o 16 s\/km szybsze/)
+  assert.match(czesc(w,'hipoteza')[0],/^Koniec był szybszy niż początek: ostatnie powtórzenie o 16 s\/km szybsze/)
   w=await z([210,220,205,222,212])
   assert.match(czesc(w,'hipoteza')[0],/^Tempo falowało \(rozrzut 8,0%\)/)
   w=await z([210])
@@ -375,7 +375,7 @@ test('trener o zawodniku: te same fakty w trzeciej osobie, rady dla trenera zami
   assert.ok(!pytane.some(n=>/regeneracja|zywienie|tetno/.test(n)),pytane.join())
   // Interwały u trenera: tętno nie jest nawet pytane.
   const i=await pytajT('Które interwały wykonał najlepiej?',{'plan-tygodnia':PLAN,odcinki:seria([220,216,212,208,204])})
-  assert.match(czesc(i,'hipoteza')[0],/^Zawodnik kończył szybciej, niż zaczynał/)
+  assert.match(czesc(i,'hipoteza')[0],/^Koniec był szybszy niż początek/)
   // Karta: forma, kilometraż i plan razem, każde zdanie raz, części w stałej kolejności.
   const k=await pytajT('Co u niej słychać?')
   assert.match(k.tresc,/^Fakty: .*Forma dziś: CTL 52.*Kilometry w ostatnich tygodniach: 40 km.*Plan w tym tygodniu/s)

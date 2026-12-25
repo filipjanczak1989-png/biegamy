@@ -60,7 +60,11 @@ export const ODCZYTY=Object.freeze({
     planWczoraj:lista(r.planWczoraj,['id','nazwa','typ','stan'],60),starty:lista(r.starty,['id','nazwa','start','dzien']),uwaga:(r.uwaga??[]).map(a=>({id:a.id,nazwa:a.nazwa,sygnaly:(a.sygnaly??[]).map(x=>x.rodzaj)}))})},
   'zalegle-odpowiedzi':{role:['trener'],typ:'rozmowy',q:()=>({}),wynik:r=>({nowe:r.nowe??0,osoby:(r.podopieczni??[]).filter(a=>a.nowe>0).map(a=>({id:a.id,nazwa:a.nazwa,nowe:a.nowe}))})},
   // Studio: liczby i nazwy zajęć. Bez nazw klientów, bo recepcjonista odpowiada na pytania o grafik, a nie o osoby.
-  'grafik':{role:['wlasciciel','pracownik'],typ:'studio',q:()=>({}),wynik:r=>({zajecia:(r.zajecia??[]).slice(0,60).map(z=>({nazwa:z.nazwa,godzina:z.godzina,miejsce:z.miejsce,limit:z.limit,zapisanych:(z.lista??[]).length}))})},
+  // Studio OS ma obok terminów z datą także cotygodniowe wzory bez daty. Gdy są terminy, liczą się tylko one, od dzisiejszych.
+  'grafik':{role:['wlasciciel','pracownik'],typ:'studio',q:()=>({}),wynik:r=>{
+    const l=(r.zajecia??[]).filter(z=>!z.archiwalny&&!(z.data&&z.data<z.dzis)).sort((a,b)=>(a.data??'')+a.godzina<(b.data??'')+b.godzina?-1:1),dzis=l.find(z=>z.dzis)?.dzis
+    return {...(dzis?{dzis}:{}),zajecia:l.filter(z=>!dzis||z.data).slice(0,60).map(z=>({nazwa:z.nazwa,godzina:z.godzina,miejsce:z.miejsce,limit:z.limit,zapisanych:(z.lista??[]).length,...(z.data?{data:z.data}:{})}))}
+  }},
   'stanowiska':{role:['wlasciciel','pracownik'],typ:'studio',q:()=>({}),wynik:r=>({stanowiska:lista(r.stanowiska,['nazwa','miejsce'],60),miejsca:lista(r.miejsca,['id','nazwa'],20)})},
   'urzadzenia':{role:['wlasciciel','pracownik'],typ:'studio',q:()=>({}),wynik:r=>({urzadzenia:lista(r.sprzet,['typ','miejsce','online'],60)})}
 })

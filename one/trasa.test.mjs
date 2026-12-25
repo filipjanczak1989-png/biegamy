@@ -3,6 +3,8 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import {readFileSync} from 'node:fs'
 import {swiat,utc} from './convergence/swiat-fit.mjs'
+import {odpowiedzLokalna} from './czeslaw/lokalne.mjs'
+import {ODCZYTY} from './czeslaw/narzedzia.mjs'
 
 const BETA={srodowisko:{beta:'Zamknięta Beta'}}
 
@@ -72,6 +74,37 @@ test('Czesław zna też następny tydzień: jutro w niedzielę, poniedziałek w 
   assert.equal((await pytaj('A jutro?',{},ania)).tresc,'Jutro w planie: Spokojny bieg 8 km.')
 })
 
+test('trener pyta o jednego zawodnika tak zwyczajnie jak o siebie i dostaje prostą odpowiedź w trzeciej osobie',async t=>{
+  const {s,ania,piotr}=await tydzien(t),z=async tekst=>s.ok('czeslaw',{tekst,miejsce:'zawodnik',cel:'ania'},piotr)
+  await s.ok('zapiszReczny',{utc:utc('2026-12-22T07:00:00Z'),metry:10000,czas:2620,wersja:0,potwierdzam:true},ania)
+  for(const [p,odp] of [['Co ma dziś w planie?',/^Dziś w planie: Rytmy 8,5 km\..* Jutro: Spokojny bieg 7 km\.$/],['Co ma jutro?',/^Jutro w planie: Spokojny bieg 7 km\.$/],['Co ma w piątek?',/^W piątek nie ma treningu w planie\.$/],
+    ['Co ma w tym tygodniu?',/^Do 2026-12-27 w planie:\nśroda: Rytmy 8,5 km\n/],['Kiedy ma długi bieg?',/^W niedzielę 2026-12-27: Długi bieg 18 km\./],['Kiedy ma rytmy?',/^Dziś: Rytmy 8,5 km\./],['Kiedy ma start?',/^Zawodnik nie ma zapisanego startu przed sobą\.$/],
+    ['Jakie ma rekordy?',/^Rekordy zawodnika: 10 km 43:40\.$/],['Jak poszło wczoraj?',/^Ostatni wpis w dzienniku: 2026-12-22/],['Ile przebiegła w tym tygodniu?',/^W tygodniu od 2026-12-21 zawodnik ma 1 bieg, razem 10 km\.$/]]){
+    const w=await z(p)
+    assert.match(w.tresc,odp,p)
+    assert.doesNotMatch(w.tresc,/\b(masz|Masz|Twoje|Twój|Ci)\b/,p)
+    assert.deepEqual([w.zrodlo,w.notatka],['lokalna',undefined],p)
+  }
+  // Pytanie ogólne nadal dostaje kartę, a podziękowanie nie jest pytaniem o zawodnika.
+  assert.match((await z('Co u niej?')).tresc,/Kilometry w ostatnich tygodniach/)
+  assert.doesNotMatch((await z('Dziękuję')).tresc,/Kilometry|planie/)
+  assert.deepEqual((await s.ok('czeslawHistoria',{},piotr)).wpisy,[],'rozmowa o jednej osobie nie zostaje nigdzie')
+})
+
+test('właściciel i recepcja pytają o grafik: dzień z datami, wolne miejsca i najbliższe zajęcia, bez wzorów cyklu i bez minionych terminów',()=>{
+  const zajecia=(data,nazwa,ile,o={})=>({nazwa,godzina:'18:30',miejsce:'a',limit:6,lista:Array(ile).fill('KLIENT-X'),...(data?{data,dzis:'2026-12-25'}:{}),...o})
+  const grafik=ODCZYTY.grafik.wynik({zajecia:[zajecia(null,'Siła dla biegaczy',0),zajecia('2026-12-23','Siła dla biegaczy',5,{archiwalny:true}),zajecia('2026-12-30','Siła dla biegaczy',6),zajecia('2026-12-25','Wspólna trasa',2),zajecia('2026-12-28','Interwały',1)]})
+  assert.doesNotMatch(JSON.stringify(grafik),/KLIENT-X/)
+  const z=t=>odpowiedzLokalna('recepcjonista',t,{grafik})?.tresc
+  assert.equal(z('Jakie są dziś zajęcia?'),'Dziś w grafiku:\n18:30 Wspólna trasa, zapisanych 2 z 6')
+  assert.equal(z('Ile jest wolnych miejsc na zajęciach?'),'Dziś w grafiku:\n18:30 Wspólna trasa, wolnych miejsc 4 z 6')
+  assert.equal(z('Co mamy w poniedziałek?'),'W poniedziałek 2026-12-28 w grafiku:\n18:30 Interwały, zapisanych 1 z 6')
+  assert.equal(z('Zajęcia jutro?'),'Jutro nie ma zajęć w grafiku. Najbliższe: 2026-12-28, 18:30 Interwały, zapisanych 1 z 6.')
+  assert.equal(z('Kiedy jest siła dla biegaczy?'),'Najbliższe takie zajęcia: 2026-12-30, 18:30 Siła dla biegaczy, komplet.')
+  assert.equal(z('Co mamy 30 grudnia?'),'2026-12-30 w grafiku:\n18:30 Siła dla biegaczy, komplet')
+  for(const t of ['Kto dziś pracuje?','Komu kończy się karnet?','Ile mamy klientów?'])assert.equal(z(t),undefined,t)
+})
+
 test('reguły rozmowy czyta też World w przeglądarce, więc ten plik nie sięga po inne moduły',()=>{
   assert.doesNotMatch(readFileSync(new URL('czeslaw/lokalne.mjs',import.meta.url),'utf8'),/^\s*import\b|\bimport\(/m)
 })
@@ -117,6 +150,18 @@ test('zwykłe pytania biegacza: kiedy taki trening, kiedy wolne, co w podanym dn
     ['Czy przebiegnę 5 km poniżej 19 minut?',/^19:00 to o 0:45 szybciej niż ten wynik/]])assert.match((await h(p)).at(-1),odp,p)
   assert.match(await tresc('Czy przebiegnę maraton poniżej 3:30?'),/Nie masz zapisanego startu na tym dystansie.*One nie ma prognozy na ten dystans/)
   assert.match(await tresc('Dam radę dziś pobiec?'),/Dziś w planie: Rytmy 8,5 km/)
+  assert.equal(await tresc('Ile przebiegłam w grudniu?'),'Fakty: Od 2026-12-01 do 2026-12-23: 2 biegi, 16 km.')
+  assert.match(await tresc('Ile przebiegłam w maju?'),/^Uwaga: Od ręki podaję tylko bieżący miesiąc/)
+  // Pytanie o dzień dostaje dzień, a pytanie o rzecz spoza planu nie dostaje opisu dzisiejszego treningu.
+  assert.equal(await tresc('Ile kilometrów jutro?'),'Jutro w planie: Spokojny bieg 7 km.')
+  assert.match(await tresc('Ile przebiegłam wczoraj?'),/^Ostatni wpis w dzienniku: 2026-12-16/)
+  assert.equal(await tresc('Kiedy biegnę maraton?'),'Nie masz przed sobą zapisanego startu na tym dystansie.')
+  for(const [p,odp] of [['Co to jest TSB?',/^TSB, czyli świeżość/],['Co to jest Miasto Dobra?',/^Miasto Dobra to wspólna ulica/],['Co to jest Arena?',/^Tego nie wiem/],['Usuń dzisiejszy trening',/^Umiem przesunąć trening/],
+    ['Napisz do trenera',/„Wiadomości”/],['Wesołych Świąt!',/^Wesołych Świąt!/],['Szczęśliwego Nowego Roku!',/^Szczęśliwego Nowego Roku!/]]){
+    const w=await pytaj(p)
+    assert.match(w.tresc,odp,p)
+    assert.equal(w.zrodlo,'brak',p+': to nie są dane osoby')
+  }
   // Trener pyta o zespół. O czym Czesław nie wie, o tym mówi, zamiast odpowiadać na inne pytanie.
   x.czas(utc('2026-12-24T09:00:00Z'))
   const tr=await x.wejdz('piotr','trener'),z=p=>tresc(p,{miejsce:'panel'},tr)
@@ -124,6 +169,10 @@ test('zwykłe pytania biegacza: kiedy taki trening, kiedy wolne, co w podanym dn
   assert.match(await z('Kto jutro trenuje?'),/^Dla całego zespołu widzę wczoraj i dziś\./)
   assert.equal(await z('Jak wczoraj poszło?'),'Wczoraj z planu wykonane 0 z 1. Bez rozliczenia: Konto ania (Rytmy).')
   assert.equal(await z('Ilu mam zawodników?'),'Masz w zespole 2 osoby.')
+  assert.equal(await z('Kto dziś odpoczywa?'),'Bez treningu w planie na dziś: Konto ela.')
+  assert.match(await z('Co słychać w zespole?'),/^Uwagi wymaga 1 osoba: Konto ela/)
+  assert.match(await z('Kto jest zmęczony?'),/^One nie zgłasza dziś u nikogo zmęczenia/)
+  assert.match(await z('Kto jest najlepszy?'),/^Tego nie ma w danych/,'panel trenera podpowiada tylko przy pytaniach ogólnych')
   assert.equal(await z('Kto nie ma planu?'),'Bez planu na najbliższy tydzień: Konto ela.')
   assert.match(await z('Kto przyjdzie dziś na zajęcia?'),/^Grafiku zajęć stąd nie widzę\./)
 })

@@ -20,13 +20,13 @@ Czesław nie jest osobnym chatbotem z własną bazą wiedzy o ludziach. Jest war
 |---|---|---|---|
 | 1 | Kontekst zawodnika: plan tygodnia, ostatnie treningi i tydzień, cel tygodnia, starty, rekordy | `narzedzia.mjs` (`ODCZYTY`) | działa. Realizacja planu tylko tyle, ile niesie plan tygodnia (stan jednostki); bez formy i obciążenia |
 | 2 | Kontekst trenera: zespół i sygnały, poranny przegląd (plan dziś i wczoraj, starty, osoby do uwagi), zaległe odpowiedzi | `narzedzia.mjs` | działa. Bez treści raportów i bez liczb z dzienników podopiecznych |
-| 3 | Kontekst studia: zajęcia z limitem i liczbą zapisanych, stanowiska, urządzenia i ich połączenie | `narzedzia.mjs` | działa. Rezerwacje jako liczba zapisanych, bez nazw klientów |
+| 3 | Kontekst studia: zajęcia od dziś, z datą, limitem i liczbą zapisanych, stanowiska, urządzenia i ich połączenie | `narzedzia.mjs` | działa. Rezerwacje jako liczba zapisanych, bez nazw klientów |
 | 4 | Narzędzia: 11 odczytów i 2 propozycje (`dodaj-start`, `notatka-o-zawodniku`) | `narzedzia.mjs` | działa. Lista propozycji jest celowo krótka: każda następna to jedno polecenie zapisu i jeden wzór danych |
 | 5 | Zatwierdzanie przez człowieka | `propozycje.mjs` | działa |
 | 6 | Pamięć rozmów: zakres, retencja, usuwanie, kopia danych | `pamiec.mjs` | działa. Tylko dla asystenta zawodnika; patrz ograniczenie 3 |
 | 7 | Router modeli: rejestr dostawców, cele, kolejność, przejście do następnego po błędzie | `router.mjs` | działa na atrapach. Przyjmuje wyłącznie dostawców oznaczonych jako lokalna atrapa |
 | 8 | Osobowości: asystent zawodnika, trener, recepcjonista, prowadzący podcast, komentator World | `osobowosci.mjs`, `lokalne.mjs` | działa. Różnią się rolami, narzędziami, pamięcią i celem w bramie. Głos każdej to dziś reguły i szablony zdań |
-| 9 | Odpowiedzi lokalne bez modelu | `lokalne.mjs` | działa: 5 reguł zawodnika, 5 trenera, 3 recepcji, zapowiedź podcastu, 4 zdarzenia World |
+| 9 | Odpowiedzi lokalne bez modelu | `lokalne.mjs` | działa. Zwykłe pytania zawodnika (dzień, tydzień, start, rekord, kiedy taki trening, co to jest TSB), trenera o zespół i o jednego zawodnika, recepcji o grafik dnia, zapowiedź podcastu, zdarzenia World. Pytanie, na które nie ma danych, dostaje „nie wiem” albo miejsce w One, a nie odpowiedź na inne pytanie (`trasa.test.mjs`) |
 | 10 | Brama AI i Genesis | `silnik.mjs` | działa: tożsamość i zgody z Genesis przez serwer, model wyłącznie przez `brama.dlaSesji()`, cele `czeslaw` i `asystent-studia` |
 
 ## Jak się go używa

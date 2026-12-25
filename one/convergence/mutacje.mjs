@@ -615,6 +615,11 @@ const lista=[
   ["../czeslaw/dzialania.mjs","' masz już w planie: '+lista(juz)+'.'):widzi(p,data)?F(","' masz już w planie: '+lista(juz)+'.'):true?F(",TD],
   ["../czeslaw/osobowosci.mjs","zawodnik:['plan-tygodnia','plan-dalej',","zawodnik:['plan-tygodnia',",TD],
   ["../czeslaw/lokalne.mjs","za&&MINIONY.test(t)?przesun(d,-7):","",TD],
+  // Trener pyta o jednego zawodnika: bez cudzych notatek i bez udawania, że sen czy jedzenie to pytanie o plan. Grafik bez wzorów cyklu.
+  ["../czeslaw/lokalne.mjs","...(n&&!daj.trener?{notatka:n}:{})","...(n?{notatka:n}:{})",TD],
+  ["../czeslaw/lokalne.mjs","const nazwa=OGOLNE.test(t)&&Z_MIEJSCA","const nazwa=Z_MIEJSCA",TD],
+  ["../czeslaw/sport.mjs","REGULY.some(([w,r])=>TYLKO_ZAWODNIK.has(r)&&w.test(t))?null:await oZawodniku(tekst,daj)","await oZawodniku(tekst,daj)",'czeslaw-sport.test.mjs'],
+  ["../czeslaw/narzedzia.mjs","l.filter(z=>!dzis||z.data).slice(0,60)","l.slice(0,60)",TD],
   // Żywe laboratorium: konta próbne tylko na zmyślonych danych, a cudze i przerwane studio zostaje nietknięte.
   ["tozsamosc.mjs","  wymagaj(!osobyProbne||uwierzytelnienie?.laboratorium===true,503,'Konta próbne działają tylko w laboratorium')\n","",ZL],
   ["../zywe/zbuduj.mjs","if(stan&&stan.wersja!==WERSJA)","if(false)",ZL],

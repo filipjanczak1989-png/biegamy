@@ -15,9 +15,9 @@ export const powitanie=godzina=>({rano:'Dzień dobry!',dzien:'Cześć!',wieczor:
 const PUENTY=[
   [/Rekord z tego miesiąca/,['Rekord cieszy. Tylko nie mów, że to zasługa nowych butów.','Taki wynik sam się nie zrobił. Zrobiły go te wszystkie nudne, spokojne kilometry.']],
   [/Wszystko w zakresie i równo/,['Równo jak metronom. Trenerowi możesz powiedzieć, że było ciężko.','Tak wygląda seria, którą pokazuje się innym.']],
-  [/Nie opuściłeś żadnego tygodnia/,['Tak się buduje formę: nudno i skutecznie.','Regularność nie wygląda efektownie. Wyniki z niej już tak.']],
+  [/Żaden tydzień nie jest pusty/,['Tak się buduje formę: nudno i skutecznie.','Regularność nie wygląda efektownie. Wyniki z niej już tak.']],
   [/^Dziś nie masz treningu w planie\.$/,['Wolne. Regeneracja to też trening, tylko wygodniejszy.','Dzień bez biegania. Nogi powiedzą dziękuję.']],
-  [/Kończyłeś szybciej, niż zaczynałeś/,['Zapas na końcu to dobra wiadomość. Zapas na początku byłby jeszcze lepszą.']],
+  [/Koniec był szybszy niż początek/,['Zapas na końcu to dobra wiadomość. Zapas na początku byłby jeszcze lepszą.']],
   [/Nikt z zespołu nie wymaga dziś uwagi|Nikt nie wymaga dziś szczególnej uwagi/,['Spokojny dzień. Korzystaj, bo rzadko się zdarza.','Cisza w sygnałach. Podejrzane, ale przyjemne.']]
 ]
 // Tematy, przy których Czesław nie żartuje.
@@ -70,7 +70,7 @@ export function odprawa(osobowosc,ktx,{godzina,propozycji=0}){
 export const NIE_WIEM=Object.freeze({
   asystent:'Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.',
   trener:'Tego nie ma w danych, do których masz dziś dostęp. Zapytaj, kto wymaga uwagi, kto dziś trenuje albo kto czeka na odpowiedź.',
-  recepcjonista:'Tego nie widzę w grafiku ani na liście urządzeń. Znam zajęcia, wolne miejsca, stanowiska i sprzęt.'
+  recepcjonista:'Tego nie widzę w grafiku ani na liście urządzeń. Znam zajęcia, wolne miejsca, stanowiska i sprzęt. Klienci, karnety, dyżury i usterki są w Studio OS.'
 })
 
 // Ból i nagłe objawy. Czesław ich nie ocenia i nie szuka przyczyny: odkłada rozmowę o planie i odsyła do ludzi. Pytanie nie trafia do pamięci.
@@ -88,12 +88,21 @@ export function oBolu(tekst,trener=false){
 export const O_OSOBIE='O jednej osobie rozmawiamy przy jej danych. Otwórz ją z listy zawodników i wybierz „Zapytaj Czesława o zawodnika”.'
 // Zwykła rozmowa. Krótko, z uśmiechem i z powrotem do biegania. Tylko krótkie zdania: w dłuższym jest prawie zawsze prawdziwe pytanie.
 const POGAWEDKI=[
+  [/wesolych swiat|dobrych swiat|zdrowych swiat|spokojnych swiat/,['Wesołych Świąt! Zdrowych nóg i dobrych ludzi na trasie. Dziś najważniejszy dystans to od drzwi do stołu, przy którym ktoś na Ciebie czeka.']],
+  [/(szczesliwego|dobrego|udanego) (nowego )?roku|(nowego|siego) roku/,['Szczęśliwego Nowego Roku! Niech kilometry idą lekko, a obok niech zawsze ktoś biegnie.']],
+  [/^\W*(dobranoc|do jutra|do zobaczenia|na razie|pa pa|pa)\b/,['Do zobaczenia. Buty postaw przy drzwiach, rano będzie łatwiej.','Dobrej nocy. Sen to też trening, tylko bez stopera.']],
+  [/ile masz lat|od kiedy trenujesz/,['Tyle, że pamiętam stoper na sznurku i mapę zamiast zegarka.']],
+  [/\b(lubisz|kochasz)\b/,['Najbardziej ten moment, gdy ktoś po raz pierwszy przebiega swoją dychę i jeszcze nie wierzy, że to on.']],
   [/\b(kim jestes|co (umiesz|potrafisz|wiesz)|jak masz na imie|w czym (mi )?pomozesz|pomoz mi|pomoc)\b/,{asystent:['Jestem Czesław. Czytam Twój plan, dziennik, starty i zapisy w studiu. Powiem, co dziś w planie, jak wygląda forma i co omówić z trenerem. Umiem też przygotować zmianę, na przykład „Przesuń dzisiejszy trening na jutro”, ale zatwierdzasz ją Ty.'],
     trener:['Jestem Czesław. Czytam to, co Twoi zawodnicy Ci pokazują. Powiem, kto wymaga uwagi, kto czeka na odpowiedź i kto dziś trenuje. O jednej osobie porozmawiamy przy jej danych.'],recepcjonista:['Jestem Czesław. Znam grafik, wolne miejsca, stanowiska i sprzęt.']}],
   [/\b(dziek\w*|dzieki|super|swietnie)\b/,['Proszę bardzo. Nogi robią robotę, ja tylko liczę.','Nie ma za co. Do zobaczenia na trasie.']],
   [/\b(zart\w*|dowcip\w*|kawal)\b/,['Trener kazał biec tak, żeby dało się rozmawiać. Zadzwoniłem do siostry. Dziesięć kilometrów, a ja jeszcze nie doszedłem do słowa.']],
-  [/^\W*(czesc|hej\w*|siem\w*|witaj\w*|dzien dobry|dobry wieczor|halo)\b|co (tam )?(u ciebie|slychac)|jak (sie masz|leci)/,['U mnie po staremu: gwizdek na szyi, czapka na głowie. A Ty zapytaj o dzisiejszy trening, powiem, co w planie.','Dobrze, że jesteś. Plan, forma czy start, od czego zaczynamy?']]
+  [/^\W*(czesc|hej\w*|siem\w*|witaj\w*|dzien dobry|dobry wieczor|halo)\b|co (tam )?(u ciebie|slychac)|jak (sie masz|leci)/,{asystent:['U mnie po staremu: gwizdek na szyi, czapka na głowie. A Ty zapytaj o dzisiejszy trening, powiem, co w planie.','Dobrze, że jesteś. Plan, forma czy start, od czego zaczynamy?'],
+    trener:['U mnie po staremu: gwizdek na szyi, czapka na głowie. Zapytaj, kto dziś trenuje albo kto czeka na odpowiedź.','Dobrze, że jesteś, trenerze. Zaczynamy od tych, którzy czekają na odpowiedź?'],
+    recepcjonista:['U mnie po staremu: gwizdek na szyi, czapka na głowie. Zapytaj o dzisiejsze zajęcia albo wolne miejsca.']}]
 ]
+// Podziękowanie i życzenia są tym samym także w rozmowie o jednym zawodniku. „Co słychać?” znaczy tam pytanie o niego.
+export const grzecznosc=tekst=>pogawedka(tekst,'trener','')!==null&&/dziek|swiat|roku|dobranoc|do jutra|do zobaczenia|super|swietnie/.test(plaski(tekst))
 export function pogawedka(tekst,osobowosc,ziarno){
   const t=plaski(tekst)
   if(t.split(/[^a-z0-9]+/).filter(Boolean).length>7)return null

@@ -150,7 +150,7 @@ const DZIALANIA=[
     if(!sala)return {brak:[U('Studio ma kilka sal: '+s.miejsca.map(m=>m.nazwa).join(', ')+'. Dopisz, w której mają być zajęcia.')]}
     const hh=godzina[1].padStart(2,'0')+':'+godzina[2],obok=(g?.zajecia??[]).filter(z=>z.godzina===hh&&z.miejsce===sala.id)
     return {narzedzie:'nowe-zajecia',dane:{nazwa:nazwa.slice(0,60),godzina:hh,limit:Number(limit[1]??limit[2]),miejsce:sala.id},
-      konsekwencje:[obok.length?H('O '+hh+' w tej sali są już zajęcia: '+obok.map(z=>z.nazwa).join(', ')+'.'):F('O '+hh+' w sali '+sala.nazwa+' nie ma dziś innych zajęć.'),
+      konsekwencje:[obok.length?H('O '+hh+' w tej sali są już zajęcia: '+[...new Set(obok.map(z=>z.nazwa))].join(', ')+'.'):F('O '+hh+' w sali '+sala.nazwa+' nie ma dziś innych zajęć.'),
         U('Zajęcia powstaną bez terminów. Dni wybiera się potem w cotygodniowym cyklu.')]}
   }}
 ]

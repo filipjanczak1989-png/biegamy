@@ -9,7 +9,7 @@
 //   rekomendacja  co zrobić dalej; nigdy leczenie, nigdy zmiana planu bez trenera
 //   uwaga         czego w danych brakuje i co z tego wynika dla odpowiedzi
 // Czego nie ma w danych, tego w odpowiedzi nie ma. Reguła, której serwer odmówił danych, mówi to wprost albo oddaje pytanie dalej (null).
-import {plaski,km,czas,dni} from './lokalne.mjs'
+import {plaski,km,czas,dni,oZawodniku} from './lokalne.mjs'
 
 // sen: minuty różnicy średnich; hrv: ułamek spadku; tetno: uderzenia wzrostu; mocny: waga rodzaju treningu z One; rowne i spadek: rozrzut tempa;
 // zmiana: od jakiej różnicy między okresami mówimy „więcej” albo „mniej”; start: ile dni przed startem to temat do rozmowy z trenerem.
@@ -94,7 +94,7 @@ async function dlaczego(d,tekst){
       else if(s.rodzaj==='mało zróżnicowany tydzień')w.H('Ostatni tydzień był mało zróżnicowany ('+opis+'), czyli bez wyraźnie lekkich dni.')
     }
     const mocny=(t.treningi??[]).filter(x=>x.dzien<o.dzien&&dni(x.dzien,o.dzien)<=2&&(f.wagi[x.rodzaj]??0)>=PROGI.mocny).sort((a,b)=>a.dzien<b.dzien?1:-1)[0]
-    if(mocny)w.H('Dzień lub dwa wcześniej ('+mocny.dzien+') był mocny trening: '+mocny.rodzaj+'. '+w.t('Mogłeś biec na niepełnej świeżości.','Bieg mógł wypaść na niepełnej świeżości.'))
+    if(mocny)w.H('Dzień lub dwa wcześniej ('+mocny.dzien+') był mocny trening: '+mocny.rodzaj+'. '+'Bieg mógł wypaść na niepełnej świeżości.')
     if(f.forma.stan!=='policzona'&&formaOpis(f.forma,w.trener))w.U(formaOpis(f.forma,w.trener)+' Dlatego nie odniosę tego treningu do formy.')
   }
   // Sen, HRV i tętno spoczynkowe to sprawa zawodnika. W rozmowie trenera nie są nawet pytane.
@@ -149,7 +149,7 @@ async function postepy(d){
     :'Kilometry ('+zmiana(pm)+') i obciążenie ('+zmiana(pp)+') zmieniły się różnie. Możliwe, że zmienił się udział mocnych jednostek albo że część wpisów w jednym z okresów nie ma oznaczonego rodzaju i nie liczy się do obciążenia.')
   if(o.trwa)w.U('Miesiąc trwa'+(o.poprzedniPelny?'.':', więc porównuję go z tą samą liczbą dni poprzedniego, a nie z całym.'))
   w.RT(nowe.length?'Nowy rekord to dobry moment na aktualizację stref tempa w planie.':'Sprawdzian na stałym dystansie pokaże, czy objętość przekłada się na tempo.')
-  w.R(nowe.length?'Zapytaj trenera, jak wykorzystać ten wynik w planie na kolejne tygodnie.':'Jeśli chcesz wiedzieć, czy jesteś szybszy, ustal z trenerem sprawdzian na stałym dystansie.')
+  w.R(nowe.length?'Zapytaj trenera, jak wykorzystać ten wynik w planie na kolejne tygodnie.':'Jeśli chcesz wiedzieć, czy biegasz szybciej, ustal z trenerem sprawdzian na stałym dystansie.')
   return w.koniec()
 }
 
@@ -165,6 +165,23 @@ async function sumaOkresu(d,tekst){
   const o=(await d('okres','miesiac'))?.okres
   if(!o)return null
   w.F('Od '+o.od+' do '+o.do+': '+ile(o.bieg.ile??0,'bieg','biegi','biegów')+', '+km(o.bieg.metry??0)+'.')
+  return w.koniec()
+}
+
+// „Ile w grudniu?”: bieżący miesiąc podaje suma, a dowolny inny ma swój raport w One.
+const W_MIESIACU=['styczniu','lutym','marcu','kwietniu','maju','czerwcu','lipcu','sierpniu','wrzesniu','pazdzierniku','listopadzie','grudniu']
+async function miesiacZNazwy(d,tekst){
+  const t=plaski(tekst),nr=W_MIESIACU.findIndex(m=>new RegExp('\\b'+m+'\\b').test(t))
+  if(nr+1===+d.dzis.slice(5,7))return sumaOkresu(d,'')
+  const w=wynik(d.trener)
+  w.U('Od ręki podaję tylko bieżący miesiąc. Każdy inny jest w „Historia”, w raporcie okresowym.')
+  return w.koniec()
+}
+async function najdluzszy(d){
+  const x=(await d('forma'))?.profil
+  if(!x?.najdluzszy)return null
+  const w=wynik(d.trener)
+  w.F('Najdłuższy bieg z ostatnich '+ile(Math.round(x.tygodni),'pełnego tygodnia','pełnych tygodni','pełnych tygodni')+': '+km(x.najdluzszy.metry)+' ('+x.najdluzszy.dzien+').')
   return w.koniec()
 }
 
@@ -242,7 +259,7 @@ async function interwaly(d){
   }
   if(rozrzut<PROGI.rowne)w.H('Tempo było równe: rozrzut między powtórzeniami to '+(rozrzut*100).toFixed(1).replace('.',',')+'%.')
   else if(trend>=PROGI.spadek)w.H('Tempo spadało w trakcie serii: ostatnie powtórzenie było o '+Math.round(ostatnie.tempo-pierwsze.tempo)+' s/km wolniejsze od pierwszego. Możliwe, że początek był za szybki.')
-  else if(trend<=-PROGI.spadek)w.H(w.t('Kończyłeś szybciej, niż zaczynałeś','Zawodnik kończył szybciej, niż zaczynał')+': ostatnie powtórzenie o '+Math.round(pierwsze.tempo-ostatnie.tempo)+' s/km szybsze od pierwszego. Zapas na końcu sugeruje, że początek był ostrożny.')
+  else if(trend<=-PROGI.spadek)w.H('Koniec był szybszy niż początek: ostatnie powtórzenie o '+Math.round(pierwsze.tempo-ostatnie.tempo)+' s/km szybsze od pierwszego. Zapas na końcu sugeruje, że początek był ostrożny.')
   else w.H('Tempo falowało (rozrzut '+(rozrzut*100).toFixed(1).replace('.',',')+'%), ale bez wyraźnego spadku ani narastania.')
   w.RT(trend>=PROGI.spadek?'Warto ustawić pierwsze powtórzenie wolniej albo skrócić serię.':seria.wCelu!=null&&seria.wCelu===seria.zTempem&&rozrzut<PROGI.rowne?'Seria wykonana w całości i równo: zakres tempa można rozważyć do podniesienia.':'Rozkład powtórzeń jest materiałem do ustawienia kolejnej serii.')
   w.R(trend>=PROGI.spadek?'Na kolejnej takiej jednostce zacznij pierwsze powtórzenie w wolniejszej granicy zakresu.'
@@ -300,12 +317,12 @@ async function regularnosc(d){
   const f=await d('forma')
   if(!f)return null
   const w=wynik(d.trener),z=f.tygodnie.filter(t=>!t.trwa),aktywne=z.filter(t=>t.dni>0)
-  w.F('Z ostatnich '+ile(z.length,'zamkniętego tygodnia','zamkniętych tygodni','zamkniętych tygodni')+' '+w.t('trenowałeś','zawodnik trenował')+' w '+aktywne.length+'.'+(aktywne.length?' W tych tygodniach średnio '+(srednia(aktywne.map(t=>t.dni))).toFixed(1).replace('.',',')+' dnia z treningiem.':''))
+  w.F('Z ostatnich '+ile(z.length,'zamkniętego tygodnia','zamkniętych tygodni','zamkniętych tygodni')+' trening jest w '+aktywne.length+'.'+(aktywne.length?' W tych tygodniach średnio '+(srednia(aktywne.map(t=>t.dni))).toFixed(1).replace('.',',')+' dnia z treningiem.':''))
   const puste=z.filter(t=>!t.dni).map(t=>t.od)
   if(puste.length&&aktywne.length)w.F('Tygodnie bez żadnego wpisu zaczynały się: '+puste.slice(-4).join(', ')+'.')
   const przerwa=f.sygnaly.find(x=>x.rodzaj==='nagła przerwa')
   if(przerwa)w.H('One zgłasza nagłą przerwę ('+opisSygnalu(przerwa)+').')
-  else if(aktywne.length===z.length&&z.length>=4)w.H(w.t('Nie opuściłeś żadnego tygodnia','Zawodnik nie opuścił żadnego tygodnia')+'. Regularność to zwykle najpewniejsza droga do postępu.')
+  else if(aktywne.length===z.length&&z.length>=4)w.H('Żaden tydzień nie jest pusty. Regularność to zwykle najpewniejsza droga do postępu.')
   if(!aktywne.length)w.R('Zacznij od zapisania pierwszego treningu. Po kilku tygodniach pokażę rytm.')
   return w.koniec()
 }
@@ -426,7 +443,7 @@ async function treningWWorld(d){
   if(ts)w.F(w.t('Twoje tempo spokojne','Tempo spokojne zawodnika')+' z ostatnich tygodni to '+tempo(ts)+'. Takie ustawiam jako tempo odniesienia.')
   else w.U('Nie mam tempa spokojnego z dziennika, więc World wystartuje bez tempa odniesienia.')
   w.U('Metry z World są wirtualne. Do dziennika trafi tylko to, co naprawdę przebiegniesz.')
-  w.R('Trening uruchamiasz sam w World. Ja tylko podaję ustawienia.')
+  w.R('Trening zaczyna się dopiero po Twoim „Rozpocznij” w World. Ja tylko podaję ustawienia.')
   const k=w.koniec()
   return {...k,world:{metry,tempo:ts,zrodlo:dzis?'plan':'domyslny'}}
 }
@@ -462,17 +479,19 @@ const REGULY=[
   [/dlaczego|czemu|gorzej|slabo|slabiej|nie poszl|ciezko mi/,dlaczego],
   [/omowi|porozmawia|z trenerem|trenerowi|zapytac trenera/,zTrenerem],
   [/\b(dam rade|pobiegne|zlam\w*|zejde|zejsc|przebiegne)\b.*(dych|maraton|\bpiatke|\b\d+ ?km\b|\bstart|\bzawod(?!ni))|(dych|maraton|\bpiatke)\w*.*(ponizej|\bmin|\bw \d)/,formaPrzedStartem],
-  [/za ciezk|zbyt ciezk|za trudn|dam rade|odpusc|zmeczon|nie mam sil/,ciezar],
+  [/za ciezk|zbyt ciezk|za trudn|dam rade|odpu(sc|szcz)|odpocz(ac|ne)|zmeczon|nie mam sil/,ciezar],
   [/forma|gotow|przygotowan|szans|prognoz|jaki czas|przed (pol)?maraton|przed start|przed zawod/,formaPrzedStartem],
   [/postep|poprzedni\w* miesiac|w porownaniu|miesiac temu/,postepy],
   [/interwal|odcink|powtorzen|seri[ieaą]/,interwaly],
-  [/kilometraz|zbyt szybko|za szybko|zwieksz|przyrost|przeciaz/,kilometraz],
+  [/najdluzsz/,najdluzszy],
+  [/kilometraz|zbyt szybko|za szybko|za duzo|za malo|zwieksz|przyrost|przeciaz/,kilometraz],
   [/\bsen\b|\bsnu\b|spie|spalem|spalam|hrv|regenerac|wypoczet|tetno spoczynk/,regeneracja],
   [/jedzen|jadl|zjadl|zywien|kalori|kcal|posil|diet/,zywienie],
-  [/realizac|wykonani|ile z planu|plan\w* (w tym )?(tygodni|miesiac)/,realizacja],
+  [/realizac|wykonani|ile z planu|plan\w* (w tym )?miesiac/,realizacja],
+  [/(\bile\b|kilomet|przebieg|bieg).*\b(styczniu|lutym|marcu|kwietniu|maju|czerwcu|lipcu|sierpniu|wrzesniu|pazdzierniku|listopadzie|grudniu)\b/,miesiacZNazwy],
   [/(\bile\b|kilomet|przebieg).*(miesiac|(zeszl|ubiegl|poprzedni|minion)\w* (tydzien|tygodni))/,sumaOkresu],
-  [/regularn|systematy|jak czesto|ile razy/,regularnosc],
-  [/\brok\w*|histori|sezon|od kiedy/,rok],
+  [/regularn|systematy|jak czesto|ile razy(?!.*(tym tygodni|dzis|wczoraj))/,regularnosc],
+  [/(?<!(nowego|siego) )\brok\w*|histori|sezon|od kiedy/,rok],
   [/tempo|kadenc|\bmoc\b/,tempoSpokojne]
 ]
 // Części w stałej kolejności: fakty, hipotezy, rekomendacje, uwagi.
@@ -490,6 +509,10 @@ export async function odpowiedzSportowa(tekst,daj){
       const w=await regula(daj,t)
       if(w)return {tresc:tresc(w.czesci),czesci:w.czesci,zdrowie:false,...(w.world?{world:w.world}:{})}
     }
+    // Proste pytanie („Co ma jutro?”, „Kiedy ma start?”) dostaje prostą odpowiedź. Karta jest dla pytań ogólnych i dla tych o sen czy jedzenie,
+    // na które trener nie dostaje odpowiedzi.
+    const prosta=REGULY.some(([w,r])=>TYLKO_ZAWODNIK.has(r)&&w.test(t))?null:await oZawodniku(tekst,daj)
+    if(prosta)return {tresc:prosta,zdrowie:false}
     const w=await karta(daj,t)
     return w?{tresc:tresc(w.czesci),czesci:w.czesci,zdrowie:false}:null
   }
