@@ -168,3 +168,6 @@ header{background:#0b0d11ed;border-bottom:1px solid #ffffff25}
 body[data-meteo=deszcz]:before{content:'';position:fixed;inset:0;pointer-events:none;z-index:1;background:repeating-linear-gradient(110deg,transparent 0 22px,#bed5fc24 23px,transparent 24px 58px);background-size:120px 210px;animation:opad .6s linear infinite}
 @keyframes opad{to{background-position:-120px 210px}}
 @media(prefers-reduced-motion:reduce){body[data-meteo=deszcz]:before{animation:none}}
+#okolica{color:#8cf0dc;font-size:.82rem}
+#rozwidlenie{position:absolute;top:33%;left:50%;transform:translateX(-50%);pointer-events:auto;background:#091320ed;border-radius:12px;padding:5px;white-space:nowrap}
+#rozwidlenie button[aria-pressed=true]{background:#ff8138;color:#15110c}

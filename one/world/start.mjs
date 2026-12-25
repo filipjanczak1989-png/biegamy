@@ -147,6 +147,7 @@ function ustaw(){
   $('info').textContent=$('naped').value==='klawisze'?
     'Trzymaj W lub ↑, puść, by zwolnić. + / − zmienia cel do '+sterownik.max+' km/h. ← → zmieniają tor. Spacja to skok, ↓ to przysiad.':
     'Symulacja bez sprzętu. Suwak reguluje rytm. Strzałki zmieniają tor. Esc kończy grę.'
+  if($('naped').value==='studio')napis('info','Stanowisko • tylko odczyt. W razie braku sygnału gra się zatrzyma. Bez zapisu śladu.')
   if(rower||$('tryb').value==='dzieci'||$('bez').checked)$('info').textContent=$('info').textContent.split('Spacja')[0]+' Gra bez skoków.'
   if(canvas.dataset.obraz==='procesor')$('info').textContent+=' Tu obraz liczy procesor, więc jest uproszczony.'
   wyswietl()
@@ -161,18 +162,29 @@ function rysuj(dt){
 function wyswietl(){
   const s=g.s
   const metry=Math.floor(s.m)
-  napis('metry',metry+' m')
-  napis('czas',[Math.floor(s.t/60),Math.floor(s.t%60)].map(n=>String(n).padStart(2,'0')).join(':'))
+  const przed=wyprawa&&document.body.classList.contains('gra')?(wyprawa.droga.length-1)*800:0
+  napis('metry',(przed+metry)+' m')
+  const calosc=s.t+(przed?wyprawa.t:0)
+  napis('czas',[Math.floor(calosc/60),Math.floor(calosc%60)].map(n=>String(n).padStart(2,'0')).join(':'))
   napis('punkty',String(s.wynik))
   const postep=document.querySelector('progress')
-  if(postep.value!==metry)postep.value=metry
+  const dl=przed||document.body.classList.contains('gra')?wyprawa.n*800:800
+  if(postep.max!==dl)postep.max=dl
+  if(postep.value!==metry+przed)postep.value=metry+przed
 }
 import {prowadz,mapa,wysokosc,kierunki,dystanse,poprawny} from './atlas.mjs'
 let wyprawa,zapisana,cykl=-1,arenaOd=null,ostatnieM=-1,pakiet=null,ostatnieT=-1,odczytMS
 window.addEventListener('message',e=>{
   if(parent===window||e.source!==parent||e.origin!==location.origin)return
   const w=e.data
-  if(w?.typ==='arena')arenaOd=performance.now()+w.za
+  if(w?.typ==='arena'){
+    arenaOd=performance.now()+w.za
+    $('tryb').value='trening'
+    $('naped').value='symulator'
+    if(swiat)ustaw()
+    for(const id of ['tryb','naped','szlak','etapy'])$(id).disabled=true
+    $('atlas').hidden=true
+  }
   if(w?.typ==='odczyt'&&['kinect','bieznia','rower'].includes(w.sensor)&&Number.isFinite(w.t)&&w.t>ostatnieT){
     pakiet=w
     if(!$('naped').querySelector('[value=studio]'))$('naped').add(new Option('Stanowisko • odczyt','studio'))
@@ -216,6 +228,49 @@ function zachowaj(z){
   $('wznow').hidden=!z
   wyslij('etap',{z})
 }
+let kierunek=null
+function drogowskaz(){
+  const i=wyprawa.droga.at(-1),nr=wyprawa.droga.length
+  const miejscowosci=[
+    ['Świetlik','Most Północny','Leśne Pole','Zatoka'],
+    ['Iten','Akacje','Droga czerwona','Płaskowyż'],
+    ['Grań Orła','Polana','Przełęcz','Skalny Próg'],
+    ['Przystań','Latarnia','Wydmy','Biała Zatoka'],
+    ['Bulwary','Rynek','Śródmieście','Port'],
+    ['Stadion','Prosta','Wiraż','Trybuny']
+  ]
+  napis('okolica',miejscowosci[i][Math.min(3,Math.floor(g.s.m/200))]+' · '+nr+'/'+wyprawa.n)
+  const wyb=$('rozwidlenie')
+  if(nr>=wyprawa.n||g.s.m<600||wyprawa.naped==='studio')return
+  if(!wyb.hidden)return
+  wyb.hidden=false
+  wyb.replaceChildren()
+  for(const [j,n] of kierunki(i).entries()){
+    const b=document.createElement('button')
+    b.textContent=(j?'← ':'→ ')+szlaki[n].nazwa.split(' ·')[0]
+    b.setAttribute('aria-pressed','false')
+    b.onclick=()=>{
+      if(g.s.stan!=='gra')return
+      kierunek=kierunek===n?null:n
+      for(const x of wyb.children)x.setAttribute('aria-pressed',String(x===b&&kierunek!==null))
+    }
+    wyb.append(b)
+  }
+  mow('Rozwidlenie za dwieście metrów. Wskaż kolejny odcinek albo zatrzymaj się na bramie.')
+}
+
+function przejdz(z,i){
+  const czas=performance.now(),kadencja=$('kadencja').value
+  for(const k of ['tryb','naped','format'])$(k).value=z[k]
+  $('bez').checked=z.bez
+  $('etapy').value=z.n
+  $('szlak').selectedIndex=i
+  $('szlak').onchange()
+  if(kierunek!==null)$('kadencja').value=kadencja
+  start({...z,droga:[...z.droga,i]})
+  const ms=performance.now()-czas
+  if(ms>500)pauza('Wczytano trasę. Wznów, gdy będziesz gotowy.','klatka',ms)
+}
 function brama(z){
   const box=$('wezel')
   box.hidden=false
@@ -224,14 +279,7 @@ function brama(z){
   for(const i of kierunki(z.droga.at(-1))){
     const b=document.createElement('button')
     b.textContent=szlaki[i].nazwa
-    b.onclick=()=>{
-      for(const k of ['tryb','naped','format'])$(k).value=z[k]
-      $('bez').checked=z.bez
-      $('etapy').value=z.n
-      $('szlak').selectedIndex=i
-      $('szlak').onchange()
-      start({...z,droga:[...z.droga,i]})
-    }
+    b.onclick=()=>przejdz(z,i)
     box.append(b)
   }
   $('menu').scrollTop=0
@@ -256,14 +304,18 @@ function start(z=null){
   }
   wyprawa=z??{n:+$('etapy').value,droga:[$('szlak').selectedIndex],tryb:$('tryb').value,naped:$('naped').value,format:$('format').value,bez:$('bez').checked,t:0}
   $('wezel').hidden=true
+  $('rozwidlenie').hidden=true
+  kierunek=null
   cykl=-1
-  if(!z)pilot=wyprawa.format==='interwaly'?prowadz([{rodzaj:'Mocniej',metry:150,powtorzenia:4,przerwa:50},{rodzaj:'Schłodzenie',metry:50}]):wyprawa.format==='plan'?prowadz(odcinki):null
-  else if(wyprawa.format==='interwaly')pilot=prowadz([{rodzaj:'Mocniej',metry:150,powtorzenia:4,przerwa:50},{rodzaj:'Schłodzenie',metry:50}])
+  if(!z||wyprawa.format!=='plan')pilot=wyprawa.format==='interwaly'?prowadz([{rodzaj:'Mocniej',metry:150,powtorzenia:4,przerwa:50},{rodzaj:'Schłodzenie',metry:50}]):wyprawa.format==='plan'?prowadz(odcinki):null
+  else if(!pilot)napis('info','Wznowiono od bramy bez odcinków planu.')
   blok=null
   klucz=wariant()
+  document.querySelector('progress').setAttribute('aria-label','Trasa '+wyprawa.n*800+' m')
   poprzedni=wyniki.get(klucz)
   przebieg=proba(poprzedni)
   napis('roznica','')
+  napis('okolica','')
   g=gra($('tryb').value,$('bez').checked)
   pogoda()
   g.akcja('start')
@@ -316,13 +368,17 @@ function koniec(){
   const zapis=przebieg.meta()
   if(zapis){
     wyniki.set(klucz,zapis)
-    wyslij('duch',{klucz,slad:zapis})
+    if(wyprawa.naped!=='studio')wyslij('duch',{klucz,slad:zapis})
     const z={...wyprawa,t:wyprawa.t+g.s.t}
     if(z.droga.length<z.n){
-      zachowaj(z)
+      if(wyprawa.naped!=='studio')zachowaj(z)
+      if(kierunek!==null&&!document.hidden&&!brakObrazu){
+        przejdz(z,kierunek)
+        return
+      }
       brama(z)
     }else if(z.n>1){
-      zachowaj(null)
+      if(wyprawa.naped!=='studio')zachowaj(null)
       $('info').textContent+=' · Meta '+z.n*800+' m / '+z.t.toFixed(1)+' s'
     }
   }
@@ -443,6 +499,7 @@ function klatka(t){
         zapiszPomiar()
         if(!instrukcja||instrukcja.pozostalo==='')mow(relacja('postep'),'brawo')
       }
+      drogowskaz()
       const z=g.naTrasie(Math.floor(g.s.m/25))
       const odleglosc=z.m-g.s.m
       if(odleglosc<=12 && odleglosc+dt*v>12){

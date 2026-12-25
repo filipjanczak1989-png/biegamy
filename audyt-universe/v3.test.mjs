@@ -94,3 +94,9 @@ test('7 • pięć profili i próg 500 ms',()=>{
  assert.equal(g.krok(.50001,4),'przerwa')
  assert.equal(g.s.m,2)
 })
+test('3 • kosmetyka sprawdza próg także na serwerze',()=>{
+ const db=new DatabaseSync(':memory:'),q={op:'klub',klub:'',ramka:'zloto'}
+ assert.throws(()=>szlakiOne(db)(k,q))
+ assert.equal(szlakiOne(db,()=>3)(k,q).ramka,'zloto')
+ db.close()
+})

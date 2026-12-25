@@ -3,7 +3,7 @@ import {createHash} from 'node:crypto'
 
 export const wersje=Object.freeze(JSON.parse(readFileSync(new URL('wersje.json',import.meta.url))))
 export const produkcja=Object.freeze([
-  'css/styl-biegamy.css','js/odznaki-katalog.js','kalendarz.html','logo_transparent.png',
+  'css/styl-biegamy.css','js/odznaki-katalog.js','kalendarz.html','logo_transparent.png','one/czeslaw/lokalne.mjs',
   'supabase/functions/_shared/domknij-plan.mjs','supabase/functions/_shared/reguly-treningow.mjs','zawodnik.html'
 ])
 const czytaj=f=>readFileSync(new URL('../'+f,import.meta.url))

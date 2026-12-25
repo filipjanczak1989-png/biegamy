@@ -1,6 +1,6 @@
 import {poprawny} from './world/atlas.mjs'
 function sprawdz(ok){if(!ok)throw Object.assign(Error('World'),{kod:400})}
-export function szlakiOne(db){
+export function szlakiOne(db,poziom=()=>1){
   db.exec('CREATE TABLE IF NOT EXISTS u3_stan(org TEXT,konto TEXT,dane TEXT,PRIMARY KEY(org,konto))')
   db.exec('CREATE TABLE IF NOT EXISTS u3_czas(org TEXT,konto TEXT,szlak TEXT,czas REAL,slad TEXT,PRIMARY KEY(org,konto,szlak))')
   return (k,q)=>{
@@ -11,6 +11,8 @@ export function szlakiOne(db){
     const zapisz=()=>db.prepare('INSERT OR REPLACE INTO u3_stan VALUES(?,?,?)').run(...ja,JSON.stringify(stan))
     if(q.op==='klub'){
       sprawdz(typeof q.klub==='string'&&(!q.klub||/^[A-Z0-9-]{3,18}$/.test(q.klub))&&['miedz','turkus','zloto'].includes(q.ramka))
+      const prog=['miedz','turkus','zloto'].indexOf(q.ramka)+1
+      if(prog>1&&q.ramka!==stan.ramka)sprawdz(poziom(k)>=prog)
       stan.klub=q.klub
       stan.ramka=q.ramka
       zapisz()

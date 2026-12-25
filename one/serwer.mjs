@@ -35,7 +35,19 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
   const {punkty}=bazaHeritage?wymagany('./heritage/pojedynek.mjs'):{}
   const {most}=bazaHeritage?wymagany('./heritage/most.mjs'):{}
   const {portOne}=bazaHeritage&&tozsamosc?wymagany('./port-heritage.mjs'):{}
-  const atlas=bazaHeritage&&!tozsamosc?wymagany('./szlaki.mjs').szlakiOne(bazaHeritage):null
+  const atlas=bazaHeritage&&!tozsamosc
+  function archiwumWorld(s){
+    const t=Date.now()
+    const {sezon}=wymagany('./heritage/sezony.mjs')
+    const {aktywnosci}=wymagany('./heritage/reguly.mjs')
+    return wymagany('./szlaki.mjs').szlakiOne(bazaHeritage,()=>{
+      const m=kontrola.odczyt(s)
+      const poziom=sezon(aktywnosci(m.zmiany,t),t,'').poziom
+      m.sprawdzAktualnosc()
+      return poziom
+    })
+  }
+  const zwykle=atlas?wymagany('./szlaki.mjs').szlakiOne(bazaHeritage):null
   const sala=atlas?wymagany('./arena.mjs').arena(id=>p.kontekst(id)):null
   const kontrola=bazaHeritage&&dziennikOne(bazaHeritage,p)
   // Rzeczywisty port zatwierdzania FIT z One. Ze wspólną tożsamością pyta też o dopuszczenie w Genesis.
@@ -203,7 +215,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       else if(typ==='atlas'&&atlas){
         const k=p.kontekst(sesja)
         if(k.rewizja!==rewizja)return res.writeHead(409).end('{}')
-        wynik=atlas(k,q)
+        wynik=(q.op==='klub'?archiwumWorld(uchwyt):zwykle)(k,q)
       }
       else if(typ==='genesis'&&tozsamosc)wynik=tozsamosc.polecenie(p,sesja,q)
       else if(typ==='zdarzenia'&&portSkrzynki){
