@@ -179,13 +179,16 @@ function wyswietl(){
   if(postep.value!==metry+przed)postep.value=metry+przed
 }
 import {program,trasa,prowadz,mapa,wysokosc,kierunki,dystanse,poprawny} from './atlas.mjs'
+let trybAreny='trening',powrotAreny=0
 let wyprawa,zapisana,cykl=-1,arenaOd=null,ostatnieM=-1,pakiet=null,ostatnieT=-1,odczytMS
 window.addEventListener('message',e=>{
   if(parent===window||e.source!==parent||e.origin!==location.origin)return
   const w=e.data
   if(w?.typ==='arena'){
     arenaOd=performance.now()+w.za
-    $('tryb').value='trening'
+    powrotAreny=w.metry??0
+    trybAreny=w.format==='rower'?'rower':'trening'
+    $('tryb').value=trybAreny
     $('naped').value='symulator'
     if(swiat)ustaw()
     for(const id of ['tryb','naped','szlak','etapy'])$(id).disabled=true
@@ -337,7 +340,7 @@ window.addEventListener('message',e=>{
 function start(z=null){
   if(arenaOd!==null){
     if(performance.now()<arenaOd){napis('info','Do startu '+Math.ceil((arenaOd-performance.now())/1000)+' s');return}
-    if(z||$('szlak').value!=='polska'||$('tryb').value!=='trening'||$('naped').value!=='symulator'||$('etapy').value!=='1'){
+    if(z||$('szlak').value!=='polska'||$('tryb').value!==trybAreny||$('naped').value!=='symulator'||$('etapy').value!=='1'){
       napis('info','Arena · wybierz Polskę, 800 m, swobodny bieg i symulator.');return
     }
   }
@@ -367,6 +370,7 @@ function start(z=null){
   g=gra($('tryb').value,$('bez').checked)
   pogoda()
   g.akcja('start')
+  if(arenaOd!==null){g.s.m=powrotAreny;ostatnieM=powrotAreny}
   if(z?.punkt){g.s.m=z.punkt.m;g.s.t=z.punkt.t}
   resetPomiaru()
   logikaMs=renderMs=0
@@ -415,7 +419,7 @@ function koniec(){
   $('info').textContent='Twój wynik w grze · '+$('metry').textContent+' · '+$('czas').textContent+' · '+g.s.wynik+' pkt · obręcze '+g.s.monety+' · bramki '+g.s.bramy
   $('info').textContent+=' · '+ocena($('format').value,g.s,poprzedni)
   if(pilot)$('info').textContent+=' · '+pilot.raport()
-  const zapis=przebieg.meta()
+  const zapis=arenaOd===null&&przebieg.meta()
   if(zapis){
     if(!wyprawa.punkt)wyniki.set(klucz,zapis)
     if(!wyprawa.punkt&&wyprawa.naped!=='studio')wyslij('duch',{klucz,slad:zapis})

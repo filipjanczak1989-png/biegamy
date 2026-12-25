@@ -91,7 +91,7 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
     }
     if(gra&&w?.typ==='gotowyWorld'&&startAreny?.sesja===aktualna){
       const r=await api('arena',{op:'widok',kod:startAreny.kod}).catch(()=>null)
-      if(!sygnal.aborted&&r?.moj&&r.za!==null)okno.contentWindow.postMessage({typ:'arena',za:r.za},'*')
+      if(!sygnal.aborted&&r?.moj&&r.za!==null)okno.contentWindow.postMessage({typ:'arena',za:r.za,format:r.format,metry:r.metry},'*')
     }
     if(gra&&w?.typ==='gotowyWorld'){
       const dzis=datowane?.[postep.dzien]?.map(w=>w.typ+(w.minuty?' '+w.minuty+' min':w.metry?' '+w.metry+' m':'')).join(' + ')||a.plan[postep.dzien]
@@ -1330,22 +1330,28 @@ function tablicaAreny(k){
   kod.maxLength=20
   const menu=el(root,'div','','wiersz'),tab=el(root,'section')
   tab.className='arena3'
+  const format=['trener','wlasciciel'].includes(k.rola)?lista(menu,'Rodzaj pokoju',[['bieg','Bieg'],['rower','Jazda grupowa'],['sztafeta','Sztafeta studiów'],['klub','Trening klubowy']]):null
   const moja=sesja
   let runda=0
   async function pokazStan(op,n=++runda){
-    const r=await api('arena',{op,kod:kod.value.trim(),zgoda:op==='startuje'})
+    const r=await api('arena',{op,format:format?.value,kod:kod.value.trim(),zgoda:op==='startuje'})
     if(!tab.isConnected||sesja!==moja||n!==runda)return
     tab.replaceChildren()
     if(!r.kod){startAreny=null;return pokaz()}
     kod.value=r.kod
     el(tab,'h2',r.za===null?'Zapisy otwarte':r.za?'Start za '+Math.ceil(r.za/1000)+' s':'Na trasie')
+    el(tab,'p',r.format+' · rekreacyjnie · zaproś znajomych, udostępniając kod prywatnie')
+    if(r.rozgrzewka)el(tab,'strong','Wspólna rozgrzewka · bez naliczania')
     if(r.host){
+      if(r.za===null&&!r.rozgrzewka)przycisk(tab,'Rozgrzewka',()=>pokazStan('rozgrzewka'))
       if(r.za===null)przycisk(tab,'Start za 5 sekund',()=>pokazStan('start'))
       przycisk(tab,'Zamknij pokój',()=>pokazStan('zamknij'))
     }
     if(r.moj){
       przycisk(tab,'Wycofaj udział',()=>pokazStan('wyjdz'))
-      if(r.za!==null)przycisk(tab,'Do World',async()=>{
+      przycisk(tab,'Dopinguj',()=>pokazStan('doping'))
+      if(r.czeka)el(tab,'p','Poczekaj na przekazanie pałeczki')
+      if(!r.czeka&&r.za!==null&&r.metry<800)przycisk(tab,'Do World',async()=>{
         startAreny={kod:r.kod,sesja:moja}
         const a=await api('wlasne',{tydzien:true}),stan=await api('seria')
         await pokazModul('World',a,stan)
@@ -1353,14 +1359,20 @@ function tablicaAreny(k){
     }
     for(const [i,m] of r.studia.entries())el(tab,'h3','Studio '+(i+1)+' · '+m+' m')
     for(const tor of r.tor){
-      el(tab,'p','S'+tor.studio+' / Tor '+tor.nr+(tor.nr===r.moj?' · Ty':'')+' · '+tor.m+' m'+(tor.czas?' · '+(tor.czas/1000).toFixed(1)+' s':''))
+      el(tab,'p','S'+tor.studio+' / Tor '+tor.nr+(tor.nr===r.moj?' · Ty':'')+' · '+tor.m+' m'+(tor.brak?' · brak pomiaru':'')+(tor.doping?' · Brawo!':'')+(tor.czas?' · '+(tor.czas/1000).toFixed(1)+' s':''))
       const b=el(tab,'progress')
       b.max=800;b.value=tor.m;b.setAttribute('aria-label','Tor '+tor.nr)
     }
-    setTimeout(async()=>{
+    async function odswiez(){
       if(n!==runda||!tab.isConnected||moja!==sesja)return
-      try{await pokazStan('widok',n)}catch{if(n===runda)tab.textContent='Pokój niedostępny.'}
-    },2300)
+      try{await pokazStan('widok',n)}catch{
+        if(n===runda&&moja===sesja&&tab.isConnected){
+          tab.textContent='Brak potwierdzenia. Ponawiam odczyt…'
+          setTimeout(odswiez,5000)
+        }
+      }
+    }
+    setTimeout(odswiez,2300)
   }
   if(['trener','wlasciciel'].includes(k.rola)){
     przycisk(menu,'Utwórz pokój',()=>pokazStan('otworz'))
