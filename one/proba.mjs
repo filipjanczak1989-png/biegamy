@@ -107,10 +107,11 @@ async function js(expression){
 }
 async function ekran(t){
   for(let i=0;i<80;i++){
-    if(await js("document.querySelector('main')!==null && !document.querySelector('main').inert && document.body.innerText.includes("+JSON.stringify(t)+")"))return
+    if(await js("document.querySelector('main')!==null && !document.querySelector('main').inert && document.body.innerText.toLowerCase().includes("+JSON.stringify(t.toLowerCase())+")"))return
     await czekaj(80)
   }
-  throw Error('Nie wyświetlono '+t)
+  // Bez tego widać tylko, czego nie ma. Co stoi na ekranie, zwykle od razu mówi dlaczego.
+  throw Error('Nie wyświetlono '+t+'. Na ekranie: '+await js("(document.querySelector('main')?.inert?'[zablokowany] ':'')+document.body.innerText.replace(/\\s+/g,' ').slice(0,400)"))
 }
 async function klik(t){
   await ekran(t)
