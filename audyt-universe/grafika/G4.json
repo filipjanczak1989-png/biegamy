@@ -1,0 +1,36 @@
+[
+  {
+    "id": "polska",
+    "geometries": 40,
+    "textures": 3,
+    "tlumienie": 1,
+    "wywolania": 59,
+    "trojkaty": 87976,
+    "programy": 11,
+    "profil": "Low",
+    "skala": 0.64,
+    "szerokosc": 417,
+    "wysokosc": 235,
+    "n": 28,
+    "fps": 17.67,
+    "low": 14.62,
+    "p95": 67.9
+  },
+  {
+    "id": "iten",
+    "geometries": 66,
+    "textures": 5,
+    "tlumienie": 1,
+    "wywolania": 96,
+    "trojkaty": 58208,
+    "programy": 10,
+    "profil": "Low",
+    "skala": 0.64,
+    "szerokosc": 417,
+    "wysokosc": 235,
+    "n": 28,
+    "fps": 49.02,
+    "low": 29.5,
+    "p95": 33.1
+  }
+]

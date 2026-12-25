@@ -1,3 +1,4 @@
+import {kolekcja} from './kolekcja.mjs'
 import * as T from './three.module.js'
 import {dolina} from './jezioro.mjs'
 import {petla,profile,kolejkaObrazu,rysujeProcesor} from './gra.mjs'
@@ -60,7 +61,7 @@ export function krajobraz(canvas,{galeria=false}={}){
   }
   return wybierz('polska')
   function zbuduj(trasa,r,canvas,kolejka,procesor){
-  const polska=trasa.id==='polska'
+  const polska=trasa.id==='polska',iten=trasa.id==='iten'
   let noc=false
 function szlak(m,x=0){
   const a=m/R
@@ -174,6 +175,7 @@ function azymut(m){
   function grunt(m,x){
     const v=szlak(m,x)
     if(trasa.id==='stadion')return v
+    if(iten){v.y+=Math.max(0,Math.abs(x)-2.9)*(.06*Math.sin(m*.04)+(x>0?.08:-.19));return v}
     if(x<-2.9) v.y-=(Math.abs(x)-2.9)*(.42+.15*cos(m/R*5))
     if(x>2.9) v.y+=(x-2.9)*(.32+.18*sin(m/R*7)+.09*cos(m/R*15))
     return v
@@ -183,7 +185,7 @@ function azymut(m){
   for(let m=0;m<petla;m+=2){
     for(let i=1;i<pasy.length;i++){
       const a=pasy[i-1],b=pasy[i]
-      pas(grunt(m,a),grunt(m,b),grunt(m+2,a),grunt(m+2,b),(i>=6&&i<=8?trasa.kolor:kolory[i-1]),a>3?.3:.03)
+      pas(grunt(m,a),grunt(m,b),grunt(m+2,a),grunt(m+2,b),(iten?(i>=4&&i<=10?0xbd4d2a:i<4?0xbf8e42:0x949344):i>=6&&i<=8?trasa.kolor:kolory[i-1]),a>3?.3:.03)
     }
   }
   // Korona gór z dwoma grzbietami i plamami śniegu.
@@ -192,7 +194,7 @@ function azymut(m){
     for(let i=0;i<160;i++){
       const a=2*pi*i/160
       const x=cos(a),z=sin(a)
-      const h=polska?18+j*32+Math.abs(sin(a*5+j))*22+sin(a*14)*6+los()*8:21+j*21+Math.abs(sin(a*7+j))*31+los()*19
+      const h=iten?19+14*j+9*sin(a*8)+los()*2:polska?18+j*32+Math.abs(sin(a*5+j))*22+sin(a*14)*6+los()*8:21+j*21+Math.abs(sin(a*7+j))*31+los()*19
       const d=213+j*54
       grzbiet.push([new T.Vector3(x*(d-38),-4,z*(d-38)),new T.Vector3(x*d,h*.77,z*d),new T.Vector3(x*(d+8),h,z*(d+8))])
     }
@@ -464,6 +466,7 @@ function azymut(m){
     v.y+=.018
     inst(droga,v,.064,.012,1.8,0xf5ddb7,azymut(i*10+4))
   }
+  slupki.visible=polska||trasa.id==='morze'
   const budynki=partia(new T.BoxGeometry(),1200,true)
   const wieze=partia(new T.CylinderGeometry(.8,1,1,10),160,true)
   function bryla(m,x,y,w,h,d,c,mesh=budynki){
@@ -502,7 +505,8 @@ function azymut(m){
     for(const lodz of lodzie)lodz.visible=false
     pomost.visible=fale.visible=false
   }
-  const zycie=polska?dolina({scena,partia,inst,grunt,szlak,azymut,los,bryla,teren,igly,trawy,liscie}):null
+  const zestaw=kolekcja({id:trasa.id,partia,inst,szlak,grunt,azymut,scena,los,teren,opcje})
+  const zycie=dolina({polska,iten,scena,partia,inst,grunt,szlak,azymut,los,bryla,teren,igly,trawy,liscie})
   const duch=new T.Group()
   const blask=new T.MeshBasicMaterial({color:0x67fff1,transparent:true,opacity:.6,depthWrite:false})
   for(const [g,y] of [[new T.CapsuleGeometry(.22,.62,4,8),1.04],[new T.SphereGeometry(.18,10,8),1.76]]){
@@ -660,7 +664,10 @@ function azymut(m){
     widocznosc(s.m)
     niebo.material.uniforms.zegar.value=s.t
     niebo.material.uniforms.chmury.value=['Deszcz','Śnieg','Mgła'].includes(opcje.pogoda)?.23:0
-    zycie?.(s,aktywna,opcje.pogoda,opcje.trener,noc)
+    zestaw(s,noc,aktywna)
+    const klimat=opcje.pogoda!=='Pogodnie'?opcje.pogoda:
+      iten&&s.v>0?'Kurz':polska&&opcje.sezon==='Zima'?'Śnieg':polska&&opcje.sezon==='Jesień'?'Liście':'Pogodnie'
+    zycie(s,aktywna,klimat,opcje.trener,noc)
     if(dt)przejscie(1-Math.exp(-dt*.8))
     obloki.rotation.y=s.t*.0014
     ptaki.rotation.y=s.t*.037
@@ -714,7 +721,7 @@ function azymut(m){
       h+=.62*u*u*(3-2*u)
       dx*=1-u
     }
-    const limit=polska?2.58:3.8
+    const limit=2.55
     const przesuniecie=Math.min(limit,Math.max(-limit,bok+x))
     const za=limit<3&&opcje.kamera==='Bok'?2.9:tylM
     const tyl=szlak(s.m-za,przesuniecie)

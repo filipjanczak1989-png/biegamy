@@ -33,3 +33,5 @@ Do każdego G dołączono audyt-universe/grafika/G*.jpg i JSON z Chromium SwiftS
 - G2 • Odbicie planarne, pomost, trzciny i ślady na nawierzchni. 28/28 testów World i v4. High i Ultra korzystają z bufora 384×216 co 130 ms. Niższe profile mają aproksymację. G2 wykonano z GALERIA=1, Low ma większy bufor 652×367, bez porównania wprost z G1.
 
 - G3 • Kontakt i przetoczenie stopy, dłonie, chwyt i pochylenie roweru. 28/28 testów World i v4. Sztywne części połączone w obrębie stawów. 68 wywołań w kadrze roweru. IK jest przybliżona na gwałtownych zmianach tempa.
+
+- G4 • Iten i cztery warianty sezonowe Polski, wspólne cząstki. 28/28 testów World i v4. Sześć kluczy U4 bez zmian. Pory roku to warianty barw i efektów, bez osobnej mapy wsi. Roślinność Polski zwiększa koszt.

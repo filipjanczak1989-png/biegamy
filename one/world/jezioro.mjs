@@ -27,8 +27,10 @@ function swierk(los){
   map.colorSpace=T.SRGBColorSpace
   return map
 }
-export function dolina({scena,partia,inst,grunt,szlak,azymut,los,bryla,teren,igly,trawy,liscie}){
+export function dolina({polska,iten,scena,partia,inst,grunt,szlak,azymut,los,bryla,teren,igly,trawy,liscie}){
   const czas={value:0},mokro={value:0},noc={value:0}
+  let krajobraz=()=>{}
+  if(polska){
   const las=partia(new T.PlaneGeometry(1,1),2800,true)
   las.material.map=swierk(los)
   las.material.side=T.DoubleSide
@@ -142,17 +144,8 @@ export function dolina({scena,partia,inst,grunt,szlak,azymut,los,bryla,teren,igl
     }
   }
   scena.add(stado)
-  const ludzie=[ [19,2.5,-2.14],[56,1.2,2.16],[92,5.6,-2.2],[207,2.9,2.2],[350,0,-2.66],[603,0,2.65],[0,0,-2.2] ].map(([m,v,x],i)=>{
-    const a=zawodnik(i===6?'czeslaw':i%2?'klub':'mieta')
-    scena.add(a.baza)
-    return {a,m,v,x}
-  })
-  const punkty=new T.BufferGeometry()
-  punkty.setAttribute('position',new T.Float32BufferAttribute(Array.from({length:2700},()=>los()*24-12),3))
-  const opad=new T.Points(punkty,new T.PointsMaterial({transparent:true,opacity:.66}))
-  scena.add(opad)
   const ileDrzew=las.count
-  return (s,profil,pogoda,trener,ciemno)=>{
+  krajobraz=(s,profil,pogoda,trener,ciemno)=>{
     const oszczedny=profil==='Potato'||profil==='Low'
     const efekt=oszczedny&&pogoda!=='Deszcz'&&!ciemno?T.Material.prototype.onBeforeCompile:pelny
     if(teren.material.onBeforeCompile!==efekt){
@@ -167,10 +160,26 @@ export function dolina({scena,partia,inst,grunt,szlak,azymut,los,bryla,teren,igl
     const tani=profil==='Potato'
     stado.visible=!tani&&s.m>555&&s.m<659
     for(const [i,sarna] of stado.children.entries())sarna.rotation.y=azymut(636)-.56+.21*Math.sin(s.t+i)
+  }
+  }
+  const ludzie=[ [iten?12:19,2.5,-2.14],iten?[14,2.5,1.94]:[56,1.2,2.16],iten?[17,2.5,-.87]:[92,5.6,-2.2],[207,2.9,2.2],[350,0,-2.66],[603,0,2.65],[0,0,-2.2] ].map(([m,v,x],i)=>{
+    const a=zawodnik(i===6?'czeslaw':i%2?'klub':'mieta')
+    scena.add(a.baza)
+    return {a,m,v,x}
+  })
+  const punkty=new T.BufferGeometry()
+  punkty.setAttribute('position',new T.Float32BufferAttribute(Array.from({length:2700},()=>los()*24-12),3))
+  const opad=new T.Points(punkty,new T.PointsMaterial({transparent:true,opacity:.66}))
+  scena.add(opad)
+  return (s,profil,pogoda,trener,ciemno)=>{
+    const tani=profil==='Potato',oszczedny=tani||profil==='Low'
+    mokro.value=+(pogoda==='Deszcz')
+    krajobraz(s,profil,pogoda,trener,ciemno)
     opad.visible=['Deszcz','Śnieg','Kurz','Liście'].includes(pogoda)
     if(opad.visible){
       const kurz=pogoda==='Kurz',lisc=pogoda==='Liście'
       opad.position.copy(szlak(s.m))
+      opad.rotation.y=azymut(s.m)
       opad.material.color.set(kurz?0xffdfae:lisc?0xff8b21:0xffffff)
       opad.material.size=mokro.value?.028:lisc?.105:.066
       const a=punkty.attributes.position,n=kurz||lisc?70:tani?220:900
@@ -178,7 +187,7 @@ export function dolina({scena,partia,inst,grunt,szlak,azymut,los,bryla,teren,igl
       for(let i=0;i<n;i++){
         const t=s.t*(mokro.value?10:1)
         a.setXYZ(i,kurz?s.x*1.63+Math.sin(i):11*Math.sin(i*17+s.t*.09),
-          kurz?(s.t+i*.71)%1.2:12-((i*3.71+t)%12),kurz?Math.cos(i):12*Math.cos(i*13))
+          kurz?(s.t+i*.71)%1.2:12-((i*3.71+t)%12),kurz?.3+Math.cos(i)*.45:12*Math.cos(i*13))
       }
       a.needsUpdate=true
     }
