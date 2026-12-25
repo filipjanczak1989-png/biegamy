@@ -19,7 +19,7 @@ import {porownywarka} from './porownywarka.mjs'
 import {profilSportowy} from './profil-sportowy.mjs'
 import {analiza} from './analiza.mjs'
 import {rozmowy} from './rozmowy.mjs'
-import {ustawieniaPowiadomien} from './ustawienia-powiadomien.mjs'
+import {ustawieniaPowiadomien,STALE} from './ustawienia-powiadomien.mjs'
 import {push} from './push.mjs'
 import {dziennikJedzenia} from './dziennik-jedzenia.mjs'
 import {kuchnia,dniPosilkow,bilansPosilkow,dataPosilkow,posilki,sprawdzPosilek,przelicz} from './posilki.mjs'
@@ -174,7 +174,7 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona,telefon=null}={})
     const kalendarz=terminy(db,(...args)=>importy.wycofaj(...args),(...args)=>importy.wlasny(...args))
     const aktywnosci=dziennikAktywnosci(db)
     const dziennikRozmow=rozmowaTreningu(db,kalendarz,aktywnosci,()=>planOsoby)
-    const planOsoby=planZawodnika(db,{terminy:kalendarz,rozmowy:()=>dziennikRozmow})
+    const planOsoby=planZawodnika(db,{terminy:kalendarz,rozmowy:()=>dziennikRozmow,czesci:(...a)=>teczkaOsob.cicho(a[0],a[1],'czesc',a[2])})
     const analizy=analiza(db,{plan:planOsoby,rozmowy:dziennikRozmow,starty:(...a)=>samemu.starty.widoczne(...a)})
     const bole=dziennikBolu(db)
     const szkice=warsztat(db,{terminy:kalendarz,plan:planOsoby}),grupaTrenera=zespol(db,{terminy:kalendarz,plan:planOsoby,rozmowy:dziennikRozmow,trener:szkice.trener,kluczOsoby:szkice.kluczOsoby,sygnalyFormy:analizy.sygnalyOsoby,starty:(...a)=>samemu.starty.widoczne(...a),bol:bole.stanOsoby,
@@ -187,7 +187,7 @@ export function klub(plik=':memory:',{zegarek=null,dopuszczona,telefon=null}={})
     const teczkaOsob=teczka(db,{terminy:kalendarz,plan:planOsoby,starty:(p,s,cel)=>samemu.starty.widoczne(p,s,planOsoby.strona(p,s,cel))}),naraz=operacjePlanu(db,{terminy:kalendarz,plan:planOsoby,szkice})
     const okresKalendarza=kalendarzOkresu({plan:planOsoby,bloki:(...a)=>grupaTrenera.polecenia.blokiPlanu(...a),starty:samemu.starty.widoczne,teczka:teczkaOsob.cicho,zmiany:naraz.zmiany,dawne:kalendarz.dawne})
     const importy=bramka(db,kalendarz,{dopuszczona})
-    const ustawienia=ustawieniaPowiadomien(db),naTelefon=push(db,{port:telefon,wyciszona:ustawienia.wyciszona})
+    const ustawienia=ustawieniaPowiadomien(db),naTelefon=push(db,{port:telefon,wyciszona:(org,konto,k)=>ustawienia.wyciszona(org,konto,k)||!STALE.includes(k)&&teczkaOsob.cisza(org,konto)})
     // Dawne próby miały stałe pary. Ich wpisy pozostają w pierwotnej rozmowie.
     const parySkrzynki=(org,konto,rozmowca)=>{
       const pierwotna=(org==='bm'&&['demo','b2'].includes(konto)&&rozmowca==='demo')||(org==='klub'&&konto==='s1'&&rozmowca==='solo'),sufiks=pierwotna?'':':'+rozmowca

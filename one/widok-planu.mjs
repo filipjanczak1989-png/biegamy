@@ -1,3 +1,4 @@
+import {csv,drukuj,pobierz,NAGLOWKI,wierszeTygodni} from './eksport.mjs'
 import {rozpisz,edytorOdcinkow,czasPlanu,celBiegu} from './odcinki.mjs'
 import {AKTYWNOSCI,GRUPY,POZABIEGOWE,PORY,ODMIANY,odmianyPlanu} from './rodzaje.mjs'
 import {granice} from './okres.mjs'
@@ -180,7 +181,7 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api},otworzDziennik
     b.dataset.stan=j.stan
     const autor=j.autor==='trener'?(cel?'Twój plan':'Trener'):cel?'Własny trening zawodnika':'Własny trening'
     el(b,'b',opis(j)).style.overflowWrap='anywhere'
-    el(b,'p',[autor,STANY[j.stan],j.wykonanie&&(j.wykonanie.id?wynik(j.wykonanie)+(j.wykonanie.dzien!==j.data?' · '+dzienPl(j.wykonanie.dzien):''):''),j.wykonanie&&SPOSOBY[j.wykonanie.sposob]].filter(Boolean).join(' · '))
+    el(b,'p',[autor,STANY[j.stan],j.wykonanie&&(j.wykonanie.id?wynik(j.wykonanie)+(j.wykonanie.dzien!==j.data?' · '+dzienPl(j.wykonanie.dzien):''):''),j.wykonanie?.zlozony&&'razem z '+j.wykonanie.zlozony+' wpisów',j.wykonanie&&SPOSOBY[j.wykonanie.sposob]].filter(Boolean).join(' · '))
     if(!cel&&j.autor==='zawodnik'&&t.trener)el(b,'p',j.dlaTrenera?'Trener widzi ten trening w planie.':'Trener nie widzi tego treningu. Zobaczy go, jeśli zapiszesz go ponownie przy zgodzie na plan.','sub')
     if(j.przesunieto)el(b,'p',(cel?'Zawodnik przesunął z dnia ':'Przesunięto z dnia ')+dzienPl(j.przesunieto)+'.','sub')
     if(j.budowa){
@@ -316,6 +317,7 @@ export async function zestawienie(root,cel,{el,przycisk,lista,api}){
   const wiersz=el(r,'div','','wiersz'),okres=lista(wiersz,'Okres raportu',[['tydzien','Tydzień'],['miesiac','Miesiąc'],['rok','Rok']],'tydzien')
   const data=Object.assign(el(el(wiersz,'label','Dzień z tego okresu'),'input'),{type:'date',required:true,min:'2000-01-01',max:'2099-12-31',value:dzis()})
   wynikRaportu.dataset.raport=''
+  let ostatni=null
   async function pokaz(){
     if(!data.reportValidity())return 'Wybierz dzień.'
     const [od,koniec]=granice(data.value,okres.value),x=await api('raportTreningow',{...(cel?{cel}:{}),od,do:koniec})
@@ -324,6 +326,7 @@ export async function zestawienie(root,cel,{el,przycisk,lista,api}){
     wierszeRaportu(wynikRaportu,x,{el})
     if(x.plan.jednostek){el(wynikRaportu,'h3','Plan i wykonanie');porownanie(wynikRaportu,x.grupy,{el})}
     planRaportu(wynikRaportu,x.plan,{el})
+    ostatni=x
     if(x.pozaPlanem&&x.plan.jednostek)el(wynikRaportu,'p','Treningi poza planem · '+x.pozaPlanem)
     if(x.bezRodzaju)el(wynikRaportu,'p','Biegi bez oznaczonego rodzaju · '+x.bezRodzaju+'. Liczą się do kilometrów, ale nie do odznak za rodzaj treningu.')
     if(x.tygodnie.length>1){
@@ -338,6 +341,14 @@ export async function zestawienie(root,cel,{el,przycisk,lista,api}){
     el(wynikRaportu,'p','Kilometry biegowe mają wyłącznie biegi. Czasu różnych rodzajów nie sumujemy. „Brak danych” to trening bez powiązanego zapisu, a nie opuszczony.','sub')
   }
   przycisk(wiersz,'Pokaż raport',pokaz)
+  if(document.documentElement.hasAttribute('data-beta')){
+    przycisk(wiersz,'Drukuj albo zapisz PDF',()=>{drukuj('Raport treningów'+(ostatni?.podopieczny?' · '+ostatni.podopieczny:''),wynikRaportu)})
+    przycisk(wiersz,'Pobierz tygodnie (CSV)',()=>{
+      if(!ostatni?.tygodnie.length)return 'Brak tygodni w tym okresie.'
+      pobierz('tygodnie-'+ostatni.tygodnie[0].od+'.csv',csv(NAGLOWKI.tygodnie,wierszeTygodni(ostatni.tygodnie)))
+      return 'Pobrano tygodnie · '+ostatni.tygodnie.length+'.'
+    })
+  }
   await pokaz()
   return pokaz
 }

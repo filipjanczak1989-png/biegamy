@@ -10,6 +10,8 @@
 //   uwaga         czego w danych brakuje i co z tego wynika dla odpowiedzi
 // Czego nie ma w danych, tego w odpowiedzi nie ma. Reguła, której serwer odmówił danych, mówi to wprost albo oddaje pytanie dalej (null).
 import {plaski,km,czas,dni,oZawodniku} from './lokalne.mjs'
+import {miedzyczasy,PRIORYTETY,STRATEGIE,odliczanie} from '../wyscig.mjs'
+import {objetosc,rekordy as rekordySily} from '../silownia.mjs'
 import {zmianaProcent as proc,wobecPodobnych,seria as miarySerii} from '../nauka.mjs'
 
 // sen: minuty różnicy średnich; hrv: ułamek spadku; tetno: uderzenia wzrostu; mocny: waga rodzaju treningu z One; rowne i spadek: rozrzut tempa;
@@ -470,10 +472,75 @@ async function karta(d,tekst){
   }
   return czesci.length?{czesci:Object.keys(ETYKIETY).flatMap(r=>czesci.filter(c=>c.rodzaj===r)),zdrowie:false}:null
 }
+// Przebieg liczy sprzet.mjs, międzyczasy wyscig.mjs, a objętość i rekordy siły silownia.mjs. Te same funkcje pracują na ekranach.
+async function butyISprzet(d,tekst){
+  const s=await d('sprzet')
+  if(!s)return null
+  const w=wynik(d.trener),buty=/\bbut/.test(tekst),l=s.sprzet.filter(x=>!buty||x.rodzaj==='Buty')
+  if(!l.length){
+    w.U(w.t('Nie masz zapisan'+(buty?'ych butów':'ego sprzętu')+'. Dodasz to w „Sprzęt”.','Nie widzę zapisan'+(buty?'ych butów':'ego sprzętu')+' tego zawodnika.'))
+    return w.koniec()
+  }
+  for(const x of l.slice(0,6))w.F(x.nazwa+': '+km(x.razem)+(x.limit?' z '+km(x.limit):', bez ustawionego limitu')+'.')
+  const zuzyte=l.filter(x=>['po limicie','blisko limitu'].includes(x.stan))
+  if(zuzyte.length)w.R('Limit wybierasz sam. Przy „'+zuzyte[0].nazwa+'” '+(zuzyte[0].stan==='po limicie'?'jest już przekroczony, obejrzyj podeszwę i zdecyduj o wymianie.':'zbliża się koniec, pomyśl o następnej parze.'))
+  w.U('Przebieg bierze się z dziennika. Trening bez dystansu nic do niego nie dodaje.')
+  return w.koniec()
+}
+async function wyjazdy(d){
+  const s=await d('przerwy')
+  if(!s)return null
+  const w=wynik(d.trener),l=s.przerwy.filter(x=>x.do>=d.dzis).sort((a,b)=>a.od<b.od?-1:1)
+  if(!l.length)w.F('W kalendarzu nie ma zaplanowanej niedostępności, wyjazdu ani obozu.')
+  for(const x of l.slice(0,4))w.F(x.rodzaj+(x.nazwa?' „'+x.nazwa+'”':'')+': '+x.od+' do '+x.do+(x.od<=d.dzis?', trwa.':', za '+ile(dni(d.dzis,x.od),'dzień','dni','dni')+'.'))
+  if(l.length)w.RT('Sprawdź w kalendarzu okresu, czy w tych dniach nie stoi mocny trening.')
+  return w.koniec()
+}
+async function planNaStart(d){
+  const s=await d('plany-startow')
+  if(!s)return null
+  const w=wynik(d.trener),p=s.plany.filter(x=>x.dzien>=d.dzis).sort((a,b)=>a.dzien<b.dzien?-1:1)[0]
+  if(!p){
+    w.U(w.t('Nie masz jeszcze planu na żaden nadchodzący start. Ułożysz go w „Starty”, w karcie startu.','Zawodnik nie ma planu na żaden nadchodzący start.'))
+    return w.koniec()
+  }
+  const o=odliczanie(d.dzis,p.dzien)
+  w.F(p.nazwa+', '+p.dzien+', '+km(p.metry)+(o.dni?', za '+ile(o.dni,'dzień','dni','dni'):', dziś')+'. '+PRIORYTETY[p.priorytet]+'.')
+  w.F('Rozkład: '+STRATEGIE[p.strategia].nazwa.toLowerCase()+(p.cel?', cel '+czas(p.cel):'')+'.')
+  if(p.cel){
+    let m=null
+    try{m=miedzyczasy({metry:p.metry,cel:p.cel,strategia:p.strategia,rozrzut:p.rozrzut,punkty:p.punkty})}catch{}
+    if(m){
+      const polowa=m.odcinki.findLast(x=>x.do<=p.metry/2)
+      if(polowa)w.F('Na '+km(polowa.do)+' plan pokazuje '+czas(Math.round(polowa.narastajaco))+'.')
+    }else w.U('Postoje zajmują cały czas celu, więc międzyczasów nie da się policzyć.')
+  }else w.U('Bez celu czasowego nie ma międzyczasów.')
+  if(p.punkty.length)w.F('Punkty na trasie: '+p.punkty.length+', pierwszy na '+km(p.punkty[0].metr)+' ('+p.punkty[0].nazwa+').')
+  if(p.brakuje.length)w.R('Do spakowania zostało: '+p.brakuje.slice(0,6).join(', ')+'.')
+  return w.koniec()
+}
+async function trenujeSile(d){
+  const s=await d('silownia')
+  if(!s)return null
+  const w=wynik(d.trener),l=[...s.sesje].sort((a,b)=>a.dzien<b.dzien?1:-1),o=l[0]
+  if(!o){
+    w.U('Nie ma jeszcze zapisanego treningu siłowego z seriami.')
+    return w.koniec()
+  }
+  const x=objetosc(o)
+  w.F('Ostatni trening siłowy: '+o.dzien+', '+o.nazwa+', '+ile(x.serii,'seria','serie','serii')+(x.kg?', łącznie '+x.kg.toLocaleString('pl-PL')+' kg':'')+'.')
+  if(x.bezCiezaru)w.U('Serii bez wpisanego ciężaru: '+x.bezCiezaru+'. Nie liczą się do kilogramów.')
+  for(const r of rekordySily(l).filter(r=>r.ciezar).slice(0,5))w.F(r.nazwa+': najcięższa seria '+lp(r.ciezar.wartosc)+' kg × '+r.ciezar.powt+' ('+r.ciezar.dzien+').')
+  return w.koniec()
+}
 // Kolejność ma znaczenie: pytanie „dlaczego” wygrywa z tematem, o który pyta.
 const REGULY=[
   [/\braport|podsumuj|podsumowani/,raport],
   [/podcast|scenariusz/,scenariuszPodcastu],
+  [/\bbut(y|ow|ach|om|ami)\b|\bsprzet/,butyISprzet],
+  [/\boboz|\bwyjazd|niedostepn|\burlop/,wyjazdy],
+  [/plan\w* na (start|zawody|wyscig|bieg)\b|strategi|miedzyczas|punkt\w* (kontroln|odzywcz)/,planNaStart],
+  [/silown|trening\w* silow|\bprzysiad|martw\w* ciag/,trenujeSile],
   [/\bworld\b|jezior|swietlik|wirtualn/,treningWWorld],
   [/dlaczego|czemu|gorzej|slabo|slabiej|nie poszl|ciezko mi/,dlaczego],
   [/omowi|porozmawia|z trenerem|trenerowi|zapytac trenera/,zTrenerem],

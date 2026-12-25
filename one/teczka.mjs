@@ -22,7 +22,7 @@ export const SPRZET=['Buty','Rower','Trenażer','Bieżnia','Zegarek','Pas tętna
 export const TERENY=['Ulica','Stadion','Las i ścieżki','Góry','Bieżnia mechaniczna','Hala']
 export const NAWIERZCHNIE=['Asfalt','Tartan','Szuter','Ziemia','Śnieg i lód','Taśma']
 export const POGODA=['Sucho','Deszcz','Śnieg','Wiatr','Upał','Mróz']
-export const BLOKI_DNIA=['plan','tydzien','start','ostatnie','forma','wiadomosci','osiagniecia']
+export const BLOKI_DNIA=['cel','tydzien','forma','start','jedzenie','ostatnie']
 
 // widzi: zakres zgody, z którym trener czyta wpis. null znaczy „tylko autor”.
 export const WPISY={
@@ -34,8 +34,11 @@ export const WPISY={
   planStartu:{limit:300,widzi:'plan',ok:sprawdzPlanStartu},
   zestaw:{limit:60,widzi:'plan',ok:sprawdzZestaw},
   sesja:{limit:3000,widzi:'treningi',ok:sprawdzSesje},
-  uklad:{limit:1,widzi:null,klucz:/^dzien$/,ok:d=>klucze(d,'kolejnosc','ukryte')&&zListy(d.kolejnosc,BLOKI_DNIA,20)&&d.kolejnosc.length===BLOKI_DNIA.length&&zListy(d.ukryte,BLOKI_DNIA,20)&&!d.ukryte.includes('plan')},
+  uklad:{limit:1,widzi:null,klucz:/^dzien$/,ok:d=>klucze(d,'kolejnosc','ukryte')&&zListy(d.kolejnosc,BLOKI_DNIA,20)&&d.kolejnosc.length===BLOKI_DNIA.length&&zListy(d.ukryte,BLOKI_DNIA,20)},
   nawodnienie:{limit:4000,widzi:null,klucz:/^20\d\d-\d\d-\d\d$/,ok:(d,id)=>data(id)&&id<=dzis()&&klucze(d,'ml','cel')&&calk(d.ml,0,20000)&&lub(d.cel,250,10000)},
+  // Dwa wpisy z jednego treningu, na przykład gdy zegarek zatrzymał się w połowie. Oba zostają w dzienniku, a plan widzi je razem.
+  czesc:{limit:5000,widzi:'treningi',klucz:/^[a-z]{2,20}\/[^\u0000-\u001f]{1,150}$/,ok:(d,id)=>klucze(d,'do')&&typeof d.do==='string'&&d.do.length<=170&&d.do!==id},
+  cisza:{limit:1,widzi:null,rola:'obie',klucz:/^doba$/,ok:d=>klucze(d,'od','do')&&[d.od,d.do].every(x=>typeof x==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(x))&&d.od!==d.do},
   odpowiedz:{limit:40,widzi:null,rola:'trener',ok:d=>klucze(d,'nazwa','tekst')&&tekst(d.nazwa,40)&&tekst(d.tekst,500)}
 }
 const ZNAKOW=3200
@@ -50,6 +53,7 @@ export function teczka(db,{terminy,plan,starty}){
   const ile=db.prepare('SELECT count(*) AS n FROM teczka_osoby WHERE org=? AND konto=? AND rodzaj=?')
   const zapisz=db.prepare('INSERT OR REPLACE INTO teczka_osoby VALUES(?,?,?,?,?,?,?,?)')
   const usun=db.prepare('DELETE FROM teczka_osoby WHERE org=? AND konto=? AND rodzaj=? AND id=?')
+  const zRola=(r,rola)=>r.rola==='obie'?['zawodnik','trener'].includes(rola):rola===(r.rola??'zawodnik')
   const transakcja=fn=>{
     db.exec('BEGIN IMMEDIATE')
     try{const w=fn();db.exec('COMMIT');return w}catch(e){db.exec('ROLLBACK');throw e}
@@ -62,7 +66,7 @@ export function teczka(db,{terminy,plan,starty}){
   // Wpisy jednej osoby, które pytający może zobaczyć. Bez zgody trener dostaje odmowę, a nie pustą listę.
   function widoczne(p,s,rodzaj,cel){
     const k=p.kontekst(s),r=WPISY[rodzaj],trener=cel!==undefined
-    wymagaj(trener?k.rola==='trener'&&!k.zablokowane&&!!r.widzi&&!r.rola:k.rola===(r.rola??'zawodnik'),403)
+    wymagaj(trener?k.rola==='trener'&&!k.zablokowane&&!!r.widzi&&!r.rola:zRola(r,k.rola),403)
     let dla=null
     if(trener){
       wymagaj(typeof cel==='string'&&p.rozmowa(s,cel)===k.konto,403)
@@ -86,7 +90,7 @@ export function teczka(db,{terminy,plan,starty}){
     const k=rola(p,s)
     wymagaj(klucze(q,'rodzaj','id','wersja','dane')&&typeof q.rodzaj==='string'&&Object.hasOwn(WPISY,q.rodzaj)&&typeof q.id==='string'&&calk(q.wersja,0,1e9))
     const r=WPISY[q.rodzaj],klucz=[k.org,k.konto,q.rodzaj]
-    wymagaj(k.rola===(r.rola??'zawodnik'),403)
+    wymagaj(zRola(r,k.rola),403)
     wymagaj((r.klucz??ID).test(q.id))
     if(q.dane!==null){
       let ok=false
@@ -107,10 +111,26 @@ export function teczka(db,{terminy,plan,starty}){
       // Szczegóły i plan dotyczą rzeczy, które ta osoba naprawdę ma u siebie.
       if(!byl&&q.rodzaj==='szczegoly')wymagaj(plan.strona(p,s).wpisy.some(w=>w.dostawca+'/'+w.id===q.id),404)
       if(!byl&&q.rodzaj==='planStartu')wymagaj(starty(p,s).some(w=>w.id===q.id),404)
+      if(q.rodzaj==='czesc'){
+        // Część wskazuje wpis główny z tego samego dnia i rodzaju. Łańcuchów nie ma: główny nie jest niczyją częścią, a część nie ma własnych.
+        const w=plan.strona(p,s).wpisy,a=w.find(x=>x.dostawca+'/'+x.id===q.id),b=w.find(x=>x.dostawca+'/'+x.id===q.dane.do)
+        wymagaj(a&&b,404)
+        wymagaj(a.dzien===b.dzien&&a.grupa===b.grupa&&(a.grupa==='bieg'||a.rodzaj===b.rodzaj))
+        const inne=wszystkie.all(...klucz).filter(x=>x.id!==q.id)
+        wymagaj(!inne.some(x=>x.id===q.dane.do||JSON.parse(x.dane).do===q.id),409)
+      }
       if(q.dane.sprzet)wymagaj(q.dane.sprzet.every(id=>jeden.get(k.org,k.konto,'sprzet',id)),404)
       zapisz.run(...klucz,q.id,q.wersja+1,tresc,r.widzi?odbiorca(p,s,k.konto,r.widzi):null,Date.now())
       return {wersja:q.wersja+1,ponowienie:false}
     })
   }
-  return {polecenia:{teczka:odczyt,zapiszTeczke},widoczne,cicho}
+  // Godziny ciszy zatrzymują wyłącznie powiadomienie na telefon. Liczniki i treść zostają na swoim miejscu.
+  const godzina=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
+  function cisza(org,konto,ms=Date.now()){
+    const w=wszystkie.all(org,konto,'cisza')[0]
+    if(!w)return false
+    const {od,do:koniec}=JSON.parse(w.dane),t=godzina.format(ms)
+    return od<koniec?t>=od&&t<koniec:t>=od||t<koniec
+  }
+  return {polecenia:{teczka:odczyt,zapiszTeczke},widoczne,cicho,cisza}
 }

@@ -465,3 +465,5 @@ main[data-rola=trener]>.tydzien button:focus-visible{outline-offset:-4px}
 html[data-atlas] .arena3 progress{width:100%;accent-color:#ff7935}
 html[data-atlas] .arena3{font-variant-numeric:tabular-nums}
 html[data-atlas] .arena3 h3{font-size:clamp(1.3rem,4vw,2.4rem)}
+.wydruk{display:none}
+@media print{body:has(>.wydruk)>*:not(.wydruk){display:none!important}.wydruk{display:block;background:#fff;color:#000}.wydruk *{color:#000;background:none;box-shadow:none}.wydruk .linia{break-inside:avoid}}

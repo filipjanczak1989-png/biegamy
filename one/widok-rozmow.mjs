@@ -238,6 +238,15 @@ async function ustawienia(root,{el,przycisk,api},dalej){
     await dalej()
     return 'Zapisano ustawienia.'
   },'glowny')
+  if(document.documentElement.hasAttribute('data-beta')){
+    const c=(await api('teczka',{rodzaj:'cisza'})).wpisy[0],pole=(n,v)=>Object.assign(el(el(d,'label',n),'input'),{type:'time',required:true,value:v})
+    el(d,'h3','Godziny ciszy')
+    const od=pole('Cisza od',c?.od??'22:00'),koniec=pole('Cisza do',c?.do??'07:00')
+    el(d,'p',(c?'Włączone. ':'Wyłączone. ')+'W tych godzinach telefon milczy. Nowości czekają w One, a sprawy konta i bezpieczeństwa przychodzą zawsze.','sub')
+    const zapisz=async dane=>{try{await api('zapiszTeczke',{rodzaj:'cisza',id:'doba',wersja:c?.wersja??0,dane})}catch(e){if(e.message!=='409')throw e}await dalej();return dane?'Zapisano godziny ciszy.':'Wyłączono godziny ciszy.'}
+    przycisk(d,'Zapisz godziny ciszy',()=>od.reportValidity()&&koniec.reportValidity()&&od.value!==koniec.value?zapisz({od:od.value,do:koniec.value}):'Podaj dwie różne godziny.')
+    if(c)przycisk(d,'Wyłącz godziny ciszy',()=>zapisz(null))
+  }
   const t=await api('telefon',{})
   el(d,'h3','Powiadomienia na telefon')
   if(!t.dostepne){el(d,'p','Nie są jeszcze dostępne. Nowości zobaczysz po otwarciu One.');return u}

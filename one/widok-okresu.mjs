@@ -1,3 +1,4 @@
+import {csv,pobierz,NAGLOWKI,wierszePlanu} from './eksport.mjs'
 import {klucz,km,czas,dodaj,dzienPl,dzienZRokiem,opis,ile} from './widok-planu.mjs'
 import {POZABIEGOWE} from './rodzaje.mjs'
 
@@ -34,6 +35,12 @@ export async function widokOkresu(root,cel,{el,przycisk,lista,api},poZmianie=()=
       przycisk(belka,'Wcześniej',()=>{kotwica=krok(-1);zaznaczone.clear();return pokaz()})
       przycisk(belka,'Później',()=>{kotwica=krok(1);zaznaczone.clear();return pokaz()})
     }
+    przycisk(belka,'Pobierz plan (CSV)',()=>{
+      const l=wierszePlanu(o.dni)
+      if(!l.length)return 'W tym okresie nie ma planu.'
+      pobierz('plan-'+o.od+'.csv',csv(NAGLOWKI.plan,l))
+      return 'Pobrano plan · '+l.length+'.'
+    })
     el(miejsce,'h3',nazwa+' · '+dzienZRokiem(o.od)+' – '+dzienZRokiem(o.do))
     const zmienialne=[]
     const mozna=(d,j)=>d>=o.dzis&&j.stan==='zaplanowany'||d>=o.dzis&&j.stan==='odpoczynek'

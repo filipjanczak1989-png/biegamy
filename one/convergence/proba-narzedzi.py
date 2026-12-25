@@ -158,6 +158,75 @@ def woda(a):
     expect(b).to_contain_text('0,75 l')
     foto(a, 'nawodnienie')
 
+TCX='''import('/lapy.mjs').then(m=>{
+  const punkty=(s,n,f)=>Array.from({length:n},(_,i)=>f(new Date(Date.UTC(2026,8,1,6,0,s+i*5)).toISOString(),(52+(s/5+i)*.0002).toFixed(6))).join('')
+  const tp=(c,l)=>'<Trackpoint><Time>'+c+'</Time><Position><LatitudeDegrees>'+l+'</LatitudeDegrees><LongitudeDegrees>17.0</LongitudeDegrees></Position></Trackpoint>'
+  const tcx=(sport,l)=>'<TrainingCenterDatabase xmlns="http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2"><Activities><Activity Sport="'+sport+'"><Id>x</Id>'+l.map(x=>'<Lap><Track>'+x+'</Track></Lap>').join('')+'</Activity></Activities></TrainingCenterDatabase>'
+  const gpx='<gpx xmlns="http://www.topografix.com/GPX/1/1" version="1.1" creator="x"><trk><trkseg>'+punkty(0,100,(c,l)=>'<trkpt lat="'+l+'" lon="17.0"><time>'+c+'</time></trkpt>')+'</trkseg></trk></gpx>'
+  const b=t=>new TextEncoder().encode(t),blad=t=>{try{m.czytajTcx(b(t));return null}catch(e){return e.message}}
+  const dwa=[punkty(0,50,tp),punkty(250,50,tp)]
+  return {tcx:m.podsumujGpx(m.czytajTcx(b(tcx('Running',dwa)))),gpx:m.podsumujGpx(m.czytajGpx(b(gpx))),przerwa:m.czytajTcx(b(tcx('Running',[punkty(0,50,tp),punkty(600,50,tp)]))).length,
+    rower:blad(tcx('Biking',dwa)),bezTrasy:blad(tcx('Running',['<Trackpoint><Time>2026-09-01T06:00:00Z</Time></Trackpoint>'])),encja:blad('<!DOCTYPE x>'+tcx('Running',dwa)),cofniety:blad(tcx('Running',[dwa[1],dwa[0]]))}
+})'''
+
+def tcx(a):
+    r = a.evaluate(TCX)
+    assert r['tcx'] == r['gpx'] and r['tcx']['metry'] > 1500, r
+    assert r['przerwa'] == 2, r
+    assert 'tylko bieg' in r['rower'] and 'nie ma śladu' in r['bezTrasy'] and 'Niedozwolona' in r['encja'] and 'kolejność' in r['cofniety'], r
+
+def uklad(a):
+    if a.get_by_role('button', name='Wróć do tygodnia', exact=True).count():
+        klik(a, 'Wróć do tygodnia')
+    a.locator('[data-kafel=tydzien]').wait_for()
+    d = rozwin(a, 'Ułóż swój dzień')
+    klik(a, 'Ukryj · Forma', d)
+    expect(a.locator('[data-kafel=forma]')).to_have_count(0)
+    klik(a, 'Wyżej · Plan tygodnia', d)
+    expect(a.locator('[data-kafel]').first).to_have_attribute('data-kafel', 'tydzien')
+    foto(a, 'uklad-dnia')
+    a.reload()
+    wejscie = a.locator('.konta button').filter(has_text='Zawodnik 02')
+    wejscie.or_(a.locator('[data-kafel=tydzien]')).first.wait_for()
+    if wejscie.count():
+        wejscie.click()
+    a.locator('[data-kafel=tydzien]').wait_for()
+    expect(a.locator('[data-kafel=forma]')).to_have_count(0)
+    expect(a.locator('[data-kafel]').first).to_have_attribute('data-kafel', 'tydzien')
+
+def raport(a):
+    ekran(a, 'Plan i wykonanie')
+    wybor(a, 'Okres raportu').select_option('miesiac')
+    klik(a, 'Pokaż raport')
+    with a.expect_download() as pobrany:
+        klik(a, 'Pobierz tygodnie (CSV)')
+    tresc = Path(pobrany.value.path()).read_text(encoding='utf-8')
+    assert tresc.startswith('\ufeffOd;Do;Biegi') and len(tresc.splitlines()) >= 5, tresc[:200]
+    with a.expect_download() as pobrany:
+        klik(a, 'Pobierz plan (CSV)', rozwin(a, 'Miesiąc, sezon i zmiana wielu treningów'))
+    assert 'Dzień;Rodzaj;Odmiana' in Path(pobrany.value.path()).read_text(encoding='utf-8')
+    a.evaluate('window.print=()=>{window.wydrukowano=1}')
+    klik(a, 'Drukuj albo zapisz PDF')
+    assert a.evaluate('window.wydrukowano') == 1
+    a.emulate_media(media='print')
+    w = a.locator('.wydruk')
+    expect(w).to_be_visible()
+    expect(w).to_contain_text('Raport treningów')
+    assert w.locator('button').count() == 0 and not a.locator('.wydruk ~ *, body > *:not(.wydruk)').filter(visible=True).count()
+    if os.getenv('BM_ZRZUTY'):
+        a.screenshot(path=str(Path(os.environ['BM_ZRZUTY']) / 'wydruk.png'), full_page=True)
+    a.emulate_media(media='screen')
+    a.evaluate("dispatchEvent(new Event('afterprint'))")
+    expect(w).to_have_count(0)
+
+def cisza(a):
+    ekran(a, 'Powiadomienia')
+    klik(a, 'Zapisz godziny ciszy', rozwin(a, 'Ustawienia powiadomień'))
+    stan(a, 'Zapisano godziny ciszy')
+    rozwin(a, 'Ustawienia powiadomień')
+    expect(a.get_by_role('button', name='Wyłącz godziny ciszy', exact=True)).to_be_visible()
+    foto(a, 'godziny-ciszy')
+
 def trener(t):
     klik(t, 'Rozmowy')
     d = t.locator('[data-blok=do-wielu]')
@@ -221,12 +290,12 @@ with Popen(['node','--no-warnings','proba-serwer.mjs','--beta','--bez-plikow'],c
             browser=pw.chromium.launch(headless=True,executable_path=os.getenv('BM_CHROMIUM') or None)
             a=konto('Zawodnik 02',360)
             dzis=date.fromisoformat(a.evaluate("new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw'}).format(new Date())"))
-            for krok in (plan,sprzet,sila,start,woda):
+            for krok in (plan,sprzet,sila,start,woda,tcx,raport,cisza,uklad):
                 krok(a)
                 print('  '+krok.__name__, flush=True)
             trener(konto('Studio • trzy role',1280))
             assert not bledy,bledy
-            print('OK · kalendarz okresu, sprzęt, siła, plan startu, nawodnienie i panel zespołu')
+            print('OK · kalendarz okresu, sprzęt, siła, plan startu, nawodnienie, raporty, TCX, cisza, układ dnia i panel zespołu')
     finally:
         server.stdin.close()
         server.wait(timeout=20)

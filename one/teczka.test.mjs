@@ -6,6 +6,8 @@ import {NIESIE} from './convergence/zdrowie.mjs'
 import {DANE_O_ZDROWIU} from './convergence/mapa-danych.mjs'
 import {sprzetZPrzebiegiem} from './sprzet.mjs'
 import {miedzyczasy,porownanieStartu,odliczanie,godzinowy} from './wyscig.mjs'
+import {DatabaseSync} from 'node:sqlite'
+import {teczka} from './teczka.mjs'
 import {objetosc,rekordy,szacunek1,progresja} from './silownia.mjs'
 
 const BETA={srodowisko:{beta:'Zamknięta Beta'}}
@@ -70,6 +72,47 @@ test('zgoda: wpis sprzed ponownego nadania nie wraca do trenera, a nawodnienie w
   assert.equal(await x.st('zapiszTeczke',{rodzaj:'odpowiedz',id:ID(5),wersja:0,dane:{nazwa:'a',tekst:'b'}},ania),403,'szablony są trenera')
   for(const [rodzaj,id,dane] of [['przerwa',ID(2),{...przerwa('x'),do:'2027-01-04'}],['przerwa',ID(2),{...przerwa('x'),rodzaj:'Choroba'}],['przerwa','x',przerwa('x')],['sprzet',ID(2),BUTY({limit:5})],['sprzet',ID(2),{...BUTY(),dodatek:1}],
     ['uklad','dzien',{kolejnosc:['plan'],ukryte:[]}],['nieznany',ID(1),{}],['__proto__',ID(1),{}],['zestaw',ID(1),{nazwa:'x',cwiczenia:[]}]])assert.equal(await x.st('zapiszTeczke',{rodzaj,id,wersja:0,dane},ania),400,rodzaj)
+})
+
+test('dwa wpisy jednego treningu liczą się w planie razem, a w dzienniku i przebiegu butów każdy raz',async t=>{
+  const x=await swiat(t,BETA),{ok}=x.s,ania=await x.wejdz('ania'),D='2026-12-23',c=(id,dane,wersja=0)=>({rodzaj:'czesc',id,wersja,dane})
+  await ok('wlasnyTrening',{id:null,wersja:0,data:D,typ:'Spokojny bieg',metry:12000},ania)
+  const zapisz=async(km,minuty,utc)=>ok('zapiszReczny',{utc:Date.parse(utc),metry:km*1000,czas:minuty*60,wersja:(await ok('porownaj',{},ania)).wersja,potwierdzam:true},ania)
+  await zapisz(7,42,D+'T00:30:00Z');await zapisz(5,30,D+'T02:00:00Z');await zapisz(4,24,'2026-12-21T06:00:00Z')
+  const wpis=(await ok('treningi',{},ania)).wpisy,klucz=m=>{const w=wpis.find(w=>w.metry===m&&w.dostawca==='reczny');return w.dostawca+'/'+w.id}
+  const jednostka=async(s=ania,q={})=>(await ok('tydzienPlanu',q,s)).jednostki.find(j=>j.data===D&&j.metry===12000),w1=klucz(7000),w2=klucz(5000)
+  assert.notEqual((await jednostka()).wykonanie?.metry,12000)
+  assert.deepEqual([await x.st('zapiszTeczke',c(w2,{do:w2}),ania),await x.st('zapiszTeczke',c(w2,{do:klucz(4000)}),ania),await x.st('zapiszTeczke',c(w2,{do:'reczny/'+ID(7)}),ania)],[400,400,404],'ten sam wpis, inny dzień, brak wpisu')
+  await ok('zapiszTeczke',c(w2,{do:w1}),ania)
+  assert.equal(await x.st('zapiszTeczke',c(w1,{do:w2}),ania),409,'bez pętli')
+  let j=await jednostka()
+  assert.deepEqual([j.stan,j.wykonanie.metry,j.wykonanie.sekundy,j.wykonanie.zlozony],['wykonany',12000,4320,2])
+  assert.equal((await ok('treningi',{},ania)).wpisy.filter(w=>w.dzien===D&&w.dostawca==='reczny').reduce((n,w)=>n+w.metry,0),12000,'dziennik liczy każdy wpis raz')
+  const piotr=await x.wejdz('piotr','trener')
+  assert.equal((await ok('teczka',{rodzaj:'czesc',cel:'ania'},piotr)).wpisy.length,1)
+  assert.equal(await x.st('zapiszTeczke',c(w2,null,1),piotr),403)
+  await ok('zapiszTeczke',c(w2,null,1),ania)
+  assert.notEqual((await jednostka()).wykonanie?.metry,12000,'rozłączenie przywraca osobne wpisy')
+})
+
+test('godziny ciszy zatrzymują telefon przez północ, a układ dnia jest prywatny i pełny',async t=>{
+  const x=await swiat(t,BETA),{ok}=x.s,ania=await x.wejdz('ania'),cisza=(od,koniec,wersja=0)=>({rodzaj:'cisza',id:'doba',wersja,dane:{od,do:koniec}})
+  for(const z of [cisza('22:00','22:00'),cisza('24:00','07:00'),cisza('9:00','10:00')])assert.equal(await x.st('zapiszTeczke',z,ania),400)
+  await ok('zapiszTeczke',cisza('22:00','07:00'),ania)
+  await ok('zapiszTeczke',cisza('12:00','13:00'),await x.wejdz('piotr','trener'))
+  const baza=new DatabaseSync(':memory:'),t0=teczka(baza,{plan:{}}),wpisz=(od,koniec)=>baza.prepare("INSERT OR REPLACE INTO teczka_osoby(org,konto,rodzaj,id,wersja,dane,odbiorca,zapisano) VALUES('o','k','cisza','doba',1,?,NULL,1)").run(JSON.stringify({od,do:koniec}))
+  assert.equal(t0.cisza('o','k'),false,'bez ustawienia nie ma ciszy')
+  wpisz('22:00','07:00')
+  const o=t=>t0.cisza('o','k',Date.parse(t))
+  assert.deepEqual([o('2026-12-23T20:59:00Z'),o('2026-12-23T21:00:00Z'),o('2026-12-24T05:59:00Z'),o('2026-12-24T06:00:00Z'),o('2026-07-01T20:00:00Z')],[false,true,true,false,true],'czas warszawski, zimą i latem')
+  wpisz('12:00','13:00')
+  assert.deepEqual([o('2026-12-23T11:30:00Z'),o('2026-12-23T12:00:00Z')],[true,false])
+  const uklad=(o={})=>({rodzaj:'uklad',id:'dzien',wersja:0,dane:{kolejnosc:['start','cel','tydzien','forma','jedzenie','ostatnie'],ukryte:['jedzenie'],...o}})
+  assert.equal(await x.st('zapiszTeczke',uklad({kolejnosc:['start']}),ania),400)
+  assert.equal(await x.st('zapiszTeczke',uklad({ukryte:['obcy']}),ania),400)
+  await ok('zapiszTeczke',uklad(),ania)
+  await x.restart()
+  assert.deepEqual((await ok('teczka',{rodzaj:'uklad'},await x.wejdz('ania'))).wpisy[0].ukryte,['jedzenie'])
 })
 
 test('przebieg: dwie pary domyślne to brak odpowiedzi, a brak dystansu nie jest zerem',()=>{

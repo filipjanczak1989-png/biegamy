@@ -30,11 +30,11 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
     'Bieganie, rower, siła i pozostałe treningi. Pod każdym możesz zapisać, jak poszło, i pokazać to trenerowi.')
   const skroty=el(root,'div'),spis=el(root,'div','','treningi'),stopka=el(root,'div','','wiersz')
   const beta=document.documentElement.hasAttribute('data-beta')
-  let zdrowie,wglad,czekaja,bezOdczuc=false,teczka={szczegoly:[],sprzety:[],odpowiedzi:[]}
+  let zdrowie,wglad,czekaja,bezOdczuc=false,teczka={szczegoly:[],sprzety:[],odpowiedzi:[],czesci:[]},naEkranie=[]
   const wczytajTeczke=async()=>{
     if(!beta)return
-    const [s,g,o]=await Promise.all([api('teczka',{...zakres,rodzaj:'szczegoly'}),api('teczka',{...zakres,rodzaj:'sprzet'}),cel?api('teczka',{rodzaj:'odpowiedz'}):null])
-    teczka={szczegoly:s.wpisy,sprzety:g.wpisy,odpowiedzi:o?.wpisy??[]}
+    const [s,g,o,c]=await Promise.all([api('teczka',{...zakres,rodzaj:'szczegoly'}),api('teczka',{...zakres,rodzaj:'sprzet'}),cel?api('teczka',{rodzaj:'odpowiedz'}):null,api('teczka',{...zakres,rodzaj:'czesc'})])
+    teczka={szczegoly:s.wpisy,sprzety:g.wpisy,odpowiedzi:o?.wpisy??[],czesci:c.wpisy}
   }
   function pokazCzekajace(lista){
     if(!cel||!lista)return
@@ -154,6 +154,20 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
       for(const x of w.historia)tekst(h,kiedy(x.czas)+' · '+oddech(x,'bez oceny')+(x.comment?' · '+x.comment:''))
     }
   }
+  // Dwa zapisy jednego treningu. Łączy je zawodnik, oba zostają w dzienniku, a kilometry nie liczą się podwójnie.
+  function polacz(blok,w){
+    const id=x=>x.dostawca+'/'+x.id,moj=teczka.czesci.find(c=>c.id===id(w)),moje=teczka.czesci.filter(c=>c.do===id(w))
+    if(moj)el(blok,'p','To część innego treningu z tego dnia.','sub').dataset.czesc=''
+    if(moje.length)el(blok,'p','Ten trening składa się z '+(moje.length+1)+' wpisów. Plan widzi ich sumę.','sub').dataset.zlozony=''
+    if(cel)return
+    if(moj)return przycisk(blok,'Rozłącz',()=>zmien('zapiszTeczke',{rodzaj:'czesc',id:moj.id,wersja:moj.wersja,dane:null},'Wpisy są znowu osobno.'))
+    const inne=naEkranie.filter(x=>x!==w&&id(x)!==id(w)&&x.dzien===w.dzien&&x.grupa===w.grupa&&(w.grupa==='bieg'||x.rodzaj===w.rodzaj)&&!teczka.czesci.some(c=>c.id===id(x)))
+    if(!inne.length||moje.length)return
+    const d=el(blok,'details','','reczny')
+    el(d,'summary','To część innego treningu')
+    const wybor=lista(d,'Główny wpis',inne.map(x=>[id(x),[x.metry?km(x.metry):'',czas(x.czas),ZRODLA[x.dostawca]??'zegarek'].filter(Boolean).join(' · ')]))
+    przycisk(d,'Połącz wpisy',()=>zmien('zapiszTeczke',{rodzaj:'czesc',id:id(w),wersja:0,dane:{do:wybor.value}},'Połączono. W planie liczą się razem.'))
+  }
   function karta(blok,w){
     blok.replaceChildren()
     blok.dataset.trening=w.dostawca+'/'+w.id
@@ -163,7 +177,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
     wiersz(blok,[w.grupa==='bieg'?'Bieg · '+(w.rodzaj?w.rodzaj+(w.skad==='plan'?' (z planu)':''):'rodzaj nieoznaczony'):w.rodzaj,w.metry?[km(w.metry),'dystans']:null,[czas(w.czas),'czas'],
       w.zegarek?'zegarek':w.dawny?'BiegaMy.run':ZRODLA[w.dostawca]??'zegarek',tempo(w)?[tempo(w),'tempo']:null],{el})
     if(!cel&&w.grupa==='bieg'&&w.dostawca!=='fit')rodzajBiegu(blok,w)
-    if(beta)szczegolyTreningu(blok,w,teczka,narzedzia,()=>jeden(blok,w),cel)
+    if(beta){szczegolyTreningu(blok,w,teczka,narzedzia,()=>jeden(blok,w),cel);polacz(blok,w)}
     if(w.odcinki){
       el(blok,'p','Ten bieg jest przypisany do planu z odcinkami. Odczucia i odpowiedź są przy odcinkach.','sub')
       rozwinPomiar(blok,w.odcinki,cel,false,narzedzia)
@@ -202,6 +216,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
       if(r.propozycje.length)zZegarka(r.propozycje)
     }
     if(!r.ile)el(spis,'p',cel?'Brak treningów z okresu bieżącej zgody.':'Nie masz jeszcze zapisanych treningów.')
+    naEkranie=r.wpisy
     for(const w of r.wpisy)karta(el(spis,'section','','zapis'),w)
     for(const w of r.wycofane??[]){
       const b=el(spis,'details','','zapis')
