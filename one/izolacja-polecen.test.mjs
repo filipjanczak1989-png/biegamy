@@ -12,7 +12,8 @@ const wszystkie=n=>[...n.one.map(x=>'one:'+x),...n.genesis.map(x=>'genesis:'+x),
 // Dług na 24.12.2026: tyle odczytów jest w przeglądzie bez podłożonych danych. Liczbę wolno tylko zmniejszać.
 // 107 po złożeniu 41bf2d25. Podniesione do 109 przy scaleniu 13e85d93: licznik nowych zgłoszeń bólu i odczyt porównywarki zawodników
 // są w przeglądzie niepowołanych sesji, ale bez podłożonych danych. Treść zgłoszeń bólu ma własną próbę ze znacznikiem (odbiór 14b).
-const LIMIT_BEZ_ZNACZNIKA=109
+// 25.12.2026 obniżone do 106: trzy wpisy były wiadomościami z ramki modułu, a nie poleceniami serwera.
+const LIMIT_BEZ_ZNACZNIKA=106
 const SWIATY=['beta','pelny','bol'],POWODY=['zmienia','bez-znacznika']
 
 export function sprawdz(nazwy,r){
@@ -46,7 +47,7 @@ test('izolacja poleceń, samokontrola: bramka łapie nowe polecenie, martwy wpis
   assert.match(zmien(k=>{k.zeZnacznikiem['one:treningi']=[]}).join(),/bez wskazania próby: one:treningi/)
   assert.match(zmien(k=>{k.zeZnacznikiem['one:treningi']=['gdzies']}).join(),/bez wskazania próby/)
   assert.match(zmien(k=>{k.bezZnacznika[Object.keys(k.bezZnacznika)[0]]='bo tak'}).join(),/nieznanym powodem/)
-  assert.match(zmien(k=>{const [n]=Object.keys(k.zeZnacznikiem);delete k.zeZnacznikiem[n];k.bezZnacznika[n]='bez-znacznika'}).join(),/limit to 109/)
+  assert.match(zmien(k=>{const [n]=Object.keys(k.zeZnacznikiem);delete k.zeZnacznikiem[n];k.bezZnacznika[n]='bez-znacznika'}).join(),/limit to 106/)
   // Wykrywanie poleceń widzi każdy sposób, w jaki One je dziś rejestruje: listy ról, moduły klubu, tożsamość i Heritage.
   for(const n of ['one:treningi','one:notatkiTrenera','one:studio','one:napisz','one:zapiszZawody','one:warsztat','genesis:zgody','genesis:udzielZdrowie','heritage:pokazFoto','heritage:strona'])assert.ok(nazwy.includes(n),n)
 })

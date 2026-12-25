@@ -5,6 +5,8 @@ import {readFileSync} from 'node:fs'
 import {MODULY,dopuszczenia,pozaOdbiorem} from './moduly.mjs'
 import {adresySkladnikow} from './skladniki.mjs'
 import {LABORATORIUM} from './laboratorium.mjs'
+import {lista} from './convergence/kandydat.mjs'
+import {POLECENIA_CZESLAWA} from './czeslaw-most.mjs'
 import {aplikacja} from './convergence/aplikacja.mjs'
 import {swiat} from './convergence/swiat-fit.mjs'
 
@@ -12,10 +14,10 @@ const kod=n=>readFileSync(new URL(n,import.meta.url),'utf8'),nalezy=(m,a)=>(m.ad
 
 test('każdy adres modułu ma jednego właściciela, a każdy moduł przypięte wydanie',()=>{
   for(const a of adresySkladnikow())assert.deepEqual(MODULY.filter(m=>nalezy(m,a)).length,1,a)
-  for(const m of MODULY)for(const a of m.adresy??[])assert.ok(adresySkladnikow().some(x=>a.endsWith('/')?x.startsWith(a):x===a),m.id+' '+a)
+  for(const m of MODULY.filter(m=>!m.wlasne))for(const a of m.adresy??[])assert.ok(adresySkladnikow().some(x=>a.endsWith('/')?x.startsWith(a):x===a),m.id+' '+a)
   assert.equal(new Set(MODULY.map(m=>m.id)).size,MODULY.length)
   for(const m of MODULY){
-    assert.ok(['dopuszczony','laboratorium','niedopuszczony'].includes(m.stan),m.id)
+    assert.ok(['dopuszczony','laboratorium','tylko-laboratorium','niedopuszczony'].includes(m.stan),m.id)
     assert.match(m.commit,/^[0-9a-f]{8,40}$/,m.id)
     assert.ok(m.wlasciciel&&m.galaz&&(m.stan==='niedopuszczony'?m.powod:m.czyta&&m.zapisuje),m.id)
   }
@@ -82,7 +84,7 @@ test('moduł w ramce nie ma dostępu do sieci, urządzeń ani danych poza tym, c
   // Ramka bez allow-same-origin nie przeczyta sesji ani pamięci One. Jedyny zapis z modułu to wynik wirtualny.
   const panel=kod('panel.mjs')
   assert.match(panel,/okno\.setAttribute\('sandbox','allow-scripts'\)/)
-  assert.deepEqual(MODULY.flatMap(m=>m.polecenia??[]),['wynikGry'])
+  assert.deepEqual(MODULY.filter(m=>!m.wlasne).flatMap(m=>m.polecenia??[]),['wynikGry'])
 })
 
 test('odbiór całości nie czeka na próby modułu niedopuszczonego, a na pozostałe tak',()=>{
@@ -90,11 +92,36 @@ test('odbiór całości nie czeka na próby modułu niedopuszczonego, a na pozos
   const bez=id=>pozaOdbiorem(MODULY.map(m=>m.id===id?{...m,stan:'niedopuszczony'}:m))
   assert.deepEqual(bez('world'),{testy:['one/world/test.mjs'],proby:['--world']})
   assert.deepEqual(bez('czeslaw-prowadzenie'),{testy:['one/next/test.mjs'],proby:[]})
-  for(const m of MODULY)for(const p of m.testy??[])assert.ok(kod('convergence/kandydat.mjs').includes("'"+p+"'"),p)
+  const zwykla=lista([])
+  assert.deepEqual(zwykla,['tests/*.test.js','one/*.test.mjs','one/world/test.mjs','one/next/test.mjs'])
+  for(const m of MODULY)for(const p of m.testy??[]){
+    // Próba modułu jest dziś obowiązkowa, a po jego odstawieniu znika tylko ona.
+    assert.ok(zwykla.includes(p)||/^one\/[^/]+\.test\.mjs$/.test(p),p)
+    const bez=lista([p])
+    assert.ok(!bez.includes(p)&&!(bez.includes('one/*.test.mjs')&&/^one\/[^/]+$/.test(p))&&bez.length>=3,p)
+  }
+  assert.equal(lista(['one/czeslaw.test.mjs'],['czeslaw.test.mjs','klub.test.mjs','klub.mjs']).join(),'tests/*.test.js,one/klub.test.mjs,one/world/test.mjs,one/next/test.mjs')
   for(const p of MODULY.flatMap(m=>m.proby??[]))assert.ok(kod('convergence/proby.mjs').includes("['"+p+"']"),p)
 })
 
 test('numer wydania zależy od tego, które moduły są zamknięte',()=>{
   const numer=z=>aplikacja('Zamknięta Beta').przygotuj({tresci:()=>[z.join('|'),'ekran']})
   assert.notEqual(numer(dopuszczenia().zamkniete),numer(dopuszczenia(['world']).zamkniete))
+})
+
+test('Czesław rozmawia tylko w laboratorium, a wyłączony znika razem z poleceniami',async t=>{
+  let wylaczone=[]
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta',wylaczone:()=>wylaczone}}),strona=async()=>(await fetch(x.s.adres()+'/')).text(),kody=async id=>[await x.st('czeslawStart',{miejsce:'ogolne'},id),(await fetch(x.s.adres()+'/widok-czeslawa.mjs')).status]
+  let ania=await x.wejdz('ania')
+  assert.match(await strona(),/<html lang="pl"[^>]* data-czeslaw/)
+  assert.deepEqual(await kody(ania),[200,200])
+  wylaczone=['czeslaw-rozmowa']
+  await x.restart()
+  ania=await x.wejdz('ania')
+  assert.doesNotMatch(await strona(),/data-czeslaw/)
+  assert.deepEqual(await kody(ania),[503,503])
+  assert.equal(await x.st('tydzienPlanu',{},ania),200)
+  assert.deepEqual(MODULY.find(m=>m.id==='czeslaw-rozmowa').polecenia,[...POLECENIA_CZESLAWA])
+  // Na serwerze Bety rozmowa nie powstaje niezależnie od spisu. Sprawdza to hosting-gospodarz.test.mjs.
+  assert.match(kod('serwer.mjs'),/const czeslaw=tozsamosc\?\.laboratorium\?/)
 })

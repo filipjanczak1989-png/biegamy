@@ -9,6 +9,12 @@ export const ROLE=['zawodnik','trener','wlasciciel']
 const KTO={zawodnik:'ania',trener:'piotr',wlasciciel:'ewa'}
 export const polecenia=(nazwy=nazwyPolecen())=>['one','genesis','heritage'].flatMap(g=>nazwy[g].filter(n=>!POMIN.has(n)).map(n=>g+':'+n))
 
+// Polecenia, które odpowiadają dopiero na swój własny kształt żądania. Bez niego każda rola wyglądałaby tak samo. Funkcja dostaje pytanie
+// w tej samej sesji, gdy najpierw trzeba coś założyć.
+const NOTATKA={narzedzie:'notatka-o-zawodniku',dane:{cel:'ania',dzien:'2026-12-23',tekst:'próba ról'}},START={narzedzie:'dodaj-start',dane:{nazwa:'Próba ról',dzien:'2027-03-21',metry:5000}}
+const propozycja=async pytaj=>{for(const q of [START,NOTATKA]){const r=await pytaj('czeslawZaproponuj',q);if(r.s===200)return {id:r.j.id}}return {id:'nieznana'}}
+const WLASNE={'one:czeslawStart':[{miejsce:'ogolne'}],'one:czeslaw':[{miejsce:'ogolne',tekst:'Kiedy mam start?'}],'one:czeslawZapomnij':[{potwierdzam:true}],'one:czeslawZaproponuj':[START,NOTATKA],
+  'one:czeslawOdrzuc':[propozycja],'one:czeslawZatwierdz':[propozycja]}
 export async function macierz(x,{cel='ania',dzis='2026-12-23'}={}){
   const {s}=x,wynik={},ksztalty=[{},{cel},{cel,plan:1},{cel,data:dzis},{cel,dzien:dzis},{cel,rodzaj:'tydzien',dzien:dzis},{konto:cel},{zawodnik:cel},{klient:cel},{id:cel},{grafik:true},
     {data:dzis},{dzien:dzis},{od:dzis},{rodzaj:'tydzien',dzien:dzis},{plan:1},{nr:1},{id:1},{org:'bm'},{pakiet:'plus'},{wersja:1}]
@@ -18,7 +24,8 @@ export async function macierz(x,{cel='ania',dzis='2026-12-23'}={}){
     await wejdz()
     for(const nazwa of polecenia()){
       const [grupa,typ]=nazwa.split(':'),kody=new Set()
-      for(const q of ksztalty){
+      for(const k of [...ksztalty,...(WLASNE[nazwa]??[])]){
+        const q=typeof k==='function'?await k((t,d)=>s.surowe(t,d,sesja,rewizja)):k
         const pytaj=()=>s.surowe(grupa==='one'?typ:grupa,grupa==='one'?q:{typ,...q},sesja,rewizja)
         let r=await pytaj()
         // Zmiana stanu przez poprzednie polecenie unieważnia rewizję albo sesję. To nie jest odmowa roli, więc pytamy z nową.

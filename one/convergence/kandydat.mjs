@@ -5,7 +5,7 @@
 // Bramka przechodzi dopiero z dowodem w wyjściu. Kod 0 bez dowodu, przerwanie i brak narzędzia to niezaliczenie.
 import {pozaOdbiorem} from '../moduly.mjs'
 import {spawnSync} from 'node:child_process'
-import {appendFileSync,closeSync,existsSync,mkdirSync,mkdtempSync,openSync,readFileSync,writeFileSync} from 'node:fs'
+import {appendFileSync,closeSync,existsSync,mkdirSync,mkdtempSync,openSync,readFileSync,writeFileSync,readdirSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join,resolve,sep} from 'node:path'
 import {fileURLToPath} from 'node:url'
@@ -84,12 +84,17 @@ const node=(...args)=>[process.execPath,'--no-warnings',...args]
 const ZAKRES=ZRODLA.find(z=>z.nazwa.startsWith('Zero Ghosts')).sha+'..HEAD'
 // Moduł niezależny, którego to wydanie nie dopuszcza, nie zatrzymuje całości: jego własne próby wypadają z listy (moduly.mjs).
 const OBOK=pozaOdbiorem()
+// Wzorzec one/*.test.mjs obejmuje też próby modułów, więc gdy trzeba którąś pominąć, lista staje się jawna.
+export function lista(obok,pliki=readdirSync(new URL('../',import.meta.url))){
+  const zOne=obok.some(f=>/^one\/[^/]+$/.test(f))?pliki.filter(n=>n.endsWith('.test.mjs')).sort().map(n=>'one/'+n):['one/*.test.mjs']
+  return ['tests/*.test.js',...zOne,'one/world/test.mjs','one/next/test.mjs'].filter(f=>!obok.includes(f))
+}
 export const BRAMKI=[
   {nazwa:'bramka commita jak na GitHubie',polecenie:node('tools/bramka-commit.js','--ci','--zakres',ZAKRES),
     dowod:log=>({ok:log.includes('BRAMKA — zakres '+ZAKRES+' ')&&/^\s*✅ /m.test(log)&&!log.includes('✖'),wynik:log.match(/\((\d+ plik[^)]*)\)/)?.[1]??'brak dowodu'})},
   // Wynik liczy się tylko z kompletnego środowiska (SRODOWISKO-ODBIORU.md). Bez niego braki wyglądają jak błędy, a pominięcia jak sukces.
   {nazwa:'środowisko odbioru kompletne',polecenie:node('one/odbior-srodowisko.mjs'),dowod:zawiera(/^Środowisko kompletne\. Testy na tym komputerze: \d+ plików.*$/m)},
-  {nazwa:'pełna regresja',polecenie:node('--test','--test-concurrency=2','--test-timeout=180000',...['tests/*.test.js','one/*.test.mjs','one/world/test.mjs','one/next/test.mjs'].filter(f=>!OBOK.testy.includes(f))),dowod:log=>testy(log,5900,USTALENIA)},
+  {nazwa:'pełna regresja',polecenie:node('--test','--test-concurrency=2','--test-timeout=180000',...lista(OBOK.testy)),dowod:log=>testy(log,5900,USTALENIA)},
   {nazwa:'20 kroków, organizacja syntetyczna',polecenie:node('--test','--test-reporter=spec','one/convergence-odbior.test.mjs'),
     dowod:log=>komplet(log,20)},
   {nazwa:'15 kroków, dowolna nowa organizacja',polecenie:node('--test','--test-reporter=spec','one/convergence-final.test.mjs'),
@@ -104,7 +109,7 @@ export const BRAMKI=[
   {nazwa:'docelowy kontrakt FIT',polecenie:node('one/convergence/proba-kontraktu-fit.mjs'),dowod:zawiera(/^OK · docelowy kontrakt[\s\S]+^OK · testy bramki One.+$/m)},
   {nazwa:'hosting: HTTPS, kopie, lustro, nadzór',polecenie:['unshare','-rn','python3','one/hosting/bez-sieci.py',...node('one/hosting/proba.mjs')],
     dowod:log=>({ok:/^Hosting: 13 z 13 kroków/m.test(log)&&/^Sieć zewnętrzna: niedostępna$/m.test(log),wynik:log.match(/^Hosting: \d+ z \d+/m)?.[0]??'brak dowodu'})},
-  {nazwa:'Chromium pod izolacją',polecenie:node('one/convergence/proby.mjs'),dowod:zawiera(new RegExp('^Wszystkie próby czyste: '+(32-OBOK.proby.length)+'$','m'))},
+  {nazwa:'Chromium pod izolacją',polecenie:node('one/convergence/proby.mjs'),dowod:zawiera(new RegExp('^Wszystkie próby czyste: '+(33-OBOK.proby.length)+'$','m'))},
   // Potrzebuje Postgresa 15, 16 albo 17 na tym komputerze. Baza powstaje na czas próby i znika.
   {nazwa:'przejście ze starego BiegaMy.run i powrót',polecenie:node('one/migracja/polecenie.mjs','proba'),dowod:zawiera(/^PRZEJŚCIE: 15 z 15 kroków.+$/m)}
 ]

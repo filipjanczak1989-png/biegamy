@@ -16,6 +16,9 @@ export const MODULY=Object.freeze([
     adresy:['/prowadzenie.mjs','/podcast.html','/podcast.css','/gesty.css','/napis.js','/world/alive.js','/world/alive.css','/world/postac.css','/silnik/']},
   {id:'kalendarz',nazwa:'Kalendarz',stan:'dopuszczony',wlasciciel:'BiegaMy.run, przypięty plik',galaz:'main',commit:'08ee2340aea33b1aa0718655a1f67aa6466e0786',czyta:'plan tygodnia, który zawodnik ma już na ekranie',zapisuje:'nic',polecenia:[],testy:[],proby:[],
     adresy:['/tydzien.html','/tydzien.js','/tydzien.css']},
+  // Rozmowa jest częścią wydania, a nie przypiętym plikiem. Serwer włącza ją wyłącznie w laboratorium (serwer.mjs), więc w Becie jej nie ma.
+  {id:'czeslaw-rozmowa',nazwa:'Czesław',stan:'tylko-laboratorium',wlasciciel:'Klaudiusz II',galaz:'codex/one-czeslaw-intelligence',commit:'40a06434',wlasne:true,
+    czyta:'to, co pytający sam widzi w One, jego sesją',zapisuje:'rozmowę na 30 dni i propozycje, które zatwierdza człowiek',polecenia:['czeslawStart','czeslaw','czeslawHistoria','czeslawZapomnij','czeslawPropozycje','czeslawZaproponuj','czeslawZatwierdz','czeslawOdrzuc'],testy:['one/czeslaw.test.mjs','one/czeslaw-http.test.mjs'],proby:['czeslaw'],adresy:['/widok-czeslawa.mjs']},
   {id:'miasto-wydarzenia',nazwa:'Wydarzenia Miasta Dobra',stan:'niedopuszczony',wlasciciel:'Astra Cloud',galaz:'codex/universe-handover',commit:'5bbeeeaacc1dcd4f0abb451bdc8f100c7d0975fc',
     powod:'Strony publiczne potrzebują listy uczestników i osobnej zgody na udział publiczny w Genesis. Kod jest w wydaniu, ale żaden serwer go nie uruchamia.'},
   {id:'czeslaw-live',nazwa:'Czesław Live',stan:'niedopuszczony',wlasciciel:'lokalna Astra',galaz:'codex/czeslaw-live-pwa',commit:'d78f4178d732227b47811c3ae7dbb4450b1a1505',
@@ -29,7 +32,7 @@ export function dopuszczenia(wylaczone=[],{dziala=sprawny}={}){
   // Literówka w wyłączniku nie może po cichu zostawić modułu włączonego.
   for(const id of wylaczone)if(!MODULY.some(m=>m.id===id&&m.stan!=='niedopuszczony'))throw Object.assign(Error('Nieznany moduł w konfiguracji: '+id),{kod:503})
   const powody=new Map(MODULY.map(m=>[m,m.stan==='niedopuszczony'?m.powod:wylaczone.includes(m.id)?'Wyłączony w ustawieniach serwera.':
-    dziala(a=>nalezy(m,a))?null:'Pliki modułu nie zgadzają się z przypiętym wydaniem.']))
+    m.wlasne||dziala(a=>nalezy(m,a))?null:'Pliki modułu nie zgadzają się z przypiętym wydaniem.']))
   const zamkniete=MODULY.filter(m=>powody.get(m))
   return {
     // Tylko moduły, które mają swoje ekrany. O pozostałych nie ma czego mówić osobie.
@@ -44,4 +47,4 @@ export function pozaOdbiorem(moduly=MODULY){
   const obok=moduly.filter(m=>m.stan==='niedopuszczony')
   return {testy:obok.flatMap(m=>m.testy??[]),proby:obok.flatMap(m=>m.proby??[])}
 }
-if(process.argv[1]===fileURLToPath(import.meta.url))for(const m of dopuszczenia().lista())console.log(m.stan.padEnd(15)+m.nazwa+(m.powod?' · '+m.powod:''))
+if(process.argv[1]===fileURLToPath(import.meta.url))for(const m of dopuszczenia().lista())console.log(m.stan.padEnd(20)+m.nazwa+(m.powod?' · '+m.powod:''))

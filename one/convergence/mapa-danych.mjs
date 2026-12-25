@@ -72,6 +72,10 @@ export const MAPA={
     zdjecia_rozmow:{kolumny:'org,id,autor,adresat,rodzaj,watek,klucz,skrot,czas,szerokosc,wysokosc,obraz,mini',usun:'autor=:k OR adresat=:k',
       kopia:{etykieta:'Zdjęcia wysłane w rozmowach',gdzie:'autor=:k',wiersz:(r,m)=>({do:m(r.adresat,r.rodzaj==='trener'?'osoba':'zawodnik'),czas:r.czas,szerokosc:r.szerokosc,wysokosc:r.wysokosc,jpeg_base64:r.obraz?Buffer.from(r.obraz).toString('base64'):null})}},
     ustawienia_powiadomien:{kolumny:'org,konto,wersja,wyciszone,zapisano',usun:'konto=:k',kopia:zwykla('Ustawienia powiadomień','konto=:k',{json:['wyciszone']})},
+    // Czesław (laboratorium): rozmowa należy do jednej osoby. Propozycja trenera może dotyczyć zawodnika, więc znika także z jego kontem.
+    czeslaw_rozmowy:{kolumny:'nr,org,konto,osobowosc,kto,tekst,zrodlo,czas',usun:'konto=:k',kopia:zwykla('Rozmowy z Czesławem','konto=:k',{pomin:['nr']})},
+    czeslaw_propozycje:{kolumny:'org,konto,rola,id,narzedzie,typ,polecenie,opis,stan,utworzono,rozstrzygnieto,kod',usun:"konto=:k OR json_extract(polecenie,'$.cel')=:k",
+      kopia:zwykla('Propozycje Czesława','konto=:k',{pomin:['id','typ','polecenie','kod']})},
     urzadzenia_push:{kolumny:'org,konto,id,skrot,adres,p256dh,auth,od,bledy',usun:'konto=:k',
       kopia:{etykieta:'Telefony z powiadomieniami',gdzie:'konto=:k',wiersz:r=>({od:r.od,serwer_przegladarki:new URL(r.adres).hostname})}},
     regeneracja:{kolumny:'org,konto,dzien,wersja,sen,hrv,tetno,zapisano',usun:'konto=:k',kopia:zwykla('Sen, HRV i tętno spoczynkowe','konto=:k')},

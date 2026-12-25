@@ -33,6 +33,15 @@
   "one:celTygodnia": [
    "beta"
   ],
+  "one:czeslawHistoria": [
+   "beta"
+  ],
+  "one:czeslawPropozycje": [
+   "beta"
+  ],
+  "one:czeslawStart": [
+   "beta"
+  ],
   "one:decyzjePlanu": [
    "pelny"
   ],
@@ -233,6 +242,11 @@
   "one:cofnijWdrozenie": "zmienia",
   "one:cyklGrafiku": "zmienia",
   "one:czekaj": "zmienia",
+  "one:czeslaw": "zmienia",
+  "one:czeslawOdrzuc": "zmienia",
+  "one:czeslawZapomnij": "zmienia",
+  "one:czeslawZaproponuj": "zmienia",
+  "one:czeslawZatwierdz": "zmienia",
   "one:czyKod": "bez-znacznika",
   "one:dawne": "bez-znacznika",
   "one:decyzjaBiegu": "zmienia",
@@ -246,7 +260,6 @@
   "one:generujSzkic": "zmienia",
   "one:genesis": "bez-znacznika",
   "one:glos": "bez-znacznika",
-  "one:gotowy": "bez-znacznika",
   "one:gotowyOBS": "bez-znacznika",
   "one:gra": "bez-znacznika",
   "one:heritage": "bez-znacznika",
@@ -342,7 +355,6 @@
   "one:telefon": "zmienia",
   "one:trener": "bez-znacznika",
   "one:treningWizyty": "bez-znacznika",
-  "one:tydzien": "bez-znacznika",
   "one:tydzienPosilkow": "bez-znacznika",
   "one:tydzienSzkicu": "bez-znacznika",
   "one:uniewaznij": "zmienia",
@@ -378,7 +390,6 @@
   "one:wygaszanie": "bez-znacznika",
   "one:wyjdz": "zmienia",
   "one:wykonanieTreningu": "bez-znacznika",
-  "one:wynik": "bez-znacznika",
   "one:wynikGry": "zmienia",
   "one:wypiszMnie": "zmienia",
   "one:wyslijZdjecie": "zmienia",

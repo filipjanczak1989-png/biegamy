@@ -1,0 +1,161 @@
+"""Okno rozmowy z Czesławem w prawdziwym Chromium, na telefonie 390 px. Zawodnik otwiera rozmowę z menu, z planu tygodnia, z dziennika
+treningów i z profilu sportowego; trener z panelu. Propozycja Czesława niczego nie zmienia, dopóki człowiek jej nie zatwierdzi przyciskiem.
+Tylko lokalny serwer z danymi prób, bez modeli, a każde żądanie poza ten serwer kończy próbę błędem."""
+import json, os, subprocess, urllib.request
+from pathlib import Path
+from subprocess import Popen, PIPE
+from playwright.sync_api import sync_playwright, expect
+
+sesje = {}
+
+def klik(p, nazwa):
+    p.get_by_role('button', name=nazwa, exact=True).first.click()
+    expect(p.locator('[aria-busy=true]')).to_have_count(0, timeout=15000)
+    expect(p.locator('[inert]')).to_have_count(0)
+
+def foto(p, nazwa):
+    if os.getenv('BM_ZRZUTY'):
+        p.screenshot(path=str(Path(os.environ['BM_ZRZUTY']) / (nazwa + '.png')), full_page=True)
+    assert p.evaluate('document.documentElement.scrollWidth <= innerWidth'), 'przewijanie w poziomie: ' + nazwa
+
+def konto(nazwa):
+    p = browser.new_page(viewport={'width': 390, 'height': 920})
+    p.on('pageerror', lambda e: bledy.append(str(e)))
+    p.context.on('serviceworker', lambda w: bledy.append('worker ' + w.url))
+    p.on('response', lambda r: bledy.append(str(r.status) + ' ' + r.url) if r.status >= 400 else None)
+    def trasa(r):
+        if r.request.url.startswith(url + '/'):
+            # Sesję strony próba poznaje z jej własnych żądań: potrzebuje jej tylko po to, żeby podłożyć propozycję.
+            if r.request.method == 'POST' and r.request.post_data:
+                s = json.loads(r.request.post_data).get('sesja')
+                if s:
+                    sesje[nazwa] = s
+            return r.continue_()
+        bledy.append(r.request.url)
+        r.abort()
+    p.route('**/*', trasa)
+    p.set_default_timeout(9000)
+    p.goto(url)
+    p.locator('.konta button').filter(has_text=nazwa).click()
+    expect(p.locator('[inert]')).to_have_count(0)
+    return p
+
+def one(typ, q, sesja):
+    def wyslij(typ, q, rewizja):
+        z = urllib.request.Request(url + '/v1', json.dumps({'typ': typ, 'q': q, 'sesja': sesja, 'rewizja': rewizja}).encode(), {'Content-Type': 'application/json', 'Origin': url})
+        with urllib.request.urlopen(z) as o:
+            return json.load(o)
+    return wyslij(typ, q, wyslij('kontekst', {}, None)['rewizja'])
+
+def rozmowa(p):
+    return p.get_by_role('log', name='Rozmowa z Czesławem')
+
+def ostatnia(p):
+    return rozmowa(p).locator('[data-kto=czeslaw]').last
+
+bledy = []
+with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).parent, creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0), stdin=PIPE, stdout=PIPE, text=True) as server:
+    try:
+        url = server.stdout.readline().strip()
+        assert url.startswith('http://127.0.0.1:')
+        server.stdout.readline()
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(headless=True, executable_path=os.getenv('BM_CHROMIUM') or None)
+            try:
+                a = konto('Zawodnik 02')
+                # 1. Z menu: powitanie, podpowiedzi i odpowiedź z danych, podpisana źródłem.
+                klik(a, 'Czesław')
+                expect(a.locator('main')).to_contain_text('Czego nie ma w danych, tego nie wiem.')
+                expect(rozmowa(a).locator('[data-kto]')).to_have_count(0)
+                klik(a, 'Kiedy mam start?')
+                expect(rozmowa(a).locator('[data-kto=czlowiek]')).to_have_text('TyKiedy mam start?')
+                expect(ostatnia(a)).to_contain_text('Czesław · z Twoich danych')
+                pierwsza = ostatnia(a).locator('p').inner_text()
+                assert pierwsza, 'pusta odpowiedź'
+                # Własne pytanie, wysłane klawiszem Enter. Znaczniki HTML są tekstem.
+                pole = a.get_by_label('Pytanie do Czesława')
+                pole.fill('Ile kilometrów w tym tygodniu? <b>pilne</b>')
+                pole.press('Enter')
+                expect(rozmowa(a).locator('[data-kto=czlowiek]')).to_have_count(2)
+                expect(rozmowa(a).locator('[data-kto=czeslaw]')).to_have_count(2)
+                expect(rozmowa(a)).to_contain_text('<b>pilne</b>')
+                assert a.locator('.czeslaw b', has_text='pilne').count() == 0, 'pytanie wstawione jako HTML'
+                expect(pole).to_have_value('')
+                # Czego nie ma w danych, tego Czesław nie zmyśla.
+                pole.fill('Jaka będzie pogoda na maratonie w 2031 roku?')
+                klik(a, 'Zapytaj')
+                expect(ostatnia(a)).not_to_contain_text('2031')
+                foto(a, 'czeslaw-rozmowa')
+                # 2. Rozmowa z kontekstu: plan tygodnia, dziennik treningów i profil sportowy mają własne podpowiedzi, a rozmowa jest ta sama.
+                for sekcja, podpowiedz, obca in [('Plan i wykonanie', 'Co mam dziś w planie?', 'Jakie mam rekordy?'), ('Dziennik treningów', 'Jak wyglądał ostatni trening?', 'Kiedy mam start?'),
+                                                 ('Profil sportowy', 'Jakie mam rekordy?', 'Co mam dziś w planie?')]:
+                    klik(a, 'Wróć')
+                    klik(a, sekcja)
+                    klik(a, 'Zapytaj Czesława')
+                    expect(a.get_by_role('button', name=podpowiedz, exact=True)).to_have_count(1)
+                    expect(a.get_by_role('button', name=obca, exact=True)).to_have_count(0)
+                    expect(rozmowa(a).locator('[data-kto=czlowiek]').first).to_have_text('TyKiedy mam start?')
+                    ile = rozmowa(a).locator('[data-kto=czeslaw]').count()
+                    klik(a, podpowiedz)
+                    expect(rozmowa(a).locator('[data-kto=czeslaw]')).to_have_count(ile + 1)
+                    expect(ostatnia(a)).to_contain_text('z Twoich danych')
+                    # Powrót prowadzi do miejsca, z którego człowiek przyszedł.
+                    klik(a, 'Wróć · ' + sekcja)
+                    expect(a.get_by_role('button', name='Zapytaj Czesława', exact=True)).to_have_count(1)
+                    klik(a, 'Zapytaj Czesława')
+                foto(a, 'czeslaw-z-profilu')
+                # 3. Propozycja: nic się nie zmienia, dopóki człowiek nie zatwierdzi. Odrzucona znika bez śladu w startach.
+                for nazwa in ['Dycha Próbna', 'Piątka Odrzucona']:
+                    one('czeslawZaproponuj', {'narzedzie': 'dodaj-start', 'dane': {'nazwa': nazwa, 'dzien': '2027-05-01', 'metry': 10000}}, sesje['Zawodnik 02'])
+                assert 'Dycha Próbna' not in json.dumps(one('mojeStarty', {}, sesje['Zawodnik 02']), ensure_ascii=False)
+                klik(a, 'Odśwież widok')
+                expect(a.get_by_role('heading', name='Propozycje Czesława')).to_be_visible()
+                expect(a.locator('[data-propozycja]')).to_have_count(2)
+                foto(a, 'czeslaw-propozycje')
+                karta = lambda nazwa: a.locator('[data-propozycja]').filter(has_text=nazwa)
+                karta('Piątka Odrzucona').get_by_role('button', name='Odrzuć', exact=True).click()
+                expect(a.locator('[data-propozycja]')).to_have_count(1)
+                karta('Dycha Próbna').get_by_role('button', name='Zatwierdź', exact=True).click()
+                expect(a.locator('[data-propozycja]')).to_have_count(0)
+                expect(a.get_by_role('heading', name='Propozycje Czesława')).to_have_count(0)
+                starty = json.dumps(one('mojeStarty', {}, sesje['Zawodnik 02']), ensure_ascii=False)
+                assert starty.count('Dycha Próbna') == 1 and 'Piątka Odrzucona' not in starty, starty[:300]
+                # 4. Pamięć: rozmowa wraca po ponownym wejściu i znika na żądanie.
+                a.close()
+                a = konto('Zawodnik 02')
+                klik(a, 'Czesław')
+                expect(rozmowa(a).locator('[data-kto=czlowiek]').first).to_have_text('TyKiedy mam start?')
+                expect(rozmowa(a).locator('[data-kto=czeslaw]').first.locator('p')).to_have_text(pierwsza)
+                expect(a.locator('main')).to_contain_text('Rozmowę pamiętam przez 30 dni.')
+                klik(a, 'Usuń tę rozmowę')
+                expect(rozmowa(a).locator('[data-kto]')).to_have_count(0)
+                klik(a, 'Odśwież widok')
+                expect(rozmowa(a).locator('[data-kto]')).to_have_count(0)
+                assert one('czeslawHistoria', {}, sesje['Zawodnik 02'])['wpisy'] == []
+                # 5. Trener: z panelu, inne podpowiedzi, rozmowa nie jest zapisywana. Rozmowy zawodnika nie widzi.
+                t = konto('Studio • trzy role')
+                klik(t, 'Poranny przegląd')
+                klik(t, 'Zapytaj Czesława')
+                expect(t.locator('main')).to_contain_text('Mówię o zespole tyle, ile wolno Ci dziś zobaczyć.')
+                expect(t.locator('main')).to_contain_text('Tej rozmowy nie zapisuję.')
+                expect(t.get_by_role('button', name='Usuń tę rozmowę', exact=True)).to_have_count(0)
+                expect(t.get_by_role('button', name='Jakie są najbliższe starty?', exact=True)).to_have_count(1)
+                klik(t, 'Kto wymaga uwagi?')
+                expect(ostatnia(t)).to_contain_text('z Twoich danych')
+                expect(rozmowa(t)).not_to_contain_text('Kiedy mam start?')
+                foto(t, 'czeslaw-trener')
+                klik(t, 'Odśwież widok')
+                expect(rozmowa(t).locator('[data-kto]')).to_have_count(0)
+                assert not bledy, bledy
+                print('OK · Czesław: menu, plan, dziennik, profil, panel trenera, propozycja z zatwierdzeniem, pamięć i jej usunięcie, bez obcych żądań')
+            except Exception:
+                for c in browser.contexts:
+                    for p in c.pages:
+                        print(p.locator('body').inner_text()[:900])
+                print(bledy)
+                raise
+            finally:
+                browser.close()
+    finally:
+        server.stdin.close()
+        server.wait(timeout=20)

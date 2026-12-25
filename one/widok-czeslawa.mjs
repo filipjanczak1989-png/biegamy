@@ -1,0 +1,80 @@
+// Okno rozmowy z Czesławem. Jedno dla wszystkich ról; osobowość i podpowiedzi wybiera serwer na podstawie roli z sesji i miejsca,
+// z którego człowiek otworzył rozmowę (kalendarz, trening, profil, panel trenera). Odpowiedź jest zawsze zwykłym tekstem.
+// Zmiany w One powstają wyłącznie z propozycji, którą człowiek zatwierdza tutaj przyciskiem.
+const ZRODLO={lokalna:'z Twoich danych',model:'wygenerowane przez model',brak:''}
+const BLEDY={'400':'Tego pytania nie da się wysłać. Skróć je albo usuń nietypowe znaki.','403':'Ta rola nie ma dostępu do Czesława.','409':'Dane zmieniły się w międzyczasie. Odśwież widok.',
+  '410':'Ta propozycja wygasła.','429':'Za dużo propozycji czeka na decyzję.','404':'Tej propozycji już nie ma.'}
+export async function widokCzeslawa(miejsce,{root,el,przycisk,api}){
+  const m=miejsce??'ogolne',start=await api('czeslawStart',{miejsce:m})
+  root.dataset.czeslaw=start.osobowosc
+  el(root,'p',start.powitanie,'sub')
+  const rozmowa=el(root,'div','','czeslaw')
+  rozmowa.setAttribute('role','log')
+  rozmowa.setAttribute('aria-live','polite')
+  rozmowa.setAttribute('aria-label','Rozmowa z Czesławem')
+  const dymek=(kto,tekst,zrodlo=null)=>{
+    const d=el(rozmowa,'div','','uwaga')
+    d.dataset.kto=kto
+    el(d,'b',kto==='czlowiek'?'Ty':'Czesław'+(zrodlo&&ZRODLO[zrodlo]?' · '+ZRODLO[zrodlo]:''))
+    el(d,'p',tekst)
+    d.scrollIntoView?.({block:'nearest'})
+  }
+  for(const w of start.historia)dymek(w.kto,w.tekst,w.zrodlo)
+  const pytaj=async tekst=>{
+    const t=tekst.trim()
+    if(!t)return 'Wpisz pytanie.'
+    dymek('czlowiek',t)
+    try{
+      const w=await api('czeslaw',{tekst:t,miejsce:m})
+      dymek('czeslaw',w.tresc,w.zrodlo)
+    }catch(e){
+      if(!Object.hasOwn(BLEDY,e.message))throw e
+      return BLEDY[e.message]
+    }
+  }
+  const skroty=el(root,'div','','wiersz')
+  for(const p of start.podpowiedzi)przycisk(skroty,p,()=>pytaj(p))
+  const pole=el(el(root,'label','Pytanie do Czesława'),'input')
+  pole.maxLength=1000
+  pole.autocomplete='off'
+  const wyslij=przycisk(root,'Zapytaj',async()=>{
+    const w=await pytaj(pole.value)
+    if(!w)pole.value=''
+    return w
+  },'glowny')
+  pole.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();wyslij.click()}}
+  // Propozycje: to jedyne miejsce, w którym Czesław może cokolwiek zmienić, i zawsze rękami człowieka.
+  const czekajace=el(root,'section')
+  const pokazPropozycje=lista=>{
+    czekajace.replaceChildren()
+    if(!lista.length)return
+    el(czekajace,'h2','Propozycje Czesława')
+    el(czekajace,'p','Nic się nie zmieni, dopóki nie zatwierdzisz. Propozycja wygasa po dobie.','sub')
+    for(const p of lista){
+      const blok=el(czekajace,'div','','uwaga')
+      blok.dataset.propozycja=p.narzedzie
+      el(blok,'p',p.opis)
+      const decyzja=typ=>async()=>{
+        try{await api(typ,{id:p.id})}catch(e){
+          if(e.message==='403'){pokazPropozycje((await api('czeslawPropozycje',{})).propozycje);return 'Serwer odmówił: nie masz dziś uprawnień do tej zmiany.'}
+          if(!Object.hasOwn(BLEDY,e.message))throw e
+          return BLEDY[e.message]
+        }
+        pokazPropozycje((await api('czeslawPropozycje',{})).propozycje)
+        return typ==='czeslawZatwierdz'?'Zatwierdzono. Zmiana jest zapisana.':'Odrzucono.'
+      }
+      const wiersz=el(blok,'div','','wiersz')
+      przycisk(wiersz,'Zatwierdź',decyzja('czeslawZatwierdz'),'glowny')
+      przycisk(wiersz,'Odrzuć',decyzja('czeslawOdrzuc'))
+    }
+  }
+  pokazPropozycje(start.propozycje)
+  if(start.pamiec){
+    el(root,'p','Rozmowę pamiętam przez 30 dni. Widzisz ją tylko Ty i jest w kopii Twoich danych.','sub')
+    przycisk(root,'Usuń tę rozmowę',async()=>{
+      await api('czeslawZapomnij',{potwierdzam:true})
+      rozmowa.replaceChildren()
+      return 'Rozmowa usunięta.'
+    })
+  }else el(root,'p','Tej rozmowy nie zapisuję.','sub')
+}
