@@ -13,7 +13,7 @@ $env:TZ='Europe/Warsaw'
 $SHA='<numer wydania>'
 $DIR='wspolne-'+$SHA.Substring(0,8)
 # w katalogu centrum-ii
-git fetch origin codex/biegamy-rc3-zlozenie
+git fetch origin codex/one-grand-convergence
 git worktree add --detach "../$DIR" $SHA
 Set-Location "../$DIR"
 node one/instaluj.mjs                              # Sprawdzono składniki 28 Błędy 0
@@ -23,7 +23,7 @@ git status --porcelain --untracked-files=all       # pusto
 
 ## 2. Przycisk w Centrum II
 
-Gałąź `codex/centrum-ii-wspolne`: jeden commit na `ca8678c0`, pięć plików w `one/delivery`. Starsze wydania, ich katalogi, bazy i profile zostają bez zmian.
+Gałąź `codex/centrum-ii-wspolne` stoi na Twoim `8a101961`, w którym ten przycisk już jest. Każde następne wydanie to jedna linia: `wspolneSha` w `rc2.mjs`. Starsze wydania, ich katalogi, bazy i profile zostają bez zmian.
 
 | Co | Jak |
 |---|---|
@@ -41,9 +41,20 @@ node --test --test-concurrency=1 --test-name-pattern='^wspolne ' one/delivery/rc
 node --test --test-isolation=none --test-timeout=16000 one/delivery/start-centrum.test.mjs
 ~~~
 
-Gdy `centrum-ii` ma już nowsze commity niż `ca8678c0`, zamiast `merge --ff-only` użyj `git cherry-pick origin/codex/centrum-ii-wspolne`.
+Gdy `centrum-ii` ma już nowsze commity niż `8a101961`, zamiast `merge --ff-only` przepisz samą linię `wspolneSha`.
 
 Na Linuksie, z prawdziwym Chrome i Twoim kodem startowym, przechodzą: próba „wspolne • Centrum, autoryzacja jednorazowa i konteksty konta demo”, pięć prób skrótu i odczyt panelu. Nie sprawdzałem skrótu na pulpicie, pliku `.vbs`, ścieżek Windows ani zachowania po uśpieniu komputera.
+
+### Co nowego do przejścia na Windows
+
+| Moduł | Gdzie | Na co patrzeć |
+|---|---|---|
+| Studio OS | konto właścicielki albo recepcji, przycisk „Studio OS”; urządzenie pod adresem `/stanowisko` | kod QR z prawdziwego skanera, drukarka, kiosk w pełnym ekranie, polski głos systemu |
+| World, dolina Świetlika | sekcja Laboratorium | prawdziwa karta graficzna: Low, Medium i High. Na Linuksie rysował procesor |
+| Arena i wyprawy | przycisk „Arena” w nagłówku | dwa komputery albo dwa okna z tym samym kodem |
+| Czesław | menu, plan, dziennik, panel trenera | rozmowa, propozycja z zatwierdzeniem |
+| Kalendarz | „Plan i wykonanie”, „Dziś” | treningi, starty, zajęcia i rezerwacje razem |
+| Aplikacja | „Moje konto”, „One na tym urządzeniu” | instalacja z Chrome, start bez sieci, pasek o nowej wersji |
 
 ## 3. Czego Windows potrzebuje, a czego nie ma
 

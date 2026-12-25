@@ -1,11 +1,11 @@
 # Operation Feature Parity: BiegaMy One a BiegaMy.run
 
-Stan na 25.12.2026, we wspólnym wydaniu One na gałęzi `codex/biegamy-rc3-zlozenie`. BiegaMy.run: `main` `81b6d790`.
+Stan na 25.12.2026, we wspólnym wydaniu One na gałęzi `codex/one-grand-convergence`. BiegaMy.run: `main` `81b6d790`.
 Raport powstał na `30755e3e`. Po decyzji Filipa („odczucia i odpowiedź pod każdym biegiem są warunkiem Bety”) wykonano fazę II, a macierz pokazuje stan **po niej i po złożeniu**. `main` i produkcja bez zmian. Wszystkie dane w próbach były syntetyczne.
 
 **To wspólna lista braków dla całej ekipy.** Kto zamyka wiersz, zmienia jego stan w tym samym commicie i podaje dowód. Ani faza II, ani złożenie nie przeszły jeszcze niezależnego audytu.
 
-**Nowa praca zaczyna się od wspólnego złożenia i do niego wraca.** Co weszło, a co świadomie zostało obok: `convergence/RC3.md`.
+**Nowa praca zaczyna się od wspólnego złożenia i do niego wraca.** Co weszło, a co świadomie zostało obok: `convergence/GRAND-CONVERGENCE.md` i `convergence/RC3.md`.
 
 ## 0. Co zmieniła faza II
 
@@ -430,34 +430,42 @@ Błędy i luki, na których już się sparzyliśmy, zebrane z prac nad dzienniki
 
 ## 10. Kto co robi teraz
 
-**Rozwój funkcji jest zamrożony** (decyzja Dyrektora z 24.12.2026, Grand Convergence). Wszyscy pracują na jednym commicie gałęzi `codex/biegamy-rc3-zlozenie`, którego pełny numer podaje Filip. Do wydania wchodzi już tylko naprawa tego, co zatrzyma odbiór, i zawsze razem z próbą, która przedtem nie przechodziła. Kto zmienia ekran, uruchamia próbę tego ekranu (`node one/convergence/proby.mjs <nazwa>`), zanim odda pracę. Naprawa oznacza nowy commit i nowy odbiór.
+**Są dwa numery.** Zamrożony kandydat `3e2d6845` jest u Astry Cloud i się nie zmienia. Następne wydanie leży na `codex/one-grand-convergence`, a jego pełny numer podaje Filip. Do niego wracają wszystkie nowe prace. Do wydania wchodzi już tylko naprawa tego, co zatrzyma odbiór, i zawsze razem z próbą, która przedtem nie przechodziła. Kto zmienia ekran, uruchamia próbę tego ekranu (`node one/convergence/proby.mjs <nazwa>`), zanim odda pracę. Naprawa oznacza nowy commit i nowy odbiór.
 
 ### Astra Cloud: niezależny odbiór
 
-1. Odbiór dokładnego SHA według `convergence/ODBIOR-RC3.md`, od punktów 15–27, bo tego kodu nie oglądał nikt poza autorami. Potem `kandydat.mjs --mutacje` i własne zestawy bez zmian.
-2. Wynik to PASS albo BLOCK dla tego SHA. Każda usterka ma próbę, którą da się powtórzyć. Kodu w czasie odbioru nie poprawia.
-3. M-12, czyli licznik akcji w One, czeka do decyzji Filipa po odbiorze. Wymagania: `convergence/WYMAGANIA-HERITAGE.md`. Trwającą akcję do końca prowadzi stara aplikacja.
+1. Odbiór zamrożonego `3e2d6845` według `convergence/ODBIOR-RC3.md`, od punktów 15–27, bo tego kodu nie oglądał nikt poza autorami. Potem `kandydat.mjs --mutacje` i własne zestawy bez zmian. Wynik to PASS albo BLOCK dla tego SHA.
+2. Następne wydanie ma własną kartę: `convergence/GRAND-CONVERGENCE.md`. Można zacząć od niego, gdy odbiór pierwszego jeszcze się nie zaczął, bo zawiera go w całości.
+3. Przyjęcie złożenia World i zmian w Heritage. Do zrobienia u siebie: jeden mechanizm sumy po usuniętych osobach zamiast `u3_suma`, zgoda na udział publiczny w Genesis, tabele wydarzeń w mapie danych. Bez tego wydarzenia Miasta Dobra zostają niedopuszczone.
+4. M-12, czyli licznik akcji w One, czeka do decyzji Filipa po odbiorze. Wymagania: `convergence/WYMAGANIA-HERITAGE.md`. Trwającą akcję do końca prowadzi stara aplikacja.
 
 ### Lokalna Astra: Windows, Centrum II i przyjęcie zmian
 
-1. Wszystko według `convergence/PAKIET-WINDOWS.md`: kopia wydania obok Centrum II, przycisk, pełny zestaw i przejście aplikacji na Windows.
-2. Część 3 `convergence/ODBIOR-RC3.md`: przy każdym swoim pliku „przyjmuję” albo „odrzucam, bo”.
+1. Wszystko według `convergence/PAKIET-WINDOWS.md`: kopia wydania obok Centrum II, przycisk, pełny zestaw i przejście aplikacji na Windows, także na prawdziwej karcie graficznej.
+2. Przy każdym swoim pliku „przyjmuję” albo „odrzucam, bo”: część 3 `convergence/ODBIOR-RC3.md` i tabela w `convergence/GRAND-CONVERGENCE.md`.
+3. Zanim wejdą obce studia: dziennik wizyt jako tabela dopisywana, zadanie 1 w `hosting/WIELE-ORGANIZACJI.md`.
 
-### Klaudiusz II: prywatność
+### Klaudiusz II: prywatność i Czesław
 
-1. Naprawy z odbioru, które dotyczą zgód, izolacji i usuwania danych.
-2. Bez zmian w kodzie: odbiór treści planu wysyłanej na zegarek (`convergence/plan-zegarka.mjs`, zgoda `intervals-plan-1`). To jedyne miejsce, w którym treść z One wychodzi na zewnątrz: dzień, rodzaj, dystans, odcinki i opis od trenera.
-3. Bez zmian w kodzie: projekt polityki prywatności i retencji dla tego, co doszło, czyli rozmów i zdjęć, wglądu moderatora, jadłospisu i zakupów, startów widocznych dla trenera i planu w intervals.icu.
+1. Odbiór prywatności tego, co doszło: Studio OS, strona bez połączenia i plan na telefonie, strony publiczne, jedna nazwa w społeczności.
+2. Projekt polityki prywatności dla rozmów z Czesławem i kodu drużyny World. Bez nich oba moduły zostają w laboratorium.
+3. Bez zmian w kodzie: odbiór treści planu wysyłanej na zegarek (`convergence/plan-zegarka.mjs`, zgoda `intervals-plan-1`). To jedyne miejsce, w którym treść z One wychodzi na zewnątrz: dzień, rodzaj, dystans, odcinki i opis od trenera.
 
-### Klaudiusz III: Operation One
+### Klaudiusz III: Operation One i Signature
 
-1. Rozwój zakończony i przekazany (`convergence/PRZEKAZANIE-FINAL.md`). Teraz tylko naprawy z odbioru w swoich modułach.
+1. Przyjęcie zmian w ekranach planu i dnia (`convergence/GRAND-CONVERGENCE.md`). Potem tylko naprawy z odbioru w swoich modułach.
 2. Czeka na zatwierdzone teksty zgód: próba bólu i regeneracji z prawdziwymi dokumentami.
+
+### Zespół Studio OS
+
+1. Przyjęcie zmian w czterech plikach (`convergence/GRAND-CONVERGENCE.md`).
+2. Z lokalną Astrą: dziennik wizyt jako tabela dopisywana.
 
 ### Klaudiusz I: wspólne wydanie
 
 1. Przyjmuje naprawy, scala je raz i powtarza bramkę na dokładnym SHA.
 2. Po zgodach Filipa: projekt testowy Supabase, serwer testowy, odbiór z prawdziwym logowaniem.
+3. Przed obcymi organizacjami: zadania 2 do 5 w `hosting/WIELE-ORGANIZACJI.md`.
 
 ### Filip: decyzje, od najpilniejszej
 
@@ -467,3 +475,6 @@ Błędy i luki, na których już się sparzyliśmy, zebrane z prac nad dzienniki
 4. Druga osoba do odwołań od decyzji moderatora (B9).
 5. Telefon i prawdziwy zegarek na serwerze testowym (B11).
 6. Sprawy z części 7 tej strony, które nie blokują Bety: powiadomienia, dawne dane o zdrowiu, radio, gra i pozostałe.
+7. Studio OS w Becie: od pierwszego dnia czy po kilku dniach pracy bez niego. Rekomendacja i powód: `hosting/POWROT.md`.
+8. Wygląd: Signature, jeden z trzech kierunków Klaudiusza IV albo propozycja lokalnej Astry. Do wyboru zostaje Signature.
+9. Co widzi klub, który przekroczył liczbę osób w pakiecie: `hosting/WIELE-ORGANIZACJI.md`, zadanie 5.

@@ -31,6 +31,12 @@ export const ZRODLA=[
   {nazwa:'Signature i World 2.0',galaz:'codex/world-2',sha:'c00d8326e68544cc50f4811eabca2ad1615c21a9'},
   {nazwa:'Operation One, przekazanie końcowe',galaz:'claude/sweet-hamilton-fh9lie',sha:'10e1fdaeb41c5714ee08c4bf252ddcd00b92b769'},
   {nazwa:'bezpieczeństwo i cykl życia zgód',galaz:'codex/one-privacy-security',sha:'d176397910105059b9b695824ade04b5785f69ea'},
+  {nazwa:'zamrożony kandydat Release Gate',galaz:'codex/biegamy-rc3-zlozenie',sha:'3e2d68459f4c5794409ab52a8bca67248d5a3e56'},
+  {nazwa:'Universe 3.0',galaz:'codex/universe-3',sha:'2c3aab5018cee918d29548093e33dc5bb7bff8ea'},
+  {nazwa:'World, dolina Świetlika',galaz:'codex/world-beyond-reality',sha:'c38d772674e611fb3562a1cd980db473c301a4d6'},
+  {nazwa:'Signature i strony publiczne',galaz:'claude/sweet-hamilton-fh9lie',sha:'5e21869634842debbd340136015b6a589c3a71dc'},
+  {nazwa:'Studio OS',galaz:'claude/adoring-mayer-pew213',sha:'8bf15661740e6728388c4b30ab0f7e12296d4d69'},
+  {nazwa:'Czesław w laboratorium',galaz:'codex/one-czeslaw-intelligence',sha:'831d10108e2c7c7e326d2869df17a5ddcbf48c7b'},
   {nazwa:'Heritage Cloud Lab',galaz:'codex/biegamy-cloud-lab',sha:'67dc08d47f9e9cc82e27887a980fef994ebcbff2',obcy:true}
 ]
 

@@ -1,5 +1,7 @@
 # RC3: jeden produkt, jeszcze bez nominacji
 
+> Ten dokument opisuje zamrożonego kandydata `3e2d6845`. Następne wydanie, ze Studio OS, World 3, stronami publicznymi i aplikacją na telefon: `GRAND-CONVERGENCE.md`.
+
 Gałąź `codex/biegamy-rc3-zlozenie`: **jedno wspólne wydanie One do odbioru** (Grand Convergence, 25.12.2026). Rozwój funkcji jest zamrożony decyzją Dyrektora. Od tego commita zmienia się tylko to, co zatrzyma odbiór. **RC3 nie jest nominowany.** Nominowany RC2 to nadal `a6ebcaa7`.
 
 | Dla kogo | Od czego zacząć |
