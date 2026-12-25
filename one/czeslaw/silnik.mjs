@@ -10,7 +10,8 @@ import {OSOBOWOSCI} from './osobowosci.mjs'
 import {ODCZYTY} from './narzedzia.mjs'
 import {propozycje} from './propozycje.mjs'
 import {pamiec} from './pamiec.mjs'
-import {odpowiedzSportowa} from './sport.mjs'
+import {odpowiedzSportowa,tresc as trescCzesci,uloz} from './sport.mjs'
+import {rozpoznajDzialanie} from './dzialania.mjs'
 import {odpowiedzLokalna,komentarzWorld} from './lokalne.mjs'
 import {puenta,odprawa} from './glos.mjs'
 
@@ -93,11 +94,20 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       }
       daj.dzis=dzis
       daj.trener=cel!==null
-      const sport=o.analiza||cel!==null?await odpowiedzSportowa(q.tekst,daj):null
+      // Najpierw prośba o działanie: z rozmowy powstaje propozycja z konsekwencjami. Zapis nastąpi dopiero po zatwierdzeniu przez człowieka.
+      const dzialanie=o.dzialania?await rozpoznajDzialanie(q.tekst,daj,{rola:k.rola,cel,dzis}):null
       let wynik,ktx=null
+      if(dzialanie?.brak)wynik={tresc:trescCzesci(dzialanie.brak),zrodlo:'lokalna',czesci:uloz(dzialanie.brak)}
+      else if(dzialanie){
+        const p=prop.zaproponuj(k,dzialanie.narzedzie,dzialanie.dane)
+        const czesci=uloz([{rodzaj:'fakt',tekst:'Przygotowałem propozycję: '+p.opis},...dzialanie.konsekwencje,{rodzaj:'rekomendacja',tekst:'Nic się nie zmieni, dopóki jej nie zatwierdzisz. Propozycja czeka poniżej przez dobę.'}])
+        wynik={tresc:trescCzesci(czesci),zrodlo:'lokalna',czesci,propozycja:p}
+      }
+      const sport=wynik?null:o.analiza||cel!==null?await odpowiedzSportowa(q.tekst,daj):null
       // Rozmowa o zawodniku nie spada do reguł zespołu: gdy serwer nie oddał niczego, Czesław mówi, że nie ma dostępu.
-      if(cel!==null&&!sport)wynik={tresc:'Nie mam dziś dostępu do planu ani dziennika tego zawodnika.',zrodlo:'brak'}
-      else if(sport)wynik={tresc:sport.tresc,zrodlo:'lokalna',czesci:sport.czesci,...(sport.zdrowie?{zdrowie:true}:{})}
+      if(wynik);
+      else if(cel!==null&&!sport)wynik={tresc:'Nie mam dziś dostępu do planu ani dziennika tego zawodnika.',zrodlo:'brak'}
+      else if(sport)wynik={tresc:sport.tresc,zrodlo:'lokalna',czesci:sport.czesci,...(sport.zdrowie?{zdrowie:true}:{}),...(sport.world?{world:sport.world}:{})}
       else{
         ktx=await kontekst(sesja,k,o)
         wynik={tresc:odpowiedzLokalna(q.osobowosc,q.tekst,ktx,miejsce),zrodlo:'lokalna'}

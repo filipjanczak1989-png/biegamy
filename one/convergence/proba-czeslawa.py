@@ -140,12 +140,30 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
                 expect(a.get_by_role('heading', name='Propozycje Czesława')).to_have_count(0)
                 starty = json.dumps(one('mojeStarty', {}, sesje['Zawodnik 02']), ensure_ascii=False)
                 assert starty.count('Dycha Próbna') == 1 and 'Piątka Odrzucona' not in starty, starty[:300]
+                # 3b. Propozycja prosto z rozmowy: Czesław mówi, co się stanie i co z tego wynika, a decyzja jest pod rozmową.
+                pole = a.get_by_label('Pytanie do Czesława')
+                pole.fill('Ustaw cel tygodnia na 40 km')
+                klik(a, 'Zapytaj')
+                expect(ostatnia(a)).to_contain_text('Przygotowałem propozycję: Ustawić Twój cel tygodnia na 40 km.')
+                expect(ostatnia(a)).to_contain_text('Nic się nie zmieni, dopóki jej nie zatwierdzisz.')
+                expect(a.locator('[data-propozycja=cel-tygodnia]')).to_have_count(1)
+                assert one('celTygodnia', {}, sesje['Zawodnik 02'])['metry'] != 40000
+                foto(a, 'czeslaw-propozycja-z-rozmowy')
+                a.locator('[data-propozycja=cel-tygodnia]').get_by_role('button', name='Zatwierdź', exact=True).click()
+                expect(a.locator('[data-propozycja]')).to_have_count(0)
+                assert one('celTygodnia', {}, sesje['Zawodnik 02'])['metry'] == 40000
+                pole.fill('Dodaj trening')
+                klik(a, 'Zapytaj')
+                expect(ostatnia(a)).to_contain_text('potrzebuję jeszcze')
+                expect(a.locator('[data-propozycja]')).to_have_count(0)
                 # 4. Pamięć: rozmowa wraca po ponownym wejściu i znika na żądanie.
                 a.close()
                 a = konto('Zawodnik 02')
                 klik(a, 'Czesław')
-                expect(rozmowa(a).locator('[data-kto=czlowiek]').first).to_have_text('TyCo mam dziś w planie?')
-                expect(rozmowa(a).locator('[data-kto=czeslaw]').first.locator('p')).to_have_text(pierwsza)
+                # Okno pokazuje ostatnie 20 wpisów, więc sprawdzamy koniec rozmowy, a nie jej początek.
+                expect(rozmowa(a).locator('[data-kto=czlowiek]').last).to_have_text('TyDodaj trening')
+                expect(rozmowa(a)).to_contain_text('Przygotowałem propozycję: Ustawić Twój cel tygodnia na 40 km.')
+                assert pierwsza
                 expect(a.locator('main')).to_contain_text('Rozmowę pamiętam przez 30 dni.')
                 klik(a, 'Usuń tę rozmowę')
                 expect(rozmowa(a).locator('[data-kto]')).to_have_count(0)

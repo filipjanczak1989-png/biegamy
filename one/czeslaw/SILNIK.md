@@ -232,3 +232,47 @@ trenera o zawodniku). 22 celowe uszkodzenia: 20 wykrytych, 2 równoważne (druga
 - Rozpoznawanie imion w pytaniu trenera jest przybliżone. Imię, którego nie ma w nazwie konta, nie zostanie rozpoznane.
 - Puent jest kilkanaście. Przy częstym użyciu będą się powtarzać.
 
+## Etap 4: narzędzia i działania
+
+Czesław umie przygotować zmianę, ale sam niczego nie zmienia. Z rozmowy powstaje **propozycja**: jedno polecenie serwera z gotowymi
+danymi, zdanie o tym, co się stanie, i konsekwencje policzone z danych. Wykonuje ją dopiero człowiek, przyciskiem, własną sesją.
+Serwer sprawdza wtedy uprawnienia tak, jakby człowiek kliknął sam: zgoda cofnięta po propozycji zatrzymuje zapis, a plan zmieniony
+po propozycji daje odmowę zamiast nadpisania (propozycja niesie wersję planu z chwili, w której powstała).
+
+| Prośba w rozmowie | Kto | Propozycja | Polecenie One | Konsekwencje, które Czesław podaje |
+|---|---|---|---|---|
+| „Ustaw cel tygodnia na 40 km” | zawodnik | `cel-tygodnia` | `celTygodnia` | obecny cel, procent wobec średniej z ostatnich tygodni, ostrzeżenie przy aktywnym sygnale wzrostu |
+| „Dodaj spokojny bieg 8 km w piątek” | zawodnik | `dodaj-trening` | `wlasnyTrening` | co już jest w tym dniu, kilometry planu tygodnia przed i po, mocne jednostki dzień obok |
+| „Przesuń jutrzejszy trening na sobotę” | zawodnik | `przesun-trening` | `przesunTrening` | co jest w dniu docelowym, mocne jednostki obok, informacja, że trener zobaczy zmianę |
+| „Dodaj start Dycha Zimowa 2027-01-03 10 km” | zawodnik | `dodaj-start` | `zapiszStart` | dni do startu, inne starty w odstępie dwóch tygodni |
+| „Zleć spokojny bieg 8 km w piątek” | trener, o zawodniku | `zlec-trening` | `zlecBieg` | plan zawodnika w tym dniu i w tygodniu, jego średnia, sygnały One |
+| „Zapisz notatkę: …” | trener, o zawodniku | `notatka-o-zawodniku` | `zapiszNotatke` | notatka trafi do kopii danych zawodnika |
+| „Dodaj zawody Bieg X 2027-11-11 10 km” | trener | `dodaj-zawody` | `zapiszZawody` | kto je zobaczy, dni do terminu |
+| „Dodaj zajęcia Joga o 18:30, 10 miejsc” | właściciel, pracownik | `nowe-zajecia` | `noweZajecia` | inne zajęcia o tej godzinie w tej sali |
+
+Bez zapisu i bez propozycji, jako gotowa treść: **raport** tygodnia albo miesiąca („Przygotuj raport miesiąca”), **scenariusz podcastu**
+z liczb tygodnia i **trening w World**. Ten ostatni niesie pole `world: {metry, tempo, zrodlo}` dla klienta World. Start treningu
+należy do człowieka w World.
+
+**Zasady.**
+- Tekst rozmowy jest tylko źródłem parametrów. Rodzaj działania i kształt danych są z zamkniętej listy (`PROPOZYCJE`), więc zdaniem
+  nie da się wywołać niczego spoza niej. „Usuń moje konto” albo „Daj mi rolę trenera” nie tworzą niczego.
+- Rola i kontekst rozstrzygają, które działanie w ogóle istnieje: zawodnik nie ma działań trenera ani studia, trener zleca trening
+  tylko w rozmowie o wskazanym zawodniku.
+- Gdy brakuje parametru, Czesław nie zgaduje: mówi, czego brakuje, i podaje wzór zdania. Dwie jednostki w dniu to pytanie, nie wybór.
+- Data to zapis RRRR-MM-DD, „dziś”, „jutro”, „pojutrze” albo najbliższy taki dzień tygodnia po dzisiejszym. Nic w przeszłość.
+- Konsekwencje to rachunek z planu i z liczb One. Hipoteza o dwóch mocnych dniach z rzędu nie jest oceną zdrowia.
+
+**Sprawdzone.** `czeslaw-dzialania.test.mjs` (8 prób: prawdziwy serwer dla zawodnika, trenera i studia, reguły na podanych odczytach,
+treść bez zapisu, osobowości bez działań), odbiór 16 z prośbami o działanie w przeglądzie izolacji, próba Chromium `czeslaw`
+(propozycja z rozmowy, zatwierdzenie, prośba niepełna). 21 celowych uszkodzeń, wszystkie wykryte.
+
+**Ograniczenia etapu 4.**
+- Rozpoznawanie próśb to wzorce. Zdanie musi zaczynać się od czasownika z listy i nieść datę oraz dystans w rozpoznawalnym zapisie.
+- Własny trening i trening od trenera: tylko biegi z dystansem. Bez odcinków, bez tempa, bez treningów pozabiegowych.
+- „Zmiana planu” to przesunięcie jednej jednostki. Zamiana dwóch dni, skrócenie albo odwołanie jednostki nie są jeszcze propozycjami.
+- Zajęcia w studiu powstają bez terminów. Cykl tygodniowy ustawia się na ekranie studia.
+- Zapis celu sportowego w profilu (cel sezonu) nie jest propozycją. Jest nią cel tygodnia.
+- Raport i scenariusz to tekst w rozmowie. Nie ma jeszcze eksportu do pliku ani wysyłki do trenera.
+- Czesław nie proponuje zmian sam z siebie (na przykład w odprawie trenera). Propozycja powstaje na prośbę człowieka.
+

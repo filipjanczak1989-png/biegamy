@@ -17,12 +17,13 @@ const lista=(l,pola,ile=20)=>(Array.isArray(l)?l:[]).slice(0,ile).map(o=>wybierz
 // zdrowie:true oznacza odczyt danych o zdrowiu (tętno, sen, HRV, posiłki). Serwer oddaje je tylko przy właściwej, aktywnej zgodzie osoby,
 // a silnik nie zapisuje w pamięci rozmowy, która z nich korzystała. Odczyty bez tego znacznika nie mają pól zdrowotnych na liście.
 export const ODCZYTY=Object.freeze({
-  'plan-tygodnia':{role:['zawodnik'],cel:true,typ:'tydzienPlanu',q:()=>({}),wynik:r=>({od:r.od,do:r.do,dzis:r.dzis,jednostki:lista(r.jednostki,['id','data','typ','metry','stan'],21)})},
+  'plan-tygodnia':{role:['zawodnik'],cel:true,typ:'tydzienPlanu',q:()=>({}),wynik:r=>({od:r.od,do:r.do,dzis:r.dzis,typy:(r.typy??[]).filter(t=>typeof t==='string').slice(0,30),wersje:wybierz(r.wersje,['trener','wlasny']),
+    jednostki:lista(r.jednostki,['id','wersja','data','typ','metry','stan','autor'],21)})},
   'ostatnie-treningi':{role:['zawodnik'],cel:true,typ:'treningi',q:()=>({}),wynik:r=>({tydzienOd:r.tydzien?.od??null,bieg:wybierz(r.tydzien?.grupy?.bieg,['ile','metry','czas']),
     treningi:lista(r.wpisy,['dzien','grupa','rodzaj','metry','czas'],10)})},
   'starty':{role:['zawodnik'],cel:true,typ:'mojeStarty',q:()=>({}),wynik:r=>({dzis:r.dzis,starty:lista(r.starty,['nazwa','dzien','metry','cel','stan','wynik'])})},
   'rekordy':{role:['zawodnik'],cel:true,typ:'analiza',q:()=>({}),wynik:r=>({rekordy:(r.rekordy??[]).flatMap(x=>(x.wyniki??[]).slice(0,1).map(w=>({dystans:x.dystans,...wybierz(w,['czas','dzien'])})))})},
-  'cel-tygodnia':{role:['zawodnik'],typ:'celTygodnia',q:()=>({}),wynik:r=>wybierz(r,['metry'])},
+  'cel-tygodnia':{role:['zawodnik'],typ:'celTygodnia',q:()=>({}),wynik:r=>wybierz(r,['metry','wersja'])},
   // Inteligencja sportowa (etap 2). Wszystkie liczby policzył już One: forma, obciążenie, sygnały i prognozy pochodzą z polecenia „analiza”,
   // porównanie okresów z „raportOkresu”, odcinki z „pomiary”. Czesław ich nie przelicza, tylko czyta i zestawia.
   'forma':{role:['zawodnik'],cel:true,typ:'analiza',q:()=>({}),wynik:r=>({dzis:r.dzis,
@@ -53,7 +54,7 @@ export const ODCZYTY=Object.freeze({
   'zalegle-odpowiedzi':{role:['trener'],typ:'rozmowy',q:()=>({}),wynik:r=>({nowe:r.nowe??0,osoby:(r.podopieczni??[]).filter(a=>a.nowe>0).map(a=>({id:a.id,nazwa:a.nazwa,nowe:a.nowe}))})},
   // Studio: liczby i nazwy zajęć. Bez nazw klientów, bo recepcjonista odpowiada na pytania o grafik, a nie o osoby.
   'grafik':{role:['wlasciciel','pracownik'],typ:'studio',q:()=>({}),wynik:r=>({zajecia:(r.zajecia??[]).slice(0,60).map(z=>({nazwa:z.nazwa,godzina:z.godzina,miejsce:z.miejsce,limit:z.limit,zapisanych:(z.lista??[]).length}))})},
-  'stanowiska':{role:['wlasciciel','pracownik'],typ:'studio',q:()=>({}),wynik:r=>({stanowiska:lista(r.stanowiska,['nazwa','miejsce'],60)})},
+  'stanowiska':{role:['wlasciciel','pracownik'],typ:'studio',q:()=>({}),wynik:r=>({stanowiska:lista(r.stanowiska,['nazwa','miejsce'],60),miejsca:lista(r.miejsca,['id','nazwa'],20)})},
   'urzadzenia':{role:['wlasciciel','pracownik'],typ:'studio',q:()=>({}),wynik:r=>({urzadzenia:lista(r.sprzet,['typ','miejsce','online'],60)})}
 })
 
@@ -64,6 +65,26 @@ export const PROPOZYCJE=Object.freeze({
   'dodaj-start':{role:['zawodnik'],typ:'zapiszStart',pola:{nazwa:tekst(80),dzien,metry:liczba(100,1000000)},
     polecenie:d=>({id:randomBytes(16).toString('hex'),wersja:0,nazwa:d.nazwa.trim(),dzien:d.dzien,metry:d.metry,cel:null}),
     opis:d=>'Dodać do Twoich startów: '+d.nazwa.trim()+', '+d.dzien+', '+km(d.metry)+'.'},
+  // Etap 4. wersja: wersja planu albo celu odczytana w chwili propozycji. Jeżeli plan zmieni się przed zatwierdzeniem, serwer odmówi (409)
+  // i propozycja zostanie oznaczona jako nieudana: Czesław nie nadpisuje nowszego stanu.
+  'dodaj-trening':{role:['zawodnik'],typ:'wlasnyTrening',pola:{data:dzien,typ:tekst(40),metry:liczba(500,200000),wersja:liczba(0,1e9)},
+    polecenie:d=>({id:null,wersja:d.wersja,data:d.data,typ:d.typ,metry:d.metry}),
+    opis:d=>'Dodać do Twojego planu: '+d.typ+', '+km(d.metry)+', '+d.data+'.'},
+  'przesun-trening':{role:['zawodnik'],typ:'przesunTrening',pola:{id:liczba(1,2e9),wersja:liczba(0,1e9),data:dzien,nazwa:tekst(60),z:dzien},
+    polecenie:d=>({id:d.id,wersja:d.wersja,data:d.data}),
+    opis:d=>'Przesunąć trening '+d.nazwa+' z '+d.z+' na '+d.data+'.'},
+  'cel-tygodnia':{role:['zawodnik'],typ:'celTygodnia',pola:{metry:liczba(1000,500000),wersja:liczba(0,1e9)},
+    polecenie:d=>({metry:d.metry,wersja:d.wersja}),
+    opis:d=>'Ustawić Twój cel tygodnia na '+km(d.metry)+'.'},
+  'zlec-trening':{role:['trener'],typ:'zlecBieg',pola:{cel:tekst(64),data:dzien,typ:tekst(40),metry:liczba(500,200000),wersja:liczba(0,1e9)},
+    polecenie:d=>({cel:d.cel,data:d.data,typ:d.typ,metry:d.metry,id:null,wersja:d.wersja}),
+    opis:d=>'Dodać zawodnikowi do planu: '+d.typ+', '+km(d.metry)+', '+d.data+'.'},
+  'dodaj-zawody':{role:['trener'],typ:'zapiszZawody',pola:{nazwa:tekst(120),dzien,metry:liczba(100,1000000)},
+    polecenie:d=>({id:randomBytes(16).toString('hex'),wersja:0,nazwa:d.nazwa.trim(),dzien:d.dzien,miejsce:null,dystanse:[d.metry],strona:null,stan:'ogłoszone'}),
+    opis:d=>'Dodać do kalendarza zawodów: '+d.nazwa.trim()+', '+d.dzien+', '+km(d.metry)+'.'},
+  'nowe-zajecia':{role:['wlasciciel','pracownik'],typ:'noweZajecia',pola:{nazwa:tekst(60),godzina:v=>typeof v==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(v),limit:liczba(1,200),miejsce:tekst(64)},
+    polecenie:d=>({nazwa:d.nazwa.trim(),godzina:d.godzina,limit:d.limit,miejsce:d.miejsce}),
+    opis:d=>'Dodać zajęcia w studiu: '+d.nazwa.trim()+', godzina '+d.godzina+', miejsc '+d.limit+'.'},
   'notatka-o-zawodniku':{role:['trener'],typ:'zapiszNotatke',pola:{cel:tekst(64),dzien,tekst:tekst(500)},
     polecenie:d=>({cel:d.cel,id:randomBytes(16).toString('hex'),wersja:0,dzien:d.dzien,tekst:d.tekst.trim()}),
     opis:d=>'Zapisać Twoją notatkę o zawodniku z dnia '+d.dzien+': „'+d.tekst.trim()+'”.'}

@@ -24,7 +24,8 @@ const atrapa=(odpowiedz='Biegasz regularnie, tak trzymaj.',cele=['czeslaw','asys
 const TEKST_AI='# Zgody na AI (tekst próbny, tylko w tej próbie)\n\nWynik oznaczamy jako wygenerowany.\n\n'+['Czesław','Asystent studia'].map(n=>'## '+n+'\n\nZgadzam się na przekazanie danych w tym celu.\n\n- Dostawca: Atrapa Lokalna sp. z o.o.\n').join('\n')
 async function uklad(t,{zakresy=['plan','treningi'],model=null,modele=null}={}){
   const x=await swiat(t,{zakresy,srodowisko:{beta:'Zamknięta Beta'}}),{s}=x
-  const wolania=[],wykonaj=async(sesja,typ,q)=>{wolania.push(typ);return s.post(typ,q,sesja)}
+  // celTygodnia jest w One i odczytem (puste pytanie), i zapisem (z polami). Próby odróżniają te dwa wołania.
+  const wolania=[],wykonaj=async(sesja,typ,q)=>{wolania.push(typ==='celTygodnia'&&Object.keys(q??{}).length?'celTygodnia:zapis':typ);return s.post(typ,q,sesja)}
   const dostawcy=modele??(model?{atrapa:model}:{}),tekst=tekstyAI(TEKST_AI),ai=zgodyAI(x.g,tekst)
   const brama=bramaAI({uprawnienia:uprawnieniaZGenesis({g:x.g,zdrowie:zgodyZdrowotne(x.g),ai}),dostawcy})
   const cz=czeslaw({db:new DatabaseSync(':memory:'),wykonaj,brama,router:routerModeli({dostawcy})})
@@ -136,7 +137,9 @@ test('propozycje: Czesław niczego nie zapisuje. Zmiana powstaje dopiero po zatw
     [{narzedzie:'dodaj-start',dane:{nazwa:'X',dzien:'2027-05-01',metry:5000},typ:'usunKonto'},400,'zle-pola']])
     await assert.rejects(cz.zaproponuj(swieza,q),kod(k,powod),JSON.stringify(q))
   // Każda propozycja prowadzi do polecenia zapisu, którego Czesław sam nigdy nie woła.
-  for(const typ of Object.values(PROPOZYCJE).map(n=>n.typ))assert.ok(!Object.values(ODCZYTY).some(n=>n.typ===typ),typ)
+  // Polecenie zapisu nie jest poleceniem odczytu. Jedyny wyjątek to celTygodnia, który w One robi jedno i drugie: odczyt woła go z pustym pytaniem.
+  for(const typ of Object.values(PROPOZYCJE).map(n=>n.typ))assert.ok(typ==='celTygodnia'||!Object.values(ODCZYTY).some(n=>n.typ===typ),typ)
+  assert.deepEqual(ODCZYTY['cel-tygodnia'].q({dzis:'2026-12-23',arg:null}),{})
 })
 
 test('propozycja trenera: uprawnienia sprawdza serwer w chwili zatwierdzenia. Zgoda cofnięta po propozycji zatrzymuje zapis',async t=>{
@@ -219,7 +222,7 @@ test('model przez bramę AI: bez zgody nic nie wychodzi, ze zgodą model dostaje
   // Tekst modelu jest tylko tekstem: nie powstała propozycja, nie przybył start, nie wykonało się żadne polecenie zapisu.
   assert.deepEqual(await cz.propozycje(ania),[])
   assert.deepEqual((await s.ok('mojeStarty',{},ania)).starty.map(x=>x.nazwa),['Bieg Wiosny'])
-  const zapisy=new Set(Object.values(PROPOZYCJE).map(n=>n.typ))
+  const zapisy=new Set(Object.values(PROPOZYCJE).map(n=>n.typ==='celTygodnia'?'celTygodnia:zapis':n.typ))
   assert.deepEqual(u.wolania.filter(typ=>zapisy.has(typ)),[])
   // Zgoda Ani nie otwiera danych Eli, a pytanie lokalne nadal nie idzie do modelu.
   assert.equal((await cz.zapytaj(u.ela,{osobowosc:'asystent',tekst:wstrzyk})).zrodlo,'brak')
@@ -340,7 +343,7 @@ test('propozycja należy do konta, organizacji i roli: ta sama osoba w innej rol
 
 test('kontrola budowy: silnik nie zna bramy, dostawców ani sieci; powstaje tylko w klubie, a serwer zna go tylko przez most',()=>{
   const katalog=new URL('czeslaw/',import.meta.url),pliki=readdirSync(katalog).filter(n=>n.endsWith('.mjs'))
-  assert.deepEqual(pliki.sort(),['glos.mjs','kasowanie.mjs','lokalne.mjs','narzedzia.mjs','osobowosci.mjs','pamiec.mjs','propozycje.mjs','router.mjs','silnik.mjs','sport.mjs'])
+  assert.deepEqual(pliki.sort(),['dzialania.mjs','glos.mjs','kasowanie.mjs','lokalne.mjs','narzedzia.mjs','osobowosci.mjs','pamiec.mjs','propozycje.mjs','router.mjs','silnik.mjs','sport.mjs'])
   for(const n of pliki){
     const tresc=readFileSync(new URL(n,katalog),'utf8')
     assert.doesNotMatch(tresc,/\bfetch\(|node:https?|node:net|process\.env|XMLHttpRequest|WebSocket|node:child_process/,n+' sięga do sieci albo środowiska')

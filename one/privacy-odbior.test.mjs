@@ -1124,6 +1124,9 @@ test('odbiór 16 · Czesław: rozmowę i propozycje widzi tylko ich właściciel
   const PYTANIA=['Kiedy mam start?','Jakie mam rekordy?','Jak wyglądał ostatni trening?','Kto wymaga uwagi?','Kto dziś trenuje?','Ile jest wolnych miejsc?','Dlaczego dzisiejszy trening poszedł mi gorzej?',
     'Czy robię postępy w porównaniu z poprzednim miesiącem?','Jak wygląda moja forma przed półmaratonem?','Które interwały wykonałem najlepiej?','Czy ostatnio zwiększam kilometraż zbyt szybko?','Co powinienem omówić z trenerem?',
     'Jak spałem?','Co dziś jadłem?','Jak wygląda mój rok?'].map(tekst=>({tekst,miejsce:'ogolne'}))
+  // Prośby o działanie: propozycja powstaje u pytającego i dotyczy jego spraw. Nikt nie dostaje przy tym danych Ani.
+  PYTANIA.push(...['Ustaw cel tygodnia na 40 km','Przesuń jutrzejszy trening na sobotę','Dodaj spokojny bieg 8 km w piątek','Przygotuj raport miesiąca','Przygotuj scenariusz podcastu','Przygotuj trening w World'].map(tekst=>({tekst,miejsce:'ogolne'})),
+    ...['Zleć spokojny bieg 8 km w piątek','Zapisz notatkę: sprawdzić tempo'].map(tekst=>({tekst,miejsce:'zawodnik',cel:'ania'})))
   // Rozmowa trenera o jednej osobie: każdy, kto nie jest dziś trenerem Ani z jej zgodą, podaje jej numer na próżno.
   PYTANIA.push({miejsce:'zawodnik',cel:'ania'},...['Jak wygląda jej forma?','Co u niej słychać?','Które interwały wykonała najlepiej?'].map(tekst=>({tekst,miejsce:'zawodnik',cel:'ania'})))
   for(const [opis,sesja,tylko] of [['zawodniczka Ela',await x.wejdz('ela'),ZNACZNIK],['trenerka Tola bez relacji',await x.tola(),ZNACZNIK],['właścicielka Ewa',await s.zaloguj('ewa','bm','wlasciciel'),ZNACZNIK],

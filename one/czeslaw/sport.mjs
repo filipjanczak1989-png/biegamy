@@ -356,6 +356,48 @@ async function tempoSpokojne(d){
   return w.koniec()
 }
 
+// Składanie kilku reguł w jedną odpowiedź: każde zdanie raz, części w stałej kolejności.
+async function zloz(d,tekst,reguly){
+  const czesci=[]
+  for(const r of reguly){
+    const w=await r(d,tekst)
+    for(const c of w?.czesci??[])if(!czesci.some(x=>x.tekst===c.tekst))czesci.push(c)
+  }
+  return czesci.length?{czesci:uloz(czesci),zdrowie:false}:null
+}
+// Raport: nic nie zapisuje i niczego nie wysyła. To gotowe zestawienie do przeczytania albo skopiowania.
+const raport=(d,tekst)=>/tydzien|tygodni/.test(tekst)?zloz(d,tekst,[realizacja,kilometraz]):zloz(d,tekst.includes('miesiac')?tekst:tekst+' miesiac',[postepy,realizacja,formaPrzedStartem])
+// Szkic odcinka podcastu z liczb tygodnia. Segmenty to fakty z dziennika; reszta należy do człowieka, który nagrywa.
+async function scenariuszPodcastu(d){
+  const t=await d('ostatnie-treningi'),s=await d('starty'),f=await d('forma')
+  if(!t)return null
+  const w=wynik(d.trener),start=najblizszy(s,''),o=biegi(t)[0]
+  if(!t.bieg?.ile&&!o){
+    w.U('Na odcinek nie ma jeszcze materiału: w dzienniku nie ma biegów z tego tygodnia.')
+    return w.koniec()
+  }
+  w.F('Wstęp: tydzień od '+t.tydzienOd+', '+ile(t.bieg.ile??0,'bieg','biegi','biegów')+' i '+km(t.bieg.metry??0)+' w nogach.')
+  if(o)w.F('Trening tygodnia: '+o.dzien+', '+(o.rodzaj??'bieg')+', '+km(o.metry)+' w tempie '+tempo(o.czas*1000/o.metry)+'.')
+  if(f?.forma.stan==='policzona'&&f.forma.dzis)w.F('Forma: CTL '+lp(f.forma.dzis.ctl)+', TSB '+lp(f.forma.dzis.tsb)+'.')
+  if(start)w.F('Przed nami: '+start.nazwa+', '+start.dzien+', za '+ile(dni(s.dzis,start.dzien),'dzień','dni','dni')+'.')
+  w.F('Zakończenie: pytanie do słuchaczy o ich tydzień.')
+  w.R('To szkic z liczb. Opowieść, anegdota i głos są Twoje.')
+  w.RT('To szkic z liczb zawodnika. Przed nagraniem zapytaj go o zgodę na użycie.')
+  return w.koniec()
+}
+// Trening w World: propozycja dystansu i tempa z planu na dziś i z tempa spokojnego. Niczego nie uruchamia: start należy do człowieka w World.
+async function treningWWorld(d){
+  const p=await d('plan-tygodnia'),f=await d('forma')
+  if(!p&&!f)return null
+  const w=wynik(d.trener),dzis=(p?.jednostki??[]).find(j=>j.data===p.dzis&&j.stan!=='odpoczynek'&&j.metry>0),ts=f?.profil?.tempoSpokojne?.tempo??null
+  const metry=dzis?.metry??5000
+  w.F(dzis?'Na dziś w planie: '+dzis.typ+' '+km(dzis.metry)+'. Tyle proponuję przebiec w World.':'Na dziś nie ma biegu w planie, więc proponuję krótkie '+km(metry)+' w World.')
+  if(ts)w.F(w.t('Twoje tempo spokojne','Tempo spokojne zawodnika')+' z ostatnich tygodni to '+tempo(ts)+'. Takie ustawiam jako tempo odniesienia.')
+  else w.U('Nie mam tempa spokojnego z dziennika, więc World wystartuje bez tempa odniesienia.')
+  w.R('Trening uruchamiasz sam w World. Ja tylko podaję ustawienia.')
+  const k=w.koniec()
+  return {...k,world:{metry,tempo:ts,zrodlo:dzis?'plan':'domyslny'}}
+}
 // Karta zawodnika: odpowiedź na pytanie ogólne trenera („co u niej?”). Forma, kilometraż i plan tygodnia w jednym miejscu.
 async function karta(d,tekst){
   const czesci=[]
@@ -367,6 +409,9 @@ async function karta(d,tekst){
 }
 // Kolejność ma znaczenie: pytanie „dlaczego” wygrywa z tematem, o który pyta.
 const REGULY=[
+  [/\braport|podsumuj|podsumowani/,raport],
+  [/podcast|scenariusz/,scenariuszPodcastu],
+  [/\bworld\b/,treningWWorld],
   [/dlaczego|czemu|gorzej|slabo|slabiej|nie poszl|ciezko mi/,dlaczego],
   [/omowi|porozmawia|z trenerem|trenerowi|zapytac trenera/,zTrenerem],
   [/forma|gotow|przygotowan|przed (pol)?maraton|przed start|przed zawod/,formaPrzedStartem],
@@ -380,6 +425,8 @@ const REGULY=[
   [/\brok\w*|histori|sezon|od kiedy/,rok],
   [/tempo|kadenc|\bmoc\b/,tempoSpokojne]
 ]
+// Części w stałej kolejności: fakty, hipotezy, rekomendacje, uwagi.
+export const uloz=czesci=>Object.keys(ETYKIETY).flatMap(r=>czesci.filter(c=>c.rodzaj===r))
 export const tresc=czesci=>{
   return Object.keys(ETYKIETY).map(r=>[r,czesci.filter(c=>c.rodzaj===r).map(c=>c.tekst)]).filter(([,l])=>l.length).map(([r,l])=>ETYKIETY[r]+': '+l.join(' ')).join('\n')
 }
@@ -391,14 +438,14 @@ export async function odpowiedzSportowa(tekst,daj){
   if(daj.trener){
     for(const [wzor,regula] of REGULY)if(!TYLKO_ZAWODNIK.has(regula)&&wzor.test(t)){
       const w=await regula(daj,t)
-      if(w)return {tresc:tresc(w.czesci),czesci:w.czesci,zdrowie:false}
+      if(w)return {tresc:tresc(w.czesci),czesci:w.czesci,zdrowie:false,...(w.world?{world:w.world}:{})}
     }
     const w=await karta(daj,t)
     return w?{tresc:tresc(w.czesci),czesci:w.czesci,zdrowie:false}:null
   }
   for(const [wzor,regula] of REGULY)if(wzor.test(t)){
     const w=await regula(daj,t)
-    if(w)return {tresc:tresc(w.czesci),czesci:w.czesci,zdrowie:w.zdrowie}
+    if(w)return {tresc:tresc(w.czesci),czesci:w.czesci,zdrowie:w.zdrowie,...(w.world?{world:w.world}:{})}
   }
   return null
 }

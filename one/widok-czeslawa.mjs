@@ -47,6 +47,8 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api},cel=null){
     try{
       const w=await api('czeslaw',{tekst:t,miejsce:m,...osoba})
       dymek('czeslaw',w.tresc,w.zrodlo,w.czesci,w.zdrowie===true,w.puenta)
+      // Odpowiedź przygotowała propozycję: lista pod rozmową pokazuje ją od razu, z przyciskami decyzji.
+      if(w.propozycja)pokazPropozycje((await api('czeslawPropozycje',{})).propozycje)
     }catch(e){
       if(!Object.hasOwn(BLEDY,e.message))throw e
       return BLEDY[e.message]
