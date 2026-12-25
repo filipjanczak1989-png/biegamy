@@ -172,9 +172,9 @@ def dzien_studia(b):
 
         # Cztery urządzenia mówią tym samym kontraktem.
         sciana = urzadzenie(b, s, w, 'Ekran', 'Ekran przy wejściu')
-        kiosk = urzadzenie(b, s, w, 'Czesław w recepcji', 'Kiosk')
+        kiosk = urzadzenie(b, s, w, 'Wiesław w recepcji', 'Kiosk')
         tablet = urzadzenie(b, s, w, 'Tablet', 'Tablet bieżni', 'Bieżnia 1', 1024, 768)
-        glos = urzadzenie(b, s, w, 'Czesław prowadzący', 'Głos sali')
+        glos = urzadzenie(b, s, w, 'Wiesław prowadzący', 'Głos sali')
         expect(sciana.locator('.u-marka')).to_contain_text('Las wita!')
         expect(sciana.locator('.u-marka img')).to_be_visible()
         expect(sciana.locator('main')).to_contain_text('Interwały z Tomkiem')
@@ -312,7 +312,7 @@ def dzien_studia(b):
         gotowe(c)
         d = rozwin(c, 'Poprowadź na żywo')
         pole(d, 'Gdzie są uczestnicy', 'W sali i zdalnie')
-        pole(d, 'Kto mówi', 'Czesław')
+        pole(d, 'Kto mówi', 'Wiesław')
         klik(c, 'Zacznij zajęcia', d)
         expect(c.locator('.studio-ekran h1')).to_have_text('Na żywo')
         ekran(h, 'Na żywo')

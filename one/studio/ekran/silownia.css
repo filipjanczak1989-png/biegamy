@@ -210,3 +210,4 @@ body.urzadzenie{font-size:28px}
 :root main .studio-miary strong{font-size:clamp(1.15rem,14cqi,54px)}
 .studio-miary{background:var(--papier,#15171a)}
 .studio-miary>div{box-shadow:0 0 0 1px var(--linia)}
+:root:has(#ds-jasny:checked) .studio-menu .studio-grupa{color:var(--tekst)}
