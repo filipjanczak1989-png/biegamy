@@ -9,6 +9,8 @@ import {lista} from './convergence/kandydat.mjs'
 import {POLECENIA_CZESLAWA} from './czeslaw-most.mjs'
 import {aplikacja} from './convergence/aplikacja.mjs'
 import {swiat} from './convergence/swiat-fit.mjs'
+import {swiat as studio} from './studio/swiat-testowy.mjs'
+import {dokumenty} from './convergence/dokumenty.mjs'
 
 const kod=n=>readFileSync(new URL(n,import.meta.url),'utf8'),nalezy=(m,a)=>(m.adresy??[]).some(x=>x.endsWith('/')?a.startsWith(x):a===x)
 
@@ -124,4 +126,31 @@ test('Czesław rozmawia tylko w laboratorium, a wyłączony znika razem z polece
   assert.deepEqual(MODULY.find(m=>m.id==='czeslaw-rozmowa').polecenia,[...POLECENIA_CZESLAWA])
   // Na serwerze Bety rozmowa nie powstaje niezależnie od spisu. Sprawdza to hosting-gospodarz.test.mjs.
   assert.match(kod('serwer.mjs'),/const czeslaw=tozsamosc\?\.laboratorium\?/)
+})
+
+test('moduł, o którym polityka prywatności nie mówi, jest zamknięty, a obecny projekt polityki opisuje Studio OS',()=>{
+  const polityka=dokumenty().strona('/prywatnosc'),{zapowiedz}=MODULY.find(m=>m.id==='studio-os')
+  assert.deepEqual(dopuszczenia([],{polityka}).zamkniete,[])
+  const d=dopuszczenia([],{polityka:polityka.replaceAll(zapowiedz,'Inny rozdział')})
+  assert.deepEqual(d.zamkniete,['Studio OS'])
+  assert.match(d.lista().find(m=>m.id==='studio-os').powod,/Polityka prywatności/)
+  assert.deepEqual([d.polecenie('studioOs'),d.polecenie('urzadzenie'),d.adres('/stanowisko'),d.adres('/studio/widok.mjs'),d.polecenie('studio')],[true,true,true,true,false])
+})
+
+test('wyłączone Studio OS zabiera ekrany i urządzenia, a zapis na zajęcia opłacony karnetem przeżywa restart',async t=>{
+  let wylaczone=[]
+  const x=await studio(t,{osoby:2,serwer:{wylaczone:()=>wylaczone}}),get=a=>fetch(x.s.adres()+a),wizyty=async()=>(await x.s.ok('mojeWizyty',{grafik:true},await x.sesja('k1'))).terminy.map(w=>[w.zajecia,w.zapisany])
+  const kody=async()=>[(await get('/stanowisko')).status,(await get('/studio/widok.mjs')).status,(await x.proba('k1','mojeStudio')).s,/ data-studio-os/.test(await (await get('/')).text())]
+  await x.karnet('k1')
+  const z=await x.zajecia()
+  await x.zapisz('k1',z)
+  assert.deepEqual([await kody(),await wizyty()],[[200,200,200,true],[[z,true]]])
+  wylaczone=['studio-os']
+  await x.restart()
+  assert.deepEqual([await kody(),(await x.s.post('urzadzenie',{wersja:1,paruj:'1234567890'})).s],[[503,503,503,false],503])
+  assert.deepEqual(await wizyty(),[[z,true]],'karnet i termin z dziennika zostają')
+  assert.ok((await x.s.ok('studio',{},await x.sesja('wiola'))).zajecia.some(w=>w.id===z),'zwykłe studio One działa dalej')
+  wylaczone=[]
+  await x.restart()
+  assert.deepEqual([await kody(),await wizyty()],[[200,200,200,true],[[z,true]]])
 })

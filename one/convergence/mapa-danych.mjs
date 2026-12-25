@@ -10,6 +10,7 @@
 //   osobowe   false z powodem, gdy tabela nie dotyczy osób.
 import {bezTetna} from '../lapy.mjs'
 import {ZGODY_AI} from '../genesis/zdarzenia.mjs'
+import {MAPA_STUDIA} from '../studio/mapa.mjs'
 export const WERSJA_MAPY=5
 
 // Pole, które nie jest dokumentem, trafia do kopii takie, jakie jest.
@@ -127,7 +128,8 @@ export const MAPA={
       kopia:{etykieta:'Pytania o powtórzone treningi',gdzie:'konto=:k',wiersz:r=>{const licza=r.licza&&j(r.licza);return {dzien:r.dzien,stan:r.stan,zapisy:j(r.zapisy).map(({klucze,stoi,dawny,...z})=>({...z,...(licza?{osobny_trening:klucze.some(x=>licza.includes(x))}:{})}))}}}},
     dawne_rekordy:{kolumny:'org,tabela,klucz,konto,los,odcisk',usun:'konto=:k',technika:'Numery i skróty przeniesionych rekordów, bez treści'},
     dawne_wydarzenia:{kolumny:'org,rodzaj,id,dzien,dane',osobowe:false,powod:'Kalendarz zawodów i historia akcji, bez danych osób'},
-    intervals_odwolania:{kolumny:'nr,zeton,od,nastepna,plan',osobowe:false,powod:'Zaszyfrowany token do odwołania w intervals.icu i numery treningów, które mają zniknąć z tamtego kalendarza. Bez treści i bez wskazania osoby. Znika po odwołaniu, najpóźniej po 30 dniach'}
+    intervals_odwolania:{kolumny:'nr,zeton,od,nastepna,plan',osobowe:false,powod:'Zaszyfrowany token do odwołania w intervals.icu i numery treningów, które mają zniknąć z tamtego kalendarza. Bez treści i bez wskazania osoby. Znika po odwołaniu, najpóźniej po 30 dniach'},
+    ...MAPA_STUDIA
   },
   // Klucze tych dwóch plików to numery profili z one_profile, a nie numery kont.
   proba:{

@@ -6,6 +6,7 @@ import {fileURLToPath} from 'node:url'
 import {sprawny} from './skladniki.mjs'
 
 const NEXT={wlasciciel:'zespół Czesława',galaz:'codex/czeslaw-next-1.0',commit:'1b1c0a4079d4b92b1abc78d9d117b0dd17b3a47c'}
+// zapowiedz: słowa, które muszą stać w polityce prywatności. Bez nich moduł działa tylko tam, gdzie nie ma dokumentów, czyli na danych syntetycznych.
 // testy i proby: wyłącznie własne próby modułu. Gdy moduł jest niedopuszczony, nie zatrzymują odbioru całości (convergence/kandydat.mjs).
 export const MODULY=Object.freeze([
   {id:'world',nazwa:'World',stan:'laboratorium',wlasciciel:'Astra Cloud',galaz:'codex/universe-handover',commit:'5bbeeeaacc1dcd4f0abb451bdc8f100c7d0975fc',
@@ -19,6 +20,9 @@ export const MODULY=Object.freeze([
   // Rozmowa jest częścią wydania, a nie przypiętym plikiem. Serwer włącza ją wyłącznie w laboratorium (serwer.mjs), więc w Becie jej nie ma.
   {id:'czeslaw-rozmowa',nazwa:'Czesław',stan:'tylko-laboratorium',wlasciciel:'Klaudiusz II',galaz:'codex/one-czeslaw-intelligence',commit:'7b9c9c59',wlasne:true,
     czyta:'to, co pytający sam widzi w One, jego sesją',zapisuje:'rozmowę na 30 dni i propozycje, które zatwierdza człowiek',polecenia:['czeslawStart','czeslaw','czeslawHistoria','czeslawZapomnij','czeslawPropozycje','czeslawZaproponuj','czeslawZatwierdz','czeslawOdrzuc'],testy:['one/czeslaw.test.mjs','one/czeslaw-http.test.mjs'],proby:['czeslaw'],adresy:['/widok-czeslawa.mjs']},
+  {id:'studio-os',nazwa:'Studio OS',stan:'dopuszczony',wlasciciel:'Klaudiusz V',galaz:'claude/adoring-mayer-pew213',commit:'8bf15661',wlasne:true,zapowiedz:'Studio, które prowadzi klientów w One',
+    czyta:'role i osoby swojej organizacji z Genesis, grafik i wizyty z dziennika One, nazwę i kroki treningu, gdy zawodnik sam ustawi swój plan na maszynie',zapisuje:'kartoteki, karnety, rezerwacje, wejścia i urządzenia w tabelach studio_*. Obecność na zajęciach wyłącznie w dzienniku wizyt One',
+    polecenia:['studioOs','urzadzenie'],testy:['centrum','granice','innowacje','karnety','obiekt','produkt','urzadzenia','zywe'].map(n=>'one/studio-os-'+n+'.test.mjs'),proby:['studio-os'],adresy:['/studio/','/stanowisko']},
   {id:'miasto-wydarzenia',nazwa:'Wydarzenia Miasta Dobra',stan:'niedopuszczony',wlasciciel:'Astra Cloud',galaz:'codex/universe-handover',commit:'5bbeeeaacc1dcd4f0abb451bdc8f100c7d0975fc',
     powod:'Strony publiczne potrzebują listy uczestników i osobnej zgody na udział publiczny w Genesis. Kod jest w wydaniu, ale żaden serwer go nie uruchamia.'},
   {id:'czeslaw-live',nazwa:'Czesław Live',stan:'niedopuszczony',wlasciciel:'lokalna Astra',galaz:'codex/czeslaw-live-pwa',commit:'d78f4178d732227b47811c3ae7dbb4450b1a1505',
@@ -28,10 +32,11 @@ export const MODULY=Object.freeze([
 ])
 const nalezy=(m,adres)=>(m.adresy??[]).some(a=>a.endsWith('/')?adres.startsWith(a):adres===a)
 
-export function dopuszczenia(wylaczone=[],{dziala=sprawny}={}){
+export function dopuszczenia(wylaczone=[],{dziala=sprawny,polityka=null}={}){
   // Literówka w wyłączniku nie może po cichu zostawić modułu włączonego.
   for(const id of wylaczone)if(!MODULY.some(m=>m.id===id&&m.stan!=='niedopuszczony'))throw Object.assign(Error('Nieznany moduł w konfiguracji: '+id),{kod:503})
   const powody=new Map(MODULY.map(m=>[m,m.stan==='niedopuszczony'?m.powod:wylaczone.includes(m.id)?'Wyłączony w ustawieniach serwera.':
+    m.zapowiedz&&polityka!==null&&!polityka.includes(m.zapowiedz)?'Polityka prywatności jeszcze o nim nie mówi.':
     m.wlasne||dziala(a=>nalezy(m,a))?null:'Pliki modułu nie zgadzają się z przypiętym wydaniem.']))
   const zamkniete=MODULY.filter(m=>powody.get(m))
   return {

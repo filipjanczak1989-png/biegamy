@@ -1,0 +1,166 @@
+{
+ "role": {
+  "obiekt": "WMRASTZ",
+  "wyposazenie": "WMRAS",
+  "klienci": "WMR",
+  "kartoteka": "WMR",
+  "mojeStudio": "Z",
+  "przeczytane": "Z",
+  "dziennik": "WO",
+  "lokalizacja": "W",
+  "zamknijLokalizacje": "W",
+  "sala": "WM",
+  "stanowisko": "WM",
+  "sprzet": "WMAS",
+  "zglos": "WMRASTZ",
+  "zgloszenie": "WMAS",
+  "przeglad": "WMAS",
+  "personel": "WM",
+  "przypiszPersonel": "W",
+  "zmiany": "WMRAST",
+  "dodajZmiane": "WM",
+  "usunZmiane": "WM",
+  "zapiszKartoteke": "WMR",
+  "oferta": "WMRZ",
+  "produkt": "WM",
+  "wydajKarnet": "WMR",
+  "zawiesKarnet": "WMR",
+  "anulujKarnet": "WM",
+  "kalendarz": "WMRTZ",
+  "uczestnicy": "WMRT",
+  "zaplanuj": "WM",
+  "opisZajec": "WM",
+  "odwolajZajecia": "WM",
+  "rezerwujDla": "WMR",
+  "zwolnijDla": "WMR",
+  "obecnosc": "WMRT",
+  "stanowiskaDnia": "WMRAZ",
+  "zarezerwujStanowisko": "WMRZ",
+  "odwolajStanowisko": "WMRZ",
+  "mojKod": "Z",
+  "odprawa": "WMR",
+  "wpusc": "WMR",
+  "cofnijWejscie": "WMR",
+  "rejestr": "WMR",
+  "ustawienia": "WM",
+  "zapiszUstawienia": "W",
+  "pulpit": "WM",
+  "raport": "WM",
+  "aktywnosc": "WM",
+  "wygasajace": "WMR",
+  "eksport": "WM",
+  "model": "W",
+  "scenariusze": "WMRTZ",
+  "zapiszScenariusz": "WMT",
+  "kontrakt": "WMRAT",
+  "stanObiektu": "WMRA",
+  "dodajUrzadzenie": "WMA",
+  "parujUrzadzenie": "WMA",
+  "usunUrzadzenie": "WMA",
+  "polecenieUrzadzenia": "WMRA",
+  "przydzielTrening": "WMRT",
+  "odwolajTrening": "WMR",
+  "mojeTreningi": "Z",
+  "mojTrening": "Z",
+  "zacznijZajecia": "WMT",
+  "sterujZajeciami": "WMT",
+  "zywe": "WMRTZ",
+  "dolaczDoZajec": "Z",
+  "potwierdzKrok": "Z",
+  "minioneZajecia": "WMTZ",
+  "wyzwania": "WMRTZ",
+  "dodajWyzwanie": "WM",
+  "zakonczWyzwanie": "WM",
+  "udzialWWyzwaniu": "Z",
+  "ligi": "WMZ",
+  "zalozLige": "W",
+  "dolaczDoLigi": "W",
+  "opuscLige": "W",
+  "marka": "WMRATZ",
+  "zapiszMarke": "WA",
+  "logo": "WA",
+  "start": "W",
+  "szablon": "W",
+  "funkcje": "WMRATZ",
+  "platforma": "O",
+  "pakietFunkcji": "O",
+  "przydzielPakiet": "O",
+  "mojPlanDnia": "Z",
+  "zacznijPlan": "Z",
+  "spokojnaPora": "WMRZ",
+  "zamienniki": "Z",
+  "opieka": "WMR",
+  "odnotujKontakt": "WMR",
+  "serwis": "WMA",
+  "powtorka": "Z",
+  "mojeWybory": "Z",
+  "ktosNaStart": "Z"
+ },
+ "widzi": {
+  "wyposazenie": {
+   "W": "zgloszenie",
+   "M": "zgloszenie",
+   "R": "zgloszenie",
+   "A": "zgloszenie",
+   "S": "zgloszenie"
+  },
+  "klienci": {
+   "W": "etykieta karnet nazwisko",
+   "M": "etykieta karnet nazwisko",
+   "R": "etykieta karnet nazwisko"
+  },
+  "kartoteka": {
+   "W": "etykieta karnet nazwisko uwaga",
+   "M": "etykieta karnet nazwisko uwaga",
+   "R": "etykieta karnet nazwisko uwaga"
+  },
+  "mojeStudio": {
+   "K": "etykieta karnet komunikat nazwisko uwaga"
+  },
+  "dziennik": {
+   "W": "nazwisko"
+  },
+  "uczestnicy": {
+   "W": "nazwisko",
+   "M": "nazwisko",
+   "R": "nazwisko",
+   "T": "nazwisko"
+  },
+  "stanowiskaDnia": {
+   "W": "nazwisko",
+   "M": "nazwisko",
+   "R": "nazwisko"
+  },
+  "odprawa": {
+   "W": "karnet nazwisko",
+   "M": "karnet nazwisko",
+   "R": "karnet nazwisko"
+  },
+  "rejestr": {
+   "W": "nazwisko",
+   "M": "nazwisko",
+   "R": "nazwisko"
+  },
+  "aktywnosc": {
+   "W": "nazwisko",
+   "M": "nazwisko"
+  },
+  "stanObiektu": {
+   "W": "nazwisko trening",
+   "M": "nazwisko trening",
+   "R": "nazwisko trening",
+   "A": "trening"
+  },
+  "mojeTreningi": {
+   "K": "trening"
+  },
+  "zywe": {
+   "W": "pseudonim",
+   "M": "pseudonim",
+   "R": "pseudonim",
+   "T": "pseudonim",
+   "Z": "pseudonim",
+   "K": "pseudonim"
+  }
+ }
+}

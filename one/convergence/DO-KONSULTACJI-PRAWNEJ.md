@@ -93,3 +93,20 @@ Pytania:
 1. Czy opis w części 11 i tekst przy przycisku wystarczają, czy potrzebna jest osobna, zapisana zgoda na przechowywanie planu na urządzeniu?
 2. Czy zadana strefa tętna w planie jest daną o zdrowiu? Jeśli tak, usuniemy ją z planu na urządzeniu.
 3. Czy strona zapasowa bez danych osoby mieści się w pamięci niezbędnej do działania usługi, której nie trzeba osobno potwierdzać?
+
+## 10. Studio OS: kartoteki, karnety i wejścia (dodane 25.12.2026)
+
+Stan w kodzie (`dokumenty/STUDIO-OS.md`, projekt opisu w polityce prywatności, część 14):
+
+- Studio prowadzi w One kartoteki klientów: etykiety i uwagę recepcji, karnety, rezerwacje, wejścia z godziną. Klient widzi całą swoją kartotekę.
+- Uwaga jest zwykłym tekstem. Ekran prosi, żeby nie wpisywać zdrowia, ale system treści nie ocenia.
+- „Opiekun powrotu” liczy z historii wejść, kogo dawno nie było. Działa od początku, a klient może go wyłączyć. System nic sam nie wysyła.
+- Na zajęciach na żywo osoba jest numerem albo pseudonimem. W lidze między studiami wynik poniżej pięciu osób się nie pokazuje.
+- Po odejściu ze studia kartoteka zostaje w bazie, ale studio jej nie widzi. Znika z kontem.
+
+Pytania:
+
+1. Kto jest administratorem kartoteki: studio czy BiegaMy? Jeśli studio, jaka umowa powierzenia jest potrzebna i czy regulamin ma ją zawierać dla każdej organizacji?
+2. Czy „Opiekun powrotu” może działać od początku z możliwością wyłączenia, czy trzeba o niego zapytać?
+3. Jak długo wolno trzymać wejścia i kartotekę po odejściu klienta ze studia?
+4. Czy pracownik studia ma dostać osobną informację o tym, że właściciel widzi jego grafik i czynności w systemie?

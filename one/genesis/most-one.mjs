@@ -33,6 +33,7 @@ const nowyProfil=({cel=null,tempo=null}={})=>({plan:Array(7).fill('Odpoczynek'),
 // numer(org,konto) przydziela trwały numer profilu po stronie One. Bez niego obsługiwane są
 // tylko profile próbne o stałych numerach.
 // przyklady(org): czy organizacja spoza wzorca pracowała na jego grafiku. Dziennik takich wizyt odtworzy się tylko z tymi samymi zajęciami.
+// obiekt(org): lokalizacje, stanowiska, marka i przydziały ze Studio OS albo null, gdy organizacja ich nie prowadzi.
 // Początek bieżącego okresu każdego zakresu zdrowotnego, liczony z historii decyzji zawodnika w Genesis.
 // One pokazuje trenerowi tylko dane zdrowotne zapisane od tej chwili. Jedna reguła dla wszystkich zakresów:
 //   pierwsze nadanie zakresu obejmuje dane nowe, nie wcześniejszą historię;
@@ -50,7 +51,7 @@ export function poczatkiZakresow(wszystkie,trener){
     return [z,o?.stan!=='udzielona'?0:o.wersja>1?o.czas:o.czas-.5]
   }))
 }
-export function daneOne(g,wzorzec,{numer=null,pakiet='plus',przyklady=()=>false}={}){
+export function daneOne(g,wzorzec,{numer=null,pakiet='plus',przyklady=()=>false,obiekt=()=>null}={}){
   wymagaj(wzorzec&&Array.isArray(wzorzec.organizacje)&&Array.isArray(wzorzec.konta)&&wzorzec.katalog)
   // Pakiet należy do One: stała nazwa albo funkcja org -> pakiet dostarczona przez One.
   wymagaj(typeof pakiet==='function'||wzorzec.katalog.some(p=>p.id===pakiet),400)
@@ -61,7 +62,7 @@ export function daneOne(g,wzorzec,{numer=null,pakiet='plus',przyklady=()=>false}
   const konteksty=new Map(konta.map(id=>[id,g.kontekst(id)]))
   const wzorOrg=wzorzec.organizacje[0],wzorOsoby=wzorOrg.osoby[0]
   for(const id of konta){
-    wynik.konta.push({id,role:konteksty.get(id).role.map(r=>({org:r.org,rola:r.rola,miejsca:miejsca.get(id+'/'+r.org+'/'+r.rola)??['a']}))})
+    wynik.konta.push({id,role:konteksty.get(id).role.map(r=>({org:r.org,rola:r.rola,miejsca:obiekt(r.org)?.dostep(id,r.rola)??miejsca.get(id+'/'+r.org+'/'+r.rola)??['a']}))})
   }
   // Kolejność wzorca zostaje, nowe organizacje i profile dochodzą na końcu.
   const kolejnosc=[...wzorzec.organizacje.map(o=>o.id).filter(id=>organizacje.includes(id)),
@@ -78,6 +79,11 @@ export function daneOne(g,wzorzec,{numer=null,pakiet='plus',przyklady=()=>false}
     const znani=o.osoby.map(a=>a.id).filter(k=>zawodnicy.includes(k))
     o.osoby=[...znani,...zawodnicy.filter(k=>!znani.includes(k))].map(k=>o.osoby.find(a=>a.id===k)??{...structuredClone(wzorOsoby),id:k,trener:'',zgoda:false,szkic:null,historia:[],wersja:1,...nowyProfil(wzorzec.nowaOsoba)})
     o.klienci=o.osoby.map(a=>o.klienci.find(k=>k.id===a.id)??{id:a.id,nazwa:a.nazwa,miejsce:o.miejsca[0].id,wejscia:probne?4:0})
+    const studio=obiekt(id)
+    if(studio){
+      Object.assign(o,{obiekt:true,miejsca:studio.miejsca,stanowiska:studio.stanowiska,marka:{...o.marka,...studio.marka}})
+      for(const k of o.klienci)Object.assign(k,{miejsce:studio.domowe(k.id),miejsca:studio.miejsca.map(m=>m.id)})
+    }
     for(const a of o.osoby){
       const trenerzy=g.trenerzy(SYSTEM,{org:id,zawodnik:a.id})
       wymagaj(trenerzy.length<=1,409,'One obsługuje jednego trenera na zawodnika: '+id+'/'+a.id)

@@ -11,6 +11,8 @@
 #  3. Wpisy „zeZnacznikiem” są prawdziwe: próby odbioru na prawdziwym serwerze
 #     podkładają dane jednej osoby i pytają o nie obcymi sesjami.
 #  4. Liczba odczytów bez podłożonych danych i poleceń bez widocznej roli nie rośnie.
+#  5. Studio OS ma jedno polecenie serwera i 95 własnych. Każde ma role i listę osób, które widzą
+#     dane klientki, w one/convergence/uprawnienia-studio.json.
 #
 # Najpierw samokontrola: bramka, która jest zielona, bo niczego nie sprawdza,
 # jest gorsza niż brak bramki. Tylko odczyt, bez sekretów, nic nie wdraża.
@@ -56,7 +58,7 @@ jobs:
 
       # Każdy krok rusza także po czerwonym poprzednim, żeby było widać wszystkie usterki naraz, a nie pierwszą (jak w bramka.yml).
       - name: Samokontrola obu bramek
-        run: node --test --test-name-pattern="samokontrola" one/izolacja-polecen.test.mjs one/uprawnienia-polecen.test.mjs
+        run: node --test --test-name-pattern="samokontrola" one/izolacja-polecen.test.mjs one/uprawnienia-polecen.test.mjs one/studio-os-dostep.test.mjs
 
       - name: Rejestr poleceń
         if: ${{ !cancelled() }}
@@ -64,7 +66,7 @@ jobs:
 
       - name: Role poleceń na prawdziwym serwerze
         if: ${{ !cancelled() }}
-        run: node --test one/uprawnienia-polecen.test.mjs
+        run: node --test one/uprawnienia-polecen.test.mjs one/studio-os-dostep.test.mjs
 
       - name: Próby izolacji na prawdziwym serwerze
         if: ${{ !cancelled() }}

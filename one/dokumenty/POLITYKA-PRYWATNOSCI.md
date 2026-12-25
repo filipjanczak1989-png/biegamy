@@ -21,7 +21,7 @@ BiegaMy One to nowa aplikacja pod adresem one.biegamy.run. Logujesz się tym sam
 | Okrążenia z pliku FIT, także moc i kadencja, jeśli plik je zawiera | plik, który sam dodajesz | analiza treningu |
 | Plan, oceny, komentarze i wiadomości z trenerem | od Ciebie i trenera | współpraca z trenerem |
 | Tętno, samopoczucie i notatki po treningu, posiłki | od Ciebie i z pliku, który sam dodajesz | tylko po Twojej osobnej zgodzie na każdy z tych rodzajów |
-| Rezerwacje i wizyty w studiu | od Ciebie i studia | zajęcia w studiu |
+| Rezerwacje, wizyty i karnety w studiu | od Ciebie i studia | zajęcia i obsługa w studiu (punkt 14) |
 | Profil społeczności, awatar, wpisy, komentarze, zdjęcia, brawa, znajomi, pojedynki, odznaki | od Ciebie | społeczność |
 
 **Czego One nie dostaje i nie zapisuje:** adresu e-mail, hasła, numeru telefonu, trasy ani położenia, snu, danych płatniczych. Hasło wpisujesz na stronie One, ale przeglądarka wysyła je wprost do logowania BiegaMy.run. Nasz serwer go nie widzi.
@@ -49,7 +49,7 @@ One nie jest usługą medyczną i nie zastępuje lekarza.
 
 - **Trener** widzi tylko te zakresy, których mu udzielisz: plan, treningi, tętno, samopoczucie, żywienie, wizyty. Każdy osobno. Gdy cofniesz zgodę albo zmienisz trenera, traci dostęp od razu. Ponowna zgoda nie odsłania tego, co było przed jej cofnięciem. Tętno, samopoczucie i żywienie trener zobaczy dopiero wtedy, gdy najpierw zgodzisz się, żeby One w ogóle je zapisywał.
 - **Właściciel i administrator organizacji** widzą, kto do niej należy i w jakiej roli. Treningów nie widzą.
-- **Studio** widzi Twoje rezerwacje i obecność.
+- **Studio** widzi Twoje rezerwacje, obecność i to, co opisuje punkt 14. Twojego planu, dziennika i danych o zdrowiu nie widzi.
 - **Inne osoby z Twojej organizacji** widzą to, co sam publikujesz, w zakresie, który wybierzesz: prywatnie, znajomi albo wszyscy w organizacji.
 - **Moderator** widzi zgłoszone treści, a wyznaczona osoba ocenia zdjęcia przed publikacją. Nie widzi treningów.
 - **Operator** (obsługa serwera) ma techniczny dostęp do danych. Korzysta z niego tylko wtedy, gdy trzeba naprawić usterkę albo wykonać Twój wniosek.
@@ -109,3 +109,17 @@ Połączenie jest szyfrowane. Trenerzy, właściciele i obsługa logują się z 
 ## 13. Wiek i zmiany
 
 Do Bety zapraszamy osoby, które ukończyły [16 / 18] lat. O zmianach tego dokumentu powiemy w aplikacji, zanim zaczną obowiązywać.
+
+## 14. Studio, które prowadzi klientów w One
+
+Dotyczy Cię to tylko wtedy, gdy należysz w One do studia albo klubu.
+
+- **Kartoteka:** etykiety i uwaga, które wpisze recepcja, Twoje karnety, rezerwacje stanowisk i wejścia (dzień, godzina, lokalizacja, sposób). Widzi ją właściciel, menedżer i recepcja Twojego studia. Ty widzisz całość w ekranie **Moje studio**, razem z uwagą recepcji.
+- **Informacji o zdrowiu studio nie może tam wpisywać.** Ekran o tym przypomina. Jeśli taka się pojawi, poproś studio o jej usunięcie albo napisz do nas.
+- **Trening na stanowisku:** gdy sam lub sama ustawisz swój plan na bieżni, ekran przy tej maszynie pokazuje Twoje imię, nazwę treningu i jego kroki. Obsługa widzi, kto trenuje i na którym stanowisku, a zamiast nazwy treningu ma napis „Trening własny”.
+- **Zajęcia na żywo:** na wspólnym ekranie jesteś numerem albo pseudonimem, który sam wybierzesz. Metry z zajęć i ze świata wirtualnego zostają przy zajęciach. Nie trafiają do dziennika ani do odznak.
+- **Przerwa w treningach:** studio widzi, że dawno Cię nie było, porównując przerwę z Twoim zwykłym rytmem wizyt. System sam nic nie wysyła. W ekranie Moje studio możesz to wyłączyć.
+- **Powitanie:** jeśli przed pierwszymi zajęciami poprosisz o towarzystwo, Twoje imię zobaczy jedna osoba, która sama zgłosiła się do witania. Ona pozna Twoje, a Ty jej.
+- **Praca w studiu:** jeśli jesteś w obsłudze, właściciel widzi Twoją funkcję, grafik i czynności wykonane w systemie.
+
+Dane zostają, dopóki masz konto. Po odejściu ze studia przestaje ono je widzieć. [Czy po odejściu mają znikać wcześniej: do decyzji.] [Kto jest administratorem kartoteki, studio czy BiegaMy, i jaka umowa ich łączy: do ustalenia z prawnikiem.]

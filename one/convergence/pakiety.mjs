@@ -23,6 +23,11 @@ export function pakietyOrganizacji(db,katalog,domyslny='plus'){
       if(!Object.hasOwn(RODZAJE,rodzaj))throw Object.assign(Error('Nieznany rodzaj organizacji'),{kod:400})
       db.prepare('INSERT INTO one_pakiety VALUES(?,?,?) ON CONFLICT(org) DO NOTHING').run(org,rodzaj,RODZAJE[rodzaj].pakiet)
     },
+    // Operator zmienił pakiet. Organizacja założona poza tym procesem dostaje wpis dopiero teraz.
+    zapisz(org,pakiet){
+      if(!znany(pakiet))throw Object.assign(Error('Nieznany pakiet'),{kod:400})
+      db.prepare("INSERT INTO one_pakiety VALUES(?,'studio',?) ON CONFLICT(org) DO UPDATE SET pakiet=excluded.pakiet").run(org,pakiet)
+    },
     usun:org=>db.prepare('DELETE FROM one_pakiety WHERE org=?').run(org)
   }
 }

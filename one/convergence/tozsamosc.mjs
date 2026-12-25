@@ -42,10 +42,12 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   const uchwyty=new Map()
   // Studia sprzed RC2 pracowały na przykładowym grafiku wzorca. Rozpoznaje je dziennik wizyt, który One podaje przy starcie.
   let zPrzykladow=new Set()
+  // Studio OS podaje strukturę obiektu. Podłącza go serwer przed pierwszym odczytem danych.
+  let obiekt=()=>null
   function dane(wizyty){
     const wzorcowe=new Set(wzorzec.organizacje[0].zajecia.map(z=>z.id))
     if(wizyty)zPrzykladow=new Set(wizyty.filter(w=>wzorcowe.has(w.zajecia)||wzorcowe.has(w.q?.wzor)).map(w=>w.org))
-    return {...daneOne(g,wzorzec,{numer,przyklady:org=>zPrzykladow.has(org),...(pakiety?{pakiet:pakiety.pakiet}:{})}),probki:beta===null}
+    return {...daneOne(g,wzorzec,{numer,przyklady:org=>zPrzykladow.has(org),obiekt:org=>obiekt(org),...(pakiety?{pakiet:pakiety.pakiet}:{})}),probki:beta===null}
   }
   // Widok tożsamości w pamięci One jest pochodną dziennika Genesis. Gdy dziennik urósł,
   // One przyjmuje bieżący stan przed obsługą żądania. Nie ma drugiej bazy tożsamości.
@@ -85,6 +87,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
     function zwiaz(id,konto,org,rola,wzmocniona,logowanie=null){
       uchwyty.set(id,{konto,org,rola,wzmocniona,logowanie,rewizja:g.kontekst(konto).rewizja})
     }
+    const nazwaOsoby=k=>{try{return g.kontekst(k).nazwa}catch{return 'Dawna osoba'}}
     const zLogowania=logowanie=>[...uchwyty].filter(([,u])=>u.logowanie===logowanie).map(([id])=>id)
     function rola(konto,org,r){
       let k
@@ -197,6 +200,8 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
         wymagaj(d.ok,403,d.powod)
       }
       const wynik=p.wykonaj(id,typ,q)
+      // Bez zapisu pakiet zmieniony przez operatora wracałby do startowego po każdej zmianie w Genesis i po restarcie.
+      if(typ==='pakiet')pakiety?.zapisz(q.org,q.pakiet)
       sprawdz(id)
       return wynik
     }
@@ -208,6 +213,9 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
     const dostepne=()=>{odswiez();return p.dostepne().filter(k=>rola(k.id,k.org,k.rola))}
     return {...p,otworz,przelacz,zamknij,wykonaj,kontekst,dostepne,tetnoZaZgoda:zdrowie.wlaczone,
       potwierdzone:id=>{sprawdz(id);return p.potwierdzone(id)},
+      // Port Studio OS. Po zmianie struktury obiektu One przyjmuje ją od razu, tą samą drogą co zmianę ról.
+      obiekt:id=>{sprawdz(id);return {...p.obiekt(id),nazwaKonta:nazwaOsoby,przyjmij:()=>p.przyjmij(dane())}},
+      obiektUrzadzenia:(org,miejsca)=>{odswiez();wymagaj(g.spis(SYSTEM).organizacje.includes(org),403);return {...p.obiektUrzadzenia(org,miejsca),nazwaKonta:nazwaOsoby}},
       podopieczni:id=>{sprawdz(id);return p.podopieczni(id)},
       sladDziennika:(id,konto)=>{sprawdz(id);return p.sladDziennika(id,konto)},
       biegiDoPorownania:(id,konto)=>{sprawdz(id);return p.biegiDoPorownania(id,konto)},
@@ -437,7 +445,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   // Port importu FIT z drugim zamkiem po stronie Genesis. trybFit: na jakich danych musi być wydane dopuszczenie organizacji.
   const importFit=(p,port)=>portImportu(g,{sesja:id=>p.genesis.sprawdz(id),port,tryb:trybFit})
   // beta: nazwa środowiska z prawdziwym logowaniem. Tam nie ma próbnych biegów, a ekrany nie mówią o danych testowych.
-  return {zakresyTrenera:(s,cel)=>({plan:ma(s,cel,'plan'),treningi:ma(s,cel,'treningi'),tetno:ma(s,cel,'tetno'),odczucia:ma(s,cel,'odczucia'),zywienie:ma(s,cel,'zywienie'),regeneracja:ma(s,cel,'regeneracja'),bol:ma(s,cel,'bol')}),dane,oslona,polecenie,wejscie,brama,dolacz,importFit,demo,wygaszanie,beta,aplikacja:ekranTelefonu,
+  return {polityka:dokumenty?.strona('/prywatnosc')??null,podlaczObiekt:f=>{obiekt=f},zakresyTrenera:(s,cel)=>({plan:ma(s,cel,'plan'),treningi:ma(s,cel,'treningi'),tetno:ma(s,cel,'tetno'),odczucia:ma(s,cel,'odczucia'),zywienie:ma(s,cel,'zywienie'),regeneracja:ma(s,cel,'regeneracja'),bol:ma(s,cel,'bol')}),dane,oslona,polecenie,wejscie,brama,dolacz,importFit,demo,wygaszanie,beta,aplikacja:ekranTelefonu,
     // Pytanie do wydawcy, jeśli tak sprawdza się dowód. Sieć tylko tutaj, reszta wejścia jest synchroniczna.
     przedWejsciem:async q=>{if(typeof q?.dowod==='string'&&zwykly(q,polaWejscia))await uwierzytelnienie?.przygotuj(q)},
     // Strona logowania łączy się wprost z dostawcą. Tylko te adresy dopuszcza jej polityka bezpieczeństwa.

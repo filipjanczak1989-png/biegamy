@@ -16,6 +16,13 @@ async function sekcja(typ,cel=null,od=null){
   otwarty=new AbortController()
   await widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal:otwarty.signal,od,generator:generatorPlanu})
 }
+// Studio OS: obiekt, rezerwacje i centrum właściciela. Osobny moduł, wczytywany dopiero po wejściu.
+const maStudioOs=globalThis.document?.documentElement?.hasAttribute('data-studio-os')??false
+async function studioOs(){
+  zamknijModul()
+  otwarty=new AbortController()
+  await (await import('/studio/widok.mjs')).studioOs({root,el,przycisk,api,pokaz,sygnal:otwarty.signal},{operator:root.dataset.rola==='operator'})
+}
 let otwarty
 function zamknijModul(){
   otwarty?.abort()
@@ -180,6 +187,7 @@ async function sciezki(a,datowane){
   if(!lokalny&&document.documentElement.hasAttribute('data-heritage'))for(const t of ['Plan i wykonanie','Dziennik treningów','Forma i analiza','Dziennik żywieniowy','Ból i dyskomfort','Profil sportowy','Porównywarka','Profil','Cele','Wyzwania','Pojedynki','Starty'])przycisk(menu,t,()=>sekcja(t))
   if(!lokalny&&document.documentElement.hasAttribute('data-czeslaw'))przycisk(menu,'Czesław',()=>sekcja('Czesław'))
   if(!lokalny&&a.studio)przycisk(menu,'Moje wizyty',()=>sekcja('Moje wizyty'))
+  if(!lokalny&&a.studio&&maStudioOs)przycisk(menu,'Moje studio',studioOs)
   if(!lokalny&&(a.zgoda||beta)){
     const info=await api('powiadomienia').catch(e=>{
       if(['401','403'].includes(e.message))throw e
@@ -270,10 +278,10 @@ async function api(typ,q){
     return lokalnie(typ,q)
   }
   const start={sesja,rewizja,generacja}
-  const foto=typ==='wyslijZdjecie'||typ==='heritage'&&q?.typ==='dodajFoto'
+  const foto=typ==='wyslijZdjecie'||typ==='heritage'&&q?.typ==='dodajFoto'||typ==='studioOs'&&['logo','zapiszScenariusz'].includes(q?.typ)
   const r=await fetch(foto?'/v1/foto':'/v1',{signal:AbortSignal.timeout(foto?12000:4500),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ,q,sesja,rewizja})})
   // Odmowa bywa pytaniem: przy podobnym treningu serwer mówi, o który wpis chodzi.
-  if(!r.ok)throw Object.assign(Error(String(r.status)),r.status===409?await r.json().catch(()=>({})):{})
+  if(!r.ok)throw Object.assign(Error(String(r.status)),r.status===409||typ==='studioOs'?await r.json().catch(()=>({})):{})
   const dane=await r.json()
   // Podczas pobierania danych inna karta mogła wycofać zgodę.
   if(['rozmowy','rozmowa','zdjecieRozmowy','zgloszoneWiadomosci','ustawieniaPowiadomien','telefon','mojePlany','podgladPlanu','mojeStarty','kalendarzZawodow','planPosilkow','listaZakupow','statystykiStartow','porownajStarty','zywienie','analiza','raportOkresu','regeneracja','warsztat','podgladWdrozenia','wdrozenia','panelTrenera','porannyBrief','bol','noweBole','profilSportowy','porownanie','porownajOsoby','notatkiTrenera','blokiPlanu','treningi','tydzienPlanu','raportTreningow','podgladFit','rozstrzygnijFit','porownaj','medale','seria','wpisyGrupy','probaAkcji','wyzwania','dzien','heritage','rejestrFit','sygnaly','otworzUwage','pomiary','historiaBiegow','glos','treningWizyty','odcinek','mojeWizyty','generator','etykietaPorcji','posilkiDnia','skrzynka','powiadomienia','historiaSerii','sezon','raportBiegu','decyzjePlanu','pulpit','raportSerii','plan'].includes(typ)){
@@ -531,7 +539,7 @@ function wyzerujTrenera(){
   strona=0
   wskazany=null
 }
-async function trener(){
+async function trener(k){
   let wynik
   try{wynik=await api('pulpit',{cel:wskazany,tekst:filtr,strona})}
   catch(e){
@@ -547,6 +555,7 @@ async function trener(){
     if(document.documentElement.hasAttribute('data-czeslaw'))przycisk(praca,'Czesław',()=>sekcja('Czesław'))
     przycisk(praca,'Warsztat planów',()=>sekcja('Warsztat planów'))
     przycisk(praca,'Porównanie zawodników',()=>sekcja('Porównanie zawodników'))
+    if(maStudioOs&&k?.studio)przycisk(praca,'Zajęcia w studiu',studioOs)
     if(beta){
       const {nowe}=await api('rozmowy',{})
       przycisk(praca,'Rozmowy',()=>sekcja('Rozmowy'))
@@ -743,6 +752,7 @@ function noweZajecia(miejsca){
 async function studio(k){
   const s=await api('studio')
   const wl=k.rola==='wlasciciel'
+  if(maStudioOs)przycisk(root,'Studio OS',studioOs,'glowny')
   await wejscieModeracji()
   const czyny=el(root,'div','','sig-czyny')
   if(s.obsluga)przycisk(czyny,'Oprowadź gościa',async()=>{
@@ -942,6 +952,7 @@ async function studio(k){
   }
 }
 async function operator(){
+  if(maStudioOs)przycisk(root,'Studio OS · pakiety funkcji',studioOs)
   const {organizacje,katalog,dziennik}=await api('platforma')
   el(root,'p',(beta?'Zmiana pakietu':'Pakiety testowe. Zmiana')+' kończy sesje organizacji. Nie pobieramy opłat.')
   for(const o of organizacje){
@@ -1183,7 +1194,7 @@ async function pokaz(){
   el(root,'h1',t==='trener'?'Planowanie':t==='operator'?'Organizacje':t==='zawodnik'?'Mój tydzień':t==='klub'?'Wydarzenia':k.marka.powitanie)
   if(beta&&['trener','zawodnik'].includes(t))el(root,'a','Co działa w Becie, a czego jeszcze nie ma','centrum-link').href='/ograniczenia'
   if(t==='trener'){
-    await trener()
+    await trener(k)
     await wejscieModeracji()
   }
   else if(t==='operator')await operator()
