@@ -82,7 +82,7 @@ test('żywe laboratorium: historia powstaje z poleceń produktu, dogania dni, w 
 test('start żywego laboratorium: osoby do wyboru, ten komputer i nic poza nim; inne wydanie nie dotyka cudzego studia',async t=>{
   const katalog=mkdtempSync(join(tmpdir(),'one-zywe-'))
   t.after(()=>rmSync(katalog,{recursive:true,force:true}))
-  writeFileSync(join(katalog,'stan.json'),JSON.stringify({wersja:1,do:0}))
+  writeFileSync(join(katalog,'stan.json'),JSON.stringify({wersja:1,do:Date.now()}))
   const obce=zbuduj(katalog)
   assert.deepEqual([obce.status,existsSync(join(katalog,'konta.json'))],[1,false])
   assert.match(obce.stderr,/--od-nowa/)
