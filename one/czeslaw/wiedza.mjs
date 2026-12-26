@@ -84,7 +84,7 @@ const wpisy=[
 ]
 export const wiedza=Object.freeze(wpisy.map(([id,dzial,nazwa,,prosto,glebiej,kiedy,ograniczenia,metryki,ref,pewnosc,...inne])=>Object.freeze({
  id,dzial,nazwa,prosto,glebiej,kiedy,ograniczenia,metryki,pewnosc,przejrzano:'2026-12-26',
- // Oznaczenie, a nie adres: silnik nie zna adresów sieciowych. Odnośnik z trzech dozwolonych miejsc składa ekran (widok-czeslawa.mjs).
+ // Oznaczenie, a nie adres: ani silnik, ani ekran nie znają obcych adresów. Numer człowiek wpisuje w PubMed sam.
  zrodla:Object.freeze([ref,...inne].map(n=>typeof n==='number'?'pubmed:'+n:n))
 })))
 // O tych treningach Wiesław od dawna mówi swoimi słowami. Karta dokłada pod spodem szerszy opis i publikacje.

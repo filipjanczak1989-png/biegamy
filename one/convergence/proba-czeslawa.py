@@ -235,7 +235,8 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
                 wiecej.locator('summary').click()
                 expect(wiecej.locator('summary')).to_have_text('Periodyzacja treningu · więcej i źródła')
                 expect(wiecej).to_contain_text('Przydaje się, gdy układasz sezon pod konkretny termin.')
-                assert wiecej.locator('a').evaluate_all('l=>l.map(a=>[a.textContent,a.href,a.target,a.rel])') == [['PubMed 35418513', 'https://pubmed.ncbi.nlm.nih.gov/35418513/', '_blank', 'noreferrer noopener']]
+                expect(wiecej).to_contain_text('Publikacje: PubMed 35418513.')
+                expect(wiecej.locator('a')).to_have_count(0)
                 foto(a, 'czeslaw-wiedza')
                 # Przymiarka: karta pokazuje tydzień po zamianie, a plan stoi bez zmian aż do przycisku. W niedzielę nie ma już z czym zamieniać.
                 import datetime

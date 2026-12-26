@@ -1,6 +1,6 @@
 # Laboratorium Wiesława 2.0
 
-> Stan z dostawy `0c1effa2`. Co zmieniło się przy włączeniu do wspólnego wydania: [PO-INTEGRACJI.md](PO-INTEGRACJI.md).
+> Stan z dostawy `64568fb8`. Co zmieniło się przy włączeniu do wspólnego wydania: [PO-INTEGRACJI.md](PO-INTEGRACJI.md).
 
 ## Astra Cloud I · integracja
 
@@ -26,7 +26,7 @@ node --no-warnings --test --test-concurrency=2 'one/*.test.mjs' 'tests/*.test.js
 1. Rozpakuj Laboratorium-2.0.zip. Użyj Node.js 24.12.0, przeglądarki i lokalnej strefy Europe/Warsaw. W Windows uruchom START.cmd, w macOS lub Linux `node one/odbior-wieslaw/laboratorium.mjs`. Pakiet zawiera lokalne zasoby, nie wymaga kluczy ani pobierania modeli. Otwórz adres 127.0.0.1 wypisany przez terminal.
 2. Zegar symuluje środę 23 grudnia 2026. Przy zmianie roli wybierz Zmień konto. Wszystkie osoby są fikcyjne. Persony sportowe różnią się planem i dostępną historią. Nie są gotowymi wielomiesięcznymi programami treningowymi. Trener ma relację i zgodę na plan i treningi dwóch kont. Właścicielka ma grafik demonstracyjny.
 3. Zawodnik → Porozmawiaj. Zapytaj o dzisiejszy plan. Oczekuj odpowiednio 1,5 km, 8 km, 5 km, 3 km, 60 min na rowerze albo 45 min siły. Maratończyka zapytaj o ostatni bieg, potem „A poprzednią?”. Sprawdź 7 i 6 km. Otwórz Diagnostykę, potem Styl i humor. Po zmianie preferencji sprawdź podsumowanie i usuń testowy wpis.
-4. Zapytaj „Co to jest periodyzacja?”, potem „Rozwiń”. Sprawdź źródła i brak narzędzi sportowca. Odnośniki do publikacji są opcjonalne. Trener → Wiesław → „Jak wygląda mój zespół?”. Właścicielka → Wiesław → „Jakie są najbliższe zajęcia?”.
+4. Zapytaj „Co to jest periodyzacja?”, potem „Rozwiń”. Sprawdź źródła i brak narzędzi sportowca. Każdy numer PMID możesz sprawdzić w PubMed poza aplikacją. Trener → Wiesław → „Jak wygląda mój zespół?”. Właścicielka → Wiesław → „Jakie są najbliższe zajęcia?”.
 5. Przy propozycji zamiany dzisiejszego treningu z niedzielą przejrzyj skutek i wybierz odrzucenie. Zatrzymaj próbę przez Ctrl+C. Następny start tworzy nową scenę. Nie korzystaj z danych klientów.
 
 ## Klaudiusz II · po powrocie

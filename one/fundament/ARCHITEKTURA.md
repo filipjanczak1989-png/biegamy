@@ -1,6 +1,6 @@
 # Wiesław · granice inteligencji w laboratoryjnym One
 
-> Stan z dostawy `0c1effa2`. Co zmieniło się przy włączeniu do wspólnego wydania: [PO-INTEGRACJI.md](PO-INTEGRACJI.md).
+> Stan z dostawy `64568fb8`. Co zmieniło się przy włączeniu do wspólnego wydania: [PO-INTEGRACJI.md](PO-INTEGRACJI.md).
 
 ## Od pytania do ekranu
 

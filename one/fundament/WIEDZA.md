@@ -1,6 +1,6 @@
 # Wiedza sportowa · 19 kart
 
-18 działów. Autorskie objaśnienia edukacyjne. Pewność to ocena redakcyjna ogólnej zasady, niezależna od oceny zdrowia konkretnej osoby. Linki prowadzą do rekordów publikacji. Daty dotyczą przeglądu treści karty.
+18 działów. Autorskie objaśnienia edukacyjne. Pewność to ocena redakcyjna ogólnej zasady, niezależna od oceny zdrowia konkretnej osoby. Pod kartą stoją numery publikacji, bez odnośników. Daty dotyczą przeglądu treści karty.
 
 ## Fizjologia wysiłku · Systemy energetyczne
 
@@ -16,7 +16,7 @@ Szlaki tlenowe i beztlenowe pracują razem od początku wysiłku. Ile daje każd
 
 **Wskaźniki** czas, intensywność, VO₂
 
-[PubMed 11547894](https://pubmed.ncbi.nlm.nih.gov/11547894)
+PubMed 11547894
 
 ## Podstawy biegania · Baza tlenowa
 
@@ -32,7 +32,7 @@ U sportowców z krajowej i światowej czołówki mniej więcej cztery treningi n
 
 **Wskaźniki** czas w strefach, odczuwany wysiłek
 
-[PubMed 20861519](https://pubmed.ncbi.nlm.nih.gov/20861519)
+PubMed 20861519
 
 ## Periodyzacja · Periodyzacja treningu
 
@@ -48,7 +48,7 @@ Między etapami zmieniają się objętość, liczba mocnych treningów i to, jak
 
 **Wskaźniki** tygodnie, objętość, rozkład intensywności
 
-[PubMed 35418513](https://pubmed.ncbi.nlm.nih.gov/35418513)
+PubMed 35418513
 
 ## Strefy intensywności · Strefy wysiłku
 
@@ -64,7 +64,7 @@ Najprostszy podział ma trzy zakresy i opiera się na dwóch progach. Strefy lic
 
 **Wskaźniki** tętno, tempo, odczuwany wysiłek
 
-[PubMed 37462761](https://pubmed.ncbi.nlm.nih.gov/37462761)
+PubMed 37462761
 
 ## Obciążenia · Obciążenie wewnętrzne
 
@@ -80,7 +80,7 @@ Mierzy się je na przykład tętnem albo własną oceną trudności. Każda z ty
 
 **Wskaźniki** RPE, tętno
 
-[PubMed 37071283](https://pubmed.ncbi.nlm.nih.gov/37071283) · [PubMed 29345524](https://pubmed.ncbi.nlm.nih.gov/29345524)
+PubMed 37071283 · PubMed 29345524
 
 ## Obciążenia · Obciążenie zewnętrzne
 
@@ -96,7 +96,7 @@ Na rowerze będą to czas i moc. Jak bardzo trening męczy, widać dopiero obok 
 
 **Wskaźniki** metry, sekundy, waty
 
-[PubMed 37071283](https://pubmed.ncbi.nlm.nih.gov/37071283)
+PubMed 37071283
 
 ## Regeneracja · Sen i regeneracja
 
@@ -112,7 +112,7 @@ Potrzeba snu i tempo odzyskiwania sił różnią się między ludźmi. Więcej n
 
 **Wskaźniki** czas snu, samopoczucie, RPE
 
-[PubMed 33144349](https://pubmed.ncbi.nlm.nih.gov/33144349) · [PubMed 29345524](https://pubmed.ncbi.nlm.nih.gov/29345524)
+PubMed 33144349 · PubMed 29345524
 
 ## Trening interwałowy · Interwały i przerwy
 
@@ -128,7 +128,7 @@ O tym, co daje taki trening, decydują razem długość i tempo odcinków, dług
 
 **Wskaźniki** czas odcinka, tempo, przerwy, liczba serii
 
-[PubMed 23539308](https://pubmed.ncbi.nlm.nih.gov/23539308)
+PubMed 23539308
 
 ## Trening progowy · Próg mleczanowy
 
@@ -144,7 +144,7 @@ Wynik zależy od przebiegu testu i od sposobu liczenia, więc dwie metody mogą 
 
 **Wskaźniki** mleczan, tempo lub moc, tętno
 
-[PubMed 30427900](https://pubmed.ncbi.nlm.nih.gov/30427900) · [PubMed 37462761](https://pubmed.ncbi.nlm.nih.gov/37462761)
+PubMed 30427900 · PubMed 37462761
 
 ## Długie wybiegania · Długi bieg
 
@@ -160,7 +160,7 @@ Spokojne tempo pozwala zebrać dużo czasu w ruchu. Ile taki bieg kosztuje, zale
 
 **Wskaźniki** czas, dystans, RPE
 
-[PubMed 20861519](https://pubmed.ncbi.nlm.nih.gov/20861519)
+PubMed 20861519
 
 ## Przygotowanie do zawodów · Tapering
 
@@ -176,7 +176,7 @@ W zbiorczej analizie badań najlepiej wypadło zmniejszenie objętości bez rezy
 
 **Wskaźniki** objętość, częstotliwość, intensywność
 
-[PubMed 17762369](https://pubmed.ncbi.nlm.nih.gov/17762369)
+PubMed 17762369
 
 ## Strategia startowa · Rozłożenie tempa
 
@@ -192,7 +192,7 @@ W maratonie i półmaratonie wiedeńskim biegacze na ogół zwalniali z każdym 
 
 **Wskaźniki** międzyczasy, tempo, przewyższenie
 
-[PMC10771621](https://pmc.ncbi.nlm.nih.gov/articles/PMC10771621)
+PMC10771621
 
 ## Trening siłowy · Progresja siłowa
 
@@ -208,7 +208,7 @@ Ciężar, liczba serii i powtórzeń oraz przerwy zależą od celu. Siła, moc i
 
 **Wskaźniki** serie, ciężar, powtórzenia, odpoczynek
 
-[PubMed 19204579](https://pubmed.ncbi.nlm.nih.gov/19204579)
+PubMed 19204579
 
 ## Trening uzupełniający · Trening uzupełniający
 
@@ -224,7 +224,7 @@ Część efektów jest wspólna, a część zostaje przy danym ruchu. W małych 
 
 **Wskaźniki** czas, moc, RPE, rodzaj aktywności
 
-[DOI 10.3389/fspor.2026.1843803](https://doi.org/10.3389/fspor.2026.1843803)
+DOI 10.3389/fspor.2026.1843803
 
 ## Rower · Moc krytyczna
 
@@ -240,7 +240,7 @@ Powyżej tej granicy zapas pracy jest ograniczony. Moc krytyczna i FTP powstają
 
 **Wskaźniki** waty, czas, praca powyżej granicy
 
-[PubMed 32899777](https://pubmed.ncbi.nlm.nih.gov/32899777)
+PubMed 32899777
 
 ## Trening w pomieszczeniach · Ciepło na trenażerze
 
@@ -256,7 +256,7 @@ Organizm musi wtedy jednocześnie pracować i się chłodzić. Zanim porównasz 
 
 **Wskaźniki** temperatura, moc, czas, RPE
 
-[PubMed 26002286](https://pubmed.ncbi.nlm.nih.gov/26002286)
+PubMed 26002286
 
 ## Żywienie sportowe · Żywienie wokół treningu
 
@@ -272,7 +272,7 @@ Im dłuższy i mocniejszy wysiłek i im bliżej następny trening, tym ważniejs
 
 **Wskaźniki** czas wysiłku, odstęp między treningami, tolerancja
 
-[PubMed 26891166](https://pubmed.ncbi.nlm.nih.gov/26891166)
+PubMed 26891166
 
 ## Sprzęt · Obuwie biegowe
 
@@ -288,7 +288,7 @@ Badania różnie rozumieją uraz i obejmują różnych biegaczy, więc pewność
 
 **Wskaźniki** rodzaj obuwia, liczba kilometrów
 
-[PubMed 35993829](https://pubmed.ncbi.nlm.nih.gov/35993829)
+PubMed 35993829
 
 ## Interpretacja danych · Powtarzalność pomiaru
 
@@ -304,4 +304,4 @@ Trafność sprawdza się wobec dokładniejszego przyrządu, a powtarzalność mi
 
 **Wskaźniki** błąd względny, zgodność, czas pomiaru
 
-[PubMed 37474743](https://pubmed.ncbi.nlm.nih.gov/37474743)
+PubMed 37474743

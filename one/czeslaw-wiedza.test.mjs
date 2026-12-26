@@ -62,7 +62,7 @@ test('karta wiedzy nie czyta danych, jest ta sama dla trenera i wychodzi ze źr�
   assert.equal(lustro.edukacja,undefined)
 })
 
-test('karty: zwykły język, granica przy każdej i publikacje tylko z trzech dozwolonych miejsc, bez adresów w silniku',()=>{
+test('karty: zwykły język, granica przy każdej i publikacje jako numer, bez obcych adresów w silniku i na ekranie',()=>{
   const ekran=readFileSync(new URL('widok-czeslawa.mjs',import.meta.url),'utf8')
   for(const k of wiedza){
     for(const z of [k.prosto,k.glebiej,k.ograniczenia])assert.match(z,/^[A-ZĄĆĘŁŃÓŚŹŻ].*\.$/,k.id)
@@ -71,8 +71,7 @@ test('karty: zwykły język, granica przy każdej i publikacje tylko z trzech do
     assert.doesNotMatch(JSON.stringify(k),/https?:|—|–/,k.id)
     for(const z of k.zrodla)assert.match(z,/^(pubmed:\d{4,9}|pmc:PMC\d{4,9}|doi:10\.\d{4,9}\/[\w.()-]+)$/,k.id)
   }
-  for(const adres of ['https://pubmed.ncbi.nlm.nih.gov/','https://pmc.ncbi.nlm.nih.gov/articles/','https://doi.org/'])assert.ok(ekran.includes("'"+adres+"'"),adres)
-  assert.equal([...ekran.matchAll(/https:\/\//g)].length,3)
+  assert.doesNotMatch(ekran,/https?:\/\//)
   assert.equal(edukacja('Rozwiń'),null,'bez wcześniejszego pojęcia nie ma czego rozwijać')
   assert.equal(edukacja('Rozwiń swój pomysł na mój plan','cykle'),null)
 })

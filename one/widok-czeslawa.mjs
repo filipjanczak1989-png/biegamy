@@ -15,8 +15,8 @@ const ZRODLO={lokalna:'z Twoich danych',model:'wygenerowane przez model',brak:''
 const CZESCI={fakt:'Fakty',hipoteza:'Hipoteza',brak:'Czego brakuje',rekomendacja:'Rekomendacja',uwaga:'Uwaga',granica:'Granice interpretacji'}
 // Te same numery co w czeslaw/kryzys.mjs. Pilnuje tego czeslaw-kryzys.test.mjs.
 const TELEFONY={'112':'112','800 70 2222':'800702222','116 111':'116111'}
-// Publikacje pod kartą wiedzy. Silnik podaje samo oznaczenie, a adres powstaje tutaj i prowadzi tylko w te trzy miejsca.
-const PUBLIKACJE={pubmed:['PubMed ',/^\d{4,9}$/,n=>'https://pubmed.ncbi.nlm.nih.gov/'+n+'/'],pmc:['',/^PMC\d{4,9}$/,n=>'https://pmc.ncbi.nlm.nih.gov/articles/'+n+'/'],doi:['DOI ',/^10\.\d{4,9}\/[\w.()-]+$/,n=>'https://doi.org/'+n]}
+// Publikacje pod kartą wiedzy: numer do wpisania w PubMed, bez odnośnika. One nie zna żadnych obcych adresów i nikomu nie zdradza, o co ktoś pyta.
+const publikacja=z=>z.replace(/^pubmed:/,'PubMed ').replace(/^pmc:/,'').replace(/^doi:/,'DOI ')
 const DNI_TYGODNIA=['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'],W_DNIU=['w niedzielę','w poniedziałek','we wtorek','w środę','w czwartek','w piątek','w sobotę']
 const DZIEN_W_LINII=/^(poniedziałek|wtorek|środa|czwartek|piątek|sobota|niedziela): /
 const BLEDY={'400':'Tego pytania nie da się wysłać. Skróć je albo usuń nietypowe znaki.','403':'Ta rola nie ma dostępu do Wiesława.','409':'Dane zmieniły się w międzyczasie. Odśwież widok.',
@@ -153,13 +153,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
       for(const z of [edukacja.prosto,edukacja.glebiej])if(!String(tekst).includes(z))el(w,'p',z)
       el(w,'p','Przydaje się, '+edukacja.kiedy+(String(tekst).includes(edukacja.ograniczenia)?'':' '+edukacja.ograniczenia))
       el(w,'p','Co się mierzy: '+edukacja.metryki+'. Pewność dowodów: '+edukacja.pewnosc+'.')
-      const l=el(w,'p')
-      for(const z of edukacja.zrodla){
-        const i=z.indexOf(':'),[nazwa,wzor,adres]=PUBLIKACJE[z.slice(0,i)]??[],n=z.slice(i+1)
-        if(!wzor?.test(n))continue
-        const a=el(l,'a',nazwa+n)
-        a.href=adres(n);a.target='_blank';a.rel='noreferrer noopener'
-      }
+      el(w,'p','Publikacje: '+edukacja.zrodla.map(publikacja).join(', ')+'.')
     }
     // Tylko w warsztacie na własnym komputerze (BM_WIESLAW_WARSZTAT): co zostało przeczytane i ile to trwało.
     if(diagnostyka){

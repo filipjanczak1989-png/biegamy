@@ -1,6 +1,6 @@
 # Fundament Wiesława po włączeniu do wspólnego wydania
 
-Dostawa Astry z gałęzi `codex/astra-intelligence-foundation`, `f3cbb67922895421c20d3bfd8f3b7412eea254ed`, a po niej `0c1effa2406ab13201de0b9b12f520b47c700ec8`. Pozostałe dokumenty w tym katalogu opisują stan z tej gałęzi. Tu jest tylko to, co przy łączeniu wygląda inaczej.
+Dostawa Astry z gałęzi `codex/astra-intelligence-foundation`, `f3cbb67922895421c20d3bfd8f3b7412eea254ed`, a po niej `0c1effa2406ab13201de0b9b12f520b47c700ec8` i `64568fb8c2687000ddf90a087d355cc5d3ad9686`. Pozostałe dokumenty w tym katalogu opisują stan z tej gałęzi. Tu jest tylko to, co przy łączeniu wygląda inaczej.
 
 ## Zostało bez zmian
 
@@ -18,12 +18,10 @@ Dostawa Astry z gałęzi `codex/astra-intelligence-foundation`, `f3cbb6792289542
 | Osobne odpowiedzi dla ostatniego biegu, tygodnia i celu | Odpowiadają dotychczasowe reguły, które mówią więcej | Dwie drogi do tej samej liczby prędzej czy później się rozjadą |
 | Rozmowa, w której silnik przeczytał dane o zdrowiu, nie trafia do historii | Nie trafia wtedy, gdy dane o zdrowiu są w odpowiedzi. Astra doszła do tego samego w `0c1effa2` | Z historii znikały zwykłe pytania, na przykład „To co byś zmienił?”. Trzy starsze próby pilnują, że żadna odpowiedź ze zdrowiem nie zostaje |
 | Ostrożność po objawie w samym silniku | Dołączona do reguł w `glos.mjs`, więc działa na każdym ekranie | Doszły „nie odpuszczę”, „dobiegnę do domu?” i żart po alarmie |
-| Adresy publikacji w katalogu silnika | W kartach są oznaczenia, a odnośnik składa ekran i tylko do trzech miejsc. W `0c1effa2` tak samo, dla samych numerów PubMed | Silnik nie zna adresów sieciowych. Pilnuje tego `czeslaw-router.test.mjs` |
+| Odnośniki do publikacji | Sam numer publikacji, bez odnośnika. Astra zdecydowała tak samo w `64568fb8` | One nie zna obcych adresów, więc nikomu nie zdradza, o co ktoś pyta. Pilnuje tego `czeslaw-router.test.mjs` |
 | Karty pisane językiem opracowania | Krótsze zdania. Granica pada raz, a nie przy każdym „rozwiń” | Wiesław mówi do człowieka |
 
 ## Publikacje
-
-Odnośnik otwiera człowiek, w nowej karcie. One niczego tam nie wysyła, a strona wydawcy nie dowiaduje się, skąd ktoś przyszedł. Polityka prywatności dla rozmów z Wiesławem ma o tym powiedzieć jednym zdaniem.
 
 Dziewiętnaście kart powołuje się na osiemnaście publikacji. 26 grudnia sprawdziliśmy w wyszukiwarce numery 20861519, 30427900, 32899777, 37071283, 37462761 i 37474743 oraz artykuły PMC10771621 i 10.3389/fspor.2026.1843803. Zgadzają się z tym, co mówią karty.
 

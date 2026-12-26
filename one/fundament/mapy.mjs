@@ -2,8 +2,8 @@ import {writeFileSync} from 'node:fs'
 import {ODCZYTY,PROPOZYCJE} from '../czeslaw/narzedzia.mjs'
 import {wiedza} from '../czeslaw/wiedza.mjs'
 const zapisz=(plik,s)=>writeFileSync(new URL(plik+'.md',import.meta.url),s.trim()+'\n')
-zapisz('WIEDZA','# Wiedza sportowa · '+wiedza.length+' kart\n\n'+new Set(wiedza.map(x=>x.dzial)).size+' działów. Autorskie objaśnienia edukacyjne. Pewność to ocena redakcyjna ogólnej zasady, niezależna od oceny zdrowia konkretnej osoby. Linki prowadzą do rekordów publikacji. Daty dotyczą przeglądu treści karty.\n\n'+wiedza.map(w=>[
- '## '+w.dzial+' · '+w.nazwa,'Kod `'+w.id+'` · '+w.przejrzano+' · pewność '+w.pewnosc,w.prosto,w.glebiej,'**Zastosowanie** '+w.kiedy,'**Ograniczenia** '+w.ograniczenia,'**Wskaźniki** '+w.metryki,w.zrodla.map(z=>{const i=z.indexOf(':'),n=z.slice(i+1);return '['+({pubmed:'PubMed ',pmc:'',doi:'DOI '})[z.slice(0,i)]+n+']('+({pubmed:'https://pubmed.ncbi.nlm.nih.gov/',pmc:'https://pmc.ncbi.nlm.nih.gov/articles/',doi:'https://doi.org/'})[z.slice(0,i)]+n+')'}).join(' · ')
+zapisz('WIEDZA','# Wiedza sportowa · '+wiedza.length+' kart\n\n'+new Set(wiedza.map(x=>x.dzial)).size+' działów. Autorskie objaśnienia edukacyjne. Pewność to ocena redakcyjna ogólnej zasady, niezależna od oceny zdrowia konkretnej osoby. Pod kartą stoją numery publikacji, bez odnośników. Daty dotyczą przeglądu treści karty.\n\n'+wiedza.map(w=>[
+ '## '+w.dzial+' · '+w.nazwa,'Kod `'+w.id+'` · '+w.przejrzano+' · pewność '+w.pewnosc,w.prosto,w.glebiej,'**Zastosowanie** '+w.kiedy,'**Ograniczenia** '+w.ograniczenia,'**Wskaźniki** '+w.metryki,w.zrodla.map(z=>z.replace(/^pubmed:/,'PubMed ').replace(/^pmc:/,'').replace(/^doi:/,'DOI ')).join(' · ')
 ].join('\n\n')).join('\n\n'))
 const kod=f=>'\n\n```js\n'+String(f)+'\n```\n'
 zapisz('NARZEDZIA',`# Katalog One · ${Object.keys(ODCZYTY).length} odczytów i ${Object.keys(PROPOZYCJE).length} propozycji
