@@ -457,7 +457,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         stan={wariant:rozm.nastepny,temat:w.zrodlo!=='brak'?rozm.temat??stan?.temat??null:stan?.temat??null,kiedy:rozm.kiedy??(rozm.zKontekstu?stan?.kiedy??null:null),wybor,tryb:trybWyboru,watek:rozm.wpis?{co:'wpis',dzien:rozm.wpis,dystans:null}:w.pusta||w.dopytanie?rozm.watek:watekZ(p,dzis,rozm.watek)}
         if(!w.zdrowie){
           stan.pojecie=rozm.pojecie
-          stan.odczyty=zakres.slad().zrodla.map(n=>n==='ostatnie-treningi'?'dziennik treningów':n.replaceAll('-',' '))
+          stan.odczyty=zakres.slad().zrodla.filter(n=>!ODCZYTY[n].zdrowie).map(n=>n==='ostatnie-treningi'?'dziennik treningów':n.replaceAll('-',' '))
           stan.bieg=w.zrodlo==='lokalna'&&zakres.slad().zrodla.includes('ostatnie-treningi')&&/bieg/.test(rozm.slowa)
           stan.poprzedni=stan.temat!==przed?.temat?przed?.temat:przed?.poprzedni
         }
@@ -514,7 +514,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       const ogolna=o.pamiec!=='ogolna'||cel===null&&!wymieniaOsobe(q.tekst+' '+wynik.tresc,ktx)
       const slad=zakres.slad()
       slady.set(wynik,{...slad,kartaWiedzy,intencja:wynik.zdrowie?'Bezpieczeństwo':intencja??(wynik.propozycja?'Propozycja':wynik.dopytanie?'Doprecyzowanie':TEMATY[tematy(N.kanon)[0]?.temat]?.nazwa??slad.narzedzia[0]??'Rozmowa'),kontrola:kontrola??'Reguły One · bez kontroli pełnej treści'})
-      if(o.pamiec&&!slad.zdrowie&&!wynik.zdrowie&&!ulotna&&ogolna){
+      if(o.pamiec&&!wynik.zdrowie&&!ulotna&&ogolna){
         rozmowy.dopisz(k,q.osobowosc,'czlowiek',q.tekst)
         rozmowy.dopisz(k,q.osobowosc,'czeslaw',wynik.tresc,wynik.zrodlo)
       }

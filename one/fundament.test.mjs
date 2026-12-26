@@ -8,7 +8,7 @@ const ctx=kontekstPytania(async n=>n==='cel-tygodnia'?{metry:30000,wersja:3}:nul
 test('Wiedza publiczna i granice',()=>{
  assert.equal(new Set(wiedza.map(w=>w.dzial)).size,18)
  for(const x of wiedza){
-  assert.ok(Object.values(x).every(Boolean)&&x.zrodla.every(z=>/^https:\/\/pubmed.ncbi.nlm.nih.gov\/\d+\/$/.test(z)))
+  assert.ok(Object.values(x).every(Boolean)&&x.zrodla.every(z=>Number.isSafeInteger(z)&&z>0))
   assert.equal(edukacja('Rozwiń',x.id).id,x.id)
  }
  assert.equal(edukacja('Wyjaśnij mój ból po interwałach'),null)

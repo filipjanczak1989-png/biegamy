@@ -148,9 +148,10 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
         const x=w.edukacja,d=el(rozmowa.lastElementChild,'details','','wi-zrodlo')
         el(d,'summary',x.nazwa+' · źródła i zastosowanie')
         for(const v of [x.glebiej,x.kiedy,'Wskaźniki · '+x.metryki,'Pewność '+x.pewnosc+' · '+x.sprawdzono])el(d,'p',v)
-        for(const url of x.zrodla){
-          const a=el(d,'a','PubMed '+url.split('/').at(-2)+' ↗ ')
-          a.href=url;a.target='_blank';a.rel='noreferrer noopener'
+        for(const pmid of x.zrodla){
+          if(!Number.isSafeInteger(pmid)||pmid<1)continue
+          const a=el(d,'a','PubMed '+pmid+' ↗ ')
+          a.href='https://pubmed.ncbi.nlm.nih.gov/'+pmid+'/';a.target='_blank';a.rel='noreferrer noopener'
         }
       }
       if(w.diagnostyka){

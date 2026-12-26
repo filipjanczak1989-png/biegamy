@@ -3,7 +3,7 @@ import {ODCZYTY,PROPOZYCJE} from '../czeslaw/narzedzia.mjs'
 import {wiedza} from '../czeslaw/wiedza.mjs'
 const zapisz=(plik,s)=>writeFileSync(new URL(plik+'.md',import.meta.url),s.trim()+'\n')
 zapisz('WIEDZA','# Wiedza sportowa · '+wiedza.length+' kart\n\n'+new Set(wiedza.map(x=>x.dzial)).size+' działów. Autorskie objaśnienia edukacyjne. Pewność to ocena redakcyjna ogólnej zasady, niezależna od oceny zdrowia konkretnej osoby. Linki prowadzą do rekordów publikacji. Daty dotyczą przeglądu źródeł.\n\n'+wiedza.map(w=>[
- '## '+w.dzial+' · '+w.nazwa,'Kod `'+w.id+'` · '+w.sprawdzono+' · pewność '+w.pewnosc,w.prosto,w.glebiej,'**Zastosowanie** '+w.kiedy,'**Ograniczenia** '+w.ograniczenia,'**Wskaźniki** '+w.metryki,w.zrodla.map(z=>'[PubMed '+z.split('/').at(-2)+']('+z+')').join(' · ')
+ '## '+w.dzial+' · '+w.nazwa,'Kod `'+w.id+'` · '+w.sprawdzono+' · pewność '+w.pewnosc,w.prosto,w.glebiej,'**Zastosowanie** '+w.kiedy,'**Ograniczenia** '+w.ograniczenia,'**Wskaźniki** '+w.metryki,w.zrodla.map(z=>'[PubMed '+z+'](https://pubmed.ncbi.nlm.nih.gov/'+z+'/)').join(' · ')
 ].join('\n\n')).join('\n\n'))
 const kod=f=>'\n\n```js\n'+String(f)+'\n```\n'
 zapisz('NARZEDZIA',`# Katalog One · ${Object.keys(ODCZYTY).length} odczytów i ${Object.keys(PROPOZYCJE).length} propozycji

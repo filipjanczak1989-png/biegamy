@@ -80,7 +80,7 @@ const wpisy=[
 ]
 export const wiedza=Object.freeze(wpisy.map(([id,dzial,nazwa,,prosto,glebiej,kiedy,ograniczenia,metryki,ref,pewnosc,...inne])=>Object.freeze({
  id,dzial,nazwa,prosto,glebiej,kiedy,ograniczenia,metryki,pewnosc,sprawdzono:'2026-12-26',
- zrodla:Object.freeze([ref,...inne].map(n=>'https://pubmed.ncbi.nlm.nih.gov/'+n+'/'))
+ zrodla:Object.freeze([ref,...inne])
 })))
 export function edukacja(tekst,poprzedni){
  const t=plaski(tekst).trim()
@@ -91,5 +91,5 @@ export function edukacja(tekst,poprzedni){
  const w=wiedza.find(x=>x.id===temat)
  if(!w)return null
  const cytat=/zrod|skad|z czego wynika/.test(t)
- return {id:w.id,tresc:cytat?w.nazwa+' · '+w.zrodla.join(' ')+' · weryfikacja '+w.sprawdzono+'. Pewność '+w.pewnosc+'.':(dalszy&&!/prosciej|po ludzku/.test(t)||/szczegol|zaawans|ftp/.test(t)?w.glebiej:w.prosto)+' '+w.ograniczenia}
+ return {id:w.id,tresc:cytat?w.nazwa+' · PubMed '+w.zrodla.join(', ')+' · weryfikacja '+w.sprawdzono+'. Pewność '+w.pewnosc+'.':(dalszy&&!/prosciej|po ludzku/.test(t)||/szczegol|zaawans|ftp/.test(t)?w.glebiej:w.prosto)+' '+w.ograniczenia}
 }
