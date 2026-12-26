@@ -27,6 +27,8 @@ function celSesji(){
 window.addEventListener('message',e=>{
   if(parent===window||e.source!==parent||e.origin!==location.origin||e.data?.typ!=='planWorld')return
   odcinki=e.data.odcinki??[]
+  $('planPF').disabled=!odcinki.length||!swiat||arenaOd!==null
+  $('planPF').title=odcinki.length?'Uruchom odcinki z One':'Brak odcinków na dziś'
   $('format').querySelector('[value=plan]').disabled=!odcinki.length
   $('dopasuj').hidden=!odcinki.length||$('format').value!=='plan'
   plan=String(e.data.plan).slice(0,100)
@@ -222,14 +224,23 @@ function mow(t,stan='skupienie',wazne=false){
   if(!document.hidden&&odstep>=0)powiedz(t)
   return true
 }
+function opisStartu(){
+ const dystans=Number($('etapy').value)*800
+ const nap=$('naped').value==='symulator'?'Symulacja':$('naped').selectedOptions[0].textContent
+ napis('opisPF',nap+' · '+dystans+' m'+($('format').value==='trening'?'':' · '+$('format').selectedOptions[0].textContent))
+}
 function ustaw(pomin=false){
+  $('info').hidden=false
   celSesji()
   atlas()
   const rower=$('tryb').value==='rower'
+  const inter=$('format').value==='interwaly'
+  for(const [id,tak] of [['rowerPF',rower],['biegPF',!rower&&!inter],['interPF',inter]])$(id).setAttribute('aria-pressed',String(tak))
   const sym=$('naped').options[1]
   sym.textContent=rower?'Trenażer • sym.':'Bieżnia • sym.'
   $('naped').options[2].disabled=rower
   if(rower&&$('naped').value==='ruch')$('naped').value='symulator'
+  opisStartu()
   $('skoki').hidden=$('tryb').value!=='przygoda'
   $('kadencja').max=rower?120:190
   $('kadencja').value=rower?80:150
@@ -315,6 +326,7 @@ window.addEventListener('message',e=>{
   }
   if(w?.typ==='arena'){
     arenaOd=performance.now()+w.za
+    for(const id of ['sportPF','skrotyPF','trasaPF'])$(id).hidden=true
     const startAreny=arenaOd
     for(const n of [3,2,1])if(w.za>=n*1000)setTimeout(()=>{
       if(arenaOd===startAreny&&g.s.stan!=='gra'&&!document.hidden&&startAreny>performance.now()&&!milczy())
@@ -559,6 +571,7 @@ function start(z=null){
   zatrzymaj()
   ostatni=0
   if(!$('ustawienia').hidden)$('obraz').click()
+  $('metaPF').hidden=true
   $('menu').hidden=true
   napis('swiatlo',$('pora').selectedOptions[0].textContent)
   document.body.classList.add('gra')
@@ -591,6 +604,14 @@ function start(z=null){
   $('dalej').textContent='Ruszamy!'
   wyswietl()
 }
+let nrZapisu=0
+window.addEventListener('message',e=>{
+ if(parent===window||e.source!==parent||e.origin!==location.origin)return
+ const d=e.data
+ if(d?.typ!=='stanWynikuWorld'||d.nr!==nrZapisu)return
+ napis('statusPF',d.stan==='ok'?'Zapisano w historii World w One.':d.stan==='brak'?'Bez potwierdzenia. Sprawdź profil w One.':'Brak połączenia. Ponawiam zapis. Zostań na ekranie.')
+ $('onePF').disabled=d.stan==='czeka'
+})
 function koniec(){
   if(!document.body.classList.contains('gra'))return
   const przedStop=[...trzymane]
@@ -598,6 +619,8 @@ function koniec(){
   zapiszPomiar()
   $('alarm').hidden=true
   fx.ciszej()
+  const dotyczy=arenaOd===null&&!wyprawa.punkt&&g.s.m>=1&&parent!==window
+  if(dotyczy)nrZapisu++
   g.akcja('stop')
   $('oszczedny').hidden=true
   zatrzymaj()
@@ -633,9 +656,25 @@ function koniec(){
     }
   }
   celSesji()
-  $('start').textContent='Zagraj ponownie'
+  $('start').textContent='Rozpocznij trening　→'
   const podsumowanie=relacja(g.s.m<800?'stop':wyprawa.droga.length===wyprawa.n?'meta':'postep')
   $('info').textContent+=' · '+podsumowanie
+  $('metaPF').hidden=false
+  $('info').hidden=true
+  $('konfiguracja').ontoggle=()=>{if($('konfiguracja').open)$('info').hidden=false}
+  $('konfiguracja').open=false
+  $('trasaPF').hidden=true
+  $('wybierzPF').setAttribute('aria-expanded','false')
+  $('onePF').hidden=parent===window
+  $('onePF').disabled=dotyczy
+  $('detalePF').hidden=true;$('pokazPF').setAttribute('aria-expanded','false')
+  napis('pokazPF','Zobacz podsumowanie')
+  napis('liczbyPF',(g.s.tryb==='rower'?'Rower':'Bieg')+' · '+$('metry').textContent+' · '+$('czas').textContent)
+  napis('detalePF',$('info').textContent)
+  napis('statusPF',dotyczy?'Czekam na zapis w One…':parent===window?'Trening wirtualny tylko w tym oknie.':wyprawa.punkt?'Wznowiony odcinek. Bez drugiego wpisu.':'Brak osobnego zapisu w One.')
+  napis('pozniejPF',zapisana?.punkt&&g.s.m<800?'Możesz wrócić do ostatniej pauzy.':zapisana&&!zapisana.punkt?'Możesz kontynuować wyprawę.':'Bez wznowienia tego odcinka.')
+  if(g.s.m>=800&&wyprawa.droga.length===wyprawa.n){zapisana=null;$('wznow').hidden=true}
+  $('menu').scrollTop=0
   if(zapis&&wyprawa.droga.length===wyprawa.n){
     $('kartka').hidden=false
     napis('kartka',(rekord?'★ Rekord odcinka · ':'✓ Meta · ')+wyprawa.n*800+' m wirtualnie · '+[...odkrycia].map(k=>miejsca[k]).join(' / '))
@@ -807,7 +846,7 @@ function klatka(t){
 async function uruchom(){
   const {krajobraz}=await import('./swiat.mjs')
   for(const n of dystanse)$('etapy').add(new Option(pl(n*.8)+' km · '+n+' × 800 m',n))
-  $('etapy').onchange=bezWlasnejTrasy
+  $('etapy').onchange=()=>{bezWlasnejTrasy();opisStartu()}
   $('szlak').addEventListener('change',bezWlasnejTrasy)
   $('pogoda').onchange=()=>{cykl=-1;pogoda()}
   $('wznow').onclick=()=>{if(zapisana?.punkt){
@@ -819,6 +858,7 @@ async function uruchom(){
     if(j!==undefined){$('szlak').selectedIndex=Number(j);$('szlak').onchange();bezWlasnejTrasy()}
   }
   for(const z of szlaki)$('szlak').add(new Option(z.nazwa,z.id))
+  if(arenaOd===null){$('tryb').value='trening';$('naped').value='symulator'}
   swiat=krajobraz(canvas)
   const trasa=id=>{
     document.body.dataset.trasa=id
@@ -876,6 +916,34 @@ async function uruchom(){
     return mow(t,stan)
   },cisza,wyslij,canvas,one:()=>odcinki,gra:()=>swiat,odswiez:()=>rysuj(0),dostep:()=>arenaOd===null&&!brakObrazu})
   $('start').disabled=false
+  $('planPF').disabled=!odcinki.length||arenaOd!==null
+  if(parent===window)$('planPF').hidden=true
+  $('onePF').onclick=()=>wyslij('powrotWorld',{})
+  $('pokazPF').onclick=()=>{
+   const p=$('detalePF')
+   p.hidden=!p.hidden;$('pokazPF').setAttribute('aria-expanded',String(!p.hidden))
+   napis('pokazPF',p.hidden?'Zobacz podsumowanie':'Zwiń podsumowanie')
+  }
+  $('wybierzPF').onclick=()=>{
+   const panel=$('trasaPF')
+   panel.hidden=!panel.hidden
+   $('wybierzPF').setAttribute('aria-expanded',String(!panel.hidden))
+   if(!panel.hidden){$('szlak').focus();panel.scrollIntoView({block:'nearest'})}
+  }
+  function szybki(tryb,format){
+   if(arenaOd!==null||brakObrazu)return
+   $('tryb').value=tryb;$('format').value=format;$('naped').value='symulator'
+   $('dopasuj').hidden=format!=='plan'
+   ustaw()
+  }
+  $('biegPF').onclick=()=>szybki('trening','trening')
+  $('rowerPF').onclick=()=>szybki('rower','trening')
+  $('interPF').onclick=()=>szybki('trening','interwaly')
+  $('format').addEventListener('change',()=>ustaw())
+  $('planPF').onclick=()=>{
+   if(!odcinki.length||arenaOd!==null||brakObrazu)return
+   szybki('trening','plan');$('dopasuj').click();$('start').click()
+  }
   $('start').onclick=()=>{komunikat='';start()}
   $('tryb').onchange=$('naped').onchange=$('bez').onchange=ustaw
   $('stroj').onchange=()=>rysuj(0)

@@ -19,3 +19,14 @@ body[data-tryb="PRIVACY"] #dalej{display:none}
 #lab5:not([hidden]){display:block;color:#9be7ce;background:#0a1a21;padding:.5em .8em;border-left:3px solid #54d6b3;font:600 clamp(13px,1.1vw,21px)/1.45 monospace;overflow-wrap:anywhere}
 #odbior5{font-size:.77em;color:#a6f2d2}
 #odbior5 button{font-size:1em;margin:.4em}
+#zgoda,#koniec{font-size:.87em;max-width:36em}
+#zgoda p{color:#c3d0e1;margin:.75em 0}
+#wlacz{background:#ff783e;color:#19130f}
+#popraw,#podglad{margin-top:.7em}
+#cisza[aria-pressed=true]{color:#9af7df}
+#stanKam{display:block;color:#9af7df}
+#dane[hidden]{display:none}
+@media(max-width:700px){header small,header #tryb{display:none}header button{font-size:14px;padding:.6em}header{flex-wrap:wrap}}
+
+#postep[hidden]{display:none}
+body:has(#zgoda:not([hidden])) #akcje button:first-child{background:#263549;color:white;font-size:1em}

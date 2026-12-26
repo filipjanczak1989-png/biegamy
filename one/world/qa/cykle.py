@@ -24,6 +24,7 @@ try:
     p.set_default_timeout(20000)
     expect(p.locator('#start')).to_be_enabled(timeout=20000)
     emit(browser=b.version,viewport=[w,h],renderer=p.evaluate("()=>{const gl=document.querySelector('canvas').getContext('webgl2');return gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL)}"))
+    if not p.locator('#konfiguracja').evaluate('e=>e.open'): p.locator('#konfiguracja > summary').click()
     p.select_option('#grafika','Low')
     p.select_option('#naped','klawisze')
     p.wait_for_timeout(1200)

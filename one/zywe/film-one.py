@@ -36,6 +36,8 @@ def world(b, kat):
         p.clock.install()
         p.goto(adres)
         for i, _ in enumerate(G.srodowiska(p)):
+            if not p.locator('#konfiguracja').evaluate('e=>e.open'): p.locator('#konfiguracja > summary').click()
+            if not p.locator('#trasaPF').is_visible(): p.locator('#wybierzPF').click()
             p.locator('#szlak').select_option(index=i)
             p.locator('#tryb').select_option('trening')
             p.locator('#naped').select_option('symulator')

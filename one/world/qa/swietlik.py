@@ -91,9 +91,11 @@ try:
       window.gpuName=gl.getParameter(gl.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL)
     }""")
     print(p.evaluate('gpuName'),b.version,flush=True)
+    if not p.locator('#konfiguracja').evaluate('e=>e.open'): p.locator('#konfiguracja > summary').click()
     p.select_option('#tryb','trening')
     p.select_option('#naped','symulator')
     for q in ['Potato','Low','Medium','High','Ultra']:
+        if not p.locator('#konfiguracja').evaluate('e=>e.open'): p.locator('#konfiguracja > summary').click()
         p.select_option('#grafika',q)
         p.wait_for_timeout(1200)
         p.screenshot(path=out/(q+'-menu.png'))

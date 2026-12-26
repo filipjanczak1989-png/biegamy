@@ -310,7 +310,6 @@ def trasa(b):
     pasek = gra.locator('#start').bounding_box()
     assert pasek['y'] + pasek['height'] <= 900, 'przycisk startu widać bez przewijania'
     gra.locator('#start').click()
-    gra.locator('[data-akcja=bieg]').click(delay=60)
     print('jezioro', biegnij(p, gra, 5))
     foto(p, 'jezioro')
     dzis(p)
@@ -527,6 +526,8 @@ def historia(b, serwer):
     a.locator('[data-drzwi=jezioro]').click()
     gra = a.frame_locator('iframe[title=World]')
     gra.locator('#start:not([disabled])').wait_for(timeout=90000)
+    gra.locator('#konfiguracja > summary').click()
+    gra.locator('#naped').select_option('klawisze')
     gra.locator('#start').click()
     gra.locator('[data-akcja=bieg]').click(delay=60)
     # Klawisz „+” podnosi cel do 22 km/h, więc odcinek trwa dwie minuty, a nie cztery.
