@@ -1,0 +1,67 @@
+(node:608520) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ zdanie o tym, że ktoś nie chce żyć: do kogo zadzwonić teraz, bez planu, bez oceny i bez obietnic (6.00767ms)
+✔ biegowa przesada dostaje odpowiedź na jedno i drugie, a zwykłe zdania nie uruchamiają niczego (0.918345ms)
+✔ telefony w oknie rozmowy są tymi z reguły, a każdy ma swój przycisk (1.431912ms)
+✔ serwer: pierwsza jest osoba, nie plan; rozmowa nie zostaje w historii, a potem długo nie ma żartów (2059.936592ms)
+✔ smutek, żałoba i depresja: człowiek przed treningiem, w obu rolach; o zawodniku trener dostaje zwykłą odpowiedź (1049.120769ms)
+(node:608595) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ zawroty głowy i podobne objawy: przerwanie wysiłku bez warunku, objaw nazwany, bez diagnozy (4.097333ms)
+✔ uraz bez bólu też zatrzymuje bieg, a zwykłe zdania nie uruchamiają ostrzeżenia (1.520623ms)
+✔ wspólny ekran każe się zatrzymać i nie zdradza objawu, a prywatne okno mówi wszystko (1.900363ms)
+✔ przez serwer: odpowiedź jest pilna, nie trafia do historii, nie zmienia planu, a przez kilka następnych pytań nie ma żartów (1696.400719ms)
+✔ trener pyta o zapisy bólu, a nie zgłasza objaw; zwykłe słowa podobne do urazu nie zatrzymują treningu (0.871415ms)
+(node:608605) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ dawne imię trenera nie wraca do kodu, stron ani dokumentów, a każdy wyjątek jest potrzebny (113.184157ms)
+✔ odmiana zostaje, nazwy techniczne też, a powtórzenie niczego nie zmienia (3.003069ms)
+✔ przypięte składniki wychodzą z serwera z obecnym imieniem, a Next działa dalej pod własną polityką skryptów (321.103797ms)
+✔ rozmowa: obecne imię, dawne i zdrobnienia dają tę samą odpowiedź, a dawna rozmowa zostaje słowo w słowo (3271.615943ms)
+(node:608651) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ niezależne karty po odwołaniu i odnowieniu zgody nie wykonują wcześniejszych zapisów (657.941754ms)
+✔ spóźniona odpowiedź ze skrzynki nie trafia do panelu po cofnięciu zgody (303.581273ms)
+✔ Po wycofaniu zgody nie pokazuj spóźnionej odpowiedzi • pomiary (573.074782ms)
+✔ Po wycofaniu zgody nie pokazuj spóźnionej odpowiedzi • historiaBiegow (533.518855ms)
+✔ Po wycofaniu zgody nie pokazuj spóźnionej odpowiedzi • sygnaly (388.955732ms)
+✔ Po wycofaniu zgody nie pokazuj spóźnionej odpowiedzi • otworzUwage (437.569106ms)
+✔ Ocena biegu • wycofanie udostępnienia unieważnia kartę trenera, pomiar pozostaje (453.183277ms)
+(node:608658) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ galeria w repozytorium jest dokładnie tym, co odpowiada silnik; żadna odpowiedź nie łamie kontraktu ani granic osobowości (232.542956ms)
+(node:608665) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ tożsamość i tryby: Wiesław, Wiesiek, Wiesiu; siedem trybów, domyślnie swojski z umiarkowanym humorem; każde ustawienie zmienia się osobno (2.794231ms)
+✔ prośby o sposób rozmowy: zdania z polecenia Dyrektora i ich odmiany; „dzisiaj” działa tylko w tej rozmowie; pytanie nie jest prośbą (5.640438ms)
+✔ Wiesław wie, kiedy nie żartować: trudna chwila dostaje otuchę bez liczb i bez żartu, a żart o wadze, wyglądzie, wieku i chorobie nie istnieje (5.256983ms)
+✔ silnik humoru: sytuacja z danych, ustawienia, powaga, odstęp, powierzchnia i to, co już padło, decydują razem; to nie jest losowanie (2.410865ms)
+✔ pamięć żartów: same identyfikatory, dwadzieścia ostatnich, sześćdziesiąt dni, osobno dla osoby; znika z kontem i na żądanie (1.981402ms)
+✔ zwykłe ludzkie zdania: pizza, buty, „a ty sam biegasz”, deszcz, rower, siłownia; z humorem i bez; reakcja na żart (3.909215ms)
+✔ wstęp i emocja: wstęp rzadko i nigdy przy powadze; emocja z zamkniętej listy, bez treści i bez danych o zdrowiu (1.828417ms)
+✔ silnik: „Jak mi poszło?” opowiada trening z liczb, a żart wynika z tego, co naprawdę było w danych (107.110077ms)
+✔ silnik: odstęp między żartami, brak powtórek, wyłączenie na życzenie i trudna chwila w środku rozmowy (57.059679ms)
+✔ prawdziwy serwer: ustawienia działają od razu i są w „Co Wiesław pamięta”; emocja wychodzi tylko z prezentacją; na lustrze trudna chwila i docinki nie padają (1629.434392ms)
+✔ dowcip na prośbę: za każdym razem inny, po wyczerpaniu wraca najdawniejszy; bez wagi, chorób i pieniędzy; prośba o ciszę to nie prośba o dowcip (1.193921ms)
+✔ żarty wyłącza każde zwykłe zdanie o tym; ustawienie przeżywa restart i nie dotyczy innej osoby (2181.516478ms)
+✔ Porównanie zachowuje wszystkie identyfikatory i klasyfikację punktu odbioru (8.734691ms)
+✔ Innowacje poza mianownikiem, zależności prowadzą do rzeczywistych wymagań (0.673423ms)
+(node:608757) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Genesis zna Regenerację jako rodzaj danych i jako zakres dla trenera, a migracje liczą na dawnej liście (2.034591ms)
+✔ obowiązujący tekst nie ma Regeneracji: nie ma jej na ekranie, nie da się na nią zgodzić ani dać jej trenerowi, a One jej nie przyjmuje (1938.062086ms)
+✔ z zatwierdzonym rozdziałem: zgoda z wersją, zapis, zmiana tekstu wymaga ponownego potwierdzenia, cofnięcie usuwa dane, historia zostaje (1486.89611ms)
+✔ zgody na AI: bez zatwierdzonego tekstu nie da się zgodzić i żadna zgoda nie jest ważna, nawet zapisana wprost w Genesis (1080.424936ms)
+✔ zgody na AI z tekstem próbnym: osobno dla celu, tylko sama osoba, wersja, ponowne potwierdzenie, cofnięcie i historia (823.908059ms)
+✔ tekst zgód na AI: projekt, miejsce do uzupełnienia, brak dostawcy i nieznany rozdział nie przechodzą (0.856894ms)
+✔ projekt zgód na AI dla prawnika: komplet siedmiu rozdziałów, a dopóki jest projektem, One go nie przyjmuje i nic go nie wczytuje (47.726652ms)
+✔ każdy cel bramy AI ma swoją zgodę w Genesis (0.289587ms)
+✔ początek okresu zakresu: pierwsze nadanie liczy od swojej chwili, ponowne nadanie ostro od swojej, a kolejny trener nie sięga przed swoją pierwszą zgodę (75.465701ms)
+ℹ tests 45
+ℹ suites 0
+ℹ pass 45
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 23517.372029

@@ -1,0 +1,35 @@
+(node:608507) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Jak mi wczoraj poszło? Ostatni wpis w dzienniku: 2026-12-22, bieg, 8 km, 45:00, 5:38/km. false
+Wyłącz wszystkie żarty. Chcę poważnych odpowiedzi. Jasne, bez żartów. Mówię samymi konkretami. Jak zatęsknisz, powiedz „możesz żartować”. false
+Jak mi wczoraj poszło? Ostatni wpis w dzienniku: 2026-12-22, bieg, 8 km, 45:00, 5:38/km. false
+Opowiedz dowcip. Pytam jednego, czemu stanął na trzydziestym kilometrze. A on: trenerze, ja nie stoję, ja czekam, aż nogi dobiegną. true
+✖ Wyłączenie i restart • główna odpowiedź, puenta, preferencje i ręczny bieg (2051.273829ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 2058.157431
+
+✖ failing tests:
+
+test at ../wynik/odmowa.mjs:5:1
+✖ Wyłączenie i restart • główna odpowiedź, puenta, preferencje i ręczny bieg (2051.273829ms)
+  AssertionError [ERR_ASSERTION]: The expression evaluated to a falsy value:
+  
+    assert.ok(!r.puenta&&!r.prezentacja.emocja.humor)
+  
+      at TestContext.<anonymous> (file:///workspace/GC/wynik/odmowa.mjs:29:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: false,
+    expected: true,
+    operator: '==',
+    diff: 'simple'
+  }

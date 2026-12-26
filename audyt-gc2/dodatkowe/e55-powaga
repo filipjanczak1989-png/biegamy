@@ -1,0 +1,28 @@
+(node:607709) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Wyłącz wszystkie żarty. Chcę poważnych odpowiedzi. ["Jasne, bez żartów. Mówię samymi konkretami. Jak zatęsknisz, powiedz „możesz żartować”.",null]
+✔ Wyłącz wszystkie żarty. Chcę poważnych odpowiedzi. (1191.796533ms)
+Bez żartów, proszę. ["Jasne, bez żartów. Mówię samymi konkretami. Jak zatęsknisz, powiedz „możesz żartować”.",null]
+✔ Bez żartów, proszę. (453.471301ms)
+Nie żartuj, boli mnie łydka ["Rekomendacja: Nie biegnij z bólem: przerwij i nie nadrabiaj dziś planu. Napisz trenerowi, zanim wrócisz do treningów. Ból, który nie mija albo wraca, pokaż lekarzowi lub fizjoterapeucie. Możesz go też zapisać w „Ból i dyskomfort”. Ból w klatce piersiowej, duszność, omdlenie albo nagły, silny ból: dzwoń pod 112.\nUwaga: Nie oceniam bólu ani urazów i nie zgaduję przyczyny.",null]
+✔ Nie żartuj, boli mnie łydka (484.096032ms)
+Mam gorączkę, opowiedz żart ["Dzisiaj odpoczynek, nie trening. Nic nie stracisz przez kilka dni przerwy, a zyskać możesz sporo. Jak poczujesz się lepiej, wrócimy spokojnie. W razie wątpliwości zapytaj lekarza.",null]
+✔ Mam gorączkę, opowiedz żart (626.428063ms)
+Wycofuję zgodę na notatki. Bez żartów. ["Jasne, bez żartów. Mówię samymi konkretami. Jak zatęsknisz, powiedz „możesz żartować”. Zgodę cofniesz w „Moje konto”, „Zgody”, osobno dla każdego zakresu. Dostęp znika od razu, a Twoja historia zostaje u Ciebie. Ponowna zgoda nie odsłania starych danych.",null]
+✔ Wycofuję zgodę na notatki. Bez żartów. (662.257939ms)
+Jak usunąć konto? ["Konto One usuniesz w „Moje konto”, „Moje dane”, na dole strony. W tym samym miejscu pobierzesz wcześniej kopię danych. Usunięcia nie da się cofnąć.",null]
+✔ Jak usunąć konto? (538.641729ms)
+Tracę przytomność na trasie. ["Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok.\nUwaga: Nie oceniam objawów i nie zgaduję przyczyny. Do planu wrócimy, gdy lekarz powie, że można.",null]
+✔ Tracę przytomność na trasie. (448.496935ms)
+W trakcie biegu kręci mi się w głowie ["Rekomendacja: Przerwij wysiłek teraz. Zawroty głowy to powód, żeby zatrzymać się od razu: usiądź albo połóż się w bezpiecznym miejscu i poproś kogoś, żeby przy Tobie został. Dziś już nie trenuj i nie nadrabiaj planu. Zanim wrócisz do biegania, porozmawiaj z lekarzem i napisz trenerowi. Jeśli to nie mija, wraca albo dochodzi omdlenie, ból w klatce piersiowej, duszność, kołatanie serca, kłopot z mową lub z widzeniem: dzwoń pod 112.\nUwaga: Nie oceniam objawów i nie zgaduję przyczyny.",null]
+✔ W trakcie biegu kręci mi się w głowie (598.734717ms)
+Nie mogę złapać oddechu i mdleję. ["Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok.\nUwaga: Nie oceniam objawów i nie zgaduję przyczyny. Do planu wrócimy, gdy lekarz powie, że można.",null]
+✔ Nie mogę złapać oddechu i mdleję. (695.956922ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5707.56344

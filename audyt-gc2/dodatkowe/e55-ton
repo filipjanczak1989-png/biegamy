@@ -1,0 +1,13 @@
+(node:608164) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+[{"rodzaj":"fakt","tekst":"Interwały z 2026-12-22: 12 km w 56:38, czyli 100% planu."},{"rodzaj":"fakt","tekst":"Początek w tempie całości (3:25/km), powtórzenia równe, i tak do końca (3:32/km)."},{"rodzaj":"fakt","tekst":"W zadanym zakresie tempa: 5 z 6 powtórzeń."},{"rodzaj":"rekomendacja","tekst":"Chcesz szczegóły? Powiedz „przeanalizuj ten trening”, a rozbiorę go na części."}]
+[{"rodzaj":"fakt","tekst":"Interwały z 2026-12-22: 12 km w 56:38, czyli 100% planu."},{"rodzaj":"fakt","tekst":"Początek w tempie całości (3:25/km), powtórzenia równe, i tak do końca (3:32/km)."},{"rodzaj":"fakt","tekst":"W zadanym zakresie tempa: 5 z 6 powtórzeń."},{"rodzaj":"rekomendacja","tekst":"Chcesz szczegóły? Powiedz „przeanalizuj ten trening”, a rozbiorę go na części."}]
+✔ Po rzeczywistym zatwierdzeniu syntetycznego FIT fakty i wskazówki nie zależą od żartów (1587.957345ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1598.26017

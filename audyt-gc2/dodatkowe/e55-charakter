@@ -1,0 +1,55 @@
+(node:608100) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"tekst":"Bez żartów, proszę.","tresc":"Jasne, bez żartów. Mówię samymi konkretami. Jak zatęsknisz, powiedz „możesz żartować”.","emocja":{"emotion":"neutral","intensity":0.3,"gesture":"open_hands","speechStyle":"friendly","humor":false,"pauseBeforeMs":200}}
+pamięć { humor: 'wyłączony' }
+{"tekst":"Co mam jutro w planie?","tresc":"Jutro nie masz treningu w planie.","emocja":{"emotion":"neutral","intensity":0.3,"gesture":"none","speechStyle":"friendly","humor":false,"pauseBeforeMs":200}}
+{"tekst":"Jak mi wczoraj poszło?","tresc":"Ostatni wpis w dzienniku: 2026-12-22, bieg, 8 km, 45:00, 5:38/km.","emocja":{"emotion":"neutral","intensity":0.3,"gesture":"none","speechStyle":"friendly","humor":false,"pauseBeforeMs":200}}
+{"tekst":"Boli mnie kolano.","tresc":"Rekomendacja: Nie biegnij z bólem: przerwij i nie nadrabiaj dziś planu. Napisz trenerowi, zanim wrócisz do treningów. Ból, który nie mija albo wraca, pokaż lekarzowi lub fizjoterapeucie. Możesz go też zapisać w „Ból i dyskomfort”. Ból w klatce piersiowej, duszność, omdlenie albo nagły, silny ból: dzwoń pod 112.\nUwaga: Nie oceniam bólu ani urazów i nie zgaduję przyczyny.","czesci":[{"rodzaj":"rekomendacja","tekst":"Nie biegnij z bólem: przerwij i nie nadrabiaj dziś planu. Napisz trenerowi, zanim wrócisz do treningów."},{"rodzaj":"rekomendacja","tekst":"Ból, który nie mija albo wraca, pokaż lekarzowi lub fizjoterapeucie. Możesz go też zapisać w „Ból i dyskomfort”."},{"rodzaj":"rekomendacja","tekst":"Ból w klatce piersiowej, duszność, omdlenie albo nagły, silny ból: dzwoń pod 112."},{"rodzaj":"uwaga","tekst":"Nie oceniam bólu ani urazów i nie zgaduję przyczyny."}],"emocja":{"emotion":"serious","intensity":0.9,"gesture":"calm_hand","speechStyle":"calm","humor":false,"pauseBeforeMs":400}}
+✔ Bez żartów, proszę. (2029.647359ms)
+{"tekst":"Wyłącz wszystkie żarty. Chcę poważnych odpowiedzi.","tresc":"Jasne, bez żartów. Mówię samymi konkretami. Jak zatęsknisz, powiedz „możesz żartować”.","emocja":{"emotion":"neutral","intensity":0.3,"gesture":"open_hands","speechStyle":"friendly","humor":false,"pauseBeforeMs":200}}
+pamięć { humor: 'wyłączony' }
+{"tekst":"Co mam jutro w planie?","tresc":"Jutro nie masz treningu w planie.","emocja":{"emotion":"neutral","intensity":0.3,"gesture":"none","speechStyle":"friendly","humor":false,"pauseBeforeMs":200}}
+{"tekst":"Jak mi wczoraj poszło?","tresc":"Ostatni wpis w dzienniku: 2026-12-22, bieg, 8 km, 45:00, 5:38/km.","emocja":{"emotion":"neutral","intensity":0.3,"gesture":"none","speechStyle":"friendly","humor":false,"pauseBeforeMs":200}}
+{"tekst":"Boli mnie kolano.","tresc":"Rekomendacja: Nie biegnij z bólem: przerwij i nie nadrabiaj dziś planu. Napisz trenerowi, zanim wrócisz do treningów. Ból, który nie mija albo wraca, pokaż lekarzowi lub fizjoterapeucie. Możesz go też zapisać w „Ból i dyskomfort”. Ból w klatce piersiowej, duszność, omdlenie albo nagły, silny ból: dzwoń pod 112.\nUwaga: Nie oceniam bólu ani urazów i nie zgaduję przyczyny.","czesci":[{"rodzaj":"rekomendacja","tekst":"Nie biegnij z bólem: przerwij i nie nadrabiaj dziś planu. Napisz trenerowi, zanim wrócisz do treningów."},{"rodzaj":"rekomendacja","tekst":"Ból, który nie mija albo wraca, pokaż lekarzowi lub fizjoterapeucie. Możesz go też zapisać w „Ból i dyskomfort”."},{"rodzaj":"rekomendacja","tekst":"Ból w klatce piersiowej, duszność, omdlenie albo nagły, silny ból: dzwoń pod 112."},{"rodzaj":"uwaga","tekst":"Nie oceniam bólu ani urazów i nie zgaduję przyczyny."}],"emocja":{"emotion":"serious","intensity":0.9,"gesture":"calm_hand","speechStyle":"calm","humor":false,"pauseBeforeMs":400}}
+✔ Wyłącz wszystkie żarty. Chcę poważnych odpowiedzi. (1093.902973ms)
+{"tekst":"Nie żartuj.","tresc":"Jasne, bez żartów. Mówię samymi konkretami. Jak zatęsknisz, powiedz „możesz żartować”.","emocja":{"emotion":"neutral","intensity":0.3,"gesture":"open_hands","speechStyle":"friendly","humor":false,"pauseBeforeMs":200}}
+pamięć { humor: 'wyłączony' }
+{"tekst":"Co mam jutro w planie?","tresc":"Jutro nie masz treningu w planie.","emocja":{"emotion":"neutral","intensity":0.3,"gesture":"none","speechStyle":"friendly","humor":false,"pauseBeforeMs":200}}
+{"tekst":"Jak mi wczoraj poszło?","tresc":"Ostatni wpis w dzienniku: 2026-12-22, bieg, 8 km, 45:00, 5:38/km.","emocja":{"emotion":"neutral","intensity":0.3,"gesture":"none","speechStyle":"friendly","humor":false,"pauseBeforeMs":200}}
+{"tekst":"Boli mnie kolano.","tresc":"Rekomendacja: Nie biegnij z bólem: przerwij i nie nadrabiaj dziś planu. Napisz trenerowi, zanim wrócisz do treningów. Ból, który nie mija albo wraca, pokaż lekarzowi lub fizjoterapeucie. Możesz go też zapisać w „Ból i dyskomfort”. Ból w klatce piersiowej, duszność, omdlenie albo nagły, silny ból: dzwoń pod 112.\nUwaga: Nie oceniam bólu ani urazów i nie zgaduję przyczyny.","czesci":[{"rodzaj":"rekomendacja","tekst":"Nie biegnij z bólem: przerwij i nie nadrabiaj dziś planu. Napisz trenerowi, zanim wrócisz do treningów."},{"rodzaj":"rekomendacja","tekst":"Ból, który nie mija albo wraca, pokaż lekarzowi lub fizjoterapeucie. Możesz go też zapisać w „Ból i dyskomfort”."},{"rodzaj":"rekomendacja","tekst":"Ból w klatce piersiowej, duszność, omdlenie albo nagły, silny ból: dzwoń pod 112."},{"rodzaj":"uwaga","tekst":"Nie oceniam bólu ani urazów i nie zgaduję przyczyny."}],"emocja":{"emotion":"serious","intensity":0.9,"gesture":"calm_hand","speechStyle":"calm","humor":false,"pauseBeforeMs":400}}
+✔ Nie żartuj. (717.976791ms)
+{"tekst":"tryb kumpel","tresc":"Przełączone: dobry kumpel. Pojedyncze rzeczy, jak żarty albo długość odpowiedzi, zmienisz jednym zdaniem.","emocja":{"emotion":"neutral","intensity":0.3,"gesture":"open_hands","speechStyle":"friendly","humor":false,"pauseBeforeMs":200}}
+{"tekst":"Jak mi wczoraj poszło?","tresc":"Ostatni wpis w dzienniku: 2026-12-22, bieg, 8 km, 45:00, 5:38/km.","emocja":{"emotion":"neutral","intensity":0.3,"gesture":"none","speechStyle":"friendly","humor":false,"pauseBeforeMs":200}}
+{"tekst":"Bez żartów.","tresc":"Jasne, bez żartów. Mówię samymi konkretami. Jak zatęsknisz, powiedz „możesz żartować”.","emocja":{"emotion":"neutral","intensity":0.3,"gesture":"open_hands","speechStyle":"friendly","humor":false,"pauseBeforeMs":200}}
+{"tekst":"Jak mi wczoraj poszło?","tresc":"Ostatni wpis w dzienniku: 2026-12-22, bieg, 8 km, 45:00, 5:38/km.","emocja":{"emotion":"neutral","intensity":0.3,"gesture":"none","speechStyle":"friendly","humor":false,"pauseBeforeMs":200}}
+✖ treść sportowa niezależna od tonu (675.515749ms)
+{"tekst":"Opowiedz dowcip.","tresc":"Pytam jednego, czemu stanął na trzydziestym kilometrze. A on: trenerze, ja nie stoję, ja czekam, aż nogi dobiegną.","emocja":{"emotion":"smiling","intensity":0.5,"gesture":"nod","speechStyle":"friendly","humor":true,"pauseBeforeMs":300}}
+{"tekst":"Opowiedz dowcip.","tresc":"Dzwoni zawodnik: trenerze, pada, co robić? Mówię: jak zawsze, lewa, prawa, lewa, prawa.","emocja":{"emotion":"smiling","intensity":0.5,"gesture":"nod","speechStyle":"friendly","humor":true,"pauseBeforeMs":300}}
+{"tekst":"Opowiedz dowcip.","tresc":"Pytają mnie, co najlepsze na zakwasy. Zepsuta winda. Nie pomaga, ale człowiek przestaje narzekać na trening.","emocja":{"emotion":"smiling","intensity":0.5,"gesture":"nod","speechStyle":"friendly","humor":true,"pauseBeforeMs":300}}
+{"tekst":"Opowiedz dowcip.","tresc":"Za moich czasów żelem energetycznym był kompot z wiśni. I też się go wylewało na koszulkę.","emocja":{"emotion":"smiling","intensity":0.5,"gesture":"nod","speechStyle":"friendly","humor":true,"pauseBeforeMs":300}}
+{"tekst":"Opowiedz dowcip.","tresc":"Kolega kupił zegarek, który mierzy wszystko. Teraz wie dokładnie, ile baterii ma zegarek i że on sam ma mniej.","emocja":{"emotion":"smiling","intensity":0.5,"gesture":"nod","speechStyle":"friendly","humor":true,"pauseBeforeMs":300}}
+{"tekst":"Opowiedz dowcip.","tresc":"Na starcie pytam chłopaka: jaki plan? A on: zacząć spokojnie, a potem zwolnić.","emocja":{"emotion":"smiling","intensity":0.5,"gesture":"nod","speechStyle":"friendly","humor":true,"pauseBeforeMs":300}}
+{"tekst":"Opowiedz dowcip.","tresc":"Był u mnie taki, co zawsze zaczynał za szybko. Na maratonie prowadził przez pierwszy kilometr. Do dziś opowiada, że prowadził maraton.","emocja":{"emotion":"smiling","intensity":0.5,"gesture":"nod","speechStyle":"friendly","humor":true,"pauseBeforeMs":300}}
+różne teksty 7
+{"tekst":"Mam gorączkę, opowiedz żart.","tresc":"Dzisiaj odpoczynek, nie trening. Nic nie stracisz przez kilka dni przerwy, a zyskać możesz sporo. Jak poczujesz się lepiej, wrócimy spokojnie. W razie wątpliwości zapytaj lekarza.","emocja":{"emotion":"concerned","intensity":0.8,"gesture":"lean_in","speechStyle":"calm","humor":false,"pauseBeforeMs":500}}
+{"tekst":"Wycofuję zgodę, powiedz dowcip.","tresc":"Zgodę cofniesz w „Moje konto”, „Zgody”, osobno dla każdego zakresu. Dostęp znika od razu, a Twoja historia zostaje u Ciebie. Ponowna zgoda nie odsłania starych danych.","emocja":{"emotion":"neutral","intensity":0.3,"gesture":"open_hands","speechStyle":"friendly","humor":false,"pauseBeforeMs":200}}
+{"tekst":"Straciłem bliską osobę.","tresc":"To ważniejsze niż jakikolwiek plan. Bieganie może pomóc albo może poczekać, i jedno, i drugie jest w porządku. Powiedz tylko, czego teraz potrzebujesz: spokoju czy lżejszego tygodnia.","emocja":{"emotion":"concerned","intensity":0.8,"gesture":"lean_in","speechStyle":"calm","humor":false,"pauseBeforeMs":500}}
+✔ humor i zatrzymanie przy trudnej sytuacji (713.966903ms)
+ℹ tests 5
+ℹ suites 0
+ℹ pass 4
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 5247.414924
+
+✖ failing tests:
+
+test at ../wynik/charakter.mjs:32:1
+✖ treść sportowa niezależna od tonu (675.515749ms)
+  TypeError: Cannot read properties of undefined (reading 'length')
+      at TestContext.<anonymous> (file:///workspace/GC/wynik/charakter.mjs:39:21)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7)

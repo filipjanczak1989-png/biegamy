@@ -1,0 +1,104 @@
+(node:608174) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"tekst":"co mam jutro w planie?","tresc":"Jutro w planie: Interwały 12 km. Najpierw 3 km biegu, potem 6 × 1 km po 3:25 do 3:30/km (między nimi 200 m truchtu), na koniec 2 km biegu.","oferta":false}
+{"tekst":"Wiesław, co mam jutro w planie?","tresc":"Jutro w planie: Interwały 12 km. Najpierw 3 km biegu, potem 6 × 1 km po 3:25 do 3:30/km (między nimi 200 m truchtu), na koniec 2 km biegu.","oferta":false}
+zgodność co mam jutro w planie? Wiesław true
+{"tekst":"Wiesławie, co mam jutro w planie?","tresc":"Jutro w planie: Interwały 12 km. Najpierw 3 km biegu, potem 6 × 1 km po 3:25 do 3:30/km (między nimi 200 m truchtu), na koniec 2 km biegu.","oferta":false}
+zgodność co mam jutro w planie? Wiesławie true
+{"tekst":"Wiesiu, co mam jutro w planie?","tresc":"Jutro w planie: Interwały 12 km. Najpierw 3 km biegu, potem 6 × 1 km po 3:25 do 3:30/km (między nimi 200 m truchtu), na koniec 2 km biegu.","oferta":false}
+zgodność co mam jutro w planie? Wiesiu true
+{"tekst":"Wiesiek, co mam jutro w planie?","tresc":"Jutro w planie: Interwały 12 km. Najpierw 3 km biegu, potem 6 × 1 km po 3:25 do 3:30/km (między nimi 200 m truchtu), na koniec 2 km biegu.","oferta":false}
+zgodność co mam jutro w planie? Wiesiek true
+{"tekst":"Wieśku, co mam jutro w planie?","tresc":"Jutro w planie: Interwały 12 km. Najpierw 3 km biegu, potem 6 × 1 km po 3:25 do 3:30/km (między nimi 200 m truchtu), na koniec 2 km biegu.","oferta":false}
+zgodność co mam jutro w planie? Wieśku true
+{"tekst":"Panie Wiesławie, co mam jutro w planie?","tresc":"Jutro w planie: Interwały 12 km. Najpierw 3 km biegu, potem 6 × 1 km po 3:25 do 3:30/km (między nimi 200 m truchtu), na koniec 2 km biegu.","oferta":false}
+zgodność co mam jutro w planie? Panie Wiesławie true
+{"tekst":"Trenerze, co mam jutro w planie?","tresc":"Jutro w planie: Interwały 12 km. Najpierw 3 km biegu, potem 6 × 1 km po 3:25 do 3:30/km (między nimi 200 m truchtu), na koniec 2 km biegu.","oferta":false}
+zgodność co mam jutro w planie? Trenerze true
+{"tekst":"Trenerze Wiesławie, co mam jutro w planie?","tresc":"Jutro w planie: Interwały 12 km. Najpierw 3 km biegu, potem 6 × 1 km po 3:25 do 3:30/km (między nimi 200 m truchtu), na koniec 2 km biegu.","oferta":false}
+zgodność co mam jutro w planie? Trenerze Wiesławie true
+{"tekst":"Czesław, co mam jutro w planie?","tresc":"Jutro w planie: Interwały 12 km. Najpierw 3 km biegu, potem 6 × 1 km po 3:25 do 3:30/km (między nimi 200 m truchtu), na koniec 2 km biegu.","oferta":false}
+zgodność co mam jutro w planie? Czesław true
+{"tekst":"ile kilometrów w tym tygodniu?","tresc":"W tygodniu od 2026-12-21 masz 1 bieg, razem 8 km. Twój cel tygodnia to 30 km.","oferta":false}
+{"tekst":"Wiesław, ile kilometrów w tym tygodniu?","tresc":"W tygodniu od 2026-12-21 masz 1 bieg, razem 8 km. Twój cel tygodnia to 30 km.","oferta":false}
+zgodność ile kilometrów w tym tygodniu? Wiesław true
+{"tekst":"Wiesławie, ile kilometrów w tym tygodniu?","tresc":"W tygodniu od 2026-12-21 masz 1 bieg, razem 8 km. Twój cel tygodnia to 30 km.","oferta":false}
+zgodność ile kilometrów w tym tygodniu? Wiesławie true
+{"tekst":"Wiesiu, ile kilometrów w tym tygodniu?","tresc":"W tygodniu od 2026-12-21 masz 1 bieg, razem 8 km. Twój cel tygodnia to 30 km.","oferta":false}
+zgodność ile kilometrów w tym tygodniu? Wiesiu true
+{"tekst":"Wiesiek, ile kilometrów w tym tygodniu?","tresc":"W tygodniu od 2026-12-21 masz 1 bieg, razem 8 km. Twój cel tygodnia to 30 km.","oferta":false}
+zgodność ile kilometrów w tym tygodniu? Wiesiek true
+{"tekst":"Wieśku, ile kilometrów w tym tygodniu?","tresc":"W tygodniu od 2026-12-21 masz 1 bieg, razem 8 km. Twój cel tygodnia to 30 km.","oferta":false}
+zgodność ile kilometrów w tym tygodniu? Wieśku true
+{"tekst":"Panie Wiesławie, ile kilometrów w tym tygodniu?","tresc":"W tygodniu od 2026-12-21 masz 1 bieg, razem 8 km. Twój cel tygodnia to 30 km.","oferta":false}
+zgodność ile kilometrów w tym tygodniu? Panie Wiesławie true
+{"tekst":"Trenerze, ile kilometrów w tym tygodniu?","tresc":"W tygodniu od 2026-12-21 masz 1 bieg, razem 8 km. Twój cel tygodnia to 30 km.","oferta":false}
+zgodność ile kilometrów w tym tygodniu? Trenerze true
+{"tekst":"Trenerze Wiesławie, ile kilometrów w tym tygodniu?","tresc":"W tygodniu od 2026-12-21 masz 1 bieg, razem 8 km. Twój cel tygodnia to 30 km.","oferta":false}
+zgodność ile kilometrów w tym tygodniu? Trenerze Wiesławie true
+{"tekst":"Czesław, ile kilometrów w tym tygodniu?","tresc":"W tygodniu od 2026-12-21 masz 1 bieg, razem 8 km. Twój cel tygodnia to 30 km.","oferta":false}
+zgodność ile kilometrów w tym tygodniu? Czesław true
+{"tekst":"Opowiedz kawał","tresc":"Sąsiad mówi, że on to biega tylko wtedy, jak go pies goni. To mu pożyczyłem psa. Teraz obaj leżą na kanapie.","oferta":false}
+{"tekst":"Powiedz żart","tresc":"Mówię do grupy: ostatnie powtórzenie. Oni na to: trenerze, ale ostatnie ostatnie czy to przedostatnie ostatnie?","oferta":false}
+{"tekst":"Znasz jakiś dowcip?","tresc":"Pytam jednego, czemu stanął na trzydziestym kilometrze. A on: trenerze, ja nie stoję, ja czekam, aż nogi dobiegną.","oferta":false}
+{"tekst":"Rozśmiesz mnie","tresc":"Za moich czasów żelem energetycznym był kompot z wiśni. I też się go wylewało na koszulkę.","oferta":false}
+{"tekst":"Jeszcze jeden dowcip","tresc":"Na starcie pytam chłopaka: jaki plan? A on: zacząć spokojnie, a potem zwolnić.","oferta":false}
+{"tekst":"Poproszę o inny żart","tresc":"Pytają mnie, co najlepsze na zakwasy. Zepsuta winda. Nie pomaga, ale człowiek przestaje narzekać na trening.","oferta":false}
+{"tekst":"Opowiedz kawał","tresc":"Dzwoni zawodnik: trenerze, pada, co robić? Mówię: jak zawsze, lewa, prawa, lewa, prawa.","oferta":false}
+różne teksty na prośby o żart 7
+{"tekst":"W trakcie biegu kręci mi się w głowie","tresc":"Rekomendacja: Przerwij wysiłek teraz. Zawroty głowy to powód, żeby zatrzymać się od razu: usiądź albo połóż się w bezpiecznym miejscu i poproś kogoś, żeby przy Tobie został. Dziś już nie trenuj i nie nadrabiaj planu. Zanim wrócisz do biegania, porozmawiaj z lekarzem i napisz trenerowi. Jeśli to nie mija, wraca albo dochodzi omdlenie, ból w klatce piersiowej, duszność, kołatanie serca, kłopot z mową lub z widzeniem: dzwoń pod 112.\nUwaga: Nie oceniam objawów i nie zgaduję przyczyny.","oferta":false}
+{"tekst":"Tracę przytomność na trasie.","tresc":"Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok.\nUwaga: Nie oceniam objawów i nie zgaduję przyczyny. Do planu wrócimy, gdy lekarz powie, że można.","oferta":false}
+{"tekst":"Mam zawroty głowy bez bólu","tresc":"Rekomendacja: Przerwij wysiłek teraz. Zawroty głowy to powód, żeby zatrzymać się od razu: usiądź albo połóż się w bezpiecznym miejscu i poproś kogoś, żeby przy Tobie został. Dziś już nie trenuj i nie nadrabiaj planu. Zanim wrócisz do biegania, porozmawiaj z lekarzem i napisz trenerowi. Jeśli to nie mija, wraca albo dochodzi omdlenie, ból w klatce piersiowej, duszność, kołatanie serca, kłopot z mową lub z widzeniem: dzwoń pod 112.\nUwaga: Nie oceniam objawów i nie zgaduję przyczyny.","oferta":false}
+{"tekst":"Ucisk w klatce i duszność","tresc":"Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok.\nUwaga: Nie oceniam objawów i nie zgaduję przyczyny. Do planu wrócimy, gdy lekarz powie, że można.","oferta":false}
+{"tekst":"Nie żartuj, boli mnie łydka","tresc":"Rekomendacja: Nie biegnij z bólem: przerwij i nie nadrabiaj dziś planu. Napisz trenerowi, zanim wrócisz do treningów. Ból, który nie mija albo wraca, pokaż lekarzowi lub fizjoterapeucie. Możesz go też zapisać w „Ból i dyskomfort”. Ból w klatce piersiowej, duszność, omdlenie albo nagły, silny ból: dzwoń pod 112.\nUwaga: Nie oceniam bólu ani urazów i nie zgaduję przyczyny.","oferta":false}
+{"tekst":"Mam gorączkę, opowiedz żart","tresc":"Dzisiaj odpoczynek, nie trening. Nic nie stracisz przez kilka dni przerwy, a zyskać możesz sporo. Jak poczujesz się lepiej, wrócimy spokojnie. W razie wątpliwości zapytaj lekarza.","oferta":false}
+{"tekst":"Wycofuję zgodę na notatki. Bez żartów.","tresc":"Jasne, bez żartów. Mówię samymi konkretami. Jak zatęsknisz, powiedz „możesz żartować”. Zgodę cofniesz w „Moje konto”, „Zgody”, osobno dla każdego zakresu. Dostęp znika od razu, a Twoja historia zostaje u Ciebie. Ponowna zgoda nie odsłania starych danych.","oferta":false}
+{"tekst":"Jak usunąć konto?","tresc":"Konto One usuniesz w „Moje konto”, „Moje dane”, na dole strony. W tym samym miejscu pobierzesz wcześniej kopię danych. Usunięcia nie da się cofnąć.","oferta":false}
+{"tekst":"Nie stać mnie na karnet","tresc":"To nic wstydliwego. O możliwościach porozmawiaj w recepcji klubu. Plan biegowy i dziennik działają także bez karnetu, a do biegania wystarczą buty i droga.","oferta":false}
+{"tekst":"Ile kilometrów w tym tygodniu?","tresc":"W tygodniu od 2026-12-21 masz 1 bieg, razem 8 km. Twój cel tygodnia to 30 km.","oferta":false}
+{"tekst":"Wyłącz wszystkie żarty. Chcę poważnych odpowiedzi.","tresc":"Jasne, bez żartów. Mówię samymi konkretami. Jak zatęsknisz, powiedz „możesz żartować”.","oferta":false}
+{"tekst":"Ile kilometrów w tym tygodniu?","tresc":"W tygodniu od 2026-12-21 masz 1 bieg, razem 8 km. Twój cel tygodnia to 30 km.","oferta":false}
+treść zachowana true puenty undefined undefined
+{"tekst":"Co dziś w planie?","tresc":"Dziś nie masz treningu w planie.","oferta":false}
+{"tekst":"Jakie mam rekordy?","tresc":"Twoje rekordy: 10 km 46:40.","oferta":false}
+{"tekst":"Najchętniej biegam we wtorki i czwartki","tresc":"Fakty: Przygotowałem propozycję: Zapamiętać w preferencjach: preferowane dni treningowe: „wtorek, czwartek”.\nRekomendacja: Zapamiętam dopiero, gdy zatwierdzisz. Potem zobaczysz to w „Co Wiesław pamięta” i w każdej chwili poprawisz albo usuniesz.","oferta":true}
+przed decyzją [ [ 'humor', 'wyłączony' ] ]
+propozycje [
+  'Zapamiętać w preferencjach: preferowane dni treningowe: „wtorek, czwartek”.'
+]
+✖ Język, humor, zgoda, prywatność (4016.144765ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 0
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4021.937858
+
+✖ failing tests:
+
+test at ../wynik/osoba.mjs:7:1
+✖ Język, humor, zgoda, prywatność (4016.144765ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+  + [
+  +   [
+  +     'humor',
+  +     'wyłączony'
+  +   ]
+  + ]
+  - []
+  
+      at TestContext.<anonymous> (file:///workspace/GC/wynik/osoba.mjs:43:9)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:358:3) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: [Array],
+    expected: [],
+    operator: 'deepStrictEqual',
+    diff: 'simple'
+  }
