@@ -450,6 +450,10 @@ test('usunięcie konta przez HTTP: wejście odcięte, dane znikają, pozostali p
     assert.ok((await wl({typ:'historiaKonta',konto:nr.ania})).every(h=>h.powod===null),'historia ról zostaje pod numerem')
   }
   await pozostali()
+  // Z pliku numer znika przy czyszczeniu bazy. Pamięć serwera, z której liczą raporty studia, też nie może go znać, i to bez czekania na restart.
+  const wizyty=s.wnetrze().p.obiekt(await wejdz('wiola','wlasciciel')).wizyty()
+  assert.ok(wizyty.some(w=>w.typ==='rezerwuj'&&w.klient.startsWith('byly-')),'wizyta zostaje pod losowym znakiem')
+  assert.ok(!JSON.stringify(wizyty).includes(nr.ania),'pamięć serwera')
   // Uśpiony profil tygodniowy też zniknął, a kolejny zapis One go nie przywraca.
   await s.ok('genesis',{typ:'nazwa',nazwa:'Ela Zostająca',klucz:'nn'},await wejdz('ela','zawodnik'))
   baza(s.pliki.serie,db=>assert.equal(dokumentSerii(db).profile.length,1))

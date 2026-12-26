@@ -135,6 +135,6 @@ export function srodowisko(t,{beta=null,tryby,docelowy=false,kody=false,moderuje
     for(const klient of klienci)await ok('przyznajWejscia',{klient,ile,wejscia:0},wlasciciel)
     return zajecia+'-'+data
   }
-  return {pliki,zgloszenia,nieprzewidziane,start,stop,post,ok,her,zaloguj,surowe,katalog:dir,adres:()=>origin,wejscie,dowod,zarejestruj,zetonDla,toz,cmd,termin,wydaj:konto=>bramka.wydaj(konto),zegarek:()=>straznik}
+  return {pliki,zgloszenia,nieprzewidziane,start,stop,post,ok,her,zaloguj,surowe,katalog:dir,adres:()=>origin,wejscie,dowod,zarejestruj,zetonDla,toz,cmd,termin,wydaj:konto=>bramka.wydaj(konto),zegarek:()=>straznik,wnetrze:()=>http.wnetrze}
 }
 
