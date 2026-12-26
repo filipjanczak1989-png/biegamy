@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import http from 'node:http'
+import net from 'node:net'
 import {once} from 'node:events'
 import {existsSync,readFileSync,writeFileSync,chmodSync,mkdtempSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
@@ -60,6 +61,20 @@ test('pośrednik izolacji blokuje i zapisuje każde żądanie, CONNECT i zwykłe
   assert.equal(await zapytaj({method:'GET',path:'http://przyklad.test/dane?x=1'}),403)
   assert.equal(await zapytaj({method:'CONNECT',path:'afqojgkaveykxbltxzwm.supabase.co:443'}),403)
   assert.deepEqual(p.zadania,[{metoda:'GET',host:'przyklad.test'},{metoda:'CONNECT',host:'afqojgkaveykxbltxzwm.supabase.co'}])
+  await p.zamknij()
+})
+
+test('przeglądarka, która zrywa połączenie z pośrednikiem, nie kończy całego odbioru',async()=>{
+  const p=await posrednik()
+  for(let i=0;i<20;i++){
+    const s=net.connect(p.port,'127.0.0.1')
+    await once(s,'connect')
+    s.write('CONNECT accounts.google.com:443 HTTP/1.1\r\nHost: accounts.google.com\r\n\r\n')
+    if(i%2)await once(s,'data')
+    s.resetAndDestroy()
+  }
+  await new Promise(r=>setTimeout(r,100))
+  assert.equal(p.zadania.length,20)
   await p.zamknij()
 })
 

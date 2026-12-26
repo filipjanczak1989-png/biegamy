@@ -103,6 +103,7 @@ Znalezione podczas prób na zamrożonym numerze. Poprawki są na osobnej gałęz
 | Pięć celowych błędów przy powtórzonym wysłaniu wykrywał tylko ruch z losowymi awariami. Na innym komputerze los wypadał inaczej i do dwóch przechodziło | zrobione. W nowej próbie ginie każda odpowiedź, więc wynik nie zależy od szybkości komputera | `one/niezawodnosc.test.mjs` |
 | Drugi pełny odbiór w tej samej kopii miał jeden czerwony test. Próby zostawiały pamięć podręczną Pythona, a dawny test o końcach linii ogląda każdy plik na dysku | zrobione. Próby uruchamiane przez bramkę już jej nie zapisują. Na `dca63a2a` przed drugim odbiorem trzeba usunąć katalogi `__pycache__` albo wziąć świeżą kopię | `one/convergence-siec.test.mjs` |
 | Z konta root na zwykłej maszynie trzynaście prób w Chromium czekało na przeglądarkę do końca limitu, bo Chrome wymaga wtedy `--no-sandbox` | zrobione. Dodaje to sama bramka. Na `dca63a2a` wskaż w `BM_CHROMIUM` skrót, który to robi | `one/convergence-siec.test.mjs` |
+| Gdy Chrome zerwał własne połączenie z pośrednikiem prób, kończył się cały zestaw, a nie jedna próba | zrobione | `one/convergence-siec.test.mjs` |
 | Długa jazda w World była sprawdzana tylko w dawnym laboratorium, które po trzydziestu minutach kończy sesję i zamyka grę. Żywe studio i Beta odnawiają logowanie | zrobione. 37 minut w żywym studiu, trzy odnowienia, gra została | `one/convergence/proba-dlugiej-sesji.py` |
 
 ## Co zostaje otwarte
