@@ -11,9 +11,9 @@ export function proba(i,org='bm'){
   rodzaj:'Społeczna',aktywnosc:'Biegi One',celM:100000,limitM:30000,start:'2026-12-01',koniec:'2026-12-31',
   prywatnosc:'Organizacja · od 3 osób',miejsce:i,styl:['Bursztyn','Laguna','Śliwka','Las'][i%4],znak:['Serce','Liść','Flaga','Słońce'][i%4]}}
 }
-export async function miasto(t,n=5,katalogProby=null){
+export async function miasto(t,n=5,katalogProby=null,zweryfikowane){
  t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-12-23T12:00:00Z')})
- const ulica={...proba(0),nazwa:nazwy[0],okno:{start:'2026-12-01',koniec:'2026-12-31'},siec:Array.from({length:n},(_,i)=>proba(i))}
+ const ulica={...proba(0),zweryfikowane,nazwa:nazwy[0],okno:{start:'2026-12-01',koniec:'2026-12-31'},siec:Array.from({length:n},(_,i)=>proba(i))}
  const powrot=katalogProby&&existsSync(join(katalogProby,'gotowe'))
  const s=srodowisko(t,{ulica,katalogProby,beta:'Zamknięta Beta'})
  const osoby={b2:[5,8,10,6,12,8,9,6],s1:[10],solo:[12]}

@@ -107,3 +107,16 @@ test('Pauza ukrywa wynik i wstrzymuje udział, wznowienie nie mnoży kilometrów
  await s.ok(typ,{op:'wyjdz',id},ja)
  assert.equal((await stan()).moj,false)
 })
+test('Zamknięta ulica · odczyt tylko po weryfikacji, zawsze w granicach progu i organizacji',async t=>{
+ const id='fabianka',cert={org:'inne',id,zatwierdzone:true,osob:3,metry:99000}
+ const {s,ja,admin}=await miasto(t,1,null,()=>cert)
+ const odczyt=async()=> (await s.ok(typ,plan,ja)).ulice[0]
+ await s.ok(typ,{op:'zamknij',id,wersja:1},admin)
+ assert.equal((await odczyt()).metry,null)
+ cert.org='bm';cert.zatwierdzone=false
+ assert.equal((await odczyt()).metry,null)
+ cert.zatwierdzone=true
+ assert.equal((await odczyt()).metry,99000)
+ await s.ok(typ,{op:'wyjdz',id},ja)
+ assert.equal((await odczyt()).metry,null)
+})

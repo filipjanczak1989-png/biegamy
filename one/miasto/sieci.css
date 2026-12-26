@@ -37,8 +37,8 @@
 .uf-siec details{border-top:1px solid var(--brzeg);padding:10px 0}
 .uf-siec summary{cursor:pointer;padding:9px 0;font-weight:700}
 @container(max-width:420px){.uf-tablica{padding:12px;gap:6px}.uf-siec button{padding:9px}.uf-kreator fieldset{padding:10px}}
-[data-motyw=jasny] .uf-siec{--atr:#112f40;--brzeg:#66868b;background:linear-gradient(130deg,#fff8eb,#d3eeea);color-scheme:light}
-[data-motyw=jasny] .uf-siec small{color:#215559}
-[data-motyw=jasny] .uf-siec :is(button:not(:hover,.uf-primary),input,select,textarea){background:#fffaf2;color:#123447}
-[data-motyw=jasny] .uf-siec :is(.uf-tablica,.uf-tablica strong){color:#fff7e2}
+:root:has(#ds-jasny:checked) .uf-siec{--atr:#112f40;--brzeg:#66868b;background:linear-gradient(130deg,#fff8eb,#d3eeea);color-scheme:light}
+:root:has(#ds-jasny:checked) .uf-siec small{color:#215559}
+:root:has(#ds-jasny:checked) .uf-siec :is(button:not(:hover,.uf-primary),input,select,textarea){background:#fffaf2;color:#123447}
+:root:has(#ds-jasny:checked) .uf-siec :is(.uf-tablica,.uf-tablica strong){color:#fff7e2!important}
 .uf-kreator{scroll-margin:90px}
