@@ -14,7 +14,8 @@ const program=(nazwa,arg,wzor)=>{
   const w=(r.stdout+r.stderr).trim().split('\n')[0]
   return {ok:!wzor||wzor.test(w),opis:w.slice(0,70)}
 }
-const POSTGRES=['16','17','15'].map(w=>'/usr/lib/postgresql/'+w+'/bin').find(p=>existsSync(join(p,'initdb')))
+import {binPG} from './supabase-test/bin-pg.mjs'
+const POSTGRES=binPG()
 const chromium=process.env.BM_CHROMIUM
 export const WYMAGANIA=[
   ['Node.js 24.12.0',()=>({ok:process.version==='v24.12.0',opis:process.version}),'wszystkie testy; inna wersja zmienia zachowanie node:sqlite i node:test'],

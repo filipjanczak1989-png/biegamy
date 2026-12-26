@@ -5,7 +5,7 @@ import {szlakiOne} from '../../szlaki.mjs'
 import {bieg,domyslne} from '../lekko.mjs'
 const db=new DatabaseSync(':memory:'),konto={org:'test',konto:'A',rola:'zawodnik'}
 const atlas=szlakiOne(db),proby=[]
-for(const d of [100,400,1500,5000,10000,9800]){
+for(const d of [100,200,400,800,1500,3000,5000,10000,9800]){
   const inter=d===9800,c={...domyslne,typ:inter?1:3,d:inter?400:d,lampa:inter?4:1}
   let g=bieg(c),p=g.pozycja(),droga=0,nastepny=800,wznowienia=0
   for(let i=0;i<400000&&!g.s.meta;i++){

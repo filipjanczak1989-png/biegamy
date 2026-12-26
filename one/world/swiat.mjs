@@ -881,7 +881,9 @@ function azymut(m){
     biegacz.baza.visible=widok||opcje.kamera!=='Oczy'
     cien.visible=biegacz.baza.visible
     const ujecie=opcje.kamera+":"+g.ujecie
-    const k=poprzedni===ujecie&&dt>0&&opcje.kamera!=='Przy trasie'?1-Math.exp(-(opcje.stabilna?6:14)*dt):1
+    // Wygładź pobliskie przełączenie. Nie interpoluj przez trybuny ani portal.
+    const blisko=at&&poprzedni&&oko.position.distanceToSquared(tyl)<36&&opcje.kamera!=='Oczy'
+    const k=(poprzedni===ujecie||blisko)&&dt>0&&opcje.kamera!=='Przy trasie'?1-Math.exp(-(opcje.stabilna?6:14)*dt):1
     poprzedni=ujecie
     tlumienie=k
     oko.position.lerp(tyl,k)

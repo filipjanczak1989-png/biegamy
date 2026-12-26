@@ -138,7 +138,7 @@ export function zawody({$,widok,fx,mow,cisza,wyslij,canvas,one,gra,odswiez,doste
    if(c.typ===5&&!rekord){pisz('athOpis','Najpierw ukończ sprawdzian na tym torze i dystansie.');g=null;return}
    clearTimeout(wyciszenie)
    sciezkaRekordu=rekord&&c.d?konkurencja(c.d,c.tor):null
-   delete $('athBar').dataset.nr
+   $('athBar').replaceChildren();delete $('athBar').dataset.nr
    const ile=[0,0,0,0,1,0,5,7][c.typ]
    rywale=Array.from({length:ile},(_,j)=>{
      const i=(c.tor+j)%8+1
@@ -155,7 +155,7 @@ export function zawody({$,widok,fx,mow,cisza,wyslij,canvas,one,gra,odswiez,doste
    pisz('athCount','3')
    wyslij('krokWorld',{nr:-1})
    const cel=g.kroki[g.s.nr]?.tempo||((c.lampa===2||c.lampa===3)?1000/wskaznik(c):c.tempo)
-   mow('Witaj na stadionie. '+nazwa(c)+'. Tempo '+tempo(cel)+' na kilometr.','witaj')
+   mow((z?'Wracamy na stadion. '+m(g.s.m)+'. ':'Witaj na stadionie. ')+nazwa(c)+'. Tempo '+tempo(cel)+' na kilometr.','witaj')
    rysuj(0);petla.start()
  }
  $('athStart').onclick=()=>start()
@@ -224,7 +224,7 @@ export function zawody({$,widok,fx,mow,cisza,wyslij,canvas,one,gra,odswiez,doste
    const v=k&&+$('atnap').value?1000/(k.tempo||c.tempo):+$('atkmh').value/3.6
    g.krok(dt,v,+$('atnap').value===1)
    if(g.stoi()){g.wznow();return pauza(s.m>=40000-1e-8?'Limit 40 km · Stop':'Sprawdź prędkość')}
-   if((s.t-zapis>=10||s.nr!==etap&&etap>=0)&&!s.meta)zapisz()
+   if((s.t-zapis>=10||s.kola.length>n||s.nr!==etap&&etap>=0)&&!s.meta)zapisz()
    if(s.kola.length>n){
      fx.stadion('pomiar')
      const czas=s.kola[n]-(s.kola[n-1]||0)
@@ -258,6 +258,7 @@ export function zawody({$,widok,fx,mow,cisza,wyslij,canvas,one,gra,odswiez,doste
    rysuj(dt)
    if(s.meta){fx.stadion('koniec');zakoncz()}
  }
+ let obiegow=-1,najlepszy=null,ostatniBieg=null
  function rysuj(dt){
    const s=g.s,c=s.c,k=g.kroki[s.nr],p=g.pozycja(),n=s.kola.length
    const inni=[]
@@ -285,7 +286,15 @@ export function zawody({$,widok,fx,mow,cisza,wyslij,canvas,one,gra,odswiez,doste
    ostatniKadr=Math.floor(s.t*10)
    canvas.dataset.scena=JSON.stringify(gra().info())
    const last=s.kola.at(-1)||0,avg=s.m?1000*s.t/s.m:0
-   const best=n?Math.min(...s.kola.map((t,i)=>t-(s.kola[i-1]||0))):null
+   if(ostatniBieg!==s||obiegow!==n){
+     najlepszy=null
+     for(let j=0;j<n;j++){
+       const czas=s.kola[j]-(s.kola[j-1]||0)
+       if(najlepszy===null||czas<najlepszy)najlepszy=czas
+     }
+     ostatniBieg=s;obiegow=n
+   }
+   const best=najlepszy
    pisz('athTag',nazwa(c)+'　 /　 OKR. '+(n+1))
    pisz('athM',m(s.m));pisz('athT',zegar(s.t));pisz('athP',tempo(1000/s.v)+'/km')
    pisz('athLap','Śr. '+tempo(avg)+'　Teraz '+zegar(s.t-last)+'　Poprz. '+zegar(n?last-(s.kola[n-2]||0):null)+'　Najl. '+zegar(best))
@@ -295,7 +304,8 @@ export function zawody({$,widok,fx,mow,cisza,wyslij,canvas,one,gra,odswiez,doste
    const po=g.kroki[s.nr+1],a=g.granica()
    const cel=k?.tempo||((c.lampa===2||c.lampa===3)?1000/wskaznik(c,k):c.tempo),delta=s.v?Math.round(1000/s.v-cel):0
    const odc=k?.nazwa.startsWith('Odcinek')
-   const reszta=g.kroki.slice(s.nr+1).filter(x=>x.nazwa.startsWith('Odcinek')).length
+   let reszta=0
+   if(odc)for(let j=s.nr+1;j<g.kroki.length;j++)if(g.kroki[j].nazwa.startsWith('Odcinek'))reszta++
    const roznica=rekord&&s.splity.length&&rekord.splity[s.splity.length-1]?s.splity.at(-1)-rekord.splity[s.splity.length-1]:null
    pisz('athStep',k?k.nazwa+' · '+(k.m?m(k.m)+' · zostało '+m(k.m+a[0]-s.m):Math.ceil(k.t+a[1]-s.t)+' s')+(odc?' · potem '+reszta+' powt.':''):wyscig(c)?(rywale.length?'Miejsce '+miejsce+'/8 · ':'')+(c.d?'Do mety '+m(c.d-s.m)+' · '+Math.ceil((c.d-s.m)/400)+' okr.':zegar(720-s.t))+' · Split '+zegar(s.splity.at(-1))+(roznica!==null?' · Δ PB '+roznica.toFixed(2)+' s':''):'Obieg '+zegar(s.t-last)+' · '+n+' ukończonych')
    pisz('athNext',(k?.nazwa==='Postój'?'Odpoczynek':'Cel '+tempo(cel)+' · '+(delta>0?'+':'')+delta+' s/km')+(po?'　→ '+po.nazwa+' '+(po.m?m(po.m):po.t+' s'):''))
@@ -305,6 +315,6 @@ export function zawody({$,widok,fx,mow,cisza,wyslij,canvas,one,gra,odswiez,doste
      for(const [i,b] of g.kroki.entries()){
        const el=document.createElement('i');el.className=(i===s.nr?'teraz':i<s.nr?'bylo':'')+(b.nazwa.startsWith('Odcinek')?' wysoki':'');bar.append(el)
      }
-   }else if(!k){bar.replaceChildren();delete bar.dataset.nr}
+   }else if(!k&&bar.dataset.nr!==undefined){bar.replaceChildren();delete bar.dataset.nr}
  }
 }

@@ -154,3 +154,23 @@ test('trener: plan dla swoich, wyniki po zgodzie zawodnika, plan na zajęcia wid
   await odmowa(409,'tomek','rozpiskaSily',{plan:'cale-cialo',osob:4});await odmowa(404,'k2','cofnijPlanSily',{id});await os('k1','cofnijPlanSily',{id})
   assert.ok(dzien(1))
 })
+
+test('Lustro HPL • dwie osoby przy tym samym stanowisku i spóźnione polecenie',async t=>{
+ const x=await klub(t),u=x.ekran
+ await x.karnet('k2');await x.wejdz('k2')
+ const start=async kto=>{
+  await x.os(kto,'zacznijSesjeSily',{klucz:klucz(),stanowisko:x.lustro})
+  return (await u.slij('obecnosc',{stan:'gotowe'},'stan')).odcinek
+ }
+ const a=await start('k1')
+ assert.ok(a.etap)
+ const b=await u.slij('sesja',{co:'zakoncz'},a.etap)
+ await u.slij('sesja',{co:'potwierdz'},b.odcinek.etap)
+ const c=await start('k2')
+ assert.notEqual(a.sesja,c.sesja)
+ assert.equal((await u.proba('sesja',{co:'zakoncz'},a.etap)).s,409)
+ assert.equal((await u.proba('cwiczenie',{powtorzen:19,pewnosc:95},a.etap)).s,409)
+ const po=await u.slij('obecnosc',{stan:'gotowe'},'stan')
+ assert.equal(po.stan.sila.etap,'wybor')
+ assert.deepEqual(po.odcinek,c)
+})
