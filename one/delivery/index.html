@@ -3,92 +3,108 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="sesja" content="TOKEN">
-<title>BiegaMy One • Centrum wydań</title>
+<title>BiegaMy One • Centrum</title>
 <link rel="icon" href="/logo.png"><link rel="stylesheet" href="/styl.css">
 <script src="/app.js" defer></script>
 <header><div class="wrap"><div class="marka"><img src="/logo.png" width="38" height="38" alt=""> Biega<span>My</span><em>ONE</em></div><div id="status">Sprawdzam połączenie…</div></div></header>
 <main class="wrap">
-<div class="gora"><h1>Centrum wydań</h1><button id="stan">Wykonaj diagnostykę</button></div>
+<section class="start">
+<div class="start-glowne">
+<small>ŻYWE LABORATORIUM · DANE ZMYŚLONE</small>
+<h1>Jeden trener. Jeden produkt. Jeden Wiesław.</h1>
+<p id="info-wspolne">Trener, zawodnik, studio, World i Miasto Dobra w jednym oknie.</p>
+<button class="glowny wielki" id="wspolne">BiegaMy One — URUCHOM</button>
 <p role="status" id="komunikat">Weryfikuję pliki…</p>
-<section class="rc"><div><small>BIEGAMY ONE · ŻYWE STUDIO · LABORATORIUM</small>
-<h2>Cały produkt w jednym miejscu</h2>
-<p id="info-wspolne">Studio, ludzie i dziesięć tygodni historii. Dane zmyślone.</p></div>
-<button class="glowny" id="wspolne">Otwórz BiegaMy One ↗</button></section>
-<section id="trasa">
-<small>TRASA NA PIERWSZY RAZ</small>
+<div class="akcje"><button id="flagship">Duże studio · 500 klientów ↗</button><button id="stan">Wykonaj diagnostykę</button></div>
+<p id="info-flagship" class="maly">BiegaMy Smart Fitness: 26 osób z kadry i ruch na żywo. Osobne dane, osobne okno. Pierwsze uruchomienie buduje studio około dwóch minut.</p>
+</div>
+<div class="gotowe"><h2 id="werdykt">Sprawdzam komputer…</h2><ul id="gotowosc"></ul></div>
+</section>
+<section class="rc drugie"><div><small>POWRÓT DO POPRZEDNIEGO WYDANIA</small>
+<p id="info-poprzednie">Ma własne studio i własnych ludzi, więc obie wersje możesz mieć otwarte naraz.</p></div>
+<div class="akcje"><button id="poprzednie">Otwórz poprzednie wydanie ↗</button>
+<button id="paczka">Zapisz paczkę diagnostyczną</button></div></section>
+<details class="karta" id="trasa" open><summary>Co przejść za pierwszym razem</summary>
 <ol>
 <li><b>Trener.</b> Przy Filipie kliknij „Trener”. Zobaczysz, kto dziś trenuje, kto czeka na odpowiedź i kto nie ma planu.</li>
 <li><b>Zawodnik.</b> W polu „Kontekst” na górze wybierz „BiegaMy Studio / Zawodnik”. To samo konto, druga strona.</li>
-<li><b>Czesław.</b> Kliknij jego zdjęcie i zapytaj: „Co mam dziś w planie?”, „Kiedy mam interwały?” albo „Dam radę pobiec dychę w 41 minut?”.</li>
-<li><b>Studio.</b> „Moje studio”: karnet, zapisy, wolne stanowiska i trening ustawiony na bieżnię.</li>
-<li><b>Jezioro Świetlik.</b> Kliknij „Rozpocznij”, a potem klawisz B. Biegniesz bez trzymania klawisza.</li>
-<li><b>Miasto Dobra.</b> Na „Dziś” kliknij „Wpisz wykonanie”, zapisz bieg i wróć do miasta. Ulica jest dłuższa o Twoje kilometry. Możesz też połączyć próbny zegarek w „Moim koncie”, wtedy dzisiejszy bieg wpadnie sam.</li>
+<li><b>Wiesław.</b> Kliknij jego zdjęcie i zapytaj: „Przeanalizuj mój ostatni trening”, „Podsumuj mój tydzień” albo „Dam radę pobiec dychę w 41 minut?”. Powiedz „bez żartów”, a przestanie żartować.</li>
+<li><b>World.</b> Otwórz „Jezioro Świetlik”, kliknij „Rozpocznij”, a potem klawisz B. Po powrocie zobaczysz wynik gry, osobno od prawdziwego dziennika.</li>
+<li><b>Prawdziwy trening.</b> „Wpisz wykonanie” na ekranie „Mój tydzień”. Od tej chwili rosną kilometry, cel tygodnia i ulica w Mieście Dobra.</li>
+<li><b>Trener widzi to samo.</b> Wróć do roli trenera, otwórz zawodnika i poproś Wiesława: „Skróć jutrzejszy bieg do 10 km”. Zmiana wejdzie do planu dopiero po Twoim „Zatwierdź”.</li>
+<li><b>Studio.</b> „Moje studio”: karnet, zapisy, wolne stanowiska. Potem wejdź jako Rita z recepcji i znajdź tę rezerwację w grafiku.</li>
+<li><b>Kalendarz trenera.</b> Własne treningi, zajęcia, konsultacje, zawody i konflikty godzin w jednym miejscu.</li>
+<li><b>Wyprawa.</b> W World rozwiń „Mapa i profil trasy” i zapisz własną trasę. Przerwij, zamknij okno, wróć i wznów z tego samego metra.</li>
 </ol>
-</section>
-<section id="studio">
-<small>STUDIO · KONTO PRÓBNE</small>
-<h2>Zacznij z Czesławem</h2>
+</details>
+<details class="karta" id="studio"><summary>Recepcja, lustro, podcast i sprzęt</summary>
 <p id="studio-opis">Wybierz ekran startowy wspólnego wydania.</p>
 <div id="wejscia">
 <button id="recepcja">Oprowadź gościa ↗</button>
 <button id="stanowiska">Zarządzaj stanowiskami ↗</button>
-<button id="next">Czesław Next ↗</button>
+<button id="next">Wiesław Next ↗</button>
 <button id="lustro">Smart Mirror ↗</button>
 <button id="podcast">Podcast Studio ↗</button>
 </div>
-<details><summary>Sprzęt i instrukcje podłączenia</summary>
+<h3>Czego wymaga sprzęt</h3>
 <p>Możliwości tego okna Chrome. Sprawdzenie nie włącza urządzeń.</p>
 <ul id="mozliwosci"></ul>
 <p>Symulacja pięciu kanałów i blokady robota. Test sprawdza przerwę w danych, ręczne wznowienie i Stop. Nie steruje World ani urządzeniami. Nie zapisuje wyników.</p>
 <button id="proba-sygnalu">Sprawdź utratę sygnału</button>
 <ul id="wyniki-sygnalu" aria-live="polite"></ul>
 <h3>Ćwiczenia i zajęcia grupowe</h3>
-<p>W Czesław Next wybierz Smart Mirror na dużym ekranie. Do zajęć grupowych użyj zegara. W Next kamera i mikrofon są wyłączone. Ten tryb nie zapisuje ćwiczeń w dzienniku zawodnika.</p>
+<p>W Wiesław Next wybierz Smart Mirror na dużym ekranie. Do zajęć grupowych użyj zegara. W Next kamera i mikrofon są wyłączone. Ten tryb nie zapisuje ćwiczeń w dzienniku zawodnika.</p>
 <h3>Recepcja i tablety</h3>
 <p>W roli właściciela wybierz Stanowiska. Sprawdź dostępność dwóch bieżni, dwóch rowerów i orbitreka. Przy wejściu wybierz stanowisko dla wizyty. Tabletów nie sparowano. Adres lokalny działa tylko na tym komputerze.</p>
 <h3>Smart Mirror i ćwiczenia</h3>
-<p>Podłącz monitor jako drugi ekran Windows, ustaw orientację pionową i przenieś okno. Po rozpoczęciu wizyty wybierz jako zawodnik „Moje wizyty” → „Ćwicz z Czesławem”. Potwierdzaj ręcznie. Automatyczna ocena ruchu czeka na kwalifikację kamery.</p>
+<p>Podłącz monitor jako drugi ekran Windows, ustaw orientację pionową i przenieś okno. Po rozpoczęciu wizyty wybierz jako zawodnik „Moje wizyty” → „Ćwicz z Wiesławem”. Potwierdzaj ręcznie. Automatyczna ocena ruchu czeka na kwalifikację kamery.</p>
 <h3>Podcast i pokaz</h3>
-<p>Wybierz „Oprowadź gościa” lub „Podcast Studio” jako właściciel. W podcaście użyj „Otwórz okno OBS” i przechwyć wyłącznie okno Czesław Studio. Nie nagrywaj bez zgody. Widok OBS wymaga osobnego odbioru.</p>
+<p>Wybierz „Oprowadź gościa” lub „Podcast Studio” jako właściciel. W podcaście użyj „Otwórz okno OBS” i przechwyć wyłącznie okno Wiesław Studio. Nie nagrywaj bez zgody. Widok OBS wymaga osobnego odbioru.</p>
 <h3>World i czujniki</h3>
-<p>Do próby użyj klawiatury w World 2.0. Kinect v2 wymaga osobnej kwalifikacji z zasilaczem i USB 3.0. Dla BLE sprawdź w dokumentacji urządzenia profil FTMS, Heart Rate lub Cycling Speed and Cadence. Centrum nie łączy się z maszyną i nie wysyła poleceń do silników.</p>
+<p>Do próby użyj klawiatury. Kinect v2 wymaga osobnej kwalifikacji z zasilaczem i USB 3.0. Dla BLE sprawdź w dokumentacji urządzenia profil FTMS, Heart Rate lub Cycling Speed and Cadence. Centrum nie łączy się z maszyną i nie wysyła poleceń do silników.</p>
 </details>
-</section>
+<details class="karta" id="sklad"><summary>Z czego jest to wydanie</summary>
+<p id="info-sklad">Wykonaj diagnostykę, żeby odczytać wersje składników.</p>
+<h3>Moduły</h3><div id="moduly"></div>
+<h3>Dostawy zespołu</h3><div id="dostawy"></div>
+</details>
+<details class="karta" id="starsze"><summary>Starsze wydania i laboratoria</summary>
+<p>Zostają w całości: własne foldery, własne dzienniki, własne okna. Służą do porównań.</p>
 <section class="rc"><div><small>WORLD 2.0 · JEZIORO ŚWIETLIK</small>
-<h2>Wirtualna pętla · 800 m</h2>
+<h3>Wirtualna pętla · 800 m</h3>
 <p id="info-world2">Osobny profil próbny. Bez sterowania sprzętem.</p></div>
-<button class="glowny" id="world2">Uruchom World 2.0 ↗</button></section>
+<button id="world2">Uruchom World 2.0 ↗</button></section>
 <section class="rc"><div><small>RC3 · WYBÓR BIEGU · LABORATORIUM</small>
 <p id="info-wybor">Dwa biegi jednego dnia.</p></div>
-<button class="glowny" id="wybor">Uruchom RC3 z wyborem biegu ↗</button></section>
+<button id="wybor">Uruchom RC3 z wyborem biegu ↗</button></section>
 <section class="rc"><div><small>RC3 · ZŁOŻENIE KLAUDIUSZA</small>
 <p id="info-rc3">Osobny dziennik.</p></div>
 <button id="rc3">Uruchom oryginalny RC3 ↗</button></section>
 <section class="rc"><div><small>REAL ATHLETE III · TYDZIEŃ · LABORATORIUM</small>
 <p id="info-tydzien">Oddzielny dziennik bez zegarka.</p></div>
-<button class="glowny" id="tydzien">Uruchom tydzień ↗</button></section>
+<button id="tydzien">Uruchom tydzień ↗</button></section>
 <section class="rc"><div><small>REAL ATHLETE III · ODBIÓR FUNKCJI</small>
 <p id="info-atleta3">Oddzielna kopia testowa i dane syntetyczne.</p></div>
-<button class="glowny" id="atleta3">Uruchom Real Athlete III ↗</button></section>
+<button id="atleta3">Uruchom Real Athlete III ↗</button></section>
 <section class="rc"><div><small>REAL ATHLETE II · ODBIÓR FUNKCJI</small>
 <p id="info-atleta2">Oddzielna kopia testowa i dane syntetyczne.</p></div>
-<button class="glowny" id="atleta2">Uruchom Real Athlete II ↗</button></section>
+<button id="atleta2">Uruchom Real Athlete II ↗</button></section>
 <section class="rc"><div><small>REAL ATHLETE · ODBIÓR FUNKCJI</small>
 <p id="info-atleta">Oddzielna kopia testowa i dane syntetyczne.</p></div>
-<button class="glowny" id="atleta">Uruchom Real Athlete ↗</button></section>
+<button id="atleta">Uruchom Real Athlete ↗</button></section>
 <section class="rc"><div><small>RC2 · LABORATORIUM · a6ebcaa7</small>
-<h2>Wspólna aplikacja</h2>
+<h3>Wspólna aplikacja</h3>
 <p id="lab">Dane syntetyczne. Kandydat przed odbiorem Bety.</p></div>
-<button class="glowny" id="rc2">Uruchom RC2 ↗</button></section>
+<button id="rc2">Uruchom RC2 ↗</button></section>
 <div class="kolumny">
 <div>
 <section class="hero">
-<small>DOMYŚLNE WYDANIE</small>
+<small>DZIENNIK PWA · DOMYŚLNE WYDANIE</small>
 <h2 id="nazwa">One</h2>
 <p id="opis"></p>
-<button id="one" class="glowny">Uruchom BiegaMy One <b>↗</b></button>
+<button id="one">Uruchom dziennik PWA ↗</button>
 </section>
-<nav><button id="live"><span>Czesław Live ↗</span>Bieg i ćwiczenia</button><button id="world"><span>World ↗</span>Jezioro Świetlik · 800&nbsp;m</button></nav>
+<nav><button id="live"><span>Wiesław Live ↗</span>Bieg i ćwiczenia</button><button id="world"><span>World ↗</span>Jezioro Świetlik · 800&nbsp;m</button></nav>
 <section>
 <h3>Wersja testowa</h3>
 <p id="kandydat"></p>
@@ -123,4 +139,5 @@
 <section><h3>Projekt graficzny</h3><button hidden id="prototyp">Otwórz prototyp ↗</button><p id="brak">Czekamy na zatwierdzony link od zespołu projektu.</p></section>
 </div>
 </div>
+</details>
 </main></html>

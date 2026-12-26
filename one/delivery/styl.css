@@ -1,6 +1,6 @@
 *{box-sizing:border-box}
-#studio summary{cursor:pointer;color:var(--akcent);padding:12px 0}
-#studio details{max-width:76ch;margin-top:12px}
+#studio h3{margin-top:22px}
+#studio p{max-width:82ch}
 #wejscia:not([hidden]){display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,185px),1fr));gap:10px;margin-top:12px}
 #wejscia button{white-space:normal;text-align:left}
 :root{color-scheme:dark;--muted:#b6b6c3;--akcent:#ff8149;--linia:#303036}
@@ -26,6 +26,26 @@ p{margin:8px 0 14px}
 .rc{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-left:4px solid #e8561e}
 .rc h2{font-size:26px;letter-spacing:-.7px}
 .rc p{margin:0}
+.rc.drugie{border-left-color:#40404b}
+.start{display:grid;grid-template-columns:1.35fr 1fr;gap:30px;align-items:start;margin-top:26px;padding:34px;background:radial-gradient(120% 140% at 0 0,#2a150c,#16161b 55%)}
+.start h1{font-size:clamp(30px,4.2vw,46px);line-height:1.08;margin:10px 0 12px}
+.start .akcje{margin-top:4px}
+.glowny.wielki{font-size:clamp(18px,2.2vw,23px);padding:20px 30px;border-radius:16px;margin:12px 0 14px;width:100%;max-width:520px}
+.maly{font-size:13px;margin:10px 0 0;max-width:62ch}
+.gotowe{border:1px solid var(--linia);border-radius:16px;padding:18px 20px;background:#0f0f13}
+.gotowe h2{font-size:20px;letter-spacing:-.4px;margin-bottom:10px}
+.gotowe ul{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.gotowe li{display:grid;grid-template-columns:18px 118px 1fr;gap:4px 8px;font-size:13px;align-items:baseline}
+.gotowe li:before{content:"✓";color:#83e5bb;font-weight:700}
+.gotowe li.brak:before{content:"✕";color:#ff997e}
+.gotowe li.bez:before{content:"–";color:#ffcf8a}
+.gotowe li span{color:var(--muted);overflow-wrap:anywhere}
+.gotowe li.brak span{color:#ffc4b2}
+.karta{background:#16161b;border:1px solid var(--linia);border-radius:18px;padding:6px 21px;margin-bottom:16px}
+.karta>summary{padding:14px 0;font-weight:650;font-size:16px;color:#fff}
+.karta[open]{padding-bottom:20px}
+#starsze section{background:#101014}
+.rc.drugie>div:first-child{flex:1 1 320px}
 #trasa ol{margin:10px 0 0;padding-left:22px;display:grid;gap:7px;color:var(--muted);max-width:92ch}
 #trasa b{margin:0;color:#fff}
 .kolumny{display:grid;grid-template-columns:1.55fr 1fr;gap:20px;padding-bottom:24px}
@@ -54,4 +74,4 @@ code{font:13px Consolas,monospace;color:#e4e3ef}
 .akcje{display:flex;flex-wrap:wrap;gap:10px}
 #profil{margin-top:14px}
 canvas{max-width:100%}
-@media(max-width:800px){.kolumny{display:block}.hero{padding:20px;background-size:cover,auto 160%;background-position:center,30% 53%}.marka img,em{display:none}nav button{padding:13px;font-size:13px}#status{font-size:12px}.hero p{max-width:225px}}
+@media(max-width:800px){.start{grid-template-columns:1fr;padding:22px;gap:20px}.gotowe li{grid-template-columns:18px 1fr}.gotowe li span{grid-column:2}.kolumny{display:block}.hero{padding:20px;background-size:cover,auto 160%;background-position:center,30% 53%}.marka img,em{display:none}nav button{padding:13px;font-size:13px}#status{font-size:12px}.hero p{max-width:225px}}

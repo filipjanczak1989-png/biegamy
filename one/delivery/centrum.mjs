@@ -1,5 +1,6 @@
 import {startCentrum,jedenStart} from './start-centrum.mjs'
-import {laboratorium,sha,atletaSha,atleta2Sha,atleta3Sha,tydzienSha,rc3Sha,wyborSha,worldSha,wspolneSha} from './rc2.mjs'
+import {laboratorium,sha,atletaSha,atleta2Sha,atleta3Sha,tydzienSha,rc3Sha,wyborSha,worldSha,wspolneSha,poprzednieSha,wydanieOne,wolny} from './rc2.mjs'
+import {gotowosc,manifest} from './gotowosc.mjs'
 import {createServer} from 'node:http'
 import {randomBytes} from 'node:crypto'
 import {existsSync,mkdirSync,readFileSync,writeFileSync} from 'node:fs'
@@ -20,7 +21,12 @@ async function otworz(adres){
   await once(okno,'spawn')
   okno.unref()
 }
-export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.meta.url)),profil=process.env.LOCALAPPDATA,start=otworz,refs=odczyt,lab=laboratorium(profil),atleta=laboratorium(profil,false,true),rc3=laboratorium(profil,false,'rc3'),wspolne=laboratorium(profil,false,'wspolne'),wybor=laboratorium(profil,false,'wybor'),tydzien=laboratorium(profil,false,'tydzien'),atleta3=laboratorium(profil,false,'atleta3'),atleta2=laboratorium(profil,false,'atleta2'),world2=laboratorium(profil,false,false,true)}={}){
+// Stan komputera i skład wydania. Kontrola numeru i czystości trwa chwilę, więc idzie przy otwarciu panelu i na żądanie, a nie co minutę.
+async function stanKomputera({portNasz=false}={}){
+  const kopia=wydanieOne(),portWolny=await wolny()
+  return {gotowosc:await gotowosc({kopia,poprzednia:wydanieOne('poprzednie'),portWolny,portNasz}),sklad:await manifest(kopia.dir)}
+}
+export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.meta.url)),profil=process.env.LOCALAPPDATA,start=otworz,refs=odczyt,lab=laboratorium(profil),atleta=laboratorium(profil,false,true),rc3=laboratorium(profil,false,'rc3'),wspolne=laboratorium(profil,false,'wspolne'),poprzednie=laboratorium(profil,false,'poprzednie'),flagship=laboratorium(profil,false,'flagship'),komputer=stanKomputera,wybor=laboratorium(profil,false,'wybor'),tydzien=laboratorium(profil,false,'tydzien'),atleta3=laboratorium(profil,false,'atleta3'),atleta2=laboratorium(profil,false,'atleta2'),world2=laboratorium(profil,false,false,true)}={}){
   const mag=magazyn(root,join(profil,'BiegaMy-Delivery','wydania'))
   const token=randomBytes(32).toString('hex')
   const portPlik=k=>join(profil,mag.wersja(k).profil,'port.txt')
@@ -63,7 +69,8 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
     }
     await start(url(p)+path)
   }
-  let otwartaRev=-1
+  let otwartaRev=-1,stanK=null
+  const zbadaj=async()=>{stanK=await komputer({portNasz:wspolne.zegarek()&&wspolne.dziala()}).catch(()=>({gotowosc:null,sklad:null}))}
   let lista=await refs(false).catch(()=>[]),data=null,telefon=null,blokada=false
   async function diagnoza(){
     const wyniki={}
@@ -80,9 +87,9 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
         if(!wyniki.live.blad)telefon={adres:hosting,pola}
       }catch{}
     }
-    return {wspolne:{sha:wspolneSha,dziala:wspolne.dziala(),zegarek:wspolne.zegarek()},rc3:{sha:rc3Sha,dziala:rc3.dziala()},wybor:{sha:wyborSha,dziala:wybor.dziala()},tydzien:{sha:tydzienSha,dziala:tydzien.dziala()},world2:{sha:worldSha,dziala:world2.dziala()},atleta3:{sha:atleta3Sha,dziala:atleta3.dziala()},atleta2:{sha:atleta2Sha,dziala:atleta2.dziala()},atleta:{sha:atletaSha,dziala:atleta.dziala(),zegarek:atleta.zegarek()},rc2:{sha,dziala:lab.dziala(),zegarek:lab.zegarek()},otwarta:otwartaRev===mag.stan().rev,wyniki,telefon,hosting,prototyp:!!prototyp,katalog,lista,sprawdzono:data,...mag.stan()}
+    return {...stanK,flagship:{dziala:flagship.dziala()},wspolne:{sha:wspolneSha,dziala:wspolne.dziala(),zegarek:wspolne.zegarek()},poprzednie:{sha:poprzednieSha,dziala:poprzednie.dziala(),zegarek:poprzednie.zegarek()},rc3:{sha:rc3Sha,dziala:rc3.dziala()},wybor:{sha:wyborSha,dziala:wybor.dziala()},tydzien:{sha:tydzienSha,dziala:tydzien.dziala()},world2:{sha:worldSha,dziala:world2.dziala()},atleta3:{sha:atleta3Sha,dziala:atleta3.dziala()},atleta2:{sha:atleta2Sha,dziala:atleta2.dziala()},atleta:{sha:atletaSha,dziala:atleta.dziala(),zegarek:atleta.zegarek()},rc2:{sha,dziala:lab.dziala(),zegarek:lab.zegarek()},otwarta:otwartaRev===mag.stan().rev,wyniki,telefon,hosting,prototyp:!!prototyp,katalog,lista,sprawdzono:data,...mag.stan()}
   }
-  const wydania=new Map(Object.entries({wspolne,world2,wybor,rc3,tydzien,atleta3,atleta2,atleta,rc2:lab})
+  const wydania=new Map(Object.entries({wspolne,poprzednie,flagship,world2,wybor,rc3,tydzien,atleta3,atleta2,atleta,rc2:lab})
     .map(([id,w])=>['/'+id,jedenStart(cel=>w.otworz(cel))]))
   const studio=new Set(['/next','/lustro','/recepcja','/podcast','/stanowiska'])
   const statyczne=new Map([
@@ -107,6 +114,7 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
     if(blokada)return res.writeHead(409).end()
     blokada=true
     res.setHeader('Content-Type','application/json')
+    let paczka
     try{
       const s=mag.stan()
       if(req.url!=='/stan'&&req.headers['x-rev']!==String(s.rev))return res.writeHead(409).end()
@@ -116,9 +124,11 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
       }
       else if(wydania.has(req.url))await wydania.get(req.url)()
       else switch(req.url){
-        case '/stan':break
+        case '/stan':if(!stanK)await zbadaj();break
+        case '/paczka':paczka=await wspolne.paczka();break
         case '/diagnostyka':
           for(const start of wydania.values())start.odblokuj()
+          await zbadaj()
           break
         case '/one':await uruchom(s.aktywny,s.aktywny==='one'?'/':'/dzien.html');break
         case '/live':await uruchom('live','/');break
@@ -138,7 +148,7 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
         case '/przywroc':mag.zmien(s.rev,'one');break
         default:return res.writeHead(404).end()
       }
-      res.end(JSON.stringify(await diagnoza()))
+      res.end(JSON.stringify({...await diagnoza(),...(paczka?{paczka}:{})}))
     }catch(e){
       res.writeHead(e.code==='NIEPELNE'?424:e.code==='WSTRZYMANO'?423:e.code==='EEXIST'?409:422).end()
     }finally{blokada=false}

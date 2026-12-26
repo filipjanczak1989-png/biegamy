@@ -1,36 +1,63 @@
-# BiegaMy Centrum
+# BiegaMy One • Centrum
 
-Na komputerze Filipa otwórz **BiegaMy Centrum** na pulpicie. Serwery startują przy wyborze aplikacji. „Uśpiony” oznacza, że dany serwer jeszcze nie działa lub zakończył pracę po bezczynności. Serwer wydania wygasa po trzech minutach bez żądań. Centrum wygasa po dziesięciu minutach bez żądań. Widoczny panel odświeża stan co minutę. Po dłuższej przerwie ponownie użyj skrótu.
+Jedno okno na komputerze Filipa. Otwiera żywe laboratorium BiegaMy One i trzyma pod ręką poprzednie wydanie.
 
-## Odbiór
+## Dla Filipa
 
-1. **Uruchom BiegaMy One** otwiera Mój dzień w wybranym wydaniu. **Czesław Live** i **World** otwierają osobne okna Live.
-2. **Sprawdź aktualizacje** odczytuje identyfikatory pięciu gałęzi z GitHuba. Na początku widać lokalne referencje, które mogą być starsze. Wskaż skrót SHA kursorem, aby zobaczyć pełny identyfikator. Checkpoint dokumentacji może być nowszy niż kod paczki.
-3. **Pobierz wersję testową** przygotowuje kopię dopuszczonego Live w %LOCALAPPDATA%/BiegaMy-Delivery/wydania pod pełnym SHA. Obecnym źródłem jest lokalna biblioteka zatwierdzonych paczek. Operacja nie pobiera gałęzi GitHub ani RC2. Po pobraniu wybierz **Otwórz kopię testową**. Sprawdź dziennik i wróć do centrum.
-4. **Ustaw po odbiorze** wymaga ręcznego potwierdzenia. Od tej chwili główny przycisk otwiera dziennik Live. **Przywróć One Demo** zmienia wybór z powrotem. Własne skróty obu wydań zostają bez zmian. Otwarte okna zachowują swoje wydanie.
-5. **Wykonaj diagnostykę** sprawdza pakiety i porty. Przy konflikcie portu nie kończ innych procesów. Poczekaj na zwolnienie adresu. W razie uszkodzenia pliku wróć do zweryfikowanej kopii, zachowaj dane i zgłoś błąd zespołowi.
+1. Otwórz skrót **BiegaMy Centrum** na pulpicie.
+2. Po prawej stronie masz stan komputera. Zielone znaczy, że można ruszać. Gdy czegoś brakuje, jest napisane, co zrobić.
+3. Kliknij **BiegaMy One — URUCHOM**. Pierwsze uruchomienie buduje studio i dziesięć tygodni jego historii, więc trwa kilka minut. Każde następne tylko dogania dni, w których było zamknięte.
+4. Otworzy się pytanie „Kim dziś jesteś?”. Kliknij „Trener” przy Filipie. Bez kodów i haseł.
+5. Lista „Co przejść za pierwszym razem” prowadzi przez cały produkt.
 
-One Demo i Live mają osobne adresy i pamięć przeglądarki. Kopia Live używa tej samej pamięci co dotychczasowe Live w tym samym profilu. Zmiana wydania zachowuje oba dzienniki. Brak kopiowania, synchronizacji i cofania samych danych. Wersja lokalna korzysta z istniejących portów obu skrótów. Używaj danych testowych.
+Pozostałe przyciski:
 
-## Granice integracji
+- **Duże studio · 500 klientów** otwiera BiegaMy Smart Fitness: 26 osób z kadry i ruch na żywo. Osobne dane i osobne okno.
+- **Otwórz poprzednie wydanie** wraca do wersji `11ab4418` z jej własnym studiem i ludźmi. Obie wersje mogą działać naraz.
+- **Wykonaj diagnostykę** sprawdza komputer i pliki jeszcze raz.
+- **Zapisz paczkę diagnostyczną** robi plik do wysłania zespołowi. Są w nim wersje i błędy. Nie ma nazwisk, treści rozmów, treningów ani haseł.
+- **Starsze wydania i laboratoria** są zwinięte na dole. Zostają w całości.
 
-- Wydania testowe są przypięte w wydania.mjs do pełnego SHA kodu i SHA-256 sw.js. Przygotowanie sprawdza obecność commitów. Uruchomienie wymaga zgodności manifestu, wszystkich wymienionych zasobów i skrótu lokalnie.mjs. Ta kontrola dotyczy konkretnego formatu dziennika. Nie dowodzi zgodności przyszłych migracji RC2. Daty w panelu pochodzą z lokalnych plików i zapisów decyzji. Wyniki 10/10 i 40/40 pochodzą z wcześniejszych odbiorów wskazanych paczek.
-- Centrum nasłuchuje na 127.0.0.1. Sprawdza Host, Origin i losowy token procesu. Serwuje ustalony zestaw plików. Nie przyjmuje poleceń, ścieżek ani adresów do uruchomienia z klienta. Model zakłada zaufane lokalne konto Windows i katalog programu.
-- Zatwierdzanie i powrót zapisują kolejne rewizje przez wyłączne dowiązanie pliku na lokalnym NTFS. Przerwane kopie part-* nie stają się aktywne. Niedopuszczony albo uszkodzony pakiet nie zastępuje poprzedniego. Równoległe okno ze starą rewizją otrzymuje konflikt.
-- Telefon wymaga zatwierdzonego korzenia HTTPS. Po jego wpisaniu w hosting i wydaniu nowej kopii centrum porówna index.html, manifest i sw.js z Live. Kod QR powstaje lokalnie przez qrcode-terminal dostarczone z istniejącym npm. Przy pobieraniu pełnej paczki HTTPS obowiązują rozmiary i sumy lokalnego wzorca, bez przekierowań. Aktualnie brak hostingu. Testowano transfer przez podstawiony transport. Nie kwalifikowano telefonu ani skanowania QR.
-- Brak zatwierdzonego adresu prototypu graficznego. Po odbiorze zespołu wpisz jego osobny URL HTTPS w prototyp. Do tego czasu przycisk jest ukryty. Gałąź Cloud 7c65c761 zawiera odbiór RC2. Nie uruchamiamy kodu z jej HEAD.
-- Centrum zarządza dwoma konkretnymi wydaniami demonstracyjnymi. Nowe wydanie wymaga przeglądu kontraktu danych, artefaktu i jawnego przypięcia w katalogu. Brak automatycznej akceptacji zdalnych zmian.
+Wszyscy ludzie i treningi są zmyśleni. Nic stąd nie wychodzi do BiegaMy.run, do sklepu ani do modeli AI.
 
-## Odtworzenie przez inżyniera
+## Dla Astry Lokalnej: nowe wydanie obok starego
 
-Kod 1ef0d28e6b9117416996c4eae847318a9b09c36c. Windows, Node 24.12.0, Git, Chrome 159.0.8154.112. Przygotuj źródła i zależności zgodnie z [Live](../pwa/CZESLAW_LIVE.md). W katalogu głównym repozytorium wykonaj kolejno
+W folderze Centrum, przy zamkniętym oknie BiegaMy One:
 
-    node --test --test-concurrency=1 one/delivery/centrum.test.mjs one/pwa/pwa.test.mjs one/pwa/live.test.mjs one/world/test.mjs one/glos.test.mjs
-    node one/delivery/chrome.mjs
-    node one/delivery/przygotuj.mjs
+~~~powershell
+node --no-warnings one/delivery/aktualizuj.mjs --sprawdz    # tylko mówi, co jest i czego brakuje
+node --no-warnings one/delivery/aktualizuj.mjs              # stawia wydanie i buduje studio
+node --no-warnings one/delivery/aktualizuj.mjs --flagship   # to samo i jeszcze duże studio
+~~~
 
-35/35 testów celowanych, w tym 4 centrum. Sprawdzono zmianę pliku i manifestu, ponowienie, niepełny transfer, konflikt dwóch decyzji, odtworzenie wyboru przez nową instancję magazynu, odrzucenie obcego źródła i tokenu oraz rezerwację portów. Brak pełnej regresji całego One.
+Polecenie pobiera wydanie z GitHuba po pełnym numerze, stawia je w nowym folderze obok poprzednich, instaluje składniki i buduje studio. Na końcu sprawdza, że pliki wydania są nietknięte, a bazy poprzedniego wydania takie same jak przed startem. Niczego nie usuwa i nie nadpisuje. Gdy folder już jest i ma zmienione pliki albo inny numer, staje i mówi to wprost: Twoje lokalne poprawki trzeba najpierw porównać.
 
-Przygotowanie tworzy nowy katalog one/.odbior/centrum-<12 znaków SHA> i odmawia nadpisania istniejącego. Skrót wskazuje na systemowy wscript.exe i plik „one/delivery/BiegaMy Centrum.vbs” wewnątrz tej kopii. W próbie kopii 1ef0d28e6b91 skopiowano tam również sam test chrome.mjs i wykonano go z tego katalogu. Chrome w odrębnym profilu sprawdził przyciski, odczyt pięciu checkpointów, wybór, odświeżenie i powrót, szerokość 360 px oraz załadowanie dziennika, postaci i ekranu World pod adresami zwróconymi przez centrum. Test kieruje adresy do kart sterowanych przez CDP. Skrót uruchomiono osobno, bez modyfikowania wyboru Filipa.
+Numer nowego i poprzedniego wydania stoi w jednym miejscu, w `rc2.mjs` (`wspolneSha`, `poprzednieSha`). Pełny odbiór na Windows, w tym próby Chrome i GPU, opisuje `one/convergence/PAKIET-WINDOWS.md` w folderze wydania. Wejścia recepcji, lustra i podcastu: [STUDIO-EXPERIENCE.md](STUDIO-EXPERIENCE.md).
 
-[Panel](start.png) · [Wybór i powrót](wybor.png) · [Wąski ekran](mobile.png)
+Powrót: przycisk „Otwórz poprzednie wydanie”. Żeby główny przycisk znowu otwierał poprzednie, przywróć poprzedni commit gałęzi Centrum. Folderów i baz nie trzeba ruszać.
+
+## Granice
+
+- Centrum nasłuchuje tylko na 127.0.0.1. Sprawdza Host, Origin i losowy token procesu, a z okna przyjmuje wyłącznie nazwy znanych czynności: żadnych ścieżek, poleceń ani adresów. Zakłada zaufane konto Windows i zaufany katalog programu.
+- Wydanie otwiera się tylko wtedy, gdy jego folder ma dokładnie ten numer i ani jednego zmienionego pliku.
+- Każde wydanie ma własny port, własny profil Chrome i własne bazy.
+- Serwer wydania kończy pracę razem ze swoim oknem Chrome. Centrum gaśnie po dziesięciu minutach bez otwartego panelu, a skrót otwiera je od nowa.
+- Przy zajętym porcie nie kończ cudzych programów. Poczekaj albo zamknij okno, które go używa.
+- Stan komputera jest tylko odczytem. Niczego nie instaluje i nie wysyła.
+
+## Starsza biblioteka: One Demo, Live i dziennik PWA
+
+Zwinięta sekcja „Starsze wydania i laboratoria” działa jak dotąd. Dwa wydania demonstracyjne są przypięte w `wydania.mjs` do pełnego SHA i sumy `sw.js`. „Pobierz wersję testową” przygotowuje kopię Live w %LOCALAPPDATA%/BiegaMy-Delivery/wydania, „Ustaw po odbiorze” wymaga potwierdzenia, „Przywróć One Demo” cofa wybór. One Demo i Live mają osobne dzienniki i zmiana wydania zachowuje oba. Zatwierdzenia i powroty zapisują kolejne rewizje, a uszkodzona paczka nie zastępuje poprzedniej. Telefon wymaga hostingu HTTPS, którego nie ma, więc kodu QR nikt jeszcze nie zeskanował.
+
+## Odtworzenie i testy
+
+Windows, Node 24.12.0, Git, Chrome.
+
+~~~powershell
+node --test --test-isolation=none --test-concurrency=1 one/delivery/gotowosc.test.mjs one/delivery/aktualizuj.test.mjs one/delivery/start-centrum.test.mjs one/delivery/centrum.test.mjs one/delivery/sprzet.test.mjs
+$env:BM_STUDIO='1'
+node --test --test-isolation=none --test-concurrency=1 --test-name-pattern='^wspolne |^poprzednie ' one/delivery/rc2.test.mjs
+node --test --test-isolation=none --test-concurrency=1 one/delivery/studio.test.mjs
+~~~
+
+Testy aktualizacji stawiają prawdziwe repozytorium Gita z atrapą wydania i sprawdzają, że zmieniony folder, zły numer i brak wydania na GitHubie zatrzymują pracę. Próby na Linuksie nie są odbiorem Windows.

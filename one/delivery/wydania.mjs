@@ -8,7 +8,7 @@ import {createRequire} from 'node:module'
 export const katalog={
   one:{nazwa:'One Demo',folder:'pwa-adf3915a',sha:'adf3915aa0036f853f01f49a1f7d789dcce39aab',
     id:'0fead5ff1896ef32',sw:'b84d2c6233df811d66249de4df0bf4becd98d63b3707cbc6ec716ff6c3fb208f',profil:'BiegaMy-One-Demo',test:'10/10'},
-  live:{nazwa:'Czesław Live',folder:'live-712bc8cf',sha:'712bc8cf7535f47c1bc2e21755e8d118dfbab9b6',
+  live:{nazwa:'Wiesław Live',folder:'live-712bc8cf',sha:'712bc8cf7535f47c1bc2e21755e8d118dfbab9b6',
     id:'5be276b7904361d4',sw:'57625e8444b9bf72a40fd0e544c617ab6672e0eca29b1b7b4d64c6762e74168a',profil:'BiegaMy-Czeslaw-Live',test:'40/40'}
 }
 // Tylko po przeglądzie wydania. Nigdy z formularza lub nazwy gałęzi.
