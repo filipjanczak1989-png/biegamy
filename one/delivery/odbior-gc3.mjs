@@ -17,7 +17,8 @@ try{
  await w.czekaj(()=>js("document.querySelector('#info-wspolne')?.title==='"+wspolneSha+"'"))
  writeFileSync(join(process.env.AUDIT,'Centrum-GC3-final.png'),Buffer.from((await w.cdp('Page.captureScreenshot',{},sessionId)).data,'base64'))
  await js("window.confirm=()=>true")
- for(const [id,stop] of [['gc','stop-gc'],['mirror-m1','stop-m1']]){
+ if(await js("document.querySelector('#status').textContent.includes('M4 działa')"))throw Error('Fałszywy stan M4')
+ for(const [id,stop] of [['gc','stop-gc'],['mirror-m1','stop-m1'],['hpl','stop-hpl']]){
   await js("document.getElementById('"+id+"').click()")
   for(let i=0;i<90;i++){await wait(1000);if(await js("!document.getElementById('"+id+"').disabled"))break}
   console.log(id,await js("[document.getElementById('status').textContent,document.getElementById('komunikat').textContent]"))

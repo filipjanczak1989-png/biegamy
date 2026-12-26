@@ -12,6 +12,7 @@ function wiersz(t,opis,kolor=''){
   return d
 }
 function widok(s){
+  const hpl=s.hpl.live
   rev=s.rev
   {
   const o=s.operator, live=s.wspolne.dziala, lista=$('wybor-lab')
@@ -34,13 +35,16 @@ function widok(s){
   $('flagship').hidden=s.czat||live||!s.klubGotowy||!o.gotowe.includes(o.lista[0].sha)
   $('flagship').textContent=s.flagship?'Wróć do Flagship Studio':'Flagship Studio · 53731dd5'
   $('stop-klub').hidden=!s.flagship
-  $('mirror-m1').hidden=live||s.czat||s.flagship||s.gc.live
+  $('hpl').hidden=live||s.czat||s.flagship||s.gc.live||s.mirror
+  $('stop-hpl').hidden=!hpl
+  $('hpl-stan').textContent=s.hpl.sha.slice(0,8)+' · '+(hpl?'Okno działa · stan kamery w lustrze':$('hpl').hidden?'Zakończ aktywne laboratorium przed próbą':'20 przysiadów · kamera po zgodzie · bez zapisu do One')
+  $('mirror-m1').hidden=hpl||live||s.czat||s.flagship||s.gc.live
   $('stop-m1').hidden=!s.mirror
-  $('gc').hidden=s.mirror||live||s.czat||s.flagship
+  $('gc').hidden=hpl||s.mirror||live||s.czat||s.flagship
   $('gc').textContent=s.gc.live?'Wróć do GC III':'Otwórz GC III'
   $('stop-gc').hidden=!s.gc.live
   $('gc-opis').textContent=s.gc.sha.slice(0,8)+(s.gc.live&&s.gc.klient?.sha===s.gc.sha?' · klient i serwer zgodne':' · osobne dane · M1, stadion S6, odznaki i ulice · 3 kontrole GitHub OK')+(live||s.czat||s.flagship?' · najpierw zakończ aktywną sesję':'')
-  $('wspolne').hidden=s.mirror||s.gc.live||s.czat||s.flagship
+  $('wspolne').hidden=hpl||s.mirror||s.gc.live||s.czat||s.flagship
   $('pomiar').hidden=!live
   $('fps').textContent=s.metryka
   $('serwer').textContent=s.czat?'Wiesław czeka na pytanie':s.flagship?'Flagship Studio działa':live?'One działa':'One zatrzymane'
@@ -61,7 +65,7 @@ function widok(s){
   $('wspolne').textContent=s.wspolne.dziala?'Wróć do BiegaMy One ↗':'🟠 URUCHOM BIEGAMY ONE'
   $('info-wspolne').textContent='Studio, ludzie i dziesięć tygodni historii. Dane zmyślone · wydanie '+s.wspolne.sha.slice(0,8)+(s.wspolne.dziala?(s.wspolne.zegarek?' · symulator zegarka':' · bez symulatora zegarka'):'')
   $('info-wspolne').title=s.wspolne.sha
-  $('wejscia').hidden=s.gc.live||s.czat||s.wspolne.dziala||s.flagship
+  $('wejscia').hidden=hpl||s.mirror||s.gc.live||s.czat||s.wspolne.dziala||s.flagship
   $('studio-opis').textContent=s.wspolne.dziala?'Sesja trwa. Wróć do wspólnego wydania. Właściciel ma dostęp do recepcji, stanowisk i podcastu. Zawodnik znajdzie trenera w Laboratorium.':'Wybierz ekran startowy wspólnego wydania. Next używa danych przykładowych.'
   $('world2').textContent=s.world2.dziala?'Wróć do World 2.0 ↗':'Uruchom World 2.0 ↗'
   $('info-world2').textContent='Sterowanie W i + / − · tylko symulacja · '+s.world2.sha.slice(0,8)
@@ -82,10 +86,10 @@ function widok(s){
   $('lab').textContent='Dane syntetyczne. Kandydat przed odbiorem Bety.'+(s.rc2.dziala?(s.rc2.zegarek?' Zegarek symulowany.':' Port 8191 zajęty. Symulator zegarka niedostępny.'):'')
   $('lab').title=s.rc2.sha
   const live=s.aktywny==='kopia',p=s.katalog[live?'live':'one'],b=s.wyniki[s.aktywny]
-  if(s.gc.live||s.mirror){
+  if(hpl||s.gc.live||s.mirror){
     for(const id of ['flagship','jezioro','silownia','rozmowa','wieslaw','poprzednie','aktualizuj-start','wybierz','przygotuj','powrot'])if($(id))$(id).hidden=true
   }
-  $('status').textContent='Centrum online · One '+(s.mirror?'M1 działa':s.gc.live?'GC III działa':s.czat?'rozmowa działa':s.flagship?'Flagship działa':s.wspolne.dziala?'działa':'zatrzymane')
+  $('status').textContent='Centrum online · One '+(hpl?'M4 działa':s.mirror?'M1 działa':s.gc.live?'GC III działa':s.czat?'rozmowa działa':s.flagship?'Flagship działa':s.wspolne.dziala?'działa':'zatrzymane')
   $('status').className=''
   $('nazwa').textContent=p.nazwa
   $('opis').textContent='PWA '+p.id+' · '+p.sha.slice(0,8)+'\n'
@@ -127,6 +131,7 @@ function widok(s){
 }
 async function wykonaj(akcja,cicho=false){
   if(wTrakcie)return
+  if(akcja==='stop-hpl'&&!confirm('Zamknąć lustro? Najpierw pobierz raport.'))return
   if(akcja==='stop-m1'&&!confirm('Zakończyć symulację lustra M1?'))return
   if(akcja==='stop-gc'&&!confirm('Zakończyć GC III? Najpierw zapisz zmiany i zakończ trening.'))return
   if(akcja==='zatwierdz'&&!confirm('Czy kopia Live przeszła Twój odbiór? One otworzy dziennik Live. Dotychczasowy dziennik pozostanie w One Demo.'))return
@@ -136,6 +141,7 @@ async function wykonaj(akcja,cicho=false){
   btn.forEach(b=>b.disabled=true);if(!cicho)msg.textContent=akcja==='przygotuj'?'Pobieram wydanie i sprawdzam start studia. Poczekaj kilka minut…':akcja==='pomiar'?'Trwa pomiar gry…':akcja==='rc2'?'Sprawdzam RC2 i loguję konto próbne…':['wieslaw','nowa-rozmowa','flagship','rozmowa','wspolne','recepcja','stanowiska','podcast','next','lustro'].includes(akcja)?'Otwieram studio. Za pierwszym razem buduje się jego historia, to może potrwać kilka minut…':'Sprawdzam…'
   try{
     const r=await fetch('/'+akcja,{method:'POST',headers:{'X-Centrum':stan,'X-Rev':String(rev),'X-Lab':String(labRev),'X-Wydanie':$('wybor-lab').value}})
+    if(!r.ok&&akcja==='hpl')throw Error('Sprawdź wersję HPL, pliki modelu i zakończ poprzednią sesję.')
     if(!r.ok&&akcja==='pomiar')throw Error('Brak pełnej próbki. Uruchom trening nad jeziorem, utrzymaj widoczność okna i sprawdź pauzę.')
     if(!r.ok&&akcja==='przygotuj')throw Error('Przygotowanie przerwane. Sprawdź nominację, miejsce na dysku i kompletność kopii. Wybór pozostał bez zmian.')
     if(r.status===424)throw Error('Brak plików startowych One. Uzupełnij kopię wspólnego wydania, potem wykonaj diagnostykę.')
@@ -149,7 +155,7 @@ async function wykonaj(akcja,cicho=false){
     if(akcja==="aktualizacje")$("wersje").open=true
     if(!cicho){
       msg.className=''
-      msg.textContent=({'stop-rozmowa':'Zakończono próbę.',wieslaw:'Otwarto rozmowę na profilu Zawodnik 02.','stop-klub':'Zatrzymano Flagship Studio.',pomiar:'Wynik znajdziesz w raporcie lokalnym.',stop:'One zatrzymane.',restart:'One uruchomione ponownie.',aktualizacje:s.operator.info,przygotuj:'Test startu przeszedł. Możesz wybrać wydanie.',wybierz:'Zmieniono wydanie.',powrot:'Przełączono wydanie. Kliknij URUCHOM.',diagnostyka:'Diagnostyka zakończona. Możesz ponownie wybrać wydanie.',stan:'Sprawdzono lokalne pliki i serwery · '+data(Date.now()),sprawdz:'Odczytano checkpointy. Wersja lokalna bez zmian.',pobierz:'Kopia gotowa do odbioru. Domyślna wersja bez zmian.',zatwierdz:'Ustawiono Live jako domyślne wydanie.',przywroc:'Przywrócono One Demo.'})[akcja]??'Otwarto osobne okno.'
+      msg.textContent=({'stop-hpl':'Lustro zamknięte.',hpl:'Lustro M4 · aby rozpocząć, włącz kamerę w oknie treningu.','stop-rozmowa':'Zakończono próbę.',wieslaw:'Otwarto rozmowę na profilu Zawodnik 02.','stop-klub':'Zatrzymano Flagship Studio.',pomiar:'Wynik znajdziesz w raporcie lokalnym.',stop:'One zatrzymane.',restart:'One uruchomione ponownie.',aktualizacje:s.operator.info,przygotuj:'Test startu przeszedł. Możesz wybrać wydanie.',wybierz:'Zmieniono wydanie.',powrot:'Przełączono wydanie. Kliknij URUCHOM.',diagnostyka:'Diagnostyka zakończona. Możesz ponownie wybrać wydanie.',stan:'Sprawdzono lokalne pliki i serwery · '+data(Date.now()),sprawdz:'Odczytano checkpointy. Wersja lokalna bez zmian.',pobierz:'Kopia gotowa do odbioru. Domyślna wersja bez zmian.',zatwierdz:'Ustawiono Live jako domyślne wydanie.',przywroc:'Przywrócono One Demo.'})[akcja]??'Otwarto osobne okno.'
     }
   }catch(e){
     msg.className='blad'

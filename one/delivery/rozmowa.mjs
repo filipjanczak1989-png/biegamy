@@ -1,3 +1,17 @@
+import {createHash} from 'node:crypto'
+import {readFileSync} from 'node:fs'
+export const wersjaM4='3f490016ee7025c9c6df4c7e198dc4eb27e9b161'
+function sprawdzModel(){
+ const dir=join(process.env.LOCALAPPDATA,'BiegaMy-Delivery','model-hpl-01032')
+ const sha=b=>createHash('sha256').update(b).digest('hex')
+ const sumy=readFileSync(join(dir,'SHA256SUMS'))
+ if(sha(sumy)!=='1555e44429c8e872596b84d5117a270254ff7c11cae817d9b37793fb45b2c851')throw Error('Zmieniony wykaz MediaPipe')
+ for(const linia of sumy.toString().trim().split(/\r?\n/)){
+   const [hash,plik]=linia.split('  ')
+   if(sha(readFileSync(join(dir,plik)))!==hash)throw Error('Niekompletne MediaPipe')
+ }
+ return dir
+}
 import {spawn} from 'node:child_process'
 import {once} from 'node:events'
 import {createInterface} from 'node:readline'
@@ -23,7 +37,8 @@ test('Laboratorium',async t=>{
   await koniec
 })`
 export function rozmowa(profil,test=false,mirror=false){
-  const katalog=mirror?fileURLToPath(new URL('../../../wspolne-'+kandydatSha.slice(0,8)+'/',import.meta.url)):cwd
+  const hpl=mirror==='hpl'
+  const katalog=hpl?fileURLToPath(new URL('../../../hpl-39f4fd96/',import.meta.url)):mirror?fileURLToPath(new URL('../../../wspolne-'+kandydatSha.slice(0,8)+'/',import.meta.url)):cwd
   const lustro="process.stdin.once('end',()=>process.exit(0));process.stdin.resume();await import('./one/mirror/serwer.mjs')"
   let proces,okno
   async function zatrzymaj(){
@@ -35,9 +50,10 @@ export function rozmowa(profil,test=false,mirror=false){
   async function otworz(){
     if(okno){await okno.cdp('Page.bringToFront');return okno}
     if(proces||process.versions.node!=='24.12.0')throw Error('Sprawdź laboratorium')
-    await sprawdz(katalog,mirror?kandydatSha:wersjaWieslawa)
+    await sprawdz(katalog,hpl?wersjaM4:mirror?kandydatSha:wersjaWieslawa)
     const env={...process.env,NODE_OPTIONS:'',NODE_PATH:'',TZ:'Europe/Warsaw'}
     for(const k of Object.keys(env))if(/^BM_/i.test(k))delete env[k]
+    if(hpl)env.BM_MODEL=sprawdzModel()
     const node=spawn(process.execPath,['--no-warnings','--input-type=module','-e',mirror?lustro:scena],{env,cwd:katalog,windowsHide:true,stdio:['pipe','pipe','pipe']})
     proces=node
     node.stdin.on('error',()=>{})
@@ -57,11 +73,12 @@ export function rozmowa(profil,test=false,mirror=false){
           if(mirror?/^http:\/\/127\.0\.0\.1:\d+\/#[0-9a-f-]{36}$/.test(l):/^http:\/\/127\.0\.0\.1:\d+\/$/.test(l)){clearTimeout(timer);ok(l)}
         })
       })
-      const w=przegladarka(join(profil,'BiegaMy-Delivery',mirror?'mirror-m1-chrome':'wieslaw-664a333e-chrome'),test,adres)
+      const w=przegladarka(join(profil,'BiegaMy-Delivery',hpl?'hpl-m4-chrome':mirror?'mirror-m1-chrome':'wieslaw-664a333e-chrome'),test,adres)
       okno=w
       w.chrome.once('close',()=>{if(okno===w)okno=null;node.stdin.end()})
       if(mirror){
         await w.wejscie('mirror')
+        if(hpl)await w.czekaj(()=>w.js("document.querySelector('#model')?.dataset.ok==='1'&&document.querySelector('#opis').textContent.includes('20 powt.')&&document.querySelector('#stop').hidden"))
         return w
       }
       await w.wejscie(true)

@@ -1,5 +1,5 @@
 import {harmonogram} from './harmonogram.mjs'
-import {rozmowa} from './rozmowa.mjs'
+import {rozmowa,wersjaM4} from './rozmowa.mjs'
 import {pomiar} from './pomiar-okna.mjs'
 import {operator} from './operator.mjs'
 import {startCentrum,jedenStart} from './start-centrum.mjs'
@@ -73,9 +73,10 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
   const startPoprzedniego=jedenStart(()=>poprzednie.otworz())
   const startKlubu=jedenStart(()=>duze.otworz())
   wspolne??=nowe()
+  const hpl=rozmowa(profil,probaOkien,'hpl')
   const mirror=rozmowa(profil,probaOkien,true)
   const gc=laboratorium(profil,probaOkien,'kandydat')
-  const plan=harmonogram(op,()=>blokada||mirror.zajete()||czat.zajete()||duze.zajete?.()||[gc,wspolne,world2,wybor,rc3,tydzien,atleta3,atleta2,atleta,lab,poprzednie].some(l=>l?.zajete?.()||l?.dziala?.()),wspolneSha)
+  const plan=harmonogram(op,()=>blokada||hpl.zajete()||mirror.zajete()||czat.zajete()||duze.zajete?.()||[gc,wspolne,world2,wybor,rc3,tydzien,atleta3,atleta2,atleta,lab,poprzednie].some(l=>l?.zajete?.()||l?.dziala?.()),wspolneSha)
   const mag=magazyn(root,join(profil,'BiegaMy-Delivery','wydania'))
   const token=randomBytes(32).toString('hex')
   const portPlik=k=>join(profil,mag.wersja(k).profil,'port.txt')
@@ -136,7 +137,7 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
         if(!wyniki.live.blad)telefon={adres:hosting,pola}
       }catch{}
     }
-    return {...komputer,mirror:mirror.dziala(),plan:plan.stan(),gc:{sha:kandydatSha,live:gc.dziala(),klient:gc.wersja()},czat:czat.dziala(),komputer:komputer?.gotowosc,klubGotowy:klubGotowy(),flagship:duze.dziala(),metryka,operator:op.stan(),wspolne:{klient:wspolne.wersja?.(),sha:op.stan().sha,dziala:wspolne.dziala(),zegarek:wspolne.zegarek()},rc3:{sha:rc3Sha,dziala:rc3.dziala()},wybor:{sha:wyborSha,dziala:wybor.dziala()},tydzien:{sha:tydzienSha,dziala:tydzien.dziala()},world2:{sha:worldSha,dziala:world2.dziala()},atleta3:{sha:atleta3Sha,dziala:atleta3.dziala()},atleta2:{sha:atleta2Sha,dziala:atleta2.dziala()},atleta:{sha:atletaSha,dziala:atleta.dziala(),zegarek:atleta.zegarek()},rc2:{sha,dziala:lab.dziala(),zegarek:lab.zegarek()},otwarta:otwartaRev===mag.stan().rev,wyniki,telefon,hosting,prototyp:!!prototyp,katalog,lista,sprawdzono:data,...mag.stan()}
+    return {...komputer,hpl:{live:hpl.dziala(),sha:wersjaM4},mirror:mirror.dziala(),plan:plan.stan(),gc:{sha:kandydatSha,live:gc.dziala(),klient:gc.wersja()},czat:czat.dziala(),komputer:komputer?.gotowosc,klubGotowy:klubGotowy(),flagship:duze.dziala(),metryka,operator:op.stan(),wspolne:{klient:wspolne.wersja?.(),sha:op.stan().sha,dziala:wspolne.dziala(),zegarek:wspolne.zegarek()},rc3:{sha:rc3Sha,dziala:rc3.dziala()},wybor:{sha:wyborSha,dziala:wybor.dziala()},tydzien:{sha:tydzienSha,dziala:tydzien.dziala()},world2:{sha:worldSha,dziala:world2.dziala()},atleta3:{sha:atleta3Sha,dziala:atleta3.dziala()},atleta2:{sha:atleta2Sha,dziala:atleta2.dziala()},atleta:{sha:atletaSha,dziala:atleta.dziala(),zegarek:atleta.zegarek()},rc2:{sha,dziala:lab.dziala(),zegarek:lab.zegarek()},otwarta:otwartaRev===mag.stan().rev,wyniki,telefon,hosting,prototyp:!!prototyp,katalog,lista,sprawdzono:data,...mag.stan()}
   }
   const wydania=new Map(Object.entries({gc,wspolne,world2,wybor,rc3,tydzien,atleta3,atleta2,atleta,rc2:lab})
     .map(([id,w])=>['/'+id,jedenStart(cel=>(id==='wspolne'?wspolne:w).otworz(cel))]))
@@ -168,8 +169,9 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
       const s=mag.stan()
       if(req.url!=='/stan'&&req.headers['x-rev']!==String(s.rev))return res.writeHead(409).end()
       if(req.url!=='/stan'&&String(op.stan().rev)!==(req.headers['x-lab']??'0'))return res.writeHead(409).end()
+      if(hpl.zajete()&&!['/stan','/diagnostyka','/aktualizacje','/hpl','/stop-hpl'].includes(req.url))return res.writeHead(409).end()
       if(mirror.zajete()&&!['/stan','/diagnostyka','/aktualizacje','/mirror-m1','/stop-m1'].includes(req.url))return res.writeHead(409).end()
-      if(['/gc','/mirror-m1'].includes(req.url)&&(czat.zajete()||duze.zajete?.()||wspolne.zajete?.()||wspolne.dziala()))return res.writeHead(409).end()
+      if(['/gc','/mirror-m1','/hpl'].includes(req.url)&&(czat.zajete()||duze.zajete?.()||wspolne.zajete?.()||wspolne.dziala()))return res.writeHead(409).end()
       if(gc.zajete()&&!['/stan','/diagnostyka','/aktualizacje','/gc','/stop-gc'].includes(req.url))return res.writeHead(409).end()
       if(req.url==='/wieslaw'||req.url==='/nowa-rozmowa'||req.url==='/stop-rozmowa'){
         if(duze.zajete?.()||wspolne.zajete?.()||wspolne.dziala())return res.writeHead(409).end()
@@ -234,6 +236,8 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
       }
       else if(wydania.has(req.url))await wydania.get(req.url)()
       else switch(req.url){
+        case '/hpl':await hpl.otworz();break
+        case '/stop-hpl':if(!hpl.dziala())return res.writeHead(409).end();await hpl.zatrzymaj();break
         case '/mirror-m1':await mirror.otworz();break
         case '/stop-m1':if(!mirror.dziala())return res.writeHead(409).end();await mirror.zatrzymaj();break
         case '/stop-gc':if(!gc.dziala())return res.writeHead(409).end();await gc.zatrzymaj();break
@@ -279,7 +283,7 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
     cykl.unref()
     http.once('close',()=>clearInterval(cykl))
   }
-  const timer=setTimeout(()=>{if(blokada||mirror.zajete()||plan.stan().trwa||gc.zajete()||czat.zajete()||duze.zajete?.()||wspolne.zajete?.())timer.refresh();else http.close()},600000)
+  const timer=setTimeout(()=>{if(blokada||hpl.zajete()||mirror.zajete()||plan.stan().trwa||gc.zajete()||czat.zajete()||duze.zajete?.()||wspolne.zajete?.())timer.refresh();else http.close()},600000)
   http.on('request',()=>timer.refresh())
   http.on('close',()=>clearTimeout(timer))
   http.on('close',()=>{if(wizja?.listening)wizja.close()})
