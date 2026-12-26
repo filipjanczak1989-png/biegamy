@@ -1,4 +1,4 @@
-// Działania Czesława (Operation Czesław Intelligence, etap 4). Z rozmowy powstaje propozycja z konsekwencjami, a zapis następuje
+// Działania Wiesława (Operation Wiesław Intelligence, etap 4). Z rozmowy powstaje propozycja z konsekwencjami, a zapis następuje
 // wyłącznie po zatwierdzeniu przez uprawnionego człowieka, jego sesją. Dane syntetyczne, prawdziwy serwer One, bez modeli.
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -6,7 +6,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {swiat,utc} from './convergence/swiat-fit.mjs'
 import {zlecenie} from './convergence/fit-probny.mjs'
 import {rozpoznajDzialanie,dataZTekstu,metryZTekstu} from './czeslaw/dzialania.mjs'
-import {PROPOZYCJE,sprawdzPropozycje} from './czeslaw/narzedzia.mjs'
+import {ODCZYTY,PROPOZYCJE,sprawdzPropozycje} from './czeslaw/narzedzia.mjs'
 import {plaski} from './czeslaw/lokalne.mjs'
 import {odpowiedzSportowa} from './czeslaw/sport.mjs'
 import {czeslaw} from './czeslaw/silnik.mjs'
@@ -51,17 +51,17 @@ test('zawodnik: cel tygodnia, własny trening, przesunięcie i start powstają j
   for(const w of [cel,trening,przesun])await s.ok('czeslawZatwierdz',{id:w.propozycja.id},ania)
   assert.deepEqual(await stan(),{cel:40000,plan:['2026-12-25 Spokojny bieg 8000','2026-12-26 Interwały 12000'],starty:['Dycha Zimowa']})
   assert.deepEqual((await s.ok('czeslawPropozycje',{},ania)).propozycje,[])
-  // Dodanie mocnej jednostki obok innej mocnej: Czesław mówi o dwóch wymagających dniach z rzędu.
+  // Dodanie mocnej jednostki obok innej mocnej: Wiesław mówi o dwóch wymagających dniach z rzędu.
   const obok=await pytaj('Zaplanuj interwały 10 km w niedzielę')
   assert.match(czesc(obok,'hipoteza')[0],/Dzień obok jest mocna jednostka: Interwały \(2026-12-26\)/)
-  // Plan zmienił się po przygotowaniu propozycji: serwer odmawia, Czesław nie nadpisuje nowszego stanu.
+  // Plan zmienił się po przygotowaniu propozycji: serwer odmawia, Wiesław nie nadpisuje nowszego stanu.
   const stara=await pytaj('Dodaj spokojny bieg 5 km w poniedziałek')
   await s.ok('czeslawZatwierdz',{id:obok.propozycja.id},ania)
   assert.equal((await s.post('czeslawZatwierdz',{id:stara.propozycja.id},ania)).s,409)
   assert.ok(!(await stan()).plan.some(j=>j.includes('5000')))
 })
 
-test('prośba bez kompletu danych albo nie do wykonania: Czesław mówi, czego brakuje, i nie tworzy propozycji; zdanie nie wywoła niczego spoza listy',async t=>{
+test('prośba bez kompletu danych albo nie do wykonania: Wiesław mówi, czego brakuje, i nie tworzy propozycji; zdanie nie wywoła niczego spoza listy',async t=>{
   const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{s}=x
   const ania=await x.wejdz('ania'),pytaj=tekst=>s.ok('czeslaw',{tekst,miejsce:'ogolne'},ania)
   for(const [tekst,wzor] of [['Ustaw cel tygodnia',/potrzebuję jeszcze: ile kilometrów.*„Ustaw cel tygodnia na 40 km”/],['Dodaj trening w piątek',/potrzebuję jeszcze: dystans/],['Dodaj spokojny bieg 8 km',/potrzebuję jeszcze: dzień/],
@@ -83,8 +83,8 @@ test('prośba bez kompletu danych albo nie do wykonania: Czesław mówi, czego b
   assert.equal(zawody.propozycja.opis,'Dodać do Twoich startów: Bieg X, 2027-05-01, 10 km.')
   await s.ok('czeslawOdrzuc',{id:zawody.propozycja.id},ania)
   // Lista narzędzi propozycji jest zamknięta, a każde ma role. Kształt danych jest ścisły także dla wywołania bez rozmowy.
-  assert.deepEqual(Object.keys(PROPOZYCJE).sort(),['cel-tygodnia','dodaj-start','dodaj-trening','dodaj-zawody','notatka-o-zawodniku','nowe-zajecia','przesun-trening','zlec-trening'])
-  assert.deepEqual(Object.entries(PROPOZYCJE).filter(([,p])=>p.role.includes('zawodnik')).map(([n])=>n).sort(),['cel-tygodnia','dodaj-start','dodaj-trening','przesun-trening'])
+  assert.deepEqual(Object.keys(PROPOZYCJE).sort(),['cel-tygodnia','dodaj-start','dodaj-trening','dodaj-zawody','notatka-o-zawodniku','nowe-zajecia','przesun-trening','rezerwuj-stanowisko','usun-trening','zamien-dni','zamien-trening','zapamietaj','zapisz-na-zajecia','zlec-trening','zmien-dystans','zmien-dzien'])
+  assert.deepEqual(Object.entries(PROPOZYCJE).filter(([,p])=>p.role.includes('zawodnik')).map(([n])=>n).sort(),['cel-tygodnia','dodaj-start','dodaj-trening','przesun-trening','rezerwuj-stanowisko','usun-trening','zamien-dni','zamien-trening','zapamietaj','zapisz-na-zajecia','zmien-dystans','zmien-dzien'])
   assert.equal(sprawdzPropozycje('zlec-trening','zawodnik',{cel:'ela',data:'2026-12-25',typ:'Spokojny bieg',metry:8000,wersja:0}).kod,403)
   assert.equal(sprawdzPropozycje('cel-tygodnia','zawodnik',{metry:999,wersja:0}).kod,400)
   assert.equal(sprawdzPropozycje('dodaj-trening','zawodnik',{data:'2026-12-25',typ:'Spokojny bieg',metry:8000,wersja:0,cel:'ela'}).kod,400)
@@ -164,7 +164,7 @@ test('reguły działań na podanych odczytach: konsekwencje z planu, formy i sta
   w=await r('Zleć interwały 8 km w piątek',{'plan-tygodnia':PLAN,forma:FORMA},{rola:'trener',cel:'ania'})
   assert.deepEqual(w.dane,{cel:'ania',data:'2026-12-25',typ:'Interwały',metry:8000,wersja:3})
   assert.match(w.konsekwencje.map(c=>c.tekst).join(' '),/Średnia zawodnika z ostatnich pełnych tygodni to 40 km\..*One zgłasza u zawodnika: szybki wzrost kilometrów/)
-  // Studio: jedna sala wystarcza bez nazwy, przy dwóch Czesław pyta; zajęcia o tej samej godzinie w tej samej sali są nazwane.
+  // Studio: jedna sala wystarcza bez nazwy, przy dwóch Wiesław pyta; zajęcia o tej samej godzinie w tej samej sali są nazwane.
   const studio={stanowiska:{stanowiska:[],miejsca:[{id:'a',nazwa:'Sala główna'}]},grafik:{zajecia:[{nazwa:'Siła',godzina:'18:30',miejsce:'a',limit:8,zapisanych:2}]}}
   w=await r('Dodaj zajęcia Joga o 18:30, 10 miejsc',studio,{rola:'wlasciciel'})
   assert.deepEqual([w.narzedzie,w.dane],['nowe-zajecia',{nazwa:'Joga',godzina:'18:30',limit:10,miejsce:'a'}])
@@ -237,3 +237,32 @@ test('silnik: propozycje z rozmowy mają tylko osobowości z działaniami; podca
   assert.deepEqual(JSON.parse(db.prepare('SELECT polecenie FROM czeslaw_propozycje').get().polecenie),{metry:40000,wersja:1})
 })
 
+
+test('kto prowadzi siebie jako trener, nie dostaje propozycji, której serwer by nie przyjął',async()=>{
+  const plan=sam=>({od:'2026-12-21',do:'2026-12-27',dzis:DZIS,...(sam?{sam}:{}),typy:['Spokojny bieg'],wersje:{trener:3,wlasny:0},jednostki:[{id:7,wersja:1,data:'2026-12-24',typ:'Spokojny bieg',metry:8000,stan:'zaplanowany',autor:'trener'}]})
+  const pyta=(tekst,sam)=>rozpoznajDzialanie(tekst,async n=>n==='plan-tygodnia'||n==='plan-dalej'?plan(sam):null,{rola:'zawodnik',cel:null,dzis:DZIS,kanon:plaski(tekst)})
+  for(const q of ['Przesuń jutrzejszy trening na sobotę','Dodaj spokojny bieg 8 km w piątek']){
+    const w=await pyta(q,true)
+    assert.equal(w.narzedzie,undefined,q)
+    assert.match(w.brak.map(c=>c.tekst).join(' '),/w roli trenera.*„Moje konto”.*„Kalendarz”/s,q)
+    assert.ok((await pyta(q,false)).narzedzie,q+': zawodnik z trenerem dostaje propozycję jak dotąd')
+  }
+  assert.equal(ODCZYTY['plan-tygodnia'].wynik({...plan(true),jednostki:[]}).sam,true)
+  assert.equal(ODCZYTY['plan-tygodnia'].wynik({...plan(false),sam:false,jednostki:[]}).sam,undefined)
+})
+
+test('propozycję można odrzucić zdaniem, ale zatwierdzić tylko przyciskiem',async t=>{
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{s}=x
+  await s.ok('zlecBieg',zlecenie('ania','2026-12-24'),await x.wejdz('piotr','trener'))
+  const ania=await x.wejdz('ania'),pyta=tekst=>s.ok('czeslaw',{tekst,miejsce:'kalendarz'},ania),czeka=async()=>(await s.ok('czeslawPropozycje',{},ania)).propozycje.length
+  assert.match((await pyta('Nie zatwierdzam tej propozycji')).tresc,/^Żadna propozycja nie czeka/)
+  assert.ok((await pyta('Przesuń jutrzejszy trening na piątek')).propozycja)
+  assert.match((await pyta('Najpierw pokaż mi zmianę')).tresc,/^Czeka na Twoją decyzję: Przesunąć trening/)
+  assert.equal(await czeka(),1)
+  await pyta('Tak, zatwierdzam')
+  assert.equal(await czeka(),1,'zdanie niczego nie zatwierdza')
+  const w=await pyta('Nie zatwierdzam tej propozycji')
+  assert.match(w.tresc,/^Odrzuciłem: .*Nic się nie zmieniło\.$/)
+  assert.equal(await czeka(),0)
+  assert.equal((await s.ok('tydzienPlanu',{},ania)).jednostki[0].data,'2026-12-24')
+})

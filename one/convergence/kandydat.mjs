@@ -36,7 +36,22 @@ export const ZRODLA=[
   {nazwa:'World, dolina Świetlika',galaz:'codex/world-beyond-reality',sha:'c38d772674e611fb3562a1cd980db473c301a4d6'},
   {nazwa:'Signature i strony publiczne',galaz:'claude/sweet-hamilton-fh9lie',sha:'5e21869634842debbd340136015b6a589c3a71dc'},
   {nazwa:'Studio OS',galaz:'claude/adoring-mayer-pew213',sha:'8bf15661740e6728388c4b30ab0f7e12296d4d69'},
-  {nazwa:'Czesław w laboratorium',galaz:'codex/one-czeslaw-intelligence',sha:'9ac8498cd52fef12c72152fdb24a7f966bf34deb'},
+  {nazwa:'Wiesław w laboratorium',galaz:'codex/one-czeslaw-intelligence',sha:'9ac8498cd52fef12c72152fdb24a7f966bf34deb'},
+  {nazwa:'Grand Convergence, pierwsze wspólne wydanie',galaz:'codex/one-grand-convergence',sha:'11ab4418bb6c7429456e1543bd84a3d40f18633d'},
+  {nazwa:'następne wydanie, zamrożone do audytu',galaz:'codex/one-nastepne',sha:'b3e3ac5fd90cc53bf72216d10521778cc425d4f1'},
+  {nazwa:'Universe 4',galaz:'codex/universe-4',sha:'4be098d49252769028d1c701726abf7da46324a5'},
+  {nazwa:'Design System 3.0',galaz:'codex/astra-total-design-transformation',sha:'bf2110086c6b92947deef36f492b4ee1a8145f9d'},
+  {nazwa:'Signature Experience',galaz:'codex/astra-signature-experience',sha:'c5b3ea90b1e5bebd5f515e67936add6ee2864652'},
+  {nazwa:'Wiesław: inteligencja i osobowość',galaz:'codex/czeslaw-next-intelligence',sha:'2d00ed02f2fc73c3e7212a9c34fd165eadbd8f54'},
+  {nazwa:'Wiesław: wspólna tożsamość',galaz:'codex/wieslaw-identity',sha:'22058aedaa26c22882f26070776c4af5257f3e6b'},
+  {nazwa:'Wiesław: przymiarka zmiany i laboratorium rozmowy',galaz:'codex/astra-wieslaw-intelligence',sha:'664a333e26c930b268e27c82bfbaa23c6b4c733f'},
+  {nazwa:'Wiesław: wiedza sportowa, źródła odpowiedzi i fundament pod przyszły model',galaz:'codex/astra-intelligence-foundation',sha:'64568fb8c2687000ddf90a087d355cc5d3ad9686'},
+  {nazwa:'zawodnik i trener Ultimate',galaz:'codex/athlete-coach-ultimate',sha:'66f2c014f4f394ff2848a55493edda7677e0dd8f'},
+  {nazwa:'Studio OS Flagship',galaz:'codex/studio-os-intelligent-gym',sha:'6d9b081eae8192fb453eb9925c9d118c60963b3c'},
+  {nazwa:'World, żywy świat (z wielką rozbudową G9)',galaz:'codex/world-living-world',sha:'76aebc90edc7c4c7c9bba3c34be65ccb3080a067'},
+  {nazwa:'World: parcelowanie sektorów i cele planu',galaz:'codex/world-performance-immersion',sha:'64bae78c0e779057a503911016d174a087a463c4'},
+  // Trzy nowe twarze czekają na wybór Filipa i Kasi. Do tego czasu ich pliki nie mogą się tu znaleźć.
+  {nazwa:'Wiesław Alive, wygląd bez decyzji',galaz:'codex/czeslaw-alive',sha:'c3d9c3d74fce753e5f32b6e3f85fe06d24632062',obcy:true},
   {nazwa:'Heritage Cloud Lab',galaz:'codex/biegamy-cloud-lab',sha:'67dc08d47f9e9cc82e27887a980fef994ebcbff2',obcy:true}
 ]
 
@@ -115,7 +130,10 @@ export const BRAMKI=[
   {nazwa:'docelowy kontrakt FIT',polecenie:node('one/convergence/proba-kontraktu-fit.mjs'),dowod:zawiera(/^OK · docelowy kontrakt[\s\S]+^OK · testy bramki One.+$/m)},
   {nazwa:'hosting: HTTPS, kopie, lustro, nadzór',polecenie:['unshare','-rn','python3','one/hosting/bez-sieci.py',...node('one/hosting/proba.mjs')],
     dowod:log=>({ok:/^Hosting: 13 z 13 kroków/m.test(log)&&/^Sieć zewnętrzna: niedostępna$/m.test(log),wynik:log.match(/^Hosting: \d+ z \d+/m)?.[0]??'brak dowodu'})},
-  {nazwa:'Chromium pod izolacją',polecenie:node('one/convergence/proby.mjs'),dowod:zawiera(new RegExp('^Wszystkie próby czyste: '+(40-OBOK.proby.length)+'$','m'))},
+  {nazwa:'Chromium pod izolacją',polecenie:node('one/convergence/proby.mjs'),dowod:zawiera(new RegExp('^Wszystkie próby czyste: '+(57-OBOK.proby.length)+'$','m'))},
+  // Czysty serwer od pierwszego polecenia do Bety: instalacja, aktualizacja, powrót, usunięte konto i utrata serwera. Wymaga root i sshd.
+  {nazwa:'instalator serwera',polecenie:node('one/hosting/vps/proba-instalatora.mjs'),dowod:zawiera(/^Instalator: 20 z 20$/m)},
+  {nazwa:'niezawodność w ruchu',polecenie:node('one/hosting/proba-niezawodnosci.mjs'),dowod:zawiera(/^Niezawodność: \d+ czynności, 10 przerw, \d+ urwanych połączeń, żadnej podwójnej ani zgubionej rzeczy.*$/m)},
   // Potrzebuje Postgresa 15, 16 albo 17 na tym komputerze. Baza powstaje na czas próby i znika.
   {nazwa:'przejście ze starego BiegaMy.run i powrót',polecenie:node('one/migracja/polecenie.mjs','proba'),dowod:zawiera(/^PRZEJŚCIE: 15 z 15 kroków.+$/m)}
 ]
@@ -132,7 +150,7 @@ export const MUTACJE=[
   ['mutacje Genesis','one/genesis/mutacje.mjs'],
   ...CZESCI.map((c,i)=>['mutacje Convergence, część '+(i+1),'one/convergence/mutacje.mjs',czesc(c),c.join('-')]),
   ['mutacje Heritage','one/heritage/mutacje.mjs',heritage],
-  ['mutacje One','one/mutacje.mjs'],['mutacje akcji One','one/mutacje-akcji.mjs'],['mutacje IX One','one/mutacje-ix.mjs'],['mutacje przejścia','one/migracja/mutacje.mjs'],['mutacje kilometrów','one/migracja/mutacje-kilometrow.mjs'],['mutacje zgód','one/convergence/mutacje-zgod.mjs'],['mutacje wspólnego złożenia','one/mutacje-wspolne.mjs']
+  ['mutacje One','one/mutacje.mjs'],['mutacje akcji One','one/mutacje-akcji.mjs'],['mutacje IX One','one/mutacje-ix.mjs'],['mutacje przejścia','one/migracja/mutacje.mjs'],['mutacje kilometrów','one/migracja/mutacje-kilometrow.mjs'],['mutacje zgód','one/convergence/mutacje-zgod.mjs'],['mutacje wspólnego złożenia','one/mutacje-wspolne.mjs'],['mutacje serwera','one/mutacje-serwera.mjs'],['mutacje Studio OS','one/studio/mutacje.mjs'],['mutacje narzędzi','one/mutacje-narzedzi.mjs'],['mutacje Wiesława','one/mutacje-wieslawa.mjs'],['mutacje World i Areny w przeglądarce','one/world/qa/mutacje.mjs']
 ].map(([nazwa,plik,dowod=wszystkie,...args])=>({nazwa,polecenie:node(plik,...args),dowod}))
 
 // Wynik `git merge-base --is-ancestor`: 0 jest w historii, 1 nie ma, 128 nieznany commit. W płytkiej kopii

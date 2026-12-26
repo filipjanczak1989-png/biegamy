@@ -14,8 +14,10 @@ export function strona(){
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${/^# (.+)$/m.exec(tekst)[1]}</title>
 <link rel="stylesheet" href="/genesis.css">
+<link rel="stylesheet" href="/design3/one.css">
 </head>
 <body>
+<label class="ds-motyw" title="Light Editorial"><input type="checkbox" id="ds-jasny" aria-label="Jasny motyw"><span aria-hidden="true"></span></label>
 <main class="dokument">
 <p><a href="/">Wróć do BiegaMy One</a></p>
 ${html(tekst)}

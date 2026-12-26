@@ -21,14 +21,16 @@ export function tabeleAkcji(db){
 export function dopiszOdeszlych(db,{org,id,znak,metry}){
   wymagaj([org,id].every(x=>typeof x==='string'&&x.trim())&&typeof znak==='string'&&/^[A-Za-z0-9_-]{16,128}$/.test(znak)&&Number.isSafeInteger(metry)&&metry>=0)
   const skrot=createHash('sha256').update(JSON.stringify([org,id,znak])).digest('hex')
-  db.exec('BEGIN IMMEDIATE')
+  // Organizator wydarzenia zdejmuje osobę z listy w tej samej transakcji, w której zachowuje jej wkład.
+  const wewnatrz=db.isTransaction
+  db.exec(wewnatrz?'SAVEPOINT wklad_odeszlych':'BEGIN IMMEDIATE')
   try{
     const nowe=db.prepare('INSERT OR IGNORE INTO heritage_akcja_pokwitowania VALUES(?,?,?)').run(org,id,skrot).changes===1
     if(nowe&&metry)db.prepare('INSERT INTO heritage_akcja_odeszli VALUES(?,?,?) ON CONFLICT(org,id) DO UPDATE SET metry=metry+excluded.metry').run(org,id,metry)
-    db.exec('COMMIT')
+    db.exec(wewnatrz?'RELEASE wklad_odeszlych':'COMMIT')
     return {zachowano:nowe?metry:0,powtorka:!nowe}
   }catch(err){
-    db.exec('ROLLBACK')
+    db.exec(wewnatrz?'ROLLBACK TO wklad_odeszlych; RELEASE wklad_odeszlych':'ROLLBACK')
     throw err
   }
 }

@@ -2,6 +2,7 @@ import './bramka-mutacji.mjs'
 import {spawnSync} from 'node:child_process'
 import {readFileSync} from 'node:fs'
 import assert from 'node:assert/strict'
+import {samWzorce} from './wzorce-usterek.mjs'
 const katalog=new URL('./',import.meta.url)
 const kod=readFileSync(new URL('akcje.mjs',katalog),'utf8')
 function proba(z,na){
@@ -18,7 +19,6 @@ registerHooks({load(url,c,next){
   }
   return spawnSync(process.execPath,opcje,{cwd:katalog,encoding:'utf8',timeout:20000})
 }
-assert.equal(proba().status,0)
 const mutacje=[
   ['d<okno.start','d<=okno.start'],
   ['dzis>okno.koniec','dzis>=okno.koniec'],
@@ -31,6 +31,8 @@ const mutacje=[
   ['przed.zrodlo===z.zrodlo','true'],
   ['!zdobyte.includes(id)','true']
 ]
+samWzorce(mutacje.map(([z])=>[new URL('akcje.mjs',katalog),z]))
+assert.equal(proba().status,0)
 for(const [z,na] of mutacje){
   const r=proba(z,na)
   assert.ok(r.status===1&&r.stdout.includes('ERR_ASSERTION'),z+' • brak potwierdzonego odrzucenia')

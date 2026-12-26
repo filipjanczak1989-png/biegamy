@@ -1,0 +1,108 @@
+/* Główna jednostka i wyraźnie oddzielony podgląd dnia. */
+:root body main .sig-centrum .sig-dzisiaj[data-centrum]{
+ --ds-photo:url(media/tor.webp);
+ background:linear-gradient(90deg,#09090af5 0%,#09090ac9 36%,transparent 86%),linear-gradient(0deg,#07070ade,transparent 58%),var(--ds-photo) 74% center/cover;
+ border:0;border-radius:22px;color:#fff;isolation:isolate;
+ display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:clamp(20px,3vw,54px)
+}
+:root body main .sig-centrum .sig-dzisiaj[data-sport=wolne]{--ds-photo:url(media/world.webp)}
+:root body main .sig-dzisiaj[data-centrum] :is(h2,p,li,b,cite,.ds-dzien span,.sig-cytat,.sig-odcinki b,.sig-dni i){color:#fff}
+:root main .sig-dzisiaj[data-centrum] h2{font-size:clamp(52px,6.6vw,112px);max-width:90%}
+:root main .sig-dzisiaj[data-centrum] .sig-miara{font-size:clamp(40px,4.6vw,82px);color:#ff8851}
+:root body main .sig-dzisiaj[data-centrum] .sig-nad{color:#ffc19e;letter-spacing:.11em;text-transform:uppercase}
+:root body main .sig-dzisiaj[data-centrum] .sig-cytat{background:#121215c9;border-left:3px solid #ff7338;border-radius:0 10px 10px 0;padding:12px 16px}
+:root main .sig-dzisiaj[data-centrum] :is(.sig-odcinki,.sig-cytat,.sig-jutro,.sig-dzis-tez){max-width:min(100%,520px)}
+:root main .sig-centrum .sig-dzisiaj[data-centrum] .sig-dni{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border:none;margin:0;padding:0}
+.ds-dzien{width:min(100%,680px);margin-top:8px;background:#09090ac7;border-radius:16px;padding:12px}
+.ds-dzien>div{padding:10px 6px 4px;font-size:14px}
+:root body main .sig-dzisiaj .ds-dzien .sig-dni li,:root body main .sig-dzisiaj .ds-dzien .sig-dni button{background:transparent;color:#fff}
+:root body main .ds-dzien .sig-dni button:is(:hover,[aria-pressed=true]){background:#79300f}
+:root body main .sig-dzisiaj .sig-dni li i{color:#fff;border-color:#eb8756}
+:root main .sig-dzisiaj .sig-dni li[data-stan=wykonany] i{background:#81d1ac;border-color:transparent;color:#111}
+:root .sig-dni button i{width:clamp(28px,6vw,38px);height:clamp(28px,6vw,38px)}
+:root:has(#ds-jasny:checked) .sig-karta.sig-dni i{color:var(--ds-ink)}
+.ds-etapy{width:min(100%,475px);background:#100d0bbb;border-radius:14px;padding:8px 14px 12px}
+.ds-etapy>div{display:flex;flex-wrap:wrap;gap:6px}
+:root body main .ds-etapy button{flex:1 1 74px;display:grid;gap:6px;font-size:14px;background:none;border:0;color:#fff;padding:6px 1px}
+.ds-etapy svg{display:block;width:100%;height:13px;fill:#b5aba1}
+.ds-etapy button[aria-pressed=true] svg{fill:#ff742e}
+.ds-etapy output{font-size:14px;color:#fff}
+:root main .sig-kalendarz .zapis{border-radius:16px;padding:18px;border:1px solid var(--linia);background:var(--papier)}
+:root main .sig-kalendarz [data-dzis]{border-color:var(--ds-pop)}
+:root main .sig-kalendarz [data-cel]{outline:3px solid var(--ds-pop)}
+:root main .sig-kalendarz h3{font-size:20px;letter-spacing:-.03em}
+:root main .sig-kalendarz [draggable=true]{cursor:grab}
+:root main .sig-kalendarz [draggable=true]:active{cursor:grabbing}
+:root main .sig-kalendarz :is(p,label){font-size:.94rem}
+:root .sig-kafel{padding:20px}
+:root .sig-plytki{gap:12px}
+:root main:has(>.sig-centrum) .sig-plytki>.sig-kafel{border-radius:0;border-width:0 0 2px;background:var(--czern);box-shadow:none}
+:root main:has(>.sig-centrum) .sig-plytki>button:hover{background:var(--papier)}
+:root .sig-centrum .sig-osoba{padding:16px 8px}
+:root main[data-rola=trener]:has(>.sig-centrum)>.sig-centrum>.sig-plytki{border-top:2px solid var(--ds-mark)}
+:root .sig-dwa{gap:var(--ds-gap)}
+:root main .sig-wykres{padding:clamp(12px,1.8vw,28px);border:0;border-radius:14px}
+:root .sig-wykres figcaption>b{font-size:clamp(20px,1.8vw,32px);letter-spacing:-.03em}
+:root .sig-plotno .linia{stroke-width:2.5}
+:root .sig-wykres:hover .sig-plotno .linia{stroke-width:3}
+:root .sig-wykres .sig-dymek{background:var(--czern);color:var(--ds-ink);box-shadow:0 10px 32px #0002}
+:root .sig-plotno .celownik{stroke:var(--ds-ink);stroke-dasharray:3 2}
+:root .sig-plotno .siatka{stroke:var(--linia)}
+:root .sig-plotno [stroke="#4a90e2"]{stroke:var(--ds-cool)}
+:root .sig-plotno [fill="#4a90e2"]{fill:var(--ds-cool)}
+:root .sig-legenda i{outline:1px solid var(--linia)}
+.ds-filtr{display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin:18px 0}
+.ds-filtr label{flex:1 1 220px;display:grid;gap:5px}
+.ds-filtr output{padding:10px 0}
+.ds-karty{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:18px}
+:root [data-osoba][hidden],:root .treningi>.zapis[hidden]{display:none}
+:root main section[data-osoba]{border-left:3px solid var(--linia);padding:20px}
+:root main section[data-osoba]:has([data-sygnal]){border-left-color:var(--ds-mark)}
+:root main [data-osoba]>h3{font-size:1.35rem;margin:0}
+:root main [data-osoba] [data-sygnal]{color:var(--ds-pop)}
+:root main [data-osoba] .wiersz{gap:7px}
+:root main[data-ekran="Warsztat planów"] details{border-top:1px solid var(--linia);padding:12px}
+:root main[data-ekran="Warsztat planów"] summary{font-size:18px}
+:root .treningi .zapis{background:var(--papier);border:0;border-top:2px solid var(--linia)}
+:root .treningi .zapis:hover{border-top-color:var(--ds-pop)}
+@media(max-width:700px){
+ :root body main .sig-centrum .sig-dzisiaj[data-centrum]{background-position:center,center,70% center;padding:18px 14px;gap:9px}
+ :root body main .sig-centrum .sig-dzisiaj[data-centrum] h2{font-size:clamp(42px,12vw,70px)}
+ :root body main .sig-dzisiaj .sig-odcinki{font-size:14px}
+ :root .ds-dzien{padding:6px}
+ :root .sig-kafel{padding:14px}
+ :root main .sig-kafel strong{font-size:29px}
+ :root main .sig-dni{gap:2px;padding-inline:0}
+ :root main .sig-dni button{font-size:12px}
+ :root main .ds-etapy{padding:6px 10px}
+ :root main .ds-filtr{align-items:center}
+ :root main .sig-kalendarz .zapis{padding:14px}
+}
+:root:has(#ds-jasny:checked) body main .sig-centrum .sig-dzisiaj[data-centrum]{
+ background:linear-gradient(90deg,#fffcf5 1%,#fffcf5f2 37%,#fffcf500 95%),linear-gradient(0deg,#fffcf5,transparent 58%),var(--ds-photo) 74% center/cover;color:var(--ds-ink)}
+:root:has(#ds-jasny:checked) main .sig-dzisiaj[data-centrum] :is(h2,p,li,b,cite,.ds-dzien span,.sig-cytat,.sig-odcinki b,.sig-dni i){color:var(--ds-ink)}
+:root:has(#ds-jasny:checked) main .sig-dzisiaj[data-centrum] :is(.sig-miara,.sig-nad){color:var(--ds-pop)}
+:root:has(#ds-jasny:checked) main .sig-dzisiaj :is(.ds-dzien,.ds-etapy){background:#fffaf2f7;border:1px solid var(--linia);color:var(--ds-ink)}
+:root:has(#ds-jasny:checked) main .ds-etapy output{color:var(--ds-ink)}
+:root:has(#ds-jasny:checked) main .ds-etapy button[aria-pressed=true] svg{fill:#812906}
+:root:has(#ds-jasny:checked) main li[aria-current=date]>b{background:var(--papier2);color:var(--ds-pop)}
+:root:has(#ds-jasny:checked) main .sig-dni [data-stan=wykonany] i{background:#c9efda;color:#152619}
+@media(max-width:850px){
+ :root:has(#ds-jasny:checked) body main .sig-centrum .sig-dzisiaj[data-centrum]{background:linear-gradient(0deg,#fffcf5 75%,#fffcf500 100%),linear-gradient(90deg,#fffcf5,transparent 95%),var(--ds-photo) 75% top/auto 45% no-repeat,#fffcf5}
+}
+:root:has(#ds-jasny:checked) .sig-wynik>span{color:var(--tekst)}
+:root main .ds-miesiac{padding:10px 16px;margin-block:16px;background:var(--papier);border:1px solid var(--linia);border-radius:16px}
+:root main .ds-siatka{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;text-align:center;max-width:780px}
+:root main .ds-siatka button{margin:0;padding:5px;min-width:0;display:grid;justify-items:center;gap:4px;font-size:16px}
+:root main .ds-siatka button span{background:#ff854d;color:#181209;border-radius:20px;min-width:1.6em;font-size:13px;font-weight:bold}
+:root main .ds-siatka [aria-current]{outline:2px solid var(--ds-pop);outline-offset:-3px}
+:root main .ds-siatka button[aria-pressed=true]{background:#ff985b;color:#181209}
+:root main .ds-tabela{max-width:100%;overflow:auto}
+:root main .ds-tabela table{background:var(--papier);color:var(--ds-ink);width:100%;min-width:530px;text-align:left}
+:root main .ds-tabela :is(th,td,caption){text-align:left;padding:10px}
+:root main .ds-tabela caption{color:var(--tekst)}
+:root main .ds-tabela tr[hidden]{display:none}
+@media(max-width:520px){
+ :root main .ds-miesiac{padding:8px}
+ :root main .ds-siatka{gap:2px;font-size:12px}
+}

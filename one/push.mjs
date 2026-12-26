@@ -78,7 +78,7 @@ export function push(db,{port=null,wyciszona=()=>false,zegar=Date.now}={}){
     },
     dodajTelefon(p,s,q){
       const k=osoba(p,s)
-      wymagaj(port,503)
+      if(!port)throw Object.assign(Error('Powiadomienia na telefon są na tym serwerze wyłączone.'),{kod:503,odmowa:true})
       wymagaj(Object.keys(q).sort().join()==='adres,auth,p256dh'&&adresOk(q.adres)&&punkt(q.p256dh)&&znakAuth(q.auth))
       const skrot=createHash('sha256').update(q.adres).digest('hex'),id=randomUUID()
       db.exec('BEGIN IMMEDIATE')

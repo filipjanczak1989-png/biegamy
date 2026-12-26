@@ -1,6 +1,7 @@
 // Studio z dwoma miesiącami zmyślonej historii do prób w przeglądarce i do pokazu. Prawdziwy serwer One, katalog tymczasowy,
 // własny zegar procesu. Pierwsza linia: {url,przesuniecie}. Potem polecenia ze standardowego wejścia, po jednym w linii:
 //   sesja k1             uchwyt sesji tej osoby
+//   wejscie k1           recepcja wpuszcza tę osobę
 //   czas 2027-03-01 18:05  przestawia zegar do przodu i podaje nowe przesunięcie
 // Koniec wejścia zamyka serwer i kasuje katalog.
 import {createInterface} from 'node:readline'
@@ -61,6 +62,7 @@ for await(const l of createInterface({input:process.stdin})){
   try{
     if(co==='sesja'){x.z[a[0]]=await x.s.zetonDla('sub-'+a[0]);x.odNowa();console.log(JSON.stringify(await x.sesja(a[0])))}
     else if(co==='czas'){await x.czas(...a);console.log(JSON.stringify(przesuniecie))}
+    else if(co==='wejscie'){await x.wejdz(a[0]);console.log('true')}
     else console.log('null')
   }catch(e){console.log(JSON.stringify({blad:String(e.message)}))}
 }

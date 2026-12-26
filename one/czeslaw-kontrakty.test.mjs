@@ -1,4 +1,4 @@
-// Kontrakty ekosystemu Czesława (Operation Czesław Intelligence, etap 5): koperta odpowiedzi, powierzchnie, stan wizualny dla animacji
+// Kontrakty ekosystemu Wiesława (Operation Wiesław Intelligence, etap 5): koperta odpowiedzi, powierzchnie, stan wizualny dla animacji
 // i robota, komunikaty podczas treningu. Czyste funkcje; ostatnia próba sprawdza, że prawdziwe odpowiedzi serwera trzymają kopertę.
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -77,7 +77,7 @@ test('komunikaty podczas treningu: krótko, najwyżej raz na minutę, tempo wobe
   assert.deepEqual([w.priorytet,w.przerywalny,w.stan],['niski',true,{ostatnio:660}])
   assert.deepEqual(komunikatTreningowy(z({metry:2150,sekundy:660+MIN_ODSTEP-1}),w.stan),{tekst:null,stan:{ostatnio:660}})
   assert.ok(komunikatTreningowy(z({metry:2200,sekundy:660+MIN_ODSTEP}),w.stan).tekst)
-  // Tempo wobec planu: w granicach 3% równo, wolniej, szybciej. Czesław nie każe przyspieszać ponad plan.
+  // Tempo wobec planu: w granicach 3% równo, wolniej, szybciej. Wiesław nie każe przyspieszać ponad plan.
   const zCelem=(sekundy,cel={tempo:330})=>komunikatTreningowy(z({sekundy,cel})).tekst
   assert.deepEqual([zCelem(660),zCelem(700),zCelem(620)],['Tempo 5:30, plan 5:30. Równo. Tak trzymaj.','Tempo 5:50, plan 5:30. Jesteś wolniej od planu.','Tempo 5:10, plan 5:30. Jesteś szybciej od planu. Pilnuj, żeby starczyło na koniec.'])
   assert.equal(komunikatTreningowy(z({metry:4700,sekundy:1500,cel:{metry:5000,tempo:330}})).tekst,'Ostatnie 300 metrów.')
@@ -91,7 +91,7 @@ test('komunikaty podczas treningu: krótko, najwyżej raz na minutę, tempo wobe
   for(const zly of [z({zrodlo:'lustro'}),z({zdarzenie:'upadek'}),z({metry:-1}),z({konto:'ania'}),z({cel:{tempo:-5}}),z({cel:{tempo:300,puls:150}}),null,'start'])assert.equal(komunikatTreningowy(zly),null,JSON.stringify(zly))
 })
 
-test('prawdziwy serwer: każda odpowiedź Czesława trzyma kopertę, dla zawodnika, trenera, trenera o zawodniku i właściciela',async t=>{
+test('prawdziwy serwer: każda odpowiedź Wiesława trzyma kopertę, dla zawodnika, trenera, trenera o zawodniku i właściciela',async t=>{
   const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{s}=x
   const pytania=['Co mam dziś w planie?','Kiedy mam start?','Jakie mam rekordy?','Dlaczego dzisiejszy trening poszedł mi gorzej?','Czy robię postępy w porównaniu z poprzednim miesiącem?','Jak wygląda moja forma przed startem?',
     'Które interwały wykonałem najlepiej?','Czy zwiększam kilometraż zbyt szybko?','Co powinienem omówić z trenerem?','Jak spałem?','Co dziś jadłem?','Ustaw cel tygodnia na 40 km','Dodaj trening','Przygotuj raport miesiąca',

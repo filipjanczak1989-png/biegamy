@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto'
 import {SYSTEM} from '../genesis/genesis.mjs'
-import {daneOne,OPERACJE,ZAKRESY_TRENERSKIE,decyzjaTrenera} from '../genesis/most-one.mjs'
+import {daneOne,zmianyOd,OPERACJE,ZAKRESY_TRENERSKIE,decyzjaTrenera} from '../genesis/most-one.mjs'
 import {wymagaj,blad,ZAKRESY,ROLE,PLATFORMA,ZDROWIE,ZGODY_AI} from '../genesis/zdarzenia.mjs'
 import {portImportu} from '../genesis/most-fit.mjs'
 import {aplikacja} from './aplikacja.mjs'
@@ -50,21 +50,28 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   let poNazwie=()=>null
   // Ostatnia chwila przed zamknięciem konta przez samą osobę, gdy jej dane dają się jeszcze przeczytać (heritage/ulica-one.mjs).
   let przedZamknieciem=null
-  function dane(wizyty){
+  // Relacja i zgody każdej osoby, policzone przy ostatniej zmianie. Zmiana w jednym klubie nie każe czytać zgód wszystkich pozostałych.
+  const pamiec=new Map(),pakietyOne=new Map()
+  function dane(wizyty,tylko=null,konta=[]){
     const wzorcowe=new Set(wzorzec.organizacje[0].zajecia.map(z=>z.id))
     if(wizyty)zPrzykladow=new Set(wizyty.filter(w=>wzorcowe.has(w.zajecia)||wzorcowe.has(w.q?.wzor)).map(w=>w.org))
-    return {...daneOne(g,wzorzec,{numer,przyklady:org=>zPrzykladow.has(org),obiekt:org=>obiekt(org),...(pakiety?{pakiet:pakiety.pakiet}:{})}),probki:beta===null}
+    if(!tylko){pamiec.clear();odczytana=g.glowa()}
+    const o=daneOne(g,wzorzec,{tylko,konta,pamiec,numer,przyklady:org=>zPrzykladow.has(org),obiekt:org=>obiekt(org),...(pakiety?{pakiet:pakiety.pakiet}:{})})
+    for(const x of o.organizacje)pakietyOne.set(x.id,pakiety?.pakiet(x.id))
+    return {...o,probki:beta===null}
   }
   // Widok tożsamości w pamięci One jest pochodną dziennika Genesis. Gdy dziennik urósł,
   // One przyjmuje bieżący stan przed obsługą żądania. Nie ma drugiej bazy tożsamości.
-  let surowa=null,glowa=-1,zalegle=false
+  let surowa=null,glowa=-1,odczytana=-1,zalegle=false
   // Konto usunięte w Genesis znika też z pamięci One, razem z otwartymi sesjami.
   let zapomnij=()=>{}
   function odswiez(){
     if(!surowa)return
     const n=g.glowa()
     if(n!==glowa){
-      surowa.przyjmij(dane())
+      const z=glowa<0?null:zmianyOd(g,glowa,{pamiec,organizacjeKonta:surowa.organizacjeKonta})
+      for(const [org,pakiet] of z?pakietyOne:[])if(pakiety?.pakiet(org)!==pakiet)z.orgi.add(org)
+      surowa.przyjmij(z?dane(undefined,z.orgi,z.konta):dane())
       glowa=n
       zalegle=!!osobowe?.zalegle()
     }
@@ -80,13 +87,24 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
 
   // Zakres o zdrowiu wymaga dwóch decyzji osoby: że One może te dane trzymać i że trener może je zobaczyć.
   const ma=(u,cel,zakres)=>g.moze({konto:u.konto,org:u.org,rola:'trener',akcja:zakres==='plan'?'podopieczny.plan':'podopieczny.czytaj',cel,zakres}).ok&&(!ZDROWIE.includes(zakres)||zdrowie.wazna(cel,zakres))&&zdrowie.zapowiedziane(zakres)
+  // Lista dużego zespołu pyta o zakresy każdej osoby kilka razy. Wynik zależy wyłącznie od dziennika Genesis i stałego tekstu zgód,
+  // więc obowiązuje dopóty, dopóki dziennik ma tę samą głowę. Każda zmiana zgody, relacji, roli albo konta to nowe zdarzenie i pusta pamięć.
+  let zakresow=new Map(),przyGlowie=-1
+  function zakresyTrenera(s,cel){
+    const n=g.glowa(),klucz=JSON.stringify([s.org,s.konto,cel])
+    if(n!==przyGlowie){zakresow=new Map();przyGlowie=n}
+    let z=zakresow.get(klucz)
+    if(!z)zakresow.set(klucz,z=Object.fromEntries(['plan','treningi','tetno','odczucia','zywienie','regeneracja','bol'].map(n=>[n,ma(s,cel,n)])))
+    return {...z}
+  }
   function oslona(p){
     surowa=p
-    glowa=g.glowa()
+    glowa=odczytana
     zapomnij=konto=>{
       for(const [id,u] of [...uchwyty])if(u.konto===konto)zamknij(id)
       p.zapomnij(konto)
     }
+    odswiez()
     dokoncz()
     // wzmocniona: osoba weszła z drugim składnikiem albo laboratoryjnie. Sesja One pamięta to do końca.
     // logowanie: odcisk sesji tożsamości, z której otwarto sesję One. Razem się przedłużają i razem kończą.
@@ -116,13 +134,14 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
       }
       return u
     }
-    // Ta sama osoba w pozostałych organizacjach, w których jest zawodnikiem. Taka sesja żyje tylko w tym wywołaniu, nie wychodzi z serwera
-    // i nie liczy się do limitu otwartych, więc nikogo nie wylogowuje. Korzysta z niej wyłącznie własny kalendarz osoby.
-    function wInnychOrganizacjach(id,fn){
+    // Ta sama osoba w pozostałych swoich rolach. Zawodnik pyta o inne organizacje, w których trenuje, a trener także o te, w których prowadzi.
+    // Taka sesja żyje tylko w tym wywołaniu, nie wychodzi z serwera i nie liczy się do limitu otwartych, więc nikogo nie wylogowuje.
+    // Korzysta z niej wyłącznie własny kalendarz osoby.
+    function wInnychOrganizacjach(id,fn,role=['zawodnik']){
       const u=sprawdz(id)
-      return g.kontekst(u.konto).role.filter(r=>r.rola==='zawodnik'&&r.org!==u.org).map(({org})=>{
-        const s=p.otworz(u.konto,org,'zawodnik')
-        zwiaz(s,u.konto,org,'zawodnik',u.wzmocniona,u.logowanie)
+      return g.kontekst(u.konto).role.filter(r=>role.includes(r.rola)&&(r.org!==u.org||r.rola!==u.rola)).map(({org,rola:r})=>{
+        const s=p.otworz(u.konto,org,r)
+        zwiaz(s,u.konto,org,r,u.wzmocniona,u.logowanie)
         try{return fn(s)}finally{zamknij(s)}
       })
     }
@@ -240,12 +259,15 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
       return p.kontekst(id)
     }
     // Nieznane Genesis konto nie jest oferowane do logowania.
+    const stanOrganizacji=org=>{try{return g.organizacja(org).stan}catch(e){if(e.kod===404)return null;throw e}}
     const dostepne=()=>{odswiez();return p.dostepne().filter(k=>rola(k.id,k.org,k.rola))}
     return {...p,otworz,przelacz,zamknij,wykonaj,kontekst,dostepne,wInnychOrganizacjach,zUczestnikami,mojaNazwa:id=>nazwaOsoby(sprawdz(id).konto),tetnoZaZgoda:zdrowie.wlaczone,
       potwierdzone:id=>{sprawdz(id);return p.potwierdzone(id)},
       // Port Studio OS. Po zmianie struktury obiektu One przyjmuje ją od razu, tą samą drogą co zmianę ról.
-      obiekt:id=>{sprawdz(id);return {...p.obiekt(id),nazwaKonta:nazwaOsoby,przyjmij:()=>p.przyjmij(dane())}},
-      obiektUrzadzenia:(org,miejsca)=>{odswiez();wymagaj(g.spis(SYSTEM).organizacje.includes(org)&&g.organizacja(org).stan==='aktywna',403);return {...p.obiektUrzadzenia(org,miejsca),nazwaKonta:nazwaOsoby}},
+      // Zmiana lokalizacji, stanowiska albo marki dotyczy jednej organizacji, więc tylko ją One czyta od nowa.
+      obiekt:id=>{const {org}=sprawdz(id);return {...p.obiekt(id),nazwaKonta:nazwaOsoby,przyjmij:()=>{odswiez();p.przyjmij(dane(undefined,new Set([org])))}}},
+      // Maszyna mówi co sekundę, więc pytamy o jedną organizację, a nie o spis wszystkich kont.
+      obiektUrzadzenia:(org,miejsca)=>{odswiez();wymagaj(org!=='platforma'&&stanOrganizacji(org)==='aktywna',403);return {...p.obiektUrzadzenia(org,miejsca),nazwaKonta:nazwaOsoby}},
       podopieczni:id=>{sprawdz(id);return p.podopieczni(id)},
       sladDziennika:(id,konto)=>{sprawdz(id);return p.sladDziennika(id,konto)},
       biegiDoPorownania:(id,konto)=>{sprawdz(id);return p.biegiDoPorownania(id,konto)},
@@ -479,7 +501,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   // Port importu FIT z drugim zamkiem po stronie Genesis. trybFit: na jakich danych musi być wydane dopuszczenie organizacji.
   const importFit=(p,port)=>portImportu(g,{sesja:id=>p.genesis.sprawdz(id),port,tryb:trybFit})
   // beta: nazwa środowiska z prawdziwym logowaniem. Tam nie ma próbnych biegów, a ekrany nie mówią o danych testowych.
-  return {polityka:dokumenty?.strona('/prywatnosc')??null,podlaczObiekt:f=>{obiekt=f},podlaczNazwe:f=>{poNazwie=f},podlaczZamkniecie:f=>{przedZamknieciem=f},zakresyTrenera:(s,cel)=>({plan:ma(s,cel,'plan'),treningi:ma(s,cel,'treningi'),tetno:ma(s,cel,'tetno'),odczucia:ma(s,cel,'odczucia'),zywienie:ma(s,cel,'zywienie'),regeneracja:ma(s,cel,'regeneracja'),bol:ma(s,cel,'bol')}),dane,oslona,polecenie,wejscie,brama,dolacz,importFit,demo,wygaszanie,beta,aplikacja:ekranTelefonu,
+  return {dokumenty,polityka:dokumenty?.strona('/prywatnosc')??null,podlaczObiekt:f=>{obiekt=f},podlaczNazwe:f=>{poNazwie=f},podlaczZamkniecie:f=>{przedZamknieciem=f},zakresyTrenera,dane,oslona,polecenie,wejscie,brama,dolacz,importFit,demo,wygaszanie,beta,aplikacja:ekranTelefonu,
     // Pytanie do wydawcy, jeśli tak sprawdza się dowód. Sieć tylko tutaj, reszta wejścia jest synchroniczna.
     przedWejsciem:async q=>{if(typeof q?.dowod==='string'&&zwykly(q,polaWejscia))await uwierzytelnienie?.przygotuj(q)},
     // Strona logowania łączy się wprost z dostawcą. Tylko te adresy dopuszcza jej polityka bezpieczeństwa.

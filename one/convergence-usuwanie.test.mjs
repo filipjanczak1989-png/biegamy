@@ -1,9 +1,11 @@
+import {dokumentSerii} from './seria-sqlite.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {existsSync,readFileSync} from 'node:fs'
 import {dirname,join,relative,resolve} from 'node:path'
 import {DatabaseSync} from 'node:sqlite'
 import {srodowisko} from './convergence/srodowisko.mjs'
+import {TABELA_KONSULTACJI} from './konsultacje.mjs'
 import {MAPA,PLIKI} from './convergence/mapa-danych.mjs'
 import {wyczyscPliki,kopiaPlikow,pozostalosci,rozbieznosci} from './convergence/dane-osobowe.mjs'
 import {przydzialProfili} from './convergence/profile.mjs'
@@ -46,10 +48,12 @@ function osoba(pliki,k,druga,nr){
     wiersze(db,'wdrozenia_planu',[{...o,trener:TOM,nr,klucz:'a'.repeat(32),podpis:'p',nazwa:K('wdrożenie'),od_wersji:0,do_wersji:1,od:'2026-12-20',czas:1,cofnieto:0}])
     wiersze(db,'grupy_trenera',[{...o,trener:TOM,grupa:K('grupa')}])
     wiersze(db,'notatki_trenera',[{...o,trener:TOM,id:String(nr).repeat(32),wersja:1,tekst:K('notatka'),dzien:'2026-12-20',zapisano:1}])
+    wiersze(db,'konsultacje',[{...o,trener:TOM,id:String(nr).repeat(32),wersja:1,dzien:'2026-12-20',od:600,minuty:30,forma:'telefon',zapisano:1}])
     wiersze(db,'bloki_planu',[{...o,trener:TOM,id:String(nr).repeat(32),wersja:1,nazwa:K('blok'),rodzaj:'Baza',od:'2026-12-01',do:'2026-12-20',metry_tygodnia:30000,zapisano:1}])
     wiersze(db,'rekordy_osobiste',[{...o,dystans:'10 km',wersja:1,czas:2700,dzien:'2026-12-20',zapisano:1}])
     wiersze(db,'plany_wlasne',[{...o,nr:1,klucz:'c'.repeat(32),podpis:'p',nazwa:K('własny plan'),od_wersji:0,do_wersji:1,od:'2026-12-20',do:'2026-12-27',czas:1}])
     wiersze(db,'starty_zawodnika',[{...o,id:String(nr).repeat(32),wersja:1,zawody:'z'.repeat(32),nazwa:K('start'),dzien:'2027-03-21',metry:10000,stan:'plan',odbiorca:JSON.stringify([TOM,1]),zapisano:1}])
+    wiersze(db,'teczka_osoby',[{...o,rodzaj:'sprzet',id:String(nr).repeat(32),wersja:1,dane:JSON.stringify({nazwa:K('buty')}),odbiorca:JSON.stringify([TOM,1]),zapisano:1},{...o,rodzaj:'nawodnienie',id:'2026-12-20',wersja:1,dane:'{"ml":1500,"cel":null}',zapisano:1}])
     wiersze(db,'wiadomosci_zawodnikow',[{org:ORG,autor:k,adresat:ZOSIA,relacja:'r'+nr,klucz:String(nr).repeat(32),tekst:K('do zawodnika'),czas:1,odczyt:0,stan:'jest'},
       {org:ORG,autor:ZOSIA,adresat:k,relacja:'r'+nr,klucz:String(nr+2).repeat(32),tekst:K('od zawodnika'),czas:2,odczyt:0,stan:'jest'}])
     const moja=db.prepare('SELECT nr FROM wiadomosci_zawodnikow WHERE autor=?').get(k).nr
@@ -59,10 +63,13 @@ function osoba(pliki,k,druga,nr){
     wiersze(db,'urzadzenia_push',[{...o,id:'tel-'+nr,skrot:'s'+nr,adres:'https://fcm.googleapis.com/'+K('telefon'),p256dh:'p',auth:'a',od:1}])
     wiersze(db,'regeneracja',[{...o,dzien:'2026-12-20',wersja:1,sen:450,hrv:55,tetno:48,zapisano:1}])
     wiersze(db,'zgody_porownan',[{...o,wersja:1,kategorie:'["rekordy"]',zapisano:1}])
-    wiersze(db,'czeslaw_rozmowy',[{...o,osobowosc:'asystent',kto:'czlowiek',tekst:K('pytanie do Czesława'),czas:1},{...o,osobowosc:'asystent',kto:'czeslaw',tekst:K('odpowiedź Czesława'),zrodlo:'lokalna',czas:1}])
+    wiersze(db,'czeslaw_rozmowy',[{...o,osobowosc:'asystent',kto:'czlowiek',tekst:K('pytanie do Wiesława'),czas:1},{...o,osobowosc:'asystent',kto:'czeslaw',tekst:K('odpowiedź Wiesława'),zrodlo:'lokalna',czas:1}])
     // Własna propozycja osoby i propozycja trenera, która jej dotyczy: obie znikają z jej kontem.
-    wiersze(db,'czeslaw_propozycje',[{...o,rola:'zawodnik',id:'p'+nr,narzedzie:'dodaj-start',typ:'zapiszStart',polecenie:JSON.stringify({nazwa:K('start od Czesława')}),opis:K('opis propozycji'),stan:'czeka',utworzono:1},
+    wiersze(db,'czeslaw_propozycje',[{...o,rola:'zawodnik',id:'p'+nr,narzedzie:'dodaj-start',typ:'zapiszStart',polecenie:JSON.stringify({nazwa:K('start od Wiesława')}),opis:K('opis propozycji'),stan:'czeka',utworzono:1},
       {org:ORG,konto:TOM,rola:'trener',id:'t'+nr,narzedzie:'notatka-o-zawodniku',typ:'zapiszNotatke',polecenie:JSON.stringify({cel:k,tekst:K('notatka z propozycji')}),opis:K('opis notatki'),stan:'czeka',utworzono:1}])
+    wiersze(db,'czeslaw_preferencje',[{...o,rodzaj:'cel',wartosc:K('preferencja u Wiesława'),zrodlo:'reczne',zapisano:1,potwierdzono:1}])
+    wiersze(db,'czeslaw_zarty',[{...o,zart:K('zart'),czas:1}])
+    wiersze(db,'czeslaw_podpowiedzi',[{...o,rola:'zawodnik',klucz:'start:'+nr,rodzaj:K('rodzaj podpowiedzi'),stan:'odrzucona',pokazano:1,rozstrzygnieto:1}])
     wiersze(db,'profile_sportowe',[{...o,wersja:1,dane:JSON.stringify({uwagi:K('profil')}),zapisano:1}])
     wiersze(db,'zgloszenia_bolu',[{...o,id:String(nr).repeat(32),wersja:1,dzien:'2026-12-20',miejsce:'Kolano',strona:'lewa',nasilenie:'Lekki',wplyw:'Trenuję mniej',opis:K('ból'),stan:'trwa',dla:JSON.stringify([TOM,1]),zapisano:1}])
     wiersze(db,'dopiski_planu',[{...o,trener:TOM,wersja:nr,z_dnia:'2026-12-20',odbiorca:JSON.stringify([TOM,1])}])
@@ -100,6 +107,35 @@ function osoba(pliki,k,druga,nr){
     // Powitanie u drugiej osoby niesie imię nowej. Znika razem z jej kontem, choć leży u kogoś innego.
     wiersze(db,'studio_komunikaty',[{...o,rodzaj:'karnet',tekst:K('komunikat'),czas:1},{org:ORG,konto:druga,rodzaj:'powitanie',tekst:K('pierwszy raz'),cel:'t'+nr,czas:1}])
     wiersze(db,'studio_pary',[{org:ORG,termin:'t'+nr,nowy:k,wita:druga,czas:1}])
+    // Inteligentna siłownia: klient z rozrachunkami i areną, a w części wierszy ta sama osoba jako obsługa.
+    wiersze(db,'studio_ksiega',[{org:ORG,klucz:id,konto:k,rodzaj:'naleznosc',kwota:100,vat:'23',opis:'Pozycja '+nr,kto:TOM,dzien:'2026-12-20',czas:1},{org:ORG,klucz:'w'+id,rodzaj:'wplata',kwota:100,vat:'23',opis:'Wpłata '+nr,kto:k,dzien:'2026-12-20',czas:1}])
+    wiersze(db,'studio_umowy',[{...o,id,karnet:id,produkt:'open',cena:100,vat:'23',wypowiedzenie:30,stan:'czynna',od:'2026-12-01',powod:K('powód rezygnacji'),czas:1,wersja:1}])
+    wiersze(db,'studio_bony',[{org:ORG,id,skrot:'s'+nr,koncowka:'0000',produkt:'open',kupil:k,wydal:TOM,do:'2027-12-20',uzyl:k,uzyto:1,czas:1}])
+    wiersze(db,'studio_identyfikatory',[{...o,id,rodzaj:'rfid',skrot:'s'+nr,koncowka:K('końcówka'),wydal:TOM,czas:1}])
+    wiersze(db,'studio_wyjscia',[{...o,lokalizacja:'a',czas:1,dzien:'2026-12-20',sposob:'reczne'}])
+    wiersze(db,'studio_goscie',[{org:ORG,id,zaprosil:k,skrot:'s'+nr,do:'2026-12-27',czas:1}])
+    wiersze(db,'studio_leady',[{org:ORG,id,nazwa:imie(k),kontakt:K('kontakt'),zrodlo:'telefon',etap:'klient',opiekun:TOM,zgoda_kontakt:1,zgoda_oferty:0,konto:k,utworzono:1,zmieniono:1,wersja:1},
+      {org:ORG,id:'o'+id,nazwa:'Zapytanie '+nr,kontakt:'zapytanie@example.test',zrodlo:'telefon',etap:'nowe',opiekun:k,zgoda_kontakt:1,zgoda_oferty:0,polecil:k,utworzono:1,zmieniono:1,wersja:1}])
+    wiersze(db,'studio_leady_wpisy',[{org:ORG,lead:id,rodzaj:'telefon',tekst:K('rozmowa o zapytaniu'),kto:TOM,czas:1},{org:ORG,lead:'o'+id,rodzaj:'telefon',tekst:'Notatka '+nr,kto:k,czas:1}])
+    wiersze(db,'studio_opiekunowie',[{...o,opiekun:TOM,czas:1}])
+    wiersze(db,'studio_odpowiedzi',[{...o,ankieta:'a',ocena:9,uwaga:K('ankieta'),czas:1}])
+    wiersze(db,'studio_polecenia',[{...o,kod:K('kod polecenia'),czas:1}])
+    wiersze(db,'studio_koszty',[{org:ORG,sprzet:'s-1',kwota:100,opis:'Koszt '+nr,dzien:'2026-12-20',kto:k,czas:1}])
+    wiersze(db,'studio_naprawy',[{org:ORG,zgloszenie:id,technik:k,przydzielil:TOM,dopuscil:TOM,uwaga:'Naprawa '+nr,czas:1}])
+    wiersze(db,'studio_przekazane',[{...o,trening:id,czas:1}])
+    wiersze(db,'studio_areny',[{org:ORG,id,lokalizacja:'a',nazwa:'Arena '+nr,rodzaj:'wspolna',minuty:20,druzyn:1,prowadzi:k,stan:'koniec',czas:1,przesuniecie:0,koniec:2,podsumowanie:'{}'}])
+    wiersze(db,'studio_areny_osoby',[{...o,arena:id,tor:1,stanowisko:'bieznia-1',pseudonim:K('pseudonim areny'),druzyna:0,cel:3000,metry:100,zrodlo:'pomiar'}])
+    wiersze(db,'studio_czekajacy',[{...o,rodzaj:'bieznia',lokalizacja:'a',dzien:'2026-12-20',od:600,do:660,czas:1}])
+    wiersze(db,'studio_stawki',[{...o,za_zajecia:1,za_godzine:1,wersja:1}])
+    wiersze(db,'studio_akceptacje',[{...o,rodzaj:'regulamin',nr:1,czas:1}])
+    wiersze(db,'studio_wydarzenia_osoby',[{...o,wydarzenie:'w',czas:1}])
+    wiersze(db,'studio_bilety',[{org:ORG,id,tytul:'Bilet '+nr,pilnosc:'zwykla',stan:'nowy',zglosil:k,czas:1,zmieniono:1}])
+    wiersze(db,'studio_bilety_wpisy',[{org:ORG,bilet:id,strona:'studio',tekst:'Wpis '+nr,kto:k,czas:1}])
+    wiersze(db,'studio_dostep',[{org:ORG,id,powod:'Powód '+nr,minuty:30,stan:'zgoda',poprosil:TOM,decyzja:k,czas:1}])
+    wiersze(db,'studio_sila_plany',[{org:ORG,id:'plan-'+nr,nazwa:'Plan '+nr,cel:'sila',opis:'',bloki:'[]',autor:k,widoczny:0,aktywny:1,wersja:1}])
+    wiersze(db,'studio_sila_przypisania',[{...o,id,plan:'plan-'+nr,trener:TOM,pokaz:1,czas:1},{org:ORG,id:'t'+id,plan:'plan-'+nr,zajecia:'z'+nr,trener:k,pokaz:0,czas:1}])
+    wiersze(db,'studio_sila_sesje',[{...o,id,plan:'plan-'+nr,nazwa:K('trening siłowy'),stanowisko:'lustro-1',serie:'[]',stan:'{}',dzien:'2026-12-20',czas:1,koniec:2}])
+    wiersze(db,'studio_sila_ciezary',[{...o,cwiczenie:'Przysiad',kg:40,czas:1}])
     wiersze(db,'studio_dziennik',[{org:ORG,czas:1,konto:k,czynnosc:'oferta',cel:'open'},{org:ORG,czas:1,konto:TOM,czynnosc:'kartoteka',cel:k}])
   })
   baza(pliki.proba,db=>wiersze(db,'proba',[{zakres:String(nr),nr:1,decyzja:'wczytaj'}]))
@@ -151,7 +187,7 @@ async function swiat(t){
   const s=srodowisko(t,{zegarek:ZEGAREK})
   await s.start()
   await s.stop()
-  baza(s.pliki.klub,db=>wiersze(db,'intervals_odwolania',[{zeton:'token-bez-osoby',od:1,nastepna:1}]))
+  baza(s.pliki.klub,db=>{db.exec(TABELA_KONSULTACJI);wiersze(db,'intervals_odwolania',[{zeton:'token-bez-osoby',od:1,nastepna:1}])})
   baza(s.pliki.heritage,db=>{
     wiersze(db,'one_pakiety',[{org:ORG,rodzaj:'studio',pakiet:'studio'}])
     wiersze(db,'hv_wpisy',[{org:ORG,id:'wpis-trenera',dane:JSON.stringify({id:'wpis-trenera',autor:TOM,tresc:'Wpis trenera',widok:'publiczny',kiedy:1})}])
@@ -161,6 +197,9 @@ async function swiat(t){
   const wizyta=(klient,typ)=>({org:ORG,klient,zajecia:'rano',typ,czas:1})
   baza(s.pliki.serie,db=>db.prepare('UPDATE migawka SET dane=? WHERE id=1').run(JSON.stringify({format:3,wizyty:[wizyta(OLA,'rezerwuj'),wizyta(OLA,'obecnosc'),wizyta(EWA,'czekaj')],
     odmowy:[{org:ORG,konto:OLA},{org:ORG,konto:EWA}],profile:[profil(5,OLA),profil(6,EWA)]})))
+  // Dziennik sprzed trzeciej wersji leży w dokumencie, dzisiejszy w tabeli. Osoba ma zniknąć z obu.
+  baza(s.pliki.serie,db=>wiersze(db,'wizyty',[wizyta(OLA,'rezerwuj'),wizyta(EWA,'obecnosc')].map((w,i)=>({nr:i+1,org:w.org,klient:w.klient,wpis:JSON.stringify(w)}))))
+  baza(s.pliki.serie,db=>wiersze(db,'profile',[profil(5,OLA),profil(6,EWA)].map(p=>({zakres:p.zakres,dane:JSON.stringify(p)}))))
   return s
 }
 const bajty=pliki=>Object.fromEntries(PLIKI.map(n=>[n,readFileSync(pliki[n])]))
@@ -174,7 +213,7 @@ test('mapa danych obejmuje każdą tabelę i kolumnę działającego One, bez ma
     assert.deepEqual(rozbieznosci(db,n),[],n)
     const jest=new Set(db.prepare("SELECT name FROM sqlite_master WHERE type='table'").all().map(x=>x.name))
     for(const [t,m] of Object.entries(MAPA[n])){
-      assert.ok(jest.has(t),'mapa zna tabelę, której nie ma: '+n+'.'+t)
+      assert.equal(jest.has(t),!m.powstaje,'mapa zna tabelę, której nie ma, albo tabela powstała za wcześnie: '+n+'.'+t)
       // Każda tabela osobowa ma regułę usuwania i albo trafia do kopii danych, albo mówi, dlaczego nie.
       assert.ok(m.osobowe===false?m.powod:(m.usun||m.zamien||m.dokument)&&(m.kopia||m.technika||m.dokument),n+'.'+t)
     }
@@ -252,7 +291,7 @@ test('usunięcie trenera: zawodnicy zachowują otrzymane plany i oceny, znika to
   const s=await swiat(t),przed=spis(s.pliki)
   wyczyscPliki(s.pliki,TOM)
   const po=spis(s.pliki)
-  for(const tab of ['plan_biegow','odcinki_biegu','pomiary_biegu','oceny_biegu','uwagi_biegu','partie_fit','oceny_serii','przyjete_importy','aktywnosci','odczucia_treningu','odpowiedzi_treningu','dopiski_planu','wykonania_planu','bloki_planu','plany_wlasne','starty_zawodnika','rekordy_osobiste','regeneracja','zgloszenia_bolu','zgody_porownan','profile_sportowe'])assert.deepEqual(po['klub.'+tab],przed['klub.'+tab],tab)
+  for(const tab of ['plan_biegow','odcinki_biegu','pomiary_biegu','oceny_biegu','uwagi_biegu','partie_fit','oceny_serii','przyjete_importy','aktywnosci','odczucia_treningu','odpowiedzi_treningu','dopiski_planu','wykonania_planu','bloki_planu','plany_wlasne','starty_zawodnika','teczka_osoby','rekordy_osobiste','regeneracja','zgloszenia_bolu','zgody_porownan','profile_sportowe'])assert.deepEqual(po['klub.'+tab],przed['klub.'+tab],tab)
   for(const tab of ['kopie_planow','sygnaly_biegu','wdrozenia_planu','grupy_trenera','notatki_trenera'])assert.deepEqual(po['klub.'+tab],[],tab)
   assert.ok(!po['klub.zdarzenia'].some(x=>x.includes(TOM)),'wiadomości trenera znikają')
   assert.ok(!po['heritage.hv_wpisy'].some(x=>x.includes('Wpis trenera')))
@@ -277,7 +316,7 @@ test('przerwane czyszczenie da się wznowić w każdym pliku: numer profilu znik
 
 test('każda reguła mapy jest potrzebna: bez niej zostają dane, a wykonawca albo test to zauważa',async t=>{
   // Wiersze bez numeru konta w treści. Wykonawca sam ich nie rozpozna, więc pilnuje ich tylko ta lista.
-  const bezNumeru=new Set(['heritage.heritage_podstawy','proba.proba','serie.kroki','heritage.hv_historia','heritage.hv_moderacja','heritage.hv_zgloszenia','klub.zgloszenia_wiadomosci'])
+  const bezNumeru=new Set(['heritage.heritage_podstawy','proba.proba','serie.kroki','serie.profile','heritage.hv_historia','heritage.hv_moderacja','heritage.hv_zgloszenia','klub.zgloszenia_wiadomosci','klub.studio_leady_wpisy'])
   const wzor=await swiat(t)
   wyczyscPliki(wzor.pliki,OLA)
   const dobrze=spis(wzor.pliki)
@@ -403,7 +442,7 @@ test('usunięcie konta przez HTTP: wejście odcięte, dane znikają, pozostali p
   await pozostali()
   // Uśpiony profil tygodniowy też zniknął, a kolejny zapis One go nie przywraca.
   await s.ok('genesis',{typ:'nazwa',nazwa:'Ela Zostająca',klucz:'nn'},await wejdz('ela','zawodnik'))
-  baza(s.pliki.serie,db=>assert.equal(JSON.parse(db.prepare('SELECT dane FROM migawka').get().dane).profile.length,1))
+  baza(s.pliki.serie,db=>assert.equal(dokumentSerii(db).profile.length,1))
   const pliki=()=>Object.fromEntries([...PLIKI.map(n=>[n,s.pliki[n]]),['genesis',s.pliki.klub.replace('klub.sqlite','genesis.sqlite')]].map(([n,p])=>[n,readFileSync(p)]))
   await s.stop()
   for(const [n,b] of Object.entries(pliki()))for(const co of ['Ania Znikająca','Ania Społeczna','Wpis Ani znika','Komentarz Ani znika'])assert.ok(!b.includes(co),n+': '+co)
@@ -434,7 +473,7 @@ for(const [gdzie,plik] of [['pierwszym','klub'],['ostatnim','heritage']])test('a
   const sesja=(await s.toz(z,{typ:'wejdz',org:'las',rola:'zawodnik'})).sesja
   await s.her(sesja,{typ:'profil',nazwa:'Ania Społeczna',widok:'publiczny',klucz:'p'})
   baza(s.pliki[plik],db=>db.exec('CREATE TABLE z_nowej_wersji(konto TEXT)'))
-  const profile=()=>baza(s.pliki.serie,db=>JSON.parse(db.prepare('SELECT dane FROM migawka WHERE id=1').get().dane).profile.map(p=>p.zakres))
+  const profile=()=>baza(s.pliki.serie,db=>dokumentSerii(db).profile.map(p=>p.zakres))
   const numer=baza(s.pliki.heritage,db=>db.prepare('SELECT nr FROM one_profile WHERE konto=?').get('kaaaaaaaaaaaa').nr),przed=profile()
   assert.ok(przed.includes(numer))
   const r=await s.wejscie({typ:'usunKonto',zeton:z,konto:'kaaaaaaaaaaaa',dostawca:'test',dowod:s.dowod('sub-ania'),potwierdzenie:'USUŃ KONTO',klucz:'u'})

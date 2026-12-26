@@ -86,7 +86,7 @@ const zmien=(plik,...pary)=>{let t=readFileSync(join(robota,plik),'utf8');for(co
 g(robota,'checkout','-q',dobre,'--','one/hosting/start.mjs')
 zmien('one/genesis/genesis.mjs',[/(\bWERSJA=)(\d+)/,(_,a,n)=>a+(Number(n)+1)],[/,WERSJA\]\.includes\(wersja\)/,',WERSJA-1,WERSJA].includes(wersja)'],[/PRAGMA application_id=\$\{ID_BAZY\}; PRAGMA user_version/,'CREATE TABLE IF NOT EXISTS g_jutro(konto TEXT PRIMARY KEY) STRICT; CREATE INDEX IF NOT EXISTS g_jutro_stan ON g_konta(stan); $&'])
 zmien('one/klub.mjs',[/if\(!pola\.includes\('watek'\)\)[^\n]+/,"$&\n      if(!pola.includes('jutro'))db.exec('ALTER TABLE zdarzenia ADD COLUMN jutro TEXT')"])
-zmien('one/convergence/mapa-danych.mjs',[/(WERSJA_MAPY=)(\d+)/,(_,a,n)=>a+(Number(n)+1)],[/wartosc,tresc,watek'/,"wartosc,tresc,watek,jutro'"])
+zmien('one/convergence/mapa-danych.mjs',[/(WERSJA_MAPY=)(\d+)/,(_,a,n)=>a+(Number(n)+1)],[/wartosc,tresc,watek,zapisano'/,"wartosc,tresc,watek,zapisano,jutro'"])
 g(robota,'commit','-qam','inna budowa baz')
 const nowsze=g(robota,'rev-parse','HEAD')
 g(robota,'push','-q','origin',nowsze+':refs/heads/wydania')
@@ -265,6 +265,14 @@ try{
     assert.deepEqual((await wejscie({typ:'ja',zeton})).j.role.map(r=>r.org),['las'])
     await one('operator','test',basia.konto)
     assert.match(await nieOne('operator','test',nowa.konto),/dopisując na końcu słowo: kolejny/)
+  })
+  await krok('Paczka z błędami serwera dla kogoś, kto naprawia: jeden plik, bez danych osób',async()=>{
+    const wynik=await one('diagnostyka','test'),plik=/Paczka: (\S+)/.exec(wynik)?.[1]
+    assert.match(wynik,/Nie ma w niej danych osób/)
+    const p=JSON.parse(readFileSync(plik,'utf8'))
+    assert.deepEqual([p.format,p.wydanie,p.usluga.stan!=='nie odpowiada',p.usluga.bledy.dziala],['biegamy-one-diagnostyka',HEAD.slice(0,8),true,true])
+    for(const x of [basia,nowa,druga])for(const v of [x.konto,x.email,x.nazwa])if(v)assert.ok(!JSON.stringify(p).includes(v))
+    assert.equal(statSync(plik).mode&0o077,0,'paczkę czyta tylko konto usługi')
   })
   await krok('Wniosek o usunięcie konta z wiersza poleceń, przy pracującej usłudze',async()=>{
     // Kopia sprzed usunięcia, odłączona. Nikt jej nie wyczyści.

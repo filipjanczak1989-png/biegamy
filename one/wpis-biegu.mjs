@@ -1,4 +1,4 @@
-import {WYKONUJE} from './rodzaje.mjs'
+import {BIEGI,WYKONUJE} from './rodzaje.mjs'
 
 // Bieg dopisany ręcznie. Ten sam formularz stoi na „Dziś”, przy planie dnia, i w „Dzienniku treningów”.
 // wersja: numer dziennika albo funkcja, która go pobierze w chwili zapisu.
@@ -29,6 +29,10 @@ export function wpisReczny(d,wersja,{el,przycisk,api,odswiez}){
   const min=input('Czas (minuty)','number',0,2880)
   const sek=input('Dodatkowe sekundy','number',0,59)
   sek.value=0
+  // Bieg z planu bierze rodzaj z planu. Pozostałym daje go zawodnik, a bez rodzaju nie da się policzyć formy.
+  const rodzaj=el(el(r,'label','Jaki to był bieg'),'select')
+  rodzaj.dataset.pole='rodzaj'
+  for(const [wartosc,nazwa] of [['','Z planu albo dopiszę później'],...BIEGI.map(x=>[x,x])])el(rodzaj,'option',nazwa).value=wartosc
   const decyzja=el(pole,'div')
   decyzja.setAttribute('aria-live','polite')
   r.oninput=()=>decyzja.replaceChildren()
@@ -49,6 +53,8 @@ export function wpisReczny(d,wersja,{el,przycisk,api,odswiez}){
         if(utc+czasBiegu*1000>Date.now())return 'Nie można zapisać biegu, który jeszcze się nie zakończył.'
         try{
           const w=await api('zapiszReczny',{utc,metry,czas:czasBiegu,wersja:typeof wersja==='function'?await wersja():wersja,potwierdzam:true,...(osobny?{osobny}:{})})
+          // Drugi zapis tego samego biegu nie zmienia rodzaju, który ktoś już poprawił w dzienniku.
+          if(rodzaj.value)try{await api('rodzajBiegu',{dostawca:'reczny',id:w.id,rodzaj:rodzaj.value,wersja:0})}catch(e){if(e.message!=='409')throw e}
           await odswiez()
           return w.powtorzenie?'Ten bieg jest już w dzienniku.':'Zapisano ręczny wpis biegu.'
         }catch(e){
@@ -69,7 +75,7 @@ export function wpisReczny(d,wersja,{el,przycisk,api,odswiez}){
 export function zPlanu(pole,{metry,minuty,typ}){
   if(!pole)return false
   pole.open=true
-  const rodzaj=pole.querySelector('select'),nazwa=WYKONUJE[typ]?.[0]??typ
+  const rodzaj=pole.dataset.wpis==='inny'?pole.querySelector('select'):null,nazwa=WYKONUJE[typ]?.[0]??typ
   if(rodzaj&&[...rodzaj.options].some(o=>o.value===nazwa)){
     rodzaj.value=nazwa
     rodzaj.onchange()

@@ -27,6 +27,6 @@ export function proba(poprzednia){
 export function komunikat(rodzaj,s,rekord){
  if(s.m<800)return 'Próba przerwana'
  if(rodzaj==='wyzwanie')return s.monety>=12?'Wyzwanie zaliczone!':'Zabrakło obręczy: '+(12-s.monety)
- if(rodzaj==='zawody')return 'Meta · '+s.t.toFixed(2)+' s'+(rekord?s.t===rekord[160]?' · remis':' · '+(s.t<rekord[160]?'szybciej o ':'wolniej o ')+Math.abs(s.t-rekord[160]).toFixed(2)+' s':' · pierwszy czas')
+ if(rodzaj==='zawody'){const pl=n=>n.toFixed(2).replace('.',',');return 'Meta · '+pl(s.t)+' s'+(rekord?s.t===rekord[160]?' · remis':' · '+(s.t<rekord[160]?'szybciej o ':'wolniej o ')+pl(Math.abs(s.t-rekord[160]))+' s':' · pierwszy czas')}
  return 'Trening wirtualny ukończony'
 }

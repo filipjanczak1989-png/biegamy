@@ -1,12 +1,17 @@
 // Strona dla urządzenia w studiu: ekran na ścianie, tablet przy maszynie, kiosk recepcji, głos prowadzącego.
 // Mówi wyłącznie kontraktem urządzeń, więc jest też działającym wzorem dla adapterów Astry. Nie zna kont ani nazwisk.
-import {zegar} from './wspolny.mjs'
+import {zegar,zepsute} from './wspolny.mjs'
+import {rysujArene} from './tory.mjs'
+import {postac} from './postac.mjs'
+import {silaNaEkranie} from './lustro.mjs'
 
 const root=document.querySelector('main'),stan=document.getElementById('stan'),KLUCZ='studio-urzadzenie'
 let ja=null,nr=0,logo=null,wersjaLogo,ostatni=null,rysunek='',glos=false,powiedziane=''
 try{ja=JSON.parse(localStorage.getItem(KLUCZ))}catch{}
 const el=(p,t,v='',c='')=>{const n=document.createElement(t);n.textContent=v;if(c)n.className=c;p.append(n);return n}
-const guzik=(p,v,fn,c='')=>{const b=el(p,'button',v,c);b.type='button';b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){stan.textContent=e.opis??'Nie udało się. Spróbuj ponownie.'}finally{b.disabled=false}};return b}
+const guzik=(p,v,fn,c='')=>{const b=el(p,'button',v,c);b.type='button';b.onclick=async()=>{b.disabled=true;try{await fn()}catch(e){stan.textContent=e.opis??zepsute(e)??'Nie udało się. Spróbuj ponownie.'}finally{b.disabled=false}};return b}
+const wieslaw=postac({rozmiar:300}),mowi=w=>{if(w)root.append(wieslaw.mow(w))}
+const sila=silaNaEkranie({el,guzik,krok:async q=>{stan.textContent='';await zdarzenie('sesja',q);odebrano=performance.now();rysuj(true)}})
 async function wyslij(q){
   const r=await fetch('/v1',{method:'POST',headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(6000),body:JSON.stringify({typ:'urzadzenie',q:{wersja:1,...q}})}),d=await r.json().catch(()=>({}))
   if(!r.ok)throw Object.assign(Error(String(r.status)),d)
@@ -48,29 +53,48 @@ function krok(p,k,razem,zostalo,nast){
   if(nast)el(d,'span','Potem: '+nast.nazwa)
   return d
 }
+// Liczby z maszyny stoją duże i z jednostką. Gdy pomiaru nie ma, ekran milczy, zamiast pokazywać zero.
+const POMIAR=[['predkosc','km/h','prędkość'],['dystans','m','dystans maszyny'],['kadencja','/min','kadencja'],['moc','W','moc'],['powtorzenia','','powtórzenia'],['ciezar','kg','ciężar']]
+function pomiary(s){
+  if(s.pomiar){const d=el(root,'section','','u-pomiary');for(const [k,j,n] of POMIAR)if(s.pomiar[k]!==undefined){const x=el(d,'div');el(x,'strong',s.pomiar[k].toLocaleString('pl-PL')+(j?' '+j:''));el(x,'span',n)}}
+  if(s.tor){const t=s.tor,d=el(root,'section','','u-tor');el(d,'b',t.arena+' · Twój cel '+t.procent+'%');el(d,'span',' '+t.metry.toLocaleString('pl-PL')+' z '+t.cel.toLocaleString('pl-PL')+' m'+(t.zrodlo==='symulacja'?' · symulacja':''));el(el(d,'div','','tor'),'i').style.width=t.procent+'%'}
+}
+// Lustro mówi, ile powtórzeń widzi i na ile jest tego pewne. Techniki nie ocenia.
+function cwiczenie(c){
+  const d=el(root,'section');el(d,'strong',String(c.powtorzen),'u-licznik')
+  el(d,'p',c.pewnosc<60?'Nie widzę dobrze. Stań w polu kamery, a powtórzenia policz też na głos.':'powtórzenia, pewność '+c.pewnosc+'%')
+  if(c.zakres)el(d,'p',({pelny:'Zakres ruchu wygląda na pełny.',niepelny:'Ruch był krótszy niż wcześniej. Tak też wolno.',niepewny:'Zakresu ruchu nie da się teraz ocenić.'})[c.zakres])
+}
 const WIDOKI={
   ekran(s){
     el(marka(s.marka),'b',s.czas)
+    if(s.arena){rysujArene(root,s.arena);mowi(s.wieslaw);return}
     if(s.zywa){
       const z=s.zywa,d=el(root,'div','','u-dwie')
       if(z.krok)krok(d,z.krok,z.krokow,z.krok.zostaloMs/1000,z.nastepny);else el(el(d,'section','','u-krok'),'h1','Koniec. Dziękujemy!')
       if(z.stan==='pauza')el(d.firstChild,'p','Przerwa. Napij się wody.')
       const t=el(d,'section');el(t,'h2','Grupa · '+z.tablica.wspolnie+'%');const l=el(t,'ol','','u-lista')
       for(const w of z.tablica.wiersze.slice(0,12)){const x=el(l,'li');el(x,'b',w.kto);el(x,'span',w.kroki+' z '+z.krokow+(w.metry?' · '+w.metry+' m':''))}
+      mowi(s.wieslaw)
       return
     }
     el(root,'h2','Dzisiaj')
     const l=el(root,'ul','','u-lista')
     if(!s.zajecia.length)el(root,'p','Na dziś to już wszystko. Do zobaczenia jutro!')
     for(const z of s.zajecia){const x=el(l,'li','',z.odwolany?'odwolane':'');el(x,'b',z.godzina);const t=el(x,'div');el(t,'strong',z.nazwa);el(t,'span',z.prowadzi?'prowadzi '+z.prowadzi:'');el(x,'span',z.odwolany?'odwołane':z.trwa?'trwa':z.wolne>0?'wolne miejsca: '+z.wolne:'komplet')}
+    mowi(s.wieslaw)
   },
   trening(s){
     marka(s.marka)
     el(root,'h2',s.stanowisko??ja.nazwa)
     if(s.niedostepne){el(el(root,'section','','u-krok'),'h1','To stanowisko jest teraz nieczynne');el(root,'p',s.niedostepne);return}
+    if(s.sila){root.append(sila.el);sila.rysuj(s.sila,s.wieslaw);return}
     const t=s.trening
+    pomiary(s)
+    if(s.cwiczenie&&t?.stan==='trwa')cwiczenie(s.cwiczenie)
     if(!t){
-      el(el(root,'section','','u-krok'),'h1','Wolne stanowisko')
+      const d=el(root,'section','','u-krok');el(d,'h1','Wolne stanowisko')
+      if(s.silaMozliwa)guzik(d,'Ćwicz bez konta',async()=>{await zdarzenie('sesja',{co:'gosc'});odebrano=performance.now();rysuj(true)},'glowny')
       el(root,'p','Trening przypisze recepcja. Możesz też zacząć w aplikacji, z planu od trenera.')
     }else if(t.stan==='czeka'){
       const d=el(root,'section','','u-krok');el(d,'span','Cześć, '+t.imie+'!');el(d,'h1',t.nazwa);el(d,'p',zegar(t.kroki.reduce((a,x)=>a+x.sekundy,0))+' · '+t.kroki.length+' kroków')
@@ -81,7 +105,9 @@ const WIDOKI={
       const k=t.kroki[i]
       if(k)krok(root,{nr:i,...k},t.kroki.length,(od+k.sekundy*1000-ms)/1000,t.kroki[i+1]);else el(el(root,'section','','u-krok'),'h1','Wszystkie kroki za Tobą!')
       guzik(root,'Zakończ trening',async()=>{await zdarzenie('wykonanie',{trening:t.id,krokow:i,sekundy:Math.min(14400,Math.round(ms/1000))});stan.textContent='Zapisano. Dobra robota!';rysuj(true)},'glowny')
+      el(root,'p','To kończy zapis. Maszynę zatrzymaj jej własnym przyciskiem.')
     }
+    mowi(s.wieslaw)
     const d=el(root,'details');el(d,'summary','Coś nie działa');const i=el(d,'input');i.maxLength=300;i.placeholder='Napisz, co się dzieje';i.setAttribute('aria-label','Opis usterki')
     guzik(d,'Zgłoś obsłudze',async()=>{if(i.value.trim().length<3){stan.textContent='Napisz kilka słów.';return}await zdarzenie('usterka',{opis:i.value.trim()});i.value='';d.open=false;stan.textContent='Zgłoszono obsłudze. Dziękujemy!'})
   },
@@ -101,9 +127,30 @@ const WIDOKI={
       if(o.wolne)guzik(wynik,'Wejście na salę',()=>wejdz({}))
       if(!o.zajecia.length&&!o.rezerwacje.length&&!o.wolne)el(wynik,'p','Nie widzę karnetu na teraz. Zapytaj w recepcji.')
     }
+    mowi(s.wieslaw)
     const b=guzik(d,'Dalej',sprawdz,'glowny');i.after(b)
     i.onkeydown=e=>{if(e.key==='Enter')b.click()}
     i.focus()
+  },
+  // Czytnik kart i kodów przy wejściu. Działa jak klawiatura, a numer karty nie zostaje w polu ani na ekranie.
+  czytnik(s){
+    marka(s.marka)
+    const d=el(root,'section','','u-krok');el(d,'h1','Przyłóż kartę albo telefon')
+    const i=el(d,'input');i.autocomplete='off';i.maxLength=64;i.setAttribute('aria-label','Numer karty albo kod');i.type='password'
+    const w=el(d,'div','','u-wybor'),sprawdz=async wyj=>{
+      const t=i.value.trim();i.value='';w.replaceChildren();stan.textContent=''
+      if(t.length<6)return
+      try{
+        if(wyj){await zdarzenie('wyjscie',{numer:t});el(w,'h2','Do zobaczenia!');return}
+        const {wynik:o}=await zdarzenie(/^BMS1-/i.test(t)||/^\d{8}$/.test(t)?'kod':'identyfikator',/^BMS1-/i.test(t)||/^\d{8}$/.test(t)?{kod:t.toUpperCase()}:{numer:t})
+        const cel=o.zajecia[0]?{zajecia:o.zajecia[0].id}:o.rezerwacje[0]?{rezerwacja:o.rezerwacje[0].id}:o.wolne?{}:null
+        if(!cel){el(w,'h2','Cześć, '+o.imie+'. Podejdź do recepcji.');return}
+        await zdarzenie('wejscie',{odprawa:o.odprawa,...cel});el(w,'h2','✓ Zapraszamy, '+o.imie+'!')
+      }catch(e){el(w,'h2',e.opis??'Nie udało się. Podejdź do recepcji.')}
+      finally{setTimeout(()=>{if(w.isConnected)w.replaceChildren();i.focus()},5000)}
+    }
+    guzik(d,'Wejście',()=>sprawdz(false),'glowny');guzik(d,'Wyjście',()=>sprawdz(true))
+    i.onkeydown=e=>{if(e.key==='Enter')void sprawdz(false)};i.focus()
   },
   trener(s){
     const z=s.zywa
@@ -117,14 +164,16 @@ const WIDOKI={
     el(d,'p','Sterownik tego urządzenia rozmawia ze studiem tym samym kontraktem.')
   }
 }
-const widok=()=>({ekran:'ekran',tablet:'trening',lustro:'trening',cardio:'trening',recepcja:'recepcja',trener:'trener'})[ja.rola]??'inne'
+const widok=()=>({ekran:'ekran',tablet:'trening',lustro:'trening',cardio:'trening',sila:'trening',czytnik:'czytnik',recepcja:'recepcja',trener:'trener'})[ja.rola]??'inne'
 let odebrano=0
-function rysuj(sila=false){
+function rysuj(wymus=false){
   // Kiosk przerysowuje się tylko na życzenie: ktoś może właśnie wpisywać kod.
-  if(!sila&&(widok()==='recepcja'&&rysunek==='recepcja'||root.contains(document.activeElement)&&document.activeElement.tagName==='INPUT'))return
+  if(!wymus&&(['recepcja','czytnik'].includes(widok())&&rysunek===widok()||root.contains(document.activeElement)&&document.activeElement.tagName==='INPUT'))return
   rysunek=widok()
+  // Trening siłowy odświeża się sam w sobie. Przebudowa strony zabrałaby przycisk spod palca.
+  if(ostatni?.sila&&sila.el.isConnected&&!ostatni.niedostepne){sila.rysuj(ostatni.sila,ostatni.wieslaw);return}
   const otwarte=!!root.querySelector('details[open]')
-  if(otwarte&&!sila)return
+  if(otwarte&&!wymus)return
   root.replaceChildren()
   root.dataset.widok=rysunek
   WIDOKI[rysunek](ostatni??{})
@@ -154,5 +203,5 @@ async function petla(){
   zegarek=setTimeout(petla,2000)
 }
 // Odliczanie płynie między odpowiedziami serwera.
-setInterval(()=>{if(ja&&rysunek==='trening'&&ostatni?.trening?.stan==='trwa')rysuj()},1000)
+setInterval(()=>{if(ja&&rysunek==='trening'&&ostatni?.trening?.stan==='trwa'&&!ostatni.sila)rysuj()},1000)
 await petla()

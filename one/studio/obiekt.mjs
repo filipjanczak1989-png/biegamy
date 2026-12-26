@@ -2,11 +2,12 @@
 // Grafiku, rezerwacji i obecności tu nie ma. Należą do dziennika wizyt One.
 import {wymagaj,pola,tekst,liczba,zListy,kluczOk,dzienOk,dodajDni,naMinuty,naGodzine,nachodza,numer,zJson,ID,wPolsce,roznicaDni,dzienTygodnia} from './wspolne.mjs'
 
-export const RODZAJE_STANOWISK=['bieznia','rower','orbitrek','lustro','sila','mata','inne']
-export const FUNKCJE_PERSONELU=['manager','recepcja','trener','technik']
+export const RODZAJE_STANOWISK=['bieznia','rower','trenazer','orbitrek','wioslarz','schody','lustro','sila','mata','sala','inne']
+export const FUNKCJE_PERSONELU=['manager','kierownik','recepcja','technik','ksiegowosc','trener','instruktor']
+export const NOWE_FUNKCJE=['kierownik','ksiegowosc','instruktor']
 const PILNOSC=['niska','zwykla','pilna'],STANY_SPRZETU=['sprawny','ograniczony','wylaczony','wycofany']
 const GODZINY=Array(7).fill([360,1320])
-const rodzajZNazwy=n=>/bie[zż]n/i.test(n)?'bieznia':/rower|ride/i.test(n)?'rower':/orbitrek/i.test(n)?'orbitrek':/mirror|lustr/i.test(n)?'lustro':'inne'
+const rodzajZNazwy=n=>/bie[zż]n/i.test(n)?'bieznia':/rower|ride/i.test(n)?'rower':/orbitrek/i.test(n)?'orbitrek':/wio[sś]l/i.test(n)?'wioslarz':/mirror|lustr/i.test(n)?'lustro':'inne'
 
 export function obiektStudia(db,{zegar,dziennik}){
   db.exec(`CREATE TABLE IF NOT EXISTS studio_lokalizacje(org TEXT NOT NULL,id TEXT NOT NULL,nazwa TEXT NOT NULL,adres TEXT NOT NULL,otwarte TEXT NOT NULL,zamknieta INTEGER NOT NULL,wersja INTEGER NOT NULL,PRIMARY KEY(org,id)) STRICT;
@@ -39,7 +40,9 @@ export function obiektStudia(db,{zegar,dziennik}){
     const w=pyt.karta.get(org,konto)
     return w?{...w,etykiety:JSON.parse(w.etykiety),opieka:!!w.opieka,wita:!!w.wita}:{org,konto,lokalizacja:null,etykiety:[],uwaga:'',opieka:true,wita:false,wersja:0,zapisano:0}
   }
+  // Operacja złożona z kilku poleceń jest jednym zapisem: wewnętrzna transakcja dołącza do trwającej.
   const transakcja=fn=>{
+    if(db.isTransaction)return fn()
     db.exec('BEGIN IMMEDIATE')
     try{const w=fn();db.exec('COMMIT');return w}catch(e){db.exec('ROLLBACK');throw e}
   }
@@ -75,8 +78,12 @@ export function obiektStudia(db,{zegar,dziennik}){
         if(!['pracownik','trener'].includes(rola))return wszystkie
         const x=zJson(pyt.osoba.get(org,konto)?.lokalizacje)?.filter(id=>wszystkie.includes(id))
         return x?.length?x:rola==='trener'?wszystkie:[dom]
-      }}
+      },
+      // Technik i księgowość mają w Genesis rolę pracownika, ale klientów nie obsługują, także starymi poleceniami One.
+      bezObslugi:(konto,rola)=>rola==='pracownik'&&['technik','ksiegowosc'].includes(pyt.osoba.get(org,konto)?.funkcja)}
   }
+  // Granice pakietu i maszyny czekające na dopuszczenie po naprawie dopowiada rozszerzenie (index.mjs).
+  const straz={dodaj:()=>{},wylaczone:()=>[],funkcje:FUNKCJE_PERSONELU.filter(f=>!NOWE_FUNKCJE.includes(f))}
   const wersja=(stara,q)=>{wymagaj(q.wersja===stara,409,'Ktoś zmienił ten wpis. Odśwież ekran.');return stara+1}
   const godzinyOk=o=>{
     wymagaj(Array.isArray(o)&&o.length===7)
@@ -107,6 +114,7 @@ export function obiektStudia(db,{zegar,dziennik}){
       if(id===undefined){
         wymagaj(l.filter(x=>!x.zamknieta).length<k.limity.lokalizacje,409,'Pakiet organizacji nie obejmuje kolejnej lokalizacji.')
         wymagaj(k.ma('multi')||l.filter(x=>!x.zamknieta).length<1,403,'Kolejna lokalizacja wymaga funkcji „Wiele lokalizacji”.')
+        straz.dodaj(k,'lokalizacji')
         id=nowyId(l,nazwa)
         transakcja(()=>{
           db.prepare('INSERT INTO studio_lokalizacje VALUES(?,?,?,?,?,0,1)').run(k.org,id,nazwa,adres,otwarte)
@@ -159,6 +167,7 @@ export function obiektStudia(db,{zegar,dziennik}){
       let id=q.id
       if(id===undefined){
         wymagaj(s.length<500,409)
+        straz.dodaj(k,'stanowisk')
         id=nowyId(s,nazwa)
         transakcja(()=>{
           db.prepare('INSERT INTO studio_stanowiska VALUES(?,?,?,?,?,?,0,1)').run(k.org,id,sala.lokalizacja,sala.id,nazwa,rodzaj)
@@ -237,8 +246,8 @@ export function obiektStudia(db,{zegar,dziennik}){
       pola(q,'konto funkcja lokalizacje wersja')
       const o=k.port.konta().find(x=>x.konto===q.konto)
       wymagaj(o&&o.role.some(r=>['pracownik','trener'].includes(r)),403,'Tę osobę zaprasza się w Centrum Genesis.')
-      zListy(q.funkcja,FUNKCJE_PERSONELU)
-      wymagaj(q.funkcja==='trener'?o.role.includes('trener'):o.role.includes('pracownik'),409,'Ta funkcja wymaga innej roli w Genesis.')
+      zListy(q.funkcja,straz.funkcje)
+      wymagaj(['trener','instruktor'].includes(q.funkcja)?o.role.includes('trener'):o.role.includes('pracownik'),409,'Ta funkcja wymaga innej roli w Genesis.')
       const ids=lokalizacje(k.org).map(l=>l.id)
       wymagaj(Array.isArray(q.lokalizacje)&&q.lokalizacje.length&&q.lokalizacje.length<=ids.length&&new Set(q.lokalizacje).size===q.lokalizacje.length&&q.lokalizacje.every(l=>ids.includes(l)))
       const w=wersja(pyt.osoba.get(k.org,q.konto)?.wersja??0,q)
@@ -307,9 +316,10 @@ export function obiektStudia(db,{zegar,dziennik}){
     const wynik=new Map()
     for(const s of pyt.sprzet.all(org))if(s.stanowisko&&['wylaczony','wycofany'].includes(s.stan))wynik.set(s.stanowisko,'Sprzęt wyłączony z użytku')
     for(const z of pyt.zgl.all(org))if(z.wylacza&&z.stan!=='zamkniete'&&z.stanowisko)wynik.set(z.stanowisko,'Awaria: czeka na naprawę')
+    for(const s of straz.wylaczone(org))if(!wynik.has(s))wynik.set(s,'Po naprawie: czeka na dopuszczenie')
     return wynik
   }
   const otwarteW=(org,lok,dzien)=>{const l=lokalizacje(org).find(x=>x.id===lok);return !l||l.zamknieta?null:l.otwarte[dzienTygodnia(dzien)]}
-  return {polecenia,zapewnij,struktura,lokalizacje,sale,stanowiska,sprzet:org=>pyt.sprzet.all(org),zgloszenia:org=>pyt.zgl.all(org),personel:(org,konto)=>pyt.osoba.get(org,konto),karta,zapiszKarte,zmiany:(...a)=>pyt.zmiany.all(...a),
+  return {polecenia,straz,zapewnij,struktura,lokalizacje,sale,stanowiska,sprzet:org=>pyt.sprzet.all(org),zgloszenia:org=>pyt.zgl.all(org),personel:(org,konto)=>pyt.osoba.get(org,konto),karta,zapiszKarte,zmiany:(...a)=>pyt.zmiany.all(...a),
     nowe,wylaczone,otwarteW,transakcja,znajdz,wZasiegu,moja,przyszle,wersja,nowyId,naGodzine}
 }

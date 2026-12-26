@@ -1,4 +1,4 @@
-// Pamięć rozmów z Czesławem. Zakres: jedna osoba, jedna organizacja, jedna osobowość. Nikt inny jej nie czyta, także trener i właściciel.
+// Pamięć rozmów z Wiesławem. Zakres: jedna osoba, jedna organizacja, jedna osobowość. Nikt inny jej nie czyta, także trener i właściciel.
 // Retencja: 30 dni i najwyżej 200 wpisów na rozmowę. Przeterminowany wpis nie wychodzi żadną drogą (historia, kopia danych), także
 // zanim zostanie fizycznie skasowany. Kasuje go każde dopisanie oraz sprzątanie, które serwer woła sam, bez udziału użytkownika. Usuwanie: osoba kasuje rozmowę albo wszystkie
 // jednym poleceniem; usunięcie konta kasuje wszystko. Kopia danych oddaje całość. Pamięć nie trafia do modelu: brama AI nie przyjmuje

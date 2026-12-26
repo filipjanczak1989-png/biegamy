@@ -67,19 +67,29 @@ def jeden_plan(tr, a):
     assert a.locator('.tydzien').inner_text() == tr.locator('.tydzien').inner_text(), 'trener i zawodnik widzą ten sam tydzień'
     foto(a, 'plan-zawodnik')
     klik(a, 'Kalendarz')
-    ramka = a.frame_locator('iframe').locator('body')
-    expect(ramka).to_contain_text('20 min · Wskazówka ' + str(dzis.weekday()))
-    assert ramka.inner_text().upper().count('MOBILNOŚĆ') == 1, 'mobilność z kalendarza stoi raz'
-    assert ramka.evaluate('innerWidth') > 300, 'kalendarz ma całą szerokość telefonu'
-    a.wait_for_timeout(600)
+    # Wspólny kalendarz: cały tydzień od trenera, z opisem i odcinkami, bez osadzonego okna z dawnej aplikacji.
+    siatka = a.locator('.sig-kalendarz')
+    expect(siatka.locator('section')).to_have_count(7)
+    expect(siatka.locator('section[data-dzis]')).to_contain_text('Wskazówka ' + str(dzis.weekday()))
+    assert siatka.inner_text().upper().count('MOBILNOŚĆ') == 1, 'mobilność z kalendarza stoi raz'
+    expect(a.locator('main iframe')).to_have_count(0)
+    assert siatka.bounding_box()['width'] > 300, 'kalendarz ma całą szerokość telefonu'
     foto(a, 'plan-kalendarz', False)
     klik(a, 'Wróć do tygodnia')
     klik(a, 'Mój dzień')
     expect(a.locator('main')).to_contain_text('Dziś w kalendarzu trenera')
     expect(a.locator('main')).not_to_contain_text('Dodatkowo · Mobilność')
     foto(a, 'plan-moj-dzien')
-    a.get_by_role('button', name='Ćwicz z Czesławem').click()
+    a.get_by_role('button', name='Ćwicz z Wiesławem').click()
+    expect(a.locator('.prowadzenie button').first).to_be_visible()
+    gotowe(a)
+    # Sieć znika w połowie ćwiczeń. Każdy inny ekran zamyka się po drugim pytaniu bez odpowiedzi, ten czeka razem z osobą.
+    a.context.set_offline(True)
+    expect(a.locator('body > aside')).to_have_text('Nie ma połączenia. Ćwicz dalej, wróci samo.', timeout=15000)
+    a.wait_for_timeout(5000)
     expect(a.locator('.prowadzenie')).to_be_visible()
+    a.context.set_offline(False)
+    expect(a.locator('body > aside')).to_have_text('', timeout=12000)
     klik(a, 'Wróć do tygodnia')
 
 def tydzien(p, nazwa):
@@ -162,7 +172,7 @@ def prawda_na_ekranie(tr, a):
     tydzien(a, 'Zawodnik 02')
     klik(a, 'Historia')
     expect(a.get_by_role('button', name='Moje wpisy FIT i GPX')).to_be_visible()
-    expect(a.get_by_text('Dodaj bieg GPX bez planu')).to_have_count(0)
+    expect(a.get_by_text('Dodaj bieg GPX lub TCX bez planu')).to_have_count(0)
     klik(a, 'Moje wpisy FIT i GPX')
     expect(a.locator('main')).to_contain_text('Nie masz jeszcze wpisów FIT ani GPX.')
     expect(a.locator('main')).not_to_contain_text('bieg GPX bez planu')
@@ -170,11 +180,11 @@ def prawda_na_ekranie(tr, a):
     lab = a.locator('.laboratorium')
     expect(lab).to_contain_text('Niczego nie dopisują do dziennika ani planu')
     foto(a, 'laboratorium-menu')
-    for nazwa in ('Czesław Next', 'World'):
+    for nazwa in ('Wiesław Next', 'World'):
         expect(a.get_by_role('button', name=nazwa)).to_have_count(1)
         lab.get_by_role('button', name=nazwa).click()
         gotowe(a)
-        expect(a.locator('main')).to_contain_text('Laboratorium · ' + ('gra' if nazwa == 'World' else 'dane przykładowe'))
+        expect(a.locator('main')).to_contain_text('World · wynik wirtualny' if nazwa == 'World' else 'Pokaz · dane przykładowe')
         expect(a.locator('iframe')).to_be_visible()
         foto(a, 'laboratorium-' + nazwa.split()[0], False)
         klik(a, 'Wróć do tygodnia')
@@ -186,7 +196,7 @@ def prawda_na_ekranie(tr, a):
     a.locator('.konta button').filter(has_text='Zawodnik 02').click()
     gotowe(a)
     klik(a, 'Mój dzień')
-    expect(a.locator('.laboratorium').get_by_role('button', name='Czesław Next')).to_be_visible()
+    expect(a.locator('.laboratorium').get_by_role('button', name='Wiesław Next')).to_be_visible()
 
 def pelny_dziennik(tr, a):
     tydzien(a, 'Zawodnik 02')
@@ -241,6 +251,44 @@ def pelny_dziennik(tr, a):
     foto(tr, 'dziennik-trener')
     klik(a, 'Dziennik treningów')
     expect(sila).to_contain_text('Super, zostajemy przy tym ciężarze.')
+
+def tekst_nie_ginie(tr, a):
+    # Ta sama notatka otwarta w dwóch oknach. Drugi zapis nie wchodzi, ale zdanie zostaje na ekranie, a obok stoi droga do aktualnych danych.
+    drugie = konto('Zawodnik 02', 360)
+    for p in (a, drugie):
+        tydzien(p, 'Zawodnik 02')
+        klik(p, 'Dziennik treningów')
+        p.locator('[data-grupa=bieg]').get_by_text('Zmień wpis', exact=True).click()
+    notatka = lambda p: p.locator('[data-grupa=bieg]').get_by_label('Notatka po treningu (opcjonalna)')
+    notatka(a).fill('Zapisane w pierwszym oknie')
+    klik(a, 'Zapisz zmianę')
+    notatka(drugie).fill('Długa myśl z drugiego okna, której szkoda')
+    klik(drugie, 'Zapisz zmianę')
+    assert [b.split(' ')[0] for b in bledy] == ['409'], bledy
+    bledy.clear()
+    expect(notatka(drugie)).to_have_value('Długa myśl z drugiego okna, której szkoda')
+    expect(drugie.locator('body')).to_contain_text('Te dane zmieniły się w międzyczasie i ten zapis nie wszedł.')
+    klik(drugie, 'Pokaż aktualne dane')
+    expect(drugie.locator('[data-grupa=bieg]')).to_contain_text('Zapisane w pierwszym oknie')
+    # Dane, których serwer nie przyjął: formularz zostaje, a komunikat mówi, co zrobić.
+    drugie.locator('[data-grupa=bieg]').get_by_text('Zmień wpis', exact=True).click()
+    notatka(drugie).fill('Poprawiona myśl')
+    drugie.route('**/v1', lambda r: r.fulfill(status=400, content_type='application/json', body='{}') if '"typ":"ocenaTreningu"' in (r.request.post_data or '') else r.fallback())
+    klik(drugie, 'Zapisz zmianę')
+    bledy.clear()
+    expect(notatka(drugie)).to_have_value('Poprawiona myśl')
+    expect(drugie.locator('body')).to_contain_text('Serwer nie przyjął tych danych. Popraw pola i zapisz jeszcze raz.')
+    drugie.unroute('**/v1')
+    klik(drugie, 'Zapisz zmianę')
+    expect(drugie.locator('[data-grupa=bieg]')).to_contain_text('Poprawiona myśl')
+    drugie.context.close()
+    # Zmiana udostępnionej notatki zamyka otwarte karty trenera, więc obie osoby wchodzą na nowo.
+    for p, kto in ((a, 'Zawodnik 02'), (tr, 'Studio • trzy role')):
+        tydzien(p, kto)
+    klik(tr, 'Zawodnik 02')
+    for p in (a, tr):
+        klik(p, 'Dziennik treningów')
+    bledy[:] = [b for b in bledy if not b.startswith('401 ')]
 
 def plan_i_wykonanie(tr, a):
     klik(a, 'Wróć do tygodnia')
@@ -421,7 +469,7 @@ def forma_i_analiza(tr, a):
         w = polecenie(a, 'zapiszAktywnosc', {'id': str(n + 1).zfill(32), 'wersja': 0, 'rodzaj': 'Rower', 'dzien': (dzis - timedelta(days=n)).isoformat(), 'minuty': 40 + n % 3 * 10, 'metry': None})
         assert w['s'] == 200, w
     expect(ekran(a)).to_have_attribute('data-forma', 'braki')
-    a.get_by_text('Czego brakuje').click()
+    expect(a.locator('[data-forma] details').first).to_have_attribute('open', '')
     foto(a, 'forma-braki')
     braki = polecenie(a, 'analiza', {})['j']['forma']['braki']
     assert braki
@@ -1003,7 +1051,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta', '--bez-plikow
                 nasluch(a)
                 # BM_ETAPY=zywienie uruchamia tylko wskazane etapy, które nie zależą od wcześniejszych.
                 tylko = os.getenv('BM_ETAPY', '').split()
-                for etap in (jeden_plan, rozmowa_pod_treningiem, prawda_na_ekranie, pelny_dziennik, plan_i_wykonanie, warsztat_trenera, forma_i_analiza, samodzielnosc, komunikacja, zawody, jadlospis, zywienie, caly_dzien_zawodnika, caly_dzien_trenera):
+                for etap in (jeden_plan, rozmowa_pod_treningiem, prawda_na_ekranie, pelny_dziennik, tekst_nie_ginie, plan_i_wykonanie, warsztat_trenera, forma_i_analiza, samodzielnosc, komunikacja, zawody, jadlospis, zywienie, caly_dzien_zawodnika, caly_dzien_trenera):
                     if tylko and etap.__name__ not in tylko:
                         continue
                     etap(tr, a)

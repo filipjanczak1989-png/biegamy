@@ -15,11 +15,11 @@ Regulator całkuje prędkość w czasie. Symulator kadencji i symulacja ruchu s�
 
 ## Renderowanie i pochodzenie
 
-Scena, materiały, shader jeziora, animacje i postać zawodnika są generowane lokalnie przez swiat.mjs i postac.mjs. To własny kod projektu, bez pobranych modeli, tekstur i bibliotek ruchu. Three.js 0.180.0 z package-lock.json na licencji MIT. Pełny tekst w node_modules/three/LICENSE. Wersję i SHA-256 licencji sprawdza one/srodowisko.mjs. Logo i Czesław pozostają zasobami BiegaMy. Źródło Next przypięte w one/przygotuj.mjs do 1b1c0a4079d4b92b1abc78d9d117b0dd17b3a47c. Nie zakładamy prawa do osobnej redystrybucji postaci.
+Scena, materiały, shader jeziora, animacje i postać zawodnika są generowane lokalnie przez swiat.mjs i postac.mjs. To własny kod projektu, bez pobranych modeli, tekstur i bibliotek ruchu. Three.js 0.180.0 z package-lock.json na licencji MIT. Pełny tekst w node_modules/three/LICENSE. Wersję i SHA-256 licencji sprawdza one/srodowisko.mjs. Logo i Wiesław pozostają zasobami BiegaMy. Źródło Next przypięte w one/przygotuj.mjs do 1b1c0a4079d4b92b1abc78d9d117b0dd17b3a47c. Nie zakładamy prawa do osobnej redystrybucji postaci.
 
 32 sektory instancji, warstwy widoczności zależne od odległości, prostsze korony drzew na dwóch niższych profilach. Low bez mapy cieni, Medium 512, High 1024, Ultra 2048. Limity bufora odpowiednio 0,42 / 0,92 / 1,6 / 2,55 mln pikseli. Na wykrytym rendererze programowym mapa ma połowę boku, od Medium obraz zaczyna od 64% skali. Na wolnych klatkach rozdzielczość może spaść do 80% i 64% bez zmiany profilu geometrii. Interfejs pozostaje w natywnej rozdzielczości.
 
-Czesław korzysta z istniejącego szkieletu 2.5D Next Alive i logiki pokazu. Portret zachowuje mimikę i ruchy oczu. Rozmowa, instrukcje, doping, liczenie, przerwa i radość wynikają z komunikatów oraz zdarzeń gry. Głos World wymaga dostępnego lokalnego syntezatora pl. Ruch ust jest przybliżony i zależy od zdarzeń mowy przeglądarki. Bez głosu zostają napisy.
+Wiesław korzysta z istniejącego szkieletu 2.5D Next Alive i logiki pokazu. Portret zachowuje mimikę i ruchy oczu. Rozmowa, instrukcje, doping, liczenie, przerwa i radość wynikają z komunikatów oraz zdarzeń gry. Głos World wymaga dostępnego lokalnego syntezatora pl. Ruch ust jest przybliżony i zależy od zdarzeń mowy przeglądarki. Bez głosu zostają napisy.
 
 ## Powtarzanie prób
 

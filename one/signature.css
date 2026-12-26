@@ -66,6 +66,23 @@ aside:not(:empty){bottom:calc(74px + env(safe-area-inset-bottom));top:auto;posit
 .sig-dzis-tez{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}
 .sig-dzis-tez li{padding:8px 12px;border-left:3px solid var(--ogień);background:#ffffff0a;border-radius:0 8px 8px 0;overflow-wrap:anywhere}
 .sig-wpis{border-left:3px solid var(--ogień);padding-left:10px}
+/* Kalendarz trenera: godzina i rodzaj na górze, nazwa pod nimi. Cudze zajęcia są ciche, konflikt nie. */
+.sig-filtry{gap:8px;align-items:center;margin-top:10px}
+.sig-filtry label{margin:0}
+.sig-termin{display:grid;gap:3px;padding:7px 0 9px 12px;margin:10px 0 0}
+.sig-termin p{margin:0}
+.sig-termin-gora{display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline;justify-content:space-between}
+.sig-termin time{font-variant-numeric:tabular-nums;font-weight:700;color:var(--ds-ink,#fff)}
+.sig-termin small{color:var(--zar);font-size:.8rem;font-weight:650;letter-spacing:0;text-transform:none;border:0;padding:0;margin:0}
+.sig-termin button{justify-self:start;margin-top:4px}
+.sig-termin[data-kalendarz=grafik]{border-left-color:var(--reszta)}
+.sig-termin[data-kalendarz=grafik] :is(small,time){color:var(--cichy)}
+.sig-termin:is([data-kalendarz=trening],[data-kalendarz=start],[data-kalendarz=zajecia],[data-kalendarz=stanowisko]){border-left-color:var(--dobrze)}
+.sig-termin:is([data-kalendarz=trening],[data-kalendarz=start],[data-kalendarz=zajecia],[data-kalendarz=stanowisko]) small{color:color-mix(in srgb,var(--dobrze) 62%,var(--ds-ink,#fff))}
+.sig-termin[data-konflikt]{border-left-color:var(--uwaga);background:#e0a13a14;border-radius:0 8px 8px 0}
+.sig-termin[data-konflikt] small{color:var(--uwaga)}
+.sig-termin[data-odwolane]>b{text-decoration:line-through;color:var(--cichy)}
+.sig-kolizje ul{margin:6px 0 0;padding-left:1.1em;display:grid;gap:4px}
 .sig-dni{list-style:none;margin:14px 0 0;padding:14px 0 0;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;border-top:1px solid #ffffff14}
 .sig-dni li{display:grid;justify-items:center;gap:6px;font-size:.78rem}
 .sig-dni li>span{color:var(--cichy)}
@@ -75,7 +92,7 @@ aside:not(:empty){bottom:calc(74px + env(safe-area-inset-bottom));top:auto;posit
 .sig-dni [data-stan=zaplanowany] i{border-color:var(--ogień);color:#fff}
 .sig-dni [data-stan=niewykonany] i{border-style:dashed;border-color:var(--uwaga);color:var(--uwaga)}
 .sig-dni :is([data-stan="brak danych"]) i{border-style:dotted;border-color:var(--cichy)}
-.sig-dni :is([data-stan=pusty],[data-stan=odpoczynek]) i{border-color:transparent;color:#777a84}
+.sig-dni :is([data-stan=pusty],[data-stan=odpoczynek]) i{border-color:transparent;color:#8b8e99}
 .sig-dni [aria-current]>span{color:#fff;font-weight:750}
 .sig-dni [aria-current] i{outline:2px solid #ffffff3d;outline-offset:3px}
 
@@ -187,7 +204,7 @@ main .sig-kroki{padding-block:10px;margin:0;border:1px solid var(--linia);backgr
 .tydzien [aria-current=date]{background:#24140d;box-shadow:inset 3px 0 var(--ogień)}
 .uwaga{border-left:0;background:var(--papier2);border-radius:10px;padding:11px 15px;margin-top:14px}
 .sig-menu .sig-grupa{color:var(--cichy);border:0;padding:0;font-size:.76rem}
-.sig-menu button:first-of-type,.sig-menu button.glowny{background:#24140d;color:var(--zar)}
+.sig-menu button.glowny{background:#24140d;color:var(--zar)}
 main>.sig-czyny{align-items:stretch;margin:14px 0 18px;width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,46%),1fr));gap:8px}
 
 @media(min-width:1180px){
@@ -310,11 +327,11 @@ main .sig-pory{grid-template-columns:repeat(auto-fit,minmax(min(130px,46%),1fr))
 main .sig-medale small{color:var(--cichy);border:0;padding:0;margin:0;letter-spacing:.02em;text-transform:none;font-weight:500}
 @media(max-width:600px){.sig-medale>div{flex-basis:42%}}
 
-/* Rozmowa z Czesławem: kim jest i co dziś ważne po lewej, rozmowa po prawej. Na telefonie jedno pod drugim, a pole pytania stoi zawsze pod ręką. */
+/* Rozmowa z Wiesławem: kim jest i co dziś ważne po lewej, rozmowa po prawej. Na telefonie jedno pod drugim, a pole pytania stoi zawsze pod ręką. */
 .cz-okno{display:grid;gap:var(--odstep);align-items:start}
 .cz-okno>*{margin:0;min-width:0}
 main .cz-kto{display:grid;grid-template-columns:auto minmax(0,1fr);column-gap:16px;align-items:center;border:1px solid #4a2a19;border-radius:18px;padding:clamp(14px,2vw,24px);background:radial-gradient(circle at 12% 0,#e8561e33,transparent 55%),linear-gradient(150deg,#1d120c,#111216 60%)}
-.cz-kto>img{grid-row:1/3;width:84px;height:84px;border-radius:50%;object-fit:cover;object-position:50% 20%;background:linear-gradient(#ff9a5c,#7a2b10);border:3px solid var(--ogień)}
+.cz-kto>:is(img,.w-postac){grid-row:1/3;width:84px;height:84px;border-radius:50%;object-fit:cover;object-position:50% 20%;background:linear-gradient(#ff9a5c,#7a2b10);border:3px solid var(--ogień)}
 .cz-kto>h1{margin:0;align-self:end;font-size:clamp(2.2rem,5vw,3.4rem)}
 .cz-kto>h1 svg{display:none}
 .cz-kto>p{margin:2px 0 0;align-self:start}
@@ -359,7 +376,7 @@ main .cz-pisz>label input:focus{border-color:var(--ogień);outline:2px solid #e8
 @media(min-width:1001px){
  .cz-okno{grid-template-columns:minmax(280px,360px) minmax(0,1fr);gap:28px}
  main .cz-kto{grid-template-columns:1fr;justify-items:center;text-align:center;position:sticky;top:74px}
- .cz-kto>img{grid-row:auto;width:168px;height:168px;margin-bottom:12px}
+ .cz-kto>:is(img,.w-postac){grid-row:auto;width:168px;height:168px;margin-bottom:12px}
  .cz-odprawa{width:100%;text-align:left}
  main .cz-czat{min-height:min(640px,calc(100dvh - 250px));grid-template-rows:1fr auto auto auto}
  .czeslaw,.cz-zacheta{grid-row:1}.cz-propozycje{grid-row:2}.cz-pisz{grid-row:3}.cz-stopka{grid-row:4}
@@ -486,3 +503,49 @@ main fieldset{border:1px solid var(--linia);border-radius:12px;padding:6px 16px 
 main fieldset>legend{padding:0 8px;font-weight:650}
 main fieldset.wiersz{gap:4px 22px;align-items:center}
 main fieldset.wiersz>legend{margin-left:-8px}
+/* Historia wizyt: spis zamiast kart. */
+main .dawne{list-style:none;margin:8px 0 0;padding:0}
+main .dawne li{display:flex;flex-wrap:wrap;gap:2px 14px;justify-content:space-between;padding:10px 2px;border-top:1px solid var(--linia)}
+main .dawne li:first-child{border-top:0}
+main .dawne span{color:var(--cichy);font-size:.92rem}
+
+/* Prywatne okno One. Dane kart mają zawsze odpowiednik w tekście. */
+.cz-kto>.wi-styl{grid-column:1/-1;justify-self:stretch;margin-top:10px}
+main .cz-pamiec .wiersz>label{flex:1 1 170px;min-width:0}
+main .cz-pamiec .wiersz>button{flex:0 0 auto}
+main .cz-kto>.wi-pamiec{grid-column:1/-1;font-size:.88rem;line-height:1.45;color:var(--cichy)}
+.cz-dymek>button{margin-top:12px}
+main .cz-kto>.w-postac{width:clamp(86px,8vw,126px);height:auto;aspect-ratio:1;overflow:hidden;border:2px solid #ff935d}
+.wi-wariant{border-top:1px solid var(--linia);margin-top:14px;padding-top:12px;display:grid;gap:12px;min-width:0}
+.wi-wariant>small{font-weight:750;letter-spacing:.07em;text-transform:uppercase}
+.wi-wariant>ul{list-style:none;margin:0;padding:0}
+.wi-wariant>button{justify-self:start}
+.wi-pomiar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 12px;font-variant-numeric:tabular-nums}
+.wi-jednostka{display:grid;grid-template-columns:minmax(9.5rem,auto) minmax(0,1fr) auto;align-items:baseline;gap:2px 14px;padding:10px 0;font-variant-numeric:tabular-nums}
+.wi-jednostka+.wi-jednostka{border-top:1px solid var(--linia)}
+.wi-jednostka em{grid-column:2/-1;font-style:normal;font-size:.88rem;color:var(--cichy)}
+.wi-pomiar strong{font-size:1.45rem;letter-spacing:-.03em}
+.wi-pomiar meter{grid-column:1/-1;width:100%;height:17px}
+.wi-pomiar meter::-webkit-meter-bar{background:#7774;border:none}
+.wi-pomiar meter::-webkit-meter-optimum-value{background:#f36b2b;border-radius:8px}
+.wi-pomiar:last-child meter::-webkit-meter-optimum-value{background:#479a98}
+.cz-dymek{overflow-wrap:anywhere;scroll-margin-block:85px 210px}
+.cz-dymek [data-wstep]{font-weight:650}
+@media(max-width:700px){
+  main .cz-kto>.w-postac{width:74px}
+  .cz-dymek{min-width:0;max-width:100%}
+  .cz-pisz input{font-size:16px}
+  .wi-jednostka{grid-template-columns:minmax(0,1fr) auto}
+  .wi-jednostka b{grid-column:1/-1}
+  .wi-jednostka em{grid-column:1/-1}
+}
+@media(prefers-reduced-motion:reduce){
+  .cz-okno,.cz-okno *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}
+/* Kafelki „jak teraz mówi” i karta wiedzy pod odpowiedzią. Podwójny .wi-zrodlo wygrywa z ogólną ramką rozwiniętej sekcji (styl.css). */
+.wi-profil{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,7.5rem),1fr));gap:.6rem;margin-block:.4rem .9rem}
+.wi-profil>div,.wi-zrodlo{padding:.8rem;border-radius:.85rem;background:color-mix(in srgb,currentColor 6%,transparent);overflow-wrap:anywhere}
+.wi-profil strong{display:block;font-size:1.08rem}
+.wi-zrodlo.wi-zrodlo{margin-top:.65rem;padding:0 .9rem;border:1px solid var(--linia);font-size:.88rem;line-height:1.5}
+.wi-zrodlo[open]{padding-bottom:.8rem}
+.wi-zrodlo summary{cursor:pointer;font-weight:650}

@@ -15,9 +15,8 @@ import {chwila,dodaj,dzis,poniedzialek} from './zywe/zycie.mjs'
 
 const plik=n=>fileURLToPath(new URL('zywe/'+n,import.meta.url)),DOBA=86400000
 const zbuduj=(katalog,teraz)=>spawnSync(process.execPath,['--no-warnings',plik('zbuduj.mjs'),katalog],{encoding:'utf8',timeout:600000,env:{...process.env,...(teraz?{BM_ZYWE_TERAZ:String(teraz)}:{})}})
-// Ludzie w studiu czasem się spóźniają: miejsce już zajęte, obecność już potwierdzona, brawo już dane. Innych odmów historia nie ma.
-const SPODZIEWANE=/^\d+× (studioOs (obecnosc|rezerwujDla)|heritage (reakcja|komentarz)) → 409$/
-const odmowy=t=>t.split('\n').filter(l=>/^\d+× /.test(l)&&!SPODZIEWANE.test(l))
+// Każda odmowa podczas budowy to błąd generatora: prosił o coś, czego człowiek w tej chwili nie mógłby zrobić.
+const odmowy=t=>t.split('\n').filter(l=>/^\d+× /.test(l))
 
 test('żywe laboratorium: historia powstaje z poleceń produktu, dogania dni, w których było wyłączone, i jest spójna',async t=>{
   const katalog=mkdtempSync(join(tmpdir(),'one-zywe-'))

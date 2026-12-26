@@ -127,7 +127,7 @@ Gdy One zostaje na stałe: `biegamy-one przejscie beta posprzataj` i ostatnia se
 - Dawne tętno, samopoczucie, notatki po treningach z odpowiedziami trenera i posiłki. To dane o zdrowiu, więc zostają w starej bazie. Zanim ona zniknie, trzeba zdecydować: przenieść je za zgodą każdej osoby czy oddać jej w pliku.
 - Dawna rozmowa z trenerem jest tylko do czytania, w historii. Nowa zaczyna się w Wiadomościach.
 - Powiadomienia na telefon. Zgoda na nie zostaje zachowana.
-- Poranny brief trenera i rozmowa z Czesławem. Raport tygodnia i miesiąca, generator planów i Jedzenie są.
+- Poranny brief trenera i rozmowa z Wiesławem. Raport tygodnia i miesiąca, generator planów i Jedzenie są.
 - Pozostałe braki, każdy z właścicielem: `one/PARYTET.md`, część 4.3.
 - Strona powitalna dla kogoś, kto trafia na biegamy.run pierwszy raz.
 

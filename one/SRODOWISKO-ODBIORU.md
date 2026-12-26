@@ -14,6 +14,7 @@ Powód jest w historii tej gałęzi. W fazie III zgłosiłem 4 porażki testów 
 | rsync | 3.x | pakiet systemu |
 | caddy | 2.10.x | wydanie z GitHuba, patrz niżej |
 | age | dowolna | pakiet systemu |
+| sshd | dowolna | pakiet systemu `openssh-server`. Usługi nie trzeba włączać: próba instalatora uruchamia własny serwer na porcie lokalnym. Wymaga konta root |
 | Postgres | 15, 16 albo 17 w `/usr/lib/postgresql/<wersja>/bin` | pakiet systemu. Bez niego testy `migracja-*` i `rc3-*` są pomijane |
 | Chrome albo Chromium | zmienna `BM_CHROMIUM` wskazuje plik | pakiet systemu albo Chrome for Testing |
 | Python 3 z `Pillow` | 10 lub nowszy | pakiet systemu `python3-pil`. Nie `pip install --user`: serwer woła `python3 -I`, a ten tryb nie widzi pakietów z katalogu użytkownika. Serwer dekoduje nim każde zdjęcie (`heritage/jpeg.py`). Bez niego wysłanie zdjęcia kończy się kodem 415 |

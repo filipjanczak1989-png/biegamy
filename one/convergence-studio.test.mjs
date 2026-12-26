@@ -1,3 +1,4 @@
+import {dokumentSerii} from './seria-sqlite.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {DatabaseSync} from 'node:sqlite'
@@ -87,7 +88,7 @@ test('wejścia na karnecie: obsługa, wersja z ekranu, granice, obecność i pow
   assert.equal(await daj(-2,5,'wiola'),200)
   for(const typ of ['rezerwuj','obecnosc','rozpocznij'])assert.equal(await st(typ,{zajecia:termin,klient:'igor',cykl:0},'rita'),200,typ)
   assert.equal((await x.studio()).wejscia.igor,2)
-  // Własne zajęcia nie mają ćwiczeń z Czesławem. Ekran klienta ma się otworzyć, a nie zgasnąć.
+  // Własne zajęcia nie mają ćwiczeń z Wiesławem. Ekran klienta ma się otworzyć, a nie zgasnąć.
   const klient=await x.wejdz('igor'),{start}=(await s.ok('mojeWizyty',{grafik:true},klient)).wpisy[0]
   assert.deepEqual(await s.ok('treningWizyty',{zajecia:termin,start},klient),{etapy:[],cel:0,ile:0,koniec:null})
   assert.equal(await st('treningWizyty',{zajecia:termin,start,krok:1},'igor'),409)
@@ -133,7 +134,7 @@ test('termin z cyklu zachowuje ćwiczenia swojego wzoru, a zajęć ze wzorca One
 // Studio założone przed RC2 pracowało na dwóch przykładowych zajęciach i czterech wejściach dla każdego.
 async function dawne(x,wizyty){
   await x.s.stop()
-  const db=new DatabaseSync(x.s.pliki.serie),m=JSON.parse(db.prepare('SELECT dane FROM migawka').get().dane)
+  const db=new DatabaseSync(x.s.pliki.serie),m=dokumentSerii(db)
   db.prepare('UPDATE migawka SET dane=?').run(JSON.stringify({...m,wizyty}))
   db.close()
   await x.start()

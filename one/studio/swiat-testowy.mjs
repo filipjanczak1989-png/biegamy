@@ -77,6 +77,22 @@ export async function swiat(t,{osoby=5,drugie=false,beta=null,nazwy={},nazwa='St
     return wzor+'-'+(q.od??DZIS)
   }
   x.zapisz=async(konto,zajecia)=>s.ok('zapiszMnie',{zajecia,cykl:(await x.os(konto,'kalendarz',{od:zajecia.slice(-10),do:zajecia.slice(-10)})).find(z=>z.id===zajecia).cykl},await x.sesja(konto))
+  x.wejdz=async konto=>x.os('rita','wpusc',{odprawa:(await x.os('rita','odprawa',{konto,miejsce:'a'})).odprawa})
+  x.sprzedaj=async(konto,produkt,q={})=>x.os('rita','sprzedaz',{klucz:klucz(),konto,produkt,...q})
+  x.produkt=async(q={},cennik=null)=>{
+    const {id}=await x.os('wiola','produkt',{nazwa:'Open',rodzaj:'czasowy',dni:30,obejmuje:'wszystko',cena:10000,...q})
+    if(cennik)await x.os('wiola','zapiszCennik',{produkt:id,kategoria:'open',vat:'23',wersja:0,...cennik})
+    return id
+  }
+  // Urządzenie z żetonem i własnym licznikiem zdarzeń.
+  x.maszyna=async(rola,stanowisko)=>{
+    const {id}=await x.os('wiola','dodajUrzadzenie',{rola,nazwa:rola+' '+klucz().slice(0,4),lokalizacja:'a',...(stanowisko?{stanowisko}:{})}),{kod}=await x.os('wiola','parujUrzadzenie',{id}),{zeton}=(await s.surowe('urzadzenie',{wersja:1,paruj:kod})).j
+    let nr=0
+    const u={id,proba:(zdarzenie,dane={})=>s.surowe('urzadzenie',{wersja:1,zeton,nr:++nr,zdarzenie,dane})}
+    u.slij=async(...a)=>{const w=await u.proba(...a);assert.equal(w.s,200,a[0]+' → '+w.s+' '+w.j?.opis);return w.j}
+    return u
+  }
+  x.stanowisko=async(nazwa='Bieżnia 1',rodzaj='bieznia')=>(await x.os('wiola','stanowisko',{sala:'a-1',nazwa,rodzaj})).id
   await x.zespol()
   return x
 }

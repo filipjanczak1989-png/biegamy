@@ -7,7 +7,7 @@ from subprocess import Popen, PIPE
 from playwright.sync_api import sync_playwright, expect
 
 SZEROKOSCI = {360: 780, 390: 844, 768: 1024, 1080: 900, 1920: 1080}
-STRONY = ['witaj', 'o-biegamy', 'dla-zawodnikow', 'dla-trenerow', 'dla-klubow', 'trenerzy', 'trenerzy/filip', 'trenerzy/kasia', 'czeslaw', 'world', 'miasto-dobra', 'aktualnosci', 'pomoc', 'kontakt', 'zacznij', 'powitanie']
+STRONY = ['witaj', 'o-biegamy', 'dla-zawodnikow', 'dla-trenerow', 'dla-klubow', 'trenerzy', 'trenerzy/filip', 'trenerzy/kasia', 'wieslaw', 'world', 'miasto-dobra', 'aktualnosci', 'pomoc', 'kontakt', 'zacznij', 'powitanie']
 bledy = []
 
 def totp(sekret):
@@ -60,7 +60,10 @@ def strony():
         # Skrót do treści jest pierwszy na klawiaturze, a menu na telefonie działa bez skryptów.
         p.keyboard.press('Tab')
         expect(p.locator('.przeskocz')).to_be_focused()
-        if szer < 1060:
+        # O tym, od jakiej szerokości menu jest rozwinięte, decyduje wygląd. Na telefonie i na szerokim ekranie nie ma wyboru.
+        waskie = p.locator('.waska summary').is_visible()
+        assert waskie == (szer < 1060) or 1060 <= szer < 1300, szer
+        if waskie:
             p.locator('.waska summary').click()
             p.get_by_role('navigation', name='Menu na telefonie').get_by_role('link', name='Miasto Dobra').click()
         else:

@@ -122,3 +122,21 @@ test('E2E: odczyt portu, korekta, odmowa publikacji, trwała historia i restart 
   assert.deepEqual(po.spelnione,[])
   assert.deepEqual(po.historia,drugi.historia)
 })
+
+test('strona demonstracyjna dostaje każdy moduł, który sama importuje: brakujący plik zatrzymywał logowanie bez słowa',async t=>{
+  const {http}=laboratorium(undefined,Date.now,{demo:true})
+  http.listen(0,'127.0.0.1')
+  await once(http,'listening')
+  t.after(()=>http.close())
+  const origin=adres(http),czeka=['/'],byly=new Set(czeka)
+  while(czeka.length){
+    const sciezka=czeka.shift(),r=await fetch(origin+sciezka),kod=await r.text()
+    assert.equal(r.status,200,sciezka)
+    // Wczytanie na żądanie (import w środku funkcji) ma własną obsługę błędu. Tu liczą się importy, bez których strona nie wstanie.
+    for(const [,plik] of sciezka==='/'?kod.matchAll(/<script[^>]+src="([^"]+)"/g):kod.matchAll(/^import [^'\n]*'([^']+)'/gm)){
+      const cel=new URL(plik,origin+sciezka).pathname
+      if(!byly.has(cel)){byly.add(cel);czeka.push(cel)}
+    }
+  }
+  assert.ok(byly.has('/design3/share.mjs'))
+})

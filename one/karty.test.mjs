@@ -82,7 +82,7 @@ test('spóźniona odpowiedź ze skrzynki nie trafia do panelu po cofnięciu zgod
   const trener=await api('demo',null,{konto:'demo'})
   await api('wiadomosc',a,{klucz:'a'.repeat(32),wybor:1})
   const kod=readFileSync(new URL('./panel.mjs',import.meta.url),'utf8')
-  const funkcja=kod.slice(kod.indexOf('async function api('),kod.indexOf('function wyczysc()'))
+  const funkcja=kod.slice(kod.indexOf('const DLUGIE='),kod.indexOf('function wyczysc()'))
   let opoznij=false
   const panel=runInNewContext(funkcja+'\napi',{
     AbortSignal,sesja:trener,rewizja:0,generacja:1,
@@ -126,7 +126,7 @@ for(const typ of ['pomiary','historiaBiegow','sygnaly','otworzUwage']){
       otwarcie={plan:1,odpowiedz:znacznik}
     }
     const kod=readFileSync(new URL('./panel.mjs',import.meta.url),'utf8')
-    const funkcja=kod.slice(kod.indexOf('async function api('),kod.indexOf('function wyczysc()'))
+    const funkcja=kod.slice(kod.indexOf('const DLUGIE='),kod.indexOf('function wyczysc()'))
     const panel=runInNewContext(funkcja+'\napi',{
       AbortSignal,sesja,rewizja:0,generacja:1,
       async fetch(url,opcje){

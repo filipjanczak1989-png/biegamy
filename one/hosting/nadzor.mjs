@@ -7,8 +7,8 @@ import {glowa,obejmuje} from './usuniecia.mjs'
 // słowo stanu. Szczegóły są dostępne wyłącznie na tym komputerze i nigdy nie zawierają danych osób.
 const H=3600000
 export const NIEZNANE='mapa danych nie zna: '
-export function nadzor({zegar=Date.now,commit,katalog,kopie,zalegle,klucze,dziennik,mapa=()=>[],zegarek=null,lustro=null,rejestr=null,zdjecia=()=>null,progi={}}){
-  const p={kopia:8*H,klucze:H,miejsce:0.1,opoznienie:500,odwolania:5,swiadek:H/2,lustro:26*H,...progi}
+export function nadzor({zegar=Date.now,commit,katalog,kopie,zalegle,klucze,dziennik,mapa=()=>[],bledy=null,zegarek=null,lustro=null,rejestr=null,zdjecia=()=>null,progi={}}){
+  const p={kopia:8*H,klucze:H,miejsce:0.1,opoznienie:500,odwolania:5,swiadek:H/2,lustro:26*H,bledy:20,...progi}
   const petla=monitorEventLoopDelay({resolution:20})
   petla.enable()
   const od=zegar()
@@ -46,6 +46,13 @@ export function nadzor({zegar=Date.now,commit,katalog,kopie,zalegle,klucze,dzien
       if(!obejmuje(lista,l.swiadek))return 'świadek zna usunięcia, których nie ma w rejestrze'
       if(l.swiadek.numer<g.numer&&teraz-zapisano>p.swiadek)return 'świadek nie potwierdził ostatnich usunięć kont'
       return teraz-l.swiadek.czas>p.lustro||teraz-l.kopie.czas>p.lustro?'druga lokalizacja jest nieaktualna':null
+    })
+    // Dziennik błędów: same liczby. Milczący dziennik wyglądałby jak brak błędów, więc jego awaria też jest uwagą.
+    if(bledy)pytaj('dziennik błędów',()=>{
+      const b=bledy()
+      s.bledy={dziala:b.dziala,godzina:b.godzina,dzis:b.dzis,rodzajow:b.rodzajow}
+      if(!b.dziala)return 'dziennik błędów nie zapisuje: '+b.powod
+      return b.godzina>p.bledy?'dużo błędów serwera: '+b.godzina+' w tej godzinie':null
     })
     pytaj('zdjęcia',()=>zdjecia()===false?'nie da się dodawać zdjęć: brak pakietu python3-pil':null)
     pytaj('miejsce',()=>{

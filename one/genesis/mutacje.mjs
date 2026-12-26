@@ -1,7 +1,8 @@
 import '../bramka-mutacji.mjs'
-import {readFileSync,writeFileSync} from 'node:fs'
+import {readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
-import {przebieg,sprawdz} from './przebieg.mjs'
+import {przebieg,usterka} from './przebieg.mjs'
+import {samWzorce} from '../wzorce-usterek.mjs'
 
 // Każda zmiana psuje jedną regułę. Zestaw testów Genesis musi ją wykryć.
 // Poza listą, bo usunięcie nie zmienia wyniku: kontrola trybu w dopusc (tę samą odmowę 400 daje koperta zdarzenia).
@@ -244,6 +245,7 @@ const lista=[
   ["genesis.mjs","ON CONFLICT(konto,dokument) DO UPDATE SET wersja=excluded.wersja,czas=excluded.czas","ON CONFLICT(konto,dokument) DO NOTHING"],
   ["genesis.mjs","dokumenty:db.prepare('SELECT dokument,wersja,czas FROM g_dokumenty WHERE konto=? ORDER BY dokument').all(konto).map(d=>({...d})),","dokumenty:[],"]
 ]
+samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 const testy=['genesis-wydawca.test.mjs','genesis-jednostkowe.test.mjs','genesis-integracja.test.mjs','genesis-trwalosc.test.mjs','genesis-most.test.mjs','genesis-audyt.test.mjs','genesis-uwierzytelnienie.test.mjs','genesis-fit.test.mjs','genesis-usuwanie.test.mjs','genesis-logowanie.test.mjs'].map(n=>fileURLToPath(new URL('../'+n,import.meta.url)))
 // Opcjonalny argument zawęża przebieg do jednego pliku albo zakresu numerów, np. zdarzenia.mjs lub 81-120.
 const wybor=process.argv[2]??''
@@ -256,10 +258,7 @@ let przezyly=0
 for(const [plik,z,na] of wybrane){
   const adres=new URL(plik,import.meta.url),oryginal=readFileSync(adres,'utf8')
   if(oryginal.split(z).length!==2)throw Error('Wzorzec mutacji niejednoznaczny: '+plik+' '+z.slice(0,50))
-  writeFileSync(adres,oryginal.replace(z,na))
-  let wynik
-  try{wynik=await sprawdz([()=>przebieg(testy,{test:30000})])}
-  finally{writeFileSync(adres,oryginal)}
+  const wynik=await usterka(adres,oryginal,oryginal.replace(z,na),[()=>przebieg(testy,{test:30000})])
   if(!wynik.wykryta)przezyly++
   console.log(wynik.opis,plik,z.slice(0,70).replace(/\n/g,' '))
 }

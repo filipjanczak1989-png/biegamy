@@ -109,7 +109,7 @@ export const TABELE=Object.freeze({
   recipes:bez('zostaje','przepisy działają dalej w starej aplikacji'),recipe_favorites:bez('zostaje','przepisy działają dalej w starej aplikacji'),
   przepisy_reczne:bez('zostaje','przepisy działają dalej w starej aplikacji'),przepisy_ulubione:bez('zostaje','przepisy działają dalej w starej aplikacji'),
   okienko_pamiec:bez('zostaje','rozmowy z asystentem starej aplikacji'),okienko_v2_rozmowa:bez('zostaje','rozmowy z asystentem starej aplikacji'),
-  czeslaw_testerzy:bez('zostaje','próby Czesława'),czeslaw_zgloszenia:bez('zostaje','próby Czesława'),plan_prosby:bez('zostaje','otwarte prośby zamyka trener w starej aplikacji'),
+  czeslaw_testerzy:bez('zostaje','próby Wiesława'),czeslaw_zgloszenia:bez('zostaje','próby Wiesława'),plan_prosby:bez('zostaje','otwarte prośby zamyka trener w starej aplikacji'),
 
   // Technika.
   profiles:bez('technika','powtarza nazwę i rolę. Rola z rejestracji nie jest dowodem'),account_deletions_audit:bez('technika','usunięte konta rozpoznaje auth.users'),

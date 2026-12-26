@@ -6,7 +6,7 @@ const grupy=[
  ['Kalendarz i obliczenia','Porównać obie role przed decyzją, po akceptacji i po korekcie. Brak danych nie jest zerem.','APP:1,4-6,17 BIZ:1-8 DATA:11-14 NEXT:19-22 JOIN:1,2,6'],
  ['Społeczność i archiwa','Sprawdzić zakres widoczności i daty. Odrzucić powtórzenie i wynik gry. Zachować wycofanie Biegusia.','APP:11-15 HER:4-12'],
  ['Stanowiska, oferta i personel','Próba w dwóch organizacjach. Konflikt rezerwacji i utrata uprawnień nie mogą rozszerzać dostępu.','BIZ:9-11,13-18 ORG:8-13 NEXT:14-18,24-25'],
- ['Sesja i Czesław','Przerwać na każdym etapie. Zbadać ciszę, utratę widoku, brak zgody i zwolnienie zasobów.','NEXT:1-3,5-13,23,26 QA:7'],
+ ['Sesja i Wiesław','Przerwać na każdym etapie. Zbadać ciszę, utratę widoku, brak zgody i zwolnienie zasobów.','NEXT:1-3,5-13,23,26 QA:7'],
  ['World i wejścia','Pauza po utracie sygnału, historia prywatna, brak wpływu na sport i zbiórki.','WORLD:1-18'],
  ['Dystrybucja, kontrakty i integracje','Przetestować czystą instalację, aktualizację, odmowę i wycofanie bez utraty danych.','ONE:1-3,5-6,8-10 APP:18 DEV:1,3-11 QA:6'],
  ['Odbiór przekrojowy','Powtórzyć na tej samej wersji z błędem, dwiema sesjami, restartem i interfejsem.','QA:8-20 FLOW:1-10']

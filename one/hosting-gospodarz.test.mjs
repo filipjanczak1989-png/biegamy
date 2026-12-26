@@ -243,7 +243,7 @@ test('poza laboratorium nie ma zmyślonych biegów ani ekranów, które mówią 
     // Instalacja na telefonie tylko poza laboratorium: manifest, ikona i odnośnik na obu stronach.
     const konto=await (await fetch(host+'/genesis')).text(),pwa=await Promise.all(['/aplikacja.webmanifest','/ikona-512.png'].map(async x=>{const r=await fetch(host+x);return (r.headers.get('content-type')??'brak').split(';')[0]+' '+r.status}))
     assert.deepEqual([pwa,strona.includes('rel="manifest"'),konto.includes('rel="manifest"')],nazwa?[['application/manifest+json 200','image/png 200'],true,true]:[['brak 403','brak 403'],false,false])
-    // Rozmowa z Czesławem istnieje tylko w laboratorium (moduly.mjs). Serwer jej nie zna, nawet gdy strona wygląda jak próba.
+    // Rozmowa z Wiesławem istnieje tylko w laboratorium (moduly.mjs). Serwer jej nie zna, nawet gdy strona wygląda jak próba.
     assert.deepEqual([strona.includes('data-czeslaw'),[400,403,404].includes((await post('czeslawStart',{miejsce:'ogolne'},rewizja)).s)],[false,true])
     return [(await post('importuj',{},rewizja)).s,(await post('porownaj',{},rewizja)).j.wpisy.length,...['data-beta','<span>Zamknięta Beta</span>','Dane testowe','Panel testowy','<a href="/genesis#konto">Moje konto</a></header>'].map(x=>strona.includes(x))]
   }

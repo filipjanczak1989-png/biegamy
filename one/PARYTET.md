@@ -1,11 +1,11 @@
 # Operation Feature Parity: BiegaMy One a BiegaMy.run
 
-Stan na 25.12.2026, we wspólnym wydaniu One na gałęzi `codex/one-grand-convergence`. BiegaMy.run: `main` `81b6d790`.
+Stan na 26.12.2026, we wspólnym wydaniu One na gałęzi `codex/one-grand-convergence-ii`. BiegaMy.run: `main` `81b6d790`.
 Raport powstał na `30755e3e`. Po decyzji Filipa („odczucia i odpowiedź pod każdym biegiem są warunkiem Bety”) wykonano fazę II, a macierz pokazuje stan **po niej i po złożeniu**. `main` i produkcja bez zmian. Wszystkie dane w próbach były syntetyczne.
 
 **To wspólna lista braków dla całej ekipy.** Kto zamyka wiersz, zmienia jego stan w tym samym commicie i podaje dowód. Ani faza II, ani złożenie nie przeszły jeszcze niezależnego audytu.
 
-**Nowa praca zaczyna się od wspólnego złożenia i do niego wraca.** Co weszło, a co świadomie zostało obok: `convergence/GRAND-CONVERGENCE.md` i `convergence/RC3.md`.
+**Nowa praca zaczyna się od wspólnego złożenia i do niego wraca.** Co weszło, a co świadomie zostało obok, mówi `node one/convergence/manifest.mjs`. Historia złożeń: `convergence/GRAND-CONVERGENCE.md` i `convergence/RC3.md`.
 
 ## 0. Co zmieniła faza II
 
@@ -13,7 +13,7 @@ Raport powstał na `30755e3e`. Po decyzji Filipa („odczucia i odpowiedź pod k
 |---|---|---|---|
 | B-1 Odczucia i odpowiedź trenera pod każdym biegiem | REGRESJA | DZIAŁA. Także pod rowerem, siłą i pozostałymi | `beta-odczucia.test.mjs`, `beta-dziennik.test.mjs` |
 | B-2 Jeden plan | REGRESJA | DZIAŁA. Tydzień trenera i zawodnika liczy się z kalendarza | `beta-jeden-plan.test.mjs` |
-| B-3 Czesław Next i World | REGRESJA | Oznaczone jako Laboratorium. Kod bez zmian | `beta-prawda.test.mjs` |
+| B-3 Wiesław Next i World | REGRESJA | Oznaczone jako Laboratorium. Kod bez zmian | `beta-prawda.test.mjs` |
 | B-4 Przycisk GPX | REGRESJA | Widoczny tylko, gdy serwer przyjmie zapis | `beta-prawda.test.mjs` |
 | B-5 Lista ograniczeń dla testera | BRAK | Strona `/ograniczenia` | `dokumenty/OGRANICZENIA-BETY.md` |
 
@@ -140,8 +140,39 @@ Moduły z różnych zespołów pracują na jednym koncie. Stan każdego modułu 
 | Instalacja, aktualizacje i praca bez internetu | One instaluje się jako aplikacja, sama się aktualizuje i mówi wprost, gdy nie ma sieci. Nie przechowuje ekranów ani danych osoby | `convergence/PWA.md` |
 | Studio OS | Obiekt, karnety, recepcja, zajęcia na żywo, urządzenia i raporty. Poza laboratorium otwiera się dopiero z rozdziałem o studiu w polityce prywatności | `dokumenty/STUDIO-OS.md`, `studio-os-*.test.mjs` |
 | World, dolina Świetlika | Jedna scena z dwóch dostaw. Wyprawy, drużyny i Arena działają wyłącznie w laboratorium | `convergence/MODULY.md`, `heritage-universe.test.mjs` |
-| Czesław, inteligencja sportowa | Wyłącznie w laboratorium. W Becie go nie ma | `czeslaw-sport.test.mjs` |
-| Wydarzenia Miasta Dobra, Czesław Live, aplikacja na Androida | Niedopuszczone, z podanym powodem. Nie zatrzymują reszty | `convergence/MODULY.md` |
+| Wiesław, inteligencja sportowa | Wyłącznie w laboratorium. W Becie go nie ma | `czeslaw-sport.test.mjs` |
+| Wydarzenia Miasta Dobra, Wiesław Live, aplikacja na Androida | Niedopuszczone, z podanym powodem. Nie zatrzymują reszty | `convergence/MODULY.md` |
+
+### Athlete & Coach Ultimate: moduły zawodnika i trenera
+
+Pełna lista ze stanem i dowodem: `dokumenty/ATHLETE-COACH-PARYTET.md`. Z macierzy poniżej nie zmienił się stan żadnego wiersza (37, 12, 9, 0, 3). Wszystkie pozostałe braki zawodnika i trenera czekają na decyzję, tekst zgody albo prawdziwe urządzenie, poza wideo, zdjęciami przepisów i markami produktów.
+
+| Część | Teraz | Dowód |
+|---|---|---|
+| Trening ze strukturą i czytanie treningu ze słów | DZIAŁA | `trening.test.mjs`, próba `trening` |
+| Miesiąc, sezon, droga do startu, zmiana wielu treningów z cofnięciem | DZIAŁA | `operacje-planu.test.mjs`, próba `narzedzia` |
+| Panel trenera: szukanie, filtry, kolejność, do 500 osób | DZIAŁA | `narzedzia-sportowca.test.mjs`, `dokumenty/COACH-PRO.md` |
+| Plan startu, siła, sprzęt, nawodnienie, łączenie wpisów | DZIAŁA | `teczka.test.mjs`, próba `narzedzia` |
+| CSV, wydruk, układ dnia, godziny ciszy | DZIAŁA | próba `narzedzia` |
+| Miesiąc klubu na stu zawodnikach | DZIAŁA jako symulacja | `prawdziwy-miesiac.test.mjs` |
+
+### Grand Convergence II: jeden Wiesław, duży klub i jedna historia
+
+Wszystko poniżej działa w laboratorium, na zmyślonych ludziach. Stany macierzy z części 3 się nie zmieniły: brakujące wiersze nadal czekają na decyzję, tekst zgody albo prawdziwe urządzenie.
+
+| Część | Teraz | Dowód |
+|---|---|---|
+| Jeden Wiesław | Jedno imię, jeden charakter, jedne ustawienia i jedna postać w rozmowie, na ekranach pracy, w World, w Studio OS i na lustrze. Dwanaście stanów wynika ze zdarzeń. Na wspólnym ekranie nikt nie wyczyta z twarzy, że chodziło o zdrowie. „Mów krócej” i „bez żartów” działają od razu, a na stałe zapisuje je osoba | `czeslaw/JEDEN-WIESLAW.md`, próba `postac`, `imie.test.mjs` |
+| Inteligencja sportowa | Fakty, hipoteza, rada i granice osobno, także bez okrążeń z zegarka. Trener pyta po imieniu („Jak idzie Ani?”) i dostaje to, co przy jej karcie | `czeslaw-trening.test.mjs`, `czeslaw-osoby.test.mjs`, `dokumenty/WIESLAW-EGZAMIN-2.md` |
+| Wiedza ogólna i „skąd to wiesz?” | Dziewiętnaście pojęć zwykłym językiem, z granicą i publikacjami pod odpowiedzią. Na pytanie o źródło Wiesław mówi, co przeczytał przed chwilą. Karty czekają na trenera i lekarza sportowego | `czeslaw-wiedza.test.mjs`, `fundament/PO-INTEGRACJI.md` |
+| Zmiany planu z rozmowy | Skrócenie, wydłużenie, zamiana, przesunięcie i usunięcie jako propozycja. Zapisuje dopiero człowiek, a serwer sprawdza zgodę w tej chwili. Zanim powstanie propozycja, można zamianę przymierzyć i zobaczyć tydzień po niej | `czeslaw-zmiany-planu.test.mjs`, `czeslaw-wariant.test.mjs` |
+| Nowy wygląd Wiesława | CZĘŚCIOWO. Droga od paczki do ekranu działa, z podglądem przed decyzją. W wydaniu zostaje dotychczasowy rysunek, dopóki Filip i Kasia nie wybiorą nowego | `czeslaw/INTEGRACJA-ALIVE.md` część 9A, próba `postac-paczka` |
+| Jeden kalendarz, także u zawodnika | Plan, starty, zajęcia, konsultacje i rezerwacje w tym samym widoku u trenera i zawodnika. Osadzone okno z dawnej aplikacji zniknęło | `kalendarz-osoby.test.mjs`, próba `kalendarz` |
+| Studio OS Flagship | Duży klub: 500 klientów, 26 osób zespołu, dziewięć ról, serwis, kasa, relacje, siła, Arena, Smart Mirror. Maszyny i kwoty są symulowane | `dokumenty/FLAGSHIP-RAPORT.md`, próby `flagship`, `silownia`, `lustro` |
+| World 4 | Sześć środowisk, wyprawy, wyzwanie dnia i Arena w jednym świecie, z jednym zegarem i jednym źródłem stanu treningu. Cele odcinków z planu widać w trakcie biegu, a po powrocie liczbę ukończonych. Osobny profil obrazu dla Intel UHD 605. Limit 500 ms bez zmian | `world/LIVING-WORLD.md`, `world/QA-PI.md`, próby `--world`, `world-wyprawa`, `world-plan`, `arena` |
+| Jedna historia | Osiemnaście kroków od planu trenera po restart serwera, w jednej próbie, ze zgubionymi odpowiedziami i bez podwójnych zapisów | próba `jedna-historia` |
+| Zgubiona odpowiedź, zły formularz i cudzy zapis | Ekran i wpisany tekst zostają, a obok jest droga do stanu z serwera | próby `dziennik` i `jedna-historia` |
+| Galeria i film | Powstają jedną komendą z działającej aplikacji | `zywe/galeria.py`, `zywe/film-one.py`, `zywe/film.py` |
 
 ## 1. Wniosek
 
@@ -186,7 +217,7 @@ Kolumna „Blokuje”: **Beta**, **Migracja**, **—** (nie blokuje), **Decyzja*
 | Rodzaj biegu (interwały, tempo, długi) bez planu | DZIAŁA | `zawodnik.html:9400` | [P] `rodzajBiegu`, a bez oznaczenia plik i plan. Tak samo w odznakach. Do starej aplikacji wraca rodzaj od zawodnika i z pliku (`migracja-powrot.test.mjs`) | — |
 | Przesunięcie treningu przez zawodnika | DZIAŁA | `kalendarz.html:4318` | [P] `przesunTrening`, do 31 dni, z historią u trenera | — |
 | Własny plan zawodnika bez trenera | DZIAŁA | `zawodnik.html:6925` | [P] `wlasnyTrening`, `decyzjaWlasna`, generator i kopia tygodnia (`samodzielny.mjs`) | — |
-| Dodanie pliku GPX/FIT do dziennika | CZĘŚCIOWO | nie ustalałem | [P] przycisk zgodny z uprawnieniem (`prawoImportu`). Sam zapis w Becie nadal zamknięty (`hosting/decyzje.mjs`) | Decyzja |
+| Dodanie pliku GPX/FIT do dziennika | CZĘŚCIOWO | nie ustalałem | [P] przycisk zgodny z uprawnieniem (`prawoImportu`), także TCX. Sam zapis w Becie nadal zamknięty (`hosting/decyzje.mjs`) | Decyzja |
 | Odczyt treningu ze zrzutu ekranu | BRAK | `zawodnik.html:2870` | [K] | Decyzja |
 
 ### 3.2 Generator planów i panel trenera
@@ -208,7 +239,7 @@ Kolumna „Blokuje”: **Beta**, **Migracja**, **—** (nie blokuje), **Decyzja*
 | Sen, HRV, tętno spoczynkowe, samopoczucie | CZĘŚCIOWO | `zawodnik.html:5050`, `trener.html:5082` | [P] samopoczucie działa. Reszta gotowa, w Becie 428 do czasu osobnej zgody | Decyzja |
 | Zgłaszanie bólu i kontuzji, sygnał dla trenera | CZĘŚCIOWO | `trener.html:3235`, `:4403` | [P] gotowe, w Becie 428 do czasu osobnej zgody. Sygnał dla trenera wewnątrz One, bez diagnozy | Decyzja |
 | Raport realizacji planu | DZIAŁA | `raporty.html` | [P] `raportTreningow`: wszystkie aktywności, tydzień, miesiąc, rok. Plik JSON ma nadal tylko biegi | — |
-| Tygodniowy raport i poranny brief trenera | CZĘŚCIOWO | `trener.html:5741`, `:6153`, `:8304` | [P] raport tygodnia i miesiąca oraz poranny przegląd na ekranie. Bez wysyłki | Migracja |
+| Tygodniowy raport i poranny brief trenera | CZĘŚCIOWO | `trener.html:5741`, `:6153`, `:8304` | [P] raport tygodnia i miesiąca oraz poranny przegląd na ekranie, raport także do CSV i druku. Bez wysyłki | Migracja |
 
 ### 3.4 Rekordy i statystyki
 
@@ -273,13 +304,13 @@ Kolumna „Blokuje”: **Beta**, **Migracja**, **—** (nie blokuje), **Decyzja*
 | Dawna historia zdrowotna: odczucia, notatki, tętno, posiłki | BRAK | baza BiegaMy.run | [K] świadomie nie przechodzi (`migracja/MIGRACJA.md`) | Migracja, Decyzja |
 | Nawigacja na telefonie | DZIAŁA | nie porównywałem | [P] wspólna nawigacja Signature: ikony, przewijany pasek i „Całe menu”. Każda rola na 390 px bez przewijania strony w bok (`proba-ekranow.py`). „Wróć” prowadzi do poprzedniego ekranu. Wygląd do odbioru na prawdziwym telefonie | — |
 
-### 3.10 Czesław
+### 3.10 Wiesław
 
 | Funkcja | Stan | BiegaMy.run | One | Blokuje |
 |---|---|---|---|---|
-| Rozmowa z Czesławem o własnych treningach | BRAK | `js/okienko.js:427`, `okienko-v2` | [K] nie znalazłem w One żadnego wywołania modelu | Migracja, Decyzja |
+| Rozmowa z Wiesławem o własnych treningach | BRAK | `js/okienko.js:427`, `okienko-v2` | [K] nie znalazłem w One żadnego wywołania modelu | Migracja, Decyzja |
 | Analizy i głos | BRAK | `czeslaw-analiza`, `czeslaw-glos` | [K] | Decyzja |
-| „Czesław Next” i „World” w menu Bety | CZĘŚCIOWO | demo na osobnej stronie `czeslaw-demo.html` | [P] pokaz w sekcji Laboratorium. World 2.0 ma sześć tras i zna tylko opis planu na dziś, wyniki są wirtualne i leżą na koncie osoby. Czesław Next działa na przykładowych danych. Stan modułów: `convergence/MODULY.md` | Decyzja |
+| „Wiesław Next” i „World” w menu Bety | CZĘŚCIOWO | demo na osobnej stronie `czeslaw-demo.html` | [P] pokaz w sekcji Laboratorium. World 2.0 ma sześć tras i zna tylko opis planu na dziś, wyniki są wirtualne i leżą na koncie osoby. Wiesław Next działa na przykładowych danych. Stan modułów: `convergence/MODULY.md` | Decyzja |
 | Ręczne prowadzenie mobilności i zajęć | DZIAŁA | nie porównywałem | [P] | — |
 
 **Nowe w One względem starej aplikacji:** studio (zajęcia, rezerwacje, karnety, stanowiska), wiele organizacji z rolami, moderacja z odwołaniami, historia wersji planu.
@@ -316,12 +347,12 @@ Odbiór drugiego agenta. Etap 1 na `4c837545` i `8bf4ccf9`, faza II na `052fe703
 | Profil sportowy, porównywarka | CZĘŚCIOWO | — | [P] profil i porównywarka trenera w przeglądzie z podłożonymi danymi (odbiór 12, pełny odbiór 5). Porównywarka między zawodnikami bez podłożonych danych odbioru prywatności | — |
 | Nadanie, cofnięcie i ponowne nadanie zakresu zdrowotnego | DZIAŁA | — | [P] odbiór 15, 15b, 15c, `zakres-ponowny.test.mjs`, próba Chromium `dziennik`: pierwsze nadanie obejmuje nowe dane, ponowne nie odsłania danych sprzed cofnięcia, nowy trener nie dziedziczy danych zdrowotnych, zawodnik pokazuje wcześniejszą notatkę albo zgłoszenie ponownym zapisem. Okresy liczy Genesis. Opis i ograniczenia: `convergence/CYKL-ZGODY.md`. Posiłek ma własny czas zapisu, więc granica obowiązuje co do chwili | — |
 | Dokładna granica zgody na żywienie | DZIAŁA | — | [P] `dziennik-jedzenia.test.mjs`, odbiór 15 i 15c, próba Chromium `dziennik`: posiłek niesie chwilę zapisu z zegara serwera, edycja jej nie przesuwa, dawne wpisy bez niej są dla trenera zakryte |
-| Silnik inteligencji Czesława (rdzeń) | CZĘŚCIOWO | — | [P] `czeslaw.test.mjs`, 11 prób: konteksty zawodnika, trenera i studia czytane sesją pytającego, propozycje zatwierdzane przez człowieka, pamięć rozmów, router modeli na atrapach, pięć osobowości, odpowiedzi lokalne, model wyłącznie przez bramę AI. Opis i ograniczenia: `czeslaw/SILNIK.md` | wpięcie w serwer i ekrany, mapa danych, zatwierdzona zgoda na AI |
-| Czesław w laboratoryjnym One: polecenia HTTP i okno rozmowy | CZĘŚCIOWO | — | [P] `czeslaw-http.test.mjs`, odbiór 16, próba Chromium `czeslaw`. Osiem poleceń przez most do tego samego serwera, rozmowa z menu, planu, dziennika, profilu i panelu trenera, propozycje zatwierdzane przyciskiem, obie tabele w mapie danych, rejestr izolacji uzupełniony. Tylko laboratorium, dane syntetyczne, bez modeli. Opis: `czeslaw/SILNIK.md` | etapy 2–6 operacji Alive |
-| Czesław: inteligencja sportowa zawodnika | CZĘŚCIOWO | — | [P] `czeslaw-sport.test.mjs`, odbiór 18, próba Chromium `czeslaw`. Forma, postępy, interwały, kilometraż, plan, regularność, regeneracja i żywienie z liczb One; odpowiedź w częściach fakt, hipoteza, rekomendacja, uwaga; dane o zdrowiu tylko przy aktywnej zgodzie i bez zapisu w pamięci. Opis i ograniczenia: `czeslaw/SILNIK.md` | analiza dla trenera (etap 3 i 4) |
-| Czesław: głos, odprawa, trener o jednym zawodniku, pamięć ogólna trenera | CZĘŚCIOWO | — | [P] `czeslaw-glos.test.mjs`, `czeslaw-sport.test.mjs`, odbiór 16, próba Chromium `czeslaw`. Odprawa z porannego przeglądu One, puenta osobnym polem, rozmowa trenera o podopiecznym przez odczyty z polem cel (serwer sprawdza relację i zgody), pamięć trenera tylko bez zawodników. Opis: `czeslaw/SILNIK.md` | pamięć rozmowy o zawodniku czeka na decyzję Dyrektora |
-| Czesław: propozycje zmian z rozmowy, raport, scenariusz podcastu, trening w World | CZĘŚCIOWO | — | [P] `czeslaw-dzialania.test.mjs`, odbiór 16, próba Chromium `czeslaw`. Osiem rodzajów propozycji dla zawodnika, trenera i studia, każda z konsekwencjami i każda do zatwierdzenia przez człowieka; treść bez zapisu dla raportu, podcastu i World. Opis i ograniczenia: `czeslaw/SILNIK.md` | propozycje z inicjatywy Czesława, zamiana i odwołanie jednostek |
-| Czesław: kontrakty ekosystemu i router inteligencji | CZĘŚCIOWO | — | [P] `czeslaw-kontrakty.test.mjs`, `czeslaw-router.test.mjs`. Koperta odpowiedzi, siedem powierzchni z przycinaniem po stronie serwera, stan wizualny, komunikaty treningowe; router z kosztami, limitami, opóźnieniami, awariami i polityką chmury, wyłącznie na atrapach. Opis: `czeslaw/KONTRAKTY.md`, `czeslaw/SILNIK.md` | klienci kontraktów (World, lustro, robot), prawdziwe modele po decyzji Dyrektora |
+| Silnik inteligencji Wiesława (rdzeń) | CZĘŚCIOWO | — | [P] `czeslaw.test.mjs`, 11 prób: konteksty zawodnika, trenera i studia czytane sesją pytającego, propozycje zatwierdzane przez człowieka, pamięć rozmów, router modeli na atrapach, pięć osobowości, odpowiedzi lokalne, model wyłącznie przez bramę AI. Opis i ograniczenia: `czeslaw/SILNIK.md` | wpięcie w serwer i ekrany, mapa danych, zatwierdzona zgoda na AI |
+| Wiesław w laboratoryjnym One: polecenia HTTP i okno rozmowy | CZĘŚCIOWO | — | [P] `czeslaw-http.test.mjs`, odbiór 16, próba Chromium `czeslaw`. Osiem poleceń przez most do tego samego serwera, rozmowa z menu, planu, dziennika, profilu i panelu trenera, propozycje zatwierdzane przyciskiem, obie tabele w mapie danych, rejestr izolacji uzupełniony. Tylko laboratorium, dane syntetyczne, bez modeli. Opis: `czeslaw/SILNIK.md` | etapy 2–6 operacji Alive |
+| Wiesław: inteligencja sportowa zawodnika | CZĘŚCIOWO | — | [P] `czeslaw-sport.test.mjs`, odbiór 18, próba Chromium `czeslaw`. Forma, postępy, interwały, kilometraż, plan, regularność, regeneracja i żywienie z liczb One; odpowiedź w częściach fakt, hipoteza, rekomendacja, uwaga; dane o zdrowiu tylko przy aktywnej zgodzie i bez zapisu w pamięci. Opis i ograniczenia: `czeslaw/SILNIK.md` | analiza dla trenera (etap 3 i 4) |
+| Wiesław: głos, odprawa, trener o jednym zawodniku, pamięć ogólna trenera | CZĘŚCIOWO | — | [P] `czeslaw-glos.test.mjs`, `czeslaw-sport.test.mjs`, odbiór 16, próba Chromium `czeslaw`. Odprawa z porannego przeglądu One, puenta osobnym polem, rozmowa trenera o podopiecznym przez odczyty z polem cel (serwer sprawdza relację i zgody), pamięć trenera tylko bez zawodników. Opis: `czeslaw/SILNIK.md` | pamięć rozmowy o zawodniku czeka na decyzję Dyrektora |
+| Wiesław: propozycje zmian z rozmowy, raport, scenariusz podcastu, trening w World | CZĘŚCIOWO | — | [P] `czeslaw-dzialania.test.mjs`, odbiór 16, próba Chromium `czeslaw`. Osiem rodzajów propozycji dla zawodnika, trenera i studia, każda z konsekwencjami i każda do zatwierdzenia przez człowieka; treść bez zapisu dla raportu, podcastu i World. Opis i ograniczenia: `czeslaw/SILNIK.md` | propozycje z inicjatywy Wiesława, zamiana i odwołanie jednostek |
+| Wiesław: kontrakty ekosystemu i router inteligencji | CZĘŚCIOWO | — | [P] `czeslaw-kontrakty.test.mjs`, `czeslaw-router.test.mjs`. Koperta odpowiedzi, siedem powierzchni z przycinaniem po stronie serwera, stan wizualny, komunikaty treningowe; router z kosztami, limitami, opóźnieniami, awariami i polityką chmury, wyłącznie na atrapach. Opis: `czeslaw/KONTRAKTY.md`, `czeslaw/SILNIK.md` | klienci kontraktów (World, lustro, robot), prawdziwe modele po decyzji Dyrektora |
 | Środowisko odbiorowe | DZIAŁA | — | `SRODOWISKO-ODBIORU.md`, `odbior-srodowisko.mjs`: wynik liczy się tylko z kompletnego środowiska | — |
 | Próby Chromium | DZIAŁA | — | [P] wszystkie 31 prób z `proby.mjs` w kompletnym środowisku. 10 porażek z fazy III wynikało z braku `instaluj.mjs` i `caddy` po mojej stronie, a próba `dziennik` kryła prawdziwy błąd ekranu po F1. Naprawił go Klaudiusz III w `50dfa74`, zanim go znalazłem; w złożeniu jest jego wersja | — |
 
@@ -333,7 +364,7 @@ Odbiór drugiego agenta. Etap 1 na `4c837545` i `8bf4ccf9`, faza II na `052fe703
 |---|---|---|---|
 | B-1 | Odczucie, notatka i odpowiedź trenera pod **każdym** biegiem | To rdzeń pracy trenera. Bez tego Beta nie sprawdzi One jako narzędzia trenerskiego | Ręczny bieg i bieg z zegarka: zawodnik pisze, trener odpowiada, obaj widzą. Bez zgody nic nie widać |
 | B-2 | Jeden plan na ekranie trenera | Trener może uznać tydzień za pusty i zadać go drugi raz | Zadany tydzień wygląda tak samo na starcie trenera, w kalendarzu i u zawodnika |
-| B-3 | „Czesław Next” i „World” poza menu Bety albo z wyraźnym napisem „pokaz” | Tester weźmie dane demonstracyjne za swoje | W trybie Bety brak wejścia albo jednoznaczny opis przed otwarciem |
+| B-3 | „Wiesław Next” i „World” poza menu Bety albo z wyraźnym napisem „pokaz” | Tester weźmie dane demonstracyjne za swoje | W trybie Bety brak wejścia albo jednoznaczny opis przed otwarciem |
 | B-4 | Ukryty przycisk pliku GPX, dopóki funkcja jest zamknięta | Widoczna droga kończy się odmową | Przycisk pojawia się tylko przy ważnym dopuszczeniu |
 | B-5 | Lista braków w ręku testera: powiadomienia, treningi inne niż bieg, forma, dieta u trenera | `RC3.md` sam stawia ten warunek przy powiadomieniach | Jedna strona pokazana przed wejściem do Bety |
 
@@ -359,7 +390,7 @@ Pełna lista to B1–B15 w `convergence/KANDYDAT-BETA.md`. Najważniejsze: audyt
 | M-10 | Zrobione na próbnym intervals.icu. Zostaje odbiór na prawdziwym zegarku i drugi zakres w zgłoszeniu aplikacji (`convergence/INTERVALS.md`) | prawdziwy odbiór zegarka |
 | M-11 | Żywienie: produkty z markami i kodami kreskowymi, dawne przepisy ze zdjęciami, włączenie wglądu trenera | treść zgody zdrowotnej |
 | M-12 | Miasto Dobra na żywo i filmy w rozmowach. Zawody z zapisami i wynikami są. Ulica liczona z dzienników działa w laboratorium, do Bety potrzebuje tekstu zgody od prawnika | — |
-| M-13 | Dawna historia zdrowotna oraz los rozmowy z Czesławem | decyzje Filipa, brama prywatności AI |
+| M-13 | Dawna historia zdrowotna oraz los rozmowy z Wiesławem | decyzje Filipa, brama prywatności AI |
 
 ## 5. Ustalenia, których nie było w spisie braków `RC3.md`
 
@@ -370,7 +401,7 @@ Stan z `30755e3e`. Punkty 1, 2 i 6 zamknęła faza II, punkt 4 częściowo.
 3. Treningu innego niż bieg nie da się oznaczyć jako wykonanego. `RC3.md` mówi tylko o treningach przeniesionych ze starej aplikacji.
 4. Biegi z zegarka i ręczne zawsze są „Spokojne”.
 5. Zakres zgody „żywienie” dla trenera niczego trenerowi nie otwiera.
-6. Czesław Next i World są w menu Bety jako dane demonstracyjne.
+6. Wiesław Next i World są w menu Bety jako dane demonstracyjne.
 
 ## 6. Proponowana kolejność
 
@@ -391,16 +422,16 @@ Formy nie warto robić przed etapem 4. Dopóki dziennik jest niekompletny, wykre
 ## 7. Decyzje Filipa
 
 1. Czy B-1 jest warunkiem Bety? **Decyzja: tak.** Wykonane.
-2. Czesław Next i World w Becie: ukryć czy oznaczyć? **Decyzja: oznaczyć jako laboratoryjne, kod zostaje.** Wykonane.
+2. Wiesław Next i World w Becie: ukryć czy oznaczyć? **Decyzja: oznaczyć jako laboratoryjne, kod zostaje.** Wykonane.
 3. Powiadomienia na telefon: kiedy je włączyć? **Rekomendacja: zaraz po starcie Bety.** Zasada „bez service workera” jest cofnięta decyzją Dyrektora z 25.12.2026 (Grand Convergence, punkt 5). Pracownik One nie zapamiętuje ekranów ani danych, a powiadomienia dopiszą się do niego po włączeniu (`convergence/PWA.md`).
 4. Dawne dane zdrowotne: przeniesienie za osobną zgodą czy plik dla zawodnika? Potrzebne dopiero przed etapem 8.
-5. Rozmowa z Czesławem w One: po zamknięciu prac nad bramą prywatności AI.
+5. Rozmowa z Wiesławem w One: po zamknięciu prac nad bramą prywatności AI.
 6. Radio, GIF, gra, odczyt zrzutów i zdjęć: przenieść czy świadomie pożegnać?
 7. Zakresy zdrowotne dla trenera: warunek w Genesis czy zniknąć z ekranu zgód? **Decyzja z 24.12.2026: twardy warunek w Genesis, bez rozszerzania wcześniejszych zgód.** Wykonane dla odczuć (tętno i żywienie już tak działały).
 8. Notatki trenera w kopii danych zawodnika. **Decyzja z 24.12.2026: zostają w kopii, trener jest o tym uprzedzony.** Wykonane. Szczegóły w `convergence/DO-KONSULTACJI-PRAWNEJ.md`
 9. Nowe wersje tekstów zgód i kategoria Regeneracja: `convergence/PROJEKT-ZGODY-FAZA2.md` czeka na prawnika i zatwierdzenie. Do tego czasu regeneracja w Becie jest zamknięta.
 10. Zgoda na AI: potrzebny dostawca, umowa powierzenia i zmiana zdania „nie przekazujemy modelom AI”. Do tego czasu brama AI odmawia wszystkim.
-11. Finalizacja 24.12.2026: komplet projektów zgód, w tym nowa „Ból i dyskomfort”, czeka na prawnika (`convergence/PAKIET-PRAWNY.md`), wymagania Miasta Dobra są u właściciela Heritage (`convergence/WYMAGANIA-HERITAGE.md`), kontrakt Czesława w `BRAMA-AI-KONTRAKT.md`.
+11. Finalizacja 24.12.2026: komplet projektów zgód, w tym nowa „Ból i dyskomfort”, czeka na prawnika (`convergence/PAKIET-PRAWNY.md`), wymagania Miasta Dobra są u właściciela Heritage (`convergence/WYMAGANIA-HERITAGE.md`), kontrakt Wiesława w `BRAMA-AI-KONTRAKT.md`.
 
 ## 8. Czego nie zweryfikowano
 
@@ -419,7 +450,7 @@ Błędy i luki, na których już się sparzyliśmy, zebrane z prac nad dzienniki
 | Trener nie dostaje danych o zdrowiu tylko dlatego, że jest trenerem | jest: osobna zgoda dla One i osobna dla trenera | `wspolne-one.test.mjs` pyta każdym poleceniem serwera, `convergence-zdrowie.test.mjs` |
 | Notatki i raporty dla trenera czyta wyłącznie trener | notatki widzi na ekranie tylko autor. Raport tygodnia i miesiąca to same liczby z dziennika, widzi go zawodnik i trener z jego zgodą. Poranny przegląd pomija dane o zdrowiu | `wspolne-one.test.mjs` pyta każdym poleceniem serwera, `coach-pro.test.mjs`. Nowe polecenie wchodzi do tej próby samo (`convergence/polecenia-serwera.mjs`) |
 | Dane wychodzą do modelu AI dopiero po zgodzie, w najmniejszym zakresie, bez nazwiska | jest zakaz i jedna brama: osobna zgoda na każdy cel w Genesis, stała lista pól, brak pól wskazujących osobę. Brama nie jest podłączona i odmawia wszystkim, dopóki nie ma zatwierdzonego tekstu | `wspolne-one.test.mjs`, `brama-ai.test.mjs`, `zgody-osoby.test.mjs`, `BRAMA-AI-KONTRAKT.md` |
-| Tekst od maszyny jest podpisany jako propozycja, a zatwierdza go człowiek | jest dla generatora: powstaje szkic, a do kalendarza trafia dopiero po zatwierdzeniu | `coach-pro.test.mjs`. Ten sam warunek obowiązuje raporty (M-7) i Czesława |
+| Tekst od maszyny jest podpisany jako propozycja, a zatwierdza go człowiek | jest dla generatora: powstaje szkic, a do kalendarza trafia dopiero po zatwierdzeniu | `coach-pro.test.mjs`. Ten sam warunek obowiązuje raporty (M-7) i Wiesława |
 | Sen, HRV, tętno spoczynkowe i ból to też dane o zdrowiu | jest: osobna zgoda „Regeneracja” w Genesis. W Becie zamknięta, bo jej tekst nie jest zatwierdzony. Tak samo ból | `zgody-osoby.test.mjs`, `bol.test.mjs`. Przed M-5: zatwierdzony tekst (`convergence/PROJEKT-ZGODY-FAZA2.md`) |
 | Dawna zgoda nie rozszerza się przy przejściu | jest: One pyta od nowa, dowód starej zgody zostaje w starej bazie | `migracja/mapa-zrodla.mjs`, `migracja-zrodlo.test.mjs` |
 | Usunięcie konta sięga każdej tabeli i każdego pliku | jest: nowa tabela bez wpisu w mapie zatrzymuje testy | `convergence-usuwanie.test.mjs`, `hosting-kopie.test.mjs` |
@@ -431,12 +462,12 @@ Błędy i luki, na których już się sparzyliśmy, zebrane z prac nad dzienniki
 
 ## 10. Kto co robi teraz
 
-**Są dwa numery.** Zamrożony kandydat `3e2d6845` jest u Astry Cloud i się nie zmienia. Następne wydanie leży na `codex/one-grand-convergence`, a jego pełny numer podaje Filip. Do niego wracają wszystkie nowe prace. Do wydania wchodzi już tylko naprawa tego, co zatrzyma odbiór, i zawsze razem z próbą, która przedtem nie przechodziła. Kto zmienia ekran, uruchamia próbę tego ekranu (`node one/convergence/proby.mjs <nazwa>`), zanim odda pracę. Naprawa oznacza nowy commit i nowy odbiór.
+**Obowiązuje jeden numer.** Wydanie Grand Convergence II leży na `codex/one-grand-convergence-ii`, a jego pełny numer podaje Filip i Centrum II. `11ab4418` zostaje jako punkt powrotu, a `3e2d6845` jako starszy kandydat Bety. Do niego wracają wszystkie nowe prace. Do wydania wchodzi już tylko naprawa tego, co zatrzyma odbiór, i zawsze razem z próbą, która przedtem nie przechodziła. Kto zmienia ekran, uruchamia próbę tego ekranu (`node one/convergence/proby.mjs <nazwa>`), zanim odda pracę. Naprawa oznacza nowy commit i nowy odbiór.
 
 ### Astra Cloud: niezależny odbiór
 
-1. Odbiór zamrożonego `3e2d6845` według `convergence/ODBIOR-RC3.md`, od punktów 15–27, bo tego kodu nie oglądał nikt poza autorami. Potem `kandydat.mjs --mutacje` i własne zestawy bez zmian. Wynik to PASS albo BLOCK dla tego SHA.
-2. Następne wydanie ma własną kartę: `convergence/GRAND-CONVERGENCE.md`. Można zacząć od niego, gdy odbiór pierwszego jeszcze się nie zaczął, bo zawiera go w całości.
+1. Niezależny odbiór wydania Grand Convergence II na jednym, zamrożonym numerze. Stan ustaleń z poprzednich audytów, z odnośnikiem do poprawki przy każdym: `convergence/AUDYTY-GC2.md`. Własne zestawy bez zmian, potem `kandydat.mjs --mutacje`. Wynik to PASS albo BLOCK dla tego SHA.
+2. Szczególnie to, czego nie oglądał nikt poza autorami: rozmowa trenera o osobie wymienionej po imieniu, paczka z wyglądem Wiesława, ekrany po odmowie serwera i próba `jedna-historia`.
 3. Przyjęcie złożenia World i zmian w Heritage. Do zrobienia u siebie: jeden mechanizm sumy po usuniętych osobach zamiast `u3_suma`, zgoda na udział publiczny w Genesis, tabele wydarzeń w mapie danych. Bez tego wydarzenia Miasta Dobra zostają niedopuszczone.
 4. M-12, czyli licznik akcji w One, czeka do decyzji Filipa po odbiorze. Wymagania: `convergence/WYMAGANIA-HERITAGE.md`. Trwającą akcję do końca prowadzi stara aplikacja.
 
@@ -446,14 +477,15 @@ Błędy i luki, na których już się sparzyliśmy, zebrane z prac nad dzienniki
 2. Przy każdym swoim pliku „przyjmuję” albo „odrzucam, bo”: część 3 `convergence/ODBIOR-RC3.md` i tabela w `convergence/GRAND-CONVERGENCE.md`.
 3. Zanim wejdą obce studia: dziennik wizyt jako tabela dopisywana, zadanie 1 w `hosting/WIELE-ORGANIZACJI.md`.
 
-### Klaudiusz II: prywatność i Czesław
+### Klaudiusz II: prywatność i Wiesław
 
 1. Odbiór prywatności tego, co doszło: Studio OS, strona bez połączenia i plan na telefonie, strony publiczne, jedna nazwa w społeczności.
-2. Projekt polityki prywatności dla rozmów z Czesławem i kodu drużyny World. Bez nich oba moduły zostają w laboratorium.
+2. Projekt polityki prywatności dla rozmów z Wiesławem i kodu drużyny World. Bez nich oba moduły zostają w laboratorium.
 3. Bez zmian w kodzie: odbiór treści planu wysyłanej na zegarek (`convergence/plan-zegarka.mjs`, zgoda `intervals-plan-1`). To jedyne miejsce, w którym treść z One wychodzi na zewnątrz: dzień, rodzaj, dystans, odcinki i opis od trenera.
 
 ### Klaudiusz III: Operation One i Signature
 
+0. Professional 4.0 (analiza z pliku, interwały, sezon, kalendarz zespołu, rekordy, odczyty Wiesława): stan w `dokumenty/ATHLETE-COACH-PARYTET.md`, scalanie w `dokumenty/PRZEKAZANIE-ATHLETE-COACH.md`.
 1. Przyjęcie zmian w ekranach planu i dnia (`convergence/GRAND-CONVERGENCE.md`). Potem tylko naprawy z odbioru w swoich modułach.
 2. Czeka na zatwierdzone teksty zgód: próba bólu i regeneracji z prawdziwymi dokumentami.
 
@@ -477,5 +509,5 @@ Błędy i luki, na których już się sparzyliśmy, zebrane z prac nad dzienniki
 5. Telefon i prawdziwy zegarek na serwerze testowym (B11).
 6. Sprawy z części 7 tej strony, które nie blokują Bety: powiadomienia, dawne dane o zdrowiu, radio, gra i pozostałe.
 7. Studio OS w Becie: od pierwszego dnia czy po kilku dniach pracy bez niego. Rekomendacja i powód: `hosting/POWROT.md`.
-8. Wygląd: Signature, jeden z trzech kierunków Klaudiusza IV albo propozycja lokalnej Astry. Do wyboru zostaje Signature.
+8. Wygląd Wiesława: jeden z trzech kierunków Klaudiusza V, razem z Kasią, i odpowiedź, skąd pochodzi grafika wzorcowa. Do wyboru zostaje dotychczasowy rysunek.
 9. Zanim wejdą obce studia i kluby: co widzi klub po przekroczeniu liczby osób w pakiecie i czy bieg należy do osoby, czy do organizacji. `hosting/WIELE-ORGANIZACJI.md`, zadania 5 i 6.

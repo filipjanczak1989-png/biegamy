@@ -1,5 +1,5 @@
 // Odpowiedzi lokalne: pytania, na które wystarczają dane i reguły. Bez modelu, bez zgody na AI, bez sieci. Każde zdanie powstaje
-// z pola, które przyszło z serwera sesją pytającego. Czego w danych nie ma, tego Czesław nie mówi: zwraca null i silnik idzie dalej.
+// z pola, które przyszło z serwera sesją pytającego. Czego w danych nie ma, tego Wiesław nie mówi: zwraca null i silnik idzie dalej.
 export const plaski=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/ł/g,'l').replace(/Ł/g,'L').toLowerCase()
 export const km=m=>(m/1000).toLocaleString('pl-PL',{maximumFractionDigits:1})+' km'
 export const czas=s=>{const h=Math.floor(s/3600),m=Math.floor(s%3600/60),r=s%60,dwa=n=>String(n).padStart(2,'0');return h?h+':'+dwa(m)+':'+dwa(r):m+':'+dwa(r)}
@@ -9,11 +9,13 @@ const osob=n=>n===1?'1 osoba':n+(kilka(n)?' osoby':' osób')
 export const robi=(n,jedna,wiele)=>kilka(n)?wiele:jedna
 const wymien=(l,ile=5)=>l.slice(0,ile).join(', ')+(l.length>ile?' i jeszcze '+(l.length-ile):'')
 
-const przesun=(dzien,n)=>new Date(Date.parse(dzien+'T12:00:00Z')+n*86400000).toISOString().slice(0,10)
+export const przesun=(dzien,n)=>new Date(Date.parse(dzien+'T12:00:00Z')+n*86400000).toISOString().slice(0,10)
 const dystans=m=>m>=1000?km(m):m+' m'
+// Jeden wpis z dziennika słowami: rodzaj, dystans, czas i tempo.
+export const opisWpisu=t=>(t.rodzaj??({bieg:'bieg',rower:'rower'}[t.grupa]??'trening'))+(t.metry?', '+km(t.metry):'')+(t.czas?', '+czas(t.czas):'')+(t.grupa==='bieg'&&t.metry&&t.czas?', '+czas(Math.round(t.czas*1000/t.metry))+'/km':'')
 const zadanie=j=>j.typ+(j.metry?' '+km(j.metry):j.minuty?' '+j.minuty+' min':'')
-const naDzien=(p,d)=>p.jednostki.filter(j=>j.data===d&&j.stan!=='odpoczynek')
-// Odcinki jednym zdaniem, tak jak powiedziałby je trener na stadionie. Liczby są z planu, Czesław ich nie układa.
+export const naDzien=(p,d)=>p.jednostki.filter(j=>j.data===d&&j.stan!=='odpoczynek')
+// Odcinki jednym zdaniem, tak jak powiedziałby je trener na stadionie. Liczby są z planu, Wiesław ich nie układa.
 const CO={Rozgrzewka:'rozgrzewki',Schłodzenie:'schłodzenia',Bieg:'biegu',Interwał:'',Podbieg:'podbiegu',Progresja:'progresji',Fartlek:'fartleku'}
 const wTempie=w=>w.tempo?czas(w.tempo)+(w.tempoDo?' do '+czas(w.tempoDo):'')+'/km':''
 function przebieg(odcinki){
@@ -29,7 +31,7 @@ function przebieg(odcinki){
 }
 // Słowa dopisane do treningu idą osobnym polem. Napisał je człowiek do człowieka, więc nie trafiają do pamięci rozmowy ani na lustro czy recepcję.
 const notatka=l=>l.filter(j=>j.opis).map(j=>({od:j.autor==='trener'?'trener':'ty',tekst:j.opis}))[0]??null
-const wDniu=(p,d,kiedy,potem='')=>{
+export const wDniu=(p,d,kiedy,potem='')=>{
   const l=naDzien(p,d),zrobione=l.length>0&&l.every(j=>j.stan==='wykonany')
   if(!l.length)return kiedy+' nie masz treningu w planie.'
   if(zrobione)return kiedy+' plan jest już zrobiony: '+l.map(zadanie).join(', ')+'.'+potem
@@ -42,7 +44,7 @@ const PO_CO=[
   [/rytm/,'Rytmy','Rytmy to krótkie, szybkie odcinki z długim odpoczynkiem. Uczą biec szybko i luźno, a męczą mniej niż interwały. Jeśli zaciskasz zęby, jest za szybko.'],
   [/bieg\w* ciagl|tempow/,'Bieg ciągły','Bieg ciągły uczy trzymać mocne, równe tempo przez dłuższy czas. Ma być wymagająco, ale pod kontrolą: kilka słów powiesz, całego zdania już nie.'],
   [/dlug\w* bieg|wybiegani/,'Długi bieg','Długi bieg uczy organizm pracować długo i oszczędnie. Zacznij spokojniej, niż masz ochotę, i pamiętaj o piciu.'],
-  [/progresj/,'Progresja','Progresja zaczyna się spokojnie i przyspiesza do końca. Uczy rozkładać siły i biec mocniej, kiedy nogi są już zmęczone.'],
+  [/progres(j|ywn)/,'Progresja','Progresja zaczyna się spokojnie i przyspiesza do końca. Uczy rozkładać siły i biec mocniej, kiedy nogi są już zmęczone.'],
   [/podbieg/,'Podbiegi','Podbiegi budują siłę nóg bez siłowni. Pod górę mocno i wysoko na nogach, w dół truchtem.'],
   [/fartlek/,'Fartlek','Fartlek to zabawa tempem: raz szybciej, raz wolniej. Uczy zmieniać rytm w trakcie biegu.'],
   [/regenerac/,'Regeneracja','Regeneracja to najlżejszy bieg w tygodniu. Ma rozruszać nogi, a nie zbudować formę.'],
@@ -50,22 +52,22 @@ const PO_CO=[
 ]
 // Dziennik nazywa trzy rodzaje krócej niż plan (rodzaje.mjs). Ten plik czyta też World w przeglądarce, więc nie sięga po inne moduły.
 const W_DZIENNIKU={'Spokojny bieg':'Spokojny','Długi bieg':'Długi','Bieg ciągły':'Tempo'}
-const DNI_TYGODNIA=[[/niedziel/,'W niedzielę'],[/poniedzial/,'W poniedziałek'],[/wtor/,'We wtorek'],[/srod/,'W środę'],[/czwart/,'W czwartek'],[/piat/,'W piątek'],[/sobot/,'W sobotę']]
+const DNI_TYGODNIA=[[/niedziel/,'W niedzielę'],[/poniedzial/,'W poniedziałek'],[/wtor/,'We wtorek'],[/srod/,'W środę'],[/czwart/,'W czwartek'],[/piat(?=ek|ku|ki|kow)/,'W piątek'],[/sobot/,'W sobotę']]
 const NAZWY_DNI=['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota']
 const PRZYSZLY=/przyszl|nastepn|kolejn/,MINIONY=/\b(byl|mial|zrobil|pobieg|biegal|biegl|wykonal|trenowal|poszl|poszedl|minion|ubiegl|zeszl)/
 const TYDZIEN_DALEJ=/(przyszl|nastepn|kolejn)\w* (tydzien|tygodni)/,PLAN_TYGODNIA=/\b(plan|co mam?).*\b(tydzien|tygodni)|\b(tydzien|tygodni)\w* .*\bplan/
 const MIESIACE=['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','wrzesnia','pazdziernika','listopada','grudnia']
 const DATA=new RegExp('\\b(\\d{1,2})\\.? ('+MIESIACE.join('|')+')')
-const DZIEN_W_PYTANIU='jutr|poniedzial|wtor|srod|czwart|piat|sobot|niedziel|'+DATA.source
+const DZIEN_W_PYTANIU='jutr|poniedzial|wtor|srod|czwart|piat(?=ek|ku|ki|kow)|sobot|niedziel|'+DATA.source
 // „31 grudnia” bez roku to najbliższa taka data.
-function dataSlowami(t,dzis){
+export function dataSlowami(t,dzis){
   const [,dd,mm]=t.match(DATA)??[]
   if(!dd)return null
   const koniec='-'+String(MIESIACE.indexOf(mm)+1).padStart(2,'0')+'-'+dd.padStart(2,'0')
   return [-1,0,1].map(o=>+dzis.slice(0,4)+o+koniec).filter(d=>new Date(d+'T12:00:00Z').toJSON()?.slice(0,10)===d).sort((a,b)=>Math.abs(dni(dzis,a))-Math.abs(dni(dzis,b)))[0]??null
 }
 // Dzień, o który pyta człowiek. Nazwa dnia znaczy najbliższy taki dzień, chyba że pytanie jest o coś, co już było.
-function dzienPytania(p,t){
+export function dzienPytania(p,t){
   if(/pojutrz/.test(t))return [przesun(p.dzis,2),'Pojutrze']
   if(/jutr/.test(t))return [przesun(p.dzis,1),'Jutro']
   const data=dataSlowami(t,p.dzis),nr=DNI_TYGODNIA.findIndex(([w])=>w.test(t))
@@ -74,13 +76,13 @@ function dzienPytania(p,t){
   const za=(nr-new Date(p.dzis+'T12:00:00Z').getUTCDay()+7)%7,d=przesun(p.dzis,za)
   return [za&&MINIONY.test(t)?przesun(d,-7):PRZYSZLY.test(t)&&p.do&&d<=p.do?przesun(d,7):d,DNI_TYGODNIA[nr][1]]
 }
-// Czesław widzi ten tydzień, a po następny silnik sięga dopiero, gdy pytanie wychodzi poza niedzielę.
+// Wiesław widzi ten tydzień, a po następny silnik sięga dopiero, gdy pytanie wychodzi poza niedzielę.
 export function poNiedzieli(tekst,p){
   if(!p?.do)return false
   const t=plaski(tekst),d=dzienPytania(p,t)
   return TYDZIEN_DALEJ.test(t)||/weekend/.test(t)&&PRZYSZLY.test(t)||(d?d[0]>p.do:p.dzis===p.do)
 }
-const tydzienZ=(k,d)=>[k['plan-tygodnia'],k['plan-dalej']].find(p=>p&&(!p.od||d>=p.od&&d<=p.do))??null
+export const tydzienZ=(k,d)=>[k['plan-tygodnia'],k['plan-dalej']].find(p=>p&&(!p.od||d>=p.od&&d<=p.do))??null
 // Cały tydzień dzień po dniu. W bieżącym tylko to, co jeszcze przed nami.
 function planTygodnia(p,od,poczatek,pusto){
   const l=p.jednostki.filter(j=>j.data>=od&&!['odpoczynek','wykonany','niewykonany'].includes(j.stan)),metry=l.reduce((n,j)=>n+(j.metry??0),0)
@@ -94,7 +96,10 @@ const CO_TO=[
   [/\bctl\b|\bforma\b/,'Forma (CTL) to średnie obciążenie z mniej więcej sześciu tygodni. Rośnie powoli i tylko od regularnego treningu.'],
   [/\batl\b|zmeczeni/,'Zmęczenie (ATL) to średnie obciążenie z mniej więcej tygodnia. Po mocnych dniach jest wyżej niż forma.'],
   [/obciazeni/,'Obciążenie to minuty treningu razy waga jego rodzaju. Godzina interwałów waży więcej niż godzina spokojnego biegu.'],
-  [/ulic|miast\w* dobra/,'Miasto Dobra to wspólna ulica, która rośnie od prawdziwych kilometrów. Dokładają się tylko ci, którzy wyrazili zgodę. Znajdziesz je na „Dziś”.'],
+  [/rozgrzewk/,'Rozgrzewka to kilka albo kilkanaście minut truchtu przed mocniejszą częścią. Rozgrzewa mięśnie i mówi, jak się dziś biegnie. Im szybszy trening, tym jest dłuższa.'],
+  [/schlodzeni/,'Schłodzenie to kilka minut spokojnego truchtu po mocnej części. Tętno i oddech wracają powoli, a nie z minuty na minutę.'],
+  [/\baren/,'Arena to wspólny bieg na 800 m w jednym pokoju, od jednego startu. Kod pokoju podaje trener albo studio. To zabawa: metry stamtąd nie trafiają do dziennika.'],
+  [/ulic|miast\w* dobra/,'Miasto Dobra to wspólna ulica, która rośnie od prawdziwych kilometrów. Dokładają się tylko ci, którzy wyrazili zgodę. Znajdziesz je na ekranie „Mój tydzień”.'],
   [/\bworld\b|jezior|swietlik/,'Jezioro Świetlik to wirtualna trasa do biegania na ekranie. Metry stamtąd są tylko zabawą i nie trafiają do dziennika.']
 ]
 const zasada=z=>({tresc:z[2]+' Szczegóły ustala trener.',zrodlo:'brak'})
@@ -170,16 +175,16 @@ const O_TRENINGU=[
     return r.rekordy.length?'Twoje rekordy: '+r.rekordy.map(x=>x.dystans+' '+czas(x.czas)).join(', ')+'.':'Nie masz jeszcze wpisanego rekordu.'
   },'rekordy'],
   [/ostatni|wczoraj|poprzedni/,(k,tekst)=>{
-    // Brak odczytu (serwer odmówił) to co innego niż pusty dziennik: o pierwszym Czesław milczy, o drugim mówi wprost.
+    // Brak odczytu (serwer odmówił) to co innego niż pusty dziennik: o pierwszym Wiesław milczy, o drugim mówi wprost.
     const l=k['ostatnie-treningi']?.treningi
     if(!Array.isArray(l))return null
     const typ=/ostatni|poprzedni/.test(tekst)&&PO_CO.find(([w])=>w.test(tekst))?.[1],w=typ&&(W_DZIENNIKU[typ]??typ),t=w?l.find(x=>x.rodzaj===w):l[0]
     if(w&&!t)return 'Wśród '+l.length+' ostatnich wpisów w dzienniku nie ma treningu: '+typ+'.'
-    return t?(w?'Ostatni taki trening w dzienniku: ':'Ostatni wpis w dzienniku: ')+t.dzien+', '+(t.rodzaj??(t.grupa==='bieg'?'bieg':'trening'))+(t.metry?', '+km(t.metry):'')+(t.czas?', '+czas(t.czas):'')+(t.grupa==='bieg'&&t.metry&&t.czas?', '+czas(Math.round(t.czas*1000/t.metry))+'/km':'')+'.':'W dzienniku nie masz jeszcze żadnego treningu.'
+    return t?(w?'Ostatni taki trening w dzienniku: ':'Ostatni wpis w dzienniku: ')+t.dzien+', '+opisWpisu(t)+'.':'W dzienniku nie masz jeszcze żadnego treningu.'
   },'ostatni'],
 ]
 const O_DNIU=[
-  // O dniu, którego planu nie widzi, Czesław mówi wprost.
+  // O dniu, którego planu nie widzi, Wiesław mówi wprost.
   [new RegExp(DZIEN_W_PYTANIU),(k,t)=>{
     const p=k['plan-tygodnia']
     if(!p)return null
@@ -190,12 +195,29 @@ const O_DNIU=[
   // Pytanie o trening bez podanego dnia dotyczy dzisiejszego.
   [/trening|trenuj|plan|biec\b|biegne|pobiec|tempo\b|tempie|jak (mam )?(to|go) (zrobic|wykonac)/,planDnia]
 ]
+// Pogoda, o której mówi człowiek. Prognozy One nie zna, więc to rady trenera, a nie zapowiedź. Najpierw to, przy czym się nie biega.
+// [wzór, zawodnik o sobie, trener o swoich ludziach]
+const POGODA=[
+  [/\bburz\w*|\bpiorun\w*/,'Przy burzy nie wychodź na trening. Przełóż go o kilka godzin albo na inny dzień.','Przy burzy nikogo nie wysyłaj na trening. Przełóż go o kilka godzin albo na inny dzień.'],
+  [/\bgololedz\w*|\bslisk\w*|\boblodz\w*|\blod(em|zie)?\b/,'Po lodzie nie biegaj, nawet ostrożnie. Lepsza bieżnia, marsz po odśnieżonym albo inny dzień.','Na lodzie nie ma treningu, nawet ostrożnego. Daj bieżnię, marsz po odśnieżonym albo inny dzień.'],
+  [/\bwichur\w*/,'W wichurę nie biegaj, zwłaszcza w lesie. Trening poczeka.','W wichurę odwołaj bieg, zwłaszcza w lesie. Trening poczeka.'],
+  [/\bupal\w*|\bskwar\w*/,'W upale biegnij rano albo wieczorem, wolniej niż zwykle i z wodą. Mocne odcinki zostaw na chłodniejszy dzień. Gdy zrobi Ci się słabo, przerwij i poszukaj cienia.','W upale daj bieg na rano albo na wieczór, w wolniejszym tempie, i przypomnij o wodzie. Mocne odcinki zostaw na chłodniejszy dzień. Kto poczuje się słabo, przerywa i szuka cienia.'],
+  [/\bsmog\w*/,'Przy smogu mocny trening zrób pod dachem albo przełóż. Spokojny bieg skróć.','Przy smogu mocny trening daj pod dach albo przełóż. Spokojny bieg skróć.'],
+  [/\bmroz\w*|\bsniezyc\w*|\bsnieg\w*/,'Mróz i śnieg nie przeszkadzają w spokojnym biegu: czapka, rękawiczki, wolny początek i krok krótszy niż zwykle. Przy dużym mrozie skróć trening. Szybkie odcinki przełóż, jeśli podłoże nie trzyma.','Mróz i śnieg nie przeszkadzają w spokojnym biegu: czapka, rękawiczki, wolny początek. Przy dużym mrozie skróć trening. Szybkie odcinki przełóż, jeśli podłoże nie trzyma.'],
+  [/\bwiatr\w*|\bwieje\b/,'W wietrze pilnuj wysiłku, a nie tempa. Zacznij pod wiatr, wrócisz z wiatrem w plecy.','W wietrze zadaj wysiłek, a nie tempo. Niech zaczną pod wiatr, wrócą z wiatrem w plecy.'],
+  [/\bdeszcz\w*|\bpada(c)?\b|\bleje\b|\blalo\b|\bulew\w*/,'Deszcz biegu nie odwołuje. Czapka z daszkiem, cienka kurtka i suche rzeczy zaraz po powrocie. Przełóż tylko przy burzy albo gołoledzi.','Deszcz treningu nie odwołuje. Przypomnij o suchych rzeczach zaraz po powrocie. Przełóż tylko przy burzy albo gołoledzi.']
+]
+const PYTA_O_POGODE=/^(?=.*\b(burz|piorun|gololedz|slisk|oblodz|lod(em|zie)?\b|upal|skwar|smog|mroz|sniez|snieg|wichur|wiatr|wieje|deszcz|pada|leje|lalo|ulew)\w*)(?=.*\b(co|czy|jak|gdy|jesli|jezeli|biega\w*|biec|isc|wyjsc|trening\w*|bieg\w*|przeloz\w*|robic)\b)(?!.*\b(world|swietlik|wczoraj|dziennik\w*|zapis\w*)\b)/
+export function pogodaDoBiegu(tekst,osobowosc){
+  const t=plaski(tekst),r=PYTA_O_POGODE.test(t)&&POGODA.find(([w])=>w.test(t))
+  return r?{tresc:r[osobowosc==='trener'?2:1]+(/\bprzeloz|\bprzesun|\bprzenies|\bodwola/.test(t)?' Dzień zmienisz jednym zdaniem: „Przesuń jutrzejszy trening na sobotę”.':''),zrodlo:'brak'}:null
+}
 const ASYSTENT=[
   [/\bkto\b.*(trenuj|biega|biegn|czeka|wymaga|startuj)|\bzespol|podopieczn/,()=>({tresc:'Widzę tu tylko Twoje treningi. O zespole rozmawiam z trenerem.',zrodlo:'brak'})],
-  [/\b(zmien|usun|skasuj|zamien|odwolaj|skroc|wydluz)\w*\b.*(trening|bieg|plan|dzis|jutr)/,()=>({tresc:'Umiem przesunąć trening albo dodać własny, na przykład: „Przesuń dzisiejszy trening na jutro”. Resztę zmienisz w „Plan i wykonanie”, a trening od trenera ustal z nim.',zrodlo:'brak'})],
-  [/(napisz|wyslij|wiadomosc)\w*\b.*trener/,()=>({tresc:'Do trenera piszesz w „Wiadomości”. Mogę podpowiedzieć o co: zapytaj „Co powinienem omówić z trenerem?”.',zrodlo:'brak'})],
-  [/\bulic|miast\w* dobra/,()=>({tresc:'Ile ma ulica i ile jest w niej Twoich kilometrów, zobaczysz w „Miasto Dobra” na „Dziś”.',zrodlo:'brak'})],
-  // „Po co mi ten trening?” dotyczy dzisiejszego. Pytanie o rzecz, której Czesław nie zna, tu nie trafia.
+  [/\b(zmien|usun|skasuj|zamien|odwolaj|skroc|wydluz)\w*\b.*(trening|bieg|plan|dzis|jutr)/,()=>({tresc:'Umiem przesunąć trening, zamienić dwa dni, skrócić, wydłużyć albo usunąć, na przykład: „Przesuń jutrzejszy trening na sobotę” albo „Skróć jutrzejszy bieg do 8 km”. Powiedz, który i co ma się zmienić. Trening od trenera zmienia trener.',zrodlo:'brak'})],
+  [/(napisz|wyslij|wiadomosc)\w*\b.*trener/,()=>({tresc:'Do trenera piszesz w „Wiadomości”. Mogę podpowiedzieć o co: zapytaj „O czym porozmawiać z trenerem?”.',zrodlo:'brak'})],
+  [/\bulic|miast\w* dobra/,()=>({tresc:'Ile ma ulica i ile jest w niej Twoich kilometrów, zobaczysz w „Miasto Dobra” na ekranie „Mój tydzień”.',zrodlo:'brak'})],
+  // „Po co mi ten trening?” dotyczy dzisiejszego. Pytanie o rzecz, której Wiesław nie zna, tu nie trafia.
   [PYTANIE_O_SENS,(k,t)=>{
     const p=k['plan-tygodnia'],z=p&&/po co|co .*daj|trening|\bbieg|\b(to|tego|tym|ten|dzis\w*)\b\W*$|jak (mam )?(to|go|ten)\b/.test(t)&&!/co to (jest|sa|za)|czym (jest|sa)/.test(t)&&PO_CO.find(([,typ])=>naDzien(p,p.dzis).some(j=>j.typ===typ))
     return z?zasada(z):null
@@ -231,7 +253,7 @@ const TRENER=[
     const z=s=>l.filter(a=>a.stan===s).map(a=>a.nazwa+' ('+a.typ+')'),nie=z('niewykonany'),brak=z('brak danych')
     return l.length?'Wczoraj z planu wykonane '+z('wykonany').length+' z '+l.length+'.'+(nie.length?' Niewykonane: '+wymien(nie,8)+'.':'')+(brak.length?' Bez rozliczenia: '+wymien(brak,8)+'.':''):'Wczoraj nikt nie miał treningu w planie.'
   }],
-  [/opuscil|opuszcz|niewykonan|zaniedb|nie zrobil/,k=>zSygnalem(k,/^niewykonane/,'Niewykonane treningi z ostatnich dwóch tygodni','Nikt nie ma dziś sygnału o niewykonanych treningach.')],
+  [/opuscil|opuszcz|niewykonan|zaniedb|nie (zrobil|wykonal|zrealizowal)/,k=>zSygnalem(k,/^niewykonane/,'Niewykonane treningi z ostatnich dwóch tygodni','Nikt nie ma dziś sygnału o niewykonanych treningach.')],
   [/zmeczon|przeciaz|za duzo|przetrenow/,k=>zSygnalem(k,/^(zmęczenie|szybki wzrost)/,'Zmęczenie nad formą albo szybki wzrost kilometrów','One nie zgłasza dziś u nikogo zmęczenia nad formą ani szybkiego wzrostu kilometrów.')],
   [/odpoczyw|\bwolne\b|nie (trenuj|biega)/,k=>{
     const p=k['poranny-przeglad'],z=k['zespol']
@@ -249,18 +271,18 @@ const TRENER=[
     return p.starty.length?'Najbliższe starty: '+wymien(p.starty.map(a=>a.nazwa+' ('+a.start+', '+a.dzien+')'),4)+'.':'W najbliższych dniach nikt z zespołu nie startuje.'
   }],
   [/zajec|\bstudi|grafik|obecnos/,()=>({tresc:'Grafiku zajęć stąd nie widzę. Jeśli prowadzisz zajęcia, zapisy i obecności masz na pulpicie, w „Zajęcia w studiu”.',zrodlo:'brak'})],
-  [/jutr|poniedzial|wtor|srod|czwart|piat|sobot|niedziel|weekend|przyszl|nastepn/,(k,t)=>/dzis/.test(t)?null:{tresc:'Dla całego zespołu widzę wczoraj i dziś. Plan na inne dni jest przy każdym zawodniku: otwórz go z listy i zapytaj mnie tam.',zrodlo:'brak'}],
+  [/jutr|poniedzial|wtor|srod|czwart|piat|sobot|niedziel|weekend|przyszl|nastepn/,(k,t)=>/dzis/.test(t)?null:{tresc:'Dla całego zespołu widzę wczoraj i dziś. O inny dzień zapytaj przy jednej osobie, po imieniu, na przykład: „Co Ania ma jutro w planie?”.',zrodlo:'brak'}],
   [/dzis|dzisiaj|trenuje/,k=>{
     const p=k['poranny-przeglad']
     if(!p)return null
-    return p.planDzis.length?'Dziś '+robi(p.planDzis.length,'trenuje','trenują')+' '+osob(p.planDzis.length)+': '+wymien(p.planDzis.map(a=>a.nazwa+' ('+a.typ+')'),8)+'.':'Dziś nikt nie ma treningu w planie.'
+    return (p.planDzis.length?'Dziś '+robi(p.planDzis.length,'trenuje','trenują')+' '+osob(p.planDzis.length)+': '+wymien(p.planDzis.map(a=>a.nazwa+' ('+a.typ+')'),8)+'.':'Dziś nikt nie ma treningu w planie.')+(p.bezWgladu?' Bez pełnej zgody, więc poza moim widokiem: '+osob(p.bezWgladu)+'.':'')
   }],
   [/ilu|zespol|zawodnik|podopieczn/,k=>{
     const z=k['zespol']
     return z?'Masz w zespole '+osob(z.liczba??z.osoby.length)+(z.bezZgody?', w tym bez żadnej zgody: '+z.bezZgody:'')+'.':null
   }]
 ]
-// Grafik z datami: dzień z pytania, a bez niego dzisiejszy. Gdy tego dnia nic nie ma, Czesław mówi, kiedy będą najbliższe.
+// Grafik z datami: dzień z pytania, a bez niego dzisiejszy. Gdy tego dnia nic nie ma, Wiesław mówi, kiedy będą najbliższe.
 function zajeciaDnia(g,t){
   const [d,kiedy]=dzienPytania({dzis:g.dzis},t)??[g.dzis,'Dziś'],w=x=>g.zajecia.filter(z=>z.data===x)
   const opis=z=>z.godzina+' '+z.nazwa+(z.zapisanych>=z.limit?', komplet':/woln|miejsc/.test(t)?', wolnych miejsc '+(z.limit-z.zapisanych)+' z '+z.limit:', zapisanych '+z.zapisanych+' z '+z.limit)
@@ -277,7 +299,7 @@ const RECEPCJA=[
     const g=k['grafik']
     if(!g)return null
     if(g.dzis)return zajeciaDnia(g,t)
-    if(!/woln|miejsc|zajec|grafik/.test(t))return null
+    if(!/woln|miejsc|zajec|grafik|studi|klub|zapis/.test(t))return null
     return g.zajecia.length?'Zajęcia: '+wymien(g.zajecia.map(z=>z.nazwa+' '+z.godzina+', wolnych miejsc '+Math.max(0,z.limit-z.zapisanych)+' z '+z.limit),6)+'.':'W grafiku nie ma dziś zajęć.'
   }],
   [/urzadz|online|sprzet|nie dziala|polaczeni/,k=>{
@@ -315,15 +337,65 @@ export async function oZawodniku(tekst,daj){
   }
   return null
 }
+// Pytania o klub. Temat wybiera reguła, liczby i zakres daje serwer (studio/asystent.mjs), a Wiesław układa z nich zdanie.
+const MASZYNA='biezni|rower|orbitrek|wioslarz|ergometr|trenazer|stanowisk|maszyn|schod'
+const STUDIO=[
+  ['mojDzien',/(ile (mam )?osob|moje zajecia|co mam dzis|moj dzien|grafik na dzis).*(dzis|zajec)|ile osob mam/,'trener'],
+  ['silaKiedy',/(kiedy|ktorego dnia|w ktory dzien) .*(sil[eay]\b|silown|silow)/,'klient'],
+  ['silaZmiany',/(dolozyc|wiecej|zwiekszy|zmieni|mniej|lzej|propozycj)\w* .*(ciezar|kilogram|sil(e|a|owy|owni|ownie)\b|plan\w* silow)|jaki ciezar/,'klient'],
+  ['silaWyniki',/(wynik|rekord|historia|ostatni|poprzedni)\w* .*(silown|silow|sile\b|ciezar)/,'klient'],
+  ['sila',/(wyjasni|wytlumacz|opowiedz|pokaz|jaki mam|co mam).*(plan\w* silow|silown|trening\w* silow)|\bplan silowy\b/,'klient'],
+  ['przychod',/\bprzychod(y|ow|u|om|em|ami|ach)?\b|\bobrot|utarg|zarobil|sprzedaz/,'wlasciciel'],
+  ['karnety',/(karnet|abonament)\w* .*(koncz|wygas|przedluz)|(koncz|wygas)\w* .*(karnet|abonament)/,'obsluga'],
+  ['godziny',/najwiekszy ruch|\btlo(k|cz)|oblozon|najspokojni|najluzni|godzin\w* szczyt|spokojn\w* (godzin|por)/,'wszyscy'],
+  ['serwis',/serwis|przeglad\w* (urzadz|sprzet|maszyn|techn)|napraw|uster(k|ek)|awari/,'obsluga'],
+  ['zajecia',/zajec\w* .*(najmniej|najwiecej|frekwencj|popularn|najslab)|(najmniej|najwiecej|najslab|najpopularn)\w* .*zajec|frekwencj/,'obsluga'],
+  ['trenerzy',/(oblozeni\w*|wypelnieni\w*|zajeto\w*|ile (zajec|godzin)) .*(trener|prowadzac|instruktor)|(trener|prowadzac|instruktor)\w* .*(oblozeni|wypelnieni|godzin|zajec)/,'obsluga'],
+  ['wolne',new RegExp('\\bwoln(a|e|ych|y)\\b (?!bieg)(\\w+ )?('+MASZYNA+')|('+MASZYNA+')\\w* (\\w+ )?(jest |sa )?woln(a|e|ych|y)\\b(?! bieg)'),'wszyscy'],
+  ['dzien',/ile (\w+ )?(osob |ludzi )?(dzis |dzisiaj )?(bylo|weszlo|wejsc|przyszlo)|ilu (\w+ )?(klientow|osob|ludzi|gosci)\b.*(przysz|byl|wesz|dzis)|wejsc\w* dzis|jak idzie dzis|podsumuj dzien|co sie dzieje (dzis )?w (klubie|studiu|obiekcie)/,'obsluga'],
+  ['klub',/regulamin|zasad\w* (klubu|studia|obiektu|silowni)|pierwsz\w* (wizyt|raz .*(klub|studi|silown|zajec))|godzin\w* otwarc|(ktorej|kiedy|czy) .*(otwart|otwier|zamyk|czynn)|co zabrac (do|na) (klub|studi|silown|zajec)/,'wszyscy']
+]
+export async function odpowiedzStudia(tekst,daj,rola){
+  const t=plaski(tekst),kto={wlasciciel:['wlasciciel','obsluga','wszyscy'],pracownik:['obsluga','wszyscy'],trener:['trener','wszyscy'],zawodnik:['klient','wszyscy']}[rola]??['wszyscy'],r=STUDIO.find(([,w,k])=>kto.includes(k)&&w.test(t))
+  if(!r)return null
+  const w=await daj('studio',{temat:r[0]})
+  if(!w?.fakty?.length)return null
+  // „Pokaż wolne bieżnie”: tylko te, o które ktoś pyta.
+  const maszyna=r[0]==='wolne'&&new RegExp('\\b('+MASZYNA+')').exec(t)?.[1]
+  if(maszyna&&maszyna!=='stanowisk'&&maszyna!=='maszyn'){
+    const te=w.fakty.filter(f=>plaski(f.wartosc).includes(maszyna))
+    return {tresc:te.length?te.map(f=>f.co+': '+f.wartosc).join('. ')+'.':'Teraz żadne takie stanowisko nie jest wolne.',zrodlo:'lokalna'}
+  }
+  return {tresc:(w.symulacja?'To dane z symulowanej sprzedaży. ':'')+w.fakty.map(f=>(f.co?f.co+': ':'')+f.wartosc).join('. ')+'.',zrodlo:'lokalna'}
+}
 const REGULY={asystent:ASYSTENT,trener:TRENER,recepcjonista:RECEPCJA,podcast:PODCAST,komentator:[]}
 // Miejsce, z którego człowiek pyta, rozstrzyga pytania ogólne: „co słychać” w kalendarzu znaczy plan, a w dzienniku ostatni trening.
 // To wybór reguły, nie nowe dane: odpowiedź nadal powstaje z tego samego kontekstu.
 const OGOLNE=/slychac|now(ego|osci)|\bco (tam|teraz|dalej|robic|mam|jest)\b|jak (tam|sytuacja|leci|idzie)|opowiedz|podsumuj|pokaz|zacz(ac|yn)|^\W*(co|jak|i co|no i|hm+)\W*$/
 const Z_MIEJSCA={asystent:{kalendarz:'plan',trening:'ostatni',profil:'rekordy'},trener:{panel:'uwaga'}}
 // Zwraca {tresc} i opcjonalnie notatkę albo zrodlo 'brak' (ogólna zasada, nie dane), albo null, gdy żadna reguła nie zna odpowiedzi.
+// Reguły planu, tygodnia, startów, rekordów i dziennika mają szerokie wzory: wystarcza im jedno słowo („dziś”, „trening”, „plan”).
+// Odpowiadają więc tylko na zdanie, które rozumieją. Słowo spoza sportu i spoza zwykłych łączników znaczy, że pytanie jest o coś innego:
+// „Ile węgli dziś zapisałam?” to nie pytanie o plan. Wtedy lepsze jest „nie wiem” niż pewna odpowiedź nie na temat.
+const LACZNIKI=new Set(('a aby ach ale albo az bardzo bede bedzie beda bez bo by byc bym bys caly calego chce chcialbym chcialabym chyba ci cie co cos czego czegos czekaj czemu czesc czy czyli da dac daj dla dlaczego do dobra dobrze dokladnie dzieki ej go gosciu halo hej i ich ile ilu im inne ja jak jaka jaka jakas jaki jakich jakie jakies jakis jakim jakims jako je jego jej jemu jest jestem jeszcze jesli juz kiedy kolego ktora ktore ktory ktorego ktos kurde lub ma mam mamy masz mi miec mnie moc moge moim moj moja moje mojego mojej mojemu moze mozesz mozna musze na nad nam nami nas nie niech nic no o od ok okej on ona oni oraz pan pani panie po pod podaj podpowiedz pokaz poprosze potem powiedz powiem powinienem powinnam prosze przed przy sa sam sama sie siebie skarbie sobie sprawdz stary szefie ta tak taka taki taki takie tam te tego tej ten tez to toba tu twoj twoja twoje ty tylko tych tym u w wam we wiec wiem wiesz wreszcie wszystko wszystkie z za zatem ze zeby znow znowu odczytaj ponownie raz rozmowie rozmowy naszej prosto szybko krotko zdaniem jednym').split(' '))
+const DZIEDZINA=/^(plan|zaplan|trening|trenin|trenuj|trenow|trenow|bieg|biec|biez|biega|pobieg|przebieg|wybieg|rozbieg|dzis|dzien|dnia|dniu|dni|jutr|pojutr|wczoraj|przedwczoraj|poniedzial|wtor|srod|czwart|piat|sobot|niedziel|tydzien|tygodn|weekend|miesia|rok|sezon|rozpis|rozklad|harmonogram|kalendarz|woln|odpocz|odpoczyw|interwal|odcin|powtorz|seri|rytm|podbieg|spokojn|ciagl|dlug|progres|fartlek|regenerac|sil|mobiln|rower|km$|kilomet|dystans|tempo|temp|czas|minut|godzin|zrobi|robic|robie|robim|wykona|czeka|przewiduj|szykuj|rusza|start|zawod|maraton|polmaraton|dych|piatk|ultra|rekord|zyciow|wynik|najlepsz|najszybsz|cel|celu|form|ostatni|poprzedni|nastepn|kolejn|najbliz|przyszl|zeszl|ubiegl|buty|kanap|ogien|lajt|lekk|mocn|ciezk|luzn|rano|wieczor|dalej|teraz|zadan|jednostk|potren|leci|lece|idzie|idziem|slychac|now|sytuacj|ulozon|trener|zlec|zleci|zalec|konkret|szczegol|przypomni|opowied|wyglad|wypad|ruch|nabieg|zostal|brakuj|razem|wpis|dziennik|aktywn|liczbach|etap|podziel|rozbij|rozloz|poszlo|poszedl|poszla|bylo|byl|mial|stycz|lut|mar|kwie|maj|czerw|lip|sierp|wrze|pazdz|listop|grud|podsum|raport|tabel|lista|liste|dziens)/
+const NIE_O_TYM=/^(licz(?!b)|wlicz|widz|widac|ukry|dopis|wysl|wysyl|pamiet|zmieni|wplyw|znacz|oznacz|ocen|koszt|cena|ceny|cene|kup|zapisal|wygr|potwierdz|numer|zdjec|notatk|komentarz|informacj|przewidyw|porown|zestaw|sredni)/
+export function pewne(t){
+  let dziedzina=0,obce=0
+  for(const s of t.split(/[^a-z0-9]+/).filter(Boolean)){
+    if(/^\d+$/.test(s)||LACZNIKI.has(s))continue
+    if(NIE_O_TYM.test(s))obce+=2
+    else if(DZIEDZINA.test(s))dziedzina++
+    else obce++
+  }
+  return !obce||obce===1&&dziedzina>=2
+}
+const SZEROKIE=new Set([...O_TRENINGU,...O_DNIU])
 export function odpowiedzLokalna(osobowosc,tekst,kontekst,miejsce=null){
-  const t=plaski(tekst),reguly=REGULY[osobowosc]??[],pelna=w=>typeof w==='string'?{tresc:w}:w
-  for(const [wzor,odpowiedz] of reguly)if(wzor.test(t)){
+  const t=plaski(tekst),reguly=REGULY[osobowosc]??[],pelna=w=>typeof w==='string'?{tresc:w}:w,jasne=osobowosc!=='asystent'||pewne(t)
+  for(const r of reguly){
+    const [wzor,odpowiedz]=r
+    if(!wzor.test(t)||!jasne&&SZEROKIE.has(r))continue
     const w=odpowiedz(kontekst,t)
     if(w)return pelna(w)
   }

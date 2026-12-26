@@ -53,7 +53,7 @@ test('zajęcia na żywo: trener prowadzi, wynik liczy kroki, pseudonim jest dobr
   // Nic z tego nie weszło do dziennika sportu.
   assert.deepEqual((await x.s.ok('wlasne',{},await x.sesja('k1'))).metry,[])
 })
-test('zajęcia Czesława i World: kwestie ze scenariusza, dystans tylko w zajęciach, porzucone zajęcia kończą się same',async t=>{
+test('zajęcia Wiesława i World: kwestie ze scenariusza, dystans tylko w zajęciach, porzucone zajęcia kończą się same',async t=>{
   const x=await zajecia(t,{prowadzacy:'czeslaw'}),{os}=x,id=klucz()
   const urz=async rola=>{
     const u=await os('wiola','dodajUrzadzenie',{rola,nazwa:rola,lokalizacja:'a'}),{kod}=await os('wiola','parujUrzadzenie',{id:u.id}),{zeton}=(await x.s.surowe('urzadzenie',{wersja:1,paruj:kod})).j

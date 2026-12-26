@@ -206,8 +206,10 @@ test('One nie łączy się z żadnym zewnętrznym dostawcą spoza listy, także 
   const pliki=readdirSync(katalog,{recursive:true,withFileTypes:true}).filter(f=>f.isFile()&&/\.(mjs|js|html|css)$/.test(f.name)).map(f=>(f.parentPath+'/'+f.name).slice(katalog.length).replaceAll('\\','/').replace(/^\//,''))
     .filter(p=>!/node_modules|^next-lokalny|\.test\.mjs$|(^|\/)(proba|proby|mutacje|odbior|audyt|qa|swiat-|[a-z-]*-prob(ny|na)|black-box)/.test(p)&&!NARZEDZIA.test(p))
   assert.ok(pliki.length>150&&['serwer.mjs','world/start.mjs','convergence/intervals.mjs'].every(p=>pliki.includes(p)))
+  // Tylko ten jeden napis jest przestrzenią nazw formatu TCX. Host producenta zegarków zostaje poza listą, więc prawdziwe połączenie z nim nadal zatrzyma test.
+  const TCX='http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2'
   for(const p of pliki){
-    const kod=zrodlo(p)
+    const kod=p==='lapy.mjs'?zrodlo(p).replace("'"+TCX+"'",''):zrodlo(p)
     for(const [,host] of kod.matchAll(/https?:\/\/([a-z0-9.-]+)/gi))if(![...DOSTAWCY.keys()].some(d=>host===d||host.endsWith('.'+d))&&!/^(127\.0\.0\.1|localhost)$|\.example(\.|$)|\.test$/.test(host))obce.push(p+' '+host)
     if(/anthropic|openai|generativelanguage|gemini|mistral|x-api-key/i.test(kod))obce.push(p+' model sztucznej inteligencji')
   }

@@ -2,6 +2,7 @@ import {kalendarzBiegow,RODZAJE_BIEGU} from './terminy.mjs'
 import {powiazania} from './plan-importu.mjs'
 import {wykonanie,para,moze} from './wykonanie.mjs'
 import {GRUPY,grupaPlanu} from './rodzaje.mjs'
+import {dzis} from './dzien-polski.mjs'
 
 // Tydzień z planem trenera i własnym planem zawodnika obok wykonania, decyzje zawodnika o wykonaniu oraz raport wszystkich aktywności.
 // Plan trzyma terminy.mjs, treningi dziennik i bramka importów. Tutaj dochodzi wyłącznie słowo zawodnika: to zrobiłem, tego nie.
@@ -10,14 +11,14 @@ function wymagaj(ok,kod=400){
 }
 const klucze=(q,...pola)=>Object.keys(q??{}).sort().join()===pola.sort().join()
 const DOBA=86400000
-export const dzis=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
+export {dzis}
 export const data=d=>typeof d==='string'&&/^20\d\d-\d\d-\d\d$/.test(d)&&new Date(d+'T00:00:00Z').toJSON()?.slice(0,10)===d
 export const dodaj=(d,n)=>new Date(Date.parse(d)+n*DOBA).toISOString().slice(0,10)
 export const poniedzialek=d=>dodaj(d,-((new Date(d+'T00:00:00Z').getUTCDay()+6)%7))
 const suma=(l,f)=>l.reduce((n,x)=>n+(f(x)??0),0)
 export const skrot=w=>({dostawca:w.dostawca,id:w.id,dzien:w.dzien,utc:w.start==='dzien'?null:w.utc,grupa:w.grupa,rodzaj:w.rodzaj??null,metry:w.metry??null,czas:w.czas})
 
-export function planZawodnika(db,{terminy,rozmowy}){
+export function planZawodnika(db,{terminy,rozmowy,czesci=()=>[]}){
   db.exec(`CREATE TABLE IF NOT EXISTS wykonania_planu(
     org TEXT NOT NULL,konto TEXT NOT NULL,trener TEXT NOT NULL,jednostka INTEGER NOT NULL,plan INTEGER NOT NULL,nr INTEGER NOT NULL,
     stan TEXT NOT NULL CHECK(stan IN ('wykonany','niewykonany','cofnij')),dostawca TEXT,wpis TEXT,odbiorca TEXT,zapisano INTEGER NOT NULL,
@@ -46,8 +47,20 @@ export function planZawodnika(db,{terminy,rozmowy}){
     const odbiorca=z.trener?terminy.odbiorcaPlanu(p,s,z.konto):null
     const reczne=decyzje.all(z.k.org,z.konto,z.relacja??'').filter(r=>r.stan!=='cofnij'&&(!z.trener||odbiorca&&r.odbiorca===odbiorca))
     const plan=[...(trenera?.plan??[]),...wlasne.plan]
-    return {trenera,wlasne,plan,wejscie:{plan,wpisy:z.wpisy,reczne,dzis:dzis(),serie:zPlanem?ukonczoneSerie(p,s,z):new Set(),
+    return {trenera,wlasne,plan,wejscie:{plan,wpisy:z.wpisy,reczne,czesci:czesci(p,s,cel),dzis:dzis(),serie:zPlanem?ukonczoneSerie(p,s,z):new Set(),
       biegi:trenera?.plan.length?powiazania(p,s,z.konto,z.dziennik,kalendarzBiegow(trenera)):[]}}
+  }
+  // Rodzaje biegów z planów poprzednich trenerów. Plan zostaje przy zawodniku (terminy.dawne), więc to, co z niego wynika, też: inaczej po
+  // zmianie trenera znikałaby mu forma. Nowy trener nie dostaje ani tamtego planu, ani tych rodzajów.
+  function dawneRodzaje(p,s,z){
+    const wynik=new Map()
+    if(z.trener||!z.wpisy.some(w=>w.grupa==='bieg'&&!w.rodzaj))return wynik
+    for(const [trener,plan] of Map.groupBy(terminy.otrzymanePlany(p,s),j=>j.trener)){
+      const reczne=decyzje.all(z.k.org,z.konto,trener).filter(r=>r.stan!=='cofnij')
+      const biegi=z.wpisy.filter(w=>w.dostawca==='fit'&&w.trener===trener&&w.bieg).map(w=>({dostawca:'fit',id:w.id,planned_training_id:'bieg-'+w.bieg}))
+      for(const [wpis,rodzaj] of wykonanie({plan,wpisy:z.wpisy,reczne,biegi,czesci:czesci(p,s),dzis:dzis()}).rodzaje)if(!wynik.has(wpis))wynik.set(wpis,rodzaj)
+    }
+    return wynik
   }
   function strona(p,s,cel){
     const z=rozmowy().strona(p,s,cel)
@@ -152,6 +165,6 @@ export function planZawodnika(db,{terminy,rozmowy}){
   }
   // Dla reguł odznak: rodzaj biegu podany przez zawodnika albo wynikający z planu. Wpis bez rodzaju nie ma tu pozycji.
   const rodzajeBiegow=(p,s)=>new Map(strona(p,s).wpisy.filter(w=>w.grupa==='bieg'&&w.rodzaj).map(w=>[JSON.stringify([w.dostawca,w.id]),w.rodzaj]))
-  return {projekcja,licz,strona,realizacja,tydzienPlanu,wykonanieTreningu,przesunTrening,raportTreningow,rodzajeBiegow,zestaw,
+  return {projekcja,licz,dawneRodzaje,strona,realizacja,tydzienPlanu,wykonanieTreningu,przesunTrening,raportTreningow,rodzajeBiegow,zestaw,
     wlasnyTrening:(...a)=>terminy.zapiszWlasny(...a),decyzjaWlasna:(...a)=>terminy.decyzjaWlasna(...a)}
 }

@@ -140,7 +140,7 @@ NEXT-018 | P1 | Jeden głos na strefę, diagnostyka i izolacja | Demonstrator | 
 NEXT-024 | P1 | Robot, dwa ramiona, sześć gniazd, tacka, kolizje i niezależny Stop | Demonstrator | Demonstrator | bez kwalifikacji w One
 NEXT-025 | P1 | Symulacja awarii i kontrakty sprzętu | Demonstrator | Demonstrator | bez kwalifikacji w One
 
-## Sesja i Czesław
+## Sesja i Wiesław
 
 Przerwać na każdym etapie. Zbadać ciszę, utratę widoku, brak zgody i zwolnienie zasobów.
 

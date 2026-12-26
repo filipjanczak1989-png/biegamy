@@ -4,6 +4,7 @@ import {join} from 'node:path'
 import {tmpdir} from 'node:os'
 import {spawnSync} from 'node:child_process'
 import assert from 'node:assert/strict'
+import {samWzorce} from './wzorce-usterek.mjs'
 const katalog=mkdtempSync(join(tmpdir(),'one-mutacje-'))
 const czytaj=f=>readFileSync(new URL(f,import.meta.url),'utf8').replaceAll('\r','')
 const kod=czytaj('platforma.mjs')
@@ -37,6 +38,15 @@ const mutacje=[
   ["zdolnosci[s.rola].includes('rezerwuj')","true"],
   ["!ma(a.trener,'trener')","false"]
 ]
+const bledy=[
+  ['stan.wersja===wersja','true'],
+  ['stan.aktywny&&metry','metry'],
+  ['stan?.aktywny===false','false'],
+  ['metry:stan.metry','metry:w.metry'],
+  ['utc>=Date.UTC(1899,11,30)','true'],
+  ['...p,stan:{...wersje(p.dostawca,p.id).at(-1)}','...p,stan:wersje(p.dostawca,p.id).at(-1)']
+]
+samWzorce([...mutacje.map(([z])=>[new URL('platforma.mjs',import.meta.url),z]),...bledy.map(([z])=>[new URL('dziennik.mjs',import.meta.url),z])])
 function proba(s){
   writeFileSync(join(katalog,'platforma.mjs'),s)
   return spawnSync(process.execPath,['--test','--test-reporter=tap','platforma.test.mjs'],{cwd:katalog,encoding:'utf8',timeout:20000})
@@ -57,14 +67,6 @@ try{
     return spawnSync(process.execPath,['--test','--test-reporter=tap','korekty.test.mjs'],{cwd:katalog,encoding:'utf8',timeout:20000})
   }
   assert.equal(korekta(dziennik).status,0)
-  const bledy=[
-    ['stan.wersja===wersja','true'],
-    ['stan.aktywny&&metry','metry'],
-    ['stan?.aktywny===false','false'],
-    ['metry:stan.metry','metry:w.metry'],
-    ['utc>=Date.UTC(1899,11,30)','true'],
-    ['...p,stan:{...wersje(p.dostawca,p.id).at(-1)}','...p,stan:wersje(p.dostawca,p.id).at(-1)']
-  ]
   for(const [z,na] of bledy){
     assert.equal(dziennik.split(z).length,2,z)
     const w=korekta(dziennik.replace(z,na))

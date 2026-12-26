@@ -1,0 +1,1 @@
+{"org":"test","id":"szlak","wersja":1,"nazwa":"Szlak próbny","publiczna":true,"okno":{"start":"2026-03-28","koniec":"2026-03-31","limitM":5000,"celM":15000,"wystartowala":true,"zamknieta":false},"dystansM":5000,"druzyny":[{"id":"a","nazwa":"Drużyna testowa","firma":"Firma testowa"}],"sponsorzy":[{"nazwa":"Sponsor testowy","groszeKm":50,"limitGr":3000}]}

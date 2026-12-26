@@ -8,6 +8,7 @@
 //   kopia     co trafia do kopii danych: etykieta, warunek i przekształcenie wiersza. m(numer, rola) zamienia
 //             numery innych osób na "trener 1", "zawodnik 2" itd. Niczyja nazwa nie wychodzi.
 //   osobowe   false z powodem, gdy tabela nie dotyczy osób.
+//   powstaje  tabela, której na starcie nie ma. Zakłada ją dopiero pierwszy zapis, więc bez niego poprzednie wydanie otworzy bazę.
 import {bezTetna} from '../lapy.mjs'
 import {ZGODY_AI} from '../genesis/zdarzenia.mjs'
 import {MAPA_STUDIA} from '../studio/mapa.mjs'
@@ -56,12 +57,16 @@ export const MAPA={
       kopia:{etykieta:'Grupy, do których trener przypisał zawodnika',gdzie:'konto=:k OR trener=:k',wiersz:(r,m)=>({grupa:r.grupa,zawodnik:m(r.konto,'zawodnik'),trener:m(r.trener,'trener')})}},
     notatki_trenera:{kolumny:'org,konto,trener,id,wersja,tekst,dzien,zapisano',usun:'konto=:k OR trener=:k',
       kopia:{etykieta:'Notatki trenera o zawodniku',gdzie:'konto=:k OR trener=:k',wiersz:(r,m)=>({dzien:r.dzien,tekst:r.tekst,zapisano:r.zapisano,zawodnik:m(r.konto,'zawodnik'),trener:m(r.trener,'trener')})}},
-    bloki_planu:{kolumny:'org,konto,trener,id,wersja,nazwa,rodzaj,od,do,metry_tygodnia,zapisano',usun:'konto=:k',zostaje:{trener:PLAN},
+    konsultacje:{kolumny:'org,konto,trener,id,wersja,dzien,od,minuty,forma,odwolal,zapisano',usun:'konto=:k OR trener=:k',powstaje:'z pierwszą konsultacją',
+      kopia:{etykieta:'Konsultacje: dzień, godzina i forma',gdzie:'konto=:k OR trener=:k',wiersz:(r,m)=>({dzien:r.dzien,od:r.od,minuty:r.minuty,forma:r.forma,odwolal:r.odwolal,zawodnik:m(r.konto,'zawodnik'),trener:m(r.trener,'trener')})}},
+    bloki_planu:{kolumny:'org,konto,trener,id,wersja,nazwa,rodzaj,od,do,metry_tygodnia,zapisano,cele_tygodni',usun:'konto=:k',zostaje:{trener:PLAN},
       kopia:zwykla('Bloki planu','konto=:k',{trener:['trener']})},
     rekordy_osobiste:{kolumny:'org,konto,dystans,wersja,czas,dzien,zapisano',usun:'konto=:k',kopia:zwykla('Rekordy wpisane przez zawodnika','konto=:k')},
     plany_wlasne:{kolumny:'org,konto,nr,klucz,podpis,nazwa,od_wersji,do_wersji,od,do,czas,cofnieto',usun:'konto=:k',kopia:zwykla('Plany ułożone przez zawodnika','konto=:k',{pomin:['klucz','podpis']})},
     zawody:{kolumny:'org,id,wersja,nazwa,dzien,miejsce,dystanse,strona,stan,zapisano',osobowe:false,powod:'Kalendarz zawodów organizacji, bez autora i bez uczestników'},
     starty_zawodnika:{kolumny:'org,konto,id,wersja,zawody,nazwa,dzien,metry,cel,stan,wynik,odbiorca,zapisano',usun:'konto=:k',zostaje:{odbiorca:PLAN},kopia:zwykla('Starty i cele startowe','konto=:k',{pomin:['odbiorca']})},
+    teczka_osoby:{kolumny:'org,konto,rodzaj,id,wersja,dane,odbiorca,zapisano',usun:'konto=:k',zostaje:{odbiorca:PLAN},
+      kopia:zwykla('Sprzęt, niedostępność, szczegóły treningów, plany startów, siła, nawodnienie i ustawienia','konto=:k',{json:['dane'],pomin:['odbiorca']})},
     // Przed wiadomościami: zgłoszenie rozpoznajemy po zgłoszonej wiadomości.
     zgloszenia_wiadomosci:{kolumny:'nr,org,wiadomosc,kto,powod,czas,decyzja,uzasadnienie,moderator',
       usun:'kto=:k OR EXISTS(SELECT 1 FROM wiadomosci_zawodnikow w WHERE w.org=zgloszenia_wiadomosci.org AND w.nr=zgloszenia_wiadomosci.wiadomosc AND w.autor=:k)',
@@ -73,11 +78,17 @@ export const MAPA={
     zdjecia_rozmow:{kolumny:'org,id,autor,adresat,rodzaj,watek,klucz,skrot,czas,szerokosc,wysokosc,obraz,mini',usun:'autor=:k OR adresat=:k',
       kopia:{etykieta:'Zdjęcia wysłane w rozmowach',gdzie:'autor=:k',wiersz:(r,m)=>({do:m(r.adresat,r.rodzaj==='trener'?'osoba':'zawodnik'),czas:r.czas,szerokosc:r.szerokosc,wysokosc:r.wysokosc,jpeg_base64:r.obraz?Buffer.from(r.obraz).toString('base64'):null})}},
     ustawienia_powiadomien:{kolumny:'org,konto,wersja,wyciszone,zapisano',usun:'konto=:k',kopia:zwykla('Ustawienia powiadomień','konto=:k',{json:['wyciszone']})},
-    // Czesław (laboratorium): rozmowa należy do jednej osoby. Propozycja trenera może dotyczyć zawodnika, więc znika także z jego kontem.
-    // Retencja obu tabel Czesława: serwer kasuje przeterminowane wiersze przed każdym żądaniem (most Czesława), więc kopia ich nie zawiera.
-    czeslaw_rozmowy:{kolumny:'nr,org,konto,osobowosc,kto,tekst,zrodlo,czas',usun:'konto=:k',kopia:zwykla('Rozmowy z Czesławem','konto=:k',{pomin:['nr']})},
+    // Wiesław (laboratorium): rozmowa należy do jednej osoby. Propozycja trenera może dotyczyć zawodnika, więc znika także z jego kontem.
+    // Retencja obu tabel Wiesława: serwer kasuje przeterminowane wiersze przed każdym żądaniem (most Wiesława), więc kopia ich nie zawiera.
+    czeslaw_rozmowy:{kolumny:'nr,org,konto,osobowosc,kto,tekst,zrodlo,czas',usun:'konto=:k',kopia:zwykla('Rozmowy z Wiesławem','konto=:k',{pomin:['nr']})},
     czeslaw_propozycje:{kolumny:'org,konto,rola,id,narzedzie,typ,polecenie,opis,stan,utworzono,rozstrzygnieto,kod',usun:"konto=:k OR json_extract(polecenie,'$.cel')=:k",
-      kopia:zwykla('Propozycje Czesława','konto=:k',{pomin:['id','typ','polecenie','kod']})},
+      kopia:zwykla('Propozycje Wiesława','konto=:k',{pomin:['id','typ','polecenie','kod']})},
+    // Preferencje zatwierdzone przez osobę (etap 8). Bez danych o zdrowiu: zapis ich nie przyjmuje.
+    czeslaw_preferencje:{kolumny:'org,konto,rodzaj,wartosc,zrodlo,zapisano,potwierdzono',usun:'konto=:k',kopia:zwykla('Co Wiesław o Tobie pamięta','konto=:k')},
+    // Żarty, które osoba już słyszała (osobowość Wiesława): same identyfikatory zdań, żeby się nie powtarzać.
+    czeslaw_zarty:{kolumny:'org,konto,zart,czas',usun:'konto=:k',kopia:zwykla('Żarty Wiesława, które już padły','konto=:k')},
+    // Decyzje o podpowiedziach Wiesława (etap 10): tylko klucz sytuacji i decyzja, bez treści i bez nazw innych osób.
+    czeslaw_podpowiedzi:{kolumny:'org,konto,rola,klucz,rodzaj,stan,pokazano,rozstrzygnieto,odlozono_do',usun:'konto=:k',kopia:zwykla('Twoje decyzje o podpowiedziach Wiesława','konto=:k',{pomin:['klucz','odlozono_do']})},
     urzadzenia_push:{kolumny:'org,konto,id,skrot,adres,p256dh,auth,od,bledy',usun:'konto=:k',
       kopia:{etykieta:'Telefony z powiadomieniami',gdzie:'konto=:k',wiersz:r=>({od:r.od,serwer_przegladarki:new URL(r.adres).hostname})}},
     regeneracja:{kolumny:'org,konto,dzien,wersja,sen,hrv,tetno,zapisano',usun:'konto=:k',kopia:zwykla('Sen, HRV i tętno spoczynkowe','konto=:k')},
@@ -138,15 +149,20 @@ export const MAPA={
   serie:{
     kroki:{kolumny:'k,nr',usun:"substr(k,1,instr(k,'/')-1) IN (SELECT value FROM json_each(:numery))",
       kopia:{etykieta:'Potwierdzone kroki serii',gdzie:"substr(k,1,instr(k,'/')-1) IN (SELECT value FROM json_each(:numery))",wiersz:r=>({tydzien_i_dzien:r.k.slice(r.k.indexOf('/')+1),krok:r.nr})}},
-    // Jeden dokument z profilami, wizytami i odmowami. Czyści go One w pamięci (zapomnij), a w kopii zapasowej oczyscMigawke.
-    migawka:{kolumny:'id,nr,dane',zostaje:{dane:'Numer trenera przy decyzjach w cudzym planie'},dokument:true}
+    // Odmowy, a w bazie sprzed trzeciej wersji także profile i wizyty. Czyści go One w pamięci (zapomnij), a w kopii zapasowej oczyscMigawke.
+    migawka:{kolumny:'id,nr,dane',zostaje:{dane:'Numer trenera przy decyzjach w cudzym planie'},dokument:true},
+    // Wizyta zostaje dla liczby zajęć, a osoba zamienia się w losowy znak, jeden na organizację.
+    wizyty:{kolumny:'nr,org,klient,wpis',zamien:`UPDATE wizyty SET wpis=json_set(wpis,'$.klient',json_extract(:znaki,'$."'||org||'"')),klient=json_extract(:znaki,'$."'||org||'"') WHERE klient=:k`,
+      kopia:{etykieta:'Wizyty w studiu',gdzie:'klient=:k',wiersz:r=>bez(JSON.parse(r.wpis),'klient','org')}},
+    profile:{kolumny:'zakres,dane',usun:'zakres IN (SELECT value FROM json_each(:numery))',zostaje:{dane:'Numer trenera przy decyzjach w cudzym planie'},
+      kopia:{etykieta:'Plan tygodniowy i jego zmiany',gdzie:'zakres IN (SELECT value FROM json_each(:numery))',wiersz:(r,m)=>planOsoby(JSON.parse(r.dane),m)}}
   },
   // Kolejność ma znaczenie: najpierw to, co zależy od wpisów osoby, potem wpisy, numer profilu na końcu.
   heritage:{
     // World: wyprawa, czasy tras i kod drużyny. Wyniki wirtualne, tylko w laboratorium (moduly.mjs, moduł Arena).
-    u3_stan:{kolumny:'org,konto,dane',usun:'konto=:k',kopia:{etykieta:'World: wyprawa, drużyna i kolor awatara',gdzie:'konto=:k',wiersz:r=>j(r.dane)}},
-    u3_czas:{kolumny:'org,konto,szlak,czas,slad',usun:'konto=:k',kopia:{etykieta:'World: najlepsze czasy tras',gdzie:'konto=:k',wiersz:r=>({trasa:r.szlak,sekundy:r.czas,slad:j(r.slad)})}},
-    u3_odcinki:{kolumny:'org,konto,szlak,nr,czas',usun:'konto=:k',kopia:{etykieta:'World: najlepsze czasy odcinków',gdzie:'konto=:k',wiersz:r=>({trasa:r.szlak,odcinek:r.nr+1,sekundy:r.czas})}},
+    u3_stan:{kolumny:'org,konto,dane',usun:'konto=:k',kopia:{etykieta:'Atlas World: wyprawa z punktem wznowienia, ulubione trasy, odwiedzone miejsca, historia, drużyna i kolor awatara',gdzie:'konto=:k',wiersz:r=>j(r.dane)}},
+    u3_czas:{kolumny:'org,konto,szlak,czas,slad',usun:'konto=:k',kopia:{etykieta:'Duchy World: najlepsze czasy tras',gdzie:'konto=:k',wiersz:r=>({trasa:r.szlak,sekundy:r.czas,slad:j(r.slad)})}},
+    u3_odcinki:{kolumny:'org,konto,szlak,nr,czas',usun:'konto=:k',kopia:{etykieta:'Odcinki World: najlepsze czasy odcinków',gdzie:'konto=:k',wiersz:r=>({trasa:r.szlak,odcinek:r.nr+1,sekundy:r.czas})}},
     hv_zgloszenia:{kolumny:'org,t,id,kto,dane',
       usun:`t='wpisy' AND ${wpisOsoby('hv_zgloszenia')}id) OR t='komentarze' AND EXISTS(SELECT 1 FROM hv_komentarze c WHERE c.org=hv_zgloszenia.org AND c.id=hv_zgloszenia.id
         AND (c.autor=:k OR EXISTS(SELECT 1 FROM hv_wpisy w WHERE w.org=c.org AND w.id=c.rodzic AND w.autor=:k)))`,
@@ -234,8 +250,9 @@ export const DANE_O_ZDROWIU={
     {tabela:'odczucia_treningu',gdzie:'konto=:k'},
     // Przejście nie przenosi notatek po treningach. Ma je tylko baza wczytana wcześniejszym wydaniem, zanim One pytał o zgodę.
     {tabela:'dawne',gdzie:"konto=:k AND rodzaj='trening' AND coalesce(json_extract(dane,'$.komentarz'),json_extract(dane,'$.trener')) IS NOT NULL",popraw:bezNotatki}]},
-  zywienie:{klub:[{tabela:'zdarzenia',gdzie:"konto=:k AND rodzaj IN ('posilek','porcja','etykieta')"},{tabela:'prywatna_kuchnia',gdzie:'konto=:k'},{tabela:'jadlospis',gdzie:'konto=:k'},{tabela:'zakupy',gdzie:'konto=:k'}]}
+  zywienie:{klub:[{tabela:'zdarzenia',gdzie:"konto=:k AND rodzaj IN ('posilek','porcja','etykieta')"},{tabela:'prywatna_kuchnia',gdzie:'konto=:k'},{tabela:'jadlospis',gdzie:'konto=:k'},{tabela:'zakupy',gdzie:'konto=:k'},{tabela:'teczka_osoby',gdzie:"konto=:k AND rodzaj='nawodnienie'"}]}
 }
+const planOsoby=(p,m)=>({...bez(p,'zakres','szkic','okresZgody','okresPlanu','okresTreningow'),historia:(p.historia??[]).map(h=>({...h,autor:m(h.autor,'trener')}))})
 // Kolejność plików: numery profili leżą w heritage, więc ten plik jest ostatni. Przerwane czyszczenie da się wznowić.
 export const PLIKI=['klub','proba','serie','heritage']
 
@@ -252,10 +269,9 @@ export function oczyscMigawke(dane,{konto,numery,znak}){
 export function kopiaMigawki(dane,{konto,numery},m){
   if(!dane||Array.isArray(dane))return []
   const nr=new Set(numery.map(Number)),wynik=[]
-  const profile=(dane.profile??[]).filter(p=>nr.has(p.zakres)).map(p=>({...bez(p,'zakres','szkic','okresZgody','okresPlanu','okresTreningow'),
-    historia:(p.historia??[]).map(h=>({...h,autor:m(h.autor,'trener')}))}))
+  const profile=(Array.isArray(dane.profile)?dane.profile:[]).filter(p=>nr.has(p.zakres)).map(p=>planOsoby(p,m))
   if(profile.length)wynik.push({sekcja:'Plan tygodniowy i jego zmiany',wiersze:profile})
-  const wizyty=(dane.wizyty??[]).filter(w=>w.klient===konto).map(w=>bez(w,'klient','org'))
+  const wizyty=(Array.isArray(dane.wizyty)?dane.wizyty:[]).filter(w=>w.klient===konto).map(w=>bez(w,'klient','org'))
   if(wizyty.length)wynik.push({sekcja:'Wizyty w studiu',wiersze:wizyty})
   return wynik
 }

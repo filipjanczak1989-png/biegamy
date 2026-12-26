@@ -5,8 +5,8 @@ main.studio-pelny{width:min(96%,1500px);padding-block:18px 48px}
 .studio-os{display:grid;grid-template-columns:200px minmax(0,1fr);gap:0 32px}
 .studio-gora{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding-bottom:14px;margin-bottom:18px;border-bottom:1px solid var(--linia)}
 .studio-gora strong{font-size:1.05rem;letter-spacing:-.01em}
-.studio-gora .studio-wroc{background:none;border-color:transparent;color:#ffa06d;padding-left:0}
-.studio-menu{display:grid;gap:2px;align-content:start;margin:0;width:100%;position:sticky;top:12px;align-self:start}
+.studio-gora .studio-wroc{background:none;border-color:transparent;color:#ffa06d;padding-left:0;flex:none;white-space:nowrap}
+.studio-menu{display:grid;gap:2px;align-content:start;margin:0;width:100%;position:sticky;top:12px;align-self:start;max-height:calc(100vh - 24px);overflow-y:auto;scrollbar-width:thin;padding-bottom:26px;mask-image:linear-gradient(#000 calc(100% - 26px),transparent)}
 .studio-menu button{text-align:left;background:none;border-color:transparent;padding:9px 12px;font-size:.92rem;color:#d5d7dd}
 .studio-menu button:hover{background:#24262b}
 .studio-menu button[aria-current]{background:#23252a;color:#fff;box-shadow:inset 3px 0 var(--marka)}
@@ -26,9 +26,9 @@ main.studio-pelny{width:min(96%,1500px);padding-block:18px 48px}
 .studio-karta>button+p,.studio-formularz+p{margin-top:14px}
 .studio-pusto{color:#a5a8b1}
 .studio-miary{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1px;background:var(--linia);border-radius:14px;overflow:hidden;margin-bottom:18px}
-.studio-miary>div{background:var(--papier,#15171a);padding:14px 18px}
+.studio-miary>div{container-type:inline-size;background:var(--papier,#15171a);padding:14px 18px}
 .studio-miary span{font-size:.84rem}
-.studio-miary strong{display:block;font-size:1.7rem;line-height:1.15;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.studio-miary strong{display:block;white-space:nowrap;font-size:clamp(1.05rem,11cqi,1.7rem);line-height:1.15;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .studio-ekran small,.studio-dopisek{display:block;border:0;padding:0;text-transform:none;letter-spacing:0;font-weight:500;font-size:.82rem;color:#a5a8b1}
 .studio-lista{list-style:none;margin:0;padding:0}
 .studio-lista>li{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--linia)}
@@ -49,6 +49,7 @@ main.studio-pelny{width:min(96%,1500px);padding-block:18px 48px}
 .studio-formularz :is(input:not([type=checkbox],[type=color]),select,textarea){width:100%}
 .studio-formularz .studio-szeroki,.studio-formularz fieldset{grid-column:1/-1}
 .studio-formularz textarea{min-height:76px;font:inherit}
+.studio-ekran [hidden]{display:none}
 .studio-formularz fieldset{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px 18px}
 .studio-formularz legend{font-size:.83rem;color:var(--tekst);padding:0 0 4px}
 .studio-znacznik{display:flex;align-items:center;gap:9px;min-height:44px;font-size:.92rem;color:#e6e7eb}
@@ -102,7 +103,7 @@ main.studio-pelny{width:min(96%,1500px);padding-block:18px 48px}
 .studio-paski{list-style:none;margin:0;padding:0;display:grid;gap:13px}
 .studio-paski li>div:first-child{display:flex;justify-content:space-between;gap:12px;font-size:.92rem}
 .studio-paski span{color:#e6e7eb}
-.studio-paski b{font-variant-numeric:tabular-nums}
+.studio-paski b{white-space:nowrap;font-variant-numeric:tabular-nums}
 .studio-paski .tor{height:8px;background:#26282e;border-radius:0 4px 4px 0;margin-top:5px;overflow:hidden}
 .studio-paski i{display:block;height:100%;background:#e8662c;border-radius:0 4px 4px 0}
 .studio-legenda{list-style:none;display:flex;flex-wrap:wrap;gap:6px 18px;padding:0;margin:0 0 8px;font-size:.87rem;color:#d9dbe1}
@@ -124,7 +125,7 @@ main.studio-pelny{width:min(96%,1500px);padding-block:18px 48px}
 @media(max-width:1000px){
  .studio-os{grid-template-columns:minmax(0,1fr)}
  .studio-gora{margin-bottom:8px;padding-bottom:8px}
- .studio-menu{display:flex;flex-wrap:nowrap;overflow-x:auto;position:static;gap:4px;margin:0 0 16px;padding-bottom:6px;scrollbar-width:thin}
+ .studio-menu{display:flex;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-height:none;mask-image:none;position:static;gap:4px;margin:0 0 16px;padding-bottom:6px;scrollbar-width:thin}
  .studio-menu button{flex:none;width:auto;font-size:.92rem;padding:9px 13px}
  .studio-menu button[aria-current]{box-shadow:inset 0 -3px var(--marka)}
  .studio-tydzien{grid-template-columns:minmax(0,1fr);gap:16px}

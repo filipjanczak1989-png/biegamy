@@ -27,10 +27,10 @@ test('Cykl • zmiana czasu, wyjątek, konflikt jednego dnia, uprawnienia i atom
     for(const x of [{od:'2026-02-31'},{tygodnie:0},{tygodnie:13},{wyjatki:['2026-03-30']}])
       assert.throws(()=>szef('cyklGrafiku',{...q,...x}),{kod:400})
     assert.throws(()=>szef('cyklGrafiku',{...q,org:'fit'}),{kod:403})
-    const zapis=db.utrwal
-    db.utrwal=()=>{throw Error('dysk')}
+    const zapis=db.utrwal,dopis=db.dopiszWizyty
+    db.dopiszWizyty=db.utrwal=()=>{throw Error('dysk')}
     assert.throws(()=>szef('cyklGrafiku',q),/dysk/)
-    db.utrwal=zapis
+    db.utrwal=zapis;db.dopiszWizyty=dopis
     assert.equal(szef('studio').zajecia.length,2)
     assert.equal(szef('cyklGrafiku',q).dodano,3)
     assert.equal(szef('cyklGrafiku',q).dodano,0)
@@ -95,4 +95,24 @@ test('Cykl • zmiana przyszłego wzoru nie zmienia wcześniej przyjętego grafi
     assert.equal(z.godzina,'08:30')
     assert.equal(z.limit,1)
   }finally{db.zamknij()}
+})
+
+// Klient, który nie przyszedł, mógł następnego dnia „odwołać” rezerwację i zniknąć z listy nieobecności.
+test('Termin, który minął, zostaje w historii: nie da się go odwołać po fakcie, a dziś jeszcze można',()=>{
+  const plik=baza()
+  const x=otworz(plik)
+  try{
+    x.szef('cyklGrafiku',q)
+    x.a('zapiszMnie',termin)
+  }finally{x.db.zamknij()}
+  const y=otworz(plik,'2026-03-29T22:01Z')
+  try{
+    assert.throws(()=>y.a('wypiszMnie',termin),{kod:409})
+    assert.deepEqual(y.a('mojeWizyty').wpisy.map(w=>[w.data,w.obecny]),[['2026-03-29',false]])
+  }finally{y.db.zamknij()}
+  const z=otworz(plik,'2026-03-29T06:30Z')
+  try{
+    z.a('wypiszMnie',termin)
+    assert.deepEqual(z.a('mojeWizyty').wpisy,[])
+  }finally{z.db.zamknij()}
 })

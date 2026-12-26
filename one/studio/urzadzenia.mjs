@@ -4,6 +4,7 @@ import {wymagaj,pola,tekst,kluczOk,zListy,liczba,numer,wPolsce,naGodzine,zJson} 
 import {ROLE,GESTY,WERSJA,CISZA_MS,POLECENIE_MS,sprawdzZdarzenie,sprawdzPolecenie,opis} from './kontrakt.mjs'
 
 const skrot=z=>createHash('sha256').update(z).digest('hex')
+export const NOWE_ROLE=['czytnik','czujnik','sila'],NOWE_ZDARZENIA=['raport','pomiar','srodowisko','identyfikator','wyjscie','cwiczenie','sesja']
 const imie=n=>n.split(' ')[0].slice(0,24)
 export function urzadzeniaStudia(db,{zegar,obiekt,karnety,dziennik,scenariusze}){
   db.exec(`CREATE TABLE IF NOT EXISTS studio_urzadzenia(org TEXT NOT NULL,id TEXT NOT NULL,rola TEXT NOT NULL,nazwa TEXT NOT NULL,lokalizacja TEXT NOT NULL,stanowisko TEXT,zeton TEXT,od INTEGER NOT NULL,odwolane INTEGER NOT NULL,PRIMARY KEY(org,id)) STRICT;
@@ -13,11 +14,13 @@ export function urzadzeniaStudia(db,{zegar,obiekt,karnety,dziennik,scenariusze})
   CREATE INDEX IF NOT EXISTS studio_przydzialy_czynne ON studio_przydzialy(org,stan,stanowisko)`)
   const wszystkie=org=>db.prepare('SELECT * FROM studio_urzadzenia WHERE org=? AND odwolane=0 ORDER BY rowid').all(org)
   const przydzial=(org,id)=>db.prepare('SELECT * FROM studio_przydzialy WHERE org=? AND id=?').get(org,String(id))
-  const czynne=org=>db.prepare("SELECT * FROM studio_przydzialy WHERE org=? AND stan IN ('czeka','trwa') ORDER BY czas").all(org).filter(x=>x.czas>zegar()-6*3600000)
+  const czynne=org=>(plus.porzadek(org),db.prepare("SELECT * FROM studio_przydzialy WHERE org=? AND stan IN ('czeka','trwa') ORDER BY czas").all(org).filter(x=>x.czas>zegar()-6*3600000))
   // Obecność i polecenia żyją w pamięci. Po restarcie nikt nie dostanie spóźnionego gestu.
   const obecnosc=new Map(),kolejki=new Map(),kody=new Map()
   let pomylki=[],nrPolecenia=0
   const klucz=(org,id)=>org+'/'+id
+  // Rozszerzenie podłącza recepcję, pomiary i arenę (index.mjs). Bez niego nowych ról i zdarzeń nie ma.
+  const plus={wlaczone:()=>false,przed:()=>{},przyjmij:()=>undefined,ekran:()=>({}),stan:()=>({}),porzadek:()=>{}}
   const dziala=u=>{const o=obecnosc.get(klucz(u.org,u.id));return o&&zegar()-o.kiedy<CISZA_MS?o:null}
   function polecenie(u,typ,dane){
     sprawdzPolecenie(u.rola,typ,dane)
@@ -43,6 +46,7 @@ export function urzadzeniaStudia(db,{zegar,obiekt,karnety,dziennik,scenariusze})
     const t=wPolsce(zegar()),powod=karnety.rezerwacje(k.org,t.dzien,t.dzien).find(r=>r.stanowisko===st.id&&r.stan!=='odwolana'&&r.konto!==konto&&r.od<=t.minuta&&t.minuta<r.do)
     wymagaj(!powod,409,'Stanowisko jest teraz zarezerwowane przez kogoś innego.')
     wymagaj(!czynne(k.org).some(x=>x.stanowisko===st.id),409,'Na tym stanowisku czeka już inny trening.')
+    wymagaj(!plus.gosc?.(k.org,st.id),409,'Ktoś ćwiczy teraz na tym stanowisku.')
     wymagaj(!czynne(k.org).some(x=>x.konto===konto),409,'Ta osoba ma już przydzielony trening.')
     db.prepare("INSERT INTO studio_przydzialy VALUES(?,?,?,?,?,?,?,?,'czeka',?,NULL,NULL,0,NULL,NULL)").run(k.org,id,st.id,konto,zrodlo,nazwa,JSON.stringify(kroki),k.konto,zegar())
     return {id}
@@ -66,11 +70,12 @@ export function urzadzeniaStudia(db,{zegar,obiekt,karnety,dziennik,scenariusze})
     }],
     dodajUrzadzenie:['WMA','urzadzenia',(k,q)=>{
       pola(q,'rola nazwa lokalizacja','stanowisko')
-      zListy(q.rola,Object.keys(ROLE))
+      zListy(q.rola,Object.keys(ROLE).filter(r=>!NOWE_ROLE.includes(r)||plus.wlaczone()))
       const l=obiekt.moja(k,q.lokalizacja),st=q.stanowisko??null,u=wszystkie(k.org)
       wymagaj(ROLE[q.rola].stanowisko===(st!==null),400,ROLE[q.rola].stanowisko?'Wskaż stanowisko.':'To urządzenie nie stoi przy stanowisku.')
       if(st!==null)wymagaj(obiekt.znajdz(obiekt.stanowiska(k.org),st).lokalizacja===l.id)
       wymagaj(u.length<k.limity.urzadzenia,409,'Pakiet organizacji nie obejmuje kolejnego urządzenia.')
+      plus.przed(k,'urzadzenie')
       const id='u-'+numer().slice(0,12)
       db.prepare('INSERT INTO studio_urzadzenia VALUES(?,?,?,?,?,?,NULL,?,0)').run(k.org,id,q.rola,tekst(q.nazwa,60),l.id,st,zegar())
       dziennik(k,'urzadzenie.dodane',id)
@@ -132,13 +137,14 @@ export function urzadzeniaStudia(db,{zegar,obiekt,karnety,dziennik,scenariusze})
       pola(q,'id stan','krokow')
       const w=przydzial(k.org,q.id)
       wymagaj(w&&w.konto===k.konto,404)
+      wymagaj(w.zrodlo!=='sila'||q.stan==='odrzucony',409,'Trening siłowy prowadzisz w zakładce Siła.')
       zListy(q.stan,['trwa','zakonczony','odrzucony'])
       zmien(k.org,w,q.stan,{krokow:liczba(q.krokow??w.krokow,0,60)})
       return true
     }]
   }
   // Wejście urządzeń, bez sesji osoby. host daje port organizacji, gdy żeton jest ważny.
-  function urzadzenie(q,{kontekst,ekran,zywa}){
+  function urzadzenie(q,{kontekst,ekran,marka,zywa}){
     if(Object.hasOwn(q??{},'paruj')){
       pola(q,'wersja paruj')
       wymagaj(q.wersja===WERSJA,409,'Inna wersja kontraktu.')
@@ -162,6 +168,7 @@ export function urzadzeniaStudia(db,{zegar,obiekt,karnety,dziennik,scenariusze})
     const d=sprawdzZdarzenie(u.rola,q.zdarzenie,q.dane),k=kontekst(u.org,[u.lokalizacja]),id=klucz(u.org,u.id),stara=obecnosc.get(id)
     wymagaj(k.ma('urzadzenia'),403)
     const powtorka=stara&&q.nr<=stara.nr
+    wymagaj(!NOWE_ZDARZENIA.includes(q.zdarzenie)||plus.wlaczone(),503)
     let przyjeto=!powtorka,wynik
     // Powtórzone zdarzenie nie działa drugi raz, ale urządzenie dostaje bieżący stan.
     if(!powtorka){
@@ -171,33 +178,38 @@ export function urzadzeniaStudia(db,{zegar,obiekt,karnety,dziennik,scenariusze})
       if(['start','wykonanie'].includes(q.zdarzenie)){
         const w=przydzial(u.org,d.trening)
         wymagaj(w&&w.stanowisko===u.stanowisko,404)
-        if(q.zdarzenie==='start')zmien(u.org,w,'trwa')
+        wymagaj(w.zrodlo!=='sila',409,'Trening siłowy prowadzi zdarzenie „sesja”.')
+        if(q.zdarzenie==='start'){zmien(u.org,w,'trwa');if(plus.wlaczone())plus.przyjmij(u,k,'start',d)}
         else{
-          zmien(u.org,w,'zakonczony',{krokow:d.krokow,sekundy:d.sekundy,metry:d.metry??null})
+          zmien(u.org,w,'zakonczony',{krokow:d.krokow,sekundy:d.sekundy,metry:d.metry??przydzial(u.org,w.id).metry})
+          if(plus.wlaczone())plus.przyjmij(u,k,'wykonanie',w)
           if(d.metry)zywa.metry(u.org,w.konto,d.metry)
         }
       }
-      if(q.zdarzenie==='postep')zywa.metryMiejsca(u.org,u.lokalizacja,d.miejsce,d.metry)
+      if(NOWE_ZDARZENIA.includes(q.zdarzenie))wynik=plus.przyjmij(u,k,q.zdarzenie,d)
+      if(q.zdarzenie==='identyfikator')wynik=skroc(wynik)
+      if(q.zdarzenie==='postep'&&!(plus.wlaczone()&&plus.przyjmij(u,k,'postep',d)))zywa.metryMiejsca(u.org,u.lokalizacja,d.miejsce,d.metry)
       obecnosc.set(id,{kiedy:zegar(),nr:q.nr,stan:q.zdarzenie==='obecnosc'?d.stan:stara?.stan??'gotowe',zajete:q.zdarzenie==='zajetosc'?d.zajete:stara?.zajete??false})
     }else stara.kiedy=zegar()
     const l=(kolejki.get(id)??[]).filter(x=>x.do>zegar())
     kolejki.delete(id)
-    return {wersja:WERSJA,przyjeto,...(wynik?{wynik}:{}),stan:stanDla(u,k,{ekran:(a,b)=>ekran(a,b,q.zdarzenie==='obecnosc'?d.logo:undefined),zywa}),polecenia:l.sort((a,b)=>Number(b.typ==='stop')-Number(a.typ==='stop')).map(x=>({nr:x.nr,typ:x.typ,dane:x.dane,wazneMs:x.do-zegar()}))}
+    const logo=q.zdarzenie==='obecnosc'?d.logo:undefined
+    return {wersja:WERSJA,przyjeto,...(wynik?{wynik}:{}),stan:stanDla(u,k,{ekran:(a,b)=>ekran(a,b,logo),marka:marka(k,logo),zywa}),polecenia:l.sort((a,b)=>Number(b.typ==='stop')-Number(a.typ==='stop')).map(x=>({nr:x.nr,typ:x.typ,dane:x.dane,wazneMs:x.do-zegar()}))}
   }
   const zastepczy=u=>{const s=obiekt.sprzet(u.org).find(x=>x.lokalizacja===u.lokalizacja&&!x.stanowisko)??obiekt.sprzet(u.org).find(x=>x.lokalizacja===u.lokalizacja);wymagaj(s,409,'Brak wyposażenia, do którego można przypisać usterkę.');return s.id}
   // Kiosk stoi przy ludziach, więc zna tylko imię i to, co ta osoba może teraz zrobić.
   const skroc=o=>({odprawa:o.odprawa,imie:imie(o.nazwa),zajecia:o.zajecia.filter(z=>z.teraz).map(({id,nazwa,godzina})=>({id,nazwa,godzina})),rezerwacje:o.rezerwacje.filter(r=>r.teraz).map(({id,stanowisko,od})=>({id,stanowisko,od})),wolne:o.wolne,bylJuz:o.bylJuz})
-  function stanDla(u,k,{ekran,zywa}){
-    if(u.rola==='ekran')return ekran(k,u.lokalizacja)
+  function stanDla(u,k,{ekran,marka,zywa}){
+    if(u.rola==='ekran')return {...ekran(k,u.lokalizacja),...(plus.wlaczone()?plus.ekran(k,u.lokalizacja):{})}
     if(u.rola==='trener')return {zywa:zywa.dlaTrenera(u.org,u.lokalizacja)}
-    if(u.rola==='world')return {zywa:zywa.dlaWorld(u.org,u.lokalizacja)}
-    if(u.rola==='recepcja')return {marka:ekran(k,u.lokalizacja).marka}
+    if(u.rola==='world')return {zywa:zywa.dlaWorld(u.org,u.lokalizacja),...(plus.wlaczone()?plus.ekran(k,u.lokalizacja):{})}
+    if(['recepcja','czytnik'].includes(u.rola))return {marka,...(plus.wlaczone()&&u.rola==='recepcja'?plus.recepcja(u,k):{})}
     if(!u.stanowisko)return {}
     const st=obiekt.stanowiska(u.org).find(s=>s.id===u.stanowisko),w=czynne(u.org).find(x=>x.stanowisko===u.stanowisko)
     const stan={stanowisko:st.nazwa,niedostepne:obiekt.wylaczone(u.org).get(st.id)??null}
     if(u.rola==='kamera')return stan
     const osoba=w&&k.port.klienci().find(x=>x.id===w.konto)
-    return {...stan,marka:ekran(k,u.lokalizacja).marka,trening:w?{id:w.id,imie:imie(osoba?.nazwa??'Gość'),nazwa:w.nazwa,kroki:JSON.parse(w.kroki),stan:w.stan,start:w.start,teraz:zegar()}:null}
+    return {...stan,marka,trening:w?{id:w.id,imie:imie(osoba?.nazwa??'Gość'),nazwa:w.nazwa,kroki:JSON.parse(w.kroki),stan:w.stan,start:w.start,teraz:zegar()}:null,...(plus.wlaczone()?plus.stan(u,k,w):{})}
   }
   // Godziny pracy stanowiska od danego dnia: rezerwacje, które się odbyły, sesje i przydziały.
   function godziny(k,stanowisko,odDnia){
@@ -207,5 +219,5 @@ export function urzadzeniaStudia(db,{zegar,obiekt,karnety,dziennik,scenariusze})
     const p=db.prepare("SELECT start,koniec FROM studio_przydzialy WHERE org=? AND stanowisko=? AND stan='zakonczony' AND start IS NOT NULL").all(k.org,stanowisko).filter(x=>wPolsce(x.start).dzien>=odDnia).reduce((n,x)=>n+Math.min(240,(x.koniec-x.start)/60000),0)
     return Math.round((Math.max(r,p)+s)/6)/10
   }
-  return {polecenia,wszystkie,urzadzenie,przydziel,godziny,dziala:(org,rola,lok)=>wszystkie(org).filter(u=>u.rola===rola&&u.lokalizacja===lok&&dziala(u)),polecenie,GESTY,zJson}
+  return {polecenia,plus,czynne,zmien,przydzial,stanUrzadzenia:u=>dziala(u),widziane:u=>obecnosc.has(klucz(u.org,u.id)),wszystkie,urzadzenie,przydziel,godziny,dziala:(org,rola,lok)=>wszystkie(org).filter(u=>u.rola===rola&&u.lokalizacja===lok&&dziala(u)),polecenie,GESTY,zJson}
 }

@@ -65,11 +65,9 @@ test('B10 • po zimnym starcie zapis innego konta nie wskrzesza usuniętego pro
     const p=platforma(d,()=>1000,undefined,db)
     assert.throws(()=>p.zapomnij('demo'),{kod:409})
     p.zapomnij('byly')
-    // Symulacja UPDATE migawka SET dane=? wykonywanego przez wyczyscPliki bez zmiany nr.
-    const pl=db.migawka
-    assert.ok(pl.profile.some(x=>x.zakres===104))
-    pl.profile=pl.profile.filter(x=>x.zakres!==104)
-    sql.prepare('UPDATE migawka SET dane=? WHERE id=1').run(JSON.stringify(pl))
+    // Tak czyści plik wyczyscPliki: bez zmiany numeru wersji.
+    assert.ok(db.migawka.profile.some(x=>x.zakres===104))
+    sql.prepare('DELETE FROM profile WHERE zakres=104').run()
     p.przyjmij(d)
     assert.deepEqual(db.migawka.profile.filter(x=>x.zakres>=104),[{zakres:105}])
   }finally{sql.close();db.zamknij()}

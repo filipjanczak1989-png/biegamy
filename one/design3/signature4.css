@@ -1,0 +1,194 @@
+/* Signature • widoki i kontrolki na istniejących tokenach DS3 */
+:root main:has(>.sig-centrum .s4-top)>h1{font-size:clamp(35px,3.8vw,66px);margin-block:5px 16px}
+:root main:has(>.sig-centrum .s4-top)>small{letter-spacing:.14em}
+.s4-top,.s4-side{display:grid;gap:16px;align-content:start}
+.s4-side{align-content:stretch;grid-template-rows:auto 1fr}
+:root main .s4-side:has(>:only-child){grid-template-rows:1fr}
+:root body main .sig-centrum .s4-top .sig-dzisiaj[data-centrum]{border-radius:24px;padding:clamp(20px,2.1vw,38px);gap:8px;justify-content:center;background-position:center,center,79% center}
+:root main .s4-top .sig-dzisiaj h2{line-height:.95;font-size:clamp(48px,5.6vw,96px);margin:0}
+:root main .s4-top .sig-dzisiaj .sig-miara{font-size:clamp(36px,3.8vw,66px)}
+:root main .s4-top .sig-dzisiaj .sig-nad{margin:0 0 15px}
+:root main .s4-top .sig-dzisiaj .sig-odcinki{margin-block:4px;padding-block:0}
+:root main .s4-top .sig-dzisiaj .sig-cytat{margin-block:5px}
+:root main .s4-top .sig-dzisiaj .ds-etapy{max-width:100%}
+:root main .s4-top .sig-dzisiaj .ds-dzien{margin-top:12px}
+:root main .s4-top .sig-dzisiaj .sig-jutro{margin:4px 0}
+:root main .s4-top[data-pora=Poranek] .sig-dzisiaj[data-sport=trening]{--ds-photo:url(media/day.webp)}
+:root main .s4-top[data-pora=Popołudnie] .sig-dzisiaj[data-sport=trening]{--ds-photo:url(media/ruch.webp)}
+:root main :is(.s4-brief,.s4-cel,.s4-moment){display:grid;gap:12px;align-content:start;padding:clamp(18px,2vw,34px);border:1px solid var(--linia);border-radius:22px;background:var(--papier);color:var(--ds-ink)}
+:root main :is(.s4-brief,.s4-cel) small,:root .s4-editor small{color:var(--ds-pop);font-size:12px;text-transform:uppercase;letter-spacing:.11em;font-weight:700}
+:root main :is(.s4-brief,.s4-cel) p{color:var(--tekst);font-size:16px;line-height:1.45;margin:4px 0}
+:root main .s4-brief{background:radial-gradient(ellipse at 30% 0%,#e8561e36,transparent 58%),var(--papier)}
+:root main .s4-brief :is(img,.w-postac){width:clamp(84px,9vw,150px);height:auto;aspect-ratio:1;object-fit:cover;object-position:50% 20%;border-radius:50%;background:#ff874d;box-shadow:0 0 0 5px var(--papier),0 0 0 6px var(--ds-mark);margin:5px}
+:root main .s4-brief summary{color:var(--ds-pop);font-size:14px}
+:root main .s4-brief details{padding:0;border:0;background:transparent}
+:root body main .s4-brief button{background:var(--ds-ink);color:var(--czern);border:0;border-radius:99px;margin:0;padding:12px 22px}
+:root main .s4-cel{background:linear-gradient(145deg,var(--papier),var(--papier2));align-content:center}
+:root main .s4-cel strong,:root main .s4-moment strong{font:400 clamp(36px,3.5vw,66px)/1 var(--naglowek);text-transform:uppercase}
+:root main .s4-cel progress{width:100%;height:9px}
+:root main :is(.s4-brief,.s4-cel) button:hover{outline:2px solid var(--ds-pop);outline-offset:3px}
+:root main .sig-centrum>.s4-brief{grid-template-columns:auto 1fr auto;align-items:center;gap:24px}
+:root main .sig-centrum>.s4-brief :is(img,.w-postac){width:90px}
+@media(min-width:1050px){
+ .s4-top{grid-template-columns:minmax(0,2.3fr) minmax(265px,1fr)}
+ .s4-top .s4-brief :is(img,.w-postac){justify-self:center}
+}
+@media(min-width:650px) and (max-width:1049px){
+ .s4-side{grid-template-columns:1fr 1fr;grid-template-rows:auto}
+}
+:root main .cz-okno{gap:20px}
+:root main .cz-okno .cz-kto{background:radial-gradient(ellipse at 50% 6%,#ff7b3b40,transparent 60%),var(--papier);border:1px solid var(--linia);padding:24px;row-gap:12px}
+:root main .cz-kto>:is(img,.w-postac){width:min(185px,75%);height:auto;aspect-ratio:1;outline-color:var(--ds-mark);outline-offset:7px}
+:root main .cz-kto>h1{font:400 clamp(46px,4.6vw,80px)/.95 var(--naglowek)}
+:root main .cz-kto .cz-odprawa{border:0;padding:0;margin:0;background:none}
+:root main .cz-kto .cz-odprawa summary{font-weight:bold;border-top:1px solid var(--linia);padding-top:16px;margin-bottom:8px}
+:root main .s4-stan{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--tekst)}
+.s4-stan:before{content:"";width:20px;height:13px;transform:skew(-20deg);background:repeating-linear-gradient(90deg,var(--ds-mark) 0 4px,transparent 4px 7px)}
+:root main .cz-okno .cz-czat{border-radius:22px;border:1px solid var(--linia);padding:clamp(14px,2.4vw,36px);background:var(--papier);min-width:0;grid-template-columns:minmax(0,1fr)}
+:root main .cz-czat .cz-zacheta b{font-size:clamp(42px,4.6vw,82px);text-transform:uppercase;line-height:.96;color:var(--ds-ink)}
+:root main .cz-czat .cz-zacheta b:before{content:"";display:block;width:52px;height:34px;background:repeating-linear-gradient(90deg,var(--ds-mark) 0 12px,transparent 12px 19px);transform:skew(-18deg);margin:0 auto 24px}
+:root main .cz-czat .cz-pisz{background:var(--papier);padding:12px 0 4px;gap:12px}
+:root main .cz-czat .cz-skroty button{white-space:normal;text-align:left;border-radius:14px}
+:root main .cz-czat .cz-dymek{background:var(--czern);border-radius:22px 22px 22px 4px;min-width:0;max-width:95%}
+:root main .cz-czat .cz-dymek[data-kto=czlowiek]{background:var(--papier2);border-radius:22px 22px 4px 22px}
+:root main .cz-dymek[data-kto=czlowiek] p{color:var(--ds-ink)}
+:root main .cz-dymek:has([data-czesc]){width:100%}
+:root main .cz-czat :is(.cz-propozycje,[data-czesc]) small{color:var(--ds-pop);font-weight:bold}
+:root main .cz-czat .cz-pisz input{width:100%;min-height:54px;border-radius:16px}
+:root main .cz-propozycje .uwaga{border-top:3px solid var(--ds-mark);padding:20px}
+:root main .cz-dymek [data-puenta]{border-left:3px solid var(--ds-mark);padding:8px 14px}
+:root main .cz-pamiec:not([hidden]){padding:16px;background:var(--papier2);border-radius:16px}
+:root main .cz-pamiec .wiersz{border-bottom:1px solid var(--linia);padding-bottom:12px}
+/* „Usuń tę rozmowę” i „Co Wiesław pamięta” to zwykłe słowa pod rozmową, w obu motywach bez tła. */
+:root main .cz-stopka button,:root:has(#ds-jasny:checked) main .cz-stopka button:not([data-drzwi]){background:none;border:0;box-shadow:none;padding:8px 0}
+:root main .s4-zdobyte{position:relative}
+:root main .s4-zdobyte .s4-share{align-self:end;margin-top:auto}
+:root main .s4-moment{margin-block:18px;background:linear-gradient(105deg,var(--papier) 25%,#ed64182e);justify-items:start}
+:root body main button.s4-share{background:var(--papier2);color:var(--ds-ink);border:1px solid var(--linia);font-size:14px;border-radius:99px;margin:8px 0;padding:10px 16px}
+:root main button.s4-share:before{content:"↗";color:var(--ds-pop);margin-right:8px}
+:root body main button.s4-share:hover{border-color:var(--ds-pop)}
+:root body main dialog.s4-dialog{width:min(850px,95vw);padding:0;margin:auto;max-height:92dvh;background:var(--papier);color:var(--ds-ink);border-radius:20px;text-align:left}
+.s4-dialog::backdrop{background:#07070ac9}
+.s4-editor{display:grid;grid-template-columns:1.15fr 1fr;align-items:center;gap:24px;padding:26px}
+.s4-editor>div:first-child{display:grid;place-items:center;min-height:250px}
+.s4-editor canvas{width:auto;height:auto;max-width:100%;max-height:76dvh;border-radius:10px}
+:root main .s4-editor h2{font:400 40px/1 var(--naglowek);text-transform:uppercase;margin:16px 0}
+:root main .s4-editor label{display:grid;gap:6px;margin:12px 0;max-width:none}
+:root main .s4-editor select{width:100%;font-size:16px}
+:root main .s4-editor fieldset{margin:16px 0;border:1px solid var(--linia);border-radius:14px;background:none;padding:10px 12px}
+:root main .s4-editor fieldset label{display:flex;align-items:center;min-height:40px;margin:2px 0}
+:root main .s4-editor input[type=checkbox]{width:21px;height:21px;min-height:0;flex:none}
+:root main .s4-editor output{display:block;color:var(--cichy);font-size:14px;margin-bottom:10px}
+:root main .s4-close{float:right}
+:root main .s4-editor .glowny{width:100%}
+@media(prefers-reduced-motion:no-preference){
+ .cz-kto:is([data-stan=namysl],[data-stan=sluchanie]) .s4-stan:before{animation:s4-pulse .9s infinite alternate}
+ .s4-dialog[open] canvas,.cz-dymek,.s4-moment{animation:ds-in .28s ease-out}
+}
+@keyframes s4-pulse{to{opacity:.45;transform:skew(-18deg) scaleY(.5)}}
+@media(max-width:700px){
+ :root body main .sig-centrum .s4-top .sig-dzisiaj[data-centrum]{padding:16px;gap:7px}
+ :root main .s4-top .sig-dzisiaj .sig-nad{margin-bottom:5px;font-size:12px}
+ :root main .s4-top .sig-dzisiaj .sig-dni button{padding-inline:0}
+ :root main .sig-centrum .s4-brief{grid-template-columns:64px minmax(0,1fr);align-items:center;gap:16px}
+ :root main .sig-centrum .s4-brief :is(img,.w-postac){width:58px}
+ :root main .s4-brief button{grid-column:1/-1}
+ :root main .cz-okno .cz-kto{position:static;grid-template-columns:74px minmax(0,1fr);padding:16px;gap:8px 14px}
+ :root main .cz-okno .cz-kto :is(img,.w-postac){width:62px;grid-row:1/3}
+ :root main .cz-okno .cz-kto h1{font-size:38px}
+ :root main .cz-kto>p{grid-column:1/-1}
+ :root main .cz-czat .cz-pisz{gap:6px}
+ :root main .cz-czat .cz-pisz button.glowny{padding-inline:12px}
+ :root main .cz-skroty{display:flex;overflow:auto;gap:8px}
+ :root main .cz-czat .cz-skroty button{min-width:150px}
+ .s4-editor{grid-template-columns:minmax(0,1fr);padding:16px;gap:14px}
+ .s4-editor>div:first-child{min-height:0}
+ .s4-editor canvas{max-height:34dvh}
+}
+:root body main button.s4-kontakt{display:inline-flex;align-items:center;gap:10px;padding:5px 15px 5px 7px;border-radius:99px;background:var(--papier2);color:var(--ds-ink)}
+:root main .s4-kontakt:before{content:"";width:34px;height:34px;border-radius:50%;background:#fb8543 url(/media/czeslaw.webp) 50% 20%/cover}
+:root main .studio-gora .s4-kontakt{margin-left:auto}
+:root main .studio-gora{flex-wrap:wrap}
+/* „Wróć” jest odnośnikiem w obu motywach, a na telefonie nagłówek studia mieści się w jednym rzędzie: nazwa się zwija, a Wiesław zostaje twarzą. */
+:root:has(#ds-jasny:checked) main .studio-gora .studio-wroc{background:none;border-color:transparent;color:var(--zar)}
+@media(max-width:700px){
+ :root main .studio-gora{flex-wrap:nowrap;gap:10px}
+ :root main .studio-gora strong{flex:1;min-width:0;font-size:16px;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+ :root main .studio-gora .s4-kontakt{flex:none;gap:0;padding:4px;font-size:0;border-radius:50%}
+}
+:root body main button.s4-mobile{display:none}
+:root body main .s4-podium{display:grid;grid-template-columns:1fr minmax(160px,35%);align-items:end;gap:20px;margin-block:18px;padding:clamp(20px,4vw,70px);border:0;border-radius:20px;background:linear-gradient(90deg,#09090af5,#09090a66),url(media/ruch.webp) center/cover}
+:root body main .s4-podium :is(h2,p,small,label){color:white}
+:root body main .s4-podium h2{font:400 clamp(42px,5.5vw,95px)/1 var(--naglowek);text-transform:uppercase;margin-block:12px}
+:root main .s4-podium select{width:100%;margin-top:8px}
+@media(max-width:700px){
+ :root body main .s4-podium{grid-template-columns:1fr}
+ :root body main .s4-podium label{padding:10px;background:#07070ac9;border-radius:12px}
+ :root body main .s4-top .sig-dzisiaj{position:relative}
+ :root body main .s4-top button.s4-mobile{display:inline-flex;margin:0;padding:3px 12px 3px 4px;position:absolute;top:10px;right:10px;gap:5px;font-size:13px}
+ :root main .s4-top .sig-dzisiaj .sig-nad{padding-right:104px;min-height:37px;display:grid;align-content:center}
+ :root body main .s4-top .sig-dzisiaj .ds-dzien .sig-dni button{min-width:0;padding-inline:0}
+}
+/* Telefon: ustalenia dwóch niezależnych odbiorów. Rola w nagłówku czytelna w całości, a wybór konta i odnośniki w jednym pasku. */
+@media(max-width:700px){
+ :root body>header:has(>strong){display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 4vw}
+ :root body>header:has(>strong)>span{margin-left:auto}
+ :root body>header:has(>strong)>nav{display:contents}
+ :root body>header:has(>strong)>nav>label{flex:1 1 260px;min-width:0}
+ :root body>header:has(>strong)>nav :is(button,a,select){min-height:44px;margin:0}
+ :root body>header:has(>strong)>a{display:inline-flex;align-items:center;min-height:44px;padding-inline:6px;font-size:14px}
+}
+/* Pusta rozmowa: powitanie, wszystkie pytania w całości i pole pod nimi. Dopiero gdy jest co czytać, pole przykleja się do dołu. */
+@media(max-width:700px){
+ :root main .cz-czat .cz-zacheta{padding:4px 4px 0}
+ :root main .cz-czat .cz-zacheta b{font-size:34px}
+ :root main .cz-czat .cz-zacheta b:before{width:40px;height:26px;margin-bottom:12px}
+ :root main .cz-czat:has(>.czeslaw:empty) .cz-pisz{position:static}
+ :root main .cz-czat:has(>.czeslaw:empty) .cz-skroty{flex-wrap:wrap;overflow:visible;margin-bottom:6px}
+ :root main .cz-czat:has(>.czeslaw:empty) .cz-skroty button{flex:1 1 auto;min-width:0}
+ :root main .cz-czat:not(:has(>.czeslaw:empty)) .cz-skroty{padding-right:36px;mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
+}
+/* Kafle: napis zawsze na ciemnym pasie, także nad jasnym rysunkiem. Znak w pomarańczowym przycisku ma kolor napisu. */
+:root main .sig-drzwi button::before{background:linear-gradient(#07070a14,#07070ab8 48%,#07070af0 88%)}
+:root main .sig-drzwi small{text-shadow:0 1px 2px #000c}
+:root main .sig-menu button.glowny svg{color:inherit;stroke:currentColor}
+/* Telefon do ludzi: duży, spokojny przycisk, bez ognia i bez alarmu. */
+:root main .cz-telefony{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+:root main .cz-telefony .sig-przycisk{min-height:48px;padding:12px 18px;font-size:1rem}
+:root main .cz-okno[data-pilne] :is(.cz-podpowiedzi,.cz-skroty){display:none}
+/* Powrót z World: jeden pas nad dniem, bez udawania treningu. */
+:root main .s4-powrot{display:flex;gap:16px;align-items:flex-start;margin:0 0 18px;padding:16px 18px;border:1px solid var(--linia);border-left:3px solid var(--ds-mark);border-radius:18px;background:var(--papier)}
+:root main .s4-powrot>.w-postac{width:84px}
+:root main .s4-powrot small{display:block;color:var(--cichy);font-weight:600}
+:root main .s4-powrot strong{display:block;font-size:1.5rem;line-height:1.2;margin:2px 0}
+:root main .s4-powrot p{margin:4px 0 0}
+:root main .s4-powrot .wiersz{margin-top:12px}
+@media(max-width:560px){:root main .s4-powrot{gap:12px;padding:14px}:root main .s4-powrot>.w-postac{width:56px}}
+/* Wpis w dzienniku: pod treścią jeden rząd dodatków. Zwinięty dodatek zajmuje tyle miejsca, ile jego nazwa, rozwinięty całą szerokość. */
+:root main .dodatki-wpisu{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;margin-top:8px;padding-top:6px;border-top:1px solid var(--linia)}
+:root main .dodatki-wpisu>*{flex:0 0 auto;margin:0}
+:root main .dodatki-wpisu>:is(details[open],p,.linia,.wiersz){flex-basis:100%}
+:root main .dodatki-wpisu>details>summary{min-height:44px;padding:11px 0;font-size:.875rem}
+/* Zwinięta lista w rzędzie przycisków stoi w tej samej linii co one, a rozwinięta bierze cały wiersz. */
+:root main .wiersz>details.reczny,:root:has(#ds-jasny:checked) main .wiersz>details.reczny:not([open]){margin-block:0;background:none}
+:root main .wiersz>details.reczny[open]{flex:1 0 100%}
+:root body main .dodatki-wpisu>button{margin:4px 0}
+/* Dzisiejszy wiersz na liście tygodnia w jasnym motywie. Został ciemny, z ciemnym napisem. */
+:root:has(#ds-jasny:checked) main .dni-planu [aria-current]{background:#ffead9;box-shadow:inset 4px 0 var(--ds-mark)}
+:root:has(#ds-jasny:checked) main .dni-planu [aria-current] :is(b,strong,span){background:none;color:var(--ds-ink)}
+:root:has(#ds-jasny:checked) main .dni-planu strong{color:var(--ds-pop)}
+/* Pokazy z laboratorium to dodatek na dole strony, a nie jej drugi tytuł. */
+:root main .laboratorium{margin-top:34px;padding-top:14px;border-top:1px solid var(--linia)}
+:root main .laboratorium>h2{font-size:1rem;line-height:1.4;font-weight:650;font-family:inherit;font-style:normal;text-transform:none;letter-spacing:0;color:var(--cichy);margin:0 0 4px}
+:root main .laboratorium>h2::before,:root main .laboratorium>h2::after{content:none}
+@media(max-width:560px){:root main .uwaga>.sig-wynik>span:first-child{flex-basis:100%}}
+/* Rozmowa trwa: podpowiedzi mieszczą się w jednym rzędzie, żeby odpowiedź i decyzja miały ekran dla siebie. */
+@media(min-width:701px){
+ :root main .cz-czat:not(:has(>.czeslaw:empty)) .cz-skroty{flex-wrap:nowrap;overflow-x:auto;padding-right:36px;mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
+ :root main .cz-czat:not(:has(>.czeslaw:empty)) .cz-skroty button{white-space:nowrap}
+}
+:root main .cz-propozycje .uwaga>b{display:block;font-size:1.05rem;line-height:1.4;color:var(--ds-ink)}
+:root main .cz-propozycje .uwaga>.sub{margin:4px 0 12px}
+:root:has(#ds-jasny:checked) main .cz-propozycje{background:#fff4ea;border-color:var(--ds-mark)}
+/* Sześć zakładek trenera na wąskim telefonie: „Planowanie” w jednym wierszu. */
+@media(max-width:560px){:root .sig-nawigacja button{white-space:nowrap}:root .sig-nawigacja:has(>button:nth-child(6)) button{font-size:clamp(9px,2.6vw,11.5px);letter-spacing:-.01em}}

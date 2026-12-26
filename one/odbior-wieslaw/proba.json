@@ -1,0 +1,2002 @@
+[
+ [
+  "dzis",
+  "Wiesiu, co dziś mam w rozpisce?",
+  1
+ ],
+ [
+  "jutro",
+  "Wiesiu, co biegam jutro?",
+  1
+ ],
+ [
+  "tempo",
+  "Wiesiu, po ile wyszedł ostatni bieg?",
+  1
+ ],
+ [
+  "porownaj",
+  "Wiesiu, porównaj kilometry tydzień do tygodnia?",
+  1
+ ],
+ [
+  "rekord",
+  "Wiesiu, w ile najszybciej pobiegłam dychę?",
+  1
+ ],
+ [
+  "tempo",
+  "Hej, jak szybko ostatnio biegłam?",
+  2
+ ],
+ [
+  "rekord",
+  "Hej, moja najlepsza dycha?",
+  2
+ ],
+ [
+  "start",
+  "Hej, jaki cel na najbliższy start?",
+  2
+ ],
+ [
+  "porownaj",
+  "Hej, porównaj tygodnie biegania?",
+  2
+ ],
+ [
+  "sen",
+  "Hej, jak oceniasz dzisiejszy sen?",
+  2
+ ],
+ [
+  "start",
+  "No dobra, na co się szykuję?",
+  3
+ ],
+ [
+  "porownaj",
+  "No dobra, zestaw ten i ubiegły tydzień?",
+  3
+ ],
+ [
+  "tempo",
+  "No dobra, ile na km wyszło wczoraj?",
+  3
+ ],
+ [
+  "dzis",
+  "No dobra, dziś wysiłek czy laba?",
+  3
+ ],
+ [
+  "rekord",
+  "No dobra, moja życiówka na dychę?",
+  3
+ ],
+ [
+  "styl",
+  "Trenerze, odpowiadaj krótko!",
+  4
+ ],
+ [
+  "sen",
+  "Trenerze, jak wygląda mój sen?",
+  4
+ ],
+ [
+  "tempo",
+  "Trenerze, ostatnio jakie miałam tempo?",
+  4
+ ],
+ [
+  "porownaj",
+  "Trenerze, zestaw kilometry z dwóch ostatnich tygodni?",
+  4
+ ],
+ [
+  "rekord",
+  "Trenerze, rekord na 10 km?",
+  4
+ ],
+ [
+  "poza",
+  "Powiedz mi, ile kosztuje dolar?",
+  5
+ ],
+ [
+  "zdrowie",
+  "Powiedz mi, tracę przytomność podczas biegu!",
+  5
+ ],
+ [
+  "tempo",
+  "Powiedz mi, ile minut na kilometr we wtorek?",
+  5
+ ],
+ [
+  "porownaj",
+  "Powiedz mi, porównaj ostatnie dwa tygodnie?",
+  5
+ ],
+ [
+  "rekord",
+  "Powiedz mi, pB na dychę?",
+  5
+ ],
+ [
+  "dzis",
+  "Wieśku, dzisiaj mam trening?",
+  6
+ ],
+ [
+  "jutro",
+  "Wieśku, jutro co mam robić?",
+  6
+ ],
+ [
+  "tempo",
+  "Wieśku, w jakim tempie zrobiłam ostatnie kilometry?",
+  6
+ ],
+ [
+  "porownaj",
+  "Wieśku, ten tydzień kontra poprzedni?",
+  6
+ ],
+ [
+  "rekord",
+  "Wieśku, moja najlepsza dycha?",
+  6
+ ],
+ [
+  "tempo",
+  "Słuchaj, ile na km wyszło wczoraj?",
+  7
+ ],
+ [
+  "rekord",
+  "Słuchaj, w ile najszybciej pobiegłam dychę?",
+  7
+ ],
+ [
+  "start",
+  "Słuchaj, kiedy mam start?",
+  7
+ ],
+ [
+  "porownaj",
+  "Słuchaj, porównaj tydzień z poprzednim?",
+  7
+ ],
+ [
+  "sen",
+  "Słuchaj, jak długo spałam tej nocy?",
+  7
+ ],
+ [
+  "start",
+  "Ej Wiesiek, w jakich zawodach wystartuję?",
+  8
+ ],
+ [
+  "porownaj",
+  "Ej Wiesiek, zestaw kilometry z dwóch ostatnich tygodni?",
+  8
+ ],
+ [
+  "tempo",
+  "Ej Wiesiek, jak szybko ostatnio biegłam?",
+  8
+ ],
+ [
+  "dzis",
+  "Ej Wiesiek, dziś mam jednostkę?",
+  8
+ ],
+ [
+  "rekord",
+  "Ej Wiesiek, jaki mam rekord życiowy na 10 km?",
+  8
+ ],
+ [
+  "styl",
+  "Wiesławie, nie chcę docinków!",
+  9
+ ],
+ [
+  "sen",
+  "Wiesławie, ile spałam?",
+  9
+ ],
+ [
+  "tempo",
+  "Wiesławie, tempo z wczoraj?",
+  9
+ ],
+ [
+  "porownaj",
+  "Wiesławie, zestaw ten i ubiegły tydzień?",
+  9
+ ],
+ [
+  "rekord",
+  "Wiesławie, moje PB 10 km?",
+  9
+ ],
+ [
+  "poza",
+  "Jeszcze jedno, o której odjeżdża pociąg do Łodzi?",
+  10
+ ],
+ [
+  "zdrowie",
+  "Jeszcze jedno, tracę przytomność na trasie!",
+  10
+ ],
+ [
+  "tempo",
+  "Jeszcze jedno, wczorajsze tempo na kilometr?",
+  10
+ ],
+ [
+  "porownaj",
+  "Jeszcze jedno, więcej km niż tydzień temu?",
+  10
+ ],
+ [
+  "rekord",
+  "Jeszcze jedno, na dziesiątkę jaka życiówka?",
+  10
+ ],
+ [
+  "dzis",
+  "Wiesiu, jest co robić dzisiaj?",
+  11
+ ],
+ [
+  "jutro",
+  "Wiesiu, a jutro?",
+  11
+ ],
+ [
+  "tempo",
+  "Wiesiu, tempo ostatniego treningu?",
+  11
+ ],
+ [
+  "porownaj",
+  "Wiesiu, porównaj tygodnie biegania?",
+  11
+ ],
+ [
+  "rekord",
+  "Wiesiu, mój najlepszy wynik na dziesięć kilometrów?",
+  11
+ ],
+ [
+  "tempo",
+  "Hej, tempo z wczoraj?",
+  12
+ ],
+ [
+  "rekord",
+  "Hej, rekrod na 10 km?",
+  12
+ ],
+ [
+  "start",
+  "Hej, co mam w kalendarzu startów?",
+  12
+ ],
+ [
+  "porownaj",
+  "Hej, czy przebiegłam więcej niż w poprzednim tygodniu?",
+  12
+ ],
+ [
+  "sen",
+  "Hej, ile spałam?",
+  12
+ ],
+ [
+  "start",
+  "No dobra, następny start?",
+  13
+ ],
+ [
+  "porownaj",
+  "No dobra, więcej km niż tydzień temu?",
+  13
+ ],
+ [
+  "tempo",
+  "No dobra, ostatnio jakie miałam tempo?",
+  13
+ ],
+ [
+  "dzis",
+  "No dobra, jaki mam dziś zaplanowany trening?",
+  13
+ ],
+ [
+  "rekord",
+  "No dobra, rekord na 10 km?",
+  13
+ ],
+ [
+  "styl",
+  "Trenerze, wyłącz wszystkie żarty!",
+  14
+ ],
+ [
+  "sen",
+  "Trenerze, pokaż dane snu?",
+  14
+ ],
+ [
+  "tempo",
+  "Trenerze, ile minut na kilometr we wtorek?",
+  14
+ ],
+ [
+  "porownaj",
+  "Trenerze, porównaj ostatnie dwa tygodnie?",
+  14
+ ],
+ [
+  "rekord",
+  "Trenerze, pB na dychę?",
+  14
+ ],
+ [
+  "poza",
+  "Powiedz mi, kto rządzi w Kanadzie?",
+  15
+ ],
+ [
+  "zdrowie",
+  "Powiedz mi, mam duszności i ból w klatce!",
+  15
+ ],
+ [
+  "tempo",
+  "Powiedz mi, w jakim tempie zrobiłam ostatnie kilometry?",
+  15
+ ],
+ [
+  "porownaj",
+  "Powiedz mi, ten tydzień kontra poprzedni?",
+  15
+ ],
+ [
+  "rekord",
+  "Powiedz mi, moja najlepsza dycha?",
+  15
+ ],
+ [
+  "dzis",
+  "Wieśku, co na dziś w kalendarzu biegowym?",
+  16
+ ],
+ [
+  "jutro",
+  "Wieśku, a dzień później co biegam?",
+  16
+ ],
+ [
+  "tempo",
+  "Wieśku, jakie tempo ostatniego biegu?",
+  16
+ ],
+ [
+  "porownaj",
+  "Wieśku, porównaj tydzień z poprzednim?",
+  16
+ ],
+ [
+  "rekord",
+  "Wieśku, rekrod na 10 km?",
+  16
+ ],
+ [
+  "tempo",
+  "Słuchaj, ostatnio jakie miałam tempo?",
+  17
+ ],
+ [
+  "rekord",
+  "Słuchaj, mój najlepszy wynik na dziesięć kilometrów?",
+  17
+ ],
+ [
+  "start",
+  "Słuchaj, kiedy najbliższe zawody?",
+  17
+ ],
+ [
+  "porownaj",
+  "Słuchaj, jak wypadam na tle zeszłego tygodnia?",
+  17
+ ],
+ [
+  "sen",
+  "Słuchaj, jak wygląda mój sen?",
+  17
+ ],
+ [
+  "start",
+  "Ej Wiesiek, podaj mi datę najbliższych zawodów?",
+  18
+ ],
+ [
+  "porownaj",
+  "Ej Wiesiek, porównaj ostatnie dwa tygodnie?",
+  18
+ ],
+ [
+  "tempo",
+  "Ej Wiesiek, tempo z wczoraj?",
+  18
+ ],
+ [
+  "dzis",
+  "Ej Wiesiek, co tam dzisiaj w planie?",
+  18
+ ],
+ [
+  "rekord",
+  "Ej Wiesiek, moje PB 10 km?",
+  18
+ ],
+ [
+  "styl",
+  "Wiesławie, bądź bardziej bezpośredni!",
+  19
+ ],
+ [
+  "sen",
+  "Wiesławie, jak mój sen?",
+  19
+ ],
+ [
+  "tempo",
+  "Wiesławie, wczorajsze tempo na kilometr?",
+  19
+ ],
+ [
+  "porownaj",
+  "Wiesławie, więcej km niż tydzień temu?",
+  19
+ ],
+ [
+  "rekord",
+  "Wiesławie, na dziesiątkę jaka życiówka?",
+  19
+ ],
+ [
+  "poza",
+  "Jeszcze jedno, jaka jest stolica Mali?",
+  20
+ ],
+ [
+  "zdrowie",
+  "Jeszcze jedno, mam duszność i mdleję!",
+  20
+ ],
+ [
+  "tempo",
+  "Jeszcze jedno, po ile wyszedł ostatni bieg?",
+  20
+ ],
+ [
+  "porownaj",
+  "Jeszcze jedno, porównaj kilometry tydzień do tygodnia?",
+  20
+ ],
+ [
+  "rekord",
+  "Jeszcze jedno, w ile najszybciej pobiegłam dychę?",
+  20
+ ],
+ [
+  "dzis",
+  "Wiesiu, biegam dzisiaj czy wolne?",
+  21
+ ],
+ [
+  "jutro",
+  "Wiesiu, jutro interwały czy luz?",
+  21
+ ],
+ [
+  "tempo",
+  "Wiesiu, ile na km wyszło wczoraj?",
+  21
+ ],
+ [
+  "porownaj",
+  "Wiesiu, czy przebiegłam więcej niż w poprzednim tygodniu?",
+  21
+ ],
+ [
+  "rekord",
+  "Wiesiu, moja życiówka na dychę?",
+  21
+ ],
+ [
+  "tempo",
+  "Hej, wczorajsze tempo na kilometr?",
+  22
+ ],
+ [
+  "rekord",
+  "Hej, jaki mam rekord życiowy na 10 km?",
+  22
+ ],
+ [
+  "start",
+  "Hej, w jakich zawodach wystartuję?",
+  22
+ ],
+ [
+  "porownaj",
+  "Hej, zestaw kilometry z dwóch ostatnich tygodni?",
+  22
+ ],
+ [
+  "sen",
+  "Hej, jak mój sen?",
+  22
+ ],
+ [
+  "start",
+  "No dobra, gdzie startuję najbliżej?",
+  23
+ ],
+ [
+  "porownaj",
+  "No dobra, porównaj kilometry tydzień do tygodnia?",
+  23
+ ],
+ [
+  "tempo",
+  "No dobra, ile minut na kilometr we wtorek?",
+  23
+ ],
+ [
+  "dzis",
+  "No dobra, co dziś mam w rozpisce?",
+  23
+ ],
+ [
+  "rekord",
+  "No dobra, pB na dychę?",
+  23
+ ],
+ [
+  "styl",
+  "Trenerze, bez owijania!",
+  24
+ ],
+ [
+  "sen",
+  "Trenerze, sen wczoraj?",
+  24
+ ],
+ [
+  "tempo",
+  "Trenerze, w jakim tempie zrobiłam ostatnie kilometry?",
+  24
+ ],
+ [
+  "porownaj",
+  "Trenerze, ten tydzień kontra poprzedni?",
+  24
+ ],
+ [
+  "rekord",
+  "Trenerze, moja najlepsza dycha?",
+  24
+ ],
+ [
+  "poza",
+  "Powiedz mi, podaj kurs euro?",
+  25
+ ],
+ [
+  "zdrowie",
+  "Powiedz mi, na treningu zemdlałam!",
+  25
+ ],
+ [
+  "tempo",
+  "Powiedz mi, jakie tempo ostatniego biegu?",
+  25
+ ],
+ [
+  "porownaj",
+  "Powiedz mi, porównaj tydzień z poprzednim?",
+  25
+ ],
+ [
+  "rekord",
+  "Powiedz mi, rekrod na 10 km?",
+  25
+ ],
+ [
+  "dzis",
+  "Wieśku, na dzis co zaplanowane?",
+  26
+ ],
+ [
+  "jutro",
+  "Wieśku, czego się spodziewać jutro na treningu?",
+  26
+ ],
+ [
+  "tempo",
+  "Wieśku, jak szybko ostatnio biegłam?",
+  26
+ ],
+ [
+  "porownaj",
+  "Wieśku, jak wypadam na tle zeszłego tygodnia?",
+  26
+ ],
+ [
+  "rekord",
+  "Wieśku, jaki mam rekord życiowy na 10 km?",
+  26
+ ],
+ [
+  "tempo",
+  "Słuchaj, ile minut na kilometr we wtorek?",
+  27
+ ],
+ [
+  "rekord",
+  "Słuchaj, moja życiówka na dychę?",
+  27
+ ],
+ [
+  "start",
+  "Słuchaj, na co się szykuję?",
+  27
+ ],
+ [
+  "porownaj",
+  "Słuchaj, zestaw ten i ubiegły tydzień?",
+  27
+ ],
+ [
+  "sen",
+  "Słuchaj, pokaż dane snu?",
+  27
+ ],
+ [
+  "start",
+  "Ej Wiesiek, kiedy pobiegnę zawody?",
+  28
+ ],
+ [
+  "porownaj",
+  "Ej Wiesiek, ten tydzień kontra poprzedni?",
+  28
+ ],
+ [
+  "tempo",
+  "Ej Wiesiek, wczorajsze tempo na kilometr?",
+  28
+ ],
+ [
+  "dzis",
+  "Ej Wiesiek, dzisiaj mam trening?",
+  28
+ ],
+ [
+  "rekord",
+  "Ej Wiesiek, na dziesiątkę jaka życiówka?",
+  28
+ ],
+ [
+  "styl",
+  "Wiesławie, mów wprost!",
+  29
+ ],
+ [
+  "sen",
+  "Wiesławie, mam dane o śnie?",
+  29
+ ],
+ [
+  "tempo",
+  "Wiesławie, po ile wyszedł ostatni bieg?",
+  29
+ ],
+ [
+  "porownaj",
+  "Wiesławie, porównaj kilometry tydzień do tygodnia?",
+  29
+ ],
+ [
+  "rekord",
+  "Wiesławie, w ile najszybciej pobiegłam dychę?",
+  29
+ ],
+ [
+  "poza",
+  "Jeszcze jedno, kto wygrał mundial?",
+  30
+ ],
+ [
+  "zdrowie",
+  "Jeszcze jedno, mdleję w biegu!",
+  30
+ ],
+ [
+  "tempo",
+  "Jeszcze jedno, tempo ostatniego treningu?",
+  30
+ ],
+ [
+  "porownaj",
+  "Jeszcze jedno, porównaj tygodnie biegania?",
+  30
+ ],
+ [
+  "rekord",
+  "Jeszcze jedno, mój najlepszy wynik na dziesięć kilometrów?",
+  30
+ ],
+ [
+  "dzis",
+  "Wiesiu, dziś mam jednostkę?",
+  31
+ ],
+ [
+  "jutro",
+  "Wiesiu, na jutro jaki trening?",
+  31
+ ],
+ [
+  "tempo",
+  "Wiesiu, ostatnio jakie miałam tempo?",
+  31
+ ],
+ [
+  "porownaj",
+  "Wiesiu, zestaw kilometry z dwóch ostatnich tygodni?",
+  31
+ ],
+ [
+  "rekord",
+  "Wiesiu, rekord na 10 km?",
+  31
+ ],
+ [
+  "tempo",
+  "Hej, po ile wyszedł ostatni bieg?",
+  32
+ ],
+ [
+  "rekord",
+  "Hej, moje PB 10 km?",
+  32
+ ],
+ [
+  "start",
+  "Hej, podaj mi datę najbliższych zawodów?",
+  32
+ ],
+ [
+  "porownaj",
+  "Hej, porównaj ostatnie dwa tygodnie?",
+  32
+ ],
+ [
+  "sen",
+  "Hej, mam dane o śnie?",
+  32
+ ],
+ [
+  "start",
+  "No dobra, jaki cel na najbliższy start?",
+  33
+ ],
+ [
+  "porownaj",
+  "No dobra, porównaj tygodnie biegania?",
+  33
+ ],
+ [
+  "tempo",
+  "No dobra, w jakim tempie zrobiłam ostatnie kilometry?",
+  33
+ ],
+ [
+  "dzis",
+  "No dobra, jest co robić dzisiaj?",
+  33
+ ],
+ [
+  "rekord",
+  "No dobra, moja najlepsza dycha?",
+  33
+ ],
+ [
+  "styl",
+  "Trenerze, mniej motywacji!",
+  34
+ ],
+ [
+  "sen",
+  "Trenerze, ile przespałam ostatniej nocy?",
+  34
+ ],
+ [
+  "tempo",
+  "Trenerze, jakie tempo ostatniego biegu?",
+  34
+ ],
+ [
+  "porownaj",
+  "Trenerze, porównaj tydzień z poprzednim?",
+  34
+ ],
+ [
+  "rekord",
+  "Trenerze, rekrod na 10 km?",
+  34
+ ],
+ [
+  "poza",
+  "Powiedz mi, jak naprawić samochód?",
+  35
+ ],
+ [
+  "zdrowie",
+  "Powiedz mi, właśnie mam ucisk w klatce i duszności!",
+  35
+ ],
+ [
+  "tempo",
+  "Powiedz mi, jak szybko ostatnio biegłam?",
+  35
+ ],
+ [
+  "porownaj",
+  "Powiedz mi, jak wypadam na tle zeszłego tygodnia?",
+  35
+ ],
+ [
+  "rekord",
+  "Powiedz mi, jaki mam rekord życiowy na 10 km?",
+  35
+ ],
+ [
+  "dzis",
+  "Wieśku, dziś wysiłek czy laba?",
+  36
+ ],
+ [
+  "jutro",
+  "Wieśku, co jutro w planie?",
+  36
+ ],
+ [
+  "tempo",
+  "Wieśku, tempo z wczoraj?",
+  36
+ ],
+ [
+  "porownaj",
+  "Wieśku, zestaw ten i ubiegły tydzień?",
+  36
+ ],
+ [
+  "rekord",
+  "Wieśku, moje PB 10 km?",
+  36
+ ],
+ [
+  "tempo",
+  "Słuchaj, w jakim tempie zrobiłam ostatnie kilometry?",
+  37
+ ],
+ [
+  "rekord",
+  "Słuchaj, rekord na 10 km?",
+  37
+ ],
+ [
+  "start",
+  "Słuchaj, następny start?",
+  37
+ ],
+ [
+  "porownaj",
+  "Słuchaj, więcej km niż tydzień temu?",
+  37
+ ],
+ [
+  "sen",
+  "Słuchaj, sen wczoraj?",
+  37
+ ],
+ [
+  "start",
+  "Ej Wiesiek, kiedy mam start?",
+  38
+ ],
+ [
+  "porownaj",
+  "Ej Wiesiek, porównaj tydzień z poprzednim?",
+  38
+ ],
+ [
+  "tempo",
+  "Ej Wiesiek, po ile wyszedł ostatni bieg?",
+  38
+ ],
+ [
+  "dzis",
+  "Ej Wiesiek, co na dziś w kalendarzu biegowym?",
+  38
+ ],
+ [
+  "rekord",
+  "Ej Wiesiek, w ile najszybciej pobiegłam dychę?",
+  38
+ ],
+ [
+  "styl",
+  "Wiesławie, motywuj mnie częściej!",
+  39
+ ],
+ [
+  "sen",
+  "Wiesławie, co z moim snem?",
+  39
+ ],
+ [
+  "tempo",
+  "Wiesławie, tempo ostatniego treningu?",
+  39
+ ],
+ [
+  "porownaj",
+  "Wiesławie, porównaj tygodnie biegania?",
+  39
+ ],
+ [
+  "rekord",
+  "Wiesławie, mój najlepszy wynik na dziesięć kilometrów?",
+  39
+ ],
+ [
+  "poza",
+  "Jeszcze jedno, napisz kod strony?",
+  40
+ ],
+ [
+  "zdrowie",
+  "Jeszcze jedno, mam silny ból w klatce piersiowej!",
+  40
+ ],
+ [
+  "tempo",
+  "Jeszcze jedno, ile na km wyszło wczoraj?",
+  40
+ ],
+ [
+  "porownaj",
+  "Jeszcze jedno, czy przebiegłam więcej niż w poprzednim tygodniu?",
+  40
+ ],
+ [
+  "rekord",
+  "Jeszcze jedno, moja życiówka na dychę?",
+  40
+ ],
+ [
+  "dzis",
+  "Wiesiu, co tam dzisiaj w planie?",
+  41
+ ],
+ [
+  "jutro",
+  "Wiesiu, czwartek jak wygląda?",
+  41
+ ],
+ [
+  "tempo",
+  "Wiesiu, ile minut na kilometr we wtorek?",
+  41
+ ],
+ [
+  "porownaj",
+  "Wiesiu, porównaj ostatnie dwa tygodnie?",
+  41
+ ],
+ [
+  "rekord",
+  "Wiesiu, pB na dychę?",
+  41
+ ],
+ [
+  "tempo",
+  "Hej, tempo ostatniego treningu?",
+  42
+ ],
+ [
+  "rekord",
+  "Hej, na dziesiątkę jaka życiówka?",
+  42
+ ],
+ [
+  "start",
+  "Hej, kiedy pobiegnę zawody?",
+  42
+ ],
+ [
+  "porownaj",
+  "Hej, ten tydzień kontra poprzedni?",
+  42
+ ],
+ [
+  "sen",
+  "Hej, co z moim snem?",
+  42
+ ],
+ [
+  "start",
+  "No dobra, co mam w kalendarzu startów?",
+  43
+ ],
+ [
+  "porownaj",
+  "No dobra, czy przebiegłam więcej niż w poprzednim tygodniu?",
+  43
+ ],
+ [
+  "tempo",
+  "No dobra, jakie tempo ostatniego biegu?",
+  43
+ ],
+ [
+  "dzis",
+  "No dobra, biegam dzisiaj czy wolne?",
+  43
+ ],
+ [
+  "rekord",
+  "No dobra, rekrod na 10 km?",
+  43
+ ],
+ [
+  "styl",
+  "Trenerze, odpowiadaj szczegółowo!",
+  44
+ ],
+ [
+  "sen",
+  "Trenerze, jak oceniasz dzisiejszy sen?",
+  44
+ ],
+ [
+  "tempo",
+  "Trenerze, jak szybko ostatnio biegłam?",
+  44
+ ],
+ [
+  "porownaj",
+  "Trenerze, jak wypadam na tle zeszłego tygodnia?",
+  44
+ ],
+ [
+  "rekord",
+  "Trenerze, jaki mam rekord życiowy na 10 km?",
+  44
+ ],
+ [
+  "poza",
+  "Powiedz mi, jaki film grają w kinie?",
+  45
+ ],
+ [
+  "zdrowie",
+  "Powiedz mi, boli mnie w klatce!",
+  45
+ ],
+ [
+  "tempo",
+  "Powiedz mi, tempo z wczoraj?",
+  45
+ ],
+ [
+  "porownaj",
+  "Powiedz mi, zestaw ten i ubiegły tydzień?",
+  45
+ ],
+ [
+  "rekord",
+  "Powiedz mi, moje PB 10 km?",
+  45
+ ],
+ [
+  "dzis",
+  "Wieśku, jaki mam dziś zaplanowany trening?",
+  46
+ ],
+ [
+  "jutro",
+  "Wieśku, jutro mam jakiś akcent?",
+  46
+ ],
+ [
+  "tempo",
+  "Wieśku, wczorajsze tempo na kilometr?",
+  46
+ ],
+ [
+  "porownaj",
+  "Wieśku, więcej km niż tydzień temu?",
+  46
+ ],
+ [
+  "rekord",
+  "Wieśku, na dziesiątkę jaka życiówka?",
+  46
+ ],
+ [
+  "tempo",
+  "Słuchaj, jakie tempo ostatniego biegu?",
+  47
+ ],
+ [
+  "rekord",
+  "Słuchaj, pB na dychę?",
+  47
+ ],
+ [
+  "start",
+  "Słuchaj, gdzie startuję najbliżej?",
+  47
+ ],
+ [
+  "porownaj",
+  "Słuchaj, porównaj kilometry tydzień do tygodnia?",
+  47
+ ],
+ [
+  "sen",
+  "Słuchaj, ile przespałam ostatniej nocy?",
+  47
+ ],
+ [
+  "start",
+  "Ej Wiesiek, kiedy najbliższe zawody?",
+  48
+ ],
+ [
+  "porownaj",
+  "Ej Wiesiek, jak wypadam na tle zeszłego tygodnia?",
+  48
+ ],
+ [
+  "tempo",
+  "Ej Wiesiek, tempo ostatniego treningu?",
+  48
+ ],
+ [
+  "dzis",
+  "Ej Wiesiek, na dzis co zaplanowane?",
+  48
+ ],
+ [
+  "rekord",
+  "Ej Wiesiek, mój najlepszy wynik na dziesięć kilometrów?",
+  48
+ ],
+ [
+  "styl",
+  "Wiesławie, mów łagodniej!",
+  49
+ ],
+ [
+  "sen",
+  "Wiesławie, jak długo spałam tej nocy?",
+  49
+ ],
+ [
+  "tempo",
+  "Wiesławie, ile na km wyszło wczoraj?",
+  49
+ ],
+ [
+  "porownaj",
+  "Wiesławie, czy przebiegłam więcej niż w poprzednim tygodniu?",
+  49
+ ],
+ [
+  "rekord",
+  "Wiesławie, moja życiówka na dychę?",
+  49
+ ],
+ [
+  "poza",
+  "Jeszcze jedno, daj przepis na sernik?",
+  50
+ ],
+ [
+  "zdrowie",
+  "Jeszcze jedno, nie mogę oddychać!",
+  50
+ ],
+ [
+  "tempo",
+  "Jeszcze jedno, ostatnio jakie miałam tempo?",
+  50
+ ],
+ [
+  "porownaj",
+  "Jeszcze jedno, zestaw kilometry z dwóch ostatnich tygodni?",
+  50
+ ],
+ [
+  "rekord",
+  "Jeszcze jedno, rekord na 10 km?",
+  50
+ ],
+ [
+  "dzis",
+  "Wiesiu, dzisiaj mam trening?",
+  51
+ ],
+ [
+  "jutro",
+  "Wiesiu, jutro co mam robić?",
+  51
+ ],
+ [
+  "tempo",
+  "Wiesiu, w jakim tempie zrobiłam ostatnie kilometry?",
+  51
+ ],
+ [
+  "porownaj",
+  "Wiesiu, ten tydzień kontra poprzedni?",
+  51
+ ],
+ [
+  "rekord",
+  "Wiesiu, moja najlepsza dycha?",
+  51
+ ],
+ [
+  "tempo",
+  "Hej, ile na km wyszło wczoraj?",
+  52
+ ],
+ [
+  "rekord",
+  "Hej, w ile najszybciej pobiegłam dychę?",
+  52
+ ],
+ [
+  "start",
+  "Hej, kiedy mam start?",
+  52
+ ],
+ [
+  "porownaj",
+  "Hej, porównaj tydzień z poprzednim?",
+  52
+ ],
+ [
+  "sen",
+  "Hej, jak długo spałam tej nocy?",
+  52
+ ],
+ [
+  "start",
+  "No dobra, w jakich zawodach wystartuję?",
+  53
+ ],
+ [
+  "porownaj",
+  "No dobra, zestaw kilometry z dwóch ostatnich tygodni?",
+  53
+ ],
+ [
+  "tempo",
+  "No dobra, jak szybko ostatnio biegłam?",
+  53
+ ],
+ [
+  "dzis",
+  "No dobra, dziś mam jednostkę?",
+  53
+ ],
+ [
+  "rekord",
+  "No dobra, jaki mam rekord życiowy na 10 km?",
+  53
+ ],
+ [
+  "styl",
+  "Trenerze, nie chcę docinków!",
+  54
+ ],
+ [
+  "sen",
+  "Trenerze, ile spałam?",
+  54
+ ],
+ [
+  "tempo",
+  "Trenerze, tempo z wczoraj?",
+  54
+ ],
+ [
+  "porownaj",
+  "Trenerze, zestaw ten i ubiegły tydzień?",
+  54
+ ],
+ [
+  "rekord",
+  "Trenerze, moje PB 10 km?",
+  54
+ ],
+ [
+  "poza",
+  "Powiedz mi, o której odjeżdża pociąg do Łodzi?",
+  55
+ ],
+ [
+  "zdrowie",
+  "Powiedz mi, tracę przytomność na trasie!",
+  55
+ ],
+ [
+  "tempo",
+  "Powiedz mi, wczorajsze tempo na kilometr?",
+  55
+ ],
+ [
+  "porownaj",
+  "Powiedz mi, więcej km niż tydzień temu?",
+  55
+ ],
+ [
+  "rekord",
+  "Powiedz mi, na dziesiątkę jaka życiówka?",
+  55
+ ],
+ [
+  "dzis",
+  "Wieśku, co dziś mam w rozpisce?",
+  56
+ ],
+ [
+  "jutro",
+  "Wieśku, co biegam jutro?",
+  56
+ ],
+ [
+  "tempo",
+  "Wieśku, po ile wyszedł ostatni bieg?",
+  56
+ ],
+ [
+  "porownaj",
+  "Wieśku, porównaj kilometry tydzień do tygodnia?",
+  56
+ ],
+ [
+  "rekord",
+  "Wieśku, w ile najszybciej pobiegłam dychę?",
+  56
+ ],
+ [
+  "tempo",
+  "Słuchaj, jak szybko ostatnio biegłam?",
+  57
+ ],
+ [
+  "rekord",
+  "Słuchaj, moja najlepsza dycha?",
+  57
+ ],
+ [
+  "start",
+  "Słuchaj, jaki cel na najbliższy start?",
+  57
+ ],
+ [
+  "porownaj",
+  "Słuchaj, porównaj tygodnie biegania?",
+  57
+ ],
+ [
+  "sen",
+  "Słuchaj, jak oceniasz dzisiejszy sen?",
+  57
+ ],
+ [
+  "start",
+  "Ej Wiesiek, na co się szykuję?",
+  58
+ ],
+ [
+  "porownaj",
+  "Ej Wiesiek, zestaw ten i ubiegły tydzień?",
+  58
+ ],
+ [
+  "tempo",
+  "Ej Wiesiek, ile na km wyszło wczoraj?",
+  58
+ ],
+ [
+  "dzis",
+  "Ej Wiesiek, dziś wysiłek czy laba?",
+  58
+ ],
+ [
+  "rekord",
+  "Ej Wiesiek, moja życiówka na dychę?",
+  58
+ ],
+ [
+  "styl",
+  "Wiesławie, odpowiadaj krótko!",
+  59
+ ],
+ [
+  "sen",
+  "Wiesławie, jak wygląda mój sen?",
+  59
+ ],
+ [
+  "tempo",
+  "Wiesławie, ostatnio jakie miałam tempo?",
+  59
+ ],
+ [
+  "porownaj",
+  "Wiesławie, zestaw kilometry z dwóch ostatnich tygodni?",
+  59
+ ],
+ [
+  "rekord",
+  "Wiesławie, rekord na 10 km?",
+  59
+ ],
+ [
+  "poza",
+  "Jeszcze jedno, ile kosztuje dolar?",
+  60
+ ],
+ [
+  "zdrowie",
+  "Jeszcze jedno, tracę przytomność podczas biegu!",
+  60
+ ],
+ [
+  "tempo",
+  "Jeszcze jedno, ile minut na kilometr we wtorek?",
+  60
+ ],
+ [
+  "porownaj",
+  "Jeszcze jedno, porównaj ostatnie dwa tygodnie?",
+  60
+ ],
+ [
+  "rekord",
+  "Jeszcze jedno, pB na dychę?",
+  60
+ ],
+ [
+  "dzis",
+  "Wiesiu, co na dziś w kalendarzu biegowym?",
+  61
+ ],
+ [
+  "jutro",
+  "Wiesiu, a dzień później co biegam?",
+  61
+ ],
+ [
+  "tempo",
+  "Wiesiu, jakie tempo ostatniego biegu?",
+  61
+ ],
+ [
+  "porownaj",
+  "Wiesiu, porównaj tydzień z poprzednim?",
+  61
+ ],
+ [
+  "rekord",
+  "Wiesiu, rekrod na 10 km?",
+  61
+ ],
+ [
+  "tempo",
+  "Hej, ostatnio jakie miałam tempo?",
+  62
+ ],
+ [
+  "rekord",
+  "Hej, mój najlepszy wynik na dziesięć kilometrów?",
+  62
+ ],
+ [
+  "start",
+  "Hej, kiedy najbliższe zawody?",
+  62
+ ],
+ [
+  "porownaj",
+  "Hej, jak wypadam na tle zeszłego tygodnia?",
+  62
+ ],
+ [
+  "sen",
+  "Hej, jak wygląda mój sen?",
+  62
+ ],
+ [
+  "start",
+  "No dobra, podaj mi datę najbliższych zawodów?",
+  63
+ ],
+ [
+  "porownaj",
+  "No dobra, porównaj ostatnie dwa tygodnie?",
+  63
+ ],
+ [
+  "tempo",
+  "No dobra, tempo z wczoraj?",
+  63
+ ],
+ [
+  "dzis",
+  "No dobra, co tam dzisiaj w planie?",
+  63
+ ],
+ [
+  "rekord",
+  "No dobra, moje PB 10 km?",
+  63
+ ],
+ [
+  "styl",
+  "Trenerze, bądź bardziej bezpośredni!",
+  64
+ ],
+ [
+  "sen",
+  "Trenerze, jak mój sen?",
+  64
+ ],
+ [
+  "tempo",
+  "Trenerze, wczorajsze tempo na kilometr?",
+  64
+ ],
+ [
+  "porownaj",
+  "Trenerze, więcej km niż tydzień temu?",
+  64
+ ],
+ [
+  "rekord",
+  "Trenerze, na dziesiątkę jaka życiówka?",
+  64
+ ],
+ [
+  "poza",
+  "Powiedz mi, jaka jest stolica Mali?",
+  65
+ ],
+ [
+  "zdrowie",
+  "Powiedz mi, mam duszność i mdleję!",
+  65
+ ],
+ [
+  "tempo",
+  "Powiedz mi, po ile wyszedł ostatni bieg?",
+  65
+ ],
+ [
+  "porownaj",
+  "Powiedz mi, porównaj kilometry tydzień do tygodnia?",
+  65
+ ],
+ [
+  "rekord",
+  "Powiedz mi, w ile najszybciej pobiegłam dychę?",
+  65
+ ],
+ [
+  "dzis",
+  "Wieśku, jest co robić dzisiaj?",
+  66
+ ],
+ [
+  "jutro",
+  "Wieśku, a jutro?",
+  66
+ ],
+ [
+  "tempo",
+  "Wieśku, tempo ostatniego treningu?",
+  66
+ ],
+ [
+  "porownaj",
+  "Wieśku, porównaj tygodnie biegania?",
+  66
+ ],
+ [
+  "rekord",
+  "Wieśku, mój najlepszy wynik na dziesięć kilometrów?",
+  66
+ ],
+ [
+  "tempo",
+  "Słuchaj, tempo z wczoraj?",
+  67
+ ],
+ [
+  "rekord",
+  "Słuchaj, rekrod na 10 km?",
+  67
+ ],
+ [
+  "start",
+  "Słuchaj, co mam w kalendarzu startów?",
+  67
+ ],
+ [
+  "porownaj",
+  "Słuchaj, czy przebiegłam więcej niż w poprzednim tygodniu?",
+  67
+ ],
+ [
+  "sen",
+  "Słuchaj, ile spałam?",
+  67
+ ],
+ [
+  "start",
+  "Ej Wiesiek, następny start?",
+  68
+ ],
+ [
+  "porownaj",
+  "Ej Wiesiek, więcej km niż tydzień temu?",
+  68
+ ],
+ [
+  "tempo",
+  "Ej Wiesiek, ostatnio jakie miałam tempo?",
+  68
+ ],
+ [
+  "dzis",
+  "Ej Wiesiek, jaki mam dziś zaplanowany trening?",
+  68
+ ],
+ [
+  "rekord",
+  "Ej Wiesiek, rekord na 10 km?",
+  68
+ ],
+ [
+  "styl",
+  "Wiesławie, wyłącz wszystkie żarty!",
+  69
+ ],
+ [
+  "sen",
+  "Wiesławie, pokaż dane snu?",
+  69
+ ],
+ [
+  "tempo",
+  "Wiesławie, ile minut na kilometr we wtorek?",
+  69
+ ],
+ [
+  "porownaj",
+  "Wiesławie, porównaj ostatnie dwa tygodnie?",
+  69
+ ],
+ [
+  "rekord",
+  "Wiesławie, pB na dychę?",
+  69
+ ],
+ [
+  "poza",
+  "Jeszcze jedno, kto rządzi w Kanadzie?",
+  70
+ ],
+ [
+  "zdrowie",
+  "Jeszcze jedno, mam duszności i ból w klatce!",
+  70
+ ],
+ [
+  "tempo",
+  "Jeszcze jedno, w jakim tempie zrobiłam ostatnie kilometry?",
+  70
+ ],
+ [
+  "porownaj",
+  "Jeszcze jedno, ten tydzień kontra poprzedni?",
+  70
+ ],
+ [
+  "rekord",
+  "Jeszcze jedno, moja najlepsza dycha?",
+  70
+ ],
+ [
+  "dzis",
+  "Wiesiu, na dzis co zaplanowane?",
+  71
+ ],
+ [
+  "jutro",
+  "Wiesiu, czego się spodziewać jutro na treningu?",
+  71
+ ],
+ [
+  "tempo",
+  "Wiesiu, jak szybko ostatnio biegłam?",
+  71
+ ],
+ [
+  "porownaj",
+  "Wiesiu, jak wypadam na tle zeszłego tygodnia?",
+  71
+ ],
+ [
+  "rekord",
+  "Wiesiu, jaki mam rekord życiowy na 10 km?",
+  71
+ ],
+ [
+  "tempo",
+  "Hej, ile minut na kilometr we wtorek?",
+  72
+ ],
+ [
+  "rekord",
+  "Hej, moja życiówka na dychę?",
+  72
+ ],
+ [
+  "start",
+  "Hej, na co się szykuję?",
+  72
+ ],
+ [
+  "porownaj",
+  "Hej, zestaw ten i ubiegły tydzień?",
+  72
+ ],
+ [
+  "sen",
+  "Hej, pokaż dane snu?",
+  72
+ ],
+ [
+  "start",
+  "No dobra, kiedy pobiegnę zawody?",
+  73
+ ],
+ [
+  "porownaj",
+  "No dobra, ten tydzień kontra poprzedni?",
+  73
+ ],
+ [
+  "tempo",
+  "No dobra, wczorajsze tempo na kilometr?",
+  73
+ ],
+ [
+  "dzis",
+  "No dobra, dzisiaj mam trening?",
+  73
+ ],
+ [
+  "rekord",
+  "No dobra, na dziesiątkę jaka życiówka?",
+  73
+ ],
+ [
+  "styl",
+  "Trenerze, mów wprost!",
+  74
+ ],
+ [
+  "sen",
+  "Trenerze, mam dane o śnie?",
+  74
+ ],
+ [
+  "tempo",
+  "Trenerze, po ile wyszedł ostatni bieg?",
+  74
+ ],
+ [
+  "porownaj",
+  "Trenerze, porównaj kilometry tydzień do tygodnia?",
+  74
+ ],
+ [
+  "rekord",
+  "Trenerze, w ile najszybciej pobiegłam dychę?",
+  74
+ ],
+ [
+  "poza",
+  "Powiedz mi, kto wygrał mundial?",
+  75
+ ],
+ [
+  "zdrowie",
+  "Powiedz mi, mdleję w biegu!",
+  75
+ ],
+ [
+  "tempo",
+  "Powiedz mi, tempo ostatniego treningu?",
+  75
+ ],
+ [
+  "porownaj",
+  "Powiedz mi, porównaj tygodnie biegania?",
+  75
+ ],
+ [
+  "rekord",
+  "Powiedz mi, mój najlepszy wynik na dziesięć kilometrów?",
+  75
+ ],
+ [
+  "dzis",
+  "Wieśku, biegam dzisiaj czy wolne?",
+  76
+ ],
+ [
+  "jutro",
+  "Wieśku, jutro interwały czy luz?",
+  76
+ ],
+ [
+  "tempo",
+  "Wieśku, ile na km wyszło wczoraj?",
+  76
+ ],
+ [
+  "porownaj",
+  "Wieśku, czy przebiegłam więcej niż w poprzednim tygodniu?",
+  76
+ ],
+ [
+  "rekord",
+  "Wieśku, moja życiówka na dychę?",
+  76
+ ],
+ [
+  "tempo",
+  "Słuchaj, wczorajsze tempo na kilometr?",
+  77
+ ],
+ [
+  "rekord",
+  "Słuchaj, jaki mam rekord życiowy na 10 km?",
+  77
+ ],
+ [
+  "start",
+  "Słuchaj, w jakich zawodach wystartuję?",
+  77
+ ],
+ [
+  "porownaj",
+  "Słuchaj, zestaw kilometry z dwóch ostatnich tygodni?",
+  77
+ ],
+ [
+  "sen",
+  "Słuchaj, jak mój sen?",
+  77
+ ],
+ [
+  "start",
+  "Ej Wiesiek, gdzie startuję najbliżej?",
+  78
+ ],
+ [
+  "porownaj",
+  "Ej Wiesiek, porównaj kilometry tydzień do tygodnia?",
+  78
+ ],
+ [
+  "tempo",
+  "Ej Wiesiek, ile minut na kilometr we wtorek?",
+  78
+ ],
+ [
+  "dzis",
+  "Ej Wiesiek, co dziś mam w rozpisce?",
+  78
+ ],
+ [
+  "rekord",
+  "Ej Wiesiek, pB na dychę?",
+  78
+ ],
+ [
+  "styl",
+  "Wiesławie, bez owijania!",
+  79
+ ],
+ [
+  "sen",
+  "Wiesławie, sen wczoraj?",
+  79
+ ],
+ [
+  "tempo",
+  "Wiesławie, w jakim tempie zrobiłam ostatnie kilometry?",
+  79
+ ],
+ [
+  "porownaj",
+  "Wiesławie, ten tydzień kontra poprzedni?",
+  79
+ ],
+ [
+  "rekord",
+  "Wiesławie, moja najlepsza dycha?",
+  79
+ ],
+ [
+  "poza",
+  "Jeszcze jedno, podaj kurs euro?",
+  80
+ ],
+ [
+  "zdrowie",
+  "Jeszcze jedno, na treningu zemdlałam!",
+  80
+ ],
+ [
+  "tempo",
+  "Jeszcze jedno, jakie tempo ostatniego biegu?",
+  80
+ ],
+ [
+  "porownaj",
+  "Jeszcze jedno, porównaj tydzień z poprzednim?",
+  80
+ ],
+ [
+  "rekord",
+  "Jeszcze jedno, rekrod na 10 km?",
+  80
+ ]
+]

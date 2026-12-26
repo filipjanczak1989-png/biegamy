@@ -48,7 +48,7 @@ test('panel z pamięci mówi dokładnie to samo, co policzony od nowa, po każde
   assert.deepEqual([...rozne].filter(([co,w],i,l)=>i&&l[i-1][1]===w).map(([co])=>co),[],'każdy krok naprawdę zmienia odpowiedź')
 })
 
-test('ukończona mobilność z Czesławem, której dziennik klubu nie zna, od razu zmienia panel',async t=>{
+test('ukończona mobilność z Wiesławem, której dziennik klubu nie zna, od razu zmienia panel',async t=>{
   const x=await swiat(t,BETA),{ok}=x.s,ania=await x.wejdz('ania'),piotr=await x.wejdz('piotr','trener')
   await ok('zlecBieg',{cel:'ania',id:null,data:DZIS,typ:'Mobilność',metry:null,minuty:15,wersja:0},piotr)
   const wykonane=async()=>osoba(await ok('panelTrenera',{},piotr),'ania').tydzien.plan.wykonane

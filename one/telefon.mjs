@@ -87,7 +87,7 @@ export async function telefon({root,el,przycisk,lista,api,pokaz,pokazModul,tydzi
   el(opis,'h2',d.plan)
   el(opis,'p',d.wskazowka.nazwa)
   postac(gora,n===16?'brawo':'witaj')
-  el(root,'h2','Mobilność z Czesławem')
+  el(root,'h2','Mobilność z Wiesławem')
   el(root,'p',n===16?'Cel tygodnia osiągnięty.':n?'Wracamy do ostatniego zapisu.':'Dwie serie po osiem powtórzeń. Bez kamery.')
   start(root)
   const cel=el(root,'section','','zapis')

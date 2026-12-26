@@ -1,7 +1,7 @@
 import {readFileSync,readdirSync,existsSync} from 'node:fs'
 
 const katalog=new URL('./widoki/',import.meta.url)
-const obszary={ONE:'Wspólna aplikacja',APP:'Dzień i trening',HER:'Odznaki i wydarzenia',ORG:'Organizacje',BIZ:'Studio i trenerzy',NEXT:'Czesław',WORLD:'World',DATA:'Dane',DEV:'Urządzenia',QA:'Kontrola jakości',FLOW:'Ścieżki użytkowników',JOIN:'Integracje'}
+const obszary={ONE:'Wspólna aplikacja',APP:'Dzień i trening',HER:'Odznaki i wydarzenia',ORG:'Organizacje',BIZ:'Studio i trenerzy',NEXT:'Wiesław',WORLD:'World',DATA:'Dane',DEV:'Urządzenia',QA:'Kontrola jakości',FLOW:'Ścieżki użytkowników',JOIN:'Integracje'}
 
 export function stanModulow(tekst){
   const wynik=new Map()

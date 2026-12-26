@@ -66,7 +66,8 @@ export function formularzOceny(root,w,{el,lista,przycisk,api},odswiez){
     try{
       await api('ocenaSerii',{...id,feel:wybor?wybor.value:null,comment:pole?.value??'',wersja:poprzedni?.wersja??0,dlaTrenera:zgoda?.checked??false})
     }catch(e){
-      if(!['409','503'].includes(e.message))throw e
+      // Zapisany trening: ekran zostaje ze zdaniem, a obok jest droga do aktualnych danych (panel.mjs).
+      if(!['409','503'].includes(e.message)||e.message==='409'&&w.trening)throw e
       stan.textContent=e.message==='409'?'Wpis zmienił się. Otwórz historię ponownie przed korektą.':'Nie potwierdzono zapisu. Sprawdź historię.'
       return
     }

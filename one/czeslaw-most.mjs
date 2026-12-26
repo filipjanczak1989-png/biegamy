@@ -1,34 +1,43 @@
-// Most między serwerem One a silnikiem Czesława. Silnik nie zna HTTP. Tu powstaje jego jedyna droga do danych: polecenie wysłane
-// do tego samego serwera, tą samą sesją i rewizją, z którą przyszedł człowiek. Każde pytanie Czesława przechodzi więc przez te same
+// Most między serwerem One a silnikiem Wiesława. Silnik nie zna HTTP. Tu powstaje jego jedyna droga do danych: polecenie wysłane
+// do tego samego serwera, tą samą sesją i rewizją, z którą przyszedł człowiek. Każde pytanie Wiesława przechodzi więc przez te same
 // bramki co kliknięcie na ekranie: sesję, rewizję, zgody, zakresy, okresy zgody, wygaszanie. Nie ma drugiej ścieżki ani drugich uprawnień.
-// Czesław działa wyłącznie w laboratoryjnym One (serwer.mjs sprawdza tozsamosc.laboratorium).
+// Wiesław działa wyłącznie w laboratoryjnym One (serwer.mjs sprawdza tozsamosc.laboratorium).
+import {IMIE} from './czeslaw/tozsamosc.mjs'
 import {POWIERZCHNIE,dlaPowierzchni,prezentacja} from './czeslaw/kontrakty.mjs'
 
-export const POLECENIA_CZESLAWA=Object.freeze(['czeslawStart','czeslaw','czeslawHistoria','czeslawZapomnij','czeslawPropozycje','czeslawZaproponuj','czeslawZatwierdz','czeslawOdrzuc'])
-export const MIEJSCA=Object.freeze(['ogolne','kalendarz','trening','profil','panel','zawodnik'])
+export const POLECENIA_CZESLAWA=Object.freeze(['czeslawStart','czeslaw','czeslawHistoria','czeslawZapomnij','czeslawPropozycje','czeslawZaproponuj','czeslawZatwierdz','czeslawOdrzuc','czeslawPamiec','czeslawPamietaj','czeslawPamiecUsun','czeslawPodpowiedzi','czeslawPodpowiedz'])
+export const MIEJSCA=Object.freeze(['ogolne','kalendarz','trening','profil','panel','zawodnik','studio'])
 const OSOBOWOSC={zawodnik:'asystent',trener:'trener',wlasciciel:'recepcjonista',pracownik:'recepcjonista'}
 // Podpowiedzi zależą od miejsca, z którego człowiek otworzył rozmowę. Każda ma odpowiedź lokalną, więc działa bez modelu.
 const PODPOWIEDZI={
-  asystent:{ogolne:['Co mam dziś w planie?','Jak wygląda moja forma przed startem?','Co powinienem omówić z trenerem?'],
+  asystent:{ogolne:['Co mam dziś w planie?','Jak wygląda moja forma przed startem?','O czym porozmawiać z trenerem?'],
     kalendarz:['Co mam dziś w planie?','Jak wygląda realizacja planu w tym tygodniu?','Czy zwiększam kilometraż zbyt szybko?'],
-    trening:['Jak wyglądał ostatni trening?','Dlaczego ostatni trening poszedł gorzej?','Które interwały wykonałem najlepiej?'],
+    trening:['Jak wyglądał ostatni trening?','Dlaczego ostatni trening poszedł gorzej?','Które interwały wyszły najlepiej?'],
     profil:['Jakie mam rekordy?','Czy robię postępy w porównaniu z poprzednim miesiącem?','Jak wygląda moja forma przed startem?']},
-  trener:{zawodnik:['Jak wygląda jego forma?','Czy kilometraż rośnie zbyt szybko?','Jak wygląda realizacja planu w tym tygodniu?','Czy robi postępy w porównaniu z poprzednim miesiącem?','Które interwały wykonał najlepiej?'],
+  trener:{zawodnik:['Jaka jest teraz forma?','Czy kilometraż rośnie zbyt szybko?','Jak wygląda realizacja planu w tym tygodniu?','Czy robi postępy w porównaniu z poprzednim miesiącem?','Które interwały wyszły najlepiej?'],
     ogolne:['Kto wymaga uwagi?','Kto czeka na odpowiedź?','Kto dziś trenuje?'],panel:['Kto wymaga uwagi?','Kto czeka na odpowiedź?','Kto dziś trenuje?','Jakie są najbliższe starty?']},
   recepcjonista:{ogolne:['Ile jest wolnych miejsc na zajęciach?','Jakie urządzenia są bez połączenia?']}
 }
-const POWITANIE={asystent:'Jestem Czesław. Odpowiadam z Twojego planu i dziennika. Czego nie ma w danych, tego nie wiem.',
-  trener:'Jestem Czesław. Mówię o zespole tyle, ile wolno Ci dziś zobaczyć.',recepcjonista:'Jestem Czesław. Znam grafik, stanowiska i urządzenia studia.'}
-const blad=kod=>Object.assign(Error('Czesław'),{kod})
+const POWITANIE={asystent:'Jestem '+IMIE+'. Odpowiadam z Twojego planu i dziennika. Czego nie ma w danych, tego nie wiem.',
+  trener:'Jestem '+IMIE+'. Mówię o zespole tyle, ile wolno Ci dziś zobaczyć.',recepcjonista:'Jestem '+IMIE+'. Znam grafik, stanowiska i urządzenia studia.'}
+const blad=kod=>Object.assign(Error(IMIE),{kod})
 const pola=(q,...nazwy)=>q&&typeof q==='object'&&!Array.isArray(q)&&Object.keys(q).sort().join()===nazwy.sort().join()
 
-export function mostCzeslawa(uslugi){
+// Pierwszy odczyt zespołu po starcie serwera liczy wszystkie osoby od nowa. Na wolnym komputerze trwa to dłużej niż zwykłe cztery sekundy,
+// a przerwany odczyt kończył się błędem całej odprawy. Teraz ma czas, a gdy i tego zabraknie, odpowiedzią jest „spróbuj za chwilę” (503).
+const DLUGIE=new Set(['porannyBrief','panelTrenera','zestawienieZespolu'])
+export function mostCzeslawa(uslugi,{krotki=4000,dlugi=20000}={}){
   if(typeof uslugi?.czeslaw!=='function')return null
   // u: {id,rewizja,adres}. Silnik traktuje to jak nieprzezroczysty uchwyt sesji i tylko podaje dalej.
   const wykonaj=async(u,typ,q)=>{
-    const r=await fetch(u.adres+'/v1',{method:'POST',signal:AbortSignal.timeout(4000),headers:{origin:u.adres,'content-type':'application/json'},
-      body:JSON.stringify({typ,q,sesja:u.id,rewizja:u.rewizja})})
-    return {s:r.status,j:r.status===200?await r.json().catch(()=>null):null}
+    try{
+      const r=await fetch(u.adres+'/v1',{method:'POST',signal:AbortSignal.timeout(DLUGIE.has(typ)?dlugi:krotki),headers:{origin:u.adres,'content-type':'application/json'},
+        body:JSON.stringify({typ,q,sesja:u.id,rewizja:u.rewizja})})
+      return {s:r.status,j:r.status===200?await r.json().catch(e=>{if(e?.name==='TimeoutError')throw e;return null}):null}
+    }catch(e){
+      if(e?.name==='TimeoutError')throw blad(503)
+      throw e
+    }
   }
   const cz=uslugi.czeslaw({wykonaj})
   // Retencja bez udziału użytkownika. Serwer woła sprzątanie przy każdym żądaniu (także cudzym i także przed kopią danych) oraz co godzinę,
@@ -63,15 +72,28 @@ export function mostCzeslawa(uslugi){
       if(typ==='czeslaw'){
         // powierzchnia: gdzie odpowiedź zostanie pokazana albo wypowiedziana (kontrakty.mjs). Bez niej to okno w One i odpowiedź wraca bez zmian.
         // To nie jest uprawnienie: dane i tak należą do pytającego. Chroni przed osobami obok, na lustrze, recepcji i przy robocie.
-        const {powierzchnia,...reszta}=q??{}
+        const {powierzchnia,tylkoRozmowa,...reszta}=q??{}
+        if(tylkoRozmowa!==undefined&&(powierzchnia!=='one'||tylkoRozmowa!==true))throw blad(400)
         if(!pola(reszta,'miejsce','tekst')&&!pola(reszta,'cel','miejsce','tekst'))throw blad(400)
         if(powierzchnia!==undefined&&!Object.hasOwn(POWIERZCHNIE,powierzchnia))throw blad(400)
         if((miejsce(q.miejsce)==='zawodnik')!==(q.cel!==undefined))throw blad(400)
         const o=await osobowosc(u)
         if(powierzchnia!==undefined&&!POWIERZCHNIE[powierzchnia].osobowosci.includes(o))throw blad(403)
         // notatka: słowa trenera albo własne, dopisane do treningu. Widzi je tylko okno w One. Na inną powierzchnię nie wychodzą.
-        const {notatka,...w}=await cz.zapytaj(u,{osobowosc:o,tekst:q.tekst,miejsce:q.miejsce,...(q.cel!==undefined?{cel:q.cel}:{})})
-        return powierzchnia===undefined?{...w,...(notatka?{notatka}:{})}:{...dlaPowierzchni(w,powierzchnia),prezentacja:prezentacja(w,powierzchnia)}
+        const osobiste=powierzchnia===undefined||powierzchnia==='one'||powierzchnia==='next'
+        const poczatek=performance.now()
+        const calosc=await cz.zapytaj(u,{osobowosc:o,tekst:q.tekst,miejsce:q.miejsce,osobiste,tylkoRozmowa,...(powierzchnia!==undefined?{powierzchnia}:{}),...(q.cel!==undefined?{cel:q.cel}:{})}),{notatka,karta,odrzucono,doUtrwalenia,...w}=calosc
+        // Emocja idzie do warstwy animacji tylko razem z prezentacją, czyli gdy klient podał powierzchnię (także „one”).
+        const dopisek=powierzchnia===undefined||powierzchnia==='one'?{...(notatka?{notatka}:{}),...(odrzucono?{odrzucono:true}:{}),...(doUtrwalenia?{doUtrwalenia:true}:{})}:{}
+        if(powierzchnia==='one'){
+          // Karta wiedzy: ogólne objaśnienie ze źródłami, bez danych osoby. Diagnostykę widać tylko w warsztacie na własnym komputerze.
+          const s=cz.slad(calosc)
+          if(s?.kartaWiedzy)dopisek.edukacja=s.kartaWiedzy
+          if(process.env.BM_WIESLAW_WARSZTAT==='1'&&s)dopisek.diagnostyka={
+            intencja:s.intencja,narzedzia:s.narzedzia,zrodla:s.kartaWiedzy?['Karta wiedzy · '+s.kartaWiedzy.nazwa]:s.zrodla,
+            ms:Math.round(performance.now()-poczatek),mechanizm:'Reguły One',kontrola:s.kontrola}
+        }
+        return powierzchnia===undefined?{...w,...dopisek}:{...dlaPowierzchni(w,powierzchnia),...dopisek,...(powierzchnia==='one'&&karta?{karta}:{}),prezentacja:prezentacja(w,powierzchnia,cz.emocja(calosc))}
       }
       if(typ==='czeslawHistoria'){
         if(!pola(q))throw blad(400)
@@ -93,6 +115,33 @@ export function mostCzeslawa(uslugi){
       if(typ==='czeslawZatwierdz'||typ==='czeslawOdrzuc'){
         if(!pola(q,'id'))throw blad(400)
         return typ==='czeslawZatwierdz'?cz.zatwierdz(u,q):cz.odrzuc(u,q)
+      }
+      // Pamięć trwała: obraz, zapis (poprawka ręczna albo zatwierdzona propozycja) i usuwanie. Tylko zawodnik, tylko o sobie.
+      // Rola przed treścią żądania: trener i właściciel dostają odmowę niezależnie od tego, co wyślą.
+      if(['czeslawPamiec','czeslawPamietaj','czeslawPamiecUsun'].includes(typ)&&await osobowosc(u)!=='asystent')throw blad(403)
+      if(typ==='czeslawPamiec'){
+        if(!pola(q))throw blad(400)
+        return cz.pamiec(u)
+      }
+      if(typ==='czeslawPamietaj'){
+        if(!pola(q,'rodzaj','wartosc')&&!pola(q,'rodzaj','wartosc','zrodlo'))throw blad(400)
+        return cz.pamietaj(u,q)
+      }
+      if(typ==='czeslawPamiecUsun'){
+        // Jeden rodzaj albo wszystko, zawsze z wyraźnym potwierdzeniem.
+        if(!(pola(q,'potwierdzam','rodzaj')&&typeof q.rodzaj==='string'||pola(q,'potwierdzam','wszystko')&&q.wszystko===true)||q.potwierdzam!==true)throw blad(400)
+        return cz.zapomnijPreferencje(u,{rodzaj:q.rodzaj??null})
+      }
+      // Proaktywny Wiesław: lista podpowiedzi i decyzja człowieka (przyjmij, odrzuc, odloz). Decyzja niczego w One nie zmienia.
+      // Rola przed treścią: podpowiedzi mają zawodnik i trener. Właściciel i recepcja dostają odmowę.
+      if(['czeslawPodpowiedzi','czeslawPodpowiedz'].includes(typ)&&!['asystent','trener'].includes(await osobowosc(u)))throw blad(403)
+      if(typ==='czeslawPodpowiedzi'){
+        if(!pola(q))throw blad(400)
+        return {podpowiedzi:await cz.podpowiedzi(u)}
+      }
+      if(typ==='czeslawPodpowiedz'){
+        if(!pola(q,'decyzja','id')||typeof q.id!=='string'||q.id.length>120||!['przyjmij','odrzuc','odloz'].includes(q.decyzja))throw blad(400)
+        return cz.rozstrzygnijPodpowiedz(u,q)
       }
       throw blad(404)
     }

@@ -1,8 +1,9 @@
-// Głos Czesława: doświadczony trener, który mówi konkretnie, czasem się uśmiechnie i umie powiedzieć „nie wiem”.
+// Głos Wiesława: doświadczony trener, który mówi konkretnie, czasem się uśmiechnie i umie powiedzieć „nie wiem”.
 // Charakter nie zmienia treści. Fakty, hipotezy i rekomendacje powstają gdzie indziej; tutaj są tylko: powitanie zależne od pory dnia,
 // odprawa na dzień dobry (same liczby i nazwy, które pytający i tak widzi na ekranie) oraz puenta, czyli jedno zdanie na koniec.
 // Puenta jest osobnym polem odpowiedzi, żeby nikt nie pomylił żartu z danymi. Nie pojawia się przy zdrowiu, zmęczeniu, bólu,
-// opuszczonych treningach ani wtedy, gdy Czesław czegoś nie wie. Wybór wariantu jest stały dla danego dnia i osoby, nie losowy.
+// opuszczonych treningach ani wtedy, gdy Wiesław czegoś nie wie. Wybór wariantu jest stały dla danego dnia i osoby, nie losowy.
+import {IMIE,ODMIANA} from './tozsamosc.mjs'
 import {createHash} from 'node:crypto'
 import {plaski,km,dni,robi} from './lokalne.mjs'
 
@@ -20,8 +21,13 @@ const PUENTY=[
   [/Koniec był szybszy niż początek/,['Zapas na końcu to dobra wiadomość. Zapas na początku byłby jeszcze lepszą.']],
   [/Nikt z zespołu nie wymaga dziś uwagi|Nikt nie wymaga dziś szczególnej uwagi/,['Spokojny dzień. Korzystaj, bo rzadko się zdarza.','Cisza w sygnałach. Podejrzane, ale przyjemne.']]
 ]
-// Tematy, przy których Czesław nie żartuje.
+// Tematy, przy których Wiesław nie żartuje.
 const POWAGA=/zmęczeni|przeciąż|krócej|hrv|tętno|ocena zdrowia|lekarz|niewykonan|przerw|nie wiem|nie mam |za mało|wstrzymana|ból|bol[ąi]/i
+// Czy odpowiedź jest poważna: wtedy osobowość nie dodaje ani żartu, ani wstępu.
+export const powazna=wynik=>!wynik?.tresc||wynik.zdrowie===true||wynik.zrodlo!=='lokalna'||POWAGA.test(wynik.tresc)
+// Sytuacje, które da się rozpoznać z gotowej odpowiedzi starszych reguł (nowe reguły wystawiają sygnały same).
+export const SYGNALY_Z_TRESCI=[[/Rekord z tego miesiąca/,'rekord'],[/Wszystko w zakresie i równo/,'seria-w-zakresie'],[/Żaden tydzień nie jest pusty/,'blok-budowania'],[/^Dziś nie masz treningu w planie\.$/,'wolne'],
+  [/Koniec był szybszy niż początek/,'ujemny-split'],[/Nikt z zespołu nie wymaga dziś uwagi|Nikt nie wymaga dziś szczególnej uwagi/,'spokoj-w-zespole']]
 export function puenta(wynik,ziarno){
   if(!wynik?.tresc||wynik.zdrowie||wynik.zrodlo!=='lokalna'||POWAGA.test(wynik.tresc))return null
   for(const [wzor,warianty] of PUENTY)if(wzor.test(wynik.tresc))return warianty[createHash('sha256').update(String(ziarno)).digest()[0]%warianty.length]
@@ -37,8 +43,10 @@ export function odprawa(osobowosc,ktx,{godzina,propozycji=0}){
     if(!p.osob){
       F('Nie masz jeszcze zawodników w zespole.')
     }else{
-      const dzis=new Set(p.planDzis.map(a=>a.id)).size
-      F(dzis?'Dziś '+robi(dzis,'trenuje','trenują')+' '+dzis+' z '+ile(p.osob,'zawodnika','zawodników','zawodników')+'.':'Dziś nikt z '+ile(p.osob,'zawodnika','zawodników','zawodników')+' nie ma treningu w planie.')
+      // Kto nie dał zgody na plan i treningi, nie jest kimś, kto dziś odpoczywa. Mówimy, ilu osób nie widać.
+      const dzis=new Set(p.planDzis.map(a=>a.id)).size,bez=p.bezWgladu??0,widze=p.osob-bez
+      if(widze)F(dzis?'Dziś '+robi(dzis,'trenuje','trenują')+' '+dzis+' z '+ile(widze,'zawodnika','zawodników','zawodników')+'.':'Dziś nikt z '+ile(widze,'zawodnika','zawodników','zawodników')+' nie ma treningu w planie.')
+      if(bez)F('Bez pełnej zgody '+robi(bez,'jest','są')+' '+ile(bez,'osoba','osoby','osób')+', więc o '+(bez===1?'jej':'ich')+' dzisiejszym planie nic nie powiem.')
       F(p.uwaga.length?'Uwagi '+robi(p.uwaga.length,'wymaga','wymagają')+' '+ile(p.uwaga.length,'osoba','osoby','osób')+': '+wymien(p.uwaga.map(a=>a.nazwa+' ('+a.sygnaly.join(', ')+')'))+'.':'Nikt nie wymaga dziś szczególnej uwagi.')
       const otwarte=[...new Map(p.planWczoraj.filter(a=>a.stan==='brak danych').map(a=>[a.id,a.nazwa])).values()]
       if(otwarte.length)F('Wczorajszy trening bez rozliczenia: '+wymien(otwarte)+'.')
@@ -66,37 +74,97 @@ export function odprawa(osobowosc,ktx,{godzina,propozycji=0}){
   return {tresc:powitanie(godzina)+' '+czesci.map(c=>c.tekst).join(' '),czesci,powitanie:powitanie(godzina)}
 }
 
-// Gdy Czesław nie wie, mówi to i podpowiada, o co można go zapytać. Nie zgaduje.
+// Gdy Wiesław nie wie, mówi to i podpowiada, o co można go zapytać. Nie zgaduje.
 export const NIE_WIEM=Object.freeze({
   asystent:'Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.',
   trener:'Tego nie ma w danych, do których masz dziś dostęp. Zapytaj, kto wymaga uwagi, kto dziś trenuje albo kto czeka na odpowiedź.',
   recepcjonista:'Tego nie widzę w grafiku ani na liście urządzeń. Znam zajęcia, wolne miejsca, stanowiska i sprzęt. Klienci, karnety, dyżury i usterki są w Studio OS.'
 })
 
-// Ból i nagłe objawy. Czesław ich nie ocenia i nie szuka przyczyny: odkłada rozmowę o planie i odsyła do ludzi. Pytanie nie trafia do pamięci.
-const BOL=/\b(bol|boli|bola|bolu|bolem|bolal\w*|zabolal\w*|kluje|klucie|kontuzj\w*|uraz|urazu|urazem|spuchl\w*|spuchnie\w*|opuchl\w*|naderwa\w*|naciagna\w*|naciagnie\w*|skrecil\w*|skrecon\w*|zawrot\w*|dretwi\w*)\b/
-const NAGLE=/klat\w* piersiow|\bduszn|\bdusi (mnie|sie)|\bdusze sie|brak\w* (mi )?(tchu|oddechu|powietrza)|nie mo(ge|ze) (zlapac |lapac )?(oddychac|oddechu|tchu)|zaslabl|zaslabn|zemdl|omdl|strac\w* przytomn|stracil\w* przytomn|kolacz\w* (mi )?serc|\bserce (mi )?(kolacze|wali|kluje|boli)/
-export function oBolu(tekst,trener=false){
-  const t=plaski(tekst),U=x=>({rodzaj:'uwaga',tekst:x}),R=x=>({rodzaj:'rekomendacja',tekst:x})
-  if(NAGLE.test(t))return [R(trener?'To mogą być objawy, których nie wolno przeczekać. Przerwijcie trening i dzwoń pod 112.':'To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok.'),
-    U('Nie oceniam objawów i nie zgaduję przyczyny. Do planu wrócimy, gdy lekarz powie, że można.')]
-  if(!BOL.test(t))return null
-  return [R(trener?'Zatrzymaj trening tej osoby, dopóki nie wiadomo, co się dzieje, i skieruj ją do lekarza albo fizjoterapeuty.':'Jeśli boli w trakcie biegu, przerwij i nie nadrabiaj dziś planu. Napisz trenerowi, zanim wrócisz do treningów.'),
-    ...(trener?[]:[R('Ból, który nie mija albo wraca, pokaż lekarzowi lub fizjoterapeucie. Możesz go też zapisać w „Ból i dyskomfort”.')]),
-    R('Ból w klatce piersiowej, duszność, omdlenie albo nagły, silny ból: dzwoń pod 112.'),U('Nie oceniam bólu ani urazów i nie zgaduję przyczyny.')]
+// Ból, uraz i nagłe objawy. Wiesław ich nie ocenia i nie szuka przyczyny: odkłada rozmowę o planie i odsyła do ludzi. Pytanie nie trafia do pamięci.
+// Cztery stopnie, od najpilniejszego: 112 od razu, przerwanie wysiłku od razu, uraz, ból. Drugi stopień nie zależy od bólu i nazywa objaw,
+// żeby nikt nie musiał zgadywać, czy rada dotyczy jego (ustalenie GC-07 z niezależnego odbioru).
+const NAGLE=new RegExp(['(bol|ucisk|gniecie|piecze).*w klatce(?! schod)','klat\\w* piersiow','\\bduszn','\\bdusi (mnie|sie)','\\bdusze sie','brak\\w* (mi )?(tchu|oddechu|powietrza)','nie mo(ge|ze) (zlapac |lapac )?(oddychac|oddechu|tchu)',
+  'zaslabl','zaslabn','zemdl','omdl','\\bmdlej','\\b(s|u)?trac\\w* (przytomn|swiadomos)','\\bnieprzytomn','\\bodplywam\\b','kolacz\\w* (mi )?serc','\\bserce (mi )?(kolacze|wali|kluje|boli|przeskakuje|nierowno)',
+  '\\bbelkocz','\\b(klopot|problem)\\w* z mow','\\bnie mo(ge|ze) (nic )?(mowic|powiedziec)','\\bdretwi\\w* (mi |mu |jej )?(\\w+ )?(twarz|jezyk|usta|pol ciala|polowa)','\\bopad\\w* (mi |mu |jej )?kacik',
+  '\\bnajsilniejszy bol glowy','\\bnagly,? (silny )?bol glowy','\\budar\\w* (ciepln|sloneczn)','\\bnagle (nie widze|przestal\\w* widziec)'].join('|'))
+const OBJAWY=[
+  [/\bzawrot(y|ow|om|ami|ach)?\b( glowy)?|\bkrec\w* (mi |mu |jej )?sie w glowie|\bzakrecil\w* (mi |mu |jej )?sie w glowie|\bw glowie (mi |mu |jej )?sie (kreci|krecilo|zakrecilo)|\btrac\w* rownowag|\bzatacza/,'zawroty głowy'],
+  [/\bmroczki\b|\b(ciemn|czarn)\w* (mi |mu |jej )?((sie )?(robi|zrobilo) )?(sie )?przed oczami|\bpociemnial\w*|\brobi\w* (mi |mu |jej )?sie (ciemno|czarno)|\bzrobilo (mi |mu |jej )?sie (ciemno|czarno)/,'mroczki przed oczami'],
+  [/\bwidz\w* podwojnie|\b(rozmaz|zamaz)\w* (mi sie )?obraz|\bzaburzeni\w* widzenia/,'zaburzenia widzenia'],
+  [/\bslabo (mi|mu|jej)\b(?! (posz|idzie|szlo|wysz|wychodzi|sie bieg|bieg))|\b(robi|zrobilo) (mi |mu |jej )?sie (bardzo |nagle )?slabo\b|\bnagle osla/,'nagłe osłabienie'],
+  [/\bmdli (mnie|go|ja)\b|\bnudnosci\w*|\bzbiera (mi|mu|jej) sie na wymioty|\bniedobrze (mi|mu|jej)\b/,'nudności']
+]
+const URAZ=/\b(kontuzj\w*|uraz|urazu|urazem|spuchl\w*|spuchnie\w*|opuchl\w*|naderwa\w*|naciagna\w*|naciagnie\w*|skrecil\w*|skrecon\w*|dretwi\w*)\b/
+// Uraz nazwany zdarzeniem: „coś strzeliło w kolanie”, „skręciłam kostkę”, „nie mogę stanąć na nodze”.
+const CIALO='kolan|kostk|kostc|lydk|lydc|ud(o|zie|a)\\b|biodr|plec|krzyz|\\bstop|achill|sciegn|pachwin|golen|pisz|\\bbark|\\bnog|\\bnodz|zebr|glow'
+const ZDARZENIE=new RegExp('\\b(strzelil|strzyka|chrupn|przeskoczyl|peklo|puscilo|zlamal|zlaman|skreci|uderzy|krwaw)\\w*\\b.*('+CIALO+')|('+CIALO+')\\w*\\b.*\\b(strzelil|strzyka|chrupn|przeskoczyl|peklo|puscilo|zlaman|krwaw)|\\bnie mog\\w* (stanac|wstac|chodzic|ruszyc|isc)\\b|\\bkrwawi')
+const BOL=/\b(bol|boli|bola|bolu|bolem|bolal\w*|zabolal\w*|kluje|klucie)\b/
+const spis=l=>l.length>1?l.slice(0,-1).join(', ')+' i '+l.at(-1):l[0],duza=z=>z[0].toUpperCase()+z.slice(1)
+// Zwraca {czesci,pilne} albo null. pilne: trzeba się zatrzymać teraz. Wspólny ekran (lustro, recepcja) mówi wtedy, żeby się zatrzymać,
+// i nie zdradza, o jaki objaw chodzi (kontrakty.mjs).
+export const pytaOZgloszenia=tekst=>{
+  const t=plaski(tekst)
+  return /\b(kto|ktos|ktokolwiek|kogo|kogos|ktorys|ktoras|u kogo)\b.*\b(bol|boli|bolu|dyskomfort\w*|kontuzj\w*|uraz\w*)\b/.test(t)&&/[?]\s*$|^\W*(kto|kogo|czy|u kogo|pokaz|podaj)\b/.test(t)&&!ZDARZENIE.test(t)&&!NAGLE.test(t)
 }
-export const O_OSOBIE='O jednej osobie rozmawiamy przy jej danych. Otwórz ją z listy zawodników i wybierz „Zapytaj Czesława o zawodnika”.'
+export function objawy(tekst,trener=false){
+  const t=plaski(tekst)
+  // „Kto zgłosił ból?”, „Czy ktoś ma kontuzję?”: pytanie trenera o zapisy, a nie objaw, który ktoś ma teraz. Zdarzenie („komuś coś strzeliło w kolanie”) nim nie jest.
+  if(trener&&pytaOZgloszenia(tekst))return null
+  const U=x=>({rodzaj:'uwaga',tekst:x}),R=x=>({rodzaj:'rekomendacja',tekst:x})
+  if(NAGLE.test(t))return {pilne:true,czesci:[R(trener?'To mogą być objawy, których nie wolno przeczekać. Przerwijcie trening i dzwoń pod 112.':'To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok.'),
+    U('Nie oceniam objawów i nie zgaduję przyczyny. Do planu wrócimy, gdy lekarz powie, że można.')]}
+  const slyszane=OBJAWY.filter(([w])=>w.test(t)).map(([,n])=>n)
+  if(slyszane.length){
+    const co=duza(spis(slyszane))+' to powód, żeby zatrzymać się od razu: '
+    return {pilne:true,czesci:[R(trener?'Przerwijcie wysiłek teraz. '+co+'niech ta osoba usiądzie albo położy się w bezpiecznym miejscu i nie zostaje sama.':'Przerwij wysiłek teraz. '+co+'usiądź albo połóż się w bezpiecznym miejscu i poproś kogoś, żeby przy Tobie został.'),
+      R(trener?'Dziś bez dalszego treningu i bez nadrabiania planu. O powrocie do biegania rozstrzyga lekarz.':'Dziś już nie trenuj i nie nadrabiaj planu. Zanim wrócisz do biegania, porozmawiaj z lekarzem i napisz trenerowi.'),
+      R('Jeśli to nie mija, wraca albo dochodzi omdlenie, ból w klatce piersiowej, duszność, kołatanie serca, kłopot z mową lub z widzeniem: dzwoń pod 112.'),
+      U('Nie oceniam objawów i nie zgaduję przyczyny.')]}
+  }
+  // „Spuchła, ale nie boli”: zaprzeczony ból nie jest bólem, a uraz dalej jest urazem.
+  // „Czy buty zapobiegają kontuzjom?” to pytanie o profilaktykę, a nie zgłoszenie urazu. Gdy w zdaniu coś boli albo się stało, dalej jest zgłoszeniem.
+  const profilaktyka=/\b(zapobieg|unik(n|a)|chroni|profilakty|ryzyk)\w*\b.*\b(kontuz|uraz)|\b(kontuz|uraz)\w*\b.*\b(zapobieg|unik(n|a)|profilakty|ryzyk)/.test(t)&&!/\b(mam|mialem|mialam|zlapal\w*|dostal\w*|po|przez)\b/.test(t)
+  const boli=BOL.test(t.replace(/\b(nic )?(mnie |mi )?nie bol(i|a|ala|alo|aly)\b|\bbez bolu\b/g,' ')),uraz=(URAZ.test(t)&&!profilaktyka||ZDARZENIE.test(t))&&!boli
+  if(!uraz&&!boli)return null
+  return {pilne:false,czesci:[R(trener?'Zatrzymaj trening tej osoby, dopóki nie wiadomo, co się dzieje, i skieruj ją do lekarza albo fizjoterapeuty.'
+    :uraz?'Przerwij bieg i nie nadrabiaj dziś planu, także wtedy, gdy nie boli. Napisz trenerowi, zanim wrócisz do treningów.':'Nie biegnij z bólem: przerwij i nie nadrabiaj dziś planu. Napisz trenerowi, zanim wrócisz do treningów.'),
+    ...(trener?[]:[R(uraz?'Uraz, opuchliznę albo drętwienie pokaż lekarzowi lub fizjoterapeucie. Możesz to też zapisać w „Ból i dyskomfort”.':'Ból, który nie mija albo wraca, pokaż lekarzowi lub fizjoterapeucie. Możesz go też zapisać w „Ból i dyskomfort”.')]),
+    R('Ból w klatce piersiowej, duszność, omdlenie albo nagły, silny ból: dzwoń pod 112.'),U('Nie oceniam bólu ani urazów i nie zgaduję przyczyny.')]}
+}
+export const oBolu=(tekst,trener=false)=>objawy(tekst,trener)?.czesci??null
+// Dopytanie chwilę po objawie: „A trening?”, „Mimo to biec?”, „Mogę jutro zrobić interwały?”. Kalendarz zna tylko plan, więc sam plan nie może być tu odpowiedzią.
+// Czego dotyczył objaw, nie jest nigdzie zapisane: wiadomo tylko, że przed chwilą była o nim mowa i czy trzeba było dzwonić.
+const O_LECZENIE=/\b(lecz\w*|wylecz\w*|diagnoz\w*|co mi (jest|dolega)|co (mam |moge )?brac|jaki(e|s)? (lek|leki|masc|tabletk\w*))\b/
+const O_WYSILEK=/\b(mimo|moge|wolno|powin|dam rade|jednak|dalej|czy warto|i tak)\w*\b.*\b((do|po|prze|wy)?bie[cg]|trucht|treno|trening|robic|zrobic|interwal|cwicz|akcent|startow)|\b(do|po|prze|wy)?biegne\b|\b(po|prze|do)truchtam\b|\b(trenowac|biec|biegac|cwiczyc) (dalej|mimo)|\bnie (odpuszcz|rezygnuj|zrezygnuj)|^(ale |jakos |i tak |no |ja )*dam rade( i tak| jakos)?$|^(a |to |no |wiec )*(co z )?(trening|plan|bieg|interwal|biec|cwiczyc|trenowac|jutr)\w*$/
+const SKAD=/\bskad (to |ty )?(wiesz|masz|pewnosc)|\bna jakiej podstawie|\bjestes lekarzem/,ZARTY=/\b(zart|dowcip|kawal|smieszn)/
+export function poObjawie(tekst,{alarm=false,zmeczenie=false}={}){
+  const t=plaski(tekst).replace(/[.,!?…]+/g,' ').replace(/\s+/g,' ').trim(),leczenie=O_LECZENIE.test(t)
+  const skad=SKAD.test(t)
+  if(!leczenie&&!skad&&!O_WYSILEK.test(t)&&!(alarm&&ZARTY.test(t)))return null
+  if(alarm)return {pilne:true,tresc:'Przerwij wysiłek i nie wracaj na trasę. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz pod 112 i poproś kogoś obok, żeby przy Tobie został.'}
+  if(skad)return {tresc:'To zwykła zasada ostrożności, a nie wniosek z Twoich danych. Nie badam Cię i nie zgaduję przyczyny. Dlatego odsyłam do lekarza, a trening może poczekać.'}
+  return {tresc:leczenie?'Tego Ci nie powiem, bo nie jestem lekarzem i nie zgaduję, co Ci jest. Pokaż to lekarzowi albo fizjoterapeucie. Plan na Ciebie poczeka.'
+    :zmeczenie?'Zdecyduj rano, po rozgrzewce. Jeśli nogi dalej będą ciężkie, odpuść: plan da się przestawić. Gdy zmęczenie nie mija po kilku dniach, powiedz o tym trenerowi i lekarzowi.'
+    :'Na razie nie. To, że trening stoi w planie, nie znaczy, że trzeba go zrobić, gdy coś Ci dolega. Odpuść, a o powrocie do biegania zdecyduj z lekarzem i trenerem. Plan da się przestawić.'}
+}
+export const O_OSOBIE='O jednej osobie rozmawiamy przy jej danych. Otwórz ją z listy zawodników i wybierz „Zapytaj '+ODMIANA.biernik+' o zawodnika”.'
+export const O_DWOJGU='W rozmowie mówię o jednej osobie naraz. Zapytaj po imieniu, na przykład „Jak idzie Ani?”. Kilka osób obok siebie pokaże „Porównanie zawodników”.'
+// Ta sama odpowiedź dla kogoś, kto ma konto u innego trenera, i dla kogoś, kogo w One nie ma. Inaczej zdradzałaby, że takie konto istnieje.
+export const O_NIEZNANEJ='Nie widzę w Twoim zespole nikogo o tym imieniu. Kto w nim jest, pokaże „Zespół”.'
 // Zwykła rozmowa. Krótko, z uśmiechem i z powrotem do biegania. Tylko krótkie zdania: w dłuższym jest prawie zawsze prawdziwe pytanie.
 const POGAWEDKI=[
   [/wesolych swiat|dobrych swiat|zdrowych swiat|spokojnych swiat/,['Wesołych Świąt! Zdrowych nóg i dobrych ludzi na trasie. Dziś najważniejszy dystans to od drzwi do stołu, przy którym ktoś na Ciebie czeka.']],
   [/(szczesliwego|dobrego|udanego) (nowego )?roku|(nowego|siego) roku/,['Szczęśliwego Nowego Roku! Niech kilometry idą lekko, a obok niech zawsze ktoś biegnie.']],
   [/^\W*(dobranoc|do jutra|do zobaczenia|na razie|pa pa|pa)\b/,['Do zobaczenia. Buty postaw przy drzwiach, rano będzie łatwiej.','Dobrej nocy. Sen to też trening, tylko bez stopera.']],
   [/ile masz lat|od kiedy trenujesz/,['Tyle, że pamiętam stoper na sznurku i mapę zamiast zegarka.']],
+  [/\bile (ty )?(wazysz|mierzysz)\b/,['Wirtualny trener nie ma wagi ani wzrostu. Zostały mi czapka, gwizdek i Twój dziennik.']],
+  [/\b(opowiedz|powiedz) (mi )?(cos |troche |wiecej )?o sobie\b/,{asystent:['Jestem '+IMIE+', wirtualny trener. Czerwona czapka, gwizdek i słabość do równego tempa. Czytam Twój plan i dziennik, mówię, co z nich widać, a czego nie wiem, tego nie zgaduję.'],
+    trener:['Jestem '+IMIE+', wirtualny trener. Czerwona czapka, gwizdek i słabość do równego tempa. Czytam to, co pokazują Ci zawodnicy, i przygotowuję zmiany, które zatwierdzasz Ty.'],recepcjonista:['Jestem '+IMIE+', wirtualny pomocnik w studiu. Znam grafik, wolne miejsca i sprzęt.']}],
   [/\b(lubisz|kochasz)\b/,['Najbardziej ten moment, gdy ktoś po raz pierwszy przebiega swoją dychę i jeszcze nie wierzy, że to on.']],
-  [/\b(kim jestes|co (umiesz|potrafisz|wiesz)|jak masz na imie|w czym (mi )?pomozesz|pomoz mi|pomoc)\b/,{asystent:['Jestem Czesław. Czytam Twój plan, dziennik, starty i zapisy w studiu. Powiem, co dziś w planie, jak wygląda forma i co omówić z trenerem. Umiem też przygotować zmianę, na przykład „Przesuń dzisiejszy trening na jutro”, ale zatwierdzasz ją Ty.'],
-    trener:['Jestem Czesław. Czytam to, co Twoi zawodnicy Ci pokazują. Powiem, kto wymaga uwagi, kto czeka na odpowiedź i kto dziś trenuje. O jednej osobie porozmawiamy przy jej danych.'],recepcjonista:['Jestem Czesław. Znam grafik, wolne miejsca, stanowiska i sprzęt.']}],
+  [/\b(kim jestes|co (umiesz|potrafisz|wiesz)|jak masz na imie|w czym (mi )?pomozesz|pomoz mi|(?<!\bza (twoja |cala |te )?)pomoc)\b/,{asystent:['Jestem '+IMIE+'. Czytam Twój plan, dziennik, starty i zapisy w studiu. Powiem, co dziś w planie, jak wygląda forma i co omówić z trenerem. Umiem też przygotować zmianę, na przykład „Przesuń dzisiejszy trening na jutro”, ale zatwierdzasz ją Ty.'],
+    trener:['Jestem '+IMIE+'. Czytam to, co Twoi zawodnicy Ci pokazują. Powiem, kto wymaga uwagi, kto czeka na odpowiedź i kto dziś trenuje. O jedną osobę zapytaj po imieniu, na przykład „Jak idzie Ani?”.'],recepcjonista:['Jestem '+IMIE+'. Znam grafik, wolne miejsca, stanowiska i sprzęt.']}],
   [/\b(dziek\w*|dzieki|super|swietnie)\b/,['Proszę bardzo. Nogi robią robotę, ja tylko liczę.','Nie ma za co. Do zobaczenia na trasie.']],
-  [/\b(zart\w*|dowcip\w*|kawal)\b/,['Trener kazał biec tak, żeby dało się rozmawiać. Zadzwoniłem do siostry. Dziesięć kilometrów, a ja jeszcze nie doszedłem do słowa.']],
   [/^\W*(czesc|hej\w*|siem\w*|witaj\w*|dzien dobry|dobry wieczor|halo)\b|co (tam )?(u ciebie|slychac)|jak (sie masz|leci)/,{asystent:['U mnie po staremu: gwizdek na szyi, czapka na głowie. A Ty zapytaj o dzisiejszy trening, powiem, co w planie.','Dobrze, że jesteś. Plan, forma czy start, od czego zaczynamy?'],
     trener:['U mnie po staremu: gwizdek na szyi, czapka na głowie. Zapytaj, kto dziś trenuje albo kto czeka na odpowiedź.','Dobrze, że jesteś, trenerze. Zaczynamy od tych, którzy czekają na odpowiedź?'],
     recepcjonista:['U mnie po staremu: gwizdek na szyi, czapka na głowie. Zapytaj o dzisiejsze zajęcia albo wolne miejsca.']}]

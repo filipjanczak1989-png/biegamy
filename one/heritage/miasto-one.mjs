@@ -1,6 +1,8 @@
 import {autoryzacjaHeritage} from '../genesis/most-heritage.mjs'
 import {wymagaj} from './reguly.mjs'
 import {rozlicz} from '../akcje.mjs'
+import {odczytAkcji,tabeleAkcji,zachowajPrzyUsunieciu} from './akcje.mjs'
+import {odcisk} from '../hosting/usuniecia.mjs'
 
 // Host łączy z dziennikOne. Uchwyty uczestników wystawia tylko serwer.
 export function mostUlic(g,{sesja,dziennik,zgoda,zegar=Date.now}){
@@ -23,18 +25,47 @@ export function mostUlic(g,{sesja,dziennik,zgoda,zegar=Date.now}){
 }
 export function sumaPoUsunieciu(db){
   db.exec('CREATE TABLE IF NOT EXISTS u3_suma(org TEXT,id TEXT,metry INTEGER,n INTEGER,PRIMARY KEY(org,id))')
-  const suma=(org,id)=>db.prepare('SELECT metry,n FROM u3_suma WHERE org=? AND id=?').get(org,id)??{metry:0,n:0}
-  // W tej samej transakcji co jednorazowe usunięcie zapisu uczestnictwa.
+  tabeleAkcji(db)
+  // V3 przechowywało też metry. Przy dwóch istniejących saldach wymagamy uzgodnienia.
+  db.exec('SAVEPOINT migracja_sum')
+  try{
+    db.exec(`INSERT INTO heritage_akcja_odeszli SELECT org,id,metry FROM u3_suma WHERE metry>0;
+      UPDATE u3_suma SET metry=0 WHERE metry>0;
+      RELEASE migracja_sum`)
+  }catch(e){
+    db.exec('ROLLBACK TO migracja_sum; RELEASE migracja_sum')
+    throw e
+  }
+  const suma=(org,id)=>({
+    metry:db.prepare('SELECT metry FROM heritage_akcja_odeszli WHERE org=? AND id=?').get(org,id)?.metry??0,
+    n:db.prepare('SELECT n FROM u3_suma WHERE org=? AND id=?').get(org,id)?.n??0
+  })
+  // Tylko syntetyczny host w pamięci. Zapis uczestnictwa i pokwitowanie należą do jednej transakcji.
   function odlacz(e,m,usunZapis,teraz){
     wymagaj(db.isTransaction&&m.org===e.org&&m.zakres==='akcja'&&e.zatwierdzone===true)
-    const w=rozlicz(e.okno,m.zmiany,teraz)
     m.sprawdzAktualnosc()
-    if(usunZapis(m.org,e.id,m.konto)!==1)return false
-    if(w.stan==='otwarte'){
-      wymagaj(Number.isSafeInteger(suma(e.org,e.id).metry+w.metry))
-      db.prepare('INSERT INTO u3_suma VALUES(?,?,?,1) ON CONFLICT(org,id) DO UPDATE SET metry=metry+excluded.metry,n=n+1').run(e.org,e.id,w.metry)
+    db.exec('SAVEPOINT wklad_osoby')
+    try{
+      const otwarte=rozlicz(e.okno,[],teraz).stan==='otwarte'
+      if(otwarte){
+        const raport=odczytAkcji(db,{wydarzenie:()=>e,zegar:()=>teraz,odczyt:()=>m})
+        const zachowaj=zachowajPrzyUsunieciu({
+          akcjeOsoby:()=>[{raport,upowaznienie:e.id,uchwyt:m.konto}],
+          znak:k=>odcisk(k).toUpperCase()
+        })
+        zachowaj(m.konto)
+      }
+      if(usunZapis(m.org,e.id,m.konto)!==1){
+        db.exec('ROLLBACK TO wklad_osoby; RELEASE wklad_osoby')
+        return false
+      }
+      if(otwarte)db.prepare('INSERT INTO u3_suma VALUES(?,?,0,1) ON CONFLICT(org,id) DO UPDATE SET n=n+1').run(e.org,e.id)
+      db.exec('RELEASE wklad_osoby')
+      return true
+    }catch(err){
+      db.exec('ROLLBACK TO wklad_osoby; RELEASE wklad_osoby')
+      throw err
     }
-    return true
   }
   return {suma,odlacz}
 }

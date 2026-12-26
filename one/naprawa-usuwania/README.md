@@ -6,7 +6,7 @@
 
 Polityka prywatności (sekcja 9) obiecuje, że usunięcie konta trwale usuwa posty. `delete_my_account` nie usuwa wiersza `athletes`, tylko go anonimizuje, więc kaskady z nowszych tabel Społeczności nigdy się nie uruchamiają. To ta sama przyczyna, którą naprawiały migracje 20261267, 20261268 i 20261281, tylko w kolejnych tabelach.
 
-Po usunięciu konta zostają: treść wpisów, brawa, blokady, prośby do trenera, uprawnienie moderatora, dziennik sprawdzania zdjęć, pytania do Czesława, a **u innych osób powiadomienia z imieniem i początkiem komentarza**. Same pliki zdjęć znikają, bo zabiera je funkcja `delete-account`.
+Po usunięciu konta zostają: treść wpisów, brawa, blokady, prośby do trenera, uprawnienie moderatora, dziennik sprawdzania zdjęć, pytania do Wiesława, a **u innych osób powiadomienia z imieniem i początkiem komentarza**. Same pliki zdjęć znikają, bo zabiera je funkcja `delete-account`.
 
 ## Dowód
 

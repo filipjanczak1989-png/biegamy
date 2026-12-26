@@ -1,4 +1,4 @@
-// Router inteligencji (Operation Czesław Intelligence, etap 6): warstwy, koszty, limity, opóźnienia, awarie i bezpieczne przełączanie.
+// Router inteligencji (Operation Wiesław Intelligence, etap 6): warstwy, koszty, limity, opóźnienia, awarie i bezpieczne przełączanie.
 // Wyłącznie atrapy i kontrolowany zegar. Żaden prawdziwy model nie jest wołany ani nawet możliwy do zarejestrowania.
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -97,7 +97,7 @@ test('silnik z routerem inteligencji: przejście do następnego dostawcy po awar
   const brama={dlaSesji:()=>({wywolaj:async({dostawca})=>{wolani.push(dostawca);if(zachowanie[dostawca]==='awaria')throw Object.assign(Error('x'),{powod:'dostawca-nie-odpowiada'});if(zachowanie[dostawca]==='odmowa')throw Object.assign(Error('x'),{powod:'brak-zgody'});return {tresc:'Odpowiedź od '+dostawca,ai:{oznaczenie:'wygenerowane'}}}})}
   let t=Date.parse('2026-12-23T10:00:00Z')
   const router=routerInteligencji({dostawcy:{a:lokalny({opoznienie:100}),b:lokalny({opoznienie:200})},zegar:()=>t})
-  const cz=czeslaw({db:new DatabaseSync(':memory:'),wykonaj,brama,router,zegar:()=>t}),pytaj=()=>cz.zapytaj('s',{osobowosc:'asystent',tekst:'Czy powinnam zmienić buty?'})
+  const cz=czeslaw({db:new DatabaseSync(':memory:'),wykonaj,brama,router,zegar:()=>t}),pytaj=()=>cz.zapytaj('s',{osobowosc:'asystent',tekst:'Jaki kolor skarpet wybrać?'})
   // a zawodzi, b odpowiada. Po trzech takich pytaniach router przestaje próbować a.
   for(let i=0;i<3;i++)assert.deepEqual(await pytaj(),{tresc:'Odpowiedź od b',zrodlo:'model',ai:{oznaczenie:'wygenerowane'}})
   assert.deepEqual(wolani,['a','b','a','b','a','b'])
@@ -114,11 +114,11 @@ test('silnik z routerem inteligencji: przejście do następnego dostawcy po awar
   assert.equal(router.stan().dostawcy.find(d=>d.nazwa==='b').awarie,0)
   // Bez routera i bez bramy: pytanie spoza reguł dostaje uczciwe „nie wiem”, a pytanie z reguł odpowiedź lokalną.
   const sam=czeslaw({db:new DatabaseSync(':memory:'),wykonaj})
-  assert.equal((await sam.zapytaj('s',{osobowosc:'asystent',tekst:'Czy powinnam zmienić buty?'})).zrodlo,'brak')
+  assert.equal((await sam.zapytaj('s',{osobowosc:'asystent',tekst:'Jaki kolor skarpet wybrać?'})).zrodlo,'brak')
   assert.equal((await sam.zapytaj('s',{osobowosc:'asystent',tekst:'Jak wyglądał ostatni trening?'})).zrodlo,'lokalna')
 })
 
-test('kontrola budowy: w katalogu Czesława nie ma adresów sieciowych, kluczy ani bibliotek dostawców modeli',()=>{
+test('kontrola budowy: w katalogu Wiesława nie ma adresów sieciowych, kluczy ani bibliotek dostawców modeli',()=>{
   const katalog=new URL('./czeslaw/',import.meta.url)
   for(const n of readdirSync(katalog).filter(n=>n.endsWith('.mjs'))){
     const kod=readFileSync(new URL(n,katalog),'utf8')

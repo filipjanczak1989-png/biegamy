@@ -60,7 +60,7 @@ test('kalendarz: kolizje sali i prowadzącego, zastępstwo z wiadomością, tren
   assert.deepEqual([kal.zapisany,kal.prowadzi,'prowadzacy' in kal,'lista' in kal],[true,'Osoba TOMEK',false,false])
   await os('max','opisZajec',{zajecia:a,rodzaj:'grupowe',minuty:60,sala:'a-1',prowadzacy:'czeslaw',wersja:1})
   const po=(await os('k1','kalendarz',{od:dzien(1),do:dzien(1)})).find(z=>z.id===a)
-  assert.deepEqual([po.prowadzi,po.zastepstwo],['Czesław',true])
+  assert.deepEqual([po.prowadzi,po.zastepstwo],['Wiesław',true])
   assert.match((await os('k1','mojeStudio')).komunikaty[0].tekst,/Zmiana prowadzącego/)
 })
 
@@ -118,7 +118,10 @@ test('odprawa kodem: kod działa raz i krótko, wpuszcza na zajęcia, stanowisko
   const o4=await os('rita','odprawa',{konto:'k2',miejsce:'a'})
   await odmowa(409,'rita','wpusc',{odprawa:o4.odprawa},/Brak ważnego/)
   r=await os('rita','rejestr',{dzien:DZIS})
+  const ostatnio=async()=>(await os('rita','klienci')).find(o=>o.konto==='k2').ostatnio
+  assert.equal(await ostatnio(),DZIS)
   await os('rita','cofnijWejscie',{nr:r.find(w=>w.konto==='k2').nr})
+  assert.equal(await ostatnio(),null)
   assert.equal((await os('rita','kartoteka',{konto:'k2'})).wejscia,1)
 })
 

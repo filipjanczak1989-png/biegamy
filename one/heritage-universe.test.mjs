@@ -172,7 +172,7 @@ test('Arena: trener otwiera salę, zawodnik wchodzi za zgodą, a tablica zna tyl
   assert.equal((await s.post('arena',{op:'startuje',kod,zgoda:false},ania)).s,403,'bez zgody nie ma startu')
   await s.ok('arena',{op:'startuje',kod,zgoda:true},ania)
   const tablica=await s.ok('arena',{op:'widok',kod},piotr)
-  assert.deepEqual([tablica.tor,tablica.studia],[[{studio:1,nr:1,m:0}],[0]])
+  assert.deepEqual([tablica.tor,tablica.studia],[[{studio:1,nr:1,m:0,sensor:false,doping:false,brak:false}],[0]],'numer, metry i znaczniki toru, bez osoby')
   assert.doesNotMatch(JSON.stringify(tablica),/ania/i)
   // Wycofana zgoda na rolę albo wyjście z konta zdejmuje tor przy następnym odczycie.
   await s.ok('wyjdz',{},ania).catch(()=>{})

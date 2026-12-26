@@ -20,12 +20,13 @@ export const WYMAGANIA=[
   ['Node.js 24.12.0',()=>({ok:process.version==='v24.12.0',opis:process.version}),'wszystkie testy; inna wersja zmienia zachowanie node:sqlite i node:test'],
   ['strefa Europe/Warsaw',()=>{const s=Intl.DateTimeFormat().resolvedOptions().timeZone;return {ok:s==='Europe/Warsaw',opis:s}},'kalendarz odznak, tygodnie planu, próby Chromium'],
   ['node one/instaluj.mjs',()=>{
-    const brak=[['next-lokalny','Czesław Next'],['world/node_modules/three','World']].filter(([p])=>!existsSync(join(tu,p))).map(([,n])=>n)
+    const brak=[['next-lokalny','Wiesław Next'],['world/node_modules/three','World']].filter(([p])=>!existsSync(join(tu,p))).map(([,n])=>n)
     return {ok:!brak.length,opis:brak.length?'brak: '+brak.join(', '):'next-lokalny i world gotowe'}
   },'testy Android, Play, pakietu i serwera oraz większość prób Chromium'],
   ['rsync',()=>program('rsync',['--version'],/rsync\s+version 3\./),'kopie zapasowe i wydania (hosting-*)'],
   ['caddy 2.10.x',()=>program('caddy',['version'],/^v2\.10\./),'migracja-przejscie, próba https'],
   ['age',()=>program('age',['--version']),'szyfrowanie kopii (hosting-kopie)'],
+  ['sshd',()=>{const jest=existsSync('/usr/sbin/sshd');return {ok:jest,opis:jest?'/usr/sbin/sshd':'brak /usr/sbin/sshd'}},'próba instalatora: druga lokalizacja kopii przez prawdziwy SSH na tym komputerze'],
   ['Postgres 15, 16 lub 17',()=>({ok:!!POSTGRES,opis:POSTGRES??'brak initdb w /usr/lib/postgresql/*/bin'}),'testy migracja-* i rc3-*; bez niego są pomijane'],
   ['BM_CHROMIUM',()=>!chromium||!existsSync(chromium)?{ok:false,opis:chromium?'brak pliku '+chromium:'zmienna nieustawiona'}:program(chromium,['--version']),'wszystkie próby Chromium'],
   ['python3 z Pillow',()=>program('python3',['-I','-c','import PIL;print("Pillow",PIL.__version__)']),'każde zdjęcie: serwer dekoduje JPEG przez heritage/jpeg.py. Bez Pillow każde wysłanie zdjęcia kończy się kodem 415'],

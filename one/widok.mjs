@@ -26,33 +26,35 @@ function dawniej(miejsce,lista,nazwa){
   return gdzie
 }
 const odkryj=e=>{const d=e?.parentElement?.closest('details');if(d)d.open=true}
-export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,od,generator,skad,doWorld},przed=null){
-  const otworz=nr=>widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,od,generator,skad,doWorld},nr)
+export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,od,generator,skad,doWorld,studio,pytanie=null},przed=null){
+  const otworz=nr=>widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,od,generator,skad,doWorld,studio},nr)
   // Ekran otwarty z innego ekranu pamięta drogę, więc „Wróć” prowadzi tam, skąd osoba przyszła, a nie zawsze na start.
-  const idz=(t,kto=null)=>widok(t,kto,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,generator,doWorld,skad:{typ,cel,skad}})
+  const idz=(t,kto=null,dodatek={})=>widok(t,kto,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,generator,doWorld,studio,skad:{typ,cel,skad},...dodatek})
   const dalej=()=>otworz(przed)
   root.replaceChildren()
   const pasek=el(root,'div','','wiersz')
-  przycisk(pasek,typ==='Czesław'?'Wróć':cel||['Poranny przegląd','Zespół','Zgłoszenia bólu','Porównanie zawodników','Warsztat planów','Rozmowy','Zawody'].includes(typ)?'Wróć do planowania':'Wróć do tygodnia',pokaz)
-  if(skad)przycisk(pasek,'Wróć · '+skad.typ,()=>widok(skad.typ,skad.cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,generator,doWorld,skad:skad.skad}))
+  przycisk(pasek,typ==='Wiesław'?'Wróć':cel||['Poranny przegląd','Zespół','Zgłoszenia bólu','Porównanie zawodników','Warsztat planów','Rozmowy','Zawody'].includes(typ)||typ==='Kalendarz'&&root.dataset.rola!=='zawodnik'?'Wróć do planowania':'Wróć do tygodnia',pokaz)
+  if(skad)przycisk(pasek,'Wróć · '+skad.typ,()=>widok(skad.typ,skad.cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,generator,doWorld,studio,skad:skad.skad}))
   if(typ!=='Odznaki')przycisk(pasek,'Odśwież widok',dalej)
-  // Czesław jest dostępny z miejsca, w którym człowiek pracuje: plan tygodnia, dziennik treningów, profil sportowy i panel trenera.
+  // Wiesław jest dostępny z miejsca, w którym człowiek pracuje: plan tygodnia, dziennik treningów, profil sportowy i panel trenera.
   // Tylko we własnej sprawie: rozmowa trenera o jednym zawodniku ma osobne zasady pamięci.
-  const MIEJSCA_CZESLAWA={'Plan i wykonanie':'kalendarz','Dziennik treningów':'trening','Profil sportowy':'profil','Poranny przegląd':'panel','Zespół':'panel'}
-  if(MIEJSCA_CZESLAWA[typ]&&!cel&&document.documentElement.hasAttribute('data-czeslaw'))przycisk(pasek,'Zapytaj Czesława',()=>idz('Czesław'))
+  const MIEJSCA_CZESLAWA={'Plan i wykonanie':'kalendarz','Dziennik treningów':'trening','Profil sportowy':'profil','Poranny przegląd':'panel','Zespół':'panel','Forma i analiza':'trening','Kalendarz':'kalendarz','Starty':'profil','Dziennik żywieniowy':'ogolne','Rozmowy':'panel','Zawody':'panel'}
+  if(MIEJSCA_CZESLAWA[typ]&&!cel&&document.documentElement.hasAttribute('data-czeslaw'))przycisk(pasek,'Zapytaj Wiesława',()=>idz('Wiesław'),'s4-kontakt')
   // Trener w widoku swojego zawodnika: rozmowa o tej jednej osobie. Serwer sprawdzi relację i zgody przy każdym pytaniu.
-  if(cel&&['Plan i wykonanie','Dziennik treningów','Profil sportowy','Forma i analiza'].includes(typ)&&document.documentElement.hasAttribute('data-czeslaw'))przycisk(pasek,'Zapytaj Czesława o zawodnika',()=>idz('Czesław',cel))
+  if(cel&&['Plan i wykonanie','Dziennik treningów','Profil sportowy','Forma i analiza'].includes(typ)&&document.documentElement.hasAttribute('data-czeslaw'))przycisk(pasek,'Zapytaj Wiesława o zawodnika',()=>idz('Wiesław',cel))
   root.dataset.ekran=typ
   el(root,'h1',typ)
+  if(!cel&&document.documentElement.hasAttribute('data-czeslaw'))void import('./widok-obecnosci.mjs').then(m=>m.obecnosc(typ,{root,el,przycisk,api},idz)).catch(()=>{})
   const rozszerzony=document.documentElement.hasAttribute('data-heritage'),beta=document.documentElement.hasAttribute('data-beta')
   if(rozszerzony&&!cel){
     const o=await import('./widok-osoby.mjs')
-    if(o.LUDZIE.includes(typ))o.przejscia(root,typ,{wykonaj},t=>widok(t,null,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,generator,doWorld,skad}))
+    if(o.LUDZIE.includes(typ))o.przejscia(root,typ,{wykonaj},t=>widok(t,null,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,generator,doWorld,studio,skad}))
   }
   if(beta&&['Starty','Starty zawodnika'].includes(typ)){
     await (await import('./widok-startow.mjs')).widokStartow(cel,{root,el,przycisk,lista,api},generator)
     if(cel)return
   }
+  if(typ==='Kalendarz')return (await import('./widok-kalendarza.mjs')).widokKalendarza({root,el,przycisk,lista,api},idz,{studio,zawodnik:root.dataset.rola==='zawodnik'})
   if(beta&&typ==='Zawody')return (await import('./widok-startow.mjs')).widokZawodow({root,el,przycisk,lista,api})
   if(rozszerzony&&!cel&&['Moderacja','Profil','Cele','Wyzwania','Pojedynki','Starty','Miasto Dobra','Społeczność','Odznaki'].includes(typ)){
     const {wspolny}=await import('./heritage/wspolny.mjs')
@@ -64,7 +66,12 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     const m=await import('./widok-rozmow.mjs'),n={root,el,przycisk,lista,api}
     return typ==='Rozmowy'?m.widokRozmowTrenera(n,idz):m.widokPowiadomien(n,t=>idz(t,null),dalej)
   }
-  if(typ==='Czesław')return (await import('./widok-czeslawa.mjs')).widokCzeslawa(cel?'zawodnik':skad&&!skad.cel?MIEJSCA_CZESLAWA[skad.typ]??null:null,{root,el,przycisk,api,doWorld},cel)
+  if(typ==='Wiesław')return (await import('./widok-czeslawa.mjs')).widokCzeslawa(cel?'zawodnik':skad&&!skad.cel?MIEJSCA_CZESLAWA[skad.typ]??null:null,{root,el,przycisk,api,doWorld,pytanie,doDnia:async od=>{
+    await idz('Plan i wykonanie',null,{od})
+    const dzien=root.querySelector('[data-dzien="'+od+'"]')
+    // Ekran jest jeszcze zablokowany na czas przejścia, a zablokowany element nie przyjmie kursora.
+    if(dzien){dzien.tabIndex=-1;requestAnimationFrame(()=>{dzien.focus({preventScroll:true});dzien.scrollIntoView({block:'center'})})}
+  }},cel)
   if(typ==='Dziennik treningów')return (await import('./widok-treningow.mjs')).widokTreningow(cel,{root,el,przycisk,lista,api})
   if(['Poranny przegląd','Zespół','Warsztat planów','Notatki i bloki'].includes(typ)){
     const m=await import('./widok-trenera.mjs'),n={root,el,przycisk,lista,api}
@@ -85,11 +92,17 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   }
   if(typ==='Forma i analiza')return (await import('./widok-analizy.mjs')).widokAnalizy(cel,{root,el,przycisk,lista,api},idz)
   if(typ==='Plan i wykonanie')return (await import('./widok-planu.mjs')).widokPlanu(cel,{root,el,przycisk,lista,api},()=>idz('Dziennik treningów',cel),od,t=>idz(t))
+  if(['Sprzęt','Sprzęt zawodnika'].includes(typ))return (await import('./widok-teczki.mjs')).widokSprzetu(cel,{root,el,przycisk,lista,api})
+  if(['Siła','Siła zawodnika'].includes(typ))return (await import('./widok-silowni.mjs')).widokSilowni(cel,{root,el,przycisk,lista,api})
   if(typ==='Moje wizyty'){
     const {wpisy,wejscia,terminy}=await api('mojeWizyty',{grafik:true})
-    el(root,'p','Pozostałe wejścia na karnecie · '+wejscia,'uwaga')
-    if(terminy.some(t=>t.karnet))el(root,'p','Masz też karnet studia. Szczegóły są w „Moje studio”.')
-    if(!wpisy.length&&!terminy.some(t=>t.pozycja))el(root,'p','Brak rezerwacji.')
+    // Karnet studia i dawne wejścia z recepcji to dwie różne rzeczy. Zero wejść przy czynnym karnecie wyglądało jak brak wstępu.
+    const karnet=terminy.some(t=>t.karnet)
+    if(wejscia||!karnet)el(root,'p','Pozostałe wejścia na karnecie · '+wejscia,'uwaga')
+    if(karnet)el(root,'p',(wejscia?'Masz też':'Zapisujesz się na')+' karnet studia. Szczegóły są w „Moje studio”.')
+    // Termin z wczoraj to już historia: nie ma czego potwierdzać w recepcji ani odwoływać. Wyjątkiem jest sesja, która wciąż trwa.
+    const dawne=wpisy.filter(w=>w.data&&w.data<dzis()&&!(w.start!==null&&w.koniec===null))
+    if(wpisy.length===dawne.length&&!terminy.some(t=>t.pozycja))el(root,'p',dawne.length?'Nie masz teraz rezerwacji.':'Brak rezerwacji.')
     async function zmien(t,akcja=t.zapisany?'wypiszMnie':'zapiszMnie'){
       try{
         await api(akcja,{zajecia:t.zajecia,cykl:t.cykl})
@@ -105,8 +118,12 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     }
     const kolejnosc=(a,b)=>(a.data??'').localeCompare(b.data??'')||a.godzina.localeCompare(b.godzina)
     terminy.sort(kolejnosc)
+    // Najpierw to, co już moje: najbliższa rezerwacja i miejsce w kolejce. Grafik do wyboru stoi pod nimi, a historia jest zwinięta na końcu.
     wpisy.sort(kolejnosc)
-    if(terminy.some(t=>!t.zapisany))el(root,'h2','Grafik i lista oczekujących')
+    dawne.sort((a,b)=>kolejnosc(b,a))
+    const moje=el(root,'div'),grafik=el(root,'div')
+    if(wpisy.length>dawne.length||terminy.some(t=>t.pozycja))el(moje,'h2','Twoje rezerwacje i wizyty')
+    if(terminy.some(t=>!t.zapisany&&!t.pozycja))el(grafik,'h2','Grafik i lista oczekujących')
     const termin=t=>(t.data?(beta?dzienPl(t.data):t.data)+' · ':'')+t.godzina
     const wolne=terminy.filter(t=>!t.zapisany),za=new Date(dzis()+'T12:00Z')
     za.setUTCDate(za.getUTCDate()+14)
@@ -115,10 +132,10 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     let dalsze=null
     for(const t of wolne){
       if(ilePozniej>10&&pozniej(t)&&!dalsze){
-        dalsze=el(root,'details')
+        dalsze=el(grafik,'details')
         el(dalsze,'summary','Dalsze terminy · '+ilePozniej)
       }
-      const blok=el(dalsze&&pozniej(t)?dalsze:root,'section','','zapis')
+      const blok=el(t.pozycja?moje:dalsze&&pozniej(t)?dalsze:grafik,'section','','zapis')
       el(blok,'h2',termin(t)+' · '+t.nazwa)
       if(t.pozycja){
         el(blok,'strong','Lista oczekujących · pozycja '+t.pozycja)
@@ -137,9 +154,18 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         przycisk(blok,'Zarezerwuj · '+termin(t),()=>zmien(t),'glowny').dataset.termin=(t.data??'')+' '+t.godzina
       }
     }
-    if(wpisy.length)el(root,'h2','Twoje rezerwacje i wizyty')
-    for(const w of wpisy){
-      const sekcja=el(root,'section','','zapis')
+    if(dawne.length){
+      const d=el(root,'details')
+      el(d,'summary','Wcześniejsze wizyty · '+dawne.length)
+      const spis=el(d,'ul','','dawne')
+      for(const w of dawne){
+        const li=el(spis,'li'),minuty=w.start!==null&&w.koniec!==null?Math.floor((w.koniec-w.start)/60000):0
+        el(li,'b',termin(w)+' · '+w.nazwa)
+        el(li,'span',w.obecny?'Obecność potwierdzona'+(minuty?' · '+minuty+' min':''):'Bez potwierdzonej obecności')
+      }
+    }
+    for(const w of wpisy.filter(x=>!dawne.includes(x))){
+      const sekcja=el(moje,'section','','zapis')
       el(sekcja,'h2',termin(w)+' · '+w.nazwa)
       if(!w.obecny){
         el(sekcja,'p','Zarezerwowano miejsce. Wejście potwierdzisz w recepcji.')
@@ -151,10 +177,10 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         }
         continue
       }
-      el(sekcja,'p','Obecność potwierdzona · wykorzystano 1 wejście')
+      el(sekcja,'p','Obecność potwierdzona · '+(w.karnet?'karnet studia':'wykorzystano 1 wejście'))
       if(w.stanowisko){
         el(sekcja,'b','Stanowisko · '+w.stanowisko)
-        if(w.koniec===null)el(sekcja,'p','Ćwicz z Czesławem poza maszyną, w wolnej przestrzeni.')
+        if(w.koniec===null)el(sekcja,'p','Ćwicz z Wiesławem poza maszyną, w wolnej przestrzeni.')
       }
       if(w.start===null)el(sekcja,'strong','Sesja jeszcze się nie rozpoczęła.')
       else{
@@ -165,9 +191,9 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         const razem=trening.cel*trening.etapy.length
         if(razem)el(sekcja,'p','Potwierdzenia ręczne · '+trening.ile+' z '+razem)
         if(w.koniec===null&&trening.ile<razem){
-          el(sekcja,'p',trening.ile?'Wracamy do ostatniego potwierdzenia.':'Cześć! Tu Czesław. Najpierw zrób sobie miejsce. Bez pośpiechu.','uwaga')
-          if(zamkniety('Czesław prowadzi ćwiczenia'))el(sekcja,'p',ZAMKNIETY,'uwaga')
-          else przycisk(sekcja,trening.ile?'Wznów trening wizyty':'Ćwicz z Czesławem',async()=>{
+          el(sekcja,'p',trening.ile?'Wracamy do ostatniego potwierdzenia.':'Cześć! Tu Wiesław. Najpierw zrób sobie miejsce. Bez pośpiechu.','uwaga')
+          if(zamkniety('Wiesław prowadzi ćwiczenia'))el(sekcja,'p',ZAMKNIETY,'uwaga')
+          else przycisk(sekcja,trening.ile?'Wznów trening wizyty':'Ćwicz z Wiesławem',async()=>{
             const {ruchy}=await import('/silnik/czeslaw-next/body/biblioteka.mjs')
             const {nazwa}=await import('/silnik/czeslaw-next/body/sesja.mjs')
             const {lektor}=await import('./glos.mjs')
@@ -179,7 +205,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
             const ruch=el(root,'div')
             const przewodnik=el(root,'section','','przewodnik')
             const obraz=el(przewodnik,'iframe')
-            obraz.title='Czesław prowadzi trening'
+            obraz.title='Wiesław prowadzi trening'
             obraz.src='/podcast.html#lustro'
             let aktywny
             function pokaz(w){
@@ -213,7 +239,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
               if(kontrola.signal.aborted)return
               ruch.replaceChildren()
               const panel=el(ruch,'section','','prowadzenie')
-              el(panel,'small','Czesław · '+w.nazwa+' · bez kamery')
+              el(panel,'small','Wiesław · '+w.nazwa+' · bez kamery')
               if(stan.koniec!==null||stan.ile===razem){
                 el(panel,'h1',stan.ile===razem?'Obie serie za nami!':'Recepcja zamknęła wizytę.')
                 el(panel,'p','Zapisano '+stan.ile+' z '+razem+' potwierdzeń w historii wizyty.')
@@ -337,7 +363,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
           if(x.dostawca==='gpx'){
             el(r,'span','Segmenty GPX · '+x.segmenty+' · czas między punktami z postojami · '+czas(Math.round(x.czasSegmentow)))
             if(x.przerwyZapisu)el(r,'span','Poza segmentami · '+x.przerwyZapisu.toLocaleString('pl-PL')+' s bez zapisu')
-            el(r,'span','Przypisanie segmentów nie zapisuje biegu.'+(zapisPliku?' Aby go zapisać osobno, wybierz „Dodaj bieg GPX bez planu”.':''))
+            el(r,'span','Przypisanie segmentów nie zapisuje biegu.'+(zapisPliku?' Aby go zapisać osobno, wybierz „Dodaj bieg GPX lub TCX bez planu”.':''))
           }
           el(r,'span','Wersja wpisu '+x.wersja+' · '+(x.aktywna?'Przypisano ręcznie':'Wycofano przypisanie'))
           el(r,'span','Plan nr '+x.bieg+' · wersja '+x.plan+' · '+x.termin+(x.aktualna?'':' · archiwalna'))
@@ -849,7 +875,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         const dnia=x=>x.dzien?' · bieg z dnia '+(beta?dzienZRokiem(x.dzien):x.dzien):''
         if(!w){
           const c=b.naCzas
-          if(c)el(r,'strong','Wykonano '+Math.round(c.sekundy/60)+' min · '+c.procent.toLocaleString('pl-PL')+'% czasu'+dnia(c))
+          if(c)el(r,'strong','Wykonano '+Math.round(c.sekundy/60)+' min'+(c.metry?' · '+km(c.metry):'')+(c.procent==null?'':' · '+c.procent.toLocaleString('pl-PL')+'% czasu')+dnia(c))
           else el(r,'span',b.niewykonany?'Oznaczony przez zawodnika jako niewykonany.':b.sekundy?'Plan zawiera czas. Sam dystans nie potwierdza wykonania.':'Brak powiązanego wyniku')
           continue
         }
@@ -1041,7 +1067,8 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       }
     }
     if(!beta)await zdarzenia()
-    if(!cel){
+    // Bez trenera i bez zgody nie ma odpowiedzi, o które można pytać. Serwer odmawiał, a ekran mówił o zmianie dostępu, której nie było.
+    if(!cel&&w.rozmowa!==false){
       const box=el(root,'section','','uwaga')
       const licznik=el(box,'h2','Odpowiedzi trenera')
       licznik.setAttribute('aria-live','polite')
@@ -1224,10 +1251,10 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       kolumna.querySelectorAll('.dni-planu li span')[i].textContent=[...biegowy[i].some(w=>w.typ===t)?[]:[t],...biegowy[i].map(opisBiegu)].join(' + ')
     }
     if(d.plan==='Mobilność'&&!wolny(indeks)){
-      const przyc=serie[indeks]===16?'Zobacz podsumowanie':serie[indeks]?'Wznów z Czesławem':'Ćwicz z Czesławem'
+      const przyc=serie[indeks]===16?'Zobacz podsumowanie':serie[indeks]?'Wznów z Wiesławem':'Ćwicz z Wiesławem'
       przycisk(akcje,przyc,()=>uruchom('Mobilność',d),'glowny')
     }
-    przycisk(akcje,'Kalendarz',()=>uruchom('Kalendarz',d))
+    przycisk(akcje,'Kalendarz',()=>beta?idz('Kalendarz'):uruchom('Kalendarz',d))
     if(!beta||d.zaplanowane)el(kolumna,'p','Mobilność w tygodniu · '+d.wykonane+' z '+d.zaplanowane+' ukończonych zajęć.')
     const wynik=celTygodnia({cel,metry})
     el(prawa,'h2','Cel tygodnia')
@@ -1256,12 +1283,13 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     el(prawa,'h2',d.lista.length?'Jedzenie · '+d.kcal+' kcal':'Jedzenie')
     el(prawa,'p',d.lista.length?'Posiłki w dzienniku · '+d.lista.length:'Brak posiłków w dzienniku.')
     przycisk(akcje,'Jedzenie',()=>otworz('Jedzenie'))
-    el(prawa,'h2','Wyzwanie dnia')
-    el(prawa,'p',d.wyzwanie.opis+' · Podgląd bez naliczania.')
-    przycisk(prawa,'Miasto Dobra',()=>otworz('Miasto Dobra'))
+    el(prawa,'h2','Miasto Dobra')
+    const ulica=el(prawa,'p','Prawdziwe kilometry z dziennika wydłużają wspólną ulicę.')
+    void api('heritage',{typ:'akcje'}).then(m=>{if(m.udzial&&m.ulica?.metry)ulica.textContent=m.ulica.nazwa+' · '+Math.floor(m.ulica.procent)+'% drogi'}).catch(()=>{})
+    przycisk(prawa,'Zobacz ulicę',()=>otworz('Miasto Dobra'))
     const r=el(kolumna,'div','','wiersz')
     for(const temat of [...(rozszerzony?['Dziennik treningów']:[]),'Historia','Odznaki','Społeczność'])przycisk(r,temat,()=>otworz(temat))
-    laboratorium(kolumna,{el,przycisk},['Czesław Next'],t=>uruchom(t,d))
+    laboratorium(kolumna,{el,przycisk},['Wiesław Next'],t=>uruchom(t,d))
     if(d.tydzien.zgoda||beta){
       let info
       try{info=await api('powiadomienia')}
@@ -1275,11 +1303,16 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         if(info.odpowiedzi)el(kolumna,'p','Nowe odpowiedzi trenera · '+info.odpowiedzi)
         if(info.podTreningami)przycisk(akcje,'Odpowiedź trenera pod treningiem · '+info.podTreningami,()=>otworz('Dziennik treningów'),'glowny')
         if(info.biegi)przycisk(akcje,'Zmiany w planie · '+info.biegi.nieprzeczytane,()=>otworz('Historia'),'glowny')
-        if(info.nowe)el(kolumna,'p','Nieprzeczytane wśród ostatnich 30 wiadomości · '+info.nowe)
+        if(info.nowe)przycisk(akcje,'Nieprzeczytane wiadomości · '+(info.nowe>=30?'30+':info.nowe),()=>otworz('Wiadomości'))
       }
     }
     return
   }
   if(typ==='Miasto Dobra')return dobro({root,el,przycisk,api,dalej,odznaki},d)
+  // Dwa ekrany o jedzeniu: tu podpowiedź na dziś i szybki wpis, tam cały dziennik. Człowiek ma wiedzieć, w którym jest i jak przejść.
+  if(rozszerzony){
+    el(root,'p','Podpowiedź na dziś i szybki wpis. Produkty, nawodnienie i jadłospis na cały tydzień są w dzienniku żywieniowym.','sub')
+    przycisk(root,'Otwórz dziennik żywieniowy',()=>otworz('Dziennik żywieniowy'))
+  }
   jadlo(d,{root,el,przycisk,lista,api,dalej})
 }

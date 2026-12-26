@@ -46,6 +46,9 @@ export async function pomiar(n){
     const popraw=new DatabaseSync(s.pliki.klub)
     popraw.prepare("UPDATE przyjete_importy SET zapis=json_set(zapis,'$.odbiorca',?)").run(wzor)
     popraw.close()
+    // Zasiew zatrzymał ten proces na dłużej, niż żyje bezczynne połączenie. Serwer i klient mają chwilę, żeby je domknąć, zanim padnie pierwsze
+    // pytanie. Bez tego przy 500 osobach pomiar kończył się zerwanym połączeniem, które nie miało nic wspólnego z panelem.
+    await new Promise(r=>setTimeout(r,200))
     const piotr=await s.zaloguj('piotr','bm','trener'),czasy=[]
     const raz=async (q={},typ='panelTrenera')=>{
       let przerwa=0,ostatnio=performance.now()

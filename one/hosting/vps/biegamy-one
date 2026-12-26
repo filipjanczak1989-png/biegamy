@@ -400,6 +400,7 @@ case $co in
   przejscie) srodowisko "${1:-}"; shift; przejscie "$@";;
   strona) strona "$@";;
   zestaw) srodowisko "${1:-}"; zestaw;;
+  diagnostyka) srodowisko "${1:-}"; p=$(polecenie_one diagnostyka "$R$D/$S/diagnostyka" "$R$D/$S/diagnostyka" "$(pole "$R$E/$S/konfiguracja.json" zdrowie)" | tr -d '"'); powiedz "Paczka: $p" 'Nie ma w niej danych osób: tylko rodzaje błędów, miejsca w kodzie i liczby. Możesz ją wysłać temu, kto naprawia One.';;
   logi) srodowisko "${1:-}"; journalctl -u "biegamy-one@$S" -u "biegamy-one-lustro@$S" -u "biegamy-one-potwierdzenie@$S" -u "biegamy-one-stroz@$S" -n "${2:-100}" --no-pager;;
   stroz) srodowisko "${1:-}"; stroz;;
   *) cat <<'P'
@@ -437,6 +438,7 @@ Obsługa BiegaMy One. Środowisko to test albo beta.
   biegamy-one strona stara                      biegamy.run znowu pokazuje starą aplikację
   biegamy-one zestaw <środowisko>               klucze do schowania poza serwerem
   biegamy-one logi <środowisko> [ile]           ostatnie wpisy dziennika
+  biegamy-one diagnostyka <środowisko>          paczka z błędami serwera dla kogoś, kto naprawia. Bez danych osób
 P
   [ -z "$co" ] || exit 2;;
 esac

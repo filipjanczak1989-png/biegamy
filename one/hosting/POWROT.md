@@ -1,6 +1,6 @@
 # Trzy powroty
 
-Stan na 25.12.2026, wspólne wydanie z gałęzi `codex/one-grand-convergence`. Wszystko sprawdzone na wymyślonych osobach, na jednym komputerze z Linuksem. Nic nie zostało wykonane na produkcji.
+Stan na 25.12.2026, wydanie rozwojowe z gałęzi `codex/one-nastepne`. Wszystko sprawdzone na wymyślonych osobach, na jednym komputerze z Linuksem. Nic nie zostało wykonane na produkcji.
 
 | Co się stało | Powrót | Polecenie | Co może zginąć |
 |---|---|---|---|
@@ -17,9 +17,20 @@ Usunięte konto nie wraca żadną z tych dróg.
 3. Gdy nie wstanie, polecenie mówi, z której chwili będą dane, i niczego nie zmienia. Dopiero `biegamy-one cofnij beta z-danymi` oddaje dane sprzed aktualizacji. Nowsze bazy leżą odłożone przez 7 dni.
 4. Usługa nigdy nie zostaje wyłączona. Gdy poprzednie wydanie nie wstanie na miejscu, wraca to, które pracowało.
 
+### To wydanie a poprzednie, `11ab4418`
+
+Próba prawdziwymi procesami obu wydań: `node one/hosting/proba-wydan.mjs <czysta kopia poprzedniego wydania>`.
+
+| Sytuacja | Wynik |
+|---|---|
+| Aktualizacja `11ab4418` → to wydanie | Treningi, konta, studio i karnety są, nowe zapisy działają |
+| Powrót, gdy nikt nie użył nowości | Sam kod, nic nie ginie |
+| Powrót po wizycie z karnetem i po umówionej konsultacji | Sam kod, bez pytania o zgodę. `11ab4418` czyta karnety, a konsultacji nie zna: zostają w bazie, tylko nie widać ich na ekranie. Do następnej aktualizacji czeka pobranie danych i usunięcie konta, bo dawna mapa danych nie zna tej tabeli. Nadzór mówi o tym z nazwy |
+| Druga aktualizacja po powrocie | Konsultacja i zajęcia są znowu w kalendarzu |
+
 ### To wydanie a zamrożony kandydat `3e2d6845`
 
-Próba prawdziwymi procesami obu wydań: `node one/hosting/proba-wydan.mjs <czysta kopia 3e2d6845>`.
+Ta sama próba na kopii `3e2d6845`.
 
 | Sytuacja | Wynik |
 |---|---|
@@ -44,7 +55,7 @@ Plan dnia, polecenia i ich kolejność: `przejscie/DZIEN-PRZEJSCIA.md`. Zasady: 
 
 - **Wraca:** biegi, plan, wpisy, komentarze, brawa, znajomi, obserwowani, blokady, odznaki.
 - **Zostaje w One, z liczbą w raporcie:** odczucia i odpowiedzi trenera, notatki, bloki i szkice, starty, rekordy wpisane, posiłki, rower i siła wpisane ręką.
-- **Zostaje w One, bo stara aplikacja tego nie zna:** karnety, rezerwacje i wizyty w studiu, wyniki World, rozmowy z zawodnikami, z trenerem i z Czesławem, cele. Raport bierze te nazwy z mapy danych, więc następny moduł trafi do niego sam.
+- **Zostaje w One, bo stara aplikacja tego nie zna:** karnety, rezerwacje i wizyty w studiu, wyniki World, rozmowy z zawodnikami, z trenerem i z Wiesławem, cele. Raport bierze te nazwy z mapy danych, więc następny moduł trafi do niego sam.
 
 Studio, które zacznie pracować na Studio OS, nie ma dokąd wrócić. Dla niego powrotem jest punkt 1 albo 2.
 

@@ -17,10 +17,11 @@ export const OSOBY=[
   {id:'piotr',nazwa:'Piotr Olcha',role:['zawodnik']},
   {id:'jan',nazwa:'Jan Grab',role:['zawodnik']},
   {id:'ola',nazwa:'Ola Brzoza',role:['zawodnik']},
-  {id:'lena',nazwa:'Lena Sikora',role:['trener']},
-  {id:'maks',nazwa:'Maks Dębski',role:['pracownik']},
+  {id:'ada',nazwa:'Ada Jawor',role:['administrator'],opis:'Administratorka. Ustawia studio, ludzi i stanowiska. Danych sportowych nie widzi.'},
+  {id:'lena',nazwa:'Lena Sikora',role:['trener'],opis:'Trenerka klubowa. Prowadzi zajęcia w studiu, a zawodników prowadzi Filip.'},
+  {id:'maks',nazwa:'Maks Dębski',role:['pracownik'],funkcja:'manager',opis:'Menedżer studia. Grafik, sale i obsługa na dziś.'},
   {id:'rita',nazwa:'Rita Wrona',role:['pracownik'],opis:'Recepcja. Wpuszcza na zajęcia i widzi, kto dziś przyjdzie.'},
-  {id:'sewer',nazwa:'Sewer Kruk',role:['pracownik']}
+  {id:'sewer',nazwa:'Sewer Kruk',role:['pracownik'],funkcja:'technik',opis:'Technik. Sprzęt, zgłoszenia i urządzenia na linii.'}
 ]
 const bieg=(typ,metry,opis='',odcinki=null)=>({typ,metry,opis,odcinki})
 const czas=(typ,minuty,opis='')=>({typ,metry:null,minuty,opis})
@@ -29,7 +30,7 @@ const seria=(ile,metry,przerwa,tempo,przed=2000,po=1000)=>[odc('Rozgrzewka',prze
 const suma=o=>o.reduce((s,w)=>s+w.metry*w.powtorzenia+w.przerwa*(w.powtorzenia-1),0)
 const zSerii=(typ,o,opis)=>bieg(typ,suma(o),opis,o)
 // Tydzień od poniedziałku do niedzieli. tempo: sekundy na kilometr spokojnego biegu. kreci: jak często trening wychodzi.
-// Filip ma trening każdego dnia, żeby ekran Dziś i pytanie do Czesława nigdy nie trafiły na puste miejsce.
+// Filip ma trening każdego dnia, żeby ekran Dziś i pytanie do Wiesława nigdy nie trafiły na puste miejsce.
 export const PODOPIECZNI={
   filip:{tempo:292,pewnosc:.96,cel:62000,profil:{cel:'Poprawa wyniku',opisCelu:'Półmaraton poniżej 1:30 i jeden bieg ultra dla przyjemności.',dystans:'półmaraton',odRoku:2014},
     tydzien:[bieg('Spokojny bieg',8000,'Luz w ramionach, oddech przez nos na pierwszych dwóch kilometrach.'),

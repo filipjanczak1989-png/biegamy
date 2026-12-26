@@ -7,6 +7,7 @@ import {przebieg} from './genesis/przebieg.mjs'
 import {izolowane} from './convergence/siec.mjs'
 import {spawnSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
+import {sterowniki} from './wzorce-usterek.mjs'
 
 test('Niepełny zestaw FIT zatrzymuje próbę przed startem Node z testami',()=>{
   const skrypt=fileURLToPath(new URL('./convergence/proba-kontraktu-fit.mjs',import.meta.url))
@@ -35,9 +36,9 @@ test('Bez podwójnego startu, po limicie następna jawna próba jest możliwa',a
   assert.equal((await przebieg([plik],{limit:8000})).czysty,true)
   await assert.rejects(przebieg([]),/zakres/)
 })
-test('Dziewięć wejść do mutacji sprawdza platformę przed ładowaniem sterownika',async()=>{
-  for(const f of ['mutacje','mutacje-akcji','mutacje-ix','genesis/mutacje','convergence/mutacje','convergence/mutacje-zgod','heritage/mutacje','migracja/mutacje','migracja/mutacje-kilometrow']){
-    assert.match(readFileSync(new URL(f+'.mjs',import.meta.url),'utf8'),/^import '[.]{1,2}\/bramka-mutacji.mjs'/)
+test('każde wejście do mutacji sprawdza platformę przed ładowaniem sterownika',async()=>{
+  for(const f of sterowniki()){
+    assert.match(readFileSync(new URL(f,import.meta.url),'utf8'),/^import '(?:\.\.\/)*(?:\.\/)?bramka-mutacji\.mjs'/,f)
   }
   if(process.platform==='win32')await assert.rejects(import('./bramka-mutacji.mjs'),/Linux/)
 })

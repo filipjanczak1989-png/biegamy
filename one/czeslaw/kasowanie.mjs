@@ -1,4 +1,4 @@
-// Kasowanie danych Czesława tak, żeby treść znikała z pliku bazy, a nie tylko z tabeli. SQLite domyślnie zostawia skasowane wiersze
+// Kasowanie danych Wiesława tak, żeby treść znikała z pliku bazy, a nie tylko z tabeli. SQLite domyślnie zostawia skasowane wiersze
 // na wolnych stronach. secure_delete nadpisuje je zerami. Ustawienie dotyczy połączenia, a połączenie należy do klubu, więc włączamy je
 // tylko na czas własnego kasowania i przywracamy poprzednią wartość. Po kasowaniu dziennik WAL jest zrzucany, żeby treść nie została w nim.
 export function kasowanie(db){

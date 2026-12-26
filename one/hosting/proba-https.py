@@ -16,7 +16,7 @@ def totp(sekret):
 
 def spodziewany(m):
     # Kalendarz pochodzi z BiegaMy.run i jest tylko do czytania: jego wbudowane przyciski i style mają zostać zablokowane.
-    # Czesław Next prosi o fokus w ramce, której przeglądarka go nie daje.
+    # Wiesław Next prosi o fokus w ramce, której przeglądarka go nie daje.
     skad = m.location.get('url', '')
     return skad.endswith('/tydzien.js') and ('inline event handler' in m.text or 'inline style' in m.text) or skad.endswith('/next.html') and 'focus-without-user-activation' in m.text
 
@@ -74,12 +74,13 @@ with Popen(['node', '--no-warnings', 'strona-https.mjs'], cwd=Path(__file__).par
             expect(p.locator('#kto')).to_contain_text('Zawodnik ·')
             p.get_by_role('button', name='Otwórz One').click()
             one(p)
-            for nazwa, dowod in [('Kalendarz', re.compile(r'Pn.*Śr.*Nd', re.S)), ('World', 'Trzymaj W lub ↑, puść, by zwolnić.'), ('Czesław Next', 'BiegaMy')]:
+            for nazwa, dowod in [('Kalendarz', 'Wolny dzień.'), ('World', 'Trzymaj W lub ↑, puść, by zwolnić.'), ('Wiesław Next', 'BiegaMy')]:
                 p.get_by_role('button', name=nazwa, exact=True).click()
-                expect(p.frame_locator('main iframe').locator('body')).to_contain_text(dowod, timeout=20000)
+                tresc = p.locator('main') if nazwa == 'Kalendarz' else p.frame_locator('main iframe').locator('body')
+                expect(tresc).to_contain_text(dowod, timeout=20000)
                 if nazwa == 'Kalendarz':
                     # Zawodnik nie ma jeszcze planu. Pusty dzień nie może udawać zaleconego odpoczynku.
-                    expect(p.frame_locator('main iframe').locator('body')).not_to_contain_text(re.compile('odpoczynek', re.I))
+                    expect(tresc).not_to_contain_text(re.compile('odpoczynek', re.I))
                 if zrzuty:
                     p.screenshot(path=str(Path(zrzuty) / ('https-' + nazwa.replace(' ', '-') + '.png')))
                 p.reload()
@@ -92,7 +93,7 @@ with Popen(['node', '--no-warnings', 'strona-https.mjs'], cwd=Path(__file__).par
             b.close()
         assert not obce, 'żądania poza komputer: ' + ', '.join(sorted(set(obce)))
         assert not bledy, 'błędy strony: ' + ' | '.join(dict.fromkeys(bledy))
-        print('OK: przez HTTPS działa logowanie, One, Kalendarz, World, Czesław Next, instalacja i powrót do konta')
+        print('OK: przez HTTPS działa logowanie, One, Kalendarz, World, Wiesław Next, instalacja i powrót do konta')
     finally:
         serwer.stdin.close()
         serwer.wait(timeout=30)

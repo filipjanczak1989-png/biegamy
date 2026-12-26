@@ -1,6 +1,6 @@
 // Wyłącznie teksty publiczne. Nie przyjmujemy danych klienta ani tekstu z profilu.
 export const kwestie=Object.freeze({
-  trener:'Cześć, tu Czesław! Trener starej szkoły. Gwizdek mam, ale sąsiedzi prosili, żeby został w kieszeni.',
+  trener:'Cześć, tu Wiesław! Trener starej szkoły. Gwizdek mam, ale sąsiedzi prosili, żeby został w kieszeni.',
   my:'W BiegaMy łączymy trening, spotkania i pomaganie. Możesz zacząć od jednej spokojnej wizyty.',
   studio:'Wybierasz termin w Moich wizytach. Gdy zabraknie miejsc, możesz zapisać się na listę oczekujących.',
   sala:'W tej konfiguracji mamy dwie bieżnie, dwa rowery i orbitrek. Recepcja przypisuje miejsce. Maszynę obsługujesz ręcznie.',
@@ -9,10 +9,10 @@ export const kwestie=Object.freeze({
   plan:'W Coach Pro trener rozpisuje tempo, odcinki i przerwy. W historii biegu możesz opisać każde powtórzenie.',
   klub:'Biegać można w pojedynkę. Pogadać po biegu lepiej razem. W tej wersji rozmowy ćwiczymy na kontach testowych.',
   dobro:'Miasto Dobra łączy bieganie z pomocą. Każda akcja ma własne zasady. Podczas pokazu niczego nie doliczamy.',
-  koniec:'Od czego zaczniemy? Zapytaj w recepcji o krótką serię z Czesławem. Ja już mam czapkę na głowie!'
+  koniec:'Od czego zaczniemy? Zapytaj w recepcji o krótką serię z Wiesławem. Ja już mam czapkę na głowie!'
 })
 export const publiczne=Object.freeze([
-  'Tu Czesław. Sprawdzamy głos. Gwizdek ma dziś wolne.',
+  'Tu Wiesław. Sprawdzamy głos. Gwizdek ma dziś wolne.',
   'Zacznijmy spokojnie. Zrób miejsce na ruch i rozgrzej się.',
   'Pierwsza seria za nami. Odpocznij przed kolejną.',
   'Obie serie za nami! Dobra robota.',
@@ -322,7 +322,7 @@ export function lektor({api,el,lista,rodzic,sygnal,pokaz,zatrzymano=()=>{},stero
     if(sygnal.aborted)return
     return silnik.dodaj(w,true)
   }
-  guzik('Odsłuch',()=>mow({tekst:'Tu Czesław. Sprawdzamy głos. Gwizdek ma dziś wolne.',gest:'witaj',publiczny:true}))
+  guzik('Odsłuch',()=>mow({tekst:'Tu Wiesław. Sprawdzamy głos. Gwizdek ma dziś wolne.',gest:'witaj',publiczny:true}))
   sygnal.addEventListener('abort',()=>{
     silnik.stop()
     pamiec.clear()

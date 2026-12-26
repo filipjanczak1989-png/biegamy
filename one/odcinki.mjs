@@ -1,12 +1,12 @@
 // Sumujemy wyłącznie zadane jednostki. Po ostatnim odcinku nie ma przerwy.
-export const rodzaje=['Rozgrzewka','Bieg','Interwał','Podbieg','Progresja','Fartlek','Schłodzenie']
+export const rodzaje=['Rozgrzewka','Bieg','Interwał','Podbieg','Progresja','Fartlek','Schłodzenie','Marsz','Przerwa']
 function sprawdz(ok){
   if(!ok)throw Object.assign(Error('Sprawdź odcinki i długość przerw.'),{kod:400})
 }
 const format=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0')
 const dopuszczalne=['rodzaj','metry','sekundy','powtorzenia','przerwa','truchtSek','postojSek','tempo','tempoDo','strefa','kadencja']
 export function rozpisz(lista){
-  sprawdz(Array.isArray(lista)&&lista.length>0&&lista.length<=12)
+  sprawdz(Array.isArray(lista)&&lista.length>0&&lista.length<=60)
   let suma=0,sekundy=0
   const wiersze=[]
   for(const w of lista){
@@ -44,11 +44,11 @@ export function wzorceBiegow(plan){
   const indeks=new Map()
   for(const w of plan){
     if(w.decyzja==='odwołano'||Object.hasOwn(w,'minuty'))continue
-    const {typ,metry,odcinki}=w
+    const {typ,metry,odcinki,budowa}=w
     const opis=typ+' · '+celBiegu(metry,czasPlanu(w))+(odcinki?' · '+rozpisz(odcinki).opis:'')
     const poprzedni=indeks.get(opis)
     if(!poprzedni||poprzedni.data<w.data)
-      indeks.set(opis,{opis,data:w.data,jednostka:{typ,metry,...(odcinki?{odcinki:structuredClone(odcinki)}:{})}})
+      indeks.set(opis,{opis,data:w.data,jednostka:{typ,metry,...(odcinki?{odcinki:structuredClone(odcinki)}:{}),...(budowa?{budowa:structuredClone(budowa)}:{})}})
   }
   return [...indeks.values()].sort((a,b)=>b.data.localeCompare(a.data))
 }

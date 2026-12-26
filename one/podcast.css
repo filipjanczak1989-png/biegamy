@@ -5,19 +5,19 @@ body{display:grid;grid-template-columns:38% 62%;grid-template-rows:100vh;align-i
 #postac>svg{position:absolute;inset:0;margin:auto;width:min(38vw,74.4167vh);height:min(48vw,94vh);overflow:hidden}
 #podpis{display:none}
 #napis{font-size:min(3.6vw,10vh);line-height:1.24;font-weight:650;overflow-wrap:anywhere;margin:2vw 4vw 0 0}
-#napis:empty::after{content:"Czesław spotyka Czesława";color:#dadada}
+#napis:empty::after{content:"Wiesław spotyka Wiesława";color:#dadada}
 #napis.dlugi{font-size:min(2.6vw,7.5vh)}
 b{color:#ff8855;font-size:2.3vw;letter-spacing:.08em}
 
 #postac.zatrzymany *,#postac.mowa .cz-usta{animation:none!important;transition:none!important}
-.lustro #napis:empty::after{content:"Czesław · bez kamery"}
+.lustro #napis:empty::after{content:"Wiesław · bez kamery"}
 
 .pokaz #napis{display:none}
 .pokaz #postac{grid-column:1/-1}
 .pokaz #postac>svg{width:min(96vw,74.4167vh);height:94vh}
 .pokaz body>div,.pokaz>div{display:none}
 
-/* Barwy SVG Next • popiersie Czesława */
+/* Barwy SVG Next • popiersie Wiesława */
 .cz-postac[data-wariant] .cz-glowa ellipse.cz-skora{fill:url(#twarz)}
 .cz-postac[data-wariant] .cz-czapka{fill:url(#czapka)}
 .cz-postac[data-wariant] .cz-gwizdek{fill:url(#metal)}

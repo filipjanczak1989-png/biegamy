@@ -14,7 +14,7 @@ Pierwsze przygotowanie wymaga dostępu do GitHuba i registry.npmjs.org. Git pobi
 1. Otwórz adres z terminala na tym samym komputerze. W terminalu wpisz demo i potwierdź Enterem. W przeglądarce użyj wyświetlonego kodu i konta Studio z trzema rolami. Wszystkie dane są próbne.
 2. Przełącz kontekst na zawodnika i otwórz kalendarz. Wróć do tygodnia, wybierz trenera i podopiecznego powiązanego z kontem demo. Zatwierdź mobilność na dzień próbny.
 3. Jako zawodnik wybierz Ćwicz, potwierdź ręcznie dwie serie po osiem z przerwą. Zapisz ukończoną serię. Otwórz historię i oceń odznaki mobilności.
-4. Wróć do tygodnia, uruchom Czesława Next i wróć. W World wybierz symulator, uruchom trasę i po kilku metrach naciśnij Stop. Sprawdź wynik wirtualny na profilu oraz katalog odznak próbnych. Gra nie daje medali sportowych.
+4. Wróć do tygodnia, uruchom Wiesława Next i wróć. W World wybierz symulator, uruchom trasę i po kilku metrach naciśnij Stop. Sprawdź wynik wirtualny na profilu oraz katalog odznak próbnych. Gra nie daje medali sportowych.
 5. Zatrzymaj serwer Ctrl+C. Bez sieci powtórz tylko ostatnią komendę. Użyj nowego kodu demo. Sprawdź zapisaną historię mobilności i odznaki. Plan testowy, wizyty oraz ostatnie wyniki gry w pamięci nie są trwałe. Sprawdź też brak dostępu z konta b2.
 
 ## Osobne zestawy

@@ -102,6 +102,7 @@ Raz na Androidzie, raz na iPhonie, na serwerze testowym:
 | cofnąć zgodę na dane o zdrowiu na pisemny wniosek | `biegamy-one cofnij-zgode beta <numer konta> <tetno, odczucia albo zywienie>` |
 | usunąć profil kogoś, kto skasował już konto w BiegaMy.run | `biegamy-one usun beta <jego identyfikator z BiegaMy.run>` |
 | zobaczyć, co się dzieje | `biegamy-one logi beta` |
+| przekazać błędy serwera komuś, kto naprawia | `biegamy-one diagnostyka beta`. Powstaje jeden plik bez danych osób (`one/hosting/DIAGNOSTYKA.md`) |
 | podłączyć zegarki | `biegamy-one zegarek beta` |
 | przejść ze starego BiegaMy.run | `biegamy-one przejscie` i `biegamy-one strona`, po kolei według `one/hosting/przejscie/DZIEN-PRZEJSCIA.md` |
 

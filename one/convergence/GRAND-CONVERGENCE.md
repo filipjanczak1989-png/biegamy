@@ -37,6 +37,17 @@ node one/hosting/proba-wydan.mjs <czysta kopia 3e2d6845 po „node one/instaluj.
 node one/hosting/pomiar-organizacji.mjs 1 30                                          # wiele organizacji na jednym serwerze
 ```
 
+## Wyniki wydania `11ab4418`
+
+| Co | Wynik |
+|---|---|
+| `kandydat.mjs` | 14/14. Regresja 6157/6160, 3 pominięte, 40 prób Chromium, 20/20 i 15/15 kroków, migracja 15/15 |
+| Celowe usterki, 10 zestawów | 1659, każda wykryta: Convergence 570, wspólne 254, Genesis 234, migracja 159, IX 140, kilometry 132, zgody 103, dawne One 32, Heritage 25, akcje 10 |
+| `proba-wydan.mjs` z `3e2d6845` | aktualizacja, powrót i druga aktualizacja z tych samych danych |
+| Windows Server w GitHubie, gałąź `claude/trasa-windows` | świeża kopia, budowa studia w 20 sekund, trasa Dyrektora w Chrome, przycisk w Centrum II, testy One 1123/1205. Pominięte 82 wymagają Linuksa albo Postgresa |
+
+Zestawy usterek miały dwa braki, oba naprawione po wydaniu (`4c56c1b1`, `4fa347c1`), bez zmian w produkcie. `one/mutacje.mjs` przerywał się na wzorcu, który pasował do trzech miejsc. Usterka „odczucia w panelu trenera” od zasady pierwszego nadania niczego nie zmieniała, więc zastąpiła ją mocniejsza.
+
 ## Gdzie szukałbym błędów
 
 1. **Powrót do starszego wydania** (`hosting/wydania.mjs`: `cofnij`). Wizyta z karnetem, brak miejsca na kopię, padnięcie w połowie, dwa powroty z rzędu, konto usunięte po aktualizacji.
@@ -75,4 +86,4 @@ Druga lista, ze zmianami z trasy Dyrektora, jest w `../zywe/ZYWE-STUDIO.md`.
 
 ## Czego to nie dowodzi
 
-Windowsa, Androida, iPhone'a, prawdziwej karty graficznej, zegarka, urządzeń w studiu, serwera i prawdziwych danych. Studio OS, strony publiczne, World 3 i Czesław nie miały jeszcze niezależnego odbioru. Rozdziały polityki prywatności o Studio OS i planie na telefonie są projektami dla prawnika.
+Komputera Dyrektora (Windows sprawdził serwer GitHuba, bez karty graficznej i skrótu z pulpitu), Androida, iPhone'a, prawdziwej karty graficznej, zegarka, urządzeń w studiu, serwera i prawdziwych danych. Studio OS, strony publiczne, World 3 i Czesław nie miały jeszcze niezależnego odbioru. Rozdziały polityki prywatności o Studio OS i planie na telefonie są projektami dla prawnika.

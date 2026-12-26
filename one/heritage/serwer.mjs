@@ -18,7 +18,7 @@ import {postep} from './postep.mjs'
 import {historia} from './historia.mjs'
 import {wymagajNode} from '../srodowisko.mjs'
 
-const pliki=new Map([['/galeria.mjs','galeria.mjs'],['/','index.html'],['/panel.js','panel.js'],['/styl.css','styl.css']])
+const pliki=new Map([['/galeria.mjs','galeria.mjs'],['/design3/share.mjs','../design3/share.mjs'],['/','index.html'],['/panel.js','panel.js'],['/styl.css','styl.css']])
 for(const plik of ['assets/ui/logo-b-ring.webp','assets/ui/spolecznosc/pas-zmierzch-780.webp',
   'assets/ui/spolecznosc/pusty-obserwowani.webp','assets/miasto/brama-start-meta.webp',
   'assets/miasto/szkola.webp','assets/miasto/domek-urodzinowy.webp','assets/miasto/ulica-zbudowana.webp',
