@@ -91,7 +91,7 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
     biegi=d.tydzien.biegowy.map(lista=>lista.map(planKalendarza))
   }
   const opis=el(root,'p',gra?LABORATORIUM?.World?'':'Tylko wirtualne punkty. Bez kilometrów sportowych i charytatywnych.':
-    tydzien?'Plan zatwierdzony · dystanse zaplanowane przez trenera. Tylko odczyt.'+(beta?' Starty, zajęcia i rezerwacje ze studia są w „Plan i wykonanie”.':''):
+    tydzien?'Plan zatwierdzony · dystanse zaplanowane przez trenera. Tylko odczyt.':
     'Osobne dane demonstracyjne Next. Kamera, mikrofon i połączenia zewnętrzne są wyłączone.')
   opis.setAttribute('role','status')
   const okno=el(root,'iframe'),motyw=document.querySelector('#ds-jasny')
@@ -301,7 +301,8 @@ async function sciezki(a,datowane){
     el(p,'a','Sprawdź w Moim koncie').href=konto
   }
   if(!lokalny)przycisk(menu,'Generator planu',generatorPlanu)
-  if(!lokalny)przycisk(menu,'Kalendarz',()=>pokazModul('Kalendarz',a,stan))
+  // Kalendarz zawodnika to ten sam wspólny kalendarz, co u trenera. Osadzony tydzień z dawnej aplikacji zostaje w pokazach bez kont.
+  if(!lokalny)przycisk(menu,'Kalendarz',()=>beta?sekcja('Kalendarz'):pokazModul('Kalendarz',a,stan))
   for(const [i,t] of a.plan.entries()){
     if(t!=='Mobilność'||datowane?.[i]?.some(w=>w.typ==='Dzień wolny'))continue
     const n=stan.serie[i]

@@ -33,7 +33,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   const dalej=()=>otworz(przed)
   root.replaceChildren()
   const pasek=el(root,'div','','wiersz')
-  przycisk(pasek,typ==='Wiesław'?'Wróć':cel||['Poranny przegląd','Zespół','Zgłoszenia bólu','Porównanie zawodników','Warsztat planów','Rozmowy','Zawody','Kalendarz'].includes(typ)?'Wróć do planowania':'Wróć do tygodnia',pokaz)
+  przycisk(pasek,typ==='Wiesław'?'Wróć':cel||['Poranny przegląd','Zespół','Zgłoszenia bólu','Porównanie zawodników','Warsztat planów','Rozmowy','Zawody'].includes(typ)||typ==='Kalendarz'&&root.dataset.rola!=='zawodnik'?'Wróć do planowania':'Wróć do tygodnia',pokaz)
   if(skad)przycisk(pasek,'Wróć · '+skad.typ,()=>widok(skad.typ,skad.cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,generator,doWorld,studio,skad:skad.skad}))
   if(typ!=='Odznaki')przycisk(pasek,'Odśwież widok',dalej)
   // Wiesław jest dostępny z miejsca, w którym człowiek pracuje: plan tygodnia, dziennik treningów, profil sportowy i panel trenera.
@@ -54,7 +54,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     await (await import('./widok-startow.mjs')).widokStartow(cel,{root,el,przycisk,lista,api},generator)
     if(cel)return
   }
-  if(typ==='Kalendarz')return (await import('./widok-kalendarza.mjs')).widokKalendarza({root,el,przycisk,lista,api},idz,{studio})
+  if(typ==='Kalendarz')return (await import('./widok-kalendarza.mjs')).widokKalendarza({root,el,przycisk,lista,api},idz,{studio,zawodnik:root.dataset.rola==='zawodnik'})
   if(beta&&typ==='Zawody')return (await import('./widok-startow.mjs')).widokZawodow({root,el,przycisk,lista,api})
   if(rozszerzony&&!cel&&['Moderacja','Profil','Cele','Wyzwania','Pojedynki','Starty','Miasto Dobra','Społeczność','Odznaki'].includes(typ)){
     const {wspolny}=await import('./heritage/wspolny.mjs')
@@ -1248,7 +1248,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       const przyc=serie[indeks]===16?'Zobacz podsumowanie':serie[indeks]?'Wznów z Wiesławem':'Ćwicz z Wiesławem'
       przycisk(akcje,przyc,()=>uruchom('Mobilność',d),'glowny')
     }
-    przycisk(akcje,'Kalendarz',()=>uruchom('Kalendarz',d))
+    przycisk(akcje,'Kalendarz',()=>beta?idz('Kalendarz'):uruchom('Kalendarz',d))
     if(!beta||d.zaplanowane)el(kolumna,'p','Mobilność w tygodniu · '+d.wykonane+' z '+d.zaplanowane+' ukończonych zajęć.')
     const wynik=celTygodnia({cel,metry})
     el(prawa,'h2','Cel tygodnia')

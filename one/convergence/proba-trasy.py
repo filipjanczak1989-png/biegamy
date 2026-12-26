@@ -605,6 +605,13 @@ def historia(b, serwer):
         foto(p, 'historia-lista-' + kto)
     w = {'od': grafik['data']}
     assert [x['id'] for x in zrob(a, 'mojKalendarz', w)['wpisy'] if x['id'] == grafik['id']] == [grafik['id']]
+    # Kalendarz Ani pokazuje plan po zmianie i te zajęcia, bez osadzonego okna z dawnej aplikacji.
+    dwa_tygodnie = otworz(a, 'Kalendarz')
+    klik(a, 'Następny tydzień')
+    dwa_tygodnie += a.locator('main').inner_text()
+    assert grafik['nazwa'] in dwa_tygodnie and 'Zajęcia w studiu' in dwa_tygodnie and slowa + ' km' in dwa_tygodnie, dwa_tygodnie
+    expect(a.locator('main iframe')).to_have_count(0)
+    foto(a, 'historia-kalendarz')
     krok('16-17', 'jedno miejsce na', grafik['nazwa'], grafik['data'], '· widzi je recepcja, trener i Ania')
 
     # 18. Nagły koniec serwera i start na tych samych danych.

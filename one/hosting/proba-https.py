@@ -74,12 +74,13 @@ with Popen(['node', '--no-warnings', 'strona-https.mjs'], cwd=Path(__file__).par
             expect(p.locator('#kto')).to_contain_text('Zawodnik ·')
             p.get_by_role('button', name='Otwórz One').click()
             one(p)
-            for nazwa, dowod in [('Kalendarz', re.compile(r'Pn.*Śr.*Nd', re.S)), ('World', 'Trzymaj W lub ↑, puść, by zwolnić.'), ('Wiesław Next', 'BiegaMy')]:
+            for nazwa, dowod in [('Kalendarz', 'Wolny dzień.'), ('World', 'Trzymaj W lub ↑, puść, by zwolnić.'), ('Wiesław Next', 'BiegaMy')]:
                 p.get_by_role('button', name=nazwa, exact=True).click()
-                expect(p.frame_locator('main iframe').locator('body')).to_contain_text(dowod, timeout=20000)
+                tresc = p.locator('main') if nazwa == 'Kalendarz' else p.frame_locator('main iframe').locator('body')
+                expect(tresc).to_contain_text(dowod, timeout=20000)
                 if nazwa == 'Kalendarz':
                     # Zawodnik nie ma jeszcze planu. Pusty dzień nie może udawać zaleconego odpoczynku.
-                    expect(p.frame_locator('main iframe').locator('body')).not_to_contain_text(re.compile('odpoczynek', re.I))
+                    expect(tresc).not_to_contain_text(re.compile('odpoczynek', re.I))
                 if zrzuty:
                     p.screenshot(path=str(Path(zrzuty) / ('https-' + nazwa.replace(' ', '-') + '.png')))
                 p.reload()

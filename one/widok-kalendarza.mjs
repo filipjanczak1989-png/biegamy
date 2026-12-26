@@ -1,11 +1,16 @@
 import {dzienPl,dodaj,km,ile} from './widok-planu.mjs'
 import {miesiac} from './widok-miesiaca.mjs'
 
-// Kalendarz trenera: jego zajęcia, zmiany, konsultacje, zawody, wydarzenia, grafik studia i własne treningi na jednej osi (kalendarz-osoby.mjs).
-// Tylko pokazuje i prowadzi tam, gdzie wpis mieszka. Wyjątkiem są konsultacje: umawia się je i odwołuje tutaj, bo nigdzie indziej ich nie ma.
+// Kalendarz jednej osoby na jednej osi (kalendarz-osoby.mjs). Trener: jego zajęcia, zmiany, konsultacje, zawody, wydarzenia, grafik studia i własne
+// treningi. Zawodnik: plan, własne treningi, starty, zajęcia, rezerwacje, konsultacje i wydarzenia.
+// Tylko pokazuje i prowadzi tam, gdzie wpis mieszka. Wyjątkiem są konsultacje: trener umawia je i odwołuje tutaj, bo nigdzie indziej ich nie ma.
 const RODZAJ={prowadze:'Prowadzę',indywidualny:'Trening indywidualny',konsultacja:'Konsultacja',zmiana:'Zmiana',grafik:'Grafik studia',zawody:'Zawody',wydarzenie:'Wydarzenie',trening:'Mój trening',start:'Mój start',zajecia:'Moje zajęcia',stanowisko:'Moja rezerwacja'}
 const WIDOKI=[['wszystko','Wszystko',null],['prowadze','Prowadzę',['prowadze','indywidualny','zmiana']],['konsultacje','Konsultacje',['konsultacja','indywidualny']],['zawody','Zawody i wydarzenia',['zawody','wydarzenie','start']],
   ['trenuje','Moje treningi',['trening','start','zajecia','stanowisko']],['grafik','Grafik studia',['grafik','prowadze','indywidualny']]]
+const WIDOKI_ZAWODNIKA=[['wszystko','Wszystko',null],['treningi','Treningi',['trening']],['starty','Starty i wydarzenia',['start','zawody','wydarzenie']],['studio','Zajęcia i spotkania',['zajecia','stanowisko','konsultacja','indywidualny']]]
+const RODZAJ_ZAWODNIKA={start:'Start',zajecia:'Zajęcia w studiu',stanowisko:'Rezerwacja stanowiska'}
+// Gdzie zawodnik może coś z tym wpisem zrobić.
+const MIEJSCE_ZAWODNIKA={trening:['Otwórz w planie','Plan i wykonanie'],start:['Otwórz starty','Starty'],zajecia:['Otwórz wizyty','Moje wizyty']}
 const STANY={'odwołane':'odwołane','odwołana':'odwołana','w kolejce':'w kolejce',zapisany:'mam miejsce',rezerwacja:'zarezerwowane',wykonany:'zrobiony',niewykonany:'niezrobiony'}
 const KTO={trener:'przez Ciebie',zawodnik:'przez zawodnika'}
 const FORMY=['telefon','wideo','spotkanie','wspólny trening']
@@ -29,12 +34,14 @@ export function kolizjeTygodnia(p,k,{el}){
   return u
 }
 
-export async function widokKalendarza({root,el,przycisk,lista,api},idz,{studio=null}={}){
+export async function widokKalendarza({root,el,przycisk,lista,api},idz,{studio=null,zawodnik=false}={}){
   let od=null,widok='wszystko',gdzie='',przerysujMiesiac=()=>{}
-  el(root,'p','Twoje zajęcia, zmiany, konsultacje, zawody i własne treningi w jednym miejscu. Dzienników zawodników tu nie ma.','sub')
+  const widoki=zawodnik?WIDOKI_ZAWODNIKA:WIDOKI,rodzaj=w=>!zawodnik?RODZAJ[w.co]:w.co==='trening'?w.autor==='trener'?'Trening od trenera':'Własny trening':RODZAJ_ZAWODNIKA[w.co]??RODZAJ[w.co]
+  el(root,'p',zawodnik?'Plan od trenera, własne treningi, starty, zajęcia w studiu, konsultacje i wydarzenia w jednym miejscu.':'Twoje zajęcia, zmiany, konsultacje, zawody i własne treningi w jednym miejscu. Dzienników zawodników tu nie ma.','sub')
   const belka=el(root,'div','','wiersz'),filtry=el(root,'div','','wiersz sig-filtry'),formularz=el(root,'details','','reczny'),caly=el(root,'div'),uwagi=el(root,'div'),siatka=el(root,'div','','sig-kalendarz'),stopka=el(root,'div')
   filtry.setAttribute('role','group')
   filtry.setAttribute('aria-label','Co pokazać')
+  if(zawodnik)formularz.remove()
   el(formularz,'summary','Umów konsultację')
   const pola=el(formularz,'div')
   async function pokaz(){
@@ -49,16 +56,16 @@ export async function widokKalendarza({root,el,przycisk,lista,api},idz,{studio=n
     const organizacje=[...new Set(k.wpisy.map(w=>w.organizacja))].sort((a,b)=>a.localeCompare(b,'pl'))
     if(gdzie&&!organizacje.includes(gdzie))gdzie=''
     caly.replaceChildren()
-    przerysujMiesiac=miesiac(caly,{od:k.od,k,siatka,opisz:w=>[kiedy(w),RODZAJ[w.co],w.nazwa,szczegoly(w)].filter(Boolean).join(' · '),widac,doTygodnia:pon=>{od=pon;return pokaz()}},{el,przycisk,api})
+    przerysujMiesiac=miesiac(caly,{od:k.od,k,siatka,opisz:w=>[kiedy(w),rodzaj(w),w.nazwa,szczegoly(w)].filter(Boolean).join(' · '),widac,doTygodnia:pon=>{od=pon;return pokaz()}},{el,przycisk,api})
     rysuj(k,organizacje)
   }
   function widac(w){
-    const rodzaje=WIDOKI.find(x=>x[0]===widok)[2]
+    const rodzaje=widoki.find(x=>x[0]===widok)[2]
     return (!rodzaje||rodzaje.includes(w.co))&&(!gdzie||w.organizacja===gdzie)
   }
   function rysuj(k,organizacje){
     filtry.replaceChildren()
-    for(const [id,nazwa] of WIDOKI){
+    for(const [id,nazwa] of widoki){
       const b=przycisk(filtry,nazwa,()=>{widok=id;rysuj(k,organizacje)})
       b.setAttribute('aria-pressed',String(id===widok))
     }
@@ -90,11 +97,12 @@ export async function widokKalendarza({root,el,przycisk,lista,api},idz,{studio=n
     if(['odwołane','odwołana'].includes(w.stan))r.dataset.odwolane=''
     const g=el(r,'div','','sig-termin-gora')
     el(g,'time',kiedy(w))
-    el(g,'small',RODZAJ[w.co]+(konflikt?' · konflikt':''))
+    el(g,'small',rodzaj(w)+(konflikt?' · konflikt':''))
     el(r,'b',w.nazwa).style.overflowWrap='anywhere'
     const s=szczegoly(w)
     if(s)el(r,'p',s,'sub')
     if(wiele||w.rola==='zawodnik')el(r,'p',[wiele?w.organizacja:'',w.rola==='zawodnik'?'w roli zawodnika':''].filter(Boolean).join(' · '),'sub')
+    if(zawodnik&&!w.organizacja&&MIEJSCE_ZAWODNIKA[w.co])przycisk(r,MIEJSCE_ZAWODNIKA[w.co][0],()=>idz(MIEJSCE_ZAWODNIKA[w.co][1],null,w.co==='trening'?{od}:{}))
     if(!w.tutaj)return
     if(w.co==='zawody')przycisk(r,'Otwórz zawody',()=>idz('Zawody'))
     if(studio&&['prowadze','indywidualny','grafik'].includes(w.co))przycisk(r,'Otwórz w studiu',studio)
