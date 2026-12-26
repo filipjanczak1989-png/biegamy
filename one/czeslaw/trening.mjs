@@ -17,6 +17,7 @@ const MOCNE=new Set(['Interwały','Tempo','Podbiegi','Progresja','Fartlek','Star
 const RODZAJ=[[/\brytm/,'Rytmy','rytmów'],[/\binterwal|\bodcink|\bpowtorzeni/,'Interwały','interwałów'],[/\bpodbieg/,'Podbiegi','podbiegów'],[/\bdlug\w* (\w+ )?bieg|\bbieg\w* dlug|\bwybiegan|\bdlugim\b/,'Długi','długiego biegu'],
   [/\bspokojn|\brozbiegan|\bregeneracyjn\w* bieg/,'Spokojny','spokojnego biegu'],[/\bbieg\w* ciagl|\bciagl\w* bieg|\btempow/,'Tempo','biegu ciągłego'],[/\bprogresj/,'Progresja','progresji'],[/\bfartlek/,'Fartlek','fartleku'],
   [/\brower|\bjazd\w* na/,'Rower','roweru'],[/\bsilow|\bsilown|\bsil[aey]\b/,'Trening siłowy','treningu siłowego'],[/\bmobilnos|\bjog/,'Joga i mobilność','mobilności'],[/\bspacer/,'Spacer','spaceru'],[/\bplywan|\bbasen/,'Pływanie','pływania']]
+const O_BIEGU=/\bbieg(|u|iem|i|ow\w*|ami|ach|ani\w*)\b|\b(po|prze)?bieg(l|al)\w*|\bprzebiezk/
 const SERIE=new Set(['Interwały','Rytmy','Podbiegi','Fartlek']),rodzajZ=t=>RODZAJ.find(([r])=>r.test(t))?.[1]??null
 const DNI_W=['w niedzielę','w poniedziałek','we wtorek','w środę','w czwartek','w piątek','w sobotę']
 
@@ -74,20 +75,23 @@ export function regulyTreningu({wynik,tempo,ile,lp,srednia,km,czas,opisSygnalu})
     const o=j?.id!=null&&Array.isArray(j.odcinki)?await d('odcinki-tetno',j.id):null
     return o?.odczucie?{feel:o.odczucie}:null
   }
-  // O który trening chodzi: dzień i rodzaj ze słów, a bez nich ostatni wpis. Zwraca {w,l} albo {brak} z gotowym zdaniem.
-  async function ktory(d,t,slowa,{biegi=false}={}){
+  // O który trening chodzi: dzień i rodzaj ze słów, a bez nich ostatni wpis. „Ostatni bieg” to ostatni bieg, także gdy potem była mobilność.
+  // Zwraca {w,l} albo {brak} z gotowym zdaniem.
+  async function ktory(d,t,slowa){
     const minal=dzienZTekstu(slowa+' byl',d.dzis),data=dataSlowami(slowa,d.dzis),dzien=minal?.dzien??(data&&data<=d.dzis?data:null),rodzaj=RODZAJ.find(([r])=>r.test(t))??null
-    const l=await wpisy(d,{do:dzien,ile:rodzaj?20:10})
+    const bieg=!rodzaj&&O_BIEGU.test(t),czego=rodzaj?.[2]??(bieg?'biegu':'treningu')
+    const l=await wpisy(d,{do:dzien,ile:rodzaj||bieg?20:10})
     if(!l)return null
     if(!l.length)return {brak:'W dzienniku nie '+(d.trener?'ma':'masz')+' jeszcze żadnego treningu.'}
-    const pasuje=w=>(!dzien||w.dzien===dzien)&&(!rodzaj||w.rodzaj===rodzaj[1])&&(!biegi||w.grupa==='bieg'),w=l.find(pasuje)
+    const pasuje=w=>(!dzien||w.dzien===dzien)&&(!rodzaj||w.rodzaj===rodzaj[1])&&(!bieg||w.grupa==='bieg'),w=l.find(pasuje)
     if(w)return {w,l,dzien,rodzaj}
     // Dzień się zgadza, a rodzaj nie: mówimy, co tego dnia było, zamiast brać inny trening po cichu.
     const tegoDnia=dzien&&l.find(x=>x.dzien===dzien)
-    if(tegoDnia)return {w:tegoDnia,l,dzien,rodzaj,inny:'W dzienniku z tego dnia nie widzę '+rodzaj[2]+', jest za to inny trening.'}
+    if(tegoDnia)return {w:tegoDnia,l,dzien,rodzaj,inny:'W dzienniku z tego dnia nie widzę '+czego+', jest za to inny trening.'}
     const o=l[0],ostatni=' Ostatni wpis: '+o.dzien+', '+nazwa(o)+(liczby(o)?', '+liczby(o):'')+'.'
-    if(dzien===d.dzis&&!rodzaj)return {w:o,l,dzien:null,rodzaj,inny:'Dzisiejszego treningu nie ma jeszcze w dzienniku, więc mówię o ostatnim zapisanym.'}
-    return {rodzaj,brak:(dzien?'Z dnia '+dzien+' nie masz wpisu w dzienniku'+(rodzaj?', więc nie ocenię '+rodzaj[2]:'')+'.':wOstatnich(l.length)+' nie widzę '+rodzaj[2]+'.')+ostatni}
+    const zapisany=dzien===d.dzis&&!rodzaj&&l.find(x=>!bieg||x.grupa==='bieg')
+    if(zapisany)return {w:zapisany,l,dzien:null,rodzaj,inny:'Dzisiejszego '+czego+' nie ma jeszcze w dzienniku, więc mówię o ostatnim zapisanym.'}
+    return {rodzaj,brak:(dzien?'Z dnia '+dzien+' nie masz wpisu w dzienniku'+(rodzaj?', więc nie ocenię '+czego:'')+'.':wOstatnich(l.length)+' nie widzę '+czego+'.')+ostatni}
   }
   // Wcześniejsze takie same treningi: z planu po nazwie jednostki, a gdy trening był spoza planu, po rodzaju z dziennika.
   async function poprzednie(d,w,j,l){

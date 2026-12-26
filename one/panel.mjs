@@ -110,7 +110,24 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
     opis.textContent=ZAMKNIETY??'Brak zgodnej wersji modułu.'
     return
   }
-  let kolejnosc=0
+  // Wyniki idą po kolei. Zerwane połączenie żadnego nie gubi: ten sam zapis, z tym samym numerem, czeka na odpowiedź serwera.
+  let kolejnosc=0,poprzedni=Promise.resolve()
+  async function zapiszWynik(q){
+    do{
+      try{
+        const r=await api('wynikGry',q)
+        zWorld={odcinki:(zWorld?.odcinki??0)+1,metry:(zWorld?.metry??0)+r.metry,punkty:(zWorld?.punkty??0)+r.punkty,zrodlo:q.zrodlo}
+        if(sygnal.aborted)return
+        opis.textContent='Wynik wirtualny zapisany · '+r.punkty+' pkt · '+r.metry+' m'
+        share(opis,'World · wynik wirtualny',[['Wirtualnie',r.metry+' m'],['Punkty',String(r.punkty)]],'gory')
+        return
+      }catch(e){
+        if(!brakSieci(e)&&!przerwa(e.message)){opis.textContent='Nie potwierdzono wyniku gry. Sprawdź profil.';return}
+        opis.textContent='Nie ma połączenia. Wynik '+q.metry+' m zapisze się, gdy wróci. Zostań na tym ekranie.'
+        await new Promise(ok=>setTimeout(ok,2500))
+      }
+    }while(!sygnal.aborted&&sesja===aktualna)
+  }
   const kanal=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
   const aktualna=sesja
   // Projekcja już odebranego widoku. Żadnego kodu pokoju ani identyfikatora sesji.
@@ -154,14 +171,8 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
     }
     if(tydzien&&w?.typ==='tydzien'&&w.dni===7)okno.dataset.gotowy='tak'
     if(gra&&w?.typ==='wynik'){
-      try{
-        const r=await api('wynikGry',{kanal,nr:++kolejnosc,punkty:w.punkty,metry:w.metry,zrodlo:w.zrodlo})
-        zWorld={odcinki:(zWorld?.odcinki??0)+1,metry:(zWorld?.metry??0)+r.metry,punkty:(zWorld?.punkty??0)+r.punkty,zrodlo:w.zrodlo}
-        if(!sygnal.aborted){
-          opis.textContent='Wynik wirtualny zapisany · '+r.punkty+' pkt · '+r.metry+' m'
-          share(opis,'World · wynik wirtualny',[['Wirtualnie',r.metry+' m'],['Punkty',String(r.punkty)]],'gory')
-        }
-      }catch{opis.textContent='Nie potwierdzono wyniku gry. Sprawdź profil.'}
+      const q={kanal,nr:++kolejnosc,punkty:w.punkty,metry:w.metry,zrodlo:w.zrodlo}
+      poprzedni=poprzedni.then(()=>zapiszWynik(q))
     }
   },{signal:sygnal})
   if(gra&&globalThis.BM_STUDIO?.obserwuj){
@@ -1369,7 +1380,11 @@ async function obserwuj(sygnal){
 }
 // Jedno zapytanie naraz. Nie przywracamy odpowiedzi starego kontekstu.
 // Telefon gubi sieć na chwilę, więc widok zamyka dopiero drugie z rzędu pytanie bez odpowiedzi. Odmowa serwera zamyka go od razu.
+// World i prowadzone ćwiczenia to własny ruch osoby, która właśnie go robi: nie ma tam dziennika ani niczyich danych. Zerwane połączenie nie zabiera
+// biegu w połowie. Dostęp sprawdzamy przy pierwszej odpowiedzi serwera, a odmowa zamyka je tak samo jak każdy inny widok.
 let trwaKontrola=false,bezOdpowiedzi=0
+const BEZ_SIECI=Object.freeze({World:'Nie ma połączenia. Gra biegnie dalej.','Mobilność':'Nie ma połączenia. Ćwicz dalej, wróci samo.'})
+const wRuchu=()=>otwarty&&!otwarty.signal.aborted?BEZ_SIECI[root.dataset.ekran]:undefined
 const brakSieci=e=>['TypeError','TimeoutError'].includes(e.name),przerwa=kod=>[502,503,504].includes(Number(kod))
 async function kontrola(){
   if(!sesja || blokada || trwaKontrola || document.hidden || !pasek.children.length)return
@@ -1378,6 +1393,7 @@ async function kontrola(){
   try{
     const k=await api('kontekst')
     bezOdpowiedzi=0
+    if(Object.values(BEZ_SIECI).includes(stan.textContent))stan.textContent=''
     if(nr===generacja && !blokada && k.rewizja!==rewizja){
       await wykonaj(async()=>{
         await pokaz()
@@ -1386,6 +1402,7 @@ async function kontrola(){
     }
   }catch(e){
     if(brakSieci(e)&&++bezOdpowiedzi<2)return
+    if((brakSieci(e)||przerwa(e.message))&&wRuchu()){stan.textContent=wRuchu();return}
     if(nr===generacja && !blokada){
       bezOdpowiedzi=0
       wyczysc()

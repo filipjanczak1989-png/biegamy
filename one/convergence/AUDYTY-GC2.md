@@ -24,7 +24,7 @@ Cztery odbiory, jeden rejestr. „Zrobione” znaczy: błąd odtworzony, poprawi
 | GC-09 | World bez karty graficznej: 8 klatek i 35 wznowień pod obciążeniem | częściowo. 9600 m przejechane w 1045 s, mediana 38 klatek. Pełny obraz da dopiero UHD 605 Dyrektora | `one/world`, `PAKIET-WINDOWS.md` |
 | GC-10 | Na 390 px nie widać, w jakiej roli jesteś | zrobione. Rola stoi w całej szerokości ekranu | `one/signature.css` |
 | GC-11, GC-12 | Dwie próby World zależne od obciążenia | zrobione w pomiarze. Próba notuje dystans, stan i powód pauzy przy każdym odczycie. Progu 500 ms nikt nie ruszył | `one/proba.mjs`, `one/convergence/proba-trasy.py` |
-| bez numeru | Ramka gry zniknęła raz po około 285 s | **nieodtworzone, przyczyna nieznana**. Od tego czasu 9600 m i dwanaście przejść całego odcinka bez powtórki | – |
+| bez numeru | Ramka gry zniknęła raz po około 285 s | **wyjaśnione i zrobione 26 grudnia**. Dwa pytania o dostęp bez odpowiedzi zamykały cały widok, także grę. Przy obciążonym komputerze wystarczało, że serwer odpowiadał za wolno | `one/world/qa/wyprawa.py` |
 
 ## Odbiór 2: Grand Inspection
 
@@ -73,6 +73,9 @@ Przed zamrożeniem kliknęliśmy każdy przycisk na każdym ekranie: zawodnik, t
 | Po zmianie trenera zawodnik tracił rodzaje biegów z dawnego planu, a z nimi formę i odznaki za tempo | zrobione. Rodzaj zostaje przy zawodniku razem z planem, który dostał. Nowy trener nie widzi ani tamtego planu, ani tych rodzajów | `one/beta-plan-wykonanie.test.mjs`, `one/convergence-cel.test.mjs` |
 | „Opuść organizację” i „Rozłącz” kończyły role i zgody jednym kliknięciem | zrobione. Pierwsze kliknięcie mówi, co się stanie. Cofnięcie samej zgody zostaje na jedno kliknięcie, tak jak jej udzielenie | `one/convergence/proba.py`, `proba-konta.py` |
 | Kto opuścił studio, dostawał przy wejściu odmowę i nie miał jak wrócić | zrobione. Trafia na swoje konto, tam przyjmuje zaproszenie, a dziennik czeka | `one/convergence/proba-trasy.py 2` |
+| Ramka World znikała w połowie biegu. Raz widział to audyt i nikt nie znał przyczyny | zrobione. Po dwóch pytaniach bez odpowiedzi panel zamykał każdy widok, także grę i prowadzone ćwiczenia. Teraz oba czekają na powrót połączenia, a odmowa serwera nadal zamyka je od razu. Wynik gry zapisuje się po powrocie sieci, raz | `one/world/qa/wyprawa.py`, `one/convergence/proba-dziennika.py` |
+| Postać z paczki, która mignęła albo zjechała poza okno, nie zwalniała modułu | zrobione. Moduł żyje najwyżej sekundę dłużej niż ekran | `one/convergence/proba-paczki-postaci.py` |
+| „Przeanalizuj mój ostatni bieg” opowiadało o mobilności, jeśli była później | zrobione | `one/czeslaw-trening.test.mjs` |
 | Odmowa serwera zabierała to, co ktoś wpisał | zrobione. Tekst zostaje, a ekran mówi, co poprawić | `one/convergence/proba-dziennika.py` |
 | Jasny motyw: nagłówek Areny, zaległe kontakty i kilka przycisków były nieczytelne | zrobione, sprawdzone narzędziem axe w obu motywach i na telefonie | `one/design3/obszary.css` |
 

@@ -3,7 +3,7 @@ odcinka, brama bez zatrzymania, meta i gablotka. Na koniec trzynaście zmian sek
 Baza leży w pliku, więc próba widzi to samo, co zobaczy serwer po ponownym starcie. Długie sektory skraca wpis w bazie: 770 m zamiast czekania.
   BM_CHROMIUM=<chrome> python3 one/world/qa/wyprawa.py [katalog na zrzuty]
 """
-import json, os, signal, sqlite3, subprocess, sys, tempfile
+import json, os, re, signal, sqlite3, subprocess, sys, tempfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
@@ -147,13 +147,27 @@ with tempfile.TemporaryDirectory() as dir, sync_playwright() as pw:
 
     def ruszaj(przycisk):
         # Obraz liczony procesorem bywa wolny przy pierwszej klatce. Gra staje wtedy sama i prosi o wznowienie, a człowiek naciska „Wznów”.
+        # Drugi powód jest tylko w próbie: sztuczne naciśnięcie bez ruchu palca przeglądarka oddaje czasem stronie pod ramką, a nie grze.
         f.locator(przycisk).click()
         for _ in range(5):
             p.wait_for_timeout(600)
-            if plotno.get_attribute('data-pauza') != 'klatka':
+            jeszcze = przycisk if przycisk != '#pauza' and f.locator(przycisk).is_visible() else '#pauza' if plotno.get_attribute('data-pauza') else None
+            if not jeszcze:
                 return
-            f.locator('#pauza').click()
-        raise AssertionError('gra nie rusza, ostatnia klatka %s ms' % plotno.get_attribute('data-opoznienie'))
+            print('  drugie naciśnięcie', jeszcze, 'pauza', repr(plotno.get_attribute('data-pauza')), 'klatka', plotno.get_attribute('data-opoznienie'), 'ms')
+            f.locator(jeszcze).click()
+        raise AssertionError('gra nie rusza, pauza %s, ostatnia klatka %s ms' % (plotno.get_attribute('data-pauza'), plotno.get_attribute('data-opoznienie')))
+
+    def doczekaj(warunek, opis, sekund=60):
+        # Postój z powodu wolnej klatki to zabezpieczenie gry, a nie jej błąd. Człowiek naciska „Wznów”, a próba o tym mówi.
+        for _ in range(sekund * 5):
+            if warunek():
+                return
+            if plotno.get_attribute('data-pauza') == 'klatka':
+                print('  postój z wolnej klatki', plotno.get_attribute('data-opoznienie'), 'ms na', metry(), 'm')
+                f.locator('#pauza').click()
+            p.wait_for_timeout(200)
+        raise AssertionError('%s: %d m, pauza %r, trasa %s, „%s”' % (opis, metry(), plotno.get_attribute('data-pauza'), plotno.get_attribute('data-trasa'), f.locator('#info').inner_text()))
 
     def przerwa():
         plotno.evaluate("c=>window.dispatchEvent(new Event('blur'))")
@@ -190,7 +204,7 @@ with tempfile.TemporaryDirectory() as dir, sync_playwright() as pw:
     biegne()
     f.locator('#nastawa').evaluate("e=>{e.value=e.max;e.dispatchEvent(new Event('input'))}")
     expect(f.locator('#roznica')).to_contain_text('Partner (sym.)')
-    expect(f.locator('#roznica')).to_contain_text('Progresja', timeout=60000)
+    doczekaj(lambda: 'Progresja' in f.locator('#roznica').inner_text(), 'odcinek progresji')
     # Na telefonie opis odcinka nie wchodzi pod inne kontrolki.
     nachodza('#zegar', ['#obraz', '#swiatlo', '#regulator', '#dalej', '#przyciski'])
     nachodza('#regulator', ['.trener', '#przyciski button', '#dalej', '#swiatlo'])
@@ -203,11 +217,19 @@ with tempfile.TemporaryDirectory() as dir, sync_playwright() as pw:
     kroki('przerwa zapisana na %d m, odcinek %d' % (e['punkt']['m'], e['kursor']['nr']))
 
     # Serwer pada w trakcie. Gra biegnie dalej w tej karcie i mówi, że archiwum nie odpowiada. Wcześniejszy zapis zostaje cały.
+    # Osiem sekund to cztery kontrole dostępu bez odpowiedzi. Każdy inny ekran zamyka się po drugiej, gra zostaje.
     st.padnij()
-    f.locator('#pauza').click()
-    p.wait_for_timeout(1500)
-    dalej = metry()
-    assert dalej > e['punkt']['m']
+    ruszaj('#pauza')
+    p.wait_for_timeout(8000)
+    if plotno.get_attribute('data-pauza') == 'klatka':
+        ruszaj('#pauza')
+    for _ in range(40):
+        dalej = metry()
+        if dalej > e['punkt']['m']:
+            break
+        p.wait_for_timeout(250)
+    assert dalej > e['punkt']['m'], (dalej, e['punkt']['m'], plotno.get_attribute('data-pauza'), plotno.get_attribute('data-opoznienie'))
+    expect(p.locator('body > aside')).to_contain_text('Nie ma połączenia. Gra biegnie dalej.')
     przerwa()
     expect(p.get_by_text('Archiwum World niedostępne. Gra działa w tej sesji.')).to_be_visible()
     url = st.start()
@@ -229,7 +251,8 @@ with tempfile.TemporaryDirectory() as dir, sync_playwright() as pw:
     ruszaj('#wznow')
     biegne()
     f.locator('#nastawa').evaluate("e=>{e.value=e.max;e.dispatchEvent(new Event('input'))}")
-    expect(f.locator('#rozwidlenie button[aria-pressed=true]')).to_contain_text('Iten')
+    wybrane = f.locator('#rozwidlenie button[aria-pressed=true]')
+    doczekaj(lambda: wybrane.count() and 'Iten' in wybrane.inner_text(), 'rozwidlenie przed bramą')
     nachodza('#rozwidlenie', ['#zegar', '#regulator', '.trener', '#przyciski', '#dalej', '#swiatlo'])
     foto('rozwidlenie')
     expect(plotno).to_have_attribute('data-trasa', 'iten', timeout=60000)
@@ -254,7 +277,7 @@ with tempfile.TemporaryDirectory() as dir, sync_playwright() as pw:
         world()
         ruszaj('#wznow')
         biegne()
-        expect(f.locator('#info')).to_contain_text('Meta 2400 m', timeout=60000)
+        doczekaj(lambda: 'Meta 2400 m' in f.locator('#info').inner_text(), 'meta')
         expect(f.locator('#wznow')).to_be_hidden()
         s = zapis(lambda s: s['etap'] is None, 'meta')
         assert s['trofea'] == [3] and s['odwiedzone'] == [0, 1, 2], s
@@ -270,6 +293,26 @@ with tempfile.TemporaryDirectory() as dir, sync_playwright() as pw:
     expect(gablotka).to_be_visible()
     foto('gablotka')
     kroki('meta: jedno trofeum mimo powtórki, gablotka je pokazuje')
+
+    # Sieć znika w połowie biegu i wraca po mecie. Wynik czeka na ekranie i zapisuje się raz, bez niczyjej pomocy.
+    world()
+    f.locator('#tryb').select_option('trening')
+    ruszaj('#start')
+    biegne()
+    for _ in range(80):
+        if metry() >= 20:
+            break
+        p.wait_for_timeout(250)
+    p.context.set_offline(True)
+    p.wait_for_timeout(6000)
+    f.locator('#stop').click()
+    expect(p.get_by_text(re.compile(r'Nie ma połączenia\. Wynik \d+ m zapisze się, gdy wróci'))).to_be_visible()
+    przed = st.stan()
+    p.context.set_offline(False)
+    expect(p.get_by_text(re.compile(r'Wynik wirtualny zapisany · \d+ pkt · \d+ m'))).to_be_visible(timeout=20000)
+    expect(p.locator('body > aside')).not_to_contain_text('Nie ma połączenia', timeout=10000)
+    bledy[:] = [x for x in bledy if not x.startswith(url)]
+    kroki('bez sieci od połowy biegu do mety: gra zostaje, a wynik zapisuje się po jej powrocie')
 
     # Usunięta ulubiona trasa nie wraca, a wielokrotna zmiana sektora nie zbiera tekstur ani brył.
     world()

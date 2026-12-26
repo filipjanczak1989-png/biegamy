@@ -81,7 +81,15 @@ def jeden_plan(tr, a):
     expect(a.locator('main')).not_to_contain_text('Dodatkowo · Mobilność')
     foto(a, 'plan-moj-dzien')
     a.get_by_role('button', name='Ćwicz z Wiesławem').click()
+    expect(a.locator('.prowadzenie button').first).to_be_visible()
+    gotowe(a)
+    # Sieć znika w połowie ćwiczeń. Każdy inny ekran zamyka się po drugim pytaniu bez odpowiedzi, ten czeka razem z osobą.
+    a.context.set_offline(True)
+    expect(a.locator('body > aside')).to_have_text('Nie ma połączenia. Ćwicz dalej, wróci samo.', timeout=15000)
+    a.wait_for_timeout(5000)
     expect(a.locator('.prowadzenie')).to_be_visible()
+    a.context.set_offline(False)
+    expect(a.locator('body > aside')).to_have_text('', timeout=12000)
     klik(a, 'Wróć do tygodnia')
 
 def tydzien(p, nazwa):

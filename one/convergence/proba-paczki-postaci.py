@@ -131,12 +131,23 @@ with tempfile.TemporaryDirectory(prefix='one-wyglad-') as tmp, sync_playwright()
                 a.wait_for_timeout(400)
                 assert zapis(a, 'pauza')[-1] == ['pauza', True], zapis(a, 'pauza')[-3:]
                 klik(a, 'Wróć')
-                a.wait_for_timeout(600)
+                # Moduł ekranu, którego już nie ma, ma na to najwyżej sekundę.
+                a.wait_for_timeout(1500)
                 zywe = a.evaluate("[...document.querySelectorAll('.w-postac')].filter(e=>e.shadowRoot?.querySelector('[data-lite]')).length")
                 assert len(zapis(a, 'zbuduj')) - len(zapis(a, 'zwolnij')) == zywe, [len(zapis(a, 'zbuduj')), len(zapis(a, 'zwolnij')), zywe]
                 assert all(x[1] is True for x in zapis(a, 'zwolnij')), 'sygnał przerwania ma być przed zwolnieniem'
+                # Trzy zniknięcia, o których przeglądarka nie mówi: krócej niż klatka, spoza okna i ekran, który nigdy nie stanął na stronie.
+                a.evaluate("""async()=>{
+                  const {postac}=await import('/widok-postaci.mjs'),czekaj=ms=>new Promise(r=>setTimeout(r,ms)),miejsce=styl=>{const d=document.createElement('div');d.style.cssText=styl;return d}
+                  const mig=miejsce('width:80px;height:80px');document.body.append(mig);postac(mig);await czekaj(0);mig.remove()
+                  const nisko=miejsce('position:absolute;top:9000px;width:80px;height:80px');document.body.append(nisko);postac(nisko);await czekaj(700);nisko.remove()
+                  postac(miejsce('width:80px;height:80px'))
+                }""")
+                a.wait_for_timeout(1500)
+                zywe = a.evaluate("[...document.querySelectorAll('.w-postac')].filter(e=>e.shadowRoot?.querySelector('[data-lite]')).length")
+                assert len(zapis(a, 'zbuduj')) - len(zapis(a, 'zwolnij')) == zywe, [len(zapis(a, 'zbuduj')), len(zapis(a, 'zwolnij')), zywe]
                 a.context.close()
-                print('OK dwadzieścia wejść i wyjść bez pozostałości, pauza poza ekranem')
+                print('OK dwadzieścia wejść i wyjść bez pozostałości, ciche zniknięcia, pauza poza ekranem')
 
                 # 5. Mniej ruchu w systemie: portret. Wolne klatki: lekka animacja schodzi do portretu i nie wraca.
                 m = karta(b, reduced_motion='reduce')

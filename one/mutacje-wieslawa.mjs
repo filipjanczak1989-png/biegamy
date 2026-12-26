@@ -127,6 +127,10 @@ const lista=[
   ["czeslaw/lokalne.mjs","POGODA.find(([w])=>w.test(t))","POGODA.findLast(([w])=>w.test(t))",CO],
   ["czeslaw/lokalne.mjs","r[osobowosc==='trener'?2:1]","r[1]",CO],
   ["czeslaw/zespol.mjs","const malo=/najmniej/.test(t)","const malo=false",CO],
+  // „Ostatni bieg” to bieg, a nie ostatni wpis dowolnego rodzaju.
+  ["czeslaw/trening.mjs","const bieg=!rodzaj&&O_BIEGU.test(t)","const bieg=false",TR],
+  ["czeslaw/trening.mjs","&&l.find(x=>!bieg||x.grupa==='bieg')","&&l[0]",TR],
+  ["czeslaw/trening.mjs","nie widzę '+czego+'.')+ostatni}","nie widzę treningu.')+ostatni}",TR],
   // Wygląd z paczki: bez zgody, bez sumy i spoza katalogu nic nie wchodzi, a bez spoczynku zostaje dotychczasowy rysunek.
   ["paczka-postaci.mjs","zgoda===ZGODA||proba&&zgoda===PROBA","zgoda===ZGODA||zgoda===PROBA",PP],
   ["paczka-postaci.mjs","createHash('sha256').update(dane).digest('hex')!==suma","false",PP],
