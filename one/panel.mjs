@@ -18,6 +18,8 @@ async function sekcja(typ,cel=null,od=null){
   await widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal:otwarty.signal,od,generator:generatorPlanu,doWorld,studio:maStudioOs&&'studio' in root.dataset?studioOs:null})
 }
 // World otwarty z innego miejsca niż ekran startowy („Dziś”, rozmowa z Wiesławem) dostaje ten sam plan dnia.
+// Co wydarzyło się w World podczas ostatniej wizyty. Ekran startowy pokazuje to raz, od razu po powrocie, i zapomina.
+let zWorld=null
 async function doWorld(){
   const a=await api('wlasne',{tydzien:true}),stan=await api('seria'),{tydzien}=await api('dzien')
   await pokazModul('World',a,stan,undefined,tydzien.biegowy)
@@ -95,6 +97,7 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
     root.append(...root.querySelectorAll(':scope>.uwaga'),opis)
     if(okno.requestFullscreen)przycisk(gora,'Pełny ekran',()=>okno.requestFullscreen().catch(()=>'Przeglądarka nie pozwoliła na pełny ekran. Spróbuj klawiszem F11.')).classList.add('na-koniec')
   }
+  if(gra)zWorld=null
   const strona=gra?'/world/index.html':tydzien?'/tydzien.html':'/next.html'
   const sprawdz=await fetch(strona,{method:'HEAD',signal:sygnal})
   if(!sprawdz.ok){
@@ -144,6 +147,7 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
     if(gra&&w?.typ==='wynik'){
       try{
         const r=await api('wynikGry',{kanal,nr:++kolejnosc,punkty:w.punkty,metry:w.metry,zrodlo:w.zrodlo})
+        zWorld={odcinki:(zWorld?.odcinki??0)+1,metry:(zWorld?.metry??0)+r.metry,punkty:(zWorld?.punkty??0)+r.punkty,zrodlo:w.zrodlo}
         if(!sygnal.aborted){
           opis.textContent='Wynik wirtualny zapisany · '+r.punkty+' pkt · '+r.metry+' m'
           share(opis,'World · wynik wirtualny',[['Wirtualnie',r.metry+' m'],['Punkty',String(r.punkty)]],'gory')
@@ -268,7 +272,8 @@ async function sciezki(a,datowane){
           pas=el(centrum,'div','','sig-nowe')
           pas.setAttribute('role','group')
           pas.setAttribute('aria-label','Nowości')
-          centrum.firstElementChild.after(pas)
+          const gdzie=centrum.querySelector('.s4-top')??centrum.firstElementChild
+          gdzie.after(pas)
         }
         przycisk(pas,tekst+' · '+ile,()=>sekcja(typ))
       }
@@ -276,7 +281,8 @@ async function sciezki(a,datowane){
       nowosc(info.spolecznosc,'Nowe zdarzenia','Społeczność')
       nowosc(info.odpowiedzi,'Nowe odpowiedzi trenera','Wiadomości')
       nowosc(info.podTreningami,'Nowe odpowiedzi trenera pod treningami','Dziennik treningów')
-      nowosc(info.nowe,'Nieprzeczytane wśród ostatnich 30 wiadomości','Wiadomości')
+      // Serwer sprawdza ostatnich trzydzieści, więc od tej liczby mówimy „30+”, a nie udajemy dokładności.
+      nowosc(info.nowe>=30?'30+':info.nowe,'Nieprzeczytane wiadomości','Wiadomości')
     }else el(root,'p','Skrzynka niedostępna. Brak aktywnego połączenia z trenerem.')
   }
   // O powtórzeniach rozstrzyga zawodnik w Moim koncie, a pytanie po dogrywce przychodzi, gdy nikt tam już nie zagląda.
@@ -1252,7 +1258,9 @@ async function pokaz(){
     const a=await api('wlasne',{tydzien:true})
     if(pelny){
       const centrum=el(root,'div','','sig-centrum')
-      await start.centrumDnia(centrum,{api,przycisk,otworz:sekcja,a,doWorld,studio:a.studio&&maStudioOs?studioOs:null,async wpisz(j){
+      const wizyta=zWorld
+      zWorld=null
+      await start.centrumDnia(centrum,{api,przycisk,otworz:sekcja,a,doWorld,zWorld:wizyta,studio:a.studio&&maStudioOs?studioOs:null,async wpisz(j){
         const f=await import('/wpis-biegu.mjs')
         if(j.metry&&f.zPlanu(root.querySelector('.importy>.reczny'),j))return
         await sekcja('Dziennik treningów')

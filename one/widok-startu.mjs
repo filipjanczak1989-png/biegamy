@@ -224,7 +224,24 @@ async function odprawa(p,api,przycisk,otworz,{trener=false,nastroj='spoczynek'}=
   }
 }
 
-export async function centrumDnia(p,{api,przycisk,otworz,ustalCel,a,studio=null,doWorld=null,wpisz=null}){
+// Powrót z World. Dystans i punkty są z zapisanego wyniku gry, a zdanie mówi, co z nimi dalej: nic, czego człowiek sam nie wpisze.
+function wynikZWorld(p,{odcinki,metry,punkty,zrodlo},{przycisk,otworz,doWorld}){
+  const k=el(p,'section','','s4-powrot')
+  k.setAttribute('aria-label','Powrót z World')
+  const figura=postac(k,{rozmiar:84}),t=el(k,'div')
+  figura.stan('radosc')
+  el(t,'small','Wracasz z World · wynik z gry')
+  el(t,'strong',metry.toLocaleString('pl-PL')+' m wirtualnie')
+  el(t,'p',(odcinki>1?ile(odcinki,'odcinek','odcinki','odcinków')+' · ':'')+punkty.toLocaleString('pl-PL')+' pkt · '+(zrodlo==='gra'?'sterowanie z klawiatury':'ruch z symulatora napędu'))
+  el(t,'p','Wiesław: ta trasa zostaje w historii World. Dziennik, cel tygodnia i rekordy liczą tylko prawdziwe biegi.')
+  const r=el(t,'div','','wiersz')
+  przycisk(r,'Wpisz prawdziwy trening',()=>otworz('Dziennik treningów'))
+  const jezioro=wejscieDoWorld(doWorld)
+  if(jezioro)przycisk(r,'Jeszcze raz',jezioro.otworz)
+  przycisk(r,'Zamknij',()=>k.remove())
+}
+
+export async function centrumDnia(p,{api,przycisk,otworz,ustalCel,a,studio=null,doWorld=null,wpisz=null,zWorld=null}){
   const wykonaj=przycisk.wykonaj,dzien=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
   // W niedzielę „jutro” leży już w następnym tygodniu.
   const pon=dodaj(dzien,1),niedziela=new Date(dzien+'T12:00Z').getUTCDay()===0
@@ -235,6 +252,7 @@ export async function centrumDnia(p,{api,przycisk,otworz,ustalCel,a,studio=null,
   const startDzis=st?.starty?.find(x=>x.dzien===dzien&&['plan','zapisany'].includes(x.stan))
   const rekord=an?.rekordy?.find(w=>w.wyniki[0]?.dzien===dodaj(dzien,-1))
   const metry=a.metry.reduce((n,m)=>n+m,0)
+  if(zWorld)wynikZWorld(p,zWorld,{przycisk,otworz,doWorld})
   const pas=el(p,'div','','s4-top')
   pas.dataset.pora=pora
   const dzis=el(pas,'section','','sig-start sig-dzisiaj')
@@ -404,9 +422,10 @@ export function krokiStudia(p,s,{wykonaj,pokazMiejsce}){
   ],wykonaj)
 }
 
+// Nazwa zakładki to skrót nazwy ekranu: „Tydzień” otwiera „Mój tydzień”, a „Żywienie” dziennik żywieniowy.
 const NAWIGACJA={
-  zawodnik:[['Dziś','bieg',null],['Plan','tydzien','Plan i wykonanie'],['Dziennik','dziennik','Dziennik treningów'],['Forma','forma','Forma i analiza'],['Żywienie','jedzenie','Dziennik żywieniowy']],
-  trener:[['Pulpit','bieg',null],['Zespół','ludzie','Zespół'],['Kalendarz','tydzien','Kalendarz'],['Warsztat','dziennik','Warsztat planów'],['Rozmowy','wiadomosc','Rozmowy'],['Zawody','start','Zawody']]
+  zawodnik:[['Tydzień','bieg',null],['Plan','tydzien','Plan i wykonanie'],['Dziennik','dziennik','Dziennik treningów'],['Forma','forma','Forma i analiza'],['Żywienie','jedzenie','Dziennik żywieniowy']],
+  trener:[['Planowanie','bieg',null],['Zespół','ludzie','Zespół'],['Kalendarz','tydzien','Kalendarz'],['Warsztat','dziennik','Warsztat planów'],['Rozmowy','wiadomosc','Rozmowy'],['Zawody','start','Zawody']]
 }
 export function nawigacja(p,rola,{wykonaj,otworz,pokaz,root}){
   p.replaceChildren()

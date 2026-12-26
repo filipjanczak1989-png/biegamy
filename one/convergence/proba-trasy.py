@@ -299,9 +299,9 @@ def trasa(b):
     print('studio i jezioro sprawdzone')
 
     # 9. Każdy ekran zawodnika i trenera z menu.
-    ile = len(menu(p, {'Dziś', 'Całe menu'}))
+    ile = len(menu(p, {'Tydzień', 'Całe menu'}))
     rola(p, '/ Trener')
-    ile += len(menu(p, {'Pulpit', 'Całe menu'}))
+    ile += len(menu(p, {'Planowanie', 'Całe menu'}))
     rola(p, '/ Właściciel')
     dzis(p)
     sprawdz(p, 'właściciel')

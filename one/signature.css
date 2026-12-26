@@ -204,7 +204,7 @@ main .sig-kroki{padding-block:10px;margin:0;border:1px solid var(--linia);backgr
 .tydzien [aria-current=date]{background:#24140d;box-shadow:inset 3px 0 var(--ogień)}
 .uwaga{border-left:0;background:var(--papier2);border-radius:10px;padding:11px 15px;margin-top:14px}
 .sig-menu .sig-grupa{color:var(--cichy);border:0;padding:0;font-size:.76rem}
-.sig-menu button:first-of-type,.sig-menu button.glowny{background:#24140d;color:var(--zar)}
+.sig-menu button.glowny{background:#24140d;color:var(--zar)}
 main>.sig-czyny{align-items:stretch;margin:14px 0 18px;width:100%;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,46%),1fr));gap:8px}
 
 @media(min-width:1180px){

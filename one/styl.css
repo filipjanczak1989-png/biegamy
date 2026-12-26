@@ -324,7 +324,7 @@ progress::-moz-progress-bar{background:var(--ogień)}
 .sig-menu{display:grid;grid-template-columns:repeat(auto-fit,minmax(156px,1fr));gap:4px;margin:0 0 18px;align-items:stretch}
 .sig-menu button{display:flex;align-items:center;text-align:left;gap:10px;font-size:.9rem;line-height:1.28;padding:9px 12px;background:none;border-color:transparent;color:#dbdee4}
 .sig-menu svg{flex:none;width:20px;height:20px;fill:none;stroke:#ff975d;stroke-width:1.65;stroke-linecap:round;stroke-linejoin:round}
-.sig-menu button:first-of-type,.sig-menu button.glowny{background:#342118;color:#ffb387}
+.sig-menu button.glowny{background:#342118;color:#ffb387}
 .sig-menu button:hover{background:#2a2c31;color:white}
 @media(min-width:1180px){
  main:has(>.sig-menu){display:grid;grid-template-columns:216px minmax(0,1fr);column-gap:34px;justify-items:start;align-content:start}

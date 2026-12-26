@@ -147,3 +147,11 @@
 :root main .cz-telefony{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
 :root main .cz-telefony .sig-przycisk{min-height:48px;padding:12px 18px;font-size:1rem}
 :root main .cz-okno[data-pilne] :is(.cz-podpowiedzi,.cz-skroty){display:none}
+/* Powrót z World: jeden pas nad dniem, bez udawania treningu. */
+:root main .s4-powrot{display:flex;gap:16px;align-items:flex-start;margin:0 0 18px;padding:16px 18px;border:1px solid var(--linia);border-left:3px solid var(--ds-mark);border-radius:18px;background:var(--papier)}
+:root main .s4-powrot>.w-postac{width:84px}
+:root main .s4-powrot small{display:block;color:var(--cichy);font-weight:600}
+:root main .s4-powrot strong{display:block;font-size:1.5rem;line-height:1.2;margin:2px 0}
+:root main .s4-powrot p{margin:4px 0 0}
+:root main .s4-powrot .wiersz{margin-top:12px}
+@media(max-width:560px){:root main .s4-powrot{gap:12px;padding:14px}:root main .s4-powrot>.w-postac{width:56px}}

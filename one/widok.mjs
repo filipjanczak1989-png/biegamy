@@ -1296,7 +1296,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         if(info.odpowiedzi)el(kolumna,'p','Nowe odpowiedzi trenera · '+info.odpowiedzi)
         if(info.podTreningami)przycisk(akcje,'Odpowiedź trenera pod treningiem · '+info.podTreningami,()=>otworz('Dziennik treningów'),'glowny')
         if(info.biegi)przycisk(akcje,'Zmiany w planie · '+info.biegi.nieprzeczytane,()=>otworz('Historia'),'glowny')
-        if(info.nowe)el(kolumna,'p','Nieprzeczytane wśród ostatnich 30 wiadomości · '+info.nowe)
+        if(info.nowe)el(kolumna,'p','Nieprzeczytane wiadomości · '+(info.nowe>=30?'30+':info.nowe))
       }
     }
     return

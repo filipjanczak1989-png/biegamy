@@ -55,7 +55,7 @@ Na Windows Server i na Linuksie, z prawdziwym Chrome i Twoim kodem startowym, pr
 | World, dolina Świetlika | sekcja Laboratorium | prawdziwa karta graficzna: Low, Medium i High. Na Linuksie rysował procesor |
 | Arena i wyprawy | przycisk „Arena” w nagłówku | dwa komputery albo dwa okna z tym samym kodem |
 | Wiesław | menu, plan, dziennik, panel trenera | rozmowa, propozycja z zatwierdzeniem |
-| Kalendarz | „Plan i wykonanie”, „Dziś” | treningi, starty, zajęcia i rezerwacje razem |
+| Kalendarz | „Plan i wykonanie”, „Mój tydzień” | treningi, starty, zajęcia i rezerwacje razem |
 | Aplikacja | „Moje konto”, „One na tym urządzeniu” | instalacja z Chrome, start bez sieci, pasek o nowej wersji |
 
 ## 3. Czego Windows potrzebuje, a czego nie ma

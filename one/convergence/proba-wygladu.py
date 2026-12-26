@@ -148,7 +148,7 @@ with tempfile.TemporaryDirectory(prefix='one-wyglad-', ignore_cleanup_errors=Tru
                         nazwy = p.evaluate("[...new Set([...document.querySelectorAll('.sig-nawigacja button,.sig-menu button')].map(b=>b.textContent.trim()))].filter(Boolean)")
                         # Ela to też zawodniczka: te same ekrany co u Filipa, sprawdzone wyżej.
                         for n in [] if osoba == 'Ela Kalina' else nazwy:
-                            if n in ('Dziś', 'Pulpit', 'Całe menu', 'Mój dzień', 'Moje studio'):
+                            if n in ('Tydzień', 'Planowanie', 'Całe menu', 'Mój dzień', 'Moje studio'):
                                 continue
                             start(p)
                             p.evaluate("n=>[...document.querySelectorAll('.sig-nawigacja button,.sig-menu button')].find(b=>b.textContent.trim()===n).click()", n)

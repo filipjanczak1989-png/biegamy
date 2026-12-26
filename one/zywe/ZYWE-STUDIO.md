@@ -37,10 +37,10 @@ Dopóki okno jest otwarte, klub żyje: maszyny wysyłają pomiary co trzy sekund
 |---|---|---|
 | 1. Trener | „Kim dziś jesteś?”, przy Filipie „Trener” | kto dziś trenuje, kto czeka na odpowiedź, kto nie ma planu. W „Warsztacie planów” leży gotowy szkic dla Igora |
 | 2. Zawodnik | pole „Kontekst”, „BiegaMy Studio / Zawodnik” | trening na dziś z odcinkami i słowami trenera, cel tygodnia, forma, start |
-| 3. Wiesław | zdjęcie na „Dziś” | odpowiedzi z planu i dziennika. Czego nie wie, tego nie zmyśla |
+| 3. Wiesław | zdjęcie na ekranie „Mój tydzień” | odpowiedzi z planu i dziennika. Czego nie wie, tego nie zmyśla |
 | 4. Studio | „Moje studio”, a jako właściciel „Studio OS” | karnet, zapisy, wolne stanowiska, plan na bieżnię, recepcja, raporty |
 | 5. Jezioro Świetlik | „Rozpocznij”, potem „Bieg” albo klawisz B | bieg bez trzymania klawisza. Metry są wirtualne |
-| 6. Miasto Dobra | „Wpisz wykonanie” na „Dziś”, zapisz bieg i wróć do miasta | Ulica Świetlików jest dłuższa o te kilometry |
+| 6. Miasto Dobra | „Wpisz wykonanie” na ekranie „Mój tydzień”, zapisz bieg i wróć do miasta | Ulica Świetlików jest dłuższa o te kilometry |
 | Dla chętnych: zegarek | „Moje konto”, „Zegarek”, „Zgadzam się i łączę zegarek” | dzisiejszy bieg wpada do dziennika sam, z próbnego intervals.icu na tym komputerze |
 
 Drugą stroną tej samej historii są Ania (zawodniczka), Ela (klientka studia bez trenera, jeszcze nie biega dla ulicy) i Rita (recepcja).
@@ -102,10 +102,10 @@ Znalezione przy przejściu wszystkich ekranów jak zwykły człowiek. Daty w sł
 
 | Plik | Zmiana | Czyj |
 |---|---|---|
-| `panel.mjs`, `wpis-biegu.mjs` (wydzielony) | „Wpisz wykonanie” otwiera zapis biegu z dystansem z planu, a w dniu bez biegu formularz treningu z rodzajem i czasem z planu. Ten sam formularz stoi w „Dzienniku treningów”, gdzie wcześniej dało się dodać wszystko poza biegiem. World ma jedno wejście dla „Dziś” i Wiesława. Właściciel w Becie nie widzi pustej listy członków, tylko drogę do Mojego konta. Terminy dalsze niż dwa tygodnie są zwinięte. Arena mówi, skąd wziąć kod | lokalna Astra |
-| `widok.mjs`, `okres.mjs`, `jadlo.mjs` | „Mój dzień” liczy kilometry z dziennika, tak samo jak „Dziś” (pokazywał 0). „Historia” zwija tygodnie starsze niż poprzedni, a raport zaczyna od bieżącego. Rozmowa z trenerem nie pojawia się u osoby, która sama jest swoim trenerem | lokalna Astra |
+| `panel.mjs`, `wpis-biegu.mjs` (wydzielony) | „Wpisz wykonanie” otwiera zapis biegu z dystansem z planu, a w dniu bez biegu formularz treningu z rodzajem i czasem z planu. Ten sam formularz stoi w „Dzienniku treningów”, gdzie wcześniej dało się dodać wszystko poza biegiem. World ma jedno wejście dla „Mój tydzień” i Wiesława. Właściciel w Becie nie widzi pustej listy członków, tylko drogę do Mojego konta. Terminy dalsze niż dwa tygodnie są zwinięte. Arena mówi, skąd wziąć kod | lokalna Astra |
+| `widok.mjs`, `okres.mjs`, `jadlo.mjs` | „Mój dzień” liczy kilometry z dziennika, tak samo jak „Mój tydzień” (pokazywał 0). „Historia” zwija tygodnie starsze niż poprzedni, a raport zaczyna od bieżącego. Rozmowa z trenerem nie pojawia się u osoby, która sama jest swoim trenerem | lokalna Astra |
 | `rozmowy.mjs` | odpowiedź mówi `samTrener`, gdy trenerem jest ta sama osoba | lokalna Astra |
-| `widok-rozmow.mjs`, `widok-startu.mjs`, `widok-planu.mjs`, `widok-treningow.mjs`, `signature.css` | „Jutro” na „Dziś” także w niedzielę, powiadomienia tego samego rodzaju w jednym wierszu, cztery drzwi na „Dziś”, odcinki treningu jako lista, lista „Najpierw oni” zgodna z licznikiem, pole wyboru przed podpisem | Klaudiusz III |
+| `widok-rozmow.mjs`, `widok-startu.mjs`, `widok-planu.mjs`, `widok-treningow.mjs`, `signature.css` | „Jutro” na ekranie „Mój tydzień” także w niedzielę, powiadomienia tego samego rodzaju w jednym wierszu, cztery drzwi na ekranie „Mój tydzień”, odcinki treningu jako lista, lista „Najpierw oni” zgodna z licznikiem, pole wyboru przed podpisem | Klaudiusz III |
 | `czeslaw/*`, `czeslaw-most.mjs`, `widok-czeslawa.mjs` | następny tydzień planu (w niedzielę „jutro” było poza tym, co Wiesław widzi, a o przyszłym poniedziałku mówił, że jest wolny), zwykłe pytania biegacza i trenera („Kiedy mam interwały?”, „Ile w tym miesiącu?”, „Dam radę dychę w 41 minut?”, „Jak wczoraj poszło?”), trening z odcinkami i tempem, słowa trenera jako osobne pole tylko dla okna One, ból i nagłe objawy przed każdą inną odpowiedzią, zwykła rozmowa, nowy wygląd okna. `lokalne.mjs` jest przypięty, bo korzysta z niego World | Astra (Wiesław) |
 | `world/start.mjs`, `world/styl.css` | krótki dotyk „Bieg” albo B biegnie dalej sam. „Rozpocznij” mieści się na ekranie 1440 × 900 i 390 × 844 | lokalna Astra i Astra Cloud |
 | `heritage/akcje.mjs`, `heritage/most.mjs`, `heritage/wspolny.mjs`, `heritage/ciaglosc.mjs`, `heritage/spolecznosc.mjs`, nowe `heritage/ulica-one.mjs` i `heritage/ulica-scena.mjs` | żywa ulica liczona Twoim licznikiem i Twoim zachowaniem sumy po usunięciu konta. Udostępniony trening pokazywał znacznik chwili zamiast czasu biegu, teraz pokazuje czas. Wpis znajomego ma dzień publikacji i zwarty układ. Liczby w wyzwaniach bez ogonów | Astra Cloud |

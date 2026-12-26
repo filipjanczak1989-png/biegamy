@@ -1568,7 +1568,7 @@ try{
   await klik('Wyślij')
   await ekran('Wiadomość zapisana lokalnie.')
   await rola(1)
-  await ekran('Nieprzeczytane wśród ostatnich 30 wiadomości · 1')
+  await ekran('Nieprzeczytane wiadomości · 1')
   await klik('Wiadomości')
   await foto('skrzynka','Oznacz jako przeczytaną')
   await klik('Oznacz jako przeczytaną')
