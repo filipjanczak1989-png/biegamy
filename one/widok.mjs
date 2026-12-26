@@ -1277,9 +1277,10 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     el(prawa,'h2',d.lista.length?'Jedzenie · '+d.kcal+' kcal':'Jedzenie')
     el(prawa,'p',d.lista.length?'Posiłki w dzienniku · '+d.lista.length:'Brak posiłków w dzienniku.')
     przycisk(akcje,'Jedzenie',()=>otworz('Jedzenie'))
-    el(prawa,'h2','Wyzwanie dnia')
-    el(prawa,'p',d.wyzwanie.opis+' · Podgląd bez naliczania.')
-    przycisk(prawa,'Miasto Dobra',()=>otworz('Miasto Dobra'))
+    el(prawa,'h2','Miasto Dobra')
+    const ulica=el(prawa,'p','Prawdziwe kilometry z dziennika wydłużają wspólną ulicę.')
+    void api('heritage',{typ:'akcje'}).then(m=>{if(m.udzial&&m.ulica?.metry)ulica.textContent=m.ulica.nazwa+' · '+Math.floor(m.ulica.procent)+'% drogi'}).catch(()=>{})
+    przycisk(prawa,'Zobacz ulicę',()=>otworz('Miasto Dobra'))
     const r=el(kolumna,'div','','wiersz')
     for(const temat of [...(rozszerzony?['Dziennik treningów']:[]),'Historia','Odznaki','Społeczność'])przycisk(r,temat,()=>otworz(temat))
     laboratorium(kolumna,{el,przycisk},['Wiesław Next'],t=>uruchom(t,d))
@@ -1296,11 +1297,16 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         if(info.odpowiedzi)el(kolumna,'p','Nowe odpowiedzi trenera · '+info.odpowiedzi)
         if(info.podTreningami)przycisk(akcje,'Odpowiedź trenera pod treningiem · '+info.podTreningami,()=>otworz('Dziennik treningów'),'glowny')
         if(info.biegi)przycisk(akcje,'Zmiany w planie · '+info.biegi.nieprzeczytane,()=>otworz('Historia'),'glowny')
-        if(info.nowe)el(kolumna,'p','Nieprzeczytane wiadomości · '+(info.nowe>=30?'30+':info.nowe))
+        if(info.nowe)przycisk(akcje,'Nieprzeczytane wiadomości · '+(info.nowe>=30?'30+':info.nowe),()=>otworz('Wiadomości'))
       }
     }
     return
   }
   if(typ==='Miasto Dobra')return dobro({root,el,przycisk,api,dalej,odznaki},d)
+  // Dwa ekrany o jedzeniu: tu podpowiedź na dziś i szybki wpis, tam cały dziennik. Człowiek ma wiedzieć, w którym jest i jak przejść.
+  if(rozszerzony){
+    el(root,'p','Podpowiedź na dziś i szybki wpis. Produkty, nawodnienie i jadłospis na cały tydzień są w dzienniku żywieniowym.','sub')
+    przycisk(root,'Otwórz dziennik żywieniowy',()=>otworz('Dziennik żywieniowy'))
+  }
   jadlo(d,{root,el,przycisk,lista,api,dalej})
 }

@@ -155,3 +155,18 @@
 :root main .s4-powrot p{margin:4px 0 0}
 :root main .s4-powrot .wiersz{margin-top:12px}
 @media(max-width:560px){:root main .s4-powrot{gap:12px;padding:14px}:root main .s4-powrot>.w-postac{width:56px}}
+/* Wpis w dzienniku: pod treścią jeden rząd dodatków. Zwinięty dodatek zajmuje tyle miejsca, ile jego nazwa, rozwinięty całą szerokość. */
+:root main .dodatki-wpisu{display:flex;flex-wrap:wrap;align-items:center;gap:0 18px;margin-top:8px;padding-top:6px;border-top:1px solid var(--linia)}
+:root main .dodatki-wpisu>*{flex:0 0 auto;margin:0}
+:root main .dodatki-wpisu>:is(details[open],p,.linia,.wiersz){flex-basis:100%}
+:root main .dodatki-wpisu>details>summary{min-height:44px;padding:11px 0;font-size:.875rem}
+:root body main .dodatki-wpisu>button{margin:4px 0}
+/* Dzisiejszy wiersz na liście tygodnia w jasnym motywie. Został ciemny, z ciemnym napisem. */
+:root:has(#ds-jasny:checked) main .dni-planu [aria-current]{background:#ffead9;box-shadow:inset 4px 0 var(--ds-mark)}
+:root:has(#ds-jasny:checked) main .dni-planu [aria-current] :is(b,strong,span){background:none;color:var(--ds-ink)}
+:root:has(#ds-jasny:checked) main .dni-planu strong{color:var(--ds-pop)}
+/* Pokazy z laboratorium to dodatek na dole strony, a nie jej drugi tytuł. */
+:root main .laboratorium{margin-top:34px;padding-top:14px;border-top:1px solid var(--linia)}
+:root main .laboratorium>h2{font-size:1rem;line-height:1.4;font-weight:650;font-family:inherit;font-style:normal;text-transform:none;letter-spacing:0;color:var(--cichy);margin:0 0 4px}
+:root main .laboratorium>h2::before,:root main .laboratorium>h2::after{content:none}
+@media(max-width:560px){:root main .uwaga>.sig-wynik>span:first-child{flex-basis:100%}}

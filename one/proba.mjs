@@ -1401,7 +1401,7 @@ try{
   assert.equal(await js("document.querySelectorAll('.dni-planu li').length"),7)
   assert.equal(await js("document.querySelectorAll('.dni-planu [aria-current=date]').length"),1)
   await rozmiar(390,844)
-  await foto('dzien-nowy-telefon','Wyzwanie dnia')
+  await foto('dzien-nowy-telefon','Miasto Dobra')
   assert.ok(await js("document.querySelector('.akcje-dnia').getBoundingClientRect().bottom<=innerHeight"))
   await rozmiar(820,1100)
   await foto('dzien-nowy-tablet','Cel tygodnia')
