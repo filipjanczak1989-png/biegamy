@@ -92,7 +92,7 @@ const lista=[
   ['../serwer.mjs',"      else if(typ==='demo'&&tozsamosc?.wejscieKontem)return res.writeHead(403).end('{}')\n",""],
   ['../platforma.mjs',"            odtworzProfil(a,w)\n            uspione.delete(zakres)","            uspione.delete(zakres)"],
   ['../platforma.mjs',"          uspione.set(zakres,w)\n",""],
-  ['../platforma.mjs',"profile.map(({zakres,a})=>[zakres,a]),[...uspione.values()])","profile.map(({zakres,a})=>[zakres,a]),[])"],
+  ['../platforma.mjs',"profile.map(({zakres,a})=>[zakres,a]),[...uspione.values()])","profile.map(({zakres,a})=>[zakres,a]),[])",C],
   ['../platforma.mjs',"      if(jest)jest.role=k.role\n","      if(jest)jest.role=jest.role\n"],
   ['../platforma.mjs',"            a.trener=na.trener\n","            \n"],
   ['../platforma.mjs',"if(a.zgoda!==na.zgoda)flagi.push([o,a,na])","if(false)flagi.push([o,a,na])"],
@@ -608,6 +608,8 @@ const lista=[
   ["../heritage/ulica-one.mjs","if([401,403,409].includes(e.kod))continue;throw e","throw e",MD],
   ["../heritage/ulica-one.mjs","      if(k.org!==u.org)return null\n","",MD],
   ["../heritage/ulica-one.mjs","        if(!otwarta())throw blad(409)\n","",MD],
+  ["../heritage/ulica-one.mjs","db.exec('BEGIN')\n    try{const w=fn();db.exec('COMMIT');return w}","try{return fn()}",MD],
+  ["../heritage/one.mjs","if(prev?.v!==wersja||prev.h!==h)","",MD],
   ["tozsamosc.mjs","        przedZamknieciem?.(konto)\n","",MD],
   ["../serwer.mjs","ulica&&bazaHeritage&&tozsamosc?.laboratorium&&","ulica&&bazaHeritage&&tozsamosc&&",MD],
   // Wiesław: ból poza pamięcią i bez propozycji, a słowa trenera tylko w oknie One.

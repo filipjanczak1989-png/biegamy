@@ -89,6 +89,16 @@ Przed zamrożeniem kliknęliśmy każdy przycisk na każdym ekranie: zawodnik, t
 | Na telefonie 320 px zapowiedź następnego odcinka (dostawa `64bae78c`) nachodziła na wybór drogi w World | zrobione | `one/world/qa/wyprawa.py` |
 | Jasny motyw: nagłówek Areny, zaległe kontakty i kilka przycisków były nieczytelne | zrobione, sprawdzone narzędziem axe w obu motywach i na telefonie | `one/design3/obszary.css` |
 
+## Po zamrożeniu dca63a2a
+
+Znalezione podczas prób na zamrożonym numerze. Poprawki są na osobnej gałęzi, a wydanie zostało bez zmian.
+
+| Ustalenie | Stan | Dowód |
+|---|---|---|
+| Każde otwarcie ekranu zawodnika zapisywało od nowa wkład wszystkich uczestników ulicy: 28 synchronizacji dysku przy siedmiu osobach. Na wolnym dysku Windows zatrzymywało to serwer na pół sekundy, a raz na powitanie Wiesława dłużej niż cztery | zrobione. Bez zmian nie ma zapisu, a zmiana to jeden zapis dla wszystkich | `one/ulica.test.mjs` |
+| Nikt nie sprawdzał, czy profil osoby, która odeszła, przetrwa zapis wszystkich naraz przy starcie serwera. Kod robił to dobrze, ale celowy błąd w tym miejscu przechodził niezauważony | zrobione, dopisana próba | `one/convergence-cel.test.mjs` |
+| Długa jazda w World była sprawdzana tylko w dawnym laboratorium, które po trzydziestu minutach kończy sesję i zamyka grę. Żywe studio i Beta odnawiają logowanie | zrobione. 37 minut w żywym studiu, trzy odnowienia, gra została | `one/convergence/proba-dlugiej-sesji.py` |
+
 ## Co zostaje otwarte
 
 1. Lekarz albo ratownik czyta zdania o objawach, a psycholog zdania o kryzysie. Do tego czasu nie idą do Bety.
