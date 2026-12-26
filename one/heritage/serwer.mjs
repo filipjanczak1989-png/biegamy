@@ -1,3 +1,4 @@
+import {medal} from '../miasto/medal.mjs'
 import {skrot} from './strony.mjs'
 import {createServer} from 'node:http'
 import {randomBytes} from 'node:crypto'
@@ -19,6 +20,9 @@ import {historia} from './historia.mjs'
 import {wymagajNode} from '../srodowisko.mjs'
 
 const pliki=new Map([['/galeria.mjs','galeria.mjs'],['/design3/share.mjs','../design3/share.mjs'],['/','index.html'],['/panel.js','panel.js'],['/styl.css','styl.css']])
+for(const f of ['medal.mjs','pracownia.mjs','gablota.mjs','one.css'])pliki.set('/miasto/'+f,'../miasto/'+f)
+const stemple=new Map([...definicje,...['puchar','seria','szczyt','tempo','flaga'].map(id=>({id,poziom:3}))].flatMap(b=>
+  [false,true].map(tyl=>['/stempel/'+b.id+(tyl?'-r':'')+'.svg',{b,tyl}])))
 for(const plik of ['assets/ui/logo-b-ring.webp','assets/ui/spolecznosc/pas-zmierzch-780.webp',
   'assets/ui/spolecznosc/pusty-obserwowani.webp','assets/miasto/brama-start-meta.webp',
   'assets/miasto/szkola.webp','assets/miasto/domek-urodzinowy.webp','assets/miasto/ulica-zbudowana.webp',
@@ -92,6 +96,11 @@ export function laboratorium(plik=':memory:',zegar=Date.now,opcje={}){
     try{
       const origin=adres(http)
       if('http://'+req.headers.host!==origin)odmowa(403)
+      if(req.method==='GET'&&stemple.has(req.url)){
+        const {b,tyl}=stemple.get(req.url)
+        res.setHeader('Content-Type','image/svg+xml')
+        return res.end(medal(b,'C',tyl))
+      }
       if(req.method==='GET'&&pliki.has(req.url)){
         const plik=pliki.get(req.url)
         res.setHeader('Content-Type',mime[plik.split('.').at(-1)])

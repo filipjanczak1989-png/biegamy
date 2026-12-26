@@ -1,3 +1,4 @@
+import {ikona} from '../miasto/medal.mjs'
 import {mobilnosc,dobro,zgodne,rejestr,czasStartu,pasuje} from './ciaglosc.mjs'
 import {galeria} from './galeria.mjs'
 import {zmniejsz} from './aparat.mjs'
@@ -458,7 +459,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
       }
       await pokaz(0,[])
     }
-    return galeria(root,sport)
+    return galeria(root,sport,api)
   }
   if(typ==='Cele'||typ==='Wyzwania'){
     const {sezon,cele,post,celImportu,celOne,katalog,historia:medale}=await czytaj('sport')
@@ -531,13 +532,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
           const a=el(siatka,'article')
           const medal=katalog.find(b=>b.id===w.badge)
           const tytul=el(a,'h3')
-          if(medal?.plik){
-            const ikona=el(tytul,'img')
-            ikona.alt=''
-            ikona.width=ikona.height=48
-            ikona.src='/'+medal.plik
-            ikona.style.verticalAlign='middle'
-          }
+          if(medal)ikona(tytul,medal,48)
           tytul.append(' '+w.title)
           const brak=w.target-w.wynik
           el(a,'small',brak<=0?'Cel osiągnięty w tym okresie':'Pozostało '+Number(brak.toFixed(3)).toLocaleString('pl-PL')+' '+w.unit)
@@ -708,7 +703,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
       const lista=el(a,'ul')
       for(const id of o.odznaki){
         const b=odznaki.find(x=>x.id===id&&!x.hidden)
-        if(b)el(lista,'li',b.name)
+        if(b)ikona(el(lista,'li',b.name),b,52)
       }
     }
     odznakiProfilu(u,ja)

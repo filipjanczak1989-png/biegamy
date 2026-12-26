@@ -2,7 +2,7 @@ import {rysuj,pory,sezony,miejsca,punkt,faza,etap} from './diorama.mjs'
 import {MIEJSCA} from '../heritage/ulica-scena.mjs'
 import {el,btn,wybor,km,plakat} from './pracownia.mjs'
 export function atlas(root,m,{styl='B',pora=1,sezon=1,lab=false}={}){
- const u=m.udzial,z=m.ulica,znane=Number.isFinite(z?.metry)&&z.celM>0
+ const z=m.ulica,u=m.udzial||z,znane=Number.isFinite(z?.metry)&&z.celM>0
  const p=znane?Math.min(z.metry/z.celM,1):null
  const s=el(root,'section','','bm-atlas')
  el(s,'small',lab?'MAKIETA  /  SCENARIUSZ LABORATORYJNY':'MIASTO DOBRA  /  WIRTUALNA BUDOWA')
@@ -13,6 +13,16 @@ export function atlas(root,m,{styl='B',pora=1,sezon=1,lab=false}={}){
   el(metry,'span',p===1?'Ukończono':km(z.celM-z.metry)+' do celu')
  }else el(metry,'span',u?'Wynik wspólny jest niedostępny.':'Brak aktywnej ulicy.')
  if(m.wklad)el(metry,'strong','Twój wkład · '+km(m.wklad.metry))
+ if(m.wklad?.pozycje?.length){
+  const miesiace=new Map()
+  for(const a of m.wklad.pozycje){
+   const miesiac=a.dzien.slice(0,7)
+   miesiace.set(miesiac,(miesiace.get(miesiac)||0)+a.metry)
+  }
+  const zestawienie=el(s,'details')
+  el(zestawienie,'summary','Wkład miesiąc po miesiącu')
+  for(const [okres,n] of miesiace)el(zestawienie,'p',okres+' · '+km(n))
+ }
  const rama=el(s,'div','','bm-rama'),c=el(rama,'canvas'),g=c.getContext('2d')
  c.tabIndex=0;c.setAttribute('aria-label','Makieta. Strzałki przesuwają, plus i minus zmieniają skalę, Home przywraca całość. Poniżej lista miejsc.')
  const narz=el(rama,'div','','bm-narz')
@@ -69,7 +79,7 @@ export function atlas(root,m,{styl='B',pora=1,sezon=1,lab=false}={}){
  btn(narz,'−',()=>ustaw(x,y,k-.5)).setAttribute('aria-label','Oddal')
  btn(narz,'+',()=>ustaw(x,y,k+.5)).setAttribute('aria-label','Przybliż')
  btn(narz,'Całość',()=>spojrz(-1))
- const lista=el(s,'details')
+ const lista=el(s,'details','','bm-miejsca')
  el(lista,'summary','Lista miejsc i postęp budowy')
  const spis=el(lista,'div','','bm-spis')
  for(const [i,b] of MIEJSCA.entries()){
@@ -80,7 +90,13 @@ export function atlas(root,m,{styl='B',pora=1,sezon=1,lab=false}={}){
  el(s,'p','Mieszkańcy są częścią animacji. Dzielnice ilustrują osiem etapów jednej ulicy. Kilometry nie oznaczają wpłaty ani realnej budowy.')
  el(s,'small','Deklaracje, potwierdzenia wsparcia i wykonana pomoc wymagają osobnych dowodów. Ta mapa ich nie rejestruje.')
  if(znane)plakat(s,3,[['Ulica',u.nazwa],['Razem',km(z.metry)],['Cel',km(z.celM)]])
- if(m.wklad)plakat(s,4,[['Mój wkład',km(m.wklad.metry)],['Ulica',u.nazwa]])
+ if(m.wklad)plakat(s,4,[['Mój wkład',km(m.wklad.metry)],['Ulica',u?.nazwa]])
+ if(z?.liczby){
+  const stan=el(s,'details')
+  el(stan,'summary','Co zostało potwierdzone?')
+  for(const [opis,v] of [['Deklaracje',z.liczby.deklaracje],['Potwierdzone wpłaty',z.liczby.potwierdzoneWplaty],['Zrealizowana pomoc',null]])
+   el(stan,'p',opis+' · '+(v??'brak danych'))
+ }
  c.onkeydown=e=>{
   const a={ArrowLeft:[-55,0],ArrowRight:[55,0],ArrowUp:[0,-55],ArrowDown:[0,55],'+':[0,0,.5],'-':[0,0,-.5]}[e.key]
   if(!a&&e.key!=='Home')return
@@ -112,6 +128,16 @@ export function atlas(root,m,{styl='B',pora=1,sezon=1,lab=false}={}){
  }
  cel.onchange=()=>spojrz(cel.selectedIndex-1)
  czas.onchange=rok.onchange=tryb.onchange=odswiez
+ const zmiana=e=>{if(e.matches){tryb.selectedIndex=2;odswiez()}}
+ redukcja.addEventListener('change',zmiana)
+ const porzadki=new MutationObserver(()=>{
+  if(!s.isConnected){
+   redukcja.removeEventListener('change',zmiana)
+   rozmiar.disconnect();obserwator.disconnect();porzadki.disconnect()
+   cancelAnimationFrame(klatka)
+  }
+ })
+ porzadki.observe(document.body,{childList:true,subtree:true})
  const obserwator=new IntersectionObserver(([w])=>{
   stop=!w.isIntersecting
   if(!s.isConnected){obserwator.disconnect();rozmiar.disconnect()}

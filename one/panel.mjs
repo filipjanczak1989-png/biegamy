@@ -472,6 +472,7 @@ async function wykonaj(akcja){
     stan.textContent=lokalny?(e.message==='409'?'Zmienił się dzień lub stan zapisu. Odśwież widok.':'Nie można odczytać danych. Sprawdź pamięć i odśwież widok.'):({'429':'Osiągnięto dzienny limit. Spróbuj jutro.','404':'Ta treść nie jest już widoczna.','428':'Ten zapis wymaga Twojej zgody na dane o zdrowiu. Zdecydujesz w Moim koncie, w zakładce Dane o zdrowiu.','503':'Nie można potwierdzić stanu próby. Sprawdź lokalny zapis i uruchom serwer ponownie.','401':'Sesja wygasła. Wybierz konto testowe.','403':'Brak dostępu do tej operacji.','409':'Dane się zmieniły lub przekroczono limit. Odśwież widok.','400':'Sprawdź dane formularza.','500':'Coś zepsuło się po stronie serwera, a nie w Twoich danych. Zanim powtórzysz, sprawdź, czy zmiana już się zapisała.',...(beta?bledyBety:{})})[e.message]??(beta?'Serwer':'Serwer lokalny')+' nie odpowiada. Sprawdź stan przed ponowieniem.'
     if(e.message==='401'){
       glosWorld=null
+      delete api.gablota
       sesja=null
       dispatchEvent(new Event('one-wygasla'))
     }
@@ -490,6 +491,7 @@ function przekazana(){
   }catch{return null}
 }
 async function wejscie(){
+  delete api.gablota
   if(lokalny)return pokaz()
   wyczysc()
   if(sesja){
@@ -1298,6 +1300,7 @@ async function pokaz(){
   const rola=lista(pasek,'Kontekst',k.role.map((x,i)=>[i,x.nazwa+' / '+role[x.rola]]),k.role.findIndex(x=>x.rola===k.rola&&x.org===k.org))
   rola.onchange=()=>wykonaj(async()=>{
     wyczysc()
+    delete api.gablota
     sesja=await api('zmien',k.role[rola.value])
     if(k.org!==k.role[rola.value].org){wybrany=null;wyzerujTrenera()}
     await pokaz()

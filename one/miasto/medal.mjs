@@ -16,11 +16,11 @@ const znaki={
  ksiezyc:'M137 87A33 33 0 1 0 152 138A36 36 0 0 1 137 87Z',
  slonce:'M120 97A21 21 0 1 0 120.1 97M116 80H124V92H116ZM116 144H124V156H116ZM82 114H94V122H82ZM146 114H158V122H146Z'
 }
-const numery={pierwsza_5tka:'5',dwucyfrowy:'10',half_marathon:'21.1',maratonczyk:'42.2',ultra:'50',pierwszy_krok:'01',pierwsze_10km:'10',sub_3_30_km:'3:30'}
+const numery={pierwsza_5tka:'5',dwucyfrowy:'10',half_marathon:'21',maratonczyk:'42',pi_day:'3.14',maraton_m:'42',ultra_m:'150',maraton_tygodnia:'42',polmaraton_tydz:'21',ultra:'50',pierwszy_krok:'01',pierwsze_10km:'10',sub_3_30_km:'3:30'}
 export function seria(b){
  const id=b.id
  if(/^dystans_|total|pierwsze_10/.test(id))return 'Kilometraż'
- if(numery[id]&&!id.startsWith('sub'))return 'Dystanse'
+ if(['pierwszy_krok','pierwsza_5tka','dwucyfrowy','half_marathon','maratonczyk','ultra'].includes(id))return 'Dystanse'
  if(/rekord|pb_run|start|^sub_/.test(id))return 'Rekordy i starty'
  if(/streak|powrot|wracam|planu|_dni|tygod|tydz|miesiac|treningow|rutyna|regular|rzedu/.test(id))return 'Regularność'
  if(/wrzesien|swia|zimow|letni|nowy_rok/.test(id))return 'Sezonowe'
@@ -55,6 +55,8 @@ export function medal(b,styl='C',tyl=false){
  const metal='url(#m)',bok='url(#b)',rdzen='url(#r)',tusz='#101720',akcent='#ff641c'
  const druk=(y,t,size,f=metal)=>'<text x="120" y="'+y+'" font-size="'+size+'" fill="'+f+'">'+t+'</text>'
  const godlo=liczba?druk(141,liczba,[0,76,66,46,36][liczba.length]||32):'<path fill="url(#m)" fill-rule="evenodd" d="'+znaki[symbol]+'"/>'
+ const napis=seria(b)
+ const jednostka=/tydz|_w_tygodniu/.test(b.id)?'TYDZ.':/miesia|_m$/.test(b.id)?'MIES.':/streak|dni|rzedu/.test(b.id)?'DNI':napis==='Kilometraż'?'KM +':napis==='Dystanse'&&b.id!=='pierwszy_krok'?'KM':/^sub/.test(b.id)?'SUB':''
  const relief=tyl?druk(119,'BM',43)+druk(141,nr,16):godlo
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="480" height="480" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-weight="bold">
  <defs>${g('m',[2,3,2,1,3,2,1,0,2])}${g('b',[0,1,0,2,0])}${g('r',[3,2,1,2],stopy[5])}
@@ -68,14 +70,17 @@ export function medal(b,styl='C',tyl=false){
  ${styl==='C'?ring(80,typ===6?rdzen:bok,metal,2):''}
  <circle cx="120" cy="120" r="72" fill="url(#e)" stroke="${typ===6?akcent:metal}" stroke-width="3"/>
  ${powtorz(5,i=>'<circle cx="120" cy="120" r="'+(64+i)+'" stroke="white" opacity=".085" fill="none"/>')}
- ${druk(155,tyl?'ONE':nr,8,'#'+m[3])}${druk(78,tyl?'ONE':'BIEGAMY',10,'#'+m[3])}
- <use href="#z" y="4" style="filter:brightness(.28)"/><use href="#z" y="2"/><use href="#z"/>
+ ${druk(155,tyl?'ONE':jednostka||nr,8,'#'+m[3])}${druk(78,tyl?'ONE':'BIEGAMY',10,'#'+m[3])}
+ ${styl==='C'?powtorz(2,j=>'<g transform="translate('+(j?240:0)+' 0) scale('+(j?-1:1)+' 1)">'+powtorz(8,i=>'<path transform="rotate('+(i*8-28)+' 120 120)" d="M63 119Q56 114 60 108Q65 112 63 119Z" fill="url(#m)"/>')+'</g>'):''}
+ <use href="#z" y="4"  opacity=".4"/><use href="#z" y="2"/><use href="#z"/>
  ${powtorz(typ,i=>'<path d="M-3 0L0 -4L3 0L0 4Z" transform="translate('+(120+(i-(typ-1)/2)*10)+' 166)" fill="'+akcent+'"/>')}
  ${styl==='C'?powtorz(8,i=>'<path transform="rotate('+(i*45+22.5)+' 120 120)" d="M111 24L120 18L129 24L120 29Z" fill="url(#m)"/>'):''}
+ ${powtorz(5,i=>'<path transform="rotate('+(i*9-18)+' 120 120)" d="M120 32v'+(1+Number(nr[i])*.53)+'" stroke="#ffe6cb" stroke-width="1.8"/>')}
  <path d="M107 203H133L127 214H101Z" fill="#ff611c"/><path d="M138 203H144L138 214H132Z" fill="#ff611c"/>
  </g></svg>`
 }
-export const obraz=(b,styl,tyl)=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(medal(b,styl,tyl))
+export const obraz=(b,styl,tyl)=>globalThis.document?.documentElement?.hasAttribute('data-matryce')?
+ '/stempel/'+encodeURIComponent(b.id)+(tyl?'-r':'')+'.svg':'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(medal(b,styl,tyl))
 export function ikona(p,b,n=64){
  const img=document.createElement('img')
  Object.assign(img,{width:n,height:n,loading:'lazy',src:obraz(b),alt:'',className:'bm-stempel'})

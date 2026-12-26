@@ -6,7 +6,7 @@ export const miejsca=[
  [12.1,7,'Stadion Marzeń'],[10.9,11.6,'Plac Mistrzów']]
 export const punkt=(x,y,z=0)=>[640+42*(x-y),73+21*(x+y)-z]
 const tau=Math.PI*2
-export const faza=(p,i)=>p===null?null:Math.min(1,Math.max(0,8*p-i))
+export const faza=(p,i)=>p===null?null:Math.min(1,Math.max(0,Math.round((8*p-i)*1e9)/1e9))
 export const etap=v=>v===null?'Suma chroniona':v>=1?'Gotowe':v>=.75?'Wykończenie':v>=.5?'Konstrukcja':v>=.25?'Fundamenty':v>=.1?'Przygotowanie':'Teren'
 const barwy=[['#fbeac9','#9bcac3','#ffdf9a22'],['#cff3ff','#81c9cc','#ffffff00'],['#ffb075','#c57684','#ff642137'],['#735489','#21365d','#20185a80'],['#1a2c54','#06162b','#04143ca8']]
 const drzewa=[['#75b76a','#f7a8b7','#599867'],['#098565','#6cba42','#259759'],['#ed692c','#e3a534','#ad4031'],['#f7ffff','#d2eef4','#9ac6db']]
@@ -129,7 +129,7 @@ export function rysuj(c,{p,pora,sezon,styl='B',lekki=false},ruch=false,t=0){
   for(let j=0;j<(model?24:78);j++){
    const x=los()*14,y=los()*.92
    if(x>5.5&&x<8)continue
-   if(!model&&j<13)kolo('#529964',P(x,y),44,25)
+   if(!model&&j<13)kolo(zima?'#c5dfea':'#529964',P(x,y),44,25)
    drzewo(x,y,24+los()*52,j%3)
   }
   prost('#edd4a1',5.81,0,2.24,14)
@@ -153,8 +153,11 @@ export function rysuj(c,{p,pora,sezon,styl='B',lekki=false},ruch=false,t=0){
     linia(pom,4,P(5.8,y+dy,12),P(8.05,y+dy,12))
    }
   }
+  for(const [x,y,a,b] of [[2.3,1.3,2.3,4.6],[2.46,4.6,2.46,9.35],[9.6,4.6,9.6,9.35],[11.3,3.2,11.3,4.6],[11.05,9.35,11.05,13.4],[2.44,9.35,2.44,10.6],[4.4,3.2,4.4,4.6],[12,7.77,12,9.35]]){
+   linia('#ffefc2',10,P(x,y),P(a,b))
+  }
   for(const i of [5,1,4,0,2,6])plac(i)
-  for(let i=0;i<26;i++)drzewo(0.19+i*.515,13.7,18+los()*26,i%3)
+  for(let i=0;i<26;i++)if(i<11||i>15)drzewo(0.19+i*.515,13.7,18+los()*26,i%3)
   figura('#4caa75',trasa(1.7,1.38));linia(beton,25,...trasa(1.63,1.25))
   linia('#d45835',21,...trasa(1.63,1.25))
   for(const i of [-.1,0,.1])linia('#fff2d6',1,...trasa(1.63+i,1.25+i))

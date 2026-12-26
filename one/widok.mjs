@@ -1,3 +1,4 @@
+import {obraz as medalOne} from './miasto/medal.mjs'
 import {mobilnosc,dobro} from './heritage/ciaglosc.mjs'
 import {edytujFit,samodzielnyGpx} from './widok-fit.mjs'
 import {rozwinPomiar} from './widok-pomiaru.mjs'
@@ -1009,12 +1010,12 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       spis.replaceChildren()
       for(const o of odznaki.filter(x=>!rozszerzony||!x.hidden).filter(x=>filtr.value==='proba'?zdobyte.has(x.id):!filtr.value||x.cat===filtr.value)){
         const d=el(spis,'article')
-        const grafika=window.bmOdznakaSrc(o.id,96)
+        const grafika=medalOne({...o,poziom:window.bmOdznakaPoziom(o.id)?.poziom})
         const obraz=el(d,'img')
         obraz.loading='lazy'
         obraz.alt=''
         obraz.onerror=()=>{obraz.remove();el(d,'small',beta?'Grafika niedostępna':'Grafika niedostępna lokalnie')}
-        obraz.src=grafika.startsWith('assets/')?'/'+grafika:'/assets/odznaki/male/'+o.id+'.webp'
+        obraz.src=rozszerzony?grafika:o.plik?"/"+o.plik:"/assets/odznaki/male/"+o.id+".webp"
         const opis=el(d,'div')
         el(opis,'b',o.name)
         el(opis,'p',o.desc)
