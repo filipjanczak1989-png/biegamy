@@ -13,6 +13,14 @@ test('pakiet bez serwera ma pełny graf importów statycznych i odrzuca obce pli
   assert.match(readFileSync(join(dir,'index.html'),'utf8'),/data-lokalnie/)
   for(const f of pliki){
     assert.match(f,/^([a-z0-9_-]+\/)*[a-z0-9_-]+[.][a-z]+$/)
+    if(f.endsWith('.css')){
+      const css=readFileSync(join(dir,f),'utf8')
+      for(const [,adres] of css.matchAll(/@import\s+(?:url\(\s*)?['"]?([^'")\s;]+)/gi)){
+        const u=new URL(adres,'https://one.invalid/'+f)
+        assert.equal(u.origin,'https://one.invalid')
+        assert.ok(pliki.includes(u.pathname.slice(1)),f+' '+adres)
+      }
+    }
     if(!f.endsWith('js'))continue
     const tekst=readFileSync(join(dir,f),'utf8')
     for(const [,adres] of tekst.matchAll(/^import\s+(?:.*?from\s*)?['"]([^'"]+)/gm)){

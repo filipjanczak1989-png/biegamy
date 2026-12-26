@@ -37,6 +37,7 @@ export function przygotuj(cel){
     fragment('next-lokalny/czeslaw-next/alive/alive.css','/* Ruch głowy'),
     czytaj('telefon.css').toString()].join('\n'))
   dodaj('signature.css','signature.css')
+  dodaj('miasto/one.css','miasto/one.css')
   dodaj('fonty/bebas-neue.ttf','../assets/fonty/BebasNeue-Regular.ttf')
   dodaj('znak.png','../logo_transparent.png')
   // Wygląd Design System 3.0: ten sam index.html, więc te same arkusze, krój i obrazy leżą w pakiecie.
