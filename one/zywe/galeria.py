@@ -30,7 +30,8 @@ def gotowe(p, ile=700):
     p.wait_for_timeout(ile)
 
 def okno(b, url, osoba, rola=None, szer=1366, motyw='ciemny'):
-    k = b.new_context(viewport={'width': szer, 'height': 900 if szer > 700 else 844}, device_scale_factor=1 if szer > 700 else 2, locale='pl-PL', timezone_id='Europe/Warsaw')
+    # Zdjęcie ma pokazać postać w spokojnej pozie, a nie w połowie mrugnięcia. Ruch widać na filmie.
+    k = b.new_context(viewport={'width': szer, 'height': 900 if szer > 700 else 844}, device_scale_factor=1 if szer > 700 else 2, locale='pl-PL', timezone_id='Europe/Warsaw', reduced_motion='reduce')
     p = k.new_page()
     p.set_default_timeout(30000)
     p.on('pageerror', lambda e: wady.append('błąd strony: ' + str(e)[:200]))
@@ -94,6 +95,13 @@ def pytaj(p, *pytania):
         gotowe(p, 300)
     p.locator('[data-kto=czlowiek]').last.scroll_into_view_if_needed()
 
+def wiedza(p):
+    menu(p, 'Wiesław')
+    pytaj(p, 'Co to jest tapering?')
+    p.locator('[data-kto=czeslaw] details.wi-zrodlo').last.locator('summary').click()
+    gotowe(p, 300)
+    p.locator('[data-kto=czlowiek]').last.scroll_into_view_if_needed()
+
 def main():
     kat = Path(sys.argv[1])
     kat.mkdir(parents=True, exist_ok=True)
@@ -150,6 +158,7 @@ def main():
             ujecie('ania-plan-jasny', 'Plan i wykonanie, jasny motyw', a, lambda: menu(a, 'Plan i wykonanie'))
             ujecie('ania-zywienie-jasny', 'Dziennik żywieniowy, jasny motyw', a, lambda: menu(a, 'Dziennik żywieniowy'))
             ujecie('ania-odznaki-jasny', 'Odznaki, jasny motyw', a, lambda: menu(a, 'Odznaki'))
+            ujecie('ania-wiedza-jasny', 'Wiedza sportowa w rozmowie: pojęcie, szerszy opis i numer publikacji, jasny motyw', a, lambda: wiedza(a), False)
             a.context.close()
             a = okno(b, s.url, 'Ania Jarzębina', szer=390)
             ujecie('telefon-tydzien', 'Telefon: centrum dnia', a)
