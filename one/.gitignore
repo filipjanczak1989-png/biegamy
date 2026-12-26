@@ -7,3 +7,5 @@ world/node_modules/
 .odbior/
 zywe-lokalne*/
 convergence/diagnostyka-lokalna/
+# Próby w Pythonie wczytują się nawzajem. Bez tego wpisu odbiór i Centrum uznają kopię za zmienioną.
+__pycache__/
