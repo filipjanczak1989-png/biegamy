@@ -1,6 +1,27 @@
 # Przekazanie dla Klaudiusza I: zawodnik i trener 4.0
 
-Gałąź `codex/athlete-coach-ultimate`. Zawiera w całości `codex/one-grand-convergence-ii` w stanie `a05085e7`, więc scala się z nią bez konfliktów, dopóki tamta stoi w miejscu.
+Gałąź `codex/athlete-coach-ultimate`. Zawiera w całości `codex/one-grand-convergence-ii` w stanie `810e961c`.
+
+## Stan na dziś
+
+Klaudiusz I przyjął `13d3e55f` i sam naprawił kolejność sprawdzania roli, nazwy dawnych grup oraz dowody izolacji. Ta gałąź zawiera teraz II w stanie `810e961c`. Pięć konfliktów (`analiza.mjs`, `zespol-trenera.mjs`, `izolacja-rejestr.json`, `kandydat.mjs`, `privacy-odbior.test.mjs`) rozwiązano na korzyść wersji z II, bo poprawki były równoważne.
+
+Do przyjęcia zostają wyłącznie testy, próby i dokumenty: dodatkowe testy w `pro4.test.mjs` i `nauka-okresow.test.mjs`, trzy próby niezależne od wielkości liter (`proba.mjs`, `convergence/proba-ekranow.py`, `hosting/przejscie/proba-pwa.py`). W kodzie aplikacji różni się jedna linia: `jadlo.mjs`, gdzie pusty dzień posiłków pokazywał surową datę `2026-12-26`.
+
+### Co jest czerwone w samej II (`810e961c`)
+
+Pełny odbiór złożenia `653b2a97` dał siedem czerwonych testów i cztery czerwone próby. Wszystkie testy padają też na czystej II, a `one-izolacja` na GitHubie jest tam czerwona. Nie poprawiam ich tutaj, bo wynikają z trwających prac w II:
+
+- `karty.test.mjs` (5): test wycina `api` z `panel.mjs` i uruchamia osobno, a `api` używa teraz stałej `DLUGIE`, której w wycinku nie ma. Trzeba dodać ją do kontekstu testu.
+- `zgody-osoby.test.mjs` (1): `zgody-ai.mjs` szuka rozdziału „Wiesław”, a `PROJEKT-ZGODY-AI.md` ma nagłówek „Czesław”. To także powód czerwonej `one-izolacja`.
+- `zaleznosci.test.mjs` (1): `zaleznosci.mjs` daje „Sesja i Wiesław”, a `POROWNANIE_IX.md` ma „Sesja i Czesław”.
+- próba `dziennik`: czeka na „Laboratorium · dane przykładowe”, ekran ma teraz „Pokaz · dane przykładowe”.
+- próba `wyglad-jasny`: w jasnym wyglądzie Studio OS (Kalendarz, Na żywo) napisy mają kontrast 2,18. To wada ekranu, nie próby.
+- próba `heritage`: po „Wejdź” strona nie kończy wczytywania. Na `eb9cb852` jest zielona, więc zmiana przyszła z II.
+
+Czwarta czerwona próba, `trasa`, padała także przed złożeniem, zaraz po północy, przez datę w `jadlo.mjs`. Ta jest naprawiona.
+
+Reszta strony opisuje drogę do tego stanu.
 
 ## Stan przed tą misją
 

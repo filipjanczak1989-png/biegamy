@@ -351,5 +351,5 @@ function podsumowanie(d,root,el){
     if(w.makro)el(root,'small',w.gramy+' g'+(d.porcje>1?' · '+sklad(w.makro):' · z etykiety'))
   }
   if(d.makro)el(root,'p','Skład z etykiet ('+d.porcje+' z '+d.lista.length+') · '+sklad(d.makro))
-  el(root,'strong',d.lista.length?'Razem · '+d.kcal+' kcal':'Brak posiłków. Dzień '+d.data+'.')
+  el(root,'strong',d.lista.length?'Razem · '+d.kcal+' kcal':'Brak posiłków tego dnia.')
 }
