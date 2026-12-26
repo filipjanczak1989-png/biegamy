@@ -3,8 +3,9 @@ do pełnej siłowni z ruchem na żywo. BM_FLAGSHIP: gotowy katalog, inaczej pró
 from pathlib import Path
 from subprocess import Popen, PIPE, STDOUT
 from playwright.sync_api import sync_playwright, expect
-import importlib.util, os, re, tempfile, time
+import importlib.util, os, re, sys, tempfile, time
 
+sys.dont_write_bytecode = True
 spec = importlib.util.spec_from_file_location('silownia', Path(__file__).with_name('proba-silowni.py'))
 G = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(G)

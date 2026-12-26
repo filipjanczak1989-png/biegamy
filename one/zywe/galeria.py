@@ -8,6 +8,7 @@ from playwright.sync_api import sync_playwright, expect
 import importlib.util, json, os, re, sys, tempfile, time
 
 TU, ONE = Path(__file__).parent, Path(__file__).parent.parent
+sys.dont_write_bytecode = True
 SLADY = re.compile(r'undefined|Invalid Date|\bNaN\b|\bnull\b|\[object|(?<![\d.])\d+[.,]\d{4,}|Nie udało się dokończyć')
 wady, spis = [], []
 
