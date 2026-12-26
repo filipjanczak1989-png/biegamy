@@ -416,7 +416,13 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       if(!q||Object.keys(q).sort().join()!=='dane,narzedzie')throw blad(400,'zle-pola')
       return prop.zaproponuj(await kto(sesja),q.narzedzie,q.dane)
     },
-    propozycje:async sesja=>prop.lista(await kto(sesja)),
+    // Trener może mieć propozycje o kilku osobach naraz. Każda mówi, o kogo chodzi: bez tego zatwierdziłby zmianę nie w tym planie.
+    async propozycje(sesja){
+      const k=await kto(sesja),l=prop.lista(k)
+      if(!l.some(p=>p.cel))return l
+      const r=await wykonaj(sesja,'rozmowy',{}).catch(()=>null),nazwy=new Map((r?.j?.podopieczni??[]).map(a=>[a.id,a.nazwa]))
+      return l.map(p=>p.cel?{...p,osoba:nazwy.get(p.cel)??null}:p)
+    },
     async zatwierdz(sesja,q){
       if(typeof q?.id!=='string')throw blad(400,'zle-pola')
       return prop.zatwierdz(await kto(sesja),q.id,(typ,dane)=>wykonaj(sesja,typ,dane))

@@ -194,7 +194,7 @@ const O_DNIU=[
 ]
 const ASYSTENT=[
   [/\bkto\b.*(trenuj|biega|biegn|czeka|wymaga|startuj)|\bzespol|podopieczn/,()=>({tresc:'Widzę tu tylko Twoje treningi. O zespole rozmawiam z trenerem.',zrodlo:'brak'})],
-  [/\b(zmien|usun|skasuj|zamien|odwolaj|skroc|wydluz)\w*\b.*(trening|bieg|plan|dzis|jutr)/,()=>({tresc:'Umiem przesunąć trening albo dodać własny, na przykład: „Przesuń dzisiejszy trening na jutro”. Resztę zmienisz w „Plan i wykonanie”, a trening od trenera ustal z nim.',zrodlo:'brak'})],
+  [/\b(zmien|usun|skasuj|zamien|odwolaj|skroc|wydluz)\w*\b.*(trening|bieg|plan|dzis|jutr)/,()=>({tresc:'Umiem przesunąć trening, zamienić dwa dni, skrócić, wydłużyć albo usunąć, na przykład: „Przesuń jutrzejszy trening na sobotę” albo „Skróć jutrzejszy bieg do 8 km”. Powiedz, który i co ma się zmienić. Trening od trenera zmienia trener.',zrodlo:'brak'})],
   [/(napisz|wyslij|wiadomosc)\w*\b.*trener/,()=>({tresc:'Do trenera piszesz w „Wiadomości”. Mogę podpowiedzieć o co: zapytaj „Co powinienem omówić z trenerem?”.',zrodlo:'brak'})],
   [/\bulic|miast\w* dobra/,()=>({tresc:'Ile ma ulica i ile jest w niej Twoich kilometrów, zobaczysz w „Miasto Dobra” na ekranie „Mój tydzień”.',zrodlo:'brak'})],
   // „Po co mi ten trening?” dotyczy dzisiejszego. Pytanie o rzecz, której Wiesław nie zna, tu nie trafia.

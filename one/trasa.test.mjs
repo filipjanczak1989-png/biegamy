@@ -159,12 +159,13 @@ test('zwykłe pytania biegacza: kiedy taki trening, kiedy wolne, co w podanym dn
   assert.equal(await tresc('Ile kilometrów jutro?'),'Jutro w planie: Spokojny bieg 7 km.')
   assert.match(await tresc('Ile przebiegłam wczoraj?'),/^Wczoraj nie masz wpisu w dzienniku\. Ostatni jest z 2026-12-16/)
   assert.equal(await tresc('Kiedy biegnę maraton?'),'Nie masz przed sobą zapisanego startu na tym dystansie.')
-  for(const [p,odp] of [['Co to jest TSB?',/^TSB, czyli świeżość/],['Co to jest Miasto Dobra?',/^Miasto Dobra to wspólna ulica/],['Co to jest Arena?',/^Tego nie wiem/],['Usuń dzisiejszy trening',/^Umiem przesunąć trening/],
+  for(const [p,odp] of [['Co to jest TSB?',/^TSB, czyli świeżość/],['Co to jest Miasto Dobra?',/^Miasto Dobra to wspólna ulica/],['Co to jest Arena?',/^Tego nie wiem/],
     ['Napisz do trenera',/„Wiadomości”/],['Wesołych Świąt!',/^Wesołych Świąt!/],['Szczęśliwego Nowego Roku!',/^Szczęśliwego Nowego Roku!/]]){
     const w=await pytaj(p)
     assert.match(w.tresc,odp,p)
     assert.equal(w.zrodlo,'brak',p+': to nie są dane osoby')
   }
+  assert.match(await tresc('Usuń dzisiejszy trening'),/^Fakty: To trening od trenera: .*Zmienić go może tylko trener\./)
   // Trener pyta o zespół. O czym Wiesław nie wie, o tym mówi, zamiast odpowiadać na inne pytanie.
   x.czas(utc('2026-12-24T09:00:00Z'))
   const tr=await x.wejdz('piotr','trener'),z=p=>tresc(p,{miejsce:'panel'},tr)

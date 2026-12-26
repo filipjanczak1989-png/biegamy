@@ -29,6 +29,9 @@ export const ODCZYTY=Object.freeze({
   'plan-tygodnia':{role:['zawodnik'],cel:true,typ:'tydzienPlanu',q:()=>({}),wynik:planTygodnia},
   // Następny tydzień tym samym poleceniem. Silnik sięga po niego dopiero, gdy pytanie wychodzi poza niedzielę.
   'plan-dalej':{role:['zawodnik'],cel:true,typ:'tydzienPlanu',q:c=>({od:zaTydzien(c.dzis)}),wynik:planTygodnia},
+  // Zmiana planu na sucho. Serwer liczy, co się stanie z tą jedną jednostką, i podpisuje dokładnie ten wynik. Niczego nie zapisuje.
+  'proba-zmiany':{role:['zawodnik'],cel:true,typ:'podgladZmian',q:c=>c.arg??{},wynik:r=>({podpis:r.podpis,ile:r.ile,powod:r.pominiete?.[0]?.powod??null,
+    zmiana:r.zmiany?.[0]?{...wybierz(r.zmiany[0],['id','data','typ','metry','minuty']),przed:r.zmiany[0].przed?wybierz(r.zmiany[0].przed,['data','typ','metry','minuty']):null}:null})},
   // Wcześniejsze tygodnie tym samym poleceniem: arg to liczba tygodni wstecz (1 do 8). Dla porównań z poprzednimi treningami.
   'plan-wstecz':{role:['zawodnik'],cel:true,typ:'tydzienPlanu',q:c=>({od:new Date(Date.parse(c.dzis+'T12:00:00Z')-7*86400000*Math.min(8,Math.max(1,Number(c.arg)||1))).toISOString().slice(0,10)}),wynik:planTygodnia},
   // Jeden kalendarz osoby (kalendarz-osoby.mjs): zapisy na zajęcia i rezerwacje stanowisk z tego tygodnia.
@@ -118,7 +121,8 @@ export const ODCZYTY=Object.freeze({
 
 // Propozycje. pola: zamknięty wzór danych od człowieka albo z reguł. polecenie: z czego powstaje żądanie do serwera.
 // opis: zdanie, które człowiek czyta przed zatwierdzeniem. Mówi dokładnie to, co się stanie.
-const km=m=>(m/1000).toLocaleString('pl-PL',{maximumFractionDigits:1})+' km'
+const PLAN=d=>d.cel?'planie zawodnika':'Twoim planie'
+const km=m=>(m/1000).toLocaleString('pl-PL',{maximumFractionDigits:1})+' km',przesunDzien=(d,n)=>new Date(Date.parse(d+'T12:00:00Z')+n*86400000).toISOString().slice(0,10)
 export const PROPOZYCJE=Object.freeze({
   'dodaj-start':{role:['zawodnik'],typ:'zapiszStart',pola:{nazwa:tekst(80),dzien,metry:liczba(100,1000000)},
     polecenie:d=>({id:randomBytes(16).toString('hex'),wersja:0,nazwa:d.nazwa.trim(),dzien:d.dzien,metry:d.metry,cel:null}),
@@ -137,6 +141,19 @@ export const PROPOZYCJE=Object.freeze({
   'zlec-trening':{role:['trener'],typ:'zlecBieg',pola:{cel:tekst(64),data:dzien,typ:tekst(40),metry:liczba(500,200000),wersja:liczba(0,1e9)},
     polecenie:d=>({cel:d.cel,data:d.data,typ:d.typ,metry:d.metry,id:null,wersja:d.wersja}),
     opis:d=>'Dodać zawodnikowi do planu: '+d.typ+', '+km(d.metry)+', '+d.data+'.'},
+  // Zmiany jednego treningu, który już jest w planie: trener u zawodnika (cel), zawodnik we własnych wpisach (cel pusty, plan trenera zostaje poza
+  // zasięgiem). podpis: serwer policzył zmianę na sucho i podpisał ją razem z wersją planu. Gdy plan w międzyczasie się zmieni albo zmiana
+  // wyszłaby inna niż ta, którą człowiek przeczytał, zapis odpada (409). Opis, struktura i pora treningu jadą z nim po stronie serwera.
+  ...Object.fromEntries([
+    ['zmien-dzien','przesun',{dni:v=>v!==0&&liczba(-31,31)(v)},d=>({dni:d.dni}),d=>'Przesunąć w '+PLAN(d)+': '+d.nazwa+' z '+d.z+' na '+przesunDzien(d.z,d.dni)],
+    ['zmien-dystans','dystans',{bylo:liczba(1,10000000),metry:liczba(500,200000)},d=>({metry:d.metry}),d=>(d.metry<d.bylo?'Skrócić':'Wydłużyć')+' w '+PLAN(d)+': '+d.nazwa+' z '+d.z+', z '+km(d.bylo)+' do '+km(d.metry)],
+    ['zamien-trening','podmien',{typ:tekst(40),metry:liczba(500,200000)},d=>({typ:d.typ,metry:d.metry}),d=>'Zamienić w '+PLAN(d)+': '+d.nazwa+' z '+d.z+' na '+d.typ+' '+km(d.metry)],
+    ['zamien-dni','miejscami',{id2:liczba(1,2e9),nazwa2:tekst(60),na:dzien},()=>({}),d=>'Zamienić dniami w '+PLAN(d)+': '+d.nazwa+' z '+d.z+' i '+d.nazwa2+' z '+d.na],
+    ['usun-trening','usun',{},()=>({}),d=>'Usunąć z '+(d.cel?'planu zawodnika':'własnego planu')+': '+d.nazwa+' z '+d.z]
+  ].map(([nazwa,co,pola,reszta,opis])=>[nazwa,{role:['trener','zawodnik'],typ:'zmienWiele',
+    pola:{cel:v=>v===''||tekst(64)(v),id:liczba(1,2e9),wersja:liczba(0,1e9),podpis:v=>typeof v==='string'&&/^[0-9a-f]{64}$/.test(v),nazwa:tekst(60),z:dzien,...pola},
+    polecenie:d=>({...(d.cel?{cel:d.cel}:{}),wersja:d.wersja,id:d.id2?[d.id,d.id2]:[d.id],co,...reszta(d),podpis:d.podpis}),
+    opis:d=>opis(d)+'.'}])),
   'dodaj-zawody':{role:['trener'],typ:'zapiszZawody',pola:{nazwa:tekst(120),dzien,metry:liczba(100,1000000)},
     polecenie:d=>({id:randomBytes(16).toString('hex'),wersja:0,nazwa:d.nazwa.trim(),dzien:d.dzien,miejsce:null,dystanse:[d.metry],strona:null,stan:'ogłoszone'}),
     opis:d=>'Dodać do kalendarza zawodów: '+d.nazwa.trim()+', '+d.dzien+', '+km(d.metry)+'.'},

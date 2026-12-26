@@ -170,3 +170,13 @@
 :root main .laboratorium>h2{font-size:1rem;line-height:1.4;font-weight:650;font-family:inherit;font-style:normal;text-transform:none;letter-spacing:0;color:var(--cichy);margin:0 0 4px}
 :root main .laboratorium>h2::before,:root main .laboratorium>h2::after{content:none}
 @media(max-width:560px){:root main .uwaga>.sig-wynik>span:first-child{flex-basis:100%}}
+/* Rozmowa trwa: podpowiedzi mieszczą się w jednym rzędzie, żeby odpowiedź i decyzja miały ekran dla siebie. */
+@media(min-width:701px){
+ :root main .cz-czat:not(:has(>.czeslaw:empty)) .cz-skroty{flex-wrap:nowrap;overflow-x:auto;padding-right:36px;mask-image:linear-gradient(90deg,#000 calc(100% - 40px),transparent)}
+ :root main .cz-czat:not(:has(>.czeslaw:empty)) .cz-skroty button{white-space:nowrap}
+}
+:root main .cz-propozycje .uwaga>b{display:block;font-size:1.05rem;line-height:1.4;color:var(--ds-ink)}
+:root main .cz-propozycje .uwaga>.sub{margin:4px 0 12px}
+:root:has(#ds-jasny:checked) main .cz-propozycje{background:#fff4ea;border-color:var(--ds-mark)}
+/* Sześć zakładek trenera na wąskim telefonie: „Planowanie” w jednym wierszu. */
+@media(max-width:560px){:root .sig-nawigacja button{white-space:nowrap}:root .sig-nawigacja:has(>button:nth-child(6)) button{font-size:clamp(9px,2.6vw,11.5px);letter-spacing:-.01em}}

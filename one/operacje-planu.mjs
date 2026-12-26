@@ -14,7 +14,9 @@ const calk=(n,a,b)=>Number.isSafeInteger(n)&&n>=a&&n<=b
 // Rola przed treścią: komu tu nic nie wolno, ten nie dowiaduje się, co jest nie tak z żądaniem.
 const rola=(p,s)=>{const k=p.kontekst(s);wymagaj(['trener','zawodnik'].includes(k.rola),403)}
 const NARAZ=400,WSTECZ=10
-const POLA={przesun:['dni'],kopiuj:['dni','razy'],usun:[],objetosc:['procent'],tempo:['sekundy'],zamien:['typ']}
+const POLA={przesun:['dni'],kopiuj:['dni','razy'],usun:[],objetosc:['procent'],tempo:['sekundy'],zamien:['typ'],dystans:['metry'],podmien:['typ','metry'],miejscami:[]}
+// Ile treningów naraz: dokładny dystans i całkiem inny bieg dotyczą jednego, zamiana dniami zawsze dwóch.
+const SZTUK={dystans:1,podmien:1,miejscami:2}
 // Zadane tempo i czas odcinka przesuwamy o tyle samo sekund na kilometr. Tętna, mocy i odczuć nie ruszamy.
 function przesunTempo(b,s){
   let zmian=0
@@ -26,6 +28,13 @@ function przesunTempo(b,s){
   const krok=k=>k.powtorz?{...k,kroki:k.kroki.map(krok),...(k.przerwa?{przerwa:krok(k.przerwa)}:{})}:k.cel?{...k,cel:cel(k,k.cel)}:k
   const kroki=b.kroki.map(krok)
   return zmian?{...b,kroki}:null
+}
+
+// Nowy dystans tej samej jednostki. Trening z jednego odcinka zachowuje zadane tempo. Serii i rozgrzewek nie skracamy: nie wiadomo, z czego ująć.
+function nowyDystans(w,metry){
+  if(w.budowa)return w.budowa.kroki.length===1&&w.budowa.kroki[0].metry>0&&!w.budowa.kroki[0].powtorz?{...w,odcinki:undefined,metry:null,budowa:{...w.budowa,kroki:[{...w.budowa.kroki[0],metry}]}}:null
+  if(w.odcinki)return w.odcinki.length===1&&(w.odcinki[0].powtorzenia??1)===1&&w.odcinki[0].metry>0?{...w,metry,odcinki:[{...w.odcinki[0],metry}]}:null
+  return w.metry>0?{...w,metry}:null
 }
 
 export function operacjePlanu(db,{terminy,plan,szkice}){
@@ -52,12 +61,23 @@ export function operacjePlanu(db,{terminy,plan,szkice}){
     const obecne=T.aktywne(z.klucz),mapa=new Map(obecne.map(x=>[x.id+z.przesuniecie,x])),wybrane=q.id.map(id=>mapa.get(id))
     wymagaj(wybrane.every(Boolean),409)
     const zapisy=[],pominiete=[],pomin=(x,powod)=>pominiete.push({id:x.id+z.przesuniecie,data:x.data,typ:x.typ,powod}),t=dzis()
-    let po=obecne.filter(x=>q.co!=='przesun'||!wybrane.includes(x)||z.stoi(x))
+    let po=obecne.filter(x=>!['przesun','miejscami'].includes(q.co)||!wybrane.includes(x)||z.stoi(x))
     const wstaw=(w,o)=>{
       if(w.data<t)return 'dzień minął'
       if(kolizjaDnia(po,w))return 'zajęty dzień'
       po=[...po.filter(x=>x.id===undefined||x.id!==w.id),w]
       zapisy.push({w,...o})
+    }
+    if(q.co==='miejscami'){
+      // Zamiana albo cała, albo żadna: jeden trening bez drugiego to byłoby zwykłe przesunięcie, o które nikt nie prosił.
+      const [a,b]=wybrane,staly=wybrane.find(z.stoi)
+      if(staly)pomin(staly,staly.data<t?'dzień minął':'już rozliczony')
+      else if(a.data===b.data)pomin(a,'bez zmian')
+      else for(const [x,na] of [[a,b.data],[b,a.data]]){
+        const powod=wstaw({...tresc(x),id:x.id,data:na},{decyzja:'zapis',zDnia:x.data,przed:x})
+        if(powod){zapisy.length=0;pomin(x,powod);break}
+      }
+      return {zapisy,pominiete}
     }
     for(const x of [...wybrane].sort((a,b)=>a.data<b.data?-1:a.data>b.data?1:a.id-b.id)){
       if(q.co==='kopiuj'){
@@ -78,6 +98,14 @@ export function operacjePlanu(db,{terminy,plan,szkice}){
         const b=x.budowa&&przesunTempo(x.budowa,q.sekundy)
         if(!b)powod='bez zadanego tempa'
         else try{const {odcinki,...reszta}=w;w=zBudowy({...reszta,budowa:b});T.sprawdz({...tresc(w)})}catch(e){if(e.kod!==400)throw e;powod='tempo poza zakresem'}
+      }else if(q.co==='dystans'){
+        const n=nowyDystans(w,q.metry)
+        if(!n)powod=x.metry?'ma strukturę':'liczony czasem'
+        else{const {odcinki,...reszta}=n;w=zBudowy(odcinki?n:reszta);T.sprawdz({...tresc(w)})}
+      }else if(q.co==='podmien'){
+        // Inny bieg to inna treść: opis, odcinki i odmiana należały do poprzedniego. Zostaje dzień i pora.
+        if(x.typ==='Dzień wolny')powod='dzień wolny'
+        else w={id:x.id,data:x.data,typ:q.typ,metry:q.metry,...(x.pora?{pora:x.pora}:{})}
       }else if(POZABIEGOWE.includes(q.typ)!==POZABIEGOWE.includes(x.typ)||x.odcinki||x.typ==='Dzień wolny'||x.typ==='Mobilność')powod='inny rodzaj zapisu'
       else{const {odmiana,...reszta}=w;w={...reszta,typ:q.typ}}
       if(!powod&&JSON.stringify([w.data,tresc(w)])===JSON.stringify([x.data,tresc(x)]))powod='bez zmian'
@@ -98,6 +126,8 @@ export function operacjePlanu(db,{terminy,plan,szkice}){
     if('razy' in reszta)wymagaj(calk(reszta.razy,1,52)&&reszta.dni>0&&reszta.razy*reszta.id.length<=NARAZ)
     if('procent' in reszta)wymagaj(calk(reszta.procent,30,200)&&reszta.procent!==100)
     if('sekundy' in reszta)wymagaj(calk(reszta.sekundy,-120,120)&&reszta.sekundy!==0)
+    if('metry' in reszta)wymagaj(calk(reszta.metry,500,200000))
+    if(reszta.co in SZTUK)wymagaj(reszta.id.length===SZTUK[reszta.co]&&(reszta.co!=='podmien'||RODZAJE_BIEGU.includes(reszta.typ)))
     if('typ' in reszta)wymagaj([...RODZAJE_BIEGU,...POZABIEGOWE].includes(reszta.typ)&&!['Dzień wolny','Mobilność'].includes(reszta.typ))
     return {cel,reszta}
   }

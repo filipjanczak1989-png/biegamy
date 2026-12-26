@@ -83,8 +83,8 @@ test('prośba bez kompletu danych albo nie do wykonania: Wiesław mówi, czego b
   assert.equal(zawody.propozycja.opis,'Dodać do Twoich startów: Bieg X, 2027-05-01, 10 km.')
   await s.ok('czeslawOdrzuc',{id:zawody.propozycja.id},ania)
   // Lista narzędzi propozycji jest zamknięta, a każde ma role. Kształt danych jest ścisły także dla wywołania bez rozmowy.
-  assert.deepEqual(Object.keys(PROPOZYCJE).sort(),['cel-tygodnia','dodaj-start','dodaj-trening','dodaj-zawody','notatka-o-zawodniku','nowe-zajecia','przesun-trening','rezerwuj-stanowisko','zapamietaj','zapisz-na-zajecia','zlec-trening'])
-  assert.deepEqual(Object.entries(PROPOZYCJE).filter(([,p])=>p.role.includes('zawodnik')).map(([n])=>n).sort(),['cel-tygodnia','dodaj-start','dodaj-trening','przesun-trening','rezerwuj-stanowisko','zapamietaj','zapisz-na-zajecia'])
+  assert.deepEqual(Object.keys(PROPOZYCJE).sort(),['cel-tygodnia','dodaj-start','dodaj-trening','dodaj-zawody','notatka-o-zawodniku','nowe-zajecia','przesun-trening','rezerwuj-stanowisko','usun-trening','zamien-dni','zamien-trening','zapamietaj','zapisz-na-zajecia','zlec-trening','zmien-dystans','zmien-dzien'])
+  assert.deepEqual(Object.entries(PROPOZYCJE).filter(([,p])=>p.role.includes('zawodnik')).map(([n])=>n).sort(),['cel-tygodnia','dodaj-start','dodaj-trening','przesun-trening','rezerwuj-stanowisko','usun-trening','zamien-dni','zamien-trening','zapamietaj','zapisz-na-zajecia','zmien-dystans','zmien-dzien'])
   assert.equal(sprawdzPropozycje('zlec-trening','zawodnik',{cel:'ela',data:'2026-12-25',typ:'Spokojny bieg',metry:8000,wersja:0}).kod,403)
   assert.equal(sprawdzPropozycje('cel-tygodnia','zawodnik',{metry:999,wersja:0}).kod,400)
   assert.equal(sprawdzPropozycje('dodaj-trening','zawodnik',{data:'2026-12-25',typ:'Spokojny bieg',metry:8000,wersja:0,cel:'ela'}).kod,400)

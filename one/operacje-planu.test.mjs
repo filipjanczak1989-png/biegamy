@@ -57,6 +57,46 @@ test('trener przesuwa, kopiuje i skaluje wiele treningów naraz, a całość cof
   assert.equal((await x.dni(await x.wejdz('piotr','trener'))).length,3)
 })
 
+test('dokładny dystans i całkiem inny bieg: jeden trening naraz, zadane tempo zostaje, serii nikt nie skraca, a opis poprzedniego nie przechodzi na nowy',async t=>{
+  const x=await start(t),{ok}=x.s,jeden={kroki:[{rodzaj:'Spokojny',metry:8000,cel:{miara:'tempo',od:330,do:350}}]}
+  const zwykly=(await x.zlec('2026-12-24',{opis:'Luźno.',pora:'rano'})).id,tempo=(await x.zlec('2026-12-26',{metry:null,budowa:jeden})).id,seria=(await x.zlec('2026-12-28',{typ:'Interwały',metry:null,budowa:B,opis:'Równo.',pora:'wieczorem',odmiana:'Stadion'})).id
+  const [a]=await x.zrob({cel:'ania',wersja:3,id:[zwykly],co:'dystans',metry:5300})
+  assert.deepEqual([a.ile,a.zmiany[0].przed.metry,a.zmiany[0].metry,a.zmiany[0].opis,a.zmiany[0].pora],[1,8000,5300,'Luźno.','rano'])
+  const [b]=await x.zrob({cel:'ania',wersja:4,id:[tempo],co:'dystans',metry:6000})
+  assert.deepEqual([b.zmiany[0].metry,b.zmiany[0].budowa.kroki,b.zmiany[0].odcinki.map(o=>[o.metry,o.tempo])],[6000,[{...jeden.kroki[0],metry:6000}],[[6000,330]]])
+  const c=await ok('podgladZmian',{cel:'ania',wersja:5,id:[seria],co:'dystans',metry:5000},x.piotr)
+  assert.deepEqual([c.ile,c.pominiete.map(z=>z.powod)],[0,['ma strukturę']])
+  const [d]=await x.zrob({cel:'ania',wersja:5,id:[seria],co:'podmien',typ:'Spokojny bieg',metry:7000})
+  assert.deepEqual({...d.zmiany[0],przed:d.zmiany[0].przed.typ},{id:seria,data:'2026-12-28',typ:'Spokojny bieg',metry:7000,pora:'wieczorem',decyzja:'zapis',przed:'Interwały'})
+  assert.deepEqual(await x.dni(),['2026-12-24 Spokojny bieg 5300','2026-12-26 Spokojny bieg 6000','2026-12-28 Spokojny bieg 7000'])
+  for(const zly of [{co:'dystans',metry:499},{co:'dystans',metry:5000.5},{co:'dystans'},{co:'podmien',typ:'Rower',metry:9000},{co:'podmien',typ:'Dzień wolny',metry:9000},{co:'podmien',typ:'Tempo'}])assert.equal(await x.st('podgladZmian',{cel:'ania',wersja:6,id:[zwykly],...zly},x.piotr),400,JSON.stringify(zly))
+  assert.equal(await x.st('podgladZmian',{cel:'ania',wersja:6,id:[zwykly,tempo],co:'dystans',metry:5000},x.piotr),400,'dokładny dystans to zawsze jeden trening')
+  // Odcinki bez budowy, czyli jednostki z prostszego formularza. Jeden odcinek jedzie z dystansem, seria nie.
+  const o=(metry,powtorzenia=1,tempo=null)=>({rodzaj:powtorzenia>1?'Interwał':'Bieg',metry,powtorzenia,tempo,przerwa:powtorzenia>1?200:0}),prosty=(await x.zlec('2026-12-30',{metry:9000,odcinki:[o(9000,1,330)]})).id,powtorki=(await x.zlec('2026-12-31',{typ:'Interwały',metry:4600,odcinki:[o(1000,4)]})).id
+  const [e]=await x.zrob({cel:'ania',wersja:8,id:[prosty],co:'dystans',metry:7000})
+  assert.deepEqual([e.zmiany[0].metry,e.zmiany[0].odcinki.map(o=>[o.metry,o.tempo])],[7000,[[7000,330]]])
+  assert.deepEqual((await ok('podgladZmian',{cel:'ania',wersja:9,id:[powtorki],co:'dystans',metry:3000},x.piotr)).pominiete.map(z=>z.powod),['ma strukturę'])
+})
+
+test('zamiana dniami: oba treningi z całą treścią albo żaden, zawsze dokładnie dwa',async t=>{
+  const x=await start(t),{ok}=x.s,a=(await x.zlec('2026-12-24',{opis:'Luźno.'})).id,b=(await x.zlec('2026-12-28',{typ:'Interwały',metry:null,budowa:B,pora:'rano'})).id,w=(await x.zlec('2026-12-30',{typ:'Dzień wolny',metry:null,minuty:null})).id
+  const [p]=await x.zrob({cel:'ania',wersja:3,id:[a,b],co:'miejscami'})
+  assert.deepEqual(p.zmiany.map(z=>[z.typ,z.przed.data,z.data,z.opis??z.pora]),[['Spokojny bieg','2026-12-24','2026-12-28','Luźno.'],['Interwały','2026-12-28','2026-12-24','rano']])
+  assert.deepEqual(await x.dni(),['2026-12-24 Interwały 6000','2026-12-28 Spokojny bieg 8000','2026-12-30 Dzień wolny'])
+  assert.deepEqual((await x.zmiany()).zmiany.map(g=>g.ile),[2],'zamianę cofa się jednym ruchem')
+  // Zamiana z dniem wolnym przenosi także wolne. Dzień, na którym wolne już stoi obok innego treningu, nie istnieje.
+  const [q]=await x.zrob({cel:'ania',wersja:5,id:[a,w],co:'miejscami'})
+  assert.equal(q.ile,2)
+  for(const id of [[a],[a,b,w]])assert.equal(await x.st('podgladZmian',{cel:'ania',wersja:7,id,co:'miejscami'},x.piotr),400)
+  // Dzień wolny nie wejdzie na dzień, w którym zostaje jeszcze jeden trening. Wtedy nie rusza się nic, także ta połowa, która by pasowała.
+  await x.zlec('2026-12-24',{typ:'Trening siłowy',metry:null,minuty:30})
+  const pol=await ok('podgladZmian',{cel:'ania',wersja:8,id:[b,w],co:'miejscami'},x.piotr)
+  assert.deepEqual([pol.ile,pol.pominiete.map(z=>z.powod)],[0,['zajęty dzień']])
+  x.czas(Date.parse('2026-12-26T09:00:00Z'))
+  const piotr=await x.wejdz('piotr','trener'),r=await ok('podgladZmian',{cel:'ania',wersja:8,id:[a,b],co:'miejscami'},piotr)
+  assert.deepEqual([r.ile,r.pominiete.map(z=>z.powod)],[0,['dzień minął']],'jeden z dwóch już minął, więc nie rusza się żaden')
+})
+
 test('operacja nie rusza rozliczonych dni, dnia wolnego ani tego, co ktoś zmienił po niej',async t=>{
   const x=await start(t),{ok}=x.s,a=(await x.zlec('2026-12-23')).id,b=(await x.zlec('2026-12-27',{metry:9000})).id
   await x.zlec('2026-12-28',{typ:'Dzień wolny',metry:null,minuty:null})

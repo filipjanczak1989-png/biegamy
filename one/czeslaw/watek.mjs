@@ -104,7 +104,7 @@ export const DOPYTAJ='Nie chcę zgadywać, o co chodzi. Wybierz: 1) plan na dzi�
 export const zdanieWatku=w=>!w?'':w.co==='plan'?' Ostatnio mówiliśmy o planie na '+w.dzien+' („Plan i wykonanie”).':w.co==='wpis'?' Ostatnio mówiliśmy o '+(w.dzien?'wpisie z '+w.dzien:'ostatnim wpisie')+' („Dziennik treningów”).':w.co==='start'?' Ostatnio mówiliśmy o starcie („Starty”).':' Ostatnio mówiliśmy o rekordach („Forma i analiza”).'
 
 // Decyzja o propozycji powiedziana słowami. Odrzucić wolno zdaniem, bo niczego nie zmienia. Zatwierdzić tylko przyciskiem.
-const CZEGO=[[/\bcel/,['cel-tygodnia']],[/\btrening|\bbieg|\bprzesu/,['przesun-trening','dodaj-trening','zlec-trening']],[/\bstart|\bzawod/,['dodaj-start','dodaj-zawody']],[/\bzajec|\bstanowisk|\brezerwac/,['zapisz-na-zajecia','rezerwuj-stanowisko','nowe-zajecia']],[/\bpamiet|\bpreferenc/,['zapamietaj']]]
+const CZEGO=[[/\bcel/,['cel-tygodnia']],[/\btrening|\bbieg|\bprzesu/,['przesun-trening','dodaj-trening','zlec-trening','zmien-dzien','zmien-dystans','zamien-trening','zamien-dni','usun-trening']],[/\bstart|\bzawod/,['dodaj-start','dodaj-zawody']],[/\bzajec|\bstanowisk|\brezerwac/,['zapisz-na-zajecia','rezerwuj-stanowisko','nowe-zajecia']],[/\bpamiet|\bpreferenc/,['zapamietaj']]]
 export function oPropozycji(kanon,czeka){
   const t=plaski(kanon),odrzuc=/\bnie zatwierdz(am|aj)\b|\b(odrzuc|anuluj|wycofaj|cofnij|skasuj)\w*\b.*\bpropozycj/.test(t),pokaz=/\bpokaz\w*\b.*\b(zmian[eay]?|propozycj\w*)\b|\bco czeka na (moja |moje )?(decyzj|zatwierdz)/.test(t)
   if(!odrzuc&&!pokaz)return null

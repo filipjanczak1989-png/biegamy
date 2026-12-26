@@ -264,6 +264,8 @@ test('minimalizacja kontekstu: z odpowiedzi serwera zostają tylko pola z listy 
   for(const [nazwa,n] of Object.entries(ODCZYTY)){
     // Odczyt odcinków potrzebuje jednostki z planu, a tej w tym świecie nie ma: jego listę pól sprawdza czeslaw-sport.test.mjs.
     if(n.typ==='pomiary')continue
+    // Próba zmiany planu potrzebuje jednostki i numeru wersji. Jej pola sprawdza czeslaw-zmiany-planu.test.mjs.
+    if(n.typ==='podgladZmian')continue
     // Studio OS nie działa w tym świecie. Jego odczyt sprawdza studio-os-silownia-czeslaw.test.mjs.
     if(n.typ==='studioOs')continue
     const rola=n.role.find(r=>sesje[r]),surowe=await s.ok(n.typ,n.q({dzis:'2026-12-23',arg:nazwa==='okres'?'miesiac':null}),sesje[rola])

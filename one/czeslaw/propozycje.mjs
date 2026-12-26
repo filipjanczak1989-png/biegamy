@@ -17,8 +17,11 @@ export function propozycje(db,{zegar=Date.now}={}){
     PRIMARY KEY(org,konto,id)) STRICT`)
   const dodaj=db.prepare("INSERT INTO czeslaw_propozycje VALUES(?,?,?,?,?,?,?,?,'czeka',?,NULL,NULL)")
   const jedna=db.prepare('SELECT * FROM czeslaw_propozycje WHERE org=? AND konto=? AND id=?')
-  const czekajace=db.prepare("SELECT id,narzedzie,opis,utworzono FROM czeslaw_propozycje WHERE org=? AND konto=? AND rola=? AND stan='czeka' AND utworzono>? ORDER BY utworzono,id")
+  const czekajace=db.prepare("SELECT id,narzedzie,opis,utworzono,json_extract(polecenie,'$.cel') cel FROM czeslaw_propozycje WHERE org=? AND konto=? AND rola=? AND stan='czeka' AND utworzono>? ORDER BY utworzono,id")
   const ile=db.prepare("SELECT count(*) n FROM czeslaw_propozycje WHERE org=? AND konto=? AND stan='czeka' AND utworzono>?")
+  // Ta sama prośba jeszcze raz to ta sama propozycja, tylko policzona od nowa. Osoby pilnuje polecenie, bo zdanie nie zawiera jej nazwy.
+  const taSama=db.prepare("SELECT id FROM czeslaw_propozycje WHERE org=? AND konto=? AND rola=? AND narzedzie=? AND opis=? AND stan='czeka' AND utworzono>? AND json_extract(polecenie,'$.cel') IS ?")
+  const odnow=db.prepare("UPDATE czeslaw_propozycje SET polecenie=?,utworzono=? WHERE org=? AND konto=? AND id=? AND stan='czeka'")
   const rozstrzygnij=db.prepare("UPDATE czeslaw_propozycje SET stan=?,rozstrzygnieto=?,kod=? WHERE org=? AND konto=? AND id=? AND stan='czeka'")
   db.exec('CREATE INDEX IF NOT EXISTS czeslaw_propozycje_czas ON czeslaw_propozycje(utworzono)')
   const stare=db.prepare("DELETE FROM czeslaw_propozycje WHERE utworzono<=?1 OR stan='czeka' AND utworzono<=?2")
@@ -31,12 +34,14 @@ export function propozycje(db,{zegar=Date.now}={}){
       const w=sprawdzPropozycje(narzedzie,k.rola,dane)
       if(!w.n)throw blad(w.kod,w.powod)
       sprzataj()
+      const polecenie=w.n.polecenie(dane),tresc=w.n.opis(dane),juz=taSama.get(k.org,k.konto,k.rola,narzedzie,tresc,swieze(),polecenie.cel??null)
+      if(juz){odnow.run(JSON.stringify(polecenie),zegar(),k.org,k.konto,juz.id);return {id:juz.id,opis:tresc}}
       if(ile.get(k.org,k.konto,swieze()).n>=LIMIT_CZEKAJACYCH)throw blad(429,'za-duzo-propozycji')
-      const id=randomBytes(16).toString('hex'),opis=w.n.opis(dane)
-      dodaj.run(k.org,k.konto,k.rola,id,narzedzie,w.n.typ,JSON.stringify(w.n.polecenie(dane)),opis,zegar())
-      return {id,opis}
+      const id=randomBytes(16).toString('hex')
+      dodaj.run(k.org,k.konto,k.rola,id,narzedzie,w.n.typ,JSON.stringify(polecenie),tresc,zegar())
+      return {id,opis:tresc}
     },
-    lista:k=>czekajace.all(k.org,k.konto,k.rola,swieze()).map(p=>({...p,wygasa:p.utworzono+WAZNOSC})),
+    lista:k=>czekajace.all(k.org,k.konto,k.rola,swieze()).map(({cel,...p})=>({...p,...(cel?{cel}:{}),wygasa:p.utworzono+WAZNOSC})),
     // wykonaj: polecenie serwera wołane sesją człowieka. Stan zmienia się przed wykonaniem, w jednym zapisie, więc dwa równoczesne
     // zatwierdzenia nie wykonają polecenia dwa razy.
     async zatwierdz(k,id,wykonaj){

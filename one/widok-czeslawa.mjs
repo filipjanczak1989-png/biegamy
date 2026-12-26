@@ -52,7 +52,8 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,pytani
   // Widać ją tylko nad pustą rozmową (signature.css).
   const zacheta=el(czat,'div','','cz-zacheta')
   el(zacheta,'b',cel?'O co chcesz zapytać?':start.osobowosc==='asystent'?'Porozmawiajmy o bieganiu':start.osobowosc==='trener'?'Porozmawiajmy o zespole':'Porozmawiajmy o studiu')
-  el(zacheta,'span','Wybierz pytanie albo napisz własne. Mogę też przygotować zmianę, a zapisze się dopiero po Twoim „Zatwierdź”.')
+  const przyklad=cel?'zmianę w planie: „Skróć jutrzejszy bieg do 8 km” albo „Zamień wtorek z czwartkiem”. Zapisze':start.osobowosc==='asystent'?'zmianę: „Przesuń jutrzejszy trening na sobotę”. Zapisze':'zmianę. Zapisze'
+  el(zacheta,'span','Wybierz pytanie albo napisz własne. Mogę też przygotować '+przyklad+' się dopiero po Twoim „Zatwierdź”.')
   // Odpowiedź analityczna przychodzi w częściach. Fakt, hipoteza, rekomendacja i uwaga mają własne podpisy, żeby nikt nie wziął
   // przypuszczenia za pewnik. Odpowiedź z danymi o zdrowiu nie jest zapisywana i okno mówi to od razu.
   const dymek=(kto,tekst,zrodlo=null,{czesci=null,zdrowie=false,pilne=false,puenta=null,wstep=null,notatka=null,world=null}={})=>{
@@ -117,6 +118,11 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,pytani
       dymek('czeslaw',w.tresc,w.zrodlo,{czesci:w.czesci,zdrowie:w.zdrowie===true,pilne:w.pilne===true,puenta:w.puenta,wstep:w.wstep,notatka:w.notatka,world:w.world})
       // Odpowiedź przygotowała propozycję: lista pod rozmową pokazuje ją od razu, z przyciskami decyzji.
       if(w.propozycja||w.odrzucono)pokazPropozycje((await api('czeslawPropozycje',{})).propozycje)
+      // Decyzja ma być na ekranie razem z odpowiedzią, a nie pod przyklejonym polem do pisania.
+      if(w.propozycja){
+        czekajace.style.scrollMarginBottom=pisz.offsetHeight+(parseFloat(getComputedStyle(pisz).bottom)||0)+14+'px'
+        czekajace.scrollIntoView?.({block:'end'})
+      }
     }catch(e){
       stan('blad','Nie udało się odpowiedzieć')
       if(!Object.hasOwn(BLEDY,e.message))throw e
@@ -144,23 +150,25 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,pytani
     return w
   },'glowny')
   pole.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();wyslij.click()}}
-  const pokazPropozycje=lista=>{
+  const pokazPropozycje=wszystkie=>{
+    // W rozmowie o jednej osobie stoją propozycje o niej. O pozostałych okno mówi, że czekają, i gdzie.
+    const lista=cel?wszystkie.filter(p=>!p.cel||p.cel===cel):wszystkie,obok=wszystkie.length-lista.length
     czekajace.replaceChildren()
-    if(!lista.length)return
+    if(!lista.length&&!obok)return
     el(czekajace,'h2','Propozycje Wiesława')
     el(czekajace,'p','Nic się nie zmieni, dopóki nie zatwierdzisz. Propozycja wygasa po dobie.','sub')
     for(const p of lista){
       const blok=el(czekajace,'div','','uwaga')
       blok.dataset.propozycja=p.narzedzie
-      el(blok,'small','Przed zatwierdzeniem')
-      el(blok,'p','Bez zmian w Twoich danych.')
-      el(blok,'small','Po zatwierdzeniu')
-      el(blok,'p',slownie(p.opis))
+      if(p.cel)el(blok,'small',p.osoba??'Osoba spoza Twojego zespołu')
+      el(blok,'b',slownie(p.opis))
+      el(blok,'p','Teraz jeszcze nic się nie zmieniło.','sub')
       const decyzja=typ=>async()=>{
         try{await api(typ,{id:p.id})}catch(e){
           if(e.message==='403'){pokazPropozycje((await api('czeslawPropozycje',{})).propozycje);return 'Serwer odmówił: nie masz dziś uprawnień do tej zmiany.'}
           if(!Object.hasOwn(BLEDY,e.message))throw e
-          return BLEDY[e.message]
+          pokazPropozycje((await api('czeslawPropozycje',{})).propozycje)
+          return e.message==='409'?'Dane zmieniły się, odkąd ją przygotowałem, więc nic nie zapisuję. Poproś jeszcze raz, policzę od nowa.':BLEDY[e.message]
         }
         pokazPropozycje((await api('czeslawPropozycje',{})).propozycje)
         stan(typ==='czeslawZatwierdz'?'zatwierdzono':'odrzucono',typ==='czeslawZatwierdz'?'Zapisane':'Rozmowa')
@@ -170,6 +178,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,pytani
       przycisk(wiersz,'Zatwierdź',decyzja('czeslawZatwierdz'),'glowny')
       przycisk(wiersz,'Odrzuć',decyzja('czeslawOdrzuc'))
     }
+    if(obok)el(czekajace,'p','Na decyzję czekają też propozycje o innych zawodnikach · '+obok+'. Zobaczysz je w rozmowie o zespole.','sub')
   }
   pokazPropozycje(start.propozycje)
   // Podpowiedzi: to, co Wiesław sam zauważył. Każda mówi, skąd się wzięła, co się stanie po przyjęciu i co po pominięciu.

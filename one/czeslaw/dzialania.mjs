@@ -58,7 +58,115 @@ function sasiedzi(p,data,pomin=null){
 const samSiebie=dzien=>({brak:[F('Prowadzisz siebie jako trener, więc plan zmieniasz w roli trenera.'),R('Przełącz się na rolę trenera w „Moje konto”, otwórz „Kalendarz”'+(dzien?' i dzień '+dzien:'')+' i zmień trening tam. Tutaj niczego nie przygotowałem, bo serwer by tego nie przyjął.')]})
 
 // Każde działanie: wzor (kiedy pasuje), role, przygotuj(t,d,ctx) → {narzedzie,dane,konsekwencje} albo {brak} albo null.
+// Który trening z planu: dzień ze zdania, a bez dnia najbliższy tego rodzaju. Gdy pasują dwa, pyta zamiast zgadywać.
+const INNE=[[/\bsilow|\bsil[aeyo]\b/,'Trening siłowy'],[/\brower/,'Rower'],[/\bmobiln/,'Mobilność'],[/\bbasen|\bplywan/,'Pływanie'],[/\bjog[aieuo]/,'Joga i mobilność'],[/\bspacer/,'Spacer']]
+async function wskazana(t,d,dzis,wzor){
+  const z=dataZTekstu(t,dzis),typ=[...RODZAJE,...INNE].find(([w])=>w.test(t))?.[1]??null
+  if(/\b(przed)?wczoraj/.test(t))return {brak:[U('Nie zmieniam treningów, które już minęły.')]}
+  if(!z&&!typ)return brak('który trening',wzor)
+  const p=await planDo(d,z??przesun(dzis,7))
+  if(!p?.dzis)return null
+  if(z&&z<dzis)return {brak:[U('Nie zmieniam treningów, które już minęły.')]}
+  const dnia=plan(p).filter(j=>(!z||j.data===z)&&j.data>=dzis&&(!typ||j.typ===typ)),mozliwe=dnia.filter(j=>j.id!=null&&j.stan==='zaplanowany').sort((a,b)=>a.data<b.data?-1:1)
+  if(!mozliwe.length)return {brak:[dnia.length?F('Ten trening jest już rozliczony: '+lista(dnia)+'. Zmienić można tylko to, co przed nami.'):F(z?!typ&&!wDniu(p,z).length&&widzi(p,z)?'Na '+z+' nie ma w planie żadnego treningu.':'W planie na '+z+' nie widzę '+(typ?'treningu: '+typ:'treningu')+', który można zmienić.':'W tym i w następnym tygodniu nie widzę w planie treningu: '+typ+'.'),
+    ...(z&&!widzi(p,z)?[nieWidzi(z)]:[])]}
+  const razem=mozliwe.filter(j=>j.data===mozliwe[0].data)
+  if(razem.length>1)return {brak:[F('W planie na '+razem[0].data+' są '+razem.length+' treningi: '+lista(razem)+'.'),U('Napisz, który mam zmienić, na przykład: „'+wzor+'”.')]}
+  return {p,j:razem[0]}
+}
+const pon=x=>przesun(x,-((new Date(x+'T12:00:00Z').getUTCDay()+6)%7))
+const suma=(p,data)=>plan(p).filter(j=>pon(j.data)===pon(data)).reduce((a,j)=>a+(j.metry??0),0)
+const tydzienPo=(p,data,roznica,dzis)=>roznica?[F(suma(p,data)+roznica<=0?'W planie '+(pon(data)===pon(dzis)?'tego':'następnego')+' tygodnia nie zostanie już żaden bieg.':'Plan '+(pon(data)===pon(dzis)?'tego':'następnego')+' tygodnia '+(roznica>0?'urośnie':'zmaleje')+' z '+km(suma(p,data))+' do '+km(suma(p,data)+roznica)+'.')]:[]
+const POWODY={'dzień minął':'Ten dzień już minął.','już rozliczony':'Ten trening jest już rozliczony.','zajęty dzień':'Tego dnia stoi dzień wolny. Najpierw go usuń w planie.','ma strukturę':'Ten trening ma rozpisane odcinki. Samego dystansu nie skrócę, bo nie wiem, z czego ująć: zmień odcinki w edytorze planu albo zamień cały trening na inny.',
+  'liczony czasem':'Ten trening jest zadany w minutach, a nie w kilometrach. Zmień go w edytorze planu.','dzień wolny':'To dzień wolny, a nie trening.','bez zmian':'Ten trening już tak wygląda.'}
+// Wspólna droga czterech zmian. Trening od trenera zmienia trener: zawodnik dostaje drogę, która mu została, zamiast odmowy bez wyjścia.
+function zmianaPlanu({wzor,narzedzie,przyklad,policz}){
+  const przygotuj=async(t,d,{dzis,cel=null})=>{
+    const w=await policz(t,d,dzis,przyklad)
+    if(!w||w.brak)return w
+    const {p,j,pola,q,skutki,drugi=null}=w,id=drugi?[j.id,drugi.id]:[j.id]
+    if(cel===null&&p.sam)return samSiebie(j.data)
+    if(cel===null&&[j,drugi].some(x=>x?.autor==='trener'))return {brak:[F('To trening od trenera: '+lista([j])+', '+j.data+'. Zmienić go może tylko trener.'),
+      R('Mogę go przesunąć na inny dzień. O resztę zapytaj w „Wiadomości”. Gdy na trasie zabraknie sił, po prostu skończ wcześniej: zapisany bieg pokaże, ile wyszło.')]}
+    const wersja=(cel===null?p.wersje?.wlasny:p.wersje?.trener)??0,proba=await d('proba-zmiany',{wersja,id,...q})
+    if(!proba)return {brak:[U('Nie udało mi się sprawdzić tej zmiany w planie. Odśwież widok i spróbuj jeszcze raz.')]}
+    if(!proba.ile)return {brak:[F(lista([j])+', '+j.data+'.'),U(POWODY[proba.powod]??'Tej zmiany plan nie przyjmie.')]}
+    return {narzedzie:w.narzedzie??narzedzie,dane:{cel:cel??'',id:j.id,wersja,podpis:proba.podpis,nazwa:j.typ,z:j.data,...pola},
+      konsekwencje:[...skutki,...(cel===null?[]:[U('Zawodnik zobaczy zmianę, gdy otworzy plan.')])]}
+  }
+  return [{wzor,role:['trener'],cel:true,przygotuj},{wzor,role:['zawodnik'],cel:false,przygotuj}]
+}
+// Tylko prośby. „Czy zwiększam kilometraż za szybko?” i „Zrób analizę biegu” to pytania, a nie polecenia zmiany planu.
+const KROCEJ=/\b(skroc|skrocic|skrocmy|zmniejsz|zmniejszyc|obetnij|przytnij|ujmij)\b/,DLUZEJ=/\b(wydluz|wydluzyc|zwieksz|zwiekszyc|przedluz|przedluzyc)\b/
+// Nowy dystans ze słów: „do 10 km”, „o 2 km”, „o 20%”, „o połowę”.
+function nowyDystans(t,bylo){
+  const znak=KROCEJ.test(t)?-1:1,proc=t.match(/\bo (\d{1,2}) ?(%|proc)/),o=t.match(/\bo (\d{1,3}(?:[.,]\d)?) ?km\b/),setki=m=>Math.round(m/100)*100
+  if(/\bo polowe\b/.test(t))return setki(bylo*(znak<0?.5:1.5))
+  if(proc)return setki(bylo*(1+znak*Number(proc[1])/100))
+  if(o)return setki(bylo+znak*Number(o[1].replace(',','.'))*1000)
+  return metryZTekstu(t)
+}
+const usuniecie=(w,dzis)=>[...tydzienPo(w.p,w.j.data,-(w.j.metry??0),dzis),U('W historii planu zostanie po nim ślad.')]
+const ZMIANY_PLANU=[
+  // „Zamień wtorek z czwartkiem”, „Zamień miejscami interwały i długi bieg”. Zanim „zamień … na”, bo tam zmienia się treść, a tu tylko dni.
+  ...zmianaPlanu({wzor:/\b(zamien|zamienic|zamienmy)\b(?!.*\bna\b)(.*\b(z|ze|i|oraz)\b|\W*(dni|dniami|treningi)\b)/,narzedzie:'zamien-dni',przyklad:'Zamień wtorek z czwartkiem',async policz(t,d,dzis,przyklad){
+    const [a,b]=t.replace(/^.*?\bzamien\w*/,'').replace(/\b(miejscami|dniami|dni)\b/g,' ').split(/\b(?:z|ze|i|oraz)\b/).filter(x=>x.trim())
+    if(!b)return brak('które dwa treningi',przyklad)
+    const w=await wskazana(a,d,dzis,przyklad)
+    if(!w?.j)return w
+    const v=await wskazana(b,d,dzis,przyklad)
+    if(!v?.j)return v
+    if(v.j.id===w.j.id)return brak('który trening ma być drugi',przyklad)
+    const p=v.p.do>w.p.do?v.p:w.p
+    return {...w,p,drugi:v.j,q:{co:'miejscami'},pola:{id2:v.j.id,nazwa2:v.j.typ,na:v.j.data},skutki:[...(mocny(w.j.typ)?sasiedzi({...p,jednostki:p.jednostki.filter(x=>x.id!==v.j.id)},v.j.data,w.j.id):[]),...(mocny(v.j.typ)?sasiedzi({...p,jednostki:p.jednostki.filter(x=>x.id!==w.j.id)},w.j.data,v.j.id):[])]}
+  }}),
+  ...zmianaPlanu({wzor:/\b(skroc|skrocic|skrocmy|zmniejsz|zmniejszyc|obetnij|przytnij|ujmij|wydluz|wydluzyc|zwieksz|zwiekszyc|przedluz|przedluzyc)\b(?!.*\bcel\b)|\b(zmien|zmienic)\b.*\b(dystans|kilometr\w*|dlugosc)\b(?!.*\bcel\b)/,narzedzie:'zmien-dystans',przyklad:'Skróć jutrzejszy bieg do 10 km',async policz(t,d,dzis,przyklad){
+    const w=await wskazana(t,d,dzis,przyklad)
+    if(!w?.j)return w
+    if(!w.j.metry)return {brak:[F(lista([w.j])+', '+w.j.data+'.'),U(POWODY['liczony czasem'])]}
+    const metry=nowyDystans(t,w.j.metry),bylo=w.j.metry
+    if(!metry)return brak('ile kilometrów ma mieć ten trening',przyklad)
+    if(metry<500)return {brak:[U('Z tego treningu nie zostałoby nawet 500 metrów. Lepiej go usunąć albo zamienić.')]}
+    if(metry===bylo||KROCEJ.test(t)&&metry>bylo||DLUZEJ.test(t)&&metry<bylo)return {brak:[F('Ten trening ma dziś w planie '+km(bylo)+'.'),U(metry===bylo?'Czyli dokładnie tyle.':'Podany dystans zmieniłby go w drugą stronę, więc wolę zapytać, ile ma być.')]}
+    const f=metry>bylo?await d('forma'):null
+    return {...w,q:{co:'dystans',metry},pola:{bylo,metry},skutki:[...tydzienPo(w.p,w.j.data,metry-bylo,dzis),
+      ...(f?.sygnaly??[]).filter(s=>['szybki wzrost kilometrów','zmęczenie wyraźnie nad formą'].includes(s.rodzaj)).map(s=>H('One już zgłasza: '+s.rodzaj+'. Dłuższy bieg to pogłębi.'))]}
+  }}),
+  ...zmianaPlanu({wzor:/\b(zamien|zamienic|zamienmy|podmien|podmienic|zastap|zastapic)\b.*\b(na|przez)\b/,narzedzie:'zamien-trening',przyklad:'Zamień jutrzejsze interwały na spokojny bieg 8 km',async policz(t,d,dzis,przyklad){
+    const [skad,...dalej]=t.split(/\b(?:na|przez)\b/),dokad=dalej.join(' '),typ=RODZAJE.find(([w])=>w.test(dokad))?.[1]??null
+    const wolne=/\bwoln|\bodpoczyn/.test(dokad)
+    if(!typ&&!wolne)return /\brower|\bsil|\bbasen|\bplywan|\bmobiln|\bjog|\bspacer/.test(dokad)?{brak:[U('Na zajęcia inne niż bieg zamieniaj w edytorze planu. Tej zmiany jeszcze nie przygotuję.')]}:brak('na jaki bieg zamienić',przyklad)
+    const w=await wskazana(skad,d,dzis,przyklad)
+    if(!w?.j)return w
+    if(wolne)return {...w,narzedzie:'usun-trening',q:{co:'usun'},pola:{},skutki:usuniecie(w,dzis)}
+    if(!w.p.typy.includes(typ))return {brak:[U('Takiego rodzaju biegu nie ma na liście planu.')]}
+    const metry=metryZTekstu(dokad)??w.j.metry
+    if(!metry)return brak('ile kilometrów ma mieć nowy bieg',przyklad)
+    const mocneZnika=mocny(w.j.typ)&&!mocny(typ)
+    return {...w,q:{co:'podmien',typ,metry},pola:{typ,metry},skutki:[...tydzienPo(w.p,w.j.data,metry-(w.j.metry??0),dzis),...(mocneZnika?[F('Z planu wypada mocniejsza jednostka: '+w.j.typ+'.')]:[]),
+      ...(mocny(typ)?sasiedzi(w.p,w.j.data,w.j.id):[]),...(w.j.opis?[U('Dotychczasowy opis treningu zniknie razem z nim.')]:[])]}
+  }}),
+  ...zmianaPlanu({wzor:/\b(daj|zrob)\b.*\bwolne\b|\b(odwolaj|odwolac|usun|usunac|skasuj|wykresl|zdejmij|wyrzuc)\b(?!.*\b(wpis|dziennik|histori|rozmow|rezerwac|zapis|zajec|stanowisk|wizyt|studi)).*\b(trening\w*|bieg\w*|interwal\w*|rytm\w*|wybiegani\w*|rozbiegani\w*|podbieg\w*|progresj\w*|fartlek\w*)\b/,narzedzie:'usun-trening',przyklad:'Usuń jutrzejszy trening',async policz(t,d,dzis,przyklad){
+    const w=await wskazana(t,d,dzis,przyklad)
+    if(!w?.j)return w
+    return {...w,q:{co:'usun'},pola:{},skutki:usuniecie(w,dzis)}
+  }}),
+  // Zawodnik ma własną regułę przesuwania (obejmuje też treningi od trenera), więc tu tylko droga trenera.
+  zmianaPlanu({wzor:/\b(przesun|przeloz|przenies)\w*/,narzedzie:'zmien-dzien',przyklad:'Przesuń jutrzejszy trening na poniedziałek',async policz(t,d,dzis,przyklad){
+    const [skad,dokad]=t.split(/\bna\b/),na=dokad?dataZTekstu(dokad,dzis):null
+    if(!na)return brak('na jaki dzień',przyklad)
+    const w=await wskazana(skad,d,dzis,przyklad)
+    if(!w?.j)return w
+    const p=await planDo(d,w.j.data,na),dni_=Math.round((Date.parse(na)-Date.parse(w.j.data))/86400000),obok=wDniu(p,na).filter(j=>j.id!==w.j.id)
+    if(!dni_)return {brak:[F('Ten trening już jest w tym dniu.')]}
+    if(na<dzis)return {brak:[U('Nie przesuwam treningów w przeszłość.')]}
+    if(Math.abs(dni_)>31)return {brak:[U('Przesuwam najwyżej o miesiąc. Dalej lepiej zaplanować trening od nowa.')]}
+    return {...w,q:{co:'przesun',dni:dni_},pola:{dni:dni_},skutki:[obok.length?F('W dniu '+na+' stoi już w planie: '+lista(obok)+'.'):widzi(p,na)?F('Dzień '+na+' jest w planie wolny.'):nieWidzi(na),...(mocny(w.j.typ)?sasiedzi(p,na,w.j.id):[])]}
+  }})[0]
+]
+
 const DZIALANIA=[
+  ...ZMIANY_PLANU,
   {wzor:/\b(ustaw|zmien|zapisz)\w* cel\b|\bcel tygodni/,role:['zawodnik'],cel:false,async przygotuj(t,d){
     if(!/ustaw|zmien|zapisz|chce|podnies|obniz/.test(t))return null
     const metry=metryZTekstu(t)
