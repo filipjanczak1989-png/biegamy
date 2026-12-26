@@ -169,6 +169,8 @@ def komentarz(a):
     klik(a, 'Zapisz trening', f)
     b = a.locator('[data-blok=przebieg-pliku]')
     pliki(a, 'teraz.fit')
+    # Widok rysuje się od nowa po odczytaniu pliku. Formularz otwarty chwilę wcześniej należał jeszcze do poprzedniego.
+    expect(b.locator('p[role=status]').first).to_contain_text('drugi raz')
     # Zgubiona odpowiedź przy otwieraniu zamyka formularz, a drugie otwarcie działa. Wcześniej na stałe zostawało „Szukam tego treningu…”.
     a.route('**/v1', lambda r: r.abort() if '"treningi"' in (r.request.post_data or '') else r.continue_())
     rozwin(a, 'Napisz komentarz do zaznaczonego', b)
