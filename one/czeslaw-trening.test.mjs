@@ -37,7 +37,7 @@ test('jeden trening bez okrążeń: plan, tempo, poprzednie takie same, odczucie
   assert.match(fakty(await pyta('Co poszło dobrze, a co źle w długim biegu?')),/^Długi bieg z 2026-12-20: 12,9 km.*Plan: 14,5 km, zrobione 89%, o 1,6 km mniej\./)
 })
 
-test('bieg spoza planu porównuje się z wcześniejszymi tego samego rodzaju, a nie z tymi, które przyszły po nim',async t=>{
+test('bieg w tygodniu bez planu porównuje się z wcześniejszymi tego samego rodzaju, a nie z tymi, które przyszły po nim',async t=>{
   const x=await swiat(t,{teraz:Date.parse(DZIS+'T09:00:00Z'),srodowisko:{beta:'Zamknięta Beta'}}),{s}=x,ania=await x.wejdz('ania')
   for(const [i,[dzien,czas]] of [['2026-12-10',2100],['2026-12-14',2040],['2026-12-18',1980]].entries()){
     await s.ok('zapiszReczny',{utc:utc(dzien+'T07:00:00Z'),metry:6000,czas,wersja:i,potwierdzam:true},ania)
@@ -45,7 +45,7 @@ test('bieg spoza planu porównuje się z wcześniejszymi tego samego rodzaju, a 
     await s.ok('rodzajBiegu',{dostawca:w.dostawca,id:w.id,rodzaj:'Spokojny',wersja:w.rewizja},ania)
   }
   const w=await s.ok('czeslaw',{tekst:'Przeanalizuj trening z 14 grudnia',miejsce:'ogolne'},ania)
-  assert.match(fakty(w),/^Spokojny bieg z 2026-12-14: 6 km, 34:00, 5:40\/km\. Nie było go w planie\. Poprzedni taki trening \(2026-12-10\): 5:50\/km\. Ten o 10 s\/km szybszy\.$/)
+  assert.match(fakty(w),/^Spokojny bieg z 2026-12-14: 6 km, 34:00, 5:40\/km\. Poprzedni taki trening \(2026-12-10\): 5:50\/km\. Ten o 10 s\/km szybszy\.$/)
 })
 
 test('ostatni bieg to bieg, a ostatni trening to to, co było ostatnie: mobilność po bieganiu nie zasłania biegu',async t=>{

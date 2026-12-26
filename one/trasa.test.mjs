@@ -81,7 +81,7 @@ test('trener pyta o jednego zawodnika tak zwyczajnie jak o siebie i dostaje pros
   await s.ok('zapiszReczny',{utc:utc('2026-12-22T07:00:00Z'),metry:10000,czas:2620,wersja:0,potwierdzam:true},ania)
   for(const [p,odp] of [['Co ma dziś w planie?',/^Dziś w planie: Rytmy 8,5 km\..* Jutro: Spokojny bieg 7 km\.$/],['Co ma jutro?',/^Jutro w planie: Spokojny bieg 7 km\.$/],['Co ma w piątek?',/^W piątek nie ma treningu w planie\.$/],
     ['Co ma w tym tygodniu?',/^Do 2026-12-27 w planie:\nśroda: Rytmy 8,5 km\n/],['Kiedy ma długi bieg?',/^W niedzielę 2026-12-27: Długi bieg 18 km\./],['Kiedy ma rytmy?',/^Dziś: Rytmy 8,5 km\./],['Kiedy ma start?',/^Zawodnik nie ma zapisanego startu przed sobą\.$/],
-    ['Jakie ma rekordy?',/^Rekordy zawodnika: 10 km 43:40\.$/],['Jak poszło wczoraj?',/^Bieg z 2026-12-22: 10 km, 43:40, 4:22\/km\. Nie było go w planie\.$/],['Ile przebiegła w tym tygodniu?',/^W tygodniu od 2026-12-21 zawodnik ma 1 bieg, razem 10 km\.$/]]){
+    ['Jakie ma rekordy?',/^Rekordy zawodnika: 10 km 43:40\.$/],['Jak poszło wczoraj?',/^Bieg z 2026-12-22: 10 km, 43:40, 4:22\/km\. Nie ma go w planie\.$/],['Ile przebiegła w tym tygodniu?',/^W tygodniu od 2026-12-21 zawodnik ma 1 bieg, razem 10 km\.$/]]){
     const w=await z(p)
     assert.match(w.tresc,odp,p)
     assert.doesNotMatch(w.tresc,/\b(masz|Masz|Twoje|Twój|Ci)\b/,p)

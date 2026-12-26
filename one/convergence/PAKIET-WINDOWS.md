@@ -74,6 +74,8 @@ $env:TZ='Europe/Warsaw'
 node --test --test-concurrency=1 "one/**/*.test.mjs"
 ~~~
 
+Na wolnym dysku komplet trwa kilka godzin, bo prawie każda próba zakłada nowe bazy. Można go puścić na noc albo w ośmiu częściach, od `--test-shard=1/8` do `--test-shard=8/8`.
+
 Testy `migracja-*` i część `rc3-*` bez PostgreSQL są pomijane. To brak próby, a nie wynik. Zestawów uszkodzeń nie uruchamiaj na Windows, robi je odbiór na Linuksie.
 
 ## 5. Karta graficzna: Intel UHD 605

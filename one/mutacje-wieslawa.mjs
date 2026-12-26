@@ -22,6 +22,7 @@ const lista=[
   ["czeslaw/trening.mjs","const tempoW=w=>Math.round(1000*w.czas/w.metry)","const tempoW=w=>1000*w.czas/w.metry",TR],
   ["czeslaw/trening.mjs","    if(f){W.zdrowie();W.F('Twoje odczucie: '","    if(f){W.F('Twoje odczucie: '",TR],
   ["czeslaw/trening.mjs","    if(inny)W.U(inny)\n","",TR],
+  ["czeslaw/trening.mjs","!j&&t?.jednostki?.length&&","!j&&t&&",TR],
   ["czeslaw/trening.mjs","&&(o[0].powtorzenia??1)===1&&","&&",TR],
   ["czeslaw/trening.mjs","    return l.filter(x=>x.dzien<w.dzien&&","    return l.filter(x=>",TR],
   ["czeslaw/trening.mjs",".filter(x=>x.data<w.dzien&&",".filter(x=>",TR],
