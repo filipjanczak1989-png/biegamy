@@ -339,7 +339,9 @@ const pasek=document.querySelector('nav')
 const skroty=document.querySelector('.sig-nawigacja')
 const stan=document.querySelector('[role=status]')
 const role={zawodnik:'Zawodnik',trener:'Trener',wlasciciel:'Właściciel',pracownik:'Recepcja',administrator:'Administrator',klub:'Członek klubu',operator:'Operator'}
-const nazwy={demo:'Studio • trzy role',b2:'Zawodnik 02',recepcja:'Pracownik recepcji',solo:'Trener niezależny',s1:'Zawodnik klubu',fit:'Właściciel siłowni',admin:'Administrator siłowni',f1:'Klient siłowni',operator:'Operator platformy'}
+const nazwy=document.documentElement.hasAttribute('data-warsztat')?{
+ s1:'Pierwszy trening',b2:'Maratończyk',b5:'Bieg na 5 km',wraca:'Powrót po przerwie',kola:'Kolarz',sila:'Trening siłowy',tr:'Trener grupy',ewa:'Właścicielka studia'
+}:{demo:'Studio • trzy role',b2:'Zawodnik 02',recepcja:'Pracownik recepcji',solo:'Trener niezależny',s1:'Zawodnik klubu',fit:'Właściciel siłowni',admin:'Administrator siłowni',f1:'Klient siłowni',operator:'Operator platformy'}
 let sesja,wybrany,blokada=false,rewizja=0,generacja=0
 function el(p,t,v='',c=''){
   const n=document.createElement(t)

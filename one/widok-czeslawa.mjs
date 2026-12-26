@@ -144,6 +144,20 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
       // Przy objawie i przy najtrudniejszych słowach nie ma obok zachęt do rozmowy o planie.
       okno.toggleAttribute('data-pilne',w.pilne===true)
       dymek('czeslaw',w.tresc,w.zrodlo,{czesci:w.czesci,zdrowie:w.zdrowie===true,pilne:w.pilne===true,puenta:w.puenta,wstep:w.wstep,notatka:w.notatka,karta:w.karta,world:w.world,osoba:w.osoba})
+      if(w.edukacja){
+        const x=w.edukacja,d=el(rozmowa.lastElementChild,'details','','wi-zrodlo')
+        el(d,'summary',x.nazwa+' · źródła i zastosowanie')
+        for(const v of [x.glebiej,x.kiedy,'Wskaźniki · '+x.metryki,'Pewność '+x.pewnosc+' · '+x.sprawdzono])el(d,'p',v)
+        for(const url of x.zrodla){
+          const a=el(d,'a','PubMed '+url.split('/').at(-2)+' ↗ ')
+          a.href=url;a.target='_blank';a.rel='noreferrer noopener'
+        }
+      }
+      if(w.diagnostyka){
+        const x=w.diagnostyka,d=el(rozmowa.lastElementChild,'details','','wi-zrodlo')
+        el(d,'summary','Diagnostyka · '+x.ms+' ms')
+        for(const [k,v] of [['Intencja',x.intencja],['Źródła',x.zrodla.join(', ')||'bez odczytu'],['Narzędzia',x.narzedzia.join(', ')||'brak'],['Silnik',x.mechanizm],['Kontrola',x.kontrola]])el(d,'p',k+' · '+v)
+      }
       // Odpowiedź przygotowała propozycję: lista pod rozmową pokazuje ją od razu, z przyciskami decyzji.
       if(w.propozycja||w.odrzucono)pokazPropozycje((await api('czeslawPropozycje',{})).propozycje)
       // Decyzja ma być na ekranie razem z odpowiedzią, a nie pod przyklejonym polem do pisania.
@@ -277,7 +291,14 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
     const pokazPamiec=async()=>{
       const p=await api('czeslawPamiec',{}),mam=new Map(p.preferencje.map(x=>[x.rodzaj,x]))
       pamiec.replaceChildren()
-      el(pamiec,'h2','Co Wiesław pamięta')
+      el(pamiec,'h2','Co Wiesław o mnie wie?')
+      const profil=el(pamiec,'div','','wi-profil')
+      for(const [id,nazwa,domyslnie] of [['imie','Jak się zwracam','bez imienia'],['tryb','Styl','domyślny'],['humor','Humor',p.sposob.zarty?'włączony':'wyłączony']]){
+        const v=mam.get(id),blok=el(profil,'div')
+        el(blok,'small',nazwa)
+        el(blok,'strong',v&&!v.doPotwierdzenia?v.wartosc:domyslnie)
+      }
+      el(pamiec,'p','Poniżej zmienisz stałe ustawienia. Polecenia dotyczące stylu w czacie działają tylko w tej rozmowie. Cel i treningi zmienisz w One.','sub')
       el(pamiec,'h3','Zatwierdzone preferencje')
       el(pamiec,'p','Zapisuję je tylko za Twoją zgodą. Bez informacji o zdrowiu. Widzisz je tylko Ty.','sub')
       const zapis=async f=>{

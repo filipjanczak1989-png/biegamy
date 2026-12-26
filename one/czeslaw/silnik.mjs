@@ -1,3 +1,5 @@
+import {kontekstPytania,sprawdz} from './kontekst.mjs'
+import {edukacja,wiedza} from './wiedza.mjs'
 import {wariant,tygodnie} from './wariant.mjs'
 // Silnik inteligencji Wiesława. Jedna warstwa dla całego One: te same konteksty, narzędzia, propozycje i pamięć pod każdą osobowością.
 // Granice, każda z własną próbą w czeslaw.test.mjs:
@@ -42,7 +44,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
   if(!db||typeof wykonaj!=='function')throw blad(500,'silnik bez bazy i bez serwera nie powstaje')
   const prop=propozycje(db,{zegar}),rozmowy=pamiec(db,{zegar}),stany=stanyRozmow({zegar}),pref=preferencje(db,{zegar}),podp=magazynPodpowiedzi(db,{zegar})
   // Osobowość: żarty, które osoba już słyszała (trwale, same identyfikatory), i nastrój rozmowy (w pamięci procesu, 30 minut).
-  const zarty=pamiecZartow(db,{zegar}),nastroje=stanyRozmow({zegar}),emocje=new WeakMap()
+  const zarty=pamiecZartow(db,{zegar}),nastroje=stanyRozmow({zegar}),emocje=new WeakMap(),slady=new WeakMap()
   // Tożsamość pochodzi z serwera. Żądanie nie może podać konta, organizacji ani roli.
   async function kto(sesja){
     const r=await wykonaj(sesja,'kontekst',{})
@@ -204,12 +206,14 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       // Inteligencja sportowa: odczyty na żądanie, tylko te, których wymaga pytanie, każdy sesją pytającego.
       // Sprawdzenie roli i listy osobowości jest drugą linią: serwer i tak odmówi, a osobowość bez „analiza” tu nie trafia.
       const dzis=new Date(zegar()).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
-      const daj=async(nazwa,arg=null)=>{
+      const zakres=kontekstPytania(async(nazwa,arg=null)=>{
         const n=Object.hasOwn(ODCZYTY,nazwa)?ODCZYTY[nazwa]:null
         if(cel!==null?!(n?.cel&&o.zawodnik.includes(nazwa)):!n||!n.role.includes(k.rola)||![...o.narzedzia,...(o.analiza??[]),...(o.studio?['studio']:[]),...(o.zespol??[])].includes(nazwa))return null
         const r=await wykonaj(sesja,n.typ,{...n.q({dzis,arg}),...(cel!==null?{cel}:{})})
         return r?.s===200&&r.j?n.wynik(r.j):null
-      }
+      },dzis)
+      const {daj}=zakres
+      let kartaWiedzy,kontrola,intencja
       daj.dzis=dzis
       daj.trener=cel!==null
       // Personalizacja: tylko własna rozmowa zawodnika i tylko aktualne, zatwierdzone preferencje.
@@ -245,7 +249,9 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
           // Po ostrzeżeniu nie przechowujemy objawu ani wypowiedzi.
           const dalszy=plaski(oryginal)
           if(osobista&&osobiste&&powierzchnia==='one'&&nastroj.cisza>0&&!rodzaj&&
-            (/\b(mimo|moge|wolno|powin|dam rade|jednak|dalej|czy warto|czy wolno)\w*\b.*\b(biec|bieg|trucht|treno|robic|zrobic|interwal|cwicz|akcent|startow)/.test(dalszy)||
+            (/\b(mimo|moge|wolno|powin|dam rade|jednak|dalej|czy warto|czy wolno)\w*\b.*\b((do|po|prze|wy)?bie[cg]|trucht|treno|robic|zrobic|interwal|cwicz|akcent|startow)/.test(dalszy)||
+              /\b(trenowac|biec|biegac|cwiczyc) (dalej|mimo)|\bnie odpuszcz/.test(dalszy)||
+              nastroj.alarm&&/smieszn|zart|dowcip|kawal/.test(dalszy)||
               /\b(leczyc|diagnoz)|^(a |to |a co z )?(trening|bieg|interwaly|biec|cwiczyc|trenowac)\w*\W*$/.test(dalszy))){
             wczesna={tresc:nastroj.alarm?'Przerwij wysiłek. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz pod 112 i poproś kogoś obok o pomoc. Nie wracaj na trasę.':'Nie traktuj rozpiski jako zgody na wysiłek. Odpuść trening, jeśli coś Ci dolega. Nie diagnozuję. Powrót do biegania omów z lekarzem.',zrodlo:'brak',zdrowie:true,...(nastroj.alarm?{pilne:true}:{})}
           }else if(rodzaj){
@@ -286,6 +292,41 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
             if(porownanie)wczesna=porownanie
             const ludzka=!wczesna&&rozmowaLudzka(oryginal,nastroj.cisza>0?{...U,humor:0}:U,ziarno)
             if(ludzka)wczesna={tresc:zImieniem(ludzka.tresc,U,ziarno),zrodlo:'brak',...(ludzka.humor?{zartRozmowy:ludzka.id}:{})}
+          }
+        }
+        if(!wczesna&&!bol&&osobista&&powierzchnia==='one'&&czesciPytania.length===1){
+          const t=plaski(oryginal).trim().replace(/[?!.]+$/,'')
+          if(/\bworld\b/.test(t)&&/kamer/.test(t)&&/ustaw|przygotuj|zmien/.test(t)){
+            intencja='Szkic ustawień World'
+            const kamera=/panoram/.test(t)?'Panorama':/dron/.test(t)?'Dron':/bok/.test(t)?'Bok':'Pościg'
+            return {tresc:'Proponuję widok „'+kamera+'” i stabilną kamerę. W World wybierz Ustawienia → Kamera. Niczego nie zmieniłem.',zrodlo:'brak'}
+          }
+          const karta=edukacja(oryginal,stan?.pojecie)
+          if(karta){
+            rozm.pojecie=karta.id
+            kartaWiedzy=wiedza.find(x=>x.id===karta.id)
+            intencja='Edukacja sportowa'
+            kontrola='Karta ze źródłem · '+kartaWiedzy.sprawdzono
+            return {tresc:karta.tresc,zrodlo:'brak'}
+          }
+          if(/\bnie (chce (zebys |abys )?)?(przesu|przeno|zamien|zmien|ustaw|dodaj|zapisuj|planuj|przygotow)/.test(t)){
+            intencja='Negacja'
+            return {tresc:'Nic nie zmieniam. Jeśli masz już propozycję, możesz ją osobno odrzucić.',zrodlo:'brak'}
+          }
+          if(/^(a )?(skad (to |te |ten )?(wiesz|dane|wynik)|zrodlo|co jest zrodlem|na jakiej podstawie)/.test(t)){
+            intencja='Źródło odpowiedzi'
+            const z=stan?.odczyty??[]
+            return {tresc:z.length?'Przy poprzedniej odpowiedzi korzystałem z One. Odczyty: '+z.join(', ')+'.':'Nie mam potwierdzonego odczytu do poprzedniej odpowiedzi.',zrodlo:'brak'}
+          }
+          const id=/^(a )?poprzedni(a|y)?( bieg)?$/.test(t)&&stan?.bieg?'poprzedni':
+            /^(pokaz |podaj )?(mi )?(moj |moja )?ostatni(a aktywnosc biegowa| bieg)$/.test(t)?'ostatni':
+            /^(ile|jak duzo) (km |kilometrow )?(juz )?(przebiegle[mśs]|nabiegalem) w tym tygodniu$/.test(t)?'tydzien':
+            /^(pokaz |podaj )?(moj )?cel tygodni(a|owy)$/.test(t)?'cel':null
+          if(id){
+            const f=await zakres.fakt(id),w=sprawdz(f,f)
+            intencja=id
+            kontrola=w.ok?'Wartość, jednostka i data z One':w.powod
+            return {tresc:w.tresc,zrodlo:w.ok?'lokalna':'brak'}
           }
         }
         const coPamieta=osobista&&!wczesna&&/\bco (o mnie )?(pamietasz|zapamietales|masz zapisane)|\bco (ty )?o mnie wiesz|\bco wiesz o mnie|\bmoje preferencje\b|\bjakie mam preferencje/.test(T)
@@ -355,15 +396,22 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         else if(cel!==null&&!sport)wynik={tresc:'Nie mam dziś dostępu do planu ani dziennika tego zawodnika.',zrodlo:'brak'}
         else if(sport)wynik={tresc:sport.tresc,zrodlo:sport.brak?'brak':'lokalna',...(sport.czesci?{czesci:sport.czesci}:{}),...(sport.zdrowie?{zdrowie:true}:{}),...(sport.world?{world:sport.world}:{}),...(sport.sygnaly?{sygnaly:sport.sygnaly}:{})}
         else{
-          ktx=await kontekst(sesja,k,o)
-          if(poNiedzieli(T,ktx['plan-tygodnia']))ktx['plan-dalej']=await daj('plan-dalej')
-          // „Cześć” i „dziękuję” nie potrzebują danych ani modelu. Trener, który pyta o jedną osobę, dowiaduje się, gdzie o niej porozmawiać.
-          const rozmowa=pogawedka(T,q.osobowosc,k.konto+dzis+oryginal)??(q.osobowosc==='trener'&&wymieniaOsobe(oryginal,ktx)?oKim:null)
-          const lokalna=odpowiedzLokalna(q.osobowosc,T,ktx,rozmowa?null:miejsce)
+          const rozmowa=pogawedka(T,q.osobowosc,k.konto+dzis+oryginal)
+          let lokalna
+          if(powierzchnia==='one'&&q.osobowosc==='asystent'){
+            const l=await zakres.lokalnie([...o.narzedzia,'plan-dalej'],d=>odpowiedzLokalna(q.osobowosc,T,d,rozmowa?null:miejsce))
+            ktx=l.dane
+            lokalna=l.wynik
+          }else{
+            ktx={}
+            for(const n of o.narzedzia){const v=await daj(n);if(v)ktx[n]=v}
+            if(poNiedzieli(T,ktx['plan-tygodnia']))ktx['plan-dalej']=await daj('plan-dalej')
+            lokalna=odpowiedzLokalna(q.osobowosc,T,ktx,rozmowa?null:miejsce)
+          }
           if(lokalna)wynik={zrodlo:'lokalna',...lokalna}
-          else if(rozmowa)wynik={tresc:rozmowa,zrodlo:'brak'}
+          else if(rozmowa||q.osobowosc==='trener'&&wymieniaOsobe(oryginal,ktx)&&oKim)wynik={tresc:rozmowa??oKim,zrodlo:'brak'}
           else{
-            const m=await model(k,o,daneModelu(o,ktx),oryginal)
+            const m=powierzchnia==='one'?null:await model(k,o,daneModelu(o,ktx),oryginal)
             wynik=m?{tresc:m.tresc,zrodlo:'model',ai:m.ai}:{tresc:o.brak,zrodlo:'brak',pusta:true}
           }
         }
@@ -382,7 +430,10 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         trudna='zycie'
         odpowiedzi.push({tresc:zycie.join('\n'),zrodlo:'brak',zdrowie:true,pilne:true})
       }else for(const p of czesciPytania){
-        const rozm=dopelnij(p,stan,dzis),oryginal=czesciPytania.length===1?mowa:p
+        const powrot=powierzchnia==='one'&&zKontekstem&&/^(wroc|wrocmy) do (poprzedniego|wczesniejszego) (tematu|pytania)[.?!]*$/.test(plaski(p).trim())
+        const temat=powrot&&stan?.poprzedni?TEMATY[stan.poprzedni]?.pytanie:null
+        const rozm=dopelnij(temat??p,stan,dzis),oryginal=temat??(czesciPytania.length===1?mowa:p)
+        if(powrot&&!temat)rozm.dopytaj={wybor:DO_WYBORU,tryb:null,tresc:'Do którego tematu wracamy? Chodzi o plan czy ostatni trening?'}
         rozm.watek=stan?.watek??null
         rozm.wariant=stan?.wariant
         rozm.slowa=plaski(p)
@@ -402,7 +453,14 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
           }
         }
         // Temat zostaje w rozmowie tylko po prawdziwej odpowiedzi. Dopytanie Wiesława czeka na jedną następną wiadomość.
+        const przed=stan
         stan={wariant:rozm.nastepny,temat:w.zrodlo!=='brak'?rozm.temat??stan?.temat??null:stan?.temat??null,kiedy:rozm.kiedy??(rozm.zKontekstu?stan?.kiedy??null:null),wybor,tryb:trybWyboru,watek:rozm.wpis?{co:'wpis',dzien:rozm.wpis,dystans:null}:w.pusta||w.dopytanie?rozm.watek:watekZ(p,dzis,rozm.watek)}
+        if(!w.zdrowie){
+          stan.pojecie=rozm.pojecie
+          stan.odczyty=zakres.slad().zrodla.map(n=>n==='ostatnie-treningi'?'dziennik treningów':n.replaceAll('-',' '))
+          stan.bieg=w.zrodlo==='lokalna'&&zakres.slad().zrodla.includes('ostatnie-treningi')&&/bieg/.test(rozm.slowa)
+          stan.poprzedni=stan.temat!==przed?.temat?przed?.temat:przed?.poprzedni
+        }
         odpowiedzi.push(w)
       }
       if(zKontekstem&&!zycie)stany.zapisz(kluczStanu,stan)
@@ -454,7 +512,9 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       // nie zostaje po niej streszczenie, które trzeba by odszukać i skasować.
       // Pamięć ogólna trenera: tylko rozmowa, w której nie pada żaden zawodnik. Rozmowa o konkretnej osobie nie zostaje nigdzie.
       const ogolna=o.pamiec!=='ogolna'||cel===null&&!wymieniaOsobe(q.tekst+' '+wynik.tresc,ktx)
-      if(o.pamiec&&!wynik.zdrowie&&!ulotna&&ogolna){
+      const slad=zakres.slad()
+      slady.set(wynik,{...slad,kartaWiedzy,intencja:wynik.zdrowie?'Bezpieczeństwo':intencja??(wynik.propozycja?'Propozycja':wynik.dopytanie?'Doprecyzowanie':TEMATY[tematy(N.kanon)[0]?.temat]?.nazwa??slad.narzedzia[0]??'Rozmowa'),kontrola:kontrola??'Reguły One · bez kontroli pełnej treści'})
+      if(o.pamiec&&!slad.zdrowie&&!wynik.zdrowie&&!ulotna&&ogolna){
         rozmowy.dopisz(k,q.osobowosc,'czlowiek',q.tekst)
         rozmowy.dopisz(k,q.osobowosc,'czeslaw',wynik.tresc,wynik.zrodlo)
       }
@@ -520,6 +580,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       return {usunieto}
     },
     // Stan postaci dla warstwy animacji: tylko dla odpowiedzi, którą silnik właśnie oddał. Bez treści i bez danych o zdrowiu.
+    slad:wynik=>slady.get(wynik),
     emocja:wynik=>emocje.get(wynik)??null,
     // Podpowiedzi: to, co Wiesław sam zauważył. Lista jest krótka i nie powtarza tego, o czym człowiek już zdecydował.
     async podpowiedzi(sesja){
