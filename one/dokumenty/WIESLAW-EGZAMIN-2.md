@@ -462,7 +462,7 @@ Fakty: W tym tygodniu nie widzę jednostki z planu, która ma zapisaną serię p
 
 **259. Oceń równość wczorajszych powtórzeń.**
 
-Fakty: Bieg z 2026-12-22: 8 km, 45:00, 5:38/km. Nie było go w planie.<br>Czego brakuje: Nie mam Twojego odczucia po tym treningu. Dopiszesz je przy wpisie w „Dziennik treningów”.<br>Rekomendacja: Następny w planie: jutro Interwały 12 km.<br>Granice interpretacji: To jeden trening. O formie mówi dopiero kilka podobnych z rzędu.
+Fakty: Bieg z 2026-12-22: 8 km, 45:00, 5:38/km. Nie ma go w planie.<br>Czego brakuje: Nie mam Twojego odczucia po tym treningu. Dopiszesz je przy wpisie w „Dziennik treningów”.<br>Rekomendacja: Następny w planie: jutro Interwały 12 km.<br>Granice interpretacji: To jeden trening. O formie mówi dopiero kilka podobnych z rzędu.
 
 **260. Robiłam we wtorek 10 razy 400?**
 

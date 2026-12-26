@@ -19,18 +19,23 @@ test('Flagship: obsada zgodna z zamówieniem, bez powtórzonych nazwisk',()=>{
 })
 test('Flagship: mały klub z tej samej budowy żyje, a dostawca dowodów znika razem z ruchem',async t=>{
   const katalog=mkdtempSync(join(tmpdir(),'one-flagship-'))
-  t.after(()=>rmSync(katalog,{recursive:true,force:true}))
+  let L,K
+  // Windows nie kasuje katalogu z otwartą bazą, więc najpierw staje ruch i serwer.
+  t.after(async()=>{
+    await K?.stop()
+    await L?.zamknij()
+    rmSync(katalog,{recursive:true,force:true})
+  })
   const b=spawnSync(process.execPath,['--no-warnings',fileURLToPath(new URL('zywe/zbuduj-flagship.mjs',import.meta.url)),katalog],{encoding:'utf8',timeout:120000,env:{...process.env,BM_FLAGSHIP_OSOB:'40',BM_FLAGSHIP_DNI:'9'}})
   // Budowa sama wybiera wolne stanowiska i ważne karnety, więc nie ma ani jednej odmowy.
   assert.deepEqual([b.status,b.stdout.split('\n').filter(l=>/^\d+× /.test(l))],[0,[]],b.stdout+b.stderr)
   const osoby=[...PERSONEL,...KLIENCI.slice(0,40)],konta=kontaOsob(katalog,osoby)
-  let L=await otworz(katalog,konta)
+  L=await otworz(katalog,konta)
   assert.equal(L.testowy,null,'zwykły start nie ma dostawcy testowego')
   await L.zamknij()
   L=await otworz(katalog,konta,{ruch:true})
   const R=ruchy({adres:L.adres,wystaw:id=>L.testowy.wystaw('sub-'+id,{waznosc:3600000}),org:ORG,osoby})
-  const K=klubNaZywo(R,{urzadzenia:JSON.parse(readFileSync(join(katalog,'urzadzenia.json'),'utf8')),klienci:osoby.filter(o=>o.role[0]==='zawodnik').slice(1).map(o=>o.id),cel:4})
-  t.after(async()=>{await K.stop();await L.zamknij()})
+  K=klubNaZywo(R,{urzadzenia:JSON.parse(readFileSync(join(katalog,'urzadzenia.json'),'utf8')),klienci:osoby.filter(o=>o.role[0]==='zawodnik').slice(1).map(o=>o.id),cel:4})
   for(let i=0;i<200&&!K.ilu();i++)await new Promise(ok=>setTimeout(ok,50))
   assert.ok(K.ilu()>0)
   const m=await R.os('flora','mapa',{lokalizacja:'a'}),stany=m.stanowiska.map(s=>s.stan)

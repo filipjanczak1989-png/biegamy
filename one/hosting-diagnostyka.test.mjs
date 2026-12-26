@@ -118,7 +118,8 @@ test('polecenie diagnostyka: paczka powstaje przy pracującej i przy martwej us�
     p.stdout.on('data',x=>{wy+=x})
     p.on('exit',kod=>ok({kod,plik:kod?null:JSON.parse(wy)}))
   })
-  const u=await gospodarz({tryb:'proba',katalog:m.bazy,kopie:m.kopie,logowanie:m.logowanie,commit:'c'.repeat(40),pisz(){}})
+  // Na wolnym albo pełnym dysku nadzór słusznie ostrzega. Ta próba dotyczy paczki, a nie szybkości komputera.
+  const u=await gospodarz({tryb:'proba',katalog:m.bazy,kopie:m.kopie,logowanie:m.logowanie,commit:'c'.repeat(40),pisz(){},progi:{opoznienie:1e9,miejsce:0}})
   let dziala=true
   m.po(()=>dziala&&u.stop())
   const z=await osoba(m,u.port),napraw=zepsuj(plikiW(m.bazy).heritage),{j:{numer}}=await z('heritage',profil('p'))

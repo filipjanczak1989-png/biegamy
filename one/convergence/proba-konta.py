@@ -199,6 +199,11 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta', '--beta', '-
             w.get_by_label('Członek').select_option(nr_ani)
             w.get_by_label('Dodatkowa rola').select_option('pracownik')
             klik(w, 'Nadaj rolę')
+            komunikat(w, 'Nadano rolę.')
+            # Obserwacja dostępu sama odnawia sesję. Drugie reload w połowie /genesis#one
+            # gubi jednorazową nawigację. Najpierw wymagamy nowej roli bez ręcznej pomocy.
+            expect(a.get_by_label('Kontekst')).to_contain_text('Studio Las / Recepcja', timeout=15000)
+            expect(a.locator('main')).to_have_attribute('aria-busy', 'false', timeout=15000)
             przeladuj(a)
             rola_w_one(a, 'Studio Las / Recepcja')
             expect(a.locator('main small').first).to_have_text(re.compile('Recepcja'), timeout=15000)

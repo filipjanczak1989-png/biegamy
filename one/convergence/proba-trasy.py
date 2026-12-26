@@ -504,8 +504,9 @@ def historia(b, serwer):
     for j in dzisiejsze:
         assert j['typ'].lower() in odp.lower() and j['typ'].lower() in odprawa.lower(), (j, odprawa, odp)
     assert dzisiejsze or 'nie masz' in odp.lower() or 'odpocz' in odp.lower(), odp
-    ostatni = pytaj(a, 'Przeanalizuj mój ostatni trening')
-    assert re.search(r'\d+(,\d+)? km', ostatni), ostatni
+    wpis, ostatni = zrob(a, 'treningi', {})['wpisy'][0], pytaj(a, 'Przeanalizuj mój ostatni trening')
+    minuty, sekundy = divmod(round(wpis['czas']), 60)
+    assert (f'{minuty // 60}:{minuty % 60:02d}:{sekundy:02d}' if minuty >= 60 else f'{minuty}:{sekundy:02d}') in ostatni, (wpis, ostatni)
     krok('3-6', 'powitanie, plan dnia i pytanie o trening ·', ', '.join(j['typ'] for j in dzisiejsze) or 'dzień bez treningu')
 
     # 7 i 8. World: cały odcinek, 800 m do mety.
@@ -706,24 +707,26 @@ class Serwer:
             except subprocess.TimeoutExpired:
                 self.proces.kill()
 
-with tempfile.TemporaryDirectory(prefix='one-trasa-', ignore_cleanup_errors=True) as tmp:
-    serwer = Serwer(tmp)
-    try:
-        serwer.postaw()
-        print('studio zbudowane')
-        with sync_playwright() as pw:
-            b = pw.chromium.launch(headless=True, executable_path=os.getenv('BM_CHROMIUM') or None, args=['--enable-unsafe-swiftshader'])
-            try:
-                if '1' in CZESCI:
-                    trasa(b)
-                if '2' in CZESCI:
-                    tydzien_i_konto(b)
-                if '3' in CZESCI:
-                    historia(b, serwer)
-            finally:
-                b.close()
-    finally:
-        serwer.zamknij()
+# Każda część ma własne, świeże studio. Druga kończy się tym, że Ania opuszcza klub i traci plan trenera, a trzecia od tego planu zaczyna.
+for czesc in CZESCI:
+    with tempfile.TemporaryDirectory(prefix='one-trasa-', ignore_cleanup_errors=True) as tmp:
+        serwer = Serwer(tmp)
+        try:
+            serwer.postaw()
+            print('studio zbudowane')
+            with sync_playwright() as pw:
+                b = pw.chromium.launch(headless=True, executable_path=os.getenv('BM_CHROMIUM') or None, args=['--enable-unsafe-swiftshader'])
+                try:
+                    if czesc == '1':
+                        trasa(b)
+                    elif czesc == '2':
+                        tydzien_i_konto(b)
+                    else:
+                        historia(b, serwer)
+                finally:
+                    b.close()
+        finally:
+            serwer.zamknij()
 assert not obce, obce
 assert not bledy, bledy
 assert not wady, wady
