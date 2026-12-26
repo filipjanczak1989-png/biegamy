@@ -508,3 +508,30 @@ main .dawne{list-style:none;margin:8px 0 0;padding:0}
 main .dawne li{display:flex;flex-wrap:wrap;gap:2px 14px;justify-content:space-between;padding:10px 2px;border-top:1px solid var(--linia)}
 main .dawne li:first-child{border-top:0}
 main .dawne span{color:var(--cichy);font-size:.92rem}
+
+/* Prywatne okno One. Dane kart mają zawsze odpowiednik w tekście. */
+.cz-kto>.wi-styl,.cz-kto>.wi-pamiec{grid-column:1/-1;justify-self:start;margin-top:10px}
+.cz-kto>.wi-pamiec{line-height:1.45;max-width:38ch;text-transform:none;letter-spacing:normal;color:inherit}
+main .cz-kto>.w-postac{width:clamp(86px,8vw,126px);height:auto;aspect-ratio:1;overflow:hidden;border:2px solid #ff935d}
+.wi-wariant{border-top:1px solid var(--linia);margin-top:14px;padding-top:12px;display:grid;gap:12px;min-width:0}
+.wi-wariant>small{font-weight:750;letter-spacing:.07em;text-transform:uppercase}
+.wi-jednostka,.wi-pomiar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:5px 12px;font-variant-numeric:tabular-nums}
+.wi-jednostka+.wi-jednostka{padding-top:10px;border-top:1px solid var(--linia)}
+.wi-jednostka button{font-size:.84rem;min-height:44px}
+.wi-pomiar strong{font-size:1.45rem;letter-spacing:-.03em}
+.wi-pomiar meter{grid-column:1/-1;width:100%;height:17px}
+.wi-pomiar meter::-webkit-meter-bar{background:#7774;border:none}
+.wi-pomiar meter::-webkit-meter-optimum-value{background:#f36b2b;border-radius:8px}
+.wi-pomiar:last-child meter::-webkit-meter-optimum-value{background:#479a98}
+.cz-dymek{overflow-wrap:anywhere;scroll-margin-block:85px 210px}
+.cz-dymek [data-wstep]{font-weight:650}
+@media(max-width:700px){
+  main .cz-kto>.w-postac{width:74px}
+  .cz-dymek{min-width:0;max-width:100%}
+  .cz-pisz input{font-size:16px}
+  .wi-jednostka button{padding-inline:7px;min-width:0}
+  .cz-kto>.wi-pamiec{max-width:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .cz-okno,.cz-okno *{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+}

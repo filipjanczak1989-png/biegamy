@@ -64,7 +64,7 @@ Rekomendacja: Chcesz szczegóły? Powiedz „przeanalizuj ten trening”, a rozb
 
 Rekomendacja: Chcesz szczegóły? Powiedz „przeanalizuj ten trening”, a rozbiorę go na części.
 
-> Równo jak metronom. Trenerowi można powiedzieć, że było ciężko.
+> Równo jak od linijki. I to na zakrętach.
 
 ### 5. Równa seria interwałów
 
@@ -78,7 +78,7 @@ Rekomendacja: Wszystko w zakresie i równo. Zapytaj trenera, czy zakres tempa ni
 
 Uwaga: Plik nie niesie kadencji ani mocy dla tych powtórzeń.
 
-> Wszystko w zakresie. Zrobione z głową, a nie na ambicję.
+> Wszystko w widełkach. Tak się robi interwały bez negocjacji z zegarkiem.
 
 **Zawodnik:** A w porównaniu z poprzednimi?
 
@@ -206,7 +206,7 @@ Rekomendacja: Chcesz szczegóły? Powiedz „przeanalizuj ten trening”, a rozb
 
 Rekomendacja: Chcesz szczegóły? Powiedz „przeanalizuj ten trening”, a rozbiorę go na części.
 
-> Zegarek mógł dzisiaj spać. Tempo trzymało się samo.
+> Nawet ja bym tak równiutko nie podyktował.
 
 **Zawodnik:** nie śmieszne
 
@@ -256,7 +256,7 @@ Rekomendacja: Chcesz szczegóły? Powiedz „przeanalizuj ten trening”, a rozb
 
 Rekomendacja: Chcesz szczegóły? Powiedz „przeanalizuj ten trening”, a rozbiorę go na części.
 
-> Równo jak metronom. Trenerowi można powiedzieć, że było ciężko.
+> Równo jak od linijki. I to na zakrętach.
 
 ### 23. Po imieniu
 
@@ -292,7 +292,7 @@ Rekomendacja: Chcesz szczegóły? Powiedz „przeanalizuj ten trening”, a rozb
 
 **Wiesław:** Dziś nie masz treningu w planie.
 
-> Wolne. Daj tym nogom chwilę spokoju.
+> Zegarek może protestować. Ja mu to wytłumaczę.
 
 ### 26. Trening w planie
 
@@ -330,7 +330,7 @@ Rekomendacja: Chcesz szczegóły? Powiedz „przeanalizuj ten trening”, a rozb
 
 **Zawodnik:** Opowiedz żart
 
-**Wiesław:** Za moich czasów żelem energetycznym był kompot z wiśni. I też się go wylewało na koszulkę.
+**Wiesław:** Wczoraj poprowadziłem bieg na orientację. Dziś już mniej więcej wiem, gdzie jesteśmy.
 
 ### 29. Podziękowanie i pożegnanie
 
@@ -354,7 +354,7 @@ Rekomendacja: Pokaż to zestawienie trenerowi przy planowaniu następnego okresu
 
 Granice interpretacji: To obraz z 12 pełnych tygodni dziennika. Treningu, którego nie ma w dzienniku, tu nie widać. Wzrost kilometrów i zmiana formy występują obok siebie. Z tych danych nie wynika, że jedno powoduje drugie.
 
-> Tydzień po tygodniu, bez fajerwerków. Tak to właśnie działa.
+> Forma się buduje, a sąsiedzi nawet nie słyszą remontu.
 
 ### 31. Powrót po przerwie
 

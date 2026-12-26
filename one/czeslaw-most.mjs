@@ -72,7 +72,8 @@ export function mostCzeslawa(uslugi,{krotki=4000,dlugi=20000}={}){
       if(typ==='czeslaw'){
         // powierzchnia: gdzie odpowiedź zostanie pokazana albo wypowiedziana (kontrakty.mjs). Bez niej to okno w One i odpowiedź wraca bez zmian.
         // To nie jest uprawnienie: dane i tak należą do pytającego. Chroni przed osobami obok, na lustrze, recepcji i przy robocie.
-        const {powierzchnia,...reszta}=q??{}
+        const {powierzchnia,tylkoRozmowa,...reszta}=q??{}
+        if(tylkoRozmowa!==undefined&&(powierzchnia!=='one'||tylkoRozmowa!==true))throw blad(400)
         if(!pola(reszta,'miejsce','tekst')&&!pola(reszta,'cel','miejsce','tekst'))throw blad(400)
         if(powierzchnia!==undefined&&!Object.hasOwn(POWIERZCHNIE,powierzchnia))throw blad(400)
         if((miejsce(q.miejsce)==='zawodnik')!==(q.cel!==undefined))throw blad(400)
@@ -80,10 +81,10 @@ export function mostCzeslawa(uslugi,{krotki=4000,dlugi=20000}={}){
         if(powierzchnia!==undefined&&!POWIERZCHNIE[powierzchnia].osobowosci.includes(o))throw blad(403)
         // notatka: słowa trenera albo własne, dopisane do treningu. Widzi je tylko okno w One. Na inną powierzchnię nie wychodzą.
         const osobiste=powierzchnia===undefined||powierzchnia==='one'||powierzchnia==='next'
-        const calosc=await cz.zapytaj(u,{osobowosc:o,tekst:q.tekst,miejsce:q.miejsce,osobiste,...(powierzchnia!==undefined?{powierzchnia}:{}),...(q.cel!==undefined?{cel:q.cel}:{})}),{notatka,...w}=calosc
+        const calosc=await cz.zapytaj(u,{osobowosc:o,tekst:q.tekst,miejsce:q.miejsce,osobiste,tylkoRozmowa,...(powierzchnia!==undefined?{powierzchnia}:{}),...(q.cel!==undefined?{cel:q.cel}:{})}),{notatka,karta,odrzucono,...w}=calosc
         // Emocja idzie do warstwy animacji tylko razem z prezentacją, czyli gdy klient podał powierzchnię (także „one”).
-        const dopisek=notatka&&(powierzchnia===undefined||powierzchnia==='one')?{notatka}:{}
-        return powierzchnia===undefined?{...w,...dopisek}:{...dlaPowierzchni(w,powierzchnia),...dopisek,prezentacja:prezentacja(w,powierzchnia,cz.emocja(calosc))}
+        const dopisek=powierzchnia===undefined||powierzchnia==='one'?{...(notatka?{notatka}:{}),...(odrzucono?{odrzucono:true}:{})}:{}
+        return powierzchnia===undefined?{...w,...dopisek}:{...dlaPowierzchni(w,powierzchnia),...dopisek,...(powierzchnia==='one'&&karta?{karta}:{}),prezentacja:prezentacja(w,powierzchnia,cz.emocja(calosc))}
       }
       if(typ==='czeslawHistoria'){
         if(!pola(q))throw blad(400)

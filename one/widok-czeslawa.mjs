@@ -17,7 +17,7 @@ const CZESCI={fakt:'Fakty',hipoteza:'Hipoteza',brak:'Czego brakuje',rekomendacja
 const TELEFONY={'112':'112','800 70 2222':'800702222','116 111':'116111'}
 const BLEDY={'400':'Tego pytania nie da się wysłać. Skróć je albo usuń nietypowe znaki.','403':'Ta rola nie ma dostępu do Wiesława.','409':'Dane zmieniły się w międzyczasie. Odśwież widok.',
   '410':'Ta propozycja wygasła.','503':'Dane jeszcze się liczą. Zapytaj za chwilę jeszcze raz.','429':'Za dużo propozycji czeka na decyzję.','404':'Tej propozycji już nie ma.'}
-export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,pytanie=null},cel=null){
+export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia,pytanie=null},cel=null){
   // cel: zawodnik, o którym rozmawia trener. Idzie w każdym pytaniu; o dostępie rozstrzyga serwer.
   const m=miejsce??'ogolne',osoba=cel?{cel}:{},start=await api('czeslawStart',{miejsce:m,...osoba})
   root.dataset.czeslaw=start.osobowosc
@@ -56,7 +56,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,pytani
   el(zacheta,'span','Wybierz pytanie albo napisz własne. Mogę też przygotować '+przyklad+' się dopiero po Twoim „Zatwierdź”.')
   // Odpowiedź analityczna przychodzi w częściach. Fakt, hipoteza, rekomendacja i uwaga mają własne podpisy, żeby nikt nie wziął
   // przypuszczenia za pewnik. Odpowiedź z danymi o zdrowiu nie jest zapisywana i okno mówi to od razu.
-  const dymek=(kto,tekst,zrodlo=null,{czesci=null,zdrowie=false,pilne=false,puenta=null,wstep=null,notatka=null,world=null,osoba:oKim=null}={})=>{
+  const dymek=(kto,tekst,zrodlo=null,{czesci=null,zdrowie=false,pilne=false,puenta=null,wstep=null,notatka=null,karta=null,world=null,osoba:oKim=null}={})=>{
     const d=el(rozmowa,'div','','cz-dymek')
     d.dataset.kto=kto
     el(d,'b',kto==='czlowiek'?'Ty':'Wiesław'+(oKim?' · '+oKim:'')+(zrodlo&&ZRODLO[zrodlo]?' · '+((cel||oKim)&&zrodlo==='lokalna'?'z danych zawodnika, które dziś widzisz':ZRODLO[zrodlo]):'')+(zdrowie?' · o zdrowiu, nie zapisuję':''))
@@ -71,6 +71,34 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,pytani
       for(const c of l)el(blok,'p',slownie(c.tekst))
     }
     else for(const linia of String(tekst).split('\n'))el(d,'p',kto==='czlowiek'?linia:slownie(linia))
+    if(karta&&!pilne&&!zdrowie&&start.osobowosc==='asystent'){
+      const box=el(d,'section','','wi-wariant')
+      const dystans=m=>(m/1000).toLocaleString('pl-PL')+' km'
+      if(karta.plan){
+        el(box,'small','Podgląd · bez zapisu')
+        for(const j of karta.plan){
+          const r=el(box,'div','','wi-jednostka')
+          el(r,'strong',j.typ)
+          el(r,'b',j.metry?dystans(j.metry):j.minuty+' min')
+          const data=s=>s.slice(8)+'.'+s.slice(5,7)
+          el(r,'span',(j.po!==j.data?data(j.data)+' → ':'')+data(j.po))
+          if(doDnia)przycisk(r,'Otwórz '+data(j.data),()=>doDnia(j.data))
+        }
+      }else if(karta.okresy){
+        el(box,'small','Dystans · porównanie')
+        const max=Math.max(...karta.okresy.map(x=>x.metry))
+        for(const x of karta.okresy){
+          const r=el(box,'div','','wi-pomiar')
+          el(r,'span',x.nazwa)
+          el(r,'strong',dystans(x.metry))
+          const pasek=el(r,'meter')
+          pasek.max=max
+          pasek.value=x.metry
+          pasek.setAttribute('aria-label',x.nazwa)
+          pasek.setAttribute('aria-valuetext',dystans(x.metry))
+        }
+      }
+    }
     // Gdy trzeba dzwonić, numer jest przyciskiem. W odpowiedzi są tylko numery z listy (kryzys.mjs).
     if(pilne){
       const dzwon=el(d,'div','','cz-telefony')
@@ -111,11 +139,11 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,pytani
     dymek('czlowiek',t)
     stan('czeka','Analizuję…')
     try{
-      const w=await api('czeslaw',{tekst:t,miejsce:m,powierzchnia:'one',...osoba})
+      const w=await api('czeslaw',{tekst:t,miejsce:m,powierzchnia:'one',tylkoRozmowa:true,...osoba})
       stan('odpowiedz','Odpowiedź gotowa',w)
       // Przy objawie i przy najtrudniejszych słowach nie ma obok zachęt do rozmowy o planie.
       okno.toggleAttribute('data-pilne',w.pilne===true)
-      dymek('czeslaw',w.tresc,w.zrodlo,{czesci:w.czesci,zdrowie:w.zdrowie===true,pilne:w.pilne===true,puenta:w.puenta,wstep:w.wstep,notatka:w.notatka,world:w.world,osoba:w.osoba})
+      dymek('czeslaw',w.tresc,w.zrodlo,{czesci:w.czesci,zdrowie:w.zdrowie===true,pilne:w.pilne===true,puenta:w.puenta,wstep:w.wstep,notatka:w.notatka,karta:w.karta,world:w.world,osoba:w.osoba})
       // Odpowiedź przygotowała propozycję: lista pod rozmową pokazuje ją od razu, z przyciskami decyzji.
       if(w.propozycja||w.odrzucono)pokazPropozycje((await api('czeslawPropozycje',{})).propozycje)
       // Decyzja ma być na ekranie razem z odpowiedzią, a nie pod przyklejonym polem do pisania.
@@ -125,7 +153,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,pytani
       }
     }catch(e){
       stan('blad','Nie udało się odpowiedzieć')
-      if(!Object.hasOwn(BLEDY,e.message))throw e
+      if(!Object.hasOwn(BLEDY,e.message))return 'Nie udało się pobrać odpowiedzi. Sprawdź połączenie. Przed ponowieniem sprawdź oczekujące propozycje.'
       return BLEDY[e.message]
     }
   }
@@ -166,7 +194,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,pytani
       const decyzja=typ=>async()=>{
         try{await api(typ,{id:p.id})}catch(e){
           if(e.message==='403'){pokazPropozycje((await api('czeslawPropozycje',{})).propozycje);return 'Serwer odmówił: nie masz dziś uprawnień do tej zmiany.'}
-          if(!Object.hasOwn(BLEDY,e.message))throw e
+          if(!Object.hasOwn(BLEDY,e.message))return 'Nie udało się pobrać odpowiedzi. Sprawdź połączenie. Przed ponowieniem sprawdź oczekujące propozycje.'
           pokazPropozycje((await api('czeslawPropozycje',{})).propozycje)
           return e.message==='409'?'Dane zmieniły się, odkąd ją przygotowałem, więc nic nie zapisuję. Poproś jeszcze raz, policzę od nowa.':BLEDY[e.message]
         }
@@ -259,8 +287,13 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,pytani
         }
         await pokazPamiec()
       }
-      for(const [rodzaj,nazwa] of p.rodzaje){
-        const blok=el(pamiec,'div','','wiersz'),opisPola=el(blok,'label'),wartosc=el(opisPola,'input'),jest=mam.get(rodzaj)
+      for(const [rodzaj,nazwa] of [...p.rodzaje].sort(([a],[b])=>Number(!!p.wartosci?.[b])-Number(!!p.wartosci?.[a]))){
+        const opcje=p.wartosci?.[rodzaj]
+        const blok=el(pamiec,'div','','wiersz'),opisPola=el(blok,'label'),wartosc=el(opisPola,opcje?'select':'input'),jest=mam.get(rodzaj)
+        if(opcje){
+          el(wartosc,'option','Wybierz…').value=''
+          for(const o of opcje)el(wartosc,'option',o).value=o
+        }
         blok.dataset.preferencja=rodzaj
         el(opisPola,'span',nazwa)
         opisPola.prepend(opisPola.lastChild)
@@ -283,12 +316,15 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,pytani
       el(pamiec,'h3','Dane dostępne czasowo, na podstawie Twojej zgody')
       el(pamiec,'p','Widzę je tylko, dopóki trwa zgoda. Nie zapisuję ich.'+p.czasowe.map(x=>' '+x.co+': '+(x.dostepne?'dziś dostępne':'dziś niedostępne')+'.').join(''),'sub')
     }
-    przycisk(stopka,'Co Wiesław pamięta',async()=>{
+    const otworzPamiec=async()=>{
       if(!pamiec.hidden){pamiec.hidden=true;return}
       await pokazPamiec()
       pamiec.hidden=false
-      pamiec.scrollIntoView?.({block:'nearest'})
-    })
+      pamiec.scrollIntoView?.({block:'start'})
+    }
+    przycisk(stopka,'Co Wiesław pamięta',otworzPamiec)
+    przycisk(kto,'Styl i humor',otworzPamiec,'wi-styl')
+    el(kto,'small','W rozmowie zmieniasz styl na chwilę. W ustawieniach zapiszesz go na stałe.','wi-pamiec')
   }
   // Osoba przyszła tu z podpowiedzi na innym ekranie: pytanie, które z niej wynika, pada od razu.
   if(pytanie)await pytaj(pytanie)

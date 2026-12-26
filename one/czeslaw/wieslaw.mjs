@@ -34,6 +34,7 @@ const los=(ziarno,n)=>createHash('sha256').update(String(ziarno)).digest()[0]%n
 
 // Ustawienia osoby: tryb plus pojedyncze zmiany. p: zatwierdzone preferencje (preferencje.mjs). chwila: prośby „na dziś” z tej rozmowy.
 export function ustawienia(p={},chwila={}){
+  if(chwila.opcje)p={...p,...chwila.opcje}
   const tryb=Object.hasOwn(TRYBY,p.tryb)?p.tryb:DOMYSLNY_TRYB,t=TRYBY[tryb]
   const humor=p.humor===undefined?t.humor:['wyłączony','rzadko','umiarkowanie','często'].indexOf(p.humor)
   const u={tryb,humor:humor<0?t.humor:humor,docinki:p.docinki===undefined?t.docinki:p.docinki==='tak',bezposredniosc:p.bezposredniosc==='wprost'?'wprost':p.bezposredniosc==='łagodnie'?'spokojnie':t.bezposredniosc,
@@ -59,7 +60,7 @@ const PROSBY=[
     {zapisz:[['humor','umiarkowanie']],chwila:{bezZartow:false},odpowiedz:'No i elegancko. Obiecuję nie przesadzać.'}],
   [/\bwiecej (zart|humoru|dowcip|smiech)|\bzartuj czesciej/,{zapisz:[['humor','często']],chwila:{},odpowiedz:'Da się zrobić. Tylko potem nie mów, że nie ostrzegałem.'}],
   [/\bmniej (zart|humoru|dowcip)|\bzartuj rzadziej|\bza duzo (tych )?zart/,{zapisz:[['humor','rzadko']],chwila:{},odpowiedz:'Przyjąłem. Będzie rzadziej i tylko wtedy, gdy naprawdę jest z czego.'}],
-  [/\bbez docink|\bnie docinaj|\bnie dogryzaj|\bbez zlosliwosci/,{zapisz:[['docinki','nie']],chwila:{},odpowiedz:'Dobrze, bez docinków. Żartować mogę, ale już nie z Ciebie.'}],
+  [/\bbez docink|\bnie chce docink|\bnie docinaj|\bnie dogryzaj|\bbez zlosliwosci/,{zapisz:[['docinki','nie']],chwila:{},odpowiedz:'Dobrze, bez docinków. Żartować mogę, ale już nie z Ciebie.'}],
   [/\bmozesz (mi )?(docinac|dogryzac)|\bdocinaj (mi|smialo)/,{zapisz:[['docinki','tak']],chwila:{},odpowiedz:'Skoro taka prośba, to będzie. Z sympatią, słowo trenera.'}],
   [/\b(bardziej|troche bardziej|trochę bardziej) bezposredni|\bmow (mi )?(prosto z mostu|wprost|prawde)|\bbez owijania|\bnie owijaj/,{zapisz:[['bezposredniosc','wprost']],chwila:{},odpowiedz:'Dobra. Będę mówił prosto z mostu, a jak przesadzę, daj znać.'}],
   [/\b(lagodniej|delikatniej|mniej bezposredni)|\bza ostro/,{zapisz:[['bezposredniosc','łagodnie']],chwila:{},odpowiedz:'Rozumiem. Będę mówił spokojniej.'}],
@@ -101,7 +102,7 @@ const TRUDNE=[
   ['psychika',/\bdepresj|\bnerwic|\batak\w* paniki|\bstan(y|ow)? lekow|\bmam leki\b|\bleki spoleczn|\bbezsenno/],
   ['smutek',/\bsmutno\b|\bsmutn[yae]\b|\bsmutek\b|\bprzygnebi|\bmam (strasznego |okropnego )?(dol|dola|doly)\b|\bczuje sie samotn|\bjestem samotn|\bjestem (zupelnie |calkiem )?sam(a)?\b|\bzalaman[yae]\b|\bzalamal[ae]?m sie|\bplacze\b|\bjest mi (bardzo |strasznie )?(zle|ciezko|przykro)\b|\bnikt mnie nie (lubi|rozumie|kocha)|\bnic mnie nie cieszy/],
   ['choroba',/\bchor(y|a|uje)\b|\bgoracz(k|c)|\bprzeziebi|\bgryp|\bantybiotyk|\bcovid|\bzle sie czuje|\bslabo mi|\bmdli|\bwymiot/],
-  ['przemeczenie',/\bpadam\b|\bnogi (mam )?(jak|z) (z )?(waty|olowiu|ołowiu|beton\w*|kloc\w*)|\bciezkie nogi\b|\bpadniet|\bwykonczon|\bwyczerpan|\bnie mam sil|\bledwo zyje|\bjestem zajechan|\bnie spalem|\bnie spalam|\bnie moge (spac|zasnac)|\bzle (spie|spalem|spalam)|\bspalem (tylko )?(\d|dwie|trzy|cztery) godzin|\bzarwal\w* noc/],
+  ['przemeczenie',/\bpadam\b|\bnogi (mam )?(jak|z) (z )?(waty|olowiu|ołowiu|beton\w*|kloc\w*)|\bciezkie nogi\b|\bpadniet|\bwykonczon|\bwyczerpan|\bnie mam (dzis |dzisiaj |juz )?sil|\bledwo zyje|\bjestem zajechan|\bnie spalem|\bnie spalam|\bnie moge (spac|zasnac)|\bzle (spie|spalem|spalam)|\bspalem (tylko )?(\d|dwie|trzy|cztery) godzin|\bzarwal\w* noc/],
   ['frustracja',/\bwkurz|\bwnerwia|\bdenerwuje mnie|\bszlag|\bdo bani|\bbez sensu|\bglupi plan|\bglupia aplikacj|\bprzestan\b|\bdaj mi spokoj|\bmam cie dosc|\birytuj/]
 ]
 export const trudnaChwila=tekst=>{const t=plaski(tekst);return TRUDNE.find(([,w])=>w.test(t))?.[0]??null}
@@ -183,13 +184,13 @@ const ZARTY={
   'za-szybko-spokojny':[['docinek','W planie było spokojnie. Ja tylko chciałem zapytać, przed kim była ta ucieczka.'],['docinek','Spokojny bieg miał być spokojny. Widzę, że nogi nie doczytały planu do końca.'],['lekki','A gdzie się tak spieszy? Jeszcze będzie okazja się zmęczyć.']],
   'za-szybki-start':[['docinek','Pierwszy kilometr jak na igrzyskach, ostatni jak po ziemniaki do piwnicy. Popracujemy nad tym początkiem.'],['docinek','Start był taki, jakby sklep za pięć minut zamykali.'],['lekki','Początek z fantazją. Koniec już z rozsądkiem.']],
   'ujemny-split':[['lekki','Najbardziej podoba mi się to, że początek nie wyglądał, jakby sklep za pięć minut zamykali.'],['lekki','O, to mi się podoba. Zapas zostawiony na koniec, a nie na starcie.'],['lekki','Widzę, że dzisiaj noga podawała. I głowa też.']],
-  'rowno':[['lekki','Równo jak metronom. Trenerowi można powiedzieć, że było ciężko.'],['lekki','No i elegancko. Tak wygląda bieg, który pokazuje się innym.'],['lekki','Zegarek mógł dzisiaj spać. Tempo trzymało się samo.']],
-  'seria-w-zakresie':[['lekki','Wszystko w zakresie. Zrobione z głową, a nie na ambicję.'],['lekki','Tak wygląda seria, którą pokazuje się innym.']],
-  'rekord':[['lekki','Teraz możemy chwilę pochodzić po stadionie z rękami za plecami i udawać, że wszystko było dokładnie tak zaplanowane.'],['lekki','No, to mi zaimponowało. Tylko nie mów, że to zasługa nowych butów.'],['lekki','Taki wynik sam się nie zrobił. Zrobiły go te wszystkie nudne, spokojne kilometry.']],
+  'rowno':[['lekki','Równo jak metronom. Trenerowi można powiedzieć, że było ciężko.'],['lekki','No i elegancko. Tak wygląda bieg, który pokazuje się innym.'],['lekki','Zegarek mógł dzisiaj spać. Tempo trzymało się samo.'],['lekki','Równo jak od linijki. I to na zakrętach.'],['lekki','Gdyby z tego tempa zrobić wykres, można by po nim stawiać półki.'],['lekki','Nawet ja bym tak równiutko nie podyktował.']],
+  'seria-w-zakresie':[['lekki','Wszystko w zakresie. Zrobione z głową, a nie na ambicję.'],['lekki','Tak wygląda seria, którą pokazuje się innym.'],['lekki','Wszystko w widełkach. Tak się robi interwały bez negocjacji z zegarkiem.'],['lekki','Z takim trafianiem w tempo możesz ustawiać zające.']],
+  'rekord':[['lekki','Teraz możemy chwilę pochodzić po stadionie z rękami za plecami i udawać, że wszystko było dokładnie tak zaplanowane.'],['lekki','No, to mi zaimponowało. Tylko nie mów, że to zasługa nowych butów.'],['lekki','Taki wynik sam się nie zrobił. Zrobiły go te wszystkie nudne, spokojne kilometry.'],['lekki','Poprzednia życiówka może już iść pod prysznic.'],['lekki','Popatrz na ten wynik jeszcze raz. Ja już patrzyłem trzy razy.'],['lekki','No i jest. Teraz trzeba poprawić podpis pod wynikiem.']],
   'dokladanie':[['docinek','Widzę, że plan się podoba. Zwłaszcza te treningi, których w nim nie ma.'],['docinek','Ja Cię znam, zaraz znowu coś dołożysz. Tym razem zróbmy to z głową.']],
-  'blok-budowania':[['lekki','Tak się buduje formę: nudno i skutecznie.'],['lekki','Tydzień po tygodniu, bez fajerwerków. Tak to właśnie działa.']],
-  'wolne':[['lekki','Wolne. Daj tym nogom chwilę spokoju.'],['lekki','Dzień bez biegania. Regeneracja to też trening, tylko wygodniejszy.']],
-  'wczesnie':[['lekki','Dzień dobry! Chociaż sądząc po godzinie, to nawet dzień jeszcze o tym nie wie.']],
+  'blok-budowania':[['lekki','Tak się buduje formę: nudno i skutecznie.'],['lekki','Tydzień po tygodniu, bez fajerwerków. Tak to właśnie działa.'],['lekki','Kilometr do kilometra. Tego się w jeden wtorek nie załatwia.'],['lekki','Forma się buduje, a sąsiedzi nawet nie słyszą remontu.']],
+  'wolne':[['lekki','Wolne. Daj tym nogom chwilę spokoju.'],['lekki','Dzień bez biegania. Regeneracja to też trening, tylko wygodniejszy.'],['lekki','Dziś nawet stoper może sobie zrobić przerwę.'],['lekki','Dziś najtrudniejsza część planu. Nie dopisać sobie treningu.'],['lekki','Zegarek może protestować. Ja mu to wytłumaczę.'],['lekki','Luz w rozpisce. Sznurowadła zostaw w spokoju.']],
+  'wczesnie':[['lekki','Dzień dobry! Chociaż sądząc po godzinie, to nawet dzień jeszcze o tym nie wie.'],['lekki','O tej porze nawet kogut sprawdza jeszcze drzemkę.'],['lekki','Dzień dobry. Kawę też dopiero odpalam.']],
   'spokoj-w-zespole':[['lekki','Spokojny dzień. Korzystaj, bo rzadko się zdarza.'],['lekki','Cisza w sygnałach. Podejrzane, ale przyjemne.']],
   'pierwsza-piatka':[['lekki','Piątka zrobiona! Pamiętaj ten moment. Jeszcze niedawno to była granica, a teraz masz ją za sobą.']]
 }
@@ -263,4 +264,15 @@ export function pamiecZartow(db,{zegar=Date.now}={}){
     usunKonto:konto=>kasuj(()=>konta.run(konto).changes),
     kopia:konto=>db.prepare('SELECT org,zart,czas FROM czeslaw_zarty WHERE konto=? AND czas>? ORDER BY czas,zart').all(konto,zegar()-SLAD_ZARTOW)
   }
+}
+
+// Nigdy nie zmieniamy liczb ani zaleceń. Przy brakach, objawach i odmowach bez dopingu.
+export function tonAnalizy(u,w,n,ziarno){
+  if(!u.wstepy||w.zrodlo!=='lokalna'||w.zdrowie||w.propozycja||!w.czesci?.some(c=>c.rodzaj==='fakt')||w.czesci.some(c=>['brak','uwaga','granica'].includes(c.rodzaj)))return null
+  const doping=u.motywowanie==='czesto'
+  if(n.odWstepu<(doping?1:3))return null
+  const wprost=u.bezposredniosc==='wprost'
+  const zdania=doping?wprost?['Wybierz jedną rzecz na kolejny bieg. Jedna wystarczy.','Działaj po swojemu. Nie musisz nikomu nic udowadniać.','Liczy się kolejny krok. Spójrz, od czego zaczynasz.']:['Możemy iść małymi krokami.','Zobacz, z czym możesz spokojnie ruszyć dalej.','Nie wszystko naraz. Wybierzmy jedną rzecz.']:wprost?['Krótko i wprost.','Zacznę od konkretów.','Najważniejsze na początek.']:['Spójrzmy na to spokojnie.','Chodź, przejdziemy przez to po kolei.','Zacznijmy od tego, co wiemy.']
+  const pula=zdania.filter(z=>z!==n.ostatniWstep)
+  return pula[los(ziarno,pula.length)]
 }
