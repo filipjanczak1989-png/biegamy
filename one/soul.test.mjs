@@ -73,6 +73,6 @@ test('Dziesięć ceremonii • brak wyniku, rocznica i granice',()=>{
  assert.deepEqual(progi(null,100000,'','2026-12-23'),[])
  assert.deepEqual(progi(999,100000,'','2026-12-23'),[])
  assert.equal(progi(25000,100000,'','2026-12-23').length,3)
- assert.equal(progi(100000,100000,'','2026-12-23').length,9)
+ assert.equal(progi(100000,100000,'','2026-12-23').length,8)
  assert.equal(progi(100000,100000,'2025-12-23','2026-12-23').length,10)
 })

@@ -51,7 +51,9 @@ export function progi(m,cel,otwarcie,dzis){
  if(p>=.125)a.push('Pierwszy wspólny etap')
  for(const n of [25,50,75,100])if(p*100>=n)a.push(n+'% celu')
  if(p>=1){
-  a.push('Ukończenie budowy','Uroczyste otwarcie','Podziękowanie uczestnikom')
+  a.push('Ukończenie budowy')
+  if(otwarcie&&otwarcie<=dzis)a.push('Uroczyste otwarcie')
+  a.push('Podziękowanie uczestnikom')
   if(otwarcie&&dzis>otwarcie&&dzis.slice(4)===otwarcie.slice(4))a.push('Rocznica inicjatywy')
  }
  return a

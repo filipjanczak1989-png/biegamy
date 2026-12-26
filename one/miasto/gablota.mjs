@@ -68,7 +68,7 @@ function obrot(p,b,h){
  pok.onpointermove=e=>{if(start!==undefined)ustaw((e.clientX-start+3600)%360)}
  pok.onpointercancel=pok.onpointerup=()=>{start=undefined}
 }
-export function ceremonia(p,lista,sposob,{powtorka=false,bieg='',wklad='',koniec=false}={}){
+export function ceremonia(p,lista,sposob,{pierwszy=false,powtorka=false,bieg='',wklad='',koniec=false}={}){
  const s=el(p,'section','','bm-toast')
  s.setAttribute('aria-label','Podsumowanie osiągnięć')
  btn(s,'Pomiń',()=>s.remove())
@@ -78,6 +78,7 @@ export function ceremonia(p,lista,sposob,{powtorka=false,bieg='',wklad='',koniec
  if(document.documentElement.dataset.soul&&lista.length){
   const rekord=lista.some(({b})=>/rekord|pb_run/.test(b.id))
   tarcza.classList.add(rekord?'so-rekord':'so-debiut')
+  if(pierwszy)el(s,'strong','Twój pierwszy medal')
   if(rekord)el(s,'strong','Rekord życiowy')
  }
  for(const {b} of lista.slice(0,3))ikona(tarcza,b,270)
@@ -221,11 +222,11 @@ export async function podsumuj(api,przed,w,bieg){
  const pozycja=udzial&&m.wklad?.pozycje.find(a=>a.id===b.id&&a.brutto===w.metry)
  const wk=pozycja?'Z tego biegu · '+km(pozycja.metry)+' dla '+m.udzial.nazwa:''
  const koniec=wk&&pozycja.metry>0&&przed.m.ulica?.metry!=null&&przed.m.ulica.metry<m.ulica?.celM&&m.ulica.metry>=m.ulica.celM
- return {nowe,m,wk,bieg,biegId:b.id,koniec,sposob:await charakter(api)}
+ return {pierwszy:nowe.length>0&&!przed.sport.historia.length,nowe,m,wk,bieg,biegId:b.id,koniec,sposob:await charakter(api)}
 }
-export async function wynik(root,{nowe,m,wk,bieg,koniec,sposob}){
+export async function wynik(root,{pierwszy,nowe,m,wk,bieg,koniec,sposob}){
  if(!nowe.length&&!wk)return
- const s=ceremonia(root,nowe,sposob,{bieg,wklad:wk,koniec})
+ const s=ceremonia(root,nowe,sposob,{pierwszy,bieg,wklad:wk,koniec})
  root.prepend(s)
  if(wk){
   const d=el(s,'details')

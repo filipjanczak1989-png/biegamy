@@ -177,6 +177,22 @@ export function rysuj(c,{p,pora,sezon,szlak,styl='B',lekki=false},ruch=false,t=0
    if(x>5&&x<8.6)continue
    drzewo(x,y,22+los()*16,j%3)
   }
+  // Świetlna brama nad promenadą. Kolejne przęsła rosną wraz z ulicą.
+  if(szlak&&p>=.25){
+   const h=p>=.5?54:24
+   for(const x of [6,8]){
+    linia(grafit,6,P(x,12.9),P(x,12.9,h))
+    kolo('#fff5b4',P(x,12.9,h),5)
+   }
+   if(p>=.75){
+    linia(grafit,9,P(6,12.9,h),P(8,12.9,h))
+    linia(szlak,4,P(6,12.9,h),P(8,12.9,h))
+    const [x,y]=P(7,12.9,h)
+    kolo(grafit,[x,y],17)
+    kolo(p>=1?'#fff5b4':szlak,[x,y],14)
+    figura(grafit,[[-9,-3],[-6,-7],[-3,-7],[0,-4],[3,-7],[6,-7],[9,-3],[8,0],[0,9],[-8,0]].map(([a,b])=>[x+a,y+b]))
+   }
+  }
   c.fillStyle=cien;c.fillRect(-2500,-2500,6000,6000)
   for(const [x,y] of [[1,11],[3,13],[4,4],[12,4],[1,9],[8,9],[12,9],[6,9],[6,4],[8,4]]){
    const h=y>=11?65:33,q=P(x,y,h)

@@ -38,11 +38,12 @@ export async function wejscie({root,k,t,api,wykonaj,pokaz,sekcja,studioOs,lista,
   let krok=0,styl='',zgoda=false
   function rysuj(){
    s.replaceChildren()
+   btn(s,'Pomiń',()=>{zastosuj(pierwotne);s.remove();api.pominieto=k.konto}).style.float='right'
    el(s,'small','BIEGAMY   /   '+(sport?'ZAWODNIK':trener?'TRENER':'STUDIO')+'   /   0'+(krok+1)+' — 03')
    const blad=el(s,'p');blad.setAttribute('role','status')
    if(!krok){
     if(!d.cisza){
-     const img=el(s,'img','','so-wieslaw');img.src='/media/czeslaw.webp';img.alt='Wiesław'
+     const img=el(s,'img','','so-wieslaw');img.src='/media/czeslaw.webp';img.alt='Wiesław';img.style.clear='right'
     }
     el(s,'h2',trener?'Twój zespół':sport?'Twój pierwszy krok':'Twoje studio')
     el(s,'p',trener?'Zacznij od planu. Dane zawodnika zobaczysz w granicach udzielonych zgód.':sport?'Wiesław pomoże Ci czytać plan i dziennik. Ty wybierasz tempo.':'Zacznij od grafiku i sprawdź, co czeka dziś Twój klub.')
@@ -91,7 +92,7 @@ export async function wejscie({root,k,t,api,wykonaj,pokaz,sekcja,studioOs,lista,
      else droga()
     }catch{blad.textContent='Sprawdź ustawienia ponownie. Nie potwierdzono wszystkich zmian.';nav.lastElementChild.disabled=false}
    }).className='so-akcja'
-   btn(s,'Pomiń',()=>{zastosuj(pierwotne);s.remove();api.pominieto=k.konto})
+
   }
   rysuj()
  }
