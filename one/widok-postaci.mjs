@@ -47,7 +47,7 @@ export function postac(miejsce,{kadr='portret',powierzchnia='one',rozmiar=160}={
   const mniej=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
   const wydanie=doc.documentElement?.dataset?.postac??null
   let zywa=null,pokazany=null,kolejka=0
-  let teraz='spoczynek',usta=null,mowi=false,czesci=null,zastepstwo=null,zwolniona=false,powrot=0,widoczna=true,obserwator=null,byla=false
+  let teraz='spoczynek',usta=null,mowi=false,czesci=null,zastepstwo=null,zwolniona=false,powrot=0,widoczna=true,obserwator=null,byla=ramka.isConnected
   // Ekran bywa składany poza stroną i wstawiany gotowy. Postać znika dopiero wtedy, gdy była na stronie i już jej tam nie ma.
   const odeszla=()=>{byla||=ramka.isConnected;return byla&&!ramka.isConnected}
   const jest=()=>wydanie===null?{lite:true,static:true}:{full:!!zPaczki?.full&&!odpadly.has('full'),lite:!!zPaczki?.lite&&!odpadly.has('lite'),static:true}
@@ -147,7 +147,16 @@ export function postac(miejsce,{kadr='portret',powierzchnia='one',rozmiar=160}={
     const ile=trwale?null:ileTrwa(teraz,znakow)
     if(ile!==null)powrot=setTimeout(()=>{teraz='spoczynek';if(odeszla())zwolnij();else narysuj()},ile)
   }
+  // Usunięcie już niewidocznego kadru nie powoduje zmiany przecięcia.
+  // Wykrywamy także kadr wstawiony i zdjęty przed pierwszą klatką.
+  const usuniecie=globalThis.MutationObserver&&new MutationObserver(zmiany=>{
+    if(ramka.isConnected){byla=true;return}
+    if(byla||zmiany.some(z=>Array.from(z.removedNodes).some(n=>n.contains(ramka))))zwolnij()
+  })
+  usuniecie?.observe(doc,{childList:true,subtree:true})
   function zwolnij(){
+    if(zwolniona)return
+    usuniecie?.disconnect()
     zwolniona=true
     clearTimeout(powrot)
     obserwator?.disconnect()

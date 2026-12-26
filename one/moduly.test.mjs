@@ -111,7 +111,7 @@ test('odbiór całości nie czeka na próby modułu niedopuszczonego, a na pozos
     assert.ok(!bez.includes(p)&&!(bez.includes('one/*.test.mjs')&&/^one\/[^/]+$/.test(p))&&bez.length>=3,p)
   }
   assert.equal(lista(['one/czeslaw.test.mjs'],['czeslaw.test.mjs','klub.test.mjs','klub.mjs']).join(),'tests/*.test.js,one/klub.test.mjs,one/world/test.mjs,one/next/test.mjs')
-  for(const p of MODULY.flatMap(m=>m.proby??[]))assert.ok(kod('convergence/proby.mjs').includes("['"+p+"']"),p)
+  for(const p of MODULY.flatMap(m=>m.proby??[]))assert.ok(kod('convergence/warianty.mjs').includes("['"+p+"']"),p)
 })
 
 test('numer wydania zależy od tego, które moduły są zamknięte',()=>{

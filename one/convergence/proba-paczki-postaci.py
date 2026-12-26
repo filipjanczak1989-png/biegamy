@@ -134,6 +134,13 @@ with tempfile.TemporaryDirectory(prefix='one-wyglad-') as tmp, sync_playwright()
                 a.wait_for_timeout(600)
                 zywe = a.evaluate("[...document.querySelectorAll('.w-postac')].filter(e=>e.shadowRoot?.querySelector('[data-lite]')).length")
                 assert len(zapis(a, 'zbuduj')) - len(zapis(a, 'zwolnij')) == zywe, [len(zapis(a, 'zbuduj')), len(zapis(a, 'zwolnij')), zywe]
+                # Usunięcie już niewidocznego kadru nie wymusza zdarzenia IntersectionObserver.
+                assert zywe > 0
+                a.evaluate("document.querySelectorAll('.w-postac').forEach(e=>e.remove())")
+                a.wait_for_function("""() => {
+                  const l=globalThis.dziennikPostaci
+                  return l.filter(x=>x[0]==='zbuduj').length===l.filter(x=>x[0]==='zwolnij').length
+                }""")
                 assert all(x[1] is True for x in zapis(a, 'zwolnij')), 'sygnał przerwania ma być przed zwolnieniem'
                 a.context.close()
                 print('OK dwadzieścia wejść i wyjść bez pozostałości, pauza poza ekranem')

@@ -3,6 +3,7 @@
 // Przerwany przebieg wznawia ta sama komenda z tym samym katalogiem logów, także w świeżej kopii tego samego commita.
 // Zielony wynik znaczy wyłącznie „można przekazać do odbioru”. Ten program nigdy nie ogłasza wydania.
 // Bramka przechodzi dopiero z dowodem w wyjściu. Kod 0 bez dowodu, przerwanie i brak narzędzia to niezaliczenie.
+import {nazwyProb} from './warianty.mjs'
 import {pozaOdbiorem} from '../moduly.mjs'
 import {spawnSync} from 'node:child_process'
 import {appendFileSync,closeSync,existsSync,mkdirSync,mkdtempSync,openSync,readFileSync,writeFileSync,readdirSync} from 'node:fs'
@@ -127,7 +128,17 @@ export const BRAMKI=[
   {nazwa:'docelowy kontrakt FIT',polecenie:node('one/convergence/proba-kontraktu-fit.mjs'),dowod:zawiera(/^OK · docelowy kontrakt[\s\S]+^OK · testy bramki One.+$/m)},
   {nazwa:'hosting: HTTPS, kopie, lustro, nadzór',polecenie:['unshare','-rn','python3','one/hosting/bez-sieci.py',...node('one/hosting/proba.mjs')],
     dowod:log=>({ok:/^Hosting: 13 z 13 kroków/m.test(log)&&/^Sieć zewnętrzna: niedostępna$/m.test(log),wynik:log.match(/^Hosting: \d+ z \d+/m)?.[0]??'brak dowodu'})},
-  {nazwa:'Chromium pod izolacją',polecenie:node('one/convergence/proby.mjs'),dowod:zawiera(new RegExp('^Wszystkie próby czyste: '+(56-OBOK.proby.length)+'$','m'))},
+  // 41/56 przed końcem 3000 s na 53731dd5. Zachowaj limity każdej próby
+  // i osobny dowód każdego zestawu, tak aby wznowić tylko przerwaną część.
+  ...[0,14,28,42].flatMap((od,i)=>{
+    const lista=nazwyProb.slice(od,od+14).filter(n=>!OBOK.proby.includes(n))
+    if(!lista.length)return []
+    return [{nazwa:'Chromium pod izolacją, część '+(i+1),polecenie:node('one/convergence/proby.mjs',...lista),dowod:log=>{
+      const wykonane=[...log.matchAll(/^PROBA (.+?) +kod 0 · nieoczekiwane brak · inne /gm)].map(m=>m[1])
+      const ok=wykonane.length===lista.length&&lista.every((n,j)=>wykonane[j]===n)&&log.split(/\r?\n/).includes('Wszystkie próby czyste: '+lista.length)
+      return {ok,wynik:wykonane.length+'/'+lista.length}
+    }}]
+  }),
   // Czysty serwer od pierwszego polecenia do Bety: instalacja, aktualizacja, powrót, usunięte konto i utrata serwera. Wymaga root i sshd.
   {nazwa:'instalator serwera',polecenie:node('one/hosting/vps/proba-instalatora.mjs'),dowod:zawiera(/^Instalator: 20 z 20$/m)},
   {nazwa:'niezawodność w ruchu',polecenie:node('one/hosting/proba-niezawodnosci.mjs'),dowod:zawiera(/^Niezawodność: \d+ czynności, 10 przerw, \d+ urwanych połączeń, żadnej podwójnej ani zgubionej rzeczy.*$/m)},

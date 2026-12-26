@@ -113,7 +113,7 @@ const lista=[
   ["zespol-trenera.mjs","    wymagaj(!inne.some(b=>b.od<=q.do&&b.do>=q.od),409)\n","",C],
   ["zespol-trenera.mjs","FROM notatki_trenera WHERE org=? AND konto=? AND trener=? ORDER","FROM notatki_trenera WHERE org=? AND konto=? AND trener<>'' AND ?<>'' ORDER",C],
   ["zespol-trenera.mjs","FROM bloki_planu WHERE org=? AND konto=? AND trener=? ORDER","FROM bloki_planu WHERE org=? AND konto=? AND ?<>'' ORDER",C],
-  ["zespol-trenera.mjs","const moje=grupy.all(k.org,k.konto),grupyOsoby=","const moje=db.prepare('SELECT konto,grupa FROM grupy_trenera').all(),grupyOsoby=",G],
+  ["zespol-trenera.mjs","const moje=grupy.all(k.org,k.konto),przypisania=","const moje=db.prepare('SELECT konto,grupa FROM grupy_trenera').all(),przypisania=",G],
   // Forma, obciążenie, rekordy, regeneracja.
   ["forma.mjs","  if(braki.length)return wynik({stan:'braki'})\n","",F],
   ["forma.mjs","  return k===null||!(s>0)?null:Math.round(s/60*WAGI[k])","  return !(s>0)?null:Math.round(s/60*(WAGI[k]??1.5))",F],

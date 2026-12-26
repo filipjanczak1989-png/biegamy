@@ -37,7 +37,7 @@ export const WZORZEC={...dane,nowaOsoba:{cel:30000,tempo:300}}
 // ulica: opis ulicy Miasta Dobra liczonej z dzienników (heritage/ulica-one.mjs). Znak usunięcia podaje próba.
 // zBledami: próba celowo wywołuje błąd serwera. Bez tego każdy wyjątek, którego kod nie przewidział, kończy próbę niepowodzeniem.
 // wzorzec: dane One bez wartości podstawionych, gdy próba ma zobaczyć osobę taką, jaka będzie poza laboratorium.
-export function srodowisko(t,{beta=null,tryby,docelowy=false,kody=false,moderujeFoto,zegarek,decyzjaFit=decyzjaImportu,trybFit,dokumenty=null,wzorzec=WZORZEC,przedUsunieciem=null,wylaczone,dziala,ulica=null,zBledami=false}={}){
+export function srodowisko(t,{beta=null,tryby,docelowy=false,kody=false,moderujeFoto,zegarek,decyzjaFit=decyzjaImportu,trybFit,dokumenty=null,wzorzec=WZORZEC,przedUsunieciem=null,wylaczone,dziala,ulica=null,zBledami=false,bezPuli=false}={}){
   const bramka=kody?bilety():undefined
   // Dostawca testowy żyje dłużej niż serwer: dowody działają także po restarcie.
   const dostawca=dostawcaTestowy()
@@ -87,7 +87,7 @@ export function srodowisko(t,{beta=null,tryby,docelowy=false,kody=false,moderuje
     if(!zBledami)assert.deepEqual(nieprzewidziane,[],'serwer rzucił wyjątek, którego kod nie przewidział')
   })
   async function surowe(typ,q,sesja,rewizja){
-    const r=await fetch(origin+'/v1',{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify({typ,q,sesja,rewizja})})
+    const r=await fetch(origin+'/v1',{method:'POST',headers:{origin,...(bezPuli?{connection:'close'}:{}),'content-type':'application/json'},body:JSON.stringify({typ,q,sesja,rewizja})})
     let j=null
     try{j=await r.json()}catch{}
     return {s:r.status,j}

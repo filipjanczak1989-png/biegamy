@@ -24,7 +24,9 @@ export function zasiew(plik,lista,teraz=Date.now()){
   db.close()
 }
 export async function pomiar(n){
-  const sprzatanie=[],lista=osoby(n),s=srodowisko({after:f=>sprzatanie.push(f)},{beta:'Zamknięta Beta'})
+  // W tym pomiarze zamykamy połączenia po każdej odpowiedzi. Wielosekundowa
+  // blokada pętli nie może pozostawić w puli wygasłego gniazda do logowania.
+  const sprzatanie=[],lista=osoby(n),s=srodowisko({after:f=>sprzatanie.push(f)},{beta:'Zamknięta Beta',bezPuli:true})
   await s.start(g=>{
     for(const id of ['op','ewa','piotr',...lista])g.utworzKonto(SYSTEM,{id,nazwa:'Osoba '+id})
     g.nadajRole(SYSTEM,{org:'platforma',konto:'op',rola:'operator'})
@@ -46,26 +48,24 @@ export async function pomiar(n){
     const popraw=new DatabaseSync(s.pliki.klub)
     popraw.prepare("UPDATE przyjete_importy SET zapis=json_set(zapis,'$.odbiorca',?)").run(wzor)
     popraw.close()
-    // Zasiew zatrzymał ten proces na dłużej, niż żyje bezczynne połączenie. Serwer i klient mają chwilę, żeby je domknąć, zanim padnie pierwsze
-    // pytanie. Bez tego przy 500 osobach pomiar kończył się zerwanym połączeniem, które nie miało nic wspólnego z panelem.
-    await new Promise(r=>setTimeout(r,200))
     const piotr=await s.zaloguj('piotr','bm','trener'),czasy=[]
     const raz=async (q={},typ='panelTrenera')=>{
       let przerwa=0,ostatnio=performance.now()
       const zegar=setInterval(()=>{const x=performance.now();przerwa=Math.max(przerwa,x-ostatnio);ostatnio=x},2)
-      const t=performance.now(),w=(await s.post(typ,q,piotr)).j,ms=performance.now()-t
+      const t=performance.now(),w=await s.ok(typ,q,piotr),ms=performance.now()-t
       await new Promise(r=>setTimeout(r,20))
       clearInterval(zegar)
       czasy.push([Math.round(ms),Math.round(przerwa)])
       return w
     }
     const w=await raz()
+    if(w.liczba!==n)throw Error("Niepełny panel: "+w.liczba+"/"+n)
     await raz();await raz({strona:1})
     await s.ok('zapiszReczny',{wersja:301,utc:Date.now()-3600000,metry:5000,czas:1500,potwierdzam:true},probny)
     await raz()
     for(const typ of ['porannyBrief','pulpit','rozmowy','warsztat'])await raz({},typ)
-    await raz({},'noweBole');await raz({osoby:osoby(6)},'porownajOsoby')
-    const nazwy=['pierwszy','drugi','strona2','poZapisie','brief','pulpit','rozmowy','warsztat','bol','porownanie']
+    await raz({},'noweBole');await raz(n<2?{}:{osoby:osoby(Math.min(n,6))},'porownajOsoby')
+    const nazwy=['pierwszy','drugi','strona2','poZapisie','brief','pulpit','rozmowy','warsztat','bol',n<2?'listaDoPorownania':'porownanie']
     return {osob:n,liczba:w.liczba,ostatni:w.osoby[0]?.ostatni,razem:w.razem,ms:Object.fromEntries(nazwy.map((x,i)=>[x,czasy[i][0]])),postoj:Object.fromEntries(nazwy.map((x,i)=>[x,czasy[i][1]])),bajty:JSON.stringify(w).length}
   }finally{for(const f of sprzatanie)await f()}
 }

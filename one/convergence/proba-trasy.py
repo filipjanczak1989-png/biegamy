@@ -571,14 +571,29 @@ def historia(b, serwer):
     if not inny_tydzien:
         assert abs(km_po - km_przed - 6.2) < .02, (km_przed, km_po)
     otworz(a, 'Wiesław')
-    analiza = pytaj(a, 'Przeanalizuj mój ostatni trening')
+    # Inny wpis (np. mobilność bez godziny) może być wyżej w dzienniku.
+    # Nie wolno przypisać jego treści właśnie dodanemu biegowi.
+    ostatni = dziennik['wpisy'][0]
+    rodzaj = 'trening' if (ostatni['metry'], ostatni['czas']) == (6200, 2040) else 'spokojny bieg'
+    print('Ostatni wpis i cel analizy', ostatni['rodzaj'], rodzaj)
+    analiza = pytaj(a, 'Przeanalizuj mój ostatni ' + rodzaj)
     assert '6,2 km' in analiza and '34:00' in analiza and '5:29/km' in analiza, analiza
     tydzien = ten_sam_tydzien(a)
     krok('10 i 12', 'prawdziwy trening zapisany raz mimo zgubionej odpowiedzi · tydzień', tydzien['km'], 'km na każdym ekranie')
 
     # 13. Trener widzi ten sam trening, bo Ania mu go pokazuje.
     t = okno(b)
-    wejdz(t, 'Filip', 'Trener')
+    # Dowód automatycznej odprawy z żądania ekranu, bez ręcznego pytania.
+    def odprawa_trenera(r):
+        return (r.url.endswith('/v1') and r.request.method == 'POST' and r.status == 200
+                and r.request.post_data_json.get('typ') == 'czeslawStart'
+                and r.request.post_data_json.get('q', {}).get('miejsce') == 'panel')
+    with t.expect_response(odprawa_trenera) as odpowiedz:
+        wejdz(t, 'Filip', 'Trener')
+    tresc = odpowiedz.value.json()['odprawa']['czesci'][0]['tekst']
+    assert tresc.strip()
+    expect(t.locator('.s4-brief > div > p').first).to_have_text(tresc)
+    krok('13', 'automatyczna odprawa zgodna z odpowiedzią serwera')
     oczami_trenera(t, 'Ania Jarzębina', tydzien)
     t.locator('section[data-osoba]').filter(has_text='Ania Jarzębina').first.locator('button').filter(has_text=re.compile('^Dziennik$')).first.click()
     gotowe(t)
@@ -586,7 +601,7 @@ def historia(b, serwer):
     assert '6,2 km' in wpis and '34:00' in wpis, wpis[:900]
     # 14. Rozmawia o niej z Wiesławem i prosi o krótszy długi bieg. Propozycja jest o Ani i niczego jeszcze nie zmienia.
     klik(t, 'Zapytaj Wiesława o zawodnika')
-    odp = pytaj(t, 'Przeanalizuj ostatni trening')
+    odp = pytaj(t, 'Przeanalizuj ostatni ' + rodzaj)
     assert '6,2 km' in odp and '34:00' in odp, odp
     dlugi = next(j for j in plan_osoby(a) if j['typ'] == 'Długi bieg' and j['stan'] == 'zaplanowany')
     cel = 9500 if dlugi['metry'] != 9500 else 9000
