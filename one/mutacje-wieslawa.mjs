@@ -54,7 +54,7 @@ const lista=[
   ["czeslaw/kontrakty.mjs","!(o.pilne===true&&o.zdrowie===true)","!(o.pilne===true)",O],
   ["czeslaw/silnik.mjs","...(bol.pilne?{pilne:true}:{})}","}",O],
   ["czeslaw/silnik.mjs","...(odpowiedzi.some(w=>w.pilne)?{pilne:true}:{}),","",O],
-  ["czeslaw/silnik.mjs","{cisza:trudna||zBolu?CISZA_PO_TRUDNEJ:","{cisza:trudna?CISZA_PO_TRUDNEJ:",O],
+  ["czeslaw/silnik.mjs",",cisza:trudna||zBolu?CISZA_PO_TRUDNEJ:",",cisza:trudna?CISZA_PO_TRUDNEJ:",O],
   ["czeslaw/stany.mjs","o?.pilne===true?emocja==='troska'?emocja:'ostrzezenie':","",P],
   ["czeslaw/stany.mjs","o?.zdrowie===true?emocja==='ostrzezenie'?emocja:'troska':","",P],
   ["czeslaw/stany.mjs","celebrating:'gratulacje'","celebrating:'radosc'",P],
@@ -78,7 +78,7 @@ const lista=[
   ["czeslaw/jezyk.mjs","[/\\bjtro\\b|\\bjuto\\b|\\bjutor\\b|\\bjurto\\b/g,'jutro'],","",E],
   // Pytanie z panelu klubu i słowa trenera: gdzie wolno, a gdzie nie.
   ["czeslaw-most.mjs","'zawodnik','studio'])","'zawodnik'])",H],
-  ["czeslaw-most.mjs","const dopisek=notatka&&(powierzchnia===undefined||powierzchnia==='one')","const dopisek=notatka",T],
+  ["czeslaw-most.mjs","const dopisek=powierzchnia===undefined||powierzchnia==='one'?","const dopisek=true?",T],
   // Osobowość: kiedy nie żartować i komu nie dogryzać.
   ["czeslaw/wieslaw.mjs","u.humor>0&&!powaga&&!cisza&&","u.humor>0&&!powaga&&",W],
   ["czeslaw/wieslaw.mjs","&&!sygnaly.some(s=>BEZ_HUMORU.has(s.id))","",W],

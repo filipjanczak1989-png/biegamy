@@ -1,6 +1,6 @@
 # Wiedza sportowa · 19 kart
 
-18 działów. Autorskie objaśnienia edukacyjne. Pewność to ocena redakcyjna ogólnej zasady, niezależna od oceny zdrowia konkretnej osoby. Linki prowadzą do rekordów publikacji. Daty dotyczą przeglądu źródeł.
+18 działów. Autorskie objaśnienia edukacyjne. Pewność to ocena redakcyjna ogólnej zasady, niezależna od oceny zdrowia konkretnej osoby. Numery PMID identyfikują publikacje w PubMed. Daty dotyczą przeglądu źródeł.
 
 ## Fizjologia wysiłku · Systemy energetyczne
 
@@ -16,7 +16,7 @@ Szlaki tlenowe i beztlenowe współpracują już od początku wysiłku. Udział 
 
 **Wskaźniki** czas, intensywność, VO₂
 
-[PubMed 11547894](https://pubmed.ncbi.nlm.nih.gov/11547894/)
+PubMed PMID 11547894
 
 ## Podstawy biegania · Baza tlenowa
 
@@ -32,7 +32,7 @@ W treningu wytrzymałościowym duży udział pracy o niskiej intensywności czę
 
 **Wskaźniki** czas w strefach, odczuwany wysiłek
 
-[PubMed 20861519](https://pubmed.ncbi.nlm.nih.gov/20861519/)
+PubMed PMID 20861519
 
 ## Periodyzacja · Periodyzacja treningu
 
@@ -48,7 +48,7 @@ W kolejnych cyklach zmienia się objętość, rozkład intensywności i specyfic
 
 **Wskaźniki** tygodnie, objętość, rozkład intensywności
 
-[PubMed 35418513](https://pubmed.ncbi.nlm.nih.gov/35418513/)
+PubMed PMID 35418513
 
 ## Strefy intensywności · Strefy wysiłku
 
@@ -64,7 +64,7 @@ Dwa progi fizjologiczne mogą rozdzielić trzy zakresy intensywności. Podział 
 
 **Wskaźniki** tętno, tempo, odczuwany wysiłek
 
-[PubMed 37462761](https://pubmed.ncbi.nlm.nih.gov/37462761/) · [PubMed 34749417](https://pubmed.ncbi.nlm.nih.gov/34749417/)
+PubMed PMID 37462761 · PubMed PMID 34749417
 
 ## Obciążenia · Obciążenie wewnętrzne
 
@@ -80,7 +80,7 @@ Tętno i subiektywna ocena trudności opisują różne aspekty odpowiedzi na obc
 
 **Wskaźniki** RPE, tętno
 
-[PubMed 37071283](https://pubmed.ncbi.nlm.nih.gov/37071283/) · [PubMed 29345524](https://pubmed.ncbi.nlm.nih.gov/29345524/)
+PubMed PMID 37071283 · PubMed PMID 29345524
 
 ## Obciążenia · Obciążenie zewnętrzne
 
@@ -96,7 +96,7 @@ Na rowerze można zestawić czas i moc. Dopiero porównanie z reakcją organizmu
 
 **Wskaźniki** metry, sekundy, waty
 
-[PubMed 37071283](https://pubmed.ncbi.nlm.nih.gov/37071283/) · [PubMed 42267259](https://pubmed.ncbi.nlm.nih.gov/42267259/)
+PubMed PMID 37071283 · PubMed PMID 42267259
 
 ## Regeneracja · Sen i regeneracja
 
@@ -112,7 +112,7 @@ Potrzeba snu i odpowiedź na ten sam bodziec różnią się między osobami. War
 
 **Wskaźniki** czas snu, samopoczucie, RPE
 
-[PubMed 33144349](https://pubmed.ncbi.nlm.nih.gov/33144349/) · [PubMed 29345524](https://pubmed.ncbi.nlm.nih.gov/29345524/)
+PubMed PMID 33144349 · PubMed PMID 29345524
 
 ## Trening interwałowy · Interwały i przerwy
 
@@ -128,7 +128,7 @@ Czas i intensywność odcinków oraz przerw, liczba powtórzeń i układ serii z
 
 **Wskaźniki** czas odcinka, tempo, przerwy, liczba serii
 
-[PubMed 23539308](https://pubmed.ncbi.nlm.nih.gov/23539308/)
+PubMed PMID 23539308
 
 ## Trening progowy · Próg mleczanowy
 
@@ -144,7 +144,7 @@ Próg wyznaczany z przebiegu stężenia mleczanu zależy od protokołu i kryteri
 
 **Wskaźniki** mleczan, tempo lub moc, tętno
 
-[PubMed 30427900](https://pubmed.ncbi.nlm.nih.gov/30427900/) · [PubMed 37462761](https://pubmed.ncbi.nlm.nih.gov/37462761/)
+PubMed PMID 30427900 · PubMed PMID 37462761
 
 ## Długie wybiegania · Długi bieg
 
@@ -160,7 +160,7 @@ Długi czas przy niskiej intensywności pozwala zebrać dużą objętość. Kosz
 
 **Wskaźniki** czas, dystans, RPE
 
-[PubMed 20861519](https://pubmed.ncbi.nlm.nih.gov/20861519/) · [PubMed 34749417](https://pubmed.ncbi.nlm.nih.gov/34749417/)
+PubMed PMID 20861519 · PubMed PMID 34749417
 
 ## Przygotowanie do zawodów · Tapering
 
@@ -176,7 +176,7 @@ Metaanaliza badań sportowców wskazuje, że można obniżać objętość przy z
 
 **Wskaźniki** objętość, częstotliwość, intensywność
 
-[PubMed 17762369](https://pubmed.ncbi.nlm.nih.gov/17762369/)
+PubMed PMID 17762369
 
 ## Strategia startowa · Rozłożenie tempa
 
@@ -192,7 +192,7 @@ Porównuj odcinki tej samej długości i uwzględnij profil trasy. W półmarato
 
 **Wskaźniki** międzyczasy, tempo, przewyższenie
 
-[PubMed 42654401](https://pubmed.ncbi.nlm.nih.gov/42654401/)
+PubMed PMID 42654401
 
 ## Trening siłowy · Progresja siłowa
 
@@ -208,7 +208,7 @@ Dobór obciążenia, liczby serii, powtórzeń i długości przerw zależy od te
 
 **Wskaźniki** serie, ciężar, powtórzenia, odpoczynek
 
-[PubMed 19204579](https://pubmed.ncbi.nlm.nih.gov/19204579/)
+PubMed PMID 19204579
 
 ## Trening uzupełniający · Trening przekrojowy
 
@@ -224,7 +224,7 @@ Adaptacja ma część wspólną i część specyficzną dla ruchu. Transfer wyni
 
 **Wskaźniki** czas, moc, RPE, rodzaj aktywności
 
-[PubMed 42267259](https://pubmed.ncbi.nlm.nih.gov/42267259/)
+PubMed PMID 42267259
 
 ## Rower · Moc krytyczna
 
@@ -240,7 +240,7 @@ Model opisuje też ograniczoną pracę powyżej tej granicy. Moc krytyczna i FTP
 
 **Wskaźniki** W, czas, praca powyżej progu
 
-[PubMed 32899777](https://pubmed.ncbi.nlm.nih.gov/32899777/)
+PubMed PMID 32899777
 
 ## Trening w pomieszczeniach · Ciepło na trenażerze
 
@@ -256,7 +256,7 @@ Obciążenie cieplne zwiększa wymagania wobec termoregulacji. Porównując sesj
 
 **Wskaźniki** temperatura, moc, czas, RPE
 
-[PubMed 26002286](https://pubmed.ncbi.nlm.nih.gov/26002286/)
+PubMed PMID 26002286
 
 ## Żywienie sportowe · Żywienie wokół treningu
 
@@ -272,7 +272,7 @@ Dobór rodzaju, ilości i czasu podaży energii, składników odżywczych i pły
 
 **Wskaźniki** czas wysiłku, odstęp między sesjami, tolerancja
 
-[PubMed 26891166](https://pubmed.ncbi.nlm.nih.gov/26891166/)
+PubMed PMID 26891166
 
 ## Sprzęt · Obuwie biegowe
 
@@ -288,7 +288,7 @@ Badania porównujące konstrukcje obuwia różnią się definicjami urazu i bada
 
 **Wskaźniki** rodzaj obuwia, ekspozycja na bieganie
 
-[PubMed 35993829](https://pubmed.ncbi.nlm.nih.gov/35993829/)
+PubMed PMID 35993829
 
 ## Interpretacja danych · Powtarzalność pomiaru
 
@@ -304,4 +304,4 @@ Trafność ocenia się względem punktu odniesienia, a powtarzalność między p
 
 **Wskaźniki** błąd względny, zgodność, czas pomiaru
 
-[PubMed 37474743](https://pubmed.ncbi.nlm.nih.gov/37474743/)
+PubMed PMID 37474743
