@@ -23,7 +23,8 @@ export const Z_EMOCJI=Object.freeze({neutral:'mowienie',listening:'sluchanie',th
 export function stanOdpowiedzi(o,powierzchnia='one'){
   const rodzaje=(Array.isArray(o?.czesci)?o.czesci:[]).map(c=>c?.rodzaj)
   const e=o?.prezentacja?.emocja?.emotion,emocja=typeof e==='string'&&Object.hasOwn(Z_EMOCJI,e)&&e!=='neutral'?Z_EMOCJI[e]:null
-  const stan=o?.pilne===true?'ostrzezenie':o?.zdrowie===true?emocja==='ostrzezenie'?emocja:'troska':emocja?emocja:!o||o.zrodlo==='brak'?'namysl':rodzaje[0]==='uwaga'?'ostrzezenie':o.propozycja||o.world?'wyjasnianie':o.puenta?'radosc':rodzaje.length?'wyjasnianie':'mowienie'
+  // Pilne bywa także to, że ktoś nie chce żyć. Wtedy twarz jest zatroskana, a nie ostrzegawcza.
+  const stan=o?.pilne===true?emocja==='troska'?emocja:'ostrzezenie':o?.zdrowie===true?emocja==='ostrzezenie'?emocja:'troska':emocja?emocja:!o||o.zrodlo==='brak'?'namysl':rodzaje[0]==='uwaga'?'ostrzezenie':o.propozycja||o.world?'wyjasnianie':o.puenta?'radosc':rodzaje.length?'wyjasnianie':'mowienie'
   return naPowierzchni(stan,powierzchnia)
 }
 // Rozmowa: co się właśnie dzieje w oknie. Błąd połączenia nie jest miną: postać wraca do spoczynku, a o błędzie mówi tekst.

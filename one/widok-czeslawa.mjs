@@ -13,6 +13,8 @@ const slownie=t=>String(t).replace(/\b(20\d\d)-(\d\d)-(\d\d)\b/g,(calosc,r)=>{
 })
 const ZRODLO={lokalna:'z Twoich danych',model:'wygenerowane przez model',brak:''}
 const CZESCI={fakt:'Fakty',hipoteza:'Hipoteza',brak:'Czego brakuje',rekomendacja:'Rekomendacja',uwaga:'Uwaga',granica:'Granice interpretacji'}
+// Te same numery co w czeslaw/kryzys.mjs. Pilnuje tego czeslaw-kryzys.test.mjs.
+const TELEFONY={'112':'112','800 70 2222':'800702222','116 111':'116111'}
 const BLEDY={'400':'Tego pytania nie da się wysłać. Skróć je albo usuń nietypowe znaki.','403':'Ta rola nie ma dostępu do Wiesława.','409':'Dane zmieniły się w międzyczasie. Odśwież widok.',
   '410':'Ta propozycja wygasła.','503':'Dane jeszcze się liczą. Zapytaj za chwilę jeszcze raz.','429':'Za dużo propozycji czeka na decyzję.','404':'Tej propozycji już nie ma.'}
 export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,pytanie=null},cel=null){
@@ -53,7 +55,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,pytani
   el(zacheta,'span','Wybierz pytanie albo napisz własne. Mogę też przygotować zmianę, a zapisze się dopiero po Twoim „Zatwierdź”.')
   // Odpowiedź analityczna przychodzi w częściach. Fakt, hipoteza, rekomendacja i uwaga mają własne podpisy, żeby nikt nie wziął
   // przypuszczenia za pewnik. Odpowiedź z danymi o zdrowiu nie jest zapisywana i okno mówi to od razu.
-  const dymek=(kto,tekst,zrodlo=null,{czesci=null,zdrowie=false,puenta=null,wstep=null,notatka=null,world=null}={})=>{
+  const dymek=(kto,tekst,zrodlo=null,{czesci=null,zdrowie=false,pilne=false,puenta=null,wstep=null,notatka=null,world=null}={})=>{
     const d=el(rozmowa,'div','','cz-dymek')
     d.dataset.kto=kto
     el(d,'b',kto==='czlowiek'?'Ty':'Wiesław'+(zrodlo&&ZRODLO[zrodlo]?' · '+(cel&&zrodlo==='lokalna'?'z danych zawodnika, które dziś widzisz':ZRODLO[zrodlo]):'')+(zdrowie?' · o zdrowiu, nie zapisuję':''))
@@ -68,6 +70,11 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,pytani
       for(const c of l)el(blok,'p',slownie(c.tekst))
     }
     else for(const linia of String(tekst).split('\n'))el(d,'p',kto==='czlowiek'?linia:slownie(linia))
+    // Gdy trzeba dzwonić, numer jest przyciskiem. W odpowiedzi są tylko numery z listy (kryzys.mjs).
+    if(pilne){
+      const dzwon=el(d,'div','','cz-telefony')
+      for(const [n,nr] of Object.entries(TELEFONY))if(String(tekst).includes(n))el(dzwon,'a','Zadzwoń · '+n,'sig-przycisk').href='tel:'+nr
+    }
     // Słowa dopisane do treningu przez człowieka stoją osobno, z podpisem, kto je napisał.
     if(notatka){
       const n=el(d,'blockquote',notatka.tekst)
@@ -93,7 +100,8 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,pytani
     }
     const jezioro=world&&start.osobowosc==='asystent'?wejscieDoWorld(doWorld):null
     if(jezioro)przycisk(d,jezioro.nazwa+' · '+jezioro.oznaczenie,jezioro.otworz,'glowny')
-    d.scrollIntoView?.({block:'nearest'})
+    // Długą odpowiedź czyta się od początku. Krótka może zostać tam, gdzie się zmieściła.
+    d.scrollIntoView?.({block:d.offsetHeight>innerHeight*.5?'start':'nearest'})
   }
   for(const w of start.historia)dymek(w.kto,w.tekst,w.zrodlo)
   const pytaj=async tekst=>{
@@ -104,7 +112,9 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,pytani
     try{
       const w=await api('czeslaw',{tekst:t,miejsce:m,powierzchnia:'one',...osoba})
       stan('odpowiedz','Odpowiedź gotowa',w)
-      dymek('czeslaw',w.tresc,w.zrodlo,{czesci:w.czesci,zdrowie:w.zdrowie===true,puenta:w.puenta,wstep:w.wstep,notatka:w.notatka,world:w.world})
+      // Przy objawie i przy najtrudniejszych słowach nie ma obok zachęt do rozmowy o planie.
+      okno.toggleAttribute('data-pilne',w.pilne===true)
+      dymek('czeslaw',w.tresc,w.zrodlo,{czesci:w.czesci,zdrowie:w.zdrowie===true,pilne:w.pilne===true,puenta:w.puenta,wstep:w.wstep,notatka:w.notatka,world:w.world})
       // Odpowiedź przygotowała propozycję: lista pod rozmową pokazuje ją od razu, z przyciskami decyzji.
       if(w.propozycja||w.odrzucono)pokazPropozycje((await api('czeslawPropozycje',{})).propozycje)
     }catch(e){

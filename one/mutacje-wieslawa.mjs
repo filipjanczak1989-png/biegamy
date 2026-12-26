@@ -6,8 +6,18 @@ import {samWzorce} from './wzorce-usterek.mjs'
 
 // Celowe usterki Wiesława: co mówi, gdy ktoś zgłasza objaw, czego nie zdradza na wspólnym ekranie, czy odpowiada na to pytanie, które padło,
 // i czy umie nie żartować. Każdą musi wykryć nazwany test. Czwarty element wskazuje plik testów uruchamiany najpierw.
-const O='czeslaw-objawy.test.mjs',E='czeslaw-egzamin.test.mjs',W='wieslaw.test.mjs',P='postac.test.mjs',H='czeslaw-http.test.mjs',T='trasa.test.mjs',K='czeslaw-kontrakty.test.mjs',J='czeslaw-jezyk.test.mjs',C='czeslaw.test.mjs',D='czeslaw-dzialania.test.mjs',E2='czeslaw-egzamin2.test.mjs'
+const O='czeslaw-objawy.test.mjs',E='czeslaw-egzamin.test.mjs',W='wieslaw.test.mjs',P='postac.test.mjs',H='czeslaw-http.test.mjs',T='trasa.test.mjs',K='czeslaw-kontrakty.test.mjs',J='czeslaw-jezyk.test.mjs',C='czeslaw.test.mjs',D='czeslaw-dzialania.test.mjs',E2='czeslaw-egzamin2.test.mjs',Z='czeslaw-kryzys.test.mjs'
 const lista=[
+  // Ktoś pisze, że nie chce żyć: telefon do ludzi przed wszystkim innym, bez śladu w historii, z zatroskaną twarzą.
+  ["czeslaw/silnik.mjs","      const zycie=kryzys(q.tekst,k.rola!=='zawodnik')\n","      const zycie=null\n",Z],
+  ["czeslaw/silnik.mjs","        trudna='zycie'\n","",Z],
+  ["czeslaw/silnik.mjs","osobista||chwila&&otucha(chwila,ziarno,true)&&mowiOSobie(T)?chwila:null","osobista||chwila&&otucha(chwila,ziarno,true)?chwila:null",Z],
+  ["czeslaw/stany.mjs","emocja==='troska'?emocja:'ostrzezenie':","'ostrzezenie':",Z],
+  ["czeslaw/kryzys.mjs","if(!pewne&&!MOZE.test(t))return null","if(!pewne)return null",Z],
+  ["czeslaw/kryzys.mjs","(?! (na|o|przy|jak|jesli|jezeli)\\b)","",Z],
+  ["czeslaw/kryzys.mjs","...(KTOS.test(t)?['Jeśli piszesz o kimś innym: '+KTOS_INNY]:[])","",Z],
+  ["czeslaw/kryzys.mjs","(?!.*\\\\b(bieg|sztafet|druzyn|start|trening))","",Z],
+  ["czeslaw/wieslaw.mjs","  const l=(trener?OTUCHA_TRENERA:OTUCHA)[rodzaj]\n","  const l=OTUCHA[rodzaj]\n",Z],
   // Objaw zatrzymuje wysiłek bez warunku, a wspólny ekran każe się zatrzymać i nie mówi dlaczego.
   ["czeslaw/glos.mjs","  if(slyszane.length){","  if(false){",O],
   ["czeslaw/glos.mjs","  if(NAGLE.test(t))return","  if(false)return",O],
@@ -21,7 +31,7 @@ const lista=[
   ["czeslaw/silnik.mjs","...(bol.pilne?{pilne:true}:{})}","}",O],
   ["czeslaw/silnik.mjs","...(odpowiedzi.some(w=>w.pilne)?{pilne:true}:{}),","",O],
   ["czeslaw/silnik.mjs","{cisza:trudna||zBolu?CISZA_PO_TRUDNEJ:","{cisza:trudna?CISZA_PO_TRUDNEJ:",O],
-  ["czeslaw/stany.mjs","o?.pilne===true?'ostrzezenie':","",P],
+  ["czeslaw/stany.mjs","o?.pilne===true?emocja==='troska'?emocja:'ostrzezenie':","",P],
   ["czeslaw/stany.mjs","o?.zdrowie===true?emocja==='ostrzezenie'?emocja:'troska':","",P],
   ["czeslaw/stany.mjs","celebrating:'gratulacje'","celebrating:'radosc'",P],
   // Odpowiedź na pytanie, które padło (egzamin 150 pytań).

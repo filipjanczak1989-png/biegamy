@@ -93,12 +93,15 @@ export function prosbaOStyl(tekst){
 const TRUDNE=[
   ['odzywianie',/\bglodz|\bnie jem\b|\bprzestal\w* jesc|\bboje sie (jesc|przytyc)|\bwymiotuj|\bprowokuj\w* wymiot|\bkompulsywn|\bobjada|\bjestem (za )?(grub|tlust)|\bbrzydze sie (soba|swoim cial)|\bnienawidze (swojego )?cial|\bmusze (schudnac|zrzucic)|\bza kare (biegam|trenuje|nie jem)|\b(biegam|trenuje|cwicze) za kare|\bspalic to co zjadl/],
   ['kryzys',/\bnie nadaje sie|\bjestem do niczego|\bbeznadziej|\bnie dam rady\b|\bnie dalem rady|\bnie dalam rady|\bmam (tego )?dosc|\bpoddaje sie|\brzucam (to|bieganie)|\bnie ma sensu|\bpo co (ja )?to robie|\bwstyd mi|\bkompromitacj|\bporazk|\bzawiodlem|\bzawiodlam|\bznowu (mi )?nie wyszlo|\bnic (mi )?nie wychodzi|\bjestem slab|\bnigdy (mi )?sie nie uda|\bchce mi sie plakac|\bplakalem|\bplakalam/],
-  ['osobiste',/\bzmarl|\bumarl|\bpogrzeb|\bzaloba|\brozwod|\brozstal|\brozstan|\bstracil\w* (prac|blisk|mam[ae]|tat[ae]|ojca|matk|zon[ae]|meza|syna|cork|dziecko|brata|siostr|przyjaci|kogos)|\bnie zyje\b|\bodszed(l|la) (moj|moja|nasz|nasza)\b|\bzwolnili mnie|\bciezki (czas|okres)|\btrudny (czas|okres)|\bproblemy w domu|\bdepresj|\bnie radze sobie|\bszpital|\bchoruje (mama|tata|zona|maz|dziecko|syn|corka)/],
+  ['osobiste',/\bzmarl|\bumarl|\bpogrzeb|\bzaloba|\brozwod|\brozstal|\brozstan|\bstracil\w* (prac|blisk|mam[ae]|tat[ae]|ojca|matk|zon[ae]|meza|syna|cork|dziecko|brata|siostr|przyjaci|kogos)|\bnie zyje\b|\bodszed(l|la) (moj|moja|nasz|nasza)\b|\bzwolnili mnie|\bciezki (czas|okres)|\btrudny (czas|okres)|\bpochowal|\bproblemy w domu|\bnie radze sobie|\bszpital|\bchoruje (mama|tata|zona|maz|dziecko|syn|corka)/],
+  ['psychika',/\bdepresj|\bnerwic|\batak\w* paniki|\bstan(y|ow)? lekow|\bmam leki\b|\bleki spoleczn|\bbezsenno/],
+  ['smutek',/\bsmutno\b|\bsmutn[yae]\b|\bsmutek\b|\bprzygnebi|\bmam (strasznego |okropnego )?(dol|dola|doly)\b|\bczuje sie samotn|\bjestem samotn|\bjestem (zupelnie |calkiem )?sam(a)?\b|\bzalaman[yae]\b|\bzalamal[ae]?m sie|\bplacze\b|\bjest mi (bardzo |strasznie )?(zle|ciezko|przykro)\b|\bnikt mnie nie (lubi|rozumie|kocha)|\bnic mnie nie cieszy/],
   ['choroba',/\bchor(y|a|uje)\b|\bgoracz(k|c)|\bprzeziebi|\bgryp|\bantybiotyk|\bcovid|\bzle sie czuje|\bslabo mi|\bmdli|\bwymiot/],
   ['przemeczenie',/\bpadam\b|\bnogi (mam )?(jak|z) (z )?(waty|olowiu|ołowiu|beton\w*|kloc\w*)|\bciezkie nogi\b|\bpadniet|\bwykonczon|\bwyczerpan|\bnie mam sil|\bledwo zyje|\bjestem zajechan|\bnie spalem|\bnie spalam|\bspalem (tylko )?(\d|dwie|trzy|cztery) godzin|\bzarwal\w* noc/],
   ['frustracja',/\bwkurz|\bwnerwia|\bdenerwuje mnie|\bszlag|\bdo bani|\bbez sensu|\bglupi plan|\bglupia aplikacj|\bprzestan\b|\bdaj mi spokoj|\bmam cie dosc|\birytuj/]
 ]
 export const trudnaChwila=tekst=>{const t=plaski(tekst);return TRUDNE.find(([,w])=>w.test(t))?.[0]??null}
+export const mowiOSobie=tekst=>/\b(mi|mnie|jestem|mam|czuje|moj|moja|moje|nasz|nasza|placze|\w+l[ea]m)\b/.test(plaski(tekst))
 // Odpowiedź na trudną chwilę: bez liczb, bez żartu, bez oceniania. Najpierw człowiek, potem trening.
 const OTUCHA={
   kryzys:['Posłuchaj. Jeden nieudany trening nie przekreśla pracy, którą już masz za sobą. Powiedz mi, co dzisiaj było najtrudniejsze. Zastanowimy się spokojnie, co z tym zrobić.',
@@ -106,6 +109,9 @@ const OTUCHA={
     'Słyszę, że jest ciężko. Nie będę Cię zagadywał liczbami. Opowiedz, jak to wyglądało, a potem razem zobaczymy, czy to plan trzeba poprawić, a nie Ciebie.'],
   osobiste:['Przykro mi, że masz teraz trudny czas. Trening poczeka, a plan da się ułożyć na nowo. Jeśli chcesz, przygotuję lżejszy wariant albo po prostu wrócimy do tego, kiedy przyjdzie na to pora.',
     'To ważniejsze niż jakikolwiek plan. Bieganie może pomóc albo może poczekać, i jedno, i drugie jest w porządku. Powiedz tylko, czego teraz potrzebujesz: spokoju czy lżejszego tygodnia.'],
+  psychika:['Dzięki, że o tym mówisz. W tym pomaga lekarz albo psycholog, nie trener od biegania, i warto po tę pomoc sięgnąć. Plan może być lżejszy albo poczekać, decydujesz Ty. Gdyby zrobiło się bardzo ciężko, dzwoń pod 800 70 2222: całą dobę i bezpłatnie.'],
+  smutek:['Przykro mi. Dziś nie musisz niczego udowadniać, na treningu też nie. Zadzwoń do kogoś, kto Cię zna, albo wyjdź na spokojny spacer, jeśli masz ochotę. Plan ułożymy pod Ciebie, nie odwrotnie.',
+    'Takie dni się zdarzają i nie trzeba ich przebiegać na siłę. Pogadaj dziś z kimś bliskim. Gdyby ten nastrój nie mijał, porozmawiaj z lekarzem albo psychologiem, a trening poczeka.'],
   choroba:['Z treningiem się wstrzymaj. Przy chorobie organizm ma ważniejszą robotę niż bieganie. O powrocie zdecyduj z lekarzem, a ja pomogę potem poukładać plan od nowa.',
     'Dzisiaj odpoczynek, nie trening. Nic nie stracisz przez kilka dni przerwy, a zyskać możesz sporo. Jak poczujesz się lepiej, wrócimy spokojnie. W razie wątpliwości zapytaj lekarza.'],
   przemeczenie:['To odpuść dzisiaj mocne bieganie. Zmęczenie to informacja, nie słabość. Powiedz trenerowi, jak się czujesz, a jeśli chcesz, przygotuję przesunięcie treningu do Twojego zatwierdzenia.',
@@ -114,8 +120,14 @@ const OTUCHA={
     'Masz prawo się złościć. Bez gadania: co mam zmienić? Mogę mówić krócej, bez żartów albo po prostu pokazać same liczby.'],
   odzywianie:['Zatrzymam się tu, bo to ważniejsze niż trening. Nie będę podawał liczb ani oceniał. To, o czym piszesz, warto omówić z kimś, kto zajmuje się tym zawodowo: lekarzem, psychologiem albo dietetykiem klinicznym. Jeśli chcesz, pomogę Ci ułożyć, co im powiedzieć.']
 }
-export function otucha(rodzaj,ziarno){
-  const l=OTUCHA[rodzaj]
+// Trener też bywa w trudnym momencie. Jemu nie mówimy o jego planie, tylko o zawodnikach, którzy poczekają.
+const OTUCHA_TRENERA={
+  osobiste:['Przykro mi, że masz teraz trudny czas. Zawodnicy poczekają, a plany na najbliższe dni przejrzymy, kiedy będziesz mieć na to siłę.'],
+  psychika:['Dzięki, że o tym mówisz. W tym pomaga lekarz albo psycholog i warto po tę pomoc sięgnąć. Zawodnicy poczekają. Gdyby zrobiło się bardzo ciężko, dzwoń pod 800 70 2222: całą dobę i bezpłatnie.'],
+  smutek:['Przykro mi. Zawodnicy dziś poczekają, a Ty zadzwoń do kogoś, kto Cię zna. Gdyby ten nastrój nie mijał, porozmawiaj z lekarzem albo psychologiem.']
+}
+export function otucha(rodzaj,ziarno,trener=false){
+  const l=(trener?OTUCHA_TRENERA:OTUCHA)[rodzaj]
   return l?l[los(ziarno,l.length)]:null
 }
 

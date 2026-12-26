@@ -18,12 +18,13 @@ import {odpowiedzZespolu,ostatnieWykonania} from './zespol.mjs'
 import {odpowiedzSportowa,tresc as trescCzesci,uloz} from './sport.mjs'
 import {rozpoznajDzialanie} from './dzialania.mjs'
 import {kiedyTrening,odpowiedzLokalna,komentarzWorld,pewne,plaski,poNiedzieli,zasadaTreningu,odpowiedzStudia} from './lokalne.mjs'
+import {kryzys} from './kryzys.mjs'
 import {O_OSOBIE,grzecznosc,objawy,odprawa,pogawedka,powazna,SYGNALY_Z_TRESCI} from './glos.mjs'
 import {normalizuj,podziel,tematy,TEMATY} from './jezyk.mjs'
 import {stanyRozmow,dopelnij,watpliwosc} from './rozmowa.mjs'
 import {preferencje,rozpoznajPreferencje,konflikty,RODZAJE,DNI} from './preferencje.mjs'
 import {podpowiedzi as magazynPodpowiedzi,wykryj} from './proaktywny.mjs'
-import {ustawienia,prosbaOStyl,trudnaChwila,otucha,rozmowaLudzka,reakcjaNaHumor,kontekstHumoru,dobierzZart,CISZA_PO_TRUDNEJ,wstep as wstepWieslawa,zImieniem,emocja as emocjaWieslawa,pamiecZartow} from './wieslaw.mjs'
+import {ustawienia,prosbaOStyl,trudnaChwila,mowiOSobie,otucha,rozmowaLudzka,reakcjaNaHumor,kontekstHumoru,dobierzZart,CISZA_PO_TRUDNEJ,wstep as wstepWieslawa,zImieniem,emocja as emocjaWieslawa,pamiecZartow} from './wieslaw.mjs'
 
 export const LIMIT_PYTANIA=1000
 const blad=(kod,powod)=>Object.assign(Error('Wiesław: '+powod),{kod,powod})
@@ -209,11 +210,13 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         let wczesna=null
         if(!bol&&cel===null&&['asystent','trener'].includes(q.osobowosc)){
           // Reakcja na żart, który właśnie padł, ma pierwszeństwo: „nieśmieszne” zaraz po żarcie to uwaga do żartu, nie kryzys.
-          const reakcja=nastroj.odZartu<=1?reakcjaNaHumor(oryginal):null,rodzaj=osobista&&reakcja!=='chlod'?trudnaChwila(T):null,styl=rodzaj||reakcja==='chlod'?null:prosbaOStyl(oryginal)
+          const reakcja=nastroj.odZartu<=1?reakcjaNaHumor(oryginal):null,chwila=reakcja!=='chlod'?trudnaChwila(T):null
+          // Trener dostaje takie zdanie tylko wtedy, gdy mówi o sobie. „Ania jest smutna po starcie” to pytanie o Anię.
+          const rodzaj=osobista||chwila&&otucha(chwila,ziarno,true)&&mowiOSobie(T)?chwila:null,styl=rodzaj||reakcja==='chlod'?null:prosbaOStyl(oryginal)
           if(rodzaj){
             trudna=rodzaj
             // Trudna chwila nie trafia do pamięci rozmów (znacznik zdrowia) i nie wychodzi na wspólne powierzchnie.
-            wczesna={tresc:otucha(rodzaj,ziarno),zrodlo:'brak',zdrowie:true}
+            wczesna={tresc:otucha(rodzaj,ziarno,!osobista),zrodlo:'brak',zdrowie:true}
           }else if(styl){
             // Trwałe ustawienie zapisuje się od razu: to polecenie osoby o tym, jak z nią rozmawiać. Trener i powierzchnie wspólne: tylko na tę rozmowę.
             const trwale=styl.naStale&&osobista&&osobiste
@@ -324,7 +327,12 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       const zKontekstem=Boolean(o.analiza)||cel!==null
       let stan=zKontekstem?stany.wez(kluczStanu):null,wynik=null
       const odpowiedzi=[]
-      for(const p of czesciPytania){
+      // Wiadomość o tym, że ktoś nie chce żyć, wygrywa z całą resztą, w każdej roli i na każdej powierzchni. Pytania o plan z tej samej wiadomości czekają.
+      const zycie=kryzys(q.tekst,k.rola!=='zawodnik')
+      if(zycie){
+        trudna='zycie'
+        odpowiedzi.push({tresc:zycie.join('\n'),zrodlo:'brak',zdrowie:true,pilne:true})
+      }else for(const p of czesciPytania){
         const rozm=dopelnij(p,stan,dzis),oryginal=czesciPytania.length===1?mowa:p
         rozm.watek=stan?.watek??null
         rozm.slowa=plaski(p)
@@ -347,7 +355,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         stan={temat:w.zrodlo!=='brak'?rozm.temat??stan?.temat??null:stan?.temat??null,kiedy:rozm.kiedy??(rozm.zKontekstu?stan?.kiedy??null:null),wybor,tryb:trybWyboru,watek:w.pusta||w.dopytanie?rozm.watek:watekZ(p,dzis,rozm.watek)}
         odpowiedzi.push(w)
       }
-      if(zKontekstem)stany.zapisz(kluczStanu,stan)
+      if(zKontekstem&&!zycie)stany.zapisz(kluczStanu,stan)
       if(odpowiedzi.length===1)wynik=odpowiedzi[0]
       else{
         // Kilka pytań w jednej wiadomości: odpowiedzi po kolei, każda pod swoim pytaniem. Części nie mieszamy między pytaniami.

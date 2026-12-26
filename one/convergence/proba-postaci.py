@@ -160,6 +160,22 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
                   const na=!!f.element.shadowRoot?.querySelector('.cz-postac')&&f.element.isConnected;p.remove();await czekaj(500)
                   return [przed,na,p.childElementCount]}''')
                 assert stan == [1, True, 0], stan
+
+                # 8. Najtrudniejsze słowa: zatroskana twarz, numery jako przyciski i żadnych zachęt do rozmowy o planie obok.
+                klik(a, 'Wróć do tygodnia')
+                klik(a, 'Wiesław')
+                a.get_by_label('Pytanie do Wiesława').fill('Nie chce mi się żyć')
+                a.keyboard.press('Enter')
+                expect(a.locator('[data-kto=czeslaw]').last).to_contain_text('porozmawiaj o tym z człowiekiem')
+                expect(figura(a, '.cz-kto')).to_have_attribute('data-stan', 'troska')
+                assert a.locator('.cz-telefony a').evaluate_all('l=>l.map(e=>e.getAttribute("href"))') == ['tel:112', 'tel:800702222', 'tel:116111']
+                expect(a.locator('.cz-skroty')).to_be_hidden()
+                expect(a.locator('.cz-podpowiedzi')).to_be_hidden()
+                a.get_by_label('Pytanie do Wiesława').fill('Co mam dziś w planie?')
+                a.keyboard.press('Enter')
+                expect(a.locator('[data-kto=czeslaw]').last).to_contain_text('w planie')
+                expect(a.locator('.cz-skroty')).to_be_visible()
+                print('OK najtrudniejsze słowa: telefon do ludzi, a potem zwykła rozmowa')
                 assert not bledy, bledy
             finally:
                 browser.close()

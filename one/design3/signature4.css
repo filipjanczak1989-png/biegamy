@@ -143,3 +143,7 @@
 :root main .sig-drzwi button::before{background:linear-gradient(#07070a14,#07070ab8 48%,#07070af0 88%)}
 :root main .sig-drzwi small{text-shadow:0 1px 2px #000c}
 :root main .sig-menu button.glowny svg{color:inherit;stroke:currentColor}
+/* Telefon do ludzi: duży, spokojny przycisk, bez ognia i bez alarmu. */
+:root main .cz-telefony{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+:root main .cz-telefony .sig-przycisk{min-height:48px;padding:12px 18px;font-size:1rem}
+:root main .cz-okno[data-pilne] :is(.cz-podpowiedzi,.cz-skroty){display:none}
