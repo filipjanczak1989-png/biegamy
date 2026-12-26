@@ -64,6 +64,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
   const zywaUlica=ulica&&bazaHeritage&&tozsamosc?.laboratorium&&!moduly.polecenie('udzialUlica')?(Array.isArray(ulica.opis.siec)
     ?wymagany('./miasto/siec.mjs').dzielnice(bazaHeritage,{p,rodzaje,...ulica})
     :wymagany('./heritage/ulica-one.mjs').ulicaOne(bazaHeritage,{p,rodzaje,ulica:ulica.opis,znak:ulica.znak})):null
+  if(zywaUlica?.soul)for(const f of ['soul.mjs','soul.css','soul-city.mjs','kronika.mjs'])pliki.set('/miasto/'+f,'miasto/'+f)
   if(zywaUlica?.siec)for(const f of ['bulwar.mjs','sieci.css'])pliki.set('/miasto/'+f,'miasto/'+f)
   // Gdy tego przeliczenia nie da się zrobić, usunięcie konta i tak idzie dalej: do sumy trafi liczba z poprzedniego.
   tozsamosc?.podlaczZamkniecie?.(konto=>{try{zywaUlica?.przedZamknieciem(konto)}catch(e){diagnostyka?.zglos(e,{typ:'udzialUlica'})}})

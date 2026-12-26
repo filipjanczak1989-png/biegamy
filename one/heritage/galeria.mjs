@@ -54,6 +54,13 @@ export function galeria(root,{katalog,historia,spelnione,maksimum,archiwumOne},a
   const sort=filtr('Kolejność',['Katalog','Najnowsze','Nazwa'])
   const styl=filtr('Widok',['Medale','Lista'])
   for(const n of ['Ulubione','Wyróżnione','Do zdobycia · reguły strony'])el(stan,'option',n)
+  if(document.documentElement.hasAttribute('data-soul')){
+    const inne=el(panel,'details')
+    el(inne,'summary','Więcej filtrów')
+    const pola=el(inne,'div')
+    pola.className='wiersz'
+    for(const f of [kat,rzadkie,metal,rokFiltr,sort,styl])pola.append(f.parentElement)
+  }
   const progi={pierwsza_5tka:5,dwucyfrowy:10,half_marathon:21,ultra:50}
   const prog=Object.entries(progi).find(([id,km])=>km*1000>maksimum&&widoczne.some(b=>b.id===id))
   if(prog){

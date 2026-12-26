@@ -400,7 +400,7 @@ const skroty=document.querySelector('.sig-nawigacja')
 const stan=document.querySelector('[role=status]')
 const role={zawodnik:'Zawodnik',trener:'Trener',wlasciciel:'Właściciel',pracownik:'Recepcja',administrator:'Administrator',klub:'Członek klubu',operator:'Operator'}
 const nazwy=document.documentElement.hasAttribute('data-ulice')?{
- ewa:'Administrator ulic',b2:'Zawodnik 02',ola:'Zawodnik bez zgody',jan:'Administrator drugiego klubu',s1:'Zawodnik 03',solo:'Zawodnik 04'
+ ...(document.documentElement.dataset.soul?{trener:'Trener'}:{}),ewa:'Administrator ulic',b2:'Zawodnik 02',ola:'Zawodnik bez zgody',jan:'Administrator drugiego klubu',s1:'Zawodnik 03',solo:'Zawodnik 04'
 }:document.documentElement.hasAttribute('data-warsztat')?{
  s1:'Pierwszy trening',b2:'Maratończyk',b5:'Bieg na 5 km',wraca:'Powrót po przerwie',kola:'Kolarz',sila:'Trening siłowy',tr:'Trener grupy',ewa:'Właścicielka studia'
 }:{demo:'Studio • trzy role',b2:'Zawodnik 02',recepcja:'Pracownik recepcji',solo:'Trener niezależny',s1:'Zawodnik klubu',fit:'Właściciel siłowni',admin:'Administrator siłowni',f1:'Klient siłowni',operator:'Operator platformy'}
@@ -470,6 +470,8 @@ function wyczysc(){
   nasluch=null
   zamknijModul()
   generacja++
+  delete api.soul
+  document.documentElement.classList.remove('so-cicho','so-lekko')
   delete root.dataset.rola
   delete root.dataset.studio
   delete root.dataset.ekran
@@ -550,9 +552,9 @@ async function wejscie(){
   // Publiczne są tylko stałe fikcyjne persony próby, niezależne od listy kont serwera.
   const konta=Object.keys(nazwy)
   el(root,'small','Środowisko testowe')
-  el(root,'h1','Wybierz perspektywę')
+  el(root,'h1',document.documentElement.dataset.soul?'Witaj w BiegaMy':'Wybierz perspektywę')
   el(root,'a','Centrum odbioru','centrum-link').href='/odbior'
-  el(root,'p','Wszystkie konta są fikcyjne. Tryb trwały zachowuje plan, zgodę testową, decyzje o imporcie i postęp serii.')
+  el(root,'p',document.documentElement.dataset.soul?'Wybierz rolę na próbę. Zawodnik 02 ma już osiem biegów. Studio otworzysz jako administrator ulic. Wszystkie dane są fikcyjne.':'Wszystkie konta są fikcyjne. Tryb trwały zachowuje plan, zgodę testową, decyzje o imporcie i postęp serii.')
   if(chronione){
     const formularz=el(root,'form','','logowanie')
     const wybor=lista(formularz,'Konto testowe',konta.map(k=>[k,nazwy[k]+' ('+k+')']))
@@ -1410,6 +1412,10 @@ async function pokaz(){
     for(const e of wydarzenia)el(root,'p',e)
   }
   else await studio(k)
+  if(document.documentElement.dataset.soul&&['zawodnik','wlasciciel','trener'].includes(t)){
+    const {wejscie}=await import('./miasto/soul.mjs')
+    await wejscie({root,k,t,api,wykonaj,pokaz,sekcja,studioOs,lista,przycisk})
+  }
   if(beta&&['trener','zawodnik'].includes(t))el(root,'a','Co działa w Becie, a czego jeszcze nie ma','centrum-link').href='/ograniczenia'
 }
 let nasluch

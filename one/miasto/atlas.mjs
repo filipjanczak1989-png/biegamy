@@ -31,7 +31,7 @@ export function atlas(root,m,{styl='B',pora=1,sezon=1,lab=false,szlak}={}){
  const czas=wybor(opcje,'Światło',pory,pora),rok=wybor(opcje,'Pora roku',sezony,sezon)
  const redukcja=matchMedia('(prefers-reduced-motion: reduce)')
  const slaby=(navigator.hardwareConcurrency<=4||navigator.deviceMemory<=4)
- const tryb=wybor(opcje,'Ruch',['Płynny','Oszczędny','Statyczny'],redukcja.matches?2:slaby?1:0)
+ const tryb=wybor(opcje,'Ruch',['Płynny','Oszczędny','Statyczny'],redukcja.matches||document.documentElement.classList.contains("so-lekko")?2:slaby?1:0)
  const cel=wybor(opcje,'Dzielnica',['Całe miasto',...miejsca.map(a=>a[2]),'Jezioro Spokoju'])
  const komunikat=el(s,'p');komunikat.setAttribute('role','status')
  let x=640,y=370,k=1,skala=1,stop=false,last=0,klatka,przeciagniecie,spoznienia=0

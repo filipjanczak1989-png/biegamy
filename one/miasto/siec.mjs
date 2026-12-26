@@ -87,7 +87,7 @@ export function dzielnice(db,{p,rodzaje,znak,opis}){
    etapy.push(...db.prepare('SELECT etap,kiedy FROM heritage_etapy_ulicy WHERE org=? AND id=? ORDER BY etap').all(k.org,u.id))
   }
   return {...(soul?{redakcja:soul.redakcja(k.org,u.id)}:{}),etapy,potwierdzone,id:u.id,d,stan,status:u.stan,wersja:u.wersja,metry:wynik,liczba:w?.udzial.osob??liczba,
-   historia,moj,wklad:moj?w?.wklad?.metry??null:null}
+   historia,moj,...(soul&&moj?{wpisy:w?.wklad?.pozycje??[]}:{}),wklad:moj?w?.wklad?.metry??null:null}
  }
  function gablota(k,q){
   wymagaj(k.rola==='zawodnik',403)
