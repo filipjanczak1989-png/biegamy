@@ -169,7 +169,13 @@ def komentarz(a):
     klik(a, 'Zapisz trening', f)
     b = a.locator('[data-blok=przebieg-pliku]')
     pliki(a, 'teraz.fit')
+    # Zgubiona odpowiedź przy otwieraniu zamyka formularz, a drugie otwarcie działa. Wcześniej na stałe zostawało „Szukam tego treningu…”.
+    a.route('**/v1', lambda r: r.abort() if '"treningi"' in (r.request.post_data or '') else r.continue_())
+    rozwin(a, 'Napisz komentarz do zaznaczonego', b)
+    stan(a, 'Połączenie na chwilę zniknęło')
+    a.unroute('**/v1')
     d = rozwin(a, 'Napisz komentarz do zaznaczonego', b)
+    expect(d.get_by_label('Komentarz', exact=True)).to_be_visible()
     d.get_by_label('Komentarz', exact=True).fill('Tu wiał wiatr <b>w twarz</b>')
     klik(a, 'Zapisz komentarz', d)
     stan(a, 'Komentarz jest przy treningu')

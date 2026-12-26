@@ -660,20 +660,25 @@ def historia(b, serwer):
     krok('16-17', 'jedno miejsce na', grafik['nazwa'], grafik['data'], '· widzi je recepcja, trener i Ania')
 
     # 18. Nagły koniec serwera i start na tych samych danych.
-    przed, przed_tydzien = stan_calosci(a, t, r, grafik['id']), tydzien
-    adres = url
-    for p in (a, t, r):
-        p.context.close()
-    serwer.zabij()
-    serwer.postaw()
-    a, t, r = okno(b), okno(b), okno(b)
-    wejdz(a, 'Ania Jarzębina')
-    wejdz(t, 'Filip', 'Trener')
-    wejdz(r, 'Rita Wrona')
-    po = stan_calosci(a, t, r, grafik['id'])
+    # Forma i kalendarz liczą się na dziś. Gdy w trakcie minie północ, porównanie nic nie mówi o restarcie, więc robimy je jeszcze raz, już tego samego dnia.
+    dzisiaj = lambda: datetime.now(ZoneInfo('Europe/Warsaw')).date()
+    while True:
+        dzien = dzisiaj()
+        przed, przed_tydzien = stan_calosci(a, t, r, grafik['id']), ten_sam_tydzien(a)
+        for p in (a, t, r):
+            p.context.close()
+        serwer.zabij()
+        serwer.postaw()
+        a, t, r = okno(b), okno(b), okno(b)
+        wejdz(a, 'Ania Jarzębina')
+        wejdz(t, 'Filip', 'Trener')
+        wejdz(r, 'Rita Wrona')
+        po, po_tydzien = stan_calosci(a, t, r, grafik['id']), ten_sam_tydzien(a)
+        if dzisiaj() == dzien:
+            break
     for k in przed:
         assert przed[k] == po[k], ('po restarcie inne: ' + k, przed[k], po[k])
-    assert ten_sam_tydzien(a) == przed_tydzien, 'tydzień po restarcie'
+    assert po_tydzien == przed_tydzien, 'tydzień po restarcie'
     otworz(a, 'Wiesław')
     expect(a.locator('main')).to_contain_text('Kiedy mam długi bieg?')
     o_grze = pytaj(a, 'Jak mi poszło w World?')

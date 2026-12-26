@@ -177,6 +177,15 @@ with Popen(['node', '--no-warnings', 'strona-https.mjs'], cwd=Path(__file__).par
                 one(p)
                 expect(p.locator('main')).not_to_contain_text('Zaloguj się')
 
+            # Nowy start serwera zauważa raz nasłuch zmian, a raz zwykła kontrola dostępu co dwie sekundy. Powrót nie może zależeć od tego, które z nich było szybsze.
+            p.route('**/v1', lambda r: r.abort() if '"obserwuj"' in (r.request.post_data or '') else r.continue_())
+            p.evaluate(ZAPOMNIJ)
+            p.evaluate('window.dawna = true')
+            polecenie('start')
+            assert czekaj(p, lambda: not p.evaluate('window.dawna'), 30000), 'One nie wróciło samo, gdy nowy start zauważyła kontrola'
+            p.unroute('**/v1')
+            one(p)
+
             # Na serwerze staje inne wydanie, tutaj z wyłączoną stroną zapasową. Otwarty ekran mówi o nim, ale sam się nie przeładowuje.
             konto(p)
             numer = "document.querySelector('meta[name=one-wydanie]').content"
