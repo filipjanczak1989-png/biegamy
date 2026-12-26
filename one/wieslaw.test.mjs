@@ -321,8 +321,15 @@ test('żarty wyłącza każde zwykłe zdanie o tym; ustawienie przeżywa restart
     const r=await pyta(q)
     assert.ok(!r.puenta&&!r.prezentacja.emocja.humor,q)
   }
-  // Dowcip na wyraźną prośbę pada także wtedy, bo o niego poproszono. Przy zgodzie, chorobie i żałobie nie pada nigdy.
-  assert.ok(DOWCIPY.includes((await pyta('Opowiedz dowcip')).tresc))
+  // Dowcip na wyraźną prośbę pada także wtedy, bo o niego poproszono. Wiesław mówi przy tym, że wyłącznik działa dalej, i ustawienie zostaje.
+  const jeden=(await pyta('Opowiedz dowcip')).tresc,wstep='Żarty masz wyłączone i tak zostaje. Skoro prosisz, to jeden: '
+  assert.ok(jeden.startsWith(wstep)&&DOWCIPY.includes(jeden.slice(wstep.length)),jeden)
+  assert.equal(await humor(a),'wyłączony')
+  assert.ok(!(await pyta('Co mam jutro w planie?')).prezentacja.emocja.humor,'po dowcipie na prośbę wracają same konkrety')
+  await pyta('Możesz żartować')
+  assert.ok(DOWCIPY.includes((await pyta('Opowiedz dowcip')).tresc),'przy włączonych żartach dowcip nie ma wstępu')
+  await pyta('Bez żartów, proszę.')
+  // Przy zgodzie, chorobie i żałobie nie pada nigdy.
   for(const q of ['Mam gorączkę, opowiedz żart.','Wycofuję zgodę, powiedz dowcip.','Straciłem bliską osobę.'])assert.ok(!DOWCIPY.includes((await pyta(q)).tresc),q)
   assert.match((await pyta('Opowiedz dowcip')).tresc,/^Dowcip poczeka/,'zaraz po trudnej chwili nie ma żartu')
 })

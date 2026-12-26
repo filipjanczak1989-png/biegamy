@@ -11,8 +11,9 @@
 // z danymi (kontekstHumoru), dopiero potem dobierane są słowa. Tę samą listę dostanie w przyszłości model językowy.
 import {createHash} from 'node:crypto'
 import {kasowanie} from './kasowanie.mjs'
+import {IMIE,ZDROBNIENIA} from './tozsamosc.mjs'
 
-export const IMIE='Wiesław',ZDROBNIENIA=Object.freeze(['Wiesiek','Wiesiu'])
+export {IMIE,ZDROBNIENIA}
 // Tryby: gotowe zestawy ustawień. Każde ustawienie da się potem zmienić osobno.
 // humor 0 wyłączony, 1 rzadko, 2 umiarkowanie, 3 często. szczegoly: krotko, normalnie, szczegolowo.
 export const TRYBY=Object.freeze({

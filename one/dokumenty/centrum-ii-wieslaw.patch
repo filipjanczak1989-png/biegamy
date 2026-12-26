@@ -1,0 +1,131 @@
+diff --git a/one/delivery/README.md b/one/delivery/README.md
+index 96a169dd..120b74f6 100644
+--- a/one/delivery/README.md
++++ b/one/delivery/README.md
+@@ -4,7 +4,7 @@ Na komputerze Filipa otwórz **BiegaMy Centrum** na pulpicie. Serwery startują
+
+ ## Odbiór
+
+-1. **Uruchom BiegaMy One** otwiera Mój dzień w wybranym wydaniu. **Czesław Live** i **World** otwierają osobne okna Live.
++1. **Uruchom BiegaMy One** otwiera Mój dzień w wybranym wydaniu. **Wiesław Live** i **World** otwierają osobne okna Live.
+ 2. **Sprawdź aktualizacje** odczytuje identyfikatory pięciu gałęzi z GitHuba. Na początku widać lokalne referencje, które mogą być starsze. Wskaż skrót SHA kursorem, aby zobaczyć pełny identyfikator. Checkpoint dokumentacji może być nowszy niż kod paczki.
+ 3. **Pobierz wersję testową** przygotowuje kopię dopuszczonego Live w %LOCALAPPDATA%/BiegaMy-Delivery/wydania pod pełnym SHA. Obecnym źródłem jest lokalna biblioteka zatwierdzonych paczek. Operacja nie pobiera gałęzi GitHub ani RC2. Po pobraniu wybierz **Otwórz kopię testową**. Sprawdź dziennik i wróć do centrum.
+ 4. **Ustaw po odbiorze** wymaga ręcznego potwierdzenia. Od tej chwili główny przycisk otwiera dziennik Live. **Przywróć One Demo** zmienia wybór z powrotem. Własne skróty obu wydań zostają bez zmian. Otwarte okna zachowują swoje wydanie.
+diff --git a/one/delivery/STUDIO-EXPERIENCE.md b/one/delivery/STUDIO-EXPERIENCE.md
+index 5dee1fd0..60413294 100644
+--- a/one/delivery/STUDIO-EXPERIENCE.md
++++ b/one/delivery/STUDIO-EXPERIENCE.md
+@@ -1,6 +1,6 @@
+ # Studio w Centrum II na Windows
+
+-**Od 25.12.2026 przycisk „Otwórz BiegaMy One” uruchamia żywe studio z wydania `11ab4418bb6c7429456e1543bd84a3d40f18633d`, folder `../wspolne-11ab4418`.** To cały produkt w jednym oknie: trener, zawodnik, Czesław, Studio OS, Jezioro Świetlik i Miasto Dobra, z ludźmi, którzy mają dziesięć tygodni historii. Nie ma kodu ani hasła: okno zaczyna się od pytania „Kim dziś jesteś?”, a skróty z sekcji „Zacznij z Czesławem” wchodzą same na konto Filipa. Trasa na pierwszy raz stoi na panelu.
++**Od 25.12.2026 przycisk „Otwórz BiegaMy One” uruchamia żywe studio z wydania `11ab4418bb6c7429456e1543bd84a3d40f18633d`, folder `../wspolne-11ab4418`.** To cały produkt w jednym oknie: trener, zawodnik, Wiesław, Studio OS, Jezioro Świetlik i Miasto Dobra, z ludźmi, którzy mają dziesięć tygodni historii. Nie ma kodu ani hasła: okno zaczyna się od pytania „Kim dziś jesteś?”, a skróty z sekcji „Zacznij z Wiesławem” wchodzą same na konto Filipa. Trasa na pierwszy raz stoi na panelu.
+
+ Postawienie wydania, raz, w folderze Centrum i przy zamkniętym BiegaMy One. Po błędzie zatrzymaj się, a istniejącej kopii nie zastępuj:
+
+@@ -20,7 +20,7 @@ Bez `--przygotuj` zbuduje je przycisk, dlatego limit startu wynosi 10 minut. Ka
+
+ Użyj dotychczasowego skrótu BiegaMy Centrum II. Jeśli poprzedni panel jest otwarty, zamknij okno i otwórz skrót ponownie po zakończeniu poprzedniej sesji. Wydanie laboratoryjne One ma SHA 56d0ecc995a8d22c4798af25c575d54e959e11d0. Przycisk wspólnego wydania pochodzi z c2a11b4366aa19adcafd3b9e74dcb581859107eb. Nie jest to nominacja do Bety.
+
+-Wybierz start ogólny albo jedno wejście w sekcji „Zacznij z Czesławem”. Gdy One działa, wróć do jego okna i zmieniaj kontekst w One. Panel nie przełącza aktywnego użytkownika. Po zamknięciu okna odczekaj na zakończenie serwera i aktualizację stanu panelu (do minuty). Nie usuwaj blokady ani bazy. Po błędzie wykonaj diagnostykę.
++Wybierz start ogólny albo jedno wejście w sekcji „Zacznij z Wiesławem”. Gdy One działa, wróć do jego okna i zmieniaj kontekst w One. Panel nie przełącza aktywnego użytkownika. Po zamknięciu okna odczekaj na zakończenie serwera i aktualizację stanu panelu (do minuty). Nie usuwaj blokady ani bazy. Po błędzie wykonaj diagnostykę.
+
+ - Właściciel ma pokaz dla gościa, stanowiska i podcast. Pokaz można prowadzić tekstowo. W podcaście użyj fikcyjnego scenariusza i wyjścia „Otwórz okno OBS”. W OBS przechwytuj tylko okno publiczne. Odbiór fizycznego dźwięku, synchronizacji i OBS pozostaje otwarty.
+ - Zawodnik ma Next i Smart Mirror. W lustrze wybierz „Uruchom bez kamery”, „Ustaw serię” lub „Spokojny oddech”. Pracuj ręcznie. Next używa własnych przykładów. Zapis wizyty jest osobnym przepływem One w „Moje wizyty”.
+diff --git a/one/delivery/app.js b/one/delivery/app.js
+index dd4b92ec..a250397a 100644
+--- a/one/delivery/app.js
++++ b/one/delivery/app.js
+@@ -1,6 +1,6 @@
+ const $=id=>document.getElementById(id)
+ const stan=document.querySelector('meta[name=sesja]').content
+-const nazwy=['One PWA','Czesław Live','Integracja One','Cloud Lab','Convergence']
++const nazwy=['One PWA','Wiesław Live','Integracja One','Cloud Lab','Convergence']
+ const data=t=>new Date(t).toLocaleString('pl-PL',{dateStyle:'medium',timeStyle:'short'})
+ let rev=0,wTrakcie=false
+ function wiersz(t,opis,kolor=''){
+@@ -17,7 +17,7 @@ function widok(s){
+   $('info-wspolne').textContent='Studio, ludzie i dziesięć tygodni historii. Dane zmyślone · wydanie '+s.wspolne.sha.slice(0,8)+(s.wspolne.dziala?(s.wspolne.zegarek?' · symulator zegarka':' · bez symulatora zegarka, port 8191 zajęty'):'')
+   $('info-wspolne').title=s.wspolne.sha
+   $('wejscia').hidden=s.wspolne.dziala
+-  $('studio-opis').textContent=s.wspolne.dziala?'Sesja trwa. Wróć do wspólnego wydania. Właściciel ma dostęp do recepcji, stanowisk i podcastu. Zawodnik znajdzie Czesława w Laboratorium.':'Wybierz ekran startowy wspólnego wydania. Next używa danych przykładowych.'
++  $('studio-opis').textContent=s.wspolne.dziala?'Sesja trwa. Wróć do wspólnego wydania. Właściciel ma dostęp do recepcji, stanowisk i podcastu. Zawodnik znajdzie Wiesława w Laboratorium.':'Wybierz ekran startowy wspólnego wydania. Next używa danych przykładowych.'
+   $('world2').textContent=s.world2.dziala?'Wróć do World 2.0 ↗':'Uruchom World 2.0 ↗'
+   $('info-world2').textContent='Sterowanie W i + / − · tylko symulacja · '+s.world2.sha.slice(0,8)
+   $('info-world2').title=s.world2.sha
+@@ -57,7 +57,7 @@ function widok(s){
+   $('przeglad').hidden=live||!kopia||!!kopia.blad
+   $('zatwierdz').hidden=$('przeglad').hidden||!s.otwarta
+   $('przywroc').hidden=!live||!!s.wyniki.one.blad
+-  $('kandydat').textContent=live?'Otwierasz dziennik w wersji Live. Możesz wrócić do One Demo.':kopia?.blad??(kopia?(s.otwarta?'Jeśli dziennik Live działa prawidłowo, możesz ustawić go jako domyślny.':'Otwórz kopię Live do sprawdzenia. Wróć tutaj po odbiorze.'):(s.hosting?'Live · 712bc8cf z zatwierdzonego HTTPS.':'Czesław Live · 712bc8cf. Źródło lokalne. Pliki trafią do osobnego katalogu.'))
++  $('kandydat').textContent=live?'Otwierasz dziennik w wersji Live. Możesz wrócić do One Demo.':kopia?.blad??(kopia?(s.otwarta?'Jeśli dziennik Live działa prawidłowo, możesz ustawić go jako domyślny.':'Otwórz kopię Live do sprawdzenia. Wróć tutaj po odbiorze.'):(s.hosting?'Live · 712bc8cf z zatwierdzonego HTTPS.':'Wiesław Live · 712bc8cf. Źródło lokalne. Pliki trafią do osobnego katalogu.'))
+   $('odczyt').textContent=s.sprawdzono?'GitHub · '+data(s.sprawdzono):'Ostatnie znane wersje z lokalnego Git'
+   $('lista').replaceChildren(...s.lista.map(({sha},i)=>{
+     const pole=wiersz(nazwy[i],sha?.slice(0,10)??'Brak odczytu')
+diff --git a/one/delivery/index.html b/one/delivery/index.html
+index df6f4181..b8345e8e 100644
+--- a/one/delivery/index.html
++++ b/one/delivery/index.html
+@@ -19,7 +19,7 @@
+ <ol>
+ <li><b>Trener.</b> Przy Filipie kliknij „Trener”. Zobaczysz, kto dziś trenuje, kto czeka na odpowiedź i kto nie ma planu.</li>
+ <li><b>Zawodnik.</b> W polu „Kontekst” na górze wybierz „BiegaMy Studio / Zawodnik”. To samo konto, druga strona.</li>
+-<li><b>Czesław.</b> Kliknij jego zdjęcie i zapytaj: „Co mam dziś w planie?”, „Kiedy mam interwały?” albo „Dam radę pobiec dychę w 41 minut?”.</li>
++<li><b>Wiesław.</b> Kliknij jego zdjęcie i zapytaj: „Co mam dziś w planie?”, „Kiedy mam interwały?” albo „Dam radę pobiec dychę w 41 minut?”.</li>
+ <li><b>Studio.</b> „Moje studio”: karnet, zapisy, wolne stanowiska i trening ustawiony na bieżnię.</li>
+ <li><b>Jezioro Świetlik.</b> Kliknij „Rozpocznij”, a potem klawisz B. Biegniesz bez trzymania klawisza.</li>
+ <li><b>Miasto Dobra.</b> Na „Dziś” kliknij „Wpisz wykonanie”, zapisz bieg i wróć do miasta. Ulica jest dłuższa o Twoje kilometry. Możesz też połączyć próbny zegarek w „Moim koncie”, wtedy dzisiejszy bieg wpadnie sam.</li>
+@@ -27,12 +27,12 @@
+ </section>
+ <section id="studio">
+ <small>STUDIO · KONTO PRÓBNE</small>
+-<h2>Zacznij z Czesławem</h2>
++<h2>Zacznij z Wiesławem</h2>
+ <p id="studio-opis">Wybierz ekran startowy wspólnego wydania.</p>
+ <div id="wejscia">
+ <button id="recepcja">Oprowadź gościa ↗</button>
+ <button id="stanowiska">Zarządzaj stanowiskami ↗</button>
+-<button id="next">Czesław Next ↗</button>
++<button id="next">Wiesław Next ↗</button>
+ <button id="lustro">Smart Mirror ↗</button>
+ <button id="podcast">Podcast Studio ↗</button>
+ </div>
+@@ -43,13 +43,13 @@
+ <button id="proba-sygnalu">Sprawdź utratę sygnału</button>
+ <ul id="wyniki-sygnalu" aria-live="polite"></ul>
+ <h3>Ćwiczenia i zajęcia grupowe</h3>
+-<p>W Czesław Next wybierz Smart Mirror na dużym ekranie. Do zajęć grupowych użyj zegara. W Next kamera i mikrofon są wyłączone. Ten tryb nie zapisuje ćwiczeń w dzienniku zawodnika.</p>
++<p>W Wiesław Next wybierz Smart Mirror na dużym ekranie. Do zajęć grupowych użyj zegara. W Next kamera i mikrofon są wyłączone. Ten tryb nie zapisuje ćwiczeń w dzienniku zawodnika.</p>
+ <h3>Recepcja i tablety</h3>
+ <p>W roli właściciela wybierz Stanowiska. Sprawdź dostępność dwóch bieżni, dwóch rowerów i orbitreka. Przy wejściu wybierz stanowisko dla wizyty. Tabletów nie sparowano. Adres lokalny działa tylko na tym komputerze.</p>
+ <h3>Smart Mirror i ćwiczenia</h3>
+-<p>Podłącz monitor jako drugi ekran Windows, ustaw orientację pionową i przenieś okno. Po rozpoczęciu wizyty wybierz jako zawodnik „Moje wizyty” → „Ćwicz z Czesławem”. Potwierdzaj ręcznie. Automatyczna ocena ruchu czeka na kwalifikację kamery.</p>
++<p>Podłącz monitor jako drugi ekran Windows, ustaw orientację pionową i przenieś okno. Po rozpoczęciu wizyty wybierz jako zawodnik „Moje wizyty” → „Ćwicz z Wiesławem”. Potwierdzaj ręcznie. Automatyczna ocena ruchu czeka na kwalifikację kamery.</p>
+ <h3>Podcast i pokaz</h3>
+-<p>Wybierz „Oprowadź gościa” lub „Podcast Studio” jako właściciel. W podcaście użyj „Otwórz okno OBS” i przechwyć wyłącznie okno Czesław Studio. Nie nagrywaj bez zgody. Widok OBS wymaga osobnego odbioru.</p>
++<p>Wybierz „Oprowadź gościa” lub „Podcast Studio” jako właściciel. W podcaście użyj „Otwórz okno OBS” i przechwyć wyłącznie okno Wiesław Studio. Nie nagrywaj bez zgody. Widok OBS wymaga osobnego odbioru.</p>
+ <h3>World i czujniki</h3>
+ <p>Do próby użyj klawiatury w World 2.0. Kinect v2 wymaga osobnej kwalifikacji z zasilaczem i USB 3.0. Dla BLE sprawdź w dokumentacji urządzenia profil FTMS, Heart Rate lub Cycling Speed and Cadence. Centrum nie łączy się z maszyną i nie wysyła poleceń do silników.</p>
+ </details>
+@@ -88,7 +88,7 @@
+ <p id="opis"></p>
+ <button id="one" class="glowny">Uruchom BiegaMy One <b>↗</b></button>
+ </section>
+-<nav><button id="live"><span>Czesław Live ↗</span>Bieg i ćwiczenia</button><button id="world"><span>World ↗</span>Jezioro Świetlik · 800&nbsp;m</button></nav>
++<nav><button id="live"><span>Wiesław Live ↗</span>Bieg i ćwiczenia</button><button id="world"><span>World ↗</span>Jezioro Świetlik · 800&nbsp;m</button></nav>
+ <section>
+ <h3>Wersja testowa</h3>
+ <p id="kandydat"></p>
+diff --git a/one/delivery/wydania.mjs b/one/delivery/wydania.mjs
+index 9e7fc869..41a25c4e 100644
+--- a/one/delivery/wydania.mjs
++++ b/one/delivery/wydania.mjs
+@@ -8,7 +8,7 @@ import {createRequire} from 'node:module'
+ export const katalog={
+   one:{nazwa:'One Demo',folder:'pwa-adf3915a',sha:'adf3915aa0036f853f01f49a1f7d789dcce39aab',
+     id:'0fead5ff1896ef32',sw:'b84d2c6233df811d66249de4df0bf4becd98d63b3707cbc6ec716ff6c3fb208f',profil:'BiegaMy-One-Demo',test:'10/10'},
+-  live:{nazwa:'Czesław Live',folder:'live-712bc8cf',sha:'712bc8cf7535f47c1bc2e21755e8d118dfbab9b6',
++  live:{nazwa:'Wiesław Live',folder:'live-712bc8cf',sha:'712bc8cf7535f47c1bc2e21755e8d118dfbab9b6',
+     id:'5be276b7904361d4',sw:'57625e8444b9bf72a40fd0e544c617ab6672e0eca29b1b7b4d64c6762e74168a',profil:'BiegaMy-Czeslaw-Live',test:'40/40'}
+ }
+ // Tylko po przeglądzie wydania. Nigdy z formularza lub nazwy gałęzi.

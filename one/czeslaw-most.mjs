@@ -2,6 +2,7 @@
 // do tego samego serwera, tą samą sesją i rewizją, z którą przyszedł człowiek. Każde pytanie Wiesława przechodzi więc przez te same
 // bramki co kliknięcie na ekranie: sesję, rewizję, zgody, zakresy, okresy zgody, wygaszanie. Nie ma drugiej ścieżki ani drugich uprawnień.
 // Wiesław działa wyłącznie w laboratoryjnym One (serwer.mjs sprawdza tozsamosc.laboratorium).
+import {IMIE} from './czeslaw/tozsamosc.mjs'
 import {POWIERZCHNIE,dlaPowierzchni,prezentacja} from './czeslaw/kontrakty.mjs'
 
 export const POLECENIA_CZESLAWA=Object.freeze(['czeslawStart','czeslaw','czeslawHistoria','czeslawZapomnij','czeslawPropozycje','czeslawZaproponuj','czeslawZatwierdz','czeslawOdrzuc','czeslawPamiec','czeslawPamietaj','czeslawPamiecUsun','czeslawPodpowiedzi','czeslawPodpowiedz'])
@@ -17,9 +18,9 @@ const PODPOWIEDZI={
     ogolne:['Kto wymaga uwagi?','Kto czeka na odpowiedź?','Kto dziś trenuje?'],panel:['Kto wymaga uwagi?','Kto czeka na odpowiedź?','Kto dziś trenuje?','Jakie są najbliższe starty?']},
   recepcjonista:{ogolne:['Ile jest wolnych miejsc na zajęciach?','Jakie urządzenia są bez połączenia?']}
 }
-const POWITANIE={asystent:'Jestem Wiesław. Odpowiadam z Twojego planu i dziennika. Czego nie ma w danych, tego nie wiem.',
-  trener:'Jestem Wiesław. Mówię o zespole tyle, ile wolno Ci dziś zobaczyć.',recepcjonista:'Jestem Wiesław. Znam grafik, stanowiska i urządzenia studia.'}
-const blad=kod=>Object.assign(Error('Wiesław'),{kod})
+const POWITANIE={asystent:'Jestem '+IMIE+'. Odpowiadam z Twojego planu i dziennika. Czego nie ma w danych, tego nie wiem.',
+  trener:'Jestem '+IMIE+'. Mówię o zespole tyle, ile wolno Ci dziś zobaczyć.',recepcjonista:'Jestem '+IMIE+'. Znam grafik, stanowiska i urządzenia studia.'}
+const blad=kod=>Object.assign(Error(IMIE),{kod})
 const pola=(q,...nazwy)=>q&&typeof q==='object'&&!Array.isArray(q)&&Object.keys(q).sort().join()===nazwy.sort().join()
 
 // Pierwszy odczyt zespołu po starcie serwera liczy wszystkie osoby od nowa. Na wolnym komputerze trwa to dłużej niż zwykłe cztery sekundy,

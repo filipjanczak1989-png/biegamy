@@ -2,6 +2,7 @@
 //   node one/convergence/imie.mjs             pokazuje, gdzie dawne imię jeszcze stoi (kod 1, gdy gdziekolwiek)
 //   node one/convergence/imie.mjs --zapisz    zamienia i przelicza sumy przypiętych plików World
 // Nazwy techniczne bez polskich znaków (katalog, polecenia, tabele, adresy, klucze modułów) zostają: czeslaw/JEDEN-WIESLAW.md, część 3.
+import {IMIE} from '../czeslaw/tozsamosc.mjs'
 import {readdirSync,readFileSync,writeFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {fileURLToPath} from 'node:url'
@@ -9,7 +10,7 @@ import {join} from 'node:path'
 
 const TU=fileURLToPath(new URL('../',import.meta.url))
 export const DAWNE=/Czesław|CZESŁAW|czesław/
-export const zamien=t=>t.replaceAll('Czesław','Wiesław').replaceAll('CZESŁAW','WIESŁAW').replaceAll('czesław','wiesław')
+export const zamien=t=>t.replaceAll('Czesław',IMIE).replaceAll('CZESŁAW',IMIE.toUpperCase()).replaceAll('czesław',IMIE.toLowerCase())
 const historia='raport z dnia, w którym trener miał dawne imię'
 // Każdy wyjątek ma powód. Plik, w którym dawnego imienia już nie ma, nie może tu zostać (one/imie.test.mjs).
 export const WYJATKI=Object.freeze({

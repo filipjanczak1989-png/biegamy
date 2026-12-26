@@ -7,6 +7,7 @@
 //  4. Model dostaje dane wyłącznie przez bramę i niczego nie może: nie wybiera narzędzi, nie tworzy propozycji, jego tekst nie jest wykonywany.
 //  5. Pamięć rozmowy należy do jednej osoby i jednej osobowości, ma retencję i da się ją usunąć.
 //  6. Preferencje (pamięć trwała) powstają tylko z zatwierdzonej propozycji albo z ręcznej poprawki. Zdrowia nie przyjmują.
+import {bezZwrotu} from './tozsamosc.mjs'
 import {OSOBOWOSCI} from './osobowosci.mjs'
 import {ODCZYTY} from './narzedzia.mjs'
 import {propozycje} from './propozycje.mjs'
@@ -39,9 +40,6 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
   const prop=propozycje(db,{zegar}),rozmowy=pamiec(db,{zegar}),stany=stanyRozmow({zegar}),pref=preferencje(db,{zegar}),podp=magazynPodpowiedzi(db,{zegar})
   // Osobowość: żarty, które osoba już słyszała (trwale, same identyfikatory), i nastrój rozmowy (w pamięci procesu, 30 minut).
   const zarty=pamiecZartow(db,{zegar}),nastroje=stanyRozmow({zegar}),emocje=new WeakMap()
-  // Zwrot do Wiesława na początku albo na końcu zdania nie jest częścią pytania.
-  const ZWROT=/^\s*(wiesiu|wiesiek|wie[sś]ku|wies[lł]awie|wies[lł]aw|czes[lł]awie|czes[lł]aw|czesiu|trenerze)\b[\s,!:.…]*|[\s,]+(wiesiu|wiesiek|wie[sś]ku|wies[lł]awie|czes[lł]awie|czesiu|trenerze)\s*([?!.]*)\s*$/gi
-  const bezZwrotu=t=>{const w=t.replace(ZWROT,(m,a,b,c)=>c??'').trim();return w.replace(/[?!.\s]/g,'')?w:'cześć'}
   // Tożsamość pochodzi z serwera. Żądanie nie może podać konta, organizacji ani roli.
   async function kto(sesja){
     const r=await wykonaj(sesja,'kontekst',{})
@@ -239,7 +237,8 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
             // Dowcip na wyraźną prośbę, za każdym razem inny. Chwilę po objawie albo trudnym wyznaniu Wiesław odkłada go na później.
             const d=nastroj.cisza>0?null:dowcip(zarty.ostatnie(k),ziarno)
             if(d)zarty.zapisz(k,d.id)
-            wczesna=d?{tresc:d.tresc,zrodlo:'brak',zartRozmowy:d.id}:{tresc:'Dowcip poczeka. Najpierw to, o czym przed chwilą była mowa.',zrodlo:'brak'}
+            // Wyłączone żarty zostają wyłączone: Wiesław mówi to na głos, zanim spełni prośbę o ten jeden.
+            wczesna=d?{tresc:(U.humor===0?'Żarty masz wyłączone i tak zostaje. Skoro prosisz, to jeden: ':'')+d.tresc,zrodlo:'brak',zartRozmowy:d.id}:{tresc:'Dowcip poczeka. Najpierw to, o czym przed chwilą była mowa.',zrodlo:'brak'}
           }else if(osobista){
             // Po trudnej chwili zwykła rozmowa też jest bez żartu.
             const ludzka=rozmowaLudzka(oryginal,nastroj.cisza>0?{...U,humor:0}:U,ziarno)

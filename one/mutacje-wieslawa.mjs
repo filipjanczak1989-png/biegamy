@@ -84,6 +84,7 @@ const lista=[
   ["czeslaw/dowcipy.mjs","&&!POWAZNE.test(t)","",W],
   ["czeslaw/dowcipy.mjs",".filter(i=>!slyszane.includes(id(i)))","",W],
   ["czeslaw/silnik.mjs","const d=nastroj.cisza>0?null:dowcip(","const d=dowcip(",W],
+  ["czeslaw/silnik.mjs","(U.humor===0?'Żarty masz wyłączone i tak zostaje. Skoro prosisz, to jeden: ':'')","''",W],
   ["czeslaw/dzialania.mjs","    if(p.sam)return samSiebie(z)\n","",D],
   ["czeslaw/dzialania.mjs","    if(p.sam)return samSiebie(data)\n","",D],
   ["czeslaw/narzedzia.mjs","...(r.sam===true?{sam:true}:{}),","",D],

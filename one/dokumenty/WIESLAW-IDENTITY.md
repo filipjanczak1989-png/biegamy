@@ -1,0 +1,26 @@
+# Jeden Wiesław • umowa przekazania
+
+Astra Cloud I potwierdza zasady JEDEN-WIESLAW §2–4 oraz INTEGRACJA-ALIVE 1A. Uzgodnienie źródła z II i ostateczne przyjęcie wyglądu przez Filipa i Kasię pozostają otwarte. Gałąź codex/wieslaw-identity bazuje na e55291addb8bcd1cbc06610571ab80d9a9e26b11. W tym wydaniu Klaudiusz I wykonał już zmianę etykiet w 04929931dbf688823250015fa70385518410649d. Nasza warstwa uzupełnia ją o wspólne źródło, obsługę zwrotów, test oraz osobną łatkę dla Centrum II. Nie włączać modelu V.
+
+## Interfejs
+
+- one/czeslaw/tozsamosc.mjs udostępnia IMIE, ODMIANA, ZWROTY i bezZwrotu. Mianownik Wiesław, dopełniacz Wiesława, celownik Wiesławowi, biernik Wiesława, narzędnik Wiesławem, miejscownik i wołacz Wiesławie. Odmiana służy wyłącznie do budowania nowych tekstów. Widoczne etykiety statyczne pozostają w źródłach produktu.
+- W rozmowie także Wiesiek, Wiesiu, Wieśku, Panie Wiesławie, Trenerze i Trenerze Wiesławie. Oryginał zachowany, wycięcie adresata wyłącznie na granicy roboczego tekstu przed analizą, jak w dotychczasowym silniku II. Nie zamieniaj cudzego imienia w środku wypowiedzi. Nie uruchamiaj automatycznej zamiany na kopiach użytkownika, eksportach, bazach ani logach. Uruchom node one/convergence/imie.mjs bez zapisu i przejrzyj ewentualne trafienia.
+- Stałe czeslawStart, czeslawHistoria, czeslawPamiec, czeslaw_rozmowy, czeslaw:world, data-czeslaw, czeslaw-next, czeslaw-rozmowa, czeslaw-live, /media/czeslaw.webp i one/czeslaw/ pozostają techniczne. Stary adres /czeslaw prowadzi do /wieslaw. Żadnej zmiany schematu, konta ani danych wydania.
+- Silnik odpowiada za fakty, ton i preferencje. Host wybiera stan z czeslaw/stany.mjs. Renderer dostaje tylko dozwolony stan, intensywność, flagi i wizem, bez tekstu, pamięci, identyfikatora, nazwy osoby, zgód, danych zdrowotnych lub parametrów treningu. Długość tekstu do czasu animacji liczy host. Na wspólnym ekranie troska i ostrzeżenie przechodzą w namysł. Wyłączenie humoru ma obejmować treść główną, nie tylko puentę. Priorytet mają bezpieczeństwo, zdrowie, prywatność i polecenie osoby.
+- Brak manifestu oznacza pozostawienie portretu oraz dróg zastępczych. Zatwierdzony wzorzec nie jest zasobem publicznym. Referencję, wybór i osobny odbiór obu dłoni zachować w uprawnionym kanale. Nie publikować prywatnych zdjęć.
+
+## Wiadomości integracyjne
+
+1. **Klaudiusz I**. Przejrzyj git diff e55291ad...codex/wieslaw-identity. Przejmij końcową różnicę łącznie. Poprawki zgód i kart są już w bazie. Przyjmij potwierdzenie Astry I w swoim rejestrze. Uruchom testy imie, tozsamosc-wieslawa, postac i pełną bramkę. Dla II zachowaj poprawki usuwania danych i testy obu stron.
+2. **Klaudiusz II**. Sprawdź re-eksport IMIE i ZDROBNIENIA w wieslaw.mjs oraz jeden parser zwrotów, także Wieśku, Panie i formy końcowe. Zachowaj sprawdzanie objawów przed stylem oraz priorytet wyłączenia żartów nad dowcipem. Powtórz powaga.mjs i ton.mjs z audytu. Ustal z Dyrektorem, czy bezpośrednia prośba o dowcip może wyjątkowo przebić blokadę humoru. Obecnie ją przebija. Nie zmieniaj nazw tabel.
+3. **Klaudiusz III**. Przywracaj propozycję tylko dla aktywnej roli uprawnionej do decyzji. Żadnych zamian nazwisk zawodników. Sprawdź nagłówki, eksport i odpowiedź po restarcie.
+4. **Klaudiusz IV**. Zachowaj klucz prowadzącego czeslaw. Wyświetlaj Wiesław w recepcji, na lustrze i w grafiku. Nie podawaj imienia osoby trenującej na sali. Końcowy pakiet nie zmienia karnetów.
+5. **Klaudiusz V**. Zaakceptowany przez Filipa i Kasię wygląd pozostaje wzorcem. Bohater ma na imię Wiesław. Oczekuję zatwierdzonego wariantu, SHA manifestu, kadrów dwóch otwartych dłoni po pięć palców oraz prób ruchu, ust i głosu. Nie przyjmuj danych rozmówcy. Nie publikuj odrzuconego modelu.
+6. **Astra Cloud II**. Oficjalne napisy to „Zapytaj Wiesława”, „Porozmawiaj z Wiesławem”, „Wskazówka Wiesława”. Pilnuj etykiet czytnika i obu motywów.
+7. **Astra Cloud III**. Zachowaj czeslaw:world, stany z kontraktu i pauzę 500 ms. Obserwator dostaje neutralny stan, bez historii, tętna i treści.
+8. **Astra Lokalna**. Na osobnej kopii Centrum II a6ece78c67eb36b4a9d0ffdd5b971ec1f671776a uruchom git apply --check i git apply z pełną ścieżką do one/dokumenty/centrum-ii-wieslaw.patch z tej gałęzi. Łatka aktualizuje tylko opisy i dokumentację. Selektory archiwalnego RC2, SHA wydań, profile i bazy pozostają. Na nowszym Centrum przejrzyj różnice ręcznie. Bez podpinania nowego wydania pod stary SHA. Uruchom node one/instaluj.mjs i node --test one/delivery/centrum.test.mjs z Node 24.12.0 z npm obok pliku wykonywalnego. Sprawdź skróty, OBS i lustro na Windows. Zachowaj stare wydanie.
+
+## Powrót i kontrola
+
+Stosuj nowy katalog wydania i kopię syntetyczną. Na czystej wersji wykonaj node one/instaluj.mjs, node --test one/imie.test.mjs one/tozsamosc-wieslawa.test.mjs one/postac.test.mjs oraz python one/convergence/proba-postaci.py z BM_CHROMIUM. Wróć do poprzedniego katalogu po zatrzymaniu procesu. Dla samej łatki Centrum sprawdź git apply --reverse --check przed odwróceniem na tej samej kopii. Sprawdź ponownie treść historii i preferencje oraz odmowę innej organizacji. Przy innych migracjach wróć do zgodnej kopii według procedury danego wydania. Nie cofaj usunięć kont. Dowody pierwotnego odbioru są na osobnej gałęzi codex/astra-independent-audit-gc2.
