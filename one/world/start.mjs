@@ -1,3 +1,4 @@
+import {zawody} from './stadion.mjs'
 import {komentarzWorld} from './lokalne.mjs'
 import {szlaki,proba,komunikat as ocena} from './trasy.mjs'
 import {miejsca} from './zycie.mjs'
@@ -32,6 +33,10 @@ window.addEventListener('message',e=>{
   celSesji()
 })
 // Ustawienia Wiesława z One: bez żartów i krócej. Własny wybór w tym oknie ma pierwszeństwo.
+let archiwumStadionu
+window.addEventListener('message',e=>{
+  if(parent!==window&&e.origin===location.origin&&e.source===parent&&e.data?.typ==='atlas')archiwumStadionu=e.data.stan
+})
 let zarty=true
 function zastosujGlos(w){
   if(!w||$('czestosc').dataset.wybrane)return
@@ -130,6 +135,7 @@ $('lekt').onchange=cisza
 function powiedz(tekst){
   if(!$('lekt').checked||!glos)return
   const w=wypowiedz=new SpeechSynthesisUtterance(tekst)
+  w.volume=+$('glosAt').value/100
   w.voice=glos
   w.lang=glos.lang
   w.onboundary=e=>{
@@ -261,6 +267,7 @@ function widok(){
   $('profilH').setAttribute('d','M0 36L'+p.map((v,i)=>[i*170/160,34-v.y*3]).join('L')+'L170 36')
 }
 function rysuj(dt){
+  if(swiat?.opcje.at)return
   if(brakObrazu)return
   fx.aktualizuj(g.s,canvas.dataset.trasa)
   swiat.rysuj(kadr(g,$('stroj').value,ujecie),dt)
@@ -860,6 +867,7 @@ async function uruchom(){
   widok()
   swiat.jakosc($('grafika').value)
   ustaw()
+  zawody({stan:()=>archiwumStadionu,$,widok,fx,mow,cisza,wyslij,canvas,one:()=>odcinki,gra:()=>swiat,odswiez:()=>rysuj(0),dostep:()=>arenaOd===null&&!brakObrazu})
   $('start').disabled=false
   $('start').onclick=()=>{komunikat='';start()}
   $('tryb').onchange=$('naped').onchange=$('bez').onchange=ustaw
@@ -923,7 +931,7 @@ async function uruchom(){
   $('plus').onclick=()=>nastaw(sterownik.cel+.5)
   const klawisze={ArrowLeft:'lewo',ArrowRight:'prawo',ArrowDown:'przysiad',Space:'skok',ArrowUp:'bieg',KeyW:'bieg'}
   addEventListener('keydown',e=>{
-    if(e.target.tagName==='SELECT')return
+    if(swiat?.opcje.at||e.target.tagName==='SELECT')return
     if(e.code==='KeyC'&&!e.repeat&&!e.ctrlKey&&!e.metaKey){
       const k=$('kamera')
       k.selectedIndex=(k.selectedIndex+1)%k.length

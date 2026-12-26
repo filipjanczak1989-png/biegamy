@@ -11,7 +11,29 @@ export function szlakiOne(db,poziom=()=>1){
     const ja=[org,konto]
     const stan=JSON.parse(db.prepare('SELECT dane FROM u3_stan WHERE org=? AND konto=?').get(...ja)?.dane??'{}')
     const zapisz=()=>db.prepare('INSERT OR REPLACE INTO u3_stan VALUES(?,?,?)').run(...ja,JSON.stringify(stan))
-    if(q.op==='ulubione'){
+    if(q.op==='stadion'){
+      // Wyłącznie własna symulacja w istniejącym prywatnym Atlasie. Bez punktów.
+      const z=q.z
+      const liczba=x=>Number.isFinite(x)&&x>=0&&x<=86400.001
+      const ksztalt=(v,pola)=>v&&typeof v==='object'&&!Array.isArray(v)&&Object.keys(v).sort().join(' ')===pola.split(' ').sort().join(' ')
+      const tor=i=>Number.isInteger(i)&&i>=1&&i<=8
+      sprawdz(ksztalt(z,'c wersja m t x tor u nr skret lamp ruch v etapy kola splity meta'))
+      sprawdz(ksztalt(z.c,'typ tor d zestaw cieplo koniec przerwa odp tempo przyspiesz lampa cel partner'))
+      const c=z.c
+      sprawdz(Object.values(c).every(liczba)&&tor(c.tor)&&tor(z.tor)&&[c.typ,c.zestaw,c.odp,c.lampa].every(Number.isInteger))
+      sprawdz(c.typ<=7&&c.zestaw<=10&&c.odp<=3&&c.lampa<=4&&c.tempo>=100&&c.tempo<=1200&&c.partner>=100&&c.cel>=1)
+      sprawdz([0,100,200,400,800,1000,1500,1609.344,3000,5000,10000].includes(c.d))
+      sprawdz(typeof z.meta==='boolean'&&Number.isInteger(z.wersja)&&z.wersja>=0&&z.wersja<2**32)
+      sprawdz([z.m,z.t,z.x,z.u,z.v,z.nr].every(liczba)&&z.m<=40000.001&&z.v<=18&&z.x<=8.45&&z.u<=z.m+.01&&z.m<=18*z.t+.01)
+      sprawdz([z.ruch,z.lamp,z.skret].every(Number.isFinite)&&Math.abs(z.skret)<1&&z.lamp>=0&&z.ruch>=0)
+      for(const a of [z.kola,z.splity])sprawdz(Array.isArray(a)&&a.length<=400&&a.every((t,i)=>liczba(t)&&t<=z.t+.001&&(!i||t>a[i-1])))
+      sprawdz(Array.isArray(z.etapy)&&z.etapy.length===z.nr&&z.nr<=3000&&z.etapy.every((a,i)=>Array.isArray(a)&&a.length===2&&a.every(liczba)&&a[0]<=z.m+.001&&a[1]<=z.t+.001&&(!i||a[1]>=z.etapy[i-1][1]&&a[0]>=z.etapy[i-1][0])))
+      if(z.meta){
+        stan.probyStadionu=[z,...(stan.probyStadionu??[])].slice(0,12)
+        stan.biegStadionu=null
+      }else stan.biegStadionu=z
+      zapisz()
+    }else if(q.op==='ulubione'){
       sprawdz(trasa(q.droga))
       const inne=(stan.ulubione??[]).filter(d=>d.join()!==q.droga.join())
       stan.ulubione=q.usun?inne:[q.droga,...inne].slice(0,12)

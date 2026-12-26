@@ -150,6 +150,7 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
       }
     }
   }
+  let kolejkaStadionu=Promise.resolve()
   let wydano=0,przyjeto=0
   function obrazAreny(r,n){
     if(n<=przyjeto||sygnal.aborted||sesja!==aktualna||!okno.isConnected)return
@@ -169,10 +170,22 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
       krok.textContent=krok.hidden?'':w.nr===cele.length?wykonanie:
         'Plan · '+(w.nr+1)+'/'+cele.length+' · '+cele[w.nr]+(cele[w.nr+1]?' → '+cele[w.nr+1]:'')
     }
+    if(gra&&w?.typ==='stadionWorld'&&document.documentElement.hasAttribute('data-atlas')){
+      const wazna=()=>!sygnal.aborted&&sesja===aktualna&&okno.isConnected
+      kolejkaStadionu=kolejkaStadionu.then(async()=>{
+        if(!wazna())return
+        try{
+          const {probyStadionu,biegStadionu}=await api('atlas',{op:'stadion',z:w.z})
+          if(wazna())okno.contentWindow?.postMessage({typ:'zapisStadionu',probyStadionu,biegStadionu},'*')
+        }catch{
+          if(wazna())okno.contentWindow?.postMessage({typ:'zapisStadionu',blad:true},'*')
+        }
+      })
+    }
     if(gra&&['gotowyWorld','etap','duch','ulubione'].includes(w?.typ)&&document.documentElement.hasAttribute('data-atlas')){
       try{
         const stan=await api('atlas',w?.typ==='gotowyWorld'?{op:'stan'}:w?.typ==='ulubione'?{op:'ulubione',droga:w.droga,usun:w.usun}:w?.typ==='duch'?{op:'duch',klucz:w.klucz,slad:w.slad}:{op:'etap',z:w.z})
-        if(!sygnal.aborted&&sesja===aktualna)okno.contentWindow?.postMessage({typ:'atlas',stan:{ulubione:stan.ulubione,odwiedzone:stan.odwiedzone,etap:stan.etap,duchy:stan.duchy}},'*')
+        if(!sygnal.aborted&&sesja===aktualna)okno.contentWindow?.postMessage({typ:'atlas',stan:{probyStadionu:stan.probyStadionu,biegStadionu:stan.biegStadionu,ulubione:stan.ulubione,odwiedzone:stan.odwiedzone,etap:stan.etap,duchy:stan.duchy}},'*')
       }catch{if(!sygnal.aborted)opis.textContent='Archiwum World niedostępne. Gra działa w tej sesji.'}
     }
     if(gra&&w?.typ==='arena'&&startAreny?.sesja===aktualna){

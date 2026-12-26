@@ -81,6 +81,7 @@ export function prowadz(lista,z){
     const po=kroki[nr+1]
     return {nazwa:x.nazwa,nr,cel,pozostalo:x.m?Math.ceil(x.m-metry+m)+' m':Math.ceil(x.t-czas+t)+' s',dalej:po&&po.nazwa+' '+(po.m?po.m+' m':po.t+' s')}
   }
+  krok.kroki=kroki
   krok.stan=()=>({nr,m,t,metry:ostatnieM,czas:ostatnieT,wersja})
   krok.raport=()=>nr+' / '+kroki.length+' odcinków ukończonych'
   return krok
