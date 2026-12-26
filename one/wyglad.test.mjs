@@ -16,6 +16,7 @@ const WLASNE={
   'convergence/bez-internetu.html':'strona zapasowa działa bez żadnego dodatkowego pliku',
   'heritage/index.html':'samodzielna gablota Heritage, poza One',
   'heritage/panel-ulicy.html':'samodzielny panel ulicy Heritage, poza One',
+  'mirror/index.html':'lokalne stanowisko z własnym serwerem i arkuszem do odczytu z kilku metrów, poza hostem One',
   'world/index.html':'gra we własnej ramce, jej menu dostaje design3/world.css ze składania (skladniki.mjs)'
 }
 
@@ -30,6 +31,9 @@ test('każdy dokument HTML w One ma wspólny arkusz albo zapisany powód, dla kt
   idz('')
   assert.ok(strony.length>=9)
   assert.deepEqual(strony.filter(f=>!readFileSync(TU+f,'utf8').includes(ARKUSZ)).sort(),Object.keys(WLASNE).sort())
+  assert.ok(readFileSync(TU+'mirror/index.html','utf8').includes('<link rel="stylesheet" href="/styl.css">'))
+  assert.ok(readFileSync(TU+'mirror/serwer.mjs','utf8').includes("'/styl.css':'styl.css'"))
+  assert.ok(readFileSync(TU+'mirror/styl.css','utf8').trim())
   assert.match(readFileSync(TU+'skladniki.mjs','utf8'),/czytaj\('design3\/world\.css'\)/)
 })
 
