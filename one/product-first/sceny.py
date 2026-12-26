@@ -85,13 +85,13 @@ def T():
   btn('Sprawdź bieg')
   step('Podwójne kliknięcie zapisu',lambda:p.get_by_role('button',name='Zapisz bieg ręczny',exact=True).dblclick())
   wait(p)
-  assert p.locator('[data-trening]').filter(has_text='3,71').count()==1
+  assert p.locator('[data-trening] > .sig-wynik [data-miara=dystans]').filter(has_text='3,71').count()==1
   p=b
   siec=p.context.new_cdp_session(p)
   siec.send('Network.enable')
   siec.send('Network.emulateNetworkConditions',{'offline':False,'latency':180,'downloadThroughput':160000,'uploadThroughput':64000})
   nav('Dziennik treningów')
-  assert p.locator('[data-trening]').filter(has_text='3,71').count()==1
+  assert p.locator('[data-trening] > .sig-wynik [data-miara=dystans]').filter(has_text='3,71').count()==1
   druga=p.context.new_page()
   druga.goto(url)
   druga.wait_for_selector('header select,.osoby article',timeout=20000)
@@ -250,12 +250,19 @@ def G():
  step('Cel sesji · Trening',lambda:g.locator('#format').select_option(label='Trening'))
  step('Swobodny bieg',lambda:g.locator('#tryb').select_option(label='Swobodny bieg'))
  step('Start',lambda:g.locator('#start').click())
- step('Bieg',lambda:g.locator('[data-akcja=bieg]').click(delay=60))
+ bieg=g.locator('[data-akcja=bieg]')
+ print('Przed poleceniem',bieg.inner_text(),bieg.get_attribute('aria-pressed'))
+ if bieg.get_attribute('aria-pressed')!='true':
+  step('Bieg · klawisz B',lambda:p.keyboard.press('b'))
+  if g.locator('#pauza').inner_text()=='Wznów':
+   step('Wznów',lambda:g.locator('#pauza').click())
+   if bieg.get_attribute('aria-pressed')!='true':step('Bieg · klawisz B',lambda:p.keyboard.press('b'))
+ assert bieg.get_attribute('aria-pressed')=='true'
  for _ in range(20):step('Przyspiesz',lambda:g.locator('#plus').click())
  for i in range(600):
   p.wait_for_timeout(500)
   if g.locator('#metaPF').is_visible() and not g.locator('#stop').is_visible():break
-  if i%40==0:print('Ślad',g.locator('#metry').inner_text())
+  if i%40==0:print('Ślad',g.locator('#metry').inner_text(),bieg.inner_text())
   if g.locator('canvas').first.get_attribute('data-pauza')=='klatka':step('Wznów',lambda:g.locator('#pauza').click())
  print(g.locator('#metaPF').inner_text())
  p.get_by_text('Wynik wirtualny zapisany',exact=False).first.wait_for()
