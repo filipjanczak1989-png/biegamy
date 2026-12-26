@@ -22,7 +22,7 @@ export function sprawdzUlice(u){
   return Object.freeze({...u,okno:Object.freeze({...o}),progi:u.progi??[]})
 }
 // p: platforma One ze wspólną tożsamością. znak(konto): odcisk usunięcia, ten sam przy każdym ponowieniu, nigdy sam numer konta.
-export function ulicaOne(db,{p,ulica,rodzaje,znak,zegar=Date.now}){
+export function ulicaOne(db,{p,ulica,rodzaje,znak,filtr,zegar=Date.now}){
   const u=sprawdzUlice(ulica),dziennik=dziennikOne(db,p,zegar,rodzaje)
   tabeleAkcji(db)
   const lista=db.prepare('SELECT konto FROM heritage_akcja_udzialy WHERE org=? AND id=? ORDER BY konto')
@@ -41,7 +41,7 @@ export function ulicaOne(db,{p,ulica,rodzaje,znak,zegar=Date.now}){
         try{m=dziennik.odczyt({id:sesja,rewizja:p.kontekst(sesja).rewizja})}
         catch(e){if([401,403,409].includes(e.kod))continue;throw e}
         uczestnicy.push({zakres:'akcja',org:u.org,konto,sprawdzAktualnosc:m.sprawdzAktualnosc,
-          zmiany:m.zmiany.map(({id,wersja,aktywna,metry,typ,utc,zrodlo,ext})=>({id,wersja,aktywna,metry,typ,utc,zrodlo,ext:ext??null}))})
+          zmiany:(filtr?filtr(u.org,u.id,konto,m.zmiany):m.zmiany).map(({id,wersja,aktywna,metry,typ,utc,zrodlo,ext})=>({id,wersja,aktywna,metry,typ,utc,zrodlo,ext:ext??null}))})
       }
       const raport=odczytAkcji(db,{zegar,odczyt:m=>m,wydarzenie:()=>({...u,zatwierdzone:true,uczestnicy})})(null)
       if(raport.stan==='otwarte')for(const m of uczestnicy)ostatnie.run(rozlicz(u.okno,m.zmiany,zegar()).metry,u.org,u.id,m.konto)

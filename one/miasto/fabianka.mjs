@@ -11,12 +11,13 @@ export function proba(i,org='bm'){
   rodzaj:'Społeczna',aktywnosc:'Biegi One',celM:100000,limitM:30000,start:'2026-12-01',koniec:'2026-12-31',
   prywatnosc:'Organizacja · od 3 osób',miejsce:i,styl:['Bursztyn','Laguna','Śliwka','Las'][i%4],znak:['Serce','Liść','Flaga','Słońce'][i%4]}}
 }
-export async function miasto(t,n=5,katalogProby=null,zweryfikowane){
+export async function miasto(t,n=5,katalogProby=null,zweryfikowane,soul=false,grupy=0){
  t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-12-23T12:00:00Z')})
- const ulica={...proba(0),zweryfikowane,nazwa:nazwy[0],okno:{start:'2026-12-01',koniec:'2026-12-31'},siec:Array.from({length:n},(_,i)=>proba(i))}
+ const ulica={...proba(0),soul,zweryfikowane,nazwa:nazwy[0],okno:{start:'2026-12-01',koniec:'2026-12-31'},siec:Array.from({length:n},(_,i)=>proba(i))}
  const powrot=katalogProby&&existsSync(join(katalogProby,'gotowe'))
  const s=srodowisko(t,{ulica,katalogProby,beta:'Zamknięta Beta'})
  const osoby={b2:[5,8,10,6,12,8,9,6],s1:[10],solo:[12]}
+ for(let i=1;i<=grupy;i++)for(let j=0;j<3;j++)osoby['g'+i+'k'+j]=[3+j]
  let g=await s.start(powrot?undefined:g=>{
   for(const id of ['op','ewa','jan','ola','trener',...Object.keys(osoby)])g.utworzKonto(SYSTEM,{id,nazwa:'Próba '+id})
   g.nadajRole(SYSTEM,{org:'platforma',konto:'op',rola:'operator'})
@@ -31,7 +32,7 @@ export async function miasto(t,n=5,katalogProby=null,zweryfikowane){
   if(id==='b2')ja=u
   if(powrot)continue
   for(const [i,d] of biegi.entries())await s.ok('zapiszReczny',{utc:Date.UTC(2026,11,3+i*2,8),metry:d*1000,czas:d*330,wersja:i,potwierdzam:true},u)
-  await s.ok('udzialUlica',{op:'dolacz',id:'fabianka',wersja:1,zgoda:true},u)
+  await s.ok('udzialUlica',{op:'dolacz',id:id.startsWith('g')?'trakt-'+id.slice(1,-2):'fabianka',wersja:1,zgoda:true},u)
  }
  const admin=await s.zaloguj('ewa','bm','wlasciciel')
  if(katalogProby&&!powrot)writeFileSync(join(katalogProby,'gotowe'),'1')
@@ -39,11 +40,11 @@ export async function miasto(t,n=5,katalogProby=null,zweryfikowane){
 }
 if(process.argv[1]===import.meta.filename)test('Miasto · syntetyczne organizacje',async t=>{
  const n=Number(process.argv[2]||5)
- if(![1,5,20,100,500].includes(n))throw Error('Do wyboru 1, 5, 20, 100 lub 500')
- const dir=join(homedir(),'.biegamy-lab','fabianka-v1-'+n)
+ if(![1,5,10,20,100,500].includes(n))throw Error('Do wyboru 1, 5, 10, 20, 100 lub 500')
+ const dir=join(homedir(),'.biegamy-lab','soul-v1-'+n)
  mkdirSync(dir,{recursive:true,mode:0o700})
  const nowa=!existsSync(join(dir,'gotowe'))
- const {s,ja,admin}=await miasto(t,n,dir)
+ const {s,ja,admin}=await miasto(t,n,dir,null,true)
  for(const u of [ja,admin]){
   const a=await s.ok('udzialUlica',{op:'plan'},u)
   if(nowa&&a.ulice[0].metry!==86000)throw Error('Wymagana próba 86 km')

@@ -100,7 +100,7 @@ export async function widokZywienia(n){
   const {root,el,przycisk,lista,api}=n,miejsce=el(root,'div'),plan=el(root,'div'),biblioteka=el(root,'div')
   let planowanie
   const {zdrowie}=await api('kontekst'),wolno=zdrowie?.zywienie!==false
-  let data=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'}),formularz,k
+  let data=document.documentElement.dataset.soul||new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'}),formularz,k
   async function pokaz(){
     const x=await api('zywienie',{data})
     if(!miejsce.isConnected)return

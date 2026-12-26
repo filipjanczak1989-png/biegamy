@@ -16,7 +16,7 @@ export const dodaj=(d,n)=>new Date(Date.parse(d)+n*86400000).toISOString().slice
 export const dzienPl=d=>new Date(d+'T12:00:00Z').toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'long',timeZone:'UTC'})
 // W liście, która sięga innych lat, rok stoi przy dacie tylko wtedy, gdy nie jest bieżący.
 export const dzienZRokiem=d=>new Date(d+'T12:00:00Z').toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'long',...(d.slice(0,4)===dzis().slice(0,4)?{}:{year:'numeric'}),timeZone:'UTC'})
-export const dzis=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
+export const dzis=()=>globalThis.document?.documentElement?.dataset?.soul||new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
 const kiedy=ms=>new Date(ms).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Warsaw'})
 export const opis=j=>[j.typ+(j.odmiana?' ('+j.odmiana.toLowerCase()+')':''),j.pora,j.minuty?j.minuty+' min':celBiegu(j.metry,czasPlanu(j)),j.budowa?opisBudowy(j.budowa):j.odcinki?rozpisz(j.odcinki).opis:'',j.opis].filter(Boolean).join(' · ')
 // Odcinki do przeczytania na stadionie: liczba, a za nią, co z nią zrobić. Te same dane co opis(), inny układ.
