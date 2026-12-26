@@ -234,6 +234,17 @@ def trasa(b):
     dzis(p)
     p.locator('[data-drzwi=miasto]').click()
     gotowe(p)
+    def inicjatywa():
+        expect(p.locator('.bm-atlas canvas')).to_be_visible()
+        p.get_by_role('button', name='Przejdź do inicjatywy', exact=True).click()
+        expect(p.locator('.um')).to_be_visible()
+        api_miasto = zrob(p, 'heritage', {'typ':'akcje'})
+        for idx, sel, m in [(0,'.um-liczby strong',api_miasto['ulica']['metry']),(1,'.um-moje strong',api_miasto['wklad']['metry'])]:
+            atlas = p.locator('.bm-metry strong').nth(idx).inner_text().split('·')[-1]
+            assert round(liczba(atlas)*1000) == m, (atlas,m)
+            licznik = p.locator('.um ' + sel).first.inner_text()
+            assert abs(liczba(licznik)*1000-m) <= 50.0001, (licznik,m)
+    inicjatywa()
     miasto = p.locator('.um')
     expect(miasto).to_be_visible()
     suma, moje = liczba(miasto.locator('.um-liczby strong').first.inner_text()), liczba(miasto.locator('.um-moje strong').inner_text())
@@ -273,6 +284,7 @@ def trasa(b):
         expect(p.locator('.sig-zrobione').first).to_contain_text('Zrobione')
     p.locator('[data-drzwi=miasto]').click()
     gotowe(p)
+    inicjatywa()
     assert abs(liczba(miasto.locator('.um-moje strong').inner_text()) - moje - dystans) < .11, 'mój wkład rośnie o ten bieg'
     assert abs(liczba(miasto.locator('.um-liczby strong').first.inner_text()) - suma - dystans) < .11, 'suma ulicy rośnie o ten bieg'
     assert miasto.locator('.um-dom:not(.um-plac)').count() >= domow
@@ -581,7 +593,17 @@ def historia(b, serwer):
 
     # 13. Trener widzi ten sam trening, bo Ania mu go pokazuje.
     t = okno(b)
-    wejdz(t, 'Filip', 'Trener')
+    # Dowód automatycznej odprawy z żądania ekranu, bez ręcznego pytania.
+    def odprawa_trenera(r):
+        return (r.url.endswith('/v1') and r.request.method == 'POST' and r.status == 200
+                and r.request.post_data_json.get('typ') == 'czeslawStart'
+                and r.request.post_data_json.get('q', {}).get('miejsce') == 'panel')
+    with t.expect_response(odprawa_trenera) as odpowiedz:
+        wejdz(t, 'Filip', 'Trener')
+    tresc = odpowiedz.value.json()['odprawa']['czesci'][0]['tekst']
+    assert tresc.strip()
+    expect(t.locator('.s4-brief > div > p').first).to_have_text(tresc)
+    krok('13', 'automatyczna odprawa zgodna z odpowiedzią serwera')
     oczami_trenera(t, 'Ania Jarzębina', tydzien)
     t.locator('section[data-osoba]').filter(has_text='Ania Jarzębina').first.locator('button').filter(has_text=re.compile('^Dziennik$')).first.click()
     gotowe(t)

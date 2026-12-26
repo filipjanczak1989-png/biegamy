@@ -9,7 +9,7 @@ export function atlas(root,m,{styl='B',pora=1,sezon=1,lab=false}={}){
  el(s,'h2',u?.nazwa||'Miasto Dobra')
  const metry=el(s,'div','','bm-metry')
  if(znane){
-  el(metry,'strong',km(z.metry)+' / '+km(z.celM))
+  el(metry,'strong',km(z.metry)+' / '+km(z.celM)+(Number.isFinite(z.procent)?' · '+Math.floor(z.procent)+'%':''))
   el(metry,'span',p===1?'Ukończono':km(z.celM-z.metry)+' do celu')
  }else el(metry,'span',u?'Wynik wspólny jest niedostępny.':'Brak aktywnej ulicy.')
  if(m.wklad)el(metry,'strong','Twój wkład · '+km(m.wklad.metry))

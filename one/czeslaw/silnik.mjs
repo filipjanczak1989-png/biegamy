@@ -226,6 +226,13 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       const mojePref=q.osobowosc==='asystent'&&cel===null&&osobiste?pref.aktualne(k):{}
       // Osobowość: ustawienia osoby plus prośby „na dziś” z tej rozmowy. Trener i recepcja mają ustawienia domyślne i tylko prośby na dziś.
       const kluczNastroju=kluczStylu(k),nastroj=nastroje.wez(kluczNastroju)??{chwila:{},odZartu:Infinity,odWstepu:Infinity,ostatniWstep:null,cisza:0}
+      // Tylko następna osobna wiadomość w tej samej rozmowie. Zużyj przed
+      // pierwszym await, żeby dwa potwierdzenia nie dostały dwóch dowcipów.
+      const kontekstZartu=JSON.stringify([sesja?.id??sesja,k.rola,q.osobowosc,powierzchnia,miejsce,osobiste,cel])
+      const potwierdza=/^potwierdzam jeden dowcip[.!]?$/.test(plaski(mowa.trim()))
+      const wyjatek=potwierdza&&nastroj.pytanie===kontekstZartu&&zegar()-nastroj.czas<=120000
+      delete nastroj.pytanie
+      let pytanie=null
       const ziarno=k.konto+dzis+q.tekst
       let U=ustawienia(mojePref,nastroj.chwila),trudna=null,zBolu=false
       // Jedno pytanie przez wszystkie warstwy reguł. T: zdanie kanoniczne (jezyk.mjs). oryginal: słowa człowieka, dla nazw własnych i modelu.
@@ -296,12 +303,21 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
             else nastroj.chwila={...nastroj.chwila,bezZartow:true}
             U=ustawienia(osobista&&osobiste?pref.aktualne(k):mojePref,nastroj.chwila)
             wczesna={tresc:'Przyjąłem, ten nie wyszedł. Przystopuję z żartami.',zrodlo:'brak'}
-          }else if(prosbaOZart(T)){
-            // Dowcip na wyraźną prośbę, za każdym razem inny. Chwilę po objawie albo trudnym wyznaniu Wiesław odkłada go na później.
-            const d=nastroj.cisza>0?null:dowcip(zarty.ostatnie(k),ziarno)
-            if(d)zarty.zapisz(k,d.id)
-            // Wyłączone żarty zostają wyłączone: Wiesław mówi to na głos, zanim spełni prośbę o ten jeden.
-            wczesna=d?{tresc:(U.humor===0?'Żarty masz wyłączone i tak zostaje. Skoro prosisz, to jeden: ':'')+d.tresc,zrodlo:'brak',zartRozmowy:d.id}:{tresc:'Dowcip poczeka. Najpierw to, o czym przed chwilą była mowa.',zrodlo:'brak'}
+          }else if(prosbaOZart(T)||potwierdza){
+            if(!osobiste){
+              wczesna={tresc:'O dowcip poproś w prywatnej rozmowie w One.',zrodlo:'brak'}
+            }else if(nastroj.cisza>0){
+              wczesna={tresc:'Dowcip poczeka. Najpierw to, o czym przed chwilą była mowa.',zrodlo:'brak'}
+            }else if(potwierdza&&!wyjatek){
+              wczesna={tresc:'Nie czekam teraz na potwierdzenie. Jeśli chcesz, poproś o dowcip.',zrodlo:'brak'}
+            }else if(U.humor===0&&!wyjatek){
+              pytanie=kontekstZartu
+              wczesna={tresc:'Żarty masz wyłączone. Tylko ten jeden? Napisz „Potwierdzam jeden dowcip”. Ustawienie zostanie bez zmian.',zrodlo:'brak'}
+            }else{
+              const d=dowcip(zarty.ostatnie(k),ziarno)
+              if(d)zarty.zapisz(k,d.id)
+              wczesna=d?{tresc:d.tresc,zrodlo:'brak',zartRozmowy:d.id}:{tresc:'Na razie skończyły mi się dowcipy.',zrodlo:'brak'}
+            }
           }else if(osobista){
             // Po trudnej chwili zwykła rozmowa też jest bez żartu.
             const porownanie=osobiste&&powierzchnia==='one'?await tygodnie(oryginal,daj):null
@@ -506,7 +522,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         const ton=tonAnalizy(U,wynik,nastroj,ziarno)
         if(ton)wynik.wstep=ton
       }
-      nastroje.zapisz(kluczNastroju,{alarm:Boolean(wynik.pilne||nastroj.alarm&&nastroj.cisza>1),cialo:zBolu||['choroba','odzywianie'].includes(trudna)?'objaw':nastroj.cisza>1&&nastroj.cialo||(trudna==='przemeczenie'?'zmeczenie':null),cisza:trudna||zBolu?CISZA_PO_TRUDNEJ:Math.max(0,(nastroj.cisza??0)-1),chwila:nastroj.chwila,odZartu:zart||zartRozmowy?0:nastroj.odZartu+1,odWstepu:wynik.wstep?0:nastroj.odWstepu+1,ostatniWstep:wynik.wstep??nastroj.ostatniWstep})
+      nastroje.zapisz(kluczNastroju,{alarm:Boolean(wynik.pilne||nastroj.alarm&&nastroj.cisza>1),cialo:zBolu||['choroba','odzywianie'].includes(trudna)?'objaw':nastroj.cisza>1&&nastroj.cialo||(trudna==='przemeczenie'?'zmeczenie':null),cisza:trudna||zBolu?CISZA_PO_TRUDNEJ:Math.max(0,(nastroj.cisza??0)-1),pytanie:trudna||zBolu||odpowiedzi.length!==1?null:pytanie,chwila:nastroj.chwila,odZartu:zart||zartRozmowy?0:nastroj.odZartu+1,odWstepu:wynik.wstep?0:nastroj.odWstepu+1,ostatniWstep:wynik.wstep??nastroj.ostatniWstep})
       emocje.set(wynik,emocjaWieslawa({wynik,sygnaly,zart:zart??(zartRozmowy?{ton:'lekki'}:null),trudna,bol:zBolu,u:U}))
       // Odpowiedź, która użyła danych o zdrowiu (sen, HRV, tętno, posiłki), nie trafia do pamięci rozmów: po cofnięciu zgody
       // nie zostaje po niej streszczenie, które trzeba by odszukać i skasować.
