@@ -28,3 +28,10 @@ runs:
       shell: bash
       working-directory: badany
       run: sudo env "PATH=$PATH" HOME=/root TZ="$TZ" BM_CHROMIUM="$BM_CHROMIUM" node one/odbior-srodowisko.mjs
+    # Próby bez sieci chodzą w osobnej przestrzeni użytkowników. Root nie wejdzie w niej do katalogu, który należy do innego konta, a cały katalog domowy maszyny do niego należy.
+    - name: Miejsce, do którego próby mają dostęp
+      shell: bash
+      run: |
+        sudo mkdir -p /srv/logi
+        sudo mv badany /srv/badany
+        sudo chown -R root:root /srv/badany

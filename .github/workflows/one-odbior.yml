@@ -60,15 +60,18 @@ jobs:
           fetch-depth: 0
       - uses: ./narzedzia/.github/odbior/srodowisko
       - name: Wszystkie bramki wydania
-        working-directory: badany
-        run: sudo env "PATH=$PATH" HOME=/root TZ="$TZ" BM_CHROMIUM="$BM_CHROMIUM" node one/convergence/kandydat.mjs --logi "$RUNNER_TEMP/logi"
+        working-directory: /srv/badany
+        run: sudo env "PATH=$PATH" HOME=/root TZ="$TZ" BM_CHROMIUM="$BM_CHROMIUM" node one/convergence/kandydat.mjs --logi /srv/logi
       - if: ${{ !cancelled() }}
-        run: sudo chmod -R a+rX "$RUNNER_TEMP/logi"
+        run: sudo chmod -R a+rX /srv/logi
+      - name: Szczegóły tego, co nie przeszło
+        if: ${{ failure() }}
+        run: node narzedzia/.github/odbior/szczegoly.mjs /srv/logi
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
           name: logi-odbior
-          path: ${{ runner.temp }}/logi
+          path: /srv/logi
           retention-days: 14
 
   usterki:
@@ -92,14 +95,12 @@ jobs:
           fetch-depth: 0
       - uses: ./narzedzia/.github/odbior/srodowisko
       - name: Zestaw celowych błędów
-        run: |
-          mkdir -p "$RUNNER_TEMP/logi"
-          sudo env "PATH=$PATH" HOME=/root TZ="$TZ" BM_CHROMIUM="$BM_CHROMIUM" node narzedzia/.github/odbior/zestaw.mjs "$PWD/badany" ${{ matrix.nr }} "$RUNNER_TEMP/logi/zestaw-${{ matrix.nr }}.log"
+        run: sudo env "PATH=$PATH" HOME=/root TZ="$TZ" BM_CHROMIUM="$BM_CHROMIUM" node narzedzia/.github/odbior/zestaw.mjs /srv/badany ${{ matrix.nr }} /srv/logi/zestaw-${{ matrix.nr }}.log
       - if: ${{ !cancelled() }}
-        run: sudo chmod -R a+rX "$RUNNER_TEMP/logi"
+        run: sudo chmod -R a+rX /srv/logi
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
         with:
           name: logi-usterki-${{ matrix.nr }}
-          path: ${{ runner.temp }}/logi
+          path: /srv/logi
           retention-days: 14
