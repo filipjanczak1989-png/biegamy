@@ -45,6 +45,7 @@ function czescFormy(r,f,cel,{el,przycisk},otworz){
   }
   if(f.braki.length){
     const d=el(b,'details')
+    d.open=f.stan==='braki'
     el(d,'summary','Czego brakuje · '+f.brakow)
     for(const x of f.braki)el(d,'p',dzienPl(x.dzien)+' · '+({rodzaj:'trening bez rodzaju',czas:'trening bez czasu',plan:'trening z planu bez informacji, czy się odbył'})[x.co])
     if(f.brakow>f.braki.length)el(d,'p','i '+(f.brakow-f.braki.length)+' wcześniejszych')

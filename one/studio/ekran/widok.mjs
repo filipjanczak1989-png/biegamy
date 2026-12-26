@@ -53,6 +53,7 @@ export async function studioOs(panel,{operator=false}={}){
   async function idz(nazwa,nowy=null){
     if(sygnal.aborted)return
     teraz=nazwa;arg=nowy
+    panel.tutaj?.(()=>idz(teraz,arg))
     if(!operator)o=await os('obiekt')
     const x=lista().find(e=>e[0]===nazwa)??lista()[0],m=await import('/studio/'+x[1]+'.mjs')
     if(sygnal.aborted)return

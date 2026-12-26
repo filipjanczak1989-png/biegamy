@@ -2,6 +2,8 @@ import {share} from './design3/share.mjs'
 import {celTygodnia} from '/cele.mjs'
 import {prosbaOZgode} from '/odczucia.mjs'
 import {pusty} from '/signature.mjs'
+// Miejsce, które „Sprawdź teraz” czyta od nowa po chwilowej przerwie w sieci.
+let tutaj=pokaz
 async function sekcja(typ,cel=null,od=null){
   const {widok}=await import('/widok.mjs')
   async function uruchom(nazwa,d){
@@ -15,6 +17,7 @@ async function sekcja(typ,cel=null,od=null){
   }
   zamknijModul()
   otwarty=new AbortController()
+  tutaj=()=>sekcja(typ,cel,od)
   await widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal:otwarty.signal,od,generator:generatorPlanu,doWorld,studio:maStudioOs&&'studio' in root.dataset?studioOs:null})
 }
 // World otwarty z innego miejsca niż ekran startowy („Dziś”, rozmowa z Wiesławem) dostaje ten sam plan dnia.
@@ -32,7 +35,8 @@ const maStudioOs=globalThis.document?.documentElement?.hasAttribute('data-studio
 async function studioOs(){
   zamknijModul()
   otwarty=new AbortController()
-  await (await import('/studio/widok.mjs')).studioOs({root,el,przycisk,api,pokaz,sygnal:otwarty.signal,
+  tutaj=studioOs
+  await (await import('/studio/widok.mjs')).studioOs({root,el,przycisk,api,pokaz,sygnal:otwarty.signal,tutaj:f=>{tutaj=f},
     rozmowa:document.documentElement.hasAttribute('data-czeslaw')&&['zawodnik','trener','wlasciciel','pracownik'].includes(root.dataset.rola)?()=>sekcja('Wiesław'):null},{operator:root.dataset.rola==='operator'})
 }
 let otwarty
@@ -46,6 +50,7 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
   const sterowanie=new AbortController()
   otwarty=sterowanie
   const sygnal=sterowanie.signal
+  tutaj=pokaz
   root.replaceChildren()
   root.dataset.ekran=nazwa
   root.classList.add('modul')
@@ -400,10 +405,20 @@ async function wykonaj(akcja){
   stan.textContent='Aktualizuję…'
   root.inert=pasek.inert=true
   if(skroty)skroty.inert=true
+  const nr=generacja
+  let przerysowany=false
+  const zmiany=lokalny?null:new MutationObserver(l=>{przerysowany||=l.some(z=>z.removedNodes.length>0)})
+  zmiany?.observe(root,{childList:true,subtree:true})
   try{
     const komunikat=await akcja()
     stan.textContent=typeof komunikat==='string'?komunikat:''
   }catch(e){
+    // Zgubiona odpowiedź nie zabiera ekranu ani tego, co ktoś wpisał. Warunki: nic nie zostało jeszcze przerysowane i serwer potwierdza ten sam dostęp.
+    if(zmiany&&brakSieci(e)&&nr===generacja&&!przerysowany&&sesja&&await Promise.race([tenSamDostep(),new Promise(ok=>setTimeout(ok,6000,false))])){
+      stan.textContent='Połączenie na chwilę zniknęło i nie wiem, czy to się zapisało. Sprawdź, zanim spróbujesz drugi raz. '
+      przycisk(stan,'Sprawdź teraz',async()=>{await tutaj();return 'To jest stan zapisany na serwerze.'})
+      return
+    }
     wyczysc()
     stan.textContent=lokalny?(e.message==='409'?'Zmienił się dzień lub stan zapisu. Odśwież widok.':'Nie można odczytać danych. Sprawdź pamięć i odśwież widok.'):({'429':'Osiągnięto dzienny limit. Spróbuj jutro.','404':'Ta treść nie jest już widoczna.','428':'Ten zapis wymaga Twojej zgody na dane o zdrowiu. Zdecydujesz w Moim koncie, w zakładce Dane o zdrowiu.','503':'Nie można potwierdzić stanu próby. Sprawdź lokalny zapis i uruchom serwer ponownie.','401':'Sesja wygasła. Wybierz konto testowe.','403':'Brak dostępu do tej operacji.','409':'Dane się zmieniły lub przekroczono limit. Odśwież widok.','400':'Sprawdź dane formularza.','500':'Coś zepsuło się po stronie serwera, a nie w Twoich danych. Zanim powtórzysz, sprawdź, czy zmiana już się zapisała.',...(beta?bledyBety:{})})[e.message]??(beta?'Serwer':'Serwer lokalny')+' nie odpowiada. Sprawdź stan przed ponowieniem.'
     if(e.message==='401'){
@@ -414,7 +429,7 @@ async function wykonaj(akcja){
     const karta=pusty(root,{znak:'uwaga',tytul:'Nie udało się dokończyć',...(e.numer?{tekst:'Numer zgłoszenia: '+e.numer+'. Podaj go, gdy będziesz pisać o tym problemie. Nie mówi nic o Tobie.'}:{})})
     przycisk(karta,'Odśwież',()=>sesja?pokaz():wejscie())
     if(!lokalny)przycisk(karta,beta?'Zaloguj się':'Wybierz konto',wejscie)
-  }finally{root.setAttribute('aria-busy','false');blokada=false;root.inert=pasek.inert=false;if(skroty)skroty.inert=false}
+  }finally{zmiany?.disconnect();root.setAttribute('aria-busy','false');blokada=false;root.inert=pasek.inert=false;if(skroty)skroty.inert=false}
 }
 // Sesja otwarta na stronie logowania. Przekazujemy ją raz, w tej samej karcie, i od razu kasujemy.
 function przekazana(){
@@ -800,7 +815,8 @@ async function wejscieModeracji(){
 // Liczba, którą obsługa widzi na ekranie, idzie z poleceniem. Drugie kliknięcie nie doda karnetu jeszcze raz.
 function karnet(k){
   const d=el(root,'details','','karnet')
-  el(d,'summary','Wejścia na karnecie · '+k.wejscia)
+  // Karnety prowadzi Studio OS. Te wejścia to osobny, starszy licznik, a zero nie znaczy, że klient nie ma wstępu.
+  el(d,'summary',(maStudioOs?'Pojedyncze wejścia poza karnetem · ':'Wejścia na karnecie · ')+k.wejscia)
   const r=el(d,'div','','wiersz')
   const pole=el(el(r,'label','Liczba wejść'),'input')
   pole.type='number'
@@ -876,7 +892,7 @@ async function studio(k){
   miara(m,'Pakiet',s.pakiet)
   if(wl&&!lokalny)(await import('/widok-startu.mjs')).krokiStudia(el(root,'div','','sig-centrum'),s,{wykonaj,pokazMiejsce:q=>{const d=root.querySelector(q)??root.querySelector('.nowe-zajecia');if(d){d.open=true;d.scrollIntoView({block:'start'})}}})
   if(s.obsluga){
-    const kto=s.klienci.length?lista(root,'Klient',s.klienci.map(x=>[x.id,x.nazwa+' · wejścia '+x.wejscia])):null
+    const kto=s.klienci.length?lista(root,'Klient',s.klienci.map(x=>[x.id,x.nazwa+(maStudioOs&&!x.wejscia?'':' · wejścia '+x.wejscia)])):null
     if(kto){
       if(s.klienci.some(x=>x.id===wybrany)) kto.value=wybrany
       kto.onchange=()=>{wybrany=kto.value;wykonaj(pokaz)}
@@ -1217,6 +1233,7 @@ async function importy(){
 }
 async function pokaz(){
   wyczysc()
+  tutaj=pokaz
   if(lokalny){
     const {telefon}=await import('./telefon.mjs')
     return telefon({root,el,przycisk,lista,api,pokaz,pokazModul,tydzien})

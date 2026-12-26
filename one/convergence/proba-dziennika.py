@@ -421,7 +421,7 @@ def forma_i_analiza(tr, a):
         w = polecenie(a, 'zapiszAktywnosc', {'id': str(n + 1).zfill(32), 'wersja': 0, 'rodzaj': 'Rower', 'dzien': (dzis - timedelta(days=n)).isoformat(), 'minuty': 40 + n % 3 * 10, 'metry': None})
         assert w['s'] == 200, w
     expect(ekran(a)).to_have_attribute('data-forma', 'braki')
-    a.get_by_text('Czego brakuje').click()
+    expect(a.locator('[data-forma] details').first).to_have_attribute('open', '')
     foto(a, 'forma-braki')
     braki = polecenie(a, 'analiza', {})['j']['forma']['braki']
     assert braki
