@@ -80,7 +80,7 @@ Testy `migracja-*` i część `rc3-*` bez PostgreSQL są pomijane. To brak prób
 
 Na Linuksie World rysował procesor, więc te liczby nic nie mówią o komputerze Filipa. Pomiar należy do Ciebie.
 
-1. Jezioro Świetlik, okno 1280 × 720, jakość zostaw taką, jaką World wybierze sam. Zapisz nazwę profilu. Dla UHD 605 powinien to być najniższy.
+1. Jezioro Świetlik, okno 1280 × 720, jakość zostaw taką, jaką World wybierze sam. Zapisz nazwę profilu z ustawień widoku. Dla tej karty powinien to być „Intel UHD 605”. Gdy przeglądarka ukrywa nazwę karty, wybierz go ręcznie i zapisz, że tak było.
 2. Przebiegnij 800 m bez przerwy. Trzy razy zapisz liczbę klatek z prawego dolnego rogu: po starcie, w połowie, przed metą. Zapisz też, ile razy World sam się zatrzymał i pokazał „Wznów”.
 3. To samo na pełnym ekranie, a potem jeszcze raz w dużym klubie, przy działającej Mapie w drugim oknie.
 4. Wiesław w rozmowie: czy rusza się płynnie. Pod oknem rozmowy „Postać na tym urządzeniu” pokaże, że da się go zatrzymać albo wyłączyć.
@@ -91,9 +91,11 @@ Na Linuksie World rysował procesor, więc te liczby nic nie mówią o komputerz
 | poniżej 25 klatek, ale bez zatrzymań | działa, wraca do World jako praca nad wydajnością |
 | choć jedno zatrzymanie bez dotykania komputera | usterka, zapisz moment i profil |
 
+„Automatyczna jakość” w ustawieniach widoku sama ujmuje szczegółów, gdy obraz zwalnia. Zrób jeden przebieg z nią i jeden bez niej, tą samą trasą. Dłuższy opis pomiaru od zespołu World: `one/world/QA-PI.md`.
+
 Limitu 500 ms nie zmieniaj, także na próbę. To zabezpieczenie biegnącego człowieka.
 
-W World jakość nazywa się po polsku. W poleceniach zostają nazwy techniczne: Najlżejsza to `Potato`, Niska `Low`, Średnia `Medium`, Wysoka `High`, Najwyższa `Ultra`.
+W World jakość nazywa się po polsku. W poleceniach zostają nazwy techniczne: Najlżejsza to `Potato`, Intel UHD 605 to `UHD605`, Niska `Low`, Średnia `Medium`, Wysoka `High`, Najwyższa `Ultra`.
 
 Pomiar z terminala, gdy chcesz porównać profile: `python -B one/world/qa/bench.py "$env:TEMP\world-wyniki" 1280 720 Potato Low Medium`, ze zmienną `BM_CHROMIUM` ustawioną na Chrome. Wyniki trafiają poza folder wydania, więc zostaje on nietknięty. Pierwsza linia mówi, jaka karta rysowała. Gdy stoi tam SwiftShader albo Basic Render, to nie jest pomiar karty.
 

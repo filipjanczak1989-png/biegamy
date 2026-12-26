@@ -162,13 +162,13 @@ Wszystko poniżej działa w laboratorium, na zmyślonych ludziach. Stany macierz
 
 | Część | Teraz | Dowód |
 |---|---|---|
-| Jeden Wiesław | Jedno imię, jeden charakter, jedne ustawienia i jedna postać w rozmowie, na ekranach pracy, w World, w Studio OS i na lustrze. Dwanaście stanów wynika ze zdarzeń. Na wspólnym ekranie nikt nie wyczyta z twarzy, że chodziło o zdrowie | `czeslaw/JEDEN-WIESLAW.md`, próba `postac`, `imie.test.mjs` |
+| Jeden Wiesław | Jedno imię, jeden charakter, jedne ustawienia i jedna postać w rozmowie, na ekranach pracy, w World, w Studio OS i na lustrze. Dwanaście stanów wynika ze zdarzeń. Na wspólnym ekranie nikt nie wyczyta z twarzy, że chodziło o zdrowie. „Mów krócej” i „bez żartów” działają od razu, a na stałe zapisuje je osoba | `czeslaw/JEDEN-WIESLAW.md`, próba `postac`, `imie.test.mjs` |
 | Inteligencja sportowa | Fakty, hipoteza, rada i granice osobno, także bez okrążeń z zegarka. Trener pyta po imieniu („Jak idzie Ani?”) i dostaje to, co przy jej karcie | `czeslaw-trening.test.mjs`, `czeslaw-osoby.test.mjs`, `dokumenty/WIESLAW-EGZAMIN-2.md` |
-| Zmiany planu z rozmowy | Skrócenie, wydłużenie, zamiana, przesunięcie i usunięcie jako propozycja. Zapisuje dopiero człowiek, a serwer sprawdza zgodę w tej chwili | `czeslaw-zmiany-planu.test.mjs` |
+| Zmiany planu z rozmowy | Skrócenie, wydłużenie, zamiana, przesunięcie i usunięcie jako propozycja. Zapisuje dopiero człowiek, a serwer sprawdza zgodę w tej chwili. Zanim powstanie propozycja, można zamianę przymierzyć i zobaczyć tydzień po niej | `czeslaw-zmiany-planu.test.mjs`, `czeslaw-wariant.test.mjs` |
 | Nowy wygląd Wiesława | CZĘŚCIOWO. Droga od paczki do ekranu działa, z podglądem przed decyzją. W wydaniu zostaje dotychczasowy rysunek, dopóki Filip i Kasia nie wybiorą nowego | `czeslaw/INTEGRACJA-ALIVE.md` część 9A, próba `postac-paczka` |
 | Jeden kalendarz, także u zawodnika | Plan, starty, zajęcia, konsultacje i rezerwacje w tym samym widoku u trenera i zawodnika. Osadzone okno z dawnej aplikacji zniknęło | `kalendarz-osoby.test.mjs`, próba `kalendarz` |
 | Studio OS Flagship | Duży klub: 500 klientów, 26 osób zespołu, dziewięć ról, serwis, kasa, relacje, siła, Arena, Smart Mirror. Maszyny i kwoty są symulowane | `dokumenty/FLAGSHIP-RAPORT.md`, próby `flagship`, `silownia`, `lustro` |
-| World 4 | Sześć środowisk, wyprawy, wyzwanie dnia i Arena w jednym świecie, z jednym zegarem i jednym źródłem stanu treningu. Limit 500 ms bez zmian | `world/LIVING-WORLD.md`, próby `--world`, `world-wyprawa`, `arena` |
+| World 4 | Sześć środowisk, wyprawy, wyzwanie dnia i Arena w jednym świecie, z jednym zegarem i jednym źródłem stanu treningu. Cele odcinków z planu widać w trakcie biegu, a po powrocie liczbę ukończonych. Osobny profil obrazu dla Intel UHD 605. Limit 500 ms bez zmian | `world/LIVING-WORLD.md`, `world/QA-PI.md`, próby `--world`, `world-wyprawa`, `world-plan`, `arena` |
 | Jedna historia | Osiemnaście kroków od planu trenera po restart serwera, w jednej próbie, ze zgubionymi odpowiedziami i bez podwójnych zapisów | próba `jedna-historia` |
 | Zgubiona odpowiedź, zły formularz i cudzy zapis | Ekran i wpisany tekst zostają, a obok jest droga do stanu z serwera | próby `dziennik` i `jedna-historia` |
 | Galeria i film | Powstają jedną komendą z działającej aplikacji | `zywe/galeria.py`, `zywe/film-one.py`, `zywe/film.py` |

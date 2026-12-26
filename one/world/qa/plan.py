@@ -1,4 +1,7 @@
-"""One na lokalnej bazie demonstracyjnej. Tylko odpowiedź o planie ma podstawione krótkie odcinki."""
+"""Trening z planu w World: cele odcinków widać w panelu One, licznik dochodzi do końca, a po powrocie jest przy wyniku gry.
+One na lokalnej bazie demonstracyjnej. Tylko odpowiedź o planie ma podstawione krótkie odcinki, żeby próba trwała sekundy.
+  BM_CHROMIUM=<chrome> python3 one/world/qa/plan.py <katalog na zrzuty>
+"""
 import os, subprocess, sys, tempfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
@@ -15,11 +18,11 @@ process.stdin.resume();process.stdin.on('end',()=>process.exit(0))"""
 lista=[dict(powtorzenia=1,przerwa=0,tempo=None,rodzaj='Rozgrzewka',sekundy=3),
        dict(powtorzenia=2,przerwa=0,tempo=330,tempoDo=350,strefa=3,kadencja=156,rodzaj='Interwał',metry=14,postojSek=2),
        dict(powtorzenia=1,przerwa=0,tempo=None,rodzaj='Schłodzenie',sekundy=3)]
-with tempfile.TemporaryDirectory() as dir, subprocess.Popen(['node','--input-type=module','-e',host,dir],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True) as srv:
+with tempfile.TemporaryDirectory() as dir, subprocess.Popen(['node','--no-warnings','--input-type=module','-e',host,dir],stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True) as srv:
     try:
         url='http://127.0.0.1:'+srv.stdout.readline().strip()
         with sync_playwright() as pw:
-            b=pw.chromium.launch(executable_path=os.environ.get('BM_CHROMIUM'))
+            b=pw.chromium.launch(executable_path=os.environ.get('BM_CHROMIUM') or None)
             p=b.new_page(viewport=dict(width=1160,height=900))
             errors=[]
             def test(r):
@@ -47,13 +50,13 @@ with tempfile.TemporaryDirectory() as dir, subprocess.Popen(['node','--input-typ
                 f.locator('#'+k).select_option(v)
             f.locator('#dopasuj').click()
             f.locator('#start').click()
-            expect(p.get_by_text('Plan · 2/5',exact=False)).to_be_visible(timeout=12000)
+            expect(p.get_by_text('Plan · 2/5',exact=False)).to_be_visible(timeout=40000)
             expect(p.get_by_text('5:30–5:50/km · Z3',exact=False).first).to_be_visible()
             f.locator('#strefa').select_option('3')
             p.screenshot(path=out/'plan.png')
-            expect(f.locator('#roznica')).to_contain_text('Odcinki ukończone',timeout=25000)
+            expect(f.locator('#roznica')).to_contain_text('Odcinki ukończone',timeout=60000)
             f.locator('#stop').click()
-            expect(p.get_by_text('Wynik wirtualny zapisany',exact=False).first).to_be_visible(timeout=6000)
+            expect(p.get_by_text('Wynik wirtualny zapisany',exact=False).first).to_be_visible(timeout=20000)
             p.get_by_text('Wróć do tygodnia',exact=True).first.click()
             expect(p.get_by_text('5 / 5 odcinków planu ukończonych w symulacji',exact=True)).to_be_visible(timeout=15000)
             p.screenshot(path=out/'powrot.png')

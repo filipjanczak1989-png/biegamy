@@ -389,8 +389,8 @@ $('dopasuj').onclick=()=>{
   },0)
   const n=Math.max(1,Math.min(50,Math.ceil(metry/800)))
   wybierzDroge(Array.from({length:n},(_,i)=>($('szlak').selectedIndex+i)%6))
-  napis('info','Trasa '+n*800+' m · szacunek przy '+predkosc+' m/s w częściach czasowych i postoju bez ruchu.'+
-    (metry>40000?' Limit 40 km. Plan może wykraczać poza trasę.':''))
+  napis('info','Trasa '+n*800+' m, tyle mniej więcej zajmie plan. Odcinki na czas liczę po '+predkosc+' m/s.'+
+    (metry>40000?' Dłuższej niż 40 km nie ma, więc końcówka planu może się nie zmieścić.':''))
 }
 // Ostatni wybór wygrywa: inny sektor albo inna długość wyprawy unieważnia wpisaną trasę, zamiast blokować start.
 function bezWlasnejTrasy(){

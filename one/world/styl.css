@@ -311,6 +311,8 @@ footer{background:linear-gradient(transparent,#07070ab3);box-sizing:border-box}
 #alarm:not([hidden]){position:fixed;z-index:6;top:44%;left:50%;transform:translate(-50%,-50%);width:max-content;max-width:78vw;background:#131820;color:#fff;padding:1em;border-left:4px solid #ff8f35;border-radius:8px;pointer-events:none}
 #potem{font-size:.82rem;color:#ffe1bc}
 #potem:empty{display:none}
+/* Na najwęższym telefonie wybór drogi ma pierwszeństwo przed zapowiedzią następnego odcinka. */
+@media(max-width:380px){.gra:has(#rozwidlenie:not([hidden])) :is(#potem,#okolica){display:none}}
 @media(max-width:640px) and (max-height:560px){
  #zegar:has(#potem:not(:empty)) #okolica{display:none}
  #potem{font-size:.72rem}

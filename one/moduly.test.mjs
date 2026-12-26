@@ -100,7 +100,7 @@ test('moduł w ramce nie ma dostępu do sieci, urządzeń ani danych poza tym, c
 test('odbiór całości nie czeka na próby modułu niedopuszczonego, a na pozostałe tak',()=>{
   assert.deepEqual(pozaOdbiorem(),{testy:[],proby:[]},'dziś żaden moduł z próbami nie jest obok')
   const bez=id=>pozaOdbiorem(MODULY.map(m=>m.id===id?{...m,stan:'niedopuszczony'}:m))
-  assert.deepEqual(bez('world'),{testy:['one/world/test.mjs'],proby:['--world','world-wyprawa']})
+  assert.deepEqual(bez('world'),{testy:['one/world/test.mjs'],proby:['--world','world-wyprawa','world-plan']})
   assert.deepEqual(bez('czeslaw-prowadzenie'),{testy:['one/next/test.mjs'],proby:[]})
   const zwykla=lista([])
   assert.deepEqual(zwykla,['tests/*.test.js','one/*.test.mjs','one/world/test.mjs','one/next/test.mjs'])

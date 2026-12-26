@@ -11,7 +11,7 @@ const NEXT={wlasciciel:'zespół Wiesława',galaz:'codex/czeslaw-next-1.0',commi
 export const MODULY=Object.freeze([
   // Mechanika, wyprawy i wznowienia z codex/universe-4 (4be098d4), sześć środowisk i obraz z codex/world-living-world, złożone w jedną scenę.
   {id:'world',nazwa:'World',stan:'laboratorium',wlasciciel:'Astra Cloud III (świat), Astra Cloud I (mechanika)',galaz:'codex/world-living-world',commit:'76aebc90edc7c4c7c9bba3c34be65ccb3080a067',
-    czyta:'opis dnia z planu i długości jego odcinków, bez danych osoby',zapisuje:'wynik wirtualny na koncie zawodnika',polecenia:['wynikGry'],testy:['one/world/test.mjs'],proby:['--world','world-wyprawa'],
+    czyta:'opis dnia z planu i długości jego odcinków, bez danych osoby',zapisuje:'wynik wirtualny na koncie zawodnika',polecenia:['wynikGry'],testy:['one/world/test.mjs'],proby:['--world','world-wyprawa','world-plan'],
     adresy:['index.html','start.mjs','gra.mjs','trasy.mjs','swiat.mjs','postac.mjs','portret.mjs','styl.css','atlas.mjs','jezioro.mjs','zycie.mjs','kolekcja.mjs','audio-world.mjs','wieslaw.webp','lokalne.mjs','three.module.js','three.core.js','logo.png'].map(n=>'/world/'+n)},
   {id:'czeslaw-next',nazwa:'Wiesław Next',stan:'laboratorium',...NEXT,czyta:'nic',zapisuje:'nic',polecenia:[],testy:[],proby:[],adresy:['/next.html']},
   {id:'czeslaw-prowadzenie',nazwa:'Wiesław prowadzi ćwiczenia',stan:'dopuszczony',...NEXT,czyta:'mobilność z planu i trening wizyty w studiu',zapisuje:'potwierdzone powtórzenia, przez zwykłe polecenia One',polecenia:[],testy:['one/next/test.mjs'],proby:[],

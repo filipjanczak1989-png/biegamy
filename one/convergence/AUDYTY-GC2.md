@@ -21,7 +21,7 @@ Cztery odbiory, jeden rejestr. „Zrobione” znaczy: błąd odtworzony, poprawi
 | GC-06 | „Jak usunąć historię rozmowy?”, „Kto widzi mój plan?” | zrobione, odpowiedź prowadzi do Mojego konta | tamże |
 | GC-07 | Zawroty głowy nie zatrzymywały wysiłku wprost | zrobione w kodzie. Treść zdań o objawach czeka na lekarza albo ratownika | `one/czeslaw-objawy.test.mjs` |
 | GC-08 | Zajęcia prowadzone w innej roli nie stoją w kalendarzu zawodnika | **decyzja Dyrektora**: ostrzegać o kolizji między własnymi rolami czy nie | niżej |
-| GC-09 | World bez karty graficznej: 8 klatek i 35 wznowień pod obciążeniem | częściowo. 9600 m przejechane w 1045 s, mediana 38 klatek. Pełny obraz da dopiero UHD 605 Dyrektora | `one/world`, `PAKIET-WINDOWS.md` |
+| GC-09 | World bez karty graficznej: 8 klatek i 35 wznowień pod obciążeniem | częściowo. 9600 m przejechane w 1045 s, mediana 38 klatek. Od 26 grudnia ta karta ma własny profil obrazu, a World sam ujmuje szczegółów, zanim obraz zwolni. Pełny obraz da dopiero UHD 605 Dyrektora | `one/world`, `one/world/QA-PI.md`, `PAKIET-WINDOWS.md` |
 | GC-10 | Na 390 px nie widać, w jakiej roli jesteś | zrobione. Rola stoi w całej szerokości ekranu | `one/signature.css` |
 | GC-11, GC-12 | Dwie próby World zależne od obciążenia | zrobione w pomiarze. Próba notuje dystans, stan i powód pauzy przy każdym odczycie. Progu 500 ms nikt nie ruszył | `one/proba.mjs`, `one/convergence/proba-trasy.py` |
 | bez numeru | Ramka gry zniknęła raz po około 285 s | **wyjaśnione i zrobione 26 grudnia**. Dwa pytania o dostęp bez odpowiedzi zamykały cały widok, także grę. Przy obciążonym komputerze wystarczało, że serwer odpowiadał za wolno | `one/world/qa/wyprawa.py` |
@@ -81,6 +81,7 @@ Przed zamrożeniem kliknęliśmy każdy przycisk na każdym ekranie: zawodnik, t
 | Wiesław pytał „zamienić czy zostawić oba?” i nie rozumiał odpowiedzi „zamieniamy”, „oba”, „nie” ani „ok” | zrobione | `one/czeslaw-wariant.test.mjs` |
 | „Mogę to zrobić w piątek?” po rozmowie o czwartku przesuwało dzisiejszy trening | zrobione. Chodzi o ten dzień, o którym była mowa | `one/czeslaw-wariant.test.mjs` |
 | „Bez żartów” powiedziane w rozmowie nie obowiązywało w World, a zapis na stałe wymagał szukania ustawień | zrobione. Prośba działa od razu, także w World, a na stałe zapisuje ją jedno naciśnięcie | `one/convergence/proba-czeslawa.py` |
+| Na telefonie 320 px zapowiedź następnego odcinka (dostawa `64bae78c`) nachodziła na wybór drogi w World | zrobione | `one/world/qa/wyprawa.py` |
 | Jasny motyw: nagłówek Areny, zaległe kontakty i kilka przycisków były nieczytelne | zrobione, sprawdzone narzędziem axe w obu motywach i na telefonie | `one/design3/obszary.css` |
 
 ## Co zostaje otwarte
