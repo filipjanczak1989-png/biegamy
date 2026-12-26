@@ -96,7 +96,7 @@ Pełny odbiór skończył się zdaniem „KANDYDAT: komplet prób laboratoryjnyc
 | Testy | 1506 z 1590, żadnego błędu, 84 pominięte: PostgreSQL, Caddy i rzeczy tylko dla Linuksa |
 | Żywe studio | pierwsze zbudowanie 14 s, drugie otwarcie poniżej pół sekundy |
 | Przycisk w Centrum II | zaliczony |
-| Trasa Dyrektora, tydzień na wszystkich ekranach, historia osiemnastu kroków | wszystkie kroki przeszły, ale zadanie jest czerwone. Jedno zapytanie o powitanie Wiesława trwało ponad cztery sekundy i dostało odpowiedź 503, w dwóch przebiegach tak samo. Ekran sam pyta wtedy drugi raz i pokazuje „Zbieram Twoje dane…”, a próba liczy to jako błąd. Mierzę teraz, co tam trwa tak długo |
+| Trasa Dyrektora, tydzień na wszystkich ekranach, historia osiemnastu kroków | wszystkie kroki przeszły w trzech przebiegach, ale dwa są czerwone. Jedno powitanie Wiesława trwało w nich ponad cztery sekundy i dostało odpowiedź 503. Ekran sam pyta wtedy drugi raz, a próba liczy to jako błąd. Przyczyna i poprawka są niżej |
 
 **Podejścia, które nie przeszły**
 
@@ -117,7 +117,21 @@ Linux w chmurze, dwa rdzenie, 8 GB, bez karty graficznej.
 |---|---|
 | Aktualizacja jedną komendą: wydanie, żywe studio i duży klub na 500 osób | 71 s |
 | Pierwsza odprawa po starcie serwera, zawodniczka i trener naraz | 1,5 s |
-| Pozostałe | trwają, wyniki dopiszę tutaj |
+| Panel trenera, 500 zawodników | pierwsze otwarcie 2,7 s, następne 0,08 s |
+| 20 klubów, 20 000 klientów i 800 000 wejść w historii na jednym serwerze | start 4,8 s, wejście w recepcji 7 ms, pulpit 0,14 s, 709 MB pamięci |
+| 60 osób naraz na 20 miejsc | dokładnie 20 zapisów |
+| World w żywym studiu, 37 minut bez przerwy | 20 505 m, żadnej pauzy, logowanie odnowiło się trzy razy, jeden wynik |
+| World na sześciu trasach, obraz zmniejszony do 64% | od 38 do 57 klatek na sekundę |
+
+Dawne laboratorium („Zawodnik 02”) nie odnawia logowania. World zamknął się w nim po trzydziestu minutach, na 16 583 metrze. Żywe studio i Beta tego nie robią.
+
+### Poprawki po zamrożeniu
+
+Gałąź `codex/one-gc2-poprawki`, `97363247`. Wydanie zostaje bez zmian, a poprawki wchodzą do obu następnych złożeń bez konfliktu.
+
+- **Ciche zapisy.** Każde otwarcie ekranu zawodnika zapisywało od nowa wkład wszystkich uczestników ulicy: 28 synchronizacji dysku przy siedmiu osobach. Na wolnym dysku Windows zatrzymywało to serwer na pół sekundy i stąd wzięła się odpowiedź 503. Po poprawce, w pomiarze na tym samym Windows, takich postojów przy wejściach nie ma.
+- **Brakująca próba.** Jeden celowy błąd przeszedł niezauważony: nikt nie sprawdzał, czy profil osoby, która odeszła, przetrwa zapis wszystkich naraz przy starcie serwera. Kod robił to dobrze. Próba jest dopisana i wykrywa ten błąd.
+- **Długa jazda.** Nowa próba w żywym studiu, z odnowieniem logowania w trakcie.
 
 ## 7. Macierz gotowości
 
