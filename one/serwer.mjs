@@ -26,7 +26,7 @@ const podstawowe=new Map([['/heritage/ciaglosc.mjs','heritage/ciaglosc.mjs'],['/
 for(const n of ['trening','trening-tekst','widok-treningu','nauka-biegu','widok-nauki','wyscig','silownia','sprzet','widok-okresu','widok-teczki','widok-wyscigu','widok-silowni','eksport','przebieg','interwaly','widok-przebiegu','rekordy','sezon','widok-siatki','widok-sezonu','widok-rekordow','widok-trendow','widok-kalendarza-zespolu','wymiana'])podstawowe.set('/'+n+'.mjs',n+'.mjs')
 // Widoki importowane przez wspólny panel są statyczne. Dane, styl i aktywacja
 // ulic pozostają za kontrolą zywaUlica i uprawnień bieżącej sesji.
-for(const f of ['bulwar.mjs','soul.mjs','soul-city.mjs','kronika.mjs','medal.mjs','diorama.mjs','atlas.mjs','pracownia.mjs','gablota.mjs','one.css'])podstawowe.set('/miasto/'+f,'miasto/'+f)
+for(const f of ['identity.mjs','album.mjs','bulwar.mjs','soul.mjs','soul-city.mjs','kronika.mjs','medal.mjs','diorama.mjs','atlas.mjs','pracownia.mjs','gablota.mjs','one.css'])podstawowe.set('/miasto/'+f,'miasto/'+f)
 function dodajHeritage(pliki){
 for(const f of ['aparat.mjs','galeria.mjs','wspolny.mjs','ulica-scena.mjs'])pliki.set('/heritage/'+f,'heritage/'+f)
 for(const f of ['budowniczy','domek-1','domek-3','domek-5','drzewo','koparka','latarnia','osiedle','park','pierwszy-plan','plac-budowy','plac-zabaw','slupek','tablica-meta','tablica-start','walec','wzgorza','droga'])pliki.set('/assets/ulica/'+f+'.webp','../assets/ulica/'+f+'.webp')
@@ -66,7 +66,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
   const zywaUlica=ulica&&bazaHeritage&&tozsamosc?.laboratorium&&!moduly.polecenie('udzialUlica')?(Array.isArray(ulica.opis.siec)
     ?wymagany('./miasto/siec.mjs').dzielnice(bazaHeritage,{p,rodzaje,...ulica})
     :wymagany('./heritage/ulica-one.mjs').ulicaOne(bazaHeritage,{p,rodzaje,ulica:ulica.opis,znak:ulica.znak})):null
-  if(zywaUlica?.identity)for(const f of ['identity.mjs','album.mjs','identity.css'])pliki.set('/miasto/'+f,'miasto/'+f)
+  if(zywaUlica?.identity)pliki.set('/miasto/identity.css','miasto/identity.css')
   if(zywaUlica?.soul)pliki.set('/miasto/soul.css','miasto/soul.css')
   if(zywaUlica?.siec)pliki.set('/miasto/sieci.css','miasto/sieci.css')
   // Gdy tego przeliczenia nie da się zrobić, usunięcie konta i tak idzie dalej: do sumy trafi liczba z poprzedniego.
