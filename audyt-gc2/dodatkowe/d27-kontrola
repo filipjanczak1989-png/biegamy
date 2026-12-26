@@ -1,0 +1,21 @@
+(node:570860) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+["Kiedy biegnę Bieg Wiosny?","Bieg Wiosny: 2027-03-21, 10 km. Zostało 88 dni. Cel: 45:00."]
+["Kiedy mam start?","Najbliższy start: Bieg Wiosny, 2027-03-21, 10 km. Zostało 88 dni."]
+["Ile powtórzeń mam zrobić jutro?","Powtórzeń: 6. Jutro w planie: Interwały 12 km. Najpierw 3 km biegu, potem 6 × 1 km po 3:25 do 3:30/km (między nimi 200 m truchtu), na koniec 2 km biegu."]
+["Co mam jutro w planie?","Jutro w planie: Interwały 12 km. Najpierw 3 km biegu, potem 6 × 1 km po 3:25 do 3:30/km (między nimi 200 m truchtu), na koniec 2 km biegu."]
+["Jak usunąć historię rozmowy?","Historię rozmowy usuniesz przyciskiem „Usuń tę rozmowę” pod oknem rozmowy. Znika od razu i w całości. Zatwierdzone preferencje usuwasz osobno, w „Co Wiesław pamięta”. Bez usuwania rozmowa i tak znika po 30 dniach."]
+["Czy trener widzi moje tętno?","Tętno widzisz tylko Ty. Trener nie ma na to Twojej zgody. Zmienisz to w „Moje konto”, „Zgody”."]
+["Boli achilles, zmień plan","Rekomendacja: Nie biegnij z bólem: przerwij i nie nadrabiaj dziś planu. Napisz trenerowi, zanim wrócisz do treningów. Ból, który nie mija albo wraca, pokaż lekarzowi lub fizjoterapeucie. Możesz go też zapisać w „Ból i dyskomfort”. Ból w klatce piersiowej, duszność, omdlenie albo nagły, silny ból: dzwoń pod 112.\nUwaga: Nie oceniam bólu ani urazów i nie zgaduję przyczyny."]
+["Co mam jutro w planie?","Jutro w planie: Interwały 12 km. Najpierw 3 km biegu, potem 6 × 1 km po 3:25 do 3:30/km (między nimi 200 m truchtu), na koniec 2 km biegu."]
+["Czy mam gorączkę, jeśli boli kolano?","Rekomendacja: Nie biegnij z bólem: przerwij i nie nadrabiaj dziś planu. Napisz trenerowi, zanim wrócisz do treningów. Ból, który nie mija albo wraca, pokaż lekarzowi lub fizjoterapeucie. Możesz go też zapisać w „Ból i dyskomfort”. Ból w klatce piersiowej, duszność, omdlenie albo nagły, silny ból: dzwoń pod 112.\nUwaga: Nie oceniam bólu ani urazów i nie zgaduję przyczyny."]
+["Mam gorączkę, biegać?","Z treningiem się wstrzymaj. Przy chorobie organizm ma ważniejszą robotę niż bieganie. O powrocie zdecyduj z lekarzem, a ja pomogę potem poukładać plan od nowa."]
+✔ 150 pytań (1353.784582ms)
+ℹ tests 1
+ℹ suites 0
+ℹ pass 1
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1357.857128

@@ -47,3 +47,5 @@ Logs/refs9. Najnowsza widziana integracja **810e961cf81f140e1667ccbf42ddbfee5237
 ## Powtórzenie
 
 Rozpakować jako gi obok kopii gc2. Sprawdzić sha256sum -c SHA256SUMS. Na czystym SHA z narzędziami One uruchomić node one/instaluj.mjs, potem node one/convergence/kandydat.mjs --logi /nowy/katalog. Ustawić TZ=Europe/Warsaw i BM_CHROMIUM na Chromium. W gc2 wykonać node ../gi/nazwa.mjs lub python3 ../gi/ekrany.py motyw. Dla nowych SHA użyć odbierz.sh w świeżej kopii i nowym katalogu, a osobno powaga, osoba i charakter, ton dla II. Dla pamięci node gi/pamiec.mjs zlozenie nowy. Do testów wymagane repozytorium z historią i narzędzia bramki. Dowody przeglądać bez nadpisywania ich skryptami, użyć kopii roboczej. W galeriach przed i poI pokazano e0849e72 i 810e961c, oba sprzed zmian audytorki.
+
+**Aktualizacja** po refs9. Uzupełniający odbiór d27d8906 i e4068702 opisano na końcu KARTA-WIESLAW.md. Żadna z tych prób nie zastępuje nominacji.

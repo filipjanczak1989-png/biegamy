@@ -1,0 +1,136 @@
+(node:540618) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ niezależne karty po odwołaniu i odnowieniu zgody nie wykonują wcześniejszych zapisów (965.251625ms)
+✖ spóźniona odpowiedź ze skrzynki nie trafia do panelu po cofnięciu zgody (616.387886ms)
+✖ Po wycofaniu zgody nie pokazuj spóźnionej odpowiedzi • pomiary (846.838704ms)
+✖ Po wycofaniu zgody nie pokazuj spóźnionej odpowiedzi • historiaBiegow (498.91121ms)
+✖ Po wycofaniu zgody nie pokazuj spóźnionej odpowiedzi • sygnaly (508.85173ms)
+✖ Po wycofaniu zgody nie pokazuj spóźnionej odpowiedzi • otworzUwage (362.034292ms)
+✔ Ocena biegu • wycofanie udostępnienia unieważnia kartę trenera, pomiar pozostaje (531.549948ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 2
+ℹ fail 5
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 4651.78563
+
+✖ failing tests:
+
+test at one/karty.test.mjs:76:1
+✖ spóźniona odpowiedź ze skrzynki nie trafia do panelu po cofnięciu zgody (616.387886ms)
+  ReferenceError: DLUGIE is not defined
+      at api (evalmachine.<anonymous>:8:84)
+      at TestContext.<anonymous> (file:///workspace/GC/nowy/one/karty.test.mjs:102:23)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7)
+
+test at one/karty.test.mjs:108:3
+✖ Po wycofaniu zgody nie pokazuj spóźnionej odpowiedzi • pomiary (846.838704ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    Comparison {
+  +   message: 'DLUGIE is not defined'
+  -   message: '409'
+    }
+  
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async TestContext.<anonymous> (file:///workspace/GC/nowy/one/karty.test.mjs:147:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: ReferenceError: DLUGIE is not defined
+        at api (evalmachine.<anonymous>:8:84)
+        at TestContext.<anonymous> (file:///workspace/GC/nowy/one/karty.test.mjs:147:26)
+        at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+        at async Test.run (node:internal/test_runner/test:1113:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:788:7),
+    expected: { message: '409' },
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at one/karty.test.mjs:108:3
+✖ Po wycofaniu zgody nie pokazuj spóźnionej odpowiedzi • historiaBiegow (498.91121ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    Comparison {
+  +   message: 'DLUGIE is not defined'
+  -   message: '409'
+    }
+  
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async TestContext.<anonymous> (file:///workspace/GC/nowy/one/karty.test.mjs:147:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: ReferenceError: DLUGIE is not defined
+        at api (evalmachine.<anonymous>:8:84)
+        at TestContext.<anonymous> (file:///workspace/GC/nowy/one/karty.test.mjs:147:26)
+        at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+        at async Test.run (node:internal/test_runner/test:1113:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:788:7),
+    expected: { message: '409' },
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at one/karty.test.mjs:108:3
+✖ Po wycofaniu zgody nie pokazuj spóźnionej odpowiedzi • sygnaly (508.85173ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    Comparison {
+  +   message: 'DLUGIE is not defined'
+  -   message: '409'
+    }
+  
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async TestContext.<anonymous> (file:///workspace/GC/nowy/one/karty.test.mjs:147:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: ReferenceError: DLUGIE is not defined
+        at api (evalmachine.<anonymous>:8:84)
+        at TestContext.<anonymous> (file:///workspace/GC/nowy/one/karty.test.mjs:147:26)
+        at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+        at async Test.run (node:internal/test_runner/test:1113:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:788:7),
+    expected: { message: '409' },
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at one/karty.test.mjs:108:3
+✖ Po wycofaniu zgody nie pokazuj spóźnionej odpowiedzi • otworzUwage (362.034292ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    Comparison {
+  +   message: 'DLUGIE is not defined'
+  -   message: '409'
+    }
+  
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async TestContext.<anonymous> (file:///workspace/GC/nowy/one/karty.test.mjs:147:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: ReferenceError: DLUGIE is not defined
+        at api (evalmachine.<anonymous>:8:84)
+        at TestContext.<anonymous> (file:///workspace/GC/nowy/one/karty.test.mjs:147:26)
+        at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+        at async Test.run (node:internal/test_runner/test:1113:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:788:7),
+    expected: { message: '409' },
+    operator: 'rejects',
+    diff: 'simple'
+  }

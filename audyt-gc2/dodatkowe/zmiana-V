@@ -1,0 +1,4 @@
+ one/czeslaw/alive/STATUS.md         |  2 +-
+ one/czeslaw/alive/zrodlo/dopasuj.py | 16 +++++++++++-----
+ one/czeslaw/alive/zrodlo/wzorzec.py |  8 ++++++++
+ 3 files changed, 20 insertions(+), 6 deletions(-)

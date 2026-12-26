@@ -1,0 +1,17 @@
+(node:575154) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ niezależne karty po odwołaniu i odnowieniu zgody nie wykonują wcześniejszych zapisów (869.103869ms)
+✔ spóźniona odpowiedź ze skrzynki nie trafia do panelu po cofnięciu zgody (542.455761ms)
+✔ Po wycofaniu zgody nie pokazuj spóźnionej odpowiedzi • pomiary (406.994462ms)
+✔ Po wycofaniu zgody nie pokazuj spóźnionej odpowiedzi • historiaBiegow (555.423227ms)
+✔ Po wycofaniu zgody nie pokazuj spóźnionej odpowiedzi • sygnaly (488.245831ms)
+✔ Po wycofaniu zgody nie pokazuj spóźnionej odpowiedzi • otworzUwage (556.461883ms)
+✔ Ocena biegu • wycofanie udostępnienia unieważnia kartę trenera, pomiar pozostaje (409.188309ms)
+ℹ tests 7
+ℹ suites 0
+ℹ pass 7
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3833.409888

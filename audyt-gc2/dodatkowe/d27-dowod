@@ -1,0 +1,6 @@
+czysty {"wykryta":false,"opis":"PRZEŻYŁA"}
+asercja {"wykryta":true,"opis":"wykryta przez „kontrola” "}
+bez_testu {"wykryta":false,"opis":"NIEROZSTRZYGNIĘTA („plik bez testów”: nic się nie uruchomiło)"}
+limit {"wykryta":false,"opis":"NIEROZSTRZYGNIĘTA (tylko limit czasu)"}
+infrastruktura {"wykryta":false,"opis":"NIEROZSTRZYGNIĘTA („nie wykonano”: spawnSync narzedzie-ktore-nie-istnieje-gc ENOENT)"}
+plik {"wykryta":false,"opis":"NIEROZSTRZYGNIĘTA („brak danych pomocniczych”: ENOENT: no such file or directory, open 'nieistniejacy-plik-proby-gc')"}

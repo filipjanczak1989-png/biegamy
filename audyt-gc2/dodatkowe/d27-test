@@ -1,0 +1,264 @@
+(node:571036) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ dawne imię trenera nie wraca do kodu, stron ani dokumentów, a każdy wyjątek jest potrzebny (130.989247ms)
+✔ odmiana zostaje, nazwy techniczne też, a powtórzenie niczego nie zmienia (7.723707ms)
+✔ przypięte składniki wychodzą z serwera z obecnym imieniem, a Next działa dalej pod własną polityką skryptów (489.930897ms)
+✔ rozmowa: obecne imię, dawne i zdrobnienia dają tę samą odpowiedź, a dawna rozmowa zostaje słowo w słowo (4088.227557ms)
+(node:571205) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ niezależne karty po odwołaniu i odnowieniu zgody nie wykonują wcześniejszych zapisów (647.783304ms)
+✖ spóźniona odpowiedź ze skrzynki nie trafia do panelu po cofnięciu zgody (663.569478ms)
+✖ Po wycofaniu zgody nie pokazuj spóźnionej odpowiedzi • pomiary (276.406168ms)
+✖ Po wycofaniu zgody nie pokazuj spóźnionej odpowiedzi • historiaBiegow (317.945119ms)
+✖ Po wycofaniu zgody nie pokazuj spóźnionej odpowiedzi • sygnaly (323.564115ms)
+✖ Po wycofaniu zgody nie pokazuj spóźnionej odpowiedzi • otworzUwage (304.905827ms)
+✔ Ocena biegu • wycofanie udostępnienia unieważnia kartę trenera, pomiar pozostaje (295.688928ms)
+(node:571264) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ galeria w repozytorium jest dokładnie tym, co odpowiada silnik; żadna odpowiedź nie łamie kontraktu ani granic osobowości (212.093519ms)
+(node:571271) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ tożsamość i tryby: Wiesław, Wiesiek, Wiesiu; siedem trybów, domyślnie swojski z umiarkowanym humorem; każde ustawienie zmienia się osobno (2.381934ms)
+✔ prośby o sposób rozmowy: zdania z polecenia Dyrektora i ich odmiany; „dzisiaj” działa tylko w tej rozmowie; pytanie nie jest prośbą (4.96911ms)
+✔ Wiesław wie, kiedy nie żartować: trudna chwila dostaje otuchę bez liczb i bez żartu, a żart o wadze, wyglądzie, wieku i chorobie nie istnieje (3.594041ms)
+✔ silnik humoru: sytuacja z danych, ustawienia, powaga, odstęp, powierzchnia i to, co już padło, decydują razem; to nie jest losowanie (2.167527ms)
+✔ pamięć żartów: same identyfikatory, dwadzieścia ostatnich, sześćdziesiąt dni, osobno dla osoby; znika z kontem i na żądanie (2.128831ms)
+✔ zwykłe ludzkie zdania: pizza, buty, „a ty sam biegasz”, deszcz, rower, siłownia; z humorem i bez; reakcja na żart (3.687439ms)
+✔ wstęp i emocja: wstęp rzadko i nigdy przy powadze; emocja z zamkniętej listy, bez treści i bez danych o zdrowiu (1.739606ms)
+✔ silnik: „Jak mi poszło?” opowiada trening z liczb, a żart wynika z tego, co naprawdę było w danych (73.340121ms)
+✔ silnik: odstęp między żartami, brak powtórek, wyłączenie na życzenie i trudna chwila w środku rozmowy (56.078198ms)
+✔ prawdziwy serwer: ustawienia działają od razu i są w „Co Wiesław pamięta”; emocja wychodzi tylko z prezentacją; na lustrze trudna chwila i docinki nie padają (2557.758907ms)
+✖ Porównanie zachowuje wszystkie identyfikatory i klasyfikację punktu odbioru (10.757858ms)
+✔ Innowacje poza mianownikiem, zależności prowadzą do rzeczywistych wymagań (1.108305ms)
+(node:571288) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+✔ Genesis zna Regenerację jako rodzaj danych i jako zakres dla trenera, a migracje liczą na dawnej liście (1.602734ms)
+✔ obowiązujący tekst nie ma Regeneracji: nie ma jej na ekranie, nie da się na nią zgodzić ani dać jej trenerowi, a One jej nie przyjmuje (1991.292863ms)
+✔ z zatwierdzonym rozdziałem: zgoda z wersją, zapis, zmiana tekstu wymaga ponownego potwierdzenia, cofnięcie usuwa dane, historia zostaje (945.823646ms)
+✔ zgody na AI: bez zatwierdzonego tekstu nie da się zgodzić i żadna zgoda nie jest ważna, nawet zapisana wprost w Genesis (936.535505ms)
+✔ zgody na AI z tekstem próbnym: osobno dla celu, tylko sama osoba, wersja, ponowne potwierdzenie, cofnięcie i historia (611.931419ms)
+✔ tekst zgód na AI: projekt, miejsce do uzupełnienia, brak dostawcy i nieznany rozdział nie przechodzą (0.71226ms)
+✖ projekt zgód na AI dla prawnika: komplet siedmiu rozdziałów, a dopóki jest projektem, One go nie przyjmuje i nic go nie wczytuje (0.855813ms)
+✔ każdy cel bramy AI ma swoją zgodę w Genesis (0.161899ms)
+✔ początek okresu zakresu: pierwsze nadanie liczy od swojej chwili, ponowne nadanie ostro od swojej, a kolejny trener nie sięga przed swoją pierwszą zgodę (40.677487ms)
+(node:571455) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+Sprawdzono składniki 35 Błędy 0
+✔ żywe laboratorium: historia powstaje z poleceń produktu, dogania dni, w których było wyłączone, i jest spójna (28961.394195ms)
+✔ start żywego laboratorium: osoby do wyboru, ten komputer i nic poza nim; inne wydanie nie dotyka cudzego studia (2760.442741ms)
+✔ próbny zegarek: dzisiejszy trening, jeden na dzień, i pamięć po ponownym uruchomieniu (49.240729ms)
+✔ konta próbne nie istnieją poza laboratorium (107.436267ms)
+✔ chwila w dniu zmiany czasu wypada o właściwej godzinie w Polsce (11.105349ms)
+ℹ tests 38
+ℹ suites 0
+ℹ pass 31
+ℹ fail 7
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 49293.390767
+
+✖ failing tests:
+
+test at one/karty.test.mjs:76:1
+✖ spóźniona odpowiedź ze skrzynki nie trafia do panelu po cofnięciu zgody (663.569478ms)
+  ReferenceError: DLUGIE is not defined
+      at api (evalmachine.<anonymous>:8:84)
+      at TestContext.<anonymous> (file:///workspace/GC/pozny/one/karty.test.mjs:102:23)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7)
+
+test at one/karty.test.mjs:108:3
+✖ Po wycofaniu zgody nie pokazuj spóźnionej odpowiedzi • pomiary (276.406168ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    Comparison {
+  +   message: 'DLUGIE is not defined'
+  -   message: '409'
+    }
+  
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async TestContext.<anonymous> (file:///workspace/GC/pozny/one/karty.test.mjs:147:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: ReferenceError: DLUGIE is not defined
+        at api (evalmachine.<anonymous>:8:84)
+        at TestContext.<anonymous> (file:///workspace/GC/pozny/one/karty.test.mjs:147:26)
+        at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+        at async Test.run (node:internal/test_runner/test:1113:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:788:7),
+    expected: { message: '409' },
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at one/karty.test.mjs:108:3
+✖ Po wycofaniu zgody nie pokazuj spóźnionej odpowiedzi • historiaBiegow (317.945119ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    Comparison {
+  +   message: 'DLUGIE is not defined'
+  -   message: '409'
+    }
+  
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async TestContext.<anonymous> (file:///workspace/GC/pozny/one/karty.test.mjs:147:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: ReferenceError: DLUGIE is not defined
+        at api (evalmachine.<anonymous>:8:84)
+        at TestContext.<anonymous> (file:///workspace/GC/pozny/one/karty.test.mjs:147:26)
+        at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+        at async Test.run (node:internal/test_runner/test:1113:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:788:7),
+    expected: { message: '409' },
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at one/karty.test.mjs:108:3
+✖ Po wycofaniu zgody nie pokazuj spóźnionej odpowiedzi • sygnaly (323.564115ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    Comparison {
+  +   message: 'DLUGIE is not defined'
+  -   message: '409'
+    }
+  
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async TestContext.<anonymous> (file:///workspace/GC/pozny/one/karty.test.mjs:147:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: ReferenceError: DLUGIE is not defined
+        at api (evalmachine.<anonymous>:8:84)
+        at TestContext.<anonymous> (file:///workspace/GC/pozny/one/karty.test.mjs:147:26)
+        at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+        at async Test.run (node:internal/test_runner/test:1113:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:788:7),
+    expected: { message: '409' },
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at one/karty.test.mjs:108:3
+✖ Po wycofaniu zgody nie pokazuj spóźnionej odpowiedzi • otworzUwage (304.905827ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:
+  + actual - expected
+  
+    Comparison {
+  +   message: 'DLUGIE is not defined'
+  -   message: '409'
+    }
+  
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+      at async TestContext.<anonymous> (file:///workspace/GC/pozny/one/karty.test.mjs:147:5)
+      at async Test.run (node:internal/test_runner/test:1113:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:788:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: ReferenceError: DLUGIE is not defined
+        at api (evalmachine.<anonymous>:8:84)
+        at TestContext.<anonymous> (file:///workspace/GC/pozny/one/karty.test.mjs:147:26)
+        at process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+        at async Test.run (node:internal/test_runner/test:1113:7)
+        at async Test.processPendingSubtests (node:internal/test_runner/test:788:7),
+    expected: { message: '409' },
+    operator: 'rejects',
+    diff: 'simple'
+  }
+
+test at one/zaleznosci.test.mjs:8:1
+✖ Porównanie zachowuje wszystkie identyfikatory i klasyfikację punktu odbioru (10.757858ms)
+  AssertionError [ERR_ASSERTION]: Values have same structure but are not reference-equal:
+  
+  ... Skipped lines
+  '# Alpha IX • przegląd zależności\n' +
+    '\n' +
+    'Punkt początkowy 6153e820. Kolumna bieżąca pochodzi z BIEGAMY_MASTER_REQUIREMENTS.md. Grupa wskazuje wspólny mechanizm wymagający sprawdzenia. Przypisanie nie potwierdza spełnienia kryteriów. Szczegóły i dowody w [macierzy](MACIERZ.md). [Innowacje](INNOWACJE.md) mają osobny zakres.\n' +
+    '\n' +
+    '## Tożsamość, członkostwo i zgody\n' +
+    '\n' +
+    'Usunięcie dostępu zamyka widok i blokuje zapis w drugiej karcie.\n' +
+    '\n' +
+    'ID | Priorytet | Funkcja | Początek | Teraz | Brak do odbioru\n' +
+    '---|---|---|---|---|---\n' +
+    'ONE-004 | P0 | Reguły dostępu i dane | W trakcie | W trakcie | pełny przegląd dynamiczny\n' +
+    'ONE-007 | P0 | Wspólne konto, profil i ustawienia | Demonstrator | Demonstrator | konto docelowe i profil\n' +
+    'APP-007 | P0 | Profil publiczny, zgody i prywatność | Nie rozpoczęto | Nie rozpoczęto | odbiór w One\n' +
+    'APP-016 | P0 | Zawodnicy, trener i historia współpracy | Nie rozpoczęto | Nie rozpoczęto | odbiór w One\n' +
+    'ORG-001 | P0 | Trzy różne organizacje | Demonstrator | Demonstrator | kontrola dostępu w bazie\n' +
+    'ORG-002 | P0 | Konto, wiele ról i przełączanie | Demonstrator | Demonstrator | kontrola dostępu w bazie\n' +
+    'ORG-003 | P0 | Lokalizacje i przypisania | Demonstrator | Demonstrator | kontrola dostępu w bazie\n' +
+    'ORG-004 | P0 | Weryfikacja każdego żądania | Demonstrator | Demonstrator | kontrola dostępu w bazie\n' +
+    'ORG-005 | P0 | Odwołanie sesji i roli | Demonstrator | Demonstrator | kontrola dostępu w bazie\n' +
+    'ORG-006 | P0 | Zgoda trenerska i odwołanie | Przetestowano integracyjnie | Przetestowano integracyjnie | sieć i kopie odbiorcy\n' +
+    'ORG-007 | P0 | Izolacja operatora i publicznej tożsamości | Demonstrator | Demonstrator | produkcyjna kontrola dostępu\n' +
+    'ORG-014 | P0 | Szkic, wersja, odrzucenie i akceptacja planu | Przetestowano integracyjnie | Przetestowano integracyjnie | obsługa sezonowych planów wielotygodniowych\n' +
+    'ORG-015 | P0 | Kopiowanie tygodnia z zachowaniem parametrów | Przetestowano integracyjnie | Przetestowano integracyjnie | trwałość dotyczy czterech lokalnych profili\n' +
+    'BIZ-012 | P1 | Role pracowników i delegowanie | Demonstrator | Demonstrator | pełny odbiór\n' +
+    'NEXT-004 | P1 | Wycofanie zgód i usuwanie pamięci | Demonstrator | Demonstrator | bez kwalifikacji w One\n' +
+    'DEV-002 | P1 | Logowanie, bezpieczna sesja i aktualizacje | Wymaga zgody | Wymaga zgody | SDK i urządzenia\n' +
+    'QA-001 | P0 | Brak zmian produkcji, main i płatności | W trakcie | W trakcie | pełne scenariusze i niezależny audyt\n' +
+    'QA-002 | P0 | Bez sprzętu, sekretów i danych rzeczywistych | W trakcie | W trakcie | pełne scenariusze i niezależny audyt\n' +
+    'QA-003 | P0 | Minimalne uprawnienia, zgody, retencja, eksport, usuwanie i incydenty | W trakcie | W trakcie | pełne scenariusze i niezależny audyt\n' +
+    'QA-004 | P0 | Ochrona przed wstrzyknięciem instrukcji i danych | W trakcie | W trakcie | pełne scenariusze i niezależny audyt\n' +
+    'QA-005 | P0 | Odporność na ponowienie, przejęcie, konflikt, utratę sieci i restart | W trakcie | W trakcie | trwałość pozostałych usług\n' +
+    'JOIN-005 | P0 | Wybór podopiecznego i powrót z roli zawodnika | Przetestowano integracyjnie | Przetestowano integracyjnie | pomiary na fizycznym telefonie\n' +
+    '\n' +
+    '## Pochodzenie, wersja, trwałość i czas\n' +
+    '\n' +
+    'Odtworzyć zapis po awarii, ponowić i przeliczyć po korekcie bez podwojenia.\n' +
+    '\n' +
+    'ID | Priorytet | Funkcja | Początek | Teraz | Brak do odbioru\n' +
+    '---|---|---|---|---|---\n' +
+    'APP-002 | P0 | Samopoczucie, notatki i odczucia | Nie rozpoczęto | W trakcie | pozostałe aktywności, dziennik i telefon\n' +
+    'APP-003 | P0 | Historia, trening ręczny, import | Demonstrator | Demonstrator | dostawcy i pełny dziennik\n' +
+    'APP-008 | P0 | Dziennik jedzenia, produkty i porcje | W trakcie | W trakcie | zgodność z pełnym katalogiem i historią aplikacji bazowej\n' +
+    'APP-009 | P0 | Posiłki, przepisy, podsumowania i cele | Demonstrator | W trakcie | planowanie posiłków, ulubione i wersjonowanie produktów\n' +
+    'APP-010 | P0 | Paliwo dnia oraz zgoda żywieniowa | Demonstrator | Demonstrator | zgoda żywieniowa i dane rzeczywiste\n' +
+    'HER-001 | P0 | Oryginalny katalog, grafiki i reguły wszystkich odznak | Demonstrator | Demonstrator | brak pełnej walidacji reguł i grafik\n' +
+    'HER-002 | P0 | Brak ponownego nadania | Przetestowano integracyjnie | Przetestowano integracyjnie | pełna historia wymaga źródła\n' +
+    'HER-003 | P0 | Cele indywidualne i grupowe | Demonstrator | Demonstrator | cele grupowe i trwałość\n' +
+    'ORG-016 | P0 | Oddzielenie źródeł World | Przetestowano integracyjnie | Przetestowano integracyjnie | brak pomiaru sprzętowego, bez publicznych kont\n' +
+    'DATA-001 | P0 | Brak podwójnego zapisu | W trakcie | W trakcie | rzeczywiste importy i audyt\n' +
+    'DATA-002 | P0 | Uzgodnienie dwóch importów | W trakcie | W trakcie | rzeczywiste importy i audyt\n' +
+  ...}
+  
+      at TestContext.<anonymous> (file:///workspace/GC/pozny/one/zaleznosci.test.mjs:12:10)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.start (node:internal/test_runner/test:1003:17)
+      at startSubtestAfterBootstrap (node:internal/test_runner/harness:358:17) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: '# Alpha IX • przegląd zależności\n\nPunkt początkowy 6153e820. Kolumna bieżąca pochodzi z BIEGAMY_MASTER_REQUIREMENTS.md. Grupa wskazuje wspólny mechanizm wymagający sprawdzenia. Przypisanie nie potwierdza spełnienia kryteriów. Szczegóły i dowody w [macierzy](MACIERZ.md). [Innowacje](INNOWACJE.md) mają osobny zakres.\n\n## Tożsamość, członkostwo i zgody\n\nUsunięcie dostępu zamyka widok i blokuje zapis w drugiej karcie.\n\nID | Priorytet | Funkcja | Początek | Teraz | Brak do odbioru\n---|---|---|---|---|---\nONE-004 | P0 | Reguły dostępu i dane | W trakcie | W trakcie | pełny przegląd dynamiczny\nONE-007 | P0 | Wspólne konto, profil i ustawienia | Demonstrator | Demonstrator | konto docelowe i profil\nAPP-007 | P0 | Profil publiczny, zgody i prywatność | Nie rozpoczęto | Nie rozpoczęto | odbiór w One\nAPP-016 | P0 | Zawodnicy, trener i historia współpracy | Nie rozpoczęto | Nie rozpoczęto | odbiór w One\nORG-001 | P0 | Trzy różne organizacje | Demonstrator | Demonstrator | kontrola dostępu w bazie\nORG-002 | P0 | Konto, wiele ról i przełączanie | Demonstrator | Demonstrator | kontrola dostępu w bazie\nORG-003 | P0 | Lokalizacje i przypisania | Demonstrator | Demonstrator | kontrola dostępu w bazie\nORG-004 | P0 | Weryfikacja każdego żądania | Demonstrator | Demonstrator | kontrola dostępu w bazie\nORG-005 | P0 | Odwołanie sesji i roli | Demonstrator | Demonstrator | kontrola dostępu w bazie\nORG-006 | P0 | Zgoda trenerska i odwołanie | Przetestowano integracyjnie | Przetestowano integracyjnie | sieć i kopie odbiorcy\nORG-007 | P0 | Izolacja operatora i publicznej tożsamości | Demonstrator | Demonstrator | produkcyjna kontrola dostępu\nORG-014 | P0 | Szkic, wersja, odrzucenie i akceptacja planu | Przetestowano integracyjnie | Przetestowano integracyjnie | obsługa sezonowych planów wielotygodniowych\nORG-015 | P0 | Kopiowanie tygodnia z zachowaniem parametrów | Przetestowano integracyjnie | Przetestowano integracyjnie | trwałość dotyczy czterech lokalnych profili\nBIZ-012 | P1 | Role pracowników i delegowanie | Demonstrator | Demonstrator | pełny odbiór\nNEXT-004 | P1 | Wycofanie zgód i usuwanie pamięci | Demonstrator | Demonstrator | bez kwalifikacji w One\nDEV-002 | P1 | Logowanie, bezpieczna sesja i aktualizacje | Wymaga zgody | Wymaga zgody | SDK i urządzenia\nQA-001 | P0 | Brak zmian produkcji, main i płatności | W trakcie | W trakcie | pełne scenariusze i niezależny audyt\nQA-002 | P0 | Bez sprzętu, sekretów i danych rzeczywistych | W trakcie | W trakcie | pełne scenariusze i niezależny audyt\nQA-003 | P0 | Minimalne uprawnienia, zgody, retencja, eksport, usuwanie i incydenty | W trakcie | W trakcie | pełne scenariusze i niezależny audyt\nQA-004 | P0 | Ochrona przed wstrzyknięciem instrukcji i danych | W trakcie | W trakcie | pełne scenariusze i niezależny audyt\nQA-005 | P0 | Odporność na ponowienie, przejęcie, konflikt, utratę sieci i restart | W trakcie | W trakcie | trwałość pozostałych usług\nJOIN-005 | P0 | Wybór podopiecznego i powrót z roli zawodnika | Przetestowano integracyjnie | Przetestowano integracyjnie | pomiary na fizycznym telefonie\n\n## Pochodzenie, wersja, trwałość i czas\n\nOdtworzyć zapis po awarii, ponowić i przeliczyć po korekcie bez podwojenia.\n\nID | Priorytet | Funkcja | Początek | Teraz | Brak do odbioru\n---|---|---|---|---|---\nAPP-002 | P0 | Samopoczucie, notatki i odczucia | Nie rozpoczęto | W trakcie | pozostałe aktywności, dziennik i telefon\nAPP-003 | P0 | Historia, trening ręczny, import | Demonstrator | Demonstrator | dostawcy i pełny dziennik\nAPP-008 | P0 | Dziennik jedzenia, produkty i porcje | W trakcie | W trakcie | zgodność z pełnym katalogiem i historią aplikacji bazowej\nAPP-009 | P0 | Posiłki, przepisy, podsumowania i cele | Demonstrator | W trakcie | planowanie posiłków, ulubione i wersjonowanie produktów\nAPP-010 | P0 | Paliwo dnia oraz zgoda żywieniowa | Demonstrator | Demonstrator | zgoda żywieniowa i dane rzeczywiste\nHER-001 | P0 | Oryginalny katalog, grafiki i reguły wszystkich odznak | Demonstrator | Demonstrator | brak pełnej walidacji reguł i grafik\nHER-002 | P0 | Brak ponownego nadania | Przetestowano integracyjnie | Przetestowano integracyjnie | pełna historia wymaga źródła\nHER-003 | P0 | Cele indywidualne i grupowe | Demonstrator | Demonstrator | cele grupowe i trwałość\nORG-016 | P0 | Oddzielenie źródeł World | Przetestowano integracyjnie | Przetestowano integracyjnie | brak pomiaru sprzętowego, bez publicznych kont\nDATA-001 | P0 | Brak podwójnego zapisu | W trakcie | W trakcie | rzeczywiste importy i audyt\nDATA-002 | P0 | Uzgodnienie dwóch importów | W trakcie | W trakcie | rzeczywiste importy i audyt\nDATA-003 | P0 | Strefy czasowe, miesiąc i rok | Demonstrator | Demonstrator | weryfikacja rzeczywistych stref źródłowych\nDATA-004 | P0 | Edycje, usunięcia i przeliczenie historii | Przetestowano integracyjnie | Przetestowano integracyjnie | inne źródła i daty\nDATA-005 | P0 | Jednostki, cele, rekordy i odznaki | W trakcie | W trakcie | rekordy i pozostałe reguły\nDATA-006 | P0 | Nie mieszać gier, punktów, prawdziwego sportu i dobroczynności | Demonstrator | Demonstrator | brak obsługi konfliktów w panelu i trwałości\nDATA-007 | P0 | Migracja kontrolna, liczności, relacje i identyfikatory | Demonstrator | Demonstrator | bez bazy\nDATA-008 | P0 | Kopie, przywracanie i etapowe wycofanie | Demonstrator | Demonstrator | bez bazy\nDATA-009 | P0 | Offline, kolejka i konflikt synchronizacji | Nie rozpoczęto | Nie rozpoczęto | próba syntetyczna i audyt\nDATA-010 | P0 | Jedna definicja obliczeń | W trakcie | W trakcie | połączenie z pełną historią i rzeczywistym planem\nJOIN-003 | P0 | Wynik gry na profilu | Przetestowano integracyjnie | Przetestowano integracyjnie | tylko 30 w pamięci\nJOIN-004 | P0 | Odtworzenie ręcznego kroku | Przetestowano integracyjnie | Przetestowano integracyjnie | osobno sprawdzić pełny restart w przeglądarce\n\n## Kalendarz i obliczenia\n\nPorównać obie role przed decyzją, po akceptacji i po korekcie. Brak danych nie jest zerem.\n\nID | Priorytet | Funkcja | Początek | Teraz | Brak do odbioru\n---|---|---|---|---|---\nAPP-001 | P0 | Dzień, kalendarz i przypomnienia | W trakcie | W trakcie | przypomnienia i zgodność całego dnia\nAPP-004 | P0 | Generator, plan dnia i plan trenera | Nie rozpoczęto | W trakcie | generator, pełny import etapów i synchronizacja\nAPP-005 | P0 | Realizacja i analiza treningów | Nie rozpoczęto | W trakcie | zapis potwierdzonych powiązań poza próbą\nAPP-006 | P0 | Zdjęcia, statystyki i rekordy | Nie rozpoczęto | Nie rozpoczęto | odbiór w One\nAPP-017 | P0 | Raporty, uwagi i czat | Demonstrator | Demonstrator | pozostałe dyscypliny i raporty\nBIZ-001 | P1 | Coach Pro, grupy, profile i pulpit | Demonstrator | Demonstrator | komunikacja, historia i grupy\nBIZ-002 | P1 | Kalendarz przeciągania i obsługa klawiaturą | W trakcie | W trakcie | dwa studia i dłuższe bloki\nBIZ-003 | P1 | Biblioteka, tygodnie, bloki i periodyzacja | Demonstrator | Demonstrator | komunikacja, historia i grupy\nBIZ-004 | P1 | Cele sezonu i kalendarz startów | Nie rozpoczęto | Nie rozpoczęto | implementacja i audyt\nBIZ-005 | P1 | Wielu zawodników i porównanie wykonania | Demonstrator | Demonstrator | komunikacja, historia i grupy\nBIZ-006 | P1 | Tempo, tętno, objętość, intensywność, obciążenie i odczucia | Nie rozpoczęto | Nie rozpoczęto | implementacja i audyt\nBIZ-007 | P1 | Odprawy, trendy, braki, raporty i źródła | W trakcie | W trakcie | trendy i pokrycie wszystkich dyscyplin\nBIZ-008 | P1 | Szkice wiadomości, sugestie i historia decyzji | Nie rozpoczęto | Nie rozpoczęto | implementacja i audyt\nNEXT-019 | P1 | Run, treningi i praca przy wygaszonym ekranie | Demonstrator | Demonstrator | bez kwalifikacji w One\nNEXT-020 | P1 | Race, Ultra, strategie, limity, postoje, żywienie i próby 48 h | Demonstrator | Demonstrator | bez kwalifikacji w One\nNEXT-021 | P1 | Coach, raporty od dnia do roku, wykresy i zatwierdzenia | Demonstrator | Demonstrator | bez kwalifikacji w One\nNEXT-022 | P1 | Replay i Morning | Demonstrator | Demonstrator | bez kwalifikacji w One\nDATA-011 | P0 | Czas aktywny, całkowity, tempo, prędkość, km i okrążenia | Demonstrator | Demonstrator | brak obsługi konfliktów w panelu i trwałości\nDATA-012 | P0 | Tętno, strefy, kadencja, wysokość i moc | Nie rozpoczęto | Nie rozpoczęto | próba syntetyczna i audyt\nDATA-013 | P0 | Plan, intensywność, obciążenie i prognozy | Nie rozpoczęto | Nie rozpoczęto | próba syntetyczna i audyt\nDATA-014 | P0 | Braki, błędy, nieregularność i niezależne wzorce | Demonstrator | Demonstrator | brak obsługi konfliktów w panelu i trwałości\nJOIN-001 | P0 | Odczyt tygodnia przez oryginalny renderer | Przetestowano integracyjnie | Przetestowano integracyjnie | powiązać posiłki i historię\nJOIN-002 | P0 | Mobilność z planu przez silnik Body | Przetestowano integracyjnie | Przetestowano integracyjnie | inne ćwiczenia i sprzęt\nJOIN-006 | P0 | Szkic zamiany dwóch dni | Przetestowano integracyjnie | Przetestowano integracyjnie | trwałość szkiców i historii\n\n## Społeczność i archiwa\n\nSprawdzić zakres widoczności i daty. Odrzucić powtórzenie i wynik gry. Zachować wycofanie Biegusia.\n\nID | Priorytet | Funkcja | Początek | Teraz | Brak do odbioru\n---|---|---|---|---|---\nAPP-011 | P0 | Feed, posty, zdjęcia, komentarze i reakcje | Demonstrator | Demonstrator | bez zdjęć i swobodnych komentarzy\nAPP-012 | P0 | Znajomi, zaproszenia i obserwowanie | Nie rozpoczęto | Nie rozpoczęto | odbiór w One\nAPP-013 | P0 | Prywatne wiadomości i blokady | Demonstrator | Demonstrator | oryginalny komunikator, blokady i archiwum\nAPP-014 | P0 | Pojedynki i wydarzenia | Nie rozpoczęto | Nie rozpoczęto | odbiór w One\nAPP-015 | P0 | Powiadomienia i radio | Demonstrator | Demonstrator | radio, push i pozostałe zdarzenia\nHER-004 | P0 | Historyczne i przyszłe wyzwania | Demonstrator | Demonstrator | kolejne wydarzenia i pełna historia\nHER-005 | P0 | Bieguś, sklep, waluty, skiny, tła i animacje | Wymaga zgody | Wymaga zgody | osobna decyzja o towarzyszu World\nHER-006 | P0 | Miasto Dobra, firmy i drużyny | Demonst'... 13161 more characters,
+    expected: '# Alpha IX • przegląd zależności\n\nPunkt początkowy 6153e820. Kolumna bieżąca pochodzi z BIEGAMY_MASTER_REQUIREMENTS.md. Grupa wskazuje wspólny mechanizm wymagający sprawdzenia. Przypisanie nie potwierdza spełnienia kryteriów. Szczegóły i dowody w [macierzy](MACIERZ.md). [Innowacje](INNOWACJE.md) mają osobny zakres.\n\n## Tożsamość, członkostwo i zgody\n\nUsunięcie dostępu zamyka widok i blokuje zapis w drugiej karcie.\n\nID | Priorytet | Funkcja | Początek | Teraz | Brak do odbioru\n---|---|---|---|---|---\nONE-004 | P0 | Reguły dostępu i dane | W trakcie | W trakcie | pełny przegląd dynamiczny\nONE-007 | P0 | Wspólne konto, profil i ustawienia | Demonstrator | Demonstrator | konto docelowe i profil\nAPP-007 | P0 | Profil publiczny, zgody i prywatność | Nie rozpoczęto | Nie rozpoczęto | odbiór w One\nAPP-016 | P0 | Zawodnicy, trener i historia współpracy | Nie rozpoczęto | Nie rozpoczęto | odbiór w One\nORG-001 | P0 | Trzy różne organizacje | Demonstrator | Demonstrator | kontrola dostępu w bazie\nORG-002 | P0 | Konto, wiele ról i przełączanie | Demonstrator | Demonstrator | kontrola dostępu w bazie\nORG-003 | P0 | Lokalizacje i przypisania | Demonstrator | Demonstrator | kontrola dostępu w bazie\nORG-004 | P0 | Weryfikacja każdego żądania | Demonstrator | Demonstrator | kontrola dostępu w bazie\nORG-005 | P0 | Odwołanie sesji i roli | Demonstrator | Demonstrator | kontrola dostępu w bazie\nORG-006 | P0 | Zgoda trenerska i odwołanie | Przetestowano integracyjnie | Przetestowano integracyjnie | sieć i kopie odbiorcy\nORG-007 | P0 | Izolacja operatora i publicznej tożsamości | Demonstrator | Demonstrator | produkcyjna kontrola dostępu\nORG-014 | P0 | Szkic, wersja, odrzucenie i akceptacja planu | Przetestowano integracyjnie | Przetestowano integracyjnie | obsługa sezonowych planów wielotygodniowych\nORG-015 | P0 | Kopiowanie tygodnia z zachowaniem parametrów | Przetestowano integracyjnie | Przetestowano integracyjnie | trwałość dotyczy czterech lokalnych profili\nBIZ-012 | P1 | Role pracowników i delegowanie | Demonstrator | Demonstrator | pełny odbiór\nNEXT-004 | P1 | Wycofanie zgód i usuwanie pamięci | Demonstrator | Demonstrator | bez kwalifikacji w One\nDEV-002 | P1 | Logowanie, bezpieczna sesja i aktualizacje | Wymaga zgody | Wymaga zgody | SDK i urządzenia\nQA-001 | P0 | Brak zmian produkcji, main i płatności | W trakcie | W trakcie | pełne scenariusze i niezależny audyt\nQA-002 | P0 | Bez sprzętu, sekretów i danych rzeczywistych | W trakcie | W trakcie | pełne scenariusze i niezależny audyt\nQA-003 | P0 | Minimalne uprawnienia, zgody, retencja, eksport, usuwanie i incydenty | W trakcie | W trakcie | pełne scenariusze i niezależny audyt\nQA-004 | P0 | Ochrona przed wstrzyknięciem instrukcji i danych | W trakcie | W trakcie | pełne scenariusze i niezależny audyt\nQA-005 | P0 | Odporność na ponowienie, przejęcie, konflikt, utratę sieci i restart | W trakcie | W trakcie | trwałość pozostałych usług\nJOIN-005 | P0 | Wybór podopiecznego i powrót z roli zawodnika | Przetestowano integracyjnie | Przetestowano integracyjnie | pomiary na fizycznym telefonie\n\n## Pochodzenie, wersja, trwałość i czas\n\nOdtworzyć zapis po awarii, ponowić i przeliczyć po korekcie bez podwojenia.\n\nID | Priorytet | Funkcja | Początek | Teraz | Brak do odbioru\n---|---|---|---|---|---\nAPP-002 | P0 | Samopoczucie, notatki i odczucia | Nie rozpoczęto | W trakcie | pozostałe aktywności, dziennik i telefon\nAPP-003 | P0 | Historia, trening ręczny, import | Demonstrator | Demonstrator | dostawcy i pełny dziennik\nAPP-008 | P0 | Dziennik jedzenia, produkty i porcje | W trakcie | W trakcie | zgodność z pełnym katalogiem i historią aplikacji bazowej\nAPP-009 | P0 | Posiłki, przepisy, podsumowania i cele | Demonstrator | W trakcie | planowanie posiłków, ulubione i wersjonowanie produktów\nAPP-010 | P0 | Paliwo dnia oraz zgoda żywieniowa | Demonstrator | Demonstrator | zgoda żywieniowa i dane rzeczywiste\nHER-001 | P0 | Oryginalny katalog, grafiki i reguły wszystkich odznak | Demonstrator | Demonstrator | brak pełnej walidacji reguł i grafik\nHER-002 | P0 | Brak ponownego nadania | Przetestowano integracyjnie | Przetestowano integracyjnie | pełna historia wymaga źródła\nHER-003 | P0 | Cele indywidualne i grupowe | Demonstrator | Demonstrator | cele grupowe i trwałość\nORG-016 | P0 | Oddzielenie źródeł World | Przetestowano integracyjnie | Przetestowano integracyjnie | brak pomiaru sprzętowego, bez publicznych kont\nDATA-001 | P0 | Brak podwójnego zapisu | W trakcie | W trakcie | rzeczywiste importy i audyt\nDATA-002 | P0 | Uzgodnienie dwóch importów | W trakcie | W trakcie | rzeczywiste importy i audyt\nDATA-003 | P0 | Strefy czasowe, miesiąc i rok | Demonstrator | Demonstrator | weryfikacja rzeczywistych stref źródłowych\nDATA-004 | P0 | Edycje, usunięcia i przeliczenie historii | Przetestowano integracyjnie | Przetestowano integracyjnie | inne źródła i daty\nDATA-005 | P0 | Jednostki, cele, rekordy i odznaki | W trakcie | W trakcie | rekordy i pozostałe reguły\nDATA-006 | P0 | Nie mieszać gier, punktów, prawdziwego sportu i dobroczynności | Demonstrator | Demonstrator | brak obsługi konfliktów w panelu i trwałości\nDATA-007 | P0 | Migracja kontrolna, liczności, relacje i identyfikatory | Demonstrator | Demonstrator | bez bazy\nDATA-008 | P0 | Kopie, przywracanie i etapowe wycofanie | Demonstrator | Demonstrator | bez bazy\nDATA-009 | P0 | Offline, kolejka i konflikt synchronizacji | Nie rozpoczęto | Nie rozpoczęto | próba syntetyczna i audyt\nDATA-010 | P0 | Jedna definicja obliczeń | W trakcie | W trakcie | połączenie z pełną historią i rzeczywistym planem\nJOIN-003 | P0 | Wynik gry na profilu | Przetestowano integracyjnie | Przetestowano integracyjnie | tylko 30 w pamięci\nJOIN-004 | P0 | Odtworzenie ręcznego kroku | Przetestowano integracyjnie | Przetestowano integracyjnie | osobno sprawdzić pełny restart w przeglądarce\n\n## Kalendarz i obliczenia\n\nPorównać obie role przed decyzją, po akceptacji i po korekcie. Brak danych nie jest zerem.\n\nID | Priorytet | Funkcja | Początek | Teraz | Brak do odbioru\n---|---|---|---|---|---\nAPP-001 | P0 | Dzień, kalendarz i przypomnienia | W trakcie | W trakcie | przypomnienia i zgodność całego dnia\nAPP-004 | P0 | Generator, plan dnia i plan trenera | Nie rozpoczęto | W trakcie | generator, pełny import etapów i synchronizacja\nAPP-005 | P0 | Realizacja i analiza treningów | Nie rozpoczęto | W trakcie | zapis potwierdzonych powiązań poza próbą\nAPP-006 | P0 | Zdjęcia, statystyki i rekordy | Nie rozpoczęto | Nie rozpoczęto | odbiór w One\nAPP-017 | P0 | Raporty, uwagi i czat | Demonstrator | Demonstrator | pozostałe dyscypliny i raporty\nBIZ-001 | P1 | Coach Pro, grupy, profile i pulpit | Demonstrator | Demonstrator | komunikacja, historia i grupy\nBIZ-002 | P1 | Kalendarz przeciągania i obsługa klawiaturą | W trakcie | W trakcie | dwa studia i dłuższe bloki\nBIZ-003 | P1 | Biblioteka, tygodnie, bloki i periodyzacja | Demonstrator | Demonstrator | komunikacja, historia i grupy\nBIZ-004 | P1 | Cele sezonu i kalendarz startów | Nie rozpoczęto | Nie rozpoczęto | implementacja i audyt\nBIZ-005 | P1 | Wielu zawodników i porównanie wykonania | Demonstrator | Demonstrator | komunikacja, historia i grupy\nBIZ-006 | P1 | Tempo, tętno, objętość, intensywność, obciążenie i odczucia | Nie rozpoczęto | Nie rozpoczęto | implementacja i audyt\nBIZ-007 | P1 | Odprawy, trendy, braki, raporty i źródła | W trakcie | W trakcie | trendy i pokrycie wszystkich dyscyplin\nBIZ-008 | P1 | Szkice wiadomości, sugestie i historia decyzji | Nie rozpoczęto | Nie rozpoczęto | implementacja i audyt\nNEXT-019 | P1 | Run, treningi i praca przy wygaszonym ekranie | Demonstrator | Demonstrator | bez kwalifikacji w One\nNEXT-020 | P1 | Race, Ultra, strategie, limity, postoje, żywienie i próby 48 h | Demonstrator | Demonstrator | bez kwalifikacji w One\nNEXT-021 | P1 | Coach, raporty od dnia do roku, wykresy i zatwierdzenia | Demonstrator | Demonstrator | bez kwalifikacji w One\nNEXT-022 | P1 | Replay i Morning | Demonstrator | Demonstrator | bez kwalifikacji w One\nDATA-011 | P0 | Czas aktywny, całkowity, tempo, prędkość, km i okrążenia | Demonstrator | Demonstrator | brak obsługi konfliktów w panelu i trwałości\nDATA-012 | P0 | Tętno, strefy, kadencja, wysokość i moc | Nie rozpoczęto | Nie rozpoczęto | próba syntetyczna i audyt\nDATA-013 | P0 | Plan, intensywność, obciążenie i prognozy | Nie rozpoczęto | Nie rozpoczęto | próba syntetyczna i audyt\nDATA-014 | P0 | Braki, błędy, nieregularność i niezależne wzorce | Demonstrator | Demonstrator | brak obsługi konfliktów w panelu i trwałości\nJOIN-001 | P0 | Odczyt tygodnia przez oryginalny renderer | Przetestowano integracyjnie | Przetestowano integracyjnie | powiązać posiłki i historię\nJOIN-002 | P0 | Mobilność z planu przez silnik Body | Przetestowano integracyjnie | Przetestowano integracyjnie | inne ćwiczenia i sprzęt\nJOIN-006 | P0 | Szkic zamiany dwóch dni | Przetestowano integracyjnie | Przetestowano integracyjnie | trwałość szkiców i historii\n\n## Społeczność i archiwa\n\nSprawdzić zakres widoczności i daty. Odrzucić powtórzenie i wynik gry. Zachować wycofanie Biegusia.\n\nID | Priorytet | Funkcja | Początek | Teraz | Brak do odbioru\n---|---|---|---|---|---\nAPP-011 | P0 | Feed, posty, zdjęcia, komentarze i reakcje | Demonstrator | Demonstrator | bez zdjęć i swobodnych komentarzy\nAPP-012 | P0 | Znajomi, zaproszenia i obserwowanie | Nie rozpoczęto | Nie rozpoczęto | odbiór w One\nAPP-013 | P0 | Prywatne wiadomości i blokady | Demonstrator | Demonstrator | oryginalny komunikator, blokady i archiwum\nAPP-014 | P0 | Pojedynki i wydarzenia | Nie rozpoczęto | Nie rozpoczęto | odbiór w One\nAPP-015 | P0 | Powiadomienia i radio | Demonstrator | Demonstrator | radio, push i pozostałe zdarzenia\nHER-004 | P0 | Historyczne i przyszłe wyzwania | Demonstrator | Demonstrator | kolejne wydarzenia i pełna historia\nHER-005 | P0 | Bieguś, sklep, waluty, skiny, tła i animacje | Wymaga zgody | Wymaga zgody | osobna decyzja o towarzyszu World\nHER-006 | P0 | Miasto Dobra, firmy i drużyny | Demonst'... 13161 more characters,
+    operator: 'strictEqual',
+    diff: 'simple'
+  }
+
+test at one/zgody-osoby.test.mjs:212:1
+✖ projekt zgód na AI dla prawnika: komplet siedmiu rozdziałów, a dopóki jest projektem, One go nie przyjmuje i nic go nie wczytuje (0.855813ms)
+  Error: Nieczytelny rozdział zgód na AI: Czesław
+      at blad (file:///workspace/GC/pozny/one/genesis/zdarzenia.mjs:37:46)
+      at wymagaj (file:///workspace/GC/pozny/one/genesis/zdarzenia.mjs:39:16)
+      at tekstyAI (file:///workspace/GC/pozny/one/convergence/zgody-ai.mjs:24:5)
+      at TestContext.<anonymous> (file:///workspace/GC/pozny/one/zgody-osoby.test.mjs:220:16)
+      at Test.runInAsyncScope (node:async_hooks:214:14)
+      at Test.run (node:internal/test_runner/test:1106:25)
+      at Test.processPendingSubtests (node:internal/test_runner/test:788:18)
+      at Test.postRun (node:internal/test_runner/test:1235:19)
+      at Test.run (node:internal/test_runner/test:1163:12)
+      at process.processTicksAndRejections (node:internal/process/task_queues:103:5) {
+    kod: 503
+  }
