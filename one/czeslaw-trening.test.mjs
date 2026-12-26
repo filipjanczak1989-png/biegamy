@@ -53,7 +53,7 @@ test('ostatni bieg to bieg, a ostatni trening to to, co było ostatnie: mobilno�
   await s.ok('zapiszAktywnosc',{id:id(76),wersja:0,rodzaj:'Joga i mobilność',dzien:przed(1),minuty:15,metry:null},ania)
   const jeszcze=await pyta('Jak poszedł dzisiejszy bieg?')
   assert.match(jeszcze.tresc,/Dzisiejszego biegu nie ma jeszcze w dzienniku, więc mówię o ostatnim zapisanym\./)
-  assert.match(jeszcze.tresc,/Rytmy z 2026-12-25/)
+  assert.match(jeszcze.tresc,/Rytmy z 2026-12-25: 6,5 km/)
   await s.ok('zapiszAktywnosc',{id:id(77),wersja:0,rodzaj:'Joga i mobilność',dzien:DZIS,minuty:20,metry:null},ania)
   assert.match(fakty(await pyta('Przeanalizuj mój ostatni trening')),/^Joga i mobilność z 2026-12-26/)
   for(const p of ['Przeanalizuj mój ostatni bieg','Jak poszedł mój ostatni bieg?','Oceń moje ostatnie bieganie']){

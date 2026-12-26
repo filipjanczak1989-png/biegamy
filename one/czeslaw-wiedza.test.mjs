@@ -93,6 +93,7 @@ test('„nie zmieniaj” zatrzymuje, ale nie zjada drugiej części zdania',asyn
   await api('czeslawOdrzuc',{id:sobota.propozycja.id})
   // Bez przecinka to nadal prośba o zmianę, a nie samo „nie”.
   assert.doesNotMatch((await pytaj('Nie przesuwaj tylko skróć do 5 km')).tresc,NIC)
+  assert.equal((await pytaj('Nie planuj tylko powiedz co mam jutro')).tresc,'Jutro w planie: Interwały 6 km.')
   assert.match((await pytaj('Nie zapisuj tej rozmowy')).tresc,/^Osobnego wyłącznika pamięci nie ma\./)
   assert.deepEqual(await plan(api),PRZED)
   // Gdy obok zastrzeżenia stoi prośba o zmianę, zdanie zostaje całe i czytają je reguły propozycji.

@@ -55,9 +55,9 @@ export function dopelnij(kanon,stan,dzis){
   // O którym dniu była mowa, wie wątek: po „Co mam w czwartek?” to czwartkowy trening, a nie dzisiejszy.
   const oDniu=stan?.watek?.co==='plan'?stan.watek.dzien:null,przeloz=stan?.temat==='plan-dnia'||oDniu?/^(a |to |no to |ale )?(czy )?(moge|mozna|da sie|dam rade) (to |go |ja |ten trening )?(zrobic|przelozyc|przesunac|pobiec|przebiec|odrobic)\b.*?\b(jutro|pojutrze|(?:w|we|na) (poniedzialek|wtorek|srode|czwartek|piatek|sobote|niedziele))\b/.exec(kanon):null
   if(przeloz)return {kanon:'przesun '+(oDniu&&oDniu!==dzis?'trening z '+oDniu:'dzisiejszy trening')+' na '+(przeloz[7]??przeloz[6]),temat:'plan-dnia',kiedy:null,tryb:null,zKontekstu:true}
-  // „Skróć go do 5 km”, „Usuń ten trening”, „Przesuń na sobotę” po rozmowie o konkretnym dniu: chodzi o tamten trening. Bez niej Wiesław dopyta, o który.
-  const go=oDniu&&O_TAMTYM.exec(kanon.trim())
-  if(go)return {kanon:go[1]+' '+(oDniu===dzis?'dzisiejszy trening':'trening z '+oDniu)+(go[2]?' '+go[2]:''),temat:'plan-dnia',kiedy:null,tryb:null,zKontekstu:true}
+  // „Skróć go do 5 km”, „Usuń ten trening”, „Przesuń na sobotę” po rozmowie o konkretnym dniu: chodzi o tamten trening. Bez niej Wiesław pyta, o który.
+  const go=O_TAMTYM.exec(kanon.trim())
+  if(go&&(oDniu||!go[2]))return {kanon:go[1]+' '+(!oDniu?'trening':oDniu===dzis?'dzisiejszy trening':'trening z '+oDniu)+(go[2]?' '+go[2]:''),temat:'plan-dnia',kiedy:null,tryb:null,zKontekstu:Boolean(oDniu)}
   const kiedy=dzienZTekstu(kanon,dzis),tryb=TRYBY.find(([,w])=>w.test(kanon))?.[0]??null,wlasny=tematy(kanon)[0]
   // 2. Dopytanie: zdanie niepełne dziedziczy temat rozmowy. Własny, mocny temat w zdaniu zawsze wygrywa z odziedziczonym.
   // Sam dzień jest dopytaniem z łącznikiem („a wczoraj?”, „a w sobotę?”) albo jako jedno, dwa słowa („wczoraj?”). „Co miałam w poniedziałek?” to pełne pytanie.
