@@ -283,6 +283,8 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
       const makieta=m.udzial||m.ulica?(await import('../miasto/atlas.mjs')).atlas(root,m):null
       if(m.udzial){
         const kontrola=el(root,'details')
+        // Zgoda i wycofanie pozostają w zasięgu po odświeżeniu widoku.
+        kontrola.open=true
         el(kontrola,'summary','Udział w inicjatywie, moje biegi i widok ulicy')
         const przejdz=el(makieta,'button','Przejdź do inicjatywy')
         przejdz.type='button'
