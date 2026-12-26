@@ -1,89 +1,131 @@
-# Wspólne wydanie na Windows i w Centrum II
+# Grand Convergence II na Windows i w Centrum II
 
-Dla lokalnej Astry. Numer wydania (40 znaków) podaje Filip. Wszystko poniżej dotyczy danych wymyślonych: bez produkcji, prawdziwych osób, kluczy i `main`.
+Dla Astry Lokalnej. Numer wydania (40 znaków) stoi w `one/delivery/rc2.mjs` na gałęzi `codex/centrum-ii-wspolne`, w stałej `wspolneSha`. Poprzednie wydanie `11ab4418` zostaje obok jako punkt powrotu.
 
-Centrum II jest Twoje. Zmiana w nim to gotowa propozycja do przyjęcia, a nie druga wersja modułu. Wydanie `11ab4418` przeszło na Windows Server w GitHubie (gałąź `claude/trasa-windows`): świeża kopia, budowa studia, trasa Dyrektora w Chrome, przycisk i testy One. Karty graficznej, skrótu z pulpitu, drukarki i dźwięku tam nie ma, więc **odbiór na prawdziwym komputerze zaczyna się u Ciebie**.
+Wszystko poniżej dotyczy danych zmyślonych: bez `main`, produkcji, prawdziwych osób, płatności, kluczy i modeli AI. Centrum II jest Twoje. Gałąź jest propozycją do przyjęcia, a nie drugą wersją Twojego modułu.
 
-## 1. Czysta kopia obok Centrum II
+## 1. Najpierw Twoje lokalne poprawki
 
-Katalog nazywa się `wspolne-` i osiem pierwszych znaków SHA. Centrum szuka go obok własnego katalogu, tak jak `rc3-2792ae53`.
+Masz w Centrum commity, których nie ma na GitHubie (między innymi `853457f8`). Nic ich nie nadpisze, jeśli zaczniesz od porównania:
+
+~~~powershell
+# w folderze Centrum, przy zamkniętym oknie BiegaMy One
+git status --porcelain
+git fetch origin codex/centrum-ii-wspolne
+git log --oneline origin/codex/centrum-ii-wspolne..HEAD      # to jest tylko u Ciebie
+git log --oneline HEAD..origin/codex/centrum-ii-wspolne      # to jest nowe
+git diff HEAD...origin/codex/centrum-ii-wspolne --stat
+~~~
+
+- Pusto w pierwszym `log`: `git merge --ff-only origin/codex/centrum-ii-wspolne`.
+- Coś jest tylko u Ciebie: najpierw wypchnij to na własną gałąź, potem `git merge origin/codex/centrum-ii-wspolne`. Przy konflikcie zostaje Twoja wersja zachowania, a z mojej strony bierzesz `wspolneSha`, `poprzednieSha`, `gotowosc.mjs` i `aktualizuj.mjs`. Rozstrzygnięcia opisz w raporcie.
+
+## 2. Wydanie jedną komendą
+
+~~~powershell
+node --no-warnings one/delivery/aktualizuj.mjs --sprawdz     # co jest na komputerze i czego brakuje
+node --no-warnings one/delivery/aktualizuj.mjs               # pobiera wydanie, stawia je obok i buduje studio
+node --no-warnings one/delivery/aktualizuj.mjs --flagship    # to samo i duży klub na 500 osób
+~~~
+
+Polecenie bierze wydanie po pełnym numerze, stawia je w nowym folderze `wspolne-<8 znaków>`, instaluje składniki i buduje historię studia. Na końcu porównuje bazy poprzedniego wydania z tym, co było przed startem. Niczego nie usuwa. Zmierz czas i podaj go w raporcie. Na Linuksie z dwoma rdzeniami trwało to 92 sekundy razem z dużym klubem.
+
+W folderze wydania:
+
+~~~powershell
+git rev-parse HEAD                            # ten sam numer
+git status --porcelain --untracked-files=all  # pusto
+node one/instaluj.mjs                         # Sprawdzono składniki 35 Błędy 0
+node one/convergence/manifest.mjs             # moduły, wersje, migracje i to, co celowo pominięte
+~~~
+
+## 3. Główny przycisk
+
+Skrót **BiegaMy Centrum**, potem **BiegaMy One — URUCHOM**. Filip ma zobaczyć pytanie „Kim dziś jesteś?” bez kodów, haseł i terminala. Obok są: stan komputera, duże studio, poprzednie wydanie, diagnostyka i lista „Co przejść za pierwszym razem”.
+
+Port 8191 jest potrzebny próbnemu zegarkowi. Gdy jest zajęty, wydanie i tak się otworzy, tylko bez zegarka.
+
+## 4. Odbiór na Windows
+
+Przejdź w tej kolejności. Przy każdym punkcie wpisz: działa, nie działa z krokami, albo nie sprawdzono z powodem. Timeout to nie jest „działa”.
+
+| Nr | Co zrobić | Co ma się stać |
+|---|---|---|
+| 1 | Skrót z pulpitu po pełnym restarcie komputera | jedno okno Centrum, bez czarnego okna terminala |
+| 2 | BiegaMy One — URUCHOM | „Kim dziś jesteś?”, czas pierwszego i drugiego startu |
+| 3 | Filip jako Trener, potem „Jak idzie Ani?” w rozmowie z Wiesławem | odpowiedź o Ani z jej danych, podpisana jej imieniem |
+| 4 | „Skróć Ani jutrzejszy bieg do 10 km”, Zatwierdź, potem wejdź jako Ania | w planie Ani jest 10 km |
+| 5 | Ania: Dziennik treningów, „Jak poszło?”, zapis | trener widzi wpis tylko przy zgodzie na odczucia |
+| 6 | Studio, zapis na zajęcia, potem recepcja | ta sama osoba na liście recepcji i trenera |
+| 7 | Jezioro Świetlik, 800 m do mety | wynik w historii World, dziennik bez zmian |
+| 8 | Duże studio: Pulpit, Mapa, Arena na pełnym ekranie, jasny i ciemny motyw | czytelne w obu motywach |
+| 9 | Zamknij okno One, otwórz jeszcze raz | wszystko na miejscu |
+| 10 | Uśpij komputer na kilka minut przy otwartym One | ekran wraca sam albo prosi o ponowne wejście, bez utraty danych |
+| 11 | Zabij proces serwera w Menedżerze zadań podczas pracy, otwórz ponownie | dane do ostatniego zapisu są całe |
+| 12 | Otwórz poprzednie wydanie obok nowego | dwa okna, dwa osobne zestawy ludzi |
+| 13 | „Moje konto”, „One na tym urządzeniu”, instalacja z Chrome | ikona, osobne okno, start bez sieci |
+| 14 | Paczka diagnostyczna | plik bez nazwisk, treści rozmów i treningów |
+| 15 | Kod QR z telefonu, drukarka, dźwięk i polski głos | tego nie da się sprawdzić na Linuksie, więc każda uwaga jest nowa |
+
+Testy Centrum są w jego `README.md`. Testy wydania na Windows:
 
 ~~~powershell
 $env:TZ='Europe/Warsaw'
-$SHA='<numer wydania>'
-$DIR='wspolne-'+$SHA.Substring(0,8)
-# w katalogu centrum-ii
-git fetch origin codex/one-grand-convergence
-git worktree add --detach "../$DIR" $SHA
-Set-Location "../$DIR"
-node one/instaluj.mjs                              # Sprawdzono składniki 32 Błędy 0
-node one/zywe/start.mjs --przygotuj                # buduje studio i jego historię. Zmierz czas i podaj go w raporcie
-git rev-parse HEAD                                 # ten sam numer
-git status --porcelain --untracked-files=all       # pusto
+node --test --test-concurrency=1 "one/**/*.test.mjs"
 ~~~
 
-## 2. Przycisk w Centrum II
+Testy `migracja-*` i część `rc3-*` bez PostgreSQL są pomijane. To brak próby, a nie wynik. Zestawów uszkodzeń nie uruchamiaj na Windows, robi je odbiór na Linuksie.
 
-Gałąź `codex/centrum-ii-wspolne` stoi na Twoim `8a101961`, w którym ten przycisk już jest. Każde następne wydanie to jedna linia: `wspolneSha` w `rc2.mjs`. Starsze wydania, ich katalogi, bazy i profile zostają bez zmian.
+## 5. Karta graficzna: Intel UHD 605
 
-| Co | Jak |
+Na Linuksie World rysował procesor, więc te liczby nic nie mówią o komputerze Filipa. Pomiar należy do Ciebie.
+
+1. Jezioro Świetlik, okno 1280 × 720, jakość zostaw taką, jaką World wybierze sam. Zapisz nazwę profilu. Dla UHD 605 powinien to być najniższy.
+2. Przebiegnij 800 m bez przerwy. Trzy razy zapisz liczbę klatek z prawego dolnego rogu: po starcie, w połowie, przed metą. Zapisz też, ile razy World sam się zatrzymał i pokazał „Wznów”.
+3. To samo na pełnym ekranie, a potem jeszcze raz w dużym klubie, przy działającej Mapie w drugim oknie.
+4. Wiesław w rozmowie: czy rusza się płynnie. Pod oknem rozmowy „Postać na tym urządzeniu” pokaże, że da się go zatrzymać albo wyłączyć.
+
+| Wynik | Znaczenie |
 |---|---|
-| Nowa sekcja na górze panelu | „Uruchom wspólne wydanie”, a obok początek SHA i to, że nie jest to nominacja |
-| Własny katalog i profil Chrome | oba mają w nazwie początek SHA, więc następne wydanie nie dotknie danych tego |
-| Ekrany | takie, jakie zobaczy tester. Centrum uruchamia żywe studio (`one/zywe/start.mjs`, opis w `../zywe/ZYWE-STUDIO.md`) i zostawia Filipa na pytaniu „Kim dziś jesteś?”. Kodów nie ma |
-| Pierwsze uruchomienie | buduje dziesięć tygodni historii, dlatego limit startu wynosi 10 minut. Z `--przygotuj` z części 1 okno otwiera się od razu |
-| Zegarek | gdy port 8191 jest wolny, startuje próbny intervals.icu z dzisiejszym biegiem Filipa. Da się przejść łączenie zegarka i plan na zegarek |
-| Następne wydanie | jedna linia: `wspolneSha` w `rc2.mjs` |
+| co najmniej 25 klatek i ani jednego zatrzymania na 800 m | przyjęte |
+| poniżej 25 klatek, ale bez zatrzymań | działa, wraca do World jako praca nad wydajnością |
+| choć jedno zatrzymanie bez dotykania komputera | usterka, zapisz moment i profil |
+
+Limitu 500 ms nie zmieniaj, także na próbę. To zabezpieczenie biegnącego człowieka.
+
+Pomiar z terminala, gdy chcesz porównać profile: `python -B one/world/qa/bench.py "$env:TEMP\world-wyniki" 1280 720 Potato Low Medium`, ze zmienną `BM_CHROMIUM` ustawioną na Chrome. Wyniki trafiają poza folder wydania, więc zostaje on nietknięty. Pierwsza linia mówi, jaka karta rysowała. Gdy stoi tam SwiftShader albo Basic Render, to nie jest pomiar karty.
+
+## 6. Nowy wygląd Wiesława
+
+W wydaniu jest dotychczasowy rysunek, bo Filip i Kasia nie wybrali jeszcze nowego. Droga dla nowego jest gotowa: `one/czeslaw/INTEGRACJA-ALIVE.md`, część 9A. Paczkę Klaudiusza V można obejrzeć w działającym One jeszcze przed decyzją:
 
 ~~~powershell
-Set-Location ../centrum-ii
-git fetch origin codex/centrum-ii-wspolne
-git merge --ff-only origin/codex/centrum-ii-wspolne
-node --test --test-concurrency=1 --test-name-pattern='^wspolne ' one/delivery/rc2.test.mjs
-node --test --test-isolation=none --test-timeout=16000 one/delivery/start-centrum.test.mjs
+node one/paczka-postaci.mjs <folder paczki>
+$env:BM_POSTAC='<folder paczki>'; node --no-warnings one/zywe/start.mjs
 ~~~
 
-Gdy `centrum-ii` ma już nowsze commity niż `8a101961`, zamiast `merge --ff-only` przepisz samą linię `wspolneSha`.
-
-Na Windows Server i na Linuksie, z prawdziwym Chrome i Twoim kodem startowym, przechodzą: próba „wspolne • Centrum, autoryzacja jednorazowa i konteksty konta demo”, pięć prób skrótu i odczyt panelu. Nie sprawdzałem skrótu na pulpicie, pliku `.vbs` ani zachowania po uśpieniu komputera.
-
-### Co nowego do przejścia na Windows
-
-| Moduł | Gdzie | Na co patrzeć |
-|---|---|---|
-| Studio OS | konto właścicielki albo recepcji, przycisk „Studio OS”; urządzenie pod adresem `/stanowisko` | kod QR z prawdziwego skanera, drukarka, kiosk w pełnym ekranie, polski głos systemu |
-| World, dolina Świetlika | sekcja Laboratorium | prawdziwa karta graficzna: Low, Medium i High. Na Linuksie rysował procesor |
-| Arena i wyprawy | przycisk „Arena” w nagłówku | dwa komputery albo dwa okna z tym samym kodem |
-| Wiesław | menu, plan, dziennik, panel trenera | rozmowa, propozycja z zatwierdzeniem |
-| Kalendarz | „Plan i wykonanie”, „Mój tydzień” | treningi, starty, zajęcia i rezerwacje razem |
-| Aplikacja | „Moje konto”, „One na tym urządzeniu” | instalacja z Chrome, start bez sieci, pasek o nowej wersji |
-
-## 3. Czego Windows potrzebuje, a czego nie ma
+## 7. Czego Windows potrzebuje
 
 | Składnik | Po co | Bez niego |
 |---|---|---|
 | Node 24.12.0, Git, Chrome | start | wydanie się nie otworzy |
-| `python.exe` z Pillow w PATH | zdjęcia we wpisach, rozmowach i awatar | odmowa 415 przy wysyłaniu zdjęcia, reszta działa |
-| PostgreSQL | testy przejścia i licznika | testy `migracja-*` i `rc3-*` są pomijane. To nie jest wynik, tylko brak próby |
-| Playwright w Pythonie | `odbior-windows.py` i próby przeglądarki | skrypt zatrzymuje się przed startem. Chrome przez CDP, jak dotąd |
+| `python.exe` z Pillow w PATH | zdjęcia we wpisach, rozmowach i awatar | odmowa przy wysyłaniu zdjęcia, reszta działa |
+| Playwright w Pythonie i ffmpeg | próby przeglądarki, galeria i film | reszta działa |
+| PostgreSQL | testy przejścia i licznika | te testy są pomijane |
 | Caddy, age, rsync | serwer | tylko Linux |
 
-Zestawów mutacji nie uruchamiaj na Windows. Robi to odbiór na Linuksie.
+## 8. Laboratorium pokazuje więcej niż Beta
 
-## 4. Laboratorium pokazuje więcej niż Beta
+Nie ma tu pytań o zgody na dane o zdrowiu ani regulaminu, dlatego „Ból i dyskomfort”, sen, HRV i zapis z pliku FIT są otwarte. W Becie zostają zamknięte, dopóki nie ma zatwierdzonych tekstów i osobnej decyzji Filipa. Liczby na wszystkich ekranach mają się zgadzać. Gdy się nie zgadzają, to usterka, a nie cecha laboratorium.
 
-Ekrany są z Bety, ale konta, dane i logowanie są laboratoryjne.
+## 9. Powrót
 
-- Nie ma pytań o zgody na dane o zdrowiu ani regulaminu. Dlatego „Ból i dyskomfort”, pomiary snu i HRV oraz zapis biegu z pliku FIT i GPX są otwarte. W Becie są zamknięte, dopóki nie ma zatwierdzonych tekstów i osobnej decyzji.
-- Ludzie, treningi i ulica są zmyślone, ale powstały zwykłymi poleceniami One. Liczby na wszystkich ekranach mają się zgadzać. Gdy się nie zgadzają, to jest usterka.
-- Starsze ekrany prób zostają pod `one/convergence/start.mjs --demo`.
+Przycisk „Otwórz poprzednie wydanie” otwiera `11ab4418` z jego własnymi danymi. Żeby główny przycisk znowu otwierał poprzednie, przywróć poprzedni commit gałęzi Centrum. Folderów i baz nie ruszaj.
 
-Nie traktuj tego jako błędu ani jako gotowości.
+## 10. Co oddać
 
-## 5. Przyjęcie zmian w Twoich plikach
+SHA wydania i Centrum, wersje Windows, Node, Chrome i sterownika karty, tabelę z części 4, pomiar z części 5, listę komend z wynikiem, pominięte próby z powodem i usterki z krokami. Wyników z osobnych przebiegów nie sumuj. Nie nominujesz wydania i nie ogłaszasz gotowości: robi to Filip.
 
-`ODBIOR-RC3.md`, część 3. Przy każdym wierszu z Twoim nazwiskiem jedno słowo: „przyjmuję” albo „odrzucam, bo”. Odrzucenie wraca do złożenia jako usterka z próbą.
+## 11. Gotowe zlecenie do wklejenia
 
-## 6. Co oddać
-
-SHA wydania i Centrum, wersja Windows, Node i Chrome, lista komend z wynikiem, pominięte próby z powodem, usterki z krokami. Timeout to nie PASS. Wyników z osobnych przebiegów nie sumuj. Nie nominujesz RC3: robi to Filip po raportach obu Astr.
+> Astra Lokalna, przyjmij wydanie Grand Convergence II w Centrum II. Numer jest na gałęzi `codex/centrum-ii-wspolne`, w `one/delivery/rc2.mjs`, w stałej `wspolneSha`. Zacznij od części 1 dokumentu `one/convergence/PAKIET-WINDOWS.md`: porównaj swoje lokalne commity, zanim cokolwiek scalisz. Potem `aktualizuj.mjs --sprawdz` i `aktualizuj.mjs --flagship`. Przejdź tabelę z części 4 na prawdziwym Windows, a World zmierz na karcie Intel UHD 605 według części 5. Nie ruszaj `main`, produkcji, prawdziwych danych, płatności ani modeli AI. Nie zmieniaj limitu 500 ms, nie usuwaj starych folderów i baz. Oddaj to, co wymienia część 10, i napisz osobno, co działa, co nie działa i czego nie sprawdzono.

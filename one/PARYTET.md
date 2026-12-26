@@ -1,11 +1,11 @@
 # Operation Feature Parity: BiegaMy One a BiegaMy.run
 
-Stan na 25.12.2026, we wspólnym wydaniu One na gałęzi `codex/one-grand-convergence`. BiegaMy.run: `main` `81b6d790`.
+Stan na 26.12.2026, we wspólnym wydaniu One na gałęzi `codex/one-grand-convergence-ii`. BiegaMy.run: `main` `81b6d790`.
 Raport powstał na `30755e3e`. Po decyzji Filipa („odczucia i odpowiedź pod każdym biegiem są warunkiem Bety”) wykonano fazę II, a macierz pokazuje stan **po niej i po złożeniu**. `main` i produkcja bez zmian. Wszystkie dane w próbach były syntetyczne.
 
 **To wspólna lista braków dla całej ekipy.** Kto zamyka wiersz, zmienia jego stan w tym samym commicie i podaje dowód. Ani faza II, ani złożenie nie przeszły jeszcze niezależnego audytu.
 
-**Nowa praca zaczyna się od wspólnego złożenia i do niego wraca.** Co weszło, a co świadomie zostało obok: `convergence/GRAND-CONVERGENCE.md` i `convergence/RC3.md`.
+**Nowa praca zaczyna się od wspólnego złożenia i do niego wraca.** Co weszło, a co świadomie zostało obok, mówi `node one/convergence/manifest.mjs`. Historia złożeń: `convergence/GRAND-CONVERGENCE.md` i `convergence/RC3.md`.
 
 ## 0. Co zmieniła faza II
 
@@ -155,6 +155,23 @@ Pełna lista ze stanem i dowodem: `dokumenty/ATHLETE-COACH-PARYTET.md`. Z macier
 | Plan startu, siła, sprzęt, nawodnienie, łączenie wpisów | DZIAŁA | `teczka.test.mjs`, próba `narzedzia` |
 | CSV, wydruk, układ dnia, godziny ciszy | DZIAŁA | próba `narzedzia` |
 | Miesiąc klubu na stu zawodnikach | DZIAŁA jako symulacja | `prawdziwy-miesiac.test.mjs` |
+
+### Grand Convergence II: jeden Wiesław, duży klub i jedna historia
+
+Wszystko poniżej działa w laboratorium, na zmyślonych ludziach. Stany macierzy z części 3 się nie zmieniły: brakujące wiersze nadal czekają na decyzję, tekst zgody albo prawdziwe urządzenie.
+
+| Część | Teraz | Dowód |
+|---|---|---|
+| Jeden Wiesław | Jedno imię, jeden charakter, jedne ustawienia i jedna postać w rozmowie, na ekranach pracy, w World, w Studio OS i na lustrze. Dwanaście stanów wynika ze zdarzeń. Na wspólnym ekranie nikt nie wyczyta z twarzy, że chodziło o zdrowie | `czeslaw/JEDEN-WIESLAW.md`, próba `postac`, `imie.test.mjs` |
+| Inteligencja sportowa | Fakty, hipoteza, rada i granice osobno, także bez okrążeń z zegarka. Trener pyta po imieniu („Jak idzie Ani?”) i dostaje to, co przy jej karcie | `czeslaw-trening.test.mjs`, `czeslaw-osoby.test.mjs`, `dokumenty/WIESLAW-EGZAMIN-2.md` |
+| Zmiany planu z rozmowy | Skrócenie, wydłużenie, zamiana, przesunięcie i usunięcie jako propozycja. Zapisuje dopiero człowiek, a serwer sprawdza zgodę w tej chwili | `czeslaw-zmiany-planu.test.mjs` |
+| Nowy wygląd Wiesława | CZĘŚCIOWO. Droga od paczki do ekranu działa, z podglądem przed decyzją. W wydaniu zostaje dotychczasowy rysunek, dopóki Filip i Kasia nie wybiorą nowego | `czeslaw/INTEGRACJA-ALIVE.md` część 9A, próba `postac-paczka` |
+| Jeden kalendarz, także u zawodnika | Plan, starty, zajęcia, konsultacje i rezerwacje w tym samym widoku u trenera i zawodnika. Osadzone okno z dawnej aplikacji zniknęło | `kalendarz-osoby.test.mjs`, próba `kalendarz` |
+| Studio OS Flagship | Duży klub: 500 klientów, 26 osób zespołu, dziewięć ról, serwis, kasa, relacje, siła, Arena, Smart Mirror. Maszyny i kwoty są symulowane | `dokumenty/FLAGSHIP-RAPORT.md`, próby `flagship`, `silownia`, `lustro` |
+| World 4 | Sześć środowisk, wyprawy, wyzwanie dnia i Arena w jednym świecie, z jednym zegarem i jednym źródłem stanu treningu. Limit 500 ms bez zmian | `world/LIVING-WORLD.md`, próby `--world`, `world-wyprawa`, `arena` |
+| Jedna historia | Osiemnaście kroków od planu trenera po restart serwera, w jednej próbie, ze zgubionymi odpowiedziami i bez podwójnych zapisów | próba `jedna-historia` |
+| Zgubiona odpowiedź, zły formularz i cudzy zapis | Ekran i wpisany tekst zostają, a obok jest droga do stanu z serwera | próby `dziennik` i `jedna-historia` |
+| Galeria i film | Powstają jedną komendą z działającej aplikacji | `zywe/galeria.py`, `zywe/film-one.py`, `zywe/film.py` |
 
 ## 1. Wniosek
 
@@ -444,12 +461,12 @@ Błędy i luki, na których już się sparzyliśmy, zebrane z prac nad dzienniki
 
 ## 10. Kto co robi teraz
 
-**Są dwa numery.** Zamrożony kandydat `3e2d6845` jest u Astry Cloud i się nie zmienia. Następne wydanie leży na `codex/one-grand-convergence`, a jego pełny numer podaje Filip. Do niego wracają wszystkie nowe prace. Do wydania wchodzi już tylko naprawa tego, co zatrzyma odbiór, i zawsze razem z próbą, która przedtem nie przechodziła. Kto zmienia ekran, uruchamia próbę tego ekranu (`node one/convergence/proby.mjs <nazwa>`), zanim odda pracę. Naprawa oznacza nowy commit i nowy odbiór.
+**Obowiązuje jeden numer.** Wydanie Grand Convergence II leży na `codex/one-grand-convergence-ii`, a jego pełny numer podaje Filip i Centrum II. `11ab4418` zostaje jako punkt powrotu, a `3e2d6845` jako starszy kandydat Bety. Do niego wracają wszystkie nowe prace. Do wydania wchodzi już tylko naprawa tego, co zatrzyma odbiór, i zawsze razem z próbą, która przedtem nie przechodziła. Kto zmienia ekran, uruchamia próbę tego ekranu (`node one/convergence/proby.mjs <nazwa>`), zanim odda pracę. Naprawa oznacza nowy commit i nowy odbiór.
 
 ### Astra Cloud: niezależny odbiór
 
-1. Odbiór zamrożonego `3e2d6845` według `convergence/ODBIOR-RC3.md`, od punktów 15–27, bo tego kodu nie oglądał nikt poza autorami. Potem `kandydat.mjs --mutacje` i własne zestawy bez zmian. Wynik to PASS albo BLOCK dla tego SHA.
-2. Następne wydanie ma własną kartę: `convergence/GRAND-CONVERGENCE.md`. Można zacząć od niego, gdy odbiór pierwszego jeszcze się nie zaczął, bo zawiera go w całości.
+1. Niezależny odbiór wydania Grand Convergence II na jednym, zamrożonym numerze. Stan ustaleń z poprzednich audytów, z odnośnikiem do poprawki przy każdym: `convergence/AUDYTY-GC2.md`. Własne zestawy bez zmian, potem `kandydat.mjs --mutacje`. Wynik to PASS albo BLOCK dla tego SHA.
+2. Szczególnie to, czego nie oglądał nikt poza autorami: rozmowa trenera o osobie wymienionej po imieniu, paczka z wyglądem Wiesława, ekrany po odmowie serwera i próba `jedna-historia`.
 3. Przyjęcie złożenia World i zmian w Heritage. Do zrobienia u siebie: jeden mechanizm sumy po usuniętych osobach zamiast `u3_suma`, zgoda na udział publiczny w Genesis, tabele wydarzeń w mapie danych. Bez tego wydarzenia Miasta Dobra zostają niedopuszczone.
 4. M-12, czyli licznik akcji w One, czeka do decyzji Filipa po odbiorze. Wymagania: `convergence/WYMAGANIA-HERITAGE.md`. Trwającą akcję do końca prowadzi stara aplikacja.
 
@@ -491,5 +508,5 @@ Błędy i luki, na których już się sparzyliśmy, zebrane z prac nad dzienniki
 5. Telefon i prawdziwy zegarek na serwerze testowym (B11).
 6. Sprawy z części 7 tej strony, które nie blokują Bety: powiadomienia, dawne dane o zdrowiu, radio, gra i pozostałe.
 7. Studio OS w Becie: od pierwszego dnia czy po kilku dniach pracy bez niego. Rekomendacja i powód: `hosting/POWROT.md`.
-8. Wygląd: Signature, jeden z trzech kierunków Klaudiusza IV albo propozycja lokalnej Astry. Do wyboru zostaje Signature.
+8. Wygląd Wiesława: jeden z trzech kierunków Klaudiusza V, razem z Kasią, i odpowiedź, skąd pochodzi grafika wzorcowa. Do wyboru zostaje dotychczasowy rysunek.
 9. Zanim wejdą obce studia i kluby: co widzi klub po przekroczeniu liczby osób w pakiecie i czy bieg należy do osoby, czy do organizacji. `hosting/WIELE-ORGANIZACJI.md`, zadania 5 i 6.

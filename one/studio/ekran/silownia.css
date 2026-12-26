@@ -36,7 +36,7 @@
 .studio-ostrzezenie{color:#ffe2a1!important}
 /* Arena: te same tory w panelu i na ścianie. */
 .studio-arena{display:grid;gap:16px;min-width:0}
-.studio-arena>header{display:flex;flex-wrap:wrap;gap:12px 36px;align-items:end;justify-content:space-between}
+.studio-arena>header{background:none;border:0;padding:0;display:flex;flex-wrap:wrap;gap:12px 36px;align-items:end;justify-content:space-between}
 .studio-arena>header>div:first-child{flex:1 1 220px}
 .studio-arena header strong{display:block;font-size:1.7rem;letter-spacing:-.03em;line-height:1.1;font-variant-numeric:tabular-nums;color:#fff}
 .studio-arena header span,.studio-tory span{color:#c3c6cf;font-size:.88rem}

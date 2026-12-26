@@ -1,6 +1,6 @@
 // BiegaMy Smart Fitness, Flagship Studio: pełna inteligentna siłownia w żywym laboratorium. Ludzie, firma i kwoty są zmyślone.
 // Imiona pochodzą z kalendarza, nazwiska od drzew i ptaków. Zbieżność z prawdziwymi osobami jest przypadkowa.
-export const ORG='flagship',STUDIO='BiegaMy Smart Fitness — Flagship Studio',WLASCICIEL='flora'
+export const ORG='flagship',STUDIO='BiegaMy Smart Fitness · Flagship Studio',WLASCICIEL='flora'
 const IMIONA='Ada Adam Agata Alan Alicja Amelia Antek Asia Basia Bartek Beata Borys Celina Cezary Dagna Daniel Dorota Edyta Emil Ewa Filipina Franek Gaja Grzegorz Hela Hubert Iga Igor Inga Jacek Jagoda Jan Julia Kaja Kamil Karol Kasia Kinga Klara Kuba Laura Leon Lidia Lucjan Magda Maja Marcel Marek Mela Michał Mila Natan Nela Nina Norbert Ola Oskar Pola Paweł Róża Rafał Rozalia Sara Sebastian Stefa Szymon Tola Tadek Tymon Ula Wanda Wiktor Witek Zuzia Zenon Zosia'.split(' ')
 const NAZWISKA='Bażant Brzoza Buk Cis Czapla Czyżyk Dąb Drozd Dudek Dzięcioł Gil Grab Jałowiec Jarząb Jaskółka Jawor Jesion Jodła Kalina Kawka Klon Kos Kruk Kukułka Leszczyna Lipa Łabędź Mewa Modrzew Olcha Orlik Osika Pliszka Puszczyk Rudzik Rybitwa Sikora Skowronek Słowik Sokół Sosna Szpak Świerk Topola Trznadel Wiąz Wierzba Wilga Wrona Zięba'.split(' ')
 const osoba=(id,nazwa,rola,wiecej={})=>({id,nazwa,role:[rola],...wiecej})

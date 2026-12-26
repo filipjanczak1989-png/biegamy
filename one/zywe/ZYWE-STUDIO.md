@@ -15,7 +15,7 @@ Za pierwszym razem studio buduje dziesięć tygodni historii. Trwa to około 20 
 node one/zywe/start.mjs --flagship
 ```
 
-„BiegaMy Smart Fitness — Flagship Studio”: 500 klientów, 26 osób zespołu: 15 trenerów, 5 osób recepcji, 2 menedżerów, 2 techników, księgowość i właścicielka, a do tego administratorka. 12 bieżni, 10 rowerów, 6 orbitreków, 4 wioślarze, 20 stanowisk siłowych, 4 lustra, 3 sale, 5 ekranów i 2 recepcje. W historii są też plany siłowe i treningi przed lustrem, a Wiesław ma swój grafik z przerwą na herbatę. Pierwsze uruchomienie buduje 35 dni historii, około półtorej minuty. Budowa kończy się bez żadnej odmowy; jeśli jakąś wypisze, to jest błąd.
+„BiegaMy Smart Fitness · Flagship Studio”: 500 klientów, 26 osób zespołu: 15 trenerów, 5 osób recepcji, 2 menedżerów, 2 techników, księgowość i właścicielka, a do tego administratorka. 12 bieżni, 10 rowerów, 6 orbitreków, 4 wioślarze, 20 stanowisk siłowych, 4 lustra, 3 sale, 5 ekranów i 2 recepcje. W historii są też plany siłowe i treningi przed lustrem, a Wiesław ma swój grafik z przerwą na herbatę. Pierwsze uruchomienie buduje 35 dni historii, około półtorej minuty. Budowa kończy się bez żadnej odmowy; jeśli jakąś wypisze, to jest błąd.
 
 Raport finansowy i operacyjny tego klubu: `node one/zywe/raport-flagship.mjs <katalog> <plik.md>`, przykład w `dokumenty/FLAGSHIP-RAPORT.md`.
 

@@ -1,4 +1,4 @@
-# BiegaMy Smart Fitness — Flagship Studio: raport klubu
+# BiegaMy Smart Fitness · Flagship Studio: raport klubu
 
 **Wszystko tu jest zmyślone: ludzie, wizyty i kwoty.** Klub przeżył 35 dni prawdziwymi poleceniami serwera. Okres raportu: 2026-11-28 – 2026-12-25. Raport powstaje poleceniem `node one/zywe/raport-flagship.mjs`.
 

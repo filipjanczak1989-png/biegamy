@@ -14,6 +14,13 @@
 :root:has(#ds-jasny:checked) .studio-os :is(.studio-chip,.studio-znacznik,.studio-dopisek,.studio-godziny,.studio-pory,.studio-legenda,.studio-syntetyczne){color:var(--tekst)}
 :root:has(#ds-jasny:checked) .studio-os :is(.studio-termin,.studio-pusto,.studio-lista>*,.studio-podglad,.studio-syntetyczne){background:var(--papier);color:var(--tekst)}
 :root:has(#ds-jasny:checked) .studio-os .studio-menu .studio-grupa{color:var(--tekst)}
+:root:has(#ds-jasny:checked) .studio-arena header strong{color:var(--ds-ink)}
+:root:has(#ds-jasny:checked) .studio-arena :is(header span,.studio-tory span){color:var(--tekst)}
+:root:has(#ds-jasny:checked) .studio-arena-druzyny>div{background:var(--papier2);color:var(--ds-ink)}
+:root:has(#ds-jasny:checked) .studio-termin.pelne span:last-child{color:var(--ds-pop)}
+:root:has(#ds-jasny:checked) .studio-ostrzezenie{color:var(--uwaga)!important}
+/* Pokaz na całym ekranie to ściana sali: zostaje ciemny także w jasnym motywie, więc bierze ciemne barwy. */
+:root:has(#ds-jasny:checked) .studio-pokaz:fullscreen{color-scheme:dark;--czern:#07080a;--papier:#101014;--papier2:#1c1f25;--linia:#33343a;--tekst:#c3c6cf;--ds-ink:#fbf8ef;--ds-pop:#ffa06d;color:#fbf8ef}
 :root:has(#ds-jasny:checked) .studio-os .studio-menu button[aria-current]{background:var(--papier);box-shadow:inset 4px 0 var(--marka,var(--ds-mark))}
 :root:has(#ds-jasny:checked) .znak{background:var(--papier2);color:var(--tekst)}
 :root:has(#ds-jasny:checked) .tak.znak{color:#085831;background:#dbf8e6}

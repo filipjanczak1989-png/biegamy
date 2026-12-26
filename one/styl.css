@@ -351,7 +351,7 @@ main[data-ekran=Historia] .linia{font-variant-numeric:tabular-nums}
 .kolekcja img{background:radial-gradient(closest-side,#ae653327,transparent)}
 .panorama-hv{border:1px solid #78543a}
 main.modul>.wiersz:first-child,main[data-ekran]>.wiersz:first-child{margin:0 0 16px}
-main[data-ekran]>.wiersz:first-child button:first-child{border-color:transparent;background:none;color:#ffa06d;padding-left:0}
+main[data-ekran]>.wiersz:first-child button:first-child{border-color:transparent;background:none;color:#ffa06d;margin-left:-16px}
 .konta button{background:var(--papier);border:0;border-bottom:1px solid var(--linia);border-radius:0}
 .konta button:hover{background:#312018}
 main:has(>.konta){background:var(--tor) no-repeat right top / min(46%,510px) 180px}
@@ -525,3 +525,4 @@ main .w-obecnosc .wiersz{margin:0;flex-wrap:nowrap}
 /* Dzień wybrany w pasku tygodnia. */
 main [data-dzien]:focus{outline:2px solid var(--ds-mark,#e8561e);outline-offset:4px;border-radius:12px}
 main article>label+label{margin-top:12px}
+.sig-kalendarz button+details{margin-top:10px}
