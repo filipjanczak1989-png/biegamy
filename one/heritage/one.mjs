@@ -132,7 +132,8 @@ export function dziennikOne(db,p,zegar=Date.now,rodzaje=null){
       const poprzednie=db.prepare('SELECT para FROM heritage_import WHERE org=? AND konto=?').all(...args)
       wymagaj(!mapa.size&&poprzednie.every(w=>znane.has(w.para)))
       aktywnosci(zmiany,zegar())
-      db.prepare('INSERT OR REPLACE INTO heritage_stan VALUES(?,?,?,?)').run(...args,wersja,h)
+      // Bez zmian nie ma zapisu. Ten odczyt idzie przy każdym otwarciu ekranu, więc nie może czekać na dysk.
+      if(prev?.v!==wersja||prev.h!==h)db.prepare('INSERT OR REPLACE INTO heritage_stan VALUES(?,?,?,?)').run(...args,wersja,h)
       sprawdzAktualnosc()
       db.exec('RELEASE import_one')
     }catch(e){db.exec(zewnatrz?'ROLLBACK':'ROLLBACK TO import_one; RELEASE import_one');throw e}

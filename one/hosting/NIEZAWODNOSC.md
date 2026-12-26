@@ -22,6 +22,7 @@ Stan na 25.12.2026, wydanie rozwojowe z gałęzi `codex/one-nastepne`. Wszystko 
 | Awaria samego dziennika błędów | `diagnostyka.test.mjs`, `hosting-diagnostyka.test.mjs`: brak miejsca, brak praw, uszkodzony plik | One pracuje dalej, a nadzór o tym mówi |
 | World: zmiany sektorów | `world/qa/wyprawa.py`: trzynaście zmian, nagły koniec serwera w trakcie wyprawy, wznowienie | Ten sam metr i ten sam odcinek planu. Jedno trofeum mimo powtórzonej mety |
 | World: długa sesja | `world/qa/dluga.py`, w przeglądarce bez dotykania ekranu. Sam silnik gry: dwie godziny | Żadna brama nie zatrzymała jazdy, licznik się nie cofnął, pamięć strony i obrazu nie rosła, dziennik biegów nietknięty co do bajtu. Silnik po dwóch godzinach: 28 800 m, co do metra |
+| World: dłużej niż jedna sesja | `convergence/proba-dlugiej-sesji.py` w żywym studiu. Sesja żyje 30 minut | 37 minut jazdy, 20 505 m, trzy odnowienia logowania, żadnej pauzy, jeden wynik |
 | Cały tydzień platformy | `zywe-tydzien.test.mjs`, z restartem w środku tygodnia | 3593 porównania modułów, 0 różnic (`../zywe/TYDZIEN.md`) |
 
 ## Jak to powtórzyć
@@ -30,7 +31,8 @@ Stan na 25.12.2026, wydanie rozwojowe z gałęzi `codex/one-nastepne`. Wszystko 
 node one/hosting/proba-niezawodnosci.mjs --ziarno 7          # około 20 sekund, inne ziarno to inny przebieg
 node one/hosting/proba-wydan.mjs <czysta kopia poprzedniego wydania po „node one/instaluj.mjs”>
 node one/hosting/vps/proba-instalatora.mjs                   # root, około 4 minut
-BM_CHROMIUM=<chrome> python3 one/world/qa/dluga.py 60        # długość sesji w minutach
+BM_CHROMIUM=<chrome> python3 one/world/qa/dluga.py           # 25 minut, pamięć i obraz
+BM_CHROMIUM=<chrome> python3 one/convergence/proba-dlugiej-sesji.py  # 37 minut, logowanie odnawia się w trakcie jazdy
 node --test one/niezawodnosc.test.mjs one/zywe-tydzien.test.mjs
 ```
 
