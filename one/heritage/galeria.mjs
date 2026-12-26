@@ -1,10 +1,13 @@
 import {ikona,metale,stempel,seria,rzadkosc} from '../miasto/medal.mjs'
 import {muzeum,prywatne,rok} from '../miasto/gablota.mjs'
-const data=t=>new Date(t).toLocaleDateString('pl-PL',{timeZone:'Europe/Warsaw'})
+const kalendarz=new Intl.DateTimeFormat('pl-PL',{timeZone:'Europe/Warsaw'})
+const data=t=>kalendarz.format(new Date(t))
 export function galeria(root,{katalog,historia,spelnione,maksimum,archiwumOne},api){
   const pamiec=api?(api.gablota??=prywatne()):prywatne()
   const przyznane=new Map(historia.map(b=>[b.id,b]))
   const widoczne=katalog.filter(b=>!b.hidden||przyznane.has(b.id))
+  const indeks=new Map(widoczne.map(b=>[b.id,b]))
+  const teraz=new Set(spelnione)
   function el(p,t,v=''){
     const a=document.createElement(t)
     a.textContent=v
@@ -12,7 +15,7 @@ export function galeria(root,{katalog,historia,spelnione,maksimum,archiwumOne},a
     return a
   }
   const zdobyte=historia.filter(h=>h.stan==='ważna').sort((a,b)=>b.czas-a.czas||b.nr-a.nr)
-    .map(h=>({h,b:widoczne.find(o=>o.id===h.id)})).filter(({b})=>b)
+    .map(h=>({h,b:indeks.get(h.id)})).filter(({b})=>b)
   const obejrzyj=muzeum(root,zdobyte,widoczne.length,pamiec,api)
   el(root,'p','Prywatna kolekcja. W profilu możesz udostępnić ostatnie odznaki bez dat i wyników.')
   el(root,'h2','Historia przyznań · '+historia.length)
@@ -23,7 +26,7 @@ export function galeria(root,{katalog,historia,spelnione,maksimum,archiwumOne},a
     for(const z of w.zmiany)el(p,'p',[z.data,z.zrodlo,z.status,'v'+z.wersja,'reguła '+z.regula,z.powod].filter(Boolean).join(' · '))
   }
   if(archiwumOne?.nieustalone)el(root,'p','Import czeka na decyzję. Widać poprzednią ocenę One.')
-  const osobne=[...proby.values()].filter(w=>!widoczne.some(b=>b.id===w.id))
+  const osobne=[...proby.values()].filter(w=>!indeks.has(w.id))
   if(osobne.length){
     const arch=el(root,'details')
     el(arch,'summary','Pozostałe próby One · '+osobne.length)
@@ -32,7 +35,7 @@ export function galeria(root,{katalog,historia,spelnione,maksimum,archiwumOne},a
       pokazProbe(arch,w)
     }
   }
-  for(const z of historia)if(!widoczne.some(b=>b.id===z.id))el(root,'p','Osiągnięcie historyczne · '+data(z.czas)+' · '+z.stan)
+  for(const z of historia)if(!indeks.has(z.id))el(root,'p','Osiągnięcie historyczne · '+data(z.czas)+' · '+z.stan)
   const panel=el(root,'div')
   panel.className='wiersz bm-filtry'
   const szukaj=el(el(panel,'label','Szukaj odznaki '),'input')
@@ -88,8 +91,8 @@ export function galeria(root,{katalog,historia,spelnione,maksimum,archiwumOne},a
         stan.value==='Wyróżnione'&&!pamiec.profil.has(b.id)||
         stan.value==='Do zdobycia · reguły strony'&&(h||b.regula!=='strona')||
         kat.selectedIndex&&kat.value!==b.cat||stan.selectedIndex>0&&stan.selectedIndex<=4&&i!==stan.selectedIndex||
-        stan.selectedIndex===5&&!spelnione.includes(b.id)||
-        stan.selectedIndex===6&&(!h||spelnione.includes(b.id))||
+        stan.selectedIndex===5&&!teraz.has(b.id)||
+        stan.selectedIndex===6&&(!h||teraz.has(b.id))||
         stan.selectedIndex===7&&!h?.ocena?.opis.includes('zamknięte wydarzenie')||
         stan.value==='Próby One'&&!proby.has(b.id)||
         stan.value==='Bez aktywnej reguły'&&!b.bez_reguly||
@@ -118,7 +121,7 @@ export function galeria(root,{katalog,historia,spelnione,maksimum,archiwumOne},a
       if(i===1)a.classList.add('bm-ma')
       if(h){
         el(a,'strong',h.stan+' · '+data(h.czas))
-        el(a,'p',spelnione.includes(b.id)?'Warunek spełniony teraz':'Bez aktualnego potwierdzenia')
+        el(a,'p',teraz.has(b.id)?'Warunek spełniony teraz':'Bez aktualnego potwierdzenia')
         if(h.ocena&&h.ocena.opis!=='Warunek spełniony teraz')el(a,'small',h.ocena.opis)
         const d=el(a,'details')
         el(d,'summary','Historia i źródło')
