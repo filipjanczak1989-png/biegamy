@@ -166,6 +166,22 @@ def F():
  btn('Wycofaj mój udział')
  btn('Przejdź do inicjatywy')
  has('Biegnę dla tej ulicy')
+def P():
+ btn('Układ dnia')
+ print(body(p)[:400],buttons(p)[:12])
+ btn('Trening')
+ has('Historia')
+ btn('Historia')
+ has('DZIENNIK TRENINGÓW')
+ back()
+ has('PLAN I WYKONANIE')
+ btn('Dzisiaj')
+ btn('Dodaj')
+ p.get_by_role('dialog').wait_for()
+ btn('Zamknij')
+ expand('Konto i rola')
+ btn('Układ tygodnia')
+ has('MÓJ TYDZIEŃ')
 def N():
  nav('Dziennik treningów')
  print(body(p)[:530])
@@ -233,6 +249,8 @@ def G():
  g=p.frame_locator('iframe[title=World]')
  g.locator('#start:not([disabled])').wait_for(timeout=90000)
  print(g.locator('body').inner_text()[:620])
+ step('Ustawienia sesji',lambda:g.locator('#konfiguracja > summary').click())
+ step('Klawiatura',lambda:g.locator('#naped').select_option('klawisze'))
  step('Cel sesji · Trening',lambda:g.locator('#format').select_option(label='Trening'))
  step('Swobodny bieg',lambda:g.locator('#tryb').select_option(label='Swobodny bieg'))
  step('Start',lambda:g.locator('#start').click())
@@ -240,10 +258,10 @@ def G():
  for _ in range(20):step('Przyspiesz',lambda:g.locator('#plus').click())
  for i in range(600):
   p.wait_for_timeout(500)
-  if g.locator('#info').is_visible() and not g.locator('#stop').is_visible():break
+  if g.locator('#metaPF').is_visible() and not g.locator('#stop').is_visible():break
   if i%40==0:print('Ślad',g.locator('#metry').inner_text())
   if g.locator('canvas').first.get_attribute('data-pauza')=='klatka':step('Wznów',lambda:g.locator('#pauza').click())
- print(g.locator('#info').inner_text())
+ print(g.locator('#metaPF').inner_text())
  p.get_by_text('Wynik wirtualny zapisany',exact=False).first.wait_for()
  btn('Wróć do tygodnia')
  print(body(p)[:540])
@@ -277,6 +295,6 @@ def run(s):
   if p.video:Path(p.video.path()).rename(out/(s+'.webm'))
 if __name__=='__main__':
  try:
-  for s in os.getenv('SCENY','NCHBRDEFTG'):run(s)
+  for s in os.getenv('SCENY','NPCHBRDEFTG'):run(s)
  finally:done()
  if failures:raise SystemExit('Nieukończone próby '+str(failures))

@@ -11,6 +11,13 @@ Punkt powrotu GC IV ec48fc2e6bcb4584053f8c8a224d890596abab4d. Oddzielny worktree
 - Ponowne otwarcie widoku wymaga bieżącej roli, zgody i odczytu. Wróć nie powtarza zapisu ani wysłania pytania. Po 401, zmianie roli lub cofnięciu uprawnienia usuń kontekst zamiast odtwarzać treść. Błąd odpowiedzi po zapisie wymaga sprawdzenia stanu.
 - Gałąź robocza codex/astra-product-first. Każda dostawa przez konkretny SHA. Bez wspólnego zapisu na gałęziach innych osób. Powrót przez zamknięcie nowej instancji i start starej na jej własnej bazie.
 
+## Złożenie do prób
+
+- Wspólny punkt odcięcia dostaw obejmuje M5 i World 2623f673c09e3279ca46ebf76c691383f6ef6158 oraz układ dnia bd516d2ef0fff91b19174d26139231df0ce7ad72. Integracja 17abed786e8f18db05be927ac0fac67b5f046b0e.
+- Zawodnik przełącza „Układ dnia” w nagłówku. W drugą stronę otwiera „Konto i rola” i „Układ tygodnia”. Preferencja dotyczy karty przeglądarki. Zachowano domyślny tydzień do porównania i pełnego dostępu do funkcji. Układ dnia korzysta z historii Astry II, tydzień z odtworzenia widoków po ponownym sprawdzeniu dostępu.
+- P sprawdza zmianę układu, N pusty dziennik, R odłączenie i powrót, T dwa terminale i podwójny zapis. A jest częścią D po wejściu na konto Igora. Nie sumuj ich czasu. Nagranie G należy do renderera programowego. Wyniki dotyczą syntetycznej drużyny i jednej daty.
+- Wcześniejszy stan kontrolny GC IV nie przechodzi punktów kontrolnych B, C, D, E, H i R. W E bieg się zapisał, brakowało przejścia po zapisie. W D brakowało bezpośredniego planowania z karty osoby. Nie oznacza to braku wszystkich innych sposobów wykonania tych operacji.
+
 ## Jak powtarzać odbiór
 
 Użyj Node 24.12.0, Pythona 3 z Playwright, Chromium i ffmpeg Playwright. W świeżej kopii uruchom node one/instaluj.mjs. Ustaw BM_CHROMIUM na pełną ścieżkę przeglądarki, TZ na Europe/Warsaw i DOWODY na własny nowy katalog poza repozytorium. Ustaw FILM na 1 do nagrywania. Uruchom z korzenia kolejno python3 -Bu one/product-first/audyt.py i python3 -Bu one/product-first/sceny.py z osobnymi katalogami. SCENY ogranicza przebieg do podanego ciągu liter. Próba odtwarza układ tygodnia i jednostki syntetyczne z soboty 26 grudnia 2026. Przy innym dniu odtwórz warunki na zegarze laboratorium. B, H i D wymagają tego konkretnego kalendarza.
