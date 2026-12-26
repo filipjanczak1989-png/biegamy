@@ -3,7 +3,7 @@ export const dystanse=[1,3,6,10,15,25,50]
 export const kierunki=i=>[(i+1)%6,(i+5)%6]
 export function wysokosc(i,m){
   const a=m*Math.PI/400
-  return 1.84+szlaki[i].wysokosc*(1.56-1.17*Math.sin(3*a)-.39*Math.sin(8*a))
+  return 1.84+szlaki[i].wysokosc*(1.68-1.17*Math.sin(3*a)-.39*Math.sin(8*a)+.12*Math.sin(11*a))
 }
 export function profil(i){
   return Array.from({length:81},(_,k)=>[k*4,57-5*wysokosc(i,k*10)])
@@ -78,7 +78,8 @@ export function prowadz(lista,z){
       x.wat&&x.wat+' W · '+(wat??'—')+' W',
       x.strefa&&'Z'+x.strefa+' · '+(strefa?'Z'+strefa:'brak pomiaru')
     ].filter(Boolean).join(' / ')
-    return {nazwa:x.nazwa,nr,cel,pozostalo:x.m?Math.ceil(x.m-metry+m)+' m':Math.ceil(x.t-czas+t)+' s',dalej:kroki[nr+1]?.nazwa}
+    const po=kroki[nr+1]
+    return {nazwa:x.nazwa,nr,cel,pozostalo:x.m?Math.ceil(x.m-metry+m)+' m':Math.ceil(x.t-czas+t)+' s',dalej:po&&po.nazwa+' '+(po.m?po.m+' m':po.t+' s')}
   }
   krok.stan=()=>({nr,m,t,metry:ostatnieM,czas:ostatnieT,wersja})
   krok.raport=()=>nr+' / '+kroki.length+' odcinków ukończonych'

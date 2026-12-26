@@ -45,6 +45,22 @@ with tempfile.TemporaryDirectory() as dir, sync_playwright() as pw:
     p.route('**/*', lambda r: r.continue_() if r.request.url.startswith(url + '/') else (bledy.append(r.request.url), r.abort()))
     p.on('pageerror', lambda e: bledy.append(str(e)))
     p.set_default_timeout(15000)
+    # Rzeczywiste odstępy wysłanych klatek World, również przez bramy.
+    if RAPORT:
+        p.add_init_script("""(()=>{
+          const proto=WebGL2RenderingContext.prototype, oryginal=proto.fenceSync
+          let ostatni=0,buf=[],kompilacje=0
+          const kompiluj=proto.compileShader
+          proto.compileShader=function(...args){kompilacje++;return kompiluj.apply(this,args)}
+          proto.fenceSync=function(...args){
+            const t=performance.now()
+            if(ostatni)buf.push([Math.round((t-ostatni)*1000),kompilacje,this.canvas.dataset.trasa])
+            ostatni=t;kompilacje=0
+            return oryginal.apply(this,args)
+          }
+          window.odczytRamek=()=>{const a=buf;buf=[];return a}
+        })()""")
+        RAPORT.with_suffix('.jsonl').write_text('')
     p.goto(url)
     p.get_by_text('Zawodnik 02', exact=True).first.click()
     przed = dziennik(dir)
@@ -66,6 +82,10 @@ with tempfile.TemporaryDirectory() as dir, sync_playwright() as pw:
         z = plotno.evaluate("""c=>({gra:document.body.classList.contains('gra'),info:document.querySelector('#info').textContent,m:parseInt(document.querySelector('#metry').textContent),
           trasa:c.dataset.trasa,pauza:c.dataset.pauza,opoznienie:c.dataset.opoznienie,pamiec:performance.memory.usedJSHeapSize,scena:JSON.parse(c.dataset.scena)})""")
         z['t'] = round(time.monotonic() - start, 1)
+        if RAPORT:
+            with RAPORT.with_suffix('.jsonl').open('a') as plik:
+                plik.write(json.dumps(dict(**z,klatki=plotno.evaluate('c=>window.odczytRamek()')))+'\n')
+            if len(odczyty)%12==0:print(z['t'],z['m'],z['trasa'],flush=True)
         if not z['gra']:
             break
         # Najszybszy rower ma 45 km/h. Skok licznika ponad to, albo cofnięcie, to błąd.

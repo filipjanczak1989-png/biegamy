@@ -45,13 +45,13 @@ export const miejsca={
 
 // Dwie paczki dynamiczne. Dokładne położenia tylko z czasu i profilu trasy.
 export function otoczenie(T,id,partia,inst,szlak,azymut){
-  const bryly=partia(new T.BoxGeometry(),160)
+  const bryly=partia(new T.BoxGeometry(),208)
   const kule=partia(new T.IcosahedronGeometry(1),72)
   const mat=new T.Object3D()
   const biel=0xffefd7,granat=0x203147,rdza=0xc44126
   function element(m,x,y,w,h,d,c,kat=0,kula=false){
     const p=kula?kule:bryly
-    mat.position.copy(szlak(m,x))
+    szlak(m,x,mat.position)
     mat.position.y+=y
     mat.rotation.set(kat,azymut(m),0,'YXZ')
     mat.scale.set(w,h,d)
@@ -113,10 +113,10 @@ export function otoczenie(T,id,partia,inst,szlak,azymut){
     // Zawodnicy tła pozostają poza torami punktacji i Areny.
     const n=profil==='Potato'?2:profil==='Low'?4:8
     for(let i=0;i<n;i++){
-      const v=2.6+i*.09,m=(19+(id==='iten'?i*3:i*87)+s.t*v)%800
+      const v=(id==='iten'?3.4:2.6)+i*.09,m=(19+(id==='iten'?i*3:i*87)+s.t*v)%800
       const delta=(m-s.m+810)%800-10
       if(delta< -5||delta>55)continue
-      const f=s.t*v*2.52+i,x=i%2?2.39:-2.39,y=.045*Math.sin(f*2)
+      const f=s.t*v*2.52+i,x=(i%2?1:-1)*(2.32+.09*Math.sin(.28*s.t+i)),y=.032*Math.sin(f*2)
       element(m,x,1.22+y,.39,.61,.26,i%2?rdza:0x148b91,-.12)
       element(m,x,1.68+y,.125,.155,.13,0x894834,0,true)
       for(const b of [-1,1]){
@@ -124,6 +124,8 @@ export function otoczenie(T,id,partia,inst,szlak,azymut){
         element(m,x+b*.1,.71+y,.135,.48,.15,granat,a)
         element(m-.22*Math.sin(a),x+b*.1,.28+y,.105,.48,.12,0x894834,a-.28)
         element(m,x+b*.23,1.24+y,.092,.42,.1,0x894834,-a)
+        element(m+.19*Math.sin(a)+.11,x+b*.23,1.04+y,.085,.29,.09,0x894834,1.27-a)
+        element(m-.22*Math.sin(a)-.23*Math.sin(a-.28)+.05,x+b*.1,.065,.13,.09,.26,biel)
       }
     }
     for(const p of [kule,bryly]){
@@ -131,4 +133,34 @@ export function otoczenie(T,id,partia,inst,szlak,azymut){
       if(p.visible)p.instanceMatrix.needsUpdate=p.instanceColor.needsUpdate=true
     }
   }
+}
+
+// Regulacja wewnątrz wybranego profilu. Żaden odczyt nie zmienia zegara gry.
+export function regulatorObrazu(){
+  let poziom=0,czas=0,proby=0,spoznione=0,okna=0,spokoj=0,blokada=0,cel=34
+  function wyczysc(){czas=proby=spoznione=0}
+  function reset(profil){
+    cel=['Potato','Low','UHD605'].includes(profil)?34:17
+    poziom=okna=spokoj=blokada=0
+    wyczysc()
+  }
+  function probka(ms){
+    if(!(ms>0&&ms<=500))return poziom
+    czas+=ms
+    proby++
+    if(ms>cel*1.35)spoznione++
+    if(czas<1100)return poziom
+    const udzial=spoznione/proby
+    if(blokada>0)blokada--
+    else{
+      okna=udzial>.18?okna+1:0
+      spokoj=udzial<.04&&czas/proby<cel*1.02?spokoj+1:0
+      if(okna>=2&&poziom<3){poziom++;blokada=3}
+      else if(spokoj>=10&&poziom>0){poziom--;blokada=7}
+      if(blokada)okna=spokoj=0
+    }
+    wyczysc()
+    return poziom
+  }
+  return {reset,probka,poziom:()=>poziom}
 }

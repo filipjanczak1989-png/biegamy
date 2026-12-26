@@ -30,13 +30,14 @@
 <label>Tryb<select id="tryb"><option value="przygoda">Przygoda</option><option value="trening">Swobodny bieg</option><option value="dzieci">Spokojna gra</option><option value="rower">Rower</option></select></label>
 <label>Napęd<select id="naped"><option value="klawisze">Klawiatura</option><option value="symulator">Bieżnia • symulator</option><option value="ruch">Ruch • symulator</option></select></label>
 <label>Partner • symulacja<select id="partner"><option value="0">Bez partnera</option><option value="2">7,2 km/h</option><option value="3">10,8 km/h</option><option value="5">18 km/h</option><option value="8">28,8 km/h</option></select></label>
-<label>Komentarze<select id="czestosc"><option value="0">Na bieżąco</option><option value="20">Co 20 s</option><option value="60">Co minutę</option><option value="-1">Cisza</option></select></label>
+<label>Komentarze<select id="czestosc"><option value="0">Na bieżąco</option><option value="20">Co 20 s</option><option value="60">Co minutę</option><option value="120">Co 2 min</option><option value="-1">Cisza</option></select></label>
 <label>Wiesław<select id="stylC"><option value="przewodnik">Przewodnik</option><option value="spokojny">Komentator</option><option value="sport">Sportowy</option><option value="liczby">Tylko etapy</option></select></label>
-<label>Grafika<select id="grafika"><option value="Potato">Najlżejsza</option><option value="Low">Niska</option><option value="Medium" selected>Średnia</option><option value="High">Wysoka</option><option value="Ultra">Najwyższa</option></select></label>
+<label>Grafika<select id="grafika"><option value="Potato">Najlżejsza</option><option value="UHD605">Intel UHD 605</option><option value="Low">Niska</option><option value="Medium" selected>Średnia</option><option value="High">Wysoka</option><option value="Ultra">Najwyższa</option></select></label>
 <label>Światło<select id="pora"><option value="wschod">Świt</option><option value="zlota">Złota godzina</option><option value="dzien">Dzień</option><option value="wieczor">Zachód</option><option value="noc">Noc</option></select></label>
 </fieldset>
 <div class="opcje"><label><input id="lekt" type="checkbox" disabled> Głos Wiesława</label>
 <label id="skoki"><input type="checkbox" id="bez"> Bez podskoków</label></div><small id="stanGlosu">Napisy · sprawdzam głos lokalny</small>
+<button id="dopasuj" hidden>Dopasuj trasę do planu</button>
 <p id="wczoraj"></p><p id="splity" hidden></p>
 <button id="wznow" hidden>Wznów wyprawę</button>
 <button id="start" disabled>Rozpocznij &nbsp; →</button>
@@ -49,6 +50,7 @@
 <label>Pogoda<select id="pogoda3"></select></label>
 <label>Postać<select id="stroj"><option value="klub">Klub • M</option><option value="warkocz">Klub • K</option><option value="mieta">Turkus • K</option></select></label>
 <label>Wiesław<select id="trener3"><option>Przy trasie</option><option>Obok</option><option>Wyłącz</option></select></label>
+<label><input id="autoJakosc" type="checkbox" checked> Automatyczna jakość</label>
 <label>Grafika<select id="grafika3"></select></label>
 <label><input type="checkbox" id="stabilna"> Mniej ruchu</label>
 <label>Polska<select id="sezon"><option>Lato</option><option>Jesień</option><option>Zima</option><option>Wiosna</option></select></label>
@@ -61,7 +63,7 @@
 </div></aside>
 <div id="hud" hidden>
 <div id="lewa">
-<div id="zegar"><b id="kmh">0,0</b> km/h<div id="tempo"></div><div id="liczby"></div><div id="okolica"></div><div id="grupaWorld"></div><div id="roznica"></div></div>
+<div id="zegar"><b id="kmh">0,0</b> km/h<div id="tempo"></div><div id="liczby"></div><div id="okolica"></div><div id="grupaWorld"></div><div id="roznica"></div><div id="potem" aria-label="Następny odcinek"></div></div>
 <div id="regulator">
 <button id="minus" aria-label="Zmniejsz prędkość docelową">−</button>
 <label>Cel <output id="cel" for="nastawa"></output><input id="nastawa" aria-label="Cel w kilometrach na godzinę" type="range" min="1" step="0.5"></label>

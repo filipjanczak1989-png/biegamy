@@ -27,13 +27,31 @@ window.addEventListener('message',e=>{
   if(parent===window||e.source!==parent||e.origin!==location.origin||e.data?.typ!=='planWorld')return
   odcinki=e.data.odcinki??[]
   $('format').querySelector('[value=plan]').disabled=!odcinki.length
+  $('dopasuj').hidden=!odcinki.length||$('format').value!=='plan'
   plan=String(e.data.plan).slice(0,100)
   celSesji()
 })
 // Ustawienia Wiesława z One: bez żartów i krócej. Własny wybór w tym oknie ma pierwszeństwo.
 let zarty=true
+function zastosujGlos(w){
+  if(!w||$('czestosc').dataset.wybrane)return
+  if(!['0','20','60','120','-1'].includes(w.odstep)||!['Przy trasie','Obok','Wyłącz'].includes(w.portret))return
+  $('czestosc').value=w.odstep
+  $('trener3').value=w.portret
+  $('czestosc').dataset.wybrane='tak'
+  if(swiat)widok()
+}
+if(parent===window)try{zastosujGlos(JSON.parse(localStorage.getItem('world.glos.v1')))}catch{}
+function zapamietajGlos(){
+  const w={odstep:$('czestosc').value,portret:$('trener3').value}
+  $('czestosc').dataset.wybrane='tak'
+  if(parent===window){try{localStorage.setItem('world.glos.v1',JSON.stringify(w))}catch{}}
+  else wyslij('glosWorld',w)
+}
+$('trener3').addEventListener('change',zapamietajGlos)
 window.addEventListener('message',e=>{
   if(parent===window||e.source!==parent||e.origin!==location.origin||e.data?.typ!=='wieslawWorld')return
+  zastosujGlos(e.data.glos)
   zarty=e.data.zarty!==false
   if(e.data.krotko===true&&!$('czestosc').dataset.wybrane){$('czestosc').value='60';if(swiat)widok()}
 })
@@ -88,7 +106,7 @@ function opisPauzy(typ,ms=0){
   canvas.dataset.pauza=typ
   canvas.dataset.opoznienie=String(Math.round(ms))
   $('swiatlo').disabled=g.s.stan==='pauza'
-  $('oszczedny').hidden=brakObrazu||g.s.stan!=='pauza'||['Potato','Low'].includes($('grafika').value)
+  $('oszczedny').hidden=brakObrazu||g.s.stan!=='pauza'||['Potato','Low','UHD605'].includes($('grafika').value)
 }
 const przycisk=a=>document.querySelector('[data-akcja="'+a+'"]')
 // World wypowiada wyłącznie bieżące komunikaty gry, przy użyciu lokalnego polskiego głosu.
@@ -177,7 +195,7 @@ function live(typ){
   window.dispatchEvent(new CustomEvent('czeslaw:world',{detail}))
 }
 $('czestosc').onchange=()=>{
-  $('czestosc').dataset.wybrane='tak'
+  zapamietajGlos()
   cisza()
   widok()
 }
@@ -194,7 +212,7 @@ function mow(t,stan='skupienie',wazne=false){
   if(!document.hidden&&odstep>=0)powiedz(t)
   return true
 }
-function ustaw(){
+function ustaw(pomin=false){
   celSesji()
   atlas()
   const rower=$('tryb').value==='rower'
@@ -219,12 +237,13 @@ function ustaw(){
     $('info').textContent+=' Renderowanie CPU · maksymalnie Low.'
   }
   wyswietl()
-  rysuj(0)
+  if(pomin!==true)rysuj(0)
 }
 // Jedna pogoda dla obu paneli i dla sceny. Wspólne cząstki obsługuje jezioro.mjs.
 const POGODY={sucho:'Pogodnie',mgla:'Mgła',deszcz:'Deszcz',snieg:'Śnieg',kurz:'Kurz',liscie:'Liście'}
 function widok(){
   const o=swiat.opcje
+  o.auto=$('autoJakosc').checked
   o.kamera=$('kamera').value
   o.pogoda=POGODY[document.body.dataset.meteo]??'Pogodnie'
   o.stabilna=$('stabilna').checked
@@ -358,6 +377,21 @@ function wybierzDroge(d){
   atlas()
   napis('kronika','Etapów: '+d.length+', różnych sektorów: '+new Set(d).size+'.')
 }
+// Dla odcinków czasowych dystans jest szacunkiem. Nie zmieniaj planu One.
+$('format').addEventListener('change',()=>{
+  $('dopasuj').hidden=!odcinki.length||$('format').value!=='plan'
+})
+$('dopasuj').onclick=()=>{
+  const predkosc=$('tryb').value==='rower'?8:3
+  const metry=odcinki.reduce((s,w)=>{
+    const n=w.powtorzenia??1
+    return s+n*(w.metry??w.sekundy*predkosc)+(n-1)*((w.przerwa||0)+(w.truchtSek||0)*predkosc)
+  },0)
+  const n=Math.max(1,Math.min(50,Math.ceil(metry/800)))
+  wybierzDroge(Array.from({length:n},(_,i)=>($('szlak').selectedIndex+i)%6))
+  napis('info','Trasa '+n*800+' m · szacunek przy '+predkosc+' m/s w częściach czasowych i postoju bez ruchu.'+
+    (metry>40000?' Limit 40 km. Plan może wykraczać poza trasę.':''))
+}
 // Ostatni wybór wygrywa: inny sektor albo inna długość wyprawy unieważnia wpisaną trasę, zamiast blokować start.
 function bezWlasnejTrasy(){
   $('marszruta').value=''
@@ -415,7 +449,7 @@ function przejdz(z,i,poprzednie){
   if(![...$('etapy').options].some(o=>+o.value===z.n))$('etapy').add(new Option(z.n+' × 800 m',z.n))
   $('etapy').value=z.n
   $('szlak').selectedIndex=i
-  $('szlak').onchange()
+  $('szlak').onchange(true)
   if(kierunek!==null)$('kadencja').value=kadencja
   start({...z,droga:[...z.droga,i]})
   if(ciaglosc){
@@ -488,11 +522,14 @@ function start(z=null){
     pilot=lista?prowadz(lista,wyprawa.kursor):null
   }catch{napis('info','Plan zmieniony lub niedostępny. Wybierz nową sesję.');return}
   blok=null
+  if(!z)$('strefa').value=''
+  if(wyprawa.format!=='plan'||wyprawa.naped==='studio')wyslij('krokWorld',{nr:-1})
   klucz=wariant()
   document.querySelector('progress').setAttribute('aria-label','Trasa '+wyprawa.n*800+' m')
   poprzedni=wyniki.get(klucz)
   przebieg=proba(poprzedni)
   napis('roznica','')
+  napis('potem','')
   napis('okolica','')
   g=gra($('tryb').value,$('bez').checked)
   ujecie++
@@ -523,7 +560,7 @@ function start(z=null){
   biegSam(false)
   $('regulator').hidden=przycisk('bieg').hidden
   $('suwak').hidden=!przycisk('bieg').hidden||$('naped').value==='studio'
-  $('puls').hidden=wyprawa.naped!=='symulator'||!lista?.some(x=>x.strefa)
+  $('puls').hidden=wyprawa.naped!=='symulator'||!(wyprawa.format==='plan'||lista?.some(x=>x.strefa))
   $('kartka').hidden=true
   $('alarm').hidden=true
   if(!z||z.punkt)odkrycia=new Set(wyprawa.droga.slice(0,-1).map(i=>szlaki[i].id))
@@ -701,10 +738,11 @@ function klatka(t){
       const instrukcja=pilot?.(g.s.m+800*etap,g.s.t+wyprawa.t,g.s.v,dane?.wat,nap==='symulator'?+$('strefa').value:null)
       if(instrukcja&&blok!==instrukcja.nr){
         blok=instrukcja.nr
+        if(wyprawa.format==='plan'&&nap!=='studio')wyslij('krokWorld',{nr:blok})
         live(instrukcja.pozostalo?'etap':'cel')
         mow(instrukcja.nazwa+' '+instrukcja.pozostalo+(instrukcja.dalej?'. Następnie '+instrukcja.dalej:''),'liczy')
       }
-      if(instrukcja?.dalej&&parseInt(instrukcja.pozostalo)<=10&&zapowiedz!==blok){
+      if(instrukcja?.dalej&&parseInt(instrukcja.pozostalo)<=10*(instrukcja.pozostalo.endsWith(' m')?g.s.v:1)&&zapowiedz!==blok){
         zapowiedz=blok
         live('zapowiedz')
         mow('Za '+instrukcja.pozostalo+' · '+instrukcja.dalej)
@@ -716,6 +754,7 @@ function klatka(t){
       }
       g.partner=+$('partner').value?g.s.t*+$('partner').value:null
       napis('roznica',[instrukcja&&instrukcja.nazwa+' '+instrukcja.pozostalo,instrukcja?.cel,g.partner!==null?'Partner (sym.) '+Math.round(g.s.m-g.partner)+' m':'',$('format').value==='wyzwanie'?g.s.monety+' / 12 obręczy':'',delta].filter(Boolean).join(' · '))
+      napis('potem',instrukcja?.dalej?'→ '+instrukcja.dalej:'')
       if(e==='moneta'&&!pilot&&$('stylC').value==='sport')mow('Obręcz złapana. Dziesięć punktów!','liczy')
       if(e==='sukces')mow('Ładnie minięte!','macha')
       if(e==='omin')mow('Następną przeszkodę możesz ominąć bokiem.','slucha')
@@ -775,7 +814,7 @@ async function uruchom(){
     $('kartka').hidden=true
     if($('pogoda').selectedOptions[0].disabled)$('pogoda').value='sucho'
   }
-  $('szlak').onchange=()=>{
+  $('szlak').onchange=brama=>{
     if(document.body.classList.contains('gra')||brakObrazu)return
     const z=szlaki[$('szlak').selectedIndex]
     swiat=swiat.wybierz(z.id)
@@ -787,9 +826,10 @@ async function uruchom(){
     const [pierwsze,...reszta]=z.nazwa.split(' · ')[1].split(' '),akcent=document.createElement('span')
     akcent.textContent=reszta.join(' ')
     document.querySelector('#menu h1').replaceChildren(pierwsze+' ',akcent)
-    ustaw()
+    ustaw(brama===true)
   }
-  if(canvas.dataset.obraz==='procesor'||navigator.deviceMemory<=4||canvas.dataset.oszczedny==='1')$('grafika').value='Potato'
+  if(canvas.dataset.obraz==='procesor'||navigator.deviceMemory<=4)$('grafika').value='Potato'
+  if(canvas.dataset.oszczedny==='1')$('grafika').value='UHD605'
   $('grafika3').innerHTML=$('grafika').innerHTML
   $('pogoda3').innerHTML=$('pogoda').innerHTML
   trasa('polska')

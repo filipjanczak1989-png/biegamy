@@ -179,7 +179,7 @@ export function zawodnik(wariant='klub'){
     const lot=Math.sin(s.skok/.92*Math.PI)
     biodra.position.set(jazda?0:.018*Math.sin(f)*bieg,jazda?.99+.065*stoj:.95+oddech-(.049+.023*Math.cos(2*f-2.14))*bieg-.33*kuc+.85*lot,jazda?.12-.09*stoj:0)
     biodra.rotation.y=jazda?0:-(.045+.048*intens)*Math.cos(f+.5)*bieg
-    baza.rotation.z=jazda?Math.max(-.19,Math.min(.19,zakret*s.v*s.v/9.81)):0
+    baza.rotation.z=Math.max(-.19,Math.min(.19,zakret*s.v*s.v/9.81))*(jazda?1:.6*bieg)
     biodra.rotation.z=jazda?0:(.026+.01*wysilek)*Math.sin(f)*bieg
     tulow.rotation.x=jazda?-.73-.14*intens-.08*stoj:-.19*intens-.54*kuc-1.25*nachylenie*bieg-.042*wysilek+oddech
     tulow.rotation.z=jazda?.055*stoj*Math.sin(f):-biodra.rotation.z*.74
@@ -189,7 +189,7 @@ export function zawodnik(wariant='klub'){
     for(const {udo,lydka,but,bok} of nogi){
       const t=f+(bok<0?Math.PI:0)
       if(jazda){
-        const y=biodra.position.y-.396-.16*Math.cos(t),z=biodra.position.z-.055+.16*Math.sin(t)
+        const y=biodra.position.y-.398-.16*Math.cos(t),z=biodra.position.z-.055+.16*Math.sin(t)
         const kat=Math.acos(Math.min(1,(y*y+z*z-.443**2-.435**2)/(2*.443*.435)))
         udo.rotation.x=Math.atan2(z,y)+Math.atan2(.435*Math.sin(kat),.443+.435*Math.cos(kat))
         lydka.rotation.x=-kat
@@ -198,16 +198,18 @@ export function zawodnik(wariant='klub'){
         // obu kości, pięta wędruje pod pośladek w fazie lotu.
         const cykl=(t/(2*Math.PI))%1
         const hz=Math.max(.01,Math.min(1.7,s.v/2.5))
-        const czas=Math.min(.48-.18*intens,.61*hz/Math.max(.01,s.v))
+        const czas=Math.min(.48-.18*intens,.54*hz/Math.max(.01,s.v))
         const podp=cykl<czas
         const u=podp?cykl/czas:(cykl-czas)/(1-czas)
         const wykrok=czas*s.v/(2*hz)*bieg
         // Ciągła prędkość w chwili oderwania i tuż przed kontaktem.
         const wymach=3*u*u-2*u*u*u
-        const z=podp?wykrok*(1-2*u):wykrok*(2*wymach-1)-Math.min(.83,s.v/hz*(1-czas))*bieg*u*(1-u)*(1-2*u)
+        const zasieg=podp?wykrok*(1-2*u):wykrok*(2*wymach-1)-Math.min(.83,s.v/hz*(1-czas))*bieg*u*(1-u)*(1-2*u)
         const palce=podp?Math.max(0,(u-.72)/.28):Math.max(0,1-6*u)
         const podnies=.054*palce*bieg+(podp?0:bieg*Math.sin(Math.PI*u)**2*(.08+.23*Math.max(0,nachylenie)+.31*intens+.14*intens*Math.sin(2*Math.PI*u)))
-        const wys=biodra.position.y-.087-podnies-.85*lot-.12*lot
+        // Kompensacja przesunięcia stawu przy skręcie i kołysaniu miednicy.
+        const z=zasieg-bok*.096*Math.sin(biodra.rotation.y)
+        const wys=biodra.position.y+bok*.096*Math.sin(biodra.rotation.z)-.087-podnies-.85*lot-.12*lot
         const d=Math.min(.877,Math.max(.16,Math.hypot(wys,z)))
         const kat=Math.acos((d*d-.443**2-.435**2)/(2*.443*.435))
         udo.rotation.x=Math.atan2(z,wys)+Math.atan2(.435*Math.sin(kat),.443+.435*Math.cos(kat))

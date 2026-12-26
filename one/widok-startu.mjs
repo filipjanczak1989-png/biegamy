@@ -227,7 +227,7 @@ async function odprawa(p,api,przycisk,otworz,{trener=false,nastroj='spoczynek'}=
 }
 
 // Powrót z World. Dystans i punkty są z zapisanego wyniku gry, a zdanie mówi, co z nimi dalej: nic, czego człowiek sam nie wpisze.
-function wynikZWorld(p,{odcinki,metry,punkty,zrodlo},{przycisk,otworz,doWorld}){
+function wynikZWorld(p,{odcinki,metry,punkty,zrodlo,wykonanie},{przycisk,otworz,doWorld}){
   const k=el(p,'section','','s4-powrot')
   k.setAttribute('aria-label','Powrót z World')
   const figura=postac(k,{rozmiar:84}),t=el(k,'div')
@@ -235,6 +235,7 @@ function wynikZWorld(p,{odcinki,metry,punkty,zrodlo},{przycisk,otworz,doWorld}){
   el(t,'small','Wracasz z World · wynik z gry')
   el(t,'strong',metry.toLocaleString('pl-PL')+' m wirtualnie')
   el(t,'p',(odcinki>1?ile(odcinki,'odcinek','odcinki','odcinków')+' · ':'')+punkty.toLocaleString('pl-PL')+' pkt · '+(zrodlo==='gra'?'sterowanie z klawiatury':'ruch z symulatora napędu'))
+  if(wykonanie)el(t,'p',wykonanie)
   el(t,'p','Wiesław: ta trasa zostaje w historii World. Dziennik, cel tygodnia i rekordy liczą tylko prawdziwe biegi.')
   const r=el(t,'div','','wiersz')
   przycisk(r,'Wpisz prawdziwy trening',()=>otworz('Dziennik treningów'))

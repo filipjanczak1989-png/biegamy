@@ -526,3 +526,9 @@ main .w-obecnosc .wiersz{margin:0;flex-wrap:nowrap}
 main [data-dzien]:focus{outline:2px solid var(--ds-mark,#e8561e);outline-offset:4px;border-radius:12px}
 main article>label+label{margin-top:12px}
 .sig-kalendarz button+details{margin-top:10px}
+/* Cele One pozostają w tej stronie także po przewinięciu nagłówka nad ramkę. */
+main[data-ekran=World]>.cel-world:not([hidden]){
+ position:sticky;bottom:0;z-index:2;margin:5px 0;padding:8px 14px;
+ font-size:.9rem;font-weight:650;line-height:1.35;
+ border-left:4px solid #ff7738;border-radius:8px;background:#17242c;color:#fff4e8
+}
