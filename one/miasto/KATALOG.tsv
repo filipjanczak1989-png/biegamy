@@ -1,0 +1,145 @@
+ID	Kategoria	Nazwa	Warunek katalogu	Reguła	Wiersz źródła	Poziom One	Ukryta	Zasób wcześniej	Stan grafiki
+pierwszy_krok	Podstawowe	Pierwszy krok	Zapisz pierwszy trening	strona	15230		false	assets/ui/odznaki/dystans-pierwszy-bieg-144.webp	lokalna
+wracam_do_gry	Podstawowe	Wracam do gry	Powrót po 7 dniach przerwy	strona	15373	1	false	assets/ui/odznaki/regularnosc-powrot-144.webp	lokalna
+3_z_rzedu	Podstawowe	3 z rzędu	3 dni treningów z rzędu	strona	15276		false	assets/odznaki/male/3_z_rzedu.webp	miniatura
+pierwsze_10km	Podstawowe	Pierwsze 10 km	10 km łącznie	strona	15233		false	assets/odznaki/male/pierwsze_10km.webp	miniatura
+plan_ukonczony	Podstawowe	Plan ukończony	Ukończ swój pierwszy plan	brak			false	assets/ui/odznaki/plan-plan-ukonczony-144.webp	lokalna
+streak_7	Konsystencja	Streak 7	7 dni treningów z rzędu	strona	15277		false	assets/ui/odznaki/regularnosc-seria-7-144.webp	lokalna
+streak_30	Konsystencja	Streak 30	30 dni treningów z rzędu	strona	15278		false	assets/ui/odznaki/regularnosc-seria-30-144.webp	lokalna
+streak_100	Konsystencja	Streak 100	100 dni treningów z rzędu	strona	15279		false	assets/odznaki/male/streak_100.webp	miniatura
+nie_zatrzymuje	Konsystencja	Nie zatrzymuję się	10 zapisanych treningów	strona	15280		false	assets/odznaki/male/nie_zatrzymuje.webp	miniatura
+rutyna_mistrza	Konsystencja	Rutyna mistrza	4 treningi/tydzień przez 4 tygodnie	strona	15595		false	assets/ui/odznaki/regularnosc-4-tygodnie-144.webp	lokalna
+dystans_50	Dystans	50 km	50 km łącznie	strona	15234		false	assets/odznaki/male/dystans_50.webp	miniatura
+dystans_100	Dystans	100 km	100 km łącznie	strona	15235		false	assets/odznaki/male/dystans_100.webp	miniatura
+dystans_250	Dystans	250 km	250 km łącznie	strona	15236		false	assets/odznaki/male/dystans_250.webp	miniatura
+dystans_500	Dystans	500 km	500 km łącznie	strona	15237		false	assets/ui/odznaki/dystans-500-144.webp	lokalna
+dystans_1000	Dystans	1000 km	1000 km łącznie	strona	15238		false	assets/ui/odznaki/dystans-1000-144.webp	lokalna
+dystans_2000	Dystans	2000 km	2000 km łącznie	strona	15239		false	assets/odznaki/male/dystans_2000.webp	miniatura
+dystans_5000	Dystans	5000 km — LEGEND	5000 km łącznie	strona	15240		false	assets/odznaki/male/dystans_5000.webp	miniatura
+tempo_killer	Performance	Tempo killer	Ukończ trening tempowy	strona	15265		false	assets/ui/odznaki/teren-tempo-144.webp	lokalna
+interwalowiec	Performance	Interwałowiec	5 treningów interwałowych	strona	15266		false	assets/ui/odznaki/teren-interwaly-144.webp	lokalna
+nowy_rekord	Performance	Nowy rekord	Pobij rekord życiowy	brak			false	assets/ui/odznaki/teren-rekord-144.webp	lokalna
+negative_split	Performance	Negative split	Druga połowa szybciej	brak			false	assets/ui/odznaki/teren-negative-split-144.webp	lokalna
+nocny_wojownik	Klimat	Nocny wojownik	Trening po 22:00 (z zegarka)	strona	15366		false	assets/ui/odznaki/regularnosc-nocny-marek-144.webp	lokalna
+early_bird	Klimat	Early bird	Trening przed 6:00 (z zegarka)	strona	15367		false	assets/ui/odznaki/regularnosc-ranny-ptaszek-144.webp	lokalna
+nie_ma_wymowek	Klimat	Nie ma wymówek	Trening w deszczu	brak			false	assets/odznaki/male/nie_ma_wymowek.webp	miniatura
+lodowy_biegacz	Klimat	Lodowy biegacz	Trening poniżej 0°C	brak			false	assets/odznaki/male/lodowy_biegacz.webp	miniatura
+silna_glowa	Mental	Silna głowa	Trening mimo zmęczenia	brak			false	assets/odznaki/male/silna_glowa.webp	miniatura
+bez_wymowek	Mental	Bez wymówek	5 dni bez pominięcia	strona	15560		false	assets/odznaki/male/bez_wymowek.webp	miniatura
+powrot_silniejszy	Mental	Powrót silniejszy	Powrót po 14 dniach przerwy	strona	15374	2	false	assets/ui/odznaki/regularnosc-powrot-144.webp	lokalna
+tydzien_mocy	Tygodniowe	Tydzień mocy	3 treningi w tygodniu	strona	15308		false	assets/odznaki/male/tydzien_mocy.webp	miniatura
+5_dni_ruchu	Tygodniowe	5 dni ruchu	5 dni z treningiem w tygodniu	strona	15309		false	assets/ui/odznaki/wyzwania-5-w-tygodniu-144.webp	lokalna
+weekend_runner	Tygodniowe	Weekend runner	2 treningi w weekend	strona	15311		false	assets/ui/odznaki/regularnosc-weekendowy-144.webp	lokalna
+szybki_tydzien	Tygodniowe	Szybki tydzień	2 akcenty w tygodniu: tempo lub interwały	strona	15318		false	assets/odznaki/male/szybki_tydzien.webp	miniatura
+interwalowy_tydz	Tygodniowe	Interwałowy tydzień	2 treningi interwałowe	strona	15319		false	assets/odznaki/male/interwalowy_tydz.webp	miniatura
+mieszany_ogien	Tygodniowe	Mieszany ogień	Easy + tempo + interwał	strona	15320		false	assets/odznaki/male/mieszany_ogien.webp	miniatura
+20km_tydzien	Tygodniowe	20 km / tydzień	20 km w jednym tygodniu	strona	15321		false	assets/odznaki/male/20km_tydzien.webp	miniatura
+40km_tydzien	Tygodniowe	40 km / tydzień	40 km w jednym tygodniu	strona	15322		false	assets/odznaki/male/40km_tydzien.webp	miniatura
+60km_tydzien	Tygodniowe	60 km / tydzień	60 km w jednym tygodniu	strona	15323		false	assets/odznaki/male/60km_tydzien.webp	miniatura
+80km_tydzien	Tygodniowe	80+ km / tydzień	80 km w jednym tygodniu	strona	15324		false	assets/odznaki/male/80km_tydzien.webp	miniatura
+bez_skipa	Tygodniowe	Bez skipa	4 dni treningu w tygodniu, bez przerwy ponad 2 dni	strona	15341		false	assets/odznaki/male/bez_skipa.webp	miniatura
+3_dni_pod_rzad	Tygodniowe	3 dni pod rząd	3 dni treningów z rzędu	strona	15331		false	assets/odznaki/male/3_dni_pod_rzad.webp	miniatura
+forma_rosnie	Tygodniowe	Forma rośnie	4 treningi w tygodniu	strona	15310		false	assets/odznaki/male/forma_rosnie.webp	miniatura
+50km_miesiaca	Miesięczne	50 km miesiąca	50 km w jednym miesiącu	strona	15352		false	assets/odznaki/male/50km_miesiaca.webp	miniatura
+100km_miesiaca	Miesięczne	100 km miesiąca	100 km w jednym miesiącu	strona	15354		false	assets/ui/odznaki/dystans-100-w-miesiacu-144.webp	lokalna
+200km_miesiaca	Miesięczne	200 km miesiąca	200 km w jednym miesiącu	strona	15357		false	assets/odznaki/male/200km_miesiaca.webp	miniatura
+300km_miesiaca	Miesięczne	300+ km miesiąca	300 km w jednym miesiącu	strona	15358		false	assets/odznaki/male/300km_miesiaca.webp	miniatura
+15_treningow	Miesięczne	15 treningów	15 treningów w miesiącu	strona	15359		false	assets/odznaki/male/15_treningow.webp	miniatura
+20_treningow	Miesięczne	20 treningów	20 treningów w miesiącu	strona	15360		false	assets/odznaki/male/20_treningow.webp	miniatura
+25_treningow	Miesięczne	25 treningów	25 treningów w miesiącu	strona	15361		false	assets/odznaki/male/25_treningow.webp	miniatura
+maraton_m	Miesięczne	Maraton miesiąca	42 km łącznie w miesiącu	strona	15351		false	assets/ui/odznaki/wyzwania-maraton-w-miesiacu-144.webp	lokalna
+ultra_m	Miesięczne	Ultra miesiąca	150 km w miesiącu	strona	15355		false	assets/odznaki/male/ultra_m.webp	miniatura
+pierwszy_koment	Społeczność	Pierwszy komentarz	Napisz swój pierwszy komentarz	strona	15403		false	assets/odznaki/male/pierwszy_koment.webp	miniatura
+motywator	Społeczność	Motywator	10 reakcji od innych	brak			false	assets/odznaki/male/motywator.webp	miniatura
+lider	Społeczność	Lider	Top tygodnia	brak			false	assets/odznaki/male/lider.webp	miniatura
+wsparcie	Społeczność	Wsparcie	20 lajków od innych	brak			false	assets/odznaki/male/wsparcie.webp	miniatura
+bez_dnia_przerwy	Hardcore	Bez dnia przerwy 30	30 dni bez przerwy	strona	15378		false	assets/ui/odznaki/wyzwania-codziennie-miesiac-144.webp	lokalna
+ultra_mindset	Hardcore	Ultra mindset	6h biegu / ultra	brak			false	assets/odznaki/male/ultra_mindset.webp	miniatura
+granice	Hardcore	Granice nie istnieją	250 km w miesiącu	strona	15356		false	assets/odznaki/male/granice.webp	miniatura
+swiateczny	Sezonowe	Świąteczny biegacz	Trening w Święta	strona	15390		false	assets/ui/odznaki/pogoda-swiateczny-144.webp	lokalna
+nowy_rok	Sezonowe	Nowy rok — nowy ja	Trening 1 stycznia	strona	15393		false	assets/ui/odznaki/pogoda-pierwszy-w-roku-144.webp	lokalna
+letnia_forma	Sezonowe	Letnia forma	Trening w lecie	strona	15392		false	assets/odznaki/male/letnia_forma.webp	miniatura
+zimowy_wojownik	Sezonowe	Zimowy wojownik	Trening zimą	strona	15391		false	assets/odznaki/male/zimowy_wojownik.webp	miniatura
+7_dni_challenge	Sezonowe	7 dni challenge	7 dni bez przerwy	strona	15396		false	assets/odznaki/male/7_dni_challenge.webp	miniatura
+14_dni_challenge	Sezonowe	14 dni challenge	14 dni bez przerwy	strona	15397		false	assets/odznaki/male/14_dni_challenge.webp	miniatura
+30_dni_challenge	Sezonowe	30 dni challenge	30 dni bez przerwy	strona	15398		false	assets/odznaki/male/30_dni_challenge.webp	miniatura
+sub_5min_km	Performance	Sub 5:00/km	Trening ze średnim tempem poniżej 5:00/km	strona	15529	1	false	assets/ui/odznaki/teren-szybkosc-144.webp	lokalna
+sub_4min_km	Performance	Sub 4:00/km	Trening ze średnim tempem poniżej 4:00/km	strona	15530	2	false	assets/ui/odznaki/teren-szybkosc-144.webp	lokalna
+sub_3_30_km	Performance	Sub 3:30/km	Trening ze średnim tempem poniżej 3:30/km	strona	15531	3	false	assets/ui/odznaki/teren-szybkosc-144.webp	lokalna
+tempo_negatyw	Performance	Negative split	Druga połowa szybsza od pierwszej	brak			false		brak
+mistrz_tempa	Performance	Mistrz tempa	5 treningów tempo w miesiącu	strona	15605		false	assets/odznaki/male/mistrz_tempa.webp	miniatura
+pierwsza_5tka	Dystans	Pierwsza piątka	Pierwsze 5 km w jednym treningu	strona	15501		false	assets/ui/odznaki/dystans-5-144.webp	lokalna
+dwucyfrowy	Dystans	Dwucyfrowy	Pierwszy bieg 10 km+	strona	15502		false	assets/ui/odznaki/dystans-10-144.webp	lokalna
+half_marathon	Dystans	Półmaratończyk	21 km w jednym treningu	strona	15503		false	assets/ui/odznaki/dystans-21-144.webp	lokalna
+maratonczyk	Dystans	Maratończyk	42 km w jednym treningu	brak			false	assets/ui/odznaki/dystans-42-144.webp	lokalna
+ultra	Dystans	Ultra	50 km+ w jednym treningu	strona	15504		false	assets/ui/odznaki/dystans-50-144.webp	lokalna
+2000km_total	Dystans	2000 km	2000 km łącznie	brak			false		brak
+wczesny_ptak	Klimat	Wczesny ptak	Trening przed 6:00	brak			false		brak
+sowa	Klimat	Sowa	Trening po 22:00	brak			false		brak
+poranek_5	Klimat	Poranek	5 treningów przed 7:00	brak			false	assets/ui/odznaki/dystans-poranny-rekord-144.webp	lokalna
+noc_marathon	Klimat	Nocny maratończyk	10 treningów po 22:00	brak			false		brak
+mroz	Klimat	Lodowate stopy	Trening w temp. poniżej 0°C	brak			false	assets/ui/odznaki/pogoda-mroz-144.webp	lokalna
+upal	Klimat	Wojownik upału	Trening w temp. powyżej 30°C	brak			false	assets/ui/odznaki/pogoda-upal-144.webp	lokalna
+deszcz	Klimat	Deszczowy bohater	Trening w deszczu	brak			false	assets/ui/odznaki/pogoda-deszcz-144.webp	lokalna
+snieg	Klimat	Śnieżny żołnierz	Trening w śniegu	brak			false	assets/ui/odznaki/pogoda-snieg-144.webp	lokalna
+pierwszy_kumpel	Społeczność	Pierwszy kumpel	Pierwsza zaakceptowana znajomość	strona	15612	1	false	assets/ui/odznaki/spolecznosc-pierwszy-znajomy-144.webp	lokalna
+krag_5	Społeczność	Krąg 5	5 znajomych	strona	15613	2	false	assets/ui/odznaki/spolecznosc-pierwszy-znajomy-144.webp	lokalna
+krag_25	Społeczność	Krąg 25	25 znajomych	strona	15614	3	false	assets/ui/odznaki/spolecznosc-pierwszy-znajomy-144.webp	lokalna
+krag_50	Społeczność	Krąg 50	50 znajomych	strona	15615	4	false	assets/ui/odznaki/spolecznosc-pierwszy-znajomy-144.webp	lokalna
+pierwsza_wiad	Społeczność	Pierwsza wiadomość	Pierwsza wiadomość do trenera	brak			false		brak
+gadula	Społeczność	Gaduła	100 wiadomości łącznie	brak			false		brak
+pierwszy_post	Społeczność	Pierwszy post	Dodaj pierwszy post na profilu	brak			false		brak
+10_postow	Społeczność	10 postów	10 postów na profilu	brak			false		brak
+cytat_dnia	Społeczność	Filozof	Dodaj 5 cytatów	brak			false		brak
+tydzien_50km	Tygodniowe	Tydzień 50 km	50 km w jednym tygodniu	strona	15553		false	assets/odznaki/male/tydzien_50km.webp	miniatura
+tydzien_100km	Tygodniowe	Tydzień 100 km	100 km w jednym tygodniu	strona	15554		false	assets/odznaki/male/tydzien_100km.webp	miniatura
+tydzien_150km	Tygodniowe	Tydzień 150 km	150 km w jednym tygodniu	strona	15555		false	assets/odznaki/male/tydzien_150km.webp	miniatura
+streak_50	Konsystencja	Streak 50	50 dni z rzędu	strona	15561		false	assets/odznaki/male/streak_50.webp	miniatura
+streak_365	Konsystencja	Rok bez przerwy	365 dni z rzędu	strona	15562		false	assets/odznaki/male/streak_365.webp	miniatura
+4_w_tygodniu	Konsystencja	4 razy w tygodniu	4 treningi w jednym tygodniu	strona	15556		false	assets/odznaki/male/4_w_tygodniu.webp	miniatura
+6_w_tygodniu	Konsystencja	6 razy w tygodniu	6 treningów w jednym tygodniu	strona	15557		false	assets/odznaki/male/6_w_tygodniu.webp	miniatura
+po_kontuzji	Mental	Phoenix	Powrót po 30 dniach przerwy	strona	15585	3	false	assets/ui/odznaki/regularnosc-powrot-144.webp	lokalna
+kiepski_dzien	Mental	Mimo wszystko	Trening po oznaczeniu nastroju jako "źle"	strona	15574		false	assets/odznaki/male/kiepski_dzien.webp	miniatura
+7_usmiechow	Mental	Optymista	7 treningów z nastrojem "dobrze"	strona	15575		false	assets/ui/odznaki/plan-odczucie-144.webp	lokalna
+pierwsze_wyzwanie	Wyzwania	Pierwsze wyzwanie	Ukończ pierwsze wyzwanie	brak			false		brak
+5_wyzwan	Wyzwania	Łowca wyzwań	Ukończ 5 wyzwań	brak			false		brak
+10_wyzwan	Wyzwania	Mistrz wyzwań	Ukończ 10 wyzwań	brak			false		brak
+100km_wrzesien_2026	Wyzwania	100 km dla Kasi	100 km między 1 a 20 września 2026	okno	15254		false	assets/ui/odznaki/polska-charytatywne-100-144.webp	lokalna
+razem_wrzesien_2026	Wyzwania	Razem	Przebiegnij choć 1 km dla Kasi	okno	15254		false	assets/ui/odznaki/spolecznosc-razem-144.webp	lokalna
+pierwszy_start	Starty	Pierwszy start	Zapisz się na pierwsze zawody	strona	15621		false	assets/ui/odznaki/starty-pierwszy-start-144.webp	lokalna
+5_startow	Starty	Bywalec startów	Ukończ 5 zawodów	brak			false	assets/ui/odznaki/starty-5-startow-144.webp	lokalna
+pb_run	Starty	Nowy rekord	Pobicie życiówki	brak			false		brak
+gorace_tempo	Tempo	Gorące tempo	Bieg 5+ km poniżej 5:00/km	strona	15422		false	assets/odznaki/male/gorace_tempo.webp	miniatura
+sub_25	Tempo	Sub-25	5 km poniżej 25 minut	strona	15431		false	assets/odznaki/male/sub_25.webp	miniatura
+sub_50	Tempo	Sub-50	10 km poniżej 50 minut	strona	15438		false	assets/odznaki/male/sub_50.webp	miniatura
+sub_2	Tempo	Sub-2	Półmaraton poniżej 2 godzin	strona	15445		false	assets/odznaki/male/sub_2.webp	miniatura
+sub_4	Tempo	Sub-4	Maraton poniżej 4 godzin	strona	15452		false	assets/odznaki/male/sub_4.webp	miniatura
+maszyna_biegania	Tempo	Maszyna do biegania	10 treningów < 5:00/km	strona	15459		false	assets/odznaki/male/maszyna_biegania.webp	miniatura
+pierwszy_fan	Społeczność	Pierwszy fan	Pierwszy follow	strona	15701		false	assets/odznaki/male/pierwszy_fan.webp	miniatura
+stary_druh	Społeczność	Stary druh	1 rok obserwacji znajomego	strona	15721		false	assets/odznaki/male/stary_druh.webp	miniatura
+coach_whisperer	Społeczność	Coach Whisperer	50 wiadomości do trenera	strona	15730		false	assets/odznaki/male/coach_whisperer.webp	miniatura
+spam_friend	Społeczność	Spam Friend	100 wiadomości do znajomego	strona	15743		false	assets/odznaki/male/spam_friend.webp	miniatura
+pliszka	Społeczność	Pliszka	Pierwsza akceptacja zaproszenia	strona	15710		false	assets/ui/odznaki/spolecznosc-zaproszenie-144.webp	lokalna
+pierwszy_pojedynek	Społeczność	Pierwszy pojedynek	Wyzwij znajomego 1v1	strona	13827		false	assets/odznaki/male/pierwszy_pojedynek.webp	miniatura
+zwyciezca_pojedynku	Społeczność	Zwycięzca pojedynku	Wygraj 1v1	strona	13668		false	assets/odznaki/male/zwyciezca_pojedynku.webp	miniatura
+mistrz_pojedynkow	Społeczność	Mistrz pojedynków	Wygraj 10 razy 1v1	strona	13672		false	assets/odznaki/male/mistrz_pojedynkow.webp	miniatura
+maraton_dni	Specjalne	Maraton dni	1 trening dziennie 26 dni	strona	15463		false	assets/odznaki/male/maraton_dni.webp	miniatura
+mr_13	Specjalne	Mr/Ms 13	13 km w piątek 13.	strona	15469		true	assets/odznaki/male/mr_13.webp	miniatura
+pi_day	Specjalne	Pi day	3.14 km dokładnie	strona	15474		true	assets/odznaki/male/pi_day.webp	miniatura
+maraton_tygodnia	Specjalne	Maraton tygodnia	42 km w tygodniu	strona	15476		false	assets/odznaki/male/maraton_tygodnia.webp	miniatura
+polmaraton_tydz	Specjalne	Półmaratoński tydzień	21 km w tygodniu	strona	15478		false	assets/odznaki/male/polmaraton_tydz.webp	miniatura
+setka_dokladna	Specjalne	Setka	Dokładnie 100 km łącznie ±0.5	strona	15480		true	assets/odznaki/male/setka_dokladna.webp	miniatura
+easy_rider	Specjalne	Easy Rider	20 treningów typu "Spokojny"	strona	15483		false	assets/odznaki/male/easy_rider.webp	miniatura
+rakieta	Specjalne	Rakieta	Szybsze tempo niż w poprzednim tygodniu	strona	15641		false	assets/odznaki/male/rakieta.webp	miniatura
+czterolistna_koniczyna	Specjalne	Czterolistna koniczyna	4 treningi 4 dni z rzędu	strona	15643		true	assets/odznaki/male/czterolistna_koniczyna.webp	miniatura
+solo_artist	Specjalne	Solo Artist	Trening dłuższy niż 2 godziny	strona	15650		false	assets/odznaki/male/solo_artist.webp	miniatura
+tylko_jeden	Specjalne	Tylko jeden	Trening dokładnie 1 km	strona	15655		true	assets/odznaki/male/tylko_jeden.webp	miniatura
+dzien_kobiet	Specjalne	Dzień Kobiet	Bieg 8 marca	strona	15660		true	assets/odznaki/male/dzien_kobiet.webp	miniatura
+walentynki_solo	Specjalne	Walentynki solo	Bieg 14 lutego	strona	15665		true	assets/odznaki/male/walentynki_solo.webp	miniatura
+urodzinowy_run	Specjalne	Urodzinowy run	Bieg w dniu urodzin	strona	15675		true	assets/ui/odznaki/wyzwania-urodziny-144.webp	lokalna
+easter_egg	Sekretne	Easter Egg	Kliknij logo BiegaMy 7 razy w 5 sekund	strona	13858		true	assets/odznaki/male/easter_egg.webp	miniatura
+pierwsza_z_pierwszych	Sekretne	Pierwsza z pierwszych	Konto z pierwszych miesięcy BiegaMy	baza			true	assets/odznaki/male/pierwsza_z_pierwszych.webp	miniatura
+pionier_biegamy	Sekretne	Pionier BiegaMy	Konto założone w 2026 — pierwszym roku BiegaMy	baza			true		brak
+wieczny_optymista	Sekretne	Wieczny optymista	10 treningów oznaczonych "good feel"	strona	15682		true	assets/odznaki/male/wieczny_optymista.webp	miniatura
+swiety_mikolaj	Sekretne	Święty Mikołaj	Bieg 6 grudnia	strona	15687		true	assets/odznaki/male/swiety_mikolaj.webp	miniatura
+dzien_biegacza	Sekretne	Dzień Biegacza	Bieg 1 czerwca	strona	15692		true	assets/odznaki/male/dzien_biegacza.webp	miniatura

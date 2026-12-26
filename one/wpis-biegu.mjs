@@ -33,6 +33,8 @@ export function wpisReczny(d,wersja,{el,przycisk,api,odswiez}){
   const rodzaj=el(el(r,'label','Jaki to był bieg'),'select')
   rodzaj.dataset.pole='rodzaj'
   for(const [wartosc,nazwa] of [['','Z planu albo dopiszę później'],...BIEGI.map(x=>[x,x])])el(rodzaj,'option',nazwa).value=wartosc
+  const nagrody=el(el(pole,'label','Po zapisie sprawdź odznaki i mój wkład w Miasto Dobra '),'input')
+  nagrody.type='checkbox'
   const decyzja=el(pole,'div')
   decyzja.setAttribute('aria-live','polite')
   r.oninput=()=>decyzja.replaceChildren()
@@ -52,10 +54,17 @@ export function wpisReczny(d,wersja,{el,przycisk,api,odswiez}){
       const zapisz=async osobny=>{
         if(utc+czasBiegu*1000>Date.now())return 'Nie można zapisać biegu, który jeszcze się nie zakończył.'
         try{
+          const ui=nagrody.checked?await import('./miasto/gablota.mjs').catch(()=>null):null
+          const przed=ui&&await ui.ocena(api).catch(()=>null)
+          if(nagrody.checked&&!pole.isConnected)return
           const w=await api('zapiszReczny',{utc,metry,czas:czasBiegu,wersja:typeof wersja==='function'?await wersja():wersja,potwierdzam:true,...(osobny?{osobny}:{})})
           // Drugi zapis tego samego biegu nie zmienia rodzaju, który ktoś już poprawił w dzienniku.
           if(rodzaj.value)try{await api('rodzajBiegu',{dostawca:'reczny',id:w.id,rodzaj:rodzaj.value,wersja:0})}catch(e){if(e.message!=='409')throw e}
+          const raport=przed&&!w.powtorzenie&&await ui.podsumuj(api,przed,{utc,metry,powtorzenie:w.powtorzenie},start+' · '+km(metry)+' · '+czas(czasBiegu)).catch(()=>null)
+          if(nagrody.checked&&!pole.isConnected)return
           await odswiez()
+          if(raport)await ui.wynik(document.querySelector('main'),raport).catch(()=>{})
+          if(nagrody.checked&&!raport&&!w.powtorzenie)return 'Bieg zapisany. Sprawdź odznaki i wkład w swoich zakładkach.'
           return w.powtorzenie?'Ten bieg jest już w dzienniku.':'Zapisano ręczny wpis biegu.'
         }catch(e){
           if(e.message!=='409')throw e

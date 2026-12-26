@@ -75,6 +75,9 @@ function rysuj(canvas,format,kategoria,pola,foto,logo){
   c.fillText(inne.map(([n,w])=>n+'   '+w).join('     /     ')||'BIEGAMY   /   ONE',bok,dol-3,max)
 }
 export function share(p,kategoria,pola,scena='tor'){
+  const motyw={'Cel osiągnięty':1,'Rekord życiowy':2,'World · wynik wirtualny':7}[kategoria]
+  if(motyw&&globalThis.document?.documentElement?.hasAttribute('data-heritage'))
+    void import('../miasto/pracownia.mjs').then(({plakat})=>plakat(p,motyw,pola)).catch(()=>{})
   const start=element(p,'button','Utwórz grafikę','s4-share')
   start.type='button'
   start.setAttribute('aria-haspopup','dialog')

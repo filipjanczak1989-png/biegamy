@@ -1,3 +1,4 @@
+import {obraz} from '../miasto/medal.mjs'
 // Jedna karta na identyfikator. Stan próby nie rozstrzyga decyzji Heritage.
 export function rejestr({historia,zmiany,nieustalone},medale){
   const wpisy=new Map()
@@ -108,7 +109,7 @@ export async function dobro({root,el,przycisk,api,dalej,odznaki},d,okna){
     const karta=el(spis,'article')
     const img=el(karta,'img')
     img.alt=''
-    img.src='/assets/odznaki/'+o.id+'.webp'
+    img.src=obraz(o)
     const opis=el(karta,'div')
     el(opis,'b',o.name)
     el(opis,'p',o.desc)
