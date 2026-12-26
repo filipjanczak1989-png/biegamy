@@ -1,4 +1,5 @@
 // Port wyłącznie dla jawnie uruchomionego laboratorium wielu ulic.
+import {dusza} from './soul-db.mjs'
 import {randomUUID} from 'node:crypto'
 import {ulicaOne,TEKST_ZGODY} from '../heritage/ulica-one.mjs'
 import {tabeleAkcji} from '../heritage/akcje.mjs'
@@ -50,7 +51,8 @@ export function dzielnice(db,{p,rodzaje,znak,opis}){
  zapisz(db,()=>{
   for(const {org,id,d} of opis.siec)if(!czytaj(org,id))dodaj(org,id,d,'otwarta')
  })
- const silnik=u=>ulicaOne(db,{p,rodzaje,znak,ulica:{org:u.org,id:u.id,nazwa:JSON.parse(u.dane).nazwa,okno:okno(JSON.parse(u.dane)),wersja:u.wersja}})
+ const soul=opis.soul?dusza(db,{p,rodzaje,wymagaj,pola,czytaj,okno}):null
+ const silnik=u=>ulicaOne(db,{p,rodzaje,znak,filtr:soul?.filtr,ulica:{org:u.org,id:u.id,nazwa:JSON.parse(u.dane).nazwa,okno:okno(JSON.parse(u.dane)),wersja:u.wersja}})
  const jawny=(u,k)=>{
   const w=silnik(u).akcje(k)
   if(w.udzial.osob<3||w.raport?.stan!=='otwarte'){
@@ -84,7 +86,7 @@ export function dzielnice(db,{p,rodzaje,znak,opis}){
    for(let j=1;j<=n;j++)db.prepare('INSERT OR IGNORE INTO heritage_etapy_ulicy VALUES(?,?,?,?)').run(k.org,u.id,j,Date.now())
    etapy.push(...db.prepare('SELECT etap,kiedy FROM heritage_etapy_ulicy WHERE org=? AND id=? ORDER BY etap').all(k.org,u.id))
   }
-  return {etapy,potwierdzone,id:u.id,d,stan,status:u.stan,wersja:u.wersja,metry:wynik,liczba:w?.udzial.osob??liczba,
+  return {...(soul?{redakcja:soul.redakcja(k.org,u.id)}:{}),etapy,potwierdzone,id:u.id,d,stan,status:u.stan,wersja:u.wersja,metry:wynik,liczba:w?.udzial.osob??liczba,
    historia,moj,wklad:moj?w?.wklad?.metry??null:null}
  }
  function gablota(k,q){
@@ -114,13 +116,15 @@ export function dzielnice(db,{p,rodzaje,znak,opis}){
   const k=p.kontekst(s.id)
   wymagaj(k.rewizja===s.rewizja,409)
   const admin=k.rola==='wlasciciel'
+  if(soul&&!k.zablokowane&&['moje','preferencje'].includes(q?.op)&&['zawodnik','wlasciciel','trener'].includes(k.rola))return soul.profil(k,q)
   wymagaj(!k.zablokowane&&(admin||k.rola==='zawodnik'),403)
   wymagaj(typeof q?.op==='string')
   if(['gablota','wyczysc','wyroznij'].includes(q.op))return gablota(k,q)
+  if(soul&&['domyslna','nastepna'].includes(q.op))return soul.wybor(s,k,q)
   if(q.op==='plan'){
    pola(q,['op'])
    const terminy=new Map(),teraz=Date.now()
-   return {admin,tekst:TEKST_ZGODY,ulice:wszystkie(k).filter(u=>admin||u.stan!=='szkic').map(u=>szczegoly(u,k,terminy,teraz))}
+   return {...(soul?{moje:soul.moje(k)}:{}),admin,tekst:TEKST_ZGODY,ulice:wszystkie(k).filter(u=>admin||u.stan!=='szkic').map(u=>szczegoly(u,k,terminy,teraz))}
   }
   if(q.op==='dodaj'){
    wymagaj(admin,403);pola(q,['op','d'])
@@ -132,19 +136,23 @@ export function dzielnice(db,{p,rodzaje,znak,opis}){
   const u=czytaj(k.org,q.id)
   wymagaj(u&&(admin||u.stan!=='szkic'),404)
   const d=JSON.parse(u.dane)
+  if(soul&&q.op==='redakcja')return soul.zapiszTresc(k,q)
   if(['dolacz','wyjdz','stan'].includes(q.op)){
    wymagaj(!admin,403)
    if(q.op==='dolacz'){
     pola(q,['op','id','zgoda','wersja'])
     wymagaj(u.stan==='otwarta'&&q.wersja===u.wersja,409)
     for(const a of uczestnictwo(k.konto)){
-     if(a.org===k.org&&a.id===u.id)continue
+     if(a.org===k.org&&(soul||a.id===u.id))continue
      const z=JSON.parse(a.dane)
      wymagaj(z.koniec<d.start||z.start>d.koniec,409)
     }
-    return silnik(u).udzial(s,{op:q.op,id:u.id,zgoda:q.zgoda})
+    const r=silnik(u).udzial(s,{op:q.op,id:u.id,zgoda:q.zgoda})
+    if(soul){soul.zmiana(k,u.id,true);soul.utrwal(s,k)}
+    return r
    }
    pola(q,['op','id'])
+   if(soul&&q.op==='wyjdz')soul.zmiana(k,u.id,false)
    if(q.op==='wyjdz')db.prepare('DELETE FROM heritage_etapy_ulicy WHERE org=? AND id=?').run(k.org,u.id)
    return silnik(u).udzial(s,q)
   }
@@ -173,10 +181,11 @@ export function dzielnice(db,{p,rodzaje,znak,opis}){
   return {id:q.id,wersja}
  }
  return {
-  siec:true,
+  siec:true,soul:!!soul,
   udzial:(s,q)=>zapisz(db,()=>wykonaj(s,q)),
   akcje(k){
-   const u=uczestnictwo(k.konto).find(a=>a.org===k.org&&a.stan==='otwarta'&&rozlicz(okno(JSON.parse(a.dane)),[],Date.now()).stan==='otwarte')
+   const opcje=soul?.moje(k)
+   const u=uczestnictwo(k.konto).filter(a=>!soul||a.id===(opcje.nastepna??opcje.domyslna)).find(a=>a.org===k.org&&a.stan==='otwarta'&&rozlicz(okno(JSON.parse(a.dane)),[],Date.now()).stan==='otwarte')
    return u?jawny(u,k):null
   },
   przedZamknieciem(konto){for(const a of uczestnictwo(konto))silnik(a).przedZamknieciem(konto)},

@@ -221,6 +221,9 @@ export const MAPA={
     heritage_akcja_pokwitowania:{kolumny:'org,id,znak',osobowe:false,powod:'Skrót znaku usunięcia, żeby ponowione usunięcie nie dodało wkładu drugi raz. Bez metrów i bez numeru konta'},
     heritage_etapy_ulicy:{powstaje:'z uruchomieniem laboratorium ulic',kolumny:'org,id,etap,kiedy',osobowe:false,powod:'Etap wspólnej budowy i pierwsza obserwacja anonimowego progu, bez kont'},
     heritage_ulice:{powstaje:'z uruchomieniem laboratorium ulic',kolumny:'org,id,slot,nazwa,stan,wersja,dane,hist',osobowe:false,powod:'Laboratorium: wyłącznie syntetyczne projekty i historia stanów bez osób'},
+    heritage_soul:{powstaje:'z laboratorium Soul',kolumny:'org,konto,wersja,ustawienia,domyslna,nastepna',usun:'konto=:k',kopia:zwykla('Preferencje Soul','konto=:k',{json:['ustawienia']})},
+    heritage_przydzial:{powstaje:'z laboratorium Soul',kolumny:'org,konto,bieg,ulica',usun:'konto=:k',kopia:zwykla('Przydział biegów do ulic','konto=:k')},
+    heritage_redakcja:{powstaje:'z laboratorium Soul',kolumny:'org,id,wersja,tresc',osobowe:false,powod:'Wyłącznie syntetyczny opis projektu laboratoryjnego'},
     heritage_gablota:{powstaje:'z uruchomieniem laboratorium ulic',kolumny:'org,konto,wersja,ustawienia',usun:'konto=:k',kopia:{etykieta:'Prywatna gablota',gdzie:'konto=:k',wiersz:r=>JSON.parse(r.ustawienia)}},
     heritage_akcja_udzialy:{kolumny:'org,id,konto,kiedy,tekst,metry',usun:'konto=:k',kopia:{etykieta:'Miasto Dobra: udział w ulicach',gdzie:'konto=:k',wiersz:r=>({ulica:r.id,od:r.kiedy,zgoda:r.tekst,metry:r.metry})}},
     hv_migracje:{kolumny:'org,czas',osobowe:false,powod:'Znacznik migracji organizacji'}
