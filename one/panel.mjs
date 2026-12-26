@@ -400,6 +400,7 @@ const skroty=document.querySelector('.sig-nawigacja')
 const stan=document.querySelector('[role=status]')
 const role={zawodnik:'Zawodnik',trener:'Trener',wlasciciel:'Właściciel',pracownik:'Recepcja',administrator:'Administrator',klub:'Członek klubu',operator:'Operator'}
 const nazwy=document.documentElement.hasAttribute('data-ulice')?{
+ ...(document.documentElement.hasAttribute('data-identity')?Object.fromEntries(['Pierwszy bieg','Pierwsza piątka','Do półmaratonu','Maratończyk','Ultra','Triathlon','Rower','Siła','Powrót','Trener i zawodnik','Północ · para','Południe · para','20 sezonów'].map((n,i)=>['id'+i,n])):{}),
  ...(document.documentElement.dataset.soul?{trener:'Trener'}:{}),ewa:'Administrator ulic',b2:'Zawodnik 02',ola:'Zawodnik bez zgody',jan:'Administrator drugiego klubu',s1:'Zawodnik 03',solo:'Zawodnik 04'
 }:document.documentElement.hasAttribute('data-warsztat')?{
  s1:'Pierwszy trening',b2:'Maratończyk',b5:'Bieg na 5 km',wraca:'Powrót po przerwie',kola:'Kolarz',sila:'Trening siłowy',tr:'Trener grupy',ewa:'Właścicielka studia'
