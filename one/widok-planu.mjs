@@ -281,7 +281,7 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api},otworzDziennik
               const w=r.wpisy[0]
               if(!w||w.dzien!==dzien||w.odcinki)continue
               const blok=el(obszar,'section')
-              el(blok,'h3',wpis(w))
+              if(wpisy.length>1)el(blok,'h3',wpis(w))
               rozmowaZawodnika(blok,w,pokazWpisy,{el,lista,przycisk,api},r.zdrowie,r.wgladTrenera)
             }
             if(!obszar.childElementCount)przycisk(obszar,'Szczegóły w dzienniku',otworzDziennik)
@@ -291,6 +291,12 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api},otworzDziennik
         if(dzien<=t.dzis){
           const b=el(d,'button','Zapisz aktywność')
           b.onclick=()=>root.pf.dodaj(dzien)
+        }
+        const pytanie=el(d,'button','Zapytaj o dzień')
+        pytanie.onclick=async()=>{
+          await root.pf.idz('Wiesław')
+          const pole=root.querySelector('.cz-pisz input')
+          if(pole){pole.value='Co mam w planie '+dzien+'?';pole.focus()}
         }
         if(!t.sam)formularzWlasny(d,t,null,dzien)
       }

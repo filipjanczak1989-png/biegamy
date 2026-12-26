@@ -30,8 +30,8 @@ const rozwin=(p,n)=>{const d=el(p,'details','','pf-more');el(d,'summary',n);retu
 const cel=e=>{e.tabIndex=-1;e.focus({preventScroll:true});e.scrollIntoView({block:'start'})}
 export function start({root,nav,pokaz,api,wykonaj,przycisk,sekcja,signal,doJa}){
  const centrum=root.querySelector('.sig-centrum')
- if(!centrum?.dane||!nav)return
- const {t,tr,a,pora,dzien}=centrum.dane
+ if(!centrum?.dane||!nav||signal.aborted)return
+ const {tr,a,pora,dzien}=centrum.dane
  const menu=[...root.querySelectorAll('#sciezki button')],pas=root.querySelector(':scope>.so-pas')
  const dostepne=n=>menu.find(b=>b.textContent.trim()===n)
  const doSceny=n=>[...pas?.children??[]].find(b=>b.textContent===n)
@@ -43,8 +43,8 @@ export function start({root,nav,pokaz,api,wykonaj,przycisk,sekcja,signal,doJa}){
    else scrollTo(0,0)
  }
  const idz=(n,d)=>{
+   if(root.inert||signal.aborted)return
    if(n==='Dodaj')return dodaj(d)
-   if(root.inert)return
    if(n!==stan())history.pushState({pf:n},'')
    return wykonaj(()=>wejdz(n,d))
  }
@@ -53,7 +53,17 @@ export function start({root,nav,pokaz,api,wykonaj,przycisk,sekcja,signal,doJa}){
  function dodaj(data){
    const okno=el(root,'dialog','','pf-add')
    okno.setAttribute('aria-label','Dodaj aktywność')
-   okno.onclose=()=>okno.remove()
+   const komunikat=el(okno,'output')
+   const status=document.querySelector('body>aside')
+   const zmiany=new MutationObserver(()=>{
+     komunikat.textContent=status.textContent
+     if(komunikat.textContent&&komunikat.textContent!=='Aktualizuję…')okno.scrollTop=0
+     else if(okno.querySelector('[aria-live] button'))okno.scrollTop=okno.scrollHeight
+   })
+   if(status)zmiany.observe(status,{childList:true,subtree:true})
+   const zamknij=()=>{signal.removeEventListener('abort',zamknij);zmiany.disconnect();okno.remove()}
+   okno.onclose=zamknij
+   signal.addEventListener('abort',zamknij,{once:true})
    const r=el(okno,'div','','pf-row')
    el(r,'h2','Dodaj aktywność')
    btn(r,'Zamknij',()=>okno.close())
@@ -74,7 +84,8 @@ export function start({root,nav,pokaz,api,wykonaj,przycisk,sekcja,signal,doJa}){
    if(document.documentElement.hasAttribute('data-beta'))inne('Analizuj plik FIT, GPX lub TCX','[data-blok=analiza-pliku]')
    wpisReczny(okno,async()=>(await api('porownaj')).wersja,{el,przycisk,api,odswiez:pokaz})
    okno.querySelector('details').open=true
-   if(data)okno.querySelector('input[type=date]').value=data
+   const dataBiegu=okno.querySelector('input[type=date]')
+   dataBiegu.value=data||dzien
    okno.showModal()
  }
  root.pf={idz,dodaj,signal}
@@ -163,7 +174,7 @@ export function start({root,nav,pokaz,api,wykonaj,przycisk,sekcja,signal,doJa}){
      el(b,'small','Ostatni trening · '+dzienPl(w.dzien))
      el(b,'b',[w.rodzaj||w.nazwa||w.grupa,w.metry?km(w.metry):'',w.czas?czas(w.czas):''].filter(Boolean).join(' · ')+' →')
    }else btn(dol,'Zobacz kalendarz',()=>idz(PLAN))
-   if(wynik)btn(dol,'Udostępnij znajomym',()=>{root.pf.udostepnij=true;idz(LUDZIE)})
+   if(wynik&&w?.grupa==='bieg')btn(dol,'Udostępnij znajomym',()=>{root.pf.udostepnij=true;idz(LUDZIE)})
    const nowe=centrum.querySelector('.sig-nowe')
    if(nowe)dol.append(nowe)
    const zawod=centrum.dane.st?.starty?.find(x=>x.dzien>dzien&&['plan','zapisany'].includes(x.stan))
@@ -190,9 +201,12 @@ export function zakladki(root,typ){
      if(t===typ)b.setAttribute('aria-current','page')
    }
    if(typ==='Cele')btn(w,'Moje starty',()=>root.pf.idz('Starty'))
-   if(typ===HIST)btn(w,'Udostępnij trening',()=>root.pf.idz(LUDZIE))
+   if(typ===HIST)btn(w,'Udostępnij trening',()=>{root.pf.udostepnij=true;root.pf.idz(LUDZIE)})
    if(typ===LUDZIE)btn(w,'Wyzwania',()=>root.pf.idz('Wyzwania'))
    if(typ===PLAN)btn(w,'Wydarzenia',()=>root.pf.idz('Kalendarz'))
- }else if(typ===CHAT)btn(w,'Otwórz kalendarz',()=>root.pf.idz(PLAN))
+ }else if(typ===CHAT){
+   btn(w,'Otwórz kalendarz',()=>root.pf.idz(PLAN))
+   btn(w,'Historia treningów',()=>root.pf.idz(HIST))
+ }
  else btn(w,'Wróć do profilu',()=>root.pf.idz('Ja'))
 }

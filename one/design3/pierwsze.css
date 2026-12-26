@@ -127,3 +127,10 @@
  :root body main.pf .pf-view h1{font-size:23px}
  :root body main.pf .pf-view .bi .bi-nav button{display:none}
 }
+:root:has(#ds-jasny:checked) body main.pf[data-ekran]>h1{color:var(--ds-ink)}
+:root body main.pf .pf-view .bi .bi-nav label{margin:0}
+.pf .pf-post :is(p,h3){overflow-wrap:anywhere}
+.pf .pf-selected .sig-kalendarz>.zapis>button{margin:6px 6px 6px 0}
+.pf .pf-add output{display:block;color:var(--tekst);font-weight:bold;overflow-wrap:anywhere}
+:root body main.pf .pf-add[open]{overscroll-behavior:contain}
+body:has(.pf-add[open]){overflow:hidden}

@@ -61,6 +61,8 @@ if(process.argv[1]===import.meta.filename)test('Miasto · syntetyczne organizacj
    for(const [konto,nazwa] of [['id10','Filip'],['id11','Kasia']]){
      const u=await s.zaloguj(konto,'bm','zawodnik')
      const {kto}=await s.her(u,{typ:'profil',klucz:'profil',nazwa,widok:'publiczny'})
+     const dane=await s.ok('udzialUlica',{op:'id-czytaj'},u)
+     await s.ok('udzialUlica',{op:'id-zapisz',wersja:dane.wersja,profil:{...dane.profil,alias:nazwa}},u)
      para.push({u,kto})
    }
    const [f,k]=para
