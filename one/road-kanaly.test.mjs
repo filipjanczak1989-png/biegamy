@@ -36,6 +36,13 @@ test('Profil Core • zamknięte polecenia i ekrany, plan dostępny, powrót dop
     assert.equal(await x.st('tydzienPlanu',{},a),200)
     assert.equal((await fetch(x.s.adres()+'/world/index.html')).status,on?200:503)
     assert.equal(await x.st('czeslawStart',{miejsce:'ogolne'},a),on?200:503)
+    if(!on){
+      for(const nazwa of ['bulwar.mjs','soul.mjs','soul-city.mjs','kronika.mjs','siec.mjs','soul.css','sieci.css']){
+        const r=await fetch(x.s.adres()+'/miasto/'+nazwa)
+        assert.equal(r.status,['siec.mjs','soul.css','sieci.css'].includes(nazwa)?403:200,nazwa)
+        await r.text()
+      }
+    }
     if(!on)for(const n of ['studioOs','atlas','arena','udzialUlica','wynikGry'])assert.equal(await x.st(n,{},a),503,n)
   }
 })
