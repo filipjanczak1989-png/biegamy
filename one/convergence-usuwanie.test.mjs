@@ -1,7 +1,7 @@
 import {dokumentSerii} from './seria-sqlite.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {existsSync,readFileSync} from 'node:fs'
+import {existsSync,readFileSync,writeFileSync} from 'node:fs'
 import {dirname,join,relative,resolve} from 'node:path'
 import {DatabaseSync} from 'node:sqlite'
 import {srodowisko} from './convergence/srodowisko.mjs'
@@ -319,11 +319,14 @@ test('każda reguła mapy jest potrzebna: bez niej zostają dane, a wykonawca al
   // Wiersze bez numeru konta w treści. Wykonawca sam ich nie rozpozna, więc pilnuje ich tylko ta lista.
   const bezNumeru=new Set(['heritage.heritage_podstawy','proba.proba','serie.kroki','serie.profile','heritage.hv_historia','heritage.hv_moderacja','heritage.hv_zgloszenia','klub.zgloszenia_wiadomosci','klub.studio_leady_wpisy'])
   const wzor=await swiat(t)
+  // Każda mutacja dostaje identyczną kopię zamkniętych baz, w tym prywatną gablotę.
+  const obraz=bajty(wzor.pliki)
   wyczyscPliki(wzor.pliki,OLA)
   const dobrze=spis(wzor.pliki)
   for(const n of PLIKI)for(const [tab,m] of Object.entries(MAPA[n])){
     if(!m.usun&&!m.zamien)continue
-    const pole=m.usun?'usun':'zamien',regula=m[pole],s=await swiat(t)
+    const pole=m.usun?'usun':'zamien',regula=m[pole],s=wzor
+    for(const plik of PLIKI)writeFileSync(s.pliki[plik],obraz[plik])
     try{
       m[pole]=m.usun?'0':'UPDATE '+tab+' SET '+m.kolumny.split(',')[0]+'=NULL WHERE 0'
       if(bezNumeru.has(n+'.'+tab)){

@@ -29,7 +29,8 @@ export function adres(slot){
  return [165*(i-j),91*(i+j)]
 }
 function panorama(p,lista,otworz){
- const pole=el(p,'div','','uf-pan'),c=el(pole,'canvas'),g=c.getContext('2d')
+ const pole=el(p,'div','','uf-pan'),c=el(pole,'canvas'),ekran=c.getContext('2d')
+ let miniatura,etykiety=[]
  c.tabIndex=0;c.setAttribute('aria-label','Plan miasta. Strzałki przesuwają, plus i minus zmieniają skalę. Ulicę można otworzyć na liście poniżej.')
  const obiekty=lista.map(u=>({u,xy:adres(u.d.miejsce)})).sort((a,b)=>a.xy[1]-b.xy[1])
  const xs=obiekty.map(a=>a.xy[0]),ys=obiekty.map(a=>a.xy[1])
@@ -41,7 +42,9 @@ function panorama(p,lista,otworz){
   const w=c.clientWidth,h=c.clientHeight
   if(!w||!h)return
   const q=Math.min(2,devicePixelRatio)
-  c.width=w*q;c.height=h*q;g.scale(q,q)
+  let g=ekran
+  if(c.width!==Math.floor(w*q)||c.height!==Math.floor(h*q)){c.width=w*q;c.height=h*q}
+  g.setTransform(q,0,0,q,0,0)
   const tlo=g.createLinearGradient(0,0,w,h)
   tlo.addColorStop(0,noc?'#09182e':'#c6f2e7');tlo.addColorStop(1,noc?'#17425b':'#6abdc6')
   g.fillStyle=tlo;g.fillRect(0,0,w,h)
@@ -62,46 +65,74 @@ function panorama(p,lista,otworz){
    for(let j=6;j<h;j+=9)for(let l=-1;l<=1;l+=2)for(const m of [5,11])point(noc?'#ffe293':'#355971',a+l*m,b-j-m*.48,1.7,2.5)
   }
   const blisko=obiekty.filter(({xy:[a,b]})=>Math.abs(a-x)*skala<w/2+185*skala&&Math.abs(b-y)*skala<h/2+170*skala)
-  for(const {xy:[a,b],u} of blisko){
-   const k=barwy[u.d.styl]
-   g.save();g.translate(a,b)
-   poly('#245463',[0,-80],[165,0],[165,10],[0,102],[-165,10],[-165,0])
-   poly(noc?'#205256':'#8fc883',[0,-91],[165,0],[0,91],[-165,0])
-   for(const v of [-1,1]){
-    trait(noc?'#709491':'#fff1c9',19,[-83,45*v],[83,-45*v])
-    trait('#45586a',13,[-83,45*v],[83,-45*v])
-    g.setLineDash([6,5]);trait('#fff3bc',1,[-83,45*v],[83,-45*v]);g.setLineDash([])
-   }
-   const t=Math.min(1,(u.metry??0)/u.d.celM)
-   trait(k,6,[-83,-45],[83,45])
-   if(t)trait('#fff3b2',3,[-83,-45],[166*t-83,90*t-45])
-   if(skala>.28){
-    const n=u.metry===null?0:zbudowane(u.metry,u.d.celM)
-    for(let i=0;i<14;i++){
-     const v=i%2?1:-1,l=27+i*5,m=l*.55-21-i%3*3
-     point('#17434245',l*v,m,9,4)
-     trait('#715039',3,[l*v,m],[l*v,m-16])
-     point(i%3?'#23745a':'#46925a',l*v,m-16,7,12)
-     point(noc?'#307c7d':'#b0df69',l*v-2,m-20,5,8)
-    }
-    maison(-13,-47,34,k);maison(15,-40,48,noc?'#52799c':'#307487')
-    for(let i=0;i<8;i++){
-     const a=(i<4?-1:1)*(41+i%4*22),b=(i%4-1)*11+7
-     if(i<n)maison(a,b,17+(i%3)*7,k)
-     else point('#fff3b6a1',a,b,10,5)
-    }
-    for(const a of [-31,31]){
-     trait('#254051',2,[a,26],[a,8]);point(noc?'#fff39c':'white',a,8,3)
-     if(noc)point('#ffe15335',a,7,12)
-    }
-   }
-   g.restore()
+  // Przy dużym oddaleniu raster całej siatki pozostaje stały w czasie przesuwania.
+  const daleko=skala<=.28
+  const lewy=Math.min(...xs)-170,gora=Math.min(...ys)-100
+  if(daleko&&!miniatura){
+   miniatura=document.createElement('canvas')
+   miniatura.width=Math.ceil((Math.max(...xs)+170-lewy)/2)
+   miniatura.height=Math.ceil((Math.max(...ys)+110-gora)/2)
+   g=miniatura.getContext('2d')
+   g.scale(.5,.5);g.translate(-lewy,-gora)
+   parcele(obiekty)
+   g=ekran
   }
+  if(daleko)g.drawImage(miniatura,lewy,gora,miniatura.width*2,miniatura.height*2)
+  else parcele(blisko)
+  function parcele(pola){
+   for(const {xy:[a,b],u} of pola){
+    const k=barwy[u.d.styl]
+    g.save();g.translate(a,b)
+    poly('#245463',[0,-80],[165,0],[165,10],[0,102],[-165,10],[-165,0])
+    poly(noc?'#205256':'#8fc883',[0,-91],[165,0],[0,91],[-165,0])
+    for(const v of [-1,1]){
+     trait(noc?'#709491':'#fff1c9',19,[-83,45*v],[83,-45*v])
+     trait('#45586a',13,[-83,45*v],[83,-45*v])
+     g.setLineDash([6,5]);trait('#fff3bc',1,[-83,45*v],[83,-45*v]);g.setLineDash([])
+    }
+    const t=Math.min(1,(u.metry??0)/u.d.celM)
+    trait(k,6,[-83,-45],[83,45])
+    if(t)trait('#fff3b2',3,[-83,-45],[166*t-83,90*t-45])
+    if(skala>.28){
+     const n=u.metry===null?0:zbudowane(u.metry,u.d.celM)
+     for(let i=0;i<14;i++){
+      const v=i%2?1:-1,l=27+i*5,m=l*.55-21-i%3*3
+      point('#17434245',l*v,m,9,4)
+      trait('#715039',3,[l*v,m],[l*v,m-16])
+      point(i%3?'#23745a':'#46925a',l*v,m-16,7,12)
+      point(noc?'#307c7d':'#b0df69',l*v-2,m-20,5,8)
+     }
+     maison(-13,-47,34,k);maison(15,-40,48,noc?'#52799c':'#307487')
+     for(let i=0;i<8;i++){
+      const a=(i<4?-1:1)*(41+i%4*22),b=(i%4-1)*11+7
+      if(i<n)maison(a,b,17+(i%3)*7,k)
+      else point('#fff3b6a1',a,b,10,5)
+     }
+     for(const a of [-31,31]){
+      trait('#254051',2,[a,26],[a,8]);point(noc?'#fff39c':'white',a,8,3)
+      if(noc)point('#ffe15335',a,7,12)
+     }
+    }else{
+     const blok=u.d.miejsce%7
+     maison(0,-38,22+blok*6,k)
+     if(blok%2)maison(31,-29,19,noc?'#52799c':'#307487')
+     for(const i of [-1,1]){
+      point('#205d50',65*i,4,14,18)
+      point(noc?'#46826d':'#b0df69',65*i-4,0,9,12)
+     }
+     if(noc)point('#ffe39a',0,42,6)
+    }
+    g.restore()
+   }
+  }
+  etykiety=[]
   for(const {xy:[a,b],u} of blisko){
    if(skala<.66&&u.id!=='fabianka'){point(barwy[u.d.styl],a,b,8);continue}
    g.save();g.translate(a,b+41);g.scale(Math.max(.86,1/skala),Math.max(.86,1/skala))
    g.font='bold 13px Arial';g.textAlign='center'
    const tekst=u.d.nazwa,d=Math.min(177,g.measureText(tekst).width+42)
+   const sk=Math.max(.86,1/skala)
+   etykiety.push({a,b:b+41,u,w:d*sk/2,h:13*sk})
    g.fillStyle='#102536';g.beginPath();g.roundRect(-d/2,-13,d,26,8);g.fill()
    g.strokeStyle=barwy[u.d.styl];g.lineWidth=1.6;g.stroke()
    g.fillStyle='#fff9ea';g.fillText(tekst,10,4,d-32)
@@ -130,7 +161,7 @@ function panorama(p,lista,otworz){
  btn(pasek,'−',()=>ustaw(x,y,z/1.6)).setAttribute('aria-label','Oddal miasto')
  btn(pasek,'+',()=>ustaw(x,y,z*1.6)).setAttribute('aria-label','Przybliż miasto')
  btn(pasek,'Całe miasto',calosc)
- const swiatlo=btn(pasek,'Noc',()=>{noc=!noc;swiatlo.textContent=noc?'Dzień':'Noc';maluj()})
+ const swiatlo=btn(pasek,'Noc',()=>{noc=!noc;miniatura=null;swiatlo.textContent=noc?'Dzień':'Noc';maluj()})
  c.onkeydown=e=>{
   const v={ArrowUp:[0,-1],ArrowDown:[0,1],ArrowLeft:[-1,0],ArrowRight:[1,0],'+':[0,0,1.6],'-':[0,0,1/1.6]}[e.key]
   if(v){e.preventDefault();ustaw(x+v[0]*80/skala,y+v[1]*80/skala,z*(v[2]||1))}
@@ -143,7 +174,7 @@ function panorama(p,lista,otworz){
   const d=drag;drag=null
   if(!d||Math.hypot(d[0]-e.offsetX,d[1]-e.offsetY)>6)return
   const a=x+(e.offsetX-c.clientWidth/2)/skala,b=y+(e.offsetY-c.clientHeight/2)/skala
-  const cel=obiekty.find(({xy:[u,v]})=>Math.abs(u-a)/165+Math.abs(v-b)/91<=1)
+  const cel=etykiety.findLast(v=>Math.abs(v.a-a)<=v.w&&Math.abs(v.b-b)<=v.h)||obiekty.find(({xy:[u,v]})=>Math.abs(u-a)/165+Math.abs(v-b)/91<=1)
   if(cel)zbliz(cel.u)
  }
  const obs=new ResizeObserver(()=>{if(!p.isConnected)obs.disconnect();else maluj()})
@@ -221,10 +252,10 @@ function kreator(root,lista,u,wykonaj,wroc){
 export async function bulwar(root,api,medale){
  const s=el(root,'section','','uf-siec'),ramka=el(s,'div'),kom=el(s,'p')
  kom.setAttribute('role','status')
- let lista,admin,zajete=false
+ let lista,admin,tekstZgody,zajete=false
  async function pobierz(){
   const v=await api('udzialUlica',{op:'plan'})
-  lista=v.ulice;admin=v.admin
+  lista=v.ulice;admin=v.admin;tekstZgody=v.tekst
  }
  function otworz(fn){
   if(!s.isConnected)return
@@ -300,7 +331,7 @@ export async function bulwar(root,api,medale){
    })
   }else if(u.moj)btn(akcje,'Wycofaj zgodę na tę ulicę',()=>wykonaj({op:'wyjdz',id}))
   else if(u.stan==='otwarta'){
-   const l=el(akcje,'label'),c=el(l,'input');c.type='checkbox';l.append(' '+d.nazwa+' · '+u.tekst)
+   const l=el(akcje,'label'),c=el(l,'input');c.type='checkbox';l.append(' '+d.nazwa+' · '+tekstZgody)
    el(akcje,'p','Liczą się także wcześniejsze biegi w terminie tej inicjatywy. W próbie można mieć jeden zapis na pokrywające się terminy.')
    const b=btn(akcje,'Dołącz do ulicy',()=>wykonaj({op:'dolacz',id,wersja,zgoda:c.checked}))
    b.disabled=true;c.onchange=()=>{b.disabled=!c.checked}

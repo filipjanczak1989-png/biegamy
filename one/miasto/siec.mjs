@@ -58,9 +58,12 @@ export function dzielnice(db,{p,rodzaje,znak,opis}){
   }
   return w
  }
- function szczegoly(u,k){
+ function szczegoly(u,k,terminy,teraz){
   const d=JSON.parse(u.dane)
-  const stanCzasu=rozlicz(okno(d),[],Date.now()).stan
+  // Tylko status pustego okna, przez czas jednego żądania. Wkład jest zawsze liczony oddzielnie.
+  const klucz=d.start+'/'+d.koniec
+  if(!terminy.has(klucz))terminy.set(klucz,rozlicz(okno(d),[],teraz).stan)
+  const stanCzasu=terminy.get(klucz)
   const stan=stanCzasu!=='otwarte'&&['pauza','otwarta'].includes(u.stan)?stanCzasu:u.stan
   const liczba=u.ile
   const w=stan==='otwarta'&&liczba?jawny(u,k):null
@@ -82,7 +85,7 @@ export function dzielnice(db,{p,rodzaje,znak,opis}){
    etapy.push(...db.prepare('SELECT etap,kiedy FROM heritage_etapy_ulicy WHERE org=? AND id=? ORDER BY etap').all(k.org,u.id))
   }
   return {etapy,potwierdzone,id:u.id,d,stan,status:u.stan,wersja:u.wersja,metry:wynik,liczba:w?.udzial.osob??liczba,
-   historia,moj,tekst:TEKST_ZGODY,wklad:moj?w?.wklad?.metry??null:null}
+   historia,moj,wklad:moj?w?.wklad?.metry??null:null}
  }
  function gablota(k,q){
   wymagaj(k.rola==='zawodnik',403)
@@ -116,7 +119,8 @@ export function dzielnice(db,{p,rodzaje,znak,opis}){
   if(['gablota','wyczysc','wyroznij'].includes(q.op))return gablota(k,q)
   if(q.op==='plan'){
    pola(q,['op'])
-   return {admin,ulice:wszystkie(k).filter(u=>admin||u.stan!=='szkic').map(u=>szczegoly(u,k))}
+   const terminy=new Map(),teraz=Date.now()
+   return {admin,tekst:TEKST_ZGODY,ulice:wszystkie(k).filter(u=>admin||u.stan!=='szkic').map(u=>szczegoly(u,k,terminy,teraz))}
   }
   if(q.op==='dodaj'){
    wymagaj(admin,403);pola(q,['op','d'])
