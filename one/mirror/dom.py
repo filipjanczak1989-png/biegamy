@@ -21,8 +21,8 @@ try:
   def etap(e):
    expect(p.locator('body')).to_have_attribute('data-etap',e,timeout=10000)
   etap('wybor')
-  p.select_option('#plan',index=10)
-  akcja()
+  p.select_option('#plan',index=40)
+  akcja();etap('prezentacja');p.locator('#akcje button').nth(1).click();expect(p.locator('#seria')).to_contain_text('2 / 4')
   etap('prezentacja')
   p.click('#opcje')
   p.select_option('#wejscie',index=1)

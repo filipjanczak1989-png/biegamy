@@ -45,7 +45,9 @@ export function licznik(i){
   const h=(x,y)=>dist(p[x+s],p[y+s])
   let v
   switch(i){
-   case 0:v=a(23,25,27);break
+   case 0:
+    if(p[23+s].y-p[11+s].y<.38*h(11,23))return brak('Nie widzę pionowej pozycji tułowia')
+    v=a(23,25,27);break
    case 1:v=Math.abs(p[11+s].y-p[27+s].y)<.55*h(11,27)?a(11,13,15):NaN;break
    case 2:{
     const d=h(11,12),r=h(27,28)/d

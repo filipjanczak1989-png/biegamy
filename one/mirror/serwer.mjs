@@ -7,11 +7,11 @@ import {nowa,krok,czas,licz,widok} from '../studio/lustro.mjs'
 import {RUCH} from '../studio/ruch.mjs'
 import {przySesji,DOMYSLNE} from '../studio/wieslaw.mjs'
 import {sprawdzZdarzenie,WERSJA} from '../studio/kontrakt.mjs'
-import {cwiczenia} from './ruch.mjs'
+import {biblioteka} from './lab.mjs'
 
 const adres=process.argv[2],demo=!adres||process.argv[3]==='--syntetyczne'
 if(adres&&!/^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}$/.test(adres))throw Error('Tylko lokalne laboratorium One')
-const katalog={...Object.fromEntries(cwiczenia.map(([n,opis])=>[n,{opis,uwaga:'Obserwuj pokaz.',wzorzec:'laboratorium'}])),...RUCH}
+const katalog={...Object.fromEntries(biblioteka.map(({n,opis,limit})=>[n,{opis,uwaga:limit,wzorzec:'laboratorium'}])),...RUCH}
 const klucz=randomUUID(),model=process.env.BM_MODEL||fileURLToPath(new URL('../../model/',import.meta.url))
 let stan=nowa(Date.now()),serie=[],zeton,nr=0,origin,zajete=false
 async function one(q){
@@ -27,25 +27,34 @@ async function odpowiedz(q){
   if(!zeton){if(co==='paruj')throw Error();return {s:{etap:'parowanie'}}}
  }
  let typ='sesja',dane={co}
- if(co==='stan'){typ='obecnosc';dane={stan:'gotowe',program:demo?'symulator':'Mirror Next'}}
+ if(co==='stan'||co==='paruj'){typ='obecnosc';dane={stan:'gotowe',program:demo?'symulator':'Mirror Next'}}
  else if(co==='licz'){typ='cwiczenie';dane={powtorzen:q.ile,pewnosc:q.pew}}
  else if(co==='zapisz')dane=q.sekundy!==undefined?{co,sekundy:q.sekundy}:{co,powt:q.powt,...(typeof q.kg==='number'?{kg:q.kg,rir:typeof q.rir==='number'?q.rir:null}:{})}
- else if(co==='wybierz'&&stan.etap==='wybor'&&!adres&&Number.isInteger(q.i)&&q.i>=0&&q.i<=10){
-  serie=(q.i===10?[0,6,9]:[q.i]).map((i,blok)=>({nazwa:cwiczenia[i][0],runda:1,rund:1,uklad:'serie',powt:i===9?null:5,sekundy:i===9?15:null,kg:null,rir:null,przerwa:15,blok}))
+ else if(co==='wybierz'&&stan.etap==='wybor'&&!adres&&Number.isInteger(q.i)&&q.i>=0&&q.i<=biblioteka.length+1){
+  const test=q.i===biblioteka.length+1
+  const lista=test?[0,1,3,3,9,0,0]:q.i===biblioteka.length?[37,0,6,9]:[q.i]
+  serie=lista.map((i,blok)=>{
+   const {n,sekundy}=biblioteka[i]
+   return {nazwa:n,runda:1,rund:1,uklad:'serie',powt:sekundy?null:test?[20,10,10,10,0,20,5][blok]:5,
+    sekundy:test&&sekundy?60:sekundy,kg:null,rir:null,przerwa:15,blok}
+  })
   dane.plan='demo'
  }else if(!['gotowe','stoj','koniecSerii','pauza','wznow','dalej','dluzej','zakoncz','potwierdz','pomin'].includes(co))throw Error()
  sprawdzZdarzenie('lustro',typ,dane)
  if(adres){
-  const o=await one({zeton,nr:nr=Math.max(nr+1,t),zdarzenie:typ,dane})
+  if(typ!=='obecnosc'&&!/^[a-f0-9]{64}$/.test(q.etap))throw Error()
+  const o=await one({odcinek:typ==='obecnosc'?'stan':q.etap,zeton,nr:nr=Math.max(nr+1,t),zdarzenie:typ,dane})
   if(o.polecenia.some(p=>p.typ==='stop')){zeton=null;throw Error()}
-  return {s:o.stan.sila??{etap:'wolne'},w:o.stan.wieslaw}
+  if(o.stan.sila&&!o.odcinek)return {s:{etap:'wolne'}}
+  return {s:o.stan.sila??{etap:'wolne'},w:o.stan.wieslaw,znak:o.odcinek}
  }
  stan=typ==='obecnosc'?czas(stan,serie,t):typ==='cwiczenie'?licz(stan,serie,dane,t):krok(stan,serie,dane,t)
  if(stan.etap==='koniec'){stan=nowa(t);serie=[]}
  const s=widok(stan,serie,t,{katalog})
+ if(serie.length===7&&s.cwiczenie)s.proba=['20 pełnych','10 pełnych','Lewa noga','Prawa noga','60 sekund','19 pełnych i część','Wyjście z kadru'][s.seria-1]
  return {s,w:przySesji(s,{...DOMYSLNE,zart:'bez'})}
 }
-const pliki={'/':'index.html','/styl.css':'styl.css','/app.mjs':'app.mjs','/ruch.mjs':'ruch.mjs','/obraz.mjs':'obraz.mjs','/glos.mjs':'../glos.mjs','/w.webp':'../media/czeslaw.webp'}
+const pliki={'/lab.mjs':'lab.mjs','/':'index.html','/styl.css':'styl.css','/app.mjs':'app.mjs','/ruch.mjs':'ruch.mjs','/obraz.mjs':'obraz.mjs','/glos.mjs':'../glos.mjs','/w.webp':'../media/czeslaw.webp'}
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.mjs':'text/javascript','.js':'text/javascript','.wasm':'application/wasm','.webp':'image/webp'}
 const server=createServer(async(req,res)=>{
  res.setHeader('Cache-Control','no-store')
