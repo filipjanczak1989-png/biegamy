@@ -1,4 +1,4 @@
-import {ikona,obraz,metale,stempel} from './medal.mjs'
+import {ikona,obraz,metale,stempel,rzadkosc} from './medal.mjs'
 import {el,btn,wybor,km,plakat} from './pracownia.mjs'
 const data=t=>new Date(t).toLocaleDateString('pl-PL',{timeZone:'Europe/Warsaw'})
 export function rok(t){return new Date(t).toLocaleDateString('pl-PL',{year:'numeric',timeZone:'Europe/Warsaw'})}
@@ -83,7 +83,7 @@ export function muzeum(root,zdobyte,ile,stan,api){
   const prawa=el(panel,'div')
   obrot(prawa,b)
   const lewa=el(panel,'div'),typ=stempel(b).typ
-  el(lewa,'small',(h?.stan==='ważna'?data(h.czas):'WZÓR')+'   /   '+metale[typ-1])
+  el(lewa,'small',(h?.stan==='ważna'?data(h.czas):'WZÓR')+'   /   '+rzadkosc(b)+' · '+metale[typ-1])
   el(lewa,'h2',b.name)
   el(lewa,'p',b.desc)
   if(h?.stan!=='ważna'){

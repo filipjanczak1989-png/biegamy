@@ -1,4 +1,4 @@
-import {ikona,metale,stempel,seria} from '../miasto/medal.mjs'
+import {ikona,metale,stempel,seria,rzadkosc} from '../miasto/medal.mjs'
 import {muzeum,prywatne,rok} from '../miasto/gablota.mjs'
 const data=t=>new Date(t).toLocaleDateString('pl-PL',{timeZone:'Europe/Warsaw'})
 export function galeria(root,{katalog,historia,spelnione,maksimum,archiwumOne},api){
@@ -45,6 +45,7 @@ export function galeria(root,{katalog,historia,spelnione,maksimum,archiwumOne},a
   const kat=filtr('Kategoria',['Wszystkie',...new Set(widoczne.map(b=>b.cat))])
   const stan=filtr('Stan',['Wszystkie','Zdobyte','Niezdobyte','Do weryfikacji','Unieważnione','Spełnione teraz','Historyczne','Zamknięte wydarzenia',...(document.documentElement.hasAttribute('data-beta')?[]:['Próby One']),'Bez aktywnej reguły','Odkryte ukryte odznaki'])
   const temat=filtr('Kolekcja',['Wszystkie',...new Set(widoczne.map(seria))])
+  const rzadkie=filtr('Rzadkość',['Wszystkie',...new Set(widoczne.map(rzadkosc))])
   const metal=filtr('Wykończenie',['Dowolne',...metale])
   const rokFiltr=filtr('Rok',['Wszystkie',...new Set(zdobyte.map(a=>rok(a.h.czas)))])
   const sort=filtr('Kolejność',['Katalog','Najnowsze','Nazwa'])
@@ -80,7 +81,8 @@ export function galeria(root,{katalog,historia,spelnione,maksimum,archiwumOne},a
     for(const b of lista){
       const h=przyznane.get(b.id)
       const i=!h?2:h.stan==='ważna'?1:h.stan==='zakwestionowana'?3:4
-      if(metal.selectedIndex&&stempel(b).typ!==metal.selectedIndex||
+      if(rzadkie.selectedIndex&&rzadkosc(b)!==rzadkie.value||
+        metal.selectedIndex&&stempel(b).typ!==metal.selectedIndex||
         rokFiltr.selectedIndex&&(!h||rok(h.czas)!==rokFiltr.value)||
         stan.value==='Ulubione'&&!pamiec.ulubione.has(b.id)||
         stan.value==='Wyróżnione'&&!pamiec.profil.has(b.id)||
@@ -102,7 +104,7 @@ export function galeria(root,{katalog,historia,spelnione,maksimum,archiwumOne},a
       guzik.onclick=()=>obejrzyj(b,h)
       guzik.setAttribute('aria-label','Obejrzyj · '+b.name)
       ikona(guzik,b,160)
-      el(a,'small',metale[stempel(b).typ-1]+' · '+seria(b))
+      el(a,'small',rzadkosc(b)+' · '+metale[stempel(b).typ-1]+' · '+seria(b))
       el(a,'small',b.cat+(b.poziom?' · poziom '+b.poziom:''))
       el(a,'h3',b.name)
       el(a,'p',b.desc)
