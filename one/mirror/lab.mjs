@@ -59,9 +59,9 @@ export function regulator(fps){
  }}
 }
 export function kalibracja(i){
- let od=null,format='',ostatnio=null
+ let od=null,format='',ostatnio=null,strona=null
  return (p,t,w,h,jasnosc,ile=1)=>{
-  const nie=tekst=>{od=null;return {ok:false,tekst}}
+  const nie=tekst=>{od=null;strona=null;return {ok:false,tekst}}
   if(format!==w+'x'+h||t-ostatnio>400)od=null
   format=w+'x'+h;ostatnio=t
   if(ile>1)return nie('W kadrze jest więcej osób. Pomiar zatrzymany.')
@@ -70,17 +70,27 @@ export function kalibracja(i){
   const [na,bok,ids]=cwiczenia[i]
   const lezy=i===1||i===9
   const widac=j=>p[j]?.q>=.65&&p[j].x>=0&&p[j].x<=w&&p[j].y>=0&&p[j].y<=h
-  if(![27,28].every(widac))return nie('Nie widzę obu stóp.')
-  if(![11,12,23,24,15,16,25,26,...ids].every(widac))return nie('Pokaż barki, dłonie, biodra i nogi.')
+  // W widoku bocznym dalsze stawy mogą być zasłonięte przez bliższe.
+  // Wymagamy pełnego łańcucha po jednej stronie, bez składania z obu.
+  const bokiem=bok==='Bokiem'
+  const nogi=i===3?[23,24,25,26,27,28]:[]
+  if(![27,28].some(widac)||(!bokiem||i===3)&&![27,28].every(widac))return nie('Nie widzę stóp potrzebnych do pomiaru.')
+  if(bokiem){
+   const potrzebne=[11,23,25,27,...(i===3?[]:ids)]
+   const ma=b=>potrzebne.every(j=>widac(j+b))
+   if(!nogi.every(widac)||![0,1].some(ma))return nie('Pokaż całą stronę od barku do stopy.')
+   strona??=ma(0)?0:1
+   if(!ma(strona))return nie('Straciłem śledzoną stronę.')
+  }else if(![11,12,23,24,25,26,...ids].every(widac))return nie('Pokaż potrzebne stawy z przodu.')
   const d=(a,b)=>Math.hypot(p[a].x-p[b].x,p[a].y-p[b].y)
-  const skala=(d(11,23)+d(12,24))/2
+  const skala=bokiem?d(11+strona,23+strona):(d(11,23)+d(12,24))/2
   if(skala<.12*(lezy?w:h))return nie('Podejdź bliżej i pokaż całą sylwetkę.')
   const punkty=p.filter(a=>a.q>=.65)
   if(punkty.some(a=>a.x<w*.035||a.x>w*.965||a.y<h*.035||a.y>h*.965)||
-    (!lezy&&Math.min(p[11].y,p[12].y)<skala*.61))return nie('Jeszcze pół kroku do tyłu. Zostaw miejsce na ruch.')
+    (!lezy&&(bokiem?p[11+strona].y:Math.min(p[11].y,p[12].y))<skala*.61))return nie('Jeszcze pół kroku do tyłu. Zostaw miejsce na ruch.')
   if(lezy&&w<h)return nie('Ułóż telefon poziomo, żeby było widać całe ciało.')
-  const szer=d(11,12)/skala
-  if(bok==='Bokiem'&&szer>.57)return nie('Obróć się bokiem do kamery.')
+  const szer=widac(11)&&widac(12)?d(11,12)/skala:0
+  if(bokiem&&widac(11)&&widac(12)&&szer>.57)return nie('Obróć się bokiem do kamery.')
   if(bok==='Przodem'&&szer<.48)return nie('Ustaw się przodem do kamery.')
   od??=t
   return t-od>=850?{ok:true,tekst:'Widzę potrzebne punkty. Sprawdź wolne miejsce i zacznij, gdy chcesz.'}:{ok:false,tekst:'Zostań chwilę w tej pozycji.'}

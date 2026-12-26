@@ -7,7 +7,7 @@ const klucz=location.hash.slice(1),video=document.createElement('video')
 video.muted=true;video.playsInline=true
 let s={},w,studio,demo,busy=false,i=0,l,z,p,det,ostatnia=-1,slad=[],pocz=0,glos='',generacja=0,kam=false,zmierzono=false
 const test=()=>$('wejscie').selectedIndex===1&&!kam
-let dowod=[],znak,kal,gotowa=false,wskaz='',ocena,uwaga='',ostatniRuch,blokada=false,czestosc
+let utrata=null,dowod=[],znak,kal,gotowa=false,wskaz='',ocena,uwaga='',ostatniRuch,blokada=false,czestosc
 const historia=new Map(),wypowiedzi=new Map()
 const probnik=document.createElement('canvas')
 probnik.width=16;probnik.height=12
@@ -31,7 +31,7 @@ function zamknij(){
  $('ekran').getContext('2d').clearRect(0,0,640,600)
  $('stop').hidden=$('wylacz').hidden=true
  $('profil').disabled=false
- gotowa=false;wskaz='';probka.clearRect(0,0,16,12)
+ utrata=null;gotowa=false;wskaz='';probka.clearRect(0,0,16,12)
  if(det){det.close();det=null}
 }
 function mowa(tekst){
@@ -147,7 +147,7 @@ function krok(){
  }else if(e==='przerwa'){guzik('Dalej','dalej');guzik('+15 s','dluzej')}
  else if(e==='podsumowanie')guzik(studio?'Potwierdź i zamknij':'Zamknij','potwierdz')
  if(!poza)guzik('Zakończ','zakoncz')
- if(e==='zapis'&&pomiar?.faza==='Powrót')dowod.push('Bez zaliczenia • nie potwierdzono powrotu do A')
+ if(e==='zapis'&&pomiar?.faza==='Powrót'&&!blokada)dowod.push('Bez zaliczenia • nie potwierdzono powrotu do A')
  if(e==='zapis'&&dowod.length){
   const lista=document.createElement('details'),tytul=document.createElement('summary')
   tytul.textContent='Przebieg pomiaru · '+(test()?'demo':'lokalnie')
@@ -192,6 +192,7 @@ function ekran(){
  let tekst=w?.tekst||''
  if(tekst&&w.jest!==false){
   if(kam&&e==='prezentacja'&&wskaz)tekst=wskaz
+  else if(utrata!==null)tekst=wskaz
   else if(blokada)tekst='Pomiar zatrzymany. Sprawdź wynik ręcznie.'
   else if(e==='odliczanie')tekst+=' '+sec
   else if(e==='seria'&&s.licznik){
@@ -281,7 +282,18 @@ function klatka(t){
     const wynik=kal(p,t,w,h,suma/192,r.landmarks.length)
     gotowa=wynik.ok
     wskaz=wynik.tekst
-    if(!gotowa&&s.etap!=='prezentacja'){przerwijPomiar(wynik.tekst);return}
+    if(!gotowa&&s.etap!=='prezentacja'){
+     // Tylko chwilowa niepewność punktów przy jednej sylwetce.
+     // Brak osoby lub druga osoba kończy odczyt bez automatycznego wznowienia.
+     if(!p||s.etap==='odliczanie'){przerwijPomiar(wynik.tekst);return}
+     if(utrata===null)zdarzenie(wynik.tekst)
+     utrata??=t
+     z=l(null,t);z.opis=wynik.tekst;uwaga=wynik.tekst;p=null;slad=[]
+     $('ekran').getContext('2d').clearRect(0,0,640,600)
+     if(t-utrata>=2000)przerwijPomiar('Za długo bez wiarygodnych punktów')
+     return
+    }
+    utrata=null
    }
    catch{przerwijPomiar('Błąd pomiaru');return}
   }else p=a
@@ -292,7 +304,7 @@ function klatka(t){
    if(z.faza==='Powrót'&&pomiar?.faza!=='Powrót')zdarzenie('Osiągnięty próg B')
    if(!z.pewnosc&&pomiar?.pewnosc)zdarzenie(z.opis)
    ostatniRuch=ocena(z,t,p);uwaga=ostatniRuch.tekst
-   if(kam&&!z.pewnosc&&z.opis.includes('stawów')){blokada=true;zamknij();return}
+   if(kam&&!z.pewnosc&&z.opis.includes('stawów')){przerwijPomiar(z.opis);return}
    syntetyczne||=test();zmierzono=true;pomiar=z
    if(ruch(s.cwiczenie.nazwa).klasa==='A'&&!s.cel.sekundy&&z.ile>(s.licznik??0)&&s.pewnosc!==100&&z.ile<=200&&z.pewnosc>=65)wyslij({co:'licz',ile:z.ile,pew:z.pewnosc})
   }
