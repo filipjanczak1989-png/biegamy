@@ -1,6 +1,6 @@
 import {createHash} from 'node:crypto'
 import {readFileSync} from 'node:fs'
-export const wersjaM4='3f490016ee7025c9c6df4c7e198dc4eb27e9b161'
+export const wersjaM4='3f52addb3e9b0b02897305939e1919c4e208d7ac'
 function sprawdzModel(){
  const dir=join(process.env.LOCALAPPDATA,'BiegaMy-Delivery','model-hpl-01032')
  const sha=b=>createHash('sha256').update(b).digest('hex')
