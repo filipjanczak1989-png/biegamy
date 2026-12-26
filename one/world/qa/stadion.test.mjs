@@ -146,3 +146,11 @@ test('Światła · 96 s na obieg, wynik 1500 m, wyłączenie i niezależny zegar
  for(let i=0;i<2000&&!h.s.meta;i++)h.krok(.393,2,true)
  blad(h.s.t,240-45+45);blad(h.s.lamp,1000);blad(h.s.m,1000)
 })
+
+import {miniete,obiegi} from '../stadion.mjs'
+test('Duch • międzyczasy do 40 km, także na granicy i po wznowieniu',()=>{
+ for(const a of [[],[5,5,10],Array.from({length:400},(_,i)=>(i+1)*25)]){
+  for(const t of [-1,0,5,24.99,25,25.01,9999,10000,10001,300])assert.equal(miniete(a,t),a.filter(x=>x<=t).length)
+ }
+ assert.deepEqual([0,1,3,14,22].map(obiegi),['0 pełnych obiegów','1 pełny obieg','3 pełne obiegi','14 pełnych obiegów','22 pełne obiegi'])
+})
