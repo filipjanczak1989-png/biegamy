@@ -1,10 +1,11 @@
 import {execFileSync,spawnSync} from 'node:child_process'
-import {chownSync,existsSync,mkdtempSync,rmSync} from 'node:fs'
+import {chownSync,mkdtempSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 
 // Pusty Postgres na tym komputerze, bez portu sieciowego. Potrzebny tylko do prób plików SQL.
-const PG=['16','17','15'].map(w=>'/usr/lib/postgresql/'+w+'/bin').find(p=>existsSync(join(p,'initdb')))??null
+import {binPG} from './bin-pg.mjs'
+const PG=binPG()
 export const jestPostgres=PG!==null
 export function postgres(){
   const dir=mkdtempSync(join(tmpdir(),'pg-')),root=process.geteuid()===0
