@@ -7,6 +7,8 @@ import {medal,stempel} from './miasto/medal.mjs'
 import {slowa,podsumuj,ocena} from './miasto/gablota.mjs'
 test('Matryce rozróżniają wszystkie ID. Żaden opis nie trafia do SVG',()=>{
  assert.equal(definicje.length,144)
+ assert.deepEqual([...new Set(definicje.map(b=>stempel(b).typ))].sort(),[1,2,3,4,5,6])
+ for(const b of definicje)assert.equal(stempel(b).typ===6,b.rarity==='legendary')
  for(const styl of ['A','B','C']){
   const obrazy=definicje.map(b=>medal(b,styl))
   assert.equal(new Set(obrazy).size,144)

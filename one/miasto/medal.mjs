@@ -4,6 +4,7 @@ const stopy=[
  ['482218','ac562d','eea873','ffe1b3'],['273348','687890','c6d6e5','ffffff'],
  ['663102','b27922','ffd26b','fffbd7'],['103957','53899d','bde8ed','ffffff'],
  ['080c14','27334a','7588a3','e2f2ff'],['671804','d83c05','ff9826','fff8b2']]
+export const rzadkosc=b=>({common:'Podstawowa',rare:'Rzadka',epic:'Epicka',legendary:'Legendarna'})[b.rarity]||'Edycja specjalna'
 const znaki={
  puchar:'M97 88H143Q143 126 124 129V141H137L141 148H99L103 141H116V129Q97 126 97 88ZM96 92H80Q80 114 101 118L99 112Q88 108 88 98H96ZM144 92H160Q160 114 139 118L141 112Q152 108 152 98H144Z',
  serce:'M120 149L89 119C69 94 102 77 120 99C138 77 171 94 151 119Z',
@@ -40,7 +41,9 @@ function znak(b){
 }
 export function stempel(b){
  const nr=Array.from(b.id).reduce((a,c)=>(a*31+c.codePointAt(0))%99991,17)
- const typ=Number(b.poziom)||(/maratonczyk|ultra$|pb_run|5000|365|1000/.test(b.id)?6:/half_|2000|zwyciezca/.test(b.id)?5:/pierwszy_krok/.test(b.id)?1:/pierwsza_5/.test(b.id)?2:/dwucyfrowy/.test(b.id)?3:1+nr%5)
+ // Rzadkość katalogu i poziom One to odrębne właściwości.
+ const specjalny=['Dystans','Starty','Performance','Specjalne'].includes(b.cat)
+ const typ=({common:specjalny?2:1,rare:3,epic:specjalny?5:4,legendary:6})[b.rarity]||Number(b.poziom)||3
  return {nr:String(nr).padStart(5,'0'),typ,symbol:znak(b),liczba:numery[b.id]||b.id.match(/\d+/)?.[0]}
 }
 const powtorz=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('')
