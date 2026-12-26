@@ -87,7 +87,7 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
     tydzien?'Plan zatwierdzony · dystanse zaplanowane przez trenera. Tylko odczyt.':
     'Osobne dane demonstracyjne Next. Kamera, mikrofon i połączenia zewnętrzne są wyłączone.')
   opis.setAttribute('role','status')
-  const okno=el(root,'iframe')
+  const okno=el(root,'iframe'),motyw=document.querySelector('#ds-jasny')
   okno.title=nazwa
   okno.setAttribute('sandbox','allow-scripts')
   if(gra){
@@ -138,7 +138,7 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
       if(typeof dzis==='string'&&dzis)okno.contentWindow?.postMessage({typ:'planWorld',odcinki:datowane?.[postep.dzien]?.flatMap(w=>w.odcinki??(w.metry?[{rodzaj:w.typ,metry:w.metry}]:[])).map(({rodzaj,metry,sekundy,powtorzenia,przerwa,truchtSek,postojSek})=>({rodzaj,metry,sekundy,powtorzenia,przerwa,truchtSek,postojSek})),plan:'Dziś w planie: '+dzis+'. Symulacja nie zamyka treningu.'},'*')
     }
     if(tydzien&&w?.typ==='gotowy'){
-      okno.contentWindow?.postMessage({typ:'plan',plan:a.plan,tydzien:postep.tydzien,serie:postep.serie,biegi},'*')
+      okno.contentWindow?.postMessage({typ:'plan',plan:a.plan,tydzien:postep.tydzien,serie:postep.serie,biegi,jasny:motyw?.checked===true},'*')
     }
     if(tydzien&&w?.typ==='tydzien'&&w.dni===7)okno.dataset.gotowy='tak'
     if(gra&&w?.typ==='wynik'){
@@ -159,6 +159,10 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
       },sygnal)
     },{once:true,signal:sygnal})
   }
+  if(tydzien){
+    motyw?.addEventListener('change',()=>okno.contentWindow?.postMessage({typ:'motyw',jasny:motyw.checked},'*'),{signal:sygnal})
+    if(!lokalny)przycisk(root,'Zmień coś w planie',()=>sekcja('Plan i wykonanie'))
+  }
   okno.src=strona
 }
 // Znaki Signature są dekoracyjne. Dostępna nazwa i akcja pozostają na przycisku.
@@ -177,7 +181,11 @@ const znaki={
   Cele:'M21 12a9 9 0 1 1-9-9m4 9a4 4 0 1 1-4-4m0 4L22 2',
   Wyzwania:'M3 21V3l17 5-17 6',
   'Plan i wykonanie':'M4 5h16v16H4ZM8 3v4m8-4v4M8 14l3 3 5-6',
-  'Forma i analiza':'M3 19V9m6 10V4m6 15v-7m6 7V6',
+  'Forma i analiza':'M3 17l6-6 4 4 8-9M15 6h6v6',
+  Wiesław:'M3 5h18v11H12l-5 4v-4H3ZM8 9.5h8M8 12.5h5',
+  'Moje studio':'M3 21V9l9-6 9 6v12h-6v-6H9v6Z',
+  Siła:'M3 9v6M6 7v10M18 7v10M21 9v6M6 12h12',
+  Sprzęt:'M3 17h17a2 2 0 0 0 1-3l-6-2-4-5-3 2H4Zm0 0v2h18v-2M10 11l2-1.5',
   'Dziennik żywieniowy':'M4 3v6q3 6 6 0V3M7 3v18m12 0V3q-6 4-5 11h5',
   'Ból i dyskomfort':'M12 3v10m0 5v.5M3 21h18L12 3Z',
   'Profil sportowy':'M4 21a8 7 0 0 1 16 0M8 7a4 4 0 1 0 8 0 4 4 0 1 0-8 0',

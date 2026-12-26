@@ -151,6 +151,15 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
                     klik(a, 'Wróć do tygodnia')
                     klik(a, 'Plan i wykonanie')
                 assert a.locator('.w-postac').count() <= 1, a.locator('.w-postac').count()
+
+                # 7. Ekran składany poza stroną i wstawiany gotowy, jak w Studio OS: postać czeka na niego, a po zejściu znika.
+                stan = a.evaluate('''async()=>{
+                  const {postac}=await import('/widok-postaci.mjs'),p=document.createElement('div'),czekaj=t=>new Promise(g=>setTimeout(g,t))
+                  const f=postac(p,{rozmiar:84});f.stan('powitanie');await czekaj(500)
+                  const przed=p.childElementCount;document.querySelector('main').prepend(p);scrollTo(0,0);await czekaj(500)
+                  const na=!!f.element.shadowRoot?.querySelector('.cz-postac')&&f.element.isConnected;p.remove();await czekaj(500)
+                  return [przed,na,p.childElementCount]}''')
+                assert stan == [1, True, 0], stan
                 assert not bledy, bledy
             finally:
                 browser.close()

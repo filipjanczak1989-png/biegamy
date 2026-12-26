@@ -39,7 +39,9 @@ export function postac(miejsce,{kadr='portret',powierzchnia='one',rozmiar=160}={
   ramka.setAttribute('aria-hidden','true')
   miejsce.append(ramka)
   const mniej=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
-  let teraz='spoczynek',usta=null,mowi=false,czesci=null,zastepstwo=null,zwolniona=false,powrot=0,widoczna=true,obserwator=null
+  let teraz='spoczynek',usta=null,mowi=false,czesci=null,zastepstwo=null,zwolniona=false,powrot=0,widoczna=true,obserwator=null,byla=false
+  // Ekran bywa składany poza stroną i wstawiany gotowy. Postać znika dopiero wtedy, gdy była na stronie i już jej tam nie ma.
+  const odeszla=()=>{byla||=ramka.isConnected;return byla&&!ramka.isConnected}
   const jaki=()=>wariant({wybor:wybor(),jest:{lite:true,static:true},ograniczony:mniej?.matches===true,oszczedzanie:navigator.connection?.saveData===true,rozmiar,rdzenie:navigator.hardwareConcurrency??0,pamiec:navigator.deviceMemory??0,klatka})
   function narysuj(){
     const w=jaki()
@@ -92,14 +94,14 @@ export function postac(miejsce,{kadr='portret',powierzchnia='one',rozmiar=160}={
       narysuj()
     }
   }
-  const zmiana=()=>{if(zwolniona||!ramka.isConnected&&czesci)return zwolnij();void postaw()}
+  const zmiana=()=>{if(zwolniona||odeszla())return zwolnij();void postaw()}
   function stan(nazwa,{znakow=0,trwale=false}={}){
     if(zwolniona)return
     clearTimeout(powrot)
     teraz=naPowierzchni(STANY.includes(nazwa)?nazwa:'spoczynek',powierzchnia)
     narysuj()
     const ile=trwale?null:ileTrwa(teraz,znakow)
-    if(ile!==null)powrot=setTimeout(()=>{teraz='spoczynek';if(ramka.isConnected)narysuj();else zwolnij()},ile)
+    if(ile!==null)powrot=setTimeout(()=>{teraz='spoczynek';if(odeszla())zwolnij();else narysuj()},ile)
   }
   function zwolnij(){
     zwolniona=true
@@ -112,7 +114,7 @@ export function postac(miejsce,{kadr='portret',powierzchnia='one',rozmiar=160}={
   mniej?.addEventListener?.('change',zmiana)
   globalThis.addEventListener?.('wieslaw:wybor',zmiana)
   if(typeof IntersectionObserver==='function'){
-    obserwator=new IntersectionObserver(l=>{widoczna=l.at(-1).isIntersecting;if(!ramka.isConnected)return zwolnij();narysuj()})
+    obserwator=new IntersectionObserver(l=>{widoczna=l.at(-1).isIntersecting;if(odeszla())return zwolnij();narysuj()})
     obserwator.observe(ramka)
   }
   void postaw()

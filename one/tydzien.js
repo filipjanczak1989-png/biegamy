@@ -4,7 +4,9 @@ const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';')
 let currentWeekStart
 window._calMeals={}
 window.addEventListener('message',e=>{
-  if(e.source!==parent||e.origin!==location.origin||e.data?.typ!=='plan')return
+  if(e.source!==parent||e.origin!==location.origin)return
+  if(typeof e.data?.jasny==='boolean')document.documentElement.dataset.motyw=e.data.jasny?'jasny':'ciemny'
+  if(e.data?.typ!=='plan')return
   const {plan,tydzien,serie,biegi}=e.data
   if(!Array.isArray(plan)||plan.length!==7||!plan.every(t=>typeof t==='string'&&t.length<=100))return
   if(!Array.isArray(serie)||serie.length!==7||!serie.every(n=>Number.isInteger(n)&&n>=0&&n<=16))return

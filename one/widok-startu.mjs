@@ -405,7 +405,7 @@ export function krokiStudia(p,s,{wykonaj,pokazMiejsce}){
 }
 
 const NAWIGACJA={
-  zawodnik:[['Dziś','bieg',null],['Plan','tydzien','Plan i wykonanie'],['Dziennik','dziennik','Dziennik treningów'],['Forma','forma','Forma i analiza'],['Kuchnia','jedzenie','Dziennik żywieniowy']],
+  zawodnik:[['Dziś','bieg',null],['Plan','tydzien','Plan i wykonanie'],['Dziennik','dziennik','Dziennik treningów'],['Forma','forma','Forma i analiza'],['Żywienie','jedzenie','Dziennik żywieniowy']],
   trener:[['Pulpit','bieg',null],['Zespół','ludzie','Zespół'],['Kalendarz','tydzien','Kalendarz'],['Warsztat','dziennik','Warsztat planów'],['Rozmowy','wiadomosc','Rozmowy'],['Zawody','start','Zawody']]
 }
 export function nawigacja(p,rola,{wykonaj,otworz,pokaz,root}){
