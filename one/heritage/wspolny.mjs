@@ -271,8 +271,9 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
   }
   if(typ==='Miasto Dobra'){
     const m=await czytaj('akcje')
-    const {atlas}=await import('../miasto/atlas.mjs')
-    const makieta=atlas(root,m)
+    // Sama historia akcji nie jest ulicą. Archiwum pozostaje dostępne
+    // również bez przeglądarkowej makiety i bez aktywnego wydarzenia.
+    const makieta=m.udzial||m.ulica?(await import('../miasto/atlas.mjs')).atlas(root,m):null
     if(m.udzial){
       const kontrola=el(root,'details')
       el(kontrola,'summary','Udział w inicjatywie, moje biegi i widok ulicy')
