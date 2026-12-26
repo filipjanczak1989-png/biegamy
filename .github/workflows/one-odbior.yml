@@ -1,0 +1,105 @@
+# ─────────────────────────────────────────────────────────────────────────────
+# ONE · PEŁNY ODBIÓR NA LINUKSIE, na maszynach GitHuba.
+#
+# Po co: komplet prób z celowymi błędami trwa na jednym komputerze pół dnia. Tu każdy zestaw dostaje własną maszynę i całość trwa tyle, ile najdłuższy.
+# Co sprawdza, w badany.json:
+#   sha      pełny numer badanego kodu. Kopia jest dokładnie tym numerem, bez żadnego dodanego pliku.
+#   odbior   czy uruchomić one/convergence/kandydat.mjs, czyli wszystkie bramki wydania.
+#   usterki  numery zestawów z listy MUTACJE w kandydat.mjs.
+# Jak użyć: wpisz numer w badany.json i wypchnij tę gałąź. Logi każdego zadania leżą przy przebiegu przez 14 dni.
+#
+# Gałąź nie ma wspólnej historii z produktem i nigdy się z nim nie scala. Tylko odczyt, bez sekretów, nic nie wdraża. Ludzie i treningi są zmyśleni.
+# Zielony wynik nie zastępuje niezależnego audytu ani odbioru na prawdziwym urządzeniu.
+name: one-odbior
+
+on:
+  push:
+    branches: ['claude/odbior-linux']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: one-odbior-${{ github.sha }}
+  cancel-in-progress: false
+
+env:
+  TZ: Europe/Warsaw
+  BM_CHROMIUM: /usr/bin/google-chrome
+
+jobs:
+  numer:
+    runs-on: ubuntu-latest
+    outputs:
+      sha: ${{ steps.b.outputs.sha }}
+      odbior: ${{ steps.b.outputs.odbior }}
+      usterki: ${{ steps.b.outputs.usterki }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: b
+        run: |
+          node -e '
+            const fs=require("fs"),b=JSON.parse(fs.readFileSync("badany.json","utf8"))
+            if(!/^[0-9a-f]{40}$/.test(b.sha))throw Error("Podaj pełny numer")
+            fs.appendFileSync(process.env.GITHUB_OUTPUT,"sha="+b.sha+"\nodbior="+(b.odbior===true)+"\nusterki="+JSON.stringify(b.usterki??[])+"\n")
+            fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,"Badany numer `"+b.sha+"`\n")'
+
+  odbior:
+    needs: numer
+    if: needs.numer.outputs.odbior == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: narzedzia
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.numer.outputs.sha }}
+          path: badany
+          fetch-depth: 0
+      - uses: ./narzedzia/.github/odbior/srodowisko
+      - name: Wszystkie bramki wydania
+        working-directory: badany
+        run: sudo -E env "PATH=$PATH" HOME=/root node one/convergence/kandydat.mjs --logi "$RUNNER_TEMP/logi"
+      - if: ${{ !cancelled() }}
+        run: sudo chmod -R a+rX "$RUNNER_TEMP/logi"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: logi-odbior
+          path: ${{ runner.temp }}/logi
+          retention-days: 14
+
+  usterki:
+    needs: numer
+    if: needs.numer.outputs.usterki != '[]'
+    name: usterki ${{ matrix.nr }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    strategy:
+      fail-fast: false
+      matrix:
+        nr: ${{ fromJSON(needs.numer.outputs.usterki) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: narzedzia
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.numer.outputs.sha }}
+          path: badany
+          fetch-depth: 0
+      - uses: ./narzedzia/.github/odbior/srodowisko
+      - name: Zestaw celowych błędów
+        run: |
+          mkdir -p "$RUNNER_TEMP/logi"
+          sudo -E env "PATH=$PATH" HOME=/root node narzedzia/.github/odbior/zestaw.mjs "$PWD/badany" ${{ matrix.nr }} "$RUNNER_TEMP/logi/zestaw-${{ matrix.nr }}.log"
+      - if: ${{ !cancelled() }}
+        run: sudo chmod -R a+rX "$RUNNER_TEMP/logi"
+      - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
+        with:
+          name: logi-usterki-${{ matrix.nr }}
+          path: ${{ runner.temp }}/logi
+          retention-days: 14

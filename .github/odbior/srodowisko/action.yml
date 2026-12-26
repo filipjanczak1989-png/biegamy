@@ -1,0 +1,30 @@
+name: Środowisko odbioru One
+description: Wszystko, czego wymaga one/SRODOWISKO-ODBIORU.md, i kontrola, że niczego nie brakuje. Badany kod leży w katalogu badany.
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: '24.12.0'
+    - name: Programy
+      shell: bash
+      run: |
+        sudo apt-get update -qq
+        sudo apt-get install -y --no-install-recommends python3-pil age rsync openssh-server > /dev/null
+        sudo python3 -m pip install --quiet --break-system-packages playwright
+        cd "$RUNNER_TEMP"
+        curl -fsSLO https://github.com/caddyserver/caddy/releases/download/v2.10.2/caddy_2.10.2_linux_amd64.tar.gz
+        echo "747df7ee74de188485157a383633a1a963fd9233b71fbb4a69ddcbcc589ce4e2cc82dacf5dbbe136cb51d17e14c59daeb5d9bc92487610b0f3b93680b2646546  caddy_2.10.2_linux_amd64.tar.gz" | sha512sum -c
+        tar -xzf caddy_2.10.2_linux_amd64.tar.gz caddy
+        sudo install caddy /usr/local/bin/caddy
+        sudo git config --system --add safe.directory '*'
+        # Próby odcinają internet osobną przestrzenią nazw. Ubuntu na maszynach GitHuba domyślnie na to nie pozwala.
+        sudo sysctl -q -w kernel.apparmor_restrict_unprivileged_userns=0 || true
+    - name: Składniki One
+      shell: bash
+      working-directory: badany
+      run: node one/instaluj.mjs
+    - name: Kontrola środowiska
+      shell: bash
+      working-directory: badany
+      run: sudo -E env "PATH=$PATH" HOME=/root node one/odbior-srodowisko.mjs
