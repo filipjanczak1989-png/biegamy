@@ -222,6 +222,11 @@ def lustro(b, ujecie, tylko):
         s.stdin.close()
         s.wait(timeout=30)
 
+def staly_obraz(p):
+    """Najwyższa jakość, jaką World daje bez karty graficznej, i bez samoczynnego ujmowania szczegółów. Zdjęciu nie zależy na płynności."""
+    p.locator('#grafika').select_option('Low')
+    p.locator('#autoJakosc').evaluate("e=>{e.checked=false;e.dispatchEvent(new Event('change',{bubbles:true}))}")
+
 @contextmanager
 def sam_world():
     """Adres World bez ramki One, na czas bloku with."""
@@ -252,6 +257,7 @@ def jezioro(b, ujecie, tylko):
             p.locator('#szlak').select_option(index=i)
             p.locator('#tryb').select_option('trening')
             p.locator('#naped').select_option('symulator')
+            staly_obraz(p)
             p.locator('#start').click()
             p.wait_for_timeout(9000)
             if p.locator('canvas').get_attribute('data-pauza'):

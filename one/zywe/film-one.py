@@ -39,6 +39,7 @@ def world(b, kat):
             p.locator('#szlak').select_option(index=i)
             p.locator('#tryb').select_option('trening')
             p.locator('#naped').select_option('symulator')
+            G.staly_obraz(p)
             p.wait_for_timeout(500)
             p.clock.pause_at(p.evaluate('Date.now()') / 1000 + 1)
             p.locator('#start').click()
