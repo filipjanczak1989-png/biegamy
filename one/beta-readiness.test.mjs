@@ -15,3 +15,10 @@ test('Beta • brak, obcy SHA, błąd, duplikat i sam opis sukcesu nie uprawniaj
     assert.equal(new Map(wyniki[1].oceny).get('instalator serwera'),'BLOCKED')
   }
 })
+test('Podróż • sam nagłówek, ponowienie albo luka nie zastąpią kroku',()=>{
+  const b=BRAMKI.find(w=>w.nazwa.startsWith('23 kroki'))
+  const lista=['One','World'].flatMap(n=>Array.from({length:23},(_,i)=>n+' '+(i+1)+' '))
+  const log=w=>[...w,'ℹ tests 2','ℹ suites 0','ℹ pass 2','ℹ fail 0','ℹ cancelled 0','ℹ skipped 0','ℹ todo 0'].join('\n')
+  assert.ok(b.dowod(log(lista)).ok)
+  for(const w of [[],lista.slice(1),[lista[1],...lista.slice(1)],lista.concat('World 23 ')])assert.ok(!b.dowod(log(w)).ok)
+})

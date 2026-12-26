@@ -14,6 +14,9 @@ import {fileURLToPath} from 'node:url'
 // Dokładne wersje złożone w tym checkpoincie. `obcy` nie może znaleźć się w historii: to pierwszy własny
 // commit gałęzi Cloud Lab, więc kontrola obejmuje każdy jej późniejszy stan.
 export const ZRODLA=[
+  {nazwa:'GC II, tydzień i odnowienie kontekstu',galaz:'codex/one-grand-convergence-ii',sha:'215e9bb06b81ae2470ab91174380fdcc21ba2f45'},
+  {nazwa:'Stadion S5',galaz:'codex/world-athletics-stadium',sha:'db94130203577ffb6b1eed1d24ee199cdff16148'},
+  {nazwa:'Pracownia BM 1.0',galaz:'codex/astra-city-of-good-heritage',sha:'4dce608b289e4b12371a891b5d03d241d5156d23'},
   {nazwa:'One',galaz:'codex/biegamy-one-integration',sha:'1eba3cb1421a9138dff7d5dde43a5f405319cc29'},
   {nazwa:'Heritage RC2 (Preview)',galaz:'codex/heritage-integration-preview',sha:'a63a5f5fc130b603d3c2374c8cf4dab542d94501'},
   {nazwa:'Genesis',galaz:'codex/biegamy-genesis-foundation',sha:'5ec25394630f1100e3965c68bfa1e0eacea57596'},
@@ -117,6 +120,14 @@ export const BRAMKI=[
   // Wynik liczy się tylko z kompletnego środowiska (SRODOWISKO-ODBIORU.md). Bez niego braki wyglądają jak błędy, a pominięcia jak sukces.
   {nazwa:'środowisko odbioru kompletne',polecenie:node('one/odbior-srodowisko.mjs'),dowod:zawiera(/^Środowisko kompletne\. Testy na tym komputerze: \d+ plików.*$/m)},
   {nazwa:'pełna regresja',polecenie:node('--test','--test-concurrency=2','--test-timeout=180000',...lista(OBOK.testy)),dowod:log=>testy(log,5900,USTALENIA)},
+  {nazwa:'23 kroki w jednej organizacji z restartem i usunięciem konta',polecenie:node('--test','--test-reporter=spec','one/convergence-beta23.test.mjs'),
+    dowod:log=>{
+      const komplet=['One','World'].every(k=>{
+        const kroki=log.split('\n').filter(l=>l.startsWith(k+' ')).map(l=>Number(l.split(' ')[1]))
+        return kroki.length===23&&kroki.every((n,i)=>n===i+1)
+      })
+      return {ok:komplet&&testy(log,2).ok,wynik:komplet?'One 23/23, World 23/23':'brak pełnej ścieżki'}
+    }},
   {nazwa:'20 kroków, organizacja syntetyczna',polecenie:node('--test','--test-reporter=spec','one/convergence-odbior.test.mjs'),
     dowod:log=>komplet(log,20)},
   {nazwa:'15 kroków, dowolna nowa organizacja',polecenie:node('--test','--test-reporter=spec','one/convergence-final.test.mjs'),

@@ -36,7 +36,6 @@ export function karta(stan,commit,node,czytaj,czysto,zrodla){
   for(const [n,z=zewnetrzne] of [
     ['Akceptacja syntetycznego laboratorium na Windows',wszystkie],
     ['Zamknięte P0 i P1 w wybranym zakresie',wszystkie],
-    ['23 kroki w jednej organizacji z restartem i usunięciem konta'],
     ['Odtworzenie poza hostem i obsługa incydentu'],
     ['Zgoda dyrektora i kwalifikacja wersji przez niezależną osobę'],
     ['Odbiór prawny i umowy'],
