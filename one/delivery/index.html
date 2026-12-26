@@ -8,15 +8,25 @@
 <script src="/app.js" defer></script>
 <header><div class="wrap"><div class="marka"><img src="/logo.png" width="38" height="38" alt=""> Biega<span>My</span><em>ONE</em></div><div id="status">Sprawdzam połączenie…</div></div></header>
 <main class="wrap">
-<div class="gora"><h1>Centrum wydań</h1><button id="stan">Wykonaj diagnostykę</button></div>
+<div class="gora"><h1>Centrum II</h1><button id="stan">Wykonaj diagnostykę</button></div>
 <p role="status" id="komunikat">Weryfikuję pliki…</p>
 <section class="rc"><div><small>BIEGAMY ONE · ŻYWE STUDIO · LABORATORIUM</small>
-<h2>Cały produkt w jednym miejscu</h2>
+<h2 id="serwer">Sprawdzam One…</h2>
 <p id="info-wspolne">Studio, ludzie i dziesięć tygodni historii. Dane zmyślone.</p></div>
 <button class="glowny" id="wspolne">BiegaMy One — URUCHOM</button></section>
-<section class="rc"><div><small>PODGLĄD PROJEKTOWY · 7b94e8e6</small>
-<h2>Beyond Premium V2</h2><p>Osobna wizja wyglądu. Bez połączenia z dziennikiem One.</p></div>
-<button id="wizja">Porównaj wygląd V2 ↗</button></section>
+<div class="ster">
+<button id="stop" hidden>Zatrzymaj One</button><button id="restart" hidden>Uruchom ponownie</button>
+<button id="aktualizacje">Sprawdź aktualizacje</button><button id="raport">Otwórz raport</button>
+</div>
+<details id="wersje"><summary>Wybierz wydanie</summary>
+<p id="info-lab"></p><label>Wersja laboratoryjna <select id="wybor-lab"></select></label><p id="zmiany"></p>
+<button id="przygotuj" hidden>Pobierz i przetestuj</button>
+<button id="wybierz" hidden>Użyj tego wydania</button>
+<button id="powrot" hidden>Przywróć poprzednią wersję</button>
+<p>Najpierw zamknij One. Każde wydanie zachowuje własną historię.</p></details>
+<details id="wynik"><summary>Raport lokalny</summary><p id="podsumowanie"></p><p id="fps"></p><p>Podczas biegu w World wybierz pomiar. Gra wróci na pierwszy plan. Nie zmieniaj okna ani profilu przez 15 sekund. Wynik dotyczy klatek gry, nie monitora.</p><button hidden id="pomiar">Zmierz World · 12 s</button></details>
+<details><summary>Tryb demonstracyjny · osoby i role</summary>
+<p>Po uruchomieniu wybierz profil w One. Wersja 11ab4418 udostępnia Filipa jako zawodnika, trenera i właściciela, Anię jako zawodniczkę, Ritę z recepcji i Elę jako klientkę. Pozostałe role wymagają dostawy integratora. Wersja 11ab4418 używa jeszcze imienia Czesław.</p>
 <section id="trasa">
 <small>TRASA NA PIERWSZY RAZ</small>
 <ol>
@@ -28,14 +38,14 @@
 <li><b>Miasto Dobra.</b> Na „Dziś” kliknij „Wpisz wykonanie”, zapisz bieg i wróć do miasta. Ulica jest dłuższa o Twoje kilometry. Możesz też połączyć próbny zegarek w „Moim koncie”, wtedy dzisiejszy bieg wpadnie sam.</li>
 </ol>
 </section>
-<section id="studio">
+</details><section id="studio">
 <small>STUDIO · KONTO PRÓBNE</small>
-<h2>Zacznij z Czesławem</h2>
+<h2>Studio i trener</h2>
 <p id="studio-opis">Wybierz ekran startowy wspólnego wydania.</p>
 <div id="wejscia">
 <button id="recepcja">Oprowadź gościa ↗</button>
 <button id="stanowiska">Zarządzaj stanowiskami ↗</button>
-<button id="next">Czesław Next ↗</button>
+<button id="next">Trener Next ↗</button>
 <button id="lustro">Smart Mirror ↗</button>
 <button id="podcast">Podcast Studio ↗</button>
 </div>
@@ -57,6 +67,8 @@
 <p>Do próby użyj klawiatury w World 2.0. Kinect v2 wymaga osobnej kwalifikacji z zasilaczem i USB 3.0. Dla BLE sprawdź w dokumentacji urządzenia profil FTMS, Heart Rate lub Cycling Speed and Cadence. Centrum nie łączy się z maszyną i nie wysyła poleceń do silników.</p>
 </details>
 </section>
+<details><summary>Podgląd projektu, starsze wydania i szczegóły techniczne</summary>
+<section class="rc"><div><small>PODGLĄD PROJEKTOWY · 7b94e8e6</small><h2>Beyond Premium V2</h2><p>Osobna wizja wyglądu. Bez połączenia z dziennikiem One.</p></div><button id="wizja">Porównaj wygląd V2 ↗</button></section>
 <section class="rc"><div><small>WORLD 2.0 · JEZIORO ŚWIETLIK</small>
 <h2>Wirtualna pętla · 800 m</h2>
 <p id="info-world2">Osobny profil próbny. Bez sterowania sprzętem.</p></div>
@@ -120,10 +132,10 @@
 <h3>Checkpointy</h3>
 <p id="odczyt"></p>
 <div id="lista"></div>
-<button id="sprawdz">Sprawdź aktualizacje</button>
+<button id="sprawdz">Sprawdź starsze gałęzie</button>
 <p>Nowe zmiany na GitHubie wymagają osobnego odbioru.</p>
 </section>
 <section><h3>Projekt graficzny</h3><button hidden id="prototyp">Otwórz prototyp ↗</button><p id="brak">Czekamy na zatwierdzony link od zespołu projektu.</p></section>
 </div>
 </div>
-</main></html>
+</details></main></html>

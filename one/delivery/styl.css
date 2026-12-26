@@ -55,3 +55,5 @@ code{font:13px Consolas,monospace;color:#e4e3ef}
 #profil{margin-top:14px}
 canvas{max-width:100%}
 @media(max-width:800px){.kolumny{display:block}.hero{padding:20px;background-size:cover,auto 160%;background-position:center,30% 53%}.marka img,em{display:none}nav button{padding:13px;font-size:13px}#status{font-size:12px}.hero p{max-width:225px}}
+
+.ster{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}main>details{padding:16px 0;border-bottom:1px solid #444}summary{cursor:pointer;font-weight:650}select{max-width:100%;font:inherit;padding:8px;background:#17171a;color:white}#podsumowanie{white-space:pre-line;overflow-wrap:anywhere}[hidden]{display:none!important}

@@ -1,3 +1,5 @@
+import {pomiar} from './pomiar-okna.mjs'
+import {operator} from './operator.mjs'
 import {startCentrum,jedenStart} from './start-centrum.mjs'
 import {laboratorium,sha,atletaSha,atleta2Sha,atleta3Sha,tydzienSha,rc3Sha,wyborSha,worldSha,wspolneSha} from './rc2.mjs'
 import {createServer} from 'node:http'
@@ -54,7 +56,10 @@ async function otworz(adres){
   await once(okno,'spawn')
   okno.unref()
 }
-export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.meta.url)),profil=process.env.LOCALAPPDATA,start=otworz,refs=odczyt,lab=laboratorium(profil),atleta=laboratorium(profil,false,true),rc3=laboratorium(profil,false,'rc3'),wspolne=laboratorium(profil,false,'wspolne'),wybor=laboratorium(profil,false,'wybor'),tydzien=laboratorium(profil,false,'tydzien'),atleta3=laboratorium(profil,false,'atleta3'),atleta2=laboratorium(profil,false,'atleta2'),world2=laboratorium(profil,false,false,true)}={}){
+export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.meta.url)),profil=process.env.LOCALAPPDATA,start=otworz,refs=odczyt,lab=laboratorium(profil),atleta=laboratorium(profil,false,true),rc3=laboratorium(profil,false,'rc3'),wspolne,wybor=laboratorium(profil,false,'wybor'),tydzien=laboratorium(profil,false,'tydzien'),atleta3=laboratorium(profil,false,'atleta3'),atleta2=laboratorium(profil,false,'atleta2'),world2=laboratorium(profil,false,false,true)}={}){
+  const op=operator(profil)
+  const nowe=()=>laboratorium(profil,false,'wspolne',false,op.stan().sha)
+  wspolne??=nowe()
   const mag=magazyn(root,join(profil,'BiegaMy-Delivery','wydania'))
   const token=randomBytes(32).toString('hex')
   const portPlik=k=>join(profil,mag.wersja(k).profil,'port.txt')
@@ -74,7 +79,7 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
     }catch(e){return e.cause?.code==='ECONNREFUSED'?'Uśpiony':'Brak odpowiedzi'}
   }
   const serwisy=new Set()
-  let wizja
+  let wizja,metryka=""
   async function uruchom(k,path){
     mag.kontrola(k)
     const s=serwer(mag.sciezka(k))
@@ -115,10 +120,10 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
         if(!wyniki.live.blad)telefon={adres:hosting,pola}
       }catch{}
     }
-    return {wspolne:{sha:wspolneSha,dziala:wspolne.dziala(),zegarek:wspolne.zegarek()},rc3:{sha:rc3Sha,dziala:rc3.dziala()},wybor:{sha:wyborSha,dziala:wybor.dziala()},tydzien:{sha:tydzienSha,dziala:tydzien.dziala()},world2:{sha:worldSha,dziala:world2.dziala()},atleta3:{sha:atleta3Sha,dziala:atleta3.dziala()},atleta2:{sha:atleta2Sha,dziala:atleta2.dziala()},atleta:{sha:atletaSha,dziala:atleta.dziala(),zegarek:atleta.zegarek()},rc2:{sha,dziala:lab.dziala(),zegarek:lab.zegarek()},otwarta:otwartaRev===mag.stan().rev,wyniki,telefon,hosting,prototyp:!!prototyp,katalog,lista,sprawdzono:data,...mag.stan()}
+    return {metryka,operator:op.stan(),wspolne:{sha:op.stan().sha,dziala:wspolne.dziala(),zegarek:wspolne.zegarek()},rc3:{sha:rc3Sha,dziala:rc3.dziala()},wybor:{sha:wyborSha,dziala:wybor.dziala()},tydzien:{sha:tydzienSha,dziala:tydzien.dziala()},world2:{sha:worldSha,dziala:world2.dziala()},atleta3:{sha:atleta3Sha,dziala:atleta3.dziala()},atleta2:{sha:atleta2Sha,dziala:atleta2.dziala()},atleta:{sha:atletaSha,dziala:atleta.dziala(),zegarek:atleta.zegarek()},rc2:{sha,dziala:lab.dziala(),zegarek:lab.zegarek()},otwarta:otwartaRev===mag.stan().rev,wyniki,telefon,hosting,prototyp:!!prototyp,katalog,lista,sprawdzono:data,...mag.stan()}
   }
   const wydania=new Map(Object.entries({wspolne,world2,wybor,rc3,tydzien,atleta3,atleta2,atleta,rc2:lab})
-    .map(([id,w])=>['/'+id,jedenStart(cel=>w.otworz(cel))]))
+    .map(([id,w])=>['/'+id,jedenStart(cel=>(id==='wspolne'?wspolne:w).otworz(cel))]))
   const studio=new Set(['/next','/lustro','/recepcja','/podcast','/stanowiska'])
   const statyczne=new Map([
     ['/sygnal.mjs',['text/javascript',plik('sygnal.mjs')]],
@@ -145,7 +150,28 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
     try{
       const s=mag.stan()
       if(req.url!=='/stan'&&req.headers['x-rev']!==String(s.rev))return res.writeHead(409).end()
-      if(studio.has(req.url)){
+      if(req.url!=='/stan'&&String(op.stan().rev)!==(req.headers['x-lab']??'0'))return res.writeHead(409).end()
+      if(req.url==='/pomiar'){
+        if(!wspolne.dziala())return res.writeHead(409).end()
+        metryka=''
+        try{metryka=op.stan().sha.slice(0,8)+' · '+new Date().toLocaleString('pl-PL')+' · '+await pomiar(await wspolne.otworz())}
+        catch{return res.writeHead(422).end()}
+      }else if(req.url==='/aktualizacje'){
+        try{await op.sprawdz()}catch{return res.writeHead(503).end()}
+      }else if(['/wybierz','/powrot','/przygotuj'].includes(req.url)){
+        if(wspolne.zajete?.()||wspolne.dziala())return res.writeHead(409).end()
+        const sha=req.url==='/powrot'?op.stan().poprzedni:req.headers['x-wydanie']
+        if(req.url==='/przygotuj')await op.pobierz(sha)
+        else{
+          await op.wybierz(sha)
+          wspolne=nowe()
+          wydania.get('/wspolne').odblokuj()
+        }
+      }else if(req.url==='/stop'||req.url==='/restart'){
+        if(!wspolne.dziala())return res.writeHead(409).end()
+        await wspolne.zatrzymaj()
+        if(req.url==='/restart')await wydania.get('/wspolne')()
+      }else if(studio.has(req.url)){
         if(wspolne.dziala())return res.writeHead(409).end()
         await wydania.get('/wspolne')(req.url.slice(1))
       }
@@ -182,7 +208,7 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
     }finally{blokada=false}
   })
   const adres=url(await nasluch(http,0))
-  const timer=setTimeout(()=>http.close(),600000)
+  const timer=setTimeout(()=>{if(blokada||wspolne.zajete?.())timer.refresh();else http.close()},600000)
   http.on('request',()=>timer.refresh())
   http.on('close',()=>clearTimeout(timer))
   http.on('close',()=>{if(wizja?.listening)wizja.close()})

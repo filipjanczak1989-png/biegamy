@@ -178,28 +178,29 @@ function przegladarka(profil,test,adres){
   }
   return {chrome,cdp,js,wejdz,wejscie,osoba,trasa,studio}
 }
-export function laboratorium(profil,test=false,atleta=false,world=false){
+export function laboratorium(profil,test=false,atleta=false,world=false,wydanie=wspolneSha){
+  const folder='wspolne-'+wydanie.slice(0,8)
   if(typeof world!=='boolean'||world&&atleta)throw Error('Wybierz jedno wydanie')
   if(![false,true,'atleta2','atleta3','tydzien','rc3','wybor','wspolne'].includes(atleta))throw Error('Nieznane wydanie')
   const rc3=atleta==='rc3',wybor=atleta==='wybor',wspolne=atleta==='wspolne'
   const tydzien=atleta==='tydzien'
   const trzecia=atleta==='atleta3'
   const druga=atleta==='atleta2'
-  const dir=wspolne?kopia(wspolneFolder):wybor?kopia('rc3-2792ae53'):rc3?kopia('rc3-oryginal'):tydzien?kopia('ra3-tydzien'):world?kopia('world2'):trzecia?kopia('real-athlete-iii'):druga?kopia('real-athlete-ii'):atleta?kopia('astra-rc2'):katalog
+  const dir=wspolne?kopia(folder):wybor?kopia('rc3-2792ae53'):rc3?kopia('rc3-oryginal'):tydzien?kopia('ra3-tydzien'):world?kopia('world2'):trzecia?kopia('real-athlete-iii'):druga?kopia('real-athlete-ii'):atleta?kopia('astra-rc2'):katalog
   let dziecko,okno,zegarek=false
   async function otworz(cel){
     if(cel!==undefined&&(!wspolne||!['next','lustro','recepcja','podcast','stanowiska'].includes(cel)))throw Error('Nieznany cel')
     if(okno){await okno.cdp('Page.bringToFront');return okno}
     if(dziecko?.stdin.writableEnded)await zamkniete()
     if(dziecko)throw Error('Trwa uruchamianie lub zamykanie RC2')
-    await sprawdz(dir,wspolne?wspolneSha:wybor?wyborSha:rc3?rc3Sha:tydzien?tydzienSha:world?worldSha:trzecia?atleta3Sha:druga?atleta2Sha:atleta?atletaSha:sha)
+    await sprawdz(dir,wspolne?wydanie:wybor?wyborSha:rc3?rc3Sha:tydzien?tydzienSha:world?worldSha:trzecia?atleta3Sha:druga?atleta2Sha:atleta?atletaSha:sha)
     const sciezka=join(dir,'one/convergence/centrum-lokalne.sqlite')
     const blokada=new DatabaseSync(sciezka)
     try{blokada.exec('BEGIN EXCLUSIVE')}catch{blokada.close();throw Error('Inne okno prowadzi RC2')}
     zegarek=!wybor&&!rc3&&!tydzien&&!world&&!druga&&!trzecia&&await wolny()
     // Wspólne wydanie to żywe studio. Za pierwszym razem buduje swoją historię, a potem dogania dni, w których było wyłączone.
     const node=spawn(process.execPath,[...(wspolne?['one/zywe/start.mjs']:['one/convergence/start.mjs','--demo']),...(zegarek?['--zegarek','--port-8191']:[])],{
-      cwd:dir,windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,TZ:'Europe/Warsaw',NODE_OPTIONS:'',NODE_PATH:''}})
+      cwd:dir,windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,...(wspolne&&wydanie!==wspolneSha?{BM_ZYWE:undefined}:{}),TZ:'Europe/Warsaw',NODE_OPTIONS:'',NODE_PATH:''}})
     dziecko=node
     node.stderr.resume()
     node.stdin.on('error',()=>{})
@@ -223,7 +224,7 @@ export function laboratorium(profil,test=false,atleta=false,world=false){
           if(adres&&m){clearTimeout(timer);ok({adres,kod:m[1]})}
         })
       })
-      const w=przegladarka(join(profil,'BiegaMy-Delivery',wspolne?wspolneFolder+'-chrome':wybor?'rc3-2792ae53-chrome':rc3?'rc3-30755e3e-chrome':tydzien?'ra3-tydzien-chrome':world?'world2-chrome':trzecia?'atleta3-chrome':druga?'atleta2-chrome':atleta?'atleta-chrome':'rc2-chrome'),test,adres)
+      const w=przegladarka(join(profil,'BiegaMy-Delivery',wspolne?folder+'-chrome':wybor?'rc3-2792ae53-chrome':rc3?'rc3-30755e3e-chrome':tydzien?'ra3-tydzien-chrome':world?'world2-chrome':trzecia?'atleta3-chrome':druga?'atleta2-chrome':atleta?'atleta-chrome':'rc2-chrome'),test,adres)
       okno=w
       w.chrome.once('close',()=>{okno=null;node.stdin.end()})
       if(wspolne)await w.wejscie()
@@ -251,8 +252,12 @@ export function laboratorium(profil,test=false,atleta=false,world=false){
   }
   async function zamkniete(){
     const proces=dziecko
-    for(let i=0;proces&&proces===dziecko&&i<200;i++)await wait(100)
+    for(let i=0;proces&&proces===dziecko&&i<400;i++)await wait(100)
     if(proces&&proces===dziecko)throw Error('Serwer nadal zamyka sesję')
   }
-  return {otworz,zamkniete,zegarek:()=>zegarek,dziala:()=>!!okno&&!!dziecko}
+  async function zatrzymaj(){
+    if(okno)await okno.cdp('Browser.close',{},null).catch(()=>{})
+    await zamkniete()
+  }
+  return {otworz,zamkniete,zatrzymaj,zajete:()=>!!dziecko,zegarek:()=>zegarek,dziala:()=>!!okno&&!!dziecko}
 }
