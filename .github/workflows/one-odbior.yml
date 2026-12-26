@@ -6,7 +6,8 @@
 #   sha      pełny numer badanego kodu. Kopia jest dokładnie tym numerem, bez żadnego dodanego pliku.
 #   odbior   czy uruchomić one/convergence/kandydat.mjs, czyli wszystkie bramki wydania.
 #   usterki  numery zestawów z listy MUTACJE w kandydat.mjs.
-#   proby    nazwy pojedynczych prób w Chromium, gdy nie potrzeba całego odbioru.
+#   proby    nazwy pojedynczych prób w Chromium, gdy nie potrzeba całego odbioru. ["wszystkie"] to cały zestaw.
+#   dni      o ile dni przestawić zegar maszyny dla prób z listy powyżej, na przykład [1, 2]. Próby mają przechodzić w każdy dzień tygodnia.
 # Jak użyć: wpisz numer w badany.json i wypchnij tę gałąź. Inny zespół bierze jej kopię o nazwie codex/odbior-linux-<co bada>, więc nikt nikomu nie przerywa.
 # Logi każdego zadania leżą przy przebiegu przez 14 dni.
 #
@@ -37,6 +38,7 @@ jobs:
       odbior: ${{ steps.b.outputs.odbior }}
       usterki: ${{ steps.b.outputs.usterki }}
       proby: ${{ steps.b.outputs.proby }}
+      dni: ${{ steps.b.outputs.dni }}
     steps:
       - uses: actions/checkout@v4
       - id: b
@@ -44,7 +46,7 @@ jobs:
           node -e '
             const fs=require("fs"),b=JSON.parse(fs.readFileSync("badany.json","utf8"))
             if(!/^[0-9a-f]{40}$/.test(b.sha))throw Error("Podaj pełny numer")
-            fs.appendFileSync(process.env.GITHUB_OUTPUT,"sha="+b.sha+"\nodbior="+(b.odbior===true)+"\nusterki="+JSON.stringify(b.usterki??[])+"\nproby="+JSON.stringify(b.proby??[])+"\n")
+            fs.appendFileSync(process.env.GITHUB_OUTPUT,"sha="+b.sha+"\nodbior="+(b.odbior===true)+"\nusterki="+JSON.stringify(b.usterki??[])+"\nproby="+JSON.stringify(b.proby??[])+"\ndni="+JSON.stringify(b.dni??[0])+"\n")
             fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,"Badany numer `"+b.sha+"`\n")'
 
   odbior:
@@ -80,8 +82,13 @@ jobs:
   proby:
     needs: numer
     if: needs.numer.outputs.proby != '[]'
+    name: proby +${{ matrix.dni }} dni
     runs-on: ubuntu-24.04
     timeout-minutes: 180
+    strategy:
+      fail-fast: false
+      matrix:
+        dni: ${{ fromJSON(needs.numer.outputs.dni) }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -97,7 +104,12 @@ jobs:
         env:
           PROBY: ${{ needs.numer.outputs.proby }}
         run: |
-          mapfile -t lista < <(node -p 'JSON.parse(process.env.PROBY).join("\n")')
+          mapfile -t lista < <(node -p 'JSON.parse(process.env.PROBY).filter(n=>n!=="wszystkie").join("\n")' | sed '/^$/d')
+          if [ "${{ matrix.dni }}" != 0 ]; then
+            sudo systemctl stop systemd-timesyncd chrony 2>/dev/null || true
+            sudo date -s '+${{ matrix.dni }} days'
+            trap "sudo date -s '-${{ matrix.dni }} days'" EXIT
+          fi
           sudo env "PATH=$PATH" HOME=/root TZ="$TZ" BM_CHROMIUM="$BM_CHROMIUM" node one/convergence/proby.mjs "${lista[@]}"
 
   usterki:
