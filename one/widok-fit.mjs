@@ -1,6 +1,7 @@
 import {czyProbka,podsumujGpx,czytajGpx,czytajTcx,czytajFit,limitPliku,miary,kroki,analizujLapy,przypisz,zgodnosc,bezTetna} from './lapy.mjs'
 import {prosbaOZgode} from './odczucia.mjs'
 import {km,czas} from './widok-planu.mjs'
+const dzienSlownie=d=>new Date(d+'T12:00:00Z').toLocaleDateString('pl-PL',{day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})
 
 const fmt=n=>Number(n.toFixed(2)).toLocaleString('pl-PL')
 const wartosc=(n,j)=>n==null?'':fmt(n)+' '+j
@@ -93,7 +94,7 @@ export function edytujFit(panel,b,r,{el,lista,przycisk,api},odswiez){
     if(wycofane)mapa=undefined
     const start=new Date(Date.UTC(1989,11,31)+lapy[0][0]*1000)
     const data=start.toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
-    el(podglad,'h4',gpx?'GPX · '+data+' · segmenty śladu · '+lapy.length:'FIT · '+data+' · '+lapy.length+' okrążeń')
+    el(podglad,'h4',gpx?'GPX · '+dzienSlownie(data)+' · segmenty śladu · '+lapy.length:'FIT · '+dzienSlownie(data)+' · '+lapy.length+' okrążeń')
     if(czyProbka(hash))el(podglad,'strong','Próba syntetyczna FIT')
     if(r.ocena?.dlaTrenera)el(podglad,'p','Zmiana pomiarów wycofa udostępnienie oceny i okrążeń. Sprawdź je przed ponownym udostępnieniem.')
     if(data!==b.data)el(podglad,'p','Uwaga, termin planu to '+b.data+'. Sprawdź datę przed zatwierdzeniem.','uwaga')
@@ -208,7 +209,7 @@ export function edytujFit(panel,b,r,{el,lista,przycisk,api},odswiez){
 }
 
 const NAZWY={gpx:'plik GPX',fit:'plik FIT',telefon:'telefon',reczny:'wpis ręczny',intervals:'zegarek',biegamy:'BiegaMy.run'}
-export const opisPodobnych=lista=>lista.map(w=>w.dzien+' · '+(w.metry/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km · '+(NAZWY[w.dostawca]??w.dostawca)).join(', ')
+export const opisPodobnych=lista=>lista.map(w=>dzienSlownie(w.dzien)+' · '+(w.metry/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km · '+(NAZWY[w.dostawca]??w.dostawca)).join(', ')
 // Serwer znalazł podobny trening. Kto biega dwa razy dziennie, zapisuje oba. Kto widzi swój wpis, nie dodaje go drugi raz.
 export function zapytajOPodobne(miejsce,kolizje,{el,przycisk},zapisz){
   miejsce.replaceChildren()

@@ -1062,7 +1062,8 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       }
     }
     if(!beta)await zdarzenia()
-    if(!cel){
+    // Bez trenera i bez zgody nie ma odpowiedzi, o które można pytać. Serwer odmawiał, a ekran mówił o zmianie dostępu, której nie było.
+    if(!cel&&w.rozmowa!==false){
       const box=el(root,'section','','uwaga')
       const licznik=el(box,'h2','Odpowiedzi trenera')
       licznik.setAttribute('aria-live','polite')

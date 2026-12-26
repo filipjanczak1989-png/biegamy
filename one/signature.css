@@ -92,7 +92,7 @@ aside:not(:empty){bottom:calc(74px + env(safe-area-inset-bottom));top:auto;posit
 .sig-dni [data-stan=zaplanowany] i{border-color:var(--ogień);color:#fff}
 .sig-dni [data-stan=niewykonany] i{border-style:dashed;border-color:var(--uwaga);color:var(--uwaga)}
 .sig-dni :is([data-stan="brak danych"]) i{border-style:dotted;border-color:var(--cichy)}
-.sig-dni :is([data-stan=pusty],[data-stan=odpoczynek]) i{border-color:transparent;color:#777a84}
+.sig-dni :is([data-stan=pusty],[data-stan=odpoczynek]) i{border-color:transparent;color:#8b8e99}
 .sig-dni [aria-current]>span{color:#fff;font-weight:750}
 .sig-dni [aria-current] i{outline:2px solid #ffffff3d;outline-offset:3px}
 

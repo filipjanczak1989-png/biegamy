@@ -201,7 +201,7 @@ with tempfile.TemporaryDirectory() as dir, Popen(['node', '--no-warnings', 'prob
             assert not odmowy, odmowy
             a.locator('.samodzielny-gpx input').set_input_files(str(podobne[1]))
             klik(a, 'Potwierdzam zapis GPX do dziennika')
-            expect(a.locator('.samodzielny-gpx')).to_contain_text('Masz już podobny trening: 2026-03-03 · 1 km · plik GPX. Jeśli to ten sam, nic nie rób, jest już w dzienniku.')
+            expect(a.locator('.samodzielny-gpx')).to_contain_text('Masz już podobny trening: 3 marca 2026 · 1 km · plik GPX. Jeśli to ten sam, nic nie rób, jest już w dzienniku.')
             expect(lista).to_have_count(2)
             foto(a, 'gpx-podobny-trening')
             klik(a, 'To osobny trening, zapisz go')

@@ -11,7 +11,7 @@ Dla Klaudiusza V (wygląd, mimika, ciało, animacja, usta). Do wiadomości: Klau
 - Wygląd Wiesława zatwierdzają Filip i Kasia. Grafika, którą zaakceptowali, **jeszcze do Klaudiusza V nie dotarła** (wpis z 25.12.2026 w części 11). Do jej dostawy obowiązuje dotychczasowy rysunek i nikt nie projektuje drugiego.
 - Wiesław jest jeden. Każdy ekran pokazuje tę samą postać z tej samej paczki. Ekran wybiera kadr i wariant, nigdy wygląd.
 - Postać **niczego nie wie o człowieku**. Dostaje nazwę stanu, siłę i otwarcie ust. Nie dostaje treści odpowiedzi, imienia, planu, tempa ani tego, że coś dotyczy zdrowia.
-- Praca reszty zespołu nie czeka. Do czasu dostawy One pokazuje dotychczasowy rysunek przez ten sam komponent: w dwunastu stanach, w wariancie ruchomym i nieruchomym. Podmiana wyglądu nie zmienia ekranów.
+- Praca reszty zespołu nie czeka. Do czasu dostawy One pokazuje dotychczasowy rysunek przez ten sam komponent: w dwunastu stanach, w wariancie ruchomym i nieruchomym. Podmiana wyglądu nie zmienia ekranów. **Droga dla paczki już działa** (część 9A), sprawdzona na zmyślonej paczce.
 
 ## 2. Gdzie One ładuje postać
 
@@ -155,6 +155,21 @@ export function ozyw(THREE, scena) {   // full/swiat.mjs. scena: wczytany czesla
 
 Poprzednie wydanie One zachowuje poprzednią paczkę. Powrót do niego oddaje także poprzedni wygląd.
 
+### 9A. Jak zobaczyć wygląd w działającym One, zanim ktokolwiek o nim zdecyduje
+
+```
+node one/paczka-postaci.mjs <katalog>          sprawdza manifest, sumy, wymiary i budżety, mówi, co jest nie tak
+BM_POSTAC=<katalog> node one/zywe/start.mjs    żywe studio z tym wyglądem, tylko w laboratorium
+```
+
+- W podglądzie `referencja.zatwierdzili` ma wartość `próba`. Taka paczka nie wejdzie do wydania. Wejdzie dopiero ta z wpisem `Filip i Kasia` i datą ich decyzji.
+- `dnia` i `zatwierdzili` są wymagane, plik grafiki referencyjnej nie. Nie musi być w repozytorium, serwer go nie wysyła.
+- Każdy portret, `lite` i `full` mają sumy SHA-256 **wszystkich** plików, z których korzystają. Plik spoza listy nie istnieje dla przeglądarki.
+- Zły portret wypada sam i zastępuje go najbliższy. Lite i Full wchodzą w całości albo wcale. Bez dobrego `spoczynek` zostaje dotychczasowy rysunek.
+- Portret `spoczynek` zastępuje też stały obrazek trenera (`/media/czeslaw.webp`, w World `/world/wieslaw.webp`), więc na żadnym ekranie nie zostaje druga twarz.
+- Komponent rysuje w cieniu strony (shadow DOM). Moduł dostaje pusty element z rozmiarem ramki i to jest cały jego świat.
+- Próba w Chromium: `node one/convergence/proby.mjs postac-paczka`. Testy: `one/paczka-postaci.test.mjs`.
+
 ## 10. Co prosimy dostarczyć najpierw
 
 | Checkpoint | Zawartość | Co to daje |
@@ -187,3 +202,4 @@ A1 jest warte więcej niż kompletny A5 za tydzień. Każdy checkpoint to osobny
 | 25.12.2026 | Klaudiusz V | przyjmuje stany, interfejs wariantów, budżety i zasady prywatności z wersji 1 z poprawką A. Prosi o `wizem`, `gest` i `chod` jako dodatki (`one/dokumenty/WIESLAW-CHARACTER-CONTRACT.md`) |
 | 25.12.2026 | Klaudiusz V | sprostowanie: grafiki referencyjnej nie ma i nie miał. A1–A3 wstrzymane, pierwszy wygląd odrzucił Dyrektor. Technika została na `codex/czeslaw-alive`, c3d9c3d7 |
 | 25.12.2026 | Klaudiusz I | poprawka B: komponent działa na dotychczasowym rysunku, z dwunastoma stanami ze zdarzeń. `wizem(nazwa, siła)`, `gest(nazwa)` i `chod(prędkość)` przyjęte jako nieobowiązkowe metody Full i World: One woła je tylko wtedy, gdy istnieją. `niedowierzanie` i `duma` wejdą z drugą wersją kontraktu |
+| 26.12.2026 | Klaudiusz I | poprawka C: działa droga paczki od plików do ekranu (część 9A), z podglądem przed decyzją. Kontrakt się nie zmienia, wymagana jest tylko zgoda na wygląd w `referencja` |

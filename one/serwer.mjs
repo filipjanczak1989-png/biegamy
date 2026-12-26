@@ -20,8 +20,9 @@ import {ADRES,strona as ograniczenia} from './ograniczenia.mjs'
 import {EKRANY,DUZE} from './studio/index.mjs'
 import {SPORTOWE,wyciszSkrzynke} from './convergence/dawne.mjs'
 import {mostCzeslawa} from './czeslaw-most.mjs'
+import {paczkaPostaci} from './paczka-postaci.mjs'
 // ciaglosc.mjs to ekrany grupy i akcji One w układzie Heritage. Potrzebuje ich także samo One, bez bazy Heritage.
-const podstawowe=new Map([['/heritage/ciaglosc.mjs','heritage/ciaglosc.mjs'],['/lapy.mjs','lapy.mjs'],['/widok-fit.mjs','widok-fit.mjs'],['/widok-kalendarza.mjs','widok-kalendarza.mjs'],['/widok-miesiaca.mjs','widok-miesiaca.mjs'],['/widok-treningow.mjs','widok-treningow.mjs'],['/wpis-biegu.mjs','wpis-biegu.mjs'],['/widok-czeslawa.mjs','widok-czeslawa.mjs'],['/widok-postaci.mjs','widok-postaci.mjs'],['/widok-obecnosci.mjs','widok-obecnosci.mjs'],['/czeslaw/stany.mjs','czeslaw/stany.mjs'],['/media/czeslaw.webp','media/czeslaw.webp'],['/media/studio.webp','media/studio.webp'],['/media/swietlik.webp','media/swietlik.webp'],['/widok-planu.mjs','widok-planu.mjs'],['/widok-trenera.mjs','widok-trenera.mjs'],['/widok-bol.mjs','widok-bol.mjs'],['/widok-sportowy.mjs','widok-sportowy.mjs'],['/widok-analizy.mjs','widok-analizy.mjs'],['/widok-samodzielny.mjs','widok-samodzielny.mjs'],['/widok-startow.mjs','widok-startow.mjs'],['/widok-rozmow.mjs','widok-rozmow.mjs'],['/widok-jadlospisu.mjs','widok-jadlospisu.mjs'],['/laboratorium.mjs','laboratorium.mjs'],['/rodzaje.mjs','rodzaje.mjs'],['/pokaz.mjs','pokaz.mjs'],['/widok-pomiaru.mjs','widok-pomiaru.mjs'],['/odcinki.mjs','odcinki.mjs'],['/okres.mjs','okres.mjs'],['/glos.mjs','glos.mjs'],['/odcinek.mjs','odcinek.mjs'],['/podcast.mjs','podcast.mjs'],['/posilki.mjs','posilki.mjs'],['/mikro.mjs','mikro.mjs'],['/biblioteka-jedzenia.mjs','biblioteka-jedzenia.mjs'],['/widok-zywienia.mjs','widok-zywienia.mjs'],['/js/tekst.mjs','../js/tekst.mjs'],['/js/przepisy-szukaj.mjs','../js/przepisy-szukaj.mjs'],['/odczucia.mjs','odczucia.mjs'],['/lista-tygodnia.mjs','lista-tygodnia.mjs'],['/jadlo.mjs','jadlo.mjs'],['/cele.mjs','cele.mjs'],['/widok.mjs','widok.mjs'],['/','index.html'],['/styl.css','styl.css'],['/signature.css','signature.css'],['/signature.mjs','signature.mjs'],['/widok-startu.mjs','widok-startu.mjs'],['/wybor-startu.mjs','wybor-startu.mjs'],['/widok-osoby.mjs','widok-osoby.mjs'],['/fonty/bebas-neue.ttf','../assets/fonty/BebasNeue-Regular.ttf'],['/panel.mjs','panel.mjs'],['/znak.png','../logo_transparent.png']])
+const podstawowe=new Map([['/heritage/ciaglosc.mjs','heritage/ciaglosc.mjs'],['/lapy.mjs','lapy.mjs'],['/widok-fit.mjs','widok-fit.mjs'],['/widok-kalendarza.mjs','widok-kalendarza.mjs'],['/widok-miesiaca.mjs','widok-miesiaca.mjs'],['/widok-treningow.mjs','widok-treningow.mjs'],['/wpis-biegu.mjs','wpis-biegu.mjs'],['/widok-czeslawa.mjs','widok-czeslawa.mjs'],['/widok-postaci.mjs','widok-postaci.mjs'],['/widok-paczki.mjs','widok-paczki.mjs'],['/widok-obecnosci.mjs','widok-obecnosci.mjs'],['/czeslaw/stany.mjs','czeslaw/stany.mjs'],['/media/czeslaw.webp','media/czeslaw.webp'],['/media/studio.webp','media/studio.webp'],['/media/swietlik.webp','media/swietlik.webp'],['/widok-planu.mjs','widok-planu.mjs'],['/widok-trenera.mjs','widok-trenera.mjs'],['/widok-bol.mjs','widok-bol.mjs'],['/widok-sportowy.mjs','widok-sportowy.mjs'],['/widok-analizy.mjs','widok-analizy.mjs'],['/widok-samodzielny.mjs','widok-samodzielny.mjs'],['/widok-startow.mjs','widok-startow.mjs'],['/widok-rozmow.mjs','widok-rozmow.mjs'],['/widok-jadlospisu.mjs','widok-jadlospisu.mjs'],['/laboratorium.mjs','laboratorium.mjs'],['/rodzaje.mjs','rodzaje.mjs'],['/pokaz.mjs','pokaz.mjs'],['/widok-pomiaru.mjs','widok-pomiaru.mjs'],['/odcinki.mjs','odcinki.mjs'],['/okres.mjs','okres.mjs'],['/glos.mjs','glos.mjs'],['/odcinek.mjs','odcinek.mjs'],['/podcast.mjs','podcast.mjs'],['/posilki.mjs','posilki.mjs'],['/mikro.mjs','mikro.mjs'],['/biblioteka-jedzenia.mjs','biblioteka-jedzenia.mjs'],['/widok-zywienia.mjs','widok-zywienia.mjs'],['/js/tekst.mjs','../js/tekst.mjs'],['/js/przepisy-szukaj.mjs','../js/przepisy-szukaj.mjs'],['/odczucia.mjs','odczucia.mjs'],['/lista-tygodnia.mjs','lista-tygodnia.mjs'],['/jadlo.mjs','jadlo.mjs'],['/cele.mjs','cele.mjs'],['/widok.mjs','widok.mjs'],['/','index.html'],['/styl.css','styl.css'],['/signature.css','signature.css'],['/signature.mjs','signature.mjs'],['/widok-startu.mjs','widok-startu.mjs'],['/wybor-startu.mjs','wybor-startu.mjs'],['/widok-osoby.mjs','widok-osoby.mjs'],['/fonty/bebas-neue.ttf','../assets/fonty/BebasNeue-Regular.ttf'],['/panel.mjs','panel.mjs'],['/znak.png','../logo_transparent.png']])
 for(const n of ['trening','trening-tekst','widok-treningu','nauka-biegu','widok-nauki','wyscig','silownia','sprzet','widok-okresu','widok-teczki','widok-wyscigu','widok-silowni','eksport','przebieg','interwaly','widok-przebiegu','rekordy','sezon','widok-siatki','widok-sezonu','widok-rekordow','widok-trendow','widok-kalendarza-zespolu','wymiana'])podstawowe.set('/'+n+'.mjs',n+'.mjs')
 function dodajHeritage(pliki){
 for(const f of ['aparat.mjs','galeria.mjs','wspolny.mjs','ulica-scena.mjs'])pliki.set('/heritage/'+f,'heritage/'+f)
@@ -116,11 +117,15 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
     return {zdarzenia:portSkrzynki.skrzynka({org:k.org,konto:k.konto},lista,nr,aktualna),wstrzymane}
   }
   const strony=new Map(tozsamosc?[['/genesis','convergence/centrum.html'],['/genesis.mjs','convergence/centrum.mjs'],['/genesis.css','convergence/centrum.css'],['/logowanie.mjs','convergence/logowanie.mjs'],['/mfa.mjs','../js/mfa.mjs'],['/odnawianie.mjs','convergence/odnawianie.mjs'],['/historia.mjs','convergence/widok-historii.mjs'],['/zegarek','convergence/powrot.html'],['/powrot.mjs','convergence/powrot.mjs']]:[])
+  // Wygląd Wiesława: sprawdzona paczka z czeslaw/alive/ albo dotychczasowy rysunek. BM_POSTAC to podgląd wyglądu, o którym jeszcze nikt nie zdecydował,
+  // i działa wyłącznie w laboratorium. Portret z paczki zastępuje też stały obrazek, żeby na żadnym ekranie nie została druga twarz.
+  const wyglad=process.env.BM_POSTAC&&(!tozsamosc||tozsamosc.laboratorium)?paczkaPostaci(process.env.BM_POSTAC,{proba:true}):paczkaPostaci()
+  const PORTRETY=['/media/czeslaw.webp','/world/wieslaw.webp']
   // Strony publiczne czyta się bez konta i bez skryptów. Gospodarz podaje adres serwisu i to, czy wolno go indeksować.
   const publicznie=tozsamosc?.publiczne??publiczne({podglad:!tozsamosc||tozsamosc.laboratorium})
   // Numer wydania liczy się z tego, co serwer wysyła przeglądarce. Po nim strona otwarta przed aktualizacją pozna, że jest starsza.
   const tresc=f=>{try{return readFileSync(new URL(f,import.meta.url))}catch{return ''}}
-  tozsamosc?.aplikacja?.przygotuj({tresci:()=>[moduly.zamkniete.join('|'),...[...new Set(['odznaki.mjs',...pliki.values(),...strony.values()])].sort().map(tresc),...publicznie.arkusze()],powiadomienia:uslugi.telefon?tresc('powiadomienia-sw.js').toString():''})
+  tozsamosc?.aplikacja?.przygotuj({tresci:()=>[moduly.zamkniete.join('|'),wyglad.wydanie??'',...[...new Set(['odznaki.mjs',...pliki.values(),...strony.values()])].sort().map(tresc),...publicznie.arkusze()],powiadomienia:uslugi.telefon?tresc('powiadomienia-sw.js').toString():''})
   const piper=adapter(process.env.BM_PIPER)
   // Jedna kontrola uprawnień na sesję. Numer karty służy wyłącznie do zastąpienia jej własnego żądania.
   const czuwanie=new Map()
@@ -190,6 +195,16 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       return res.writeHead(503).end()
     }
     if(moduly.adres(req.url.split('?')[0]))return res.writeHead(503).end('Moduł niedopuszczony.')
+    if(['GET','HEAD'].includes(req.method)&&req.url.startsWith('/czeslaw/alive/')){
+      const [nazwa,pytanie='']=req.url.slice(15).split('?'),x=wyglad.plik(nazwa)
+      if(!x)return res.writeHead(404).end()
+      if(pytanie==='v='+wyglad.wydanie)res.setHeader('Cache-Control','public, max-age=31536000, immutable')
+      return res.writeHead(200,{'Content-Type':x.typ}).end(x.dane)
+    }
+    if(wyglad.jest&&['GET','HEAD'].includes(req.method)&&PORTRETY.includes(req.url)){
+      if(req.url.startsWith('/world/')&&req.headers.origin==='null')res.setHeader('Access-Control-Allow-Origin','null')
+      return res.writeHead(200,{'Content-Type':'image/webp'}).end(wyglad.spoczynek())
+    }
     if(skladnik(req,res))return
     // Instalacja na telefonie: manifest i ikony.
     const zPwa=req.method==='GET'&&tozsamosc?.aplikacja?.plik(req.url)
@@ -224,6 +239,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
         if(moduly.zamkniete.length&&f==='index.html')wynik=wynik.toString().replace('<html lang="pl"','<html lang="pl" data-zamkniete="'+moduly.zamkniete.join('|')+'"')
         if(czeslaw&&!moduly.zamkniete.includes('Wiesław')&&f==='index.html')wynik=wynik.toString().replace('<html lang="pl"','<html lang="pl" data-czeslaw')
         if(tozsamosc&&!moduly.zamkniete.includes('Studio OS')&&f==='index.html')wynik=wynik.toString().replace('<html lang="pl"','<html lang="pl" data-studio-os')
+        if(wyglad.jest&&(f==='index.html'||f.endsWith('/stanowisko.html')))wynik=wynik.toString().replace('<html lang="pl"','<html lang="pl" data-postac="'+wyglad.wydanie+'"'+(wyglad.opis.full?' data-postac-pelna':''))
         if(atlas&&f==='index.html')wynik=wynik.toString().replace('<html lang="pl"','<html lang="pl" data-atlas')
         if(tozsamosc?.beta&&f==='index.html')wynik=(tozsamosc.aplikacja?.strona(wynik)??wynik).toString().replace('<html lang="pl"','<html lang="pl" data-beta')
           .replace(' • Panel testowy</title>','</title>').replace('<span>Dane testowe</span>','<span>'+tozsamosc.beta+'</span>')

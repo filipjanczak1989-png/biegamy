@@ -522,3 +522,6 @@ main .w-obecnosc .wiersz{margin:0;flex-wrap:nowrap}
  main .w-obecnosc .wiersz{grid-column:1/-1}
 }
 .cz-wyglad{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0}
+/* Dzień wybrany w pasku tygodnia. */
+main [data-dzien]:focus{outline:2px solid var(--ds-mark,#e8561e);outline-offset:4px;border-radius:12px}
+main article>label+label{margin-top:12px}

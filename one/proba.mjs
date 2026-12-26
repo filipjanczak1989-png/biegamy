@@ -1099,7 +1099,7 @@ try{
           assert.equal(await js("document.querySelectorAll('.fit-lapy select').length"),0)
         }
         await zaladujFit(probaGpx(),'syntetyczny.gpx')
-        await ekran('GPX · 2026-03-03 · segmenty śladu · 1')
+        await ekran('GPX · 3 marca 2026 · segmenty śladu · 1')
         assert.equal(await js("document.querySelector('.fit-lapy select').value"),'0')
         await klik('Zatwierdź przypisania')
         await ekran('Przypisz przynajmniej jeden odcinek.')
@@ -1259,7 +1259,7 @@ try{
       await js("document.querySelector('.fit-lapy').open=true")
       const drugi={czasy:[205,206,207,208,210],dni:15}
       await zaladujFit(probaFit(drugi))
-      await ekran('FIT · 2026-03-18 · 11 okrążeń')
+      await ekran('FIT · 18 marca 2026 · 11 okrążeń')
       await ekran('Niejednoznaczne')
       await ekran('Uwaga, termin planu to 2026-03-17')
       // Zawodnik wskazuje brak pierwszego odcinka i pierwszej przerwy.
@@ -1269,7 +1269,7 @@ try{
       await ekran('Przerwy 480 s · zmierzono 4 z 5')
       await js("document.querySelector('.fit-lapy').open=true")
       await zaladujFit(probaFit(drugi))
-      await ekran('FIT · 2026-03-18 · 11 okrążeń')
+      await ekran('FIT · 18 marca 2026 · 11 okrążeń')
       assert.equal(await js("document.querySelectorAll('.fit-lapy select')[1].value"),'4')
       await zaladujFit(probaFit({...drugi,czasy:[205,206,207,208,211]}))
       await ekran('To korekta tego samego biegu')

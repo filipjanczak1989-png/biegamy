@@ -244,6 +244,44 @@ def pelny_dziennik(tr, a):
     klik(a, 'Dziennik treningów')
     expect(sila).to_contain_text('Super, zostajemy przy tym ciężarze.')
 
+def tekst_nie_ginie(tr, a):
+    # Ta sama notatka otwarta w dwóch oknach. Drugi zapis nie wchodzi, ale zdanie zostaje na ekranie, a obok stoi droga do aktualnych danych.
+    drugie = konto('Zawodnik 02', 360)
+    for p in (a, drugie):
+        tydzien(p, 'Zawodnik 02')
+        klik(p, 'Dziennik treningów')
+        p.locator('[data-grupa=bieg]').get_by_text('Zmień wpis', exact=True).click()
+    notatka = lambda p: p.locator('[data-grupa=bieg]').get_by_label('Notatka po treningu (opcjonalna)')
+    notatka(a).fill('Zapisane w pierwszym oknie')
+    klik(a, 'Zapisz zmianę')
+    notatka(drugie).fill('Długa myśl z drugiego okna, której szkoda')
+    klik(drugie, 'Zapisz zmianę')
+    assert [b.split(' ')[0] for b in bledy] == ['409'], bledy
+    bledy.clear()
+    expect(notatka(drugie)).to_have_value('Długa myśl z drugiego okna, której szkoda')
+    expect(drugie.locator('body')).to_contain_text('Te dane zmieniły się w międzyczasie i ten zapis nie wszedł.')
+    klik(drugie, 'Pokaż aktualne dane')
+    expect(drugie.locator('[data-grupa=bieg]')).to_contain_text('Zapisane w pierwszym oknie')
+    # Dane, których serwer nie przyjął: formularz zostaje, a komunikat mówi, co zrobić.
+    drugie.locator('[data-grupa=bieg]').get_by_text('Zmień wpis', exact=True).click()
+    notatka(drugie).fill('Poprawiona myśl')
+    drugie.route('**/v1', lambda r: r.fulfill(status=400, content_type='application/json', body='{}') if '"typ":"ocenaTreningu"' in (r.request.post_data or '') else r.fallback())
+    klik(drugie, 'Zapisz zmianę')
+    bledy.clear()
+    expect(notatka(drugie)).to_have_value('Poprawiona myśl')
+    expect(drugie.locator('body')).to_contain_text('Serwer nie przyjął tych danych. Popraw pola i zapisz jeszcze raz.')
+    drugie.unroute('**/v1')
+    klik(drugie, 'Zapisz zmianę')
+    expect(drugie.locator('[data-grupa=bieg]')).to_contain_text('Poprawiona myśl')
+    drugie.context.close()
+    # Zmiana udostępnionej notatki zamyka otwarte karty trenera, więc obie osoby wchodzą na nowo.
+    for p, kto in ((a, 'Zawodnik 02'), (tr, 'Studio • trzy role')):
+        tydzien(p, kto)
+    klik(tr, 'Zawodnik 02')
+    for p in (a, tr):
+        klik(p, 'Dziennik treningów')
+    bledy[:] = [b for b in bledy if not b.startswith('401 ')]
+
 def plan_i_wykonanie(tr, a):
     klik(a, 'Wróć do tygodnia')
     klik(a, 'Plan i wykonanie')
@@ -1005,7 +1043,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta', '--bez-plikow
                 nasluch(a)
                 # BM_ETAPY=zywienie uruchamia tylko wskazane etapy, które nie zależą od wcześniejszych.
                 tylko = os.getenv('BM_ETAPY', '').split()
-                for etap in (jeden_plan, rozmowa_pod_treningiem, prawda_na_ekranie, pelny_dziennik, plan_i_wykonanie, warsztat_trenera, forma_i_analiza, samodzielnosc, komunikacja, zawody, jadlospis, zywienie, caly_dzien_zawodnika, caly_dzien_trenera):
+                for etap in (jeden_plan, rozmowa_pod_treningiem, prawda_na_ekranie, pelny_dziennik, tekst_nie_ginie, plan_i_wykonanie, warsztat_trenera, forma_i_analiza, samodzielnosc, komunikacja, zawody, jadlospis, zywienie, caly_dzien_zawodnika, caly_dzien_trenera):
                     if tylko and etap.__name__ not in tylko:
                         continue
                     etap(tr, a)

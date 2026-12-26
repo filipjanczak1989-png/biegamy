@@ -1,7 +1,7 @@
 import {wykres} from './signature.mjs'
 import {share} from './design3/share.mjs'
 import {wejscieDoWorld} from './laboratorium.mjs'
-import {postac,ustawWybor,wybor,WYBORY} from './widok-postaci.mjs'
+import {postac,ustawWybor,wybor,wybory} from './widok-postaci.mjs'
 import {stanRozmowy} from './czeslaw/stany.mjs'
 // Okno rozmowy z Wiesławem. Jedno dla wszystkich ról; osobowość i podpowiedzi wybiera serwer na podstawie roli z sesji i miejsca,
 // z którego człowiek otworzył rozmowę (kalendarz, trening, profil, panel trenera). Odpowiedź jest zawsze zwykłym tekstem.
@@ -236,7 +236,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,pytani
   const wyglad=el(stopka,'label','','cz-wyglad')
   el(wyglad,'span','Postać na tym urządzeniu')
   const jaka=el(wyglad,'select')
-  for(const [k,n] of WYBORY)el(jaka,'option',n).value=k
+  for(const [k,n] of wybory())el(jaka,'option',n).value=k
   jaka.value=wybor()
   jaka.onchange=()=>ustawWybor(jaka.value)
   // Pamięć trwała: wszystko, co Wiesław wie o osobie, w pięciu osobnych częściach. Każdy zapis da się tu poprawić i usunąć.

@@ -61,3 +61,15 @@ test('rozmowa o zespole: odpowiedź o osobie jest taka sama jak przy jej karcie,
   const historia=JSON.stringify((await s.ok('czeslawHistoria',{},tr)).wpisy)
   assert.doesNotMatch(historia,/6,5 km|Skróć|ostatni trening/);assert.equal(historia.includes(imie+' '),false)
 })
+
+test('po cofnięciu zgody to samo pytanie nie daje niczego o tej osobie, także w dalszym ciągu rozmowy',async t=>{
+  const {x,s,pyta,piotr}=await dziennik(t),tr=await piotr(),zespol=(tekst,sesja=tr)=>pyta(tekst,sesja,{miejsce:'panel'})
+  assert.match((await zespol('Co Ania ma jutro w planie?')).tresc,/14,5 km/)
+  x.g.cofnijZgody('ania',{org:'bm',odbiorca:'piotr',zakresy:['plan','treningi','odczucia']},'cofniecie-osoby')
+  const nowy=await piotr()
+  for(const tekst of ['A jutro?','Co Ania ma jutro w planie?','Jak trenuje Ania?','Skróć Ani jutrzejszy bieg do 8 km']){
+    const w=await s.post('czeslaw',{tekst,miejsce:'panel'},nowy),j=JSON.stringify(w.j)
+    assert.ok([200,403].includes(w.s),tekst)
+    assert.doesNotMatch(j,/14,5 km|Długi bieg|CTL|propozycja/,tekst+': '+j)
+  }
+})

@@ -66,9 +66,12 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     }
   }
   const czytaj=typ=>api('heritage',{typ})
-  function akcja(p,nazwa,typ,id,dane=()=>({})){
+  // pola: bez dobrej wartości przeglądarka pokazuje, które pole poprawić, a żądanie nie wychodzi.
+  function akcja(p,nazwa,typ,id,dane=()=>({}),pola=[]){
     const klucz=crypto.randomUUID()
+    for(const a of pola)a.required=true
     return przycisk(p,nazwa,async()=>{
+      if(!pola.every(a=>a.reportValidity()))return 'Uzupełnij zaznaczone pole.'
       await api('heritage',{typ,klucz,...(id?{id}:{}),...dane()})
       await dalej()
     })
@@ -383,7 +386,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     if(m.wklad&&!m.udzial){
       const moje=el(root,'details')
       el(moje,'summary','Mój wkład · '+kmy(m.wklad.metry))
-      for(const w of m.wklad.pozycje)el(moje,'p',w.dzien+' · '+w.zrodlo+' · '+kmy(w.metry)+' z '+kmy(w.brutto)+' · rewizja '+w.wersja)
+      for(const w of m.wklad.pozycje)el(moje,'p',dataPl(w.dzien)+' · '+w.zrodlo+' · '+kmy(w.metry)+' z '+kmy(w.brutto)+' · rewizja '+w.wersja)
     }
     const jak=el(root,'details')
     el(jak,'summary','Skąd pochodzą kilometry i poziomy?')
@@ -466,9 +469,10 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
         const a=pole(u,nazwa,stan.cele?.[k]?Math.round(stan.cele[k]/ile):'')
         a.type='number'
         a.min=1
+        a.max=k==='dni'?7:6000
         return [k,a,ile]
       })
-      akcja(u,'Zapisz cele','cele',null,()=>Object.fromEntries(pola.map(([k,a,ile])=>[k,a.valueAsNumber*ile])))
+      akcja(u,'Zapisz cele','cele',null,()=>Object.fromEntries(pola.map(([k,a,ile])=>[k,a.valueAsNumber*ile])),pola.map(([,a])=>a))
     }else{
       if(sezon){
         const karta=el(root,'article')
@@ -697,7 +701,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
       }
     }
     odznakiProfilu(u,ja)
-    akcja(u,'Zapisz profil','profil',null,()=>({nazwa:nazwa.value,widok:w.value,kolekcja:pokaz.checked&&!pokaz.disabled})).className='glowny'
+    akcja(u,'Zapisz profil','profil',null,()=>({nazwa:nazwa.value,widok:w.value,kolekcja:pokaz.checked&&!pokaz.disabled}),[nazwa]).className='glowny'
     el(root,'h2','Osoby w organizacji')
     wyszukaj()
     if(ja&&stan.osoby.length===1)el(root,'p','Brak widocznych osób dla tego wyszukiwania.')
@@ -723,7 +727,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
       dni.min=3
       dni.max=60
       el(d,'p','Oboje zobaczycie tylko wynik za okres od przyjęcia zaproszenia.')
-      akcja(d,'Zapraszam i udostępniam wynik','pojedynek',o.id,()=>({dni:dni.valueAsNumber,tryb:rodzaj.value,zgoda:true}))
+      akcja(d,'Zapraszam i udostępniam wynik','pojedynek',o.id,()=>({dni:dni.valueAsNumber,tryb:rodzaj.value,zgoda:true}),[dni])
     }
     strony()
     async function blokady(po=null,n=0){
@@ -751,7 +755,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     const poleWpisu=pole(wpis,'Nowy wpis')
     poleWpisu.maxLength=280
     const odbiorcy=lista(wpis,'Widoczność wpisu',[['prywatny','Tylko ja'],['znajomi','Znajomi'],['publiczny','Organizacja']])
-    akcja(wpis,'Dodaj wpis','post',null,()=>({tresc:poleWpisu.value,widok:odbiorcy.value}))
+    akcja(wpis,'Dodaj wpis','post',null,()=>({tresc:poleWpisu.value,widok:odbiorcy.value}),[poleWpisu])
     // Lista treningów do pokazania jest zwinięta, gdy jest długa. Na górze mają stać ludzie, a nie własny dziennik.
     const szuflada=el(root,'details'),wybor=el(szuflada,'section')
     szuflada.prepend(Object.assign(document.createElement('summary'),{textContent:'Pokaż znajomym swój trening'}))
@@ -807,7 +811,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
         const zmiana=pole(d,'Treść po zmianie',w.tresc)
         zmiana.maxLength=280
         const zakres=lista(d,'Odbiorcy po zmianie',[['prywatny','Tylko ja'],['znajomi','Znajomi'],['publiczny','Organizacja']],w.widok)
-        akcja(d,'Zapisz zmianę','edytuj',w.id,()=>({tresc:zmiana.value,widok:zakres.value,rewizja:w.rewizja??0}))
+        akcja(d,'Zapisz zmianę','edytuj',w.id,()=>({tresc:zmiana.value,widok:zakres.value,rewizja:w.rewizja??0}),[zmiana])
       }
       akcja(a,'Usuń wpis','usun',w.id)
       if(w.widok==='prywatny')el(a,'p','Widoczne tylko dla Ciebie')
@@ -832,7 +836,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     komentarze(w.komentarze,w.dalej)
     if(!w.ukryty&&ja&&stan.mozePisac){
       const k=pole(a,'Komentarz')
-      akcja(a,'Dodaj komentarz','komentarz',w.id,()=>({tresc:k.value}))
+      akcja(a,'Dodaj komentarz','komentarz',w.id,()=>({tresc:k.value}),[k])
     }
   }
   strony()

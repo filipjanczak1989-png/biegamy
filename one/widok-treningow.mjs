@@ -12,6 +12,7 @@ const ZRODLA={fit:'plik FIT',gpx:'GPX · szacunek',telefon:'telefon',reczny:'wpi
 const klucz=()=>Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
 const km=m=>(m/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km'
 const kiedy=ms=>new Date(ms).toLocaleString('pl-PL',{dateStyle:'short',timeStyle:'short',timeZone:'Europe/Warsaw'})
+const dzienPelny=d=>new Date(d+'T12:00:00Z').toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})
 const dzienMiesiaca=d=>d.slice(8)+'.'+d.slice(5,7)
 const dwa=n=>String(n).padStart(2,'0')
 const czas=s=>s>=3600?Math.floor(s/3600)+':'+dwa(Math.floor(s%3600/60))+':'+dwa(s%60):Math.floor(s/60)+':'+dwa(s%60)
@@ -108,7 +109,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
     el(d,'p','Treningi inne niż bieg z zegarka albo z BiegaMy.run. Do dziennika trafią dopiero, gdy je dodasz. Trener ich do tego czasu nie widzi.')
     for(const w of lista.slice(0,20)){
       const r=el(d,'div','','linia')
-      el(r,'b',w.dzien+' · '+w.rodzaj)
+      el(r,'b',dzienPelny(w.dzien)+' · '+w.rodzaj)
       el(r,'span',[w.metry&&AKTYWNOSCI[w.rodzaj].metry?km(w.metry):'',czas(w.czas),w.dawna?'z BiegaMy.run':'z zegarka',w.podobna?'masz już podobny wpis tego dnia':''].filter(Boolean).join(' · '))
       const id=klucz()
       przycisk(r,'Dodaj do dziennika',()=>zmien('przyjmijZZegarka',{id,zegarek:w.id},'Trening dodany do dziennika.'))
@@ -180,7 +181,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
   function karta(blok,w){
     blok.replaceChildren()
     blok.dataset.trening=w.dostawca+'/'+w.id
-    const dzien=new Date(w.dzien+'T12:00:00Z').toLocaleDateString('pl-PL',{weekday:'short',day:'numeric',month:'long',year:'numeric',timeZone:'UTC'})
+    const dzien=dzienPelny(w.dzien)
     el(blok,'h2',dzien+(w.nazwa?' · '+w.nazwa:''))
     blok.dataset.grupa=w.grupa
     wiersz(blok,[w.grupa==='bieg'?'Bieg · '+(w.rodzaj?w.rodzaj+(w.skad==='plan'?' (z planu)':''):'rodzaj nieoznaczony'):w.rodzaj,w.metry?[km(w.metry),'dystans']:null,[czas(w.czas),'czas'],
@@ -237,20 +238,20 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
     for(const w of r.wpisy){
       const sekcja=el(spis,'section','','zapis')
       karta(sekcja,w)
-      karty.push([sekcja,[w.dzien,w.rodzaj,GRUPY[w.grupa],ZRODLA[w.zrodlo]].filter(Boolean).join(' ')])
+      karty.push([sekcja,[w.dzien,dzienPelny(w.dzien),w.rodzaj,GRUPY[w.grupa],ZRODLA[w.zrodlo]].filter(Boolean).join(' ')])
     }
     filtrStrony(skroty,'Filtruj stronę po dacie lub rodzaju',karty)
     for(const w of r.wycofane??[]){
       const b=el(spis,'details','','zapis')
-      el(b,'summary','Notatka przy wycofanym wpisie · '+w.dzien)
+      el(b,'summary','Notatka przy wycofanym wpisie · '+dzienPelny(w.dzien))
       tekst(b,oddech(w,'bez oceny')+(w.comment?' · '+w.comment:''))
       for(const o of w.odpowiedzi)tekst(b,'Odpowiedź trenera · '+kiedy(o.czas)+' · '+o.tekst)
       el(b,'p','Ten trening jest wycofany z dziennika. Trener nie widzi ani jego, ani notatki.','sub')
     }
     for(const w of r.wycofaneAktywnosci??[]){
       const b=el(spis,'div','','linia')
-      el(b,'span',w.dzien+' · '+w.rodzaj+' · wycofany')
-      przycisk(b,'Przywróć · '+w.rodzaj+' · '+w.dzien,()=>zmien('wycofajAktywnosc',{id:w.id,wersja:w.rewizja,aktywna:true},'Trening wrócił do dziennika.'))
+      el(b,'span',dzienPelny(w.dzien)+' · '+w.rodzaj+' · wycofany')
+      przycisk(b,'Przywróć · '+w.rodzaj+' · '+dzienPelny(w.dzien),()=>zmien('wycofajAktywnosc',{id:w.id,wersja:w.rewizja,aktywna:true},'Trening wrócił do dziennika.'))
     }
     if(beta&&r.ile)przycisk(stopka,'Pobierz dziennik (CSV)',async()=>{
       const w=[]

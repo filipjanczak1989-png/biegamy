@@ -1256,9 +1256,16 @@ test('odbiór 18 · inteligencja sportowa Wiesława w Becie: bez zgody na dane o
   assert.ok(o.okres.grupy.bieg.ile>0,'kontrola dodatnia: Ania ma biegi w tym miesiącu')
   assert.match(moje.tresc,new RegExp('Ten miesiąc \\([^)]*\\): '+o.okres.grupy.bieg.ile+' bieg'))
   assert.deepEqual((await pytaj('Czy robię postępy w porównaniu z poprzednim miesiącem?',ela)).czesci.filter(c=>c.rodzaj==='fakt').map(c=>c.tekst),['W tym miesiącu i w poprzednim nie ma biegów w dzienniku.'])
-  // Trener nie ma tej warstwy: pytanie o cudzą formę nie uruchamia analizy zawodnika.
-  const w=await pytaj('Jak wygląda forma Ani przed półmaratonem?',await x.piotr())
-  assert.equal(w.czesci,undefined)
-  assert.doesNotMatch(w.tresc,/CTL|TSB|Prognoza/)
+  // Trener pyta o Anię po imieniu: dostaje dokładnie to, co przy jej karcie, bez danych o zdrowiu.
+  const piotr=await x.piotr(),pytanie='Jak wygląda forma Ani przed półmaratonem?',w=await pytaj(pytanie,piotr)
+  assert.equal(w.osoba,'Konto ania')
+  assert.deepEqual(w.czesci,(await s.ok('czeslaw',{tekst:'Jak wygląda forma przed półmaratonem?',miejsce:'zawodnik',cel:'ania'},piotr)).czesci)
+  assert.notEqual(w.zdrowie,true)
+  assert.doesNotMatch(w.tresc,/HRV|kcal|Tętno|Sen\b/)
+  // Po cofnięciu zgód to samo pytanie nie daje niczego o Ani.
+  x.g.cofnijZgody('ania',{org:'bm',odbiorca:'piotr',zakresy:['plan','treningi']},'cofniecie-18')
+  const po2=await pytaj(pytanie,await x.piotr())
+  assert.deepEqual([po2.czesci,po2.osoba],[undefined,undefined])
+  assert.doesNotMatch(po2.tresc,/CTL|TSB|Prognoza|km|2027/)
 })
 

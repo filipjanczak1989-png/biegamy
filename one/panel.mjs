@@ -418,10 +418,12 @@ async function wykonaj(akcja){
     const komunikat=await akcja()
     stan.textContent=typeof komunikat==='string'?komunikat:''
   }catch(e){
-    // Zgubiona odpowiedź nie zabiera ekranu ani tego, co ktoś wpisał. Warunki: nic nie zostało jeszcze przerysowane i serwer potwierdza ten sam dostęp.
-    if(zmiany&&brakSieci(e)&&nr===generacja&&!przerysowany&&sesja&&await Promise.race([tenSamDostep(),new Promise(ok=>setTimeout(ok,6000,false))])){
-      stan.textContent='Połączenie na chwilę zniknęło i nie wiem, czy to się zapisało. Sprawdź, zanim spróbujesz drugi raz. '
-      przycisk(stan,'Sprawdź teraz',async()=>{await tutaj();return 'To jest stan zapisany na serwerze.'})
+    // Zgubiona odpowiedź, źle wypełnione pole i cudzy zapis w międzyczasie nie zabierają ekranu ani tego, co ktoś wpisał.
+    // Warunki: nic nie zostało jeszcze przerysowane i serwer potwierdza ten sam dostęp.
+    const mimoOdmowy={'400':'Serwer nie przyjął tych danych. Popraw pola i zapisz jeszcze raz.','409':'Te dane zmieniły się w międzyczasie i ten zapis nie wszedł. To, co wpisujesz, nadal tu jest. ','429':'Osiągnięto dzienny limit. Spróbuj jutro.'}[e.message]
+    if(zmiany&&(brakSieci(e)||mimoOdmowy)&&nr===generacja&&!przerysowany&&sesja&&await Promise.race([tenSamDostep(),new Promise(ok=>setTimeout(ok,6000,false))])){
+      stan.textContent=mimoOdmowy??'Połączenie na chwilę zniknęło i nie wiem, czy to się zapisało. Sprawdź, zanim spróbujesz drugi raz. '
+      if(!['400','429'].includes(e.message))przycisk(stan,mimoOdmowy?'Pokaż aktualne dane':'Sprawdź teraz',async()=>{await tutaj();return 'To jest stan zapisany na serwerze.'})
       return
     }
     wyczysc()

@@ -6,7 +6,7 @@ import {samWzorce} from './wzorce-usterek.mjs'
 
 // Celowe usterki Wiesława: co mówi, gdy ktoś zgłasza objaw, czego nie zdradza na wspólnym ekranie, czy odpowiada na to pytanie, które padło,
 // i czy umie nie żartować. Każdą musi wykryć nazwany test. Czwarty element wskazuje plik testów uruchamiany najpierw.
-const O='czeslaw-objawy.test.mjs',E='czeslaw-egzamin.test.mjs',W='wieslaw.test.mjs',P='postac.test.mjs',H='czeslaw-http.test.mjs',T='trasa.test.mjs',K='czeslaw-kontrakty.test.mjs',J='czeslaw-jezyk.test.mjs',C='czeslaw.test.mjs',D='czeslaw-dzialania.test.mjs',E2='czeslaw-egzamin2.test.mjs',Z='czeslaw-kryzys.test.mjs',TR='czeslaw-trening.test.mjs',ZP='czeslaw-zmiany-planu.test.mjs',OP='operacje-planu.test.mjs',OS='czeslaw-osoby.test.mjs',CO='czeslaw-codziennie.test.mjs'
+const O='czeslaw-objawy.test.mjs',E='czeslaw-egzamin.test.mjs',W='wieslaw.test.mjs',P='postac.test.mjs',H='czeslaw-http.test.mjs',T='trasa.test.mjs',K='czeslaw-kontrakty.test.mjs',J='czeslaw-jezyk.test.mjs',C='czeslaw.test.mjs',D='czeslaw-dzialania.test.mjs',E2='czeslaw-egzamin2.test.mjs',Z='czeslaw-kryzys.test.mjs',TR='czeslaw-trening.test.mjs',ZP='czeslaw-zmiany-planu.test.mjs',OP='operacje-planu.test.mjs',OS='czeslaw-osoby.test.mjs',CO='czeslaw-codziennie.test.mjs',PP='paczka-postaci.test.mjs'
 const lista=[
   // Ktoś pisze, że nie chce żyć: telefon do ludzi przed wszystkim innym, bez śladu w historii, z zatroskaną twarzą.
   ["czeslaw/silnik.mjs","      const zycie=kryzys(q.tekst,k.rola!=='zawodnik')\n","      const zycie=null\n",Z],
@@ -126,11 +126,19 @@ const lista=[
   // Pogoda ze słów człowieka: najgroźniejsza wygrywa, a rada trenera dotyczy jego ludzi.
   ["czeslaw/lokalne.mjs","POGODA.find(([w])=>w.test(t))","POGODA.findLast(([w])=>w.test(t))",CO],
   ["czeslaw/lokalne.mjs","r[osobowosc==='trener'?2:1]","r[1]",CO],
-  ["czeslaw/zespol.mjs","const malo=/najmniej/.test(t)","const malo=false",CO]
+  ["czeslaw/zespol.mjs","const malo=/najmniej/.test(t)","const malo=false",CO],
+  // Wygląd z paczki: bez zgody, bez sumy i spoza katalogu nic nie wchodzi, a bez spoczynku zostaje dotychczasowy rysunek.
+  ["paczka-postaci.mjs","zgoda===ZGODA||proba&&zgoda===PROBA","zgoda===ZGODA||zgoda===PROBA",PP],
+  ["paczka-postaci.mjs","createHash('sha256').update(dane).digest('hex')!==suma","false",PP],
+  ["paczka-postaci.mjs","if(!adres.startsWith(korzen))return 'plik spoza paczki'\n","",PP],
+  ["paczka-postaci.mjs","  if(!portrety.spoczynek)return brak('Bez portretu „spoczynek” nie ma paczki.')\n","",PP],
+  ["paczka-postaci.mjs","if(!w||w[0]!==p.szer||w[1]!==p.wys||","if(!w||",PP],
+  ["paczka-postaci.mjs","if(typeof dane==='string'){powody.push('Wariant „'+nazwa+'”: '+dane+'.');return null}","if(typeof dane==='string')continue",PP],
+  ["serwer.mjs","if(pytanie==='v='+wyglad.wydanie)","if(true)",PP]
 ]
 // Poza listą: „!prosto” przy rozpoznawaniu działań. O pierwszeństwie rozstrzyga kolejność odpowiedzi, a ten warunek tylko oszczędza odczyty.
 samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
-const testy=[O,E,W,P,H,T,K,J,C,D,E2,TR,ZP,OP,OS,CO],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
+const testy=[O,E,W,P,H,T,K,J,C,D,E2,TR,ZP,OP,OS,CO,PP],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 for(const n of testy)if(!(await przebieg([adresTestu(n)])).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)
 let przezyly=0

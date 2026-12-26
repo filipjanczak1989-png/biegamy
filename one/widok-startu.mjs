@@ -28,7 +28,8 @@ export function pasTygodnia(p,t,wybierz){
     if(dzien===t.dzis)w.setAttribute('aria-current','date')
     const cel=wybierz?el(w,'button'):w
     if(wybierz)cel.onclick=()=>wybierz(dzien)
-    cel.setAttribute('aria-label',dzienPl(dzien)+' · '+(j.map(x=>opis(x)+', '+(STANY[x.stan]??x.stan)).join(' i ')||(poza.length?'trening poza planem':'bez planu')))
+    // Nazwa dla czytnika zaczyna się od tego, co widać („Wt 22”), więc działa też sterowanie głosem.
+    cel.setAttribute('aria-label',dzienPl(dzien).replace(/^\S+/,DNI[i])+' · '+(j.map(x=>opis(x)+', '+(STANY[x.stan]??x.stan)).join(' i ')||(poza.length?'trening poza planem':'bez planu')))
     el(cel,'span',DNI[i]).ariaHidden='true'
     const k=el(cel,'i')
     k.ariaHidden='true'
