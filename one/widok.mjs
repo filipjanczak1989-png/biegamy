@@ -66,7 +66,11 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     const m=await import('./widok-rozmow.mjs'),n={root,el,przycisk,lista,api}
     return typ==='Rozmowy'?m.widokRozmowTrenera(n,idz):m.widokPowiadomien(n,t=>idz(t,null),dalej)
   }
-  if(typ==='Wiesław')return (await import('./widok-czeslawa.mjs')).widokCzeslawa(cel?'zawodnik':skad&&!skad.cel?MIEJSCA_CZESLAWA[skad.typ]??null:null,{root,el,przycisk,api,doWorld,pytanie},cel)
+  if(typ==='Wiesław')return (await import('./widok-czeslawa.mjs')).widokCzeslawa(cel?'zawodnik':skad&&!skad.cel?MIEJSCA_CZESLAWA[skad.typ]??null:null,{root,el,przycisk,api,doWorld,pytanie,doDnia:async od=>{
+    await idz('Plan i wykonanie',null,{od})
+    const dzien=root.querySelector('[data-dzien="'+od+'"]')
+    if(dzien){dzien.tabIndex=-1;dzien.focus();dzien.scrollIntoView({block:'center'})}
+  }},cel)
   if(typ==='Dziennik treningów')return (await import('./widok-treningow.mjs')).widokTreningow(cel,{root,el,przycisk,lista,api})
   if(['Poranny przegląd','Zespół','Warsztat planów','Notatki i bloki'].includes(typ)){
     const m=await import('./widok-trenera.mjs'),n={root,el,przycisk,lista,api}

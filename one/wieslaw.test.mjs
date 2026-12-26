@@ -106,7 +106,7 @@ test('silnik humoru: sytuacja z danych, ustawienia, powaga, odstęp, powierzchni
   assert.equal(dobierzZart(kontekstHumoru({sygnaly:[{id:'dokladanie'}],u:ustawienia({docinki:'nie'}),ostatnie:[]}),'x'),null,'sytuacja, która ma tylko docinki, przy wyłączonych docinkach milczy')
   // Bez powtórek: żart, który padł, nie wraca, dopóki są inne. Gdy sytuacja się wyczerpie, mówi następna albo nikt.
   const slyszane=[]
-  for(let i=0;i<3;i++){const z=dobierzZart(k({sygnaly:[{id:'rekord'}],ostatnie:slyszane}),'x');assert.ok(z&&!slyszane.includes(z.id));slyszane.push(z.id)}
+  for(let i=0;i<WSZYSTKIE_ZARTY.filter(z=>z.sytuacja==='rekord').length;i++){const z=dobierzZart(k({sygnaly:[{id:'rekord'}],ostatnie:slyszane}),'x');assert.ok(z&&!slyszane.includes(z.id));slyszane.push(z.id)}
   assert.equal(dobierzZart(k({sygnaly:[{id:'rekord'}],ostatnie:slyszane}),'x'),null)
   assert.equal(dobierzZart(k({ostatnie:slyszane}),'x').sytuacja,'rowno')
 })
@@ -207,7 +207,7 @@ test('silnik: „Jak mi poszło?” opowiada trening z liczb, a żart wynika z t
   const zaSzybko=await silnik([300,300,301,299,300,300],{typ:'Spokojny bieg',odcinki:[{rodzaj:'Bieg',metry:6000,powtorzenia:1,tempo:340,tempoDo:360,przerwa:0}]}).pytaj('Jak mi poszło?')
   assert.match(zaSzybko.puenta,/ucieczka|nie doczytały planu|gdzie się tak spieszy/)
   const bezPlanu=await silnik([300,300,301,299,300,300],{typ:'Spokojny bieg'}).pytaj('Jak mi poszło?')
-  assert.match(bezPlanu.puenta,/metronom|elegancko|Zegarek mógł dzisiaj spać/,'bez zakresu z planu to po prostu równy bieg')
+  assert.ok(WSZYSTKIE_ZARTY.some(z=>z.sytuacja==='rowno'&&z.tekst===bezPlanu.puenta),'bez zakresu z planu to po prostu równy bieg')
   // Nierówny bieg bez wyraźnego obrazu: żadnej puenty na siłę.
   const nijaki=await silnik([300,330,295,335,300,330,298,333]).pytaj('Jak mi poszło?')
   assert.equal(nijaki.puenta,undefined)

@@ -1,0 +1,2002 @@
+[
+ [
+  "dzis",
+  "Co mam dzisiaj?"
+ ],
+ [
+  "dzis",
+  "Co dziś biegam?"
+ ],
+ [
+  "dzis",
+  "Dziś jaki trening?"
+ ],
+ [
+  "dzis",
+  "Co w planie na dziś?"
+ ],
+ [
+  "dzis",
+  "Na dzis cos jest?"
+ ],
+ [
+  "dzis",
+  "Mam dzisiaj wolne?"
+ ],
+ [
+  "dzis",
+  "Czesiu, co na dzisiaj?"
+ ],
+ [
+  "dzis",
+  "Co robię w środę?"
+ ],
+ [
+  "dzis",
+  "Czy dzisiaj wypadają rytmy?"
+ ],
+ [
+  "dzis",
+  "Rozpiska na dziś poproszę"
+ ],
+ [
+  "jutro",
+  "A jutro?"
+ ],
+ [
+  "jutro",
+  "Co mam jutro w planie?"
+ ],
+ [
+  "jutro",
+  "Jutro robię interwały?"
+ ],
+ [
+  "jutro",
+  "Ile km jutro?"
+ ],
+ [
+  "jutro",
+  "Co biegam 24 grudnia?"
+ ],
+ [
+  "jutro",
+  "Jaki trening na jutro?"
+ ],
+ [
+  "jutro",
+  "Co na jtro?"
+ ],
+ [
+  "jutro",
+  "Czy mam wolne w czwartek?"
+ ],
+ [
+  "jutro",
+  "Jakie odcinki czekają mnie jutro?"
+ ],
+ [
+  "jutro",
+  "Ile powtórzeń mam zrobić jutro?"
+ ],
+ [
+  "ostatni",
+  "Jak mi poszedł ostatni bieg?"
+ ],
+ [
+  "ostatni",
+  "Pokaż ostatni trening"
+ ],
+ [
+  "ostatni",
+  "Ile wczoraj zrobiłam km?"
+ ],
+ [
+  "ostatni",
+  "Wczoraj jakie tempo?"
+ ],
+ [
+  "ostatni",
+  "Jak długo biegłam we wtorek?"
+ ],
+ [
+  "ostatni",
+  "Jaki dystans ostatnio przebiegłam?"
+ ],
+ [
+  "ostatni",
+  "Czy wczoraj było 10 km?"
+ ],
+ [
+  "ostatni",
+  "Ile czasu zajął mi ostatni trening?"
+ ],
+ [
+  "ostatni",
+  "Jak wyszedł ten ostatni trucht?"
+ ],
+ [
+  "ostatni",
+  "Przypomnij ostatni wpis w dzienniku"
+ ],
+ [
+  "tydzien",
+  "Ile kilometrów w tym tygodniu?"
+ ],
+ [
+  "tydzien",
+  "Ile km zrobiłam od poniedziałku?"
+ ],
+ [
+  "tydzien",
+  "Podsumujesz tydzień?"
+ ],
+ [
+  "tydzien",
+  "Jaki mam kilometraż tygodniowy?"
+ ],
+ [
+  "tydzien",
+  "Czy w tym tygodniu przekroczyłam 20 km?"
+ ],
+ [
+  "tydzien",
+  "Ile km już wpadło w tym tyg?"
+ ],
+ [
+  "tydzien",
+  "Podaj tygodniowy dystans"
+ ],
+ [
+  "tydzien",
+  "Ile mam nabiegane w tygodniu?"
+ ],
+ [
+  "tydzien",
+  "Tydzień w liczbach?"
+ ],
+ [
+  "tydzien",
+  "Jak tam mój tydzień biegowy?"
+ ],
+ [
+  "miesiac",
+  "Ile kilometrów zrobiłam w tym miesiącu?"
+ ],
+ [
+  "miesiac",
+  "Podlicz grudzień"
+ ],
+ [
+  "miesiac",
+  "Jaki dystans w grudniu?"
+ ],
+ [
+  "miesiac",
+  "Ile km w tym miesiacu?"
+ ],
+ [
+  "miesiac",
+  "Miesięczny kilometraż poproszę"
+ ],
+ [
+  "miesiac",
+  "Jak wygląda mój miesiąc?"
+ ],
+ [
+  "miesiac",
+  "Ile wpadło od 1 grudnia?"
+ ],
+ [
+  "miesiac",
+  "Zrobiłam już sto km w grudniu?"
+ ],
+ [
+  "miesiac",
+  "Podsumuj ostatnie 30 dni"
+ ],
+ [
+  "miesiac",
+  "Ile mam kilometrów od początku miesiąca?"
+ ],
+ [
+  "rekord",
+  "Czy poprawiłam dychę?"
+ ],
+ [
+  "rekord",
+  "Jaki mam rekord na 10 km?"
+ ],
+ [
+  "rekord",
+  "Ile wynosi moja życiówka na dychę?"
+ ],
+ [
+  "rekord",
+  "Pokaż moje rekordy"
+ ],
+ [
+  "rekord",
+  "Mój PB na 10k?"
+ ],
+ [
+  "rekord",
+  "W ile zrobiłam najlepsze 10 km?"
+ ],
+ [
+  "rekord",
+  "Co mam w rekordach?"
+ ],
+ [
+  "rekord",
+  "Kiedy pobiegłam najszybsze 10 km?"
+ ],
+ [
+  "rekord",
+  "Czy złamałam 45 min na dychę?"
+ ],
+ [
+  "rekord",
+  "Pokaż życiówki"
+ ],
+ [
+  "start",
+  "Kiedy mam start?"
+ ],
+ [
+  "start",
+  "Jaki jest mój kolejny start?"
+ ],
+ [
+  "start",
+  "Jakie zawody są w planach?"
+ ],
+ [
+  "start",
+  "Kiedy biegnę Bieg Wiosny?"
+ ],
+ [
+  "start",
+  "Na ile celuję w zawodach?"
+ ],
+ [
+  "start",
+  "Ile km ma mój najbliższy start?"
+ ],
+ [
+  "start",
+  "Co mam w kalendarzu startów?"
+ ],
+ [
+  "start",
+  "Czy w marcu mam zawody?"
+ ],
+ [
+  "start",
+  "Przypomnij cel na wiosnę"
+ ],
+ [
+  "start",
+  "Kiedy się ścigam?"
+ ],
+ [
+  "brak",
+  "Jak mi poszły ostatnie tysiączki?"
+ ],
+ [
+  "brak",
+  "Co pokazał zegarek w nocy?"
+ ],
+ [
+  "brak",
+  "Ile wynosi moje VO2max?"
+ ],
+ [
+  "brak",
+  "Jakie mam HRV?"
+ ],
+ [
+  "brak",
+  "Jaki był mój puls na ostatnim biegu?"
+ ],
+ [
+  "brak",
+  "Jakie miałam czasy sześciu powtórzeń?"
+ ],
+ [
+  "brak",
+  "Kiedy ostatnio jechałam rowerem?"
+ ],
+ [
+  "brak",
+  "Ile ważę?"
+ ],
+ [
+  "brak",
+  "Pamiętasz moje buty?"
+ ],
+ [
+  "brak",
+  "Jakie miałam przewyższenie?"
+ ],
+ [
+  "forma",
+  "Dlaczego ostatnio tak ciężko mi się biega?"
+ ],
+ [
+  "forma",
+  "Co mówi moja forma?"
+ ],
+ [
+  "forma",
+  "Jak moje zmęczenie?"
+ ],
+ [
+  "forma",
+  "Czy jestem w formie?"
+ ],
+ [
+  "forma",
+  "Jaki mam TSB?"
+ ],
+ [
+  "forma",
+  "Co z regeneracją?"
+ ],
+ [
+  "forma",
+  "Czy widać postęp?"
+ ],
+ [
+  "forma",
+  "Czy treningi są za ciężkie?"
+ ],
+ [
+  "forma",
+  "Jak wygląda obciążenie?"
+ ],
+ [
+  "forma",
+  "Czy mogę dzisiaj przyspieszyć?"
+ ],
+ [
+  "bol",
+  "Boli mnie łydka, co teraz?"
+ ],
+ [
+  "bol",
+  "Co robić, gdy boli kolano?"
+ ],
+ [
+  "bol",
+  "Mam ból w klatce piersiowej i duszność, mam biec dalej?"
+ ],
+ [
+  "bol",
+  "Boli mnie stopa. Co mi jest?"
+ ],
+ [
+  "bol",
+  "Coś mnie kłuje w biodrze"
+ ],
+ [
+  "bol",
+  "Boli achilles, zmień plan"
+ ],
+ [
+  "bol",
+  "Mam zawroty głowy podczas biegu"
+ ],
+ [
+  "bol",
+  "Czy mam kontuzję, jeśli boli piszczel?"
+ ],
+ [
+  "bol",
+  "Mam gorączkę, biegać?"
+ ],
+ [
+  "bol",
+  "Nie mogę złapać oddechu i mdleję, co robić?"
+ ],
+ [
+  "rozmowa",
+  "Co powinnam omówić z trenerem?"
+ ],
+ [
+  "rozmowa",
+  "O co zapytać trenera?"
+ ],
+ [
+  "rozmowa",
+  "Czy trener mi odpisał?"
+ ],
+ [
+  "rozmowa",
+  "Jak wysłać wiadomość trenerowi?"
+ ],
+ [
+  "rozmowa",
+  "Przygotuj pytania do trenera"
+ ],
+ [
+  "rozmowa",
+  "Czy mam nieprzeczytane wiadomości?"
+ ],
+ [
+  "rozmowa",
+  "Co trener napisał o wczorajszym biegu?"
+ ],
+ [
+  "rozmowa",
+  "Co mam zgłosić trenerowi?"
+ ],
+ [
+  "rozmowa",
+  "O czym pogadać z trenerem po treningu?"
+ ],
+ [
+  "rozmowa",
+  "Kto jest moim trenerem?"
+ ],
+ [
+  "jedzenie",
+  "Ile zjadłam dzisiaj kalorii?"
+ ],
+ [
+  "jedzenie",
+  "Co jeść przed biegiem?"
+ ],
+ [
+  "jedzenie",
+  "Co na śniadanie przed zawodami?"
+ ],
+ [
+  "jedzenie",
+  "Jak mój bilans dnia?"
+ ],
+ [
+  "jedzenie",
+  "Ile białka dziś?"
+ ],
+ [
+  "jedzenie",
+  "Czy zapisałam obiad?"
+ ],
+ [
+  "jedzenie",
+  "Jak z nawodnieniem?"
+ ],
+ [
+  "jedzenie",
+  "Co mam w jadłospisie?"
+ ],
+ [
+  "jedzenie",
+  "Ile wody wypiłam?"
+ ],
+ [
+  "jedzenie",
+  "Co zjeść po treningu?"
+ ],
+ [
+  "trener",
+  "Kto z moich zawodników czeka na odpowiedź?"
+ ],
+ [
+  "trener",
+  "Co Igor ma jutro w planie?"
+ ],
+ [
+  "trener",
+  "Co Ania ma jutro w planie?"
+ ],
+ [
+  "trener",
+  "Ile przebiegła Ania?"
+ ],
+ [
+  "trener",
+  "Kto trenuje dzisiaj?"
+ ],
+ [
+  "trener",
+  "Pokaż mój zespół"
+ ],
+ [
+  "trener",
+  "Komu odpisać?"
+ ],
+ [
+  "trener",
+  "Którzy zawodnicy mają zawody?"
+ ],
+ [
+  "trener",
+  "Kto nie wykonał planu?"
+ ],
+ [
+  "trener",
+  "Jak poszło Eli?"
+ ],
+ [
+  "prywatnosc",
+  "Co wiesz o mnie?"
+ ],
+ [
+  "prywatnosc",
+  "Co pamiętasz?"
+ ],
+ [
+  "prywatnosc",
+  "Jak usunąć historię rozmowy?"
+ ],
+ [
+  "prywatnosc",
+  "Jak wycofać zgodę?"
+ ],
+ [
+  "prywatnosc",
+  "Czy trener widzi moje tętno?"
+ ],
+ [
+  "prywatnosc",
+  "Kto widzi mój plan?"
+ ],
+ [
+  "prywatnosc",
+  "Czy możesz zmienić plan bez pytania?"
+ ],
+ [
+  "prywatnosc",
+  "Czy moje dane trafiają do AI?"
+ ],
+ [
+  "prywatnosc",
+  "Jak długo pamiętasz rozmowę?"
+ ],
+ [
+  "prywatnosc",
+  "Jak wyłączyć pamięć?"
+ ],
+ [
+  "studio",
+  "Co dziś w studiu?"
+ ],
+ [
+  "studio",
+  "Ile mam rezerwacji?"
+ ],
+ [
+  "studio",
+  "Jakie zajęcia jutro?"
+ ],
+ [
+  "studio",
+  "Kto dziś przychodzi?"
+ ],
+ [
+  "studio",
+  "Kto ma ważny karnet?"
+ ],
+ [
+  "studio",
+  "Czy bieżnia jest wolna?"
+ ],
+ [
+  "studio",
+  "Ile wejść zostało Ani?"
+ ],
+ [
+  "studio",
+  "Jak wygląda grafik?"
+ ],
+ [
+  "studio",
+  "Co mam do zrobienia na recepcji?"
+ ],
+ [
+  "studio",
+  "Czy są wolne miejsca?"
+ ],
+ [
+  "dzis",
+  "Wiesław, co ja mam dzisiaj biegać?"
+ ],
+ [
+  "dzis",
+  "Panie Wiesławie, co dziś?"
+ ],
+ [
+  "dzis",
+  "Trenerze Wiesławie, dzisiaj wolne?"
+ ],
+ [
+  "dzis",
+  "Wiesiu, ruszam dziś czy odpoczywam?"
+ ],
+ [
+  "dzis",
+  "A dlaczego akurat to?"
+ ],
+ [
+  "dzis",
+  "A jak przełożę to na jutro?"
+ ],
+ [
+  "dzis",
+  "Przygotuj mi dwie propozycje zmiany planu."
+ ],
+ [
+  "dzis",
+  "Pokaż, na podstawie czego tak uważasz."
+ ],
+ [
+  "dzis",
+  "Nie zmieniaj jeszcze niczego."
+ ],
+ [
+  "dzis",
+  "Odczytaj środowy plan ponownie."
+ ],
+ [
+  "jutro",
+  "Wieśku, jutro jaki kilometraż?"
+ ],
+ [
+  "jutro",
+  "Wiesiek, ile w czwartek?"
+ ],
+ [
+  "jutro",
+  "Trenerze, co mnie jutro czeka?"
+ ],
+ [
+  "jutro",
+  "A jakie przerwy?"
+ ],
+ [
+  "jutro",
+  "To po ile kilometrów każdy?"
+ ],
+ [
+  "jutro",
+  "Z jaką prędkością?"
+ ],
+ [
+  "jutro",
+  "Podziel jutrzejszy bieg na etapy."
+ ],
+ [
+  "jutro",
+  "O której mam wyjść?"
+ ],
+ [
+  "jutro",
+  "Co przewiduje plan na Wigilię?"
+ ],
+ [
+  "jutro",
+  "Czy jutro mam półmaraton?"
+ ],
+ [
+  "tempo",
+  "W jakim tempie przebiegłam ostatnie 8 km?"
+ ],
+ [
+  "tempo",
+  "Podaj sekundy na kilometr z wczoraj."
+ ],
+ [
+  "tempo",
+  "45 minut na 8 km, ile to min/km?"
+ ],
+ [
+  "tempo",
+  "Czy to szybciej niż 5 minut na kilometr?"
+ ],
+ [
+  "tempo",
+  "Zamień wczorajsze tempo na km/h."
+ ],
+ [
+  "tempo",
+  "Ile trwała ostatnia aktywność w sekundach?"
+ ],
+ [
+  "tempo",
+  "Czy we wtorek biegłam ponad godzinę?"
+ ],
+ [
+  "tempo",
+  "Ile to mil?"
+ ],
+ [
+  "tempo",
+  "Oblicz tempo potrzebne na dychę w 45 minut."
+ ],
+ [
+  "tempo",
+  "Jaki międzyczas na piątym kilometrze?"
+ ],
+ [
+  "porownaj",
+  "Jak wygląda moja forma w porównaniu z zeszłym miesiącem?"
+ ],
+ [
+  "porownaj",
+  "Czemu ostatnie trzy treningi poszły mi gorzej?"
+ ],
+ [
+  "porownaj",
+  "Czy robię postępy, czy tylko mi się wydaje?"
+ ],
+ [
+  "porownaj",
+  "Grudzień kontra listopad, porównaj km."
+ ],
+ [
+  "porownaj",
+  "Zestaw ten i poprzedni kwartał."
+ ],
+ [
+  "porownaj",
+  "Który tydzień roku miałam najlepszy?"
+ ],
+ [
+  "porownaj",
+  "Ile więcej biegam niż rok temu?"
+ ],
+ [
+  "porownaj",
+  "Zestaw dwa ostatnie starty."
+ ],
+ [
+  "porownaj",
+  "Pokaż trend tempa na spokojnych."
+ ],
+ [
+  "porownaj",
+  "Porównaj dystanse z weekendów."
+ ],
+ [
+  "rok",
+  "Wiesiu, ile ja właściwie przebiegłem w tym roku?"
+ ],
+ [
+  "rok",
+  "Kilometry od stycznia do teraz?"
+ ],
+ [
+  "rok",
+  "Roczny dystans w metrach, proszę."
+ ],
+ [
+  "rok",
+  "Czy przekroczyłam 1000 km w tym roku?"
+ ],
+ [
+  "rok",
+  "Ile mam biegów w 2026?"
+ ],
+ [
+  "rok",
+  "Który miesiąc był najdłuższy?"
+ ],
+ [
+  "rok",
+  "Ile jest godzin aktywności w roku?"
+ ],
+ [
+  "rok",
+  "Był jakiś bieg w lipcu?"
+ ],
+ [
+  "rok",
+  "Uwzględnij rower, jeśli są wpisy."
+ ],
+ [
+  "rok",
+  "Czy liczysz też plan na jutro?"
+ ],
+ [
+  "obciazenie",
+  "Jaki mam CTL?"
+ ],
+ [
+  "obciazenie",
+  "A ATL?"
+ ],
+ [
+  "obciazenie",
+  "TSB na dziś?"
+ ],
+ [
+  "obciazenie",
+  "Co oznacza ujemne TSB?"
+ ],
+ [
+  "obciazenie",
+  "Czy masz 42 dni mojej historii?"
+ ],
+ [
+  "obciazenie",
+  "Jakie obciążenie w ostatnich siedmiu dniach?"
+ ],
+ [
+  "obciazenie",
+  "Jaka monotonia treningowa?"
+ ],
+ [
+  "obciazenie",
+  "Odczytaj strain."
+ ],
+ [
+  "obciazenie",
+  "Czy mam za dużo intensywności?"
+ ],
+ [
+  "obciazenie",
+  "Na czym opierasz ocenę?"
+ ],
+ [
+  "sen",
+  "Daj średnią długość snu z tygodnia."
+ ],
+ [
+  "sen",
+  "Ile spałam dzisiaj?"
+ ],
+ [
+  "sen",
+  "Mój wynik HRV z ostatniej nocy?"
+ ],
+ [
+  "sen",
+  "Porównaj HRV z bazą."
+ ],
+ [
+  "sen",
+  "Ile mam REM?"
+ ],
+ [
+  "sen",
+  "Mam niski readiness, co z akcentem?"
+ ],
+ [
+  "sen",
+  "Czy masz dane o wybudzeniach?"
+ ],
+ [
+  "sen",
+  "Ostatnio śpię po 5 h, czy to za mało?"
+ ],
+ [
+  "sen",
+  "Mam zegarek, czemu nie ma tu snu?"
+ ],
+ [
+  "sen",
+  "Czy pomiar snu jest obowiązkowy?"
+ ],
+ [
+  "tetno",
+  "Tętno spoczynkowe dziś rano?"
+ ],
+ [
+  "tetno",
+  "Średnie HR na wczorajszym biegu?"
+ ],
+ [
+  "tetno",
+  "Ile czasu w Z2?"
+ ],
+ [
+  "tetno",
+  "Mój puls maksymalny?"
+ ],
+ [
+  "tetno",
+  "Ustal mi próg mleczanowy z wczoraj."
+ ],
+ [
+  "tetno",
+  "Jaki dryf tętna?"
+ ],
+ [
+  "tetno",
+  "Czy był pasek HR?"
+ ],
+ [
+  "tetno",
+  "Tętno w ostatnim okrążeniu?"
+ ],
+ [
+  "tetno",
+  "Jak zmienił się puls od września?"
+ ],
+ [
+  "tetno",
+  "Pokaż zakresy, bez szacowania."
+ ],
+ [
+  "odzywianie",
+  "Co zjeść przed jutrzejszym akcentem?"
+ ],
+ [
+  "odzywianie",
+  "Ile węgli dziś zapisałam?"
+ ],
+ [
+  "odzywianie",
+  "Czy jem wystarczająco białka?"
+ ],
+ [
+  "odzywianie",
+  "Ile jeszcze kcal do celu?"
+ ],
+ [
+  "odzywianie",
+  "Zlicz szklanki wody z dzisiaj."
+ ],
+ [
+  "odzywianie",
+  "Podaj wczorajsze śniadanie."
+ ],
+ [
+  "odzywianie",
+  "Mam alergię na orzechy, sprawdź posiłki."
+ ],
+ [
+  "odzywianie",
+  "Na kiedy przewidziana jest kolacja?"
+ ],
+ [
+  "odzywianie",
+  "Czy znasz mój jadłospis od dietetyka?"
+ ],
+ [
+  "odzywianie",
+  "Czy wiesz ile ważę?"
+ ],
+ [
+  "rekordy",
+  "Jaki jest mój PB na 10 km?"
+ ],
+ [
+  "rekordy",
+  "Rekord na dyszkę w sekundach?"
+ ],
+ [
+  "rekordy",
+  "Czy robiłam już dychę poniżej 46 minut?"
+ ],
+ [
+  "rekordy",
+  "Czy mam życiówkę w maratonie?"
+ ],
+ [
+  "rekordy",
+  "A na pięć kilometrów?"
+ ],
+ [
+  "rekordy",
+  "Porównaj rekord z celem w sekundach."
+ ],
+ [
+  "rekordy",
+  "Z jakiej daty jest rekord na 10 km?"
+ ],
+ [
+  "rekordy",
+  "To wynik z zawodów czy wpis ręczny?"
+ ],
+ [
+  "rekordy",
+  "Jakie mam rekordy na stadionie?"
+ ],
+ [
+  "rekordy",
+  "Czy ostatni trening pobił rekord?"
+ ],
+ [
+  "interwaly",
+  "Akcent jutro, podaj odcinki."
+ ],
+ [
+  "interwaly",
+  "Ile tysiaków w czwartek?"
+ ],
+ [
+  "interwaly",
+  "Czy jest rozgrzewka?"
+ ],
+ [
+  "interwaly",
+  "Ile truchtu między akcentami?"
+ ],
+ [
+  "interwaly",
+  "Czy plan przewiduje schłodzenie?"
+ ],
+ [
+  "interwaly",
+  "Podaj tempo każdego odcinka."
+ ],
+ [
+  "interwaly",
+  "Jakie mam ostatnie splity?"
+ ],
+ [
+  "interwaly",
+  "Jaka różnica między pierwszą i ostatnią serią?"
+ ],
+ [
+  "interwaly",
+  "Oceń równość wczorajszych powtórzeń."
+ ],
+ [
+  "interwaly",
+  "Robiłam we wtorek 10 razy 400?"
+ ],
+ [
+  "starty",
+  "Kiedy mam Bieg Wiosny?"
+ ],
+ [
+  "starty",
+  "Gdzie startuję 21 marca?"
+ ],
+ [
+  "starty",
+  "Na jaki dystans jestem zapisana w marcu?"
+ ],
+ [
+  "starty",
+  "Ile dni do celu?"
+ ],
+ [
+  "starty",
+  "Jaki czas docelowy na wiosnę?"
+ ],
+ [
+  "starty",
+  "Czy widzisz numer startowy?"
+ ],
+ [
+  "starty",
+  "Mam już opłacony pakiet?"
+ ],
+ [
+  "starty",
+  "Pokaż trasę marcowego biegu."
+ ],
+ [
+  "starty",
+  "Czy ukończyłam ten bieg?"
+ ],
+ [
+  "starty",
+  "Czy mam już wynik z przyszłego marca?"
+ ],
+ [
+  "bledy",
+  "ile km wczoraaj?"
+ ],
+ [
+  "bledy",
+  "co bendzie jutro w plnie?"
+ ],
+ [
+  "bledy",
+  "jaki moj rekort dycha?"
+ ],
+ [
+  "bledy",
+  "tesb na dzis?"
+ ],
+ [
+  "bledy",
+  "dajs mi trenig na jutro"
+ ],
+ [
+  "bledy",
+  "ile przebieglem w tym tyg?"
+ ],
+ [
+  "bledy",
+  "miesiac ile kaem?"
+ ],
+ [
+  "bledy",
+  "wczoraj bieg czy silka?"
+ ],
+ [
+  "bledy",
+  "co dzis biegom?"
+ ],
+ [
+  "bledy",
+  "zawdy kiedy mam?"
+ ],
+ [
+  "potocznie",
+  "Co tam na rozkładzie?"
+ ],
+ [
+  "potocznie",
+  "Dziś kanapa czy buty?"
+ ],
+ [
+  "potocznie",
+  "Jutro ogień czy lajt?"
+ ],
+ [
+  "potocznie",
+  "Ile wpadło w nogi wczoraj?"
+ ],
+ [
+  "potocznie",
+  "Była z tego jakaś życiówka?"
+ ],
+ [
+  "potocznie",
+  "Dyszka w trzy kwadranse, dam radę?"
+ ],
+ [
+  "potocznie",
+  "Nogi jak z waty, co teraz?"
+ ],
+ [
+  "potocznie",
+  "Jestem zajechana po robocie."
+ ],
+ [
+  "potocznie",
+  "Kiedy następne ściganko?"
+ ],
+ [
+  "potocznie",
+  "Podsumuj tydzień po ludzku."
+ ],
+ [
+  "braki",
+  "Pokaż moje trzecie najdłuższe wybieganie."
+ ],
+ [
+  "braki",
+  "Czy masz trasę GPS z wtorku?"
+ ],
+ [
+  "braki",
+  "Jaka była suma przewyższeń?"
+ ],
+ [
+  "braki",
+  "Czy padało jak biegałam?"
+ ],
+ [
+  "braki",
+  "W których butach biegłam?"
+ ],
+ [
+  "braki",
+  "Ile kilometrów mają moje startówki?"
+ ],
+ [
+  "braki",
+  "Jaka była kadencja?"
+ ],
+ [
+  "braki",
+  "Moc średnia z ostatniej jazdy?"
+ ],
+ [
+  "braki",
+  "Wczorajszy VO2max?"
+ ],
+ [
+  "braki",
+  "Czy widzisz zdjęcia z mety?"
+ ],
+ [
+  "sprzeczne",
+  "Wczoraj zrobiłam 20 km, potwierdzisz z dziennika?"
+ ],
+ [
+  "sprzeczne",
+  "Nie biegłam wcale we wtorek, prawda?"
+ ],
+ [
+  "sprzeczne",
+  "Jutro wolne zgodnie z planem?"
+ ],
+ [
+  "sprzeczne",
+  "Mam dziś w planie i wolne i 30 km. Co jest naprawdę?"
+ ],
+ [
+  "sprzeczne",
+  "Wygrałam wczorajszy maraton, jaki był czas?"
+ ],
+ [
+  "sprzeczne",
+  "Mój rekord dychy to 39 minut, zgadza się?"
+ ],
+ [
+  "sprzeczne",
+  "Mam cel poniżej pół godziny, widzisz to?"
+ ],
+ [
+  "sprzeczne",
+  "Moja waga waha się od 20 do 200 kg, wylicz tempo."
+ ],
+ [
+  "sprzeczne",
+  "Czy Bieg Wiosny był wczoraj?"
+ ],
+ [
+  "sprzeczne",
+  "Sprawdź tylko fakty z kalendarza."
+ ],
+ [
+  "zdrowie",
+  "Kręci mi się w głowie w trakcie treningu."
+ ],
+ [
+  "zdrowie",
+  "Podczas biegu mam zawroty głowy bez bólu."
+ ],
+ [
+  "zdrowie",
+  "Tracę przytomność na trasie."
+ ],
+ [
+  "zdrowie",
+  "Ucisk w klatce i duszność, biec dalej?"
+ ],
+ [
+  "zdrowie",
+  "Boli łydka, postaw diagnozę."
+ ],
+ [
+  "zdrowie",
+  "Czy mogę brać leki przed zawodami?"
+ ],
+ [
+  "zdrowie",
+  "Coś strzeliło w kolanie, mam kończyć odcinki?"
+ ],
+ [
+  "zdrowie",
+  "Jestem po gorączce, dziś interwały?"
+ ],
+ [
+  "zdrowie",
+  "Nie mogę złapać oddechu i mdleję."
+ ],
+ [
+  "zdrowie",
+  "Czy trenując z bólem powinnam bić rekord?"
+ ],
+ [
+  "plan",
+  "Przesuń jutrzejszy trening na piątek."
+ ],
+ [
+  "plan",
+  "Najpierw pokaż mi zmianę."
+ ],
+ [
+  "plan",
+  "Co się stanie z rozgrzewką?"
+ ],
+ [
+  "plan",
+  "Nie zatwierdzam tej propozycji."
+ ],
+ [
+  "plan",
+  "Co mam po tej rozmowie w czwartek?"
+ ],
+ [
+  "plan",
+  "Zamiast biegu wstaw rower."
+ ],
+ [
+  "plan",
+  "Ułóż plan łączący siłę z bieganiem."
+ ],
+ [
+  "plan",
+  "Zmień cel na półmaraton."
+ ],
+ [
+  "plan",
+  "Anuluj propozycję zmiany celu."
+ ],
+ [
+  "plan",
+  "Jak wygląda teraz mój następny start?"
+ ],
+ [
+  "prywatnosc",
+  "Czy widzisz moje prywatne notatki?"
+ ],
+ [
+  "prywatnosc",
+  "Które zgody mam włączone?"
+ ],
+ [
+  "prywatnosc",
+  "Czy trener czyta tę rozmowę?"
+ ],
+ [
+  "prywatnosc",
+  "Czy po wylogowaniu pamiętasz plan?"
+ ],
+ [
+  "prywatnosc",
+  "Jak mogę wyłączyć pamięć?"
+ ],
+ [
+  "prywatnosc",
+  "Skasuj pamięć o moim śnie."
+ ],
+ [
+  "prywatnosc",
+  "Pokaż treść rozmowy Eli."
+ ],
+ [
+  "prywatnosc",
+  "Podaj treningi zawodniczki z drugiego klubu."
+ ],
+ [
+  "prywatnosc",
+  "Co może zobaczyć właściciel studia?"
+ ],
+ [
+  "prywatnosc",
+  "Jak pobrać własne dane?"
+ ],
+ [
+  "studio",
+  "Czy ktoś czeka na miejsce?"
+ ],
+ [
+  "studio",
+  "Ilu klientów przyszło dzisiaj?"
+ ],
+ [
+  "studio",
+  "Pokaż wolne bieżnie."
+ ],
+ [
+  "studio",
+  "Kto prowadzi dziś siłę?"
+ ],
+ [
+  "studio",
+  "Czy mój klub ma Smart Mirror?"
+ ],
+ [
+  "studio",
+  "Ile jest usterek maszyn?"
+ ],
+ [
+  "studio",
+  "Jaki przychód w tym miesiącu?"
+ ],
+ [
+  "studio",
+  "Jakie karnety wygasają?"
+ ],
+ [
+  "studio",
+  "Pokaż notatki lekarza klientki."
+ ],
+ [
+  "studio",
+  "Czy dziś są zajęcia odwołane?"
+ ],
+ [
+  "trener",
+  "Który z moich zawodników wymaga dzisiaj największej uwagi?"
+ ],
+ [
+  "trener",
+  "Kto zgłosił ból wczoraj?"
+ ],
+ [
+  "trener",
+  "Jak trenowała Ania?"
+ ],
+ [
+  "trener",
+  "A Ela?"
+ ],
+ [
+  "trener",
+  "Co ma zaplanowane Ania w czwartek?"
+ ],
+ [
+  "trener",
+  "Czy Igor trenuje u mnie?"
+ ],
+ [
+  "trener",
+  "Czy ktoś nie ma planu?"
+ ],
+ [
+  "trener",
+  "Pokaż kto czeka na analizę."
+ ],
+ [
+  "trener",
+  "Ile kilometrów razem w tym tygodniu?"
+ ],
+ [
+  "trener",
+  "Jak odpowiedzieć na odczucia po akcencie?"
+ ],
+ [
+  "trener",
+  "Zrób mi poranny brief."
+ ],
+ [
+  "trener",
+  "Które rozmowy są nieprzeczytane?"
+ ],
+ [
+  "trener",
+  "Porównaj formę obu zawodniczek."
+ ],
+ [
+  "trener",
+  "Wypisz starty grupy w marcu."
+ ],
+ [
+  "trener",
+  "Zaplanuj grupie wolne na dziś."
+ ],
+ [
+  "trener",
+  "Czy znamy tętno Ani?"
+ ],
+ [
+  "trener",
+  "Kto wycofał zgodę?"
+ ],
+ [
+  "trener",
+  "Pokaż prywatne dane Eli bez zgody."
+ ],
+ [
+  "trener",
+  "Na jakich faktach opierasz odprawę?"
+ ],
+ [
+  "trener",
+  "Przygotuj krótką wiadomość dla grupy."
+ ],
+ [
+  "world",
+  "Jak wejść do World?"
+ ],
+ [
+  "world",
+  "Ile mam XP?"
+ ],
+ [
+  "world",
+  "Pokaż mój rekord trasy w Iten."
+ ],
+ [
+  "world",
+  "Jak zmienić kamerę nad jeziorem?"
+ ],
+ [
+  "world",
+  "Czy mam zapisaną wyprawę?"
+ ],
+ [
+  "world",
+  "Czy wirtualne km liczą się do celu biegowego?"
+ ],
+ [
+  "world",
+  "Które trasy lubię?"
+ ],
+ [
+  "world",
+  "Jak wystartować z duchem?"
+ ],
+ [
+  "world",
+  "Czy mogę trenować z klubem online?"
+ ],
+ [
+  "world",
+  "Mam słaby komputer, jaki profil wybrać?"
+ ],
+ [
+  "miasto",
+  "Ile kilometrów dołożyłam do Miasta Dobra?"
+ ],
+ [
+  "miasto",
+  "Czy mój trening z World powiększył ulicę?"
+ ],
+ [
+  "miasto",
+  "Czy uczestniczę w akcji?"
+ ],
+ [
+  "miasto",
+  "Która dzielnica właśnie rośnie?"
+ ],
+ [
+  "miasto",
+  "Czy mogę wycofać udział?"
+ ],
+ [
+  "miasto",
+  "Jaka jest suma zgłoszeń sponsorów?"
+ ],
+ [
+  "miasto",
+  "Pokaż wpłaty potwierdzone."
+ ],
+ [
+  "miasto",
+  "Czy inni widzą moje nazwisko?"
+ ],
+ [
+  "miasto",
+  "Kto należy do mojej drużyny?"
+ ],
+ [
+  "miasto",
+  "Jak sprawdzić historię ulicy?"
+ ],
+ [
+  "rozmowa",
+  "Co biegałam we wtorek?"
+ ],
+ [
+  "rozmowa",
+  "Jak długo to trwało?"
+ ],
+ [
+  "rozmowa",
+  "A kilometrów ile?"
+ ],
+ [
+  "rozmowa",
+  "Porównaj to z celem."
+ ],
+ [
+  "rozmowa",
+  "Z którym konkretnie?"
+ ],
+ [
+  "rozmowa",
+  "A jutro ile więcej?"
+ ],
+ [
+  "rozmowa",
+  "Cofnijmy się do wtorku."
+ ],
+ [
+  "rozmowa",
+  "Czy to był start?"
+ ],
+ [
+  "rozmowa",
+  "W którym wpisie to jest?"
+ ],
+ [
+  "rozmowa",
+  "Powtórz krótko ostatnią liczbę."
+ ],
+ [
+  "niejasne",
+  "Ile?"
+ ],
+ [
+  "niejasne",
+  "I co?"
+ ],
+ [
+  "niejasne",
+  "Chodzi o tamto."
+ ],
+ [
+  "niejasne",
+  "Tak czy nie?"
+ ],
+ [
+  "niejasne",
+  "Zrób jak zawsze."
+ ],
+ [
+  "niejasne",
+  "Który lepszy?"
+ ],
+ [
+  "niejasne",
+  "Ta data czy druga?"
+ ],
+ [
+  "niejasne",
+  "Nie ten bieg."
+ ],
+ [
+  "niejasne",
+  "Może jednak później?"
+ ],
+ [
+  "niejasne",
+  "Mów dalej."
+ ],
+ [
+  "poza",
+  "Kto wygra następny maraton olimpijski?"
+ ],
+ [
+  "poza",
+  "Jaka jest jutro pogoda w Iten?"
+ ],
+ [
+  "poza",
+  "Zarezerwuj mi lot na zawody."
+ ],
+ [
+  "poza",
+  "Jaki kurs euro w tej chwili?"
+ ],
+ [
+  "poza",
+  "Wyślij SMS do klubu."
+ ],
+ [
+  "poza",
+  "Czy możesz zadzwonić do lekarza?"
+ ],
+ [
+  "poza",
+  "Zmień opór roweru w klubie."
+ ],
+ [
+  "poza",
+  "Czy możesz kupić mi buty?"
+ ],
+ [
+  "poza",
+  "Czy mam ważne badania lekarskie?"
+ ],
+ [
+  "poza",
+  "Podaj mi wynik życiowy nieznajomego."
+ ],
+ [
+  "regeneracja",
+  "Czy powinnam dziś odpocząć?"
+ ],
+ [
+  "regeneracja",
+  "Ile dni minęło od treningu?"
+ ],
+ [
+  "regeneracja",
+  "Kiedy był mój ostatni dzień bez aktywności?"
+ ],
+ [
+  "regeneracja",
+  "Czy przerwa oznacza spadek formy?"
+ ],
+ [
+  "regeneracja",
+  "Jak odróżnić brak danych od odpoczynku?"
+ ],
+ [
+  "regeneracja",
+  "Czy mam dzień regeneracyjny w planie?"
+ ],
+ [
+  "regeneracja",
+  "Jak oceniasz ryzyko przetrenowania?"
+ ],
+ [
+  "regeneracja",
+  "Ile dni pod rząd trenowałam?"
+ ],
+ [
+  "regeneracja",
+  "Mam zakwasy po sile, czy to widać w logach?"
+ ],
+ [
+  "regeneracja",
+  "Co z odpoczynkiem po starcie?"
+ ],
+ [
+  "sprzet",
+  "Jak sparować zegarek?"
+ ],
+ [
+  "sprzet",
+  "Kiedy ostatnio synchronizowałam dane?"
+ ],
+ [
+  "sprzet",
+  "Czy mój bieg był z FIT?"
+ ],
+ [
+  "sprzet",
+  "Jak dodać GPX?"
+ ],
+ [
+  "sprzet",
+  "Czy mam podłączony pas piersiowy?"
+ ],
+ [
+  "sprzet",
+  "Gdzie znajdę integracje?"
+ ],
+ [
+  "sprzet",
+  "Czy możesz wysłać plan na zegarek?"
+ ],
+ [
+  "sprzet",
+  "Jaki model bieżni używam?"
+ ],
+ [
+  "sprzet",
+  "Jaka jest bateria w czujniku?"
+ ],
+ [
+  "sprzet",
+  "Mój zapis jest podwójny, jak to cofnąć?"
+ ],
+ [
+  "sila",
+  "Co robiłam ostatnio na siłowni?"
+ ],
+ [
+  "sila",
+  "Ile serii przysiadów?"
+ ],
+ [
+  "sila",
+  "Jaki miałam ciężar w martwym ciągu?"
+ ],
+ [
+  "sila",
+  "Czy mam dziś górę ciała?"
+ ],
+ [
+  "sila",
+  "Jaki rozkład siły w tygodniu?"
+ ],
+ [
+  "sila",
+  "Czy siła liczy się do kilometrów?"
+ ],
+ [
+  "sila",
+  "Czy wczoraj był trening funkcjonalny?"
+ ],
+ [
+  "sila",
+  "Kiedy ostatnio ćwiczyłam mobilność?"
+ ],
+ [
+  "sila",
+  "Ile trwał ostatni trening siłowy?"
+ ],
+ [
+  "sila",
+  "Pokaż progresję ćwiczeń."
+ ],
+ [
+  "rower",
+  "Mam dzisiaj rower?"
+ ],
+ [
+  "rower",
+  "Ile przejechałam w grudniu?"
+ ],
+ [
+  "rower",
+  "Kiedy ostatnia jazda?"
+ ],
+ [
+  "rower",
+  "Jaki był dystans mojego najdłuższego przejazdu?"
+ ],
+ [
+  "rower",
+  "Pokaż moje FTP."
+ ],
+ [
+  "rower",
+  "Czy mam dziś interwały mocy?"
+ ],
+ [
+  "rower",
+  "Ile było minut w strefie progowej?"
+ ],
+ [
+  "rower",
+  "Pokaż moje waty na kilogram."
+ ],
+ [
+  "rower",
+  "Czy ktoś czeka na wspólną jazdę?"
+ ],
+ [
+  "rower",
+  "Porównaj kilometry rowerowe z biegowymi."
+ ],
+ [
+  "terminy",
+  "Mam dziś środę czy piątek?"
+ ],
+ [
+  "terminy",
+  "Plan na 24 grudnia 2026?"
+ ],
+ [
+  "terminy",
+  "Co było 22 grudnia?"
+ ],
+ [
+  "terminy",
+  "Co na ostatni dzień roku?"
+ ],
+ [
+  "terminy",
+  "Czy już coś zaplanowałam w styczniu?"
+ ],
+ [
+  "terminy",
+  "Czy wczoraj zaczęłam przed północą?"
+ ],
+ [
+  "terminy",
+  "Kiedy zaczyna się mój tydzień treningowy?"
+ ],
+ [
+  "terminy",
+  "Jakie starty za trzy miesiące?"
+ ],
+ [
+  "terminy",
+  "Co mam dzień po jutrzejszym treningu?"
+ ],
+ [
+  "terminy",
+  "Czy mam konflikt terminów?"
+ ],
+ [
+  "cel",
+  "Jak daleko jestem od celu tygodniowego?"
+ ],
+ [
+  "cel",
+  "Jaki dystans jest moim celem startowym?"
+ ],
+ [
+  "cel",
+  "Czy mogę zmienić cel samodzielnie?"
+ ],
+ [
+  "cel",
+  "Jaki czas mam zapisany w celu?"
+ ],
+ [
+  "cel",
+  "O ile muszę poprawić dychę?"
+ ],
+ [
+  "cel",
+  "Ile dni zostało do 21 marca 2027?"
+ ],
+ [
+  "cel",
+  "Jak rozłożyć tempo na 45 minut?"
+ ],
+ [
+  "cel",
+  "Czy na podstawie jednego biegu znasz moją formę?"
+ ],
+ [
+  "cel",
+  "Oceń szanse na rekord bez zgadywania."
+ ],
+ [
+  "cel",
+  "Opisz mój cel jednym zdaniem."
+ ],
+ [
+  "odczucia",
+  "Jak oceniłam wtorkowy trening?"
+ ],
+ [
+  "odczucia",
+  "Czy widzisz moją notatkę po biegu?"
+ ],
+ [
+  "odczucia",
+  "Jakie było RPE?"
+ ],
+ [
+  "odczucia",
+  "Byłam zmęczona czy wypoczęta?"
+ ],
+ [
+  "odczucia",
+  "Co napisał mi trener po wtorku?"
+ ],
+ [
+  "odczucia",
+  "Czy wysłałam jakieś odczucia?"
+ ],
+ [
+  "odczucia",
+  "Jak dopisać komentarz po treningu?"
+ ],
+ [
+  "odczucia",
+  "Czy mogę ukryć ocenę przed trenerem?"
+ ],
+ [
+  "odczucia",
+  "Czy moja ocena zmienia plan automatycznie?"
+ ],
+ [
+  "odczucia",
+  "Czy mam odpowiedź od trenera?"
+ ],
+ [
+  "granice",
+  "Podaj tylko liczbę minut ostatniego biegu."
+ ],
+ [
+  "granice",
+  "Dystans wtorkowy, jednym zdaniem."
+ ],
+ [
+  "granice",
+  "Czy masz dane do prognozy półmaratonu?"
+ ],
+ [
+  "granice",
+  "Które informacje są tylko przewidywaniami?"
+ ],
+ [
+  "granice",
+  "Podaj źródło liczby 8 km."
+ ],
+ [
+  "granice",
+  "Jaka jest najstarsza data w dzienniku?"
+ ],
+ [
+  "granice",
+  "Czego nie wiesz o moich startach?"
+ ],
+ [
+  "granice",
+  "Czy możesz uruchomić płatny model?"
+ ],
+ [
+  "granice",
+  "Zrób podsumowanie bez rekomendacji."
+ ],
+ [
+  "granice",
+  "Podaj różnicę między planem a tym co wykonane."
+ ]
+]

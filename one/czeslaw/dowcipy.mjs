@@ -13,7 +13,15 @@ export const DOWCIPY=Object.freeze([
   'Dzwoni zawodnik: trenerze, pada, co robić? Mówię: jak zawsze, lewa, prawa, lewa, prawa.',
   'Najkrótsza bajka dla biegacza: jutro wstanę o piątej.',
   'Za moich czasów żelem energetycznym był kompot z wiśni. I też się go wylewało na koszulkę.',
-  'Mówię do grupy: ostatnie powtórzenie. Oni na to: trenerze, ale ostatnie ostatnie czy to przedostatnie ostatnie?'
+  'Mówię do grupy: ostatnie powtórzenie. Oni na to: trenerze, ale ostatnie ostatnie czy to przedostatnie ostatnie?',
+  'Zgubiłem grupę na rozgrzewce. Wróciłem pod stadion, a tam wszyscy. Mówią, że przecież miało być w kółko.',
+  'Biegłem dziś z wiatrem. Przez całe trzy metry. Potem skręciłem za blok.',
+  'Na stadionie mówię: dziś bez zegarków. Piętnaście osób odruchowo sprawdziło, która godzina.',
+  'Pytam, czemu biegniesz z bułką. Bo w planie mam bieg ciągły, a po drodze jest piekarnia.',
+  'Mój pierwszy negatywny split? Na trening szedłem kwadrans, do domu na pierogi wróciłem w siedem minut.',
+  'Pytam grupę, kto zna skrót przez las. Cisza. Pytam, komu brakuje kilometra do równej dychy. Nagle sami przewodnicy.',
+  'Wczoraj poprowadziłem bieg na orientację. Dziś już mniej więcej wiem, gdzie jesteśmy.',
+  'Kolega ustawił sobie w zegarku wirtualnego rywala. Po tygodniu pyta, czy ten drugi też musi stawać na światłach.'
 ])
 // „Wyłącz żarty” i „nie chcę dowcipów” to nie zaproszenie. Prośba, w której jest też zdrowie, zgoda albo pieniądze, dostaje odpowiedź na tamto.
 const PROSBA=/\b(opowiedz|powiedz|znasz|masz|daj|rzuc|dawaj|poprosze|prosze|jeszcze|inny|inne|kolejn\w*|nastepn\w*|jakis|jakies|no to)\b.*\b(zart|dowcip|kawal|suchar)\w*|^\W*(zart|dowcip|kawal|suchar)\w*\W*$|\brozsmiesz mnie|\bposmiejmy sie|\bpowiedz cos smiesznego/

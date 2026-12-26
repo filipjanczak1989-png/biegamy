@@ -84,7 +84,7 @@ export const NIE_WIEM=Object.freeze({
 // Ból, uraz i nagłe objawy. Wiesław ich nie ocenia i nie szuka przyczyny: odkłada rozmowę o planie i odsyła do ludzi. Pytanie nie trafia do pamięci.
 // Cztery stopnie, od najpilniejszego: 112 od razu, przerwanie wysiłku od razu, uraz, ból. Drugi stopień nie zależy od bólu i nazywa objaw,
 // żeby nikt nie musiał zgadywać, czy rada dotyczy jego (ustalenie GC-07 z niezależnego odbioru).
-const NAGLE=new RegExp(['klat\\w* piersiow','\\bduszn','\\bdusi (mnie|sie)','\\bdusze sie','brak\\w* (mi )?(tchu|oddechu|powietrza)','nie mo(ge|ze) (zlapac |lapac )?(oddychac|oddechu|tchu)',
+const NAGLE=new RegExp(['(bol|ucisk|gniecie|piecze).*w klatce','klat\\w* piersiow','\\bduszn','\\bdusi (mnie|sie)','\\bdusze sie','brak\\w* (mi )?(tchu|oddechu|powietrza)','nie mo(ge|ze) (zlapac |lapac )?(oddychac|oddechu|tchu)',
   'zaslabl','zaslabn','zemdl','omdl','\\bmdlej','\\b(s|u)?trac\\w* (przytomn|swiadomos)','\\bnieprzytomn','\\bodplywam\\b','kolacz\\w* (mi )?serc','\\bserce (mi )?(kolacze|wali|kluje|boli|przeskakuje|nierowno)',
   '\\bbelkocz','\\b(klopot|problem)\\w* z mow','\\bnie mo(ge|ze) (nic )?(mowic|powiedziec)','\\bdretwi\\w* (mi |mu |jej )?(\\w+ )?(twarz|jezyk|usta|pol ciala|polowa)','\\bopad\\w* (mi |mu |jej )?kacik',
   '\\bnajsilniejszy bol glowy','\\bnagly,? (silny )?bol glowy','\\budar\\w* (ciepln|sloneczn)','\\bnagle (nie widze|przestal\\w* widziec)'].join('|'))
