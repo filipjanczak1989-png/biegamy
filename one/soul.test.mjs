@@ -53,3 +53,26 @@ test('Soul • 10 jednoczesnych grup, 30 uczestników i 500 ulic',async t=>{
   assert.equal(w.ulice.filter(x=>x.wklad!==null).length,w.admin?0:1)
  }
 })
+import {scena,wspomnienia} from './miasto/kronika.mjs'
+import {progi} from './miasto/soul-city.mjs'
+test('Kronika • tylko potwierdzone progi, rok według Warszawy i remis regularności',()=>{
+ const b={id:'a',metry:5000,utc:Date.UTC(2025,11,31,23,15)}
+ const wpisy=wspomnienia({maksimum:5000,biegi:[b,{...b,id:'b',metry:4900,utc:Date.UTC(2026,1,1)}]})
+ assert.equal(wpisy.find(w=>w.id==='2026').v,'9,9 km')
+ assert.equal(wpisy.find(w=>w.id==='regularny').k,'2026-01')
+ assert.ok(!wpisy.some(w=>w.id==='polowa'))
+ assert.ok(wpisy.some(w=>w.id==='powrot'))
+ assert.equal(scena(b,[]),1)
+ for(const [m,i] of [[5000,2],[10000,3],[21098,4],[42195,5],[4200,6]])assert.equal(scena({...b,metry:m},[{...b,metry:4000}]),i)
+ assert.equal(scena(b,[b],true),7)
+ assert.equal(scena(b,[b],false,true),13)
+ assert.equal(scena(b,[b]),0)
+ assert.equal(scena({...b,utc:b.utc+15*86400000},[b]),8)
+})
+test('Dziesięć ceremonii • brak wyniku, rocznica i granice',()=>{
+ assert.deepEqual(progi(null,100000,'','2026-12-23'),[])
+ assert.deepEqual(progi(999,100000,'','2026-12-23'),[])
+ assert.equal(progi(25000,100000,'','2026-12-23').length,3)
+ assert.equal(progi(100000,100000,'','2026-12-23').length,9)
+ assert.equal(progi(100000,100000,'2025-12-23','2026-12-23').length,10)
+})

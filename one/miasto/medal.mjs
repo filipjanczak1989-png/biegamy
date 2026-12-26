@@ -59,13 +59,16 @@ export function medal(b,styl='C',tyl=false){
  const druk=(y,t,size,f=metal)=>'<text x="120" y="'+y+'" font-size="'+size+'" fill="'+f+'">'+t+'</text>'
  const godlo=liczba?druk(141,liczba,[0,76,66,46,36][liczba.length]||32):'<path fill="url(#m)" fill-rule="evenodd" d="'+znaki[symbol]+'"/>'
  const napis=seria(b)
+ const kategoria=({Dystanse:'DYSTANS',Kilometraż:'KILOMETRY',Regularność:'RYTM',Sezonowe:'SEZON','Rekordy i starty':'START'})[napis]||'SPORT'
  const jednostka=/tydz|_w_tygodniu/.test(b.id)?'TYDZ.':/miesia|_m$/.test(b.id)?'MIES.':/streak|dni|rzedu/.test(b.id)?'DNI':napis==='Kilometraż'?'KM +':napis==='Dystanse'&&b.id!=='pierwszy_krok'?'KM':/^sub/.test(b.id)?'SUB':''
  const relief=tyl?druk(119,'BM',43)+druk(141,nr,16):godlo
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 240" width="480" height="480" text-anchor="middle" font-family="DejaVu Sans, sans-serif" font-weight="bold">
  <defs>${g('m',[2,3,2,1,3,2,1,0,2])}${g('b',[0,1,0,2,0])}${g('r',[3,2,1,2],stopy[5])}
  <radialGradient id="e" cx=".28" cy=".12" r=".9"><stop stop-color="#43505c"/><stop offset=".55" stop-color="#161f2b"/><stop offset="1" stop-color="#060a12"/></radialGradient>
  <g id="z">${relief}</g></defs>
- <path d="M92 0H148L141 33H99Z" fill="#141d28"/><path d="M98 0L104 26M142 0L136 26" stroke="#fb6125" stroke-width="6"/>
+ <path d="M82 0H158L141 33H99Z" fill="#173748"/>
+ <path d="M88 0L103 27M152 0L137 27" stroke="#fff1d2" stroke-width="3"/>
+ <path d="M111 0L114 25H126L129 0Z" fill="url(#r)"/><path d="M98 0L104 26M142 0L136 26" stroke="#fb6125" stroke-width="6"/>
  <path d="M98 27V16H142V27" fill="none" stroke="url(#m)" stroke-width="8"/>
  <g transform="translate(0 11)">${ring(105,bok,tusz,3)}</g>
  <g transform="translate(0 5)">${ring(105,styl==='B'?tusz:metal,metal,2)}${ring(100,bok)}${ring(96,'url(#e)',metal,2)}
@@ -73,8 +76,10 @@ export function medal(b,styl='C',tyl=false){
  ${styl==='C'?ring(80,typ===6?rdzen:bok,metal,2):''}
  <circle cx="120" cy="120" r="72" fill="url(#e)" stroke="${typ===6?akcent:metal}" stroke-width="3"/>
  ${powtorz(5,i=>'<circle cx="120" cy="120" r="'+(64+i)+'" stroke="white" opacity=".085" fill="none"/>')}
- ${druk(155,tyl?'ONE':jednostka||nr,8,'#'+m[3])}${druk(78,tyl?'ONE':'BIEGAMY',10,'#'+m[3])}
+ ${druk(155,tyl?kategoria:jednostka||nr,8,'#'+m[3])}${druk(78,tyl?'ONE':'BIEGAMY',10,'#'+m[3])}
  ${styl==='C'?powtorz(2,j=>'<g transform="translate('+(j?240:0)+' 0) scale('+(j?-1:1)+' 1)">'+powtorz(8,i=>'<path transform="rotate('+(i*8-28)+' 120 120)" d="M63 119Q56 114 60 108Q65 112 63 119Z" fill="url(#m)"/>')+'</g>'):''}
+ <path d="M39 120A81 81 0 0 1 152 46" stroke="#fff5c8" opacity=".58" stroke-width="2.4" fill="none"/>
+ <path d="M200 119A80 80 0 0 1 94 196" stroke="#ec9055" opacity=".65" stroke-width="2" fill="none"/>
  <use href="#z" y="4"  opacity=".4"/><use href="#z" y="2"/><use href="#z"/>
  ${powtorz(typ,i=>'<path d="M-3 0L0 -4L3 0L0 4Z" transform="translate('+(120+(i-(typ-1)/2)*10)+' 166)" fill="'+akcent+'"/>')}
  ${styl==='C'?powtorz(8,i=>'<path transform="rotate('+(i*45+22.5)+' 120 120)" d="M111 24L120 18L129 24L120 29Z" fill="url(#m)"/>'):''}

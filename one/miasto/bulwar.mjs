@@ -37,7 +37,7 @@ function panorama(p,lista,otworz){
  const cx=(Math.min(...xs)+Math.max(...xs))/2,cy=(Math.min(...ys)+Math.max(...ys))/2-25
  let x=cx,y=cy,z=1,noc=false,skala=1,drag,anim
  const pasek=el(pole,'div','','uf-tools')
- const ruch=!matchMedia('(prefers-reduced-motion: reduce)').matches
+ const ruch=!document.documentElement.classList.contains('so-lekko')&&!matchMedia('(prefers-reduced-motion: reduce)').matches
  function maluj(){
   const w=c.clientWidth,h=c.clientHeight
   if(!w||!h)return
@@ -252,10 +252,11 @@ function kreator(root,lista,u,wykonaj,wroc){
 export async function bulwar(root,api,medale){
  const s=el(root,'section','','uf-siec'),ramka=el(s,'div'),kom=el(s,'p')
  kom.setAttribute('role','status')
- let lista,admin,tekstZgody,zajete=false
+ const soul=document.documentElement.dataset.soul?await import('./soul-city.mjs'):null
+ let moje,lista,admin,tekstZgody,zajete=false
  async function pobierz(){
   const v=await api('udzialUlica',{op:'plan'})
-  lista=v.ulice;admin=v.admin;tekstZgody=v.tekst
+  moje=v.moje;lista=v.ulice;admin=v.admin;tekstZgody=v.tekst
  }
  function otworz(fn){
   if(!s.isConnected)return
@@ -274,7 +275,7 @@ export async function bulwar(root,api,medale){
    otworz(()=>u?szczegoly(u):plan())
    kom.textContent='Zapisano w laboratorium.'
   }catch(e){
-   kom.textContent=e.message==='409'?'Sprawdź wersję, termin i dostępność miejsca. Aktywnych zapisów o wspólnych terminach nie można łączyć.':'Nie potwierdzono operacji. Sprawdź dane i uprawnienia.'
+   kom.textContent=e.message==='409'?'Sprawdź wersję, termin i dostępność miejsca. Odśwież miasto przed ponowieniem.':'Nie potwierdzono operacji. Sprawdź dane i uprawnienia.'
    kom.scrollIntoView({block:'center'})
   }finally{ramka.inert=false;zajete=false}
  }
@@ -289,6 +290,10 @@ export async function bulwar(root,api,medale){
   const przyciski=el(n,'div','','uf-tools')
   const fab=lista.find(v=>v.id==='fabianka')
   if(fab)btn(przyciski,'Ulica Fabianka',()=>otworz(()=>szczegoly(fab))).className='uf-primary'
+  if(soul&&!admin){
+   const cel=lista.find(u=>u.id===(moje.nastepna??moje.domyslna))
+   el(n,'p',cel?'Następny bieg · '+cel.d.nazwa+' · '+stan(cel):'Brak wybranej ulicy. Udział jest dobrowolny.')
+  }
   if(admin&&lista.length<500)btn(przyciski,'＋ Dodaj ulicę',()=>edycja()).className='uf-primary'
   if(!lista.length){el(n,'p','Tutaj pojawi się pierwsza zatwierdzona ulica tego klubu.');return}
   panorama(n,lista,u=>otworz(()=>szczegoly(u)))
@@ -320,6 +325,7 @@ export async function bulwar(root,api,medale){
   const opis=el(ramka,'p',d.opis)
   opis.className='uf-lead'
   el(ramka,'p',d.organizator+' · '+d.start+' – '+d.koniec+' · '+d.aktywnosc+' · limit dzienny '+km(d.limitM))
+  if(soul&&!admin)soul.kierunek(ramka,u,moje,wykonaj)
   const akcje=el(ramka,'div','','uf-tools')
   if(admin){
    if(!['zamknięta','archiwum'].includes(u.status)&&id!=='fabianka')btn(akcje,'Edytuj ulicę',()=>edycja(u))
@@ -332,7 +338,7 @@ export async function bulwar(root,api,medale){
   }else if(u.moj)btn(akcje,'Wycofaj zgodę na tę ulicę',()=>wykonaj({op:'wyjdz',id}))
   else if(u.stan==='otwarta'){
    const l=el(akcje,'label'),c=el(l,'input');c.type='checkbox';l.append(' '+d.nazwa+' · '+tekstZgody)
-   el(akcje,'p','Liczą się także wcześniejsze biegi w terminie tej inicjatywy. W próbie można mieć jeden zapis na pokrywające się terminy.')
+   el(akcje,'p',soul?'Pierwsza ulica staje się domyślna i może objąć wcześniejsze biegi z jej okresu. Jeden bieg wspiera jedną ulicę.':'Liczą się także wcześniejsze biegi w terminie tej inicjatywy. W próbie można mieć jeden zapis na pokrywające się terminy.')
    const b=btn(akcje,'Dołącz do ulicy',()=>wykonaj({op:'dolacz',id,wersja,zgoda:c.checked}))
    b.disabled=true;c.onchange=()=>{b.disabled=!c.checked}
   }
@@ -350,6 +356,7 @@ export async function bulwar(root,api,medale){
    btn(kontrola,podglad?'Wróć do wyniku':'Obejrzyj ukończoną ulicę',()=>{rysuj(!podglad);sekcja.scrollIntoView({block:'start'})})
   }
   rysuj(false)
+  if(soul){soul.swieto(ramka,u,barwy[d.styl]);soul.redakcja(ramka,u,admin,wykonaj)}
   const h=el(ramka,'details');el(h,'summary','Historia rozwoju i zmian')
   for(const z of u.historia)el(h,'p','v'+z.wersja+' · '+new Date(z.kiedy).toLocaleDateString('pl-PL')+' · '+z.stan+' · '+({utworzenie:'utworzenie',edytuj:'edycja',zatwierdz:'zatwierdzenie',zamknij:'zamknięcie',wznow:'wznowienie',pauza:'wstrzymanie udziału',archiwizuj:'archiwizacja'})[z.op]+(z.pola?.length?' · '+z.pola.join(', '):''))
   const a=el(ramka,'details');el(a,'summary','Wspólne osiągnięcia · '+(u.metry===null?'brak jawnego wyniku':u.etapy.length+' / 8'))

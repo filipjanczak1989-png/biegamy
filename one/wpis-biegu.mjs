@@ -20,7 +20,7 @@ export function wpisReczny(d,wersja,{el,przycisk,api,odswiez}){
     x.step=krok
     return x
   }
-  const dzis=new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
+  const dzis=document.documentElement.dataset.soul||new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
   const data=input('Data biegu','date','2000-01-01',dzis)
   data.value=dzis
   const godzina=input('Start biegu','time','00:00','23:59',60)
@@ -35,6 +35,11 @@ export function wpisReczny(d,wersja,{el,przycisk,api,odswiez}){
   for(const [wartosc,nazwa] of [['','Z planu albo dopiszę później'],...BIEGI.map(x=>[x,x])])el(rodzaj,'option',nazwa).value=wartosc
   const nagrody=el(el(pole,'label','Po zapisie sprawdź odznaki i mój wkład w Miasto Dobra '),'input')
   nagrody.type='checkbox'
+  if(document.documentElement.dataset.soul){
+    nagrody.checked=true
+    const a=el(pole,'button','Wybierz ulicę przed biegiem');a.type='button'
+    a.onclick=()=>api.soul?.idz('Miasto Dobra')
+  }
   const decyzja=el(pole,'div')
   decyzja.setAttribute('aria-live','polite')
   r.oninput=()=>decyzja.replaceChildren()
@@ -63,6 +68,13 @@ export function wpisReczny(d,wersja,{el,przycisk,api,odswiez}){
           const raport=przed&&!w.powtorzenie&&await ui.podsumuj(api,przed,{utc,metry,powtorzenie:w.powtorzenie},start+' · '+km(metry)+' · '+czas(czasBiegu)).catch(()=>null)
           if(nagrody.checked&&!pole.isConnected)return
           await odswiez()
+          if(raport&&api.soul){
+            const s=document.createElement('section')
+            s.className='so-karta'
+            document.querySelector('main').prepend(s)
+            await (await import('./miasto/kronika.mjs')).powrot(s,api.soul,raport.biegId).catch(()=>s.remove())
+            s.scrollIntoView()
+          }
           if(raport)await ui.wynik(document.querySelector('main'),raport).catch(()=>{})
           if(nagrody.checked&&!raport&&!w.powtorzenie)return 'Bieg zapisany. Sprawdź odznaki i wkład w swoich zakładkach.'
           return w.powtorzenie?'Ten bieg jest już w dzienniku.':'Zapisano ręczny wpis biegu.'

@@ -18,7 +18,7 @@ export function profil(root,zestaw,sport){
  for(const b of wybrane){ikona(p,b,96);el(p,'strong',b.name)}
 }
 async function charakter(api){
- if(!api||!globalThis.document?.documentElement||!document.documentElement.hasAttribute('data-czeslaw'))return null
+ if(globalThis.document?.documentElement?.classList?.contains('so-cicho')||!api||!globalThis.document?.documentElement||!document.documentElement.hasAttribute('data-czeslaw'))return null
  try{return (await api('czeslawPamiec',{})).sposob}catch{return null}
 }
 export function slowa(id,sposob){
@@ -26,18 +26,37 @@ export function slowa(id,sposob){
  const zdanie=({pierwsza_5tka:'Pierwsza piątka za Tobą!',dystans_1000:'Tysiąc kilometrów w nogach!',maratonczyk:'Masz swój maraton.',half_marathon:'Półmaraton w kolekcji!',miasto:'Razem domknęliście wirtualną ulicę.'})[id]||'Ten moment należy do Ciebie.'
  return 'Wiesław · '+zdanie+(sposob.krotko?'':sposob.zarty?id==='dystans_1000'?' Jeszcze trochę i zapytam o paszport.':' I gdzie ja teraz powieszę mój stoper?':' Zatrzymaj tę chwilę. Daj sobie też czas na odpoczynek.')
 }
-function obrot(p,b){
+function obrot(p,b,h){
  const pok=el(p,'div','','bm-obrot'),pole=el(pok,'div','','bm-moneta')
  for(const tyl of [false,true]){
   const img=ikona(pole,b,420)
   if(tyl)img.src=obraz(b,'C',true)
   img.loading='eager'
  }
+ const rewers=el(p,'div','','so-rewers')
+ if(h?.stan==='ważna'){
+  el(rewers,'strong',b.name+' · '+data(h.czas))
+  el(rewers,'p',h.ocena?.opis||'Ważne przyznanie')
+  for(const z of h.decyzje||[])if(z.czas&&z.stan)el(rewers,'p',data(z.czas)+' · '+z.stan)
+ }
+ rewers.hidden=true
  const a=el(p,'div','','bm-akcje')
+ if(document.documentElement.dataset.soul)btn(a,'Powiększ',()=>{
+  const dialog=el(p,'dialog','','so-lupa')
+  const zamknij=btn(dialog,'Zamknij',()=>dialog.close())
+  const img=ikona(dialog,b,680)
+  img.alt=b.name;img.loading='eager'
+  let tyl=false
+  btn(dialog,'Obróć',()=>{tyl=!tyl;img.src=obraz(b,'C',tyl);podpis.hidden=!tyl})
+  const podpis=rewers.cloneNode(true);dialog.append(podpis)
+  dialog.onclose=()=>dialog.remove()
+  dialog.showModal();zamknij.focus()
+ })
  const suwak=el(el(a,'label','Obrót '),'input')
  Object.assign(suwak,{type:'range',min:0,max:360,value:0})
  const widok=el(a,'span','Awers')
  function ustaw(v){
+  rewers.hidden=!(v>90&&v<270)
   suwak.value=v
   pole.style.transform='rotateY('+suwak.value+'deg)'
   widok.textContent=v>90&&v<270?'Rewers · '+stempel(b).nr:'Awers'
@@ -56,6 +75,11 @@ export function ceremonia(p,lista,sposob,{powtorka=false,bieg='',wklad='',koniec
  el(s,'small',powtorka?' POWTÓRKA':' PO TRENINGU')
  if(bieg)el(s,'p',bieg)
  const tarcza=el(s,'div','','bm-blask')
+ if(document.documentElement.dataset.soul&&lista.length){
+  const rekord=lista.some(({b})=>/rekord|pb_run/.test(b.id))
+  tarcza.classList.add(rekord?'so-rekord':'so-debiut')
+  if(rekord)el(s,'strong','Rekord życiowy')
+ }
  for(const {b} of lista.slice(0,3))ikona(tarcza,b,270)
  for(const {b,h} of lista){
   el(s,'h2',b.name)
@@ -109,7 +133,7 @@ export function muzeum(root,zdobyte,ile,stan,api){
  function pokaz(b,h){
   panel.replaceChildren()
   const prawa=el(panel,'div')
-  obrot(prawa,b)
+  obrot(prawa,b,h)
   const lewa=el(panel,'div'),typ=stempel(b).typ
   el(lewa,'small',(h?.stan==='ważna'?data(h.czas):'WZÓR')+'   /   '+rzadkosc(b)+' · '+metale[typ-1])
   el(lewa,'h2',b.name)
@@ -197,7 +221,7 @@ export async function podsumuj(api,przed,w,bieg){
  const pozycja=udzial&&m.wklad?.pozycje.find(a=>a.id===b.id&&a.brutto===w.metry)
  const wk=pozycja?'Z tego biegu · '+km(pozycja.metry)+' dla '+m.udzial.nazwa:''
  const koniec=wk&&pozycja.metry>0&&przed.m.ulica?.metry!=null&&przed.m.ulica.metry<m.ulica?.celM&&m.ulica.metry>=m.ulica.celM
- return {nowe,m,wk,bieg,koniec,sposob:await charakter(api)}
+ return {nowe,m,wk,bieg,biegId:b.id,koniec,sposob:await charakter(api)}
 }
 export async function wynik(root,{nowe,m,wk,bieg,koniec,sposob}){
  if(!nowe.length&&!wk)return

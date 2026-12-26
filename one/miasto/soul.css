@@ -1,0 +1,65 @@
+:root[data-soul] main{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+:root[data-soul] :where(input,textarea,select,button,summary){scroll-margin-block:110px}
+:root[data-soul] .so-pas{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
+:root[data-soul] main .so-pas button{min-height:44px;padding:10px 13px;border-radius:20px}
+:root[data-soul] .so-karta{
+ --fg:#fff5df;--line:#59717a;--tile:#102f40;--accent:#ffa370;
+ container-type:inline-size;position:relative;isolation:isolate;color:var(--fg);color-scheme:dark;
+ background:repeating-radial-gradient(ellipse at 115% -18%,transparent 0 29px,#ffbb7419 30px 31px,transparent 32px 38px),linear-gradient(140deg,#123948,#081824 74%);
+ padding:clamp(16px,3vw,34px);border:1px solid var(--line);border-radius:24px;
+ margin:14px auto;line-height:1.55;scroll-margin-top:104px;overflow-wrap:anywhere;min-width:0;max-width:1080px
+}
+:root[data-soul]:has(#ds-jasny:checked) .so-karta{--fg:#102335;--tile:#fff9ed;--line:#719598;--accent:#943213;color-scheme:light;background:repeating-radial-gradient(ellipse at 110% -10%,transparent 0 30px,#a55b2924 31px 32px,transparent 33px 40px),linear-gradient(128deg,#fff7df,#d5eeeb)}
+:root[data-soul] body main .so-karta :is(h2,h3,p,strong,span,legend,summary,label,small){color:var(--fg)!important;letter-spacing:normal}
+:root[data-soul] body main .so-karta :is(small,a){color:var(--accent)!important;font-weight:750}
+:root[data-soul] body main .so-karta h2{font:400 clamp(38px,9cqw,76px)/1 var(--naglowek);margin:14px 0;text-transform:uppercase}
+.so-karta p:empty{display:none}
+.so-karta p{margin:10px 0}
+.so-karta label{display:block;margin:10px 0}
+.so-karta fieldset{border:1px solid var(--line);border-radius:16px;min-width:0;margin:12px 0}
+:root[data-soul] body main .so-karta :is(button,input,select,textarea){
+ color:var(--fg)!important;background:var(--tile)!important;min-height:44px;min-width:0;max-width:100%;
+ font:inherit;font-weight:600;border:1px solid var(--line);border-radius:12px;padding:9px 13px;white-space:normal
+}
+:root[data-soul] body main .so-karta :is(button.so-akcja,button:hover){background:#ff985b!important;color:#111e29!important}
+:root[data-soul] main .so-karta .so-check{display:inline-flex;align-items:center;gap:8px;margin:2px 14px 2px 0;cursor:pointer}
+.so-karta input[type=checkbox]{width:21px;accent-color:#ff8c47;flex:none}
+.so-karta :is(select,textarea){display:block;width:100%;margin-top:5px}
+.so-karta :is(summary,button){cursor:pointer}
+.so-karta summary{min-height:44px;padding:10px 0}
+.so-wieslaw{width:clamp(72px,23cqw,166px);aspect-ratio:1;object-fit:cover;float:right;margin:4px 0 6px 12px;border-radius:50%;border:3px solid #ff974e;background:#fa843b}
+:root[data-soul] .so-karta :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+:root[data-soul] .so-lista{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,274px),1fr));gap:12px}
+:root[data-soul] .so-lista article{background:var(--tile);border-left:4px solid #fa8941;border-radius:12px;padding:14px;min-width:0;margin:0}
+:root[data-soul] body main .so-wynik{font:400 clamp(48px,12cqw,100px)/1 var(--naglowek);font-variant-numeric:tabular-nums}
+:root[data-soul] .so-karta canvas{width:100%;height:auto}
+:root[data-soul].so-cicho :is(.w-obecnosc,.s4-kontakt,.so-wieslaw){display:none!important}
+:root[data-soul].so-lekko main *{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media(max-width:620px){
+ :root[data-soul] main :is(input:not([type=checkbox]),textarea,select){font-size:16px!important}
+ :root[data-soul] main .so-pas button{flex:1 1 43%}
+ :root[data-soul] header{position:static}
+ :root[data-soul] main .so-karta{scroll-margin-top:6px}
+}
+:root[data-soul].so-cicho main .s4-brief{display:none!important}
+:root[data-soul] .so-lupa{color:#fff7e2;background:#10293b;max-width:92vw;max-height:90dvh;border:1px solid #ee9b56;border-radius:22px}
+.so-lupa::backdrop{background:#07121ede}
+:root[data-soul] .so-lupa img{display:block;width:min(70vw,58vh,650px);height:auto;margin:auto}
+.so-rewers{padding:10px;border-left:3px solid #fb8444}
+.so-swieto input{display:block;width:100%;accent-color:coral}
+.uf-siec details img{max-width:100%;max-height:300px;display:block}
+@media(prefers-reduced-motion:no-preference){
+ .so-debiut img{animation:odznaczenie 1.15s ease-out both}
+ .so-rekord img{animation:rekordSoul 1.45s ease-out both}
+ @keyframes odznaczenie{from{transform:rotateY(100deg) scale(.8);opacity:0}to{transform:none;opacity:1}}
+ @keyframes rekordSoul{from{transform:scale(.68) rotate(-12deg)}55%{filter:drop-shadow(0 0 25px #ffbe64);transform:scale(1.05)}to{transform:none}}
+}
+:root[data-soul] main>.so-scena,:root[data-soul] main>.so-pas,:root[data-soul] main>.so-karta{width:100%;min-width:0}
+.so-scena:empty{display:none}
+:root[data-soul] body main .so-start .so-pas{display:inline-flex;margin-right:10px}
+:root[data-soul] body main .so-start .so-pas button{flex:auto}
+@container (min-width:620px){
+ .so-start fieldset{max-width:70%}
+ .so-start label:has(select){max-width:67%}
+ .so-start .so-wieslaw{width:clamp(150px,24cqw,248px);shape-outside:circle(50%)}
+}
