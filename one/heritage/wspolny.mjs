@@ -602,7 +602,9 @@ export async function wspolny(typ,{wpis:szukany,root,el,przycisk,lista,api,dalej
     if(stan.nastepna)przycisk(pasek,'Następna strona',()=>otworz({szukaj,po:stan.nastepna}))
   }
   function wyszukaj(){
-    const r=el(root,'div','','wiersz')
+    const p=root.pf&&typ==='Społeczność'?el(root,'details','','pf-more'):root
+    if(p!==root){el(p,'summary','Szukaj wpisów');p.open=!!szukaj}
+    const r=el(p,'div','','wiersz')
     const poleFiltra=pole(r,kategoria==='osoby'?'Szukaj osób':'Szukaj wpisów',szukaj)
     poleFiltra.type='search'
     poleFiltra.maxLength=64
@@ -649,8 +651,10 @@ export async function wspolny(typ,{wpis:szukany,root,el,przycisk,lista,api,dalej
     return
   }
   if(typ==='Profil'){
-    if(!przed)await wizytowka(root,stan,odznaki,{api,wykonaj},idz)
-    const u=el(root,'article')
+    const ustawienia=root.pf&&ja?el(root,'details','','pf-more'):root
+    if(ustawienia!==root)el(ustawienia,'summary','Mój profil i widoczność')
+    if(!przed)await wizytowka(ustawienia,stan,odznaki,{api,wykonaj},idz)
+    const u=el(ustawienia,'article')
     u.dataset.ustawieniaProfilu=''
     el(u,'h2',ja?'Ustawienia profilu':'Uzupełnij profil')
     if(ja)await zdjecie(u,{id:'@awatar',rodzaj:'tekst',nazwa:ja.nazwa,zdjecie:ja.awatarStan,fotoId:ja.awatarId},true)
@@ -727,6 +731,7 @@ export async function wspolny(typ,{wpis:szukany,root,el,przycisk,lista,api,dalej
     const osoby=el(root,'div','','sig-osoby')
     for(const o of stan.osoby)if(ja&&o!==ja){
       const a=el(osoby,'article')
+      a.pfOsoba=o.id
       miniatura(a,o)
       el(a,'h3',o.nazwa)
       odznakiProfilu(a,o)
@@ -769,7 +774,9 @@ export async function wspolny(typ,{wpis:szukany,root,el,przycisk,lista,api,dalej
   if(!ja)pusty(root,{znak:'ludzie',tytul:'Zacznij od uzupełnienia profilu.',tekst:'Wybierzesz nazwę i to, kto Cię widzi. Domyślnie nikt.',akcje:[['Uzupełnij profil',()=>idz('Profil')]]},przycisk)
   if(ja&&!stan.mozePisac)el(root,'p','Publikowanie jest niedostępne. Sprawdź, czy w dzienniku masz kwalifikującą się aktywność o dystansie co najmniej 1 km.','uwaga')
   if(ja&&stan.mozePisac){
-    const wpis=el(root,'article')
+    const nowy=root.pf?el(root,'details','','pf-more'):root
+    if(root.pf)el(nowy,'summary','Napisz coś znajomym')
+    const wpis=el(nowy,'article')
     const poleWpisu=pole(wpis,'Nowy wpis')
     poleWpisu.maxLength=280
     const odbiorcy=lista(wpis,'Widoczność wpisu',[['prywatny','Tylko ja'],['znajomi','Znajomi'],['publiczny','Organizacja']])
@@ -779,6 +786,7 @@ export async function wspolny(typ,{wpis:szukany,root,el,przycisk,lista,api,dalej
     szuflada.prepend(Object.assign(document.createElement('summary'),{textContent:'Pokaż znajomym swój trening'}))
     wybor.className='treningi-hv'
     wybor.setAttribute('aria-label','Treningi do udostępnienia')
+    if(root.pf?.udostepnij){szuflada.open=true;delete root.pf.udostepnij}
     const format=new Intl.DateTimeFormat('pl-PL',{timeZone:'Europe/Warsaw',weekday:'short',day:'numeric',month:'long'})
     async function treningi(po=null){
       let sport
@@ -791,7 +799,7 @@ export async function wspolny(typ,{wpis:szukany,root,el,przycisk,lista,api,dalej
         return
       }
       wybor.replaceChildren()
-      if(!po&&sport.biegi.length<=3)szuflada.open=true
+      if(!root.pf&&!po&&sport.biegi.length<=3)szuflada.open=true
       if(po)przycisk(wybor,'Najnowsze treningi',()=>treningi())
       for(const b of sport.biegi){
         const a=el(wybor,'details')
@@ -808,13 +816,29 @@ export async function wspolny(typ,{wpis:szukany,root,el,przycisk,lista,api,dalej
     }
     await treningi()
   }
-  if(!stan.wpisy.length)pusty(root,{znak:'wiadomosc',tytul:'Brak widocznych wpisów.',tekst:szukaj?'Zmień szukane słowo.':'Zobaczysz tu wpisy znajomych i organizacji.'},przycisk)
+  if(!stan.wpisy.length&&(!root.pf||ja))pusty(root,{znak:'wiadomosc',tytul:'Brak widocznych wpisów.',tekst:szukaj?'Zmień szukane słowo.':'Zobaczysz tu wpisy znajomych i organizacji.',akcje:root.pf?[['Znajdź znajomych',()=>idz('Profil')]]:[]},przycisk)
+  const osoba=(a,o)=>{
+    if(!root.pf||o.autor===stan.kto)return
+    przycisk(a,'Profil · '+o.nazwa,async()=>{
+      await idz('Profil')
+      const profil=[...root.querySelectorAll('.sig-osoby article')].find(x=>x.pfOsoba===o.autor)
+      if(!profil)return 'Wyszukaj osobę po nazwie. Widoczność profilu mogła się zmienić.'
+      profil.tabIndex=-1;profil.focus();profil.scrollIntoView({block:'center'})
+    })
+  }
   let wybrany
+  const wskazany=szukany??root.pf?.wpis
+  if(root.pf)delete root.pf.wpis
   for(const w of stan.wpisy){
     const a=el(root,'article')
     if(w.id===szukany&&w.autor===stan.kto&&!w.ukryty)wybrany=a
+    if(root.pf){
+      a.classList.add('pf-post')
+      if(w.id===wskazany)a.dataset.wybrany=''
+    }
     miniatura(a,w)
     el(a,'h3',w.nazwa)
+    osoba(a,w)
     if(Number.isFinite(w.kiedy))el(a,'small',dzienSlowem(w.kiedy))
     el(a,'p',w.tresc)
     await zdjecie(a,w,w.autor===stan.kto)
@@ -842,6 +866,7 @@ export async function wspolny(typ,{wpis:szukany,root,el,przycisk,lista,api,dalej
       const sekcja=el(a,'div')
       for(const k of dane){
         el(sekcja,'p',k.nazwa+' · '+k.tresc)
+        osoba(sekcja,k)
         if(k.autor===stan.kto||w.autor===stan.kto)akcja(sekcja,'Usuń komentarz','usunKomentarz',w.id,()=>({komentarz:k.id}))
         if(k.autor!==stan.kto&&ja&&stan.mozePisac)zglos(sekcja,w.id,k.id)
       }
@@ -855,8 +880,10 @@ export async function wspolny(typ,{wpis:szukany,root,el,przycisk,lista,api,dalej
     }
     komentarze(w.komentarze,w.dalej)
     if(!w.ukryty&&ja&&stan.mozePisac){
-      const k=pole(a,'Komentarz')
-      akcja(a,'Dodaj komentarz','komentarz',w.id,()=>({tresc:k.value}),[k])
+      const komentarz=root.pf?el(a,'details'):a
+      if(root.pf)el(komentarz,'summary','Skomentuj')
+      const k=pole(komentarz,'Komentarz')
+      akcja(komentarz,'Dodaj komentarz','komentarz',w.id,()=>({tresc:k.value}),[k])
     }
   }
   strony()

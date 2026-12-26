@@ -8,7 +8,7 @@ let tutaj=pokaz
 // Żadnej kopii DOM, wyników, formularzy, poleceń zapisu ani treści rozmów.
 const powroty=new Map()
 function zapamietajWidok(otworz){
-  if(lokalny||!sesja||!globalThis.history?.pushState)return
+  if(lokalny||root.pf||!sesja||!globalThis.history?.pushState)return
   const klucz=crypto.randomUUID()
   if(!powroty.size){
     const dom=crypto.randomUUID()
@@ -20,7 +20,7 @@ function zapamietajWidok(otworz){
   if(powroty.size>40)powroty.delete(powroty.keys().next().value)
 }
 globalThis.addEventListener?.('popstate',e=>{
-  if(!sesja||lokalny||!powroty.size)return
+  if(!sesja||lokalny||root.pf||!powroty.size)return
   const nr=generacja,klucz=e.state?.one
   const wroc=()=>{
     if(nr!==generacja||history.state?.one!==klucz)return
@@ -1361,7 +1361,7 @@ async function importy(){
   przycisk(r,'To ten sam trening',()=>zmien('rozstrzygnij',{wersja,decyzja:'duplikat'},'Zachowano jeden trening.'),'glowny')
   przycisk(r,'To dwa treningi',()=>confirm(para.wpis.stan.aktywny?'Doliczyć drugi wpis mimo nakładania się czasu?':'Zachować drugi wpis jako osobny, nadal wycofany z raportu?')?zmien('rozstrzygnij',{wersja,decyzja:'osobny'},para.wpis.stan.aktywny?'Doliczono drugi wpis w próbie.':'Zachowano osobny wpis poza raportem.'):null)
 }
-async function pokaz(){
+async function pokaz(widokStartowy){
   wyczysc()
   tutaj=pokaz
   if(lokalny){
@@ -1460,6 +1460,16 @@ async function pokaz(){
     await wejscie({root,k,t,api,wykonaj,pokaz,sekcja,studioOs,lista,przycisk})
   }
   if(beta&&['trener','zawodnik'].includes(t))el(root,'a','Co działa w Becie, a czego jeszcze nie ma','centrum-link').href='/ograniczenia'
+  if(pelny&&t==='zawodnik'){
+    let prosto=false
+    try{prosto=sessionStorage.getItem('one-uklad')==='dzien'}catch{}
+    przycisk(pasek,prosto?'Układ tygodnia':'Układ dnia',async()=>{
+      try{sessionStorage.setItem('one-uklad',prosto?'tydzien':'dzien')}
+      catch{return 'Przeglądarka nie pozwala zapisać ustawienia w tej karcie.'}
+      await pokaz()
+    })
+    if(prosto) (await import('./pierwsze.mjs')).start({root,nav:skroty,pokaz,api,wykonaj,przycisk,sekcja,signal:nasluch.signal,doJa:widokStartowy==='Ja'})
+  }
 }
 let nasluch
 async function obserwuj(sygnal){

@@ -43,7 +43,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   const dalej=()=>otworz(przed)
   root.replaceChildren()
   const pasek=el(root,'div','','wiersz')
-  przycisk(pasek,typ==='Wiesław'?'Wróć':cel||['Poranny przegląd','Zespół','Zgłoszenia bólu','Porównanie zawodników','Warsztat planów','Rozmowy','Zawody'].includes(typ)||typ==='Kalendarz'&&root.dataset.rola!=='zawodnik'?'Wróć do planowania':'Wróć do tygodnia',pokaz)
+  przycisk(pasek,typ==='Wiesław'?'Wróć':cel||['Poranny przegląd','Zespół','Zgłoszenia bólu','Porównanie zawodników','Warsztat planów','Rozmowy','Zawody'].includes(typ)||typ==='Kalendarz'&&root.dataset.rola!=='zawodnik'?'Wróć do planowania':root.pf?'Dzisiaj':'Wróć do tygodnia',pokaz)
   if(skad)przycisk(pasek,'Wróć · '+skad.typ,()=>otworzZ(skad.typ,skad.cel,{od:skad.od,skad:skad.skad,powrot:skad}))
   if(typ!=='Odznaki')przycisk(pasek,'Odśwież widok',dalej)
   // Wiesław jest dostępny z miejsca, w którym człowiek pracuje: plan tygodnia, dziennik treningów, profil sportowy i panel trenera.
@@ -54,11 +54,12 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   if(cel&&['Plan i wykonanie','Dziennik treningów','Profil sportowy','Forma i analiza'].includes(typ)&&document.documentElement.hasAttribute('data-czeslaw'))przycisk(pasek,'Zapytaj Wiesława o zawodnika',()=>idz('Wiesław',cel))
   root.dataset.ekran=typ
   el(root,'h1',typ)
+  if(root.pf)(await import('./pierwsze.mjs')).zakladki(root,typ)
   if(!cel&&document.documentElement.hasAttribute('data-czeslaw'))void import('./widok-obecnosci.mjs').then(m=>m.obecnosc(typ,{root,el,przycisk,api},idz)).catch(()=>{})
   const rozszerzony=document.documentElement.hasAttribute('data-heritage'),beta=document.documentElement.hasAttribute('data-beta')
   if(rozszerzony&&!cel){
     const o=await import('./widok-osoby.mjs')
-    if(o.LUDZIE.includes(typ))o.przejscia(root,typ,{wykonaj},t=>widok(t,null,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,generator,doWorld,studio,skad}))
+    if(o.LUDZIE.includes(typ)&&!(root.pf&&['Profil','Społeczność','Cele'].includes(typ)))o.przejscia(root,typ,{wykonaj},t=>widok(t,null,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,generator,doWorld,studio,skad}))
   }
   if(beta&&['Starty','Starty zawodnika'].includes(typ)){
     await (await import('./widok-startow.mjs')).widokStartow(cel,{root,el,przycisk,lista,api},generator)

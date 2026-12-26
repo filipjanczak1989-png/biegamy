@@ -96,6 +96,7 @@ export async function powrot(s,{api,port,idz,lista,przycisk},id=null){
  const akcje=el(s,'div','','so-pas')
  btn(akcje,'Analiza',()=>idz('Forma i analiza'))
  btn(akcje,'Osiągnięcia',()=>idz('Odznaki'))
+ if(s.closest('main.pf'))btn(akcje,'Miasto Dobra',()=>idz('Miasto Dobra'))
  btn(akcje,'Wpis w dzienniku',()=>idz('Dziennik treningów'))
  const ocena=el(s,'div')
  async function odczyt(){

@@ -42,10 +42,11 @@ export async function miasto(t,n=5,katalogProby=null,zweryfikowane,soul=false,gr
  return {s,ja,admin,g}
 }
 if(process.argv[1]===import.meta.filename)test('Miasto · syntetyczne organizacje',async t=>{
- const identity=process.argv[2]==='identity'
+ const odbior=process.argv[2]==='produkt'
+ const identity=odbior||process.argv[2]==='identity'
  const n=identity?5:Number(process.argv[2]||5)
  if(![1,5,10,20,100,500].includes(n))throw Error('Do wyboru 1, 5, 10, 20, 100 lub 500')
- const dir=join(homedir(),'.biegamy-lab',identity?'identity-v1':'soul-v1-'+n)
+ const dir=join(homedir(),'.biegamy-lab',odbior?'produkt-v1':identity?'identity-v1':'soul-v1-'+n)
  mkdirSync(dir,{recursive:true,mode:0o700})
  const nowa=!existsSync(join(dir,'gotowe'))
  const {s,ja,admin}=await miasto(t,n,dir,null,true,0,identity)
@@ -54,6 +55,21 @@ if(process.argv[1]===import.meta.filename)test('Miasto · syntetyczne organizacj
   if(nowa&&a.ulice[0].metry!==86000)throw Error('Wymagana próba 86 km')
  }
  await s.her(ja,{typ:'sport'})
+ if(odbior&&nowa){
+   // Wyłącznie konta fikcyjne utworzone powyżej, przez ten sam port co w przeglądarce.
+   const para=[]
+   for(const [konto,nazwa] of [['id10','Filip'],['id11','Kasia']]){
+     const u=await s.zaloguj(konto,'bm','zawodnik')
+     const {kto}=await s.her(u,{typ:'profil',klucz:'profil',nazwa,widok:'publiczny'})
+     const dane=await s.ok('udzialUlica',{op:'id-czytaj'},u)
+     await s.ok('udzialUlica',{op:'id-zapisz',wersja:dane.wersja,profil:{...dane.profil,alias:nazwa}},u)
+     para.push({u,kto})
+   }
+   const [f,k]=para
+   await s.her(f.u,{typ:'zapros',klucz:'razem',id:k.kto})
+   await s.her(k.u,{typ:'akceptuj',klucz:'zgoda',id:f.kto})
+   await s.her(k.u,{typ:'post',klucz:'rozgrzewka',widok:'znajomi',tresc:'W sobotę wracam na leśną pętlę. Kto biegnie ze mną?'})
+ }
  console.log(s.adres()+'/')
  console.log('Ulica Fabianka · dane syntetyczne · '+n+' ulic. Ctrl+C kończy próbę.')
  await new Promise(resolve=>process.once('SIGINT',resolve))

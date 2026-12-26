@@ -18,7 +18,8 @@ export async function otworz({scena,pas,api,port,idz}){
  scena.replaceChildren()
  const root=el(scena,'section','','bi'),head=box(root,'head')
  el(head,'strong','BiegaMy  /  IDENTITY')
- btn(head,'Wróć',()=>{root.remove();pas.scrollIntoView()})
+ const prosto=scena.closest('main')?.pf
+ if(!prosto)btn(head,'Wróć',()=>{root.remove();pas.scrollIntoView()})
  const info=el(root,'p');info.setAttribute('role','status')
  const mobil=box(root,'mobile'),nav=box(root,'nav'),main=box(root,'main')
  let d,p,m,sport,plan,widok=0,nr=0,foty={},wyborMobilny
@@ -467,16 +468,20 @@ export async function otworz({scena,pas,api,port,idz}){
   nr=i;p={...d.profil};wyborMobilny.selectedIndex=i
   info.textContent=''
   main.replaceChildren()
-  Array.from(nav.children).forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
+  Array.from(nav.children).forEach((b,j)=>{if(b.tagName==='BUTTON')b.setAttribute('aria-pressed',(prosto?[0,2,3,5,6][j]:j)===i)})
   strony[i][1](main)
-  root.scrollIntoView({block:'start'})
+  if(!prosto||i)root.scrollIntoView({block:'start'})
  }
  try{
   info.textContent='Otwieram historię…'
   await pobierz();await zdjecia()
   wyborMobilny=wybor(mobil,'Rozdział',strony.map(x=>x[0]))
   wyborMobilny.onchange=()=>render(wyborMobilny.selectedIndex)
-  for(const [i,[n]] of strony.entries())btn(nav,n,()=>render(i))
+  if(prosto){
+    root.classList.add('bi-prosto')
+    for(const i of [0,2,3,5,6])btn(nav,strony[i][0],()=>render(i))
+    nav.append(mobil)
+  }else for(const [i,[n]] of strony.entries())btn(nav,n,()=>render(i))
   el(root,'small',d.archiwum.length?'Próba • One oraz syntetyczne archiwum do listopada 2026. Rekordy i medale tylko z One.':'Próba • wpisy z dziennika One')
   render(0)
  }catch(e){blad(e)}

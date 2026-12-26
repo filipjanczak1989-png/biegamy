@@ -43,7 +43,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
   // Odprawa: co dziś ważne, zanim padnie pierwsze pytanie. Nie jest częścią rozmowy i nie jest zapisywana.
   if(start.odprawa){
     const o=el(kto,'details','','cz-odprawa')
-    o.open=globalThis.matchMedia?.('(min-width:900px)').matches??false
+    o.open=!root.pf&&globalThis.matchMedia?.('(min-width:900px)')?.matches===true
     el(o,'summary','Dzisiejsza odprawa')
     o.dataset.odprawa=start.osobowosc
     el(o,'b',start.odprawa.powitanie)
@@ -210,7 +210,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
   // Propozycje: to jedyne miejsce, w którym Wiesław może cokolwiek zmienić, i zawsze rękami człowieka.
   const czekajace=el(czat,'section','','cz-propozycje')
   const pisz=el(czat,'div','','cz-pisz'),skroty=el(pisz,'div','','cz-skroty')
-  for(const p of start.podpowiedzi)przycisk(skroty,p,()=>pytaj(p))
+  for(const p of start.podpowiedzi.slice(0,root.pf?3:undefined))przycisk(skroty,p,()=>pytaj(p))
   const opis=el(pisz,'label'),pole=el(opis,'input')
   el(opis,'span','Pytanie do Wiesława')
   opis.prepend(opis.lastChild)
@@ -254,7 +254,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
       }
       const wiersz=el(blok,'div','','wiersz')
       przycisk(wiersz,'Zatwierdź',decyzja('czeslawZatwierdz'),'glowny')
-      przycisk(wiersz,'Odrzuć',decyzja('czeslawOdrzuc'))
+      przycisk(wiersz,root.pf?'Zostaw bez zmian':'Odrzuć',decyzja('czeslawOdrzuc'))
     }
     if(obok)el(czekajace,'p','Na decyzję czekają też propozycje o innych zawodnikach · '+obok+'. Zobaczysz je w rozmowie o zespole.','sub')
   }
@@ -385,5 +385,15 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
     el(kto,'p','Zmienisz je też jednym zdaniem, na przykład „mów krócej”.','wi-pamiec')
   }
   // Osoba przyszła tu z podpowiedzi na innym ekranie: pytanie, które z niej wynika, pada od razu.
+  if(root.pf){
+    pole.placeholder='Zapytaj Wiesława…'
+    zacheta.remove()
+    const opcje=el(czat,'details','','pf-more')
+    el(opcje,'summary','Ustawienia rozmowy i prywatność')
+    opcje.append(stopka)
+    for(const x of okno.querySelectorAll('.wi-styl,.wi-pamiec,.cz-pamiec'))opcje.append(x)
+    const glos=globalThis.BM_GLOS_LOKALNY
+    if(glos?.zamontuj)glos.zamontuj({miejsce:el(pisz,'div'),pole,rozmowa,signal:root.pf.signal})
+  }
   if(pytanie)await pytaj(pytanie)
 }

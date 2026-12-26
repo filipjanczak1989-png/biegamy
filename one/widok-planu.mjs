@@ -90,7 +90,9 @@ export function edytorJednostki(r,w,typy,{el,lista,przycisk}){
 // Plan trenera i własny plan zawodnika w jednym tygodniu, z tym, co z niego zostało zrobione.
 export async function widokPlanu(cel,{root,el,przycisk,lista,api,pozycja={}},otworzDziennik,odDnia=null,otworz=null){
   const zakres=cel?{cel}:{}
-  el(root,'p',cel?'Plan i jego wykonanie. Własne treningi zawodnika widzisz od chwili, gdy dał Ci zgodę na plan. Brak danych nie oznacza opuszczonego treningu.':
+  const prosto=!!root.pf&&!cel
+  let wybor=odDnia
+  if(!prosto)el(root,'p',cel?'Plan i jego wykonanie. Własne treningi zawodnika widzisz od chwili, gdy dał Ci zgodę na plan. Brak danych nie oznacza opuszczonego treningu.':
     'Twój kalendarz: plan od trenera, własne treningi, starty, zajęcia i rezerwacje w studiu. Trening możesz przesunąć, skopiować, oznaczyć jako zrobiony albo dopisać własny. Trener nie jest do tego potrzebny.')
   const belka=el(root,'div','','wiersz'),blad=el(root,'p'),spis=el(root,'div'),raport=el(root,'section','','zapis')
   blad.setAttribute('role','status')
@@ -253,7 +255,13 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api,pozycja={}},otw
       if(karta){karta.tabIndex=-1;karta.focus();karta.scrollIntoView({block:'center'})}
     })
     if(kalendarz)miesiac(spis,{od:t.od,k:kalendarz,siatka:spis,opisz:opisWpisu,doTygodnia:pon=>{od=pon;return pokaz()}},{el,przycisk,api})
+    const wybierz=dzien=>{
+      wybor=dzien
+      for(const d of siatka.children)d.hidden=d.dataset.dzien!==dzien
+      for(const [i,b] of [...pas.querySelectorAll('button')].entries())b.setAttribute('aria-pressed',String(dodaj(t.od,i)===dzien))
+    }
     const pas=pasTygodnia(spis,t,dzien=>{
+      if(prosto)return wybierz(dzien)
       // Dzień, który już widać, nie ma dokąd się przewinąć. Ramka i fokus pokazują, że kliknięcie trafiło.
       const cel=spis.querySelector('[data-dzien="'+dzien+'"]')
       cel.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})
@@ -285,10 +293,46 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api,pozycja={}},otw
       for(const w of (t.dawne??[]).filter(x=>x.data===dzien))el(d,'p','Z wcześniejszej współpracy · '+opis(w)+(w.wykonano===undefined?'':' · wykonano '+km(w.wykonano)),'sub')
       if(!j.length&&!poza.length&&!obok.length)el(d,'p','Bez planu i bez wpisów.','sub')
     }
+    if(prosto){
+      spis.classList.add('pf-selected')
+      for(const d of siatka.children){
+        const dzien=d.dataset.dzien
+        const wpisy=[...t.pozaPlanem.filter(w=>w.dzien===dzien),...t.jednostki.filter(x=>x.data===dzien).map(x=>x.wykonanie)].filter(w=>w?.id&&w.dostawca)
+        if(wpisy.length){
+          const obszar=el(d,'div')
+          const pokazWpisy=async()=>{
+            const {rozmowaZawodnika}=await import('./widok-treningow.mjs')
+            obszar.replaceChildren()
+            for(const {id,dostawca} of wpisy){
+              const r=await api('treningi',{id,dostawca})
+              const w=r.wpisy[0]
+              if(!w||w.dzien!==dzien||w.odcinki)continue
+              const blok=el(obszar,'section')
+              if(wpisy.length>1)el(blok,'h3',wpis(w))
+              rozmowaZawodnika(blok,w,pokazWpisy,{el,lista,przycisk,api},r.zdrowie,r.wgladTrenera)
+            }
+            if(!obszar.childElementCount)przycisk(obszar,'Szczegóły w dzienniku',otworzDziennik)
+          }
+          przycisk(obszar,'Samopoczucie i odpowiedzi trenera',pokazWpisy)
+        }
+        if(dzien<=t.dzis){
+          const b=el(d,'button','Zapisz aktywność')
+          b.onclick=()=>root.pf.dodaj(dzien)
+        }
+        const pytanie=el(d,'button','Zapytaj o dzień')
+        pytanie.onclick=async()=>{
+          await root.pf.idz('Wiesław')
+          const pole=root.querySelector('.cz-pisz input')
+          if(pole){pole.value='Co mam w planie '+dzien+'?';pole.focus()}
+        }
+        if(!t.sam)formularzWlasny(d,t,null,dzien)
+      }
+      wybierz([wybor,t.dzis].find(x=>x>=t.od&&x<=t.do)??t.od)
+    }
     if(kalendarz?.brakuje.length)el(spis,'p','Nie wczytano: '+kalendarz.brakuje.join(', ')+'. Odśwież widok za chwilę.','uwaga')
     if(t.sam&&!cel)el(spis,'p','Jesteś swoim trenerem lub trenerką. Plan zmienisz w kalendarzu, w roli trenera.')
     if(!cel&&!t.sam){
-      formularzWlasny(spis,t,null,t.dzis>=t.od&&t.dzis<=t.do?t.dzis:t.od)
+      if(!prosto)formularzWlasny(spis,t,null,t.dzis>=t.od&&t.dzis<=t.do?t.dzis:t.od)
       for(const j of t.odwolane??[]){
         const r=el(spis,'div','','linia')
         el(r,'span',dzienPl(j.data)+' · '+opis(j)+' · usunięty z planu')
