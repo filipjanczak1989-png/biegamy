@@ -111,6 +111,18 @@ test('cel w profilu próbnym obowiązuje wstecz do pierwszej zmiany, a lista tyg
   assert.deepEqual(tygodnie([],[]),[])
 })
 
+test('dwa treningi jednego dnia, plik i wpis ręczny: po zmianie trenera zawodnik widzi przy obu ten sam rodzaj co przedtem',async t=>{
+  const x=await swiat(t),{s,g}=x,ania=await x.wejdz('ania')
+  await s.her(ania,zatwierdzenie(await x.bieg('ania',ania,PON),'k1'))
+  await s.ok('zlecBieg',{cel:'ania',data:'2026-12-21',typ:'Długi bieg',metry:11800,id:null,wersja:1},await x.wejdz('piotr','trener'))
+  await s.ok('zapiszReczny',{utc:utc('2026-12-21T16:00:00Z'),metry:11800,czas:4000,wersja:1,potwierdzam:true},ania)
+  const rodzaje=async()=>(await s.ok('treningi',{},await x.wejdz('ania'))).wpisy.map(w=>[w.dostawca,w.rodzaj,w.skad??null]).sort()
+  const przed=await rodzaje()
+  assert.deepEqual(przed,[['fit','Interwały','plik'],['reczny','Długi','plan']])
+  g.zmienTrenera('ewa',{org:'bm',zawodnik:'ania',z:'piotr',na:'tola'})
+  assert.deepEqual(await rodzaje(),przed)
+})
+
 test('plany od poprzedniego trenera: zawodnik ma wszystkie, nowy trener żadnego, wykonanie nie miesza numerów',async t=>{
   const x=await swiat(t),{s,g}=x
   let ania=await x.wejdz('ania')

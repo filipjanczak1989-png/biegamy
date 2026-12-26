@@ -50,6 +50,18 @@ export function planZawodnika(db,{terminy,rozmowy,czesci=()=>[]}){
     return {trenera,wlasne,plan,wejscie:{plan,wpisy:z.wpisy,reczne,czesci:czesci(p,s,cel),dzis:dzis(),serie:zPlanem?ukonczoneSerie(p,s,z):new Set(),
       biegi:trenera?.plan.length?powiazania(p,s,z.konto,z.dziennik,kalendarzBiegow(trenera)):[]}}
   }
+  // Rodzaje biegów z planów poprzednich trenerów. Plan zostaje przy zawodniku (terminy.dawne), więc to, co z niego wynika, też: inaczej po
+  // zmianie trenera znikałaby mu forma. Nowy trener nie dostaje ani tamtego planu, ani tych rodzajów.
+  function dawneRodzaje(p,s,z){
+    const wynik=new Map()
+    if(z.trener||!z.wpisy.some(w=>w.grupa==='bieg'&&!w.rodzaj))return wynik
+    for(const [trener,plan] of Map.groupBy(terminy.otrzymanePlany(p,s),j=>j.trener)){
+      const reczne=decyzje.all(z.k.org,z.konto,trener).filter(r=>r.stan!=='cofnij')
+      const biegi=z.wpisy.filter(w=>w.dostawca==='fit'&&w.trener===trener&&w.bieg).map(w=>({dostawca:'fit',id:w.id,planned_training_id:'bieg-'+w.bieg}))
+      for(const [wpis,rodzaj] of wykonanie({plan,wpisy:z.wpisy,reczne,biegi,czesci:czesci(p,s),dzis:dzis()}).rodzaje)if(!wynik.has(wpis))wynik.set(wpis,rodzaj)
+    }
+    return wynik
+  }
   function strona(p,s,cel){
     const z=rozmowy().strona(p,s,cel)
     return {...z,...z.plan}
@@ -153,6 +165,6 @@ export function planZawodnika(db,{terminy,rozmowy,czesci=()=>[]}){
   }
   // Dla reguł odznak: rodzaj biegu podany przez zawodnika albo wynikający z planu. Wpis bez rodzaju nie ma tu pozycji.
   const rodzajeBiegow=(p,s)=>new Map(strona(p,s).wpisy.filter(w=>w.grupa==='bieg'&&w.rodzaj).map(w=>[JSON.stringify([w.dostawca,w.id]),w.rodzaj]))
-  return {projekcja,licz,strona,realizacja,tydzienPlanu,wykonanieTreningu,przesunTrening,raportTreningow,rodzajeBiegow,zestaw,
+  return {projekcja,licz,dawneRodzaje,strona,realizacja,tydzienPlanu,wykonanieTreningu,przesunTrening,raportTreningow,rodzajeBiegow,zestaw,
     wlasnyTrening:(...a)=>terminy.zapiszWlasny(...a),decyzjaWlasna:(...a)=>terminy.decyzjaWlasna(...a)}
 }

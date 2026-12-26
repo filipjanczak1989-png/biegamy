@@ -167,6 +167,45 @@ test('rodzaj biegu: słowo zawodnika, potem plan, a brak wiedzy zostaje brakiem.
   assert.deepEqual((await rodzaje(await x.wejdz('piotr','trener'),{cel:'ania'})).slice(1),[['Tempo','zawodnik'],[null,null]])
 })
 
+test('rodzaj biegu i forma z otrzymanego planu zostają przy zawodniku po zmianie trenera, a nowa trenerka nie pozna z nich dawnego planu',async t=>{
+  const x=await swiatPlanu(t),{ok}=x.s
+  const rodzaje=async(id=x.ania,q={})=>(await ok('treningi',q,id)).wpisy.map(w=>[w.dzien,w.rodzaj,w.skad??null]).sort()
+  const forma=async(id=x.ania,q={})=>(({stan,brakow,dzis})=>[stan,brakow,dzis??null])((await ok('analiza',q,id)).forma)
+  const medale=async()=>(await x.s.her(x.ania,{typ:'sport'})).spelnione.join()
+  await trener(x,{data:PON,typ:'Długi bieg',metry:12000,wersja:0})
+  await trener(x,{data:WT,typ:'Bieg ciągły',metry:8000,wersja:1})
+  // Podbiegi były w planie na czwartek, a zawodniczka zrobiła je we wtorek i sama wskazała, który to trening.
+  await trener(x,{data:CZW,typ:'Podbiegi',metry:6000,wersja:2})
+  await reczny(x,PON+'T07:00:00Z',12000,4000,0)
+  await reczny(x,WT+'T07:00:00Z',8000,2400,1)
+  await reczny(x,WT+'T17:00:00Z',6000,2100,2)
+  const bieg=(await ok('treningi',{},x.ania)).wpisy.find(w=>w.metry===6000)
+  await ok('wykonanieTreningu',{id:3,wersja:3,nr:0,stan:'wykonany',dostawca:'reczny',wpis:bieg.id},x.ania)
+  const przed=await rodzaje(),f=await forma(),m=await medale()
+  assert.deepEqual(przed,[[PON,'Długi','plan'],[WT,'Podbiegi','plan'],[WT,'Tempo','plan']])
+  assert.equal(f[1],0)
+  assert.match(m,/tempo_killer/)
+  x.g.zmienTrenera('ewa',{org:'bm',zawodnik:'ania',z:'piotr',na:'tola'})
+  x.ania=await x.wejdz('ania')
+  assert.deepEqual([await rodzaje(),await forma(),await medale()],[przed,f,m],'jeszcze przed nową zgodą')
+  x.g.udzielZgody('ania',{org:'bm',odbiorca:'tola',zakresy:['plan','treningi'],tekst:'proba-zgody'})
+  await x.restart()
+  x.ania=await x.wejdz('ania')
+  const tola=await x.wejdz('tola','trener')
+  assert.deepEqual([await rodzaje(),await forma()],[przed,f])
+  const uToli=await rodzaje(tola,{cel:'ania'})
+  assert.ok(uToli.every(w=>w[1]===null&&w[2]===null),JSON.stringify(uToli))
+  // Ten sam numer jednostki w nowym planie: rodzaj daje ten plan, którego wykonaniem jest bieg.
+  await ok('zlecBieg',{cel:'ania',id:null,data:SR,typ:'Spokojny bieg',metry:5000,wersja:0},tola)
+  await reczny(x,SR+'T06:00:00Z',5000,1700,3)
+  assert.deepEqual(await rodzaje(),[...przed,[SR,'Spokojny','plan']])
+  assert.deepEqual((await rodzaje(tola,{cel:'ania'})).at(-1),[SR,'Spokojny','plan'])
+  // Rozstanie bez następcy: oba plany są już tylko jej.
+  x.g.rozlaczZTrenerem('ania',{org:'bm',zawodnik:'ania',trener:'tola',powod:'koniec'})
+  x.ania=await x.wejdz('ania')
+  assert.deepEqual(await rodzaje(),[...przed,[SR,'Spokojny','plan']])
+})
+
 test('kto jest własnym trenerem, ma jeden plan, a nie dwa',async t=>{
   const x=await swiat(t,BETA),{ok}=x.s
   x.g.nadajRole('ewa',{org:'bm',konto:'ania',rola:'trener'})

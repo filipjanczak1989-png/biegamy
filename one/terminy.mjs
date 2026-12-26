@@ -133,10 +133,13 @@ export function terminy(db,wycofajImport,wlasnyFit){
   // trenera, rozstaniu i cofnięciu zgody. Nowy trener ich nie dostaje, a poprzedni nie ma już dostępu.
   const otrzymane=zapytanie(`SELECT trener,wersja,id,data,typ,metry,czas,decyzja, ${dodatkowe} FROM plan_biegow AS b
     WHERE org=? AND konto=? AND trener<>konto AND trener<>? AND ${aktualny} AND decyzja IN ('zapis','przywrócono') ORDER BY data,trener,id`)
-  function dawne(p,s){
+  function otrzymanePlany(p,s){
     const k=p.kontekst(s)
     wymagaj(k.rola==='zawodnik',403)
-    const jednostki=otrzymane.all(k.org,k.konto,p.rozmowa(s,k.konto)??'')
+    return otrzymane.all(k.org,k.konto,p.rozmowa(s,k.konto)??'')
+  }
+  function dawne(p,s){
+    const jednostki=otrzymanePlany(p,s)
     if(!jednostki.length)return []
     // Numer biegu powtarza się u kolejnych trenerów, więc wykonanie wskazuje para trener i bieg.
     const wykonane=new Map(p.wykonaj(s,'porownaj').wpisy.filter(w=>w.dostawca==='fit').map(w=>[JSON.stringify([w.trener,w.bieg]),w.metry]))
@@ -586,7 +589,7 @@ export function terminy(db,wycofajImport,wlasnyFit){
   }
   const poWersji=zapytanie(`SELECT id,typ,metry,decyzja,${aktualny} AS aktualna,${dodatkowe} FROM plan_biegow AS b
     WHERE org=? AND konto=? AND trener=? AND wersja=?`)
-  return {...dziennikOdcinkow(db,zakres,poWersji,wycofajImport,wlasnyFit),mojKlucz,dopiszWlasny,dopiszZmiane,zmianyNaraz:(klucz,limit)=>grupyZmian.all(...klucz,limit),kopiuj,cofnij,grupa,czytaj,dawne,zapisz,decyzjaBiegu,historiaBiegow,ostatniaWersja,jednostka:(...q)=>poWersji.get(...q),tydzien,siatka,powiadomienie,odczytano,wlasne,zapiszWlasny,decyzjaWlasna,przesunTrening,wersje,odbiorcaPlanu,warsztat,zDawnych}
+  return {...dziennikOdcinkow(db,zakres,poWersji,wycofajImport,wlasnyFit),mojKlucz,dopiszWlasny,dopiszZmiane,zmianyNaraz:(klucz,limit)=>grupyZmian.all(...klucz,limit),kopiuj,cofnij,grupa,czytaj,dawne,otrzymanePlany,zapisz,decyzjaBiegu,historiaBiegow,ostatniaWersja,jednostka:(...q)=>poWersji.get(...q),tydzien,siatka,powiadomienie,odczytano,wlasne,zapiszWlasny,decyzjaWlasna,przesunTrening,wersje,odbiorcaPlanu,warsztat,zDawnych}
 }
 
 // Identyfikatory są lokalne dla jednej relacji, nie są identyfikatorami kont.

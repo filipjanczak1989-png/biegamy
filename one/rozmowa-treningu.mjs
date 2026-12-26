@@ -66,11 +66,14 @@ export function rozmowaTreningu(db,{jednostka},aktywnosci,plan){
       ukryte:trener&&zakresy.odczucia===false,
       // Ocena zapisana przed ponownym nadaniem zakresu „odczucia” nie wraca do trenera sama. Zawodnik może ją zapisać jeszcze raz.
       odOdczuc:p.poczatekZakresu?.(s,konto,'odczucia')??0}
-    // Rodzaj biegu: najpierw słowo zawodnika, potem plik, na końcu jednostka planu, którą ten bieg wykonał. Inaczej zostaje nieoznaczony.
+    // Rodzaj biegu: najpierw słowo zawodnika, potem plik, na końcu jednostka planu, którą ten bieg wykonał, także
+    // z planu poprzedniego trenera. Inaczej zostaje nieoznaczony.
     z.slowa=poWpisie(wszystkieWersje.all(k.org,konto))
     z.odpowiedzi=poWpisie(wszystkieOdpowiedzi.all(k.org,konto))
     const zPlanem=plan().projekcja(p,s,z),wynik=plan().licz(zPlanem.wejscie)
-    for(const w of biegi)if(!w.rodzaj&&wynik.rodzaje.has(w.dostawca+'/'+w.id))Object.assign(w,{rodzaj:wynik.rodzaje.get(w.dostawca+'/'+w.id),skad:'plan'})
+    const uzupelnij=rodzaje=>{for(const w of biegi)if(!w.rodzaj&&rodzaje.has(w.dostawca+'/'+w.id))Object.assign(w,{rodzaj:rodzaje.get(w.dostawca+'/'+w.id),skad:'plan'})}
+    uzupelnij(wynik.rodzaje)
+    uzupelnij(plan().dawneRodzaje(p,s,z))
     return {...z,plan:{...zPlanem,wynik}}
   }
   const klucz=(z,w)=>[z.k.org,z.konto,w.dostawca,w.id]

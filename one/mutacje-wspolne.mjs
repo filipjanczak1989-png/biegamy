@@ -6,7 +6,7 @@ import {samWzorce} from './wzorce-usterek.mjs'
 
 // Celowe usterki w tym, co doszło po Feature Parity II: rozmowa pod treningiem, dziennik aktywności, wykonanie planu, warsztat trenera,
 // forma, żywienie i styki między nimi. Testy muszą wykryć każdą. Czwarty element wskazuje plik testów uruchamiany najpierw.
-const A='beta-odczucia.test.mjs',D='beta-dziennik.test.mjs',E='beta-plan-wykonanie.test.mjs',C='coach-pro.test.mjs',P='beta-jeden-plan.test.mjs',B='beta-prawda.test.mjs',W='wspolne-one.test.mjs',G='wspolne-granice.test.mjs',V='migracja-powrot.test.mjs',Z='convergence-zdrowie.test.mjs',U='convergence-usuwanie.test.mjs',F='forma-analiza.test.mjs',J='dziennik-jedzenia.test.mjs',S='samodzielny.test.mjs',K='komunikacja.test.mjs',X='zawody.test.mjs',L='jadlospis.test.mjs',M='bol.test.mjs',N='profil-porownanie.test.mjs',O='panel-zespolu.test.mjs',Q='pierwsze-nadanie.test.mjs',KA='kalendarz-osoby.test.mjs',WY='wyglad.test.mjs',TY='zywe-tydzien.test.mjs',JK='jedno-konto.test.mjs'
+const A='beta-odczucia.test.mjs',D='beta-dziennik.test.mjs',E='beta-plan-wykonanie.test.mjs',C='coach-pro.test.mjs',P='beta-jeden-plan.test.mjs',B='beta-prawda.test.mjs',W='wspolne-one.test.mjs',G='wspolne-granice.test.mjs',V='migracja-powrot.test.mjs',Z='convergence-zdrowie.test.mjs',U='convergence-usuwanie.test.mjs',F='forma-analiza.test.mjs',J='dziennik-jedzenia.test.mjs',S='samodzielny.test.mjs',K='komunikacja.test.mjs',X='zawody.test.mjs',L='jadlospis.test.mjs',M='bol.test.mjs',N='profil-porownanie.test.mjs',O='panel-zespolu.test.mjs',Q='pierwsze-nadanie.test.mjs',KA='kalendarz-osoby.test.mjs',WY='wyglad.test.mjs',TY='zywe-tydzien.test.mjs',JK='jedno-konto.test.mjs',JC='convergence-cel.test.mjs'
 const lista=[
   // Rozmowa pod treningiem: kto co widzi i czego nie da się zapisać.
   ["rozmowa-treningu.mjs","widoczna=!!z.odbiorca&&n?.dla===z.odbiorca","widoczna=!!n",A],
@@ -300,6 +300,12 @@ const lista=[
   ["kalendarz-osoby.mjs","if(![403,404].includes(e.kod))brakuje.push(nazwa)","brakuje.push(nazwa)",KA],
   ["kalendarz-osoby.mjs","if(tydzien(w.dzien))wpisy.push({co:'start'","wpisy.push({co:'start'",KA],
   ["kalendarz-osoby.mjs","if(z.pozycja&&z.data&&tydzien(z.data))","if(z.data&&tydzien(z.data))",KA],
+  // Rodzaj biegu z planu poprzedniego trenera zostaje przy zawodniku, razem z formą i odznakami.
+  ["rozmowa-treningu.mjs","    uzupelnij(plan().dawneRodzaje(p,s,z))\n","",E],
+  ["plan-zawodnika.mjs","if(z.trener||!z.wpisy.some(","if(!z.wpisy.some(",E],
+  ["plan-zawodnika.mjs","const reczne=decyzje.all(z.k.org,z.konto,trener).filter(r=>r.stan!=='cofnij')","const reczne=[]",E],
+  ["plan-zawodnika.mjs","planned_training_id:'bieg-'+w.bieg}))\n      for","planned_training_id:null}))\n      for",JC],
+  ["terminy.mjs","    wymagaj(k.rola==='zawodnik',403)\n    return otrzymane.all(k.org,k.konto,p.rozmowa(s,k.konto)??'')","    return otrzymane.all(k.org,k.konto,'')",JC],
   ["kalendarz-osoby.mjs","if(tydzien(r.dzien))wpisy.push({co:'stanowisko'","wpisy.push({co:'stanowisko'",KA],
   ["serwer.mjs","'studioOs','mojKalendarz'].includes(typ)","'studioOs'].includes(typ)",KA],
   ["serwer.mjs","const studio=uslugi.studioOs&&!moduly.polecenie('studioOs')?","const studio=uslugi.studioOs?",KA],
@@ -347,7 +353,7 @@ samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 // - rola przy zapisie profilu sportowego (trenerowi wcześniej odmawia bramka Genesis),
 // - właściciel konsultacji przy odwołaniu (rozmowa dwóch osób i tak rozpoznaje tylko te dwie),
 // - zapominanie wyniku osoby bez zgody na treningi (dostęp i tak sprawdzamy przy każdym odczycie, to tylko mniej danych w pamięci).
-const testy=[A,D,E,C,P,B,W,G,V,Z,U,F,J,S,K,X,L,M,N,O,Q,KA,JK,WY],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
+const testy=[A,D,E,C,P,B,W,G,V,Z,U,F,J,S,K,X,L,M,N,O,Q,KA,JK,JC,WY],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 for(const n of testy)if(!(await przebieg([adresTestu(n)])).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)
 let przezyly=0

@@ -64,6 +64,18 @@ Cztery odbiory, jeden rejestr. „Zrobione” znaczy: błąd odtworzony, poprawi
 | Żart mimo wyłączonych żartów | zrobione. Na wyraźną prośbę jest jeden żart i zdanie, że wyłączenie zostaje. Czy tak ma być, rozstrzyga Dyrektor |
 | Postać, animacja i głos Klaudiusza V | **bez odbioru**. Trzy wyglądy czekają na wybór Filipa i Kasi |
 
+## Co znaleźliśmy sami, zanim ktoś to zbadał
+
+Przed zamrożeniem kliknęliśmy każdy przycisk na każdym ekranie: zawodnik, trener, ośmioro ludzi klubu i karty Mojego konta. Martwego przycisku ani formularza w formularzu nie było. Wyszło za to kilka błędów, których nie łapał żaden test.
+
+| Ustalenie | Stan | Dowód |
+|---|---|---|
+| Po zmianie trenera zawodnik tracił rodzaje biegów z dawnego planu, a z nimi formę i odznaki za tempo | zrobione. Rodzaj zostaje przy zawodniku razem z planem, który dostał. Nowy trener nie widzi ani tamtego planu, ani tych rodzajów | `one/beta-plan-wykonanie.test.mjs`, `one/convergence-cel.test.mjs` |
+| „Opuść organizację” i „Rozłącz” kończyły role i zgody jednym kliknięciem | zrobione. Pierwsze kliknięcie mówi, co się stanie. Cofnięcie samej zgody zostaje na jedno kliknięcie, tak jak jej udzielenie | `one/convergence/proba.py`, `proba-konta.py` |
+| Kto opuścił studio, dostawał przy wejściu odmowę i nie miał jak wrócić | zrobione. Trafia na swoje konto, tam przyjmuje zaproszenie, a dziennik czeka | `one/convergence/proba-trasy.py 2` |
+| Odmowa serwera zabierała to, co ktoś wpisał | zrobione. Tekst zostaje, a ekran mówi, co poprawić | `one/convergence/proba-dziennika.py` |
+| Jasny motyw: nagłówek Areny, zaległe kontakty i kilka przycisków były nieczytelne | zrobione, sprawdzone narzędziem axe w obu motywach i na telefonie | `one/design3/obszary.css` |
+
 ## Co zostaje otwarte
 
 1. Lekarz albo ratownik czyta zdania o objawach, a psycholog zdania o kryzysie. Do tego czasu nie idą do Bety.

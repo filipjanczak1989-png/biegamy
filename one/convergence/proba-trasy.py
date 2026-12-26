@@ -407,6 +407,43 @@ def tydzien_i_konto(b):
     bledy[przed:] = [x for x in bledy[przed:] if not spodziewane.search(x)]
     print('konto Eli usunięte, reszta bez zmian')
 
+    # 4. Ania opuszcza studio i wraca. Pierwsze kliknięcie tylko mówi, co się stanie. Bez roli trafia na swoje konto, gdzie przyjmie zaproszenie, a jej dziennik czeka.
+    przed = len(bledy)
+    dzis(a)
+    forma_ani = kafel(a, 'Forma')
+    konto(a, 'Organizacja')
+    klik(a, 'Opuść organizację')
+    expect(a.locator('.pewny p')).to_contain_text('Wrócisz tylko z nowym zaproszeniem.')
+    klik(a, 'Zostaw bez zmian')
+    expect(a.locator('#kto')).to_contain_text('BiegaMy Studio')
+    klik(a, 'Opuść organizację')
+    klik(a, 'Tak, opuszczam')
+    expect(a.locator('#komunikat')).to_have_text('Opuszczono organizację.')
+    w = okno(b)
+    w.goto(url)
+    w.locator('.osoby article', has=w.get_by_role('heading', name='Ania Jarzębina', exact=True)).get_by_role('button', name='Wejdź', exact=True).click()
+    expect(w.locator('#komunikat')).to_have_text('Nie masz już tej roli. Wróci, gdy przyjmiesz nowe zaproszenie.')
+    expect(w.locator('#widok')).to_contain_text('Nie masz jeszcze żadnej roli.')
+    dzis(p)
+    rola(p, '/ Właściciel')
+    konto(p, 'Zaproszenia organizacji')
+    p.get_by_label('Identyfikator konta').fill('ania')
+    p.get_by_label('Rola w organizacji').select_option('zawodnik')
+    klik(p, 'Wyślij zaproszenie')
+    expect(p.locator('#komunikat')).to_have_text('Wysłano zaproszenie.')
+    w.locator('#zakladki button', has_text='Zaproszenia').click()
+    klik(w, 'Przyjmij')
+    expect(w.locator('#komunikat')).to_have_text('Dołączono do BiegaMy Studio.')
+    klik(w, 'Otwórz One')
+    w.wait_for_selector('header select')
+    gotowe(w)
+    # Współpraca z trenerem się skończyła, więc planu nie ma. Zostaje wszystko, co jest jej: dziennik, cel, start i rodzaje biegów, z których liczy się forma.
+    assert liczba(kafel(w, 'Cel tygodnia').split('\n')[1]) == tydzien_ani['km'], 'dziennik Ani po powrocie do studia'
+    assert 'brak treningów w planie' in kafel(w, 'Plan tygodnia'), kafel(w, 'Plan tygodnia')
+    assert kafel(w, 'Forma') == forma_ani, (forma_ani, kafel(w, 'Forma'))
+    bledy[przed:] = [x for x in bledy[przed:] if not re.search(r'"typ":"wejdz"|"typ":"kontekst"', x)]
+    print('Ania opuściła studio i wróciła z zaproszeniem, dziennik ten sam')
+
 def zajecia(p):
     dzis(p)
     p.locator('[data-drzwi=studio]').click()

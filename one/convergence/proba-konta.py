@@ -211,6 +211,8 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta', '--beta', '-
             rola_w_one(a, 'Studio Las / Zawodnik')
             expect(a.locator('main')).to_contain_text('Mój tydzień', timeout=15000)
             klik(w, 'Odbierz: Pracownik')
+            expect(w.locator('.pewny p')).to_have_text('Ania Zawodniczka od razu straci tę rolę.')
+            klik(w, 'Tak, odbieram')
             a.get_by_role('link', name='Moje konto').click()
             for nazwa in ('Zgody', 'Zegarek', 'Moje dane'):
                 expect(a.locator('#zakladki')).to_contain_text(nazwa, timeout=15000)
@@ -263,6 +265,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta', '--beta', '-
             assert w.get_by_role('button', name='Usuń konto na zawsze').count() == 0
             zakladka(w, 'Organizacja')
             klik(w, 'Zamknij organizację')
+            klik(w, 'Tak, zamykam na zawsze')
             komunikat(w, 'W organizacji są jeszcze inne osoby. Najpierw zakończ ich członkostwo albo przekaż własność.')
 
             # Kopia danych: ponowne hasło, dwa pliki.
@@ -321,6 +324,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--konta', '--beta', '-
             # Droga właścicielki: organizacja jest pusta, więc można ją zamknąć i usunąć konto.
             zakladka(w, 'Organizacja')
             klik(w, 'Zamknij organizację')
+            klik(w, 'Tak, zamykam na zawsze')
             komunikat(w, 'Organizacja zamknięta.')
             zakladka(w, 'Moje dane')
             w.get_by_label('Wpisz USUŃ KONTO').fill('USUŃ KONTO')

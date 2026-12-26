@@ -82,6 +82,30 @@ function przycisk(rodzic,nazwa,fn,klasa=''){
   })
   return b
 }
+// Koniec roli, relacji albo organizacji zamyka też zgody, a tych nie da się przywrócić jednym ruchem. Pierwsze kliknięcie mówi więc tylko,
+// co się stanie, i niczego nie wysyła. Cofnięcie samej zgody zostaje na jedno kliknięcie, tak samo jak jej udzielenie.
+function pewny(rodzic,nazwa,skutek,tak,fn){
+  const m=el(rodzic,'div','','pewny')
+  const zapytaj=()=>{
+    m.replaceChildren()
+    const p=el(m,'p',skutek),a=el(m,'div','','akcje')
+    p.id='skutek-'+(++numerSkutku)
+    przycisk(a,tak,fn,'grozny').setAttribute('aria-describedby',p.id)
+    const nie=el(a,'button','Zostaw bez zmian','drugi')
+    nie.type='button'
+    nie.addEventListener('click',()=>{zacznij().focus()})
+    nie.focus()
+  }
+  const zacznij=()=>{
+    m.replaceChildren()
+    const b=el(m,'button',nazwa,'grozny')
+    b.type='button'
+    b.addEventListener('click',zapytaj)
+    return b
+  }
+  return zacznij()
+}
+let numerSkutku=0
 function pole(rodzic,nazwa,wartosc='',tag='input'){
   const l=el(rodzic,'label',nazwa),i=el(l,tag)
   i.value=wartosc
@@ -190,7 +214,12 @@ async function pytaniaOZdrowie(s){
 async function otworzOne(){
   let w
   try{w=await wejscie({typ:'wejdz',org:kontekst.org,rola:kontekst.rola})}
-  catch(e){throw e.kod===403?Object.assign(Error('Ta rola nie ma ekranu w One. Zarządzasz nią tutaj.'),{kod:403}):e}
+  catch(e){
+    if(e.kod!==403)throw e
+    const {role,wzmocnione}=await wejscie({typ:'ja'})
+    throw Object.assign(Error(!role.some(r=>r.org===kontekst.org&&r.rola===kontekst.rola)?'Nie masz już tej roli. Wróci, gdy przyjmiesz nowe zaproszenie.':
+      !wzmocnione&&srodowisko.roleWzmocnione.includes(kontekst.rola)?'Tę rolę otwiera kod z aplikacji. Podasz go w zakładce „Kod z aplikacji”.':'Ta rola nie ma ekranu w One. Zarządzasz nią tutaj.'),{kod:403})
+  }
   sessionStorage.setItem('one-wejscie',w.sesja)
   sessionStorage.setItem('one-rola',JSON.stringify(kontekst))
   const d=kontoweLogowanie()
@@ -361,7 +390,13 @@ function kimJestes(osoby){
       await zaloguj(d,dowod)
       pamiec.zapisz(dowod.odswiezenie,false)
       kontekst={org:w.org,rola:w.rola}
-      await otworzOne()
+      try{await otworzOne()}catch(e){
+        // Kto opuścił studio, nadal ma konto. Tutaj przyjmie nowe zaproszenie.
+        if(e.kod!==403)throw e
+        kontekst=null
+        aktywna='Konto'
+        return e.message
+      }
       return 'Otwieram One…'
     },i?'drugi':'')
   }
@@ -488,6 +523,7 @@ const sekcje={
     await import('/mfa.mjs')
     const M=globalThis.BM_MFA,sb=drugiSkladnik(d.publiczne,{poKodzie:async dowod=>{await wejscie({typ:'odnow',dostawca:d.nazwa,dowod});odnowiono=Date.now()}})
     el(s,'h2','Kod z aplikacji')
+    if(srodowisko.osobyProbne)el(s,'p','W żywym laboratorium kod za zmyśloną osobę podaje samo laboratorium. Jeśli usuniesz jej urządzenie, wróci przy następnym uruchomieniu.','cichy')
     const stan=await M.stan(sb)
     if(M.wymagaKodu(stan)){
       el(s,'p','To konto ma już aplikację z kodami. Wpisz z niej 6 cyfr.')
@@ -603,22 +639,26 @@ const sekcje={
   async Zaproszenia(s){
     el(s,'h2','Zaproszenia do Ciebie')
     if(!ja.zaproszenia.length)el(s,'p','Brak oczekujących zaproszeń.')
+    // Po ostatnim zaproszeniu jest już tylko jeden następny krok: „Otwórz One”, a ten jest na karcie Konto.
+    const ostatnie=ja.zaproszenia.length===1
     for(const z of ja.zaproszenia){
       const w=el(s,'div','','wiersz')
       el(w,'span',z.organizacja+' · '+nazwyRol[z.rola]+' · ważne do '+kiedy(z.wygasa))
       const a=el(w,'span','','akcje'),odp=tak=>wejscie({typ:'odpowiedz',org:z.org,rola:z.rola,tak,klucz:klucz()})
-      przycisk(a,'Przyjmij',async()=>{await odp(true);kontekst={org:z.org,rola:z.rola};if(wyborStartu())aktywna='Konto';return 'Dołączono do '+z.organizacja+'.'})
+      przycisk(a,'Przyjmij',async()=>{await odp(true);kontekst={org:z.org,rola:z.rola};if(ostatnie)aktywna='Konto';return 'Dołączono do '+z.organizacja+'.'})
       przycisk(a,'Odrzuć',async()=>{await odp(false);return 'Odrzucono zaproszenie.'},'drugi')
     }
     el(s,'p','Przyjęcie zaproszenia nadaje tylko wskazaną rolę. Zgody na dane sportowe udzielasz osobno.','cichy')
   },
   async 'Nowa organizacja'(s){
     el(s,'h2','Załóż organizację')
-    const rodzaj=wybor(s,'Rodzaj',srodowisko.rodzaje.map(r=>[r.id,r.nazwa])),id=pole(s,'Identyfikator'),nazwa=pole(s,'Nazwa')
+    const rodzaj=wybor(s,'Rodzaj',srodowisko.rodzaje.map(r=>[r.id,r.nazwa])),id=pole(s,'Identyfikator, na przykład studio-las'),nazwa=pole(s,'Nazwa')
     const wybrany=wyborStartu()?.rodzaj
     if(srodowisko.rodzaje.some(r=>r.id===wybrany))rodzaj.value=wybrany
     el(s,'p','Zostajesz właścicielem. Niezależny trener dostaje też rolę trenera. Pakiet startowy przydziela One, bez płatności. Właściciel nie widzi danych sportowych zawodników bez ich zgody.','cichy')
     przycisk(s,'Załóż',async()=>{
+      if(!/^[a-z0-9_-]{1,48}$/.test(id.value.trim())){id.focus();throw Error('Wpisz identyfikator: małe litery bez polskich znaków, cyfry i myślniki.')}
+      if(!nazwa.value.trim()){nazwa.focus();throw Error('Wpisz nazwę, którą zobaczą ludzie.')}
       const w=await wejscie({typ:'zaloz',id:id.value.trim(),nazwa:nazwa.value.trim(),rodzaj:rodzaj.value,klucz:klucz()})
       kontekst={org:id.value.trim(),rola:'wlasciciel'}
       aktywna='Organizacja'
@@ -641,22 +681,22 @@ const sekcje={
     }
     el(s,'h3','Odejście')
     el(s,'p','Odejście zamyka wszystkie Twoje role w tej organizacji, relacje z trenerami i udzielone zgody. Dziennik aktywności zostaje przy Twoim koncie.','cichy')
-    przycisk(s,'Opuść organizację',async()=>{
+    pewny(s,'Opuść organizację','Od razu stracisz dostęp do „'+o.nazwa+'”, a udzielone tu zgody wygasną. Wrócisz tylko z nowym zaproszeniem.','Tak, opuszczam',async()=>{
       await gen({typ:'opusc',klucz:klucz()})
       kontekst=null
       aktywna='Konto'
       return 'Opuszczono organizację.'
-    },'grozny')
+    })
     if(kontekst.rola==='wlasciciel'){
       el(s,'h3','Zamknięcie organizacji')
       el(s,'p','Możliwe, gdy nie ma w niej nikogo poza Tobą. Oczekujące zaproszenia zostaną cofnięte. Zamkniętej organizacji nie da się otworzyć ponownie.','cichy')
-      przycisk(s,'Zamknij organizację',async()=>{
+      pewny(s,'Zamknij organizację','Zamkniętej organizacji nie da się otworzyć ponownie.','Tak, zamykam na zawsze',async()=>{
         try{await gen({typ:'zamknijOrganizacje',klucz:klucz()})}
         catch(e){throw e.kod===409?Object.assign(Error('W organizacji są jeszcze inne osoby. Najpierw zakończ ich członkostwo albo przekaż własność.'),{kod:409}):e}
         kontekst=null
         aktywna='Konto'
         return 'Organizacja zamknięta.'
-      },'grozny')
+      })
     }
   },
   async Moderatorzy(s){
@@ -692,7 +732,8 @@ const sekcje={
         el(w,'span',o.nazwa+' ('+o.konto+') · '+o.role.map(r=>nazwyRol[r]).join(', '))
         const a=el(w,'span','','akcje')
         for(const r of o.role.filter(r=>role.includes(r))){
-          przycisk(a,'Odbierz: '+nazwyRol[r],async()=>{await gen({typ:'odbierz',konto:o.konto,rola:r,powod:'decyzja zarządcy',klucz:klucz()});return 'Odebrano rolę.'},'grozny')
+          pewny(a,'Odbierz: '+nazwyRol[r],o.nazwa+' od razu straci tę rolę.'+(['trener','zawodnik'].includes(r)?' Skończą się też współprace i zgody, które z niej wynikały.':''),'Tak, odbieram',
+            async()=>{await gen({typ:'odbierz',konto:o.konto,rola:r,powod:'decyzja zarządcy',klucz:klucz()});return 'Odebrano rolę.'})
         }
       }
     }
@@ -737,12 +778,13 @@ const sekcje={
       const a=el(w,'span','','akcje'),inni=trenerzy.filter(t=>t.konto!==r.trener)
       if(inni.length){
         const na=wybor(a,'Nowy trener dla '+nazwa(r.zawodnik),inni.map(t=>[t.konto,t.nazwa]))
-        przycisk(a,'Zmień trenera',async()=>{
+        pewny(a,'Zmień trenera',nazwa(r.trener)+' od razu straci dostęp do danych tej osoby. Dla nowego trenera zgody trzeba będzie dać od nowa.','Tak, zmieniam',async()=>{
           await gen({typ:'zmienTrenera',zawodnik:r.zawodnik,z:r.trener,na:na.value,klucz:klucz()})
           return 'Zmieniono trenera. Zgody wygasły, zawodnik decyduje o nich ponownie.'
         })
       }
-      przycisk(a,'Rozłącz',async()=>{await gen({typ:'rozlacz',zawodnik:r.zawodnik,trener:r.trener,klucz:klucz()});return 'Rozłączono.'},'grozny')
+      pewny(a,'Rozłącz',nazwa(r.trener)+' od razu straci dostęp do danych tej osoby. Po ponownym połączeniu zgody trzeba będzie dać od nowa.','Tak, rozłączam',
+        async()=>{await gen({typ:'rozlacz',zawodnik:r.zawodnik,trener:r.trener,klucz:klucz()});return 'Rozłączono.'})
     }
     const wolni=zawodnicy.filter(z=>!c.relacje.some(r=>r.zawodnik===z.konto))
     if(wolni.length&&trenerzy.length){
@@ -770,7 +812,8 @@ const sekcje={
           return tak?'Cofnięto zgodę.':'Udzielono zgody.'
         },tak?'grozny':'')
       }
-      przycisk(s,'Rozłącz się z trenerem '+t.nazwa,async()=>{await gen({typ:'rozlacz',zawodnik:ja.konto,trener:t.konto,klucz:klucz()});return 'Rozłączono.'},'grozny')
+      pewny(s,'Rozłącz się z trenerem '+t.nazwa,t.nazwa+' od razu przestanie widzieć Twoje dane. Po ponownym połączeniu zgody dajesz od nowa, a wcześniejszych danych o zdrowiu trener nie zobaczy.','Tak, rozłączam',
+        async()=>{await gen({typ:'rozlacz',zawodnik:ja.konto,trener:t.konto,klucz:klucz()});return 'Rozłączono.'})
     }
     if(z.doPotwierdzenia.length){
       el(s,'h3','Do ponownego potwierdzenia')
