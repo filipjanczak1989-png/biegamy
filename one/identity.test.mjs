@@ -42,3 +42,33 @@ test('Identity • archiwum bez powielania startów i bez styku z grudniem One',
   assert.ok(a.every(x=>x.utc<Date.UTC(2026,11,1)))
  }
 })
+import {zbierz,licz} from './miasto/album.mjs'
+test('Identity • zakres kart nie mnoży treningów i miesięcy',t=>{
+ for(const n of [100,1000,5000,10000]){
+  const a=archiwum(12,n),p=performance.now(),mem=process.memoryUsage().heapUsed
+  const m=zbierz({archiwum:a,wpisy:[]},{biegi:[],historia:[]})
+  const delta=process.memoryUsage().heapUsed-mem
+  t.diagnostic(JSON.stringify({n,ms:performance.now()-p,roznicaStertyB:delta,rozmiarB:Buffer.byteLength(JSON.stringify(a)),wydarzenia:m.os.length}))
+  assert.equal(m.total.ile,n)
+  assert.equal(m.lata.reduce((s,k)=>s+licz(m.okresy.get(k)).m,0),m.total.m)
+  assert.equal(m.total.m,a.reduce((s,x)=>s+x.metry,0))
+  assert.equal(m.total.starty,a.filter(x=>x.start).length)
+ }
+})
+import {execFileSync} from 'node:child_process'
+test('Identity • prywatne JPEG, dekodowanie, metadane i usunięcie',async t=>{
+ const {s}=await miasto(t,5,null,null,true,0,true)
+ const a=await s.zaloguj('id1','bm','zawodnik'),b=await s.zaloguj('id2','bm','zawodnik')
+ const typ='udzialUlica',ok=(q,u=a)=>s.ok(typ,q,u)
+ const obraz=execFileSync(process.platform==='win32'?'python.exe':'python3',['-I','-c',"from PIL import Image; import sys; Image.new('RGB',(16,16),'orange').save(sys.stdout.buffer,'JPEG')"])
+ const jpeg=Buffer.concat([obraz.subarray(0,2),Buffer.from([255,254,0,10]),Buffer.from('GPS-test'),obraz.subarray(2)])
+ const {wersja}=await ok({op:'id-czytaj'})
+ const zapis={op:'id-obraz',slot:'portret',nr:0,koniec:true,wersja}
+ assert.equal((await s.post(typ,{...zapis,czesc:'YWJj'},a)).s,415)
+ await ok({...zapis,czesc:jpeg.toString('base64')})
+ const q={op:'id-foto',slot:'portret'}
+ assert.equal(Buffer.from((await ok(q)).jpeg,'base64').includes('GPS-test'),false)
+ assert.equal((await s.post(typ,q,b)).s,404)
+ await ok({...zapis,wersja:wersja+1,usun:true})
+ assert.equal((await s.post(typ,q,a)).s,404)
+})

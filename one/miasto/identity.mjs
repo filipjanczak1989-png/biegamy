@@ -5,7 +5,6 @@ const t=(p,x)=>el(p,'p',x),box=(p,c='blok')=>el(p,'div','','bi-'+c),h=(p,x)=>el(
 const pole=(p,n,v='',max=96)=>{const a=el(el(p,'label',n),'input');a.maxLength=max;a.value=v;return a}
 const check=(p,n,v=false)=>{const a=el(p,'label','','bi-check'),c=el(a,'input');c.type='checkbox';c.checked=v;a.append(n);return c}
 const zdjecie=(p,src,alt='')=>{const a=el(p,'img');a.alt=alt;a.loading='lazy';a.src=src;return a}
-const opcje=(p,n,l,v)=>{const a=wybor(p,n,l,Math.max(0,l.indexOf(v)));return a}
 const podpis=a=>a.data+' · '+a.typ+(a.metry? ' · '+km(a.metry):'')+(a.sekundy?' · '+czas(a.sekundy):'')
 const zrodlo=a=>a.demo?'Archiwum próbne':a.zrodlo==='recznie'?'One · wpis ręczny':a.zrodlo?'One · import':''
 const nazwy={alias:'Pseudonim',nazwisko:'Nazwisko',opis:'O mnie',motto:'Motto',dyscyplina:'Dyscyplina',klub:'Klub',miasto:'Miasto',cel:'Cel',trener:'Trener',wyzwanie:'Wyzwanie',duma:'Moja duma',ulubione:'Wspomnienie'}
@@ -21,8 +20,8 @@ export async function otworz({scena,pas,api,port,idz}){
  el(head,'strong','BiegaMy  /  IDENTITY')
  btn(head,'Wróć',()=>{root.remove();pas.scrollIntoView()})
  const info=el(root,'p');info.setAttribute('role','status')
- const nav=box(root,'nav'),main=box(root,'main')
- let d,p,m,sport,plan,widok=0,nr=0,foty={},strona=0
+ const mobil=box(root,'mobile'),nav=box(root,'nav'),main=box(root,'main')
+ let d,p,m,sport,plan,widok=0,nr=0,foty={},wyborMobilny
  const blad=e=>{info.textContent=e.message==='409'?'Zmiana w drugiej sesji. Otwórz profil ponownie.':'Nie ukończono działania. Sprawdź dane i dostęp.';info.scrollIntoView()}
  const akcja=(a,n,f)=>btn(a,n,async e=>{
   const b=e.currentTarget;b.disabled=true
@@ -67,7 +66,7 @@ export async function otworz({scena,pas,api,port,idz}){
  }
  const wybrane=()=>{const l=(p.sciana||'').split(',');return [...m.medale].sort((a,b)=>(l.includes(a.b.id)?l.indexOf(a.b.id):999)-(l.includes(b.b.id)?l.indexOf(b.b.id):999))}
  function liczby(a,l=m.lista){
-  const z=licz(l),r=box(a,'grid')
+  const z=licz(l),r=box(a,'stats')
   for(const [k,v] of [['Dystans',z.m&&km(z.m)],['Treningi',z.ile],['Aktywne dni',z.dni.size],['Godziny',z.s&&Math.round(z.s/360)/10],['Starty',z.starty],['Medale One',l===m.lista&&m.medale.length],['Sezony',l===m.lista&&m.lata.length]]){
    if(v){const c=box(r,'stat');el(c,'b',v);el(c,'small',k)}
   }
@@ -103,7 +102,7 @@ export async function otworz({scena,pas,api,port,idz}){
     for(const w of wybrane().slice(0,3))medal(r,w)
     t(a,'Ostatnie przyznanie · '+[...m.medale].sort((a,b)=>b.h.czas-a.h.czas)[0].b.name)
    }
-   if(n==='Chwile'&&m.chwile.length){h(a,'Pamiętam');for(const w of m.chwile.slice(0,3))wpis(a,w)}
+   if(n==='Chwile'&&m.chwile.length){h(a,'Pamiętam');for(const w of [...m.chwile.filter(w=>w.id&&d.wpisy.some(x=>x.id===w.id)),...m.chwile.filter(w=>!w.id||!d.wpisy.some(x=>x.id===w.id))].slice(0,3))wpis(a,w)}
    if(n==='Rekordy'&&m.rekordy.length)rekordy(a,true)
   }
  }
@@ -206,6 +205,19 @@ export async function otworz({scena,pas,api,port,idz}){
    r.replaceChildren();opis.replaceChildren()
    const [x0,x1,y0,y1]=[[13,25,48,55],[-14,35,34,60],[-120,170,22,66]][region.selectedIndex]
    const miasta=new Map()
+   const c=el(r,'canvas');c.width=980;c.height=340;c.ariaLabel='Schemat orientacyjny • bez tras'
+   const ctx=c.getContext('2d')
+   const ksztalty=[
+    ['14.2,54 16,54.3 18,54.9 19,54.4 23,54.3 24,52.8 23.4,52 24,50.7 22.7,49 20,49.5 18,50 16.9,50.3 15,51 14.2,53'],
+    ['-9,37 -9,43 -1,44 -5,48 4,51 9,55 10,58 5,60 16,68 40,68 40,43 29,42 27,39 23,37 19,41 14,45 17,39 11,43 5,43 0,38','-7,50 -5,57 -3,59 1,51','-11,51 -9,55 -6,54 -6,52'],
+    ['-168,68 -140,71 -85,70 -50,48 -75,41 -83,25 -97,19 -84,10 -95,12 -118,30 -129,54','-81,9 -49,5 -38,-9 -69,-55 -79,-15','-9,36 0,48 10,55 20,71 76,70 162,64 139,44 120,23 108,15 94,24 78,6 61,27 52,15 39,24 32,41 15,39 7,44','-16,16 -7,35 11,37 32,31 49,11 24,-35 12,-15 8,5','129,32 137,35 144,44 139,35']
+   ]
+   ctx.fillStyle='#78bbaf59';ctx.strokeStyle='#98d1c5';ctx.lineWidth=1.6
+   for(const line of ksztalty[region.selectedIndex]){
+    ctx.beginPath()
+    for(const pt of line.split(' ')){const [x,y]=pt.split(',').map(Number);ctx.lineTo(980*(.10+.8*(x-x0)/(x1-x0)),340*(.1+.8*(y1-y)/(y1-y0)))}
+    ctx.closePath();ctx.fill();ctx.stroke()
+   }
    for(const x of m.os){
     if(!Object.hasOwn(miejsca,x.miejsce)||x.rodzaj==='Kamień milowy'||(typ.selectedIndex===1&&!x.start)||(typ.selectedIndex===2&&x.start))continue
     const [lon,lat]=miejsca[x.miejsce]
@@ -216,7 +228,7 @@ export async function otworz({scena,pas,api,port,idz}){
    }
    for(const [j,{lon,lat,l}] of miasta){
     const show=()=>{opis.replaceChildren();h(opis,j+' / '+l.length);for(const x of l.slice(0,20))t(opis,x.data+' · '+x.miejsce+' · '+x.nazwa)}
-    const b=btn(r,l.length,show);b.ariaLabel=j;b.title=j
+    const b=btn(r,l.length,show);b.ariaLabel=l.length+" • "+j;b.title=j
     b.style.left=(10+80*(lon-x0)/(x1-x0))+'%';b.style.top=(10+80*(y1-lat)/(y1-y0))+'%'
     if(!opis.childElementCount)show()
    }
@@ -320,6 +332,8 @@ export async function otworz({scena,pas,api,port,idz}){
   const z=rok?licz(m.okresy.get(rok)):m.total
   const grid=box(a,'card'),pola=box(grid),ramka=box(grid,'frame')
   const s=wybor(pola,'Styl',motywy.map(x=>x[0]),+p.styl||0)
+  akcja(pola,'Zapamiętaj styl',()=>{p.styl=String(s.selectedIndex);return zapiszProfil()})
+  el(pola,'small','Zmiana zapisanego stylu wyłącza wizytówkę.')
   const w=wybrane()[0],dane=[
    ['Nazwa',p.alias],['Sport',p.dyscyplina],['Numer',d.nr],['Medal',!rok&&w?.b.name],
    ['Wynik',z.m?km(z.m):z.ile+' treningów'],['Rekordy',!rok&&wyniki().join('  /  ')],['Cel',!rok&&p.cel],['Klub',p.klub],
@@ -348,6 +362,13 @@ export async function otworz({scena,pas,api,port,idz}){
     ctx.save();ctx.beginPath();ctx.moveTo(72,300);ctx.lineTo(1008,300);ctx.lineTo(1008,H-655);ctx.lineTo(72,H-490);ctx.closePath();ctx.clip()
     const f=Math.max(936/img.width,(H-790)/img.height)
     ctx.drawImage(img,540-img.width*f/2,300+(H-790-img.height*f)/2,img.width*f,img.height*f);ctx.restore()
+    if(l[2]){
+     ctx.fillStyle=ac
+     for(const [j,z] of [...d.nr].entries()){
+      const x=765+j*29,y=H-525
+      ctx.fillRect(x,y-parseInt(z,16)*4,17,14+parseInt(z,16)*4)
+     }
+    }
     napis(l[1]||'ATHLETE   /   '+(rok||'01'),H-384,43,72,920,ac)
     napis((l[0]||'Moja droga').toUpperCase(),H-221,145)
     napis(l[3]||l[4]||l[10]||'BIEGAMY  /  IDENTITY',H-79,45)
@@ -359,9 +380,10 @@ export async function otworz({scena,pas,api,port,idz}){
    pobierzBtn.disabled=false
    function nieaktualna(){return wersja!==rew}
   }
-  const zmien=()=>{pobierzBtn.disabled=true;rysuj().catch(blad)}
+  const zmien=()=>{pobierzBtn.disabled=true;c.getContext('2d').clearRect(0,0,c.width,c.height);rysuj().catch(blad)}
   btn(ramka,'Obróć',()=>{tyl=!tyl;zmien()})
   btn(ramka,'Powiększ',()=>{
+   if(pobierzBtn.disabled)return
    const dialog=el(root,'dialog');btn(dialog,'Zamknij',()=>dialog.close());zdjecie(dialog,c.toDataURL(),'Powiększona karta');dialog.onclose=()=>dialog.remove();dialog.showModal()
   })
   const pobierzBtn=btn(ramka,'Pobierz PNG',()=>plik(c,tyl?'rewers':'awers'))
@@ -418,12 +440,13 @@ export async function otworz({scena,pas,api,port,idz}){
  }
  const strony=[
   ['Profil',a=>{
-   const w=wybor(a,'Kierunek',widoki,widok),r=box(a,'list')
+   const wyborWidoku=el(a,'details');el(wyborWidoku,'summary','Wariant profilu')
+   const w=wybor(wyborWidoku,'Kierunek',widoki,widok),r=box(a,'list')
    w.onchange=()=>{widok=w.selectedIndex;r.replaceChildren();profil(r)}
    w.onchange()
   }],['Edytuj',edytuj],['Karta',karta],['Oś czasu',os],['Mapa',mapa],['Medale',sciana],['Rekordy',rekordy],['DNA',dna],['Porównaj',porownaj],['Album',rok],['CV',cv],['Razem',razem],['Widoczność',wizytowka],['Wiesław',wieslaw]]
  function render(i=nr){
-  nr=i;p={...d.profil}
+  nr=i;p={...d.profil};wyborMobilny.selectedIndex=i
   info.textContent=''
   main.replaceChildren()
   Array.from(nav.children).forEach((b,j)=>b.setAttribute('aria-pressed',j===i))
@@ -433,6 +456,8 @@ export async function otworz({scena,pas,api,port,idz}){
  try{
   info.textContent='Otwieram historię…'
   await pobierz();await zdjecia()
+  wyborMobilny=wybor(mobil,'Rozdział',strony.map(x=>x[0]))
+  wyborMobilny.onchange=()=>render(wyborMobilny.selectedIndex)
   for(const [i,[n]] of strony.entries())btn(nav,n,()=>render(i))
   el(root,'small',d.archiwum.length?'Próba • One oraz syntetyczne archiwum do listopada 2026. Rekordy i medale tylko z One.':'Próba • wpisy z dziennika One')
   render(0)

@@ -24,9 +24,9 @@ export async function miasto(t,n=5,katalogProby=null,zweryfikowane,soul=false,gr
   g.nadajRole(SYSTEM,{org:'platforma',konto:'op',rola:'operator'})
   g.utworzOrganizacje('op',{id:'bm',nazwa:'Klub testowy',wlasciciel:'ewa'})
   g.utworzOrganizacje('op',{id:'inne',nazwa:'Drugi klub',wlasciciel:'jan'})
-  if(identity)g.nadajRole('ewa',{org:'bm',konto:'id9',rola:'trener'})
   g.nadajRole('ewa',{org:'bm',konto:'trener',rola:'trener'})
   for(const konto of [...Object.keys(osoby),'ola'])g.nadajRole('ewa',{org:'bm',konto,rola:'zawodnik'})
+  if(identity)g.nadajRole('ewa',{org:'bm',konto:'id9',rola:'trener'})
  })
  let ja
  for(const [id,biegi] of Object.entries(osoby)){
