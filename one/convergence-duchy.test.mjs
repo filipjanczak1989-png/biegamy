@@ -535,10 +535,12 @@ test('konto usunięte po odejściu z organizacji: uśpiony profil nie wraca do m
   await s.stop()
   g=await s.start()
   assert.ok(migawka().profile.some(p=>p.zakres===nr),'uśpiony profil czeka na powrót')
-  const zeton=await s.zetonDla('ola')
-  const u=await s.wejscie({typ:'usunKonto',konto:'ola',zeton,dostawca:'test',dowod:s.dowod('ola'),klucz:'u',potwierdzenie:POTWIERDZENIE})
-  assert.deepEqual([u.s,u.j],[200,{usuniete:true,gotowe:true}])
+  const usun=async id=>{const u=await s.wejscie({typ:'usunKonto',konto:id,zeton:await s.zetonDla(id),dostawca:'test',dowod:s.dowod(id),klucz:'u',potwierdzenie:POTWIERDZENIE});assert.deepEqual([u.s,u.j],[200,{usuniete:true,gotowe:true}])}
+  await usun('ola')
   assert.ok(!migawka().profile.some(p=>p.zakres===nr),'po usunięciu profilu nie ma')
   await s.ok('genesis',{typ:'udziel',odbiorca:'trener',zakresy:['plan','treningi'],klucz:'z2'},await wejdz('ewa'))
   assert.ok(!migawka().profile.some(p=>p.zakres===nr),'zapis innej osoby nie wskrzesza usuniętego profilu')
+  // Zmiana jednej osoby zapisuje tylko jej profil. Usunięcie następnego konta zapisuje od nowa wszystkie, także te, które czekają w pamięci.
+  await usun('ewa')
+  assert.ok(!migawka().profile.some(p=>p.zakres===nr),'usunięcie drugiego konta nie wskrzesza pierwszego')
 })

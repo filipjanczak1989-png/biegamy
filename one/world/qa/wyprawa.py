@@ -36,6 +36,9 @@ SILNIK = """async()=>{
    sprawdz(Object.isFrozen(f)&&Object.isFrozen(f.s)&&f.s!==g.s,'kadr jest kopią')
    z.m=-999
    sprawdz(g.naTrasie(2).m!==-999,'kadr nie oddaje przeszkody gry')
+   // Dziś gra tworzy przeszkodę za każdym razem od nowa. Obraz dostaje kopię także wtedy, gdy gra zacznie je pamiętać.
+   const wspolna={m:1}
+   sprawdz(kadr({...g,naTrasie:()=>wspolna},'klub').naTrasie(0)!==wspolna,'kadr oddaje kopię przeszkody')
    w.rysuj(f,0)
    sprawdz(JSON.stringify(g.s)===stan,'rysowanie nie zmienia gry')
    sprawdz(w.info().wywolania>0,'pusty obraz '+id)
@@ -213,7 +216,7 @@ with tempfile.TemporaryDirectory() as dir, sync_playwright() as pw:
     przerwa()
     s = zapis(lambda s: s.get('etap') and s['etap'].get('punkt'), 'przerwa')
     e = s['etap']
-    assert e['punkt']['m'] >= 100 and e['kursor']['nr'] == 1 and e['cel'] == [0, 1, 2] and e['droga'] == [0] and e['n'] == 3, e
+    assert e['punkt']['m'] >= 100 and e.get('kursor') and e['kursor']['nr'] == 1 and e['cel'] == [0, 1, 2] and e['droga'] == [0] and e['n'] == 3, e
     kroki('przerwa zapisana na %d m, odcinek %d' % (e['punkt']['m'], e['kursor']['nr']))
 
     # Serwer pada w trakcie. Gra biegnie dalej w tej karcie i mówi, że archiwum nie odpowiada. Wcześniejszy zapis zostaje cały.

@@ -24,6 +24,7 @@ test('jeden kalendarz: plan, start, zajęcia, kolejka i rezerwacja stanowiska w 
   const skrot=k=>k.wpisy.map(w=>[w.dzien,w.co,w.godzina,w.nazwa,w.stan])
   const k=await s.ok('mojKalendarz',{},ja)
   assert.deepEqual([k.od,k.do,k.dzis,k.brakuje],[DZIS,dzien(6),DZIS,[]])
+  assert.equal(k.wpisy.find(w=>w.nazwa==='Interwały').koniec,'19:00','koniec zajęć zna grafik studia')
   assert.deepEqual(skrot(k),[[DZIS,'trening',null,'Spokojny bieg','zaplanowany'],[DZIS,'zajecia','18:00','Interwały','zapisany'],[dzien(1),'stanowisko','12:00','Bieżnia 1','rezerwacja'],
     [dzien(2),'start',null,'Bieg Trzech Króli','plan'],[dzien(2),'zajecia','19:00','Siła','w kolejce']])
   assert.deepEqual(skrot(await s.ok('mojKalendarz',{od:dzien(30)},ja)).map(w=>w[3]),['Za miesiąc'])
@@ -90,6 +91,8 @@ test('kalendarz trenera: zajęcia, grafik studia, zmiana, konsultacja, zawody, w
   await x.zapisz('k1',moje)
   await x.zapisz('k2',moje)
   await os('max','dodajZmiane',{konto:'tomek',lokalizacja:'a',dzien:DZIS,od:'17:00',do:'21:00'})
+  // Grafik studia pokazuje trenerowi także cudze zmiany. W jego kalendarzu stoi tylko własna.
+  await os('max','dodajZmiane',{konto:'rita',lokalizacja:'a',dzien:dzien(1),od:'08:00',do:'12:00'})
   await os('max','dodajWyzwanie',{klucz:klucz(),nazwa:'Sto wejść razem',cel:10,od:DZIS,do:dzien(20)})
   const bieg=x.id()
   await s.ok('zapiszZawody',{id:bieg,wersja:0,nazwa:'Bieg Trzech Króli',dzien:dzien(2),miejsce:'Środa',dystanse:[5000],strona:null,stan:'ogłoszone'},await x.ja())

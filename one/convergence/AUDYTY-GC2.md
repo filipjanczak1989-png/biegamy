@@ -96,7 +96,8 @@ Znalezione podczas prób na zamrożonym numerze. Poprawki są na osobnej gałęz
 | Ustalenie | Stan | Dowód |
 |---|---|---|
 | Każde otwarcie ekranu zawodnika zapisywało od nowa wkład wszystkich uczestników ulicy: 28 synchronizacji dysku przy siedmiu osobach. Na wolnym dysku Windows zatrzymywało to serwer na pół sekundy, a raz na powitanie Wiesława dłużej niż cztery | zrobione. Bez zmian nie ma zapisu, a zmiana to jeden zapis dla wszystkich | `one/ulica.test.mjs` |
-| Nikt nie sprawdzał, czy profil osoby, która odeszła, przetrwa zapis wszystkich naraz przy starcie serwera. Kod robił to dobrze, ale celowy błąd w tym miejscu przechodził niezauważony | zrobione, dopisana próba | `one/convergence-cel.test.mjs` |
+| Osiem miejsc, w których kod działał dobrze, ale celowy błąd przechodził niezauważony: profil osoby, która odeszła, przy starcie serwera i po usunięciu następnego konta, numer usuniętej osoby w pamięci serwera, cudze zmiany w kalendarzu trenera, koniec zajęć w kalendarzu zawodnika, zdanie trenera o kimś innym bez imienia, miejsce wznowienia i kopia przeszkody w World | zrobione. Każda dopisana próba była uruchomiona ze swoim celowym błędem i go wykrywa | `one/convergence-cel.test.mjs`, `one/convergence-duchy.test.mjs`, `one/convergence-usuwanie.test.mjs`, `one/kalendarz-osoby.test.mjs`, `one/czeslaw-kryzys.test.mjs`, `one/world/qa/wyprawa.py` |
+| Pięć celowych błędów przy powtórzonym wysłaniu wykrywał tylko ruch z losowymi awariami. Na innym komputerze los wypadał inaczej i do dwóch przechodziło | zrobione. W nowej próbie ginie każda odpowiedź, więc wynik nie zależy od szybkości komputera | `one/niezawodnosc.test.mjs` |
 | Długa jazda w World była sprawdzana tylko w dawnym laboratorium, które po trzydziestu minutach kończy sesję i zamyka grę. Żywe studio i Beta odnawiają logowanie | zrobione. 37 minut w żywym studiu, trzy odnowienia, gra została | `one/convergence/proba-dlugiej-sesji.py` |
 
 ## Co zostaje otwarte
