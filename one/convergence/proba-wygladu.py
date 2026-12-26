@@ -133,8 +133,10 @@ def sprawdz(p, nazwa):
         kontrast()
         bok('na komputerze, po rozwinięciu')
     p.set_viewport_size({'width': 390, 'height': 844})
-    p.wait_for_timeout(50)
+    p.wait_for_timeout(120)
     bok('na telefonie')
+    # Na wąskim ekranie napis potrafi wyjść ze swojego tła na obraz obok.
+    kontrast()
     p.set_viewport_size({'width': 1366, 'height': 900})
     wady.extend(nazwa + ': kontrast ' + x for x in zle[:6])
     ekrany[nazwa] = {'wlasne': wlasne, 'teksty': ile, 'ramka': p.locator('main iframe').count() > 0}
