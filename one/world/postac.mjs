@@ -1,6 +1,6 @@
 import * as T from './three.module.js'
 // Postać jest zwrócona w kierunku lokalnej osi -Z.
-export function zawodnik(wariant='klub'){
+export function zawodnik(wariant='klub',scal=true){
   const grupa=(rodzic,x=0,y=0,z=0)=>{
     const g=new T.Group()
     rodzic?.add(g)
@@ -132,7 +132,7 @@ export function zawodnik(wariant='klub'){
   const zbiorczy=new T.MeshStandardMaterial({vertexColors:true,roughness:.8})
   const ruchome=new Set([...oczy,usta,...korby.map(k=>k.pedal)])
   const wezly=[]
-  baza.traverse(o=>{if(o.isGroup)wezly.push(o)})
+  if(scal)baza.traverse(o=>{if(o.isGroup)wezly.push(o)})
   for(const g of wezly){
     const stale=g.children.filter(o=>o.isMesh&&!ruchome.has(o)&&!o.material.map&&
       o.material!==materialy.get(koszulka)&&o.material!==materialy.get(0x05a6a7))

@@ -1,3 +1,4 @@
+import {stadion3D} from "./obiekt.mjs"
 import {punkt,linia,odsun,W,B,L} from './bieznia.mjs'
 import {gospodarz,otoczenie,regulatorObrazu} from "./zycie.mjs"
 import {kolekcja,uczestnicy} from './kolekcja.mjs'
@@ -245,7 +246,7 @@ function azymut(m){
     for(let i=1;i<=8;i++){
       const x=i*W-.30
       pasy.push(x-.05,x)
-      kolory.push(i%2?0xc04432:0xb83c2d,0xffffff)
+      kolory.push(i%2?0xc04432:0xb83c2d,i%2?0xc04432:0xb83c2d)
     }
     pasy.push(11,28)
     kolory.push(0x295a76,0x1b2537)
@@ -566,13 +567,6 @@ function azymut(m){
       for(let j=4;j<h;j+=3)bryla(m,7.44,j,.14,1.1,7,0xd5c0a3)
       bryla(m,-4,2,.12,5,.12,0x283849)
       bryla(m,-4,4.5,.55,.3,.55,0xffdb7a)
-    }else if(trasa.id==='stadion'){
-      for(let j=0;j<6;j++)bryla(m,14+j,.26+j*.68,1.2,.91,11,j%2?0x213447:0xff7c35)
-
-      if(m%100===0){
-        bryla(m,22,8,.35,18,.35,0x263244)
-        bryla(m,22,17,1,2,6,0xfff9d1)
-      }
     }else if(trasa.id==='morze'&&m%200===30){
       for(let i=0;i<5;i++)bryla(m,10,i*3,2.6-i*.2,3,2.6-i*.2,i%2?0xd33c22:0xfdf6dc,wieze)
       bryla(m,10,14,2,1,2,0xffdb50,wieze)
@@ -596,9 +590,9 @@ function azymut(m){
   }
   const grupaAreny=uczestnicy({partia,inst,szlak,azymut})
   yield
-  const zestaw=kolekcja({id:trasa.id,partia,inst,szlak,grunt,azymut,scena,los,teren,opcje})
+  const zestaw=(stadion?stadion3D:kolekcja)({id:trasa.id,partia,inst,szlak,grunt,azymut,scena,los,teren,opcje})
   const trener=gospodarz(T,scena,szlak,azymut,opcje)
-  const ruchTla=otoczenie(T,trasa.id,partia,inst,szlak,azymut)
+  const ruchTla=stadion?()=>{}:otoczenie(T,trasa.id,partia,inst,szlak,azymut)
   yield
   const zycie=dolina({polska,iten,scena,partia,inst,grunt,szlak,azymut,los,bryla,teren,igly,trawy,liscie})
   const duch=new T.Group()
@@ -803,6 +797,7 @@ function azymut(m){
       lodzie[i].position.y=.06*sin(s.t*1.6+i)
     }
     const at=stadion&&opcje.at
+    if(stadion&&noc)wypelnienie.intensity=2.15
     const x=stadion?(at?at.p.bok:s.tryb==='przygoda'||s.tryb==='dzieci'?(1+s.x)*1.22-.10:0):s.x*1.63
     const v=szlak(s.m,x)
     if(at)v.set(at.p.x,1.84,at.p.z)
@@ -834,7 +829,7 @@ function azymut(m){
     cien.rotation.x=-pi/2+stok
     const poczatek=Math.floor(s.m/25)
     for(let i=0;i<3;i++){
-      if(at){for(const o of Object.values(obiekty[i]))o.visible=false;continue}
+      if(at||stadion&&opcje.stadionMenu){for(const o of Object.values(obiekty[i]))o.visible=false;continue}
       const z=g.naTrasie(poczatek+i)
       const pula=obiekty[i]
       for(const k in pula)pula[k].visible=false

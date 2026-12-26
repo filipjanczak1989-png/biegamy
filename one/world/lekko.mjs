@@ -49,19 +49,31 @@ export function bieg(c,one=[],z){
     return p
   }
   const granica=()=>s.etapy.at(-1)??[0,0]
-  function krok(dt,v){
+  // Harmonogram lampy jest niezależny od spóźnienia zawodnika.
+  function swiatlo(t){
+    if(c.lampa!==4||!kroki.length)return wskaznik(c)*t
+    let m=0
+    for(const k of kroki){
+      const v=wskaznik(c,k),czas=k.t||k.m/v
+      m+=v*Math.min(t,czas)
+      if(t<=czas)return m
+      t-=czas
+    }
+    return m
+  }
+  function krok(dt,v,auto=false){
     if(s.meta||pauza)return
     if(!Number.isFinite(dt)||dt>.5||dt<0||!Number.isFinite(v)||v<0||v>18){pauza=true;return}
     while(dt>1e-10&&!s.meta){
       const k=kroki[s.nr],a=granica()
       const m0=s.m,t0=s.t,u0=s.u
-      const pred=k?.nazwa==='Postój'?0:v
+      const pred=k?.nazwa==='Postój'?0:auto&&k?1000/(k.tempo||c.tempo):v
       const ileM=k?.m?k.m+a[0]-m0:f?c.d-m0:40000-m0
       const ileT=k?.t?k.t+a[1]-t0:cooper?720-t0:86400-t0
       const czas=Math.max(0,Math.min(dt,pred?ileM/pred:Infinity,ileT))
       const dm=czas*pred
       s.v=pred;s.m+=dm;s.t+=czas;s.ruch+=czas*Math.min(1.7,pred/2.5)*Math.PI*2
-      s.lamp+=czas*wskaznik(c,k)
+      s.lamp=swiatlo(s.t)
       if(!f)przesun(s,dm)
       else s.u=s.m
       const gran=(s.kola.length+1)*400

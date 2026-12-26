@@ -4,8 +4,8 @@
   "logo_transparent.png": "688c3c9aa6011aa9f12aa07478dc8629bdacdfec74b53caf5c9a49c351d3cf09",
   "world/index.html": "49140e86a9004d72abeeab9232f1dd89b6c03fd54c84cf2e2d8a66a340567047",
   "world/start.mjs": "ff8fef96b30cb8b8d8f98f9994c7aa9c7a1bc929292018a0fdb1762630a0bf2e",
-  "world/swiat.mjs": "f28cb9d6f6c814b9a28ebac1fb8f93308ed188910b6bbd1a0da092e92bf61f0b",
-  "world/postac.mjs": "413b1951040bf711bb4dc3eec9acdd222d8263be6af4721814df754894f5b8f9",
+  "world/swiat.mjs": "4fa3a4632cbfcb7ee5031b4e2e0065c62f785cb70ed9300c5a293570ddc7c0d8",
+  "world/postac.mjs": "0bc0ea408ec2ada6b504633f36c988b44f0101c56697bd338bcf42abcd4d2219",
   "world/styl.css": "68ed1fafbaadb17e5a45c1a382f8b9c9e542b9e09f9ea9eafc9be1e050955c79",
   "world/portret.mjs": "93ebee17affdd70ae72be2351b2cde6fd0207297bb40eeb066743d784e57a827",
   "world/gra.mjs": "76d7b22f90e500ab2b7efc60f6b931a39a231e6b5d69d11e0fba99f561d04842",
@@ -32,9 +32,10 @@
   "one/czeslaw/lokalne.mjs": "f731b8fecda14a9b02674d820c4c08ea6fc15c4f9c8fc91c71baf0e30832ad35",
   "world/jezioro.mjs": "cf6bfb80a9a4876cc117afb3fd52140a8005dd46f9d8eb8c267640af2ecac5d0",
   "world/zycie.mjs": "d78e5d1570d62dbee3a18fd2d220a17fee8b80d54c926994b3eadbad94ead06c",
-  "world/kolekcja.mjs": "44d9916758bae6c31a4a05a076f743e5bff555c196b1dc2cb7203f65669eec58",
-  "world/audio-world.mjs": "97c06c4840434d3a2414197e7794a04b309dbd7c8e7804763020d79f0b85a70f",
+  "world/kolekcja.mjs": "0a9b50b7aa920c45197b63e051ae49010520b0a4f4eb42abba16fdb5ba367957",
+  "world/audio-world.mjs": "94f4601290641f0c17339500f9152f810f0871f45fc3629f5600be09e5b950df",
   "world/bieznia.mjs": "24d128e6829aa47b9e7c9b7d81cfbe4d4b50e5ae792b12956c02397997dde7fb",
-  "world/lekko.mjs": "96462aa689e96c8c27d1e87a8ba7f879beb4d4a01098a2e793834260ead065fd",
-  "world/stadion.mjs": "9f1f202d0723681115b5979dba89efd8b2627811e3ea9cfc1e12834777a337cb"
+  "world/lekko.mjs": "d1049f803cdcd3c5e4ffe2dc2b0a00c742ffd9a7eccc360cb663d9192ce67e4c",
+  "world/stadion.mjs": "3b4b7162842c6dda4910d33466f94b9b156d3e353947f669902f0149e176d231",
+  "world/obiekt.mjs": "84485a5048db55fffbe462ed33e1eb48ab2f872b21a5e89c8ff55d317cff98b2"
 }

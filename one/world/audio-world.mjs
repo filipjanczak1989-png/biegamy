@@ -67,7 +67,7 @@ export function dzwieki($){
     }
   }
   function stadion(typ){
-    const hz={start:1160,pomiar:790,dzwon:1510,odcinek:960,koniec:1250}[typ]
+    const hz={odlicz:620,start:1160,pomiar:790,dzwon:1510,odcinek:960,koniec:1250}[typ]
     impuls(hz,typ==='dzwon'?.85:.19,.26*glosnosc('sygnaly'),true)
     if(typ==='dzwon')impuls(hz*1.6,.6,.11*glosnosc('sygnaly'),true)
     if($('doping').checked&&['start','koniec'].includes(typ))impuls(1350,1.8,.52*glosnosc('tlo'))
