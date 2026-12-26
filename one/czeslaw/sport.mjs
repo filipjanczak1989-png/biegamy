@@ -703,6 +703,18 @@ export const tresc=czesci=>{
 const TYLKO_ZAWODNIK=new Set([zTrenerem,regeneracja,zywienie,pro.regeneracjaObciazenie])
 // Dopytania z rozmowy (rozmowa.mjs): tryb i temat przychodzą ze stanu rozmowy, nie ze słów tego jednego zdania.
 const DOPYTANIA=async(daj,t)=>daj.tryb==='zmiana'&&daj.temat?coZmienic(daj,t):daj.temat==='interwaly'&&daj.tryb==='porownanie'?interwalyPorownanie(daj):daj.temat==='interwaly'&&daj.tryb==='tetno'?interwalyTetno(daj):null
+// Pytania trenera o rzeczy, których ta rozmowa nie podaje albo których One nie wie. Wcześniej każde z nich dostawało ogólne podsumowanie formy.
+const POZA_ROZMOWA=[
+  [/\brozm\w*\b.*\b(wieslaw|czeslaw|tob(a|ie))|\b(powiedzial|powiedziala|mowil|mowila|pisal|pisala|zwierzal|zwierzala|pytal|pytala)\w*\b.*\b(ci|cie|tobie|wieslaw\w*|czeslaw\w*)\b/,
+    'Rozmowy zawodnika ze mną należą do niego. Nie powtarzam z nich niczego i nie mówię, czy były.'],
+  [/\bsen\b|\bsnu\b|\bspi(e|i)?\b|\bspal\w*|\bhrv\b|\bregenerac|\btetn|\bpuls|\bwag(a|e|i|ę)\b|\bwazy|\bschud|\bprzyty|\bjad(l|a)\w*|\bje\b|\bzjad|\bdiet|\bkalori|\bkcal|\bposil|\bzywi|\blek(i|ow|arstw\w*)?\b|\bciaz|\bchor(a|y|ob\w*)\b|\bzdrow|\bsamopoczu|\bczuje\b|\bhumor|\bnastroj|\bokres (jej|ma)|\bmiesiaczk/,
+    'O zdrowiu, jedzeniu i samopoczuciu zawodnika w rozmowie nie mówię. Co Ci pokazuje, zobaczysz na jego ekranach: „Dziennik treningów” i „Forma i analiza”. O resztę zapytaj go wprost.'],
+  [/\btelefon|\bnumer(u|em)?\b(?!.*startow)|\badres|\bmieszka|\be?-?mail|\burodz|\bile (ona |on )?ma lat|\bpesel|\brodzin|\bdziec(i|ko)\b|\bpracuje\b|\bzarabia|\bmaz\b|\bzona\b/,
+    'Danych osobistych nie znam i nie podaję. Czytam plan, dziennik i starty, które zawodnik Ci pokazuje.'],
+  [/\bkarnet|\bwejsc(ie|ia|iow)?\b|\bplatn|\bzaplac|\bskladk|\brezerwac/,'Karnetów, wejść i płatności w rozmowie o zawodniku nie widzę. Są w „Studio OS”, u recepcji.']
+]
+// Podsumowanie całej osoby jest odpowiedzią na pytanie ogólne albo sportowe. Na inne uczciwą odpowiedzią jest „nie wiem”.
+const O_CALOSC=/^\W*(\w+\W*){0,1}$|\b(podsum|omow|omaw|opowiedz|przedstaw|kart(a|e)|slychac|nowego|sytuacj|stan|poradzi|radzi|trzyma|wyglad|trenuj|trenowa|trening|biega|bieg|cwicz|plan|km|kilomet|tydzien|tygodni|miesia|rok|sezon|form|start|zawod(?!ni)|wyscig|maraton|interwal|tempo|obciaz|zmecz|odpocz|regular|cel|rekord|wynik|postep|przygotow|dystans|gotow|uwag|uwaza|uwazn|problem|martw|zmieni|popraw|dalej|robic|zrobic|wiesz o|powiesz o|myslisz|sadzisz|rozmaw|rozmow)|\b(co|jak) (u|z|tam|tego)\b|\bjak (jej|mu|jemu|on|ona)?\W*(dzis\w* |ostatnio |teraz )?(idzie|leci|poszlo|jest)\b|\bi jak\b/
 export async function odpowiedzSportowa(tekst,daj){
   const t=plaski(tekst)
   if(daj.tryb){
@@ -720,8 +732,12 @@ export async function odpowiedzSportowa(tekst,daj){
     // na które trener nie dostaje odpowiedzi.
     const prosta=REGULY.some(([w,r])=>TYLKO_ZAWODNIK.has(r)&&w.test(t))?null:await oZawodniku(tekst,daj)
     if(prosta)return {tresc:prosta,zdrowie:false}
+    // Najpierw odczyt: bez dostępu do osoby Wiesław mówi o braku dostępu, a nie o tym, czego o niej nie wie.
     const w=await karta(daj,t)
-    return w?{tresc:tresc(w.czesci),czesci:w.czesci,zdrowie:false}:null
+    if(!w)return null
+    const slowa=plaski(daj.slowa??tekst),poza=POZA_ROZMOWA.find(([wzor])=>wzor.test(slowa))
+    if(poza)return {tresc:poza[1],zdrowie:false,brak:true}
+    return O_CALOSC.test(slowa)?{tresc:tresc(w.czesci),czesci:w.czesci,zdrowie:false}:{tresc:'Tego o zawodniku nie wiem. Powiem, jak trenuje, co ma w planie, jaka jest jego forma i kiedy startuje.',zdrowie:false,brak:true}
   }
   for(const [wzor,regula] of REGULY)if(wzor.test(t)){
     const w=await regula(daj,t)

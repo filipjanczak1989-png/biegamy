@@ -237,6 +237,18 @@ export function regulyTreningu({wynik,tempo,ile,lp,srednia,km,czas,opisSygnalu})
     return W.koniec()
   }
 
+  // „Jaki był mój najszybszy bieg w tym miesiącu?” Średnia z całego biegu, więc zwykle wygra trening z szybkimi odcinkami i to też jest powiedziane.
+  async function najszybszy(d,slowa){
+    const l=((await wpisy(d,{ile:PROGI_TRENINGU.wpisow}))??[]).filter(w=>zTempem(w)&&w.metry>=1000),nr=(new Date(d.dzis+'T12:00:00Z').getUTCDay()+6)%7
+    const [od,kiedy]=/\btydzien|\btygodni/.test(slowa)?[przesun(d.dzis,-nr),'w tym tygodniu']:/\bmiesia/.test(slowa)?[d.dzis.slice(0,8)+'01','w tym miesiącu']:/\brok/.test(slowa)?[d.dzis.slice(0,5)+'01-01','w tym roku']:['','wśród ostatnich '+l.length+' biegów w dzienniku']
+    const w=l.filter(x=>x.dzien>=od).sort((a,b)=>tempoW(a)-tempoW(b))[0]
+    if(!w)return {zdanie:kiedy[0].toUpperCase()+kiedy.slice(1)+' nie ma biegu z dystansem i czasem.'}
+    const W=wynik(d.trener)
+    W.F('Najszybszy bieg '+kiedy+': '+w.dzien+', '+nazwa(w)+', '+liczby(w)+'.')
+    W.U('To średnia z całego biegu. Wyniki na dystansach są w rekordach.')
+    return W.koniec()
+  }
+
   // „Które interwały wyszły najlepiej?”, gdy zegarek nie zapisał okrążeń: całe treningi tego rodzaju obok siebie. O samych powtórzeniach
   // to nie mówi, więc jest to powiedziane wprost.
   async function serieWCalosci(d,t){
@@ -336,6 +348,7 @@ export function regulyTreningu({wynik,tempo,ile,lp,srednia,km,czas,opisSygnalu})
       if(!miesieczne&&tygodniowe&&!inny&&!/\bplan|\brealizac|\bwykonani/.test(slowa)&&(PODSUMUJ.test(slowa)||JAK_OKRES.test(slowa)))return tydzien(d)
       if(CO_POPRAWIC.test(slowa)&&!/\btechnik|\brekord|\bwpis/.test(slowa))return coPoprawic(d)
     }
+    if(/\bnajszybsz\w*( \w+)? (bieg|trening)|\b(bieg|trening)\w* (\w+ ){0,2}najszybsz/.test(slowa)&&!/\brekord|\bzyciow|\bkilometr\b/.test(slowa))return najszybszy(d,slowa)
     if(OBCE.test(slowa))return null
     if(ZA_SZYBKO.test(slowa)&&SPOKOJNE.test(slowa))return spokojneZaSzybko(d)
     if(TREND_TEMPA.test(slowa)&&!/\bodcin|\bpowtorz|\bplan/.test(slowa))return trendTempa(d)

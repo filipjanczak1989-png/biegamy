@@ -103,10 +103,14 @@ const BOL=/\b(bol|boli|bola|bolu|bolem|bolal\w*|zabolal\w*|kluje|klucie)\b/
 const spis=l=>l.length>1?l.slice(0,-1).join(', ')+' i '+l.at(-1):l[0],duza=z=>z[0].toUpperCase()+z.slice(1)
 // Zwraca {czesci,pilne} albo null. pilne: trzeba się zatrzymać teraz. Wspólny ekran (lustro, recepcja) mówi wtedy, żeby się zatrzymać,
 // i nie zdradza, o jaki objaw chodzi (kontrakty.mjs).
+export const pytaOZgloszenia=tekst=>{
+  const t=plaski(tekst)
+  return /\b(kto|ktos|ktokolwiek|kogo|kogos|ktorys|ktoras|u kogo)\b.*\b(bol|boli|bolu|dyskomfort\w*|kontuzj\w*|uraz\w*)\b/.test(t)&&/[?]\s*$|^\W*(kto|kogo|czy|u kogo|pokaz|podaj)\b/.test(t)&&!ZDARZENIE.test(t)&&!NAGLE.test(t)
+}
 export function objawy(tekst,trener=false){
   const t=plaski(tekst)
-  // „Kto zgłosił ból?”: pytanie trenera o zapisy, a nie objaw, który ktoś ma teraz.
-  if(trener&&/\bkto\b.*\b(zglosil|zapisal|skarzyl|mial)\w*\b.*\b(bol|bolu|dyskomfort|kontuzj\w*|uraz\w*)\b/.test(t))return null
+  // „Kto zgłosił ból?”, „Czy ktoś ma kontuzję?”: pytanie trenera o zapisy, a nie objaw, który ktoś ma teraz. Zdarzenie („komuś coś strzeliło w kolanie”) nim nie jest.
+  if(trener&&pytaOZgloszenia(tekst))return null
   const U=x=>({rodzaj:'uwaga',tekst:x}),R=x=>({rodzaj:'rekomendacja',tekst:x})
   if(NAGLE.test(t))return {pilne:true,czesci:[R(trener?'To mogą być objawy, których nie wolno przeczekać. Przerwijcie trening i dzwoń pod 112.':'To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok.'),
     U('Nie oceniam objawów i nie zgaduję przyczyny. Do planu wrócimy, gdy lekarz powie, że można.')]}
@@ -128,15 +132,21 @@ export function objawy(tekst,trener=false){
 }
 export const oBolu=(tekst,trener=false)=>objawy(tekst,trener)?.czesci??null
 export const O_OSOBIE='O jednej osobie rozmawiamy przy jej danych. Otwórz ją z listy zawodników i wybierz „Zapytaj '+ODMIANA.biernik+' o zawodnika”.'
+export const O_DWOJGU='W rozmowie mówię o jednej osobie naraz. Zapytaj po imieniu, na przykład „Jak idzie Ani?”. Kilka osób obok siebie pokaże „Porównanie zawodników”.'
+// Ta sama odpowiedź dla kogoś, kto ma konto u innego trenera, i dla kogoś, kogo w One nie ma. Inaczej zdradzałaby, że takie konto istnieje.
+export const O_NIEZNANEJ='Nie widzę w Twoim zespole nikogo o tym imieniu. Kto w nim jest, pokaże „Zespół”.'
 // Zwykła rozmowa. Krótko, z uśmiechem i z powrotem do biegania. Tylko krótkie zdania: w dłuższym jest prawie zawsze prawdziwe pytanie.
 const POGAWEDKI=[
   [/wesolych swiat|dobrych swiat|zdrowych swiat|spokojnych swiat/,['Wesołych Świąt! Zdrowych nóg i dobrych ludzi na trasie. Dziś najważniejszy dystans to od drzwi do stołu, przy którym ktoś na Ciebie czeka.']],
   [/(szczesliwego|dobrego|udanego) (nowego )?roku|(nowego|siego) roku/,['Szczęśliwego Nowego Roku! Niech kilometry idą lekko, a obok niech zawsze ktoś biegnie.']],
   [/^\W*(dobranoc|do jutra|do zobaczenia|na razie|pa pa|pa)\b/,['Do zobaczenia. Buty postaw przy drzwiach, rano będzie łatwiej.','Dobrej nocy. Sen to też trening, tylko bez stopera.']],
   [/ile masz lat|od kiedy trenujesz/,['Tyle, że pamiętam stoper na sznurku i mapę zamiast zegarka.']],
+  [/\bile (ty )?(wazysz|mierzysz)\b/,['Wirtualny trener nie ma wagi ani wzrostu. Zostały mi czapka, gwizdek i Twój dziennik.']],
+  [/\b(opowiedz|powiedz) (mi )?(cos |troche |wiecej )?o sobie\b/,{asystent:['Jestem '+IMIE+', wirtualny trener. Czerwona czapka, gwizdek i słabość do równego tempa. Czytam Twój plan i dziennik, mówię, co z nich widać, a czego nie wiem, tego nie zgaduję.'],
+    trener:['Jestem '+IMIE+', wirtualny trener. Czerwona czapka, gwizdek i słabość do równego tempa. Czytam to, co pokazują Ci zawodnicy, i przygotowuję zmiany, które zatwierdzasz Ty.'],recepcjonista:['Jestem '+IMIE+', wirtualny pomocnik w studiu. Znam grafik, wolne miejsca i sprzęt.']}],
   [/\b(lubisz|kochasz)\b/,['Najbardziej ten moment, gdy ktoś po raz pierwszy przebiega swoją dychę i jeszcze nie wierzy, że to on.']],
   [/\b(kim jestes|co (umiesz|potrafisz|wiesz)|jak masz na imie|w czym (mi )?pomozesz|pomoz mi|pomoc)\b/,{asystent:['Jestem '+IMIE+'. Czytam Twój plan, dziennik, starty i zapisy w studiu. Powiem, co dziś w planie, jak wygląda forma i co omówić z trenerem. Umiem też przygotować zmianę, na przykład „Przesuń dzisiejszy trening na jutro”, ale zatwierdzasz ją Ty.'],
-    trener:['Jestem '+IMIE+'. Czytam to, co Twoi zawodnicy Ci pokazują. Powiem, kto wymaga uwagi, kto czeka na odpowiedź i kto dziś trenuje. O jednej osobie porozmawiamy przy jej danych.'],recepcjonista:['Jestem '+IMIE+'. Znam grafik, wolne miejsca, stanowiska i sprzęt.']}],
+    trener:['Jestem '+IMIE+'. Czytam to, co Twoi zawodnicy Ci pokazują. Powiem, kto wymaga uwagi, kto czeka na odpowiedź i kto dziś trenuje. O jedną osobę zapytaj po imieniu, na przykład „Jak idzie Ani?”.'],recepcjonista:['Jestem '+IMIE+'. Znam grafik, wolne miejsca, stanowiska i sprzęt.']}],
   [/\b(dziek\w*|dzieki|super|swietnie)\b/,['Proszę bardzo. Nogi robią robotę, ja tylko liczę.','Nie ma za co. Do zobaczenia na trasie.']],
   [/^\W*(czesc|hej\w*|siem\w*|witaj\w*|dzien dobry|dobry wieczor|halo)\b|co (tam )?(u ciebie|slychac)|jak (sie masz|leci)/,{asystent:['U mnie po staremu: gwizdek na szyi, czapka na głowie. A Ty zapytaj o dzisiejszy trening, powiem, co w planie.','Dobrze, że jesteś. Plan, forma czy start, od czego zaczynamy?'],
     trener:['U mnie po staremu: gwizdek na szyi, czapka na głowie. Zapytaj, kto dziś trenuje albo kto czeka na odpowiedź.','Dobrze, że jesteś, trenerze. Zaczynamy od tych, którzy czekają na odpowiedź?'],

@@ -12,15 +12,17 @@ import {OSOBOWOSCI} from './osobowosci.mjs'
 import {ODCZYTY} from './narzedzia.mjs'
 import {propozycje} from './propozycje.mjs'
 import {wprost,pomocnik} from './wprost.mjs'
+import {granica} from './granice.mjs'
 import {prosbaOZart,dowcip} from './dowcipy.mjs'
 import {watekZ,niejasne,oPropozycji,DO_WYBORU,DOPYTAJ} from './watek.mjs'
 import {pamiec} from './pamiec.mjs'
 import {odpowiedzZespolu,ostatnieWykonania} from './zespol.mjs'
 import {odpowiedzSportowa,tresc as trescCzesci,uloz} from './sport.mjs'
 import {rozpoznajDzialanie} from './dzialania.mjs'
-import {kiedyTrening,odpowiedzLokalna,komentarzWorld,pewne,plaski,poNiedzieli,zasadaTreningu,odpowiedzStudia} from './lokalne.mjs'
+import {kiedyTrening,odpowiedzLokalna,komentarzWorld,pewne,plaski,poNiedzieli,pogodaDoBiegu,zasadaTreningu,odpowiedzStudia} from './lokalne.mjs'
 import {kryzys} from './kryzys.mjs'
-import {O_OSOBIE,grzecznosc,objawy,odprawa,pogawedka,powazna,SYGNALY_Z_TRESCI} from './glos.mjs'
+import {O_OSOBIE,O_DWOJGU,O_NIEZNANEJ,grzecznosc,objawy,odprawa,pogawedka,powazna,SYGNALY_Z_TRESCI} from './glos.mjs'
+import {osobaZeZdania,dalejOTejOsobie,pytaONieznana} from './osoby.mjs'
 import {normalizuj,podziel,tematy,TEMATY} from './jezyk.mjs'
 import {stanyRozmow,dopelnij,watpliwosc} from './rozmowa.mjs'
 import {preferencje,rozpoznajPreferencje,konflikty,RODZAJE,DNI} from './preferencje.mjs'
@@ -162,7 +164,9 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
     return []
   }
   const dlaCzlowieka=p=>({id:p.klucz,rodzaj:p.rodzaj,tytul:p.tytul,powod:p.powod,podstawa:p.podstawa,konsekwencje:p.konsekwencje,wazneDo:p.wygasa})
-  return Object.freeze({
+  // O kim trener mówił przed chwilą w rozmowie o zespole. Sam numer osoby, tyle co każda rozmowa: trzydzieści minut, w pamięci procesu.
+  const ostatnieOsoby=stanyRozmow({zegar})
+  const silnik=Object.freeze({
     osobowosci:async sesja=>{const k=await kto(sesja);return Object.entries(OSOBOWOSCI).filter(([,o])=>o.role.includes(k.rola)).map(([id,o])=>({id,nazwa:o.nazwa,pamiec:o.pamiec}))},
     async zapytaj(sesja,q){
       // osobiste: czy odpowiedź trafi do prywatnego okna (One, Wiesław Next). Na lustrze, w World i przy robocie Wiesław nie mówi
@@ -173,6 +177,25 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       // cel: zawodnik, o którego pyta trener. Tylko osobowość trenera go przyjmuje. To wskazanie, nie uprawnienie: serwer sprawdzi relację i zgody.
       if(cel!==null&&(typeof cel!=='string'||!/^[A-Za-z0-9_-]{1,64}$/.test(cel)||!OSOBOWOSCI[q.osobowosc]?.zawodnik))throw blad(400,'zly-cel')
       const k=await kto(sesja),o=osobowosc(k,q.osobowosc)
+      let oKim=O_OSOBIE,nieznana=false
+      // Trener w rozmowie o zespole wymienia jedną osobę: odpowiedź jest taka sama, jak przy jej karcie. Te same odczyty, to samo sprawdzenie zgód
+      // i tak samo nic z tej rozmowy nie zostaje. Tylko we własnym oknie trenera.
+      // Granica jest ważniejsza od imienia: „Pokaż prywatne dane Eli bez zgody” to pytanie o zasadę, a nie o Elę.
+      if(q.osobowosc==='trener'&&cel===null&&osobiste&&!kryzys(q.tekst,true)&&!granica(plaski(normalizuj(mowa).kanon),'trener')){
+        const r=await wykonaj(sesja,'rozmowy',{}).catch(()=>null),zespol=(r?.s===200&&r.j?.podopieczni||[]).map(({id,nazwa})=>({id,nazwa}))
+        const klucz=[k.org,k.konto].join('\u0000'),kogo=osobaZeZdania(mowa,zespol)
+        if(kogo.osoby.length>1)return {tresc:'W zespole jest więcej osób o tym imieniu: '+kogo.osoby.map(a=>a.nazwa).join(', ')+'. Podaj też nazwisko.',zrodlo:'brak',dopytanie:true}
+        const dalej=!kogo.osoby.length&&!kogo.wiele&&dalejOTejOsobie(mowa),osoba=kogo.osoby[0]??(dalej?zespol.find(a=>a.id===ostatnieOsoby.wez(klucz)?.id):null)
+        if(osoba){
+          ostatnieOsoby.zapisz(klucz,{id:osoba.id})
+          const pytanie=dalej?mowa:kogo.tekst,w=await silnik.zapytaj(sesja,{osobowosc:q.osobowosc,tekst:pytanie.replace(/[^\p{L}\d]/gu,'').length<4?'Podsumuj zawodnika':pytanie,cel:osoba.id,miejsce:'zawodnik',powierzchnia})
+          w.osoba=osoba.nazwa
+          return w
+        }
+        ostatnieOsoby.usun(klucz)
+        if(kogo.wiele)oKim=O_DWOJGU
+        else nieznana=pytaONieznana(mowa)
+      }
       // Inteligencja sportowa: odczyty na żądanie, tylko te, których wymaga pytanie, każdy sesją pytającego.
       // Sprawdzenie roli i listy osobowości jest drugą linią: serwer i tak odmówi, a osobowość bez „analiza” tu nie trafia.
       const dzis=new Date(zegar()).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
@@ -292,7 +315,10 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
           const czesci=uloz([{rodzaj:'fakt',tekst:'Przygotowałem propozycję: '+p.opis},...dzialanie.konsekwencje,...pozaDniami,{rodzaj:'rekomendacja',tekst:'Nic się nie zmieni, dopóki jej nie zatwierdzisz. Propozycja czeka poniżej przez dobę.'}])
           wynik={tresc:trescCzesci(czesci),zrodlo:'lokalna',czesci,propozycja:p}
         }
-        if(!wynik&&['asystent','trener'].includes(q.osobowosc))wynik=zasadaTreningu(T)
+        if(!wynik&&['asystent','trener'].includes(q.osobowosc))wynik=pogodaDoBiegu(T,q.osobowosc)??zasadaTreningu(T)
+        if(!wynik&&nieznana)wynik={tresc:O_NIEZNANEJ,zrodlo:'brak'}
+        // Wiadomości do zawodnika pisze trener, nie Wiesław. On może przygotować to, co z tej wiadomości ma wyniknąć.
+        if(!wynik&&cel!==null&&/^\W*(napisz|wyslij|przekaz|powiedz (jej|jemu|mu))\b/.test(plaski(oryginal)))wynik={tresc:'Wiadomości piszesz Ty, w „Rozmowy”. Ja mogę przygotować zmianę w planie, na przykład: „Skróć jutrzejszy bieg do 8 km”.',zrodlo:'brak'}
         if(!wynik&&cel!==null&&grzecznosc(T))wynik={tresc:pogawedka(T,q.osobowosc,k.konto+dzis+oryginal),zrodlo:'brak'}
         if(!wynik&&(q.osobowosc==='asystent'||cel!==null))wynik=await kiedyTrening(T,daj)
         if(!wynik){
@@ -305,12 +331,12 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         // Rozmowa o zawodniku nie spada do reguł zespołu: gdy serwer nie oddał niczego, Wiesław mówi, że nie ma dostępu.
         if(wynik);
         else if(cel!==null&&!sport)wynik={tresc:'Nie mam dziś dostępu do planu ani dziennika tego zawodnika.',zrodlo:'brak'}
-        else if(sport)wynik={tresc:sport.tresc,zrodlo:'lokalna',...(sport.czesci?{czesci:sport.czesci}:{}),...(sport.zdrowie?{zdrowie:true}:{}),...(sport.world?{world:sport.world}:{}),...(sport.sygnaly?{sygnaly:sport.sygnaly}:{})}
+        else if(sport)wynik={tresc:sport.tresc,zrodlo:sport.brak?'brak':'lokalna',...(sport.czesci?{czesci:sport.czesci}:{}),...(sport.zdrowie?{zdrowie:true}:{}),...(sport.world?{world:sport.world}:{}),...(sport.sygnaly?{sygnaly:sport.sygnaly}:{})}
         else{
           ktx=await kontekst(sesja,k,o)
           if(poNiedzieli(T,ktx['plan-tygodnia']))ktx['plan-dalej']=await daj('plan-dalej')
           // „Cześć” i „dziękuję” nie potrzebują danych ani modelu. Trener, który pyta o jedną osobę, dowiaduje się, gdzie o niej porozmawiać.
-          const rozmowa=pogawedka(T,q.osobowosc,k.konto+dzis+oryginal)??(q.osobowosc==='trener'&&wymieniaOsobe(oryginal,ktx)?O_OSOBIE:null)
+          const rozmowa=pogawedka(T,q.osobowosc,k.konto+dzis+oryginal)??(q.osobowosc==='trener'&&wymieniaOsobe(oryginal,ktx)?oKim:null)
           const lokalna=odpowiedzLokalna(q.osobowosc,T,ktx,rozmowa?null:miejsce)
           if(lokalna)wynik={zrodlo:'lokalna',...lokalna}
           else if(rozmowa)wynik={tresc:rozmowa,zrodlo:'brak'}
@@ -490,4 +516,5 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
     kopia:konto=>({rozmowy:rozmowy.kopia(konto),propozycje:prop.kopia(konto),preferencje:pref.kopia(konto),podpowiedzi:podp.kopia(konto),zarty:zarty.kopia(konto)}),
     sprzataj:()=>({rozmowy:rozmowy.sprzataj(),propozycje:prop.sprzataj(),podpowiedzi:podp.sprzataj(),zarty:zarty.sprzataj()})
   })
+  return silnik
 }

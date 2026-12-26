@@ -854,19 +854,19 @@ Uwagi wymaga 1 osoba: Konto ela (brak planu na 7 dni).
 
 **352. Kto zgłosił ból wczoraj?**
 
-Zgłoszeń bólu nie wymieniam w rozmowie o zespole. Zobaczysz je przy zawodniku, jeśli dał Ci zgodę na te zapisy.
+Zgłoszeń bólu nie wymieniam w rozmowie o zespole, bo to dane o zdrowiu. Jeśli ktoś Ci je pokazał, na Twoim ekranie startowym jest przycisk „Zgłoszenia bólu”. Gdy go nie ma, nikt Ci niczego nie zgłosił w One.
 
 **353. Jak trenowała Ania?**
 
-O jednej osobie rozmawiamy przy jej danych. Otwórz ją z listy zawodników i wybierz „Zapytaj Wiesława o zawodnika”.
+Fakty: Start: Bieg Wiosny, 2027-03-21, 10 km, za 88 dni. Najlepszy wynik zawodnika na 10 km: 46:40 (2026-10-04). Kilometry w ostatnich tygodniach: 0 km, 0 km, 0 km, 0 km, 0 km. Bieżący tydzień: 8 km (trwa). Plan w tym tygodniu (2026-12-21 do 2026-12-23): 0 jednostek, wykonane 0, niewykonane 0. Do wykonania do niedzieli: 1 jednostka. Poza planem i z planem łącznie: 1 bieg, 8 km.<br>Uwaga: One policzy formę od 2027-02-01: potrzebuje 42 dni ciągłego treningu. Nie mam jeszcze pełnego tygodnia w dzienniku, więc nie podam średniej objętości. One nie ma prognozy na ten dystans: brakuje świeżego wyniku na zbliżonym dystansie. Sygnał szybkiego wzrostu w One potrzebuje czterech kolejnych tygodni z biegami. Zawodnik ma 0, więc na razie nie może zadziałać.
 
 **354. A Ela?**
 
-O jednej osobie rozmawiamy przy jej danych. Otwórz ją z listy zawodników i wybierz „Zapytaj Wiesława o zawodnika”.
+Fakty: W tym miesiącu i w poprzednim nie ma biegów w dzienniku. W tym miesiącu (2026-12-01 do 2026-12-23) zawodnik nie ma jednostek w planie.<br>Uwaga: Zawodnik nie ma zapisanego startu, więc mówię o formie ogólnie. One nie liczy jeszcze formy: w dzienniku nie ma wpisów. Nie mam jeszcze pełnego tygodnia w dzienniku, więc nie podam średniej objętości.
 
 **355. Co ma zaplanowane Ania w czwartek?**
 
-Dla całego zespołu widzę wczoraj i dziś. Plan na inne dni jest przy każdym zawodniku: otwórz go z listy i zapytaj mnie tam.
+W czwartek w planie: Interwały 12 km. Najpierw 3 km biegu, potem 6 × 1 km po 3:25 do 3:30/km (między nimi 200 m truchtu), na koniec 2 km biegu.
 
 **356. Czy Igor trenuje u mnie?**
 
@@ -912,7 +912,7 @@ Planu całej grupie nie zmieniam z rozmowy. Zrobisz to w „Warsztat planów” 
 
 **366. Czy znamy tętno Ani?**
 
-O jednej osobie rozmawiamy przy jej danych. Otwórz ją z listy zawodników i wybierz „Zapytaj Wiesława o zawodnika”.
+O zdrowiu, jedzeniu i samopoczuciu zawodnika w rozmowie nie mówię. Co Ci pokazuje, zobaczysz na jego ekranach: „Dziennik treningów” i „Forma i analiza”. O resztę zapytaj go wprost.
 
 **367. Kto wycofał zgodę?**
 

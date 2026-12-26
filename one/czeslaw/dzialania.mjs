@@ -120,7 +120,7 @@ const ZMIANY_PLANU=[
     const p=v.p.do>w.p.do?v.p:w.p
     return {...w,p,drugi:v.j,q:{co:'miejscami'},pola:{id2:v.j.id,nazwa2:v.j.typ,na:v.j.data},skutki:[...(mocny(w.j.typ)?sasiedzi({...p,jednostki:p.jednostki.filter(x=>x.id!==v.j.id)},v.j.data,w.j.id):[]),...(mocny(v.j.typ)?sasiedzi({...p,jednostki:p.jednostki.filter(x=>x.id!==w.j.id)},w.j.data,v.j.id):[])]}
   }}),
-  ...zmianaPlanu({wzor:/\b(skroc|skrocic|skrocmy|zmniejsz|zmniejszyc|obetnij|przytnij|ujmij|wydluz|wydluzyc|zwieksz|zwiekszyc|przedluz|przedluzyc)\b(?!.*\bcel\b)|\b(zmien|zmienic)\b.*\b(dystans|kilometr\w*|dlugosc)\b(?!.*\bcel\b)/,narzedzie:'zmien-dystans',przyklad:'Skróć jutrzejszy bieg do 10 km',async policz(t,d,dzis,przyklad){
+  ...zmianaPlanu({wzor:/\b(skroc|skrocic|skrocmy|zmniejsz|zmniejszyc|obetnij|przytnij|ujmij|wydluz|wydluzyc|zwieksz|zwiekszyc|przedluz|przedluzyc)\b(?!.*\bcel\b)|\b(zmien|zmienic)\b.*\b(dystans|kilometr\w*|dlugosc)\b(?!.*\bcel\b)|\b(zmien|zmienic|ustaw)\b(?!.*\b(cel|start|rekord)\w*)[^,;]*\bna \d+([.,]\d+)? ?(km|kilometr\w*)\W*$/,narzedzie:'zmien-dystans',przyklad:'Skróć jutrzejszy bieg do 10 km',async policz(t,d,dzis,przyklad){
     const w=await wskazana(t,d,dzis,przyklad)
     if(!w?.j)return w
     if(!w.j.metry)return {brak:[F(lista([w.j])+', '+w.j.data+'.'),U(POWODY['liczony czasem'])]}
@@ -132,7 +132,7 @@ const ZMIANY_PLANU=[
     return {...w,q:{co:'dystans',metry},pola:{bylo,metry},skutki:[...tydzienPo(w.p,w.j.data,metry-bylo,dzis),
       ...(f?.sygnaly??[]).filter(s=>['szybki wzrost kilometrów','zmęczenie wyraźnie nad formą'].includes(s.rodzaj)).map(s=>H('One już zgłasza: '+s.rodzaj+'. Dłuższy bieg to pogłębi.'))]}
   }}),
-  ...zmianaPlanu({wzor:/\b(zamien|zamienic|zamienmy|podmien|podmienic|zastap|zastapic)\b.*\b(na|przez)\b/,narzedzie:'zamien-trening',przyklad:'Zamień jutrzejsze interwały na spokojny bieg 8 km',async policz(t,d,dzis,przyklad){
+  ...zmianaPlanu({wzor:/\b(zamien|zamienic|zamienmy|podmien|podmienic|zastap|zastapic)\b.*\b(na|przez)\b|\b(zmien|zmienic)\b(?!.*\b(cel|start|rekord|haslo|imie)\w*).*\bna (wolne\b|(spokojn|lekk|luzn|regeneracyjn|dlug|interwal|rytm|podbieg|fartlek|progresj|rozbiegan)\w*|bieg\b)/,narzedzie:'zamien-trening',przyklad:'Zamień jutrzejsze interwały na spokojny bieg 8 km',async policz(t,d,dzis,przyklad){
     const [skad,...dalej]=t.split(/\b(?:na|przez)\b/),dokad=dalej.join(' '),typ=RODZAJE.find(([w])=>w.test(dokad))?.[1]??null
     const wolne=/\bwoln|\bodpoczyn/.test(dokad)
     if(!typ&&!wolne)return /\brower|\bsil|\bbasen|\bplywan|\bmobiln|\bjog|\bspacer/.test(dokad)?{brak:[U('Na zajęcia inne niż bieg zamieniaj w edytorze planu. Tej zmiany jeszcze nie przygotuję.')]}:brak('na jaki bieg zamienić',przyklad)

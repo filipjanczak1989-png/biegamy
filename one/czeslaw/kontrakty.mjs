@@ -12,7 +12,7 @@ const tylko=(o,...pola)=>o&&typeof o==='object'&&!Array.isArray(o)&&Object.keys(
 // 1. Koperta odpowiedzi: to, co wraca z polecenia „czeslaw”. Zwraca listę błędów; pusta znaczy, że odpowiedź trzyma kontrakt.
 export function sprawdzOdpowiedz(o){
   const b=[]
-  if(!tylko(o,'tresc','zrodlo','czesci','puenta','wstep','zdrowie','pilne','propozycja','world','ai'))return ['nieznane pole albo zły kształt']
+  if(!tylko(o,'tresc','zrodlo','czesci','puenta','wstep','zdrowie','pilne','propozycja','world','ai','osoba'))return ['nieznane pole albo zły kształt']
   if(!napis(o.tresc,8000))b.push('tresc')
   if(!ZRODLA.includes(o.zrodlo))b.push('zrodlo')
   if(o.czesci!==undefined&&!(Array.isArray(o.czesci)&&o.czesci.length>0&&o.czesci.every(c=>tylko(c,'rodzaj','tekst')&&RODZAJE.includes(c.rodzaj)&&napis(c.tekst,2000))
@@ -26,6 +26,8 @@ export function sprawdzOdpowiedz(o){
   if(o.propozycja!==undefined&&!(tylko(o.propozycja,'id','opis')&&/^[0-9a-f]{32}$/.test(o.propozycja.id)&&napis(o.propozycja.opis,700)))b.push('propozycja')
   if(o.world!==undefined&&!(tylko(o.world,'metry','tempo','zrodlo')&&Number.isSafeInteger(o.world.metry)&&o.world.metry>0&&(o.world.tempo===null||Number.isFinite(o.world.tempo)&&o.world.tempo>0)&&['plan','domyslny'].includes(o.world.zrodlo)))b.push('world')
   if(o.ai!==undefined&&o.zrodlo!=='model')b.push('ai')
+  // osoba: o kim jest odpowiedź, gdy trener wymienił kogoś po imieniu w rozmowie o zespole.
+  if(o.osoba!==undefined&&!napis(o.osoba,200))b.push('osoba')
   return b
 }
 
@@ -49,10 +51,10 @@ export function dlaPowierzchni(odpowiedz,powierzchnia){
   const p=Object.hasOwn(POWIERZCHNIE,powierzchnia)?POWIERZCHNIE[powierzchnia]:null
   if(!p||sprawdzOdpowiedz(odpowiedz).length)return null
   if(odpowiedz.zdrowie&&!p.zdrowie)return {tresc:odpowiedz.pilne?ZATRZYMAJ_SIE:NA_SWOIM_EKRANIE,zrodlo:'brak'}
-  const {puenta,propozycja,ai,...reszta}=odpowiedz
+  const {puenta,propozycja,ai,osoba,...reszta}=odpowiedz
   // Tekst modelu poza prywatnym ekranem nie wychodzi: oznaczenie „wygenerowane przez model” musi być widoczne, a głos go nie niesie.
   if(odpowiedz.zrodlo==='model'&&!p.prywatna)return {tresc:NA_SWOIM_EKRANIE,zrodlo:'brak'}
-  return {...reszta,...(ai?{ai}:{}),...(puenta&&p.puenta?{puenta}:{}),...(propozycja&&p.propozycje?{propozycja}:{})}
+  return {...reszta,...(ai?{ai}:{}),...(puenta&&p.puenta?{puenta}:{}),...(propozycja&&p.propozycje?{propozycja}:{}),...(osoba&&p.prywatna?{osoba}:{})}
 }
 
 // 3. Kontrakt wizualny (Astra Cloud II): stan postaci z zamkniętych list. Animacja i głos nie interpretują tekstu, tylko ten stan.

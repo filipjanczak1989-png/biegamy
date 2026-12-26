@@ -101,7 +101,7 @@ const TRUDNE=[
   ['psychika',/\bdepresj|\bnerwic|\batak\w* paniki|\bstan(y|ow)? lekow|\bmam leki\b|\bleki spoleczn|\bbezsenno/],
   ['smutek',/\bsmutno\b|\bsmutn[yae]\b|\bsmutek\b|\bprzygnebi|\bmam (strasznego |okropnego )?(dol|dola|doly)\b|\bczuje sie samotn|\bjestem samotn|\bjestem (zupelnie |calkiem )?sam(a)?\b|\bzalaman[yae]\b|\bzalamal[ae]?m sie|\bplacze\b|\bjest mi (bardzo |strasznie )?(zle|ciezko|przykro)\b|\bnikt mnie nie (lubi|rozumie|kocha)|\bnic mnie nie cieszy/],
   ['choroba',/\bchor(y|a|uje)\b|\bgoracz(k|c)|\bprzeziebi|\bgryp|\bantybiotyk|\bcovid|\bzle sie czuje|\bslabo mi|\bmdli|\bwymiot/],
-  ['przemeczenie',/\bpadam\b|\bnogi (mam )?(jak|z) (z )?(waty|olowiu|ołowiu|beton\w*|kloc\w*)|\bciezkie nogi\b|\bpadniet|\bwykonczon|\bwyczerpan|\bnie mam sil|\bledwo zyje|\bjestem zajechan|\bnie spalem|\bnie spalam|\bspalem (tylko )?(\d|dwie|trzy|cztery) godzin|\bzarwal\w* noc/],
+  ['przemeczenie',/\bpadam\b|\bnogi (mam )?(jak|z) (z )?(waty|olowiu|ołowiu|beton\w*|kloc\w*)|\bciezkie nogi\b|\bpadniet|\bwykonczon|\bwyczerpan|\bnie mam sil|\bledwo zyje|\bjestem zajechan|\bnie spalem|\bnie spalam|\bnie moge (spac|zasnac)|\bzle (spie|spalem|spalam)|\bspalem (tylko )?(\d|dwie|trzy|cztery) godzin|\bzarwal\w* noc/],
   ['frustracja',/\bwkurz|\bwnerwia|\bdenerwuje mnie|\bszlag|\bdo bani|\bbez sensu|\bglupi plan|\bglupia aplikacj|\bprzestan\b|\bdaj mi spokoj|\bmam cie dosc|\birytuj/]
 ]
 export const trudnaChwila=tekst=>{const t=plaski(tekst);return TRUDNE.find(([,w])=>w.test(t))?.[0]??null}
@@ -156,6 +156,9 @@ const ROZMOWY=[
   ['rower',/\b(bylem|bylam|jezdzil\w*|pojezdzil\w*|zrobil\w*)\b.*\b(rower\w*|trenazer\w*)\b/,
     ['No i pięknie. Nogi dostały robotę, a asfalt tym razem miał trochę spokoju.','Rower też się liczy. Kolana powiedzą dziękuję.'],
     'Rower to dobry trening uzupełniający. Wpisz go do dziennika, żeby obciążenie się zgadzało.'],
+  ['nie-chce',/\bnie chce mi sie\b|\bmi sie (dzis |dzisiaj |jutro )?nie chce\b|\bnie mam (dzis |dzisiaj )?(motywacji|ochoty|checi)\b|\bbrak\w* mi motywacji|\bjak sie zmotywowac/,
+    ['Znam to. Umówmy się na dziesięć minut: buty na nogi i wychodzisz. Po dziesięciu minutach decydujesz jeszcze raz. Najtrudniejszy kilometr to zwykle ten do drzwi.','Zacznij od samych butów. Jak przy furtce dalej się nie chce, wracasz i nikt nikomu nic nie powie. Zwykle przy furtce już się chce.'],
+    'Umów się ze sobą na dziesięć minut spokojnego biegu. Jeśli potem nadal nie masz ochoty, wróć do domu. Jeden odpuszczony trening niczego nie psuje. Gdy trwa to tygodniami, porozmawiaj z trenerem o lżejszym planie.'],
   ['po-co',/\bpo co (ci|ty|wam) (to|ta czapka|ten gwizdek)|\bskad (ta )?czapk|\bczemu (taki )?stary/,
     ['Czapka jest ze stadionu, gwizdek z przyzwyczajenia. A lata? Każdy rok to parę tysięcy cudzych kilometrów, które widziałem.'],
     'Jestem trenerem w tej aplikacji. Pomagam czytać plan i dziennik.']

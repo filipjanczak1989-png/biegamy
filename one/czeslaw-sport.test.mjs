@@ -385,11 +385,11 @@ test('trener o zawodniku: te same fakty w trzeciej osobie, rady dla trenera zami
     assert.equal(w.zdrowie,false,tekst)
     assert.doesNotMatch(w.tresc,/Twoj|Twoi|Tobą|Trenujesz|[Mm]asz |Zapisz|Zapytaj trenera|z trenerem|trenerowi|lekarz|Tętno|Śpisz|HRV|kcal/,tekst)
   }
-  // Sen, jedzenie i „co omówić z trenerem” nie istnieją w rozmowie trenera: pytanie o nie daje kartę zawodnika, bez danych o zdrowiu.
+  // Sen i jedzenie nie istnieją w rozmowie trenera: Wiesław mówi to wprost i niczego o nich nie czyta. „Co omówić z trenerem” daje kartę zawodnika.
   const pytane=[]
   for(const tekst of ['Jak ona śpi?','Co dziś jadła?','Co powinna omówić z trenerem?']){
     const w=await pytajT(tekst,WSZYSTKO,pytane)
-    assert.match(w.tresc,/Forma dziś: CTL 52/,tekst)
+    assert.match(w.tresc,/omówić/.test(tekst)?/Forma dziś: CTL 52/:/^O zdrowiu, jedzeniu i samopoczuciu zawodnika w rozmowie nie mówię\./,tekst)
     assert.doesNotMatch(w.tresc,/średnio 6:40|1500 kcal|Sygnał One/,tekst)
   }
   assert.ok(!pytane.some(n=>/regeneracja|zywienie|tetno/.test(n)),pytane.join())

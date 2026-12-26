@@ -52,14 +52,14 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,pytani
   // Widać ją tylko nad pustą rozmową (signature.css).
   const zacheta=el(czat,'div','','cz-zacheta')
   el(zacheta,'b',cel?'O co chcesz zapytać?':start.osobowosc==='asystent'?'Porozmawiajmy o bieganiu':start.osobowosc==='trener'?'Porozmawiajmy o zespole':'Porozmawiajmy o studiu')
-  const przyklad=cel?'zmianę w planie: „Skróć jutrzejszy bieg do 8 km” albo „Zamień wtorek z czwartkiem”. Zapisze':start.osobowosc==='asystent'?'zmianę: „Przesuń jutrzejszy trening na sobotę”. Zapisze':'zmianę. Zapisze'
+  const przyklad=cel?'zmianę w planie: „Skróć jutrzejszy bieg do 8 km” albo „Zamień wtorek z czwartkiem”. Zapisze':start.osobowosc==='asystent'?'zmianę: „Przesuń jutrzejszy trening na sobotę”. Zapisze':start.osobowosc==='trener'?'zmianę dla kogoś z zespołu, wystarczy imię: „Skróć Ani jutrzejszy bieg do 8 km”. Zapisze':'zmianę. Zapisze'
   el(zacheta,'span','Wybierz pytanie albo napisz własne. Mogę też przygotować '+przyklad+' się dopiero po Twoim „Zatwierdź”.')
   // Odpowiedź analityczna przychodzi w częściach. Fakt, hipoteza, rekomendacja i uwaga mają własne podpisy, żeby nikt nie wziął
   // przypuszczenia za pewnik. Odpowiedź z danymi o zdrowiu nie jest zapisywana i okno mówi to od razu.
-  const dymek=(kto,tekst,zrodlo=null,{czesci=null,zdrowie=false,pilne=false,puenta=null,wstep=null,notatka=null,world=null}={})=>{
+  const dymek=(kto,tekst,zrodlo=null,{czesci=null,zdrowie=false,pilne=false,puenta=null,wstep=null,notatka=null,world=null,osoba:oKim=null}={})=>{
     const d=el(rozmowa,'div','','cz-dymek')
     d.dataset.kto=kto
-    el(d,'b',kto==='czlowiek'?'Ty':'Wiesław'+(zrodlo&&ZRODLO[zrodlo]?' · '+(cel&&zrodlo==='lokalna'?'z danych zawodnika, które dziś widzisz':ZRODLO[zrodlo]):'')+(zdrowie?' · o zdrowiu, nie zapisuję':''))
+    el(d,'b',kto==='czlowiek'?'Ty':'Wiesław'+(oKim?' · '+oKim:'')+(zrodlo&&ZRODLO[zrodlo]?' · '+((cel||oKim)&&zrodlo==='lokalna'?'z danych zawodnika, które dziś widzisz':ZRODLO[zrodlo]):'')+(zdrowie?' · o zdrowiu, nie zapisuję':''))
     // Wstęp: jedno zdanie Wiesława na otwarcie. Osobno od danych, tak jak puenta.
     if(wstep)el(d,'p',wstep,'sub').dataset.wstep=''
     if(czesci?.length)for(const r of Object.keys(CZESCI)){
@@ -115,7 +115,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,pytani
       stan('odpowiedz','Odpowiedź gotowa',w)
       // Przy objawie i przy najtrudniejszych słowach nie ma obok zachęt do rozmowy o planie.
       okno.toggleAttribute('data-pilne',w.pilne===true)
-      dymek('czeslaw',w.tresc,w.zrodlo,{czesci:w.czesci,zdrowie:w.zdrowie===true,pilne:w.pilne===true,puenta:w.puenta,wstep:w.wstep,notatka:w.notatka,world:w.world})
+      dymek('czeslaw',w.tresc,w.zrodlo,{czesci:w.czesci,zdrowie:w.zdrowie===true,pilne:w.pilne===true,puenta:w.puenta,wstep:w.wstep,notatka:w.notatka,world:w.world,osoba:w.osoba})
       // Odpowiedź przygotowała propozycję: lista pod rozmową pokazuje ją od razu, z przyciskami decyzji.
       if(w.propozycja||w.odrzucono)pokazPropozycje((await api('czeslawPropozycje',{})).propozycje)
       // Decyzja ma być na ekranie razem z odpowiedzią, a nie pod przyklejonym polem do pisania.

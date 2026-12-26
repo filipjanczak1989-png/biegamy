@@ -6,6 +6,8 @@ const km=m=>(m/1000).toLocaleString('pl-PL',{maximumFractionDigits:1})+' km',lp=
 const osob=n=>n+' '+(n===1?'osoba':n%10>1&&n%10<5&&(n%100<12||n%100>14)?'osoby':'osób'),wymien=(l,n=10)=>l.slice(0,n).join(', ')+(l.length>n?' i jeszcze '+(l.length-n):'')
 const min=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0')
 export const TEMATY=Object.freeze({
+  konczyPlan:/\b(komu|kto|kogo|u kogo)\b.*\bplan\w*\b.*\b(konczy|skonczy)|\b(konczy|skonczy)\w* sie plan|\bplan\w* (sie )?(konczy|skonczy)/,
+  ranking:/\b(najwiecej|najmniej)\b.*\b(kilometr\w*|km|biega\w*|przebieg\w*|nabieg\w*)|\bkto\b.*\b(najwiecej|najmniej)\b/,
   bezPlanu:/\b(bez|nie ma\w*|brak\w*) (\w+ )?plan\w*.*(przyszl|nastepn)|(przyszl|nastepn)\w* tydz.*\b(bez|nie ma\w*|brak\w*) (\w+ )?plan/,
   polowa:/(mniej|ponizej) (niz )?(polow|50)/,
   regularnosc:/(popraw|lepsz|wzros|gorsz|spadl)\w*.*(regularn|systematy)|(regularn|systematy)\w*.*(popraw|lepsz|wzros|gorsz|spadl)|bardziej regularn/,
@@ -13,17 +15,40 @@ export const TEMATY=Object.freeze({
   tydzienGrupy:/(razem|lacznie|w sumie)\b.*(tydzien|tygodni\w*|miesiac)|(podsum|podsumowani|raport|jak poszedl|jak wyglada)\w*.*(tydzien|tygodni\w*|miesiac)|(tydzien|miesiac)\w* (grupy|zespolu)/
 })
 const MIESIACE=['styczniu','lutym','marcu','kwietniu','maju','czerwcu','lipcu','sierpniu','wrzesniu','pazdzierniku','listopadzie','grudniu']
+// Własny dzień trenera: zajęcia, które prowadzi, konsultacje, zmiany, zawody i jego treningi. To ten sam kalendarz, który widzi na ekranie.
+const MOJ_DZIEN=/\b(co|jaki|jaka|czy|kiedy|ile) (ja )?mam\b.*\b(dzis\w*|jutro|jutrzejsz\w*|pojutrze|tygodni\w*|poniedzial\w*|wtor\w*|srod\w*|czwart\w*|piat\w*|sobot\w*|niedziel\w*|zajec\w*|konsultacj\w*)|\bmoj\w* (dzien|kalendarz|grafik|zajec\w*|konsultacj\w*|tydzien)|\bco (dzis |dzisiaj |jutro )?prowadze\b/
+const DNI=['niedziel','poniedzial','wtor','srod','czwart','piat','sobot'],OPIS={trening:'Twój trening',start:'Twój start',stanowisko:'rezerwacja',zajecia:'Twoje zajęcia',zmiana:'zmiana',zawody:'zawody',wydarzenie:'wydarzenie'}
+async function mojDzien(t,daj,dzis){
+  const k=await daj('moj-kalendarz')
+  if(!k)return null
+  const nr=DNI.findIndex(d=>new RegExp('\\b'+d).test(t)),teraz=new Date(dzis+'T12:00:00Z').getUTCDay(),dzien=/\bpojutrz/.test(t)?dodaj(dzis,2):/\bjutr/.test(t)?dodaj(dzis,1):/\bdzis/.test(t)?dzis:nr>=0?dodaj(dzis,(nr-teraz+7)%7):null
+  const l=k.wpisy.filter(w=>w.co!=='grafik'&&!/^odwołan/.test(w.stan??'')&&(dzien?w.dzien===dzien:w.dzien>=dzis)&&(!/\bzajec|\bprowadze/.test(t)||w.co==='prowadze'||w.co==='indywidualny')&&(!/\bkonsultacj/.test(t)||w.co==='konsultacja'))
+    .sort((a,b)=>(a.dzien+(a.godzina??'99'))<(b.dzien+(b.godzina??'99'))?-1:1)
+  const kiedy=!dzien?'Do końca tygodnia':dzien===dzis?'Dziś':dzien===dodaj(dzis,1)?'Jutro':dzienPl(dzien),opis=w=>(dzien?'':dzienPl(w.dzien)+' ')+(w.godzina?w.godzina+' ':'')+w.nazwa+(OPIS[w.co]?' ('+OPIS[w.co]+')':'')
+  return l.length?kiedy+' masz: '+wymien(l.map(opis),12)+'.':kiedy+' nie masz nic takiego w kalendarzu.'
+}
 export async function odpowiedzZespolu(tekst,daj,dzis){
-  const t=plaski(tekst),temat=Object.keys(TEMATY).find(n=>TEMATY[n].test(t))
+  const t=plaski(tekst)
+  if(MOJ_DZIEN.test(t)&&!/zawodni|zespol|podopieczn/.test(t))return mojDzien(t,daj,dzis)
+  const temat=Object.keys(TEMATY).find(n=>TEMATY[n].test(t))
   if(!temat)return null
   // Miesiąc z nazwy to najbliższy taki miesiąc, który jeszcze trwa albo dopiero będzie.
   const nr=temat==='starty'?MIESIACE.findIndex(m=>new RegExp('\\b'+m+'\\b').test(t)):-1,rok=+dzis.slice(0,4)+(nr>=0&&nr+1<+dzis.slice(5,7)?1:0),mies=nr<0?null:rok+'-'+String(nr+1).padStart(2,'0')
-  const p=pon(dzis),wczesniej=/poprzedni|zeszl|ubiegl|minion|ostatni/.test(t),[od,koniec]={bezPlanu:[dodaj(p,7),dodaj(p,13)],polowa:wczesniej?[dodaj(p,-7),dodaj(p,-1)]:[p,dodaj(p,6)],regularnosc:[dodaj(p,-28),dodaj(p,-1)],starty:mies?[mies+'-01'<dzis?dzis:mies+'-01',new Date(Date.UTC(rok,nr+1,0,12)).toISOString().slice(0,10)]:[dzis,dodaj(dzis,/miesiac/.test(t)?30:14)],
+  const p=pon(dzis),wczesniej=/poprzedni|zeszl|ubiegl|minion|ostatni/.test(t),[od,koniec]={konczyPlan:[dzis,dodaj(dzis,14)],ranking:/miesiac/.test(t)?[dzis.slice(0,8)+'01',dzis]:wczesniej?[dodaj(p,-7),dodaj(p,-1)]:[p,dodaj(p,6)],bezPlanu:[dodaj(p,7),dodaj(p,13)],polowa:wczesniej?[dodaj(p,-7),dodaj(p,-1)]:[p,dodaj(p,6)],regularnosc:[dodaj(p,-28),dodaj(p,-1)],starty:mies?[mies+'-01'<dzis?dzis:mies+'-01',new Date(Date.UTC(rok,nr+1,0,12)).toISOString().slice(0,10)]:[dzis,dodaj(dzis,/miesiac/.test(t)?30:14)],
     tydzienGrupy:/miesiac/.test(t)?[dodaj(p,-28),dodaj(p,-1)]:wczesniej?[dodaj(p,-7),dodaj(p,-1)]:[p,dodaj(p,6)]}[temat]
   const r=await daj('zespol-okres',od+'/'+koniec)
   if(!r)return null
   const l=r.osoby.filter(a=>a.plan),brak=r.osoby.length-l.length,zakres=dzienPl(od)+'–'+dzienPl(koniec),reszta=brak?' Bez pełnej zgody, więc poza odpowiedzią: '+osob(brak)+'.':''
   if(!l.length)return 'Nikt z zespołu nie udostępnia Ci teraz planu i treningów, więc nie mam z czego odpowiedzieć.'
+  if(temat==='konczyPlan'){
+    // Bez dnia z planem stoi na końcu listy sam: o nim mówi pytanie „kto nie ma planu”.
+    const x=l.filter(a=>a.planDo&&a.planDo<=dodaj(dzis,7)).sort((a,b)=>a.planDo<b.planDo?-1:1),bez=l.filter(a=>!a.planDo)
+    return (x.length?'Plan kończy się w ciągu tygodnia: '+wymien(x.map(a=>a.nazwa+' ('+dzienPl(a.planDo)+')'))+'.':'Nikomu plan nie kończy się w ciągu tygodnia.')+(bez.length?' Bez planu na najbliższe dwa tygodnie: '+wymien(bez.map(a=>a.nazwa))+'.':'')+reszta
+  }
+  if(temat==='ranking'){
+    const malo=/najmniej/.test(t),x=[...l].sort((a,b)=>malo?a.bieg.metry-b.bieg.metry:b.bieg.metry-a.bieg.metry).slice(0,3)
+    return (malo?'Najmniej':'Najwięcej')+' kilometrów ('+zakres+(koniec>=dzis?', okres jeszcze trwa':'')+'): '+x.map(a=>a.nazwa+' '+km(a.bieg.metry)).join(', ')+'.'+reszta
+  }
   if(temat==='bezPlanu'){
     const x=l.filter(a=>!a.plan.jednostek)
     return (x.length?'Bez planu na przyszły tydzień ('+zakres+'): '+wymien(x.map(a=>a.nazwa))+'.':'Każdy, kogo plan widzisz, ma coś zaplanowane na przyszły tydzień ('+zakres+').')+reszta

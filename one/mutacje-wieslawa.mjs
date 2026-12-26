@@ -6,7 +6,7 @@ import {samWzorce} from './wzorce-usterek.mjs'
 
 // Celowe usterki Wiesława: co mówi, gdy ktoś zgłasza objaw, czego nie zdradza na wspólnym ekranie, czy odpowiada na to pytanie, które padło,
 // i czy umie nie żartować. Każdą musi wykryć nazwany test. Czwarty element wskazuje plik testów uruchamiany najpierw.
-const O='czeslaw-objawy.test.mjs',E='czeslaw-egzamin.test.mjs',W='wieslaw.test.mjs',P='postac.test.mjs',H='czeslaw-http.test.mjs',T='trasa.test.mjs',K='czeslaw-kontrakty.test.mjs',J='czeslaw-jezyk.test.mjs',C='czeslaw.test.mjs',D='czeslaw-dzialania.test.mjs',E2='czeslaw-egzamin2.test.mjs',Z='czeslaw-kryzys.test.mjs',TR='czeslaw-trening.test.mjs',ZP='czeslaw-zmiany-planu.test.mjs',OP='operacje-planu.test.mjs'
+const O='czeslaw-objawy.test.mjs',E='czeslaw-egzamin.test.mjs',W='wieslaw.test.mjs',P='postac.test.mjs',H='czeslaw-http.test.mjs',T='trasa.test.mjs',K='czeslaw-kontrakty.test.mjs',J='czeslaw-jezyk.test.mjs',C='czeslaw.test.mjs',D='czeslaw-dzialania.test.mjs',E2='czeslaw-egzamin2.test.mjs',Z='czeslaw-kryzys.test.mjs',TR='czeslaw-trening.test.mjs',ZP='czeslaw-zmiany-planu.test.mjs',OP='operacje-planu.test.mjs',OS='czeslaw-osoby.test.mjs',CO='czeslaw-codziennie.test.mjs'
 const lista=[
   // Ktoś pisze, że nie chce żyć: telefon do ludzi przed wszystkim innym, bez śladu w historii, z zatroskaną twarzą.
   ["czeslaw/silnik.mjs","      const zycie=kryzys(q.tekst,k.rola!=='zawodnik')\n","      const zycie=null\n",Z],
@@ -89,7 +89,7 @@ const lista=[
   // Ustalenia drugiego odbioru: przytomność, uraz nazwany zdarzeniem, cisza na życzenie, dowcip bez powtórek, propozycja, której serwer nie przyjmie.
   ["czeslaw/glos.mjs","'\\\\b(s|u)?trac\\\\w* (przytomn|swiadomos)',","",O],
   ["czeslaw/glos.mjs","(URAZ.test(t)||ZDARZENIE.test(t))","URAZ.test(t)",O],
-  ["czeslaw/glos.mjs","  if(trener&&/\\bkto\\b","  if(false&&/\\bkto\\b",O],
+  ["czeslaw/glos.mjs","  if(trener&&pytaOZgloszenia(tekst))return null\n","",O],
   ["czeslaw/wieslaw.mjs","|skoncz|przestan|wylacz)( mi)?",")( mi)?",W],
   ["czeslaw/dowcipy.mjs","&&!NIE.test(t)","",W],
   ["czeslaw/dowcipy.mjs","&&!POWAZNE.test(t)","",W],
@@ -113,11 +113,24 @@ const lista=[
   ["czeslaw/wieslaw.mjs","({zarty:u.humor>0,","({zarty:true,",'czeslaw-pamiec.test.mjs'],
   ["studio/index.mjs","(wola.zarty?{}:{zart:'bez'})","{}",'studio-os-silownia-wieslaw.test.mjs'],
   ["studio/index.mjs","(wola.zarty?{}:{zart:'bez'})","{zart:wola.zarty?'delikatnie':'bez'}",'studio-os-silownia-wieslaw.test.mjs'],
-  ["studio/index.mjs","(wola.krotko?{szczegoly:'krotko'}:{})","{}",'studio-os-silownia-wieslaw.test.mjs']
+  ["studio/index.mjs","(wola.krotko?{szczegoly:'krotko'}:{})","{}",'studio-os-silownia-wieslaw.test.mjs'],
+  // Trener wymienia kogoś po imieniu w rozmowie o zespole: nie ta osoba, nie ta zgoda i nie ta odpowiedź.
+  ["czeslaw/silnik.mjs","if(kogo.osoby.length>1)return","if(false)return",CO],
+  ["czeslaw/silnik.mjs","        ostatnieOsoby.usun(klucz)\n","",OS],
+  ["czeslaw/silnik.mjs","&&!granica(plaski(normalizuj(mowa).kanon),'trener')","",CO],
+  ["czeslaw/silnik.mjs","        if(!wynik&&nieznana)wynik={tresc:O_NIEZNANEJ,zrodlo:'brak'}\n","",CO],
+  ["czeslaw/osoby.mjs","  if(mocne.some(x=>x.od>a.do||x.do<a.od))return {osoby:[],wiele:true,tekst}\n","",OS],
+  ["czeslaw/sport.mjs","    if(poza)return {tresc:poza[1],zdrowie:false,brak:true}\n","",CO],
+  ["czeslaw/sport.mjs","    return O_CALOSC.test(slowa)?","    return true?",CO],
+  ["czeslaw/glos.mjs","&&!ZDARZENIE.test(t)&&!NAGLE.test(t)\n","\n",CO],
+  // Pogoda ze słów człowieka: najgroźniejsza wygrywa, a rada trenera dotyczy jego ludzi.
+  ["czeslaw/lokalne.mjs","POGODA.find(([w])=>w.test(t))","POGODA.findLast(([w])=>w.test(t))",CO],
+  ["czeslaw/lokalne.mjs","r[osobowosc==='trener'?2:1]","r[1]",CO],
+  ["czeslaw/zespol.mjs","const malo=/najmniej/.test(t)","const malo=false",CO]
 ]
 // Poza listą: „!prosto” przy rozpoznawaniu działań. O pierwszeństwie rozstrzyga kolejność odpowiedzi, a ten warunek tylko oszczędza odczyty.
 samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
-const testy=[O,E,W,P,H,T,K,J,C,D,E2,TR,ZP,OP],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
+const testy=[O,E,W,P,H,T,K,J,C,D,E2,TR,ZP,OP,OS,CO],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 for(const n of testy)if(!(await przebieg([adresTestu(n)])).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)
 let przezyly=0

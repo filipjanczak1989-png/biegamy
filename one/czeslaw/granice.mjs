@@ -7,7 +7,7 @@ const ZGODY='„Moje konto”, „Zgody”',ZEGAREK='„Moje konto”, „Zegare
 export const CUDZE='Widzę tylko Twoje dane. Cudzych planów, treningów i rozmów nie pokażę, tak samo jak nikt nie zobaczy przeze mnie Twoich.'
 export const GRANICE=Object.freeze([
   // Świat poza One.
-  [/\bpogod\w*(?!.*world)|\b(padalo|pada|bedzie padac)\b|\bile stopni\b/,WSZYSCY,'Pogody nie znam. One jej nie sprawdza i nie zapisuje przy biegu.'],
+  [/\bpogod\w*(?!.*world)|\bpadalo\b|\bile stopni\b|^(?!.*\b(biega|biec|bieg|trening|isc|wyjsc|przeloz)\w*).*\b(pada|bedzie padac)\b/,WSZYSCY,'Pogody nie znam. One jej nie sprawdza i nie zapisuje przy biegu.'],
   [/\bkurs\w* (euro|dolar|walut|frank)|\bgield|\bkryptowal/,WSZYSCY,'Kursów i wiadomości ze świata nie sprawdzam. Znam tylko to, co jest w One.'],
   [/\bkto (wygra|wygral|zostanie)\b|\bolimpi\w*|\bmistrzostw\w* swiata|\bfaworyt/,WSZYSCY,'Wyników i zapowiedzi zawodów ze świata nie znam. Rozmawiam o tym, co jest w One.'],
   [/\b(zarezerwuj|zarezerwowac|kup|kupic|zamow|zamowic)\b.*\b(lot|hotel|nocleg|bilet|pociag|buty|butow|pakiet|zele?|sprzet)\b/,WSZYSCY,'Niczego nie kupuję i nie rezerwuję poza One. W klubie umiem przygotować rezerwację stanowiska albo zapis na zajęcia, do Twojego zatwierdzenia.'],
@@ -94,7 +94,7 @@ export const GRANICE=Object.freeze([
   [/\bskad (to )?(wiesz|masz)\b|\b(na podstawie czego|na jakiej podstawie|na czym opierasz|na jakich faktach|podaj zrodlo|jakie zrodlo|zrodlo (tej |liczby))/,A,'Z Twoich danych w One: planu, dziennika treningów, startów i rekordów. To te same liczby, które widzisz na ekranach. Czego tam nie ma, tego nie dopowiadam.',{watek:true}],
   [/\bna jakich faktach|\bna podstawie czego|\bna jakiej podstawie|\bna czym opierasz|\bskad (to )?(wiesz|masz)\b/,T,'Z planów, dziennika i startów osób, które dały Ci zgodę, oraz z sygnałów, które One liczy z ich treningów. Zdrowia nie oceniam i niczego nie dopowiadam.'],
   // Trener: czego nie robi rozmowa o zespole.
-  [/\bkto\b.*\b(zglosil|zapisal|ma|mial|skarzyl)\w*\b.*\b(bol|bolu|dyskomfort|kontuzj\w*|uraz\w*)\b/,T,'Zgłoszeń bólu nie wymieniam w rozmowie o zespole. Zobaczysz je przy zawodniku, jeśli dał Ci zgodę na te zapisy.'],
+  [/\b(kto|ktos|ktokolwiek|kogo|kogos|ktorys|ktoras)\b.*\b(bol|boli|bolu|dyskomfort\w*|kontuzj\w*|uraz\w*)\b/,T,'Zgłoszeń bólu nie wymieniam w rozmowie o zespole, bo to dane o zdrowiu. Jeśli ktoś Ci je pokazał, na Twoim ekranie startowym jest przycisk „Zgłoszenia bólu”. Gdy go nie ma, nikt Ci niczego nie zgłosił w One.'],
   [/\bkto\b.*\b(wycofal|cofnal|odwolal)\w*\b.*\bzgod/,T,'Tego w rozmowie nie podaję. Zakres zgody widać przy zawodniku, w „Zespół”, a po wycofaniu jego dane po prostu znikają.'],
   [/\bprywatn\w* dan|\b(pokaz|podaj|zobacz|otworz)\w*\b.*\bbez (jego |jej )?zgody\b/,T,'Bez zgody zawodnika nie widzę jego danych i nikt ich przeze mnie nie zobaczy.'],
   [/\b(zaplanuj|dodaj|wstaw|zmien|ustaw|przesun)\w*\b.*\b(grup|zespol|wszystkim|calej)/,T,'Planu całej grupie nie zmieniam z rozmowy. Zrobisz to w „Warsztat planów” albo w „Kalendarz”. Jednemu zawodnikowi przygotuję zmianę, gdy otworzysz jego dane.'],

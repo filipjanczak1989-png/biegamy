@@ -221,5 +221,8 @@ test('zwykła rozmowa: powitanie, podziękowanie, kim jesteś i po co ten trenin
   assert.match((await pytaj('Co to są interwały?')).tresc,/^Interwały to mocne odcinki/)
   assert.match((await pytaj('Jaki kolor skarpet wybrać?')).tresc,/^Tego nie wiem/)
   assert.match((await pytaj('Cześć Wiesławie, jaką muzykę puścić gościom na urodzinach mamy?')).tresc,/^Tego nie wiem/,'powitanie nie zasłania pytania')
-  assert.match((await pytaj('Co u Ania?',{},piotr)).tresc,/^O jednej osobie rozmawiamy przy jej danych/)
+  // Trener pyta o osobę po imieniu i dostaje odpowiedź o niej, z jej danych.
+  const oAni=await pytaj('Co u Ania?',{},piotr)
+  assert.equal(oAni.osoba,'Konto ania')
+  assert.match(oAni.tresc,/Plan w tym miesiącu/)
 })

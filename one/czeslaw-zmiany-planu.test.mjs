@@ -30,6 +30,8 @@ test('trener: skrócenie, wydłużenie, zamiana i usunięcie powstają jako prop
     ['Wydłuż jutrzejszy bieg o 2 km','Wydłużyć w planie zawodnika: Spokojny bieg z 2026-12-24, z 8 km do 10 km.','Plan tego tygodnia urośnie z 26 km do 28 km.'],
     ['Przesuń długi bieg na poniedziałek','Przesunąć w planie zawodnika: Długi bieg z 2026-12-27 na 2026-12-28.','Dzień 2026-12-28 jest w planie wolny.'],
     ['Zamień wtorkowe interwały na spokojny bieg 8 km','Zamienić w planie zawodnika: Interwały z 2026-12-29 na Spokojny bieg 8 km.','Plan następnego tygodnia urośnie z 6 km do 8 km.'],
+    ['Zmień jutrzejszy trening na 5 km','Skrócić w planie zawodnika: Spokojny bieg z 2026-12-24, z 8 km do 5 km.','Plan tego tygodnia zmaleje z 26 km do 23 km.'],
+    ['Zmień niedzielny bieg na spokojny bieg 10 km','Zamienić w planie zawodnika: Długi bieg z 2026-12-27 na Spokojny bieg 10 km.','Plan tego tygodnia zmaleje z 26 km do 18 km.'],
     ['Daj jej jutro wolne','Usunąć z planu zawodnika: Spokojny bieg z 2026-12-24.','Plan tego tygodnia zmaleje z 26 km do 18 km.'],
     ['Odwołaj trening we wtorek','Usunąć z planu zawodnika: Interwały z 2026-12-29.','W planie następnego tygodnia nie zostanie już żaden bieg.'],
     ['Zamień miejscami interwały i długi bieg','Zamienić dniami w planie zawodnika: Interwały z 2026-12-29 i Długi bieg z 2026-12-27.',undefined]]){
@@ -39,7 +41,7 @@ test('trener: skrócenie, wydłużenie, zamiana i usunięcie powstają jako prop
     assert.equal(czesc(w,'fakt')[1],fakt,tekst)
     assert.match(czesc(w,'rekomendacja')[0],/Nic się nie zmieni, dopóki jej nie zatwierdzisz/)
   }
-  assert.deepEqual(await plan(),PLAN,'dziewięć propozycji i ani jednej zmiany w planie')
+  assert.deepEqual(await plan(),PLAN,'jedenaście propozycji i ani jednej zmiany w planie')
 })
 
 test('zatwierdzona zmiana jest dokładnie tą, którą trener przeczytał: opis, pora i struktura jadą z treningiem, a zawodniczka widzi ją w planie',async t=>{

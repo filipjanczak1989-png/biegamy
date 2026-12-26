@@ -192,6 +192,23 @@ const O_DNIU=[
   // Pytanie o trening bez podanego dnia dotyczy dzisiejszego.
   [/trening|trenuj|plan|biec\b|biegne|pobiec|tempo\b|tempie|jak (mam )?(to|go) (zrobic|wykonac)/,planDnia]
 ]
+// Pogoda, o której mówi człowiek. Prognozy One nie zna, więc to rady trenera, a nie zapowiedź. Najpierw to, przy czym się nie biega.
+// [wzór, zawodnik o sobie, trener o swoich ludziach]
+const POGODA=[
+  [/\bburz\w*|\bpiorun\w*/,'Przy burzy nie wychodź na trening. Przełóż go o kilka godzin albo na inny dzień.','Przy burzy nikogo nie wysyłaj na trening. Przełóż go o kilka godzin albo na inny dzień.'],
+  [/\bgololedz\w*|\bslisk\w*|\boblodz\w*|\blod(em|zie)?\b/,'Po lodzie nie biegaj, nawet ostrożnie. Lepsza bieżnia, marsz po odśnieżonym albo inny dzień.','Na lodzie nie ma treningu, nawet ostrożnego. Daj bieżnię, marsz po odśnieżonym albo inny dzień.'],
+  [/\bwichur\w*/,'W wichurę nie biegaj, zwłaszcza w lesie. Trening poczeka.','W wichurę odwołaj bieg, zwłaszcza w lesie. Trening poczeka.'],
+  [/\bupal\w*|\bskwar\w*/,'W upale biegnij rano albo wieczorem, wolniej niż zwykle i z wodą. Mocne odcinki zostaw na chłodniejszy dzień. Gdy zrobi Ci się słabo, przerwij i poszukaj cienia.','W upale daj bieg na rano albo na wieczór, w wolniejszym tempie, i przypomnij o wodzie. Mocne odcinki zostaw na chłodniejszy dzień. Kto poczuje się słabo, przerywa i szuka cienia.'],
+  [/\bsmog\w*/,'Przy smogu mocny trening zrób pod dachem albo przełóż. Spokojny bieg skróć.','Przy smogu mocny trening daj pod dach albo przełóż. Spokojny bieg skróć.'],
+  [/\bmroz\w*|\bsniezyc\w*|\bsnieg\w*/,'Mróz i śnieg nie przeszkadzają w spokojnym biegu: czapka, rękawiczki, wolny początek i krok krótszy niż zwykle. Przy dużym mrozie skróć trening. Szybkie odcinki przełóż, jeśli podłoże nie trzyma.','Mróz i śnieg nie przeszkadzają w spokojnym biegu: czapka, rękawiczki, wolny początek. Przy dużym mrozie skróć trening. Szybkie odcinki przełóż, jeśli podłoże nie trzyma.'],
+  [/\bwiatr\w*|\bwieje\b/,'W wietrze pilnuj wysiłku, a nie tempa. Zacznij pod wiatr, wrócisz z wiatrem w plecy.','W wietrze zadaj wysiłek, a nie tempo. Niech zaczną pod wiatr, wrócą z wiatrem w plecy.'],
+  [/\bdeszcz\w*|\bpada(c)?\b|\bleje\b|\blalo\b|\bulew\w*/,'Deszcz biegu nie odwołuje. Czapka z daszkiem, cienka kurtka i suche rzeczy zaraz po powrocie. Przełóż tylko przy burzy albo gołoledzi.','Deszcz treningu nie odwołuje. Przypomnij o suchych rzeczach zaraz po powrocie. Przełóż tylko przy burzy albo gołoledzi.']
+]
+const PYTA_O_POGODE=/^(?=.*\b(burz|piorun|gololedz|slisk|oblodz|lod(em|zie)?\b|upal|skwar|smog|mroz|sniez|snieg|wichur|wiatr|wieje|deszcz|pada|leje|lalo|ulew)\w*)(?=.*\b(co|czy|jak|gdy|jesli|jezeli|biega\w*|biec|isc|wyjsc|trening\w*|bieg\w*|przeloz\w*|robic)\b)(?!.*\b(world|swietlik|wczoraj|dziennik\w*|zapis\w*)\b)/
+export function pogodaDoBiegu(tekst,osobowosc){
+  const t=plaski(tekst),r=PYTA_O_POGODE.test(t)&&POGODA.find(([w])=>w.test(t))
+  return r?{tresc:r[osobowosc==='trener'?2:1]+(/\bprzeloz|\bprzesun|\bprzenies|\bodwola/.test(t)?' Dzień zmienisz jednym zdaniem: „Przesuń jutrzejszy trening na sobotę”.':''),zrodlo:'brak'}:null
+}
 const ASYSTENT=[
   [/\bkto\b.*(trenuj|biega|biegn|czeka|wymaga|startuj)|\bzespol|podopieczn/,()=>({tresc:'Widzę tu tylko Twoje treningi. O zespole rozmawiam z trenerem.',zrodlo:'brak'})],
   [/\b(zmien|usun|skasuj|zamien|odwolaj|skroc|wydluz)\w*\b.*(trening|bieg|plan|dzis|jutr)/,()=>({tresc:'Umiem przesunąć trening, zamienić dwa dni, skrócić, wydłużyć albo usunąć, na przykład: „Przesuń jutrzejszy trening na sobotę” albo „Skróć jutrzejszy bieg do 8 km”. Powiedz, który i co ma się zmienić. Trening od trenera zmienia trener.',zrodlo:'brak'})],
@@ -251,7 +268,7 @@ const TRENER=[
     return p.starty.length?'Najbliższe starty: '+wymien(p.starty.map(a=>a.nazwa+' ('+a.start+', '+a.dzien+')'),4)+'.':'W najbliższych dniach nikt z zespołu nie startuje.'
   }],
   [/zajec|\bstudi|grafik|obecnos/,()=>({tresc:'Grafiku zajęć stąd nie widzę. Jeśli prowadzisz zajęcia, zapisy i obecności masz na pulpicie, w „Zajęcia w studiu”.',zrodlo:'brak'})],
-  [/jutr|poniedzial|wtor|srod|czwart|piat|sobot|niedziel|weekend|przyszl|nastepn/,(k,t)=>/dzis/.test(t)?null:{tresc:'Dla całego zespołu widzę wczoraj i dziś. Plan na inne dni jest przy każdym zawodniku: otwórz go z listy i zapytaj mnie tam.',zrodlo:'brak'}],
+  [/jutr|poniedzial|wtor|srod|czwart|piat|sobot|niedziel|weekend|przyszl|nastepn/,(k,t)=>/dzis/.test(t)?null:{tresc:'Dla całego zespołu widzę wczoraj i dziś. O inny dzień zapytaj przy jednej osobie, po imieniu, na przykład: „Co Ania ma jutro w planie?”.',zrodlo:'brak'}],
   [/dzis|dzisiaj|trenuje/,k=>{
     const p=k['poranny-przeglad']
     if(!p)return null

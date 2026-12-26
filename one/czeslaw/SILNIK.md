@@ -227,10 +227,16 @@ trenera o zawodniku). 22 celowe uszkodzenia: 20 wykrytych, 2 równoważne (druga
 **Ograniczenia i decyzje dla Dyrektora.**
 - Rozmowa trenera o konkretnym zawodniku nie ma pamięci. Żeby ją dodać, potrzebna jest decyzja: czy taka rozmowa trafia do kopii danych
   zawodnika, czy do kopii trenera, i co dzieje się z nią po ponownym nadaniu zgody. Do tej decyzji bezpieczniej jest nie zapisywać.
-- Odprawa nie mówi trenerowi o jego własnym treningu („masz dziś swoje 12 km”): w roli trenera Wiesław nie czyta jego planu zawodnika.
+- Odprawa nie mówi trenerowi o jego własnym treningu („masz dziś swoje 12 km”). O swój dzień trener pyta wprost („Co mam jutro?”), a odpowiedź pochodzi
+  z jego własnego kalendarza (`mojKalendarz`), a nie z planów zawodników.
 - Odprawa podaje rodzaje sygnałów, bez liczb. Liczby są w Zespole i w rozmowie o konkretnym zawodniku.
 - Zgłoszenia bólu nie wchodzą do odprawy ani do rozmowy. To dane o zdrowiu z osobną zgodą i osobnym ekranem.
-- Rozpoznawanie imion w pytaniu trenera jest przybliżone. Imię, którego nie ma w nazwie konta, nie zostanie rozpoznane.
+- Trener może wymienić osobę po imieniu w rozmowie o zespole (`osoby.mjs`): „Jak idzie Ani?”, „Skróć Bartkowi długi bieg do 14 km”, „A jutro?”.
+  Lista osób to jego własny odczyt `rozmowy`, a pytanie idzie dalej z polem `cel`, więc relację i zgody sprawdza serwer tak samo jak przy karcie.
+  Nic z takiej rozmowy nie zostaje w pamięci. Dwie osoby o tym samym imieniu: Wiesław prosi o nazwisko. Osoba spoza zespołu i osoba, której w One
+  nie ma, dostają to samo zdanie. Zdrobnienie, którego nie ma w nazwie konta („Bartuś”), nie zostanie rozpoznane.
+- O zdrowiu, jedzeniu, samopoczuciu, danych osobistych, karnecie i rozmowach zawodnika z Wiesławem trener słyszy, że ta rozmowa tego nie podaje.
+  Na inne pytanie spoza planu i dziennika odpowiedzią jest „tego nie wiem”, a nie podsumowanie formy.
 - Puent jest kilkanaście. Przy częstym użyciu będą się powtarzać.
 
 ## Etap 4: narzędzia i działania

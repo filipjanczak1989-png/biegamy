@@ -35,7 +35,7 @@ export const ODCZYTY=Object.freeze({
   // Wcześniejsze tygodnie tym samym poleceniem: arg to liczba tygodni wstecz (1 do 8). Dla porównań z poprzednimi treningami.
   'plan-wstecz':{role:['zawodnik'],cel:true,typ:'tydzienPlanu',q:c=>({od:new Date(Date.parse(c.dzis+'T12:00:00Z')-7*86400000*Math.min(8,Math.max(1,Number(c.arg)||1))).toISOString().slice(0,10)}),wynik:planTygodnia},
   // Jeden kalendarz osoby (kalendarz-osoby.mjs): zapisy na zajęcia i rezerwacje stanowisk z tego tygodnia.
-  'moj-kalendarz':{role:['zawodnik'],typ:'mojKalendarz',q:()=>({}),wynik:r=>({dzis:r.dzis,wpisy:lista(r.wpisy,['co','dzien','godzina','nazwa','stan','organizacja'],40)})},
+  'moj-kalendarz':{role:['zawodnik','trener'],typ:'mojKalendarz',q:()=>({}),wynik:r=>({dzis:r.dzis,wpisy:lista(r.wpisy,['co','dzien','godzina','nazwa','stan','organizacja'],40)})},
   'ostatnie-treningi':{role:['zawodnik'],cel:true,typ:'treningi',q:()=>({}),wynik:r=>({tydzienOd:r.tydzien?.od??null,bieg:wybierz(r.tydzien?.grupy?.bieg,['ile','metry','czas']),
     // odpowiedzi: ile odpowiedzi trenera stoi pod wpisem. Bez treści, bo to słowa człowieka do człowieka.
     treningi:(Array.isArray(r.wpisy)?r.wpisy:[]).slice(0,10).map(x=>({...wybierz(x,['dzien','grupa','rodzaj','metry','czas']),...(x?.dostawca==='reczny'?{reczny:true}:{}),...(x?.odpowiedzi?.length?{odpowiedzi:x.odpowiedzi.length}:{})}))})},

@@ -16,7 +16,7 @@ export const OSOBOWOSCI=Object.freeze({
   // żaden zawodnik. Rozmowa o konkretnej osobie nie jest zapisywana, więc cofnięcie zgody nie zostawia po sobie niczego do odcięcia.
   'trener':Object.freeze({nazwa:'Trener',role:['trener'],narzedzia:['zespol','poranny-przeglad','zalegle-odpowiedzi'],studio:true,
     // zespol: odczyty o całym zespole, tylko na wyraźne pytanie. Wynik ma najwyżej tyle osób, ile trener widzi w zespole.
-    zespol:['zespol-okres'],
+    zespol:['zespol-okres','moj-kalendarz'],
     zawodnik:['jednostka','trendy','rekordy-pelne','plan-tygodnia','plan-dalej','plan-wstecz','ostatnie-treningi','starty','rekordy','forma','okres','odcinki','rok','rekordy-historia','sprzet','przerwy','plany-startow','silownia','dziennik-dalej','proba-zmiany'],dzialania:true,cel:null,pamiec:'ogolna',
     brak:NIE_WIEM.trener}),
   'recepcjonista':Object.freeze({nazwa:'Recepcjonista',role:['wlasciciel','pracownik'],narzedzia:['grafik','stanowiska','urzadzenia'],studio:true,dzialania:true,cel:'asystent-studia',pamiec:false,
