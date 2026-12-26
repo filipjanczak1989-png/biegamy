@@ -12,7 +12,7 @@ export function opis(m,plik){
   if(!sha(m.wydanie)||!m.czyste||m.skladniki.zmienione.length||m.skladniki.brak.length||m.skladniki.rozbieznosci||!plik.length)throw Error('Sprawdź czystość wydania, składniki i paczkę')
   return {format:1,wersja:'GC-IV.'+m.wydanie.slice(0,12),kanal:'INTEGRATION',sha:m.wydanie,data:m.z,
     wymagania:{node:m.node,three:m.three,git:true},moduly:m.moduly.map(x=>({...x,wersjaWydania:m.wydanie})),dostawy:m.dostawy,
-    zmiany:['Lustro M2 w laboratorium','Opcjonalne przypisanie biegu do jednej ulicy w Soul I','Powrót do zapisanego biegu po wygaśnięciu sesji','Rozdzielenie kanałów wydania w laboratorium'],
+    zmiany:['Lustro M3 i stadion S7 w laboratorium','Opcjonalne przypisanie biegu do jednej ulicy w Soul I','Powrót do zapisanego biegu po wygaśnięciu sesji','Rozdzielenie kanałów wydania w laboratorium'],
     baza:{tryb:'oddzielny katalog',migracje:[],opcjonalneTabeleSoul:['heritage_soul','heritage_przydzial','heritage_redakcja'],zgodnosc:'Wyłącznie świeże dane syntetyczne. Powrót z własną bazą poprzedniej wersji.'},
     sha256:suma(plik),odbior:'PENDING',zatwierdzenie:'PENDING',powrot:m.dostawy.find(d=>d.nazwa==='GC III')?.sha}
 }

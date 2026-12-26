@@ -1,6 +1,6 @@
 # GC IV • przekazanie do odbioru
 
-Wydanie INTEGRATION. Wspólna baza i punkt powrotu to GC III 4e89195bc96ae61a6f89d89837ddc7d1c3727181. Instalacja obok poprzedniej wersji, wyłącznie na syntetycznych danych w nowym katalogu. Brak wymaganej migracji poprzednich danych. W osobnej próbie Soul I powstają trzy dodatkowe tabele w bazie Heritage, wymienione w manifeście. Nie przenosić tej bazy do starszej wersji. M2 uruchamiać jedynie z syntetycznym wejściem, bez dostępu do urządzeń. Nie otwierać bazy innego wydania. Nie zmieniono istniejącego Centrum, jego kanału ani domyślnego przypięcia.
+Wydanie INTEGRATION. Wspólna baza i punkt powrotu to GC III 4e89195bc96ae61a6f89d89837ddc7d1c3727181. Instalacja obok poprzedniej wersji, wyłącznie na syntetycznych danych w nowym katalogu. Brak wymaganej migracji poprzednich danych. W osobnej próbie Soul I powstają trzy dodatkowe tabele w bazie Heritage, wymienione w manifeście. Nie przenosić tej bazy do starszej wersji. M3 uruchamiać jedynie z syntetycznym wejściem, bez dostępu do urządzeń. Nie otwierać bazy innego wydania. Nie zmieniono istniejącego Centrum, jego kanału ani domyślnego przypięcia.
 
 ## Kontrakt dla Centrum
 
