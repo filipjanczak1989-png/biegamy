@@ -1,6 +1,6 @@
 import {el,btn,wybor} from './pracownia.mjs'
 import {obraz} from './medal.mjs'
-import {zbierz,licz,km,czas,dzien,motywy,dystanse} from './album.mjs'
+import {zbierz,licz,km,czas,dzien,motywy,dystanse,wynik} from './album.mjs'
 const t=(p,x)=>el(p,'p',x),box=(p,c='blok')=>el(p,'div','','bi-'+c),h=(p,x)=>el(p,'h3',x)
 const pole=(p,n,v='',max=96)=>{const a=el(el(p,'label',n),'input');a.maxLength=max;a.value=v;return a}
 const check=(p,n,v=false)=>{const a=el(p,'label','','bi-check'),c=el(a,'input');c.type='checkbox';c.checked=v;a.append(n);return c}
@@ -29,7 +29,12 @@ export async function otworz({scena,pas,api,port,idz}){
  })
  const pobierz=async()=>{
   d=await port({op:'id-czytaj'});p=d.profil
-  const analiza=await api('analiza',{}).catch(()=>null)
+  const opcja=async(typ,q={})=>{
+   try{return await api(typ,q)}catch(e){if(['401','409'].includes(e.message))throw e;return null}
+  }
+  const [analiza,starty,trendy]=await Promise.all([opcja('rekordyOsoby'),opcja('mojeStarty'),opcja('trendy',{skala:'miesiac'})])
+  d.starty=starty?.starty.filter(w=>w.stan==='ukończony'&&w.dzien<=starty.dzis)??[]
+  d.trendy=trendy?.okresy??[]
   sport=await api('heritage',{typ:'sport'})
   plan=await port({op:'plan'})
   m=zbierz(d,sport,analiza)
@@ -67,7 +72,7 @@ export async function otworz({scena,pas,api,port,idz}){
  const wybrane=()=>{const l=(p.sciana||'').split(',');return [...m.medale].sort((a,b)=>(l.includes(a.b.id)?l.indexOf(a.b.id):999)-(l.includes(b.b.id)?l.indexOf(b.b.id):999))}
  function liczby(a,l=m.lista){
   const z=licz(l),r=box(a,'stats')
-  for(const [k,v] of [['Dystans',z.m&&km(z.m)],['Treningi',z.ile],['Aktywne dni',z.dni.size],['Godziny',z.s&&Math.round(z.s/360)/10],['Starty',z.starty],['Medale One',l===m.lista&&m.medale.length],['Sezony',l===m.lista&&m.lata.length]]){
+  for(const [k,v] of [['Dystans',z.m&&km(z.m)],['Treningi',z.ile],['Aktywne dni',z.dni.size],['Godziny',z.s&&Math.round(z.s/360)/10],['Starty',z.starty],['Medale One',l===m.lista&&m.medale.length],['Lata z wpisami',l===m.lista&&m.lata.length]]){
    if(v){const c=box(r,'stat');el(c,'b',v);el(c,'small',k)}
   }
   if(!z.ile)t(a,'Każda historia ma swój początek. Dodaj trening do dziennika.')
@@ -85,7 +90,7 @@ export async function otworz({scena,pas,api,port,idz}){
   o.style.backgroundImage='linear-gradient(90deg,#09131eee,#09131e44),linear-gradient(0deg,#08111ef5,transparent 90%),url("'+(foty.tlo||'/design3/media/'+(obrazy[p.okladka]||obrazy[[0,1,0,2][tryb]])+'.webp')+'")'
   el(o,'small','BM   /   '+d.nr+'    •    '+(p.dyscyplina||'Sport'))
   if(foty.portret)zdjecie(o,foty.portret,'Portret').className='bi-avatar'
-  el(o,'h2',[(p.alias||'Moja historia')+' '+(p.nazwisko||''),p.alias||'Zawodnik',m.lata.length+' • sezony',m.total.m?km(m.total.m):p.dyscyplina][tryb])
+  el(o,'h2',[(p.alias||'Moja historia')+' '+(p.nazwisko||''),p.alias||'Zawodnik',m.lata.length+' • lat z wpisami',m.total.m?km(m.total.m):p.dyscyplina][tryb])
   el(o,'strong',tryb===2?'Droga od '+(m.lista[0]?.data||'dziś'):tryb===3?p.alias:p.motto||[p.klub,p.miasto].filter(Boolean).join(' · ')||'Od pierwszego kroku')
   if(m.lista.length)el(o,'p',m.lista[0].data+'   —   '+m.lista.at(-1).data+'   /   zapisana historia')
   if(tryb===1){const w=wybrane()[0];if(w)medal(a,w);rekordy(a,true);return}
@@ -137,15 +142,21 @@ export async function otworz({scena,pas,api,port,idz}){
  function rekordy(a,krotko=false){
   h(a,'Rekordy One')
   for(const w of m.rekordy){
-   const r=box(a);el(r,'small',w.dystans+(p.rekord===w.dystans?'  ★':''))
-   for(const b of w.wyniki.slice(0,krotko?1:undefined)){
-    el(r,'b',czas(b.czas));t(r,(b.dzien||'Brak daty')+' · '+({zawody:'Zawody',dziennik:'Cały bieg z dziennika',wpisany:'Wpis ręczny'}[b.skad]||b.skad))
+   const b=w.zyciowy,r=box(a)
+   el(r,'small',w.klucz+(p.rekord===w.klucz?'  ★':''))
+   el(r,'b',wynik(b))
+   t(r,[b.dzien||'Brak daty',w.opis,b.nazwa].filter(Boolean).join(' · '))
+   if(w.poprzedni)t(r,'Poprzedni rekord · '+wynik(w.poprzedni)+' / '+w.poprzedni.dzien)
+   if(!krotko){
+    const l=el(r,'details');el(l,'summary','Progresja i sezony')
+    for(const z of w.progresja)t(l,z.dzien+' · '+wynik(z))
+    for(const z of w.sezony)t(l,z.sezon+' · '+wynik(z.wynik))
+    akcja(r,'Wyróżnij '+w.klucz,()=>{p.rekord=w.klucz;return zapiszProfil()})
    }
-   if(!krotko)akcja(r,'Wyróżnij '+w.dystans,()=>{p.rekord=w.dystans;return zapiszProfil()})
   }
   if(!m.rekordy.length)t(a,'Gdy analiza One potwierdzi wynik, pojawi się tutaj.')
   if(!krotko){
-   t(a,'Źródło · Analiza One. Dziennik uwzględnia cały bieg do 2% dłuższy. Pozostałe wyniki nie oznaczają poprzedniej życiówki.')
+   t(a,'Źródło · Analiza One. Klasy zawodów, treningu, bieżni i World są rozdzielone. One nie weryfikuje atestu trasy.')
    const s=el(a,'details');el(s,'summary','Dystanse bez wyniku lub bez obliczeń');t(s,dystanse.filter(x=>!m.rekordy.some(w=>w.dystans===x)).join(' • '))
    btn(a,'Przejdź do analizy',()=>idz('Forma i analiza'))
   }
@@ -161,6 +172,12 @@ export async function otworz({scena,pas,api,port,idz}){
   t(a,'Najwięcej aktywnych dni w miesiącu · '+top[1]+' ('+top[0]+', przy remisie ostatni miesiąc).')
   if(z.m>=42195)t(a,'Przeliczenie dystansu · '+Math.floor(z.m/42195)+' pełnych długości maratonu. To nie liczba ukończonych zawodów.')
   h(a,'Ostatnie miesiące z wpisami');wykres(a,m.miesiace.slice(0,8).map(k=>[k,licz(m.okresy.get(k)).m]))
+  if(d.trendy.length){
+   h(a,'Miesiące według One')
+   t(a,'Tylko dziennik One • biegi w dostępnych miesiącach. Trwający okres jest niepełny.')
+   wykres(a,d.trendy.filter(w=>w.bieg.ile).slice(-12).map(w=>[w.od.slice(0,7),w.bieg.metry]))
+  }
+  if(d.starty.length)t(a,'Ukończone starty w One · '+d.starty.length+' • osobny rejestr, bez doliczania dystansu')
   for(const u of plan.ulice.filter(x=>x.moj))t(a,u.d.nazwa+' · mój wkład '+km(u.wklad))
   btn(a,'Miasto Dobra',()=>idz('Miasto Dobra'))
  }
@@ -323,7 +340,7 @@ export async function otworz({scena,pas,api,port,idz}){
   })
   btn(a,'Otwórz rozmowę',()=>idz('Wiesław'))
  }
- const wyniki=()=>m.rekordy.map(x=>x.dystans+' · '+czas(x.wyniki[0].czas)+' · '+x.wyniki[0].skad)
+ const wyniki=()=>m.rekordy.filter(x=>!p.rekord||x.klucz===p.rekord).map(x=>x.klucz+' · '+wynik(x.zyciowy)+' · '+x.opis)
  const tekst=(c,v,x,y,w,font,kolor)=>{c.fillStyle=kolor;c.font=font;c.fillText(v,x,y,w)}
  function plik(c,n){
   c.toBlob(b=>{if(!b)return;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='BiegaMy-'+n+'.png';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)})
@@ -336,7 +353,7 @@ export async function otworz({scena,pas,api,port,idz}){
   el(pola,'small','Zmiana zapisanego stylu wyłącza wizytówkę.')
   const w=wybrane()[0],dane=[
    ['Nazwa',p.alias],['Sport',p.dyscyplina],['Numer',d.nr],['Medal',!rok&&w?.b.name],
-   ['Wynik',z.m?km(z.m):z.ile+' treningów'],['Rekordy',!rok&&wyniki().join('  /  ')],['Cel',!rok&&p.cel],['Klub',p.klub],
+   ['Wynik',z.m?km(z.m):z.ile+' treningów'],['Wyróżniony wynik',!rok&&wyniki()[0]],['Cel',!rok&&p.cel],['Klub',p.klub],
    ['Przyznanie',!rok&&w&&dzien(w.h.czas)],['Portret',foty.portret],['Treningi',z.ile+' treningów • '+z.dni.size+' dni']]
   const polaK=dane.map(([n,v])=>v?check(pola,n):null)
   t(pola,'Zaznacz dane do podglądu i eksportu. Obie strony mają osobny plik.')
@@ -397,6 +414,7 @@ export async function otworz({scena,pas,api,port,idz}){
    ['Aktywność',l.length&&[z.n?km(z.m):'',z.ile+' treningów',z.dni.size+' aktywnych dni'].filter(Boolean).join(' • ')],
    ['Rekordy One',!rok&&wyniki().join(' / ')],
    ['Medale One',wybrane().filter(x=>!rok||dzien(x.h.czas).startsWith(rok)).slice(0,3).map(x=>x.b.name).join(' • ')],
+   ['Ukończone starty One',d.starty.filter(x=>!rok||x.dzien.startsWith(rok)).slice(-3).map(x=>[x.nazwa,x.dzien,x.wynik?czas(x.wynik):'bez czasu'].join(' • ')).join(' / ')],
    ['Starty próbne',l.filter(x=>x.start).slice(-3).map(podpis).join(' • ')],
    ['Portret',foty.portret],['Okładka',foty.tlo]]
   for(const x of d.wpisy.filter(x=>!rok||x.data.startsWith(rok)))pola.push([x.typ+' · '+x.data,x.nazwa+' — '+x.opis])

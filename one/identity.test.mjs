@@ -72,3 +72,14 @@ test('Identity • prywatne JPEG, dekodowanie, metadane i usunięcie',async t=>{
  await ok({...zapis,wersja:wersja+1,usun:true})
  assert.equal((await s.post(typ,q,a)).s,404)
 })
+import {tabela,wynik} from './miasto/album.mjs'
+import {zestaw} from './rekordy.mjs'
+test('Identity • wynik i poprzedni rekord bez mieszania klas One',()=>{
+ const z=['zawody','trening','bieżnia','world'].flatMap(zrodlo=>[1,2].map(n=>({zrodlo,dzien:'2026-01-0'+n,metry:800,setne:22001-n*100})))
+ const r=tabela({dystanse:zestaw(z,'2026-12-23')})
+ assert.equal(r.length,4)
+ for(const x of r){
+  assert.equal(wynik(x.zyciowy),'00:03:38,01')
+  assert.equal(x.poprzedni.setne,21901)
+ }
+})

@@ -1,8 +1,16 @@
+import {DYSTANSE,ZRODLA} from '../rekordy.mjs'
 const datownik=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw'})
 export const dzien=utc=>datownik.format(utc)
 export const czas=s=>[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(n=>String(n).padStart(2,'0')).join(':')
 export const km=m=>(m/1000).toLocaleString('pl-PL',{maximumFractionDigits:3})+' km'
-export const dystanse=['100 m','200 m','400 m','800 m','1000 m','1500 m','1 mila','3000 m','5 km','10 km','15 km','20 km','Półmaraton','30 km','Maraton','50 km','100 km']
+export const dystanse=DYSTANSE.map(x=>x[1])
+export const wynik=w=>czas(Math.floor(w.setne/100))+(w.setne%100?','+String(w.setne%100).padStart(2,'0'):'')
+export function tabela(r){
+ return (r?.dystanse||[]).flatMap(d=>Object.entries(d.klasy).map(([klasa,z])=>({
+  ...z,klasa,dystans:d.nazwa,klucz:d.nazwa+' / '+klasa,
+  opis:ZRODLA[z.zyciowy.zrodlo].nazwa
+ })))
+}
 export const motywy=[
  ['Classic Orange','#ff6b20','#291612','#211417'],['Midnight Performance','#101832','#9badff','#fff'],
  ['Light Editorial','#fff2dd','#c7330b','#212121'],['Club Edition','#075958','#9affcf','#fff'],
@@ -32,7 +40,7 @@ export function zbierz(d,sport,analiza){
  const lata=[...okresy.keys()].filter(k=>k.length===4).reverse()
  const miesiace=[...okresy.keys()].filter(k=>k.length===7).reverse()
  const medale=sport.historia.filter(a=>a.stan==='ważna').map(h=>({h,b:sport.katalog.find(x=>x.id===h.id)})).filter(a=>a.b)
- const rekordy=(analiza?.rekordy||[]).filter(x=>x.wyniki.length)
+ const rekordy=tabela(analiza)
  const chwile=[]
  const dodaj=(a,nazwa,rodzaj='Kamień milowy')=>{if(a)chwile.push({...a,nazwa,rodzaj})}
  dodaj(lista[0],'Pierwszy trening')
@@ -46,6 +54,11 @@ export function zbierz(d,sport,analiza){
  for(const {h,b} of medale)dodaj({data:dzien(h.czas),typ:'BiegaMy'},b.name,'Medal')
  for(const x of d.wpisy)dodaj({...x,typ:x.sport},x.nazwa,x.typ)
  if(d.razem)dodaj({data:'2026-12-03',typ:'Bieg'},'Północ i Południe · razem 40 km','Wspólnie')
+ for(const x of d.starty||[])dodaj({data:x.dzien,typ:'Bieg',metry:x.metry,sekundy:x.wynik},x.nazwa+' · One','Zawody One')
+ for(const w of rekordy){
+  const pierwszy=w.progresja[0]
+  if(pierwszy?.dzien)dodaj({data:pierwszy.dzien,typ:w.klasa==='world'?'Wirtualne':'Bieg'},w.klucz+' · '+wynik(pierwszy),'Pierwszy rekord One')
+ }
  const os=[...chwile,...lista.map(x=>({...x,nazwa:x.start?'Zawody · '+x.miejsce:x.typ,rodzaj:x.start?'Zawody':'Trening'}))].sort((a,b)=>b.data.localeCompare(a.data))
  return {lista,lata,miesiace,okresy,medale,rekordy,chwile,os,total:licz(lista)}
 }
