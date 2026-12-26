@@ -37,6 +37,18 @@ export const ZRODLA=[
   {nazwa:'Signature i strony publiczne',galaz:'claude/sweet-hamilton-fh9lie',sha:'5e21869634842debbd340136015b6a589c3a71dc'},
   {nazwa:'Studio OS',galaz:'claude/adoring-mayer-pew213',sha:'8bf15661740e6728388c4b30ab0f7e12296d4d69'},
   {nazwa:'Wiesław w laboratorium',galaz:'codex/one-czeslaw-intelligence',sha:'9ac8498cd52fef12c72152fdb24a7f966bf34deb'},
+  {nazwa:'Grand Convergence, pierwsze wspólne wydanie',galaz:'codex/one-grand-convergence',sha:'11ab4418bb6c7429456e1543bd84a3d40f18633d'},
+  {nazwa:'następne wydanie, zamrożone do audytu',galaz:'codex/one-nastepne',sha:'b3e3ac5fd90cc53bf72216d10521778cc425d4f1'},
+  {nazwa:'Universe 4',galaz:'codex/universe-4',sha:'4be098d49252769028d1c701726abf7da46324a5'},
+  {nazwa:'Design System 3.0',galaz:'codex/astra-total-design-transformation',sha:'bf2110086c6b92947deef36f492b4ee1a8145f9d'},
+  {nazwa:'Signature Experience',galaz:'codex/astra-signature-experience',sha:'c5b3ea90b1e5bebd5f515e67936add6ee2864652'},
+  {nazwa:'Wiesław: inteligencja i osobowość',galaz:'codex/czeslaw-next-intelligence',sha:'2d00ed02f2fc73c3e7212a9c34fd165eadbd8f54'},
+  {nazwa:'Wiesław: wspólna tożsamość',galaz:'codex/wieslaw-identity',sha:'22058aedaa26c22882f26070776c4af5257f3e6b'},
+  {nazwa:'zawodnik i trener Ultimate',galaz:'codex/athlete-coach-ultimate',sha:'66f2c014f4f394ff2848a55493edda7677e0dd8f'},
+  {nazwa:'Studio OS Flagship',galaz:'codex/studio-os-intelligent-gym',sha:'6d9b081eae8192fb453eb9925c9d118c60963b3c'},
+  {nazwa:'World, żywy świat (z wielką rozbudową G9)',galaz:'codex/world-living-world',sha:'76aebc90edc7c4c7c9bba3c34be65ccb3080a067'},
+  // Trzy nowe twarze czekają na wybór Filipa i Kasi. Do tego czasu ich pliki nie mogą się tu znaleźć.
+  {nazwa:'Wiesław Alive, wygląd bez decyzji',galaz:'codex/czeslaw-alive',sha:'c3d9c3d74fce753e5f32b6e3f85fe06d24632062',obcy:true},
   {nazwa:'Heritage Cloud Lab',galaz:'codex/biegamy-cloud-lab',sha:'67dc08d47f9e9cc82e27887a980fef994ebcbff2',obcy:true}
 ]
 

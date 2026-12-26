@@ -1,7 +1,7 @@
 // Moduły niezależne: kto za nie odpowiada, co wolno im robić i że niedopuszczony nie wychodzi z serwera ani nie zatrzymuje reszty One.
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {readFileSync} from 'node:fs'
+import {existsSync,readFileSync,readdirSync} from 'node:fs'
 import {MODULY,dopuszczenia,pozaOdbiorem} from './moduly.mjs'
 import {adresySkladnikow} from './skladniki.mjs'
 import {LABORATORIUM} from './laboratorium.mjs'
@@ -27,6 +27,14 @@ test('każdy adres modułu ma jednego właściciela, a każdy moduł przypięte 
   assert.deepEqual(MODULY.filter(m=>m.stan==='laboratorium').map(m=>m.nazwa).sort(),Object.keys(LABORATORIUM).sort())
   // Przypięte źródła pobiera instaluj.mjs. Inny commit w spisie oznaczałby inny moduł niż ten na dysku.
   for(const id of ['czeslaw-next','czeslaw-prowadzenie','kalendarz'])assert.ok(kod('instaluj.mjs').includes(MODULY.find(m=>m.id===id).commit),id)
+})
+
+test('każdy plik testów Wiesława i Studio OS stoi na liście swojego modułu, a lista nie wymienia plików, których nie ma',()=>{
+  // Test spoza listy zostałby w bramce także wtedy, gdy jego moduł jest wyłączony z wydania.
+  const naListach=MODULY.flatMap(m=>m.testy??[]),pliki=readdirSync(new URL('./',import.meta.url)).filter(n=>/^(czeslaw|wieslaw|tozsamosc-wieslawa|studio-os).*\.test\.mjs$/.test(n)).map(n=>'one/'+n)
+  assert.deepEqual(pliki.filter(n=>!naListach.includes(n)),[])
+  for(const n of naListach)assert.ok(existsSync(new URL('../'+n,import.meta.url)),n)
+  assert.equal(new Set(naListach).size,naListach.length)
 })
 
 test('w tym wydaniu wszystkie moduły z ekranami są sprawne, a pozostałe są obok z podanym powodem',()=>{
