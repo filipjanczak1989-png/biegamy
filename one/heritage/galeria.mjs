@@ -135,7 +135,8 @@ export function galeria(root,{katalog,historia,spelnione,maksimum,archiwumOne},a
         pokazProbe(d,proby.get(b.id))
       }else el(a,'small',b.bez_reguly?'Brak aktywnej reguły':b.regula==='okno'?'Archiwum':b.regula==='baza'?'Decyzja bazy':'Niezdobyta')
     }
-    info.textContent='W kolekcji '+ile+' / '+lista.length+' · '+(razem?'Widoczne odznaki · '+(od+1)+'–'+(od+grid.childElementCount)+' z '+razem:'Brak odznak dla tych filtrów.')
+    info.textContent='W kolekcji '+ile+' / '+lista.length+' · '
+    el(info,'span',razem?'Widoczne odznaki · '+(od+1)+'–'+(od+grid.childElementCount)+' z '+razem:'Brak odznak dla tych filtrów.')
     function strona(nazwa,n){
       const b=el(strony,'button',nazwa)
       b.type='button'
