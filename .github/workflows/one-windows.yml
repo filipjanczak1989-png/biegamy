@@ -17,7 +17,7 @@ name: one-windows
 
 on:
   push:
-    branches: ['claude/trasa-windows']
+    branches: ['claude/trasa-windows', 'claude/trasa-windows-poprawki']
     paths:
       - 'one/**'
       - '.github/workflows/one-windows.yml'
