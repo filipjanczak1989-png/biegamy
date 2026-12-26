@@ -23,7 +23,12 @@ def bez_przewijania(p):
 
 def dotkniecie(p, nazwa):
     b = p.locator(SCENA).get_by_role('button', name=nazwa, exact=True)
-    w = b.bounding_box()
+    # Ekran urządzenia rysuje się od nowa po każdej odpowiedzi serwera. W tej chwili przycisk nie ma wymiarów.
+    for _ in range(20):
+        expect(b).to_be_visible()
+        w = b.bounding_box()
+        if w:
+            break
     assert w['height'] >= 44, (nazwa, w)
     b.click()
 
