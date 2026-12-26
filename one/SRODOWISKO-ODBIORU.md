@@ -16,7 +16,7 @@ Powód jest w historii tej gałęzi. W fazie III zgłosiłem 4 porażki testów 
 | age | dowolna | pakiet systemu |
 | sshd | dowolna | pakiet systemu `openssh-server`. Usługi nie trzeba włączać: próba instalatora uruchamia własny serwer na porcie lokalnym. Wymaga konta root |
 | Postgres | 15, 16 albo 17 w `/usr/lib/postgresql/<wersja>/bin` | pakiet systemu. Bez niego testy `migracja-*` i `rc3-*` są pomijane |
-| Chrome albo Chromium | zmienna `BM_CHROMIUM` wskazuje plik | pakiet systemu albo Chrome for Testing |
+| Chrome albo Chromium | zmienna `BM_CHROMIUM` wskazuje plik | pakiet systemu albo Chrome for Testing. Na koncie root próby same dodają `--no-sandbox`, bo bez tego Chrome się nie uruchamia |
 | Python 3 z `Pillow` | 10 lub nowszy | pakiet systemu `python3-pil`. Nie `pip install --user`: serwer woła `python3 -I`, a ten tryb nie widzi pakietów z katalogu użytkownika. Serwer dekoduje nim każde zdjęcie (`heritage/jpeg.py`). Bez niego wysłanie zdjęcia kończy się kodem 415 |
 | Python 3 z `playwright` | 1.4x lub nowszy | `pip install playwright` (bez `playwright install`, przeglądarkę wskazuje `BM_CHROMIUM`) |
 
@@ -37,6 +37,10 @@ Suma pochodzi z pliku `caddy_2.10.2_checksums.txt` tego samego wydania.
     node one/convergence/proby.mjs          # 40 prób Chromium, z katalogu głównego repozytorium
 
 Pojedyncza próba: `node one/convergence/proby.mjs dziennik`. Wariant bez nazwy nazywa się `domyslna`.
+
+## To samo na maszynach GitHuba
+
+Komplet z celowymi błędami trwa na jednym komputerze pół dnia. Gałąź `claude/odbior-linux` robi to samo na dwudziestu maszynach naraz: wszystkie bramki z `kandydat.mjs` i każdy zestaw celowych błędów osobno. Wpisz pełny numer w `badany.json` i wypchnij tę gałąź. Badana kopia jest dokładnie tym numerem, bez żadnego dodanego pliku, a przed próbami przechodzi tę samą kontrolę środowiska co wyżej. Windows ma swoją gałąź: `claude/trasa-windows`.
 
 ## Jak czytać wynik
 

@@ -45,7 +45,9 @@ export async function izolowane(polecenie,{chrome=process.env.BM_CHROMIUM,dozwol
   const p=await posrednik()
   const dir=mkdtempSync(join(tmpdir(),'siec-'))
   const opakowanie=join(dir,'chrome-izolowany.sh')
-  writeFileSync(opakowanie,`#!/bin/sh\nexec "${chrome}" --proxy-server=http://127.0.0.1:${p.port} --disable-background-networking --disable-component-update --disable-domain-reliability --no-default-browser-check "$@"\n`)
+  // Chrome uruchomiony przez root wymaga --no-sandbox, a odbiór chodzi jako root. Bez tego próby, które same otwierają przeglądarkę, czekały na nią do końca limitu.
+  const root=process.getuid()===0?' --no-sandbox':''
+  writeFileSync(opakowanie,`#!/bin/sh\nexec "${chrome}"${root} --proxy-server=http://127.0.0.1:${p.port} --disable-background-networking --disable-component-update --disable-domain-reliability --no-default-browser-check "$@"\n`)
   chmodSync(opakowanie,0o755)
   // Próby w Pythonie szukają przeglądarki po nazwie "chromium" w PATH. Dostają to samo opakowanie.
   const skrot=join(dir,'chromium')

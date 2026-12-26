@@ -4,8 +4,9 @@ Każde żądanie poza adres lokalny kończy próbę błędem."""
 from pathlib import Path
 from subprocess import Popen, PIPE
 from playwright.sync_api import sync_playwright, expect
-import importlib.util, os, re
+import importlib.util, os, re, sys
 
+sys.dont_write_bytecode = True
 spec = importlib.util.spec_from_file_location('studio_os', Path(__file__).with_name('proba-studio-os.py'))
 P = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(P)

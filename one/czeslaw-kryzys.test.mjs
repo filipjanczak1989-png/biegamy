@@ -90,5 +90,6 @@ test('smutek, żałoba i depresja: człowiek przed treningiem, w obu rolach; o z
   for(const tekst of ['Mam depresję','Mam ataki paniki'])assert.match((await pyta(tekst)).tresc,/lekarz albo psycholog.*800 70 2222/,tekst)
   assert.match((await pyta('Umarł mi tata',piotr)).tresc,/^Przykro mi.*Zawodnicy poczekają/)
   assert.match((await pyta('Jest mi smutno',piotr)).tresc,/^Przykro mi/)
-  assert.doesNotMatch((await pyta('Ania jest smutna po starcie',piotr)).tresc,/^Przykro mi|Zawodnicy dziś poczekają/)
+  // Po imieniu pytanie idzie do karty zawodniczki. Bez imienia nadal jest o kimś innym, a nie o trenerze.
+  for(const tekst of ['Ania jest smutna po starcie','Jedna zawodniczka jest smutna po starcie'])assert.doesNotMatch((await pyta(tekst,piotr)).tresc,/^Przykro mi|Zawodnicy dziś poczekają/,tekst)
 })

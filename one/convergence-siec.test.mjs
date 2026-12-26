@@ -80,6 +80,7 @@ test('polecenie pod izolacją: ruch na zewnątrz jest odnotowany, lokalny omija 
   t.after(()=>{lokalny.close();rmSync(dir,{recursive:true,force:true})})
   // Atrapa przeglądarki: pobiera adres lokalny bezpośrednio, a zewnętrzny przez wskazanego pośrednika.
   writeFileSync(join(dir,'klient.cjs'),`const http=require('node:http')
+    if(process.argv.includes('--no-sandbox')!==(process.getuid()===0))process.exit(7)
     const p=process.argv.find(a=>a.startsWith('--proxy-server=')).split(':').at(-1),lok=process.argv.at(-1)
     http.get('http://127.0.0.1:'+lok+'/',r=>{r.resume()
       const q=http.request({host:'127.0.0.1',port:p,method:'CONNECT',path:'cdn.jsdelivr.net:443'})

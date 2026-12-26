@@ -3,8 +3,9 @@ trening gościa, ten sam trening prowadzony z telefonu, plan od trenera, grafik 
 Lustro udaje przeglądarka, powtórzenia liczy symulator. Kamery tu nie ma."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
-import importlib.util, os, re
+import importlib.util, os, re, sys
 
+sys.dont_write_bytecode = True
 spec = importlib.util.spec_from_file_location('silownia', Path(__file__).with_name('proba-silowni.py'))
 M = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(M)
