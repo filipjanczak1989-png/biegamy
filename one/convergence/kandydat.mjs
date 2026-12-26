@@ -45,7 +45,7 @@ export const ZRODLA=[
   {nazwa:'Wiesław: inteligencja i osobowość',galaz:'codex/czeslaw-next-intelligence',sha:'2d00ed02f2fc73c3e7212a9c34fd165eadbd8f54'},
   {nazwa:'Wiesław: wspólna tożsamość',galaz:'codex/wieslaw-identity',sha:'22058aedaa26c22882f26070776c4af5257f3e6b'},
   {nazwa:'Wiesław: przymiarka zmiany i laboratorium rozmowy',galaz:'codex/astra-wieslaw-intelligence',sha:'664a333e26c930b268e27c82bfbaa23c6b4c733f'},
-  {nazwa:'Wiesław: wiedza sportowa, źródła odpowiedzi i fundament pod przyszły model',galaz:'codex/astra-intelligence-foundation',sha:'f3cbb67922895421c20d3bfd8f3b7412eea254ed'},
+  {nazwa:'Wiesław: wiedza sportowa, źródła odpowiedzi i fundament pod przyszły model',galaz:'codex/astra-intelligence-foundation',sha:'0c1effa2406ab13201de0b9b12f520b47c700ec8'},
   {nazwa:'zawodnik i trener Ultimate',galaz:'codex/athlete-coach-ultimate',sha:'66f2c014f4f394ff2848a55493edda7677e0dd8f'},
   {nazwa:'Studio OS Flagship',galaz:'codex/studio-os-intelligent-gym',sha:'6d9b081eae8192fb453eb9925c9d118c60963b3c'},
   {nazwa:'World, żywy świat (z wielką rozbudową G9)',galaz:'codex/world-living-world',sha:'76aebc90edc7c4c7c9bba3c34be65ccb3080a067'},

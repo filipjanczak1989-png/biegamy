@@ -1,6 +1,6 @@
 # Laboratorium Wiesława 2.0
 
-> Stan z dostawy `f3cbb679`. Co zmieniło się przy włączeniu do wspólnego wydania: [PO-INTEGRACJI.md](PO-INTEGRACJI.md).
+> Stan z dostawy `0c1effa2`. Co zmieniło się przy włączeniu do wspólnego wydania: [PO-INTEGRACJI.md](PO-INTEGRACJI.md).
 
 ## Astra Cloud I · integracja
 

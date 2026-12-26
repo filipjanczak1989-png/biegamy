@@ -1,6 +1,6 @@
 # Pamięć i kontrola odpowiedzi
 
-> Stan z dostawy `f3cbb679`. Co zmieniło się przy włączeniu do wspólnego wydania: [PO-INTEGRACJI.md](PO-INTEGRACJI.md).
+> Stan z dostawy `0c1effa2`. Co zmieniło się przy włączeniu do wspólnego wydania: [PO-INTEGRACJI.md](PO-INTEGRACJI.md).
 
 ## Co Wiesław o mnie wie?
 
@@ -10,7 +10,7 @@ Własne okno zawodnika → Styl i humor albo Co Wiesław pamięta. Nagłówek pr
 |---|---|
 | Pytanie i projekcje | Bieżące wywołanie. Diagnostyka jest przypisana do wyniku w WeakMap i nie tworzy dziennika. |
 | Kontekst | Pamięć procesu, do 30 minut ciszy. Kody tematu i pojęcia, poprzedni temat, nazwy źródeł, dzień i roboczy wariant. Po powrocie do tematu odczyt danych następuje ponownie. |
-| Historia | Dotychczasowe 30 dni i limit 200 wpisów. Rozmowa o podopiecznym nie jest historią zespołu. Użycie oznaczonego odczytu zdrowotnego wyłącza zapis pary także wtedy, gdy sama odpowiedź nie dostała flagi zdrowie. |
+| Historia | Dotychczasowe 30 dni i limit 200 wpisów. Rozmowa o podopiecznym nie jest historią zespołu. Użycie danych zdrowotnych w wypowiedzi wyłącza zapis pary przez flagę zdrowie. Samo sprawdzenie dostępności, bez podania tych danych, nie usuwa zwykłej odpowiedzi z historii. Źródła zdrowotne pomijamy w pamięci nawiązań. |
 | Preferencje | Tylko własne zatwierdzone ustawienia. Po pół roku wymagają ponownego potwierdzenia. Rozmowa o stylu w prywatnym czacie może ustawić styl chwilowy. |
 | Cele | Bieżący odczyt celu, planu i startów. Preferencja tekstowa o celu nie zastępuje wartości w One. |
 | Fakty | Obliczenia z bieżących, dozwolonych źródeł. Brak danych, cofnięcie zgody i nieobecny trening nie upoważniają do odtwarzania danych z historii. |

@@ -73,7 +73,7 @@ export function kontekstPytania(odczyt,dzis){
      }
    }
  }
- return {daj,fakt,lokalnie,slad:()=>({narzedzia:[...narzedzia],zrodla:[...zrodla],odczyty:[...teraz],zdrowie:[...zrodla].some(n=>ODCZYTY[n].zdrowie)})}
+ return {daj,fakt,lokalnie,slad:()=>({narzedzia:[...narzedzia],zrodla:[...zrodla],odczyty:[...teraz].filter(n=>!ODCZYTY[n].zdrowie),zdrowie:[...zrodla].some(n=>ODCZYTY[n].zdrowie)})}
 }
 // Nazwy źródeł dla człowieka: to, co widzi na ekranach, a nie nazwy poleceń. Czego tu nie ma, o tym odpowiedź „skąd to wiesz” nie wspomina.
 const DLA_CZLOWIEKA={'plan-tygodnia':'plan tego tygodnia','plan-dalej':'plan następnego tygodnia','plan-wstecz':'plany z poprzednich tygodni','moj-kalendarz':'kalendarz','ostatnie-treningi':'dziennik treningów','dziennik-dalej':'dziennik treningów',

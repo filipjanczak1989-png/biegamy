@@ -1,6 +1,6 @@
 # Egzamin · 23 grudnia w syntetycznym One
 
-> Stan z dostawy `f3cbb679`. Co zmieniło się przy włączeniu do wspólnego wydania: [PO-INTEGRACJI.md](PO-INTEGRACJI.md).
+> Stan z dostawy `0c1effa2`. Co zmieniło się przy włączeniu do wspólnego wydania: [PO-INTEGRACJI.md](PO-INTEGRACJI.md).
 
 50 rozmów po dwie wypowiedzi. Każda kategoria zawiera pięć par. Pytania i wzorce powstały przed zmianami silnika. Uruchomiono je przez HTTP z tym samym kontem, zegarem i stanem planu. Co dwie tury użyto czeslawZapomnij, a oczekujące propozycje po parze odrzucono. Nie powstawało nowe konto na każdą parę. Wykonanie bieżących operacji badano przez rzeczywisty serwer.
 

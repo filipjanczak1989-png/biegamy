@@ -1,6 +1,6 @@
 # Fundament Wiesława po włączeniu do wspólnego wydania
 
-Dostawa Astry Cloud I: `codex/astra-intelligence-foundation`, `f3cbb67922895421c20d3bfd8f3b7412eea254ed`. Pozostałe dokumenty w tym katalogu opisują stan z tej gałęzi. Tu jest tylko to, co przy łączeniu wygląda inaczej.
+Dostawa Astry Cloud I: `codex/astra-intelligence-foundation`, `f3cbb67922895421c20d3bfd8f3b7412eea254ed`, a po niej `0c1effa2406ab13201de0b9b12f520b47c700ec8`. Pozostałe dokumenty w tym katalogu opisują stan z tej gałęzi. Tu jest tylko to, co przy łączeniu wygląda inaczej.
 
 ## Zostało bez zmian
 
@@ -16,9 +16,9 @@ Dostawa Astry Cloud I: `codex/astra-intelligence-foundation`, `f3cbb67922895421c
 | „Nic nie zmieniam” przy każdym zdaniu z „nie zmieniaj”, „nie przenoś”, „nie dodawaj” | Odmowa dotyczy tylko samej prośby, żeby czegoś nie robić | „Nie przenoś, tylko skróć jutrzejszy trening do 5 km” przestawało przygotowywać propozycję, a „Nie zmieniaj nic, tylko powiedz, co mam jutro” nie dostawało planu |
 | Karta wiedzy przy „po co” z każdą nazwą treningu | Karta omija pytania o siebie, o konkretny dzień, o plan i o zdrowie | „Po co mi te interwały w czwartek?” traciło odpowiedź z planu |
 | Osobne odpowiedzi dla ostatniego biegu, tygodnia i celu | Odpowiadają dotychczasowe reguły, które mówią więcej | Dwie drogi do tej samej liczby prędzej czy później się rozjadą |
-| Rozmowa, w której silnik przeczytał dane o zdrowiu, nie trafia do historii | Nie trafia wtedy, gdy dane o zdrowiu są w odpowiedzi | Z historii znikały zwykłe pytania, na przykład „To co byś zmienił?”. Trzy starsze próby pilnują, że żadna odpowiedź ze zdrowiem nie zostaje |
+| Rozmowa, w której silnik przeczytał dane o zdrowiu, nie trafia do historii | Nie trafia wtedy, gdy dane o zdrowiu są w odpowiedzi. Astra doszła do tego samego w `0c1effa2` | Z historii znikały zwykłe pytania, na przykład „To co byś zmienił?”. Trzy starsze próby pilnują, że żadna odpowiedź ze zdrowiem nie zostaje |
 | Ostrożność po objawie w samym silniku | Dołączona do reguł w `glos.mjs`, więc działa na każdym ekranie | Doszły „nie odpuszczę”, „dobiegnę do domu?” i żart po alarmie |
-| Adresy publikacji w katalogu silnika | W kartach są oznaczenia, a odnośnik składa ekran i tylko do trzech miejsc | Silnik nie zna adresów sieciowych. Pilnuje tego `czeslaw-router.test.mjs` |
+| Adresy publikacji w katalogu silnika | W kartach są oznaczenia, a odnośnik składa ekran i tylko do trzech miejsc. W `0c1effa2` tak samo, dla samych numerów PubMed | Silnik nie zna adresów sieciowych. Pilnuje tego `czeslaw-router.test.mjs` |
 | Karty pisane językiem opracowania | Krótsze zdania. Granica pada raz, a nie przy każdym „rozwiń” | Wiesław mówi do człowieka |
 
 ## Publikacje
