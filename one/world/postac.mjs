@@ -211,12 +211,12 @@ export function zawodnik(wariant='klub',scal=true){
         const podnies=.054*palce*bieg+(podp?0:bieg*Math.sin(Math.PI*u)**2*(.08+.23*Math.max(0,nachylenie)+.31*intens+.14*intens*Math.sin(2*Math.PI*u)))
         // Kompensacja przesunięcia stawu przy skręcie i kołysaniu miednicy.
         const z=zasieg-bok*.096*Math.sin(biodra.rotation.y)
-        const wys=biodra.position.y+bok*.096*Math.sin(biodra.rotation.z)-.087-podnies-.85*lot-.12*lot
+        const wys=biodra.position.y+bok*.096*Math.sin(biodra.rotation.z)-.087-zasieg*nachylenie-podnies-.85*lot-.12*lot
         const d=Math.min(.877,Math.max(.16,Math.hypot(wys,z)))
         const kat=Math.acos((d*d-.443**2-.435**2)/(2*.443*.435))
         udo.rotation.x=Math.atan2(z,wys)+Math.atan2(.435*Math.sin(kat),.443+.435*Math.cos(kat))
         lydka.rotation.x=-kat
-        but.rotation.x=kat-udo.rotation.x-.3*palce*bieg-(podp?0:.96*bieg*Math.sin(Math.PI*u)**2)
+        but.rotation.x=Math.atan(nachylenie)+kat-udo.rotation.x-.3*palce*bieg-(podp?0:.96*bieg*Math.sin(Math.PI*u)**2)
       }
       if(jazda)but.rotation.x=-(udo.rotation.x+lydka.rotation.x)
     }

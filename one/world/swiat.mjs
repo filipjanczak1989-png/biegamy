@@ -689,7 +689,7 @@ function azymut(m){
     const zasieg=odleglosci[uhd?'Potato':aktywna]
     for(const grupa of paczki){
       const d=(grupa.m-m+petla+40)%petla-40
-      const limit=grupa.poziom>3-poziom?0:zasieg[grupa.poziom]*(1-poziom*.13)
+      const limit=grupa.poziom>3-poziom?0:zasieg[grupa.poziom]*(1-poziom*.13)*((uhd||aktywna==='Potato')&&grupa.poziom>=2 ? .72 : 1)
       grupa.p.visible=limit>0&&d<=limit+12.5&&d>=-22
     }
   }
@@ -882,8 +882,8 @@ function azymut(m){
     cien.visible=biegacz.baza.visible
     const ujecie=opcje.kamera+":"+g.ujecie
     // Wygładź pobliskie przełączenie. Nie interpoluj przez trybuny ani portal.
-    const blisko=at&&poprzedni&&oko.position.distanceToSquared(tyl)<36&&opcje.kamera!=='Oczy'
-    const k=(poprzedni===ujecie||blisko)&&dt>0&&opcje.kamera!=='Przy trasie'?1-Math.exp(-(opcje.stabilna?6:14)*dt):1
+    const blisko=poprzedni&&!tunel&&!poprzedni.startsWith('Oczy:')&&oko.position.distanceToSquared(tyl)<(at?36:9)&&opcje.kamera!=='Oczy'
+    const k=((poprzedni===ujecie&&oko.position.distanceToSquared(tyl)<400)||blisko)&&dt>0&&opcje.kamera!=='Przy trasie'?1-Math.exp(-(opcje.stabilna?6:14)*dt):1
     poprzedni=ujecie
     tlumienie=k
     oko.position.lerp(tyl,k)

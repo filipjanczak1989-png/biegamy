@@ -146,6 +146,9 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
   }
   // Wyniki idą po kolei. Zerwane połączenie żadnego nie gubi: ten sam zapis, z tym samym numerem, czeka na odpowiedź serwera.
   let kolejnosc=0,poprzedni=Promise.resolve()
+  function stanWyniku(nr,stan){
+    if(!sygnal.aborted&&sesja===aktualna&&okno.isConnected)okno.contentWindow?.postMessage({typ:'stanWynikuWorld',nr,stan},'*')
+  }
   async function zapiszWynik(q,raport){
     do{
       try{
@@ -153,11 +156,13 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
         if(sesja!==aktualna)return
         zWorld={wykonanie:raport,odcinki:(zWorld?.odcinki??0)+1,metry:(zWorld?.metry??0)+r.metry,punkty:(zWorld?.punkty??0)+r.punkty,zrodlo:q.zrodlo}
         if(sygnal.aborted)return
+        stanWyniku(q.nr,'ok')
         opis.textContent='Wynik wirtualny zapisany · '+r.punkty+' pkt · '+r.metry+' m'
         share(opis,'World · wynik wirtualny',[['Wirtualnie',r.metry+' m'],['Punkty',String(r.punkty)]],'gory')
         return
       }catch(e){
-        if(!brakSieci(e)&&!przerwa(e.message)){opis.textContent='Nie potwierdzono wyniku gry. Sprawdź profil.';return}
+        if(!brakSieci(e)&&!przerwa(e.message)){stanWyniku(q.nr,'brak');opis.textContent='Nie potwierdzono wyniku gry. Sprawdź profil.';return}
+        stanWyniku(q.nr,'czeka')
         opis.textContent='Nie ma połączenia. Wynik '+q.metry+' m zapisze się, gdy wróci. Zostań na tym ekranie.'
         await new Promise(ok=>setTimeout(ok,2500))
       }
@@ -192,6 +197,7 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
   window.addEventListener('message',async e=>{
     if(e.source!==okno.contentWindow||e.origin!=='null'||sygnal.aborted||sesja!==aktualna)return
     const w=e.data
+    if(gra&&w?.typ==='powrotWorld'){wroc();return}
     if(gra&&w?.typ==='glosWorld'&&['0','20','60','120','-1'].includes(w.odstep)&&['Przy trasie','Obok','Wyłącz'].includes(w.portret)){
       glosWorld={sesja:aktualna,wybor:{odstep:w.odstep,portret:w.portret}}
     }
@@ -214,9 +220,9 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
             zWorld={wykonanie:proba.c.typ===2?raport:null,odcinki:(zWorld?.odcinki??0)+1,
               metry:(zWorld?.metry??0)+proba.m,punkty:zWorld?.punkty??0,zrodlo:'symulator'}
           }
-          okno.contentWindow?.postMessage({typ:'zapisStadionu',probyStadionu,biegStadionu},'*')
+          okno.contentWindow?.postMessage({typ:'zapisStadionu',nr:w.nr,probyStadionu,biegStadionu},'*')
         }catch{
-          if(wazna())okno.contentWindow?.postMessage({typ:'zapisStadionu',blad:true},'*')
+          if(wazna())okno.contentWindow?.postMessage({typ:'zapisStadionu',nr:w.nr,blad:true},'*')
         }
       })
     }

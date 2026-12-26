@@ -33,7 +33,7 @@ export function zawody({$,widok,fx,mow,cisza,wyslij,canvas,one,gra,odswiez,doste
    if(v)v.forEach((s,i)=>el.add(new Option(s,Array.isArray(s)?s[0]:i)))
    else {el.type='number';el.min=min;el.max=max;el.step=1}
    el.value=domyslne[k]??0
-   l.append(n,el);$('athFields').append(l)
+   l.append(n,el);$(['typ','d','zestaw','kmh'].includes(k)?'athMain':'athFields').append(l)
    el.onchange=opis
    return el
  }
@@ -104,15 +104,27 @@ export function zawody({$,widok,fx,mow,cisza,wyslij,canvas,one,gra,odswiez,doste
    if(e.data?.typ==='atlas'&&!g){arch=e.data.stan;historia()}
    if(e.data?.typ==='planWorld'&&!$('athMenu').hidden)opis()
    if(e.data?.typ!=='zapisStadionu')return
+   if(e.data.nr!==numer)return
+   if(!$('athEnd').hidden){
+     $('athOne').disabled=false
+     pisz('athSave',e.data.blad?'Nie mam potwierdzenia. Sprawdź Atlas One.':e.data.biegStadionu?'Zapis wirtualny w Atlasie One. Możesz wznowić.':'Wynik wirtualny w Atlasie One. Próba zakończona.')
+   }
    if(e.data.blad){pauza('One nie potwierdziło zapisu. Zaloguj się ponownie.');pisz('athOpis','Brak potwierdzenia zapisu One.');return}
    arch=e.data;historia()
    if(!otwarte())pisz('athOpis',$('athOpis').textContent.split(' • ')[0]+' • Zapisano w Atlasie One')
  })
+ let numer=0
+ $('athOne').onclick=()=>wyslij('powrotWorld',{})
+ $('athSummary').onclick=()=>{
+   const p=$('athDetail')
+   p.hidden=!p.hidden
+   pisz('athSummary',p.hidden?'Zobacz podsumowanie':'Zwiń podsumowanie')
+ }
  function zapisz(){
    const z=structuredClone(g.s)
    z.sym=[+$('atnap').value,+$('atkmh').value]
    zapis=z.t
-   if(parent!==window)wyslij('stadionWorld',{z})
+   if(parent!==window)wyslij('stadionWorld',{z,nr:++numer})
    else if(z.meta){arch.probyStadionu=[z,...(arch.probyStadionu??[])].slice(0,12);arch.biegStadionu=null}
    else arch.biegStadionu=z
  }
@@ -122,7 +134,7 @@ export function zawody({$,widok,fx,mow,cisza,wyslij,canvas,one,gra,odswiez,doste
    $('szlak').value='stadion';$('szlak').onchange()
    opcje().stadionMenu=true
    $('menu').hidden=true;$('athMenu').hidden=false
-   historia();opis()
+   $('athEnd').hidden=true;historia();opis()
  }
  $('athExit').onclick=()=>{opcje().stadionMenu=false;opcje().wynikAt=null;$('athMenu').hidden=true;$('menu').hidden=false;odswiez()}
  function start(z){
@@ -132,12 +144,13 @@ export function zawody({$,widok,fx,mow,cisza,wyslij,canvas,one,gra,odswiez,doste
    for(const [k,v] of Object.entries(z?.c??{}))$('at'+k).value=v
    const c=cfg()
    if(c.lampa===3&&(!wyscig(c)||!c.d))return pisz('athOpis','Czas zawodów wymaga konkurencji na dystansie.')
-   if([...$('athFields').querySelectorAll('input')].some(e=>!e.value||!e.checkValidity()))return pisz('athOpis','Sprawdź zakresy pól liczbowych.')
+   if([...$('athMenu').querySelectorAll('input')].some(e=>!e.value||!e.checkValidity()))return pisz('athOpis','Sprawdź zakresy pól liczbowych.')
    try{g=bieg(c,one(),z)}catch(e){pisz('athOpis',e.message);return}
    rekord=(arch.probyStadionu??[]).filter(r=>wyscig(c)&&wyscig(r.c)&&r.c.d===c.d&&r.c.tor===c.tor&&r.meta).sort((a,b)=>c.d?a.t-b.t:b.m-a.m)[0]
    if(c.typ===5&&!rekord){pisz('athOpis','Najpierw ukończ sprawdzian na tym torze i dystansie.');g=null;return}
    clearTimeout(wyciszenie)
    sciezkaRekordu=rekord&&c.d?konkurencja(c.d,c.tor):null
+   $('athEnd').hidden=true
    $('athBar').replaceChildren();delete $('athBar').dataset.nr
    const ile=[0,0,0,0,1,0,5,7][c.typ]
    rywale=Array.from({length:ile},(_,j)=>{
@@ -185,6 +198,13 @@ export function zawody({$,widok,fx,mow,cisza,wyslij,canvas,one,gra,odswiez,doste
    opcje().at=null;document.body.classList.remove('gra','lekko')
    $('athHUD').hidden=true;$('athMenu').hidden=false
    $('athMenu').scrollTop=0;historia()
+   $('athEnd').hidden=false
+   $('athDetail').hidden=true
+   $('athOne').hidden=parent===window
+   $('athOne').disabled=!!s.t
+   pisz('athSummary','Zobacz podsumowanie')
+   pisz('athDetail',nazwa(s.c)+' · '+tekst+' · '+s.etapy.length+' ukończonych odcinków')
+   pisz('athSave',!s.t?'Bez zapisu.':parent===window?'Tylko w tym oknie. '+(s.meta?'Próba zakończona.':'Możesz wznowić.'):'Zapisuję wynik wirtualny…')
    pisz('athOpis',tekst+(parent!==window&&s.t?' • Czekam na zapis One':''))
    if(s.meta)mow('Brawo. '+m(s.m)+' w '+s.t.toFixed(1)+' sekund. '+obiegi(s.kola.length)+'.','brawo')
    g=null;odswiez()

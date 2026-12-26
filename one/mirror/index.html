@@ -1,12 +1,16 @@
 <!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BiegaMy • Visual Mirror</title><link rel="stylesheet" href="/styl.css">
-<body><header><strong>Biega<span>My</span></strong><small>HUMAN PERFORMANCE LAB</small><b id="tryb"></b><button id="opcje">Widok</button><button id="full" aria-label="Pełny ekran">⛶</button></header>
+<body><header><strong>Biega<span>My</span></strong><small>LUSTRO</small><b id="tryb"></b><button id="cisza">Wycisz</button><button id="opcje">Ustawienia</button><button id="full" aria-label="Pełny ekran">⛶</button></header>
 <main>
 <section><div class="top"><label id="etap"></label><b id="seria"></b></div>
 <h1 id="nazwa">Lustro</h1>
 <progress id="postep" max="1" value="0"></progress><div id="menu"></div>
 <div id="wynik"><strong id="ile"></strong><em id="cel"></em></div>
 <div id="opis"></div>
-<div id="dalej"></div><div id="jakosc" role="status"></div><div id="akcje"></div>
+<div id="dalej"></div><div id="jakosc" role="status"></div><div id="zgoda" hidden><p>Obraz zostaje tutaj. Bez nagrywania. Możesz też ćwiczyć bez kamery.</p>
+<button id="wlacz">Zgadzam się i włączam kamerę</button><span id="stanKam" role="status"></span></div>
+<button id="popraw" hidden>Popraw wynik</button>
+<button id="podglad" hidden>Zobacz podsumowanie</button><p id="koniec" hidden></p>
+<div id="akcje"></div>
 </section>
 <article><div id="zrodlo"></div><div id="instr"></div><div id="scena"><canvas width="640" height="600" id="wzor"></canvas><canvas width="640" height="600" id="ekran"></canvas></div>
 <div id="dane"></div><output id="lab5" hidden></output></article>

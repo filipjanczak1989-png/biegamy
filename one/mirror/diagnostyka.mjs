@@ -36,6 +36,7 @@ export function rejestr(i,demo=false){
   }
   faza=z?.faza||'Brak'
   const hz=(okno.length-1)*1000/(t-okno[0]||1)
+  if(z?.zaKrotko){rytm=true;niepewne++;czeka=false}
   if(t-pierwsza>=1200&&hz<6||przerwy||powod.includes('Za szybko'))rytm=true
   // Zapis zdarzeń zamiast trajektorii lub surowych punktów.
   const kod=powod?(reset?'reset/':'luka/')+przyczyna(powod):faza
@@ -51,7 +52,7 @@ export function rejestr(i,demo=false){
    niepotwierdzone:niepewne+Number(czeka),ponownaKalibracjaMs:Math.round(ponownie+(od===null?0:ostatnia-od)),
    automat:i===9?Math.floor(czas/1000):ile,przebieg:przebieg.slice()}
  }
- return {zmierz,wynik,get ostrzez(){return rytm||braki>0},
+ return {zmierz,wynik,get tempo(){return rytm},get ostrzez(){return rytm||braki>0},
   opis(){
    const a=wynik()
    return [a.hz+' Hz',a.stabilne+'% stabilnych',faza,kat===null?'—':kat+'°','pewność '+q+'%',

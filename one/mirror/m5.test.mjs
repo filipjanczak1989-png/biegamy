@@ -53,3 +53,14 @@ test('Eksport zawiera agregaty i kody, bez tekstów wejścia i punktów',()=>{
  assert.equal(a.przebieg.length,250);assert.equal(a.utraconeKlatki,799)
  assert.equal(a.hz,6.7);assert.equal(a.odrzucone,800)
 })
+test('Pojedynczy powrót prosi o obraz, wyjście z fazy ostrzega bez zaliczenia',()=>{
+ const l=licznik(0),d=rejestr(0)
+ for(const [t,f] of [[0,0],[100,0],[400,.5],[500,.5],[700,0],[810,.5]]){
+  const z=l(pokaz(0,f),t)
+  d.zmierz(t,z)
+  assert.equal(z.ile,0)
+  if(t===700)assert.equal(z.sprawdz,true)
+ }
+ assert.equal(d.tempo,true)
+ assert.equal(d.wynik().niepotwierdzone,1)
+})

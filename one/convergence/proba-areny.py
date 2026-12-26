@@ -71,6 +71,7 @@ with subprocess.Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__
         f = ala.frame_locator('iframe[title=World]')
         expect(f.locator('#start')).to_be_enabled(timeout=40000)
         expect(f.locator('#szlak')).to_be_disabled()
+        if not f.locator('#konfiguracja').evaluate('e=>e.open'): f.locator('#konfiguracja > summary').click()
         f.locator('#grafika').select_option('Potato')
         for _ in range(40):
             f.locator('#start').click()

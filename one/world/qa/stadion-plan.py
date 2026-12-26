@@ -43,6 +43,7 @@ with tempfile.TemporaryDirectory() as dir, subprocess.Popen(['node','--no-warnin
                 return f
             f=world()
             expect(f.locator('#format option[value=plan]')).to_be_enabled(timeout=8000)
+            f.locator('#konfiguracja summary').first.click()
             f.locator('#grafika').select_option('UHD605')
             f.locator('#ath').click()
             f.locator('#attyp').select_option('2')
