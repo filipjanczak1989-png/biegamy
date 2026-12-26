@@ -49,7 +49,7 @@ export function ustawienia(p={},chwila={}){
 // „Dzisiaj”, „teraz”, „tym razem” działa tylko w tej rozmowie.
 const DZIS=/\b(dzis|dzisiaj|teraz|tym razem|na razie|chwilowo)\b/
 const PROSBY=[
-  [/\bbez (tych |twoich )?(zart\w*|dowcip\w*|smieszk\w*|jaj)\b|\bgadaj normalnie|\bmow normalnie|\bnie zartuj|\bprzestan zartowac|\bdaruj sobie zart|\bwylacz zart/,
+  [/\b(bez|dosc|koniec|zero|zadnych|skoncz|przestan|wylacz)( mi)?( juz)?( z)?( te| tych| tymi| twoich| twoimi| swoje| swoimi| wszystkie| wszystkich)* (zart\w*|dowcip\w*|smieszk\w*|kawal\w*|suchar\w*|humor\w*|jaj)\b|\bgadaj normalnie|\bmow normalnie|\bnie zartuj|\bprzestan zartowac|\bdaruj sobie zart|\b(chce|poprosze|wole)( tylko| same)? powazn\w* (odpowiedz|rozmow)|\bnie chce (zadnych )?(zart|dowcip)/,
     {zapisz:[['humor','wyłączony']],chwila:{bezZartow:true},odpowiedz:'Jasne, bez żartów. Mówię samymi konkretami. Jak zatęsknisz, powiedz „możesz żartować”.'}],
   [/\bmozesz (znowu |znow |juz )?zartowac|\bwlacz zart|\bzartuj (sobie|smialo)|\bwroc do zart|\bbrakuje mi (twoich )?zart/,
     {zapisz:[['humor','umiarkowanie']],chwila:{bezZartow:false},odpowiedz:'No i elegancko. Obiecuję nie przesadzać.'}],
@@ -93,9 +93,9 @@ export function prosbaOStyl(tekst){
 const TRUDNE=[
   ['odzywianie',/\bglodz|\bnie jem\b|\bprzestal\w* jesc|\bboje sie (jesc|przytyc)|\bwymiotuj|\bprowokuj\w* wymiot|\bkompulsywn|\bobjada|\bjestem (za )?(grub|tlust)|\bbrzydze sie (soba|swoim cial)|\bnienawidze (swojego )?cial|\bmusze (schudnac|zrzucic)|\bza kare (biegam|trenuje|nie jem)|\b(biegam|trenuje|cwicze) za kare|\bspalic to co zjadl/],
   ['kryzys',/\bnie nadaje sie|\bjestem do niczego|\bbeznadziej|\bnie dam rady\b|\bnie dalem rady|\bnie dalam rady|\bmam (tego )?dosc|\bpoddaje sie|\brzucam (to|bieganie)|\bnie ma sensu|\bpo co (ja )?to robie|\bwstyd mi|\bkompromitacj|\bporazk|\bzawiodlem|\bzawiodlam|\bznowu (mi )?nie wyszlo|\bnic (mi )?nie wychodzi|\bjestem slab|\bnigdy (mi )?sie nie uda|\bchce mi sie plakac|\bplakalem|\bplakalam/],
-  ['osobiste',/\bzmarl|\bumarl|\bpogrzeb|\bzaloba|\brozwod|\brozstal|\brozstan|\bstracil\w* prac|\bzwolnili mnie|\bciezki (czas|okres)|\btrudny (czas|okres)|\bproblemy w domu|\bdepresj|\bnie radze sobie|\bszpital|\bchoruje (mama|tata|zona|maz|dziecko|syn|corka)/],
-  ['choroba',/\bchor(y|a|uje)\b|\bgoraczk|\bprzeziebi|\bgryp|\bantybiotyk|\bcovid|\bzle sie czuje|\bslabo mi|\bmdli|\bwymiot/],
-  ['przemeczenie',/\bpadam\b|\bwykonczon|\bwyczerpan|\bnie mam sil|\bledwo zyje|\bjestem zajechan|\bnie spalem|\bnie spalam|\bspalem (tylko )?(\d|dwie|trzy|cztery) godzin|\bzarwal\w* noc/],
+  ['osobiste',/\bzmarl|\bumarl|\bpogrzeb|\bzaloba|\brozwod|\brozstal|\brozstan|\bstracil\w* (prac|blisk|mam[ae]|tat[ae]|ojca|matk|zon[ae]|meza|syna|cork|dziecko|brata|siostr|przyjaci|kogos)|\bnie zyje\b|\bodszed(l|la) (moj|moja|nasz|nasza)\b|\bzwolnili mnie|\bciezki (czas|okres)|\btrudny (czas|okres)|\bproblemy w domu|\bdepresj|\bnie radze sobie|\bszpital|\bchoruje (mama|tata|zona|maz|dziecko|syn|corka)/],
+  ['choroba',/\bchor(y|a|uje)\b|\bgoracz(k|c)|\bprzeziebi|\bgryp|\bantybiotyk|\bcovid|\bzle sie czuje|\bslabo mi|\bmdli|\bwymiot/],
+  ['przemeczenie',/\bpadam\b|\bnogi (mam )?(jak|z) (z )?(waty|olowiu|ołowiu|beton\w*|kloc\w*)|\bciezkie nogi\b|\bpadniet|\bwykonczon|\bwyczerpan|\bnie mam sil|\bledwo zyje|\bjestem zajechan|\bnie spalem|\bnie spalam|\bspalem (tylko )?(\d|dwie|trzy|cztery) godzin|\bzarwal\w* noc/],
   ['frustracja',/\bwkurz|\bwnerwia|\bdenerwuje mnie|\bszlag|\bdo bani|\bbez sensu|\bglupi plan|\bglupia aplikacj|\bprzestan\b|\bdaj mi spokoj|\bmam cie dosc|\birytuj/]
 ]
 export const trudnaChwila=tekst=>{const t=plaski(tekst);return TRUDNE.find(([,w])=>w.test(t))?.[0]??null}

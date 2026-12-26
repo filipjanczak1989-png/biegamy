@@ -6,7 +6,7 @@ import {DatabaseSync} from 'node:sqlite'
 import {swiat,utc} from './convergence/swiat-fit.mjs'
 import {zlecenie} from './convergence/fit-probny.mjs'
 import {rozpoznajDzialanie,dataZTekstu,metryZTekstu} from './czeslaw/dzialania.mjs'
-import {PROPOZYCJE,sprawdzPropozycje} from './czeslaw/narzedzia.mjs'
+import {ODCZYTY,PROPOZYCJE,sprawdzPropozycje} from './czeslaw/narzedzia.mjs'
 import {plaski} from './czeslaw/lokalne.mjs'
 import {odpowiedzSportowa} from './czeslaw/sport.mjs'
 import {czeslaw} from './czeslaw/silnik.mjs'
@@ -237,3 +237,32 @@ test('silnik: propozycje z rozmowy mają tylko osobowości z działaniami; podca
   assert.deepEqual(JSON.parse(db.prepare('SELECT polecenie FROM czeslaw_propozycje').get().polecenie),{metry:40000,wersja:1})
 })
 
+
+test('kto prowadzi siebie jako trener, nie dostaje propozycji, której serwer by nie przyjął',async()=>{
+  const plan=sam=>({od:'2026-12-21',do:'2026-12-27',dzis:DZIS,...(sam?{sam}:{}),typy:['Spokojny bieg'],wersje:{trener:3,wlasny:0},jednostki:[{id:7,wersja:1,data:'2026-12-24',typ:'Spokojny bieg',metry:8000,stan:'zaplanowany',autor:'trener'}]})
+  const pyta=(tekst,sam)=>rozpoznajDzialanie(tekst,async n=>n==='plan-tygodnia'||n==='plan-dalej'?plan(sam):null,{rola:'zawodnik',cel:null,dzis:DZIS,kanon:plaski(tekst)})
+  for(const q of ['Przesuń jutrzejszy trening na sobotę','Dodaj spokojny bieg 8 km w piątek']){
+    const w=await pyta(q,true)
+    assert.equal(w.narzedzie,undefined,q)
+    assert.match(w.brak.map(c=>c.tekst).join(' '),/w roli trenera.*„Moje konto”.*„Kalendarz”/s,q)
+    assert.ok((await pyta(q,false)).narzedzie,q+': zawodnik z trenerem dostaje propozycję jak dotąd')
+  }
+  assert.equal(ODCZYTY['plan-tygodnia'].wynik({...plan(true),jednostki:[]}).sam,true)
+  assert.equal(ODCZYTY['plan-tygodnia'].wynik({...plan(false),sam:false,jednostki:[]}).sam,undefined)
+})
+
+test('propozycję można odrzucić zdaniem, ale zatwierdzić tylko przyciskiem',async t=>{
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{s}=x
+  await s.ok('zlecBieg',zlecenie('ania','2026-12-24'),await x.wejdz('piotr','trener'))
+  const ania=await x.wejdz('ania'),pyta=tekst=>s.ok('czeslaw',{tekst,miejsce:'kalendarz'},ania),czeka=async()=>(await s.ok('czeslawPropozycje',{},ania)).propozycje.length
+  assert.match((await pyta('Nie zatwierdzam tej propozycji')).tresc,/^Żadna propozycja nie czeka/)
+  assert.ok((await pyta('Przesuń jutrzejszy trening na piątek')).propozycja)
+  assert.match((await pyta('Najpierw pokaż mi zmianę')).tresc,/^Czeka na Twoją decyzję: Przesunąć trening/)
+  assert.equal(await czeka(),1)
+  await pyta('Tak, zatwierdzam')
+  assert.equal(await czeka(),1,'zdanie niczego nie zatwierdza')
+  const w=await pyta('Nie zatwierdzam tej propozycji')
+  assert.match(w.tresc,/^Odrzuciłem: .*Nic się nie zmieniło\.$/)
+  assert.equal(await czeka(),0)
+  assert.equal((await s.ok('tydzienPlanu',{},ania)).jednostki[0].data,'2026-12-24')
+})

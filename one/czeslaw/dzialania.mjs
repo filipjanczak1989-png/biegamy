@@ -5,7 +5,7 @@
 // Gdy w zdaniu brakuje parametru, Wiesław nie zgaduje: mówi, czego brakuje, i podaje wzór.
 import {plaski,km,dni} from './lokalne.mjs'
 
-const DNI=[['niedziel',0],['poniedzial',1],['wtor',2],['srod',3],['czwart',4],['piat',5],['sobot',6]]
+const DNI=[['niedziel',0],['poniedzial',1],['wtor',2],['srod',3],['czwart',4],['piat(?=ek|ku|ki|kow)',5],['sobot',6]]
 const przesun=(dzien,n)=>new Date(Date.parse(dzien+'T12:00:00Z')+n*86400000).toISOString().slice(0,10)
 // Data z tekstu: zapis RRRR-MM-DD, dziś, jutro, pojutrze albo najbliższy taki dzień tygodnia po dzisiejszym. Nic innego nie jest datą.
 export function dataZTekstu(t,dzis){
@@ -30,7 +30,7 @@ const typZTekstu=(t,typy)=>{
   return typy.includes(z)?z:null
 }
 const MASZYNY=[[/biezni/,'bieznia','bieżnię'],[/rower/,'rower','rower'],[/orbitrek/,'orbitrek','orbitrek'],[/wioslarz|ergometr/,'wioslarz','wioślarz'],[/trenazer/,'trenazer','trenażer'],[/schod/,'schody','schody'],[/lustr|mirror/,'lustro','Smart Mirror'],[/\bmat[aey]\b/,'mata','matę']]
-const F=tekst=>({rodzaj:'fakt',tekst}),U=tekst=>({rodzaj:'uwaga',tekst}),H=tekst=>({rodzaj:'hipoteza',tekst})
+const R=tekst=>({rodzaj:'rekomendacja',tekst}),F=tekst=>({rodzaj:'fakt',tekst}),U=tekst=>({rodzaj:'uwaga',tekst}),H=tekst=>({rodzaj:'hipoteza',tekst})
 const brak=(czego,wzor)=>({brak:[U('Żeby przygotować propozycję, potrzebuję jeszcze: '+czego+'. Napisz na przykład: „'+wzor+'”.')]})
 const plan=p=>p.jednostki.filter(j=>j.stan!=='odpoczynek')
 const wDniu=(p,data)=>plan(p).filter(j=>j.data===data)
@@ -54,6 +54,9 @@ function sasiedzi(p,data,pomin=null){
   return obok.length?[H('Dzień obok jest mocna jednostka: '+obok.join(', ')+'. Dwa wymagające dni z rzędu to większe obciążenie.')]:[]
 }
 
+// Kto prowadzi siebie, układa plan w roli trenera, a serwer odmówiłby tej samej zmiany z roli zawodnika. Lepiej powiedzieć to od razu niż po „Zatwierdź”.
+const samSiebie=dzien=>({brak:[F('Prowadzisz siebie jako trener, więc plan zmieniasz w roli trenera.'),R('Przełącz się na rolę trenera w „Moje konto”, otwórz „Kalendarz”'+(dzien?' i dzień '+dzien:'')+' i zmień trening tam. Tutaj niczego nie przygotowałem, bo serwer by tego nie przyjął.')]})
+
 // Każde działanie: wzor (kiedy pasuje), role, przygotuj(t,d,ctx) → {narzedzie,dane,konsekwencje} albo {brak} albo null.
 const DZIALANIA=[
   {wzor:/\b(ustaw|zmien|zapisz)\w* cel\b|\bcel tygodni/,role:['zawodnik'],cel:false,async przygotuj(t,d){
@@ -75,6 +78,7 @@ const DZIALANIA=[
     const z=dataZTekstu(skad,dzis)??dzis,na=dokad?dataZTekstu(dokad,dzis):null,p=await planDo(d,z,na??z)
     if(!p)return null
     if(!na)return brak('na jaki dzień','Przesuń jutrzejszy trening na sobotę')
+    if(p.sam)return samSiebie(z)
     const kandydaci=wDniu(p,z).filter(j=>j.id!=null&&j.stan==='zaplanowany')
     if(!kandydaci.length)return {brak:[F('W planie na '+z+' nie widzę treningu, który można przesunąć.')]}
     if(kandydaci.length>1)return {brak:[F('W planie na '+z+' są '+kandydaci.length+' jednostki: '+lista(kandydaci)+'.'),U('Przesuń je w planie pojedynczo. Nie zgaduję, o którą chodzi.')]}
@@ -100,6 +104,7 @@ const DZIALANIA=[
   {wzor:/\b(dodaj|zaplanuj|wpisz|dopisz)\w*\b.{0,30}?\b(trening|bieg|rozbiegani|wybiegani|interwal|rytm|fartlek|podbieg|progresj)/,role:['zawodnik'],cel:false,async przygotuj(t,d,{dzis}){
     const data=dataZTekstu(t,dzis),p=await planDo(d,data??'')
     if(!p)return null
+    if(p.sam)return samSiebie(data)
     const metry=metryZTekstu(t),typ=typZTekstu(t,p.typy)
     if(!data||!metry)return brak([!data?'dzień':null,!metry?'dystans':null].filter(Boolean).join(', '),'Dodaj spokojny bieg 8 km w piątek')
     if(!typ)return {brak:[U('Takiego rodzaju biegu nie ma na liście planu.')]}

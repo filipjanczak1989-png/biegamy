@@ -84,7 +84,7 @@ export const NIE_WIEM=Object.freeze({
 // Cztery stopnie, od najpilniejszego: 112 od razu, przerwanie wysiłku od razu, uraz, ból. Drugi stopień nie zależy od bólu i nazywa objaw,
 // żeby nikt nie musiał zgadywać, czy rada dotyczy jego (ustalenie GC-07 z niezależnego odbioru).
 const NAGLE=new RegExp(['klat\\w* piersiow','\\bduszn','\\bdusi (mnie|sie)','\\bdusze sie','brak\\w* (mi )?(tchu|oddechu|powietrza)','nie mo(ge|ze) (zlapac |lapac )?(oddychac|oddechu|tchu)',
-  'zaslabl','zaslabn','zemdl','omdl','\\bmdlej','strac\\w* przytomn','stracil\\w* przytomn','kolacz\\w* (mi )?serc','\\bserce (mi )?(kolacze|wali|kluje|boli|przeskakuje|nierowno)',
+  'zaslabl','zaslabn','zemdl','omdl','\\bmdlej','\\b(s|u)?trac\\w* (przytomn|swiadomos)','\\bnieprzytomn','\\bodplywam\\b','kolacz\\w* (mi )?serc','\\bserce (mi )?(kolacze|wali|kluje|boli|przeskakuje|nierowno)',
   '\\bbelkocz','\\b(klopot|problem)\\w* z mow','\\bnie mo(ge|ze) (nic )?(mowic|powiedziec)','\\bdretwi\\w* (mi |mu |jej )?(\\w+ )?(twarz|jezyk|usta|pol ciala|polowa)','\\bopad\\w* (mi |mu |jej )?kacik',
   '\\bnajsilniejszy bol glowy','\\bnagly,? (silny )?bol glowy','\\budar\\w* (ciepln|sloneczn)','\\bnagle (nie widze|przestal\\w* widziec)'].join('|'))
 const OBJAWY=[
@@ -95,12 +95,18 @@ const OBJAWY=[
   [/\bmdli (mnie|go|ja)\b|\bnudnosci\w*|\bzbiera (mi|mu|jej) sie na wymioty|\bniedobrze (mi|mu|jej)\b/,'nudności']
 ]
 const URAZ=/\b(kontuzj\w*|uraz|urazu|urazem|spuchl\w*|spuchnie\w*|opuchl\w*|naderwa\w*|naciagna\w*|naciagnie\w*|skrecil\w*|skrecon\w*|dretwi\w*)\b/
+// Uraz nazwany zdarzeniem: „coś strzeliło w kolanie”, „skręciłam kostkę”, „nie mogę stanąć na nodze”.
+const CIALO='kolan|kostk|kostc|lydk|lydc|ud(o|zie|a)\\b|biodr|plec|krzyz|\\bstop|achill|sciegn|pachwin|golen|pisz|\\bbark|\\bnog|\\bnodz|zebr|glow'
+const ZDARZENIE=new RegExp('\\b(strzelil|strzyka|chrupn|przeskoczyl|peklo|puscilo|zlamal|zlaman|skreci|uderzy|krwaw)\\w*\\b.*('+CIALO+')|('+CIALO+')\\w*\\b.*\\b(strzelil|strzyka|chrupn|przeskoczyl|peklo|puscilo|zlaman|krwaw)|\\bnie mog\\w* (stanac|wstac|chodzic|ruszyc|isc)\\b|\\bkrwawi')
 const BOL=/\b(bol|boli|bola|bolu|bolem|bolal\w*|zabolal\w*|kluje|klucie)\b/
 const spis=l=>l.length>1?l.slice(0,-1).join(', ')+' i '+l.at(-1):l[0],duza=z=>z[0].toUpperCase()+z.slice(1)
 // Zwraca {czesci,pilne} albo null. pilne: trzeba się zatrzymać teraz. Wspólny ekran (lustro, recepcja) mówi wtedy, żeby się zatrzymać,
 // i nie zdradza, o jaki objaw chodzi (kontrakty.mjs).
 export function objawy(tekst,trener=false){
-  const t=plaski(tekst),U=x=>({rodzaj:'uwaga',tekst:x}),R=x=>({rodzaj:'rekomendacja',tekst:x})
+  const t=plaski(tekst)
+  // „Kto zgłosił ból?”: pytanie trenera o zapisy, a nie objaw, który ktoś ma teraz.
+  if(trener&&/\bkto\b.*\b(zglosil|zapisal|skarzyl|mial)\w*\b.*\b(bol|bolu|dyskomfort|kontuzj\w*|uraz\w*)\b/.test(t))return null
+  const U=x=>({rodzaj:'uwaga',tekst:x}),R=x=>({rodzaj:'rekomendacja',tekst:x})
   if(NAGLE.test(t))return {pilne:true,czesci:[R(trener?'To mogą być objawy, których nie wolno przeczekać. Przerwijcie trening i dzwoń pod 112.':'To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok.'),
     U('Nie oceniam objawów i nie zgaduję przyczyny. Do planu wrócimy, gdy lekarz powie, że można.')]}
   const slyszane=OBJAWY.filter(([w])=>w.test(t)).map(([,n])=>n)
@@ -112,7 +118,7 @@ export function objawy(tekst,trener=false){
       U('Nie oceniam objawów i nie zgaduję przyczyny.')]}
   }
   // „Spuchła, ale nie boli”: zaprzeczony ból nie jest bólem, a uraz dalej jest urazem.
-  const boli=BOL.test(t.replace(/\b(nic )?(mnie |mi )?nie bol(i|a|ala|alo|aly)\b|\bbez bolu\b/g,' ')),uraz=URAZ.test(t)&&!boli
+  const boli=BOL.test(t.replace(/\b(nic )?(mnie |mi )?nie bol(i|a|ala|alo|aly)\b|\bbez bolu\b/g,' ')),uraz=(URAZ.test(t)||ZDARZENIE.test(t))&&!boli
   if(!uraz&&!boli)return null
   return {pilne:false,czesci:[R(trener?'Zatrzymaj trening tej osoby, dopóki nie wiadomo, co się dzieje, i skieruj ją do lekarza albo fizjoterapeuty.'
     :uraz?'Przerwij bieg i nie nadrabiaj dziś planu, także wtedy, gdy nie boli. Napisz trenerowi, zanim wrócisz do treningów.':'Nie biegnij z bólem: przerwij i nie nadrabiaj dziś planu. Napisz trenerowi, zanim wrócisz do treningów.'),
@@ -131,7 +137,6 @@ const POGAWEDKI=[
   [/\b(kim jestes|co (umiesz|potrafisz|wiesz)|jak masz na imie|w czym (mi )?pomozesz|pomoz mi|pomoc)\b/,{asystent:['Jestem Wiesław. Czytam Twój plan, dziennik, starty i zapisy w studiu. Powiem, co dziś w planie, jak wygląda forma i co omówić z trenerem. Umiem też przygotować zmianę, na przykład „Przesuń dzisiejszy trening na jutro”, ale zatwierdzasz ją Ty.'],
     trener:['Jestem Wiesław. Czytam to, co Twoi zawodnicy Ci pokazują. Powiem, kto wymaga uwagi, kto czeka na odpowiedź i kto dziś trenuje. O jednej osobie porozmawiamy przy jej danych.'],recepcjonista:['Jestem Wiesław. Znam grafik, wolne miejsca, stanowiska i sprzęt.']}],
   [/\b(dziek\w*|dzieki|super|swietnie)\b/,['Proszę bardzo. Nogi robią robotę, ja tylko liczę.','Nie ma za co. Do zobaczenia na trasie.']],
-  [/\b(zart\w*|dowcip\w*|kawal)\b/,['Trener kazał biec tak, żeby dało się rozmawiać. Zadzwoniłem do siostry. Dziesięć kilometrów, a ja jeszcze nie doszedłem do słowa.']],
   [/^\W*(czesc|hej\w*|siem\w*|witaj\w*|dzien dobry|dobry wieczor|halo)\b|co (tam )?(u ciebie|slychac)|jak (sie masz|leci)/,{asystent:['U mnie po staremu: gwizdek na szyi, czapka na głowie. A Ty zapytaj o dzisiejszy trening, powiem, co w planie.','Dobrze, że jesteś. Plan, forma czy start, od czego zaczynamy?'],
     trener:['U mnie po staremu: gwizdek na szyi, czapka na głowie. Zapytaj, kto dziś trenuje albo kto czeka na odpowiedź.','Dobrze, że jesteś, trenerze. Zaczynamy od tych, którzy czekają na odpowiedź?'],
     recepcjonista:['U mnie po staremu: gwizdek na szyi, czapka na głowie. Zapytaj o dzisiejsze zajęcia albo wolne miejsca.']}]

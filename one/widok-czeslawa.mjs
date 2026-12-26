@@ -106,7 +106,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,pytani
       stan('odpowiedz','Odpowiedź gotowa',w)
       dymek('czeslaw',w.tresc,w.zrodlo,{czesci:w.czesci,zdrowie:w.zdrowie===true,puenta:w.puenta,wstep:w.wstep,notatka:w.notatka,world:w.world})
       // Odpowiedź przygotowała propozycję: lista pod rozmową pokazuje ją od razu, z przyciskami decyzji.
-      if(w.propozycja)pokazPropozycje((await api('czeslawPropozycje',{})).propozycje)
+      if(w.propozycja||w.odrzucono)pokazPropozycje((await api('czeslawPropozycje',{})).propozycje)
     }catch(e){
       stan('blad','Nie udało się odpowiedzieć')
       if(!Object.hasOwn(BLEDY,e.message))throw e

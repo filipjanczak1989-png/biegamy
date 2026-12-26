@@ -80,7 +80,8 @@ async function dlaczego(d,tekst){
     w.R('Zapisz trening z dystansem i czasem. Wtedy porównam go z poprzednimi.')
     return w.koniec()
   }
-  const to=o.czas*1000/o.metry
+  const to=o.czas*1000/o.metry,chce={dwa:2,trzy:3,cztery:4,piec:5}[/\bostatnie (dwa|trzy|cztery|piec)\b/.exec(tekst)?.[1]]
+  if(chce&&l.length<chce)w.F('W dzienniku widzę '+ile(l.length,'bieg','biegi','biegów')+' z dystansem i czasem, więc nie mam '+chce+' do porównania.')
   w.F('Ostatni bieg: '+o.dzien+', '+(o.rodzaj??'bez oznaczonego rodzaju')+', '+km(o.metry)+', tempo '+tempo(to)+'.')
   if(/dzis|dzisiaj|dzisiejsz/.test(tekst)&&o.dzien!==d.dzis)w.U('Dzisiejszego biegu nie ma jeszcze w dzienniku, więc mówię o ostatnim zapisanym.')
   const wobec=wobecPodobnych(o,l)
@@ -562,7 +563,7 @@ async function treningWWorld(d){
   return {...k,world:{metry,tempo:ts,zrodlo:dzis?'plan':'domyslny'}}
 }
 // Czy dzisiejszy trening nie jest za ciężki. Wiesław pokazuje plan i formę, którą policzyło One. O tym, jak są nogi, wie tylko człowiek.
-async function ciezar(d){
+async function ciezar(d,tekst=''){
   const p=await d('plan-tygodnia'),f=await d('forma')
   if(!p&&!f)return null
   const w=wynik(d.trener),dzis=(p?.jednostki??[]).filter(j=>j.data===p.dzis&&j.stan!=='odpoczynek'),x=f?.forma?.dzis
@@ -572,7 +573,8 @@ async function ciezar(d){
     w.H(x.tsb>=5?'Liczby mówią o wypoczęciu, więc ten trening nie powinien wejść ciężej niż zwykle.':x.tsb>-15?'Liczby mówią o zwykłym obciążeniu, bez alarmu.':'Zmęczenie jest dziś dużo wyżej niż forma, więc ten trening może wejść ciężej niż zwykle.')
   }else if(f&&formaOpis(f.forma,w.trener))w.U(formaOpis(f.forma,w.trener))
   for(const z of f?.sygnaly??[])if(opisSygnalu(z))w.H('One zgłasza: '+z.rodzaj+' ('+opisSygnalu(z)+').')
-  w.R('Zrób rozgrzewkę i dopiero wtedy zdecyduj. Jeśli nogi nadal są ciężkie, skróć trening albo pobiegnij spokojnie i napisz trenerowi.')
+  if(p&&!dzis.length&&/odpocz|odpu(sc|szcz)/.test(tekst))w.R('Odpoczynek mieści się dziś w planie, więc niczego nie tracisz. Jeśli chcesz się ruszyć, wystarczy spacer albo lekka mobilność.')
+  else w.R('Zrób rozgrzewkę i dopiero wtedy zdecyduj. Jeśli nogi nadal są ciężkie, skróć trening albo pobiegnij spokojnie i napisz trenerowi.')
   w.RT('Decyzja należy do Ciebie. Zapytaj zawodnika, jak czuje się po rozgrzewce.')
   return w.koniec()
 }
@@ -654,7 +656,7 @@ const REGULY=[
   [/\bbut(y|ow|ach|om|ami)\b|\bsprzet/,butyISprzet],
   [/\boboz|\bwyjazd|niedostepn|\burlop/,wyjazdy],
   [/plan\w* na (start|zawody|wyscig|bieg)\b|strategi|miedzyczas|punkt\w* (kontroln|odzywcz)/,planNaStart],
-  [/silown|trening\w* silow|\bprzysiad|martw\w* ciag/,trenujeSile],
+  [/silown|trening\w* silow|\bprzysiad|martw\w* ciag|\bprogres\w* (cwicz|ciezar)|\bcwiczeni\w*\b.*\bprogres/,trenujeSile],
   [/\bworld\b|jezior|swietlik|wirtualn/,treningWWorld],
   // Sport Intelligence Pro (etap 9): wyraźna prośba o analizę wygrywa z krótką odpowiedzią na ten sam temat.
   [/\banaliz\w* .*(trening|bieg|jednostk|interwal)|przeanalizuj|rozbierz|rozloz\w* .*(trening|bieg)|\bsplit|\bdryf|rowno (pobieg|biegl|poszl)|(pobieg|biegl|poszl)\w* rowno|stabiln\w* temp|rownomiern/,pro.analizaTreningu],
@@ -666,6 +668,7 @@ const REGULY=[
   [/omowi|porozmawia|z trenerem|trenerowi|zapytac trenera/,zTrenerem],
   [/\b(dam rade|pobiegne|zlam\w*|zejde|zejsc|przebiegne)\b.*(dych|maraton|\bpiatke|\b\d+ ?km\b|\bstart|\bzawod(?!ni))|(dych|maraton|\bpiatke)\w*.*(ponizej|\bmin|\bw \d)/,formaPrzedStartem],
   [/za ciezk|zbyt ciezk|za trudn|dam rade|odpu(sc|szcz)|odpocz(ac|ne)|zmeczon|nie mam sil/,ciezar],
+  [/\bform\w*\b.*(w porownaniu|\bniz\b|zeszl|ubiegl|poprzedni|miesiac temu)|(zeszl|ubiegl|poprzedni)\w* miesiac\w*.*\bform/,postepy],
   [/forma|gotow|przygotowan|szans|prognoz|jaki czas|przed (pol)?maraton|przed start|przed zawod/,formaPrzedStartem],
   [/postep|poprzedni\w* miesiac|w porownaniu|miesiac temu/,postepy],
   [/interwal|odcink|powtorzen|seri[ieaą]/,interwaly],

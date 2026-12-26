@@ -14,7 +14,8 @@ const wybierz=(o,pola)=>Object.fromEntries(pola.filter(p=>o?.[p]!==undefined&&o[
 const lista=(l,pola,ile=20)=>(Array.isArray(l)?l:[]).slice(0,ile).map(o=>wybierz(o,pola))
 
 const zaTydzien=d=>new Date(Date.parse(d+'T12:00:00Z')+7*86400000).toISOString().slice(0,10)
-const planTygodnia=r=>({od:r.od,do:r.do,dzis:r.dzis,typy:(r.typy??[]).filter(t=>typeof t==='string').slice(0,30),wersje:wybierz(r.wersje,['trener','wlasny']),
+// sam: osoba prowadzi siebie jako trener. Plan zmienia wtedy w roli trenera i Wiesław ma to powiedzieć, zanim cokolwiek zaproponuje.
+const planTygodnia=r=>({od:r.od,do:r.do,dzis:r.dzis,...(r.sam===true?{sam:true}:{}),typy:(r.typy??[]).filter(t=>typeof t==='string').slice(0,30),wersje:wybierz(r.wersje,['trener','wlasny']),
   // wykonano: dystans i czas wykonania jednostki, do analiz Pro (etap 9). To liczby z dziennika, nie dane o zdrowiu.
   jednostki:(Array.isArray(r.jednostki)?r.jednostki:[]).slice(0,21).map(j=>({...wybierz(j,['id','wersja','data','typ','metry','minuty','odcinki','opis','stan','autor']),
     ...(j?.wykonanie?.metry>0?{wykonano:wybierz(j.wykonanie,['metry','sekundy'])}:{})}))})
@@ -61,8 +62,8 @@ export const ODCZYTY=Object.freeze({
   'odcinki-tetno':{role:['zawodnik'],zdrowie:true,typ:'pomiary',q:c=>({plan:c.arg}),wynik:r=>({wpisy:lista(r.wpisy,['etap','raz','tetno'],60),odczucie:typeof r.ocena?.feel==='string'?r.ocena.feel:null})},
   'regeneracja':{role:['zawodnik'],zdrowie:true,typ:'regeneracja',q:()=>({}),wynik:r=>({dzis:r.dzis,
     trendy:Object.fromEntries(['sen','hrv','tetno'].map(n=>[n,{tydzien:wybierz(r.trendy?.[n]?.tydzien,['pomiarow','srednia']),wczesniej:wybierz(r.trendy?.[n]?.wczesniej,['pomiarow','srednia'])}]))})},
-  'zywienie':{role:['zawodnik'],zdrowie:true,typ:'zywienie',q:c=>({data:c.dzis}),wynik:r=>({dzis:r.dzis,cel:r.cel?.kcal??null,dni:lista(r.tydzien?.dni,['data','kcal','cel','wpisy'],7),
-    dzien:{kcal:r.dzien?.kcal??0,bialko:Array.isArray(r.dzien?.makro)?r.dzien.makro[0]:null,posilki:(r.dzien?.lista??[]).map(x=>r.posilki?.[x.pora]).filter(x=>typeof x==='string')}})},
+  'zywienie':{role:['zawodnik'],zdrowie:true,typ:'zywienie',q:c=>({data:dzien(c.arg)&&c.arg<c.dzis?c.arg:c.dzis}),wynik:r=>({dzis:r.dzis,cel:r.cel?.kcal??null,dni:lista(r.tydzien?.dni,['data','kcal','cel','wpisy'],7),
+    dzien:{kcal:r.dzien?.kcal??0,...Object.fromEntries(['bialko','tluszcz','wegle'].map((n,i)=>[n,Array.isArray(r.dzien?.makro)?r.dzien.makro[i]:null])),posilki:(r.dzien?.lista??[]).map(x=>r.posilki?.[x.pora]).filter(x=>typeof x==='string')}})},
   // Jadłospis na dziś: pora i nazwa posiłku z planu, który osoba sama ułożyła.
   'jadlospis':{role:['zawodnik'],zdrowie:true,typ:'planPosilkow',q:c=>({od:c.dzis}),wynik:r=>({posilki:(r.dni?.[0]?.lista??[]).slice(0,12).map(x=>({pora:r.posilki?.[x.pora]??'',nazwa:x.nazwa,zjedzony:x.zjedzony===true}))})},
   // Czy coś czeka od trenera. Sama liczba i dzień, bez treści wiadomości.

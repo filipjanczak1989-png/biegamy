@@ -10,12 +10,14 @@
 import {OSOBOWOSCI} from './osobowosci.mjs'
 import {ODCZYTY} from './narzedzia.mjs'
 import {propozycje} from './propozycje.mjs'
-import {wprost} from './wprost.mjs'
+import {wprost,pomocnik} from './wprost.mjs'
+import {prosbaOZart,dowcip} from './dowcipy.mjs'
+import {watekZ,niejasne,oPropozycji,DO_WYBORU,DOPYTAJ} from './watek.mjs'
 import {pamiec} from './pamiec.mjs'
 import {odpowiedzZespolu,ostatnieWykonania} from './zespol.mjs'
 import {odpowiedzSportowa,tresc as trescCzesci,uloz} from './sport.mjs'
 import {rozpoznajDzialanie} from './dzialania.mjs'
-import {kiedyTrening,odpowiedzLokalna,komentarzWorld,poNiedzieli,zasadaTreningu,odpowiedzStudia} from './lokalne.mjs'
+import {kiedyTrening,odpowiedzLokalna,komentarzWorld,pewne,plaski,poNiedzieli,zasadaTreningu,odpowiedzStudia} from './lokalne.mjs'
 import {O_OSOBIE,grzecznosc,objawy,odprawa,pogawedka,powazna,SYGNALY_Z_TRESCI} from './glos.mjs'
 import {normalizuj,podziel,tematy,TEMATY} from './jezyk.mjs'
 import {stanyRozmow,dopelnij,watpliwosc} from './rozmowa.mjs'
@@ -193,6 +195,9 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         daj.temat=rozm.temat
         daj.tryb=rozm.tryb
         daj.kiedy=rozm.kiedy
+        // O czym była mowa i słowa człowieka przed dopełnieniem z rozmowy: „A jakie przerwy?” dotyczy treningu sprzed chwili.
+        daj.watek=rozm.watek??null
+        daj.slowa=rozm.slowa
         // Najpierw prośba o działanie: z rozmowy powstaje propozycja z konsekwencjami. Zapis nastąpi dopiero po zatwierdzeniu przez człowieka.
         // Ból ma pierwszeństwo przed planem, formą i każdą prośbą o zmianę.
         const bol=o.dzialania?objawy(T,k.rola!=='zawodnik'):null
@@ -217,13 +222,20 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
             if(trwale)for(const z of styl.zapisz)pref.zapisz(k,z.rodzaj,z.wartosc,'rozmowa')
             nastroj.chwila={...nastroj.chwila,...styl.chwila}
             U=ustawienia(trwale?pref.aktualne(k):mojePref,nastroj.chwila)
-            wczesna={tresc:styl.odpowiedz+(styl.naStale&&!trwale?' Tylko na tę rozmowę.':''),zrodlo:'brak'}
+            // Prośba o styl i pytanie o zgodę w jednym zdaniu: obie rzeczy dostają odpowiedź.
+            const obok=pomocnik(T,{osobowosc:q.osobowosc,model:Boolean(o.cel&&brama&&router)})
+            wczesna={tresc:styl.odpowiedz+(styl.naStale&&!trwale?' Tylko na tę rozmowę.':'')+(obok?' '+obok.tresc:''),zrodlo:'brak'}
           }else if(reakcja==='chlod'){
             const nizej=['wyłączony','rzadko','umiarkowanie','często'][Math.max(0,U.humor-1)]
             if(osobista&&osobiste)pref.zapisz(k,'humor',nizej,'rozmowa')
             else nastroj.chwila={...nastroj.chwila,bezZartow:true}
             U=ustawienia(osobista&&osobiste?pref.aktualne(k):mojePref,nastroj.chwila)
             wczesna={tresc:'Przyjąłem, ten nie wyszedł. Przystopuję z żartami.',zrodlo:'brak'}
+          }else if(prosbaOZart(T)){
+            // Dowcip na wyraźną prośbę, za każdym razem inny. Chwilę po objawie albo trudnym wyznaniu Wiesław odkłada go na później.
+            const d=nastroj.cisza>0?null:dowcip(zarty.ostatnie(k),ziarno)
+            if(d)zarty.zapisz(k,d.id)
+            wczesna=d?{tresc:d.tresc,zrodlo:'brak',zartRozmowy:d.id}:{tresc:'Dowcip poczeka. Najpierw to, o czym przed chwilą była mowa.',zrodlo:'brak'}
           }else if(osobista){
             // Po trudnej chwili zwykła rozmowa też jest bez żartu.
             const ludzka=rozmowaLudzka(oryginal,nastroj.cisza>0?{...U,humor:0}:U,ziarno)
@@ -236,11 +248,15 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         if(coPamieta||doPamieci)rozm.temat=null
         // Pytanie, na które odpowiedź jest jedna, nie czeka w kolejce reguł tematycznych: tam łapało je przypadkowe słowo.
         const prosto=!bol&&!wczesna&&!coPamieta&&!doPamieci&&cel===null?await wprost(T,oryginal,daj,{osobowosc:q.osobowosc,model:Boolean(o.cel&&brama&&router)}):null
-        const dzialanie=o.dzialania&&!bol&&!wczesna&&!coPamieta&&!doPamieci&&!prosto?await rozpoznajDzialanie(oryginal,daj,{rola:k.rola,cel,dzis,kanon:T}):null
+        // „Nie zatwierdzam”, „Anuluj propozycję”, „Pokaż zmianę”: decyzja o tym, co czeka, należy do osoby także w rozmowie. Tylko w jej oknie.
+        const decyzja=!bol&&!wczesna&&!prosto&&o.dzialania&&osobiste?oPropozycji(T,prop.lista(k)):null
+        if(decyzja?.odrzuc)prop.odrzuc(k,decyzja.odrzuc)
+        const dzialanie=o.dzialania&&!bol&&!wczesna&&!coPamieta&&!doPamieci&&!prosto&&!decyzja?await rozpoznajDzialanie(oryginal,daj,{rola:k.rola,cel,dzis,kanon:T}):null
         let wynik=null
         if(bol)wynik={tresc:trescCzesci(bol.czesci),zrodlo:'brak',czesci:uloz(bol.czesci),zdrowie:true,...(bol.pilne?{pilne:true}:{})}
         else if(wczesna)wynik=wczesna
         else if(prosto)wynik=prosto
+        else if(decyzja)wynik={tresc:decyzja.tresc,zrodlo:'brak',...(decyzja.odrzuc?{odrzucono:true}:{})}
         else if(coPamieta&&!osobiste)wynik={tresc:'O tym, co pamiętam, rozmawiamy tylko w oknie Wiesława w One.',zrodlo:'brak'}
         else if(coPamieta){
           // Odpowiedź wylicza preferencje, więc nie trafia do historii rozmów: usunięta preferencja nie może zostać w niej na 30 dni.
@@ -310,6 +326,10 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       const odpowiedzi=[]
       for(const p of czesciPytania){
         const rozm=dopelnij(p,stan,dzis),oryginal=czesciPytania.length===1?mowa:p
+        rozm.watek=stan?.watek??null
+        rozm.slowa=plaski(p)
+        // Zdanie bez treści, którego nie wyjaśnia rozmowa: krótkie pytanie zamiast zgadywania.
+        if(zKontekstem&&!rozm.dopytaj&&!rozm.zKontekstu&&niejasne(rozm.slowa)&&!(rozm.watek?.co==='plan'&&/dlaczego|czemu/.test(rozm.slowa)))rozm.dopytaj={wybor:DO_WYBORU,tryb:null,tresc:DOPYTAJ}
         let wybor=null,trybWyboru=null
         let w=rozm.dopytaj?{tresc:rozm.dopytaj.tresc,zrodlo:'brak',dopytanie:true}:await jedna(rozm.kanon,oryginal,rozm)
         if(rozm.dopytaj){wybor=rozm.dopytaj.wybor;trybWyboru=rozm.dopytaj.tryb}
@@ -318,13 +338,13 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
           const niejasne=watpliwosc(rozm.kanon),naj=tematy(rozm.kanon)[0]
           if(niejasne){w={tresc:niejasne.tresc,zrodlo:'brak',dopytanie:true};wybor=niejasne.wybor}
           // Druga próba pytaniem tematu tylko dla krótkiego zdania. Długi wywód z jednym znajomym słowem to nie jest pytanie o ten temat.
-          else if(naj?.punkty>=2&&TEMATY[naj.temat].pytanie!==rozm.kanon&&rozm.kanon.split(' ').length<=8){
+          else if(naj?.punkty>=2&&TEMATY[naj.temat].pytanie!==rozm.kanon&&rozm.kanon.split(' ').length<=8&&(cel!==null||pewne(plaski(rozm.kanon)))){
             const druga=await jedna(TEMATY[naj.temat].pytanie,oryginal,{...rozm,temat:naj.temat})
             if(!druga.pusta&&druga.zrodlo!=='brak'){w=druga;rozm.temat=naj.temat}
           }
         }
         // Temat zostaje w rozmowie tylko po prawdziwej odpowiedzi. Dopytanie Wiesława czeka na jedną następną wiadomość.
-        stan={temat:w.zrodlo!=='brak'?rozm.temat??stan?.temat??null:stan?.temat??null,kiedy:rozm.kiedy??(rozm.zKontekstu?stan?.kiedy??null:null),wybor,tryb:trybWyboru}
+        stan={temat:w.zrodlo!=='brak'?rozm.temat??stan?.temat??null:stan?.temat??null,kiedy:rozm.kiedy??(rozm.zKontekstu?stan?.kiedy??null:null),wybor,tryb:trybWyboru,watek:w.pusta||w.dopytanie?rozm.watek:watekZ(p,dzis,rozm.watek)}
         odpowiedzi.push(w)
       }
       if(zKontekstem)stany.zapisz(kluczStanu,stan)
@@ -341,6 +361,11 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       delete wynik.ulotna
       // Styl „krótko”: fakty, pierwsza rekomendacja i uwagi o granicach. Hipotezy i puenta odpadają. Skracamy tylko odpowiedź z danych:
       // odpowiedź o bólu (źródło „brak”) i odpowiedź z propozycją zostają w całości.
+      // „Podsumuj bez rekomendacji”, „same fakty”: tylko na tę odpowiedź.
+      if(wynik.czesci&&wynik.zrodlo==='lokalna'&&!wynik.propozycja&&/\bbez (rekomendacj|rad\b|porad|zalecen)\w*|\b(tylko|same|sam) fakt\w*/.test(N.kanon)&&wynik.czesci.some(c=>c.rodzaj==='fakt')){
+        wynik.czesci=wynik.czesci.filter(c=>c.rodzaj==='fakt')
+        wynik.tresc=trescCzesci(wynik.czesci)
+      }
       const krotko=U.szczegoly==='krotko'
       if(krotko&&wynik.czesci&&wynik.zrodlo==='lokalna'&&!wynik.propozycja&&wynik.czesci.some(c=>c.rodzaj==='fakt')){
         let rekomendacji=0

@@ -44,7 +44,8 @@ export function dopelnij(kanon,stan,dzis){
   // 1. Odpowiedź na pytanie doprecyzowujące: numer, „pierwsze/drugie” albo słowo z nazwy opcji.
   if(stan?.wybor){
     const t=kanon.trim(),nr=/^(1|pierwsz\w*|to pierwsze)\b/.test(t)?0:/^(2|drug\w*|to drugie)\b/.test(t)?1:/^(3|trzeci\w*|to trzecie)\b/.test(t)?2:-1
-    const poSlowie=stan.wybor.findIndex(o=>tematy(t)[0]?.temat===o||plaski(TEMATY[o].nazwa).split(' ').some(s=>s.length>3&&t.includes(s.slice(0,-1))))
+    // Wybór słowem jest krótki. Dłuższe zdanie i „nie ten bieg” to już co innego niż odpowiedź na pytanie Wiesława.
+    const poSlowie=t.split(' ').length>4||/^nie\b/.test(t)?-1:stan.wybor.findIndex(o=>tematy(t)[0]?.temat===o||plaski(TEMATY[o].nazwa).split(' ').some(s=>s.length>3&&new RegExp('\\b'+s.slice(0,-1)).test(t)))
     const i=nr>=0&&nr<stan.wybor.length?nr:poSlowie
     if(i>=0)return {kanon:pelne(stan.wybor[i],stan.tryb??null),temat:stan.wybor[i],kiedy:stan.kiedy??null,tryb:stan.tryb??null,zKontekstu:true}
   }
@@ -58,13 +59,13 @@ export function dopelnij(kanon,stan,dzis){
   // Dopytaniem jest zdanie, które samo nie niesie tematu, a ma jedno z trzech: słowo dopytania („a porównanie?”, „co byś zmienił?”),
   // sam dzień („a wczoraj?”) albo ten sam temat w kilku słowach („a interwały?”). „Hm” ani nowe pytanie o coś innego dopytaniem nie są.
   const slow=kanon.split(' ').filter(Boolean).length,zLacznikiem=/^(a|to|no a|no to|i|ale|oraz|czyli)\b/.test(kanon),bezTematu=!wlasny||wlasny.punkty<2
-  const przyszly=/\bjutro|\bpojutrze|\bponiedzial|\bwtor|\bsrod|\bczwart|\bpiat|\bsobot|\bniedziel/.test(kanon)
+  const przyszly=/\bjutro|\bpojutrze|\bponiedzial|\bwtor|\bsrod|\bczwart|\bpiat(?=ek|ku|ki|kow)|\bsobot|\bniedziel/.test(kanon)
   if(stan?.temat&&niepelne(kanon)&&!AKCJA.test(kanon)){
     const temat=stan.temat
     // „A jutro?”, „A w sobotę?” przy planie dnia: zostawiamy słowa człowieka, dodajemy tylko to, czego brakuje.
     if(temat==='plan-dnia'&&!tryb&&zLacznikiem&&(kiedy||przyszly)&&tematy(kanon).every(x=>x.temat==='plan-dnia'))
       return {kanon:/plan|co mam/.test(kanon)?kanon:kanon.replace(/^(no )?(a|to|i|ale)\s+/,'')+' co mam w planie',temat,kiedy:null,tryb:null,zKontekstu:true}
-    if(tryb&&bezTematu&&eliptyczne(kanon)||kiedy&&(zLacznikiem?slow<=4:slow<=2)&&!tematy(kanon).length||wlasny?.temat===temat&&slow<=4&&zLacznikiem)return {kanon:pelne(temat,tryb),temat,kiedy:kiedy??stan.kiedy??null,tryb,zKontekstu:true}
+    if(tryb&&bezTematu&&eliptyczne(kanon)||kiedy&&(zLacznikiem?slow<=4:slow<=2)&&eliptyczne(kanon)||wlasny?.temat===temat&&slow<=4&&zLacznikiem)return {kanon:pelne(temat,tryb),temat,kiedy:kiedy??stan.kiedy??null,tryb,zKontekstu:true}
   }
   // 3. Dopytanie bez rozmowy: „A w porównaniu z poprzednimi?” jako pierwsze zdanie. Wiesław nie zgaduje, czego dotyczy, tylko pyta.
   if(tryb&&bezTematu&&!stan?.temat&&eliptyczne(kanon)&&!AKCJA.test(kanon)){

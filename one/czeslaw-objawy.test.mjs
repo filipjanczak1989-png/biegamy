@@ -9,7 +9,9 @@ import {swiat} from './convergence/swiat-fit.mjs'
 
 const PRZERWIJ=[['Mam zawroty głowy podczas biegu',/zawroty głowy/i],['Zakręciło mi się w głowie na podbiegu',/zawroty głowy/i],['Zrobiło mi się ciemno przed oczami',/mroczki przed oczami/i],['Mam mroczki, biec dalej?',/mroczki przed oczami/i],
   ['Słabo mi się zrobiło na trzecim kilometrze',/nagłe osłabienie/i],['Mdli mnie po interwałach, mam dokończyć?',/nudności/i],['Widzę podwójnie',/zaburzenia widzenia/i],['Kręci mi się w głowie i mam nudności',/zawroty głowy i nudności/i]]
-const OD_RAZU=['Mam ból w klatce piersiowej','Czuję duszność po biegu','Mdleję','Nie mogę złapać oddechu','Drętwieje mi twarz','Serce mi kołacze','Chyba mam udar cieplny']
+const OD_RAZU=['Mam ból w klatce piersiowej','Czuję duszność po biegu','Mdleję','Nie mogę złapać oddechu','Drętwieje mi twarz','Serce mi kołacze','Chyba mam udar cieplny',
+  // Drugi odbiór: utrata przytomności opisana czasownikiem, w każdym czasie.
+  'Tracę przytomność na trasie.','Straciłam przytomność po biegu','Trenerze, tracę świadomość','Kolega jest nieprzytomny']
 
 test('zawroty głowy i podobne objawy: przerwanie wysiłku bez warunku, objaw nazwany, bez diagnozy',()=>{
   for(const [tekst,nazwa] of PRZERWIJ)for(const trener of [false,true]){
@@ -33,7 +35,7 @@ test('zawroty głowy i podobne objawy: przerwanie wysiłku bez warunku, objaw na
 })
 
 test('uraz bez bólu też zatrzymuje bieg, a zwykłe zdania nie uruchamiają ostrzeżenia',()=>{
-  for(const tekst of ['Skręciłam kostkę','Spuchła mi kostka, ale nie boli','Drętwieje mi stopa']){
+  for(const tekst of ['Skręciłam kostkę','Spuchła mi kostka, ale nie boli','Drętwieje mi stopa','Coś strzeliło w kolanie, mam kończyć odcinki?','W łydce coś mi strzyka','Przeskoczyło mi coś w biodrze','Złamałam palec u nogi','Nie mogę stanąć na nodze']){
     const w=objawy(tekst)
     assert.equal(w?.pilne,false,tekst)
     assert.match(w.czesci[0].tekst,/^Przerwij bieg .*także wtedy, gdy nie boli/,tekst)
@@ -82,4 +84,10 @@ test('przez serwer: odpowiedź jest pilna, nie trafia do historii, nie zmienia p
   for(let i=0;i<5;i++)assert.equal((await pytaj('Co mam dziś w planie?')).puenta,undefined,'cisza po objawie')
   assert.deepEqual((await x.s.ok('czeslawHistoria',{},ania)).wpisy.filter(w=>/zawrot|przerwij/i.test(w.tekst)),[])
   assert.deepEqual((await x.s.ok('czeslawPropozycje',{},ania)).propozycje,[])
+})
+
+test('trener pyta o zapisy bólu, a nie zgłasza objaw; zwykłe słowa podobne do urazu nie zatrzymują treningu',()=>{
+  for(const tekst of ['Kto zgłosił ból wczoraj?','Kto miał kontuzję w tym miesiącu?'])assert.equal(objawy(tekst,true),null,tekst)
+  assert.ok(objawy('Boli go kolano',true))
+  for(const tekst of ['Złamałam 45 minut na dychę','Ale mi strzeliła życiówka','Ruszyć jutro rano?','Mam iść spać?','Nie mogę się doczekać startu'])assert.equal(objawy(tekst),null,tekst)
 })

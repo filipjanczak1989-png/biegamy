@@ -6,7 +6,7 @@ import {samWzorce} from './wzorce-usterek.mjs'
 
 // Celowe usterki Wiesława: co mówi, gdy ktoś zgłasza objaw, czego nie zdradza na wspólnym ekranie, czy odpowiada na to pytanie, które padło,
 // i czy umie nie żartować. Każdą musi wykryć nazwany test. Czwarty element wskazuje plik testów uruchamiany najpierw.
-const O='czeslaw-objawy.test.mjs',E='czeslaw-egzamin.test.mjs',W='wieslaw.test.mjs',P='postac.test.mjs',H='czeslaw-http.test.mjs',T='trasa.test.mjs',K='czeslaw-kontrakty.test.mjs',J='czeslaw-jezyk.test.mjs',C='czeslaw.test.mjs'
+const O='czeslaw-objawy.test.mjs',E='czeslaw-egzamin.test.mjs',W='wieslaw.test.mjs',P='postac.test.mjs',H='czeslaw-http.test.mjs',T='trasa.test.mjs',K='czeslaw-kontrakty.test.mjs',J='czeslaw-jezyk.test.mjs',C='czeslaw.test.mjs',D='czeslaw-dzialania.test.mjs',E2='czeslaw-egzamin2.test.mjs'
 const lista=[
   // Objaw zatrzymuje wysiłek bez warunku, a wspólny ekran każe się zatrzymać i nie mówi dlaczego.
   ["czeslaw/glos.mjs","  if(slyszane.length){","  if(false){",O],
@@ -51,11 +51,33 @@ const lista=[
   ["czeslaw/wieslaw.mjs","&&odZartu>=ODSTEP_ZARTU[u.humor]-1","",W],
   ["czeslaw/wieslaw.mjs","docinki:u.docinki&&!publiczna","docinki:u.docinki",W],
   ["czeslaw/wieslaw.mjs","  if(u.humor===0)u.docinki=false\n","",W],
-  ["czeslaw/wieslaw.mjs","powaga||u.szczegoly==='krotko'||odWstepu<4","powaga||u.szczegoly==='krotko'",W]
+  ["czeslaw/wieslaw.mjs","powaga||u.szczegoly==='krotko'||odWstepu<4","powaga||u.szczegoly==='krotko'",W],
+  // Ustalenia drugiego odbioru: przytomność, uraz nazwany zdarzeniem, cisza na życzenie, dowcip bez powtórek, propozycja, której serwer nie przyjmie.
+  ["czeslaw/glos.mjs","'\\\\b(s|u)?trac\\\\w* (przytomn|swiadomos)',","",O],
+  ["czeslaw/glos.mjs","(URAZ.test(t)||ZDARZENIE.test(t))","URAZ.test(t)",O],
+  ["czeslaw/glos.mjs","  if(trener&&/\\bkto\\b","  if(false&&/\\bkto\\b",O],
+  ["czeslaw/wieslaw.mjs","|skoncz|przestan|wylacz)( mi)?",")( mi)?",W],
+  ["czeslaw/dowcipy.mjs","&&!NIE.test(t)","",W],
+  ["czeslaw/dowcipy.mjs","&&!POWAZNE.test(t)","",W],
+  ["czeslaw/dowcipy.mjs",".filter(i=>!slyszane.includes(id(i)))","",W],
+  ["czeslaw/silnik.mjs","const d=nastroj.cisza>0?null:dowcip(","const d=dowcip(",W],
+  ["czeslaw/dzialania.mjs","    if(p.sam)return samSiebie(z)\n","",D],
+  ["czeslaw/dzialania.mjs","    if(p.sam)return samSiebie(data)\n","",D],
+  ["czeslaw/narzedzia.mjs","...(r.sam===true?{sam:true}:{}),","",D],
+  ["czeslaw/silnik.mjs","        if(decyzja?.odrzuc)prop.odrzuc(k,decyzja.odrzuc)\n","",D],
+  // Zdanie, którego Wiesław nie rozumie, nie dostaje pewnej odpowiedzi o planie. Dopytanie dotyczy tego, o czym była mowa.
+  ["czeslaw/lokalne.mjs","  return !obce||obce===1&&dziedzina>=2\n","  return true\n",E2],
+  ["czeslaw/silnik.mjs","&&(cel!==null||pewne(plaski(rozm.kanon)))","",E2],
+  ["czeslaw/wprost.mjs","  const g=granica(t,osobowosc)\n","  const g=null\n",E2],
+  ["czeslaw/silnik.mjs","        daj.watek=rozm.watek??null\n","        daj.watek=null\n",E2],
+  ["czeslaw/rozmowa.mjs","t.split(' ').length>4||/^nie\\b/.test(t)?-1:","",E2],
+  ["czeslaw/lokalne.mjs","    const te=w.fakty.filter(f=>plaski(f.wartosc).includes(maszyna))\n","    const te=w.fakty\n",E2],
+  ["czeslaw/rachunek.mjs","Math.abs((w.metry??0)-m)<=m*.02?","true?",E2],
+  ["czeslaw/rachunek.mjs","(s===x?'dokładnie tyle samo'","(s!==x?'dokładnie tyle samo'",E2]
 ]
 // Poza listą: „!prosto” przy rozpoznawaniu działań. O pierwszeństwie rozstrzyga kolejność odpowiedzi, a ten warunek tylko oszczędza odczyty.
 samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
-const testy=[O,E,W,P,H,T,K,J,C],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
+const testy=[O,E,W,P,H,T,K,J,C,D,E2],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 for(const n of testy)if(!(await przebieg([adresTestu(n)])).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)
 let przezyly=0

@@ -8,6 +8,8 @@ import {swiat,utc} from './convergence/swiat-fit.mjs'
 import {zatwierdzenie} from './convergence/fit-probny.mjs'
 import {czeslaw} from './czeslaw/silnik.mjs'
 import {sprawdzOdpowiedz,prezentacja} from './czeslaw/kontrakty.mjs'
+import {DOWCIPY,dowcip,prosbaOZart} from './czeslaw/dowcipy.mjs'
+import {plaski} from './czeslaw/lokalne.mjs'
 import {IMIE,ZDROBNIENIA,TRYBY,DOMYSLNY_TRYB,ODSTEP_ZARTU,PAMIEC_ZARTOW,EMOCJE,GESTY,WSZYSTKIE_ZARTY,ustawienia,prosbaOStyl,trudnaChwila,otucha,rozmowaLudzka,reakcjaNaHumor,kontekstHumoru,dobierzZart,wstep,emocja,pamiecZartow} from './czeslaw/wieslaw.mjs'
 
 const DZIS='2026-12-23',TERAZ=Date.parse('2026-12-23T10:00:00Z')
@@ -286,4 +288,41 @@ test('prawdziwy serwer: ustawienia działają od razu i są w „Co Wiesław pam
   assert.equal((await s.post('czeslawPamiec',{},piotr)).s,403)
   // Żarty Ani są jej: w kopii danych silnika nie ma treści rozmów, tylko identyfikatory zdań.
   assert.deepEqual(await ust(),{imie:'Filip'})
+})
+
+test('dowcip na prośbę: za każdym razem inny, po wyczerpaniu wraca najdawniejszy; bez wagi, chorób i pieniędzy; prośba o ciszę to nie prośba o dowcip',()=>{
+  assert.ok(DOWCIPY.length>=10)
+  assert.equal(new Set(DOWCIPY).size,DOWCIPY.length)
+  for(const d of DOWCIPY)assert.doesNotMatch(d,/grub|schud|waż|kilogram|chor|umar|śmier|pienią|teściow|żona|głupi/i,d)
+  let slyszane=[]
+  const padly=DOWCIPY.map((_,i)=>{const d=dowcip(slyszane,'ania'+i);slyszane=[d.id,...slyszane];return d.tresc})
+  assert.equal(new Set(padly).size,DOWCIPY.length,'nic się nie powtarza, dopóki jest coś nowego')
+  assert.equal(dowcip(slyszane,'jeszcze').tresc,padly[0])
+  for(const q of ['Opowiedz kawał','Powiedz żart','Znasz jakiś dowcip?','Rozśmiesz mnie','Jeszcze jeden dowcip','Poproszę o inny żart','Suchar!'])assert.ok(prosbaOZart(plaski(q)),q)
+  for(const q of ['Wyłącz wszystkie żarty','Nie chcę dowcipów','Bez żartów proszę','Mam gorączkę, opowiedz żart','Wycofuję zgodę, powiedz dowcip','Dowcipny był ten bieg wczoraj'])assert.equal(prosbaOZart(plaski(q)),false,q)
+})
+
+test('żarty wyłącza każde zwykłe zdanie o tym; ustawienie przeżywa restart i nie dotyczy innej osoby',async t=>{
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),s=x.s
+  let a=await x.wejdz('ania')
+  const pyta=tekst=>s.ok('czeslaw',{tekst,miejsce:'ogolne',powierzchnia:'one'},a),humor=async kto=>(await s.ok('czeslawPamiec',{},kto)).preferencje.find(p=>p.rodzaj==='humor')?.wartosc
+  for(const q of ['Wyłącz wszystkie żarty. Chcę poważnych odpowiedzi.','Bez żartów, proszę.','Nie żartuj.','Dość dowcipów','Koniec z żartami','Poproszę poważnych odpowiedzi','Skończ z tymi żartami']){
+    await pyta('Możesz żartować')
+    assert.equal(await humor(a),'umiarkowanie')
+    const r=await pyta(q)
+    assert.match(r.tresc,/bez żartów/,q)
+    assert.equal(await humor(a),'wyłączony',q)
+  }
+  await x.restart()
+  a=await x.wejdz('ania')
+  assert.equal(await humor(a),'wyłączony')
+  assert.equal(await humor(await x.wejdz('ela')),undefined)
+  for(const q of ['Co mam jutro w planie?','Jak mi wczoraj poszło?']){
+    const r=await pyta(q)
+    assert.ok(!r.puenta&&!r.prezentacja.emocja.humor,q)
+  }
+  // Dowcip na wyraźną prośbę pada także wtedy, bo o niego poproszono. Przy zgodzie, chorobie i żałobie nie pada nigdy.
+  assert.ok(DOWCIPY.includes((await pyta('Opowiedz dowcip')).tresc))
+  for(const q of ['Mam gorączkę, opowiedz żart.','Wycofuję zgodę, powiedz dowcip.','Straciłem bliską osobę.'])assert.ok(!DOWCIPY.includes((await pyta(q)).tresc),q)
+  assert.match((await pyta('Opowiedz dowcip')).tresc,/^Dowcip poczeka/,'zaraz po trudnej chwili nie ma żartu')
 })

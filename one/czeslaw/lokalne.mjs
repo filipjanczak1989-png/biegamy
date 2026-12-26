@@ -52,13 +52,13 @@ const PO_CO=[
 ]
 // Dziennik nazywa trzy rodzaje krócej niż plan (rodzaje.mjs). Ten plik czyta też World w przeglądarce, więc nie sięga po inne moduły.
 const W_DZIENNIKU={'Spokojny bieg':'Spokojny','Długi bieg':'Długi','Bieg ciągły':'Tempo'}
-const DNI_TYGODNIA=[[/niedziel/,'W niedzielę'],[/poniedzial/,'W poniedziałek'],[/wtor/,'We wtorek'],[/srod/,'W środę'],[/czwart/,'W czwartek'],[/piat/,'W piątek'],[/sobot/,'W sobotę']]
+const DNI_TYGODNIA=[[/niedziel/,'W niedzielę'],[/poniedzial/,'W poniedziałek'],[/wtor/,'We wtorek'],[/srod/,'W środę'],[/czwart/,'W czwartek'],[/piat(?=ek|ku|ki|kow)/,'W piątek'],[/sobot/,'W sobotę']]
 const NAZWY_DNI=['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota']
 const PRZYSZLY=/przyszl|nastepn|kolejn/,MINIONY=/\b(byl|mial|zrobil|pobieg|biegal|biegl|wykonal|trenowal|poszl|poszedl|minion|ubiegl|zeszl)/
 const TYDZIEN_DALEJ=/(przyszl|nastepn|kolejn)\w* (tydzien|tygodni)/,PLAN_TYGODNIA=/\b(plan|co mam?).*\b(tydzien|tygodni)|\b(tydzien|tygodni)\w* .*\bplan/
 const MIESIACE=['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','wrzesnia','pazdziernika','listopada','grudnia']
 const DATA=new RegExp('\\b(\\d{1,2})\\.? ('+MIESIACE.join('|')+')')
-const DZIEN_W_PYTANIU='jutr|poniedzial|wtor|srod|czwart|piat|sobot|niedziel|'+DATA.source
+const DZIEN_W_PYTANIU='jutr|poniedzial|wtor|srod|czwart|piat(?=ek|ku|ki|kow)|sobot|niedziel|'+DATA.source
 // „31 grudnia” bez roku to najbliższa taka data.
 export function dataSlowami(t,dzis){
   const [,dd,mm]=t.match(DATA)??[]
@@ -328,11 +328,11 @@ const STUDIO=[
   ['przychod',/\bprzychod(y|ow|u|om|em|ami|ach)?\b|\bobrot|utarg|zarobil|sprzedaz/,'wlasciciel'],
   ['karnety',/(karnet|abonament)\w* .*(koncz|wygas|przedluz)|(koncz|wygas)\w* .*(karnet|abonament)/,'obsluga'],
   ['godziny',/najwiekszy ruch|\btlo(k|cz)|oblozon|najspokojni|najluzni|godzin\w* szczyt|spokojn\w* (godzin|por)/,'wszyscy'],
-  ['serwis',/serwis|przeglad\w* (urzadz|sprzet|maszyn|techn)|napraw|usterk|awari/,'obsluga'],
+  ['serwis',/serwis|przeglad\w* (urzadz|sprzet|maszyn|techn)|napraw|uster(k|ek)|awari/,'obsluga'],
   ['zajecia',/zajec\w* .*(najmniej|najwiecej|frekwencj|popularn|najslab)|(najmniej|najwiecej|najslab|najpopularn)\w* .*zajec|frekwencj/,'obsluga'],
   ['trenerzy',/(oblozeni\w*|wypelnieni\w*|zajeto\w*|ile (zajec|godzin)) .*(trener|prowadzac|instruktor)|(trener|prowadzac|instruktor)\w* .*(oblozeni|wypelnieni|godzin|zajec)/,'obsluga'],
   ['wolne',new RegExp('\\bwoln(a|e|ych|y)\\b (?!bieg)(\\w+ )?('+MASZYNA+')|('+MASZYNA+')\\w* (\\w+ )?(jest |sa )?woln(a|e|ych|y)\\b(?! bieg)'),'wszyscy'],
-  ['dzien',/ile (\w+ )?(osob |ludzi )?(dzis |dzisiaj )?(bylo|weszlo|wejsc|przyszlo)|wejsc\w* dzis|jak idzie dzis|podsumuj dzien|co sie dzieje (dzis )?w (klubie|studiu|obiekcie)/,'obsluga'],
+  ['dzien',/ile (\w+ )?(osob |ludzi )?(dzis |dzisiaj )?(bylo|weszlo|wejsc|przyszlo)|ilu (\w+ )?(klientow|osob|ludzi|gosci)\b.*(przysz|byl|wesz|dzis)|wejsc\w* dzis|jak idzie dzis|podsumuj dzien|co sie dzieje (dzis )?w (klubie|studiu|obiekcie)/,'obsluga'],
   ['klub',/regulamin|zasad\w* (klubu|studia|obiektu|silowni)|pierwsz\w* (wizyt|raz .*(klub|studi|silown|zajec))|godzin\w* otwarc|(ktorej|kiedy|czy) .*(otwart|otwier|zamyk|czynn)|co zabrac (do|na) (klub|studi|silown|zajec)/,'wszyscy']
 ]
 export async function odpowiedzStudia(tekst,daj,rola){
@@ -340,6 +340,12 @@ export async function odpowiedzStudia(tekst,daj,rola){
   if(!r)return null
   const w=await daj('studio',{temat:r[0]})
   if(!w?.fakty?.length)return null
+  // „Pokaż wolne bieżnie”: tylko te, o które ktoś pyta.
+  const maszyna=r[0]==='wolne'&&new RegExp('\\b('+MASZYNA+')').exec(t)?.[1]
+  if(maszyna&&maszyna!=='stanowisk'&&maszyna!=='maszyn'){
+    const te=w.fakty.filter(f=>plaski(f.wartosc).includes(maszyna))
+    return {tresc:te.length?te.map(f=>f.co+': '+f.wartosc).join('. ')+'.':'Teraz żadne takie stanowisko nie jest wolne.',zrodlo:'lokalna'}
+  }
   return {tresc:(w.symulacja?'To dane z symulowanej sprzedaży. ':'')+w.fakty.map(f=>(f.co?f.co+': ':'')+f.wartosc).join('. ')+'.',zrodlo:'lokalna'}
 }
 const REGULY={asystent:ASYSTENT,trener:TRENER,recepcjonista:RECEPCJA,podcast:PODCAST,komentator:[]}
@@ -348,9 +354,28 @@ const REGULY={asystent:ASYSTENT,trener:TRENER,recepcjonista:RECEPCJA,podcast:POD
 const OGOLNE=/slychac|now(ego|osci)|\bco (tam|teraz|dalej|robic|mam|jest)\b|jak (tam|sytuacja|leci|idzie)|opowiedz|podsumuj|pokaz|zacz(ac|yn)|^\W*(co|jak|i co|no i|hm+)\W*$/
 const Z_MIEJSCA={asystent:{kalendarz:'plan',trening:'ostatni',profil:'rekordy'},trener:{panel:'uwaga'}}
 // Zwraca {tresc} i opcjonalnie notatkę albo zrodlo 'brak' (ogólna zasada, nie dane), albo null, gdy żadna reguła nie zna odpowiedzi.
+// Reguły planu, tygodnia, startów, rekordów i dziennika mają szerokie wzory: wystarcza im jedno słowo („dziś”, „trening”, „plan”).
+// Odpowiadają więc tylko na zdanie, które rozumieją. Słowo spoza sportu i spoza zwykłych łączników znaczy, że pytanie jest o coś innego:
+// „Ile węgli dziś zapisałam?” to nie pytanie o plan. Wtedy lepsze jest „nie wiem” niż pewna odpowiedź nie na temat.
+const LACZNIKI=new Set(('a aby ach ale albo az bardzo bede bedzie beda bez bo by byc bym bys caly calego chce chcialbym chcialabym chyba ci cie co cos czego czegos czekaj czemu czesc czy czyli da dac daj dla dlaczego do dobra dobrze dokladnie dzieki ej go gosciu halo hej i ich ile ilu im inne ja jak jaka jaka jakas jaki jakich jakie jakies jakis jakim jakims jako je jego jej jemu jest jestem jeszcze jesli juz kiedy kolego ktora ktore ktory ktorego ktos kurde lub ma mam mamy masz mi miec mnie moc moge moim moj moja moje mojego mojej mojemu moze mozesz mozna musze na nad nam nami nas nie niech nic no o od ok okej on ona oni oraz pan pani panie po pod podaj podpowiedz pokaz poprosze potem powiedz powiem powinienem powinnam prosze przed przy sa sam sama sie siebie skarbie sobie sprawdz stary szefie ta tak taka taki taki takie tam te tego tej ten tez to toba tu twoj twoja twoje ty tylko tych tym u w wam we wiec wiem wiesz wreszcie wszystko wszystkie z za zatem ze zeby znow znowu odczytaj ponownie raz rozmowie rozmowy naszej prosto szybko krotko zdaniem jednym').split(' '))
+const DZIEDZINA=/^(plan|zaplan|trening|trenin|trenuj|trenow|trenow|bieg|biec|biez|biega|pobieg|przebieg|wybieg|rozbieg|dzis|dzien|dnia|dniu|dni|jutr|pojutr|wczoraj|przedwczoraj|poniedzial|wtor|srod|czwart|piat|sobot|niedziel|tydzien|tygodn|weekend|miesia|rok|sezon|rozpis|rozklad|harmonogram|kalendarz|woln|odpocz|odpoczyw|interwal|odcin|powtorz|seri|rytm|podbieg|spokojn|ciagl|dlug|progres|fartlek|regenerac|sil|mobiln|rower|km$|kilomet|dystans|tempo|temp|czas|minut|godzin|zrobi|robic|robie|robim|wykona|czeka|przewiduj|szykuj|rusza|start|zawod|maraton|polmaraton|dych|piatk|ultra|rekord|zyciow|wynik|najlepsz|najszybsz|cel|celu|form|ostatni|poprzedni|nastepn|kolejn|najbliz|przyszl|zeszl|ubiegl|buty|kanap|ogien|lajt|lekk|mocn|ciezk|luzn|rano|wieczor|dalej|teraz|zadan|jednostk|potren|leci|lece|idzie|idziem|slychac|now|sytuacj|ulozon|trener|zlec|zleci|zalec|konkret|szczegol|przypomni|opowied|wyglad|wypad|ruch|nabieg|zostal|brakuj|razem|wpis|dziennik|aktywn|liczbach|etap|podziel|rozbij|rozloz|poszlo|poszedl|poszla|bylo|byl|mial|stycz|lut|mar|kwie|maj|czerw|lip|sierp|wrze|pazdz|listop|grud|podsum|raport|tabel|lista|liste|dziens)/
+const NIE_O_TYM=/^(licz(?!b)|wlicz|widz|widac|ukry|dopis|wysl|wysyl|pamiet|zmieni|wplyw|znacz|oznacz|ocen|koszt|cena|ceny|cene|kup|zapisal|wygr|potwierdz|numer|zdjec|notatk|komentarz|informacj|przewidyw|porown|zestaw|sredni)/
+export function pewne(t){
+  let dziedzina=0,obce=0
+  for(const s of t.split(/[^a-z0-9]+/).filter(Boolean)){
+    if(/^\d+$/.test(s)||LACZNIKI.has(s))continue
+    if(NIE_O_TYM.test(s))obce+=2
+    else if(DZIEDZINA.test(s))dziedzina++
+    else obce++
+  }
+  return !obce||obce===1&&dziedzina>=2
+}
+const SZEROKIE=new Set([...O_TRENINGU,...O_DNIU])
 export function odpowiedzLokalna(osobowosc,tekst,kontekst,miejsce=null){
-  const t=plaski(tekst),reguly=REGULY[osobowosc]??[],pelna=w=>typeof w==='string'?{tresc:w}:w
-  for(const [wzor,odpowiedz] of reguly)if(wzor.test(t)){
+  const t=plaski(tekst),reguly=REGULY[osobowosc]??[],pelna=w=>typeof w==='string'?{tresc:w}:w,jasne=osobowosc!=='asystent'||pewne(t)
+  for(const r of reguly){
+    const [wzor,odpowiedz]=r
+    if(!wzor.test(t)||!jasne&&SZEROKIE.has(r))continue
     const w=odpowiedz(kontekst,t)
     if(w)return pelna(w)
   }

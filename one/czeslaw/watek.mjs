@@ -1,0 +1,116 @@
+// Wątek rozmowy: o czym właśnie mówimy. Trzy pola i nic więcej: co (plan, wpis, start, rekord), dzień albo null i dystans rekordu.
+// Powstaje ze słów pytania, a nie z odpowiedzi, więc nie ma w nim liczb ani treści. Trzyma go stan rozmowy (rozmowa.mjs), pół godziny.
+// Dzięki niemu „A jakie przerwy?”, „Jak długo to trwało?” i „Czy to był start?” dotyczą tego, o czym była mowa zdanie wcześniej.
+import {dataSlowami,dzienPytania,km,czas,naDzien,opisWpisu,plaski,zasadaTreningu} from './lokalne.mjs'
+import {dzienZTekstu} from './jezyk.mjs'
+
+const lok=tresc=>({tresc,zrodlo:'lokalna'})
+export const DYSTANS=[[/\bpolmaraton/,'półmaraton'],[/\bmaraton/,'maraton'],[/\b10 ?km\b|\bdych/,'10 km'],[/\b5 ?km\b|\bpiatk[aei]\b/,'5 km']]
+export function watekZ(kanon,dzis,byl=null){
+  const t=plaski(kanon),powrot=/\bcofnij|\bwroc/.test(t),miniony=dzienZTekstu(powrot?t+' byl':t,dzis),data=dataSlowami(t,dzis)
+  if(/\brekord|\bzyciow/.test(t))return {co:'rekord',dzien:null,dystans:DYSTANS.find(([r])=>r.test(t))?.[1]??null}
+  if(/\bstart(?!ow\w* pakiet)|\bzawod(?!ni)|\bscigam/.test(t)&&!/\bczy to byl/.test(t))return {co:'start',dzien:null,dystans:null}
+  if(miniony&&miniony.slowo!=='dziś')return {co:'wpis',dzien:miniony.dzien,dystans:null}
+  if(/\bostatni\w* (\w+ )?(bieg|trening|trucht|wpis|aktywnos|\d)|\b(przebieg|pobieg|zrobil|biegal)(l|la|lam|lem|am|em)\b/.test(t)&&!/\bjutr|\bplan/.test(t))return {co:'wpis',dzien:null,dystans:null}
+  if(data&&data<dzis)return {co:'wpis',dzien:data,dystans:null}
+  const d=data??dzienPytania({dzis},t)?.[0]??(/\bdzis|\bdzisiaj/.test(t)?dzis:null)
+  if(d&&d>=dzis&&!/jedz|jadl|kalori|posil|spal|\bsen\b|zajec|studi/.test(t))return {co:'plan',dzien:d,dystans:null}
+  return byl
+}
+
+// Szczegół, o który ktoś dopytuje. Zdanie musi być krótkie i samo nie mówić, czego dotyczy: pełne pytanie mają inne reguły.
+const wTempie=o=>o.tempo?czas(o.tempo)+(o.tempoDo?' do '+czas(o.tempoDo):'')+'/km':null
+const dystans=m=>m>=1000?km(m):m+' m',ileOdcinka=o=>o.metry?dystans(o.metry):o.sekundy?(o.sekundy%60?o.sekundy+' s':o.sekundy/60+' min'):''
+const pauza=o=>o.truchtSek?o.truchtSek+' s truchtu':o.postojSek?o.postojSek+' s postoju':o.przerwa?dystans(o.przerwa)+' truchtu':null
+const kiedy=(d,dzis)=>d===dzis?'dziś':d
+// Najbliższy trening z rozpisanymi odcinkami: dla pytania „Ile truchtu między akcentami?”, które nie podaje dnia.
+async function zPlanu(daj,watek){
+  const p=await daj('plan-tygodnia')
+  if(!p?.do)return null
+  const dzien=watek?.co==='plan'?watek.dzien:null,dalej=!dzien||dzien>p.do?await daj('plan-dalej'):null,l=[...p.jednostki,...(dalej?.jednostki??[])]
+  const w=dzien?naDzien({jednostki:l},dzien):l.filter(j=>j.data>=p.dzis&&j.stan!=='odpoczynek'&&j.stan!=='wykonany'&&(j.odcinki??[]).length>1).sort((a,b)=>a.data<b.data?-1:1)
+  return w[0]?{j:w[0],dzis:p.dzis}:null
+}
+const O_PLANIE=/\bprzerw\w*|\brozgrzewk\w*|\bschlodz\w*|\btrucht\w*|\bpo ile\b|\bpredkosci?a?\b|\b(jakim|jakie|ktore|podaj|w) temp\w*\b.*\bodcin|\btemp\w* (kazdego |poszczegoln\w* )?odcin\w*|\bo ktorej\b|\bile (powtorzen|odcinkow|interwalow)\b/
+// „A dlaczego akurat to?” po rozmowie o planie: po co jest taki trening. To ogólna zasada, a nie powód trenera, którego Wiesław nie zna.
+const CZEMU=/^\W*(a |no )*(dlaczego|czemu|po co)( mi)?( akurat| wlasnie)? (to|taki|taki trening|ten trening|tak)\W*$/
+async function szczegolPlanu(t,daj,watek){
+  if(CZEMU.test(t)&&watek?.co==='plan'){
+    const x=await zPlanu(daj,watek),z=x&&zasadaTreningu('po co '+x.j.typ)
+    if(!x&&watek.dzien)return lok('W planie na '+watek.dzien+' nie ma treningu. Dlaczego akurat tak, wie osoba, która układała plan.')
+    return x?lok((z?z.tresc:'Tak ułożony jest plan: '+x.j.typ+'.')+' Dlaczego akurat tego dnia, wie osoba, która układała plan.'):null
+  }
+  if(!O_PLANIE.test(t)||/\bjutr|\bpojutrz|\bponiedzial|\bwtor|\bsrod|\bczwart|\bpiat(?=ek|ku|ki|kow)|\bsobot|\bniedziel/.test(t)||/\b(ostatni|wczoraj|poprzedni|byl[aoy]?|mial|wyszl|poszl)\w*/.test(t)&&watek?.co!=='plan'||/\bpo przerwie|\bprzerwa oznacza|\bprzerwe? w (bieganiu|treningu)/.test(t))return null
+  const x=await zPlanu(daj,watek)
+  if(!x)return null
+  const o=x.j.odcinki??[],serie=o.filter(y=>(y.powtorzenia??1)>1),gdzie=x.j.typ+(x.j.metry?' '+km(x.j.metry):'')+' ('+kiedy(x.j.data,x.dzis)+')'
+  if(/\bo ktorej\b/.test(t))return lok('Godziny plan nie podaje: '+gdzie+'. Wybierasz ją Ty.')
+  if(!o.length)return lok('Odcinków w tym treningu nie ma: '+gdzie+'.')
+  if(/\brozgrzewk/.test(t)){
+    const r=o.find(y=>y.rodzaj==='Rozgrzewka'),spokojny=o.length>1&&(o[0].powtorzenia??1)===1?o[0]:null
+    return lok(r?'Tak, rozgrzewka: '+ileOdcinka(r)+'. '+gdzie+'.':spokojny?'Osobnej rozgrzewki plan nie nazywa, ale zaczyna się od '+ileOdcinka(spokojny)+' biegu: '+gdzie+'.':'Rozgrzewki w planie nie ma: '+gdzie+'. Zrób ją przed pierwszym odcinkiem.')
+  }
+  if(/\bschlodz/.test(t)){
+    const r=o.find(y=>y.rodzaj==='Schłodzenie'),spokojny=o.length>1&&(o.at(-1).powtorzenia??1)===1?o.at(-1):null
+    return lok(r?'Tak, schłodzenie: '+ileOdcinka(r)+'. '+gdzie+'.':spokojny?'Osobnego schłodzenia plan nie nazywa, ale kończy się '+ileOdcinka(spokojny)+' biegu: '+gdzie+'.':'Schłodzenia w planie nie ma: '+gdzie+'.')
+  }
+  if(!serie.length)return lok('Powtórzeń w tym treningu nie ma: '+gdzie+'.')
+  if(/\bprzerw|\btrucht/.test(t))return lok('Między powtórzeniami: '+(serie.map(pauza).filter(Boolean).join(', ')||'plan nie podaje przerwy')+'. '+gdzie+'.')
+  if(/\btemp|\bpredkos/.test(t))return lok(serie.some(wTempie)?'Odcinki: '+serie.map(y=>y.powtorzenia+' × '+ileOdcinka(y)+(wTempie(y)?' po '+wTempie(y):'')).join(', ')+'. '+gdzie+'.':'Tempa odcinków plan nie podaje: '+gdzie+'.')
+  return lok('Powtórzenia: '+serie.map(y=>y.powtorzenia+' × '+ileOdcinka(y)).join(', ')+'. '+gdzie+'.')
+}
+const O_WPISIE=/^\W*(a |i |to |no )*(jak dlugo to trwalo|ile (to )?trwalo|(a )?kilometrow ile|ile (to )?(bylo )?kilometrow|jakie (to bylo )?tempo|w jakim (to bylo )?tempie|czy to byl (start|wyscig)|w ktorym wpisie to jest|ktory to wpis|cofnijmy sie do \w+|wroc\w* do \w+|porownaj to z celem|powtorz\w* .*(liczb|wynik)\w*|jeszcze raz)\W*$/
+async function szczegolWpisu(t,daj,watek){
+  // „A jutro ile więcej?”: plan na jutro na tle wpisu, o którym mowa.
+  if(/\bjutr\w*\b.*\b(o )?ile (wiecej|mniej|dalej)|\b(o )?ile (wiecej|mniej|dalej)\b.*\bjutr/.test(t)){
+    const l=(await daj('ostatnie-treningi'))?.treningi,w=l?.find(x=>watek?.co==='wpis'&&watek.dzien?x.dzien===watek.dzien:x.metry),x=await zPlanu(daj,{co:'plan',dzien:dzienPytania({dzis:daj.dzis},t)[0]})
+    if(!w?.metry||!x?.j.metry)return x===null?lok('Jutro nie masz treningu w planie, więc nie ma czego porównać.'):null
+    const r=x.j.metry-w.metry
+    return lok('Jutro w planie '+km(x.j.metry)+(r?', czyli o '+km(Math.abs(r))+(r>0?' więcej':' mniej')+' niż '+w.dzien:', tyle samo co '+w.dzien)+' ('+km(w.metry)+').')
+  }
+  if(!O_WPISIE.test(t))return null
+  const powrot=/\bcofnijmy|\bwroc/.test(t)?dzienPytania({dzis:daj.dzis},t+' byl')?.[0]:null
+  if(watek?.co==='plan'&&!powrot&&/\bkilometr|\btemp|\bliczb|\bjeszcze raz/.test(t)){const x=await zPlanu(daj,watek);return x?lok(x.j.typ+(x.j.metry?': '+km(x.j.metry):'')+' ('+kiedy(x.j.data,x.dzis)+').'):null}
+  if(watek&&watek.co!=='wpis'&&!powrot)return null
+  const r=await daj('ostatnie-treningi'),l=r?.treningi
+  if(!Array.isArray(l)||!l.length)return null
+  const dzien=powrot??watek?.dzien??null,w=dzien?l.find(x=>x.dzien===dzien):l[0]
+  if(!w)return lok('Z dnia '+dzien+' nie mam wpisu w dzienniku.')
+  const z=' (wpis z '+w.dzien+')'
+  if(/\btrwalo/.test(t))return lok(w.czas?czas(w.czas)+z+'.':'Czasu ten wpis nie ma'+z+'.')
+  if(/\btemp/.test(t))return lok(w.metry&&w.czas?czas(Math.round(w.czas*1000/w.metry))+'/km'+z+'.':'Tempa nie policzę: brakuje dystansu albo czasu'+z+'.')
+  if(/\bczy to byl/.test(t)){
+    const s=(await daj('starty'))?.starty?.find(x=>x.dzien===w.dzien)
+    return lok(s||w.rodzaj==='Start'?'Tak, start'+(s?': '+s.nazwa:'')+z+'.':'Nie. W „Starty” nie ma nic z tego dnia, a w dzienniku to '+opisWpisu(w)+z+'.')
+  }
+  if(/\bcelem/.test(t)){
+    const c=(await daj('cel-tygodnia'))?.metry,m=r.bieg?.metry??0
+    return lok(c?'Ten trening to '+km(w.metry??0)+', a cel tygodnia '+km(c)+'. W tym tygodniu masz już '+km(m)+(m<c?', brakuje '+km(c-m):'')+'.':'Celu tygodnia nie masz zapisanego. Ten trening: '+opisWpisu(w)+z+'.')
+  }
+  if(/\bkilometr|\bliczb/.test(t))return lok((w.metry?km(w.metry):czas(w.czas??0))+z+'.')
+  return lok('Wpis z '+w.dzien+' w „Dziennik treningów”: '+opisWpisu(w)+'.')
+}
+export async function szczegol(t,daj){
+  if(t.split(/[^a-z0-9]+/).filter(Boolean).length>9)return null
+  return await szczegolWpisu(t,daj,daj.watek)??await szczegolPlanu(t,daj,daj.watek)
+}
+
+// Zdanie bez treści („Ile?”, „Który lepszy?”, „Zrób jak zawsze”): Wiesław pyta, o co chodzi, zamiast zgadywać albo mówić „nie wiem”.
+const NIEJASNE=/^\W*(a |no |ale |to |i )*(ile|i co|co|jak to|no i|chodzi (mi )?o (tamto|to)|o to|tak czy nie|tak albo nie|zrob (to )?(jak zawsze|to samo)|ktory (jest )?lepszy|ktore lepsze|ta (data|liczba) czy (ta )?druga|nie ten( bieg| trening| dzien)?|nie o to( mi)? chodzi\w*|moze( jednak)? (pozniej|potem)|mow dalej|dalej|kontynuuj|z ktorym konkretnie|a dlaczego( akurat)? to|to samo|jeszcze raz)\W*$/
+export const niejasne=t=>NIEJASNE.test(t)
+export const DO_WYBORU=['plan-dnia','ostatni-trening','start']
+export const DOPYTAJ='Nie chcę zgadywać, o co chodzi. Wybierz: 1) plan na dziś, 2) ostatni trening, 3) najbliższy start.'
+// O czym była mowa: do odpowiedzi na „skąd to wiesz”.
+export const zdanieWatku=w=>!w?'':w.co==='plan'?' Ostatnio mówiliśmy o planie na '+w.dzien+' („Plan i wykonanie”).':w.co==='wpis'?' Ostatnio mówiliśmy o '+(w.dzien?'wpisie z '+w.dzien:'ostatnim wpisie')+' („Dziennik treningów”).':w.co==='start'?' Ostatnio mówiliśmy o starcie („Starty”).':' Ostatnio mówiliśmy o rekordach („Forma i analiza”).'
+
+// Decyzja o propozycji powiedziana słowami. Odrzucić wolno zdaniem, bo niczego nie zmienia. Zatwierdzić tylko przyciskiem.
+const CZEGO=[[/\bcel/,['cel-tygodnia']],[/\btrening|\bbieg|\bprzesu/,['przesun-trening','dodaj-trening','zlec-trening']],[/\bstart|\bzawod/,['dodaj-start','dodaj-zawody']],[/\bzajec|\bstanowisk|\brezerwac/,['zapisz-na-zajecia','rezerwuj-stanowisko','nowe-zajecia']],[/\bpamiet|\bpreferenc/,['zapamietaj']]]
+export function oPropozycji(kanon,czeka){
+  const t=plaski(kanon),odrzuc=/\bnie zatwierdz(am|aj)\b|\b(odrzuc|anuluj|wycofaj|cofnij|skasuj)\w*\b.*\bpropozycj/.test(t),pokaz=/\bpokaz\w*\b.*\b(zmian[eay]?|propozycj\w*)\b|\bco czeka na (moja |moje )?(decyzj|zatwierdz)/.test(t)
+  if(!odrzuc&&!pokaz)return null
+  const rodzaj=CZEGO.find(([w])=>w.test(t))?.[1],l=rodzaj?czeka.filter(p=>rodzaj.includes(p.narzedzie)):czeka,opisy=l.map(p=>p.opis.replace(/\.$/,'')).join('; ')
+  if(pokaz)return {tresc:l.length?'Czeka na Twoją decyzję: '+opisy+'. Zapis nastąpi dopiero, gdy zatwierdzisz.':'Nic teraz nie czeka na Twoją decyzję. Gdy przygotuję zmianę, najpierw zobaczysz ją tutaj, a zapis nastąpi dopiero po zatwierdzeniu.'}
+  if(!l.length)return {tresc:'Żadna '+(rodzaj&&czeka.length?'taka ':'')+'propozycja nie czeka, więc nic się nie zmieni.'}
+  if(l.length>1)return {tresc:'Czeka kilka propozycji: '+opisy+'. Odrzuć właściwą przyciskiem poniżej, żebym nie wybrał za Ciebie.'}
+  return {odrzuc:l[0].id,tresc:'Odrzuciłem: '+opisy+'. Nic się nie zmieniło.'}
+}

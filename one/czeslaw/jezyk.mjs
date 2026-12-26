@@ -30,6 +30,9 @@ export const ZAMIANY=Object.freeze([
   [/\bile (natluklem|natluklam|nabilem|nabilam|wybiegalem|wybiegalam|nakrecilem|nakrecilam|wykrecilem|wykrecilam|przebieglem|przebieglam|zrobilem|zrobilam)\b/g,'ile kilometrow'],
   [/\bspani[ea]\b|\bwyspan\w*|\bspalo mi sie\b/g,'sen'],[/\bzarci[ea]\b|\bmicha\b|\bszam\w*/g,'jedzenie'],
   [/\bprzygotuj (mi )?pytania (do|dla) trener\w*/g,'co omowic z trenerem'],[/\b(co )?pokazal zegarek w nocy\b/g,'jak spalem'],[/\bpamietasz moje buty\b/g,'jakie mam buty'],
+  [/\bsylwestr\w*|\bostatni\w* dzien\w* roku\b/g,'31 grudnia'],[/\bdzien po jutrzejszym( treningu| biegu)?\b/g,'pojutrze'],
+  [/\btrzy kwadranse\b/g,'45 min'],[/\bpol godziny\b/g,'30 min'],[/\bpiec km\b|\bpiec kilometrow\b/g,'5 km'],[/\bdziesiec km\b|\bdziesiec kilometrow\b/g,'10 km'],
+  [/\bscigank\w*/g,'start'],[/\brekort\w*/g,'rekord'],[/\btesb\b|\btbs\b/g,'tsb'],[/\bstartow(ki|ek|kach|kami)\b/g,'buty'],[/\brozkladzie\b/g,'planie'],[/\broznic\w* miedzy planem a\b.*|\bplan kontra wykonanie\b/g,'realizacja planu w tym tygodniu'],
   [/\bobjetosc\w*/g,'kilometraz'],[/\bprzetrenow\w*/g,'za duzo']
 ])
 
@@ -82,7 +85,8 @@ function popraw(slowo){
 export function normalizuj(tekst){
   const oryginal=String(tekst).trim(),wlasne=new Set()
   oryginal.split(/\s+/).forEach((s,i,l)=>{if(i>0&&/^\p{Lu}\p{Ll}/u.test(s)&&!/[.?!]$/.test(l[i-1]))wlasne.add(plaski(s).replace(/[^a-z0-9]/g,''))})
-  let t=plaski(oryginal).replace(/[„”"]/g,' ').replace(/\s+/g,' ')
+  // Wigilia bywa pisana wielką literą, a nie jest niczyim imieniem.
+  let t=plaski(oryginal).replace(/\bwigili\w*/g,'24 grudnia').replace(/[„”"]/g,' ').replace(/\s+/g,' ')
   const poprawki=[]
   t=t.split(' ').map(s=>{
     const [,przed,srodek,po]=s.match(/^([^a-z0-9]*)(.*?)([^a-z0-9]*)$/)
@@ -101,8 +105,8 @@ export function normalizuj(tekst){
 }
 
 // O który dzień chodzi. Tylko dni minione i dzisiejszy: o przyszłość pytają reguły planu, które mają własne daty.
-const DNI=[['niedziel',0],['poniedzial',1],['wtor',2],['wtork',2],['srod',3],['czwart',4],['piat',5],['sobot',6]]
-const MINIONE=/\b(byl|mial|zrobil|pobieg|biegal|biegl|wykonal|trenowal|poszl|poszedl|wygladal|wypadl|minion|ubiegl|zeszl|ostatni)\w*/
+const DNI=[['niedziel',0],['poniedzial',1],['wtor',2],['wtork',2],['srod',3],['czwart',4],['piat(?=ek|ku|ki|kow)',5],['sobot',6]]
+const MINIONE=/\b(byl|mial|robil|zrobil|pobieg|biegal|biegl|wykonal|trenowal|poszl|poszedl|wygladal|wypadl|minion|ubiegl|zeszl|ostatni)\w*/
 export function dzienZTekstu(kanon,dzis){
   if(/\bprzedwczoraj/.test(kanon))return {dzien:przesun(dzis,-2),slowo:'przedwczoraj'}
   if(/\bwczoraj/.test(kanon))return {dzien:przesun(dzis,-1),slowo:'wczoraj'}

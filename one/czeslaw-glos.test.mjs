@@ -90,7 +90,7 @@ test('prawdziwy serwer: odprawa trenera zgadza się z porannym przeglądem One, 
   assert.deepEqual([w.tresc,typeof w.puenta],['Dziś nie masz treningu w planie.','string'])
   assert.deepEqual((await s.ok('czeslawHistoria',{},ela)).wpisy.map(x=>x.tekst),['Co mam dziś w planie?','Dziś nie masz treningu w planie.'])
   // Nie wiem: Wiesław mówi to wprost i podpowiada, o co pytać. Bez puenty.
-  const nie=await s.ok('czeslaw',{tekst:'Jaka będzie pogoda w 2031 roku?',miejsce:'ogolne'},ela)
+  const nie=await s.ok('czeslaw',{tekst:'Jaki kolor skarpet wybrać?',miejsce:'ogolne'},ela)
   assert.deepEqual(nie,{tresc:NIE_WIEM.asystent,zrodlo:'brak'})
 })
 
