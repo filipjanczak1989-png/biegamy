@@ -37,3 +37,20 @@ test('Dzień w Warszawie • stały format bez zapamiętywania dnia, północ, z
     ['2026-12-31T23:00Z','2027-01-01'],['2024-02-28T23:00Z','2024-02-29']]
   for(const [utc,d] of [...proby,...proby.reverse()])assert.equal(dzienWaw(Date.parse(utc)),d)
 })
+
+import {rozlicz} from './akcje.mjs'
+import {kluczDaty} from './heritage/dzien.mjs'
+test('Puste ulice • stan i brak nagród zgodne z oryginalnym oknem Warszawy także na granicach',()=>{
+  const r=globalThis.BM_ODZNAKI_AKCJI
+  for(const start of ['2026-03-29','2026-10-25','2027-01-01','2024-02-29']){
+    for(const wystartowala of [true,false]){
+      const okno={start,koniec:start,wystartowala,limitM:100000}
+      for(const h of [-2,-1,0,21,22,23,24]){
+        const t=Date.parse(start+'T00:00Z')+h*3600000,d=new Date(t)
+        assert.equal(kluczDaty(t),r.dzienWaw(d))
+        const stan=r.dzienWaw(d)>start?'archiwum':r.oknoOtwarte(okno,d)?'otwarte':'przed'
+        assert.deepEqual(rozlicz(okno,[],t),{stan,metry:stan==='otwarte'?0:null,nowe:r.doPrzyznania(okno,{km:0},[],d)})
+      }
+    }
+  }
+})

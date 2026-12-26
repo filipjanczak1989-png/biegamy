@@ -1,3 +1,4 @@
+import {kluczDaty} from './heritage/dzien.mjs'
 // Sprawdzian zgodności na liczbach kontrolnych. Brak adaptera zapisu lub przyznawania nagród.
 import {readFileSync} from 'node:fs'
 import '../js/odznaki-akcji.mjs'
@@ -20,7 +21,7 @@ const dzien=x=>typeof x==='string'&&/^20\d\d-\d\d-\d\d$/.test(x)&&
   new Date(x+'T00:00Z').toISOString().slice(0,10)===x
 const data=ms=>{
   sprawdz(Number.isSafeInteger(ms))
-  return reguly.dzienWaw(new Date(ms))
+  return kluczDaty(ms)
 }
 // Jeden zatwierdzony identyfikator aktywności po uzgodnieniu importu.
 // Rewizje są pełnymi stanami. Nie wolno zamienić pochodzenia przy korekcie.
@@ -29,7 +30,7 @@ export function rozlicz(okno,zmiany,teraz,zdobyte=[]){
   sprawdz(dzien(okno.start)&&dzien(okno.koniec)&&okno.start<=okno.koniec)
   sprawdz(Number.isSafeInteger(okno.limitM)&&okno.limitM>0)
   if(okno.zamknieta===true||dzis>okno.koniec)return {stan:'archiwum',metry:null,nowe:[]}
-  if(okno.wystartowala!==true||!reguly.oknoOtwarte(okno,new Date(teraz)))return {stan:'przed',metry:null,nowe:[]}
+  if(okno.wystartowala!==true||dzis<okno.start)return {stan:'przed',metry:null,nowe:[]}
   sprawdz(okno.zamknieta===undefined||okno.zamknieta===false)
   const ostatnie=new Map()
   const rewizje=new Map()
@@ -60,6 +61,9 @@ export function rozlicz(okno,zmiany,teraz,zdobyte=[]){
   }
   let metry=0
   for(const n of dni.values()){metry+=n;sprawdz(Number.isSafeInteger(metry))}
+  // Pytania o sam stan ulicy nie mają aktywnych dni, kilometrów ani stawki.
+  // Dla wkładu nadal obowiązują wszystkie oryginalne reguły przyznawania.
+  if(!dni.size)return {stan:'otwarte',metry:0,nowe:[]}
   const mozliwe=reguly.doPrzyznania(okno,{km:metry/1000},dni.keys(),new Date(teraz))
   return {stan:'otwarte',metry,nowe:mozliwe.filter(id=>!zdobyte.includes(id))}
 }

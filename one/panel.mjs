@@ -45,6 +45,7 @@ function zamknijModul(){
   otwarty=null
   root.classList.remove('modul')
 }
+const czyWorld=nazwa=>nazwa==='World'
 async function pokazModul(nazwa,a,postep,dzien,datowane){
   zamknijModul()
   const sterowanie=new AbortController()
@@ -76,10 +77,10 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
   }
   if(LABORATORIUM?.[nazwa]){
     const o=el(root,'section','','uwaga')
-    el(o,'b',nazwa==='World'?'World · wynik wirtualny':'Pokaz · dane przykładowe')
+    el(o,'b',czyWorld(nazwa)?'World · wynik wirtualny':'Pokaz · dane przykładowe')
     el(o,'p',LABORATORIUM[nazwa])
   }
-  const gra=nazwa==='World'
+  const gra=czyWorld(nazwa)
   const tydzien=nazwa==='Kalendarz'
   let biegi
   if(tydzien){
@@ -439,7 +440,7 @@ async function api(typ,q){
   const r=await fetch(foto?'/v1/foto':'/v1',{signal:AbortSignal.timeout(foto?12000:DLUGIE.has(typ)?25000:4500),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ,q,sesja,rewizja})})
   // Odmowa może przyjść z automatycznego zapisu przed kontrolą okresową.
   // Nie zamykaj nowego konta po spóźnionej odpowiedzi z poprzedniej sesji.
-  if(r.status===401&&start.sesja===sesja&&start.generacja===generacja&&!blokada&&root.dataset.ekran==='World'){
+  if(r.status===401&&start.sesja===sesja&&start.generacja===generacja&&!blokada&&czyWorld(root.dataset.ekran)){
     wyczysc()
     sesja=null
     glosWorld=null
