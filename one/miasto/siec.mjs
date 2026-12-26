@@ -28,7 +28,7 @@ const stany={zatwierdz:'otwarta',pauza:'pauza',zamknij:'zamknięta',wznow:'otwar
 const zapisz=(db,fn)=>{
  db.exec('BEGIN IMMEDIATE')
  try{const r=fn();db.exec('COMMIT');return r}
- catch(e){db.exec('ROLLBACK');throw e}
+ catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
 }
 export function dzielnice(db,{p,rodzaje,znak,opis}){
  tabeleAkcji(db)

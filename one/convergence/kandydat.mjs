@@ -14,6 +14,11 @@ import {fileURLToPath} from 'node:url'
 // Dokładne wersje złożone w tym checkpoincie. `obcy` nie może znaleźć się w historii: to pierwszy własny
 // commit gałęzi Cloud Lab, więc kontrola obejmuje każdy jej późniejszy stan.
 export const ZRODLA=[
+  {nazwa:'GC III',galaz:'codex/astra-grand-convergence-iii',sha:'4e89195bc96ae61a6f89d89837ddc7d1c3727181'},
+  {nazwa:'GC II Windows',galaz:'codex/one-grand-convergence-ii',sha:'dca63a2ada247df0494ab4f7a74e023295953299'},
+  {nazwa:'Athletics S6',galaz:'codex/world-athletics-s6',sha:'fc3ef774dc1dc3b320f429b6b53ccec52778cb0c'},
+  {nazwa:'Sieć ulic',galaz:'codex/astra-ulica-fabianka',sha:'e5aec621c2ead4311de9ca8bd875563817eb8316'},
+  {nazwa:'Visual Mirror Next M1',galaz:'codex/visual-mirror-next',sha:'ec88cc2752501a31355c6d9dd07a09c89f425e9c'},
   {nazwa:'GC II, tydzień i odnowienie kontekstu',galaz:'codex/one-grand-convergence-ii',sha:'215e9bb06b81ae2470ab91174380fdcc21ba2f45'},
   {nazwa:'Stadion S5',galaz:'codex/world-athletics-stadium',sha:'db94130203577ffb6b1eed1d24ee199cdff16148'},
   {nazwa:'Pracownia BM 1.0',galaz:'codex/astra-city-of-good-heritage',sha:'4dce608b289e4b12371a891b5d03d241d5156d23'},

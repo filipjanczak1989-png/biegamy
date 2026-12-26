@@ -437,6 +437,17 @@ async function api(typ,q){
   const start={sesja,rewizja,generacja}
   const foto=typ==='wyslijZdjecie'||typ==='heritage'&&q?.typ==='dodajFoto'||typ==='studioOs'&&['logo','zapiszScenariusz','dodajZdjecie','opublikujDokument','importProbny','zapiszMape','dopiszWejscia','zapiszPlanSily','kreatorKlubu'].includes(q?.typ)
   const r=await fetch(foto?'/v1/foto':'/v1',{signal:AbortSignal.timeout(foto?12000:DLUGIE.has(typ)?25000:4500),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ,q,sesja,rewizja})})
+  // Odmowa może przyjść z automatycznego zapisu przed kontrolą okresową.
+  // Nie zamykaj nowego konta po spóźnionej odpowiedzi z poprzedniej sesji.
+  if(r.status===401&&start.sesja===sesja&&start.generacja===generacja&&!blokada&&root.dataset.ekran==='World'){
+    wyczysc()
+    sesja=null
+    glosWorld=null
+    delete api.gablota
+    stan.textContent='Sesja wygasła. Zaloguj się na to samo konto i otwórz World. Na stadionie wybierz „Wznów zapis”, jeśli jest dostępny. Niepotwierdzony fragment może wymagać powtórzenia.'
+    przycisk(root,beta?'Zaloguj się':'Wybierz konto',wejscie)
+    dispatchEvent(new Event('one-wygasla'))
+  }
   // Odmowa bywa pytaniem: przy podobnym treningu serwer mówi, o który wpis chodzi.
   // Przy błędzie serwera przychodzi numer zgłoszenia (diagnostyka.mjs).
   if(!r.ok)throw Object.assign(Error(String(r.status)),[400,409,500].includes(r.status)||typ==='studioOs'?await r.json().catch(()=>({})):{})

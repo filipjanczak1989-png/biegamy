@@ -31,8 +31,8 @@ with tempfile.TemporaryDirectory() as dir,subprocess.Popen(['node','--no-warning
    p.on('response',odpowiedz)
    f=p.frame_locator('iframe[title=World]')
    def l(k):return f.locator('#'+k)
-   def wejdz():
-    p.goto(url)
+   def wejdz(powrot=False):
+    if not powrot:p.goto(url)
     p.get_by_text('Zawodnik 02',exact=True).first.click()
     p.get_by_text('World',exact=True).first.click()
     expect(l('ath')).to_be_enabled(timeout=40000)
@@ -58,7 +58,20 @@ with tempfile.TemporaryDirectory() as dir,subprocess.Popen(['node','--no-warning
      if zapisy:break
      p.wait_for_timeout(100)
     assert 0<zapisy[-1]['m']<100
-    wejdz()
+    wygasla='--wygasla' in sys.argv
+    if wygasla:
+     # Wymuszony HTTP 401 obejmuje tylko bieżący odczyt. Wznowienie korzysta z serwera.
+     def odmowa(route):
+      if route.request.post_data_json['typ']=='kontekst':route.fulfill(status=401,body='{}')
+      else:route.continue_()
+     p.route('**/v1',odmowa)
+     expect(p.locator('iframe[title=World]')).to_have_count(0,timeout=10000)
+     expect(p.locator('aside')).to_contain_text('Wznów zapis')
+     expect(p.locator('main')).not_to_contain_text('Zawodnik 02')
+     p.screenshot(path=out/'wygasla.png')
+     p.unroute('**/v1',odmowa)
+     p.get_by_role('button',name='Wybierz konto',exact=True).click()
+    wejdz(wygasla)
     l('athResume').click()
     expect(l('atkmh')).to_have_value('36')
     wznowiono=True

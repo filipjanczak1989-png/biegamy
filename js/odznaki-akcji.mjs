@@ -61,8 +61,11 @@
     img.src = src(id, duzy);
   }
 
+  // Współdzielimy wyłącznie format, bez dat ani danych uczestników.
+  var formatWarszawy;
   function dzienWaw(t) {
-    return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Warsaw", year: "numeric", month: "2-digit", day: "2-digit" }).format(t || new Date());
+    if (!formatWarszawy) formatWarszawy = new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Warsaw", year: "numeric", month: "2-digit", day: "2-digit" });
+    return formatWarszawy.format(t || new Date());
   }
   function dodajDni(d, n) { var x = new Date(d + "T12:00:00Z"); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
   /** Okno przyznawania: akcja wystartowała, dziś ∈ [start, koniec] (koniec null = trwa). Przed startem i po zamknięciu: false. */
