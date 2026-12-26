@@ -1,19 +1,20 @@
 """Trasa Dyrektora w prawdziwym Chromium: żywe laboratorium, jedno kliknięcie „Filip” i cały produkt po kolei. Trener, zawodnik, Wiesław,
 studio, Jezioro Świetlik i Miasto Dobra. Potem każdy ekran z menu: ma się otworzyć i nie pokazywać śladów maszyny, czyli surowych dat,
 ogonów po przecinku ani słów z kodu. Ludzie i treningi są zmyśleni, katalog jest tymczasowy. Żądanie poza ten komputer kończy próbę błędem.
-Część 2 to ten sam tydzień na wszystkich ekranach, Moje konto, cofnięta zgoda i usunięte konto. Bez argumentu idą obie: proba-trasy.py [1|2]"""
+Część 2 to ten sam tydzień na wszystkich ekranach, Moje konto, cofnięta zgoda i usunięte konto. Część 3 to jedna historia trzech osób, od
+powitania do restartu serwera. Bez argumentu idą wszystkie: proba-trasy.py [1|2|3]"""
 from datetime import datetime, timedelta
 from pathlib import Path
 from subprocess import Popen, PIPE, STDOUT
 from zoneinfo import ZoneInfo
 from playwright.sync_api import sync_playwright, expect
-import os, re, subprocess, sys, tempfile
+import json, os, re, subprocess, sys, tempfile
 
 GLOWNY = Path(__file__).resolve().parents[2]
 SLADY = re.compile(r'undefined|Invalid Date|\bNaN\b|\bnull\b|\[object|(?<![\d.])\d+[.,]\d{4,}|\b20\d\d-\d\d-\d\d\b|Nie udało się dokończyć')
 obce, bledy, wady = [], [], []
-CZESCI = sys.argv[1:] or ['1', '2']
-assert set(CZESCI) <= {'1', '2'}, CZESCI
+CZESCI = sys.argv[1:] or ['1', '2', '3']
+assert set(CZESCI) <= {'1', '2', '3'}, CZESCI
 teraz = datetime.now(ZoneInfo('Europe/Warsaw'))
 
 def foto(p, nazwa):
@@ -402,35 +403,278 @@ def tydzien_i_konto(b):
     bledy[przed:] = [x for x in bledy[przed:] if not spodziewane.search(x)]
     print('konto Eli usunięte, reszta bez zmian')
 
-with tempfile.TemporaryDirectory(prefix='one-trasa-', ignore_cleanup_errors=True) as tmp:
-    with Popen(['node', '--no-warnings', 'one/zywe/start.mjs'], cwd=GLOWNY, env={**os.environ, 'BM_ZYWE': tmp}, stdin=PIPE, stdout=PIPE, stderr=STDOUT, text=True, encoding='utf-8',
-               creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0)) as serwis:
-        try:
-            wydruk = []
-            for linia in serwis.stdout:
-                wydruk.append(linia.strip())
-                if linia.startswith('http://127.0.0.1:'):
-                    break
-            url = re.match(r'http://127\.0\.0\.1:\d+', wydruk[-1] if wydruk else '')
-            assert url, wydruk
-            url = url.group(0) + '/'
-            print('studio zbudowane')
-            with sync_playwright() as pw:
-                b = pw.chromium.launch(headless=True, executable_path=os.getenv('BM_CHROMIUM') or None, args=['--enable-unsafe-swiftshader'])
-                try:
-                    if '1' in CZESCI:
-                        trasa(b)
-                    if '2' in CZESCI:
-                        tydzien_i_konto(b)
-                finally:
-                    b.close()
-        finally:
-            serwis.stdin.close()
+def zajecia(p):
+    dzis(p)
+    p.locator('[data-drzwi=studio]').click()
+    gotowe(p)
+    p.locator('.studio-menu button').filter(has_text=re.compile('^Zajęcia$')).click()
+    gotowe(p)
+
+def zgub(p, typ):
+    """Serwer wykonuje polecenie, ale jego odpowiedź nie wraca. Tak wygląda przerwa w sieci w najgorszej chwili."""
+    zgubione = []
+    def trasa(r):
+        q = r.request.post_data_json or {}
+        if r.request.method == 'POST' and not zgubione and q.get('typ') == typ:
+            zgubione.append(r.fetch().status)
+            return r.abort()
+        return r.fallback()
+    p.route('**/v1', trasa)
+    return zgubione
+
+def plan_osoby(p, **q):
+    """Zaplanowane i wykonane jednostki z tego i następnego tygodnia."""
+    dalej = str((teraz + timedelta(days=7)).date())
+    return sorted((j for od in ({}, {'od': dalej}) for j in zrob(p, 'tydzienPlanu', {**q, **od})['jednostki']), key=lambda j: j['data'])
+
+def stan_calosci(a, t, r, zajecia_id):
+    """Wszystko, co historia zapisała, oczami trzech osób. Po restarcie ma być co do znaku takie samo."""
+    osoba = {k: zrob(a, k, {}) for k in ('historiaGry', 'treningi', 'mojKalendarz')}
+    return {**osoba, 'plan': plan_osoby(a), 'plan u trenera': plan_osoby(t, cel='ania'), 'dziennik u trenera': zrob(t, 'treningi', {'cel': 'ania'}),
+        'zajęcia w recepcji': next(z for z in zrob(r, 'studio', {})['zajecia'] if z['id'] == zajecia_id)['lista'],
+        'zajęcia u trenera': [w for w in zrob(t, 'mojKalendarz', {'od': str((teraz + timedelta(days=7)).date())})['wpisy'] if w['id'] == zajecia_id]}
+
+def historia(b, serwer):
+    """Jeden produkt, jedna historia: osiemnaście kroków z listy Dyrektora. Ania, jej trener Filip i Rita z recepcji. To, co zrobi jedna osoba,
+    następna zastaje na swoim ekranie. Po drodze trzy razy ginie odpowiedź serwera, a na końcu serwer pada bez pożegnania."""
+    krok = lambda nr, *t: print(nr + '.', *t, flush=True)
+    # 1 i 2. Centrum II czyta manifest wydania i otwiera One tym samym poleceniem, co ta próba.
+    m = subprocess.run(['node', '--no-warnings', 'one/convergence/manifest.mjs', '--json'], cwd=GLOWNY, capture_output=True, text=True, encoding='utf-8')
+    assert m.returncode == 0 and json.loads(m.stdout), m.stderr[:400]
+    krok('1-2', 'wydanie opisane, One otwarte')
+
+    # 3 i 4. Jedno kliknięcie i Ania jest u siebie. Wiesław jest na miejscu i mówi, co dziś ważne.
+    a = okno(b)
+    wejdz(a, 'Ania Jarzębina')
+    expect(a.locator('main h1').first).to_have_text('Mój tydzień')
+    witaj = a.locator('.s4-brief')
+    expect(witaj.locator('.w-postac')).to_have_attribute('data-stan', re.compile('^(?!blad).+'))
+    witaj.locator('summary').click()
+    odprawa = witaj.inner_text()
+    foto(a, 'historia-powitanie')
+
+    # 5 i 6. Plan dnia na ekranie, w planie i w rozmowie to ten sam plan.
+    dzisiejsze = [j for j in plan_osoby(a) if j['data'] == str(teraz.date()) and j['stan'] != 'odpoczynek']
+    km_przed = liczba(kafel(a, 'Cel tygodnia').split('\n')[1])
+    otworz(a, 'Wiesław')
+    odp = pytaj(a, 'Co mam dziś w planie?')
+    for j in dzisiejsze:
+        assert j['typ'].lower() in odp.lower() and j['typ'].lower() in odprawa.lower(), (j, odprawa, odp)
+    assert dzisiejsze or 'nie masz' in odp.lower() or 'odpocz' in odp.lower(), odp
+    ostatni = pytaj(a, 'Przeanalizuj mój ostatni trening')
+    assert re.search(r'\d+(,\d+)? km', ostatni), ostatni
+    krok('3-6', 'powitanie, plan dnia i pytanie o trening ·', ', '.join(j['typ'] for j in dzisiejsze) or 'dzień bez treningu')
+
+    # 7 i 8. World: cały odcinek, 800 m do mety.
+    gier = zrob(a, 'historiaGry', {})
+    dzis(a)
+    a.locator('[data-drzwi=jezioro]').click()
+    gra = a.frame_locator('iframe[title=World]')
+    gra.locator('#start:not([disabled])').wait_for(timeout=90000)
+    gra.locator('#start').click()
+    gra.locator('[data-akcja=bieg]').click(delay=60)
+    # Klawisz „+” podnosi cel do 22 km/h, więc odcinek trwa dwie minuty, a nie cztery.
+    for _ in range(12):
+        a.keyboard.press('+')
+    przebieg = biegnij(a, gra, 800, 720)
+    expect(gra.locator('#kartka')).to_contain_text('Meta', timeout=20000)
+    punkty = int(liczba(re.search(r'([\d\s]+) pkt', gra.locator('#info').inner_text()).group(1)))
+    foto(a, 'historia-meta')
+    krok('7-8', 'World, cały odcinek ·', przebieg, '·', punkty, 'pkt')
+
+    # 9 i 10. Powrót przyciskiem One. Karta mówi, że to wynik gry.
+    a.get_by_role('button', name=re.compile('^Wróć')).first.click()
+    gotowe(a)
+    karta = a.locator('.s4-powrot')
+    expect(karta).to_contain_text('wynik z gry')
+    assert '800 m wirtualnie' in karta.inner_text() and str(punkty) + ' pkt' in karta.inner_text(), karta.inner_text()
+    foto(a, 'historia-powrot')
+    # 11. Wiesław komentuje te same liczby.
+    otworz(a, 'Wiesław')
+    o_grze = pytaj(a, 'Jak mi poszło w World?')
+    assert '800 m wirtualnie' in o_grze and str(punkty) in o_grze and 'dziennika' in o_grze, (punkty, o_grze)
+    # 12. Historia World urosła o ten jeden wynik, a prawdziwe kilometry stoją w miejscu.
+    teraz_gier = zrob(a, 'historiaGry', {})
+    assert teraz_gier[-1]['metry'] == 800 and teraz_gier[-1]['punkty'] == punkty and teraz_gier != gier, teraz_gier[-3:]
+    dzis(a)
+    assert abs(liczba(kafel(a, 'Cel tygodnia').split('\n')[1]) - km_przed) < .02, 'gra nie dokłada kilometrów'
+    krok('9-12', 'wynik gry wrócił do One, Wiesław mówi te same liczby, dziennik ich nie liczy')
+
+    # 10 i 12 na prawdziwym treningu. Odpowiedź na zapis ginie: formularz zostaje, a drugi zapis tego samego biegu nie robi drugiego wpisu.
+    start = teraz - timedelta(minutes=95)
+    inny_tydzien = start.date().isocalendar()[:2] != teraz.date().isocalendar()[:2]
+    wpisow = zrob(a, 'treningi', {})['ile']
+    a.locator('.importy > .reczny > summary').click()
+    f = a.locator('.importy > .reczny')
+    f.locator('[data-pole=dystans]').fill('6.2')
+    f.locator('input[type=date]').fill(start.strftime('%Y-%m-%d'))
+    f.locator('input[type=time]').fill(start.strftime('%H:%M'))
+    f.get_by_label('Czas (minuty)').fill('34')
+    # Bieg spoza planu dostaje rodzaj od razu. Inaczej forma zniknęłaby z ekranu do czasu uzupełnienia dziennika.
+    f.locator('[data-pole=rodzaj]').select_option('Spokojny')
+    klik(a, 'Sprawdź bieg')
+    zgubione = zgub(a, 'zapiszReczny')
+    klik(a, 'Zapisz bieg ręczny')
+    if a.get_by_role('button', name='To osobny trening, zapisz go').count():
+        klik(a, 'To osobny trening, zapisz go')
+    expect(a.locator('body > aside')).to_contain_text('nie wiem, czy to się zapisało')
+    assert zgubione == [200], zgubione
+    assert f.locator('[data-pole=dystans]').input_value() == '6.2', 'wpisane dane zostają na ekranie'
+    klik(a, 'Zapisz bieg ręczny')
+    expect(a.locator('body > aside')).to_contain_text('Ten bieg jest już w dzienniku')
+    dziennik = zrob(a, 'treningi', {})
+    assert dziennik['ile'] == wpisow + 1, 'jeden bieg to jeden wpis'
+    assert [w['rodzaj'] for w in dziennik['wpisy'] if w['metry'] == 6200 and w['czas'] == 2040][:1] == ['Spokojny'], dziennik['wpisy'][:2]
+    dzis(a)
+    km_po = liczba(kafel(a, 'Cel tygodnia').split('\n')[1])
+    if not inny_tydzien:
+        assert abs(km_po - km_przed - 6.2) < .02, (km_przed, km_po)
+    otworz(a, 'Wiesław')
+    analiza = pytaj(a, 'Przeanalizuj mój ostatni trening')
+    assert '6,2 km' in analiza and '34:00' in analiza and '5:29/km' in analiza, analiza
+    tydzien = ten_sam_tydzien(a)
+    krok('10 i 12', 'prawdziwy trening zapisany raz mimo zgubionej odpowiedzi · tydzień', tydzien['km'], 'km na każdym ekranie')
+
+    # 13. Trener widzi ten sam trening, bo Ania mu go pokazuje.
+    t = okno(b)
+    wejdz(t, 'Filip', 'Trener')
+    oczami_trenera(t, 'Ania Jarzębina', tydzien)
+    t.locator('section[data-osoba]').filter(has_text='Ania Jarzębina').first.locator('button').filter(has_text=re.compile('^Dziennik$')).first.click()
+    gotowe(t)
+    wpis = t.locator('main').inner_text()
+    assert '6,2 km' in wpis and '34:00' in wpis, wpis[:900]
+    # 14. Rozmawia o niej z Wiesławem i prosi o krótszy długi bieg. Propozycja jest o Ani i niczego jeszcze nie zmienia.
+    klik(t, 'Zapytaj Wiesława o zawodnika')
+    odp = pytaj(t, 'Przeanalizuj ostatni trening')
+    assert '6,2 km' in odp and '34:00' in odp, odp
+    dlugi = next(j for j in plan_osoby(a) if j['typ'] == 'Długi bieg' and j['stan'] == 'zaplanowany')
+    cel = 9500 if dlugi['metry'] != 9500 else 9000
+    slowa = str(cel / 1000).replace('.', ',')
+    slowa = slowa.removesuffix(',0')
+    kiedy = datetime.fromisoformat(dlugi['data'])
+    odp = pytaj(t, 'Skróć długi bieg ' + kiedy.strftime('%d.%m') + ' do ' + slowa + ' km')
+    propozycja = t.locator('[data-propozycja=zmien-dystans]')
+    expect(propozycja).to_have_count(1)
+    expect(propozycja).to_contain_text(re.compile('Ania Jarzębina', re.I))
+    expect(propozycja).to_contain_text('do ' + slowa + ' km')
+    foto(t, 'historia-propozycja')
+    assert next(j for j in plan_osoby(a) if j['id'] == dlugi['id'])['metry'] == dlugi['metry'], 'propozycja nie zmienia planu'
+    # 15. „Zatwierdź” ze zgubioną odpowiedzią. Zmiana jest jedna i jest w planie Ani.
+    wersja = lambda: zrob(a, 'tydzienPlanu', {})['wersja']
+    propozycja.get_by_role('button', name='Zatwierdź', exact=True).click()
+    gotowe(t)
+    expect(t.locator('[data-propozycja=zmien-dystans]')).to_have_count(0)
+    po = next(j for j in plan_osoby(a) if j['id'] == dlugi['id'])
+    assert (po['metry'], po['data'], po['typ']) == (cel, dlugi['data'], 'Długi bieg'), po
+    otworz(a, 'Wiesław')
+    odp = pytaj(a, 'Kiedy mam długi bieg?')
+    assert slowa + ' km' in odp, odp
+    krok('13-15', 'trener widzi trening, zmiana zatwierdzona i jest w planie Ani:', dlugi['metry'], '->', cel, 'm')
+
+    # 16. Ania zapisuje się na zajęcia trenera. Odpowiedź ginie, „Sprawdź teraz” pokazuje prawdę: miejsce jest i jest jedno.
+    zajecia(a)
+    wiersz = a.locator('.studio-lista li').filter(has_text='prowadzi Filip').filter(has=a.get_by_role('button', name='Zapisz mnie', exact=True)).first
+    nazwa = wiersz.locator('b').first.inner_text()
+    wolne = int(re.search(r'wolne (\d+)', wiersz.inner_text()).group(1))
+    zgubione = zgub(a, 'zapiszMnie')
+    wiersz.get_by_role('button', name='Zapisz mnie', exact=True).click()
+    gotowe(a)
+    assert zgubione == [200], zgubione
+    klik(a, 'Sprawdź teraz')
+    wiersz = a.locator('.studio-lista li').filter(has_text=nazwa).filter(has_text='masz miejsce')
+    expect(wiersz).to_have_count(1)
+    expect(wiersz).to_contain_text('wolne ' + str(wolne - 1))
+    foto(a, 'historia-zapis')
+    # 17. Recepcja widzi Anię na liście, trener widzi ją u siebie, Ania ma te zajęcia w kalendarzu.
+    r = okno(b)
+    wejdz(r, 'Rita Wrona')
+    grafik = [z for z in zrob(r, 'studio', {})['zajecia'] if z.get('data') and z['nazwa'] in nazwa and z['data'] >= str(teraz.date()) and 'ania' in z['lista']]
+    assert len(grafik) == 1 and grafik[0]['lista'].count('ania') == 1, grafik
+    grafik = grafik[0]
+    for p, kto in ((r, 'recepcja'), (t, 'trener')):
+        dzis(p)
+        p.locator('[data-drzwi=studio]').first.click()
+        gotowe(p)
+        p.locator('.studio-menu button').filter(has_text=re.compile('^Kalendarz$')).first.click()
+        gotowe(p)
+        if datetime.fromisoformat(grafik['data']).date().isocalendar()[:2] != teraz.date().isocalendar()[:2]:
+            klik(p, 'Następny tydzień')
+        p.locator('.studio-ekran button').filter(has_text=grafik['nazwa']).first.click()
+        gotowe(p)
+        expect(p.locator('.studio-ekran')).to_contain_text('Ania Jarzębina')
+        foto(p, 'historia-lista-' + kto)
+    w = {'od': grafik['data']}
+    assert [x['id'] for x in zrob(a, 'mojKalendarz', w)['wpisy'] if x['id'] == grafik['id']] == [grafik['id']]
+    krok('16-17', 'jedno miejsce na', grafik['nazwa'], grafik['data'], '· widzi je recepcja, trener i Ania')
+
+    # 18. Nagły koniec serwera i start na tych samych danych.
+    przed, przed_tydzien = stan_calosci(a, t, r, grafik['id']), tydzien
+    adres = url
+    for p in (a, t, r):
+        p.context.close()
+    serwer.zabij()
+    serwer.postaw()
+    a, t, r = okno(b), okno(b), okno(b)
+    wejdz(a, 'Ania Jarzębina')
+    wejdz(t, 'Filip', 'Trener')
+    wejdz(r, 'Rita Wrona')
+    po = stan_calosci(a, t, r, grafik['id'])
+    for k in przed:
+        assert przed[k] == po[k], ('po restarcie inne: ' + k, przed[k], po[k])
+    assert ten_sam_tydzien(a) == przed_tydzien, 'tydzień po restarcie'
+    otworz(a, 'Wiesław')
+    expect(a.locator('main')).to_contain_text('Kiedy mam długi bieg?')
+    o_grze = pytaj(a, 'Jak mi poszło w World?')
+    assert '800 m wirtualnie' in o_grze and str(punkty) in o_grze, o_grze
+    krok('18', 'po nagłym końcu i nowym starcie wszystko jest takie samo ·', len(przed), 'zestawień')
+
+class Serwer:
+    """Żywe studio w osobnym procesie, na tym samym katalogu. zabij() to nagły koniec, jak odcięty prąd: bez pożegnania i bez zapisu w ostatniej chwili."""
+    def __init__(self, katalog):
+        self.katalog, self.proces = katalog, None
+    def postaw(self):
+        global url
+        self.proces = Popen(['node', '--no-warnings', 'one/zywe/start.mjs'], cwd=GLOWNY, env={**os.environ, 'BM_ZYWE': self.katalog}, stdin=PIPE, stdout=PIPE, stderr=STDOUT, text=True, encoding='utf-8',
+                            creationflags=getattr(subprocess, 'CREATE_NO_WINDOW', 0))
+        wydruk = []
+        for linia in self.proces.stdout:
+            wydruk.append(linia.strip())
+            if linia.startswith('http://127.0.0.1:'):
+                break
+        adres = re.match(r'http://127\.0\.0\.1:\d+', wydruk[-1] if wydruk else '')
+        assert adres, wydruk
+        url = adres.group(0) + '/'
+    def zabij(self):
+        self.proces.kill()
+        self.proces.wait(20)
+    def zamknij(self):
+        if self.proces.poll() is None:
+            self.proces.stdin.close()
             try:
-                serwis.wait(20)
+                self.proces.wait(20)
             except subprocess.TimeoutExpired:
-                serwis.kill()
+                self.proces.kill()
+
+with tempfile.TemporaryDirectory(prefix='one-trasa-', ignore_cleanup_errors=True) as tmp:
+    serwer = Serwer(tmp)
+    try:
+        serwer.postaw()
+        print('studio zbudowane')
+        with sync_playwright() as pw:
+            b = pw.chromium.launch(headless=True, executable_path=os.getenv('BM_CHROMIUM') or None, args=['--enable-unsafe-swiftshader'])
+            try:
+                if '1' in CZESCI:
+                    trasa(b)
+                if '2' in CZESCI:
+                    tydzien_i_konto(b)
+                if '3' in CZESCI:
+                    historia(b, serwer)
+            finally:
+                b.close()
+    finally:
+        serwer.zamknij()
 assert not obce, obce
 assert not bledy, bledy
 assert not wady, wady
-print('Trasa Dyrektora przeszła: ' + ' oraz '.join({'1': 'trener, zawodnik, Wiesław, bieg, studio, jezioro i miasto w jednym produkcie', '2': 'jeden tydzień na wszystkich ekranach, cofnięta zgoda i usunięte konto'}[c] for c in CZESCI))
+print('Trasa Dyrektora przeszła: ' + ' oraz '.join({'1': 'trener, zawodnik, Wiesław, bieg, studio, jezioro i miasto w jednym produkcie', '2': 'jeden tydzień na wszystkich ekranach, cofnięta zgoda i usunięte konto',
+    '3': 'osiemnaście kroków jednej historii od powitania do restartu serwera'}[c] for c in CZESCI))
