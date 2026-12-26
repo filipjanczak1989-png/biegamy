@@ -12,7 +12,7 @@ async function png(plik,max=640){
 export function wizytowka(n,p,w){
   if(w.opis)n.el(p,'p',w.opis,'duze')
   if(w.zdjecia.length){const g=n.el(p,'div','','studio-galeria');for(const z of w.zdjecia){const f=n.el(g,'figure'),i=n.el(f,'img');i.src=z.obraz;i.alt=z.podpis;n.el(f,'figcaption',z.podpis)}}
-  for(const l of w.lokalizacje){n.el(p,'h3',l.nazwa);n.el(p,'p',[l.adres,l.otwarte.map((g,i)=>g?DNI[i]+' '+[g[0],g[1]].map(m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')).join('–'):null).filter(Boolean).join(', ')].filter(Boolean).join(' · '))}
+  for(const l of w.lokalizacje){n.el(p,'h3',l.nazwa);n.el(p,'p',[l.adres,l.otwarte.every(g=>g&&g[0]===0&&g[1]===1440)?'czynne całą dobę':l.otwarte.map((g,i)=>g?DNI[i]+' '+[g[0],g[1]].map(m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')).join('–'):null).filter(Boolean).join(', ')].filter(Boolean).join(' · '))}
   if(w.telefon||w.email||w.strona)n.el(p,'p',[w.telefon,w.email,w.strona].filter(Boolean).join(' · '))
 }
 export async function klub(n,m){

@@ -107,6 +107,13 @@
 :root main .s4-kontakt:before{content:"";width:34px;height:34px;border-radius:50%;background:#fb8543 url(/media/czeslaw.webp) 50% 20%/cover}
 :root main .studio-gora .s4-kontakt{margin-left:auto}
 :root main .studio-gora{flex-wrap:wrap}
+/* „Wróć” jest odnośnikiem w obu motywach, a na telefonie nagłówek studia mieści się w jednym rzędzie: nazwa się zwija, a Wiesław zostaje twarzą. */
+:root:has(#ds-jasny:checked) main .studio-gora .studio-wroc{background:none;border-color:transparent;color:var(--zar)}
+@media(max-width:700px){
+ :root main .studio-gora{flex-wrap:nowrap;gap:10px}
+ :root main .studio-gora strong{flex:1;min-width:0;font-size:16px;line-height:1.25;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+ :root main .studio-gora .s4-kontakt{flex:none;gap:0;padding:4px;font-size:0;border-radius:50%}
+}
 :root body main button.s4-mobile{display:none}
 :root body main .s4-podium{display:grid;grid-template-columns:1fr minmax(160px,35%);align-items:end;gap:20px;margin-block:18px;padding:clamp(20px,4vw,70px);border:0;border-radius:20px;background:linear-gradient(90deg,#09090af5,#09090a66),url(media/ruch.webp) center/cover}
 :root body main .s4-podium :is(h2,p,small,label){color:white}

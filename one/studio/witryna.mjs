@@ -17,7 +17,7 @@ export function witrynaStudia(db,{zegar,dziennik,obiekt,karnety,produkt}){
   const zdjecia=org=>db.prepare('SELECT id,podpis,obraz FROM studio_zdjecia WHERE org=? ORDER BY czas').all(org).map(z=>({id:z.id,podpis:z.podpis,obraz:'data:image/png;base64,'+Buffer.from(z.obraz).toString('base64')}))
   const wydarzenia=k=>db.prepare('SELECT * FROM studio_wydarzenia WHERE org=? AND dzien>=? ORDER BY dzien,godzina').all(k.org,dzis()).map(w=>{const l=db.prepare('SELECT konto FROM studio_wydarzenia_osoby WHERE org=? AND wydarzenie=?').all(k.org,w.id);return {id:w.id,nazwa:w.nazwa,opis:w.opis,lokalizacja:w.lokalizacja,dzien:w.dzien,godzina:obiekt.naGodzine(w.godzina),miejsc:w.miejsc,zapisanych:l.length,odwolane:!!w.odwolane,...(k.kim==='Z'?{jestem:l.some(x=>x.konto===k.konto)}:{})}})
   const polecenia={
-    witryna:['WMRATZK',null,(k,q)=>{
+    witryna:['WMRATZKS',null,(k,q)=>{
       pola(q)
       const l=obiekt.lokalizacje(k.org).filter(x=>!x.zamknieta)
       return {...dane(k.org),marka:produkt.widokMarki(k),zdjecia:zdjecia(k.org),lokalizacje:l.map(x=>({nazwa:x.nazwa,adres:x.adres,otwarte:x.otwarte})),wydarzenia:wydarzenia(k),dokumenty:obowiazujace(k.org).map(d=>({rodzaj:d.rodzaj,nazwa:DOKUMENTY[d.rodzaj],nr:d.nr,od:d.od}))}
@@ -46,7 +46,7 @@ export function witrynaStudia(db,{zegar,dziennik,obiekt,karnety,produkt}){
     }],
     usunZdjecie:['WA','marka',(k,q)=>{pola(q,'id');wymagaj(db.prepare('DELETE FROM studio_zdjecia WHERE org=? AND id=?').run(k.org,String(q.id)).changes,404);return true}],
     // Opublikowanej wersji nie da się zmienić. Nowa treść to nowy numer i nowa akceptacja.
-    dokumentStudia:['WMRATZK',null,(k,q)=>{pola(q,'rodzaj','nr');const d=q.nr===undefined?obowiazujace(k.org).find(x=>x.rodzaj===q.rodzaj):db.prepare('SELECT * FROM studio_dokumenty WHERE org=? AND rodzaj=? AND nr=?').get(k.org,String(q.rodzaj),liczba(q.nr,1,9999));wymagaj(d,404);return {rodzaj:d.rodzaj,nazwa:DOKUMENTY[d.rodzaj],nr:d.nr,od:d.od,tresc:d.tresc}}],
+    dokumentStudia:['WMRATZKS',null,(k,q)=>{pola(q,'rodzaj','nr');const d=q.nr===undefined?obowiazujace(k.org).find(x=>x.rodzaj===q.rodzaj):db.prepare('SELECT * FROM studio_dokumenty WHERE org=? AND rodzaj=? AND nr=?').get(k.org,String(q.rodzaj),liczba(q.nr,1,9999));wymagaj(d,404);return {rodzaj:d.rodzaj,nazwa:DOKUMENTY[d.rodzaj],nr:d.nr,od:d.od,tresc:d.tresc}}],
     opublikujDokument:['W',null,(k,q)=>{
       pola(q,'rodzaj tresc od nr')
       zListy(q.rodzaj,Object.keys(DOKUMENTY))

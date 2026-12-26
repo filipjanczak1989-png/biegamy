@@ -1,4 +1,4 @@
-"""Flagship Studio w prawdziwym Chromium: jedno polecenie startu, wejście jako właścicielka, manager, technik, trenerka i klientka
+"""Flagship Studio w prawdziwym Chromium: jedno polecenie startu, wejście w każdej z dziewięciu ról, od właścicielki po klientkę,
 do pełnej siłowni z ruchem na żywo. BM_FLAGSHIP: gotowy katalog, inaczej próba buduje klub od zera (półtorej minuty)."""
 from pathlib import Path
 from subprocess import Popen, PIPE, STDOUT
@@ -17,6 +17,8 @@ def okno(b, url, szer, wys):
     k.route('**/*', lambda r: r.continue_() if r.request.url.startswith(('http://127.0.0.1:', 'data:', 'blob:')) else (obce.append(r.request.url), r.abort()))
     p = k.new_page()
     p.on('pageerror', lambda e: obce.append(str(e)))
+    # Pozycja w menu, której serwer tej roli odmawia, jest martwym wejściem.
+    p.on('response', lambda r: obce.append(str(r.status) + ' ' + (r.request.post_data or '')[:120]) if r.status >= 400 and '/v1' in r.url else None)
     p.obce = obce
     return p
 
@@ -92,7 +94,8 @@ def main():
                         P.klik(w, 'Pokaż, co powstanie')
                         expect(w.get_by_role('heading', name='Powstanie')).to_be_visible()
                         przejdz(w, 'wlascicielka')
-                        for kto, klucz, przycisk, rozmiar in [('Maks', 'manager', 'Studio OS', (1360, 900)), ('Sewer', 'technik', 'Studio OS', (1360, 900)), ('Fela', 'ksiegowosc', 'Studio OS', (1360, 900)), ('Lena', 'trenerka', 'Zajęcia w studiu', (1360, 900)), ('Ola', 'klientka', 'Moje studio', (390, 844))]:
+                        for kto, klucz, przycisk, rozmiar in [('Maks', 'manager', 'Studio OS', (1360, 900)), ('Ada', 'administratorka', 'Studio OS', (1360, 900)), ('Rita', 'recepcja', 'Studio OS', (1360, 900)), ('Sewer', 'technik', 'Studio OS', (1360, 900)), ('Fela', 'ksiegowosc', 'Studio OS', (1360, 900)),
+                                                          ('Lena', 'trenerka', 'Zajęcia w studiu', (1360, 900)), ('Pola', 'instruktorka', 'Zajęcia w studiu', (1360, 900)), ('Ola', 'klientka', 'Moje studio', (390, 844))]:
                             przejdz(wejdz(b, url, kto, przycisk, *rozmiar), klucz)
                     finally:
                         b.close()

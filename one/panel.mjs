@@ -91,7 +91,7 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
     biegi=d.tydzien.biegowy.map(lista=>lista.map(planKalendarza))
   }
   const opis=el(root,'p',gra?LABORATORIUM?.World?'':'Tylko wirtualne punkty. Bez kilometrów sportowych i charytatywnych.':
-    tydzien?'Plan zatwierdzony · dystanse zaplanowane przez trenera. Tylko odczyt.':
+    tydzien?'Plan zatwierdzony · dystanse zaplanowane przez trenera. Tylko odczyt.'+(beta?' Starty, zajęcia i rezerwacje ze studia są w „Plan i wykonanie”.':''):
     'Osobne dane demonstracyjne Next. Kamera, mikrofon i połączenia zewnętrzne są wyłączone.')
   opis.setAttribute('role','status')
   const okno=el(root,'iframe'),motyw=document.querySelector('#ds-jasny')
