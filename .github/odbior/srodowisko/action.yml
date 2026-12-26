@@ -27,4 +27,4 @@ runs:
     - name: Kontrola środowiska
       shell: bash
       working-directory: badany
-      run: sudo -E env "PATH=$PATH" HOME=/root node one/odbior-srodowisko.mjs
+      run: sudo env "PATH=$PATH" HOME=/root TZ="$TZ" BM_CHROMIUM="$BM_CHROMIUM" node one/odbior-srodowisko.mjs

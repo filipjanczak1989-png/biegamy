@@ -29,7 +29,7 @@ env:
 
 jobs:
   numer:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     outputs:
       sha: ${{ steps.b.outputs.sha }}
       odbior: ${{ steps.b.outputs.odbior }}
@@ -47,7 +47,7 @@ jobs:
   odbior:
     needs: numer
     if: needs.numer.outputs.odbior == 'true'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 330
     steps:
       - uses: actions/checkout@v4
@@ -61,7 +61,7 @@ jobs:
       - uses: ./narzedzia/.github/odbior/srodowisko
       - name: Wszystkie bramki wydania
         working-directory: badany
-        run: sudo -E env "PATH=$PATH" HOME=/root node one/convergence/kandydat.mjs --logi "$RUNNER_TEMP/logi"
+        run: sudo env "PATH=$PATH" HOME=/root TZ="$TZ" BM_CHROMIUM="$BM_CHROMIUM" node one/convergence/kandydat.mjs --logi "$RUNNER_TEMP/logi"
       - if: ${{ !cancelled() }}
         run: sudo chmod -R a+rX "$RUNNER_TEMP/logi"
       - uses: actions/upload-artifact@v4
@@ -75,7 +75,7 @@ jobs:
     needs: numer
     if: needs.numer.outputs.usterki != '[]'
     name: usterki ${{ matrix.nr }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 330
     strategy:
       fail-fast: false
@@ -94,7 +94,7 @@ jobs:
       - name: Zestaw celowych błędów
         run: |
           mkdir -p "$RUNNER_TEMP/logi"
-          sudo -E env "PATH=$PATH" HOME=/root node narzedzia/.github/odbior/zestaw.mjs "$PWD/badany" ${{ matrix.nr }} "$RUNNER_TEMP/logi/zestaw-${{ matrix.nr }}.log"
+          sudo env "PATH=$PATH" HOME=/root TZ="$TZ" BM_CHROMIUM="$BM_CHROMIUM" node narzedzia/.github/odbior/zestaw.mjs "$PWD/badany" ${{ matrix.nr }} "$RUNNER_TEMP/logi/zestaw-${{ matrix.nr }}.log"
       - if: ${{ !cancelled() }}
         run: sudo chmod -R a+rX "$RUNNER_TEMP/logi"
       - uses: actions/upload-artifact@v4
