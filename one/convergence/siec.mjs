@@ -58,7 +58,8 @@ export async function izolowane(polecenie,{chrome=process.env.BM_CHROMIUM,dozwol
   const zabij=()=>{try{process.kill(-proces.pid,'SIGKILL')}catch{}}
   const koniec=()=>process.exit(1)
   try{
-    proces=spawn(polecenie[0],polecenie.slice(1),{stdio:'inherit',detached:true,env:{...process.env,...env,BM_CHROMIUM:opakowanie,PATH:dir+':'+process.env.PATH}})
+    // Skrypt, który wczytuje sąsiedni, zostawiał w kopii __pycache__. Dawny test o końcach linii ogląda każdy plik na dysku i zatrzymywał przez to następny odbiór.
+    proces=spawn(polecenie[0],polecenie.slice(1),{stdio:'inherit',detached:true,env:{...process.env,PYTHONDONTWRITEBYTECODE:'1',...env,BM_CHROMIUM:opakowanie,PATH:dir+':'+process.env.PATH}})
     process.on('exit',zabij)
     for(const s of ['SIGINT','SIGTERM'])process.on(s,koniec)
     zegar=setTimeout(()=>{przerwana=true;zabij()},limit)

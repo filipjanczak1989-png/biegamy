@@ -95,6 +95,11 @@ test('polecenie pod izolacją: ruch na zewnątrz jest odnotowany, lokalny omija 
   const poNazwie=await izolowane(['sh','-c','chromium '+lokalny.address().port],{chrome:atrapa})
   assert.equal(poNazwie.kod,0)
   assert.deepEqual(poNazwie.nieoczekiwane,[{host:'cdn.jsdelivr.net',ile:1,rodzaj:'nieoczekiwany'}])
+  // Próba w Pythonie, która wczytuje sąsiedni skrypt, niczego nie zostawia w badanej kopii.
+  writeFileSync(join(dir,'sasiad.py'),'x=1\n')
+  writeFileSync(join(dir,'proba.py'),'import sasiad\n')
+  assert.equal((await izolowane(['python3',join(dir,'proba.py')],{chrome:atrapa})).kod,0)
+  assert.ok(!existsSync(join(dir,'__pycache__')))
 })
 
 test('lista prób pod izolacją obejmuje One, Heritage i Control Center',()=>{
