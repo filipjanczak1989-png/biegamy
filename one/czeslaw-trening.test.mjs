@@ -48,6 +48,33 @@ test('bieg spoza planu porównuje się z wcześniejszymi tego samego rodzaju, a 
   assert.match(fakty(w),/^Spokojny bieg z 2026-12-14: 6 km, 34:00, 5:40\/km\. Nie było go w planie\. Poprzedni taki trening \(2026-12-10\): 5:50\/km\. Ten o 10 s\/km szybszy\.$/)
 })
 
+test('ostatni bieg to bieg, a ostatni trening to to, co było ostatnie: mobilność po bieganiu nie zasłania biegu',async t=>{
+  const {s,ania,pyta}=await dziennik(t)
+  await s.ok('zapiszAktywnosc',{id:id(76),wersja:0,rodzaj:'Joga i mobilność',dzien:przed(1),minuty:15,metry:null},ania)
+  const jeszcze=await pyta('Jak poszedł dzisiejszy bieg?')
+  assert.match(jeszcze.tresc,/Dzisiejszego biegu nie ma jeszcze w dzienniku, więc mówię o ostatnim zapisanym\./)
+  assert.match(jeszcze.tresc,/Rytmy z 2026-12-25/)
+  await s.ok('zapiszAktywnosc',{id:id(77),wersja:0,rodzaj:'Joga i mobilność',dzien:DZIS,minuty:20,metry:null},ania)
+  assert.match(fakty(await pyta('Przeanalizuj mój ostatni trening')),/^Joga i mobilność z 2026-12-26/)
+  for(const p of ['Przeanalizuj mój ostatni bieg','Jak poszedł mój ostatni bieg?','Oceń moje ostatnie bieganie']){
+    const w=await pyta(p)
+    zdrowa(w,p)
+    assert.match(fakty(w),/^Rytmy z 2026-12-25: 6,5 km/,p+': '+w.tresc)
+  }
+  const dzis=await pyta('Jak poszedł dzisiejszy bieg?')
+  zdrowa(dzis,'dziś')
+  assert.match(dzis.tresc,/nie widzę biegu, jest za to inny trening/)
+  assert.match(dzis.tresc,/Joga i mobilność/)
+})
+
+test('kto nie ma ani jednego biegu, słyszy to wprost',async t=>{
+  const x=await swiat(t,{teraz:Date.parse(DZIS+'T09:00:00Z'),srodowisko:{beta:'Zamknięta Beta'}}),ania=await x.wejdz('ania')
+  await x.s.ok('zapiszAktywnosc',{id:id(78),wersja:0,rodzaj:'Rower',dzien:DZIS,minuty:60,metry:20000},ania)
+  const w=await x.s.ok('czeslaw',{tekst:'Przeanalizuj mój ostatni bieg',miejsce:'ogolne'},ania)
+  zdrowa(w,'bez biegu')
+  assert.match(w.tresc,/^W jedynym wpisie nie widzę biegu\. Ostatni wpis: 2026-12-26, Rower/)
+})
+
 test('różnica w zdaniu zgadza się z liczbami, które stoją obok: człowiek odejmie to samo i wyjdzie mu to samo',async t=>{
   const {pyta}=await dziennik(t),sek=x=>{const [m,s]=x.split(':').map(Number);return m*60+s}
   let sprawdzone=0

@@ -35,6 +35,11 @@ const mediana=l=>l.toSorted((a,b)=>a-b)[l.length>>1]
 // Paczka jest jedna na stronę, a wariant, który raz się nie udał albo był za wolny, nie wraca na żadnym następnym ekranie.
 let zPaczki=null,karta=null
 const odpadly=new Set,PROG={full:26,lite:40}
+// Kto zjechał poza okno albo mignął krócej niż jedna klatka, znika bez żadnego zdarzenia. Dlatego każda nowa postać sprawdza wszystkie poprzednie,
+// a sekundę później jeszcze raz, razem z sobą. Moduł z paczki żyje więc najwyżej sekundę dłużej niż jego ekran.
+const zyja=new Set
+let porzadek=0
+function sprzataj(){for(const x of [...zyja])x()}
 
 // miejsce: element, w którym stoi postać. Zwraca {element, stan, usta, mow, zwolnij}. Wywołania przed wczytaniem rysunku są pamiętane.
 export function postac(miejsce,{kadr='portret',powierzchnia='one',rozmiar=160}={}){
@@ -47,7 +52,7 @@ export function postac(miejsce,{kadr='portret',powierzchnia='one',rozmiar=160}={
   const mniej=globalThis.matchMedia?.('(prefers-reduced-motion: reduce)')
   const wydanie=doc.documentElement?.dataset?.postac??null
   let zywa=null,pokazany=null,kolejka=0
-  let teraz='spoczynek',usta=null,mowi=false,czesci=null,zastepstwo=null,zwolniona=false,powrot=0,widoczna=true,obserwator=null,byla=false
+  let teraz='spoczynek',usta=null,mowi=false,czesci=null,zastepstwo=null,zwolniona=false,powrot=0,widoczna=true,obserwator=null,byla=false,czeka=false
   // Ekran bywa składany poza stroną i wstawiany gotowy. Postać znika dopiero wtedy, gdy była na stronie i już jej tam nie ma.
   const odeszla=()=>{byla||=ramka.isConnected;return byla&&!ramka.isConnected}
   const jest=()=>wydanie===null?{lite:true,static:true}:{full:!!zPaczki?.full&&!odpadly.has('full'),lite:!!zPaczki?.lite&&!odpadly.has('lite'),static:true}
@@ -94,6 +99,9 @@ export function postac(miejsce,{kadr='portret',powierzchnia='one',rozmiar=160}={
     if(zPaczki.full&&karta===null)karta=widok.kartaGraficzna()??''
     const w=jaki()
     if(zwolniona||nr!==kolejka)return
+    if(odeszla())return zwolnij()
+    // Ekran składany poza stroną: moduł rusza dopiero, gdy ekran na niej stanie.
+    if(!ramka.isConnected){czeka=true;return}
     if(w==='text'||zywa?.rodzaj===w)return narysuj()
     zywa?.zwolnij()
     zywa=pokazany=null
@@ -104,7 +112,10 @@ export function postac(miejsce,{kadr='portret',powierzchnia='one',rozmiar=160}={
       odpadly.add(w)
       return zwolniona||nr!==kolejka?undefined:postawZPaczki()
     }
-    if(zwolniona||nr!==kolejka)return nowa.zwolnij()
+    if(zwolniona||nr!==kolejka||odeszla()){
+      nowa.zwolnij()
+      return odeszla()?zwolnij():undefined
+    }
     zywa=nowa
     if(mowi)zywa.mow(true)
     narysuj()
@@ -147,8 +158,13 @@ export function postac(miejsce,{kadr='portret',powierzchnia='one',rozmiar=160}={
     const ile=trwale?null:ileTrwa(teraz,znakow)
     if(ile!==null)powrot=setTimeout(()=>{teraz='spoczynek';if(odeszla())zwolnij();else narysuj()},ile)
   }
+  function sprawdz(){
+    if(odeszla())return zwolnij()
+    if(czeka&&ramka.isConnected){czeka=false;void postaw()}
+  }
   function zwolnij(){
     zwolniona=true
+    zyja.delete(sprawdz)
     clearTimeout(powrot)
     obserwator?.disconnect()
     mniej?.removeEventListener?.('change',zmiana)
@@ -162,9 +178,13 @@ export function postac(miejsce,{kadr='portret',powierzchnia='one',rozmiar=160}={
   globalThis.addEventListener?.('wieslaw:wybor',zmiana)
   if(wydanie!==null)for(const z of ['visibilitychange','fullscreenchange'])doc.addEventListener(z,narysuj)
   if(typeof IntersectionObserver==='function'){
-    obserwator=new IntersectionObserver(l=>{widoczna=l.at(-1).isIntersecting;if(odeszla())return zwolnij();narysuj()})
+    obserwator=new IntersectionObserver(l=>{widoczna=l.at(-1).isIntersecting;sprawdz();if(!zwolniona)narysuj()})
     obserwator.observe(ramka)
   }
+  sprzataj()
+  zyja.add(sprawdz)
+  clearTimeout(porzadek)
+  porzadek=setTimeout(sprzataj,1000)
   void postaw()
   return {element:ramka,stan,zwolnij,
     // Usta od 0 do 4 podaje mechanizm głosu. null oddaje je z powrotem pozie.

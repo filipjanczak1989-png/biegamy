@@ -571,7 +571,8 @@ def historia(b, serwer):
     if not inny_tydzien:
         assert abs(km_po - km_przed - 6.2) < .02, (km_przed, km_po)
     otworz(a, 'Wiesław')
-    analiza = pytaj(a, 'Przeanalizuj mój ostatni trening')
+    # O bieg, a nie o trening: w planie na dziś bywa mobilność o porze późniejszej niż ten bieg.
+    analiza = pytaj(a, 'Przeanalizuj mój ostatni bieg')
     assert '6,2 km' in analiza and '34:00' in analiza and '5:29/km' in analiza, analiza
     tydzien = ten_sam_tydzien(a)
     krok('10 i 12', 'prawdziwy trening zapisany raz mimo zgubionej odpowiedzi · tydzień', tydzien['km'], 'km na każdym ekranie')
@@ -586,7 +587,7 @@ def historia(b, serwer):
     assert '6,2 km' in wpis and '34:00' in wpis, wpis[:900]
     # 14. Rozmawia o niej z Wiesławem i prosi o krótszy długi bieg. Propozycja jest o Ani i niczego jeszcze nie zmienia.
     klik(t, 'Zapytaj Wiesława o zawodnika')
-    odp = pytaj(t, 'Przeanalizuj ostatni trening')
+    odp = pytaj(t, 'Przeanalizuj ostatni bieg')
     assert '6,2 km' in odp and '34:00' in odp, odp
     dlugi = next(j for j in plan_osoby(a) if j['typ'] == 'Długi bieg' and j['stan'] == 'zaplanowany')
     cel = 9500 if dlugi['metry'] != 9500 else 9000
