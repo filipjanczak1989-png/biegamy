@@ -203,8 +203,11 @@ def pelny_dziennik(tr, a):
     przed = a.locator('.miary').inner_text()
     klik(a, 'Dziennik treningów')
     bieg = a.locator('[data-grupa=bieg]')
-    expect(bieg).to_contain_text('Bieg · rodzaj nieoznaczony · 8,4 km')
-    bieg.get_by_text('Oznacz rodzaj biegu', exact=True).click()
+    # Bieg jest z wczoraj. W niedzielę i we wtorek wczoraj stał w planie bieg, więc One bierze rodzaj z planu, a zawodnik może go zmienić.
+    wczoraj = dzis - timedelta(days=1)
+    z_planu = {0: 'Spokojny', 5: 'Długi'}.get(wczoraj.weekday()) if wczoraj >= start else None
+    expect(bieg).to_contain_text('Bieg · ' + (z_planu + ' (z planu)' if z_planu else 'rodzaj nieoznaczony') + ' · 8,4 km')
+    bieg.get_by_text('Zmień rodzaj biegu' if z_planu else 'Oznacz rodzaj biegu', exact=True).click()
     bieg.get_by_label('Rodzaj biegu').select_option('Interwały')
     klik(a, 'Zapisz rodzaj')
     expect(bieg).to_contain_text('Bieg · Interwały · 8,4 km')

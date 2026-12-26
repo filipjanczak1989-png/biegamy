@@ -64,6 +64,7 @@ def zapis(p, co=None):
 
 def obraz(f):
     """Nazwa pokazanego portretu i to, czy cała twarz jest w ramce i ją wypełnia."""
+    f.locator('img').last.wait_for(state='attached')
     return f.evaluate("""(e,t)=>{const i=[...e.shadowRoot.querySelectorAll('img')].at(-1),a=e.getBoundingClientRect(),o=i.getBoundingClientRect()
       const x=o.left+t[0]*o.width,y=o.top+t[1]*o.height,w=t[2]*o.width,h=t[3]*o.height
       return {stan:i.dataset.stan,wczytany:i.complete&&i.naturalWidth===640,wymiar:i.naturalWidth+'x'+i.naturalHeight,wRamce:x>=a.left-1&&y>=a.top-1&&x+w<=a.right+1&&y+h<=a.bottom+1,czesc:w/a.width,proporcje:Math.abs(o.width/o.height-.8)<.01,ile:e.shadowRoot.querySelectorAll('img').length}}""", TWARZ)

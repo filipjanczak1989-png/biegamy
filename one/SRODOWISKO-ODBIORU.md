@@ -44,6 +44,7 @@ Komplet z celowymi błędami trwa na jednym komputerze pół dnia. Gałąź `cla
 
 ## Jak czytać wynik
 
+- Odbiór rób w kopii, w której nikt nie uruchamiał laboratorium. Dawne (`one/convergence/start.mjs`) trzyma bazy obok siebie, a test o końcach linii ogląda każdy plik na dysku i uzna je za obce.
 - Test pominięty (`skipped`) to test niewykonany. W kompletnym środowisku na Linuksie pominięty jest dokładnie 1: „Izolacja POSIX na Windows”, próba tylko dla Windows.
 - Próba Chromium z kodem innym niż 0 jest porażką, dopóki ktoś nie wskaże przyczyny w jej wyjściu. „Na kodzie bazowym też pada” jest dowodem tylko wtedy, gdy kod bazowy w tym samym środowisku przechodzi inne próby tego rodzaju.
 - Porażka, której przyczyną jest brak programu, nie jest ani zaliczeniem, ani błędem kodu. Uzupełnia się środowisko i powtarza całość.
