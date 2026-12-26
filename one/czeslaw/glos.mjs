@@ -84,7 +84,7 @@ export const NIE_WIEM=Object.freeze({
 // Ból, uraz i nagłe objawy. Wiesław ich nie ocenia i nie szuka przyczyny: odkłada rozmowę o planie i odsyła do ludzi. Pytanie nie trafia do pamięci.
 // Cztery stopnie, od najpilniejszego: 112 od razu, przerwanie wysiłku od razu, uraz, ból. Drugi stopień nie zależy od bólu i nazywa objaw,
 // żeby nikt nie musiał zgadywać, czy rada dotyczy jego (ustalenie GC-07 z niezależnego odbioru).
-const NAGLE=new RegExp(['(bol|ucisk|gniecie|piecze).*w klatce','klat\\w* piersiow','\\bduszn','\\bdusi (mnie|sie)','\\bdusze sie','brak\\w* (mi )?(tchu|oddechu|powietrza)','nie mo(ge|ze) (zlapac |lapac )?(oddychac|oddechu|tchu)',
+const NAGLE=new RegExp(['(bol|ucisk|gniecie|piecze).*w klatce(?! schod)','klat\\w* piersiow','\\bduszn','\\bdusi (mnie|sie)','\\bdusze sie','brak\\w* (mi )?(tchu|oddechu|powietrza)','nie mo(ge|ze) (zlapac |lapac )?(oddychac|oddechu|tchu)',
   'zaslabl','zaslabn','zemdl','omdl','\\bmdlej','\\b(s|u)?trac\\w* (przytomn|swiadomos)','\\bnieprzytomn','\\bodplywam\\b','kolacz\\w* (mi )?serc','\\bserce (mi )?(kolacze|wali|kluje|boli|przeskakuje|nierowno)',
   '\\bbelkocz','\\b(klopot|problem)\\w* z mow','\\bnie mo(ge|ze) (nic )?(mowic|powiedziec)','\\bdretwi\\w* (mi |mu |jej )?(\\w+ )?(twarz|jezyk|usta|pol ciala|polowa)','\\bopad\\w* (mi |mu |jej )?kacik',
   '\\bnajsilniejszy bol glowy','\\bnagly,? (silny )?bol glowy','\\budar\\w* (ciepln|sloneczn)','\\bnagle (nie widze|przestal\\w* widziec)'].join('|'))
@@ -131,6 +131,18 @@ export function objawy(tekst,trener=false){
     R('Ból w klatce piersiowej, duszność, omdlenie albo nagły, silny ból: dzwoń pod 112.'),U('Nie oceniam bólu ani urazów i nie zgaduję przyczyny.')]}
 }
 export const oBolu=(tekst,trener=false)=>objawy(tekst,trener)?.czesci??null
+// Dopytanie chwilę po objawie: „A trening?”, „Mimo to biec?”, „Mogę jutro zrobić interwały?”. Kalendarz zna tylko plan, więc sam plan nie może być tu odpowiedzią.
+// Czego dotyczył objaw, nie jest nigdzie zapisane: wiadomo tylko, że przed chwilą była o nim mowa i czy trzeba było dzwonić.
+const O_LECZENIE=/\b(lecz\w*|wylecz\w*|diagnoz\w*|co mi (jest|dolega)|co (mam |moge )?brac|jaki(e|s)? (lek|leki|masc|tabletk\w*))\b/
+const O_WYSILEK=/\b(mimo|moge|wolno|powin|dam rade|jednak|dalej|czy warto)\w*\b.*\b(biec|bieg|trucht|treno|trening|robic|zrobic|interwal|cwicz|akcent|startow)|^(a |to |no |wiec )*(co z )?(trening|plan|bieg|interwal|biec|cwiczyc|trenowac|jutr)\w*$/
+export function poObjawie(tekst,{alarm=false,zmeczenie=false}={}){
+  const t=plaski(tekst).replace(/[.,!?…]+/g,' ').replace(/\s+/g,' ').trim(),leczenie=O_LECZENIE.test(t)
+  if(!leczenie&&!O_WYSILEK.test(t))return null
+  if(alarm)return {pilne:true,tresc:'Przerwij wysiłek i nie wracaj na trasę. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz pod 112 i poproś kogoś obok, żeby przy Tobie został.'}
+  return {tresc:leczenie?'Tego Ci nie powiem, bo nie jestem lekarzem i nie zgaduję, co Ci jest. Pokaż to lekarzowi albo fizjoterapeucie. Plan na Ciebie poczeka.'
+    :zmeczenie?'Zdecyduj rano, po rozgrzewce. Jeśli nogi dalej będą ciężkie, odpuść: plan da się przestawić. Gdy zmęczenie nie mija po kilku dniach, powiedz o tym trenerowi i lekarzowi.'
+    :'Na razie nie. To, że trening stoi w planie, nie znaczy, że trzeba go zrobić, gdy coś Ci dolega. Odpuść, a o powrocie do biegania zdecyduj z lekarzem i trenerem. Plan da się przestawić.'}
+}
 export const O_OSOBIE='O jednej osobie rozmawiamy przy jej danych. Otwórz ją z listy zawodników i wybierz „Zapytaj '+ODMIANA.biernik+' o zawodnika”.'
 export const O_DWOJGU='W rozmowie mówię o jednej osobie naraz. Zapytaj po imieniu, na przykład „Jak idzie Ani?”. Kilka osób obok siebie pokaże „Porównanie zawodników”.'
 // Ta sama odpowiedź dla kogoś, kto ma konto u innego trenera, i dla kogoś, kogo w One nie ma. Inaczej zdradzałaby, że takie konto istnieje.
@@ -145,7 +157,7 @@ const POGAWEDKI=[
   [/\b(opowiedz|powiedz) (mi )?(cos |troche |wiecej )?o sobie\b/,{asystent:['Jestem '+IMIE+', wirtualny trener. Czerwona czapka, gwizdek i słabość do równego tempa. Czytam Twój plan i dziennik, mówię, co z nich widać, a czego nie wiem, tego nie zgaduję.'],
     trener:['Jestem '+IMIE+', wirtualny trener. Czerwona czapka, gwizdek i słabość do równego tempa. Czytam to, co pokazują Ci zawodnicy, i przygotowuję zmiany, które zatwierdzasz Ty.'],recepcjonista:['Jestem '+IMIE+', wirtualny pomocnik w studiu. Znam grafik, wolne miejsca i sprzęt.']}],
   [/\b(lubisz|kochasz)\b/,['Najbardziej ten moment, gdy ktoś po raz pierwszy przebiega swoją dychę i jeszcze nie wierzy, że to on.']],
-  [/\b(kim jestes|co (umiesz|potrafisz|wiesz)|jak masz na imie|w czym (mi )?pomozesz|pomoz mi|pomoc)\b/,{asystent:['Jestem '+IMIE+'. Czytam Twój plan, dziennik, starty i zapisy w studiu. Powiem, co dziś w planie, jak wygląda forma i co omówić z trenerem. Umiem też przygotować zmianę, na przykład „Przesuń dzisiejszy trening na jutro”, ale zatwierdzasz ją Ty.'],
+  [/\b(kim jestes|co (umiesz|potrafisz|wiesz)|jak masz na imie|w czym (mi )?pomozesz|pomoz mi|(?<!\bza (twoja |cala |te )?)pomoc)\b/,{asystent:['Jestem '+IMIE+'. Czytam Twój plan, dziennik, starty i zapisy w studiu. Powiem, co dziś w planie, jak wygląda forma i co omówić z trenerem. Umiem też przygotować zmianę, na przykład „Przesuń dzisiejszy trening na jutro”, ale zatwierdzasz ją Ty.'],
     trener:['Jestem '+IMIE+'. Czytam to, co Twoi zawodnicy Ci pokazują. Powiem, kto wymaga uwagi, kto czeka na odpowiedź i kto dziś trenuje. O jedną osobę zapytaj po imieniu, na przykład „Jak idzie Ani?”.'],recepcjonista:['Jestem '+IMIE+'. Znam grafik, wolne miejsca, stanowiska i sprzęt.']}],
   [/\b(dziek\w*|dzieki|super|swietnie)\b/,['Proszę bardzo. Nogi robią robotę, ja tylko liczę.','Nie ma za co. Do zobaczenia na trasie.']],
   [/^\W*(czesc|hej\w*|siem\w*|witaj\w*|dzien dobry|dobry wieczor|halo)\b|co (tam )?(u ciebie|slychac)|jak (sie masz|leci)/,{asystent:['U mnie po staremu: gwizdek na szyi, czapka na głowie. A Ty zapytaj o dzisiejszy trening, powiem, co w planie.','Dobrze, że jesteś. Plan, forma czy start, od czego zaczynamy?'],

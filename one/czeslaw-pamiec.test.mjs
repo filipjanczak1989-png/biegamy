@@ -206,7 +206,7 @@ test('prawdziwy serwer: osoba widzi wszystko w pięciu osobnych częściach, pop
   assert.equal((await s.ok('czeslawPamiec',{},ania)).rozmowa.temat,null)
   await pytaj('Kiedy mam start?')
   const o=await s.ok('czeslawPamiec',{},ania)
-  assert.deepEqual(Object.keys(o),['rodzaje','sposob','preferencje','konflikty','rozmowa','historia','profil','czasowe'])
+  assert.deepEqual(Object.keys(o),['rodzaje','wartosci','teraz','sposob','preferencje','konflikty','rozmowa','historia','profil','czasowe'])
   assert.deepEqual(o.rodzaje,Object.entries(RODZAJE))
   assert.deepEqual(o.preferencje.map(p=>[p.rodzaj,p.wartosc,p.zrodlo,p.doPotwierdzenia]),[['cel','maraton poniżej 4 godzin','rozmowa',false],['doswiadczenie','Biegam od 5 lat','rozmowa',false],['sprzet','Garminem','rozmowa',false]])
   assert.deepEqual(o.konflikty,[{rodzaj:'cel',tekst:'Zapamiętany cel to „maraton poniżej 4 godzin”, a wśród zapisanych startów nie ma takiego dystansu. Najbliższy: Dycha Zimowa, 2027-01-03.'}])
@@ -312,7 +312,7 @@ test('prawdziwy serwer: personalizacja. Styl „krótko” zdejmuje hipotezy i p
     assert.doesNotMatch(JSON.stringify([co,zd]),/wtorek|krótko|preferencj|Zapamiętać/,powierzchnia)
     assert.match(JSON.stringify(co),/tylko w oknie Wiesława w One|na Twoim ekranie/,powierzchnia)
   }
-  assert.match((await s.ok('czeslaw',{tekst:'Co o mnie pamiętasz?',miejsce:'ogolne',powierzchnia:'next'},ania)).tresc,/styl komunikacji: krótko/)
+  assert.match((await s.ok('czeslaw',{tekst:'Co o mnie pamiętasz?',miejsce:'ogolne',powierzchnia:'next'},ania)).tresc,/długość odpowiedzi: krótko/)
   assert.deepEqual((await s.ok('czeslawPropozycje',{},ania)).propozycje.filter(p=>p.narzedzie==='zapamietaj'),[])
   // Po 181 dniach zapisy czekają na potwierdzenie: nie działają, a Wiesław mówi o tym wprost.
   x.czas(Date.now()+181*86400000)
@@ -323,7 +323,7 @@ test('prawdziwy serwer: personalizacja. Styl „krótko” zdejmuje hipotezy i p
   assert.ok(!stara.czesci.some(c=>/preferowane dni/.test(c.tekst)))
   const co=await pytaj('Co o mnie pamiętasz?',pozniej)
   assert.match(co.tresc,/^Fakty: Nie mam żadnych zatwierdzonych preferencji\./)
-  assert.match(co.tresc,/Zapis „styl komunikacji: krótko” ma ponad pół roku\. Potwierdź go albo popraw\. Do tego czasu z niego nie korzystam\./)
+  assert.match(co.tresc,/Zapis „długość odpowiedzi: krótko” ma ponad pół roku\. Potwierdź go albo popraw\. Do tego czasu z niego nie korzystam\./)
   // Potwierdzenie przywraca działanie.
   await s.ok('czeslawPamietaj',{rodzaj:'dni',wartosc:'wtorek, czwartek'},pozniej)
   assert.ok((await pytaj('Dodaj spokojny bieg 8 km w piątek',pozniej)).czesci.some(c=>/preferowane dni/.test(c.tekst)))

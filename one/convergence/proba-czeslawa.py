@@ -210,8 +210,69 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
                 expect(panel.locator('[data-preferencja=dni] input')).to_have_value('')
                 assert one('czeslawPamiec', {}, kto)['preferencje'] == []
                 assert one('czeslawPropozycje', {}, kto)['propozycje'] == []
-                # 4c. Proaktywny Wiesław: bliski start daje podpowiedź z powodem, podstawą i konsekwencjami. Odłożona znika i niczego nie zmienia.
+                # 4c. Styl: prośba z rozmowy działa od razu i tylko teraz, a na stałe zapisuje ją jedno naciśnięcie. Ekran mówi, co obowiązuje.
+                expect(panel.locator('[data-preferencja=humor] select option').first).to_have_text('Teraz: umiarkowanie')
+                pole = a.get_by_label('Pytanie do Wiesława')
+                pole.fill('Bez żartów')
+                klik(a, 'Zapytaj')
+                expect(ostatnia(a)).to_contain_text('Tylko na tę rozmowę.')
+                assert one('czeslawPamiec', {}, kto)['preferencje'] == []
+                foto(a, 'czeslaw-styl')
+                klik(a, 'Zapamiętaj na stałe')
+                expect(ostatnia(a)).to_contain_text('Zapamiętane na stałe. Humor: wyłączony.')
+                expect(a.get_by_role('button', name='Zapamiętaj na stałe', exact=True)).to_have_count(0)
+                assert [(x['rodzaj'], x['wartosc']) for x in one('czeslawPamiec', {}, kto)['preferencje']] == [('humor', 'wyłączony')]
+                one('czeslawPamiecUsun', {'wszystko': True, 'potwierdzam': True}, kto)
+                # Przymiarka: karta pokazuje tydzień po zamianie, a plan stoi bez zmian aż do przycisku. W niedzielę nie ma już z czym zamieniać.
                 import datetime
+                dzis = datetime.date.fromisoformat(one('tydzienPlanu', {}, kto)['dzis'])
+                dni_planu = [dzis] if dzis.weekday() == 6 else [dzis, dzis + datetime.timedelta(days=1)]
+                for dzien, typ, metry in zip(dni_planu, ['Spokojny bieg', 'Interwały'], [8000, 6000]):
+                    one('wlasnyTrening', {'id': None, 'wersja': one('tydzienPlanu', {}, kto)['wersje']['wlasny'], 'data': dzien.isoformat(), 'typ': typ, 'metry': metry}, kto)
+                plan = lambda: sorted((j['data'], j['typ']) for j in one('tydzienPlanu', {}, kto)['jednostki'])
+                przed = plan()
+                klik(a, 'Odśwież widok')
+                pole = a.get_by_label('Pytanie do Wiesława')
+                def zapytaj(tekst):
+                    ile = rozmowa(a).locator('[data-kto=czeslaw]').count()
+                    pole.fill(tekst)
+                    klik(a, 'Zapytaj')
+                    expect(rozmowa(a).locator('[data-kto=czeslaw]')).to_have_count(ile + 1)
+                if len(dni_planu) == 2:
+                    zapytaj('Co mam dziś w planie?')
+                    zapytaj('A mogę to zrobić jutro?')
+                    expect(ostatnia(a)).to_contain_text('Zamienić je miejscami czy zostawić oba tego dnia?')
+                    zapytaj('Zamieniamy')
+                    zapytaj('Jak wtedy będzie wyglądał tydzień?')
+                    expect(ostatnia(a).locator('.wi-jednostka').filter(has_text='teraz w')).to_have_count(2)
+                    foto(a, 'czeslaw-przymiarka')
+                    zapytaj('Dobra, przygotuj zmianę')
+                    expect(a.locator('[data-propozycja=zamien-dni]')).to_have_count(1)
+                    assert plan() == przed, 'przymiarka zmieniła plan'
+                    a.locator('[data-propozycja=zamien-dni]').get_by_role('button', name='Zatwierdź', exact=True).click()
+                    expect(a.locator('[data-propozycja]')).to_have_count(0)
+                    assert plan() != przed
+                else:
+                    print('dziś niedziela: bez kroku z zamianą, bo w tym tygodniu nie ma już drugiego dnia')
+                zapytaj('Ile kilometrów mam w planie?')
+                expect(ostatnia(a).locator('.wi-wariant small')).to_have_text('Plan tygodnia')
+                klik(a, 'Zobacz w planie')
+                expect(a.get_by_role('heading', name='Plan i wykonanie', exact=True).first).to_be_visible()
+                assert a.evaluate("document.activeElement.dataset.dzien") is not None, 'plan otwarty bez wskazania dnia'
+                klik(a, 'Zapytaj Wiesława')
+                # Zerwane połączenie: pytanie wraca do pola i można je wysłać drugi raz.
+                pole = a.get_by_label('Pytanie do Wiesława')
+                pole.fill('Jaki mam cel tygodnia?')
+                pytan = rozmowa(a).locator('[data-kto=czlowiek]').count()
+                a.context.set_offline(True)
+                klik(a, 'Zapytaj')
+                expect(a.locator('body > aside')).to_have_text('Nie ma połączenia, więc odpowiedź nie doszła. Pytanie czeka w polu.')
+                a.context.set_offline(False)
+                expect(pole).to_have_value('Jaki mam cel tygodnia?')
+                expect(rozmowa(a).locator('[data-kto=czlowiek]')).to_have_count(pytan)
+                klik(a, 'Zapytaj')
+                expect(ostatnia(a)).to_contain_text('Twój cel tygodnia')
+                # 4d. Proaktywny Wiesław: bliski start daje podpowiedź z powodem, podstawą i konsekwencjami. Odłożona znika i niczego nie zmienia.
                 bliski = (datetime.date.today() + datetime.timedelta(days=5)).isoformat()
                 one('zapiszStart', {'id': 'c' * 32, 'wersja': 0, 'nazwa': 'Bieg Bliski', 'dzien': bliski, 'metry': 5000, 'cel': None}, kto)
                 starty_przed = json.dumps(one('mojeStarty', {}, kto), ensure_ascii=False)

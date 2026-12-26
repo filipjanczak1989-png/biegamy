@@ -44,9 +44,11 @@ export const ZRODLA=[
   {nazwa:'Signature Experience',galaz:'codex/astra-signature-experience',sha:'c5b3ea90b1e5bebd5f515e67936add6ee2864652'},
   {nazwa:'Wiesław: inteligencja i osobowość',galaz:'codex/czeslaw-next-intelligence',sha:'2d00ed02f2fc73c3e7212a9c34fd165eadbd8f54'},
   {nazwa:'Wiesław: wspólna tożsamość',galaz:'codex/wieslaw-identity',sha:'22058aedaa26c22882f26070776c4af5257f3e6b'},
+  {nazwa:'Wiesław: przymiarka zmiany i laboratorium rozmowy',galaz:'codex/astra-wieslaw-intelligence',sha:'664a333e26c930b268e27c82bfbaa23c6b4c733f'},
   {nazwa:'zawodnik i trener Ultimate',galaz:'codex/athlete-coach-ultimate',sha:'66f2c014f4f394ff2848a55493edda7677e0dd8f'},
   {nazwa:'Studio OS Flagship',galaz:'codex/studio-os-intelligent-gym',sha:'6d9b081eae8192fb453eb9925c9d118c60963b3c'},
   {nazwa:'World, żywy świat (z wielką rozbudową G9)',galaz:'codex/world-living-world',sha:'76aebc90edc7c4c7c9bba3c34be65ccb3080a067'},
+  {nazwa:'World: parcelowanie sektorów i cele planu',galaz:'codex/world-performance-immersion',sha:'64bae78c0e779057a503911016d174a087a463c4'},
   // Trzy nowe twarze czekają na wybór Filipa i Kasi. Do tego czasu ich pliki nie mogą się tu znaleźć.
   {nazwa:'Wiesław Alive, wygląd bez decyzji',galaz:'codex/czeslaw-alive',sha:'c3d9c3d74fce753e5f32b6e3f85fe06d24632062',obcy:true},
   {nazwa:'Heritage Cloud Lab',galaz:'codex/biegamy-cloud-lab',sha:'67dc08d47f9e9cc82e27887a980fef994ebcbff2',obcy:true}

@@ -48,11 +48,18 @@ export function ustawienia(p={},chwila={}){
 
 // Tyle z ustawień osoby wychodzi poza rozmowę, do World i na lustro w studiu: czy żartować i czy mówić krócej. Bez nazw i bez reszty preferencji.
 export const sposob=u=>({zarty:u.humor>0,krotko:u.szczegoly==='krotko'})
+// To samo słowami, którymi ustawienia zapisuje osoba. Ekran pokazuje, co obowiązuje, zanim ktokolwiek coś wybierze.
+export const slowami=u=>({tryb:u.tryb,humor:['wyłączony','rzadko','umiarkowanie','często'][u.humor],docinki:u.docinki?'tak':'nie',bezposredniosc:u.bezposredniosc==='wprost'?'wprost':'łagodnie',
+  motywowanie:{czesto:'często',rzadko:'rzadko'}[u.motywowanie]??'czasem',styl:{krotko:'krótko',szczegolowo:'szczegółowo'}[u.szczegoly]??'normalnie'})
 
 // Prośby o zmianę sposobu rozmowy. Zwraca {zapisz:[{rodzaj,wartosc}], chwila:{…}, odpowiedz} albo null.
 // „Na stałe” zapisuje się od razu jako preferencja (to polecenie osoby o tym, jak z nią rozmawiać, nie fakt o niej).
 // „Dzisiaj”, „teraz”, „tym razem” działa tylko w tej rozmowie.
 const DZIS=/\b(dzis|dzisiaj|teraz|tym razem|na razie|chwilowo)\b/
+// „Od dziś”, „zawsze”, „nigdy więcej”: osoba mówi wprost, że to nie jest prośba na jedną rozmowę.
+const NA_STALE=/\b(na stale|na zawsze|zawsze|nigdy( wiecej)?|od (dzis|dzisiaj|teraz|jutra))\b/
+const UTRWAL=/^(dobra |ok |tak |super |prosze )*((zapamietaj|zapisz|zostaw|ustaw)( to| tak| ten styl| sobie| juz)*( na stale| na zawsze)?|(niech )?(tak )?(juz )?(ma )?zosta\w+( tak)?( juz)?( na stale| na zawsze)?|(tak )?(juz )?(na stale|na zawsze|zawsze))$/
+export const utrwalStyl=(tekst,opcje)=>opcje&&Object.keys(opcje).length&&UTRWAL.test(plaski(tekst).replace(/[.,!?…]+/g,' ').replace(/\s+/g,' ').trim())?opcje:null
 const PROSBY=[
   [/\b(bez|dosc|koniec|zero|zadnych|skoncz|przestan|wylacz)( mi)?( juz)?( z)?( te| tych| tymi| twoich| twoimi| swoje| swoimi| wszystkie| wszystkich)* (zart\w*|dowcip\w*|smieszk\w*|kawal\w*|suchar\w*|humor\w*|jaj)\b|\bgadaj normalnie|\bmow normalnie|\bnie zartuj|\bprzestan zartowac|\bdaruj sobie zart|\b(chce|poprosze|wole)( tylko| same)? powazn\w* (odpowiedz|rozmow)|\bnie chce (zadnych )?(zart|dowcip)/,
     {zapisz:[['humor','wyłączony']],chwila:{bezZartow:true},odpowiedz:'Jasne, bez żartów. Mówię samymi konkretami. Jak zatęsknisz, powiedz „możesz żartować”.'}],
@@ -78,17 +85,17 @@ export function prosbaOStyl(tekst){
   // Tryb po nazwie: „przełącz się na analityka”, „tryb swojski”, „bądź profesjonalny”.
   if(/\b(tryb|styl|przelacz|badz|zmien)\b/.test(t)){
     const tryb=NAZWY_TRYBOW.find(([,w])=>w.test(t))?.[0]
-    if(tryb)return {zapisz:[{rodzaj:'tryb',wartosc:tryb}],nowyTryb:true,chwila:{bezZartow:false,krotko:false,szczegolowo:false},naStale:true,odpowiedz:'Przełączone: '+TRYBY[tryb].nazwa.toLowerCase()+'. Pojedyncze rzeczy, jak żarty albo długość odpowiedzi, zmienisz jednym zdaniem.'}
+    if(tryb)return {zapisz:[{rodzaj:'tryb',wartosc:tryb}],nowyTryb:true,wprost:NA_STALE.test(t),chwila:{bezZartow:false,krotko:false,szczegolowo:false},naStale:true,odpowiedz:'Przełączone: '+TRYBY[tryb].nazwa.toLowerCase()+'. Pojedyncze rzeczy, jak żarty albo długość odpowiedzi, zmienisz jednym zdaniem.'}
   }
   // Preferowane imię: „mów mi Filip”, „mam na imię Kasia”.
   const imie=/\b(mow (mi|do mnie)|nazywaj mnie|zwracaj sie do mnie|mam na imie)( po imieniu)?:? ([a-z]{2,20})$/.exec(t)
   if(imie){
     const od=String(tekst).trim().replace(/[.!]+$/,'').slice(-imie[4].length),ladne=od[0].toUpperCase()+od.slice(1)
-    return {zapisz:[{rodzaj:'imie',wartosc:ladne}],chwila:{},naStale:true,odpowiedz:'Miło mi, '+ladne+'. Tak będę się zwracał.'}
+    return {zapisz:[{rodzaj:'imie',wartosc:ladne}],chwila:{},naStale:true,wprost:true,odpowiedz:'Miło mi, '+ladne+'. Tak będę się zwracał.'}
   }
   for(const [wzor,p] of PROSBY)if(wzor.test(t)){
-    const naStale=!DZIS.test(t)
-    return {zapisz:naStale?p.zapisz.map(([rodzaj,wartosc])=>({rodzaj,wartosc})):[],chwila:p.chwila,naStale,odpowiedz:p.odpowiedz+(naStale?'':' Tylko na tę rozmowę.')}
+    const wprost=NA_STALE.test(t),naStale=wprost||!DZIS.test(t)
+    return {wprost,zapisz:naStale?p.zapisz.map(([rodzaj,wartosc])=>({rodzaj,wartosc})):[],chwila:p.chwila,naStale,odpowiedz:p.odpowiedz+(naStale?'':' Tylko na tę rozmowę.')}
   }
   return null
 }
@@ -272,7 +279,7 @@ export function tonAnalizy(u,w,n,ziarno){
   const doping=u.motywowanie==='czesto'
   if(n.odWstepu<(doping?1:3))return null
   const wprost=u.bezposredniosc==='wprost'
-  const zdania=doping?wprost?['Wybierz jedną rzecz na kolejny bieg. Jedna wystarczy.','Działaj po swojemu. Nie musisz nikomu nic udowadniać.','Liczy się kolejny krok. Spójrz, od czego zaczynasz.']:['Możemy iść małymi krokami.','Zobacz, z czym możesz spokojnie ruszyć dalej.','Nie wszystko naraz. Wybierzmy jedną rzecz.']:wprost?['Krótko i wprost.','Zacznę od konkretów.','Najważniejsze na początek.']:['Spójrzmy na to spokojnie.','Chodź, przejdziemy przez to po kolei.','Zacznijmy od tego, co wiemy.']
+  const zdania=doping?wprost?['Krok po kroku. Tak to dziś wygląda.','Najpierw fakty, potem robota.','Bez owijania, od tego zaczynasz.']:['Małymi krokami. Zobacz, gdzie jesteś.','Nie wszystko naraz. Zacznijmy od tego, co wiemy.','Spokojnie, popatrzmy razem.']:wprost?['Krótko i wprost.','Zacznę od konkretów.','Najważniejsze na początek.']:['Spójrzmy na to spokojnie.','Chodź, przejdziemy przez to po kolei.','Zacznijmy od tego, co wiemy.']
   const pula=zdania.filter(z=>z!==n.ostatniWstep)
   return pula[los(ziarno,pula.length)]
 }

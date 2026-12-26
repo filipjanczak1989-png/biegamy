@@ -245,10 +245,12 @@ function wynikZWorld(p,{odcinki,metry,punkty,zrodlo,wykonanie},{przycisk,otworz,
 }
 
 export async function centrumDnia(p,{api,przycisk,otworz,ustalCel,a,studio=null,doWorld=null,wpisz=null,zWorld=null}){
-  const wykonaj=przycisk.wykonaj,planDnia=await albo(api('tydzienPlanu',{})),dzien=planDnia?.dzis??new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
+  // Dzień podaje serwer razem z planem, bo zegar tego urządzenia może się mylić. Czeka na niego tylko to, co od dnia zależy.
+  const wykonaj=przycisk.wykonaj,zPlanem=albo(api('tydzienPlanu',{})),razem=['analiza','mojeStarty','treningi','profilSportowy','mojKalendarz'].map(typ=>{const x=albo(api(typ,{}));x.catch(()=>{});return x})
+  const t=await zPlanem,dzien=t?.dzis??new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
   // W niedzielę „jutro” leży już w następnym tygodniu.
   const pon=dodaj(dzien,1),niedziela=new Date(dzien+'T12:00Z').getUTCDay()===0
-  const [t,an,st,tr,zy,pr,ka,t2,ka2]=await Promise.all([Promise.resolve(planDnia),api('analiza',{}),api('mojeStarty',{}),api('treningi',{}),api('zywienie',{data:dzien}),api('profilSportowy',{}),api('mojKalendarz',{}),...(niedziela?[api('tydzienPlanu',{od:pon}),api('mojKalendarz',{od:pon})]:[])].map(albo))
+  const [an,st,tr,pr,ka,zy,t2,ka2]=await Promise.all([...razem,...[api('zywienie',{data:dzien}),...(niedziela?[api('tydzienPlanu',{od:pon}),api('mojKalendarz',{od:pon})]:[])].map(albo)])
   if(!p.isConnected)return
   const godzina=Number(new Date().toLocaleString('sv-SE',{timeZone:'Europe/Warsaw',hour:'2-digit',hourCycle:'h23'}))
   const pora=godzina<12?'Poranek':godzina<18?'Popołudnie':'Wieczór'

@@ -31,13 +31,13 @@ const PYTANIE_O={porownanie:'Co mam porównać:',tetno:'Tętno z czego:',zmiana:
 // Prośba o działanie nigdy nie jest dopytaniem: ma własne reguły i własne pytania o brakujące dane.
 const AKCJA=/^(dodaj|przesun|przeloz|przenies|ustaw|zmien cel|zapisz|zaplanuj|wpisz|dopisz|zlec|usun|pokaz|przygotuj|oglos|utworz)\b/
 const TRYBY=[['zmiana',/\bco (bys|byscie|by pan|by pani|byl?bys)?\s*(tu |w tym |teraz )?(zmieni|poprawi|zrobi)|\bco (radzisz|doradzasz|proponujesz|sugerujesz|dalej|teraz|z tym)\b|\bjak to poprawic|\bco zmienic/],['porownanie',/\bporown|\bpoprzedni|\bwczesniej|\bniz ostatnio|\bwobec\b|\bna tle\b/],
-  ['tetno',/\btetno\b/],['dlaczego',/\bdlaczego|\bczemu|\bskad to\b/]]
+  ['tetno',/\btetn(o|a|em|ie)\b/],['dlaczego',/\bdlaczego|\bczemu|\bskad to\b/]]
 // Pytanie w trybie: jak dopytanie brzmi jako pełne zdanie dla reguł.
 const pelne=(temat,tryb)=>tryb==='dlaczego'?'dlaczego '+(temat==='interwaly'?'interwaly poszly gorzej':'ostatni trening poszedl gorzej'):TEMATY[temat].pytanie
 
 // Zdanie eliptyczne: po odjęciu łączników, słów dopytania i dnia nie zostaje żadne słowo z treścią. „A tętno?” i „To co byś zmienił?” tak,
 // „Dlaczego dzisiejszy trening poszedł gorzej?” nie: to pełne pytanie, które ma własne reguły.
-const PUSTE=new Set(['a','to','no','i','ale','oraz','czyli','w','we','z','ze','na','o','co','bys','byscie','sie','mi','ten','ta','te','tym','tych','tu','jak','czy','u','po','do','od','teraz','by','niz','tam','tego','z','cos','jeszcze','wtedy','porownaniu','porownaj','porownanie','poprzednimi','poprzednim','poprzednia','poprzednie','wczesniej','wczesniejszymi','tetno','zmienil','zmienila','zmienic','poprawil','poprawic','radzisz','doradzasz','proponujesz','sugerujesz','dalej','dlaczego','czemu','zrobil','zrobic','ostatnio','wobec','tle'])
+const PUSTE=new Set(['a','to','no','i','ale','oraz','czyli','w','we','z','ze','na','o','co','bys','byscie','sie','mi','ten','ta','te','tym','tych','tu','jak','czy','u','po','do','od','teraz','by','niz','tam','tego','z','cos','jeszcze','wtedy','porownaniu','porownaj','porownanie','poprzednimi','poprzednim','poprzednia','poprzednie','wczesniej','wczesniejszymi','tetno','tetna','tetnem','tetnie','zmienil','zmienila','zmienic','poprawil','poprawic','radzisz','doradzasz','proponujesz','sugerujesz','dalej','dlaczego','czemu','zrobil','zrobic','ostatnio','wobec','tle'])
 export const eliptyczne=(kanon,dzis)=>kanon.replace(/[?!.,]/g,' ').split(/\s+/).filter(Boolean).every(s=>PUSTE.has(s)||/^(dzis|dzisiaj|jutro|pojutrze|wczoraj|przedwczoraj)/.test(s)||/^(poniedzial|wtor|srod|czwart|piat|sobot|niedziel)/.test(s))
 // Zdanie + stan rozmowy → zdanie pełne, temat, dzień i tryb dopytania. Niczego nie czyta i nie odpowiada.
 export function dopelnij(kanon,stan,dzis){
@@ -51,8 +51,9 @@ export function dopelnij(kanon,stan,dzis){
   }
   // „A mogę to zrobić jutro?” po rozmowie o planie dnia to prośba o przesunięcie dzisiejszego treningu. Powstanie z niej propozycja
   // do zatwierdzenia, nie zmiana.
-  const przeloz=stan?.temat==='plan-dnia'?/^(a |to |no to |ale )?(czy )?(moge|mozna|da sie|dam rade) (to |go |ja |ten trening )?(zrobic|przelozyc|przesunac|pobiec|przebiec|odrobic)\b.*?\b(jutro|pojutrze|(?:w|we|na) (poniedzialek|wtorek|srode|czwartek|piatek|sobote|niedziele))\b/.exec(kanon):null
-  if(przeloz)return {kanon:'przesun dzisiejszy trening na '+(przeloz[7]??przeloz[6]),temat:'plan-dnia',kiedy:null,tryb:null,zKontekstu:true}
+  // O którym dniu była mowa, wie wątek: po „Co mam w czwartek?” to czwartkowy trening, a nie dzisiejszy.
+  const oDniu=stan?.watek?.co==='plan'?stan.watek.dzien:null,przeloz=stan?.temat==='plan-dnia'||oDniu?/^(a |to |no to |ale )?(czy )?(moge|mozna|da sie|dam rade) (to |go |ja |ten trening )?(zrobic|przelozyc|przesunac|pobiec|przebiec|odrobic)\b.*?\b(jutro|pojutrze|(?:w|we|na) (poniedzialek|wtorek|srode|czwartek|piatek|sobote|niedziele))\b/.exec(kanon):null
+  if(przeloz)return {kanon:'przesun '+(oDniu&&oDniu!==dzis?'trening z '+oDniu:'dzisiejszy trening')+' na '+(przeloz[7]??przeloz[6]),temat:'plan-dnia',kiedy:null,tryb:null,zKontekstu:true}
   const kiedy=dzienZTekstu(kanon,dzis),tryb=TRYBY.find(([,w])=>w.test(kanon))?.[0]??null,wlasny=tematy(kanon)[0]
   // 2. Dopytanie: zdanie niepełne dziedziczy temat rozmowy. Własny, mocny temat w zdaniu zawsze wygrywa z odziedziczonym.
   // Sam dzień jest dopytaniem z łącznikiem („a wczoraj?”, „a w sobotę?”) albo jako jedno, dwa słowa („wczoraj?”). „Co miałam w poniedziałek?” to pełne pytanie.

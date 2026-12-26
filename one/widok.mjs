@@ -69,7 +69,8 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   if(typ==='Wiesław')return (await import('./widok-czeslawa.mjs')).widokCzeslawa(cel?'zawodnik':skad&&!skad.cel?MIEJSCA_CZESLAWA[skad.typ]??null:null,{root,el,przycisk,api,doWorld,pytanie,doDnia:async od=>{
     await idz('Plan i wykonanie',null,{od})
     const dzien=root.querySelector('[data-dzien="'+od+'"]')
-    if(dzien){dzien.tabIndex=-1;dzien.focus();dzien.scrollIntoView({block:'center'})}
+    // Ekran jest jeszcze zablokowany na czas przejścia, a zablokowany element nie przyjmie kursora.
+    if(dzien){dzien.tabIndex=-1;requestAnimationFrame(()=>{dzien.focus({preventScroll:true});dzien.scrollIntoView({block:'center'})})}
   }},cel)
   if(typ==='Dziennik treningów')return (await import('./widok-treningow.mjs')).widokTreningow(cel,{root,el,przycisk,lista,api})
   if(['Poranny przegląd','Zespół','Warsztat planów','Notatki i bloki'].includes(typ)){

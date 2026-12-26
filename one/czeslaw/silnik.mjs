@@ -1,4 +1,3 @@
-import {wariant,tygodnie} from './wariant.mjs'
 // Silnik inteligencji Wiesława. Jedna warstwa dla całego One: te same konteksty, narzędzia, propozycje i pamięć pod każdą osobowością.
 // Granice, każda z własną próbą w czeslaw.test.mjs:
 //  1. Wiesław nie ma własnego dostępu do danych. Czyta poleceniami serwera, sesją człowieka, który pyta. Kim on jest, mówi serwer.
@@ -22,13 +21,14 @@ import {odpowiedzSportowa,tresc as trescCzesci,uloz} from './sport.mjs'
 import {rozpoznajDzialanie} from './dzialania.mjs'
 import {kiedyTrening,odpowiedzLokalna,komentarzWorld,pewne,plaski,poNiedzieli,pogodaDoBiegu,zasadaTreningu,odpowiedzStudia} from './lokalne.mjs'
 import {kryzys} from './kryzys.mjs'
-import {O_OSOBIE,O_DWOJGU,O_NIEZNANEJ,grzecznosc,objawy,odprawa,pogawedka,powazna,SYGNALY_Z_TRESCI} from './glos.mjs'
+import {O_OSOBIE,O_DWOJGU,O_NIEZNANEJ,grzecznosc,objawy,poObjawie,odprawa,pogawedka,powazna,SYGNALY_Z_TRESCI} from './glos.mjs'
 import {osobaZeZdania,dalejOTejOsobie,pytaONieznana} from './osoby.mjs'
 import {normalizuj,podziel,tematy,TEMATY} from './jezyk.mjs'
 import {stanyRozmow,dopelnij,watpliwosc} from './rozmowa.mjs'
-import {preferencje,rozpoznajPreferencje,konflikty,RODZAJE,WARTOSCI,DNI} from './preferencje.mjs'
+import {preferencje,rozpoznajPreferencje,konflikty,RODZAJE,WARTOSCI,STYLE,DNI} from './preferencje.mjs'
 import {podpowiedzi as magazynPodpowiedzi,wykryj} from './proaktywny.mjs'
-import {tonAnalizy,ustawienia,sposob,prosbaOStyl,trudnaChwila,mowiOSobie,otucha,rozmowaLudzka,reakcjaNaHumor,kontekstHumoru,dobierzZart,CISZA_PO_TRUDNEJ,wstep as wstepWieslawa,zImieniem,emocja as emocjaWieslawa,pamiecZartow} from './wieslaw.mjs'
+import {wariant,tygodnie,zostaje} from './wariant.mjs'
+import {tonAnalizy,ustawienia,sposob,slowami,prosbaOStyl,utrwalStyl,trudnaChwila,mowiOSobie,otucha,rozmowaLudzka,reakcjaNaHumor,kontekstHumoru,dobierzZart,CISZA_PO_TRUDNEJ,wstep as wstepWieslawa,zImieniem,emocja as emocjaWieslawa,pamiecZartow} from './wieslaw.mjs'
 
 export const LIMIT_PYTANIA=1000
 const blad=(kod,powod)=>Object.assign(Error('Wiesław: '+powod),{kod,powod})
@@ -99,9 +99,11 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
   const tylkoZawodnik=k=>{if(k.rola!=='zawodnik')throw blad(403,'rola-bez-preferencji')}
   const dzienDzis=()=>new Date(zegar()).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
   // Wszystko, co Wiesław wie o osobie, w pięciu osobnych szufladach. Każda mówi, skąd pochodzi i jak długo żyje.
+  // Prośby o styl z tej rozmowy. Osoba, która zapisuje ustawienie na stałe, kończy nimi wcześniejsze „tylko na teraz”.
+  const kluczStylu=k=>[k.org,k.konto,'wieslaw'].join('\u0000')
   function wyczyscStyl(k){
-    const klucz=[k.org,k.konto,'wieslaw'].join('\u0000'),n=nastroje.wez(klucz)
-    if(n)nastroje.zapisz(klucz,{...n,chwila:{}})
+    const n=nastroje.wez(kluczStylu(k))
+    if(n)nastroje.zapisz(kluczStylu(k),{...n,chwila:{}})
   }
   async function obrazPamieci(sesja,k){
     const czytaj=async nazwa=>{
@@ -111,8 +113,9 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
     const lista=pref.lista(k),plan=await czytaj('plan-tygodnia'),starty=await czytaj('starty'),celT=await czytaj('cel-tygodnia')
     const stan=stany.wez([k.org,k.konto,'asystent',''].join('\u0000')),przed=(starty?.starty??[]).filter(s=>s.dzien>=starty.dzis).sort((a,b)=>a.dzien<b.dzien?-1:1)[0]
     return {
-      rodzaje:Object.entries(RODZAJE),wartosci:WARTOSCI,
-      sposob:sposob(ustawienia(pref.aktualne(k))),
+      rodzaje:Object.entries(RODZAJE),wartosci:{...WARTOSCI,styl:STYLE},teraz:slowami(ustawienia(pref.aktualne(k))),
+      // World pyta o sposób przy wejściu: „bez żartów” powiedziane przed chwilą w rozmowie obowiązuje także tam.
+      sposob:sposob(ustawienia(pref.aktualne(k),nastroje.wez(kluczStylu(k))?.chwila)),
       preferencje:lista.map(p=>({rodzaj:p.rodzaj,nazwa:p.nazwa,wartosc:p.wartosc,zrodlo:p.zrodlo,zapisano:p.zapisano,potwierdzono:p.potwierdzono,doPotwierdzenia:p.doPotwierdzenia})),
       konflikty:konflikty(Object.fromEntries(lista.filter(p=>!p.doPotwierdzenia).map(p=>[p.rodzaj,p.wartosc])),{plan,starty}),
       rozmowa:{temat:stan?.temat?TEMATY[stan.temat].nazwa:null,minuty:30},
@@ -215,7 +218,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       // Personalizacja: tylko własna rozmowa zawodnika i tylko aktualne, zatwierdzone preferencje.
       const mojePref=q.osobowosc==='asystent'&&cel===null&&osobiste?pref.aktualne(k):{}
       // Osobowość: ustawienia osoby plus prośby „na dziś” z tej rozmowy. Trener i recepcja mają ustawienia domyślne i tylko prośby na dziś.
-      const kluczNastroju=[k.org,k.konto,'wieslaw'].join('\u0000'),nastroj=nastroje.wez(kluczNastroju)??{chwila:{},odZartu:Infinity,odWstepu:Infinity,ostatniWstep:null,cisza:0}
+      const kluczNastroju=kluczStylu(k),nastroj=nastroje.wez(kluczNastroju)??{chwila:{},odZartu:Infinity,odWstepu:Infinity,ostatniWstep:null,cisza:0}
       const ziarno=k.konto+dzis+q.tekst
       let U=ustawienia(mojePref,nastroj.chwila),trudna=null,zBolu=false
       // Jedno pytanie przez wszystkie warstwy reguł. T: zdanie kanoniczne (jezyk.mjs). oryginal: słowa człowieka, dla nazw własnych i modelu.
@@ -241,33 +244,44 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
           const reakcja=nastroj.odZartu<=1?reakcjaNaHumor(oryginal):null,chwila=reakcja!=='chlod'?trudnaChwila(T):null
           // Trener dostaje takie zdanie tylko wtedy, gdy mówi o sobie. „Ania jest smutna po starcie” to pytanie o Anię.
           const rodzaj=osobista||chwila&&otucha(chwila,ziarno,true)&&mowiOSobie(T)?chwila:null,styl=rodzaj||reakcja==='chlod'?null:prosbaOStyl(oryginal)
-          // Nie interpretujemy pytania o możliwość wysiłku jak pytania o sam kalendarz.
-          // Po ostrzeżeniu nie przechowujemy objawu ani wypowiedzi.
-          const dalszy=plaski(oryginal)
-          if(osobista&&osobiste&&powierzchnia==='one'&&nastroj.cisza>0&&!rodzaj&&
-            (/\b(mimo|moge|wolno|powin|dam rade|jednak|dalej|czy warto|czy wolno)\w*\b.*\b(biec|bieg|trucht|treno|robic|zrobic|interwal|cwicz|akcent|startow)/.test(dalszy)||
-              /\b(leczyc|diagnoz)|^(a |to |a co z )?(trening|bieg|interwaly|biec|cwiczyc|trenowac)\w*\W*$/.test(dalszy))){
-            wczesna={tresc:nastroj.alarm?'Przerwij wysiłek. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz pod 112 i poproś kogoś obok o pomoc. Nie wracaj na trasę.':'Nie traktuj rozpiski jako zgody na wysiłek. Odpuść trening, jeśli coś Ci dolega. Nie diagnozuję. Powrót do biegania omów z lekarzem.',zrodlo:'brak',zdrowie:true,...(nastroj.alarm?{pilne:true}:{})}
-          }else if(rodzaj){
+          // Chwilę po objawie pytanie o trening nie jest pytaniem o kalendarz (glos.mjs). O samym objawie nie wiemy już nic.
+          const ostroznie=osobista&&!rodzaj&&nastroj.cisza>0&&nastroj.cialo?poObjawie(oryginal,{alarm:nastroj.alarm===true,zmeczenie:nastroj.cialo==='zmeczenie'}):null
+          // „Zapamiętaj to na stałe” po „Bez żartów”: styl z tej rozmowy staje się ustawieniem. Mówi to osoba albo przycisk pod odpowiedzią.
+          const utrwal=osobista&&osobiste&&!rodzaj&&!styl?utrwalStyl(oryginal,nastroj.chwila.opcje):null
+          if(ostroznie)wczesna={...ostroznie,zrodlo:'brak',zdrowie:true}
+          else if(rodzaj){
             trudna=rodzaj
             // Trudna chwila nie trafia do pamięci rozmów (znacznik zdrowia) i nie wychodzi na wspólne powierzchnie.
             wczesna={tresc:otucha(rodzaj,ziarno,!osobista),zrodlo:'brak',zdrowie:true}
           }else if(styl){
-            // Trwałe ustawienie zapisuje się od razu: to polecenie osoby o tym, jak z nią rozmawiać. Trener i powierzchnie wspólne: tylko na tę rozmowę.
-            const trwale=styl.naStale&&osobista&&osobiste&&!tylkoRozmowa
+            // Prośba o styl działa od razu. W oknie One na tę rozmowę, a na stałe wtedy, gdy osoba tak powie („od dziś”, „na stałe”) albo potwierdzi przyciskiem.
+            // Klient, który takiego przycisku nie ma, zapisuje ją jak dotąd. Trener i powierzchnie wspólne: tylko na tę rozmowę.
+            const trwale=styl.naStale&&osobista&&osobiste&&(!tylkoRozmowa||styl.wprost===true)
             // Nowy tryb zaczyna od swoich ustawień: wcześniejsze pojedyncze zmiany przestają obowiązywać.
             if(trwale&&styl.nowyTryb)for(const r of ['humor','docinki','bezposredniosc','motywowanie','styl'])pref.usun(k,r)
             if(trwale)for(const z of styl.zapisz)pref.zapisz(k,z.rodzaj,z.wartosc,'rozmowa')
-            if(tylkoRozmowa&&osobista&&osobiste){
+            if(tylkoRozmowa&&osobista&&osobiste&&!trwale&&styl.naStale){
               const opcje=styl.nowyTryb?{}:{...nastroj.chwila.opcje}
               for(const z of styl.zapisz)opcje[z.rodzaj]=z.wartosc
-              nastroj.chwila={opcje}
+              nastroj.chwila={...(styl.nowyTryb?{}:nastroj.chwila),opcje}
+            }else if(trwale&&nastroj.chwila.opcje){
+              // Zapisane na stałe wygrywa z wcześniejszym „tylko na teraz” o tym samym.
+              const opcje=styl.nowyTryb?{}:{...nastroj.chwila.opcje}
+              for(const z of styl.zapisz)delete opcje[z.rodzaj]
+              nastroj.chwila={...nastroj.chwila,opcje}
             }
             nastroj.chwila={...nastroj.chwila,...styl.chwila}
             U=ustawienia(trwale?pref.aktualne(k):mojePref,nastroj.chwila)
             // Prośba o styl i pytanie o zgodę w jednym zdaniu: obie rzeczy dostają odpowiedź.
             const obok=pomocnik(T,{osobowosc:q.osobowosc,model:Boolean(o.cel&&brama&&router)})
-            wczesna={...(tylkoRozmowa?{ulotna:true}:{}),tresc:styl.odpowiedz+(styl.naStale&&!trwale?' Tylko na tę rozmowę.':'')+(obok?' '+obok.tresc:''),zrodlo:'brak'}
+            const naChwile=styl.naStale&&!trwale
+            wczesna={...(tylkoRozmowa?{ulotna:true}:{}),tresc:styl.odpowiedz+(naChwile?' Tylko na tę rozmowę.':tylkoRozmowa&&trwale?' Zapamiętałem to na stałe.':'')+(obok?' '+obok.tresc:''),zrodlo:'brak',...(naChwile&&tylkoRozmowa&&osobista&&osobiste?{doUtrwalenia:true}:{})}
+          }else if(utrwal){
+            if(utrwal.tryb)for(const r of ['humor','docinki','bezposredniosc','motywowanie','styl'])pref.usun(k,r)
+            for(const [rodzaj,wartosc] of Object.entries(utrwal))pref.zapisz(k,rodzaj,wartosc,'rozmowa')
+            nastroj.chwila={}
+            U=ustawienia(pref.aktualne(k),nastroj.chwila)
+            wczesna={tresc:'Zapamiętane na stałe. '+Object.entries(utrwal).map(([rodzaj,wartosc])=>RODZAJE[rodzaj]+': '+wartosc).join('. ')+'. Zmienisz to jednym zdaniem albo w „Styl i humor”.',zrodlo:'brak',ulotna:true}
           }else if(reakcja==='chlod'){
             const nizej=['wyłączony','rzadko','umiarkowanie','często'][Math.max(0,U.humor-1)]
             if(osobista&&osobiste&&!tylkoRozmowa)pref.zapisz(k,'humor',nizej,'rozmowa')
@@ -282,7 +296,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
             wczesna=d?{tresc:(U.humor===0?'Żarty masz wyłączone i tak zostaje. Skoro prosisz, to jeden: ':'')+d.tresc,zrodlo:'brak',zartRozmowy:d.id}:{tresc:'Dowcip poczeka. Najpierw to, o czym przed chwilą była mowa.',zrodlo:'brak'}
           }else if(osobista){
             // Po trudnej chwili zwykła rozmowa też jest bez żartu.
-            const porownanie=osobiste&&powierzchnia==='one'&&!rozm.wariant?await tygodnie(oryginal,daj):null
+            const porownanie=osobiste&&powierzchnia==='one'?await tygodnie(oryginal,daj):null
             if(porownanie)wczesna=porownanie
             const ludzka=!wczesna&&rozmowaLudzka(oryginal,nastroj.cisza>0?{...U,humor:0}:U,ziarno)
             if(ludzka)wczesna={tresc:zImieniem(ludzka.tresc,U,ziarno),zrodlo:'brak',...(ludzka.humor?{zartRozmowy:ludzka.id}:{})}
@@ -402,7 +416,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
           }
         }
         // Temat zostaje w rozmowie tylko po prawdziwej odpowiedzi. Dopytanie Wiesława czeka na jedną następną wiadomość.
-        stan={wariant:rozm.nastepny,temat:w.zrodlo!=='brak'?rozm.temat??stan?.temat??null:stan?.temat??null,kiedy:rozm.kiedy??(rozm.zKontekstu?stan?.kiedy??null:null),wybor,tryb:trybWyboru,watek:rozm.wpis?{co:'wpis',dzien:rozm.wpis,dystans:null}:w.pusta||w.dopytanie?rozm.watek:watekZ(p,dzis,rozm.watek)}
+        stan={wariant:zostaje(rozm),temat:w.zrodlo!=='brak'?rozm.temat??stan?.temat??null:stan?.temat??null,kiedy:rozm.kiedy??(rozm.zKontekstu?stan?.kiedy??null:null),wybor,tryb:trybWyboru,watek:rozm.wpis?{co:'wpis',dzien:rozm.wpis,dystans:null}:w.pusta||w.dopytanie?rozm.watek:watekZ(p,dzis,rozm.watek)}
         odpowiedzi.push(w)
       }
       if(zKontekstem&&!zycie)stany.zapisz(kluczStanu,stan)
@@ -448,7 +462,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         const ton=tonAnalizy(U,wynik,nastroj,ziarno)
         if(ton)wynik.wstep=ton
       }
-      nastroje.zapisz(kluczNastroju,{alarm:Boolean(wynik.pilne||nastroj.alarm&&nastroj.cisza>1),cisza:trudna||zBolu?CISZA_PO_TRUDNEJ:Math.max(0,(nastroj.cisza??0)-1),chwila:nastroj.chwila,odZartu:zart||zartRozmowy?0:nastroj.odZartu+1,odWstepu:wynik.wstep?0:nastroj.odWstepu+1,ostatniWstep:wynik.wstep??nastroj.ostatniWstep})
+      nastroje.zapisz(kluczNastroju,{alarm:Boolean(wynik.pilne||nastroj.alarm&&nastroj.cisza>1),cialo:zBolu||['choroba','odzywianie'].includes(trudna)?'objaw':nastroj.cisza>1&&nastroj.cialo||(trudna==='przemeczenie'?'zmeczenie':null),cisza:trudna||zBolu?CISZA_PO_TRUDNEJ:Math.max(0,(nastroj.cisza??0)-1),chwila:nastroj.chwila,odZartu:zart||zartRozmowy?0:nastroj.odZartu+1,odWstepu:wynik.wstep?0:nastroj.odWstepu+1,ostatniWstep:wynik.wstep??nastroj.ostatniWstep})
       emocje.set(wynik,emocjaWieslawa({wynik,sygnaly,zart:zart??(zartRozmowy?{ton:'lekki'}:null),trudna,bol:zBolu,u:U}))
       // Odpowiedź, która użyła danych o zdrowiu (sen, HRV, tętno, posiłki), nie trafia do pamięci rozmów: po cofnięciu zgody
       // nie zostaje po niej streszczenie, które trzeba by odszukać i skasować.

@@ -77,6 +77,10 @@ Przed zamrożeniem kliknęliśmy każdy przycisk na każdym ekranie: zawodnik, t
 | Postać z paczki, która mignęła albo zjechała poza okno, nie zwalniała modułu | zrobione. Moduł żyje najwyżej sekundę dłużej niż ekran | `one/convergence/proba-paczki-postaci.py` |
 | „Przeanalizuj mój ostatni bieg” opowiadało o mobilności, jeśli była później | zrobione | `one/czeslaw-trening.test.mjs` |
 | Odmowa serwera zabierała to, co ktoś wpisał | zrobione. Tekst zostaje, a ekran mówi, co poprawić | `one/convergence/proba-dziennika.py` |
+| Przymiarka zmiany (dostawa `664a333e`) zajmowała cudze pytania: „Co zjeść przed półmaratonem?” dostawało kilometry sprzed startu, a „Co mam przed piątkiem?” brak startu na 5 km | zrobione. Dziewięć takich pytań ma stałą próbę | `one/czeslaw-wariant.test.mjs` |
+| Wiesław pytał „zamienić czy zostawić oba?” i nie rozumiał odpowiedzi „zamieniamy”, „oba”, „nie” ani „ok” | zrobione | `one/czeslaw-wariant.test.mjs` |
+| „Mogę to zrobić w piątek?” po rozmowie o czwartku przesuwało dzisiejszy trening | zrobione. Chodzi o ten dzień, o którym była mowa | `one/czeslaw-wariant.test.mjs` |
+| „Bez żartów” powiedziane w rozmowie nie obowiązywało w World, a zapis na stałe wymagał szukania ustawień | zrobione. Prośba działa od razu, także w World, a na stałe zapisuje ją jedno naciśnięcie | `one/convergence/proba-czeslawa.py` |
 | Jasny motyw: nagłówek Areny, zaległe kontakty i kilka przycisków były nieczytelne | zrobione, sprawdzone narzędziem axe w obu motywach i na telefonie | `one/design3/obszary.css` |
 
 ## Co zostaje otwarte

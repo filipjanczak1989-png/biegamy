@@ -81,9 +81,9 @@ export function mostCzeslawa(uslugi,{krotki=4000,dlugi=20000}={}){
         if(powierzchnia!==undefined&&!POWIERZCHNIE[powierzchnia].osobowosci.includes(o))throw blad(403)
         // notatka: słowa trenera albo własne, dopisane do treningu. Widzi je tylko okno w One. Na inną powierzchnię nie wychodzą.
         const osobiste=powierzchnia===undefined||powierzchnia==='one'||powierzchnia==='next'
-        const calosc=await cz.zapytaj(u,{osobowosc:o,tekst:q.tekst,miejsce:q.miejsce,osobiste,tylkoRozmowa,...(powierzchnia!==undefined?{powierzchnia}:{}),...(q.cel!==undefined?{cel:q.cel}:{})}),{notatka,karta,odrzucono,...w}=calosc
+        const calosc=await cz.zapytaj(u,{osobowosc:o,tekst:q.tekst,miejsce:q.miejsce,osobiste,tylkoRozmowa,...(powierzchnia!==undefined?{powierzchnia}:{}),...(q.cel!==undefined?{cel:q.cel}:{})}),{notatka,karta,odrzucono,doUtrwalenia,...w}=calosc
         // Emocja idzie do warstwy animacji tylko razem z prezentacją, czyli gdy klient podał powierzchnię (także „one”).
-        const dopisek=powierzchnia===undefined||powierzchnia==='one'?{...(notatka?{notatka}:{}),...(odrzucono?{odrzucono:true}:{})}:{}
+        const dopisek=powierzchnia===undefined||powierzchnia==='one'?{...(notatka?{notatka}:{}),...(odrzucono?{odrzucono:true}:{}),...(doUtrwalenia?{doUtrwalenia:true}:{})}:{}
         return powierzchnia===undefined?{...w,...dopisek}:{...dlaPowierzchni(w,powierzchnia),...dopisek,...(powierzchnia==='one'&&karta?{karta}:{}),prezentacja:prezentacja(w,powierzchnia,cz.emocja(calosc))}
       }
       if(typ==='czeslawHistoria'){

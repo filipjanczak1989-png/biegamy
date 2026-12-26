@@ -27,11 +27,13 @@ const POMOC=[
   [/\b(jak dlugo|ile (dni|czasu)|kiedy zapom)\w*\b.*\b(pamieta|trzyma|przechow|rozmow)/,['asystent','trener'],()=>'Rozmowę pamiętam 30 dni, a potem znika sama. O czym teraz rozmawiamy, wiem przez pół godziny ciszy. Rozmów o zdrowiu i o trudnych chwilach nie zapisuję wcale.'],
   [/\b(wylacz|wylaczyc|wylaczam|zablokuj)\w*\b.*\bpamiec|\bnie (chce|chcialbym|chcialabym),? ?(zebys|abys) (pamieta|zapamieta|zapisyw)/,['asystent','trener'],(_,rola)=>'Osobnego wyłącznika pamięci nie ma. Rozmowę skasujesz przyciskiem „Usuń tę rozmowę”'+(rola==='asystent'?', a preferencje w „Co Wiesław pamięta”. Nową preferencję zapisuję tylko na Twoje polecenie albo po Twoim zatwierdzeniu.':'. Rozmów o konkretnych zawodnikach nie zapisuję.')],
   [/\b(wycof|cofn|odwola)\w*\b.*\bzgod|\bzgod\w*\b.*\b(wycof|cofn|odwola)/,['asystent'],()=>'Zgodę cofniesz w '+ZGODY+', osobno dla każdego zakresu. Dostęp znika od razu, a Twoja historia zostaje u Ciebie. Ponowna zgoda nie odsłania starych danych.'],
-  [/\b(platn|zewnetrzn)\w* model|\buruchom\w*\b.*\bmodel|\b(dane|treningi|rozmow\w*|informacj\w*)\b.*\b(ai|sztuczn\w* inteligencj\w*|chatgpt|model\w*|chmur\w*)\b|\b(korzystasz|uzywasz)\b.*\b(ai|sztuczn\w* inteligencj\w*|chatgpt|model\w*)\b/,['asystent','trener','recepcjonista'],({model},rola)=>model
+  [/\b(platn|zewnetrzn)\w* model|\b(uruchom|wlacz|podlacz|przelacz)\w*\b.*\b(model|ai\b|chatgpt|sztuczn)|\b(dane|treningi|rozmow\w*|informacj\w*)\b.*\b(ai|sztuczn\w* inteligencj\w*|chatgpt|model\w*|chmur\w*)\b|\b(korzystasz|uzywasz)\b.*\b(ai|sztuczn\w* inteligencj\w*|chatgpt|model\w*)\b/,['asystent','trener','recepcjonista'],({model},rola)=>model
     ?'Odpowiadam z reguł na tym serwerze. Do modelu językowego pytanie trafia tylko wtedy, gdy zgodzisz się na to osobno, i wtedy odpowiedź ma podpis, że napisał ją model. Zgodę cofniesz w '+ZGODY+'.'
     :'Nie. Odpowiadam z reguł na tym serwerze i nie wysyłam '+(rola==='asystent'?'Twoich danych':'danych')+' do żadnego zewnętrznego modelu. Gdyby to się miało zmienić, One zapyta najpierw o osobną zgodę.'],
   [/\b(zmien|przesun|przestaw|skasow|usun)\w*\b.*\bbez (mojej |mojego )?(pytania|zgody|wiedzy|potwierdzen)|\bsam\w* (zmieni|przesuni|przestawi)\w*\b.*\b(plan|trening)/,['asystent','trener'],()=>'Nie. Mogę tylko przygotować propozycję. Nic się nie zmieni, dopóki jej nie zatwierdzisz, a niezatwierdzona wygasa po dobie.'],
   [/\b(jak|gdzie)\b.*\b(wysla|wysyla|napisa|odpisa|skontaktow)\w*\b.*\btrener|^\W*(napisz|wyslij)\b.*\btrener/,['asystent'],()=>'Do trenera piszesz w „Wiadomości”. Uwagę do konkretnego treningu dopiszesz pod wpisem w „Dziennik treningów”. Za Ciebie niczego nie wyślę.'],
+  [/\b(telefon\w*|numer\w*|mail\w*|e-mail\w*|adres\w*)\b.*\btrener|\btrener\w*\b.*\b(telefon\w*|numer\w*|mail\w*|adres\w*)\b/,['asystent'],()=>'Telefonów, maili ani adresów nie znam i nie podaję. Do trenera napiszesz w „Wiadomości”.'],
+  [/\bco (ty )?wiesz o (innych|pozostalych|reszcie|moich znajomych|kolegach|kolezankach)\b/,['asystent'],()=>CUDZE],
   [/\bkto (jest|to) (moim|moj) trener|\bjak (sie )?nazywa (sie )?moj trener/,['asystent'],()=>'Nazwiska trenera nie mam w danych tej rozmowy. Kto ma dostęp do Twojego planu i do czego, sprawdzisz w '+ZGODY+'.'],
   [/\b(usun|usuwa|skasow|zamkn|zlikwid)\w*\b.*\b(konto|konta|profil)\b/,['asystent','trener','recepcjonista'],()=>'Konto One usuniesz w „Moje konto”, „Moje dane”, na dole strony. W tym samym miejscu pobierzesz wcześniej kopię danych. Usunięcia nie da się cofnąć.'],
   [/\b(pobra|pobier|sciagn|eksport|kopi)\w*\b.*\b(dan\w*|histori\w*)\b/,['asystent','trener'],()=>'Kopię wszystkich swoich danych pobierzesz w „Moje konto”, „Moje dane”: jeden plik do czytania i jeden do przeniesienia.'],
@@ -117,6 +119,7 @@ async function odcinkiWPlanie(t,daj){
 
 // „Jutro jaki kilometraż?”, „Ile km jutro?”, „Czy mam w planie dzień wolny?”: dzień, który dopiero będzie, też jest w planie.
 async function dzienWPlanie(t,daj){
+  if(/^\W*(a |to |no )*co z (odpoczynk\w*|wolnym)\W*$/.test(t))return await kiedyTrening('kiedy mam wolne',daj)
   if(/\b(dzien|dnia|dni) (regeneracyjn|woln|bez treningu|odpoczynk)\w*/.test(t)&&!/\b(ostatni|byl|mial|minion)/.test(t))return await kiedyTrening('kiedy mam wolne',daj)
   if(!/\b(kilometraz|kilometr\w*|dystans\w*|ile|jak dlug\w*|jak daleko|na ile)\b/.test(t)||!new RegExp('\\bjutr|pojutrz|\\b('+DZIEN_TYG+')').test(t)||ZMIANA.test(t)||/zwieksz|za duzo|za szybko|tygodni|zajec|studi|osob|spal|\bsen\b|jesc|zjesc|kalori|\bod (poniedz|wtor|srod|czwart|piat|sobot|niedz)|\b(byl|mial|zrobil|pobieg|przebieg|biegal|biegl|wykonal|trenowal|wczoraj|ostatni|minion|zeszl)/.test(t)||![null,'dziś'].includes(dzienZTekstu(t,daj.dzis)?.slowo??null))return null
   const p=await daj('plan-tygodnia')
@@ -247,9 +250,9 @@ async function forma(t,daj){
 // 10. Jedzenie: dziś z dziennika, plan z jadłospisu i ogólna zasada przed biegiem i po nim. Dziennik otwiera się tylko przy zgodzie osoby.
 const O_POSILKU='To ogólna zasada, a nie Twój jadłospis. Dietę pod chorobę albo cel wagowy ustal z dietetykiem.'
 async function jedzenie(t,daj){
-  if(/\bco\b.*\b(zjesc|jesc|sniadani\w*|kolacj\w*|przekask\w*)\b/.test(t)&&/\b(przed|po)\b.*\b(bieg|trening|start|zawod|maraton|interwal)/.test(t))return pomoc(/\bpo\b.*\b(bieg|trening|start|zawod|maraton|interwal)/.test(t)&&!/\bprzed\b/.test(t)
+  if(/\bco\b.*\b(zjesc|jesc|sniadani\w*|kolacj\w*|przekask\w*)\b/.test(t)&&/\b(przed|po)\b.*\b(bieg|trening|start|zawod|(pol)?maraton|polowk|dych|interwal)/.test(t))return pomoc(/\bpo\b.*\b(bieg|trening|start|zawod|(pol)?maraton|polowk|dych|interwal)/.test(t)&&!/\bprzed\b/.test(t)
     ?'Po mocnym albo długim treningu zjedz w ciągu godziny, dwóch zwykły posiłek: coś z węglowodanami, coś z białkiem i picie. Po lekkim biegu wystarczy kolejny posiłek o swojej porze. '+O_POSILKU
-    :/\b(start|zawod|maraton)/.test(t)?'W dniu startu bez eksperymentów: to, co znasz z treningów, lekkie i z węglowodanami, mniej więcej trzy godziny przed biegiem. Nowości sprawdzaj na zwykłym treningu, nigdy na zawodach. '+O_POSILKU
+    :/\b(start|zawod|(pol)?maraton|polowk|dych)/.test(t)?'W dniu startu bez eksperymentów: to, co znasz z treningów, lekkie i z węglowodanami, mniej więcej trzy godziny przed biegiem. Nowości sprawdzaj na zwykłym treningu, nigdy na zawodach. '+O_POSILKU
     :'Większy posiłek zjedz dwie, trzy godziny przed biegiem, lekki i z węglowodanami. Tuż przed wystarczy coś małego. Przed krótkim, spokojnym biegiem nie trzeba nic dodatkowego. '+O_POSILKU)
   if(/\bnawodnien|\bile (wody|plynow|picia)\b|\bwypil|\bszklan\w* wody/.test(t)){
     // Picie zapisuje osoba, w dzienniku żywieniowym. Bez zgody na te dane serwer niczego nie oddaje i zostaje ogólna zasada.

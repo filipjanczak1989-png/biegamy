@@ -7,7 +7,7 @@
 import {kasowanie} from './kasowanie.mjs'
 
 export const WAZNOSC_PREFERENCJI=180*86400000,LIMIT_WARTOSCI=160
-export const RODZAJE=Object.freeze({dni:'Preferowane dni treningowe',czas:'Dostępny czas',cel:'Cel sportowy',dystanse:'Ulubione dystanse',styl:'Styl komunikacji',
+export const RODZAJE=Object.freeze({dni:'Preferowane dni treningowe',czas:'Dostępny czas',cel:'Cel sportowy',dystanse:'Ulubione dystanse',styl:'Długość odpowiedzi',
   doswiadczenie:'Doświadczenie',pory:'Preferowane godziny',sprzet:'Sprzęt',trening:'Preferencje treningowe',
   // Ustawienia osobowości Wiesława (wieslaw.mjs). Wartości z zamkniętych list, poza imieniem.
   imie:'Jak się do Ciebie zwracać',tryb:'Styl Wiesława',humor:'Humor',docinki:'Przyjacielskie docinki',bezposredniosc:'Bezpośredniość',motywowanie:'Motywowanie'})
