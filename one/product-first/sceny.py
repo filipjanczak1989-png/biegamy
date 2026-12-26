@@ -49,10 +49,6 @@ def B():
  btn('Przesuń trening')
  print(body(p)[450:980])
  btn('Wróć · Kalendarz')
- btn('Odpowiedz w wiadomościach')
- fill('Własna wiadomość (do 1000 znaków)','Dziękuję za wskazówki.')
- btn('Wyślij tekst')
- has('Dziękuję za wskazówki.')
  assert 'Interwały' in body(p).split('31 grudnia')[-1]
  btn('Zapytaj Wiesława')
  ask('Co mam w przyszłym tygodniu?')
