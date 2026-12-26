@@ -1,3 +1,5 @@
+import {stadion3D} from "./obiekt.mjs"
+import {punkt,linia,odsun,W,B,L} from './bieznia.mjs'
 import {gospodarz,otoczenie,regulatorObrazu} from "./zycie.mjs"
 import {kolekcja,uczestnicy} from './kolekcja.mjs'
 import * as T from './three.module.js'
@@ -104,11 +106,8 @@ const indeks=szlaki.indexOf(trasa)
 const stadion=trasa.id==='stadion',miasto=trasa.id==='miasto'
 function szlak(m,x=0,out=new T.Vector3()){
   if(stadion){
-    // Dwa okrążenia po 400 m w osi odniesienia, 4 bramy U4.
-    const L=84.39,r=(200-L)/pi,u=((m%400)+400)%400,b=u>=200?-1:1,d=u%200
-    if(d<L)return out.set(b*(r+x),1.84,b*(L/2-d))
-    const a=(d-L)/r
-    return out.set(b*(r+x)*cos(a),1.84,-b*(L/2+(r+x)*sin(a)))
+    const p=punkt(m,x)
+    return out.set(p.x,1.84,p.z)
   }
   const a=m/R
   const promien=R+x+trasa.zakret*(3.1*sin(6*a)+2*cos(4*a)+.63*sin(9*a+.4))
@@ -117,6 +116,7 @@ function szlak(m,x=0,out=new T.Vector3()){
 }
 const lewy=new T.Vector3(),prawy=new T.Vector3()
 function azymut(m){
+  if(stadion)return punkt(m).kat
   const v=szlak(m+1,0,lewy).sub(szlak(m-1,0,prawy))
   return Math.atan2(-v.x,-v.z)
 }
@@ -241,22 +241,23 @@ function azymut(m){
   const pasy=[-30,-6,-3.3,-2.9,-2.6,-2.53,-1.6,1.6,2.53,2.6,2.9,3.3,7,15,32,63,105]
   const kolory=[0x86a954,0x97b65c,0xaaa074,0xc89b72,0xfde5b6,0xd9ad81,0xdcb387,0xd9ad81,0xfde5b6,0xc89b72,0xaaa074,0x91b75a,0x68934c,0x5c874f,0x487457,0x3e6855]
   if(stadion){
-    pasy.splice(0,pasy.length,-32,-3.08)
-    kolory.splice(0,kolory.length,0x31854e)
-    for(let i=0;i<=5;i++){
-      const x=-3.05+i*1.22
-      if(i){pasy.push(x-.03);kolory.push(0xc34130)}
-      pasy.push(x+.03);kolory.push(0xffffff)
+    pasy.splice(0,pasy.length,-32,-.35,-.3)
+    kolory.splice(0,kolory.length,0x378351,0xffffff)
+    for(let i=1;i<=8;i++){
+      const x=i*W-.30
+      pasy.push(x)
+      kolory.push(i%2?0xc04432:0xb83c2d)
     }
-    pasy.push(4.5,24)
-    kolory.push(0x35668c,0x1b2537)
+    pasy.push(11,28)
+    kolory.push(0x295a76,0x1b2537)
   }
   if(miasto)kolory.fill(0x424652)
-  for(let m=0;m<(stadion?400:petla);m+=2){
+  const krokTerenu=stadion?.5:2
+  for(let m=0;m<(stadion?400:petla);m+=krokTerenu){
     if(m%64===0)yield
     for(let i=1;i<pasy.length;i++){
       const a=pasy[i-1],b=pasy[i]
-      pas(grunt(m,a),grunt(m,b),grunt(m+2,a),grunt(m+2,b),(stadion?kolory[i-1]:trasa.id==='morze'&&i<5?0xffdb94:trasa.id==='gory'&&(i<4||i>10)?0x687078:iten?(i>=4&&i<=10?0xbd4d2a:i<4?0xbf8e42:0x949344):i>=6&&i<=8?trasa.kolor:kolory[i-1]),a>3?.3:.03)
+      pas(grunt(m,a),grunt(m,b),grunt(m+krokTerenu,a),grunt(m+krokTerenu,b),(stadion?kolory[i-1]:trasa.id==='morze'&&i<5?0xffdb94:trasa.id==='gory'&&(i<4||i>10)?0x687078:iten?(i>=4&&i<=10?0xbd4d2a:i<4?0xbf8e42:0x949344):i>=6&&i<=8?trasa.kolor:kolory[i-1]),stadion?.045:a>3?.3:.03)
     }
   }
   // Korona gór z dwoma grzbietami i plamami śniegu.
@@ -566,13 +567,6 @@ function azymut(m){
       for(let j=4;j<h;j+=3)bryla(m,7.44,j,.14,1.1,7,0xd5c0a3)
       bryla(m,-4,2,.12,5,.12,0x283849)
       bryla(m,-4,4.5,.55,.3,.55,0xffdb7a)
-    }else if(trasa.id==='stadion'){
-      for(let j=0;j<6;j++)bryla(m,5+j,.26+j*.68,1.2,.91,11,j%2?0x213447:0xff7c35)
-
-      if(m%100===0){
-        bryla(m,12,8,.35,18,.35,0x263244)
-        bryla(m,12,17,1,2,6,0xfff9d1)
-      }
     }else if(trasa.id==='morze'&&m%200===30){
       for(let i=0;i<5;i++)bryla(m,10,i*3,2.6-i*.2,3,2.6-i*.2,i%2?0xd33c22:0xfdf6dc,wieze)
       bryla(m,10,14,2,1,2,0xffdb50,wieze)
@@ -596,9 +590,9 @@ function azymut(m){
   }
   const grupaAreny=uczestnicy({partia,inst,szlak,azymut})
   yield
-  const zestaw=kolekcja({id:trasa.id,partia,inst,szlak,grunt,azymut,scena,los,teren,opcje})
+  const zestaw=(stadion?stadion3D:kolekcja)({id:trasa.id,partia,inst,szlak,grunt,azymut,scena,los,teren,opcje})
   const trener=gospodarz(T,scena,szlak,azymut,opcje)
-  const ruchTla=otoczenie(T,trasa.id,partia,inst,szlak,azymut)
+  const ruchTla=stadion?()=>{}:otoczenie(T,trasa.id,partia,inst,szlak,azymut)
   yield
   const zycie=dolina({polska,iten,scena,partia,inst,grunt,szlak,azymut,los,bryla,teren,igly,trawy,liscie})
   const duch=new T.Group()
@@ -802,14 +796,22 @@ function azymut(m){
       lodzie[i].rotation.z=.055*sin(s.t*1.25+i)
       lodzie[i].position.y=.06*sin(s.t*1.6+i)
     }
-    const x=s.x*1.63
+    const at=stadion&&opcje.at
+    if(stadion&&noc)wypelnienie.intensity=2.15
+    const x=stadion?(at?at.p.bok:s.tryb==='przygoda'||s.tryb==='dzieci'?(1+s.x)*1.22-.10:0):s.x*1.63
     const v=szlak(s.m,x)
+    if(at)v.set(at.p.x,1.84,at.p.z)
+    const rywal=(obj,m,i)=>{
+      if(!stadion)return obj.position.copy(szlak(m,i===2?1.62:-1.62))
+      const q=linia(m,i)
+      obj.position.set(q.x,1.84,q.z)
+    }
     partner.visible=Number.isFinite(g.partner)&&g.partner<=800&&Math.abs(g.partner-s.m)<65
-    if(partner.visible)partner.position.copy(szlak(g.partner,1.62))
+    if(partner.visible)rywal(partner,g.partner,2)
     duch.visible=Number.isFinite(g.duch)&&g.duch>s.m+.5&&g.duch<s.m+65
-    if(duch.visible)duch.position.copy(szlak(g.duch,-1.62))
+    if(duch.visible)rywal(duch,g.duch,1)
     biegacz.baza.position.copy(v)
-    biegacz.baza.rotation.y=azymut(s.m)
+    biegacz.baza.rotation.y=at?at.p.kat:azymut(s.m)
     const stok=Math.atan((szlak(s.m+1).y-szlak(s.m-1).y)/2)
     biegacz.baza.rotation.order='YXZ'
     biegacz.baza.rotation.x=stok
@@ -827,13 +829,14 @@ function azymut(m){
     cien.rotation.x=-pi/2+stok
     const poczatek=Math.floor(s.m/25)
     for(let i=0;i<3;i++){
+      if(at||stadion&&opcje.stadionMenu){for(const o of Object.values(obiekty[i]))o.visible=false;continue}
       const z=g.naTrasie(poczatek+i)
       const pula=obiekty[i]
       for(const k in pula)pula[k].visible=false
       if(z.m>petla)continue
       const o=pula[z.typ]
       o.visible=true
-      o.position.copy(szlak(z.m,z.typ==='brama'?0:z.tor*1.63))
+      o.position.copy(szlak(z.m,stadion?(z.typ==='brama'?1.12:odsun(2+z.tor)):z.typ==='brama'?0:z.tor*1.63))
       o.rotation.y=azymut(z.m)+(z.typ==='moneta'?sin(s.t*3)*.65:0)
     }
     const widok=s.stan==='gotowy'||s.stan==='koniec'
@@ -866,6 +869,15 @@ function azymut(m){
     tyl.y=Math.max(v.y+h,grunt(s.m-za,przesuniecie).y+.45)
     const przod=szlak(s.m+celM,x*.82+dx)
     przod.y+=hy
+    if(at){
+      const a=at.p.kat,ox=cos(a),oz=-sin(a)
+      // Układ lokalny również na prostej 100 m i na stycznej po zejściu.
+      tyl.set(v.x+ox*bok-oz*za,v.y+h,v.z+oz*bok+ox*za)
+      // Zewnętrzny tor zostawia mniej miejsca na panoramiczne ujęcia.
+      const dz=tyl.z-Math.max(-L/2,Math.min(L/2,tyl.z)),r=Math.hypot(tyl.x,dz)
+      if(r>48.5&&h<11){tyl.x*=48.5/r;tyl.z+=dz*(48.5/r-1)}
+      przod.set(v.x+ox*dx+oz*celM,v.y+hy,v.z+oz*dx-ox*celM)
+    }
     biegacz.baza.visible=widok||opcje.kamera!=='Oczy'
     cien.visible=biegacz.baza.visible
     const ujecie=opcje.kamera+":"+g.ujecie

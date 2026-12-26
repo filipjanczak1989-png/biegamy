@@ -29,7 +29,7 @@ export function dzwieki($){
     }catch{$('audio').checked=false;ciszej()}
   }
   function impuls(hz,czas,poziom,ton=false){
-    if(!ac||!$('audio').checked||!poziom)return
+    if(!ac||!$('audio').checked||$('ciszaAt').checked||!poziom)return
     const t=ac.currentTime,src=ton?ac.createOscillator():ac.createBufferSource()
     const f=ac.createBiquadFilter(),v=ac.createGain()
     if(ton){
@@ -48,13 +48,13 @@ export function dzwieki($){
   window.addEventListener('blur',ciszej)
   window.addEventListener('pagehide',()=>{ciszej();ac?.suspend()})
   function aktualizuj(s,id){
-    if(!ac||!$('audio').checked)return
+    if(!ac||!$('audio').checked||$('ciszaAt').checked)return
     if(s.stan!=='gra'||document.hidden)return ciszej()
     const t=ac.currentTime
     master.gain.setTargetAtTime(window.speechSynthesis?.speaking?.06:.6,t,.02)
     const deszcz=document.body.dataset.meteo==='deszcz',arena=id==='stadion',fale=id==='morze'
     filtr.frequency.setTargetAtTime(deszcz?3800:arena?1260:fale?740:410,t,.12)
-    tlo.gain.setTargetAtTime(glosnosc('tlo')*(.1+(arena?.1:fale?.09:.04)*(1+Math.sin(s.t*(arena?2:1.15)))),t,.12)
+    tlo.gain.setTargetAtTime(glosnosc('tlo')*(.1+(arena&&$('doping').checked?.1:fale?.09:.04)*(1+Math.sin(s.t*(arena?2:1.15)))),t,.12)
     const rower=s.tryb==='rower',n=Math.floor(s.ruch/Math.PI*(rower?3:1))
     if(n!==krok&&s.v>0&&!s.skok){
       krok=n
@@ -66,5 +66,11 @@ export function dzwieki($){
       impuls(fale?1140:2100+400*Math.sin(p),.16,.045*glosnosc('tlo'),true)
     }
   }
-  return {aktualizuj,ciszej}
+  function stadion(typ){
+    const hz={odlicz:620,start:1160,pomiar:790,dzwon:1510,odcinek:960,koniec:1250}[typ]
+    impuls(hz,typ==='dzwon'?.85:.19,.26*glosnosc('sygnaly'),true)
+    if(typ==='dzwon')impuls(hz*1.6,.6,.11*glosnosc('sygnaly'),true)
+    if($('doping').checked&&['start','koniec'].includes(typ))impuls(1350,1.8,.52*glosnosc('tlo'))
+  }
+  return {aktualizuj,ciszej,stadion}
 }

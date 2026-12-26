@@ -16,6 +16,7 @@
 <div id="menu">
 <small>WORLD / ATLAS · Tylko wirtualne</small>
 <h1>Jezioro<br><span>Świetlik</span></h1>
+<button id="ath" disabled>BIEGAMY ATHLETICS　↗</button>
 <section id="wezel" hidden></section>
 <details id="atlas"><summary>Mapa i profil trasy</summary><div id="mapa"></div><small id="profil"></small><label>Własna trasa · numery sektorów z mapy, na przykład 12321<input id="marszruta" maxlength="50" inputmode="numeric" autocomplete="off"></label>
 <label>Wyprawy<select id="szczegolna"><option value="">Wybierz trasę</option><option value="dzien">Widok dnia · wyzwanie wirtualne</option><option value="123">Ze Świetlika na przełęcz · 2,4 km</option><option value="654">Z trybun nad ocean · 2,4 km</option><option value="234561">Sześć widoków · 4,8 km</option></select></label>
@@ -56,9 +57,12 @@
 <label>Polska<select id="sezon"><option>Lato</option><option>Jesień</option><option>Zima</option><option>Wiosna</option></select></label>
 <label>Stadion<select id="wariantA"><option>Klub</option><option>Spokojnie</option><option>Zawody</option><option>Mityng</option><option>Finał</option></select></label>
 <label><input type="checkbox" id="audio"> Dźwięki</label>
+<label><input type="checkbox" id="ciszaAt"> Pełna cisza</label>
 <label>Tło<input type="range" id="tlo" value="35"></label>
 <label>Ruch<input type="range" id="ruchAudio" value="50"></label>
 <label>Sygnały<input type="range" id="sygnaly" value="55"></label>
+<label>Głos Wiesława<input type="range" id="glosAt" value="85"></label>
+<label><input type="checkbox" id="doping" checked> Doping</label>
 <button id="pelny">Pełny ekran</button>
 </div></aside>
 <div id="hud" hidden>
@@ -88,5 +92,17 @@
 </div></div>
 <div class="trener"><div id="trener"><img id="cz-postac" src="/wieslaw.webp" alt=""></div><div><small>Wiesław</small><p role="status" id="tekst">Witaj na trasie. Zaczynamy spokojnie.</p></div></div>
 <footer>Wirtualna trasa &nbsp; • &nbsp; Tylko gra<span id="skala"></span> <span id="fps"></span></footer>
+<section id="athMenu" hidden aria-label="Biegamy Athletics">
+<div class="atTop"><small>WORLD　 /　 STADION　 •　 SYMULACJA</small><button id="athExit">Wróć</button></div>
+<h2>BIEGAMY <em>ATHLETICS</em></h2>
+<div id="athFields"></div><p id="athOpis"></p>
+<button id="athStart">Rozpocznij　→</button> <button id="athResume" hidden>Wznów zapis</button>
+<details id="athHistory"><summary>Próby wirtualne i międzyczasy</summary><div id="athList"></div></details>
+</section>
+<section id="athHUD" hidden>
+<div id="athStats"><div id="athTag"></div><b id="athM"></b><b id="athT"></b><b id="athP"></b><div id="athLap"></div><div id="athStep"></div><div id="athNext"></div><div id="athBar"></div></div>
+<div id="athCount" role="status"></div>
+<div id="athRail"><button id="athLeft" aria-label="Tor wewnętrzny">←</button><strong id="athLane"></strong><button id="athRight" aria-label="Tor zewnętrzny">→</button><button id="athMinus">−</button><output id="athSpeed"></output><button id="athPlus">+</button><button id="athPause">Pauza</button><button id="athStop">Stop</button></div>
+</section>
 <script type="module" src="/start.mjs"></script>
 </body></html>
