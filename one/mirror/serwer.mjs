@@ -54,7 +54,7 @@ async function odpowiedz(q){
  if(serie.length===7&&s.cwiczenie)s.proba=['20 pełnych','10 pełnych','Lewa noga','Prawa noga','60 sekund','19 pełnych i część','Wyjście z kadru'][s.seria-1]
  return {s,w:przySesji(s,{...DOMYSLNE,zart:'bez'})}
 }
-const pliki={'/lab.mjs':'lab.mjs','/':'index.html','/styl.css':'styl.css','/app.mjs':'app.mjs','/ruch.mjs':'ruch.mjs','/obraz.mjs':'obraz.mjs','/glos.mjs':'../glos.mjs','/w.webp':'../media/czeslaw.webp'}
+const pliki={'/diagnostyka.mjs':'diagnostyka.mjs','/lab.mjs':'lab.mjs','/':'index.html','/styl.css':'styl.css','/app.mjs':'app.mjs','/ruch.mjs':'ruch.mjs','/obraz.mjs':'obraz.mjs','/glos.mjs':'../glos.mjs','/w.webp':'../media/czeslaw.webp'}
 const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.mjs':'text/javascript','.js':'text/javascript','.wasm':'application/wasm','.webp':'image/webp'}
 const server=createServer(async(req,res)=>{
  res.setHeader('Cache-Control','no-store')

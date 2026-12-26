@@ -16,3 +16,6 @@ body[data-tryb="PERSONAL TRAINING"] #dane{font-size:1.1em}
 body[data-tryb="PRIVACY"] #dalej{display:none}
 @media(max-width:540px){#tryb{max-width:31vw}#akcje button{font-size:.79em}#akcje button:first-child{font-size:1em}#instr{font-size:1.2em}#panel{font-size:16px}}
 #menu details{font-size:.82em;margin-top:.7em;color:#9af7df}#menu details div{max-height:17vh;overflow:auto}summary{cursor:pointer}
+#lab5:not([hidden]){display:block;color:#9be7ce;background:#0a1a21;padding:.5em .8em;border-left:3px solid #54d6b3;font:600 clamp(13px,1.1vw,21px)/1.45 monospace;overflow-wrap:anywhere}
+#odbior5{font-size:.77em;color:#a6f2d2}
+#odbior5 button{font-size:1em;margin:.4em}

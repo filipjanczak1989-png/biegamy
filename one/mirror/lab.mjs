@@ -59,14 +59,26 @@ export function regulator(fps){
  }}
 }
 export function kalibracja(i){
- let od=null,format='',ostatnio=null,strona=null
- return (p,t,w,h,jasnosc,ile=1)=>{
-  const nie=tekst=>{od=null;strona=null;return {ok:false,tekst}}
-  if(format!==w+'x'+h||t-ostatnio>400)od=null
+ let od=null,format='',ostatnio=null,strona=null,stabilna=false,luka=false,graniczna=null
+ return (p,t,w,h,jasnosc,ile=1,seria=false)=>{
+  const nie=tekst=>{
+   od=strona=graniczna=null
+   stabilna=luka=false
+   return {ok:false,tekst}
+  }
+  const zmiana=format&&format!==w+'x'+h
+  const dt=ostatnio===null?0:t-ostatnio
   format=w+'x'+h;ostatnio=t
+  if(zmiana||dt>400||dt<0||!Number.isFinite(t))return nie('Zmiana obrazu lub przerwa w śledzeniu.')
   if(ile>1)return nie('W kadrze jest więcej osób. Pomiar zatrzymany.')
-  if(jasnosc<36||jasnosc>232)return nie('Zmień oświetlenie. Ustaw światło przed sobą.')
-  if(!p)return nie('Stań w kadrze. Ustaw telefon stabilnie.')
+  if(ile!==1||!p)return nie('Stań w kadrze. Ustaw telefon stabilnie.')
+  if(!(jasnosc>=36&&jasnosc<=232))return nie('Zmień oświetlenie. Ustaw światło przed sobą.')
+  // Pierwsza słaba próbka nie dostarcza kąta ani czasu. Druga kończy ciągłość.
+  const brak=tekst=>{
+   if(!seria||!stabilna||luka)return nie(tekst)
+   luka=true
+   return {ok:false,pauza:true,tekst}
+  }
   const [na,bok,ids]=cwiczenia[i]
   const lezy=i===1||i===9
   const widac=j=>p[j]?.q>=.65&&p[j].x>=0&&p[j].x<=w&&p[j].y>=0&&p[j].y<=h
@@ -74,14 +86,15 @@ export function kalibracja(i){
   // Wymagamy pełnego łańcucha po jednej stronie, bez składania z obu.
   const bokiem=bok==='Bokiem'
   const nogi=i===3?[23,24,25,26,27,28]:[]
-  if(![27,28].some(widac)||(!bokiem||i===3)&&![27,28].every(widac))return nie('Nie widzę stóp potrzebnych do pomiaru.')
+  if(![27,28].some(widac)||(!bokiem||i===3)&&![27,28].every(widac))return brak('Nie widzę stóp potrzebnych do pomiaru.')
   if(bokiem){
    const potrzebne=[11,23,25,27,...(i===3?[]:ids)]
    const ma=b=>potrzebne.every(j=>widac(j+b))
-   if(!nogi.every(widac)||![0,1].some(ma))return nie('Pokaż całą stronę od barku do stopy.')
-   strona??=ma(0)?0:1
-   if(!ma(strona))return nie('Straciłem śledzoną stronę.')
-  }else if(![11,12,23,24,25,26,...ids].every(widac))return nie('Pokaż potrzebne stawy z przodu.')
+   if(!nogi.every(widac)||![0,1].some(ma))return brak(!widac(25)&&!widac(26)?'Zgubiłem na chwilę Twoje kolano.':'Pokaż całą stronę od barku do stopy.')
+   const jakosc=b=>Math.min(...potrzebne.map(j=>p[j+b]?.q??0))
+   strona??=jakosc(1)>jakosc(0)?1:0
+   if(!ma(strona))return brak('Straciłem śledzoną stronę.')
+  }else if(![11,12,23,24,25,26,...ids].every(widac))return brak('Pokaż potrzebne stawy z przodu.')
   const d=(a,b)=>Math.hypot(p[a].x-p[b].x,p[a].y-p[b].y)
   const skala=bokiem?d(11+strona,23+strona):(d(11,23)+d(12,24))/2
   if(skala<.12*(lezy?w:h))return nie('Podejdź bliżej i pokaż całą sylwetkę.')
@@ -90,10 +103,17 @@ export function kalibracja(i){
     (!lezy&&(bokiem?p[11+strona].y:Math.min(p[11].y,p[12].y))<skala*.61))return nie('Jeszcze pół kroku do tyłu. Zostaw miejsce na ruch.')
   if(lezy&&w<h)return nie('Ułóż telefon poziomo, żeby było widać całe ciało.')
   const szer=widac(11)&&widac(12)?d(11,12)/skala:0
-  if(bokiem&&widac(11)&&widac(12)&&szer>.57)return nie('Obróć się bokiem do kamery.')
-  if(bok==='Przodem'&&szer<.48)return nie('Ustaw się przodem do kamery.')
+  const zle=bokiem?szer>.57:szer<.48
+  if(zle){
+   graniczna??=t
+   // Histereza tylko przy ruchu. Wyraźny obrót wymaga ponownego ustawienia.
+   if(!seria||!stabilna||t-graniczna>250||(bokiem?szer>.65:szer<.40))
+    return nie(bokiem?'Obróć się bokiem do kamery.':'Ustaw się przodem do kamery.')
+  }else graniczna=null
+  luka=false
   od??=t
-  return t-od>=850?{ok:true,tekst:'Widzę potrzebne punkty. Sprawdź wolne miejsce i zacznij, gdy chcesz.'}:{ok:false,tekst:'Zostań chwilę w tej pozycji.'}
+  stabilna=t-od>=850
+  return stabilna?{ok:true,strona,tekst:seria?'Śledzenie aktywne.':'Widzę potrzebne punkty. Sprawdź wolne miejsce i zacznij, gdy chcesz.'}:{ok:false,tekst:'Zostań chwilę w tej pozycji.'}
  }
 }
 // Tylko podsumowania geometryczne w pamięci bieżącego treningu.

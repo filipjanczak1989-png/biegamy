@@ -17,3 +17,13 @@ Ostatnia pozycja listy uruchamia test dyrektorski. A liczy cykle albo czas, B po
 Testowy serwer One wymaga aktualizacji z tej samej gałęzi. Opcjonalne pole odcinek w kopercie urządzenia wiąże polecenie z konkretną sesją i etapem. Żądania do starszego serwera bez tej obsługi nie są automatycznie ponawiane. Pole nie zastępuje autoryzacji.
 
 Dodatkowe kontrole: node one/mirror/kontrola.mjs, node --test one/mirror/*.test.mjs, python3 one/mirror/profile.py z Playwright i psutil. Dane testowe pochodzą z generatorów, bez prywatnych nagrań.
+
+## M5 • protokół diagnostyczny v1
+
+Lokalne laboratorium, bez kwalifikacji do Bety. W HOME włącz opcję Diagnostyka M5 w Widoku przed serią A. Demo korzysta z punktów pokazu. Wideo korzysta z lokalnego modelu. Po potwierdzeniu wyniku na ekranie przerwy albo podsumowania można ręcznie pobrać JSON. Nie włączać diagnostyki na ekranach wspólnych. Przycisk znika po przejściu dalej. Eksport nie trafia do One.
+
+Częstość obejmuje ostatnie 3 sekundy próbek. Stabilność oznacza udział pomiarów z zaakceptowanymi punktami. Utracone klatki to przyrost droppedVideoFrames podany przez przeglądarkę, kreska oznacza brak pomiaru. Nie obejmuje klatek celowo pominiętych przez regulator. Odrzucone to próbki niewystarczającej jakości. Niepotwierdzone to zaobserwowane fazy B bez pewnego powrotu do A, również bieżąca. Nie jest to liczba wszystkich brakujących powtórzeń. Przy wspięciach i pajacykach miara nie jest kątem. Deska podaje sekundy.
+
+Eksport v1 obejmuje numer wzorca, źródło demo lub wideo, zagregowane liczniki, automat i wynik potwierdzony, do 250 ostatnich zmian stanu z czasem względnym w ms. Użycie testowego strumienia canvas jest opisane w protokole próby, przeglądarka widzi go jako wideo. Stosować wyłącznie do lokalnych porównań z niezależnym obserwatorem. Eksport nie zawiera obrazu ani surowych punktów. Po próbie usuń plik, jeżeli nie jest już potrzebny.
+
+Warunki początkowe obowiązują przez 850 ms. W serii po kalibracji strefa graniczna orientacji trwa do 250 ms. Pierwsza słaba próbka nie potwierdza fazy i przerywa pomiar czasu. Po drugiej albo utracie ciągłości powraca pełna kalibracja. Pusta scena i więcej niż jedna wykryta osoba zatrzymują źródło podczas serii. Jedna kamera nie potrafi zagwarantować tożsamości osoby. Przy niepewności zakończ serię i potwierdź własny wynik bez wykonywania dodatkowych ruchów.

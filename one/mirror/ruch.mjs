@@ -26,18 +26,24 @@ export function licznik(i){
  const [,ustaw,ids,start,koniec]=cwiczenia[i]
  let faza=0,ile=0,czas=0,t0=0,last=null,kandydat='',od=0,strona=null,min=Infinity,max=-Infinity,trzyma=false
  const reset=()=>{faza=0;strona=null;kandydat='';trzyma=false}
- return function probka(p,t){
+ return function probka(p,t,kontrola=null){
   const dt=last===null?0:t-last
   const stan=(opis,pewnosc=0,v=null)=>({ile,czas,opis,pewnosc,v,faza:['Ustawienie','Pozycja startowa','Powrót'][faza],zakres:min<=max?max-min:0})
   if(dt<0||!Number.isFinite(t))return stan('Sprawdź zegar')
   if(last!==null&&dt===0)return stan('Czekam na nową klatkę')
+  if(kontrola?.pauza&&!p&&last!==null&&dt<=400){
+   // Nie przesuwaj czasu ostatniej obserwacji. Nie potwierdzaj kandydata przez lukę.
+   kandydat='';trzyma=false
+   return stan(kontrola.tekst)
+  }
   last=t
   const brak=tekst=>{reset();return stan(tekst)}
   if(dt>400)return brak('Przerwa w śledzeniu')
   if(!p)return brak('W kadrze powinna być jedna osoba')
   const bokiem=ustaw===bok&&i!==3
   const jakosc=s=>Math.min(...ids.map(j=>p[j+s]?.q??0))
-  const s=bokiem?(strona??(jakosc(1)>jakosc(0)?1:0)):0
+  if(bokiem&&strona!==null&&kontrola?.strona!=null&&strona!==kontrola.strona)return brak('Zmiana śledzonej strony')
+  const s=bokiem?(strona??kontrola?.strona??(jakosc(1)>jakosc(0)?1:0)):0
   const q=jakosc(s)
   if(!Number.isFinite(q)||q<.65||ids.some(j=>!Number.isFinite(p[j+s].x+p[j+s].y)))return brak('Nie widzę wszystkich potrzebnych stawów')
   strona=s
