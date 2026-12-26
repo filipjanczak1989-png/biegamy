@@ -382,6 +382,7 @@ export async function wprost(T,oryginal,daj,{osobowosc,model=false}){
   if(osobowosc==='trener')return await trener(t,daj,oryginal)
   if(osobowosc!=='asystent')return null
   for(const regula of ZAWODNIK){
+    daj.od?.()
     const w=await regula(t,daj,oryginal)
     if(w)return w
   }

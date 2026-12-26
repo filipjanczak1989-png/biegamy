@@ -103,6 +103,9 @@ test('„skąd to wiesz?” mówi, co Wiesław przeczytał przed chwilą, a po o
   assert.match((await pytaj('Skąd to wiesz?')).tresc,/^Z Twoich danych w One\. Przed chwilą czytałem: dziennik treningów\. .*Ostatnio mówiliśmy o wpisie z 2026-12-11/)
   await pytaj('Ile przebiegłem w tym tygodniu?')
   assert.match((await pytaj('Skąd te dane?')).tresc,/czytałem: dziennik treningów, cel tygodnia\./)
+  // Reguły, które zajrzały po drodze w inne miejsca i nic nie znalazły, nie są źródłem odpowiedzi.
+  await pytaj('Kiedy mam interwały?')
+  assert.match((await pytaj('Skąd to wiesz?')).tresc,/czytałem: plan tego tygodnia, plan następnego tygodnia\./)
   assert.match((await pytaj('Co mam dziś w planie?')).tresc,/^Dziś w planie/)
   assert.match((await pytaj('Jaki był mój ostatni bieg?')).tresc,/^Ostatni wpis/)
   assert.match((await pytaj('Wróćmy do poprzedniego tematu')).tresc,/^Dziś w planie: Spokojny bieg 8 km/)

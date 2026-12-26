@@ -37,14 +37,16 @@ function bieg(x,i){
  return [w?.metry,w?.dzien]
 }
 export function kontekstPytania(odczyt,dzis){
- const narzedzia=new Set(),zrodla=new Set()
+ // teraz: odczyty tej reguły, która właśnie próbuje odpowiedzieć. Zostają te, po których padła odpowiedź, i o nich mówi „skąd to wiesz?”.
+ const narzedzia=new Set(),zrodla=new Set(),teraz=new Set()
  const daj=async(n,arg=null)=>{
    if(!Object.hasOwn(ODCZYTY,n))return null
    narzedzia.add(n)
    const x=await odczyt(n,arg)
-   if(x!=null)zrodla.add(n)
+   if(x!=null){zrodla.add(n);teraz.add(n)}
    return x
  }
+ daj.od=()=>teraz.clear()
  async function fakt(id){
    if(!Object.hasOwn(definicje,id)||!data(dzis))return null
    const [n,,wybierz,jednostka='m']=definicje[id]
@@ -71,7 +73,7 @@ export function kontekstPytania(odczyt,dzis){
      }
    }
  }
- return {daj,fakt,lokalnie,slad:()=>({narzedzia:[...narzedzia],zrodla:[...zrodla],zdrowie:[...zrodla].some(n=>ODCZYTY[n].zdrowie)})}
+ return {daj,fakt,lokalnie,slad:()=>({narzedzia:[...narzedzia],zrodla:[...zrodla],odczyty:[...teraz],zdrowie:[...zrodla].some(n=>ODCZYTY[n].zdrowie)})}
 }
 // Nazwy źródeł dla człowieka: to, co widzi na ekranach, a nie nazwy poleceń. Czego tu nie ma, o tym odpowiedź „skąd to wiesz” nie wspomina.
 const DLA_CZLOWIEKA={'plan-tygodnia':'plan tego tygodnia','plan-dalej':'plan następnego tygodnia','plan-wstecz':'plany z poprzednich tygodni','moj-kalendarz':'kalendarz','ostatnie-treningi':'dziennik treningów','dziennik-dalej':'dziennik treningów',

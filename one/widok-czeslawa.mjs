@@ -331,7 +331,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
       el(pamiec,'h2','Co Wiesław pamięta')
       // Na pierwszy rzut oka: jak Wiesław teraz mówi. Wartości liczy serwer, także te, których osoba nigdy nie wybrała.
       const profil=el(pamiec,'div','','wi-profil'),imie=mam.get('imie')
-      for(const [nazwa,wartosc] of [['Zwracam się',imie&&!imie.doPotwierdzenia?imie.wartosc:'bez imienia'],['Styl',p.teraz.tryb],['Humor',p.teraz.humor],['Odpowiedzi',p.teraz.styl]]){
+      for(const [nazwa,wartosc] of [['Imię',imie&&!imie.doPotwierdzenia?imie.wartosc:'bez imienia'],['Styl',p.teraz.tryb],['Humor',p.teraz.humor],['Odpowiedzi',p.teraz.styl]]){
         const blok=el(profil,'div')
         el(blok,'small',nazwa)
         el(blok,'strong',wartosc)

@@ -172,6 +172,7 @@ const lista=[
   ["czeslaw/glos.mjs","&&!(alarm&&ZARTY.test(t)))return null",")return null",WI],
   ["czeslaw/glos.mjs","&&!/\\b(mam|mialem|mialam|zlapal\\w*|dostal\\w*|po|przez)\\b/.test(t)\n","\n",WI],
   ["czeslaw/kontekst.mjs"," for(const k of ['id','dzien','jednostka','wartosc'])if(p[k]!==f[k])return odmowa(k)\n","",F],
+  ["czeslaw/kontekst.mjs","daj.od=()=>teraz.clear()","daj.od=()=>{}",WI],
   ["czeslaw/kontekst.mjs","if(!metry(wartosc)||!data(dzien)||","if(!data(dzien)||",F],
   ["czeslaw-most.mjs","if(process.env.BM_WIESLAW_WARSZTAT==='1'&&s)","if(s)",WI],
   ["czeslaw-most.mjs","        if(powierzchnia==='one'){\n          // Karta wiedzy","        if(true){\n          // Karta wiedzy",WI],

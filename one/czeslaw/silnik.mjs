@@ -373,6 +373,8 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         // Wiadomości do zawodnika pisze trener, nie Wiesław. On może przygotować to, co z tej wiadomości ma wyniknąć.
         if(!wynik&&cel!==null&&/^\W*(napisz|wyslij|przekaz|powiedz (jej|jemu|mu))\b/.test(plaski(oryginal)))wynik={tresc:'Wiadomości piszesz Ty, w „Rozmowy”. Ja mogę przygotować zmianę w planie, na przykład: „Skróć jutrzejszy bieg do 8 km”.',zrodlo:'brak'}
         if(!wynik&&cel!==null&&grzecznosc(T))wynik={tresc:pogawedka(T,q.osobowosc,k.konto+dzis+oryginal),zrodlo:'brak'}
+        // Każda następna reguła zaczyna z czystą listą odczytów: „skąd to wiesz?” ma mówić o tej, która odpowiedziała.
+        if(!wynik)daj.od()
         if(!wynik&&(q.osobowosc==='asystent'||cel!==null))wynik=await kiedyTrening(T,daj)
         if(!wynik){
           const z=cel!==null?await ostatnieWykonania(oryginal,daj):q.osobowosc==='trener'?await odpowiedzZespolu(oryginal,daj,dzis):null
@@ -380,12 +382,14 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         }
         // Studio odpowiada przed analizą sportową. Pytanie spoza jego tematów nie robi żadnego odczytu.
         if(!wynik&&o.studio&&cel===null)wynik=await odpowiedzStudia(oryginal,daj,k.rola)
+        if(!wynik)daj.od()
         const sport=wynik?null:o.analiza||cel!==null?await odpowiedzSportowa(T,daj):null
         // Rozmowa o zawodniku nie spada do reguł zespołu: gdy serwer nie oddał niczego, Wiesław mówi, że nie ma dostępu.
         if(wynik);
         else if(cel!==null&&!sport)wynik={tresc:'Nie mam dziś dostępu do planu ani dziennika tego zawodnika.',zrodlo:'brak'}
         else if(sport)wynik={tresc:sport.tresc,zrodlo:sport.brak?'brak':'lokalna',...(sport.czesci?{czesci:sport.czesci}:{}),...(sport.zdrowie?{zdrowie:true}:{}),...(sport.world?{world:sport.world}:{}),...(sport.sygnaly?{sygnaly:sport.sygnaly}:{})}
         else{
+          daj.od()
           // „Cześć” i „dziękuję” nie potrzebują danych ani modelu. Trener, który pyta o jedną osobę, dowiaduje się, gdzie o niej porozmawiać.
           let rozmowa=pogawedka(T,q.osobowosc,k.konto+dzis+oryginal),lokalna
           if(powierzchnia==='one'&&q.osobowosc==='asystent'){
@@ -454,7 +458,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         // Do dopytań „rozwiń”, „skąd to wiesz” i „wróćmy do poprzedniego tematu”: kod pojęcia i nazwy źródeł, nigdy liczby. Po odpowiedzi o zdrowiu nic z tego nie zostaje.
         if(!w.zdrowie){
           stan.pojecie=rozm.pojecie
-          stan.odczyty=zakres.slad().zrodla
+          stan.odczyty=zakres.slad().odczyty
           stan.poprzedni=stan.temat!==przed?.temat?przed?.temat:przed?.poprzedni
         }
         odpowiedzi.push(w)
