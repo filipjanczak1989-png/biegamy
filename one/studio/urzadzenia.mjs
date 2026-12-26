@@ -160,13 +160,19 @@ export function urzadzeniaStudia(db,{zegar,obiekt,karnety,dziennik,scenariusze})
     }
     // Najpierw kto pyta, potem o co: bez żetonu odpowiedzią jest 401, a nie podpowiedź o kształcie żądania.
     wymagaj(typeof q?.zeton==='string'&&/^[a-f0-9]{64}$/.test(q.zeton),401)
-    pola(q,'wersja zeton nr zdarzenie dane')
+    pola(q,'wersja zeton nr zdarzenie dane','odcinek')
     wymagaj(q.wersja===WERSJA,409,'Inna wersja kontraktu.')
     const u=db.prepare('SELECT * FROM studio_urzadzenia WHERE zeton=? AND odwolane=0').get(skrot(q.zeton))
     wymagaj(u,401)
     liczba(q.nr,1,Number.MAX_SAFE_INTEGER)
     const d=sprawdzZdarzenie(u.rola,q.zdarzenie,q.dane),k=kontekst(u.org,[u.lokalizacja]),id=klucz(u.org,u.id),stara=obecnosc.get(id)
     wymagaj(k.ma('urzadzenia'),403)
+    const chronione=q.odcinek!==undefined
+    if(chronione){
+      wymagaj(plus.wlaczone()&&u.rola==='lustro'&&k.ma('sila'),403)
+      wymagaj(q.zdarzenie==='obecnosc'?q.odcinek==='stan':
+        ['cwiczenie','sesja'].includes(q.zdarzenie)&&typeof q.odcinek==='string'&&q.odcinek===plus.znacznik(u)?.etap,409)
+    }
     const powtorka=stara&&q.nr<=stara.nr
     wymagaj(!NOWE_ZDARZENIA.includes(q.zdarzenie)||plus.wlaczone(),503)
     let przyjeto=!powtorka,wynik
@@ -194,7 +200,7 @@ export function urzadzeniaStudia(db,{zegar,obiekt,karnety,dziennik,scenariusze})
     const l=(kolejki.get(id)??[]).filter(x=>x.do>zegar())
     kolejki.delete(id)
     const logo=q.zdarzenie==='obecnosc'?d.logo:undefined
-    return {wersja:WERSJA,przyjeto,...(wynik?{wynik}:{}),stan:stanDla(u,k,{ekran:(a,b)=>ekran(a,b,logo),marka:marka(k,logo),zywa}),polecenia:l.sort((a,b)=>Number(b.typ==='stop')-Number(a.typ==='stop')).map(x=>({nr:x.nr,typ:x.typ,dane:x.dane,wazneMs:x.do-zegar()}))}
+    return {wersja:WERSJA,...(chronione?{odcinek:plus.znacznik(u)}:{}),przyjeto,...(wynik?{wynik}:{}),stan:stanDla(u,k,{ekran:(a,b)=>ekran(a,b,logo),marka:marka(k,logo),zywa}),polecenia:l.sort((a,b)=>Number(b.typ==='stop')-Number(a.typ==='stop')).map(x=>({nr:x.nr,typ:x.typ,dane:x.dane,wazneMs:x.do-zegar()}))}
   }
   const zastepczy=u=>{const s=obiekt.sprzet(u.org).find(x=>x.lokalizacja===u.lokalizacja&&!x.stanowisko)??obiekt.sprzet(u.org).find(x=>x.lokalizacja===u.lokalizacja);wymagaj(s,409,'Brak wyposażenia, do którego można przypisać usterkę.');return s.id}
   // Kiosk stoi przy ludziach, więc zna tylko imię i to, co ta osoba może teraz zrobić.

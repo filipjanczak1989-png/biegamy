@@ -1,0 +1,110 @@
+import {cwiczenia,indeks} from './ruch.mjs'
+
+// A = pomiar laboratoryjny, B = tylko obserwacja wskaźnika, C = instrukcja.
+const wpis=(n,i,klasa,opis,limit,sekundy=null)=>({n,i,klasa,opis,limit,sekundy})
+const podstawy=[
+ ['Zejście i powrót do stania','Pozycja z boku nie mierzy kierunku kolan.'],
+ ['Opuszczenie i wypchnięcie','Widać tylko bliższy łokieć.'],
+ ['Rozstaw i złączenie nóg z ruchem rąk','Obie dłonie muszą zmieścić się w kadrze.'],
+ ['Krok, obniżenie, powrót','Stronę i kierunek kroku potwierdź ręcznie.'],
+ ['Unieś i opuść piętę','But zasłaniający piętę zaburza wynik.'],
+ ['Zegnij i wyprostuj łokieć','Pomiar jednej strony.'],
+ ['Odwiedź ramiona i wróć','Oba barki i łokcie muszą być widoczne.'],
+ ['Wyciśnij i wróć do pozycji początkowej','Nadgarstki widoczne nad barkami.'],
+ ['Unieś kolano i odstaw','Liczy tylko śledzoną stronę.'],
+ ['Ustaw się i utrzymaj pozycję','Mierzony czas w rzucie bocznym.']
+]
+export const biblioteka=cwiczenia.map(([n],i)=>wpis(n,i,'A',...podstawy[i],i===9?15:null))
+for(const [n,i,limit] of [
+ ['Przysiad z kettlem',0,'Chwyt i ciężar poza analizą.'],['Przysiad z przodu',0,'Nie ocenia ułożenia sztangi.'],
+ ['Przysiad z gumą',0,'Napięcie gumy poza analizą.'],['Zakrok',3,'Nie rozróżnia kierunku kroku.'],
+ ['Wykrok z hantlami',3,'Nie mierzy obciążenia ani strony.'],['Uginanie ramion z hantlami',5,'Tylko bliższa ręka.'],
+ ['Unoszenie ramion z hantlami',6,'Brak pomiaru obciążenia.'],['Wyciskanie hantli',7,'Brak oceny chwytu.']
+])biblioteka.push(wpis(n,i,'A',podstawy[i][0],limit))
+for(const [n,i,opis,limit] of [
+ ['Przysiad bułgarski',0,'Zejdź i wróć na nodze podporowej','Może śledzić nogę na ławce.'],
+ ['Przysiad na jednej nodze',0,'Ugnij nogę podporową i wróć','Może śledzić nogę wolną.'],
+ ['Przysiad do krzesła',0,'Usiądź i wstań','Brak detekcji kontaktu z siedziskiem.'],
+ ['Marsz z wysokim kolanem',8,'Unoś kolana naprzemiennie','Tylko jedna strona.'],
+ ['Skip A',8,'Pracuj naprzemiennie w miejscu','Możliwe pominięcia szybkich faz.'],
+ ['Mobilizacja biodra',8,'Przyciągnij kolano i odstaw','Rotacja poza płaszczyzną.'],
+ ['Wiosłowanie',5,'Przyciągnij ciężar i opuść','Brak oceny tułowia.'],
+ ['Uginanie ramion z gumą',5,'Zegnij rękę i wróć','Brak pomiaru oporu.'],
+ ['Krążenia ramion',6,'Zatocz koło i wróć','Nie określa kierunku w głąb.'],
+ ['Rozciąganie gumy nad głową',6,'Unieś ręce i wróć','Rozciągnięcie gumy poza analizą.'],
+ ['Wspięcie jednonóż',4,'Unieś piętę i opuść','Może pomylić stopy.']
+])biblioteka.push(wpis(n,i,'B',opis,limit))
+for(const [n,opis] of [
+ ['Mostek biodrowy','Leżąc unieś biodra i opuść.'],['Mostek jednonóż','Unieś biodra z jedną nogą w górze.'],
+ ['Deska boczna','Ustaw się bokiem, utrzymaj i odpocznij.'],['Martwy robak','Na plecach wyprostuj przeciwną rękę i nogę, wróć.'],
+ ['Pies i ptak','W klęku wyciągnij przeciwną rękę i nogę, wróć.'],['Stanie jednonóż','Stań przy podporze, unieś stopę i odstaw.'],
+ ['Chód boczny z gumą','Wykonaj krok w bok, dostaw drugą nogę.'],['Mobilizacja kostki','Przenieś kolano w przód i wróć.'],
+ ['Rozgrzewka biegowa','Zacznij spokojnym marszem w miejscu.'],['Pajacyk bez podskoku','Odstawiaj nogę w bok, unosząc ramiona.'],
+ ['Spacer farmera','Przejdź krótki odcinek, odłóż ciężary.']
+])biblioteka.push(wpis(n,-1,'C',opis,'Samodzielnie potwierdź czas pracy.',30))
+export function ruch(n){
+ return biblioteka.find(x=>x.n===n)??(indeks(n)>=0?biblioteka[indeks(n)]:wpis(n,-1,'C','Skorzystaj z instrukcji planu.','Ręcznie.'))
+}
+export const profile={'CPU fallback':[320,240,6,20],Potato:[384,288,7,24],'Intel UHD 605':[480,360,9,30],Standard:[640,480,12,30],High:[960,720,16,60]}
+export function regulator(fps){
+ let hz=fps,suma=0,n=0,ok=0
+ return {get hz(){return hz},dodaj(ms){
+  suma+=ms
+  if(++n<24)return
+  const obc=suma*hz/n
+  if(obc>680){hz=Math.max(5,hz-2);ok=0}
+  else if(obc<390&&++ok>=3){hz=Math.min(fps,hz+1);ok=0}
+  else if(obc>=390)ok=0
+  n=suma=0
+ }}
+}
+export function kalibracja(i){
+ let od=null,format='',ostatnio=null
+ return (p,t,w,h,jasnosc,ile=1)=>{
+  const nie=tekst=>{od=null;return {ok:false,tekst}}
+  if(format!==w+'x'+h||t-ostatnio>400)od=null
+  format=w+'x'+h;ostatnio=t
+  if(ile>1)return nie('W kadrze jest więcej osób. Pomiar zatrzymany.')
+  if(jasnosc<36||jasnosc>232)return nie('Zmień oświetlenie. Ustaw światło przed sobą.')
+  if(!p)return nie('Stań w kadrze. Ustaw telefon stabilnie.')
+  const [na,bok,ids]=cwiczenia[i]
+  const lezy=i===1||i===9
+  const widac=j=>p[j]?.q>=.65&&p[j].x>=0&&p[j].x<=w&&p[j].y>=0&&p[j].y<=h
+  if(![27,28].every(widac))return nie('Nie widzę obu stóp.')
+  if(![11,12,23,24,15,16,25,26,...ids].every(widac))return nie('Pokaż barki, dłonie, biodra i nogi.')
+  const d=(a,b)=>Math.hypot(p[a].x-p[b].x,p[a].y-p[b].y)
+  const skala=(d(11,23)+d(12,24))/2
+  if(skala<.12*(lezy?w:h))return nie('Podejdź bliżej i pokaż całą sylwetkę.')
+  const punkty=p.filter(a=>a.q>=.65)
+  if(punkty.some(a=>a.x<w*.035||a.x>w*.965||a.y<h*.035||a.y>h*.965)||
+    (!lezy&&Math.min(p[11].y,p[12].y)<skala*.61))return nie('Jeszcze pół kroku do tyłu. Zostaw miejsce na ruch.')
+  if(lezy&&w<h)return nie('Ułóż telefon poziomo, żeby było widać całe ciało.')
+  const szer=d(11,12)/skala
+  if(bok==='Bokiem'&&szer>.57)return nie('Obróć się bokiem do kamery.')
+  if(bok==='Przodem'&&szer<.48)return nie('Ustaw się przodem do kamery.')
+  od??=t
+  return t-od>=850?{ok:true,tekst:'Widzę potrzebne punkty. Sprawdź wolne miejsce i zacznij, gdy chcesz.'}:{ok:false,tekst:'Zostań chwilę w tej pozycji.'}
+ }
+}
+// Tylko podsumowania geometryczne w pamięci bieżącego treningu.
+export function obserwacja(i){
+ let last=null,min=Infinity,max=-Infinity,pierwszy=null,czas=0,pauza=0,amplituda=0,liczba=0,rytm=0,roznica=0
+ return (z,t,p)=>{
+  if(z.pewnosc<75||z.v===null){
+   min=Infinity;max=-Infinity;last=pierwszy=null
+   return {tekst:z.opis}
+  }
+  pierwszy??=t
+  min=Math.min(min,z.v);max=Math.max(max,z.v)
+  if([2,6,7].includes(i)&&p)roznica=Math.abs(p[15].y-p[16].y)/Math.max(1,Math.hypot(p[11].x-p[12].x,p[11].y-p[12].y))
+  if(z.ile>liczba){
+   amplituda=max-min;liczba=z.ile
+   const dt=(t-(last??pierwszy))/1000
+   rytm=czas>0&&Math.abs(dt-czas)>czas*.5
+   czas=dt;last=t;min=max=z.v
+  }
+  pauza=t-(last??pierwszy)
+  const tekst=i===9?z.opis+' · wahanie '+Math.round(max-min)+'°':roznica>.35?'Dłonie są na różnej wysokości w obrazie':pauza>5500?'Przerwa lub wolny ruch':rytm?'Zmiana rytmu':czas?'Ostatni cykl '+czas.toFixed(1)+' s':z.opis
+  return {tekst,amplituda,czas,pauza}
+ }
+}

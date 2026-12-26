@@ -80,7 +80,7 @@ export function studioOs(db,{terminy,sposobOsoby=()=>null,zegar=Date.now}){
   karnety.straz.zwolniono=(k,r)=>{if(otwarta)terminarz.wolne(k,r)}
   obiekt.straz.wylaczone=utrzymanie.czekaNaDopuszczenie
   obiekt.straz.dodaj=(k,co)=>{if(otwarta)chmura.zmiesci(k,co)}
-  Object.assign(urzadzenia.plus,{wlaczone:()=>otwarta,porzadek:org=>{if(otwarta)sila.porzadek(org)},gosc:(org,st)=>otwarta&&sila.gosc(org,st),przenies:sila.przenies,
+  Object.assign(urzadzenia.plus,{znacznik:u=>sila.znacznik(u),wlaczone:()=>otwarta,porzadek:org=>{if(otwarta)sila.porzadek(org)},gosc:(org,st)=>otwarta&&sila.gosc(org,st),przenies:sila.przenies,
     recepcja:(u,k)=>k.ma('wieslaw')?{wieslaw:wieslaw.mow(u.org,'recepcja',()=>({tekst:'Dzień dobry. Przyłóż kod z aplikacji albo wpisz osiem cyfr. Gdy czegoś brakuje, zawołaj obsługę.',stan:'powitanie'}))}:{},
     przed:k=>{if(otwarta)chmura.zmiesci(k,'urzadzen')},
     ekran:(k,lok)=>{const a=k.ma('arena')?arena.naEkran(k.org,lok):null;return a?{arena:a,...(k.ma('wieslaw')?{wieslaw:wieslaw.mow(k.org,'arena',()=>przyArenie(a))}:{})}:{}},

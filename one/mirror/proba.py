@@ -79,7 +79,14 @@ def lustro(b):
         maszyny.append(m)
         p=b.new_page(viewport=dict(width=1080,height=1920))
         p.on('pageerror',lambda e:print(e))
-        p.goto(m.stdout.readline().strip())
+        url=m.stdout.readline().strip()
+        wyslane=[]
+        p.on('request',lambda r: wyslane.append(r.post_data_json) if r.method=='POST' else None)
+        p.goto(url)
+        def powtorz():
+            wynik=p.request.post(url.split('#')[0]+'stan',headers={'Origin':url.split('/#')[0],'X-Key':url.split('#')[1]},data=next(a for a in reversed(wyslane) if a['co']=='zapisz'))
+            assert wynik.status==400,wynik.status
+            print('Powtórzony zapis odrzucony')
         p.locator('#pole').fill(kod)
         p.locator('#akcje button').first.click()
         def faza(e):
@@ -123,6 +130,7 @@ def lustro(b):
             p.locator('#akcje button').first.click()
             if not j:
                 faza('przerwa')
+                powtorz()
                 foto(p,'przerwa-next',True)
                 etap(z,'przerwa')
                 z.locator(SCENA).get_by_role('button',name='Dalej').click()
@@ -139,6 +147,24 @@ def lustro(b):
         expect(sekcja(z, 'Twoje wyniki')).to_contain_text('Przysiad z kettlem')
         expect(sekcja(z, 'Plan Zosi przed startem')).to_contain_text('→')
         foto(z, 'wyniki-telefon')
+        klik(z,'Pokaż trenerowi wyniki z tego planu',sekcja(z,'Plan Zosi przed startem'))
+        stan(z,'Trener widzi wyniki z tego planu. Możesz to cofnąć.')
+        ekran(t,'Plany siłowe')
+        pod=otworz(sekcja(t,'Twoi podopieczni'),'Zosia')
+        expect(pod).to_contain_text('5 powt.')
+        foto(t,'trener-wynik')
+        klik(z,'Przestań pokazywać wyniki trenerowi',sekcja(z,'Plan Zosi przed startem'))
+        stan(z,'Trener nie widzi już wyników.')
+        ekran(t,'Plany siłowe')
+        pod=otworz(sekcja(t,'Twoi podopieczni'),'Zosia')
+        expect(pod).not_to_contain_text('5 powt.')
+        print('Trener • nadanie i wycofanie udostępnienia OK')
+        p.context.set_offline(True)
+        expect(p.locator('#nazwa')).to_contain_text('połączenie')
+        p.context.set_offline(False)
+        expect(p.locator('#nazwa')).to_contain_text('Wolne stanowisko')
+        expect(p.locator('#wejscie')).to_have_value('Bez kamery · ręcznie')
+        powtorz()
     finally:
         for m in maszyny:
             m.kill()

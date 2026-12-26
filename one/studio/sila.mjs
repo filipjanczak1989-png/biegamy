@@ -1,3 +1,4 @@
+import {createHmac,randomBytes} from 'node:crypto'
 // Trening siłowy klubu: plany, przypisania, sesje na stanowisku i przed lustrem, propozycje ciężarów, obwody dla grup.
 // Obliczenia są w ruch.mjs i one/silownia.mjs, przebieg sesji w lustro.mjs. Tu jest zapis i granica: kto co widzi.
 //   zawodnik      cały swój trening, historię i propozycje
@@ -267,6 +268,15 @@ export function silaStudia(db,{zegar,dziennik,obiekt,karnety,urzadzenia,hala,rel
     if(w){const {s,serie}=czytaj(w),n=licz(s,serie,d,t);if(n!==s)zapisz(w,n,serie)}
     else if(g)g.s=licz(g.s,g.serie,d,t)
   }
+  // Losowy klucz procesu. Stanowisko nie poznaje numeru sesji ani konta.
+  const sol=randomBytes(32)
+  function znacznik(u){
+    const w=sesjaStanowiska(u.org,u.stanowisko)
+    if(!w)return null
+    const {s,serie}=czytaj(w),a=czas(s,serie,zegar())
+    const sesja=createHmac('sha256',sol).update(JSON.stringify([u.org,u.id,w.id])).digest('hex')
+    return {sesja,etap:createHmac('sha256',sol).update(JSON.stringify([sesja,a.nr,a.etap,a.od])).digest('hex')}
+  }
   function naStanowisku(u,k){
     if(!STANOWISKA_SILY.includes(obiekt.stanowiska(u.org).find(s=>s.id===u.stanowisko)?.rodzaj))return null
     const w=sesjaStanowiska(u.org,u.stanowisko)
@@ -279,7 +289,7 @@ export function silaStudia(db,{zegar,dziennik,obiekt,karnety,urzadzenia,hala,rel
     return {gosc:true,...widok(n,g.serie,zegar(),{plany:doWyboru(k,null),wolne:new Set(['mata','lustro'])})}
   }
   function przenies(org,id,st){wymagaj(moznaZaczac(st),409,'Trening siłowy może przejść na lustro, matę albo maszynę siłową.');db.prepare('UPDATE studio_sila_sesje SET stanowisko=? WHERE org=? AND id=? AND koniec IS NULL').run(st.id,org,id)}
-  return {polecenia,przenies,zUrzadzenia,policz,naStanowisku,czyja:u=>sesjaStanowiska(u.org,u.stanowisko)?.konto??null,porzadek,gosc:(org,st)=>{const g=goscie.get(klucz(org,st));return !!g&&czas(g.s,g.serie,zegar()).etap!=='koniec'},
+  return {znacznik,polecenia,przenies,zUrzadzenia,policz,naStanowisku,czyja:u=>sesjaStanowiska(u.org,u.stanowisko)?.konto??null,porzadek,gosc:(org,st)=>{const g=goscie.get(klucz(org,st));return !!g&&czas(g.s,g.serie,zegar()).etap!=='koniec'},
     // Fakty dla Wiesława, tylko o osobie, która pyta.
     dlaOsoby(k){const h=historia(k.org,k.konto),p=mojePlany(k,k.konto)[0]?.p??null;return {plan:p,historia:h,rekordy:rekordy(h.map(x=>x.sesja)),propozycje:p?propozycje(p,h.map(x=>x.sesja),dzis(),ciezary(k.org,k.konto)):[],bieg:p?zBiegiem(p,tydzien(k)):[]}},
     opisCwiczenia,objetosc}
