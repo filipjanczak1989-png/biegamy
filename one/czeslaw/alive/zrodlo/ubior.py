@@ -40,7 +40,10 @@ def stawy(t,naz):
       a,b,zg=PZ[s];kk=lambda x,y:KP0[KI[y+'_'+s]]-KP0[KI[x+'_'+s]];n_=k[:-2]
       if n_ in('upperarm','lowerarm'):
         r0=nor(kk('upperarm','lowerarm') if n_=='upperarm' else kk('lowerarm','hand'));cel_=nor((1-t)*r0+t*nor(A(a if n_=='upperarm' else b,float)));G[i]=wyrownaj_kier(G[p]@r0,cel_)@G[p]
-        if n_=='lowerarm' and naz=='macha' and s=='r':G[i]=obrot(cel_,t*1.35)@G[i]
+        if n_=='lowerarm' and naz=='macha' and s=='r':   # wnętrze dłoni do widza, kciuk od strony głowy
+          kn=G[i]@(KP0[KI['index_01_r']]-KP0[KI['pinky_01_r']]);kn=nor(kn-cel_*(kn@cel_));ce=A([1.,.12,0]);ce=nor(ce-cel_*(ce@cel_));SKR=math.atan2(np.cross(kn,ce)@cel_,kn@ce);G[i]=obrot(cel_,t*SKR*.6)@G[i]
+          if t==1.:print('skret dloni st',round(math.degrees(SKR)))
+      elif n_=='hand' and naz=='macha' and s=='r':G[i]=obrot(nor(G[p]@(KP0[i]-KP0[p])),t*SKR*.4)@G[p]
       elif n_.split('_')[0] in('index','middle','ring','pinky'):
         os__=G[p]@nor(KP0[KI['index_01_'+s]]-KP0[KI['pinky_01_'+s]])*(1 if s=='l' else -1);G[i]=obrot(os__,-t*zg*(1 if n_[-1]!='1' else .8)*(1+.12*'index middle ring pinky'.split().index(n_.split('_')[0])))@G[p]
   return G,Pn
