@@ -10,11 +10,21 @@
 <main class="wrap">
 <div class="gora"><h1>Centrum II</h1><button id="stan">Wykonaj diagnostykę</button></div>
 <p role="status" id="komunikat">Weryfikuję pliki…</p>
-<section class="rc"><div><small>BIEGAMY ONE · ŻYWE STUDIO · LABORATORIUM</small>
+<section class="rc"><div><small><span id="etykieta">BiegaMy One · laboratorium</span></small>
 <h2 id="serwer">Sprawdzam One…</h2>
 <p id="info-wspolne">Studio, ludzie i dziesięć tygodni historii. Dane zmyślone.</p></div>
-<button class="glowny" id="wspolne">BiegaMy One — URUCHOM</button></section>
+<button class="glowny wielki" id="wspolne">BiegaMy One — URUCHOM</button></section>
+<section class="rc"><div><small>WIESŁAW · LABORATORIUM ROZMOWY · 664a333e</small>
+<h2>Zawodnik 02 · środa, 23 grudnia</h2>
+<p id="info-czat">Osobny scenariusz próbny. Zamknięcie okna kończy rozmowę i przywraca plan na kolejny start.</p></div>
+<button class="rozmowca" id="wieslaw">🟠 POROZMAWIAJ Z WIESŁAWEM</button></section>
 <div class="ster">
+<button id="nowa-rozmowa" hidden>Nowa rozmowa i przywrócenie planu</button>
+<button id="stop-rozmowa" hidden>Zakończ rozmowę</button>
+<button id="rozmowa" hidden>Filip · rozmowa w One</button>
+<button id="flagship" hidden>Flagship Studio</button>
+<button id="stop-klub" hidden>Zatrzymaj Flagship Studio</button>
+<button id="poprzednie" hidden>Poprzednie stabilne wydanie</button>
 <button id="stop" hidden>Zatrzymaj One</button><button id="restart" hidden>Uruchom ponownie</button>
 <button id="aktualizacje">Sprawdź aktualizacje</button><button id="raport">Otwórz raport</button>
 </div>
@@ -26,13 +36,13 @@
 <p>Najpierw zamknij One. Każde wydanie zachowuje własną historię.</p></details>
 <details id="wynik"><summary>Raport lokalny</summary><p id="podsumowanie"></p><p id="fps"></p><p>Podczas biegu w World wybierz pomiar. Gra wróci na pierwszy plan. Nie zmieniaj okna ani profilu przez 15 sekund. Wynik dotyczy klatek gry, nie monitora.</p><button hidden id="pomiar">Zmierz World · 12 s</button></details>
 <details><summary>Tryb demonstracyjny · osoby i role</summary>
-<p>Po uruchomieniu wybierz profil w One. Wersja 11ab4418 udostępnia Filipa jako zawodnika, trenera i właściciela, Anię jako zawodniczkę, Ritę z recepcji i Elę jako klientkę. Pozostałe role wymagają dostawy integratora. Wersja 11ab4418 używa jeszcze imienia Czesław.</p>
+<p>Po uruchomieniu wybierz profil w One. W One wybierz Filipa jako zawodnika, trenera i właściciela, Anię jako zawodniczkę, Ritę z recepcji i Elę jako klientkę. W Flagship wybierz Florę (właścicielka), Adę (administracja), Lenę (trenerka), Ritę (recepcja), Sewera (serwis) lub Olę (klientka). Aby zmienić studio, najpierw zakończ poprzednią sesję. Wersja 11ab4418 zachowuje wcześniejszą nazwę trenera.</p>
 <section id="trasa">
 <small>TRASA NA PIERWSZY RAZ</small>
 <ol>
 <li><b>Trener.</b> Przy Filipie kliknij „Trener”. Zobaczysz, kto dziś trenuje, kto czeka na odpowiedź i kto nie ma planu.</li>
 <li><b>Zawodnik.</b> W polu „Kontekst” na górze wybierz „BiegaMy Studio / Zawodnik”. To samo konto, druga strona.</li>
-<li><b>Czesław.</b> Kliknij jego zdjęcie i zapytaj: „Co mam dziś w planie?”, „Kiedy mam interwały?” albo „Dam radę pobiec dychę w 41 minut?”.</li>
+<li><b>Wiesław.</b> Kliknij jego zdjęcie i zapytaj: „Co mam dziś w planie?”, „Kiedy mam interwały?” albo „Dam radę pobiec dychę w 41 minut?”.</li>
 <li><b>Studio.</b> „Moje studio”: karnet, zapisy, wolne stanowiska i trening ustawiony na bieżnię.</li>
 <li><b>Jezioro Świetlik.</b> Kliknij „Rozpocznij”, a potem klawisz B. Biegniesz bez trzymania klawisza.</li>
 <li><b>Miasto Dobra.</b> Na „Dziś” kliknij „Wpisz wykonanie”, zapisz bieg i wróć do miasta. Ulica jest dłuższa o Twoje kilometry. Możesz też połączyć próbny zegarek w „Moim koncie”, wtedy dzisiejszy bieg wpadnie sam.</li>
@@ -56,54 +66,54 @@
 <button id="proba-sygnalu">Sprawdź utratę sygnału</button>
 <ul id="wyniki-sygnalu" aria-live="polite"></ul>
 <h3>Ćwiczenia i zajęcia grupowe</h3>
-<p>W Czesław Next wybierz Smart Mirror na dużym ekranie. Do zajęć grupowych użyj zegara. W Next kamera i mikrofon są wyłączone. Ten tryb nie zapisuje ćwiczeń w dzienniku zawodnika.</p>
+<p>W Next wybierz Smart Mirror na dużym ekranie. Do zajęć grupowych użyj zegara. W Next kamera i mikrofon są wyłączone. Ten tryb nie zapisuje ćwiczeń w dzienniku zawodnika.</p>
 <h3>Recepcja i tablety</h3>
 <p>W roli właściciela wybierz Stanowiska. Sprawdź dostępność dwóch bieżni, dwóch rowerów i orbitreka. Przy wejściu wybierz stanowisko dla wizyty. Tabletów nie sparowano. Adres lokalny działa tylko na tym komputerze.</p>
 <h3>Smart Mirror i ćwiczenia</h3>
-<p>Podłącz monitor jako drugi ekran Windows, ustaw orientację pionową i przenieś okno. Po rozpoczęciu wizyty wybierz jako zawodnik „Moje wizyty” → „Ćwicz z Czesławem”. Potwierdzaj ręcznie. Automatyczna ocena ruchu czeka na kwalifikację kamery.</p>
+<p>Podłącz monitor jako drugi ekran Windows, ustaw orientację pionową i przenieś okno. Po rozpoczęciu wizyty wybierz jako zawodnik „Moje wizyty” → „Ćwicz z Wiesławem”. Potwierdzaj ręcznie. Automatyczna ocena ruchu czeka na kwalifikację kamery.</p>
 <h3>Podcast i pokaz</h3>
-<p>Wybierz „Oprowadź gościa” lub „Podcast Studio” jako właściciel. W podcaście użyj „Otwórz okno OBS” i przechwyć wyłącznie okno Czesław Studio. Nie nagrywaj bez zgody. Widok OBS wymaga osobnego odbioru.</p>
+<p>Wybierz „Oprowadź gościa” lub „Podcast Studio” jako właściciel. W podcaście użyj „Otwórz okno OBS” i przechwyć wyłącznie okno studia. Nie nagrywaj bez zgody. Widok OBS wymaga osobnego odbioru.</p>
 <h3>World i czujniki</h3>
 <p>Do próby użyj klawiatury w World 2.0. Kinect v2 wymaga osobnej kwalifikacji z zasilaczem i USB 3.0. Dla BLE sprawdź w dokumentacji urządzenia profil FTMS, Heart Rate lub Cycling Speed and Cadence. Centrum nie łączy się z maszyną i nie wysyła poleceń do silników.</p>
 </details>
 </section>
-<details><summary>Podgląd projektu, starsze wydania i szczegóły techniczne</summary>
+<details class="karta" id="starsze"><summary>Podgląd projektu, starsze wydania i szczegóły techniczne</summary>
 <section class="rc"><div><small>PODGLĄD PROJEKTOWY · 7b94e8e6</small><h2>Beyond Premium V2</h2><p>Osobna wizja wyglądu. Bez połączenia z dziennikiem One.</p></div><button id="wizja">Porównaj wygląd V2 ↗</button></section>
 <section class="rc"><div><small>WORLD 2.0 · JEZIORO ŚWIETLIK</small>
 <h2>Wirtualna pętla · 800 m</h2>
 <p id="info-world2">Osobny profil próbny. Bez sterowania sprzętem.</p></div>
-<button class="glowny" id="world2">Uruchom World 2.0 ↗</button></section>
+<button class="drugorzedny" id="world2">Uruchom World 2.0 ↗</button></section>
 <section class="rc"><div><small>RC3 · WYBÓR BIEGU · LABORATORIUM</small>
 <p id="info-wybor">Dwa biegi jednego dnia.</p></div>
-<button class="glowny" id="wybor">Uruchom RC3 z wyborem biegu ↗</button></section>
+<button class="drugorzedny" id="wybor">Uruchom RC3 z wyborem biegu ↗</button></section>
 <section class="rc"><div><small>RC3 · ZŁOŻENIE KLAUDIUSZA</small>
 <p id="info-rc3">Osobny dziennik.</p></div>
 <button id="rc3">Uruchom oryginalny RC3 ↗</button></section>
 <section class="rc"><div><small>REAL ATHLETE III · TYDZIEŃ · LABORATORIUM</small>
 <p id="info-tydzien">Oddzielny dziennik bez zegarka.</p></div>
-<button class="glowny" id="tydzien">Uruchom tydzień ↗</button></section>
+<button class="drugorzedny" id="tydzien">Uruchom tydzień ↗</button></section>
 <section class="rc"><div><small>REAL ATHLETE III · ODBIÓR FUNKCJI</small>
 <p id="info-atleta3">Oddzielna kopia testowa i dane syntetyczne.</p></div>
-<button class="glowny" id="atleta3">Uruchom Real Athlete III ↗</button></section>
+<button class="drugorzedny" id="atleta3">Uruchom Real Athlete III ↗</button></section>
 <section class="rc"><div><small>REAL ATHLETE II · ODBIÓR FUNKCJI</small>
 <p id="info-atleta2">Oddzielna kopia testowa i dane syntetyczne.</p></div>
-<button class="glowny" id="atleta2">Uruchom Real Athlete II ↗</button></section>
+<button class="drugorzedny" id="atleta2">Uruchom Real Athlete II ↗</button></section>
 <section class="rc"><div><small>REAL ATHLETE · ODBIÓR FUNKCJI</small>
 <p id="info-atleta">Oddzielna kopia testowa i dane syntetyczne.</p></div>
-<button class="glowny" id="atleta">Uruchom Real Athlete ↗</button></section>
+<button class="drugorzedny" id="atleta">Uruchom Real Athlete ↗</button></section>
 <section class="rc"><div><small>RC2 · LABORATORIUM · a6ebcaa7</small>
 <h2>Wspólna aplikacja</h2>
 <p id="lab">Dane syntetyczne. Kandydat przed odbiorem Bety.</p></div>
-<button class="glowny" id="rc2">Uruchom RC2 ↗</button></section>
+<button class="drugorzedny" id="rc2">Uruchom RC2 ↗</button></section>
 <div class="kolumny">
 <div>
 <section class="hero">
 <small>DOMYŚLNE WYDANIE</small>
 <h2 id="nazwa">One</h2>
 <p id="opis"></p>
-<button id="one" class="glowny">Uruchom BiegaMy One <b>↗</b></button>
+<button id="one" class="drugorzedny">Uruchom BiegaMy One <b>↗</b></button>
 </section>
-<nav><button id="live"><span>Czesław Live ↗</span>Bieg i ćwiczenia</button><button id="world"><span>World ↗</span>Jezioro Świetlik · 800&nbsp;m</button></nav>
+<nav><button id="live"><span>Archiwalne Live ↗</span>Bieg i ćwiczenia</button><button id="world"><span>World ↗</span>Jezioro Świetlik · 800&nbsp;m</button></nav>
 <section>
 <h3>Wersja testowa</h3>
 <p id="kandydat"></p>

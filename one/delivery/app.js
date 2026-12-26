@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id)
 const stan=document.querySelector('meta[name=sesja]').content
-const nazwy=['One PWA','Czesław Live','Integracja One','Cloud Lab','Convergence']
+const nazwy=['One PWA','Archiwalne Live','Integracja One','Cloud Lab','Convergence']
 const data=t=>new Date(t).toLocaleString('pl-PL',{dateStyle:'medium',timeStyle:'short'})
 let labRev=0,rev=0,wTrakcie=false
 function wiersz(t,opis,kolor=''){
@@ -17,28 +17,41 @@ function widok(s){
   const o=s.operator, live=s.wspolne.dziala, lista=$('wybor-lab')
   const wybrane=labRev===o.rev&&lista.value||o.sha
   labRev=o.rev
+  const nowe=o.sha===o.lista[0].sha
+  $('wieslaw').hidden=live||s.flagship
+  $('wieslaw').textContent=s.czat?'Wróć do rozmowy ↗':'🟠 POROZMAWIAJ Z WIESŁAWEM'
+  $('info-czat').textContent=live||s.flagship?'Zatrzymaj aktywne studio, aby otworzyć osobny scenariusz.':'Enter wysyła, Shift + Enter zaczyna nowy wiersz. Po zamknięciu okna kolejny start przywróci pierwotny plan.'
+  $('nowa-rozmowa').hidden=$('stop-rozmowa').hidden=!s.czat
+  $('etykieta').textContent=nowe?'BiegaMy One — najnowsze wydanie laboratoryjne':'Poprzednie stabilne wydanie · laboratorium'
+  $('poprzednie').hidden=s.czat||live||s.flagship||!o.poprzedni
+  $('poprzednie').textContent=nowe?'Poprzednie stabilne wydanie':'Wróć do najnowszego One'
+  $('rozmowa').hidden=s.czat||!nowe||live||s.flagship
+  $('flagship').hidden=s.czat||live||!s.klubGotowy||!o.gotowe.includes(o.lista[0].sha)
+  $('flagship').textContent=s.flagship?'Wróć do Flagship Studio':'Flagship Studio'
+  $('stop-klub').hidden=!s.flagship
+  $('wspolne').hidden=s.czat||s.flagship
   $('pomiar').hidden=!live
   $('fps').textContent=s.metryka
-  $('serwer').textContent=live?'One działa':'One zatrzymane'
+  $('serwer').textContent=s.czat?'Wiesław czeka na pytanie':s.flagship?'Flagship Studio działa':live?'One działa':'One zatrzymane'
   $('stop').hidden=$('restart').hidden=!live
   $('info-lab').textContent=o.info
-  $('podsumowanie').textContent=['Wybrane wydanie '+o.sha,live?'Okno i serwer uruchomione':'Brak aktywnej sesji One w tym Centrum',o.info,'Gotowe lokalnie: '+o.gotowe.map(x=>x.slice(0,8)).join(', '),'Ostatnia kontrola: '+data(Date.now())].join('\n')
-  if(lista.length!==o.lista.length)lista.replaceChildren(...o.lista.map(x=>new Option(x.sha.slice(0,8),x.sha)))
+  $('podsumowanie').textContent=['Wybrane wydanie '+o.sha,s.czat?'Wiesław 664a333e · osobna rozmowa':s.flagship?'Flagship Studio · działa':live?'Okno i serwer uruchomione':'Brak aktywnej sesji One w tym Centrum',o.info,...(s.komputer?.wiersze??[]).map(x=>x.nazwa+' · '+x.opis),'Gotowe lokalnie: '+o.gotowe.map(x=>x.slice(0,8)).join(', '),'Ostatnia kontrola: '+data(Date.now())].join('\n')
+  if(lista.length!==o.lista.length)lista.replaceChildren(...o.lista.map((x,i)=>new Option((i?'Poprzednia':'Najnowsza')+' · '+x.sha.slice(0,8),x.sha)))
   lista.value=wybrane
   lista.onchange=()=>{
     const sha=lista.value,gotowe=o.gotowe.includes(sha)
     $('zmiany').textContent=o.lista.find(x=>x.sha===sha).opis+(sha===o.sha?' · wybrano':'')
-    $('przygotuj').hidden=live||gotowe
-    $('wybierz').hidden=live||!gotowe||sha===o.sha
-    $('powrot').hidden=live||!o.poprzedni
+    $('przygotuj').hidden=s.flagship||live||gotowe
+    $('wybierz').hidden=s.flagship||live||!gotowe||sha===o.sha
+    $('powrot').hidden=s.flagship||live||!o.poprzedni
   }
   lista.onchange()
   }
   $('wspolne').textContent=s.wspolne.dziala?'Wróć do BiegaMy One ↗':'BiegaMy One — URUCHOM'
   $('info-wspolne').textContent='Studio, ludzie i dziesięć tygodni historii. Dane zmyślone · wydanie '+s.wspolne.sha.slice(0,8)+(s.wspolne.dziala?(s.wspolne.zegarek?' · symulator zegarka':' · bez symulatora zegarka'):'')
   $('info-wspolne').title=s.wspolne.sha
-  $('wejscia').hidden=s.wspolne.dziala
-  $('studio-opis').textContent=s.wspolne.dziala?'Sesja trwa. Wróć do wspólnego wydania. Właściciel ma dostęp do recepcji, stanowisk i podcastu. Zawodnik znajdzie Czesława w Laboratorium.':'Wybierz ekran startowy wspólnego wydania. Next używa danych przykładowych.'
+  $('wejscia').hidden=s.czat||s.wspolne.dziala||s.flagship
+  $('studio-opis').textContent=s.wspolne.dziala?'Sesja trwa. Wróć do wspólnego wydania. Właściciel ma dostęp do recepcji, stanowisk i podcastu. Zawodnik znajdzie trenera w Laboratorium.':'Wybierz ekran startowy wspólnego wydania. Next używa danych przykładowych.'
   $('world2').textContent=s.world2.dziala?'Wróć do World 2.0 ↗':'Uruchom World 2.0 ↗'
   $('info-world2').textContent='Sterowanie W i + / − · tylko symulacja · '+s.world2.sha.slice(0,8)
   $('info-world2').title=s.world2.sha
@@ -58,7 +71,7 @@ function widok(s){
   $('lab').textContent='Dane syntetyczne. Kandydat przed odbiorem Bety.'+(s.rc2.dziala?(s.rc2.zegarek?' Zegarek symulowany.':' Port 8191 zajęty. Symulator zegarka niedostępny.'):'')
   $('lab').title=s.rc2.sha
   const live=s.aktywny==='kopia',p=s.katalog[live?'live':'one'],b=s.wyniki[s.aktywny]
-  $('status').textContent='Centrum online · One '+(s.wspolne.dziala?'działa':'zatrzymane')
+  $('status').textContent='Centrum online · One '+(s.czat?'rozmowa działa':s.flagship?'Flagship działa':s.wspolne.dziala?'działa':'zatrzymane')
   $('status').className=''
   $('nazwa').textContent=p.nazwa
   $('opis').textContent='PWA '+p.id+' · '+p.sha.slice(0,8)+'\n'
@@ -78,7 +91,7 @@ function widok(s){
   $('przeglad').hidden=live||!kopia||!!kopia.blad
   $('zatwierdz').hidden=$('przeglad').hidden||!s.otwarta
   $('przywroc').hidden=!live||!!s.wyniki.one.blad
-  $('kandydat').textContent=live?'Otwierasz dziennik w wersji Live. Możesz wrócić do One Demo.':kopia?.blad??(kopia?(s.otwarta?'Jeśli dziennik Live działa prawidłowo, możesz ustawić go jako domyślny.':'Otwórz kopię Live do sprawdzenia. Wróć tutaj po odbiorze.'):(s.hosting?'Live · 712bc8cf z zatwierdzonego HTTPS.':'Czesław Live · 712bc8cf. Źródło lokalne. Pliki trafią do osobnego katalogu.'))
+  $('kandydat').textContent=live?'Otwierasz dziennik w wersji Live. Możesz wrócić do One Demo.':kopia?.blad??(kopia?(s.otwarta?'Jeśli dziennik Live działa prawidłowo, możesz ustawić go jako domyślny.':'Otwórz kopię Live do sprawdzenia. Wróć tutaj po odbiorze.'):(s.hosting?'Live · 712bc8cf z zatwierdzonego HTTPS.':'Archiwalne Live · 712bc8cf. Źródło lokalne. Pliki trafią do osobnego katalogu.'))
   $('odczyt').textContent=s.sprawdzono?'GitHub · '+data(s.sprawdzono):'Ostatnie znane wersje z lokalnego Git'
   $('lista').replaceChildren(...s.lista.map(({sha},i)=>{
     const pole=wiersz(nazwy[i],sha?.slice(0,10)??'Brak odczytu')
@@ -104,22 +117,23 @@ async function wykonaj(akcja,cicho=false){
   const msg=$('komunikat')
   wTrakcie=true
   const btn=document.querySelectorAll('button')
-  btn.forEach(b=>b.disabled=true);if(!cicho)msg.textContent=akcja==='przygotuj'?'Pobieram wydanie i sprawdzam start studia. Poczekaj kilka minut…':akcja==='pomiar'?'Trwa pomiar gry…':akcja==='rc2'?'Sprawdzam RC2 i loguję konto próbne…':['wspolne','recepcja','stanowiska','podcast','next','lustro'].includes(akcja)?'Otwieram studio. Za pierwszym razem buduje się jego historia, to może potrwać kilka minut…':'Sprawdzam…'
+  btn.forEach(b=>b.disabled=true);if(!cicho)msg.textContent=akcja==='przygotuj'?'Pobieram wydanie i sprawdzam start studia. Poczekaj kilka minut…':akcja==='pomiar'?'Trwa pomiar gry…':akcja==='rc2'?'Sprawdzam RC2 i loguję konto próbne…':['wieslaw','nowa-rozmowa','flagship','rozmowa','wspolne','recepcja','stanowiska','podcast','next','lustro'].includes(akcja)?'Otwieram studio. Za pierwszym razem buduje się jego historia, to może potrwać kilka minut…':'Sprawdzam…'
   try{
     const r=await fetch('/'+akcja,{method:'POST',headers:{'X-Centrum':stan,'X-Rev':String(rev),'X-Lab':String(labRev),'X-Wydanie':$('wybor-lab').value}})
     if(!r.ok&&akcja==='pomiar')throw Error('Brak pełnej próbki. Uruchom trening nad jeziorem, utrzymaj widoczność okna i sprawdź pauzę.')
     if(!r.ok&&akcja==='przygotuj')throw Error('Przygotowanie przerwane. Sprawdź nominację, miejsce na dysku i kompletność kopii. Wybór pozostał bez zmian.')
     if(r.status===424)throw Error('Brak plików startowych One. Uzupełnij kopię wspólnego wydania, potem wykonaj diagnostykę.')
-    if(!r.ok&&[422,423].includes(r.status)&&['recepcja','stanowiska','podcast','next','lustro','wspolne','rc3','wybor','rc2','atleta','atleta2','atleta3','tydzien','world2'].includes(akcja)){
+    if(!r.ok&&[422,423].includes(r.status)&&['wieslaw','nowa-rozmowa','flagship','rozmowa','recepcja','stanowiska','podcast','next','lustro','wspolne','rc3','wybor','rc2','atleta','atleta2','atleta3','tydzien','world2'].includes(akcja)){
       throw Error('Start zatrzymany. Sprawdź kopię wydania, Chrome i inne otwarte okna. Kliknij „Wykonaj diagnostykę”, aby odblokować ręczny start.')
     }
     if(!r.ok)throw Error(({409:'Inne okno zmieniło wybór. Wykonaj diagnostykę.',503:'Brak połączenia z GitHubem. Lokalne wersje pozostają dostępne.'})[r.status]??'Nie udało się wykonać operacji. Sprawdź pliki i dostępność serwera.')
     const s=await r.json()
     widok(s)
+    if(akcja==='diagnostyka')$('wynik').open=true
     if(akcja==="aktualizacje")$("wersje").open=true
     if(!cicho){
       msg.className=''
-      msg.textContent=({pomiar:'Wynik znajdziesz w raporcie lokalnym.',stop:'One zatrzymane.',restart:'One uruchomione ponownie.',aktualizacje:s.operator.info,przygotuj:'Test startu przeszedł. Możesz wybrać wydanie.',wybierz:'Zmieniono wydanie.',powrot:'Przywrócono poprzednie wydanie.',diagnostyka:'Diagnostyka zakończona. Możesz ponownie wybrać wydanie.',stan:'Sprawdzono lokalne pliki i serwery · '+data(Date.now()),sprawdz:'Odczytano checkpointy. Wersja lokalna bez zmian.',pobierz:'Kopia gotowa do odbioru. Domyślna wersja bez zmian.',zatwierdz:'Ustawiono Live jako domyślne wydanie.',przywroc:'Przywrócono One Demo.'})[akcja]??'Otwarto osobne okno.'
+      msg.textContent=({'stop-rozmowa':'Zakończono próbę.',wieslaw:'Otwarto rozmowę na profilu Zawodnik 02.','stop-klub':'Zatrzymano Flagship Studio.',pomiar:'Wynik znajdziesz w raporcie lokalnym.',stop:'One zatrzymane.',restart:'One uruchomione ponownie.',aktualizacje:s.operator.info,przygotuj:'Test startu przeszedł. Możesz wybrać wydanie.',wybierz:'Zmieniono wydanie.',powrot:'Przełączono wydanie. Kliknij URUCHOM.',diagnostyka:'Diagnostyka zakończona. Możesz ponownie wybrać wydanie.',stan:'Sprawdzono lokalne pliki i serwery · '+data(Date.now()),sprawdz:'Odczytano checkpointy. Wersja lokalna bez zmian.',pobierz:'Kopia gotowa do odbioru. Domyślna wersja bez zmian.',zatwierdz:'Ustawiono Live jako domyślne wydanie.',przywroc:'Przywrócono One Demo.'})[akcja]??'Otwarto osobne okno.'
     }
   }catch(e){
     msg.className='blad'
@@ -127,7 +141,7 @@ async function wykonaj(akcja,cicho=false){
     if(e instanceof TypeError){clearInterval(odczyt);$('status').className='blad';$('status').textContent='Centrum offline'}
   }finally{wTrakcie=false;btn.forEach(b=>b.disabled=false)}
 }
-document.querySelectorAll('button').forEach(b=>b.onclick=()=>!(['stop','restart'].includes(b.id)&&!confirm('Zamknąć okno One? Najpierw zapisz rozpoczętą pracę.'))&&wykonaj(b.id==='stan'?'diagnostyka':b.id))
+document.querySelectorAll('button').forEach(b=>b.onclick=()=>!(['stop','restart','stop-klub','nowa-rozmowa','stop-rozmowa'].includes(b.id)&&!confirm(b.id.endsWith('rozmowa')?'Zakończyć próbę? Następna sesja zacznie się bez tej rozmowy i zmian planu.':'Zamknąć okno One? Najpierw zapisz rozpoczętą pracę.'))&&wykonaj(b.id==='poprzednie'&&$('poprzednie').textContent.startsWith('Wróć')?'powrot':b.id==='stan'?'diagnostyka':b.id))
 $('raport').onclick=()=>{$('wynik').open=true;$('wynik').scrollIntoView({block:'center'});wykonaj('stan')}
 $('proba-sygnalu').onclick=async()=>{
   const lista=$('wyniki-sygnalu')
@@ -150,4 +164,4 @@ function mozliwosci(){
 window.speechSynthesis?.addEventListener('voiceschanged',mozliwosci)
 mozliwosci()
 wykonaj('stan')
-const odczyt=setInterval(()=>{if(!document.hidden)wykonaj('stan',true)},60000)
+const odczyt=setInterval(()=>{if(!document.hidden)wykonaj('stan',true)},15000)

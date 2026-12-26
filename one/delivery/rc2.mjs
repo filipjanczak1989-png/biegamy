@@ -1,16 +1,19 @@
 import {spawn,execFile} from 'node:child_process'
 import {createInterface} from 'node:readline'
-import {join} from 'node:path'
-import {existsSync} from 'node:fs'
+import {basename,join} from 'node:path'
+import {existsSync,readFileSync} from 'node:fs'
 import {fileURLToPath} from 'node:url'
 import {promisify} from 'node:util'
 import {setTimeout as wait} from 'node:timers/promises'
 
 export const sha='a6ebcaa7bc4d451ff2f3b6e4f1a1883d41b1f4da'
 export const worldSha='c00d8326e68544cc50f4811eabca2ad1615c21a9'
-// Wspólne wydanie One. Katalog i profil Chrome mają w nazwie początek SHA, więc następne wydanie nie dotknie danych poprzedniego.
-export const wspolneSha='11ab4418bb6c7429456e1543bd84a3d40f18633d'
+// Wspólne wydania One: bieżące i poprzednie, zamrożone do odbioru. Katalog i profil Chrome mają w nazwie początek SHA, więc każde ma własne
+// studio, własnych ludzi i własne okno. Można je mieć otwarte naraz, a nowe nie dotyka danych poprzedniego.
+export const wspolneSha='53731dd56ee90b3c89309cd3be11bf143a3f4ece'
+export const poprzednieSha='11ab4418bb6c7429456e1543bd84a3d40f18633d'
 export const wspolneFolder='wspolne-'+wspolneSha.slice(0,8)
+export const poprzednieFolder='wspolne-'+poprzednieSha.slice(0,8)
 export const rc3Sha='30755e3e196acd20b1cb3954a8e95dbf554c2ff0'
 export const wyborSha='2792ae535ddd858514b2d6165668df8f2da09552'
 export const tydzienSha='827e8972903b868a3112d0ba1c2743fa49c2d5d1'
@@ -22,16 +25,18 @@ function kopia(folder){
   return existsSync(join(repo,'.git'))?repo:fileURLToPath(new URL('../../../'+folder+'/',import.meta.url))
 }
 const katalog=kopia('rc2-a6ebcaa7')
+// Oba wspólne wydania dla kontroli gotowości: gdzie leżą, jaki mają mieć numer i jak to sprawdzić.
+export const wydanieOne=(ktore='wspolne')=>{const [numer,folder]=ktore==='poprzednie'?[poprzednieSha,poprzednieFolder]:[wspolneSha,wspolneFolder],dir=kopia(folder);return {dir,folder,sha:numer,sprawdz:()=>sprawdz(dir,numer)}}
 import net from 'node:net'
 import {DatabaseSync} from 'node:sqlite'
-const wolny=()=>new Promise(ok=>{const s=net.createServer();s.once('error',()=>ok(false));s.listen(8191,'127.0.0.1',()=>s.close(()=>ok(true)))})
+export const wolny=()=>new Promise(ok=>{const s=net.createServer();s.once('error',()=>ok(false));s.listen(8191,'127.0.0.1',()=>s.close(()=>ok(true)))})
 export async function sprawdz(dir=katalog,oczekiwany=sha){
-  if(oczekiwany===wspolneSha&&!existsSync(join(dir,'one/zywe/start.mjs')))
+  if([wspolneSha,poprzednieSha].includes(oczekiwany)&&!existsSync(join(dir,'one/zywe/start.mjs')))
     throw Object.assign(Error('Brak plików wspólnego wydania'),{code:'NIEPELNE'})
   const git=async(...args)=>(await promisify(execFile)('git',args,{cwd:dir,windowsHide:true,timeout:20000})).stdout.trim()
   if(await git('rev-parse','HEAD')!==oczekiwany||await git('status','--porcelain','--untracked-files=all'))throw Error('Zmieniona kopia RC2')
 }
-function przegladarka(profil,test,adres){
+export function przegladarka(profil,test,adres){
   const program=join(process.env.ProgramFiles,'Google/Chrome/Application/chrome.exe')
   const chrome=spawn(program,[...(test?['--headless=new','--window-size=1280,920']:[]),
     '--no-first-run','--disable-sync','--disable-background-networking','--disable-extensions',
@@ -53,7 +58,7 @@ function przegladarka(profil,test,adres){
   function cdp(method,params={},sessionId=sesja){
     return new Promise((ok,fail)=>{
       const id=++nr
-      const koniec=setTimeout(()=>{zapytania.delete(id);fail(Error(method))},12000)
+      const koniec=setTimeout(()=>{zapytania.delete(id);fail(Error(method))},30000)
       zapytania.set(id,r=>{
         clearTimeout(koniec)
         zapytania.delete(id)
@@ -93,14 +98,14 @@ function przegladarka(profil,test,adres){
     await czekaj(()=>js("!document.querySelector('form.logowanie')&&!!document.querySelector('header select')&&!!document.querySelector('main h1,main h2')"))
   }
   // Wspólne wydanie zaczyna się od pytania „Kim dziś jesteś?”. Kodu i hasła nie ma: konta są zmyślone i działają tylko na tym komputerze.
-  async function wejscie(){
+  async function wejscie(czat=false){
     await czekaj(async()=>{
       const strona=(await cdp('Target.getTargets',{},null)).targetInfos.find(t=>t.type==='page'&&t.url.startsWith(adres))
       if(!strona)return false
       sesja=(await cdp('Target.attachToTarget',{targetId:strona.targetId,flatten:true},null)).sessionId
       return true
     })
-    await czekaj(()=>js("!!document.querySelector('.osoby article button')"))
+    await czekaj(()=>js(czat?"!!document.querySelector('.konta button')":"!!document.querySelector('.osoby article button')"))
   }
   async function osoba(nazwa,jako){
     if(!await js(`(()=>{
@@ -130,7 +135,8 @@ function przegladarka(profil,test,adres){
     await czekaj(()=>js(gotowy+"&&!!document.querySelector('iframe[title=World][src]')"))
     await js("document.querySelector('iframe[title=World]').scrollIntoView({block:'center'})")
   }
-  async function studio(cel){
+  async function studio(cel,stare=false){
+    const imie=stare?'Czesław':'Wiesław'
     const zawodnik=cel==='next'||cel==='lustro'
     const rola=zawodnik?'Zawodnik':'Właściciel'
     const gotowy="document.querySelector('nav:not([inert])')&&document.querySelector('main:not([inert])')&&!document.querySelector('header select')?.closest('[inert]')"
@@ -144,11 +150,11 @@ function przegladarka(profil,test,adres){
       e.dispatchEvent(new Event('change',{bubbles:true}))
       return true
     })()`))throw Error('Brak roli próbnej')
-    const nazwa=zawodnik?'Czesław Next':{recepcja:'Oprowadź gościa',podcast:'Podcast Studio',stanowiska:'Stanowiska'}[cel]
+    const nazwa=zawodnik?imie+' Next':{recepcja:'Oprowadź gościa',podcast:'Podcast Studio',stanowiska:'Stanowiska'}[cel]
     const guzik=`[...document.querySelectorAll('main button,main a')].find(b=>b.textContent.trim()==='${nazwa}'&&!b.disabled)`
     await czekaj(()=>js(`!!(${gotowy}&&${guzik})`))
     await js(`(${guzik}).click()`)
-    const wynik=zawodnik?'iframe[title="Czesław Next"][src]':cel==='stanowiska'?'h2[id^=studio-]:target':null
+    const wynik=zawodnik?'iframe[title="'+imie+' Next"][src]':cel==='stanowiska'?'h2[id^=studio-]:target':null
     if(wynik){
       await czekaj(()=>js(`!!document.querySelector('${wynik}')`))
       await js(`document.querySelector('${wynik}').scrollIntoView({block:'center'})`)
@@ -176,38 +182,43 @@ function przegladarka(profil,test,adres){
       }
     }else await czekaj(()=>js(`document.querySelector('main').innerText.includes('${cel==='podcast'?'Otwórz okno OBS':'Rozpocznij pokaz'}')`))
   }
-  return {chrome,cdp,js,wejdz,wejscie,osoba,trasa,studio}
+  return {chrome,cdp,js,czekaj,wejdz,wejscie,osoba,trasa,studio}
 }
-export function laboratorium(profil,test=false,atleta=false,world=false,wydanie=wspolneSha){
-  const folder='wspolne-'+wydanie.slice(0,8)
+export function laboratorium(profil,test=false,atleta=false,world=false){
   if(typeof world!=='boolean'||world&&atleta)throw Error('Wybierz jedno wydanie')
-  if(![false,true,'atleta2','atleta3','tydzien','rc3','wybor','wspolne'].includes(atleta))throw Error('Nieznane wydanie')
-  const rc3=atleta==='rc3',wybor=atleta==='wybor',wspolne=atleta==='wspolne'
+  if(![false,true,'atleta2','atleta3','tydzien','rc3','wybor','wspolne','poprzednie','flagship'].includes(atleta))throw Error('Nieznane wydanie')
+  const rc3=atleta==='rc3',wybor=atleta==='wybor',wspolne=['wspolne','poprzednie','flagship'].includes(atleta)
+  // Duże studio to to samo wydanie z inną obsadą: własna baza, własny profil Chrome i własna blokada, więc może stać otwarte obok żywego.
+  const flagship=atleta==='flagship'
+  const [shaOne,folderOne]=atleta==='poprzednie'?[poprzednieSha,poprzednieFolder]:[wspolneSha,wspolneFolder]
   const tydzien=atleta==='tydzien'
   const trzecia=atleta==='atleta3'
   const druga=atleta==='atleta2'
-  const dir=wspolne?kopia(folder):wybor?kopia('rc3-2792ae53'):rc3?kopia('rc3-oryginal'):tydzien?kopia('ra3-tydzien'):world?kopia('world2'):trzecia?kopia('real-athlete-iii'):druga?kopia('real-athlete-ii'):atleta?kopia('astra-rc2'):katalog
+  const dir=wspolne?kopia(folderOne):wybor?kopia('rc3-2792ae53'):rc3?kopia('rc3-oryginal'):tydzien?kopia('ra3-tydzien'):world?kopia('world2'):trzecia?kopia('real-athlete-iii'):druga?kopia('real-athlete-ii'):atleta?kopia('astra-rc2'):katalog
   let dziecko,okno,zegarek=false
   async function otworz(cel){
-    if(cel!==undefined&&(!wspolne||!['next','lustro','recepcja','podcast','stanowiska'].includes(cel)))throw Error('Nieznany cel')
+    if(cel!==undefined&&(!wspolne||flagship||!['rozmowa','next','lustro','recepcja','podcast','stanowiska'].includes(cel)))throw Error('Nieznany cel')
     if(okno){await okno.cdp('Page.bringToFront');return okno}
     if(dziecko?.stdin.writableEnded)await zamkniete()
     if(dziecko)throw Error('Trwa uruchamianie lub zamykanie RC2')
-    await sprawdz(dir,wspolne?wydanie:wybor?wyborSha:rc3?rc3Sha:tydzien?tydzienSha:world?worldSha:trzecia?atleta3Sha:druga?atleta2Sha:atleta?atletaSha:sha)
-    const sciezka=join(dir,'one/convergence/centrum-lokalne.sqlite')
+    await sprawdz(dir,wspolne?shaOne:wybor?wyborSha:rc3?rc3Sha:tydzien?tydzienSha:world?worldSha:trzecia?atleta3Sha:druga?atleta2Sha:atleta?atletaSha:sha)
+    const klub=join(dir,'one/zywe-lokalne-flagship-odbior')
+    const daneKlubu=flagship&&existsSync(join(klub,'stan.json'))?klub:undefined
+    if(flagship&&!daneKlubu&&!existsSync(join(dir,'one/zywe-lokalne-flagship/stan.json')))throw Object.assign(Error('Trwa przygotowanie Flagship'),{code:'NIEPELNE'})
+    const sciezka=join(dir,'one/convergence/centrum-'+(flagship?'flagship':'lokalne')+'.sqlite')
     const blokada=new DatabaseSync(sciezka)
     try{blokada.exec('BEGIN EXCLUSIVE')}catch{blokada.close();throw Error('Inne okno prowadzi RC2')}
-    zegarek=!wybor&&!rc3&&!tydzien&&!world&&!druga&&!trzecia&&await wolny()
+    zegarek=!flagship&&!wybor&&!rc3&&!tydzien&&!world&&!druga&&!trzecia&&await wolny()
     // Wspólne wydanie to żywe studio. Za pierwszym razem buduje swoją historię, a potem dogania dni, w których było wyłączone.
-    const node=spawn(process.execPath,[...(wspolne?['one/zywe/start.mjs']:['one/convergence/start.mjs','--demo']),...(zegarek?['--zegarek','--port-8191']:[])],{
-      cwd:dir,windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,...(wspolne&&wydanie!==wspolneSha?{BM_ZYWE:undefined}:{}),TZ:'Europe/Warsaw',NODE_OPTIONS:'',NODE_PATH:''}})
+    const node=spawn(process.execPath,[...(wspolne?['one/zywe/start.mjs',...(flagship?['--flagship']:[])]:['one/convergence/start.mjs','--demo']),...(zegarek?['--zegarek','--port-8191']:[])],{
+      cwd:dir,windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,...(!test||flagship||atleta==='poprzednie'?{BM_ZYWE:daneKlubu}:{}),TZ:'Europe/Warsaw',NODE_OPTIONS:'',NODE_PATH:''}})
     dziecko=node
     node.stderr.resume()
     node.stdin.on('error',()=>{})
     node.once('close',()=>{dziecko=null;blokada.close()})
     try{
       const {adres,kod}=await new Promise((ok,fail)=>{
-        const timer=setTimeout(()=>fail(Error('Limit startu')),wspolne?600000:35000)
+        const timer=setTimeout(()=>fail(Error('Limit startu')),wspolne?1200000:35000)
         const blad=()=>{clearTimeout(timer);fail(Error('Sprawdź port 8191 i składniki RC2'))}
         node.once('error',blad)
         node.once('close',blad)
@@ -224,14 +235,17 @@ export function laboratorium(profil,test=false,atleta=false,world=false,wydanie=
           if(adres&&m){clearTimeout(timer);ok({adres,kod:m[1]})}
         })
       })
-      const w=przegladarka(join(profil,'BiegaMy-Delivery',wspolne?folder+'-chrome':wybor?'rc3-2792ae53-chrome':rc3?'rc3-30755e3e-chrome':tydzien?'ra3-tydzien-chrome':world?'world2-chrome':trzecia?'atleta3-chrome':druga?'atleta2-chrome':atleta?'atleta-chrome':'rc2-chrome'),test,adres)
+      const w=przegladarka(join(profil,'BiegaMy-Delivery',wspolne?folderOne+(flagship?'-flagship':'')+'-chrome':wybor?'rc3-2792ae53-chrome':rc3?'rc3-30755e3e-chrome':tydzien?'ra3-tydzien-chrome':world?'world2-chrome':trzecia?'atleta3-chrome':druga?'atleta2-chrome':atleta?'atleta-chrome':'rc2-chrome'),test,adres)
       okno=w
       w.chrome.once('close',()=>{okno=null;node.stdin.end()})
       if(wspolne)await w.wejscie()
       else await w.wejdz(kod)
-      if(cel){
+      if(cel==='rozmowa'){
+        await w.osoba('Filip','Zawodnik')
+        if(!await w.js("(()=>{const b=[...document.querySelectorAll('button')].find(x=>x.textContent.trim()==='Wiesław');b?.click();return !!b})()"))throw Error('Brak rozmowy')
+      }else if(cel){
         await w.osoba('Filip','Trener')
-        await w.studio(cel)
+        await w.studio(cel,atleta==='poprzednie')
       }
       if(world)await w.trasa()
       return w
@@ -255,9 +269,20 @@ export function laboratorium(profil,test=false,atleta=false,world=false,wydanie=
     for(let i=0;proces&&proces===dziecko&&i<400;i++)await wait(100)
     if(proces&&proces===dziecko)throw Error('Serwer nadal zamyka sesję')
   }
+  // Paczka z błędami serwera dla kogoś, kto naprawia. Robi ją samo wydanie, także przy otwartym oknie. Nie ma w niej danych osób.
+  async function paczka(){
+    await sprawdz(dir,shaOne)
+    if(!wspolne||!existsSync(join(dir,'one/diagnostyka.mjs')))throw Object.assign(Error('To wydanie nie ma dziennika błędów'),{code:'BRAK_DZIENNIKA'})
+    const {stdout}=await promisify(execFile)(process.execPath,['--no-warnings','one/zywe/start.mjs','--diagnostyka'],
+      {cwd:dir,windowsHide:true,timeout:60000,env:{...process.env,TZ:'Europe/Warsaw',NODE_OPTIONS:'',NODE_PATH:''}})
+    const plik=stdout.match(/^Paczka: (.+?)\r?$/m)?.[1]
+    if(!plik)throw Error('Paczka nie powstała')
+    const tresc=readFileSync(plik,'utf8'),{bledy}=JSON.parse(tresc)
+    return {nazwa:basename(plik),tresc,rodzajow:bledy.length,razem:bledy.reduce((n,b)=>n+b.ile,0)}
+  }
   async function zatrzymaj(){
     if(okno)await okno.cdp('Browser.close',{},null).catch(()=>{})
     await zamkniete()
   }
-  return {otworz,zamkniete,zatrzymaj,zajete:()=>!!dziecko,zegarek:()=>zegarek,dziala:()=>!!okno&&!!dziecko}
+  return {otworz,zamkniete,paczka,zatrzymaj,zajete:()=>!!dziecko,zegarek:()=>zegarek,dziala:()=>!!okno&&!!dziecko}
 }
