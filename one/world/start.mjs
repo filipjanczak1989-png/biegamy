@@ -11,6 +11,8 @@ let komunikat='',gest='',waznyDo=0,ostatniaProba=0
 let brakObrazu=false
 const adapter=ruch()
 const wyniki=new Map(),best=new Map(),rekordy=new Map()
+// Liczby po polsku: przecinek, a nie kropka.
+const pl=(n,miejsc=1)=>n.toFixed(miejsc).replace('.',',')
 let odcinki=[],pilot,blok
 let przebieg,poprzedni,klucz,plan=''
 const wariant=()=>['szlak','tryb','naped'].map(id=>$(id).value).join('/')+'/'+$('bez').checked
@@ -18,8 +20,8 @@ function celSesji(){
   const czas=wyniki.get(wariant())?.[160]
   const rekord=rekordy.get(wariant())
   $('splity').hidden=!rekord
-  napis('splity',rekord?'Rekordy co 200 m · '+rekord.map(s=>s.toFixed(2)+' s').join(' / '):'')
-  napis('wczoraj',(czas?'Duch poprzedniej pętli · '+czas.toFixed(2)+' s':'Duch pojawi się po ukończeniu pętli w tej sesji.')+(best.has(wariant())?' · Rekord '+best.get(wariant()).toFixed(2)+' s':'')+(plan?' · '+plan:''))
+  napis('splity',rekord?'Rekordy co 200 m · '+rekord.map(s=>pl(s,2)+' s').join(' / '):'')
+  napis('wczoraj',(czas?'Duch poprzedniej pętli · '+pl(czas,2)+' s':'Duch pojawi się po ukończeniu pętli w tej sesji.')+(best.has(wariant())?' · Rekord '+pl(best.get(wariant()),2)+' s':'')+(plan?' · '+plan:''))
 }
 window.addEventListener('message',e=>{
   if(parent===window||e.source!==parent||e.origin!==location.origin||e.data?.typ!=='planWorld')return
@@ -27,6 +29,13 @@ window.addEventListener('message',e=>{
   $('format').querySelector('[value=plan]').disabled=!odcinki.length
   plan=String(e.data.plan).slice(0,100)
   celSesji()
+})
+// Ustawienia Wiesława z One: bez żartów i krócej. Własny wybór w tym oknie ma pierwszeństwo.
+let zarty=true
+window.addEventListener('message',e=>{
+  if(parent===window||e.source!==parent||e.origin!==location.origin||e.data?.typ!=='wieslawWorld')return
+  zarty=e.data.zarty!==false
+  if(e.data.krotko===true&&!$('czestosc').dataset.wybrane){$('czestosc').value='60';if(swiat)widok()}
 })
 if(parent!==window)parent.postMessage({typ:'gotowyWorld'},location.origin)
 let sterownik=regulator('przygoda')
@@ -43,7 +52,7 @@ function nastaw(v){
   sterownik.ustaw(v)
   $('nastawa').max=sterownik.max
   $('nastawa').value=sterownik.cel
-  napis('cel',sterownik.cel.toFixed(1).replace('.',',')+' km/h')
+  napis('cel',pl(sterownik.cel)+' km/h')
   $('minus').disabled=sterownik.cel<=1
   $('plus').disabled=sterownik.cel>=sterownik.max
 }
@@ -133,7 +142,7 @@ function spotkanie(){
   const limit=$('limitTempa').valueAsNumber
   przekroczenie=limit>=1&&limit<=45&&s.v*3.6>limit*1.03?przekroczenie||s.t:0
   if(przekroczenie&&s.t-przekroczenie>=3)
-    raz('limit',id==='iten'?'Powyżej limitu. Spokojnie, Kenijczyków gonimy w przyszłym tygodniu.':'Powyżej ustawionego limitu. Wróć do swojego rytmu.','zegarek')
+    raz('limit',id==='iten'&&zarty?'Powyżej limitu. Spokojnie, Kenijczyków gonimy w przyszłym tygodniu.':'Powyżej ustawionego limitu. Wróć do swojego rytmu.','zegarek')
   if(pilot)return
   if(s.m>685&&wyprawa.droga.length===wyprawa.n)raz('finisz','Ostatnia prosta. Utrzymaj swój rytm.','macha')
   if(!spotkania.has('gora')&&s.m>70&&s.m<650&&swiat.szlak(s.m+30).y-swiat.szlak(s.m).y>.86)raz('gora',s.tryb==='rower'?'Przed nami podjazd. Utrzymaj rytm.':'Za chwilę pod górę. Krótszy krok, równy rytm.')
@@ -168,6 +177,7 @@ function live(typ){
   window.dispatchEvent(new CustomEvent('czeslaw:world',{detail}))
 }
 $('czestosc').onchange=()=>{
+  $('czestosc').dataset.wybrane='tak'
   cisza()
   widok()
 }
@@ -246,7 +256,7 @@ function wyswietl(){
   $('pozycja').setAttribute('cy',56+v.z*.34)
   $('pozycjaH').setAttribute('d','M'+metry*170/800+' 0v36')
   const stok=(swiat.szlak(metry+1).y-swiat.szlak(metry-1).y)*50
-  napis('etap','Etap '+Math.min(4,1+Math.floor(metry/200))+'/4 · '+stok.toFixed(1)+'%')
+  napis('etap','Etap '+Math.min(4,1+Math.floor(metry/200))+'/4 · '+pl(stok)+'%')
   napis('brakuje',(800-metry)+(wyprawa&&wyprawa.droga.length<wyprawa.n?' m do bramy':' m do mety'))
   const przed=wyprawa&&document.body.classList.contains('gra')?(wyprawa.droga.length-1)*800:0
   napis('metry',(przed+metry)+' m')
@@ -270,7 +280,7 @@ window.addEventListener('message',e=>{
     swiat?.arena(w)
     const i=w.tor.findIndex(t=>t.nr===w.moj)
     napis('grupaWorld',i<0?'':('Arena · tor '+w.moj+' · '+(i+1)+'/'+w.tor.length+
-      (w.format==='sztafeta'?' · sztafeta':'')+(w.tor[i].czas?' · '+(w.tor[i].czas/1000).toFixed(2)+' s':'')))
+      (w.format==='sztafeta'?' · sztafeta':'')+(w.tor[i].czas?' · '+pl(w.tor[i].czas/1000,2)+' s':'')))
     return
   }
   if(w?.typ==='arena'){
@@ -317,7 +327,7 @@ function atlas(){
   $('mapa').innerHTML=mapa(i,n,wlasna?droga:undefined)
   const h=Array.from({length:81},(_,k)=>wysokosc(i,k*10))
   const suma=h.slice(1).reduce((a,v,j)=>a+Math.max(0,v-h[j]),0)
-  napis('profil','Pierwszy sektor: 800 m, podejścia '+suma.toFixed(1).replace('.',',')+' m. '+(wlasna?'Twoja trasa: '+droga.map(j=>j+1).join(' → ')+'.':'Pomarańczowa linia to sugerowana droga, a wybór należy do Ciebie na bramach.'))
+  napis('profil','Pierwszy sektor: 800 m, podejścia '+pl(suma)+' m. '+(wlasna?'Twoja trasa: '+droga.map(j=>j+1).join(' → ')+'.':'Pomarańczowa linia to sugerowana droga, a wybór należy do Ciebie na bramach.'))
 }
 function pogoda(){
   const nr=Math.floor(((wyprawa?.t||0)+g.s.t)/90)
@@ -421,7 +431,7 @@ function brama(z){
   const box=$('wezel')
   box.hidden=false
   box.replaceChildren()
-  box.textContent='Za Tobą '+(z.droga.length*.8).toFixed(1)+' z '+(z.n*.8).toFixed(1)+' km · wybierz kierunek '
+  box.textContent='Za Tobą '+pl(z.droga.length*.8)+' z '+pl(z.n*.8)+' km · wybierz kierunek '
   for(const i of kierunki(z.droga.at(-1))){
     const b=document.createElement('button')
     b.textContent=szlaki[i].nazwa
@@ -571,7 +581,7 @@ function koniec(){
     }else if(z.n>1||wyprawa.punkt||zapisana?.punkt){
       // Także pojedynczy odcinek z przerwą po drodze: ukończonego nie da się już wznowić.
       if(wyprawa.naped!=='studio')wyslij('etap',{z})
-      $('info').textContent+=' · Meta '+z.n*800+' m / '+z.t.toFixed(1)+' s'
+      $('info').textContent+=' · Meta '+z.n*800+' m / '+pl(z.t)+' s'
     }
   }
   celSesji()
@@ -724,7 +734,7 @@ function klatka(t){
       }
       const tekst={moneta:'Obręcz',skok:'Skok lub bok',unik:'Zmień tor',przysiad:'Przysiad lub bok',brama:'Brama'}[z.typ]
       napis('dalej',tekst+' · '+Math.ceil(z.m-g.s.m)+' m')
-      napis('kmh',(klaw?sterownik.predkosc:g.s.v*3.6).toFixed(1).replace('.',','))
+      napis('kmh',pl(klaw?sterownik.predkosc:g.s.v*3.6))
       napis('liczby',nap==='ruch'&&komunikat!=='gra'?'Kalibracja symulatora':
         (klaw?'Gra · klawiatura':nap==='studio'?'Odczyt · tylko gra':'Symulacja')+(jazda&&dane?' · '+dane.wat+' W':'')+(dane?' · '+$('kadencja').value+(jazda?' rpm':' spm'):''))
       wyswietl()
@@ -746,7 +756,7 @@ function klatka(t){
 }
 async function uruchom(){
   const {krajobraz}=await import('./swiat.mjs')
-  for(const n of dystanse)$('etapy').add(new Option((n*.8).toFixed(1)+' km · '+n+' × 800 m',n))
+  for(const n of dystanse)$('etapy').add(new Option(pl(n*.8)+' km · '+n+' × 800 m',n))
   $('etapy').onchange=bezWlasnejTrasy
   $('szlak').addEventListener('change',bezWlasnejTrasy)
   $('pogoda').onchange=()=>{cykl=-1;pogoda()}

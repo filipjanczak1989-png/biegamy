@@ -57,3 +57,28 @@ test('panele: każda rola dostaje swoje zdanie, właściciel liczby bez nazwisk,
   assert.match(await pyt('k1','Wyjaśnij mój plan siłowy'),/Siła dla biegacza trwa około/);assert.match(await pyt('k1','Jakie mam wyniki na siłowni?'),/Przysiad: 6 powt\. po 40 kg/);assert.match(await pyt('k1','Czy mam dołożyć ciężaru?'),/Decyzja: Twoja/)
   assert.doesNotMatch(await pyt('rita','Jakie wyniki na siłowni ma Hania?'),/40 kg/)
 })
+test('kto wyłączył żarty albo woli krócej, ma tak samo przy lustrze: osoba może Wiesława tylko wyciszyć, a klub decyduje o reszcie',async t=>{
+  const x=await swiat(t,{osoby:2,serwer:{docelowy:false}}),{os}=x
+  x.odNowa();await x.zespol()
+  const l=await x.stanowisko('Smart Mirror 1','lustro'),e=await x.maszyna('lustro',l)
+  const slowa=async k=>{
+    await x.karnet(k);await x.wejdz(k)
+    const id=klucz();await os('max','przypiszPlanSily',{klucz:id,plan:'sila-biegacza',konto:k})
+    await os(k,'zacznijSesjeSily',{klucz:klucz(),stanowisko:l,plan:'moj-'+id})
+    const w=(await e.slij('obecnosc',{stan:'gotowe'})).stan.wieslaw.tekst
+    await os(k,'krokSesjiSily',{krok:{co:'zakoncz'}});await os(k,'krokSesjiSily',{krok:{co:'potwierdz'}})
+    return w
+  }
+  const ZART=/Ja popatrzę|Czapka na głowie/,zwykle=await slowa('k1')
+  assert.match(zwykle,ZART,'klub pozwala na delikatny żart')
+  await x.s.ok('czeslawPamietaj',{rodzaj:'humor',wartosc:'wyłączony'},await x.sesja('k2'))
+  const bez=await slowa('k2')
+  assert.doesNotMatch(bez,ZART);assert.equal(zwykle.startsWith(bez),true,'te same słowa, tylko bez żartu')
+  await x.s.ok('czeslawPamietaj',{rodzaj:'styl',wartosc:'krótko'},await x.sesja('k2'))
+  const krocej=await slowa('k2')
+  assert.ok(krocej.length<bez.length&&bez.startsWith(krocej),krocej)
+  // Ustawienie klubu „bez żartów” zostaje także przy osobie, która je lubi.
+  const u=await os('wiola','ustawieniaWieslawa'),{wlaczony,miejsca,szczegoly,godziny,wersja}=u
+  await os('wiola','zapiszWieslawa',{wlaczony,miejsca,zart:'bez',szczegoly,godziny,wersja})
+  assert.doesNotMatch(await slowa('k1'),ZART)
+})

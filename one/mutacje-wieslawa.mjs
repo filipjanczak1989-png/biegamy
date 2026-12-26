@@ -108,7 +108,12 @@ const lista=[
   ["czeslaw/rozmowa.mjs","t.split(' ').length>4||/^nie\\b/.test(t)?-1:","",E2],
   ["czeslaw/lokalne.mjs","    const te=w.fakty.filter(f=>plaski(f.wartosc).includes(maszyna))\n","    const te=w.fakty\n",E2],
   ["czeslaw/rachunek.mjs","Math.abs((w.metry??0)-m)<=m*.02?","true?",E2],
-  ["czeslaw/rachunek.mjs","(s===x?'dokładnie tyle samo'","(s!==x?'dokładnie tyle samo'",E2]
+  ["czeslaw/rachunek.mjs","(s===x?'dokładnie tyle samo'","(s!==x?'dokładnie tyle samo'",E2],
+  // Ustawienia osoby poza rozmową: World i lustro w studiu. Osoba może Wiesława tylko wyciszyć, a z preferencji wychodzą dwie odpowiedzi.
+  ["czeslaw/wieslaw.mjs","({zarty:u.humor>0,","({zarty:true,",'czeslaw-pamiec.test.mjs'],
+  ["studio/index.mjs","(wola.zarty?{}:{zart:'bez'})","{}",'studio-os-silownia-wieslaw.test.mjs'],
+  ["studio/index.mjs","(wola.zarty?{}:{zart:'bez'})","{zart:wola.zarty?'delikatnie':'bez'}",'studio-os-silownia-wieslaw.test.mjs'],
+  ["studio/index.mjs","(wola.krotko?{szczegoly:'krotko'}:{})","{}",'studio-os-silownia-wieslaw.test.mjs']
 ]
 // Poza listą: „!prosto” przy rozpoznawaniu działań. O pierwszeństwie rozstrzyga kolejność odpowiedzi, a ten warunek tylko oszczędza odczyty.
 samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))

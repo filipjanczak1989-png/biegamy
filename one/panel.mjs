@@ -142,6 +142,10 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
       if(!sygnal.aborted&&r?.moj&&r.za!==null)okno.contentWindow?.postMessage({typ:'arena',za:r.za,format:r.format,metry:r.metry,sensor:r.sensor},'*')
     }
     if(gra&&w?.typ==='gotowyWorld'){
+      // Kto w One wyłączył żarty albo woli krócej, ma tak samo w World. Idą tam dwie odpowiedzi „tak” albo „nie”, bez reszty preferencji.
+      const sposob=document.documentElement.hasAttribute('data-czeslaw')?(await api('czeslawPamiec',{}).catch(()=>null))?.sposob:null
+      if(sygnal.aborted||sesja!==aktualna)return
+      if(sposob)okno.contentWindow?.postMessage({typ:'wieslawWorld',zarty:sposob.zarty,krotko:sposob.krotko},'*')
       const dzis=datowane?.[postep.dzien]?.map(w=>w.typ+(w.minuty?' '+w.minuty+' min':w.metry?' '+km(w.metry):'')).join(' + ')||a.plan[postep.dzien]
       if(typeof dzis==='string'&&dzis)okno.contentWindow?.postMessage({typ:'planWorld',odcinki:datowane?.[postep.dzien]?.flatMap(w=>w.odcinki??(w.metry?[{rodzaj:w.typ,metry:w.metry}]:[])).map(({rodzaj,metry,sekundy,powtorzenia,przerwa,truchtSek,postojSek})=>({rodzaj,metry,sekundy,powtorzenia,przerwa,truchtSek,postojSek})),plan:'Dziś w planie: '+dzis+'. Symulacja nie zamyka treningu.'},'*')
     }

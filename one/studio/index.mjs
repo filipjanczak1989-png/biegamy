@@ -39,7 +39,7 @@ export const EKRANY=[...['widok','wspolny','wlasciciel','recepcja','klient','sta
 export const DUZE=['logo','zapiszScenariusz','dodajZdjecie','opublikujDokument','importProbny','zapiszMape','zapiszPlanSily','kreatorKlubu','dopiszWejscia']
 // Kierownik ma uprawnienia managera w swojej lokalizacji. Tego, co zmienia całą organizację, nie rusza.
 const CALA_ORGANIZACJA=['produkt','zapiszCennik','zapiszKod','kody','bony','zapiszFirme','naliczOdnowienia','umowy','zapiszAnkiete','lejek','korekta','zwrot','rozrachunki','kasa']
-export function studioOs(db,{terminy,zegar=Date.now}){
+export function studioOs(db,{terminy,sposobOsoby=()=>null,zegar=Date.now}){
   db.exec(`CREATE TABLE IF NOT EXISTS studio_dziennik(nr INTEGER PRIMARY KEY,org TEXT NOT NULL,czas INTEGER NOT NULL,konto TEXT,czynnosc TEXT NOT NULL,cel TEXT) STRICT;
   CREATE INDEX IF NOT EXISTS studio_dziennik_org ON studio_dziennik(org,nr);
   CREATE TABLE IF NOT EXISTS studio_komunikaty(nr INTEGER PRIMARY KEY,org TEXT NOT NULL,konto TEXT NOT NULL,rodzaj TEXT NOT NULL,tekst TEXT NOT NULL,cel TEXT,czas INTEGER NOT NULL,odczyt INTEGER) STRICT;
@@ -86,9 +86,12 @@ export function studioOs(db,{terminy,zegar=Date.now}){
     ekran:(k,lok)=>{const a=k.ma('arena')?arena.naEkran(k.org,lok):null;return a?{arena:a,...(k.ma('wieslaw')?{wieslaw:wieslaw.mow(k.org,'arena',()=>przyArenie(a))}:{})}:{}},
     stan(u,k,w){
       const p=hala.pomiar(u.org,u.stanowisko),a=k.ma('arena')?arena.czynne(u.org).map(x=>arena.naEkran(u.org,x.lokalizacja)).find(x=>x?.lokalizacja===u.lokalizacja):null,nazwa=obiekt.stanowiska(u.org).find(s=>s.id===u.stanowisko).nazwa,tor=a?.tory.find(t=>t.stanowisko===nazwa&&t.zmiana)
+      const osoba=w?.konto??(k.ma('sila')?sila.czyja(u):null),wola=osoba&&k.ma('wieslaw')?sposobOsoby(u.org,osoba):null
+      // Ustawienia klubu obowiązują zawsze, a osoba może je tylko wyciszyć: bez żartów albo krócej.
+      const dlaOsoby=x=>wola?{...x,...(wola.zarty?{}:{zart:'bez'}),...(wola.krotko?{szczegoly:'krotko'}:{})}:x
       const sesja=k.ma('sila')?sila.naStanowisku(u,k):null,st=obiekt.stanowiska(u.org).find(s=>s.id===u.stanowisko),lustro=u.rola==='lustro'
       return {pomiar:p?.wartosci??null,cwiczenie:hala.cwiczenie(u),...(sesja?{sila:sesja}:{}),silaMozliwa:k.ma('sila')&&lustro&&!w&&!sesja&&!obiekt.wylaczone(u.org).has(st.id),
-        ...(k.ma('wieslaw')?{wieslaw:wieslaw.mow(u.org,lustro?'lustro':'stanowisko',x=>sesja?przySesji(sesja,x):przyMaszynie(w?{...w,kroki:JSON.parse(w.kroki)}:null,zegar(),x))}:{}),...(tor?{tor:{...tor,arena:a.nazwa,stan:a.stan,etap:a.etap}}:{})}
+        ...(k.ma('wieslaw')?{wieslaw:wieslaw.mow(u.org,lustro?'lustro':'stanowisko',x=>sesja?przySesji(sesja,dlaOsoby(x)):przyMaszynie(w?{...w,kroki:JSON.parse(w.kroki)}:null,zegar(),dlaOsoby(x)))}:{}),...(tor?{tor:{...tor,arena:a.nazwa,stan:a.stan,etap:a.etap}}:{})}
     },
     przyjmij(u,k,zdarzenie,d){
       if(zdarzenie==='start')return hala.wyczysc(u.org,u.stanowisko)

@@ -45,6 +45,9 @@ export function ustawienia(p={},chwila={}){
   return u
 }
 
+// Tyle z ustawień osoby wychodzi poza rozmowę, do World i na lustro w studiu: czy żartować i czy mówić krócej. Bez nazw i bez reszty preferencji.
+export const sposob=u=>({zarty:u.humor>0,krotko:u.szczegoly==='krotko'})
+
 // Prośby o zmianę sposobu rozmowy. Zwraca {zapisz:[{rodzaj,wartosc}], chwila:{…}, odpowiedz} albo null.
 // „Na stałe” zapisuje się od razu jako preferencja (to polecenie osoby o tym, jak z nią rozmawiać, nie fakt o niej).
 // „Dzisiaj”, „teraz”, „tym razem” działa tylko w tej rozmowie.

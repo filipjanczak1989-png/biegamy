@@ -25,7 +25,7 @@ import {normalizuj,podziel,tematy,TEMATY} from './jezyk.mjs'
 import {stanyRozmow,dopelnij,watpliwosc} from './rozmowa.mjs'
 import {preferencje,rozpoznajPreferencje,konflikty,RODZAJE,DNI} from './preferencje.mjs'
 import {podpowiedzi as magazynPodpowiedzi,wykryj} from './proaktywny.mjs'
-import {ustawienia,prosbaOStyl,trudnaChwila,mowiOSobie,otucha,rozmowaLudzka,reakcjaNaHumor,kontekstHumoru,dobierzZart,CISZA_PO_TRUDNEJ,wstep as wstepWieslawa,zImieniem,emocja as emocjaWieslawa,pamiecZartow} from './wieslaw.mjs'
+import {ustawienia,sposob,prosbaOStyl,trudnaChwila,mowiOSobie,otucha,rozmowaLudzka,reakcjaNaHumor,kontekstHumoru,dobierzZart,CISZA_PO_TRUDNEJ,wstep as wstepWieslawa,zImieniem,emocja as emocjaWieslawa,pamiecZartow} from './wieslaw.mjs'
 
 export const LIMIT_PYTANIA=1000
 const blad=(kod,powod)=>Object.assign(Error('Wiesław: '+powod),{kod,powod})
@@ -105,6 +105,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
     const stan=stany.wez([k.org,k.konto,'asystent',''].join('\u0000')),przed=(starty?.starty??[]).filter(s=>s.dzien>=starty.dzis).sort((a,b)=>a.dzien<b.dzien?-1:1)[0]
     return {
       rodzaje:Object.entries(RODZAJE),
+      sposob:sposob(ustawienia(pref.aktualne(k))),
       preferencje:lista.map(p=>({rodzaj:p.rodzaj,nazwa:p.nazwa,wartosc:p.wartosc,zrodlo:p.zrodlo,zapisano:p.zapisano,potwierdzono:p.potwierdzono,doPotwierdzenia:p.doPotwierdzenia})),
       konflikty:konflikty(Object.fromEntries(lista.filter(p=>!p.doPotwierdzenia).map(p=>[p.rodzaj,p.wartosc])),{plan,starty}),
       rozmowa:{temat:stan?.temat?TEMATY[stan.temat].nazwa:null,minuty:30},

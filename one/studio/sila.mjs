@@ -279,7 +279,7 @@ export function silaStudia(db,{zegar,dziennik,obiekt,karnety,urzadzenia,hala,rel
     return {gosc:true,...widok(n,g.serie,zegar(),{plany:doWyboru(k,null),wolne:new Set(['mata','lustro'])})}
   }
   function przenies(org,id,st){wymagaj(moznaZaczac(st),409,'Trening siłowy może przejść na lustro, matę albo maszynę siłową.');db.prepare('UPDATE studio_sila_sesje SET stanowisko=? WHERE org=? AND id=? AND koniec IS NULL').run(st.id,org,id)}
-  return {polecenia,przenies,zUrzadzenia,policz,naStanowisku,porzadek,gosc:(org,st)=>{const g=goscie.get(klucz(org,st));return !!g&&czas(g.s,g.serie,zegar()).etap!=='koniec'},
+  return {polecenia,przenies,zUrzadzenia,policz,naStanowisku,czyja:u=>sesjaStanowiska(u.org,u.stanowisko)?.konto??null,porzadek,gosc:(org,st)=>{const g=goscie.get(klucz(org,st));return !!g&&czas(g.s,g.serie,zegar()).etap!=='koniec'},
     // Fakty dla Wiesława, tylko o osobie, która pyta.
     dlaOsoby(k){const h=historia(k.org,k.konto),p=mojePlany(k,k.konto)[0]?.p??null;return {plan:p,historia:h,rekordy:rekordy(h.map(x=>x.sesja)),propozycje:p?propozycje(p,h.map(x=>x.sesja),dzis(),ciezary(k.org,k.konto)):[],bieg:p?zBiegiem(p,tydzien(k)):[]}},
     opisCwiczenia,objetosc}

@@ -285,10 +285,14 @@ def trasa(b):
     sprawdz(p, 'moje studio')
 
     # 7. Jezioro Świetlik: jeden dotyk i biegnę. Metry są wirtualne, więc dziennik i ulica stoją.
+    # To, jak Wiesław ma mówić, obowiązuje także tutaj: kto woli krótko, słyszy go co minutę, dopóki sam nie wybierze inaczej.
+    otworz(p, 'Wiesław')
+    assert 'Krótko i na temat' in pytaj(p, 'Odpowiadaj krótko')
     dzis(p)
     p.locator('[data-drzwi=jezioro]').click()
     gra = p.frame_locator('iframe[title=World]')
     gra.locator('#start:not([disabled])').wait_for(timeout=90000)
+    expect(gra.locator('#czestosc')).to_have_value('60')
     pasek = gra.locator('#start').bounding_box()
     assert pasek['y'] + pasek['height'] <= 900, 'przycisk startu widać bez przewijania'
     gra.locator('#start').click()

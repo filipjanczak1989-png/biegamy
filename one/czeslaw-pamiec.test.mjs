@@ -3,6 +3,7 @@
 // każdy zapis da się zobaczyć, poprawić i usunąć, a zapis sprzed pół roku nie wpływa na odpowiedzi.
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import {readFileSync} from 'node:fs'
 import {DatabaseSync} from 'node:sqlite'
 import {swiat,utc} from './convergence/swiat-fit.mjs'
 import {zatwierdzenie} from './convergence/fit-probny.mjs'
@@ -125,6 +126,20 @@ const swiatPamieci=async t=>{
   return {x,s,ania,pytaj,propozycje,zapamietane}
 }
 
+test('poza rozmowę wychodzą dwie odpowiedzi: czy żartować i czy mówić krócej',async t=>{
+  const {s,ania,pytaj}=await swiatPamieci(t),sposob=async()=>(await s.ok('czeslawPamiec',{},ania)).sposob
+  assert.deepEqual(await sposob(),{zarty:true,krotko:false})
+  await pytaj('Bez żartów proszę')
+  assert.deepEqual(await sposob(),{zarty:false,krotko:false})
+  await pytaj('Możesz znowu żartować');await pytaj('Odpowiadaj krótko')
+  assert.deepEqual(await sposob(),{zarty:true,krotko:true})
+  await pytaj('Włącz tryb minimalista')
+  assert.deepEqual(await sposob(),{zarty:false,krotko:true})
+  // World ma jedno zdanie z przymrużeniem oka i mówi je tylko temu, kto żartów nie wyłączył.
+  const world=readFileSync(new URL('./world/start.mjs',import.meta.url),'utf8')
+  assert.equal(world.split('Kenijczyków').length,2);assert.match(world,/id==='iten'&&zarty\?'Powyżej limitu\. Spokojnie, Kenijczyków/)
+})
+
 test('prawdziwy serwer: nic nie zapisuje się bez zatwierdzenia; odrzucona i wygasła propozycja nie zostawiają zapisu; nowa wartość zastępuje starą',async t=>{
   const {x,s,ania,pytaj,propozycje,zapamietane}=await swiatPamieci(t)
   const a=await pytaj('Najchętniej biegam we wtorki i czwartki rano')
@@ -191,7 +206,7 @@ test('prawdziwy serwer: osoba widzi wszystko w pięciu osobnych częściach, pop
   assert.equal((await s.ok('czeslawPamiec',{},ania)).rozmowa.temat,null)
   await pytaj('Kiedy mam start?')
   const o=await s.ok('czeslawPamiec',{},ania)
-  assert.deepEqual(Object.keys(o),['rodzaje','preferencje','konflikty','rozmowa','historia','profil','czasowe'])
+  assert.deepEqual(Object.keys(o),['rodzaje','sposob','preferencje','konflikty','rozmowa','historia','profil','czasowe'])
   assert.deepEqual(o.rodzaje,Object.entries(RODZAJE))
   assert.deepEqual(o.preferencje.map(p=>[p.rodzaj,p.wartosc,p.zrodlo,p.doPotwierdzenia]),[['cel','maraton poniżej 4 godzin','rozmowa',false],['doswiadczenie','Biegam od 5 lat','rozmowa',false],['sprzet','Garminem','rozmowa',false]])
   assert.deepEqual(o.konflikty,[{rodzaj:'cel',tekst:'Zapamiętany cel to „maraton poniżej 4 godzin”, a wśród zapisanych startów nie ma takiego dystansu. Najbliższy: Dycha Zimowa, 2027-01-03.'}])
