@@ -87,7 +87,7 @@ dialog::backdrop{background:#07070ab8}
 :root:has(#ds-jasny:checked) :is(.logo img,header h1 img){background:#100f11;padding:6px;border-radius:6px}
 :root:has(#ds-jasny:checked) :is(h1,h2,h3,h4,b,strong,legend,summary,label,th,td,li,dt,dd,figcaption){color:var(--ds-ink)}
 :root:has(#ds-jasny:checked) :is(p,small,.sub,.cichy,.sig-nazwa,blockquote,article,section,details){color:var(--tekst)}
-:root:has(#ds-jasny:checked) :is(a,small.sig-nad,.sig-nad,.nad,.sig-ikona){color:var(--ds-pop)}
+:root:has(#ds-jasny:checked) :is(a:not(:where(.bm-druk a)),small.sig-nad,.sig-nad,.nad,.sig-ikona){color:var(--ds-pop)}
 :root:has(#ds-jasny:checked) :is(.linia,.zapis,.wiersz-karty,.biblioteka,.uwaga,.wiadomosc,.sig-osoba,.sig-pusty,.sig-realizacja,.sig-dymek,.sig-dwa>section,.sig-kroki,.tydzien>*,.sig-sprawy>button,details,article,fieldset,.miary>*,.konta>*,.sig-karta,.sig-wykres,.sig-kafel){
  background-color:var(--papier);color:var(--ds-ink);border-color:var(--linia)}
 :root:has(#ds-jasny:checked) :is(.uwaga,.sig-blad,.ton-uwaga){background:#ffead9;border-left:4px solid var(--ds-mark)}

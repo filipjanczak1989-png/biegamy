@@ -329,9 +329,9 @@ test('każda reguła mapy jest potrzebna: bez niej zostają dane, a wykonawca al
   const dobrze=spis(czysty.pliki)
   czysty.usun()
   const reguly=PLIKI.flatMap(n=>Object.entries(MAPA[n]).filter(([,m])=>m.usun||m.zamien).map(([tab,m])=>[n,tab,m]))
-  const wybrane=reguly
-  t.diagnostic('reguły sprawdzone: '+wybrane.length+' z '+reguly.length)
-  for(const [n,tab,m] of wybrane){
+  // Wszystkie reguły także na Windows.
+  let sprawdzone=0
+  for(const [n,tab,m] of reguly){
     const pole=m.usun?'usun':'zamien',regula=m[pole],s=kopia()
     try{
       m[pole]=m.usun?'0':'UPDATE '+tab+' SET '+m.kolumny.split(',')[0]+'=NULL WHERE 0'
@@ -340,7 +340,9 @@ test('każda reguła mapy jest potrzebna: bez niej zostają dane, a wykonawca al
         assert.notDeepEqual(spis(s.pliki)[n+'.'+tab],dobrze[n+'.'+tab],n+'.'+tab)
       }else assert.throws(()=>wyczyscPliki(s.pliki,OLA),e=>e.kod===500&&e.message.includes(n+'.'+tab),n+'.'+tab)
     }finally{m[pole]=regula;s.usun()}
+    sprawdzone++
   }
+  t.diagnostic('reguły sprawdzone: '+sprawdzone+' z '+reguly.length)
 })
 
 test('kopia danych: komplet własnych treści, niczyich numerów ani treści innych osób',async t=>{
