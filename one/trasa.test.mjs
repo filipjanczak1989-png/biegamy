@@ -159,7 +159,7 @@ test('zwykłe pytania biegacza: kiedy taki trening, kiedy wolne, co w podanym dn
   assert.equal(await tresc('Ile kilometrów jutro?'),'Jutro w planie: Spokojny bieg 7 km.')
   assert.match(await tresc('Ile przebiegłam wczoraj?'),/^Wczoraj nie masz wpisu w dzienniku\. Ostatni jest z 2026-12-16/)
   assert.equal(await tresc('Kiedy biegnę maraton?'),'Nie masz przed sobą zapisanego startu na tym dystansie.')
-  for(const [p,odp] of [['Co to jest TSB?',/^TSB, czyli świeżość/],['Co to jest Miasto Dobra?',/^Miasto Dobra to wspólna ulica/],['Co to jest Arena?',/^Tego nie wiem/],
+  for(const [p,odp] of [['Co to jest TSB?',/^TSB, czyli świeżość/],['Co to jest Miasto Dobra?',/^Miasto Dobra to wspólna ulica/],['Co to jest Arena?',/^Arena to wspólny bieg na 800 m/],['Co to jest Zygzak?',/^Tego nie wiem/],
     ['Napisz do trenera',/„Wiadomości”/],['Wesołych Świąt!',/^Wesołych Świąt!/],['Szczęśliwego Nowego Roku!',/^Szczęśliwego Nowego Roku!/]]){
     const w=await pytaj(p)
     assert.match(w.tresc,odp,p)
