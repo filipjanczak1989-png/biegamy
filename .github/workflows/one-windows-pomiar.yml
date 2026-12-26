@@ -1,0 +1,53 @@
+# Jednorazowy pomiar na prawdziwym Windows: ile trwa każde zapytanie Wiesława w historii osiemnastu kroków. Wydanie bez zmian, tylko odczyt, dane zmyślone.
+name: one-windows-pomiar
+on:
+  push:
+    branches: ['claude/windows-pomiar']
+permissions:
+  contents: read
+env:
+  TZ: Europe/Warsaw
+  BM_CHROMIUM: 'C:\Program Files\Google\Chrome\Application\chrome.exe'
+  PYTHONUTF8: '1'
+jobs:
+  pomiar:
+    runs-on: windows-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.12.0'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install --quiet playwright tzdata pillow
+      - run: node one/instaluj.mjs
+      - name: Miernik
+        shell: python
+        run: |
+          import os
+          from pathlib import Path
+          Path(os.environ['RUNNER_TEMP'], 'miernik.mjs').write_text(r'''
+          import {appendFileSync} from 'node:fs'
+          const plik=process.env.BM_MIERNIK
+          if(plik&&process.argv[1]?.endsWith('start.mjs')){
+            const f=globalThis.fetch,pisz=t=>appendFileSync(plik,new Date().toISOString().slice(11,23)+' '+t+'\n')
+            pisz('START serwera')
+            globalThis.fetch=async(u,o={})=>{
+              let typ='';try{typ=JSON.parse(o.body).typ}catch{}
+              const t=performance.now(),koniec=s=>{const ms=Math.round(performance.now()-t);if(ms>400)pisz(ms+' ms '+s+' '+typ)}
+              try{const r=await f(u,o);koniec(r.status);return r}catch(e){koniec(e.name);throw e}
+            }
+            let ost=performance.now()
+            setInterval(()=>{const x=performance.now();if(x-ost>400)pisz('POSTÓJ '+Math.round(x-ost)+' ms');ost=x},10).unref()
+          }
+          ''', encoding='utf-8')
+      - name: Historia osiemnastu kroków z miernikiem
+        continue-on-error: true
+        run: |
+          $env:BM_MIERNIK="$env:RUNNER_TEMP/miernik.txt"
+          $env:NODE_OPTIONS="--import=file:///" + ("$env:RUNNER_TEMP/miernik.mjs" -replace '\\','/')
+          python -u one/convergence/proba-trasy.py 3
+      - name: Wynik pomiaru
+        run: Get-Content "$env:RUNNER_TEMP/miernik.txt" -Encoding utf8 | Select-Object -Last 160
