@@ -1,3 +1,4 @@
+import {IMIE,ODMIANA} from './tozsamosc.mjs'
 // Głos Wiesława: doświadczony trener, który mówi konkretnie, czasem się uśmiechnie i umie powiedzieć „nie wiem”.
 // Charakter nie zmienia treści. Fakty, hipotezy i rekomendacje powstają gdzie indziej; tutaj są tylko: powitanie zależne od pory dnia,
 // odprawa na dzień dobry (same liczby i nazwy, które pytający i tak widzi na ekranie) oraz puenta, czyli jedno zdanie na koniec.
@@ -126,7 +127,7 @@ export function objawy(tekst,trener=false){
     R('Ból w klatce piersiowej, duszność, omdlenie albo nagły, silny ból: dzwoń pod 112.'),U('Nie oceniam bólu ani urazów i nie zgaduję przyczyny.')]}
 }
 export const oBolu=(tekst,trener=false)=>objawy(tekst,trener)?.czesci??null
-export const O_OSOBIE='O jednej osobie rozmawiamy przy jej danych. Otwórz ją z listy zawodników i wybierz „Zapytaj Wiesława o zawodnika”.'
+export const O_OSOBIE='O jednej osobie rozmawiamy przy jej danych. Otwórz ją z listy zawodników i wybierz „Zapytaj '+ODMIANA.biernik+' o zawodnika”.'
 // Zwykła rozmowa. Krótko, z uśmiechem i z powrotem do biegania. Tylko krótkie zdania: w dłuższym jest prawie zawsze prawdziwe pytanie.
 const POGAWEDKI=[
   [/wesolych swiat|dobrych swiat|zdrowych swiat|spokojnych swiat/,['Wesołych Świąt! Zdrowych nóg i dobrych ludzi na trasie. Dziś najważniejszy dystans to od drzwi do stołu, przy którym ktoś na Ciebie czeka.']],
@@ -134,8 +135,8 @@ const POGAWEDKI=[
   [/^\W*(dobranoc|do jutra|do zobaczenia|na razie|pa pa|pa)\b/,['Do zobaczenia. Buty postaw przy drzwiach, rano będzie łatwiej.','Dobrej nocy. Sen to też trening, tylko bez stopera.']],
   [/ile masz lat|od kiedy trenujesz/,['Tyle, że pamiętam stoper na sznurku i mapę zamiast zegarka.']],
   [/\b(lubisz|kochasz)\b/,['Najbardziej ten moment, gdy ktoś po raz pierwszy przebiega swoją dychę i jeszcze nie wierzy, że to on.']],
-  [/\b(kim jestes|co (umiesz|potrafisz|wiesz)|jak masz na imie|w czym (mi )?pomozesz|pomoz mi|pomoc)\b/,{asystent:['Jestem Wiesław. Czytam Twój plan, dziennik, starty i zapisy w studiu. Powiem, co dziś w planie, jak wygląda forma i co omówić z trenerem. Umiem też przygotować zmianę, na przykład „Przesuń dzisiejszy trening na jutro”, ale zatwierdzasz ją Ty.'],
-    trener:['Jestem Wiesław. Czytam to, co Twoi zawodnicy Ci pokazują. Powiem, kto wymaga uwagi, kto czeka na odpowiedź i kto dziś trenuje. O jednej osobie porozmawiamy przy jej danych.'],recepcjonista:['Jestem Wiesław. Znam grafik, wolne miejsca, stanowiska i sprzęt.']}],
+  [/\b(kim jestes|co (umiesz|potrafisz|wiesz)|jak masz na imie|w czym (mi )?pomozesz|pomoz mi|pomoc)\b/,{asystent:['Jestem '+IMIE+'. Czytam Twój plan, dziennik, starty i zapisy w studiu. Powiem, co dziś w planie, jak wygląda forma i co omówić z trenerem. Umiem też przygotować zmianę, na przykład „Przesuń dzisiejszy trening na jutro”, ale zatwierdzasz ją Ty.'],
+    trener:['Jestem '+IMIE+'. Czytam to, co Twoi zawodnicy Ci pokazują. Powiem, kto wymaga uwagi, kto czeka na odpowiedź i kto dziś trenuje. O jednej osobie porozmawiamy przy jej danych.'],recepcjonista:['Jestem '+IMIE+'. Znam grafik, wolne miejsca, stanowiska i sprzęt.']}],
   [/\b(dziek\w*|dzieki|super|swietnie)\b/,['Proszę bardzo. Nogi robią robotę, ja tylko liczę.','Nie ma za co. Do zobaczenia na trasie.']],
   [/^\W*(czesc|hej\w*|siem\w*|witaj\w*|dzien dobry|dobry wieczor|halo)\b|co (tam )?(u ciebie|slychac)|jak (sie masz|leci)/,{asystent:['U mnie po staremu: gwizdek na szyi, czapka na głowie. A Ty zapytaj o dzisiejszy trening, powiem, co w planie.','Dobrze, że jesteś. Plan, forma czy start, od czego zaczynamy?'],
     trener:['U mnie po staremu: gwizdek na szyi, czapka na głowie. Zapytaj, kto dziś trenuje albo kto czeka na odpowiedź.','Dobrze, że jesteś, trenerze. Zaczynamy od tych, którzy czekają na odpowiedź?'],

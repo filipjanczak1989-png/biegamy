@@ -12,7 +12,8 @@
 import {createHash} from 'node:crypto'
 import {kasowanie} from './kasowanie.mjs'
 
-export const IMIE='Wiesław',ZDROBNIENIA=Object.freeze(['Wiesiek','Wiesiu'])
+import {IMIE,ZDROBNIENIA} from './tozsamosc.mjs'
+export {IMIE,ZDROBNIENIA}
 // Tryby: gotowe zestawy ustawień. Każde ustawienie da się potem zmienić osobno.
 // humor 0 wyłączony, 1 rzadko, 2 umiarkowanie, 3 często. szczegoly: krotko, normalnie, szczegolowo.
 export const TRYBY=Object.freeze({

@@ -1,3 +1,4 @@
+import {bezZwrotu} from './tozsamosc.mjs'
 // Silnik inteligencji Wiesława. Jedna warstwa dla całego One: te same konteksty, narzędzia, propozycje i pamięć pod każdą osobowością.
 // Granice, każda z własną próbą w czeslaw.test.mjs:
 //  1. Wiesław nie ma własnego dostępu do danych. Czyta poleceniami serwera, sesją człowieka, który pyta. Kim on jest, mówi serwer.
@@ -39,9 +40,6 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
   const prop=propozycje(db,{zegar}),rozmowy=pamiec(db,{zegar}),stany=stanyRozmow({zegar}),pref=preferencje(db,{zegar}),podp=magazynPodpowiedzi(db,{zegar})
   // Osobowość: żarty, które osoba już słyszała (trwale, same identyfikatory), i nastrój rozmowy (w pamięci procesu, 30 minut).
   const zarty=pamiecZartow(db,{zegar}),nastroje=stanyRozmow({zegar}),emocje=new WeakMap()
-  // Zwrot do Wiesława na początku albo na końcu zdania nie jest częścią pytania.
-  const ZWROT=/^\s*(wiesiu|wiesiek|wie[sś]ku|wies[lł]awie|wies[lł]aw|czes[lł]awie|czes[lł]aw|czesiu|trenerze)\b[\s,!:.…]*|[\s,]+(wiesiu|wiesiek|wie[sś]ku|wies[lł]awie|czes[lł]awie|czesiu|trenerze)\s*([?!.]*)\s*$/gi
-  const bezZwrotu=t=>{const w=t.replace(ZWROT,(m,a,b,c)=>c??'').trim();return w.replace(/[?!.\s]/g,'')?w:'cześć'}
   // Tożsamość pochodzi z serwera. Żądanie nie może podać konta, organizacji ani roli.
   async function kto(sesja){
     const r=await wykonaj(sesja,'kontekst',{})
