@@ -13,4 +13,6 @@ for(const b of JSON.parse(readFileSync(stan,'utf8')).bramki.filter(b=>!b.ok)){
     if(czysta.test(log[i]))return
     console.log('\n── '+log[i]+'\n'+log.slice(Math.max(n?proby[n-1]+1:0,i-70),i).join('\n').slice(-9000))
   })
+  // Opis błędu idzie osobnym strumieniem, który kandydat.mjs dopisuje na końcu, już bez nazw prób.
+  console.log('\n── Strumień błędów\n'+log.slice(proby.at(-1)+1).filter(w=>!/site-packages|^\s+[~^]+$/.test(w)).join('\n').slice(-16000))
 }
