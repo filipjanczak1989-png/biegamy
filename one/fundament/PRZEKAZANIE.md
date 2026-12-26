@@ -2,8 +2,8 @@
 
 ## Astra Cloud I · integracja
 
-- Wspólna podstawa użyta do prac to codex/one-grand-convergence-ii, 53731dd56ee90b3c89309cd3be11bf143a3f4ece. Zachowany poprzednik 664a333e26c930b268e27c82bfbaa23c6b4c733f pozostaje na codex/astra-wieslaw-intelligence. Pierwszy checkpoint rozwoju 94bd8fe250ae18181a944ff5cc9f24cd38e655db przeszedł bramki, testy i one-izolacja.
-- Pracuj w osobnym worktree integracyjnym od właściwego wspólnego wydania. Jeżeli zawiera już 664a333, użyj tylko przyrostu. Jeżeli bazą jest dokładnie 53731dd, użyj pełnego patcha. Nie stosuj obu. Dla innego stanu sprawdź git merge-base i obejrzyj różnice przed połączeniem. Nie ma migracji ani nowych uprawnień.
+- Początkowa wspólna podstawa to codex/one-grand-convergence-ii, 53731dd56ee90b3c89309cd3be11bf143a3f4ece. Zachowany poprzednik 664a333e26c930b268e27c82bfbaa23c6b4c733f pozostaje na codex/astra-wieslaw-intelligence. Pierwszy checkpoint rozwoju 94bd8fe250ae18181a944ff5cc9f24cd38e655db przeszedł bramki, testy i one-izolacja.
+- Pracuj w osobnym worktree integracyjnym od właściwego wspólnego wydania. W trakcie odbioru zintegrowano nową wspólną podstawę c83562b4953c72f41a4c3fc658c212d0209b76c9. Dla tej podstawy wybierz patch One. Dla 664a333 wybierz Przyrost, zawierający też zmiany z nowej podstawy. Dla 53731dd wybierz Pelny. Stosuj tylko jeden plik. Dla innego stanu sprawdź git merge-base i obejrzyj różnice przed połączeniem. Nie ma migracji ani nowych uprawnień.
 - Polecenia kontroli z katalogu repozytorium po podstawieniu wybranej ścieżki
 
 ```sh
