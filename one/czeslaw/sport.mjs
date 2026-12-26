@@ -11,6 +11,7 @@
 // Czego nie ma w danych, tego w odpowiedzi nie ma. Reguła, której serwer odmówił danych, mówi to wprost albo oddaje pytanie dalej (null).
 import {plaski,km,czas,dni,oZawodniku} from './lokalne.mjs'
 import {regulyPro} from './sport-pro.mjs'
+import {regulyTreningu} from './trening.mjs'
 import {miedzyczasy,PRIORYTETY,STRATEGIE,odliczanie} from '../wyscig.mjs'
 import {objetosc,rekordy as rekordySily} from '../silownia.mjs'
 import {zmianaProcent as proc,wobecPodobnych,seria as miarySerii} from '../nauka.mjs'
@@ -649,7 +650,16 @@ async function trenujeSile(d){
   return w.koniec()
 }
 // Kolejność ma znaczenie: pytanie „dlaczego” wygrywa z tematem, o który pyta.
-const pro=regulyPro({wynik,tempo,ile,lp,srednia,km,godz,czas,formaOpis,NIE_MEDYCZNE})
+const pro=regulyPro({wynik,tempo,ile,lp,srednia,km,godz,czas,formaOpis,NIE_MEDYCZNE}),jeden=regulyTreningu({wynik,tempo,ile,lp,srednia,km,czas,opisSygnalu})
+// Jeden trening z dziennika, porównania i odczucia. Ta sama droga dla zawodnika (wprost.mjs) i dla trenera pytającego o jedną osobę.
+export async function oTreningu(t,slowa,daj){
+  const w=await jeden.oTreningu(t,slowa,daj,(d,{ocena})=>ocena?pro.analizaTreningu(d):pro.opowiedzTrening(d))
+  if(w?.zdanie)return {tresc:w.zdanie}
+  // Jeden albo dwa fakty i nic więcej to zwykłe zdanie, a nie analiza z podpisami.
+  if(w&&w.czesci.length<3&&w.czesci.every(c=>c.rodzaj==='fakt'))return {tresc:w.czesci.map(c=>c.tekst).join(' '),...(!daj.trener&&w.zdrowie===true?{zdrowie:true}:{}),...(w.sygnaly?.length?{sygnaly:w.sygnaly}:{})}
+  return w?{tresc:tresc(w.czesci),czesci:w.czesci,...(!daj.trener&&w.zdrowie===true?{zdrowie:true}:{}),...(w.sygnaly?.length?{sygnaly:w.sygnaly}:{})}:null
+}
+export const poCo=jeden.poCo
 const REGULY=[
   [/\braport|podsumuj|podsumowani/,raport],
   [/podcast|scenariusz/,scenariuszPodcastu],
@@ -700,6 +710,8 @@ export async function odpowiedzSportowa(tekst,daj){
     if(w)return {tresc:tresc(w.czesci),czesci:w.czesci,zdrowie:!daj.trener&&w.zdrowie===true}
   }
   if(daj.trener){
+    const trening=await oTreningu(t,plaski(daj.slowa??tekst),daj)
+    if(trening)return {...trening,zdrowie:false}
     for(const [wzor,regula] of REGULY)if(!TYLKO_ZAWODNIK.has(regula)&&wzor.test(t)){
       const w=await regula(daj,t)
       if(w)return {tresc:tresc(w.czesci),czesci:w.czesci,zdrowie:false,...(w.world?{world:w.world}:{})}

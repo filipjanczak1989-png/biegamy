@@ -10,14 +10,14 @@ export const OSOBOWOSCI=Object.freeze({
   'asystent':Object.freeze({nazwa:'Asystent zawodnika',role:['zawodnik'],narzedzia:['plan-tygodnia','ostatnie-treningi','starty','rekordy','cel-tygodnia','moj-kalendarz'],studio:true,
     // analiza: odczyty inteligencji sportowej. Silnik sięga po nie dopiero wtedy, gdy pytanie ich wymaga.
     analiza:['forma','okres','odcinki','odcinki-tetno','regeneracja','zywienie','rok','plan-dalej','plan-wstecz','rekordy-historia','trendy','rekordy-pelne','jednostka',
-      'sprzet','przerwy','plany-startow','silownia','jadlospis','nawodnienie','wiadomosci','wglad'],dzialania:true,cel:'czeslaw',pamiec:true,
+      'sprzet','przerwy','plany-startow','silownia','jadlospis','nawodnienie','world','wiadomosci','wglad','dziennik-dalej','odczucia'],dzialania:true,cel:'czeslaw',pamiec:true,
     brak:NIE_WIEM.asystent}),
   // zawodnik: odczyty, po które trener sięga w rozmowie o jednym podopiecznym. pamiec 'ogolna': zostaje tylko rozmowa, w której nie pada
   // żaden zawodnik. Rozmowa o konkretnej osobie nie jest zapisywana, więc cofnięcie zgody nie zostawia po sobie niczego do odcięcia.
   'trener':Object.freeze({nazwa:'Trener',role:['trener'],narzedzia:['zespol','poranny-przeglad','zalegle-odpowiedzi'],studio:true,
     // zespol: odczyty o całym zespole, tylko na wyraźne pytanie. Wynik ma najwyżej tyle osób, ile trener widzi w zespole.
     zespol:['zespol-okres'],
-    zawodnik:['jednostka','trendy','rekordy-pelne','plan-tygodnia','plan-dalej','plan-wstecz','ostatnie-treningi','starty','rekordy','forma','okres','odcinki','rok','rekordy-historia','sprzet','przerwy','plany-startow','silownia'],dzialania:true,cel:null,pamiec:'ogolna',
+    zawodnik:['jednostka','trendy','rekordy-pelne','plan-tygodnia','plan-dalej','plan-wstecz','ostatnie-treningi','starty','rekordy','forma','okres','odcinki','rok','rekordy-historia','sprzet','przerwy','plany-startow','silownia','dziennik-dalej'],dzialania:true,cel:null,pamiec:'ogolna',
     brak:NIE_WIEM.trener}),
   'recepcjonista':Object.freeze({nazwa:'Recepcjonista',role:['wlasciciel','pracownik'],narzedzia:['grafik','stanowiska','urzadzenia'],studio:true,dzialania:true,cel:'asystent-studia',pamiec:false,
     brak:NIE_WIEM.recepcjonista}),

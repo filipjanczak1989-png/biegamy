@@ -103,7 +103,7 @@ const ZAWODNIK=[
     const j=(r.plan?.jednostki??[]).filter(x=>x.stan==='wykonany'&&x.data>=plus(r.dzis,-1)&&x.data<=r.dzis).sort((a,b)=>a.data<b.data?1:-1)[0]
     if(!j||!r.odczucie||r.odczucie.plan!==j.id||r.odczucie.jest)return null
     return {klucz:'odczucie:'+j.data+':'+j.id,rodzaj:'brak-odczucia',tytul:'Jak było na treningu?',
-      powod:'Trening jest w dzienniku, ale bez Twojego odczucia.',podstawa:[j.typ+' z '+j.data+(j.metry?', '+km(j.metry):'')+'.'],
+      powod:'Trening jest w dzienniku, ale bez Twojego odczucia.',podstawa:[j.typ+' z '+j.data+(j.wykonano?.metry??j.metry?', '+km(j.wykonano?.metry??j.metry):'')+'.'],
       konsekwencje:{przyjecie:'Wskażę trening w dzienniku. Odczucie wpisujesz sama albo sam; ja go nie zgaduję.',pominiecie:'Nic się nie zmieni. Analiza tego treningu powie, że odczucia brakuje.'},
       wygasa:doKonca(j.data,2),krok:{ekran:'trening'}}
   }

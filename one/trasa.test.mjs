@@ -66,7 +66,9 @@ test('Wiesław zna też następny tydzień: jutro w niedzielę, poniedziałek w 
   assert.equal((await pytaj('Co mam w weekend?')).tresc,'W weekend w planie:\nniedziela: Długi bieg 18 km\nRazem 18 km.')
   assert.equal((await pytaj('A w następny weekend?')).tresc,'W weekend nie masz już nic w planie.')
   // Pytanie o to, co już zrobione, nadal liczy kilometry z dziennika.
-  for(const p of ['Ile treningów zrobiłam w tym tygodniu?','Jak mi idzie w tym tygodniu?'])assert.match((await pytaj(p)).tresc,/^W tygodniu od 2026-12-21 nie masz jeszcze biegu/,p)
+  assert.match((await pytaj('Ile treningów zrobiłam w tym tygodniu?')).tresc,/^W tygodniu od 2026-12-21 nie masz jeszcze biegu/)
+  // „Jak mi idzie?” to coś więcej niż licznik: co jest, co przed nią i na ile to wyjdzie wobec celu.
+  assert.match((await pytaj('Jak mi idzie w tym tygodniu?')).tresc,/^W tym tygodniu nie ma jeszcze biegu w dzienniku\. Cel: 30 km\. Przed Tobą: dziś Rytmy 8,5 km, jutro Spokojny bieg 7 km, 2026-12-27 Długi bieg 18 km\. Razem wyjdzie 33,5 km, czyli cel zrobiony\.$/)
   // Niedziela: „jutro” leży już w następnym tygodniu.
   x.czas(utc('2026-12-27T09:00:00Z'))
   const ania=await x.wejdz('ania')
@@ -79,7 +81,7 @@ test('trener pyta o jednego zawodnika tak zwyczajnie jak o siebie i dostaje pros
   await s.ok('zapiszReczny',{utc:utc('2026-12-22T07:00:00Z'),metry:10000,czas:2620,wersja:0,potwierdzam:true},ania)
   for(const [p,odp] of [['Co ma dziś w planie?',/^Dziś w planie: Rytmy 8,5 km\..* Jutro: Spokojny bieg 7 km\.$/],['Co ma jutro?',/^Jutro w planie: Spokojny bieg 7 km\.$/],['Co ma w piątek?',/^W piątek nie ma treningu w planie\.$/],
     ['Co ma w tym tygodniu?',/^Do 2026-12-27 w planie:\nśroda: Rytmy 8,5 km\n/],['Kiedy ma długi bieg?',/^W niedzielę 2026-12-27: Długi bieg 18 km\./],['Kiedy ma rytmy?',/^Dziś: Rytmy 8,5 km\./],['Kiedy ma start?',/^Zawodnik nie ma zapisanego startu przed sobą\.$/],
-    ['Jakie ma rekordy?',/^Rekordy zawodnika: 10 km 43:40\.$/],['Jak poszło wczoraj?',/^Ostatni wpis w dzienniku: 2026-12-22/],['Ile przebiegła w tym tygodniu?',/^W tygodniu od 2026-12-21 zawodnik ma 1 bieg, razem 10 km\.$/]]){
+    ['Jakie ma rekordy?',/^Rekordy zawodnika: 10 km 43:40\.$/],['Jak poszło wczoraj?',/^Bieg z 2026-12-22: 10 km, 43:40, 4:22\/km\. Nie było go w planie\.$/],['Ile przebiegła w tym tygodniu?',/^W tygodniu od 2026-12-21 zawodnik ma 1 bieg, razem 10 km\.$/]]){
     const w=await z(p)
     assert.match(w.tresc,odp,p)
     assert.doesNotMatch(w.tresc,/\b(masz|Masz|Twoje|Twój|Ci)\b/,p)
@@ -139,10 +141,10 @@ test('zwykłe pytania biegacza: kiedy taki trening, kiedy wolne, co w podanym dn
   for(const [wersja,dzien,metry] of [[0,'2026-12-05',9000],[1,'2026-12-16',7000]])await s.ok('zapiszReczny',{utc:utc(dzien+'T07:00:00Z'),metry,czas:metry/1000*300,wersja,potwierdzam:true},ania)
   assert.match(await tresc('Ile przebiegłam w tym miesiącu?'),/^Od 2026-12-01 do dziś: 2 biegi, 16 km\./)
   assert.equal(await tresc('Ile przebiegłam w zeszłym tygodniu?'),'Fakty: W tygodniu od 2026-12-14 do 2026-12-20 masz w dzienniku 7 km.')
-  assert.equal(await tresc('Kiedy był ostatni długi bieg?'),'Wśród 2 ostatnich wpisów w dzienniku nie ma treningu: Długi bieg.')
+  assert.equal(await tresc('Kiedy był ostatni długi bieg?'),'W ostatnich 2 wpisach dziennika nie widzę długiego biegu.')
   const w=(await s.ok('treningi',{},ania)).wpisy.find(w=>w.dzien==='2026-12-05')
   await s.ok('rodzajBiegu',{dostawca:w.dostawca,id:w.id,rodzaj:'Długi',wersja:w.rewizja},ania)
-  assert.match(await tresc('Kiedy był ostatni długi bieg?'),/^Ostatni taki trening w dzienniku: 2026-12-05, Długi, 9 km, 45:00/)
+  assert.match(await tresc('Kiedy był ostatni długi bieg?'),/^Ostatnio 2026-12-05: długi bieg, 9 km, 45:00/)
   // Czy dam radę: odpowiedź dotyczy dystansu i czasu z pytania, a nie dzisiejszego planu.
   await s.ok('zapiszRekord',{dystans:'5 km',czas:1185,dzien:'2026-11-22',wersja:0},ania)
   const h=async p=>(await pytaj(p)).czesci.filter(c=>c.rodzaj==='hipoteza').map(c=>c.tekst)

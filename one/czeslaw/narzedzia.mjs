@@ -36,6 +36,11 @@ export const ODCZYTY=Object.freeze({
   'ostatnie-treningi':{role:['zawodnik'],cel:true,typ:'treningi',q:()=>({}),wynik:r=>({tydzienOd:r.tydzien?.od??null,bieg:wybierz(r.tydzien?.grupy?.bieg,['ile','metry','czas']),
     // odpowiedzi: ile odpowiedzi trenera stoi pod wpisem. Bez treści, bo to słowa człowieka do człowieka.
     treningi:(Array.isArray(r.wpisy)?r.wpisy:[]).slice(0,10).map(x=>({...wybierz(x,['dzien','grupa','rodzaj','metry','czas']),...(x?.dostawca==='reczny'?{reczny:true}:{}),...(x?.odpowiedzi?.length?{odpowiedzi:x.odpowiedzi.length}:{})}))})},
+  // Dalsze strony dziennika. arg: od którego wpisu. Te same pola co na pierwszej.
+  'dziennik-dalej':{role:['zawodnik'],cel:true,typ:'treningi',q:c=>({od:Math.max(0,Number(c.arg)||0)}),wynik:r=>({treningi:lista(r.wpisy,['dzien','grupa','rodzaj','metry','czas'],10)})},
+  // Własne odczucia przy wpisach dziennika: sama ocena. O notatce wiadomo tylko, że jest; jej słów Wiesław nie czyta i nie powtarza.
+  'odczucia':{role:['zawodnik'],zdrowie:true,typ:'treningi',q:()=>({}),wynik:r=>({wpisy:(r.wpisy??[]).slice(0,10).map(x=>({...wybierz(x,['dzien','grupa','rodzaj','metry']),
+    feel:typeof x.ocena?.feel==='string'?x.ocena.feel:null,...(x.ocena?.comment?{notatka:true}:{})}))})},
   'starty':{role:['zawodnik'],cel:true,typ:'mojeStarty',q:()=>({}),wynik:r=>({dzis:r.dzis,starty:lista(r.starty,['nazwa','dzien','metry','cel','stan','wynik'])})},
   'rekordy':{role:['zawodnik'],cel:true,typ:'analiza',q:()=>({}),wynik:r=>({rekordy:(r.rekordy??[]).flatMap(x=>(x.wyniki??[]).slice(0,1).map(w=>({dystans:x.dystans,...wybierz(w,['czas','dzien'])})))})},
   // Historia rekordów: do pięciu najlepszych wyników na dystans, żeby pokazać rekord na tle wcześniejszego wyniku.
@@ -52,7 +57,7 @@ export const ODCZYTY=Object.freeze({
     sygnaly:lista((r.sygnaly??[]).filter(x=>x.rodzaj!=='kilka ciężkich treningów'),['rodzaj','metry','srednia','ostatni','tsb','prog','monotonia'],10),
     prognozy:(r.prognozy??[]).filter(p=>p.od).map(p=>({dystans:p.dystans,od:p.od,do:p.do,zrodlo:wybierz(p.zrodlo,['dystans','czas','dzien'])})),
     wagi:Object.fromEntries(Object.entries(r.wagi??{}).filter(([,v])=>typeof v==='number'))})},
-  'okres':{role:['zawodnik'],cel:true,typ:'raportOkresu',q:c=>({rodzaj:c.arg,dzien:c.dzis}),wynik:r=>{
+  'okres':{role:['zawodnik'],cel:true,typ:'raportOkresu',q:c=>{const [rodzaj,d]=String(c.arg??'').split('/');return {rodzaj,dzien:dzien(d)&&d<c.dzis?d:c.dzis}},wynik:r=>{
     const czesc=o=>({od:o.od,do:o.do,bieg:wybierz(o.grupy?.bieg,['ile','metry','czas']),plan:wybierz(o.plan,['jednostek','wykonane','niewykonane','brakDanych','przedNami']),
       obciazenie:wybierz(o.obciazenie,['punkty','treningi','dni']),najdluzszy:o.najdluzszy?wybierz(o.najdluzszy,['dzien','metry']):null,ctl:o.forma?.dzis?.ctl??null})
     return {rodzaj:r.rodzaj,trwa:r.trwa,poprzedniPelny:r.poprzedniPelny,okres:czesc(r.okres),poprzedni:czesc(r.poprzedni)}}},
@@ -68,6 +73,8 @@ export const ODCZYTY=Object.freeze({
   'nawodnienie':{role:['zawodnik'],zdrowie:true,typ:'teczka',q:()=>({rodzaj:'nawodnienie'}),wynik:r=>({dni:(r.wpisy??[]).slice(0,60).map(x=>({dzien:x.id,...wybierz(x,['ml','cel'])}))})},
   // Jadłospis na dziś: pora i nazwa posiłku z planu, który osoba sama ułożyła.
   'jadlospis':{role:['zawodnik'],zdrowie:true,typ:'planPosilkow',q:c=>({od:c.dzis}),wynik:r=>({posilki:(r.dni?.[0]?.lista??[]).slice(0,12).map(x=>({pora:r.posilki?.[x.pora]??'',nazwa:x.nazwa,zjedzony:x.zjedzony===true}))})},
+  // Wyniki z World: ostatnie odcinki gry. Metry są wirtualne i Wiesław mówi to za każdym razem.
+  'world':{role:['zawodnik'],typ:'historiaGry',q:()=>({}),wynik:r=>({wyniki:lista(r,['metry','punkty','zrodlo'],30)})},
   // Czy coś czeka od trenera. Sama liczba i dzień, bez treści wiadomości.
   'wiadomosci':{role:['zawodnik'],typ:'rozmowy',q:()=>({}),wynik:r=>({nowe:r.trener?.nowe??0,ostatnia:r.trener?.ostatnia?wybierz(r.trener.ostatnia,['dzien','wlasna']):null})},
   // Co trener widzi dzięki zgodom osoby. Same odpowiedzi tak albo nie.

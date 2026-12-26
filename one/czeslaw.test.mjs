@@ -46,7 +46,7 @@ test('zawodnik: odpowiedzi lokalne z planu, dziennika, startów i rekordów, bez
   assert.deepEqual(await pytaj('Ile kilometrów w tym tygodniu?'),{tresc:'W tygodniu od 2026-12-21 masz 1 bieg, razem 8 km. Twój cel tygodnia to 30 km.',zrodlo:'lokalna'})
   assert.deepEqual(await pytaj('Kiedy mam start?'),{tresc:'Najbliższy start: Bieg Wiosny, 2027-03-21, 10 km. Zostało 88 dni.',zrodlo:'lokalna'})
   assert.deepEqual(await pytaj('Jakie mam rekordy życiowe?'),{tresc:'Twoje rekordy: 10 km 46:40.',zrodlo:'lokalna'})
-  assert.match((await pytaj('Jak wyglądał ostatni trening?')).tresc,/^Ostatni wpis w dzienniku: 2026-12-22, bieg, 8 km, 45:00, 5:38\/km\.$/)
+  assert.match((await pytaj('Jak wyglądał ostatni trening?')).tresc,/^Bieg z 2026-12-22: 8 km, 45:00, 5:38\/km\. Nie było go w planie\.$/)
   // Pytanie, na które reguły nie znają odpowiedzi. Zgody na AI nie ma, więc model nie dostaje niczego, a Wiesław nie zmyśla.
   assert.deepEqual(await pytaj('Jaki kolor skarpet wybrać?'),{tresc:'Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.',zrodlo:'brak'})
   assert.equal(model.dostala.length,0)
@@ -90,7 +90,7 @@ test('osobowości: rola z sesji wyznacza, z kim wolno rozmawiać; recepcjonista 
   // Dane o zdrowiu niosą wyłącznie odczyty oznaczone zdrowie:true. Jest ich dokładnie trzy, żadna osobowość nie ma ich w kontekście
   // zbieranym z góry, a sięga po nie tylko asystent zawodnika, na pytanie, które ich wymaga.
   const zdrowotne=Object.entries(ODCZYTY).filter(([,n])=>n.zdrowie).map(([n])=>n).sort()
-  assert.deepEqual(zdrowotne,['jadlospis','nawodnienie','odcinki-tetno','regeneracja','zywienie'])
+  assert.deepEqual(zdrowotne,['jadlospis','nawodnienie','odcinki-tetno','odczucia','regeneracja','zywienie'])
   // „wglad” czyta stan zgód: pięć odpowiedzi tak albo nie, nigdy pomiar. Dlatego ma własne sprawdzenie.
   assert.deepEqual(ODCZYTY.wglad.wynik({wgladTrenera:{tetno:true,odczucia:'silny ból',bol:1},tetno:180}),{pomiary:true,samopoczucie:false,posilki:false,sen:false,dolegliwosci:false})
   assert.doesNotMatch(Object.entries(ODCZYTY).filter(([nazwa,n])=>!n.zdrowie&&nazwa!=='wglad').map(([,n])=>n.wynik.toString()).join(),/feel|comment|tetno|hrv|\bsen\b|kcal|bol|ocena|odczuc/)
@@ -273,6 +273,9 @@ test('minimalizacja kontekstu: z odpowiedzi serwera zostają tylko pola z listy 
   assert.match(JSON.stringify(await s.ok('studio',{},sesje.wlasciciel)),/Konto ania/)
   assert.match(JSON.stringify(await s.ok('treningi',{},ania)),/CZESLAW-NOTATKA-ZDROWOTNA/)
   for(const n of ['grafik','stanowiska','urzadzenia'])assert.doesNotMatch(wyniki[n],/Konto |"ania"|"ela"|klienci|wejscia/,n)
+  // Odczucie pod wpisem czyta jeden odczyt, tylko we własnej rozmowie osoby. Bierze samą ocenę: o notatce wie, że jest, i nie zna jej słów.
+  assert.deepEqual(JSON.parse(wyniki.odczucia).wpisy,[{dzien:'2026-12-22',grupa:'bieg',metry:8000,feel:'bad',notatka:true}])
+  delete wyniki.odczucia
   for(const [n,tekst] of Object.entries(wyniki))assert.doesNotMatch(tekst,ODCZYTY[n].zdrowie?/CZESLAW-NOTATKA|"feel"|"comment"|"ocena"|"bad"/:/CZESLAW-NOTATKA|"feel"|"comment"|"ocena"|"tetno"|"bad"|"odczucia"|"great"/,n)
   // Raport okresu niesie na serwerze liczbę ocen samopoczucia. Wiesław jej nie bierze.
   assert.match(JSON.stringify(await s.ok('raportOkresu',{rodzaj:'miesiac',dzien:'2026-12-23'},ania)),/"odczucia":\{"great":0,"good":0,"mid":0,"bad":1\}/)
@@ -350,9 +353,9 @@ test('propozycja należy do konta, organizacji i roli: ta sama osoba w innej rol
 
 test('kontrola budowy: silnik nie zna bramy, dostawców ani sieci; powstaje tylko w klubie, a serwer zna go tylko przez most',()=>{
   const katalog=new URL('czeslaw/',import.meta.url),pliki=readdirSync(katalog).filter(n=>n.endsWith('.mjs'))
-  assert.deepEqual(pliki.sort(),['dowcipy.mjs','dzialania.mjs','glos.mjs','granice.mjs','jezyk.mjs','kasowanie.mjs','kontrakty.mjs','kryzys.mjs','lokalne.mjs','narzedzia.mjs','osobowosci.mjs','pamiec.mjs','preferencje.mjs','proaktywny.mjs','propozycje.mjs','rachunek.mjs','router.mjs','rozmowa.mjs','silnik.mjs','sport-pro.mjs','sport.mjs','stany.mjs','watek.mjs','wieslaw.mjs','wprost.mjs','zespol.mjs'])
+  assert.deepEqual(pliki.sort(),['dowcipy.mjs','dzialania.mjs','glos.mjs','granice.mjs','jezyk.mjs','kasowanie.mjs','kontrakty.mjs','kryzys.mjs','lokalne.mjs','narzedzia.mjs','osobowosci.mjs','pamiec.mjs','preferencje.mjs','proaktywny.mjs','propozycje.mjs','rachunek.mjs','router.mjs','rozmowa.mjs','silnik.mjs','sport-pro.mjs','sport.mjs','stany.mjs','trening.mjs','watek.mjs','wieslaw.mjs','wprost.mjs','zespol.mjs'])
   // Wspólne obliczenia sportowe to jedyne pliki spoza silnika. Każdy z nich i wszystko, co sam importuje, przechodzi tę samą kontrolę.
-  const OBLICZENIA=['../nauka.mjs','../wyscig.mjs','../silownia.mjs'],czyste=new Set,kolejka=OBLICZENIA.map(n=>new URL(n,katalog).href)
+  const OBLICZENIA={'sport.mjs':['../nauka.mjs','../wyscig.mjs','../silownia.mjs'],'trening.mjs':['../rodzaje.mjs']},czyste=new Set,kolejka=Object.values(OBLICZENIA).flat().map(n=>new URL(n,katalog).href)
   while(kolejka.length){
     const adres=kolejka.pop()
     if(czyste.has(adres))continue
@@ -364,7 +367,7 @@ test('kontrola budowy: silnik nie zna bramy, dostawców ani sieci; powstaje tylk
   for(const n of pliki){
     const tresc=readFileSync(new URL(n,katalog),'utf8')
     assert.doesNotMatch(tresc,/\bfetch\(|node:https?|node:net|process\.env|XMLHttpRequest|WebSocket|node:child_process/,n+' sięga do sieci albo środowiska')
-    for(const [,z] of tresc.matchAll(/from\s+'([^']+)'/g))assert.ok(/^\.\/[a-z-]+\.mjs$/.test(z)||z==='node:crypto'||n==='sport.mjs'&&OBLICZENIA.includes(z),n+' importuje spoza silnika: '+z)
+    for(const [,z] of tresc.matchAll(/from\s+'([^']+)'/g))assert.ok(/^\.\/[a-z-]+\.mjs$/.test(z)||z==='node:crypto'||OBLICZENIA[n]?.includes(z),n+' importuje spoza silnika: '+z)
   }
   // Silnik powstaje w jednym miejscu, na bazie klubu, a serwer rozmawia z nim wyłącznie przez most. Mapa danych zna obie tabele.
   // Listy celowych usterek wymieniają pliki z nazwy, ale niczego nie uruchamiają.

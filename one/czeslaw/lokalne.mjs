@@ -96,7 +96,7 @@ const CO_TO=[
   [/\bctl\b|\bforma\b/,'Forma (CTL) to średnie obciążenie z mniej więcej sześciu tygodni. Rośnie powoli i tylko od regularnego treningu.'],
   [/\batl\b|zmeczeni/,'Zmęczenie (ATL) to średnie obciążenie z mniej więcej tygodnia. Po mocnych dniach jest wyżej niż forma.'],
   [/obciazeni/,'Obciążenie to minuty treningu razy waga jego rodzaju. Godzina interwałów waży więcej niż godzina spokojnego biegu.'],
-  [/ulic|miast\w* dobra/,'Miasto Dobra to wspólna ulica, która rośnie od prawdziwych kilometrów. Dokładają się tylko ci, którzy wyrazili zgodę. Znajdziesz je na „Dziś”.'],
+  [/ulic|miast\w* dobra/,'Miasto Dobra to wspólna ulica, która rośnie od prawdziwych kilometrów. Dokładają się tylko ci, którzy wyrazili zgodę. Znajdziesz je na ekranie „Mój tydzień”.'],
   [/\bworld\b|jezior|swietlik/,'Jezioro Świetlik to wirtualna trasa do biegania na ekranie. Metry stamtąd są tylko zabawą i nie trafiają do dziennika.']
 ]
 const zasada=z=>({tresc:z[2]+' Szczegóły ustala trener.',zrodlo:'brak'})
@@ -196,7 +196,7 @@ const ASYSTENT=[
   [/\bkto\b.*(trenuj|biega|biegn|czeka|wymaga|startuj)|\bzespol|podopieczn/,()=>({tresc:'Widzę tu tylko Twoje treningi. O zespole rozmawiam z trenerem.',zrodlo:'brak'})],
   [/\b(zmien|usun|skasuj|zamien|odwolaj|skroc|wydluz)\w*\b.*(trening|bieg|plan|dzis|jutr)/,()=>({tresc:'Umiem przesunąć trening albo dodać własny, na przykład: „Przesuń dzisiejszy trening na jutro”. Resztę zmienisz w „Plan i wykonanie”, a trening od trenera ustal z nim.',zrodlo:'brak'})],
   [/(napisz|wyslij|wiadomosc)\w*\b.*trener/,()=>({tresc:'Do trenera piszesz w „Wiadomości”. Mogę podpowiedzieć o co: zapytaj „Co powinienem omówić z trenerem?”.',zrodlo:'brak'})],
-  [/\bulic|miast\w* dobra/,()=>({tresc:'Ile ma ulica i ile jest w niej Twoich kilometrów, zobaczysz w „Miasto Dobra” na „Dziś”.',zrodlo:'brak'})],
+  [/\bulic|miast\w* dobra/,()=>({tresc:'Ile ma ulica i ile jest w niej Twoich kilometrów, zobaczysz w „Miasto Dobra” na ekranie „Mój tydzień”.',zrodlo:'brak'})],
   // „Po co mi ten trening?” dotyczy dzisiejszego. Pytanie o rzecz, której Wiesław nie zna, tu nie trafia.
   [PYTANIE_O_SENS,(k,t)=>{
     const p=k['plan-tygodnia'],z=p&&/po co|co .*daj|trening|\bbieg|\b(to|tego|tym|ten|dzis\w*)\b\W*$|jak (mam )?(to|go|ten)\b/.test(t)&&!/co to (jest|sa|za)|czym (jest|sa)/.test(t)&&PO_CO.find(([,typ])=>naDzien(p,p.dzis).some(j=>j.typ===typ))

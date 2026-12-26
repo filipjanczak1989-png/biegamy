@@ -124,7 +124,8 @@ export function dzienZTekstu(kanon,dzis){
 // Kropka nie dzieli: zdania oznajmujące to jeden wywód, który ma trafić do reguł albo do modelu w całości.
 const PYTAJNE='jak|jaka|jaki|jakie|jakim|co|kiedy|ile|czy|ktore|ktory|ktora|dlaczego|czemu|gdzie|kto|ilu'
 export function podziel(kanon){
-  const czesci=kanon.split(/\?+/).flatMap(c=>c.split(new RegExp('\\s+(?:i|oraz|a takze|a tez|no i|a)\\s+(?=(?:'+PYTAJNE+')\\b)'))).map(c=>c.trim().replace(/^[,\s]+|[,\s]+$/g,'')).filter(c=>c.length>1&&/[a-z]{2}/.test(c)&&!/^(no|a|to|ok|okej|dobra|dobrze|i|ale|hej|no to|no dobra)$/.test(c))
+  // „Co poszło dobrze, a co źle?” to jedno pytanie o jeden trening.
+  const czesci=kanon.split(/\?+/).flatMap(c=>c.split(new RegExp('\\s+(?:i|oraz|a takze|a tez|no i|a)\\s+(?=(?:'+PYTAJNE+')\\b)(?!co (?:zle|slab|gorzej|nie\\b|do poprawy))'))).map(c=>c.trim().replace(/^[,\s]+|[,\s]+$/g,'')).filter(c=>c.length>1&&/[a-z]{2}/.test(c)&&!/^(no|a|to|ok|okej|dobra|dobrze|i|ale|hej|no to|no dobra)$/.test(c))
   return czesci.length>1?czesci.slice(0,3):[czesci[0]??(kanon.replace(/\?+\s*$/,'').trim()||kanon)]
 }
 

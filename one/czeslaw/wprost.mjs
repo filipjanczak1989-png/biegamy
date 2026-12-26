@@ -4,7 +4,7 @@
 // Liczby pochodzą z tych samych odczytów co reszta rozmowy. Tutaj powstaje tylko wybór: o co dokładnie zapytał człowiek.
 import {km,czas,dni,naDzien,opisWpisu,poNiedzieli,przesun,tydzienZ,wDniu,dzienPytania,dataSlowami,plaski,kiedyTrening} from './lokalne.mjs'
 import {dzienZTekstu} from './jezyk.mjs'
-import {formaOpis} from './sport.mjs'
+import {formaOpis,oTreningu,poCo} from './sport.mjs'
 import {granica,CUDZE} from './granice.mjs'
 import {rachunek} from './rachunek.mjs'
 import {szczegol,zdanieWatku} from './watek.mjs'
@@ -229,7 +229,7 @@ async function rekord(t,daj){
 // 9. Forma, zmęczenie i obciążenie wprost. Gdy One jeszcze formy nie liczy, mówi to pierwszym zdaniem, a nie opowieścią o starcie.
 async function forma(t,daj){
   const obc=/\b(jak\w*|ile)\b.*\bobciazeni/.test(t)&&!/regenerac|miesi|czasie|bloki/.test(t),mono=/\bmonotoni|\bstrain/.test(t)
-  if(!obc&&!mono&&!/\btsb\b|\bctl\b|\batl\b|\b(co mowi|jak\w*( mam| jest| tam)?|w jakiej jestem)( moja| teraz)? form(a|ie)\b(?! .*(start|zawod|maraton))|\bjestem w formie\b|\bjak\w*( tam| jest)? moje zmeczenie\b/.test(t)||/\bco to\b|\bco (oznacza|znaczy)/.test(t))return null
+  if(!obc&&!mono&&!/\btsb\b|\bctl\b|\batl\b|\b(co mowi|jak\w*( mam| jest| tam)?|w jakiej jestem)( moja| teraz)? form(a|ie)\b(?! .*(start|zawod|maraton))|\bjestem w formie\b(?!.*\b(start|zawod|maraton|polmaraton|dych|piatk|\d+ ?km))|\bjak\w*( tam| jest)? moje zmeczenie\b/.test(t)||/\bco to\b|\bco (oznacza|znaczy)/.test(t))return null
   const f=await daj('forma')
   if(!f)return null
   const tygodnie=f.tygodnie??[],ten=tygodnie.find(x=>x.trwa),pelne=tygodnie.filter(x=>!x.trwa),sygnal=(f.sygnaly??[]).find(s=>s.rodzaj==='zmęczenie wyraźnie nad formą')
@@ -325,7 +325,36 @@ async function trener(t,daj,oryginal){
   return null
 }
 
-const ZAWODNIK=[ktoWidzi,(t,daj)=>/\b(ctl|atl|tsb)\b/.test(daj.slowa??'')?forma(daj.slowa,daj):null,(t,daj)=>szczegol(daj.slowa??t,daj),rachunek,start,odcinkiWPlanie,dzienWPlanie,miesiacWPlanie,rekord,sumaOd,ostatni,dzienMiniony,miesiac,forma,jedzenie,wiadomosci]
+// 14. Wynik z World. Liczby są z zapisu gry, a zdanie za każdym razem mówi, że to nie trening. Wcześniej padała tu propozycja na dziś.
+async function wWorld(t,daj){
+  if(!/\b(world\w*|wirtualn\w*|swietlik\w*|symulator\w*)\b/.test(t)||!/\b(posz\w*|wysz\w*|wynik\w*|punkt\w*|przebieg\w*|pobieg\w*|nabieg\w*|zrobil\w*|ostatni\w*|bylo|metrow|kilometrow)\b/.test(t))return null
+  const w=await daj('world')
+  if(!w)return null
+  const l=w.wyniki,o=l.at(-1)
+  if(!o)return lok('W World nie masz jeszcze zapisanego wyniku. Pojawi się po pierwszym ukończonym odcinku.')
+  return lok('Ostatni odcinek w World: '+o.metry+' m wirtualnie i '+ile(o.punkty,'punkt','punkty','punktów')+'.'+(l.length>1?' Ostatnie '+ile(l.length,'odcinek','odcinki','odcinków')+' to razem '+km(l.reduce((n,x)=>n+x.metry,0))+'.':'')+
+    ' To wynik z gry: nie wchodzi do dziennika, celu tygodnia ani rekordów.')
+}
+
+// 15. Jeden trening z dziennika (trening.mjs): rozbiór, porównanie, odczucie. Stoi przed regułami planu, bo „rytmy z piątku” to nie plan na piątek.
+async function trening(t,daj){
+  const slowa=daj.slowa??t,w=await oTreningu(t,slowa,daj)
+  return w?{...w,zrodlo:'lokalna'}:await poCo(slowa,daj)
+}
+
+// 16. „Ile zostało do celu?”: odejmowanie należy do Wiesława, a nie do pytającego.
+async function doCelu(t,daj){
+  if(!/\bile\b.*\b(zostal\w*|brakuj\w*|brak|jeszcze)\b/.test(t)||!/\bcel\w*|\btygodni/.test(t)||/\bdni\b|\bstart|\bzawod|\bkalori|\bkcal|\bposil|\bplan|\btrening/.test(t))return null
+  const c=(await daj('cel-tygodnia'))?.metry,r=await daj('ostatnie-treningi')
+  if(!r)return null
+  const m=r.bieg?.metry??0
+  if(!c)return lok('Celu tygodnia nie masz ustawionego. W tym tygodniu masz '+km(m)+'. Cel ustalisz na ekranie „Mój tydzień”.')
+  if(m>=c)return lok('Cel tygodnia jest już zrobiony: '+km(m)+' z '+km(c)+'.')
+  const p=await daj('plan-tygodnia'),zostalo=(p?.jednostki??[]).filter(j=>j.data>=p.dzis&&j.stan==='zaplanowany'&&j.metry>0).reduce((n,j)=>n+j.metry,0)
+  return lok('Do celu tygodnia zostało '+km(c-m)+': masz '+km(m)+' z '+km(c)+'.'+(zostalo?' W planie do niedzieli stoi jeszcze '+km(zostalo)+'.':p?' W planie do niedzieli nie ma już biegu.':''))
+}
+
+const ZAWODNIK=[ktoWidzi,trening,doCelu,(t,daj)=>wWorld(daj.slowa??t,daj),(t,daj)=>/\b(ctl|atl|tsb)\b/.test(daj.slowa??'')?forma(daj.slowa,daj):null,(t,daj)=>szczegol(daj.slowa??t,daj),rachunek,start,odcinkiWPlanie,dzienWPlanie,miesiacWPlanie,rekord,sumaOd,ostatni,dzienMiniony,miesiac,forma,jedzenie,wiadomosci]
 // Zwraca gotowy wynik silnika albo null. T: zdanie kanoniczne, oryginal: słowa człowieka (tylko dla nazw własnych).
 export function pomocnik(T,{osobowosc,model=false}){
   const t=plaski(T),p=POMOC.find(([wzor,kto])=>kto.includes(osobowosc)&&wzor.test(t))

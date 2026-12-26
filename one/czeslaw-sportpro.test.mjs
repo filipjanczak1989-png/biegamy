@@ -268,7 +268,9 @@ test('prawdziwy serwer: analiza treningu idzie przez te same zgody co każde pyt
   const tr=await s.ok('czeslaw',{tekst:'Przeanalizuj jej wczorajszy trening',...oAni},piotr)
   assert.doesNotMatch(JSON.stringify(tr),/Tętno: pierwsza|152|158|"zdrowie":true/)
   // Okrążeń Ania trenerowi nie pokazała, więc Wiesław mówi „nie widzę”, a nie zgaduje z planu.
-  assert.match(tr.tresc,/^Fakty: Z dnia 2026-12-22 nie widzę wykonanej jednostki z planu, która ma zapisane okrążenia\./)
+  assert.match(tr.tresc,/^Fakty: Interwały z 2026-12-22: 12 km, 56:38, 4:43\/km\. Plan: 12 km, czyli zrobione zgodnie z nim\./)
+  assert.match(tr.tresc,/Okrążeń tego treningu nie widzę\./)
+  assert.doesNotMatch(tr.tresc,/3:2\d|3:3\d|powtórzeń,|Twoj/)
   x.g.cofnijZgody('ania',{org:'bm',odbiorca:'piotr',zakresy:['plan','treningi']},'cofniecie-proba')
   const po=await s.post('czeslaw',{tekst:'Przeanalizuj jej wczorajszy trening',...oAni},await x.wejdz('piotr','trener'))
   assert.equal(po.s,403,'po cofnięciu zgód serwer nie wpuszcza pytania o tę osobę')

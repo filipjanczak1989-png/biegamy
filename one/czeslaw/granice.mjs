@@ -47,7 +47,7 @@ export const GRANICE=Object.freeze([
   [/\bwypraw\w*\b/,A,'Wyprawy wybierasz i wznawiasz w World, w polu „Wyprawy”. Stąd nie widzę, gdzie skończyła się ostatnia.'],
   [/\bduch\w*\b/,A,'Duch to zapis Twojej poprzedniej pętli. Pojawia się w World sam, gdy skończysz tę trasę pierwszy raz.'],
   [/\b(slab|star|woln)\w* (komputer|laptop|telefon)|\bprofil\w* (grafik|wydajn)|\b(tnie|przycina|zacina|laguje)\b/,A,'W World ustaw „Grafika” na Potato, to najlżejszy profil. Gra w oknie zamiast na pełnym ekranie też pomaga.'],
-  [/\b(jak|gdzie)\b.*\b(wejsc|wejde|wlaczyc|otworzyc|znajde|jest|uruchomic)\b.*\bworld\b/,AT,'World otworzysz z „Dziś”, przez „Jezioro Świetlik”. Trening zaczyna się dopiero po „Rozpocznij”.'],
+  [/\b(jak|gdzie)\b.*\b(wejsc|wejde|wlaczyc|otworzyc|znajde|jest|uruchomic)\b.*\bworld\b/,AT,'World otworzysz z „Mój tydzień”, przez „Jezioro Świetlik”. Trening zaczyna się dopiero po „Rozpocznij”.'],
   [/\b(trenowac|biegac|pobiec|biegac)\b.*\b(online|razem|przez internet)\b/,A,'Biegu na żywo przez internet One jeszcze nie ma. W World pobiegniesz z duchem albo z symulowanym partnerem, a razem na żywo spotkasz się na zajęciach w klubie.'],
   [/\b(suma|sume|ile)\b.*\bsponsor|\bsponsor\w*|\bwplat(y|e|a)? potwierdzon|\bdarowizn/,AT,'Wpłat One nie prowadzi, a deklaracji sponsorów nie widzę w rozmowie. Zapytaj organizatora akcji.'],
   [/\b(uczestnicz|biore udzial|zapisan\w* do akcji)\w*.*\b(akcj|miast|ulic)|\bczy (uczestnicze|biore udzial)|\b(wycofac|cofnac|zakonczyc) (moj )?udzial|\b(dzielnic|histori\w* ulic|ktora ulica)/,A,'To wszystko jest w „Miasto Dobra”: ulica, która właśnie rośnie, Twój wkład i przyciski, którymi dołączasz albo wycofujesz udział. Po wycofaniu Twoje kilometry wychodzą z sumy.'],

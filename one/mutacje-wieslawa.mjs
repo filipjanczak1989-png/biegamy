@@ -6,7 +6,7 @@ import {samWzorce} from './wzorce-usterek.mjs'
 
 // Celowe usterki Wiesława: co mówi, gdy ktoś zgłasza objaw, czego nie zdradza na wspólnym ekranie, czy odpowiada na to pytanie, które padło,
 // i czy umie nie żartować. Każdą musi wykryć nazwany test. Czwarty element wskazuje plik testów uruchamiany najpierw.
-const O='czeslaw-objawy.test.mjs',E='czeslaw-egzamin.test.mjs',W='wieslaw.test.mjs',P='postac.test.mjs',H='czeslaw-http.test.mjs',T='trasa.test.mjs',K='czeslaw-kontrakty.test.mjs',J='czeslaw-jezyk.test.mjs',C='czeslaw.test.mjs',D='czeslaw-dzialania.test.mjs',E2='czeslaw-egzamin2.test.mjs',Z='czeslaw-kryzys.test.mjs'
+const O='czeslaw-objawy.test.mjs',E='czeslaw-egzamin.test.mjs',W='wieslaw.test.mjs',P='postac.test.mjs',H='czeslaw-http.test.mjs',T='trasa.test.mjs',K='czeslaw-kontrakty.test.mjs',J='czeslaw-jezyk.test.mjs',C='czeslaw.test.mjs',D='czeslaw-dzialania.test.mjs',E2='czeslaw-egzamin2.test.mjs',Z='czeslaw-kryzys.test.mjs',TR='czeslaw-trening.test.mjs'
 const lista=[
   // Ktoś pisze, że nie chce żyć: telefon do ludzi przed wszystkim innym, bez śladu w historii, z zatroskaną twarzą.
   ["czeslaw/silnik.mjs","      const zycie=kryzys(q.tekst,k.rola!=='zawodnik')\n","      const zycie=null\n",Z],
@@ -18,6 +18,19 @@ const lista=[
   ["czeslaw/kryzys.mjs","...(KTOS.test(t)?['Jeśli piszesz o kimś innym: '+KTOS_INNY]:[])","",Z],
   ["czeslaw/kryzys.mjs","(?!.*\\\\b(bieg|sztafet|druzyn|start|trening))","",Z],
   ["czeslaw/wieslaw.mjs","  const l=(trener?OTUCHA_TRENERA:OTUCHA)[rodzaj]\n","  const l=OTUCHA[rodzaj]\n",Z],
+  // Jeden trening z dziennika: liczby z zapisu, żadnego innego treningu po cichu, odczucie tylko we własnej rozmowie i bez śladu w historii.
+  ["czeslaw/trening.mjs","const tempoW=w=>Math.round(1000*w.czas/w.metry)","const tempoW=w=>1000*w.czas/w.metry",TR],
+  ["czeslaw/trening.mjs","    if(f){W.zdrowie();W.F('Twoje odczucie: '","    if(f){W.F('Twoje odczucie: '",TR],
+  ["czeslaw/trening.mjs","    if(inny)W.U(inny)\n","",TR],
+  ["czeslaw/trening.mjs","&&(o[0].powtorzenia??1)===1&&","&&",TR],
+  ["czeslaw/trening.mjs","    return l.filter(x=>x.dzien<w.dzien&&","    return l.filter(x=>",TR],
+  ["czeslaw/trening.mjs",".filter(x=>x.data<w.dzien&&",".filter(x=>",TR],
+  ["czeslaw/trening.mjs","(mm===teraz?d.dzis:rr+","(true?d.dzis:rr+",TR],
+  ["czeslaw/trening.mjs","(odPierwszego<0?[]:tygodnie.slice(odPierwszego))","tygodnie",TR],
+  ["czeslaw/trening.mjs","brak>x.wpisy.length/2){W.zdrowie();","brak>x.wpisy.length/2){",TR],
+  ["czeslaw/trening.mjs","razem=m+przedNami.reduce(","razem=przedNami.reduce(",TR],
+  ["czeslaw/narzedzia.mjs","...(x.ocena?.comment?{notatka:true}:{})","...(x.ocena?.comment?{notatka:x.ocena.comment}:{})",C],
+  ["czeslaw/silnik.mjs","jest:z.odczucie!==null||przyWpisie===true}","jest:z.odczucie!==null}",TR],
   // Objaw zatrzymuje wysiłek bez warunku, a wspólny ekran każe się zatrzymać i nie mówi dlaczego.
   ["czeslaw/glos.mjs","  if(slyszane.length){","  if(false){",O],
   ["czeslaw/glos.mjs","  if(NAGLE.test(t))return","  if(false)return",O],
@@ -87,7 +100,7 @@ const lista=[
 ]
 // Poza listą: „!prosto” przy rozpoznawaniu działań. O pierwszeństwie rozstrzyga kolejność odpowiedzi, a ten warunek tylko oszczędza odczyty.
 samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
-const testy=[O,E,W,P,H,T,K,J,C,D,E2],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
+const testy=[O,E,W,P,H,T,K,J,C,D,E2,TR],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 for(const n of testy)if(!(await przebieg([adresTestu(n)])).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)
 let przezyly=0

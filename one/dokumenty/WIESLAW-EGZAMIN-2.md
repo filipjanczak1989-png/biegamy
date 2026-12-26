@@ -462,7 +462,7 @@ Fakty: W tym tygodniu nie widzę jednostki z planu, która ma zapisaną serię p
 
 **259. Oceń równość wczorajszych powtórzeń.**
 
-Fakty: Z dnia 2026-12-22 nie widzę jednostki z planu, która ma zapisaną serię powtórzeń.<br>Rekomendacja: Wczytaj plik z zegarka do jednostki z planu. Wtedy rozbiorę serię na powtórzenia.
+Fakty: Bieg z 2026-12-22: 8 km, 45:00, 5:38/km. Nie było go w planie.<br>Czego brakuje: Nie mam Twojego odczucia po tym treningu. Dopiszesz je przy wpisie w „Dziennik treningów”.<br>Rekomendacja: Następny w planie: jutro Interwały 12 km.<br>Granice interpretacji: To jeden trening. O formie mówi dopiero kilka podobnych z rzędu.
 
 **260. Robiłam we wtorek 10 razy 400?**
 
@@ -592,7 +592,7 @@ Najbliższy start: Bieg Wiosny, 2027-03-21, 10 km. Zostało 88 dni.
 
 **290. Podsumuj tydzień po ludzku.**
 
-Fakty: Plan w tym tygodniu (2026-12-21 do 2026-12-23): 0 jednostek, wykonane 0, niewykonane 0. Przed Tobą do niedzieli: 1 jednostka. Poza planem i z planem łącznie: 1 bieg, 8 km. Kilometry w ostatnich tygodniach: 0 km, 0 km, 0 km, 0 km, 0 km. Bieżący tydzień: 8 km (trwa).<br>Rekomendacja: Trzymaj równy przyrost i oznaczaj rodzaj biegu, żeby obciążenie liczyło się w całości.<br>Uwaga: Sygnał szybkiego wzrostu w One potrzebuje czterech kolejnych tygodni z biegami. Masz 0, więc na razie nie może zadziałać.
+W tym tygodniu: 1 bieg, 8 km z 30 km celu. Przed Tobą: jutro Interwały 12 km. Razem wyjdzie 20 km, do celu zabraknie 10 km.
 
 ## braki
 
@@ -934,7 +934,7 @@ Wiadomości nie piszę i nie wysyłam. Do zawodników napiszesz w „Rozmowy”.
 
 **371. Jak wejść do World?**
 
-World otworzysz z „Dziś”, przez „Jezioro Świetlik”. Trening zaczyna się dopiero po „Rozpocznij”.
+World otworzysz z „Mój tydzień”, przez „Jezioro Świetlik”. Trening zaczyna się dopiero po „Rozpocznij”.
 
 **372. Ile mam XP?**
 
@@ -976,7 +976,7 @@ W World ustaw „Grafika” na Potato, to najlżejszy profil. Gra w oknie zamias
 
 **381. Ile kilometrów dołożyłam do Miasta Dobra?**
 
-Ile ma ulica i ile jest w niej Twoich kilometrów, zobaczysz w „Miasto Dobra” na „Dziś”.
+Ile ma ulica i ile jest w niej Twoich kilometrów, zobaczysz w „Miasto Dobra” na ekranie „Mój tydzień”.
 
 **382. Czy mój trening z World powiększył ulicę?**
 
@@ -1256,7 +1256,7 @@ Z dnia 2026-12-22 nie ma w dzienniku treningu funkcjonalnego. Jest: bieg, 8 km, 
 
 **448. Kiedy ostatnio ćwiczyłam mobilność?**
 
-W dzienniku nie ma mobilności.
+W jedynym wpisie dziennika nie widzę mobilności.
 
 **449. Ile trwał ostatni trening siłowy?**
 

@@ -138,8 +138,9 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
     if(k.rola==='zawodnik'){
       const plan=await czytaj('plan-tygodnia'),ostatnia=(plan?.jednostki??[]).filter(x=>x.id!=null&&x.stan==='wykonany'&&x.data<=dzis&&Date.parse(dzis)-Date.parse(x.data)<=86400000).sort((a,b)=>a.data<b.data?1:-1)[0]
       // Odczucie: jeden odczyt, tylko dla treningu z dziś albo z wczoraj. Podpowiedź mówi jedynie, że go brakuje.
-      const z=ostatnia?await czytaj('odcinki-tetno',ostatnia.id):null
-      return wykryj('zawodnik',{dzis,godzina,plan,starty:await czytaj('starty'),rekordy:await czytaj('rekordy'),forma:await czytaj('forma'),odczucie:z?{plan:ostatnia.id,jest:z.odczucie!==null}:null})
+      // Odczucie stoi albo przy okrążeniach, albo przy wpisie w dzienniku. Pytanie „Jak było?” pod treningiem, który już ma odczucie, to pytanie nie na temat.
+      const z=ostatnia?await czytaj('odcinki-tetno',ostatnia.id):null,przyWpisie=z&&z.odczucie===null?(await czytaj('odczucia'))?.wpisy.some(x=>x.dzien===ostatnia.data&&x.feel):false
+      return wykryj('zawodnik',{dzis,godzina,plan,starty:await czytaj('starty'),rekordy:await czytaj('rekordy'),forma:await czytaj('forma'),odczucie:z?{plan:ostatnia.id,jest:z.odczucie!==null||przyWpisie===true}:null})
     }
     if(k.rola==='trener'){
       const przeglad=await czytaj('poranny-przeglad'),zalegle=await czytaj('zalegle-odpowiedzi')
