@@ -59,6 +59,8 @@
 :root main .cz-dymek [data-puenta]{border-left:3px solid var(--ds-mark);padding:8px 14px}
 :root main .cz-pamiec:not([hidden]){padding:16px;background:var(--papier2);border-radius:16px}
 :root main .cz-pamiec .wiersz{border-bottom:1px solid var(--linia);padding-bottom:12px}
+/* „Usuń tę rozmowę” i „Co Wiesław pamięta” to zwykłe słowa pod rozmową, w obu motywach bez tła. */
+:root main .cz-stopka button,:root:has(#ds-jasny:checked) main .cz-stopka button:not([data-drzwi]){background:none;border:0;box-shadow:none;padding:8px 0}
 :root main .s4-zdobyte{position:relative}
 :root main .s4-zdobyte .s4-share{align-self:end;margin-top:auto}
 :root main .s4-moment{margin-block:18px;background:linear-gradient(105deg,var(--papier) 25%,#ed64182e);justify-items:start}
@@ -167,6 +169,9 @@
 :root main .dodatki-wpisu>*{flex:0 0 auto;margin:0}
 :root main .dodatki-wpisu>:is(details[open],p,.linia,.wiersz){flex-basis:100%}
 :root main .dodatki-wpisu>details>summary{min-height:44px;padding:11px 0;font-size:.875rem}
+/* Zwinięta lista w rzędzie przycisków stoi w tej samej linii co one, a rozwinięta bierze cały wiersz. */
+:root main .wiersz>details.reczny,:root:has(#ds-jasny:checked) main .wiersz>details.reczny:not([open]){margin-block:0;background:none}
+:root main .wiersz>details.reczny[open]{flex:1 0 100%}
 :root body main .dodatki-wpisu>button{margin:4px 0}
 /* Dzisiejszy wiersz na liście tygodnia w jasnym motywie. Został ciemny, z ciemnym napisem. */
 :root:has(#ds-jasny:checked) main .dni-planu [aria-current]{background:#ffead9;box-shadow:inset 4px 0 var(--ds-mark)}
