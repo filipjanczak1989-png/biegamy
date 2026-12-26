@@ -38,7 +38,7 @@ env:
 jobs:
   zywe:
     runs-on: windows-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -65,12 +65,25 @@ jobs:
       - name: Kopia zostaje czysta
         run: if (git status --porcelain) { git status --porcelain; exit 1 }
 
+      # Każda część na własnym, świeżym studiu, tak samo jak w odbiorze na Linuksie. Część druga kończy się tym, że Ania opuszcza klub i traci plan trenera, a trzecia ten plan czyta.
       - name: Trasa Dyrektora w Chrome
         if: ${{ !cancelled() }}
         run: |
           New-Item -ItemType Directory -Force "$env:RUNNER_TEMP/zrzuty" | Out-Null
           $env:BM_ZRZUTY="$env:RUNNER_TEMP/zrzuty"
-          python -u one/convergence/proba-trasy.py
+          python -u one/convergence/proba-trasy.py 1
+
+      - name: Tydzień, cofnięta zgoda i usunięte konto
+        if: ${{ !cancelled() }}
+        run: |
+          $env:BM_ZRZUTY="$env:RUNNER_TEMP/zrzuty"
+          python -u one/convergence/proba-trasy.py 2
+
+      - name: Jedna historia, osiemnaście kroków
+        if: ${{ !cancelled() }}
+        run: |
+          $env:BM_ZRZUTY="$env:RUNNER_TEMP/zrzuty"
+          python -u one/convergence/proba-trasy.py 3
 
       - uses: actions/upload-artifact@v4
         if: ${{ !cancelled() }}
@@ -81,13 +94,13 @@ jobs:
           retention-days: 7
 
   testy:
-    name: testy ${{ matrix.czesc }}/4
+    name: testy ${{ matrix.czesc }}/8
     runs-on: windows-latest
-    timeout-minutes: 60
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:
-        czesc: [1, 2, 3, 4]
+        czesc: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@v4
 
@@ -112,7 +125,7 @@ jobs:
           Remove-Item .github/workflows/one-windows.yml
 
       - name: Testy One
-        run: node --test --test-concurrency=2 --test-timeout=300000 --test-shard=${{ matrix.czesc }}/4 "one/*.test.mjs" one/world/test.mjs one/next/test.mjs
+        run: node --test --test-concurrency=2 --test-timeout=900000 --test-shard=${{ matrix.czesc }}/8 "one/*.test.mjs" one/world/test.mjs one/next/test.mjs
 
   centrum:
     runs-on: windows-latest
