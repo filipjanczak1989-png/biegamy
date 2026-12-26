@@ -1,0 +1,44 @@
+.uf-siec{
+ --atr:#fff7e2;--brzeg:#57747b;
+ background:radial-gradient(ellipse at 92% 0,#245256,transparent 58%),#0b202e;color:var(--atr);color-scheme:dark;
+ padding:clamp(12px,3vw,34px);border-radius:24px;min-width:0;overflow-wrap:anywhere;line-height:1.55;
+ container-type:inline-size;scroll-margin:80px
+}
+.uf-siec :is(h2,p,small,strong,legend,label,summary){color:inherit}
+.uf-siec small{letter-spacing:.11em;font-weight:700;color:#acdcd7;font-size:.78rem}
+.uf-siec h2{font-size:clamp(1.7rem,6cqw,3.8rem);letter-spacing:-.04em;margin:.25em 0;line-height:1.08}
+.uf-siec p{margin:.65em 0}
+.uf-siec .uf-lead{font-size:1.18em}
+.uf-siec :is(button,input,select,textarea){
+ color:#fff9e9;background:#123448;border:1px solid #75959a;border-radius:12px;padding:10px 14px;
+ font:inherit;min-height:44px;min-width:0;max-width:100%;margin:0;white-space:normal
+}
+.uf-siec button{cursor:pointer;font-weight:650}
+.uf-siec button.uf-primary,.uf-siec button:hover{background:#ff985e;color:#132533;border-color:transparent}
+.uf-siec :disabled{opacity:.79;cursor:default}
+.uf-siec :focus-visible{outline:3px solid #ffbd82;outline-offset:3px}
+.uf-siec label{display:block;min-width:0}
+.uf-siec :is(input:not([type=checkbox]),textarea,select){display:block;width:100%;margin-top:5px}
+.uf-siec input[type=checkbox]{vertical-align:middle;width:22px;accent-color:coral}
+.uf-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0}
+.uf-pan canvas{width:100%;height:clamp(300px,54cqw,590px);touch-action:none;display:block;border-radius:18px;cursor:grab}
+.uf-spis,.uf-kreator fieldset{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:12px;margin:16px 0;min-width:0}
+.uf-siec .uf-spis button,.uf-tablica{display:flex;align-items:center;gap:14px;text-align:left;overflow-wrap:anywhere}
+.uf-spis span{display:block;min-width:0}
+.uf-spis span span{font-size:.87em;font-weight:400}
+.uf-spis canvas,.uf-tablica canvas{width:36px;height:36px;flex:none}
+.uf-tablica{width:fit-content;padding:.55em .9em;font-size:clamp(1.2rem,4.7cqw,2.7rem);font-weight:850;letter-spacing:-.025em;line-height:1.15;background:#103854;color:#fff7e2;border:5px double #f0dfc0;border-radius:14px;box-shadow:0 6px #081926,0 12px 25px #06182855;margin:22px 0}
+.uf-tablica:after{content:'';flex:none;width:7px;height:7px;background:#d6d5bd;border-radius:50%;box-shadow:0 2px #061828}
+.uf-kreator fieldset{border:1px solid var(--brzeg);border-radius:18px;padding:16px}
+.uf-kreator fieldset[hidden]{display:none}
+.uf-kreator fieldset:last-of-type{display:block}
+.uf-kreator fieldset:last-of-type[hidden]{display:none}
+.uf-kreator legend{font-size:1.25em;font-weight:bold;padding:0 6px}
+.uf-siec details{border-top:1px solid var(--brzeg);padding:10px 0}
+.uf-siec summary{cursor:pointer;padding:9px 0;font-weight:700}
+@container(max-width:420px){.uf-tablica{padding:12px;gap:6px}.uf-siec button{padding:9px}.uf-kreator fieldset{padding:10px}}
+:root:has(#ds-jasny:checked) .uf-siec{--atr:#112f40;--brzeg:#66868b;background:linear-gradient(130deg,#fff8eb,#d3eeea);color-scheme:light}
+:root:has(#ds-jasny:checked) .uf-siec small{color:#215559}
+:root:has(#ds-jasny:checked) .uf-siec :is(button:not(:hover,.uf-primary),input,select,textarea){background:#fffaf2;color:#123447}
+:root:has(#ds-jasny:checked) .uf-siec :is(.uf-tablica,.uf-tablica strong){color:#fff7e2!important}
+.uf-kreator{scroll-margin:90px}

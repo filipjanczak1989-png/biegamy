@@ -37,11 +37,11 @@ export const WZORZEC={...dane,nowaOsoba:{cel:30000,tempo:300}}
 // ulica: opis ulicy Miasta Dobra liczonej z dzienników (heritage/ulica-one.mjs). Znak usunięcia podaje próba.
 // zBledami: próba celowo wywołuje błąd serwera. Bez tego każdy wyjątek, którego kod nie przewidział, kończy próbę niepowodzeniem.
 // wzorzec: dane One bez wartości podstawionych, gdy próba ma zobaczyć osobę taką, jaka będzie poza laboratorium.
-export function srodowisko(t,{beta=null,tryby,docelowy=false,kody=false,moderujeFoto,zegarek,decyzjaFit=decyzjaImportu,trybFit,dokumenty=null,wzorzec=WZORZEC,przedUsunieciem=null,wylaczone,dziala,ulica=null,zBledami=false,bezPuli=false}={}){
+export function srodowisko(t,{beta=null,tryby,docelowy=false,kody=false,moderujeFoto,zegarek,decyzjaFit=decyzjaImportu,trybFit,dokumenty=null,wzorzec=WZORZEC,przedUsunieciem=null,wylaczone,dziala,ulica=null,zBledami=false,bezPuli=false,katalogProby=null}={}){
   const bramka=kody?bilety():undefined
   // Dostawca testowy żyje dłużej niż serwer: dowody działają także po restarcie.
   const dostawca=dostawcaTestowy()
-  const dir=mkdtempSync(join(tmpdir(),'convergence-'))
+  const dir=katalogProby??mkdtempSync(join(tmpdir(),'convergence-'))
   // Wyjątek bez kodu to błąd w kodzie, a nie odmowa. Złe dane Heritage mają swoją treść i odpowiedź 400.
   const nieprzewidziane=[],dziennikProby={zglos(e,{typ,podtyp,praca}={}){
     if(!Number.isInteger(e?.kod)&&kodOdpowiedzi(e)!==400)nieprzewidziane.push([e?.name,e?.message,praca??[typ,podtyp].filter(Boolean).join(':'),sladBledu(e).slice(0,3)])
@@ -83,7 +83,7 @@ export function srodowisko(t,{beta=null,tryby,docelowy=false,kody=false,moderuje
   }
   t.after(async()=>{
     if(http?.listening)await stop()
-    rmSync(dir,{recursive:true,force:true})
+    if(!katalogProby)rmSync(dir,{recursive:true,force:true})
     if(!zBledami)assert.deepEqual(nieprzewidziane,[],'serwer rzucił wyjątek, którego kod nie przewidział')
   })
   async function surowe(typ,q,sesja,rewizja){
