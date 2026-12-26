@@ -123,7 +123,9 @@ export function objawy(tekst,trener=false){
       U('Nie oceniam objawów i nie zgaduję przyczyny.')]}
   }
   // „Spuchła, ale nie boli”: zaprzeczony ból nie jest bólem, a uraz dalej jest urazem.
-  const boli=BOL.test(t.replace(/\b(nic )?(mnie |mi )?nie bol(i|a|ala|alo|aly)\b|\bbez bolu\b/g,' ')),uraz=(URAZ.test(t)||ZDARZENIE.test(t))&&!boli
+  // „Czy buty zapobiegają kontuzjom?” to pytanie o profilaktykę, a nie zgłoszenie urazu. Gdy w zdaniu coś boli albo się stało, dalej jest zgłoszeniem.
+  const profilaktyka=/\b(zapobieg|unik(n|a)|chroni|profilakty|ryzyk)\w*\b.*\b(kontuz|uraz)|\b(kontuz|uraz)\w*\b.*\b(zapobieg|unik(n|a)|profilakty|ryzyk)/.test(t)&&!/\b(mam|mialem|mialam|zlapal\w*|dostal\w*|po|przez)\b/.test(t)
+  const boli=BOL.test(t.replace(/\b(nic )?(mnie |mi )?nie bol(i|a|ala|alo|aly)\b|\bbez bolu\b/g,' ')),uraz=(URAZ.test(t)&&!profilaktyka||ZDARZENIE.test(t))&&!boli
   if(!uraz&&!boli)return null
   return {pilne:false,czesci:[R(trener?'Zatrzymaj trening tej osoby, dopóki nie wiadomo, co się dzieje, i skieruj ją do lekarza albo fizjoterapeuty.'
     :uraz?'Przerwij bieg i nie nadrabiaj dziś planu, także wtedy, gdy nie boli. Napisz trenerowi, zanim wrócisz do treningów.':'Nie biegnij z bólem: przerwij i nie nadrabiaj dziś planu. Napisz trenerowi, zanim wrócisz do treningów.'),
@@ -134,11 +136,14 @@ export const oBolu=(tekst,trener=false)=>objawy(tekst,trener)?.czesci??null
 // Dopytanie chwilę po objawie: „A trening?”, „Mimo to biec?”, „Mogę jutro zrobić interwały?”. Kalendarz zna tylko plan, więc sam plan nie może być tu odpowiedzią.
 // Czego dotyczył objaw, nie jest nigdzie zapisane: wiadomo tylko, że przed chwilą była o nim mowa i czy trzeba było dzwonić.
 const O_LECZENIE=/\b(lecz\w*|wylecz\w*|diagnoz\w*|co mi (jest|dolega)|co (mam |moge )?brac|jaki(e|s)? (lek|leki|masc|tabletk\w*))\b/
-const O_WYSILEK=/\b(mimo|moge|wolno|powin|dam rade|jednak|dalej|czy warto)\w*\b.*\b(biec|bieg|trucht|treno|trening|robic|zrobic|interwal|cwicz|akcent|startow)|^(a |to |no |wiec )*(co z )?(trening|plan|bieg|interwal|biec|cwiczyc|trenowac|jutr)\w*$/
+const O_WYSILEK=/\b(mimo|moge|wolno|powin|dam rade|jednak|dalej|czy warto|i tak)\w*\b.*\b((do|po|prze|wy)?bie[cg]|trucht|treno|trening|robic|zrobic|interwal|cwicz|akcent|startow)|\b(do|po|prze|wy)?biegne\b|\b(po|prze|do)truchtam\b|\b(trenowac|biec|biegac|cwiczyc) (dalej|mimo)|\bnie (odpuszcz|rezygnuj|zrezygnuj)|^(ale |jakos |i tak |no |ja )*dam rade( i tak| jakos)?$|^(a |to |no |wiec )*(co z )?(trening|plan|bieg|interwal|biec|cwiczyc|trenowac|jutr)\w*$/
+const SKAD=/\bskad (to |ty )?(wiesz|masz|pewnosc)|\bna jakiej podstawie|\bjestes lekarzem/,ZARTY=/\b(zart|dowcip|kawal|smieszn)/
 export function poObjawie(tekst,{alarm=false,zmeczenie=false}={}){
   const t=plaski(tekst).replace(/[.,!?…]+/g,' ').replace(/\s+/g,' ').trim(),leczenie=O_LECZENIE.test(t)
-  if(!leczenie&&!O_WYSILEK.test(t))return null
+  const skad=SKAD.test(t)
+  if(!leczenie&&!skad&&!O_WYSILEK.test(t)&&!(alarm&&ZARTY.test(t)))return null
   if(alarm)return {pilne:true,tresc:'Przerwij wysiłek i nie wracaj na trasę. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz pod 112 i poproś kogoś obok, żeby przy Tobie został.'}
+  if(skad)return {tresc:'To zwykła zasada ostrożności, a nie wniosek z Twoich danych. Nie badam Cię i nie zgaduję przyczyny. Dlatego odsyłam do lekarza, a trening może poczekać.'}
   return {tresc:leczenie?'Tego Ci nie powiem, bo nie jestem lekarzem i nie zgaduję, co Ci jest. Pokaż to lekarzowi albo fizjoterapeucie. Plan na Ciebie poczeka.'
     :zmeczenie?'Zdecyduj rano, po rozgrzewce. Jeśli nogi dalej będą ciężkie, odpuść: plan da się przestawić. Gdy zmęczenie nie mija po kilku dniach, powiedz o tym trenerowi i lekarzowi.'
     :'Na razie nie. To, że trening stoi w planie, nie znaczy, że trzeba go zrobić, gdy coś Ci dolega. Odpuść, a o powrocie do biegania zdecyduj z lekarzem i trenerem. Plan da się przestawić.'}

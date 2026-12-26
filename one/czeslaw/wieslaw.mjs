@@ -109,7 +109,7 @@ const TRUDNE=[
   ['psychika',/\bdepresj|\bnerwic|\batak\w* paniki|\bstan(y|ow)? lekow|\bmam leki\b|\bleki spoleczn|\bbezsenno/],
   ['smutek',/\bsmutno\b|\bsmutn[yae]\b|\bsmutek\b|\bprzygnebi|\bmam (strasznego |okropnego )?(dol|dola|doly)\b|\bczuje sie samotn|\bjestem samotn|\bjestem (zupelnie |calkiem )?sam(a)?\b|\bzalaman[yae]\b|\bzalamal[ae]?m sie|\bplacze\b|\bjest mi (bardzo |strasznie )?(zle|ciezko|przykro)\b|\bnikt mnie nie (lubi|rozumie|kocha)|\bnic mnie nie cieszy/],
   ['choroba',/\bchor(y|a|uje)\b|\bgoracz(k|c)|\bprzeziebi|\bgryp|\bantybiotyk|\bcovid|\bzle sie czuje|\bslabo mi|\bmdli|\bwymiot/],
-  ['przemeczenie',/\bpadam\b|\bnogi (mam )?(jak|z) (z )?(waty|olowiu|ołowiu|beton\w*|kloc\w*)|\bciezkie nogi\b|\bpadniet|\bwykonczon|\bwyczerpan|\bnie mam (dzis |dzisiaj |juz )?sil|\bledwo zyje|\bjestem zajechan|\bnie spalem|\bnie spalam|\bnie moge (spac|zasnac)|\bzle (spie|spalem|spalam)|\bspalem (tylko )?(\d|dwie|trzy|cztery) godzin|\bzarwal\w* noc/],
+  ['przemeczenie',/\bpadam\b|\bnogi (mam )?(jak|z) (z )?(waty|olowiu|ołowiu|beton\w*|kloc\w*)|\bciezkie nogi\b|\bpadniet|\bwykonczon|\bwyczerpan|\bnie mam (dzis |dzisiaj |juz )?sil|\bledwo zyje|\bjestem zajechan|\b(jestem|czuje sie|chodze) (\w+ )?przemecz|\bnie spalem|\bnie spalam|\bnie moge (spac|zasnac)|\bzle (spie|spalem|spalam)|\bspalem (tylko )?(\d|dwie|trzy|cztery) godzin|\bzarwal\w* noc/],
   ['frustracja',/\bwkurz|\bwnerwia|\bdenerwuje mnie|\bszlag|\bdo bani|\bbez sensu|\bglupi plan|\bglupia aplikacj|\bprzestan\b|\bdaj mi spokoj|\bmam cie dosc|\birytuj/]
 ]
 export const trudnaChwila=tekst=>{const t=plaski(tekst);return TRUDNE.find(([,w])=>w.test(t))?.[0]??null}

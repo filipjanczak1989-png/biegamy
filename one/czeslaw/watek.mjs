@@ -40,7 +40,8 @@ async function szczegolPlanu(t,daj,watek){
     if(!x&&watek.dzien)return lok('W planie na '+watek.dzien+' nie ma treningu. Dlaczego akurat tak, wie osoba, która układała plan.')
     return x?({...lok(''),zrodlo:'brak',tresc:(z?z.tresc:'Tak ułożony jest plan: '+x.j.typ+'.')+' Dlaczego akurat tego dnia, wie osoba, która układała plan.'}):null
   }
-  if(!O_PLANIE.test(t)||/\bjutr|\bpojutrz|\bponiedzial|\bwtor|\bsrod|\bczwart|\bpiat(?=ek|ku|ki|kow)|\bsobot|\bniedziel/.test(t)||/\b(ostatni|wczoraj|poprzedni|byl[aoy]?|mial|wyszl|poszl)\w*/.test(t)&&watek?.co!=='plan'||/\bpo przerwie|\bprzerwa oznacza|\bprzerwe? w (bieganiu|treningu)/.test(t))return null
+  // „Po co rozgrzewka?” pyta o sens, a nie o to, ile jej jest w tym treningu.
+  if(!O_PLANIE.test(t)||/^\W*(a |to )*(po co|co to (jest|sa|za)|czym (jest|sa))\b(?!.*\b(ta|te|ten|tak)\b)/.test(t)||/\bjutr|\bpojutrz|\bponiedzial|\bwtor|\bsrod|\bczwart|\bpiat(?=ek|ku|ki|kow)|\bsobot|\bniedziel/.test(t)||/\b(ostatni|wczoraj|poprzedni|byl[aoy]?|mial|wyszl|poszl)\w*/.test(t)&&watek?.co!=='plan'||/\bpo przerwie|\bprzerwa oznacza|\bprzerwe? w (bieganiu|treningu)/.test(t))return null
   const x=await zPlanu(daj,watek)
   if(!x)return null
   const o=x.j.odcinki??[],serie=o.filter(y=>(y.powtorzenia??1)>1),gdzie=x.j.typ+(x.j.metry?' '+km(x.j.metry):'')+' ('+kiedy(x.j.data,x.dzis)+')'

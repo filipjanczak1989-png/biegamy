@@ -380,7 +380,8 @@ export function regulyTreningu({wynik,tempo,ile,lp,srednia,km,czas,opisSygnalu})
 
   // „Dlaczego jutro jest długi bieg?”, „Po co mi te rytmy w piątek?”: sens treningu, który dopiero będzie, i kto go ustalił.
   async function poCo(slowa,d){
-    if(!/\b(dlaczego|czemu|po co)\b/.test(slowa)||!/\bjutr|\bpojutrz|\bdzis|\bw(e)? (poniedzial|wtor|srod|czwart|piat|sobot|niedziel)/.test(slowa)||!/\b(mam|jest|bedzie|stoi|akurat|taki|ten|ta|te|w planie)\b/.test(slowa)||/\b(poszl|poszedl|wyszl|byl|gorzej|slab|ciezko|wolniej)\w*/.test(slowa))return null
+    const polega=/\b(na czym polega|wyjasnij|wytlumacz|opisz)\b.*\b(dzisiejsz|jutrzejsz)/.test(slowa)
+    if(!polega&&(!/\b(dlaczego|czemu|po co)\b/.test(slowa)||!/\bjutr|\bpojutrz|\bdzis|\bw(e)? (poniedzial|wtor|srod|czwart|piat|sobot|niedziel)/.test(slowa)||!/\b(mam|jest|bedzie|stoi|akurat|taki|ten|ta|te|w planie)\b/.test(slowa))||/\b(poszl|poszedl|wyszl|byl|gorzej|slab|ciezko|wolniej)\w*/.test(slowa))return null
     const p=await d('plan-tygodnia')
     if(!p?.dzis)return null
     const minal=new RegExp('\\bw(e)? (poniedzial|wtor|srod|czwart|piat|sobot|niedziel)').exec(slowa)?.[2],nr=['niedziel','poniedzial','wtor','srod','czwart','piat','sobot'].indexOf(minal??'-'),teraz=new Date(p.dzis+'T12:00:00Z').getUTCDay()

@@ -44,7 +44,7 @@ const PO_CO=[
   [/rytm/,'Rytmy','Rytmy to krótkie, szybkie odcinki z długim odpoczynkiem. Uczą biec szybko i luźno, a męczą mniej niż interwały. Jeśli zaciskasz zęby, jest za szybko.'],
   [/bieg\w* ciagl|tempow/,'Bieg ciągły','Bieg ciągły uczy trzymać mocne, równe tempo przez dłuższy czas. Ma być wymagająco, ale pod kontrolą: kilka słów powiesz, całego zdania już nie.'],
   [/dlug\w* bieg|wybiegani/,'Długi bieg','Długi bieg uczy organizm pracować długo i oszczędnie. Zacznij spokojniej, niż masz ochotę, i pamiętaj o piciu.'],
-  [/progresj/,'Progresja','Progresja zaczyna się spokojnie i przyspiesza do końca. Uczy rozkładać siły i biec mocniej, kiedy nogi są już zmęczone.'],
+  [/progres(j|ywn)/,'Progresja','Progresja zaczyna się spokojnie i przyspiesza do końca. Uczy rozkładać siły i biec mocniej, kiedy nogi są już zmęczone.'],
   [/podbieg/,'Podbiegi','Podbiegi budują siłę nóg bez siłowni. Pod górę mocno i wysoko na nogach, w dół truchtem.'],
   [/fartlek/,'Fartlek','Fartlek to zabawa tempem: raz szybciej, raz wolniej. Uczy zmieniać rytm w trakcie biegu.'],
   [/regenerac/,'Regeneracja','Regeneracja to najlżejszy bieg w tygodniu. Ma rozruszać nogi, a nie zbudować formę.'],
@@ -96,6 +96,9 @@ const CO_TO=[
   [/\bctl\b|\bforma\b/,'Forma (CTL) to średnie obciążenie z mniej więcej sześciu tygodni. Rośnie powoli i tylko od regularnego treningu.'],
   [/\batl\b|zmeczeni/,'Zmęczenie (ATL) to średnie obciążenie z mniej więcej tygodnia. Po mocnych dniach jest wyżej niż forma.'],
   [/obciazeni/,'Obciążenie to minuty treningu razy waga jego rodzaju. Godzina interwałów waży więcej niż godzina spokojnego biegu.'],
+  [/rozgrzewk/,'Rozgrzewka to kilka albo kilkanaście minut truchtu przed mocniejszą częścią. Rozgrzewa mięśnie i mówi, jak się dziś biegnie. Im szybszy trening, tym jest dłuższa.'],
+  [/schlodzeni/,'Schłodzenie to kilka minut spokojnego truchtu po mocnej części. Tętno i oddech wracają powoli, a nie z minuty na minutę.'],
+  [/\baren/,'Arena to wspólny bieg na 800 m w jednym pokoju, od jednego startu. Kod pokoju podaje trener albo studio. To zabawa: metry stamtąd nie trafiają do dziennika.'],
   [/ulic|miast\w* dobra/,'Miasto Dobra to wspólna ulica, która rośnie od prawdziwych kilometrów. Dokładają się tylko ci, którzy wyrazili zgodę. Znajdziesz je na ekranie „Mój tydzień”.'],
   [/\bworld\b|jezior|swietlik/,'Jezioro Świetlik to wirtualna trasa do biegania na ekranie. Metry stamtąd są tylko zabawą i nie trafiają do dziennika.']
 ]

@@ -946,7 +946,7 @@ Rekordy z World zostają w World, przy wybranej trasie. Nie mieszam ich z wynika
 
 **374. Jak zmienić kamerę nad jeziorem?**
 
-Kamerę zmienisz w World, w ustawieniach: „Kamera”. Do wyboru są między innymi Pościg, Oczy, Bok i Dron.
+Kamerę zmienisz w World: naciśnij „Widok” i wybierz ją w polu „Kamera”. Są tam między innymi Pościg, Oczy, Bok i Dron. Gdy obraz ma się mniej ruszać, zaznacz „Mniej ruchu”.
 
 **375. Czy mam zapisaną wyprawę?**
 

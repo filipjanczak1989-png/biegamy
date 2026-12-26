@@ -188,6 +188,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
                 dni = panel.locator('[data-preferencja=dni]')
                 expect(dni.locator('input')).to_have_value('wtorek, czwartek')
                 expect(panel.locator('[data-preferencja]')).to_have_count(15)
+                expect(panel.locator('.wi-profil strong')).to_have_text(['bez imienia', 'swojski', 'umiarkowanie', 'normalnie'])
                 foto(a, 'czeslaw-pamiec')
                 # Panel rysuje się od nowa po każdym zapisie, więc próba czeka, aż strona skończy, zanim wypełni następne pole.
                 def wPanelu(wiersz, nazwa):
@@ -223,6 +224,19 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
                 expect(a.get_by_role('button', name='Zapamiętaj na stałe', exact=True)).to_have_count(0)
                 assert [(x['rodzaj'], x['wartosc']) for x in one('czeslawPamiec', {}, kto)['preferencje']] == [('humor', 'wyłączony')]
                 one('czeslawPamiecUsun', {'wszystko': True, 'potwierdzam': True}, kto)
+                # 4d. Wiedza ogólna: krótkie zdanie w dymku, a szerszy opis i publikacje dopiero po rozwinięciu. Bez śladu warsztatu.
+                pole = a.get_by_label('Pytanie do Wiesława')
+                pole.fill('Co to jest periodyzacja?')
+                klik(a, 'Zapytaj')
+                expect(ostatnia(a)).to_contain_text('Periodyzacja to podział przygotowań na etapy.')
+                wiecej = ostatnia(a).locator('details.wi-zrodlo')
+                expect(wiecej).to_have_count(1)
+                assert not wiecej.evaluate('e=>e.open')
+                wiecej.locator('summary').click()
+                expect(wiecej.locator('summary')).to_have_text('Periodyzacja treningu · więcej i źródła')
+                expect(wiecej).to_contain_text('Przydaje się, gdy układasz sezon pod konkretny termin.')
+                assert wiecej.locator('a').evaluate_all('l=>l.map(a=>[a.textContent,a.href,a.target,a.rel])') == [['PubMed 35418513', 'https://pubmed.ncbi.nlm.nih.gov/35418513/', '_blank', 'noreferrer noopener']]
+                foto(a, 'czeslaw-wiedza')
                 # Przymiarka: karta pokazuje tydzień po zamianie, a plan stoi bez zmian aż do przycisku. W niedzielę nie ma już z czym zamieniać.
                 import datetime
                 dzis = datetime.date.fromisoformat(one('tydzienPlanu', {}, kto)['dzis'])

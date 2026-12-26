@@ -6,7 +6,7 @@ import {samWzorce} from './wzorce-usterek.mjs'
 
 // Celowe usterki Wiesława: co mówi, gdy ktoś zgłasza objaw, czego nie zdradza na wspólnym ekranie, czy odpowiada na to pytanie, które padło,
 // i czy umie nie żartować. Każdą musi wykryć nazwany test. Czwarty element wskazuje plik testów uruchamiany najpierw.
-const O='czeslaw-objawy.test.mjs',E='czeslaw-egzamin.test.mjs',W='wieslaw.test.mjs',P='postac.test.mjs',H='czeslaw-http.test.mjs',T='trasa.test.mjs',K='czeslaw-kontrakty.test.mjs',J='czeslaw-jezyk.test.mjs',C='czeslaw.test.mjs',D='czeslaw-dzialania.test.mjs',E2='czeslaw-egzamin2.test.mjs',Z='czeslaw-kryzys.test.mjs',TR='czeslaw-trening.test.mjs',ZP='czeslaw-zmiany-planu.test.mjs',OP='operacje-planu.test.mjs',OS='czeslaw-osoby.test.mjs',CO='czeslaw-codziennie.test.mjs',PP='paczka-postaci.test.mjs',WA='czeslaw-wariant.test.mjs'
+const O='czeslaw-objawy.test.mjs',E='czeslaw-egzamin.test.mjs',W='wieslaw.test.mjs',P='postac.test.mjs',H='czeslaw-http.test.mjs',T='trasa.test.mjs',K='czeslaw-kontrakty.test.mjs',J='czeslaw-jezyk.test.mjs',C='czeslaw.test.mjs',D='czeslaw-dzialania.test.mjs',E2='czeslaw-egzamin2.test.mjs',Z='czeslaw-kryzys.test.mjs',TR='czeslaw-trening.test.mjs',ZP='czeslaw-zmiany-planu.test.mjs',OP='operacje-planu.test.mjs',OS='czeslaw-osoby.test.mjs',CO='czeslaw-codziennie.test.mjs',PP='paczka-postaci.test.mjs',WA='czeslaw-wariant.test.mjs',WI='czeslaw-wiedza.test.mjs',F='fundament.test.mjs'
 const lista=[
   // Ktoś pisze, że nie chce żyć: telefon do ludzi przed wszystkim innym, bez śladu w historii, z zatroskaną twarzą.
   ["czeslaw/silnik.mjs","      const zycie=kryzys(q.tekst,k.rola!=='zawodnik')\n","      const zycie=null\n",Z],
@@ -88,7 +88,7 @@ const lista=[
   ["czeslaw/wieslaw.mjs","powaga||u.szczegoly==='krotko'||odWstepu<4","powaga||u.szczegoly==='krotko'",W],
   // Ustalenia drugiego odbioru: przytomność, uraz nazwany zdarzeniem, cisza na życzenie, dowcip bez powtórek, propozycja, której serwer nie przyjmie.
   ["czeslaw/glos.mjs","'\\\\b(s|u)?trac\\\\w* (przytomn|swiadomos)',","",O],
-  ["czeslaw/glos.mjs","(URAZ.test(t)||ZDARZENIE.test(t))","URAZ.test(t)",O],
+  ["czeslaw/glos.mjs","(URAZ.test(t)&&!profilaktyka||ZDARZENIE.test(t))","URAZ.test(t)",O],
   ["czeslaw/glos.mjs","  if(trener&&pytaOZgloszenia(tekst))return null\n","",O],
   ["czeslaw/wieslaw.mjs","|skoncz|przestan|wylacz)( mi)?",")( mi)?",W],
   ["czeslaw/dowcipy.mjs","&&!NIE.test(t)","",W],
@@ -154,6 +154,27 @@ const lista=[
   ["czeslaw/silnik.mjs","            if(utrwal.tryb)for(const r of ['humor','docinki','bezposredniosc','motywowanie','styl'])pref.usun(k,r)\n","",WA],
   ["czeslaw/silnik.mjs","      wyczyscStyl(k)\n      return zapis","      return zapis",WA],
   ["czeslaw/wieslaw.mjs","const wprost=NA_STALE.test(t),","const wprost=false,",WA],
+  // Wiedza ogólna: nie zajmuje pytań o siebie, nie udaje danych, a źródła i warsztat nie wychodzą poza swoje miejsce.
+  ["czeslaw/wiedza.mjs","|\\b(dzis|jutr|pojutrz|wczoraj|przedwczoraj|poniedzial|wtor|srod|czwart|piat(?=ek|ku|ki|kow)|sobot|niedziel)|","|",WI],
+  ["czeslaw/wiedza.mjs","( [\\w-]+){0,3}$/","/",WI],
+  ["czeslaw/wiedza.mjs","const wlasne=!dalszy&&swoimi&&","const wlasne=!dalszy&&",WI],
+  ["czeslaw/wiedza.mjs","/szczegol|zaawans|\\bftp\\b|czym sie rozni/.test(t)?","false?",WI],
+  ["czeslaw/wiedza.mjs","poziom==='zrodla'?'To ogólna wiedza sportowa, a nie Twoje dane.","poziom==='zrodla'?'Z Twoich danych.",WI],
+  ["czeslaw/silnik.mjs","          stan.pojecie=rozm.pojecie\n","",WI],
+  ["czeslaw/silnik.mjs","const temat=kiedyMam??(","const temat=null??(",WI],
+  ["czeslaw/silnik.mjs","const m=powierzchnia==='one'?null:await model(","const m=await model(",C],
+  ["czeslaw/silnik.mjs","const mowa=bezZastrzezenia(bezZwrotu(q.tekst))","const mowa=bezZwrotu(q.tekst)",WI],
+  ["czeslaw/jezyk.mjs","&&!/\\b(przesu|przenies|zamien|skroc|wydluz|dodaj|usun|ustaw|zmien)/.test(t)?reszta:tekst","?reszta:tekst",WI],
+  ["czeslaw/granice.mjs","  [/^(?!.*\\b(tylko|ale|lecz|zamiast|co|ile|kiedy|ktory|jak\\w*|rozmow\\w*|pamie\\w*|histori\\w*)\\b)\\W*(","  [/^\\W*(",WI],
+  ["czeslaw/wprost.mjs","const z=g.odczyty?nazwyZrodel(daj.odczyty??[]):[]","const z=[]",WI],
+  ["czeslaw/wariant.mjs","const wczesniej=WCZESNIEJ.test(t),","const wczesniej=/poprzedni\\b/.test(t),",WI],
+  ["czeslaw/glos.mjs","|\\bnie (odpuszcz|rezygnuj|zrezygnuj)","",WI],
+  ["czeslaw/glos.mjs","&&!(alarm&&ZARTY.test(t)))return null",")return null",WI],
+  ["czeslaw/glos.mjs","&&!/\\b(mam|mialem|mialam|zlapal\\w*|dostal\\w*|po|przez)\\b/.test(t)\n","\n",WI],
+  ["czeslaw/kontekst.mjs"," for(const k of ['id','dzien','jednostka','wartosc'])if(p[k]!==f[k])return odmowa(k)\n","",F],
+  ["czeslaw/kontekst.mjs","if(!metry(wartosc)||!data(dzien)||","if(!data(dzien)||",F],
+  ["czeslaw-most.mjs","if(process.env.BM_WIESLAW_WARSZTAT==='1'&&s)","if(s)",WI],
+  ["czeslaw-most.mjs","        if(powierzchnia==='one'){\n          // Karta wiedzy","        if(true){\n          // Karta wiedzy",WI],
   // Wygląd z paczki: bez zgody, bez sumy i spoza katalogu nic nie wchodzi, a bez spoczynku zostaje dotychczasowy rysunek.
   ["paczka-postaci.mjs","zgoda===ZGODA||proba&&zgoda===PROBA","zgoda===ZGODA||zgoda===PROBA",PP],
   ["paczka-postaci.mjs","createHash('sha256').update(dane).digest('hex')!==suma","false",PP],
@@ -166,7 +187,7 @@ const lista=[
 // Poza listą: „powierzchnia==='one'” przy karcie w czeslaw-most.mjs. Przymiarka i tak powstaje tylko w tym oknie, więc to druga linia, której sama próba nie rozróżni.
 // Poza listą: „!prosto” przy rozpoznawaniu działań. O pierwszeństwie rozstrzyga kolejność odpowiedzi, a ten warunek tylko oszczędza odczyty.
 samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
-const testy=[O,E,W,P,H,T,K,J,C,D,E2,TR,ZP,OP,OS,CO,PP,WA],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
+const testy=[O,E,W,P,H,T,K,J,C,D,E2,TR,ZP,OP,OS,CO,PP,WA,WI,F],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 for(const n of testy)if(!(await przebieg([adresTestu(n)])).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)
 let przezyly=0

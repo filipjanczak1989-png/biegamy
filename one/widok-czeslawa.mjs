@@ -15,6 +15,8 @@ const ZRODLO={lokalna:'z Twoich danych',model:'wygenerowane przez model',brak:''
 const CZESCI={fakt:'Fakty',hipoteza:'Hipoteza',brak:'Czego brakuje',rekomendacja:'Rekomendacja',uwaga:'Uwaga',granica:'Granice interpretacji'}
 // Te same numery co w czeslaw/kryzys.mjs. Pilnuje tego czeslaw-kryzys.test.mjs.
 const TELEFONY={'112':'112','800 70 2222':'800702222','116 111':'116111'}
+// Publikacje pod kartą wiedzy. Silnik podaje samo oznaczenie, a adres powstaje tutaj i prowadzi tylko w te trzy miejsca.
+const PUBLIKACJE={pubmed:['PubMed ',/^\d{4,9}$/,n=>'https://pubmed.ncbi.nlm.nih.gov/'+n+'/'],pmc:['',/^PMC\d{4,9}$/,n=>'https://pmc.ncbi.nlm.nih.gov/articles/'+n+'/'],doi:['DOI ',/^10\.\d{4,9}\/[\w.()-]+$/,n=>'https://doi.org/'+n]}
 const DNI_TYGODNIA=['niedziela','poniedziałek','wtorek','środa','czwartek','piątek','sobota'],W_DNIU=['w niedzielę','w poniedziałek','we wtorek','w środę','w czwartek','w piątek','w sobotę']
 const DZIEN_W_LINII=/^(poniedziałek|wtorek|środa|czwartek|piątek|sobota|niedziela): /
 const BLEDY={'400':'Tego pytania nie da się wysłać. Skróć je albo usuń nietypowe znaki.','403':'Ta rola nie ma dostępu do Wiesława.','409':'Dane zmieniły się w międzyczasie. Odśwież widok.',
@@ -90,7 +92,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
   }
   // Odpowiedź analityczna przychodzi w częściach. Fakt, hipoteza, rekomendacja i uwaga mają własne podpisy, żeby nikt nie wziął
   // przypuszczenia za pewnik. Odpowiedź z danymi o zdrowiu nie jest zapisywana i okno mówi to od razu.
-  const dymek=(kto,tekst,zrodlo=null,{czesci=null,zdrowie=false,pilne=false,puenta=null,wstep=null,notatka=null,karta=null,utrwal=false,world=null,osoba:oKim=null}={})=>{
+  const dymek=(kto,tekst,zrodlo=null,{czesci=null,zdrowie=false,pilne=false,puenta=null,wstep=null,notatka=null,karta=null,utrwal=false,edukacja=null,diagnostyka=null,world=null,osoba:oKim=null}={})=>{
     const d=el(rozmowa,'div','','cz-dymek')
     d.dataset.kto=kto
     el(d,'b',kto==='czlowiek'?'Ty':'Wiesław'+(oKim?' · '+oKim:'')+(zrodlo&&ZRODLO[zrodlo]?' · '+((cel||oKim)&&zrodlo==='lokalna'?'z danych zawodnika, które dziś widzisz':ZRODLO[zrodlo]):'')+(zdrowie?' · o zdrowiu, nie zapisuję':''))
@@ -144,6 +146,27 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
     if(utrwal){
       const zapamietaj=przycisk(d,'Zapamiętaj na stałe',async()=>{zapamietaj.remove();return pytaj('Zapamiętaj to na stałe')})
     }
+    // Wiedza ogólna: krótka odpowiedź stoi w dymku, a szerszy opis, granice i publikacje rozwija osoba, która chce więcej.
+    if(edukacja){
+      const w=el(d,'details','','wi-zrodlo')
+      el(w,'summary',edukacja.nazwa+' · więcej i źródła')
+      for(const z of [edukacja.prosto,edukacja.glebiej])if(!String(tekst).includes(z))el(w,'p',z)
+      el(w,'p','Przydaje się, '+edukacja.kiedy+(String(tekst).includes(edukacja.ograniczenia)?'':' '+edukacja.ograniczenia))
+      el(w,'p','Co się mierzy: '+edukacja.metryki+'. Pewność dowodów: '+edukacja.pewnosc+'.')
+      const l=el(w,'p')
+      for(const z of edukacja.zrodla){
+        const i=z.indexOf(':'),[nazwa,wzor,adres]=PUBLIKACJE[z.slice(0,i)]??[],n=z.slice(i+1)
+        if(!wzor?.test(n))continue
+        const a=el(l,'a',nazwa+n)
+        a.href=adres(n);a.target='_blank';a.rel='noreferrer noopener'
+      }
+    }
+    // Tylko w warsztacie na własnym komputerze (BM_WIESLAW_WARSZTAT): co zostało przeczytane i ile to trwało.
+    if(diagnostyka){
+      const w=el(d,'details','','wi-zrodlo'),x=diagnostyka
+      el(w,'summary','Diagnostyka · '+x.ms+' ms')
+      for(const [k,v] of [['Rodzaj pytania',x.intencja],['Źródła',x.zrodla.join(', ')||'bez odczytu'],['Narzędzia',x.narzedzia.join(', ')||'brak'],['Silnik',x.mechanizm],['Kontrola',x.kontrola]])el(w,'p',k+' · '+v)
+    }
     const jezioro=world&&start.osobowosc==='asystent'?wejscieDoWorld(doWorld):null
     if(jezioro)przycisk(d,jezioro.nazwa+' · '+jezioro.oznaczenie,jezioro.otworz,'glowny')
     // Długą odpowiedź czyta się od początku. Krótka może zostać tam, gdzie się zmieściła.
@@ -163,7 +186,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
       stan('odpowiedz','Odpowiedź gotowa',w)
       // Przy objawie i przy najtrudniejszych słowach nie ma obok zachęt do rozmowy o planie.
       okno.toggleAttribute('data-pilne',w.pilne===true)
-      dymek('czeslaw',w.tresc,w.zrodlo,{czesci:w.czesci,zdrowie:w.zdrowie===true,pilne:w.pilne===true,puenta:w.puenta,wstep:w.wstep,notatka:w.notatka,karta:w.karta,utrwal:w.doUtrwalenia===true,world:w.world,osoba:w.osoba})
+      dymek('czeslaw',w.tresc,w.zrodlo,{czesci:w.czesci,zdrowie:w.zdrowie===true,pilne:w.pilne===true,puenta:w.puenta,wstep:w.wstep,notatka:w.notatka,karta:w.karta,utrwal:w.doUtrwalenia===true,edukacja:w.edukacja,diagnostyka:w.diagnostyka,world:w.world,osoba:w.osoba})
       // Odpowiedź przygotowała propozycję: lista pod rozmową pokazuje ją od razu, z przyciskami decyzji.
       if(w.propozycja||w.odrzucono||zgubiona)pokazPropozycje((await api('czeslawPropozycje',{})).propozycje)
       zgubiona=false
@@ -306,6 +329,14 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
       const p=await api('czeslawPamiec',{}),mam=new Map(p.preferencje.map(x=>[x.rodzaj,x]))
       pamiec.replaceChildren()
       el(pamiec,'h2','Co Wiesław pamięta')
+      // Na pierwszy rzut oka: jak Wiesław teraz mówi. Wartości liczy serwer, także te, których osoba nigdy nie wybrała.
+      const profil=el(pamiec,'div','','wi-profil'),imie=mam.get('imie')
+      for(const [nazwa,wartosc] of [['Zwracam się',imie&&!imie.doPotwierdzenia?imie.wartosc:'bez imienia'],['Styl',p.teraz.tryb],['Humor',p.teraz.humor],['Odpowiedzi',p.teraz.styl]]){
+        const blok=el(profil,'div')
+        el(blok,'small',nazwa)
+        el(blok,'strong',wartosc)
+      }
+      el(pamiec,'p','Poniżej zmienisz to na stałe. Prośba w rozmowie, na przykład „bez żartów”, działa tylko w niej, dopóki nie naciśniesz „Zapamiętaj na stałe”. Cel i treningi zmieniasz na ekranach One.','sub')
       el(pamiec,'h3','Zatwierdzone preferencje')
       el(pamiec,'p','Zapisuję je tylko za Twoją zgodą. Bez informacji o zdrowiu. Widzisz je tylko Ty.','sub')
       const zapis=async f=>{

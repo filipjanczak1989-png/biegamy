@@ -104,6 +104,14 @@ export function normalizuj(tekst){
   return {oryginal,kanon:t.replace(/\bkilometrow kilometr\w*/g,'kilometrow').replace(/\s+/g,' ').trim(),poprawki}
 }
 
+// „Co mam jutro? Tylko niczego nie zmieniaj.”: zastrzeżenie nie jest tematem pytania, a zmiana i tak czeka na człowieka. Odpowiadamy na pytanie.
+// Przy prośbie o zmianę zdanie zostaje całe i czytają je reguły propozycji.
+const ZASTRZEZENIE=/[,;.\s]*\b(?:(?:ale|tylko|i|a|proszę|na razie),? )*(?:nic |niczego )?nie (?:zmieniaj|ruszaj|zapisuj|przestawiaj|przesuwaj)(?: mi)?(?: teraz| jeszcze| na razie)?(?: nic| niczego| planu| tego)?\b[,;.\s]*(?:(?:tylko|ale|a) )?/i
+export function bezZastrzezenia(tekst){
+  const reszta=String(tekst).replace(ZASTRZEZENIE,' ').trim(),t=plaski(reszta)
+  return reszta!==String(tekst).trim()&&/\b(co|ile|kiedy|jak\w*|czy|ktor\w*|pokaz|powiedz|podaj|podsumuj|sprawdz)\b/.test(t)&&!/\b(przesu|przenies|zamien|skroc|wydluz|dodaj|usun|ustaw|zmien)/.test(t)?reszta:tekst
+}
+
 // O który dzień chodzi. Tylko dni minione i dzisiejszy: o przyszłość pytają reguły planu, które mają własne daty.
 const DNI=[['niedziel',0],['poniedzial',1],['wtor',2],['wtork',2],['srod',3],['czwart',4],['piat(?=ek|ku|ki|kow)',5],['sobot',6]]
 const MINIONE=/\b(byl|mial|robil|zrobil|pobieg|biegal|biegl|wykonal|trenowal|poszl|poszedl|wygladal|wypadl|minion|ubiegl|zeszl|ostatni)\w*/

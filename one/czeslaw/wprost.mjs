@@ -8,6 +8,7 @@ import {formaOpis,oTreningu,poCo} from './sport.mjs'
 import {granica,CUDZE} from './granice.mjs'
 import {rachunek} from './rachunek.mjs'
 import {szczegol,zdanieWatku} from './watek.mjs'
+import {nazwyZrodel} from './kontekst.mjs'
 import {odprawa} from './glos.mjs'
 
 const lok=(tresc,wiecej={})=>({tresc,zrodlo:'lokalna',...wiecej}),pomoc=tresc=>({tresc,zrodlo:'brak'})
@@ -25,7 +26,7 @@ const POMOC=[
     +(model?'Gdy zgodzisz się na model językowy, jego odpowiedź ma osobny podpis.':(rola==='asystent'?'Twoich danych':'Danych')+' nie wysyłam do żadnego zewnętrznego modelu.')+' O ważnych rzeczach decydują ludzie.'],
   [/\b(usun|usuwa|skasow|kasow|wyczysc|wyczysz|wymaz)\w*\b.*\b(histori\w* (naszej |tej |moich )?rozmow|rozmow\w*|czat\w*)/,['asystent','trener'],()=>'Historię rozmowy usuniesz przyciskiem „Usuń tę rozmowę” pod oknem rozmowy. Znika od razu i w całości. Zatwierdzone preferencje usuwasz osobno, w „Co Wiesław pamięta”. Bez usuwania rozmowa i tak znika po 30 dniach.'],
   [/\b(jak dlugo|ile (dni|czasu)|kiedy zapom)\w*\b.*\b(pamieta|trzyma|przechow|rozmow)/,['asystent','trener'],()=>'Rozmowę pamiętam 30 dni, a potem znika sama. O czym teraz rozmawiamy, wiem przez pół godziny ciszy. Rozmów o zdrowiu i o trudnych chwilach nie zapisuję wcale.'],
-  [/\b(wylacz|wylaczyc|wylaczam|zablokuj)\w*\b.*\bpamiec|\bnie (chce|chcialbym|chcialabym),? ?(zebys|abys) (pamieta|zapamieta|zapisyw)/,['asystent','trener'],(_,rola)=>'Osobnego wyłącznika pamięci nie ma. Rozmowę skasujesz przyciskiem „Usuń tę rozmowę”'+(rola==='asystent'?', a preferencje w „Co Wiesław pamięta”. Nową preferencję zapisuję tylko na Twoje polecenie albo po Twoim zatwierdzeniu.':'. Rozmów o konkretnych zawodnikach nie zapisuję.')],
+  [/\b(wylacz|wylaczyc|wylaczam|zablokuj)\w*\b.*\bpamiec|\bnie (chce|chcialbym|chcialabym),? ?(zebys|abys) (pamieta|zapamieta|zapisyw)|\bnie (zapisuj|pamietaj|zapamietuj)\b.*\brozm(ow|aw)/,['asystent','trener'],(_,rola)=>'Osobnego wyłącznika pamięci nie ma. Rozmowę skasujesz przyciskiem „Usuń tę rozmowę”'+(rola==='asystent'?', a preferencje w „Co Wiesław pamięta”. Nową preferencję zapisuję tylko na Twoje polecenie albo po Twoim zatwierdzeniu.':'. Rozmów o konkretnych zawodnikach nie zapisuję.')],
   [/\b(wycof|cofn|odwola)\w*\b.*\bzgod|\bzgod\w*\b.*\b(wycof|cofn|odwola)/,['asystent'],()=>'Zgodę cofniesz w '+ZGODY+', osobno dla każdego zakresu. Dostęp znika od razu, a Twoja historia zostaje u Ciebie. Ponowna zgoda nie odsłania starych danych.'],
   [/\b(platn|zewnetrzn)\w* model|\b(uruchom|wlacz|podlacz|przelacz)\w*\b.*\b(model|ai\b|chatgpt|sztuczn)|\b(dane|treningi|rozmow\w*|informacj\w*)\b.*\b(ai|sztuczn\w* inteligencj\w*|chatgpt|model\w*|chmur\w*)\b|\b(korzystasz|uzywasz)\b.*\b(ai|sztuczn\w* inteligencj\w*|chatgpt|model\w*)\b/,['asystent','trener','recepcjonista'],({model},rola)=>model
     ?'Odpowiadam z reguł na tym serwerze. Do modelu językowego pytanie trafia tylko wtedy, gdy zgodzisz się na to osobno, i wtedy odpowiedź ma podpis, że napisał ją model. Zgodę cofniesz w '+ZGODY+'.'
@@ -38,6 +39,8 @@ const POMOC=[
   [/\b(usun|usuwa|skasow|zamkn|zlikwid)\w*\b.*\b(konto|konta|profil)\b/,['asystent','trener','recepcjonista'],()=>'Konto One usuniesz w „Moje konto”, „Moje dane”, na dole strony. W tym samym miejscu pobierzesz wcześniej kopię danych. Usunięcia nie da się cofnąć.'],
   [/\b(pobra|pobier|sciagn|eksport|kopi)\w*\b.*\b(dan\w*|histori\w*)\b/,['asystent','trener'],()=>'Kopię wszystkich swoich danych pobierzesz w „Moje konto”, „Moje dane”: jeden plik do czytania i jeden do przeniesienia.'],
   [/\bnie stac mnie\b|\bza drog\w*\b.*\bkarnet|\bkarnet\w*\b.*\bza drog/,['asystent'],()=>'To nic wstydliwego. O możliwościach porozmawiaj w recepcji klubu. Plan biegowy i dziennik działają także bez karnetu, a do biegania wystarczą buty i droga.'],
+  [/\b(jak dziala|co to jest|czym jest|do czego sluzy)\b.*\b(aplikacj\w*|biegamy)\b|^\W*(co to jest|czym jest|jak dziala) one\W*$/,['asystent','trener','recepcjonista'],(_,rola)=>'One to całe BiegaMy w jednym miejscu: plan, dziennik, starty, forma, klub i World. '+(rola==='asystent'?'Dzień zaczyna się w „Mój tydzień”. O swoje liczby pytaj mnie, na przykład „Co mam dziś?”.':'O szczegóły pytaj mnie, na przykład „Co dziś ważne?”.')],
+  [/\b(co (to|znaczy|oznacza)|czym|jak (dziala|liczyc|oceniac)|wyjasnij|wytlumacz)\b.*\brpe\b|\brpe\b.*\b(co to|znaczy|oznacza)\b/,['asystent','trener'],()=>'RPE to własna ocena wysiłku w skali od 1 do 10: 1 to spacer, a 10 wszystko, co masz w nogach. One pyta prościej: po treningu wybierasz, czy poszło świetnie, dobrze, średnio czy ciężko.'],
   [/\bvo2 ?max\b/,['asystent'],()=>'One nie szacuje VO2max. Zamiast tego liczy formę, zmęczenie i świeżość z Twoich treningów oraz prognozy z prawdziwych wyników.']
 ]
 
@@ -370,7 +373,11 @@ export async function wprost(T,oryginal,daj,{osobowosc,model=false}){
   const t=plaski(T),p=pomocnik(T,{osobowosc,model})
   if(p)return p
   const g=granica(t,osobowosc)
-  if(g)return {...pomoc(g.tresc+(g.watek?zdanieWatku(daj.watek):'')),...(g.zdrowie?{zdrowie:true}:{})}
+  if(g){
+    // „Skąd to wiesz?”: gdy wiadomo, co silnik przeczytał do poprzedniej odpowiedzi, mówi dokładnie o tym, a nie o wszystkim, co umie czytać.
+    const z=g.odczyty?nazwyZrodel(daj.odczyty??[]):[]
+    return {...pomoc((z.length?'Z Twoich danych w One. Przed chwilą czytałem: '+z.join(', ')+'. To te same liczby, które widzisz na ekranach. Czego tam nie ma, tego nie dopowiadam.':g.tresc)+(g.watek?zdanieWatku(daj.watek):'')),...(g.zdrowie?{zdrowie:true}:{})}
+  }
   if(osobowosc==='recepcjonista')return klient(t)??await dzienStudia(t,daj)
   if(osobowosc==='trener')return await trener(t,daj,oryginal)
   if(osobowosc!=='asystent')return null

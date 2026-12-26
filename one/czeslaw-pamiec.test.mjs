@@ -7,7 +7,7 @@ import {readFileSync} from 'node:fs'
 import {DatabaseSync} from 'node:sqlite'
 import {swiat,utc} from './convergence/swiat-fit.mjs'
 import {zatwierdzenie} from './convergence/fit-probny.mjs'
-import {preferencje,rozpoznajPreferencje,sprawdzPreferencje,konflikty,oZdrowiu,RODZAJE,WAZNOSC_PREFERENCJI,LIMIT_WARTOSCI} from './czeslaw/preferencje.mjs'
+import {preferencje,rozpoznajPreferencje,sprawdzPreferencje,konflikty,oZdrowiu,WARTOSCI,RODZAJE,WAZNOSC_PREFERENCJI,LIMIT_WARTOSCI} from './czeslaw/preferencje.mjs'
 import {sprawdzPropozycje} from './czeslaw/narzedzia.mjs'
 
 const NR=n=>String(n).padStart(32,'0')
@@ -206,6 +206,7 @@ test('prawdziwy serwer: osoba widzi wszystko w pięciu osobnych częściach, pop
   assert.equal((await s.ok('czeslawPamiec',{},ania)).rozmowa.temat,null)
   await pytaj('Kiedy mam start?')
   const o=await s.ok('czeslawPamiec',{},ania)
+  assert.deepEqual(o.wartosci,{...WARTOSCI,styl:['krótko','szczegółowo']})
   assert.deepEqual(Object.keys(o),['rodzaje','wartosci','teraz','sposob','preferencje','konflikty','rozmowa','historia','profil','czasowe'])
   assert.deepEqual(o.rodzaje,Object.entries(RODZAJE))
   assert.deepEqual(o.preferencje.map(p=>[p.rodzaj,p.wartosc,p.zrodlo,p.doPotwierdzenia]),[['cel','maraton poniżej 4 godzin','rozmowa',false],['doswiadczenie','Biegam od 5 lat','rozmowa',false],['sprzet','Garminem','rozmowa',false]])

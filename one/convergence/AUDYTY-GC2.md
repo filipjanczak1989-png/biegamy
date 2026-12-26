@@ -81,6 +81,9 @@ Przed zamrożeniem kliknęliśmy każdy przycisk na każdym ekranie: zawodnik, t
 | Wiesław pytał „zamienić czy zostawić oba?” i nie rozumiał odpowiedzi „zamieniamy”, „oba”, „nie” ani „ok” | zrobione | `one/czeslaw-wariant.test.mjs` |
 | „Mogę to zrobić w piątek?” po rozmowie o czwartku przesuwało dzisiejszy trening | zrobione. Chodzi o ten dzień, o którym była mowa | `one/czeslaw-wariant.test.mjs` |
 | „Bez żartów” powiedziane w rozmowie nie obowiązywało w World, a zapis na stałe wymagał szukania ustawień | zrobione. Prośba działa od razu, także w World, a na stałe zapisuje ją jedno naciśnięcie | `one/convergence/proba-czeslawa.py` |
+| Wiedza sportowa (dostawa `f3cbb679`) zajmowała cudze pytania: „Nie przenoś, tylko skróć jutrzejszy trening do 5 km” dostawało „nic nie zmieniam”, a „Po co mi te interwały w czwartek?” definicję zamiast planu | zrobione. Definicja omija pytania o siebie, a zastrzeżenie nie zjada reszty zdania. Tysiąc pytań z egzaminu odpowiada tak samo jak przed dostawą | `one/czeslaw-wiedza.test.mjs` |
+| „Boli mnie łydka”, a zaraz potem „Nie odpuszczę”: Wiesław podawał plan na dziś | zrobione. Zostaje ostrożność, a po objawie alarmowym numer 112, także wtedy, gdy ktoś prosi o żart | `one/czeslaw-wiedza.test.mjs` |
+| Trzy z dziewiętnastu numerów publikacji pod kartami wiedzy nie dały się potwierdzić | zrobione. Jeden usunięty, w miejscu dwóch stoją sprawdzone artykuły. Dziesięć innych numerów czeka na otwarcie | `one/fundament/PO-INTEGRACJI.md` |
 | Na telefonie 320 px zapowiedź następnego odcinka (dostawa `64bae78c`) nachodziła na wybór drogi w World | zrobione | `one/world/qa/wyprawa.py` |
 | Jasny motyw: nagłówek Areny, zaległe kontakty i kilka przycisków były nieczytelne | zrobione, sprawdzone narzędziem axe w obu motywach i na telefonie | `one/design3/obszary.css` |
 
@@ -90,4 +93,5 @@ Przed zamrożeniem kliknęliśmy każdy przycisk na każdym ekranie: zawodnik, t
 2. Czy kalendarz zawodnika ma ostrzegać, że w tym samym czasie prowadzi on zajęcia w innej roli.
 3. Komputer z UHD 605: płynność World w oknie i na pełnym ekranie. Limit 500 ms zostaje.
 4. Fizyczny telefon, czytnik ekranu, OBS, druga lokalizacja w prawdziwej sieci.
-5. Nowe wspólne wydanie potrzebuje piątego odbioru, na zamrożonym numerze. Zlecenie dla Astry Cloud I jest w karcie wydania.
+5. Karty wiedzy sportowej czyta trener i lekarz sportowy, a ktoś z zespołu otwiera dziesięć publikacji, których jeszcze nikt nie sprawdził.
+6. Nowe wspólne wydanie potrzebuje piątego odbioru, na zamrożonym numerze. Zlecenie dla Astry Cloud I jest w karcie wydania.

@@ -44,7 +44,8 @@ const PRZYGOTUJ=/\b(przygotuj|zaproponuj|szykuj|zrob|zapisz|wprowadz)\w*\b.*\b(z
 const ZGODA=/^(no )?(ok|okej|oki|dobra|dobrze|tak|jasne|pewnie|super|swietnie|elegancko|pasuje|moze byc|niech (tak )?bedzie|biore|zgoda|zgadzam sie|robimy|dawaj|zapisz|zatwierdz\w*|przygotuj|zrob)\b/
 const ODMOWA=/^(no )?(nie|nic|jednak nie|lepiej nie|zostaw\w*|niech zostanie|anuluj|rezygnuj\w*|niewazne|cofnij)\b/
 // Dopytanie o wpis sprzed chwili: „A poprzedni?”, „Ile km?”. Dzień wpisu trzyma wątek rozmowy.
-const O_WPIS=/^(a |to |no )*(poprzedni( bieg| trening)?|ile (to )?(km|kilometrow)|jaki (to )?dystans)$/
+const WCZESNIEJ=/\b(poprzedni|wczesniejsz)/
+const O_WPIS=/^(a |to |no |i )*((jeszcze )?(poprzednia?|wczesniejsz[ya])( bieg| trening| aktywnosc| jazda)?|ile (to )?(km|kilometrow)|jaki (to )?dystans)$/
 // Pytanie o sumę planu dotyczy całego tygodnia. Pytanie o jeden dzień, inny tydzień albo o zmianę mają inne reguły.
 const NIE_TYDZIEN=/\bjutr|\bdzis|\bdzien|\bwczoraj|\bmiesiac|\bmiesiec|\bprzesun|\bdodaj|\bzamien|\bzmien|\bstart|maraton|\bponiedzial|\bwtor|\bsrod|\bczwart|\bpiat|\bsobot|\bniedziel/
 
@@ -55,12 +56,13 @@ export async function wariant(tekst,rozm,d){
   if(rozm.watek?.co==='wpis'&&O_WPIS.test(t)){
     const l=(await d('ostatnie-treningi'))?.treningi.filter(j=>j.grupa==='bieg'),i=!l?-1:rozm.watek.dzien?l.findIndex(j=>j.dzien===rozm.watek.dzien):0
     if(i<0)return null
-    const wczesniej=t.includes('poprzedni'),b=l[i+Number(wczesniej)]
+    const wczesniej=WCZESNIEJ.test(t),b=l[i+Number(wczesniej)]
     if(!b)return odp('Wcześniejszego biegu nie widzę w ostatnich wpisach.')
     rozm.wpis=b.dzien
     return odp(wczesniej?'Poprzedni bieg ('+b.dzien+'): '+opisWpisu(b).replace(/^bieg, /,'')+'.':b.metry?km(b.metry)+' (wpis z '+b.dzien+').':'Dystansu ten wpis nie ma (wpis z '+b.dzien+').')
   }
   if(/\bzdrow|\bzgod(?!a\b|z)|\bprywat|\bkont[oa]\b|\bplatn|\bzart|\btetn|\bsen\b|\bboli/.test(t))return null
+  if(/^(prosze )?(wyjasnij|wytlumacz|omow|opisz|przedstaw) (mi )?(moj |ten )?plan( na ten tydzien| tygodnia)?$/.test(t))return {polecenie:'co mam w planie w tym tygodniu'}
   // „Porównaj ten tydzień z planem” ma już dobrą odpowiedź pod innym zdaniem.
   if(/\b(porown|zestaw)\w*\b.*\b(tydzien|tygodni\w*)\b.*\bplan/.test(t)&&!MINELO.test(t))return {polecenie:'podsumuj moj tydzien'}
   const start=oStarcie(t,byl)

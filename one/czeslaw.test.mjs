@@ -229,6 +229,9 @@ test('model przez bramę AI: bez zgody nic nie wychodzi, ze zgodą model dostaje
   assert.deepEqual((await s.ok('mojeStarty',{},ania)).starty.map(x=>x.nazwa),['Bieg Wiosny'])
   const zapisy=new Set(Object.values(PROPOZYCJE).map(n=>n.typ==='celTygodnia'?'celTygodnia:zapis':n.typ))
   assert.deepEqual(u.wolania.filter(typ=>zapisy.has(typ)),[])
+  // W oknie One wolny tekst modelu nie pada nawet ze zgodą: liczby i daty musi najpierw potwierdzić kontekst.mjs, a takiego połączenia jeszcze nie ma.
+  assert.equal((await cz.zapytaj(ania,{osobowosc:'asystent',tekst:wstrzyk,powierzchnia:'one'})).zrodlo,'brak')
+  assert.equal(model.dostala.length,1)
   // Zgoda Ani nie otwiera danych Eli, a pytanie lokalne nadal nie idzie do modelu.
   assert.equal((await cz.zapytaj(u.ela,{osobowosc:'asystent',tekst:wstrzyk})).zrodlo,'brak')
   await cz.zapytaj(ania,{osobowosc:'asystent',tekst:'Kiedy mam start?'})
@@ -355,7 +358,7 @@ test('propozycja należy do konta, organizacji i roli: ta sama osoba w innej rol
 
 test('kontrola budowy: silnik nie zna bramy, dostawców ani sieci; powstaje tylko w klubie, a serwer zna go tylko przez most',()=>{
   const katalog=new URL('czeslaw/',import.meta.url),pliki=readdirSync(katalog).filter(n=>n.endsWith('.mjs'))
-  assert.deepEqual(pliki.sort(),['dowcipy.mjs','dzialania.mjs','glos.mjs','granice.mjs','jezyk.mjs','kasowanie.mjs','kontrakty.mjs','kryzys.mjs','lokalne.mjs','narzedzia.mjs','osobowosci.mjs','osoby.mjs','pamiec.mjs','preferencje.mjs','proaktywny.mjs','propozycje.mjs','rachunek.mjs','router.mjs','rozmowa.mjs','silnik.mjs','sport-pro.mjs','sport.mjs','stany.mjs','tozsamosc.mjs','trening.mjs','wariant.mjs','watek.mjs','wieslaw.mjs','wprost.mjs','zespol.mjs'])
+  assert.deepEqual(pliki.sort(),['dowcipy.mjs','dzialania.mjs','glos.mjs','granice.mjs','jezyk.mjs','kasowanie.mjs','kontekst.mjs','kontrakty.mjs','kryzys.mjs','lokalne.mjs','narzedzia.mjs','osobowosci.mjs','osoby.mjs','pamiec.mjs','preferencje.mjs','proaktywny.mjs','propozycje.mjs','rachunek.mjs','router.mjs','rozmowa.mjs','silnik.mjs','sport-pro.mjs','sport.mjs','stany.mjs','tozsamosc.mjs','trening.mjs','wariant.mjs','watek.mjs','wiedza.mjs','wieslaw.mjs','wprost.mjs','zespol.mjs'])
   // Wspólne obliczenia sportowe to jedyne pliki spoza silnika. Każdy z nich i wszystko, co sam importuje, przechodzi tę samą kontrolę.
   const OBLICZENIA={'sport.mjs':['../nauka.mjs','../wyscig.mjs','../silownia.mjs'],'trening.mjs':['../rodzaje.mjs']},czyste=new Set,kolejka=Object.values(OBLICZENIA).flat().map(n=>new URL(n,katalog).href)
   while(kolejka.length){
