@@ -213,7 +213,8 @@ if(process.argv[1]===fileURLToPath(import.meta.url)){
     }
     // Wyjście idzie prosto do pliku. Przez potok program, który kończy się od razu po wypisaniu wyniku, potrafił zgubić ostatnie wiersze, a z nimi dowód.
     const start=Date.now(),log=plikLogu(b.nazwa),wyjscie=openSync(log,'w')
-    const r=spawnSync(b.polecenie[0],b.polecenie.slice(1),{cwd:glowny,encoding:'utf8',maxBuffer:1e9,timeout:3e6,env:{...process.env,TZ:'Europe/Warsaw'},stdio:['ignore',wyjscie,'pipe']})
+    // Każda próba przeglądarkowa ma własny limit. Cały zestaw dostaje dwie godziny, bo pięćdziesiąt siedem prób trwa już około pięćdziesięciu minut.
+    const r=spawnSync(b.polecenie[0],b.polecenie.slice(1),{cwd:glowny,encoding:'utf8',maxBuffer:1e9,timeout:7.2e6,env:{...process.env,TZ:'Europe/Warsaw'},stdio:['ignore',wyjscie,'pipe']})
     closeSync(wyjscie)
     r.stdout=readFileSync(log,'utf8')
     appendFileSync(log,['',r.stderr,r.error].join('\n'))

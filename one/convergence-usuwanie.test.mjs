@@ -1,8 +1,9 @@
 import {dokumentSerii} from './seria-sqlite.mjs'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import {existsSync,readFileSync} from 'node:fs'
-import {dirname,join,relative,resolve} from 'node:path'
+import {copyFileSync,existsSync,mkdtempSync,readFileSync,rmSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {basename,dirname,join,relative,resolve} from 'node:path'
 import {DatabaseSync} from 'node:sqlite'
 import {srodowisko} from './convergence/srodowisko.mjs'
 import {TABELA_KONSULTACJI} from './konsultacje.mjs'
@@ -317,19 +318,28 @@ test('przerwane czyszczenie da się wznowić w każdym pliku: numer profilu znik
 test('każda reguła mapy jest potrzebna: bez niej zostają dane, a wykonawca albo test to zauważa',async t=>{
   // Wiersze bez numeru konta w treści. Wykonawca sam ich nie rozpozna, więc pilnuje ich tylko ta lista.
   const bezNumeru=new Set(['heritage.heritage_podstawy','proba.proba','serie.kroki','serie.profile','heritage.hv_historia','heritage.hv_moderacja','heritage.hv_zgloszenia','klub.zgloszenia_wiadomosci','klub.studio_leady_wpisy'])
-  const wzor=await swiat(t)
-  wyczyscPliki(wzor.pliki,OLA)
-  const dobrze=spis(wzor.pliki)
-  for(const n of PLIKI)for(const [tab,m] of Object.entries(MAPA[n])){
-    if(!m.usun&&!m.zamien)continue
-    const pole=m.usun?'usun':'zamien',regula=m[pole],s=await swiat(t)
+  // Świat powstaje raz, a każda reguła dostaje kopię jego plików.
+  const wzor=await swiat(t),kopia=()=>{
+    const dir=mkdtempSync(join(tmpdir(),'usuwanie-')),pliki=Object.fromEntries(Object.entries(wzor.pliki).map(([n,p])=>{assert.ok(!existsSync(p+'-wal'),n+': baza zamknięta');copyFileSync(p,join(dir,basename(p)));return [n,join(dir,basename(p))]}))
+    return {pliki,usun:()=>rmSync(dir,{recursive:true,force:true})}
+  }
+  const czysty=kopia()
+  wyczyscPliki(czysty.pliki,OLA)
+  const dobrze=spis(czysty.pliki)
+  czysty.usun()
+  const reguly=PLIKI.flatMap(n=>Object.entries(MAPA[n]).filter(([,m])=>m.usun||m.zamien).map(([tab,m])=>[n,tab,m]))
+  // Reguły są te same na każdym systemie, a na dysku Windows jedna trwa kilkanaście sekund. Tam idzie co ósma, na Linuksie wszystkie.
+  const wybrane=reguly.filter((_,i)=>process.platform!=='win32'||i%8===0)
+  t.diagnostic('reguły sprawdzone: '+wybrane.length+' z '+reguly.length)
+  for(const [n,tab,m] of wybrane){
+    const pole=m.usun?'usun':'zamien',regula=m[pole],s=kopia()
     try{
       m[pole]=m.usun?'0':'UPDATE '+tab+' SET '+m.kolumny.split(',')[0]+'=NULL WHERE 0'
       if(bezNumeru.has(n+'.'+tab)){
         wyczyscPliki(s.pliki,OLA)
         assert.notDeepEqual(spis(s.pliki)[n+'.'+tab],dobrze[n+'.'+tab],n+'.'+tab)
       }else assert.throws(()=>wyczyscPliki(s.pliki,OLA),e=>e.kod===500&&e.message.includes(n+'.'+tab),n+'.'+tab)
-    }finally{m[pole]=regula}
+    }finally{m[pole]=regula;s.usun()}
   }
 })
 

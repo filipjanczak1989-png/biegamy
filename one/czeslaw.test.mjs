@@ -46,7 +46,7 @@ test('zawodnik: odpowiedzi lokalne z planu, dziennika, startów i rekordów, bez
   assert.deepEqual(await pytaj('Ile kilometrów w tym tygodniu?'),{tresc:'W tygodniu od 2026-12-21 masz 1 bieg, razem 8 km. Twój cel tygodnia to 30 km.',zrodlo:'lokalna'})
   assert.deepEqual(await pytaj('Kiedy mam start?'),{tresc:'Najbliższy start: Bieg Wiosny, 2027-03-21, 10 km. Zostało 88 dni.',zrodlo:'lokalna'})
   assert.deepEqual(await pytaj('Jakie mam rekordy życiowe?'),{tresc:'Twoje rekordy: 10 km 46:40.',zrodlo:'lokalna'})
-  assert.match((await pytaj('Jak wyglądał ostatni trening?')).tresc,/^Bieg z 2026-12-22: 8 km, 45:00, 5:38\/km\. Nie było go w planie\.$/)
+  assert.match((await pytaj('Jak wyglądał ostatni trening?')).tresc,/^Bieg z 2026-12-22: 8 km, 45:00, 5:38\/km\.$/)
   // Pytanie, na które reguły nie znają odpowiedzi. Zgody na AI nie ma, więc model nie dostaje niczego, a Wiesław nie zmyśla.
   assert.deepEqual(await pytaj('Jaki kolor skarpet wybrać?'),{tresc:'Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.',zrodlo:'brak'})
   assert.equal(model.dostala.length,0)

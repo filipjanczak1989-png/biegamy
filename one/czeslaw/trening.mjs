@@ -116,11 +116,11 @@ export function regulyTreningu({wynik,tempo,ile,lp,srednia,km,czas,opisSygnalu})
     if(inny)W.U(inny)
     const procent=j?.metry>0&&w.metry>0?Math.round(w.metry/j.metry*100):j?.minuty>0&&w.czas>0?Math.round(w.czas/60/j.minuty*100):null
     const zgodny=procent!==null&&procent>=PROGI_TRENINGU.skrot&&procent<=PROGI_TRENINGU.nadmiar
-    W.F((zgodnie?j?procent===null?'Trening jest zrobiony. ':zgodny?'Tak. ':'Nie do końca. ':'Tego treningu nie było w planie. ':'')+nazwa(w,j)+' z '+w.dzien+': '+(liczby(w)||'bez dystansu i czasu')+'.')
+    W.F((zgodnie?j?procent===null?'Trening jest zrobiony. ':zgodny?'Tak. ':'Nie do końca. ':'Tego treningu nie ma w planie. ':'')+nazwa(w,j)+' z '+w.dzien+': '+(liczby(w)||'bez dystansu i czasu')+'.')
     if(j&&procent!==null){
       const r=j.metry>0?Math.abs(w.metry-j.metry):Math.abs(w.czas-j.minuty*60),oIle=j.metry>0?km(r):Math.round(r/60)+' min',plan=j.metry>0?km(j.metry):j.minuty+' min'
       W.F('Plan: '+plan+(zgodny?', czyli zrobione zgodnie z nim.':', zrobione '+procent+'%, o '+oIle+(procent<100?' mniej.':' więcej.')))
-    }else if(!j&&t&&!zgodnie)W.F('Nie było go w planie.')
+    }else if(!j&&t?.jednostki?.length&&!zgodnie)W.F('Nie ma go w planie.')
     // Tempo wobec zadanego: tylko gdy cały trening to jeden odcinek. Średnia z rozgrzewki, powtórzeń i przerw nie mówi nic o powtórzeniach.
     const o=j?.odcinki??[],jeden=o.length===1&&(o[0].powtorzenia??1)===1&&o[0].tempo>0?o[0]:null,serie=o.some(x=>(x.powtorzenia??1)>1)
     let szybciej=0
