@@ -23,6 +23,7 @@ function pracownia(){
   // Poprzednie wydanie stoi obok i ma swoje bazy.
   git(centrum,'worktree','add','--detach',join(dom,'wspolne-stare'),stare)
   pisz(join(dom,'wspolne-stare'),'one/zywe-lokalne/klub.sqlite','DANE POPRZEDNIEGO WYDANIA')
+  pisz(repo,'assets/ui/odznaki/proba.webp','grafika')
   pisz(repo,'one/nowe.txt','nowe');git(repo,'add','-A');git(repo,'commit','-q','-m','nowe')
   const nowe=git(repo,'rev-parse','HEAD'),lista=[]
   return {dom,git,pisz,nowe,cel:join(dom,'wspolne-nowe'),lista,rusz:(o={})=>aktualizuj({centrum,sha:nowe,folder:'wspolne-nowe',dawneSha:stare,dawnyFolder:'wspolne-stare',zrodlo:repo,galaz:'main',node:NODE,pisz:t=>lista.push(t),...o})}
@@ -63,4 +64,15 @@ test('zatrzymuje się z jasnym powodem: brak numeru, inny Node, wydania nie ma n
   assert.equal(existsSync(p.cel),false)
   // Ktoś ma otwarte poprzednie okno i jego baza rośnie w czasie aktualizacji.
   assert.throws(()=>p.rusz({pisz:t=>{if(t.includes('składniki'))p.pisz(join(p.dom,'wspolne-stare'),'one/zywe-lokalne/klub.sqlite','INNE DANE')}}),/zmieniły się w trakcie/)
+})
+
+test('rzadka kopia z samym One otrzymuje również grafiki bez zmiany SHA',()=>{
+  const {rusz,git,cel,nowe}=pracownia()
+  rusz()
+  git(cel,'sparse-checkout','set','--cone','one')
+  const plik=join(cel,'assets/ui/odznaki/proba.webp')
+  assert.equal(existsSync(plik),false)
+  rusz()
+  assert.equal(readFileSync(plik,'utf8'),'grafika')
+  assert.equal(git(cel,'rev-parse','HEAD'),nowe)
 })

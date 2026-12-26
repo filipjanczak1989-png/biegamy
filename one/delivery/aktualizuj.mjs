@@ -43,12 +43,17 @@ export function aktualizuj({centrum=fileURLToPath(new URL('../../',import.meta.u
     if(!zna(centrum))krok('pobranie wydania z GitHuba',()=>{git(centrum,'fetch','--no-tags',zrodlo,galaz);if(!zna(centrum))throw stop('GitHub nie oddał wydania '+sha.slice(0,8)+' z gałęzi '+galaz+'.')})
     krok('nowy folder obok poprzednich',()=>{
       git(centrum,'worktree','add','--detach',cel,sha)
-      let rzadki=''
-      try{rzadki=git(cel,'config','--get','core.sparseCheckout')}catch{}
-      if(rzadki==='true')git(cel,'sparse-checkout','add','one')
       nietkniete()
     })
   }
+  // Czyste drzewo w trybie sparse nie gwarantuje obecności grafik.
+  if(git(cel,'ls-tree','-d','HEAD','assets')){
+    let rzadki=''
+    try{rzadki=git(cel,'config','--get','core.sparseCheckout')}catch{}
+    if(rzadki==='true')git(cel,'sparse-checkout','add','one','assets')
+    if(git(cel,'ls-files','-t','--','assets','one').split('\n').some(x=>x.startsWith('S ')))throw stop('Niepełne zasoby One')
+    nietkniete()
+  }else if(!existsSync(join(cel,'one/instaluj.mjs')))git(cel,'sparse-checkout','add','one')
   krok('składniki',()=>program('one/instaluj.mjs'))
   krok('żywe studio i jego historia',()=>program('one/zywe/start.mjs','--przygotuj'))
   if(flagship)krok('duże studio, 500 klientów',()=>program('one/zywe/start.mjs','--flagship','--przygotuj'))
