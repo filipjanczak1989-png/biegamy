@@ -740,6 +740,8 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       const k=znajdz(o.klienci,wlasny().id)
       wymagaj(dostepDoWizyt(k))
       const z=znajdz(o.zajecia,q.zajecia)
+      // Terminu, który minął, nie da się odwołać po fakcie: zniknąłby z listy nieobecności studia.
+      wymagaj(typ!=='wypiszMnie'||!z.data||z.data>=warszawa.format(zegar()),409)
       zapiszWizyte(o,k,z,typ==='zapiszMnie'?'rezerwuj':typ==='wypiszMnie'?'zwolnij':typ,q)
       audyt()
       return true
@@ -754,7 +756,7 @@ export function platforma(dane,zegar=Date.now,archiwum,bazaSerii,korekty=()=>[],
       for(const z of o.zajecia){
         if(!wLokalizacji(k,z)||!z.lista.includes(id))continue
         const sesja=z.sesje?.find(x=>x.klient===id)
-        wpisy.push({...(z.data?{data:z.data}:{}),...(grafik?{zajecia:z.id}:{}),nazwa:z.nazwa,godzina:z.godzina,obecny:z.obecni.includes(id),
+        wpisy.push({...(z.data?{data:z.data}:{}),...(grafik?{zajecia:z.id,...(z.karnety?.has(id)?{karnet:true}:{})}:{}),nazwa:z.nazwa,godzina:z.godzina,obecny:z.obecni.includes(id),
           ...(sesja?.stanowisko?{stanowisko:o.stanowiska.find(x=>x.id===sesja.stanowisko).nazwa}:{}),
           start:sesja?.start??null,koniec:sesja?.koniec??null})
       }

@@ -91,9 +91,13 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   if(['Siła','Siła zawodnika'].includes(typ))return (await import('./widok-silowni.mjs')).widokSilowni(cel,{root,el,przycisk,lista,api})
   if(typ==='Moje wizyty'){
     const {wpisy,wejscia,terminy}=await api('mojeWizyty',{grafik:true})
-    el(root,'p','Pozostałe wejścia na karnecie · '+wejscia,'uwaga')
-    if(terminy.some(t=>t.karnet))el(root,'p','Masz też karnet studia. Szczegóły są w „Moje studio”.')
-    if(!wpisy.length&&!terminy.some(t=>t.pozycja))el(root,'p','Brak rezerwacji.')
+    // Karnet studia i dawne wejścia z recepcji to dwie różne rzeczy. Zero wejść przy czynnym karnecie wyglądało jak brak wstępu.
+    const karnet=terminy.some(t=>t.karnet)
+    if(wejscia||!karnet)el(root,'p','Pozostałe wejścia na karnecie · '+wejscia,'uwaga')
+    if(karnet)el(root,'p',(wejscia?'Masz też':'Zapisujesz się na')+' karnet studia. Szczegóły są w „Moje studio”.')
+    // Termin z wczoraj to już historia: nie ma czego potwierdzać w recepcji ani odwoływać. Wyjątkiem jest sesja, która wciąż trwa.
+    const dawne=wpisy.filter(w=>w.data&&w.data<dzis()&&!(w.start!==null&&w.koniec===null))
+    if(wpisy.length===dawne.length&&!terminy.some(t=>t.pozycja))el(root,'p',dawne.length?'Nie masz teraz rezerwacji.':'Brak rezerwacji.')
     async function zmien(t,akcja=t.zapisany?'wypiszMnie':'zapiszMnie'){
       try{
         await api(akcja,{zajecia:t.zajecia,cykl:t.cykl})
@@ -109,8 +113,12 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     }
     const kolejnosc=(a,b)=>(a.data??'').localeCompare(b.data??'')||a.godzina.localeCompare(b.godzina)
     terminy.sort(kolejnosc)
+    // Najpierw to, co już moje: najbliższa rezerwacja i miejsce w kolejce. Grafik do wyboru stoi pod nimi, a historia jest zwinięta na końcu.
     wpisy.sort(kolejnosc)
-    if(terminy.some(t=>!t.zapisany))el(root,'h2','Grafik i lista oczekujących')
+    dawne.sort((a,b)=>kolejnosc(b,a))
+    const moje=el(root,'div'),grafik=el(root,'div')
+    if(wpisy.length>dawne.length||terminy.some(t=>t.pozycja))el(moje,'h2','Twoje rezerwacje i wizyty')
+    if(terminy.some(t=>!t.zapisany&&!t.pozycja))el(grafik,'h2','Grafik i lista oczekujących')
     const termin=t=>(t.data?(beta?dzienPl(t.data):t.data)+' · ':'')+t.godzina
     const wolne=terminy.filter(t=>!t.zapisany),za=new Date(dzis()+'T12:00Z')
     za.setUTCDate(za.getUTCDate()+14)
@@ -119,10 +127,10 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     let dalsze=null
     for(const t of wolne){
       if(ilePozniej>10&&pozniej(t)&&!dalsze){
-        dalsze=el(root,'details')
+        dalsze=el(grafik,'details')
         el(dalsze,'summary','Dalsze terminy · '+ilePozniej)
       }
-      const blok=el(dalsze&&pozniej(t)?dalsze:root,'section','','zapis')
+      const blok=el(t.pozycja?moje:dalsze&&pozniej(t)?dalsze:grafik,'section','','zapis')
       el(blok,'h2',termin(t)+' · '+t.nazwa)
       if(t.pozycja){
         el(blok,'strong','Lista oczekujących · pozycja '+t.pozycja)
@@ -141,9 +149,18 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         przycisk(blok,'Zarezerwuj · '+termin(t),()=>zmien(t),'glowny').dataset.termin=(t.data??'')+' '+t.godzina
       }
     }
-    if(wpisy.length)el(root,'h2','Twoje rezerwacje i wizyty')
-    for(const w of wpisy){
-      const sekcja=el(root,'section','','zapis')
+    if(dawne.length){
+      const d=el(root,'details')
+      el(d,'summary','Wcześniejsze wizyty · '+dawne.length)
+      const spis=el(d,'ul','','dawne')
+      for(const w of dawne){
+        const li=el(spis,'li'),minuty=w.start!==null&&w.koniec!==null?Math.floor((w.koniec-w.start)/60000):0
+        el(li,'b',termin(w)+' · '+w.nazwa)
+        el(li,'span',w.obecny?'Obecność potwierdzona'+(minuty?' · '+minuty+' min':''):'Bez potwierdzonej obecności')
+      }
+    }
+    for(const w of wpisy.filter(x=>!dawne.includes(x))){
+      const sekcja=el(moje,'section','','zapis')
       el(sekcja,'h2',termin(w)+' · '+w.nazwa)
       if(!w.obecny){
         el(sekcja,'p','Zarezerwowano miejsce. Wejście potwierdzisz w recepcji.')
@@ -155,7 +172,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
         }
         continue
       }
-      el(sekcja,'p','Obecność potwierdzona · wykorzystano 1 wejście')
+      el(sekcja,'p','Obecność potwierdzona · '+(w.karnet?'karnet studia':'wykorzystano 1 wejście'))
       if(w.stanowisko){
         el(sekcja,'b','Stanowisko · '+w.stanowisko)
         if(w.koniec===null)el(sekcja,'p','Ćwicz z Wiesławem poza maszyną, w wolnej przestrzeni.')

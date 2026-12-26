@@ -503,3 +503,8 @@ main fieldset{border:1px solid var(--linia);border-radius:12px;padding:6px 16px 
 main fieldset>legend{padding:0 8px;font-weight:650}
 main fieldset.wiersz{gap:4px 22px;align-items:center}
 main fieldset.wiersz>legend{margin-left:-8px}
+/* Historia wizyt: spis zamiast kart. */
+main .dawne{list-style:none;margin:8px 0 0;padding:0}
+main .dawne li{display:flex;flex-wrap:wrap;gap:2px 14px;justify-content:space-between;padding:10px 2px;border-top:1px solid var(--linia)}
+main .dawne li:first-child{border-top:0}
+main .dawne span{color:var(--cichy);font-size:.92rem}

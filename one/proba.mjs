@@ -1420,7 +1420,7 @@ try{
   await klik('Podsumuj tydzień')
   await ekran('Zapisana energia · 650 kcal')
   await klik('Pokaż posiłki')
-  await ekran('Brak posiłków.')
+  await ekran('Brak posiłków tego dnia.')
   await js("document.querySelector('input[type=date]').value=document.querySelector('input[type=date]').max")
   await klik('Pokaż posiłki')
   await ekran('tylko odczyt')

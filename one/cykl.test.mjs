@@ -96,3 +96,23 @@ test('Cykl • zmiana przyszłego wzoru nie zmienia wcześniej przyjętego grafi
     assert.equal(z.limit,1)
   }finally{db.zamknij()}
 })
+
+// Klient, który nie przyszedł, mógł następnego dnia „odwołać” rezerwację i zniknąć z listy nieobecności.
+test('Termin, który minął, zostaje w historii: nie da się go odwołać po fakcie, a dziś jeszcze można',()=>{
+  const plik=baza()
+  const x=otworz(plik)
+  try{
+    x.szef('cyklGrafiku',q)
+    x.a('zapiszMnie',termin)
+  }finally{x.db.zamknij()}
+  const y=otworz(plik,'2026-03-29T22:01Z')
+  try{
+    assert.throws(()=>y.a('wypiszMnie',termin),{kod:409})
+    assert.deepEqual(y.a('mojeWizyty').wpisy.map(w=>[w.data,w.obecny]),[['2026-03-29',false]])
+  }finally{y.db.zamknij()}
+  const z=otworz(plik,'2026-03-29T06:30Z')
+  try{
+    z.a('wypiszMnie',termin)
+    assert.deepEqual(z.a('mojeWizyty').wpisy,[])
+  }finally{z.db.zamknij()}
+})

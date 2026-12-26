@@ -325,6 +325,8 @@ const lista=[
   ["czeslaw/narzedzia.mjs","bezWgladu:new Set([...(r.bezPlanu??[]),...(r.bezTreningow??[])]","bezWgladu:new Set([...(r.bezPlanu??[])]",TY],
   ["wykonanie.mjs","'wykonany':j.data>=dzis?'zaplanowany':'brak danych'","'wykonany':j.data>dzis?'zaplanowany':'brak danych'",TY],
   ["kalendarz-osoby.mjs","stan:z.obecny?'obecny':z.data<teraz?'bez obecności':'zapisany'","stan:z.obecny?'obecny':'zapisany'",TY],
+  // Miniony termin zostaje w historii i na liście nieobecności.
+  ["platforma.mjs","      wymagaj(typ!=='wypiszMnie'||!z.data||z.data>=warszawa.format(zegar()),409)\n","",'cykl.test.mjs'],
   // Śmieci w żądaniu to odmowa, a nie błąd serwera.
   ["heritage/magazyn.mjs","typeof id==='string'||id==null&&!['blok',","typeof id==='string'||id==null||!['blok',",'odpornosc-polecen.test.mjs'],
   ["serwer.mjs",",...publicznie.arkusze()]","]",WY],
