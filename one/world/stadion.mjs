@@ -7,6 +7,19 @@ const tempo=t=>!t||!Number.isFinite(t)?'—':Math.floor(Math.round(t)/60)+':'+St
 const m=t=>Number(t.toFixed(2)).toLocaleString('pl-PL')+' m'
 const dyst=d=>d===0?'Cooper · 12 min':d===1609.344?'Mila':m(d)
 const nazwa=c=>wyscig(c)?tryby[c.typ]+' · '+dyst(c.d):c.typ===1?programy[c.zestaw]:tryby[c.typ]
+// Liczba przekroczonych międzyczasów bez kopiowania tablicy w każdej klatce.
+export function miniete(a,t){
+ let lo=0,hi=a.length
+ while(lo<hi){
+   const i=(lo+hi)>>>1
+   if(a[i]<=t)lo=i+1
+   else hi=i
+ }
+ return lo
+}
+export function obiegi(n){
+ return n+(n===1?' pełny obieg':n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?' pełne obiegi':' pełnych obiegów')
+}
 export function zawody({$,widok,fx,mow,cisza,wyslij,canvas,one,gra,odswiez,dostep,stan}){
  const pisz=(id,t)=>{if($(id).textContent!==t)$(id).textContent=t}
  let sciezkaRekordu,wyciszenie
@@ -142,7 +155,7 @@ export function zawody({$,widok,fx,mow,cisza,wyslij,canvas,one,gra,odswiez,doste
    pisz('athCount','3')
    wyslij('krokWorld',{nr:-1})
    const cel=g.kroki[g.s.nr]?.tempo||((c.lampa===2||c.lampa===3)?1000/wskaznik(c):c.tempo)
-   mow('Witaj na stadionie. '+nazwa(c)+'. Tempo '+tempo(cel)+' na kilometr. Trzy, dwa, jeden.','witaj')
+   mow('Witaj na stadionie. '+nazwa(c)+'. Tempo '+tempo(cel)+' na kilometr.','witaj')
    rysuj(0);petla.start()
  }
  $('athStart').onclick=()=>start()
@@ -156,14 +169,14 @@ export function zawody({$,widok,fx,mow,cisza,wyslij,canvas,one,gra,odswiez,doste
  $('athPause').onclick=()=>{
    if(!g.stoi())return pauza()
    if(!dostep())return
-   g.wznow();ostatni=0;pisz('athCount','');$('athPause').textContent='Pauza';petla.start()
+   g.wznow();ostatni=0;pisz('athCount',odlicz>0?String(Math.ceil(odlicz)):'');$('athPause').textContent='Pauza';petla.start()
  }
  function zakoncz(){
    const s=g.s
    petla.stop()
    if(!s.meta&&s.c.typ===0&&s.m>0)s.meta=true
    if(s.t>0)zapisz()
-   const tekst=(s.meta?'Meta':'Przerwano')+' · '+m(s.m)+' · '+zegar(s.t)+' · '+s.kola.length+' pełnych obiegów'+(rekord?' · poprzedni rekord '+(s.c.d?zegar(rekord.t):m(rekord.m)):'')
+   const tekst=(s.meta?'Meta':'Przerwano')+' · '+m(s.m)+' · '+zegar(s.t)+' · '+obiegi(s.kola.length)+(rekord?' · poprzedni rekord '+(s.c.d?zegar(rekord.t):m(rekord.m)):'')
    if(s.meta){
      opcje().wynikAt={...opcje().at,wynik:true,nr:s.kola.length,czas:zegar(s.t)}
      wyciszenie=setTimeout(()=>{if(!document.body.classList.contains('gra'))fx.ciszej()},600)
@@ -173,7 +186,7 @@ export function zawody({$,widok,fx,mow,cisza,wyslij,canvas,one,gra,odswiez,doste
    $('athHUD').hidden=true;$('athMenu').hidden=false
    $('athMenu').scrollTop=0;historia()
    pisz('athOpis',tekst+(parent!==window&&s.t?' • Czekam na zapis One':''))
-   if(s.meta)mow('Brawo. '+m(s.m)+' w '+s.t.toFixed(1)+' sekund. '+s.kola.length+' pełnych obiegów.','brawo')
+   if(s.meta)mow('Brawo. '+m(s.m)+' w '+s.t.toFixed(1)+' sekund. '+obiegi(s.kola.length)+'.','brawo')
    g=null;odswiez()
  }
  $('athStop').onclick=zakoncz
@@ -203,7 +216,7 @@ export function zawody({$,widok,fx,mow,cisza,wyslij,canvas,one,gra,odswiez,doste
    ostatni=t
    if(odlicz>0){
      odlicz-=dt;pisz('athCount',odlicz>0?String(Math.ceil(odlicz)):'')
-     if(odlicz<=0)fx.stadion('start')
+     if(odlicz<=0){fx.stadion('start');$('tekst').textContent='';cisza()}
      else if(Math.ceil(odlicz)!==Math.ceil(odlicz+dt))fx.stadion('odlicz')
      return
    }
@@ -255,10 +268,11 @@ export function zawody({$,widok,fx,mow,cisza,wyslij,canvas,one,gra,odswiez,doste
      if(Math.hypot(q.x-p.x,q.z-p.z)<.62||inni.some(a=>Math.hypot(q.x-a.p.x,q.z-a.p.z)<.62))continue
      inni.push({p:q,v:r.v})
    }
-   const miejsce=1+rywale.filter(r=>s.t*r.v>s.m+1e-7).length
+   let miejsce=1
+   for(const r of rywale)if(s.t*r.v>s.m+1e-7)miejsce++
    let duch=null
    if(rekord){
-     const a=rekord.splity,j=a.filter(t=>t<=s.t).length
+     const a=rekord.splity,j=miniete(a,s.t)
      const t=a[j-1]||0,mm=Math.min(rekord.m,100*j+((a[j]?100:rekord.m-100*j)*Math.max(0,s.t-t)/Math.max(.001,(a[j]||rekord.t)-t)))
      duch=c.d?sciezkaRekordu(mm):linia(mm,c.tor)
    }
