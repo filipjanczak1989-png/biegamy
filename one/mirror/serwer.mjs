@@ -1,0 +1,73 @@
+import {createServer} from 'node:http'
+import {readFile} from 'node:fs/promises'
+import {randomUUID} from 'node:crypto'
+import {join,extname} from 'node:path'
+import {fileURLToPath} from 'node:url'
+import {nowa,krok,czas,licz,widok} from '../studio/lustro.mjs'
+import {RUCH} from '../studio/ruch.mjs'
+import {przySesji,DOMYSLNE} from '../studio/wieslaw.mjs'
+import {sprawdzZdarzenie,WERSJA} from '../studio/kontrakt.mjs'
+import {cwiczenia} from './ruch.mjs'
+
+const adres=process.argv[2],demo=!adres||process.argv[3]==='--syntetyczne'
+if(adres&&!/^http:\/\/127\.0\.0\.1:[1-9]\d{0,4}$/.test(adres))throw Error('Tylko lokalne laboratorium One')
+const katalog={...Object.fromEntries(cwiczenia.map(([n,opis])=>[n,{opis,uwaga:'Obserwuj pokaz.',wzorzec:'laboratorium'}])),...RUCH}
+const klucz=randomUUID(),model=process.env.BM_MODEL||fileURLToPath(new URL('../../model/',import.meta.url))
+let stan=nowa(Date.now()),serie=[],zeton,nr=0,origin,zajete=false
+async function one(q){
+ const r=await fetch(adres+'/v1',{method:'POST',redirect:'error',headers:{Origin:adres,'Content-Type':'application/json'},
+ body:JSON.stringify({typ:'urzadzenie',q:{wersja:WERSJA,...q}}),signal:AbortSignal.timeout(3500)})
+ if(!r.ok){if(r.status===401)zeton=null;throw Error()}
+ return r.json()
+}
+async function odpowiedz(q){
+ const t=Date.now(),{co}=q
+ if(adres&&!zeton){
+  if(co==='paruj'&&typeof q.kod==='string'&&/^\d{10}$/.test(q.kod)){const d=await one({paruj:q.kod});if(d.rola!=='lustro')throw Error();zeton=d.zeton}
+  if(!zeton){if(co==='paruj')throw Error();return {s:{etap:'parowanie'}}}
+ }
+ let typ='sesja',dane={co}
+ if(co==='stan'){typ='obecnosc';dane={stan:'gotowe',program:demo?'symulator':'Mirror Next'}}
+ else if(co==='licz'){typ='cwiczenie';dane={powtorzen:q.ile,pewnosc:q.pew}}
+ else if(co==='zapisz')dane=q.sekundy!==undefined?{co,sekundy:q.sekundy}:{co,powt:q.powt,...(typeof q.kg==='number'?{kg:q.kg,rir:typeof q.rir==='number'?q.rir:null}:{})}
+ else if(co==='wybierz'&&stan.etap==='wybor'&&!adres&&Number.isInteger(q.i)&&q.i>=0&&q.i<=10){
+  serie=(q.i===10?[0,6,9]:[q.i]).map((i,blok)=>({nazwa:cwiczenia[i][0],runda:1,rund:1,uklad:'serie',powt:i===9?null:5,sekundy:i===9?15:null,kg:null,rir:null,przerwa:15,blok}))
+  dane.plan='demo'
+ }else if(!['gotowe','stoj','koniecSerii','pauza','wznow','dalej','dluzej','zakoncz','potwierdz','pomin'].includes(co))throw Error()
+ sprawdzZdarzenie('lustro',typ,dane)
+ if(adres){
+  const o=await one({zeton,nr:nr=Math.max(nr+1,t),zdarzenie:typ,dane})
+  if(o.polecenia.some(p=>p.typ==='stop')){zeton=null;throw Error()}
+  return {s:o.stan.sila??{etap:'wolne'},w:o.stan.wieslaw}
+ }
+ stan=typ==='obecnosc'?czas(stan,serie,t):typ==='cwiczenie'?licz(stan,serie,dane,t):krok(stan,serie,dane,t)
+ if(stan.etap==='koniec'){stan=nowa(t);serie=[]}
+ const s=widok(stan,serie,t,{katalog})
+ return {s,w:przySesji(s,{...DOMYSLNE,zart:'bez'})}
+}
+const pliki={'/':'index.html','/styl.css':'styl.css','/app.mjs':'app.mjs','/ruch.mjs':'ruch.mjs','/obraz.mjs':'obraz.mjs','/glos.mjs':'../glos.mjs','/w.webp':'../media/czeslaw.webp'}
+const mime={'.html':'text/html; charset=utf-8','.css':'text/css','.mjs':'text/javascript','.js':'text/javascript','.wasm':'application/wasm','.webp':'image/webp'}
+const server=createServer(async(req,res)=>{
+ res.setHeader('Cache-Control','no-store')
+ res.setHeader('Permissions-Policy','camera=(self), microphone=(), geolocation=()')
+ res.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' data:; script-src 'self' 'wasm-unsafe-eval'; frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'none'")
+ res.setHeader('Referrer-Policy','no-referrer')
+ if('http://'+req.headers.host!==origin)return res.writeHead(403).end()
+ const u=req.url
+ try{
+  if(req.method==='GET'){
+   const f=Object.hasOwn(pliki,u)?new URL(pliki[u],import.meta.url):/^\/model\/(pose\.task|vision_bundle\.mjs|wasm\/vision_wasm_(nosimd_)?internal\.(js|wasm))$/.test(u)?join(model,u.slice(7)):null
+   if(!f)return res.writeHead(404).end()
+   const b=await readFile(f)
+   return res.writeHead(200,{'Content-Type':mime[extname(String(f))]||'application/octet-stream'}).end(b)
+  }
+  if(req.method!=='POST'||u!=='/stan'||req.headers.origin!==origin||req.headers['x-key']!==klucz||req.headers['content-type']!=='application/json'||zajete)return res.writeHead(403).end()
+  let b=''
+  for await(const part of req){b+=part;if(b.length>512)throw Error()}
+  if(zajete)throw Error()
+  zajete=true
+  try{const wynik=await odpowiedz(JSON.parse(b));res.writeHead(200,{'Content-Type':'application/json'}).end(JSON.stringify({studio:!!adres,demo,...wynik}))}
+  finally{zajete=false}
+ }catch{res.writeHead(400).end()}
+})
+server.listen(0,'127.0.0.1',()=>{origin='http://127.0.0.1:'+server.address().port;console.log(origin+'/#'+klucz)})
