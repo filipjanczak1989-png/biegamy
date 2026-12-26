@@ -1320,7 +1320,7 @@ async function importy(){
   przycisk(r,'To ten sam trening',()=>zmien('rozstrzygnij',{wersja,decyzja:'duplikat'},'Zachowano jeden trening.'),'glowny')
   przycisk(r,'To dwa treningi',()=>confirm(para.wpis.stan.aktywny?'Doliczyć drugi wpis mimo nakładania się czasu?':'Zachować drugi wpis jako osobny, nadal wycofany z raportu?')?zmien('rozstrzygnij',{wersja,decyzja:'osobny'},para.wpis.stan.aktywny?'Doliczono drugi wpis w próbie.':'Zachowano osobny wpis poza raportem.'):null)
 }
-async function pokaz(){
+async function pokaz(widokStartowy){
   wyczysc()
   tutaj=pokaz
   if(lokalny){
@@ -1419,6 +1419,7 @@ async function pokaz(){
     await wejscie({root,k,t,api,wykonaj,pokaz,sekcja,studioOs,lista,przycisk})
   }
   if(beta&&['trener','zawodnik'].includes(t))el(root,'a','Co działa w Becie, a czego jeszcze nie ma','centrum-link').href='/ograniczenia'
+  if(pelny&&t==='zawodnik') (await import('./pierwsze.mjs')).start({root,nav:skroty,pokaz,api,wykonaj,przycisk,sekcja,signal:nasluch.signal,doJa:widokStartowy==='Ja'})
 }
 let nasluch
 async function obserwuj(sygnal){

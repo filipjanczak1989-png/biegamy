@@ -99,7 +99,7 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
       const x=t.grupy[g]
       if(x.ile)wiersz(s,[nazwa,[String(x.ile),'treningi'],x.metry?[km(x.metry),'dystans']:null,[czas(x.czas),'czas']],{el})
     }
-    if(!Object.values(t.grupy).some(x=>x.ile))el(s,'p','Brak treningów w dzienniku.')
+    if(!Object.values(t.grupy).some(x=>x.ile))el(s,'p','W tym tygodniu nie zapisano jeszcze treningu.')
     if(t.bezRodzaju)el(s,'p','Biegi bez oznaczonego rodzaju · '+t.bezRodzaju)
     el(s,'p','Do kilometrów biegowych liczą się tylko biegi. Formę i obciążenie znajdziesz w „Forma i analiza”.','sub')
   }
