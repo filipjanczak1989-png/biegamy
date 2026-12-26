@@ -97,6 +97,8 @@ def wejdz(p, osoba, wejscie='Wejdź'):
     gotowe(p)
 
 def rola(p, nazwa):
+    # Gdy ktoś inny zmieni zgodę albo usunie konto, każdy otwarty widok na chwilę chowa wszystko i rysuje się od nowa. Człowiek też poczekałby na listę.
+    expect(p.locator('header select option').filter(has_text=re.compile(re.escape(nazwa) + r'\s*$'))).not_to_have_count(0, timeout=15000)
     w = next(o for o in p.locator('header select option').all_inner_texts() if o.strip().endswith(nazwa))
     p.select_option('header select', label=w)
     p.wait_for_timeout(300)
