@@ -88,11 +88,11 @@ export function podsumuj(s,serie){
   return {serii:p.length,zPlanu:serie.length,powtorzen:p.reduce((n,x)=>n+(x[1]??0),0),kg:Math.round(p.reduce((n,x)=>n+(x[1]&&x[2]?x[1]*x[2]:0),0)),sekundPracy:p.reduce((n,x)=>n+(x[3]??0),0),minut:s.start===null?0:Math.max(1,Math.round(((s.etap==='koniec'||s.etap==='podsumowanie'?s.od:s.ruch)-s.start)/60000)),cwiczen:new Set(p.map(x=>x[0])).size,przerwana:s.przerwana}
 }
 // Co pokazuje ekran przy stanowisku. Stoi przy ludziach, więc nie ma tu historii, rekordów ani uwag do ćwiczeń.
-export function widok(s,serie,teraz,{plany=[],wolne=null}={}){
+export function widok(s,serie,teraz,{plany=[],wolne=null,katalog=RUCH}={}){
   const x=serie[s.nr],o={etap:s.etap,opisEtapu:ETAPY[s.etap],seria:Math.min(s.nr+1,serie.length),serii:serie.length,zostaloMs:s.do===null?null:Math.max(0,s.do-teraz),trwaMs:Math.max(0,teraz-s.od)}
   if(s.etap==='wybor')return {...o,plany}
   if(['podsumowanie','koniec'].includes(s.etap))return {...o,podsumowanie:podsumuj(s,serie)}
-  const r=RUCH[x.nazwa],nast=serie.slice(s.nr+1).find(y=>y.nazwa!==x.nazwa)
+  const r=katalog[x.nazwa],nast=serie.slice(s.nr+1).find(y=>y.nazwa!==x.nazwa)
   return {...o,cwiczenie:{nazwa:x.nazwa,wzorzec:r.wzorzec,opis:r.opis,uwaga:r.uwaga,...(x.zamiast?{zamiast:x.zamiast}:{})},cel:{powt:x.powt,sekundy:x.sekundy,kg:x.kg,rir:x.rir,rpe:rpe(x.rir)},runda:x.runda,rund:x.rund,uklad:x.uklad,
     licznik:s.licznik,pewnosc:s.pewnosc,niepewny:s.pewnosc!==null&&s.pewnosc<PEWNOSC,czas:s.czas,nastepne:nast?.nazwa??null,...(['prezentacja','przerwa'].includes(s.etap)?{zamienniki:zamienniki(x.nazwa,wolne).filter(z=>z.teraz!==false).map(z=>z.nazwa)}:{}),...(s.etap==='pauza'?{pauzaW:s.wroc.etap}:{})}
 }

@@ -1,0 +1,24 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>BiegaMy • Visual Mirror</title><link rel="stylesheet" href="/styl.css">
+<body><header><strong>Biega<span>My</span></strong><small>VISUAL MIRROR</small><b id="tryb"></b><button id="opcje">Widok</button><button id="full" aria-label="Pełny ekran">⛶</button></header>
+<main>
+<section><div class="top"><label id="etap"></label><b id="seria"></b></div>
+<h1 id="nazwa">Lustro</h1>
+<div id="menu"></div>
+<div id="wynik"><strong id="ile"></strong><em id="cel"></em></div>
+<div id="opis"></div>
+<div id="akcje"></div>
+</section>
+<article><div id="zrodlo"></div><div id="scena"><canvas width="640" height="600" id="wzor"></canvas><canvas width="640" height="600" id="ekran"></canvas></div>
+<div id="dane"></div></article>
+</main>
+<footer><img src="/w.webp" alt=""><div><label>WIESŁAW</label><div id="mowa"></div></div><button id="stop" hidden>Wyłącz kamerę</button></footer>
+<dialog id="panel"><h2>Widok lustra</h2>
+<select id="widok" aria-label="Układ"><option>Trener</option><option>Lustro</option><option>Widok dzielony</option><option>Minimalistyczny</option></select>
+<select id="wejscie" aria-label="Źródło"><option>Bez kamery · ręcznie</option><option>Demo · trajektoria syntetyczna</option></select>
+<p><input id="publiczne" type="checkbox"><label for="publiczne"> Stanowisko publiczne · ukryj obraz</label></p>
+<p><input id="stawy" type="checkbox" checked><label for="stawy"> Szkielet, ślad i pomiary</label></p>
+<p><input id="glos" type="checkbox"><label for="glos"> Lokalny głos PL</label></p>
+<p id="info"></p>
+<p>Obraz jest analizowany na tym urządzeniu, bez nagrywania. Pomiar ruchu nie jest oceną techniki. Zadbaj o pusty kadr wokół siebie.</p>
+<button id="kamera">Zgadzam się i włączam kamerę</button> <button id="zamknij">Gotowe</button></dialog>
+<script type="module" src="/app.mjs"></script></body></html>
