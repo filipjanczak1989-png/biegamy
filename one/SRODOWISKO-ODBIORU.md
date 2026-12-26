@@ -38,6 +38,10 @@ Suma pochodzi z pliku `caddy_2.10.2_checksums.txt` tego samego wydania.
 
 Pojedyncza próba: `node one/convergence/proby.mjs dziennik`. Wariant bez nazwy nazywa się `domyslna`.
 
+## To samo na maszynach GitHuba
+
+Komplet z celowymi błędami trwa na jednym komputerze pół dnia. Gałąź `claude/odbior-linux` robi to samo na dwudziestu maszynach naraz: wszystkie bramki z `kandydat.mjs` i każdy zestaw celowych błędów osobno. Wpisz pełny numer w `badany.json` i wypchnij tę gałąź. Badana kopia jest dokładnie tym numerem, bez żadnego dodanego pliku, a przed próbami przechodzi tę samą kontrolę środowiska co wyżej. Windows ma swoją gałąź: `claude/trasa-windows`.
+
 ## Jak czytać wynik
 
 - Test pominięty (`skipped`) to test niewykonany. W kompletnym środowisku na Linuksie pominięty jest dokładnie 1: „Izolacja POSIX na Windows”, próba tylko dla Windows.
