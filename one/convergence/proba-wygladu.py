@@ -1,7 +1,10 @@
 """Wygląd w jednym motywie na każdym ekranie żywego laboratorium: krój nagłówka i arkusz Design System 3.0, kontrast tekstu z tłem (WCAG AA),
 brak przewijania w bok na komputerze i telefonie, także po rozwinięciu wszystkich sekcji. Wypisuje, które ekrany mają własny projekt, a które stoją
-w układzie Signature w nowych barwach. Kontrastu tekstu leżącego na zdjęciu ta próba nie liczy. Użycie: proba-wygladu.py jasny|ciemny [tabela.json]"""
+w układzie Signature w nowych barwach. Tekst na zdjęciu albo na przejściu barw mierzymy na zrzucie ekranu. Użycie: proba-wygladu.py jasny|ciemny [tabela.json]"""
+from collections import Counter
+from io import BytesIO
 from pathlib import Path
+from PIL import Image
 from subprocess import Popen, PIPE, STDOUT
 from playwright.sync_api import sync_playwright, expect
 import json, os, re, subprocess, sys, tempfile
@@ -18,7 +21,7 @@ KONTRAST = r"""()=>{
   m=/^color\(srgb ([^)]+)\)$/.exec(c);if(m){const v=m[1].split(/[ \/]+/).map(Number);return [v[0]*255,v[1]*255,v[2]*255,v[3]??1]}return null}
  const jasnosc=c=>{const f=c.slice(0,3).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*f[0]+.7152*f[1]+.0722*f[2]}
  const na=(g,d)=>g.slice(0,3).map((v,i)=>v*g[3]+d[i]*(1-g[3])).concat(1)
- const zle=[],byly=new Set(),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT)
+ const zle=[],obrazy=[],byly=new Set(),w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT)
  let policzone=0
  for(let n;n=w.nextNode();){
   const t=n.data.trim(),e=n.parentElement
@@ -34,7 +37,14 @@ KONTRAST = r"""()=>{
    if(b&&b[3]>0){tla.push(b);if(b[3]>=1)break}
    if(x.parentElement&&[...x.parentElement.children].some(y=>y.tagName==='IMG'&&getComputedStyle(y).position==='absolute')){obraz=true;break}
   }
-  if(obraz)continue
+  if(obraz){
+   const k=document.createRange();k.selectNodeContents(n)
+   const o=k.getBoundingClientRect(),c=rgb(s.webkitTextFillColor)??rgb(s.color)
+   let widac=1
+   for(let p=e;p;p=p.parentElement)widac*=+getComputedStyle(p).opacity
+   if(c&&c[3]*widac>.05&&s.backgroundClip!=='text'&&o.width>4&&o.height>6)obrazy.push([t.slice(0,30),e.tagName.toLowerCase(),o.left+scrollX,o.top+scrollY,o.width,o.height,c[0],c[1],c[2],c[3]*widac,parseFloat(s.fontSize),+s.fontWeight])
+   continue
+  }
   let tlo=rgb(getComputedStyle(document.documentElement).backgroundColor)
   if(!tlo||!tlo[3])tlo=[255,255,255,1]
   for(const b of tla.reverse())tlo=na(b,tlo)
@@ -44,7 +54,7 @@ KONTRAST = r"""()=>{
   const a=jasnosc(na(c,tlo)),b=jasnosc(tlo),k=(Math.max(a,b)+.05)/(Math.min(a,b)+.05),px=parseFloat(s.fontSize),duzy=px>=24||px>=18.66&&+s.fontWeight>=700
   if(k<(duzy?3:4.5))zle.push(k.toFixed(2)+' „'+t.slice(0,30)+'” '+e.tagName.toLowerCase()+' '+s.color+' na '+tlo.map(Math.round).slice(0,3).join())
  }
- return {policzone,zle}}"""
+ return {policzone,zle,obrazy}}"""
 
 # Reguły projektu ponad sam fundament (one.css): ile z nich dotyczy tego ekranu.
 WLASNE = r"""()=>{
@@ -65,6 +75,29 @@ WLASNE = r"""()=>{
  idz(a,'one.css')
  return n}"""
 
+def jasnosc(c):
+    f = lambda v: v / 12.92 if v <= .03928 else ((v + .055) / 1.055) ** 2.4
+    return .2126 * f(c[0] / 255) + .7152 * f(c[1] / 255) + .0722 * f(c[2] / 255)
+
+def na_obrazie(p, teksty):
+    """Jaka część miejsca pod napisem daje czytelny kontrast z jego kolorem. Najczęstszy kolor to za mało: przy wielkim napisie jest nim sam napis."""
+    zrzut, zle = Image.open(BytesIO(p.screenshot(full_page=True))).convert('RGB'), []
+    for t, tag, x, y, w, h, r, g, b, a, px, waga in teksty:
+        pole = (max(0, int(x)), max(0, int(y)), min(zrzut.width, int(x + w) + 1), min(zrzut.height, int(y + h) + 1))
+        if pole[2] - pole[0] < 4 or pole[3] - pole[1] < 4:
+            continue
+        c = zrzut.crop(pole)
+        piksele = (c if c.width * c.height < 40000 else c.resize((200, 80))).tobytes()
+        barwy = Counter((r_ >> 3, g_ >> 3, b_ >> 3) for r_, g_, b_ in zip(piksele[0::3], piksele[1::3], piksele[2::3]))
+        srodek = lambda q: [v * 8 + 4 for v in q]
+        tlo, duzy = srodek(barwy.most_common(1)[0][0]), px >= 24 or px >= 18.66 and waga >= 700
+        kolor = jasnosc([a * v + (1 - a) * d for v, d in zip((r, g, b), tlo)])
+        ma = lambda q: (max(kolor, jasnosc(srodek(q))) + .05) / (min(kolor, jasnosc(srodek(q))) + .05) >= (3 if duzy else 4.4)
+        czytelne = sum(n for q, n in barwy.items() if ma(q)) / sum(barwy.values())
+        if czytelne < (.2 if px >= 36 else .3 if duzy else .4):
+            zle.append('czytelne %d%% pola „%s” %s rgb(%d, %d, %d) na obrazie' % (100 * czytelne, t, tag, r, g, b))
+    return zle
+
 def gotowe(p):
     expect(p.locator('[aria-busy=true]')).to_have_count(0, timeout=20000)
     expect(p.locator('[inert]')).to_have_count(0, timeout=20000)
@@ -79,6 +112,8 @@ def sprawdz(p, nazwa):
             w = f.evaluate(KONTRAST)
             ile = max(ile, w['policzone'])
             zle.extend(x for x in w['zle'] if x not in zle)
+            if f == p.main_frame and w['obrazy']:
+                zle.extend(x for x in na_obrazie(p, w['obrazy']) if x not in zle)
     def bok(gdzie):
         o = p.evaluate('document.documentElement.scrollWidth-innerWidth')
         if o > 1:

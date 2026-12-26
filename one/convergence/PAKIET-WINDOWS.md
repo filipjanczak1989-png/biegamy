@@ -93,6 +93,8 @@ Na Linuksie World rysował procesor, więc te liczby nic nie mówią o komputerz
 
 Limitu 500 ms nie zmieniaj, także na próbę. To zabezpieczenie biegnącego człowieka.
 
+W World jakość nazywa się po polsku. W poleceniach zostają nazwy techniczne: Najlżejsza to `Potato`, Niska `Low`, Średnia `Medium`, Wysoka `High`, Najwyższa `Ultra`.
+
 Pomiar z terminala, gdy chcesz porównać profile: `python -B one/world/qa/bench.py "$env:TEMP\world-wyniki" 1280 720 Potato Low Medium`, ze zmienną `BM_CHROMIUM` ustawioną na Chrome. Wyniki trafiają poza folder wydania, więc zostaje on nietknięty. Pierwsza linia mówi, jaka karta rysowała. Gdy stoi tam SwiftShader albo Basic Render, to nie jest pomiar karty.
 
 ## 6. Nowy wygląd Wiesława

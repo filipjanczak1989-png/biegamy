@@ -5,6 +5,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {publiczne,sprawdz,STRONY} from './publiczne.mjs'
+import {dokumenty} from './convergence/dokumenty.mjs'
 import {WYBORY} from './wybor-startu.mjs'
 
 const TRESCI=fileURLToPath(new URL('./tresci',import.meta.url)),ADRES='https://przyklad.test'
@@ -18,7 +19,7 @@ function katalog(t){
 }
 
 test('każda strona ma jeden h1, własny tytuł i opis, a każdy odnośnik i obraz prowadzi do czegoś, co istnieje',()=>{
-  const p=publiczne({podglad:false,adres:ADRES,indeksuj:true}),tytuly=new Set(),poza=['/genesis','/regulamin','/prywatnosc','/ograniczenia','/fonty/bebas-neue.ttf']
+  const p=publiczne({podglad:false,adres:ADRES,indeksuj:true,zasady:dokumenty()}),tytuly=new Set(),poza=['/genesis','/ograniczenia','/fonty/bebas-neue.ttf']
   const wszystkie=[...p.plik('/sitemap.xml').tresc.matchAll(/<loc>https:\/\/przyklad\.test([^<]+)</g)].map(m=>m[1])
   assert.ok(wszystkie.length>STRONY.length)
   for(const a of wszystkie){
@@ -33,6 +34,16 @@ test('każda strona ma jeden h1, własny tytuł i opis, a każdy odnośnik i obr
     for(const [,cel] of h.matchAll(/(?:href|src)="(\/[^"#]*)[^"]*"/g))assert.ok(poza.includes(cel)||p.plik(cel),a+' → '+cel)
     for(const [i] of h.matchAll(/<img[^>]*>/g))assert.match(i,/ width="\d+" height="\d+"[^>]* alt="|alt="[^"]*"[^>]* width="\d+"/,a)
     assert.doesNotMatch(h,/ on[a-z]+="| style="|<script(?! type="application\/ld)/,a)
+  }
+})
+
+test('stopka obiecuje regulamin i politykę prywatności tylko tam, gdzie da się je otworzyć',()=>{
+  const z=publiczne({zasady:dokumenty()}),bez=publiczne()
+  for(const a of ['/regulamin','/prywatnosc']){
+    assert.ok(z.plik('/witaj').tresc.includes('href="'+a+'"'))
+    assert.match(z.plik(a).tresc,/<main class="dokument">[\s\S]*PROJEKT/)
+    assert.ok(!bez.plik('/witaj').tresc.includes(a),a)
+    assert.equal(bez.plik(a),null)
   }
 })
 

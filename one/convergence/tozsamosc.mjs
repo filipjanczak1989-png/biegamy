@@ -501,7 +501,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   // Port importu FIT z drugim zamkiem po stronie Genesis. trybFit: na jakich danych musi być wydane dopuszczenie organizacji.
   const importFit=(p,port)=>portImportu(g,{sesja:id=>p.genesis.sprawdz(id),port,tryb:trybFit})
   // beta: nazwa środowiska z prawdziwym logowaniem. Tam nie ma próbnych biegów, a ekrany nie mówią o danych testowych.
-  return {polityka:dokumenty?.strona('/prywatnosc')??null,podlaczObiekt:f=>{obiekt=f},podlaczNazwe:f=>{poNazwie=f},podlaczZamkniecie:f=>{przedZamknieciem=f},zakresyTrenera,dane,oslona,polecenie,wejscie,brama,dolacz,importFit,demo,wygaszanie,beta,aplikacja:ekranTelefonu,
+  return {dokumenty,polityka:dokumenty?.strona('/prywatnosc')??null,podlaczObiekt:f=>{obiekt=f},podlaczNazwe:f=>{poNazwie=f},podlaczZamkniecie:f=>{przedZamknieciem=f},zakresyTrenera,dane,oslona,polecenie,wejscie,brama,dolacz,importFit,demo,wygaszanie,beta,aplikacja:ekranTelefonu,
     // Pytanie do wydawcy, jeśli tak sprawdza się dowód. Sieć tylko tutaj, reszta wejścia jest synchroniczna.
     przedWejsciem:async q=>{if(typeof q?.dowod==='string'&&zwykly(q,polaWejscia))await uwierzytelnienie?.przygotuj(q)},
     // Strona logowania łączy się wprost z dostawcą. Tylko te adresy dopuszcza jej polityka bezpieczeństwa.

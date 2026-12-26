@@ -1,6 +1,7 @@
 """Galeria z działającego One: prawdziwy serwer, prawdziwe ekrany w Chromium, zmyśleni ludzie. Nic tu nie jest makietą.
   python3 one/zywe/galeria.py <pusty katalog> [nazwa ujęcia…]
 Wymaga Node 24, Playwright i pakietów z one/instaluj.mjs. Oba studia powstają od nowa w katalogu tymczasowym. Zrzut z wadą kończy próbę błędem."""
+from contextlib import contextmanager
 from pathlib import Path
 from subprocess import Popen, PIPE, STDOUT
 from playwright.sync_api import sync_playwright, expect
@@ -20,6 +21,9 @@ class Studio:
     def __exit__(self, *_):
         self.p.stdin.close()
         self.p.wait(timeout=40)
+
+# Pola daty i godziny rysuje sama przeglądarka, w swoim języku. U Dyrektora mówi po polsku, więc tutaj też.
+PO_POLSKU = lambda: {**os.environ, 'LANGUAGE': 'pl', 'LANG': 'pl_PL.UTF-8'}
 
 def gotowe(p, ile=700):
     p.wait_for_function("()=>!document.querySelector('main')?.inert&&!document.querySelector('[aria-busy=true]')")
@@ -60,6 +64,27 @@ def studio(p, nazwa):
     p.locator('.studio-menu button').filter(has_text=re.compile('^' + re.escape(nazwa) + '$')).first.click()
     gotowe(p, 1200)
 
+def w_pracy(p):
+    """Właścicielka ustawia grafik Wiesława tak, żeby teraz pracował. Klub ma go od 14:00, a galerię robimy o różnej porze."""
+    studio(p, 'Wiesław')
+    godz = time.localtime().tm_hour
+    od = max(0, min(15, godz - 2))
+    od, do = ('15:30', '23:59') if godz == 23 else ('%02d:00' % od, '%02d:00' % (od + 8))
+    for dzien in ('Pon', 'Wt', 'Śr', 'Czw', 'Pt', 'Sob', 'Ndz'):
+        p.get_by_label(dzien + ' od', exact=True).fill(od)
+        p.get_by_label(dzien + ' do', exact=True).fill(do)
+    p.get_by_role('button', name='Zapisz grafik Wiesława', exact=True).click()
+    expect(p.locator('.wieslaw-mowi').first).to_have_text('Jestem w pracy.')
+
+def ekran_sali(e, s, dane):
+    """Ekran na ścianie klubu w chwili, gdy ludzie na maszynach naprawdę coś już przebiegli."""
+    ekran = {u['nazwa']: u for u in json.loads((dane / 'urzadzenia.json').read_text(encoding='utf-8'))}['Ekran główny']
+    e.goto(s.url + '/stanowisko')
+    e.evaluate("x=>localStorage.setItem('studio-urzadzenie',JSON.stringify(x))", {'zeton': ekran['zeton'], 'rola': 'ekran', 'nazwa': ekran['nazwa']})
+    e.reload()
+    expect(e.locator('.studio-arena')).to_have_count(1, timeout=180000)
+    e.wait_for_function("()=>(document.querySelector('.studio-arena').innerText.match(/(^|\\s)([4-9]|[1-9]\\d)%/g)||[]).length>=6", timeout=240000)
+
 def pytaj(p, *pytania):
     for t in pytania:
         i = p.locator('[data-kto=czeslaw]').count()
@@ -76,7 +101,7 @@ def main():
     tylko = sys.argv[2:]
     os.environ['TZ'] = 'Europe/Warsaw'
     with tempfile.TemporaryDirectory(prefix='one-galeria-', ignore_cleanup_errors=True) as tmp, sync_playwright() as pw:
-        b = pw.chromium.launch(headless=True, executable_path=os.getenv('BM_CHROMIUM') or None, args=['--enable-unsafe-swiftshader'])
+        b = pw.chromium.launch(headless=True, executable_path=os.getenv('BM_CHROMIUM') or None, args=['--enable-unsafe-swiftshader', '--lang=pl-PL'], env=PO_POLSKU())
         def ujecie(nazwa, tytul, p, co=None, gora=True):
             """gora: ujęcie od początku strony. Rozmowa i środek ekranu ustawiają się same."""
             if tylko and nazwa not in tylko:
@@ -119,7 +144,6 @@ def main():
             ujecie('ania-forma', 'Forma i analiza: obciążenie, tygodnie, wskaźniki', a, lambda: menu(a, 'Forma i analiza'))
             ujecie('ania-wieslaw', 'Analiza treningu w rozmowie z Wiesławem', a, lambda: (menu(a, 'Wiesław'), pytaj(a, 'Jak poszły ostatnie interwały?')), False)
             ujecie('miasto-dobra', 'Miasto Dobra: ulica budowana z prawdziwych kilometrów', a, lambda: menu(a, 'Miasto Dobra'))
-            ujecie('arena', 'Arena World', a, lambda: (dom(a), a.locator('header').get_by_role('button', name='Arena').click(), gotowe(a, 1200)))
             a.context.close()
             a = okno(b, s.url, 'Ania Jarzębina', motyw='jasny')
             ujecie('ania-tydzien-jasny', 'Centrum dnia, jasny motyw', a)
@@ -140,21 +164,18 @@ def main():
 
         with Studio(Path(tmp) / 'klub', '--flagship') as s:
             f = okno(b, s.url, 'Flora')
+            w_pracy(f)
             for nazwa, ekran, tytul in (('klub-pulpit', 'Pulpit', 'Studio OS: pulpit właścicielki dużego klubu'), ('klub-mapa', 'Mapa', 'Studio OS: mapa klubu na żywo'), ('klub-analizy', 'Analizy', 'Studio OS: analizy, kwoty zmyślone'), ('klub-kreator', 'Kreator klubu', 'Studio OS: kreator nowego klubu')):
                 ujecie(nazwa, tytul, f, lambda e=ekran: studio(f, e))
             f.context.close()
             f = okno(b, s.url, 'Flora', motyw='jasny')
             ujecie('klub-kalendarz-jasny', 'Studio OS: kalendarz, jasny motyw', f, lambda: studio(f, 'Kalendarz'))
             f.context.close()
-            ekran = {u['nazwa']: u for u in json.loads((Path(tmp) / 'klub' / 'urzadzenia.json').read_text(encoding='utf-8'))}['Ekran główny']
-            k = b.new_context(viewport={'width': 1366, 'height': 768}, locale='pl-PL', timezone_id='Europe/Warsaw')
-            e = k.new_page()
-            e.goto(s.url + '/stanowisko')
-            e.evaluate("x=>localStorage.setItem('studio-urzadzenie',JSON.stringify(x))", {'zeton': ekran['zeton'], 'rola': 'ekran', 'nazwa': ekran['nazwa']})
-            e.reload()
-            expect(e.locator('.studio-arena')).to_have_count(1, timeout=180000)
-            ujecie('klub-ekran', 'Studio OS: ekran na sali, każdy ma własny cel', e)
-            k.close()
+            if not tylko or 'klub-arena' in tylko:
+                e = b.new_context(viewport={'width': 1366, 'height': 768}, locale='pl-PL', timezone_id='Europe/Warsaw').new_page()
+                ekran_sali(e, s, Path(tmp) / 'klub')
+                ujecie('klub-arena', 'Arena na ekranie sali: wspólny cel, a każdy ma własny dystans', e)
+                e.context.close()
 
         lustro(b, ujecie, tylko)
         jezioro(b, ujecie, tylko)
@@ -201,26 +222,38 @@ def lustro(b, ujecie, tylko):
         s.stdin.close()
         s.wait(timeout=30)
 
+@contextmanager
+def sam_world():
+    """Adres World bez ramki One, na czas bloku with."""
+    kod = "import {serwer} from './one/serwer.mjs'\nconst s=serwer().listen(0,'127.0.0.1',()=>console.log(s.address().port))\nprocess.stdin.resume();process.stdin.on('end',()=>process.exit(0))"
+    s = Popen(['node', '--no-warnings', '--input-type=module', '-e', kod], cwd=ONE.parent, stdin=PIPE, stdout=PIPE, text=True)
+    try:
+        yield 'http://127.0.0.1:' + s.stdout.readline().strip() + '/world/index.html'
+    finally:
+        s.stdin.close()
+        s.wait(timeout=20)
+
+def srodowiska(p):
+    expect(p.locator('#start')).to_be_enabled(timeout=60000)
+    p.locator('#grafika').select_option('High')
+    nazwy = p.locator('#szlak option').all_inner_texts()
+    assert len(nazwy) == 6, nazwy
+    return nazwy
+
 def jezioro(b, ujecie, tylko):
     """Sześć środowisk World. Ten sam World, który otwiera się w One, tylko bez ramki dookoła."""
     if tylko and not any(x.startswith('world') for x in tylko):
         return
-    kod = "import {serwer} from './one/serwer.mjs'\nconst s=serwer().listen(0,'127.0.0.1',()=>console.log(s.address().port))\nprocess.stdin.resume();process.stdin.on('end',()=>process.exit(0))"
-    s = Popen(['node', '--no-warnings', '--input-type=module', '-e', kod], cwd=ONE.parent, stdin=PIPE, stdout=PIPE, text=True)
-    try:
+    with sam_world() as adres:
         p = b.new_page(viewport={'width': 1366, 'height': 768})
         p.on('pageerror', lambda e: wady.append('World: ' + str(e)[:200]))
-        p.goto('http://127.0.0.1:' + s.stdout.readline().strip() + '/world/index.html')
-        expect(p.locator('#start')).to_be_enabled(timeout=60000)
-        p.locator('#grafika').select_option('Low')
-        nazwy = p.locator('#szlak option').all_inner_texts()
-        assert len(nazwy) == 6, nazwy
-        for i, n in enumerate(nazwy):
+        p.goto(adres)
+        for i, n in enumerate(srodowiska(p)):
             p.locator('#szlak').select_option(index=i)
             p.locator('#tryb').select_option('trening')
             p.locator('#naped').select_option('symulator')
             p.locator('#start').click()
-            p.wait_for_timeout(6500)
+            p.wait_for_timeout(9000)
             if p.locator('canvas').get_attribute('data-pauza'):
                 p.locator('#pauza').click()
                 p.wait_for_timeout(1500)
@@ -228,9 +261,6 @@ def jezioro(b, ujecie, tylko):
             p.locator('#stop').click()
             p.wait_for_timeout(400)
         p.close()
-    finally:
-        s.stdin.close()
-        s.wait(timeout=20)
 
 if __name__ == '__main__':
     main()

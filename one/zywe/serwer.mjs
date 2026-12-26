@@ -24,6 +24,7 @@ import {pakietyOrganizacji} from '../convergence/pakiety.mjs'
 import {daneOsobowe} from '../convergence/dane-osobowe.mjs'
 import {odlozOdwolanie,zegarekIntervals} from '../convergence/intervals.mjs'
 import {nowySekret,totp,wydawcaProbny} from '../convergence/wydawca-probny.mjs'
+import {dokumenty} from '../convergence/dokumenty.mjs'
 
 // Ten sam dziennik błędów co na serwerze, w katalogu laboratorium.
 export const dziennikBledow=katalog=>diagnostyka({katalog:join(katalog,'diagnostyka'),wydanie:wydanieLaboratorium()})
@@ -56,7 +57,8 @@ export async function otworz(katalog,konta,{budowa=false,ruch=false,zegarek=null
   const wspolna=tozsamosc(g,dane,{beta:'Laboratorium',osobyProbne:budowa?null:osobyProbne,numer:przydzialProfili(heritage),wygaszanie:wygaszanie(),
     osobowe:daneOsobowe(g,{pliki,przedUsunieciem:k=>{http?.wnetrze.ulica?.przedUsunieciem(k);return zegarek&&odlozOdwolanie(pliki.klub,zegarek.klucz,k)}}),
     pakiety:pakietyOrganizacji(heritage,dane.katalog),uwierzytelnienie:sesje(g,{dostawcy:[...(testowy?[testowy]:[]),dostawca],laboratorium:true})})
-  wspolna.publiczne=publiczne({podglad:true})
+  // Zasady są tu do przeczytania jako projekty, z miejscami do uzupełnienia. Nikt ich nie przyjmuje, bo nie są jeszcze zatwierdzone.
+  wspolna.publiczne=publiczne({podglad:true,zasady:dokumenty()})
   const bledy=dziennikBledow(katalog)
   http=serwer(zapis,serie,undefined,undefined,uslugi,null,heritage,wspolna,null,{ulica:ulica&&{opis:ulica,znak},diagnostyka:bledy})
   http.listen(port,'127.0.0.1')

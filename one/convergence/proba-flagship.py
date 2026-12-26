@@ -48,6 +48,8 @@ def przejdz(p, kto):
         assert 'Nie udało się odczytać' not in tekst and 'nie ma dostępu' not in tekst, (kto, n, tekst[:300])
         ucieta = p.evaluate("[...document.querySelectorAll('.studio-miary strong')].filter(e=>e.scrollWidth>e.clientWidth+1).map(e=>e.textContent)")
         assert not ucieta, (kto, n, 'ucięte liczby', ucieta)
+        gdzie = p.evaluate("()=>{const b=document.querySelector('.studio-menu [aria-current]').getBoundingClientRect(),m=document.querySelector('.studio-menu').getBoundingClientRect();return [b.top>=m.top-1&&b.bottom<=innerHeight,b.left>=-1&&b.right<=innerWidth+1]}")
+        assert all(gdzie), (kto, n, 'wybrany ekran zaznaczony poza oknem', gdzie)
         foto(p, kto + '-' + re.sub(r'\W+', '-', n.lower()))
     najwolniejsze = sorted(czasy.items(), key=lambda x: -x[1])[:3]
     print(kto, len(czasy), 'ekranów, najwolniejsze:', najwolniejsze)
@@ -68,6 +70,9 @@ def main():
                 url = re.match(r'http://127\.0\.0\.1:\d+', wydruk[-1] if wydruk else '')
                 assert url, wydruk[-20:]
                 url = url.group(0)
+                # Budowa klubu idzie prawdziwymi poleceniami. Odmowa znaczy, że klub powstał bez czegoś, co miał mieć. Wolno odmówić tylko zajętej maszyny.
+                odmowy = [x for x in wydruk if re.search(r'→ \d', x) and not x.endswith('przydzielTrening → 409')]
+                assert not odmowy, odmowy
                 with sync_playwright() as pw:
                     b = pw.chromium.launch(headless=True, executable_path=os.getenv('BM_CHROMIUM') or None)
                     try:

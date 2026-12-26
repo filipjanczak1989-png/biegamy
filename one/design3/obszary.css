@@ -23,10 +23,14 @@
 :root:has(#ds-jasny:checked) .studio-pokaz:fullscreen{color-scheme:dark;--czern:#07080a;--papier:#101014;--papier2:#1c1f25;--linia:#33343a;--tekst:#c3c6cf;--ds-ink:#fbf8ef;--ds-pop:#ffa06d;color:#fbf8ef}
 :root:has(#ds-jasny:checked) .studio-os .studio-menu button[aria-current]{background:var(--papier);box-shadow:inset 4px 0 var(--marka,var(--ds-mark))}
 :root:has(#ds-jasny:checked) .znak{background:var(--papier2);color:var(--tekst)}
+/* Zdjęcie pod napisem zostaje ciemne w obu motywach, więc napis zostaje jasny. Zdobyta odznaka stoi na jasnej karcie jak reszta kolekcji. */
+:root:has(#ds-jasny:checked) body main .s4-podium :is(h2,p,small,label){color:#fff}
+:root:has(#ds-jasny:checked) main[data-ekran=Odznaki]>.kolekcja article:has(details){background:linear-gradient(#ffe7cb,var(--papier) 170px);border-top-color:#b5651d}
+:root:has(#ds-jasny:checked) main .sig-wizytowka .sig-relacje{color:var(--tekst)!important}
 :root:has(#ds-jasny:checked) .tak.znak{color:#085831;background:#dbf8e6}
 :root:has(#ds-jasny:checked) a.sig-przycisk{color:var(--ds-ink)!important}
 @media(min-width:950px){
- :root .studio-menu{max-height:calc(100dvh - 45px);overflow:auto;padding:5px}
+ :root .studio-menu{max-height:calc(100dvh - var(--pod-naglowkiem,33px) - 12px);overflow:auto;padding:5px}
 }
 @media(min-height:1500px) and (orientation:portrait),(min-width:1800px){
  :root main .studio-ekran{font-size:19px}

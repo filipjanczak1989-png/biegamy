@@ -122,7 +122,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
   const wyglad=process.env.BM_POSTAC&&(!tozsamosc||tozsamosc.laboratorium)?paczkaPostaci(process.env.BM_POSTAC,{proba:true}):paczkaPostaci()
   const PORTRETY=['/media/czeslaw.webp','/world/wieslaw.webp']
   // Strony publiczne czyta się bez konta i bez skryptów. Gospodarz podaje adres serwisu i to, czy wolno go indeksować.
-  const publicznie=tozsamosc?.publiczne??publiczne({podglad:!tozsamosc||tozsamosc.laboratorium})
+  const publicznie=tozsamosc?.publiczne??publiczne({podglad:!tozsamosc||tozsamosc.laboratorium,zasady:tozsamosc?.dokumenty??null})
   // Numer wydania liczy się z tego, co serwer wysyła przeglądarce. Po nim strona otwarta przed aktualizacją pozna, że jest starsza.
   const tresc=f=>{try{return readFileSync(new URL(f,import.meta.url))}catch{return ''}}
   tozsamosc?.aplikacja?.przygotuj({tresci:()=>[moduly.zamkniete.join('|'),wyglad.wydanie??'',...[...new Set(['odznaki.mjs',...pliki.values(),...strony.values()])].sort().map(tresc),...publicznie.arkusze()],powiadomienia:uslugi.telefon?tresc('powiadomienia-sw.js').toString():''})

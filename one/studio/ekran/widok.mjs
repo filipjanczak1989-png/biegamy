@@ -87,7 +87,10 @@ export async function studioOs(panel,{operator=false}={}){
     root.replaceChildren(rama)
     root.dataset.ekran='Studio OS'
     root.classList.add('studio-pelny')
-    menu.querySelector('[aria-current]')?.scrollIntoView({block:'nearest',inline:'center'})
+    // Menu zaczyna się pod nagłówkiem, więc ma się też skończyć przed dołem okna. Inaczej ekran z końca listy byłby zaznaczony poza oknem.
+    menu.style.setProperty('--pod-naglowkiem',Math.round(ekran.getBoundingClientRect().top+scrollY)+'px')
+    const ramka=menu.getBoundingClientRect(),wybrany=menu.querySelector('[aria-current]')?.getBoundingClientRect()
+    if(wybrany)menu.scrollBy(wybrany.left-ramka.left-(ramka.width-wybrany.width)/2,wybrany.top-ramka.top-(ramka.height-wybrany.height)/2)
     if(nowy===null)scrollTo(0,0)
   }
   sygnal.addEventListener('abort',()=>root.classList.remove('studio-pelny'),{once:true})

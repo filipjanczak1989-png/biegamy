@@ -970,7 +970,7 @@ Biegu na żywo przez internet One jeszcze nie ma. W World pobiegniesz z duchem a
 
 **380. Mam słaby komputer, jaki profil wybrać?**
 
-W World ustaw „Grafika” na Potato, to najlżejszy profil. Gra w oknie zamiast na pełnym ekranie też pomaga.
+W World ustaw „Grafika” na „Najlżejsza”. Gra w oknie zamiast na pełnym ekranie też pomaga.
 
 ## miasto
 

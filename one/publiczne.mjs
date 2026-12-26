@@ -96,7 +96,8 @@ const ARKUSZ=/\.(css|mjs)$/
 const TYP={mjs:'text/javascript;charset=utf-8',webp:'image/webp',png:'image/png',css:'text/css;charset=utf-8',ttf:'font/ttf',jpg:'image/jpeg',txt:'text/plain;charset=utf-8',xml:'application/xml;charset=utf-8'}
 
 // podglad: pokazuje oznaczone miejsca na materiały. adres: publiczny adres serwisu, potrzebny do danych udostępniania. indeksuj: zgoda na wyszukiwarki.
-export function publiczne({podglad=true,adres='',indeksuj=false,katalog=WZORZEC}={}){
+// zasady: regulamin i polityka prywatności (convergence/dokumenty.mjs). Bez nich stopka ich nie obiecuje, bo odnośnik prowadziłby donikąd.
+export function publiczne({podglad=true,adres='',indeksuj=false,katalog=WZORZEC,zasady=null}={}){
   if(adres&&!/^https:\/\/[a-z0-9.-]+$/.test(adres))throw Error('Adres serwisu to samo https:// i domena, bez ukośnika na końcu.')
   const pamiec=new Map(),pliki=new Map([['/publiczne.css','publiczne.css'],['/media/logo.webp','media/logo.webp'],['/media/ikona.png','../favicon-32.png'],['/media/udostepnianie.jpg','../og-image.jpg']])
   // Wyłącznie wskazane zasoby warstwy prezentacji. Brak odczytu dowolnych ścieżek.
@@ -172,7 +173,7 @@ ${adres?`<link rel="canonical" href="${url}">\n<meta property="og:url" content="
 ${widoczne.map(b=>`<section class="blok ${b.blok}"${b.id?` id="${e(b.id)}"`:''}>${BLOKI[b.blok](b,b.blok==='profile'?wizytowki():null)}</section>`).join('\n')}
 </main>
 <footer class="stopka"><div>${STOPKA.map(([nazwa,l])=>`<nav aria-label="${nazwa}"><b>${nazwa}</b>${l.map(x=>link(x,n)).join('')}</nav>`).join('')}
-<nav aria-label="Zasady"><b>Zasady</b><a href="/regulamin">Regulamin</a><a href="/prywatnosc">Polityka prywatności</a><a href="/ograniczenia">Co działa w Becie</a></nav></div>
+<nav aria-label="Zasady"><b>Zasady</b>${zasady?'<a href="/regulamin">Regulamin</a><a href="/prywatnosc">Polityka prywatności</a>':''}<a href="/ograniczenia">Co działa w Becie</a></nav></div>
 <p>BiegaMy. Biegamy razem.</p></footer>
 </body>
 </html>
@@ -187,6 +188,8 @@ ${widoczne.map(b=>`<section class="blok ${b.blok}"${b.id?` id="${e(b.id)}"`:''}>
     miejsca:()=>[...STRONY,...wizytowki().map(p=>'profile/'+p.id)].flatMap(n=>wczytaj(n).bloki.filter(b=>b.blok==='miejsce').map(b=>n+': '+b.co)),
     plik(url){
       if(adresy.has(url))return {typ:'text/html;charset=utf-8',tresc:strona(adresy.get(url))}
+      const zasada=zasady?.strona(url)
+      if(zasada)return {typ:'text/html;charset=utf-8',tresc:zasada}
       const id=/^\/trenerzy\/([a-z0-9-]+)$/.exec(url)?.[1]
       if(id)return wizytowki().some(p=>p.id===id)?{typ:'text/html;charset=utf-8',tresc:strona('profile/'+id)}:null
       if(url==='/robots.txt')return {typ:TYP.txt,tresc:indeksuj?'User-agent: *\n'+STRONY.map(n=>'Allow: '+adresStrony(n)+'$').join('\n')+'\nAllow: /trenerzy/\nAllow: /media/\nAllow: /publiczne.css\nAllow: /fonty/\nDisallow: /\n'+(adres?'Sitemap: '+adres+'/sitemap.xml\n':''):'User-agent: *\nDisallow: /\n'}
