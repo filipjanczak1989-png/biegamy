@@ -14,6 +14,8 @@ import {fileURLToPath} from 'node:url'
 // Dokładne wersje złożone w tym checkpoincie. `obcy` nie może znaleźć się w historii: to pierwszy własny
 // commit gałęzi Cloud Lab, więc kontrola obejmuje każdy jej późniejszy stan.
 export const ZRODLA=[
+  {nazwa:"Identity V",galaz:"codex/astra-biegamy-identity",sha:"b074d004c246dd66250c04da7d12c912afd22a98"},
+  {nazwa:"Poprawki po GC II",galaz:"codex/one-gc2-poprawki",sha:"b53c478724e3764693badb96754fb8bc6fa7998c"},
   {nazwa:"Mirror M4",galaz:"codex/human-performance-lab",sha:"71c6447b602d1566d2ee1da1bf76b42f46f8357d"},
   {nazwa:"Soul III",galaz:"codex/astra-biegamy-soul",sha:"9b6b0b3788b65d94b22d8aa36e54d83a9b1955ce"},
   {nazwa:"M3 i stadion S7, PostgreSQL w laboratorium",galaz:"codex/human-performance-lab",sha:"72a124e7745ac910e4bd458814a0f1ac17bbfe63"},
