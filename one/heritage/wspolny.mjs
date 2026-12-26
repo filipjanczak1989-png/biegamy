@@ -270,8 +270,19 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
   }
   if(typ==='Miasto Dobra'){
     const m=await czytaj('akcje')
+    const {atlas}=await import('../miasto/atlas.mjs')
+    const makieta=atlas(root,m)
     if(m.udzial){
-      await zywaUlica(m,{root,el,przycisk,api,dalej})
+      const kontrola=el(root,'details')
+      el(kontrola,'summary','Udział w inicjatywie, moje biegi i widok ulicy')
+      const przejdz=el(makieta,'button','Przejdź do inicjatywy')
+      przejdz.type='button'
+      przejdz.onclick=()=>{
+        kontrola.open=true
+        kontrola.firstChild.focus()
+        kontrola.scrollIntoView({block:'start'})
+      }
+      await zywaUlica(m,{root:kontrola,el,przycisk,api,dalej})
       // Przy żywej ulicy przykłady, historia i zasady schodzą pod jedno rozwinięcie.
       root=el(root,'details','','um-reszta')
       el(root,'summary','Historia miasta, przykłady i odznaki')

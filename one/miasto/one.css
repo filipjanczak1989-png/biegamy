@@ -1,0 +1,30 @@
+:root .bm-atlas,:root .bm-skarb,:root .bm-toast{
+ --ds-ink:#fffaf0;--tekst:#e7edf3;--cichy:#c5d3d9;--ds-pop:#ff975f;--papier:#142332;--papier2:#243544;--linia:#536376;
+ background:radial-gradient(ellipse at 68% 0,#294351,transparent 58%),#0c1824;color:#fffaf0;color-scheme:dark;
+ padding:clamp(12px,2vw,32px);border:1px solid #495765;border-radius:20px;overflow:hidden;
+ margin:14px auto;max-width:1280px;min-width:0;box-sizing:border-box
+}
+:root :is(.bm-atlas,.bm-skarb,.bm-toast) :is(h2,h3,p,strong,span,label,summary){color:#fffaf0}
+:root :is(.bm-atlas,.bm-skarb,.bm-toast)>small{color:#ffad78;letter-spacing:.065em;font-weight:700}
+:root :is(.bm-atlas,.bm-skarb,.bm-toast) h2{font:400 clamp(36px,5vw,78px)/1 var(--naglowek);text-transform:uppercase;letter-spacing:.012em;margin:.2em 0}
+:root .bm-atlas .bm-rama{position:relative;margin:15px 0}
+:root .bm-rama canvas{display:block;width:100%;height:auto;aspect-ratio:1280/740;touch-action:none;cursor:grab;border-radius:14px}
+:root .bm-narz,:root .bm-metry,:root .bm-opcje,:root .bm-akcje{display:flex;flex-wrap:wrap;gap:8px;align-items:end}
+:root .bm-narz{position:absolute;top:10px;left:10px}
+:root .bm-metry{gap:10px 24px;font-variant-numeric:tabular-nums}
+:root .bm-metry strong:last-child{color:#ffad78}
+:root :is(.bm-atlas,.bm-skarb,.bm-toast) :is(button,select,summary),:root .bm-druk a{
+ background:#192c3c;color:#fffaf0;border:1px solid #7e94a5;min-height:44px;min-width:44px;padding:10px 14px;border-radius:12px;max-width:100%;box-sizing:border-box;cursor:pointer;font:600 15px/1.35 Arial,sans-serif
+}
+:root .bm-opcje label{flex:1 1 155px;min-width:0}
+:root .bm-opcje select{display:block;width:100%;margin-top:5px}
+:root :is(.bm-skarb,.bm-atlas,.bm-toast,.bm-druk) details,:root .bm-druk{background:transparent;padding:4px 0;border:none;color:inherit;min-width:0}
+:root :is(.bm-atlas,.bm-skarb,.bm-toast,.bm-druk) :focus-visible{outline:3px solid #ff9857;outline-offset:2px}
+:root .bm-druk label{display:block;margin:10px 0}
+:root .bm-druk canvas{width:100%;max-width:460px;height:auto;display:block;margin:16px auto}
+:root .bm-druk a{display:inline-block}
+:root .bm-spis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(204px,100%),1fr));gap:12px;margin:12px 0}
+@media(max-width:640px){
+ :root .bm-narz{position:static;margin-top:8px}
+ :root .bm-opcje label{flex-basis:125px}
+}
