@@ -4,7 +4,7 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {setTimeout as wait} from 'node:timers/promises'
 import assert from 'node:assert/strict'
-const czat=rozmowa(mkdtempSync(join(tmpdir(),'glos-test-')),false)
+const czat=rozmowa(mkdtempSync(join(tmpdir(),'glos-test-')),true)
 try{
 const {js,cdp,czekaj}=await czat.otworz()
 await wait(1500)
@@ -45,4 +45,19 @@ await czekaj(()=>js("!document.querySelector('[inert]')&&proba.mowy.length===2")
 console.log('One',await js("[proba.mowy[1],document.querySelector('.wi-audio').dataset.odpowiedzMs]"))
 assert.match(await js('proba.mowy[1][0]'),/osiem kilometrów/)
 await js('proba.u.onend()')
+const klik=t=>js("[...document.querySelectorAll('.wi-audio button')].find(x=>x.textContent.includes("+JSON.stringify(t)+")).click()")
+await klik('Sprawdź pakiet')
+await czekaj(()=>js("[...document.querySelectorAll('.wi-audio button')].some(x=>x.textContent.includes('NA ŻYWO')&&!x.disabled)"))
+await klik('NA ŻYWO')
+await czekaj(()=>js('proba.track===1&&!!proba.stt'))
+assert.equal(await js('proba.stt.processLocally'),true)
+await js("proba.pierwszy=proba.stt;proba.stt.onresult({resultIndex:0,results:[{0:{transcript:'Co mam jutro w planie?'},isFinal:true}]});proba.stt.onend()")
+await czekaj(()=>js('proba.mowy.length===3'))
+assert.equal(await js('proba.mowy[2][1]'),0)
+await js('proba.u.onend()')
+await czekaj(()=>js('proba.stt!==proba.pierwszy&&proba.track===1'))
+await js("proba.stt.onerror({error:'not-allowed'});proba.stt.onend()")
+await wait(850)
+assert.equal(await js('proba.track'),0)
+console.log('STT/TTS symulowane · dwie tury, brak nasłuchu przy syntezie, odmowa zwalnia tor')
 }finally{await czat.zatrzymaj()}

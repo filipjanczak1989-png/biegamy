@@ -22,19 +22,25 @@ function widok(s){
   $('wieslaw').textContent=s.czat?'Wróć do rozmowy ↗':'Eksperyment · głos'
   $('info-czat').textContent=live||s.flagship?'Zatrzymaj aktywne studio, aby otworzyć osobny scenariusz.':'Enter wysyła, Shift + Enter zaczyna nowy wiersz. Po zamknięciu okna kolejny start przywróci pierwotny plan.'
   $('nowa-rozmowa').hidden=$('stop-rozmowa').hidden=!s.czat
-  $('etykieta').textContent=nowe?'BiegaMy One — najnowsze wydanie laboratoryjne':'Poprzednie stabilne wydanie · laboratorium'
+  $('etykieta').textContent=nowe?'BiegaMy One — nominacja lokalna':'Poprzednie stabilne wydanie · laboratorium'
   $('poprzednie').hidden=s.czat||live||s.flagship||!o.poprzedni||!nowe
   $('poprzednie').textContent=nowe?'Poprzednie stabilne wydanie':'Wróć do najnowszego One'
   const m=o.manifest,k=s.wspolne.klient,h=o.siec
-  $('dowod').textContent=s.czat?'🟠 Oddzielna rozmowa · 49252d1d':s.flagship?'🟠 Flagship · 53731dd5':live?(k?.sha===o.sha?'🟢 Serwer i Chrome · zgodny moduł wejścia '+k.sha.slice(0,8):'🔵 Trwa sprawdzanie okna'):'Zainstalowane · '+o.gotowe.map(x=>x.slice(0,8)).join(' / ')
+  $('dowod').textContent=s.gc.live?'GC III · '+s.gc.sha.slice(0,8):s.mirror?'Visual Mirror M1 · bez zapisu':s.czat?'🟠 Oddzielna rozmowa · 49252d1d':s.flagship?'🟠 Flagship · 53731dd5':live?(k?.sha===o.sha?'🟢 Serwer i Chrome · zgodny moduł wejścia '+k.sha.slice(0,8):'🔵 Trwa sprawdzanie okna'):'Zainstalowane · '+o.gotowe.map(x=>x.slice(0,8)).join(' / ')
   $('aktualizuj-start').hidden=nowe||s.czat||live||s.flagship
-  $('online').textContent=(nowe?'Nominacja lokalna ':'🟡 Dostępne wydanie ')+m.sha.slice(0,8)+' · '+o.info
-  $('pochodzenie').textContent=[m.numer,m.integrator,m.data+' · Node '+m.node,'Zatwierdzono lokalnie '+m.sha,'GitHub '+(h?h.droga+' · '+h.sha+' · '+data(h.czas):'brak odczytu'),h?.roznica!=null?'Od wybranej wersji do GitHub · '+h.roznica+' zmian':'',h?.zmiany,'Bramki nominacji · '+Object.keys(m.kontrole).join(', ')+' · sprawdzone przy odbiorze',k?'Chrome · '+data(k.czas)+' · SW '+(k.sw?'aktywny':'nieaktywny')+' · SHA-256 modułu '+k.modul:'',m.baza,m.ograniczenia].filter(Boolean).join('\n')
+  $('online').textContent=(nowe?'Nominacja lokalna ':'🟡 Dostępne wydanie ')+m.sha.slice(0,8)+' · '+o.info+' '+s.plan.faza+(h?.roznica!=null?' · '+h.roznica+' zmian do gałęzi rozwojowej':'')
+  $('pochodzenie').textContent=[m.numer,'Moduły nominacji · '+m.moduly.join(', '),m.integrator,m.data+' · Node '+m.node,'Zatwierdzono lokalnie '+m.sha,'GitHub '+(h?h.droga+' · '+h.sha+' · '+data(h.czas):'brak odczytu'),h?.roznica!=null?'Od wybranej wersji do GitHub · '+h.roznica+' zmian':'',h?.zmiany,'Bramki nominacji · '+Object.keys(m.kontrole).join(', ')+' · sprawdzone przy odbiorze',k?'Chrome · '+data(k.czas)+' · SW '+(k.sw?'aktywny':'nieaktywny')+' · SHA-256 modułu '+k.modul:'',m.baza,m.ograniczenia].filter(Boolean).join('\n')
   $('jezioro').hidden=$('silownia').hidden=$('rozmowa').hidden=s.czat||!nowe||live||s.flagship
   $('flagship').hidden=s.czat||live||!s.klubGotowy||!o.gotowe.includes(o.lista[0].sha)
   $('flagship').textContent=s.flagship?'Wróć do Flagship Studio':'Flagship Studio · 53731dd5'
   $('stop-klub').hidden=!s.flagship
-  $('wspolne').hidden=s.czat||s.flagship
+  $('mirror-m1').hidden=live||s.czat||s.flagship||s.gc.live
+  $('stop-m1').hidden=!s.mirror
+  $('gc').hidden=s.mirror||live||s.czat||s.flagship
+  $('gc').textContent=s.gc.live?'Wróć do GC III':'Otwórz GC III'
+  $('stop-gc').hidden=!s.gc.live
+  $('gc-opis').textContent=s.gc.sha.slice(0,8)+(s.gc.live&&s.gc.klient?.sha===s.gc.sha?' · klient i serwer zgodne':' · osobne dane · M1, stadion S6, odznaki i ulice · 3 kontrole GitHub OK')+(live||s.czat||s.flagship?' · najpierw zakończ aktywną sesję':'')
+  $('wspolne').hidden=s.mirror||s.gc.live||s.czat||s.flagship
   $('pomiar').hidden=!live
   $('fps').textContent=s.metryka
   $('serwer').textContent=s.czat?'Wiesław czeka na pytanie':s.flagship?'Flagship Studio działa':live?'One działa':'One zatrzymane'
@@ -55,7 +61,7 @@ function widok(s){
   $('wspolne').textContent=s.wspolne.dziala?'Wróć do BiegaMy One ↗':'🟠 URUCHOM BIEGAMY ONE'
   $('info-wspolne').textContent='Studio, ludzie i dziesięć tygodni historii. Dane zmyślone · wydanie '+s.wspolne.sha.slice(0,8)+(s.wspolne.dziala?(s.wspolne.zegarek?' · symulator zegarka':' · bez symulatora zegarka'):'')
   $('info-wspolne').title=s.wspolne.sha
-  $('wejscia').hidden=s.czat||s.wspolne.dziala||s.flagship
+  $('wejscia').hidden=s.gc.live||s.czat||s.wspolne.dziala||s.flagship
   $('studio-opis').textContent=s.wspolne.dziala?'Sesja trwa. Wróć do wspólnego wydania. Właściciel ma dostęp do recepcji, stanowisk i podcastu. Zawodnik znajdzie trenera w Laboratorium.':'Wybierz ekran startowy wspólnego wydania. Next używa danych przykładowych.'
   $('world2').textContent=s.world2.dziala?'Wróć do World 2.0 ↗':'Uruchom World 2.0 ↗'
   $('info-world2').textContent='Sterowanie W i + / − · tylko symulacja · '+s.world2.sha.slice(0,8)
@@ -76,7 +82,10 @@ function widok(s){
   $('lab').textContent='Dane syntetyczne. Kandydat przed odbiorem Bety.'+(s.rc2.dziala?(s.rc2.zegarek?' Zegarek symulowany.':' Port 8191 zajęty. Symulator zegarka niedostępny.'):'')
   $('lab').title=s.rc2.sha
   const live=s.aktywny==='kopia',p=s.katalog[live?'live':'one'],b=s.wyniki[s.aktywny]
-  $('status').textContent='Centrum online · One '+(s.czat?'rozmowa działa':s.flagship?'Flagship działa':s.wspolne.dziala?'działa':'zatrzymane')
+  if(s.gc.live||s.mirror){
+    for(const id of ['flagship','jezioro','silownia','rozmowa','wieslaw','poprzednie','aktualizuj-start','wybierz','przygotuj','powrot'])if($(id))$(id).hidden=true
+  }
+  $('status').textContent='Centrum online · One '+(s.mirror?'M1 działa':s.gc.live?'GC III działa':s.czat?'rozmowa działa':s.flagship?'Flagship działa':s.wspolne.dziala?'działa':'zatrzymane')
   $('status').className=''
   $('nazwa').textContent=p.nazwa
   $('opis').textContent='PWA '+p.id+' · '+p.sha.slice(0,8)+'\n'
@@ -118,6 +127,8 @@ function widok(s){
 }
 async function wykonaj(akcja,cicho=false){
   if(wTrakcie)return
+  if(akcja==='stop-m1'&&!confirm('Zakończyć symulację lustra M1?'))return
+  if(akcja==='stop-gc'&&!confirm('Zakończyć GC III? Najpierw zapisz zmiany i zakończ trening.'))return
   if(akcja==='zatwierdz'&&!confirm('Czy kopia Live przeszła Twój odbiór? One otworzy dziennik Live. Dotychczasowy dziennik pozostanie w One Demo.'))return
   const msg=$('komunikat')
   wTrakcie=true

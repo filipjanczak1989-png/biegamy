@@ -4,7 +4,7 @@ import {createInterface} from 'node:readline'
 import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {setTimeout as wait} from 'node:timers/promises'
-import {przegladarka,sprawdz} from './rc2.mjs'
+import {kandydatSha,przegladarka,sprawdz} from './rc2.mjs'
 export const wersjaWieslawa='49252d1d0baaf8d8f57d149c9cf146ba3ffc71be'
 const cwd=fileURLToPath(new URL('../../../wieslaw-664a333e/',import.meta.url))
 // Ten sam scenariusz co laboratorium.mjs. Zamiast Ctrl+C zakończenie przez EOF własnego procesu.
@@ -22,7 +22,9 @@ test('Laboratorium',async t=>{
   console.log(x.s.adres()+'/')
   await koniec
 })`
-export function rozmowa(profil,test=false){
+export function rozmowa(profil,test=false,mirror=false){
+  const katalog=mirror?fileURLToPath(new URL('../../../wspolne-'+kandydatSha.slice(0,8)+'/',import.meta.url)):cwd
+  const lustro="process.stdin.once('end',()=>process.exit(0));process.stdin.resume();await import('./one/mirror/serwer.mjs')"
   let proces,okno
   async function zatrzymaj(){
     if(okno)await okno.cdp('Browser.close',{},null).catch(()=>{})
@@ -33,10 +35,10 @@ export function rozmowa(profil,test=false){
   async function otworz(){
     if(okno){await okno.cdp('Page.bringToFront');return okno}
     if(proces||process.versions.node!=='24.12.0')throw Error('Sprawdź laboratorium')
-    await sprawdz(cwd,wersjaWieslawa)
+    await sprawdz(katalog,mirror?kandydatSha:wersjaWieslawa)
     const env={...process.env,NODE_OPTIONS:'',NODE_PATH:'',TZ:'Europe/Warsaw'}
     for(const k of Object.keys(env))if(/^BM_/i.test(k))delete env[k]
-    const node=spawn(process.execPath,['--no-warnings','--input-type=module','-e',scena],{env,cwd,windowsHide:true,stdio:['pipe','pipe','pipe']})
+    const node=spawn(process.execPath,['--no-warnings','--input-type=module','-e',mirror?lustro:scena],{env,cwd:katalog,windowsHide:true,stdio:['pipe','pipe','pipe']})
     proces=node
     node.stdin.on('error',()=>{})
     node.stderr.resume()
@@ -52,12 +54,16 @@ export function rozmowa(profil,test=false){
         const blad=()=>{clearTimeout(timer);fail(Error('Start laboratorium'))}
         node.once('error',blad);node.once('close',blad)
         createInterface({input:node.stdout}).on('line',l=>{
-          if(/^http:\/\/127\.0\.0\.1:\d+\/$/.test(l)){clearTimeout(timer);ok(l)}
+          if(mirror?/^http:\/\/127\.0\.0\.1:\d+\/#[0-9a-f-]{36}$/.test(l):/^http:\/\/127\.0\.0\.1:\d+\/$/.test(l)){clearTimeout(timer);ok(l)}
         })
       })
-      const w=przegladarka(join(profil,'BiegaMy-Delivery','wieslaw-664a333e-chrome'),test,adres)
+      const w=przegladarka(join(profil,'BiegaMy-Delivery',mirror?'mirror-m1-chrome':'wieslaw-664a333e-chrome'),test,adres)
       okno=w
       w.chrome.once('close',()=>{if(okno===w)okno=null;node.stdin.end()})
+      if(mirror){
+        await w.wejscie('mirror')
+        return w
+      }
       await w.wejscie(true)
       if(!await w.js(`(()=>{if(location.href!==${JSON.stringify(adres)})return false
         const b=[...document.querySelectorAll('.konta button')].find(x=>x.textContent.includes('Zawodnik 02'))

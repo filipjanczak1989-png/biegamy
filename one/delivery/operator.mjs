@@ -62,6 +62,7 @@ export function operator(profil,lista=wydania,kontrola=async sha=>sprawdz(katalo
     mkdirSync(dir,{recursive:true})
     const tmp=path+'.'+process.pid+'.'+Date.now()
     writeFileSync(tmp,JSON.stringify(nowy),{flag:'wx',flush:true})
+    if(existsSync(path))writeFileSync(path+'.'+stan.rev+'.'+Date.now()+'.bak',readFileSync(path),{flag:'wx',flush:true})
     renameSync(tmp,path)
     stan=nowy
   }
@@ -73,18 +74,21 @@ export function operator(profil,lista=wydania,kontrola=async sha=>sprawdz(katalo
       if(wToku)return
       wToku=true
       try{
-        const nastepna='codex/astra-grand-convergence-iii'
-        const refs=await wykonaj(repo,'git',['ls-remote',url,'refs/heads/'+branch,'refs/heads/'+nastepna],18000)
+        const linia='codex/astra-grand-convergence-'
+        const refs=await wykonaj(repo,'git',['ls-remote',url,'refs/heads/'+branch,'refs/heads/'+linia+'*'],18000)
         const glowy=new Map(refs.split('\n').map(l=>l.trim().split(/\s+/).reverse()))
-        const droga=glowy.has('refs/heads/'+nastepna)?nastepna:branch
+        const droga=['x','ix','viii','vii','vi','v','iv','iii'].map(n=>linia+n).find(b=>glowy.has('refs/heads/'+b))??branch
         const sha=glowy.get('refs/heads/'+droga)
         if(!/^[a-f0-9]{40}$/.test(sha))throw Error('Brak gałęzi')
         siec={sha,droga,czas:Date.now(),od:stan.sha}
         try{
           const zakres=stan.sha+'..'+sha
+          try{await wykonaj(repo,'git',['cat-file','-e',sha+'^{commit}'])}
+          catch{await wykonaj(repo,'git',['fetch','--no-tags','--no-recurse-submodules','--no-write-fetch-head',url,sha])}
+          await wykonaj(repo,'git',['merge-base','--is-ancestor',stan.sha,sha])
           siec.roznica=Number(await wykonaj(repo,'git',['rev-list','--count',zakres]))
           siec.zmiany=await wykonaj(repo,'git',['log','-8','--format=%h %s',zakres])
-        }catch{/* Nie pobieraj nieznanego kodu podczas odczytu. */}
+        }catch{/* Brak wiarygodnego porównania. Nigdy nie przełączaj na HEAD gałęzi. */}
         info=sha===wspolneSha?'GitHub zgodny z nominacją.':'🔵 Wersja rozwojowa '+sha.slice(0,8)+' czeka na nominację.'
       }catch{info='⚪ Brak połączenia z GitHubem. Zachowano wybór lokalny.';siec=null;throw Error('GitHub')}
       finally{wToku=false}

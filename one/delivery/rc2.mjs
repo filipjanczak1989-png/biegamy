@@ -11,6 +11,7 @@ export const worldSha='c00d8326e68544cc50f4811eabca2ad1615c21a9'
 // Wspólne wydania One: bieżące i poprzednie, zamrożone do odbioru. Katalog i profil Chrome mają w nazwie początek SHA, więc każde ma własne
 // studio, własnych ludzi i własne okno. Można je mieć otwarte naraz, a nowe nie dotyka danych poprzedniego.
 import {createHash} from 'node:crypto'
+export const kandydatSha='4e89195bc96ae61a6f89d89837ddc7d1c3727181'
 export const wspolneSha='ffaa4a8f127fcf67caa9add7e4b688ebece015dc'
 export const poprzednieSha='53731dd56ee90b3c89309cd3be11bf143a3f4ece'
 export const historyczneSha='11ab4418bb6c7429456e1543bd84a3d40f18633d'
@@ -103,11 +104,12 @@ export function przegladarka(profil,test,adres){
   // Wspólne wydanie zaczyna się od pytania „Kim dziś jesteś?”. Kodu i hasła nie ma: konta są zmyślone i działają tylko na tym komputerze.
   async function wejscie(czat=false){
     await czekaj(async()=>{
-      const strona=(await cdp('Target.getTargets',{},null)).targetInfos.find(t=>t.type==='page'&&t.url.startsWith(adres))
+      const strona=(await cdp('Target.getTargets',{},null)).targetInfos.find(t=>t.type==='page'&&t.url.startsWith(czat==='mirror'?adres.split('#')[0]:adres))
       if(!strona)return false
       sesja=(await cdp('Target.attachToTarget',{targetId:strona.targetId,flatten:true},null)).sessionId
       return true
     })
+    if(czat==='mirror')return czekaj(()=>js("!!document.querySelector('#tryb')?.textContent && !!document.querySelector('#kamera')"))
     await czekaj(()=>js(czat?"!!document.querySelector('.konta button')":"!!document.querySelector('.osoby article button')"))
   }
   async function osoba(nazwa,jako){
@@ -189,11 +191,11 @@ export function przegladarka(profil,test,adres){
 }
 export function laboratorium(profil,test=false,atleta=false,world=false){
   if(typeof world!=='boolean'||world&&atleta)throw Error('Wybierz jedno wydanie')
-  if(![false,true,'atleta2','atleta3','tydzien','rc3','wybor','wspolne','poprzednie','archiwum','flagship'].includes(atleta))throw Error('Nieznane wydanie')
-  const rc3=atleta==='rc3',wybor=atleta==='wybor',wspolne=['wspolne','poprzednie','archiwum','flagship'].includes(atleta)
+  if(![false,true,'atleta2','atleta3','tydzien','rc3','wybor','wspolne','poprzednie','archiwum','flagship','kandydat'].includes(atleta))throw Error('Nieznane wydanie')
+  const rc3=atleta==='rc3',wybor=atleta==='wybor',wspolne=['wspolne','poprzednie','archiwum','flagship','kandydat'].includes(atleta)
   // Duże studio to to samo wydanie z inną obsadą: własna baza, własny profil Chrome i własna blokada, więc może stać otwarte obok żywego.
   const flagship=atleta==='flagship'
-  const [shaOne,folderOne]=atleta==='archiwum'?[historyczneSha,'wspolne-11ab4418']:flagship||atleta==='poprzednie'?[poprzednieSha,poprzednieFolder]:[wspolneSha,wspolneFolder]
+  const [shaOne,folderOne]=atleta==='kandydat'?[kandydatSha,'wspolne-'+kandydatSha.slice(0,8)]:atleta==='archiwum'?[historyczneSha,'wspolne-11ab4418']:flagship||atleta==='poprzednie'?[poprzednieSha,poprzednieFolder]:[wspolneSha,wspolneFolder]
   const tydzien=atleta==='tydzien'
   const trzecia=atleta==='atleta3'
   const druga=atleta==='atleta2'
@@ -211,10 +213,10 @@ export function laboratorium(profil,test=false,atleta=false,world=false){
     const sciezka=join(dir,'one/convergence/centrum-'+(flagship?'flagship':'lokalne')+'.sqlite')
     const blokada=new DatabaseSync(sciezka)
     try{blokada.exec('BEGIN EXCLUSIVE')}catch{blokada.close();throw Error('Inne okno prowadzi RC2')}
-    zegarek=!flagship&&!wybor&&!rc3&&!tydzien&&!world&&!druga&&!trzecia&&await wolny()
+    zegarek=atleta!=='kandydat'&&!flagship&&!wybor&&!rc3&&!tydzien&&!world&&!druga&&!trzecia&&await wolny()
     // Wspólne wydanie to żywe studio. Za pierwszym razem buduje swoją historię, a potem dogania dni, w których było wyłączone.
     const node=spawn(process.execPath,[...(wspolne?['one/zywe/start.mjs',...(flagship?['--flagship']:[])]:['one/convergence/start.mjs','--demo']),...(zegarek?['--zegarek','--port-8191']:[])],{
-      cwd:dir,windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,...(!test||flagship||atleta==='poprzednie'?{BM_ZYWE:daneKlubu}:{}),TZ:'Europe/Warsaw',NODE_OPTIONS:'',NODE_PATH:''}})
+      cwd:dir,windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,BM_POSTAC:'',...(!test||atleta==='kandydat'||flagship||atleta==='poprzednie'?{BM_ZYWE:daneKlubu}:{}),TZ:'Europe/Warsaw',NODE_OPTIONS:'',NODE_PATH:''}})
     dziecko=node
     node.stderr.resume()
     node.stdin.on('error',()=>{})
