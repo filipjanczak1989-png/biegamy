@@ -14,6 +14,9 @@ export function dataZTekstu(t,dzis){
   if(/\bpojutrze\b/.test(t))return przesun(dzis,2)
   if(/\bjutro\b|\bjutrzejsz/.test(t))return przesun(dzis,1)
   if(/\bdzis\b|\bdzisiaj\b|\bdzisiejsz/.test(t))return dzis
+  const skrot={pon:'poniedzialek',wt:'wtorek',sr:'srode',czw:'czwartek',pt:'piatek',sob:'sobote',nd:'niedziele'}
+  const k=t.trim().replace(/[.?!]+$/,'')
+  if(Object.hasOwn(skrot,k))t=skrot[k]
   const d=DNI.find(([r])=>new RegExp('\\b'+r).test(t))
   if(!d)return null
   const teraz=new Date(dzis+'T12:00:00Z').getUTCDay()

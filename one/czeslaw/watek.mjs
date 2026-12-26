@@ -107,7 +107,7 @@ export const zdanieWatku=w=>!w?'':w.co==='plan'?' Ostatnio mówiliśmy o planie 
 // Decyzja o propozycji powiedziana słowami. Odrzucić wolno zdaniem, bo niczego nie zmienia. Zatwierdzić tylko przyciskiem.
 const CZEGO=[[/\bcel/,['cel-tygodnia']],[/\btrening|\bbieg|\bprzesu/,['przesun-trening','dodaj-trening','zlec-trening','zmien-dzien','zmien-dystans','zamien-trening','zamien-dni','usun-trening']],[/\bstart|\bzawod/,['dodaj-start','dodaj-zawody']],[/\bzajec|\bstanowisk|\brezerwac/,['zapisz-na-zajecia','rezerwuj-stanowisko','nowe-zajecia']],[/\bpamiet|\bpreferenc/,['zapamietaj']]]
 export function oPropozycji(kanon,czeka){
-  const t=plaski(kanon),odrzuc=/\bnie zatwierdz(am|aj)\b|\b(odrzuc|anuluj|wycofaj|cofnij|skasuj)\w*\b.*\bpropozycj/.test(t),pokaz=/\bpokaz\w*\b.*\b(zmian[eay]?|propozycj\w*)\b|\bco czeka na (moja |moje )?(decyzj|zatwierdz)/.test(t)
+  const t=plaski(kanon),odrzuc=/^jednak anuluj[.!]*$|\bnie zatwierdz(am|aj)\b|\b(odrzuc|anuluj|wycofaj|cofnij|skasuj)\w*\b.*\bpropozycj/.test(t),pokaz=/\bpokaz\w*\b.*\b(zmian[eay]?|propozycj\w*)\b|\bco czeka na (moja |moje )?(decyzj|zatwierdz)/.test(t)
   if(!odrzuc&&!pokaz)return null
   const rodzaj=CZEGO.find(([w])=>w.test(t))?.[1],l=rodzaj?czeka.filter(p=>rodzaj.includes(p.narzedzie)):czeka,opisy=l.map(p=>p.opis.replace(/\.$/,'')).join('; ')
   if(pokaz)return {tresc:l.length?'Czeka na Twoją decyzję: '+opisy+'. Zapis nastąpi dopiero, gdy zatwierdzisz.':'Nic teraz nie czeka na Twoją decyzję. Gdy przygotuję zmianę, najpierw zobaczysz ją tutaj, a zapis nastąpi dopiero po zatwierdzeniu.'}

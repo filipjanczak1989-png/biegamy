@@ -343,7 +343,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
           kontrola='Karta wiedzy z publikacjami'
           return {tresc:karta.tresc,zrodlo:'brak'}
         }
-        const prosto=!szkic&&!bol&&!wczesna&&!coPamieta&&!doPamieci&&cel===null?await wprost(T,oryginal,daj,{osobowosc:q.osobowosc,model:Boolean(o.cel&&brama&&router)}):null
+        const prosto=!szkic&&!bol&&!wczesna&&!coPamieta&&!doPamieci&&cel===null?await wprost(T,oryginal,daj,{prywatnie:osobiste&&powierzchnia==='one',osobowosc:q.osobowosc,model:Boolean(o.cel&&brama&&router)}):null
         // „Nie zatwierdzam”, „Anuluj propozycję”, „Pokaż zmianę”: decyzja o tym, co czeka, należy do osoby także w rozmowie. Tylko w jej oknie.
         const decyzja=!bol&&!wczesna&&!prosto&&o.dzialania&&osobiste?oPropozycji(T,prop.lista(k)):null
         if(decyzja?.odrzuc)prop.odrzuc(k,decyzja.odrzuc)
@@ -447,7 +447,10 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         const powrot=powierzchnia==='one'&&zKontekstem&&/^(no to |dobra,? |ok,? |a )?(wroc|wrocmy|cofnij sie|cofnijmy sie) do (poprzedniego|wczesniejszego|tamtego) (tematu|pytania|watku)[.?!]*$/.test(plaski(p).trim())
         // „Co to są interwały?”, a potem „A kiedy je mam?”: pojęcie z karty wiedzy staje się pytaniem o własny plan.
         const kiedyMam=stan?.pojecie&&Object.hasOwn(W_PLANIE,stan.pojecie)&&/^(a |to |no )*kiedy (je |go |ja |tak\w+ )?mam( je| go| ja)?\W*$/.test(plaski(p).trim())?'kiedy mam '+W_PLANIE[stan.pojecie]:null
-        const temat=kiedyMam??(powrot&&stan?.poprzedni?TEMATY[stan.poprzedni]?.pytanie:null)
+        // Tylko następna wiadomość, ten sam dzień i wyłącznie szkic. Nie zapisujemy treści polecenia.
+        const dokad=stan?.przeniesJutro===dzis&&czesciPytania.length===1&&powierzchnia==='one'&&osobiste&&cel===null
+          ?/^(?:a )?na (poniedzialek|wtorek|srode|czwartek|piatek|sobote|niedziele)[?.!]*$/.exec(plaski(p).trim()):null
+        const temat=dokad?'przesun jutrzejszy trening na '+dokad[1]:kiedyMam??(powrot&&stan?.poprzedni?TEMATY[stan.poprzedni]?.pytanie:null)
         const rozm=dopelnij(temat??p,stan,dzis),oryginal=temat??(czesciPytania.length===1?mowa:p)
         if(powrot&&!temat)rozm.dopytaj={wybor:DO_WYBORU,tryb:null,tresc:'Do którego tematu wracamy? Chodzi o plan czy ostatni trening?'}
         rozm.watek=stan?.watek??null
@@ -473,6 +476,9 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         stan={wariant:zostaje(rozm),temat:w.zrodlo!=='brak'?rozm.temat??stan?.temat??null:stan?.temat??null,kiedy:rozm.kiedy??(rozm.zKontekstu?stan?.kiedy??null:null),wybor,tryb:trybWyboru,watek:rozm.wpis?{co:'wpis',dzien:rozm.wpis,dystans:null}:w.pusta||w.dopytanie?rozm.watek:watekZ(p,dzis,rozm.watek)}
         // Do dopytań „rozwiń”, „skąd to wiesz” i „wróćmy do poprzedniego tematu”: kod pojęcia i nazwy źródeł, nigdy liczby. Po odpowiedzi o zdrowiu nic z tego nie zostaje.
         if(!w.zdrowie){
+          if(cel===null&&osobiste&&powierzchnia==='one'&&czesciPytania.length===1&&q.osobowosc==='asystent'
+            &&/^(przeloz|przesun|przenies)( mi)? jutrzejszy trening[.!?]*$/.test(plaski(oryginal).trim())
+            &&w.tresc.includes('na jaki dzień'))stan.przeniesJutro=dzis
           stan.pojecie=rozm.pojecie
           stan.odczyty=zakres.slad().odczyty
           stan.poprzedni=stan.temat!==przed?.temat?przed?.temat:przed?.poprzedni

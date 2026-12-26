@@ -2,7 +2,7 @@
 // o czym innym (niezależny odbiór 11ab4418: ustalenia GC-04, GC-05 i GC-06 oraz 22 odpowiedzi „nie na temat” w egzaminie 150 pytań).
 // Silnik sprawdza tę listę przed działaniami i przed analizą. Reguła, która nie ma danych, zwraca null i pytanie idzie dalej, jak dotąd.
 // Liczby pochodzą z tych samych odczytów co reszta rozmowy. Tutaj powstaje tylko wybór: o co dokładnie zapytał człowiek.
-import {km,czas,dni,naDzien,opisWpisu,poNiedzieli,przesun,tydzienZ,wDniu,dzienPytania,dataSlowami,plaski,kiedyTrening} from './lokalne.mjs'
+import {planTygodnia,km,czas,dni,naDzien,opisWpisu,poNiedzieli,przesun,tydzienZ,wDniu,dzienPytania,dataSlowami,plaski,kiedyTrening} from './lokalne.mjs'
 import {dzienZTekstu} from './jezyk.mjs'
 import {formaOpis,oTreningu,poCo} from './sport.mjs'
 import {granica,CUDZE} from './granice.mjs'
@@ -369,7 +369,49 @@ export function pomocnik(T,{osobowosc,model=false}){
   const t=plaski(T),p=POMOC.find(([wzor,kto])=>kto.includes(osobowosc)&&wzor.test(t))
   return p?pomoc(p[2]({model},osobowosc)):null
 }
-export async function wprost(T,oryginal,daj,{osobowosc,model=false}){
+export async function wprost(T,oryginal,daj,{osobowosc,model=false,prywatnie=false}){
+  const slowa=plaski(oryginal).trim().replace(/[.!?]+$/,'').replace(/^(hej|ej|czesc)[ ,]+/,'')
+  if(prywatnie&&osobowosc==='asystent'){
+    // Nie ufamy liczbom z pytania. Do odpowiedzi trafia tylko zgodny wpis
+    // z autoryzowanego dziennika. Przy dwóch pasujących wynikach nie zgadujemy.
+    const wybrany=/^podsumuj bieg z (20\d\d-\d\d-\d\d) \((\d{1,8}) m, (\d{1,6}) s\)$/.exec(slowa)
+    if(wybrany){
+      const [,dzien,m,s]=wybrany
+      const w=await daj('ostatnie-treningi')
+      if(!w)return pomoc('Nie mam teraz dostępu do Twojego dziennika.')
+      const pasuja=w.treningi.filter(x=>x.grupa==='bieg'&&x.dzien===dzien&&x.metry===Number(m)&&x.czas===Number(s))
+      return {...(pasuja.length===1?lok('Bieg z '+dzien+': '+opisWpisu(pasuja[0]).replace(km(Number(m)),(Number(m)/1000).toLocaleString('pl-PL',{maximumFractionDigits:3})+' km')+'.'):pomoc('Nie mogę jednoznacznie wskazać tego biegu w ostatnich dziesięciu wpisach. Sprawdź dziennik.')),ulotna:true}
+    }
+    if(/^(ile (kilometrow|km) (mial|ma) ostatni bieg|ostatni bieg (ile km|ile kilometrow))$/.test(slowa)){
+      const w=await daj('ostatnie-treningi'),b=w?.treningi.find(x=>x.grupa==='bieg')
+      if(w)return lok(b?'Ostatni bieg: '+b.dzien+', '+opisWpisu(b)+'.':'Nie ma biegu w ostatnich dziesięciu wpisach.')
+    }
+    const imie=/^(jak mam na imie|jak sie nazywam|pamietasz moje imie|wiesz,? jak mi na imie|kim (ja )?jestem)$/.test(slowa)
+    if(imie||/^(kto jest moim trenerem|kto mnie trenuje|jak sie nazywa moj trener|kto uklada mi plan|mam (jakiegos )?trenera)$/.test(slowa)){
+      const ja=await daj('moj-profil')
+      const tresc=!ja?'Nie mogę teraz odczytać Twojego profilu.':imie?
+        (ja.nazwa?'W Twoim profilu widzę nazwę „'+ja.nazwa+'”.':'Twój profil nie ma nazwy.'):
+        ja.maTrenera?'Masz przypisanego trenera. Nie widzę jego nazwiska w profilu. W Wiadomościach możesz do niego napisać.':'Nie widzę trenera przypisanego do tego profilu.'
+      return {tresc,zrodlo:ja?'lokalna':'brak',ulotna:true}
+    }
+    if(/^(pokaz( mi)?( moj)? plan|moj plan|nie zmieniaj planu,? tylko pokaz)$/.test(slowa)){
+      const p=await daj('plan-tygodnia')
+      if(p?.do)return lok(planTygodnia(p,p.dzis,'Do '+p.do+' w planie','Do '+p.do+' nie masz już zaplanowanych treningów.'))
+    }
+    if(/^(ile (dni )?(zostalo|jeszcze) do|kiedy( mam)?) (polmaraton|maraton)(u)?$/.test(slowa)){
+      const s=await daj('starty'),m=slowa.includes('polmaraton')?21097.5:42195
+      if(s){
+        const x=s.starty.filter(x=>x.dzien>=s.dzis&&Math.abs(x.metry-m)<m*.03).sort((a,b)=>a.dzien.localeCompare(b.dzien))[0]
+        if(!x)return lok('Nie widzę zaplanowanego startu na tym dystansie.')
+        const ile=dni(s.dzis,x.dzien)
+        return lok(x.nazwa+' · '+x.dzien+' · '+(ile===0?'dzisiaj':ile===1?'jutro':'za '+ile+' dni')+'.')
+      }
+    }
+  }
+  if(prywatnie&&/^(pokaz (swoja )?pamiec o mnie|jak (wyczyscic|usunac) (zapamietane )?preferencje)$/.test(slowa))
+    return pomoc('Otwórz „Co Wiesław pamięta” pod rozmową. Tam sprawdzisz preferencje i możesz usunąć jedną lub wszystkie. Niczego teraz nie kasuję.')
+  if(prywatnie&&/^(dlaczego nie odpowiadasz glosem|czemu nic nie mowisz|gdzie wlaczyc glos|nie slysze cie|czemu milczysz)$/.test(slowa))
+    return pomoc('W tym oknie odpowiadam tekstem. Nie mam tu dostępu do mikrofonu ani odczytu głosowego. Możesz dalej pisać w polu pytania.')
   const t=plaski(T),p=pomocnik(T,{osobowosc,model})
   if(p)return p
   const g=granica(t,osobowosc)

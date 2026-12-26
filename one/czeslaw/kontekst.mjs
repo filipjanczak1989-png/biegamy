@@ -78,7 +78,7 @@ export function kontekstPytania(odczyt,dzis){
 // Nazwy źródeł dla człowieka: to, co widzi na ekranach, a nie nazwy poleceń. Czego tu nie ma, o tym odpowiedź „skąd to wiesz” nie wspomina.
 const DLA_CZLOWIEKA={'plan-tygodnia':'plan tego tygodnia','plan-dalej':'plan następnego tygodnia','plan-wstecz':'plany z poprzednich tygodni','moj-kalendarz':'kalendarz','ostatnie-treningi':'dziennik treningów','dziennik-dalej':'dziennik treningów',
  starty:'starty',rekordy:'rekordy','rekordy-historia':'rekordy','rekordy-pelne':'rekordy','cel-tygodnia':'cel tygodnia',forma:'formę i obciążenie',okres:'raport okresu',trendy:'raport okresu',rok:'podsumowanie roku',jednostka:'wcześniejsze wykonania tego treningu',
- odcinki:'odcinki z zegarka',sprzet:'sprzęt',przerwy:'przerwy w treningu','plany-startow':'plan startu',silownia:'trening siłowy',world:'wyniki z World',wiadomosci:'licznik wiadomości',wglad:'Twoje zgody',grafik:'zajęcia w studiu',stanowiska:'stanowiska w studiu'}
+ odcinki:'odcinki z zegarka',sprzet:'sprzęt',przerwy:'przerwy w treningu','plany-startow':'plan startu',silownia:'trening siłowy',world:'wyniki z World',wiadomosci:'licznik wiadomości','moj-profil':'Twój profil',wglad:'Twoje zgody',grafik:'zajęcia w studiu',stanowiska:'stanowiska w studiu'}
 export const nazwyZrodel=l=>[...new Set(l.map(n=>Object.hasOwn(DLA_CZLOWIEKA,n)?DLA_CZLOWIEKA[n]:null).filter(Boolean))]
 // Oczekiwany fakt pochodzi wyłącznie z kontekstu bieżącego pytania. Nie przyjmujemy prozy ani poleceń.
 export function sprawdz(f,p){

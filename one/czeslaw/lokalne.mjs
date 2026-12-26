@@ -84,7 +84,7 @@ export function poNiedzieli(tekst,p){
 }
 export const tydzienZ=(k,d)=>[k['plan-tygodnia'],k['plan-dalej']].find(p=>p&&(!p.od||d>=p.od&&d<=p.do))??null
 // Cały tydzień dzień po dniu. W bieżącym tylko to, co jeszcze przed nami.
-function planTygodnia(p,od,poczatek,pusto){
+export function planTygodnia(p,od,poczatek,pusto){
   const l=p.jednostki.filter(j=>j.data>=od&&!['odpoczynek','wykonany','niewykonany'].includes(j.stan)),metry=l.reduce((n,j)=>n+(j.metry??0),0)
   if(!l.length)return pusto
   return [poczatek+':',...l.map(j=>NAZWY_DNI[new Date(j.data+'T12:00:00Z').getUTCDay()]+': '+zadanie(j)),...(metry?['Razem '+km(metry)+'.']:[])].join('\n')

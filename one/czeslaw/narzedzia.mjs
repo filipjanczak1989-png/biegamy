@@ -26,6 +26,7 @@ const planTygodnia=r=>({od:r.od,do:r.do,dzis:r.dzis,...(r.sam===true?{sam:true}:
 // zdrowie:true oznacza odczyt danych o zdrowiu (tętno, sen, HRV, posiłki). Serwer oddaje je tylko przy właściwej, aktywnej zgodzie osoby,
 // a silnik nie zapisuje w pamięci rozmowy, która z nich korzystała. Odczyty bez tego znacznika nie mają pól zdrowotnych na liście.
 export const ODCZYTY=Object.freeze({
+  'moj-profil':{role:['zawodnik'],typ:'wlasne',q:()=>({}),wynik:r=>wybierz(r,['nazwa','maTrenera'])},
   'plan-tygodnia':{role:['zawodnik'],cel:true,typ:'tydzienPlanu',q:()=>({}),wynik:planTygodnia},
   // Następny tydzień tym samym poleceniem. Silnik sięga po niego dopiero, gdy pytanie wychodzi poza niedzielę.
   'plan-dalej':{role:['zawodnik'],cel:true,typ:'tydzienPlanu',q:c=>({od:zaTydzien(c.dzis)}),wynik:planTygodnia},
