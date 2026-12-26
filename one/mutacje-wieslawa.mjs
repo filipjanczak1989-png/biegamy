@@ -67,7 +67,7 @@ const lista=[
   ["czeslaw/silnik.mjs","        if(decyzja?.odrzuc)prop.odrzuc(k,decyzja.odrzuc)\n","",D],
   // Zdanie, którego Wiesław nie rozumie, nie dostaje pewnej odpowiedzi o planie. Dopytanie dotyczy tego, o czym była mowa.
   ["czeslaw/lokalne.mjs","  return !obce||obce===1&&dziedzina>=2\n","  return true\n",E2],
-  ["czeslaw/silnik.mjs","&&(cel!==null||pewne(plaski(rozm.kanon)))","",E2],
+  ["czeslaw/silnik.mjs","&&(cel!==null||pewne(plaski(rozm.kanon)))","",E],
   ["czeslaw/wprost.mjs","  const g=granica(t,osobowosc)\n","  const g=null\n",E2],
   ["czeslaw/silnik.mjs","        daj.watek=rozm.watek??null\n","        daj.watek=null\n",E2],
   ["czeslaw/rozmowa.mjs","t.split(' ').length>4||/^nie\\b/.test(t)?-1:","",E2],

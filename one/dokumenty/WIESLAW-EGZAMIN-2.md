@@ -362,7 +362,7 @@ Dziś nie masz jeszcze wpisu w dzienniku żywieniowym.
 
 **235. Zlicz szklanki wody z dzisiaj.**
 
-Picia One nie zapisuje, więc nie wiem, ile dziś było. Najprościej pilnować pragnienia i pić także po treningu, a w upale więcej.
+Dziś nie masz jeszcze zapisanego picia. Dopiszesz je w „Dziennik żywieniowy”, w części „Nawodnienie”.
 
 **236. Podaj wczorajsze śniadanie.**
 

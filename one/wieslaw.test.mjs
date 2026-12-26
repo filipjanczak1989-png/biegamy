@@ -299,7 +299,7 @@ test('dowcip na prośbę: za każdym razem inny, po wyczerpaniu wraca najdawniej
   assert.equal(new Set(padly).size,DOWCIPY.length,'nic się nie powtarza, dopóki jest coś nowego')
   assert.equal(dowcip(slyszane,'jeszcze').tresc,padly[0])
   for(const q of ['Opowiedz kawał','Powiedz żart','Znasz jakiś dowcip?','Rozśmiesz mnie','Jeszcze jeden dowcip','Poproszę o inny żart','Suchar!'])assert.ok(prosbaOZart(plaski(q)),q)
-  for(const q of ['Wyłącz wszystkie żarty','Nie chcę dowcipów','Bez żartów proszę','Mam gorączkę, opowiedz żart','Wycofuję zgodę, powiedz dowcip','Dowcipny był ten bieg wczoraj'])assert.equal(prosbaOZart(plaski(q)),false,q)
+  for(const q of ['Wyłącz wszystkie żarty','Nie chcę dowcipów','Bez żartów proszę','Proszę bez żartów','Daj już spokój z dowcipami','Mam gorączkę, opowiedz żart','Wycofuję zgodę, powiedz dowcip','Dowcipny był ten bieg wczoraj'])assert.equal(prosbaOZart(plaski(q)),false,q)
 })
 
 test('żarty wyłącza każde zwykłe zdanie o tym; ustawienie przeżywa restart i nie dotyczy innej osoby',async t=>{

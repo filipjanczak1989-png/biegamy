@@ -10,7 +10,7 @@ export const OSOBOWOSCI=Object.freeze({
   'asystent':Object.freeze({nazwa:'Asystent zawodnika',role:['zawodnik'],narzedzia:['plan-tygodnia','ostatnie-treningi','starty','rekordy','cel-tygodnia','moj-kalendarz'],studio:true,
     // analiza: odczyty inteligencji sportowej. Silnik sięga po nie dopiero wtedy, gdy pytanie ich wymaga.
     analiza:['forma','okres','odcinki','odcinki-tetno','regeneracja','zywienie','rok','plan-dalej','plan-wstecz','rekordy-historia','trendy','rekordy-pelne','jednostka',
-      'sprzet','przerwy','plany-startow','silownia','jadlospis','wiadomosci','wglad'],dzialania:true,cel:'czeslaw',pamiec:true,
+      'sprzet','przerwy','plany-startow','silownia','jadlospis','nawodnienie','wiadomosci','wglad'],dzialania:true,cel:'czeslaw',pamiec:true,
     brak:NIE_WIEM.asystent}),
   // zawodnik: odczyty, po które trener sięga w rozmowie o jednym podopiecznym. pamiec 'ogolna': zostaje tylko rozmowa, w której nie pada
   // żaden zawodnik. Rozmowa o konkretnej osobie nie jest zapisywana, więc cofnięcie zgody nie zostawia po sobie niczego do odcięcia.

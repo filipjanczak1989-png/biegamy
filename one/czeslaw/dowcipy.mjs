@@ -17,7 +17,7 @@ export const DOWCIPY=Object.freeze([
 ])
 // „Wyłącz żarty” i „nie chcę dowcipów” to nie zaproszenie. Prośba, w której jest też zdrowie, zgoda albo pieniądze, dostaje odpowiedź na tamto.
 const PROSBA=/\b(opowiedz|powiedz|znasz|masz|daj|rzuc|dawaj|poprosze|prosze|jeszcze|inny|inne|kolejn\w*|nastepn\w*|jakis|jakies|no to)\b.*\b(zart|dowcip|kawal|suchar)\w*|^\W*(zart|dowcip|kawal|suchar)\w*\W*$|\brozsmiesz mnie|\bposmiejmy sie|\bpowiedz cos smiesznego/
-const NIE=/\b(nie|bez|wylacz\w*|dosc|przestan\w*|skoncz\w*|zero|zadnych|koniec|stop|wiecej nie)\b/,POWAZNE=/\bzgod|\bkont[oa]\b|\bgoraczk|\bbol|\bchor|\blek(i|ow|arz)|\bpienied|\bplat|\brachun|\bkarnet|\bskarg/
+const NIE=/\b(nie|bez|wylacz\w*|dosc|przestan\w*|skoncz\w*|zero|zadnych|koniec|stop|spokoj|wiecej nie)\b/,POWAZNE=/\bzgod|\bkont[oa]\b|\bgoraczk|\bbol|\bchor|\blek(i|ow|arz)|\bpienied|\bplat|\brachun|\bkarnet|\bskarg/
 export const prosbaOZart=t=>PROSBA.test(t)&&!NIE.test(t)&&!POWAZNE.test(t)
 export function dowcip(slyszane,ziarno){
   const id=i=>'dowcip:'+i,nowe=DOWCIPY.map((_,i)=>i).filter(i=>!slyszane.includes(id(i)))

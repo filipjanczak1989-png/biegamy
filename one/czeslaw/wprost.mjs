@@ -139,7 +139,7 @@ async function miesiacWPlanie(t,daj){
 
 // 5. Dzień, który już był: „jak długo biegłam we wtorek”, „ile wczoraj”. Z dziennika, a nie z planu.
 async function dzienMiniony(t,daj){
-  if(!/\bile\b|\bjak (dlugo|daleko|szybko)\b|\bdystans|\btempo\b|\btempie\b|\bbylo\b|\bbieg(l|al)|\btrenowal|\brobil/.test(t)||/\bplan|interwal|odcin|powtorz|\bseri|jedz|jadl|kalori|bialk|\bsen\b|\bspal|\btrener|\bod (poniedz|wtor|srod|czwart|piat|sobot|niedz)/.test(t))return null
+  if(!/\bile\b|\bjak (dlugo|daleko|szybko)\b|\bdystans|\btempo\b|\btempie\b|\bbylo\b|\bbieg(l|al)|\btrenowal|\brobil/.test(t)||/\bplan|interwal|odcin|powtorz|\bseri|jedz|jadl|kalori|bialk|wypil|\bwody\b|nawodn|\bsen\b|\bspal|\btrener|\bod (poniedz|wtor|srod|czwart|piat|sobot|niedz)/.test(t))return null
   const data=dataSlowami(t,daj.dzis),x=dzienZTekstu(t,daj.dzis)??(data&&data<daj.dzis?{dzien:data,slowo:data}:null)
   if(!x||x.slowo==='dziś')return null
   const l=(await daj('ostatnie-treningi'))?.treningi
@@ -248,7 +248,13 @@ async function jedzenie(t,daj){
     ?'Po mocnym albo długim treningu zjedz w ciągu godziny, dwóch zwykły posiłek: coś z węglowodanami, coś z białkiem i picie. Po lekkim biegu wystarczy kolejny posiłek o swojej porze. '+O_POSILKU
     :/\b(start|zawod|maraton)/.test(t)?'W dniu startu bez eksperymentów: to, co znasz z treningów, lekkie i z węglowodanami, mniej więcej trzy godziny przed biegiem. Nowości sprawdzaj na zwykłym treningu, nigdy na zawodach. '+O_POSILKU
     :'Większy posiłek zjedz dwie, trzy godziny przed biegiem, lekki i z węglowodanami. Tuż przed wystarczy coś małego. Przed krótkim, spokojnym biegiem nie trzeba nic dodatkowego. '+O_POSILKU)
-  if(/\bnawodnien|\bile (wody|plynow|picia)\b|\bwypil|\bszklan\w* wody/.test(t))return pomoc('Picia One nie zapisuje, więc nie wiem, ile dziś było. Najprościej pilnować pragnienia i pić także po treningu, a w upale więcej.')
+  if(/\bnawodnien|\bile (wody|plynow|picia)\b|\bwypil|\bszklan\w* wody/.test(t)){
+    // Picie zapisuje osoba, w dzienniku żywieniowym. Bez zgody na te dane serwer niczego nie oddaje i zostaje ogólna zasada.
+    const n=await daj('nawodnienie'),d=/\bwczoraj/.test(t)?przesun(daj.dzis,-1):daj.dzis,x=n?.dni.find(y=>y.dzien===d),cel=x?.cel??n?.dni.find(y=>y.cel)?.cel,l=ml=>lp(Math.round(ml/10)/100)+' l',kiedy=d===daj.dzis?'Dziś':'Wczoraj'
+    if(!n)return pomoc('Picia nie widzę, bo nie masz włączonej zgody na dane o żywieniu. Najprościej pilnować pragnienia i pić także po treningu, a w upale więcej.')
+    if(!x?.ml)return lok(kiedy+' nie '+(d===daj.dzis?'masz jeszcze zapisanego':'masz zapisanego')+' picia. Dopiszesz je w „Dziennik żywieniowy”, w części „Nawodnienie”.',{zdrowie:true})
+    return lok(kiedy+' zapisane picie: '+l(x.ml)+(/\bszklan/.test(t)?', czyli '+ile(Math.round(x.ml/250),'szklanka','szklanki','szklanek')+' po 250 ml':'')+(cel?', cel '+l(cel):'')+'.',{zdrowie:true})
+  }
   if(/\bjadlospi/.test(t)){
     const j=await daj('jadlospis')
     return j?lok(j.posilki.length?'Dziś w jadłospisie: '+j.posilki.map(x=>(x.pora?x.pora.toLowerCase()+': ':'')+x.nazwa+(x.zjedzony?' (zjedzone)':'')).join(', ')+'.':'Na dziś nie masz nic w jadłospisie. Ułożysz go w „Jedzenie”.',{zdrowie:true}):null

@@ -90,7 +90,7 @@ test('osobowości: rola z sesji wyznacza, z kim wolno rozmawiać; recepcjonista 
   // Dane o zdrowiu niosą wyłącznie odczyty oznaczone zdrowie:true. Jest ich dokładnie trzy, żadna osobowość nie ma ich w kontekście
   // zbieranym z góry, a sięga po nie tylko asystent zawodnika, na pytanie, które ich wymaga.
   const zdrowotne=Object.entries(ODCZYTY).filter(([,n])=>n.zdrowie).map(([n])=>n).sort()
-  assert.deepEqual(zdrowotne,['jadlospis','odcinki-tetno','regeneracja','zywienie'])
+  assert.deepEqual(zdrowotne,['jadlospis','nawodnienie','odcinki-tetno','regeneracja','zywienie'])
   // „wglad” czyta stan zgód: pięć odpowiedzi tak albo nie, nigdy pomiar. Dlatego ma własne sprawdzenie.
   assert.deepEqual(ODCZYTY.wglad.wynik({wgladTrenera:{tetno:true,odczucia:'silny ból',bol:1},tetno:180}),{pomiary:true,samopoczucie:false,posilki:false,sen:false,dolegliwosci:false})
   assert.doesNotMatch(Object.entries(ODCZYTY).filter(([nazwa,n])=>!n.zdrowie&&nazwa!=='wglad').map(([,n])=>n.wynik.toString()).join(),/feel|comment|tetno|hrv|\bsen\b|kcal|bol|ocena|odczuc/)

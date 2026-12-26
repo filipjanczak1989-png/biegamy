@@ -64,6 +64,8 @@ export const ODCZYTY=Object.freeze({
     trendy:Object.fromEntries(['sen','hrv','tetno'].map(n=>[n,{tydzien:wybierz(r.trendy?.[n]?.tydzien,['pomiarow','srednia']),wczesniej:wybierz(r.trendy?.[n]?.wczesniej,['pomiarow','srednia'])}]))})},
   'zywienie':{role:['zawodnik'],zdrowie:true,typ:'zywienie',q:c=>({data:dzien(c.arg)&&c.arg<c.dzis?c.arg:c.dzis}),wynik:r=>({dzis:r.dzis,cel:r.cel?.kcal??null,dni:lista(r.tydzien?.dni,['data','kcal','cel','wpisy'],7),
     dzien:{kcal:r.dzien?.kcal??0,...Object.fromEntries(['bialko','tluszcz','wegle'].map((n,i)=>[n,Array.isArray(r.dzien?.makro)?r.dzien.makro[i]:null])),posilki:(r.dzien?.lista??[]).map(x=>r.posilki?.[x.pora]).filter(x=>typeof x==='string')}})},
+  // Picie zapisane w dzienniku żywieniowym: dzień, ilość i własny cel. Wpisuje je osoba, One niczego nie wylicza.
+  'nawodnienie':{role:['zawodnik'],zdrowie:true,typ:'teczka',q:()=>({rodzaj:'nawodnienie'}),wynik:r=>({dni:(r.wpisy??[]).slice(0,60).map(x=>({dzien:x.id,...wybierz(x,['ml','cel'])}))})},
   // Jadłospis na dziś: pora i nazwa posiłku z planu, który osoba sama ułożyła.
   'jadlospis':{role:['zawodnik'],zdrowie:true,typ:'planPosilkow',q:c=>({od:c.dzis}),wynik:r=>({posilki:(r.dni?.[0]?.lista??[]).slice(0,12).map(x=>({pora:r.posilki?.[x.pora]??'',nazwa:x.nazwa,zjedzony:x.zjedzony===true}))})},
   // Czy coś czeka od trenera. Sama liczba i dzień, bez treści wiadomości.
