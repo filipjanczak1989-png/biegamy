@@ -1,3 +1,4 @@
+import {cykle} from './gra.mjs'
 import {prowadz} from './atlas.mjs'
 import {odsun,konkurencja,przesun,punkt} from './bieznia.mjs'
 export const dystans=[100,200,400,800,1000,1500,1609.344,3000,5000,10000,0]
@@ -72,7 +73,7 @@ export function bieg(c,one=[],z){
       const ileT=Math.min(86400-t0,k?.t?k.t+a[1]-t0:cooper?720-t0:Infinity)
       const czas=Math.max(0,Math.min(dt,pred?ileM/pred:Infinity,ileT))
       const dm=czas*pred
-      s.v=pred;s.m+=dm;s.t+=czas;s.ruch+=czas*Math.min(1.7,pred/2.5)*Math.PI*2
+      s.v=pred;s.m+=dm;s.t+=czas;s.ruch+=czas*cykle(pred)*Math.PI*2
       s.lamp=swiatlo(s.t)
       const gran=(s.kola.length+1)*400
       const doMety=f?gran-u0:przesun(s,dm,gran)
