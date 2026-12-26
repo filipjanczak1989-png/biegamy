@@ -13,8 +13,8 @@ export const zamien=t=>t.replaceAll('Czesław','Wiesław').replaceAll('CZESŁAW'
 const historia='raport z dnia, w którym trener miał dawne imię'
 // Każdy wyjątek ma powód. Plik, w którym dawnego imienia już nie ma, nie może tu zostać (one/imie.test.mjs).
 export const WYJATKI=Object.freeze({
-  'convergence/imie.mjs':'samo polecenie','imie.test.mjs':'próba tego polecenia','czeslaw/JEDEN-WIESLAW.md':'opis zmiany imienia',
-  ...Object.fromEntries(['convergence/RC3.md','convergence/ODBIOR-RC3.md','convergence/GRAND-CONVERGENCE.md','convergence/ODBIOR-PRYWATNOSC.md','convergence/PROJEKT-ZGODY-AI.md','WEEKEND_REPORT.md','POROWNANIE_IX.md','POROWNANIE_XII.md',
+  'convergence/imie.mjs':'samo polecenie','imie.test.mjs':'próba tego polecenia','czeslaw/JEDEN-WIESLAW.md':'opis zmiany imienia','dokumenty/PRZEKAZANIE-ATHLETE-COACH.md':'opis testów, które szukały dawnego imienia',
+  ...Object.fromEntries(['convergence/RC3.md','convergence/ODBIOR-RC3.md','convergence/GRAND-CONVERGENCE.md','convergence/ODBIOR-PRYWATNOSC.md','WEEKEND_REPORT.md','POROWNANIE_IX.md','POROWNANIE_XII.md',
     'INTEGRATION_MAP.md','FEATURE_PARITY.md','FEATURE_INVENTORY.md','VOICE_LAB.md','MACIERZ.md','INNOWACJE.md','DECISIONS.md','BIEGAMY_MASTER_REQUIREMENTS.md','dokumenty/OPERATION-ONE.md'].map(f=>[f,historia]))
 })
 const TEKST=/\.(m?js|cjs|html|css|json|md|py|txt|sh|ps1|webmanifest|svg)$/

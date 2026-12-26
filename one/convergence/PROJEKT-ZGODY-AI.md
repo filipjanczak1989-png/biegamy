@@ -5,9 +5,9 @@
 
 BiegaMy One może przekazać część Twoich danych modelowi sztucznej inteligencji tylko wtedy, gdy się na to zgodzisz. Każda zgoda dotyczy jednego celu i decydujesz o niej osobno. Model dostaje wyłącznie dane potrzebne do tego celu, bez imienia, nazwiska, adresu e-mail i numeru konta. Nie dostaje danych innych osób ani danych, na których przechowywanie nie masz zgody. Wynik zawsze oznaczamy jako wygenerowany przez model. Model niczego za Ciebie nie zatwierdza: nie zmienia planu, zgód ani ustawień. Zgodę cofniesz w każdej chwili w Moim koncie. Od tej chwili nic więcej nie wychodzi, a odpowiedź, która właśnie powstawała, przepada. Brak zgody niczego Ci w One nie zabiera poza funkcją, której dotyczy.
 
-## Czesław
+## Wiesław
 
-Zgadzam się, żeby BiegaMy One przekazał modelowi AI moje treningi (dzień, rodzaj, dystans, czas) oraz pytanie, które sam wpiszę, żeby Czesław mógł mi odpowiedzieć.
+Zgadzam się, żeby BiegaMy One przekazał modelowi AI moje treningi (dzień, rodzaj, dystans, czas) oraz pytanie, które sam wpiszę, żeby Wiesław mógł mi odpowiedzieć.
 
 - Dostawca: [nazwa dostawcy, kraj przetwarzania]
 - Co przekazujemy: dzień, rodzaj, dystans i czas treningów oraz treść Twojego pytania.

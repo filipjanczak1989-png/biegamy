@@ -33,12 +33,12 @@ async function zPlanu(daj,watek){
 }
 const O_PLANIE=/\bprzerw\w*|\brozgrzewk\w*|\bschlodz\w*|\btrucht\w*|\bpo ile\b|\bpredkosci?a?\b|\b(jakim|jakie|ktore|podaj|w) temp\w*\b.*\bodcin|\btemp\w* (kazdego |poszczegoln\w* )?odcin\w*|\bo ktorej\b|\bile (powtorzen|odcinkow|interwalow)\b/
 // „A dlaczego akurat to?” po rozmowie o planie: po co jest taki trening. To ogólna zasada, a nie powód trenera, którego Wiesław nie zna.
-const CZEMU=/^\W*(a |no )*(dlaczego|czemu|po co)( mi)?( akurat| wlasnie)? (to|taki|taki trening|ten trening|tak)\W*$/
+const CZEMU=/^\W*(a |no )*(dlaczego|czemu)( mi)?( akurat| wlasnie)? (to|taki|taki trening|ten trening|tak)\W*$/
 async function szczegolPlanu(t,daj,watek){
   if(CZEMU.test(t)&&watek?.co==='plan'){
     const x=await zPlanu(daj,watek),z=x&&zasadaTreningu('po co '+x.j.typ)
     if(!x&&watek.dzien)return lok('W planie na '+watek.dzien+' nie ma treningu. Dlaczego akurat tak, wie osoba, która układała plan.')
-    return x?lok((z?z.tresc:'Tak ułożony jest plan: '+x.j.typ+'.')+' Dlaczego akurat tego dnia, wie osoba, która układała plan.'):null
+    return x?({...lok(''),zrodlo:'brak',tresc:(z?z.tresc:'Tak ułożony jest plan: '+x.j.typ+'.')+' Dlaczego akurat tego dnia, wie osoba, która układała plan.'}):null
   }
   if(!O_PLANIE.test(t)||/\bjutr|\bpojutrz|\bponiedzial|\bwtor|\bsrod|\bczwart|\bpiat(?=ek|ku|ki|kow)|\bsobot|\bniedziel/.test(t)||/\b(ostatni|wczoraj|poprzedni|byl[aoy]?|mial|wyszl|poszl)\w*/.test(t)&&watek?.co!=='plan'||/\bpo przerwie|\bprzerwa oznacza|\bprzerwe? w (bieganiu|treningu)/.test(t))return null
   const x=await zPlanu(daj,watek)

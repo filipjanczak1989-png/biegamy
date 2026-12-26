@@ -67,7 +67,7 @@ async function jednostki(t,daj){
 // 3. „Czy biegłam ponad godzinę?”, „Wczoraj zrobiłam 20 km, potwierdzisz?”, „Nie biegłam we wtorek, prawda?”.
 async function twierdzenie(t,daj){
   const ponad=/\b(ponad|dluzej niz|wiecej niz) (godzine|(\d{1,3}) ?min|(\d) ?godz)/.exec(t),nieBiegl=/\bnie (bieg(l|al)|trenowal|cwiczyl)\w*/.test(t)&&/prawda|zgadza|\bwcale\b|potwierd/.test(t)
-  const potwierdz=/\bpotwierd|\bzgadza sie|\bprawda\b/.test(t)&&/\bkm\b/.test(t),wygrany=/\b(pobieg|przebieg|wygral|ukonczyl|zrobil)\w*\b.*\b(pol)?maraton|\b(wczorajsz\w*|ostatni\w*) (pol)?maraton/.test(t)
+  const potwierdz=/\bpotwierd|\bzgadza sie|\bprawda\b/.test(t)&&/\bkm\b/.test(t),wygrany=/\b(pobieg|przebieg|wygral|ukonczyl|zrobil)(l|la|lam|lem|am|em)\b.*\b(pol)?maraton|\b(wczorajsz\w*|ostatni\w*) (pol)?maraton/.test(t)
   if(!ponad&&!nieBiegl&&!potwierdz&&!wygrany||/\brekord|\bcel\b/.test(t))return null
   const {l,dzien,w}=await bieg(t,daj)
   if(!l)return null
