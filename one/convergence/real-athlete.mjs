@@ -45,12 +45,12 @@ test(process.argv.includes('--pliki')?'FIT i GPX • odczyt, decyzja i restart':
         await s.ok('zlecBieg',zlecenie('ania','2026-12-23'),wl)
         await otworz(await x.wejdz('ania'))
         await klik('Kalendarz')
-        await czekaj("document.querySelectorAll('main .sig-kalendarz section').length===7")
-        assert.equal(await js("document.querySelectorAll('main iframe').length"),0,'jeden wspólny kalendarz, bez osadzonego okna')
+        await czekaj("document.querySelector('main iframe')?.dataset.gotowy==='tak'")
+        const frame=(await cdp('Target.getTargets')).targetInfos.find(t=>t.type==='iframe'&&t.url.includes('tydzien.html'))
+        const {sessionId}=await cdp('Target.attachToTarget',{targetId:frame.targetId,flatten:true})
+        const {result}=await cdp('Runtime.evaluate',{expression:'document.body.innerText',returnByValue:true},sessionId)
         await foto('kalendarz')
-        // Zakres tempa stoi przy treningu w planie. Kalendarz prowadzi tam jednym kliknięciem.
-        await klik('Otwórz w planie')
-        assert.match(await js("document.querySelector('main').innerText"),/3:25.*3:30/)
+        assert.match(result.value,/3:25.*3:30/)
         return
       }
       const plik=async (konto,format,bajty)=>{
@@ -146,7 +146,7 @@ test(process.argv.includes('--pliki')?'FIT i GPX • odczyt, decyzja i restart':
         const po=await odczyt()
         wyniki.push({rola,nazwa,...po})
         if(nazwa)assert.notEqual(po.tekst,przed.tekst)
-        if(['Wiesław Next','World'].includes(nazwa)){
+        if(['Kalendarz','Wiesław Next','World'].includes(nazwa)){
           assert.equal(await js("document.querySelector('main iframe')?.title"),nazwa)
           assert.doesNotMatch(po.tekst,/Brak zgodnej wersji/)
         }

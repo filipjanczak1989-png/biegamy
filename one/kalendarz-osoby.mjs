@@ -20,7 +20,8 @@ const spotkanie=w=>({co:'konsultacja',id:w.id,wersja:w.wersja,dzien:w.dzien,godz
 function tydzienTutaj(p,s,{od,koniec,teraz},{plan,starty,stanowiska,studio,konsultacje}){
   const wpisy=[],brakuje=[],tydzien=d=>d>=od&&d<=koniec,czesc=czesci(brakuje)
   czesc('plan',()=>{
-    for(const {id,data,typ,metry,minuty,stan,autor} of plan(p,s,{od}).jednostki)wpisy.push({co:'trening',id,dzien:data,godzina:null,nazwa:typ,metry:metry??null,minuty:minuty??null,stan,autor})
+    // Własny plan osoby, więc z opisem od trenera i z odcinkami. Do innej organizacji tej samej osoby idzie to samo, bo patrzy tylko ona.
+    for(const {id,data,typ,metry,minuty,stan,autor,opis,odcinki} of plan(p,s,{od}).jednostki)wpisy.push({co:'trening',id,dzien:data,godzina:null,nazwa:typ,metry:metry??null,minuty:minuty??null,stan,autor,...(opis?{opis}:{}),...(odcinki?{odcinki}:{})})
   })
   czesc('starty',()=>{
     for(const w of starty(p,s,{}).starty)if(tydzien(w.dzien))wpisy.push({co:'start',id:w.id,dzien:w.dzien,godzina:null,nazwa:w.nazwa,metry:w.metry,stan:w.stan})

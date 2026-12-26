@@ -67,11 +67,13 @@ def jeden_plan(tr, a):
     assert a.locator('.tydzien').inner_text() == tr.locator('.tydzien').inner_text(), 'trener i zawodnik widzą ten sam tydzień'
     foto(a, 'plan-zawodnik')
     klik(a, 'Kalendarz')
-    ramka = a.frame_locator('iframe').locator('body')
-    expect(ramka).to_contain_text('20 min · Wskazówka ' + str(dzis.weekday()))
-    assert ramka.inner_text().upper().count('MOBILNOŚĆ') == 1, 'mobilność z kalendarza stoi raz'
-    assert ramka.evaluate('innerWidth') > 300, 'kalendarz ma całą szerokość telefonu'
-    a.wait_for_timeout(600)
+    # Wspólny kalendarz: cały tydzień od trenera, z opisem i odcinkami, bez osadzonego okna z dawnej aplikacji.
+    siatka = a.locator('.sig-kalendarz')
+    expect(siatka.locator('section')).to_have_count(7)
+    expect(siatka.locator('section[data-dzis]')).to_contain_text('Wskazówka ' + str(dzis.weekday()))
+    assert siatka.inner_text().upper().count('MOBILNOŚĆ') == 1, 'mobilność z kalendarza stoi raz'
+    expect(a.locator('main iframe')).to_have_count(0)
+    assert siatka.bounding_box()['width'] > 300, 'kalendarz ma całą szerokość telefonu'
     foto(a, 'plan-kalendarz', False)
     klik(a, 'Wróć do tygodnia')
     klik(a, 'Mój dzień')

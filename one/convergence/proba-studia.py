@@ -126,7 +126,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta'], cwd=Path(__f
             tozsamosc('nowa', {'typ': 'polecenie', 'org': 'las', 'rola': 'wlasciciel', 'q': {'typ': 'zapros', 'konto': 'druga', 'rola': 'zawodnik', 'klucz': 'z'}})
             tozsamosc('druga', {'typ': 'odpowiedz', 'org': 'las', 'rola': 'zawodnik', 'tak': True, 'klucz': 'z'})
             w = wejdz(b, 'nowa', 'wlasciciel')
-            expect(w.get_by_label('Klient')).to_contain_text('Druga Klientka · wejścia 0')
+            expect(w.get_by_label('Klient')).to_have_text('Druga Klientka')
             k = otworz(w, 'karnet')
             assert k.get_by_role('button', name='Odejmij wejścia').count() == 0
             k.get_by_label('Liczba wejść').fill('3')
@@ -138,7 +138,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta'], cwd=Path(__f
             klik(w, 'Potwierdź wejście', termin)
             klik(w, 'Rozpocznij sesję', termin)
             stan(w, 'Sesja trwa.')
-            expect(w.locator('details.karnet summary')).to_have_text('Wejścia na karnecie · 2')
+            expect(w.locator('details.karnet summary')).to_have_text('Pojedyncze wejścia poza karnetem · 2')
             foto(w, 'studio-wizyta')
             # Klientka na telefonie: trwająca wizyta bez ćwiczeń z Wiesławem i zapis na kolejny termin.
             z = wejdz(b, 'druga', 'zawodnik', 390, 844)

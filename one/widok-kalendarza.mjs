@@ -1,5 +1,6 @@
 import {dzienPl,dodaj,km,ile} from './widok-planu.mjs'
 import {miesiac} from './widok-miesiaca.mjs'
+import {rozpisz} from './odcinki.mjs'
 
 // Kalendarz jednej osoby na jednej osi (kalendarz-osoby.mjs). Trener: jego zajęcia, zmiany, konsultacje, zawody, wydarzenia, grafik studia i własne
 // treningi. Zawodnik: plan, własne treningi, starty, zajęcia, rezerwacje, konsultacje i wydarzenia.
@@ -101,6 +102,7 @@ export async function widokKalendarza({root,el,przycisk,lista,api},idz,{studio=n
     el(r,'b',w.nazwa).style.overflowWrap='anywhere'
     const s=szczegoly(w)
     if(s)el(r,'p',s,'sub')
+    for(const t of [w.odcinki?rozpisz(w.odcinki).opis:'',w.opis])if(t)el(r,'p',t).style.overflowWrap='anywhere'
     if(wiele||w.rola==='zawodnik')el(r,'p',[wiele?w.organizacja:'',w.rola==='zawodnik'?'w roli zawodnika':''].filter(Boolean).join(' · '),'sub')
     if(zawodnik&&!w.organizacja&&MIEJSCE_ZAWODNIKA[w.co])przycisk(r,MIEJSCE_ZAWODNIKA[w.co][0],()=>idz(MIEJSCE_ZAWODNIKA[w.co][1],null,w.co==='trening'?{od}:{}))
     if(!w.tutaj)return
