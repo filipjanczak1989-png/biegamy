@@ -40,6 +40,7 @@ const pelne=(temat,tryb)=>tryb==='dlaczego'?'dlaczego '+(temat==='interwaly'?'in
 const PUSTE=new Set(['a','to','no','i','ale','oraz','czyli','w','we','z','ze','na','o','co','bys','byscie','sie','mi','ten','ta','te','tym','tych','tu','jak','czy','u','po','do','od','teraz','by','niz','tam','tego','z','cos','jeszcze','wtedy','porownaniu','porownaj','porownanie','poprzednimi','poprzednim','poprzednia','poprzednie','wczesniej','wczesniejszymi','tetno','tetna','tetnem','tetnie','zmienil','zmienila','zmienic','poprawil','poprawic','radzisz','doradzasz','proponujesz','sugerujesz','dalej','dlaczego','czemu','zrobil','zrobic','ostatnio','wobec','tle'])
 export const eliptyczne=(kanon,dzis)=>kanon.replace(/[?!.,]/g,' ').split(/\s+/).filter(Boolean).every(s=>PUSTE.has(s)||/^(dzis|dzisiaj|jutro|pojutrze|wczoraj|przedwczoraj)/.test(s)||/^(poniedzial|wtor|srod|czwart|piat|sobot|niedziel)/.test(s))
 // Zdanie + stan rozmowy → zdanie pełne, temat, dzień i tryb dopytania. Niczego nie czyta i nie odpowiada.
+const O_TAMTYM=/^(?:(?:a|to|no|dobra|ok|prosze|nie \w+ tylko),? )*(skroc|wydluz|przesun|przenies|przeloz|usun|skasuj)(?: go| ja| to| ten trening| ten bieg)?(?: ((?:o|do|na) [^,]+))?[.!]*$/
 export function dopelnij(kanon,stan,dzis){
   // 1. Odpowiedź na pytanie doprecyzowujące: numer, „pierwsze/drugie” albo słowo z nazwy opcji.
   if(stan?.wybor){
@@ -54,6 +55,9 @@ export function dopelnij(kanon,stan,dzis){
   // O którym dniu była mowa, wie wątek: po „Co mam w czwartek?” to czwartkowy trening, a nie dzisiejszy.
   const oDniu=stan?.watek?.co==='plan'?stan.watek.dzien:null,przeloz=stan?.temat==='plan-dnia'||oDniu?/^(a |to |no to |ale )?(czy )?(moge|mozna|da sie|dam rade) (to |go |ja |ten trening )?(zrobic|przelozyc|przesunac|pobiec|przebiec|odrobic)\b.*?\b(jutro|pojutrze|(?:w|we|na) (poniedzialek|wtorek|srode|czwartek|piatek|sobote|niedziele))\b/.exec(kanon):null
   if(przeloz)return {kanon:'przesun '+(oDniu&&oDniu!==dzis?'trening z '+oDniu:'dzisiejszy trening')+' na '+(przeloz[7]??przeloz[6]),temat:'plan-dnia',kiedy:null,tryb:null,zKontekstu:true}
+  // „Skróć go do 5 km”, „Usuń ten trening”, „Przesuń na sobotę” po rozmowie o konkretnym dniu: chodzi o tamten trening. Bez niej Wiesław dopyta, o który.
+  const go=oDniu&&O_TAMTYM.exec(kanon.trim())
+  if(go)return {kanon:go[1]+' '+(oDniu===dzis?'dzisiejszy trening':'trening z '+oDniu)+(go[2]?' '+go[2]:''),temat:'plan-dnia',kiedy:null,tryb:null,zKontekstu:true}
   const kiedy=dzienZTekstu(kanon,dzis),tryb=TRYBY.find(([,w])=>w.test(kanon))?.[0]??null,wlasny=tematy(kanon)[0]
   // 2. Dopytanie: zdanie niepełne dziedziczy temat rozmowy. Własny, mocny temat w zdaniu zawsze wygrywa z odziedziczonym.
   // Sam dzień jest dopytaniem z łącznikiem („a wczoraj?”, „a w sobotę?”) albo jako jedno, dwa słowa („wczoraj?”). „Co miałam w poniedziałek?” to pełne pytanie.

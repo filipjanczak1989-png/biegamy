@@ -58,6 +58,13 @@ test('Wiesław rozumie odpowiedź na własne pytanie: miejscami, oba, nie i samo
   assert.match((await rozmowa('Co mam dziś w planie?','A jak zamienię z czwartkiem?','A z niedzielą?')).tresc,/dziś Długi bieg 16 km, w niedzielę Spokojny bieg 8 km/)
   assert.match((await rozmowa('Co mam jutro w planie?','Mogę to zrobić w piątek?')).propozycja.opis,/^Przesunąć trening Interwały z 2026-12-24 na 2026-12-25/)
   assert.match((await rozmowa('Co dziś biegam?','Mogę to zrobić jutro?')).tresc,/^Jutro masz już Interwały 6 km/)
+  // „Go” to trening, o którym przed chwilą była mowa. Bez takiej rozmowy Wiesław pyta, o który chodzi, a dziennika nie rusza.
+  for(const [dzien,q,opis] of [['Co mam jutro w planie?','Skróć go do 5 km',/^Skrócić w Twoim planie: Interwały z 2026-12-24, z 6 km do 5 km/],['Co mam w niedzielę?','Skróć do 14 km',/^Skrócić w Twoim planie: Długi bieg z 2026-12-27/],['Co mam jutro w planie?','Nie przesuwaj tylko skróć do 5 km',/^Skrócić w Twoim planie: Interwały/],
+    ['Co mam dziś w planie?','Usuń go',/^Usunąć z własnego planu: Spokojny bieg z 2026-12-23/],['Co mam jutro w planie?','To przesuń go na piątek',/^Przesunąć trening Interwały z 2026-12-24 na 2026-12-25/],['Co mam jutro w planie?','Przesuń dzisiejszy na sobotę',/^Przesunąć trening Spokojny bieg z 2026-12-23/]])assert.match((await rozmowa(dzien,q)).propozycja?.opis??'',opis,q)
+  assert.match((await rozmowa('Skróć do 5 km')).tresc,/który trening/)
+  const wpis=await rozmowa('Jaki był mój ostatni bieg?','Usuń go')
+  assert.match(wpis.tresc,/^Wpisów w dzienniku nie zmieniam/)
+  assert.equal(wpis.propozycja,undefined)
   assert.deepEqual(await plan(api),PRZED)
 })
 

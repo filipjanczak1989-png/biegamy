@@ -142,6 +142,8 @@ const lista=[
   ["czeslaw/wariant.mjs","!a.length||!c.length?'Brak wpisów","false?'Brak wpisów",WA],
   ["czeslaw/wariant.mjs",".filter(j=>j.stan==='zaplanowany'&&j.data>=d.dzis)","",WA],
   ["czeslaw/rozmowa.mjs","(oDniu&&oDniu!==dzis?'trening z '+oDniu:'dzisiejszy trening')","'dzisiejszy trening'",WA],
+  ["czeslaw/rozmowa.mjs","(oDniu===dzis?'dzisiejszy trening':'trening z '+oDniu)+(go[2]","'dzisiejszy trening'+(go[2]",WA],
+  ["czeslaw/rozmowa.mjs","const go=oDniu&&O_TAMTYM","const go=O_TAMTYM",WA],
   ["czeslaw-most.mjs","if(tylkoRozmowa!==undefined&&(powierzchnia!=='one'||tylkoRozmowa!==true))throw blad(400)","",WA],
   // Chwilę po objawie: 112 zostaje, plan nie jest odpowiedzią, a smutek to nie objaw.
   ["czeslaw/glos.mjs","  if(alarm)return {pilne:true,","  if(false)return {pilne:true,",WA],

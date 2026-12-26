@@ -42,6 +42,8 @@ test('pytanie o siebie, o konkretny dzień, o plan i o zdrowie nie dostaje defin
   assert.match(await bez('Boli mnie kolano po interwałach, co to jest?'),/Nie biegnij z bólem/)
   await pytaj('Co to jest tapering?')
   assert.match(await bez('Więcej kilometrów w tym tygodniu?'),/masz 1 bieg, razem 7 km/)
+  await pytaj('Co to jest tapering?')
+  assert.doesNotMatch(await bez('Skąd wziąć dobre buty na długie jesienne wybiegania?'),/ogólna wiedza sportowa/)
   for(const [q,id] of [['Wyjaśnij mi periodyzację','cykle'],['Opowiedz o bazie tlenowej','baza'],['Co daje rower biegaczowi?','uzupelnienie'],['Czy buty zapobiegają kontuzjom?','buty'],['Co to jest trening siłowy?','sila'],['Wytłumacz mi, co to jest próg','prog']])assert.equal((await pytaj(q)).edukacja?.id,id,q)
   // Słowa z ekranu, o które ludzie pytają, a które nie są kartą.
   for(const [q,wzor] of [['Co to jest RPE?',/w skali od 1 do 10/],['Po co rozgrzewka?',/^Rozgrzewka to/],['Co to jest Arena?',/800 m/],['Co to jest bieg progresywny?',/^Progresja zaczyna się spokojnie/],['Jak długo odpoczywać po długim biegu?',/następny dzień jest lekki albo wolny/],['Jak działa ta aplikacja?',/^One to całe BiegaMy/]])assert.match(await bez(q),wzor,q)
@@ -89,6 +91,8 @@ test('„nie zmieniaj” zatrzymuje, ale nie zjada drugiej części zdania',asyn
   const sobota=await pytaj('Nie zamieniaj dni, przesuń trening na sobotę')
   assert.match(sobota.propozycja.opis,/na 2026-12-26\.$/)
   await api('czeslawOdrzuc',{id:sobota.propozycja.id})
+  // Bez przecinka to nadal prośba o zmianę, a nie samo „nie”.
+  assert.doesNotMatch((await pytaj('Nie przesuwaj tylko skróć do 5 km')).tresc,NIC)
   assert.match((await pytaj('Nie zapisuj tej rozmowy')).tresc,/^Osobnego wyłącznika pamięci nie ma\./)
   assert.deepEqual(await plan(api),PRZED)
   // Gdy obok zastrzeżenia stoi prośba o zmianę, zdanie zostaje całe i czytają je reguły propozycji.

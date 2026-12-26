@@ -61,6 +61,8 @@ export async function wariant(tekst,rozm,d){
     rozm.wpis=b.dzien
     return odp(wczesniej?'Poprzedni bieg ('+b.dzien+'): '+opisWpisu(b).replace(/^bieg, /,'')+'.':b.metry?km(b.metry)+' (wpis z '+b.dzien+').':'Dystansu ten wpis nie ma (wpis z '+b.dzien+').')
   }
+  // „Usuń go” po rozmowie o wpisie: dziennik mówi, co było, i Wiesław go nie poprawia. Umie zmienić tylko plan.
+  if(rozm.watek?.co==='wpis'&&krotkie&&/^(a |to |no )*(usun|skasuj|popraw|zmien|skroc|wydluz|przesun)( go| ja| to| ten wpis| ten bieg| ten trening)?( (do|o|na) .*)?$/.test(t))return odp('Wpisów w dzienniku nie zmieniam, bo mówią o tym, co już było. Umiem przygotować zmianę w planie, na przykład „Skróć jutrzejszy bieg do 8 km”.')
   if(/\bzdrow|\bzgod(?!a\b|z)|\bprywat|\bkont[oa]\b|\bplatn|\bzart|\btetn|\bsen\b|\bboli/.test(t))return null
   if(/^(prosze )?(wyjasnij|wytlumacz|omow|opisz|przedstaw) (mi )?(moj |ten )?plan( na ten tydzien| tygodnia)?$/.test(t))return {polecenie:'co mam w planie w tym tygodniu'}
   // „Porównaj ten tydzień z planem” ma już dobrą odpowiedź pod innym zdaniem.
