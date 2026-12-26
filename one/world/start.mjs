@@ -522,6 +522,7 @@ window.addEventListener('message',e=>{
 })
 
 function start(z=null){
+  $('info').hidden=false
   if(arenaOd!==null){
     if(performance.now()<arenaOd){napis('info','Do startu '+Math.ceil((arenaOd-performance.now())/1000)+' s');return}
     if(z||$('szlak').value!=='polska'||$('tryb').value!==trybAreny||$('naped').value!==napedAreny||$('etapy').value!=='1'){
@@ -632,7 +633,8 @@ function koniec(){
   $('menu').scrollTop=0
   $('fps').textContent=''
   $('info').textContent='Twój wynik w grze · '+$('metry').textContent+' · '+$('czas').textContent+' · '+g.s.wynik+' pkt · obręcze '+g.s.monety+' · bramki '+g.s.bramy
-  $('info').textContent+=' · '+ocena($('format').value,g.s,poprzedni)
+  // Plan może zakończyć się wcześniej niż sektor o długości 800 m.
+  if(!pilot||g.s.m>=800)$('info').textContent+=' · '+ocena($('format').value,g.s,poprzedni)
   if(pilot)$('info').textContent+=' · '+pilot.raport()
   const zapis=arenaOd===null&&przebieg.meta()
   if(zapis){
