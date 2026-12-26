@@ -1,6 +1,6 @@
 # Fundament Wiesława po włączeniu do wspólnego wydania
 
-Dostawa Astry Cloud I: `codex/astra-intelligence-foundation`, `f3cbb67922895421c20d3bfd8f3b7412eea254ed`, a po niej `0c1effa2406ab13201de0b9b12f520b47c700ec8`. Pozostałe dokumenty w tym katalogu opisują stan z tej gałęzi. Tu jest tylko to, co przy łączeniu wygląda inaczej.
+Dostawa Astry z gałęzi `codex/astra-intelligence-foundation`, `f3cbb67922895421c20d3bfd8f3b7412eea254ed`, a po niej `0c1effa2406ab13201de0b9b12f520b47c700ec8`. Pozostałe dokumenty w tym katalogu opisują stan z tej gałęzi. Tu jest tylko to, co przy łączeniu wygląda inaczej.
 
 ## Zostało bez zmian
 
@@ -22,6 +22,8 @@ Dostawa Astry Cloud I: `codex/astra-intelligence-foundation`, `f3cbb67922895421c
 | Karty pisane językiem opracowania | Krótsze zdania. Granica pada raz, a nie przy każdym „rozwiń” | Wiesław mówi do człowieka |
 
 ## Publikacje
+
+Odnośnik otwiera człowiek, w nowej karcie. One niczego tam nie wysyła, a strona wydawcy nie dowiaduje się, skąd ktoś przyszedł. Polityka prywatności dla rozmów z Wiesławem ma o tym powiedzieć jednym zdaniem.
 
 Dziewiętnaście kart powołuje się na osiemnaście publikacji. 26 grudnia sprawdziliśmy w wyszukiwarce numery 20861519, 30427900, 32899777, 37071283, 37462761 i 37474743 oraz artykuły PMC10771621 i 10.3389/fspor.2026.1843803. Zgadzają się z tym, co mówią karty.
 

@@ -480,7 +480,7 @@ Błędy i luki, na których już się sparzyliśmy, zebrane z prac nad dzienniki
 ### Klaudiusz II: prywatność i Wiesław
 
 1. Odbiór prywatności tego, co doszło: Studio OS, strona bez połączenia i plan na telefonie, strony publiczne, jedna nazwa w społeczności.
-2. Projekt polityki prywatności dla rozmów z Wiesławem i kodu drużyny World. Bez nich oba moduły zostają w laboratorium.
+2. Projekt polityki prywatności dla rozmów z Wiesławem, z jednym zdaniem o odnośnikach do publikacji, i kodu drużyny World. Bez nich oba moduły zostają w laboratorium.
 3. Bez zmian w kodzie: odbiór treści planu wysyłanej na zegarek (`convergence/plan-zegarka.mjs`, zgoda `intervals-plan-1`). To jedyne miejsce, w którym treść z One wychodzi na zewnątrz: dzień, rodzaj, dystans, odcinki i opis od trenera.
 
 ### Klaudiusz III: Operation One i Signature

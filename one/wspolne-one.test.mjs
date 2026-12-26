@@ -200,7 +200,10 @@ test('zatwierdzanie i cofanie planu w całości nie rusza treningów, które zaw
 // Dopisanie adresu poniżej jest decyzją o danych: kto je dostaje, za jaką zgodą i co o tym mówi polityka prywatności.
 const DOSTAWCY=new Map([['intervals.icu','zegarek, po połączeniu przez zawodnika'],['biegamy.run','stara aplikacja: konto i odnośniki'],['www.w3.org','przestrzeń nazw SVG, bez połączenia'],['schema.org','nazwa słownika w opisie stron publicznych, bez połączenia'],['www.sitemaps.org','przestrzeń nazw mapy stron, bez połączenia'],['www.topografix.com','przestrzeń nazw GPX, bez połączenia']])
 // Narzędzia, których używa się przed uruchomieniem One. Nie mają dostępu do danych osób.
-const NARZEDZIA=/^(instaluj\.mjs|syntetyczny-fit\.mjs|android\/build\.mjs|supabase-test\/)/
+const NARZEDZIA=/^(instaluj\.mjs|syntetyczny-fit\.mjs|fundament\/mapy\.mjs|android\/build\.mjs|supabase-test\/)/
+// Odnośnik do publikacji pod kartą wiedzy Wiesława. One niczego tam nie wysyła i niczego stamtąd nie pobiera: stronę otwiera człowiek, w nowej karcie
+// i bez śladu, skąd przyszedł. Wolno go złożyć tylko w tym jednym pliku.
+const ODNOSNIKI=new Map([['widok-czeslawa.mjs',['pubmed.ncbi.nlm.nih.gov','pmc.ncbi.nlm.nih.gov','doi.org']]])
 test('One nie łączy się z żadnym zewnętrznym dostawcą spoza listy, także z modelami sztucznej inteligencji',()=>{
   const katalog=fileURLToPath(new URL('./',import.meta.url)),obce=[]
   const pliki=readdirSync(katalog,{recursive:true,withFileTypes:true}).filter(f=>f.isFile()&&/\.(mjs|js|html|css)$/.test(f.name)).map(f=>(f.parentPath+'/'+f.name).slice(katalog.length).replaceAll('\\','/').replace(/^\//,''))
@@ -210,7 +213,7 @@ test('One nie łączy się z żadnym zewnętrznym dostawcą spoza listy, także 
   const TCX='http://www.garmin.com/xmlschemas/TrainingCenterDatabase/v2'
   for(const p of pliki){
     const kod=p==='lapy.mjs'?zrodlo(p).replace("'"+TCX+"'",''):zrodlo(p)
-    for(const [,host] of kod.matchAll(/https?:\/\/([a-z0-9.-]+)/gi))if(![...DOSTAWCY.keys()].some(d=>host===d||host.endsWith('.'+d))&&!/^(127\.0\.0\.1|localhost)$|\.example(\.|$)|\.test$/.test(host))obce.push(p+' '+host)
+    for(const [,host] of kod.matchAll(/https?:\/\/([a-z0-9.-]+)/gi))if(!ODNOSNIKI.get(p)?.includes(host)&&![...DOSTAWCY.keys()].some(d=>host===d||host.endsWith('.'+d))&&!/^(127\.0\.0\.1|localhost)$|\.example(\.|$)|\.test$/.test(host))obce.push(p+' '+host)
     if(/anthropic|openai|generativelanguage|gemini|mistral|x-api-key/i.test(kod))obce.push(p+' model sztucznej inteligencji')
   }
   assert.deepEqual(obce,[],'nowy dostawca: najpierw decyzja, zgoda i polityka prywatności, potem wpis na listę')
