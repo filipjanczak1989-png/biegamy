@@ -1,7 +1,9 @@
 import {ikona,obraz,metale,stempel,rzadkosc} from './medal.mjs'
 import {el,btn,wybor,km,plakat} from './pracownia.mjs'
-const data=t=>new Date(t).toLocaleDateString('pl-PL',{timeZone:'Europe/Warsaw'})
-export function rok(t){return new Date(t).toLocaleDateString('pl-PL',{year:'numeric',timeZone:'Europe/Warsaw'})}
+const kalendarz=new Intl.DateTimeFormat('pl-PL',{timeZone:'Europe/Warsaw'})
+const roczny=new Intl.DateTimeFormat('pl-PL',{year:'numeric',timeZone:'Europe/Warsaw'})
+const data=t=>kalendarz.format(new Date(t))
+export const rok=t=>roczny.format(new Date(t))
 export const prywatne=()=>({ulubione:new Set(),profil:new Set()})
 export function profil(root,zestaw,sport){
  const wybrane=sport.katalog.filter(b=>zestaw.has(b.id)&&sport.historia.some(h=>h.id===b.id&&h.stan==='ważna'))
@@ -118,8 +120,13 @@ export function muzeum(root,zdobyte,ile,stan,api){
   wyborMedalu.onchange=()=>{const {b,h}=zdobyte[wyborMedalu.selectedIndex];pokaz(b,h)}
   wyborMedalu.onchange()
   plakat(s,5,[['Ważne medale',String(zdobyte.length)]],zdobyte.map(a=>a.b))
-  for(const y of new Set(zdobyte.map(a=>rok(a.h.czas)))){
-   const r=zdobyte.filter(a=>rok(a.h.czas)===y)
+  const roczniki=new Map()
+  for(const a of zdobyte){
+   const y=rok(a.h.czas)
+   if(!roczniki.has(y))roczniki.set(y,[])
+   roczniki.get(y).push(a)
+  }
+  for(const [y,r] of roczniki){
    const d=el(s,'details')
    el(d,'summary','Rok '+y+' · '+r.length)
    plakat(d,6,[['Rok',y],['Medale',String(r.length)]],r.map(a=>a.b))
