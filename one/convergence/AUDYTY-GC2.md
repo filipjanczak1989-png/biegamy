@@ -1,0 +1,73 @@
+# Niezależne audyty Astry Cloud I i co z nich wyszło
+
+Cztery odbiory, jeden rejestr. „Zrobione” znaczy: błąd odtworzony, poprawiony i pilnowany testem albo próbą. Czego nie da się rozstrzygnąć na Linuksie albo bez Dyrektora, stoi tu jako otwarte. Oryginalne karty zostają w gałęziach audytu i nie są częścią aplikacji.
+
+| Odbiór | Badane wydanie | Karta |
+|---|---|---|
+| 1. Niezależna kontrola Grand Convergence | `11ab4418` | `codex/astra-independent-audit-grand-convergence` `66f365dc` |
+| 2. Grand Inspection | `b3e3ac5f` | `codex/astra-independent-audit-gc2` `44e421dc` |
+| 3. Dodatkowy odbiór Wiesława | `d27d8906` | tamże `4d4d4adf` |
+| 4. Odbiór po zmianie imienia | `e55291ad` i `6ca76fa6` | tamże `4c17ada0` |
+
+## Odbiór 1
+
+| Nr | Ustalenie | Stan | Gdzie |
+|---|---|---|---|
+| GC-01 | Zestaw usterek nie dochodził do końca | zrobione. Każdy wzorzec każdego zestawu jest sprawdzany w zwykłej regresji. 26 grudnia ten test sam zatrzymał dwa nieaktualne wzorce | `one/wzorce-usterek.test.mjs` |
+| GC-02 | Jedna usterka przeżywała, bo chronił drugi warunek | zrobione, mocniejsza usterka | `one/mutacje-wspolne.mjs` |
+| GC-03 | Awaria przygotowania liczyła się jako wykrycie | zrobione. Dowodem jest tylko nazwany test, który zawiódł na kodzie | `one/genesis/przebieg.mjs`, `one/mutacje-dowod.test.mjs` |
+| GC-04 | „Kiedy biegnę Bieg Wiosny?” dawało jutrzejszy trening | zrobione | `one/czeslaw-egzamin2.test.mjs` |
+| GC-05 | Pytanie o liczbę jutrzejszych powtórzeń | zrobione | tamże |
+| GC-06 | „Jak usunąć historię rozmowy?”, „Kto widzi mój plan?” | zrobione, odpowiedź prowadzi do Mojego konta | tamże |
+| GC-07 | Zawroty głowy nie zatrzymywały wysiłku wprost | zrobione w kodzie. Treść zdań o objawach czeka na lekarza albo ratownika | `one/czeslaw-objawy.test.mjs` |
+| GC-08 | Zajęcia prowadzone w innej roli nie stoją w kalendarzu zawodnika | **decyzja Dyrektora**: ostrzegać o kolizji między własnymi rolami czy nie | niżej |
+| GC-09 | World bez karty graficznej: 8 klatek i 35 wznowień pod obciążeniem | częściowo. 9600 m przejechane w 1045 s, mediana 38 klatek. Pełny obraz da dopiero UHD 605 Dyrektora | `one/world`, `PAKIET-WINDOWS.md` |
+| GC-10 | Na 390 px nie widać, w jakiej roli jesteś | zrobione. Rola stoi w całej szerokości ekranu | `one/signature.css` |
+| GC-11, GC-12 | Dwie próby World zależne od obciążenia | zrobione w pomiarze. Próba notuje dystans, stan i powód pauzy przy każdym odczycie. Progu 500 ms nikt nie ruszył | `one/proba.mjs`, `one/convergence/proba-trasy.py` |
+| bez numeru | Ramka gry zniknęła raz po około 285 s | **nieodtworzone, przyczyna nieznana**. Od tego czasu 9600 m i dwanaście przejść całego odcinka bez powtórki | – |
+
+## Odbiór 2: Grand Inspection
+
+| Ustalenie | Stan |
+|---|---|
+| P0 Reakcje na zawroty i utratę świadomości, cisza przy zdrowiu i zgodach | zrobione, `one/czeslaw-objawy.test.mjs` |
+| P1 Jakość dowodu w zestawach usterek | zrobione, GC-03 |
+| P1 Propozycja, której serwer potem odmawiał (403) | zrobione. Zawodnik nie dostaje propozycji zmiany treningu od trenera, tylko drogę, która mu została. Trener zmienia plan zawodnika z rozmowy, a serwer liczy zmianę na sucho, zanim o nią zapyta (`one/czeslaw-zmiany-planu.test.mjs`) |
+| P1 Zespół 500 osób: zerwane połączenia, pierwsza lista 19,6 s | poprawione. 500 osób po 300 treningów: pierwszy odczyt 3,4 s, następne 0,1 s, bez zerwań |
+| P1 Studio 100 klubów po 1000 klientów: jedna odpowiedź 408 przy serii rezerwacji | poprawione. 60 równoczesnych prób daje dokładnie 20 miejsc i zero błędów serwera. Te same dane po nagłym końcu procesu |
+| P2 Dziewięć odmów przy budowie danych | wyjaśnione. To był konflikt przy losowaniu zajętej maszyny, serwer odmawiał słusznie. Teraz trening dostaje tylko wolna maszyna i z dziewięciu odmów zostaje najwyżej pojedyncza |
+| P2 Druga lokalizacja kopii | przechodzi na tym środowisku. W środowisku autora brakowało najpewniej `rsync` |
+| P1 World nie dojeżdżał do mety przy nagrywaniu | zrobione, cały odcinek do mety jest częścią próby `jedna-historia` |
+
+### Lista użyteczności
+
+| Przeszkoda | Stan |
+|---|---|
+| „Plan” i „Plan i wykonanie”, „Dziennik” i „Dziennik treningów” | pasek ma skrót tej samej nazwy, a menu i nagłówek pełną |
+| Kuchnia, Jedzenie i Dziennik żywieniowy | jedno słowo „Żywienie” w pasku, a „Jedzenie” mówi, czym jest, i prowadzi do dziennika |
+| „Mój dzień” otwierał „Mój tydzień” | zrobione, każdy ekran ma swoją nazwę |
+| Kalendarz pokazywał inny zakres niż plan, wyglądał na pusty i miał obcy styl | zrobione 26 grudnia. Zawodnik i trener mają ten sam wspólny kalendarz |
+| Niedozwolona propozycja bez wyjścia | zrobione, patrz wyżej |
+| Wysoki nagłówek na telefonie | częściowo. Studio ma jeden rząd. Nagłówek laboratorium ma trzy, bo mieści wybór osoby i Arenę, których w Becie nie będzie |
+| Rezerwacja daleko pod ofertą | zrobione, najpierw to, co moje |
+| Małe kontrolki dziennika i profilu | zrobione. Cele mają co najmniej 44 px, a formularz profilu jest zwinięty |
+| Po World nie było widać wyniku | zrobione. Karta „Wracasz z World · wynik z gry”, a Wiesław podaje te same liczby |
+| Podpowiedzi rozmowy wychodzą za kadr | zrobione, w trakcie rozmowy stoją w jednym przewijanym rzędzie |
+| Powiadomienia jak lista administracyjna | częściowo. Na górze jest to, co do zobaczenia, a dziennik zdarzeń jest zwinięty |
+
+## Odbiory 3 i 4: Wiesław
+
+| Ustalenie | Stan |
+|---|---|
+| Odpowiedzi nie na to pytanie, które padło | zrobione, 511 stałych pytań w egzaminie z zapisanymi odpowiedziami |
+| Ktoś pisze, że nie chce żyć | zrobione. Telefon do ludzi przed wszystkim innym, bez śladu w historii. Słowa czekają na psychologa albo lekarza |
+| Żart mimo wyłączonych żartów | zrobione. Na wyraźną prośbę jest jeden żart i zdanie, że wyłączenie zostaje. Czy tak ma być, rozstrzyga Dyrektor |
+| Postać, animacja i głos Klaudiusza V | **bez odbioru**. Trzy wyglądy czekają na wybór Filipa i Kasi |
+
+## Co zostaje otwarte
+
+1. Lekarz albo ratownik czyta zdania o objawach, a psycholog zdania o kryzysie. Do tego czasu nie idą do Bety.
+2. Czy kalendarz zawodnika ma ostrzegać, że w tym samym czasie prowadzi on zajęcia w innej roli.
+3. Komputer z UHD 605: płynność World w oknie i na pełnym ekranie. Limit 500 ms zostaje.
+4. Fizyczny telefon, czytnik ekranu, OBS, druga lokalizacja w prawdziwej sieci.
+5. Nowe wspólne wydanie potrzebuje piątego odbioru, na zamrożonym numerze. Zlecenie dla Astry Cloud I jest w karcie wydania.
