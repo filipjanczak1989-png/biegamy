@@ -2,8 +2,18 @@
 const sprawdz=(ok,kod=409)=>{
   if(!ok)throw Object.assign(Error('Sprawdź stan treningu.'),{kod})
 }
+// Ten plik działa też w telefonie, więc nie sięga po moduł serwera (dzien-polski.mjs). Ta sama zasada: dzień zmienia się na pełnej minucie.
+const format=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw'}),dni=new Map()
+function dzienW(ms){
+  const minuta=Math.floor(ms/60000)
+  if(!dni.has(minuta)){
+    if(dni.size>=5000)dni.clear()
+    dni.set(minuta,format.format(new Date(ms)))
+  }
+  return dni.get(minuta)
+}
 export function dzienTreningu(ms){
-  const pola=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw'}).format(new Date(ms))
+  const pola=dzienW(ms)
   const dzien=(new Date(pola+'T12:00Z').getUTCDay()+6)%7
   const p=new Date(pola+'T12:00Z')
   p.setUTCDate(p.getUTCDate()-dzien)

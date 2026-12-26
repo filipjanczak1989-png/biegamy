@@ -382,3 +382,29 @@ test('bez zgody na plan trener nie widzi jego śladów w raportach treningów',a
   // Zawodniczka widzi swoje dane bez zmian, a rozliczenie serii nadal zna numery zleceń.
   assert.deepEqual((await s.ok('seria',{},await s.zaloguj('ania','las','zawodnik'))).zlecenia,zlecenia)
 })
+
+// Zakresy trenera są pamiętane do następnego zdarzenia w dzienniku tożsamości, bo lista dużego zespołu pyta o nie po kilka razy na osobę.
+test('dwoje trenerów tej samej osoby w dwóch klubach: każde widzi swoje zgody, a cofnięcie działa od następnego pytania',async t=>{
+  const s=srodowisko(t)
+  const g=await s.start(g=>{
+    for(const id of ['op','ewa','piotr','tola','ania'])g.utworzKonto(SYSTEM,{id,nazwa:'Konto '+id})
+    g.nadajRole(SYSTEM,{org:'platforma',konto:'op',rola:'operator'})
+    for(const [org,trener,zakresy] of [['las','piotr',['plan','treningi']],['most','tola',['plan']]]){
+      g.utworzOrganizacje('op',{id:org,nazwa:'Klub '+org,wlasciciel:'ewa'})
+      g.nadajRole('ewa',{org,konto:trener,rola:'trener'})
+      g.nadajRole('ewa',{org,konto:'ania',rola:'zawodnik'})
+      g.polaczZTrenerem('ewa',{org,zawodnik:'ania',trener})
+      g.udzielZgody('ania',{org,odbiorca:trener,zakresy,tekst:'proba-zgody'})
+    }
+  })
+  const piotr=await s.zaloguj('piotr','las','trener'),tola=await s.zaloguj('tola','most','trener')
+  const widzi=async sesja=>(await s.ok('panelTrenera',{},sesja)).osoby.find(a=>a.id==='ania')?.zakresy
+  assert.deepEqual(await widzi(piotr),{plan:true,treningi:true})
+  assert.deepEqual(await widzi(tola),{plan:true,treningi:false},'zgoda dana jednemu trenerowi nie przechodzi na drugiego')
+  assert.deepEqual(await widzi(piotr),{plan:true,treningi:true})
+  g.cofnijZgody('ania',{org:'las',odbiorca:'piotr',zakresy:['treningi']})
+  // Cofnięcie zamyka też otwartą sesję trenera, więc wchodzi na nowo i widzi już węższy zakres.
+  assert.equal(await st(s,'panelTrenera',{},piotr),401)
+  assert.deepEqual(await widzi(await s.zaloguj('piotr','las','trener')),{plan:true,treningi:false})
+  assert.deepEqual(await widzi(tola),{plan:true,treningi:false})
+})

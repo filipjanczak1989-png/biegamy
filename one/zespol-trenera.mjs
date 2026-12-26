@@ -4,6 +4,7 @@ import {pamiecOsob} from './pamiec-osob.mjs'
 import {obciazenie} from './forma.mjs'
 import {planPunkty} from './nauka-okresow.mjs'
 import {grupaPlanu} from './rodzaje.mjs'
+import {dzienW} from './dzien-polski.mjs'
 
 // Codzienna praca trenera z grupą: kto czeka na odpowiedź, komu kończy się plan, gdzie brakuje danych. Do tego grupy, notatki i bloki sezonu.
 // Każda liczba pochodzi z tej samej strony dziennika, którą trener widzi przy zawodniku, w granicach jego zgód.
@@ -199,7 +200,7 @@ export function zespol(db,{terminy,plan,rozmowy,trener,kluczOsoby,sygnalyFormy,s
     const bezRodzaju=x.wpisy.filter(v=>v.grupa==='bieg'&&!v.rodzaj&&v.dzien>=granica).length
     if(bezRodzaju)sygnal('biegi bez rodzaju',1,{ile:bezRodzaju})
     // Ostatni raz, kiedy trener odezwał się do tej osoby: pod treningiem albo w wiadomości.
-    const napisane=[...[...x.odpowiedzi.values()].flat().filter(o=>o.trener===x.k.konto).map(o=>new Date(o.czas).toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})),pisal(p,s,x.konto)].filter(Boolean).sort(),kontakt=napisane.at(-1)??null
+    const napisane=[...[...x.odpowiedzi.values()].flat().filter(o=>o.trener===x.k.konto).map(o=>dzienW(o.czas)),pisal(p,s,x.konto)].filter(Boolean).sort(),kontakt=napisane.at(-1)??null
     if(!zPlanem)return {sygnaly,ostatni,kontakt}
     const blisko=starty(p,s,x).filter(w=>['plan','zapisany'].includes(w.stan)&&w.dzien>=t).sort((a,b)=>a.dzien<b.dzien?-1:1)[0]
     const dnia=d=>j.filter(v=>v.data===d&&v.stan!=='odpoczynek').map(({typ,cel,stan,wlasny,wykonanie:r})=>({typ,cel,stan,...(wlasny?{wlasny:true}:{}),...(r?.dostawca?{wykonano:{metry:r.metry,sekundy:r.sekundy}}:{})}))

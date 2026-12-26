@@ -40,6 +40,9 @@ const lista=[
   // Listy trenera według odbioru C1 i C2.
   ['tozsamosc.mjs',"if(q?.cel!=null)wymagaj(typeof q.cel==='string'&&ZAKRESY_TRENERSKIE.some(z=>ma(u,q.cel,z)),403,'brak zgody')","",L],
   ['tozsamosc.mjs',"      const {okresy,poczatki,okresZgody,...reszta}=a\n","      const reszta=a\n",L],
+  // Zakresy trenera pamiętane tylko do następnego zdarzenia w dzienniku: cofnięta zgoda, odebrana rola i cudza osoba nie dostają starej odpowiedzi.
+  ['tozsamosc.mjs',"    if(n!==przyGlowie){","    if(przyGlowie<0){",L],
+  ['tozsamosc.mjs',"klucz=JSON.stringify([s.org,s.konto,cel])","klucz=JSON.stringify([cel])",L],
   ['tozsamosc.mjs',"      if(!w.zakresy.tetno)w.tetno=null\n","",R],
   // Próba kontraktu w adapterze Heritage: korekta czasu i daty.
   ['../heritage/one.mjs',"wymagaj(dostawca==='fit'&&wlasny&&","wymagaj(wlasny&&",K],

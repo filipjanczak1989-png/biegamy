@@ -87,6 +87,16 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
 
   // Zakres o zdrowiu wymaga dwóch decyzji osoby: że One może te dane trzymać i że trener może je zobaczyć.
   const ma=(u,cel,zakres)=>g.moze({konto:u.konto,org:u.org,rola:'trener',akcja:zakres==='plan'?'podopieczny.plan':'podopieczny.czytaj',cel,zakres}).ok&&(!ZDROWIE.includes(zakres)||zdrowie.wazna(cel,zakres))&&zdrowie.zapowiedziane(zakres)
+  // Lista dużego zespołu pyta o zakresy każdej osoby kilka razy. Wynik zależy wyłącznie od dziennika Genesis i stałego tekstu zgód,
+  // więc obowiązuje dopóty, dopóki dziennik ma tę samą głowę. Każda zmiana zgody, relacji, roli albo konta to nowe zdarzenie i pusta pamięć.
+  let zakresow=new Map(),przyGlowie=-1
+  function zakresyTrenera(s,cel){
+    const n=g.glowa(),klucz=JSON.stringify([s.org,s.konto,cel])
+    if(n!==przyGlowie){zakresow=new Map();przyGlowie=n}
+    let z=zakresow.get(klucz)
+    if(!z)zakresow.set(klucz,z=Object.fromEntries(['plan','treningi','tetno','odczucia','zywienie','regeneracja','bol'].map(n=>[n,ma(s,cel,n)])))
+    return {...z}
+  }
   function oslona(p){
     surowa=p
     glowa=odczytana
@@ -491,7 +501,7 @@ export function tozsamosc(g,wzorzec,{demo=false,numer=null,wygaszanie=null,pakie
   // Port importu FIT z drugim zamkiem po stronie Genesis. trybFit: na jakich danych musi być wydane dopuszczenie organizacji.
   const importFit=(p,port)=>portImportu(g,{sesja:id=>p.genesis.sprawdz(id),port,tryb:trybFit})
   // beta: nazwa środowiska z prawdziwym logowaniem. Tam nie ma próbnych biegów, a ekrany nie mówią o danych testowych.
-  return {polityka:dokumenty?.strona('/prywatnosc')??null,podlaczObiekt:f=>{obiekt=f},podlaczNazwe:f=>{poNazwie=f},podlaczZamkniecie:f=>{przedZamknieciem=f},zakresyTrenera:(s,cel)=>({plan:ma(s,cel,'plan'),treningi:ma(s,cel,'treningi'),tetno:ma(s,cel,'tetno'),odczucia:ma(s,cel,'odczucia'),zywienie:ma(s,cel,'zywienie'),regeneracja:ma(s,cel,'regeneracja'),bol:ma(s,cel,'bol')}),dane,oslona,polecenie,wejscie,brama,dolacz,importFit,demo,wygaszanie,beta,aplikacja:ekranTelefonu,
+  return {polityka:dokumenty?.strona('/prywatnosc')??null,podlaczObiekt:f=>{obiekt=f},podlaczNazwe:f=>{poNazwie=f},podlaczZamkniecie:f=>{przedZamknieciem=f},zakresyTrenera,dane,oslona,polecenie,wejscie,brama,dolacz,importFit,demo,wygaszanie,beta,aplikacja:ekranTelefonu,
     // Pytanie do wydawcy, jeśli tak sprawdza się dowód. Sieć tylko tutaj, reszta wejścia jest synchroniczna.
     przedWejsciem:async q=>{if(typeof q?.dowod==='string'&&zwykly(q,polaWejscia))await uwierzytelnienie?.przygotuj(q)},
     // Strona logowania łączy się wprost z dostawcą. Tylko te adresy dopuszcza jej polityka bezpieczeństwa.

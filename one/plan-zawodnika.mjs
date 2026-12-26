@@ -2,6 +2,7 @@ import {kalendarzBiegow,RODZAJE_BIEGU} from './terminy.mjs'
 import {powiazania} from './plan-importu.mjs'
 import {wykonanie,para,moze} from './wykonanie.mjs'
 import {GRUPY,grupaPlanu} from './rodzaje.mjs'
+import {dzis} from './dzien-polski.mjs'
 
 // Tydzień z planem trenera i własnym planem zawodnika obok wykonania, decyzje zawodnika o wykonaniu oraz raport wszystkich aktywności.
 // Plan trzyma terminy.mjs, treningi dziennik i bramka importów. Tutaj dochodzi wyłącznie słowo zawodnika: to zrobiłem, tego nie.
@@ -10,7 +11,7 @@ function wymagaj(ok,kod=400){
 }
 const klucze=(q,...pola)=>Object.keys(q??{}).sort().join()===pola.sort().join()
 const DOBA=86400000
-export const dzis=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Warsaw'})
+export {dzis}
 export const data=d=>typeof d==='string'&&/^20\d\d-\d\d-\d\d$/.test(d)&&new Date(d+'T00:00:00Z').toJSON()?.slice(0,10)===d
 export const dodaj=(d,n)=>new Date(Date.parse(d)+n*DOBA).toISOString().slice(0,10)
 export const poniedzialek=d=>dodaj(d,-((new Date(d+'T00:00:00Z').getUTCDay()+6)%7))
