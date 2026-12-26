@@ -13,7 +13,7 @@ async function sekcja(typ,cel=null,od=null){
     if(stan.data!==d.data||stan.wersja!==d.tydzien.wersja||
        a.plan.some((t,j)=>t!==d.tydzien.plan[j])||
        (nazwa==='Mobilność'&&(a.plan[i]!=='Mobilność'||stan.serie[i]!==d.tydzien.serie[i])))throw Error('409')
-    await pokazModul(nazwa,a,stan,i)
+    await pokazModul(nazwa,a,stan,i,d.tydzien.biegowy)
   }
   zamknijModul()
   otwarty=new AbortController()
@@ -22,7 +22,7 @@ async function sekcja(typ,cel=null,od=null){
 }
 // World otwarty z innego miejsca niż ekran startowy („Dziś”, rozmowa z Wiesławem) dostaje ten sam plan dnia.
 // Co wydarzyło się w World podczas ostatniej wizyty. Ekran startowy pokazuje to raz, od razu po powrocie, i zapomina.
-let zWorld=null
+let zWorld=null,glosWorld=null
 async function doWorld(){
   const a=await api('wlasne',{tydzien:true}),stan=await api('seria'),{tydzien}=await api('dzien')
   await pokazModul('World',a,stan,undefined,tydzien.biegowy)
@@ -102,7 +102,10 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
     root.append(...root.querySelectorAll(':scope>.uwaga'),opis)
     if(okno.requestFullscreen)przycisk(gora,'Pełny ekran',()=>okno.requestFullscreen().catch(()=>'Przeglądarka nie pozwoliła na pełny ekran. Spróbuj klawiszem F11.')).classList.add('na-koniec')
   }
-  if(gra)zWorld=null
+  if(gra){
+    zWorld=null
+    if(glosWorld?.sesja!==sesja)glosWorld=null
+  }
   const strona=gra?'/world/index.html':tydzien?'/tydzien.html':'/next.html'
   const sprawdz=await fetch(strona,{method:'HEAD',signal:sygnal})
   if(!sprawdz.ok){
@@ -114,6 +117,21 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
   const kanal=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('')
   const aktualna=sesja
   // Projekcja już odebranego widoku. Żadnego kodu pokoju ani identyfikatora sesji.
+  let wykonanie=null
+  const krok=gra?el(root,'div','','cel-world'):null
+  if(krok){krok.hidden=true;okno.after(krok)}
+  // Cele pozostają w panelu. Z ramki przychodzi tylko numer odcinka.
+  const cele=[]
+  if(gra)for(const w of datowane?.[postep.dzien]??[]){
+    for(const o of w.odcinki??(w.metry?[{rodzaj:w.typ}]:[])){
+      for(let i=0;i<(o.powtorzenia??1);i++){
+        if(i&&(o.przerwa||o.truchtSek||o.postojSek))cele.push(o.postojSek?'Postój':'Trucht')
+        const tempo=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0')
+        cele.push([o.rodzaj,o.tempo&&tempo(o.tempo)+(o.tempoDo?'–'+tempo(o.tempoDo):'')+'/km',
+          o.strefa&&'Z'+o.strefa,o.kadencja&&o.kadencja+' kroków/min'].filter(Boolean).join(' · '))
+      }
+    }
+  }
   let wydano=0,przyjeto=0
   function obrazAreny(r,n){
     if(n<=przyjeto||sygnal.aborted||sesja!==aktualna||!okno.isConnected)return
@@ -124,6 +142,15 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
   window.addEventListener('message',async e=>{
     if(e.source!==okno.contentWindow||e.origin!=='null'||sygnal.aborted||sesja!==aktualna)return
     const w=e.data
+    if(gra&&w?.typ==='glosWorld'&&['0','20','60','120','-1'].includes(w.odstep)&&['Przy trasie','Obok','Wyłącz'].includes(w.portret)){
+      glosWorld={sesja:aktualna,wybor:{odstep:w.odstep,portret:w.portret}}
+    }
+    if(gra&&w?.typ==='krokWorld'&&Number.isInteger(w.nr)&&w.nr>=-1&&w.nr<=cele.length){
+      krok.hidden=w.nr<0
+      wykonanie=w.nr<0?null:w.nr+' / '+cele.length+' odcinków planu ukończonych w symulacji'
+      krok.textContent=krok.hidden?'':w.nr===cele.length?wykonanie:
+        'Plan · '+(w.nr+1)+'/'+cele.length+' · '+cele[w.nr]+(cele[w.nr+1]?' → '+cele[w.nr+1]:'')
+    }
     if(gra&&['gotowyWorld','etap','duch','ulubione'].includes(w?.typ)&&document.documentElement.hasAttribute('data-atlas')){
       try{
         const stan=await api('atlas',w?.typ==='gotowyWorld'?{op:'stan'}:w?.typ==='ulubione'?{op:'ulubione',droga:w.droga,usun:w.usun}:w?.typ==='duch'?{op:'duch',klucz:w.klucz,slad:w.slad}:{op:'etap',z:w.z})
@@ -145,7 +172,7 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
       // Kto w One wyłączył żarty albo woli krócej, ma tak samo w World. Idą tam dwie odpowiedzi „tak” albo „nie”, bez reszty preferencji.
       const sposob=document.documentElement.hasAttribute('data-czeslaw')?(await api('czeslawPamiec',{}).catch(()=>null))?.sposob:null
       if(sygnal.aborted||sesja!==aktualna)return
-      if(sposob)okno.contentWindow?.postMessage({typ:'wieslawWorld',zarty:sposob.zarty,krotko:sposob.krotko},'*')
+      if(sposob||glosWorld)okno.contentWindow?.postMessage({typ:'wieslawWorld',zarty:sposob?.zarty,krotko:sposob?.krotko,glos:glosWorld?.wybor},'*')
       const dzis=datowane?.[postep.dzien]?.map(w=>w.typ+(w.minuty?' '+w.minuty+' min':w.metry?' '+km(w.metry):'')).join(' + ')||a.plan[postep.dzien]
       if(typeof dzis==='string'&&dzis)okno.contentWindow?.postMessage({typ:'planWorld',odcinki:datowane?.[postep.dzien]?.flatMap(w=>w.odcinki??(w.metry?[{rodzaj:w.typ,metry:w.metry}]:[])).map(({rodzaj,metry,sekundy,powtorzenia,przerwa,truchtSek,postojSek})=>({rodzaj,metry,sekundy,powtorzenia,przerwa,truchtSek,postojSek})),plan:'Dziś w planie: '+dzis+'. Symulacja nie zamyka treningu.'},'*')
     }
@@ -155,8 +182,10 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
     if(tydzien&&w?.typ==='tydzien'&&w.dni===7)okno.dataset.gotowy='tak'
     if(gra&&w?.typ==='wynik'){
       try{
+        const raport=wykonanie
         const r=await api('wynikGry',{kanal,nr:++kolejnosc,punkty:w.punkty,metry:w.metry,zrodlo:w.zrodlo})
-        zWorld={odcinki:(zWorld?.odcinki??0)+1,metry:(zWorld?.metry??0)+r.metry,punkty:(zWorld?.punkty??0)+r.punkty,zrodlo:w.zrodlo}
+        if(sygnal.aborted||sesja!==aktualna)return
+        zWorld={wykonanie:raport,odcinki:(zWorld?.odcinki??0)+1,metry:(zWorld?.metry??0)+r.metry,punkty:(zWorld?.punkty??0)+r.punkty,zrodlo:w.zrodlo}
         if(!sygnal.aborted){
           opis.textContent='Wynik wirtualny zapisany · '+r.punkty+' pkt · '+r.metry+' m'
           share(opis,'World · wynik wirtualny',[['Wirtualnie',r.metry+' m'],['Punkty',String(r.punkty)]],'gory')
@@ -429,6 +458,7 @@ async function wykonaj(akcja){
     wyczysc()
     stan.textContent=lokalny?(e.message==='409'?'Zmienił się dzień lub stan zapisu. Odśwież widok.':'Nie można odczytać danych. Sprawdź pamięć i odśwież widok.'):({'429':'Osiągnięto dzienny limit. Spróbuj jutro.','404':'Ta treść nie jest już widoczna.','428':'Ten zapis wymaga Twojej zgody na dane o zdrowiu. Zdecydujesz w Moim koncie, w zakładce Dane o zdrowiu.','503':'Nie można potwierdzić stanu próby. Sprawdź lokalny zapis i uruchom serwer ponownie.','401':'Sesja wygasła. Wybierz konto testowe.','403':'Brak dostępu do tej operacji.','409':'Dane się zmieniły lub przekroczono limit. Odśwież widok.','400':'Sprawdź dane formularza.','500':'Coś zepsuło się po stronie serwera, a nie w Twoich danych. Zanim powtórzysz, sprawdź, czy zmiana już się zapisała.',...(beta?bledyBety:{})})[e.message]??(beta?'Serwer':'Serwer lokalny')+' nie odpowiada. Sprawdź stan przed ponowieniem.'
     if(e.message==='401'){
+      glosWorld=null
       sesja=null
       dispatchEvent(new Event('one-wygasla'))
     }

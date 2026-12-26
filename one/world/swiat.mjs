@@ -1,13 +1,15 @@
-import {gospodarz,otoczenie} from "./zycie.mjs"
+import {gospodarz,otoczenie,regulatorObrazu} from "./zycie.mjs"
 import {kolekcja,uczestnicy} from './kolekcja.mjs'
 import * as T from './three.module.js'
 import {dolina} from './jezioro.mjs'
-import {petla,profile,kolejkaObrazu,rysujeProcesor} from './gra.mjs'
+import {petla,profile as podstawowe,kolejkaObrazu,rysujeProcesor} from './gra.mjs'
 import {zawodnik} from './postac.mjs'
 
+const profile={...podstawowe,UHD605:[.54,0,120]}
 const pi=Math.PI
 const R=petla/(2*pi)
 const {cos,sin}=Math
+import {wysokosc} from './atlas.mjs'
 import {szlaki} from './trasy.mjs'
 export function krajobraz(canvas,{galeria=false}={}){
   const procesor=rysujeProcesor(()=>document.createElement('canvas').getContext('webgl2',{failIfMajorPerformanceCaveat:true}))
@@ -18,71 +20,104 @@ export function krajobraz(canvas,{galeria=false}={}){
   if(opis&&/UHD.*605/i.test(gl.getParameter(opis.UNMASKED_RENDERER_WEBGL)))canvas.dataset.oszczedny='1'
   const kolejka=kolejkaObrazu(r.getContext())
   canvas.addEventListener('webglcontextlost',kolejka.zwolnij)
-  let aktywny,rezerwa,koniec=false
-  const opcje={kamera:'Pościg',pogoda:'Pogodnie',trener:'Przy trasie',stabilna:false}
-  const buduj=id=>{
+  let aktywny,rezerwa,koniec=false,stary
+  const regulator=regulatorObrazu()
+  const opcje={kamera:'Pościg',pogoda:'Pogodnie',trener:'Przy trasie',stabilna:false,auto:true}
+  const budowa={porcje:0,suma:0,max:0,brama:0}
+  let ostatniProfil,ostatniaKlatka=0
+  function rozpocznij(id){
     const trasa=szlaki.find(x=>x.id===id)
     if(!trasa||koniec)throw RangeError()
-    return zbuduj(trasa,r,canvas,kolejka,procesor)
+    return {id,etapy:zbuduj(trasa,r,canvas,kolejka,procesor)}
+  }
+  function porcja(w,limit){
+    const od=performance.now()
+    do{
+      const k=w.etapy.next()
+      if(k.done){w.scena=k.value;break}
+    }while(performance.now()-od<limit)
+    const ms=performance.now()-od
+    budowa.porcje++
+    budowa.suma+=ms
+    budowa.max=Math.max(budowa.max,ms)
   }
   function anuluj(){
-    const stara=rezerwa
+    const poprzednia=rezerwa
     rezerwa=null
-    if(stara?.zadanie!=null)window.cancelIdleCallback(stara.zadanie)
-    stara?.scena?.usun()
+    if(!poprzednia)return
+    if(poprzednia.zadanie!=null){
+      if(window.cancelIdleCallback)cancelIdleCallback(poprzednia.zadanie)
+      else clearTimeout(poprzednia.zadanie)
+    }
+    // Niedokończona scena nie trafia do WebGL. Zamknięcie iteratora zwalnia referencje.
+    poprzednia.etapy.return()
+    poprzednia.scena?.usun()
   }
   function przygotuj(id){
     if(!szlaki.some(x=>x.id===id)||koniec)throw RangeError()
     if(rezerwa?.id===id)return
     anuluj()
-    const wpis=rezerwa={id}
-    const laduj=()=>{
+    const wpis=rezerwa=rozpocznij(id)
+    function laduj(deadline){
       if(rezerwa!==wpis)return
       wpis.zadanie=null
-      wpis.scena=buduj(id)
+      porcja(wpis,Math.max(.5,Math.min(3,(deadline?.timeRemaining()??4)-1)))
+      if(!wpis.scena)zamow()
     }
-    if(window.requestIdleCallback)wpis.zadanie=requestIdleCallback(laduj,{timeout:1500})
-    else laduj()
+    function zamow(){
+      wpis.zadanie=window.requestIdleCallback?requestIdleCallback(laduj,{timeout:100}):setTimeout(laduj,18)
+    }
+    zamow()
   }
   function wybierz(id){
     if(koniec)throw RangeError()
-    const nowa=rezerwa?.id===id&&rezerwa.scena||buduj(id)
-    if(rezerwa?.scena===nowa)rezerwa=null
+    const od=performance.now()
+    const w=rezerwa?.id===id?rezerwa:rozpocznij(id)
+    if(!w.scena)porcja(w,Infinity)
+    const nowa=w.scena
+    if(w===rezerwa)w.scena=null
     anuluj()
-    aktywny?.usun()
+    // Stary komplet materiałów żyje do pierwszego rysowania następcy.
+    // Three może wtedy ponownie wykorzystać skompilowane programy.
+    stary?.usun()
+    stary=aktywny
     aktywny=nowa
     canvas.dataset.trasa=id
+    budowa.brama=performance.now()-od
     return nowa
   }
   function zwolnij(){
     if(koniec)return
     koniec=true
     anuluj()
+    stary?.usun()
     aktywny?.usun()
     kolejka.zwolnij()
     canvas.removeEventListener('webglcontextlost',kolejka.zwolnij)
     r.dispose()
   }
   return wybierz('polska')
-  function zbuduj(trasa,r,canvas,kolejka,procesor){
+  function* zbuduj(trasa,r,canvas,kolejka,procesor){
   const polska=trasa.id==='polska',iten=trasa.id==='iten'
   let noc=false
+const indeks=szlaki.indexOf(trasa)
 const stadion=trasa.id==='stadion',miasto=trasa.id==='miasto'
-function szlak(m,x=0){
+function szlak(m,x=0,out=new T.Vector3()){
   if(stadion){
     // Dwa okrążenia po 400 m w osi odniesienia, 4 bramy U4.
     const L=84.39,r=(200-L)/pi,u=((m%400)+400)%400,b=u>=200?-1:1,d=u%200
-    if(d<L)return new T.Vector3(b*(r+x),1.84,b*(L/2-d))
+    if(d<L)return out.set(b*(r+x),1.84,b*(L/2-d))
     const a=(d-L)/r
-    return new T.Vector3(b*(r+x)*cos(a),1.84,-b*(L/2+(r+x)*sin(a)))
+    return out.set(b*(r+x)*cos(a),1.84,-b*(L/2+(r+x)*sin(a)))
   }
   const a=m/R
-  const promien=R+x+trasa.zakret*(3.1*sin(6*a)+2*cos(4*a))
-  const h=1.84+trasa.wysokosc*(1.56-1.17*sin(3*a)-.39*sin(8*a))
-  return new T.Vector3(promien*cos(a),h,-promien*sin(a))
+  const promien=R+x+trasa.zakret*(3.1*sin(6*a)+2*cos(4*a)+.63*sin(9*a+.4))
+  const h=wysokosc(indeks,m)
+  return out.set(promien*cos(a),h,-promien*sin(a))
 }
+const lewy=new T.Vector3(),prawy=new T.Vector3()
 function azymut(m){
-  const v=szlak(m+1).sub(szlak(m-1))
+  const v=szlak(m+1,0,lewy).sub(szlak(m-1,0,prawy))
   return Math.atan2(-v.x,-v.z)
 }
   const scena=new T.Scene()
@@ -111,7 +146,8 @@ function azymut(m){
       void main(){
         vec3 v=normalize(kierunek);
         float d=distance(v,normalize(vec3(-.63,.32,-1.)));
-        vec3 t=mix(brzeg,kolor,smoothstep(-.05,.58,v.y));
+        vec3 t=mix(brzeg,kolor,smoothstep(-.09,.65,v.y));
+        t+=vec3(.12,.044,.008)*(1.-noc)*exp(-abs(v.y)*11.);
         vec2 uv=v.xz/max(.06,v.y)*vec2(1.8,4.)+zegar*.009;
         float f=lekki>.5?n(uv)*.8:n(uv)*.56+n(uv*2.9)*.26+n(uv*6.)*.13+n(uv*13.)*.05;
         t=mix(t,mix(brzeg,vec3(.96,.84,.74),.38)*(1.-noc*.91),smoothstep(.46-chmury,.76-chmury,f)*smoothstep(.05,.4,v.y)*.86);
@@ -151,6 +187,11 @@ function azymut(m){
     barwa.set(g)
     horyzont.set(h)
     promien.set(b)
+    if(!noc){
+      if(iten){promien.multiply(new T.Color(0xffe6be));mgla*=1.22}
+      else if(trasa.id==='gory'){horyzont.multiply(new T.Color(0xc9e6ff));mgla*=.85}
+      else if(trasa.id==='morze'){barwa.multiply(new T.Color(0x9cffee));mgla*=1.12}
+    }
     if(natychmiast)przejscie(1)
   }
   pora('wschod')
@@ -177,10 +218,11 @@ function azymut(m){
   }
   // Współdzielone brzegi pasów zapobiegają szczelinom na zakrętach.
   const ziemia=[],barwy=[]
+  const pigment=new T.Color()
   function pas(a,b,c,d,kolor,zmiana=.06){
-    const k=new T.Color(kolor).multiplyScalar(1-zmiana*los())
+    const k=pigment.set(kolor).multiplyScalar(1-zmiana*los())
     for(const v of [a,b,c,b,d,c]){
-      ziemia.push(...v.toArray())
+      ziemia.push(v.x,v.y,v.z)
       barwy.push(k.r,k.g,k.b)
     }
   }
@@ -190,7 +232,8 @@ function azymut(m){
     if(trasa.id==='morze'&&x<-2.9){v.y-=(Math.abs(x)-2.9)*.26;return v}
     if(trasa.id==='gory'&&x<-2.9){v.y-=(Math.abs(x)-2.9)*1.78;return v}
     if(miasto&&x>=-2.9)return v
-    if(iten){v.y+=Math.max(0,Math.abs(x)-2.9)*(.06*Math.sin(m*.04)+(x>0?.08:-.19));return v}
+    if(x>3.3)v.y+=Math.min(1,(x-3.3)/6)*(.32*sin(m/R*14)+.23*cos(m/R*21+x*.32))
+    if(iten){v.y+=Math.max(0,Math.abs(x)-2.9)*(.06*sin(m/R*5)+(x>0?.08:-.19));return v}
     if(x<-2.9) v.y-=(Math.abs(x)-2.9)*(.42+.15*cos(m/R*5))
     if(x>2.9) v.y+=(x-2.9)*(.32+.18*sin(m/R*7)+.09*cos(m/R*15))
     return v
@@ -210,6 +253,7 @@ function azymut(m){
   }
   if(miasto)kolory.fill(0x424652)
   for(let m=0;m<(stadion?400:petla);m+=2){
+    if(m%64===0)yield
     for(let i=1;i<pasy.length;i++){
       const a=pasy[i-1],b=pasy[i]
       pas(grunt(m,a),grunt(m,b),grunt(m+2,a),grunt(m+2,b),(stadion?kolory[i-1]:trasa.id==='morze'&&i<5?0xffdb94:trasa.id==='gory'&&(i<4||i>10)?0x687078:iten?(i>=4&&i<=10?0xbd4d2a:i<4?0xbf8e42:0x949344):i>=6&&i<=8?trasa.kolor:kolory[i-1]),a>3?.3:.03)
@@ -231,6 +275,7 @@ function azymut(m){
       pas(b,c,e,f,j&&c.y>68?0xffefe3:0x698298,.22)
     })
   }
+  yield
   const teren=powierzchnia(ziemia,barwy)
   // Tafla z proceduralnymi falami, odbiciem nieba i smugą słońca.
   const woda=new T.ShaderMaterial({
@@ -252,7 +297,7 @@ function azymut(m){
         float fr=pow(1.-clamp(dot(v,n),0.,1.),3.);
         vec3 r=reflect(-v,n);
         float glans=pow(max(0.,dot(r,normalize(vec3(-.63,.32,-1.)))),72.);
-        float brzeg=smoothstep(95.,123.,length(p));
+        float brzeg=smoothstep(94.,123.,length(p)+.42*a+.23*b);
         float kat=atan(r.z,r.x);
         float gory=.19+.08*sin(kat*5.)+.035*cos(kat*17.)+.013*sin(kat*68.);
         vec3 odbicie=mix(vec3(.08,.14,.21),niebo,smoothstep(gory-.07,gory+.1,r.y));
@@ -277,7 +322,7 @@ function azymut(m){
   const brzeg=[new T.Plane(new T.Vector3(0,1,0),0)]
   function odbij(t,dt){
     koszt=sciany=0
-    if(!woda.uniforms.odbicia.value||dt&&t>=ostatnieOdbicie&&t-ostatnieOdbicie<.13)return
+    if(!woda.uniforms.odbicia.value||dt&&t>=ostatnieOdbicie&&t-ostatnieOdbicie<.13*(1+poziom*2))return
     ostatnieOdbicie=t
     lustro??=new T.WebGLRenderTarget(384,216)
     odbita.copy(oko)
@@ -311,15 +356,16 @@ function azymut(m){
     grupa.add(m)
     return m
   }
-  const tmp=new T.Object3D()
+  const tmp=new T.Object3D(),barwnik=new T.Color()
   function inst(m,v,w,h,d,kolor,kat=0){
     tmp.position.copy(v)
     tmp.scale.set(w,h,d)
     tmp.rotation.set(0,kat,0)
     tmp.updateMatrix()
     m.setMatrixAt(m.count,tmp.matrix)
-    m.setColorAt(m.count++,new T.Color(kolor))
+    m.setColorAt(m.count++,barwnik.set(kolor))
   }
+  yield
   const pnie=partia(new T.CylinderGeometry(.66,1,1,6),1300,true)
   // Nieregularne piętra gałęzi na wspólnej geometrii.
   const korona=new T.ConeGeometry(1,1,13,4)
@@ -359,9 +405,11 @@ function azymut(m){
       inst(liscie,v,h*.32,h*.4,h*.3,[0xbfc046,0xe68c36,0x8db74b,0xf6b43b][i%4],los()*pi)
     }
   }
+  yield
   const kamienie=partia(new T.DodecahedronGeometry(1),3400)
   const trawy=partia(new T.ConeGeometry(1,1,4),4500)
   for(let i=0;i<3400;i++){
+    if(i%640===0)yield
     const m=los()*petla,bok=los()>.5?1:-1
     if(i<1300){
       const v=grunt(m,bok*(3.25+los()*5))
@@ -374,6 +422,7 @@ function azymut(m){
     }
   }
   for(let i=0;i<4500;i++){
+    if(i%640===0)yield
     const m=los()*petla
     const v=grunt(m,(los()<.5?-1:1)*(3+los()**2*4.3))
     v.y+=.1
@@ -381,10 +430,12 @@ function azymut(m){
   }
   const fale=partia(new T.BoxGeometry(),1300)
   for(let i=0;i<1300;i++){
+    if(i%640===0)yield
     const a=los()*pi*2,d=Math.sqrt(los())*(R-7)
     inst(fale,new T.Vector3(cos(a)*d,.027,sin(a)*d),.4+los()*2,.016,.045,i%4?0x4caeba:0xa2e1da,a)
   }
   // Pomost, żagle i barwne boje ułatwiają rozpoznanie brzegu i kierunku biegu.
+  yield
   const pomost=partia(new T.BoxGeometry(),100,true)
   for(let i=0;i<36;i++){
     const v=szlak(35,-5-i*.36)
@@ -500,6 +551,7 @@ function azymut(m){
     pomost.visible=fale.visible=false
     for(const lodz of lodzie)lodz.visible=false
   }
+  yield
   const budynki=partia(new T.BoxGeometry(),1200,true)
   const wieze=partia(new T.CylinderGeometry(.8,1,1,10),160,true)
   function bryla(m,x,y,w,h,d,c,mesh=budynki){
@@ -543,9 +595,11 @@ function azymut(m){
     pomost.visible=fale.visible=false
   }
   const grupaAreny=uczestnicy({partia,inst,szlak,azymut})
+  yield
   const zestaw=kolekcja({id:trasa.id,partia,inst,szlak,grunt,azymut,scena,los,teren,opcje})
   const trener=gospodarz(T,scena,szlak,azymut,opcje)
   const ruchTla=otoczenie(T,trasa.id,partia,inst,szlak,azymut)
+  yield
   const zycie=dolina({polska,iten,scena,partia,inst,grunt,szlak,azymut,los,bryla,teren,igly,trawy,liscie})
   const duch=new T.Group()
   const blask=new T.MeshBasicMaterial({color:0x67fff1,transparent:true,opacity:.6,depthWrite:false})
@@ -559,6 +613,7 @@ function azymut(m){
   bursztynPartnera.color.set(0xffbf42)
   for(const p of partner.children)p.material=bursztynPartnera
   scena.add(duch,partner)
+  yield
   const biegacz=zawodnik()
   scena.add(biegacz.baza)
   let zestawStroju
@@ -595,6 +650,7 @@ function azymut(m){
     g.visible=false
     return g
   }
+  yield
   const obiekty=Array.from({length:3},()=>Object.fromEntries(['moneta','brama','skok','przysiad','unik'].map(k=>[k,model(k)])))
   // Statyczne macierze i kolory w paczkach po 25 m. Zmiana LOD dotyka
   // tylko przedziałów w zasięgu wzroku. Nie zmieniamy toru ani przeszkód.
@@ -603,6 +659,7 @@ function azymut(m){
     {Potato:[30,0,0,0],Low:[48,0,0,0],Medium:[76,24,0,0],High:[105,44,26,0],Ultra:[145,65,46,28]}
   const paczki=[]
   for(const [mesh,poziom] of [[pnie,0],[igly,0],[liscie,0],[kamienie,1],[trawy,1],[krzewy,2],[detale,3],[lodygi,3]]){
+    yield
     if(stadion||miasto&&poziom>0){mesh.visible=false;continue}
     const pojemniki=Array.from({length:32},()=>[])
     const macierz=new T.Matrix4(),kolor=new T.Color()
@@ -630,15 +687,15 @@ function azymut(m){
     })
     mesh.dispose()
   }
-  let sektor=-1,aktywna,skalaDynamiczna=1,wolne=0
+  let sektor=-1,aktywna,skalaDynamiczna=1,poziom=0,skalaBazowa=1,uhd=false,klatka=0
   function widocznosc(m){
     const nr=Math.floor(m/5)
     if(sektor===nr)return
     sektor=nr
-    const zasieg=odleglosci[aktywna]
+    const zasieg=odleglosci[uhd?'Potato':aktywna]
     for(const grupa of paczki){
       const d=(grupa.m-m+petla+40)%petla-40
-      const limit=zasieg[grupa.poziom]
+      const limit=grupa.poziom>3-poziom?0:zasieg[grupa.poziom]*(1-poziom*.13)
       grupa.p.visible=limit>0&&d<=limit+12.5&&d>=-22
     }
   }
@@ -651,21 +708,25 @@ function azymut(m){
   const ileFal=fale.count
   function jakosc(nazwa,odtworz=false){
     if(!Object.hasOwn(profile,nazwa))return false
-    if(procesor&&!galeria&&nazwa!=='Potato')nazwa='Low'
+    const intel=nazwa==='UHD605'
+    if(procesor&&!galeria&&!intel&&nazwa!=='Potato')nazwa='Low'
     if(aktywna===nazwa&&!odtworz)return false
     aktywna=nazwa
-    niebo.material.uniforms.lekki.value=+(nazwa==='Potato'||nazwa==='Low')
-    skalaDynamiczna=procesor&&!galeria?(nazwa==='Potato'?.52:.64):1
-    wolne=0
+    niebo.material.uniforms.lekki.value=+(nazwa==='Potato'||nazwa==='Low'||intel)
+    uhd=intel
+    if(ostatniProfil!==nazwa||odtworz){regulator.reset(nazwa);ostatniProfil=nazwa;ostatniaKlatka=0}
+    skalaBazowa=procesor&&!galeria?(nazwa==='Potato'?.52:uhd?.58:.64):1
+    poziom=opcje.auto?regulator.poziom():0
+    skalaDynamiczna=skalaBazowa*(1-poziom*.09)
     const [,mapa,ile]=profile[nazwa]
     r.shadowMap.enabled=mapa>0
     slonce.shadow.map?.dispose()
     slonce.shadow.map=null
     slonce.shadow.mapSize.set(mapa||256,mapa||256)
     sektor=-1
-    const tani=nazwa==='Potato'||nazwa==='Low'
+    const tani=nazwa==='Potato'||nazwa==='Low'||uhd
     for(const [p,geo] of krzaki)p.geometry=tani?(geo===pnie.geometry?pnieLOD:liscLOD):geo
-    for(const {p} of iglaste)p.geometry=nazwa==='Potato'?mini:tani||nazwa==='Medium'?uproszczona:korona
+    for(const {p} of iglaste)p.geometry=uhd||nazwa==='Potato'?mini:tani||nazwa==='Medium'?uproszczona:korona
     for(const lodz of lodzie)lodz.visible=(polska||trasa.id==='morze')&&nazwa!=='Potato'
     fale.count=tani?0:Math.round(ileFal*ile/2600)
     obloki.visible=!polska&&mapa>0
@@ -687,46 +748,57 @@ function azymut(m){
   }
   function rozmiar(){
     const w=canvas.clientWidth||1,h=canvas.clientHeight||1
-    const limit={Potato:235000,Low:420000,Medium:920000,High:1600000,Ultra:2550000}[aktywna]
+    const limit={Potato:235000,UHD605:295000,Low:420000,Medium:920000,High:1600000,Ultra:2550000}[aktywna]
     const skala=Math.min(profile[aktywna][0],devicePixelRatio,Math.sqrt(limit/(w*h)))
-    r.setPixelRatio(skala*skalaDynamiczna)
+    const ratio=skala*skalaDynamiczna
     canvas.dataset.skala=String(Math.round(skalaDynamiczna*100))
 
     oko.aspect=w/h
     oko.fov=w<h?68:54
     oko.updateProjectionMatrix()
-    r.setSize(w,h,false)
+    if(canvas.width!==Math.floor(w*ratio)||canvas.height!==Math.floor(h*ratio))r.setDrawingBufferSize(w,h,ratio)
   }
-  const cel=new T.Vector3()
+  const cel=new T.Vector3(),kierunekSwiatla=new T.Vector3(-24,26,-37)
+  const cpu={swiat:0,animacja:0,render:0}
+  const probka=new T.Vector3()
+
   let poprzedni=null,tlumienie=1
   function rysuj(g,dt){
     const s=g.s
-    // Tylko bufor obrazu. Próg 500 ms jest sprawdzany przed wejściem tutaj.
-    // Nie zwiększamy obciążenia w trakcie biegu. Nowy wybór jakości resetuje skalę.
-    if(dt>0&&s.stan==='gra'&&skalaDynamiczna>.64){
-      wolne=dt>.064?wolne+1:Math.max(0,wolne-1)
-      if(wolne>=9){
-        skalaDynamiczna=skalaDynamiczna===1?.8:.64
-        wolne=0
-        rozmiar()
-      }
+    const poczatekCPU=performance.now()
+    if(dt>0&&s.stan==='gra'){
+      const ms=poczatekCPU-ostatniaKlatka
+      if(ostatniaKlatka&&opcje.auto&&!galeria)regulator.probka(ms)
+      ostatniaKlatka=poczatekCPU
+    }else ostatniaKlatka=0
+    const stan=opcje.auto&&!galeria?regulator.poziom():0
+    if(poziom!==stan){
+      poziom=stan
+      skalaDynamiczna=skalaBazowa*(1-poziom*.09)
+      sektor=-1
+      rozmiar()
     }
+    const detal=uhd||poziom===3?'Potato':poziom>=2&&aktywna!=='Potato'?'Low':aktywna
+    slonce.shadow.autoUpdate=poziom===0
+    if(poziom&&klatka++%(1+poziom)===0)slonce.shadow.needsUpdate=true
+    ptaki.visible=poziom===0&&(aktywna==='High'||aktywna==='Ultra')
+    woda.uniforms.odbicia.value=+(poziom<3&&['High','Ultra'].includes(aktywna)&&(polska||miasto||trasa.id==='morze'))
     widocznosc(s.m)
     niebo.material.uniforms.zegar.value=s.t
     niebo.material.uniforms.chmury.value=['Deszcz','Śnieg','Mgła'].includes(opcje.pogoda)?.23:0
     grupaAreny.pokaz(s,dt)
-    zestaw(s,noc,aktywna)
-    ruchTla(s,aktywna,noc,opcje)
-    trener.krok(s,dt,aktywna)
+    zestaw(s,noc,detal)
+    ruchTla(s,detal,noc,opcje)
+    trener.krok(s,dt,detal)
     const klimat=opcje.pogoda!=='Pogodnie'?opcje.pogoda:
       iten&&s.v>0?'Kurz':polska&&opcje.sezon==='Zima'?'Śnieg':polska&&opcje.sezon==='Jesień'?'Liście':'Pogodnie'
-    zycie(s,aktywna,klimat,opcje.trener,noc,opcje)
+    zycie(s,detal,klimat,opcje.trener,noc,opcje)
     if(dt)przejscie(1-Math.exp(-dt*.8))
     obloki.rotation.y=s.t*.0014
     ptaki.rotation.y=s.t*.037
     ptaki.position.y=.6*sin(s.t*1.6)
     for(let i=0;i<lodzie.length;i++){
-      if(aktywna==='Low'&&(polska||trasa.id==='morze'))lodzie[i].visible=lodzie[i].position.distanceToSquared(szlak(s.m))<4200
+      if(aktywna==='Low'&&(polska||trasa.id==='morze'))lodzie[i].visible=lodzie[i].position.distanceToSquared(szlak(s.m,0,probka))<4200
       lodzie[i].rotation.z=.055*sin(s.t*1.25+i)
       lodzie[i].position.y=.06*sin(s.t*1.6+i)
     }
@@ -745,12 +817,14 @@ function azymut(m){
       zestawStroju=opcje.ubior
       biegacz.ubierz(zestawStroju)
     }
+    const startPozy=performance.now()
     biegacz.poza(s,stok,g.stroj,Math.sin(azymut(s.m+1)-azymut(s.m-1))/2)
+    cpu.animacja=performance.now()-startPozy
     cien.position.copy(v)
     cien.position.y+=.033
     cien.rotation.order='YXZ'
-    cien.rotation.y=azymut(s.m)
-    cien.rotation.x=-pi/2+Math.atan((szlak(s.m+1).y-szlak(s.m-1).y)/2)
+    cien.rotation.y=biegacz.baza.rotation.y
+    cien.rotation.x=-pi/2+stok
     const poczatek=Math.floor(s.m/25)
     for(let i=0;i<3;i++){
       const z=g.naTrasie(poczatek+i)
@@ -780,11 +854,14 @@ function azymut(m){
       h+=.62*u*u*(3-2*u)
       dx*=1-u
     }
-    const tunel=trasa.id==='gory'&&((s.m>85&&s.m<153)||(s.m>515&&s.m<583))
-    if(tunel)h=Math.min(2.72,h)
+    // Obniż także kamerę za zawodnikiem, zanim przekroczy portal tunelu.
+    const dystans=trasa.id==='gory'?Math.min(Math.abs(s.m-111.5),Math.abs(s.m-541.5)):Infinity
+    const tunel=dystans<27
+    const zjazd=Math.min(1,Math.max(0,(47-dystans)/20))
+    h-=Math.max(0,h-2.72)*zjazd*zjazd*(3-2*zjazd)
     const limit=2.55
     const przesuniecie=Math.min(limit,Math.max(-limit,bok+x))
-    const za=limit<3&&opcje.kamera==='Bok'?2.9:tylM
+    const za=opcje.kamera==='Bok'?1.25+Math.max(0,1.7-Math.abs(przesuniecie-x)):tylM
     const tyl=szlak(s.m-za,przesuniecie)
     tyl.y=Math.max(v.y+h,grunt(s.m-za,przesuniecie).y+.45)
     const przod=szlak(s.m+celM,x*.82+dx)
@@ -801,11 +878,15 @@ function azymut(m){
     oko.lookAt(cel)
     niebo.position.copy(oko.position)
     slonce.target.position.copy(v)
-    slonce.position.copy(v).add(new T.Vector3(-24,26,-37))
+    slonce.position.copy(v).add(kierunekSwiatla)
     woda.uniforms.czas.value=s.t
     fale.rotation.y=.001*sin(s.t*.7)
+    const przedGPU=performance.now()
+    cpu.swiat=przedGPU-poczatekCPU-cpu.animacja
     odbij(s.t,dt)
     r.render(scena,oko)
+    if(stary){stary.usun();stary=null}
+    cpu.render=performance.now()-przedGPU
     if(s.stan==='gra')kolejka.wyslano()
     else kolejka.zwolnij()
   }
@@ -820,6 +901,6 @@ function azymut(m){
     for(const z of zasoby)z?.dispose()
     r.renderLists.dispose()
   }
-  return {wieslaw:trener.podlacz,arena:grupaAreny.arena,opcje,szlak,wybierz,przygotuj,usun,zwolnij,gotowa:kolejka.gotowa,jakosc,pora,rysuj,rozmiar,info:()=>({...r.info.memory,tlumienie,plynnosc:tlumienie,wywolania:r.info.render.calls+koszt,trojkaty:r.info.render.triangles+sciany,programy:r.info.programs.length,profil:aktywna,skala:skalaDynamiczna,szerokosc:canvas.width,wysokosc:canvas.height})}
+  return {wieslaw:trener.podlacz,arena:grupaAreny.arena,opcje,szlak,wybierz,przygotuj,usun,zwolnij,gotowa:kolejka.gotowa,jakosc,pora,rysuj,rozmiar,info:()=>({...r.info.memory,cpu:{...cpu},budowa:{...budowa},poziom,tlumienie,plynnosc:tlumienie,wywolania:r.info.render.calls+koszt,trojkaty:r.info.render.triangles+sciany,programy:r.info.programs.length,profil:aktywna,skala:skalaDynamiczna,szerokosc:canvas.width,wysokosc:canvas.height})}
 }
 }

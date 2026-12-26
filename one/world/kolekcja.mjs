@@ -40,6 +40,48 @@ export function kolekcja({id,partia,inst,szlak,grunt,azymut,scena,los,teren,opcj
     maluj(tekst)
     return maluj
   }
+  // Powtarzalne punkty orientacyjne. Konstrukcje na wspólnej wysokości,
+  // w istniejących partiach instancji, poza korytarzem ruchu i kamery.
+  for(const m of [22,267,458,712]){
+    const belka=(x,y,w,h,d,c,typ)=>daj(m,x,y,w,h,d,c,typ,false)
+    if(id==='gory'){
+      // Tyczki śniegowe na zewnętrznej krawędzi serpentyn.
+      for(let i=0;i<6;i++)for(let j=0;j<4;j++)
+        daj(m+i*3,-3.18,j*.48-.15,.095,.48,.095,j%2?0xff5422:0xfff3cd,pal,false)
+    }else if(id==='iten'){
+      // Punkty nawadniania z trójkolorową markizą.
+      for(const x of [3.65,5.55])for(const d of [-1.6,1.6])daj(m+d,x,1,.08,3.8,.08,0x44332e,box,false)
+      for(let i=0;i<3;i++)daj(m+(i-1)*1.3,4.6,3,2.4,.15,1.3,[0x151b21,0xc1341b,0x177348][i],box,false)
+      belka(4.35,1.12,1,.15,3.6,0xffeee0)
+      for(let i=-3;i<=3;i++)daj(m+i*.42,4.35,1.35,.105,.32,.11,0x5ed2db,pal,false)
+    }else if(id==='morze'){
+      // Wieżyczki ratowników z żółtym daszkiem.
+      for(const x of [-4.25,-5.75])for(const d of [-.8,.8])daj(m+d,x,.36,.15,2.9,.15,0x995232,box,false)
+      belka(-5,2.12,2,.8,2.2,0xf35435)
+      belka(-5,2.96,1.9,.9,2,0x264f6b)
+      belka(-5,3.52,2.5,.18,2.6,0xffc749)
+      for(let j=0;j<5;j++)belka(-3.85,j*.35,.7,.08,.75,0xf7edd7)
+    }else if(id==='miasto'){
+      for(const x of [-3.35,3.35]){
+        belka(x,2,.14,4.4,.18,0x243b51)
+        belka(x,3.1,.19,1.6,.21,0x5beaff,neon)
+        belka(x,4.25,.78,.14,.56,0xffbe71,neon)
+      }
+    }else if(id==='polska'){
+      // Pomost i polery po stronie jeziora.
+      belka(-9.8,-.17,13.6,.21,2.15,0xac774a)
+      for(const x of [-4,-8,-12,-16])for(const d of [-1,1]){
+        daj(m+d,x,-1.2,.14,3.8,.14,0x593b2e,pal,false)
+        daj(m+d,x,.69,.15,.13,.15,0xffedc4,pal,false)
+      }
+    }else if(m<400){
+      for(let j=0;j<6;j++){
+        const x=-4.5-j*1.35
+        belka(x,.4,.065,.8,.065,0xe8ecf1)
+        belka(x,.77,1.2,.14,.12,j%2?0xff6339:0xe8ecf1)
+      }
+    }
+  }
   let animuj=()=>{}
   if(id==='iten'){
     for(let i=0;i<80;i++){

@@ -3,7 +3,7 @@ odcinka, brama bez zatrzymania, meta i gablotka. Na koniec trzynaście zmian sek
 Baza leży w pliku, więc próba widzi to samo, co zobaczy serwer po ponownym starcie. Długie sektory skraca wpis w bazie: 770 m zamiast czekania.
   BM_CHROMIUM=<chrome> python3 one/world/qa/wyprawa.py [katalog na zrzuty]
 """
-import json, os, signal, sqlite3, subprocess, sys, tempfile
+import re, json, os, signal, sqlite3, subprocess, sys, tempfile
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
@@ -190,7 +190,7 @@ with tempfile.TemporaryDirectory() as dir, sync_playwright() as pw:
     biegne()
     f.locator('#nastawa').evaluate("e=>{e.value=e.max;e.dispatchEvent(new Event('input'))}")
     expect(f.locator('#roznica')).to_contain_text('Partner (sym.)')
-    expect(f.locator('#roznica')).to_contain_text('Progresja', timeout=60000)
+    expect(f.locator('#roznica')).to_contain_text(re.compile(r'^Progresja '), timeout=60000)
     # Na telefonie opis odcinka nie wchodzi pod inne kontrolki.
     nachodza('#zegar', ['#obraz', '#swiatlo', '#regulator', '#dalej', '#przyciski'])
     nachodza('#regulator', ['.trener', '#przyciski button', '#dalej', '#swiatlo'])
@@ -218,7 +218,7 @@ with tempfile.TemporaryDirectory() as dir, sync_playwright() as pw:
     expect(plotno).to_have_attribute('data-trasa', 'polska')
     m = metry()
     assert int(e['punkt']['m']) <= m <= int(e['punkt']['m']) + 15, m
-    expect(f.locator('#roznica')).to_contain_text('Progresja')
+    expect(f.locator('#roznica')).to_contain_text(re.compile(r'^Progresja '))
     kroki('nagły koniec serwera: wznowienie na %d m w tym samym odcinku' % m)
 
     # Brama w biegu: bez zatrzymania, bez drugiego naciśnięcia i bez skoku licznika.
