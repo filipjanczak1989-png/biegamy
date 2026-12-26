@@ -174,6 +174,7 @@ function osoba(pliki,k,druga,nr){
     wiersze(db,'one_cele_czas',[{...o,sekundy:3600,dni:3}])
     wiersze(db,'one_zapisy_celu',[{...o,klucz:K('zmiana celu'),sekundy:3600,dni:3}])
     wiersze(db,'one_odczyt_zdarzenia',[{...o,nr:K('odczyt')}])
+    wiersze(db,'heritage_identity',[{...o,wersja:1,dane:'{}'}])
     wiersze(db,'heritage_soul',[{...o,wersja:1,ustawienia:'{}'}])
     wiersze(db,'heritage_przydzial',[{...o,bieg:'o1',ulica:'proba'}])
     wiersze(db,'heritage_gablota',[{...o,wersja:1,ustawienia:JSON.stringify({profil:['easy_rider'],ulubione:[]})}])
@@ -188,7 +189,7 @@ function osoba(pliki,k,druga,nr){
 const profil=(zakres,k)=>({zakres,wersja:3,plan:Array(7).fill('Wolne'),zgoda:false,okresZgody:0,zlecenia:Array(7).fill(0),szkic:null,okresPlanu:0,okresTreningow:0,
   historia:[{typ:'zatwierdz',wersja:1,autor:TOM,kiedy:1,przed:Array(7).fill('Wolne'),propozycja:Array(7).fill(kan(k,'propozycja'))}]})
 async function swiat(t){
-  const s=srodowisko(t,{zegarek:ZEGAREK,ulica:{siec:[],soul:true}})
+  const s=srodowisko(t,{zegarek:ZEGAREK,ulica:{siec:[],soul:true,identity:true}})
   await s.start()
   await s.stop()
   baza(s.pliki.klub,db=>{db.exec(TABELA_KONSULTACJI);wiersze(db,'intervals_odwolania',[{zeton:'token-bez-osoby',od:1,nastepna:1}])})

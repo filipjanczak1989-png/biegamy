@@ -1,4 +1,5 @@
 // Port wyłącznie dla jawnie uruchomionego laboratorium wielu ulic.
+import {identity} from './identity-db.mjs'
 import {dusza} from './soul-db.mjs'
 import {randomUUID} from 'node:crypto'
 import {ulicaOne,TEKST_ZGODY} from '../heritage/ulica-one.mjs'
@@ -52,6 +53,7 @@ export function dzielnice(db,{p,rodzaje,znak,opis}){
   for(const {org,id,d} of opis.siec)if(!czytaj(org,id))dodaj(org,id,d,'otwarta')
  })
  const soul=opis.soul?dusza(db,{p,rodzaje,wymagaj,pola,czytaj,okno}):null
+ const profil=soul&&opis.identity?identity(db,{wymagaj,p,rodzaje}):null
  const silnik=u=>ulicaOne(db,{p,rodzaje,znak,filtr:soul?.filtr,ulica:{org:u.org,id:u.id,nazwa:JSON.parse(u.dane).nazwa,okno:okno(JSON.parse(u.dane)),wersja:u.wersja}})
  const jawny=(u,k)=>{
   const w=silnik(u).akcje(k)
@@ -119,6 +121,7 @@ export function dzielnice(db,{p,rodzaje,znak,opis}){
   if(soul&&!k.zablokowane&&['moje','preferencje'].includes(q?.op)&&['zawodnik','wlasciciel','trener'].includes(k.rola))return soul.profil(k,q)
   wymagaj(!k.zablokowane&&(admin||k.rola==='zawodnik'),403)
   wymagaj(typeof q?.op==='string')
+  if(profil&&q.op.startsWith('id-'))return profil(k,q)
   if(['gablota','wyczysc','wyroznij'].includes(q.op))return gablota(k,q)
   if(soul&&['domyslna','nastepna'].includes(q.op))return soul.wybor(s,k,q)
   if(q.op==='plan'){
@@ -181,7 +184,7 @@ export function dzielnice(db,{p,rodzaje,znak,opis}){
   return {id:q.id,wersja}
  }
  return {
-  siec:true,soul:!!soul,
+  siec:true,identity:!!profil,soul:!!soul,
   udzial:(s,q)=>zapisz(db,()=>wykonaj(s,q)),
   akcje(k){
    const opcje=soul?.moje(k)

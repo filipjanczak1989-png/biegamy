@@ -99,6 +99,10 @@ export async function wejscie({root,k,t,api,wykonaj,pokaz,sekcja,studioOs,lista,
  btn(pas,'Mój start',async()=>{a=await port({op:'moje'});scena.replaceChildren();start();scena.scrollIntoView()})
  if(sport){
   const n=()=>({api,port,idz,ekran,ustawienia,lista,przycisk})
+  if(document.documentElement.hasAttribute('data-identity')){
+   const startIdentity=async()=>{const {otworz}=await import('./identity.mjs');await otworz({scena,pas,api,port,idz})}
+   btn(pas,'Moja historia',startIdentity).className='so-akcja'
+  }
   btn(pas,'Po treningu',()=>wykonaj(()=>powrot(ekran('Po treningu'),n())))
   btn(pas,'Kronika',()=>wykonaj(()=>kronika(ekran('Moja kronika'),n())))
   btn(pas,'Miasto Dobra',()=>idz('Miasto Dobra'))
