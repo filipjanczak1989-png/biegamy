@@ -29,7 +29,7 @@ export function dzwieki($){
     }catch{$('audio').checked=false;ciszej()}
   }
   function impuls(hz,czas,poziom,ton=false){
-    if(!ac||!$('audio').checked||!poziom)return
+    if(!ac||!$('audio').checked||$('ciszaAt').checked||!poziom)return
     const t=ac.currentTime,src=ton?ac.createOscillator():ac.createBufferSource()
     const f=ac.createBiquadFilter(),v=ac.createGain()
     if(ton){
@@ -48,7 +48,7 @@ export function dzwieki($){
   window.addEventListener('blur',ciszej)
   window.addEventListener('pagehide',()=>{ciszej();ac?.suspend()})
   function aktualizuj(s,id){
-    if(!ac||!$('audio').checked)return
+    if(!ac||!$('audio').checked||$('ciszaAt').checked)return
     if(s.stan!=='gra'||document.hidden)return ciszej()
     const t=ac.currentTime
     master.gain.setTargetAtTime(window.speechSynthesis?.speaking?.06:.6,t,.02)

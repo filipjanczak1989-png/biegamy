@@ -42,6 +42,7 @@ export function bieg(c,one=[],z){
   const start=wyscig(c),cooper=start&&!c.d,f=start&&!cooper?konkurencja(c.d,c.tor):null
   const s=z?structuredClone(z):{c,wersja,m:0,t:0,x:odsun(c.tor),tor:c.tor,u:0,nr:0,skret:0,lamp:0,ruch:0,v:0,etapy:[],kola:[],splity:[],meta:false}
   let pauza=false
+  const limit=40000
   const pozycja=()=>{
     if(f)return f(s.m)
     const p=punkt(s.u,s.x)
@@ -50,16 +51,15 @@ export function bieg(c,one=[],z){
   }
   const granica=()=>s.etapy.at(-1)??[0,0]
   // Harmonogram lampy jest niezależny od spóźnienia zawodnika.
+  let indeks=0,poczatek=0,metry=0
   function swiatlo(t){
     if(c.lampa!==4||!kroki.length)return wskaznik(c)*t
-    let m=0
-    for(const k of kroki){
-      const v=wskaznik(c,k),czas=k.t||k.m/v
-      m+=v*Math.min(t,czas)
-      if(t<=czas)return m
-      t-=czas
+    while(indeks<kroki.length){
+      const k=kroki[indeks],v=wskaznik(c,k),czas=k.t||k.m/v
+      if(t<=poczatek+czas)return metry+v*(t-poczatek)
+      poczatek+=czas;metry+=v*czas;indeks++
     }
-    return m
+    return metry
   }
   function krok(dt,v,auto=false){
     if(s.meta||pauza)return
@@ -68,23 +68,26 @@ export function bieg(c,one=[],z){
       const k=kroki[s.nr],a=granica()
       const m0=s.m,t0=s.t,u0=s.u
       const pred=k?.nazwa==='Postój'?0:auto&&k?1000/(k.tempo||c.tempo):v
-      const ileM=k?.m?k.m+a[0]-m0:f?c.d-m0:40000-m0
-      const ileT=k?.t?k.t+a[1]-t0:cooper?720-t0:86400-t0
+      const ileM=Math.min(limit-m0,k?.m?k.m+a[0]-m0:f?c.d-m0:Infinity)
+      const ileT=Math.min(86400-t0,k?.t?k.t+a[1]-t0:cooper?720-t0:Infinity)
       const czas=Math.max(0,Math.min(dt,pred?ileM/pred:Infinity,ileT))
       const dm=czas*pred
       s.v=pred;s.m+=dm;s.t+=czas;s.ruch+=czas*Math.min(1.7,pred/2.5)*Math.PI*2
       s.lamp=swiatlo(s.t)
-      if(!f)przesun(s,dm)
-      else s.u=s.m
       const gran=(s.kola.length+1)*400
-      if(s.u>=gran-1e-8&&s.u>u0)s.kola.push(t0+czas*Math.min(1,(gran-u0)/(s.u-u0)))
+      const doMety=f?gran-u0:przesun(s,dm,gran)
+      if(f)s.u=s.m
+      if(s.u>=gran-1e-8&&s.u>u0)s.kola.push(t0+Math.min(czas,(doMety??dm)/pred))
       const split=(s.splity.length+1)*100
       if(s.m>=split-1e-8&&pred)s.splity.push(t0+(split-m0)/pred)
+      if((s.m>=limit-1e-8||s.t>=86400-1e-8)&&k&&!(k.m&&s.m>=a[0]+k.m-1e-8||k.t&&s.t>=a[1]+k.t-1e-8)){
+        pauza=true;return
+      }
       if(dm>=ileM-1e-8||czas>=ileT-1e-8){
         if(k){s.etapy.push([s.m,s.t]);s.nr++}
         if(!k||s.nr===kroki.length)s.meta=true
       }
-      if(s.m>=40000||s.t>=86400)s.meta=true
+      if(!k&&(s.m>=limit||s.t>=86400))s.meta=true
       dt-=czas
     }
   }

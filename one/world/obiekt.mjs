@@ -234,7 +234,7 @@ export function stadion3D({partia,inst,scena,teren,opcje,los}){
        biegacz({x:33,z:-16,kat:-1.55},s.t,0,0x2659a3,0)
        for(let i=0;i<3;i++)biegacz({x:28+i*1.35,z:-16-4*Math.sin(s.t*.5),kat:Math.cos(s.t*.5)>0?0:Math.PI},s.t,i,0x47cf88,2*Math.abs(Math.cos(s.t*.5)))
      }
-     if(!a.inni.length&&!a.duch&&!a.sprint)for(let i=0;i<(pusto?1:tani?3:7);i++){
+     if(!a.inni.length&&!a.duch&&!a.konkurencja)for(let i=0;i<(pusto?1:tani?3:7);i++){
        const tor=5+i%4
        if(Math.abs(a.p.bok-odsun(tor))<.75)continue
        biegacz(linia(12+Math.floor(i/3)*86+i*3+s.t*(2.2+i*.14),tor),s.t,i,i%2?0x2a88f0:0xffc526,2.2+i*.14)

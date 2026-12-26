@@ -92,3 +92,57 @@ test('Programy, plan mieszany, postój i ochrona po zmianie planu',()=>{
  blad(g.s.m,222);blad(g.s.t,65.5)
  assert.throws(()=>bieg(c,[{rodzaj:'Bieg',metry:10}],g.s))
 })
+
+import {DatabaseSync} from 'node:sqlite'
+import {szlakiOne} from '../../szlaki.mjs'
+test('Atlas · 400 m przed końcem sektora, wznowienie i zapis bez punktów',()=>{
+ const db=new DatabaseSync(':memory:'),k={konto:'A',org:'demo',rola:'zawodnik'}
+ try{
+   const atlas=szlakiOne(db),c={...domyslne,typ:1}
+   const g=bieg(c)
+   for(let j=0;j<200;j++)g.krok(.5,4)
+   const z={...g.s,sym:[0,18]}
+   assert.throws(()=>atlas(k,{op:'stadion',z:{...z,punkty:45}}))
+   assert.throws(()=>atlas(k,{op:'stadion',z:{...z,sym:[0,999]}}))
+   assert.throws(()=>atlas(k,{op:'stadion',z:{...z,splity:[]}}))
+   const zapis=atlas(k,{op:'stadion',z}).biegStadionu
+   assert.deepEqual(zapis.kola,[100])
+   assert.deepEqual(zapis.splity,[25,50,75,100])
+   assert.equal(atlas({...k,konto:'B'},{op:'stan'}).biegStadionu,undefined)
+   assert.equal(atlas({...k,org:'inne'},{op:'stan'}).biegStadionu,undefined)
+   const h=bieg(c,[],szlakiOne(db)(k,{op:'stan'}).biegStadionu)
+   for(let i=0;i<6000&&!h.s.meta;i++)h.krok(.5,4)
+   const r=atlas(k,{op:'stadion',z:h.s})
+   assert.equal(r.biegStadionu,null)
+   const [koniec]=szlakiOne(db)(k,{op:'stan'}).probyStadionu
+   blad(koniec.m,9800);blad(koniec.t,2450)
+   assert.equal(koniec.splity.length,98);assert.equal(koniec.kola.length,24)
+   assert.equal(koniec.etapy.length,21);assert.deepEqual(r.duchy,[])
+ }finally{db.close()}
+})
+test('Po zmianie toru 400 m drogi nie zalicza mety. Zawody blokują zmianę',()=>{
+ for(const tor of [2,3,4,5,6,7,8]){
+   const g=bieg({...domyslne,tor})
+   for(let i=0;i<200;i++)g.krok(.5,4)
+   assert.equal(g.s.kola.length,0)
+   for(let i=0;i<30;i++)g.krok(.5,4)
+   blad(g.s.kola[0],obwod(tor)/4)
+   const h=bieg({...domyslne,typ:7,tor})
+   h.zmien(1);assert.equal(h.s.tor,tor)
+ }
+})
+test('Światła · 96 s na obieg, wynik 1500 m, wyłączenie i niezależny zegar planu',()=>{
+ blad(wskaznik({...domyslne,lampa:2})*96,400)
+ blad(wskaznik({...domyslne,lampa:3,d:1500,cel:360})*360,1500)
+ blad(wskaznik({...domyslne,lampa:0}),0)
+ const c={...domyslne,typ:1,zestaw:0,cieplo:0,koniec:0,przerwa:5,odp:3,przyspiesz:10,lampa:4}
+ let g=bieg(c)
+ for(let i=0;i<54;i++)g.krok(.5,3)
+ blad(g.s.m,81);blad(g.s.lamp,100)
+ g=bieg(c,[],g.s)
+ for(let i=0;i<50;i++)g.krok(.5,3)
+ blad(g.s.lamp,200)
+ const h=bieg(c)
+ for(let i=0;i<2000&&!h.s.meta;i++)h.krok(.393,2,true)
+ blad(h.s.t,240-45+45);blad(h.s.lamp,1000);blad(h.s.m,1000)
+})

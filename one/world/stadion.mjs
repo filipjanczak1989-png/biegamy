@@ -1,6 +1,6 @@
 import {bieg,domyslne,dystans,tryby,wyscig,programy,wskaznik} from './lekko.mjs'
 import {linia,konkurencja,obwod,B,W} from './bieznia.mjs'
-import {petlaKlatek} from './gra.mjs'
+import {petlaKlatek,czasKlatki} from './gra.mjs'
 
 const zegar=t=>t==null?'—':Math.floor(Math.round(t*100)/6000)+':'+(Math.round(t*100)%6000/100).toFixed(2).padStart(5,'0')
 const tempo=t=>!t||!Number.isFinite(t)?'—':Math.floor(Math.round(t)/60)+':'+String(Math.round(t)%60).padStart(2,'0')
@@ -40,8 +40,9 @@ export function zawody({$,widok,fx,mow,cisza,wyslij,canvas,one,gra,odswiez,doste
  pole('cel','Cel · sekundy',null,1,86400)
  pole('klimat','Stadion',['Poranek','Klub','Wieczór','Mityng','Noc'])
  pole('trybHUD','Widok',['Pełny','Minimum'])
- pole('nap','Symulator',['Stała prędkość','Założenia odcinka'])
+ pole('nap','Symulator',['Stała prędkość','Założenia odcinka']).value=1
  pole('kmh','Prędkość · km/h',null,1,36).value=15
+ $('atkmh').oninput=()=>{$('atnap').value=0}
  const cfg=()=>Object.fromEntries(Object.keys(domyslne).map(k=>[k,+$('at'+k).value]))
  const pokaz=(k,tak)=>$('at'+k).parentNode.hidden=!tak
  function opis(){
@@ -51,6 +52,7 @@ export function zawody({$,widok,fx,mow,cisza,wyslij,canvas,one,gra,odswiez,doste
    for(const k of ['cieplo','koniec','odp','przerwa'])pokaz(k,inter&&c.zestaw!==10)
    pokaz('przyspiesz',inter);pokaz('cel',c.lampa===2||c.lampa===3)
    pokaz('nap',inter||c.typ===2)
+   $('atkmh').parentNode.firstChild.textContent=(inter||c.typ===2)&&+$('atnap').value?'Ręczna zmiana · km/h':'Prędkość · km/h'
    $('athStart').disabled=c.typ===2&&!one().length
    pisz('athOpis',$('athStart').disabled?'Brak odcinków One na dziś.':nazwa(c)+' · '+tempo(c.tempo)+'/km · '+(wyscig(c)&&c.d?'start według konkurencji':'pełny obieg toru '+c.tor+' · '+m(obwod(c.tor))))
    klimat()
@@ -69,8 +71,10 @@ export function zawody({$,widok,fx,mow,cisza,wyslij,canvas,one,gra,odswiez,doste
    $('athResume').hidden=!arch.biegStadionu
    for(const z of arch.probyStadionu??[]){
      const row=document.createElement('details'),head=document.createElement('summary')
-     head.textContent=nazwa(z.c)+' · '+m(z.m)+' · '+zegar(z.t)
-     row.append(head)
+     head.textContent=nazwa(z.c)+' · tor '+z.c.tor+' · '+m(z.m)+' · '+zegar(z.t)
+     const okrazenia=document.createElement('p')
+     okrazenia.textContent='Pełne obiegi · '+z.kola.length+'　'+z.kola.map((t,i)=>zegar(t-(z.kola[i-1]??0))).join(' / ')
+     row.append(head,okrazenia)
      for(const [i,[end,t]] of z.etapy.entries()){
        const [p,q]=z.etapy[i-1]??[0,0],el=document.createElement('p')
        el.textContent=(i+1)+' · '+m(end-p)+' · '+zegar(t-q)+' · Σ '+m(end)
@@ -93,6 +97,7 @@ export function zawody({$,widok,fx,mow,cisza,wyslij,canvas,one,gra,odswiez,doste
  })
  function zapisz(){
    const z=structuredClone(g.s)
+   z.sym=[+$('atnap').value,+$('atkmh').value]
    zapis=z.t
    if(parent!==window)wyslij('stadionWorld',{z})
    else if(z.meta){arch.probyStadionu=[z,...(arch.probyStadionu??[])].slice(0,12);arch.biegStadionu=null}
@@ -109,6 +114,7 @@ export function zawody({$,widok,fx,mow,cisza,wyslij,canvas,one,gra,odswiez,doste
  $('athExit').onclick=()=>{opcje().stadionMenu=false;opcje().wynikAt=null;$('athMenu').hidden=true;$('menu').hidden=false;odswiez()}
  function start(z){
    if(!dostep()||otwarte())return
+   if(z?.sym){$('atnap').value=z.sym[0];$('atkmh').value=z.sym[1]}
    for(const [k,v] of Object.entries(z?.c??{}))$('at'+k).value=v
    const c=cfg()
    if(c.lampa===3&&(!wyscig(c)||!c.d))return pisz('athOpis','Czas zawodów wymaga konkurencji na dystansie.')
@@ -129,11 +135,13 @@ export function zawody({$,widok,fx,mow,cisza,wyslij,canvas,one,gra,odswiez,doste
    $('athHUD').classList.toggle('mini',+$('attrybHUD').value===1)
    $('athLeft').hidden=$('athRight').hidden=wyscig(c)
    $('athPause').textContent='Pauza'
+   $('tekst').textContent=''
    klimat()
    ostatni=0;zapis=g.s.t;odlicz=3;etap=-1;alarm=false;koncowka=-1;komentarz=0;ostatniKadr=-1
    pisz('athCount','3')
    wyslij('krokWorld',{nr:-1})
-   mow('Witaj na stadionie. '+nazwa(c)+'. Tempo '+tempo(c.tempo)+' na kilometr.','witaj')
+   const cel=g.kroki[g.s.nr]?.tempo||c.tempo
+   mow('Witaj na stadionie. '+nazwa(c)+'. Tempo '+tempo(cel)+' na kilometr. Trzy, dwa, jeden.','witaj')
    rysuj(0);petla.start()
  }
  $('athStart').onclick=()=>start()
@@ -164,7 +172,7 @@ export function zawody({$,widok,fx,mow,cisza,wyslij,canvas,one,gra,odswiez,doste
    $('athHUD').hidden=true;$('athMenu').hidden=false
    $('athMenu').scrollTop=0;historia()
    pisz('athOpis',tekst+(parent!==window&&s.t?' • Czekam na zapis One':''))
-   if(s.meta)mow('Brawo. '+tekst,'brawo')
+   if(s.meta)mow('Brawo. '+m(s.m)+' w '+s.t.toFixed(1)+' sekund. '+s.kola.length+' pełnych obiegów.','brawo')
    g=null;odswiez()
  }
  $('athStop').onclick=zakoncz
@@ -174,6 +182,11 @@ export function zawody({$,widok,fx,mow,cisza,wyslij,canvas,one,gra,odswiez,doste
  }
  window.addEventListener('keydown',e=>{
    if(!otwarte()||['INPUT','SELECT'].includes(e.target.tagName))return
+   if(e.code==='KeyC'&&!e.repeat&&!e.ctrlKey&&!e.metaKey){
+     const k=$('kamera')
+     k.selectedIndex=(k.selectedIndex+1)%k.length;widok()
+     return
+   }
    const id={ArrowLeft:'athLeft',ArrowRight:'athRight',ArrowUp:'athPlus',ArrowDown:'athMinus',Escape:'athStop',KeyP:'athPause'}[e.code]
    if(id){e.preventDefault();$(id).click()}
  })
@@ -182,8 +195,8 @@ export function zawody({$,widok,fx,mow,cisza,wyslij,canvas,one,gra,odswiez,doste
  canvas.addEventListener('webglcontextlost',()=>pauza('Brak obrazu'))
  function klatka(t){
    if(!otwarte()||g.stoi())return
-   if(!ostatni){ostatni=t;return}
-   const dt=(t-ostatni)/1000
+   const {baza,dt}=czasKlatki(t,performance.now(),ostatni)
+   if(!ostatni){ostatni=baza;return}
    if(dt>.5)return pauza('Obraz zwolnił · pauza')
    if(dt<=0||!gra().gotowa())return
    ostatni=t
@@ -197,11 +210,11 @@ export function zawody({$,widok,fx,mow,cisza,wyslij,canvas,one,gra,odswiez,doste
    const v=k&&+$('atnap').value?1000/(k.tempo||c.tempo):+$('atkmh').value/3.6
    g.krok(dt,v,+$('atnap').value===1)
    if(g.stoi()){g.wznow();return pauza('Sprawdź prędkość')}
-   if(s.t-zapis>=10&&!s.meta)zapisz()
+   if((s.t-zapis>=10||s.nr!==etap&&etap>=0)&&!s.meta)zapisz()
    if(s.kola.length>n){
      fx.stadion('pomiar')
      const czas=s.kola[n]-(s.kola[n-1]||0)
-     mow('Okrążenie '+(n+1)+' w '+czas.toFixed(1)+' sekund.','liczy')
+     if(!s.meta)mow('Okrążenie '+(n+1)+' w '+czas.toFixed(1)+' sekund.','liczy')
    }
    if(!alarm&&wyscig(c)&&c.d>=400&&c.d-s.m<=400){
      alarm=true;fx.stadion('dzwon');mow('Ostatnie okrążenie.','macha')
@@ -219,7 +232,7 @@ export function zawody({$,widok,fx,mow,cisza,wyslij,canvas,one,gra,odswiez,doste
    if(k?.t&&k===g.kroki[s.nr]&&k.t+g.granica()[1]-s.t<=10&&koncowka!==etap){
      koncowka=etap;mow('Zostało '+Math.ceil(k.t+g.granica()[1]-s.t)+' sekund.','zegarek')
    }
-   if(s.t>komentarz+16&&s.v>0){
+   if(!s.meta&&s.t>komentarz+16&&s.v>0){
      komentarz=s.t
      const roznica=1000/s.v-(k?.tempo||c.tempo)
      if(Math.abs(roznica)<3)mow('Trzymasz założone tempo.','brawo')
@@ -230,8 +243,15 @@ export function zawody({$,widok,fx,mow,cisza,wyslij,canvas,one,gra,odswiez,doste
  }
  function rysuj(dt){
    const s=g.s,c=s.c,k=g.kroki[s.nr],p=g.pozycja(),n=s.kola.length
-   const inni=rywale.map(r=>({p:r.f(Math.min(wyscig(c)&&c.d||Infinity,s.t*r.v)),v:r.v}))
-   const miejsce=1+rywale.filter(r=>s.t*r.v>s.m).length
+   const inni=[]
+   for(const r of rywale){
+     const m=s.t*r.v
+     if(wyscig(c)&&c.d&&m>=c.d)continue
+     const q=r.f(m)
+     if(Math.hypot(q.x-p.x,q.z-p.z)<.62||inni.some(a=>Math.hypot(q.x-a.p.x,q.z-a.p.z)<.62))continue
+     inni.push({p:q,v:r.v})
+   }
+   const miejsce=1+rywale.filter(r=>s.t*r.v>s.m+1e-7).length
    let duch=null
    if(rekord){
      const a=rekord.splity,j=a.filter(t=>t<=s.t).length
@@ -239,7 +259,7 @@ export function zawody({$,widok,fx,mow,cisza,wyslij,canvas,one,gra,odswiez,doste
      duch=c.d?sciezkaRekordu(mm):linia(mm,c.tor)
    }
    const sprint=wyscig(c)&&c.d===100,offset=wyscig(c)&&!sprint?(400-c.d%400)%400:0
-   opcje().at={p,inni,duch,sprint,lampa:c.lampa?offset+(wyscig(c)&&c.d?Math.min(c.d,s.lamp):s.lamp):null,czas:zegar(s.t),nr:n+1,etap:k?s.nr+1:0,nazwa:c.typ===7?'BIEGAMY OPEN':'BIEGAMY',split:zegar(s.splity.at(-1)),miejsce}
+   opcje().at={p,inni,duch,sprint,konkurencja:wyscig(c),lampa:c.lampa?offset+(wyscig(c)&&c.d?Math.min(c.d,s.lamp):s.lamp):null,czas:zegar(s.t),nr:n+1,etap:k?s.nr+1:0,nazwa:c.typ===7?'BIEGAMY OPEN':'BIEGAMY',split:zegar(s.splity.at(-1)),miejsce}
    const stan={...s,m:p.u,x:0,stan:'gra',tryb:'trening',skok:0,nisko:0}
    gra().rysuj({s:stan,stroj:$('stroj').value,ujecie:999},dt)
    fx.aktualizuj(stan,'stadion')
@@ -255,7 +275,7 @@ export function zawody({$,widok,fx,mow,cisza,wyslij,canvas,one,gra,odswiez,doste
    const tor=wyscig(c)?c.tor:1+Math.floor((s.x+.30)/W)
    pisz('athLane',wyscig(c)&&(c.d>800||c.d===800&&s.m>=B)?'Open':'Tor '+tor+(tor===s.tor?'':'→'+s.tor))
    const po=g.kroki[s.nr+1],a=g.granica()
-   const cel=k?.tempo||c.tempo,delta=s.v?Math.round(1000/s.v-cel):0
+   const cel=k?.tempo||((c.lampa===2||c.lampa===3)?1000/wskaznik(c,k):c.tempo),delta=s.v?Math.round(1000/s.v-cel):0
    const odc=k?.nazwa.startsWith('Odcinek')
    const reszta=g.kroki.slice(s.nr+1).filter(x=>x.nazwa.startsWith('Odcinek')).length
    const roznica=rekord&&s.splity.length&&rekord.splity[s.splity.length-1]?s.splity.at(-1)-rekord.splity[s.splity.length-1]:null

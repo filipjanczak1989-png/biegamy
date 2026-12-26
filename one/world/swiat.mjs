@@ -245,8 +245,8 @@ function azymut(m){
     kolory.splice(0,kolory.length,0x378351,0xffffff)
     for(let i=1;i<=8;i++){
       const x=i*W-.30
-      pasy.push(x-.05,x)
-      kolory.push(i%2?0xc04432:0xb83c2d,i%2?0xc04432:0xb83c2d)
+      pasy.push(x)
+      kolory.push(i%2?0xc04432:0xb83c2d)
     }
     pasy.push(11,28)
     kolory.push(0x295a76,0x1b2537)
@@ -257,7 +257,7 @@ function azymut(m){
     if(m%64===0)yield
     for(let i=1;i<pasy.length;i++){
       const a=pasy[i-1],b=pasy[i]
-      pas(grunt(m,a),grunt(m,b),grunt(m+krokTerenu,a),grunt(m+krokTerenu,b),(stadion?kolory[i-1]:trasa.id==='morze'&&i<5?0xffdb94:trasa.id==='gory'&&(i<4||i>10)?0x687078:iten?(i>=4&&i<=10?0xbd4d2a:i<4?0xbf8e42:0x949344):i>=6&&i<=8?trasa.kolor:kolory[i-1]),a>3?.3:.03)
+      pas(grunt(m,a),grunt(m,b),grunt(m+krokTerenu,a),grunt(m+krokTerenu,b),(stadion?kolory[i-1]:trasa.id==='morze'&&i<5?0xffdb94:trasa.id==='gory'&&(i<4||i>10)?0x687078:iten?(i>=4&&i<=10?0xbd4d2a:i<4?0xbf8e42:0x949344):i>=6&&i<=8?trasa.kolor:kolory[i-1]),stadion?.045:a>3?.3:.03)
     }
   }
   // Korona gór z dwoma grzbietami i plamami śniegu.
@@ -873,6 +873,9 @@ function azymut(m){
       const a=at.p.kat,ox=cos(a),oz=-sin(a)
       // Układ lokalny również na prostej 100 m i na stycznej po zejściu.
       tyl.set(v.x+ox*bok-oz*za,v.y+h,v.z+oz*bok+ox*za)
+      // Zewnętrzny tor zostawia mniej miejsca na panoramiczne ujęcia.
+      const dz=tyl.z-Math.max(-L/2,Math.min(L/2,tyl.z)),r=Math.hypot(tyl.x,dz)
+      if(r>48.5&&h<11){tyl.x*=48.5/r;tyl.z+=dz*(48.5/r-1)}
       przod.set(v.x+ox*dx+oz*celM,v.y+hy,v.z+oz*dx-ox*celM)
     }
     biegacz.baza.visible=widok||opcje.kamera!=='Oczy'

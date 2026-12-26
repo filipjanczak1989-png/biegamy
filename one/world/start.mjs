@@ -150,7 +150,11 @@ function powiedz(tekst){
   }
   syn.speak(w)
 }
-const milczy=()=>+$('czestosc').value<0||$('trener3').value==='Wyłącz'
+$('ciszaAt').onchange=()=>{
+  if($('ciszaAt').checked){cisza();fx.ciszej()}
+  if(swiat)widok()
+}
+const milczy=()=>$('ciszaAt').checked||+$('czestosc').value<0||$('trener3').value==='Wyłącz'
 let rekord=false,odkrycia=new Set(),spotkania=new Set(),przekroczenie=0
 function spotkanie(){
   const s=g.s,id=canvas.dataset.trasa
@@ -931,7 +935,7 @@ async function uruchom(){
   $('plus').onclick=()=>nastaw(sterownik.cel+.5)
   const klawisze={ArrowLeft:'lewo',ArrowRight:'prawo',ArrowDown:'przysiad',Space:'skok',ArrowUp:'bieg',KeyW:'bieg'}
   addEventListener('keydown',e=>{
-    if(swiat?.opcje.at||e.target.tagName==='SELECT')return
+    if(swiat?.opcje.at||swiat?.opcje.stadionMenu||e.target.tagName==='SELECT')return
     if(e.code==='KeyC'&&!e.repeat&&!e.ctrlKey&&!e.metaKey){
       const k=$('kamera')
       k.selectedIndex=(k.selectedIndex+1)%k.length

@@ -172,11 +172,18 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
     }
     if(gra&&w?.typ==='stadionWorld'&&document.documentElement.hasAttribute('data-atlas')){
       const wazna=()=>!sygnal.aborted&&sesja===aktualna&&okno.isConnected
+      const raport=wykonanie
       kolejkaStadionu=kolejkaStadionu.then(async()=>{
         if(!wazna())return
         try{
           const {probyStadionu,biegStadionu}=await api('atlas',{op:'stadion',z:w.z})
-          if(wazna())okno.contentWindow?.postMessage({typ:'zapisStadionu',probyStadionu,biegStadionu},'*')
+          if(!wazna())return
+          const proba=probyStadionu?.[0]
+          if(w.z.meta&&proba?.meta){
+            zWorld={wykonanie:proba.c.typ===2?raport:null,odcinki:(zWorld?.odcinki??0)+1,
+              metry:(zWorld?.metry??0)+proba.m,punkty:zWorld?.punkty??0,zrodlo:'symulator'}
+          }
+          okno.contentWindow?.postMessage({typ:'zapisStadionu',probyStadionu,biegStadionu},'*')
         }catch{
           if(wazna())okno.contentWindow?.postMessage({typ:'zapisStadionu',blad:true},'*')
         }
