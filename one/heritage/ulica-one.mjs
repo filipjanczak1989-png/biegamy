@@ -33,8 +33,14 @@ export function ulicaOne(db,{p,ulica,rodzaje,znak,zegar=Date.now}){
   const osoby=db.prepare('SELECT org,id,metry FROM heritage_akcja_udzialy WHERE konto=?')
   const otwarta=()=>rozlicz(u.okno,[],zegar()).stan==='otwarte'
   // Jedno przeliczenie wszystkich, którzy dziś biegną. Kto ma w dzienniku nierozstrzygnięty import albo zamknięty dostęp, czeka, a reszta się liczy.
+  // Całość to jeden zapis, a gdy nic się nie zmieniło, żaden. Wcześniej każdy uczestnik był osobnym zapisem przy każdym otwarciu ekranu przez kogokolwiek.
+  function razem(fn){
+    if(db.isTransaction)return fn()
+    db.exec('BEGIN')
+    try{const w=fn();db.exec('COMMIT');return w}catch(e){if(db.isTransaction)db.exec('ROLLBACK');throw e}
+  }
   function policz(k=null){
-    return p.zUczestnikami(u.org,lista.all(u.org,u.id).map(w=>w.konto),sesje=>{
+    return razem(()=>p.zUczestnikami(u.org,lista.all(u.org,u.id).map(w=>w.konto),sesje=>{
       const uczestnicy=[]
       for(const {konto,sesja} of sesje){
         let m
@@ -47,7 +53,7 @@ export function ulicaOne(db,{p,ulica,rodzaje,znak,zegar=Date.now}){
       if(raport.stan==='otwarte')for(const m of uczestnicy)ostatnie.run(rozlicz(u.okno,m.zmiany,zegar()).metry,u.org,u.id,m.konto)
       const moje=k&&uczestnicy.find(m=>m.konto===k.konto)
       return {raport,osob:uczestnicy.length,wklad:moje&&raport.stan==='otwarte'?mojWklad(moje,u.okno,zegar(),k):null}
-    })
+    }))
   }
   return Object.freeze({
     // Port akcji dla mostu Heritage. k pochodzi z sesji pytającego, a nie z żądania.

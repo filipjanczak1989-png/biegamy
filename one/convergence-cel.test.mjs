@@ -46,6 +46,20 @@ test('cel tygodnia: właściciel profilu, wersja ekranu, powtórka, granice i br
   assert.deepEqual([bez.metry,bezTrenera.cel,bezTrenera.maTrenera],[null,null,false],'ekran wie, że nie ma komu dać dostępu')
 })
 
+test('kto odszedł, ma po powrocie swój cel, choć w międzyczasie serwer przy starcie zapisał wszystkich od nowa',async t=>{
+  const x=await swiat(t,{srodowisko:{wzorzec:dane}}),{s}=x
+  await s.ok('celTygodnia',{metry:42000,wersja:0},await x.wejdz('ania'))
+  x.g.opuscOrganizacje('ania',{org:'bm'})
+  await s.ok('celTygodnia',{metry:30000,wersja:0},await x.wejdz('ela'))
+  await s.stop()
+  // Zgoda zmieniona przy wyłączonym One. Start zapisuje wtedy bieżące okresy wszystkich osób naraz, a nie jednej.
+  await s.start(g=>g.cofnijZgody('ela',{org:'bm',odbiorca:'piotr',zakresy:['plan','treningi']}))
+  await x.restart()
+  x.g.nadajRole('ewa',{org:'bm',konto:'ania',rola:'zawodnik'})
+  assert.deepEqual((await s.ok('celTygodnia',{},await x.wejdz('ania'))).historia,[['2026-12-21',42000]])
+  assert.deepEqual((await s.ok('celTygodnia',{},await x.wejdz('ela'))).historia,[['2026-12-21',30000]])
+})
+
 test('cel tygodnia: zmiana od poniedziałku w Polsce nie ocenia na nowo wcześniejszych tygodni, także w Heritage',async t=>{
   const x=await swiat(t,{srodowisko:{wzorzec:dane}}),{s}=x
   let ania=await x.wejdz('ania')

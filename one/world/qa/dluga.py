@@ -1,14 +1,17 @@
 """Długa sesja World bez dotykania ekranu: własna trasa przez tyle sektorów, ile mieści podany czas, brama za bramą.
 Sprawdza, że żadna brama nie zatrzymuje jazdy, licznik się nie cofa i nie skacze, pamięć strony i obrazu nie rośnie, serwer zna każdą bramę,
 a na koniec jest jedna meta. Dziennik prawdziwych treningów ma zostać nietknięty co do bajtu.
-  BM_CHROMIUM=<chrome> python3 one/world/qa/dluga.py [minuty, domyślnie 60] [plik z odczytami.json]
+Ta próba używa dawnego laboratorium („Zawodnik 02”), które nie odnawia logowania i po trzydziestu minutach zamyka także grę. Dłuższą jazdę
+sprawdza one/convergence/proba-dlugiej-sesji.py, na żywym studiu.
+  BM_CHROMIUM=<chrome> python3 one/world/qa/dluga.py [minuty, najwyżej i domyślnie 25] [plik z odczytami.json]
 """
 import json, os, sqlite3, subprocess, sys, tempfile, time
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 
 ONE = Path(__file__).resolve().parents[2]
-MINUTY = float(sys.argv[1]) if len(sys.argv) > 1 else 60
+MINUTY = float(sys.argv[1]) if len(sys.argv) > 1 else 25
+assert MINUTY <= 25, 'dawne laboratorium kończy sesję po 30 minutach, użyj one/convergence/proba-dlugiej-sesji.py'
 RAPORT = Path(sys.argv[2]) if len(sys.argv) > 2 else None
 # Rower z rytmem 120 pokonuje sektor w około 84 sekundy. Trasa może mieć najwyżej 50 sektorów (atlas.mjs).
 SEKTOROW = max(2, min(50, round(MINUTY * 60 / 84)))
