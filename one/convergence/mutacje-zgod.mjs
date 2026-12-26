@@ -65,9 +65,11 @@ const lista=[
   ['zgody-ai.mjs',"      wymagaj(wersja===tekst.zgody[zgoda].wersja,409,'Tekst zgody zmienił się w międzyczasie')\n","",O],
   ['zgody-ai.mjs',"!!zgoda&&!g.usuniete(konto)&&obowiazuje","!!zgoda&&obowiazuje",O],
   ['tozsamosc.mjs',"if(u?.rola==='zawodnik')return zdrowie.przepusc(u.konto,typ,q)","if(u?.rola==='zawodnik')return",Z],
-  ['tozsamosc.mjs',"odczucia:ma(s,cel,'odczucia')","odczucia:true",Z],
+  ['tozsamosc.mjs',".map(n=>[n,ma(s,cel,n)])",".map(n=>[n,n==='odczucia'||ma(s,cel,n)])",Z],
+  // Zakresy trenera są pamiętane tylko do następnego zdarzenia w Genesis. Cofnięta zgoda działa od razu.
+  ['tozsamosc.mjs',"    if(n!==przyGlowie){zakresow=new Map();przyGlowie=n}\n","",Z],
   // Zakres w Genesis jest warunkiem: sama zgoda na przechowywanie odczuć nie otwiera ich trenerowi.
-  ['tozsamosc.mjs',"odczucia:ma(s,cel,'odczucia')","odczucia:zdrowie.wazna(cel,'odczucia')",P],
+  ['tozsamosc.mjs',".map(n=>[n,ma(s,cel,n)])",".map(n=>[n,n==='odczucia'?zdrowie.wazna(cel,n):ma(s,cel,n)])",P],
   ['tozsamosc.mjs',"    if(!Z_PYTANIEM.has(typ))return w\n","    if(!zdrowie.wlaczone||!Z_PYTANIEM.has(typ))return w\n",G],
   ['../rozmowa-treningu.mjs',"wynik.odczucia=!z.ukryte","wynik.odczucia=true",G],
   ['tozsamosc.mjs',"wgladTrenera:Object.fromEntries(ZDROWIE.filter(zdrowie.dostepna).map(n=>[n,z[n]===true]))","wgladTrenera:Object.fromEntries(ZDROWIE.filter(zdrowie.dostepna).map(n=>[n,true]))",P],

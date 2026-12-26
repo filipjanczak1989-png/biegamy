@@ -10,11 +10,11 @@ export const MIEJSCA=Object.freeze(['ogolne','kalendarz','trening','profil','pan
 const OSOBOWOSC={zawodnik:'asystent',trener:'trener',wlasciciel:'recepcjonista',pracownik:'recepcjonista'}
 // Podpowiedzi zależą od miejsca, z którego człowiek otworzył rozmowę. Każda ma odpowiedź lokalną, więc działa bez modelu.
 const PODPOWIEDZI={
-  asystent:{ogolne:['Co mam dziś w planie?','Jak wygląda moja forma przed startem?','Co powinienem omówić z trenerem?'],
+  asystent:{ogolne:['Co mam dziś w planie?','Jak wygląda moja forma przed startem?','O czym porozmawiać z trenerem?'],
     kalendarz:['Co mam dziś w planie?','Jak wygląda realizacja planu w tym tygodniu?','Czy zwiększam kilometraż zbyt szybko?'],
-    trening:['Jak wyglądał ostatni trening?','Dlaczego ostatni trening poszedł gorzej?','Które interwały wykonałem najlepiej?'],
+    trening:['Jak wyglądał ostatni trening?','Dlaczego ostatni trening poszedł gorzej?','Które interwały wyszły najlepiej?'],
     profil:['Jakie mam rekordy?','Czy robię postępy w porównaniu z poprzednim miesiącem?','Jak wygląda moja forma przed startem?']},
-  trener:{zawodnik:['Jak wygląda jego forma?','Czy kilometraż rośnie zbyt szybko?','Jak wygląda realizacja planu w tym tygodniu?','Czy robi postępy w porównaniu z poprzednim miesiącem?','Które interwały wykonał najlepiej?'],
+  trener:{zawodnik:['Jaka jest teraz forma?','Czy kilometraż rośnie zbyt szybko?','Jak wygląda realizacja planu w tym tygodniu?','Czy robi postępy w porównaniu z poprzednim miesiącem?','Które interwały wyszły najlepiej?'],
     ogolne:['Kto wymaga uwagi?','Kto czeka na odpowiedź?','Kto dziś trenuje?'],panel:['Kto wymaga uwagi?','Kto czeka na odpowiedź?','Kto dziś trenuje?','Jakie są najbliższe starty?']},
   recepcjonista:{ogolne:['Ile jest wolnych miejsc na zajęciach?','Jakie urządzenia są bez połączenia?']}
 }

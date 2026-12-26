@@ -119,6 +119,18 @@ test('porównania i tempo: dwa ostatnie, jeden rodzaj, spokojne za szybko i zmia
   assert.match(fakty(await pyta('Jak zmienia się moje tempo?')),/średnio 5:40\/km\. Wcześniejsze 3 \(od 2026-11-11\): średnio 6:03\/km\. Spokojne biegi są o 23 s\/km szybsze\.$/)
 })
 
+test('interwały bez okrążeń: Wiesław zestawia całe treningi i mówi, czego z nich nie widać',async t=>{
+  const {pyta,piotr}=await dziennik(t),w=await pyta('Które interwały wyszły najlepiej?')
+  zdrowa(w,'interwały')
+  assert.equal(fakty(w),'Ostatnie treningi: Interwały: 2026-12-22 9,5 km w 4:59/km; 2026-12-15 9,6 km w 5:02/km. W całości najszybciej: 2026-12-22, 4:59/km.')
+  assert.match(czesc(w,'granica'),/razem z rozgrzewką i przerwami/)
+  assert.match(fakty(await pyta('Które rytmy wyszły najlepiej?')),/^Ostatnie treningi: Rytmy: 2026-12-25 6,5 km w 5:13\/km; 2026-12-18 /)
+  // Rodzaj, którego nie ma, nie dostaje cudzych liczb.
+  assert.doesNotMatch((await pyta('Które podbiegi wyszły najlepiej?')).tresc,/Interwały|Rytmy|4:59/)
+  const trener=await pyta('Które interwały wyszły najlepiej?',await piotr(),{miejsce:'zawodnik',cel:'ania'})
+  assert.equal(fakty(trener),fakty(w))
+})
+
 test('odczucia: własna rozmowa mówi o nich wprost, słów z notatki nie powtarza, a niczego z tego nie zapisuje',async t=>{
   const {pyta,s,ania}=await dziennik(t)
   const ciezko=await pyta('Po którym treningu było mi ciężko?')
@@ -159,6 +171,8 @@ test('tydzień i miesiąc: miesiąc z nazwy to ten miesiąc, a tydzień mówi, n
   assert.match(fakty(tydzien),/^W tym tygodniu: 3 biegi, 22,6 km z 30 km celu\. Z planu zrobione 3 z 3\. Przed Tobą: jutro Długi bieg 14,5 km\. Razem wyjdzie 37,1 km, czyli cel zrobiony\. Dwa poprzednie tygodnie: 27,4 km i 35,6 km\.$/)
   assert.match(czesc(tydzien,'hipoteza'),/^One zgłasza: szybki wzrost kilometrów/)
   assert.match((await pyta('Ile zostało do celu tygodnia?')).tresc,/^Do celu tygodnia zostało 7,4 km: masz 22,6 km z 30 km\. W planie do niedzieli stoi jeszcze 14,5 km\.$/)
+  // O realizację planu pyta się różnie, a odpowiedź jest jedna: zrobione, opuszczone i to, co jeszcze przed nami.
+  for(const q of ['Jak idzie realizacja planu w tym tygodniu?','Ile treningów z planu zrobiłem?','Jak mi idzie plan?'])assert.match(fakty(await pyta(q)),/wykonane 3, niewykonane 0\. Przed Tobą do niedzieli: 1 jednostka\./,q)
 })
 
 test('co poprawić: najwyżej trzy rzeczy z liczb, a gdy nic nie odstaje, mówi to wprost',async t=>{

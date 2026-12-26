@@ -336,7 +336,7 @@ async function coZmienic(d,tekst){
   // Propozycja powtarza tylko hipotezy i rady. Zdrowotna jest wtedy, gdy podstawą były sen, HRV albo tętno spoczynkowe.
   return {...w.koniec(),zdrowie:baza===dlaczego&&b.zdrowie===true}
 }
-async function interwaly(d){
+async function interwaly(d,tekst=''){
   const s=await sesjeZSeria(d,{dzien:d.kiedy?.dzien??null,tygodni:d.kiedy?4:0})
   if(!s)return null
   const w=wynik(d.trener),j=s.sesje[0]?.j??null,o=s.sesje[0]?.o??null
@@ -346,8 +346,8 @@ async function interwaly(d){
     return w.koniec()
   }
   if(!o){
-    const x=biegi(await d('ostatnie-treningi')).find(b=>['Interwały','Rytmy','Podbiegi'].includes(b.rodzaj))
-    if(x)w.F('Ostatni taki trening w dzienniku: '+x.dzien+', '+x.rodzaj+', '+km(x.metry)+', tempo całości '+tempo(x.czas*1000/x.metry)+'.')
+    const calosc=await jeden.serieWCalosci(d,tekst)
+    if(calosc)return calosc
     w.F('W tym tygodniu nie widzę jednostki z planu, która ma zapisaną serię powtórzeń.')
     w.R('Wczytaj plik z zegarka do jednostki z planu. Wtedy rozbiorę serię na powtórzenia.')
     return w.koniec()
@@ -681,7 +681,7 @@ const REGULY=[
   [/\bform\w*\b.*(w porownaniu|\bniz\b|zeszl|ubiegl|poprzedni|miesiac temu)|(zeszl|ubiegl|poprzedni)\w* miesiac\w*.*\bform/,postepy],
   [/forma|gotow|przygotowan|szans|prognoz|jaki czas|przed (pol)?maraton|przed start|przed zawod/,formaPrzedStartem],
   [/postep|poprzedni\w* miesiac|w porownaniu|miesiac temu/,postepy],
-  [/interwal|odcink|powtorzen|seri[ieaą]/,interwaly],
+  [/interwal|odcink|powtorzen|seri[ieaą]|\b(rytm|podbieg)\w*\b.*\b(najlep|najszyb|wyszl|poszl)/,interwaly],
   [/najdluzsz/,najdluzszy],
   [/kilometraz|zbyt szybko|za szybko|za duzo|za malo|zwieksz|przyrost|przeciaz/,kilometraz],
   [/\bsen\b|\bsnu\b|spie|spalem|spalam|hrv|regenerac|wypoczet|tetno spoczynk/,regeneracja],

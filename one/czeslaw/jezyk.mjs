@@ -32,7 +32,7 @@ export const ZAMIANY=Object.freeze([
   [/\bprzygotuj (mi )?pytania (do|dla) trener\w*/g,'co omowic z trenerem'],[/\b(co )?pokazal zegarek w nocy\b/g,'jak spalem'],[/\bpamietasz moje buty\b/g,'jakie mam buty'],
   [/\bsylwestr\w*|\bostatni\w* dzien\w* roku\b/g,'31 grudnia'],[/\bdzien po jutrzejszym( treningu| biegu)?\b/g,'pojutrze'],
   [/\btrzy kwadranse\b/g,'45 min'],[/\bpol godziny\b/g,'30 min'],[/\bpiec km\b|\bpiec kilometrow\b/g,'5 km'],[/\bdziesiec km\b|\bdziesiec kilometrow\b/g,'10 km'],
-  [/\bscigank\w*/g,'start'],[/\brekort\w*/g,'rekord'],[/\btesb\b|\btbs\b/g,'tsb'],[/\bstartow(ki|ek|kach|kami)\b/g,'buty'],[/\brozkladzie\b/g,'planie'],[/\broznic\w* miedzy planem a\b.*|\bplan kontra wykonanie\b/g,'realizacja planu w tym tygodniu'],
+  [/\bscigank\w*/g,'start'],[/\brekort\w*/g,'rekord'],[/\btesb\b|\btbs\b/g,'tsb'],[/\bstartow(ki|ek|kach|kami)\b/g,'buty'],[/\brozkladzie\b/g,'planie'],[/\broznic\w* miedzy planem a\b.*|\bplan kontra wykonanie\b|\bile (\w+ )?(trening\w*|jednost\w*|bieg\w*) z planu\b.*|\bjak (mi |nam |jej |jemu |mu )?(idzie|leci) (ten |moj |nasz )?plan\b(?! na)/g,'realizacja planu w tym tygodniu'],
   [/\bobjetosc\w*/g,'kilometraz'],[/\bprzetrenow\w*/g,'za duzo']
 ])
 

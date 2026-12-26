@@ -27,6 +27,7 @@ const lista=[
   ["czeslaw/trening.mjs",".filter(x=>x.data<w.dzien&&",".filter(x=>",TR],
   ["czeslaw/trening.mjs","(mm===teraz?d.dzis:rr+","(true?d.dzis:rr+",TR],
   ["czeslaw/trening.mjs","(odPierwszego<0?[]:tygodnie.slice(odPierwszego))","tygodnie",TR],
+  ["czeslaw/trening.mjs","&&!inny&&!/\\bplan|\\brealizac|\\bwykonani/.test(slowa)&&","&&!inny&&",TR],
   ["czeslaw/trening.mjs","brak>x.wpisy.length/2){W.zdrowie();","brak>x.wpisy.length/2){",TR],
   ["czeslaw/trening.mjs","razem=m+przedNami.reduce(","razem=przedNami.reduce(",TR],
   ["czeslaw/narzedzia.mjs","...(x.ocena?.comment?{notatka:true}:{})","...(x.ocena?.comment?{notatka:x.ocena.comment}:{})",C],

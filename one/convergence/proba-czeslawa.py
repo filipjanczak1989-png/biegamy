@@ -253,7 +253,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs'], cwd=Path(__file__).par
                 expect(t.locator('main')).to_contain_text('Rozmawiamy o jednym zawodniku.')
                 expect(t.locator('main')).to_contain_text('Tej rozmowy nie zapisuję.')
                 expect(t.locator('[data-odprawa]')).to_have_count(0)
-                klik(t, 'Jak wygląda jego forma?')
+                klik(t, 'Jaka jest teraz forma?')
                 expect(ostatnia(t).locator('[data-czesc]').first).to_be_visible()
                 expect(ostatnia(t)).not_to_contain_text('Twoj')
                 expect(ostatnia(t)).not_to_contain_text('trenerem')

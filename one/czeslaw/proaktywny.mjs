@@ -37,7 +37,7 @@ const ZAWODNIK=[
       powod:'One oznaczył: '+s.map(x=>x.rodzaj).join(', ')+'.',podstawa:s.map(x=>x.rodzaj==='szybki wzrost kilometrów'?'Ostatnie 7 dni: '+km(x.metry??0)+', średnia z czterech wcześniejszych tygodni: '+km(x.srednia??0)+'.'
         :'TSB '+String(x.tsb).replace('.',',')+' przy progu '+String(x.prog).replace('.',',')+'.'),
       konsekwencje:{przyjecie:'Przygotuję listę tematów do rozmowy z trenerem. Wiadomość wyślesz samodzielnie, jeśli zechcesz.',pominiecie:'Plan zostaje bez zmian. Sygnał w One będzie widoczny, dopóki liczby się nie zmienią.'},
-      wygasa:doKonca(r.dzis,2),krok:{pytanie:'Co powinienem omówić z trenerem?'}}
+      wygasa:doKonca(r.dzis,2),krok:{pytanie:'O czym porozmawiać z trenerem?'}}
   },
   // Dzisiejszy trening jeszcze niewykonany, po południu.
   r=>{

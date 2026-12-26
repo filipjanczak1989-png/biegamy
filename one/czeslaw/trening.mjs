@@ -237,6 +237,20 @@ export function regulyTreningu({wynik,tempo,ile,lp,srednia,km,czas,opisSygnalu})
     return W.koniec()
   }
 
+  // „Które interwały wyszły najlepiej?”, gdy zegarek nie zapisał okrążeń: całe treningi tego rodzaju obok siebie. O samych powtórzeniach
+  // to nie mówi, więc jest to powiedziane wprost.
+  async function serieWCalosci(d,t){
+    const [,rodzaj,czego]=RODZAJ.find(([r,n])=>SERIE.has(n)&&r.test(t))??RODZAJ.find(([,n])=>n==='Interwały')
+    const l=((await wpisy(d,{ile:PROGI_TRENINGU.wpisow}))??[]).filter(w=>w.rodzaj===rodzaj&&zTempem(w)).slice(0,4)
+    if(!l.length)return null
+    const W=wynik(d.trener),naj=[...l].sort((a,b)=>tempoW(a)-tempoW(b))
+    W.F((l.length===1?'Jedyny taki trening w dzienniku':'Ostatnie treningi: '+rodzaj)+': '+l.map(w=>w.dzien+' '+km(w.metry)+' w '+tempo(tempoW(w))).join('; ')+'.')
+    if(l.length>1&&tempoW(naj[0])<tempoW(naj[1]))W.F('W całości najszybciej: '+naj[0].dzien+', '+tempo(tempoW(naj[0]))+'.')
+    W.G('W tym tygodniu nie widzę jednostki z planu, która ma zapisaną serię powtórzeń, więc to tempo całego treningu, razem z rozgrzewką i przerwami. Gdy w planie będzie plik z zegarka, powiem też, które powtórzenie było najlepsze.')
+    if(l.length===1)W.U('Nie mam drugiego treningu '+czego+' do porównania.')
+    return W.koniec()
+  }
+
   // „Kiedy ostatnio robiłam podbiegi?”
   async function kiedyOstatnio(d,t){
     const rodzaj=RODZAJ.find(([r])=>r.test(t))
@@ -318,7 +332,8 @@ export function regulyTreningu({wynik,tempo,ile,lp,srednia,km,czas,opisSygnalu})
     if(!OBCE_OKRES.test(slowa)){
       const miesieczne=MIESIACE.some(([r])=>r.test(slowa))||/\bmiesiac/.test(slowa),tygodniowe=/\b(ten|tym|tego|moj|moim|mojego|biezac\w*|jej|jego)? ?(tydzien|tygodniu|tygodnia)\b/.test(slowa),inny=/\b(poprzedni|zeszl|ubiegl|minion|ostatni|przyszl|nastepn)\w* tygod|\b(poprzedni|zeszl|ubiegl|miniony|ostatni) tydzien|\bporown|\btrening\w*|\bz planu\b/.test(slowa)
       if(miesieczne&&(PODSUMUJ.test(slowa)||JAK_OKRES.test(slowa)&&!/\bform/.test(slowa))&&!/\bporown|\bplan/.test(slowa))return miesiac(d,slowa)
-      if(!miesieczne&&tygodniowe&&!inny&&(PODSUMUJ.test(slowa)||JAK_OKRES.test(slowa)))return tydzien(d)
+      // O samą realizację planu pyta się wprost i ma ona własną odpowiedź: wykonane, niewykonane i to, co jeszcze przed nami.
+      if(!miesieczne&&tygodniowe&&!inny&&!/\bplan|\brealizac|\bwykonani/.test(slowa)&&(PODSUMUJ.test(slowa)||JAK_OKRES.test(slowa)))return tydzien(d)
       if(CO_POPRAWIC.test(slowa)&&!/\btechnik|\brekord|\bwpis/.test(slowa))return coPoprawic(d)
     }
     if(OBCE.test(slowa))return null
@@ -358,5 +373,5 @@ export function regulyTreningu({wynik,tempo,ile,lp,srednia,km,czas,opisSygnalu})
     const z=zasadaTreningu('po co '+plaski(j.typ))
     return {...L(kiedy+' w planie: '+j.typ+(j.metry?' '+km(j.metry):j.minuty?' '+j.minuty+' min':'')+'. '+(z?z.tresc+' ':'')+(j.autor==='trener'?'Dlaczego akurat tego dnia, wie trener, który ułożył plan.':'To Twój własny wpis w planie, więc możesz go też przesunąć.')),...(j.opis?{notatka:{od:j.autor==='trener'?'trener':'ty',tekst:j.opis}}:{})}
   }
-  return {oTreningu,poCo}
+  return {oTreningu,poCo,serieWCalosci}
 }
