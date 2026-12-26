@@ -871,7 +871,10 @@ async function uruchom(){
   widok()
   swiat.jakosc($('grafika').value)
   ustaw()
-  zawody({stan:()=>archiwumStadionu,$,widok,fx,mow,cisza,wyslij,canvas,one:()=>odcinki,gra:()=>swiat,odswiez:()=>rysuj(0),dostep:()=>arenaOd===null&&!brakObrazu})
+  zawody({stan:()=>archiwumStadionu,$,widok,fx,mow:(t,stan)=>{
+    if((stan==='witaj'||stan==='brawo'&&t.startsWith('Brawo.'))&&$('czestosc').value==='0')komunikatOd=-Infinity
+    return mow(t,stan)
+  },cisza,wyslij,canvas,one:()=>odcinki,gra:()=>swiat,odswiez:()=>rysuj(0),dostep:()=>arenaOd===null&&!brakObrazu})
   $('start').disabled=false
   $('start').onclick=()=>{komunikat='';start()}
   $('tryb').onchange=$('naped').onchange=$('bez').onchange=ustaw

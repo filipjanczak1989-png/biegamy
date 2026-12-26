@@ -48,15 +48,29 @@ with tempfile.TemporaryDirectory() as dir,subprocess.Popen(['node','--no-warning
    p.wait_for_timeout(5800)
    p.screenshot(path=out/'one-bieg.png')
    wznowiono=False
-   while time.monotonic()-pocz<(2400 if dlugi else 40):
+   if '--restart' in sys.argv and not dlugi:
+    if l('athPause').inner_text()=='Wznów':
+     l('athPause').click()
+     p.wait_for_timeout(4500)
+    l('athPause').click()
+    expect(l('athPause')).to_have_text('Wznów')
+    for _ in range(50):
+     if zapisy:break
+     p.wait_for_timeout(100)
+    assert 0<zapisy[-1]['m']<100
+    wejdz()
+    l('athResume').click()
+    expect(l('atkmh')).to_have_value('36')
+    wznowiono=True
+   while time.monotonic()-pocz<(2400 if dlugi else 100):
     p.wait_for_timeout(1500)
     if zapisy and zapisy[-1]['meta']:break
     if not p.locator('iframe[title=World]').count():
      assert dlugi and not wznowiono and zapisy
      print('Ponowne logowanie',zapisy[-1]['m'],flush=True)
      wejdz()
-     l('atkmh').fill('18')
      l('athResume').click()
+     expect(l('atkmh')).to_have_value('18')
      wznowiono=True
      continue
     if l('athPause').inner_text(timeout=3000)=='Wznów':
@@ -68,7 +82,10 @@ with tempfile.TemporaryDirectory() as dir,subprocess.Popen(['node','--no-warning
    wejdz()
    l('athHistory').locator('summary').first.click()
    l('athList').locator('summary').first.click(timeout=10000)
-   print(l('athList').inner_text()[:460])
+   tekst=l('athList').inner_text()
+   assert ('9800 m' if dlugi else '100 m') in tekst.replace(' ','').replace(' ','')
+   assert ('32:40.00' if dlugi else '0:10.00') in tekst
+   print(tekst[:460])
    p.screenshot(path=out/('one-9800.png' if dlugi else 'one-100.png'))
    print('OK',wznowiono)
    b.close()

@@ -114,6 +114,7 @@ export function zawody({$,widok,fx,mow,cisza,wyslij,canvas,one,gra,odswiez,doste
  $('athExit').onclick=()=>{opcje().stadionMenu=false;opcje().wynikAt=null;$('athMenu').hidden=true;$('menu').hidden=false;odswiez()}
  function start(z){
    if(!dostep()||otwarte())return
+   if(z&&z.m>=40000-1e-8)return pisz('athOpis','Osiągnięto limit 40 km. Zacznij krótszą jednostkę.')
    if(z?.sym){$('atnap').value=z.sym[0];$('atkmh').value=z.sym[1]}
    for(const [k,v] of Object.entries(z?.c??{}))$('at'+k).value=v
    const c=cfg()
@@ -140,7 +141,7 @@ export function zawody({$,widok,fx,mow,cisza,wyslij,canvas,one,gra,odswiez,doste
    ostatni=0;zapis=g.s.t;odlicz=3;etap=-1;alarm=false;koncowka=-1;komentarz=0;ostatniKadr=-1
    pisz('athCount','3')
    wyslij('krokWorld',{nr:-1})
-   const cel=g.kroki[g.s.nr]?.tempo||c.tempo
+   const cel=g.kroki[g.s.nr]?.tempo||((c.lampa===2||c.lampa===3)?1000/wskaznik(c):c.tempo)
    mow('Witaj na stadionie. '+nazwa(c)+'. Tempo '+tempo(cel)+' na kilometr. Trzy, dwa, jeden.','witaj')
    rysuj(0);petla.start()
  }
@@ -209,12 +210,15 @@ export function zawody({$,widok,fx,mow,cisza,wyslij,canvas,one,gra,odswiez,doste
    const s=g.s,c=s.c,k=g.kroki[s.nr],n=s.kola.length
    const v=k&&+$('atnap').value?1000/(k.tempo||c.tempo):+$('atkmh').value/3.6
    g.krok(dt,v,+$('atnap').value===1)
-   if(g.stoi()){g.wznow();return pauza('Sprawdź prędkość')}
+   if(g.stoi()){g.wznow();return pauza(s.m>=40000-1e-8?'Limit 40 km · Stop':'Sprawdź prędkość')}
    if((s.t-zapis>=10||s.nr!==etap&&etap>=0)&&!s.meta)zapisz()
    if(s.kola.length>n){
      fx.stadion('pomiar')
      const czas=s.kola[n]-(s.kola[n-1]||0)
-     if(!s.meta)mow('Okrążenie '+(n+1)+' w '+czas.toFixed(1)+' sekund.','liczy')
+     const delta=Math.round(czas-(c.lampa===2?c.cel:400*c.tempo/1000))
+     const porownaj=c.tor===1&&s.tor===1&&!g.kroki.length&&Math.abs(s.m-s.u)<.001&&(c.lampa===1||c.lampa===2)
+     if(!s.meta)mow('Okrążenie '+(n+1)+' w '+czas.toFixed(1)+' sekund.'+
+       (porownaj?(delta===0?' Zgodnie z planem.':' '+Math.abs(delta)+' s '+(delta<0?'szybciej.':'wolniej.')):''),'liczy')
    }
    if(!alarm&&wyscig(c)&&c.d>=400&&c.d-s.m<=400){
      alarm=true;fx.stadion('dzwon');mow('Ostatnie okrążenie.','macha')
@@ -234,7 +238,7 @@ export function zawody({$,widok,fx,mow,cisza,wyslij,canvas,one,gra,odswiez,doste
    }
    if(!s.meta&&s.t>komentarz+16&&s.v>0){
      komentarz=s.t
-     const roznica=1000/s.v-(k?.tempo||c.tempo)
+     const roznica=1000/s.v-(k?.tempo||((c.lampa===2||c.lampa===3)?1000/wskaznik(c,k):c.tempo))
      if(Math.abs(roznica)<3)mow('Trzymasz założone tempo.','brawo')
      else if(s.t<35&&roznica< -8)mow('Za szybki początek. Zwolnij o '+Math.round(-roznica)+' sekund na kilometr.','zegarek')
    }

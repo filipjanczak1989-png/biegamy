@@ -1,6 +1,6 @@
 import {zawodnik} from './postac.mjs'
 import * as T from './three.module.js'
-import {punkt,linia,odsun,przesuniecie,konkurencja,nic,B,L,W,R} from './bieznia.mjs'
+import {punkt,linia,odsun,konkurencja,nic,B,L,W,R} from './bieznia.mjs'
 
 // Wszystkie pozycje są w metrach, względem poziomu tartanu.
 export function stadion3D({partia,inst,scena,teren,opcje,los}){
@@ -115,6 +115,8 @@ export function stadion3D({partia,inst,scena,teren,opcje,los}){
  for(let i=0;i<=8;i++)box(R-.30+i*W-.025,L/2+11,.008,.05,.004,22,biel,linie)
  box(R+4.58,100-L/2-.025,.01,9.76,.006,.05,biel,linie)
  box(R+4.58,-L/2-.025,.012,9.76,.006,.05,biel,linie)
+ // Czarne przecięcia do odczytu fotofiniszu, wyłącznie w polu linii.
+ for(let i=1;i<=8;i++)box(R-.30+i*W-.025,-L/2-.025,.022,.05,.002,.05,0x151822)
  const numery=tekst(2048,256)
  numery.g.font='italic 900 160px sans-serif';numery.g.textAlign='center';numery.g.fillStyle='#fff'
  for(let i=1;i<=8;i++){
@@ -122,7 +124,9 @@ export function stadion3D({partia,inst,scena,teren,opcje,los}){
    const x=(i-.5)*W-.30
    for(const d of [200,400,800]){
      const q=konkurencja(d,i)(0),a=q.kat+.025/(R+odsun(i)),r=R+x
-     box(r*Math.cos(a),(d===200?1:-1)*L/2-r*Math.sin(a),.013,1.22,.004,.05,biel,linie,a)
+     const cx=(r-.025)*Math.cos(a),cz=(d===200?1:-1)*L/2-(r-.025)*Math.sin(a)
+     box(cx,cz,.013,W-.05,.004,.05,biel,linie,a)
+     if(d===800)box(cx,cz,.023,.40,.003,.05,0x00c777,linie,a)
    }
    // Bloki odstawione poza linią ruchu, przy rozgrzewce na murawie.
    box(21+i*.84,40,.08,.14,.12,.75,stal)
@@ -131,13 +135,18 @@ export function stadion3D({partia,inst,scena,teren,opcje,los}){
  tablica(numery,R+4.58,-L/2+1.18,.023,9.76,1.56,0,true)
  tablica(numery,R+4.58,100-L/2+1.1,.023,9.76,1.55,0,true)
  // Łuk startu długiego i zielona linia zejścia 800 m.
+ for(let j=1;j<8;j++){
+   const q=nic(B,j*W-.325)
+   box(q.x,q.z-.075,.06,.05,.12,.05,akcent)
+ }
  for(const u of [B,0,100,200,400-9.344]){
-   const x0=u===B?W-.30:0
+   const x0=u===B?W-.30:-.30
    let p=nic(u,x0)
    for(let j=1;j<=96;j++){
      const q=nic(u,x0+(8*W-.3-x0)*j/96),dx=q.x-p.x,dz=q.z-p.z
      const a=Math.atan2(-dz,dx)
-     box((q.x+p.x)/2,(q.z+p.z)/2,.016,Math.hypot(dx,dz)+.001,.003,.05,u===B?0x00db86:biel,linie,a)
+     // Odległość mierzymy od krawędzi farby. Wektor normalny wskazuje kierunek biegu.
+     box((q.x+p.x)/2-.025*Math.sin(a),(q.z+p.z)/2-.025*Math.cos(a),.016,Math.hypot(dx,dz)+.001,.003,.05,u===B?0x00db86:biel,linie,a)
      p=q
    }
  }
