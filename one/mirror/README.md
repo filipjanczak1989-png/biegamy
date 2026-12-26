@@ -9,3 +9,11 @@ Ustaw BM_MODEL na katalog z rozpakowaną paczką modelu. Domyślnie jest to mode
 
 ## Próby
 Po przygotowaniu zależności One uruchom `node one/przygotuj.mjs` i `node --test one/mirror/ruch.test.mjs one/studio-os*.test.mjs`. Skrypty Python wymagają Playwright, Chromium (BM_CHROMIUM) i katalogu BM_ZRZUTY. proba.py wykonuje scenariusz telefonu i zapisu na kontach testowych, dom.py nagrywa demonstrację syntetyczną (wymaga ffmpeg Playwright), sygnal.py zastępuje źródło obrazu pustym strumieniem canvas. Nie używają fizycznej kamery.
+
+## Human Performance Lab
+
+Ostatnia pozycja listy uruchamia test dyrektorski. A liczy cykle albo czas, B pokazuje wybrane parametry przy ręcznym wyniku, C prowadzi bez kamery. Przed serią z kamerą stań w stabilnym kadrze. Po utracie widoczności przerwij albo wpisz wynik ręcznie. W zakładce z zapisem rozwiń przebieg pomiaru, aby zobaczyć momenty zaobserwowanych faz i powrotów. Ślad istnieje tylko przed zatwierdzeniem. Ustawienie kamery w profilu jest prośbą do sterownika. Nie gwarantuje wskazanej rozdzielczości.
+
+Testowy serwer One wymaga aktualizacji z tej samej gałęzi. Opcjonalne pole odcinek w kopercie urządzenia wiąże polecenie z konkretną sesją i etapem. Żądania do starszego serwera bez tej obsługi nie są automatycznie ponawiane. Pole nie zastępuje autoryzacji.
+
+Dodatkowe kontrole: node one/mirror/kontrola.mjs, node --test one/mirror/*.test.mjs, python3 one/mirror/profile.py z Playwright i psutil. Dane testowe pochodzą z generatorów, bez prywatnych nagrań.

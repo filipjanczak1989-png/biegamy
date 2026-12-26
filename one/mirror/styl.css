@@ -15,3 +15,4 @@ body[data-tryb="GYM"] #ile{color:#99ffe1}
 body[data-tryb="PERSONAL TRAINING"] #dane{font-size:1.1em}
 body[data-tryb="PRIVACY"] #dalej{display:none}
 @media(max-width:540px){#tryb{max-width:31vw}#akcje button{font-size:.79em}#akcje button:first-child{font-size:1em}#instr{font-size:1.2em}#panel{font-size:16px}}
+#menu details{font-size:.82em;margin-top:.7em;color:#9af7df}#menu details div{max-height:17vh;overflow:auto}summary{cursor:pointer}

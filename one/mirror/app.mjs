@@ -7,7 +7,7 @@ const klucz=location.hash.slice(1),video=document.createElement('video')
 video.muted=true;video.playsInline=true
 let s={},w,studio,demo,busy=false,i=0,l,z,p,det,ostatnia=-1,slad=[],pocz=0,glos='',generacja=0,kam=false,zmierzono=false
 const test=()=>$('wejscie').selectedIndex===1&&!kam
-let znak,kal,gotowa=false,wskaz='',ocena,uwaga='',ostatniRuch,blokada=false,czestosc
+let dowod=[],znak,kal,gotowa=false,wskaz='',ocena,uwaga='',ostatniRuch,blokada=false,czestosc
 const historia=new Map(),wypowiedzi=new Map()
 const probnik=document.createElement('canvas')
 probnik.width=16;probnik.height=12
@@ -147,6 +147,15 @@ function krok(){
  }else if(e==='przerwa'){guzik('Dalej','dalej');guzik('+15 s','dluzej')}
  else if(e==='podsumowanie')guzik(studio?'Potwierdź i zamknij':'Zamknij','potwierdz')
  if(!poza)guzik('Zakończ','zakoncz')
+ if(e==='zapis'&&pomiar?.faza==='Powrót')dowod.push('Bez zaliczenia • nie potwierdzono powrotu do A')
+ if(e==='zapis'&&dowod.length){
+  const lista=document.createElement('details'),tytul=document.createElement('summary')
+  tytul.textContent='Przebieg pomiaru · '+(test()?'demo':'lokalnie')
+  lista.append(tytul)
+  const tekst=document.createElement('div')
+  tekst.textContent=dowod.join('  ·  ')
+  lista.append(tekst);$('menu').append(lista)
+ }else if(e!=='zapis')dowod=[]
  if(e==='zapis'&&ostatniRuch?.amplituda&&!blokada&&!test()){
   const n=s.cwiczenie.nazwa,last=historia.get(n)
   uwaga=last&&ostatniRuch.amplituda<last*.8?'Ostatni cykl miał mniejszy zakres w obrazie.':''
@@ -210,6 +219,7 @@ async function wyslij(q={co:'stan'}){
   const a=await r.json()
   const nowa=znak?.sesja!==a.znak?.sesja
   if(nowa){
+   dowod=[];pomiar=null;ostatniRuch=null;zmierzono=false;uwaga=''
    $('styl').selectedIndex=2;glos=''
    zamknij();historia.clear();wypowiedzi.clear();$('panel').close()
    $('wejscie').selectedIndex=0;$('glos').checked=false;window.speechSynthesis?.cancel()
@@ -225,12 +235,19 @@ async function wyslij(q={co:'stan'}){
   ekran()
  }catch{
   zamknij();window.speechSynthesis?.cancel();$('panel').close();$('kamera').disabled=true;pomiar=null
-  s={};w=null;glos='';znak=null;reset();$('postep').value=0;$('wzor').getContext('2d').clearRect(0,0,640,600);historia.clear();wypowiedzi.clear();$('wejscie').selectedIndex=0
+  s={};w=null;glos='';znak=null;dowod=[];reset();$('postep').value=0;$('wzor').getContext('2d').clearRect(0,0,640,600);historia.clear();wypowiedzi.clear();$('wejscie').selectedIndex=0
   for(const n of ['menu','akcje','ile','seria','opis','nazwa','cel','dane','mowa','instr','jakosc','dalej','zrodlo'])txt(n,'')
   txt('nazwa','Sprawdź połączenie lub kod')
  }finally{busy=false}
 }
+function zdarzenie(tekst){
+ if(s.etap==='seria'){
+  dowod.push(((performance.now()-pocz)/1000).toFixed(1)+' s · '+tekst)
+  if(dowod.length>250)dowod.shift()
+ }
+}
 function przerwijPomiar(powod){
+ zdarzenie(powod)
  blokada=true;zamknij();uwaga=powod
  if(s.etap==='odliczanie')wyslij({co:'stoj'})
 }
@@ -271,6 +288,9 @@ function klatka(t){
   z=l(p,t)
   if(kam&&p&&!z.pewnosc&&p.some(a=>a.y<0||a.y>video.videoHeight||a.x<0||a.x>video.videoWidth))z.opis='Odsuń się trochę od kamery'
   if(s.etap==='seria'){
+   if(z.ile>(pomiar?.ile??0))zdarzenie('✓ '+z.ile+' ('+z.pewnosc+'%)')
+   if(z.faza==='Powrót'&&pomiar?.faza!=='Powrót')zdarzenie('Osiągnięty próg B')
+   if(!z.pewnosc&&pomiar?.pewnosc)zdarzenie(z.opis)
    ostatniRuch=ocena(z,t,p);uwaga=ostatniRuch.tekst
    if(kam&&!z.pewnosc&&z.opis.includes('stawów')){blokada=true;zamknij();return}
    syntetyczne||=test();zmierzono=true;pomiar=z

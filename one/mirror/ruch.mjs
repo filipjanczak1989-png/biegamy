@@ -79,7 +79,9 @@ export function licznik(i){
   const dol=start<koniec
   const cel=(dol?v<=start:v>=start)?'A':(dol?v>=koniec:v<=koniec)?'B':''
   if(cel!==kandydat){od=t;kandydat=cel}
-  if(cel&&t-od>=85){
+  // Dwie obserwacje końca fazy. Uwzględnij niepewność czasu przejścia
+  // pomiędzy próbkami, do 25 ms. Nadal wymagamy co najmniej 60 ms.
+  if(cel&&t-od+Math.min(25,dt*.4)>=85){
    if(!faza&&cel==='A'){faza=1;t0=t}
    else if(faza===1&&cel==='B'){
     if(t-t0<180)return brak('Za szybko na wiarygodny pomiar')
