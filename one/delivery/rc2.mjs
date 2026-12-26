@@ -10,7 +10,7 @@ export const sha='a6ebcaa7bc4d451ff2f3b6e4f1a1883d41b1f4da'
 export const worldSha='c00d8326e68544cc50f4811eabca2ad1615c21a9'
 // Wspólne wydania One: bieżące i poprzednie, zamrożone do odbioru. Katalog i profil Chrome mają w nazwie początek SHA, więc każde ma własne
 // studio, własnych ludzi i własne okno. Można je mieć otwarte naraz, a nowe nie dotyka danych poprzedniego.
-export const wspolneSha='178dd06c47129789b438601edfcf772e0ace74cf'
+export const wspolneSha='215e9bb06b81ae2470ab91174380fdcc21ba2f45'
 export const poprzednieSha='11ab4418bb6c7429456e1543bd84a3d40f18633d'
 export const wspolneFolder='wspolne-'+wspolneSha.slice(0,8)
 export const poprzednieFolder='wspolne-'+poprzednieSha.slice(0,8)
