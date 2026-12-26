@@ -68,6 +68,15 @@ export function wpisReczny(d,wersja,{el,przycisk,api,odswiez}){
           const raport=przed&&!w.powtorzenie&&await ui.podsumuj(api,przed,{utc,metry,powtorzenie:w.powtorzenie},start+' · '+km(metry)+' · '+czas(czasBiegu)).catch(()=>null)
           if(nagrody.checked&&!pole.isConnected)return
           await odswiez()
+          const dom=document.querySelector('main.pf .pf-view')
+          if(dom&&raport){
+            const d=el(dom,'details','','pf-more')
+            el(d,'summary','Twoje medale i Miasto Dobra')
+            if(api.soul)await (await import('./miasto/kronika.mjs')).powrot(el(d,'section','','so-karta'),api.soul,raport.biegId).catch(()=>{})
+            await ui.wynik(d,raport).catch(()=>{})
+            scrollTo(0,0)
+            return 'Bieg zapisany. Sprawdź wynik i medale.'
+          }
           if(raport&&api.soul){
             const s=document.createElement('section')
             s.className='so-karta'

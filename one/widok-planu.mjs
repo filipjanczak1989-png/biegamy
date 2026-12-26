@@ -270,6 +270,24 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api},otworzDziennik
       spis.classList.add('pf-selected')
       for(const d of siatka.children){
         const dzien=d.dataset.dzien
+        const wpisy=[...t.pozaPlanem.filter(w=>w.dzien===dzien),...t.jednostki.filter(x=>x.data===dzien).map(x=>x.wykonanie)].filter(w=>w?.id&&w.dostawca)
+        if(wpisy.length){
+          const obszar=el(d,'div')
+          const pokazWpisy=async()=>{
+            const {rozmowaZawodnika}=await import('./widok-treningow.mjs')
+            obszar.replaceChildren()
+            for(const {id,dostawca} of wpisy){
+              const r=await api('treningi',{id,dostawca})
+              const w=r.wpisy[0]
+              if(!w||w.dzien!==dzien||w.odcinki)continue
+              const blok=el(obszar,'section')
+              el(blok,'h3',wpis(w))
+              rozmowaZawodnika(blok,w,pokazWpisy,{el,lista,przycisk,api},r.zdrowie,r.wgladTrenera)
+            }
+            if(!obszar.childElementCount)przycisk(obszar,'Szczegóły w dzienniku',otworzDziennik)
+          }
+          przycisk(obszar,'Samopoczucie i odpowiedzi trenera',pokazWpisy)
+        }
         if(dzien<=t.dzis){
           const b=el(d,'button','Zapisz aktywność')
           b.onclick=()=>root.pf.dodaj(dzien)
