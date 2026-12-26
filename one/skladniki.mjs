@@ -31,7 +31,7 @@ const trasa=new Map([
   ['alive.css',()=>next('czeslaw-next/alive/alive.css')],
   ['alive.js',()=>next('czeslaw-next/alive/alive.js')],
   ...['three.module.js','three.core.js'].map(n=>[n,()=>world('node_modules/three/build/'+n)]),
-  ...['zycie.mjs','kolekcja.mjs','audio-world.mjs','jezioro.mjs','swiat.mjs','postac.mjs','gra.mjs','portret.mjs','trasy.mjs','atlas.mjs'].map(n=>[n,()=>world(n)]),
+  ...['zycie.mjs','kolekcja.mjs','audio-world.mjs','bieznia.mjs','jezioro.mjs','swiat.mjs','postac.mjs','gra.mjs','portret.mjs','trasy.mjs','atlas.mjs'].map(n=>[n,()=>world(n)]),
   // Ramka World nie ma prawa do pełnego ekranu, więc jej własny przycisk by nie działał. Włącza go One, nad ramką.
   // W niższym oknie tytuł trasy ma się zmieścić w menu bez przewijania w bok.
   ['styl.css',()=>world('styl.css')+'\n#pelny{display:none}\n#menu{overflow-x:hidden}\n@media(max-height:760px){#menu h1{font-size:clamp(2rem,6vh,2.8rem)}}\n'+czytaj('design3/world.css')],

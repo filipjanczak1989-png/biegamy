@@ -252,21 +252,18 @@ export function kolekcja({id,partia,inst,szlak,grunt,azymut,scena,los,teren,opcj
     const tlum=partia(new T.IcosahedronGeometry(1),2000)
     for(let i=0;i<2000;i++){
       const j=Math.floor(los()*6)
-      daj(los()*400,6+j,1.56+j*.68,.23,.47,.23,[0xff7432,0xf6e2bf,0x245792,0x4ab7c9][i%4],tlum)
+      daj(los()*400,14+j,1.56+j*.68,.23,.47,.23,[0xff7432,0xf6e2bf,0x245792,0x4ab7c9][i%4],tlum)
     }
     for(let i=0;i<400;i+=4){
       if(i%20===0){
-        daj(i,4,.93,.055,2,.055,0x142436)
-        daj(i,4,1.7,.1,.53,1.1,i%40?0xff7536:0x24b9ce)
-      }
-      if(i%100===0){
-        daj(i,0,.033,6.08,.02,.15,0xffffff)
-        for(let x=-2;x<=2;x++)daj(i+3,x*1.22,.034,.36,.02,1.24,0xffc859)
+        daj(i,11.8,.93,.055,2,.055,0x142436)
+        daj(i,11.8,1.7,.1,.53,1.1,i%40?0xff7536:0x24b9ce)
       }
     }
+    daj(0,4.58,.018,9.76,.014,.05,0xffffff)
     for(const m of [40,140,240,340]){
-      daj(m,9,10,.5,20,.5,0x2a3644)
-      for(let j=0;j<4;j++)daj(m,9,19+j*.56,.8,.42,6,0xfff9cd,neon)
+      daj(m,21,10,.5,20,.5,0x2a3644)
+      for(let j=0;j<4;j++)daj(m,21,19+j*.56,.8,.42,6,0xfff9cd,neon)
     }
     const zegar=szyld(62,-10,5,14,3.5,'BIEGAMY ARENA')
     for(const x of [-15,-5])daj(62,x,2,.33,4,.33,0x1b253e)
