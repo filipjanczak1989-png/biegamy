@@ -68,6 +68,21 @@ test('cofnięcie zgody działa od razu, a ponowne dołączenie liczy od nowa',as
   assert.equal((await widok('ania')).ulica.metry,65000)
 })
 
+test('otwarcie ekranu niczego nie zapisuje, dopóki nikt nie pobiegł, a nowy bieg to jeden zapis dla wszystkich',async t=>{
+  const {x,s,widok,udzial}=await miasto(t)
+  for(const id of ['ania','ela','jan','ola'])assert.equal((await udzial(id,'dolacz',true)).s,200)
+  const suma=(await widok('ania')).ulica.metry
+  // Licznik zmian pliku, widziany z osobnego połączenia: rośnie o jeden przy każdym zatwierdzonym zapisie.
+  const zapisow=()=>readFileSync(s.pliki.heritage).readUInt32BE(24)
+  const przed=zapisow()
+  for(const id of ['ania','ela','ola'])assert.equal((await widok(id)).ulica.metry,suma)
+  assert.equal(zapisow(),przed,'sam odczyt nie zapisuje')
+  await s.ok('zapiszReczny',{utc:utc('2026-12-22T07:00:00Z'),metry:7000,czas:2500,wersja:1,potwierdzam:true},await x.wejdz('ola'))
+  const poBiegu=zapisow()
+  assert.equal((await widok('ela')).ulica.metry,suma+7000)
+  assert.equal(zapisow()-poBiegu,1,'jeden zapis na przeliczenie')
+})
+
 test('trener, właściciel i osoba z innej organizacji nie dołączą ani nie zobaczą ulicy; nieznana ulica i stara rewizja to odmowa',async t=>{
   const {x,s,g}=await miasto(t)
   for(const [konto,rola] of [['piotr','trener'],['ewa','wlasciciel']]){
