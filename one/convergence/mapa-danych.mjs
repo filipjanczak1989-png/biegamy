@@ -219,6 +219,9 @@ export const MAPA={
     heritage_zamkniete:{kolumny:'org,id,metry,progi',osobowe:false,powod:'Wynik zamkniętej akcji: jedna suma i progi, bez osób'},
     heritage_akcja_odeszli:{kolumny:'org,id,metry',osobowe:false,powod:'Wkład osób, które usunęły konto w trakcie akcji: jedna suma na akcję, bez osób, dat i biegów'},
     heritage_akcja_pokwitowania:{kolumny:'org,id,znak',osobowe:false,powod:'Skrót znaku usunięcia, żeby ponowione usunięcie nie dodało wkładu drugi raz. Bez metrów i bez numeru konta'},
+    heritage_etapy_ulicy:{kolumny:'org,id,etap,kiedy',osobowe:false,powod:'Etap wspólnej budowy i pierwsza obserwacja anonimowego progu, bez kont'},
+    heritage_ulice:{kolumny:'org,id,slot,nazwa,stan,wersja,dane,hist',osobowe:false,powod:'Laboratorium: wyłącznie syntetyczne projekty i historia stanów bez osób'},
+    heritage_gablota:{kolumny:'org,konto,wersja,ustawienia',usun:'konto=:k',kopia:{etykieta:'Prywatna gablota',gdzie:'konto=:k',wiersz:r=>JSON.parse(r.ustawienia)}},
     heritage_akcja_udzialy:{kolumny:'org,id,konto,kiedy,tekst,metry',usun:'konto=:k',kopia:{etykieta:'Miasto Dobra: udział w ulicach',gdzie:'konto=:k',wiersz:r=>({ulica:r.id,od:r.kiedy,zgoda:r.tekst,metry:r.metry})}},
     hv_migracje:{kolumny:'org,czas',osobowe:false,powod:'Znacznik migracji organizacji'}
   }

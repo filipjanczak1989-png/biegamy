@@ -1,3 +1,4 @@
+import {odczytajGablote} from '../miasto/gablota.mjs'
 import {ikona} from '../miasto/medal.mjs'
 import {mobilnosc,dobro,zgodne,rejestr,czasStartu,pasuje} from './ciaglosc.mjs'
 import {galeria} from './galeria.mjs'
@@ -272,6 +273,13 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
   if(typ==='Miasto Dobra'){
     const m=await czytaj('akcje')
     const {atlas}=await import('../miasto/atlas.mjs')
+    if(document.documentElement.hasAttribute('data-ulice')){
+      const {bulwar}=await import('../miasto/bulwar.mjs')
+      await bulwar(root,api,()=>wykonaj(()=>idz('Odznaki')))
+      root=el(root,'details','','um-reszta')
+      el(root,'summary','Dotychczasowe widoki, zasady i historia')
+    }
+    if(!document.documentElement.hasAttribute('data-ulice')){
     const makieta=atlas(root,m)
     if(m.udzial){
       const kontrola=el(root,'details')
@@ -287,6 +295,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
       // Przy żywej ulicy przykłady, historia i zasady schodzą pod jedno rozwinięcie.
       root=el(root,'details','','um-reszta')
       el(root,'summary','Historia miasta, przykłady i odznaki')
+    }
     }
     el(root,'h2','Ulice Miasta Dobra')
     for(const u of m.ulice??[]){
@@ -459,6 +468,7 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
       }
       await pokaz(0,[])
     }
+    await odczytajGablote(api)
     return galeria(root,sport,api)
   }
   if(typ==='Cele'||typ==='Wyzwania'){

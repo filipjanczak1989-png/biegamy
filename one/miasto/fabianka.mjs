@@ -1,0 +1,55 @@
+import {mkdirSync,existsSync,writeFileSync} from 'node:fs'
+import {join} from 'node:path'
+import {homedir} from 'node:os'
+import test from 'node:test'
+import {srodowisko} from '../convergence/srodowisko.mjs'
+import {SYSTEM} from '../genesis/genesis.mjs'
+const nazwy=['Ulica Fabianka','Aleja Lipowa','Słoneczny Trakt','Ulica nad Wodą','Cichy Zakątek','Tęczowe Wzgórze','Ścieżka Brzozowa','Mostowa','Ulica Klonowa','Aleja Parkowa','Złote Piaski','Aleja Kasztanowa','Ulica Źródlana','Zielony Szlak','Wiosenna','Ulica Widokowa','Aleja Dębowa','Pogodna','Droga Leśna','Ulica Poranna']
+export function proba(i,org='bm'){
+ return {org,id:i?'trakt-'+i:'fabianka',d:{
+  nazwa:nazwy[i]||'Aleja '+(i+1),organizator:'Klub laboratoryjny',opis:i?'Fikcyjna inicjatywa sąsiedzka.':'Symboliczne miejsce wspólnego biegu. Wszystkie liczby są syntetyczne.',
+  rodzaj:'Społeczna',aktywnosc:'Biegi One',celM:100000,limitM:30000,start:'2026-12-01',koniec:'2026-12-31',
+  prywatnosc:'Organizacja · od 3 osób',miejsce:i,styl:['Bursztyn','Laguna','Śliwka','Las'][i%4],znak:['Serce','Liść','Flaga','Słońce'][i%4]}}
+}
+export async function miasto(t,n=5,katalogProby=null){
+ t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-12-23T12:00:00Z')})
+ const ulica={...proba(0),nazwa:nazwy[0],okno:{start:'2026-12-01',koniec:'2026-12-31'},siec:Array.from({length:n},(_,i)=>proba(i))}
+ const powrot=katalogProby&&existsSync(join(katalogProby,'gotowe'))
+ const s=srodowisko(t,{ulica,katalogProby,beta:'Zamknięta Beta'})
+ const osoby={b2:[5,8,10,6,12,8,9,6],s1:[10],solo:[12]}
+ let g=await s.start(powrot?undefined:g=>{
+  for(const id of ['op','ewa','jan','ola','trener',...Object.keys(osoby)])g.utworzKonto(SYSTEM,{id,nazwa:'Próba '+id})
+  g.nadajRole(SYSTEM,{org:'platforma',konto:'op',rola:'operator'})
+  g.utworzOrganizacje('op',{id:'bm',nazwa:'Klub testowy',wlasciciel:'ewa'})
+  g.utworzOrganizacje('op',{id:'inne',nazwa:'Drugi klub',wlasciciel:'jan'})
+  g.nadajRole('ewa',{org:'bm',konto:'trener',rola:'trener'})
+  for(const konto of [...Object.keys(osoby),'ola'])g.nadajRole('ewa',{org:'bm',konto,rola:'zawodnik'})
+ })
+ let ja
+ for(const [id,biegi] of Object.entries(osoby)){
+  const u=await s.zaloguj(id,'bm','zawodnik')
+  if(id==='b2')ja=u
+  if(powrot)continue
+  for(const [i,d] of biegi.entries())await s.ok('zapiszReczny',{utc:Date.UTC(2026,11,3+i*2,8),metry:d*1000,czas:d*330,wersja:i,potwierdzam:true},u)
+  await s.ok('udzialUlica',{op:'dolacz',id:'fabianka',wersja:1,zgoda:true},u)
+ }
+ const admin=await s.zaloguj('ewa','bm','wlasciciel')
+ if(katalogProby&&!powrot)writeFileSync(join(katalogProby,'gotowe'),'1')
+ return {s,ja,admin,g}
+}
+if(process.argv[1]===import.meta.filename)test('Miasto · syntetyczne organizacje',async t=>{
+ const n=Number(process.argv[2]||5)
+ if(![1,5,20,100,500].includes(n))throw Error('Do wyboru 1, 5, 20, 100 lub 500')
+ const dir=join(homedir(),'.biegamy-lab','fabianka-v1-'+n)
+ mkdirSync(dir,{recursive:true,mode:0o700})
+ const nowa=!existsSync(join(dir,'gotowe'))
+ const {s,ja,admin}=await miasto(t,n,dir)
+ for(const u of [ja,admin]){
+  const a=await s.ok('udzialUlica',{op:'plan'},u)
+  if(nowa&&a.ulice[0].metry!==86000)throw Error('Wymagana próba 86 km')
+ }
+ await s.her(ja,{typ:'sport'})
+ console.log(s.adres()+'/')
+ console.log('Ulica Fabianka · dane syntetyczne · '+n+' ulic. Ctrl+C kończy próbę.')
+ await new Promise(resolve=>process.once('SIGINT',resolve))
+})

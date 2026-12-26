@@ -379,7 +379,9 @@ const pasek=document.querySelector('nav')
 const skroty=document.querySelector('.sig-nawigacja')
 const stan=document.querySelector('[role=status]')
 const role={zawodnik:'Zawodnik',trener:'Trener',wlasciciel:'Właściciel',pracownik:'Recepcja',administrator:'Administrator',klub:'Członek klubu',operator:'Operator'}
-const nazwy=document.documentElement.hasAttribute('data-warsztat')?{
+const nazwy=document.documentElement.hasAttribute('data-ulice')?{
+ ewa:'Administrator ulic',b2:'Zawodnik 02',ola:'Zawodnik bez zgody',jan:'Administrator drugiego klubu',s1:'Zawodnik 03',solo:'Zawodnik 04'
+}:document.documentElement.hasAttribute('data-warsztat')?{
  s1:'Pierwszy trening',b2:'Maratończyk',b5:'Bieg na 5 km',wraca:'Powrót po przerwie',kola:'Kolarz',sila:'Trening siłowy',tr:'Trener grupy',ewa:'Właścicielka studia'
 }:{demo:'Studio • trzy role',b2:'Zawodnik 02',recepcja:'Pracownik recepcji',solo:'Trener niezależny',s1:'Zawodnik klubu',fit:'Właściciel siłowni',admin:'Administrator siłowni',f1:'Klient siłowni',operator:'Operator platformy'}
 let sesja,wybrany,blokada=false,rewizja=0,generacja=0
@@ -1319,6 +1321,14 @@ async function pokaz(){
   startAreny=null
   if(maArene&&['zawodnik','trener','wlasciciel','pracownik'].includes(t))przycisk(pasek,'Arena',()=>tablicaAreny(k))
   el(root,'h1',t==='trener'?'Planowanie':t==='operator'?'Organizacje':t==='zawodnik'?'Mój tydzień':t==='klub'?'Wydarzenia':k.marka.powitanie)
+  if(t==='wlasciciel'&&document.documentElement.hasAttribute('data-ulice')){
+    przycisk(pasek,'Zarządzaj ulicami',async()=>{
+      root.replaceChildren()
+      przycisk(root,'Wróć do klubu',pokaz)
+      const {bulwar}=await import('./miasto/bulwar.mjs')
+      await bulwar(root,api)
+    })
+  }
   if(t==='trener'){
     await trener(k)
     await wejscieModeracji()

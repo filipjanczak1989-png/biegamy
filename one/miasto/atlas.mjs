@@ -1,7 +1,7 @@
 import {rysuj,pory,sezony,miejsca,punkt,faza,etap} from './diorama.mjs'
 import {MIEJSCA} from '../heritage/ulica-scena.mjs'
 import {el,btn,wybor,km,plakat} from './pracownia.mjs'
-export function atlas(root,m,{styl='B',pora=1,sezon=1,lab=false}={}){
+export function atlas(root,m,{styl='B',pora=1,sezon=1,lab=false,szlak}={}){
  const z=m.ulica,u=m.udzial||z,znane=Number.isFinite(z?.metry)&&z.celM>0
  const p=znane?Math.min(z.metry/z.celM,1):null
  const s=el(root,'section','','bm-atlas')
@@ -35,7 +35,7 @@ export function atlas(root,m,{styl='B',pora=1,sezon=1,lab=false}={}){
  const komunikat=el(s,'p');komunikat.setAttribute('role','status')
  let x=640,y=370,k=1,skala=1,stop=false,last=0,klatka,przeciagniecie,spoznienia=0
  const tlo=document.createElement('canvas')
- const model=()=>({p,pora:czas.selectedIndex,sezon:rok.selectedIndex,styl,lekki:tryb.selectedIndex!==0})
+ const model=()=>({p,szlak,pora:czas.selectedIndex,sezon:rok.selectedIndex,styl,lekki:tryb.selectedIndex!==0})
  function maluj(t=performance.now()){
   const r=model()
   skala=Math.min(c.width/1280,c.height/740)*k

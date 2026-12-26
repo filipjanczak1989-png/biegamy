@@ -10,7 +10,7 @@ export const faza=(p,i)=>p===null?null:Math.min(1,Math.max(0,Math.round((8*p-i)*
 export const etap=v=>v===null?'Suma chroniona':v>=1?'Gotowe':v>=.75?'Wykończenie':v>=.5?'Konstrukcja':v>=.25?'Fundamenty':v>=.1?'Przygotowanie':'Teren'
 const barwy=[['#fbeac9','#9bcac3','#ffdf9a22'],['#cff3ff','#81c9cc','#ffffff00'],['#ffb075','#c57684','#ff642137'],['#735489','#21365d','#20185a80'],['#1a2c54','#06162b','#04143ca8']]
 const drzewa=[['#75b76a','#f7a8b7','#599867'],['#098565','#6cba42','#259759'],['#ed692c','#e3a534','#ad4031'],['#f7ffff','#d2eef4','#9ac6db']]
-export function rysuj(c,{p,pora,sezon,styl='B',lekki=false},ruch=false,t=0){
+export function rysuj(c,{p,pora,sezon,szlak,styl='B',lekki=false},ruch=false,t=0){
  let seed=531
  const los=()=>((seed=seed*16807%2147483647)/2147483647)
  const [niebo,horyzont,cien]=barwy[pora],noc=pora>=3,zima=sezon===3,sport=styl==='C',model=styl==='A'
@@ -145,6 +145,13 @@ export function rysuj(c,{p,pora,sezon,styl='B',lekki=false},ruch=false,t=0){
   }
   for(let j=0;j<4;j++)prost('#da8851',5.65,10.7+j*.13,1.22,.11,3)
   linia(beton,30,...droga.map(pietro));linia('#d67850',21,...droga.map(pietro))
+  if(szlak){
+   linia('#254453',20,...droga.map(pietro))
+   if(p>0){
+    c.setLineDash([p*34.7*Math.hypot(42,21),2000])
+    linia(szlak,16,...droga.map(pietro));c.setLineDash([])
+   }
+  }
   c.setLineDash([6,6]);linia('#ffebc4',1.5,...droga.map(pietro));c.setLineDash([])
   for(const y of [4.6,9.35]){
    blok(5.77,y-.38,2.36,.76,9,beton,grafit,'#92543a',-7)

@@ -5,11 +5,16 @@ const roczny=new Intl.DateTimeFormat('pl-PL',{year:'numeric',timeZone:'Europe/Wa
 const data=t=>kalendarz.format(new Date(t))
 export const rok=t=>roczny.format(new Date(t))
 export const prywatne=()=>({ulubione:new Set(),profil:new Set()})
+export async function odczytajGablote(api){
+ if(!document.documentElement.hasAttribute('data-ulice'))return
+ const dane=await api('udzialUlica',{op:'gablota'})
+ api.gablota={wersja:dane.wersja,profil:new Set(dane.profil),ulubione:new Set(dane.ulubione)}
+}
 export function profil(root,zestaw,sport){
  const wybrane=sport.katalog.filter(b=>zestaw.has(b.id)&&sport.historia.some(h=>h.id===b.id&&h.stan==='ważna'))
  if(!wybrane.length)return
  const p=el(root,'section','','bm-skarb')
- el(p,'small','Moje wyróżnienia · tylko dla mnie w tej sesji')
+ el(p,'small','Moje wyróżnienia · tylko dla mnie')
  for(const b of wybrane){ikona(p,b,96);el(p,'strong',b.name)}
 }
 async function charakter(api){
@@ -73,6 +78,27 @@ export function muzeum(root,zdobyte,ile,stan,api){
  el(s,'small','BIEGAMY   /   HERITAGE')
  el(s,'h2','Moja gablota')
  el(s,'p',zdobyte.length+' z '+ile+' widocznych odznak · ważne przyznania')
+ const trwala=Number.isInteger(stan.wersja)
+ const komunikat=el(s,'div')
+ komunikat.setAttribute('role','status')
+ let zajete=false
+ async function zapisz(q){
+  if(zajete)return
+  zajete=true
+  try{
+   const d=await api('udzialUlica',{...q,wersja:stan.wersja})
+   if(!s.isConnected||api.gablota!==stan)return
+   stan.wersja=d.wersja
+   for(const pole of ['profil','ulubione']){
+    stan[pole].clear()
+    for(const id of d[pole])stan[pole].add(id)
+   }
+   for(const f of s.querySelectorAll('[data-zbior]'))f.setAttribute('aria-pressed',String(stan[f.dataset.zbior].has(f.dataset.medal)))
+   komunikat.textContent='Zapisano na Twoim koncie.'
+   s.dispatchEvent(new Event('bm-filtr'))
+  }catch{komunikat.textContent='Nie potwierdzono zapisu. Otwórz ponownie gablotę, aby sprawdzić ustawienia.'}
+  finally{zajete=false}
+ }
  const pas=el(s,'div','','bm-pas')
  const panel=el(s,'div','','bm-ekspozycja')
  const wyborMedalu=wybor(s,'Ostatnio przyznane',zdobyte.map(({b})=>b.name))
@@ -95,11 +121,14 @@ export function muzeum(root,zdobyte,ile,stan,api){
   const przyciski=el(lewa,'div','','bm-akcje')
   function przelacz(k,n){
    const f=btn(przyciski,n,()=>{
+    if(trwala)return zapisz({op:'wyroznij',pole:f.dataset.zbior,id:b.id,tak:!k.has(b.id)})
     if(k.has(b.id))k.delete(b.id)
     else k.add(b.id)
     f.setAttribute('aria-pressed',String(k.has(b.id)))
     s.dispatchEvent(new Event('bm-filtr'))
    })
+   f.dataset.zbior=k===stan.profil?'profil':'ulubione'
+   f.dataset.medal=b.id
    f.setAttribute('aria-pressed',String(k.has(b.id)))
   }
   przelacz(stan.ulubione,'Ulubione')
@@ -132,7 +161,20 @@ export function muzeum(root,zdobyte,ile,stan,api){
    plakat(d,6,[['Rok',y],['Medale',String(r.length)]],r.map(a=>a.b))
   }
  }
- el(s,'p','Ulubione i wyróżnienia są prywatne do zmiany konta, roli lub przeładowania. Wykończenie nie zmienia XP. Zaplanuj odpoczynek, nawet jeśli przerwie serię.')
+ if(trwala){
+  const ustaw=el(s,'details')
+  el(ustaw,'summary','Prywatność gabloty')
+  el(ustaw,'p','Ulubione i wyróżnienia widzisz tylko Ty w tym klubie. Są w kopii danych konta.')
+  btn(ustaw,'Pobierz preferencje',()=>{
+   const a=document.createElement('a')
+   a.href='data:application/json;charset=utf-8,'+encodeURIComponent(JSON.stringify({ulubione:[...stan.ulubione],profil:[...stan.profil]}))
+   a.download='moja-gablota.json';a.click()
+  })
+  const opcja=el(ustaw,'details')
+  el(opcja,'summary','Usuń preferencje')
+  btn(opcja,'Potwierdzam usunięcie wyróżnień i ulubionych',()=>zapisz({op:'wyczysc'}))
+ }else el(s,'p','Ulubione i wyróżnienia są prywatne do zmiany konta, roli lub przeładowania.')
+ el(s,'p','Wykończenie nie zmienia XP. Zaplanuj odpoczynek, nawet jeśli przerwie serię.')
  return (b,h)=>{pokaz(b,h);panel.scrollIntoView({block:'center'});panel.querySelector('input').focus({preventScroll:true})}
 }
 // Przed i po wyłącznie na żądanie osoby dodającej bieg. Ocenę prowadzi Heritage.
