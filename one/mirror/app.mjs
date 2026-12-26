@@ -1,3 +1,29 @@
+import {rejestr} from './diagnostyka.mjs'
+let raport=null
+function wyczysc(){
+ raport=null;$('diag').checked=false;txt('lab5','');$('lab5').hidden=true
+ $('odbior5')?.remove()
+}
+function dom(){return !studio&&$('tryby').value==='HOME'&&!$('publiczne').checked}
+function diagnostyka(){return dom()&&$('diag').checked}
+function straty(){return kam?video.getVideoPlaybackQuality?.().droppedVideoFrames:null}
+function widokLab(){
+ const pokaz=diagnostyka()&&raport&&['seria','zapis'].includes(s.etap)
+ $('lab5').hidden=!pokaz;txt('lab5',pokaz?raport.opis():'')
+}
+function odbior(dane){
+ const box=document.createElement('div'),b=document.createElement('button')
+ box.id='odbior5';box.append('Automat '+dane.automat+' · potwierdzono '+dane.potwierdzono+' ')
+ b.textContent='Eksport JSON bez obrazu'
+ b.onclick=()=>{
+  if(!diagnostyka())return
+  const link=document.createElement('a')
+  link.download='lustro-m5.json'
+  link.href=URL.createObjectURL(new Blob([JSON.stringify(dane)],{type:'application/json'}))
+  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+ }
+ box.append(b);$('menu').append(box)
+}
 import {biblioteka,kalibracja,ruch,profile,regulator,obserwacja} from './lab.mjs'
 import {cwiczenia,pokaz,licznik} from './ruch.mjs'
 import {rysuj,model,punkty} from './obraz.mjs'
@@ -17,12 +43,15 @@ $('profil').value='Intel UHD 605'
 const param=()=>profile[$('profil').value]
 $('tryby').onchange=()=>{
  const tryb=$('tryby').value
+ if(tryb!=='HOME')wyczysc()
  document.body.dataset.tryb=tryb
  $('publiczne').checked=studio||['GYM','PRIVACY','STUDIO'].includes(tryb)
  $('publiczne').disabled=$('publiczne').checked
  $('widok').selectedIndex=tryb==='PRIVACY'?3:tryb==='PERSONAL TRAINING'?2:0
  $('stawy').checked=tryb!=='PRIVACY'
 }
+$('diag').onchange=()=>{if(!$('diag').checked)$('odbior5')?.remove();widokLab()}
+$('publiczne').onchange=()=>{if(!dom())wyczysc()}
 $('styl').onchange=()=>{glos='';window.speechSynthesis?.cancel()}
 function zamknij(){
  generacja++
@@ -102,6 +131,7 @@ function krok(){
   zamknij()
   }
  if(poza){
+  if(e!=='podsumowanie')wyczysc()
   historia.clear();wypowiedzi.clear()
   $('tryby').value=studio?'STUDIO':'HOME';$('tryby').onchange()
   $('styl').selectedIndex=2
@@ -156,12 +186,15 @@ function krok(){
   tekst.textContent=dowod.join('  ·  ')
   lista.append(tekst);$('menu').append(lista)
  }else if(e!=='zapis')dowod=[]
- if(e==='zapis'&&ostatniRuch?.amplituda&&!blokada&&!test()){
+ if(e==='zapis'&&ostatniRuch?.amplituda&&!blokada&&!raport?.ostrzez&&!test()){
   const n=s.cwiczenie.nazwa,last=historia.get(n)
   uwaga=last&&ostatniRuch.amplituda<last*.8?'Ostatni cykl miał mniejszy zakres w obrazie.':''
   historia.set(n,ostatniRuch.amplituda)
  }
  if(e!=='zapis'){i=s.cwiczenie?ruch(s.cwiczenie.nazwa).i:0;reset();pomiar=null}
+ if(e==='seria')raport=(kam||test())&&i>=0&&ruch(s.cwiczenie.nazwa).klasa==='A'?rejestr(i,test()):null
+ else if(e!=='zapis')raport=null
+ widokLab()
  if(e==='seria'){
   const b=document.createElement('button');b.textContent='Przerwij'
   b.onclick=()=>{zamknij();$('styl').selectedIndex=0;window.speechSynthesis?.cancel();wyslij({co:'zakoncz'})}
@@ -171,12 +204,13 @@ function krok(){
 }
 let pomiar,syntetyczne=false
 function ekran(){
+ $('diag').disabled=!dom()
  const e=s.etap,sec=Math.ceil(s.zostaloMs/1000),c=s.cel,plank=c?.sekundy!=null
  const plan=$('tryby').value,x=ruch(s.cwiczenie?.nazwa),brak=Math.max(0,(c?.powt??0)-(s.licznik??0))
  $('postep').hidden=!c
  $('postep').value=c?Math.min(1,(s.seria-1+(e==='zapis'?1:e==='seria'?Math.min(1,plank?s.trwaMs/1000/c.sekundy:(s.licznik??0)/c.powt):0))/s.serii):0
- txt('dalej',c?[s.proba,e==='seria'&&!plank&&x.klasa==='A'&&(test()||kam)?'Pozostało '+brak:'',s.nastepne?'Dalej · '+s.nastepne:''].filter(Boolean).join(' • '):'')
- txt('jakosc',kam?wskaz:blokada?'Pomiar zatrzymany. Sprawdź wynik ręcznie.':e==='zapis'?uwaga:e==='prezentacja'?x.klasa+' · '+x.limit:'')
+ txt('dalej',c?[s.proba,e==='seria'&&!plank&&x.klasa==='A'&&!raport?.ostrzez&&(test()||kam)?'Pozostało '+brak:'',s.nastepne?'Dalej · '+s.nastepne:''].filter(Boolean).join(' • '):'')
+ txt('jakosc',kam?(raport?.ostrzez&&gotowa?'Pomiar niepewny. Sprawdź wynik ręcznie.':wskaz):blokada?'Pomiar zatrzymany. Sprawdź wynik ręcznie.':e==='zapis'?uwaga:e==='prezentacja'?x.klasa+' · '+x.limit:'')
  txt('instr',i<0||x.klasa==='B'&&(!kam||$('widok').selectedIndex===0)?(s.cwiczenie?.opis||x.opis):'')
  txt('tryb',plan+(kam?' · KAMERA':test()||syntetyczne?' · DEMO':''));txt('etap',s.opisEtapu||'Studio OS')
  txt('nazwa',s.cwiczenie?.nazwa??({parowanie:'Połącz ze Studio',wolne:'Wolne stanowisko',wybor:'Twój trening'}[e]||'Podsumowanie'))
@@ -194,6 +228,8 @@ function ekran(){
   if(kam&&e==='prezentacja'&&wskaz)tekst=wskaz
   else if(utrata!==null)tekst=wskaz
   else if(blokada)tekst='Pomiar zatrzymany. Sprawdź wynik ręcznie.'
+  else if(e==='zapis'&&raport&&x.klasa==='A')tekst='Pomiar: '+raport.wynik().automat+(plank?' s.':'.')+' Sprawdźmy razem wynik.'
+  else if(e==='seria'&&raport?.ostrzez&&x.klasa==='A')tekst='Mogę nie policzyć wszystkich ruchów. Potwierdź wynik po serii.'
   else if(e==='odliczanie')tekst+=' '+sec
   else if(e==='seria'&&s.licznik){
    if(brak===0)tekst='Cel osiągnięty. '+w.tekst
@@ -218,8 +254,10 @@ async function wyslij(q={co:'stan'}){
   const r=await fetch('/stan',{method:'POST',headers:{'Content-Type':'application/json','X-Key':klucz},body:JSON.stringify(q),signal:AbortSignal.timeout(4500)})
   if(!r.ok)throw Error()
   const a=await r.json()
+  const wpis=q.co==='zapisz'&&diagnostyka()&&raport?{...raport.wynik(),potwierdzono:q.powt??q.sekundy}:null
   const nowa=znak?.sesja!==a.znak?.sesja
   if(nowa){
+   wyczysc()
    dowod=[];pomiar=null;ostatniRuch=null;zmierzono=false;uwaga=''
    $('styl').selectedIndex=2;glos=''
    zamknij();historia.clear();wypowiedzi.clear();$('panel').close()
@@ -233,9 +271,10 @@ async function wyslij(q={co:'stan'}){
   if(s.cwiczenie&&ruch(s.cwiczenie.nazwa).klasa!=='A')$('wejscie').selectedIndex=0
   if(studio)$('publiczne').disabled=true
   if(zmiana)krok()
+  if(wpis&&!nowa&&diagnostyka()&&['przerwa','podsumowanie','prezentacja'].includes(s.etap))odbior(wpis)
   ekran()
  }catch{
-  zamknij();window.speechSynthesis?.cancel();$('panel').close();$('kamera').disabled=true;pomiar=null
+  wyczysc();zamknij();window.speechSynthesis?.cancel();$('panel').close();$('kamera').disabled=true;pomiar=null
   s={};w=null;glos='';znak=null;dowod=[];reset();$('postep').value=0;$('wzor').getContext('2d').clearRect(0,0,640,600);historia.clear();wypowiedzi.clear();$('wejscie').selectedIndex=0
   for(const n of ['menu','akcje','ile','seria','opis','nazwa','cel','dane','mowa','instr','jakosc','dalej','zrodlo'])txt(n,'')
   txt('nazwa','Sprawdź połączenie lub kod')
@@ -264,10 +303,11 @@ function klatka(t){
  $('ekran').hidden=!analiza||tryb===0
  txt('zrodlo',kam?'KAMERA · LOKALNIE':test()?'DEMO · RUCH SYNTETYCZNY':i<0?'TRYB RĘCZNY':'POKAZ · BEZ KAMERY')
  if(analiza&&kam&&t-aktualne>450&&ostatnia>=0){
-  p=null;slad=[];z=l(null,t);gotowa=false;wskaz='Brak nowych klatek'
+  p=null;slad=[];z=l(null,t);raport?.zmierz(t,z,'Brak nowych klatek',true);widokLab();gotowa=false;wskaz='Brak nowych klatek'
   if(s.etap!=='prezentacja'){przerwijPomiar('Brak nowych klatek');return}
  }
  if(analiza&&(!kam||video.currentTime-ostatnia>=1/czestosc.hz)){
+  let wynik
   if(kam){
    aktualne=t;ostatnia=video.currentTime
    try{
@@ -279,16 +319,17 @@ function klatka(t){
     const rgb=probka.getImageData(0,0,16,12).data
     let suma=0
     for(let k=0;k<rgb.length;k+=4)suma+=(rgb[k]+rgb[k+1]+rgb[k+2])/3
-    const wynik=kal(p,t,w,h,suma/192,r.landmarks.length)
+    wynik=kal(p,t,w,h,suma/192,r.landmarks.length,s.etap==='seria')
     gotowa=wynik.ok
     wskaz=wynik.tekst
     if(!gotowa&&s.etap!=='prezentacja'){
      // Tylko chwilowa niepewność punktów przy jednej sylwetce.
      // Brak osoby lub druga osoba kończy odczyt bez automatycznego wznowienia.
+     z=l(null,t,wynik);raport?.zmierz(t,z,wynik.tekst,!wynik.pauza,straty());widokLab()
      if(!p||s.etap==='odliczanie'){przerwijPomiar(wynik.tekst);return}
      if(utrata===null)zdarzenie(wynik.tekst)
      utrata??=t
-     z=l(null,t);z.opis=wynik.tekst;uwaga=wynik.tekst;p=null;slad=[]
+     z.opis=wynik.tekst;uwaga=wynik.tekst;p=null;slad=[]
      $('ekran').getContext('2d').clearRect(0,0,640,600)
      if(t-utrata>=2000)przerwijPomiar('Za długo bez wiarygodnych punktów')
      return
@@ -297,13 +338,14 @@ function klatka(t){
    }
    catch{przerwijPomiar('Błąd pomiaru');return}
   }else p=a
-  z=l(p,t)
+  z=l(p,t,wynik)
+  raport?.zmierz(t,z,'',!z.pewnosc,straty());widokLab()
   if(kam&&p&&!z.pewnosc&&p.some(a=>a.y<0||a.y>video.videoHeight||a.x<0||a.x>video.videoWidth))z.opis='Odsuń się trochę od kamery'
   if(s.etap==='seria'){
    if(z.ile>(pomiar?.ile??0))zdarzenie('✓ '+z.ile+' ('+z.pewnosc+'%)')
    if(z.faza==='Powrót'&&pomiar?.faza!=='Powrót')zdarzenie('Osiągnięty próg B')
    if(!z.pewnosc&&pomiar?.pewnosc)zdarzenie(z.opis)
-   ostatniRuch=ocena(z,t,p);uwaga=ostatniRuch.tekst
+   ostatniRuch=ocena(z,t,p);uwaga=raport?.ostrzez?'Możesz zakończyć serię i poprawić wynik.':ostatniRuch.tekst
    if(kam&&!z.pewnosc&&z.opis.includes('stawów')){przerwijPomiar(z.opis);return}
    syntetyczne||=test();zmierzono=true;pomiar=z
    if(ruch(s.cwiczenie.nazwa).klasa==='A'&&!s.cel.sekundy&&z.ile>(s.licznik??0)&&s.pewnosc!==100&&z.ile<=200&&z.pewnosc>=65)wyslij({co:'licz',ile:z.ile,pew:z.pewnosc})
@@ -318,6 +360,6 @@ function klatka(t){
  const kat=i!==2&&i!==4
  txt('dane',analiza&&z?(z.pewnosc?z.faza+' · '+z.pewnosc+'%'+(stawy&&kat?' · '+cwiczenia[i][5]+' '+Math.round(z.v)+'°'+(i!==9?' · zakres '+Math.round(z.zakres)+'°':''):''):z.opis):s.cwiczenie?.nazwa&&i>=0?'Wzorzec · '+cwiczenia[i][1]:cwiczenia[i]?.[0]??'Brak wzorca')
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden){blokada=kam;zamknij();window.speechSynthesis?.cancel()}})
-window.addEventListener('pagehide',zamknij)
+document.addEventListener('visibilitychange',()=>{if(document.hidden){wyczysc();blokada=kam;zamknij();window.speechSynthesis?.cancel()}})
+window.addEventListener('pagehide',()=>{wyczysc();zamknij()})
 wyslij();setInterval(()=>wyslij(),350);requestAnimationFrame(klatka)
