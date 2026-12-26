@@ -60,7 +60,7 @@ async function zywaUlica(m,{root,el,przycisk,api,dalej}){
     pole.onchange=()=>{b.disabled=!pole.checked}
   }
 }
-export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed,dni,odznaki,wykonaj,idz}){
+export async function wspolny(typ,{wpis:szukany,root,el,przycisk,lista,api,dalej,otworz,przed,dni,odznaki,wykonaj,idz}){
   async function starsze(f){
     try{return await f()}catch(e){
       if(e.message!=='410')throw e
@@ -809,8 +809,10 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     await treningi()
   }
   if(!stan.wpisy.length)pusty(root,{znak:'wiadomosc',tytul:'Brak widocznych wpisów.',tekst:szukaj?'Zmień szukane słowo.':'Zobaczysz tu wpisy znajomych i organizacji.'},przycisk)
+  let wybrany
   for(const w of stan.wpisy){
     const a=el(root,'article')
+    if(w.id===szukany&&w.autor===stan.kto&&!w.ukryty)wybrany=a
     miniatura(a,w)
     el(a,'h3',w.nazwa)
     if(Number.isFinite(w.kiedy))el(a,'small',dzienSlowem(w.kiedy))
@@ -858,5 +860,11 @@ export async function wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed
     }
   }
   strony()
-  if(!po&&!szukaj)return starsze(()=>mobilnosc({root,el,przycisk,api,dalej,dni}))
+  if(!po&&!szukaj)await starsze(()=>mobilnosc({root,el,przycisk,api,dalej,dni}))
+  if(szukany){
+    if(wybrany){
+      wybrany.tabIndex=-1
+      requestAnimationFrame(()=>{wybrany.focus();wybrany.scrollIntoView({block:'center'})})
+    }else el(root,'p','Tego wpisu już tu nie widać. Sprawdź kolejną stronę lub wróć do powiadomień.','uwaga')
+  }
 }

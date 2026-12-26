@@ -27,15 +27,24 @@ function dawniej(miejsce,lista,nazwa){
   return gdzie
 }
 const odkryj=e=>{const d=e?.parentElement?.closest('details');if(d)d.open=true}
-export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,od,generator,skad,doWorld,studio,pytanie=null},przed=null){
+export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,od,generator,skad,doWorld,studio,pytanie=null,powrot=null,wpis=null},przed=null){
   const otworz=nr=>widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,od,generator,skad,doWorld,studio},nr)
   // Ekran otwarty z innego ekranu pamięta drogę, więc „Wróć” prowadzi tam, skąd osoba przyszła, a nie zawsze na start.
-  const idz=(t,kto=null,dodatek={})=>widok(t,kto,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,generator,doWorld,studio,skad:{typ,cel,skad},...dodatek})
+  const podstawa={root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,generator,doWorld,studio}
+  const pozycja={od,filtr:powrot?.filtr}
+  const otworzZ=(t,kto,opcje)=>widok(t,kto,{...podstawa,...opcje})
+  const idz=(t,kto=null,dodatek={})=>{
+    const zrodlo={typ,cel,skad,...pozycja}
+    const opcje={skad:zrodlo,od:dodatek.od,wpis:dodatek.wpis}
+    // Odtworzenie nie może ponownie zadać pytania ani przygotować propozycji.
+    root.zapamietajWidok?.(()=>otworzZ(t,kto,opcje))
+    return otworzZ(t,kto,{...opcje,...dodatek})
+  }
   const dalej=()=>otworz(przed)
   root.replaceChildren()
   const pasek=el(root,'div','','wiersz')
   przycisk(pasek,typ==='Wiesław'?'Wróć':cel||['Poranny przegląd','Zespół','Zgłoszenia bólu','Porównanie zawodników','Warsztat planów','Rozmowy','Zawody'].includes(typ)||typ==='Kalendarz'&&root.dataset.rola!=='zawodnik'?'Wróć do planowania':'Wróć do tygodnia',pokaz)
-  if(skad)przycisk(pasek,'Wróć · '+skad.typ,()=>widok(skad.typ,skad.cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,generator,doWorld,studio,skad:skad.skad}))
+  if(skad)przycisk(pasek,'Wróć · '+skad.typ,()=>otworzZ(skad.typ,skad.cel,{od:skad.od,skad:skad.skad,powrot:skad}))
   if(typ!=='Odznaki')przycisk(pasek,'Odśwież widok',dalej)
   // Wiesław jest dostępny z miejsca, w którym człowiek pracuje: plan tygodnia, dziennik treningów, profil sportowy i panel trenera.
   // Tylko we własnej sprawie: rozmowa trenera o jednym zawodniku ma osobne zasady pamięci.
@@ -55,25 +64,29 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     await (await import('./widok-startow.mjs')).widokStartow(cel,{root,el,przycisk,lista,api},generator)
     if(cel)return
   }
-  if(typ==='Kalendarz')return (await import('./widok-kalendarza.mjs')).widokKalendarza({root,el,przycisk,lista,api},idz,{studio,zawodnik:root.dataset.rola==='zawodnik'})
+  if(typ==='Kalendarz')return (await import('./widok-kalendarza.mjs')).widokKalendarza({root,el,przycisk,lista,api,pozycja},idz,{studio,zawodnik:root.dataset.rola==='zawodnik'})
   if(beta&&typ==='Zawody')return (await import('./widok-startow.mjs')).widokZawodow({root,el,przycisk,lista,api})
   if(rozszerzony&&!cel&&['Moderacja','Profil','Cele','Wyzwania','Pojedynki','Starty','Miasto Dobra','Społeczność','Odznaki'].includes(typ)){
+    if(root.dataset.rola==='zawodnik'&&['Społeczność','Miasto Dobra'].includes(typ)){
+      if(skad?.typ!=='Dziennik treningów')przycisk(pasek,'Mój dziennik treningów',()=>idz('Dziennik treningów'))
+      if(typ==='Społeczność'&&skad?.typ!=='Profil')przycisk(pasek,'Mój profil',()=>idz('Profil'))
+    }
     const {wspolny}=await import('./heritage/wspolny.mjs')
-    await wspolny(typ,{root,el,przycisk,lista,api,dalej,otworz,przed,dni,odznaki,wykonaj,idz})
+    await wspolny(typ,{wpis,root,el,przycisk,lista,api,dalej,otworz,przed,dni,odznaki,wykonaj,idz})
     if(typ==='Moderacja'&&beta)await (await import('./widok-rozmow.mjs')).zgloszoneWiadomosci({root,el,przycisk,api},dalej)
     return
   }
   if(['Rozmowy','Powiadomienia'].includes(typ)){
     const m=await import('./widok-rozmow.mjs'),n={root,el,przycisk,lista,api}
-    return typ==='Rozmowy'?m.widokRozmowTrenera(n,idz):m.widokPowiadomien(n,t=>idz(t,null),dalej)
+    return typ==='Rozmowy'?m.widokRozmowTrenera(n,idz):m.widokPowiadomien({...n,reakcje:rozszerzony&&root.dataset.rola==='zawodnik'},(t,wpis)=>idz(t,null,{wpis}),dalej)
   }
-  if(typ==='Wiesław')return (await import('./widok-czeslawa.mjs')).widokCzeslawa(cel?'zawodnik':skad&&!skad.cel?MIEJSCA_CZESLAWA[skad.typ]??null:null,{root,el,przycisk,api,doWorld,pytanie,doDnia:async od=>{
+  if(typ==='Wiesław')return (await import('./widok-czeslawa.mjs')).widokCzeslawa(cel?'zawodnik':skad&&!skad.cel?MIEJSCA_CZESLAWA[skad.typ]??null:null,{root,el,przycisk,api,doWorld,pytanie,idz:!cel&&root.dataset.rola==='zawodnik'?idz:null,doDnia:async od=>{
     await idz('Plan i wykonanie',null,{od})
     const dzien=root.querySelector('[data-dzien="'+od+'"]')
     // Ekran jest jeszcze zablokowany na czas przejścia, a zablokowany element nie przyjmie kursora.
     if(dzien){dzien.tabIndex=-1;requestAnimationFrame(()=>{dzien.focus({preventScroll:true});dzien.scrollIntoView({block:'center'})})}
   }},cel)
-  if(typ==='Dziennik treningów')return (await import('./widok-treningow.mjs')).widokTreningow(cel,{root,el,przycisk,lista,api})
+  if(typ==='Dziennik treningów')return (await import('./widok-treningow.mjs')).widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja,powrot})
   if(['Poranny przegląd','Zespół','Warsztat planów','Notatki i bloki'].includes(typ)){
     const m=await import('./widok-trenera.mjs'),n={root,el,przycisk,lista,api}
     if(typ==='Poranny przegląd')return m.widokPrzegladu(n,idz,{wiadomosci:beta})
@@ -92,7 +105,8 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
     return cel?m.widokDiety(cel,n):m.widokZywienia(n)
   }
   if(typ==='Forma i analiza')return (await import('./widok-analizy.mjs')).widokAnalizy(cel,{root,el,przycisk,lista,api},idz)
-  if(typ==='Plan i wykonanie')return (await import('./widok-planu.mjs')).widokPlanu(cel,{root,el,przycisk,lista,api},()=>idz('Dziennik treningów',cel),od,t=>idz(t))
+  if(typ==='Plan i wykonanie'&&cel&&beta&&root.dataset.rola==='trener')przycisk(pasek,'Zaplanuj dzień zawodnika',()=>idz('Plan treningowy',cel))
+  if(typ==='Plan i wykonanie')return (await import('./widok-planu.mjs')).widokPlanu(cel,{root,el,przycisk,lista,api,pozycja},()=>idz('Dziennik treningów',cel),od,t=>idz(t))
   if(['Sprzęt','Sprzęt zawodnika'].includes(typ))return (await import('./widok-teczki.mjs')).widokSprzetu(cel,{root,el,przycisk,lista,api})
   if(['Siła','Siła zawodnika'].includes(typ))return (await import('./widok-silowni.mjs')).widokSilowni(cel,{root,el,przycisk,lista,api})
   if(typ==='Moje wizyty'){

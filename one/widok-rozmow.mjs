@@ -295,13 +295,33 @@ export async function widokPowiadomien(n,otworz,dalej){
     el(a,'p',nazwa+' · '+ile)
     przycisk(a,'Otwórz · '+nazwa,()=>otworz(ekran))
   }
+  // Projekcja pierwszej strony tablicy, bez drugiej skrzynki ani flag przeczytania.
+  let saReakcje=false
+  if(n.reakcje){
+    let strona
+    try{strona=await api('heritage',{typ:'strona',lista:'wpisy',szukaj:'',po:null})}
+    catch(e){
+      if(['401','403'].includes(e.message))throw e
+      el(s,'p','Nie udało się sprawdzić reakcji. Odśwież widok lub zajrzyj do społeczności.')
+    }
+    const moje=strona?.wpisy.filter(w=>w.autor===strona.kto&&!w.ukryty&&w.brawa>0)??[]
+    if(moje.length){
+      saReakcje=true
+      el(s,'h3','Brawa pod Twoimi wpisami z pierwszej strony tablicy')
+      for(const w of moje){
+        const r=el(s,'div','','wiersz')
+        el(r,'p',w.tresc.slice(0,90)+' · Brawa · '+w.brawa)
+        przycisk(r,'Otwórz wpis',()=>otworz('Społeczność',w.id))
+      }
+    }
+  }
   noweZdarzenia(s,nowe,{el,przycisk,przeczytaj:nr=>api('zdarzenia',{nr}),dalej,odznaki:()=>otworz('Odznaki')})
   if(nowe.length>1)przycisk(s,'Oznacz zdarzenia jako przeczytane · '+nowe.length,async()=>{
     for(const z of nowe)await api('zdarzenia',{nr:z.nr})
     await dalej()
     return 'Oznaczono jako przeczytane.'
   })
-  if(!wpisy.length&&!nowe.length)pusty(s,{znak:'wiadomosc',tytul:'Nie ma nic nowego.'})
+  if(!saReakcje&&!wpisy.length&&!nowe.length)pusty(s,{znak:'wiadomosc',tytul:'Nie ma nic nowego.'})
   const stare=zdarzenia.filter(z=>!z.nowa)
   if(stare.length){
     const d=el(root,'details')

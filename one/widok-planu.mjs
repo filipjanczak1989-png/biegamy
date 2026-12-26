@@ -88,7 +88,7 @@ export function edytorJednostki(r,w,typy,{el,lista,przycisk}){
 }
 
 // Plan trenera i własny plan zawodnika w jednym tygodniu, z tym, co z niego zostało zrobione.
-export async function widokPlanu(cel,{root,el,przycisk,lista,api},otworzDziennik,odDnia=null,otworz=null){
+export async function widokPlanu(cel,{root,el,przycisk,lista,api,pozycja={}},otworzDziennik,odDnia=null,otworz=null){
   const zakres=cel?{cel}:{}
   el(root,'p',cel?'Plan i jego wykonanie. Własne treningi zawodnika widzisz od chwili, gdy dał Ci zgodę na plan. Brak danych nie oznacza opuszczonego treningu.':
     'Twój kalendarz: plan od trenera, własne treningi, starty, zajęcia i rezerwacje w studiu. Trening możesz przesunąć, skopiować, oznaczyć jako zrobiony albo dopisać własny. Trener nie jest do tego potrzebny.')
@@ -150,6 +150,19 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api},otworzDziennik
     el(d,'summary','Przesuń na inny dzień')
     if(j.autor==='trener')el(d,'p','Trener zobaczy w planie, że trening przesunąłeś lub przesunęłaś, i z jakiego dnia.','sub')
     const data=Object.assign(el(el(d,'label','Nowy dzień'),'input'),{type:'date',required:true,min:dodaj(j.data,-31),max:dodaj(j.data,31),value:dodaj(j.data,1)})
+    data.dataset.przenies=''
+    const podglad=el(d,'p','','sub')
+    podglad.setAttribute('role','status')
+    function skutek(){
+      if(!data.validity.valid||!data.value||data.value===j.data){podglad.textContent='Wybierz inny dzień.';return}
+      const inne=t.jednostki.filter(x=>x.data===data.value)
+      const zdanie=inne.length?' W tym dniu masz już: '+inne.map(x=>x.typ).join(', ')+'.':''
+      podglad.textContent=j.typ+' · '+dzienPl(j.data)+' → '+dzienPl(data.value)+'.'+zdanie+
+        (data.value<t.od||data.value>t.do?' Trening zmieni tydzień. Sprawdź obciążenie w obu tygodniach.':'')+' Zmianę potwierdzasz przyciskiem „Przesuń trening”.'
+    }
+    data.oninput=skutek
+    skutek()
+    przycisk(d,'Anuluj przesunięcie',()=>{data.value=dodaj(j.data,1);skutek();d.open=false})
     przycisk(d,'Przesuń trening',()=>{
       if(!data.reportValidity()||data.value===j.data)return 'Wybierz inny dzień, do 31 dni od obecnego.'
       return zmien('przesunTrening',{id:j.id,wersja:j.autor==='trener'?t.wersje.trener:t.wersje.wlasny,data:data.value},'Przesunięto na '+dzienPl(data.value)+'.')
@@ -168,7 +181,15 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api},otworzDziennik
   const mozna=(t,j)=>!cel&&!t.sam&&!j.wykonanie&&!(j.stan==='odpoczynek'&&j.autor==='trener')
   const przestaw=(t,id,data)=>{
     const j=t.jednostki.find(x=>String(x.id)===id)
-    if(j&&j.data!==data&&mozna(t,j))przycisk.wykonaj(()=>zmien('przesunTrening',{id:j.id,wersja:j.autor==='trener'?t.wersje.trener:t.wersje.wlasny,data},'Przesunięto na '+dzienPl(data)+'.'))
+    if(!j||j.data===data||!mozna(t,j))return
+    const blok=[...spis.querySelectorAll('[data-jednostka]')].find(x=>x.dataset.jednostka===id)
+    const pole=blok?.querySelector('[data-przenies]')
+    if(!pole)return
+    pole.closest('details').open=true
+    pole.value=data
+    pole.dispatchEvent(new Event('input',{bubbles:true}))
+    pole.focus()
+    pole.scrollIntoView({block:'center'})
   }
   function jednostka(dzien,t,j){
     const b=el(dzien,'div','','jednostka')
@@ -219,12 +240,18 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api},otworzDziennik
     // Treningi z tej organizacji stoją niżej jako karty, które można zmieniać. Z innej tylko je widać.
     const inne=(kalendarz?.wpisy??[]).filter(w=>w.co!=='trening'||w.organizacja)
     od=t.od
+    pozycja.od=od
     belka.replaceChildren()
     spis.replaceChildren()
     el(belka,'h2',(t.podopieczny?t.podopieczny+' · ':'')+dzienPl(t.od)+' – '+dzienPl(t.do))
     przycisk(belka,'Poprzedni tydzień',()=>{od=dodaj(od,-7);return pokaz()})
     przycisk(belka,'Następny tydzień',()=>{od=dodaj(od,7);return pokaz()})
     przycisk(belka,'Ten tydzień',()=>{od=null;return pokaz()})
+    const nastepny=t.jednostki.filter(j=>!j.wykonanie&&j.data>=t.dzis&&j.stan==='zaplanowany').sort((a,b)=>a.data.localeCompare(b.data))[0]
+    if(nastepny)przycisk(belka,'Najbliższy w tym tygodniu · '+dzienPl(nastepny.data),()=>{
+      const karta=[...spis.querySelectorAll('[data-jednostka]')].find(x=>x.dataset.jednostka===String(nastepny.id))
+      if(karta){karta.tabIndex=-1;karta.focus();karta.scrollIntoView({block:'center'})}
+    })
     if(kalendarz)miesiac(spis,{od:t.od,k:kalendarz,siatka:spis,opisz:opisWpisu,doTygodnia:pon=>{od=pon;return pokaz()}},{el,przycisk,api})
     const pas=pasTygodnia(spis,t,dzien=>{
       // Dzień, który już widać, nie ma dokąd się przewinąć. Ramka i fokus pokazują, że kliknięcie trafiło.

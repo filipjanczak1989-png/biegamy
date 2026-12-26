@@ -21,7 +21,7 @@ const DNI_TYGODNIA=['niedziela','poniedziałek','wtorek','środa','czwartek','pi
 const DZIEN_W_LINII=/^(poniedziałek|wtorek|środa|czwartek|piątek|sobota|niedziela): /
 const BLEDY={'400':'Tego pytania nie da się wysłać. Skróć je albo usuń nietypowe znaki.','403':'Ta rola nie ma dostępu do Wiesława.','409':'Dane zmieniły się w międzyczasie. Odśwież widok.',
   '410':'Ta propozycja wygasła.','503':'Dane jeszcze się liczą. Zapytaj za chwilę jeszcze raz.','429':'Za dużo propozycji czeka na decyzję.','404':'Tej propozycji już nie ma.'}
-export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia,pytanie=null},cel=null){
+export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia,pytanie=null,idz=null},cel=null){
   // cel: zawodnik, o którym rozmawia trener. Idzie w każdym pytaniu; o dostępie rozstrzyga serwer.
   const m=miejsce??'ogolne',osoba=cel?{cel}:{},start=await api('czeslawStart',{miejsce:m,...osoba})
   root.dataset.czeslaw=start.osobowosc
@@ -180,7 +180,12 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
       stan('odpowiedz','Odpowiedź gotowa',w)
       // Przy objawie i przy najtrudniejszych słowach nie ma obok zachęt do rozmowy o planie.
       okno.toggleAttribute('data-pilne',w.pilne===true)
-      dymek('czeslaw',w.tresc,w.zrodlo,{czesci:w.czesci,zdrowie:w.zdrowie===true,pilne:w.pilne===true,puenta:w.puenta,wstep:w.wstep,notatka:w.notatka,karta:w.karta,utrwal:w.doUtrwalenia===true,edukacja:w.edukacja,diagnostyka:w.diagnostyka,world:w.world,osoba:w.osoba})
+      const odpowiedz=dymek('czeslaw',w.tresc,w.zrodlo,{czesci:w.czesci,zdrowie:w.zdrowie===true,pilne:w.pilne===true,puenta:w.puenta,wstep:w.wstep,notatka:w.notatka,karta:w.karta,utrwal:w.doUtrwalenia===true,edukacja:w.edukacja,diagnostyka:w.diagnostyka,world:w.world,osoba:w.osoba})
+      if(idz&&!w.zdrowie&&!w.pilne&&!w.propozycja&&w.zrodlo==='lokalna'){
+        const temat=t.toLocaleLowerCase('pl')
+        if(/plan|dzis|dziś|jutr|tygod|weekend|biegam/.test(temat))przycisk(odpowiedz,'Otwórz plan i wykonanie',()=>idz('Plan i wykonanie'))
+        else if(/wczoraj|ostatni|podsumuj bieg|jak mi posz/.test(temat))przycisk(odpowiedz,'Przejdź do dziennika',()=>idz('Dziennik treningów'))
+      }
       // Odpowiedź przygotowała propozycję: lista pod rozmową pokazuje ją od razu, z przyciskami decyzji.
       if(w.propozycja||w.odrzucono||zgubiona)pokazPropozycje((await api('czeslawPropozycje',{})).propozycje)
       zgubiona=false

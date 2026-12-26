@@ -5,7 +5,7 @@ import {BIEGI,WYKONUJE} from './rodzaje.mjs'
 const km=m=>(m/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km'
 const czas=s=>s>=3600?Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'):Math.floor(s/60)+':'+String(s%60).padStart(2,'0')
 const tempo=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' min/km'
-export function wpisReczny(d,wersja,{el,przycisk,api,odswiez}){
+export function wpisReczny(d,wersja,{el,przycisk,api,odswiez,idz,poZapisie}){
   const pole=el(d,'details','','reczny')
   pole.dataset.wpis='bieg'
   el(pole,'summary','Dodaj bieg ręcznie')
@@ -68,6 +68,18 @@ export function wpisReczny(d,wersja,{el,przycisk,api,odswiez}){
           const raport=przed&&!w.powtorzenie&&await ui.podsumuj(api,przed,{utc,metry,powtorzenie:w.powtorzenie},start+' · '+km(metry)+' · '+czas(czasBiegu)).catch(()=>null)
           if(nagrody.checked&&!pole.isConnected)return
           await odswiez()
+          const miejsce=poZapisie?poZapisie():d
+          if(idz&&miejsce?.isConnected){
+            const podsumowanie=el(miejsce,'section','','zapis')
+            miejsce.prepend(podsumowanie)
+            el(podsumowanie,'h2',w.powtorzenie?'Bieg już w dzienniku':'Bieg zapisany')
+            el(podsumowanie,'p',new Date(data.value+'T12:00Z').toLocaleDateString('pl-PL')+' · '+km(metry)+' · '+czas(czasBiegu)+' · '+tempo(Math.round(czasBiegu*1000/metry)))
+            przycisk(podsumowanie,'Zobacz plan i wykonanie',()=>idz('Plan i wykonanie'))
+            if(document.documentElement.hasAttribute('data-czeslaw'))przycisk(podsumowanie,'Omów bieg z Wiesławem',()=>idz('Wiesław',null,{pytanie:'Podsumuj bieg z '+data.value+' ('+metry+' m, '+czasBiegu+' s).'}))
+            przycisk(podsumowanie,'Sprawdź wkład w Miasto Dobra',()=>idz('Miasto Dobra'))
+            przycisk(podsumowanie,'Przejdź do społeczności',()=>idz('Społeczność'))
+            podsumowanie.scrollIntoView({block:'center'})
+          }
           if(raport&&api.soul){
             const s=document.createElement('section')
             s.className='so-karta'

@@ -4,7 +4,35 @@ import {prosbaOZgode} from '/odczucia.mjs'
 import {pusty} from '/signature.mjs'
 // Miejsce, które „Sprawdź teraz” czyta od nowa po chwilowej przerwie w sieci.
 let tutaj=pokaz
-async function sekcja(typ,cel=null,od=null){
+// Tylko losowe klucze w historii. Funkcje odczytu żyją do zmiany roli lub sesji.
+// Żadnej kopii DOM, wyników, formularzy, poleceń zapisu ani treści rozmów.
+const powroty=new Map()
+function zapamietajWidok(otworz){
+  if(lokalny||!sesja||!globalThis.history?.pushState)return
+  const klucz=crypto.randomUUID()
+  if(!powroty.size){
+    const dom=crypto.randomUUID()
+    history.replaceState({one:dom},'')
+    powroty.set(dom,pokaz)
+  }
+  history.pushState({one:klucz},'')
+  powroty.set(klucz,otworz)
+  if(powroty.size>40)powroty.delete(powroty.keys().next().value)
+}
+globalThis.addEventListener?.('popstate',e=>{
+  if(!sesja||lokalny||!powroty.size)return
+  const nr=generacja,klucz=e.state?.one
+  const wroc=()=>{
+    if(nr!==generacja||history.state?.one!==klucz)return
+    if(blokada){setTimeout(wroc,60);return}
+    wykonaj(async()=>{
+      if(!await tenSamDostep())return pokaz()
+      if(nr===generacja)await (powroty.get(klucz)??pokaz)()
+    })
+  }
+  wroc()
+})
+async function sekcja(typ,cel=null,od=null,wroc=false,pytanie=null){
   const {widok}=await import('/widok.mjs')
   async function uruchom(nazwa,d){
     const a=await api('wlasne')
@@ -17,8 +45,10 @@ async function sekcja(typ,cel=null,od=null){
   }
   zamknijModul()
   otwarty=new AbortController()
-  tutaj=()=>sekcja(typ,cel,od)
-  await widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal:otwarty.signal,od,generator:generatorPlanu,doWorld,studio:maStudioOs&&'studio' in root.dataset?studioOs:null})
+  tutaj=()=>sekcja(typ,cel,od,true)
+  if(!wroc)zapamietajWidok(tutaj)
+  root.zapamietajWidok=zapamietajWidok
+  await widok(typ,cel,{root,pytanie,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal:otwarty.signal,od,generator:generatorPlanu,doWorld,studio:maStudioOs&&'studio' in root.dataset?studioOs:null})
 }
 // World otwarty z innego miejsca niż ekran startowy („Dziś”, rozmowa z Wiesławem) dostaje ten sam plan dnia.
 // Co wydarzyło się w World podczas ostatniej wizyty. Ekran startowy pokazuje to raz, od razu po powrocie, i zapomina.
@@ -468,6 +498,8 @@ const lokalny=globalThis.document?.documentElement?.hasAttribute('data-lokalnie'
 const beta=globalThis.document?.documentElement?.hasAttribute('data-beta')??false
 const bledyBety={'503':'Usługa chwilowo nie odpowiada. Spróbuj za chwilę.','401':'Sesja wygasła. Zaloguj się ponownie.'}
 function wyczysc(){
+  powroty.clear()
+  delete root.zapamietajWidok
   nasluch?.abort()
   nasluch=null
   zamknijModul()
@@ -1272,7 +1304,10 @@ async function importy(){
   const {raport,para,wersja,trwale}=wynik
   const d=el(root,'section','','importy')
   el(d,'h2',beta?'Twój dziennik biegów':'Porównanie importów')
-  if(!lokalny&&!para&&document.documentElement.hasAttribute('data-heritage')&&wynik.historia.every(w=>w.wersje[0].dostawca))(await import('/wpis-biegu.mjs')).wpisReczny(d,wersja,{el,przycisk,api,odswiez:pokaz})
+  if(!lokalny&&!para&&document.documentElement.hasAttribute('data-heritage')&&wynik.historia.every(w=>w.wersje[0].dostawca))(await import('/wpis-biegu.mjs')).wpisReczny(d,wersja,{el,przycisk,api,odswiez:pokaz,
+    poZapisie:()=>beta&&root.dataset.rola==='zawodnik'?root.querySelector('.importy'):null,
+    idz:(typ,cel,opcja)=>sekcja(typ,cel,null,false,opcja?.pytanie)
+  })
   if(wynik.historia.some(x=>x.wersje[0].dostawca)){
     if(wynik.historia.every(x=>x.wersje[0].dostawca)){
       podsumowanieBiegu(d,wynik)

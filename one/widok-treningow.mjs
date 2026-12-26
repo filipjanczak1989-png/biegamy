@@ -28,7 +28,7 @@ function wiersz(p,czesci,{el}){
 }
 const tempo=w=>w.grupa==='bieg'&&w.metry>=100?czas(Math.round(w.czas/w.metry*1000))+'/km':''
 // Dziennik zawodnika: każdy trening z odczuciami i rozmową. Trener (cel) widzi to samo bez tego, czego zawodnik mu nie pokazał.
-export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
+export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja={},powrot}){
   const zakres=cel?{cel}:{},narzedzia={el,lista,przycisk,api}
   const wstep=el(root,'p',cel?'Treningi z okresu bieżącej zgody. Odczucia widzisz tylko pod tymi, które zawodnik Ci pokazał.':
     'Bieganie, rower, siła i pozostałe treningi. Pod każdym możesz zapisać, jak poszło, i pokazać to trenerowi.')
@@ -156,6 +156,10 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
         await odswiez()
       })
     }
+    if(w.odpowiedzi.length&&idz&&beta)przycisk(blok,'Odpowiedz w wiadomościach',()=>{
+      pozycja.wybrany=blok.dataset.trening
+      return idz('Wiadomości')
+    })
     formularzOceny(blok,{ocena:w.ocena,mozna:w.mozna,zgoda:zdrowie?.odczucia,wglad,trening:true},{...narzedzia,
       api:(_,q)=>api('ocenaTreningu',{dostawca:w.dostawca,id:w.id,feel:q.feel,comment:q.comment,wersja:q.wersja,dlaTrenera:q.dlaTrenera})},odswiez)
     if(w.historia.length){
@@ -195,6 +199,26 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
       rozwinPomiar(blok,w.odcinki,cel,false,narzedzia)
     }else (cel?rozmowaTrenera:rozmowaZawodnika)(blok,w,odswiez)
     if(cel)return
+    if(idz){
+      const opcje=el(blok,'details')
+      el(opcje,'summary','Analiza i porównanie')
+      const porownaj=naEkranie.filter(i=>i!==w&&i.grupa===w.grupa&&i.czas&&w.czas)
+      if(porownaj.length){
+        const pole=el(el(opcje,'label','Porównaj z treningiem z tej strony'),'select')
+        for(const i of porownaj)el(pole,'option',dzienPelny(i.dzien)+' · '+(i.metry?km(i.metry)+' · ':'')+czas(i.czas))
+        const wynik=el(opcje,'p')
+        wynik.setAttribute('role','status')
+        const opis=i=>czas(i.czas)+(i.metry?' · '+km(i.metry):'')+(tempo(i)?' · '+tempo(i):'')
+        pole.onchange=()=>{wynik.textContent='Wybrany trening: '+opis(w)+'. Dla porównania: '+opis(porownaj[pole.selectedIndex])+'.'}
+        pole.onchange()
+      }else el(opcje,'p','Do porównania potrzeba drugiego treningu tej samej dyscypliny na tej stronie.')
+      if(!cel&&!pozycja.strona&&document.documentElement.hasAttribute('data-czeslaw')&&w.grupa==='bieg'&&w.metry&&w.czas){
+        przycisk(opcje,'Zapytaj o ten bieg',()=>{
+          pozycja.wybrany=blok.dataset.trening
+          return idz('Wiesław',null,{pytanie:'Podsumuj bieg z '+w.dzien+' ('+w.metry+' m, '+w.czas+' s).'})
+        })
+      }
+    }
     const dodatki=el(blok,'div','','dodatki-wpisu')
     share(dodatki,w.grupa==='bieg'?'Mój bieg':'Mój trening',[
       ...(w.metry?[['Dystans',km(w.metry)]]:[]),...(w.czas?[['Czas',czas(w.czas)]]:[])
@@ -209,7 +233,10 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
     const [r]=await Promise.all([api('treningi',{...zakres,dostawca:w.dostawca,id:w.id}),wczytajTeczke()])
     zdrowie=r.zdrowie
     wglad=r.wgladTrenera
-    if(blok.isConnected)karta(blok,r.wpisy[0])
+    if(!blok.isConnected)return
+    if(!r.wpisy.length)return strona(pozycja.strona??0)
+    naEkranie=naEkranie.map(i=>i.dostawca===w.dostawca&&i.id===w.id?r.wpisy[0]:i)
+    karta(blok,r.wpisy[0])
     // Odpowiedź skraca listę czekających od razu, bez odświeżania ekranu.
     if(cel)pokazCzekajace((await api('treningi',{cel})).czekaja)
   }
@@ -228,11 +255,12 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
     if(r.nowe)el(skroty,'p','Nowe odpowiedzi trenera · '+r.nowe+(r.noweDni?.length?' · '+r.noweDni.map(dzienMiesiaca).join(', '):''),'uwaga')
     if(r.tydzien)podsumowanie(r.tydzien)
     if(!cel&&!od){
-      if(document.documentElement.hasAttribute('data-heritage'))wpisReczny(skroty,async()=>(await api('porownaj')).wersja,{el,przycisk,api,odswiez:()=>strona(0)})
+      if(document.documentElement.hasAttribute('data-heritage'))wpisReczny(skroty,async()=>(await api('porownaj')).wersja,{el,przycisk,api,odswiez:()=>strona(0),idz})
       formularzAktywnosci(skroty,'Dodaj trening inny niż bieg')
       if(r.propozycje.length)zZegarka(r.propozycje)
     }
     if(!r.ile)el(spis,'p',cel?'Brak treningów z okresu bieżącej zgody.':'Nie masz jeszcze zapisanych treningów.')
+    pozycja.strona=od
     naEkranie=r.wpisy
     const karty=[]
     for(const w of r.wpisy){
@@ -266,6 +294,13 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api}){
     if(od)przycisk(stopka,'Nowsze treningi',()=>strona(Math.max(0,od-10)))
     if(r.dalej)przycisk(stopka,'Wcześniejsze treningi · '+(r.ile-r.dalej),()=>strona(r.dalej))
   }
-  await strona(0)
+  await strona(powrot?.strona??0)
+  if(powrot?.wybrany){
+    const celWidoku=[...spis.querySelectorAll('[data-trening]')].find(x=>x.dataset.trening===powrot.wybrany)
+    if(celWidoku){
+      celWidoku.tabIndex=-1
+      requestAnimationFrame(()=>{celWidoku.scrollIntoView({block:'center'});celWidoku.focus({preventScroll:true})})
+    }else el(skroty,'p','Ten wpis nie jest już na tej stronie. Sprawdź datę i aktualną listę.','uwaga')
+  }
   if(cel&&beta)await szablony(root,{el,przycisk,api})
 }
