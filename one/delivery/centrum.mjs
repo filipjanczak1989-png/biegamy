@@ -3,7 +3,7 @@ import {pomiar} from './pomiar-okna.mjs'
 import {operator} from './operator.mjs'
 import {startCentrum,jedenStart} from './start-centrum.mjs'
 import {gotowosc} from './gotowosc.mjs'
-import {wydanieOne,wolny,poprzednieSha,laboratorium,sha,atletaSha,atleta2Sha,atleta3Sha,tydzienSha,rc3Sha,wyborSha,worldSha,wspolneSha} from './rc2.mjs'
+import {historyczneSha,wydanieOne,wolny,poprzednieSha,laboratorium,sha,atletaSha,atleta2Sha,atleta3Sha,tydzienSha,rc3Sha,wyborSha,worldSha,wspolneSha} from './rc2.mjs'
 import {createServer} from 'node:http'
 import {randomBytes,createHash} from 'node:crypto'
 import {execFile} from 'node:child_process'
@@ -62,8 +62,8 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
   const op=operator(profil)
   const przywitaj=jedenStart(()=>czat.otworz())
   const duze=flagship??laboratorium(profil,false,'flagship')
-  const klubGotowy=()=>!!flagship||['flagship','flagship-odbior'].some(k=>existsSync(join(wydanieOne().dir,'one/zywe-lokalne-'+k,'stan.json')))
-  const rodzaj=()=>op.stan().sha===poprzednieSha?'poprzednie':'wspolne'
+  const klubGotowy=()=>!!flagship||['flagship','flagship-odbior'].some(k=>existsSync(join(wydanieOne('poprzednie').dir,'one/zywe-lokalne-'+k,'stan.json')))
+  const rodzaj=()=>op.stan().sha===historyczneSha?'archiwum':op.stan().sha===poprzednieSha?'poprzednie':'wspolne'
   const nowe=()=>laboratorium(profil,false,rodzaj())
   let komputer
   const zbadaj=async()=>{
@@ -132,11 +132,11 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
         if(!wyniki.live.blad)telefon={adres:hosting,pola}
       }catch{}
     }
-    return {...komputer,czat:czat.dziala(),komputer:komputer?.gotowosc,klubGotowy:klubGotowy(),flagship:duze.dziala(),metryka,operator:op.stan(),wspolne:{sha:op.stan().sha,dziala:wspolne.dziala(),zegarek:wspolne.zegarek()},rc3:{sha:rc3Sha,dziala:rc3.dziala()},wybor:{sha:wyborSha,dziala:wybor.dziala()},tydzien:{sha:tydzienSha,dziala:tydzien.dziala()},world2:{sha:worldSha,dziala:world2.dziala()},atleta3:{sha:atleta3Sha,dziala:atleta3.dziala()},atleta2:{sha:atleta2Sha,dziala:atleta2.dziala()},atleta:{sha:atletaSha,dziala:atleta.dziala(),zegarek:atleta.zegarek()},rc2:{sha,dziala:lab.dziala(),zegarek:lab.zegarek()},otwarta:otwartaRev===mag.stan().rev,wyniki,telefon,hosting,prototyp:!!prototyp,katalog,lista,sprawdzono:data,...mag.stan()}
+    return {...komputer,czat:czat.dziala(),komputer:komputer?.gotowosc,klubGotowy:klubGotowy(),flagship:duze.dziala(),metryka,operator:op.stan(),wspolne:{klient:wspolne.wersja?.(),sha:op.stan().sha,dziala:wspolne.dziala(),zegarek:wspolne.zegarek()},rc3:{sha:rc3Sha,dziala:rc3.dziala()},wybor:{sha:wyborSha,dziala:wybor.dziala()},tydzien:{sha:tydzienSha,dziala:tydzien.dziala()},world2:{sha:worldSha,dziala:world2.dziala()},atleta3:{sha:atleta3Sha,dziala:atleta3.dziala()},atleta2:{sha:atleta2Sha,dziala:atleta2.dziala()},atleta:{sha:atletaSha,dziala:atleta.dziala(),zegarek:atleta.zegarek()},rc2:{sha,dziala:lab.dziala(),zegarek:lab.zegarek()},otwarta:otwartaRev===mag.stan().rev,wyniki,telefon,hosting,prototyp:!!prototyp,katalog,lista,sprawdzono:data,...mag.stan()}
   }
   const wydania=new Map(Object.entries({wspolne,world2,wybor,rc3,tydzien,atleta3,atleta2,atleta,rc2:lab})
     .map(([id,w])=>['/'+id,jedenStart(cel=>(id==='wspolne'?wspolne:w).otworz(cel))]))
-  const studio=new Set(['/rozmowa','/next','/lustro','/recepcja','/podcast','/stanowiska'])
+  const studio=new Set(['/jezioro','/silownia','/rozmowa','/next','/lustro','/recepcja','/podcast','/stanowiska'])
   const statyczne=new Map([
     ['/sygnal.mjs',['text/javascript',plik('sygnal.mjs')]],
     ['/',['text/html',plik('index.html').toString().replace('TOKEN',token)]],
@@ -195,6 +195,18 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
         catch{return res.writeHead(422).end()}
       }else if(req.url==='/aktualizacje'){
         try{await op.sprawdz()}catch{return res.writeHead(503).end()}
+       }else if(req.url==='/aktualizuj-start'){
+        if(wspolne.zajete?.()||wspolne.dziala()||op.stan().sha===wspolneSha)return res.writeHead(409).end()
+        if(!op.stan().gotowe.includes(wspolneSha))await op.pobierz(wspolneSha)
+        const kandydat=laboratorium(profil,false,'wspolne')
+        try{
+          await kandydat.otworz()
+          if(kandydat.wersja()?.sha!==wspolneSha)throw Error('Brak potwierdzenia Chrome')
+          await op.wybierz(wspolneSha)
+          wspolne=kandydat
+          wydania.get('/wspolne').odblokuj()
+          komputer=undefined;metryka=''
+        }catch(e){await kandydat.zatrzymaj();throw e}
       }else if(['/wybierz','/powrot','/przygotuj'].includes(req.url)){
         if(wspolne.zajete?.()||wspolne.dziala())return res.writeHead(409).end()
         const sha=req.url==='/powrot'?op.stan().poprzedni:req.headers['x-wydanie']
@@ -249,6 +261,13 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
     }finally{blokada=false}
   })
   const adres=url(await nasluch(http,0))
+  if(profil===process.env.LOCALAPPDATA){
+    const sprawdz=()=>op.sprawdz().catch(()=>{})
+    void sprawdz()
+    const cykl=setInterval(sprawdz,60*60*1000)
+    cykl.unref()
+    http.once('close',()=>clearInterval(cykl))
+  }
   const timer=setTimeout(()=>{if(blokada||czat.zajete()||duze.zajete?.()||wspolne.zajete?.())timer.refresh();else http.close()},600000)
   http.on('request',()=>timer.refresh())
   http.on('close',()=>clearTimeout(timer))

@@ -5,7 +5,7 @@ import {join} from 'node:path'
 import {fileURLToPath} from 'node:url'
 import {setTimeout as wait} from 'node:timers/promises'
 import {przegladarka,sprawdz} from './rc2.mjs'
-export const wersjaWieslawa='062966f3d276c62c2e9082b1a2bdd07fd3183fdc'
+export const wersjaWieslawa='49252d1d0baaf8d8f57d149c9cf146ba3ffc71be'
 const cwd=fileURLToPath(new URL('../../../wieslaw-664a333e/',import.meta.url))
 // Ten sam scenariusz co laboratorium.mjs. Zamiast Ctrl+C zakończenie przez EOF własnego procesu.
 const scena=`

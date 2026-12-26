@@ -83,7 +83,7 @@ test('strona panelu: jeden główny przycisk, a starsze wydania są zwinięte',a
   t.after(()=>c.zamknij())
   const html=await (await fetch(c.adres)).text()
   assert.equal(html.match(/class="glowny/g).length,1)
-  assert.match(html,/<button class="glowny wielki" id="wspolne">BiegaMy One — URUCHOM<\/button>/)
+  assert.match(html,/<button class="glowny wielki" id="wspolne">🟠 URUCHOM BIEGAMY ONE<\/button>/)
   assert.doesNotMatch(html,/<details class="karta" id="starsze" open/)
   assert.doesNotMatch(html,/Czesław/)
   const ids=[...html.matchAll(/ id="([^"]+)"/g)].map(m=>m[1])

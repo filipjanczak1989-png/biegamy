@@ -3,38 +3,46 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="sesja" content="TOKEN">
-<title>BiegaMy One • Centrum wydań</title>
+<title>BiegaMy Centrum | Dyrektor</title>
 <link rel="icon" href="/logo.png"><link rel="stylesheet" href="/styl.css">
 <script src="/app.js" defer></script>
 <header><div class="wrap"><div class="marka"><img src="/logo.png" width="38" height="38" alt=""> Biega<span>My</span><em>ONE</em></div><div id="status">Sprawdzam połączenie…</div></div></header>
 <main class="wrap">
-<div class="gora"><h1>Centrum II</h1><button id="stan">Wykonaj diagnostykę</button></div>
+<div class="gora"><h1>BiegaMy Centrum</h1><button id="stan">Wykonaj diagnostykę</button></div>
 <p role="status" id="komunikat">Weryfikuję pliki…</p>
 <section class="rc"><div><small><span id="etykieta">BiegaMy One · laboratorium</span></small>
 <h2 id="serwer">Sprawdzam One…</h2>
 <p id="info-wspolne">Studio, ludzie i dziesięć tygodni historii. Dane zmyślone.</p></div>
-<button class="glowny wielki" id="wspolne">BiegaMy One — URUCHOM</button></section>
-<section class="rc"><div><small>WIESŁAW · LABORATORIUM ROZMOWY · 664a333e</small>
+<button class="glowny wielki" id="wspolne">🟠 URUCHOM BIEGAMY ONE</button></section>
+<div class="ster">
+<button id="rozmowa">🎙️ Porozmawiaj z Wiesławem</button>
+<button id="jezioro">🌍 World</button>
+<button id="silownia">🏋️ Studio OS</button></div>
+<p id="dowod"></p><p id="online"></p>
+<details><summary>📱 Testy na telefonach · dostęp z Wi-Fi wstrzymany</summary>
+<p>Mobile Alpha nie jest dostępna w sieci. Ostatni pomiar wykazał profil publiczny. Brak zatwierdzonego HTTPS, parowania i potwierdzonych klientów. Kody starszych demonstracji nie prowadzą do tego wydania.</p></details>
+<details><summary>Głos eksperymentalny · osobny profil Zawodnik 02</summary>
+<section class="rc"><div><small>WIESŁAW · ODDZIELNY TEST · 49252d1d</small>
 <h2>Zawodnik 02 · środa, 23 grudnia</h2>
 <p id="info-czat">Osobny scenariusz próbny. Zamknięcie okna kończy rozmowę i przywraca plan na kolejny start.</p></div>
-<button class="rozmowca" id="wieslaw">🟠 POROZMAWIAJ Z WIESŁAWEM</button></section>
+<button class="rozmowca" id="wieslaw">Otwórz próbę głosową</button></section>
 <div class="ster">
 <button id="nowa-rozmowa" hidden>Nowa rozmowa i przywrócenie planu</button>
 <button id="stop-rozmowa" hidden>Zakończ rozmowę</button>
-<button id="rozmowa" hidden>Filip · rozmowa w One</button>
-<button id="flagship" hidden>Flagship Studio</button>
+</div></details><div class="ster">
+<button id="flagship" hidden>Flagship Studio · 53731dd5</button>
 <button id="stop-klub" hidden>Zatrzymaj Flagship Studio</button>
 <button id="poprzednie" hidden>Poprzednie stabilne wydanie</button>
 <button id="stop" hidden>Zatrzymaj One</button><button id="restart" hidden>Uruchom ponownie</button>
-<button id="aktualizacje">Sprawdź aktualizacje</button><button id="raport">Otwórz raport</button>
+<button id="aktualizuj-start" hidden>🟠 Aktualizuj i uruchom</button><button id="aktualizacje">🔄 Sprawdź aktualizacje</button><button id="raport">Otwórz raport</button>
 </div>
 <details id="wersje"><summary>Wybierz wydanie</summary>
 <p id="info-lab"></p><label>Wersja laboratoryjna <select id="wybor-lab"></select></label><p id="zmiany"></p>
-<button id="przygotuj" hidden>Pobierz i przetestuj</button>
+<button id="przygotuj" hidden>⬇ Pobierz i sprawdź wydanie</button>
 <button id="wybierz" hidden>Użyj tego wydania</button>
-<button id="powrot" hidden>Przywróć poprzednią wersję</button>
+<button id="powrot" hidden>↩ Wróć do poprzedniej wersji</button>
 <p>Najpierw zamknij One. Każde wydanie zachowuje własną historię.</p></details>
-<details id="wynik"><summary>Raport lokalny</summary><p id="podsumowanie"></p><p id="fps"></p><p>Podczas biegu w World wybierz pomiar. Gra wróci na pierwszy plan. Nie zmieniaj okna ani profilu przez 15 sekund. Wynik dotyczy klatek gry, nie monitora.</p><button hidden id="pomiar">Zmierz World · 12 s</button></details>
+<details id="wynik"><summary>Raport lokalny</summary><pre id="pochodzenie"></pre><p id="podsumowanie"></p><p id="fps"></p><p>Podczas biegu w World wybierz pomiar. Gra wróci na pierwszy plan. Nie zmieniaj okna ani profilu przez 15 sekund. Wynik dotyczy klatek gry, nie monitora.</p><button hidden id="pomiar">Zmierz World · 12 s</button></details>
 <details><summary>Tryb demonstracyjny · osoby i role</summary>
 <p>Po uruchomieniu wybierz profil w One. W One wybierz Filipa jako zawodnika, trenera i właściciela, Anię jako zawodniczkę, Ritę z recepcji i Elę jako klientkę. W Flagship wybierz Florę (właścicielka), Adę (administracja), Lenę (trenerka), Ritę (recepcja), Sewera (serwis) lub Olę (klientka). Aby zmienić studio, najpierw zakończ poprzednią sesję. Wersja 11ab4418 zachowuje wcześniejszą nazwę trenera.</p>
 <section id="trasa">

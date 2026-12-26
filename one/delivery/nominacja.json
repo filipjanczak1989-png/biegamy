@@ -1,0 +1,24 @@
+{
+  "numer": "Grand Convergence II · odbiór Dyrektora",
+  "sha": "ffaa4a8f127fcf67caa9add7e4b688ebece015dc",
+  "data": "2026-12-26",
+  "status": "laboratorium",
+  "integrator": "Astra Cloud I · nominacja lokalna wg wskazania Filipa",
+  "moduly": [
+    "One",
+    "Wiesław",
+    "World PI",
+    "Studio OS",
+    "Heritage"
+  ],
+  "node": "24.12.0",
+  "zaleznosci": "one/wersje.json",
+  "baza": "Oddzielna baza syntetyczna. Bez przenoszenia danych.",
+  "powrot": "Zakończ sesję, wybierz poprzednią wersję z własną bazą.",
+  "ograniczenia": "Bez odbioru na telefonach. Flagship osobno.",
+  "kontrole": {
+    "one-izolacja": 51954801609,
+    "testy": 51954801624,
+    "bramki": 51954801635
+  }
+}

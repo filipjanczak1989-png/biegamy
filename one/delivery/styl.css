@@ -59,3 +59,5 @@ canvas{max-width:100%}
 .ster{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}main>details{padding:16px 0;border-bottom:1px solid #444}summary{cursor:pointer;font-weight:650}select{max-width:100%;font:inherit;padding:8px;background:#17171a;color:white}#podsumowanie{white-space:pre-line;overflow-wrap:anywhere}[hidden]{display:none!important}
 
 .rozmowca{border:2px solid #ff792e;color:#fff;min-height:54px}.rozmowca:hover{background:#ff792e;color:#07070a}
+
+#pochodzenie{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.55}#dowod,#online{overflow-wrap:anywhere}#rozmowa{border:2px solid #e8561e}

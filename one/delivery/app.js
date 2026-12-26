@@ -19,15 +19,20 @@ function widok(s){
   labRev=o.rev
   const nowe=o.sha===o.lista[0].sha
   $('wieslaw').hidden=live||s.flagship
-  $('wieslaw').textContent=s.czat?'Wróć do rozmowy ↗':'🟠 POROZMAWIAJ Z WIESŁAWEM'
+  $('wieslaw').textContent=s.czat?'Wróć do rozmowy ↗':'Eksperyment · głos'
   $('info-czat').textContent=live||s.flagship?'Zatrzymaj aktywne studio, aby otworzyć osobny scenariusz.':'Enter wysyła, Shift + Enter zaczyna nowy wiersz. Po zamknięciu okna kolejny start przywróci pierwotny plan.'
   $('nowa-rozmowa').hidden=$('stop-rozmowa').hidden=!s.czat
   $('etykieta').textContent=nowe?'BiegaMy One — najnowsze wydanie laboratoryjne':'Poprzednie stabilne wydanie · laboratorium'
-  $('poprzednie').hidden=s.czat||live||s.flagship||!o.poprzedni
+  $('poprzednie').hidden=s.czat||live||s.flagship||!o.poprzedni||!nowe
   $('poprzednie').textContent=nowe?'Poprzednie stabilne wydanie':'Wróć do najnowszego One'
-  $('rozmowa').hidden=s.czat||!nowe||live||s.flagship
+  const m=o.manifest,k=s.wspolne.klient,h=o.siec
+  $('dowod').textContent=s.czat?'🟠 Oddzielna rozmowa · 49252d1d':s.flagship?'🟠 Flagship · 53731dd5':live?(k?.sha===o.sha?'🟢 Serwer i Chrome · zgodny moduł wejścia '+k.sha.slice(0,8):'🔵 Trwa sprawdzanie okna'):'Zainstalowane · '+o.gotowe.map(x=>x.slice(0,8)).join(' / ')
+  $('aktualizuj-start').hidden=nowe||s.czat||live||s.flagship
+  $('online').textContent=(nowe?'Nominacja lokalna ':'🟡 Dostępne wydanie ')+m.sha.slice(0,8)+' · '+o.info
+  $('pochodzenie').textContent=[m.numer,m.integrator,m.data+' · Node '+m.node,'Zatwierdzono lokalnie '+m.sha,'GitHub '+(h?h.droga+' · '+h.sha+' · '+data(h.czas):'brak odczytu'),h?.roznica!=null?'Od wybranej wersji do GitHub · '+h.roznica+' zmian':'',h?.zmiany,'Bramki nominacji · '+Object.keys(m.kontrole).join(', ')+' · sprawdzone przy odbiorze',k?'Chrome · '+data(k.czas)+' · SW '+(k.sw?'aktywny':'nieaktywny')+' · SHA-256 modułu '+k.modul:'',m.baza,m.ograniczenia].filter(Boolean).join('\n')
+  $('jezioro').hidden=$('silownia').hidden=$('rozmowa').hidden=s.czat||!nowe||live||s.flagship
   $('flagship').hidden=s.czat||live||!s.klubGotowy||!o.gotowe.includes(o.lista[0].sha)
-  $('flagship').textContent=s.flagship?'Wróć do Flagship Studio':'Flagship Studio'
+  $('flagship').textContent=s.flagship?'Wróć do Flagship Studio':'Flagship Studio · 53731dd5'
   $('stop-klub').hidden=!s.flagship
   $('wspolne').hidden=s.czat||s.flagship
   $('pomiar').hidden=!live
@@ -35,19 +40,19 @@ function widok(s){
   $('serwer').textContent=s.czat?'Wiesław czeka na pytanie':s.flagship?'Flagship Studio działa':live?'One działa':'One zatrzymane'
   $('stop').hidden=$('restart').hidden=!live
   $('info-lab').textContent=o.info
-  $('podsumowanie').textContent=['Wybrane wydanie '+o.sha,s.czat?'Wiesław 664a333e · osobna rozmowa':s.flagship?'Flagship Studio · działa':live?'Okno i serwer uruchomione':'Brak aktywnej sesji One w tym Centrum',o.info,...(s.komputer?.wiersze??[]).map(x=>x.nazwa+' · '+x.opis),'Gotowe lokalnie: '+o.gotowe.map(x=>x.slice(0,8)).join(', '),'Ostatnia kontrola: '+data(Date.now())].join('\n')
+  $('podsumowanie').textContent=['Wybrane wydanie '+o.sha,s.czat?'Wiesław 49252d1d · osobna rozmowa':s.flagship?'Flagship Studio · działa':live?'Okno i serwer uruchomione':'Brak aktywnej sesji One w tym Centrum',o.info,...(s.komputer?.wiersze??[]).map(x=>x.nazwa+' · '+x.opis),'Gotowe lokalnie: '+o.gotowe.map(x=>x.slice(0,8)).join(', '),'Ostatnia kontrola: '+data(Date.now())].join('\n')
   if(lista.length!==o.lista.length)lista.replaceChildren(...o.lista.map((x,i)=>new Option((i?'Poprzednia':'Najnowsza')+' · '+x.sha.slice(0,8),x.sha)))
   lista.value=wybrane
   lista.onchange=()=>{
     const sha=lista.value,gotowe=o.gotowe.includes(sha)
     $('zmiany').textContent=o.lista.find(x=>x.sha===sha).opis+(sha===o.sha?' · wybrano':'')
-    $('przygotuj').hidden=s.flagship||live||gotowe
-    $('wybierz').hidden=s.flagship||live||!gotowe||sha===o.sha
-    $('powrot').hidden=s.flagship||live||!o.poprzedni
+    $('przygotuj').hidden=s.flagship||live||s.czat||gotowe||sha!==m.sha
+    $('wybierz').hidden=s.flagship||live||s.czat||!gotowe||sha===o.sha
+    $('powrot').hidden=s.flagship||s.czat||live||!o.poprzedni
   }
   lista.onchange()
   }
-  $('wspolne').textContent=s.wspolne.dziala?'Wróć do BiegaMy One ↗':'BiegaMy One — URUCHOM'
+  $('wspolne').textContent=s.wspolne.dziala?'Wróć do BiegaMy One ↗':'🟠 URUCHOM BIEGAMY ONE'
   $('info-wspolne').textContent='Studio, ludzie i dziesięć tygodni historii. Dane zmyślone · wydanie '+s.wspolne.sha.slice(0,8)+(s.wspolne.dziala?(s.wspolne.zegarek?' · symulator zegarka':' · bez symulatora zegarka'):'')
   $('info-wspolne').title=s.wspolne.sha
   $('wejscia').hidden=s.czat||s.wspolne.dziala||s.flagship
