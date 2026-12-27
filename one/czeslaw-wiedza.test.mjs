@@ -71,7 +71,8 @@ test('karty: zwykły język, granica przy każdej i publikacje jako numer, bez o
     assert.doesNotMatch(JSON.stringify(k),/https?:|—|–/,k.id)
     for(const z of k.zrodla)assert.match(z,/^(pubmed:\d{4,9}|pmc:PMC\d{4,9}|doi:10\.\d{4,9}\/[\w.()-]+)$/,k.id)
   }
-  assert.doesNotMatch(ekran,/https?:\/\//)
+  // Literał przestrzeni nazw SVG w createElementNS nie jest adresem pobierania.
+  assert.doesNotMatch(ekran.replaceAll("document.createElementNS('http://www.w3.org/2000/svg','svg')",''),/https?:\/\//)
   assert.equal(edukacja('Rozwiń'),null,'bez wcześniejszego pojęcia nie ma czego rozwijać')
   assert.equal(edukacja('Rozwiń swój pomysł na mój plan','cykle'),null)
 })
