@@ -14,7 +14,7 @@ export async function stanPL(w){
   }
   return {offline,mikrofon:false,chmura:false,lektor:!!glosPL(w.speechSynthesis?.getVoices?.()??[])}
 }
-export function zamontuj({miejsce,pole,rozmowa,signal,ustawStan}){
+export function zamontuj({miejsce,opcje,mikrofon,pole,rozmowa,signal,ustawStan}){
   if(signal.aborted||self!==top||!isSecureContext)return
   const syn=window.speechSynthesis
   const box=document.createElement('details')
@@ -26,7 +26,12 @@ export function zamontuj({miejsce,pole,rozmowa,signal,ustawStan}){
     <button type="button" disabled>Czytaj odpowiedź</button>
     <button type="button" disabled>Zatrzymaj</button>
     <button type="button">Wpisz pytanie</button>`
-  miejsce.append(box)
+  if(mikrofon){
+    mikrofon.disabled=true
+    mikrofon.title='Dyktowanie przez aplikację wyłączone'
+  }
+  const cel=opcje??miejsce
+  cel.append(box)
   const [test,proba,czytaj,stop,pisz]=box.querySelectorAll('button')
   const opis=box.querySelector('p[role=status]')
   let trwa=null,sprawdzony=''

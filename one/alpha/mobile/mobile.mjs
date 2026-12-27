@@ -1,3 +1,4 @@
+import * as glosTelefon from './glos-telefon.mjs'
 import {sprawdz,zgodne,zweryfikuj,kolejnosc} from './kontrakt.mjs'
 import {zainstalowana,mozeInstalowac,zainstaluj} from '/pwa.mjs'
 
@@ -168,3 +169,7 @@ if(motyw&&current.sha){
     catch{stan.textContent='Wygląd zmieniono tylko na teraz. Brak miejsca lub dostępu do pamięci.'}
   })
 }
+
+// Korzystaj z jednego kontraktu montowania także w widoku Astry II.
+if(!globalThis.BM_GLOS_LOKALNY&&(location.hostname!=='127.0.0.1'||matchMedia('(pointer: coarse)').matches||matchMedia('(display-mode: standalone)').matches))
+  globalThis.BM_GLOS_LOKALNY=glosTelefon
