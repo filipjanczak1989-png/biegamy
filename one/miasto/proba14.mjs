@@ -59,5 +59,6 @@ test('7 dni • 6 osób • ponowne otwarcie SQLite po każdym dniu',async t=>{
  assert.equal(new Set(numery.values()).size,5)
  const c=await trener()
  g.rozlaczZTrenerem('id7',{org:'bm',zawodnik:'id7',trener:'trener',powod:'Koniec próby'})
- assert.ok([403,409].includes((await s.post('tydzienPlanu',{cel:'id7'},c)).s))
+ assert.equal((await s.post('tydzienPlanu',{cel:'id7'},c)).s,401)
+ assert.equal((await s.post('tydzienPlanu',{cel:'id7'},await trener())).s,403)
 })
