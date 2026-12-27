@@ -32,10 +32,10 @@ async function odpowiedz(q){
  else if(co==='zapisz')dane=q.sekundy!==undefined?{co,sekundy:q.sekundy}:{co,powt:q.powt,...(typeof q.kg==='number'?{kg:q.kg,rir:typeof q.rir==='number'?q.rir:null}:{})}
  else if(co==='wybierz'&&stan.etap==='wybor'&&!adres&&Number.isInteger(q.i)&&q.i>=0&&q.i<=biblioteka.length+1){
   const test=q.i===biblioteka.length+1
-  const lista=test?[0,1,3,3,9,0,0]:q.i===biblioteka.length?[37,0,6,9]:[q.i]
+  const lista=test?[0,1,3,3,4,9,0,0,0,0,0]:q.i===biblioteka.length?[37,0,6,9]:[q.i]
   serie=lista.map((i,blok)=>{
    const {n,sekundy}=biblioteka[i]
-   return {nazwa:n,runda:1,rund:1,uklad:'serie',powt:sekundy?null:test?[20,10,10,10,0,20,5][blok]:5,
+   return {nazwa:n,runda:1,rund:1,uklad:'serie',powt:sekundy?null:test?[20,10,10,10,20,0,20,1,1,1,1][blok]:5,
     sekundy:test&&sekundy?60:sekundy,kg:null,rir:null,przerwa:15,blok}
   })
   dane.plan='demo'
@@ -51,7 +51,10 @@ async function odpowiedz(q){
  stan=typ==='obecnosc'?czas(stan,serie,t):typ==='cwiczenie'?licz(stan,serie,dane,t):krok(stan,serie,dane,t)
  if(stan.etap==='koniec'){stan=nowa(t);serie=[]}
  const s=widok(stan,serie,t,{katalog})
- if(serie.length===7&&s.cwiczenie)s.proba=['20 pełnych','10 pełnych','Lewa noga','Prawa noga','60 sekund','19 pełnych i część','Wyjście z kadru'][s.seria-1]
+ if(serie.length===11&&s.cwiczenie){
+  s.proba=['20 przysiadów','10 pompek','10 wykroków · lewa noga','10 wykroków · prawa noga','20 wspięć','60 sekund','19 pełnych i jeden niepełny','Próba zerowa · popraw ubranie','Próba zerowa · zawiąż but','Próba zerowa · wyjdź z kadru','Próba zerowa · druga osoba tylko za zgodą'][s.seria-1]
+  s.zerowa=s.seria>=8
+ }
  return {s,w:przySesji(s,{...DOMYSLNE,zart:'bez'})}
 }
 const pliki={'/diagnostyka.mjs':'diagnostyka.mjs','/lab.mjs':'lab.mjs','/':'index.html','/styl.css':'styl.css','/app.mjs':'app.mjs','/ruch.mjs':'ruch.mjs','/obraz.mjs':'obraz.mjs','/glos.mjs':'../glos.mjs','/w.webp':'../media/czeslaw.webp'}

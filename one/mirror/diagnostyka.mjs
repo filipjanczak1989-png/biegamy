@@ -2,7 +2,8 @@
 export function rejestr(i,demo=false){
  let pierwsza=null,ostatnia=null,probki=0,braki=0,przerwy=0,niepewne=0,ile=0,czas=0
  let faza='',kat=null,q=0,powod='',czeka=false,ponownie=0,od=null,rytm=false
- const przebieg=[],okno=[]
+ const przebieg=[],okno=[],przyczyny={}
+ let zaniki=0,brak=false
  let straty=null,startStrat=null,poprzedniCykl=null
  const przyczyna=t=>{
   if(!t)return ''
@@ -22,9 +23,14 @@ export function rejestr(i,demo=false){
   kat=q&&i!==2&&i!==4&&Number.isFinite(z.v)?Math.round(z.v):null
   if(powod){
    braki++
+   if(!brak)zaniki++
+   brak=true
+   const kod=przyczyna(powod)
+   przyczyny[kod]=(przyczyny[kod]||0)+1
    if(reset)od??=t
    if(reset&&czeka){niepewne++;czeka=false}
   }else{
+   brak=false
    if(od!==null){ponownie+=t-od;od=null}
    if(z.ile>ile){
     if(probki-(poprzedniCykl??0)<8)rytm=true
@@ -46,7 +52,7 @@ export function rejestr(i,demo=false){
   }
  }
  function wynik(){
-  return {wersja:1,zrodlo:demo?'demo':'wideo',cwiczenie:i,probki,
+  return {wersja:1,zaniki,przyczyny:{...przyczyny},zrodlo:demo?'demo':'wideo',cwiczenie:i,probki,
    hz:!probki?0:Math.round(10000*(okno.length-1)/((ostatnia-okno[0])||1))/10||0,
    stabilne:probki?Math.round(100*(probki-braki)/probki):0,odrzucone:braki,utraconeKlatki:straty,przerwy,
    niepotwierdzone:niepewne+Number(czeka),ponownaKalibracjaMs:Math.round(ponownie+(od===null?0:ostatnia-od)),
@@ -59,4 +65,15 @@ export function rejestr(i,demo=false){
     'utracone klatki '+(straty??'—'),'odrzucone '+braki,'luki >400 ms '+przerwy,'niepotwierdzone '+a.niepotwierdzone,
     'automat '+a.automat,powod].filter(Boolean).join(' · ')
   }}
+}
+
+// Dane obserwatora pozostają w tej karcie. Tylko lokalny test, nigdy protokół One.
+export function porownaj(nr,obserwator,zatwierdzono,d){
+ const max=nr===6?3600:200
+ if(!Number.isInteger(nr)||nr<1||nr>11||![obserwator,zatwierdzono].every(x=>Number.isInteger(x)&&x>=0&&x<=max))throw RangeError('Sprawdź liczby')
+ const automat=d?.probki?d.automat:null
+ return {nr,jednostka:nr===6?'s':'powt',obserwator,automat,zatwierdzono,
+  roznica:automat===null?null:automat-obserwator,zrodlo:d?.zrodlo??'ręcznie',
+  hz:d?.hz??null,stabilne:d?.stabilne??null,przerwy:d?.zaniki??null,
+  lukiCzasu:d?.przerwy??null,powody:d?.przyczyny??{},odrzucone:d?.odrzucone??null}
 }

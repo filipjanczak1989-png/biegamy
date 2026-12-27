@@ -24,14 +24,15 @@ function kat(a,b,c){
 }
 export function licznik(i){
  const [,ustaw,ids,start,koniec]=cwiczenia[i]
+ let szum=false
  let faza=0,ile=0,czas=0,t0=0,last=null,kandydat='',od=0,strona=null,min=Infinity,max=-Infinity,trzyma=false
  const reset=()=>{faza=0;strona=null;kandydat='';trzyma=false}
  return function probka(p,t,kontrola=null){
-  let zaKrotko=false
+  let zaKrotko=false,blisko=false
   const dt=last===null?0:t-last
   const stan=(opis,pewnosc=0,v=null)=>({ile,czas,opis,pewnosc,v,
    // Prośba o kolejny obraz, nigdy o uzupełnienie fazy z przewidywania.
-   zaKrotko,sprawdz:!!pewnosc&&od===t&&kandydat===(faza===1?'B':'A'),faza:['Ustawienie','Pozycja startowa','Powrót'][faza],zakres:min<=max?max-min:0})
+   zaKrotko,sprawdz:!!pewnosc&&(blisko||od===t&&kandydat===(faza===1?'B':'A')),faza:['Ustawienie','Pozycja startowa','Powrót'][faza],zakres:min<=max?max-min:0})
   if(dt<0||!Number.isFinite(t))return stan('Sprawdź zegar')
   if(last!==null&&dt===0)return stan('Czekam na nową klatkę')
   if(kontrola?.pauza&&!p&&last!==null&&dt<=400){
@@ -71,7 +72,7 @@ export function licznik(i){
     const u=i===6?a(23,11,13):a(11,13,15),w=i===6?a(24,12,14):a(12,14,16)
     v=Math.min(u,w)
     if(i===7&&(p[15].y>=p[11].y||p[16].y>=p[12].y))return brak('Pokaż oba nadgarstki nad barkami')
-    if(Math.max(u,w)>start&&v<=start)v=start+1
+    if(Math.max(u,w)>start&&v<=start)v=Math.min(koniec-1,Math.max(u,w))
     break
    }
    default:v=a(11,23,25+(i===9?2:0))
@@ -87,8 +88,19 @@ export function licznik(i){
   min=Math.min(min,v);max=Math.max(max,v)
   const dol=start<koniec
   const cel=(dol?v<=start:v>=start)?'A':(dol?v>=koniec:v<=koniec)?'B':''
+  // Zwiększ częstość obserwacji w drodze do progu. Brak interpolacji stawów.
+  const prog=faza===1?koniec:start
+  blisko=faza!==0&&!cel&&Math.abs(v-prog)<.55*Math.abs(start-koniec)
+  // Jedno drgnięcie kąta pomiędzy dwiema rzeczywistymi obserwacjami.
+  // Nie dotyczy miary liniowej ani pozy binarnej. Nie zalicza bieżącej klatki.
+  if(!cel&&i!==2&&i!==4&&!szum&&kandydat&&t-od<200&&
+    Math.abs(v-(kandydat==='A'?start:koniec))<=3){
+   szum=true
+   return stan('Sprawdzam pozycję',pew,v)
+  }
   zaKrotko=faza===2&&kandydat==='A'&&cel!=='A'
-  if(cel!==kandydat){od=t;kandydat=cel}
+  if(cel!==kandydat||szum&&t-od>320){od=t;kandydat=cel}
+  szum=false
   // Dwie obserwacje końca fazy. Uwzględnij niepewność czasu przejścia
   // pomiędzy próbkami, do 25 ms. Nadal wymagamy co najmniej 60 ms.
   if(cel&&t-od+Math.min(25,dt*.4)>=85){

@@ -45,13 +45,19 @@ for(const [n,opis] of [
 export function ruch(n){
  return biblioteka.find(x=>x.n===n)??(indeks(n)>=0?biblioteka[indeks(n)]:wpis(n,-1,'C','Skorzystaj z instrukcji planu.','Ręcznie.'))
 }
-export const profile={'CPU fallback':[320,240,6,20],Potato:[384,288,7,24],'Intel UHD 605':[480,360,9,30],Standard:[640,480,12,30],High:[960,720,16,60]}
+export const profile={'Automatycznie':[640,480,12,30],'CPU fallback':[320,240,6,20],Potato:[384,288,7,24],'Intel UHD 605':[480,360,9,30],Standard:[640,480,12,30],High:[960,720,16,60]}
 export function regulator(fps){
- let hz=fps,suma=0,n=0,ok=0
- return {get hz(){return hz},dodaj(ms){
+ let hz=fps,suma=0,n=0,ok=0,poziom='pomiar',poprzedni=null
+ return {get hz(){return hz},get poziom(){return poziom},dodaj(ms,t){
+  if(!Number.isFinite(ms)||ms<0)return
+  if(n===0)poprzedni=t
   suma+=ms
   if(++n<24)return
   const obc=suma*hz/n
+  const realnie=t>poprzedni?1000*(n-1)/(t-poprzedni):hz
+  if(realnie<5||obc>780)poziom='niski'
+  else if(realnie<8||obc>560)poziom='lekki'
+  else if(obc<450&&realnie>=8)poziom='pełny'
   if(obc>680){hz=Math.max(5,hz-2);ok=0}
   else if(obc<390&&++ok>=3){hz=Math.min(fps,hz+1);ok=0}
   else if(obc>=390)ok=0
