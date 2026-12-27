@@ -18,12 +18,20 @@ Testowy serwer One wymaga aktualizacji z tej samej gałęzi. Opcjonalne pole odc
 
 Dodatkowe kontrole: node one/mirror/kontrola.mjs, node --test one/mirror/*.test.mjs, python3 one/mirror/profile.py z Playwright i psutil. Dane testowe pochodzą z generatorów, bez prywatnych nagrań.
 
-## M5 • protokół diagnostyczny v1
+## Diagnostyka pojedynczej serii v1
 
-Lokalne laboratorium, bez kwalifikacji do Bety. W HOME włącz opcję Diagnostyka M5 w Widoku przed serią A. Demo korzysta z punktów pokazu. Wideo korzysta z lokalnego modelu. Po potwierdzeniu wyniku na ekranie przerwy albo podsumowania można ręcznie pobrać JSON. Nie włączać diagnostyki na ekranach wspólnych. Przycisk znika po przejściu dalej. Eksport nie trafia do One.
+Lokalne laboratorium, bez kwalifikacji do Bety. W HOME włącz opcję Diagnostyka M6 w Ustawieniach przed serią A. Demo korzysta z punktów pokazu. Wideo korzysta z lokalnego modelu. Po potwierdzeniu wyniku na ekranie przerwy albo podsumowania można ręcznie pobrać JSON. Nie włączać diagnostyki na ekranach wspólnych. Przycisk znika po przejściu dalej. Eksport nie trafia do One.
 
 Częstość obejmuje ostatnie 3 sekundy próbek. Stabilność oznacza udział pomiarów z zaakceptowanymi punktami. Utracone klatki to przyrost droppedVideoFrames podany przez przeglądarkę, kreska oznacza brak pomiaru. Nie obejmuje klatek celowo pominiętych przez regulator. Odrzucone to próbki niewystarczającej jakości. Niepotwierdzone to zaobserwowane fazy B bez pewnego powrotu do A, również bieżąca. Nie jest to liczba wszystkich brakujących powtórzeń. Przy wspięciach i pajacykach miara nie jest kątem. Deska podaje sekundy.
 
 Eksport v1 obejmuje numer wzorca, źródło demo lub wideo, zagregowane liczniki, automat i wynik potwierdzony, do 250 ostatnich zmian stanu z czasem względnym w ms. Użycie testowego strumienia canvas jest opisane w protokole próby, przeglądarka widzi go jako wideo. Stosować wyłącznie do lokalnych porównań z niezależnym obserwatorem. Eksport nie zawiera obrazu ani surowych punktów. Po próbie usuń plik, jeżeli nie jest już potrzebny.
 
 Warunki początkowe obowiązują przez 850 ms. W serii po kalibracji strefa graniczna orientacji trwa do 250 ms. Pierwsza słaba próbka nie potwierdza fazy i przerywa pomiar czasu. Po drugiej albo utracie ciągłości powraca pełna kalibracja. Pusta scena i więcej niż jedna wykryta osoba zatrzymują źródło podczas serii. Jedna kamera nie potrafi zagwarantować tożsamości osoby. Przy niepewności zakończ serię i potwierdź własny wynik bez wykonywania dodatkowych ruchów.
+
+## M6 • porównanie z obserwatorem v2
+
+W HOME wybierz „Test dyrektorski · 11 prób”. Diagnostyka włącza się dla tej próby. Przed serią ustal obserwatora poza kadrem. Niech zapisuje pełne cykle bez podglądania licznika. Podczas deski mierzy sekundy. Ręczne zatwierdzenie i obserwacja to osobne pola. Dla próby zerowej obserwator wpisuje 0, jeśli nie było pełnego przysiadu. Zgoda drugiej osoby jest konieczna przed ostatnią próbą. Można ją pominąć.
+
+Pobierz raport M6 przed opuszczeniem podsumowania. Numer odpowiada kolejności w teście. Brak danych automatu daje null. Różnica to automat minus obserwacja. W pliku nie ma nagrania, klatek, trajektorii, identyfikatorów ani adresu stanowiska. Wyłączenie diagnostyki usuwa porównania z karty. Nie usuwa pliku pobranego przez użytkownika.
+
+Profil Automatycznie rozpoczyna od 640 × 480. Koszt detekcji i rzeczywiste odstępy wpływają na częstość analizy i rysowania. Przy komunikacie o niewiarygodnym pomiarze wybierz „Wyłącz kamerę” i wpisz wynik ręcznie. Demo służy wyłącznie do sprawdzenia obsługi. Próbę interfejsu bez kamery uruchamia python3 one/mirror/dyrektor.py.
