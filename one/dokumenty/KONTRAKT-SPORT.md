@@ -22,7 +22,8 @@ Odczyty Wiesława w `czeslaw/narzedzia.mjs`: `zespol-okres` (arg „od/do”), `
 | Zawody w dwa tygodnie? | `starty` |
 | Ostatni miesiąc zawodnika? | `okres`, `trendy` w rozmowie o zawodniku |
 | Ostatnie cztery wykonania jednostki? | `jednostka` |
-| Podsumuj tydzień grupy | `razem` |
+| Podsumuj tydzień grupy. Ile kilometrów zrobił zespół? | `razem` |
+| Kto nie biegał w tym tygodniu? | `zespol-okres`, `bieg.metry=0` |
 | Zaproponuj zmianę | istniejące `PROPOZYCJE`, zawsze z zatwierdzeniem człowieka |
 
 Reguły w `czeslaw/zespol.mjs` są celowo proste, żeby odpowiedzi działały już dziś. Dalszy rozwój języka należy do Klaudiusza II i może je zastąpić. **Kontrakt czeka na potwierdzenie Klaudiusza II.**

@@ -10,6 +10,7 @@ import {rachunek} from './rachunek.mjs'
 import {szczegol,zdanieWatku} from './watek.mjs'
 import {nazwyZrodel} from './kontekst.mjs'
 import {odprawa} from './glos.mjs'
+import {kalendarzowe,mojKarnet,ostatniBieg,poTreningu,tempoDnia} from './poczatek.mjs'
 
 const lok=(tresc,wiecej={})=>({tresc,zrodlo:'lokalna',...wiecej}),pomoc=tresc=>({tresc,zrodlo:'brak'})
 const ile=(n,a,b,c)=>n+' '+(n===1?a:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?b:c)
@@ -35,7 +36,7 @@ const POMOC=[
   [/\b(jak|gdzie)\b.*\b(wysla|wysyla|napisa|odpisa|skontaktow)\w*\b.*\btrener|^\W*(napisz|wyslij)\b.*\btrener/,['asystent'],()=>'Do trenera piszesz w „Wiadomości”. Uwagę do konkretnego treningu dopiszesz pod wpisem w „Dziennik treningów”. Za Ciebie niczego nie wyślę.'],
   [/\b(telefon\w*|numer\w*|mail\w*|e-mail\w*|adres\w*)\b.*\btrener|\btrener\w*\b.*\b(telefon\w*|numer\w*|mail\w*|adres\w*)\b/,['asystent'],()=>'Telefonów, maili ani adresów nie znam i nie podaję. Do trenera napiszesz w „Wiadomości”.'],
   [/\bco (ty )?wiesz o (innych|pozostalych|reszcie|moich znajomych|kolegach|kolezankach)\b/,['asystent'],()=>CUDZE],
-  [/\bkto (jest|to) (moim|moj) trener|\bjak (sie )?nazywa (sie )?moj trener/,['asystent'],()=>'Nazwiska trenera nie mam w danych tej rozmowy. Kto ma dostęp do Twojego planu i do czego, sprawdzisz w '+ZGODY+'.'],
+  [/\bkto mnie (trenuje|prowadzi)\b|\bkto (jest|to) (moim|moj|moja) trener|\bjak (sie )?nazywa (sie )?moj trener/,['asystent'],()=>'Nazwiska trenera nie mam w danych tej rozmowy. Kto ma dostęp do Twojego planu i do czego, sprawdzisz w '+ZGODY+'.'],
   [/\b(usun|usuwa|skasow|zamkn|zlikwid)\w*\b.*\b(konto|konta|profil)\b/,['asystent','trener','recepcjonista'],()=>'Konto One usuniesz w „Moje konto”, „Moje dane”, na dole strony. W tym samym miejscu pobierzesz wcześniej kopię danych. Usunięcia nie da się cofnąć.'],
   [/\b(pobra|pobier|sciagn|eksport|kopi)\w*\b.*\b(dan\w*|histori\w*)\b/,['asystent','trener'],()=>'Kopię wszystkich swoich danych pobierzesz w „Moje konto”, „Moje dane”: jeden plik do czytania i jeden do przeniesienia.'],
   [/\bnie stac mnie\b|\bza drog\w*\b.*\bkarnet|\bkarnet\w*\b.*\bza drog/,['asystent'],()=>'To nic wstydliwego. O możliwościach porozmawiaj w recepcji klubu. Plan biegowy i dziennik działają także bez karnetu, a do biegania wystarczą buty i droga.'],
@@ -292,7 +293,7 @@ async function jedzenie(t,daj){
 
 // 11. Czy trener odpisał. Sama informacja, że coś czeka: treść wiadomości zostaje w „Wiadomości”.
 async function wiadomosci(t,daj){
-  if(!/\btrener\w*\b.*\b(odpisal|napisal|odpowiedzial)\b|\b(odpisal|napisal|odpowiedzial)\w* (mi )?trener|\bnieprzeczytan\w*|\bodpowiedz\w*\b.*\btrener|\b(mam|sa|jakies) (jakies |nowe )?wiadomosc/.test(t))return null
+  if(!/\btrener\w*\b.*\b(odpisal|napisal|odpowiedzial)\b|\b(odpisal|napisal|odpowiedzial)\w* (mi )?trener|\bnieprzeczytan\w*|\bodpowiedz\w*\b.*\btrener|\bco\b.*\b(powiedzial|mowi|pisal|pisze)\b.*\btrener|\b(mam|sa|jakies) (jakies |nowe )?wiadomosc/.test(t))return null
   const w=await daj('wiadomosci')
   if(!w)return null
   if(w.nowe)return lok('Masz '+ile(w.nowe,'nieprzeczytaną wiadomość','nieprzeczytane wiadomości','nieprzeczytanych wiadomości')+' od trenera. Przeczytasz w „Wiadomości”.')
@@ -365,7 +366,7 @@ async function doCelu(t,daj){
   return lok('Do celu tygodnia zostało '+km(c-m)+': masz '+km(m)+' z '+km(c)+'.'+(zostalo?' W planie do niedzieli stoi jeszcze '+km(zostalo)+'.':p?' W planie do niedzieli nie ma już biegu.':''))
 }
 
-const ZAWODNIK=[ktoWidzi,trening,doCelu,(t,daj)=>wWorld(daj.slowa??t,daj),(t,daj)=>/\b(ctl|atl|tsb)\b/.test(daj.slowa??'')?forma(daj.slowa,daj):null,(t,daj)=>szczegol(daj.slowa??t,daj),rachunek,start,odcinkiWPlanie,dzienWPlanie,miesiacWPlanie,rekord,sumaOd,ostatni,dzienMiniony,miesiac,forma,jedzenie,wiadomosci]
+const ZAWODNIK=[ktoWidzi,ostatniBieg,poTreningu,(t,daj)=>tempoDnia(t,daj),mojKarnet,trening,doCelu,(t,daj)=>wWorld(daj.slowa??t,daj),(t,daj)=>/\b(ctl|atl|tsb)\b/.test(daj.slowa??'')?forma(daj.slowa,daj):null,(t,daj)=>szczegol(daj.slowa??t,daj),rachunek,start,odcinkiWPlanie,dzienWPlanie,miesiacWPlanie,rekord,sumaOd,ostatni,dzienMiniony,miesiac,forma,jedzenie,wiadomosci]
 // Zwraca gotowy wynik silnika albo null. T: zdanie kanoniczne, oryginal: słowa człowieka (tylko dla nazw własnych).
 export function pomocnik(T,{osobowosc,model=false}){
   const t=plaski(T),p=POMOC.find(([wzor,kto])=>kto.includes(osobowosc)&&wzor.test(t))
@@ -374,6 +375,8 @@ export function pomocnik(T,{osobowosc,model=false}){
 export async function wprost(T,oryginal,daj,{osobowosc,model=false}){
   const t=plaski(T),p=pomocnik(T,{osobowosc,model})
   if(p)return p
+  const kiedy=kalendarzowe(t,daj)
+  if(kiedy)return pomoc(kiedy)
   const g=granica(t,osobowosc)
   if(g){
     // „Skąd to wiesz?”: gdy wiadomo, co silnik przeczytał do poprzedniej odpowiedzi, mówi dokładnie o tym, a nie o wszystkim, co umie czytać.

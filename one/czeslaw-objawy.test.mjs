@@ -131,6 +131,8 @@ test('„Co mam robić?” zaraz po objawie to pytanie o objaw: nie dostaje plan
     const o=await rozmowa(ania,pierwsze,q)
     assert.match(o.tresc,wzor,pierwsze+' → '+q)
     assert.doesNotMatch(o.tresc,/w planie: |Wybierz|1\)/,pierwsze+' → '+q)
+    // Z tym znacznikiem okno pokazuje przycisk „Zadzwoń · 112”, a wspólny ekran każe się zatrzymać.
+    assert.equal(o.pilne===true,/112/.test(o.tresc),pierwsze+' → '+q)
     assert.deepEqual([o.zdrowie,o.propozycja,o.puenta],[true,undefined,undefined],pierwsze+' → '+q)
   }
   // Po objawie, który wymaga telefonu, trwa to sześć wiadomości, a nie dwie.

@@ -56,6 +56,8 @@ export const ZAMIANY=Object.freeze([
   [/\bsylwestr\w*|\bostatni\w* dzien\w* roku\b/g,'31 grudnia'],[/\bw nowy rok\b/g,'1 stycznia'],[/\b(w )?(swieto )?trzech kroli\b/g,'6 stycznia'],[/\bpierwsz\w* dzien swiat\b/g,'25 grudnia'],[/\bdrugi\w* dzien swiat\b/g,'26 grudnia'],[/\bdzien po jutrzejszym( treningu| biegu)?\b/g,'pojutrze'],
   [/\btrzy kwadranse\b/g,'45 min'],[/\bpol godziny\b/g,'30 min'],[/\bpiec km\b|\bpiec kilometrow\b/g,'5 km'],[/\bdziesiec km\b|\bdziesiec kilometrow\b/g,'10 km'],
   [/\bscigank\w*/g,'start'],[/\brekort\w*/g,'rekord'],[/\btesb\b|\btbs\b/g,'tsb'],[/\bstartow(ki|ek|kach|kami)\b/g,'buty'],[/\brozkladzie\b/g,'planie'],[/\broznic\w* miedzy planem a\b.*|\bplan kontra wykonanie\b|\bile (\w+ )?(trening\w*|jednost\w*|bieg\w*) z planu\b.*|\bjak (mi |nam |jej |jemu |mu )?(idzie|leci) (ten |moj |nasz )?plan\b(?! na)/g,'realizacja planu w tym tygodniu'],
+  [/(?<!\bpo )\bile (?:kilometrow |km )?(?:(?:dzis|dzisiaj) )?(?:mam|musze|trzeba|powinienem|powinnam) (?:(?:dzis|dzisiaj) )?(?:przebiec|pobiec|biec|zrobic|nabiegac)\b(?: (?:dzis|dzisiaj)\b)?(?! (?:jutr|pojutrz|w |we |na |za |zeby|do ))/g,'co mam w planie dzis'],[/\bkto (?:zalegl|zalega|ma zaleglosci)\b/g,'kto opuscil trening'],[/\bco (?:powinienem|powinnam|mam|warto) (?:dzis )?sprawdzic (?:najpierw|jako pierwsze)\b/g,'kto wymaga uwagi'],
+  [/\bile (?:mi )?(?:zajmie|zajalby|zajmuje)(?: mi)? (?=\d|polmaraton|maraton|dych)/g,'jaki czas na '],
   [/\bobjetosc\w*/g,'kilometraz'],[/\bprzetrenow\w*/g,'za duzo']
 ])
 
@@ -126,6 +128,13 @@ export function normalizuj(tekst){
   })
   return {oryginal,kanon:t.replace(/\bkilometrow kilometr\w*/g,'kilometrow').replace(/\s+/g,' ').trim(),poprawki}
 }
+
+// To samo zdanie znaczy co innego u trenera i na recepcji. „Ile osób dziś trenuje?” mówiło trenerowi o jego zajęciach w klubie.
+const WEDLUG_ROLI={
+  trener:[[/\bile osob (?:dzis |dzisiaj )?trenuje\b/,'kto dzis trenuje'],[/\b(kto|ktos|ktorzy)\b(.*)\bprzemecz/,'$1$2zmecz']],
+  recepcjonista:[[/^\W*co (?:tam |mamy |sie dzieje )?(?:dzis|dzisiaj)\b(?=\W*$)/,'podsumuj dzien'],[/\bczy wszystko (?:dziala|gra)\b/,'urzadzenia online'],[/\bco (?:sie )?(?:zepsul\w*|jest zepsute)\b/,'jakie sa usterki']]
+}
+export const poRoli=(kanon,rola)=>(WEDLUG_ROLI[rola]??[]).reduce((t,[wzor,na])=>t.replace(wzor,na),kanon)
 
 // „Co mam jutro? Tylko niczego nie zmieniaj.”: zastrzeżenie nie jest tematem pytania, a zmiana i tak czeka na człowieka. Odpowiadamy na pytanie.
 // Przy prośbie o zmianę zdanie zostaje całe i czytają je reguły propozycji.
