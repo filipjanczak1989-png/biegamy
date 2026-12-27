@@ -1,3 +1,8 @@
+import {limit} from './potwierdzenie.mjs'
+// Prędkość ma ścisły rytm zadeklarowany przed startem.
+// Niezależny pas może wysyłać tętno wolniej od napędu.
+export const waznosc=(k,ms)=>k==='ms'?limit(ms):k==='bpm'?2250:
+ k==='metry'||k==='procent'?ms+250:Math.max(ms,1000)+250
 export const pola={ms:'Prędkość',metry:'Dystans',kadencja:'Kadencja',wat:'Moc',procent:'Nachylenie',bpm:'Tętno'}
 const zakres={ms:[0,18],metry:[0,1e7],kadencja:[0,320],wat:[-3000,3500],procent:[-40,40],bpm:[20,250]}
 export function pokaz(k,v,sensor){
@@ -17,7 +22,7 @@ export function zrodla(sport,okres){
    lista.push(a)
   }
   if(a.off||p.t<=a.ostatni)return
-  if(a.liczba&&p.t-a.ostatni>okres+250)a.przerwy++
+  if(a.liczba&&p.t-a.ostatni>waznosc(a.sensor==='pas'?'bpm':'ms',okres))a.przerwy++
   a.ostatni=p.t;a.liczba++
   a.probki.push(p.t);if(a.probki.length>21)a.probki.shift()
   for(const k of Object.keys(pola)){
@@ -36,7 +41,7 @@ export function zrodla(sport,okres){
  const hz=a=>a.probki.length<2?null:Math.round(10000*(a.probki.length-1)/(a.ostatni-a.probki[0]))/10
  function odczyt(k,t){
   const a=wybor.get(k),q=a?.pola[k]
-  return !a?.off&&q&&q.v!==null&&t>=q.t&&t-q.t<=okres+250?q:null
+  return !a?.off&&q&&q.v!==null&&t>=q.t&&t-q.t<=waznosc(k,okres)?q:null
  }
  function raport(){
   return {wersja:1,sport,okresMs:okres,zrodla:lista.map(a=>({nr:a.nr,profil:a.profil,typ:a.typ,hz:hz(a),probki:a.liczba,

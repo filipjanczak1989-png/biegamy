@@ -1,5 +1,5 @@
 import {radio,dostep,profile} from './radio.mjs'
-import {zrodla,pola,pokaz} from './zrodla.mjs'
+import {zrodla,pola,pokaz,waznosc} from './zrodla.mjs'
 import {czytnik,probka} from '../fitness.mjs'
 const host=document.createElement('section')
 document.querySelector('#wynik').after(host)
@@ -10,10 +10,10 @@ box.innerHTML=`<link rel="stylesheet" href="/zero/styl.css">
 <div class="siatka">
 <label>Aktywność<select id="sport"><option value="bieznia">Marsz i bieg</option><option value="rower">Rower</option></select></label>
 <label>Źródło<select id="typ"><option value="demo">Symulacja</option><option value="adapter">Sprzęt · tylko odczyt</option></select></label>
-<label>Powiadomienia<select id="hz"><option>0.5</option><option selected>1</option><option>2</option><option>4</option><option>5</option><option>10</option></select> Hz</label>
+<label>Prędkość · rytm<select id="hz"><option>0.5</option><option selected>1</option><option>2</option><option>4</option><option>5</option><option>10</option></select> Hz</label>
 <label>Układ FTMS<select id="format"><option>GSS9</option><option>Studio</option></select></label>
 <label>Obwód koła CSC (m)<input id="obwod" type="number" step="0.001" min="0.2" max="4" placeholder="Opcjonalnie"></label></div>
-<p>Wybierz własne urządzenie. Możesz dołączyć oddzielny pas lub miernik. Brak prędkości uniemożliwia start World. Ustal częstotliwość przed startem.</p>
+<p>Wybierz własne urządzenie. Możesz dołączyć oddzielny pas lub miernik. Brak prędkości uniemożliwia start World. Ustal częstotliwość prędkości przed startem. Po ponownym połączeniu wskaż nowe źródło w kartach poniżej.</p>
 <button id="dodaj">Połącz demo</button><button id="stop">Rozłącz wszystko</button><button id="czysc">Wyczyść</button>
 <p id="status" role="status"></p><div id="lista"></div>
 <div id="demo" hidden><label>Symulacja · km/h <select id="tempo"><option>0</option><option>5</option><option>8</option><option>10</option><option>12</option><option>18</option><option>22</option></select></label>
@@ -61,7 +61,10 @@ function odswiez(){
  }
  for(const a of stan.lista){
   const hz=stan.hz(a)
-  pisz(a.wiersz,'#'+a.nr+' '+a.nazwa+' · '+(a.off?'rozłączono':t-a.ostatni>okres()+250?'utrata sygnału':hz===null?'pierwsza próbka':hz+' Hz · '+(a.przerwy||a.bledy?'sprawdź przerwy lub błędy':'odbiór'))+' · błędy '+(a.bledy+(a.x.bledy||0)))
+  const przerwa=waznosc(a.sensor==='pas'?'bpm':'ms',okres())
+  const bledy=a.bledy+(a.x.bledy||0)
+  const ocena=a.przerwy||bledy?'sprawdź przerwy lub błędy':a.liczba<5?'obserwacja':'stabilny'
+  pisz(a.wiersz,'#'+a.nr+' '+a.nazwa+' · '+(a.off?'rozłączono':t-a.ostatni>przerwa?'utrata sygnału':hz===null?'pierwsza próbka':hz+' Hz · '+ocena)+' · przerwy '+a.przerwy+' · błędy '+bledy)
  }
 }
 function odbierz(x,p,n){
@@ -135,6 +138,7 @@ $('panel').ontoggle=async()=>{
  if(!gotowe){gotowe=true;await przygotujWorld()}
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
+document.addEventListener('freeze',stop)
 addEventListener('pagehide',czysc)
 ustaw();odswiez()
 async function przygotujWorld(){

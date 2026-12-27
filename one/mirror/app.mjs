@@ -2,6 +2,10 @@ import {rejestr,porownaj} from './diagnostyka.mjs'
 let raport=null
 const porownania=[]
 function wyczysc(){
+ if($('obserwator')){
+  for(const el of $('menu').querySelectorAll('label[for="obserwator"],#obserwator,#zatwierdz,#roznica7,details'))el.remove()
+  $('pole').hidden=false;$('popraw').hidden=false
+ }
  raport=null;$('diag').checked=false;txt('lab5','');$('lab5').hidden=true
  $('odbior5')?.remove();$('wyniki6')?.remove();porownania.length=0
 }
@@ -208,6 +212,7 @@ function krok(){
    const o=pole('number','obserwator')
    o.min=0;o.max=a.max;o.step=1;o.required=true
    const opis=document.createElement('div')
+   opis.id='roznica7'
    const dane=raport?.wynik()
    const blokada=document.createElement('button')
    blokada.id='zatwierdz';blokada.textContent='Zatwierdź obserwację'

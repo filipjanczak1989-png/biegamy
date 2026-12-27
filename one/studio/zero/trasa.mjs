@@ -49,8 +49,17 @@ export function kilometr(box,{sport,okres,typ,predkosc}){
   const a=gra(sport()==='rower'?'rower':'trening')
   a.akcja('start');return a
  }
+ // Nie na każdym systemie performance.now() biegnie podczas uśpienia.
+ let zegar=0
+ function przerwane(){
+  const dt=Date.now()-zegar
+  if(dt>=0&&dt<=500)return false
+  pauza('Przerwa zegara. Sprawdź sygnał i wznów ręcznie.')
+  return true
+ }
  function klatka(){
-  if(!licz)return
+  if(!licz||przerwane())return
+  zegar=Date.now()
   if(oczekuje){
    if(teraz()-od>500||!predkosc()){pauza('Sprawdź sygnał i ponów start.');return}
    od=teraz();raf=requestAnimationFrame(klatka);return
@@ -74,7 +83,7 @@ export function kilometr(box,{sport,okres,typ,predkosc}){
    $('komunikat').textContent='Poczekaj na świeży pomiar prędkości i spróbuj ponownie.'
    return
   }
-  oczekuje=true;od=teraz();pokaz();raf=requestAnimationFrame(klatka)
+  oczekuje=true;zegar=Date.now();od=teraz();pokaz();raf=requestAnimationFrame(klatka)
  }
  $('pauza').onclick=()=>pauza('Pauza gry. Urządzenie zatrzymujesz ręcznie.')
  $('koniec').onclick=koniec
@@ -83,7 +92,7 @@ export function kilometr(box,{sport,okres,typ,predkosc}){
  c.addEventListener('webglcontextlost',e=>{e.preventDefault();zniszczona=true;koniec();$('komunikat').textContent='Utracono obraz.'})
  c.addEventListener('webglcontextrestored',()=>{zniszczona=false})
  return {pauza,koniec(wyczysc=true){koniec();if(wyczysc){podsumowanie='';pokaz()}},pomiar(p){
-  if(!licz)return
+  if(!licz||(oczekuje||licz.s.stan==='ruch')&&przerwane())return
   if(oczekuje){
    if(teraz()-od>500||!p){pauza('Brak ciągłości. Sprawdź sygnał.');return}
    if(licz.start(p,teraz())){oczekuje=false;pokaz()}
