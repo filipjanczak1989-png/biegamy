@@ -60,7 +60,7 @@ export const fala=nr=>[.92,1,1.08,.78][((nr%4)+4)%4]
 export const NOTATKI=[['great','Nogi świeże, mogłam dalej.','Mogłem dalej, nogi świeże.'],['good','Równo i spokojnie.','Równo i spokojnie.'],['good','Pierwsze kilometry sztywno, potem samo szło.','Pierwsze kilometry sztywno, potem samo szło.'],
   ['mid','Wiatr w twarz przez pół trasy.','Wiatr w twarz przez pół trasy.'],['great','Najlepszy bieg od dawna.','Najlepszy bieg od dawna.'],['mid','Mało snu, ale zrobione.','Mało snu, ale zrobione.'],['bad','Ciężko od początku, skróciłam przerwy na picie.','Ciężko od początku.']]
 export const ODPOWIEDZI=['Tak trzymaj. W czwartek będzie trochę szybciej.','Dobrze, że nie goniłeś tempa.','Widzę równe kilometry. O to chodziło.','Odpocznij, jutro tylko rozruch.','Super robota!','Następnym razem zacznij o dziesięć sekund wolniej.']
-export const kobieta=id=>['ania','hania','zosia','marta','ela','ola'].includes(id)
+export const kobieta=id=>['kasia','ania','hania','zosia','marta','ela','ola'].includes(id)
 // Każdego dnia są zajęcia, żeby studio żyło bez względu na to, kiedy ktoś je odwiedzi.
 export const ZAJECIA=[
   {nazwa:'Interwały z Filipem',godzina:'18:30',limit:8,prowadzacy:'filip',scenariusz:'minutowki'},

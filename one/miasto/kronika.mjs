@@ -98,10 +98,15 @@ export async function powrot(s,{api,port,idz,lista,przycisk},id=null){
  btn(akcje,'Osiągnięcia',()=>idz('Odznaki'))
  if(s.closest('main.pf'))btn(akcje,'Miasto Dobra',()=>idz('Miasto Dobra'))
  btn(akcje,'Wpis w dzienniku',()=>idz('Dziennik treningów'))
+ await ocenaPoBiegu(s,{api,idz,lista,przycisk},b)
+ plakat(s,4,[['Dystans',km(b.metry)],['Dzień',dzien(b)],...(we?[['Wkład',km(we.metry)]]:[])])
+}
+
+export async function ocenaPoBiegu(s,{api,idz,lista,przycisk},b,wpis=null){
  const ocena=el(s,'div')
  async function odczyt(){
-  const r=await api('treningi',{})
-  const znalezione=r.wpisy.filter(w=>w.utc===b.utc&&w.metry===b.metry)
+  const r=await api('treningi',wpis??{})
+  const znalezione=r.wpisy.filter(w=>w.utc===b.utc&&w.metry===b.metry&&(!wpis||w.id===wpis.id&&w.dostawca===wpis.dostawca))
   const w=znalezione[0]
   if(znalezione.length!==1||!w||!s.isConnected)return
   ocena.replaceChildren()
@@ -110,5 +115,5 @@ export async function powrot(s,{api,port,idz,lista,przycisk},id=null){
  }
  await odczyt().catch(()=>{})
  if(!ocena.children.length)btn(ocena,'Zapisz samopoczucie w dzienniku',()=>idz('Dziennik treningów'))
- plakat(s,4,[['Dystans',km(b.metry)],['Dzień',dzien(b)],...(we?[['Wkład',km(we.metry)]]:[])])
+ return ocena
 }

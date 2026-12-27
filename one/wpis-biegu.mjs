@@ -5,7 +5,7 @@ import {BIEGI,WYKONUJE} from './rodzaje.mjs'
 const km=m=>(m/1000).toLocaleString('pl-PL',{maximumFractionDigits:2})+' km'
 const czas=s=>s>=3600?Math.floor(s/3600)+':'+String(Math.floor(s%3600/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'):Math.floor(s/60)+':'+String(s%60).padStart(2,'0')
 const tempo=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0')+' min/km'
-export function wpisReczny(d,wersja,{el,przycisk,api,odswiez,idz,poZapisie}){
+export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie}){
   const pole=el(d,'details','','reczny')
   pole.dataset.wpis='bieg'
   el(pole,'summary','Dodaj bieg ręcznie')
@@ -81,12 +81,20 @@ export function wpisReczny(d,wersja,{el,przycisk,api,odswiez,idz,poZapisie}){
             podsumowanie.scrollIntoView({block:'center'})
           }
           const dom=document.querySelector('main.pf .pf-view')
+          // Ocena należy do wpisu w dzienniku także bez raportu odznak.
+          if(dom&&lista&&idz&&!w.powtorzenie&&w.id){
+            const {ocenaPoBiegu}=await import('./miasto/kronika.mjs')
+            const pole=await ocenaPoBiegu(dom,{api,idz,lista,przycisk},{utc,metry},{id:w.id,dostawca:'reczny'})
+            pole.classList.add('pf-ocena')
+            dom.querySelector('.pf-grid')?.after(pole)
+          }
           if(dom&&raport){
             const d=el(dom,'details','','pf-more')
             el(d,'summary','Twoje medale i Miasto Dobra')
             if(api.soul)await (await import('./miasto/kronika.mjs')).powrot(el(d,'section','','so-karta'),api.soul,raport.biegId).catch(()=>{})
             const ocena=d.querySelector(".odczucia")?.parentElement
-            if(ocena){ocena.classList.add("pf-ocena");dom.querySelector(".pf-grid")?.after(ocena)}
+            if(ocena&&dom.querySelector(".pf-ocena"))ocena.remove()
+            else if(ocena){ocena.classList.add("pf-ocena");dom.querySelector(".pf-grid")?.after(ocena)}
             await ui.wynik(d,raport).catch(()=>{})
             scrollTo(0,0)
             return 'Bieg zapisany. Sprawdź wynik i medale.'

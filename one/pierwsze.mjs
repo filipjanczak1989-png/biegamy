@@ -28,7 +28,7 @@ const btn=(p,label,run,cls='')=>{
 }
 const rozwin=(p,n)=>{const d=el(p,'details','','pf-more');el(d,'summary',n);return d}
 const cel=e=>{e.tabIndex=-1;e.focus({preventScroll:true});e.scrollIntoView({block:'start'})}
-export function start({root,nav,pokaz,api,wykonaj,przycisk,sekcja,signal,doJa}){
+export function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,signal,doJa}){
  const centrum=root.querySelector('.sig-centrum')
  if(!centrum?.dane||!nav||signal.aborted)return
  const {tr,a,pora,dzien}=centrum.dane
@@ -91,7 +91,7 @@ export function start({root,nav,pokaz,api,wykonaj,przycisk,sekcja,signal,doJa}){
    if(document.documentElement.hasAttribute('data-beta'))inne('Analizuj plik FIT, GPX lub TCX','[data-blok=analiza-pliku]')
    // Zapis odtwarza ekran dnia i usuwa dialog. Podsumowanie należy do nowego widoku.
    wpisReczny(okno,async()=>(await api('porownaj')).wersja,{
-     el,przycisk,api,odswiez:pokaz,poZapisie:()=>root.querySelector(':scope > .pf-view'),
+     el,przycisk,lista,api,odswiez:pokaz,poZapisie:()=>root.querySelector(':scope > .pf-view'),
      idz:(typ,kto,opcje)=>{
        history.pushState({pf:typ},'')
        return sekcja(typ,kto,null,false,opcje?.pytanie)

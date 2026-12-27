@@ -25,6 +25,7 @@ if(!stan){
     return wykonaj.call(this,sql.replaceAll('synchronous=FULL','synchronous=OFF'))
   }
 }
+if(process.argv.includes('--director'))await import('../product-first/para.mjs')
 const {OSOBY,ulica}=await import('./obsada.mjs'),{bazy,kontaOsob,otworz}=await import('./serwer.mjs'),{SYSTEM}=await import('../genesis/genesis.mjs')
 const {zycie,dzis,dodaj,poniedzialek}=await import('./zycie.mjs')
 // BM_ZYWE_TERAZ: chwila udawana przez test, który sprawdza doganianie dni.

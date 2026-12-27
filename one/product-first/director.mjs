@@ -5,8 +5,9 @@ import {mkdirSync} from 'node:fs'
 
 if(process.argv.slice(2).some(x=>x!=='--przygotuj'))throw Error('Profil Director przyjmuje wyłącznie opcję --przygotuj.')
 const baza=process.env.BM_DIRECTOR_HOME||process.env.LOCALAPPDATA||join(homedir(),'.local','share')
-process.env.BM_ZYWE=resolve(baza,'BiegaMy','Product-First-Director','studio')
+process.env.BM_ZYWE=resolve(baza,'BiegaMy','Product-First-Director-II','studio')
 mkdirSync(process.env.BM_ZYWE,{recursive:true})
 process.argv.push('--director')
+await import('./para.mjs')
 await import('./obsada.mjs')
 await import('../zywe/start.mjs')

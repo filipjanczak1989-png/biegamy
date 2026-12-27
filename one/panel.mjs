@@ -1482,7 +1482,7 @@ async function pokaz(widokStartowy){
       await pokaz()
       return pref?'Zapisano układ na Twoim koncie.':'Zmieniono układ w tej karcie.'
     })
-    if(prosto) (await import('./pierwsze.mjs')).start({root,nav:skroty,pokaz,api,wykonaj,przycisk,sekcja,signal:nasluch.signal,doJa:widokStartowy==='Ja'})
+    if(prosto) (await import('./pierwsze.mjs')).start({root,nav:skroty,pokaz,api,wykonaj,przycisk,lista,sekcja,signal:nasluch.signal,doJa:widokStartowy==='Ja'})
   }
 }
 let nasluch
