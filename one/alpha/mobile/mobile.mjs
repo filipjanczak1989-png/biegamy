@@ -1,4 +1,4 @@
-import {sprawdz,zgodne,zweryfikuj} from './kontrakt.mjs'
+import {sprawdz,zgodne,zweryfikuj,kolejnosc} from './kontrakt.mjs'
 import {zainstalowana,mozeInstalowac,zainstaluj} from '/pwa.mjs'
 
 const meta=document.querySelector('meta[name="one-alpha"]')
@@ -63,7 +63,9 @@ const pobierz=url=>fetch(url,{cache:'no-store',credentials:'omit',redirect:'erro
 async function wydanie(){
   const r=await pobierz('/alpha/release')
   if(!r.ok||!r.headers.get('content-type')?.includes('application/json'))throw Error('Serwer wydań niedostępny. Spróbuj ponownie.')
-  return sprawdz(await r.json(),current)
+  const m=sprawdz(await r.json(),current)
+  if(m.sha)kolejnosc(m,localStorage)
+  return m
 }
 function lista(m){
   el('ul').replaceChildren()

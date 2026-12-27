@@ -58,3 +58,24 @@ test('kanał Git odrzuca utratę tożsamości i nieznaną migrację',()=>{
  for(const m of [b,{...nowy,sha:'abc'},{...nowy,database:{...database,write:'v2'}},{...nowy,database:{...database,migration:'down'}}])
    assert.throws(()=>sprawdz(m,git))
 })
+import {kolejnosc} from './kontrakt.mjs'
+import {stanPL,glosPL} from './glos-telefon.mjs'
+test('C pamięta ostatnią kontrolę w profilu, powrót tylko z większą sekwencją',()=>{
+ let v
+ const store={getItem:()=>v,setItem:(_,s)=>{v=s}}
+ const m={...b,sha:'a'.repeat(40)}
+ kolejnosc(m,store)
+ assert.throws(()=>kolejnosc({...m,sequence:1},store))
+ assert.throws(()=>kolejnosc({...m,build:'e'.repeat(64)},store))
+ kolejnosc({...m,sequence:3,rollback:true,version:a.version},store)
+})
+test('Voice PL • serwis sieciowy, sam interfejs i obcy język nie dają zgody',async()=>{
+ const glosy=[{localService:false,lang:'pl-PL',voiceURI:'sieć'},{localService:true,lang:'en',voiceURI:'en'}]
+ assert.equal(glosPL(glosy),undefined)
+ const a=await stanPL({SpeechRecognition:class {}})
+ assert.deepEqual(a,{offline:'niepotwierdzone',mikrofon:false,chmura:false,lektor:false})
+ class S{get processLocally(){return true}static async available(q){return q.processLocally?'available':'unavailable'}}
+ const b=await stanPL({SpeechRecognition:S,speechSynthesis:{getVoices:()=>[{localService:true,lang:'pl-PL',voiceURI:'pl'}]}})
+ assert.ok(b.lektor&&!b.mikrofon&&!b.chmura)
+ assert.match(b.offline,/wymaga próby/)
+})

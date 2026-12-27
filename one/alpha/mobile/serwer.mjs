@@ -1,3 +1,4 @@
+import {join} from 'node:path'
 import {createHash} from 'node:crypto'
 import {readFileSync} from 'node:fs'
 import {zatwierdzone,sprawdz,zgodne} from './kontrakt.mjs'
@@ -41,7 +42,7 @@ function przygotuj(m,{pliki,skladnik,moduly,tresc,publicznie,app,katalog}){
     raw.set(url,publicznie.plik(url).tresc.toString())
   }
   for(const f of ['/bez-internetu.mjs','/pwa.mjs','/pwa.css'])raw.set(f,app.plik(f).tresc.toString())
-  for(const f of ['mobile.mjs','kontrakt.mjs','mobile.css','szkic.mjs'])raw.set('/'+f,czytaj(f))
+  for(const f of ['mobile.mjs','kontrakt.mjs','mobile.css','szkic.mjs','glos-telefon.mjs'])raw.set('/'+f,czytaj(f))
   raw.set('/katalog.js',katalog+'\nexport {BADGES as odznaki}\n')
   for(const [f,v] of raw)if(!v)throw Error('Brak pliku '+f)
   // Te trzy zasoby składa One po weryfikacji własnych sum. Przy pobraniu nadal
@@ -53,15 +54,28 @@ function przygotuj(m,{pliki,skladnik,moduly,tresc,publicznie,app,katalog}){
     })
   }
   for(const url of raw.keys())if(moduly.adres(url))raw.delete(url)
-  const build=hash(JSON.stringify([m,app.plik('/wydanie').tresc,czytaj('serwer.mjs'),[...raw]]))
+  // Wyłącznie lokalny katalog artefaktów operatora. Nigdy nie pobieramy kodu z URL.
+  const pakiet=m.sha&&process.env.BM_ALPHA_PAKIETY?JSON.parse(readFileSync(join(process.env.BM_ALPHA_PAKIETY,m.sha+'-'+m.sequence+'.json'),'utf8')):null
+  if(pakiet){
+    const opis=zatwierdzone(pakiet.release)
+    if(JSON.stringify(opis)!==JSON.stringify(m))throw Error('Obcy manifest')
+    sprawdz(pakiet.release,pakiet.release)
+    for(const f of Object.keys(pakiet.release.files))if(!raw.has(f))throw Error('Składnik poza listą')
+    for(const f of raw.keys())if(!Object.hasOwn(pakiet.release.files,f)){
+      if(!['/szkic.mjs','/glos-telefon.mjs'].includes(f))throw Error('Brak składnika')
+      raw.delete(f)
+    }
+  }
+  const build=pakiet?pakiet.release.build:hash(JSON.stringify([m,app.plik('/wydanie').tresc,czytaj('serwer.mjs'),[...raw]]))
   const pref='/alpha/v/'+build
   const files={},zasoby=new Map()
   for(const [f,v] of raw){
     // Nie modyfikuj literałów używanych do sprawdzania manifestu ani tekstów interfejsu.
     const wzor=f.endsWith('.css')?/((?:url\(\s*|@import\s+)["']?)(\/[\w./-]+\.css)(?=["')])/g:
       /((?:\bfrom\s*|\bimport\s*|\b(?:import|fetch)\s*\(\s*)["'\x60])(\/[\w./-]+\.(?:mjs|js|css|html))(?=["'\x60])/g
-    const kod=f.startsWith('/postac/')?v:v.replace(wzor,(all,q,url)=>raw.has(url)?q+pref+url:all)
+    const kod=f.startsWith('/postac/')?v:pakiet?pakiet.contents[f]:v.replace(wzor,(all,q,url)=>raw.has(url)?q+pref+url:all)
     files[f]=hash(kod)
+    if(pakiet&&files[f]!==pakiet.release.files[f])throw Error('Niespójny pakiet')
     zasoby.set(pref+f,kod)
   }
   const dane=sprawdz({...m,files,build},{...m,build})

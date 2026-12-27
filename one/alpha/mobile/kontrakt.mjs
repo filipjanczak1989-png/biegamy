@@ -50,3 +50,13 @@ export async function zweryfikuj(m,pobierz){
   }
   await Promise.all(Array.from({length:5},kolejny))
 }
+
+// Ochrona kontroli w otwartej karcie C. Nie zastępuje rejestru wydań operatora.
+export function kolejnosc(m,store){
+  if(!m.sha)return
+  const key='one-alpha-kolejnosc'
+  const ostatni=JSON.parse(store.getItem(key)||'null')
+  if(ostatni&&(m.sequence<ostatni.sequence||m.sequence===ostatni.sequence&&m.build!==ostatni.build))
+    throw Error('Serwer zwrócił starszy zestaw. Sprawdź kanał aktualizacji.')
+  store.setItem(key,JSON.stringify({sequence:m.sequence,build:m.build}))
+}

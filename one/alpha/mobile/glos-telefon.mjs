@@ -1,0 +1,80 @@
+// Kontrakt Voice PL. Nie otwiera mikrofonu, nie pobiera modeli i nie wysyła tekstu.
+export function glosPL(lista){
+  return lista.find(g=>g.localService===true&&/^pl(-PL)?$/i.test(g.lang)&&g.voiceURI)
+}
+export async function stanPL(w){
+  const S=w.SpeechRecognition||w.webkitSpeechRecognition
+  let offline='niepotwierdzone'
+  if(S?.available&&S.prototype&&'processLocally' in S.prototype){
+    try{
+      const wynik=await S.available({langs:['pl-PL'],processLocally:true})
+      if(wynik==='available')offline='pakiet zgłoszony, wymaga próby bez sieci'
+      if(['downloadable','downloading','unavailable'].includes(wynik))offline='brak gotowego pakietu'
+    }catch{}
+  }
+  return {offline,mikrofon:false,chmura:false,lektor:!!glosPL(w.speechSynthesis?.getVoices?.()??[])}
+}
+export function zamontuj({miejsce,pole,rozmowa,signal,ustawStan}){
+  if(signal.aborted||self!==top||!isSecureContext)return
+  const syn=window.speechSynthesis
+  const box=document.createElement('details')
+  box.innerHTML=`<summary>Głos na urządzeniu</summary>
+    <p>Mikrofon aplikacji jest wyłączony. Dyktowanie klawiaturą zależy od systemu i może korzystać z sieci. Do prywatnych treści użyj tekstu.</p>
+    <p role="status">Rozpoznawanie PL i odczyt wymagają osobnego sprawdzenia.</p>
+    <button type="button">Sprawdź możliwości</button>
+    <button type="button" disabled>Próba głosu PL</button>
+    <button type="button" disabled>Czytaj odpowiedź</button>
+    <button type="button" disabled>Zatrzymaj</button>
+    <button type="button">Wpisz pytanie</button>`
+  miejsce.append(box)
+  const [test,proba,czytaj,stop,pisz]=box.querySelectorAll('button')
+  const opis=box.querySelector('p[role=status]')
+  let trwa=null,sprawdzony=''
+  pisz.onclick=()=>pole.focus()
+  test.onclick=async()=>{
+    const s=await stanPL(window)
+    if(signal.aborted)return
+    opis.textContent='Offline PL · '+s.offline+'. '+(s.lektor?'Sprawdź krótki odczyt na głos.':'Brak lokalnego głosu PL. Pozostaje tekst.')
+    proba.disabled=!s.lektor
+  }
+  function koniec(stan=''){
+    trwa=null
+    ustawStan(stan)
+    stop.disabled=true
+    window.dispatchEvent(new CustomEvent('one-alpha-praca',{detail:{typ:'glos',aktywna:false}}))
+  }
+  const przerwij=()=>{if(trwa){koniec('przerwano');syn.cancel()}}
+  function mow(tekst,probny){
+    if(signal.aborted||document.hidden||trwa||!syn||syn.speaking||!tekst)return
+    const g=glosPL(syn.getVoices())
+    if(!g||(!probny&&g.voiceURI!==sprawdzony)){ustawStan('brak-glosu');return}
+    const u=new SpeechSynthesisUtterance(tekst.slice(0,1200))
+    u.voice=g
+    u.lang='pl-PL'
+    trwa=u
+    stop.disabled=false
+    ustawStan('odpowiadam')
+    window.dispatchEvent(new CustomEvent('one-alpha-praca',{detail:{typ:'glos',aktywna:true}}))
+    u.onend=()=>{
+      if(trwa!==u)return
+      koniec()
+      if(probny&&!document.hidden&&confirm('Czy słyszysz polski głos?')){
+        sprawdzony=g.voiceURI
+        czytaj.disabled=false
+        opis.textContent='Odczyt po Twoim kliknięciu. Zadbaj o prywatność otoczenia.'
+      }
+    }
+    u.onerror=()=>{if(trwa===u)koniec('brak-glosu')}
+    try{syn.speak(u)}catch{koniec('brak-glosu')}
+  }
+  proba.onclick=()=>mow('Dzień dobry, tu Wiesław. To próba głosu.',true)
+  czytaj.onclick=()=>{
+    const d=[...rozmowa.querySelectorAll('[data-kto=czeslaw]')].at(-1)
+    if(!d){opis.textContent='Poczekaj na odpowiedź Wiesława.';return}
+    mow([...d.querySelectorAll('p')].map(e=>e.textContent).join(' '),false)
+  }
+  stop.onclick=przerwij
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)przerwij()},{signal})
+  window.addEventListener('pagehide',przerwij,{signal})
+  signal.addEventListener('abort',()=>{przerwij();box.remove()},{once:true})
+}
