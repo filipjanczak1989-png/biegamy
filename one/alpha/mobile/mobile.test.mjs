@@ -50,3 +50,11 @@ test('Alpha nie przejmuje kart podczas instalacji i przepuszcza prywatne odpowie
   for(const method of ['GET','POST'])ev.fetch({request:{method,url:self.location.origin+path,mode:'cors'},respondWith:skip})
  }
 })
+test('kanał Git odrzuca utratę tożsamości i nieznaną migrację',()=>{
+ const database={read:'director-iii',write:'director-iii',migration:'none'}
+ const git={...a,database,sha:'a'.repeat(40)}
+ const nowy={...b,database,sha:'b'.repeat(40)}
+ assert.equal(sprawdz(nowy,git).sha,nowy.sha)
+ for(const m of [b,{...nowy,sha:'abc'},{...nowy,database:{...database,write:'v2'}},{...nowy,database:{...database,migration:'down'}}])
+   assert.throws(()=>sprawdz(m,git))
+})

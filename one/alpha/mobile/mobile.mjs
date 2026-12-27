@@ -2,7 +2,7 @@ import {sprawdz,zgodne,zweryfikuj} from './kontrakt.mjs'
 import {zainstalowana,mozeInstalowac,zainstaluj} from '/pwa.mjs'
 
 const meta=document.querySelector('meta[name="one-alpha"]')
-const current={version:meta.content,sequence:Number(meta.dataset.sequence),api:Number(meta.dataset.api),build:meta.dataset.build}
+const current={sha:meta.dataset.sha,version:meta.content,sequence:Number(meta.dataset.sequence),api:Number(meta.dataset.api),build:meta.dataset.build}
 const panel=document.createElement('details')
 panel.id='one-mobile'
 panel.innerHTML=`<summary><span>BiegaMy · ${current.version}</span><b>Aktualizacje</b></summary>
@@ -25,6 +25,7 @@ let oferta,sprawdzam=false,wgrywam=false,odlozona='',ryzyko='',glos
 const opis=()=>{
   const wypisz=s=>s?'tak':'brak'
   el('#a-info').textContent='Wydanie '+current.build.slice(0,12)+' · API '+current.api+' · bezpieczny kontekst '+wypisz(isSecureContext)+' · service worker '+wypisz(navigator.serviceWorker?.controller)+' · tryb aplikacji '+wypisz(zainstalowana())+' · sieć '+(online()?'dostępna według systemu':'offline')+'.'
+  if(current.sha)el('#a-info').textContent+=' Git '+current.sha+' · baza Director III · wydanie testowe.'
   el('#a-install').textContent=zainstalowana()?'BiegaMy działa jako aplikacja.':'Android · menu Chrome → Zainstaluj aplikację. iPhone · Safari → Udostępnij → Do ekranu początkowego.'
   el('#a-add').hidden=zainstalowana()||!mozeInstalowac()
 }
@@ -125,7 +126,7 @@ apply.onclick=async()=>{
     // Nie zapisujemy dokumentu. Stary HTML, nawet przy poprawnych JS/CSS, blokuje przejście.
     const html=await pobierz(location.pathname==='/genesis'?'/genesis':'/')
     const tekst=await html.text()
-    if(!html.ok||!tekst.includes('data-build="'+m.build+'"')||!tekst.includes('/alpha/v/'+m.build+'/mobile.mjs'))
+    if(!html.ok||m.sha&&!tekst.includes('data-sha="'+m.sha+'"')||!tekst.includes('data-build="'+m.build+'"')||!tekst.includes('/alpha/v/'+m.build+'/mobile.mjs'))
       throw Error('Nieaktualna strona startowa. Spróbuj ponownie.')
     const koniec=await wydanie()
     if(JSON.stringify(koniec)!==JSON.stringify(m))throw Error('Wydanie zmieniło się. Sprawdź ponownie.')
@@ -150,3 +151,17 @@ window.visualViewport?.addEventListener('resize',()=>{
     f.scrollIntoView({block:'center'})
 })
 kontrola()
+
+// Jedna jawna preferencja urządzenia. Bez identyfikatora osoby i bez danych treningu.
+const motyw=document.getElementById('ds-jasny')
+if(motyw&&current.sha){
+  const klucz='one-alpha-wyglad'
+  try{
+    const zapis=localStorage.getItem(klucz)
+    if(zapis){motyw.checked=zapis==='jasny';sessionStorage.setItem('one.design.motyw',zapis)}
+  }catch{}
+  motyw.addEventListener('change',()=>{
+    try{localStorage.setItem(klucz,motyw.checked?'jasny':'ciemny')}
+    catch{stan.textContent='Wygląd zmieniono tylko na teraz. Brak miejsca lub dostępu do pamięci.'}
+  })
+}

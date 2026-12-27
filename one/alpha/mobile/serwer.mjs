@@ -71,7 +71,7 @@ function przygotuj(m,{pliki,skladnik,moduly,tresc,publicznie,app,katalog}){
       .replace('<title>',`<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="BiegaMy">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="one-alpha" content="${m.version}" data-api="${m.api}" data-sequence="${m.sequence}" data-build="${build}">
+<meta name="one-alpha" content="${m.version}" data-api="${m.api}" data-sequence="${m.sequence}" data-sha="${m.sha??''}" data-build="${build}">
 <link rel="stylesheet" href="/mobile.css">
 <script type="module" src="/mobile.mjs"></script>
 <title>`).replace(/(src|href)="(\/[^"]+)"/g,(all,k,url)=>files[url]?

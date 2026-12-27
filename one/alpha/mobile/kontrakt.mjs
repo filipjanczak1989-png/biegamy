@@ -9,7 +9,15 @@ export function zatwierdzone(m){
     m.changes.some(v=>typeof v!=='string'||!v.trim()||v.length>220)||
     (m.rollback!==undefined&&typeof m.rollback!=='boolean'))throw Error('Nieprawidłowe lub niezatwierdzone wydanie.')
   const {schema,channel,version,sequence,api,minClient,maxClient,changes,approved,rollback=false}=m
-  return {schema,channel,version,sequence,api,minClient,maxClient,changes,approved,rollback}
+  const opis={schema,channel,version,sequence,api,minClient,maxClient,changes,approved,rollback}
+  if(m.sha!==undefined||m.database!==undefined){
+    const d=m.database
+    if(typeof m.sha!=='string'||!/^[a-f0-9]{40}$/.test(m.sha)||d?.read!=='director-iii'||d.write!==d.read||d.migration!=='none')
+      throw Error('Nieznany kod Git lub niezgodna baza. Nie zmieniono wydania.')
+    opis.sha=m.sha
+    opis.database={read:d.read,write:d.write,migration:d.migration}
+  }
+  return opis
 }
 export const zgodne=(m,api)=>api>=m.minClient&&api<=m.maxClient
 export function sprawdz(m,current){
@@ -19,6 +27,7 @@ export function sprawdz(m,current){
     Object.keys(m.files).length>600||
     Object.entries(m.files).some(([p,h])=>p!=='/postac/rysunek.html'&&!/^\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(?:css|mjs|js)$/.test(p)||typeof h!=='string'||!hex.test(h)))
     throw Error('Niepełny wykaz składników.')
+  if(current.sha&&(!dane.sha||m.sequence===current.sequence&&m.sha!==current.sha))throw Error('Niezgodny identyfikator Git.')
   if(!zgodne(m,m.api))throw Error('Wydanie nie pasuje do API.')
   if(m.sequence<current.sequence||m.sequence===current.sequence&&m.build!==current.build)
     throw Error('Niespójna kolejność wydań. Sprawdź serwer.')

@@ -1,0 +1,6 @@
+{
+  "schema": 1, "channel": "personal-alpha", "approved": true,
+  "version": "1.0.0", "sequence": 1, "api": 1, "minClient": 1, "maxClient": 1,
+  "database": {"read": "director-iii", "write": "director-iii", "migration": "none"},
+  "changes": ["Test A · identyfikacja wydania Git i zapamiętanie wyglądu na tym urządzeniu."]
+}
