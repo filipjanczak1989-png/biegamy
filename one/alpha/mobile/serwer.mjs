@@ -1,4 +1,4 @@
-import {join} from 'node:path'
+import {join,posix} from 'node:path'
 import {createHash} from 'node:crypto'
 import {readFileSync} from 'node:fs'
 import {zatwierdzone,sprawdz,zgodne} from './kontrakt.mjs'
@@ -72,8 +72,12 @@ function przygotuj(m,{pliki,skladnik,moduly,tresc,publicznie,app,katalog}){
   for(const [f,v] of raw){
     // Nie modyfikuj literałów używanych do sprawdzania manifestu ani tekstów interfejsu.
     const wzor=f.endsWith('.css')?/((?:url\(\s*|@import\s+)["']?)(\/[\w./-]+\.css)(?=["')])/g:
-      /((?:\bfrom\s*|\bimport\s*|\b(?:import|fetch)\s*\(\s*)["'\x60])(\/[\w./-]+\.(?:mjs|js|css|html))(?=["'\x60])/g
-    const kod=f.startsWith('/postac/')?v:pakiet?pakiet.contents[f]:v.replace(wzor,(all,q,url)=>raw.has(url)?q+pref+url:all)
+      /((?:\bfrom\s*|\bimport\s*|\b(?:import|fetch)\s*\(\s*)["'\x60])((?:\.\.?\/|\/)[\w./-]+\.(?:mjs|js|css|html))(?=["'\x60])/g
+    const kod=f.startsWith('/postac/')?v:pakiet?pakiet.contents[f]:v.replace(wzor,(all,q,url)=>{
+      // ../js z modułu w korzeniu nie może uciec ponad /alpha/v/{build}/.
+      const adres=posix.resolve(posix.dirname(f),url)
+      return raw.has(adres)?q+pref+adres:all
+    })
     files[f]=hash(kod)
     if(pakiet&&files[f]!==pakiet.release.files[f])throw Error('Niespójny pakiet')
     zasoby.set(pref+f,kod)

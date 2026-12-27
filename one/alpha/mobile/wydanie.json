@@ -1,6 +1,6 @@
 {
   "schema": 1, "channel": "personal-alpha", "approved": true,
-  "version": "1.0.2", "sequence": 3, "api": 1, "minClient": 1, "maxClient": 1,
+  "version": "1.0.0", "sequence": 1, "api": 1, "minClient": 1, "maxClient": 1,
   "database": {"read": "director-iii", "write": "director-iii", "migration": "none"},
-  "changes": ["Test C · weryfikacja pakietów Git na wspólnym API.", "Kontrola lokalnej mowy i ochrona przed cofnięciem wersji na urządzeniu."]
+  "changes": ["Test Git A · zabezpieczenie importów Wiesława i żywienia.", "Szyfrowana kopia wpisu na tym urządzeniu."]
 }

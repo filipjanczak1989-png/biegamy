@@ -2,14 +2,7 @@
 
 Gałąź codex/one-alpha-mobile, wyłącznie laboratorium Director. Tożsamość wersji z pliku wydanie.json uzupełnia przy uruchomieniu start-git.mjs. Stary egzamin.py bada warianty jednego commitu. Do odbioru między wydaniami służy osobny pakiet Stanowisko z kopiami Git i próbami Playwright.
 
-| Wersja | SHA źródła | Zmiana |
-|---|---|---|
-| A 1.0.0 | ccc26bc6492629102e46b06c006058515df03911 | Identyfikacja klienta i trwały motyw profilu |
-| B 1.0.1 | 5582146885e3f6e00339c2d8d6b0404c67ad31f2 | Porównanie wersji, ochrona formularza biegu |
-| C 1.0.2 | 8c900171b0430738111e4053f6c24bf13cff017e | Kontrola kolejności i sum pakietu Git, adapter telefonu |
-| B 1.0.1 | 5582146885e3f6e00339c2d8d6b0404c67ad31f2 | Zatwierdzony w próbie powrót, sekwencja 4 |
-
-Każdy checkout da się sprawdzić osobno po odtworzeniu zależności One. Użyj `node one/alpha/mobile/start-git.mjs PEŁNY_SHA KATALOG_TESTOWY` na czystej kopii z Node 24 i Git. Tylko dla B dodatkowy argument powrot uruchamia sekwencję 4. Domyślny adres pozostaje lokalny. Nie przekazuj katalogu danych użytkownika. Laboratorium zawiera demonstracyjny wybór osoby.
+Pierwszy zestaw zastąpiono po wykryciu błędu rozwiązywania ścieżek w module żywienia. Pełne SHA właściwej serii są w plikach A.sha, B.sha i C.sha oraz w manifestach stanowiska. Użyj świeżego, odizolowanego profilu próby. Nie cofaj sekwencji w istniejącym kanale.
 
 ## Publikacja bez przerwania pracy
 
