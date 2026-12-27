@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from subprocess import Popen, PIPE, STDOUT
 from zoneinfo import ZoneInfo
-from playwright.sync_api import sync_playwright, expect
+from playwright.sync_api import sync_playwright, expect, TimeoutError as Limit
 import json, os, re, subprocess, sys, tempfile
 
 GLOWNY = Path(__file__).resolve().parents[2]
@@ -31,8 +31,12 @@ def biegnij(p, gra, metry, ile=120):
     plotno, slad, wznowien = gra.locator('canvas'), [], 0
     for i in range(ile):
         p.wait_for_timeout(500)
-        m = liczba(gra.locator('#metry').inner_text())
-        stan = plotno.evaluate("c => [c.dataset.pauza ?? '', Number(c.dataset.opoznienie ?? 0)]")
+        try:
+            m = liczba(gra.locator('#metry').inner_text())
+            stan = plotno.evaluate("c => [c.dataset.pauza ?? '', Number(c.dataset.opoznienie ?? 0)]")
+        except Limit:
+            # Cisza ma dwa różne powody: One zamknęło World albo ramka przestała odpowiadać. Sam limit czasu ich nie rozróżnia.
+            raise AssertionError('World przestał odpowiadać: ' + json.dumps({'ramek': p.locator('iframe[title=World]').count(), 'ekran': p.locator('main').get_attribute('data-ekran'), 'One': p.locator('body').inner_text()[:300], 'slad': slad[-20:]}, ensure_ascii=False)) from None
         slad.append((round((i + 1) * .5, 1), m, *stan))
         if m >= metry:
             return {'metry': m, 'sekund': slad[-1][0], 'wznowien': wznowien}
@@ -141,9 +145,11 @@ def ten_sam_tydzien(p):
     dzis(p)
     km, plan = liczba(kafel(p, 'Cel tygodnia').split('\n')[1]), re.search(r'(\d+)\s*z\s*(\d+)', kafel(p, 'Plan tygodnia'), re.I).groups()
     tsb, ulica = re.search(r'([+-]?[\d,]+)\s*TSB', kafel(p, 'Forma'), re.I).group(1), re.search(r'(\d+)% drogi', p.locator('[data-drzwi=miasto]').inner_text())
-    dziennik = re.search(r'Bieganie\s*·\s*(\d+)\s*·\s*([\d,]+) km\s*·\s*([\d:]+)', otworz(p, 'Dziennik treningów'))
-    biegow, czas = int(dziennik.group(1)), dziennik.group(3)
-    assert liczba(dziennik.group(2)) == km, ('dziennik', dziennik.groups(), km)
+    w_dzienniku = otworz(p, 'Dziennik treningów').split('Dodaj bieg ręcznie')[0]
+    dziennik = re.search(r'Bieganie\s*·\s*(\d+)\s*·\s*([\d,]+) km\s*·\s*([\d:]+)', w_dzienniku)
+    # W poniedziałek i we wtorek tydzień bywa jeszcze bez biegu. Wtedy każdy ekran ma to powiedzieć tak samo.
+    biegow, czas = (int(dziennik.group(1)), dziennik.group(3)) if dziennik else (0, '0:00')
+    assert (liczba(dziennik.group(2)) if dziennik else 0) == km, ('dziennik', w_dzienniku[-300:], km)
     cele = re.search(r'Tydzień od [^\n]+\n+([\d,]+) km · ([\d:]+)', otworz(p, 'Cele'))
     assert (liczba(cele.group(1)), cele.group(2)) == (km, czas), ('cele', cele.groups(), km, czas)
     otworz(p, 'Plan i wykonanie')
@@ -155,15 +161,17 @@ def ten_sam_tydzien(p):
         miasto = re.search(r'· (\d+)%', otworz(p, 'Miasto Dobra')).group(1)
         assert miasto == ulica.group(1), ('ulica', miasto, ulica.group(1))
     otworz(p, 'Wiesław')
-    odpowiedz = re.search(r'masz (\d+) bieg\w*, razem ([\d,]+) km', pytaj(p, 'Ile przebiegłem w tym tygodniu?'))
-    assert odpowiedz and int(odpowiedz.group(1)) == biegow and abs(liczba(odpowiedz.group(2)) - km) <= .051, ('Wiesław', odpowiedz and odpowiedz.groups(), biegow, km)
+    mowi = pytaj(p, 'Ile przebiegłem w tym tygodniu?')
+    odpowiedz = re.search(r'masz (\d+) bieg\w*, razem ([\d,]+) km', mowi)
+    assert odpowiedz and int(odpowiedz.group(1)) == biegow and abs(liczba(odpowiedz.group(2)) - km) <= .051 if biegow else 'nie masz jeszcze biegu' in mowi, ('Wiesław', mowi, biegow, km)
     return {'km': km, 'czas': czas, 'biegow': biegow, 'plan': plan}
 
 def oczami_trenera(p, osoba, w):
     otworz(p, 'Zespół')
     karta = p.locator('section[data-osoba]').filter(has_text=osoba).first.inner_text()
-    bieg = re.search(r'Bieganie[\s\S]*?wykonano · (\d+) trening\w* · ([\d,]+) km i ([\d:]+)', karta)
-    assert bieg and (int(bieg.group(1)), liczba(bieg.group(2)), bieg.group(3)) == (w['biegow'], w['km'], w['czas']), ('karta trenera', osoba, bieg and bieg.groups(), w)
+    bieganie = karta.split('Bieganie')[1].split('Pozostałe')[0]
+    bieg = re.search(r'wykonano · (\d+) trening\w* · ([\d,]+) km i ([\d:]+)', bieganie)
+    assert ((int(bieg.group(1)), liczba(bieg.group(2)), bieg.group(3)) if bieg else (0, 0, '0:00' if 'wykonano · brak wpisów' in bieganie else None)) == (w['biegow'], w['km'], w['czas']), ('karta trenera', osoba, bieganie, w)
     assert re.search(r'Plan tygodnia · wykonane (\d+) z (\d+)', karta).groups() == w['plan'], (karta, w)
 
 def konto(p, karta=None):
@@ -592,7 +600,8 @@ def historia(b, serwer):
     klik(t, 'Zapytaj Wiesława o zawodnika')
     odp = pytaj(t, 'Przeanalizuj ostatni bieg')
     assert '6,2 km' in odp and '34:00' in odp, odp
-    dlugi = next(j for j in plan_osoby(a) if j['typ'] == 'Długi bieg' and j['stan'] == 'zaplanowany')
+    # Długi bieg, który dopiero przed nią. W niedzielę stoi w planie także dziś, a dzisiejszy bieg Ani po skróceniu planu już by go wypełnił.
+    dlugi = next(j for j in plan_osoby(a) if j['typ'] == 'Długi bieg' and j['stan'] == 'zaplanowany' and j['data'] > str(teraz.date()))
     cel = 9500 if dlugi['metry'] != 9500 else 9000
     slowa = str(cel / 1000).replace('.', ',')
     slowa = slowa.removesuffix(',0')
@@ -612,7 +621,8 @@ def historia(b, serwer):
     po = next(j for j in plan_osoby(a) if j['id'] == dlugi['id'])
     assert (po['metry'], po['data'], po['typ']) == (cel, dlugi['data'], 'Długi bieg'), po
     otworz(a, 'Wiesław')
-    odp = pytaj(a, 'Kiedy mam długi bieg?')
+    pytanie = 'Co mam w planie ' + str(kiedy.day) + ' ' + ('stycznia lutego marca kwietnia maja czerwca lipca sierpnia września października listopada grudnia'.split()[kiedy.month - 1]) + '?'
+    odp = pytaj(a, pytanie)
     assert slowa + ' km' in odp, odp
     krok('13-15', 'trener widzi trening, zmiana zatwierdzona i jest w planie Ani:', dlugi['metry'], '->', cel, 'm')
 
@@ -660,22 +670,27 @@ def historia(b, serwer):
     krok('16-17', 'jedno miejsce na', grafik['nazwa'], grafik['data'], '· widzi je recepcja, trener i Ania')
 
     # 18. Nagły koniec serwera i start na tych samych danych.
-    przed, przed_tydzien = stan_calosci(a, t, r, grafik['id']), tydzien
-    adres = url
-    for p in (a, t, r):
-        p.context.close()
-    serwer.zabij()
-    serwer.postaw()
-    a, t, r = okno(b), okno(b), okno(b)
-    wejdz(a, 'Ania Jarzębina')
-    wejdz(t, 'Filip', 'Trener')
-    wejdz(r, 'Rita Wrona')
-    po = stan_calosci(a, t, r, grafik['id'])
+    # Forma i kalendarz liczą się na dziś. Gdy w trakcie minie północ, porównanie nic nie mówi o restarcie, więc robimy je jeszcze raz, już tego samego dnia.
+    dzisiaj = lambda: datetime.now(ZoneInfo('Europe/Warsaw')).date()
+    while True:
+        dzien = dzisiaj()
+        przed, przed_tydzien = stan_calosci(a, t, r, grafik['id']), ten_sam_tydzien(a)
+        for p in (a, t, r):
+            p.context.close()
+        serwer.zabij()
+        serwer.postaw()
+        a, t, r = okno(b), okno(b), okno(b)
+        wejdz(a, 'Ania Jarzębina')
+        wejdz(t, 'Filip', 'Trener')
+        wejdz(r, 'Rita Wrona')
+        po, po_tydzien = stan_calosci(a, t, r, grafik['id']), ten_sam_tydzien(a)
+        if dzisiaj() == dzien:
+            break
     for k in przed:
         assert przed[k] == po[k], ('po restarcie inne: ' + k, przed[k], po[k])
-    assert ten_sam_tydzien(a) == przed_tydzien, 'tydzień po restarcie'
+    assert po_tydzien == przed_tydzien, 'tydzień po restarcie'
     otworz(a, 'Wiesław')
-    expect(a.locator('main')).to_contain_text('Kiedy mam długi bieg?')
+    expect(a.locator('main')).to_contain_text(pytanie)
     o_grze = pytaj(a, 'Jak mi poszło w World?')
     assert '800 m wirtualnie' in o_grze and str(punkty) in o_grze, o_grze
     krok('18', 'po nagłym końcu i nowym starcie wszystko jest takie samo ·', len(przed), 'zestawień')

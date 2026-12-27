@@ -267,7 +267,11 @@ należy do człowieka w World.
 - Rola i kontekst rozstrzygają, które działanie w ogóle istnieje: zawodnik nie ma działań trenera ani studia, trener zleca trening
   tylko w rozmowie o wskazanym zawodniku.
 - Gdy brakuje parametru, Wiesław nie zgaduje: mówi, czego brakuje, i podaje wzór zdania. Dwie jednostki w dniu to pytanie, nie wybór.
-- Data to zapis RRRR-MM-DD, „dziś”, „jutro”, „pojutrze” albo najbliższy taki dzień tygodnia po dzisiejszym. Nic w przeszłość.
+- Dzień to „dziś”, „jutro”, „pojutrze”, dzień tygodnia (najbliższy po dzisiejszym, także „w pt”), „w przyszły piątek”, „za trzy dni”, „za tydzień”,
+  data słowami („3 stycznia”), cyframi („3.01”, „3.1.2027”) albo RRRR-MM-DD. „W tym tygodniu”, „w przyszłym tygodniu” i „w weekend” zawężają
+  wybór do tych dni. Data bez roku to najbliższa taka, a gdy minęła ponad miesiąc temu, przyszłoroczna. Nic w przeszłość.
+- Słowo o dniu, którego Wiesław nie rozumie, nigdy nie jest pomijane. „W styczniu”, „31 lutego”, dwa dni naraz, „w każdy wtorek” i „w sobotę
+  3 stycznia”, gdy to niedziela, kończą się pytaniem. To samo z „drugim długim biegiem” i z dwoma treningami w jednym zdaniu.
 - Konsekwencje to rachunek z planu i z liczb One. Hipoteza o dwóch mocnych dniach z rzędu nie jest oceną zdrowia.
 
 **Sprawdzone.** `czeslaw-dzialania.test.mjs` (8 prób: prawdziwy serwer dla zawodnika, trenera i studia, reguły na podanych odczytach,

@@ -80,7 +80,13 @@ const lista=[
   ['lustro.mjs',"if(s.etap!=='seria'||s.pewnosc===100)return s","if(s.etap!=='seria')return s",SI],
   ['wieslaw.mjs',"wymagaj(b-a<=NAJDLUZEJ,400,","wymagaj(true,400,",WI],
   ['kreator.mjs',"wymagaj(q.lokalizacje.length===1||k.ma('multi'),403","wymagaj(true,403",KR],
-  ['kreator.mjs',"if(q.sprawdz)throw COFNIJ","",KR]
+  ['kreator.mjs',"if(q.sprawdz)throw COFNIJ","",KR],
+  ['asystent.mjs',"(slowa.length?l.filter(pasuje):q.dzien?l:[])","(slowa.length&&l.some(pasuje)?l.filter(pasuje):q.dzien?l:[])",CZ],
+  ['asystent.mjs',".filter(z=>!q.od||z.godzina===q.od)","",CZ],
+  ['../czeslaw/dzialania.mjs',"])()\\b(?! ?(?:min|godz|tyg|dni))/)","])()\\b/)",CZ],
+  ['../czeslaw/dzialania.mjs',"??bez.match(/\\b(?:o|na|od) (?:godz","??t.match(/\\b(?:o|na|od) (?:godz",CZ],
+  ['../czeslaw/dzialania.mjs',"doKonca>0?doKonca:30","30",CZ],
+  ['../czeslaw/dzialania.mjs',".replace(POZA_NAZWA,' ')","",CZ]
 ]
 samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 const [cz,ile]=/^\d+\/\d+$/.test(process.argv[2]??'')?process.argv[2].split('/').map(Number):[1,1]

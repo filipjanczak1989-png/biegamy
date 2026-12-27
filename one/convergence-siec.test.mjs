@@ -1,6 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import http from 'node:http'
+import net from 'node:net'
 import {once} from 'node:events'
 import {existsSync,readFileSync,writeFileSync,chmodSync,mkdtempSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
@@ -48,8 +49,9 @@ test('każdy moduł, który ładują ekrany, jest podawany: samo One i wspólna 
   assert.ok(bez.has('/heritage/ciaglosc.mjs')&&wspolna.has('/heritage/wspolny.mjs')&&wspolna.size>bez.size,'próba naprawdę doszła do ekranów')
 })
 
-test('pośrednik izolacji blokuje i zapisuje każde żądanie, CONNECT i zwykłe',async()=>{
+test('pośrednik izolacji blokuje i zapisuje każde żądanie, CONNECT i zwykłe',async t=>{
   const p=await posrednik()
+  t.after(()=>p.zamknij())
   const zapytaj=(opcje)=>new Promise(ok=>{
     const r=http.request({host:'127.0.0.1',port:p.port,...opcje})
     r.on('response',res=>{res.resume();ok(res.statusCode)})
@@ -60,7 +62,27 @@ test('pośrednik izolacji blokuje i zapisuje każde żądanie, CONNECT i zwykłe
   assert.equal(await zapytaj({method:'GET',path:'http://przyklad.test/dane?x=1'}),403)
   assert.equal(await zapytaj({method:'CONNECT',path:'afqojgkaveykxbltxzwm.supabase.co:443'}),403)
   assert.deepEqual(p.zadania,[{metoda:'GET',host:'przyklad.test'},{metoda:'CONNECT',host:'afqojgkaveykxbltxzwm.supabase.co'}])
-  await p.zamknij()
+})
+
+test('przeglądarka, która zrywa połączenie z pośrednikiem, nie kończy całego odbioru',async t=>{
+  const p=await posrednik(),polacz=async()=>{
+    const s=net.connect(p.port,'127.0.0.1')
+    await once(s,'connect')
+    s.write('CONNECT accounts.google.com:443 HTTP/1.1\r\nHost: accounts.google.com\r\n\r\n')
+    return s
+  }
+  t.after(()=>p.zamknij())
+  for(let i=0;i<20;i++){
+    const s=await polacz()
+    if(i%2)await once(s,'data')
+    s.resetAndDestroy()
+  }
+  await new Promise(r=>setTimeout(r,100))
+  // Połączenie zerwane w chwili zapisu może zginąć, zanim system odda je serwerowi (tak robi Windows). Zapisane są na pewno te, na które przyszła odpowiedź.
+  assert.ok(p.zadania.length>=10&&p.zadania.length<=20,String(p.zadania.length))
+  const s=await polacz()
+  assert.match(String((await once(s,'data'))[0]),/^HTTP\/1\.1 403/,'po dwudziestu zerwanych połączeniach pośrednik odpowiada następnemu')
+  s.destroy()
 })
 
 test('klasyfikacja hostów: produkcja i CDN są nieoczekiwane, lista dozwolonych jest jawna',()=>{
@@ -80,6 +102,7 @@ test('polecenie pod izolacją: ruch na zewnątrz jest odnotowany, lokalny omija 
   t.after(()=>{lokalny.close();rmSync(dir,{recursive:true,force:true})})
   // Atrapa przeglądarki: pobiera adres lokalny bezpośrednio, a zewnętrzny przez wskazanego pośrednika.
   writeFileSync(join(dir,'klient.cjs'),`const http=require('node:http')
+    if(process.argv.includes('--no-sandbox')!==(process.getuid()===0))process.exit(7)
     const p=process.argv.find(a=>a.startsWith('--proxy-server=')).split(':').at(-1),lok=process.argv.at(-1)
     http.get('http://127.0.0.1:'+lok+'/',r=>{r.resume()
       const q=http.request({host:'127.0.0.1',port:p,method:'CONNECT',path:'cdn.jsdelivr.net:443'})
@@ -94,6 +117,11 @@ test('polecenie pod izolacją: ruch na zewnątrz jest odnotowany, lokalny omija 
   const poNazwie=await izolowane(['sh','-c','chromium '+lokalny.address().port],{chrome:atrapa})
   assert.equal(poNazwie.kod,0)
   assert.deepEqual(poNazwie.nieoczekiwane,[{host:'cdn.jsdelivr.net',ile:1,rodzaj:'nieoczekiwany'}])
+  // Próba w Pythonie, która wczytuje sąsiedni skrypt, niczego nie zostawia w badanej kopii.
+  writeFileSync(join(dir,'sasiad.py'),'x=1\n')
+  writeFileSync(join(dir,'proba.py'),'import sasiad\n')
+  assert.equal((await izolowane(['python3',join(dir,'proba.py')],{chrome:atrapa})).kod,0)
+  assert.ok(!existsSync(join(dir,'__pycache__')))
 })
 
 test('lista prób pod izolacją obejmuje One, Heritage i Control Center',()=>{
@@ -134,4 +162,19 @@ test('zawieszona próba kończy się błędem po limicie razem z procesami potom
   assert.deepEqual([ok.kod,ok.przerwana],[0,false])
   for(let i=0;i<40&&zyje();i++)await new Promise(r=>setTimeout(r,50))
   assert.equal(zyje(),false)
+})
+
+test('izolacja zamyka także przeglądarkę oddzieloną przez Playwright od grupy próby',{skip:tylkoLinux},async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'osobna-grupa-'))
+  t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  const browser=join(dir,'test.sh'),gotowy=join(dir,'jest'),zamkniety=join(dir,'stop')
+  writeFileSync(browser,`#!/bin/sh
+trap 'touch "${zamkniety}"; exit 0' TERM
+touch "${gotowy}"
+for i in $(seq 1 200);do sleep 0.05;done
+`,{mode:0o700})
+  const w=await izolowane(['sh','-c',`setsid "$BM_CHROMIUM" </dev/null >/dev/null 2>&1 & while ! test -f "${gotowy}";do sleep 0.05;done`],{chrome:browser,limit:5000})
+  assert.equal(w.kod,0)
+  for(let i=0;i<40&&!existsSync(zamkniety);i++)await new Promise(r=>setTimeout(r,50))
+  assert.ok(existsSync(zamkniety))
 })

@@ -221,8 +221,12 @@ def raport(a):
         klik(a, 'Pobierz tygodnie (CSV)')
     tresc = Path(pobrany.value.path()).read_text(encoding='utf-8')
     assert tresc.startswith('\ufeffOd;Do;Biegi') and len(tresc.splitlines()) >= 5, tresc[:200]
+    okres = rozwin(a, 'Miesiąc, sezon i zmiana wielu treningów')
+    # Plan zaczyna się jutro, więc ostatniego dnia miesiąca cały miesiąc nie ma go wcale. Dwa tygodnie od poniedziałku mają go zawsze.
+    wybor(okres, 'Okres kalendarza').select_option('dwa')
+    expect(okres.locator('h3').first).to_contain_text('Dwa tygodnie')
     with a.expect_download() as pobrany:
-        klik(a, 'Pobierz plan (CSV)', rozwin(a, 'Miesiąc, sezon i zmiana wielu treningów'))
+        klik(a, 'Pobierz plan (CSV)', okres)
     assert 'Dzień;Rodzaj;Odmiana' in Path(pobrany.value.path()).read_text(encoding='utf-8')
     a.evaluate('window.print=()=>{window.wydrukowano=1}')
     klik(a, 'Drukuj albo zapisz PDF')

@@ -1441,6 +1441,8 @@ async function kontrola(){
       przycisk(root,beta?'Zaloguj się':'Wybierz konto',wejscie)
       // Widok jest już pusty, więc gdy serwer wróci, strona może otworzyć się sama (convergence/pwa.mjs).
       if(brakSieci(e)||przerwa(e.message))dispatchEvent(new Event('one-przerwa'))
+      // Serwer nie zna już tej sesji, na przykład po nowym starcie. Zapamiętane logowanie wraca samo, tak jak po czynności, która tego nie wiedziała.
+      else if(e.message==='401')dispatchEvent(new Event('one-wygasla'))
     }
   }finally{trwaKontrola=false}
 }
