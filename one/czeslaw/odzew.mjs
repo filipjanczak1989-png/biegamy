@@ -29,7 +29,14 @@ export function rodzajOdzewu(tekst,opis=''){
 const OD_KIEDY=/^(?:(?:juz|tak|chyba|gdzies|jakos) )*(?:od (?:\w+|kilku dni|paru dni|\w+ (?:dnia|dni|tygodni|godzin|godziny|miesiecy|lat))|(?:\d+|dwa|trzy|kilka|pare) (?:dni|tygodni\w*|godzin\w*)|(?:drugi|trzeci) (?:dzien|tydzien))$/
 const PYTA=/\?|\b(?:co|kiedy|ile|jak\w*|czy|ktor\w+|gdzie|kto|dlaczego|czemu|pokaz|powiedz|opowiedz|podsumuj|sprawdz|przypomnij|dodaj|dopisz|wpisz|zaplanuj|zlec|przesun|przeloz|przenies|skroc|wydluz|usun|skasuj|odwolaj|zamien|zmien|ustaw|zapisz|zarezerwuj|zapamietaj)\b/
 export const pyta=tekst=>PYTA.test(plaski(String(tekst)))
-const O_TRENINGU=/\b(?:plan|tren|bieg|start|zawod|form|rekord|kilomet|km|interwal|rytm|wybiegan|dystans|temp|jutr|dzis|wczoraj|poniedzial|wtor|srod|czwart|piat|sobot|niedziel|tydzien|tygodn|sen|spal|jedzen|karnet|zajec|rezerw|studi|cel)/
+const O_TRENINGU=/\b(?:plan|tren|bieg|start|zawod|form|rekord|kilomet|km|interwal|rytm|wybiegan|dystans|temp|jutr|dzis|wczoraj|poniedzial|wtor|srod|czwart|piat|sobot|niedziel|tydzien|tygodn|sen|spal|jedzen|karnet|zajec|rezerw|studi|cel|pogod|buty|butow|czeka|odpowied|uwag|zespol)/
+// „Co mam robić?” po „boli mnie w klatce” dostawało plan na dziś. Zaraz po objawie to pytanie o objaw.
+const CO_ROBIC=/\bco (?:(?:ja|mam|teraz|dzis|dzisiaj|dalej|powinienem|powinnam|moge|trzeba|mozna|musze|z tym) )*z?robic\b|^(?:(?:i|no|to|a) )*co (?:teraz|dalej|z tym)\b/
+export const oObjaw=tekst=>CO_ROBIC.test(plaski(String(tekst)).trim())
+// Pytanie, na które żadna reguła nie ma odpowiedzi. Gdy pada w nim słowo o treningu, uczciwe jest „tego nie wiem”. Bez niego to dalszy ciąg objawu.
+export const oTreningu=tekst=>O_TRENINGU.test(plaski(String(tekst)))
+// Dołożenie treningu. Tuż po objawie z numerem 112 Wiesław go nie przygotuje.
+export const doklada=tekst=>/\b(?:dodaj|dopisz|wpisz|zaplanuj|dorzuc|wydluz|zwieksz)\w*\b.*(?:\b(?:trening|bieg|rozbiegani|wybiegani|interwal|rytm|fartlek|podbieg|progresj|dystans|kilometr)|\bkm\b)/.test(plaski(String(tekst)))
 // zycie: ktoś przed chwilą napisał, że nie chce żyć. Wtedy zwykłą odpowiedź dostaje tylko wyraźne pytanie o trening. „Nie wiem, co mam robić” nim nie jest.
 export const dalszyCiag=(tekst,zycie=false)=>{
   const t=plaski(String(tekst))

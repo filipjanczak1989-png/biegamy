@@ -45,7 +45,7 @@ const lista=[
   ["operacje-planu.mjs","if(reszta.co in SZTUK)wymagaj(","if(false)wymagaj(",OP],
   // Objaw zatrzymuje wysiłek bez warunku, a wspólny ekran każe się zatrzymać i nie mówi dlaczego.
   ["czeslaw/glos.mjs","  if(slyszane.length){","  if(false){",O],
-  ["czeslaw/glos.mjs","  if(NAGLE.test(t))return","  if(false)return",O],
+  ["czeslaw/glos.mjs","  if(NAGLE.test(t)||NIE_ODDYCHA(t))return","  if(false)return",O],
   ["czeslaw/glos.mjs","'Przerwij wysiłek teraz. '+co+","'Jeśli boli, przerwij wysiłek. '+co+",O],
   ["czeslaw/glos.mjs","const co=duza(spis(slyszane))+' to powód,","const co='To jest powód,",O],
   ["czeslaw/glos.mjs","\\b(?! (posz|idzie|szlo|wysz|wychodzi|sie bieg|bieg))","\\b",O],
@@ -270,9 +270,22 @@ const lista=[
   ["czeslaw/silnik.mjs","dalszyCiag(rozm.slowa??oryginal,nastroj.zycie>0&&osobista)","dalszyCiag(rozm.slowa??oryginal)",Z],
   ["czeslaw/odzew.mjs","||/\\bnie (?:wiem|moge|umiem|potrafie|dam|mam|chce|radze)\\b/.test(t):",":",Z],
   ["czeslaw/silnik.mjs","poKryzysie(k.rola!=='zawodnik')","poKryzysie()",Z],
-  ["czeslaw/silnik.mjs",":obok&&(nastroj.zycie>0||!pyta(oryginal))?poTym():{tresc:o.brak",":{tresc:o.brak",O],
+  ["czeslaw/silnik.mjs",":obok&&(nastroj.zycie>0||!pyta(oryginal)||poObjaw&&!oTreningu(oryginal))?poTym():{tresc:o.brak",":{tresc:o.brak",O],
   ["czeslaw/glos.mjs","  if(alarm)return trener?'Przerwijcie","  if(false)return trener?'Przerwijcie",O],
   ["czeslaw/silnik.mjs","ton:trudna?","ton:null&&trudna?",O],
+  ["czeslaw/silnik.mjs","||poObjaw&&(oObjaw(rozm.slowa??oryginal)||","||poObjaw&&(false||",O],
+  ["czeslaw/silnik.mjs","||osobista&&nastroj.alarm&&doklada(oryginal)","",O],
+  ["czeslaw/silnik.mjs","||nastroj.alarm===true&&nastroj.cisza>0,poObjaw=",",poObjaw=",O],
+  ["czeslaw/silnik.mjs","if(poObjaw&&nastroj.cialo&&q.osobowosc==='asystent'","if(false&&q.osobowosc==='asystent'",O],
+  ["czeslaw/silnik.mjs","...poBolu,","",O],
+  ["czeslaw/silnik.mjs","||poObjaw&&oObjaw(p)\n","\n",O],
+  ["czeslaw/odzew.mjs","export const oObjaw=tekst=>CO_ROBIC.test(","export const oObjaw=tekst=>/^co robic$/.test(",O],
+  ["czeslaw/silnik.mjs","        if(oJedzeniu)wczesna=poTym()","",O],
+  ["czeslaw/silnik.mjs","'kryzys','odzywianie','ciaza'].find(","'kryzys','ciaza'].find(",O],
+  ["czeslaw/silnik.mjs","Boolean(nastroj.cialo||nastroj.ton==='ciaza')","Boolean(nastroj.cialo)",O],
+  ["czeslaw/glos.mjs","/\\bnie oddycha\\b/.test(t)&&!","/\\bnie oddycha\\b/.test(t)||false&&!",O],
+  ["czeslaw/glos.mjs","||NIE_ODDYCHA(t))return {pilne",")return {pilne",O],
+  ["czeslaw/glos.mjs","  if(ton==='odzywianie')return","  if(false)return",O],
   ["czeslaw/rozmowa.mjs","|\\d{1,2} (?:stycznia|lutego","|X\\d{1,2} (?:stycznia|lutego",WA]
 ]
 // Poza listą: „powierzchnia==='one'” przy karcie w czeslaw-most.mjs. Przymiarka i tak powstaje tylko w tym oknie, więc to druga linia, której sama próba nie rozróżni.

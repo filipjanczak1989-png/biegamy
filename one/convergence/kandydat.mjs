@@ -15,7 +15,7 @@ import {fileURLToPath} from 'node:url'
 // commit gałęzi Cloud Lab, więc kontrola obejmuje każdy jej późniejszy stan.
 export const ZRODLA=[
   {nazwa:"Identity V",galaz:"codex/astra-biegamy-identity",sha:"b074d004c246dd66250c04da7d12c912afd22a98"},
-  {nazwa:"Poprawki po GC II, komplet",galaz:"codex/one-gc2-poprawki",sha:"cb3d40ce89ccea248354142bb0b0b565a111d999"},
+  {nazwa:"Poprawki po GC II, komplet",galaz:"codex/one-gc2-poprawki",sha:"b0464047b25eab918db4cf00892fc18c716dd40a"},
   {nazwa:"Poprawki po GC II",galaz:"codex/one-gc2-poprawki",sha:"b53c478724e3764693badb96754fb8bc6fa7998c"},
   {nazwa:"Mirror M4",galaz:"codex/human-performance-lab",sha:"71c6447b602d1566d2ee1da1bf76b42f46f8357d"},
   {nazwa:"Soul III",galaz:"codex/astra-biegamy-soul",sha:"9b6b0b3788b65d94b22d8aa36e54d83a9b1955ce"},

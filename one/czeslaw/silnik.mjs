@@ -21,10 +21,10 @@ import {pamiec} from './pamiec.mjs'
 import {odpowiedzZespolu,ostatnieWykonania} from './zespol.mjs'
 import {odpowiedzSportowa,tresc as trescCzesci,uloz} from './sport.mjs'
 import {rozpoznajDzialanie,dokoncz,dokancza,popraw,poprawia} from './dzialania.mjs'
-import {dalszyCiag,odzew,poPropozycji,poPytaniu,pyta,rodzajOdzewu} from './odzew.mjs'
+import {dalszyCiag,doklada,oObjaw,oTreningu,odzew,poPropozycji,poPytaniu,pyta,rodzajOdzewu} from './odzew.mjs'
 import {kiedyTrening,odpowiedzLokalna,komentarzWorld,pewne,plaski,poNiedzieli,pogodaDoBiegu,zasadaTreningu,odpowiedzStudia} from './lokalne.mjs'
 import {kryzys,poKryzysie} from './kryzys.mjs'
-import {O_OSOBIE,O_DWOJGU,O_NIEZNANEJ,grzecznosc,objawy,poObjawie,poTrudnej,odprawa,pogawedka,pozegnanie,powazna,SYGNALY_Z_TRESCI} from './glos.mjs'
+import {O_OSOBIE,O_DWOJGU,O_NIEZNANEJ,grzecznosc,objawy,poObjawie,poTrudnej,TO_ZE_W_PLANIE,odprawa,pogawedka,pozegnanie,powazna,SYGNALY_Z_TRESCI} from './glos.mjs'
 import {osobaZeZdania,dalejOTejOsobie,pytaONieznana} from './osoby.mjs'
 import {bezZastrzezenia,normalizuj,podziel,tematy,TEMATY} from './jezyk.mjs'
 import {stanyRozmow,dopelnij,watpliwosc} from './rozmowa.mjs'
@@ -245,6 +245,8 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       let pytanie=null
       const ziarno=k.konto+dzis+q.tekst
       let U=ustawienia(mojePref,nastroj.chwila),trudna=null,zBolu=false
+      // Jak długo trudne słowa są jeszcze „przed chwilą”: dwie wiadomości, a po objawie z numerem 112 i po niechęci do życia sześć.
+      const obok=nastroj.zycie>0||nastroj.cisza>=CISZA_PO_TRUDNEJ-1||nastroj.alarm===true&&nastroj.cisza>0,poObjaw=obok&&Boolean(nastroj.cialo||nastroj.ton==='ciaza')&&cel===null
       // Jedno pytanie przez wszystkie warstwy reguł. T: zdanie kanoniczne (jezyk.mjs). oryginal: słowa człowieka, dla nazw własnych i modelu.
       let ktx=null
       const jedna=async(T,oryginal,rozm)=>{
@@ -343,11 +345,15 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
           wczesna={tresc:oNiej.tresc,zrodlo:'brak',...(oNiej.odrzuc?{odrzucono:true}:rozm.swieze?.length||oNiej.dalej?{prosba:rozm.poprzednia}:{})}
         }
         // Zaraz po objawie i trudnej chwili krótkie słowo dostaje spokojną odpowiedź, a po słowach o niechęci do życia wraca droga do ludzi.
-        // W pamięci serwera zostaje tylko to, ile wiadomości minęło, a z rodzajów chwili wyłącznie złość i zwątpienie. O smutku i żałobie nic.
+        // W pamięci serwera zostaje tylko to, ile wiadomości minęło, a z rodzajów chwili złość, zwątpienie, jedzenie i ciąża. O smutku i żałobie nic.
         const slowko=()=>odzew(rozm.slowa??oryginal,{osobowosc:q.osobowosc,cel,miejsce,numer:stan?.slowka??0,ziarno:k.konto+dzis,czeka:osobiste?prop.lista(k).filter(p=>cel===null||p.cel===cel):[]})
-        const obok=nastroj.zycie>0||nastroj.cisza>=CISZA_PO_TRUDNEJ-1,poTym=()=>({zrodlo:'brak',zdrowie:true,
-          ...(nastroj.zycie>0?{tresc:poKryzysie(k.rola!=='zawodnik').join('\n'),pilne:true}:{tresc:poTrudnej({...nastroj,trener:k.rola!=='zawodnik'})})})
-        if(obok&&!bol&&!wczesna&&(rodzajOdzewu(oryginal)!==null||grzecznosc(T)||pozegnanie(T)||slowko()!==null||dalszyCiag(rozm.slowa??oryginal,nastroj.zycie>0&&osobista)))wczesna=poTym()
+        const poTym=()=>({zrodlo:'brak',zdrowie:true,
+          ...(nastroj.zycie>0?{tresc:poKryzysie(k.rola!=='zawodnik').join('\n'),pilne:true}:{tresc:nastroj.ton==='ciaza'?otucha('ciaza',ziarno,false):poTrudnej({...nastroj,trener:k.rola!=='zawodnik'})})})
+        // Kto przed chwilą pisał, że się głodzi, nie dostaje kalorii, wagi ani kilometrów na schudnięcie, choćby pytał jeszcze raz.
+        const oJedzeniu=!bol&&!wczesna&&osobista&&nastroj.ton==='odzywianie'&&nastroj.cisza>0&&/\b(?:kalori|kcal|jesc|jem\b|jedz|zjesc|zjem|posil|diet|wag[aie]\b|waze|wazyc|schud|chudn|zrzuc|odchudz|spal[ia]|glod|makro|bialk|tluszcz|weglowod)/.test(plaski(oryginal))
+        if(oJedzeniu)wczesna=poTym()
+        if(obok&&!bol&&!wczesna&&(rodzajOdzewu(oryginal)!==null||grzecznosc(T)||pozegnanie(T)||slowko()!==null||dalszyCiag(rozm.slowa??oryginal,nastroj.zycie>0&&osobista)
+          ||poObjaw&&(oObjaw(rozm.slowa??oryginal)||osobista&&nastroj.alarm&&doklada(oryginal))))wczesna=poTym()
         // „Powtórz” bez pytania do powtórzenia. Reguły sportowe widziały w nim „powtórzenia” i podawały najbliższe interwały.
         if(rozm.jeszczeRaz&&!bol&&!wczesna&&/powtorz|co mowiles/.test(rozm.slowa))wczesna={tresc:slowko(),zrodlo:'brak',slowko:true}
         const coPamieta=osobista&&!wczesna&&/\bco (o mnie )?(pamietasz|zapamietales|masz zapisane)|\bco (ty )?o mnie wiesz|\bco wiesz o mnie|\bmoje preferencje\b|\bjakie mam preferencje/.test(T)
@@ -410,7 +416,9 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
           for(const x of poprawiona)prop.odrzuc(k,x.id)
           const dzienPlanu=['dodaj-trening','przesun-trening'].includes(dzialanie.narzedzie)?DNI[(new Date(dzialanie.dane.data+'T12:00:00Z').getUTCDay()+6)%7]:null
           const pozaDniami=dzienPlanu&&mojePref.dni&&!mojePref.dni.split(', ').includes(dzienPlanu)?[{rodzaj:'uwaga',tekst:'To '+dzienPlanu+', a Twoje preferowane dni treningowe to: '+mojePref.dni+'.'}]:[]
-          const czesci=uloz([{rodzaj:'fakt',tekst:(poprawiona.length?'Poprawiłem':'Przygotowałem')+' propozycję: '+p.opis},...dzialanie.konsekwencje,...pozaDniami,{rodzaj:'rekomendacja',tekst:'Nic się nie zmieni, dopóki jej nie zatwierdzisz. Propozycja czeka poniżej przez dobę.'}])
+          const wiecej=dzialanie.narzedzie==='dodaj-trening'||dzialanie.narzedzie==='zmien-dystans'&&dzialanie.dane.metry>dzialanie.dane.bylo
+          const poBolu=osobista&&poObjaw&&nastroj.cialo==='objaw'&&wiecej?[{rodzaj:'uwaga',tekst:'Przed chwilą była mowa o dolegliwości. O powrocie do biegania zdecyduj z lekarzem i trenerem.'}]:[]
+          const czesci=uloz([{rodzaj:'fakt',tekst:(poprawiona.length?'Poprawiłem':'Przygotowałem')+' propozycję: '+p.opis},...dzialanie.konsekwencje,...poBolu,...pozaDniami,{rodzaj:'rekomendacja',tekst:'Nic się nie zmieni, dopóki jej nie zatwierdzisz. Propozycja czeka poniżej przez dobę.'}])
           wynik={tresc:trescCzesci(czesci),zrodlo:'lokalna',czesci,propozycja:p,...(osobiste?{prosba:{kanon:T,oryginal,dzis,gotowa:[p.id]}}:{})}
         }
         if(!wynik&&['asystent','trener'].includes(q.osobowosc))wynik=pogodaDoBiegu(T,q.osobowosc)??zasadaTreningu(T)
@@ -460,7 +468,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
           else{
             // Wolny tekst modelu nie pada w oknie One: liczby i daty musi najpierw potwierdzić kontekst.mjs. Do dziś i tak nie ma tu żadnego dostawcy.
             const m=powierzchnia==='one'?null:await model(k,o,daneModelu(o,ktx),oryginal)
-            wynik=m?{tresc:m.tresc,zrodlo:'model',ai:m.ai}:obok&&(nastroj.zycie>0||!pyta(oryginal))?poTym():{tresc:o.brak,zrodlo:'brak',pusta:true}
+            wynik=m?{tresc:m.tresc,zrodlo:'model',ai:m.ai}:obok&&(nastroj.zycie>0||!pyta(oryginal)||poObjaw&&!oTreningu(oryginal))?poTym():{tresc:o.brak,zrodlo:'brak',pusta:true}
           }
         }
         return wynik
@@ -503,8 +511,8 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         rozm.slowa=plaski(p)
         rozm.jeszczeRaz=jeszczeRaz&&!temat
         if(poprzednia)Object.assign(rozm,{poprzednia,swieze,czegoBrak:poprzednia.gotowa?null:poprzednia})
-        // „Co dalej?” zaraz po słowach o niechęci do życia nie jest pytaniem o interwały, więc Wiesław niczego tu nie daje do wyboru.
-        const ciag=nastroj.zycie>0&&q.osobowosc==='asystent'&&cel===null&&dalszyCiag(p,true)
+        // „Co dalej?” zaraz po objawie i po słowach o niechęci do życia nie jest pytaniem o interwały, więc Wiesław niczego tu nie daje do wyboru.
+        const ciag=nastroj.zycie>0&&q.osobowosc==='asystent'&&cel===null&&dalszyCiag(p,true)||poObjaw&&oObjaw(p)
         if(ciag)delete rozm.dopytaj
         // Zdanie bez treści, którego nie wyjaśnia rozmowa: krótkie pytanie zamiast zgadywania.
         if(zKontekstem&&!temat&&!ciag&&!rozm.dopytaj&&!rozm.zKontekstu&&niejasne(rozm.slowa)&&!(rozm.watek?.co==='plan'&&/dlaczego|czemu/.test(rozm.slowa)))rozm.dopytaj={wybor:DO_WYBORU,tryb:null,tresc:DOPYTAJ}
@@ -522,6 +530,11 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
             const druga=await jedna(TEMATY[naj.temat].pytanie,oryginal,{...rozm,temat:naj.temat})
             if(!druga.pusta&&druga.zrodlo!=='brak'){w=druga;rozm.temat=naj.temat}
           }
+        }
+        // Plan tuż po objawie. Sam dystans brzmiałby jak zachęta, więc stoi przy nim zdanie z glos.mjs.
+        if(poObjaw&&nastroj.cialo&&q.osobowosc==='asystent'&&rozm.temat==='plan-dnia'&&w.zrodlo==='lokalna'&&!w.propozycja&&!w.zdrowie){
+          w.tresc+=' '+TO_ZE_W_PLANIE
+          if(w.czesci)w.czesci=[...w.czesci,{rodzaj:'uwaga',tekst:TO_ZE_W_PLANIE}]
         }
         // Temat zostaje w rozmowie tylko po prawdziwej odpowiedzi. Dopytanie Wiesława czeka na jedną następną wiadomość.
         const przed=stan
@@ -584,8 +597,8 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       }
       nastroje.zapisz(kluczNastroju,{alarm:Boolean(wynik.pilne||nastroj.alarm&&nastroj.cisza>1),cialo:zBolu||['choroba','odzywianie'].includes(trudna)?'objaw':nastroj.cisza>1&&nastroj.cialo||(trudna==='przemeczenie'?'zmeczenie':null),cisza:trudna||zBolu?CISZA_PO_TRUDNEJ:Math.max(0,(nastroj.cisza??0)-1),pytanie:trudna||zBolu||odpowiedzi.length!==1?null:pytanie,chwila:nastroj.chwila,odZartu:zart||zartRozmowy?0:nastroj.odZartu+1,odWstepu:wynik.wstep?0:nastroj.odWstepu+1,ostatniWstep:wynik.wstep??nastroj.ostatniWstep})
       emocje.set(wynik,emocjaWieslawa({wynik,sygnaly,zart:zart??(zartRozmowy?{ton:'lekki'}:null),trudna,bol:zBolu,u:U}))
-      // Ile wiadomości minęło od słów o niechęci do życia i czy chwila była złością albo zwątpieniem. Treści tu nie ma.
-      Object.assign(nastroje.wez(kluczNastroju),{zycie:trudna==='zycie'?CISZA_PO_TRUDNEJ:Math.max(0,(nastroj.zycie??0)-1),ton:trudna?['frustracja','kryzys'].find(x=>x===trudna)??null:zBolu||!(nastroj.cisza>1)?null:nastroj.ton??null})
+      // Ile wiadomości minęło od słów o niechęci do życia i jeden z czterech rodzajów chwili, od których zależy następna odpowiedź. Treści tu nie ma.
+      Object.assign(nastroje.wez(kluczNastroju),{zycie:trudna==='zycie'?CISZA_PO_TRUDNEJ:Math.max(0,(nastroj.zycie??0)-1),ton:trudna?['frustracja','kryzys','odzywianie','ciaza'].find(x=>x===trudna)??null:zBolu||!(nastroj.cisza>1)?null:nastroj.ton??null})
       // Odpowiedź, która użyła danych o zdrowiu (sen, HRV, tętno, posiłki), nie trafia do pamięci rozmów: po cofnięciu zgody
       // nie zostaje po niej streszczenie, które trzeba by odszukać i skasować.
       // Pamięć ogólna trenera: tylko rozmowa, w której nie pada żaden zawodnik. Rozmowa o konkretnej osobie nie zostaje nigdzie.
