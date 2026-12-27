@@ -180,6 +180,21 @@ function krok(){
   for(const x of biblioteka)a.add(new Option(x.n))
   a.add(new Option('Rozgrzewka + obwód'));a.add(new Option('Test dyrektorski · 11 prób'))
   $('menu').append(a)
+  const szybki=document.createElement('div')
+  szybki.id='szybki'
+  szybki.append('Szybki start · wybierz ruch')
+  const audyt=biblioteka.length+1
+  for(const nr of [0,1,3,4,9,audyt]){
+   const b=document.createElement('button')
+   b.textContent=nr===audyt?'Diagnostyka · 11 prób':biblioteka[nr].n
+   b.onclick=()=>{
+    if(nr===audyt&&!dom()){txt('opis','Wybierz HOME na prywatnym stanowisku.');return}
+    $('diag').checked=nr===audyt
+    wyslij({co:'wybierz',i:nr})
+   }
+   szybki.append(b)
+  }
+  $('menu').append(szybki)
   a.onchange=()=>{i=biblioteka[a.selectedIndex]?.i??0;reset()}
   guzik('Pokaż ćwiczenie','wybierz',()=>{
    if(a.selectedIndex===biblioteka.length+1&&dom())$('diag').checked=true
@@ -287,6 +302,15 @@ function ekran(){
  $('zgoda').hidden=kam||e!=='prezentacja'||i<0||test()
  $('dane').hidden=!diagnostyka()
  if(e==='prezentacja'&&$('akcje').firstChild)txtStart(kam||test()?'Rozpocznij':'Rozpocznij bez kamery')
+ const karta=({0:'Stań bokiem. Pokaż bark, biodro, kolano i stopę.',1:'Ustaw kamerę nisko i poziomo. Z boku pokaż dłonie i stopy.',3:'Stań bokiem. Zostaw miejsce na krok i pokaż obie nogi.',4:'Pokaż piętę i palce z boku. Zostaw zapas nad głową.',9:'Ustaw kamerę poziomo z boku. Pokaż całe ciało od barków do stóp.'})[i]
+ const etykieta=$('sygnal')
+ etykieta.hidden=!karta||!['prezentacja','seria','zapis'].includes(e)
+ if(!etykieta.hidden){
+  const stan=blokada||!kam&&e!=='zapis'||kam&&!gotowa?'NIEDOSTĘPNY':raport?.sygnal??(kam?'OGRANICZONY':'NIEDOSTĘPNY')
+  const rada=stan==='NIEDOSTĘPNY'?'Wpisz wynik ręcznie. Bez powtarzania.':stan==='OGRANICZONY'?'Sprawdź wynik po serii.':'Jakość sygnału, bez oceny techniki.'
+  txt('sygnal',e==='prezentacja'?karta:(test()?'DEMO · ':'')+'POMIAR '+stan+' · '+rada)
+  etykieta.dataset.stan=e==='prezentacja'?'KADR':stan
+ }
  txt('jakosc',kam?(gotowa&&czestosc.poziom==='niski'?'Za mało klatek. Wyłącz kamerę i wpisz wynik ręcznie.':raport?.ostrzez&&gotowa?'Pomiar niepewny. Sprawdź wynik ręcznie.':wskaz):blokada?uwaga+' Sprawdź wynik ręcznie.':e==='zapis'?uwaga:e==='prezentacja'?(x.klasa==='A'?'Z kamerą pomiar automatyczny. ':'Wynik wpisujesz ręcznie. ')+x.limit:'')
  txt('instr',i<0||x.klasa==='B'&&(!kam||$('widok').selectedIndex===0)?(s.cwiczenie?.opis||x.opis):'')
  txt('tryb',plan+(kam?' · KAMERA':test()||syntetyczne?' · DEMO':''));txt('etap',s.opisEtapu||'Studio OS')

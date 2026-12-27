@@ -58,7 +58,11 @@ export function rejestr(i,demo=false){
    niepotwierdzone:niepewne+Number(czeka),ponownaKalibracjaMs:Math.round(ponownie+(od===null?0:ostatnia-od)),
    automat:i===9?Math.floor(czas/1000):ile,przebieg:przebieg.slice()}
  }
- return {zmierz,wynik,get tempo(){return rytm},get ostrzez(){return rytm||braki>0},
+ return {zmierz,wynik,get sygnal(){
+  const ms=ostatnia-pierwsza
+  const hz=(okno.length-1)*1000/(ostatnia-okno[0]||1)
+  return wiarygodnosc({i,ms,hz,pewnosc:q,zaniki,przerwy,tempo:rytm,demo})
+ },get tempo(){return rytm},get ostrzez(){return rytm||braki>0},
   opis(){
    const a=wynik()
    return [a.hz+' Hz',a.stabilne+'% stabilnych',faza,kat===null?'—':kat+'°','pewność '+q+'%',
@@ -76,4 +80,11 @@ export function porownaj(nr,obserwator,zatwierdzono,d){
   roznica:automat===null?null:automat-obserwator,zrodlo:d?.zrodlo??'ręcznie',
   hz:d?.hz??null,stabilne:d?.stabilne??null,przerwy:d?.zaniki??null,
   lukiCzasu:d?.przerwy??null,powody:d?.przyczyny??{},odrzucone:d?.odrzucone??null}
+}
+
+// Jakość wejścia do licznika. Nie ocenia techniki ani zdrowia.
+export function wiarygodnosc({i,ms,hz,pewnosc,zaniki,przerwy,tempo,demo}){
+ if(demo||!pewnosc||ms>=1200&&hz<6)return 'NIEDOSTĘPNY'
+ if(ms<2000||hz<9||pewnosc<65||zaniki||przerwy||tempo||i===4)return 'OGRANICZONY'
+ return 'WIARYGODNY'
 }
