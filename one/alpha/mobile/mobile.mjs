@@ -6,7 +6,7 @@ const current={sha:meta.dataset.sha,version:meta.content,sequence:Number(meta.da
 const panel=document.createElement('details')
 panel.id='one-mobile'
 panel.innerHTML=`<summary><span>BiegaMy · ${current.version}</span><b>Aktualizacje</b></summary>
-<div><strong role="status"></strong><p id="a-data"></p><ul></ul>
+<div><strong role="status"></strong><p id="a-data"></p><p id="a-wersje"></p><ul></ul>
 <div class="a-actions"><button type="button" class="glowny" hidden>Aktualizuj</button>
 <button type="button">Sprawdź teraz</button><button type="button">Później</button></div>
 <p id="a-install"></p><button id="a-add" type="button" hidden>Zainstaluj BiegaMy</button>
@@ -96,6 +96,7 @@ async function kontrola(reczna=false){
     oferta=m.build!==current.build?m:null
     apply.hidden=!oferta
     lista(m)
+    el('#a-wersje').textContent=oferta?'Na urządzeniu '+current.version+' → '+m.version+' · API '+m.api+(m.sha?' · Git '+m.sha.slice(0,12):''):''
     if(oferta){
       const t=(m.rollback?'Dostępny powrót do BiegaMy ':'Dostępna aktualizacja BiegaMy ')+m.version
       apply.textContent=m.rollback?'Przywróć wersję':'Aktualizuj'
@@ -108,7 +109,7 @@ async function kontrola(reczna=false){
     }
     if(cel){panel.open=true;if(cel!==current.build)info('Wydanie zmieniło się podczas uruchamiania. Sprawdź wersję ponownie.');cel=''}
   }catch(e){
-    oferta=null;apply.hidden=true;czas(false);el('ul').replaceChildren()
+    oferta=null;el('#a-wersje').textContent='';apply.hidden=true;czas(false);el('ul').replaceChildren()
     el('b').textContent='Kontrola nieudana'
     info(komunikat(e))
   }finally{sprawdzam=false;blokuj(false)}

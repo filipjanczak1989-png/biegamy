@@ -41,7 +41,7 @@ function przygotuj(m,{pliki,skladnik,moduly,tresc,publicznie,app,katalog}){
     raw.set(url,publicznie.plik(url).tresc.toString())
   }
   for(const f of ['/bez-internetu.mjs','/pwa.mjs','/pwa.css'])raw.set(f,app.plik(f).tresc.toString())
-  for(const f of ['mobile.mjs','kontrakt.mjs','mobile.css'])raw.set('/'+f,czytaj(f))
+  for(const f of ['mobile.mjs','kontrakt.mjs','mobile.css','szkic.mjs'])raw.set('/'+f,czytaj(f))
   raw.set('/katalog.js',katalog+'\nexport {BADGES as odznaki}\n')
   for(const [f,v] of raw)if(!v)throw Error('Brak pliku '+f)
   // Te trzy zasoby składa One po weryfikacji własnych sum. Przy pobraniu nadal

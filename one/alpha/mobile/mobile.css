@@ -16,3 +16,11 @@ html:has(#one-mobile) body{padding-top:env(safe-area-inset-top);padding-inline:m
  html:has(#one-mobile) .sig-nawigacja{padding-bottom:env(safe-area-inset-bottom)}
  html:has(#one-mobile) :is(input,textarea,select){font-size:max(16px,1rem);scroll-margin-block:4rem}
 }
+#one-mobile #a-wersje:not(:empty){border-inline-start:3px solid var(--ds-pop,#ff904a);padding:.5rem .75rem;font-weight:650}
+.alpha-szkic{display:grid;gap:.55rem;border-top:1px solid currentColor;padding-block:1rem;margin-top:1rem;min-width:0}
+.alpha-szkic :is(h3,p){margin:0;line-height:1.45}
+.alpha-szkic details{padding:.3rem 0}
+.alpha-szkic summary,.alpha-szkic button{min-height:44px;cursor:pointer}
+.alpha-szkic textarea{display:block;width:100%;min-height:4.5rem;box-sizing:border-box;font:inherit}
+.alpha-szkic [role=status]{font-weight:600}
+.alpha-szkic [hidden]{display:none!important}
