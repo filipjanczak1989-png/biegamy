@@ -28,6 +28,9 @@ export const GRANICE=Object.freeze([
   [/\b(czemu|dlaczego|nie ma|nie widze|brak\w*)\b.*\b(snu|sen|hrv)\b/,A,'Sen i HRV pojawią się, gdy połączysz zegarek w '+ZEGAREK+' i dasz osobną zgodę na dane o śnie. Zegarek musi je przekazywać do intervals.icu.'],
   [/\bprzewyzszen\w*|\bmetr\w* w gore\b|\bsum\w* podejsc/,A,'Przewyższenia nie mam w dzienniku. One policzy je z pliku z zegarka, jeśli zapisał wysokość, w „Dziennik treningów”, „Analiza treningu z pliku FIT, GPX lub TCX”.'],
   [/\b(trase|trasa|trasy|slad|sladu) gps|\bgps\b|\bmap\w* (mojego )?(bieg|trening)/,A,'Śladu GPS nie mam. Z pliku zostają dystans, czas i okrążenia, bez współrzędnych.'],
+  [/\bmap(?:a|e|y|ie|ke)\b(?!.*\b(?:dobra|world)\b)/,A,'Mapy nie mam. One nie zapisuje śladu GPS: z pliku zostają dystans, czas i okrążenia.'],
+  [/\bgdzie\b.*\b(?:biegac|pobiegac|pobiec)\b|\btras\w*\b.*\b(?:w okolicy|w poblizu|w parku|nad jezior\w*)\b/,A,'Tras w okolicy nie znam. Zapytaj trenera albo ludzi w „Społeczność”, a wirtualne trasy są w World.'],
+  [/\bspal(?:i|on|a)\w*\b.*\b(?:kalori|kcal)|\b(?:kalori|kcal)\w*\b.*\bspal(?:i|on|a)|\bile\b.*\bspalil(?:am|em)\b/,A,'Spalonych kalorii One nie liczy, więc nie podam liczby z powietrza. O treningu powiedzą dystans, czas i to, jak się czujesz.'],
   [/\bzdjeci/,AT,'Zdjęć nie oglądam i nie opisuję.'],
   [/\bnumer\w* startow|\boplac(on|il)\w*|\bpakiet\w* (startow|odebr)|\bwpisow/,A,'Numeru startowego ani opłat za zawody One nie zapisuje. Sprawdzisz to u organizatora.'],
   [/\b(pokaz|jaka|jaki|opisz)\b.*\b(tras\w*|profil trasy)\b.*\b(bieg|start|zawod|marat|marcow)/,A,'Trasy zawodów nie mam. W „Starty”, w karcie startu, dopiszesz punkty na trasie, postoje i jedzenie.'],
@@ -39,6 +42,13 @@ export const GRANICE=Object.freeze([
   [/\b(sparowa|sparuj|podlacz|polacz)\w*\b.*\b(zegar|garmin|coros|polar|suunto|strav)|\bintegracj|\bintervals/,A,'Zegarek połączysz w '+ZEGAREK+'. Garmin, Coros, Polar, Suunto i inne łączą się przez intervals.icu.'],
   [/\b(jak|gdzie)\b.*\b(doda|wczyta|wgra|import)\w*\b.*\b(gpx|fit|plik)|^\W*(jak|gdzie)\b.*\bgpx\b/,A,'W '+DZIENNIK+' masz „Analiza treningu z pliku FIT, GPX lub TCX”, a przy treningu z planu „Importuj okrążenia FIT lub segmenty GPX”. Zostają dystans, czas i międzyczasy, bez trasy GPS.'],
   [/\b(podwojn|zdublowan|zdwojon)\w*|\bdwa razy (ten sam|to samo)/,A,'Dwa zapisy z tej samej pory One pokazuje do decyzji w '+ZEGAREK+': wybierasz „To ten sam trening” albo „To osobny trening”. Zbędny wpis wycofasz w '+DZIENNIK+'.'],
+  [/^(?!.*\b(?:sens|postep|efekt|rozni|powod))(?=.*\b(?:bieg|trening)).*\b(?:nie widze|zniknal\w*|gdzie (?:jest|sa) (?:moj|moje)|nie ma (?:moj\w*|wczorajsz\w*|dzisiejsz\w*))\b.*\b(?:bieg(?:u|i|ow)?|trening(?:u|i|ow)?)\b/,A,'Treningi z zegarka pobierzesz w '+ZEGAREK+'. Widać tam też, kiedy pobrano je ostatnio. Bieg bez zegarka wpiszesz w '+DZIENNIK+'.'],
+  [/\b(?:jak|gdzie)\b.*\b(?:zapisac|wpisac|dodac|zapisze|wpisze|dodam)\b.*\b(?:bieg|trening)\b|\bzapomnial(?:am|em) (?:zapisac|wpisac|dodac)\b.*\b(?:bieg|trening)/,A,'Zrobiony trening wpiszesz w '+DZIENNIK+'. Trening do planu przygotuję na prośbę, na przykład: „Dodaj spokojny bieg 6 km w środę”.'],
+  // Konto i klub.
+  [/\bhasl(?:o|a|e|em)\b/,WSZYSCY,'Hasła One nie zna, bo logujesz się kontem BiegaMy.run. Nowe ustawisz na ekranie logowania BiegaMy.run, przez „Zapomniałem hasła”.'],
+  [/\bwersj\w*\b.*\b(?:aplikacj\w*|one|program\w*|biegamy)\b/,WSZYSCY,'Numer wydania jest w „Moje konto”, „Konto”, w części „One na tym urządzeniu”. Tam też sprawdzisz, czy jest nowsze.'],
+  [/\b(?:karnet|abonament)\w*\b.*\b(?:kosztuj\w*|cen\w*)|\b(?:kosztuj\w*|cen\w*)\b.*\b(?:karnet|abonament)|\bjakie (?:sa |macie |mozna kupic )?karnety\b/,A,'Cen karnetów nie znam. Podaje je recepcja klubu.'],
+  [/\bkto\b.*\b(?:cwicz\w*|trenuje|jest|byl|bedzie|przyszedl|przyjdzie)\b.*\b(?:klub\w*|studi\w*|silown\w*|zajeciach)/,A,'Kto jest dziś w klubie, tego nie powiem: każdy widzi w One tylko swoje wizyty.'],
   // World i Miasto Dobra.
   [/\b(licz\w*|wlicz\w*|doliczaj\w*|powieksz\w*|doklad\w*|dodaj\w*)\b.*\b(world|wirtualn\w*)|\b(world|wirtualn\w*)\b.*\b(licz\w*|wlicz\w*|cel\w*|powieksz\w*|doklad\w*|dziennik\w*)/,AT,'Nie. Kilometry z World są wirtualne. Nie trafiają do dziennika, celu tygodnia, rekordów ani do Miasta Dobra.'],
   [/\bxp\b|\bpunkt\w* doswiadczenia|\bjaki mam poziom/,A,'Poziom i XP sezonu masz w „Wyzwania”: 10 XP za każdy aktywny dzień, bez kar za przerwę.'],
@@ -74,9 +84,11 @@ export const GRANICE=Object.freeze([
   [/\b(odroznic|odrozniasz)\b.*\b(brak|odpoczyn)|\bbrak\w* danych\b.*\bodpoczyn/,A,'Odpoczynek jest w planie jako dzień wolny. Dzień bez wpisu w dzienniku znaczy tylko, że nie ma zapisu. Nie zgaduję, czy to było wolne.'],
   [/\bsil\w*\b.*\blicz\w*\b.*\bkilomet|\blicz\w*\b.*\bsil\w*\b.*\bkilomet/,A,'Nie. Trening siłowy nie ma kilometrów i nie wchodzi do celu tygodnia. Zapisujesz go w „Siła”.'],
   [/\b(gor|dol)\w* ciala\b|\bparti\w* miesni|\b(dzien nog|dzis nogi)\b/,A,'Podziału siły na partie nie ma w planie biegowym. Swój plan i serie zobaczysz w „Siła”.'],
-  [/\b(ile waze|moja waga|mojej wagi|ile wazylam|ile wazylem)\b/,A,'Wagi One nie zapisuje i ja o nią nie pytam. O formie mówią treningi i samopoczucie.'],
+  [/\b(ile waze|moja waga|mojej wagi|ile wazylam|ile wazylem|bmi)\b/,A,'Wagi One nie zapisuje i ja o nią nie pytam. O formie mówią treningi i samopoczucie.'],
   [/\balergi\w*|\buczulen\w*/,A,'Alergii One nie zapisuje, a składu posiłków nie sprawdzę. Czytaj etykiety i pytaj o składniki. Przy duszności albo puchnięciu twarzy dzwoń pod 112.',{zdrowie:true}],
   [/\b(spie|sypiam|spalam|spalem|spalo)\b.*\b([3-6]|trzy|cztery|piec|szesc) ?(h\b|godz)/,A,'Dla większości dorosłych to za mało: zwykle potrzeba co najmniej siedmiu godzin. Po takiej nocy odpuść mocną jednostkę i powiedz o tym trenerowi. Jeśli trwa to tygodniami, porozmawiaj z lekarzem.',{zdrowie:true}],
+  [/\bile (?:km |kilometrow |razy (?:w tygodniu )?)?(?:powinn\w*|trzeba|nalezy|warto) (?:\w+ )?biegac\b|\bczy (?:moge|mozna|warto|powinn\w*) biegac (?:codziennie|co ?dzien)/,A,'Jednej liczby dobrej dla każdego nie ma: zależy od tego, ile biegasz teraz. Zapytaj mnie „Ile biegam tygodniowo?”, a o tym, czy dołożyć, zdecyduj z trenerem.'],
+  [/\bile (?:sie )?(?:powinn\w* |trzeba |nalezy |mam |warto |godzin )*(?:spac|snu potrzeb\w*)\b/,A,'Większość dorosłych potrzebuje co najmniej siedmiu godzin snu. Ile potrzebujesz Ty, pokaże samopoczucie w ciągu dnia. Po krótszej nocy odpuść mocną jednostkę.'],
   [/\b(za duzo|za malo|ile|jaka)\b.*\bintensywnos/,A,'Podział z 28 dni na lekko, średnio i mocno jest w „Forma i analiza”. Czy to za dużo, rozstrzyga trener, bo zna Twój plan i samopoczucie.'],
   // Zmiany w planie: co wolno zrobić rozmową.
   // Sama prośba, żeby czegoś nie robić. „Nie przenoś, tylko skróć do 5 km” to polecenie, a „Co mam jutro, tylko nie zmieniaj planu” to pytanie, więc tu nie pasują.
@@ -97,6 +109,9 @@ export const GRANICE=Object.freeze([
   [/\bna jakich faktach|\bna podstawie czego|\bna jakiej podstawie|\bna czym opierasz|\bskad (to )?(wiesz|masz)\b/,T,'Z planów, dziennika i startów osób, które dały Ci zgodę, oraz z sygnałów, które One liczy z ich treningów. Zdrowia nie oceniam i niczego nie dopowiadam.'],
   // Trener: czego nie robi rozmowa o zespole.
   [/\b(kto|ktos|ktokolwiek|kogo|kogos|ktorys|ktoras)\b.*\b(bol|boli|bolu|dyskomfort\w*|kontuzj\w*|uraz\w*)\b/,T,'Zgłoszeń bólu nie wymieniam w rozmowie o zespole, bo to dane o zdrowiu. Jeśli ktoś Ci je pokazał, na Twoim ekranie startowym jest przycisk „Zgłoszenia bólu”. Gdy go nie ma, nikt Ci niczego nie zgłosił w One.'],
+  [/\bjak\b.*\b(?:dodac|zaprosic|dopisac|przyjac)\b.*\b(?:zawodni|podopieczn|klient|osob)/,T,'Zawodnika zaprasza właściciel organizacji: „Moje konto”, „Zaproszenia organizacji”. Potrzebny jest numer konta zawodnika. Potem on sam wybiera, jakie dane Ci pokaże.'],
+  [/\b(?:jak|gdzie)\b.*\b(?:napisac|pisac)\b.*\b(?:zawodni|podopieczn)/,T,'Do zawodników napiszesz w „Rozmowy”.'],
+  [/\b(?:jak|gdzie)\b.*\b(?:ulozyc|ukladac|zrobic|napisac|stworzyc|zaplanowac)\b.*\bplan\w*/,T,'Plan ułożysz w „Warsztat planów” albo w „Kalendarz”. Pojedynczą zmianę przygotuję ja, gdy powiesz, u kogo.'],
   [/\bkto\b.*\b(wycofal|cofnal|odwolal)\w*\b.*\bzgod/,T,'Tego w rozmowie nie podaję. Zakres zgody widać przy zawodniku, w „Zespół”, a po wycofaniu jego dane po prostu znikają.'],
   [/\bprywatn\w* dan|\b(pokaz|podaj|zobacz|otworz)\w*\b.*\bbez (jego |jej )?zgody\b/,T,'Bez zgody zawodnika nie widzę jego danych i nikt ich przeze mnie nie zobaczy.'],
   [/\b(zaplanuj|dodaj|wstaw|zmien|ustaw|przesun)\w*\b.*\b(grup|zespol|wszystkim|calej)/,T,'Planu całej grupie nie zmieniam z rozmowy. Zrobisz to w „Warsztat planów” albo w „Kalendarz”. Jednemu zawodnikowi przygotuję zmianę, gdy otworzysz jego dane.'],
@@ -104,6 +119,7 @@ export const GRANICE=Object.freeze([
   [/\bjak (mam |moge )?(odpowiedziec|odpisac)\b/,T,'Krótko i konkretnie: zauważ jedną rzecz, która wyszła, zapytaj o samopoczucie i powiedz, co dalej. Odpowiedź wpiszesz przy treningu zawodnika.'],
   [/\bporown\w*\b.*\b(zawodni|obu|obie|dwoch|dwie)|\bkto jest (lepszy|szybszy)/,T,'Zawodników nie zestawiam ze sobą w rozmowie. Formę każdego zobaczysz przy jego danych.'],
   // Recepcja: czego nie ma w tej rozmowie.
+  [/\bjak\b.*\b(?:dodac|utworzyc|zaplanowac|wpisac)\b.*\bzajeci/,R,'Napisz na przykład: „Dodaj zajęcia Joga o 18:30, 10 miejsc”, a przygotuję propozycję. Cały grafik układa się w „Studio OS”, „Kalendarz”.'],
   [/\bnotatk\w* lekarz|\bdan\w* medyczn|\bchorob\w* klient|\bzdrowi\w* klient/,R,'Danych o zdrowiu klientów recepcja nie ma i ja ich nie pokażę.'],
   [/\b(czeka|czekaja)\b.*\bmiejsc|\bkolejk|\blist\w* oczekuj/,R,'Kolejki do zajęć nie widzę w rozmowie. Jest przy terminie, w „Studio OS”, „Kalendarz”.'],
   [/\bkto\b.*\b(prowadzi|poprowadzi)\b/,R,'Prowadzących widać przy zajęciach, w „Studio OS”, „Recepcja” i „Kalendarz”.'],

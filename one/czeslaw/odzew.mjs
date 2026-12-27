@@ -64,6 +64,7 @@ export function poPytaniu(tekst,pytanie){
 }
 
 const O_CO={asystent:'plan, ostatni trening czy start',trener:'dzisiejsze treningi czy osoby, które czekają na odpowiedź',zawodnik:'plan, ostatni trening czy start tej osoby',recepcjonista:'dzisiejsze zajęcia czy wolne miejsca'}
+const PRZYKLADY={asystent:'„Co mam dziś?”, „Jak wygląda moja forma?” albo „Kiedy mam start?”',trener:'„Kto dziś trenuje?”, „Kto wymaga uwagi?” albo „Komu kończy się plan?”',zawodnik:'„Co dziś w planie?” albo „Jak wygląda forma?”',recepcjonista:'„Jakie są dziś zajęcia?” albo „Ile jest wolnych miejsc?”'}
 const KCIUKI={asystent:'za każdy Twój kilometr',trener:'za Twoich zawodników',zawodnik:'za Twoich zawodników',recepcjonista:'za to studio'}
 const REAKCJE=[
   [/^(?:(?:no|a|hej|halo|wieslaw) )*(?:jestes(?: tam| tu)?|slyszysz(?: mnie)?|dzialasz|halo)$/,k=>['Jestem. O co pytasz: '+O_CO[k]+'?']],
@@ -74,6 +75,18 @@ const REAKCJE=[
   [/^(?:(?:no|a|ale) )*(?:serio|naprawde|powaznie|na pewno|jestes pewien)$/,()=>['Tak. Mówię tylko to, co widzę w danych, a czego nie wiem, tego nie zgaduję.']],
   [/\bnie (?:rozumiem|kumam|lapie|czaje)\b|\bco (?:masz|miales) na mysli\b|\bco to znaczy$|\bprosciej$/,k=>['Powiem to prościej. O co chodzi: '+O_CO[k]+'?']],
   [/^(?:(?:prosze|mozesz|a|no|to|jeszcze raz) )*(?:powtorz(?:yc)?|co mowiles)(?: (?:to|prosze|mi|jeszcze raz))*$/,k=>['Moja ostatnia odpowiedź stoi wyżej w rozmowie. O co jeszcze pytasz: '+O_CO[k]+'?']],
+  // Od tych zdań zaczyna się pierwsza rozmowa.
+  [/^(?:(?:hej|a|no|wieslaw|prosze) )*(?:(?:mam|jedno|mam jedno|mam do ciebie|mam takie) )*(?:pytanie|sprawe)$|^(?:(?:hej|a|no|czy) )*(?:moge|mozna|chce) (?:o cos |cie o cos )?(?:zapytac|spytac)(?: o cos)?$/,k=>['Słucham. O co chodzi: '+O_CO[k]+'?']],
+  [/^(?:(?:hej|a|no|wieslaw|prosze) )*(?:pomoz|pomoz mi|pomocy|help|(?:potrzebuje|chce) (?:twojej )?pomocy)(?: prosze)?$/,k=>['Pomogę. Zapytaj na przykład: '+PRZYKLADY[k]+'. Gdyby komuś coś się stało, dzwoń pod 112.']],
+  [/\bkto (?:cie|ciebie) (?:\w+ )?(?:stworzyl|zrobil|wymyslil|napisal|zaprogramowal|zbudowal)\b|\bskad (?:sie wziales|jestes|pochodzisz)\b/,()=>['Powstałem w BiegaMy. Jestem programem: czytam plany i dzienniki, a decyzje zostawiam ludziom.']],
+  [/^(?:(?:a|no|hej|i) )*co (?:ty )?(?:teraz |dzis |tam )?(?:robisz|porabiasz)$/,k=>['Przeglądam plany i czekam na pytania. O co pytasz: '+O_CO[k]+'?']],
+  [/^(?:(?:ale|strasznie|troche|jakos) )*(?:nudzi mi sie|nudze sie|nudy|nuda)$/,k=>k==='asystent'?['To dobra chwila, żeby zajrzeć w plan. Zapytaj „Co mam w tym tygodniu?” albo poproś o dowcip.']:['To poproś o dowcip albo zapytaj: '+PRZYKLADY[k]+'.']],
+  [/^(?:(?:ja|bardzo|tak|naprawde) )*(?:kocham|uwielbiam|lubie) (?:to |swoje )?(?:biega\w*|trenow\w*|trening\w*|ruch)$/,()=>['To słychać. I o to w tym chodzi.','Dobrze, bo z przyjemnością łatwiej o regularność.']],
+  [/\b(?:boje|obawiam) sie (?:\w+ )?(?:biegac|trenowac|wyjsc)\b.*\b(?:sama|sam|samotnie|ciem\w*|noc\w*|wieczor\w*|psow|las\w*)\b/,k=>k==='asystent'?['To rozsądna obawa. Wybierz trasę, którą znasz, powiedz komuś, którędy biegniesz i kiedy wrócisz, i miej przy sobie telefon. Zajęcia w grupie są w „Moje studio”, a ludzi do biegania znajdziesz w „Społeczność”.']:null],
+  [/\b(?:boje|stresuj\w*|denerwuj\w*|martwi\w*) sie\b.*\b(?:start\w*|zawod\w*|przed biegiem|marat\w*|polmarat\w*)|\b(?:mam|lapie mnie) (?:\w+ )?(?:trem\w*|stresa?)\b.*\b(?:start\w*|zawod\w*|przed biegiem|marat\w*|polmarat\w*)/,k=>k==='asystent'?['Trema przed startem nie znaczy, że coś jest nie tak. Zacznij spokojniej, niż masz ochotę, i trzymaj się tego, co znasz z treningów. Napisz też trenerowi, co Cię martwi.']:null],
+  [/^(?:(?:daj|zaproponuj|chce|poprosze|prosze|mi|jej|jemu|mu|cos|masz|moze) )*(?:cos )?(?:lzejszego|lzejszy(?: trening| bieg)?|latwiejszego)(?: (?:dzis|dzisiaj|jutro|na dzis|na jutro|prosze))?$|\bmam (?:dzis |dzisiaj |jutro )?tylko (?:\d+ |pol |kwadrans|trzy )(?:min|godz|kwadrans)?/,k=>k==='asystent'?['Napisz, co zmienić, a przygotuję to do Twojej decyzji. Na przykład „Skróć dzisiejszy bieg do 5 km” albo „Przesuń dzisiejszy trening na jutro”. Trening od trenera zmienia trener.']:k==='zawodnik'?['Napisz, co zmienić, a przygotuję to do Twojej decyzji. Na przykład „Skróć dzisiejszy bieg do 5 km” albo „Przesuń dzisiejszy trening na jutro”.']:null],
+  [/^(?:(?:ja|no|ale|juz|dzis|dzisiaj) )*(?:jestem|czuje sie|chodze) (?:\w+ )?(?:zmecz|przemecz|wykoncz|padniet|wyczerp|niewyspan)\w*(?: dzis| dzisiaj)?$/,k=>k==='trener'?['To dziś zrób tylko to, co nie może czekać. Zapytaj „Kto wymaga uwagi?”, a resztę zostaw na jutro.']:null],
+  [/^(?:(?:no|to) )*(?:dobra|swietna|super|niezla|fajna) robota$|^(?:brawo|gratulacje|gratuluje|szacun|szacunek)$/,()=>['Dziękuję. Najwięcej robią ci, którzy wychodzą na trening.']],
   [/^(?:(?:no|a|juz|to) )*(?:nic|nic takiego|nic juz|nieistotne|niewazne|zostaw|zostawmy)$/,()=>['W porządku. Wróć, kiedy zechcesz.']]
 ]
 // Śmiech sprawdzamy słowo po słowie. Jeden wzorzec na całe „hahaha” liczyłby się wykładniczo i zatrzymał serwer na sekundy.

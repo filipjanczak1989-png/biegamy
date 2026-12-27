@@ -24,9 +24,10 @@ import {rozpoznajDzialanie,dokoncz,dokancza,popraw,poprawia} from './dzialania.m
 import {dalszyCiag,doklada,oObjaw,oTreningu,odzew,poPropozycji,poPytaniu,pyta,rodzajOdzewu} from './odzew.mjs'
 import {kiedyTrening,odpowiedzLokalna,komentarzWorld,pewne,plaski,poNiedzieli,pogodaDoBiegu,zasadaTreningu,odpowiedzStudia} from './lokalne.mjs'
 import {kryzys,poKryzysie} from './kryzys.mjs'
+import {gdzieJest,ostatniBieg,tempoDnia} from './poczatek.mjs'
 import {O_OSOBIE,O_DWOJGU,O_NIEZNANEJ,grzecznosc,objawy,poObjawie,poTrudnej,TO_ZE_W_PLANIE,odprawa,pogawedka,pozegnanie,powazna,SYGNALY_Z_TRESCI} from './glos.mjs'
 import {osobaZeZdania,dalejOTejOsobie,pytaONieznana} from './osoby.mjs'
-import {bezZastrzezenia,normalizuj,podziel,tematy,TEMATY} from './jezyk.mjs'
+import {bezZastrzezenia,normalizuj,podziel,poRoli,tematy,TEMATY} from './jezyk.mjs'
 import {stanyRozmow,dopelnij,watpliwosc} from './rozmowa.mjs'
 import {preferencje,rozpoznajPreferencje,konflikty,RODZAJE,WARTOSCI,STYLE,DNI} from './preferencje.mjs'
 import {podpowiedzi as magazynPodpowiedzi,wykryj} from './proaktywny.mjs'
@@ -231,6 +232,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       const {daj}=zakres
       let kartaWiedzy,kontrola,intencja
       daj.dzis=dzis
+      daj.teraz=zegar()
       daj.trener=cel!==null
       // Personalizacja: tylko własna rozmowa zawodnika i tylko aktualne, zatwierdzone preferencje.
       const mojePref=q.osobowosc==='asystent'&&cel===null&&osobiste?pref.aktualne(k):{}
@@ -246,7 +248,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       const ziarno=k.konto+dzis+q.tekst
       let U=ustawienia(mojePref,nastroj.chwila),trudna=null,zBolu=false
       // Jak długo trudne słowa są jeszcze „przed chwilą”: dwie wiadomości, a po objawie z numerem 112 i po niechęci do życia sześć.
-      const obok=nastroj.zycie>0||nastroj.cisza>=CISZA_PO_TRUDNEJ-1||nastroj.alarm===true&&nastroj.cisza>0,poObjaw=obok&&Boolean(nastroj.cialo||nastroj.ton==='ciaza')&&cel===null
+      const obok=nastroj.cisza>=CISZA_PO_TRUDNEJ-1||nastroj.alarm===true&&nastroj.cisza>0,poObjaw=obok&&Boolean(nastroj.cialo||nastroj.ton==='ciaza')&&cel===null
       // Jedno pytanie przez wszystkie warstwy reguł. T: zdanie kanoniczne (jezyk.mjs). oryginal: słowa człowieka, dla nazw własnych i modelu.
       let ktx=null
       const jedna=async(T,oryginal,rozm)=>{
@@ -348,7 +350,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         // W pamięci serwera zostaje tylko to, ile wiadomości minęło, a z rodzajów chwili złość, zwątpienie, jedzenie i ciąża. O smutku i żałobie nic.
         const slowko=()=>odzew(rozm.slowa??oryginal,{osobowosc:q.osobowosc,cel,miejsce,numer:stan?.slowka??0,ziarno:k.konto+dzis,czeka:osobiste?prop.lista(k).filter(p=>cel===null||p.cel===cel):[]})
         const poTym=()=>({zrodlo:'brak',zdrowie:true,
-          ...(nastroj.zycie>0?{tresc:poKryzysie(k.rola!=='zawodnik').join('\n'),pilne:true}:{tresc:nastroj.ton==='ciaza'?otucha('ciaza',ziarno,false):poTrudnej({...nastroj,trener:k.rola!=='zawodnik'})})})
+          ...(nastroj.zycie>0?{tresc:poKryzysie(k.rola!=='zawodnik').join('\n'),pilne:true}:{tresc:nastroj.ton==='ciaza'?otucha('ciaza',ziarno,false):poTrudnej({...nastroj,trener:k.rola!=='zawodnik'}),...(nastroj.alarm?{pilne:true}:{})})})
         // Kto przed chwilą pisał, że się głodzi, nie dostaje kalorii, wagi ani kilometrów na schudnięcie, choćby pytał jeszcze raz.
         const oJedzeniu=!bol&&!wczesna&&osobista&&nastroj.ton==='odzywianie'&&nastroj.cisza>0&&/\b(?:kalori|kcal|jesc|jem\b|jedz|zjesc|zjem|posil|diet|wag[aie]\b|waze|wazyc|schud|chudn|zrzuc|odchudz|spal[ia]|glod|makro|bialk|tluszcz|weglowod)/.test(plaski(oryginal))
         if(oJedzeniu)wczesna=poTym()
@@ -425,6 +427,8 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         if(!wynik&&nieznana)wynik={tresc:O_NIEZNANEJ,zrodlo:'brak'}
         // Wiadomości do zawodnika pisze trener, nie Wiesław. On może przygotować to, co z tej wiadomości ma wyniknąć.
         if(!wynik&&cel!==null&&/^\W*(napisz|wyslij|przekaz|powiedz (jej|jemu|mu))\b/.test(plaski(oryginal)))wynik={tresc:'Wiadomości piszesz Ty, w „Rozmowy”. Ja mogę przygotować zmianę w planie, na przykład: „Skróć jutrzejszy bieg do 8 km”.',zrodlo:'brak'}
+        // „Zrób plan dla Ani” dostawało dzisiejszy trening Ani.
+        if(!wynik&&cel!==null&&/\b(?:zrob|uloz|przygotuj|stworz|napisz|wygeneruj|zaproponuj)\w*\b.*\bplan\b/.test(plaski(oryginal)))wynik={tresc:'Całego planu nie układam za trenera. Ułożysz go w „Warsztat planów”. Ja przygotuję pojedynczą zmianę, na przykład: „Dodaj spokojny bieg 6 km w środę”.',zrodlo:'brak'}
         if(!wynik&&(cel!==null&&grzecznosc(T)||pozegnanie(T)))wynik={tresc:pogawedka(T,q.osobowosc,k.konto+dzis+oryginal),zrodlo:'brak'}
         if(!wynik&&cel!==null){
           const tresc=slowko()
@@ -432,13 +436,14 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         }
         // Każda następna reguła zaczyna z czystą listą odczytów: „skąd to wiesz?” ma mówić o tej, która odpowiedziała.
         if(!wynik)daj.od()
+        if(!wynik&&cel!==null)wynik=await ostatniBieg(plaski(T),daj)??await tempoDnia(plaski(T),daj,true)
         if(!wynik&&(q.osobowosc==='asystent'||cel!==null))wynik=await kiedyTrening(T,daj)
         if(!wynik){
           const z=cel!==null?await ostatnieWykonania(oryginal,daj):q.osobowosc==='trener'?await odpowiedzZespolu(oryginal,daj,dzis):null
           if(z)wynik={tresc:z,zrodlo:'lokalna'}
         }
         // Studio odpowiada przed analizą sportową. Pytanie spoza jego tematów nie robi żadnego odczytu.
-        if(!wynik&&o.studio&&cel===null)wynik=await odpowiedzStudia(oryginal,daj,k.rola)
+        if(!wynik&&o.studio&&cel===null)wynik=await odpowiedzStudia(poRoli(plaski(oryginal),q.osobowosc),daj,k.rola)
         if(!wynik)daj.od()
         const sport=wynik?null:o.analiza||cel!==null?await odpowiedzSportowa(T,daj):null
         // Rozmowa o zawodniku nie spada do reguł zespołu: gdy serwer nie oddał niczego, Wiesław mówi, że nie ma dostępu.
@@ -468,7 +473,8 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
           else{
             // Wolny tekst modelu nie pada w oknie One: liczby i daty musi najpierw potwierdzić kontekst.mjs. Do dziś i tak nie ma tu żadnego dostawcy.
             const m=powierzchnia==='one'?null:await model(k,o,daneModelu(o,ktx),oryginal)
-            wynik=m?{tresc:m.tresc,zrodlo:'model',ai:m.ai}:obok&&(nastroj.zycie>0||!pyta(oryginal)||poObjaw&&!oTreningu(oryginal))?poTym():{tresc:o.brak,zrodlo:'brak',pusta:true}
+            const ekran=osobista?gdzieJest(plaski(T)):null
+            wynik=m?{tresc:m.tresc,zrodlo:'model',ai:m.ai}:obok&&(nastroj.zycie>0||!pyta(oryginal)||poObjaw&&!oTreningu(oryginal))?poTym():ekran?{tresc:ekran,zrodlo:'brak'}:{tresc:o.brak,zrodlo:'brak',pusta:true}
           }
         }
         return wynik
@@ -478,7 +484,9 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       // albo z której właśnie powstała propozycja: czeka w pamięci serwera na jedną następną wiadomość, żeby „w piątek” po pytaniu o dzień i „jednak 10 km”
       // po propozycji znaczyły to, co mówią.
       // Tylko tego samego dnia, bo po północy „jutrzejszy” to już inny trening, i tylko w oknie osoby, nigdy na wspólnym ekranie.
-      const N=normalizuj(mowa),kluczStanu=[k.org,k.konto,q.osobowosc,cel??''].join('\u0000'),wszystkie=podziel(N.kanon)
+      const N=normalizuj(mowa)
+      if(cel===null)N.kanon=poRoli(N.kanon,q.osobowosc)
+      const kluczStanu=[k.org,k.konto,q.osobowosc,cel??''].join('\u0000'),wszystkie=podziel(N.kanon)
       // Kontekst rozmowy mają asystent zawodnika i rozmowa trenera o jednym zawodniku. Pytania o zespół i studio są samodzielne.
       const zKontekstem=Boolean(o.analiza)||cel!==null
       let stan=zKontekstem?stany.wez(kluczStanu):null,wynik=null
