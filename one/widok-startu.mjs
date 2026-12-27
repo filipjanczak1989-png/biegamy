@@ -391,17 +391,33 @@ export async function pulpitTrenera(p,{api,przycisk,otworz,beta,nowe=0,studio=nu
     if(x.childElementCount<2)x.remove()
   }
   const siatka=el(p,'div','','sig-dwa')
-  const u=karta(siatka,'Najpierw oni',{znak:'uwaga'})
-  if(!b.uwaga.length)el(u,'p','Nikt nie czeka na odpowiedź ani na plan.')
-  for(const o of b.uwaga.slice(0,6)){
-    const n=el(u,'button','','sig-osoba')
-    el(n,'b',o.nazwa)
-    el(n,'span',o.sygnaly.map(x=>SYGNALY[x.rodzaj](x)).join(' · '))
-    const dokad=o.sygnaly[0].rodzaj==='czeka na odpowiedź'||!o.plan?'Dziennik treningów':'Plan i wykonanie'
-    n.onclick=()=>wykonaj(()=>otworz(dokad,o.id))
+  const u=karta(siatka,'Do sprawdzenia',{znak:'uwaga'})
+  const grupy=el(u,'div','','wiersz')
+  const osobyUW=el(u,'div')
+  const kategorie=[['Wszyscy',null],['Czekają na odpowiedź',['czeka na odpowiedź']],['Bez planu',['brak planu na 7 dni']],['Do rozliczenia',['niewykonane treningi','brak danych o wykonaniu','wykonanie inne niż plan']]]
+  function pokazUwagi(wybor){
+    osobyUW.replaceChildren()
+    const rodzaje=kategorie[wybor][1]
+    const lista=b.uwaga.filter(o=>!rodzaje||o.sygnaly.some(x=>rodzaje.includes(x.rodzaj)))
+    for(const [i,btn] of [...grupy.children].entries())btn.setAttribute('aria-pressed',String(i===wybor))
+    if(!lista.length&&b.uwaga.length)el(osobyUW,'p','W tej kategorii nie ma spraw.')
+    for(const o of lista.slice(0,6)){
+      const n=el(osobyUW,'button','','sig-osoba')
+      el(n,'b',o.nazwa)
+      el(n,'span',o.sygnaly.map(x=>SYGNALY[x.rodzaj](x)).join(' · '))
+      const dokad=wybor===1||(!wybor&&o.sygnaly[0].rodzaj==='czeka na odpowiedź')||!o.plan?'Dziennik treningów':'Plan i wykonanie'
+      n.onclick=()=>wykonaj(()=>otworz(dokad,o.id))
+    }
+    if(lista.length>6)przycisk(osobyUW,'Pełny przegląd zespołu',()=>otworz('Poranny przegląd'))
   }
-  // Kafel wyżej liczy wszystkich, więc lista mówi, gdzie jest reszta.
-  if(b.uwaga.length>6)przycisk(u,'Wszyscy · '+b.uwaga.length,()=>otworz('Poranny przegląd'))
+  if(b.uwaga.length){
+    for(const [i,[opis,rodzaje]] of kategorie.entries()){
+      const ile=b.uwaga.filter(o=>!rodzaje||o.sygnaly.some(x=>rodzaje.includes(x.rodzaj))).length
+      el(grupy,'button',opis+' · '+ile).onclick=()=>pokazUwagi(i)
+    }
+    pokazUwagi(0)
+  }
+  if(!b.uwaga.length)el(u,'p','Nikt nie czeka na odpowiedź ani na plan.')
   const t=karta(siatka,'Realizacja planu w tym tygodniu',{znak:'tydzien'}),osoby=z.osoby.filter(o=>o.tydzien).slice(0,8)
   if(!osoby.length)el(t,'p','Nie ma jeszcze osób, które dały Ci zgodę na plan i treningi.')
   for(const o of osoby){
