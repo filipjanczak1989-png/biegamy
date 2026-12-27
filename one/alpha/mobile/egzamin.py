@@ -132,6 +132,9 @@ try:
    check(f)
    f.screenshot(path=out/('oferta'+str(step)+'.png'))
    if step==1:
+    if os.getenv("BM_AWARIE"):
+     from awarie import sprawdz
+     sprawdz(f,out,url)
     f.locator('#one-mobile .a-actions button').last.click()
     expect(f.locator('#one-mobile .glowny')).to_be_hidden()
     check(f)
@@ -146,6 +149,9 @@ try:
    assert k.locator('meta[name=one-alpha]').get_attribute('content')=='1.0.'+str(step-1)
    verify(f,min(step,2) if step<3 else 1)
    check(k);apply(k);verify(k,min(step,2) if step<3 else 1)
+  if os.getenv("BM_AWARIE"):
+   from awarie import telefon
+   telefon(k,out,url)
   assert not errors,errors[:3]
   video=f.video
   f.context.close();k.context.close()

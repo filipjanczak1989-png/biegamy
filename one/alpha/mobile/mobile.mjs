@@ -71,7 +71,10 @@ function lista(m){
     el('ul').append(li)
   }
 }
-function blokuj(v){apply.disabled=check.disabled=v}
+function blokuj(v){
+  apply.disabled=check.disabled=v
+  later.disabled=wgrywam
+}
 function czas(ok){
   el('#a-data').textContent='Ostatnia kontrola · '+new Date().toLocaleString('pl-PL')+(ok?'':' · nieudana')
 }
@@ -114,12 +117,19 @@ apply.onclick=async()=>{
   wgrywam=true;blokuj(true)
   try{
     bezpiecznie()
-    if(ryzyko&&!confirm(ryzyko+' Czy po sprawdzeniu chcesz przeładować tę kartę?'))return
+    const przed=ryzyko
+    if(przed&&!confirm(przed+' Czy po sprawdzeniu chcesz przeładować tę kartę?'))return
     info('Sprawdzam pliki wydania '+m.version+'…')
     await zweryfikuj(m,pobierz)
+    // Nie zapisujemy dokumentu. Stary HTML, nawet przy poprawnych JS/CSS, blokuje przejście.
+    const html=await pobierz(location.pathname==='/genesis'?'/genesis':'/')
+    const tekst=await html.text()
+    if(!html.ok||!tekst.includes('data-build="'+m.build+'"')||!tekst.includes('/alpha/v/'+m.build+'/mobile.mjs'))
+      throw Error('Nieaktualna strona startowa. Spróbuj ponownie.')
     const koniec=await wydanie()
-    if(koniec.build!==m.build||koniec.sequence!==m.sequence)throw Error('Wydanie zmieniło się. Sprawdź ponownie.')
+    if(JSON.stringify(koniec)!==JSON.stringify(m))throw Error('Wydanie zmieniło się. Sprawdź ponownie.')
     bezpiecznie()
+    if(przed!==ryzyko)throw Error('Sprawdź wynik ostatniej operacji.')
     sessionStorage.setItem('one-alpha-cel',m.build)
     location.reload()
   }catch(e){info(komunikat(e))}
@@ -132,7 +142,7 @@ addEventListener('offline',()=>{opis();stan.textContent='Brak sieci. Brak automa
 addEventListener('online',()=>{stan.textContent=ryzyko||'Sieć wróciła. Sprawdź stan na serwerze.';kontrola()})
 addEventListener('pageshow',e=>{if(e.persisted)kontrola()})
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)kontrola()})
-visualViewport?.addEventListener('resize',()=>{
+window.visualViewport?.addEventListener('resize',()=>{
   const f=document.activeElement
   if(f?.matches('input,textarea,[contenteditable=true]')&&f.getBoundingClientRect().bottom>visualViewport.height+visualViewport.offsetTop)
     f.scrollIntoView({block:'center'})
