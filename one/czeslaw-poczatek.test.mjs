@@ -124,6 +124,24 @@ test('„przebiegłam dziś 5 km” to wiadomość: Wiesław sprawdza dziennik, 
   for(const q of ['Czy przebiegłam dziś 5 km?','Przebiegłam dziś 5 km?','Przebiegłam za dużo w tym tygodniu','jestem po kontuzji','wczoraj przebiegłam 20 km'])assert.doesNotMatch((await pytaj(q)).tresc,/^Dobra robota/,q)
 })
 
+test('pierwszy dzień: kto nie ma jeszcze planu ani dziennika, dostaje drogę, a nie „Tego nie wiem”',async t=>{
+  const {x,s,pytaj}=await pokoj(t),ela=await x.wejdz('ela'),o=async q=>{await s.ok('czeslawZapomnij',{potwierdzam:true},ela);return s.ok('czeslaw',{tekst:q,miejsce:'ogolne',...OKNO},ela)}
+  for(const q of ['Od czego zacząć?','jak zacząć?','jestem nowa','jestem tu pierwszy raz'])assert.match((await o(q)).tresc,/^Zacznijmy od planu\. W planie nic jeszcze nie ma\. .*„Generator planu”.*„Zegarek”.*„Dziennik treningów”/,q)
+  for(const q of ['Nie mam planu','dlaczego nie mam planu?','chcę plan'])assert.match((await o(q)).tresc,/^W planie nic jeszcze nie ma\./,q)
+  assert.match((await o('Dodaj spokojny bieg 5 km jutro')).propozycja.opis,/^Dodać do Twojego planu: Spokojny bieg, 5 km, 2026-12-24/,'podsunięty przykład działa')
+  // Kto ma plan, dostaje najbliższy trening.
+  assert.match((await pytaj('Od czego zacząć?')).tresc,/^Zacznijmy od planu\. Najbliższy trening w planie: dziś, Spokojny bieg 8 km\./)
+  assert.match((await pytaj('Nie mam planu')).tresc,/^Najbliższy trening w planie: dziś, Spokojny bieg 8 km\.$/)
+  for(const [wzor,...pytania] of [[/„Starty”/,'Jak dodać start?','jak zapisać się na zawody?'],[/pełnymi zdaniami.*„Generator planu”/,'Jak zacząć biegać?'],[/„Wyloguj”/,'Jak się wylogować?','wyloguj'],[/^Ceny One nie znam/,'Ile to kosztuje?','czy to jest darmowe?'],
+    [/„Profil”/,'Jak zmienić zdjęcie?','jak zmienić nazwę?'],[/zaprosiła Cię do One/,'Nie działa','coś nie działa','zgłoś błąd','kontakt'],[/^Słucham/,'mam problem']])for(const q of pytania)assert.match((await o(q)).tresc,wzor,q)
+  for(const [wzor,...pytania] of [[/tylko po polsku.*only speak Polish/,'hello','Do you speak English?','mów po angielsku'],[/tylko po polsku.*польською/,'Привіт, що сьогодні?'],[/^Nie musisz mieć ochoty|^Forma rośnie/,'Zmotywuj mnie','motywacja'],[/dziesięć minut/,'jestem leniwa'],[/^I tak trzymaj/,'jestem szczęśliwa'],
+    [/^Wszystkiego najlepszego/,'mam urodziny','dziś mam urodziny!'],[/^Możliwe\./,'nie rozumiesz mnie'],[/lekkie dni/,'daj mi radę','masz jakąś radę?'],[/^Pomogę/,'co mogę zrobić?'],[/^Jestem\. O co pytasz/,'czy mnie słyszysz?'],[/głośność/,'mów głośniej'],[/^Dziękuję, to miłe/,'❤️','🥰'],[/dowcip/,'powiedz coś']])for(const q of pytania)assert.match((await o(q)).tresc,wzor,q)
+  for(const q of ['do widzenia','narka','pa','do jutra'])assert.match((await o(q)).tresc,/^Do zobaczenia/,q)
+  // Zegarek ma własny ekran.
+  for(const q of ['Nie działa zegarek','Garmin nie pobiera treningów'])assert.match((await o(q)).tresc,/^Sprawdź połączenie w „Moje konto”, „Zegarek”/,q)
+  assert.match((await pytaj('Dodaj start Bieg Wiosenny 21 marca 10 km')).propozycja.opis,/Bieg Wiosenny/)
+})
+
 test('każde przykładowe pytanie, które Wiesław podsuwa, ma u niego odpowiedź',async t=>{
   const {x,s,pytaj}=await pokoj(t),zrodla=await Promise.all(['odzew','poczatek','granice'].map(n=>readFile(new URL('./czeslaw/'+n+'.mjs',import.meta.url),'utf8')))
   const przyklady=[...new Set(zrodla.flatMap(z=>z.split('\n').filter(l=>!/^\s*\/\//.test(l)).flatMap(l=>[...l.matchAll(/„([^„”]+\?)”/g)].map(m=>m[1]))))]

@@ -10,7 +10,7 @@ import {rachunek} from './rachunek.mjs'
 import {szczegol,zdanieWatku} from './watek.mjs'
 import {nazwyZrodel} from './kontekst.mjs'
 import {odprawa} from './glos.mjs'
-import {kalendarzowe,mojKarnet,ostatniBieg,poTreningu,tempoDnia} from './poczatek.mjs'
+import {kalendarzowe,mojKarnet,ostatniBieg,pierwszyDzien,poTreningu,tempoDnia} from './poczatek.mjs'
 
 const lok=(tresc,wiecej={})=>({tresc,zrodlo:'lokalna',...wiecej}),pomoc=tresc=>({tresc,zrodlo:'brak'})
 const ile=(n,a,b,c)=>n+' '+(n===1?a:n%10>=2&&n%10<=4&&(n%100<12||n%100>14)?b:c)
@@ -366,7 +366,7 @@ async function doCelu(t,daj){
   return lok('Do celu tygodnia zostało '+km(c-m)+': masz '+km(m)+' z '+km(c)+'.'+(zostalo?' W planie do niedzieli stoi jeszcze '+km(zostalo)+'.':p?' W planie do niedzieli nie ma już biegu.':''))
 }
 
-const ZAWODNIK=[ktoWidzi,ostatniBieg,poTreningu,(t,daj)=>tempoDnia(t,daj),mojKarnet,trening,doCelu,(t,daj)=>wWorld(daj.slowa??t,daj),(t,daj)=>/\b(ctl|atl|tsb)\b/.test(daj.slowa??'')?forma(daj.slowa,daj):null,(t,daj)=>szczegol(daj.slowa??t,daj),rachunek,start,odcinkiWPlanie,dzienWPlanie,miesiacWPlanie,rekord,sumaOd,ostatni,dzienMiniony,miesiac,forma,jedzenie,wiadomosci]
+const ZAWODNIK=[ktoWidzi,pierwszyDzien,ostatniBieg,poTreningu,(t,daj)=>tempoDnia(t,daj),mojKarnet,trening,doCelu,(t,daj)=>wWorld(daj.slowa??t,daj),(t,daj)=>/\b(ctl|atl|tsb)\b/.test(daj.slowa??'')?forma(daj.slowa,daj):null,(t,daj)=>szczegol(daj.slowa??t,daj),rachunek,start,odcinkiWPlanie,dzienWPlanie,miesiacWPlanie,rekord,sumaOd,ostatni,dzienMiniony,miesiac,forma,jedzenie,wiadomosci]
 // Zwraca gotowy wynik silnika albo null. T: zdanie kanoniczne, oryginal: słowa człowieka (tylko dla nazw własnych).
 export function pomocnik(T,{osobowosc,model=false}){
   const t=plaski(T),p=POMOC.find(([wzor,kto])=>kto.includes(osobowosc)&&wzor.test(t))

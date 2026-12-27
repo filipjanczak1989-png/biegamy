@@ -171,7 +171,7 @@ const POGAWEDKI=[
   [/wesolych swiat|dobrych swiat|zdrowych swiat|spokojnych swiat/,['Wesołych Świąt! Zdrowych nóg i dobrych ludzi na trasie. Dziś najważniejszy dystans to od drzwi do stołu, przy którym ktoś na Ciebie czeka.']],
   [/(szczesliwego|dobrego|udanego) (nowego )?roku|(nowego|siego) roku/,['Szczęśliwego Nowego Roku! Niech kilometry idą lekko, a obok niech zawsze ktoś biegnie.']],
   [/^\W*dobranoc\b/,['Do zobaczenia. Buty postaw przy drzwiach, rano będzie łatwiej.','Dobrej nocy. Sen to też trening, tylko bez stopera.']],
-  [/^\W*(do jutra|do zobaczenia|na razie|pa pa|papa|pa|nara|trzymaj sie)\b/,['Do zobaczenia. Buty postaw przy drzwiach, rano będzie łatwiej.','Do zobaczenia na trasie.']],
+  [/^\W*(do jutra|do zobaczenia|do widzenia|narka|na razie|pa pa|papa|pa|nara|trzymaj sie)\b/,['Do zobaczenia. Buty postaw przy drzwiach, rano będzie łatwiej.','Do zobaczenia na trasie.']],
   [/ile masz lat|od kiedy trenujesz/,['Tyle, że pamiętam stoper na sznurku i mapę zamiast zegarka.']],
   [/\bile (ty )?(wazysz|mierzysz)\b/,['Wirtualny trener nie ma wagi ani wzrostu. Zostały mi czapka, gwizdek i Twój dziennik.']],
   [/\b(opowiedz|powiedz) (mi )?(cos |troche |wiecej )?o sobie\b/,{asystent:['Jestem '+IMIE+', wirtualny trener. Czerwona czapka, gwizdek i słabość do równego tempa. Czytam Twój plan i dziennik, mówię, co z nich widać, a czego nie wiem, tego nie zgaduję.'],
@@ -185,9 +185,9 @@ const POGAWEDKI=[
     recepcjonista:['U mnie po staremu: gwizdek na szyi, czapka na głowie. Zapytaj o dzisiejsze zajęcia albo wolne miejsca.']}]
 ]
 // Podziękowanie i życzenia są tym samym także w rozmowie o jednym zawodniku. „Co słychać?” znaczy tam pytanie o niego.
-export const grzecznosc=tekst=>pogawedka(tekst,'trener','')!==null&&/dziek|swiat|roku|dobranoc|do jutra|do zobaczenia|super|swietnie/.test(plaski(tekst))
+export const grzecznosc=tekst=>pogawedka(tekst,'trener','')!==null&&/dziek|swiat|roku|dobranoc|do jutra|do zobaczenia|do widzenia|super|swietnie/.test(plaski(tekst))
 // Całe zdanie jest pożegnaniem. „Do jutra” nie pyta o jutrzejszy trening.
-export const pozegnanie=tekst=>/^(?:(?:no|to|ok|dobra|dzieki|dziekuje|super),? )*(?:dobranoc|do (?:jutra|zobaczenia)|na razie|pa pa|papa|pa|nara|trzymaj sie)(?: wieslaw\w*| trenerze)?[\s.!?]*$/.test(plaski(tekst).trim())
+export const pozegnanie=tekst=>/^(?:(?:no|to|ok|dobra|dzieki|dziekuje|super),? )*(?:dobranoc|do (?:jutra|zobaczenia|widzenia)|na razie|narka|pa pa|papa|pa|nara|trzymaj sie)(?: wieslaw\w*| trenerze)?[\s.!?]*$/.test(plaski(tekst).trim())
 export function pogawedka(tekst,osobowosc,ziarno){
   const t=plaski(tekst)
   if(t.split(/[^a-z0-9]+/).filter(Boolean).length>7)return null
