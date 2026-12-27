@@ -58,7 +58,7 @@ function komunikat(e){
   if(e.name==='TimeoutError')return 'Serwer nie odpowiada. Spróbuj za chwilę.'
   return e.name==='Error'?e.message:'Nie udało się połączyć. Sprawdź sieć i spróbuj ponownie.'
 }
-const pobierz=url=>fetch(url,{cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(12000)})
+const pobierz=url=>fetch(url,{cache:'no-store',credentials:'same-origin',redirect:'error',signal:AbortSignal.timeout(12000)})
 async function wydanie(){
   const r=await pobierz('/alpha/release')
   if(!r.ok||!r.headers.get('content-type')?.includes('application/json'))throw Error('Serwer wydań niedostępny. Spróbuj ponownie.')
