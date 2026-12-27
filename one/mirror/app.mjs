@@ -247,7 +247,7 @@ function ekran(){
  txt('ile',e==='seria'?(plank?Math.floor(zmierzono?(pomiar?.czas??0)/1000:s.trwaMs/1000):s.licznik??0):['odliczanie','przerwa'].includes(e)?sec:s.podsumowanie?.serii??'')
  txt('cel',e==='seria'?'/ '+(plank?c.sekundy+' s':c.powt):s.podsumowanie?s.podsumowanie.serii===1?'seria':'serii':'')
  const cel=c?'Cel '+(plank?c.sekundy+' s':c.powt+' powt.')+(c.kg?' · '+c.kg+' kg':''):''
- txt('opis',({wybor:studio?'Wybierz plan na telefonie.':'Sesja lokalna bez zapisu do One.',prezentacja:cel+' · '+(cwiczenia[i]?.[1]??'Ręcznie'),wolne:'Rozpocznij trening na telefonie.',zapis:'Sprawdź i popraw '+(plank?'czas w sekundach.':'liczbę powtórzeń.')+(c?.kg?' Obciążenie '+c.kg+' kg.':''),przerwa:'Następnie · '+cel,seria:uwaga||z?.opis||'Wpisz wynik po serii.',pauza:'Kamera jest wyłączona. Po wznowieniu seria zacznie się od nowa.'})[e]??(s.podsumowanie?[s.podsumowanie.powtorzen+' powt.',s.podsumowanie.sekundPracy?s.podsumowanie.sekundPracy+' s':'',studio?'Potwierdź na koniec.':'Tylko w tym oknie.'].filter(Boolean).join(' · '):''))
+ txt('opis',({wybor:studio?'Wybierz plan na telefonie.':'Sesja lokalna bez zapisu do One.',prezentacja:cel+' · '+(cwiczenia[i]?.[1]??'Ręcznie'),wolne:'Rozpocznij trening na telefonie.',zapis:'Sprawdź i popraw '+(plank?'czas w sekundach.':'liczbę powtórzeń.')+(c?.kg?' Obciążenie '+c.kg+' kg.':''),przerwa:'Następnie · '+cel,seria:blokada?'Zachowuję potwierdzone ruchy.':uwaga||z?.opis||'Wpisz wynik po serii.',pauza:'Kamera jest wyłączona. Po wznowieniu seria zacznie się od nowa.'})[e]??(s.podsumowanie?[s.podsumowanie.powtorzen+' powt.',s.podsumowanie.sekundPracy?s.podsumowanie.sekundPracy+' s':'',studio?'Potwierdź na koniec.':'Tylko w tym oknie.'].filter(Boolean).join(' · '):''))
  $('akcje').firstChild?.toggleAttribute('disabled',e==='prezentacja'&&kam&&(!gotowa||!z?.pewnosc||document.hidden))
  $('mowa').parentElement.hidden=!w?.tekst
  document.querySelector('footer img').hidden=!w?.tekst||w.jest===false
@@ -255,11 +255,11 @@ function ekran(){
  let tekst=w?.tekst||''
  if(tekst&&w.jest!==false){
   if(e==='wybor')tekst='Cześć! Wybierz ćwiczenie, a potem ustawimy kamerę.'
-  else if(e==='prezentacja')tekst=wskaz||s.cwiczenie.nazwa+'. '+(cwiczenia[i]?.[1]??'Zaczynamy, kiedy chcesz.')
+  else if(e==='prezentacja')tekst=kam?(gotowa?'Możemy zaczynać.':'Ustaw kamerę stabilnie i zostaw miejsce nad głową.') : s.cwiczenie.nazwa+'. '+(cwiczenia[i]?.[1]??'Zaczynamy, kiedy chcesz.')
   else if(e==='przerwa')tekst='Czas na przerwę.'+(s.nastepne?' Potem '+s.nastepne+'.':'')
   else if(e==='podsumowanie')tekst='Dziękuję za trening. Sprawdźmy wynik.'
   else if(utrata!==null)tekst=wskaz
-  else if(blokada)tekst=uwaga+' Możesz poprawić wynik po serii.'
+  else if(blokada)tekst=e==='zapis'?'Sprawdźmy razem wynik.':'Nie musisz powtarzać ruchu. Po serii możesz wpisać wynik.'
   else if(e==='seria'&&(raport?.tempo||z?.opis.includes('Za szybko')))tekst='Przy tym tempie mogę nie policzyć wszystkich ruchów.'
   else if(e==='zapis'&&raport&&x.klasa==='A')tekst='Pomiar potwierdził '+raport.wynik().automat+(plank?' s.':' powt.')+' Sprawdźmy razem wynik.'
   else if(e==='seria'&&raport?.ostrzez&&x.klasa==='A')tekst='Mogę nie policzyć wszystkich ruchów. Potwierdź wynik po serii.'
