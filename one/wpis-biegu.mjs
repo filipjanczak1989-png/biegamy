@@ -56,12 +56,23 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
     if(chwile.length===2)el(decyzja,'p','Godzina występuje dwa razy. Wybierz właściwy czas startu.')
     for(const utc of chwile){
       const etykieta=chwile.length===1?'Zapisz bieg ręczny':'Zapisz · czas '+(utc===chwile[0]?'letni':'zimowy')
+      let sprawdz=false
       const zapisz=async osobny=>{
+        if(sprawdz){
+          const {wpisy}=await api('treningi',{})
+          if(wpisy.some(x=>x.utc===utc&&x.metry===metry&&x.czas===czasBiegu)){
+            await odswiez()
+            return 'W dzienniku jest już taki bieg. Nie wysłano kopii. Sprawdź rodzaj biegu w historii.'
+          }
+          sprawdz=false
+          return 'W ostatnich wpisach brak takiego biegu. Sprawdź datę i zatwierdź ponownie, jeśli chcesz go dodać.'
+        }
         if(utc+czasBiegu*1000>(Number(document.documentElement.dataset.director)||Date.now()))return 'Nie można zapisać biegu, który jeszcze się nie zakończył.'
         try{
           const ui=nagrody.checked?await import('./miasto/gablota.mjs').catch(()=>null):null
           const przed=ui&&await ui.ocena(api).catch(()=>null)
           if(nagrody.checked&&!pole.isConnected)return
+          sprawdz=true
           const w=await api('zapiszReczny',{utc,metry,czas:czasBiegu,wersja:typeof wersja==='function'?await wersja():wersja,potwierdzam:true,...(osobny?{osobny}:{})})
           // Drugi zapis tego samego biegu nie zmienia rodzaju, który ktoś już poprawił w dzienniku.
           if(rodzaj.value)try{await api('rodzajBiegu',{dostawca:'reczny',id:w.id,rodzaj:rodzaj.value,wersja:0})}catch(e){if(e.message!=='409')throw e}
@@ -110,6 +121,7 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
           if(nagrody.checked&&!raport&&!w.powtorzenie)return 'Bieg zapisany. Sprawdź odznaki i wkład w swoich zakładkach.'
           return w.powtorzenie?'Ten bieg jest już w dzienniku.':'Zapisano ręczny wpis biegu.'
         }catch(e){
+          if(['400','409','429'].includes(e.message))sprawdz=false
           if(e.message!=='409')throw e
           if(e.kolizje)return (await import('/widok-fit.mjs')).zapytajOPodobne(decyzja,e.kolizje,{el,przycisk},()=>zapisz(true))
           decyzja.replaceChildren()

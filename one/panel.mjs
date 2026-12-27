@@ -20,7 +20,7 @@ function zapamietajWidok(otworz){
   if(powroty.size>40)powroty.delete(powroty.keys().next().value)
 }
 globalThis.addEventListener?.('popstate',e=>{
-  if(!sesja||lokalny||root.pf||!powroty.size)return
+  if(schowek||!sesja||lokalny||root.pf||!powroty.size)return
   const nr=generacja,klucz=e.state?.one
   const wroc=()=>{
     if(nr!==generacja||history.state?.one!==klucz)return
@@ -504,7 +504,62 @@ const lokalny=globalThis.document?.documentElement?.hasAttribute('data-lokalnie'
 // Prawdziwe konta: bez próbnych biegów i bez słów o danych testowych.
 const beta=globalThis.document?.documentElement?.hasAttribute('data-beta')??false
 const bledyBety={'503':'Usługa chwilowo nie odpowiada. Spróbuj za chwilę.','401':'Sesja wygasła. Zaloguj się ponownie.'}
+// Jedna karta. Bez serializacji pól, ponownego wysyłania i zapisu na dysku.
+let schowek=null,edycja=null
+const zmieniono=()=>edycja&&root.contains(edycja)
+root.addEventListener('input',e=>{
+  if(!lokalny&&sesja&&e.target.matches('textarea,select,input:not([type=password],[type=file],[type=search])'))edycja=e.target
+})
+globalThis.addEventListener?.('beforeunload',e=>{
+  if(schowek||zmieniono()){e.preventDefault();e.returnValue=true}
+})
+function ukryjSzkic(){
+  if(!zmieniono()||schowek||!sesja||root.querySelector('input[type=password],input[type=file]:valid:not(:optional)'))return false
+  const nr=generacja,id=sesja,v=rewizja,koniec=Date.now()+300000
+  const formularz=root.querySelector('dialog[open]')
+  formularz?.removeAttribute('open')
+  const zawartosc=[...root.childNodes],menu=[...pasek.childNodes],skryte=skroty?.hidden
+  root.replaceChildren()
+  pasek.replaceChildren()
+  if(skroty)skroty.hidden=true
+  stan.textContent='Brak połączenia. Nie znam wyniku zapisu.'
+  el(root,'h2','Formularz czeka na potwierdzenie dostępu')
+  el(root,'p','Masz 5 minut. Zostaw tę kartę otwartą. Odświeżenie, zmiana dostępu lub wylogowanie usunie niezapisane pola.')
+  const odrzuc=()=>{
+    if(schowek!==rekord)return
+    wyczysc()
+    stan.textContent='Usunięto kopię formularza z tej karty. Sprawdź stan na serwerze.'
+    przycisk(root,'Sprawdź dostęp',pokaz)
+    przycisk(root,beta?'Zaloguj się':'Wybierz konto',wejscie)
+  }
+  const rekord=schowek={timer:setTimeout(odrzuc,300000)}
+  przycisk(root,'Odzyskaj formularz',async()=>{
+    let k
+    try{k=await api('kontekst')}catch(e){
+      if(brakSieci(e)||przerwa(e.message))return 'Nadal brak połączenia. Spróbuj sprawdzić dostęp za chwilę.'
+      throw e
+    }
+    if(schowek!==rekord)return
+    if(document.hidden)return 'Wróć do karty i potwierdź dostęp.'
+    if(Date.now()>=koniec||nr!==generacja||id!==sesja||rewizja!==v||k.rewizja!==v||otwarty?.signal.aborted){
+      odrzuc()
+      return 'Minął czas albo zmienił się dostęp. Formularz usunięto.'
+    }
+    clearTimeout(rekord.timer)
+    schowek=null
+    bezOdpowiedzi=0
+    pasek.replaceChildren(...menu)
+    if(skroty)skroty.hidden=skryte
+    root.replaceChildren(...zawartosc)
+    formularz?.showModal()
+    return 'Odzyskano pola. Przed ponowieniem sprawdź stan zapisu.'
+  },'glowny')
+  przycisk(root,'Usuń szkic z karty',()=>{if(confirm('Usunąć niezapisane pola?')){odrzuc();return 'Usunięto szkic z karty.'}})
+  return true
+}
 function wyczysc(){
+  clearTimeout(schowek?.timer)
+  schowek=edycja=null
   powroty.clear()
   delete root.zapamietajWidok
   nasluch?.abort()
@@ -542,6 +597,7 @@ async function wykonaj(akcja){
     // Zgubiona odpowiedź, źle wypełnione pole i cudzy zapis w międzyczasie nie zabierają ekranu ani tego, co ktoś wpisał.
     // Warunki: nic nie zostało jeszcze przerysowane i serwer potwierdza ten sam dostęp.
     const mimoOdmowy={'400':'Serwer nie przyjął tych danych. Popraw pola i zapisz jeszcze raz.','409':'Te dane zmieniły się w międzyczasie i ten zapis nie wszedł. To, co wpisujesz, nadal tu jest. ','429':'Osiągnięto dzienny limit. Spróbuj jutro.'}[e.message]
+    if(zmiany&&(brakSieci(e)||przerwa(e.message)||e.message==='500')&&nr===generacja&&ukryjSzkic())return
     if(zmiany&&(brakSieci(e)||mimoOdmowy)&&nr===generacja&&!przerysowany&&sesja&&await Promise.race([tenSamDostep(),new Promise(ok=>setTimeout(ok,6000,false))])){
       stan.textContent=mimoOdmowy??'Połączenie na chwilę zniknęło i nie wiem, czy to się zapisało. Sprawdź, zanim spróbujesz drugi raz. '
       if(!['400','429'].includes(e.message))przycisk(stan,mimoOdmowy?'Pokaż aktualne dane':'Sprawdź teraz',async()=>{await tutaj();return 'To jest stan zapisany na serwerze.'})
@@ -1555,6 +1611,7 @@ async function kontrola(){
     if((brakSieci(e)||przerwa(e.message))&&wRuchu()){stan.textContent=wRuchu();return}
     if(nr===generacja && !blokada){
       bezOdpowiedzi=0
+      if((brakSieci(e)||przerwa(e.message))&&ukryjSzkic())return
       wyczysc()
       stan.textContent='Nie można potwierdzić dostępu. Widok został zamknięty.'
       przycisk(root,'Sprawdź dostęp',pokaz)
@@ -1584,6 +1641,7 @@ document.addEventListener('visibilitychange',()=>{
     const wznow=async()=>{
       if(blokada){setTimeout(wznow,100);return}
       if(document.hidden)return
+      if(schowek){document.body.classList.remove('ukryte');return}
       if(sesja&&otwarty&&!otwarty.signal.aborted){
         const bezZmian=await tenSamDostep()
         if(document.hidden)return

@@ -156,7 +156,8 @@ export function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,signal,d
    document.addEventListener('keydown',e=>{if(e.key==='Escape')panel.open=false},{signal})
  }
  const trasy=[DOM,'Ja',...menu.map(b=>b.textContent.trim()).filter(n=>!['Moje studio','Generator planu'].includes(n))]
- addEventListener('popstate',e=>{if(!root.inert)wykonaj(()=>wejdz(trasy.includes(e.state?.pf)?e.state.pf:DOM))},{signal})
+ addEventListener('popstate',e=>{if(root.querySelector('dialog[open]')){history.pushState({pf:obecny()},'');return}
+   if(!root.inert&&konto?.children.length)wykonaj(()=>wejdz(trasy.includes(e.state?.pf)?e.state.pf:DOM))},{signal})
  signal.addEventListener('abort',()=>{nav.obserwator.disconnect();nav.classList.remove('pf-nav');root.classList.remove('pf');delete root.pf},{once:true})
  const linki=(p,nazwy)=>{
    const w=el(p,'div','','pf-links')
