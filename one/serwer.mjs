@@ -245,6 +245,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       try{
         const plik=readFileSync(new URL(f,import.meta.url))
         let wynik=heritage&&f==='index.html'?plik.toString().replace('<html lang="pl">','<html lang="pl" data-heritage>'):plik
+        if(zywaUlica?.identity&&ulica.opis.director&&f==='index.html')wynik=wynik.replace('<html lang="pl"','<html lang="pl" data-director="'+Date.now()+'"')
         if(zywaUlica?.identity&&f==='index.html')wynik=wynik.replace('<html lang="pl"','<html lang="pl" data-identity').replace('<header>', '<link rel="stylesheet" href="/miasto/identity.css"><header>')
         if(zywaUlica?.soul&&f==='index.html')wynik=wynik.replace('<html lang="pl"','<html lang="pl" data-soul="'+new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Warsaw'}).format(Date.now())+'"').replace('<header>', '<link rel="stylesheet" href="/miasto/soul.css"><header>')
         if(zywaUlica?.siec&&f==='index.html')wynik=wynik.replace('<html lang="pl"','<html lang="pl" data-ulice').replace('<header>', '<link rel="stylesheet" href="/miasto/sieci.css"><header>')

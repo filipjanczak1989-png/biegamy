@@ -34,7 +34,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   const pozycja={od,filtr:powrot?.filtr}
   const otworzZ=(t,kto,opcje)=>widok(t,kto,{...podstawa,...opcje})
   const idz=(t,kto=null,dodatek={})=>{
-    const zrodlo={typ,cel,skad,...pozycja}
+    const zrodlo={typ,cel,skad,...pozycja,tablica:dodatek.tablica}
     const opcje={skad:zrodlo,od:dodatek.od,wpis:dodatek.wpis}
     // Odtworzenie nie może ponownie zadać pytania ani przygotować propozycji.
     root.zapamietajWidok?.(()=>otworzZ(t,kto,opcje))
@@ -73,7 +73,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
       if(typ==='Społeczność'&&skad?.typ!=='Profil')przycisk(pasek,'Mój profil',()=>idz('Profil'))
     }
     const {wspolny}=await import('./heritage/wspolny.mjs')
-    await wspolny(typ,{wpis,root,el,przycisk,lista,api,dalej,otworz,przed,dni,odznaki,wykonaj,idz})
+    await wspolny(typ,{tablica:powrot?.tablica,wpis,root,el,przycisk,lista,api,dalej,otworz,przed,dni,odznaki,wykonaj,idz})
     if(typ==='Moderacja'&&beta)await (await import('./widok-rozmow.mjs')).zgloszoneWiadomosci({root,el,przycisk,api},dalej)
     return
   }

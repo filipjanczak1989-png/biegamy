@@ -35,7 +35,7 @@ export const WPISY={
   planStartu:{limit:300,widzi:'plan',ok:sprawdzPlanStartu},
   zestaw:{limit:60,widzi:'plan',ok:sprawdzZestaw},
   sesja:{limit:3000,widzi:'treningi',ok:sprawdzSesje},
-  uklad:{limit:1,widzi:null,klucz:/^dzien$/,ok:d=>klucze(d,'kolejnosc','ukryte')&&zListy(d.kolejnosc,BLOKI_DNIA,20)&&d.kolejnosc.length===BLOKI_DNIA.length&&zListy(d.ukryte,BLOKI_DNIA,20)},
+  uklad:{limit:1,widzi:null,klucz:/^dzien$/,ok:d=>(klucze(d,'kolejnosc','ukryte')||klucze(d,'kolejnosc','ukryte','widok')&&['dzien','tydzien'].includes(d.widok))&&zListy(d.kolejnosc,BLOKI_DNIA,20)&&d.kolejnosc.length===BLOKI_DNIA.length&&zListy(d.ukryte,BLOKI_DNIA,20)},
   nawodnienie:{limit:4000,widzi:null,klucz:/^20\d\d-\d\d-\d\d$/,ok:(d,id)=>data(id)&&id<=dzis()&&klucze(d,'ml','cel')&&calk(d.ml,0,20000)&&lub(d.cel,250,10000)},
   // Dwa wpisy z jednego treningu, na przykład gdy zegarek zatrzymał się w połowie. Oba zostają w dzienniku, a plan widzi je razem.
   czesc:{limit:5000,widzi:'treningi',klucz:/^[a-z]{2,20}\/[^\u0000-\u001f]{1,150}$/,ok:(d,id)=>klucze(d,'do')&&typeof d.do==='string'&&d.do.length<=170&&d.do!==id},

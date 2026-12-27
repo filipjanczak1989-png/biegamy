@@ -1461,12 +1461,24 @@ async function pokaz(widokStartowy){
   }
   if(beta&&['trener','zawodnik'].includes(t))el(root,'a','Co działa w Becie, a czego jeszcze nie ma','centrum-link').href='/ograniczenia'
   if(pelny&&t==='zawodnik'){
-    let prosto=false
-    try{prosto=sessionStorage.getItem('one-uklad')==='dzien'}catch{}
+    const pref=root.querySelector('.sig-centrum')?.preferencja
+    const director=document.documentElement.hasAttribute('data-director')
+    let prosto=pref?.widok?pref.widok==='dzien':director
+    if(!pref&&!director)try{prosto=sessionStorage.getItem('one-uklad')==='dzien'}catch{}
     przycisk(pasek,prosto?'Układ tygodnia':'Układ dnia',async()=>{
-      try{sessionStorage.setItem('one-uklad',prosto?'tydzien':'dzien')}
+      const widok=prosto?'tydzien':'dzien'
+      if(pref){
+        try{await pref.zapisz(widok)}
+        catch(e){
+          if(e.message!=='409')throw e
+          await pokaz()
+          return 'Układ zmienił się w innym oknie. Sprawdź bieżący wybór.'
+        }
+      }else if(director)return 'Nie udało się odczytać ustawień. Odśwież stronę i spróbuj ponownie.'
+      else try{sessionStorage.setItem('one-uklad',widok)}
       catch{return 'Przeglądarka nie pozwala zapisać ustawienia w tej karcie.'}
       await pokaz()
+      return pref?'Zapisano układ na Twoim koncie.':'Zmieniono układ w tej karcie.'
     })
     if(prosto) (await import('./pierwsze.mjs')).start({root,nav:skroty,pokaz,api,wykonaj,przycisk,sekcja,signal:nasluch.signal,doJa:widokStartowy==='Ja'})
   }

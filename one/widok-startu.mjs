@@ -172,8 +172,15 @@ async function ulozDzien(p,r,{api,przycisk}){
   d.dataset.blok='uklad-dnia'
   el(d,'summary','Ułóż swój dzień')
   const l=el(d,'ol')
+  p.preferencja={
+    widok:zapisany?.widok,
+    async zapisz(widok){
+      const dane={kolejnosc,ukryte:[...ukryte],...(widok?{widok}:{})}
+      wersja=(await api('zapiszTeczke',{rodzaj:'uklad',id:'dzien',wersja,dane})).wersja
+    }
+  }
   const zapisz=async()=>{
-    try{wersja=(await api('zapiszTeczke',{rodzaj:'uklad',id:'dzien',wersja,dane:{kolejnosc,ukryte:[...ukryte]}})).wersja}
+    try{await p.preferencja.zapisz(zapisany?.widok)}
     catch(e){if(e.message!=='409')throw e;return 'Układ zmienił się na innym urządzeniu. Odśwież stronę.'}
     uloz()
     rysuj()
@@ -255,7 +262,7 @@ export async function centrumDnia(p,{api,przycisk,otworz,ustalCel,a,studio=null,
   const godzina=Number(new Date().toLocaleString('sv-SE',{timeZone:'Europe/Warsaw',hour:'2-digit',hourCycle:'h23'}))
   const pora=godzina<12?'Poranek':godzina<18?'Popołudnie':'Wieczór'
   const startDzis=st?.starty?.find(x=>x.dzien===dzien&&['plan','zapisany'].includes(x.stan))
-  p.dane={t,tr,st,startDzis,a,pora,dzien}
+  p.dane={t,tr,st,startDzis,a,pora,dzien,jutro:pon,kolejny:niedziela?t2:t}
   const rekord=an?.rekordy?.find(w=>w.wyniki[0]?.dzien===dodaj(dzien,-1))
   const metry=a.metry.reduce((n,m)=>n+m,0)
   if(zWorld)wynikZWorld(p,zWorld,{przycisk,otworz,doWorld})

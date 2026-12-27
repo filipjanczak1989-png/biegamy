@@ -60,7 +60,7 @@ async function zywaUlica(m,{root,el,przycisk,api,dalej}){
     pole.onchange=()=>{b.disabled=!pole.checked}
   }
 }
-export async function wspolny(typ,{wpis:szukany,root,el,przycisk,lista,api,dalej,otworz,przed,dni,odznaki,wykonaj,idz}){
+export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,api,dalej,otworz,przed,dni,odznaki,wykonaj,idz}){
   async function starsze(f){
     try{return await f()}catch(e){
       if(e.message!=='410')throw e
@@ -594,7 +594,7 @@ export async function wspolny(typ,{wpis:szukany,root,el,przycisk,lista,api,dalej
     return
   }
   const kategoria=typ==='Profil'?'osoby':typ==='Pojedynki'?'pojedynki':'wpisy'
-  const {szukaj='',po=null}=przed??{}
+  const {szukaj='',po=null}=przed??tablica??{}
   const stan=await api('heritage',{typ:'strona',lista:kategoria,szukaj,po})
   function strony(){
     const pasek=el(root,'div','','wiersz')
@@ -817,30 +817,38 @@ export async function wspolny(typ,{wpis:szukany,root,el,przycisk,lista,api,dalej
     await treningi()
   }
   if(!stan.wpisy.length&&(!root.pf||ja))pusty(root,{znak:'wiadomosc',tytul:'Brak widocznych wpisów.',tekst:szukaj?'Zmień szukane słowo.':'Zobaczysz tu wpisy znajomych i organizacji.',akcje:root.pf?[['Znajdź znajomych',()=>idz('Profil')]]:[]},przycisk)
-  const osoba=(a,o)=>{
+  const osoba=(a,o,id)=>{
     if(!root.pf||o.autor===stan.kto)return
     przycisk(a,'Profil · '+o.nazwa,async()=>{
-      await idz('Profil')
+      await idz('Profil',null,{tablica:{szukaj,po,id}})
       const profil=[...root.querySelectorAll('.sig-osoby article')].find(x=>x.pfOsoba===o.autor)
       if(!profil)return 'Wyszukaj osobę po nazwie. Widoczność profilu mogła się zmienić.'
       profil.tabIndex=-1;profil.focus();profil.scrollIntoView({block:'center'})
     })
   }
   let wybrany
-  const wskazany=szukany??root.pf?.wpis
+  const wskazany=szukany??tablica?.id??root.pf?.wpis
   if(root.pf)delete root.pf.wpis
   for(const w of stan.wpisy){
     const a=el(root,'article')
-    if(w.id===szukany&&w.autor===stan.kto&&!w.ukryty)wybrany=a
+    if((w.id===tablica?.id||w.id===szukany&&w.autor===stan.kto)&&!w.ukryty)wybrany=a
     if(root.pf){
       a.classList.add('pf-post')
       if(w.id===wskazany)a.dataset.wybrany=''
     }
     miniatura(a,w)
     el(a,'h3',w.nazwa)
-    osoba(a,w)
+    osoba(a,w,w.id)
     if(Number.isFinite(w.kiedy))el(a,'small',dzienSlowem(w.kiedy))
     el(a,'p',w.tresc)
+    if(root.pf&&w.rodzaj==='trening'&&!w.ukryty){
+      const d=el(a,'details')
+      el(d,'summary','Podsumowanie aktywności')
+      const [,dystans,czas]=w.tresc.split(' · ')
+      el(d,'strong',dystans||w.tresc)
+      if(czas)el(d,'p','Czas · '+czas)
+      el(d,'small','Tylko dane udostępnione we wpisie. Data u góry oznacza dzień publikacji.')
+    }
     await zdjecie(a,w,w.autor===stan.kto)
     if(w.edytowano)el(a,'small','Po edycji')
     if(w.autor!==stan.kto&&ja&&stan.mozePisac&&!w.ukryty){
@@ -866,7 +874,7 @@ export async function wspolny(typ,{wpis:szukany,root,el,przycisk,lista,api,dalej
       const sekcja=el(a,'div')
       for(const k of dane){
         el(sekcja,'p',k.nazwa+' · '+k.tresc)
-        osoba(sekcja,k)
+        osoba(sekcja,k,w.id)
         if(k.autor===stan.kto||w.autor===stan.kto)akcja(sekcja,'Usuń komentarz','usunKomentarz',w.id,()=>({komentarz:k.id}))
         if(k.autor!==stan.kto&&ja&&stan.mozePisac)zglos(sekcja,w.id,k.id)
       }
@@ -888,7 +896,7 @@ export async function wspolny(typ,{wpis:szukany,root,el,przycisk,lista,api,dalej
   }
   strony()
   if(!po&&!szukaj)await starsze(()=>mobilnosc({root,el,przycisk,api,dalej,dni}))
-  if(szukany){
+  if(szukany||tablica?.id){
     if(wybrany){
       wybrany.tabIndex=-1
       requestAnimationFrame(()=>{wybrany.focus();wybrany.scrollIntoView({block:'center'})})
