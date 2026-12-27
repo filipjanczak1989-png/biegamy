@@ -86,7 +86,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--zegarek', '--beta'],
             expect(o.locator('main')).to_have_attribute('aria-busy', 'false', timeout=20000)
             expect(o.locator('main')).to_contain_text('Twój dziennik biegów')
             expect(o.locator('.importy details:not(.reczny)')).to_have_count(10)
-            expect(o.locator('.importy details:not(.reczny) summary').first).to_have_text(re.compile(r'^\w+\., \d+ \w+( 20\d\d)? · 8,24 km · Zegarek$'))
+            expect(o.locator('.importy details:not(.reczny) summary').first).to_have_text(re.compile(r'^\S+\., \d+ \S+( 20\d\d)? · 8,24 km · Zegarek$'))
             expect(o.locator('.importy')).not_to_contain_text('Wkład do celu')
             o.get_by_role('button', name='Pokaż wcześniejsze biegi · 51', exact=True).click()
             expect(o.locator('.importy details:not(.reczny)')).to_have_count(20)

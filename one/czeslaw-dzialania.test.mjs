@@ -21,7 +21,7 @@ test('daty i dystanse z rozmowy: tylko jednoznaczne zapisy; dzień tygodnia to n
     ['w środę','2026-12-30'],['w czwartek','2026-12-24'],['2027-01-03','2027-01-03'],['kiedyś',null],['2027-02-30',null],['w środku dnia',null]])
   // Data słowami i cyframi. Bez roku to najbliższa taka: „3 stycznia” jest już w następnym roku, „20 grudnia” minęło trzy dni temu, a „11 listopada” to dopiero przyszły.
   sprawdz([['31 grudnia','2026-12-31'],['3 stycznia','2027-01-03'],['3 stycznia 2027','2027-01-03'],['3.01','2027-01-03'],['03.01','2027-01-03'],['3.1.2027','2027-01-03'],['03.01.2027','2027-01-03'],['w niedzielę 3 stycznia','2027-01-03'],['20.12','2026-12-20'],
-    ['11 listopada','2027-11-11'],['11.11.2026','2026-11-11'],['w Wigilię','2026-12-24'],['w sylwestra','2026-12-31'],['w Nowy Rok','2027-01-01'],['w Trzech Króli','2027-01-06']])
+    ['11 listopada','2027-11-11'],['11.11.2026','2026-11-11'],['1.01.2028','2028-01-01'],['31.12.2027','2027-12-31'],['w Wigilię','2026-12-24'],['w sylwestra','2026-12-31'],['w Nowy Rok','2027-01-01'],['w Trzech Króli','2027-01-06']])
   sprawdz([['za 3 dni','2026-12-26'],['za trzy dni','2026-12-26'],['za tydzień','2026-12-30'],['za dwa tygodnie','2027-01-06'],['w piątek za tydzień','2027-01-01'],['w piątek w przyszłym tygodniu','2027-01-01'],['w przyszły piątek','2027-01-01'],['w następną sobotę','2027-01-02'],['w tym tygodniu w sobotę','2026-12-26']])
   // Dystans, tempo, czas i godzina to nie dzień, a dnia, którego nie ma w kalendarzu, nikt nie zgaduje.
   for(const t of ['do 9.5 km','do 10.12 km','10.05 km','o 18.05','od 17.10','tempo 4.10','do 9.5','31 lutego','32 stycznia','31.02'])assert.equal(d(t),null,t)

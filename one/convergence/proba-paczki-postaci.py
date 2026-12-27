@@ -117,6 +117,19 @@ with tempfile.TemporaryDirectory(prefix='one-wyglad-') as tmp, sync_playwright()
                 a.wait_for_timeout(500)
                 o = obraz(f)
                 assert o['stan'] == 'troska' and o['ile'] == 1, o
+                # Obraz starszego stanu potrafi dojść ostatni. Zdejmował wtedy nowszy, a z postaci zostawała pusta ramka.
+                zwloka = []
+                a.route('**/portrety/radosc.webp*', lambda r: zwloka.append(r))
+                a.evaluate("""async()=>{
+                  const {paczka,portret}=await import('/widok-paczki.mjs'),d=document.createElement('div');d.id='kolejnosc';d.style.cssText='width:80px;height:80px';document.body.append(d)
+                  const p=portret(d,await paczka(),'portret');p.stan('radosc');p.stan('spoczynek')
+                }""")
+                a.wait_for_function("document.querySelector('#kolejnosc').shadowRoot.querySelector('[data-stan=spoczynek]').naturalWidth")
+                assert len(zwloka) == 1, zwloka
+                zwloka[0].continue_()
+                a.wait_for_timeout(1000)
+                zostaly = a.evaluate("[...document.querySelector('#kolejnosc').shadowRoot.querySelectorAll('img')].map(i=>i.dataset.stan)")
+                assert zostaly == ['spoczynek'], zostaly
                 wybor.select_option('text')
                 expect(f).to_be_hidden()
                 print('OK portrety: stan, kadr twarzy, zastępstwo, sam tekst')

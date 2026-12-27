@@ -16,6 +16,8 @@ const przesun=(dzien,n)=>new Date(Date.parse(dzien+'T12:00:00Z')+n*86400000).toI
 const MIESIACE=['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','wrzesnia','pazdziernika','listopada','grudnia']
 const Z_KROPKA=/(?<![\d.,:])(\d{1,2})\.(?:(\d{2})|(\d{1,2})\.(20\d{2}))(?![\d:]|[.,]\d| ?(?:km|k|m|kilomet\w*|min\w*|sek\w*|s|h|godz\w*|kg|zl)\b| ?[%\/])/g
 const NIE_DATA=/\b(o|w|od|do|po|pod|nad|ponad|przed|ponizej|powyzej|kolo|okolo|to|godz|godzin\w*|czas\w*|wynik\w*|rekord\w*|zyciow\w*|zlam\w*)[.:]? $/,DO_DNIA=/\b(dni|tygodni\w*|zostal\w*|czasu) do $/
+// Skróty dni: „w pt”, „na sob.”. Sam „pt” zostaje skrótem, bo bywa też „pod tytułem”.
+const SKROTY={pon:'poniedzialek',wt:'wtorek',sr:'srode',czw:'czwartek',pt:'piatek',sob:'sobote',nd:'niedziele',niedz:'niedziele'},SKROT_DNIA=/\b(w|we|na|z|ze|od|do) (pon|wt|sr|czw|pt|sob|nd|niedz)\b\.?/g
 const GODZINA_NA=/\b(zarezerw|rezerw|zapisz mnie|umow|zajec)/,INNY_DZIEN=/\bdzis|\bjutr|\bpojutrz|\bponiedzial|\bwtor|\bsrod|\bczwart|\bpiat(?=ek|ku|ki|kow)|\bsobot|\bniedziel|\b\d{1,2} (stycz|lut|mar|kwiet|maj|czerw|lip|sierp|wrzes|pazdz|listop|grud)/
 const datySlownie=t=>t.replace(Z_KROPKA,(liczba,d,mm,m,rok,gdzie)=>{
   const przed=t.slice(0,gdzie),nr=Number(mm??m)
@@ -99,7 +101,7 @@ export function normalizuj(tekst){
   const oryginal=String(tekst).trim(),wlasne=new Set()
   oryginal.split(/\s+/).forEach((s,i,l)=>{if(i>0&&/^\p{Lu}\p{Ll}/u.test(s)&&!/[.?!]$/.test(l[i-1]))wlasne.add(plaski(s).replace(/[^a-z0-9]/g,''))})
   // Wigilia bywa pisana wielką literą, a nie jest niczyim imieniem.
-  let t=datySlownie(plaski(oryginal).replace(/\bwigili\w*/g,'24 grudnia').replace(/[„”"]/g,' ').replace(/\s+/g,' '))
+  let t=datySlownie(plaski(oryginal).replace(/\bwigili\w*/g,'24 grudnia').replace(/[„”"]/g,' ').replace(/\s+/g,' ')).replace(SKROT_DNIA,(_,przed,dzien)=>przed+' '+SKROTY[dzien])
   const poprawki=[]
   t=t.split(' ').map(s=>{
     const [,przed,srodek,po]=s.match(/^([^a-z0-9]*)(.*?)([^a-z0-9]*)$/)

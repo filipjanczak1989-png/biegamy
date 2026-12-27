@@ -156,3 +156,18 @@ test('zawieszona próba kończy się błędem po limicie razem z procesami potom
   for(let i=0;i<40&&zyje();i++)await new Promise(r=>setTimeout(r,50))
   assert.equal(zyje(),false)
 })
+
+test('izolacja zamyka także przeglądarkę oddzieloną przez Playwright od grupy próby',{skip:tylkoLinux},async t=>{
+  const dir=mkdtempSync(join(tmpdir(),'osobna-grupa-'))
+  t.after(()=>rmSync(dir,{recursive:true,force:true}))
+  const browser=join(dir,'test.sh'),gotowy=join(dir,'jest'),zamkniety=join(dir,'stop')
+  writeFileSync(browser,`#!/bin/sh
+trap 'touch "${zamkniety}"; exit 0' TERM
+touch "${gotowy}"
+for i in $(seq 1 200);do sleep 0.05;done
+`,{mode:0o700})
+  const w=await izolowane(['sh','-c',`setsid "$BM_CHROMIUM" </dev/null >/dev/null 2>&1 & while ! test -f "${gotowy}";do sleep 0.05;done`],{chrome:browser,limit:5000})
+  assert.equal(w.kod,0)
+  for(let i=0;i<40&&!existsSync(zamkniety);i++)await new Promise(r=>setTimeout(r,50))
+  assert.ok(existsSync(zamkniety))
+})

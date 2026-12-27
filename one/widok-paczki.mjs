@@ -40,10 +40,14 @@ export function portret(ramka,m,kadr){
       o.alt=''
       o.dataset.stan=s
       ustaw(o,p)
-      // Stary obraz znika dopiero wtedy, gdy nowy już jest, więc postać nigdy nie mruga pustym kołem.
-      const gotowy=()=>{for(const x of [...pole.children])if(x!==o){if(x.dataset.stara)x.remove();else{x.dataset.stara='1';setTimeout(()=>x.remove(),300)}}}
-      o.onload=gotowy
-      o.onerror=()=>{if(pole.childElementCount>1){o.remove();teraz=null}}
+      // Stary obraz znika dopiero wtedy, gdy nowy już jest, więc postać nigdy nie mruga pustym kołem. Obrazy dochodzą w dowolnej kolejności:
+      // zostaje najnowszy z wczytanych, a znika tylko to, co stoi przed nim.
+      const sprzatnij=()=>{
+        const l=[...pole.children]
+        for(const x of l.slice(0,Math.max(0,l.findLastIndex(x=>x.complete&&x.naturalWidth))))if(x.dataset.stara)x.remove();else{x.dataset.stara='1';setTimeout(()=>x.remove(),300)}
+      }
+      o.onload=sprzatnij
+      o.onerror=()=>{if(pole.childElementCount>1){o.remove();teraz=null;sprzatnij()}}
       o.src=adresPliku(m,p.plik)
       pole.append(o)
     }}

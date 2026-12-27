@@ -194,8 +194,8 @@ const lista=[
   ["czeslaw/jezyk.mjs","&&GODZINA_NA.test(t)&&","&&false&&",J],
   ["czeslaw/jezyk.mjs","new Date(Date.UTC(rok??2028,nr-1,d)).getUTCDate()===Number(d)","true",J],
   ["czeslaw/jezyk.mjs","(?![\\d:]|[.,]\\d| ?(?:km|k|m|","(?![\\d:]|[.,]\\d| ?(?:k|m|",D],
-  ["czeslaw/lokalne.mjs","(rok?[rok]:[-1,0,1].map(o=>+dzis.slice(0,4)+o))","([-1,0,1].map(o=>+dzis.slice(0,4)+o))",D],
-  ["czeslaw/dzialania.mjs","dataSlowami(t,przesun(dzis,152))","dataSlowami(t,dzis)",D],
+  ["czeslaw/dzialania.mjs","rok?rok+'-07-02':przesun(dzis,152)","przesun(dzis,152)",D],
+  ["czeslaw/dzialania.mjs","-07-02':przesun(dzis,152)),za=","-07-02':dzis),za=",D],
   ["czeslaw/dzialania.mjs","(W_PRZYSZLYM.test(t)?7:0)+(d[1]+6)%7","(d[1]+6)%7",D],
   ["czeslaw/dzialania.mjs","%7||7)+7*tygodni)","%7||7))",D],
   ["czeslaw/dzialania.mjs","jutr(?:o|a)\\b","jutro\\b",D],
@@ -220,7 +220,9 @@ const lista=[
   ["czeslaw/dzialania.mjs","j.stan==='zaplanowany'&&(!typ||j.typ===typ))","j.stan==='zaplanowany')",D],
   ["czeslaw/dzialania.mjs","bez=slowa.length<3?t:t.replace(slowa,' ')","bez=t",D],
   ["czeslaw/dzialania.mjs","const nazwaZTekstu=t=>t.replace(DZIEN_W_NAZWIE,' ')","const nazwaZTekstu=t=>t",D],
-  ["czeslaw/wprost.mjs","  if(/\\b(dodaj|zaplanuj|wpisz|dopisz)\\w* (mi )?(start|zawod|bieg na|udzial)/.test(t))return null\n","",D]
+  ["czeslaw/wprost.mjs","  if(/\\b(dodaj|zaplanuj|wpisz|dopisz)\\w* (mi )?(start|zawod|bieg na|udzial)/.test(t))return null\n","",D],
+  ["czeslaw/jezyk.mjs",".replace(SKROT_DNIA,(_,przed,dzien)=>przed+' '+SKROTY[dzien])","",ZP],
+  ["czeslaw/dzialania.mjs","  if(Object.hasOwn(skrot,sam))t=skrot[sam]\n","",ZP]
 ]
 // Poza listą: „powierzchnia==='one'” przy karcie w czeslaw-most.mjs. Przymiarka i tak powstaje tylko w tym oknie, więc to druga linia, której sama próba nie rozróżni.
 // Poza listą: „!prosto” przy rozpoznawaniu działań. O pierwszeństwie rozstrzyga kolejność odpowiedzi, a ten warunek tylko oszczędza odczyty.

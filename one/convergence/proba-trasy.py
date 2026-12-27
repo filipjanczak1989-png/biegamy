@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from subprocess import Popen, PIPE, STDOUT
 from zoneinfo import ZoneInfo
-from playwright.sync_api import sync_playwright, expect
+from playwright.sync_api import sync_playwright, expect, TimeoutError as Limit
 import json, os, re, subprocess, sys, tempfile
 
 GLOWNY = Path(__file__).resolve().parents[2]
@@ -31,8 +31,12 @@ def biegnij(p, gra, metry, ile=120):
     plotno, slad, wznowien = gra.locator('canvas'), [], 0
     for i in range(ile):
         p.wait_for_timeout(500)
-        m = liczba(gra.locator('#metry').inner_text())
-        stan = plotno.evaluate("c => [c.dataset.pauza ?? '', Number(c.dataset.opoznienie ?? 0)]")
+        try:
+            m = liczba(gra.locator('#metry').inner_text())
+            stan = plotno.evaluate("c => [c.dataset.pauza ?? '', Number(c.dataset.opoznienie ?? 0)]")
+        except Limit:
+            # Cisza ma dwa różne powody: One zamknęło World albo ramka przestała odpowiadać. Sam limit czasu ich nie rozróżnia.
+            raise AssertionError('World przestał odpowiadać: ' + json.dumps({'ramek': p.locator('iframe[title=World]').count(), 'ekran': p.locator('main').get_attribute('data-ekran'), 'One': p.locator('body').inner_text()[:300], 'slad': slad[-20:]}, ensure_ascii=False)) from None
         slad.append((round((i + 1) * .5, 1), m, *stan))
         if m >= metry:
             return {'metry': m, 'sekund': slad[-1][0], 'wznowien': wznowien}

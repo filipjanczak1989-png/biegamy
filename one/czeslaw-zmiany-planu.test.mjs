@@ -67,6 +67,9 @@ test('data w prośbie znaczy ten dzień, także „3 stycznia” i „3.01”, a
     ['Zamień długi bieg z 3 stycznia z interwałami z wtorku','Zamienić dniami w planie zawodnika: Długi bieg z 2027-01-03 i Interwały z 2026-12-29.'],
     ['Zamień trening z wtorku z treningiem z niedzieli','Zamienić dniami w planie zawodnika: Interwały z 2026-12-29 i Długi bieg z 2026-12-27.'],
     ['Przesuń trening z jutra na sobotę','Przesunąć w planie zawodnika: Spokojny bieg z 2026-12-24 na 2026-12-26.'],
+    ['Skróć długi bieg w nd. do 15 km','Skrócić w planie zawodnika: Długi bieg z 2026-12-27, z 18 km do 15 km.'],
+    ['Przesuń długi bieg na pon','Przesunąć w planie zawodnika: Długi bieg z 2026-12-27 na 2026-12-28.'],
+    ['Zamień wt z nd','Zamienić dniami w planie zawodnika: Interwały z 2026-12-29 i Długi bieg z 2026-12-27.'],
     ['Zleć spokojny bieg 8 km 30.12','Dodać zawodnikowi do planu: Spokojny bieg, 8 km, 2026-12-30.']])
     assert.equal(propozycja(await pytaj(tekst)),opis,tekst)
   for(const [tekst,wzor] of [['Skróć długi bieg 31 lutego do 15 km',/o który dzień chodzi/],['Usuń długi bieg 31.02',/o który dzień chodzi/],['Skróć długi bieg 3.1 do 15 km',/o który dzień chodzi/],['Usuń długi bieg w styczniu',/o który dzień chodzi/],['Skróć drugi długi bieg do 10 km',/o który dzień chodzi/],
@@ -76,6 +79,7 @@ test('data w prośbie znaczy ten dzień, także „3 stycznia” i „3.01”, a
     assert.equal(w.propozycja,undefined,tekst)
     assert.match(czesc(w,'uwaga')[0]??'',wzor,tekst)
   }
+  assert.match((await pytaj('Skróć spokojny bieg w pt do 5 km')).tresc,/W planie na 2026-12-25 nie widzę treningu: Spokojny bieg/)
   assert.match((await pytaj('Skróć interwały w tym tygodniu do 5 km')).tresc,/Od 2026-12-21 do 2026-12-27 nie widzę w planie treningu: Interwały/)
   assert.deepEqual(await plan(),przed)
 })

@@ -11,15 +11,18 @@ const pon=x=>przesun(x,-((new Date(x+'T12:00:00Z').getUTCDay()+6)%7)),nrDnia=x=>
 const ILE={dwa:2,trzy:3,cztery:4,piec:5,szesc:6,siedem:7,dziesiec:10,czternascie:14},ZA=/\bza (?:(tydzien)|(\d{1,2}|dwa|trzy|cztery|piec|szesc|siedem|dziesiec|czternascie) (dni|tygodni\w*))\b/
 const TYDZIEN='(tydzien|tygodn|weekend|poniedzial|wtor|srod|czwart|piat(?=ek|ku|ki|kow)|sobot|niedziel)',W_PRZYSZLYM=new RegExp('\\b(przyszl|nastepn|kolejn)\\w* '+TYDZIEN),W_TYM=new RegExp('\\b(t[ae]|ten|tego|tym|tej|biezac\\w*) '+TYDZIEN)
 // Daty podane wprost: RRRR-MM-DD, „3 stycznia” (i „3.01”, bo tak je zapisuje jezyk.mjs), „za trzy dni”, pojutrze, jutro, dziś. Zła data to null.
-// Mowa o planach, więc data bez roku, która minęła ponad miesiąc temu, znaczy przyszły rok: szukamy najbliższej wokół dnia za 152 dni.
+// Mowa o planach, więc data bez roku, która minęła ponad miesiąc temu, znaczy przyszły rok: szukamy najbliższej wokół dnia za 152 dni. Z rokiem: wokół jego środka.
 function daty(t,dzis){
-  const slowami=dataSlowami(t,przesun(dzis,152)),za=t.match(ZA)
+  const rok=t.match(new RegExp('\\d\\.? '+MIESIAC+' (20\\d{2})\\b'))?.[1],slowami=dataSlowami(t,rok?rok+'-07-02':przesun(dzis,152)),za=t.match(ZA)
   return [...[...t.matchAll(/\b20\d{2}-\d{2}-\d{2}\b/g)].map(([d])=>new Date(d+'T12:00:00Z').toJSON()?.slice(0,10)===d?d:null),...(slowami?[slowami]:[]),...(za?.[3]==='dni'?[przesun(dzis,ILE[za[2]]??Number(za[2]))]:[]),
     ...(/\bpojutrz/.test(t)?[przesun(dzis,2)]:[]),...(/\bjutr(?:o|a)\b|\bjutrzejsz/.test(t)?[przesun(dzis,1)]:[]),...(/\bdzis\b|\bdzisiaj\b|\bdzisiejsz/.test(t)?[dzis]:[])]
 }
 // Dzień z tekstu: data wprost albo dzień tygodnia, najbliższy po dzisiejszym. „W przyszły piątek” i „w piątek w przyszłym tygodniu” liczą się od poniedziałku.
 // Nic innego nie jest dniem. Gdy zdanie mówi o dniu, a tu go nie widać, pyta oDzien().
 export function dataZTekstu(t,dzis){
+  // „Zamień wt z czw”: skrót, który jest całym wskazaniem dnia (codex/astra-product-first).
+  const skrot={pon:'poniedzialek',wt:'wtorek',sr:'srode',czw:'czwartek',pt:'piatek',sob:'sobote',nd:'niedziele'},sam=t.trim().replace(/[.?!]+$/,'')
+  if(Object.hasOwn(skrot,sam))t=skrot[sam]
   const [data]=daty(t,dzis),za=t.match(ZA),tygodni=!za||za[3]==='dni'?0:za[1]?1:ILE[za[2]]??Number(za[2]),d=DNI.find(([r])=>new RegExp('\\b'+r).test(t))
   if(data!==undefined)return data
   if(!d)return tygodni?przesun(dzis,7*tygodni):null

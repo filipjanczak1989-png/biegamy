@@ -29,7 +29,7 @@ test('język biegaczy: potoczne nazwy, skróty treningowe, brak polskich znaków
 // „Co mam 24.12?” dostawało plan na dziś, bo reguły czytały daty tylko słowami.
 test('data cyframi staje się datą słowami, a godzina, czas, tempo, dystans i numer zostają liczbą',()=>{
   for(const [z,na] of [['Co mam 24.12?','co mam 24 grudnia?'],['trening z 03.01.','trening z 3 stycznia.'],['3.1.2027','3 stycznia 2027'],['(24.12)','(24 grudnia)'],['28.12-3.01','28 grudnia-3 stycznia'],['ile dni do 21.03','ile dni do 21 marca'],['Jakie miałam tempo 22.12?','jakie mialam tempo 22 grudnia?'],
-    ['przesuń trening z soboty na 3.01','przesun trening z soboty na 3 stycznia'],['Zarezerwuj bieżnię na 5.01 na 17.10','zarezerwuj bieznie na 5 stycznia na 17.10'],['w Nowy Rok','1 stycznia'],['w drugi dzień świąt','w 26 grudnia']])assert.equal(kanon(z),na,z)
+    ['przesuń trening z soboty na 3.01','przesun trening z soboty na 3 stycznia'],['Zarezerwuj bieżnię na 5.01 na 17.10','zarezerwuj bieznie na 5 stycznia na 17.10'],['w Nowy Rok','1 stycznia'],['w drugi dzień świąt','w 26 grudnia'],['w pt','w piatek'],['na sob. rano','na sobote rano']])assert.equal(kanon(z),na,z)
   for(const z of ['31.02','32.01','3.1','9.5 km','do 10.12 km','o 18.05','od 17.10 do 18.10','tempo 4.10','po 4.10/km','5 km w 21.10','rekord 21.10','wersja 1.10.2','12.12.12','1:23.10','2027-01-03','cele na nowy rok'])assert.equal(kanon(z),z,z)
   assert.equal(kanon('Zarezerwuj bieżnię jutro na 17.10'),'zarezerwuj bieznie jutro na 17.10')
 })
