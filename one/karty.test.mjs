@@ -73,7 +73,7 @@ test('niezależne karty po odwołaniu i odnowieniu zgody nie wykonują wcześnie
 })
 
 // Odpowiedź HTTP już istnieje, lecz jej treść jeszcze nie dotarła do renderera.
-test('spóźniona odpowiedź ze skrzynki nie trafia do panelu po cofnięciu zgody',async t=>{
+for(const alpha of [false,true])test('spóźniona odpowiedź ze skrzynki nie trafia do panelu po cofnięciu zgody'+(alpha?' • Alpha':''),async t=>{
   const dir=mkdtempSync(join(tmpdir(),'one-opoznienie-'))
   const serwis=await uruchom(dir)
   t.after(async()=>{await serwis.stop();rmSync(dir,{recursive:true})})
@@ -83,11 +83,16 @@ test('spóźniona odpowiedź ze skrzynki nie trafia do panelu po cofnięciu zgod
   await api('wiadomosc',a,{klucz:'a'.repeat(32),wybor:1})
   const kod=readFileSync(new URL('./panel.mjs',import.meta.url),'utf8')
   const funkcja=kod.slice(kod.indexOf('const DLUGIE='),kod.indexOf('function wyczysc()'))
-  let opoznij=false
+  let opoznij=false,konflikty=0
   const panel=runInNewContext(funkcja+'\napi',{
     AbortSignal,sesja:trener,rewizja:0,generacja:1,
+    // Ta sama ochrona w Alpha. Zdarzenie o konflikcie nie przenosi treści odpowiedzi.
+    root:{addEventListener(){}},addEventListener(){},CustomEvent,
+    document:{querySelector:()=>alpha?{dataset:{api:'1'}}:null},
+    dispatchEvent(e){assert.equal(e.type,'one-alpha-wynik');assert.equal(e.detail,'409');konflikty++},
     async fetch(url,opcje){
       assert.equal(url,'/v1')
+      assert.equal(opcje.headers['X-One-API'],alpha?'1':undefined)
       const {typ,q,sesja,rewizja}=JSON.parse(opcje.body)
       const wynik=await api(typ,sesja,q,rewizja)
       return {ok:true,async json(){
@@ -102,6 +107,7 @@ test('spóźniona odpowiedź ze skrzynki nie trafia do panelu po cofnięciu zgod
   assert.equal((await panel('skrzynka',{cel:'b2'})).wiadomosci.length,1)
   opoznij=true
   await assert.rejects(panel('skrzynka',{cel:'b2'}),{message:'409'})
+  assert.equal(konflikty,alpha?1:0)
 })
 
 for(const typ of ['pomiary','historiaBiegow','sygnaly','otworzUwage']){
@@ -128,7 +134,7 @@ for(const typ of ['pomiary','historiaBiegow','sygnaly','otworzUwage']){
     const kod=readFileSync(new URL('./panel.mjs',import.meta.url),'utf8')
     const funkcja=kod.slice(kod.indexOf('const DLUGIE='),kod.indexOf('function wyczysc()'))
     const panel=runInNewContext(funkcja+'\napi',{
-      AbortSignal,sesja,rewizja:0,generacja:1,
+      root:{addEventListener(){}},AbortSignal,sesja,rewizja:0,generacja:1,
       async fetch(url,opcje){
         const req=JSON.parse(opcje.body)
         const wynik=await api(req.typ,req.sesja,req.q,req.rewizja)
