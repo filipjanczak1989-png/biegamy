@@ -272,16 +272,18 @@ export async function widokWarsztatu({root,el,przycisk,lista,api}){
     const pasek=el(miejsce,'div','','wiersz'),ostatni=Math.floor(Math.max(0,s.dni-1)/7)
     tydzien=Math.min(tydzien,52)
     przycisk(pasek,'Wróć do szkiców',spis)
+    el(miejsce,'p','Prywatny szkic · zmiany trafią do kalendarzy dopiero po zatwierdzeniu.')
     el(miejsce,'h2',s.nazwa).style.overflowWrap='anywhere'
     el(miejsce,'p',[ZRODLA[s.zrodlo],ile(s.jednostek,'trening','treningi','treningów'),s.metry?km(s.metry):''].filter(Boolean).join(' · '))
     if(s.uwagi.length){const u=el(miejsce,'details');el(u,'summary','Założenia generatora');for(const t of s.uwagi)el(u,'p',t)}
     const zmien=async(typ,q,co,t=tydzien)=>{
       let w
       try{w=await api(typ,{id:s.id,wersja:s.wersja,...q})}catch(e){
-        odmowa(e)
+        if(e.message!=='409'&&!['TypeError','TimeoutError'].includes(e.name)&&!['500','502','503','504'].includes(e.message))throw e
         const teraz=await api('warsztat',{id:s.id})
+        if(e.message!=='409'&&teraz.wersja===s.wersja)return 'Brak potwierdzenia. Wersja na serwerze bez zmian. Pola pozostają w formularzu.'
         szkic(teraz,tydzien)
-        return teraz.wersja===s.wersja?'Nie zapisano. Dzień wolny musi stać sam, mobilność może być jedna, a tydzień docelowy musi być pusty.':STARE
+        return teraz.wersja!==s.wersja&&e.message!=='409'?'Po przerwie wczytano zmieniony szkic. Porównaj treningi przed kolejną zmianą.':teraz.wersja===s.wersja?'Nie zapisano. Dzień wolny musi stać sam, mobilność może być jedna, a tydzień docelowy musi być pusty.':STARE
       }
       szkic(w,t)
       return co
@@ -376,7 +378,10 @@ export async function widokWarsztatu({root,el,przycisk,lista,api}){
       }
       if(p.osoby.some(a=>a.twarde.length))return 'Wybierz pominięcie albo zastąpienie zajętych dni.'
       if(!p.osoby.some(a=>a.wstaw))return 'Nie ma czego dodać. Sprawdź pierwszy dzień planu.'
+      const adresaci=p.osoby.map(a=>a.nazwa).join(', ')
+      el(decyzja,'p','Plan „'+s.nazwa+'” · '+adresaci)
       przycisk(decyzja,'Zatwierdź plan',async()=>{
+        if(!confirm('Przypisać plan „'+s.nazwa+'” od '+dzienPl(p.od)+'?\n'+adresaci+'\n'+tryb.selectedOptions[0].textContent))return 'Anulowano. Szkic pozostał bez zmian.'
         let w
         try{w=await api('wdrozPlan',{...q,klucz:numer,wersja:s.wersja,osoby:p.osoby.map(a=>({cel:a.cel,wersja:a.wersja}))})}
         catch(e){decyzja.replaceChildren();return odmowa(e,'Plan któregoś zawodnika zmienił się po sprawdzeniu. Nic nie zapisano. Sprawdź ponownie.')}

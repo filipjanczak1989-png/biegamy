@@ -7,7 +7,7 @@ import {createInterface} from 'node:readline'
 import {miasto} from './fabianka.mjs'
 test('Siedem dni · syntetyczne konta',async t=>{
   const osob=Number(process.argv[2]||5)
-  if(![1,5,20,50,100].includes(osob))throw Error('Podaj 1, 5, 20, 50 lub 100')
+  if(![1,5,10,20,30,50,100].includes(osob))throw Error('Podaj 1, 5, 10, 20, 30, 50 lub 100')
   const dir=join(homedir(),'.biegamy-lab','odbior3-'+osob)
   mkdirSync(dir,{recursive:true,mode:0o700})
   const start=Date.UTC(2026,11,21,12)
