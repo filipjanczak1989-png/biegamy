@@ -141,9 +141,11 @@ def ten_sam_tydzien(p):
     dzis(p)
     km, plan = liczba(kafel(p, 'Cel tygodnia').split('\n')[1]), re.search(r'(\d+)\s*z\s*(\d+)', kafel(p, 'Plan tygodnia'), re.I).groups()
     tsb, ulica = re.search(r'([+-]?[\d,]+)\s*TSB', kafel(p, 'Forma'), re.I).group(1), re.search(r'(\d+)% drogi', p.locator('[data-drzwi=miasto]').inner_text())
-    dziennik = re.search(r'Bieganie\s*·\s*(\d+)\s*·\s*([\d,]+) km\s*·\s*([\d:]+)', otworz(p, 'Dziennik treningów'))
-    biegow, czas = int(dziennik.group(1)), dziennik.group(3)
-    assert liczba(dziennik.group(2)) == km, ('dziennik', dziennik.groups(), km)
+    w_dzienniku = otworz(p, 'Dziennik treningów').split('Dodaj bieg ręcznie')[0]
+    dziennik = re.search(r'Bieganie\s*·\s*(\d+)\s*·\s*([\d,]+) km\s*·\s*([\d:]+)', w_dzienniku)
+    # W poniedziałek i we wtorek tydzień bywa jeszcze bez biegu. Wtedy każdy ekran ma to powiedzieć tak samo.
+    biegow, czas = (int(dziennik.group(1)), dziennik.group(3)) if dziennik else (0, '0:00')
+    assert (liczba(dziennik.group(2)) if dziennik else 0) == km, ('dziennik', w_dzienniku[-300:], km)
     cele = re.search(r'Tydzień od [^\n]+\n+([\d,]+) km · ([\d:]+)', otworz(p, 'Cele'))
     assert (liczba(cele.group(1)), cele.group(2)) == (km, czas), ('cele', cele.groups(), km, czas)
     otworz(p, 'Plan i wykonanie')
@@ -155,15 +157,17 @@ def ten_sam_tydzien(p):
         miasto = re.search(r'· (\d+)%', otworz(p, 'Miasto Dobra')).group(1)
         assert miasto == ulica.group(1), ('ulica', miasto, ulica.group(1))
     otworz(p, 'Wiesław')
-    odpowiedz = re.search(r'masz (\d+) bieg\w*, razem ([\d,]+) km', pytaj(p, 'Ile przebiegłem w tym tygodniu?'))
-    assert odpowiedz and int(odpowiedz.group(1)) == biegow and abs(liczba(odpowiedz.group(2)) - km) <= .051, ('Wiesław', odpowiedz and odpowiedz.groups(), biegow, km)
+    mowi = pytaj(p, 'Ile przebiegłem w tym tygodniu?')
+    odpowiedz = re.search(r'masz (\d+) bieg\w*, razem ([\d,]+) km', mowi)
+    assert odpowiedz and int(odpowiedz.group(1)) == biegow and abs(liczba(odpowiedz.group(2)) - km) <= .051 if biegow else 'nie masz jeszcze biegu' in mowi, ('Wiesław', mowi, biegow, km)
     return {'km': km, 'czas': czas, 'biegow': biegow, 'plan': plan}
 
 def oczami_trenera(p, osoba, w):
     otworz(p, 'Zespół')
     karta = p.locator('section[data-osoba]').filter(has_text=osoba).first.inner_text()
-    bieg = re.search(r'Bieganie[\s\S]*?wykonano · (\d+) trening\w* · ([\d,]+) km i ([\d:]+)', karta)
-    assert bieg and (int(bieg.group(1)), liczba(bieg.group(2)), bieg.group(3)) == (w['biegow'], w['km'], w['czas']), ('karta trenera', osoba, bieg and bieg.groups(), w)
+    bieganie = karta.split('Bieganie')[1].split('Pozostałe')[0]
+    bieg = re.search(r'wykonano · (\d+) trening\w* · ([\d,]+) km i ([\d:]+)', bieganie)
+    assert ((int(bieg.group(1)), liczba(bieg.group(2)), bieg.group(3)) if bieg else (0, 0, '0:00' if 'wykonano · brak wpisów' in bieganie else None)) == (w['biegow'], w['km'], w['czas']), ('karta trenera', osoba, bieganie, w)
     assert re.search(r'Plan tygodnia · wykonane (\d+) z (\d+)', karta).groups() == w['plan'], (karta, w)
 
 def konto(p, karta=None):

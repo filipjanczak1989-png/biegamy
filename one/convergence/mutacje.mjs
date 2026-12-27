@@ -632,6 +632,7 @@ const lista=[
   ["../zywe/zbuduj.mjs","if(stan&&stan.wersja!==WERSJA)","if(false)",ZL],
   ["../zywe/zbuduj.mjs","  for(const p of przerwane)renameSync(p,join(obok,basename(p)))\n","",ZL],
   ["../zywe/zycie.mjs","      if(id===TRENER&&!zeScenami)o('21:30',()=>domknij(d,ostatni))\n","",ZL],
+  ["../zywe/zycie.mjs","if(z&&!(await os('rita','uczestnicy',{zajecia:z.id}))?.lista.some(x=>x.konto===TRENER))","if(z)",ZL],
   // Dziennik wizyt i profile w wierszach, odczyt tylko zmienionych organizacji.
   ["../seria-sqlite.mjs","        if(podnies.run(rewizja).changes!==1)throw blad()\n","",WZ],
   ["../seria-sqlite.mjs","wstaw.run(znane.length+i+1,...wiersz(w))","wstaw.run(znane.length+i+2,...wiersz(w))",WZ],

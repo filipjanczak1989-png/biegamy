@@ -471,6 +471,10 @@ def forma_i_analiza(tr, a):
     for n in range(45):
         w = polecenie(a, 'zapiszAktywnosc', {'id': str(n + 1).zfill(32), 'wersja': 0, 'rodzaj': 'Rower', 'dzien': (dzis - timedelta(days=n)).isoformat(), 'minuty': 40 + n % 3 * 10, 'metry': None})
         assert w['s'] == 200, w
+    # Bieg bez rodzaju sprzed tygodnia. W poniedziałek i we wtorek plan nie ma jeszcze za sobą żadnego dnia bez odpowiedzi, więc brak musi przyjść skądinąd.
+    utc = a.evaluate('d=>Date.parse(d+"T09:00:00Z")', (dzis - timedelta(days=8)).isoformat())
+    w = polecenie(a, 'zapiszReczny', {'utc': utc, 'metry': 4000, 'czas': 1440, 'wersja': polecenie(a, 'porownaj', {})['j']['wersja'], 'potwierdzam': True})
+    assert w['s'] == 200, w
     expect(ekran(a)).to_have_attribute('data-forma', 'braki')
     expect(a.locator('[data-forma] details').first).to_have_attribute('open', '')
     foto(a, 'forma-braki')
@@ -548,6 +552,9 @@ def samodzielnosc(tr, a):
     klik(a, 'Zapisz plan w kalendarzu')
     expect(a.locator('h1')).to_have_text('Plan i wykonanie')
     expect(a.locator('[role=status]').first).to_contain_text('Plan jest w kalendarzu')
+    # W poniedziałek plan zaczyna się dopiero za tydzień, a ekran pokazuje bieżący.
+    if dzis.weekday() == 0:
+        klik(a, 'Następny tydzień')
     jednostki = a.locator('[data-jednostka]').filter(has_text='Własny trening')
     ile = jednostki.count()
     assert ile >= 3, ile
