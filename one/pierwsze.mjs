@@ -17,7 +17,7 @@ export function dzisiaj({t,tr,startDzis}){
  if(czeka)return [czeka.typ,opis(czeka).split(' · ').slice(1).join(' · ')||'Sprawdź szczegóły i zapisz wykonanie.','Otwórz trening',PLAN]
  if(plan.some(j=>j.stan==='niewykonany'))return ['Zmiana planów','Trening oznaczono jako pominięty. Sprawdź kolejny dzień.','Przejrzyj tydzień',PLAN]
  if(plan.length)return ['Dzień odpoczynku','Dziś masz wolne. Możesz zajrzeć do planu na kolejne dni.','Zobacz tydzień',PLAN]
- if(tr?.ile===0)return ['Twój pierwszy krok','Nie masz jeszcze planu. Zacznij od zapisania jednej aktywności.','Dodaj aktywność','Dodaj']
+ if(tr?.ile===0)return ['Pierwszy bieg','Wybierz dzień na krótki bieg lub spacer. Dystans możesz ustalić później.','Wybierz dzień',PLAN,'poczatek']
  if(w&&Date.parse(t.dzis)-Date.parse(w.dzien)>=14*86400000)return ['Dobrze Cię widzieć','Dziś bez planu. Wybierz, kiedy chcesz wrócić do treningu.','Zaplanuj trening',PLAN]
  return ['Dziś bez planu','Masz wolny dzień. Możesz też dopisać własny trening.','Zaplanuj trening',PLAN]
 }
@@ -54,6 +54,11 @@ export function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,signal,d
    const okno=el(root,'dialog','','pf-add')
    okno.setAttribute('aria-label','Dodaj aktywność')
    const komunikat=el(okno,'output')
+   const siec=el(okno,'output')
+   const ostrzez=()=>{siec.textContent=navigator.onLine?'':'Brak sieci. Zostaw formularz otwarty. Zapis wymaga potwierdzenia serwera.'}
+   const lacze=new AbortController()
+   for(const stan of ['offline','online'])addEventListener(stan,ostrzez,{signal:lacze.signal})
+   ostrzez()
    const status=document.querySelector('body>aside')
    const zmiany=new MutationObserver(()=>{
      komunikat.textContent=status.textContent
@@ -64,7 +69,7 @@ export function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,signal,d
    let zmiana=false
    const przedWyjsciem=e=>{if(zmiana&&okno.open){e.preventDefault();e.returnValue=true}}
    addEventListener('beforeunload',przedWyjsciem,{signal})
-   const zamknij=()=>{removeEventListener('beforeunload',przedWyjsciem);signal.removeEventListener('abort',zamknij);zmiany.disconnect();okno.remove()}
+   const zamknij=()=>{lacze.abort();removeEventListener('beforeunload',przedWyjsciem);signal.removeEventListener('abort',zamknij);zmiany.disconnect();okno.remove()}
    okno.onclose=zamknij
    signal.addEventListener('abort',zamknij,{once:true})
    const r=el(okno,'div','','pf-row')
@@ -190,7 +195,8 @@ export function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,signal,d
    }
    else linki(widok,['Profil'])
  }else{
-   const [tytul,opisDnia,akcja,n,wynik]=dzisiaj(centrum.dane)
+   const [tytul,opisDnia,akcja,n,etap]=dzisiaj(centrum.dane)
+   const wynik=etap==='wynik',poczatek=etap==='poczatek'
    const gora=el(widok,'div','','pf-row')
    el(gora,'h1',pora==='Wieczór'?'Dobry wieczór':'Dzień dobry')
    el(gora,'span',dzienPl(dzien))
@@ -198,6 +204,24 @@ export function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,signal,d
    el(hero,'small',wynik?'Wynik dnia':pora==='Wieczór'?'Na koniec dnia':'Twój dzień')
    el(hero,'h2',tytul);el(hero,'p',opisDnia)
    btn(hero,akcja,()=>idz(n),'pf-primary')
+   const celKm=root.querySelector('.cel-tygodnia')
+   if(poczatek){
+     const start=el(widok,'section','','pf-start')
+     grid.after(start)
+     el(start,'h2','Jak chcesz zacząć?')
+     const drogi=el(start,'div','','pf-links')
+     if(celKm){
+       if(!a.wersjaCelu)celKm.querySelector('input').value=''
+       btn(drogi,'Zaczynam biegać',()=>{celKm.open=true;celKm.querySelector('input').focus()})
+       start.append(celKm)
+       el(celKm,'p','Wybierz własny dystans na cały tydzień. Możesz też usunąć cel i zacząć bez liczb.')
+     }
+     btn(drogi,'Już trenuję',()=>dodaj())
+     const trener=root.querySelector('.sig-dostep')
+     const pomoc=rozwin(start,'Mam trenera')
+     if(trener)pomoc.append(trener)
+     else el(pomoc,'p','Nie masz jeszcze połączenia z trenerem. Poproś klub o przypisanie do grupy. Do tego czasu możesz prowadzić własny dziennik.')
+   }
    const {kolejny,jutro}=centrum.dane
    const planJutra=kolejny?.jednostki.filter(j=>j.data===jutro)??[]
    const jutroTekst=!kolejny?'Sprawdź plan':planJutra.length?planJutra.map(j=>j.stan==='odpoczynek'?'Odpoczynek':opis(j).split(' · ').slice(0,2).join(' · ')).join(' + '):'Bez planu'
@@ -215,11 +239,13 @@ export function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,signal,d
    const m=a.metry.reduce((s,v)=>s+v,0)
    el(tydz,'small','Ten tydzień · bieganie')
    el(tydz,'strong',km(m))
-   if(a.cel){
+   if(poczatek&&!a.wersjaCelu)el(tydz,'span',' · Twój pierwszy tydzień')
+   else if(a.cel){
      el(tydz,'span',' z '+km(a.cel))
      const pr=el(tydz,'progress');pr.max=a.cel;pr.value=Math.min(m,a.cel);pr.setAttribute('aria-label','Cel tygodniowy')
    }else el(tydz,'span',' · otwórz kalendarz')
    const w=tr?.wpisy[0]
+   if(!poczatek&&celKm)widok.append(celKm)
    const dol=el(widok,'div','','pf-row pf-last')
    if(w){
      const b=btn(dol,'',()=>idz(HIST))
@@ -258,6 +284,7 @@ export function zakladki(root,typ){
    }
    if(typ==='Cele')btn(w,'Moje starty',()=>root.pf.idz('Starty'))
    if(typ===HIST)btn(w,'Udostępnij trening',()=>{root.pf.udostepnij=true;root.pf.idz(LUDZIE)})
+   if(typ==='Profil')btn(w,'Moja historia',()=>root.pf.idz('Ja'))
    if(typ===LUDZIE)btn(w,'Wyzwania',()=>root.pf.idz('Wyzwania'))
    if(typ===PLAN)btn(w,'Wydarzenia',()=>root.pf.idz('Kalendarz'))
  }else if(typ===CHAT){

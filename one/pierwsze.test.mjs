@@ -9,7 +9,8 @@ const stan=(j=[],w=wpis,zawody=null,pozaPlanem=[])=>dzisiaj({
  tr:{wpisy:w?[w]:[],ile:w?1:0},startDzis:zawody
 })
 test('Dzisiaj • brak planu nie oznacza braku dziennika ani braku dostępu',()=>{
- assert.equal(stan([],null)[3],'Dodaj')
+ assert.equal(stan([],null)[3],'Plan i wykonanie')
+ assert.equal(stan([],null)[4],'poczatek')
  assert.equal(stan()[0],'Dziś bez planu')
  assert.equal(stan([],{...wpis,dzien:'2026-12-01'})[0],'Dobrze Cię widzieć')
  assert.equal(dzisiaj({t:null})[3],'Dzisiaj')

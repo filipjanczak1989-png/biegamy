@@ -773,6 +773,7 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
   }
   if(!ja)pusty(root,{znak:'ludzie',tytul:'Zacznij od uzupełnienia profilu.',tekst:'Wybierzesz nazwę i to, kto Cię widzi. Domyślnie nikt.',akcje:[['Uzupełnij profil',()=>idz('Profil')]]},przycisk)
   if(ja&&!stan.mozePisac)el(root,'p','Publikowanie jest niedostępne. Sprawdź, czy w dzienniku masz kwalifikującą się aktywność o dystansie co najmniej 1 km.','uwaga')
+  if(root.pf&&ja&&!stan.mozePisac)przycisk(root,'Sprawdź swój dziennik',()=>idz('Dziennik treningów'))
   if(ja&&stan.mozePisac){
     const nowy=root.pf?el(root,'details','','pf-more'):root
     if(root.pf)el(nowy,'summary','Napisz coś znajomym')
@@ -853,6 +854,7 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
       const [,dystans,czas]=w.tresc.split(' · ')
       el(d,'strong',dystans||w.tresc)
       if(czas)el(d,'p','Czas · '+czas)
+      if(w.autor===stan.kto)el(d,'p','Wynik widzą znajomi. Aby zmienić zakres, cofnij publikację i udostępnij wybrane dane ponownie.')
       el(d,'small','Tylko dane udostępnione we wpisie. Data u góry oznacza dzień publikacji.')
     }
     await zdjecie(a,w,w.autor===stan.kto)

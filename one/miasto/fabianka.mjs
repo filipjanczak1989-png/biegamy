@@ -11,14 +11,16 @@ export function proba(i,org='bm'){
   rodzaj:'Społeczna',aktywnosc:'Biegi One',celM:100000,limitM:30000,start:'2026-12-01',koniec:'2026-12-31',
   prywatnosc:'Organizacja · od 3 osób',miejsce:i,styl:['Bursztyn','Laguna','Śliwka','Las'][i%4],znak:['Serce','Liść','Flaga','Słońce'][i%4]}}
 }
-export async function miasto(t,n=5,katalogProby=null,zweryfikowane,soul=false,grupy=0,identity=false,director=false){
- t.mock.timers.enable({apis:['Date'],now:Date.parse('2026-12-23T12:00:00Z')})
+export async function miasto(t,n=5,katalogProby=null,zweryfikowane,soul=false,grupy=0,identity=false,director=false,probaTygodnia=null){
+ t.mock.timers.enable({apis:['Date'],now:probaTygodnia?.start??Date.parse('2026-12-23T12:00:00Z')})
  const ulica={...proba(0),director,identity,soul,zweryfikowane,nazwa:nazwy[0],okno:{start:'2026-12-01',koniec:'2026-12-31'},siec:Array.from({length:n},(_,i)=>proba(i))}
  const powrot=katalogProby&&existsSync(join(katalogProby,'gotowe'))
  const s=srodowisko(t,{ulica,katalogProby,beta:'Zamknięta Beta'})
  const osoby={b2:[5,8,10,6,12,8,9,6],s1:[10],solo:[12]}
  for(let i=1;i<=grupy;i++)for(let j=0;j<3;j++)osoby['g'+i+'k'+j]=[3+j]
  if(identity)for(const [i,n] of [2,5,10,42.195,25,5,0,0,4,10,20,20,10].entries())osoby['id'+i]=n?[n]:[]
+ // id0 jako jedyne łączy brak wpisów One z zerowym archiwum Identity i brakiem publicznego profilu.
+ if(probaTygodnia)osoby.id0=[]
  let g=await s.start(powrot?undefined:g=>{
   for(const id of ['op','ewa','jan','ola','trener',...Object.keys(osoby)])g.utworzKonto(SYSTEM,{id,nazwa:'Próba '+id})
   g.nadajRole(SYSTEM,{org:'platforma',konto:'op',rola:'operator'})
@@ -26,10 +28,10 @@ export async function miasto(t,n=5,katalogProby=null,zweryfikowane,soul=false,gr
   g.utworzOrganizacje('op',{id:'inne',nazwa:'Drugi klub',wlasciciel:'jan'})
   g.nadajRole('ewa',{org:'bm',konto:'trener',rola:'trener'})
   for(const konto of [...Object.keys(osoby),'ola'])g.nadajRole('ewa',{org:'bm',konto,rola:'zawodnik'})
-  if(director)for(let i=0;i<30;i++){
-    const zawodnik='grupa'+i
-    g.utworzKonto(SYSTEM,{id:zawodnik,nazwa:'Zawodnik '+String(i+1).padStart(2,'0')})
-    g.nadajRole('ewa',{org:'bm',konto:zawodnik,rola:'zawodnik'})
+  if(director)for(let i=0;i<(probaTygodnia?.osob??30);i++){
+    const zawodnik=probaTygodnia&&i===0?'id7':'grupa'+i
+    if(zawodnik!=='id7')g.utworzKonto(SYSTEM,{id:zawodnik,nazwa:'Zawodnik '+String(i+1).padStart(2,'0')})
+    if(zawodnik!=='id7')g.nadajRole('ewa',{org:'bm',konto:zawodnik,rola:'zawodnik'})
     g.polaczZTrenerem('ewa',{org:'bm',zawodnik,trener:'trener'})
     g.udzielZgody(zawodnik,{org:'bm',odbiorca:'trener',zakresy:['plan','treningi'],tekst:'proba-zgody'})
   }

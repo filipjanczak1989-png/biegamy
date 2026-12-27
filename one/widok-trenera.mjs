@@ -92,7 +92,11 @@ export async function widokZespolu({root,el,przycisk,lista,api},otworz){
     for(const x of [belka,skrot,spis])x.replaceChildren()
     const wybor=lista(belka,'Grupa',[['','Wszyscy'],...p.grupy.map(g=>[g,g])],grupa)
     const f=lista(belka,'Pokaż',FILTRY,filtr),k=lista(belka,'Kolejność',PORZADEK,sortuj),s=Object.assign(el(el(belka,'label','Szukaj osoby'),'input'),{type:'search',maxLength:60,value:szukaj})
-    przycisk(belka,'Pokaż grupę',()=>{grupa=wybor.value;filtr=f.value;sortuj=k.value;szukaj=s.value.trim();strona=0;return pokaz()})
+    const pokazGrupe=przycisk(belka,'Pokaż grupę',()=>{grupa=wybor.value;filtr=f.value;sortuj=k.value;szukaj=s.value.trim();strona=0;return pokaz()})
+    s.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();pokazGrupe.click()}}
+    if(szukaj||filtr||grupa)przycisk(belka,'Wyczyść filtry',()=>{
+      grupa=filtr=szukaj='';strona=0;return pokaz()
+    })
     if(document.documentElement.hasAttribute('data-beta')){
       widoki??=(await api('teczka',{rodzaj:'widok'})).wpisy
       const d=el(belka,'details','','reczny')
@@ -174,7 +178,8 @@ export async function widokZespolu({root,el,przycisk,lista,api},otworz){
     }
     if(!p.osoby.length)el(spis,'p',grupa||filtr||szukaj?'Nikt nie pasuje do tego wyboru.':'Nie masz jeszcze podopiecznych ze zgodą.')
     if(p.stron>1){
-      const r=el(spis,'div','','wiersz')
+      const r=el(belka,'div','','wiersz')
+      r.setAttribute('role','group');r.setAttribute('aria-label','Strony zespołu')
       if(strona)przycisk(r,'Poprzednie osoby',()=>{strona--;return pokaz()})
       el(r,'span',(strona+1)+' / '+p.stron)
       if(strona+1<p.stron)przycisk(r,'Kolejne osoby',()=>{strona++;return pokaz()})
