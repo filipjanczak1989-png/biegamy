@@ -5,8 +5,8 @@ import {fileURLToPath} from 'node:url'
 // Wyłącznie konta próbne launchera. Archiwum kończy się przed wpisami One.
 export const osoby=[
  ['Start','Bieg',0],['Maja','Bieg',0],['Igor','Bieg',64],['Leon','Bieg',410],
- ['Róża','Bieg',1200],['Iga','Triathlon',370],['Adam','Rower',188],['Mila','Siła',210],
- ['Witek','Bieg',86],['Trener Jan','Bieg',316],['Północ','Bieg',12],['Południe','Bieg',15],['Jutrzenka','Bieg',5000]]
+ ['Róża','Bieg',1200],['Iga','Triathlon',370],['Adam','Rower',188],['Ola','Siła',210],
+ ['Witek','Bieg',86],['Trener Jan','Bieg',316],['Filip','Bieg',12],['Kasia','Bieg',15],['Jutrzenka','Bieg',5000]]
 const miejsca=['Poznań','Warszawa','Kraków','Berlin','Praga','Lizbona','Tokio','Boston']
 export function archiwum(i,n=osoby[i][2]){
  const lata=i===12?20:Math.max(1,Math.ceil(n/152)),koniec=Date.UTC(2026,i===8?4:10,29)
@@ -22,7 +22,7 @@ export function archiwum(i,n=osoby[i][2]){
 }
 const publiczne=['alias','motto','dyscyplina','klub','cel']
 const wolne=[...publiczne,'nazwisko','miasto','opis','wyzwanie','duma','ulubione','trener','rekord','akcent','okladka','styl','sciana','uklad','mapa']
-export function identity(db,{wymagaj,p,rodzaje}){
+export function identity(db,{wymagaj,p,rodzaje,demo=false}){
  const dz=dziennikOne(db,p,Date.now,rodzaje)
  function dystanse(org){
   return p.zUczestnikami(org,['id10','id11'],sesje=>{
@@ -66,7 +66,7 @@ export function identity(db,{wymagaj,p,rodzaje}){
    if(!w)zapisz()
    const razem=para&&d.zgoda&&JSON.parse(get(org,partner)?.dane??'{}').zgoda===true
    return {...d,foto:Object.keys(d.foto),wersja:w?v:1,dorosly,para,razem:razem?dystanse(org):null,
-    archiwum:i<0?[]:archiwum(i)}
+    archiwum:!demo||i<0?[]:archiwum(i)}
   }
   wymagaj(w&&q.wersja===v,409)
   if(q.op==='id-zapisz'){

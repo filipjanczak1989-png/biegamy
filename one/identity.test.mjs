@@ -83,3 +83,21 @@ test('Identity • wynik i poprzedni rekord bez mieszania klas One',()=>{
   assert.equal(x.poprzedni.setne,21901)
  }
 })
+test('Director • brak historii demo, odrębne konta, role i organizacje',async t=>{
+ const {s,g}=await miasto(t,5,null,null,true,0,true,true)
+ const typ='udzialUlica',q={op:'id-czytaj'}
+ const konto=id=>s.zaloguj('id'+id,'bm','zawodnik')
+ assert.equal(archiwum(6).length,188)
+ const a=await konto(6),b=await konto(7)
+ const adam=await s.ok(typ,q,a),ola=await s.ok(typ,q,b)
+ assert.notEqual(adam.nr,ola.nr)
+ assert.equal(ola.profil.alias,'Ola')
+ assert.deepEqual(adam.archiwum,[])
+ assert.deepEqual(ola.archiwum,[])
+ assert.deepEqual((await s.ok('treningi',{},a)).wpisy,[])
+ assert.deepEqual(await s.ok(typ,q,await konto(6)),adam)
+ await s.ok(typ,q,await konto(9))
+ g.nadajRole('jan',{org:'inne',konto:'id6',rola:'zawodnik'})
+ for(const u of [await s.zaloguj('id9','bm','trener'),await s.zaloguj('id6','inne','zawodnik')])
+   assert.ok([403,404].includes((await s.post(typ,q,u)).s))
+})

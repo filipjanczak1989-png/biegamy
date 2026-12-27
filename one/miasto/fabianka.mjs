@@ -1,3 +1,4 @@
+import {osoby as profileProby} from './identity-db.mjs'
 import {mkdirSync,existsSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
 import {homedir} from 'node:os'
@@ -13,7 +14,7 @@ export function proba(i,org='bm'){
 }
 export async function miasto(t,n=5,katalogProby=null,zweryfikowane,soul=false,grupy=0,identity=false,director=false,probaTygodnia=null){
  t.mock.timers.enable({apis:['Date'],now:probaTygodnia?.start??Date.parse('2026-12-23T12:00:00Z')})
- const ulica={...proba(0),director,identity,soul,zweryfikowane,nazwa:nazwy[0],okno:{start:'2026-12-01',koniec:'2026-12-31'},siec:Array.from({length:n},(_,i)=>proba(i))}
+ const ulica={...proba(0),director,archiwumDemo:identity&&!director&&process.argv[2]!=='produkt',identity,soul,zweryfikowane,nazwa:nazwy[0],okno:{start:'2026-12-01',koniec:'2026-12-31'},siec:Array.from({length:n},(_,i)=>proba(i))}
  const powrot=katalogProby&&existsSync(join(katalogProby,'gotowe'))
  const s=srodowisko(t,{ulica,katalogProby,beta:'Zamknięta Beta'})
  const osoby={b2:[5,8,10,6,12,8,9,6],s1:[10],solo:[12]}
@@ -22,7 +23,7 @@ export async function miasto(t,n=5,katalogProby=null,zweryfikowane,soul=false,gr
  // id0 jako jedyne łączy brak wpisów One z zerowym archiwum Identity i brakiem publicznego profilu.
  if(probaTygodnia)osoby.id0=[]
  let g=await s.start(powrot?undefined:g=>{
-  for(const id of ['op','ewa','jan','ola','trener',...Object.keys(osoby)])g.utworzKonto(SYSTEM,{id,nazwa:'Próba '+id})
+  for(const id of ['op','ewa','jan','ola','trener',...Object.keys(osoby)])g.utworzKonto(SYSTEM,{id,nazwa:director&&id.startsWith('id')?profileProby[Number(id.slice(2))][0]:'Próba '+id})
   g.nadajRole(SYSTEM,{org:'platforma',konto:'op',rola:'operator'})
   g.utworzOrganizacje('op',{id:'bm',nazwa:'Klub testowy',wlasciciel:'ewa'})
   g.utworzOrganizacje('op',{id:'inne',nazwa:'Drugi klub',wlasciciel:'jan'})
