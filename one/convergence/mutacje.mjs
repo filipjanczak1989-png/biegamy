@@ -646,7 +646,8 @@ const lista=[
   ["../genesis/most-one.mjs","new Set([...organizacjeKonta(z.podmiot),...role.map(r=>r.org)])","new Set(role.map(r=>r.org))",MG],
   ["../genesis/most-one.mjs","if(!konteksty.has(id))wynik.konta.push({id,role:[]})","if(false)wynik.konta.push({id,role:[]})",MG],
   ["../convergence/mapa-danych.mjs","json_set(wpis,'$.klient',","json_set(wpis,'$.inny',",U],
-  ['siec.mjs',"    zamknijChrome()\n    await p.zamknij()\n","    await p.zamknij()\n",S]
+  ['siec.mjs',"    zamknijChrome()\n    await p.zamknij()\n","    await p.zamknij()\n",S],
+  ['siec.mjs',"    gniazdo.on('error',()=>{})\n","",S]
 ]
 samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
 // Poza listą, bo usunięcie nie zmienia wyniku:

@@ -49,8 +49,9 @@ test('każdy moduł, który ładują ekrany, jest podawany: samo One i wspólna 
   assert.ok(bez.has('/heritage/ciaglosc.mjs')&&wspolna.has('/heritage/wspolny.mjs')&&wspolna.size>bez.size,'próba naprawdę doszła do ekranów')
 })
 
-test('pośrednik izolacji blokuje i zapisuje każde żądanie, CONNECT i zwykłe',async()=>{
+test('pośrednik izolacji blokuje i zapisuje każde żądanie, CONNECT i zwykłe',async t=>{
   const p=await posrednik()
+  t.after(()=>p.zamknij())
   const zapytaj=(opcje)=>new Promise(ok=>{
     const r=http.request({host:'127.0.0.1',port:p.port,...opcje})
     r.on('response',res=>{res.resume();ok(res.statusCode)})
@@ -61,21 +62,27 @@ test('pośrednik izolacji blokuje i zapisuje każde żądanie, CONNECT i zwykłe
   assert.equal(await zapytaj({method:'GET',path:'http://przyklad.test/dane?x=1'}),403)
   assert.equal(await zapytaj({method:'CONNECT',path:'afqojgkaveykxbltxzwm.supabase.co:443'}),403)
   assert.deepEqual(p.zadania,[{metoda:'GET',host:'przyklad.test'},{metoda:'CONNECT',host:'afqojgkaveykxbltxzwm.supabase.co'}])
-  await p.zamknij()
 })
 
-test('przeglądarka, która zrywa połączenie z pośrednikiem, nie kończy całego odbioru',async()=>{
-  const p=await posrednik()
-  for(let i=0;i<20;i++){
+test('przeglądarka, która zrywa połączenie z pośrednikiem, nie kończy całego odbioru',async t=>{
+  const p=await posrednik(),polacz=async()=>{
     const s=net.connect(p.port,'127.0.0.1')
     await once(s,'connect')
     s.write('CONNECT accounts.google.com:443 HTTP/1.1\r\nHost: accounts.google.com\r\n\r\n')
+    return s
+  }
+  t.after(()=>p.zamknij())
+  for(let i=0;i<20;i++){
+    const s=await polacz()
     if(i%2)await once(s,'data')
     s.resetAndDestroy()
   }
   await new Promise(r=>setTimeout(r,100))
-  assert.equal(p.zadania.length,20)
-  await p.zamknij()
+  // Połączenie zerwane w chwili zapisu może zginąć, zanim system odda je serwerowi (tak robi Windows). Zapisane są na pewno te, na które przyszła odpowiedź.
+  assert.ok(p.zadania.length>=10&&p.zadania.length<=20,String(p.zadania.length))
+  const s=await polacz()
+  assert.match(String((await once(s,'data'))[0]),/^HTTP\/1\.1 403/,'po dwudziestu zerwanych połączeniach pośrednik odpowiada następnemu')
+  s.destroy()
 })
 
 test('klasyfikacja hostów: produkcja i CDN są nieoczekiwane, lista dozwolonych jest jawna',()=>{
