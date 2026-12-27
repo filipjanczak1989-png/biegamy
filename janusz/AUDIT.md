@@ -45,6 +45,14 @@ Na obu SHA w pięciu osobnych bazach powstało po pięć losowo identyfikowanych
 
 Na 8 rozmiarach od 320×568 do 1920×1080 w dwóch motywach przy 100% i 150% CSS nie wykryto poziomego przepełnienia ekranu wejściowego. Początkowa próba jasnego motywu szukała przycisku zamiast przełącznika. Powtórka potwierdziła zaznaczenie. To 32 obserwacje jednego ekranu. Nie kwalifikują estetyki, kontrastu, realnej klawiatury, VoiceOver ani szybkości na starym telefonie. W eksploracji etykiet Janusz nie dotarł do medali, choć znał je w trybie deterministycznym. Sugeruję uprościć dojście do gabloty i utrzymać jeden stabilny start. Wyniki heurystyki nie zastępują badań z ludźmi.
 
+## Uzupełnienie mobilne z osobnej gałęzi
+
+W czasie końcowej kontroli pojawił się codex/one-alpha-mobile, SHA b36a969c8cfad5575e7a3ad4479cab88bc14fd3d. [Osiem odczytów](evidence/mobile.json) potwierdza w Chromium sekwencję 1.0.0 → 1.0.1 → 1.0.2 → 1.0.1 w dwóch równoległych kontekstach. Oba konteksty miały w każdym kroku ten sam identyfikator kompilacji i 53 zaobserwowane zasoby. Filipa identyfikował wpis 31 217 m i ciemny motyw, Kasię wpis 24 131 m i jasny motyw. Nie zamieniły się konta ani wpisy kontrolne. Przerwane pobranie CSS zatrzymało przejście. Po ponowieniu obydwa klienty osiągnęły C. Powrót do B miał nową sekwencję i inny identyfikator kompilacji. Dodatkowo 26 testów jednostkowych projektu zakończyło się poprawnie.
+
+[Druga próba z awariami](evidence/mobile-faults.log) odtworzyła cały cykl. Aplikacja wstrzymała instalację m.in. dla niezapisanego pola, zmienionego CSS, błędnej kolejności i niezatwierdzonego wydania. Po utracie sieci otworzyła stronę zapasową i wróciła po połączeniu. Kontrolki pracy w toku były symulowane. Wynik próby DONE, całej bramki INCOMPLETE.
+
+To działający mechanizm laboratoryjny. Skrypt projektu przygotowuje trzy warianty zasobów w kopii jednego SHA. Janusz porównuje ich niezależnie odczytane wyniki. Chromium zgłosił in-incognito dla obu prób instalacji. Brakuje dowodu jednej ikony w systemie telefonu, trzech odrębnych dostaw Git, migracji całej historii i niezawodności po długim uśpieniu. Wynik nie przechodzi na III ani na nieudostępnioną gałąź integracyjną.
+
 ## Zakres eksperymentalny i ograniczenia
 
 - Głos. W III mowa.mjs wymaga localhost lub 127.0.0.1, lokalnego pakietu i dostępnego głosu. To zabezpieczenie i ograniczenie użycia mobilnego. W para.py adapter jest podstawiony. W widok-czeslawa.mjs jest też osobna ścieżka lokalna. Żadna nie dowodzi fizycznej rozmowy. Nie uruchamiano mikrofonu, ASR ani płatnego modelu. Brama AI opisuje lokalną atrapę. Nie znaleziono aktywnego zewnętrznego LLM na badanej ścieżce.
@@ -67,8 +75,8 @@ Checkpointy QA w kolejności publikacji
 Nie rekomenduję aktualizacji telefonów, zamkniętej Bety ani wydania publicznego. Nie podpisałabym się dziś pod jakością całego produktu. Warunkiem kolejnego odbioru jest wskazany wspólny SHA, retest obu P1, pełna kwalifikacja A–Q i niezależne nagrania dwóch urządzeń. Decyzja biznesowa pozostaje u Dyrektora.
 
 🔴 ASTRA CLOUD IV — JANUSZ  
-Wersja Janusza: 0.4, codex/janusz-independent-quality  
-Testowane SHA: Director II i III, dwa dodatkowe wycinki wskazane powyżej  
+Wersja Janusza: 0.4.1, codex/janusz-independent-quality  
+Testowane SHA: Director II i III, dwa wycinki interfejsu i osobne Alpha Mobile wskazane powyżej  
 Wykonane próby: Filip 6/6, Kasia 8/8, dwa emulatory częściowo, 14 filmów, testy danych, tekstu, PWA i modułów  
 Pominięte próby: pełna migracja A → B → C, urządzenia fizyczne, pełne pokrycie ekosystemu  
 Wykryte P0: 0 potwierdzonych  

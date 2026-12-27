@@ -1,4 +1,4 @@
-# 🔴 Janusz 0.4 • niezależny odbiór One
+# 🔴 Janusz 0.4.1 • niezależny odbiór One
 
 [Raport](AUDIT.md) · [Centrum i CI](CENTRUM.md) · [Telefony](TELEFONY.md) · [Rejestr](findings.json)
 
@@ -30,7 +30,7 @@ launch.py tworzy tymczasowe worktree przypięte do pełnego SHA i usuwa tylko w�
 
 - express otwiera One i profil Filipa. standard dodaje egzaminy Filipa i Kasi, trenera, dziennik i eksplorację.
 - full dodaje dwa konteksty, matrycę ekranów, szkic, profile, ruch na ulicy, tekst, pakiety Node i samokontrolę. night powtarza standard trzy razy po full. Nie jest gwarancją ośmiu godzin.
-- release dodaje HTTPS PWA i wymaga decyzji technicznej A–Q. Funkcje eksperymentalne pozostają poza A–Q. self bada mechanizmy QA. phones, chaos, coach, world i mirror uruchamiają wybrane pakiety.
+- release dodaje laboratorium aktualizacji delivery i HTTPS PWA i wymaga decyzji technicznej A–Q. Funkcje eksperymentalne pozostają poza A–Q. self bada mechanizmy QA. phones, chaos, coach, world i mirror uruchamiają wybrane pakiety.
 - Wykonanie pakietu DONE oznacza pozyskanie obserwacji. Bramka nie podpisuje automatycznie niepełnego odbioru. Kod 0 trybu diagnostycznego oznacza wykonanie, wynik wydania odczytaj osobno. release i gate.py zwracają zero wyłącznie dla PASS.
 - runner.py nadzoruje osobny proces, zapisuje run.json co około 2 s i pilnuje limitu zadania 120–900 s. Panel oznacza urwany nadzór po 15 s, wyniki po 24 h są przeterminowane. watch.py osobno sprawdza puls czynności probe.py i sumy dowodów. Po wyłączeniu całego komputera dopiero kolejny odczyt stwierdzi przerwę. Nie ma zewnętrznego alarmu.
 - Wyniki powstają w janusz/runs. Wznowienie przez dodatkowe --resume ścieżka_do_przebiegu kopiuje tylko świeże, ukończone próby o zgodnym trybie, SHA i sumach plików. Zmiana testów wymaga nowej serii. Budżet to 4 GiB w bazie przebiegów, 4 h na serię i 8 h dla night. Zewnętrzny limit CPU, RAM i przestrzeni tymczasowej ustaw na hoście. Polecenie python janusz/archive.py janusz/runs ../archiwum przenosi ukończone serie starsze niż 14 dni. Nie kasuje archiwum.

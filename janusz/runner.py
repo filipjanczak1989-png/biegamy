@@ -26,9 +26,10 @@ MODES = {
     "standard": STANDARD,
     "full": FULL,
     "night": FULL + STANDARD * 3,
-    "release": FULL + ["pwa"],
+    "release": FULL + ["pwa", "delivery"],
     "self": ["self"],
     "phones": ["phones", "mobile"],
+    "delivery": ["delivery"],
     "coach": ["coach"],
     "world": ["world"],
     "mirror": ["mirror"],
@@ -43,6 +44,7 @@ SCOPE = {
     "ledger": "EFHKP",
     "phones": "BLP",
     "pwa": "MNO",
+    "delivery": "MNO",
     "draft": "KP",
     "beyond": "FKL",
     "one": "G",
@@ -56,7 +58,11 @@ def worker(job, root, out, sha):
     from suites import suites_run, suites
 
     verify(root, sha)
-    if job in suites:
+    if job == "delivery":
+        from mobile_release import delivery
+
+        delivery(root, out, sha)
+    elif job in suites:
         suites_run(root, out, sha, [job])
         r = read(out / (job + ".json"))
         if (
@@ -143,6 +149,8 @@ def worker(job, root, out, sha):
 
 
 def findings(job, path):
+    if job == "delivery":
+        return [["P1", f] for f in read(path / "delivery.json")["issues"]]
     if job in ("start", "trainer"):
         return read(path / "trace.json")["issues"]
     if job in ("Filip", "Kasia"):

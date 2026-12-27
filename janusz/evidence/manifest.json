@@ -4,7 +4,10 @@
   "403.json": "a968181ff6e692263850999888f982d21c990091",
   "first120.json": "sha w każdym wierszu",
   "mutations.json": "samokontrola",
-  "first-attempt.json": "samokontrola"
+  "first-attempt.json": "samokontrola",
+  "mobile.json": "b36a969c8cfad5575e7a3ad4479cab88bc14fd3d",
+  "mobile-faults.json": "b36a969c8cfad5575e7a3ad4479cab88bc14fd3d",
+  "mobile-faults.log": "b36a969c8cfad5575e7a3ad4479cab88bc14fd3d"
  },
  "files": {
   "first120.json": "7ff9dac3b4b80076735e8da224d0cb7cb6222cf8d527a9efc3e447fc5241853d",
@@ -18,6 +21,9 @@
   "filip.json": "976136e58bd41eaf5c28487165fb769ef6b5222dadf21300d4fb3547907267b9",
   "ledger.json": "24e2de57891d4698bdfe31ab2f37869c1dfbae39e9cc59ed8fd2fb04a2d21dc1",
   "pwa.log": "e294eeaabf5e9320e74c86d3c340f42341245cf0f15ac9fbb37d831daa274143",
-  "403.json": "b237276ace42d9d06fc61801660e34832366d7745dd3606f593ec63446ee3006"
+  "403.json": "b237276ace42d9d06fc61801660e34832366d7745dd3606f593ec63446ee3006",
+  "mobile.json": "97a5070a2cff070a229e421c82e38816f320356bf15f1b6a58459b6ac381dd3f",
+  "mobile-faults.json": "2b0cc1254884d2f08c44177a7aff9f0f54273befea979c3b736da992bdc5b9b1",
+  "mobile-faults.log": "14d28d7e6b3ca2912bee2aaebf89dc041b9530e8d2dd91405e1c0d01b127ba13"
  }
 }

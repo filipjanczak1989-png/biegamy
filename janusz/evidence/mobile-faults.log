@@ -1,0 +1,70 @@
+Note: switching to 'b36a969c8cfad5575e7a3ad4479cab88bc14fd3d'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+SERWER 1.0.0 1
+PWA Filip {'installabilityErrors': [{'errorId': 'in-incognito', 'errorArguments': []}]}
+OK Filip 1.0.0 b1b910d8d0211be92ebc1898d6e82d81351eacbeb02566a95074b614997e0b5f 53 31217 False 
+PWA Kasia {'installabilityErrors': [{'errorId': 'in-incognito', 'errorArguments': []}]}
+OK Kasia 1.0.0 b1b910d8d0211be92ebc1898d6e82d81351eacbeb02566a95074b614997e0b5f 53 24131 True 
+WYDANIE 1.0.1 2
+PRÓBA Dokończ
+BLOKADA trening
+PRÓBA Dokończ
+BLOKADA glos
+PRÓBA Dokończ
+BLOKADA sync
+PRÓBA Dokończ
+BLOKADA zapis
+PRÓBA Dokończ
+BLOKADA plan
+PRÓBA Dokończ
+BLOKADA notatka
+PRÓBA Dokończ
+PRÓBA API
+PRÓBA niezatwierdzone
+PRÓBA Niepełny
+PRÓBA kolejność
+PRÓBA niedostępny
+PRÓBA połączyć
+PRÓBA Dostępna aktualizacja
+PRÓBA różnych wydań
+PRÓBA Brak składnika
+PRÓBA Nieaktualna strona
+PRÓBA zmieniło
+PRÓBA mało miejsca
+PRÓBA Dokończ
+PRÓBA stary klient HTTP 426
+KOMUNIKAT 409
+KOMUNIKAT 401
+KOMUNIKAT 500
+KOMUNIKAT 403
+PRÓBA Dostępna aktualizacja
+OK Filip 1.0.1 d5c8d86627ace6b351a8cb56a428e99189faee0217b69402dfb1989d0b4a4802 53 31217 False Ekran pionowy
+OK Kasia 1.0.1 d5c8d86627ace6b351a8cb56a428e99189faee0217b69402dfb1989d0b4a4802 53 24131 True Ekran pionowy
+WYDANIE 1.0.2 3
+OK połączyć
+OK Filip 1.0.2 891bbe4a959b84eecdcd7ccdb1d7b684de927987d31aa4e6be10733c1e18a260 53 31217 False 390 × 844 · Przeglądarka
+OK Kasia 1.0.2 891bbe4a959b84eecdcd7ccdb1d7b684de927987d31aa4e6be10733c1e18a260 53 24131 True 412 × 844 · Przeglądarka
+WYDANIE 1.0.1 4
+OK Filip 1.0.1 45551150cc986f1a82c54fd4b458a484ca8e0912e996dc03037b4881755f69a5 53 31217 False Ekran pionowy
+OK Kasia 1.0.1 45551150cc986f1a82c54fd4b458a484ca8e0912e996dc03037b4881755f69a5 53 24131 True Ekran pionowy
+EKRAN 320 640 [320, 320, 301]
+EKRAN 390 844 [390, 390, 367]
+EKRAN 844 390 [844, 844, 793]
+EKRAN 412 600 [412, 412, 387]
+PRÓBA powrót w historii, skala tekstu, orientacja
+PRÓBA strona zapasowa, powrót sieci
