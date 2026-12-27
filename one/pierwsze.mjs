@@ -28,24 +28,23 @@ const btn=(p,label,run,cls='')=>{
 }
 const rozwin=(p,n)=>{const d=el(p,'details','','pf-more');el(d,'summary',n);return d}
 const cel=e=>{e.tabIndex=-1;e.focus({preventScroll:true});e.scrollIntoView({block:'start'})}
-export function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,signal,doJa}){
- const centrum=root.querySelector('.sig-centrum')
- if(!centrum?.dane||!nav||signal.aborted)return
- const {tr,a,pora,dzien}=centrum.dane
- const menu=[...root.querySelectorAll('#sciezki button')],pas=root.querySelector(':scope>.so-pas')
- const dostepne=n=>menu.find(b=>b.textContent.trim()===n)
- const doSceny=n=>[...pas?.children??[]].find(b=>b.textContent===n)
+export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,signal,doJa,k,beta,celZawodnika,dostepTrenera,odprawa,doWorld,generatorPlanu,studio,narzedzia}){
+ if(signal.aborted||!nav)return
+ let dzien,aktywny
+ const trasy=[DOM,'Ja',PLAN,HIST,'Mój dzień','Historia','Jedzenie','Odznaki','Miasto Dobra',LUDZIE,
+  'Forma i analiza','Dziennik żywieniowy','Ból i dyskomfort','Profil sportowy','Porównywarka','Profil','Cele','Wyzwania','Pojedynki','Starty','Kalendarz',
+  ...(beta?['Siła','Sprzęt','Powiadomienia']:[]),...(document.documentElement.hasAttribute('data-czeslaw')?[CHAT]:[])]
  const wejdz=async(n,d)=>{
-   if(n===DOM||n==='Ja')await pokaz(n)
-   else await sekcja(n,null,d)
-   const post=root.querySelector('.pf-post[data-wybrany]')
-   if(post)cel(post)
-   else scrollTo(0,0)
+   if(n===DOM||n==='Ja')return pokaz(n)
+   if(n==='World')return doWorld()
+   if(n==='Generator planu')return generatorPlanu()
+   if(n==='Moje studio'&&studio)return studio()
+   return sekcja(n,null,d)
  }
  const idz=(n,d)=>{
    if(root.inert||signal.aborted)return
    if(n==='Dodaj')return dodaj(d)
-   if(n!==stan())history.pushState({pf:n},'')
+   if(n!==stan())history.pushState({pf:n,od:d},'')
    return wykonaj(()=>wejdz(n,d))
  }
  const stan=()=>root.dataset.ekran||DOM
@@ -96,7 +95,7 @@ export function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,signal,d
    if(document.documentElement.hasAttribute('data-beta'))inne('Analizuj plik FIT, GPX lub TCX','[data-blok=analiza-pliku]')
    // Zapis odtwarza ekran dnia i usuwa dialog. Podsumowanie należy do nowego widoku.
    wpisReczny(okno,async()=>(await api('porownaj')).wersja,{
-     el,przycisk,lista,api,odswiez:pokaz,poZapisie:()=>root.querySelector(':scope > .pf-view'),
+     el,przycisk,lista,api,odswiez:pokaz,poZapisie:()=>root.querySelector('.pf-view'),
      idz:(typ,kto,opcje)=>{
        history.pushState({pf:typ},'')
        return sekcja(typ,kto,null,false,opcje?.pytanie)
@@ -131,15 +130,40 @@ export function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,signal,d
    },true)
    okno.showModal()
  }
- root.pf={idz,dodaj,signal}
+ // Moduły potrzebują podłączonego DOM. Bieżący ekran trwa aż do zatwierdzenia następnego.
+ async function montuj(typ,rysuj){
+   const nastepny=new AbortController(),poprzedni=aktywny
+   const ekran=document.createElement('div')
+   ekran.hidden=true
+   ekran.className='pf-screen'
+   ekran.dataset.rola='zawodnik'
+   ekran.dataset.ekran=typ
+   ekran.pf=root.pf
+   ekran.zycie=nastepny.signal
+   root.append(ekran)
+   try{
+     const wynik=await rysuj(ekran)
+     if(signal.aborted||!ekran.isConnected||aktywny!==poprzedni)return
+     poprzedni?.abort()
+     aktywny=nastepny
+     ekran.hidden=false
+     root.replaceChildren(ekran)
+     root.dataset.ekran=ekran.dataset.ekran
+     root.pf.fokus=ekran.querySelector('[data-wybrany],h1')??ekran
+     oznacz()
+     return wynik
+   }finally{
+     if(aktywny!==nastepny){nastepny.abort();ekran.remove()}
+   }
+ }
+ root.pf={idz,dodaj,signal,montuj,dom:n=>montuj(n==='Ja'?'Ja':DOM,ekran=>render(ekran,n==='Ja'))}
  root.classList.add('pf')
- nav.obserwator?.disconnect()
+ nav.hidden=false
  nav.replaceChildren();nav.classList.add('pf-nav')
- const nazwy=[DOM,'Trening','Dodaj',LUDZIE,'Ja',CHAT]
- for(const [i,n] of nazwy.entries()){
+ const nazwy=[DOM,'Trening',...(trasy.includes(CHAT)?[CHAT]:[]),LUDZIE,'Ja']
+ for(const n of nazwy){
    const b=btn(nav,'',()=>idz(n==='Trening'?PLAN:n))
-   if(i===2)rysuj(rysuj(b,'svg',{viewBox:'0 0 24 24','aria-hidden':'true',class:'sig-ikona'}),'path',{d:'M12 3v18M3 12h18'})
-   else ikona(b,['bieg','tydzien','','ludzie','cel','wiadomosc'][i])
+   ikona(b,({Dzisiaj:'bieg',Trening:'tydzien',Wiesław:'wiadomosc',Społeczność:'ludzie',Ja:'cel'})[n])
    b.append(n)
  }
  const oznacz=()=>[...nav.children].forEach((b,i)=>nazwy[i]===obecny()?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))
@@ -155,49 +179,59 @@ export function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,signal,d
    document.addEventListener('click',e=>{if(!panel.contains(e.target))panel.open=false},{signal})
    document.addEventListener('keydown',e=>{if(e.key==='Escape')panel.open=false},{signal})
  }
- const trasy=[DOM,'Ja',...menu.map(b=>b.textContent.trim()).filter(n=>!['Moje studio','Generator planu'].includes(n))]
- addEventListener('popstate',e=>{if(root.querySelector('dialog[open]')){history.pushState({pf:obecny()},'');return}
-   if(!root.inert&&konto?.children.length)wykonaj(()=>wejdz(trasy.includes(e.state?.pf)?e.state.pf:DOM))},{signal})
- signal.addEventListener('abort',()=>{nav.obserwator.disconnect();nav.classList.remove('pf-nav');root.classList.remove('pf');delete root.pf},{once:true})
- const linki=(p,nazwy)=>{
-   const w=el(p,'div','','pf-links')
-   for(const n of nazwy){
-     const x=dostepne(n)??doSceny(n)
-     if(x)btn(w,etykieta[n]??n,()=>x.click())
-   }
+ addEventListener('popstate',e=>{
+   if(root.querySelector('dialog[open]')){history.pushState({pf:stan()},'');return}
+   if(!root.inert&&konto?.children.length)wykonaj(()=>wejdz(trasy.includes(e.state?.pf)?e.state.pf:DOM,e.state?.od))
+ },{signal})
+ signal.addEventListener('abort',()=>{aktywny?.abort();nav.obserwator.disconnect();nav.classList.remove('pf-nav');root.classList.remove('pf');delete root.pf},{once:true})
+ const siec=()=>{
+   const zapis=document.querySelector('body>aside')
+   if(!navigator.onLine)zapis.textContent='Brak połączenia. Nie zamykaj karty. Zapis wymaga potwierdzenia.'
+   else if(zapis.textContent.startsWith('Brak połączenia. Nie zamykaj'))zapis.textContent='Połączenie wróciło. Sprawdź stan przed ponowieniem.'
  }
- const scena=root.querySelector(':scope>.so-scena')
- scena?.replaceChildren()
- const widok=el(root,'div','','pf-view')
- const wiecej=rozwin(root,'Wszystkie narzędzia')
- const stare=rozwin(wiecej,'Pełny widok tygodnia i ustawienia dnia')
- const starsze=[...root.children].filter(e=>![scena,widok,wiecej].includes(e))
- for(const x of starsze)stare.append(x)
- for(const [n,l] of [['Trening i planowanie',['Mój dzień','Kalendarz',PLAN,HIST,'Generator planu','Siła','Historia','Starty','Sprzęt','Moje wizyty','Moje studio']],['Postępy i wyniki',['Forma i analiza','Porównywarka','Cele','Wyzwania','Odznaki','Kronika','Po treningu']],['Zdrowie i żywienie',['Jedzenie','Dziennik żywieniowy','Ból i dyskomfort']],['Ludzie i konto',[...ludzie,'Profil','Profil sportowy','Mój start']]]){
-   const d=rozwin(wiecej,n)
-   linki(d,l);wiecej.insertBefore(d,stare)
- }
- root.prepend(widok)
- if(scena)root.prepend(scena)
- const narzedzia=(p,n,nazwy)=>linki(rozwin(p,n),nazwy)
- if(doJa){
-   root.dataset.ekran='Ja'
-   el(widok,'h1','Ja')
-   linki(widok,['Odznaki','Kronika','Profil sportowy','Cele'])
-   narzedzia(widok,'Zdrowie, żywienie i sprzęt',['Ból i dyskomfort','Jedzenie','Dziennik żywieniowy','Sprzęt'])
-   narzedzia(widok,'Konto i prywatność',['Profil','Mój start'])
-   const ustawienia=widok.lastElementChild
-   btn(widok.querySelector('.pf-links'),'Ustawienia',()=>{ustawienia.open=true;cel(ustawienia)})
-   if(dostepne('Profil'))btn(widok.querySelector('.pf-links'),'Znajomi',()=>idz('Profil'))
-   const zgoda=root.querySelector('.sig-dostep')
-   if(zgoda)widok.lastChild.append(zgoda)
-   const id=doSceny('Moja historia')
-   if(id){
-     widok.children[1].after(scena);id.click()
+ for(const typ of ['online','offline'])addEventListener(typ,siec,{signal})
+ async function render(ekran,ja){
+   const akcje=new Map()
+   const soul=document.documentElement.hasAttribute('data-soul')?import('./miasto/soul.mjs').then(m=>m.wejscie({root:ekran,k,t:'zawodnik',api,wykonaj,pokaz,sekcja,lista,przycisk,akcje})):null
+   const [a,t,tr,st,info]=await Promise.all([api('wlasne',{tydzien:true}),
+    !ja&&api('tydzienPlanu',{}),!ja&&api('treningi',{}),!ja&&api('mojeStarty',{}),!ja&&beta&&api('powiadomienia',{}),soul])
+   if(!ekran.isConnected||signal.aborted)return
+   if(t)dzien=t.dzis
+   if(!dzien)dzien=(await api('tydzienPlanu',{})).dzis
+   if((beta||a.zgoda)&&!trasy.includes('Wiadomości'))trasy.push('Wiadomości')
+   const widok=el(ekran,'div','','pf-view'),scena=ekran.querySelector('.so-scena')
+   const linki=(p,nazwy)=>{
+     const w=el(p,'div','','pf-links')
+     for(const n of nazwy){
+       if(akcje.has(n))btn(w,n,akcje.get(n))
+       else if(trasy.includes(n))btn(w,etykieta[n]??n,()=>idz(n))
+     }
+     return w
    }
-   else linki(widok,['Profil'])
- }else{
-   const [tytul,opisDnia,akcja,n,etap]=dzisiaj(centrum.dane)
+   if(ja){
+     el(widok,'h1','Ja')
+     const skr=linki(widok,['Odznaki','Kronika','Profil sportowy','Cele','Po treningu'])
+     btn(skr,'Znajomi',()=>idz('Profil'))
+     const ustawienia=rozwin(widok,'Konto i prywatność')
+     btn(skr,'Ustawienia',()=>{ustawienia.open=true;cel(ustawienia)})
+     linki(ustawienia,['Profil','Mój start'])
+     dostepTrenera(a,ustawienia)
+     if(beta)el(ustawienia,'a','Dostępne funkcje i ograniczenia').href='/ograniczenia'
+     const zdrowie=rozwin(widok,'Zdrowie, żywienie i sprzęt')
+     linki(zdrowie,['Ból i dyskomfort','Jedzenie','Dziennik żywieniowy','Sprzęt'])
+     const dodatkowe=rozwin(widok,'Planowanie i aktywności')
+     const l=linki(dodatkowe,['Mój dzień','Kalendarz','Historia','Siła','Porównywarka','Pojedynki'])
+     for(const nazwa of ['Generator planu','World',...(a.studio?['Moje wizyty',...(studio?['Moje studio']:[])]:[])])btn(l,etykieta[nazwa]??nazwa,()=>idz(nazwa))
+     await narzedzia(a,l)
+     if(scena){widok.append(scena);await akcje.get('Moja historia')?.()}
+     return
+   }
+   const jutro=new Date(Date.parse(dzien)+86400000).toISOString().slice(0,10)
+   const kolejny=jutro>t.do?await api('tydzienPlanu',{od:jutro}):t
+   const startDzis=st.starty.find(x=>x.dzien===dzien&&['plan','zapisany'].includes(x.stan))
+   const godzina=Number(new Date(Number(document.documentElement.dataset.director)||Date.now()).toLocaleString('sv-SE',{timeZone:'Europe/Warsaw',hour:'2-digit',hourCycle:'h23'}))
+   const pora=godzina<12?'Poranek':godzina<18?'Popołudnie':'Wieczór'
+   const [tytul,opisDnia,akcja,n,etap]=dzisiaj({t,tr,startDzis})
    const wynik=etap==='wynik',poczatek=etap==='poczatek'
    const gora=el(widok,'div','','pf-row')
    el(gora,'h1',pora==='Wieczór'?'Dobry wieczór':'Dzień dobry')
@@ -206,7 +240,8 @@ export function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,signal,d
    el(hero,'small',wynik?'Wynik dnia':pora==='Wieczór'?'Na koniec dnia':'Twój dzień')
    el(hero,'h2',tytul);el(hero,'p',opisDnia)
    btn(hero,akcja,()=>idz(n),'pf-primary')
-   const celKm=root.querySelector('.cel-tygodnia')
+   celZawodnika(a,widok)
+   const celKm=widok.querySelector('.cel-tygodnia')
    if(poczatek){
      const start=el(widok,'section','','pf-start')
      grid.after(start)
@@ -219,24 +254,21 @@ export function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,signal,d
        el(celKm,'p','Wybierz własny dystans na cały tydzień. Możesz też usunąć cel i zacząć bez liczb.')
      }
      btn(drogi,'Już trenuję',()=>dodaj())
-     const trener=root.querySelector('.sig-dostep')
+     dostepTrenera(a,start)
+     const trener=start.querySelector('.sig-dostep')
      const pomoc=rozwin(start,'Mam trenera')
      if(trener)pomoc.append(trener)
      else el(pomoc,'p','Nie masz jeszcze połączenia z trenerem. Poproś klub o przypisanie do grupy. Do tego czasu możesz prowadzić własny dziennik.')
    }
-   const {kolejny,jutro}=centrum.dane
+
    const planJutra=kolejny?.jednostki.filter(j=>j.data===jutro)??[]
    const jutroTekst=!kolejny?'Sprawdź plan':planJutra.length?planJutra.map(j=>j.stan==='odpoczynek'?'Odpoczynek':opis(j).split(' · ').slice(0,2).join(' · ')).join(' + '):'Bez planu'
    const jutroBtn=btn(widok,'Jutro · '+jutroTekst+' →',()=>idz(PLAN,jutro),'pf-next')
    if(pora==='Wieczór'||wynik)jutroBtn.classList.add('pf-evening')
-   const zaplanowany=centrum.dane.t?.jednostki.find(x=>x.data===dzien&&x.stan==='zaplanowany')
-   if(!wynik&&zaplanowany?.odcinki){
-     const etapy=centrum.querySelector('.sig-odcinki')
-     if(etapy){const d=rozwin(hero,'Etapy treningu');d.append(etapy.cloneNode(true))}
-   }
+   const inne=t.jednostki.filter(x=>x.data===dzien)
+   if(inne.length>1)for(const j of inne)el(hero,'p',opis(j)+' · '+j.stan)
    const boczny=el(grid,'div','','pf-side')
-   const brief=centrum.querySelector('.s4-brief')
-   if(brief)boczny.append(brief)
+   void odprawa(boczny,api,przycisk,sekcja)
    const tydz=btn(boczny,'',()=>idz(PLAN),'pf-week')
    const m=a.metry.reduce((s,v)=>s+v,0)
    el(tydz,'small','Ten tydzień · bieganie')
@@ -255,9 +287,8 @@ export function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,signal,d
      el(b,'b',[w.rodzaj||w.nazwa||w.grupa,w.metry?km(w.metry):'',w.czas?czas(w.czas):''].filter(Boolean).join(' · ')+' →')
    }else btn(dol,'Zobacz kalendarz',()=>idz(PLAN))
    if(wynik&&w?.dzien===dzien&&w.grupa==='bieg')btn(dol,'Udostępnij znajomym',()=>{root.pf.udostepnij=true;idz(LUDZIE)})
-   const nowe=centrum.querySelector('.sig-nowe')
-   if(nowe)dol.append(nowe)
-   const zawod=centrum.dane.st?.starty?.find(x=>x.dzien>dzien&&['plan','zapisany'].includes(x.stan))
+   for(const [ile,nazwa,cel] of [[info?.nowe,'Wiadomości','Wiadomości'],[info?.spolecznosc,'Powiadomienia',LUDZIE],[info?.podTreningami,'Odpowiedzi pod treningami',HIST]])if(ile)btn(dol,nazwa+' · '+ile,()=>idz(cel))
+   const zawod=st.starty.find(x=>x.dzien>dzien&&['plan','zapisany'].includes(x.stan))
    if(zawod)btn(dol,zawod.nazwa+' · '+dzienPl(zawod.dzien),()=>idz('Starty'))
    // Tylko bieżąca, autoryzowana strona. Licznik nie ujawnia autora reakcji.
    void api('heritage',{typ:'strona',lista:'wpisy',po:null,szukaj:''}).then(r=>{
@@ -265,14 +296,14 @@ export function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,signal,d
      const x=r.wpisy.find(w=>w.autor===r.kto&&!w.ukryty&&w.brawa)
      if(x)btn(dol,'Brawa za wpis · '+x.brawa,()=>{root.pf.wpis=x.id;idz(LUDZIE)})
    }).catch(()=>{})
-   const jezioro=centrum.querySelector('[data-drzwi=jezioro]')
    const szybkie=el(widok,'div','','pf-links')
-   if(jezioro)btn(szybkie,['World',...[...jezioro.children[0].children].map(x=>x.textContent)].join(' · '),()=>jezioro.click())
-   if(dostepne('Miasto Dobra'))btn(szybkie,'Miasto Dobra',()=>idz('Miasto Dobra'))
-   const z=centrum.querySelector('.s4-powrot')
-   if(z)widok.prepend(z)
+   btn(gora,'Dodaj aktywność',()=>dodaj())
+   if(w)btn(szybkie,'Jak się czuję?',()=>idz(HIST))
+   if(a.maTrenera&&trasy.includes('Wiadomości'))btn(szybkie,'Napisz do trenera',()=>idz('Wiadomości'))
+   btn(szybkie,'Miasto Dobra',()=>idz('Miasto Dobra'))
+   btn(szybkie,'World',()=>idz('World'))
  }
- oznacz()
+ await root.pf.dom(doJa?'Ja':DOM)
 }
 export function zakladki(root,typ){
  if(!root.pf)return

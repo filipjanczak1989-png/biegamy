@@ -48,7 +48,9 @@ async function sekcja(typ,cel=null,od=null,wroc=false,pytanie=null){
   tutaj=()=>sekcja(typ,cel,od,true)
   if(!wroc)zapamietajWidok(tutaj)
   root.zapamietajWidok=zapamietajWidok
-  await widok(typ,cel,{root,pytanie,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal:otwarty.signal,od,generator:generatorPlanu,doWorld,studio:maStudioOs&&'studio' in root.dataset?studioOs:null})
+  const rysuj=ekran=>widok(typ,cel,{root:ekran,pytanie,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal:otwarty.signal,od,generator:generatorPlanu,doWorld,studio:maStudioOs&&'studio' in root.dataset?studioOs:null})
+  if(root.pf)return root.pf.montuj(typ,rysuj)
+  return rysuj(root)
 }
 // World otwarty z innego miejsca niż ekran startowy („Dziś”, rozmowa z Wiesławem) dostaje ten sam plan dnia.
 // Co wydarzyło się w World podczas ostatniej wizyty. Ekran startowy pokazuje to raz, od razu po powrocie, i zapomina.
@@ -615,7 +617,16 @@ async function wykonaj(akcja){
     const karta=pusty(root,{znak:'uwaga',tytul:e.message==='401'?'Zaloguj się ponownie':!lokalny&&brakSieci(e)?'Sprawdź połączenie':'Nie udało się dokończyć',...(e.numer?{tekst:'Numer zgłoszenia: '+e.numer+'. Podaj go, gdy będziesz pisać o tym problemie. Nie mówi nic o Tobie.'}:{})})
     przycisk(karta,'Odśwież',()=>sesja?pokaz():wejscie())
     if(!lokalny)przycisk(karta,beta?'Zaloguj się':'Wybierz konto',wejscie)
-  }finally{clearTimeout(czekanie);zmiany?.disconnect();root.setAttribute('aria-busy','false');blokada=false;root.inert=pasek.inert=false;if(skroty)skroty.inert=false}
+  }finally{clearTimeout(czekanie);zmiany?.disconnect();root.setAttribute('aria-busy','false');blokada=false;root.inert=pasek.inert=false;if(skroty)skroty.inert=false
+    const cel=root.pf?.fokus
+    if(cel?.isConnected&&!schowek&&!document.hidden){
+      delete root.pf.fokus
+      cel.tabIndex=-1
+      cel.focus({preventScroll:true})
+      if(cel.matches('[data-wybrany]'))cel.scrollIntoView({block:'center'})
+      else scrollTo(0,0)
+    }
+  }
 }
 // Sesja otwarta na stronie logowania. Przekazujemy ją raz, w tej samej karcie, i od razu kasujemy.
 function przekazana(){
@@ -737,9 +748,9 @@ function karta(a){
 }
 const ileTreningow=n=>n+' '+({one:'trening',few:'treningi'}[new Intl.PluralRules('pl').select(n)]??'treningów')
 // Cel należy do właściciela profilu. Wcześniejsze tygodnie zachowują cel, który wtedy obowiązywał.
-function celZawodnika(a){
+function celZawodnika(a,miejsce=root){
   if(a.wersjaCelu===undefined)return
-  const d=el(root,'details','','cel-tygodnia')
+  const d=el(miejsce,'details','','cel-tygodnia')
   el(d,'summary',a.cel===null?'Ustal cel tygodnia':'Zmień cel tygodnia')
   const r=el(d,'div','','wiersz')
   const pole=el(el(r,'label','Cel tygodnia (km)'),'input')
@@ -1421,7 +1432,23 @@ async function importy(){
   przycisk(r,'To ten sam trening',()=>zmien('rozstrzygnij',{wersja,decyzja:'duplikat'},'Zachowano jeden trening.'),'glowny')
   przycisk(r,'To dwa treningi',()=>confirm(para.wpis.stan.aktywny?'Doliczyć drugi wpis mimo nakładania się czasu?':'Zachować drugi wpis jako osobny, nadal wycofany z raportu?')?zmien('rozstrzygnij',{wersja,decyzja:'osobny'},para.wpis.stan.aktywny?'Doliczono drugi wpis w próbie.':'Zachowano osobny wpis poza raportem.'):null)
 }
+function dostepTrenera(a,miejsce){
+    // Bez trenera nie ma komu cofnąć ani przywrócić dostępu.
+    if(a.maTrenera!==false){
+      const d=el(miejsce,'section','','sig-dostep')
+      if(beta){
+        el(d,'h2','Dostęp trenera')
+        el(d,'p',a.zgoda?'Trener widzi Twój plan, treningi i raporty. Tętno, odczucia, żywienie i wizyty udostępniasz osobno, w zakładce Zgody w Moim koncie.':'Trener widzi tylko to, na co pozwolisz. Ten przycisk udostępnia mu plan, treningi i raporty. Tętno, odczucia, żywienie i wizyty udostępnisz osobno, w zakładce Zgody w Moim koncie.','sub')
+      }
+      przycisk(d,a.zgoda?'Cofnij dostęp trenerowi':beta?'Daj dostęp trenerowi':'Przywróć dostęp trenerowi',()=>zmien('zgoda',{tak:!a.zgoda},beta?'Zaktualizowano zgodę.':'Zaktualizowano zgodę testową.'))
+    }
+}
 async function pokaz(widokStartowy){
+  if(root.pf&&!schowek&&await tenSamDostep()){
+    zamknijModul()
+    tutaj=pokaz
+    return root.pf.dom(widokStartowy)
+  }
   wyczysc()
   tutaj=pokaz
   if(lokalny){
@@ -1444,7 +1471,7 @@ async function pokaz(widokStartowy){
     await pokaz()
   })
   przycisk(pasek,'Zmień konto',wejscie)
-  el(root,'small',k.nazwa+'   /   '+role[k.rola])
+
   const t=k.rola
   root.dataset.rola=t
   if(k.studio)root.dataset.studio=''
@@ -1453,6 +1480,36 @@ async function pokaz(widokStartowy){
   if(maStudioOs&&t!=='operator'&&/^#usterka-[a-z0-9-]{1,64}$/.test(location.hash))return studioOs()
   const start=await import('./widok-startu.mjs')
   const pelny=document.documentElement.hasAttribute('data-heritage')
+  const director=document.documentElement.matches('[data-director],[data-soul][data-identity]')
+  if(pelny&&t==='zawodnik'){
+    // Alpha ma jedno wejście. Poza Alpha respektuj zapisany wybór użytkownika.
+    const uklad=director?null:(await api('teczka',{rodzaj:'uklad'})).wpisy[0]
+    if(director||uklad?.widok==='dzien'){
+      startAreny=null
+      if(maArene)przycisk(pasek,'Arena',()=>tablicaAreny(k))
+      if(!director)przycisk(pasek,'Układ tygodnia',async()=>{
+        const {wersja,kolejnosc,ukryte}=uklad
+        await api('zapiszTeczke',{rodzaj:'uklad',id:'dzien',wersja,dane:{kolejnosc,ukryte,widok:'tydzien'}})
+        wyczysc()
+        await pokaz()
+      })
+      const signal=nasluch.signal
+      const {start:otworz}=await import('./pierwsze.mjs')
+      if(signal.aborted)return
+      await otworz({root,nav:skroty,pokaz,api,wykonaj,przycisk,lista,sekcja,signal,k,beta,
+        doJa:widokStartowy==='Ja',celZawodnika,dostepTrenera,odprawa:start.odprawa,
+        doWorld,generatorPlanu,studio:maStudioOs?studioOs:null,
+        narzedzia:async(a,miejsce)=>{
+          if((await api('heritage',{typ:'uprawnienia'})).moderacja)przycisk(miejsce,'Moderacja',()=>sekcja('Moderacja'))
+          const [stan,d]=await Promise.all([api('seria'),api('dzien')])
+          for(const [i,t] of a.plan.entries())if(t==='Mobilność'&&!d.tydzien.biegowy[i]?.some(w=>w.typ==='Dzień wolny'))
+            przycisk(miejsce,'Mobilność · '+['Pon','Wt','Śr','Czw','Pt','Sob','Ndz'][i]+' · '+stan.serie[i]+'/16',()=>pokazModul(t,a,stan,i))
+        }})
+      if(beta&&!signal.aborted)void import('/bez-internetu.mjs').then(m=>m.odswiezPlan(k,api)).catch(()=>{})
+      return
+    }
+  }
+  el(root,'small',k.nazwa+'   /   '+role[k.rola])
   if(pelny)start.nawigacja(skroty,t,{wykonaj,otworz:sekcja,pokaz,root})
   if(pelny&&skroty.hidden)przycisk(pasek,'Pulpit',pokaz).dataset.pulpit=''
   startAreny=null
@@ -1499,15 +1556,7 @@ async function pokaz(widokStartowy){
     await importy()
     const lab=root.querySelector(':scope>.laboratorium')
     if(lab)root.append(lab)
-    // Bez trenera nie ma komu cofnąć ani przywrócić dostępu.
-    if(a.maTrenera!==false){
-      const d=el(root,'section','','sig-dostep')
-      if(beta){
-        el(d,'h2','Dostęp trenera')
-        el(d,'p',a.zgoda?'Trener widzi Twój plan, treningi i raporty. Tętno, odczucia, żywienie i wizyty udostępniasz osobno, w zakładce Zgody w Moim koncie.':'Trener widzi tylko to, na co pozwolisz. Ten przycisk udostępnia mu plan, treningi i raporty. Tętno, odczucia, żywienie i wizyty udostępnisz osobno, w zakładce Zgody w Moim koncie.','sub')
-      }
-      przycisk(d,a.zgoda?'Cofnij dostęp trenerowi':beta?'Daj dostęp trenerowi':'Przywróć dostęp trenerowi',()=>zmien('zgoda',{tak:!a.zgoda},beta?'Zaktualizowano zgodę.':'Zaktualizowano zgodę testową.'))
-    }
+    dostepTrenera(a,root)
     // Kto trzyma plan na tym urządzeniu, dostaje świeży przy każdym otwarciu tygodnia. Ekran na to nie czeka.
     if(beta)void import('/bez-internetu.mjs').then(m=>m.odswiezPlan(k,api)).catch(()=>{})
   }else if(t==='klub'){
@@ -1523,8 +1572,7 @@ async function pokaz(widokStartowy){
   if(beta&&['trener','zawodnik'].includes(t))el(root,'a','Co działa w Becie, a czego jeszcze nie ma','centrum-link').href='/ograniczenia'
   if(pelny&&t==='zawodnik'){
     const pref=root.querySelector('.sig-centrum')?.preferencja
-    const director=document.documentElement.hasAttribute('data-director')
-    let prosto=pref?.widok?pref.widok==='dzien':director
+    let prosto=false
     if(!pref&&!director)try{prosto=sessionStorage.getItem('one-uklad')==='dzien'}catch{}
     przycisk(pasek,prosto?'Układ tygodnia':'Układ dnia',async()=>{
       const widok=prosto?'tydzien':'dzien'
@@ -1541,7 +1589,6 @@ async function pokaz(widokStartowy){
       await pokaz()
       return pref?'Zapisano układ na Twoim koncie.':'Zmieniono układ w tej karcie.'
     })
-    if(prosto) (await import('./pierwsze.mjs')).start({root,nav:skroty,pokaz,api,wykonaj,przycisk,lista,sekcja,signal:nasluch.signal,doJa:widokStartowy==='Ja'})
   }
 }
 let nasluch
@@ -1642,7 +1689,7 @@ document.addEventListener('visibilitychange',()=>{
       if(blokada){setTimeout(wznow,100);return}
       if(document.hidden)return
       if(schowek){document.body.classList.remove('ukryte');return}
-      if(sesja&&otwarty&&!otwarty.signal.aborted){
+      if(sesja&&(root.pf||otwarty&&!otwarty.signal.aborted)){
         const bezZmian=await tenSamDostep()
         if(document.hidden)return
         if(blokada){setTimeout(wznow,100);return}

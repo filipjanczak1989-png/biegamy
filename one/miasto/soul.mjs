@@ -14,7 +14,7 @@ function zastosuj(d){
 function check(s,n,tak=false){
  const l=el(s,'label','','so-check'),i=el(l,'input');i.type='checkbox';i.checked=tak;l.append(n);return i
 }
-export async function wejscie({root,k,t,api,wykonaj,pokaz,sekcja,studioOs,lista,przycisk}){
+export async function wejscie({root,k,t,api,wykonaj,pokaz,sekcja,studioOs,lista,przycisk,akcje=null}){
  const sport=t==='zawodnik',trener=t==='trener'
  const port=q=>api('udzialUlica',q)
  let a=await port({op:'moje'})
@@ -22,10 +22,11 @@ export async function wejscie({root,k,t,api,wykonaj,pokaz,sekcja,studioOs,lista,
  zastosuj(a)
  const idz=n=>wykonaj(()=>sekcja(n))
  const droga=()=>trener?root.querySelector('main h1')?.scrollIntoView():sport?idz(['Dziennik treningów','Plan i wykonanie','Starty','Miasto Dobra'][a.cel||0]):wykonaj(studioOs)
- const pas=el(root,'div','','so-pas')
- root.prepend(pas)
+ const pas=akcje?null:el(root,'div','','so-pas')
+ if(pas)root.prepend(pas)
+ const dodaj=(n,fn)=>{if(akcje)akcje.set(n,fn);else return btn(pas,n,fn)}
  const scena=el(root,'div','','so-scena')
- pas.before(scena)
+ pas?.before(scena)
  const ekran=(tytul)=>{
   scena.replaceChildren();const s=el(scena,'section','','so-karta')
   el(s,'small','BIEGAMY  /  ONE');el(s,'h2',tytul)
@@ -96,18 +97,18 @@ export async function wejscie({root,k,t,api,wykonaj,pokaz,sekcja,studioOs,lista,
   }
   rysuj()
  }
- btn(pas,'Mój start',async()=>{a=await port({op:'moje'});scena.replaceChildren();start();scena.scrollIntoView()})
+ dodaj('Mój start',async()=>{a=await port({op:'moje'});scena.replaceChildren();start();scena.scrollIntoView()})
  if(sport){
   const n=()=>({api,port,idz,ekran,ustawienia,lista,przycisk})
   if(document.documentElement.hasAttribute('data-identity')){
    const startIdentity=async()=>{const {otworz}=await import('./identity.mjs');await otworz({scena,pas,api,port,idz})}
-   btn(pas,'Moja historia',startIdentity).className='so-akcja'
+   dodaj('Moja historia',startIdentity)?.classList.add('so-akcja')
   }
-  btn(pas,'Po treningu',()=>wykonaj(()=>powrot(ekran('Po treningu'),n())))
-  btn(pas,'Kronika',()=>wykonaj(()=>kronika(ekran('Moja kronika'),n())))
-  btn(pas,'Miasto Dobra',()=>idz('Miasto Dobra'))
+  dodaj('Po treningu',()=>wykonaj(()=>powrot(ekran('Po treningu'),n())))
+  dodaj('Kronika',()=>wykonaj(()=>kronika(ekran('Moja kronika'),n())))
+  if(pas)btn(pas,'Miasto Dobra',()=>idz('Miasto Dobra'))
   api.soul=n()
  }else if(trener)btn(pas,'Przejdź do planowania',droga)
  else btn(pas,'Otwórz Studio OS',droga)
- if(a.poziom===undefined&&api.pominieto!==k.konto)start()
+ if(!akcje&&a.poziom===undefined&&api.pominieto!==k.konto)start()
 }

@@ -199,7 +199,7 @@ async function ulozDzien(p,r,{api,przycisk}){
 }
 // Odprawa w granicach roli. Nie przenosimy historii ani stanu do pamięci przeglądarki.
 // nastroj: stan postaci policzony z tego, co i tak stoi na ekranie (czeslaw/stany.mjs). Postać nie wie nic więcej.
-async function odprawa(p,api,przycisk,otworz,{trener=false,nastroj='spoczynek'}={}){
+export async function odprawa(p,api,przycisk,otworz,{trener=false,nastroj='spoczynek'}={}){
   if(!maja('data-czeslaw'))return
   const b=el(p,'section','','s4-brief'),figura=postac(b)
   figura.stan('namysl',{trwale:true})
