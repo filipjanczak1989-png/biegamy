@@ -33,6 +33,8 @@ export async function posrednik(){
   })
   serwer.on('connect',(req,gniazdo)=>{
     zapisz('CONNECT',req.url)
+    // Przeglądarka zrywa własne połączenia, kiedy chce. Nieobsłużony błąd gniazda kończył cały zestaw prób.
+    gniazdo.on('error',()=>{})
     gniazdo.end('HTTP/1.1 403 Forbidden\r\n\r\n')
   })
   serwer.listen(0,'127.0.0.1')

@@ -366,7 +366,8 @@ export function zycie({adres,wystaw,g,SYSTEM,konta,ulica=null,ustaw,pisz=()=>{}}
   async function naSile(d,od){
     for(let n=od;n<od+7;n++){
       const z=(await zajeciaDnia(dodaj(d,n))).find(z=>z.nazwa==='Siła dla biegaczy')
-      if(z)await os('rita','rezerwujDla',{zajecia:z.id,konto:TRENER,cykl:0})
+      // Zapis na następne siedem dni mógł powstać już przed zamknięciem studia. Drugi raz studio słusznie by go odrzuciło.
+      if(z&&!(await os('rita','uczestnicy',{zajecia:z.id}))?.lista.some(x=>x.konto===TRENER))await os('rita','rezerwujDla',{zajecia:z.id,konto:TRENER,cykl:0})
     }
   }
   const PIATKA=[[TRENER,1185],['ania',1395],['bartek',1262],['zosia',1548]]
