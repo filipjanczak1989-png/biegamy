@@ -38,11 +38,12 @@ export function sprawdz(m,current){
 export async function zweryfikuj(m,pobierz,postep=()=>{}){
   const lista=Object.entries(m.files),ile=lista.length
   let gotowe=0
+  const partia=new AbortController()
   // Ograniczony równoległy odczyt. Pamięć podręczna nie dostaje aplikacji ani danych osoby.
   async function kolejny(){
-    while(lista.length){
+    while(lista.length&&!partia.signal.aborted){
       const [f,hash]=lista.pop()
-      const r=await pobierz('/alpha/v/'+m.build+f)
+      const r=await pobierz('/alpha/v/'+m.build+f,partia.signal)
       if(r.status!==200||!r.headers.get('content-type')?.includes(f.endsWith('.html')?'text/html':f.endsWith('.css')?'text/css':'javascript'))throw Error('Brak składnika wydania.')
       const digest=await crypto.subtle.digest('SHA-256',await r.arrayBuffer())
       if(Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')!==hash)
@@ -50,7 +51,8 @@ export async function zweryfikuj(m,pobierz,postep=()=>{}){
       postep(++gotowe,ile)
     }
   }
-  await Promise.all(Array.from({length:5},kolejny))
+  try{await Promise.all(Array.from({length:5},kolejny))}
+  catch(e){partia.abort();throw e}
 }
 
 // Ochrona kontroli w otwartej karcie C. Nie zastępuje rejestru wydań operatora.

@@ -1,6 +1,6 @@
 {
   "schema": 1, "channel": "personal-alpha", "approved": true,
-  "version": "1.0.1", "sequence": 2, "api": 1, "minClient": 1, "maxClient": 1,
+  "version": "1.0.2", "sequence": 3, "api": 1, "minClient": 1, "maxClient": 1,
   "database": {"read": "director-iii", "write": "director-iii", "migration": "none"},
-  "changes": ["Test Git B · pasek postępu weryfikacji.", "Licznik sprawdzonych plików i osobny komunikat przed przejściem."]
+  "changes": ["Test Git C · po błędzie pliku zatrzymuję kolejkę pobierania.", "W zgodnych przeglądarkach przerywam także równoległe transfery wadliwego zestawu."]
 }

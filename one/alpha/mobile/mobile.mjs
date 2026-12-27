@@ -27,6 +27,7 @@ let oferta,sprawdzam=false,wgrywam=false,odlozona='',ryzyko='',glos
 const opis=()=>{
   const wypisz=s=>s?'tak':'brak'
   el('#a-info').textContent='Wydanie '+current.build.slice(0,12)+' · API '+current.api+' · bezpieczny kontekst '+wypisz(isSecureContext)+' · service worker '+wypisz(navigator.serviceWorker?.controller)+' · tryb aplikacji '+wypisz(zainstalowana())+' · sieć '+(online()?'dostępna według systemu':'offline')+'.'
+  el('#a-info').dataset.anulowanie=AbortSignal.any?'partia':'kolejka'
   if(current.sha)el('#a-info').textContent+=' Git '+current.sha+' · baza Director III · wydanie testowe.'
   el('#a-install').textContent=zainstalowana()?'BiegaMy działa jako aplikacja.':'Android · menu Chrome → Zainstaluj aplikację. iPhone · Safari → Udostępnij → Do ekranu początkowego.'
   el('#a-add').hidden=zainstalowana()||!mozeInstalowac()
@@ -61,7 +62,11 @@ function komunikat(e){
   if(e.name==='TimeoutError')return 'Serwer nie odpowiada. Spróbuj za chwilę.'
   return e.name==='Error'?e.message:'Nie udało się połączyć. Sprawdź sieć i spróbuj ponownie.'
 }
-const pobierz=url=>fetch(url,{cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(12000)})
+const pobierz=(url,partia)=>{
+  const limit=AbortSignal.timeout(12000)
+  const signal=partia&&AbortSignal.any?AbortSignal.any([partia,limit]):limit
+  return fetch(url,{cache:'no-store',credentials:'omit',redirect:'error',signal})
+}
 async function wydanie(){
   const r=await pobierz('/alpha/release')
   if(!r.ok||!r.headers.get('content-type')?.includes('application/json'))throw Error('Serwer wydań niedostępny. Spróbuj ponownie.')
