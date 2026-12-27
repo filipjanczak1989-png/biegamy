@@ -847,6 +847,7 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
       const [,dystans,czas]=w.tresc.split(' · ')
       el(d,'strong',dystans||w.tresc)
       if(czas)el(d,'p','Czas · '+czas)
+      if(w.autor===stan.kto)el(d,'p','Wynik widzą znajomi. Aby zmienić zakres, cofnij publikację i udostępnij wybrane dane ponownie.')
       el(d,'small','Tylko dane udostępnione we wpisie. Data u góry oznacza dzień publikacji.')
     }
     await zdjecie(a,w,w.autor===stan.kto)

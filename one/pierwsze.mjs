@@ -271,6 +271,7 @@ export function zakladki(root,typ){
    }
    if(typ==='Cele')btn(w,'Moje starty',()=>root.pf.idz('Starty'))
    if(typ===HIST)btn(w,'Udostępnij trening',()=>{root.pf.udostepnij=true;root.pf.idz(LUDZIE)})
+   if(typ==='Profil')btn(w,'Moja historia',()=>root.pf.idz('Ja'))
    if(typ===LUDZIE)btn(w,'Wyzwania',()=>root.pf.idz('Wyzwania'))
    if(typ===PLAN)btn(w,'Wydarzenia',()=>root.pf.idz('Kalendarz'))
  }else if(typ===CHAT){

@@ -177,6 +177,17 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api,pozycja={}},otw
     el(d,'summary',j.autor==='trener'?'Skopiuj do własnego planu':'Skopiuj na inny dzień')
     const data=Object.assign(el(el(d,'label','Dzień kopii'),'input'),{type:'date',required:true,min:'2000-01-01',max:'2099-12-31',value:dodaj(j.data<t.dzis?t.dzis:j.data,7)})
     const {typ,metry,minuty,opis,odcinki,budowa,pora,odmiana}=j
+    const info=el(d,'p','','sub')
+    info.setAttribute('role','status')
+    const opisKopii=()=>{
+      const inne=t.jednostki.filter(x=>x.data===data.value)
+      info.textContent=data.value?j.typ+' · '+dzienPl(j.data)+' → '+dzienPl(data.value)+
+        (inne.length?' · W tym dniu masz już: '+inne.map(x=>x.typ).join(', '):data.value<t.od||data.value>t.do?' · Inny tydzień. Sprawdź pozostałe treningi.':'')+
+        '. Oryginał zostaje w planie.':'Wybierz dzień kopii.'
+    }
+    data.oninput=opisKopii
+    opisKopii()
+    przycisk(d,'Anuluj kopiowanie',()=>{data.value=data.defaultValue||dodaj(j.data<t.dzis?t.dzis:j.data,7);opisKopii();d.open=false})
     przycisk(d,'Skopiuj trening',()=>data.reportValidity()?zmien('wlasnyTrening',{id:null,wersja:t.wersje.wlasny,data:data.value,typ,metry,...(minuty===undefined?{}:{minuty}),...(opis?{opis}:{}),...(budowa?{budowa}:odcinki?{odcinki}:{}),...(pora?{pora}:{}),...(odmiana?{odmiana}:{})},'Skopiowano na '+dzienPl(data.value)+'.'):'Wybierz dzień.')
   }
   // Przeciąganie na komputerze robi to samo co „Przesuń na inny dzień”. Na telefonie i z klawiatury zostaje formularz.
@@ -268,6 +279,20 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api,pozycja={}},otw
       cel.tabIndex=-1
       cel.focus({preventScroll:true})
     })
+    if(prosto){
+      const dni=[...pas.querySelectorAll('button')]
+      pas.addEventListener('keydown',e=>{
+        if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey)return
+        const i=dni.indexOf(e.target)
+        if(i<0)return
+        const j={ArrowLeft:Math.max(0,i-1),ArrowRight:Math.min(dni.length-1,i+1),Home:0,End:dni.length-1}[e.key]
+        if(!Number.isInteger(j))return
+        e.preventDefault()
+        dni[j].focus()
+        wybierz(dodaj(t.od,j))
+      })
+      for(const b of dni)b.title=b.getAttribute('aria-label')
+    }
     pas.classList.add('sig-karta')
     if(kalendarz?.kolizje?.length)(await import('./widok-kalendarza.mjs')).kolizjeTygodnia(spis,kalendarz,{el})
     const siatka=el(spis,'div','','sig-kalendarz')

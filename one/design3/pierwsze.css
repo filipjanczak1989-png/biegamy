@@ -147,3 +147,7 @@ body:has(.pf-add[open]){overflow:hidden}
 .pf .pf-start .pf-more{margin:0}
 .pf .pf-view .cel-tygodnia summary,.pf .pf-start summary,.pf .pf-post summary{min-height:44px;padding:12px 0;cursor:pointer}
 .pf .pf-start .cel-tygodnia:not([open]){display:none}
+.pf .pf-post{overflow-wrap:anywhere;scroll-margin-block:96px}
+.pf .pf-selected .sig-dni button{min-height:44px}
+.pf .pf-selected .sig-dni button:focus-visible{box-shadow:inset 0 0 0 3px var(--tekst)}
+:root main .sig-karta button[aria-pressed=true]:not(.sig-dni button){outline:2px solid var(--ds-pop);outline-offset:2px}
