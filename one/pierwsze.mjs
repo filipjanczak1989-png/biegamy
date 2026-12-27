@@ -30,7 +30,9 @@ const rozwin=(p,n)=>{const d=el(p,'details','','pf-more');el(d,'summary',n);retu
 const cel=e=>{e.tabIndex=-1;e.focus({preventScroll:true});e.scrollIntoView({block:'start'})}
 export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,signal,doJa,k,beta,celZawodnika,dostepTrenera,odprawa,doWorld,generatorPlanu,studio,narzedzia}){
  if(signal.aborted||!nav)return
- let dzien,aktywny
+ let dzien,aktywny,ostatni=DOM,wybranyDzien
+ const znacznik=document.querySelector('header>span')
+ if(znacznik&&znacznik.textContent==='Laboratorium')znacznik.textContent='Dane przykładowe'
  const trasy=[DOM,'Ja',PLAN,HIST,'Mój dzień','Historia','Jedzenie','Odznaki','Miasto Dobra',LUDZIE,
   'Forma i analiza','Dziennik żywieniowy','Ból i dyskomfort','Profil sportowy','Porównywarka','Profil','Cele','Wyzwania','Pojedynki','Starty','Kalendarz',
   ...(beta?['Siła','Sprzęt','Powiadomienia']:[]),...(document.documentElement.hasAttribute('data-czeslaw')?[CHAT]:[])]
@@ -41,10 +43,14 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    if(n==='Moje studio'&&studio)return studio()
    return sekcja(n,null,d)
  }
- const idz=(n,d)=>{
+ const idz=(n,d,zDnia)=>{
    if(root.inert||signal.aborted)return
    if(n==='Dodaj')return dodaj(d)
-   if(n!==stan())history.pushState({pf:n,od:d},'')
+   if(n!==stan()){
+     ostatni=stan()
+     wybranyDzien=zDnia??root.querySelector('[data-dzien]:not([hidden])')?.dataset.dzien
+     history.pushState({pf:n},'')
+   }
    return wykonaj(()=>wejdz(n,d))
  }
  const stan=()=>root.dataset.ekran||DOM
@@ -139,6 +145,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    ekran.dataset.rola='zawodnik'
    ekran.dataset.ekran=typ
    ekran.pf=root.pf
+   if('studio' in root.dataset)ekran.dataset.studio=''
    ekran.zycie=nastepny.signal
    root.append(ekran)
    try{
@@ -149,14 +156,14 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
      ekran.hidden=false
      root.replaceChildren(ekran)
      root.dataset.ekran=ekran.dataset.ekran
-     root.pf.fokus=ekran.querySelector('[data-wybrany],h1')??ekran
+     root.pf.fokus=ekran.querySelector('[data-wybrany]')??ekran.querySelector('h1')??ekran
      oznacz()
      return wynik
    }finally{
      if(aktywny!==nastepny){nastepny.abort();ekran.remove()}
    }
  }
- root.pf={idz,dodaj,signal,montuj,dom:n=>montuj(n==='Ja'?'Ja':DOM,ekran=>render(ekran,n==='Ja'))}
+ root.pf={idz,dodaj,signal,montuj,wroc:()=>wejdz(ostatni===CHAT?DOM:ostatni,ostatni===PLAN?wybranyDzien:null),dom:n=>montuj(n==='Ja'?'Ja':DOM,ekran=>render(ekran,n==='Ja'))}
  root.classList.add('pf')
  nav.hidden=false
  nav.replaceChildren();nav.classList.add('pf-nav')
@@ -297,7 +304,9 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
      if(x)btn(dol,'Brawa za wpis · '+x.brawa,()=>{root.pf.wpis=x.id;idz(LUDZIE)})
    }).catch(()=>{})
    const szybkie=el(widok,'div','','pf-links')
-   btn(gora,'Dodaj aktywność',()=>dodaj())
+   btn(gora,'Dodaj aktywność',()=>dodaj(),'pf-add-link')
+   const przeniesiony=inne.find(x=>x.przesunieto)
+   if(przeniesiony)el(hero,'small','Przesunięty z '+dzienPl(przeniesiony.przesunieto))
    if(w)btn(szybkie,'Jak się czuję?',()=>idz(HIST))
    if(a.maTrenera&&trasy.includes('Wiadomości'))btn(szybkie,'Napisz do trenera',()=>idz('Wiadomości'))
    btn(szybkie,'Miasto Dobra',()=>idz('Miasto Dobra'))
@@ -318,8 +327,14 @@ export function zakladki(root,typ){
    if(typ==='Cele')btn(w,'Moje starty',()=>root.pf.idz('Starty'))
    if(typ===HIST)btn(w,'Udostępnij trening',()=>{root.pf.udostepnij=true;root.pf.idz(LUDZIE)})
    if(typ==='Profil')btn(w,'Moja historia',()=>root.pf.idz('Ja'))
-   if(typ===LUDZIE)btn(w,'Wyzwania',()=>root.pf.idz('Wyzwania'))
-   if(typ===PLAN)btn(w,'Wydarzenia',()=>root.pf.idz('Kalendarz'))
+   if(typ===LUDZIE){
+     btn(w,'Wyzwania',()=>root.pf.idz('Wyzwania'))
+     btn(w,'Dziennik treningów',()=>root.pf.idz(HIST))
+   }
+   if(typ===PLAN){
+     btn(w,'Dodaj aktywność',()=>root.pf.dodaj(root.querySelector('[data-dzien]:not([hidden])')?.dataset.dzien))
+     btn(w,'Wydarzenia',()=>root.pf.idz('Kalendarz'))
+   }
  }else if(typ===CHAT){
    btn(w,'Otwórz kalendarz',()=>root.pf.idz(PLAN))
    btn(w,'Historia treningów',()=>root.pf.idz(HIST))

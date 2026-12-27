@@ -580,6 +580,7 @@ function wyczysc(){
 }
 async function wykonaj(akcja){
   if(blokada)return
+  const fokus=document.activeElement
   blokada=true
   root.setAttribute('aria-busy','true')
   stan.textContent='Aktualizuję…'
@@ -625,7 +626,7 @@ async function wykonaj(akcja){
       cel.focus({preventScroll:true})
       if(cel.matches('[data-wybrany]'))cel.scrollIntoView({block:'center'})
       else scrollTo(0,0)
-    }
+    }else if(root.pf&&fokus?.isConnected&&!schowek&&document.activeElement===document.body)fokus.focus({preventScroll:true})
   }
 }
 // Sesja otwarta na stronie logowania. Przekazujemy ją raz, w tej samej karcie, i od razu kasujemy.

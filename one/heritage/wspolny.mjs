@@ -817,7 +817,7 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
     }
     await treningi()
   }
-  if(!stan.wpisy.length&&(!root.pf||ja))pusty(root,{znak:'wiadomosc',tytul:'Brak widocznych wpisów.',tekst:szukaj?'Zmień szukane słowo.':'Zobaczysz tu wpisy znajomych i organizacji.',akcje:root.pf?[['Znajdź znajomych',()=>idz('Profil')]]:[]},przycisk)
+  if(!stan.wpisy.length)pusty(root,{znak:'wiadomosc',tytul:'Brak widocznych wpisów.',tekst:szukaj?'Zmień szukane słowo.':'Otwórz Znajomych, wyszukaj profil i wyślij zaproszenie. Po przyjęciu zobaczysz tu udostępnione wpisy.',akcje:root.pf?[['Znajdź znajomych',()=>idz('Profil')]]:[]},przycisk)
   const osoba=(a,o,id)=>{
     if(!root.pf||o.autor===stan.kto)return
     przycisk(a,'Profil · '+o.nazwa,async()=>{

@@ -391,6 +391,11 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
   // Osoba przyszła tu z podpowiedzi na innym ekranie: pytanie, które z niej wynika, pada od razu.
   if(root.pf){
     pole.placeholder='Zapytaj Wiesława…'
+    const pomysly=el(czat,'details','','pf-more')
+    el(pomysly,'summary','Przykładowe pytania')
+    pomysly.append(skroty)
+    const rady=czat.querySelector('.cz-podpowiedzi')
+    if(rady)pomysly.append(rady)
     zacheta.remove()
     const opcje=el(czat,'details','','pf-more')
     el(opcje,'summary','Ustawienia rozmowy i prywatność')
@@ -412,10 +417,10 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
       const obserwator=new MutationObserver(()=>{if(!miejsce.isConnected)zycie.abort()})
       obserwator.observe(root,{childList:true,subtree:true})
       zycie.signal.addEventListener('abort',()=>obserwator.disconnect(),{once:true})
-      root.pf.signal.addEventListener('abort',()=>zycie.abort(),{once:true,signal:zycie.signal})
+      ;(root.zycie??root.pf.signal).addEventListener('abort',()=>zycie.abort(),{once:true,signal:zycie.signal})
       try{await glos.zamontuj({miejsce,pole,rozmowa,signal:zycie.signal,ustawStan})}
-      catch{zycie.abort();miejsce.replaceChildren();el(opcje,'p','Głos niedostępny. Możesz pisać.')}
-    }else el(opcje,'p','Głos niedostępny na tym urządzeniu. Możesz pisać.')
+      catch{zycie.abort();miejsce.replaceChildren();el(pisz,'small','Nie udało się uruchomić głosu. Wpisz pytanie.')}
+    }else el(pisz,'small','W tym widoku mikrofon i odczyt są niedostępne. Wpisz pytanie.')
   }
   if(pytanie)await pytaj(pytanie)
 }

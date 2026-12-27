@@ -32,7 +32,9 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   // Ekran otwarty z innego ekranu pamięta drogę, więc „Wróć” prowadzi tam, skąd osoba przyszła, a nie zawsze na start.
   const podstawa={root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,generator,doWorld,studio}
   const pozycja={od,filtr:powrot?.filtr}
-  const otworzZ=(t,kto,opcje)=>widok(t,kto,{...podstawa,...opcje})
+  const otworzZ=(t,kto,opcje)=>root.pf
+    ?root.pf.montuj(t,ekran=>widok(t,kto,{...podstawa,...opcje,root:ekran}))
+    :widok(t,kto,{...podstawa,...opcje})
   const idz=(t,kto=null,dodatek={})=>{
     const zrodlo={typ,cel,skad,...pozycja,tablica:dodatek.tablica}
     const opcje={skad:zrodlo,od:dodatek.od,wpis:dodatek.wpis}
@@ -43,9 +45,10 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   const dalej=()=>otworz(przed)
   root.replaceChildren()
   const pasek=el(root,'div','','wiersz')
-  przycisk(pasek,typ==='Wiesław'?'Wróć':cel||['Poranny przegląd','Zespół','Zgłoszenia bólu','Porównanie zawodników','Warsztat planów','Rozmowy','Zawody'].includes(typ)||typ==='Kalendarz'&&root.dataset.rola!=='zawodnik'?'Wróć do planowania':root.pf?'Dzisiaj':'Wróć do tygodnia',pokaz)
+  if(!root.pf)przycisk(pasek,typ==='Wiesław'?'Wróć':cel||['Poranny przegląd','Zespół','Zgłoszenia bólu','Porównanie zawodników','Warsztat planów','Rozmowy','Zawody'].includes(typ)||typ==='Kalendarz'&&root.dataset.rola!=='zawodnik'?'Wróć do planowania':root.pf?'Dzisiaj':'Wróć do tygodnia',pokaz)
   if(skad)przycisk(pasek,'Wróć · '+skad.typ,()=>otworzZ(skad.typ,skad.cel,{od:skad.od,skad:skad.skad,powrot:skad}))
-  if(typ!=='Odznaki')przycisk(pasek,'Odśwież widok',dalej)
+  if(root.pf&&typ==='Wiesław'&&!skad)przycisk(pasek,'Wróć',()=>root.pf.wroc())
+  if(!root.pf&&typ!=='Odznaki')przycisk(pasek,'Odśwież widok',dalej)
   // Wiesław jest dostępny z miejsca, w którym człowiek pracuje: plan tygodnia, dziennik treningów, profil sportowy i panel trenera.
   // Tylko we własnej sprawie: rozmowa trenera o jednym zawodniku ma osobne zasady pamięci.
   const MIEJSCA_CZESLAWA={'Plan i wykonanie':'kalendarz','Dziennik treningów':'trening','Profil sportowy':'profil','Poranny przegląd':'panel','Zespół':'panel','Forma i analiza':'trening','Kalendarz':'kalendarz','Starty':'profil','Dziennik żywieniowy':'ogolne','Rozmowy':'panel','Zawody':'panel'}
@@ -55,7 +58,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   root.dataset.ekran=typ
   el(root,'h1',typ)
   if(root.pf)(await import('./pierwsze.mjs')).zakladki(root,typ)
-  if(!cel&&document.documentElement.hasAttribute('data-czeslaw'))void import('./widok-obecnosci.mjs').then(m=>m.obecnosc(typ,{root,el,przycisk,api},idz)).catch(()=>{})
+  if(!cel&&!(root.pf&&typ==='Wiesław')&&document.documentElement.hasAttribute('data-czeslaw'))void import('./widok-obecnosci.mjs').then(m=>m.obecnosc(typ,{root,el,przycisk,api},idz)).catch(()=>{})
   const rozszerzony=document.documentElement.hasAttribute('data-heritage'),beta=document.documentElement.hasAttribute('data-beta')
   if(rozszerzony&&!cel){
     const o=await import('./widok-osoby.mjs')
@@ -68,7 +71,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   if(typ==='Kalendarz')return (await import('./widok-kalendarza.mjs')).widokKalendarza({root,el,przycisk,lista,api,pozycja},idz,{studio,zawodnik:root.dataset.rola==='zawodnik'})
   if(beta&&typ==='Zawody')return (await import('./widok-startow.mjs')).widokZawodow({root,el,przycisk,lista,api})
   if(rozszerzony&&!cel&&['Moderacja','Profil','Cele','Wyzwania','Pojedynki','Starty','Miasto Dobra','Społeczność','Odznaki'].includes(typ)){
-    if(root.dataset.rola==='zawodnik'&&['Społeczność','Miasto Dobra'].includes(typ)){
+    if(!root.pf&&root.dataset.rola==='zawodnik'&&['Społeczność','Miasto Dobra'].includes(typ)){
       if(skad?.typ!=='Dziennik treningów')przycisk(pasek,'Mój dziennik treningów',()=>idz('Dziennik treningów'))
       if(typ==='Społeczność'&&skad?.typ!=='Profil')przycisk(pasek,'Mój profil',()=>idz('Profil'))
     }
@@ -83,7 +86,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   }
   if(typ==='Wiesław')return (await import('./widok-czeslawa.mjs')).widokCzeslawa(cel?'zawodnik':skad&&!skad.cel?MIEJSCA_CZESLAWA[skad.typ]??null:null,{root,el,przycisk,api,doWorld,pytanie,idz:!cel&&root.dataset.rola==='zawodnik'?idz:null,doDnia:async od=>{
     await idz('Plan i wykonanie',null,{od})
-    const dzien=root.querySelector('[data-dzien="'+od+'"]')
+    const dzien=(root.pf?document.querySelector('main'):root).querySelector('[data-dzien="'+od+'"]')
     // Ekran jest jeszcze zablokowany na czas przejścia, a zablokowany element nie przyjmie kursora.
     if(dzien){dzien.tabIndex=-1;requestAnimationFrame(()=>{dzien.focus({preventScroll:true});dzien.scrollIntoView({block:'center'})})}
   }},cel)

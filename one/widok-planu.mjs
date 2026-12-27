@@ -103,6 +103,7 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api,pozycja={}},otw
       await pokaz()
       return typ==='przesunTrening'?'Nie przesunięto. Plan się zmienił albo ten dzień jest zajęty przez dzień wolny. Sprawdź kalendarz.':'Plan lub dziennik w międzyczasie się zmienił. Sprawdź go i spróbuj ponownie.'
     }
+    if(prosto&&typ==='przesunTrening')od=wybor=q.data
     await pokaz()
     await odswiezRaport?.()
     return co
@@ -268,6 +269,7 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api,pozycja={}},otw
     if(kalendarz)miesiac(spis,{od:t.od,k:kalendarz,siatka:spis,opisz:opisWpisu,doTygodnia:pon=>{od=pon;return pokaz()}},{el,przycisk,api})
     const wybierz=dzien=>{
       wybor=dzien
+      if(prosto)pozycja.od=dzien
       for(const d of siatka.children)d.hidden=d.dataset.dzien!==dzien
       for(const [i,b] of [...pas.querySelectorAll('button')].entries())b.setAttribute('aria-pressed',String(dodaj(t.od,i)===dzien))
     }
@@ -346,8 +348,8 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api,pozycja={}},otw
         }
         const pytanie=el(d,'button','Zapytaj o dzień')
         pytanie.onclick=async()=>{
-          await root.pf.idz('Wiesław')
-          const pole=root.querySelector('.cz-pisz input')
+          await root.pf.idz('Wiesław',undefined,dzien)
+          const pole=document.querySelector('main .cz-pisz input')
           if(pole){pole.value='Co mam w planie '+dzien+'?';pole.focus()}
         }
         if(!t.sam)formularzWlasny(d,t,null,dzien)
