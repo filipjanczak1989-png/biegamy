@@ -384,7 +384,6 @@ export async function pulpitTrenera(p,{api,przycisk,otworz,beta,nowe=0,studio=nu
     const pas=el(p,'div','','sig-nowe')
     przycisk(pas,'Nowe wiadomości od podopiecznych · '+nowe,()=>otworz('Rozmowy'))
   }
-  drzwiPracy(p,{wykonaj,otworz,studio,trener:true})
   if(ka?.wpisy.length){
     const x=karta(p,'Twój dzień',{znak:'tydzien'})
     dzisWKalendarzu(x,ka,{el,akcja:m=>przycisk(m,'Cały kalendarz',()=>otworz('Kalendarz'))})
@@ -434,6 +433,7 @@ export async function pulpitTrenera(p,{api,przycisk,otworz,beta,nowe=0,studio=nu
       x.append(n)
     }
   }
+  drzwiPracy(p,{wykonaj,otworz,studio,trener:true})
   krokiPokaz(p,'Pierwsze kroki trenera',[
     {nazwa:'Zaproś zawodnika',opis:'Zaproszenie wyślesz z zakładki „Zaproszenia organizacji” w Moim koncie. Zawodnik sam decyduje, co Ci pokaże.',gotowe:b.osob>0||b.bezZgody>0,akcja:'Moje konto',adres:'/genesis#konto'},
     {nazwa:'Poczekaj na zgodę',opis:'Dane zobaczysz dopiero, gdy zawodnik udostępni plan i treningi.',gotowe:z.osoby.some(o=>o.zakresy.plan&&o.zakresy.treningi),akcja:'Zobacz zespół',fn:()=>otworz('Zespół')},

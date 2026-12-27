@@ -204,6 +204,7 @@ export function start({root,nav,pokaz,api,wykonaj,przycisk,sekcja,signal,doJa}){
      el(start,'h2','Jak chcesz zacząć?')
      const drogi=el(start,'div','','pf-links')
      if(celKm){
+       if(!a.wersjaCelu)celKm.querySelector('input').value=''
        btn(drogi,'Zaczynam biegać',()=>{celKm.open=true;celKm.querySelector('input').focus()})
        start.append(celKm)
        el(celKm,'p','Wybierz własny dystans na cały tydzień. Możesz też usunąć cel i zacząć bez liczb.')
@@ -231,7 +232,7 @@ export function start({root,nav,pokaz,api,wykonaj,przycisk,sekcja,signal,doJa}){
    const m=a.metry.reduce((s,v)=>s+v,0)
    el(tydz,'small','Ten tydzień · bieganie')
    el(tydz,'strong',km(m))
-   if(poczatek)el(tydz,'span',' · Twój pierwszy tydzień')
+   if(poczatek&&!a.wersjaCelu)el(tydz,'span',' · Twój pierwszy tydzień')
    else if(a.cel){
      el(tydz,'span',' z '+km(a.cel))
      const pr=el(tydz,'progress');pr.max=a.cel;pr.value=Math.min(m,a.cel);pr.setAttribute('aria-label','Cel tygodniowy')

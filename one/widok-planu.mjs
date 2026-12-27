@@ -245,7 +245,7 @@ export async function widokPlanu(cel,{root,el,przycisk,lista,api,pozycja={}},otw
     if(!t.sam)kopiuj(b,t,j)
     if(j.autor!=='zawodnik')return
     formularzWlasny(b,t,j)
-    przycisk(b,'Usuń z planu',()=>zmien('decyzjaWlasna',{id:j.id,wersja:t.wersje.wlasny,decyzja:'odwołano'},'Usunięto własny trening z planu. Możesz go przywrócić pod tygodniem.'))
+    przycisk(b,'Usuń z planu',()=>prosto&&!confirm('Usunąć trening „'+j.typ+'” z dnia '+dzienPl(j.data)+'? Możesz go przywrócić pod tygodniem.')?undefined:zmien('decyzjaWlasna',{id:j.id,wersja:t.wersje.wlasny,decyzja:'odwołano'},'Usunięto własny trening z planu. Możesz go przywrócić pod tygodniem.'))
   }
   async function pokaz(){
     const [t,kalendarz]=await Promise.all([api('tydzienPlanu',{...zakres,...(od?{od}:{})}),cel?null:api('mojKalendarz',od?{od}:{})])
