@@ -525,6 +525,9 @@ async function wykonaj(akcja){
   blokada=true
   root.setAttribute('aria-busy','true')
   stan.textContent='Aktualizuję…'
+  const czekanie=setTimeout(()=>{
+    if(stan.textContent==='Aktualizuję…')stan.textContent='Czekam na odpowiedź. Nie powtarzaj teraz czynności.'
+  },1300)
   root.inert=pasek.inert=true
   if(skroty)skroty.inert=true
   const nr=generacja
@@ -551,11 +554,11 @@ async function wykonaj(akcja){
       sesja=null
       dispatchEvent(new Event('one-wygasla'))
     }
-    if(!lokalny&&e.name==='TypeError')stan.textContent='Utracono połączenie. Po jego odzyskaniu odśwież widok i sprawdź, czy operacja została zapisana.'
-    const karta=pusty(root,{znak:'uwaga',tytul:'Nie udało się dokończyć',...(e.numer?{tekst:'Numer zgłoszenia: '+e.numer+'. Podaj go, gdy będziesz pisać o tym problemie. Nie mówi nic o Tobie.'}:{})})
+    if(!lokalny&&brakSieci(e))stan.textContent='Brak potwierdzenia z serwera. Po powrocie połączenia odśwież widok i sprawdź zapis przed ponowieniem.'
+    const karta=pusty(root,{znak:'uwaga',tytul:e.message==='401'?'Zaloguj się ponownie':!lokalny&&brakSieci(e)?'Sprawdź połączenie':'Nie udało się dokończyć',...(e.numer?{tekst:'Numer zgłoszenia: '+e.numer+'. Podaj go, gdy będziesz pisać o tym problemie. Nie mówi nic o Tobie.'}:{})})
     przycisk(karta,'Odśwież',()=>sesja?pokaz():wejscie())
     if(!lokalny)przycisk(karta,beta?'Zaloguj się':'Wybierz konto',wejscie)
-  }finally{zmiany?.disconnect();root.setAttribute('aria-busy','false');blokada=false;root.inert=pasek.inert=false;if(skroty)skroty.inert=false}
+  }finally{clearTimeout(czekanie);zmiany?.disconnect();root.setAttribute('aria-busy','false');blokada=false;root.inert=pasek.inert=false;if(skroty)skroty.inert=false}
 }
 // Sesja otwarta na stronie logowania. Przekazujemy ją raz, w tej samej karcie, i od razu kasujemy.
 function przekazana(){

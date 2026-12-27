@@ -54,6 +54,11 @@ export function start({root,nav,pokaz,api,wykonaj,przycisk,sekcja,signal,doJa}){
    const okno=el(root,'dialog','','pf-add')
    okno.setAttribute('aria-label','Dodaj aktywność')
    const komunikat=el(okno,'output')
+   const siec=el(okno,'output')
+   const ostrzez=()=>{siec.textContent=navigator.onLine?'':'Brak sieci. Zostaw formularz otwarty. Zapis wymaga potwierdzenia serwera.'}
+   const lacze=new AbortController()
+   for(const stan of ['offline','online'])addEventListener(stan,ostrzez,{signal:lacze.signal})
+   ostrzez()
    const status=document.querySelector('body>aside')
    const zmiany=new MutationObserver(()=>{
      komunikat.textContent=status.textContent
@@ -64,7 +69,7 @@ export function start({root,nav,pokaz,api,wykonaj,przycisk,sekcja,signal,doJa}){
    let zmiana=false
    const przedWyjsciem=e=>{if(zmiana&&okno.open){e.preventDefault();e.returnValue=true}}
    addEventListener('beforeunload',przedWyjsciem,{signal})
-   const zamknij=()=>{removeEventListener('beforeunload',przedWyjsciem);signal.removeEventListener('abort',zamknij);zmiany.disconnect();okno.remove()}
+   const zamknij=()=>{lacze.abort();removeEventListener('beforeunload',przedWyjsciem);signal.removeEventListener('abort',zamknij);zmiany.disconnect();okno.remove()}
    okno.onclose=zamknij
    signal.addEventListener('abort',zamknij,{once:true})
    const r=el(okno,'div','','pf-row')
