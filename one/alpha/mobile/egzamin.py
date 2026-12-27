@@ -72,7 +72,7 @@ def profile(imie,width):
  p.metry=31217 if imie=='Filip' else 24131
  p.set_default_timeout(12000)
  def sesja(r):
-  if r.url.endswith('/v1') and r.method=='POST' and r.post_data_json.get('sesja'):
+  if r.url.endswith('/v1') and r.method=='POST' and r.post_data_json.get('sesja') and 'rewizja' in r.post_data_json:
    p.auth={k:r.post_data_json[k] for k in ('sesja','rewizja')}
  p.on('request',sesja)
  p.on('pageerror',lambda e:errors.append(str(e)[:120]))
