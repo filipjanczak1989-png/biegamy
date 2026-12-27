@@ -432,9 +432,9 @@ async function sciezki(a,datowane){
     for(const r of w.reverse())el(lista,'li',opis(r))
   }
 }
-const root=document.querySelector('main')
-const pasek=document.querySelector('nav')
-const skroty=document.querySelector('.sig-nawigacja')
+let root=document.querySelector('main')
+let pasek=document.querySelector('nav')
+let skroty=document.querySelector('.sig-nawigacja')
 const stan=document.querySelector('[role=status]')
 const role={zawodnik:'Zawodnik',trener:'Trener',wlasciciel:'Właściciel',pracownik:'Recepcja',administrator:'Administrator',klub:'Członek klubu',operator:'Operator'}
 const nazwy=document.documentElement.hasAttribute('data-ulice')?{
@@ -1362,14 +1362,42 @@ async function importy(){
   przycisk(r,'To ten sam trening',()=>zmien('rozstrzygnij',{wersja,decyzja:'duplikat'},'Zachowano jeden trening.'),'glowny')
   przycisk(r,'To dwa treningi',()=>confirm(para.wpis.stan.aktywny?'Doliczyć drugi wpis mimo nakładania się czasu?':'Zachować drugi wpis jako osobny, nadal wycofany z raportu?')?zmien('rozstrzygnij',{wersja,decyzja:'osobny'},para.wpis.stan.aktywny?'Doliczono drugi wpis w próbie.':'Zachowano osobny wpis poza raportem.'):null)
 }
+// Director buduje tylko jeden widoczny ekran. Oddzielny dokument pozwala
+// zachować kontrole isConnected widżetów i nie pokazuje roboczego tygodnia.
 async function pokaz(widokStartowy){
+  if(lokalny||!document.documentElement.hasAttribute('data-director'))return budujPanel(widokStartowy)
+  const k=await api('kontekst')
+  if(k.rola!=='zawodnik'||!skroty||location.hash.startsWith('#usterka-'))return budujPanel(widokStartowy,k)
+  const stare=[root,pasek,skroty], pozycja=scrollY, konto=sesja
+  const bufor=document.implementation.createHTMLDocument('')
+  const nowe=stare.map(x=>bufor.body.appendChild(x.cloneNode(false)))
+  nowe[0].classList.remove('pf','modul')
+  nowe[2].classList.remove('pf-nav')
+  if(root.pf)root.pf.zastepowany=true
+  ;[root,pasek,skroty]=nowe
+  try{
+    await budujPanel(widokStartowy,k)
+    if(!konto||konto!==sesja||!nasluch||nasluch.signal.aborted)throw Error('401')
+    stare.forEach((x,i)=>x.replaceWith(nowe[i]))
+    if(!widokStartowy)scrollTo(0,pozycja)
+  }catch(e){
+    wyczysc()
+    ;[root,pasek,skroty]=stare
+    delete root.pf
+    root.classList.remove('pf')
+    skroty.classList.remove('pf-nav')
+    wyczysc()
+    throw e
+  }
+}
+async function budujPanel(widokStartowy,kontekst){
   wyczysc()
   tutaj=pokaz
   if(lokalny){
     const {telefon}=await import('./telefon.mjs')
     return telefon({root,el,przycisk,lista,api,pokaz,pokazModul,tydzien})
   }
-  const k=await api('kontekst')
+  const k=kontekst??await api('kontekst')
   rewizja=k.rewizja
   // Po przeładowaniu i na stronie konta zostaje rola wybrana tutaj, a nie ta, z którą osoba weszła.
   try{if(sessionStorage.getItem('one-rola'))sessionStorage.setItem('one-rola',JSON.stringify({org:k.org,rola:k.rola}))}catch{}
@@ -1482,7 +1510,7 @@ async function pokaz(widokStartowy){
       await pokaz()
       return pref?'Zapisano układ na Twoim koncie.':'Zmieniono układ w tej karcie.'
     })
-    if(prosto) (await import('./pierwsze.mjs')).start({root,nav:skroty,pokaz,api,wykonaj,przycisk,lista,sekcja,signal:nasluch.signal,doJa:widokStartowy==='Ja'})
+    if(prosto) (await import('./pierwsze.mjs')).start({root,konto:pasek,nav:skroty,pokaz,api,wykonaj,przycisk,lista,sekcja,signal:nasluch.signal,doJa:widokStartowy==='Ja'})
   }
 }
 let nasluch

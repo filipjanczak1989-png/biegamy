@@ -214,7 +214,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
   // Propozycje: to jedyne miejsce, w którym Wiesław może cokolwiek zmienić, i zawsze rękami człowieka.
   const czekajace=el(czat,'section','','cz-propozycje')
   const pisz=el(czat,'div','','cz-pisz'),skroty=el(pisz,'div','','cz-skroty')
-  for(const p of start.podpowiedzi.slice(0,root.pf?3:undefined))przycisk(skroty,p,()=>pytaj(p))
+  for(const p of start.podpowiedzi.slice(0,root.pf||document.documentElement.hasAttribute('data-director')?3:undefined))przycisk(skroty,p,()=>pytaj(p))
   const opis=el(pisz,'label'),pole=el(opis,'input')
   el(opis,'span','Pytanie do Wiesława')
   opis.prepend(opis.lastChild)
@@ -389,7 +389,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
     el(kto,'p','Zmienisz je też jednym zdaniem, na przykład „mów krócej”.','wi-pamiec')
   }
   // Osoba przyszła tu z podpowiedzi na innym ekranie: pytanie, które z niej wynika, pada od razu.
-  if(root.pf){
+  if(root.pf||document.documentElement.hasAttribute('data-director')&&document.querySelector('main')?.dataset.rola==='zawodnik'){
     pole.placeholder='Zapytaj Wiesława…'
     zacheta.remove()
     const opcje=el(czat,'details','','pf-more')
@@ -406,9 +406,9 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
       const ustawStan=s=>{status.textContent=stany.get(s)??''}
       const zycie=new AbortController()
       const obserwator=new MutationObserver(()=>{if(!miejsce.isConnected)zycie.abort()})
-      obserwator.observe(root,{childList:true,subtree:true})
+      obserwator.observe(document.body,{childList:true,subtree:true})
       zycie.signal.addEventListener('abort',()=>obserwator.disconnect(),{once:true})
-      root.pf.signal.addEventListener('abort',()=>zycie.abort(),{once:true,signal:zycie.signal})
+      root.pf?.signal.addEventListener('abort',()=>zycie.abort(),{once:true,signal:zycie.signal})
       try{await glos.zamontuj({miejsce,pole,rozmowa,signal:zycie.signal,ustawStan})}
       catch{zycie.abort();miejsce.replaceChildren();el(opcje,'p','Głos niedostępny. Możesz pisać.')}
     }else el(opcje,'p','Głos niedostępny na tym urządzeniu. Możesz pisać.')

@@ -28,7 +28,7 @@ const btn=(p,label,run,cls='')=>{
 }
 const rozwin=(p,n)=>{const d=el(p,'details','','pf-more');el(d,'summary',n);return d}
 const cel=e=>{e.tabIndex=-1;e.focus({preventScroll:true});e.scrollIntoView({block:'start'})}
-export function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,signal,doJa}){
+export function start({root,konto=document.querySelector('header>nav'),nav,pokaz,api,wykonaj,przycisk,lista,sekcja,signal,doJa}){
  const centrum=root.querySelector('.sig-centrum')
  if(!centrum?.dane||!nav||signal.aborted)return
  const {tr,a,pora,dzien}=centrum.dane
@@ -45,6 +45,7 @@ export function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,signal,d
  const idz=(n,d)=>{
    if(root.inert||signal.aborted)return
    if(n==='Dodaj')return dodaj(d)
+   if(n===DOM&&stan()===DOM)return
    if(n!==stan())history.pushState({pf:n},'')
    return wykonaj(()=>wejdz(n,d))
  }
@@ -140,7 +141,6 @@ export function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,signal,d
  const oznacz=()=>[...nav.children].forEach((b,i)=>nazwy[i]===obecny()?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'))
  nav.obserwator=new MutationObserver(oznacz)
  nav.obserwator.observe(root,{attributes:true,attributeFilter:['data-ekran']})
- const konto=document.querySelector('header>nav')
  if(konto){
    const elementy=[...konto.children]
    const panel=rozwin(konto,'Konto i rola')
@@ -152,7 +152,7 @@ export function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,signal,d
  }
  const trasy=[DOM,'Ja',...menu.map(b=>b.textContent.trim()).filter(n=>!['Moje studio','Generator planu'].includes(n))]
  addEventListener('popstate',e=>{if(!root.inert)wykonaj(()=>wejdz(trasy.includes(e.state?.pf)?e.state.pf:DOM))},{signal})
- signal.addEventListener('abort',()=>{nav.obserwator.disconnect();nav.classList.remove('pf-nav');root.classList.remove('pf');delete root.pf},{once:true})
+ signal.addEventListener('abort',()=>{nav.obserwator.disconnect();if(root.pf?.zastepowany)return;nav.classList.remove('pf-nav');root.classList.remove('pf');delete root.pf},{once:true})
  const linki=(p,nazwy)=>{
    const w=el(p,'div','','pf-links')
    for(const n of nazwy){
