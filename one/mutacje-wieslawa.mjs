@@ -6,7 +6,7 @@ import {samWzorce} from './wzorce-usterek.mjs'
 
 // Celowe usterki Wiesława: co mówi, gdy ktoś zgłasza objaw, czego nie zdradza na wspólnym ekranie, czy odpowiada na to pytanie, które padło,
 // i czy umie nie żartować. Każdą musi wykryć nazwany test. Czwarty element wskazuje plik testów uruchamiany najpierw.
-const O='czeslaw-objawy.test.mjs',E='czeslaw-egzamin.test.mjs',W='wieslaw.test.mjs',P='postac.test.mjs',H='czeslaw-http.test.mjs',T='trasa.test.mjs',K='czeslaw-kontrakty.test.mjs',J='czeslaw-jezyk.test.mjs',C='czeslaw.test.mjs',D='czeslaw-dzialania.test.mjs',E2='czeslaw-egzamin2.test.mjs',Z='czeslaw-kryzys.test.mjs',TR='czeslaw-trening.test.mjs',ZP='czeslaw-zmiany-planu.test.mjs',OP='operacje-planu.test.mjs',OS='czeslaw-osoby.test.mjs',CO='czeslaw-codziennie.test.mjs',PP='paczka-postaci.test.mjs',WA='czeslaw-wariant.test.mjs',WI='czeslaw-wiedza.test.mjs',F='fundament.test.mjs',DO='czeslaw-dokonczenie.test.mjs'
+const O='czeslaw-objawy.test.mjs',E='czeslaw-egzamin.test.mjs',W='wieslaw.test.mjs',P='postac.test.mjs',H='czeslaw-http.test.mjs',T='trasa.test.mjs',K='czeslaw-kontrakty.test.mjs',J='czeslaw-jezyk.test.mjs',C='czeslaw.test.mjs',D='czeslaw-dzialania.test.mjs',E2='czeslaw-egzamin2.test.mjs',Z='czeslaw-kryzys.test.mjs',TR='czeslaw-trening.test.mjs',ZP='czeslaw-zmiany-planu.test.mjs',OP='operacje-planu.test.mjs',OS='czeslaw-osoby.test.mjs',CO='czeslaw-codziennie.test.mjs',PP='paczka-postaci.test.mjs',WA='czeslaw-wariant.test.mjs',WI='czeslaw-wiedza.test.mjs',F='fundament.test.mjs',DO='czeslaw-dokonczenie.test.mjs',PO='czeslaw-poczatek.test.mjs'
 const lista=[
   // Ktoś pisze, że nie chce żyć: telefon do ludzi przed wszystkim innym, bez śladu w historii, z zatroskaną twarzą.
   ["czeslaw/silnik.mjs","      const zycie=kryzys(q.tekst,k.rola!=='zawodnik')\n","      const zycie=null\n",Z],
@@ -262,14 +262,13 @@ const lista=[
   ["czeslaw/jezyk.mjs","PROSBA_O_KM.test(t)?t.replace(ILE_KM","false?t.replace(ILE_KM",DO],
   ["czeslaw/jezyk.mjs",":t.replace(SAMA_LICZBA,(_,przed,s,po)=>przed+wartosc(s)+po)",":t",DO],
   // Następna wiadomość po słowach o niechęci do życia, po objawie i po trudnej chwili.
-  ["czeslaw/silnik.mjs","const obok=nastroj.zycie>0||","const obok=",Z],
   ["czeslaw/silnik.mjs","zycie:trudna==='zycie'?CISZA_PO_TRUDNEJ:","zycie:false?CISZA_PO_TRUDNEJ:",Z],
   ["czeslaw/silnik.mjs","        if(zKontekstem)stany.zapisz(kluczStanu,{})\n","",Z],
   ["czeslaw/silnik.mjs","        if(ciag)delete rozm.dopytaj\n","",Z],
   ["czeslaw/silnik.mjs","dalszyCiag(rozm.slowa??oryginal,nastroj.zycie>0&&osobista)","dalszyCiag(rozm.slowa??oryginal)",Z],
   ["czeslaw/odzew.mjs","||/\\bnie (?:wiem|moge|umiem|potrafie|dam|mam|chce|radze)\\b/.test(t):",":",Z],
   ["czeslaw/silnik.mjs","poKryzysie(k.rola!=='zawodnik')","poKryzysie()",Z],
-  ["czeslaw/silnik.mjs",":obok&&(nastroj.zycie>0||!pyta(oryginal)||poObjaw&&!oTreningu(oryginal))?poTym():{tresc:o.brak",":{tresc:o.brak",O],
+  ["czeslaw/silnik.mjs",":obok&&(nastroj.zycie>0||!pyta(oryginal)||poObjaw&&!oTreningu(oryginal))?poTym():ekran",":ekran",O],
   ["czeslaw/glos.mjs","  if(alarm)return trener?'Przerwijcie","  if(false)return trener?'Przerwijcie",O],
   ["czeslaw/silnik.mjs","ton:trudna?","ton:null&&trudna?",O],
   ["czeslaw/silnik.mjs","||poObjaw&&(oObjaw(rozm.slowa??oryginal)||","||poObjaw&&(false||",O],
@@ -279,18 +278,46 @@ const lista=[
   ["czeslaw/silnik.mjs","...poBolu,","",O],
   ["czeslaw/silnik.mjs","||poObjaw&&oObjaw(p)\n","\n",O],
   ["czeslaw/odzew.mjs","export const oObjaw=tekst=>CO_ROBIC.test(","export const oObjaw=tekst=>/^co robic$/.test(",O],
+  ["czeslaw/silnik.mjs","...(nastroj.alarm?{pilne:true}:{})","",O],
   ["czeslaw/silnik.mjs","        if(oJedzeniu)wczesna=poTym()","",O],
   ["czeslaw/silnik.mjs","'kryzys','odzywianie','ciaza'].find(","'kryzys','ciaza'].find(",O],
   ["czeslaw/silnik.mjs","Boolean(nastroj.cialo||nastroj.ton==='ciaza')","Boolean(nastroj.cialo)",O],
   ["czeslaw/glos.mjs","/\\bnie oddycha\\b/.test(t)&&!","/\\bnie oddycha\\b/.test(t)||false&&!",O],
   ["czeslaw/glos.mjs","||NIE_ODDYCHA(t))return {pilne",")return {pilne",O],
   ["czeslaw/glos.mjs","  if(ton==='odzywianie')return","  if(false)return",O],
-  ["czeslaw/rozmowa.mjs","|\\d{1,2} (?:stycznia|lutego","|X\\d{1,2} (?:stycznia|lutego",WA]
+  ["czeslaw/rozmowa.mjs","|\\d{1,2} (?:stycznia|lutego","|X\\d{1,2} (?:stycznia|lutego",WA],
+  // Pierwsze minuty: tempo, ostatni bieg, wiadomość o treningu, własny karnet, ekrany i zdania, które u trenera i na recepcji znaczą co innego.
+  ["czeslaw/poczatek.mjs","||INNE_TEMPO.test(t))return null",")return null",PO],
+  ["czeslaw/poczatek.mjs","if(!l.every(j=>LEKKIE.has(j.typ)))","if(false)",PO],
+  ["czeslaw/poczatek.mjs","l.find(x=>x.grupa==='bieg'):null","l[0]:null",PO],
+  ["czeslaw/poczatek.mjs","/\\?/.test(oryginal)||","",PO],
+  ["czeslaw/poczatek.mjs","l.find(x=>x.dzien===daj.dzis)","null",PO],
+  ["czeslaw/poczatek.mjs","await daj('studio',{temat:'mojKarnet'})","null",PO],
+  ["czeslaw/poczatek.mjs","wszystkie(s,DATA)&&","",PO],
+  ["studio/asystent.mjs","mojKarnet:'Z'","mojKarnet:'WMRZ'",PO],
+  ["studio/asystent.mjs",".filter(c=>['czynny','przyszly','zawieszony'].includes(c.stan))\n        for",".slice(0,0)\n        for",PO],
+  ["czeslaw/wprost.mjs","ktoWidzi,ostatniBieg,","ktoWidzi,",PO],
+  ["czeslaw/wprost.mjs","poTreningu,(t,daj)=>","(t,daj)=>",PO],
+  ["czeslaw/wprost.mjs","(t,daj)=>tempoDnia(t,daj),","tempoDnia,",PO],
+  ["czeslaw/silnik.mjs","await tempoDnia(plaski(T),daj,true)","await tempoDnia(plaski(T),daj)",PO],
+  ["czeslaw/dzialania.mjs","    if(wlasny)return {brak:","    if(false)return {brak:",PO],
+  ["czeslaw/watek.mjs","||/\\b(?:otwart|otwier|otworz|zamyk|zamkn|czynn)/.test(t)","",PO],
+  ["czeslaw/jezyk.mjs","(?<!\\bpo )","",PO],
+  ["czeslaw/jezyk.mjs","\\b(kto|ktos|ktorzy)\\b(.*)\\bprzemecz/,'$1$2zmecz'","\\bprzemecz/,'zmecz'",PO],
+  ["czeslaw/silnik.mjs","      if(cel===null)N.kanon=poRoli(N.kanon,q.osobowosc)\n","",PO],
+  ["czeslaw/silnik.mjs","odpowiedzStudia(poRoli(plaski(oryginal),q.osobowosc),","odpowiedzStudia(oryginal,",PO],
+  ["czeslaw/silnik.mjs",":ekran?{tresc:ekran,zrodlo:'brak'}:",":",PO],
+  ["czeslaw/silnik.mjs","if(!wynik&&cel!==null&&/\\b(?:zrob|uloz","if(false&&/\\b(?:zrob|uloz",PO],
+  ["czeslaw/zespol.mjs","biegi?!a.bieg.metry:!a.dni","true",PO],
+  ["czeslaw/rachunek.mjs","||POBITY.test(t)||","||",PO],
+  ["czeslaw/wieslaw.mjs","miesiaczk\\w*)\\b(?! \\w+(?:ow|n)\\w*)/","miesiaczk\\w*)\\b/",PO],
+  ["czeslaw/dzialania.mjs","??t.match(/\\bo ([01]?\\d|2[0-3])()\\b/)","",PO],
+  ["czeslaw/odzew.mjs","(?:sama|sam|samotnie|ciem\\w*|","(?:",PO]
 ]
 // Poza listą: „powierzchnia==='one'” przy karcie w czeslaw-most.mjs. Przymiarka i tak powstaje tylko w tym oknie, więc to druga linia, której sama próba nie rozróżni.
 // Poza listą: „!prosto” przy rozpoznawaniu działań. O pierwszeństwie rozstrzyga kolejność odpowiedzi, a ten warunek tylko oszczędza odczyty.
 samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
-const testy=[O,E,W,P,H,T,K,J,C,D,E2,TR,ZP,OP,OS,CO,PP,WA,WI,F,DO],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
+const testy=[O,E,W,P,H,T,K,J,C,D,E2,TR,ZP,OP,OS,CO,PP,WA,WI,F,DO,PO],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 for(const n of testy)if(!(await przebieg([adresTestu(n)])).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)
 let przezyly=0

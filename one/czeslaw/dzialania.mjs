@@ -142,6 +142,8 @@ function zmianaPlanu({wzor,narzedzie,przyklad,policz}){
     if(cel===null&&p.sam)return samSiebie(j.data)
     if(cel===null&&[j,drugi].some(x=>x?.autor==='trener'))return {brak:[F('To trening od trenera: '+lista([j])+', '+j.data+'. Zmienić go może tylko trener.'),
       R('Mogę go przesunąć na inny dzień. O resztę zapytaj w „Wiadomości”. Gdy na trasie zabraknie sił, po prostu skończ wcześniej: zapisany bieg pokaże, ile wyszło.')]}
+    const wlasny=cel===null?null:[j,drugi].find(x=>x?.autor&&x.autor!=='trener')
+    if(wlasny)return {brak:[F('To własny trening zawodnika: '+lista([wlasny])+', '+wlasny.data+'. Zmienić go może tylko on.'),R('Napisz do niego w „Rozmowy” albo dołóż swój trening, na przykład: „Dodaj spokojny bieg 6 km w środę”.')]}
     const wersja=(cel===null?p.wersje?.wlasny:p.wersje?.trener)??0,proba=await d('proba-zmiany',{wersja,id,...q})
     if(!proba)return {brak:[U('Nie udało mi się sprawdzić tej zmiany w planie. Odśwież widok i spróbuj jeszcze raz.')]}
     if(!proba.ile)return {brak:[F(lista([j])+', '+j.data+'.'),U(POWODY[proba.powod]??'Tej zmiany plan nie przyjmie.')]}
@@ -330,13 +332,13 @@ const DZIALANIA=[
   {wzor:/\b(dodaj|utworz|zaplanuj)\w* zajeci/,role:['wlasciciel','pracownik'],cel:false,async przygotuj(t,d,{tekst}){
     const s=await d('stanowiska'),g=await d('grafik')
     if(!s?.miejsca?.length)return null
-    const godzina=t.match(/\b([01]?\d|2[0-3])[:.]([0-5]\d)\b/),limit=t.match(/\b(?:limit|miejsc\w*)\D{0,4}(\d{1,3})\b|\b(\d{1,3}) (?:miejsc|osob)/)
-    const nazwa=tekst.replace(/^.*?\bzajęcia\b:?/i,'').replace(/\b(o|na)\s+\d{1,2}[:.]\d{2}.*$|,.*$/i,'').trim()
+    const godzina=t.match(/\b([01]?\d|2[0-3])[:.]([0-5]\d)\b/)??t.match(/\bo ([01]?\d|2[0-3])()\b/),limit=t.match(/\b(?:limit|miejsc\w*)\D{0,4}(\d{1,3})\b|\b(\d{1,3}) (?:miejsc|osob)/)
+    const nazwa=tekst.replace(/^.*?\bzajęcia\b:?/i,'').replace(/\bo\s+\d{1,2}\b.*$|\bna\s+\d{1,2}[:.]\d{2}.*$|,.*$/i,'').trim()
     if(!godzina||!limit||nazwa.length<3)return brak([nazwa.length<3?'nazwa':null,!godzina?'godzina':null,!limit?'liczba miejsc':null].filter(Boolean).join(', '),'Dodaj zajęcia Joga o 18:30, 10 miejsc')
     // Sala: nazwana w zdaniu albo jedyna. Przy kilku salach bez nazwy Wiesław pyta.
     const sala=s.miejsca.find(m=>plaski(tekst).includes(plaski(m.nazwa)))??(s.miejsca.length===1?s.miejsca[0]:null)
     if(!sala)return {brak:[U('Studio ma kilka sal: '+s.miejsca.map(m=>m.nazwa).join(', ')+'. Dopisz, w której mają być zajęcia.')]}
-    const hh=godzina[1].padStart(2,'0')+':'+godzina[2],obok=(g?.zajecia??[]).filter(z=>z.godzina===hh&&z.miejsce===sala.id)
+    const hh=godzina[1].padStart(2,'0')+':'+(godzina[2]||'00'),obok=(g?.zajecia??[]).filter(z=>z.godzina===hh&&z.miejsce===sala.id)
     return {narzedzie:'nowe-zajecia',dane:{nazwa:nazwa.slice(0,60),godzina:hh,limit:Number(limit[1]??limit[2]),miejsce:sala.id},
       konsekwencje:[obok.length?H('O '+hh+' w tej sali są już zajęcia: '+[...new Set(obok.map(z=>z.nazwa))].join(', ')+'.'):F('O '+hh+' w sali '+sala.nazwa+' nie ma dziś innych zajęć.'),
         U('Zajęcia powstaną bez terminów. Dni wybiera się potem w cotygodniowym cyklu.')]}
