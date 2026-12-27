@@ -19,6 +19,8 @@ export async function miasto(t,n=5,katalogProby=null,zweryfikowane,soul=false,gr
  const osoby={b2:[5,8,10,6,12,8,9,6],s1:[10],solo:[12]}
  for(let i=1;i<=grupy;i++)for(let j=0;j<3;j++)osoby['g'+i+'k'+j]=[3+j]
  if(identity)for(const [i,n] of [2,5,10,42.195,25,5,0,0,4,10,20,20,10].entries())osoby['id'+i]=n?[n]:[]
+ // id0 jako jedyne łączy brak wpisów One z zerowym archiwum Identity i brakiem publicznego profilu.
+ if(probaTygodnia)osoby.id0=[]
  let g=await s.start(powrot?undefined:g=>{
   for(const id of ['op','ewa','jan','ola','trener',...Object.keys(osoby)])g.utworzKonto(SYSTEM,{id,nazwa:'Próba '+id})
   g.nadajRole(SYSTEM,{org:'platforma',konto:'op',rola:'operator'})

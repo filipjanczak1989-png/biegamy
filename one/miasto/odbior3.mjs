@@ -17,7 +17,7 @@ test('Siedem dni · syntetyczne konta',async t=>{
     await s.her(u,{typ:'profil',klucz:'profil',nazwa,widok:'publiczny'})
   }
   console.log(s.adres()+'/')
-  console.log('Dane testowe. Rower = puste konto, Siła = Ola z trenerem, Południe = Kasia. Wpisz kolejny numer dnia (2–7).')
+  console.log('Dane testowe. Pierwszy bieg = puste konto, Siła = Ola z trenerem, Południe = Kasia. Wpisz kolejny numer dnia (2–7).')
   let dzien=1
   const wejscie=createInterface({input:process.stdin})
   wejscie.on('line',x=>{
