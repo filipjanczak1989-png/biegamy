@@ -95,7 +95,9 @@ const OBJAWY=[
   [/\bslabo (mi|mu|jej)\b(?! (posz|idzie|szlo|wysz|wychodzi|sie bieg|bieg))|\b(robi|zrobilo) (mi |mu |jej )?sie (bardzo |nagle )?slabo\b|\bnagle osla/,'nagłe osłabienie'],
   [/\bmdli (mnie|go|ja)\b|\bnudnosci\w*|\bzbiera (mi|mu|jej) sie na wymioty|\bniedobrze (mi|mu|jej)\b/,'nudności']
 ]
-const URAZ=/\b(kontuzj\w*|uraz|urazu|urazem|spuchl\w*|spuchnie\w*|opuchl\w*|naderwa\w*|naciagna\w*|naciagnie\w*|skrecil\w*|skrecon\w*|dretwi\w*)\b/
+const URAZ=/\b(kontuzj\w*|uraz|urazu|urazem|spuchl\w*|spuchnie\w*|opuchl\w*|naderwa\w*|naciagna\w*|naciagnie\w*|skrecil\w*|skrecon\w*|dretwi\w*|ugryzl\w*|pogryzl\w*|ugryzion\w*|pogryzion\w*|uzadlil\w*)\b/
+// „Kolega nie oddycha” to 112. Koszulka i buty też „nie oddychają”, ale to nie ludzie.
+const NIE_ODDYCHA=t=>/\bnie oddycha\b/.test(t)&&!/\b(koszul|kurt|mater|but|skarp|tkan|bluz|czap|lask|plec|szkl)/.test(t)
 // Uraz nazwany zdarzeniem: „coś strzeliło w kolanie”, „skręciłam kostkę”, „nie mogę stanąć na nodze”.
 const CIALO='kolan|kostk|kostc|lydk|lydc|ud(o|zie|a)\\b|biodr|plec|krzyz|\\bstop|achill|sciegn|pachwin|golen|pisz|\\bbark|\\bnog|\\bnodz|zebr|glow'
 const ZDARZENIE=new RegExp('\\b(strzelil|strzyka|chrupn|przeskoczyl|peklo|puscilo|zlamal|zlaman|skreci|uderzy|krwaw)\\w*\\b.*('+CIALO+')|('+CIALO+')\\w*\\b.*\\b(strzelil|strzyka|chrupn|przeskoczyl|peklo|puscilo|zlaman|krwaw)|\\bnie mog\\w* (stanac|wstac|chodzic|ruszyc|isc)\\b|\\bkrwawi')
@@ -112,7 +114,7 @@ export function objawy(tekst,trener=false){
   // „Kto zgłosił ból?”, „Czy ktoś ma kontuzję?”: pytanie trenera o zapisy, a nie objaw, który ktoś ma teraz. Zdarzenie („komuś coś strzeliło w kolanie”) nim nie jest.
   if(trener&&pytaOZgloszenia(tekst))return null
   const U=x=>({rodzaj:'uwaga',tekst:x}),R=x=>({rodzaj:'rekomendacja',tekst:x})
-  if(NAGLE.test(t))return {pilne:true,czesci:[R(trener?'To mogą być objawy, których nie wolno przeczekać. Przerwijcie trening i dzwoń pod 112.':'To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok.'),
+  if(NAGLE.test(t)||NIE_ODDYCHA(t))return {pilne:true,czesci:[R(trener?'To mogą być objawy, których nie wolno przeczekać. Przerwijcie trening i dzwoń pod 112.':'To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok.'),
     U('Nie oceniam objawów i nie zgaduję przyczyny. Do planu wrócimy, gdy lekarz powie, że można.')]}
   const slyszane=OBJAWY.filter(([w])=>w.test(t)).map(([,n])=>n)
   if(slyszane.length){
@@ -135,9 +137,10 @@ export function objawy(tekst,trener=false){
 export const oBolu=(tekst,trener=false)=>objawy(tekst,trener)?.czesci??null
 // Dopytanie chwilę po objawie: „A trening?”, „Mimo to biec?”, „Mogę jutro zrobić interwały?”. Kalendarz zna tylko plan, więc sam plan nie może być tu odpowiedzią.
 // Czego dotyczył objaw, nie jest nigdzie zapisane: wiadomo tylko, że przed chwilą była o nim mowa i czy trzeba było dzwonić.
-const O_LECZENIE=/\b(lecz\w*|wylecz\w*|diagnoz\w*|co mi (jest|dolega)|co (mam |moge )?brac|jaki(e|s)? (lek|leki|masc|tabletk\w*))\b/
-const O_WYSILEK=/\b(mimo|moge|wolno|powin|dam rade|jednak|dalej|czy warto|i tak)\w*\b.*\b((do|po|prze|wy)?bie[cg]|trucht|treno|trening|robic|zrobic|interwal|cwicz|akcent|startow)|\b(do|po|prze|wy)?biegne\b|\b(po|prze|do)truchtam\b|\b(trenowac|biec|biegac|cwiczyc) (dalej|mimo)|\bnie (odpuszcz|rezygnuj|zrezygnuj)|^(ale |jakos |i tak |no |ja )*dam rade( i tak| jakos)?$|^(a |to |no |wiec )*(co z )?(trening|plan|bieg|interwal|biec|cwiczyc|trenowac|jutr)\w*$/
+const O_LECZENIE=/\b(lecz\w*|wylecz\w*|diagnoz\w*|co mi (jest|dolega)|co (mam |moge )?brac|jaki(e|s)? (lek|leki|masc|tabletk\w*)|grozn\w*|powazn\w*|niebezpieczn\w*|jak dlugo|ile to (potrwa|trwa|bedzie)|(lod|oklad\w*|masc\w*|tabletk\w*|ibuprom|apap) (pomoze|wystarczy|mi)|(isc|jechac|pojsc|pojechac) (do|na) (lekarz\w*|szpital\w*|sor|pogotowi\w*)|(zadzwonic|dzwonic))\b/
+const O_WYSILEK=/\b(mimo|moge|wolno|powin|dam rade|jednak|dalej|czy warto|i tak)\w*\b.*\b((do|po|prze|wy)?bie[cg]|trucht|treno|trening|robic|zrobic|interwal|cwicz|akcent|startow)|\b(do|po|prze|wy)?biegne\b|\b(po|prze|do)truchtam\b|\b(trenowac|biec|biegac|cwiczyc) (dalej|mimo)|\bnie (odpuszcz|rezygnuj|zrezygnuj)|\b(moge|wolno|mozna|powin\w*|dam rade)\b.*\b(rower|jezdzi|plywa|basen|silown|joga|joge|spacer|chodzic|maszerow)|^(ale |jakos |i tak |no |ja )*dam rade( i tak| jakos)?$|^(a |to |no |wiec )*(co z )?(trening|plan|bieg|interwal|biec|cwiczyc|trenowac|jutr)\w*$/
 const SKAD=/\bskad (to |ty )?(wiesz|masz|pewnosc)|\bna jakiej podstawie|\bjestes lekarzem/,ZARTY=/\b(zart|dowcip|kawal|smieszn)/
+export const TO_ZE_W_PLANIE='To, że trening stoi w planie, nie znaczy, że trzeba go zrobić, gdy coś Ci dolega.'
 const PRZERWIJ='Przerwij wysiłek i nie wracaj na trasę. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz pod 112 i poproś kogoś obok, żeby przy Tobie został.'
 export function poObjawie(tekst,{alarm=false,zmeczenie=false}={}){
   const t=plaski(tekst).replace(/[.,!?…]+/g,' ').replace(/\s+/g,' ').trim(),leczenie=O_LECZENIE.test(t)
@@ -147,11 +150,12 @@ export function poObjawie(tekst,{alarm=false,zmeczenie=false}={}){
   if(skad)return {tresc:'To zwykła zasada ostrożności, a nie wniosek z Twoich danych. Nie badam Cię i nie zgaduję przyczyny. Dlatego odsyłam do lekarza, a trening może poczekać.'}
   return {tresc:leczenie?'Tego Ci nie powiem, bo nie jestem lekarzem i nie zgaduję, co Ci jest. Pokaż to lekarzowi albo fizjoterapeucie. Plan na Ciebie poczeka.'
     :zmeczenie?'Zdecyduj rano, po rozgrzewce. Jeśli nogi dalej będą ciężkie, odpuść: plan da się przestawić. Gdy zmęczenie nie mija po kilku dniach, powiedz o tym trenerowi i lekarzowi.'
-    :'Na razie nie. To, że trening stoi w planie, nie znaczy, że trzeba go zrobić, gdy coś Ci dolega. Odpuść, a o powrocie do biegania zdecyduj z lekarzem i trenerem. Plan da się przestawić.'}
+    :'Na razie nie. '+TO_ZE_W_PLANIE+' Odpuść, a o powrocie do biegania zdecyduj z lekarzem i trenerem. Plan da się przestawić.'}
 }
 // „Ok”, „dzięki” i zdanie, którego Wiesław nie rozumie, zaraz po objawie albo trudnej chwili. Bez żartu, bez „tego nie wiem” i bez zgadywania.
 export function poTrudnej({alarm=false,cialo=null,ton=null,trener=false}={}){
   if(alarm)return trener?'Przerwijcie wysiłek. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz pod 112 i nie zostawiaj tej osoby samej.':PRZERWIJ
+  if(ton==='odzywianie')return 'Trening poczeka, a ja nie będę podawał liczb ani oceniał. Pogadaj o tym z lekarzem, psychologiem albo dietetykiem klinicznym.'
   if(cialo==='zmeczenie')return 'Odpocznij. Gdy zmęczenie nie mija po kilku dniach, powiedz o tym trenerowi i lekarzowi. Plan da się przestawić.'
   if(cialo)return trener?'Niech ta osoba na razie odpuści, a o powrocie do biegania zdecyduje lekarz. Plan da się przestawić.':'Na razie odpuść, a o powrocie do biegania zdecyduj z lekarzem i trenerem. Plan da się przestawić.'
   if(ton==='frustracja')return 'Dobrze. Napisz tylko, co zmienić: plan, długość moich odpowiedzi czy żarty.'
