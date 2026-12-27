@@ -8,8 +8,11 @@ function wyczysc(){
 function dom(){return !studio&&$('tryby').value==='HOME'&&!$('publiczne').checked}
 function diagnostyka(){return dom()&&$('diag').checked}
 function straty(){return kam?video.getVideoPlaybackQuality?.().droppedVideoFrames:null}
+function niezalezna(){
+ return s.proba&&diagnostyka()&&(s.etap==='seria'||s.etap==='zapis'&&!$('obserwator')?.readOnly)
+}
 function widokLab(){
- const pokaz=diagnostyka()&&raport&&['seria','zapis'].includes(s.etap)
+ const pokaz=!niezalezna()&&diagnostyka()&&raport&&['seria','zapis'].includes(s.etap)
  $('lab5').hidden=!pokaz;txt('lab5',pokaz?raport.opis():'')
 }
 function pobierz(nazwa,dane){
@@ -23,8 +26,8 @@ function wyniki(){
  const b=document.createElement('button'),x=porownania.at(-1),box=document.createElement('div')
  box.id='wyniki6'
  box.append('Obserwator '+x.obserwator+' · automat '+(x.automat??'—')+' · różnica '+(x.roznica??'—')+' ')
- b.textContent='Pobierz raport M6 ('+porownania.length+')'
- b.onclick=()=>{if(diagnostyka())pobierz('lustro-m6.json',{wersja:2,serie:porownania})}
+ b.textContent='Pobierz raport M7 ('+porownania.length+')'
+ b.onclick=()=>{if(diagnostyka())pobierz('lustro-m7.json',{wersja:2,serie:porownania})}
  box.append(b);$('menu').append(box)
 }
 function odbior(dane){
@@ -206,19 +209,29 @@ function krok(){
    o.min=0;o.max=a.max;o.step=1;o.required=true
    const opis=document.createElement('div')
    const dane=raport?.wynik()
-   o.oninput=()=>{
+   const blokada=document.createElement('button')
+   blokada.id='zatwierdz';blokada.textContent='Zatwierdź obserwację'
+   a.hidden=true
+   blokada.onclick=()=>{
+    if(!o.reportValidity())return
+    o.readOnly=true
+    blokada.remove()
+    a.hidden=false;$('popraw').hidden=false
+    const lista=$('menu').querySelector('details')
+    if(lista)lista.hidden=false
+    widokLab();ekran()
     opis.textContent=o.validity.valid&&dane?.probki?'Automat '+dane.automat+' · różnica '+(dane.automat-o.valueAsNumber)+' · stabilność '+dane.stabilne+'% · '+dane.hz+' Hz · przerwy '+dane.zaniki+' · '+(Object.keys(dane.przyczyny).join(', ')||'bez odrzuceń'):''
    }
-   $('menu').append(opis)
+   $('menu').append(blokada,opis)
   }
   guzik('Zapisz serię','zapisz',()=>{
-   if(diagnostyka()&&$('obserwator')&&!$('obserwator').reportValidity())return
+   if(niezalezna())return
    if(!a.reportValidity()||kg&&(!c.reportValidity()||!r.reportValidity()))return
    return {[sek?'sekundy':'powt']:a.valueAsNumber,...(kg?{kg:c.valueAsNumber,rir:r.value?r.valueAsNumber:null}:{})}
   })
  }else if(e==='przerwa'){guzik('Dalej','dalej');guzik('+15 s','dluzej')}
  else if(e==='podsumowanie')guzik(studio?'Potwierdź i wróć do One na telefonie':'Wróć do wyboru treningu','potwierdz')
- $('popraw').hidden=e!=='zapis'
+ $('popraw').hidden=e!=='zapis'||niezalezna()
  $('popraw').onclick=()=>{$('pole').focus();$('pole').select()}
  $('podglad').hidden=e!=='podsumowanie'
  $('koniec').hidden=true
@@ -233,7 +246,7 @@ function krok(){
  if(e==='zapis'&&dowod.length){
   const lista=document.createElement('details'),tytul=document.createElement('summary')
   tytul.textContent='Przebieg pomiaru · '+(test()?'demo':'lokalnie')
-  lista.append(tytul)
+  lista.hidden=!!niezalezna();lista.append(tytul)
   const tekst=document.createElement('div')
   tekst.textContent=dowod.join('  ·  ')
   lista.append(tekst);$('menu').append(lista)
@@ -260,7 +273,7 @@ function txtStart(t){
  if(b.textContent!==t)b.textContent=t
 }
 function ekran(){
- $('diag').disabled=!dom()
+ $('diag').disabled=!dom()||!!s.proba&&['seria','zapis'].includes(s.etap)
  const e=s.etap,sec=Math.ceil(s.zostaloMs/1000),c=s.cel,plank=c?.sekundy!=null
  const plan=$('tryby').value,x=ruch(s.cwiczenie?.nazwa),brak=Math.max(0,(c?.powt??0)-(s.licznik??0))
  $('postep').hidden=!c
@@ -278,7 +291,7 @@ function ekran(){
  txt('cel',e==='seria'&&s.zerowa?'· próba zerowa':e==='seria'?'/ '+(plank?c.sekundy+' s':c.powt):s.podsumowanie?s.podsumowanie.serii===1?'seria':'serii':'')
  const cel=s.zerowa?'Bez pełnego powtórzenia':c?'Cel '+(plank?c.sekundy+' s':c.powt+' powt.')+(c.kg?' · '+c.kg+' kg':''):''
  txt('opis',({wybor:studio?'Wybierz plan na telefonie.':'Sesja lokalna bez zapisu do One.',prezentacja:cel+' · '+(cwiczenia[i]?.[1]??'Ręcznie'),wolne:'Rozpocznij trening na telefonie.',zapis:'Sprawdź i popraw '+(plank?'czas w sekundach.':'liczbę powtórzeń.')+(c?.kg?' Obciążenie '+c.kg+' kg.':''),przerwa:'Następnie · '+cel,seria:blokada?'Zachowuję potwierdzone ruchy.':uwaga||z?.opis||'Wpisz wynik po serii.',pauza:'Kamera jest wyłączona. Po wznowieniu seria zacznie się od nowa.'})[e]??(s.podsumowanie?[s.podsumowanie.powtorzen+' powt.',s.podsumowanie.sekundPracy?s.podsumowanie.sekundPracy+' s':'',studio?'Potwierdź na koniec.':'Tylko w tym oknie.'].filter(Boolean).join(' · '):''))
- $('akcje').firstChild?.toggleAttribute('disabled',e==='prezentacja'&&kam&&(!gotowa||!z?.pewnosc||document.hidden))
+ $('akcje').firstChild?.toggleAttribute('disabled',!!(e==='zapis'&&niezalezna())||e==='prezentacja'&&kam&&(!gotowa||!z?.pewnosc||document.hidden))
  $('mowa').parentElement.hidden=!w?.tekst
  document.querySelector('footer img').hidden=!w?.tekst||w.jest===false
  document.querySelector('footer').dataset.stan=w?.stan||''
@@ -301,6 +314,12 @@ function ekran(){
    else if($('styl').selectedIndex===3||s.licznik%5===0)tekst='Powtórzenia: '+s.licznik+'.'
    else tekst=glos||tekst
   }else if(e==='seria'&&s.cwiczenie?.nazwa==='Rozgrzewka biegowa')tekst=s.cwiczenie.opis
+ }
+ if(niezalezna()){
+  $('postep').hidden=$('dane').hidden=true
+  txt('ile','—');txt('dalej',s.proba)
+  tekst=e==='zapis'?'Najpierw wpisz wynik obserwatora.':utrata!==null?wskaz:'Obserwator liczy samodzielnie.'
+  if(e==='zapis')txt('opis','Po zatwierdzeniu zobaczysz automat i pole korekty.')
  }
  mowa(tekst)
 }
