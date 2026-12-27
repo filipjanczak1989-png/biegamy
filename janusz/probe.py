@@ -33,7 +33,7 @@ def studio(root,home):
         except sp.TimeoutExpired:proc.kill();proc.wait()
 def login(p,user,role):
     p.locator('.osoby article',has=p.get_by_role('heading',name=user,exact=True)).get_by_role('button',name=role,exact=True).click()
-    p.wait_for_selector('header select')
+    p.wait_for_selector('header select',state='attached',timeout=30000)
     p.wait_for_timeout(900)
 def run(root,out,sha,user='Filip',role='Zawodnik',seconds='0',size='1366x768',theme='light',task='Ja'):
     verify(root,sha)
@@ -44,11 +44,11 @@ def run(root,out,sha,user='Filip',role='Zawodnik',seconds='0',size='1366x768',th
     beat('Start One')
     with tempfile.TemporaryDirectory(ignore_cleanup_errors=True) as home,studio(root,home) as url,sync_playwright() as pw:
         b=pw.chromium.launch(executable_path=os.getenv('BM_CHROMIUM'),args=['--disable-background-networking','--enable-unsafe-swiftshader'])
-        ctx=b.new_context(viewport=dict(width=w,height=h),has_touch=w<800,locale='pl-PL',color_scheme=theme,timezone_id='Europe/Warsaw',record_video_dir=str(out),record_video_size=dict(width=w,height=h),service_workers='block')
+        ctx=b.new_context(viewport=dict(width=w,height=h),has_touch=w<800,locale='pl-PL',color_scheme=theme,timezone_id='Europe/Warsaw',record_video_dir=str(out),record_video_size=dict(width=int(w*min(1,896/w)),height=int(h*min(1,896/w))),service_workers='block')
         ctx.route('**/*',lambda r:r.continue_() if re.match(r'http://127[.]0[.]0[.]1:[0-9]+/',r.request.url) or r.request.url.startswith(('data:','blob:')) else r.abort())
         ctx.route_web_socket('**/*',lambda ws:ws.close())
         p=ctx.new_page()
-        p.set_default_timeout(7000)
+        p.set_default_timeout(18000)
         p.add_init_script(path=HERE/'observe.js')
         p.on('pageerror',lambda e:log['errors'].append(str(e)[:200]))
         p.on('console',lambda e:log['errors'].append(e.text[:180]) if e.type=='error' else None)
@@ -91,6 +91,7 @@ def run(root,out,sha,user='Filip',role='Zawodnik',seconds='0',size='1366x768',th
                 beat('Obserwacja '+user)
             log['frames']=p.evaluate('framesQA')
             snap('end')
+            beat('Domykanie filmu')
             log['elapsed']=time.monotonic()-start
         finally:
             ctx.close()

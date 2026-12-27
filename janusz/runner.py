@@ -1,0 +1,152 @@
+"""Local supervisor. Only trusted, disposable One checkouts."""
+from gate import CORE,gate
+from probe import *
+from watch import read,digest,inspect
+from checks import violations
+import argparse,uuid,signal,shutil
+EXPRESS=['start']
+STANDARD=EXPRESS+['Filip','Kasia','trainer','ledger','explore']
+FULL=STANDARD+['phones','mobile','draft','identity','beyond','coach','world','mirror','studio','one','self']
+MODES={'express':EXPRESS,'standard':STANDARD,'full':FULL,'night':FULL+STANDARD*3,'release':FULL+['pwa'],'self':['self'],'phones':['phones','mobile'],'coach':['coach'],'world':['world'],'mirror':['mirror'],'chaos':['ledger','draft','beyond']}
+SCOPE={'start':'ABCQ','Filip':'CDEFIK','Kasia':'DEFJ','trainer':'B','identity':'H','ledger':'EFHKP','phones':'BLP','pwa':'MNO','draft':'KP','beyond':'FKL','one':'G','coach':'I','mobile':'Q','explore':'C'}
+def worker(job,root,out,sha):
+    from suites import suites_run,suites
+    verify(root,sha)
+    if job in suites:
+        suites_run(root,out,sha,[job])
+        r=read(out/(job+'.json'))
+        if r['code'] or r['missing'] or not re.search(r'pass [1-9]',(out/(job+'.log')).read_text(encoding='utf8',errors='replace')):raise RuntimeError('Pakiet bez potwierdzenia')
+    elif job in ('start','trainer'):
+        out.mkdir()
+        run(root,out,sha,'Filip','Trener' if job=='trainer' else 'Zawodnik',task='entry' if job=='trainer' else 'Ja')
+        if inspect(out,sha) not in ('Obserwacja wykonana','Znalezisko'):raise ValueError(inspect(out,sha))
+    elif job in ('Filip','Kasia'):
+        from exams import exam
+        exam(root,out,sha,job)
+    elif job=='self':
+        from selftest import run as selftest
+        selftest(out)
+        if not all(r['detected'] for r in read(out/'mutations.json')):raise RuntimeError('Samokontrola')
+    elif job in ('beyond','coach','pwa'):
+        out.mkdir()
+        cmd=['node',HERE/(job+'.mjs')]
+        if job=='coach':cmd.append(out/'answers.jsonl')
+        if job=='pwa':
+            if not shutil.which('caddy'):raise RuntimeError('Brak Caddy')
+            cmd=[sys.executable,'one/hosting/proba-offline.py']
+        with (out/'output.log').open('w') as log:sp.run(cmd,cwd=root,check=True,stdout=log,stderr=sp.STDOUT,env={**os.environ,'BM_ZRZUTY':str(out)})
+        if job=='coach' and len((out/'answers.jsonl').read_text(encoding='utf8').splitlines())<1010:raise ValueError('Niepełny egzamin')
+    else:
+        from identity import check
+        from ledger import audit
+        from mobile import matrix
+        from draft import draft
+        from phones import pair
+        from explore import explore
+        {'identity':check,'ledger':audit,'mobile':matrix,'draft':draft,'phones':pair,'explore':explore}[job](root,out,sha)
+    verify(root,sha)
+def findings(job,path):
+    if job in ('start','trainer'):return read(path/'trace.json')['issues']
+    if job in ('Filip','Kasia'):
+        d=read(path/'exam.json')
+        issues=[['review',x['title']] for x in d['steps'] if not x.get('completed')]
+        if d.get('duration',999)>120 and job=='Filip':issues.append(['review','120 s'])
+        if 'render' in d and 'flash' in violations(d):issues.append(['P2','Mój tydzień → Dzisiaj'])
+        return issues
+    if job=='ledger':
+        flags=violations(read(path/'ledger.json'))
+        return [[{'identity':'P1','save':'P1','retry':'P0','restart':'P0','history':'P0'}.get(k,'review'),k] for k in sorted(flags)]
+    if job=='draft' and 'Usunięto kopię' in read(path/'draft.json')['after']:return [['P1','Szkic wygasa offline']]
+    if job=='phones':
+        d=read(path/'phones.json')
+        if not d['same'] or not d['offline'] or d['reconnected']!=d['sessions'][0]['Filip']['count']:return [['review','Sesje telefonów']]
+    if job=='mobile':
+        ds=[read(p) for p in path.glob('*.json')]
+        if len(ds)!=16 or any('end' not in d for d in ds):raise ValueError('Niepełna macierz')
+        return [['P2',d['size']] for d in ds if d['100']['overflow']>1]
+    return []
+def used(base):
+    total=0
+    for f in base.rglob('*'):
+        try:
+            if f.is_file():total+=f.stat().st_size
+        except FileNotFoundError:pass
+    return total
+def stop(proc):
+    if os.name=='nt':sp.run(['taskkill','/T','/F','/PID',str(proc.pid)])
+    else:os.killpg(proc.pid,signal.SIGKILL)
+    proc.wait()
+def batch(root,base,sha,mode,resume=None):
+    verify(root,sha)
+    work=base/(time.strftime('%Y%m%d-%H%M%S')+'-'+uuid.uuid4().hex[:6])
+    work.mkdir(parents=True)
+    env=' / '.join([sys.platform,sp.check_output(['node','-v'],text=True).strip(),'Director LAB'])
+    d=dict(sha=sha,environment=env,mode=mode,start=time.time(),planned=MODES[mode],jobs=[],status='RUNNING')
+    if resume:
+        old=read(resume/'run.json')
+        if old.get('sha')!=sha or old.get('mode')!=mode:raise ValueError('Niezgodne wznowienie')
+        d['previous']=resume.name
+    def pulse():
+        d['pulse']=time.time()
+        put(work/'run.json',d)
+    pulse()
+    for i,job in enumerate(d['planned']):
+        if time.time()-d['start']> (28800 if mode=='night' else 14400):break
+        path=work/f'{i:02}-{job}'
+        row=dict(job=job,scope=SCOPE.get(job,job),sha=sha,environment=env,start=time.time(),status='RUNNING',path=path.name,issues=[])
+        d['jobs'].append(row)
+        pulse()
+        try:
+            verify(root,sha)
+            if resume and i<len(old.get('jobs',[])):
+                prior=old['jobs'][i]
+                if (prior.get('status')=='DONE' and prior.get('job')==job and prior.get('sha')==sha
+                    and prior.get('files') and 0<=time.time()-prior['end']<86400
+                    and all((resume/f).resolve().is_relative_to(resume.resolve()) and (resume/f).is_file() and digest(resume/f)==h for f,h in prior['files'].items())):
+                    shutil.copytree(resume/path.name,path)
+                    row.update(prior,reused=True)
+                    pulse()
+                    continue
+            limit={'mobile':900,'one':750,'studio':750,'pwa':550,'Filip':350,'self':120}.get(job,480)
+            with (work/(path.name+'.log')).open('wb') as log:
+                proc=sp.Popen([sys.executable,HERE/'runner.py','--worker',job,root,path,sha],stdout=log,stderr=sp.STDOUT,start_new_session=os.name!='nt')
+                try:
+                    while proc.poll() is None:
+                        pulse()
+                        if time.time()-row['start']>limit:raise TimeoutError(job)
+                        if used(base)>4*1024**3:raise OSError('Limit 4 GiB')
+                        time.sleep(2)
+                finally:
+                    if proc.poll() is None:stop(proc)
+            if proc.returncode:raise RuntimeError('Kod '+str(proc.returncode))
+            files={str(f.relative_to(work)):digest(f) for f in path.rglob('*') if f.is_file() and f.stat().st_size}
+            if not files:raise ValueError('Pusty wynik')
+            row.update(files=files,issues=findings(job,path),status='DONE')
+        except Exception as e:row.update(status='INCOMPLETE',error=str(e))
+        row['end']=time.time()
+        pulse()
+    rows=[]
+    for scope in CORE:
+        relevant=[j for j in d['jobs'] if scope in SCOPE.get(j['job'],'')]
+        finished=[j for j in relevant if j['status']=='DONE']
+        observed=bool(finished)
+        rows.append(dict(scope=scope,sha=sha,environment=env,status='REVIEW' if observed else 'INCOMPLETE',procedure=CORE[scope],start=min([d['start']]+[j['start'] for j in finished]),end=time.time(),actions=len(finished),files={k:v for r in relevant for k,v in r.get('files',{}).items()},open=[p for r in relevant for p,_ in r['issues'] if p.startswith('P')]))
+    put(work/'qualification.json',dict(sha=sha,rows=rows))
+    d.update(end=time.time(),status=gate(work,sha))
+    pulse()
+    print(work,d['status'],flush=True)
+    return d
+if __name__=='__main__':
+    if sys.argv[1:2]==['--worker']:
+        worker(sys.argv[2],Path(sys.argv[3]),Path(sys.argv[4]),sys.argv[5])
+    else:
+        a=argparse.ArgumentParser()
+        a.add_argument('mode',choices=MODES)
+        a.add_argument('root',type=Path)
+        a.add_argument('sha')
+        a.add_argument('--out',type=Path,default=HERE/'runs')
+        a.add_argument('--resume',type=Path)
+        x=a.parse_args()
+        result=batch(x.root.resolve(),x.out.resolve(),x.sha,x.mode,x.resume)
+        if x.mode=='release' and result['status']!='PASS':sys.exit(1)
+        if any(j['status']!='DONE' for j in result['jobs']):sys.exit(2)

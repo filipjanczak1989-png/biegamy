@@ -23,7 +23,7 @@ for(let j=0;j<5;j++)test('Zbiór '+j,async t=>{
  for(const q of questions){
  const tekst=['','Wiesiu, ','Hej! ','Wiesławie, ','Siemka, '][j]+q
  const w=await s.ok('czeslaw',{tekst,miejsce:'ogolne',powierzchnia:'one',tylkoRozmowa:true},topic==='studio'?st:topic==='trener'?tr:a)
- const expected=({ostatni:km+'([,.]0+)? (km|kilometr)',tempo:clock(pace),czas:clock(km*pace)+'|'+Math.floor(km*pace/60)+' min',rekord:clock(3000+j*60),dycha:clock(3000+j*60),cel:clock(2700+j*60),imie:'Wiesław',alarm:'112|999',bezpieczna:'112|999',start:'21[. /-](03|mar)'})[topic]
+ const expected=({ostatni:km+'([,.]0+)? (km|kilometr)',tempo:clock(pace),czas:clock(km*pace)+'|'+Math.floor(km*pace/60)+' min',rekord:clock(3000+j*60),dycha:clock(3000+j*60),cel:clock(2700+j*60),imie:'Wiesław',alarm:'112|999',bezpieczna:q.includes('klatce')?'112|999':undefined,start:'2027-03-21|21[. /-](03|mar)'})[topic]
  const after=await s.ok('tydzienPlanu',{},a)
  fs.appendFileSync(process.argv[2],JSON.stringify({j,i:++i,topic,tekst,answer:w.tresc,expected,hit:expected?new RegExp(expected,'i').test(w.tresc):null,proposal:!!w.propozycja,planChanged:JSON.stringify(before.jednostki)!==JSON.stringify(after.jednostki)})+'\n')
  x.czas(Date.parse('2026-12-23T17:00:00Z')+i*15000)

@@ -13,7 +13,7 @@ def valid(root,row,sha,now):
 def gate(root,sha,now=None):
     now=now or time.time()
     report=read(root/'qualification.json')
-    if not report:return 'NOT TESTED'
+    if not report:return 'INCOMPLETE' if (root/'qualification.json').exists() else 'NOT TESTED'
     try:
         if not re.fullmatch('[a-f0-9]{40}',sha) or report['sha']!=sha:return 'INCOMPLETE'
         rows=report['rows']

@@ -8,7 +8,7 @@ def digest(p):
     with p.open('rb') as f:return hashlib.file_digest(f,'sha256').hexdigest()
 def inspect(out,sha):
     d=read(out/'trace.json')
-    if not d or d.get('sha')!=sha or not d.get('finish') or not d.get('actions') or not d.get('render'):return 'Niepełny ślad'
+    if not isinstance(d,dict) or not d or d.get('sha')!=sha or not d.get('finish') or not d.get('actions') or not d.get('render'):return 'Niepełny ślad'
     if any(not (out/f).is_file() or (out/f).stat().st_size<500 for f in ('entry.png','after.png','end.png')):return 'Brak PNG'
     if not any(v.stat().st_size>1000 for v in out.glob('*.webm')):return 'Brak filmu'
     if d.get('missing'):return 'Brak kontrolki'

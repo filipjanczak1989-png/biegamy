@@ -1,0 +1,110 @@
+Odczytaj dzisiejszy dystans
+Znajdź godzinę jutrzejszego startu
+Otwórz ostatni trening
+Przejdź do pełnego układu tygodnia
+Zmień preferowany ekran startowy
+Sprawdź wiadomości od zawodników
+Odczytaj postęp celu tygodniowego
+Wróć do właściwej roli po zamknięciu karty
+Zmień motyw na jasny
+Znajdź wersję One
+Zaplanuj własny trening
+Przenieś wtorkowe zajęcia na czwartek
+Pomiń jednostkę po chorobie
+Przywróć pominięty trening
+Skopiuj poprzedni tydzień
+Ustaw cel objętościowy
+Dodaj zawody docelowe
+Zbuduj piramidę interwałów
+Rozpisz rozgrzewkę
+Wyślij plan do symulatora zegarka
+Dodaj ręcznie 10 km
+Powiąż bieg z planem
+Skoryguj czas aktywności
+Usuń omyłkowy wpis
+Wpisz trening siłowy
+Zanotuj samopoczucie
+Dopisz prywatną uwagę
+Udostępnij ocenę trenerowi
+Importuj syntetyczny GPX
+Rozpoznaj duplikat importu
+Porównaj dwa biegi
+Znajdź ostatni półmaraton
+Odczytaj rekord z zawodów na 5 km
+Sprawdź tempo pojedynczego okrążenia
+Otwórz strefy tętna
+Sprawdź obciążenie ostatnich siedmiu dni
+Odczytaj sumę przewyższeń
+Zobacz rozkład dyscyplin
+Porównaj miesiące
+Odczytaj najszybszy kilometr
+Zapytaj Wiesława o formę
+Poproś o propozycję zmiany planu
+Odrzuć propozycję
+Poproś o wyjaśnienie skrótu CTL
+Sprawdź ustawienia głosu
+Przerwij odczyt odpowiedzi
+Wyłącz żarty
+Dopytaj o kolejny dzień bez powtarzania tematu
+Zgłoś ból podczas treningu
+Sprawdź jakie informacje pamięta trener
+Wyślij zaproszenie do Kasi
+Przyjmij zaproszenie
+Reaguj na aktywność Filipa
+Skomentuj bieg
+Zgłoś obraźliwy wpis
+Opublikuj podsumowanie bez czasu
+Znajdź prywatną wiadomość
+Wyszukaj klub
+Otwórz profil znajomego
+Wycofaj znajomość
+Dołącz do Ulicy Fabianka
+Sprawdź własny wkład w ulicę
+Wycofaj zgodę na uczestnictwo
+Znajdź następną ulicę
+Potwierdź wspólny bieg
+Rozłącz współdzielenie wyniku
+Odszukaj medal
+Otwórz prywatną gablotę
+Zmień alias
+Ukryj miasto zamieszkania
+Odczytaj oś czasu
+Pobierz kopię danych
+Zmień rolę na trenera
+Odszukaj zawodnika z zaległą odpowiedzią
+Odpowiedz na notatkę zawodnika
+Zleć jednostkę z planu
+Sprawdź konflikty w kalendarzu zespołu
+Otwórz kartę obciążeń grupy
+Cofnij dostęp trenera do historii
+Zapisz termin konsultacji
+Znajdź wolne stanowisko
+Zarezerwuj wejście na zajęcia
+Anuluj rezerwację
+Zapisz się na listę oczekujących
+Zarejestruj obecność w recepcji
+Przypisz prowadzącego
+Otwórz grafik sal
+Sprawdź ważność karnetu
+Zgłoś awarię roweru
+Zwolnij stanowisko
+Wybierz środowisko World
+Rozpocznij próbę na stadionie
+Zmień tor podczas biegu
+Wznów sesję po utracie sygnału
+Wróć do One z wynikiem World
+Skalibruj lustro
+Rozpocznij serię przysiadów
+Popraw liczbę powtórzeń
+Zatwierdź wynik serii
+Zakończ podgląd kamery
+Włącz plan offline
+Odczytaj plan bez sieci
+Odzyskaj szkic po rozłączeniu
+Wyłącz powiadomienia
+Sprawdź dostępność aktualizacji
+Przeczytaj listę zmian
+Zainstaluj wydanie po potwierdzeniu
+Przywróć poprzednią wersję
+Zweryfikuj historię po migracji
+Wyloguj się i sprawdź usunięcie lokalnego planu

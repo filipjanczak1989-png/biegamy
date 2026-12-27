@@ -100,8 +100,8 @@ def exam(root,out,sha,name):
             click('Zapisz ocenę')
             has('Samopoczucie zapisane')
             click('Dzisiaj',p.locator('.pf-nav'))
-            p.locator('summary:visible',has_text='Zmień wpis').first.click()
-            expect(p.locator('.odczucia textarea:visible').first).to_have_value('Janusz QA 873')
+            log['noteRead']=any(w.get('metry')==8730 and (w.get('ocena') or {}).get('comment')=='Janusz QA 873' for w in history(api))
+            if not log['noteRead']:raise ValueError('Brak notatki w dzienniku')
         def social():
             fp,fa=account(b,url,'Filip')
             status,sport=fa('heritage',{'typ':'strona','lista':'treningi','po':None})

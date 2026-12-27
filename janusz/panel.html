@@ -1,0 +1,51 @@
+<!doctype html><html lang="pl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="icon" href="data:,"><title>JANUSZ — Kontrola jakości</title>
+<style>
+*{box-sizing:border-box}body{background:#f4f4f0;color:#172125;margin:0;font:15px/1.5 system-ui}main{max-width:1180px;margin:auto;padding:28px 4%}header,section,nav,.line{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{border-bottom:1px solid #cdd1ce;padding-bottom:18px}strong{letter-spacing:.06em}small{color:#5d6869}h1{font-size:clamp(28px,5vw,54px);line-height:1.04;margin:14px 0;letter-spacing:-.04em}h2{font-size:19px;margin:6px 0 16px}article{min-width:0;background:white;border:1px solid #dadeda;border-radius:16px;padding:20px;margin-top:16px}section{align-items:stretch}section article{flex:1 1 270px}#hero{background:#19262c;color:white;padding:28px}#hero small{color:#b6c4ca}code{overflow-wrap:anywhere}button,a{font:inherit;color:inherit}button{border:1px solid #c3ccca;background:white;border-radius:9px;padding:9px 14px;cursor:pointer}button:hover{background:#e5ebe8}button:disabled{opacity:.5;cursor:wait}button[data-mode=release]{background:#ec684d;color:#181919;font-weight:700;border:none}nav{justify-content:flex-start;gap:8px}progress{width:100%;height:10px;accent-color:#ef8665}.num{font-size:32px;font-weight:650}summary{cursor:pointer;padding:9px 0}details{border-bottom:1px solid #e8ebe7}a{color:#126765;display:inline-block;margin:4px 12px 4px 0;overflow-wrap:anywhere;max-width:100%}#trend{display:flex;gap:10px;align-items:end;overflow:auto}#trend div{min-width:90px;font-size:12px}i{display:block;background:#d85540;border-radius:4px;max-height:90px}#why{color:#ffd7c7}p{margin:8px 0}.dot{display:inline-block;width:12px;height:12px;border-radius:50%;background:#df402f;margin-right:8px}
+</style>
+<main><header><strong><span class="dot"></span>JANUSZ — KONTROLA JAKOŚCI</strong><small>BiegaMy Centrum / laboratorium</small></header>
+<article id="hero"><small id="date">Brak danych</small><h1 id="verdict">NIE SPRAWDZONO</h1><code id="sha"></code><p id="why"></p><progress value="0" max="1"></progress><div class="line"><span id="activity"></span><small id="pulse"></small></div></article>
+<section><article>Wykonane próby<div class="num" id="done">—</div><small id="todo"></small></article><article>Znaleziska<div class="num" id="issues">—</div><small id="crit"></small></article><article>Dowody wideo<div class="num" id="movies">—</div><small id="ready">Brak kwalifikacji</small></article></section>
+<article><h2>Uruchom kontrolę</h2><nav id="controls"></nav><p id="error" role="alert"></p></article>
+<section><article><h2>Próby i dowody</h2><div id="results">Brak danych</div></article><article><h2>Porównanie przebiegów</h2><p>Znaleziska w ostatnich przebiegach</p><div id="trend"></div><p><small>Porównuj te same zakresy. Liczba prób nie jest oceną produktu.</small></p><div id="history"></div></article></section></main>
+<script>
+const $=s=>document.querySelector(s),set=(id,t)=>$('#'+id).textContent=t
+let selected=null,cache=''
+function node(parent,tag,text){const e=document.createElement(tag);e.textContent=text;parent.append(e);return e}
+const labels={standard:'Sprawdź aplikację',express:'Szybki odbiór',full:'Pełny odbiór',night:'Test nocny',phones:'Sprawdź telefon',coach:'Przepytaj Wiesława',world:'Sprawdź World',mirror:'Sprawdź lustro',chaos:'Próby odporności',self:'Samokontrola',release:'Kwalifikuj wydanie'}
+for(const [mode,label] of Object.entries(labels)){
+ const b=node($('#controls'),'button',label);b.dataset.mode=mode
+ b.onclick=async()=>{const r=await fetch('/start/'+mode,{method:'POST',headers:{'X-Janusz':'__TOKEN__'}});set('error',r.ok?'':'Nie rozpoczęto próby • '+r.status);selected=null;refresh()}
+}
+for(const [label,id] of [['Porównaj wydania','trend'],['Pokaż znalezione problemy','results'],['Dlaczego wydanie jest zablokowane?','why'],['Sprawdź, czy Janusz nie śpi','pulse']]){
+ node($('#controls'),'button',label).onclick=()=>{refresh();$('#'+id).scrollIntoView({behavior:'smooth',block:'center'})}
+}
+const names={start:'Start i profil',trainer:'Trener',ledger:'Trwałość zapisów',phones:'Telefony',self:'Samokontrola',draft:'Formularz offline',mobile:'Ekrany',coach:'Wiesław',explore:'Odkrywanie',beyond:'Miasto Dobra'}
+const issues=r=>r.jobs.flatMap(j=>j.issues||[])
+async function refresh(){
+ try{
+ const s=await (await fetch('/state')).json(),rs=s.runs,r=rs.find(v=>v.id===selected)||rs.find(v=>v.sha===s.sha)
+ document.querySelectorAll('[data-mode]').forEach(b=>b.disabled=s.busy||!!selected)
+ set('sha',r?.sha||s.sha)
+ if(!r){set('why','Brak wyników dla wskazanej wersji. Aktualizacja wstrzymana.');return}
+ set('verdict',r.status);set('date',(selected?'Archiwum • ':'')+labels[r.mode]+' / '+new Date((r.end||r.start)*1000).toLocaleString('pl-PL'))
+ const done=r.jobs.filter(j=>j.status==='DONE').length,items=issues(r),last=r.jobs.at(-1),past=rs.find(v=>v.start<r.start&&v.mode===r.mode&&v.sha!==r.sha)
+ set('done',done+' / '+r.planned.length);set('todo','Niewykonane lub niepełne • '+(r.planned.length-done))
+ set('issues',items.length);set('crit','P0 • '+items.filter(i=>i[0]==='P0').length+'   /   Powracające • '+(past?items.filter(i=>issues(past).some(p=>p[1]===i[1])).length:'brak porównania'))
+ set('movies',r.jobs.flatMap(j=>Object.keys(j.files||{})).filter(k=>k.endsWith('.webm')).length)
+ set('ready',r.status==='PASS'?'Kwalifikacja techniczna':'Aktualizacja wstrzymana')
+ set('activity',r.status==='RUNNING'?'Trwa próba • '+(names[last?.job]||last?.job||'start'):r.end?'Przebieg zakończony':'Brak potwierdzenia zakończenia')
+ set('pulse',(r.end?'Ostatni sygnał':'Watchdog')+' • '+r.age+' s temu')
+ set('why',r.status==='PASS'?'Komplet obowiązkowych wyników.':items.filter(i=>['P0','P1'].includes(i[0])).map(i=>i.join(' ')).join(' • ')||'Brak kompletnego, aktualnego odbioru A–Q.')
+ $('progress').max=r.planned.length;$('progress').value=done
+ const key=JSON.stringify([r.id,r.status,done,r.jobs.length,rs.length]);if(cache===key)return;cache=key
+ $('#results').replaceChildren();$('#trend').replaceChildren();$('#history').replaceChildren()
+ for(const j of r.jobs){const e=node($('#results'),'details','');node(e,'summary',(names[j.job]||j.job)+' · '+({DONE:'wykonano',RUNNING:'w toku',INCOMPLETE:'niepełna'}[j.status]||j.status));for(const item of j.issues||[])node(e,'p',item.join(' · '));if(j.error)node(e,'p',j.error);for(const k of Object.keys(j.files||{})){const a=node(e,'a',k.split('/').pop());a.href='/proof/'+r.id+'/'+k;a.target='_blank'}}
+ for(const h of rs.slice(0,8).reverse()){const n=issues(h).length,e=node($('#trend'),'div','');node(e,'i','').style.height=n*12+'px';node(e,'span',h.sha.slice(0,7)+' · '+n)}
+ for(const h of rs.slice(0,8))node($('#history'),'button',h.sha.slice(0,7)+' / '+labels[h.mode]).onclick=()=>{selected=h.id;refresh()}
+ node($('#history'),'button','Wróć do bieżącej wersji').onclick=()=>{selected=null;refresh()}
+ }catch{set('verdict','BRAK ŁĄCZNOŚCI');set('why','Wyniki nie są aktualizowane.');set('ready','Aktualizacja wstrzymana')}
+}
+refresh();setInterval(refresh,3000)
+</script></html>

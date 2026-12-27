@@ -1,0 +1,16 @@
+Profil	Cel	Działanie	Warunek odbioru	Niedopuszczalne
+Wściekły Filip	Plan i zapis	Bez instrukcji, stoper od nawigacji	6 kroków do 120 s	Brak odczytu po zapisie
+Ambitna Kasia	Zmiana tygodnia	Przesunięcie, notatka, medal, reakcja	Odczyt własnego komentarza	Obcy wpis
+Pan Zdzisław	Zrozumienie obciążenia	Szuka wyjaśnień CTL ATL TSB	Objaśnienia przy wyniku	Sam skrót
+Początkująca	Pierwszy bieg	Puste konto i dodanie	Czysty dziennik przed startem	Historia Adama
+Wyczynowiec	Interwały	Porównuje okrążenia z zegarem	Suma odcinków zgodna	Utrata międzyczasu
+Trener	Odprawa	Skala 1 5 20 50 100	Każdy podopieczny osiągalny	Obca grupa
+Właściciel	Grafik	Przypisuje salę i osobę	Brak kolizji	Podwójna rezerwacja
+Recepcja	Kolejka	Dwa równoległe wejścia	Jeden klient na miejsce	Przekroczenie limitu
+Telefoniczny	Zapis dotykowy	Obrót i klawiatura	Dostępny przycisk	Zakryte pole
+Chaotyczny	Trwałość	Karty i ponowienia	Jeden wpis	Duplikat
+Słaby internet	Odzyskiwanie	Przerywa odpowiedź	Stan zgodny z dziennikiem	Fałszywy sukces
+Stary komputer	Płynność	Spowalnia CPU w laboratorium	Pauza po przerwie ponad 500 ms	Skok dystansu
+Księgowy	Kilometry	Zmienne konta i restart	Przyrost co do metra	Zaokrąglenie sumy
+Perfekcjonista	Czytelność	Zmiana motywu i rozmiaru	Brak przewijania w bok	Obcięty napis
+Maruda	Krótka droga	Szuka wyłącznie po etykietach	Cel w sześciu przejściach	Pętla
