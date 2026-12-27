@@ -10,6 +10,21 @@ import {plaski} from './lokalne.mjs'
 
 const przesun=(dzien,n)=>new Date(Date.parse(dzien+'T12:00:00Z')+n*86400000).toISOString().slice(0,10)
 
+// „24.12” i „24.12.2026” → „24 grudnia”, bo tak datę czytają reguły. Bez tego „Co mam 24.12?” dostawało plan na dziś.
+// Bez roku miesiąc ma dwie cyfry: „9.5” w zdaniu o treningu to dystans. Po „o”, „w” i „do”, po słowie o wyniku i przed jednostką
+// to godzina, czas, dystans albo tempo, więc liczba zostaje liczbą.
+const MIESIACE=['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','wrzesnia','pazdziernika','listopada','grudnia']
+const Z_KROPKA=/(?<![\d.,:])(\d{1,2})\.(?:(\d{2})|(\d{1,2})\.(20\d{2}))(?![\d:]|[.,]\d| ?(?:km|k|m|kilomet\w*|min\w*|sek\w*|s|h|godz\w*|kg|zl)\b| ?[%\/])/g
+const NIE_DATA=/\b(o|w|od|do|po|pod|nad|ponad|przed|ponizej|powyzej|kolo|okolo|to|godz|godzin\w*|czas\w*|wynik\w*|rekord\w*|zyciow\w*|zlam\w*)[.:]? $/,DO_DNIA=/\b(dni|tygodni\w*|zostal\w*|czasu) do $/
+// Skróty dni: „w pt”, „na sob.”. Sam „pt” zostaje skrótem, bo bywa też „pod tytułem”.
+const SKROTY={pon:'poniedzialek',wt:'wtorek',sr:'srode',czw:'czwartek',pt:'piatek',sob:'sobote',nd:'niedziele',niedz:'niedziele'},SKROT_DNIA=/\b(w|we|na|z|ze|od|do) (pon|wt|sr|czw|pt|sob|nd|niedz)\b\.?/g
+const GODZINA_NA=/\b(zarezerw|rezerw|zapisz mnie|umow|zajec)/,INNY_DZIEN=/\bdzis|\bjutr|\bpojutrz|\bponiedzial|\bwtor|\bsrod|\bczwart|\bpiat(?=ek|ku|ki|kow)|\bsobot|\bniedziel|\b\d{1,2} (stycz|lut|mar|kwiet|maj|czerw|lip|sierp|wrzes|pazdz|listop|grud)/
+const datySlownie=t=>t.replace(Z_KROPKA,(liczba,d,mm,m,rok,gdzie)=>{
+  const przed=t.slice(0,gdzie),nr=Number(mm??m)
+  if(NIE_DATA.test(przed)&&!DO_DNIA.test(przed)||/\btemp\w*:? $/.test(przed)&&d<13||/\bna $/.test(przed)&&GODZINA_NA.test(t)&&(INNY_DZIEN.test(t)||/\d\.\d/.test(przed)))return liczba
+  return nr>=1&&nr<=12&&new Date(Date.UTC(rok??2028,nr-1,d)).getUTCDate()===Number(d)?Number(d)+' '+MIESIACE[nr-1]+(rok?' '+rok:''):liczba
+})
+
 // Język biegaczy i trenerów → słowa, które znają reguły. Kolejność ma znaczenie: dłuższe wyrażenia przed krótszymi.
 export const ZAMIANY=Object.freeze([
   [/\b(\d{1,3}) ?k\b/g,'$1 km'],[/\b(\d{1,3}) ?(kilosow|kilosy|kilasow|kilasy|kilometrow|kilometry|kilometr|kaemow|kaemy)\b/g,'$1 km'],[/\bkilos\w*|\bkilas\w*|\bkaem\w*/g,'kilometry'],
@@ -30,7 +45,7 @@ export const ZAMIANY=Object.freeze([
   [/\bile (natluklem|natluklam|nabilem|nabilam|wybiegalem|wybiegalam|nakrecilem|nakrecilam|wykrecilem|wykrecilam|przebieglem|przebieglam|zrobilem|zrobilam)\b/g,'ile kilometrow'],
   [/\bspani[ea]\b|\bwyspan\w*|\bspalo mi sie\b/g,'sen'],[/\bzarci[ea]\b|\bmicha\b|\bszam\w*/g,'jedzenie'],
   [/\bprzygotuj (mi )?pytania (do|dla) trener\w*/g,'co omowic z trenerem'],[/\b(co )?pokazal zegarek w nocy\b/g,'jak spalem'],[/\bpamietasz moje buty\b/g,'jakie mam buty'],
-  [/\bsylwestr\w*|\bostatni\w* dzien\w* roku\b/g,'31 grudnia'],[/\bdzien po jutrzejszym( treningu| biegu)?\b/g,'pojutrze'],
+  [/\bsylwestr\w*|\bostatni\w* dzien\w* roku\b/g,'31 grudnia'],[/\bw nowy rok\b/g,'1 stycznia'],[/\b(w )?(swieto )?trzech kroli\b/g,'6 stycznia'],[/\bpierwsz\w* dzien swiat\b/g,'25 grudnia'],[/\bdrugi\w* dzien swiat\b/g,'26 grudnia'],[/\bdzien po jutrzejszym( treningu| biegu)?\b/g,'pojutrze'],
   [/\btrzy kwadranse\b/g,'45 min'],[/\bpol godziny\b/g,'30 min'],[/\bpiec km\b|\bpiec kilometrow\b/g,'5 km'],[/\bdziesiec km\b|\bdziesiec kilometrow\b/g,'10 km'],
   [/\bscigank\w*/g,'start'],[/\brekort\w*/g,'rekord'],[/\btesb\b|\btbs\b/g,'tsb'],[/\bstartow(ki|ek|kach|kami)\b/g,'buty'],[/\brozkladzie\b/g,'planie'],[/\broznic\w* miedzy planem a\b.*|\bplan kontra wykonanie\b|\bile (\w+ )?(trening\w*|jednost\w*|bieg\w*) z planu\b.*|\bjak (mi |nam |jej |jemu |mu )?(idzie|leci) (ten |moj |nasz )?plan\b(?! na)/g,'realizacja planu w tym tygodniu'],
   [/\bobjetosc\w*/g,'kilometraz'],[/\bprzetrenow\w*/g,'za duzo']
@@ -86,7 +101,7 @@ export function normalizuj(tekst){
   const oryginal=String(tekst).trim(),wlasne=new Set()
   oryginal.split(/\s+/).forEach((s,i,l)=>{if(i>0&&/^\p{Lu}\p{Ll}/u.test(s)&&!/[.?!]$/.test(l[i-1]))wlasne.add(plaski(s).replace(/[^a-z0-9]/g,''))})
   // Wigilia bywa pisana wielką literą, a nie jest niczyim imieniem.
-  let t=plaski(oryginal).replace(/\bwigili\w*/g,'24 grudnia').replace(/[„”"]/g,' ').replace(/\s+/g,' ')
+  let t=datySlownie(plaski(oryginal).replace(/\bwigili\w*/g,'24 grudnia').replace(/[„”"]/g,' ').replace(/\s+/g,' ')).replace(SKROT_DNIA,(_,przed,dzien)=>przed+' '+SKROTY[dzien])
   const poprawki=[]
   t=t.split(' ').map(s=>{
     const [,przed,srodek,po]=s.match(/^([^a-z0-9]*)(.*?)([^a-z0-9]*)$/)
