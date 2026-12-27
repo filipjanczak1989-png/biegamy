@@ -8,6 +8,7 @@
 #   usterki  numery zestawów z listy MUTACJE w kandydat.mjs.
 #   proby    nazwy pojedynczych prób w Chromium, gdy nie potrzeba całego odbioru. ["wszystkie"] to cały zestaw.
 #   dni      o ile dni przestawić zegar maszyny dla prób z listy powyżej, na przykład [1, 2]. Próby mają przechodzić w każdy dzień tygodnia.
+#   regresja to samo dla pełnej regresji, na przykład [1, 2, 3, 4, 5, 6].
 # Jak użyć: wpisz numer w badany.json i wypchnij tę gałąź. Inny zespół bierze jej kopię o nazwie codex/odbior-linux-<co bada>, więc nikt nikomu nie przerywa.
 # Logi każdego zadania leżą przy przebiegu przez 14 dni.
 #
@@ -39,6 +40,7 @@ jobs:
       usterki: ${{ steps.b.outputs.usterki }}
       proby: ${{ steps.b.outputs.proby }}
       dni: ${{ steps.b.outputs.dni }}
+      regresja: ${{ steps.b.outputs.regresja }}
     steps:
       - uses: actions/checkout@v4
       - id: b
@@ -46,7 +48,7 @@ jobs:
           node -e '
             const fs=require("fs"),b=JSON.parse(fs.readFileSync("badany.json","utf8"))
             if(!/^[0-9a-f]{40}$/.test(b.sha))throw Error("Podaj pełny numer")
-            fs.appendFileSync(process.env.GITHUB_OUTPUT,"sha="+b.sha+"\nodbior="+(b.odbior===true)+"\nusterki="+JSON.stringify(b.usterki??[])+"\nproby="+JSON.stringify(b.proby??[])+"\ndni="+JSON.stringify(b.dni??[0])+"\n")
+            fs.appendFileSync(process.env.GITHUB_OUTPUT,"sha="+b.sha+"\nodbior="+(b.odbior===true)+"\nusterki="+JSON.stringify(b.usterki??[])+"\nproby="+JSON.stringify(b.proby??[])+"\ndni="+JSON.stringify(b.dni??[0])+"\nregresja="+JSON.stringify(b.regresja??[])+"\n")
             fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY,"Badany numer `"+b.sha+"`\n")'
 
   odbior:
@@ -111,6 +113,34 @@ jobs:
             trap "sudo date -s '-${{ matrix.dni }} days'" EXIT
           fi
           sudo env "PATH=$PATH" HOME=/root TZ="$TZ" BM_CHROMIUM="$BM_CHROMIUM" node one/convergence/proby.mjs "${lista[@]}"
+
+  regresja:
+    needs: numer
+    if: needs.numer.outputs.regresja != '[]'
+    name: regresja +${{ matrix.dni }} dni
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        dni: ${{ fromJSON(needs.numer.outputs.regresja) }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: narzedzia
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.numer.outputs.sha }}
+          path: badany
+          fetch-depth: 0
+      - uses: ./narzedzia/.github/odbior/srodowisko
+      - name: Pełna regresja na przestawionym zegarze
+        working-directory: /srv/badany
+        run: |
+          sudo systemctl stop systemd-timesyncd chrony 2>/dev/null || true
+          sudo date -s '+${{ matrix.dni }} days'
+          trap "sudo date -s '-${{ matrix.dni }} days'" EXIT
+          sudo env "PATH=$PATH" HOME=/root TZ="$TZ" BM_CHROMIUM="$BM_CHROMIUM" node --no-warnings --test --test-concurrency=4 --test-timeout=300000 'tests/*.test.js' 'one/*.test.mjs' one/world/test.mjs one/next/test.mjs
 
   usterki:
     needs: numer
