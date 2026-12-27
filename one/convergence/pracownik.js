@@ -16,6 +16,7 @@ self.addEventListener('install',e=>{
     await Promise.all(lista.map(([adres,r])=>pamiec.put(adres,r)))
   }))
   // Druga prośba: Chrome potrafi zostawić następcę w kolejce, gdy strona akurat korzysta z poprzednika (pomiar: hosting/przejscie/proba-wymiany.py).
+  if(ALPHA)return
   self.skipWaiting()
   setTimeout(()=>self.skipWaiting(),3000)
 })

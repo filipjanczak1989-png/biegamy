@@ -1,0 +1,58 @@
+import {createHash} from 'node:crypto'
+import {readFileSync} from 'node:fs'
+import {zatwierdzone,sprawdz,zgodne} from './kontrakt.mjs'
+const hash=b=>createHash('sha256').update(b).digest('hex')
+const czytaj=f=>readFileSync(new URL(f,import.meta.url),'utf8')
+export function mobilne(plik,{pliki,tresc,publicznie,app,katalog}){
+  const m=zatwierdzone(JSON.parse(readFileSync(plik,'utf8')))
+  const raw=new Map()
+  for(const [url,f] of pliki)if(/\.(css|mjs)$/.test(url))raw.set(url,tresc(f).toString())
+  for(const f of ['share.mjs','signature4.css','one.css','pierwsze.css','sport.css','obszary.css','wejscie.css','motyw.mjs','/publiczne.css']){
+    const url=f.startsWith('/')?f:'/design3/'+f
+    raw.set(url,publicznie.plik(url).tresc.toString())
+  }
+  for(const f of ['/bez-internetu.mjs','/pwa.mjs','/pwa.css'])raw.set(f,app.plik(f).tresc.toString())
+  for(const f of ['mobile.mjs','kontrakt.mjs','mobile.css'])raw.set('/'+f,czytaj(f))
+  raw.set('/katalog.js',katalog+'\nexport {BADGES as odznaki}\n')
+  for(const [f,v] of raw)if(!v)throw Error('Brak pliku '+f)
+  const build=hash(JSON.stringify([m,app.plik('/wydanie').tresc,czytaj('serwer.mjs'),[...raw]]))
+  const pref='/alpha/v/'+build
+  const files={},zasoby=new Map()
+  for(const [f,v] of raw){
+    const kod=f==='/kontrakt.mjs'?v:v.replace(/(["'\x60(])(\/[\w./-]+\.(?:mjs|js|css))(?=["'\x60)])/g,(all,q,url)=>raw.has(url)?q+pref+url:all)
+    files[f]=hash(kod)
+    zasoby.set(pref+f,kod)
+  }
+  const dane=sprawdz({...m,files,build},{...m,build})
+  const manifest=JSON.stringify({...JSON.parse(app.plik('/aplikacja.webmanifest').tresc),name:'BiegaMy',short_name:'BiegaMy',orientation:'any'})
+  function strona(html){
+    return html.toString().replace('initial-scale=1','initial-scale=1,viewport-fit=cover')
+      .replace('<title>',`<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BiegaMy">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="one-alpha" content="${m.version}" data-api="${m.api}" data-sequence="${m.sequence}" data-build="${build}">
+<link rel="stylesheet" href="/mobile.css">
+<script type="module" src="/mobile.mjs"></script>
+<title>`).replace(/(src|href)="(\/[^"]+)"/g,(all,k,url)=>files[url]?
+        k+'="'+pref+url+'" integrity="sha256-'+Buffer.from(files[url],'hex').toString('base64')+'"':all)
+      .replace('<main></main>','<main><p role="status">Otwieram BiegaMy… Jeśli ekran nie znika, sprawdź sieć i <a href="/">spróbuj ponownie</a>.</p></main>')
+  }
+  function obsluz(req,res){
+    const wyslij=(typ,b,kod=200)=>{res.writeHead(kod,{'Content-Type':typ,'Cache-Control':'no-store'}).end(b);return true}
+    const u=req.url
+    if(req.method==='POST'&&['/v1','/v1/foto'].includes(u)&&req.headers['x-one-api']!==undefined&&!zgodne(m,Number(req.headers['x-one-api'])))
+      return wyslij('application/json','{}',426)
+    if(req.method!=='GET')return false
+    if(u==='/alpha/release')return wyslij('application/json',JSON.stringify(dane))
+    if(u==='/aplikacja.webmanifest')return wyslij('application/manifest+json',manifest)
+    if(u.startsWith('/alpha/v/')){
+      if(zasoby.has(u))return wyslij(u.endsWith('.css')?'text/css':'text/javascript',zasoby.get(u))
+      // Czcionki i obrazy z reguł względnych CSS wracają wyłącznie do jawnej listy.
+      const f=u.slice(pref.length)
+      if(u.startsWith(pref+'/')&&/\.(ttf|webp|png)$/.test(f)&&(pliki.has(f)||publicznie.plik(f)))req.url=f
+      else return wyslij('text/plain','Wydanie niedostępne',410)
+    }
+    return false
+  }
+  return {strona,obsluz}
+}

@@ -1,0 +1,43 @@
+// Jedyny adapter zewnętrznego manifestu. Bez adresów do pobierania kodu od wydawcy.
+const hex=/^[0-9a-f]{64}$/
+export function zatwierdzone(m){
+  if(m?.schema!==1||m.channel!=='personal-alpha'||m.approved!==true||
+    typeof m.version!=='string'||!/^1\.\d{1,5}\.\d{1,5}$/.test(m.version)||
+    !Number.isSafeInteger(m.sequence)||m.sequence<1||
+    ![m.api,m.minClient,m.maxClient].every(x=>Number.isSafeInteger(x)&&x>=1)||
+    m.minClient>m.maxClient||!Array.isArray(m.changes)||!m.changes.length||m.changes.length>10||
+    m.changes.some(v=>typeof v!=='string'||!v.trim()||v.length>220)||
+    (m.rollback!==undefined&&typeof m.rollback!=='boolean'))throw Error('Nieprawidłowe lub niezatwierdzone wydanie.')
+  const {schema,channel,version,sequence,api,minClient,maxClient,changes,approved,rollback=false}=m
+  return {schema,channel,version,sequence,api,minClient,maxClient,changes,approved,rollback}
+}
+export const zgodne=(m,api)=>api>=m.minClient&&api<=m.maxClient
+export function sprawdz(m,current){
+  const dane=zatwierdzone(m)
+  if(typeof m.build!=='string'||!hex.test(m.build)||!m.files||Array.isArray(m.files)||
+    !['/panel.mjs','/styl.css','/mobile.mjs','/mobile.css','/kontrakt.mjs'].every(f=>Object.hasOwn(m.files,f))||
+    Object.keys(m.files).length>600||
+    Object.entries(m.files).some(([p,h])=>!/^\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(?:css|mjs|js)$/.test(p)||typeof h!=='string'||!hex.test(h)))
+    throw Error('Niepełny wykaz składników.')
+  if(!zgodne(m,m.api))throw Error('Wydanie nie pasuje do API.')
+  if(m.sequence<current.sequence||m.sequence===current.sequence&&m.build!==current.build)
+    throw Error('Niespójna kolejność wydań. Sprawdź serwer.')
+  if(m.sequence>current.sequence&&!m.rollback&&m.version.localeCompare(current.version,'en',{numeric:true})<=0)
+    throw Error('Brak zatwierdzenia powrotu do wcześniejszej wersji.')
+  return {...dane,build:m.build,files:m.files}
+}
+export async function zweryfikuj(m,pobierz){
+  const lista=Object.entries(m.files)
+  // Ograniczony równoległy odczyt. Pamięć podręczna nie dostaje aplikacji ani danych osoby.
+  async function kolejny(){
+    while(lista.length){
+      const [f,hash]=lista.pop()
+      const r=await pobierz('/alpha/v/'+m.build+f)
+      if(r.status!==200||!r.headers.get('content-type')?.includes(f.endsWith('.css')?'text/css':'javascript'))throw Error('Brak składnika wydania.')
+      const digest=await crypto.subtle.digest('SHA-256',await r.arrayBuffer())
+      if(Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')!==hash)
+        throw Error('Pliki pochodzą z różnych wydań.')
+    }
+  }
+  await Promise.all(Array.from({length:5},kolejny))
+}

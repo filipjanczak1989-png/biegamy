@@ -468,14 +468,33 @@ function lista(p,nazwa,opcje,v){
 }
 // Odczyty całego zespołu i odpowiedzi Wiesława. Pierwszy po starcie serwera liczy wszystko od nowa, więc na wolnym komputerze trwa kilka sekund.
 const DLUGIE=new Set(['porannyBrief','panelTrenera','kalendarzZespolu','zestawienieZespolu','czeslawStart','czeslaw','czeslawPodpowiedzi'])
+const mobilneAPI=globalThis.document?.querySelector?.('meta[name="one-alpha"]')?.dataset.api
+let trwaAPI=0
+if(mobilneAPI)addEventListener('one-przed-aktualizacja',e=>{
+  if(trwaAPI||blokada||schowek||zmieniono()||wRuchu()||czyWorld(root.dataset.ekran))e.preventDefault()
+})
 async function api(typ,q){
+  if(!mobilneAPI)return wywolajOne(typ,q)
+  trwaAPI++
+  const zapis=/^(zapisz|dodaj|usun|zmien|wyslij|potwierdz|edytuj|ustaw|przenies)/.test(typ)
+  const wynik=detail=>dispatchEvent(new CustomEvent('one-alpha-wynik',{detail}))
+  try{
+    const r=await wywolajOne(typ,q)
+    if(zapis)wynik('potwierdzono')
+    return r
+  }catch(e){
+    if(zapis||['401','409','426'].includes(e.message)||!Number(e.message))wynik(e.message)
+    throw e
+  }finally{trwaAPI--}
+}
+async function wywolajOne(typ,q){
   if(lokalny){
     const {lokalnie}=await import('./lokalnie.mjs')
     return lokalnie(typ,q)
   }
   const start={sesja,rewizja,generacja}
   const foto=typ==='wyslijZdjecie'||typ==='heritage'&&q?.typ==='dodajFoto'||typ==='studioOs'&&['logo','zapiszScenariusz','dodajZdjecie','opublikujDokument','importProbny','zapiszMape','dopiszWejscia','zapiszPlanSily','kreatorKlubu'].includes(q?.typ)
-  const r=await fetch(foto?'/v1/foto':'/v1',{signal:AbortSignal.timeout(foto?12000:DLUGIE.has(typ)?25000:4500),method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({typ,q,sesja,rewizja})})
+  const r=await fetch(foto?'/v1/foto':'/v1',{signal:AbortSignal.timeout(foto?12000:DLUGIE.has(typ)?25000:4500),method:'POST',headers:{'Content-Type':'application/json',...(mobilneAPI?{'X-One-API':mobilneAPI}:{})},body:JSON.stringify({typ,q,sesja,rewizja})})
   // Odmowa może przyjść z automatycznego zapisu przed kontrolą okresową.
   // Nie zamykaj nowego konta po spóźnionej odpowiedzi z poprzedniej sesji.
   if(r.status===401&&start.sesja===sesja&&start.generacja===generacja&&!blokada&&czyWorld(root.dataset.ekran)){

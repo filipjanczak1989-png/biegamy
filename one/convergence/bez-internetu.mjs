@@ -3,7 +3,9 @@
 // Zapisujemy rodzaj treningu, dystans albo czas, odcinki i to, że trening jest zrobiony. Nic więcej: bez wyników, ocen, pomiarów, wiadomości
 // i słów trenera. Zasady: PWA.md.
 const KLUCZ='one-plan-bez-internetu',DOBA=86400000,DNI=14,SWIEZY=60000,LIMIT=60000
-const magazyn=()=>{try{return localStorage}catch{return null}}
+const magazyn=()=>{try{
+  if(globalThis.document?.documentElement?.hasAttribute?.('data-alpha-offline')||globalThis.document?.querySelector?.('meta[name=one-alpha]'))return null
+  return localStorage}catch{return null}}
 function odczyt(){
   try{
     const w=JSON.parse(magazyn()?.getItem(KLUCZ))
