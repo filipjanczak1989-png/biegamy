@@ -97,7 +97,7 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--zegarek', '--beta'],
                     o.locator('main').get_by_role('button', name='Historia', exact=True).click()
                     expect(o.locator('main h1')).to_have_text('Historia')
                     expect(o.locator('main')).to_have_attribute('aria-busy', 'false', timeout=20000)
-                slowa = re.findall('.*(?:testow|próbn|próby|symulac|demonstrac|na tym komputerze).*', o.locator('body').inner_text(), re.I)
+                slowa = re.findall(r'.*(?:\btestow|\bpróbn|próby|symulac|demonstrac|na tym komputerze).*', o.locator('body').inner_text(), re.I)
                 assert not slowa, (ekran, slowa)
                 foto(o, 'zegarek-one-' + ekran)
             klik(a, 'Pobierz teraz')

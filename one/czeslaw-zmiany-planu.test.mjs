@@ -44,6 +44,42 @@ test('trener: skrócenie, wydłużenie, zamiana i usunięcie powstają jako prop
   assert.deepEqual(await plan(),PLAN,'jedenaście propozycji i ani jednej zmiany w planie')
 })
 
+// „Skróć długi bieg 3 stycznia” skracało najbliższy długi bieg, bo daty słowami Wiesław nie rozumiał i pomijał ją bez słowa.
+test('data w prośbie znaczy ten dzień, także „3 stycznia” i „3.01”, a dnia, którego nie rozumie, Wiesław nie pomija, tylko pyta',async t=>{
+  const {s,piotr,pytaj,plan}=await pokoj(t)
+  await s.ok('zlecBieg',{cel:'ania',id:null,wersja:4,data:'2027-01-03',typ:'Długi bieg',metry:20000},piotr)
+  await s.ok('zlecBieg',{cel:'ania',id:null,wersja:5,data:'2026-12-31',typ:'Spokojny bieg',metry:9000},piotr)
+  const przed=await plan()
+  for(const kiedy of ['3 stycznia','3 stycznia 2027','3.01','03.01','03.01.2027','3.1.2027','z 3 stycznia','w niedzielę 3 stycznia','w przyszłym tygodniu','w przyszły weekend','w niedzielę za tydzień'])
+    assert.equal(propozycja(await pytaj('Skróć długi bieg '+kiedy+' do 15 km')),'Skrócić w planie zawodnika: Długi bieg z 2027-01-03, z 20 km do 15 km.',kiedy)
+  for(const [tekst,opis] of [
+    ['Skróć długi bieg 27 grudnia do 15 km','Skrócić w planie zawodnika: Długi bieg z 2026-12-27, z 18 km do 15 km.'],
+    ['Skróć długi bieg w tym tygodniu do 15 km','Skrócić w planie zawodnika: Długi bieg z 2026-12-27, z 18 km do 15 km.'],
+    ['Skróć długi bieg do 9.5 km','Skrócić w planie zawodnika: Długi bieg z 2026-12-27, z 18 km do 9,5 km.'],
+    ['Skróć niedzielny długi bieg do 12,50 km','Skrócić w planie zawodnika: Długi bieg z 2026-12-27, z 18 km do 12,5 km.'],
+    ['Skróć długi bieg z 18 km do 15 km','Skrócić w planie zawodnika: Długi bieg z 2026-12-27, z 18 km do 15 km.'],
+    ['Skróć spokojny bieg w przyszłym tygodniu do 6 km','Skrócić w planie zawodnika: Spokojny bieg z 2026-12-31, z 9 km do 6 km.'],
+    ['Usuń długi bieg 3.01','Usunąć z planu zawodnika: Długi bieg z 2027-01-03.'],
+    ['Usuń trening w sylwestra','Usunąć z planu zawodnika: Spokojny bieg z 2026-12-31.'],
+    ['Przesuń długi bieg z 3 stycznia na 2.01','Przesunąć w planie zawodnika: Długi bieg z 2027-01-03 na 2027-01-02.'],
+    ['Zamień trening na spokojny bieg 8 km w niedzielę','Zamienić w planie zawodnika: Długi bieg z 2026-12-27 na Spokojny bieg 8 km.'],
+    ['Zamień 29 grudnia z 3 stycznia','Zamienić dniami w planie zawodnika: Interwały z 2026-12-29 i Długi bieg z 2027-01-03.'],
+    ['Zamień długi bieg z 3 stycznia z interwałami z wtorku','Zamienić dniami w planie zawodnika: Długi bieg z 2027-01-03 i Interwały z 2026-12-29.'],
+    ['Zamień trening z wtorku z treningiem z niedzieli','Zamienić dniami w planie zawodnika: Interwały z 2026-12-29 i Długi bieg z 2026-12-27.'],
+    ['Przesuń trening z jutra na sobotę','Przesunąć w planie zawodnika: Spokojny bieg z 2026-12-24 na 2026-12-26.'],
+    ['Zleć spokojny bieg 8 km 30.12','Dodać zawodnikowi do planu: Spokojny bieg, 8 km, 2026-12-30.']])
+    assert.equal(propozycja(await pytaj(tekst)),opis,tekst)
+  for(const [tekst,wzor] of [['Skróć długi bieg 31 lutego do 15 km',/o który dzień chodzi/],['Usuń długi bieg 31.02',/o który dzień chodzi/],['Skróć długi bieg 3.1 do 15 km',/o który dzień chodzi/],['Usuń długi bieg w styczniu',/o który dzień chodzi/],['Skróć drugi długi bieg do 10 km',/o który dzień chodzi/],
+    ['Skróć długi bieg w sobotę 3 stycznia do 15 km',/to niedziela, a nie sobota/],['Przesuń interwały na sobotę 3 stycznia',/to niedziela, a nie sobota/],['Usuń trening we wtorek i w czwartek',/jedną zmianę naraz/],['Usuń wszystkie interwały',/jedną zmianę naraz/],['Usuń interwały i długi bieg',/jedną zmianę naraz/],
+    ['Zleć spokojny bieg 8 km w piątek i w sobotę',/jedną zmianę naraz/],['Zleć interwały 5 x 1 km w piątek',/potrzebuję jeszcze: dystans/],['Usuń interwały 30-go',/o który dzień chodzi/],['Zamień długi bieg z 3 stycznia',/który trening ma być drugi/]]){
+    const w=await pytaj(tekst)
+    assert.equal(w.propozycja,undefined,tekst)
+    assert.match(czesc(w,'uwaga')[0]??'',wzor,tekst)
+  }
+  assert.match((await pytaj('Skróć interwały w tym tygodniu do 5 km')).tresc,/Od 2026-12-21 do 2026-12-27 nie widzę w planie treningu: Interwały/)
+  assert.deepEqual(await plan(),przed)
+})
+
 test('zatwierdzona zmiana jest dokładnie tą, którą trener przeczytał: opis, pora i struktura jadą z treningiem, a zawodniczka widzi ją w planie',async t=>{
   const {x,s,pytaj,plan,tak}=await pokoj(t)
   assert.equal((await tak(await pytaj('Skróć jutrzejszy bieg do 5 km'))).s,200)

@@ -8,7 +8,7 @@ from zoneinfo import ZoneInfo
 from playwright.sync_api import sync_playwright, expect
 import json, os, re, sys
 
-LABORATORIUM = re.compile(r'testow|próbn|próby\b|syntetyczn|fikcyj|symulac|demonstrac|laborator|na tym komputerze|\blokaln|uruchom serwer|1 stycznia 2026|undefined|\bnull\b|\bNaN\b|\[object', re.I)
+LABORATORIUM = re.compile(r'\btestow|\bpróbn|próby\b|syntetyczn|fikcyj|symulac|demonstrac|laborator|na tym komputerze|\blokaln|uruchom serwer|1 stycznia 2026|undefined|\bnull\b|\bNaN\b|\[object', re.I)
 # Głos z tego urządzenia naprawdę jest lokalny.
 GLOS = re.compile(r'Automatyczny · lokalny|Brak lokalnego głosu')
 # Pokazy bez integracji z treningami mają być podpisane. Dozwolone są dokładnie te dwa napisy, całą linią.

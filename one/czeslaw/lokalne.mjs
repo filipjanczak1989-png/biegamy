@@ -57,14 +57,14 @@ const NAZWY_DNI=['niedziela','poniedziałek','wtorek','środa','czwartek','piąt
 const PRZYSZLY=/przyszl|nastepn|kolejn/,MINIONY=/\b(byl|mial|zrobil|pobieg|biegal|biegl|wykonal|trenowal|poszl|poszedl|minion|ubiegl|zeszl)/
 const TYDZIEN_DALEJ=/(przyszl|nastepn|kolejn)\w* (tydzien|tygodni)/,PLAN_TYGODNIA=/\b(plan|co mam?).*\b(tydzien|tygodni)|\b(tydzien|tygodni)\w* .*\bplan/
 const MIESIACE=['stycznia','lutego','marca','kwietnia','maja','czerwca','lipca','sierpnia','wrzesnia','pazdziernika','listopada','grudnia']
-const DATA=new RegExp('\\b(\\d{1,2})\\.? ('+MIESIACE.join('|')+')')
+const DATA=new RegExp('\\b(\\d{1,2})\\.? ('+MIESIACE.join('|')+')(?: (20\\d{2}))?')
 const DZIEN_W_PYTANIU='jutr|poniedzial|wtor|srod|czwart|piat(?=ek|ku|ki|kow)|sobot|niedziel|'+DATA.source
-// „31 grudnia” bez roku to najbliższa taka data.
+// „31 grudnia” bez roku to najbliższa taka data. Dnia, którego nie ma w kalendarzu, nikt nie zgaduje.
 export function dataSlowami(t,dzis){
-  const [,dd,mm]=t.match(DATA)??[]
+  const [,dd,mm,rok]=t.match(DATA)??[]
   if(!dd)return null
   const koniec='-'+String(MIESIACE.indexOf(mm)+1).padStart(2,'0')+'-'+dd.padStart(2,'0')
-  return [-1,0,1].map(o=>+dzis.slice(0,4)+o+koniec).filter(d=>new Date(d+'T12:00:00Z').toJSON()?.slice(0,10)===d).sort((a,b)=>Math.abs(dni(dzis,a))-Math.abs(dni(dzis,b)))[0]??null
+  return (rok?[rok]:[-1,0,1].map(o=>+dzis.slice(0,4)+o)).map(r=>r+koniec).filter(d=>new Date(d+'T12:00:00Z').toJSON()?.slice(0,10)===d).sort((a,b)=>Math.abs(dni(dzis,a))-Math.abs(dni(dzis,b)))[0]??null
 }
 // Dzień, o który pyta człowiek. Nazwa dnia znaczy najbliższy taki dzień, chyba że pytanie jest o coś, co już było.
 export function dzienPytania(p,t){

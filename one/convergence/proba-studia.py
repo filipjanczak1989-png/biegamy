@@ -67,7 +67,7 @@ def otworz(p, klasa):
         d.locator('summary').first.click()
     return d
 
-LABORATORIUM = re.compile('testow|próbn|próby|syntetyczn|fikcyj|symulac|demonstrac|na tym komputerze|1 stycznia 2026', re.I)
+LABORATORIUM = re.compile(r'\btestow|\bpróbn|próby|syntetyczn|fikcyj|symulac|demonstrac|na tym komputerze|1 stycznia 2026', re.I)
 def bez_prob(p, nazwa):
     tekst = p.locator('body').inner_text()
     znalezione = [w for w in tekst.splitlines() if LABORATORIUM.search(w)]

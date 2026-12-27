@@ -45,6 +45,9 @@ test('Wiesław rozumie odpowiedź na własne pytanie: miejscami, oba, nie i samo
     assert.match(w.tresc,/^Dobrze, zostaje po staremu\./,q)
     assert.equal(w.propozycja,undefined)
   }
+  // Trening nazwany po imieniu to ten trening, a nie dzisiejszy, i dzień, którego nie da się odczytać, nie zamienia się w dzisiejszy.
+  assert.match((await rozmowa('Przesuń długi bieg na jutro')).propozycja.opis,/^Przesunąć trening Długi bieg z 2026-12-27 na 2026-12-24/)
+  assert.match((await rozmowa('Przesuń trening z 31.02 na jutro')).tresc,/o który dzień chodzi/)
   // Na pytanie „to czy tamto” samo „tak” niczego nie wybiera.
   const tak=await rozmowa('Co mam dziś w planie?','A mogę to zrobić jutro?','tak')
   assert.match(tak.tresc,/^Jasne, tylko którą wersję: zamieniamy je miejscami czy robisz oba jutro\?$/)

@@ -596,7 +596,8 @@ def historia(b, serwer):
     klik(t, 'Zapytaj Wiesława o zawodnika')
     odp = pytaj(t, 'Przeanalizuj ostatni bieg')
     assert '6,2 km' in odp and '34:00' in odp, odp
-    dlugi = next(j for j in plan_osoby(a) if j['typ'] == 'Długi bieg' and j['stan'] == 'zaplanowany')
+    # Długi bieg, który dopiero przed nią. W niedzielę stoi w planie także dziś, a dzisiejszy bieg Ani po skróceniu planu już by go wypełnił.
+    dlugi = next(j for j in plan_osoby(a) if j['typ'] == 'Długi bieg' and j['stan'] == 'zaplanowany' and j['data'] > str(teraz.date()))
     cel = 9500 if dlugi['metry'] != 9500 else 9000
     slowa = str(cel / 1000).replace('.', ',')
     slowa = slowa.removesuffix(',0')
@@ -616,7 +617,8 @@ def historia(b, serwer):
     po = next(j for j in plan_osoby(a) if j['id'] == dlugi['id'])
     assert (po['metry'], po['data'], po['typ']) == (cel, dlugi['data'], 'Długi bieg'), po
     otworz(a, 'Wiesław')
-    odp = pytaj(a, 'Kiedy mam długi bieg?')
+    pytanie = 'Co mam w planie ' + str(kiedy.day) + ' ' + ('stycznia lutego marca kwietnia maja czerwca lipca sierpnia września października listopada grudnia'.split()[kiedy.month - 1]) + '?'
+    odp = pytaj(a, pytanie)
     assert slowa + ' km' in odp, odp
     krok('13-15', 'trener widzi trening, zmiana zatwierdzona i jest w planie Ani:', dlugi['metry'], '->', cel, 'm')
 
@@ -684,7 +686,7 @@ def historia(b, serwer):
         assert przed[k] == po[k], ('po restarcie inne: ' + k, przed[k], po[k])
     assert po_tydzien == przed_tydzien, 'tydzień po restarcie'
     otworz(a, 'Wiesław')
-    expect(a.locator('main')).to_contain_text('Kiedy mam długi bieg?')
+    expect(a.locator('main')).to_contain_text(pytanie)
     o_grze = pytaj(a, 'Jak mi poszło w World?')
     assert '800 m wirtualnie' in o_grze and str(punkty) in o_grze, o_grze
     krok('18', 'po nagłym końcu i nowym starcie wszystko jest takie samo ·', len(przed), 'zestawień')
