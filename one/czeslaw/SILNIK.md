@@ -344,7 +344,7 @@ Kolejność w `zapytaj` po etapie 7:
    `prosba` pojawia się, gdy Wiesław pyta, czego brakuje, albo gdy właśnie przygotował propozycję, i żyje jedną wiadomość.
 7. „Ok”, „tak”, „nie”, „rozumiem”, „haha” (`odzew.mjs`) odpowiadają na końcu, gdy żadna reguła nie miała nic do powiedzenia. „Powtórz” zadaje
    jeszcze raz pytanie tematu albo dnia planu, nigdy po odpowiedzi o zdrowiu ani po propozycji.
-8. Pierwsze minuty (`poczatek.mjs`): tempo na dany dzień, ostatni bieg, „przebiegłam dziś 5 km” i własny karnet stoją na początku `wprost.mjs`,
+8. Pierwsze minuty (`poczatek.mjs`): pierwszy dzień bez planu, tempo na dany dzień, ostatni bieg, „przebiegłam dziś 5 km” i własny karnet stoją na początku `wprost.mjs`,
    bo reguły planu łapały je za jedno słowo. `gdzieJest` wchodzi na samym końcu, zamiast „nie wiem”, i wskazuje ekran z menu.
    `poRoli` (`jezyk.mjs`) zmienia kilka zdań, które u trenera i na recepcji znaczą co innego niż u zawodnika.
 

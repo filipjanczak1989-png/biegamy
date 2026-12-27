@@ -1,7 +1,7 @@
 // Pierwsze minuty rozmowy: pytania, od których zaczyna każdy. „W jakim tempie mam dziś biec?”, „Która godzina?”, „Gdzie są moje odznaki?”.
 // Pierwsza część odpowiada z danych i pyta ją wprost.mjs. Druga wchodzi na samym końcu, gdy żadna reguła nie ma odpowiedzi:
 // zamiast „Tego nie wiem z danych” człowiek dowiaduje się, na którym ekranie to jest.
-import {czas,naDzien,opisWpisu,poNiedzieli,tydzienZ,wDniu,dzienPytania} from './lokalne.mjs'
+import {km,czas,naDzien,opisWpisu,przesun,poNiedzieli,tydzienZ,wDniu,dzienPytania} from './lokalne.mjs'
 
 const lok=tresc=>({tresc,zrodlo:'lokalna'}),slowa=t=>t.match(/[a-z0-9]+/g)??[]
 const wszystkie=(s,zbior)=>s.length>0&&s.every(x=>zbior.has(x))
@@ -41,6 +41,19 @@ export async function ostatniBieg(t,daj){
   if(!/\bkiedy\b.*\b(?:ostatnio|ostatni raz)\b.*\b(?:bieg|pobieg)|\bkiedy\b.*\bostatni bieg\b/.test(t))return null
   const l=(await daj('ostatnie-treningi'))?.treningi,b=Array.isArray(l)?l.find(x=>x.grupa==='bieg'):null
   return !Array.isArray(l)?null:lok(b?'Ostatni bieg: '+b.dzien+', '+opisWpisu(b)+'.':l.length?'W ostatnich wpisach dziennika nie ma biegu.':'W dzienniku nie ma jeszcze żadnego treningu.')
+}
+
+// Pierwszy dzień: „jestem nowa”, „od czego zacząć?”, „nie mam planu”. Odpowiedź zależy od tego, czy plan już jest.
+const NOWA_OSOBA=/\b(?:od czego|jak) (?:mam |moge |najlepiej )?zacz(?:ac|ynac)\b(?! (?:biega|trenowa))|\bjestem (?:tu |tutaj )?(?:now[ya]|pierwszy raz)\b|\bpierwszy raz (?:tu|tutaj|w one)\b/
+const BEZ_PLANU=/^(?:(?:a|no|hej|ale) )*(?:nie mam (?:jeszcze |zadnego )?planu|chce (?:miec |jakis |nowy )?plan|(?:dlaczego|czemu) nie mam planu|skad (?:wziac|mam wziac) plan|jak dostac plan)\W*$/
+export async function pierwszyDzien(t,daj){
+  const nowa=NOWA_OSOBA.test(t)
+  if(!nowa&&!BEZ_PLANU.test(t))return null
+  const p=await daj('plan-tygodnia')
+  if(!p?.jednostki)return null
+  const j=[...p.jednostki,...((await daj('plan-dalej'))?.jednostki??[])].filter(j=>j.data>=p.dzis&&!['odpoczynek','wykonany','niewykonany'].includes(j.stan)).sort((a,b)=>a.data<b.data?-1:1)[0]
+  const plan=j?'Najbliższy trening w planie: '+(j.data===p.dzis?'dziś':j.data===przesun(p.dzis,1)?'jutro':slownie(j.data))+', '+j.typ+(j.metry?' '+km(j.metry):j.minuty?' '+j.minuty+' min':'')+'.':'W planie nic jeszcze nie ma. Ułoży go trener albo Ty, w „Generator planu”. Pojedynczy trening przygotuję ja, na przykład: „Dodaj spokojny bieg 5 km jutro”.'
+  return lok(nowa?'Zacznijmy od planu. '+plan+' Zegarek połączysz w „Moje konto”, „Zegarek”, a bieg bez zegarka wpiszesz w „Dziennik treningów”.':plan)
 }
 
 // „Przebiegłam dziś 5 km” to wiadomość, a nie pytanie o plan. Jeśli bieg już jest w dzienniku, Wiesław go zna. Jeśli nie, wpisuje go osoba.
