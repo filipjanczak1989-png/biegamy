@@ -6,7 +6,7 @@ import {samWzorce} from './wzorce-usterek.mjs'
 
 // Celowe usterki Wiesława: co mówi, gdy ktoś zgłasza objaw, czego nie zdradza na wspólnym ekranie, czy odpowiada na to pytanie, które padło,
 // i czy umie nie żartować. Każdą musi wykryć nazwany test. Czwarty element wskazuje plik testów uruchamiany najpierw.
-const O='czeslaw-objawy.test.mjs',E='czeslaw-egzamin.test.mjs',W='wieslaw.test.mjs',P='postac.test.mjs',H='czeslaw-http.test.mjs',T='trasa.test.mjs',K='czeslaw-kontrakty.test.mjs',J='czeslaw-jezyk.test.mjs',C='czeslaw.test.mjs',D='czeslaw-dzialania.test.mjs',E2='czeslaw-egzamin2.test.mjs',Z='czeslaw-kryzys.test.mjs',TR='czeslaw-trening.test.mjs',ZP='czeslaw-zmiany-planu.test.mjs',OP='operacje-planu.test.mjs',OS='czeslaw-osoby.test.mjs',CO='czeslaw-codziennie.test.mjs',PP='paczka-postaci.test.mjs',WA='czeslaw-wariant.test.mjs',WI='czeslaw-wiedza.test.mjs',F='fundament.test.mjs'
+const O='czeslaw-objawy.test.mjs',E='czeslaw-egzamin.test.mjs',W='wieslaw.test.mjs',P='postac.test.mjs',H='czeslaw-http.test.mjs',T='trasa.test.mjs',K='czeslaw-kontrakty.test.mjs',J='czeslaw-jezyk.test.mjs',C='czeslaw.test.mjs',D='czeslaw-dzialania.test.mjs',E2='czeslaw-egzamin2.test.mjs',Z='czeslaw-kryzys.test.mjs',TR='czeslaw-trening.test.mjs',ZP='czeslaw-zmiany-planu.test.mjs',OP='operacje-planu.test.mjs',OS='czeslaw-osoby.test.mjs',CO='czeslaw-codziennie.test.mjs',PP='paczka-postaci.test.mjs',WA='czeslaw-wariant.test.mjs',WI='czeslaw-wiedza.test.mjs',F='fundament.test.mjs',DO='czeslaw-dokonczenie.test.mjs'
 const lista=[
   // Ktoś pisze, że nie chce żyć: telefon do ludzi przed wszystkim innym, bez śladu w historii, z zatroskaną twarzą.
   ["czeslaw/silnik.mjs","      const zycie=kryzys(q.tekst,k.rola!=='zawodnik')\n","      const zycie=null\n",Z],
@@ -203,7 +203,7 @@ const lista=[
   ["czeslaw/dzialania.mjs","/\\bweekend/.test(t)?[przesun(od,5),przesun(od,6)]:","",ZP],
   ["czeslaw/dzialania.mjs","nazwane.length>1||","",D],
   ["czeslaw/dzialania.mjs","new Set(l).size>1||","",D],
-  ["czeslaw/dzialania.mjs","  if(l[0]&&nazwane.length&&nazwane[0]!==nrDnia(l[0]))return","  if(false)return",D],
+  ["czeslaw/dzialania.mjs","  if(l[0]&&nazwane.length&&nazwane[0]!==nrDnia(l[0])){","  if(false){",D],
   ["czeslaw/dzialania.mjs","&&SLAD.test(t)?","&&false?",D],
   ["czeslaw/dzialania.mjs","||KILKA.test(t))",")",D],
   ["czeslaw/dzialania.mjs","  if(pytanie)return pytanie\n  // „Interwały i długi bieg”","  // „Interwały i długi bieg”",ZP],
@@ -222,12 +222,27 @@ const lista=[
   ["czeslaw/dzialania.mjs","const nazwaZTekstu=t=>t.replace(DZIEN_W_NAZWIE,' ')","const nazwaZTekstu=t=>t",D],
   ["czeslaw/wprost.mjs","  if(/\\b(dodaj|zaplanuj|wpisz|dopisz)\\w* (mi )?(start|zawod|bieg na|udzial)/.test(t))return null\n","",D],
   ["czeslaw/jezyk.mjs",".replace(SKROT_DNIA,(_,przed,dzien)=>przed+' '+SKROTY[dzien])","",ZP],
-  ["czeslaw/dzialania.mjs","  if(Object.hasOwn(skrot,sam))t=skrot[sam]\n","",ZP]
+  ["czeslaw/dzialania.mjs","  if(Object.hasOwn(skrot,sam))t=skrot[sam]\n","",ZP],
+  // Dokończenie prośby: odpowiedź na pytanie Wiesława, i tylko ona, przez jedną następną wiadomość.
+  ["czeslaw/dzialania.mjs","  if(!dokancza(t))return null\n","",DO],
+  ["czeslaw/dzialania.mjs","jest?[bezDnia(prosba.kanon)+' '+liczba]:","",DO],
+  ["czeslaw/dzialania.mjs","rodzajZ(t)?[prosba.kanon.replace(BEZ_RODZAJU,' ')+' '+t]:[]","[]",DO],
+  ["czeslaw/wariant.mjs","rozm.zKontekstu===true&&!rozm.prosba&&","rozm.zKontekstu===true&&",DO],
+  ["czeslaw/dzialania.mjs","const wybrany=prosba.dwaDni&&","const wybrany=false&&",DO],
+  ["czeslaw/dzialania.mjs",":prosba.skad&&dokad!==undefined?",":false?",DO],
+  ["czeslaw/dzialania.mjs","?t.trim()+' km':t)","?t:t)",DO],
+  ["czeslaw/dzialania.mjs","&&w.brak[0].tekst!==prosba.tekst)","&&true)",DO],
+  ["czeslaw/silnik.mjs","        if(w.prosba)stan.prosba=w.prosba\n","        stan.prosba=w.prosba??przed?.prosba\n",DO],
+  ["czeslaw/silnik.mjs","stan?.prosba?.dzis===dzis&&","stan?.prosba&&",DO],
+  ["czeslaw/silnik.mjs","const prosba=osobiste&&","const prosba=",DO],
+  ["czeslaw/silnik.mjs","(czeka||dalejOTejOsobie(mowa))","dalejOTejOsobie(mowa)",DO],
+  ["czeslaw/silnik.mjs","tekst:!czeka&&pytanie.replace(","tekst:pytanie.replace(",DO],
+  ["czeslaw/rozmowa.mjs","|\\d{1,2} (?:stycznia|lutego","|X\\d{1,2} (?:stycznia|lutego",WA]
 ]
 // Poza listą: „powierzchnia==='one'” przy karcie w czeslaw-most.mjs. Przymiarka i tak powstaje tylko w tym oknie, więc to druga linia, której sama próba nie rozróżni.
 // Poza listą: „!prosto” przy rozpoznawaniu działań. O pierwszeństwie rozstrzyga kolejność odpowiedzi, a ten warunek tylko oszczędza odczyty.
 samWzorce(lista.map(([plik,z])=>[new URL(plik,import.meta.url),z]))
-const testy=[O,E,W,P,H,T,K,J,C,D,E2,TR,ZP,OP,OS,CO,PP,WA,WI,F],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
+const testy=[O,E,W,P,H,T,K,J,C,D,E2,TR,ZP,OP,OS,CO,PP,WA,WI,F,DO],adresTestu=n=>fileURLToPath(new URL(n,import.meta.url))
 const [od,po]=/^\d+-\d+$/.test(process.argv[2]??'')?process.argv[2].split('-').map(Number):[1,Infinity],wybrane=lista.slice(od-1,po===Infinity?undefined:po)
 for(const n of testy)if(!(await przebieg([adresTestu(n)])).czysty)throw Error('Test nie przechodzi na kodzie bez mutacji: '+n)
 let przezyly=0

@@ -73,7 +73,7 @@ test('data w prośbie znaczy ten dzień, także „3 stycznia” i „3.01”, a
     ['Zleć spokojny bieg 8 km 30.12','Dodać zawodnikowi do planu: Spokojny bieg, 8 km, 2026-12-30.']])
     assert.equal(propozycja(await pytaj(tekst)),opis,tekst)
   for(const [tekst,wzor] of [['Skróć długi bieg 31 lutego do 15 km',/o który dzień chodzi/],['Usuń długi bieg 31.02',/o który dzień chodzi/],['Skróć długi bieg 3.1 do 15 km',/o który dzień chodzi/],['Usuń długi bieg w styczniu',/o który dzień chodzi/],['Skróć drugi długi bieg do 10 km',/o który dzień chodzi/],
-    ['Skróć długi bieg w sobotę 3 stycznia do 15 km',/to niedziela, a nie sobota/],['Przesuń interwały na sobotę 3 stycznia',/to niedziela, a nie sobota/],['Usuń trening we wtorek i w czwartek',/jedną zmianę naraz/],['Usuń wszystkie interwały',/jedną zmianę naraz/],['Usuń interwały i długi bieg',/jedną zmianę naraz/],
+    ['Skróć długi bieg w sobotę 3 stycznia do 15 km',/to niedziela, a sobota wypada 2027-01-02/],['Przesuń interwały na sobotę 3 stycznia',/to niedziela, a sobota wypada 2027-01-02/],['Usuń trening we wtorek i w czwartek',/jedną zmianę naraz/],['Usuń wszystkie interwały',/jedną zmianę naraz/],['Usuń interwały i długi bieg',/jedną zmianę naraz/],
     ['Zleć spokojny bieg 8 km w piątek i w sobotę',/jedną zmianę naraz/],['Zleć interwały 5 x 1 km w piątek',/potrzebuję jeszcze: dystans/],['Usuń interwały 30-go',/o który dzień chodzi/],['Zamień długi bieg z 3 stycznia',/który trening ma być drugi/]]){
     const w=await pytaj(tekst)
     assert.equal(w.propozycja,undefined,tekst)
