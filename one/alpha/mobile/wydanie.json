@@ -1,6 +1,6 @@
 {
   "schema": 1, "channel": "personal-alpha", "approved": true,
-  "version": "1.0.0", "sequence": 1, "api": 1, "minClient": 1, "maxClient": 1,
+  "version": "1.0.1", "sequence": 2, "api": 1, "minClient": 1, "maxClient": 1,
   "database": {"read": "director-iii", "write": "director-iii", "migration": "none"},
-  "changes": ["Test Git A · zabezpieczenie importów Wiesława i żywienia.", "Szyfrowana kopia wpisu na tym urządzeniu."]
+  "changes": ["Test Git B · pasek postępu weryfikacji.", "Licznik sprawdzonych plików i osobny komunikat przed przejściem."]
 }

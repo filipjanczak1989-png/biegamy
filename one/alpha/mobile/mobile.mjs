@@ -8,6 +8,7 @@ const panel=document.createElement('details')
 panel.id='one-mobile'
 panel.innerHTML=`<summary><span>BiegaMy · ${current.version}</span><b>Aktualizacje</b></summary>
 <div><strong role="status"></strong><p id="a-data"></p><p id="a-wersje"></p><ul></ul>
+<div id="a-postep" hidden><label>Sprawdzanie plików <span></span><progress></progress></label></div>
 <div class="a-actions"><button type="button" class="glowny" hidden>Aktualizuj</button>
 <button type="button">Sprawdź teraz</button><button type="button">Później</button></div>
 <p id="a-install"></p><button id="a-add" type="button" hidden>Zainstaluj BiegaMy</button>
@@ -120,13 +121,24 @@ async function kontrola(reczna=false){
 apply.onclick=async()=>{
   if(wgrywam||sprawdzam||!oferta)return
   const m=oferta
+  const pasek=el('#a-postep'),licznik=el('#a-postep span'),postep=el('progress')
+  let aktywny=true
   wgrywam=true;blokuj(true)
   try{
     bezpiecznie()
     const przed=ryzyko
     if(przed&&!confirm(przed+' Czy po sprawdzeniu chcesz przeładować tę kartę?'))return
     info('Sprawdzam pliki wydania '+m.version+'…')
-    await zweryfikuj(m,pobierz)
+    pasek.hidden=false
+    postep.max=Object.keys(m.files).length
+    postep.value=0
+    licznik.textContent='0 / '+postep.max
+    await zweryfikuj(m,pobierz,(n,ile)=>{
+      if(!aktywny)return
+      postep.value=n
+      licznik.textContent=n+' / '+ile
+    })
+    info('Pliki zgodne. Sprawdzam stronę i stan pracy…')
     // Nie zapisujemy dokumentu. Stary HTML, nawet przy poprawnych JS/CSS, blokuje przejście.
     const html=await pobierz(location.pathname==='/genesis'?'/genesis':'/')
     const tekst=await html.text()
@@ -139,7 +151,7 @@ apply.onclick=async()=>{
     sessionStorage.setItem('one-alpha-cel',m.build)
     location.reload()
   }catch(e){info(komunikat(e))}
-  finally{wgrywam=false;blokuj(false)}
+  finally{aktywny=false;pasek.hidden=true;wgrywam=false;blokuj(false)}
 }
 check.onclick=()=>kontrola(true)
 later.onclick=()=>{odlozona=oferta?.build;panel.open=false}

@@ -35,8 +35,9 @@ export function sprawdz(m,current){
     throw Error('Brak zatwierdzenia powrotu do wcześniejszej wersji.')
   return {...dane,build:m.build,files:m.files}
 }
-export async function zweryfikuj(m,pobierz){
-  const lista=Object.entries(m.files)
+export async function zweryfikuj(m,pobierz,postep=()=>{}){
+  const lista=Object.entries(m.files),ile=lista.length
+  let gotowe=0
   // Ograniczony równoległy odczyt. Pamięć podręczna nie dostaje aplikacji ani danych osoby.
   async function kolejny(){
     while(lista.length){
@@ -46,6 +47,7 @@ export async function zweryfikuj(m,pobierz){
       const digest=await crypto.subtle.digest('SHA-256',await r.arrayBuffer())
       if(Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')!==hash)
         throw Error('Pliki pochodzą z różnych wydań.')
+      postep(++gotowe,ile)
     }
   }
   await Promise.all(Array.from({length:5},kolejny))
