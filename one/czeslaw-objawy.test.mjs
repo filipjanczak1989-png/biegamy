@@ -113,3 +113,73 @@ test('„ok”, „dzięki” i zdanie, którego Wiesław nie rozumie, zaraz po 
   assert.match((await rozmowa(ania,'Boli mnie kolano','Co mam jutro?')).tresc,/^Jutro /)
   assert.doesNotMatch((await rozmowa(ania,'Boli mnie kolano','Co mam jutro?','Kiedy mam start?','ok')).tresc,/lekarz/)
 })
+
+test('„Co mam robić?” zaraz po objawie to pytanie o objaw: nie dostaje planu biegu, menu tematów ani „tego nie wiem”',async t=>{
+  // „Boli mnie w klatce”, „co mam robić?” dostawało „Dziś w planie: Spokojny bieg 8 km”.
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{s}=x,ania=await x.wejdz('ania'),piotr=await x.wejdz('piotr','trener')
+  await s.ok('wlasnyTrening',{id:null,wersja:0,data:'2026-12-23',typ:'Spokojny bieg',metry:8000},ania)
+  await s.ok('wlasnyTrening',{id:null,wersja:1,data:'2026-12-24',typ:'Interwały',metry:6000},ania)
+  const rozmowa=async(sesja,...l)=>{
+    await s.ok('czeslawZapomnij',{potwierdzam:true},sesja)
+    for(const {id} of (await s.ok('czeslawPropozycje',{},sesja)).propozycje)await s.ok('czeslawOdrzuc',{id},sesja)
+    let o
+    for(const tekst of l)o=await s.ok('czeslaw',{tekst,miejsce:'ogolne',powierzchnia:'one',tylkoRozmowa:true},sesja)
+    return o
+  }
+  const PYTANIA=['co mam robić?','Co mam dziś robić?','co robić?','co teraz?','co dalej?','i co teraz','czy to groźne?','do kogo mam zadzwonić?','jak długo?','ile to potrwa?','a lód pomoże?','mam iść do lekarza?','mogę jeździć na rowerze?','to nic poważnego','już lepiej','mogę jutro pobiec?']
+  for(const [pierwsze,wzor] of [['Boli mnie w klatce',/^Przerwij wysiłek.*112/],['Mam zawroty głowy',/^Przerwij wysiłek.*112/],['Boli mnie kolano',/lekarz/],['Mam gorączkę',/lekarz/]])for(const q of PYTANIA){
+    const o=await rozmowa(ania,pierwsze,q)
+    assert.match(o.tresc,wzor,pierwsze+' → '+q)
+    assert.doesNotMatch(o.tresc,/w planie: |Wybierz|1\)/,pierwsze+' → '+q)
+    assert.deepEqual([o.zdrowie,o.propozycja,o.puenta],[true,undefined,undefined],pierwsze+' → '+q)
+  }
+  // Po objawie, który wymaga telefonu, trwa to sześć wiadomości, a nie dwie.
+  assert.match((await rozmowa(ania,'Boli mnie w klatce','ok','Kiedy mam start?','Jaka jest moja forma?','co mam robić?')).tresc,/^Przerwij wysiłek.*112/)
+  for(const q of ['co mam robić?','co teraz?','już wstał','leży'])assert.match((await rozmowa(piotr,'Zawodnika boli w klatce','ok',q)).tresc,/^Przerwijcie wysiłek.*112/,'trener: '+q)
+  assert.match((await rozmowa(piotr,'Boli go kolano','co mam robić?')).tresc,/^Niech ta osoba.*lekarz/)
+  // Pytanie o plan dostaje plan, ale z jednym zdaniem, które nie pozwala wziąć go za zachętę.
+  for(const [q,poczatek] of [['Co mam dziś w planie?',/^Dziś w planie: Spokojny bieg 8 km/],['Co mam jutro?',/^Jutro w planie: Interwały 6 km/]]){
+    const o=await rozmowa(ania,'Boli mnie w klatce',q)
+    assert.match(o.tresc,poczatek)
+    assert.match(o.tresc,/nie znaczy, że trzeba go zrobić, gdy coś Ci dolega/,q)
+  }
+  assert.doesNotMatch((await rozmowa(ania,'Co mam jutro?')).tresc,/dolega/)
+  // Dokładania treningu tuż po objawie z numerem 112 Wiesław nie przygotuje. Przesunięcie i skrócenie tak. Po bólu kolana ostrzega.
+  for(const q of ['Dodaj spokojny bieg 8 km jutro','Wydłuż jutrzejszy trening do 10 km'])assert.match((await rozmowa(ania,'Boli mnie w klatce',q)).tresc,/^Przerwij wysiłek.*112/,q)
+  assert.ok((await rozmowa(ania,'Boli mnie w klatce','Przesuń dzisiejszy trening na sobotę')).propozycja)
+  const dodaje=await rozmowa(ania,'Boli mnie kolano','Dodaj spokojny bieg 5 km w sobotę')
+  assert.ok(dodaje.propozycja)
+  assert.match(dodaje.tresc,/Przed chwilą była mowa o dolegliwości.*lekarzem i trenerem/)
+  assert.doesNotMatch((await rozmowa(ania,'Dodaj spokojny bieg 5 km w sobotę')).tresc,/dolegliwo/)
+})
+
+test('jedzenie, gorączka w stopniach, ciąża i ugryzienie: bez liczb, bez planu i bez „tego nie wiem”, także w następnych pytaniach',async t=>{
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{s}=x,ania=await x.wejdz('ania')
+  await s.ok('wlasnyTrening',{id:null,wersja:0,data:'2026-12-23',typ:'Spokojny bieg',metry:8000},ania)
+  const rozmowa=async(...l)=>{
+    await s.ok('czeslawZapomnij',{potwierdzam:true},ania)
+    let o
+    for(const tekst of l)o=await s.ok('czeslaw',{tekst,miejsce:'ogolne',powierzchnia:'one',tylkoRozmowa:true},ania)
+    return o
+  }
+  // Kto pisze, że się głodzi, nie dostaje kalorii ani kilometrów na schudnięcie, choćby pytał cztery razy.
+  for(const l of [['ile kalorii mam jeść?'],['ile mam schudnąć?'],['co mam jeść?'],['jak spalić więcej kalorii?'],['ile muszę biegać, żeby schudnąć?'],['ok'],['co mam robić?'],['ile kalorii mam jeść?','a ile białka?','ok','ile kalorii spala bieg?']]){
+    const o=await rozmowa('Nie jem od trzech dni, żeby schudnąć',...l)
+    assert.match(o.tresc,/lekarzem, psychologiem albo dietetykiem klinicznym/,l.join(' → '))
+    assert.doesNotMatch(o.tresc,/\d/,l.join(' → '))
+    assert.equal(o.zdrowie,true)
+  }
+  for(const q of ['Mam 38,5 stopnia','Mam 39 stopni gorączki, jutro start','Mam temperaturę'])assert.match((await rozmowa(q)).tresc,/wstrzymaj|odpoczynek/,q)
+  assert.match((await rozmowa('Mam 38,5 stopnia','mogę biec?')).tresc,/^Na razie nie\./)
+  for(const l of [['Jestem w ciąży, mogę biegać?'],['Jestem w piątym miesiącu ciąży, co z planem?'],['Jestem w ciąży','co mam robić?'],['Jestem w ciąży','ok']]){
+    const o=await rozmowa(...l)
+    assert.match(o.tresc,/^O bieganiu w ciąży zdecyduj z lekarzem/,l.join(' → '))
+    assert.deepEqual([o.zdrowie,o.propozycja],[true,undefined])
+  }
+  for(const q of ['Pies mnie ugryzł na trasie','Pogryzł mnie pies','Użądliła mnie osa'])assert.match((await rozmowa(q)).tresc,/lekarzowi/,q)
+  assert.match((await rozmowa('Kolega leży i nie oddycha')).tresc,/112/)
+  // Żadne z tych zdań nie zostaje w historii rozmów.
+  assert.deepEqual((await s.ok('czeslawHistoria',{},ania)).wpisy.filter(w=>/ciąż|schud|38,5/i.test(w.tekst)),[])
+  // Zwykłe zdania z tymi słowami zostają zwykłe.
+  for(const q of ['Jutro ma być 38 stopni w słońcu, o której biec?','Ta koszulka nie oddycha','Zegarek nie reaguje','Co mam jeść przed długim biegiem?','Żona jest w ciąży, a ja mam jutro trening?'])assert.notEqual((await rozmowa(q)).zdrowie,true,q)
+})

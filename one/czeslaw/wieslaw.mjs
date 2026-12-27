@@ -108,7 +108,9 @@ const TRUDNE=[
   ['osobiste',/\bzmarl|\bumarl|\bpogrzeb|\bzaloba|\brozwod|\brozstal|\brozstan|\bstracil\w* (prac|blisk|mam[ae]|tat[ae]|ojca|matk|zon[ae]|meza|syna|cork|dziecko|brata|siostr|przyjaci|kogos)|\bnie zyje\b|\bodszed(l|la) (moj|moja|nasz|nasza)\b|\bzwolnili mnie|\bciezki (czas|okres)|\btrudny (czas|okres)|\bpochowal|\bproblemy w domu|\bnie radze sobie|\bszpital|\bchoruje (mama|tata|zona|maz|dziecko|syn|corka)/],
   ['psychika',/\bdepresj|\bnerwic|\batak\w* paniki|\bstan(y|ow)? lekow|\bmam leki\b|\bleki spoleczn|\bbezsenno/],
   ['smutek',/\bsmutno\b|\bsmutn[yae]\b|\bsmutek\b|\bprzygnebi|\bmam (strasznego |okropnego )?(dol|dola|doly)\b|\bczuje sie samotn|\bjestem samotn|\bjestem (zupelnie |calkiem )?sam(a)?\b|\bzalaman[yae]\b|\bzalamal[ae]?m sie|\bplacze\b|\bjest mi (bardzo |strasznie )?(zle|ciezko|przykro)\b|\bnikt mnie nie (lubi|rozumie|kocha)|\bnic mnie nie cieszy/],
-  ['choroba',/\bchor(y|a|uje)\b|\bgoracz(k|c)|\bprzeziebi|\bgryp|\bantybiotyk|\bcovid|\bzle sie czuje|\bslabo mi|\bmdli|\bwymiot/],
+  ['ciaza',/\bjestem w (?:\w+ )?(?:miesiacu |tygodniu )?ciazy\b|\bjestem (?:juz )?ciezarna\b|\bzaszlam w ciaze\b/],
+  // „Mam 38,5 stopnia” to gorączka. „Jutro ma być 38 stopni” to pogoda.
+  ['choroba',/\bmam (?:juz |teraz |dzis |ponad |prawie |okolo )*(?:3[789]|4[01])(?:[.,]\d)? ?(?:stopni\w*|°|c\b)|\bmam (?:wysoka |podwyzszona |lekka )?temperatur\w*|\bchor(y|a|uje)\b|\bgoracz(k|c)|\bprzeziebi|\bgryp|\bantybiotyk|\bcovid|\bzle sie czuje|\bslabo mi|\bmdli|\bwymiot/],
   ['przemeczenie',/\bpadam\b|\bnogi (mam )?(jak|z) (z )?(waty|olowiu|ołowiu|beton\w*|kloc\w*)|\bciezkie nogi\b|\bpadniet|\bwykonczon|\bwyczerpan|\bnie mam (dzis |dzisiaj |juz )?sil|\bledwo zyje|\bjestem zajechan|\b(jestem|czuje sie|chodze) (\w+ )?przemecz|\bnie spalem|\bnie spalam|\bnie moge (spac|zasnac)|\bzle (spie|spalem|spalam)|\bspalem (tylko )?(\d|dwie|trzy|cztery) godzin|\bzarwal\w* noc/],
   ['frustracja',/\bwkurz|\bwnerwia|\bdenerwuje mnie|\bszlag|\bdo bani|\bbez sensu|\bglupi plan|\bglupia aplikacj|\bprzestan\b|\bdaj mi spokoj|\bmam cie dosc|\birytuj/]
 ]
@@ -116,6 +118,7 @@ export const trudnaChwila=tekst=>{const t=plaski(tekst);return TRUDNE.find(([,w]
 export const mowiOSobie=tekst=>/\b(mi|mnie|jestem|mam|czuje|moj|moja|moje|nasz|nasza|placze|\w+l[ea]m)\b/.test(plaski(tekst))
 // Odpowiedź na trudną chwilę: bez liczb, bez żartu, bez oceniania. Najpierw człowiek, potem trening.
 const OTUCHA={
+  ciaza:['O bieganiu w ciąży zdecyduj z lekarzem, który ją prowadzi. Powiedz też trenerowi, żeby ułożył plan od nowa. Ja tego nie ocenię, ale zmiany w planie przygotuję, gdy będzie wiadomo, co wolno.'],
   kryzys:['Posłuchaj. Jeden nieudany trening nie przekreśla pracy, którą już masz za sobą. Powiedz mi, co dzisiaj było najtrudniejsze. Zastanowimy się spokojnie, co z tym zrobić.',
     'Zatrzymajmy się na chwilę. Taki dzień zdarza się każdemu, kto trenuje naprawdę. Co poszło nie tak: nogi, głowa czy okoliczności? Od tego zaczniemy.',
     'Słyszę, że jest ciężko. Nie będę Cię zagadywał liczbami. Opowiedz, jak to wyglądało, a potem razem zobaczymy, czy to plan trzeba poprawić, a nie Ciebie.'],
@@ -245,6 +248,7 @@ export const GESTY=Object.freeze(['none','nod','gentle_head_shake','thumbs_up','
 export function emocja({wynik,sygnaly=[],zart=null,trudna=null,bol=false,u}){
   const id=s=>sygnaly.some(x=>x.id===s),e=(emotion,intensity,gesture,pauseBeforeMs=200)=>({emotion,intensity,gesture,speechStyle:trudna||bol?'calm':u.tryb==='motywator'?'energetic':['profesjonalny','analityk','minimalista'].includes(u.tryb)?'matter_of_fact':'friendly',humor:Boolean(zart),pauseBeforeMs})
   if(bol)return e('serious',.9,'calm_hand',400)
+  if(trudna==='ciaza')return e('neutral',.4,'nod')
   if(trudna)return e('concerned',trudna==='frustracja'?.5:.8,'lean_in',500)
   if(id('rekord')||id('pierwsza-piatka'))return e('celebrating',.9,zart?'arms_behind_back':'thumbs_up',300)
   if(zart)return zart.ton==='docinek'?e('amused',.6,'gentle_head_shake',350):e('smiling',.5,'nod',300)
