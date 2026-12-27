@@ -483,7 +483,7 @@ export async function otworz({scena,pas,api,port,idz}){
     for(const i of [0,2,3,5,6])btn(nav,strony[i][0],()=>render(i))
     nav.append(mobil)
   }else for(const [i,[n]] of strony.entries())btn(nav,n,()=>render(i))
-  el(root,'small',d.archiwum.length?'Próba • One oraz syntetyczne archiwum do listopada 2026. Rekordy i medale tylko z One.':'Próba • wpisy z dziennika One')
+  el(root,'small',d.archiwum.length?'Próba • One oraz syntetyczne archiwum do listopada 2026. Rekordy i medale tylko z One.':'Źródło wyników · Twój dziennik')
   render(0)
  }catch(e){blad(e)}
 }

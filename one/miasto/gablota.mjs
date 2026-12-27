@@ -144,6 +144,11 @@ export function muzeum(root,zdobyte,ile,stan,api){
    return
   }
   const przyciski=el(lewa,'div','','bm-akcje')
+  const pf=root.closest('main')?.pf
+  if(pf?.ostatnieMedale?.ids.has(b.id))btn(przyciski,'Wróć do biegu',()=>{
+    pf.doWpisu={id:pf.ostatnieMedale.wpis}
+    return pf.idz('Dziennik treningów')
+  })
   function przelacz(k,n){
    const f=btn(przyciski,n,()=>{
     if(trwala)return zapisz({op:'wyroznij',pole:f.dataset.zbior,id:b.id,tak:!k.has(b.id)})

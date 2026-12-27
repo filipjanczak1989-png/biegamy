@@ -59,3 +59,10 @@ test('Piątka nad rzeką • jawny wybór, odległość w pełnych metrach',()=>
  }
  assert.equal(zCzasu('1:45:10'),6310)
 })
+
+test('Dzisiaj • po pierwszej jednostce nadal widać drugą',()=>{
+ const trening={stan:'zaplanowany',typ:'Rytmy',minuty:20}
+ const [tytul,opis]=stan([{stan:'wykonany'},trening],{...wpis,dzien:dzis})
+ assert.match(tytul,/6,2 km/)
+ assert.match(opis,/pozostały plan/)
+})

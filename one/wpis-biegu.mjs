@@ -85,6 +85,12 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
             miejsce.prepend(podsumowanie)
             el(podsumowanie,'h2',w.powtorzenie?'Bieg już w dzienniku':'Bieg zapisany')
             el(podsumowanie,'p',new Date(data.value+'T12:00Z').toLocaleDateString('pl-PL')+' · '+km(metry)+' · '+czas(czasBiegu)+' · '+tempo(Math.round(czasBiegu*1000/metry)))
+            przycisk(podsumowanie,'Analiza treningu',()=>idz('Forma i analiza'))
+            const pf=miejsce.closest('main')?.pf
+            if(pf&&w.id&&raport?.nowe?.length&&!w.powtorzenie){
+              pf.ostatnieMedale={ids:new Set(raport.nowe.map(x=>x.b.id)),wpis:'reczny/'+w.id}
+              przycisk(podsumowanie,'Zobacz medale',()=>idz('Odznaki'))
+            }
             przycisk(podsumowanie,'Zobacz plan i wykonanie',()=>idz('Plan i wykonanie'))
             if(document.documentElement.hasAttribute('data-czeslaw'))przycisk(podsumowanie,'Omów bieg z Wiesławem',()=>idz('Wiesław',null,{pytanie:'Podsumuj bieg z '+data.value+' ('+metry+' m, '+czasBiegu+' s).'}))
             przycisk(podsumowanie,'Sprawdź wkład w Miasto Dobra',()=>idz('Miasto Dobra'))

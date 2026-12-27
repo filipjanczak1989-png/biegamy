@@ -28,7 +28,7 @@ const btn=(p,label,run,cls='')=>{
 }
 const rozwin=(p,n)=>{const d=el(p,'details','','pf-more');el(d,'summary',n);return d}
 const cel=e=>{e.tabIndex=-1;e.focus({preventScroll:true});e.scrollIntoView({block:'start'})}
-export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,signal,doJa,k,beta,celZawodnika,dostepTrenera,odprawa,doWorld,generatorPlanu,studio,narzedzia}){
+export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,signal,doJa,k,beta,celZawodnika,dostepTrenera,odprawa,powrotZWorld,doWorld,generatorPlanu,studio,narzedzia}){
  if(signal.aborted||!nav)return
  let dzien,aktywny,ostatni=DOM,wybranyDzien
  const znacznik=document.querySelector('header>span')
@@ -67,7 +67,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    const status=document.querySelector('body>aside')
    const zmiany=new MutationObserver(()=>{
      komunikat.textContent=status.textContent
-     if(komunikat.textContent&&komunikat.textContent!=='Aktualizuję…')okno.scrollTop=0
+     if(komunikat.textContent&&!['Aktualizuję…','Niezapisane zmiany','Zapisywanie…'].includes(komunikat.textContent))okno.scrollTop=0
      else if(okno.querySelector('[aria-live] button'))okno.scrollTop=okno.scrollHeight
    })
    if(status)zmiany.observe(status,{childList:true,subtree:true})
@@ -75,7 +75,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    const przedWyjsciem=e=>{if(zmiana&&okno.open){e.preventDefault();e.returnValue=true}}
    addEventListener('beforeunload',przedWyjsciem,{signal})
    const zamknij=()=>{lacze.abort();removeEventListener('beforeunload',przedWyjsciem);signal.removeEventListener('abort',zamknij);zmiany.disconnect();okno.remove()}
-   okno.onclose=zamknij
+   okno.posprzataj=okno.onclose=zamknij
    signal.addEventListener('abort',zamknij,{once:true})
    const r=el(okno,'div','','pf-row')
    el(r,'h2','Dodaj aktywność')
@@ -154,6 +154,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
      poprzedni?.abort()
      aktywny=nastepny
      ekran.hidden=false
+     root.querySelector('dialog.pf-add')?.posprzataj?.()
      root.replaceChildren(ekran)
      root.dataset.ekran=ekran.dataset.ekran
      root.pf.fokus=ekran.querySelector('[data-wybrany]')??ekran.querySelector('h1')??ekran
@@ -243,6 +244,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    const gora=el(widok,'div','','pf-row')
    el(gora,'h1',pora==='Wieczór'?'Dobry wieczór':'Dzień dobry')
    el(gora,'span',dzienPl(dzien))
+   powrotZWorld(widok)
    const grid=el(widok,'div','','pf-grid'),hero=el(grid,'section','','pf-hero')
    el(hero,'small',wynik?'Wynik dnia':pora==='Wieczór'?'Na koniec dnia':'Twój dzień')
    el(hero,'h2',tytul);el(hero,'p',opisDnia)
@@ -307,7 +309,7 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    btn(gora,'Dodaj aktywność',()=>dodaj(),'pf-add-link')
    const przeniesiony=inne.find(x=>x.przesunieto)
    if(przeniesiony)el(hero,'small','Przesunięty z '+dzienPl(przeniesiony.przesunieto))
-   if(w)btn(szybkie,'Jak się czuję?',()=>idz(HIST))
+   if(w)btn(szybkie,'Jak się czuję?',()=>{root.pf.doWpisu={id:w.dostawca+'/'+w.id,ocen:true};return idz(HIST)})
    if(a.maTrenera&&trasy.includes('Wiadomości'))btn(szybkie,'Napisz do trenera',()=>idz('Wiadomości'))
    btn(szybkie,'Miasto Dobra',()=>idz('Miasto Dobra'))
    btn(szybkie,'World',()=>idz('World'))

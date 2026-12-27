@@ -510,7 +510,10 @@ const bledyBety={'503':'Usługa chwilowo nie odpowiada. Spróbuj za chwilę.','4
 let schowek=null,edycja=null
 const zmieniono=()=>edycja&&root.contains(edycja)
 root.addEventListener('input',e=>{
-  if(!lokalny&&sesja&&e.target.matches('textarea,select,input:not([type=password],[type=file],[type=search])'))edycja=e.target
+  if(!lokalny&&sesja&&e.target.matches('textarea,select,input:not([type=password],[type=file],[type=search])')){
+    edycja=e.target
+    if(root.pf&&edycja.closest('dialog.pf-add,.odczucia')&&navigator.onLine&&stan.textContent!=='Niezapisane zmiany')stan.textContent='Niezapisane zmiany'
+  }
 })
 globalThis.addEventListener?.('beforeunload',e=>{
   if(schowek||zmieniono()){e.preventDefault();e.returnValue=true}
@@ -524,7 +527,7 @@ function ukryjSzkic(){
   root.replaceChildren()
   pasek.replaceChildren()
   if(skroty)skroty.hidden=true
-  stan.textContent='Brak połączenia. Nie znam wyniku zapisu.'
+  stan.textContent='Brak połączenia. Nie znam wyniku zapisu. Czekam na połączenie, aby sprawdzić dostęp. Nie wyślę zmian automatycznie.'
   el(root,'h2','Formularz czeka na potwierdzenie dostępu')
   el(root,'p','Masz 5 minut. Zostaw tę kartę otwartą. Odświeżenie, zmiana dostępu lub wylogowanie usunie niezapisane pola.')
   const odrzuc=()=>{
@@ -583,9 +586,10 @@ async function wykonaj(akcja){
   const fokus=document.activeElement
   blokada=true
   root.setAttribute('aria-busy','true')
-  stan.textContent='Aktualizuję…'
+  const opisAkcji=fokus?.matches('button')&&/^(Zapisz|Zatwierdź|Przesuń trening)/.test(fokus.textContent.trim())?'Zapisywanie…':'Aktualizuję…'
+  stan.textContent=opisAkcji
   const czekanie=setTimeout(()=>{
-    if(stan.textContent==='Aktualizuję…')stan.textContent='Czekam na odpowiedź. Nie powtarzaj teraz czynności.'
+    if(stan.textContent===opisAkcji)stan.textContent='Czekam na odpowiedź. Nie powtarzaj teraz czynności.'
   },1300)
   root.inert=pasek.inert=true
   if(skroty)skroty.inert=true
@@ -1377,10 +1381,10 @@ function edytujImport(d,{historia,wersja},od=0){
     })
   }
 }
-async function importy(){
+async function importy(miejsce=root){
   const wynik=await api('porownaj')
   const {raport,para,wersja,trwale}=wynik
-  const d=el(root,'section','','importy')
+  const d=el(miejsce,'section','','importy')
   el(d,'h2',beta?'Twój dziennik biegów':'Porównanie importów')
   if(!lokalny&&!para&&document.documentElement.hasAttribute('data-heritage')&&wynik.historia.every(w=>w.wersje[0].dostawca))(await import('/wpis-biegu.mjs')).wpisReczny(d,wersja,{el,przycisk,api,odswiez:pokaz,
     poZapisie:()=>beta&&root.dataset.rola==='zawodnik'?root.querySelector('.importy'):null,
@@ -1499,8 +1503,13 @@ async function pokaz(widokStartowy){
       if(signal.aborted)return
       await otworz({root,nav:skroty,pokaz,api,wykonaj,przycisk,lista,sekcja,signal,k,beta,
         doJa:widokStartowy==='Ja',celZawodnika,dostepTrenera,odprawa:start.odprawa,
+        powrotZWorld:p=>{if(zWorld){start.wynikZWorld(p,zWorld,{przycisk,otworz:sekcja,doWorld});zWorld=null}},
         doWorld,generatorPlanu,studio:maStudioOs?studioOs:null,
         narzedzia:async(a,miejsce)=>{
+          przycisk(miejsce,'Importy i porównania',()=>root.pf.montuj('Importy',async ekran=>{
+            el(ekran,'h1','Importy i porównania')
+            await importy(ekran)
+          }))
           if((await api('heritage',{typ:'uprawnienia'})).moderacja)przycisk(miejsce,'Moderacja',()=>sekcja('Moderacja'))
           const [stan,d]=await Promise.all([api('seria'),api('dzien')])
           for(const [i,t] of a.plan.entries())if(t==='Mobilność'&&!d.tydzien.biegowy[i]?.some(w=>w.typ==='Dzień wolny'))

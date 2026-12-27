@@ -278,11 +278,19 @@ export async function widokTreningow(cel,{root,el,przycisk,lista,api,idz,pozycja
     if(r.dalej)przycisk(stopka,'Wcześniejsze treningi · '+(r.ile-r.dalej),()=>strona(r.dalej))
   }
   await strona(powrot?.strona??0)
-  if(powrot?.wybrany){
-    const celWidoku=[...spis.querySelectorAll('[data-trening]')].find(x=>x.dataset.trening===powrot.wybrany)
+  const celPowrotu=root.pf?.doWpisu
+  if(root.pf)delete root.pf.doWpisu
+  const kluczPowrotu=powrot?.wybrany??celPowrotu?.id
+  if(kluczPowrotu){
+    const celWidoku=[...spis.querySelectorAll('[data-trening]')].find(x=>x.dataset.trening===kluczPowrotu)
     if(celWidoku){
       celWidoku.tabIndex=-1
-      requestAnimationFrame(()=>{celWidoku.scrollIntoView({block:'center'});celWidoku.focus({preventScroll:true})})
+      if(celPowrotu?.ocen){
+        const ocena=celWidoku.querySelector('details.odczucia')
+        if(ocena)ocena.open=true
+      }
+      if(root.pf)celWidoku.dataset.wybrany=''
+      else requestAnimationFrame(()=>{celWidoku.scrollIntoView({block:'center'});celWidoku.focus({preventScroll:true})})
     }else el(skroty,'p','Ten wpis nie jest już na tej stronie. Sprawdź datę i aktualną listę.','uwaga')
   }
   if(cel&&beta)await szablony(root,{el,przycisk,api})

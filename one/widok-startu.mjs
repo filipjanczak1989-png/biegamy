@@ -234,7 +234,7 @@ export async function odprawa(p,api,przycisk,otworz,{trener=false,nastroj='spocz
 }
 
 // Powrót z World. Dystans i punkty są z zapisanego wyniku gry, a zdanie mówi, co z nimi dalej: nic, czego człowiek sam nie wpisze.
-function wynikZWorld(p,{odcinki,metry,punkty,zrodlo,wykonanie},{przycisk,otworz,doWorld}){
+export function wynikZWorld(p,{odcinki,metry,punkty,zrodlo,wykonanie},{przycisk,otworz,doWorld}){
   const k=el(p,'section','','s4-powrot')
   k.setAttribute('aria-label','Powrót z World')
   const figura=postac(k,{rozmiar:84}),t=el(k,'div')
