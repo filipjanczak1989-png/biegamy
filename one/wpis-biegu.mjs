@@ -33,6 +33,12 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
   const rodzaj=el(el(r,'label','Jaki to był bieg'),'select')
   rodzaj.dataset.pole='rodzaj'
   for(const [wartosc,nazwa] of [['','Z planu albo dopiszę później'],...BIEGI.map(x=>[x,x])])el(rodzaj,'option',nazwa).value=wartosc
+  let zamknijSzkic
+  if(globalThis.document?.querySelector?.('meta[name=one-alpha]')){
+    import('/szkic.mjs').then(({szkic})=>{
+      zamknijSzkic=szkic(pole,[data,godzina,dystans,min,sek,rodzaj],api)
+    }).catch(()=>el(pole,'p','Ochrona szkicu niedostępna. Zamknięcie aplikacji może usunąć wpis.'))
+  }
   const nagrody=el(el(pole,'label','Po zapisie sprawdź odznaki i mój wkład w Miasto Dobra '),'input')
   nagrody.type='checkbox'
   if(document.documentElement.dataset.soul){
@@ -74,6 +80,7 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
           if(nagrody.checked&&!pole.isConnected)return
           sprawdz=true
           const w=await api('zapiszReczny',{utc,metry,czas:czasBiegu,wersja:typeof wersja==='function'?await wersja():wersja,potwierdzam:true,...(osobny?{osobny}:{})})
+          await zamknijSzkic?.()
           // Drugi zapis tego samego biegu nie zmienia rodzaju, który ktoś już poprawił w dzienniku.
           if(rodzaj.value)try{await api('rodzajBiegu',{dostawca:'reczny',id:w.id,rodzaj:rodzaj.value,wersja:0})}catch(e){if(e.message!=='409')throw e}
           const raport=przed&&!w.powtorzenie&&await ui.podsumuj(api,przed,{utc,metry,powtorzenie:w.powtorzenie},start+' · '+km(metry)+' · '+czas(czasBiegu)).catch(()=>null)

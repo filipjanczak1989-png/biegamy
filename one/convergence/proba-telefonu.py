@@ -117,9 +117,22 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta'], cwd=Path(__f
             expect(p.locator('main')).to_contain_text('13 okrążeń', timeout=8000)
             expect(p.locator('main')).to_be_visible(timeout=5000)
 
-            # Dłuższy brak sieci: dostępu nie da się potwierdzić, więc widok się zamyka. Po powrocie sieci osoba wchodzi dalej.
+            # Edytowane pola znikają z DOM. Tylko ten sam kontekst może je odzyskać.
             otworz(p, 'druga', 'zawodnik', 'Profil')
-            pole = wpisz(p, 'Nie do pokazania')
+            pole = wpisz(p, 'Odzyskaj po sprawdzeniu')
+            p.context.set_offline(True)
+            expect(p.locator('aside')).to_have_text('Brak połączenia. Nie znam wyniku zapisu.', timeout=9000)
+            expect(pole).to_have_count(0)
+            p.get_by_role('button', name='Odzyskaj formularz').click()
+            expect(p.locator('aside')).to_contain_text('Nadal brak połączenia')
+            expect(pole).to_have_count(0)
+            p.context.set_offline(False)
+            p.get_by_role('button', name='Odzyskaj formularz').click()
+            expect(pole).to_have_value('Odzyskaj po sprawdzeniu')
+
+            # Bez niezapisanych zmian nadal obowiązuje pełne zamknięcie widoku.
+            otworz(p, 'druga', 'zawodnik', 'Profil')
+            pole = p.locator('main input')
             p.context.set_offline(True)
             expect(p.locator('aside')).to_have_text('Nie można potwierdzić dostępu. Widok został zamknięty.', timeout=9000)
             expect(pole).to_have_count(0)

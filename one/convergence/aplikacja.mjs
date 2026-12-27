@@ -31,17 +31,21 @@ export function aplikacja(srodowisko,dokumenty=null,{offline=true}={}){
   const manifest=JSON.stringify({id:'/',name:nazwa,short_name:nazwa,lang:'pl',start_url:'/',scope:'/',display:'standalone',background_color:KOLOR,theme_color:KOLOR,
     icons:[ikona('/ikona-192.png',192,'any'),ikona('/ikona-512.png',512,'any'),ikona('/ikona-maska-192.png',192,'maskable'),ikona('/ikona-maska-512.png',512,'maskable')]})
   const znaczniki=`<link rel="manifest" href="/aplikacja.webmanifest">\n<meta name="theme-color" content="${KOLOR}">\n<link rel="apple-touch-icon" href="/ikona-ios.png">`
-  const zapas=czytaj('bez-internetu.html').toString().replace('<title>',`<meta name="theme-color" content="${KOLOR}">\n<title>`)
+  let zapas=czytaj('bez-internetu.html').toString().replace('<title>',`<meta name="theme-color" content="${KOLOR}">\n<title>`)
   let wydanie=null,pracownik=null,tryb=null
   return {
     planBezInternetu:offline&&(!dokumenty||dokumenty.strona('/prywatnosc').includes(ZAPOWIEDZ_PLANU)),
     // Serwer podaje raz, przy starcie, wszystko, co wysyła przeglądarce. Numer wydania to skrót tej treści: ten sam kod ma ten sam numer
     // na każdym komputerze, a zmiana któregokolwiek ekranu go zmienia. powiadomienia: kod pracownika powiadomień, gdy są włączone. Jeden adres
     // może mieć tylko jednego pracownika, więc obie role są wtedy w jednym pliku.
-    przygotuj({tresci=()=>[],powiadomienia=''}={}){
+    przygotuj({alpha=false,tresci=()=>[],powiadomienia=''}={}){
+      if(alpha){
+        this.planBezInternetu=false
+        zapas=zapas.replace('<html lang="pl">','<html lang="pl" data-alpha-offline>')
+      }
       const pliki=Object.fromEntries([[ZAPAS,zapas],...[...ZAPASOWE].map(([a,[,f]])=>[a,czytaj(f)]),[IKONA,obraz('/ikona-192.png')]].map(([a,t])=>[a,suma(t)]))
       tryb=offline?'tak':powiadomienia?'na-zadanie':'nie'
-      pracownik=(offline?`const WYDANIE='${suma(JSON.stringify(pliki)).slice(0,16)}',PLIKI=${JSON.stringify(pliki)}\n`+czytaj('pracownik.js'):sprzatacz(!!powiadomienia))+powiadomienia
+      pracownik=(offline?`const ALPHA=${alpha},WYDANIE='${suma(JSON.stringify(pliki)).slice(0,16)}',PLIKI=${JSON.stringify(pliki)}\n`+czytaj('pracownik.js'):sprzatacz(!!powiadomienia))+powiadomienia
       return wydanie=suma(JSON.stringify([nazwa,tryb,...[pracownik,czytaj('pwa.mjs'),czytaj('pwa.css'),...tresci()].map(suma)])).slice(0,16)
     },
     plik(adres){

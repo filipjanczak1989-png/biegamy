@@ -1,0 +1,26 @@
+html:has(#one-mobile){scroll-padding-block:5rem 8rem}
+html:has(#one-mobile) body{padding-top:env(safe-area-inset-top);padding-inline:max(0px,env(safe-area-inset-left)) max(0px,env(safe-area-inset-right));padding-bottom:calc(5rem + env(safe-area-inset-bottom))}
+#one-mobile,#one-sync{font:500 .94rem/1.45 system-ui,sans-serif;color:var(--ds-ink,#fff);margin-inline:auto;width:min(94%,52rem);overflow-wrap:anywhere;box-sizing:border-box}
+#one-mobile>summary{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap;list-style:none;border-bottom:1px solid var(--linia,#555)}
+#one-mobile summary{cursor:pointer;min-height:44px;padding:.65rem .25rem;box-sizing:border-box}
+#one-mobile summary b{color:var(--ds-pop,#ff904a);font-size:.87rem}
+#one-mobile>div{padding:1rem;border:1px solid var(--linia,#555);border-radius:1rem;margin-block:.6rem;background:var(--czern,#151519)}
+#one-mobile strong{font-size:1.16rem;line-height:1.25}
+#one-mobile p,#one-mobile li{color:inherit;font:inherit;margin-block:.6rem}
+#one-mobile ul{padding-inline-start:1.2rem}
+#one-mobile .a-actions{display:flex;flex-wrap:wrap;gap:.5rem}
+#one-mobile button{min-height:44px;white-space:normal;max-width:100%;font-size:1rem}
+#one-mobile [hidden]{display:none!important}
+#one-sync:not(:empty){border-inline-start:4px solid var(--ds-pop,#ff904a);padding:.5rem}
+@media(max-width:760px){
+ html:has(#one-mobile) .sig-nawigacja{padding-bottom:env(safe-area-inset-bottom)}
+ html:has(#one-mobile) :is(input,textarea,select){font-size:max(16px,1rem);scroll-margin-block:4rem}
+}
+#one-mobile #a-wersje:not(:empty){border-inline-start:3px solid var(--ds-pop,#ff904a);padding:.5rem .75rem;font-weight:650}
+.alpha-szkic{display:grid;gap:.55rem;border-top:1px solid currentColor;padding-block:1rem;margin-top:1rem;min-width:0}
+.alpha-szkic :is(h3,p){margin:0;line-height:1.45}
+.alpha-szkic details{padding:.3rem 0}
+.alpha-szkic summary,.alpha-szkic button{min-height:44px;cursor:pointer}
+.alpha-szkic textarea{display:block;width:100%;min-height:4.5rem;box-sizing:border-box;font:inherit}
+.alpha-szkic [role=status]{font-weight:600}
+.alpha-szkic [hidden]{display:none!important}

@@ -137,7 +137,9 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
   const publicznie=tozsamosc?.publiczne??publiczne({podglad:!tozsamosc||tozsamosc.laboratorium,zasady:tozsamosc?.dokumenty??null})
   // Numer wydania liczy się z tego, co serwer wysyła przeglądarce. Po nim strona otwarta przed aktualizacją pozna, że jest starsza.
   const tresc=f=>{try{return readFileSync(new URL(f,import.meta.url))}catch{return ''}}
-  tozsamosc?.aplikacja?.przygotuj({tresci:()=>[moduly.zamkniete.join('|'),wyglad.wydanie??'',...[...new Set(['odznaki.mjs',...pliki.values(),...strony.values()])].sort().map(tresc),...publicznie.arkusze()],powiadomienia:uslugi.telefon?tresc('powiadomienia-sw.js').toString():''})
+  const kanal=profilDnia&&process.env.BM_ONE_ALPHA
+  tozsamosc?.aplikacja?.przygotuj({alpha:!!kanal,tresci:()=>[moduly.zamkniete.join('|'),wyglad.wydanie??'',...[...new Set(['odznaki.mjs',...pliki.values(),...strony.values()])].sort().map(tresc),...publicznie.arkusze()],powiadomienia:uslugi.telefon?tresc('powiadomienia-sw.js').toString():''})
+  const telefon=kanal&&wymagany('./alpha/mobile/serwer.mjs').mobilne(kanal,{pliki:new Map([...pliki,...strony]),skladnik,moduly,tresc,publicznie,app:tozsamosc.aplikacja,katalog:wymagany('./odznaki.mjs').katalog})
   const piper=adapter(process.env.BM_PIPER)
   // Jedna kontrola uprawnień na sesję. Numer karty służy wyłącznie do zastąpienia jej własnego żądania.
   const czuwanie=new Map()
@@ -176,6 +178,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
     res.setHeader('Content-Security-Policy',heritage?"default-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'none'; form-action 'none'":"default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
     const host='127.0.0.1:'+req.socket.localPort
     if(req.headers.host!==host) return res.writeHead(403).end()
+    if(telefon&&telefon.obsluz(req,res))return
     if(organizator&&req.method==='GET'&&/^\/wydarzenia\/[a-z0-9_-]{1,48}$/.test(req.url)){
       try{
         const html=organizator.strona(req.url.split('/')[2])
@@ -231,6 +234,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
       if(wydawcy.length)res.setHeader('Content-Security-Policy',res.getHeader('Content-Security-Policy')+"; connect-src 'self' "+wydawcy.join(' '))
       try{
         const tresc=readFileSync(new URL(f,import.meta.url))
+        if(telefon&&strona==='/genesis')return res.writeHead(200,{'Content-Type':typ}).end(telefon.strona(tozsamosc.aplikacja.strona(tresc)))
         return res.writeHead(200,{'Content-Type':typ}).end(f.endsWith('.html')&&tozsamosc.aplikacja?tozsamosc.aplikacja.strona(tresc):tresc)
       }
       catch(e){
@@ -267,6 +271,7 @@ export function serwer(archiwum,bazaSerii,dane=domyslne,bilety,uslugi=klub(),kal
             .replace('</nav></header>','</nav><a href="/genesis#konto">Moje konto</a></header>')
           res.setHeader('Content-Security-Policy',res.getHeader('Content-Security-Policy')+"; connect-src 'self' "+wydawcy.join(' '))
         }
+        if(telefon&&f==='index.html')wynik=telefon.strona(wynik)
         return res.writeHead(200,{'Content-Type':typ}).end(wynik)
       }
       catch(e){
