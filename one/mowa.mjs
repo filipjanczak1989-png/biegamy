@@ -25,6 +25,20 @@ export function polecenie(t){
   return null
 }
 
+let pomiar
+function etap(kod){
+ if(pomiar&&!(kod in pomiar))pomiar[kod]=Math.round(performance.now()-pomiar.czas)
+}
+export function stanProby(){return pomiar?{...pomiar}:null}
+const przyczyny={
+ 'not-allowed':'Chrome odmówił rozpoznawania po otwarciu mikrofonu. Sprawdź dostęp tej karty do mowy lokalnej.',
+ 'service-not-allowed':'Chrome zablokował usługę rozpoznawania offline. Sprawdź pakiet polski.',
+ 'audio-capture':'Rozpoznawanie nie odebrało dźwięku. Sprawdź wybrane wejście.',
+ 'language-not-supported':'Brak obsługi polskiego. Sprawdź pakiet offline.',
+ 'no-speech':'Nie wykryto wypowiedzi. Sprawdź wyciszenie i spróbuj ponownie.',
+ 'network':'Błąd lokalnej usługi mowy. Spróbuj ponownie lub wpisz pytanie.',
+ 'aborted':'Chrome przerwał rozpoznawanie. Wróć do rozmowy i ponów próbę.'
+}
 export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld}){
   const syn=window.speechSynthesis,S=window.SpeechRecognition||window.webkitSpeechRecognition
   const lokalnyPC=location.hostname==='127.0.0.1'||location.hostname==='localhost'
@@ -51,7 +65,7 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld}){
   const tempo=suwak('Tempo',0.65,1.35,0.95),ton=suwak('Wysokość',0.7,1.3,1),vol=suwak('Głośność',0.05,1,0.85)
   const auto=el(el(panel,'label','Czytaj nowe odpowiedzi '),'input')
   auto.type='checkbox'
-  let nr=0,mik,stt,utrata,limit,aktywny,ostatnia='',tryb=0,pakiet='',krotko=false
+  let oczekuje=false,nr=0,mik,stt,utrata,limit,aktywny,ostatnia='',tryb=0,pakiet='',krotko=false
   const widac=()=>p.isConnected&&!document.hidden
   function stan(t){
     opis.textContent=t
@@ -59,13 +73,13 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld}){
     p.dispatchEvent(new CustomEvent('wieslaw-stan',{bubbles:true,detail:{stan:t,ms:performance.now()}}))
   }
   function zwolnij(){
-    clearTimeout(limit)
+    clearTimeout(limit);oczekuje=false;wylaczPomiar?.();wylaczPomiar=null
     const r=stt;stt=null
     if(r)try{r.abort()}catch{}
-    mik?.getTracks().forEach(x=>x.stop());mik=null
+    if(mik)etap('zwolniono');mik?.getTracks().forEach(x=>x.stop());mik=null
   }
   function stop(t='Wstrzymano · mikrofon wyłączony'){
-    nr++
+    nr++;podglad.textContent=''
     clearTimeout(utrata);zwolnij()
     if(aktywny){aktywny=null;syn.cancel()}
     stan(t)
@@ -99,7 +113,7 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld}){
     u.onstart=()=>{
       if(n!==nr)return
       clearTimeout(utrata);utrata=setTimeout(blad,180000)
-      p.dataset.startMs=Math.round(performance.now()-start)
+      etap('synteza');p.dataset.startMs=Math.round(performance.now()-start)
       stan('Odpowiadam · mikrofon wyłączony')
     }
     u.onboundary=e=>{if(n===nr)p.dispatchEvent(new CustomEvent('wieslaw-slowo',{bubbles:true,detail:{indeks:e.charIndex,sekundy:e.elapsedTime}}))}
@@ -110,7 +124,7 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld}){
   }
   function rozpoznano(t){
     const k=polecenie(t)
-    if(k==='stop'){auto.checked=false;return stop()}
+    if(k==='stop'){wyciszony=true;auto.checked=false;return stop()}
     if(k==='powtorz'&&ostatnia)return czytaj(ostatnia)
     if(k==='wolniej'||k==='szybciej'){
       tempo.value=+tempo.value+(k==='wolniej'?-0.1:0.1);tempo.oninput();return dalej()
@@ -121,45 +135,100 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld}){
       return stop(k==='recznie'?'Decyzje zatwierdzaj ręcznie na karcie.':'Sprawdź tekst i wybierz Zapytaj · mikrofon wyłączony')
     }
     if(wyslij.disabled)return stop('Sprawdź tekst i wybierz Zapytaj')
-    wyslij.click()
+    etap('klik');wyslij.click()
+  }
+  let wylaczPomiar,wyciszony=false
+  const podglad=el(p,'div','','wi-transkrypcja')
+  function sygnal(stream,n){
+    if(!window.AudioContext)return
+    let ctx,t
+    try{
+      ctx=new window.AudioContext()
+      wylaczPomiar=()=>{clearInterval(t);ctx.close().catch(()=>{})}
+      const miernik=ctx.createAnalyser()
+      ctx.createMediaStreamSource(stream).connect(miernik)
+      const bufor=new Float32Array(miernik.fftSize)
+      ctx.resume().catch(()=>{})
+      t=setInterval(()=>{
+        if(n!==nr)return
+        miernik.getFloatTimeDomainData(bufor)
+        if(bufor.some(x=>Math.abs(x)>0.008)){etap('sygnal');clearInterval(t)}
+      },60)
+    }catch{wylaczPomiar?.();wylaczPomiar=null}
   }
   async function sluchaj(){
+    if(mik||stt||oczekuje)return stop()
     stop()
     if(!widac()||pole.value.trim()||pole.closest('[inert]'))return stan('Dokończ pytanie przed włączeniem mikrofonu.')
     const n=nr
+    pomiar={czas:performance.now()}
+    const blad=(kod,opis)=>{
+      if(n!==nr)return
+      pomiar.blad=kod
+      stop(opis+' · mikrofon wyłączony')
+    }
+    const policy=document.featurePolicy
+    if(policy&&!policy.allowsFeature('microphone'))return blad('polityka','To okno blokuje mikrofon. Uruchom One z Centrum.')
     if(!lokalnyPC||!glos()||pakiet!=='available')return gotowy()
-    auto.checked=true
+    oczekuje=true
+    auto.checked=!wyciszony
     stan('Sprawdzam dostęp do mikrofonu…')
-    limit=setTimeout(()=>stop('Koniec oczekiwania · mikrofon wyłączony'),30000)
+    limit=setTimeout(()=>blad('limit','Upłynął czas próby. Naciśnij ponownie.'),30000)
+    let faza='pakiet'
     try{
       const r=new S()
       r.processLocally=true
       if(r.processLocally!==true||await lokalnie(S)!=='available')throw Error()
       if(n!==nr||!widac())return
+      etap('pakiet')
+      faza='wejscie'
       const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true},video:false})
       if(n!==nr||!widac()){stream.getTracks().forEach(x=>x.stop());return}
-      mik=stream;stt=r
+      mik=stream;stt=r;oczekuje=false
+      etap('zgoda')
       const track=stream.getAudioTracks()[0]
-      track.onended=()=>{if(r===stt)stop('Utracono mikrofon')}
+      if(!track||track.readyState==='ended')return blad('brak','Brak czynnego mikrofonu. Wybierz inne wejście.')
+      etap('mikrofon')
+      sygnal(stream,n)
+      track.onended=()=>{if(r===stt)blad('utrata','Utracono mikrofon. Podłącz go ponownie.')}
       Object.assign(r,{lang:'pl-PL',continuous:false,interimResults:true,maxAlternatives:1})
-      let wynik='',poczatek=performance.now()
-      r.onstart=()=>{if(stt===r)stan('Słucham · mikrofon włączony')}
-      r.onspeechstart=()=>{if(stt===r)stan('Rozpoznaję wypowiedź · mikrofon włączony')}
-      r.onspeechend=()=>{if(stt===r)poczatek=performance.now()}
+      let wynik='',poczatek=performance.now(),czesciowy=false
+      r.onstart=()=>{if(stt===r){etap('start');stan('Słucham · mikrofon włączony')}}
+      r.onaudiostart=()=>{if(stt===r)etap('audio')}
+      r.onspeechstart=()=>{if(stt===r){etap('mowa');stan('Rozpoznaję wypowiedź · mikrofon włączony')}}
+      r.onspeechend=()=>{if(stt===r){poczatek=performance.now();etap('koniecMowy')}}
       r.onresult=e=>{
         if(stt!==r||!widac())return
-        for(let i=e.resultIndex;i<e.results.length;i++)if(e.results[i].isFinal)wynik+=e.results[i][0].transcript+' '
+        const lista=Array.from(e.results)
+        czesciowy=lista.some(x=>!x.isFinal)
+        const tekst=lista.map(x=>x[0].transcript.trim()).join(' ').trim()
+        wynik=czesciowy?'':tekst
+        podglad.textContent=tekst
+        if(tekst)etap(czesciowy?'fragment':'transkrypcja')
       }
-      r.onerror=e=>{if(stt===r)stop(({'not-allowed':'Brak uprawnień','audio-capture':'Brak mikrofonu','no-speech':'Nie wykryto mowy'}[e.error]??'Błąd rozpoznawania offline')+' · mikrofon wyłączony')}
+      r.onerror=e=>{if(stt===r){
+        const kod=Object.hasOwn(przyczyny,e.error)?e.error:'inne'
+        blad('stt-'+kod,przyczyny[kod]??'Błąd rozpoznawania offline. Wpisz pytanie.')
+      }}
       r.onend=()=>{
         if(stt!==r)return
+        etap('koniec')
         stt=null;zwolnij()
         p.dataset.sttMs=Math.round(performance.now()-poczatek)
-        if(!widac()||!wynik.trim())return stop()
-        rozpoznano(wynik.trim())
+        if(!widac())return stop()
+        if(!wynik||czesciowy)return blad('brak-wyniku','Brak pełnego tekstu. Nic nie wysłano. Powtórz pytanie.')
+        podglad.textContent=''
+        rozpoznano(wynik)
       }
+      faza='start'
+      if(!r.processLocally)throw Error()
+      stan('Uruchamiam rozpoznawanie offline · mikrofon włączony')
       r.start(track)
-    }catch(e){if(n===nr)stop(({NotAllowedError:'Brak uprawnień',NotFoundError:'Brak urządzenia'}[e.name]??'Brak lokalnego rozpoznawania PL')+' · mikrofon wyłączony')}
+    }catch(e){
+      if(n!==nr)return
+      if(faza==='wejscie')return blad('wejscie-'+(['NotAllowedError','NotFoundError','NotReadableError'].includes(e.name)?e.name:'inne'),({NotAllowedError:'Chrome nie udostępnił mikrofonu. Sprawdź uprawnienie dla tego adresu i ustawienia Windows.',NotFoundError:'Podłącz mikrofon i ponów próbę.',NotReadableError:'Nie można otworzyć wejścia. Sprawdź, czy inna aplikacja go nie zajmuje.'}[e.name]??'Nie udało się otworzyć mikrofonu.'))
+      blad(faza,faza==='start'?'Mikrofon działa, ale Chrome nie uruchomił rozpoznawania ze ścieżki audio. Spróbuj tekstowo.':'Sprawdź pakiet polski offline.')
+    }
   }
   const test=guzik(panel,'🔊 POSŁUCHAJ WIESŁAWA',()=>czytaj('No cześć, Filip. Wiesław jestem. Jak mnie słyszysz, to znaczy, że wreszcie dali mi dojść do głosu.'))
   const mow=guzik(pasek,'🎙️ MÓW DO WIESŁAWA',()=>sluchaj())
@@ -178,7 +247,7 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld}){
   instaluj.hidden=true
   const powtorz=guzik(akcje,'Powtórz',()=>czytaj(ostatnia))
   const przerwij=guzik(pasek,'■ Stop',()=>stop())
-  const tryby=['💬 Tekst','🔊 Włącz głos','🏃 Trening'].map((t,i)=>guzik(pasek,t,()=>wybierz(i)))
+  const tryby=['💬 Tekst','🔊 Włącz głos','🏃 Trening'].map((t,i)=>guzik(pasek,t,()=>{wyciszony=i===0;wybierz(i)}))
   pasek.append(przerwij)
   function wybierz(i){
     stop();tryb=i;krotko=i===2
@@ -190,7 +259,7 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld}){
     gotowy()
   }
   mow.title='Jedno pytanie. Po rozpoznaniu zostanie wysłane do One, które odczyta odpowiedź.'
-  auto.onchange=()=>{if(!auto.checked)stop()}
+  auto.onchange=()=>{wyciszony=!auto.checked;if(!auto.checked)stop()}
   const koniec=()=>stop()
   const uwaga=el(akcje,'small','Głos odczytuje prywatne odpowiedzi na tym urządzeniu. Mikrofon słucha raz, tylko offline. Stop przerywa mowę.')
   uwaga.style.flexBasis='100%'
@@ -217,14 +286,16 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld}){
       stop()
       return k.strona==='World'?()=>doWorld():()=>idz(k.strona)
     },
+    zamknij(){stop();kontrola.abort();obs.disconnect()},
     pytanie(){
+      if(pomiar?.klik!=null&&pomiar.pytanie==null)etap("pytanie");else pomiar=null
       stop()
       const n=nr,start=performance.now()
       stan('Zastanawiam się · mikrofon wyłączony')
       return w=>{
         if(!w){if(n===nr)stop('Nie udało się odpowiedzieć');return}
         if(!p.isConnected||n!==nr)return
-        ostatnia=w.tresc??w.czesci?.map(c=>c.tekst).join(". ")??"";powtorz.disabled=!glos()||!ostatnia
+        etap('odpowiedz');ostatnia=w.tresc??w.czesci?.map(c=>c.tekst).join(". ")??"";powtorz.disabled=!glos()||!ostatnia
         p.dataset.odpowiedzMs=Math.round(performance.now()-start)
         if(n!==nr||!widac())return
         if(!ostatnia||!auto.checked)return stop('Odpowiedź gotowa · mikrofon wyłączony')
