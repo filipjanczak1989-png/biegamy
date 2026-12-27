@@ -38,8 +38,15 @@ if(!process.exitCode){
   })
   const zapis=JSON.parse(readFileSync(stan,'utf8'))
   const zegarek=jest('--zegarek')?await (await import('./zegarek.mjs')).zegarekOsoby(katalog,{osoba:TRENER,nazwa:OSOBY.find(o=>o.id===TRENER).nazwa,powrot:'http://127.0.0.1:8191/zegarek'}):null
-  const L=await otworz(katalog,kontaOsob(katalog,OSOBY),{director:jest("--director"),trasa,ruch:flagship,ulica:zapis.ulica,zegarek:zegarek?.ustawienia,port:jest('--port-8191')?8191:0})
+  const L=await otworz(katalog,kontaOsob(katalog,OSOBY),{director:jest('--director'),trasa,ruch:flagship,ulica:zapis.ulica,zegarek:zegarek?.ustawienia,port:jest('--port-8191')?8191:0})
   console.log(L.adres+' • wspólna sesja One, Heritage i Genesis')
+  if(process.platform==='win32'&&jest('--director')&&process.env.BM_DIRECTOR_OPEN==='1'){
+    const cel=new URL(L.adres)
+    if(cel.origin==='http://127.0.0.1:'+cel.port&&cel.port){
+      const wynik=spawnSync('rundll32.exe',['url.dll,FileProtocolHandler',cel.origin],{windowsHide:true})
+      if(wynik.status!==0)console.log('Otwórz adres One podany powyżej.')
+    }
+  }
   const klubZywy=flagship?await (async()=>{
     const {ruchy,klubNaZywo}=await import('./ruch.mjs')
     return klubNaZywo(ruchy({adres:L.adres,wystaw:id=>L.testowy.wystaw('sub-'+id,{waznosc:3600000}),org:ORG,osoby:OSOBY}),{urzadzenia:JSON.parse(readFileSync(join(katalog,'urzadzenia.json'),'utf8')),klienci:OSOBY.filter(o=>o.role[0]==='zawodnik').slice(1).map(o=>o.id),pisz:t=>console.log(t)})

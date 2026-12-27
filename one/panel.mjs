@@ -1394,6 +1394,7 @@ async function pokaz(widokStartowy){
   const start=await import('./widok-startu.mjs')
   const pelny=document.documentElement.hasAttribute('data-heritage')
   if(pelny)start.nawigacja(skroty,t,{wykonaj,otworz:sekcja,pokaz,root})
+  if(pelny&&skroty.hidden)przycisk(pasek,'Pulpit',pokaz).dataset.pulpit=''
   startAreny=null
   if(maArene&&['zawodnik','trener','wlasciciel','pracownik'].includes(t))przycisk(pasek,'Arena',()=>tablicaAreny(k))
   el(root,'h1',t==='trener'?'Planowanie':t==='operator'?'Organizacje':t==='zawodnik'?'Mój tydzień':t==='klub'?'Wydarzenia':k.marka.powitanie)

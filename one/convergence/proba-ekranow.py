@@ -68,15 +68,7 @@ def spokoj(p):
     p.wait_for_function("() => document.querySelector('main')?.getAttribute('aria-busy') !== 'true'", timeout=15000)
     p.evaluate("() => document.querySelectorAll('main details:not([open])').forEach(d => d.open = true)")
 
-def do_pulpitu(p):
-    # Nawigacja uruchamia pokaz() i ponownie pobiera dostęp i dane. Pełne wejście
-    # zostaje dla nowej sesji, zmiany użytkownika oraz ekranów bez tej nawigacji.
-    return p.evaluate("""() => {
-        const b=document.querySelector('.sig-nawigacja:not([hidden]) button[data-cel=""]')
-        if(!b || b.disabled || b.closest('[inert]') || document.querySelector('dialog[open]')) return false
-        b.click()
-        return true
-    }""")
+from pulpit import do_pulpitu
 
 def wejdz(p, id):
     if getattr(p, 'ostatnia_sesja', None) != id or not do_pulpitu(p):

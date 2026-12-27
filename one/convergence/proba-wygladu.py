@@ -98,15 +98,7 @@ def na_obrazie(p, teksty):
             zle.append('czytelne %d%% pola „%s” %s rgb(%d, %d, %d) na obrazie' % (100 * czytelne, t, tag, r, g, b))
     return zle
 
-def do_pulpitu(p):
-    # Nawigacja uruchamia pokaz() i ponownie pobiera dostęp i dane. Pełne wejście
-    # zostaje dla nowej sesji, zmiany użytkownika oraz ekranów bez tej nawigacji.
-    return p.evaluate("""() => {
-        const b=document.querySelector('.sig-nawigacja:not([hidden]) button[data-cel=""]')
-        if(!b || b.disabled || b.closest('[inert]') || document.querySelector('dialog[open]')) return false
-        b.click()
-        return true
-    }""")
+from pulpit import do_pulpitu
 
 def gotowe(p):
     expect(p.locator('[aria-busy=true]')).to_have_count(0, timeout=20000)
@@ -150,6 +142,7 @@ def sprawdz(p, nazwa):
     kontrast()
     p.set_viewport_size({'width': 1366, 'height': 900})
     wady.extend(nazwa + ': kontrast ' + x for x in zle[:6])
+    if len(ekrany)%10==0:print('Przegląd',len(ekrany)+1,nazwa,flush=True)
     ekrany[nazwa] = {'wlasne': wlasne, 'teksty': ile, 'ramka': p.locator('main iframe').count() > 0}
 
 with tempfile.TemporaryDirectory(prefix='one-wyglad-', ignore_cleanup_errors=True) as tmp:

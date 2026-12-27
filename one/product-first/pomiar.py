@@ -36,8 +36,9 @@ def pytanie():
     wcisnij('Wiesław',p.locator('.pf-nav').get_by_role('button',name='Wiesław',exact=True))
     pole('Pytanie do Wiesława','Co mam jutro?')
     guzik('Zapytaj')
-    jest('Jutro')
-    assert 'Tego nie wiem' not in body(p)
+    odp=p.locator('.cz-dymek[data-kto=czeslaw]').last
+    expect(odp).to_contain_text(re.compile('jutro|poniedział',re.I))
+    expect(odp).not_to_contain_text('Tego nie wiem')
 def rekord():
     guzik('Ja')
     guzik('Profil sportowy')

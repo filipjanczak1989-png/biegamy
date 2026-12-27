@@ -102,15 +102,7 @@ def rola(p, nazwa):
     p.wait_for_timeout(300)
     gotowe(p)
 
-def do_pulpitu(p):
-    # Nawigacja uruchamia pokaz() i ponownie pobiera dostęp i dane. Pełne wejście
-    # zostaje dla nowej sesji, zmiany użytkownika oraz ekranów bez tej nawigacji.
-    return p.evaluate("""() => {
-        const b=document.querySelector('.sig-nawigacja:not([hidden]) button[data-cel=""]')
-        if(!b || b.disabled || b.closest('[inert]') || document.querySelector('dialog[open]')) return false
-        b.click()
-        return true
-    }""")
+from pulpit import do_pulpitu
 
 def dzis(p):
     p.goto(url)
@@ -139,10 +131,11 @@ def menu(p, pomin):
     return nazwy
 
 def otworz(p, nazwa):
-    if do_pulpitu(p):
-        gotowe(p)
-    else:
-        dzis(p)
+    if not p.evaluate("n=>[...document.querySelectorAll('.sig-nawigacja button,.sig-menu button')].some(b=>b.textContent.trim()===n)", nazwa):
+        if do_pulpitu(p):
+            gotowe(p)
+        else:
+            dzis(p)
     p.evaluate("n=>[...document.querySelectorAll('.sig-nawigacja button,.sig-menu button')].find(b=>b.textContent.trim()===n).click()", nazwa)
     gotowe(p)
     return p.locator('main').inner_text()
@@ -178,10 +171,15 @@ def oczami_trenera(p, osoba, w):
     assert re.search(r'Plan tygodnia · wykonane (\d+) z (\d+)', karta).groups() == w['plan'], (karta, w)
 
 def konto(p, karta=None):
-    dzis(p)
-    p.get_by_role('link', name='Moje konto', exact=True).click()
-    p.wait_for_selector('#zakladki button')
-    gotowe(p)
+    # Jedno otwarcie konta, a potem rzeczywiste przejścia między zakładkami.
+    # Po odwołaniu zgody i po zmianie roli nadal odczytujemy dane od nowa.
+    if not p.locator('#zakladki button').count():
+        link = p.get_by_role('link', name='Moje konto', exact=True)
+        if not link.is_visible():
+            dzis(p)
+        link.click()
+        p.wait_for_selector('#zakladki button')
+        gotowe(p)
     if karta:
         p.locator('#zakladki button').filter(has_text=re.compile('^' + karta + '$')).click()
         gotowe(p)

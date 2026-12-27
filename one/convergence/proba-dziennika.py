@@ -1,6 +1,6 @@
 """Jeden plan, rozmowa pod treningiem i dziennik w prawdziwym Chromium: trener na 390 px, zawodnik na 360 px, ekrany jak w Becie.
 Tylko lokalny serwer z danymi prób. Każde żądanie poza jego adres i każda nieoczekiwana odmowa kończy próbę błędem."""
-import os
+import os,re
 from datetime import date, timedelta
 from pathlib import Path
 from subprocess import Popen, PIPE
@@ -30,7 +30,7 @@ def konto(nazwa, szer):
             return r.continue_()
         bledy.append(r.request.url)
         r.abort()
-    p.route('**/*', trasa)
+    p.route(re.compile('^(?!' + re.escape(url + '/') + ')'), trasa)
     p.set_default_timeout(9000)
     p.goto(url)
     p.locator('.konta button').filter(has_text=nazwa).click()
