@@ -267,6 +267,8 @@ należy do człowieka w World.
 - Rola i kontekst rozstrzygają, które działanie w ogóle istnieje: zawodnik nie ma działań trenera ani studia, trener zleca trening
   tylko w rozmowie o wskazanym zawodniku.
 - Gdy brakuje parametru, Wiesław nie zgaduje: mówi, czego brakuje, i podaje wzór zdania. Dwie jednostki w dniu to pytanie, nie wybór.
+- Odpowiedź na to pytanie dokańcza prośbę: „Dodaj spokojny bieg”, „w piątek”, „8 km”. Niepełna prośba czeka w pamięci serwera na jedną
+  następną wiadomość i nigdzie się nie zapisuje. Nowe pytanie, nowa prośba, objaw i „nie” znaczą to, co mówią.
 - Dzień to „dziś”, „jutro”, „pojutrze”, dzień tygodnia (najbliższy po dzisiejszym, także „w pt”), „w przyszły piątek”, „za trzy dni”, „za tydzień”,
   data słowami („3 stycznia”), cyframi („3.01”, „3.1.2027”) albo RRRR-MM-DD. „W tym tygodniu”, „w przyszłym tygodniu” i „w weekend” zawężają
   wybór do tych dni. Data bez roku to najbliższa taka, a gdy minęła ponad miesiąc temu, przyszłoroczna. Nic w przeszłość.
@@ -335,8 +337,9 @@ Kolejność w `zapytaj` po etapie 7:
 5. Gdy nic nie odpowiedziało: remis dwóch tematów daje pytanie doprecyzowujące; jeden wyraźny temat w krótkim zdaniu daje drugą próbę
    pytaniem kanonicznym tematu.
 6. Stan rozmowy (`temat`, `kiedy`, `wybor`, `tryb`) zapisuje się pod kluczem organizacja + konto + osobowość + zawodnik trenera.
+   `prosba` pojawia się tylko wtedy, gdy Wiesław pyta, czego brakuje, i żyje jedną wiadomość.
 
-Stan rozmowy nie zawiera treści pytań ani odpowiedzi, nie trafia do bazy i nie jest częścią eksportu: to cztery pola robocze,
+Stan rozmowy nie zawiera treści pytań ani odpowiedzi poza tą jedną niepełną prośbą, nie trafia do bazy i nie jest częścią eksportu: to pola robocze,
 które znikają po 30 minutach ciszy, po „Usuń tę rozmowę” i po restarcie. Limit 5000 rozmów naraz, najstarsza ustępuje.
 
 Szczegóły, przykłady rozmów i ograniczenia: `CZESLAW-NEXT.md`.

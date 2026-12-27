@@ -28,18 +28,24 @@ def gotowe(p):
 def biegnij(p, gra, metry, ile=120):
     """Bieg do podanego dystansu. Po klatce dłuższej niż 500 ms gra sama staje i czeka na człowieka. Próba naciska wtedy „Wznów”, jak on,
     i zapisuje dystans oraz powód pauzy przy każdym odczycie, żeby porażka mówiła, co stanęło (GC-12 z niezależnego odbioru)."""
-    plotno, slad, wznowien = gra.locator('canvas'), [], 0
+    plotno, slad, wznowien, cisza, z_rzedu = gra.locator('canvas'), [], 0, 0, 0
     for i in range(ile):
         p.wait_for_timeout(500)
         try:
             m = liczba(gra.locator('#metry').inner_text())
             stan = plotno.evaluate("c => [c.dataset.pauza ?? '', Number(c.dataset.opoznienie ?? 0)]")
         except Limit:
-            # Cisza ma dwa różne powody: One zamknęło World albo ramka przestała odpowiadać. Sam limit czasu ich nie rozróżnia.
-            raise AssertionError('World przestał odpowiadać: ' + json.dumps({'ramek': p.locator('iframe[title=World]').count(), 'ekran': p.locator('main').get_attribute('data-ekran'), 'One': p.locator('body').inner_text()[:300], 'slad': slad[-20:]}, ensure_ascii=False)) from None
+            # Cisza ma dwa różne powody. Gdy One zamknęło World, to błąd od razu. Gdy stanął cały komputer (Windows u GitHuba bez karty graficznej zatrzymywał
+            # wtedy także serwer, na 10 sekund), próba czeka, najwyżej dwie minuty z rzędu, i mówi w wyniku, ile to trwało.
+            cisza, z_rzedu = cisza + 1, z_rzedu + 1
+            stoi = {'ramek': p.locator('iframe[title=World]').count(), 'ekran': p.locator('main').get_attribute('data-ekran')}
+            if stoi != {'ramek': 1, 'ekran': 'World'} or z_rzedu > 5:
+                raise AssertionError('World przestał odpowiadać: ' + json.dumps({**stoi, 'cisza z rzędu': z_rzedu, 'One': p.locator('body').inner_text()[:300], 'slad': slad[-20:]}, ensure_ascii=False)) from None
+            continue
+        z_rzedu = 0
         slad.append((round((i + 1) * .5, 1), m, *stan))
         if m >= metry:
-            return {'metry': m, 'sekund': slad[-1][0], 'wznowien': wznowien}
+            return {'metry': m, 'sekund': slad[-1][0], 'wznowien': wznowien, **({'komputer stał, limitów po 20 s': cisza} if cisza else {})}
         if stan[0] == 'klatka':
             wznowien += 1
             gra.locator('#pauza').click()

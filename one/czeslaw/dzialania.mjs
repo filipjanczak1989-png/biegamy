@@ -40,11 +40,15 @@ const NAZWY=['niedziela','poniedziałek','wtorek','środa','czwartek','piątek',
 const MIESIAC='(?:stycz(?:nia|niu|en)|lut(?:ego|ym|y)|mar(?:ca|cu|zec)|kwie(?:tnia|tniu|cien)|maj(?:a|u)?|czerw(?:ca|cu|iec)|lip(?:ca|cu|iec)|sierp(?:nia|niu|ien)|wrze(?:snia|sniu|sien)|pazdziernik\\w*|listopad\\w*|grud(?:nia|niu|zien))\\b'
 const SLAD=new RegExp('\\b(?:\\d{1,2}\\.?|we?|na|z|od|do|po|przed) '+MIESIAC+'|\\bmiesiac|\\b\\d{1,2} ?-? ?(?:go|ego|tego)\\b|\\b(?:pierwsz|drug|trzeci|czwart|piat|szost|siodm|osm|dziewiat|dziesiat|\\w+nast|dwudziest|trzydziest)(?:i?ego)\\b|\\b(?:w|po|przed) swi(?:eta|etach|etami)\\b|\\bwielkanoc|\\bmajowk|\\bza (?:\\S+ )?(?:dni|tygodni\\w*)\\b|\\b(?:poczatk|srodk|polow|konc|koniec)\\w* (?:\\w+ )?tygodnia\\b|(?<![\\d.,:]|\\b(?:o|w|od|do|po|na|przed|godz\\.?|godzinie|tempo|tempem) )\\d{1,2}\\.\\d{1,2}(?![\\d:]|[.,]\\d| ?(?:km|min\\w*|sek\\w*|h|godz\\w*)\\b| ?[%\\/])')
 const KILKA=new RegExp('(?<![\\d.,:]|\\b(?:o|na|od) )\\d{1,2}\\.?(?: '+MIESIAC+')? ?(?:-|–|,|\\bi\\b|\\boraz\\b|\\bdo\\b) ?\\d{1,2}\\.? '+MIESIAC+'|\\b(?:kazd\\w+|codzien\\w*|co (?:tydzien|drugi|dwa|trzy|niedziel|poniedzial|wtor|srod|czwart|piat|sobot)\\w*|wszystki\\w+|tygodniach|oba|obu|obie|(?:dwa|trzy|cztery|piec) (?:\\w+ )?(?:trening|bieg|interwal))')
-const pytam=tekst=>({brak:[U(tekst)]})
+const pytam=tekst=>({brak:[U(tekst)],pytanie:true})
 export function oDzien(t,dzis){
   const nazwane=[...new Set([...t.matchAll(DZIEN_TYGODNIA)].map(m=>m.slice(1).findIndex(Boolean)))],l=daty(t,dzis)
   if(new Set(l).size>1||nazwane.length>1||KILKA.test(t))return pytam('Przygotowuję jedną zmianę naraz. Napisz jeden dzień, na przykład „w sobotę” albo „3 stycznia”.')
-  if(l[0]&&nazwane.length&&nazwane[0]!==nrDnia(l[0]))return pytam('Dzień '+l[0]+' to '+NAZWY[nrDnia(l[0])]+', a nie '+NAZWY[nazwane[0]]+'. Napisz jedno: datę albo dzień tygodnia.')
+  if(l[0]&&nazwane.length&&nazwane[0]!==nrDnia(l[0])){
+    // Pomyłka o dzień albo o dwa: ten drugi dzień leży najbliżej podanej daty.
+    const inny=przesun(l[0],(nazwane[0]-nrDnia(l[0])+10)%7-3)
+    return {...pytam('Dzień '+l[0]+' to '+NAZWY[nrDnia(l[0])]+', a '+NAZWY[nazwane[0]]+' wypada '+inny+'. O który dzień chodzi?'),dwaDni:[l[0],inny]}
+  }
   return l[0]===null||!l.length&&dataZTekstu(t,dzis)===null&&SLAD.test(t)?pytam('Nie wiem, o który dzień chodzi. Napisz dzień tygodnia albo datę, na przykład „w sobotę” albo „3 stycznia”.'):null
 }
 // Nazwa startu albo zawodów: słowa człowieka bez daty i dystansu, w jego pisowni. „3 Maja” wielką literą należy do nazwy, „3 maja” to dzień.
@@ -66,7 +70,8 @@ const typZTekstu=(t,typy)=>{
 }
 const MASZYNY=[[/biezni/,'bieznia','bieżnię'],[/rower/,'rower','rower'],[/orbitrek/,'orbitrek','orbitrek'],[/wioslarz|ergometr/,'wioslarz','wioślarz'],[/trenazer/,'trenazer','trenażer'],[/schod/,'schody','schody'],[/lustr|mirror/,'lustro','Smart Mirror'],[/\bmat[aey]\b/,'mata','matę']]
 const R=tekst=>({rodzaj:'rekomendacja',tekst}),F=tekst=>({rodzaj:'fakt',tekst}),U=tekst=>({rodzaj:'uwaga',tekst}),H=tekst=>({rodzaj:'hipoteza',tekst})
-const brak=(czego,wzor)=>({brak:[U('Żeby przygotować propozycję, potrzebuję jeszcze: '+czego+'. Napisz na przykład: „'+wzor+'”.')]})
+// pytanie: czego brakuje, można dopowiedzieć w następnej wiadomości (dokoncz). Odmowa, na przykład „To trening od trenera”, tego pola nie ma.
+const brak=(czego,wzor)=>({brak:[U('Żeby przygotować propozycję, potrzebuję jeszcze: '+czego+'. Napisz na przykład: „'+wzor+'”.')],pytanie:true})
 const plan=p=>p.jednostki.filter(j=>j.stan!=='odpoczynek')
 const wDniu=(p,data)=>plan(p).filter(j=>j.data===data)
 // Plan do podanych dni. Gdy zmiana sięga niedzieli albo dalej, dochodzi następny tydzień. od i do mówią, co Wiesław naprawdę widzi.
@@ -155,7 +160,7 @@ function nowyDystans(t,bylo){
 const usuniecie=(w,dzis)=>[...tydzienPo(w.p,w.j.data,-(w.j.metry??0),dzis),U('W historii planu zostanie po nim ślad.')]
 const ZMIANY_PLANU=[
   // „Zamień wtorek z czwartkiem”, „Zamień miejscami interwały i długi bieg”. Zanim „zamień … na”, bo tam zmienia się treść, a tu tylko dni.
-  ...zmianaPlanu({wzor:/\b(zamien|zamienic|zamienmy)\b(?!.*\bna\b)(.*\b(z|ze|i|oraz)\b|\W*(dni|dniami|treningi)\b)/,narzedzie:'zamien-dni',przyklad:'Zamień wtorek z czwartkiem',async policz(t,d,dzis,przyklad){
+  ...zmianaPlanu({wzor:/\b(zamien|zamienic|zamienmy)\b(?!.*\bna\b)(.*\b(z|ze|i|oraz)\b|\W*(dni|dniami|treningi)\b|.*\b(jutr|dzis|niedziel|poniedzial|wtor|srod|czwart|piat|sobot|interwal|rytm|podbieg))/,narzedzie:'zamien-dni',przyklad:'Zamień wtorek z czwartkiem',async policz(t,d,dzis,przyklad){
     // „Długi bieg z 3 stycznia z interwałami z wtorku”: „z 3 stycznia” i „z wtorku” mówią, który to trening, a nie z czym go zamienić.
     const czesci=t.replace(/^.*?\bzamien\w*/,'').replace(/\b(miejscami|dniami|dni|dwa (treningi|biegi))\b/g,' ').split(/\b(?:z|ze|i|oraz)\b/).filter(x=>x.trim())
     const [a,b,wiecej]=czesci.reduce((l,x)=>l.length&&(rodzajZ(l.at(-1))||/\b(trening|bieg)/.test(l.at(-1)))&&!dataZTekstu(l.at(-1),dzis)&&!rodzajZ(x)&&dataZTekstu(x,dzis)&&(czesci.length>2||/\b(poniedzialku|wtorku|srody|czwartku|piatku|soboty|niedzieli)\b/.test(x))?[...l.slice(0,-1),l.at(-1)+' z '+x]:[...l,x],[])
@@ -209,7 +214,7 @@ const ZMIANY_PLANU=[
     if(pytanie)return pytanie
     if(!na)return brak('na jaki dzień',przyklad)
     const w=await wskazana(skad,d,dzis,przyklad)
-    if(!w?.j)return w
+    if(!w?.j)return w&&{...w,skad:true}
     const p=await planDo(d,w.j.data,na),dni_=Math.round((Date.parse(na)-Date.parse(w.j.data))/86400000),obok=wDniu(p,na).filter(j=>j.id!==w.j.id)
     if(!dni_)return {brak:[F('Ten trening już jest w tym dniu.')]}
     if(na<dzis)return {brak:[U('Nie przesuwam treningów w przeszłość.')]}
@@ -237,14 +242,14 @@ const DZIALANIA=[
   }},
   {wzor:/\bprzesun|\bprzeloz|\bprzenies/,role:['zawodnik'],cel:false,async przygotuj(t,d,{dzis}){
     // „Przesuń jutrzejszy trening na sobotę”: pierwsza data to trening, druga to nowy dzień. Bez słowa „na” nie wiadomo, dokąd.
-    const [skad,dokad]=skadDokad(t,dzis),wzorek='Przesuń jutrzejszy trening na sobotę',na=dokad?dataZTekstu(dokad,dzis):null,typ=rodzajZ(skad),pytanie=oDzien(skad,dzis)??(dokad?oDzien(dokad,dzis):null)
+    const [skad,dokad]=skadDokad(t,dzis),wzorek='Przesuń jutrzejszy trening na sobotę',na=dokad?dataZTekstu(dokad,dzis):null,typ=rodzajZ(skad),zle=oDzien(skad,dzis),pytanie=zle?{...zle,skad:true}:dokad?oDzien(dokad,dzis):null
     // „Przesuń interwały na piątek”: bez dnia chodzi o najbliższe interwały, a nie o to, co akurat stoi dziś.
     const w=pytanie||!na||!typ&&!zakres(skad,dzis)||dataZTekstu(skad,dzis)?null:await wskazana(skad,d,dzis,wzorek),z=dataZTekstu(skad,dzis)??w?.j?.data??dzis,p=await planDo(d,z,na??z)
     if(!p)return null
     if(pytanie)return pytanie
     if(!na)return brak('na jaki dzień',wzorek)
     if(p.sam)return samSiebie(z)
-    if(w?.brak)return w
+    if(w?.brak)return {...w,skad:true}
     const kandydaci=wDniu(p,z).filter(j=>j.id!=null&&j.stan==='zaplanowany'&&(!typ||j.typ===typ))
     if(!kandydaci.length)return {brak:[F('W planie na '+z+' nie widzę treningu, który można przesunąć.')]}
     if(kandydaci.length>1)return {brak:[F('W planie na '+z+' są '+kandydaci.length+' jednostki: '+lista(kandydaci)+'.'),U('Przesuń je w planie pojedynczo. Nie zgaduję, o którą chodzi.')]}
@@ -358,4 +363,28 @@ export async function rozpoznajDzialanie(tekst,daj,{rola,cel=null,dzis,kanon=nul
     if(w)return w
   }
   return null
+}
+
+// Odpowiedź na pytanie Wiesława dokańcza jego poprzednią prośbę: „Dodaj spokojny bieg 5 km”, „potrzebuję jeszcze: dzień”, „w piątek”.
+// Dokańcza tylko krótkie zdanie, które niesie dzień, godzinę, liczbę albo rodzaj treningu. Nowe pytanie i nowa prośba znaczą to, co mówią.
+const NOWE=/^(?:(?:a|to|no|dobra|ok) )*(?:dodaj|dopisz|wpisz|zaplanuj|zlec|przesun|przeloz|przenies|skroc|wydluz|usun|skasuj|odwolaj|zamien|zmien|ustaw|zapisz|zarezerwuj|anuluj|cofnij|nie|niewazne|zostaw|pokaz|powiedz|podsumuj|przypomnij)\b|\b(?:co|kiedy|ile|jak\w*|czy|ktor\w+|gdzie|kto|dlaczego|czemu)\b/
+const NIESIE=new RegExp('\\d|\\b(?:jutr|pojutrz|dzis|weekend|tydzien|tygodn|polowe|poltorej|godzin|niedziel|poniedzial|wtor|srod|czwart|piat|sobot|sobocie)|'+MIESIAC)
+export const dokancza=t=>{const k=t.trim();return k.split(' ').length<=8&&!/\?/.test(k)&&!NOWE.test(k)&&(NIESIE.test(k)||rodzajZ(k)!==null)}
+const bezDnia=t=>t.replace(new RegExp('\\b(?:(?:w|we|z|ze|od|do) )?(?:20\\d{2}-\\d{2}-\\d{2}|\\d{1,2}\\.? '+MIESIAC+'(?: 20\\d{2})?|\\d{1,2}\\.\\d{1,2}(?![\\d.]| ?km)|'+MIESIAC+'|pojutrz\\w*|jutr\\w*|dzis\\w*|niedziel\\w*|poniedzial\\w*|wtor\\w*|srod(?:[aey]|zie|ow\\w*)\\b|czwart(?:ek|k\\w+)|piat(?:ek|ku|kiem|ki|kow\\w*)\\b|sob(?:ot\\w+|ocie))','g'),' ')
+// prosba: {kanon, oryginal, tekst pytania, skad: pytanie dotyczyło dnia, z którego przenosimy, dwaDni}. sprawdz: rozpoznajDzialanie na gotowym zdaniu. Zwraca zdanie, z którego powstaje propozycja albo następne pytanie, a gdy nic nie pasuje, null.
+export async function dokoncz(prosba,t,slowa,dzis,sprawdz){
+  if(!dokancza(t))return null
+  // „10” po pytaniu o kilometry to 10 km, a „w sobotę” po pytaniu, na jaki dzień, to „na sobotę”.
+  // Gdy Wiesław pytał, czy chodzi o niedzielę, czy o sobotę, nazwa dnia znaczy jeden z tych dwóch dni.
+  const wybrany=prosba.dwaDni&&!daty(t,dzis).length?prosba.dwaDni.find(d=>nrDnia(d)===DNI.find(([r])=>new RegExp('\\b'+r).test(t))?.[1]):null
+  const liczba=wybrany??(/^(?:(?:do|na|o) )?\d{1,3}(?:[.,]\d+)?$/.test(t.trim())?t.trim()+' km':t),dzien=wybrany??t.trim().replace(/^(?:na|w|we|z|ze) /,''),jest=dataZTekstu(liczba,dzis)!==null
+  const [skad,dokad]=/\b(?:przesun|przeloz|przenies)/.test(prosba.kanon)?skadDokad(prosba.kanon,dzis):[]
+  const l=skad===undefined?[prosba.kanon+' '+liczba,...(jest?[bezDnia(prosba.kanon)+' '+liczba]:[])]:prosba.skad&&dokad!==undefined?[bezDnia(skad)+(jest?' z ':' ')+dzien+' na '+dokad]:[skad+' na '+dzien]
+  let pyta=null
+  for(const kanon of l.map(x=>x.replace(/\s+/g,' ').trim())){
+    const zdanie={kanon,oryginal:prosba.oryginal+' '+slowa},w=await sprawdz(zdanie)
+    if(w?.narzedzie||w?.brak&&!w.pytanie)return zdanie
+    if(w?.pytanie&&w.brak[0].tekst!==prosba.tekst)pyta??=zdanie
+  }
+  return pyta
 }
