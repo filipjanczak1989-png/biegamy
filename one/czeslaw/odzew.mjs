@@ -67,20 +67,28 @@ const O_CO={asystent:'plan, ostatni trening czy start',trener:'dzisiejsze trenin
 const PRZYKLADY={asystent:'„Co mam dziś?”, „Jak wygląda moja forma?” albo „Kiedy mam start?”',trener:'„Kto dziś trenuje?”, „Kto wymaga uwagi?” albo „Komu kończy się plan?”',zawodnik:'„Co dziś w planie?” albo „Jak wygląda forma?”',recepcjonista:'„Jakie są dziś zajęcia?” albo „Ile jest wolnych miejsc?”'}
 const KCIUKI={asystent:'za każdy Twój kilometr',trener:'za Twoich zawodników',zawodnik:'za Twoich zawodników',recepcjonista:'za to studio'}
 const REAKCJE=[
-  [/^(?:(?:no|a|hej|halo|wieslaw) )*(?:jestes(?: tam| tu)?|slyszysz(?: mnie)?|dzialasz|halo)$/,k=>['Jestem. O co pytasz: '+O_CO[k]+'?']],
+  [/^(?:(?:no|a|hej|halo|wieslaw|czy) )*(?:jestes(?: tam| tu)?|(?:mnie )?slyszysz(?: mnie)?|dzialasz|halo)$/,k=>['Jestem. O co pytasz: '+O_CO[k]+'?']],
   [/\b(?:mylisz sie|pomyliles|nieprawda|nie zgadza sie|zle (?:liczysz|policzyles|mowisz)|bzdur\w*|to nie tak|to nie jest prawda|klamiesz)\b/,()=>['Możliwe, że się mylę. Napisz, co się nie zgadza, a sprawdzę jeszcze raz w planie i w dzienniku.']],
   [/^(?:(?:ale|no|ty|wieslaw) )*(?:jestes )?(?:\w+ )?(?:glupi|glupia|tepy|durny|idiota|debil|beznadziejny|bezuzyteczny|do niczego)(?: jestes)?$/,()=>['Szkoda, że nie pomogłem. Napisz, czego szukasz, spróbuję jeszcze raz.']],
-  [/^(?:\w+ )?(?:kocham|uwielbiam|lubie) (?:cie|ciebie)\b|\bjestes (?:super|swietn\w*|najleps\w*|kochan\w*|wspanial\w*|fajn\w*|genialn\w*)\b/,k=>['Dziękuję, to miłe. Jestem programem, ale trzymam kciuki '+KCIUKI[k]+'.']],
+  [/^(?:❤|🧡|💛|💚|💙|💜|🥰|😍|😘)(?: (?:❤|🧡|💛|💚|💙|💜|🥰|😍|😘))*$|^(?:\w+ )?(?:kocham|uwielbiam|lubie) (?:cie|ciebie)\b|\bjestes (?:super|swietn\w*|najleps\w*|kochan\w*|wspanial\w*|fajn\w*|genialn\w*)\b/,k=>['Dziękuję, to miłe. Jestem programem, ale trzymam kciuki '+KCIUKI[k]+'.']],
   [/^(?:(?:no|a|ale) )*(?:wow|lal|ojej|oo+|niezle|nice)(?: .{0,12})?$/,()=>['Prawda? Też mi się podoba.']],
   [/^(?:(?:no|a|ale) )*(?:serio|naprawde|powaznie|na pewno|jestes pewien)$/,()=>['Tak. Mówię tylko to, co widzę w danych, a czego nie wiem, tego nie zgaduję.']],
   [/\bnie (?:rozumiem|kumam|lapie|czaje)\b|\bco (?:masz|miales) na mysli\b|\bco to znaczy$|\bprosciej$/,k=>['Powiem to prościej. O co chodzi: '+O_CO[k]+'?']],
   [/^(?:(?:prosze|mozesz|a|no|to|jeszcze raz) )*(?:powtorz(?:yc)?|co mowiles)(?: (?:to|prosze|mi|jeszcze raz))*$/,k=>['Moja ostatnia odpowiedź stoi wyżej w rozmowie. O co jeszcze pytasz: '+O_CO[k]+'?']],
   // Od tych zdań zaczyna się pierwsza rozmowa.
-  [/^(?:(?:hej|a|no|wieslaw|prosze) )*(?:(?:mam|jedno|mam jedno|mam do ciebie|mam takie) )*(?:pytanie|sprawe)$|^(?:(?:hej|a|no|czy) )*(?:moge|mozna|chce) (?:o cos |cie o cos )?(?:zapytac|spytac)(?: o cos)?$/,k=>['Słucham. O co chodzi: '+O_CO[k]+'?']],
-  [/^(?:(?:hej|a|no|wieslaw|prosze) )*(?:pomoz|pomoz mi|pomocy|help|(?:potrzebuje|chce) (?:twojej )?pomocy)(?: prosze)?$/,k=>['Pomogę. Zapytaj na przykład: '+PRZYKLADY[k]+'. Gdyby komuś coś się stało, dzwoń pod 112.']],
+  [/^(?:hello|hi|hey|good morning)\b|\benglish\b|\bpo (?:angielsku|ukrainsku|rosyjsku|niemiecku|hiszpansku)$/,()=>['Mówię na razie tylko po polsku. I only speak Polish for now.']],
+  [/^(?:mow |gadaj )(?:\w+ )?(?:glosniej|ciszej)$|^(?:glosniej|ciszej)$/,()=>['Mówię głosem Twojego urządzenia, więc głośność ustawisz na nim.']],
+  [/^(?:(?:prosze|no|wieslaw|daj|mi|troche) )*(?:zmotywuj(?: mnie)?|motywacj[aei]|zagrzej mnie)(?: prosze| do biegania| do treningu)?$/,k=>k==='asystent'?['Nie musisz mieć ochoty, wystarczy, że wyjdziesz. Umówmy się na dziesięć minut, a potem zdecydujesz.','Forma rośnie też z tych dni, w które się nie chciało. Buty, drzwi, pierwszy kilometr.']:['Zawodnicy czekają. Jedno dobre słowo od trenera robi więcej niż cały plan.']],
+  [/^(?:(?:ale|strasznie|troche|chyba|ja) )*jestem (?:\w+ )?(?:leniw[ya]|len|leniem)$/,k=>k==='asystent'?['Czasem to zwykłe zmęczenie, a nie lenistwo. Dziś wystarczy dziesięć minut spokojnie, jutro zobaczymy.']:null],
+  [/^(?:(?:ale|dzis|dzisiaj|ja) )*(?:jestem (?:\w+ )?(?:szczesliw[ya]|zadowolon[ya]|dumn[ya])(?: z siebie)?|mam (?:dobry|swietny|super) (?:dzien|humor))$/,()=>['I tak trzymaj. W taki dzień nogi same niosą.']],
+  [/^(?:(?:dzis|dzisiaj|a|ja) )*(?:mam|sa moje) (?:dzis |dzisiaj )?urodziny$/,()=>['Wszystkiego najlepszego! Zdrowych nóg i dobrych ludzi na trasie. Trening może dziś poczekać na tort.']],
+  [/^(?:(?:no|ale|wieslaw|ty|w ogole|chyba) )*nie rozumiesz(?: mnie| nic| o co chodzi)?$/,k=>['Możliwe. Powiedz to innymi słowami albo zapytaj wprost, na przykład: '+PRZYKLADY[k]+'.']],
+  [/^(?:(?:daj|masz|jakas|mi|jedna|prosze|poprosze o|dobra) )*(?:rad[ea]|doradz(?: mi)?|podpowiedz(?: mi| cos)?)$/,k=>k==='asystent'?['Jedna, która się nie starzeje: lekkie dni biegaj naprawdę lekko, a siły zostaną na mocne. Resztę powie plan, zapytaj „Co mam dziś?”.']:null],
+  [/^(?:(?:hej|a|no|wieslaw|prosze) )*(?:(?:mam|jedno|mam jedno|mam do ciebie|mam takie) )*(?:pytanie|sprawe|problem|klopot)$|^(?:(?:hej|a|no|czy) )*(?:moge|mozna|chce) (?:o cos |cie o cos )?(?:zapytac|spytac)(?: o cos)?$/,k=>['Słucham. O co chodzi: '+O_CO[k]+'?']],
+  [/^(?:(?:hej|a|no|wieslaw|prosze) )*(?:pomoz|pomoz mi|pomocy|help|(?:potrzebuje|chce) (?:twojej )?pomocy|co (?:moge|mozna) (?:tu |z toba )?(?:z?robic))(?: prosze)?$/,k=>['Pomogę. Zapytaj na przykład: '+PRZYKLADY[k]+'. Gdyby komuś coś się stało, dzwoń pod 112.']],
   [/\bkto (?:cie|ciebie) (?:\w+ )?(?:stworzyl|zrobil|wymyslil|napisal|zaprogramowal|zbudowal)\b|\bskad (?:sie wziales|jestes|pochodzisz)\b/,()=>['Powstałem w BiegaMy. Jestem programem: czytam plany i dzienniki, a decyzje zostawiam ludziom.']],
   [/^(?:(?:a|no|hej|i) )*co (?:ty )?(?:teraz |dzis |tam )?(?:robisz|porabiasz)$/,k=>['Przeglądam plany i czekam na pytania. O co pytasz: '+O_CO[k]+'?']],
-  [/^(?:(?:ale|strasznie|troche|jakos) )*(?:nudzi mi sie|nudze sie|nudy|nuda)$/,k=>k==='asystent'?['To dobra chwila, żeby zajrzeć w plan. Zapytaj „Co mam w tym tygodniu?” albo poproś o dowcip.']:['To poproś o dowcip albo zapytaj: '+PRZYKLADY[k]+'.']],
+  [/^(?:(?:ale|strasznie|troche|jakos) )*(?:nudzi mi sie|nudze sie|nudy|nuda|(?:po|opo)wiedz (?:mi )?cos(?: ciekawego)?)$/,k=>k==='asystent'?['To dobra chwila, żeby zajrzeć w plan. Zapytaj „Co mam w tym tygodniu?” albo poproś o dowcip.']:['To poproś o dowcip albo zapytaj: '+PRZYKLADY[k]+'.']],
   [/^(?:(?:ja|bardzo|tak|naprawde) )*(?:kocham|uwielbiam|lubie) (?:to |swoje )?(?:biega\w*|trenow\w*|trening\w*|ruch)$/,()=>['To słychać. I o to w tym chodzi.','Dobrze, bo z przyjemnością łatwiej o regularność.']],
   [/\b(?:boje|obawiam) sie (?:\w+ )?(?:biegac|trenowac|wyjsc)\b.*\b(?:sama|sam|samotnie|ciem\w*|noc\w*|wieczor\w*|psow|las\w*)\b/,k=>k==='asystent'?['To rozsądna obawa. Wybierz trasę, którą znasz, powiedz komuś, którędy biegniesz i kiedy wrócisz, i miej przy sobie telefon. Zajęcia w grupie są w „Moje studio”, a ludzi do biegania znajdziesz w „Społeczność”.']:null],
   [/\b(?:boje|stresuj\w*|denerwuj\w*|martwi\w*) sie\b.*\b(?:start\w*|zawod\w*|przed biegiem|marat\w*|polmarat\w*)|\b(?:mam|lapie mnie) (?:\w+ )?(?:trem\w*|stresa?)\b.*\b(?:start\w*|zawod\w*|przed biegiem|marat\w*|polmarat\w*)/,k=>k==='asystent'?['Trema przed startem nie znaczy, że coś jest nie tak. Zacznij spokojniej, niż masz ochotę, i trzymaj się tego, co znasz z treningów. Napisz też trenerowi, co Cię martwi.']:null],
@@ -96,6 +104,7 @@ const DECYZJA=/^(?:(?:no|a|to|ja) )*(?:tak|nie|zgoda|zatwierdz\w*|potwierdz\w*|a
 // Zwykła rozmowa bez propozycji w tle. czeka: propozycje, które czekają od dawna. numer: które to krótkie słowo z rzędu, żeby drugie „ok” nie brzmiało jak pierwsze.
 export function odzew(tekst,{osobowosc,cel=null,miejsce='ogolne',numer=0,ziarno='',czeka=[]}){
   const s=slowa(tekst),t=s.join(' '),k=cel!==null?'zawodnik':Object.hasOwn(O_CO,osobowosc)?osobowosc:'asystent',r=rodzajOdzewu(tekst)
+  if(/[\u0400-\u04ff]{2}/.test(tekst))return 'Mówię na razie tylko po polsku. Поки що я розмовляю лише польською.'
   // „Hm” w kalendarzu albo przy treningu znaczy „pokaż, co tu widać”, więc odpowiada to miejsce.
   if(!s.length||s.length>7||miejsce!=='ogolne'&&/^hm+$/.test(t))return null
   const wybierz=x=>x[(createHash('sha256').update(String(ziarno)).digest()[0]+numer)%x.length]

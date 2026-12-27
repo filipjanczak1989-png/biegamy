@@ -559,9 +559,15 @@ def historia(b, serwer):
     krok('9-12', 'wynik gry wrócił do One, Wiesław mówi te same liczby, dziennik ich nie liczy')
 
     # 10 i 12 na prawdziwym treningu. Odpowiedź na zapis ginie: formularz zostaje, a drugi zapis tego samego biegu nie robi drugiego wpisu.
-    start = teraz - timedelta(minutes=95)
+    start = teraz.replace(second=0, microsecond=0) - timedelta(minutes=95)
     inny_tydzien = start.date().isocalendar()[:2] != teraz.date().isocalendar()[:2]
-    wpisow = zrob(a, 'treningi', {})['ile']
+    dziennik = zrob(a, 'treningi', {})
+    wpisow = dziennik['ile']
+    # Rano Ania bywa już po swoim biegu. Ten wpisany zaczyna się wtedy po nim, więc trwają naraz i One najpierw pyta, czy to ten sam trening.
+    biegi = [(w['utc'] / 1000, w['utc'] / 1000 + w['czas']) for w in dziennik['wpisy'] if w.get('utc')]
+    if max((p for p, _ in biegi), default=0) >= start.timestamp() - 120:
+        start = datetime.fromtimestamp(max(p for p, _ in biegi) // 60 * 60, ZoneInfo('Europe/Warsaw')) + timedelta(minutes=5)
+    naraz = any(p < start.timestamp() + 34 * 60 and start.timestamp() < k for p, k in biegi)
     a.locator('.importy > .reczny > summary').click()
     f = a.locator('.importy > .reczny')
     f.locator('[data-pole=dystans]').fill('6.2')
@@ -571,14 +577,21 @@ def historia(b, serwer):
     # Bieg spoza planu dostaje rodzaj od razu. Inaczej forma zniknęłaby z ekranu do czasu uzupełnienia dziennika.
     f.locator('[data-pole=rodzaj]').select_option('Spokojny')
     klik(a, 'Sprawdź bieg')
+    zapisz, osobny = 'Zapisz bieg ręczny', 'To osobny trening, zapisz go'
+    if naraz:
+        klik(a, zapisz)
+        expect(a.get_by_role('button', name=osobny)).to_be_visible()
+        assert zrob(a, 'treningi', {})['ile'] == wpisow, 'samo pytanie niczego nie zapisuje'
+        # Odmowa z tym pytaniem nie jest błędem. Każda inna nim zostaje.
+        assert len(bledy) == 1 and bledy[0].startswith('409') and '"zapiszReczny"' in bledy[0], bledy
+        bledy.clear()
+        zapisz = osobny
     zgubione = zgub(a, 'zapiszReczny')
-    klik(a, 'Zapisz bieg ręczny')
-    if a.get_by_role('button', name='To osobny trening, zapisz go').count():
-        klik(a, 'To osobny trening, zapisz go')
+    klik(a, zapisz)
     expect(a.locator('body > aside')).to_contain_text('nie wiem, czy to się zapisało')
     assert zgubione == [200], zgubione
     assert f.locator('[data-pole=dystans]').input_value() == '6.2', 'wpisane dane zostają na ekranie'
-    klik(a, 'Zapisz bieg ręczny')
+    klik(a, zapisz)
     expect(a.locator('body > aside')).to_contain_text('Ten bieg jest już w dzienniku')
     dziennik = zrob(a, 'treningi', {})
     assert dziennik['ile'] == wpisow + 1, 'jeden bieg to jeden wpis'
