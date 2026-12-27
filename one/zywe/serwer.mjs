@@ -72,5 +72,5 @@ export async function otworz(katalog,konta,{budowa=false,ruch=false,zegarek=null
     await wydawca.zamknij()
     heritage.close();serie.zamknij();zapis.zamknij();g.zamknij()
   }
-  return {http,g,dostawca,testowy,bledy,adres:'http://127.0.0.1:'+http.address().port,straznik:()=>straznik,zamknij}
+  return {adresWydawcy,http,g,dostawca,testowy,bledy,adres:'http://127.0.0.1:'+http.address().port,straznik:()=>straznik,zamknij}
 }

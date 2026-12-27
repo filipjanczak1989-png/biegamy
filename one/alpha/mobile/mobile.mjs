@@ -65,7 +65,7 @@ function komunikat(e){
 const pobierz=(url,partia)=>{
   const limit=AbortSignal.timeout(12000)
   const signal=partia&&AbortSignal.any?AbortSignal.any([partia,limit]):limit
-  return fetch(url,{cache:'no-store',credentials:'omit',redirect:'error',signal})
+  return fetch(url,{cache:'no-store',credentials:'same-origin',redirect:'error',signal})
 }
 async function wydanie(){
   const r=await pobierz('/alpha/release')

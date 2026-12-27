@@ -3,7 +3,7 @@
 // WYDANIE i PLIKI (adres i suma SHA-256) dopisuje serwer.
 const NAZWA='one-bez-internetu-'+WYDANIE,STRONA='/bez-internetu',CZEKAJ=8000
 async function pobierz(adres){
-  const r=await fetch(adres,{cache:'no-store',credentials:'omit',redirect:'error'})
+  const r=await fetch(adres,{cache:'no-store',credentials:ALPHA?'same-origin':'omit',redirect:'error'})
   if(r.status!==200)throw Error('Brak pliku '+adres)
   const suma=await crypto.subtle.digest('SHA-256',await r.clone().arrayBuffer())
   if(Array.from(new Uint8Array(suma),b=>b.toString(16).padStart(2,'0')).join('')!==PLIKI[adres])throw Error('Inne wydanie pliku '+adres)
