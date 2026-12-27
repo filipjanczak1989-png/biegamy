@@ -184,24 +184,32 @@ export function panelMowy({el,pisz,pole,wyslij,rozmowa,idz,doWorld,kompakt}){
       const track=stream.getAudioTracks()[0]
       track.onended=()=>{if(r===stt)stop('Utracono mikrofon')}
       Object.assign(r,{lang:'pl-PL',continuous:false,interimResults:true,maxAlternatives:1})
-      let wynik='',poczatek=performance.now()
+      let wynik='',szkic='',poczatek=performance.now()
       r.onstart=()=>{if(stt===r)stan('Słucham · mikrofon włączony')}
       r.onspeechstart=()=>{if(stt===r)stan('Rozpoznaję wypowiedź · mikrofon włączony')}
       r.onspeechend=()=>{if(stt===r){poczatek=performance.now();kompakt?.ustawStan('Przetwarzam…')}}
       r.onresult=e=>{
         if(stt!==r||!widac())return
         wynik=Array.from(e.results).filter(a=>a.isFinal).map(a=>a[0].transcript).join(' ')
+        szkic=Array.from(e.results,a=>a[0].transcript).join(' ').trim()
         if(kompakt){
-          pole.value=Array.from(e.results,a=>a[0].transcript).join(' ')
+          pole.value=szkic
           pole.scrollLeft=pole.scrollWidth
         }
       }
-      r.onerror=e=>{if(stt===r)stop(({'not-allowed':'Brak uprawnień','audio-capture':'Brak mikrofonu','no-speech':'Nie wykryto mowy'}[e.error]??'Błąd rozpoznawania offline')+' · mikrofon wyłączony')}
+      r.onerror=e=>{if(stt===r)stop(({'not-allowed':'Chrome odmówił rozpoznawania mowy. Sprawdź uprawnienia witryny i pakiet PL','audio-capture':'Brak mikrofonu','no-speech':'Nie wykryto mowy'}[e.error]??'Błąd rozpoznawania offline')+' · mikrofon wyłączony')}
       r.onend=()=>{
         if(stt!==r)return
         stt=null;zwolnij()
         p.dataset.sttMs=Math.round(performance.now()-poczatek)
-        if(!widac()||!wynik.trim())return stop()
+        if(!widac())return stop()
+        if(!wynik.trim()&&!szkic)return stop('Nie rozpoznano słów. Spróbuj ponownie lub wpisz pytanie.')
+        if(szkic&&szkic!==wynik.trim()){
+          pole.value=szkic
+          pole.focus()
+          return stop('Sprawdź niepełny tekst i wyślij ręcznie.')
+        }
+        stan('Gotowy · mikrofon wyłączony')
         rozpoznano(wynik.trim())
       }
       r.start(track)
