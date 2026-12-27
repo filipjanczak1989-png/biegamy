@@ -3,8 +3,37 @@ import {readFileSync} from 'node:fs'
 import {zatwierdzone,sprawdz,zgodne} from './kontrakt.mjs'
 const hash=b=>createHash('sha256').update(b).digest('hex')
 const czytaj=f=>readFileSync(new URL(f,import.meta.url),'utf8')
-export function mobilne(plik,{pliki,skladnik,moduly,tresc,publicznie,app,katalog}){
-  const m=zatwierdzone(JSON.parse(readFileSync(plik,'utf8')))
+// Tylko lokalny kanał Director. Plik operatora wymienia się atomowo.
+// Przełączamy gotowy komplet, bez restartu sesji. Zmiana API wymaga nowego serwera.
+export function mobilne(plik,opcje){
+  const czytajOpis=()=>zatwierdzone(JSON.parse(readFileSync(plik,'utf8')))
+  let teraz=przygotuj(czytajOpis(),opcje)
+  const starsze=[]
+  return {
+    strona:html=>teraz.strona(html),
+    obsluz(req,res){
+      if(req.method==='GET'&&req.url==='/alpha/release'){
+        try{
+          const m=czytajOpis()
+          if(JSON.stringify(m)!==JSON.stringify(teraz.m)){
+            if(m.sequence<=teraz.m.sequence||m.api!==teraz.m.api)throw Error('Niezgodny kanał')
+            const nowe=przygotuj(m,opcje)
+            sprawdz(nowe.dane,teraz.dane)
+            starsze.unshift(teraz)
+            starsze.length=Math.min(2,starsze.length)
+            teraz=nowe
+          }
+        }catch{
+          res.writeHead(503,{'Cache-Control':'no-store'}).end()
+          return true
+        }
+      }
+      const wydanie=starsze.find(w=>req.url.startsWith(w.pref+'/'))??teraz
+      return wydanie.obsluz(req,res)
+    }
+  }
+}
+function przygotuj(m,{pliki,skladnik,moduly,tresc,publicznie,app,katalog}){
   const raw=new Map()
   for(const [url,f] of pliki)if(/\.(css|mjs)$/.test(url))raw.set(url,tresc(f).toString())
   for(const f of ['share.mjs','signature4.css','one.css','pierwsze.css','sport.css','obszary.css','wejscie.css','motyw.mjs','/publiczne.css']){
@@ -64,5 +93,5 @@ export function mobilne(plik,{pliki,skladnik,moduly,tresc,publicznie,app,katalog
     }
     return false
   }
-  return {strona,obsluz}
+  return {strona,obsluz,pref,m,dane}
 }

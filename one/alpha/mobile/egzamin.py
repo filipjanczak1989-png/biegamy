@@ -25,12 +25,11 @@ def stop():
   proc=None
 def release(k):
  global proc
- stop()
  # Każda wersja działa z innego kodu w nietrwałej kopii. D wraca do B.
  i=min(k,2) if k!=3 else 1
  m=json.loads((mobile/'przyklad.json').read_text())
  m.update(version='1.0.'+str(i),sequence=k+1,rollback=k==3,changes=[['Kontrola wersji i instalacja.','Diagnostyka orientacji ekranu.','Diagnostyka okna i trybu aplikacji.','Powrót do poprzedniego widoku diagnostyki.'][k]])
- config.write_text(json.dumps(m))
+
  js=(root/'one/alpha/mobile/mobile.mjs').read_text()
  css=(root/'one/alpha/mobile/mobile.css').read_text()
  if i:
@@ -44,6 +43,11 @@ wymiar()
 """
  (mobile/'mobile.mjs').write_text(js)
  (mobile/'mobile.css').write_text(css+'\n#one-mobile{--proba:'+str(i)+'}\n')
+ (work/'next').write_text(json.dumps(m))
+ (work/'next').replace(config)
+ if proc:
+  print('WYDANIE',m['version'],k+1,flush=True)
+  return
  proc=subprocess.Popen(['node','--no-warnings','--import=./one/product-first/para.mjs','--import=./one/product-first/obsada.mjs','one/zywe/start.mjs','--director','--port-8191'],cwd=repo,env=dict(os.environ,BM_ONE_ALPHA=str(config),BM_ZYWE=str(test)),stdin=subprocess.PIPE,stdout=subprocess.PIPE,text=True)
  for l in proc.stdout:
   if l.startswith(url):break
