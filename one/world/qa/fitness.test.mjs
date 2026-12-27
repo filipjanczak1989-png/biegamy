@@ -102,3 +102,19 @@ test('650 ms blokady przy starym znaczniku RAF, po wznowieniu bez długu',async(
  s.wznow()
  assert.equal(s.krok(8000,8001,0),0)
 })
+
+test('GSS v9 · opcjonalne tempo i opór nie przesuwają HR ani mocy, nigdy nie zgaduj układu',()=>{
+ const b=ramka(96,17,176,4,150,0,155,0,131,1,0,210,0)
+ const r=ramka(96,2,8,7,5,220,0,133)
+ const studio=ramka(96,2,8,7,5,0,220,0,133)
+ const t=czytnik('bieznia')(b,0)
+ assert.deepEqual([t.ms,t.wat,t.bpm],[12/3.6,210,131])
+ for(const [uklad,dane,inne] of [['Studio',studio,r],['GSS9',r,studio]]){
+  const czytaj=czytnik('rower',{uklad})
+  const p=czytaj(dane,1)
+  assert.deepEqual([p.ms,p.wat,p.bpm],[5,220,133])
+  assert.throws(()=>czytaj(inne,2))
+ }
+ assert.throws(()=>czytnik('bieznia',{uklad:'Studio'})(b,0))
+ assert.throws(()=>czytnik('rower',{uklad:'auto'}))
+})

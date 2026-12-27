@@ -2,9 +2,9 @@
 import {biezniaFTMS,rowerFTMS,tetnoBLE} from './dekodery.mjs'
 const typy=new Map([['bieznia','bieznia'],['rower','rower'],['rsc','bieznia'],['csc','rower'],['cps','rower'],['hr','pas']])
 const pola=['ms','metry','kadencja','wat','procent','bpm']
-export function czytnik(profil,{obwodM,zrodlo='adapter'}={}){
+export function czytnik(profil,{obwodM,zrodlo='adapter',uklad='GSS9'}={}){
  const sensor=typy.get(profil)
- if(!sensor||!['adapter','demo'].includes(zrodlo))throw RangeError()
+ if(!sensor||!['GSS9','Studio'].includes(uklad)||!['adapter','demo'].includes(zrodlo))throw RangeError()
  let ostatni=-Infinity,baza={}
  function wynik(t,w,stan='polaczony'){
   const dostepne=pola.filter(k=>Number.isFinite(w[k]))
@@ -35,18 +35,13 @@ export function czytnik(profil,{obwodM,zrodlo='adapter'}={}){
   if(profil==='bieznia'||profil==='rower'){
    const f=u16()
    if(f&0xe000)throw RangeError()
-   const {wartosci:a,lokalnie}=(profil==='rower'?rowerFTMS:biezniaFTMS)(b)
+   const {wartosci:a,lokalnie}=(profil==='rower'?rowerFTMS:biezniaFTMS)(b,uklad)
    if(a.predkosc!==655.35)w.ms=a.predkosc/3.6
    if(a.dystans!==0xffffff)w.metry=a.dystans
    if(a.kadencja!==32767.5)w.kadencja=a.kadencja
    if(a.nachylenie!==3276.7)w.procent=a.nachylenie
    if(lokalnie?.tetno&&lokalnie.tetno!==255)w.bpm=lokalnie.tetno
-   // Studio ogranicza moc do nieujemnej. Zachowaj znak na ekranie laboratoryjnym.
-   if(profil==='rower'&&(f&64)){
-    const j=2+(f&1?0:2)+(f&2?2:0)+(f&4?2:0)+(f&8?2:0)+(f&16?3:0)+(f&32?2:0)
-    const v=d.getInt16(j,true)
-    if(v!==32767)w.wat=v
-   }else w.wat=a.moc
+   w.wat=a.moc
   }else if(profil==='hr'){
    const f=u8()
    if(f&224)throw RangeError()
@@ -105,10 +100,10 @@ export function probka(rower,kmh,m){
 
 // Host przekazuje już wybraną subskrypcję. Bez skanowania, pamięci ostatniej
 // próbki i automatycznego wznawiania. Czas pochodzi z chwili odbioru u źródła.
-export function mostFitness({profil,okresMs,obwodM,subskrybuj}){
+export function mostFitness({profil,okresMs,obwodM,uklad,subskrybuj}){
  return {obserwuj(wyslij,sygnal){
   if(sygnal.aborted)return
-  const dekoduj=czytnik(profil,{obwodM})
+  const dekoduj=czytnik(profil,{obwodM,uklad})
   subskrybuj((b,t)=>{
    if(sygnal.aborted||!swiezy({t},performance.timeOrigin+performance.now()))return
    let p
