@@ -28,7 +28,20 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
   const okno=el(root,'div','','cz-okno'),kto=el(okno,'section','','cz-kto'),czat=el(okno,'section','','cz-czat')
   kto.setAttribute('aria-label','Kim jest Wiesław i co dziś ważne')
   czat.setAttribute('aria-label','Rozmowa')
-  const figura=postac(kto,{kadr:globalThis.matchMedia?.('(max-width:700px)').matches?'portret':'popiersie',rozmiar:220})
+  let figura
+  if(!root.pf)figura=postac(kto,{kadr:globalThis.matchMedia?.('(max-width:700px)').matches?'portret':'popiersie',rozmiar:220})
+  else if(document.documentElement.dataset.postac&&wybor()!=='text'){
+    // Wyłącznie zatwierdzone wydanie. Podgląd BM_POSTAC nie jest zgodą na publikację.
+    try{
+      const {paczka,portret}=await import('./widok-paczki.mjs')
+      const dane=await paczka()
+      if(!dane.proba&&dane.wydanie===document.documentElement.dataset.postac){
+        const ramka=el(kto,'div','','cz-portret')
+        ramka.setAttribute('aria-hidden','true')
+        figura=portret(ramka,dane,'portret')
+      }
+    }catch{/* Rozmowa tekstowa pozostaje dostępna bez zastępczej twarzy. */}
+  }
   const tytul=root.querySelector(':scope>h1')
   if(tytul)kto.append(tytul)
   const status=el(kto,'output','','s4-stan')
@@ -36,7 +49,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
   const stan=(faza,opis,odpowiedz=null)=>{
     status.textContent=opis
     kto.dataset.stan=stanRozmowy(faza,odpowiedz)
-    figura.stan(kto.dataset.stan,{znakow:odpowiedz?.tresc?.length??0,trwale:faza==='pisze'||faza==='czeka'})
+    figura?.stan(kto.dataset.stan,{znakow:odpowiedz?.tresc?.length??0,trwale:faza==='pisze'||faza==='czeka'})
   }
   stan(start.historia.length?'cisza':'otwarcie',({trening:'Trening',kalendarz:'Plan tygodnia',panel:'Zespół',profil:'Profil',zawodnik:'Rozmowa o zawodniku'})[m]??'Rozmowa')
   el(kto,'p',start.powitanie,'sub')
@@ -164,7 +177,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
     const jezioro=world&&start.osobowosc==='asystent'?wejscieDoWorld(doWorld):null
     if(jezioro)przycisk(d,jezioro.nazwa+' · '+jezioro.oznaczenie,jezioro.otworz,'glowny')
     // Długą odpowiedź czyta się od początku. Krótka może zostać tam, gdzie się zmieściła.
-    d.scrollIntoView?.({block:d.offsetHeight>innerHeight*.5?'start':'nearest'})
+    if(!root.pf)d.scrollIntoView?.({block:d.offsetHeight>innerHeight*.5?'start':'nearest'})
     return d
   }
   for(const w of start.historia)dymek(w.kto,w.tekst,w.zrodlo)
@@ -194,7 +207,7 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
       if(w.propozycja||w.odrzucono||zgubiona)pokazPropozycje((await api('czeslawPropozycje',{})).propozycje)
       zgubiona=false
       // Decyzja ma być na ekranie razem z odpowiedzią, a nie pod przyklejonym polem do pisania.
-      if(w.propozycja){
+      if(w.propozycja&&!root.pf){
         czekajace.style.scrollMarginBottom=pisz.offsetHeight+(parseFloat(getComputedStyle(pisz).bottom)||0)+14+'px'
         czekajace.scrollIntoView?.({block:'end'})
       }
@@ -231,20 +244,20 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
     wroc()
     return w
   },'glowny')
-  pole.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();wyslij.click()}}
+  pole.onkeydown=e=>{if(!e.isComposing&&e.key==='Enter'){e.preventDefault();wyslij.click()}}
   const pokazPropozycje=wszystkie=>{
     // W rozmowie o jednej osobie stoją propozycje o niej. O pozostałych okno mówi, że czekają, i gdzie.
     const lista=cel?wszystkie.filter(p=>!p.cel||p.cel===cel):wszystkie,obok=wszystkie.length-lista.length
     czekajace.replaceChildren()
     if(!lista.length&&!obok)return
-    el(czekajace,'h2','Propozycje Wiesława')
-    el(czekajace,'p','Nic się nie zmieni, dopóki nie zatwierdzisz. Propozycja wygasa po dobie.','sub')
+    el(czekajace,'h2',root.pf?'Do decyzji':'Propozycje Wiesława')
+    el(czekajace,'p',root.pf?'Zmiana wymaga zatwierdzenia w ciągu doby.':'Nic się nie zmieni, dopóki nie zatwierdzisz. Propozycja wygasa po dobie.','sub')
     for(const p of lista){
       const blok=el(czekajace,'div','','uwaga')
       blok.dataset.propozycja=p.narzedzie
       if(p.cel)el(blok,'small',p.osoba??'Osoba spoza Twojego zespołu')
       el(blok,'b',slownie(p.opis))
-      el(blok,'p','Teraz jeszcze nic się nie zmieniło.','sub')
+      if(!root.pf)el(blok,'p','Teraz jeszcze nic się nie zmieniło.','sub')
       const decyzja=typ=>async()=>{
         try{await api(typ,{id:p.id})}catch(e){
           if(e.message==='403'){pokazPropozycje((await api('czeslawPropozycje',{})).propozycje);return 'Serwer odmówił: nie masz dziś uprawnień do tej zmiany.'}
@@ -384,43 +397,184 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
       pamiec.hidden=false
       pamiec.scrollIntoView?.({block:'start'})
     }
-    przycisk(stopka,'Co Wiesław pamięta',otworzPamiec)
-    przycisk(kto,'Styl i humor',otworzPamiec,'wi-styl')
+    if(!root.pf)przycisk(stopka,'Co Wiesław pamięta',otworzPamiec)
+    przycisk(kto,root.pf?'Styl, humor i pamięć':'Styl i humor',otworzPamiec,'wi-styl')
     el(kto,'p','Zmienisz je też jednym zdaniem, na przykład „mów krócej”.','wi-pamiec')
   }
   // Osoba przyszła tu z podpowiedzi na innym ekranie: pytanie, które z niej wynika, pada od razu.
   if(root.pf){
-    pole.placeholder='Zapytaj Wiesława…'
-    const pomysly=el(czat,'details','','pf-more')
+    const signal=root.zycie??root.pf.signal
+    okno.classList.add('rozmowa-one')
+    pole.placeholder='Napisz do Wiesława…'
+    const powrot=root.querySelector(':scope>.wiersz')
+    const nazwa=el(kto,'div','','cz-imie')
+    if(tytul)nazwa.append(tytul)
+    const kontekst=status.textContent==='Rozmowa'?'Twój trening':status.textContent
+    el(nazwa,'small',kontekst)
+    const ikona=(b,n,sciezka)=>{
+      b.title=n
+      b.setAttribute('aria-label',n)
+      const svg=document.createElementNS('http://www.w3.org/2000/svg','svg')
+      svg.setAttribute('viewBox','0 0 24 24')
+      svg.setAttribute('aria-hidden','true')
+      const path=document.createElementNS(svg.namespaceURI,'path')
+      path.setAttribute('d',sciezka)
+      svg.append(path)
+      b.replaceChildren(svg)
+      b.classList.add('cz-ikona')
+      return b
+    }
+    if(powrot?.firstElementChild){
+      const b=powrot.firstElementChild
+      kto.prepend(ikona(b,b.textContent,'M20 12H4m7-7-7 7 7 7'))
+      powrot.remove()
+    }
+    const pasek=el(czat,'div','','cz-kontekst')
+    const panel=(n,d)=>{
+      const ok=el(okno,'dialog','','cz-panel')
+      ok.setAttribute('aria-label',n)
+      const gora=el(ok,'div','','cz-gora')
+      el(gora,'h2',n)
+      ikona(el(gora,'button'),'Zamknij','M6 6l12 12M6 18 18 6').onclick=()=>ok.close()
+      const b=d?ikona(el(kto,'button'),n,d):el(pasek,'button',n)
+      b.onclick=()=>ok.showModal()
+      return {ok,b}
+    }
+    const historia=panel('Historia rozmowy','M3 4v6h6M3 10a9 9 0 1 1 1 7M12 7v5l3 2')
+    historia.b.onclick=async()=>{
+      historia.ok.querySelector('.cz-archiwum')?.remove()
+      const lista=el(historia.ok,'div','','cz-archiwum')
+      historia.ok.showModal()
+      if(!start.pamiec||cel){el(lista,'p','Ta rozmowa nie jest zapisywana.');return}
+      lista.textContent='Pobieram historię…'
+      await przycisk.wykonaj(async()=>{
+        const {wpisy}=await api('czeslawHistoria',{})
+        if(signal.aborted||!lista.isConnected)return
+        lista.replaceChildren()
+        if(!wpisy.length)el(lista,'p','Nie masz jeszcze zapisanych wiadomości.')
+        for(const w of wpisy){
+          el(lista,'b',w.kto==='czlowiek'?'Ty':'Wiesław')
+          el(lista,'p',w.tekst)
+        }
+        lista.scrollTop=lista.scrollHeight
+      })
+    }
+    historia.ok.onclose=()=>historia.ok.querySelector('.cz-archiwum')?.remove()
+    const {ok:opcje}=panel('Ustawienia rozmowy','M3 7h3m6 0h9M3 17h9m6 0h3M12 7a3 3 0 1 1-6 0 3 3 0 0 1 6 0M18 17a3 3 0 1 1-6 0 3 3 0 0 1 6 0')
+    opcje.append(stopka)
+    for(const x of okno.querySelectorAll('.wi-styl,.wi-pamiec,.cz-pamiec'))opcje.append(x)
+    const strumien=el(czat,'div','','cz-strumien')
+    strumien.tabIndex=0
+    strumien.setAttribute('aria-label','Wiadomości i decyzje')
+    strumien.append(rozmowa,czekajace)
+    czat.prepend(strumien)
+    const powitanie=kto.querySelector(':scope>p')
+    zacheta.replaceChildren(powitanie)
+    rozmowa.after(zacheta)
+    pisz.before(pasek)
+    const narzedzia=panel('Plan i pytania')
+    const szybkie=narzedzia.ok
+    const przejscia=root.querySelector(':scope>.pf-links')
+    if(przejscia)szybkie.append(przejscia)
+    if(idz)przycisk(szybkie,'Przejdź do analizy',()=>idz('Forma i analiza'))
+    const odprawa=kto.querySelector('.cz-odprawa')
+    if(odprawa)szybkie.append(odprawa)
+    if(!start.historia.length&&start.odprawa?.czesci?.length&&idz&&!cel){
+      const karta=el(zacheta,'button','','cz-dzis')
+      el(karta,'b','Dzisiejsza odprawa →')
+      el(karta,'span',slownie(start.odprawa.czesci[0].tekst))
+      karta.onclick=()=>{odprawa.open=true;narzedzia.b.click()}
+    }
+    const pomysly=el(szybkie,'details')
     el(pomysly,'summary','Przykładowe pytania')
     pomysly.append(skroty)
     const rady=czat.querySelector('.cz-podpowiedzi')
     if(rady)pomysly.append(rady)
-    zacheta.remove()
-    const opcje=el(czat,'details','','pf-more')
-    el(opcje,'summary','Ustawienia rozmowy i prywatność')
-    const przejscia=root.querySelector(':scope>.pf-links')
-    if(przejscia)opcje.append(przejscia)
-    opcje.append(stopka)
-    for(const x of okno.querySelectorAll('.wi-styl,.wi-pamiec,.cz-pamiec'))opcje.append(x)
-    let glos=globalThis.BM_GLOS_LOKALNY
-    if(!glos&&document.documentElement.hasAttribute('data-director')&&location.hostname==='127.0.0.1'&&self===top){
-      try{glos=await import('./mowa.mjs')}catch{// Pozostaje czat tekstowy.
+    skroty.addEventListener('click',e=>{if(e.target.closest('button'))szybkie.close()})
+    if(idz&&!cel&&start.osobowosc==='asystent'){
+      const tydzien=el(szybkie,'div','','cz-plan')
+      szybkie.querySelector('.cz-gora').after(tydzien)
+      narzedzia.b.onclick=()=>{
+        szybkie.showModal()
+        tydzien.textContent='Pobieram plan…'
+        return przycisk.wykonaj(async()=>{
+          const {dodaj,dzienPl,opis}=await import('./widok-planu.mjs')
+          const t=await api('tydzienPlanu',{})
+          const jutro=dodaj(t.dzis,1)
+          const nastepny=jutro>t.do?await api('tydzienPlanu',{od:jutro}):t
+          if(signal.aborted||!szybkie.open)return
+          tydzien.replaceChildren()
+          const dzien=(data,etykieta)=>{
+            const plan=(data>t.do?nastepny:t).jednostki.filter(j=>j.data===data)
+            const b=przycisk(tydzien,'',()=>idz('Plan i wykonanie',null,{od:data}))
+            el(b,'b',etykieta)
+            el(b,'span',plan.map(j=>opis(j)).join(' • ')||'Bez planu')
+          }
+          dzien(t.dzis,'Dzisiaj')
+          dzien(jutro,'Jutro')
+          const reszta=el(tydzien,'details')
+          el(reszta,'summary','Wybierz dzień tygodnia')
+          for(let i=0;i<7;i++){
+            const data=dodaj(t.od,i)
+            dzien(data,dzienPl(data))
+            reszta.append(tydzien.lastElementChild)
+          }
+        })
       }
     }
-    if(glos?.zamontuj){
-      const miejsce=el(pisz,'div'),status=el(miejsce,'span')
-      status.setAttribute('role','status')
-      const stany=new Map([['slucham','Słucham…'],['przetwarzam','Przetwarzam…'],['odpowiadam','Odpowiadam…'],['przerwano','Przerwano'],['brak-glosu','Brak dostępnego głosu'],['brak-uprawnienia','Brak uprawnienia do mikrofonu']])
-      const ustawStan=s=>{status.textContent=stany.get(s)??''}
-      const zycie=new AbortController()
-      const obserwator=new MutationObserver(()=>{if(!miejsce.isConnected)zycie.abort()})
-      obserwator.observe(root,{childList:true,subtree:true})
-      zycie.signal.addEventListener('abort',()=>obserwator.disconnect(),{once:true})
-      ;(root.zycie??root.pf.signal).addEventListener('abort',()=>zycie.abort(),{once:true,signal:zycie.signal})
-      try{await glos.zamontuj({miejsce,pole,rozmowa,signal:zycie.signal,ustawStan})}
-      catch{zycie.abort();miejsce.replaceChildren();el(pisz,'small','Nie udało się uruchomić głosu. Wpisz pytanie.')}
-    }else el(pisz,'small','W tym widoku mikrofon i odczyt są niedostępne. Wpisz pytanie.')
+    pasek.append(status)
+    status.textContent=''
+    ikona(wyslij,'Wyślij pytanie','M12 20V4m-7 7 7-7 7 7')
+    const miejsceGlosu=el(pisz,'div','','cz-glos')
+    wyslij.before(miejsceGlosu)
+    const mikrofon=ikona(el(miejsceGlosu,'button'),'Mikrofon','M9 5a3 3 0 1 1 6 0v6a3 3 0 1 1-6 0zM5 10v1a7 7 0 0 0 14 0v-1M12 18v4M9 22h6')
+    const komunikat=el(pasek,'output')
+    const ustawStan=s=>{
+      komunikat.textContent=({slucham:'Słucham…',przetwarzam:'Przetwarzam…',odpowiadam:'Czytam…',przerwano:'Przerwano','brak-glosu':'Brak lokalnego głosu PL','brak-uprawnienia':'Brak zgody na mikrofon'})[s]??s
+      status.hidden=!!komunikat.textContent
+    }
+    mikrofon.disabled=true
+    const brak=()=>{mikrofon.title='Dyktowanie niedostępne';ustawStan('Brak lokalnego dyktowania PL');el(opcje,'p','W tym widoku mikrofon i odczyt są niedostępne. Możesz pisać.')}
+    let glos=globalThis.BM_GLOS_LOKALNY
+    if(!glos&&document.documentElement.hasAttribute('data-director')&&location.hostname==='127.0.0.1'&&self===top){
+      try{glos=await import('./mowa.mjs')}catch{brak()}
+    }
+    if(glos?.zamontuj&&!signal.aborted){
+      try{await glos.zamontuj({miejsce:miejsceGlosu,mikrofon,opcje,pole,rozmowa,signal,ustawStan,wyslij})}
+      catch{brak()}
+    }else brak()
+    // Przewija się tylko lista. Zmiana wysokości klawiatury nie odbiera miejsca polu.
+    const vv=window.visualViewport
+    const dopasuj=()=>{
+      if(!okno.isConnected||signal.aborted||!okno.offsetWidth)return
+      const dol=document.querySelector('.pf-nav')
+      const zapas=dol&&getComputedStyle(dol).position==='fixed'?dol.offsetHeight:0
+      const h=(vv?.height??innerHeight)-okno.getBoundingClientRect().top+(vv?.offsetTop??0)-zapas
+      okno.style.height=Math.max(155,Math.floor(h)-6)+'px'
+    }
+    const rozmiar=new ResizeObserver(dopasuj)
+    rozmiar.observe(root)
+    const komunikaty=document.querySelector('body>aside[role=status]')
+    if(komunikaty)rozmiar.observe(komunikaty)
+    vv?.addEventListener('resize',dopasuj,{signal})
+    vv?.addEventListener('scroll',dopasuj,{signal})
+    window.addEventListener('resize',dopasuj,{signal})
+    let koniec=true
+    strumien.onscroll=()=>{koniec=strumien.scrollHeight-strumien.scrollTop-strumien.clientHeight<30}
+    const przewin=()=>requestAnimationFrame(()=>{
+      if(!signal.aborted&&strumien.isConnected){
+        const d=czekajace.firstChild?czekajace:rozmowa.lastElementChild
+        if(d)strumien.scrollTop=Math.min(strumien.scrollHeight-strumien.clientHeight,d.getBoundingClientRect().top-strumien.getBoundingClientRect().top+strumien.scrollTop)
+      }
+    })
+    const wpisy=new MutationObserver(()=>{
+      if(rozmowa.lastElementChild?.dataset.kto==='czlowiek')koniec=true
+      if(koniec)przewin()
+    })
+    for(const x of [rozmowa,czekajace])wpisy.observe(x,{childList:true})
+    const startWidoku=new ResizeObserver(()=>{if(strumien.clientHeight&&koniec)przewin()})
+    startWidoku.observe(strumien)
+    signal.addEventListener('abort',()=>{figura?.zwolnij();rozmiar.disconnect();startWidoku.disconnect();wpisy.disconnect()},{once:true})
   }
   if(pytanie)await pytaj(pytanie)
 }
