@@ -1,4 +1,5 @@
-# Jednorazowy pomiar na prawdziwym Windows: ile trwa każde zapytanie Wiesława w historii osiemnastu kroków. Wydanie bez zmian, tylko odczyt, dane zmyślone.
+# Pomiar na prawdziwym Windows: osiem niezależnych przejść historii osiemnastu kroków. Raz na cztery uruchomienia World przestał odpowiadać w połowie biegu i nie wiadomo, dlaczego.
+# Mierzy też, ile trwa każde zapytanie serwera. Wydanie bez zmian, tylko odczyt, dane zmyślone.
 name: one-windows-pomiar
 on:
   push:
@@ -11,8 +12,13 @@ env:
   PYTHONUTF8: '1'
 jobs:
   pomiar:
+    name: historia ${{ matrix.nr }}
     runs-on: windows-latest
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        nr: [1, 2, 3, 4, 5, 6, 7, 8]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -44,10 +50,10 @@ jobs:
           }
           ''', encoding='utf-8')
       - name: Historia osiemnastu kroków z miernikiem
-        continue-on-error: true
         run: |
           $env:BM_MIERNIK="$env:RUNNER_TEMP/miernik.txt"
           $env:NODE_OPTIONS="--import=file:///" + ("$env:RUNNER_TEMP/miernik.mjs" -replace '\\','/')
           python -u one/convergence/proba-trasy.py 3
       - name: Wynik pomiaru
+        if: ${{ !cancelled() }}
         run: Get-Content "$env:RUNNER_TEMP/miernik.txt" -Encoding utf8 | Select-Object -Last 160
