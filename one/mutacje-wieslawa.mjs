@@ -234,6 +234,7 @@ const lista=[
   ["czeslaw/dzialania.mjs","&&w.brak[0].tekst!==prosba.tekst)","&&true)",DO],
   ["czeslaw/silnik.mjs","        if(w.prosba)stan.prosba=w.prosba\n","        stan.prosba=w.prosba??przed?.prosba\n",DO],
   ["czeslaw/silnik.mjs","(czeka||dalejOTejOsobie(mowa))","dalejOTejOsobie(mowa)",DO],
+  ["czeslaw/silnik.mjs","tekst:!czeka&&pytanie.replace(","tekst:pytanie.replace(",DO],
   ["czeslaw/silnik.mjs","&&!/\\?/.test(mowa)?await dokoncz(","&&true?await dokoncz(",DO],
   ["czeslaw/rozmowa.mjs","|\\d{1,2} (?:stycznia|lutego","|X\\d{1,2} (?:stycznia|lutego",WA]
 ]

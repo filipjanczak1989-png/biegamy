@@ -67,4 +67,9 @@ test('trener: prośba o Ani czeka na dokończenie tylko w rozmowie o Ani, także
   const imie=(await s.ok('rozmowy',{},piotr)).podopieczni.find(a=>a.id==='ania').nazwa
   assert.match((await o('Skróć bieg ciągły: '+imie)).tresc,/ile kilometrów/)
   assert.equal((await o('do 9 km')).propozycja?.opis,'Skrócić w planie zawodnika: Bieg ciągły z 2026-12-30, z 12 km do 9 km.')
+  // „9 km” i „30.12” to dwa, trzy znaki. Tak krótkie zdanie bez pytania Wiesława znaczyło prośbę o podsumowanie zawodnika.
+  for(const [prosba,odp,opis] of [['Skróć bieg ciągły: '+imie,'9 km','Skrócić w planie zawodnika: Bieg ciągły z 2026-12-30, z 12 km do 9 km.'],['Skróć bieg ciągły: '+imie,'9','Skrócić w planie zawodnika: Bieg ciągły z 2026-12-30, z 12 km do 9 km.'],['Usuń bieg ciągły w styczniu: '+imie,'30.12','Usunąć z planu zawodnika: Bieg ciągły z 2026-12-30.']]){
+    await o(prosba)
+    assert.equal((await o(odp)).propozycja?.opis,opis,prosba+' → '+odp)
+  }
 })

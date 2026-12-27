@@ -203,7 +203,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         const dalej=!kogo.osoby.length&&!kogo.wiele&&(czeka||dalejOTejOsobie(mowa)),osoba=kogo.osoby[0]??(dalej?zespol.find(a=>a.id===ostatnia):null)
         if(osoba){
           ostatnieOsoby.zapisz(klucz,{id:osoba.id})
-          const pytanie=dalej?mowa:kogo.tekst,w=await silnik.zapytaj(sesja,{osobowosc:q.osobowosc,tekst:pytanie.replace(/[^\p{L}\d]/gu,'').length<4?'Podsumuj zawodnika':pytanie,cel:osoba.id,miejsce:'zawodnik',powierzchnia})
+          const pytanie=dalej?mowa:kogo.tekst,w=await silnik.zapytaj(sesja,{osobowosc:q.osobowosc,tekst:!czeka&&pytanie.replace(/[^\p{L}\d]/gu,'').length<4?'Podsumuj zawodnika':pytanie,cel:osoba.id,miejsce:'zawodnik',powierzchnia})
           w.osoba=osoba.nazwa
           return w
         }
