@@ -1,3 +1,4 @@
+import {dane} from '../dane.mjs'
 import {osoby as profileProby} from './identity-db.mjs'
 import {mkdirSync,existsSync,writeFileSync} from 'node:fs'
 import {join} from 'node:path'
@@ -16,7 +17,7 @@ export async function miasto(t,n=5,katalogProby=null,zweryfikowane,soul=false,gr
  t.mock.timers.enable({apis:['Date'],now:probaTygodnia?.start??Date.parse('2026-12-23T12:00:00Z')})
  const ulica={...proba(0),director,archiwumDemo:identity&&!director&&process.argv[2]!=='produkt',identity,soul,zweryfikowane,nazwa:nazwy[0],okno:{start:'2026-12-01',koniec:'2026-12-31'},siec:Array.from({length:n},(_,i)=>proba(i))}
  const powrot=katalogProby&&existsSync(join(katalogProby,'gotowe'))
- const s=srodowisko(t,{ulica,katalogProby,beta:'Zamknięta Beta'})
+ const s=srodowisko(t,{ulica,katalogProby,wzorzec:director?dane:undefined,beta:'Zamknięta Beta'})
  const osoby={b2:[5,8,10,6,12,8,9,6],s1:[10],solo:[12]}
  for(let i=1;i<=grupy;i++)for(let j=0;j<3;j++)osoby['g'+i+'k'+j]=[3+j]
  if(identity)for(const [i,n] of [2,5,10,42.195,25,5,0,0,4,10,20,20,10].entries())osoby['id'+i]=n?[n]:[]

@@ -31,3 +31,31 @@ test('Dzisiaj • wynik wykonania z dziennika lub planu, bez sumowania kopii',()
    assert.equal(s[4],'wynik')
  }
 })
+
+import {wyborDystansu} from './widok-startow.mjs'
+import {zCzasu} from './widok-samodzielny.mjs'
+test('Piątka nad rzeką • jawny wybór, odległość w pełnych metrach',()=>{
+ let select,input,opis
+ const el=(parentElement,t)=>{
+   const x={parentElement}
+   if(t==='input')input=x
+   if(t==='output')opis=x
+   return x
+ }
+ const lista=(r,n,o,value)=>select={value}
+ const m=wyborDystansu({},null,{el,lista})
+ assert.equal(m(),null)
+ for(const dystans of [400,800,1609,5000,10000,21098,42195]){
+   select.value=String(dystans)
+   select.onchange()
+   assert.equal(m(),dystans)
+   assert.ok(opis.textContent.includes(dystans+' m'))
+ }
+ select.value=''
+ for(const [km,metry] of [['21,0975',21098],['42.195',42195],['1.6093',1609],['110,125',110125],['7.312',7312],['0.01',null],['5e2',null],['1001',null]]){
+   input.value=km
+   input.oninput()
+   assert.equal(m(),metry)
+ }
+ assert.equal(zCzasu('1:45:10'),6310)
+})

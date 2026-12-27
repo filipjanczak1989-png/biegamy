@@ -34,6 +34,14 @@ test('Identity • dwa wejścia, prywatny profil, wygaszenie kodu, wzajemność,
  g.usunKonto(SYSTEM,{konto:'id10',powod:'decyzja-operatora'})
  await s.ok(typ,{op:'plan'},admin)
  assert.deepEqual(pozostalosci(s.pliki,'id10'),[])
+ assert.throws(()=>g.utworzKonto(SYSTEM,{id:'id10',nazwa:'Nowa osoba'}))
+ g.utworzKonto(SYSTEM,{id:'nowa14',nazwa:'Filip'})
+ g.nadajRole('ewa',{org:'bm',konto:'nowa14',rola:'zawodnik'})
+ const nowa=await s.zaloguj('nowa14','bm','zawodnik')
+ const profil=await ok(nowa)
+ assert.notEqual(profil.nr,dane.nr)
+ assert.deepEqual(profil.archiwum,[])
+ assert.deepEqual((await s.ok('treningi',{},nowa)).wpisy,[])
 })
 test('Identity • archiwum bez powielania startów i bez styku z grudniem One',()=>{
  for(let i=0;i<13;i++){
