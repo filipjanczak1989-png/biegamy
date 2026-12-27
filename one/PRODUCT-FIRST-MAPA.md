@@ -33,6 +33,12 @@ A i D korzystają ze wspólnej drogi przez świeży plan trenera, ekran dnia i z
 
 E pokazuje bieżące brawa pierwszej strony tablicy w powiadomieniach. To odczyt, bez nowego licznika nieprzeczytanych. Kliknięcie ponownie pobiera tablicę. Starszy lub wycofany wpis może już być niedostępny. Wpis udostępniony zawiera podsumowanie, bez klucza źródłowej aktywności. Nie łącz wpisów po samym dystansie. F pobiera rozliczenie ulicy po zapisie oraz po rezygnacji. G wymaga końca odcinka. Wyjście w połowie nie daje wyniku. Nie przeliczaj gry na realny dystans.
 
+## Kontrola po północy
+
+W E zawodniczka wybiera wczorajszą datę, po powrocie z tablicy sama otwiera własny wiersz i jego analizę. W D w niedzielę do kolejnej jednostki trzeba przejść przez „Następny tydzień”. F i T zakładają zakończenie biegu przed próbą. Przy odtwarzaniu należy dobrać daty do syntetycznego planu. Nagrania z 26 grudnia 2026 odnoszą się do 2aa9425f4016b092f050bbe9ecd06abea73ab66b.
+
+Próba HTTPS sprawdza najpierw komunikat symulacji, potem wybór napędu i dotychczasową instrukcję klawiatury. Nie zmieniono progów czasu ani pauzy World. Po przekroczeniu czasu na Linuksie sprzątanie sprawdza PID, znacznik własnej próby i adres jej pośrednika.
+
 ## Wiesław • przekazanie do dalszego odbioru
 
 Uruchom node one/product-first/pytaj.mjs z obu katalogów, wskazując tę samą bezwzględną ścieżkę skryptu. Każdy wiersz JSON zawiera numer grupy i pytania, temat, treść, odpowiedź, źródło, czas w ms, propozycję i sygnał humoru. Bloki po pięć pytań mają wspólny kontekst. Konta, baza i wcześniejsze propozycje pozostają w jednym świecie testowym. Zestaw to pomiar, asercje są w one/product-first.test.mjs.

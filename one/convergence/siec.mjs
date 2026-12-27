@@ -6,7 +6,7 @@
 // Polecenie ma limit czasu. Po jego przekroczeniu kończy się cała grupa procesów, a wynik to błąd.
 import http from 'node:http'
 import {spawn} from 'node:child_process'
-import {mkdtempSync,writeFileSync,chmodSync,rmSync} from 'node:fs'
+import {mkdtempSync,readFileSync,writeFileSync,chmodSync,rmSync} from 'node:fs'
 import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {once} from 'node:events'
@@ -45,7 +45,22 @@ export async function izolowane(polecenie,{chrome=process.env.BM_CHROMIUM,dozwol
   const p=await posrednik()
   const dir=mkdtempSync(join(tmpdir(),'siec-'))
   const opakowanie=join(dir,'chrome-izolowany.sh')
-  writeFileSync(opakowanie,`#!/bin/sh\nexec "${chrome}" --proxy-server=http://127.0.0.1:${p.port} --disable-background-networking --disable-component-update --disable-domain-reliability --no-default-browser-check "$@"\n`)
+  // Playwright uruchamia Chromium w oddzielnej grupie. Po limicie kończymy
+  // tylko procesy z własnego opakowania i z bieżącym znacznikiem próby.
+  const pidy=join(dir,'pidy'),znacznik='--one-proba='+dir.split('/').at(-1)
+  const zamknijChrome=()=>{
+    let lista
+    try{lista=readFileSync(pidy,'utf8').trim().split('\n')}catch{return}
+    for(const nr of lista){
+      if(!/^[1-9]\d+$/.test(nr))continue
+      try{
+        const args=readFileSync('/proc/'+nr+'/cmdline','utf8').split('\0')
+        if(args.includes(znacznik)&&args.includes('--proxy-server=http://127.0.0.1:'+p.port))
+          process.kill(Number(nr),'SIGTERM')
+      }catch{/* proces już zamknięty lub nie można potwierdzić właściciela */}
+    }
+  }
+  writeFileSync(opakowanie,`#!/bin/sh\necho "$$" >> "${pidy}"\nexec "${chrome}" ${znacznik} --proxy-server=http://127.0.0.1:${p.port} --disable-background-networking --disable-component-update --disable-domain-reliability --no-default-browser-check "$@"\n`)
   chmodSync(opakowanie,0o755)
   // Próby w Pythonie szukają przeglądarki po nazwie "chromium" w PATH. Dostają to samo opakowanie.
   const skrot=join(dir,'chromium')
@@ -70,6 +85,7 @@ export async function izolowane(polecenie,{chrome=process.env.BM_CHROMIUM,dozwol
     if(proces?.pid)zabij()
     process.off('exit',zabij)
     for(const s of ['SIGINT','SIGTERM'])process.off(s,koniec)
+    zamknijChrome()
     await p.zamknij()
     rmSync(dir,{recursive:true,force:true})
   }

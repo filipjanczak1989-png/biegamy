@@ -1,5 +1,6 @@
 from baza import *
 import traceback
+from datetime import date,timedelta
 def step(label,action):
  global n
  n+=1
@@ -63,9 +64,10 @@ def H():
  has('Co dzisiaj biegam?')
  ask('Przełóż mi jutrzejszy trening na poniedziałek.')
  has('Zatwierdź');has('Odrzuć');btn('Odrzuć')
-def save():
+def save(wczoraj=False):
  expand('Dodaj bieg ręcznie')
- for t,v in [('Start biegu','06:42'),('Dystans biegu (km)','4.32'),('Czas (minuty)','23')]:fill(t,v)
+ if wczoraj:fill('Data biegu',(date.today()-timedelta(days=1)).isoformat())
+ for t,v in [('Start biegu','06:42' if wczoraj else '00:01'),('Dystans biegu (km)','4.32'),('Czas (minuty)','23')]:fill(t,v)
  btn('Sprawdź bieg')
  btn('Zapisz bieg ręczny')
  has('Bieg zapisany')
@@ -81,7 +83,7 @@ def T():
   step('Pierwszy telefon',lambda:a.set_viewport_size({'width':412,'height':915}))
   nav('Dziennik treningów')
   expand('Dodaj bieg ręcznie')
-  for t,v in [('Start biegu','07:10'),('Dystans biegu (km)','3.71'),('Czas (minuty)','25')]:fill(t,v)
+  for t,v in [('Start biegu','00:02'),('Dystans biegu (km)','3.71'),('Czas (minuty)','25')]:fill(t,v)
   btn('Sprawdź bieg')
   step('Podwójne kliknięcie zapisu',lambda:p.get_by_role('button',name='Zapisz bieg ręczny',exact=True).dblclick())
   wait(p)
@@ -121,7 +123,7 @@ def change(name):
  step('Wejdź '+name,lambda:login(p,name))
 def E():
  nav('Dziennik treningów')
- save()
+ save(wczoraj=True)
  btn('Przejdź do społeczności')
  expand('Pokaż znajomym swój trening')
  step('Udostępnij podsumowanie',lambda:p.locator('summary',has_text='Udostępnij ·').filter(has_text='4,32').first.click())
@@ -142,6 +144,11 @@ def E():
  assert '4,32' in p.locator(':focus').inner_text()
  btn('Mój dziennik treningów')
  has('4,32')
+ # Użytkownik sam wskazuje prywatny wpis po dacie, dystansie i czasie.
+ row=p.locator('[data-trening]').filter(has=p.locator('.sig-wynik [data-miara=dystans]').filter(has_text='4,32')).filter(has_text='23:00')
+ assert row.count()==1
+ step('Otwórz analizę własnego biegu',lambda:row.locator('summary',has_text='Analiza i porównanie').click())
+ assert row.get_by_role('button',name='Zapytaj o ten bieg').is_visible()
  btn('Wróć · Społeczność')
  btn('Mój profil')
  has('PROFIL')
@@ -184,7 +191,6 @@ def N():
  has('Nie masz jeszcze zapisanych treningów.')
 def D():
  odStartu=time.monotonic()
- from datetime import date,timedelta
  nav('Zespół')
  btn('Plan · Igor Modrzew')
  btn('Zaplanuj dzień zawodnika')
@@ -203,7 +209,7 @@ def D():
  has('4,32')
  btn('Wróć do tygodnia')
  btn('Wpisz wykonanie')
- fill('Start biegu','06:42')
+ fill('Start biegu','00:01')
  fill('Czas (minuty)','23')
  btn('Sprawdź bieg')
  btn('Zapisz bieg ręczny')
@@ -215,6 +221,7 @@ def D():
  btn('Wróć')
  nav('Plan i wykonanie')
  has('Wykonany');has('4,32 km')
+ if date.today().weekday()==6:btn('Następny tydzień')
  step('Następny trening',lambda:p.get_by_role('button',name=re.compile('^Najbliższy w tym tygodniu')).click())
  btn('Wróć do tygodnia')
  print('A domknięta',n,round(time.monotonic()-odStartu,1))

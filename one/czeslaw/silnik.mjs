@@ -450,7 +450,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         // Tylko następna wiadomość, ten sam dzień i wyłącznie szkic. Nie zapisujemy treści polecenia.
         const dokad=stan?.przeniesJutro===dzis&&czesciPytania.length===1&&powierzchnia==='one'&&osobiste&&cel===null
           ?/^(?:a )?na (poniedzialek|wtorek|srode|czwartek|piatek|sobote|niedziele)[?.!]*$/.exec(plaski(p).trim()):null
-        const temat=dokad?'przesun jutrzejszy trening na '+dokad[1]:kiedyMam??(powrot&&stan?.poprzedni?TEMATY[stan.poprzedni]?.pytanie:null)
+        const temat=kiedyMam??(dokad?'przesun jutrzejszy trening na '+dokad[1]:powrot&&stan?.poprzedni?TEMATY[stan.poprzedni]?.pytanie:null)
         const rozm=dopelnij(temat??p,stan,dzis),oryginal=temat??(czesciPytania.length===1?mowa:p)
         if(powrot&&!temat)rozm.dopytaj={wybor:DO_WYBORU,tryb:null,tresc:'Do którego tematu wracamy? Chodzi o plan czy ostatni trening?'}
         rozm.watek=stan?.watek??null
