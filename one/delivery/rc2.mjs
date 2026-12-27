@@ -12,7 +12,7 @@ export const worldSha='c00d8326e68544cc50f4811eabca2ad1615c21a9'
 // Wspólne wydania One: bieżące i poprzednie, zamrożone do odbioru. Katalog i profil Chrome mają w nazwie początek SHA, więc każde ma własne
 // studio, własnych ludzi i własne okno. Można je mieć otwarte naraz, a nowe nie dotyka danych poprzedniego.
 import {createHash} from 'node:crypto'
-export const produktSha='fe62012ae215f28e3bd01ed5c944da86a718389f'
+export const produktSha='c673966af5fbdacbf8f79486548adbfb817a76ef'
 export function zgodnyPF(m){
   const k=m?.skladniki
   return m?.wydanie===produktSha&&m.czyste===true&&m.node===process.versions.node&&m.three==='0.180.0'&&k?.razem===39&&k.rozbieznosci===0&&[k.brak,k.zmienione].every(x=>Array.isArray(x)&&!x.length)
@@ -201,7 +201,7 @@ export function laboratorium(profil,test=false,atleta=false,world=false){
   const rc3=atleta==='rc3',wybor=atleta==='wybor',wspolne=['wspolne','poprzednie','archiwum','flagship','produkt','kandydat'].includes(atleta)
   // Duże studio to to samo wydanie z inną obsadą: własna baza, własny profil Chrome i własna blokada, więc może stać otwarte obok żywego.
   const flagship=atleta==='flagship'
-  const [shaOne,folderOne]=atleta==='produkt'?[produktSha,'pf-fe62012a']:atleta==='kandydat'?[kandydatSha,'wspolne-'+kandydatSha.slice(0,8)]:atleta==='archiwum'?[historyczneSha,'wspolne-11ab4418']:flagship||atleta==='poprzednie'?[poprzednieSha,poprzednieFolder]:[wspolneSha,wspolneFolder]
+  const [shaOne,folderOne]=atleta==='produkt'?[produktSha,'pf-c673966a']:atleta==='kandydat'?[kandydatSha,'wspolne-'+kandydatSha.slice(0,8)]:atleta==='archiwum'?[historyczneSha,'wspolne-11ab4418']:flagship||atleta==='poprzednie'?[poprzednieSha,poprzednieFolder]:[wspolneSha,wspolneFolder]
   const tydzien=atleta==='tydzien'
   const trzecia=atleta==='atleta3'
   const druga=atleta==='atleta2'
@@ -214,7 +214,7 @@ export function laboratorium(profil,test=false,atleta=false,world=false){
     if(dziecko)throw Error('Trwa uruchamianie lub zamykanie RC2')
     await sprawdz(dir,wspolne?shaOne:wybor?wyborSha:rc3?rc3Sha:tydzien?tydzienSha:world?worldSha:trzecia?atleta3Sha:druga?atleta2Sha:atleta?atletaSha:sha)
     if(atleta==='produkt'){
-      const stan=JSON.parse(readFileSync(join(profil,'BiegaMy-Delivery','pf-fe62012a','stan.json'),'utf8'))
+      const stan=JSON.parse(readFileSync(join(profil,'BiegaMy','Product-First-Director','studio','stan.json'),'utf8'))
       if(stan.ulica?.identity!==true||stan.ulica.soul!==true||!stan.ulica.siec?.some(x=>x.id==='fabianka'))throw Error('Konfiguracja PF')
       const {stdout}=await promisify(execFile)(process.execPath,['one/convergence/manifest.mjs','--json'],{cwd:dir,windowsHide:true,timeout:45000,env:{...process.env,NODE_OPTIONS:'',NODE_PATH:''}})
       const m=JSON.parse(stdout)
@@ -228,8 +228,8 @@ export function laboratorium(profil,test=false,atleta=false,world=false){
     try{blokada.exec('BEGIN EXCLUSIVE')}catch{blokada.close();throw Error('Inne okno prowadzi RC2')}
     zegarek=atleta!=='produkt'&&atleta!=='kandydat'&&!flagship&&!wybor&&!rc3&&!tydzien&&!world&&!druga&&!trzecia&&await wolny()
     // Wspólne wydanie to żywe studio. Za pierwszym razem buduje swoją historię, a potem dogania dni, w których było wyłączone.
-    const node=spawn(process.execPath,[...(wspolne?['one/zywe/start.mjs',...(flagship?['--flagship']:[])]:['one/convergence/start.mjs','--demo']),...(zegarek?['--zegarek','--port-8191']:[])],{
-      cwd:dir,windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,BM_POSTAC:'',...(!test||atleta==='produkt'||atleta==='kandydat'||flagship||atleta==='poprzednie'?{BM_ZYWE:atleta==='produkt'?join(profil,'BiegaMy-Delivery','pf-fe62012a'):daneKlubu}:{}),TZ:'Europe/Warsaw',NODE_OPTIONS:atleta==='produkt'?'--import='+new URL('./obsada-pf.mjs',import.meta.url).href:'',NODE_PATH:''}})
+    const node=spawn(process.execPath,[...(wspolne?[atleta==='produkt'?'one/product-first/director.mjs':'one/zywe/start.mjs',...(flagship?['--flagship']:[])]:['one/convergence/start.mjs','--demo']),...(zegarek?['--zegarek','--port-8191']:[])],{
+      cwd:dir,windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,BM_POSTAC:'',...(!test||atleta==='produkt'||atleta==='kandydat'||flagship||atleta==='poprzednie'?{BM_DIRECTOR_OPEN:'',BM_DIRECTOR_HOME:profil,BM_ZYWE:atleta==='produkt'?join(profil,'BiegaMy','Product-First-Director','studio'):daneKlubu}:{}),TZ:'Europe/Warsaw',NODE_OPTIONS:atleta==='produkt'?'--import='+new URL('./obsada-director.mjs',import.meta.url).href:'',NODE_PATH:''}})
     dziecko=node
     node.stderr.resume()
     node.stdin.on('error',()=>{})
@@ -281,7 +281,7 @@ export function laboratorium(profil,test=false,atleta=false,world=false){
         await w.cdp('Page.addScriptToEvaluateOnNewDocument',{source})
         await w.js(source)
         await w.osoba(cel==='kasia'?'Kasia':'Filip',cel==='kasia'?'Wejdź':'Zawodnik')
-        await w.czekaj(()=>w.js("document.querySelector('.pf-nav [aria-current=page]')?.textContent.includes('Dzisiaj')&&!!document.querySelector('main.pf')&&!document.querySelector('main').inert&&document.documentElement.hasAttribute('data-identity')&&document.documentElement.hasAttribute('data-soul')"))
+        await w.czekaj(()=>w.js("document.querySelector('.pf-nav [aria-current=page]')?.textContent.includes('Dzisiaj')&&!!document.querySelector('main.pf')&&!document.querySelector('main').inert&&!!document.documentElement.dataset.director&&document.documentElement.hasAttribute('data-identity')&&document.documentElement.hasAttribute('data-soul')"))
         await w.cdp('Debugger.enable')
         try{
           const plik=new URL('/pierwsze.mjs',adres)

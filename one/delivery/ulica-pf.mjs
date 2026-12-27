@@ -1,6 +1,6 @@
 import fs from 'node:fs'
-import {join,basename} from 'node:path'
-if(basename(process.env.BM_ZYWE??'')!=='pf-fe62012a')throw Error('Tylko nowa próba PF')
+import {join,basename,dirname} from 'node:path'
+if(basename(process.env.BM_ZYWE??'')!=='studio'||basename(dirname(process.env.BM_ZYWE))!=='Product-First-Director')throw Error('Tylko nowa próba PF')
 const plik=join(process.env.BM_ZYWE,'stan.json')
 const stan=JSON.parse(fs.readFileSync(plik))
 if(stan.ulica.org!=='swietlik'||stan.ulica.siec)throw Error('Stan')

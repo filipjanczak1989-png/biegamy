@@ -16,7 +16,7 @@ function widok(s){
   $('produkt').hidden=hpl||s.mirror||s.gc.live||s.czat||s.flagship||s.wspolne.dziala
   $('produkt-kasia').hidden=$('produkt').hidden||s.produkt.live
   $('produkt').textContent=s.produkt.live?'Wróć do Product First':'🟠 BIEGAMY — PRODUCT FIRST'
-  $('produkt-stan').textContent='Dane syntetyczne · '+s.produkt.sha.slice(0,8)+(s.produkt.klient?.dzien?' · Układ dnia sprawdzony':' · lokalne wydanie testowe')
+  $('produkt-stan').textContent='Director · dane syntetyczne · '+s.produkt.sha.slice(0,8)+(s.produkt.klient?.dzien?' · Układ dnia sprawdzony':' · lokalne wydanie testowe')
   rev=s.rev
   {
   const o=s.operator, live=s.wspolne.dziala, lista=$('wybor-lab')

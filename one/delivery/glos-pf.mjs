@@ -30,7 +30,6 @@ export function konfiguracja(origin){
  if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin))throw Error('Tylko laboratorium lokalne')
  const kod=modul('wymowa.mjs','e9228778b60a1429c26e020f48fe642b29097eb211d8b1b43ab8c2c6e7fea7d3')+'\n'+modul('mowa.mjs','39bea7c5cfa349f64ca5aa93f14df6f0b3881433975d0a7b04ad5ca2a6a2fb5c')
  return `(()=>{if(top!==self||location.origin!==${JSON.stringify(origin)})return
- sessionStorage.setItem('one-uklad','dzien')
  const polskie=s=>s?.getVoices().filter(v=>v.localService===true&&/^pl(-PL)?$/i.test(v.lang))??[]
  ${kod}
  globalThis.BM_GLOS_LOKALNY=Object.freeze({zamontuj:${zamontuj.toString()}})
