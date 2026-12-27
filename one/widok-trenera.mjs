@@ -281,9 +281,19 @@ export async function widokWarsztatu({root,el,przycisk,lista,api}){
       try{w=await api(typ,{id:s.id,wersja:s.wersja,...q})}catch(e){
         if(e.message!=='409'&&!['TypeError','TimeoutError'].includes(e.name)&&!['500','502','503','504'].includes(e.message))throw e
         const teraz=await api('warsztat',{id:s.id})
-        if(e.message!=='409'&&teraz.wersja===s.wersja)return 'Brak potwierdzenia. Wersja na serwerze bez zmian. Pola pozostają w formularzu.'
+        if(e.message==='409'){
+          if(teraz.wersja===s.wersja)return 'Nie zapisano. Sprawdź zajęte dni i treningi. Pola pozostają w formularzu.'
+          if(!pasek.querySelector('[data-konflikt]')){
+            const b=przycisk(pasek,'Wczytaj aktualny szkic',async()=>{
+              if(confirm('Odrzucić niezapisane pola i pobrać bieżącą wersję?'))szkic(await api('warsztat',{id:s.id}),tydzien)
+            })
+            b.dataset.konflikt=''
+          }
+          return 'Konflikt zmian. Pola pozostają w formularzu. Skopiuj poprawki przed wczytaniem aktualnego szkicu.'
+        }
+        if(teraz.wersja===s.wersja)return 'Brak potwierdzenia. Wersja na serwerze bez zmian. Pola pozostają w formularzu.'
         szkic(teraz,tydzien)
-        return teraz.wersja!==s.wersja&&e.message!=='409'?'Po przerwie wczytano zmieniony szkic. Porównaj treningi przed kolejną zmianą.':teraz.wersja===s.wersja?'Nie zapisano. Dzień wolny musi stać sam, mobilność może być jedna, a tydzień docelowy musi być pusty.':STARE
+        return 'Po przerwie wczytano zmieniony szkic. Porównaj treningi przed kolejną zmianą.'
       }
       szkic(w,t)
       return co

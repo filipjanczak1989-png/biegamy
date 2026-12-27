@@ -188,6 +188,7 @@ export function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,signal,d
    narzedzia(widok,'Konto i prywatność',['Profil','Mój start'])
    const ustawienia=widok.lastElementChild
    btn(widok.querySelector('.pf-links'),'Ustawienia',()=>{ustawienia.open=true;cel(ustawienia)})
+   if(dostepne('Profil'))btn(widok.querySelector('.pf-links'),'Znajomi',()=>idz('Profil'))
    const zgoda=root.querySelector('.sig-dostep')
    if(zgoda)widok.lastChild.append(zgoda)
    const id=doSceny('Moja historia')

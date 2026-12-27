@@ -899,6 +899,12 @@ export async function wspolny(typ,{tablica,wpis:szukany,root,el,przycisk,lista,a
       const komentarz=root.pf?el(a,'details'):a
       if(root.pf)el(komentarz,'summary','Skomentuj')
       const k=pole(komentarz,'Komentarz')
+      if(root.pf)przycisk(komentarz,'Wróć do wpisu',()=>{
+        komentarz.open=false
+        komentarz.querySelector('summary').focus()
+        a.scrollIntoView({block:'center'})
+        if(k.value)return 'Komentarz czeka pod tym wpisem do opuszczenia widoku.'
+      })
       akcja(komentarz,'Dodaj komentarz','komentarz',w.id,()=>({tresc:k.value}),[k])
     }
   }
