@@ -33,6 +33,16 @@ window.EventSource=class extends EventSource{
   })
  }
 }
+window.initProbe=()=>{
+         if(!window.observer){
+          window.observer=new MutationObserver(()=>{
+           if(!q('start').disabled&&q('start').textContent==='Wznów')
+            stops.push([performance.timeOrigin+performance.now(),ts,q('komunikat').textContent])
+          })
+          window.observer.observe(q('komunikat'),{childList:true})
+         }
+         last=ts=0
+}
 window.stats=()=>{
  const a={stops,frames,peak,loops:pending.size,maxLoops,count,lag,gap}
  stops=[];frames=peak=count=maxLoops=0;lag=[];gap=[]
@@ -82,14 +92,7 @@ def test(pw,url,hz,cel,ile,lustro):
         p.locator('#panel summary').click()
         p.locator('#panel #start').wait_for()
         p.evaluate("""hz=>{
-         if(!window.observer){
-          observer=new MutationObserver(()=>{
-           if(!q('start').disabled&&q('start').textContent==='Wznów')
-            stops.push([performance.timeOrigin+performance.now(),ts,q('komunikat').textContent])
-          })
-          observer.observe(q('komunikat'),{childList:true})
-         }
-         last=ts=0
+         initProbe()
          q('hz').value=hz;q('hz').dispatchEvent(new Event('change'))
          q('ciagly').checked=true;q('tempo').value='8';q('dodaj').click()
          q('start').click();q('world').scrollIntoView()
