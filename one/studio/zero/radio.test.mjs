@@ -78,3 +78,12 @@ test('Zegar demonstracyjny odrzuca obce żądania i kończy pracę po zamknięci
  await new Promise(ok=>setTimeout(ok,85))
  assert.equal(liczba,1)
 })
+test('Rozróżnienie odmowy, anulowania, zajętego radia i braku usług',async()=>{
+ for(const [name,re] of [['NetworkError',/zajęte/],['NotFoundError',/Anulowano/],['SecurityError',/zgody/]]){
+  const r=radio({requestDevice:async()=>{throw new DOMException('tajny',name)}},()=>{},()=>{})
+  await assert.rejects(r.wybierz(),re)
+ }
+ const d=new EventTarget()
+ d.gatt={connect:async()=>({getPrimaryService:async()=>{throw Error()}}),disconnect(){}}
+ await assert.rejects(radio({requestDevice:async()=>d},()=>{},()=>{}).wybierz(),/standardowej usługi/)
+})

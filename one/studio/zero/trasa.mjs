@@ -4,7 +4,7 @@ import {krajobraz} from '/world/swiat.mjs'
 
 export function kilometr(box,{sport,okres,typ,predkosc}){
  const teraz=()=>performance.timeOrigin+performance.now()
- box.innerHTML=`<h3>World · pierwszy kilometr</h3>
+ box.innerHTML=`<h3>4. Rozpocznij trening · World</h3>
  <p id="komunikat" role="status">Przy pierwszym uruchomieniu poczekaj na przygotowanie trasy.</p>
  <label id="wariant"><input id="ciagly" type="checkbox"> Symulacja ciągła · bez mety 1 km</label>
  <canvas hidden width="800" height="450" aria-label="World"></canvas>
@@ -27,7 +27,7 @@ export function kilometr(box,{sport,okres,typ,predkosc}){
   const s=licz?.s
   $('licznik').textContent=s?(typ()==='demo'?'SYMULACJA':'POMIARY SPRZĘTU')+' · World '+s.m.toFixed(1)+' m · '+s.sek.toFixed(1)+' s · z próbek prędkości':podsumowanie
   $('komunikat').textContent=oczekuje?'Czekam na nową próbkę…':s?.powod||(!s?'Sprawdź źródło i postój.':'Trening trwa. Urządzenie zatrzymujesz ręcznie.')
-  $('start').textContent=!w?'Przygotuj World':s.stan==='pauza'?'Wznów':'Rozpocznij'
+  $('start').textContent=!w?'Przygotuj World':s.stan==='pauza'?'Wznów':'Rozpocznij trening'
   $('start').disabled=oczekuje||s?.stan==='ruch'||s?.stan==='meta'
   $('pauza').disabled=!oczekuje&&s?.stan!=='ruch'
  }

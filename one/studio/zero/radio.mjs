@@ -67,13 +67,15 @@ export function radio(bt,zmiana,dane){
      }
     }
     if(!obecne())return
-    if(!x.sluchacze.length)throw Error('Brak dostępnych powiadomień fitness.')
+    if(!x.sluchacze.length)throw Object.assign(Error(x.uslugi.size?'Usługa nie udostępnia wymaganych powiadomień.':'Brak dostępnej standardowej usługi fitness.'),{brakUslugi:true})
     zmiana(x,'połączono')
    }catch(e){
     if(x)zamknij(x)
     if(start!==pokolenie)return
-    if(!x&&e.name==='Error')throw e
-    throw Error(e.name==='NotFoundError'?'Nie wybrano urządzenia.':'Nie uzyskano odczytu. Sprawdź zgodę, profil i inne aplikacje.')
+    if(e.name==='Error'&&(!x||e.brakUslugi))throw e
+    if(e.name==='NetworkError')throw Error('Połączenie niedostępne. Urządzenie może być zajęte przez inną aplikację.')
+    if(e.name==='SecurityError'||e.name==='NotAllowedError')throw Error('Brak zgody na Bluetooth. Sprawdź uprawnienia przeglądarki.')
+    throw Error(e.name==='NotFoundError'?'Anulowano wybór lub nie znaleziono zgodnego urządzenia.':'Nie uzyskano odczytu. Sprawdź zgodę, profil i inne aplikacje.')
    }finally{zajete=false}
   }
  }

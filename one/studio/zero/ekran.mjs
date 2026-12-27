@@ -5,20 +5,20 @@ const host=document.createElement('section')
 document.querySelector('#wynik').after(host)
 const box=host.attachShadow({mode:'open'})
 box.innerHTML=`<link rel="stylesheet" href="/zero/styl.css">
-<details id="panel"><summary>Odbiór sprzętu · diagnostyka</summary>
-<p id="api">Sprawdzam dostępność…</p>
+<details id="panel"><summary>Połącz urządzenie · odbiór sprzętu</summary>
+<strong id="pochodzenie"></strong><p id="api">Sprawdzam dostępność…</p>
 <div class="siatka">
-<label>Aktywność<select id="sport"><option value="bieznia">Marsz i bieg</option><option value="rower">Rower</option></select></label>
-<label>Źródło<select id="typ"><option value="demo">Symulacja</option><option value="adapter">Sprzęt · tylko odczyt</option></select></label>
+<label>1. Wybierz bieżnię lub rower<select id="sport"><option value="bieznia">Bieżnia · marsz i bieg</option><option value="rower">Rower</option></select></label>
+<label>2. Wybierz źródło<select id="typ"><option value="demo">Symulacja</option><option value="adapter">Sprzęt · tylko odczyt</option></select></label>
 <label>Prędkość · rytm<select id="hz"><option>0.5</option><option selected>1</option><option>2</option><option>4</option><option>5</option><option>8</option><option>10</option><option>15</option><option>20</option></select> Hz</label>
 <label>Układ FTMS<select id="format"><option>GSS9</option><option>Studio</option></select></label>
 <label>Obwód koła CSC (m)<input id="obwod" type="number" step="0.001" min="0.2" max="4" placeholder="Opcjonalnie"></label></div>
 <p>Wybierz własne urządzenie. Możesz dołączyć oddzielny pas lub miernik. Brak prędkości uniemożliwia start World. Ustal częstotliwość prędkości przed startem. Po ponownym połączeniu wskaż nowe źródło w kartach poniżej.</p>
 <button id="dodaj">Połącz demo</button><button id="stop">Rozłącz wszystko</button><button id="czysc">Wyczyść</button>
 <p id="status" role="status"></p><div id="lista"></div>
-<div id="demo" hidden><label>Symulacja · km/h <select id="tempo"><option>0</option><option>5</option><option>8</option><option>8</option><option>10</option><option>15</option><option>20</option><option>12</option><option>18</option><option>22</option></select></label>
+<div id="demo" hidden><label>Symulacja · km/h <select id="tempo"><option>0</option><option>5</option><option>8</option><option>10</option><option>12</option><option>18</option><option>22</option></select></label>
 <button id="przerwa">Przerwij sygnał</button></div>
-<h3>Aktywne pomiary</h3><div id="dane" class="siatka"></div>
+<h3>3. Sprawdź sygnał</h3><p id="gotowosc"></p><div id="dane" class="siatka"></div>
 <p>„—” oznacza brak aktualnego pomiaru. Przerwa w grze nie zatrzymuje urządzenia. Konsolą steruje ćwiczący.</p>
 <section id="world"></section>
 <button id="raport">Pobierz anonimowy raport zgodności</button>
@@ -35,9 +35,12 @@ const urzadzenia=new Map(),karty=new Map()
 let stan=zrodla(sport(),okres()),timer,przerwa=false,trasa,gotowe=false
 const aktywne=()=>[...urzadzenia.values()].some(e=>e!=='rozłączono')
 function ustaw(){
+ const demo=typ()==='demo'
+ $('panel').dataset.tryb=typ()
+ $('pochodzenie').textContent=demo?'SYMULACJA · dane demonstracyjne':'SPRZĘT · Bluetooth · tylko odczyt'
  for(const id of ['sport','typ','hz','format','obwod'])$(id).disabled=aktywne()||stan.lista.length>0
  $('dodaj').disabled=typ()==='demo'?!!timer:!navigator.bluetooth?.requestDevice||!isSecureContext
- $('dodaj').textContent=typ()==='demo'?'Połącz demo':'Wybierz własne urządzenie'
+ $('dodaj').textContent=typ()==='demo'?'Połącz demo':'Połącz urządzenie'
  $('demo').hidden=!timer
 }
 for(const [k,n] of Object.entries(pola)){
@@ -54,6 +57,14 @@ for(const [k,n] of Object.entries(pola)){
 }
 function odswiez(){
  const t=teraz()
+ const naped=stan.wybor.get('ms')
+ const v=stan.odczyt('ms',t)
+ pisz($('gotowosc'),!aktywne()?'Połącz wybrane źródło.':
+  naped?.off?'Źródło rozłączone. Połącz ponownie i wybierz nową pozycję w karcie Prędkość.':
+  !v?'Brak bieżących danych prędkości. Sprawdź dostępne pomiary i rytm wysyłania.':
+  naped.liczba<5?'Trwa sprawdzanie rytmu. Porównaj odczyt z konsolą.':
+  naped.przerwy||naped.bledy||naped.x.bledy?'Wystąpiły przerwy lub błędy. Zweryfikuj źródło przed ćwiczeniem.':
+  v.v===0?'Odbieram zero. Przygotuj World i rozpocznij trening.':'Odbieram prędkość. Porównaj ją z konsolą.')
  for(const [k,{b,s}] of karty){
   const a=stan.wybor.get(k)
   pisz(b,pokaz(k,stan.odczyt(k,t)?.v,sport()))
@@ -84,8 +95,9 @@ function zmiana(x,status){
   if(stan.wybor.get('ms')?.x===x)trasa?.pauza('Rozłączono napęd.')
   stan.odlacz(x)
  }
+ const ponownie=status==='połączono'&&[...urzadzenia].some(([pop,stan])=>stan==='rozłączono'&&pop.d===x.d)
  const nazwy=profile.filter(([s])=>x.uslugi?.has(s)).map(z=>z[3].split(' · ')[0])
- komunikat((x.d?.name||'Urządzenie')+' · '+status+' '+[...new Set(nazwy)].join(', '))
+ komunikat((x.d?.name||'Urządzenie')+' · '+status+(ponownie?' ponownie. Wybierz źródła. ':' ')+[...new Set(nazwy)].join(', '))
  ustaw();odswiez()
 }
 const ble=radio(navigator.bluetooth,zmiana,odbierz)
@@ -146,7 +158,8 @@ $('panel').ontoggle=async()=>{
  if(!$('panel').open){czysc();return}
  odswiezanie=setInterval(odswiez,200)
  const d=await dostep(navigator)
- $('api').textContent='Web Bluetooth '+(d.ble?'tak':'brak')+' · adapter '+d.stan+' · interfejsy '+(['usb','serial','hid'].filter(k=>d[k]).join(', ')||'brak')+'. Dostępność API nie potwierdza odbiornika ANT+.'
+ if(!$('panel').open)return
+ $('api').textContent=(!d.ble?'Przeglądarka nie obsługuje Web Bluetooth. Użyj zgodnego Chrome lub Edge. ':d.stan==='niedostępny'?'Bluetooth wyłączony lub niedostępny. Sprawdź ustawienia systemu. ':'')+'Web Bluetooth '+(d.ble?'tak':'brak')+' · adapter '+d.stan+' · interfejsy '+(['usb','serial','hid'].filter(k=>d[k]).join(', ')||'brak')+'. Dostępność API nie potwierdza odbiornika ANT+.'
  if(!gotowe){gotowe=true;await przygotujWorld()}
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})

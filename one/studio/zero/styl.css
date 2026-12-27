@@ -13,3 +13,6 @@ small{display:block}
 canvas{display:block;width:100%;aspect-ratio:16/9;background:#123047;border-radius:12px}
 [hidden]{display:none}
 #ciagly{width:auto}#wariant{margin-bottom:8px}
+#pochodzenie{display:block;padding:10px 14px;border-radius:8px;background:#aaf6de;color:#09272b}
+[data-tryb=demo] #pochodzenie{background:#ffcb78;color:#342107}
+#gotowosc{line-height:1.45;min-height:1.5em}

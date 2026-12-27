@@ -64,7 +64,9 @@ with tempfile.TemporaryDirectory() as katalog, sync_playwright() as pw:
         for i in range(3):
             klik('dodaj')
             expect(el('status')).to_contain_text('fikcyjny'+str(i)+' · połączono')
-        p.evaluate('daj()')
+        expect(el('pochodzenie')).to_contain_text('SPRZĘT')
+        expect(el('gotowosc')).to_contain_text('Brak bieżących')
+        p.evaluate('daj()');p.wait_for_timeout(240)
         for s in ['18,0 km/h','82,0 rpm','185 W','127 bpm']:assert s in txt('dane'),txt('dane')
         p.get_by_label('Moc · źródło',exact=True).select_option('3')
         assert '213 W' in txt('dane')
@@ -73,12 +75,18 @@ with tempfile.TemporaryDirectory() as katalog, sync_playwright() as pw:
         e.value.save_as(f)
         assert not any(x in f.read_text() for x in ['tajny','fikcyjny','213','127'])
         assert json.loads(f.read_text())['zrodla'][2]['wybrane']==['wat']
+        p.evaluate("""()=>{testy[0].d.dispatchEvent(new Event('gattserverdisconnected'))
+         navigator.bluetooth.requestDevice=async()=>testy[0].d}""")
+        expect(el('status')).to_contain_text('rozłączono')
+        klik('dodaj')
+        expect(el('status')).to_contain_text('ponownie')
         klik('stop')
         assert p.evaluate('testy.every(x=>x.d.off)')
         print('FTMS + HR + CPS, wybór i eksport OK')
-        for hz in ['0.5','1','2','4','5','10']:
+        for hz in ['0.5','1','2','4','5','8','10','15','20']:
             klik('czysc')
             wyb('typ','demo')
+            expect(el('pochodzenie')).to_contain_text('SYMULACJA')
             wyb('hz',hz)
             klik('dodaj');klik('start')
             p.wait_for_timeout(1200)
