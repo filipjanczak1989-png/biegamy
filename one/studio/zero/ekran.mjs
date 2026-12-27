@@ -124,6 +124,7 @@ function czysc(){
  stop();trasa?.koniec()
  stan=zrodla(sport(),okres());$('lista').replaceChildren()
  for(const {s} of karty.values())s.length=1
+ if($('ciagly')){$('ciagly').checked=false;$('wariant').hidden=typ()!=='demo'}
  $('tempo').value='0';ustaw();odswiez();komunikat('Gotowe do wyboru źródła.')
 }
 $('stop').onclick=stop;$('czysc').onclick=czysc
@@ -150,7 +151,7 @@ $('panel').ontoggle=async()=>{
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
 document.addEventListener('freeze',stop)
-addEventListener('pagehide',czysc)
+addEventListener('pagehide',()=>{clearInterval(odswiezanie);$('panel').open=false;czysc()})
 ustaw();odswiez()
 async function przygotujWorld(){
  try{

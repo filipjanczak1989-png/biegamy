@@ -2,7 +2,8 @@
 // Nie jest to drogomierz urządzenia. Wszystkie czasy na osi performance.timeOrigin.
 export const okresy=[2000,1000,500,250,200,125,100,1000/15,50]
 export const limit=ms=>ms+Math.min(250,.45*ms)
-export function sesja(okres,sport){
+export function sesja(okres,sport,ciagla=false){
+ const meta=ciagla?Infinity:1000
  if(!okresy.includes(okres)||!['bieznia','rower'].includes(sport))throw RangeError()
  let ostatni=null,raf=null,po=-Infinity,granica=-Infinity
  const s={stan:'gotowy',m:0,sek:0,powod:'Sprawdź sygnał przed startem.',pauzy:0}
@@ -33,10 +34,10 @@ export function sesja(okres,sport){
   const dt=p.t-ostatni.t
   if(dt>limit(okres)){pauza('Przerwa w pomiarze.',t);return}
   const m=dt*(ostatni.v+p.v)/2000
-  const krok=Math.min(1000-s.m,m)
+  const krok=Math.min(meta-s.m,m)
   s.m+=krok;s.sek+=dt/1000*(m>0?krok/m:1)
   ostatni=p;granica=p.t
-  if(s.m>=1000-1e-8){s.m=1000;s.stan='meta';s.powod='1 km w World. Zatrzymaj urządzenie ręcznie.'}
+  if(s.m>=meta-1e-8){s.m=1000;s.stan='meta';s.powod='1 km w World. Zatrzymaj urządzenie ręcznie.'}
  }
  function klatka(t){
   const dt=(t-raf)/1000

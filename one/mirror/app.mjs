@@ -329,6 +329,7 @@ function ekran(){
  mowa(tekst)
 }
 async function wyslij(q={co:'stan'}){
+ if(!otwarte)return
  if(q.co!=='stan'&&q.co!=='paruj')q.etap??=znak?.etap
  if(busy){
   if(!['stan','licz'].includes(q.co)){
@@ -387,7 +388,8 @@ function przerwijPomiar(powod){
 }
 let poprzedni=0,aktualne=0,obrazOd=0
 function klatka(t){
- requestAnimationFrame(klatka)
+ if(!otwarte)return
+ klatkaId=requestAnimationFrame(klatka)
  if(t-poprzedni<1000/param()[3]-1||!s.etap||document.hidden)return
  poprzedni=t
  const f=(t-pocz)/2200,a=i<0||s.cwiczenie&&ruch(s.cwiczenie.nazwa).klasa==='B'?null:pokaz(i,f),ukryj=$('publiczne').checked,stawy=$('stawy').checked
@@ -458,5 +460,16 @@ function klatka(t){
  if(diagnostyka()||!z?.pewnosc)txt('dane',analiza&&z?(z.pewnosc?z.faza+' · '+z.pewnosc+'%'+(stawy&&kat?' · '+cwiczenia[i][5]+' '+Math.round(z.v)+'°'+(i!==9?' · zakres '+Math.round(z.zakres)+'°':''):''):z.opis):s.cwiczenie?.nazwa&&i>=0?'Wzorzec · '+cwiczenia[i][1]:cwiczenia[i]?.[0]??'Brak wzorca')
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden){wyczysc();blokada=kam;zamknij();window.speechSynthesis?.cancel()}})
-window.addEventListener('pagehide',()=>{wyczysc();zamknij()})
-wyslij();setInterval(()=>wyslij(),350);requestAnimationFrame(klatka)
+let otwarte=false,klatkaId,odczytId
+function otworzWidok(){
+ if(otwarte)return
+ otwarte=true
+ wyslij();odczytId=setInterval(()=>wyslij(),350);klatkaId=requestAnimationFrame(klatka)
+}
+window.addEventListener('pagehide',()=>{
+ otwarte=false
+ clearInterval(odczytId);cancelAnimationFrame(klatkaId)
+ wyczysc();zamknij();window.speechSynthesis?.cancel()
+})
+window.addEventListener('pageshow',otworzWidok)
+otworzWidok()

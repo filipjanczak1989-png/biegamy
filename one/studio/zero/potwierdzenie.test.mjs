@@ -77,3 +77,11 @@ test('Po rzeczywistej luce w znacznikach i po utracie pętli nigdy nie nadrabiaj
   assert.equal(a.s.m,0)
  }
 })
+test('Jedna sesja demonstracyjna przekracza kilometr i zachowuje próg przerwy',()=>{
+ const a=sesja(100,'bieznia',true)
+ a.start({v:2,t:0},0)
+ for(let i=1;i<=36000;i++){a.klatka(i*100);a.pomiar({v:2,t:i*100},i*100)}
+ assert.ok(Math.abs(a.s.m-7200)<.00001)
+ assert.ok(Math.abs(a.s.sek-3600)<.00001)
+ a.klatka(3600146);assert.equal(a.s.stan,'pauza')
+})
