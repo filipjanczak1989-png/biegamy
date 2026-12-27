@@ -10,13 +10,13 @@ box.innerHTML=`<link rel="stylesheet" href="/zero/styl.css">
 <div class="siatka">
 <label>Aktywność<select id="sport"><option value="bieznia">Marsz i bieg</option><option value="rower">Rower</option></select></label>
 <label>Źródło<select id="typ"><option value="demo">Symulacja</option><option value="adapter">Sprzęt · tylko odczyt</option></select></label>
-<label>Prędkość · rytm<select id="hz"><option>0.5</option><option selected>1</option><option>2</option><option>4</option><option>5</option><option>10</option></select> Hz</label>
+<label>Prędkość · rytm<select id="hz"><option>0.5</option><option selected>1</option><option>2</option><option>4</option><option>5</option><option>8</option><option>10</option><option>15</option><option>20</option></select> Hz</label>
 <label>Układ FTMS<select id="format"><option>GSS9</option><option>Studio</option></select></label>
 <label>Obwód koła CSC (m)<input id="obwod" type="number" step="0.001" min="0.2" max="4" placeholder="Opcjonalnie"></label></div>
 <p>Wybierz własne urządzenie. Możesz dołączyć oddzielny pas lub miernik. Brak prędkości uniemożliwia start World. Ustal częstotliwość prędkości przed startem. Po ponownym połączeniu wskaż nowe źródło w kartach poniżej.</p>
 <button id="dodaj">Połącz demo</button><button id="stop">Rozłącz wszystko</button><button id="czysc">Wyczyść</button>
 <p id="status" role="status"></p><div id="lista"></div>
-<div id="demo" hidden><label>Symulacja · km/h <select id="tempo"><option>0</option><option>5</option><option>8</option><option>10</option><option>12</option><option>18</option><option>22</option></select></label>
+<div id="demo" hidden><label>Symulacja · km/h <select id="tempo"><option>0</option><option>5</option><option>8</option><option>8</option><option>10</option><option>15</option><option>20</option><option>12</option><option>18</option><option>22</option></select></label>
 <button id="przerwa">Przerwij sygnał</button></div>
 <h3>Aktywne pomiary</h3><div id="dane" class="siatka"></div>
 <p>„—” oznacza brak aktualnego pomiaru. Przerwa w grze nie zatrzymuje urządzenia. Konsolą steruje ćwiczący.</p>
@@ -57,7 +57,8 @@ function odswiez(){
  for(const [k,{b,s}] of karty){
   const a=stan.wybor.get(k)
   pisz(b,pokaz(k,stan.odczyt(k,t)?.v,sport()))
-  s.value=a?String(a.nr):''
+  const nr=a?String(a.nr):''
+  if(s.value!==nr)s.value=nr
  }
  for(const a of stan.lista){
   const hz=stan.hz(a)
@@ -76,7 +77,6 @@ function odbierz(x,p,n){
  }
  for(const [k,{s}] of karty)if(a.pola[k]&&![...s.options].some(o=>+o.value===a.nr))s.add(new Option('#'+a.nr+' '+a.nazwa,String(a.nr)))
  if(stan.wybor.get('ms')===a&&p.ms!=null)trasa?.pomiar(stan.odczyt('ms',teraz()))
- odswiez()
 }
 function zmiana(x,status){
  urzadzenia.set(x,status)
@@ -91,21 +91,32 @@ function zmiana(x,status){
 const ble=radio(navigator.bluetooth,zmiana,odbierz)
 function demo(){
  const x={},r=czytnik(sport(),{zrodlo:'demo'}),pas=czytnik('hr',{zrodlo:'demo'})
- let m=0,t=teraz(),v=0
- const krok=()=>{
-  const n=teraz();m+=(n-t)*v/3600;t=n;v=+$('tempo').value
+ let m=0,t=null,v=0,nr=0
+ przerwa=false;$('przerwa').textContent='Przerwij sygnał'
+ const zegar=new EventSource('/zero/rytm/'+$('hz').value)
+ timer=zegar;urzadzenia.set(x,'połączono')
+ zegar.onmessage=e=>{
+  if(timer!==zegar)return
+  const [id,n]=JSON.parse(e.data)
+  if(nr&&id!==nr+1)trasa?.pauza('Pominięty takt symulacji.')
+  nr=id
+  if(t!==null)m+=(n-t)*v/3600
+  t=n;v=+$('tempo').value
   if(przerwa)return
   odbierz(x,r(probka(sport()==='rower',v,m),n),'Demo · FTMS')
   odbierz(x,pas(Uint8Array.of(6,v?135:72),n),'Demo · pas')
+  if(id===1)odswiez()
  }
- przerwa=false;$('przerwa').textContent='Przerwij sygnał'
- timer=setInterval(krok,okres());urzadzenia.set(x,'połączono');krok()
+ zegar.onerror=()=>{
+  if(timer!==zegar)return
+  stop();komunikat('Zegar symulacji niedostępny. Połącz demo ponownie.')
+ }
  komunikat('Symulacja · połączono');ustaw()
 }
 $('przerwa').onclick=()=>{przerwa=!przerwa;$('przerwa').textContent=przerwa?'Przywróć sygnał':'Przerwij sygnał'}
 function stop(){
  trasa?.pauza('Rozłączono.');ble.rozlacz()
- clearInterval(timer);timer=null
+ timer?.close();timer=null
  for(const x of urzadzenia.keys())stan.odlacz(x)
  urzadzenia.clear();komunikat('Rozłączono. Wyczyść przed zmianą osoby lub ustawień.');ustaw();odswiez()
 }

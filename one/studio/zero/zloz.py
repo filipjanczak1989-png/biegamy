@@ -36,7 +36,7 @@ for f,h in json.loads((repo/'one/wersje.json').read_text()).items():
     zapisz(k/sc,b)
 for f in ['one/skladniki.mjs','one/wersje.json','one/czeslaw/tozsamosc.mjs','one/convergence/imie.mjs','one/world/node_modules/three/LICENSE']:
     zapisz(k/f,(repo/f).read_bytes())
-for n in ('ekran.mjs','radio.mjs','zrodla.mjs','potwierdzenie.mjs','trasa.mjs','styl.css'):
+for n in ('rytm.mjs','ekran.mjs','radio.mjs','zrodla.mjs','potwierdzenie.mjs','trasa.mjs','styl.css'):
     f='one/studio/zero/'+n
     zapisz(k/f,(repo/f).read_bytes())
 print(cel)

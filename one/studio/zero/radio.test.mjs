@@ -59,3 +59,22 @@ test('Różne okresy dla szybkiego napędu, mocy i niezależnego pasa',()=>{
  assert.equal(a.odczyt('bpm',2000).v,95)
  assert.equal(a.odczyt('bpm',2251),null)
 })
+test('Zegar demonstracyjny odrzuca obce żądania i kończy pracę po zamknięciu',async()=>{
+ const {rytm}=await import('./rytm.mjs')
+ const {EventEmitter}=await import('node:events')
+ const req={method:'GET',url:'/zero/rytm/20',headers:{accept:'text/event-stream','sec-fetch-site':'same-origin'}}
+ const res=new EventEmitter()
+ let liczba=0
+ Object.assign(res,{writeHead(n){this.status=n;return this},end(){},write(t){
+  const [nr,czas]=JSON.parse(t.slice(6))
+  assert.equal(nr,++liczba);assert.ok(Number.isFinite(czas))
+  return true
+ }})
+ for(const zmiana of [{headers:{}},{url:'/zero/rytm/200'},{method:'POST'}]){
+  rytm({...req,...zmiana},res);assert.equal(res.status,403)
+ }
+ rytm(req,res);assert.equal(res.status,200)
+ res.emit('close')
+ await new Promise(ok=>setTimeout(ok,85))
+ assert.equal(liczba,1)
+})

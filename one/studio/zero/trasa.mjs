@@ -20,6 +20,7 @@ export function kilometr(box,{sport,okres,typ,predkosc}){
  }
  function pauza(powod){
   if(oczekuje&&licz)licz.s.powod=powod
+  odObrazu=0
   oczekuje=false
   licz?.pauza(powod,teraz());cancelAnimationFrame(raf);pokaz()
  }
@@ -28,8 +29,16 @@ export function kilometr(box,{sport,okres,typ,predkosc}){
   if(licz)podsumowanie='Zakończono · '+$('licznik').textContent.replace(/^Zakończono · /,'')
   cancelAnimationFrame(raf);w?.zwolnij();w=g=licz=null;c.hidden=true;etap=0;pokaz()
  }
+ let odObrazu=0
  function rysuj(dt){
-  if(!w.gotowa()&&licz.s.stan==='ruch')return
+  if(licz.s.stan==='ruch'){
+   odObrazu+=dt
+   // Pierwszeństwo dla kolejki pomiarowej na rendererze programowym.
+   if(c.dataset.obraz==='procesor'&&odObrazu<.045)return
+   if(!w.gotowa())return
+   dt=Math.min(.5,odObrazu)
+  }
+  odObrazu=0
   let zostalo=licz.s.m-etap*800-g.s.m
   if(licz.s.stan==='ruch'&&predkosc()?.v>0)zostalo=Math.min(zostalo,dt*szybkosc)
   // Symulacja tylko do potwierdzonego dystansu. Rozdziel bramę 800 m bez utraty reszty.
