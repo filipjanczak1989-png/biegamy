@@ -15,8 +15,14 @@ function widok(s){
   const hpl=s.hpl.live
   $('produkt').hidden=hpl||s.mirror||s.gc.live||s.czat||s.flagship||s.wspolne.dziala
   $('produkt-kasia').hidden=$('produkt').hidden||s.produkt.live
-  $('produkt').textContent=s.produkt.live?'Wróć do Director II':'🟠 URUCHOM BIEGAMY ONE — DIRECTOR II'
+  $('produkt').textContent=s.produkt.live?'Wróć do BiegaMy':'URUCHOM BIEGAMY'
   $('produkt-stan').textContent='Director II · '+s.produkt.sha.slice(0,8)+' · 27.12.2026 · dane syntetyczne · '+(s.produkt.live?'serwer działa':'serwer wyłączony')+' · '+(s.produkt.klient?.pl?'lokalny głos PL dostępny':'głos PL do sprawdzenia')+' · '+(s.produkt.klient?.pakiet==='available'?'pakiet PL gotowy, mikrofon na żądanie':s.produkt.klient?.pakiet==='downloadable'?'mikrofon wymaga pobrania pakietu PL':'mikrofon niezweryfikowany')+' · telefony niedostępne'
+  const raport=s.produkt.janusz
+  $('pf-janusz').textContent=raport?.stan==='odczyt'?'Janusz · ustalenia: '+raport.ile+' · P0: '+raport.p0+' · P1: '+raport.p1+' · '+data(raport.czas):'Raport Janusza · '+(raport?.stan??'brak')
+  const wyd=s.operator.siec?.director
+  $('pf-wersje').textContent='Na dysku · '+s.produkt.sha+' · klient '+(s.produkt.klient?.sha?.slice(0,8)??'niepotwierdzony')+' · '+(wyd?'Director III '+wyd.slice(0,8)+' · bez nominacji':'brak potwierdzenia aktualizacji Personal Alpha')
+  $('pf-telefony').textContent='Filip i Kasia · wersje telefonów niepotwierdzone. Director działa tylko na komputerze.'
+  if($('produkt').hidden)$('zaawansowane').open=true
   rev=s.rev
   {
   const o=s.operator, live=s.wspolne.dziala, lista=$('wybor-lab')

@@ -75,12 +75,13 @@ export function operator(profil,lista=wydania,kontrola=async sha=>sprawdz(katalo
       wToku=true
       try{
         const linia='codex/astra-grand-convergence-'
-        const refs=await wykonaj(repo,'git',['ls-remote',url,'refs/heads/'+branch,'refs/heads/'+linia+'*'],18000)
+        const refs=await wykonaj(repo,'git',['ls-remote',url,'refs/heads/'+branch,'refs/heads/'+linia+'*','refs/heads/codex/astra-director-iii'],18000)
         const glowy=new Map(refs.split('\n').map(l=>l.trim().split(/\s+/).reverse()))
         const droga=['x','ix','viii','vii','vi','v','iv','iii'].map(n=>linia+n).find(b=>glowy.has('refs/heads/'+b))??branch
         const sha=glowy.get('refs/heads/'+droga)
         if(!/^[a-f0-9]{40}$/.test(sha))throw Error('Brak gałęzi')
-        siec={sha,droga,czas:Date.now(),od:stan.sha}
+        const director=glowy.get('refs/heads/codex/astra-director-iii')
+        siec={sha,droga,czas:Date.now(),od:stan.sha,...(/^[a-f0-9]{40}$/.test(director)?{director}:{})}
         try{
           const zakres=stan.sha+'..'+sha
           try{await wykonaj(repo,'git',['cat-file','-e',sha+'^{commit}'])}
