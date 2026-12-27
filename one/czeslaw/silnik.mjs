@@ -362,7 +362,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
           if(pierwsza)czesci.push({rodzaj:'rekomendacja',tekst:'Zapamiętam dopiero, gdy zatwierdzisz. Potem zobaczysz to w „Co Wiesław pamięta” i w każdej chwili poprawisz albo usuniesz.'})
           wynik={tresc:trescCzesci(uloz(czesci)),zrodlo:'lokalna',czesci:uloz(czesci),...(pierwsza?{propozycja:pierwsza}:{})}
         }
-        else if(dzialanie?.brak)wynik={tresc:trescCzesci(dzialanie.brak),zrodlo:'lokalna',czesci:uloz(dzialanie.brak),...(dzialanie.pytanie?{prosba:{kanon:T,oryginal,tekst:dzialanie.brak[0].tekst,skad:dzialanie.skad,dwaDni:dzialanie.dwaDni}}:{})}
+        else if(dzialanie?.brak)wynik={tresc:trescCzesci(dzialanie.brak),zrodlo:'lokalna',czesci:uloz(dzialanie.brak),...(dzialanie.pytanie&&osobiste?{prosba:{kanon:T,oryginal,dzis,tekst:dzialanie.brak[0].tekst,skad:dzialanie.skad,dwaDni:dzialanie.dwaDni}}:{})}
         else if(dzialanie){
           const p=prop.zaproponuj(k,dzialanie.narzedzie,dzialanie.dane)
           const dzienPlanu=['dodaj-trening','przesun-trening'].includes(dzialanie.narzedzie)?DNI[(new Date(dzialanie.dane.data+'T12:00:00Z').getUTCDay()+6)%7]:null
@@ -419,6 +419,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
       // Rozumienie języka: kanon, podział na pytania, dopełnienie z kontekstu rozmowy, a przy pustej odpowiedzi druga próba pytaniem tematu
       // albo krótkie doprecyzowanie. Stan rozmowy trzyma tylko temat i dzień, nigdy treść. Jedyny wyjątek to prośba, której czegoś brakuje:
       // czeka w pamięci serwera na jedną następną wiadomość, żeby „w piątek” po pytaniu o dzień było odpowiedzią, a nie nowym pytaniem.
+      // Tylko tego samego dnia, bo po północy „jutrzejszy” to już inny trening, i tylko w oknie osoby, nigdy na wspólnym ekranie.
       const N=normalizuj(mowa),kluczStanu=[k.org,k.konto,q.osobowosc,cel??''].join('\u0000'),czesciPytania=podziel(N.kanon)
       // Kontekst rozmowy mają asystent zawodnika i rozmowa trenera o jednym zawodniku. Pytania o zespół i studio są samodzielne.
       const zKontekstem=Boolean(o.analiza)||cel!==null
@@ -435,7 +436,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         // „Co to są interwały?”, a potem „A kiedy je mam?”: pojęcie z karty wiedzy staje się pytaniem o własny plan.
         const kiedyMam=stan?.pojecie&&Object.hasOwn(W_PLANIE,stan.pojecie)&&/^(a |to |no )*kiedy (je |go |ja |tak\w+ )?mam( je| go| ja)?\W*$/.test(plaski(p).trim())?'kiedy mam '+W_PLANIE[stan.pojecie]:null
         const temat=kiedyMam??(powrot&&stan?.poprzedni?TEMATY[stan.poprzedni]?.pytanie:null)
-        const prosba=stan?.prosba&&!temat&&czesciPytania.length===1&&!/\?/.test(mowa)?await dokoncz(stan.prosba,p,mowa,dzis,z=>rozpoznajDzialanie(z.oryginal,daj,{rola:k.rola,cel,dzis,kanon:z.kanon})):null
+        const prosba=osobiste&&stan?.prosba?.dzis===dzis&&!temat&&czesciPytania.length===1&&!/\?/.test(mowa)?await dokoncz(stan.prosba,p,mowa,dzis,z=>rozpoznajDzialanie(z.oryginal,daj,{rola:k.rola,cel,dzis,kanon:z.kanon})):null
         const rozm=prosba?{kanon:prosba.kanon,temat:null,kiedy:null,tryb:null,zKontekstu:true,prosba:true}:dopelnij(temat??p,stan,dzis),oryginal=prosba?.oryginal??temat??(czesciPytania.length===1?mowa:p)
         if(powrot&&!temat)rozm.dopytaj={wybor:DO_WYBORU,tryb:null,tresc:'Do którego tematu wracamy? Chodzi o plan czy ostatni trening?'}
         rozm.watek=stan?.watek??null

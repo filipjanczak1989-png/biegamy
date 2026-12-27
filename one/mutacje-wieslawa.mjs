@@ -233,6 +233,8 @@ const lista=[
   ["czeslaw/dzialania.mjs","?t.trim()+' km':t)","?t:t)",DO],
   ["czeslaw/dzialania.mjs","&&w.brak[0].tekst!==prosba.tekst)","&&true)",DO],
   ["czeslaw/silnik.mjs","        if(w.prosba)stan.prosba=w.prosba\n","        stan.prosba=w.prosba??przed?.prosba\n",DO],
+  ["czeslaw/silnik.mjs","stan?.prosba?.dzis===dzis&&","stan?.prosba&&",DO],
+  ["czeslaw/silnik.mjs","const prosba=osobiste&&","const prosba=",DO],
   ["czeslaw/silnik.mjs","(czeka||dalejOTejOsobie(mowa))","dalejOTejOsobie(mowa)",DO],
   ["czeslaw/silnik.mjs","tekst:!czeka&&pytanie.replace(","tekst:pytanie.replace(",DO],
   ["czeslaw/silnik.mjs","&&!/\\?/.test(mowa)?await dokoncz(","&&true?await dokoncz(",DO],

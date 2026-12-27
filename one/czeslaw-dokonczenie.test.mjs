@@ -8,8 +8,8 @@ import {normalizuj} from './czeslaw/jezyk.mjs'
 
 // Tak wysyła okno rozmowy w One. Bez tego próba omija przymiarkę zmian i kartę odpowiedzi.
 const OKNO={powierzchnia:'one',tylkoRozmowa:true}
-async function pokoj(t){
-  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{s}=x,ania=await x.wejdz('ania')
+async function pokoj(t,o={}){
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'},...o}),{s}=x,ania=await x.wejdz('ania')
   let w=0
   for(const [data,typ,metry] of [['2026-12-23','Spokojny bieg',8000],['2026-12-24','Interwały',6000],['2026-12-27','Długi bieg',18000],['2026-12-29','Rytmy',9000],['2027-01-03','Długi bieg',20000]])await s.ok('wlasnyTrening',{id:null,wersja:w++,data,typ,metry},ania)
   const rozmowa=async(...l)=>{
@@ -72,4 +72,21 @@ test('trener: prośba o Ani czeka na dokończenie tylko w rozmowie o Ani, także
     await o(prosba)
     assert.equal((await o(odp)).propozycja?.opis,opis,prosba+' → '+odp)
   }
+})
+
+test('niepełna prośba nie przechodzi przez północ ani na wspólny ekran',async t=>{
+  const {x,s,ania}=await pokoj(t,{teraz:Date.parse('2026-12-23T22:50:00Z')}),pyta=(tekst,o=OKNO)=>s.ok('czeslaw',{tekst,miejsce:'ogolne',...o},ania),ile=async()=>(await s.ok('czeslawPropozycje',{},ania)).propozycje.length
+  // Trening stoi też w dzień, który po północy będzie jutrem. Bez tego próba przechodziłaby z byle powodu.
+  await s.ok('wlasnyTrening',{id:null,wersja:5,data:'2026-12-25',typ:'Rytmy',metry:7000},ania)
+  await pyta('Przesuń jutrzejszy trening')
+  assert.equal((await pyta('na sobotę')).propozycja.opis,'Przesunąć trening Interwały z 2026-12-24 na 2026-12-26.')
+  // Lustro i robot stoją we wspólnej sali. Ktoś obok nie dokończy prośby z prywatnego okna.
+  await pyta('Przesuń jutrzejszy trening')
+  for(const powierzchnia of ['lustro','robot'])await pyta('na poniedziałek',{powierzchnia})
+  assert.equal(await ile(),1)
+  await pyta('Przesuń jutrzejszy trening')
+  x.czas(Date.parse('2026-12-23T23:05:00Z'))
+  const po=await pyta('na sobotę')
+  assert.equal(po.propozycja,undefined,'„jutrzejszy” sprzed północy to już dzisiejszy')
+  assert.equal(await ile(),1)
 })
