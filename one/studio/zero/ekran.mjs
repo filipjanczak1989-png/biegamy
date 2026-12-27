@@ -137,4 +137,9 @@ $('panel').ontoggle=async()=>{
 document.addEventListener('visibilitychange',()=>{if(document.hidden)stop()})
 addEventListener('pagehide',czysc)
 ustaw();odswiez()
-async function przygotujWorld(){}
+async function przygotujWorld(){
+ try{
+  const {kilometr}=await import('./trasa.mjs')
+  trasa=kilometr($('world'),{sport,okres,typ,predkosc:()=>stan.odczyt('ms',teraz())})
+ }catch{gotowe=false;komunikat('Nie udało się przygotować World.')}
+}
