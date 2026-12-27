@@ -83,6 +83,10 @@ export function wpisReczny(d,wersja,{el,przycisk,lista,api,odswiez,idz,poZapisie
           if(idz&&miejsce?.isConnected){
             const podsumowanie=el(miejsce,'section','','zapis')
             miejsce.prepend(podsumowanie)
+            if(miejsce.closest('main')?.pf){
+              podsumowanie.classList.add('pf-wynik')
+              miejsce.closest('main').pf.fokus=podsumowanie
+            }
             el(podsumowanie,'h2',w.powtorzenie?'Bieg już w dzienniku':'Bieg zapisany')
             el(podsumowanie,'p',new Date(data.value+'T12:00Z').toLocaleDateString('pl-PL')+' · '+km(metry)+' · '+czas(czasBiegu)+' · '+tempo(Math.round(czasBiegu*1000/metry)))
             przycisk(podsumowanie,'Analiza treningu',()=>idz('Forma i analiza'))

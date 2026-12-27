@@ -174,3 +174,6 @@ body:has(.pf-add[open]){overflow:hidden}
  .pf-screen .pf-add-link{grid-row:1/3;grid-column:2}
  .pf-screen .pf-links button{min-height:44px}
 }
+.pf .pf-view>.pf-wynik{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.pf .pf-wynik>:is(h2,p){flex-basis:100%;margin:0}
+.pf .pf-wynik>button:first-of-type{background:#ff7540;color:#141212;font-weight:750}

@@ -394,16 +394,7 @@ async function sciezki(a,datowane){
       nowosc(info.nowe>=30?'30+':info.nowe,'Nieprzeczytane wiadomości','Wiadomości')
     }else el(root,'p','Skrzynka niedostępna. Brak aktywnego połączenia z trenerem.')
   }
-  // O powtórzeniach rozstrzyga zawodnik w Moim koncie, a pytanie po dogrywce przychodzi, gdy nikt tam już nie zagląda.
-  const konto=document.querySelector('header a[href="/genesis#konto"]')?.getAttribute('href')
-  const pytan=konto?(await api('dawne',{typ:'stan'}).catch(e=>{
-    if(['401','403'].includes(e.message))throw e
-    return {}
-  })).pytan:0
-  if(pytan){
-    const p=el(root,'p',(pytan===1?'Jeden z Twoich treningów mógł':'Kilka Twoich treningów mogło')+' zapisać się dwa razy. Wiesz to tylko Ty. ','uwaga')
-    el(p,'a','Sprawdź w Moim koncie').href=konto
-  }
+  await powtorzenia(root)
   if(!lokalny)przycisk(menu,'Generator planu',generatorPlanu)
   // Kalendarz zawodnika to ten sam wspólny kalendarz, co u trenera. Osadzony tydzień z dawnej aplikacji zostaje w pokazach bez kont.
   if(!lokalny)przycisk(menu,'Kalendarz',()=>beta?sekcja('Kalendarz'):pokazModul('Kalendarz',a,stan))
@@ -424,6 +415,21 @@ async function sciezki(a,datowane){
     return
   }
   if(!beta||a.plan.includes('Mobilność'))el(root,'p',beta?'Postęp mobilności zapisuje się na Twoim koncie.':stan.trwale?'Postęp mobilności zapisuje się na tym komputerze.':'Postęp trwa do restartu serwera.','sub')
+  await historiaWorld(root)
+}
+async function powtorzenia(root){
+  // O powtórzeniach rozstrzyga zawodnik w Moim koncie, a pytanie po dogrywce przychodzi, gdy nikt tam już nie zagląda.
+  const konto=document.querySelector('header a[href="/genesis#konto"]')?.getAttribute('href')
+  const pytan=konto?(await api('dawne',{typ:'stan'}).catch(e=>{
+    if(['401','403'].includes(e.message))throw e
+    return {}
+  })).pytan:0
+  if(pytan){
+    const p=el(root,'p',(pytan===1?'Jeden z Twoich treningów mógł':'Kilka Twoich treningów mogło')+' zapisać się dwa razy. Wiesz to tylko Ty. ','uwaga')
+    el(p,'a','Sprawdź w Moim koncie').href=konto
+  }
+}
+async function historiaWorld(root){
   const w=await api('historiaGry')
   if(w.length){
     const historia=el(root,'details')
@@ -1506,6 +1512,7 @@ async function pokaz(widokStartowy){
         powrotZWorld:p=>{if(zWorld){start.wynikZWorld(p,zWorld,{przycisk,otworz:sekcja,doWorld});zWorld=null}},
         doWorld,generatorPlanu,studio:maStudioOs?studioOs:null,
         narzedzia:async(a,miejsce)=>{
+          await Promise.all([powtorzenia(miejsce.closest('.pf-view')),historiaWorld(miejsce.parentElement)])
           przycisk(miejsce,'Importy i porównania',()=>root.pf.montuj('Importy',async ekran=>{
             el(ekran,'h1','Importy i porównania')
             await importy(ekran)

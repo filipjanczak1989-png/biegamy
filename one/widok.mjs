@@ -32,7 +32,7 @@ export async function widok(typ,cel,{root,el,przycisk,lista,api,pokaz,wykonaj,ur
   // Ekran otwarty z innego ekranu pamięta drogę, więc „Wróć” prowadzi tam, skąd osoba przyszła, a nie zawsze na start.
   const podstawa={root,el,przycisk,lista,api,pokaz,wykonaj,uruchom,sygnal,generator,doWorld,studio}
   const pozycja={od,filtr:powrot?.filtr}
-  const otworzZ=(t,kto,opcje)=>root.pf
+  const otworzZ=(t,kto,opcje)=>root.pf&&(!root.isConnected||root.zycie?.aborted)?undefined:root.pf
     ?root.pf.montuj(t,ekran=>widok(t,kto,{...podstawa,...opcje,root:ekran}))
     :widok(t,kto,{...podstawa,...opcje})
   const idz=(t,kto=null,dodatek={})=>{
