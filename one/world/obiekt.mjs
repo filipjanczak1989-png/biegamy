@@ -5,7 +5,8 @@ import {punkt,linia,odsun,konkurencja,nic,B,L,W,R} from './bieznia.mjs'
 // Wszystkie pozycje są w metrach, względem poziomu tartanu.
 export function stadion3D({partia,inst,scena,teren,opcje,los}){
  const y=1.84,biel=0xfaf9e9,stal=0x20364d,miedzy=0x75b9c9,akcent=0xff5523
- const part=(n)=>partia(new T.BoxGeometry(),n)
+ const kostka=new T.BoxGeometry()
+ const part=n=>partia(kostka,n)
  const konstrukcja=part(2100),detale=part(4000),lampy=part(720),linie=part(1650)
  const widz=partia(new T.IcosahedronGeometry(1,0),3200)
  const pal=partia(new T.CylinderGeometry(.8,1,1,8),120)
@@ -106,7 +107,10 @@ export function stadion3D({partia,inst,scena,teren,opcje,los}){
    for(let a=-3;a<=3;a++)for(let j=0;j<3;j++)przy(u+a*.64,23.18,23+j,.5,.75,.68,biel,lampy)
  }
  // Krawężnik ma wysokość i szerokość 5 cm, zewnętrzna krawędź przy 36,50.
- for(let u=0;u<400;u+=.5)przy(u,-.325,.025,.05,.05,.505,0xf2eee1,linie)
+ for(let u=0,n;u<400;u+=n){
+   n=u%200>=B+.25?Math.min(8,200-u%200):.5
+   przy(u+(n-.5)/2,-.325,.025,.05,.05,n+.005,0xf2eee1,linie)
+ }
  // Prostą sprintu przedłużamy za łuk. Linie obu konkurencji pozostają widoczne.
  for(let j=0;j<44;j++){
    const z=j*.5+.25,x=Math.sqrt((R+9.46)**2-z*z)
