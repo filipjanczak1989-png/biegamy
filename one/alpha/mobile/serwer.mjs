@@ -57,7 +57,10 @@ function przygotuj(m,{pliki,skladnik,moduly,tresc,publicznie,app,katalog}){
   const pref='/alpha/v/'+build
   const files={},zasoby=new Map()
   for(const [f,v] of raw){
-    const kod=f==='/kontrakt.mjs'||f.startsWith('/postac/')?v:v.replace(/(["'\x60(])(\/[\w./-]+\.(?:mjs|js|css|html))(?=["'\x60)])/g,(all,q,url)=>raw.has(url)?q+pref+url:all)
+    // Nie modyfikuj literałów używanych do sprawdzania manifestu ani tekstów interfejsu.
+    const wzor=f.endsWith('.css')?/((?:url\(\s*|@import\s+)["']?)(\/[\w./-]+\.css)(?=["')])/g:
+      /((?:\bfrom\s*|\bimport\s*|\b(?:import|fetch)\s*\(\s*)["'\x60])(\/[\w./-]+\.(?:mjs|js|css|html))(?=["'\x60])/g
+    const kod=f.startsWith('/postac/')?v:v.replace(wzor,(all,q,url)=>raw.has(url)?q+pref+url:all)
     files[f]=hash(kod)
     zasoby.set(pref+f,kod)
   }

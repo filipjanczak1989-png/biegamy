@@ -476,7 +476,7 @@ if(mobilneAPI)addEventListener('one-przed-aktualizacja',e=>{
 async function api(typ,q){
   if(!mobilneAPI)return wywolajOne(typ,q)
   trwaAPI++
-  const zapis=/^(zapisz|dodaj|usun|zmien|wyslij|potwierdz|edytuj|ustaw|przenies)/.test(typ)
+  const zapis=/^(zapisz|dodaj|usun|zmien|wyslij|potwierdz|edytuj|ustaw(?!ienia)|przenies)/.test(typ)
   const wynik=detail=>dispatchEvent(new CustomEvent('one-alpha-wynik',{detail}))
   try{
     const r=await wywolajOne(typ,q)
