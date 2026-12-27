@@ -78,7 +78,8 @@ export async function wariant(tekst,rozm,d){
   const tuz=byl!==null&&!byl.obok&&!byl.przyStarcie,czeka=byl?.pytam??null
   const oba=czeka==='zajete'&&/\b(oba|obydwa|dwa treningi|jedno po drugim|przenies|przesun)\w*\b/.test(t),miejscami=czeka==='zajete'&&/\bzamie|\bzamian|\bmiejscami/.test(t)
   const pyta=PYTA_O_ZAMIANE.test(t)||Boolean(byl?.zamiana)&&/^(a |to |no |moze )*(z|ze) \w+$/.test(t)
-  const ruch=rozm.zKontekstu===true&&/^przesun /.test(rozm.kanon??''),przygotuj=Boolean(byl?.zamiana)&&PRZYGOTUJ.test(t)&&!/\b(nie|bez|stop)\b/.test(t)
+  // Dokończona prośba („Przesuń długi bieg”, „na jutro”) ma już swój trening i idzie zwykłą drogą. Tu chodzi o ten, o którym była mowa.
+  const ruch=rozm.zKontekstu===true&&!rozm.prosba&&/^przesun /.test(rozm.kanon??''),przygotuj=Boolean(byl?.zamiana)&&PRZYGOTUJ.test(t)&&!/\b(nie|bez|stop)\b/.test(t)
   const kilometry=byl?.zamiana&&tuz&&KILOMETRY.test(t)&&!MINELO.test(t),widok=byl?.zamiana&&!kilometry&&(WTEDY.test(t)||tuz&&TYDZIEN.test(t)&&!MINELO.test(t)&&!NIE_O_TYM.test(t))
   const odmowa=(byl?.zamiana||czeka)&&tuz&&!oba&&!miejscami&&!kilometry&&!widok&&krotkie&&ODMOWA.test(t),zgoda=(byl?.zamiana||czeka)&&tuz&&krotkie&&!odmowa&&ZGODA.test(t)
   const sumaPlanu=!byl?.zamiana&&/\bplan(ie|u)?\b/.test(t)&&KILOMETRY.test(t)&&!MINELO.test(t)&&!NIE_TYDZIEN.test(t)

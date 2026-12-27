@@ -20,7 +20,7 @@ import {watekZ,niejasne,oPropozycji,DO_WYBORU,DOPYTAJ} from './watek.mjs'
 import {pamiec} from './pamiec.mjs'
 import {odpowiedzZespolu,ostatnieWykonania} from './zespol.mjs'
 import {odpowiedzSportowa,tresc as trescCzesci,uloz} from './sport.mjs'
-import {rozpoznajDzialanie} from './dzialania.mjs'
+import {rozpoznajDzialanie,dokoncz,dokancza} from './dzialania.mjs'
 import {kiedyTrening,odpowiedzLokalna,komentarzWorld,pewne,plaski,poNiedzieli,pogodaDoBiegu,zasadaTreningu,odpowiedzStudia} from './lokalne.mjs'
 import {kryzys} from './kryzys.mjs'
 import {O_OSOBIE,O_DWOJGU,O_NIEZNANEJ,grzecznosc,objawy,poObjawie,odprawa,pogawedka,powazna,SYGNALY_Z_TRESCI} from './glos.mjs'
@@ -198,10 +198,12 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         const r=await wykonaj(sesja,'rozmowy',{}).catch(()=>null),zespol=(r?.s===200&&r.j?.podopieczni||[]).map(({id,nazwa})=>({id,nazwa}))
         const klucz=[k.org,k.konto].join('\u0000'),kogo=osobaZeZdania(mowa,zespol)
         if(kogo.osoby.length>1)return {tresc:'W zespole jest więcej osób o tym imieniu: '+kogo.osoby.map(a=>a.nazwa).join(', ')+'. Podaj też nazwisko.',zrodlo:'brak',dopytanie:true}
-        const dalej=!kogo.osoby.length&&!kogo.wiele&&dalejOTejOsobie(mowa),osoba=kogo.osoby[0]??(dalej?zespol.find(a=>a.id===ostatnieOsoby.wez(klucz)?.id):null)
+        // „Do 10 km” po pytaniu o kilometry dokańcza prośbę o tej samej osobie, choć imię już nie pada.
+        const ostatnia=ostatnieOsoby.wez(klucz)?.id,czeka=ostatnia!==undefined&&Boolean(stany.wez([k.org,k.konto,q.osobowosc,ostatnia].join('\u0000'))?.prosba)&&dokancza(normalizuj(mowa).kanon)
+        const dalej=!kogo.osoby.length&&!kogo.wiele&&(czeka||dalejOTejOsobie(mowa)),osoba=kogo.osoby[0]??(dalej?zespol.find(a=>a.id===ostatnia):null)
         if(osoba){
           ostatnieOsoby.zapisz(klucz,{id:osoba.id})
-          const pytanie=dalej?mowa:kogo.tekst,w=await silnik.zapytaj(sesja,{osobowosc:q.osobowosc,tekst:pytanie.replace(/[^\p{L}\d]/gu,'').length<4?'Podsumuj zawodnika':pytanie,cel:osoba.id,miejsce:'zawodnik',powierzchnia})
+          const pytanie=dalej?mowa:kogo.tekst,w=await silnik.zapytaj(sesja,{osobowosc:q.osobowosc,tekst:!czeka&&pytanie.replace(/[^\p{L}\d]/gu,'').length<4?'Podsumuj zawodnika':pytanie,cel:osoba.id,miejsce:'zawodnik',powierzchnia})
           w.osoba=osoba.nazwa
           return w
         }
@@ -360,7 +362,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
           if(pierwsza)czesci.push({rodzaj:'rekomendacja',tekst:'Zapamiętam dopiero, gdy zatwierdzisz. Potem zobaczysz to w „Co Wiesław pamięta” i w każdej chwili poprawisz albo usuniesz.'})
           wynik={tresc:trescCzesci(uloz(czesci)),zrodlo:'lokalna',czesci:uloz(czesci),...(pierwsza?{propozycja:pierwsza}:{})}
         }
-        else if(dzialanie?.brak)wynik={tresc:trescCzesci(dzialanie.brak),zrodlo:'lokalna',czesci:uloz(dzialanie.brak)}
+        else if(dzialanie?.brak)wynik={tresc:trescCzesci(dzialanie.brak),zrodlo:'lokalna',czesci:uloz(dzialanie.brak),...(dzialanie.pytanie&&osobiste?{prosba:{kanon:T,oryginal,dzis,tekst:dzialanie.brak[0].tekst,skad:dzialanie.skad,dwaDni:dzialanie.dwaDni}}:{})}
         else if(dzialanie){
           const p=prop.zaproponuj(k,dzialanie.narzedzie,dzialanie.dane)
           const dzienPlanu=['dodaj-trening','przesun-trening'].includes(dzialanie.narzedzie)?DNI[(new Date(dzialanie.dane.data+'T12:00:00Z').getUTCDay()+6)%7]:null
@@ -415,7 +417,9 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         return wynik
       }
       // Rozumienie języka: kanon, podział na pytania, dopełnienie z kontekstu rozmowy, a przy pustej odpowiedzi druga próba pytaniem tematu
-      // albo krótkie doprecyzowanie. Stan rozmowy trzyma tylko temat i dzień, nigdy treść.
+      // albo krótkie doprecyzowanie. Stan rozmowy trzyma tylko temat i dzień, nigdy treść. Jedyny wyjątek to prośba, której czegoś brakuje:
+      // czeka w pamięci serwera na jedną następną wiadomość, żeby „w piątek” po pytaniu o dzień było odpowiedzią, a nie nowym pytaniem.
+      // Tylko tego samego dnia, bo po północy „jutrzejszy” to już inny trening, i tylko w oknie osoby, nigdy na wspólnym ekranie.
       const N=normalizuj(mowa),kluczStanu=[k.org,k.konto,q.osobowosc,cel??''].join('\u0000'),czesciPytania=podziel(N.kanon)
       // Kontekst rozmowy mają asystent zawodnika i rozmowa trenera o jednym zawodniku. Pytania o zespół i studio są samodzielne.
       const zKontekstem=Boolean(o.analiza)||cel!==null
@@ -432,7 +436,8 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         // „Co to są interwały?”, a potem „A kiedy je mam?”: pojęcie z karty wiedzy staje się pytaniem o własny plan.
         const kiedyMam=stan?.pojecie&&Object.hasOwn(W_PLANIE,stan.pojecie)&&/^(a |to |no )*kiedy (je |go |ja |tak\w+ )?mam( je| go| ja)?\W*$/.test(plaski(p).trim())?'kiedy mam '+W_PLANIE[stan.pojecie]:null
         const temat=kiedyMam??(powrot&&stan?.poprzedni?TEMATY[stan.poprzedni]?.pytanie:null)
-        const rozm=dopelnij(temat??p,stan,dzis),oryginal=temat??(czesciPytania.length===1?mowa:p)
+        const prosba=osobiste&&stan?.prosba?.dzis===dzis&&!temat&&czesciPytania.length===1?await dokoncz(stan.prosba,p,mowa,dzis,z=>rozpoznajDzialanie(z.oryginal,daj,{rola:k.rola,cel,dzis,kanon:z.kanon})):null
+        const rozm=prosba?{kanon:prosba.kanon,temat:null,kiedy:null,tryb:null,zKontekstu:true,prosba:true}:dopelnij(temat??p,stan,dzis),oryginal=prosba?.oryginal??temat??(czesciPytania.length===1?mowa:p)
         if(powrot&&!temat)rozm.dopytaj={wybor:DO_WYBORU,tryb:null,tresc:'Do którego tematu wracamy? Chodzi o plan czy ostatni trening?'}
         rozm.watek=stan?.watek??null
         rozm.wariant=stan?.wariant
@@ -455,6 +460,8 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         // Temat zostaje w rozmowie tylko po prawdziwej odpowiedzi. Dopytanie Wiesława czeka na jedną następną wiadomość.
         const przed=stan
         stan={wariant:zostaje(rozm),temat:w.zrodlo!=='brak'?rozm.temat??stan?.temat??null:stan?.temat??null,kiedy:rozm.kiedy??(rozm.zKontekstu?stan?.kiedy??null:null),wybor,tryb:trybWyboru,watek:rozm.wpis?{co:'wpis',dzien:rozm.wpis,dystans:null}:w.pusta||w.dopytanie?rozm.watek:watekZ(p,dzis,rozm.watek)}
+        if(w.prosba)stan.prosba=w.prosba
+        delete w.prosba
         // Do dopytań „rozwiń”, „skąd to wiesz” i „wróćmy do poprzedniego tematu”: kod pojęcia i nazwy źródeł, nigdy liczby. Po odpowiedzi o zdrowiu nic z tego nie zostaje.
         if(!w.zdrowie){
           stan.pojecie=rozm.pojecie
