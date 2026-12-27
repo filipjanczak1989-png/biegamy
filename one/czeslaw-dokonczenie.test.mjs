@@ -6,6 +6,8 @@ import {swiat} from './convergence/swiat-fit.mjs'
 import {dokancza} from './czeslaw/dzialania.mjs'
 import {normalizuj} from './czeslaw/jezyk.mjs'
 
+// Tak wysyła okno rozmowy w One. Bez tego próba omija przymiarkę zmian i kartę odpowiedzi.
+const OKNO={powierzchnia:'one',tylkoRozmowa:true}
 async function pokoj(t){
   const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{s}=x,ania=await x.wejdz('ania')
   let w=0
@@ -13,7 +15,7 @@ async function pokoj(t){
   const rozmowa=async(...l)=>{
     await s.ok('czeslawZapomnij',{potwierdzam:true},ania)
     let o
-    for(const tekst of l)o=await s.ok('czeslaw',{tekst,miejsce:'ogolne'},ania)
+    for(const tekst of l)o=await s.ok('czeslaw',{tekst,miejsce:'ogolne',...OKNO},ania)
     if(o.propozycja)await s.ok('czeslawOdrzuc',{id:o.propozycja.id},ania)
     return o
   }
@@ -29,6 +31,8 @@ test('odpowiedź na pytanie Wiesława dokańcza prośbę, także w kilku krokach
     ['Skrócić w Twoim planie: Długi bieg z 2026-12-27, z 18 km do 10 km.','Skróć długi bieg','do 10 km'],['Skrócić w Twoim planie: Długi bieg z 2027-01-03, z 20 km do 10 km.','Skróć długi bieg 31 lutego do 10 km','3 stycznia'],
     ['Skrócić w Twoim planie: Długi bieg z 2027-01-03, z 20 km do 10 km.','Skróć drugi długi bieg do 10 km','3.01'],['Usunąć z własnego planu: Interwały z 2026-12-24.','Usuń trening','jutrzejszy'],
     ['Przesunąć trening Spokojny bieg z 2026-12-23 na 2026-12-26.','Przesuń dzisiejszy trening','na sobotę'],['Przesunąć trening Spokojny bieg z 2026-12-23 na 2026-12-28.','Przesuń dzisiejszy trening','28.12'],
+    ['Przesunąć trening Długi bieg z 2026-12-27 na 2026-12-24.','Przesuń długi bieg','na jutro'],['Zamienić dniami w Twoim planie: Długi bieg z 2026-12-27 i Interwały z 2026-12-24.','Zamień długi bieg','z jutrzejszym'],
+    ['Usunąć z własnego planu: Długi bieg z 2026-12-27.','Usuń długi bieg i interwały','długi bieg'],['Skrócić w Twoim planie: Rytmy z 2026-12-29, z 9 km do 6 km.','Skróć rytmy i długi bieg do 6 km','rytmy'],
     ['Przesunąć trening Rytmy z 2026-12-29 na 2026-12-26.','Przesuń trening z 31.02 na sobotę','z wtorku'],['Zamienić dniami w Twoim planie: Rytmy z 2026-12-29 i Interwały z 2026-12-24.','Zamień wtorek','z czwartkiem'],
     ['Dodać do Twoich startów: Bieg Noworoczny, 2027-01-01, 10 km.','Dodaj start Bieg Noworoczny 10 km','1.01'],['Dodać do Twoich startów: Bieg Noworoczny, 2027-01-01, 10 km.','Dodaj start Bieg Noworoczny','1 stycznia 10 km'],['Ustawić Twój cel tygodnia na 40 km.','Ustaw cel tygodnia','40']])
     assert.equal((await rozmowa(...l)).propozycja?.opis,opis,l.join(' → '))
@@ -55,7 +59,7 @@ test('nowe pytanie, nowa prośba, objaw i zwykłe słowo po pytaniu Wiesława zn
 test('trener: prośba o Ani czeka na dokończenie tylko w rozmowie o Ani, także gdy imię padło w zdaniu',async t=>{
   const {x,s}=await pokoj(t),piotr=await x.wejdz('piotr','trener')
   await s.ok('zlecBieg',{cel:'ania',id:null,wersja:0,data:'2026-12-30',typ:'Bieg ciągły',metry:12000},piotr)
-  const o=(tekst,cel)=>s.ok('czeslaw',{tekst,miejsce:cel?'zawodnik':'ogolne',...(cel?{cel}:{})},piotr)
+  const o=(tekst,cel)=>s.ok('czeslaw',{tekst,miejsce:cel?'zawodnik':'ogolne',...OKNO,...(cel?{cel}:{})},piotr)
   assert.match((await o('Skróć bieg ciągły','ania')).tresc,/ile kilometrów/)
   assert.equal((await o('do 8 km')).propozycja,undefined,'w rozmowie o całym zespole nie ma czego dokańczać')
   assert.match((await o('Skróć bieg ciągły','ania')).tresc,/ile kilometrów/)

@@ -160,7 +160,7 @@ function nowyDystans(t,bylo){
 const usuniecie=(w,dzis)=>[...tydzienPo(w.p,w.j.data,-(w.j.metry??0),dzis),U('W historii planu zostanie po nim ślad.')]
 const ZMIANY_PLANU=[
   // „Zamień wtorek z czwartkiem”, „Zamień miejscami interwały i długi bieg”. Zanim „zamień … na”, bo tam zmienia się treść, a tu tylko dni.
-  ...zmianaPlanu({wzor:/\b(zamien|zamienic|zamienmy)\b(?!.*\bna\b)(.*\b(z|ze|i|oraz)\b|\W*(dni|dniami|treningi)\b|.*\b(jutr|dzis|niedziel|poniedzial|wtor|srod|czwart|piat|sobot|interwal|rytm|podbieg))/,narzedzie:'zamien-dni',przyklad:'Zamień wtorek z czwartkiem',async policz(t,d,dzis,przyklad){
+  ...zmianaPlanu({wzor:/\b(zamien|zamienic|zamienmy)\b(?!.*\bna\b)(.*\b(z|ze|i|oraz)\b|\W*(dni|dniami|treningi)\b|.*\b(jutr|dzis|niedziel|poniedzial|wtor|srod|czwart|piat|sobot|interwal|rytm|podbieg|dlug|spokojn|ciagl|wybiegani))/,narzedzie:'zamien-dni',przyklad:'Zamień wtorek z czwartkiem',async policz(t,d,dzis,przyklad){
     // „Długi bieg z 3 stycznia z interwałami z wtorku”: „z 3 stycznia” i „z wtorku” mówią, który to trening, a nie z czym go zamienić.
     const czesci=t.replace(/^.*?\bzamien\w*/,'').replace(/\b(miejscami|dniami|dni|dwa (treningi|biegi))\b/g,' ').split(/\b(?:z|ze|i|oraz)\b/).filter(x=>x.trim())
     const [a,b,wiecej]=czesci.reduce((l,x)=>l.length&&(rodzajZ(l.at(-1))||/\b(trening|bieg)/.test(l.at(-1)))&&!dataZTekstu(l.at(-1),dzis)&&!rodzajZ(x)&&dataZTekstu(x,dzis)&&(czesci.length>2||/\b(poniedzialku|wtorku|srody|czwartku|piatku|soboty|niedzieli)\b/.test(x))?[...l.slice(0,-1),l.at(-1)+' z '+x]:[...l,x],[])
@@ -370,6 +370,7 @@ export async function rozpoznajDzialanie(tekst,daj,{rola,cel=null,dzis,kanon=nul
 const NOWE=/^(?:(?:a|to|no|dobra|ok) )*(?:dodaj|dopisz|wpisz|zaplanuj|zlec|przesun|przeloz|przenies|skroc|wydluz|usun|skasuj|odwolaj|zamien|zmien|ustaw|zapisz|zarezerwuj|anuluj|cofnij|nie|niewazne|zostaw|pokaz|powiedz|podsumuj|przypomnij)\b|\b(?:co|kiedy|ile|jak\w*|czy|ktor\w+|gdzie|kto|dlaczego|czemu)\b/
 const NIESIE=new RegExp('\\d|\\b(?:jutr|pojutrz|dzis|weekend|tydzien|tygodn|polowe|poltorej|godzin|niedziel|poniedzial|wtor|srod|czwart|piat|sobot|sobocie)|'+MIESIAC)
 export const dokancza=t=>{const k=t.trim();return k.split(' ').length<=8&&!/\?/.test(k)&&!NOWE.test(k)&&(NIESIE.test(k)||rodzajZ(k)!==null)}
+const BEZ_RODZAJU=/\b(?:interwal\w*|rytm\w*|(?:dlug|spokojn|ciagl)\w*(?: bieg\w*)?|bieg\w* ciagl\w*|wybiegani\w*|rozbiegani\w*|progresj\w*|podbieg\w*|fartlek\w*|trucht\w*|silow\w*|rower\w*|mobiln\w*|i|oraz)\b/g
 const bezDnia=t=>t.replace(new RegExp('\\b(?:(?:w|we|z|ze|od|do) )?(?:20\\d{2}-\\d{2}-\\d{2}|\\d{1,2}\\.? '+MIESIAC+'(?: 20\\d{2})?|\\d{1,2}\\.\\d{1,2}(?![\\d.]| ?km)|'+MIESIAC+'|pojutrz\\w*|jutr\\w*|dzis\\w*|niedziel\\w*|poniedzial\\w*|wtor\\w*|srod(?:[aey]|zie|ow\\w*)\\b|czwart(?:ek|k\\w+)|piat(?:ek|ku|kiem|ki|kow\\w*)\\b|sob(?:ot\\w+|ocie))','g'),' ')
 // prosba: {kanon, oryginal, tekst pytania, skad: pytanie dotyczyło dnia, z którego przenosimy, dwaDni}. sprawdz: rozpoznajDzialanie na gotowym zdaniu. Zwraca zdanie, z którego powstaje propozycja albo następne pytanie, a gdy nic nie pasuje, null.
 export async function dokoncz(prosba,t,slowa,dzis,sprawdz){
@@ -379,7 +380,7 @@ export async function dokoncz(prosba,t,slowa,dzis,sprawdz){
   const wybrany=prosba.dwaDni&&!daty(t,dzis).length?prosba.dwaDni.find(d=>nrDnia(d)===DNI.find(([r])=>new RegExp('\\b'+r).test(t))?.[1]):null
   const liczba=wybrany??(/^(?:(?:do|na|o) )?\d{1,3}(?:[.,]\d+)?$/.test(t.trim())?t.trim()+' km':t),dzien=wybrany??t.trim().replace(/^(?:na|w|we|z|ze) /,''),jest=dataZTekstu(liczba,dzis)!==null
   const [skad,dokad]=/\b(?:przesun|przeloz|przenies)/.test(prosba.kanon)?skadDokad(prosba.kanon,dzis):[]
-  const l=skad===undefined?[prosba.kanon+' '+liczba,...(jest?[bezDnia(prosba.kanon)+' '+liczba]:[])]:prosba.skad&&dokad!==undefined?[bezDnia(skad)+(jest?' z ':' ')+dzien+' na '+dokad]:[skad+' na '+dzien]
+  const l=skad===undefined?[prosba.kanon+' '+liczba,...(jest?[bezDnia(prosba.kanon)+' '+liczba]:rodzajZ(t)?[prosba.kanon.replace(BEZ_RODZAJU,' ')+' '+t]:[])]:prosba.skad&&dokad!==undefined?[bezDnia(skad)+(jest?' z ':' ')+dzien+' na '+dokad]:[skad+' na '+dzien]
   let pyta=null
   for(const kanon of l.map(x=>x.replace(/\s+/g,' ').trim())){
     const zdanie={kanon,oryginal:prosba.oryginal+' '+slowa},w=await sprawdz(zdanie)

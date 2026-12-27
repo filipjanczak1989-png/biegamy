@@ -436,7 +436,7 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         const kiedyMam=stan?.pojecie&&Object.hasOwn(W_PLANIE,stan.pojecie)&&/^(a |to |no )*kiedy (je |go |ja |tak\w+ )?mam( je| go| ja)?\W*$/.test(plaski(p).trim())?'kiedy mam '+W_PLANIE[stan.pojecie]:null
         const temat=kiedyMam??(powrot&&stan?.poprzedni?TEMATY[stan.poprzedni]?.pytanie:null)
         const prosba=stan?.prosba&&!temat&&czesciPytania.length===1&&!/\?/.test(mowa)?await dokoncz(stan.prosba,p,mowa,dzis,z=>rozpoznajDzialanie(z.oryginal,daj,{rola:k.rola,cel,dzis,kanon:z.kanon})):null
-        const rozm=prosba?{kanon:prosba.kanon,temat:null,kiedy:null,tryb:null,zKontekstu:true}:dopelnij(temat??p,stan,dzis),oryginal=prosba?.oryginal??temat??(czesciPytania.length===1?mowa:p)
+        const rozm=prosba?{kanon:prosba.kanon,temat:null,kiedy:null,tryb:null,zKontekstu:true,prosba:true}:dopelnij(temat??p,stan,dzis),oryginal=prosba?.oryginal??temat??(czesciPytania.length===1?mowa:p)
         if(powrot&&!temat)rozm.dopytaj={wybor:DO_WYBORU,tryb:null,tresc:'Do którego tematu wracamy? Chodzi o plan czy ostatni trening?'}
         rozm.watek=stan?.watek??null
         rozm.wariant=stan?.wariant

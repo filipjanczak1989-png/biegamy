@@ -225,7 +225,9 @@ const lista=[
   ["czeslaw/dzialania.mjs","  if(Object.hasOwn(skrot,sam))t=skrot[sam]\n","",ZP],
   // Dokończenie prośby: odpowiedź na pytanie Wiesława, i tylko ona, przez jedną następną wiadomość.
   ["czeslaw/dzialania.mjs","  if(!dokancza(t))return null\n","",DO],
-  ["czeslaw/dzialania.mjs","...(jest?[bezDnia(prosba.kanon)+' '+liczba]:[])","",DO],
+  ["czeslaw/dzialania.mjs","jest?[bezDnia(prosba.kanon)+' '+liczba]:","",DO],
+  ["czeslaw/dzialania.mjs","rodzajZ(t)?[prosba.kanon.replace(BEZ_RODZAJU,' ')+' '+t]:[]","[]",DO],
+  ["czeslaw/wariant.mjs","rozm.zKontekstu===true&&!rozm.prosba&&","rozm.zKontekstu===true&&",DO],
   ["czeslaw/dzialania.mjs","const wybrany=prosba.dwaDni&&","const wybrany=false&&",DO],
   ["czeslaw/dzialania.mjs",":prosba.skad&&dokad!==undefined?",":false?",DO],
   ["czeslaw/dzialania.mjs","?t.trim()+' km':t)","?t:t)",DO],
