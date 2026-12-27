@@ -1609,7 +1609,7 @@ document.addEventListener('visibilitychange',()=>{
     const wznow=async()=>{
       if(blokada){setTimeout(wznow,100);return}
       if(document.hidden)return
-      if(sesja&&otwarty&&!otwarty.signal.aborted){
+      if(sesja&&((otwarty&&!otwarty.signal.aborted)||(document.documentElement.hasAttribute('data-director')&&root.dataset.rola==='zawodnik'&&nasluch&&!nasluch.signal.aborted))){
         const bezZmian=await tenSamDostep()
         if(document.hidden)return
         if(blokada){setTimeout(wznow,100);return}
