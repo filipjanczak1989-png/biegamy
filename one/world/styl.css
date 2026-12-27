@@ -371,3 +371,10 @@ footer{background:linear-gradient(transparent,#07070ab3);box-sizing:border-box}
 #athMain select,#athMain input{display:block;width:100%;margin:6px 0;padding:10px;font:inherit;color:white;background:#162631;border-radius:7px}
 #hud #roznica,#athNext{font-weight:650;text-shadow:0 1px 3px #000}
 @media(max-width:540px){#menu #skrotyPF,#menu #sportPF{grid-template-columns:repeat(3,minmax(0,1fr))}#menu :is(#sportPF,#skrotyPF) button{font-size:.82rem}}
+
+#labRM{margin:8px 0;background:#101e2afa;border:1px solid #679497;border-radius:12px;padding:8px 12px;color:white;font:600 .9rem/1.45 system-ui}
+#labRM summary{cursor:pointer;padding:5px 0;color:#9be9db}
+#labRM label{display:block;margin:6px 0}
+#labRM button{margin:4px 0;width:100%}
+#stanRM{margin:6px 0;font-variant-numeric:tabular-nums}
+body>#labRM{position:fixed;top:15%;right:2%;width:min(224px,65vw);max-height:65vh;overflow:auto;z-index:5}

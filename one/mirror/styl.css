@@ -30,3 +30,6 @@ body[data-tryb="PRIVACY"] #dalej{display:none}
 
 #postep[hidden]{display:none}
 body:has(#zgoda:not([hidden])) #akcje button:first-child{background:#263549;color:white;font-size:1em}
+#menu label[for=obserwator],#wyniki6{display:block;color:#9af7df;font-size:.86em;margin-top:.7em}
+#obserwator{margin:.35em 0}
+#wyniki6 button{margin-top:.6em}

@@ -1,8 +1,9 @@
-import {rejestr} from './diagnostyka.mjs'
+import {rejestr,porownaj} from './diagnostyka.mjs'
 let raport=null
+const porownania=[]
 function wyczysc(){
  raport=null;$('diag').checked=false;txt('lab5','');$('lab5').hidden=true
- $('odbior5')?.remove()
+ $('odbior5')?.remove();$('wyniki6')?.remove();porownania.length=0
 }
 function dom(){return !studio&&$('tryby').value==='HOME'&&!$('publiczne').checked}
 function diagnostyka(){return dom()&&$('diag').checked}
@@ -11,16 +12,28 @@ function widokLab(){
  const pokaz=diagnostyka()&&raport&&['seria','zapis'].includes(s.etap)
  $('lab5').hidden=!pokaz;txt('lab5',pokaz?raport.opis():'')
 }
+function pobierz(nazwa,dane){
+ const link=document.createElement('a')
+ link.download=nazwa
+ link.href=URL.createObjectURL(new Blob([JSON.stringify(dane)],{type:'application/json'}))
+ link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+}
+function wyniki(){
+ if(!diagnostyka()||!porownania.length)return
+ const b=document.createElement('button'),x=porownania.at(-1),box=document.createElement('div')
+ box.id='wyniki6'
+ box.append('Obserwator '+x.obserwator+' · automat '+(x.automat??'—')+' · różnica '+(x.roznica??'—')+' ')
+ b.textContent='Pobierz raport M6 ('+porownania.length+')'
+ b.onclick=()=>{if(diagnostyka())pobierz('lustro-m6.json',{wersja:2,serie:porownania})}
+ box.append(b);$('menu').append(box)
+}
 function odbior(dane){
  const box=document.createElement('div'),b=document.createElement('button')
  box.id='odbior5';box.append('Automat '+dane.automat+' · potwierdzono '+dane.potwierdzono+' ')
  b.textContent='Eksport JSON bez obrazu'
  b.onclick=()=>{
   if(!diagnostyka())return
-  const link=document.createElement('a')
-  link.download='lustro-m5.json'
-  link.href=URL.createObjectURL(new Blob([JSON.stringify(dane)],{type:'application/json'}))
-  link.click();setTimeout(()=>URL.revokeObjectURL(link.href),1000)
+  pobierz('lustro-m5.json',dane)
  }
  box.append(b);$('menu').append(box)
 }
@@ -39,7 +52,7 @@ const probnik=document.createElement('canvas')
 probnik.width=16;probnik.height=12
 const probka=probnik.getContext('2d',{willReadFrequently:true})
 for(const n of Object.keys(profile))$('profil').add(new Option(n))
-$('profil').value='Intel UHD 605'
+$('profil').value='Automatycznie'
 const param=()=>profile[$('profil').value]
 $('tryby').onchange=()=>{
  const tryb=$('tryby').value
@@ -50,7 +63,7 @@ $('tryby').onchange=()=>{
  $('widok').selectedIndex=tryb==='PRIVACY'?3:tryb==='PERSONAL TRAINING'?2:0
  $('stawy').checked=tryb!=='PRIVACY'
 }
-$('diag').onchange=()=>{if(!$('diag').checked)$('odbior5')?.remove();widokLab()}
+$('diag').onchange=()=>{if(!$('diag').checked){$('odbior5')?.remove();$('wyniki6')?.remove();porownania.length=0}widokLab()}
 $('publiczne').onchange=()=>{if(!dom())wyczysc()}
 $('styl').onchange=()=>{glos='';window.speechSynthesis?.cancel()}
 function zamknij(){
@@ -158,10 +171,13 @@ function krok(){
  if(e==='wybor'&&!studio){
   const a=document.createElement('select');a.id='plan';a.setAttribute('aria-label','Ćwiczenie')
   for(const x of biblioteka)a.add(new Option(x.n))
-  a.add(new Option('Rozgrzewka + obwód'));a.add(new Option('Test dyrektorski · 7 serii'))
+  a.add(new Option('Rozgrzewka + obwód'));a.add(new Option('Test dyrektorski · 11 prób'))
   $('menu').append(a)
   a.onchange=()=>{i=biblioteka[a.selectedIndex]?.i??0;reset()}
-  guzik('Pokaż ćwiczenie','wybierz',()=>({i:a.selectedIndex}))
+  guzik('Pokaż ćwiczenie','wybierz',()=>{
+   if(a.selectedIndex===biblioteka.length+1&&dom())$('diag').checked=true
+   return {i:a.selectedIndex}
+  })
  }else if(e==='parowanie'){
   const a=pole('password');a.placeholder='Kod';a.autocomplete='off'
   guzik('Połącz','paruj',()=>({kod:a.value.trim()}))
@@ -182,7 +198,21 @@ function krok(){
    $('menu').append(' RIR ')
    r=pole('number','rir');r.min=0;r.max=5;r.placeholder='0–5';r.setAttribute('aria-label','Zapas powtórzeń')
   }
+  if(s.proba&&diagnostyka()){
+   const et=document.createElement('label')
+   et.htmlFor='obserwator';et.textContent='Niezależna obserwacja · '+(sek?'sekundy':'powtórzenia')
+   $('menu').append(et)
+   const o=pole('number','obserwator')
+   o.min=0;o.max=a.max;o.step=1;o.required=true
+   const opis=document.createElement('div')
+   const dane=raport?.wynik()
+   o.oninput=()=>{
+    opis.textContent=o.validity.valid&&dane?.probki?'Automat '+dane.automat+' · różnica '+(dane.automat-o.valueAsNumber)+' · stabilność '+dane.stabilne+'% · '+dane.hz+' Hz · przerwy '+dane.zaniki+' · '+(Object.keys(dane.przyczyny).join(', ')||'bez odrzuceń'):''
+   }
+   $('menu').append(opis)
+  }
   guzik('Zapisz serię','zapisz',()=>{
+   if(diagnostyka()&&$('obserwator')&&!$('obserwator').reportValidity())return
    if(!a.reportValidity()||kg&&(!c.reportValidity()||!r.reportValidity()))return
    return {[sek?'sekundy':'powt']:a.valueAsNumber,...(kg?{kg:c.valueAsNumber,rir:r.value?r.valueAsNumber:null}:{})}
   })
@@ -235,18 +265,18 @@ function ekran(){
  const plan=$('tryby').value,x=ruch(s.cwiczenie?.nazwa),brak=Math.max(0,(c?.powt??0)-(s.licznik??0))
  $('postep').hidden=!c
  $('postep').value=c?Math.min(1,(s.seria-1+(e==='zapis'?1:e==='seria'?Math.min(1,plank?s.trwaMs/1000/c.sekundy:(s.licznik??0)/c.powt):0))/s.serii):0
- txt('dalej',c?[s.proba,e==='seria'&&!plank&&x.klasa==='A'&&!raport?.ostrzez&&(test()||kam)?'Pozostało '+brak:'',s.nastepne?'Dalej · '+s.nastepne:''].filter(Boolean).join(' • '):'')
+ txt('dalej',c?[s.proba,e==='seria'&&!s.zerowa&&!plank&&x.klasa==='A'&&!raport?.ostrzez&&(test()||kam)?'Pozostało '+brak:'',s.nastepne?'Dalej · '+s.nastepne:''].filter(Boolean).join(' • '):'')
  $('zgoda').hidden=kam||e!=='prezentacja'||i<0||test()
  $('dane').hidden=!diagnostyka()
  if(e==='prezentacja'&&$('akcje').firstChild)txtStart(kam||test()?'Rozpocznij':'Rozpocznij bez kamery')
- txt('jakosc',kam?(raport?.ostrzez&&gotowa?'Pomiar niepewny. Sprawdź wynik ręcznie.':wskaz):blokada?uwaga+' Sprawdź wynik ręcznie.':e==='zapis'?uwaga:e==='prezentacja'?(x.klasa==='A'?'Z kamerą pomiar automatyczny. ':'Wynik wpisujesz ręcznie. ')+x.limit:'')
+ txt('jakosc',kam?(gotowa&&czestosc.poziom==='niski'?'Za mało klatek. Wyłącz kamerę i wpisz wynik ręcznie.':raport?.ostrzez&&gotowa?'Pomiar niepewny. Sprawdź wynik ręcznie.':wskaz):blokada?uwaga+' Sprawdź wynik ręcznie.':e==='zapis'?uwaga:e==='prezentacja'?(x.klasa==='A'?'Z kamerą pomiar automatyczny. ':'Wynik wpisujesz ręcznie. ')+x.limit:'')
  txt('instr',i<0||x.klasa==='B'&&(!kam||$('widok').selectedIndex===0)?(s.cwiczenie?.opis||x.opis):'')
  txt('tryb',plan+(kam?' · KAMERA':test()||syntetyczne?' · DEMO':''));txt('etap',s.opisEtapu||'Studio OS')
  txt('nazwa',s.cwiczenie?.nazwa??({parowanie:'Połącz ze Studio',wolne:'Wolne stanowisko',wybor:'Twój trening'}[e]||'Podsumowanie'))
  txt('seria',c?'Seria '+s.seria+' / '+s.serii:'')
  txt('ile',e==='seria'?(plank?Math.floor(zmierzono?(pomiar?.czas??0)/1000:s.trwaMs/1000):s.licznik??0):['odliczanie','przerwa'].includes(e)?sec:s.podsumowanie?.serii??'')
- txt('cel',e==='seria'?'/ '+(plank?c.sekundy+' s':c.powt):s.podsumowanie?s.podsumowanie.serii===1?'seria':'serii':'')
- const cel=c?'Cel '+(plank?c.sekundy+' s':c.powt+' powt.')+(c.kg?' · '+c.kg+' kg':''):''
+ txt('cel',e==='seria'&&s.zerowa?'· próba zerowa':e==='seria'?'/ '+(plank?c.sekundy+' s':c.powt):s.podsumowanie?s.podsumowanie.serii===1?'seria':'serii':'')
+ const cel=s.zerowa?'Bez pełnego powtórzenia':c?'Cel '+(plank?c.sekundy+' s':c.powt+' powt.')+(c.kg?' · '+c.kg+' kg':''):''
  txt('opis',({wybor:studio?'Wybierz plan na telefonie.':'Sesja lokalna bez zapisu do One.',prezentacja:cel+' · '+(cwiczenia[i]?.[1]??'Ręcznie'),wolne:'Rozpocznij trening na telefonie.',zapis:'Sprawdź i popraw '+(plank?'czas w sekundach.':'liczbę powtórzeń.')+(c?.kg?' Obciążenie '+c.kg+' kg.':''),przerwa:'Następnie · '+cel,seria:blokada?'Zachowuję potwierdzone ruchy.':uwaga||z?.opis||'Wpisz wynik po serii.',pauza:'Kamera jest wyłączona. Po wznowieniu seria zacznie się od nowa.'})[e]??(s.podsumowanie?[s.podsumowanie.powtorzen+' powt.',s.podsumowanie.sekundPracy?s.podsumowanie.sekundPracy+' s':'',studio?'Potwierdź na koniec.':'Tylko w tym oknie.'].filter(Boolean).join(' · '):''))
  $('akcje').firstChild?.toggleAttribute('disabled',e==='prezentacja'&&kam&&(!gotowa||!z?.pewnosc||document.hidden))
  $('mowa').parentElement.hidden=!w?.tekst
@@ -264,6 +294,7 @@ function ekran(){
   else if(e==='zapis'&&raport&&x.klasa==='A')tekst='Pomiar potwierdził '+raport.wynik().automat+(plank?' s.':' powt.')+' Sprawdźmy razem wynik.'
   else if(e==='seria'&&raport?.ostrzez&&x.klasa==='A')tekst='Mogę nie policzyć wszystkich ruchów. Potwierdź wynik po serii.'
   else if(e==='odliczanie')tekst+=' '+sec
+  else if(e==='seria'&&s.zerowa)tekst='Obserwujmy, czy licznik pozostanie na zerze.'
   else if(e==='seria'&&s.licznik){
    if(brak===0)tekst='Cel osiągnięty. '+w.tekst
    else if(brak===2)tekst='Potwierdzone ruchy: '+s.licznik+'.'
@@ -288,6 +319,7 @@ async function wyslij(q={co:'stan'}){
   if(!r.ok)throw Error()
   const a=await r.json()
   const wpis=q.co==='zapisz'&&diagnostyka()&&raport?{...raport.wynik(),potwierdzono:q.powt??q.sekundy}:null
+  const por=q.co==='zapisz'&&diagnostyka()&&s.proba&&$('obserwator')?porownaj(s.seria,$('obserwator').valueAsNumber,q.powt??q.sekundy,wpis):null
   const nowa=znak?.sesja!==a.znak?.sesja
   if(nowa){
    wyczysc()
@@ -304,7 +336,11 @@ async function wyslij(q={co:'stan'}){
   if(s.cwiczenie&&ruch(s.cwiczenie.nazwa).klasa!=='A')$('wejscie').selectedIndex=0
   if(studio)$('publiczne').disabled=true
   if(zmiana)krok()
-  if(wpis&&!nowa&&diagnostyka()&&['przerwa','podsumowanie','prezentacja'].includes(s.etap))odbior(wpis)
+  if(por&&!nowa&&diagnostyka()&&['przerwa','podsumowanie','prezentacja'].includes(s.etap)){
+   porownania.push(por)
+  }
+  if(zmiana&&['przerwa','podsumowanie','prezentacja'].includes(s.etap))wyniki()
+  if(wpis&&!por&&!nowa&&diagnostyka()&&['przerwa','podsumowanie','prezentacja'].includes(s.etap))odbior(wpis)
   ekran()
  }catch{
   wyczysc();zamknij();window.speechSynthesis?.cancel();$('panel').close();$('kamera').disabled=true;pomiar=null
@@ -325,7 +361,7 @@ function przerwijPomiar(powod){
  blokada=true;zamknij();uwaga=powod.startsWith('Stań w')?'Nie widzę osoby w kadrze.':powod
  if(s.etap==='odliczanie')wyslij({co:'stoj'})
 }
-let poprzedni=0,aktualne=0
+let poprzedni=0,aktualne=0,obrazOd=0
 function klatka(t){
  requestAnimationFrame(klatka)
  if(t-poprzedni<1000/param()[3]-1||!s.etap||document.hidden)return
@@ -347,7 +383,7 @@ function klatka(t){
    try{
     const w=video.videoWidth,h=video.videoHeight,start=performance.now()
     const r=det.detectForVideo(video,t)
-    koszt=performance.now()-start;czestosc.dodaj(koszt)
+    koszt=performance.now()-start;czestosc.dodaj(koszt,t)
     p=punkty(r,w,h)
     probka.drawImage(video,0,0,16,12)
     const rgb=probka.getImageData(0,0,16,12).data
@@ -389,10 +425,13 @@ function klatka(t){
    if(slad.length>24)slad.shift()
   }else slad=[]
  }
+ // Pomiar pracuje niezależnie od odświeżania podglądu.
+ if(kam&&['niski','lekki'].includes(czestosc.poziom)&&t-obrazOd<80)return
+ obrazOd=t
  if(!$('wzor').hidden)rysuj($('wzor'),a,{trener:true,szkielet:stawy&&!analiza||stawy&&tryb===0,slad:kam?null:slad})
  if(!$('ekran').hidden)rysuj($('ekran'),p,{video:kam?video:null,ukryj,szkielet:stawy||ukryj||!kam,slad})
  const kat=i!==2&&i!==4
- txt('dane',analiza&&z?(z.pewnosc?z.faza+' · '+z.pewnosc+'%'+(stawy&&kat?' · '+cwiczenia[i][5]+' '+Math.round(z.v)+'°'+(i!==9?' · zakres '+Math.round(z.zakres)+'°':''):''):z.opis):s.cwiczenie?.nazwa&&i>=0?'Wzorzec · '+cwiczenia[i][1]:cwiczenia[i]?.[0]??'Brak wzorca')
+ if(diagnostyka()||!z?.pewnosc)txt('dane',analiza&&z?(z.pewnosc?z.faza+' · '+z.pewnosc+'%'+(stawy&&kat?' · '+cwiczenia[i][5]+' '+Math.round(z.v)+'°'+(i!==9?' · zakres '+Math.round(z.zakres)+'°':''):''):z.opis):s.cwiczenie?.nazwa&&i>=0?'Wzorzec · '+cwiczenia[i][1]:cwiczenia[i]?.[0]??'Brak wzorca')
 }
 document.addEventListener('visibilitychange',()=>{if(document.hidden){wyczysc();blokada=kam;zamknij();window.speechSynthesis?.cancel()}})
 window.addEventListener('pagehide',()=>{wyczysc();zamknij()})

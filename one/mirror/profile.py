@@ -35,7 +35,7 @@ try:
       rysuj(src,pokaz(2,(t-start)/2500),{trener:true})
       d.fillStyle='#cacaca';d.fillRect(0,0,w,h);d.drawImage(src,0,0,w,h)
       const a=performance.now(),wynik=det.detectForVideo(c,a),dt=performance.now()-a
-      czasy.push(dt);r.dodaj(dt)
+      czasy.push(dt);r.dodaj(dt,t)
       if(wynik.landmarks.length===1)detekcje++
      }
      rysuj(out,pokaz(2,(t-start)/2500),{szkielet,trener:true})

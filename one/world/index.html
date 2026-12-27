@@ -33,6 +33,16 @@
 <button id="ath" disabled>Stadion　↗</button>
 </div>
 <small id="opisPF">Symulacja bez sprzętu · 800 m</small>
+<details id="labRM" hidden>
+<summary>Źródło pomiaru · laboratorium</summary>
+<label>Wybierz źródło<select id="zrodloRM"><option value="">Bez urządzenia</option><option value="demo">Demo FTMS</option></select></label>
+<p id="stanRM"></p>
+<div id="parametryRM" hidden>
+<label>Symulacja · km/h<select id="tempoRM"><option>0</option><option>5</option><option>8</option><option>12</option><option>15</option><option>18</option><option>22</option><option value="rampa">Stopniowo do 22</option></select></label>
+<button id="przerwijRM">Przerwij sygnał</button>
+</div>
+<button id="polaczRM">Połącz demo</button>
+</details>
 <section id="wezel" hidden></section>
 <div id="trasaPF" hidden>
 <label>Trasa<select id="szlak"></select></label>

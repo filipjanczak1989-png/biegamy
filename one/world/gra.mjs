@@ -186,6 +186,7 @@ export function sladKlatek(){
   function wznow(){raf=wejscie=wzorzec=null}
   function krok(t,teraz,ostatni,pominiete,logika,render,m){
     const dt=ostatni?t-ostatni:0
+    const przerwa=wejscie===null?0:teraz-wejscie
     if(raf!==null&&(t-raf>150||teraz-wejscie>150||dt>500)){
       // Wzorzec zegarów podczas pauzy. Bez wnioskowania o sterowniku lub GPU.
       if(dt>500){
@@ -199,6 +200,7 @@ export function sladKlatek(){
     }
     raf=t
     wejscie=teraz
+    return przerwa
   }
   return {krok,wznow,wzorzec:()=>wzorzec,odczyt:()=>slad.slice()}
 }

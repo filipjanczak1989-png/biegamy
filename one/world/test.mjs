@@ -345,3 +345,28 @@ test('Cała trasa • najwyższa prędkość w każdym trybie, 4 bramy i niezmie
     assert.equal(g.s.stan,'koniec')
   }
 })
+
+test('650 ms zatrzymuje jedną pętlę, odmontowanie nie wskrzesza starej klatki',async()=>{
+ const {petlaKlatek,czasKlatki}=await import('./gra.mjs')
+ const q=new Map(),g=gra('trening')
+ let id=0,last=0
+ const petla=petlaKlatek(t=>{
+  const {dt}=czasKlatki(t,t,last)
+  last=t
+  if(g.krok(dt,3)==='przerwa')petla.stop()
+ },f=>{q.set(++id,f);return id},n=>q.delete(n))
+ const start=()=>{last=0;g.akcja('start');petla.start();petla.start()}
+ const next=t=>{assert.equal(q.size,1);const f=q.get(id);q.delete(id);f(t);return f}
+ start();next(10);next(510)
+ const m=g.s.m,czas=g.s.t
+ assert.equal(m,1.5)
+ const stara=next(1160)
+ assert.equal(g.s.stan,'pauza')
+ assert.equal(q.size,0)
+ assert.equal(g.s.t,czas)
+ assert.equal(g.s.m,m)
+ start();stara(1600);next(4000)
+ assert.equal(g.s.m,m)
+ petla.stop();petla.stop()
+ assert.equal(q.size,0)
+})
