@@ -1,14 +1,45 @@
 {
-  "sha": "e3fa62125b1c3a6bcf2aa73b836de839c1b58a65",
-  "odbior": true,
-  "usterki": [],
-  "proby": [
-    "wszystkie"
-  ],
-  "dni": [
-    1
-  ],
-  "regresja": [
-    1
-  ]
+ "sha": "dd5e9abb2d8e4757287519ef59a5a0ccdc9e9ee3",
+ "odbior": true,
+ "usterki": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19
+ ],
+ "proby": [
+  "wszystkie"
+ ],
+ "dni": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ],
+ "regresja": [
+  1,
+  2,
+  3,
+  4,
+  5,
+  6
+ ]
 }
