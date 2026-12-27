@@ -269,6 +269,10 @@ należy do człowieka w World.
 - Gdy brakuje parametru, Wiesław nie zgaduje: mówi, czego brakuje, i podaje wzór zdania. Dwie jednostki w dniu to pytanie, nie wybór.
 - Odpowiedź na to pytanie dokańcza prośbę: „Dodaj spokojny bieg”, „w piątek”, „8 km”. Niepełna prośba czeka w pamięci serwera na jedną
   następną wiadomość i nigdzie się nie zapisuje. Nowe pytanie, nowa prośba, objaw i „nie” znaczą to, co mówią.
+- Zaraz po propozycji krótkie zdanie mówi o niej. „Nie” ją odrzuca. „Tak”, „ok” i „zatwierdź” niczego nie zapisują: Wiesław wskazuje przycisk.
+  „A jednak 10 km” i „lepiej w sobotę” zastępują ją nową, a „to samo w niedzielę” dokłada drugą. „Za dużo” kończy się pytaniem, ile ma być.
+  „A w sobotę?” zostaje pytaniem o plan. Działa to tylko w prywatnym oknie, tego samego dnia i dla propozycji, które nadal czekają.
+- Dystans spoza granic narzędzia („800 km”) dostaje zdanie z granicą, a nie błąd. „Osiem kilometrów” znaczy 8 km.
 - Dzień to „dziś”, „jutro”, „pojutrze”, dzień tygodnia (najbliższy po dzisiejszym, także „w pt”), „w przyszły piątek”, „za trzy dni”, „za tydzień”,
   data słowami („3 stycznia”), cyframi („3.01”, „3.1.2027”) albo RRRR-MM-DD. „W tym tygodniu”, „w przyszłym tygodniu” i „w weekend” zawężają
   wybór do tych dni. Data bez roku to najbliższa taka, a gdy minęła ponad miesiąc temu, przyszłoroczna. Nic w przeszłość.
@@ -337,9 +341,11 @@ Kolejność w `zapytaj` po etapie 7:
 5. Gdy nic nie odpowiedziało: remis dwóch tematów daje pytanie doprecyzowujące; jeden wyraźny temat w krótkim zdaniu daje drugą próbę
    pytaniem kanonicznym tematu.
 6. Stan rozmowy (`temat`, `kiedy`, `wybor`, `tryb`) zapisuje się pod kluczem organizacja + konto + osobowość + zawodnik trenera.
-   `prosba` pojawia się tylko wtedy, gdy Wiesław pyta, czego brakuje, i żyje jedną wiadomość.
+   `prosba` pojawia się, gdy Wiesław pyta, czego brakuje, albo gdy właśnie przygotował propozycję, i żyje jedną wiadomość.
+7. „Ok”, „tak”, „nie”, „rozumiem”, „haha” (`odzew.mjs`) odpowiadają na końcu, gdy żadna reguła nie miała nic do powiedzenia. „Powtórz” zadaje
+   jeszcze raz pytanie tematu albo dnia planu, nigdy po odpowiedzi o zdrowiu ani po propozycji.
 
-Stan rozmowy nie zawiera treści pytań ani odpowiedzi poza tą jedną niepełną prośbą, nie trafia do bazy i nie jest częścią eksportu: to pola robocze,
+Stan rozmowy nie zawiera treści pytań ani odpowiedzi poza tą jedną prośbą, nie trafia do bazy i nie jest częścią eksportu: to pola robocze,
 które znikają po 30 minutach ciszy, po „Usuń tę rozmowę” i po restarcie. Limit 5000 rozmów naraz, najstarsza ustępuje.
 
 Szczegóły, przykłady rozmów i ograniczenia: `CZESLAW-NEXT.md`.

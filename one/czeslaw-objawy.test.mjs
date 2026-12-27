@@ -91,3 +91,25 @@ test('trener pyta o zapisy bólu, a nie zgłasza objaw; zwykłe słowa podobne d
   assert.ok(objawy('Boli go kolano',true))
   for(const tekst of ['Złamałam 45 minut na dychę','Ale mi strzeliła życiówka','Ruszyć jutro rano?','Mam iść spać?','Nie mogę się doczekać startu'])assert.equal(objawy(tekst),null,tekst)
 })
+
+test('„ok”, „dzięki” i zdanie, którego Wiesław nie rozumie, zaraz po objawie albo trudnej chwili dostają spokojną odpowiedź',async t=>{
+  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),{s}=x,ania=await x.wejdz('ania'),piotr=await x.wejdz('piotr','trener')
+  const rozmowa=async(sesja,...l)=>{
+    await s.ok('czeslawZapomnij',{potwierdzam:true},sesja)
+    let o
+    for(const tekst of l)o=await s.ok('czeslaw',{tekst,miejsce:'ogolne',powierzchnia:'one',tylkoRozmowa:true},sesja)
+    return o
+  }
+  for(const [sesja,pierwsze,wzor] of [[ania,'Boli mnie w klatce',/^Przerwij wysiłek.*112/],[ania,'Mam zawroty głowy',/^Przerwij wysiłek.*112/],[ania,'Boli mnie kolano',/^Na razie odpuść.*lekarzem/],[ania,'Mam gorączkę',/^Na razie odpuść.*lekarzem/],
+    [ania,'Padam z nóg, nie mam siły',/^Odpocznij\./],[ania,'Mam doła',/trening poczeka.*bliskim.*800 70 2222/],[ania,'Jestem do niczego',/^Dzięki, że to mówisz/],[ania,'Wkurza mnie ten plan',/co zmienić/],[piotr,'Zawodnika boli w klatce',/^Przerwijcie wysiłek.*112/],[piotr,'Boli go kolano',/^Niech ta osoba.*lekarz/]])
+    for(const q of ['ok','nie','dzięki','haha','powtórz','od wczoraj','nie wiem']){
+      const o=await rozmowa(sesja,pierwsze,q)
+      assert.match(o.tresc,wzor,pierwsze+' → '+q)
+      assert.deepEqual([o.zdrowie,o.puenta,o.wstep,o.propozycja],[true,undefined,undefined,undefined],pierwsze+' → '+q)
+    }
+  // Dłuższe zdanie, którego Wiesław nie rozumie, też nie kończy się na „tego nie wiem”.
+  assert.match((await rozmowa(ania,'Boli mnie kolano','sąsiad mówi, że to minie samo i żebym się tym w ogóle nie przejmowała')).tresc,/^Na razie odpuść/)
+  // Zwykłe pytanie dostaje zwykłą odpowiedź, a po dwóch wiadomościach „ok” znowu jest tylko „ok”.
+  assert.match((await rozmowa(ania,'Boli mnie kolano','Co mam jutro?')).tresc,/^Jutro /)
+  assert.doesNotMatch((await rozmowa(ania,'Boli mnie kolano','Co mam jutro?','Kiedy mam start?','ok')).tresc,/lekarz/)
+})
