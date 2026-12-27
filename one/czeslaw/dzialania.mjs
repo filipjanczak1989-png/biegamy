@@ -72,6 +72,9 @@ const MASZYNY=[[/biezni/,'bieznia','bieżnię'],[/rower/,'rower','rower'],[/orbi
 const R=tekst=>({rodzaj:'rekomendacja',tekst}),F=tekst=>({rodzaj:'fakt',tekst}),U=tekst=>({rodzaj:'uwaga',tekst}),H=tekst=>({rodzaj:'hipoteza',tekst})
 // pytanie: czego brakuje, można dopowiedzieć w następnej wiadomości (dokoncz). Odmowa, na przykład „To trening od trenera”, tego pola nie ma.
 const brak=(czego,wzor)=>({brak:[U('Żeby przygotować propozycję, potrzebuję jeszcze: '+czego+'. Napisz na przykład: „'+wzor+'”.')],pytanie:true})
+// Granice z narzedzia.mjs. Bez tego „dodaj bieg 800 km” kończyło się błędem w oknie rozmowy, a nie zdaniem.
+const GRANICE={trening:[500,200000,'Jeden trening w planie ma od 500 m do 200 km.'],cel:[1000,500000,'Cel tygodnia ma od 1 km do 500 km.'],start:[100,1000000,'Start ma od 100 m do 1000 km.']}
+const pozaGranica=(metry,co)=>metry<GRANICE[co][0]||metry>GRANICE[co][1]?pytam(GRANICE[co][2]+' Napisz inny dystans.'):null
 const plan=p=>p.jednostki.filter(j=>j.stan!=='odpoczynek')
 const wDniu=(p,data)=>plan(p).filter(j=>j.data===data)
 // Plan do podanych dni. Gdy zmiana sięga niedzieli albo dalej, dochodzi następny tydzień. od i do mówią, co Wiesław naprawdę widzi.
@@ -181,6 +184,7 @@ const ZMIANY_PLANU=[
     const metry=nowyDystans(t,w.j.metry),bylo=w.j.metry
     if(!metry)return brak('ile kilometrów ma mieć ten trening',przyklad)
     if(metry<500)return {brak:[U('Z tego treningu nie zostałoby nawet 500 metrów. Lepiej go usunąć albo zamienić.')]}
+    if(pozaGranica(metry,'trening'))return pozaGranica(metry,'trening')
     if(metry===bylo||KROCEJ.test(t)&&metry>bylo||DLUZEJ.test(t)&&metry<bylo)return {brak:[F('Ten trening ma dziś w planie '+km(bylo)+'.'),U(metry===bylo?'Czyli dokładnie tyle.':'Podany dystans zmieniłby go w drugą stronę, więc wolę zapytać, ile ma być.')]}
     const f=metry>bylo?await d('forma'):null
     return {...w,q:{co:'dystans',metry},pola:{bylo,metry},skutki:[...tydzienPo(w.p,w.j.data,metry-bylo,dzis),
@@ -199,6 +203,7 @@ const ZMIANY_PLANU=[
     if(!w.p.typy.includes(typ))return {brak:[U('Takiego rodzaju biegu nie ma na liście planu.')]}
     const metry=metryZTekstu(dokad)??w.j.metry
     if(!metry)return brak('ile kilometrów ma mieć nowy bieg',przyklad)
+    if(pozaGranica(metry,'trening'))return pozaGranica(metry,'trening')
     const mocneZnika=mocny(w.j.typ)&&!mocny(typ)
     return {...w,q:{co:'podmien',typ,metry},pola:{typ,metry},skutki:[...tydzienPo(w.p,w.j.data,metry-(w.j.metry??0),dzis),...(mocneZnika?[F('Z planu wypada mocniejsza jednostka: '+w.j.typ+'.')]:[]),
       ...(mocny(typ)?sasiedzi(w.p,w.j.data,w.j.id):[]),...(w.j.opis?[U('Dotychczasowy opis treningu zniknie razem z nim.')]:[])]}
@@ -231,6 +236,7 @@ const DZIALANIA=[
     if(!/ustaw|zmien|zapisz|chce|podnies|obniz/.test(t))return null
     const metry=metryZTekstu(t)
     if(!metry)return brak('ile kilometrów ma mieć cel','Ustaw cel tygodnia na 40 km')
+    if(pozaGranica(metry,'cel'))return pozaGranica(metry,'cel')
     const c=await d('cel-tygodnia'),f=await d('forma')
     if(!c)return null
     const k=[c.metry?F('Obecny cel tygodnia: '+km(c.metry)+'.'):F('Nie masz dziś ustawionego celu tygodnia.')]
@@ -265,6 +271,7 @@ const DZIALANIA=[
     const nazwa=nazwaZTekstu(tekst.replace(/^.*?\b(start|zawody|udział w|bieg na)\b:?/i,'')),metry=metryZTekstu(t),{dzien,pytanie}=dzienStartu(t,nazwa,dzis)
     if(pytanie)return pytanie
     if(!dzien||!metry||nazwa.length<3)return brak([!nazwa||nazwa.length<3?'nazwa':null,!dzien?'data':null,!metry?'dystans':null].filter(Boolean).join(', '),'Dodaj start Dycha Zimowa 2027-01-03 10 km')
+    if(pozaGranica(metry,'start'))return pozaGranica(metry,'start')
     if(dzien<dzis)return {brak:[U('Ta data już minęła. Wynik z przeszłości wpisuje się w Startach, nie przez propozycję.')]}
     const s=await d('starty'),k=[F('Do startu zostało '+dni(dzis,dzien)+' dni.')]
     const blisko=(s?.starty??[]).filter(x=>Math.abs(dni(x.dzien,dzien))<=14&&x.dzien>=dzis)
@@ -278,6 +285,7 @@ const DZIALANIA=[
     const metry=metryZTekstu(t),typ=typZTekstu(t,p.typy),pytanie=oDzien(t,dzis)
     if(pytanie)return pytanie
     if(!data||!metry)return brak([!data?'dzień':null,!metry?'dystans':null].filter(Boolean).join(', '),'Dodaj spokojny bieg 8 km w piątek')
+    if(pozaGranica(metry,'trening'))return pozaGranica(metry,'trening')
     if(!typ)return {brak:[U('Takiego rodzaju biegu nie ma na liście planu.')]}
     if(data<dzis)return {brak:[U('Nie planuję treningów w przeszłości. Wykonany bieg zapisz w dzienniku.')]}
     const juz=wDniu(p,data)
@@ -294,6 +302,7 @@ const DZIALANIA=[
     const metry=metryZTekstu(t),typ=typZTekstu(t,p.typy),pytanie=oDzien(t,dzis)
     if(pytanie)return pytanie
     if(!data||!metry)return brak([!data?'dzień':null,!metry?'dystans':null].filter(Boolean).join(', '),'Zleć spokojny bieg 8 km w piątek')
+    if(pozaGranica(metry,'trening'))return pozaGranica(metry,'trening')
     if(!typ)return {brak:[U('Takiego rodzaju biegu nie ma na liście planu.')]}
     if(data<dzis)return {brak:[U('Nie zlecam treningów w przeszłość.')]}
     const juz=wDniu(p,data),f=await d('forma')
@@ -314,6 +323,7 @@ const DZIALANIA=[
     const nazwa=nazwaZTekstu(tekst.replace(/^.*?\bzawody\b:?/i,'')),metry=metryZTekstu(t),{dzien,pytanie}=dzienStartu(t,nazwa,dzis)
     if(pytanie)return pytanie
     if(!dzien||!metry||nazwa.length<3)return brak([nazwa.length<3?'nazwa':null,!dzien?'data':null,!metry?'dystans':null].filter(Boolean).join(', '),'Dodaj zawody Bieg Niepodległości 2027-11-11 10 km')
+    if(pozaGranica(metry,'start'))return pozaGranica(metry,'start')
     if(dzien<dzis)return {brak:[U('Ta data już minęła.')]}
     return {narzedzie:'dodaj-zawody',dane:{nazwa:nazwa.slice(0,120),dzien,metry},konsekwencje:[F('Zawody zobaczą wszyscy Twoi zawodnicy w kalendarzu zawodów. Do terminu zostało '+dni(dzis,dzien)+' dni.')]}
   }},
@@ -373,6 +383,7 @@ const NIESIE=new RegExp('\\d|\\b(?:jutr|pojutrz|dzis|weekend|tydzien|tygodn|polo
 export const dokancza=t=>{const k=t.trim();return k.split(' ').length<=8&&!NOWE.test(k)&&(NIESIE.test(k)||rodzajZ(k)!==null)}
 const BEZ_RODZAJU=/\b(?:interwal\w*|rytm\w*|(?:dlug|spokojn|ciagl)\w*(?: bieg\w*)?|bieg\w* ciagl\w*|wybiegani\w*|rozbiegani\w*|progresj\w*|podbieg\w*|fartlek\w*|trucht\w*|silow\w*|rower\w*|mobiln\w*|i|oraz)\b/g
 const bezDnia=t=>t.replace(new RegExp('\\b(?:(?:w|we|z|ze|od|do) )?(?:20\\d{2}-\\d{2}-\\d{2}|\\d{1,2}\\.? '+MIESIAC+'(?: 20\\d{2})?|\\d{1,2}\\.\\d{1,2}(?![\\d.]| ?km)|'+MIESIAC+'|pojutrz\\w*|jutr\\w*|dzis\\w*|niedziel\\w*|poniedzial\\w*|wtor\\w*|srod(?:[aey]|zie|ow\\w*)\\b|czwart(?:ek|k\\w+)|piat(?:ek|ku|kiem|ki|kow\\w*)\\b|sob(?:ot\\w+|ocie))','g'),' ')
+const DYSTANS=/(?:\b(?:do|na|o) )?(?<![\d.,])\d{1,3}(?:[.,]\d+)? ?km\b/g
 // prosba: {kanon, oryginal, tekst pytania, skad: pytanie dotyczyło dnia, z którego przenosimy, dwaDni}. sprawdz: rozpoznajDzialanie na gotowym zdaniu. Zwraca zdanie, z którego powstaje propozycja albo następne pytanie, a gdy nic nie pasuje, null.
 export async function dokoncz(prosba,t,slowa,dzis,sprawdz){
   if(!dokancza(t))return null
@@ -381,7 +392,8 @@ export async function dokoncz(prosba,t,slowa,dzis,sprawdz){
   const wybrany=prosba.dwaDni&&!daty(t,dzis).length?prosba.dwaDni.find(d=>nrDnia(d)===DNI.find(([r])=>new RegExp('\\b'+r).test(t))?.[1]):null
   const liczba=wybrany??(/^(?:(?:do|na|o) )?\d{1,3}(?:[.,]\d+)?$/.test(t.trim())?t.trim()+' km':t),dzien=wybrany??t.trim().replace(/^(?:(?:a|to|no|dobra|ok) )*(?:na|w|we|z|ze) /,''),jest=dataZTekstu(liczba,dzis)!==null
   const [skad,dokad]=/\b(?:przesun|przeloz|przenies)/.test(prosba.kanon)?skadDokad(prosba.kanon,dzis):[]
-  const l=skad===undefined?[prosba.kanon+' '+liczba,...(jest?[bezDnia(prosba.kanon)+' '+liczba]:rodzajZ(t)?[prosba.kanon.replace(BEZ_RODZAJU,' ')+' '+t]:[])]:prosba.skad&&dokad!==undefined?[bezDnia(skad)+(jest?' z ':' ')+dzien+' na '+dokad]:[skad+' na '+dzien]
+  // „800 km” poza granicą zastępuje następna liczba, a nie staje obok.
+  const l=skad===undefined?[prosba.kanon+' '+liczba,...(metryZTekstu(liczba)?[prosba.kanon.replace(DYSTANS,' ')+' '+liczba]:[]),...(jest?[bezDnia(prosba.kanon)+' '+liczba]:rodzajZ(t)?[prosba.kanon.replace(BEZ_RODZAJU,' ')+' '+t]:[])]:prosba.skad&&dokad!==undefined?[bezDnia(skad)+(jest?' z ':' ')+dzien+' na '+dokad]:[skad+' na '+dzien]
   let pyta=null
   for(const kanon of l.map(x=>x.replace(/\s+/g,' ').trim())){
     const zdanie={kanon,oryginal:prosba.oryginal+' '+slowa},w=await sprawdz(zdanie)
@@ -389,4 +401,50 @@ export async function dokoncz(prosba,t,slowa,dzis,sprawdz){
     if(w?.pytanie&&w.brak[0].tekst!==prosba.tekst)pyta??=zdanie
   }
   return pyta
+}
+
+// Zmiana zdania po gotowej propozycji: „a jednak 10 km”, „lepiej w sobotę”, „jednak interwały”. Ta sama prośba z innym dystansem, dniem, rodzajem
+// albo godziną rezerwacji. Zdanie składa się tylko z tego: „w sobotę mam wolne” to co innego, a „a w sobotę?” zostaje pytaniem o plan.
+// „To samo w niedzielę” i „a w niedzielę 12 km” niczego nie poprawiają: to drugi trening obok pierwszego.
+const WPROST=/\b(?:jednak|lepiej|raczej|moze|wole|wolalbym|wolalabym|zmien|zmienmy|niech|bedzie|wlasciwie|albo)\b/g
+const JESZCZE=/\b(?:tez|takze|jeszcze|drugi|kolejny|to samo|taki sam|do tego|plus|dodaj|dopisz|dorzuc)\b/g
+const OBOK=/\b(?:a|i|oraz|jeden|to|no|nie|dobra|ok|okej|zrob|zrobmy|daj|przesun|przeloz|przenies|go|ja|ten|ta|te|tej|tym|na|w|we|do|o|z|ze|godz\w*|przyszl\w*|nastepn\w*|najblizsz\w*|rano|wieczorem|po poludniu|prosze|tylko)\b|[^a-z0-9]+/g
+const O_GODZINIE=/\b(?:o|na|od) (?:godz\w*\.? )?((?:[01]?\d|2[0-3])(?:[:.][0-5]\d)?)\b(?! ?km)(?: do (?:godz\w*\.? )?\d{1,2}(?:[:.]\d{2})?\b(?! ?km))?/
+function zmianaZdania(kanon,t){
+  const rezerwacja=/\b(?:zarezerwuj|rezerwuj|zapisz (?:mnie|sie)|umow mnie)\b/.test(kanon),wprost=new RegExp(WPROST.source).test(t),nowy=/\b(?:dodaj|dopisz|wpisz|zaplanuj|zlec)/.test(kanon)&&!wprost,jeszcze=nowy&&(new RegExp(JESZCZE.source).test(t)||/^(?:i|oraz) /.test(t)),bez=(jeszcze?t.replace(JESZCZE,' '):t).replace(WPROST,' ').replace(/\s+/g,' ').trim()
+  // „Nie w sobotę” to sprzeciw, a „nie, w sobotę” to poprawka. „Przesuń długi bieg na poniedziałek” to nowa prośba, a „jutrzejszy” wskazuje trening, który już jest.
+  const nowa=/\b(?:przesun|przeloz|przenies)/.test(t)&&rodzajZ(t)!==null||(t.match(BEZ_RODZAJU)??[]).filter(x=>rodzajZ(x)).length>1||/\b(?:jutrzejsz|dzisiejsz|sobotni|niedzieln|piatkow|czwartkow|srodow|wtorkow|poniedzialkow)/.test(t)&&!/\b(?:usun|skasuj|odwolaj|skroc|wydluz|zmniejsz|zwieksz)/.test(kanon)
+  if(nowa||t.split(' ').length>8||/\bnie (?:w|we|na|do|o|z|\d)/.test(t))return null
+  const godzina=rezerwacja?bez.match(O_GODZINIE)?.[1]??null:null,bezGodziny=godzina?bez.replace(O_GODZINIE,' '):bez,liczba=!rezerwacja&&/^(?:[a-z,]+ )*\d{1,3}(?:[.,]\d+)?$/.test(bezGodziny)&&!metryZTekstu(bezGodziny)&&!new RegExp('\\d{1,2}\\.\\d{2}$').test(bezGodziny)
+  const z=liczba?bezGodziny+' km':bezGodziny,dystans=rezerwacja?null:z.match(DYSTANS)?.[0].trim()??null,typ=rezerwacja?null:rodzajZ(z)&&z.match(BEZ_RODZAJU)?.find(x=>rodzajZ(x))||null
+  const reszta=(typ?z.replace(BEZ_RODZAJU,' '):z).replace(DYSTANS,' ').replace(ZA,' '),dzien=bezDnia(' '+reszta+' ')!==' '+reszta+' '||ZA.test(z)
+  if(!dystans&&!typ&&!dzien&&!godzina||bezDnia(' '+reszta+' ').replace(OBOK,' ').trim())return null
+  // „A w sobotę” bez znaku zapytania to dalej pytanie, a „a w niedzielę 12 km” to drugi trening.
+  if(!wprost&&!jeszcze&&/^a (?!na )/.test(t)&&dzien&&!dystans&&!typ&&!godzina)return null
+  return {dystans,typ,dzien:dzien?z:null,godzina,obok:jeszcze||nowy&&/^a /.test(t)&&dzien&&Boolean(dystans||typ)}
+}
+export const poprawia=(prosba,t)=>Boolean(prosba?.kanon)&&zmianaZdania(prosba.kanon,t.trim())!==null
+export async function popraw(prosba,t,slowa,dzis,sprawdz){
+  const z=prosba.kanon?zmianaZdania(prosba.kanon,t.trim()):null,przesuwa=/\b(?:przesun|przeloz|przenies)/.test(prosba.kanon??'')
+  // „W sobotę?” pyta o plan, a „10 km?” proponuje inny dystans.
+  if(!z||/\?/.test(slowa)&&!z.dystans&&!z.typ&&!z.godzina&&!new RegExp(WPROST.source).test(t)&&!(przesuwa&&/^(?:(?:a|to|no) )*na /.test(t.trim())))return null
+  if(z.dzien&&(oDzien(z.dzien,dzis)||/\bcel\b/.test(prosba.kanon)))return null
+  const dzien=z.dzien?dataZTekstu(z.dzien,dzis):null
+  let kanon=prosba.kanon
+  if(z.dzien&&!dzien)return null
+  if(przesuwa){
+    if(!dzien||z.dystans||z.typ)return null
+    kanon=skadDokad(kanon,dzis)[0]+' na '+dzien
+  }else if(/\bza(?:mien|stap)|\bpodmien/.test(kanon)){
+    // „Zamień interwały na spokojny bieg 8 km” i „10 km”: zmienia się tylko dystans. Dwóch rodzajów i dwóch dni nie zgadujemy.
+    if(!z.dystans||z.typ||dzien)return null
+    kanon=kanon.replace(DYSTANS,' ')+' '+z.dystans
+  }else{
+    if(z.dystans)kanon=kanon.replace(DYSTANS,' ')+' '+(/^(?:do|na|o) /.test(z.dystans)||!/\b(?:skroc|wydluz|zmniejsz|zwieksz)/.test(kanon)?'':'do ')+z.dystans
+    if(z.typ){let raz=true;kanon=kanon.replace(BEZ_RODZAJU,()=>raz?(raz=false,z.typ):' ')}
+    if(dzien)kanon=bezDnia(kanon.replace(ZA,' '))+' '+dzien
+    if(z.godzina)kanon=kanon.replace(new RegExp(O_GODZINIE.source,'g'),' ')+' o '+z.godzina
+  }
+  const zdanie={kanon:kanon.replace(/\s+/g,' ').trim(),oryginal:prosba.oryginal},w=await sprawdz(zdanie)
+  return w?.narzedzie||w?.brak?{...zdanie,obok:z.obok}:null
 }

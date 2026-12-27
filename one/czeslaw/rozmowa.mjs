@@ -1,6 +1,7 @@
 // Pamięć bieżącej rozmowy (Wiesław Next, etap 7). Trzyma tylko to, co pozwala nie powtarzać kontekstu: o czym rozmawiamy,
 // o którym dniu i czy Wiesław właśnie o coś dopytał. Żadnych treści odpowiedzi, żadnych liczb, żadnych danych o zdrowiu.
-// Wyjątek: prośba o zmianę, której czegoś brakuje, czeka na jedną następną wiadomość (dokoncz w dzialania.mjs).
+// Wyjątek: prośba o zmianę, której czegoś brakuje albo z której przed chwilą powstała propozycja, czeka na jedną następną wiadomość
+// (dokoncz i popraw w dzialania.mjs).
 // Żyje w pamięci procesu, wygasa po 30 minutach ciszy i nie trafia do bazy: to nie jest historia rozmów (pamiec.mjs).
 // Rozmowa trenera o jednym zawodniku ma osobny stan, który znika razem z sesją rozmowy.
 import {TEMATY,tematy,niepelne,dzienZTekstu} from './jezyk.mjs'

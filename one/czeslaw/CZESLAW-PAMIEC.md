@@ -6,7 +6,7 @@ Co Wiesław pamięta, skąd to ma, jak długo i jak to usunąć. Stan po etapie 
 
 | Pamięć | Co zawiera | Gdzie żyje | Jak długo | Kto widzi | Jak usunąć | Kopia danych |
 |---|---|---|---|---|---|---|
-| Bieżąca rozmowa | temat i dzień ostatniego pytania, bez treści. Gdy Wiesław pyta, czego brakuje w prośbie o zmianę planu, startu, celu albo rezerwacji, także słowa tej prośby | pamięć procesu | 30 minut ciszy, a niepełna prośba do następnej wiadomości | nikt, to stan roboczy | „Usuń tę rozmowę”, restart | nie (stan roboczy) |
+| Bieżąca rozmowa | temat i dzień ostatniego pytania, bez treści. Po prośbie o zmianę planu, startu, celu albo rezerwacji także słowa tej prośby. Po objawie i po trudnych słowach ile wiadomości minęło, bez ich treści | pamięć procesu | 30 minut ciszy, a słowa prośby do następnej wiadomości | nikt, to stan roboczy | „Usuń tę rozmowę”, restart | nie (stan roboczy) |
 | Historia rozmów | pytania i odpowiedzi bez danych o zdrowiu | `czeslaw_rozmowy` | 30 dni, do 200 wpisów | tylko osoba | „Usuń tę rozmowę”, usunięcie konta | tak |
 | Zatwierdzone preferencje | dziewięć rodzajów, jedna wartość na rodzaj | `czeslaw_preferencje` | do usunięcia; po 180 dniach bez potwierdzenia przestaje działać | tylko osoba | „Usuń” przy zapisie, „Usuń wszystkie preferencje”, usunięcie konta | tak |
 | Profil sportowy | plan, dziennik, starty, rekordy, cel tygodnia | One, nie Wiesław | według zasad One | według zgód One | w One | według One |
@@ -112,7 +112,7 @@ Uwaga: Zapamiętany cel to „maraton poniżej 4 godzin”, a wśród zapisanych
 
 ## Pamięć trenera o zawodniku
 
-**Stan dziś.** Rozmowa trenera o konkretnym zawodniku nie jest zapisywana nigdzie. Kontekst (temat i dzień, a po niepełnej prośbie jej słowa
+**Stan dziś.** Rozmowa trenera o konkretnym zawodniku nie jest zapisywana nigdzie. Kontekst (temat i dzień, a po prośbie o zmianę jej słowa
 do następnej wiadomości) żyje 30 minut w pamięci procesu, osobno dla każdego zawodnika. Trener nie ma preferencji ani żadnej pamięci trwałej o podopiecznych. Polecenia pamięci
 odmawiają trenerowi kodem 403. Tak zostaje do osobnej decyzji Dyrektora: w kodzie nie ma wyłączonej ścieżki, którą dałoby się włączyć flagą.
 

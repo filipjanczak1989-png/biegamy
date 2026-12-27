@@ -25,6 +25,14 @@ const datySlownie=t=>t.replace(Z_KROPKA,(liczba,d,mm,m,rok,gdzie)=>{
   return nr>=1&&nr<=12&&new Date(Date.UTC(rok??2028,nr-1,d)).getUTCDate()===Number(d)?Number(d)+' '+MIESIACE[nr-1]+(rok?' '+rok:''):liczba
 })
 
+// „Osiem kilometrów”, „dwadzieścia jeden km” i samo „osiem” po pytaniu o dystans. Tylko w prośbie o zmianę i w odpowiedzi, która jest samą liczbą:
+// „ostatnie dwa kilometry były ciężkie” zostaje opisem biegu.
+const JEDNOSCI=['jeden','dwa','trzy','cztery','piec','szesc','siedem','osiem','dziewiec'],NASCIE=['dziesiec','jedenascie','dwanascie','trzynascie','czternascie','pietnascie','szesnascie','siedemnascie','osiemnascie','dziewietnascie'],DZIESIATKI=['dwadziescia','trzydziesci','czterdziesci','piecdziesiat','szescdziesiat','siedemdziesiat','osiemdziesiat','dziewiecdziesiat']
+const LICZBA='(?:(?:'+DZIESIATKI.join('|')+')(?: (?:'+JEDNOSCI.join('|')+'))?|'+[...NASCIE,...JEDNOSCI].join('|')+')',SAMA_LICZBA=new RegExp('^((?:(?:a|to|no|nie|jednak|moze|lepiej|niech|bedzie|do|na|o),? )*)('+LICZBA+')((?: (?:km|kilometr\\w*))?[.!?]*)$'),ILE_KM=new RegExp('\\b('+LICZBA+')(?= (?:km|kilometr\\w*)\\b)','g')
+const PROSBA_O_KM=/\b(?:dodaj|dopisz|wpisz|zaplanuj|zlec|skroc|wydluz|zmien|zamien|ustaw|zmniejsz|zwieksz)\w*\b/
+const wartosc=s=>String(s.split(' ').reduce((a,x)=>a+(JEDNOSCI.indexOf(x)+1||(NASCIE.includes(x)?NASCIE.indexOf(x)+10:(DZIESIATKI.indexOf(x)+2)*10)),0))
+const liczbySlownie=t=>PROSBA_O_KM.test(t)?t.replace(ILE_KM,(_,s)=>wartosc(s)):t.replace(SAMA_LICZBA,(_,przed,s,po)=>przed+wartosc(s)+po)
+
 // Język biegaczy i trenerów → słowa, które znają reguły. Kolejność ma znaczenie: dłuższe wyrażenia przed krótszymi.
 export const ZAMIANY=Object.freeze([
   [/\b(\d{1,3}) ?k\b/g,'$1 km'],[/\b(\d{1,3}) ?(kilosow|kilosy|kilasow|kilasy|kilometrow|kilometry|kilometr|kaemow|kaemy)\b/g,'$1 km'],[/\bkilos\w*|\bkilas\w*|\bkaem\w*/g,'kilometry'],
@@ -101,7 +109,7 @@ export function normalizuj(tekst){
   const oryginal=String(tekst).trim(),wlasne=new Set()
   oryginal.split(/\s+/).forEach((s,i,l)=>{if(i>0&&/^\p{Lu}\p{Ll}/u.test(s)&&!/[.?!]$/.test(l[i-1]))wlasne.add(plaski(s).replace(/[^a-z0-9]/g,''))})
   // Wigilia bywa pisana wielką literą, a nie jest niczyim imieniem.
-  let t=datySlownie(plaski(oryginal).replace(/\bwigili\w*/g,'24 grudnia').replace(/[„”"]/g,' ').replace(/\s+/g,' ')).replace(SKROT_DNIA,(_,przed,dzien)=>przed+' '+SKROTY[dzien])
+  let t=liczbySlownie(datySlownie(plaski(oryginal).replace(/\bwigili\w*/g,'24 grudnia').replace(/[„”"]/g,' ').replace(/\s+/g,' '))).replace(SKROT_DNIA,(_,przed,dzien)=>przed+' '+SKROTY[dzien])
   const poprawki=[]
   t=t.split(' ').map(s=>{
     const [,przed,srodek,po]=s.match(/^([^a-z0-9]*)(.*?)([^a-z0-9]*)$/)
