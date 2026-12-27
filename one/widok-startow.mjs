@@ -5,17 +5,27 @@ import {klucz,czas,km,dzienPl,ile} from './widok-planu.mjs'
 import {DYSTANSE,nazwaDystansu,zCzasu,poleCzasu,dzienRok,przygotowanie,naglowekPrzygotowan} from './widok-samodzielny.mjs'
 
 // Wybór dystansu startu. Zwraca metry albo null, gdy pole jest niepełne.
-export function wyborDystansu(r,metry,{el,lista},domyslny='10000'){
-  const znany=DYSTANSE.some(d=>d[0]===String(metry)),w=lista(r,'Dystans startu',DYSTANSE.map(d=>[d[0],d[1]]),metry?znany?String(metry):'':domyslny)
-  const inny=Object.assign(el(el(r,'label','Dystans w km'),'input'),{type:'number',min:.1,max:1000,step:.001,value:metry&&!znany?metry/1000:''})
-  const ustaw=()=>{inny.parentElement.hidden=w.value!==''}
-  w.onchange=ustaw
-  ustaw()
-  return ()=>{
-    if(w.value)return +w.value
-    inny.required=true
-    return inny.reportValidity()?Math.round(inny.valueAsNumber*1000):null
+export function wyborDystansu(r,metry,{el,lista},domyslny='wybierz'){
+  const opcje=[['wybierz','Wybierz dystans'],['400','400 m'],['800','800 m'],['1609','1 mila (1609 m)'],...DYSTANSE]
+  const znany=opcje.some(d=>d[0]===String(metry))
+  const w=lista(r,'Dystans startu',opcje,metry?znany?String(metry):'':domyslny)
+  const inny=Object.assign(el(el(r,'label','Dystans w km'),'input'),{type:'text',inputMode:'decimal',maxLength:10,value:metry&&!znany?metry/1000:''})
+  const opis=el(r,'output')
+  const wartosc=()=>{
+    if(w.value)return Number(w.value)
+    const v=inny.value.trim().replace(',','.')
+    if(!/^\d{1,4}(?:\.\d{1,4})?$/.test(v))return null
+    const m=Math.round(Number(v)*1000)
+    return m>=100&&m<=1000000?m:null
   }
+  const ustaw=()=>{
+    inny.parentElement.hidden=w.value!==''
+    const m=wartosc()
+    opis.textContent=m?'Do zapisu · '+m+' m ('+(m/1000).toLocaleString('pl-PL')+' km)'+(m===21098?' · półmaraton 21,0975 km po zaokrągleniu':''):'Wybierz dystans lub wpisz kilometry. Zaokrąglamy do metra.'
+  }
+  w.onchange=inny.oninput=ustaw
+  ustaw()
+  return ()=>wartosc()||null
 }
 
 const STANY=[['plan','Planuję start'],['zapisany','Zapisany'],['ukończony','Ukończony'],['DNF','Bez ukończenia (DNF)'],['DNS','Nie wystartowałem / nie wystartowałam (DNS)'],['rezygnacja','Rezygnacja']]
@@ -50,7 +60,7 @@ export async function widokZawodow({root,el,przycisk,lista,api},poZmianie=()=>{}
   function zapisy(b,w){
     const d=el(b,'details','','reczny')
     el(d,'summary','Zapisz się · '+w.nazwa)
-    const r=el(d,'div','','wiersz'),wybor=w.dystanse.length?lista(r,'Dystans',w.dystanse.map(m=>[String(m),nazwaDystansu(m)])):null,wlasny=wybor?null:wyborDystansu(r,null,{el,lista}),id=klucz()
+    const r=el(d,'div','','wiersz'),wybor=w.dystanse.length?lista(r,'Dystans',[['','Wybierz dystans'],...w.dystanse.map(m=>[String(m),nazwaDystansu(m)])]):null,wlasny=wybor?null:wyborDystansu(r,null,{el,lista}),id=klucz()
     const docelowy=poleCzasu(r,'Docelowy czas (opcjonalny)',null,{el})
     el(d,'p','To Twój zapis w One. U organizatora zgłoś się osobno.','sub')
     przycisk(d,'Zapisz się',()=>{
