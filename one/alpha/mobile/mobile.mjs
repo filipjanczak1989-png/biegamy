@@ -42,13 +42,14 @@ addEventListener('one-alpha-praca',({detail:d})=>{
 })
 addEventListener('one-alpha-wynik',({detail:kod})=>{
   const stany={401:'Sesja wygasła. Zaloguj się ponownie.',409:'Dane się zmieniły. Porównaj stan przed ponowieniem.',426:'Wymagana zgodna wersja aplikacji. Otwórz aktualizacje.',400:'Zapis odrzucony. Sprawdź pola.',403:'Brak uprawnień. Zapis nie został wykonany.'}
-  if(kod==='potwierdzono'){if(!ryzyko)stan.textContent='Zapis potwierdzony przez serwer.';return}
+  if(kod==='trwa'){stan.textContent='Wysyłam zmiany. Czekam na potwierdzenie.';return}
+  if(kod==='potwierdzono'){stan.textContent=ryzyko||'Zapis potwierdzony przez serwer.';return}
   ryzyko=stany[kod]||'Nie znam wyniku operacji. Po połączeniu sprawdź stan przed ponowieniem.'
   stan.textContent=ryzyko
 })
 function bezpiecznie(){
   if(!online())throw Error('Brak internetu. Wróć do kontroli po połączeniu.')
-  if(document.hidden||glos?.isConnected||prace.size||document.querySelector('dialog[open],main[aria-busy=true],main[inert],main input[type=file]:valid:required')||
+  if(document.hidden||window.speechSynthesis?.speaking||glos?.isConnected||prace.size||document.querySelector('dialog[open],main[aria-busy=true],main[inert],main input[type=file]:valid:required')||
     !dispatchEvent(new Event('one-przed-aktualizacja',{cancelable:true})))
     throw Error('Dokończ edycję, trening, rozmowę i synchronizację. Potem ponów aktualizację.')
 }
@@ -141,6 +142,7 @@ panel.addEventListener('toggle',opis)
 addEventListener('offline',()=>{opis();stan.textContent='Brak sieci. Brak automatycznej wysyłki. '+ryzyko})
 addEventListener('online',()=>{stan.textContent=ryzyko||'Sieć wróciła. Sprawdź stan na serwerze.';kontrola()})
 addEventListener('pageshow',e=>{if(e.persisted)kontrola()})
+document.addEventListener('resume',()=>kontrola())
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)kontrola()})
 window.visualViewport?.addEventListener('resize',()=>{
   const f=document.activeElement

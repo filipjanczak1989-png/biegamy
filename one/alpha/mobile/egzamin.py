@@ -82,6 +82,22 @@ def profile(imie,width):
  p.locator('#ds-jasny').evaluate('(x,v)=>{x.checked=v;x.dispatchEvent(new Event("change"))}',imie=='Kasia')
  api(p,'zapiszAktywnosc',dict(id='0000000000000000000000000000000'+('7' if imie=='Filip' else '8'),wersja=0,rodzaj='Rower',dzien=str(date.today()-timedelta(days=1)),minuty=75,metry=p.metry))
  return p
+def instalacja(p):
+ c=p.context.new_cdp_session(p)
+ d=c.send('Page.getAppManifest')
+ assert not [e for e in d['errors'] if e.get('critical')],d['errors']
+ m=json.loads(d['data'])
+ assert (m['name'],m['short_name'],m['scope'],m['id'],m['start_url'],m['display'])==('BiegaMy','BiegaMy','/','/','/','standalone')
+ assert len(m['icons'])==4
+ assert p.locator('link[rel=manifest]').count()==1
+ for x in m['icons']+[dict(src='/ikona-ios.png',sizes='180x180')]:
+  r=p.request.get(url+x['src'])
+  assert r.ok and r.headers['content-type'].startswith('image/png')
+  png=r.body()
+  assert 'x'.join(str(int.from_bytes(png[i:i+4],'big')) for i in [16,20])==x['sizes']
+ assert p.evaluate('navigator.serviceWorker.getRegistrations().then(l=>l.length)')==1
+ print('PWA',p.imie,c.send('Page.getInstallabilityErrors'),flush=True)
+ c.detach()
 def verify(p,i):
  login(p)
  expect(p.locator('#one-mobile strong')).to_contain_text('Uruchomiono')
@@ -126,7 +142,9 @@ try:
   errors=[]
   f=profile('Filip',390);k=profile('Kasia',412)
   step=0
-  for p in (f,k):verify(p,0)
+  for p in (f,k):
+   instalacja(p)
+   verify(p,0)
   for step in (1,2,3):
    release(step)
    check(f)

@@ -471,19 +471,20 @@ const DLUGIE=new Set(['porannyBrief','panelTrenera','kalendarzZespolu','zestawie
 const mobilneAPI=globalThis.document?.querySelector?.('meta[name="one-alpha"]')?.dataset.api
 let trwaAPI=0
 if(mobilneAPI)addEventListener('one-przed-aktualizacja',e=>{
-  if(trwaAPI||blokada||schowek||zmieniono()||wRuchu()||czyWorld(root.dataset.ekran))e.preventDefault()
+  if(trwaAPI||blokada||schowek||zmieniono()||wRuchu()||czyWorld(root.dataset.ekran)||root.dataset.ekran==='Arena')e.preventDefault()
 })
 async function api(typ,q){
   if(!mobilneAPI)return wywolajOne(typ,q)
   trwaAPI++
   const zapis=/^(zapisz|dodaj|usun|zmien|wyslij|potwierdz|edytuj|ustaw(?!ienia)|przenies)/.test(typ)
   const wynik=detail=>dispatchEvent(new CustomEvent('one-alpha-wynik',{detail}))
+  if(zapis)wynik('trwa')
   try{
     const r=await wywolajOne(typ,q)
     if(zapis)wynik('potwierdzono')
     return r
   }catch(e){
-    if(zapis||['401','409','426'].includes(e.message)||!Number(e.message))wynik(e.message)
+    if(zapis||['401','409','426'].includes(e.message))wynik(e.message)
     throw e
   }finally{trwaAPI--}
 }

@@ -41,7 +41,7 @@ def sprawdz(p,out,url):
  p.evaluate("""()=>{window.poprzedni=Storage.prototype.setItem
  Storage.prototype.setItem=function(k,v){if(k==='one-alpha-cel')throw new DOMException('limit','QuotaExceededError');return poprzedni.call(this,k,v)}}""")
  klik();stan('mało miejsca')
- p.evaluate('Storage.prototype.setItem=poprzedni')
+ p.evaluate('()=>{Storage.prototype.setItem=poprzedni}')
  # Zmiana stanu po rozpoczęciu transferu.
  def blokada(route):
   praca('sync',True)
