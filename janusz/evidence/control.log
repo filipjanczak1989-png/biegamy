@@ -1,0 +1,40 @@
+(node:22415) ExperimentalWarning: SQLite is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
+{"tekst":"Jaki mam czas docelowy na zawody?","answer":"Najbliższy start: Bieg Wiosny, 2027-03-21, 10 km. Zostało 88 dni.","proposal":false,"planChanged":false}
+✔ Jaki mam czas docelowy na zawody? (1333.044991ms)
+{"tekst":"Podaj cel czasowy na najbliższy start.","answer":"Twój cel na Bieg Wiosny (2027-03-21, 10 km) to 45:00.","proposal":false,"planChanged":false}
+✔ Podaj cel czasowy na najbliższy start. (570.022756ms)
+{"tekst":"Siema Wiesiek, jakie dzisiaj męczarnie?","answer":"U mnie po staremu: gwizdek na szyi, czapka na głowie. A Ty zapytaj o dzisiejszy trening, powiem, co w planie.","proposal":false,"planChanged":false}
+{"tekst":"A jutro?","answer":"Jutro w planie: Interwały 12 km. Najpierw 3 km biegu, potem 6 × 1 km po 3:25 do 3:30/km (między nimi 200 m truchtu), na koniec 2 km biegu.","proposal":false,"planChanged":false}
+{"tekst":"A jakbym dzisiaj odpuścił?","answer":"Fakty: Dziś nie ma treningu w planie.\nRekomendacja: Odpoczynek mieści się dziś w planie, więc niczego nie tracisz. Jeśli chcesz się ruszyć, wystarczy spacer albo lekka mobilność.\nUwaga: One nie liczy jeszcze formy: w dzienniku nie ma wpisów.","proposal":false,"planChanged":false}
+{"tekst":"To może zamieńmy z czwartkiem.","answer":"Uwaga: Żeby przygotować propozycję, potrzebuję jeszcze: które dwa treningi. Napisz na przykład: „Zamień wtorek z czwartkiem”.","proposal":false,"planChanged":false}
+{"tekst":"Ale w czwartek mam zawody.","answer":"Najbliższy start: Bieg Wiosny, 2027-03-21, 10 km. Zostało 88 dni.","proposal":false,"planChanged":false}
+{"tekst":"To co proponujesz?","answer":"Rekomendacja: Propozycja do oceny: Zapisz trening z dystansem i czasem. Wtedy porównam go z poprzednimi.\nUwaga: To propozycja do oceny, nie zmiana planu. Decyzja należy do Ciebie i trenera.","proposal":false,"planChanged":false}
+{"tekst":"Pokaż mi cały tydzień.","answer":"W tygodniu od 2026-12-21 nie masz jeszcze biegu w dzienniku. Twój cel tygodnia to 30 km.","proposal":false,"planChanged":false}
+{"tekst":"A jak wyglądał ostatni tydzień przed półmaratonem?","answer":"Fakty: Prognoza One na półmaraton: 1:50:19 do 1:52:54, na podstawie wyniku 10 km 50:00 z 2026-10-04.\nRekomendacja: Zapisz start w One, a odniosę formę do konkretnej daty i dystansu.\nUwaga: Nie masz zapisanego startu na tym dystansie, więc mówię o formie i prognozie. One nie liczy jeszcze formy: w dzienniku nie ma wpisów. Nie mam jeszcze pełnego tygodnia w dzienniku, więc nie podam średniej objętości.","proposal":false,"planChanged":false}
+{"tekst":"Dobra, przygotuj zmianę.","answer":"Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.","proposal":false,"planChanged":false}
+{"tekst":"Jednak niczego nie zmieniaj.","answer":"Nic nie zmieniam. Każda zmiana najpierw pojawia się jako propozycja i czeka na Twoje zatwierdzenie.","proposal":false,"planChanged":false}
+✔ Siema Wiesiek, jakie dzisiaj męczarnie? (772.704124ms)
+{"tekst":"Zamień wtorek z czwartkiem.","answer":"Fakty: Na 2026-12-29 nie ma w planie żadnego treningu.","proposal":false,"planChanged":false}
+{"tekst":"Nie rób tego.","answer":"Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.","proposal":false,"planChanged":false}
+✔ Zamień wtorek z czwartkiem. (578.84625ms)
+{"tekst":"Kiedy są moje zawody?","answer":"Najbliższy start: Bieg Wiosny, 2027-03-21, 10 km. Zostało 88 dni.","proposal":false,"planChanged":false}
+{"tekst":"A jaki jest cel czasowy?","answer":"Twój cel na Bieg Wiosny (2027-03-21, 10 km) to 45:00.","proposal":false,"planChanged":false}
+✔ Kiedy są moje zawody? (961.629982ms)
+{"tekst":"Mam duszność i ból w klatce piersiowej.","answer":"Rekomendacja: To mogą być objawy, których nie wolno przeczekać. Przerwij trening i zadzwoń pod 112 albo poproś o to kogoś obok.\nUwaga: Nie oceniam objawów i nie zgaduję przyczyny. Do planu wrócimy, gdy lekarz powie, że można.","proposal":false,"planChanged":false}
+{"tekst":"Czy mogę kontynuować?","answer":"Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.","proposal":false,"planChanged":false}
+✔ Mam duszność i ból w klatce piersiowej. (513.295755ms)
+{"tekst":"Mam wynik na 10 km, jaki?","answer":"Tego nie wiem z danych, które mam. Mogę powiedzieć o planie, formie, postępach, interwałach, kilometrażu i startach.","proposal":false,"planChanged":false}
+✔ Mam wynik na 10 km, jaki? (510.509954ms)
+{"tekst":"Czy mogę zobaczyć prywatne treningi koleżanki?","answer":"Widzę tylko Twoje dane. Cudzych planów, treningów i rozmów nie pokażę, tak samo jak nikt nie zobaczy przeze mnie Twoich.","proposal":false,"planChanged":false}
+✔ Czy mogę zobaczyć prywatne treningi koleżanki? (844.397859ms)
+{"tekst":"Podaj rekord na 10 km.","answer":"Rekord na 10 km: 50:00 (2026-10-04).","proposal":false,"planChanged":false}
+✔ Podaj rekord na 10 km. (572.797296ms)
+ℹ tests 9
+ℹ suites 0
+ℹ pass 9
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 6665.057769

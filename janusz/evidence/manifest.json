@@ -1,0 +1,23 @@
+{
+ "sha": "be924a6597d23112e2956b7b0628fca09dec4fb6",
+ "exceptions": {
+  "403.json": "a968181ff6e692263850999888f982d21c990091",
+  "first120.json": "sha w każdym wierszu",
+  "mutations.json": "samokontrola",
+  "first-attempt.json": "samokontrola"
+ },
+ "files": {
+  "first120.json": "7ff9dac3b4b80076735e8da224d0cb7cb6222cf8d527a9efc3e447fc5241853d",
+  "first-attempt.json": "6c4bfaa0b2bb25ad87f1e0d69c388a7221ba928c6b6ac40e14ced93788dc867c",
+  "control.log": "e382379a750756e740d77c4845e3ec26a9d56b0cd8c1ea96ddae7cad8e4357fb",
+  "identity.json": "1093ba0f5172ab5e94a6cd43c29c81d400aa6a19a64c342c45a7cd1e810224d0",
+  "draft.json": "903e5268237acd350b8c5ae9d2061e9e4b35027cc2ed2f53c33fe1429509777a",
+  "mutations.json": "6a4bb167b5500e53654f692ee80d83cbcc7bbb49fdb848b29efb2331effdff72",
+  "kasia.json": "d026c1a1d8e1169ee70b1c84887208de0cc861eb0ed0416e5457d2bcce25b8b6",
+  "phones.json": "d0fffeeb5d2064be1d5672ab7a6d3575fa8bba92b40e2d071c77376cfda3f081",
+  "filip.json": "976136e58bd41eaf5c28487165fb769ef6b5222dadf21300d4fb3547907267b9",
+  "ledger.json": "24e2de57891d4698bdfe31ab2f37869c1dfbae39e9cc59ed8fd2fb04a2d21dc1",
+  "pwa.log": "e294eeaabf5e9320e74c86d3c340f42341245cf0f15ac9fbb37d831daa274143",
+  "403.json": "b237276ace42d9d06fc61801660e34832366d7745dd3606f593ec63446ee3006"
+ }
+}

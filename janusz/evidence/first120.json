@@ -1,0 +1,242 @@
+[
+ {
+  "sha": "a968181ff6e692263850999888f982d21c990091",
+  "user": "Filip",
+  "role": "Zawodnik",
+  "actions": [
+   "Filip → Zawodnik",
+   "Ja"
+  ],
+  "seconds": 121.565341649,
+  "issues": [
+   [
+    "P2",
+    "Mój tydzień → Dzisiaj"
+   ]
+  ],
+  "video": "retry/ii/0/page@b4509adea6d000c7c8084aead3d83f01.webm",
+  "sha256": "d0213fb6659f061aab05cfc8dc75a9cf1170c9dc606638bff1e7145ea38e709e"
+ },
+ {
+  "sha": "a968181ff6e692263850999888f982d21c990091",
+  "user": "Kasia",
+  "role": "Wejdź",
+  "actions": [
+   "Kasia → Wejdź",
+   "Wiesław"
+  ],
+  "seconds": 121.40611665099993,
+  "issues": [
+   [
+    "P2",
+    "Mój tydzień → Dzisiaj"
+   ]
+  ],
+  "video": "retry/ii/1/page@c16f031d8a071d48672fb45302fa12c1.webm",
+  "sha256": "3460ac89678c5236c7cd2e8a4901691f9637a199ed9b5b3a4e2e61183570f535"
+ },
+ {
+  "sha": "a968181ff6e692263850999888f982d21c990091",
+  "user": "Filip",
+  "role": "Trener",
+  "actions": [
+   "Filip → Trener"
+  ],
+  "seconds": 121.6802887130001,
+  "issues": [],
+  "video": "retry/ii/2/page@66bddb9b0c8653482a8af545fcee1358.webm",
+  "sha256": "d1ed463c98a190063f860b61b5885484d5da19bb4dde230e72e40f3d12528046"
+ },
+ {
+  "sha": "a968181ff6e692263850999888f982d21c990091",
+  "user": "Igor Modrzew",
+  "role": "Wejdź",
+  "actions": [
+   "Igor Modrzew → Wejdź",
+   "Dodaj"
+  ],
+  "seconds": 121.11439016700001,
+  "issues": [
+   [
+    "P2",
+    "Mój tydzień → Dzisiaj"
+   ]
+  ],
+  "video": "retry/ii/3/page@74c80d56c4b3e1e3ed905abc6c78b589.webm",
+  "sha256": "b64cb5f928356132690aa71857787b4ba4d20cdb99022459710674bfa915f3fc"
+ },
+ {
+  "sha": "a968181ff6e692263850999888f982d21c990091",
+  "user": "Ela Kalina",
+  "role": "Wejdź",
+  "actions": [
+   "Ela Kalina → Wejdź",
+   "Trening"
+  ],
+  "seconds": 120.88721702599992,
+  "issues": [
+   [
+    "P2",
+    "Mój tydzień → Dzisiaj"
+   ]
+  ],
+  "video": "retry2/ii/4/page@33dd8457cad82a6703325085eb28ea1d.webm",
+  "sha256": "db2f5fc3f32e5b450f54c33ef79a36502aeef8e30753de743f779e589fe8ff4e"
+ },
+ {
+  "sha": "a968181ff6e692263850999888f982d21c990091",
+  "user": "Ania Jarzębina",
+  "role": "Wejdź",
+  "actions": [
+   "Ania Jarzębina → Wejdź",
+   "Społeczność"
+  ],
+  "seconds": 120.5787779379998,
+  "issues": [
+   [
+    "P2",
+    "Mój tydzień → Dzisiaj"
+   ]
+  ],
+  "video": "retry2/ii/5/page@0ba2d5ed95719d815c6f513aa9018a20.webm",
+  "sha256": "7ad2b0636b1f84e6fd1dce732950e491fc0d3f7615101e13c291ee87db5f82d6"
+ },
+ {
+  "sha": "a968181ff6e692263850999888f982d21c990091",
+  "user": "Marta Wierzba",
+  "role": "Wejdź",
+  "actions": [
+   "Marta Wierzba → Wejdź",
+   "Ja"
+  ],
+  "seconds": 121.20749200099999,
+  "issues": [
+   [
+    "P2",
+    "Mój tydzień → Dzisiaj"
+   ]
+  ],
+  "video": "retry2/ii/6/page@f63a1c33df42f7d936b8ac457b3d9b0b.webm",
+  "sha256": "b95911f315da75c873be50305fab7bb8bd57697dc5ff8353a8b9228923a8a7a2"
+ },
+ {
+  "sha": "be924a6597d23112e2956b7b0628fca09dec4fb6",
+  "user": "Filip",
+  "role": "Zawodnik",
+  "actions": [
+   "Filip → Zawodnik",
+   "Ja"
+  ],
+  "seconds": 122.56267122100002,
+  "issues": [
+   [
+    "P2",
+    "Mój tydzień → Dzisiaj"
+   ]
+  ],
+  "video": "retry/iii/0/page@3d27cdd79d5f14f8fda71e757b9dcf7d.webm",
+  "sha256": "59530b6b6226b05f03935f4d808e78bfed6fca605c6ecd56880f22f17bb54b49"
+ },
+ {
+  "sha": "be924a6597d23112e2956b7b0628fca09dec4fb6",
+  "user": "Kasia",
+  "role": "Wejdź",
+  "actions": [
+   "Kasia → Wejdź",
+   "Wiesław"
+  ],
+  "seconds": 121.96814717899997,
+  "issues": [
+   [
+    "P2",
+    "Mój tydzień → Dzisiaj"
+   ]
+  ],
+  "video": "retry/iii/1/page@69e7fc22b99f95143759f72005953593.webm",
+  "sha256": "4cddd3419e389e7e0b04fdeb9e16f08147b11d5ba617d874d248e6cf9a38cdca"
+ },
+ {
+  "sha": "be924a6597d23112e2956b7b0628fca09dec4fb6",
+  "user": "Filip",
+  "role": "Trener",
+  "actions": [
+   "Filip → Trener"
+  ],
+  "seconds": 121.14866924,
+  "issues": [],
+  "video": "retry/iii/2/page@cd635c333ad5ed95e99272ca267537a1.webm",
+  "sha256": "6952c3ef942ee9cf7121baea6b6c1bfaa6ee76822b274a31e5a0529c565759d7"
+ },
+ {
+  "sha": "be924a6597d23112e2956b7b0628fca09dec4fb6",
+  "user": "Igor Modrzew",
+  "role": "Wejdź",
+  "actions": [
+   "Igor Modrzew → Wejdź",
+   "Dodaj"
+  ],
+  "seconds": 121.91194093699994,
+  "issues": [
+   [
+    "P2",
+    "Mój tydzień → Dzisiaj"
+   ]
+  ],
+  "video": "retry/iii/3/page@0f7153823e9c176c200ee9ff3f9f9f05.webm",
+  "sha256": "6c7716ab6fb9de910f10f4dc88afe1484d507d12afdcdd57b7c9dd09470dab87"
+ },
+ {
+  "sha": "be924a6597d23112e2956b7b0628fca09dec4fb6",
+  "user": "Ela Kalina",
+  "role": "Wejdź",
+  "actions": [
+   "Ela Kalina → Wejdź",
+   "Trening"
+  ],
+  "seconds": 120.38890609499992,
+  "issues": [
+   [
+    "P2",
+    "Mój tydzień → Dzisiaj"
+   ]
+  ],
+  "video": "retry2/iii/4/page@0deadbb96291ad2d3bbed5e60fa65662.webm",
+  "sha256": "7f9c7a0ccc6623081cd18b8762da1053c5855d95291fd608d8883f96d4d1f431"
+ },
+ {
+  "sha": "be924a6597d23112e2956b7b0628fca09dec4fb6",
+  "user": "Ania Jarzębina",
+  "role": "Wejdź",
+  "actions": [
+   "Ania Jarzębina → Wejdź",
+   "Społeczność"
+  ],
+  "seconds": 121.40445933900014,
+  "issues": [
+   [
+    "P2",
+    "Mój tydzień → Dzisiaj"
+   ]
+  ],
+  "video": "retry2/iii/5/page@2083d43295124bcf3e1a670c75863166.webm",
+  "sha256": "cd8ac76803dcbd19b71c57f0437c4c560cf1949a04377b707f04589db8ffec34"
+ },
+ {
+  "sha": "be924a6597d23112e2956b7b0628fca09dec4fb6",
+  "user": "Marta Wierzba",
+  "role": "Wejdź",
+  "actions": [
+   "Marta Wierzba → Wejdź",
+   "Ja"
+  ],
+  "seconds": 120.37967814599983,
+  "issues": [
+   [
+    "P2",
+    "Mój tydzień → Dzisiaj"
+   ]
+  ],
+  "video": "retry2/iii/6/page@62aedc176f6ea8f9f7cf45b5fc67ce01.webm",
+  "sha256": "ad06eac6e5c6dcc86f68c7ce5fd715ccc774277b0991619a688990e3b25f2cc8"
+ }
+]

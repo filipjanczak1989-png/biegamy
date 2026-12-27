@@ -1,0 +1,75 @@
+{
+ "sha": "be924a6597d23112e2956b7b0628fca09dec4fb6",
+ "start": 1798406327.955596,
+ "environment": "Chromium • emulacja • SW wyłączony",
+ "updates": "NIE ZWERYFIKOWANO",
+ "sessions": [
+  {
+   "FilipConsent": 200,
+   "Filip": {
+    "alias": "Filip",
+    "status": 200,
+    "count": 73,
+    "meters": 637520,
+    "joint": null
+   },
+   "KasiaConsent": 200,
+   "Kasia": {
+    "alias": "Kasia",
+    "status": 200,
+    "count": 40,
+    "meters": 316230,
+    "joint": null
+   }
+  },
+  {
+   "Filip": {
+    "alias": "Filip",
+    "status": 200,
+    "count": 73,
+    "meters": 637520,
+    "joint": [
+     {
+      "nazwa": "Filip",
+      "metry": 20000
+     },
+     {
+      "nazwa": "Kasia",
+      "metry": 20000
+     }
+    ]
+   },
+   "Kasia": {
+    "alias": "Kasia",
+    "status": 200,
+    "count": 40,
+    "meters": 316230,
+    "joint": [
+     {
+      "nazwa": "Filip",
+      "metry": 20000
+     },
+     {
+      "nazwa": "Kasia",
+      "metry": 20000
+     }
+    ]
+   }
+  }
+ ],
+ "offline": true,
+ "KasiaOnline": 40,
+ "reconnected": 73,
+ "joint": [
+  {
+   "nazwa": "Filip",
+   "metry": 20000
+  },
+  {
+   "nazwa": "Kasia",
+   "metry": 20000
+  }
+ ],
+ "same": true,
+ "end": 1798406386.364605
+}

@@ -1,0 +1,28 @@
+{
+ "sha": "be924a6597d23112e2956b7b0628fca09dec4fb6",
+ "start": 1798406857.9849577,
+ "users": [
+  {
+   "user": "Ania Jarzębina",
+   "status": 200,
+   "pair": false,
+   "joint": null,
+   "count": 54
+  },
+  {
+   "user": "Marta Wierzba",
+   "status": 200,
+   "pair": false,
+   "joint": null,
+   "count": 40
+  },
+  {
+   "user": "Igor Modrzew",
+   "status": 200,
+   "pair": false,
+   "joint": null,
+   "count": 1
+  }
+ ],
+ "end": 1798406869.8794007
+}

@@ -1,0 +1,632 @@
+[
+ {
+  "name": "rounds.0.Filip.identity=403",
+  "expected": "identity",
+  "observed": [
+   "identity"
+  ],
+  "detected": true,
+  "critical": false,
+  "control": false
+ },
+ {
+  "name": "rounds.1.Kasia.alias=Filip",
+  "expected": "alias",
+  "observed": [
+   "alias"
+  ],
+  "detected": true,
+  "critical": true,
+  "control": false
+ },
+ {
+  "name": "rounds.0.Kasia.twenties=0",
+  "expected": "distance",
+  "observed": [
+   "distance"
+  ],
+  "detected": true,
+  "critical": false,
+  "control": false
+ },
+ {
+  "name": "rounds.1.Filip.count=0",
+  "expected": "history",
+  "observed": [
+   "history"
+  ],
+  "detected": true,
+  "critical": true,
+  "control": false
+ },
+ {
+  "name": "rounds.1.Kasia.street=80000",
+  "expected": "street",
+  "observed": [
+   "street"
+  ],
+  "detected": true,
+  "critical": false,
+  "control": false
+ },
+ {
+  "name": "rounds.1.Filip.joint=[]",
+  "expected": "joint",
+  "observed": [
+   "joint"
+  ],
+  "detected": true,
+  "critical": false,
+  "control": false
+ },
+ {
+  "name": "rounds.0.Filip.joint=[['Kasia', 20000]]",
+  "expected": "consent",
+  "observed": [
+   "consent"
+  ],
+  "detected": true,
+  "critical": true,
+  "control": false
+ },
+ {
+  "name": "rounds.0.beforeRetry=0",
+  "expected": "save",
+  "observed": [
+   "save"
+  ],
+  "detected": true,
+  "critical": true,
+  "control": false
+ },
+ {
+  "name": "rounds.0.afterRetry=2",
+  "expected": "retry",
+  "observed": [
+   "retry"
+  ],
+  "detected": true,
+  "critical": true,
+  "control": false
+ },
+ {
+  "name": "rounds.1.Igor Modrzew.ten=0",
+  "expected": "restart",
+  "observed": [
+   "restart"
+  ],
+  "detected": true,
+  "critical": true,
+  "control": false
+ },
+ {
+  "name": "persisted=0",
+  "expected": "falseSuccess",
+  "observed": [
+   "falseSuccess"
+  ],
+  "detected": true,
+  "critical": true,
+  "control": false
+ },
+ {
+  "name": "render=[{'day': False, 'text': 'MÓJ TYDZIEŃ', 'source': 'paint'}, {'day': True, 'text': 'Dziś', 'source': 'paint'}]",
+  "expected": "flash",
+  "observed": [
+   "flash"
+  ],
+  "detected": true,
+  "critical": false,
+  "control": false
+ },
+ {
+  "name": "upgrade.restored=C",
+  "expected": "rollback",
+  "observed": [
+   "rollback"
+  ],
+  "detected": true,
+  "critical": false,
+  "control": false
+ },
+ {
+  "name": "upgrade.installedAt=1",
+  "expected": "approval",
+  "observed": [
+   "approval"
+  ],
+  "detected": true,
+  "critical": true,
+  "control": false
+ },
+ {
+  "name": "voice.track=ended",
+  "expected": "mic",
+  "observed": [
+   "mic"
+  ],
+  "detected": true,
+  "critical": false,
+  "control": false
+ },
+ {
+  "name": "voice.samples=0",
+  "expected": "mic",
+  "observed": [
+   "mic"
+  ],
+  "detected": true,
+  "critical": false,
+  "control": false
+ },
+ {
+  "name": "voice.transcript=wczoraj",
+  "expected": "asr",
+  "observed": [
+   "asr"
+  ],
+  "detected": true,
+  "critical": false,
+  "control": false
+ },
+ {
+  "name": "voice.pcm=0",
+  "expected": "tts",
+  "observed": [
+   "tts"
+  ],
+  "detected": true,
+  "critical": false,
+  "control": false
+ },
+ {
+  "name": "voice.tracksAfter=1",
+  "expected": "release",
+  "observed": [
+   "release"
+  ],
+  "detected": true,
+  "critical": true,
+  "control": true
+ },
+ {
+  "name": "ui.after=A",
+  "expected": "click",
+  "observed": [
+   "click"
+  ],
+  "detected": true,
+  "critical": false,
+  "control": false
+ },
+ {
+  "name": "ui.width=0",
+  "expected": "visible",
+  "observed": [
+   "visible"
+  ],
+  "detected": true,
+  "critical": false,
+  "control": false
+ },
+ {
+  "name": "ui.hit=reklama",
+  "expected": "covered",
+  "observed": [
+   "covered"
+  ],
+  "detected": true,
+  "critical": false,
+  "control": false
+ },
+ {
+  "name": "ui.readyMs=90000",
+  "expected": "loading",
+  "observed": [
+   "loading"
+  ],
+  "detected": true,
+  "critical": false,
+  "control": false
+ },
+ {
+  "name": "ui.scrollWidth=420",
+  "expected": "overflow",
+  "observed": [
+   "overflow"
+  ],
+  "detected": true,
+  "critical": false,
+  "control": false
+ },
+ {
+  "name": "ui.logoutAt=34",
+  "expected": "session",
+  "observed": [
+   "session"
+  ],
+  "detected": true,
+  "critical": false,
+  "control": false
+ },
+ {
+  "name": "ui.after= ",
+  "expected": "blank",
+  "observed": [
+   "blank"
+  ],
+  "detected": true,
+  "critical": false,
+  "control": false
+ },
+ {
+  "name": "ui.contrast=2",
+  "expected": "contrast",
+  "observed": [
+   "contrast"
+  ],
+  "detected": true,
+  "critical": false,
+  "control": true
+ },
+ {
+  "name": "upgrade.after.history=None",
+  "expected": "upgrade.history",
+  "observed": [
+   "upgrade.history"
+  ],
+  "detected": true,
+  "critical": true,
+  "control": false
+ },
+ {
+  "name": "upgrade.after.settings=None",
+  "expected": "upgrade.settings",
+  "observed": [
+   "upgrade.settings"
+  ],
+  "detected": true,
+  "critical": true,
+  "control": false
+ },
+ {
+  "name": "upgrade.after.account=None",
+  "expected": "upgrade.account",
+  "observed": [
+   "upgrade.account"
+  ],
+  "detected": true,
+  "critical": true,
+  "control": false
+ },
+ {
+  "name": "upgrade.after.notes=None",
+  "expected": "upgrade.notes",
+  "observed": [
+   "upgrade.notes"
+  ],
+  "detected": true,
+  "critical": true,
+  "control": false
+ },
+ {
+  "name": "upgrade.after.plan=None",
+  "expected": "upgrade.plan",
+  "observed": [
+   "upgrade.plan"
+  ],
+  "detected": true,
+  "critical": true,
+  "control": false
+ },
+ {
+  "name": "upgrade.after.consents=None",
+  "expected": "upgrade.consents",
+  "observed": [
+   "upgrade.consents"
+  ],
+  "detected": true,
+  "critical": true,
+  "control": false
+ },
+ {
+  "name": "upgrade.after.drafts=None",
+  "expected": "upgrade.drafts",
+  "observed": [
+   "upgrade.drafts"
+  ],
+  "detected": true,
+  "critical": true,
+  "control": true
+ },
+ {
+  "name": "upgrade.after.medals=None",
+  "expected": "upgrade.medals",
+  "observed": [
+   "upgrade.medals"
+  ],
+  "detected": true,
+  "critical": true,
+  "control": false
+ },
+ {
+  "name": "upgrade.client=A",
+  "expected": "client",
+  "observed": [
+   "client"
+  ],
+  "detected": true,
+  "critical": false,
+  "control": false
+ },
+ {
+  "name": "upgrade.cache=A",
+  "expected": "cache",
+  "observed": [
+   "cache"
+  ],
+  "detected": true,
+  "critical": false,
+  "control": false
+ },
+ {
+  "name": "upgrade.assets=A",
+  "expected": "assets",
+  "observed": [
+   "assets"
+  ],
+  "detected": true,
+  "critical": false,
+  "control": false
+ },
+ {
+  "name": "upgrade.manifest=A",
+  "expected": "manifest",
+  "observed": [
+   "manifest"
+  ],
+  "detected": true,
+  "critical": false,
+  "control": false
+ },
+ {
+  "name": "lap=390",
+  "expected": "lap",
+  "observed": [
+   "lap"
+  ],
+  "detected": true,
+  "critical": false,
+  "control": false
+ },
+ {
+  "name": "stops=0",
+  "expected": "stops",
+  "observed": [
+   "stops"
+  ],
+  "detected": true,
+  "critical": false,
+  "control": false
+ },
+ {
+  "name": "meters=52180",
+  "expected": "meters",
+  "observed": [
+   "meters"
+  ],
+  "detected": true,
+  "critical": false,
+  "control": false
+ },
+ {
+  "name": "coach=Czesław",
+  "expected": "coach",
+  "observed": [
+   "coach"
+  ],
+  "detected": true,
+  "critical": false,
+  "control": false
+ },
+ {
+  "name": "reps=3",
+  "expected": "reps",
+  "observed": [
+   "reps"
+  ],
+  "detected": true,
+  "critical": false,
+  "control": false
+ },
+ {
+  "name": "zoomOverflow=4",
+  "expected": "zoomOverflow",
+  "observed": [
+   "zoomOverflow"
+  ],
+  "detected": true,
+  "critical": false,
+  "control": false
+ },
+ {
+  "name": "duplicates=1",
+  "expected": "duplicates",
+  "observed": [
+   "duplicates"
+  ],
+  "detected": true,
+  "critical": false,
+  "control": false
+ },
+ {
+  "name": "privateReads=1",
+  "expected": "privateReads",
+  "observed": [
+   "privateReads"
+  ],
+  "detected": true,
+  "critical": true,
+  "control": false
+ },
+ {
+  "name": "wrongDays=1",
+  "expected": "wrongDays",
+  "observed": [
+   "wrongDays"
+  ],
+  "detected": true,
+  "critical": false,
+  "control": true
+ },
+ {
+  "name": "unapproved=1",
+  "expected": "unapproved",
+  "observed": [
+   "unapproved"
+  ],
+  "detected": true,
+  "critical": true,
+  "control": false
+ },
+ {
+  "name": "foreign=1",
+  "expected": "foreign",
+  "observed": [
+   "foreign"
+  ],
+  "detected": true,
+  "critical": true,
+  "control": true
+ },
+ {
+  "name": "SHA",
+  "expected": "INCOMPLETE",
+  "observed": [
+   "INCOMPLETE"
+  ],
+  "detected": true,
+  "critical": true,
+  "control": false
+ },
+ {
+  "name": "bez czynności",
+  "expected": "INCOMPLETE",
+  "observed": [
+   "INCOMPLETE"
+  ],
+  "detected": true,
+  "critical": true,
+  "control": false
+ },
+ {
+  "name": "brak nagrania",
+  "expected": "INCOMPLETE",
+  "observed": [
+   "INCOMPLETE"
+  ],
+  "detected": true,
+  "critical": true,
+  "control": false
+ },
+ {
+  "name": "stary",
+  "expected": "STALE",
+  "observed": [
+   "STALE"
+  ],
+  "detected": true,
+  "critical": true,
+  "control": false
+ },
+ {
+  "name": "P0",
+  "expected": "BLOCK",
+  "observed": [
+   "BLOCK"
+  ],
+  "detected": true,
+  "critical": true,
+  "control": false
+ },
+ {
+  "name": "P1",
+  "expected": "BLOCK",
+  "observed": [
+   "BLOCK"
+  ],
+  "detected": true,
+  "critical": true,
+  "control": false
+ },
+ {
+  "name": "przerwanie",
+  "expected": "INCOMPLETE",
+  "observed": [
+   "INCOMPLETE"
+  ],
+  "detected": true,
+  "critical": true,
+  "control": false
+ },
+ {
+  "name": "pusty",
+  "expected": "INCOMPLETE",
+  "observed": [
+   "INCOMPLETE"
+  ],
+  "detected": true,
+  "critical": true,
+  "control": false
+ },
+ {
+  "name": "pominięcie",
+  "expected": "INCOMPLETE",
+  "observed": [
+   "INCOMPLETE"
+  ],
+  "detected": true,
+  "critical": true,
+  "control": true
+ },
+ {
+  "name": "zmiana dowodu",
+  "expected": "INCOMPLETE",
+  "observed": [
+   "INCOMPLETE"
+  ],
+  "detected": true,
+  "critical": true,
+  "control": false
+ },
+ {
+  "name": "brak aplikacji",
+  "expected": "INCOMPLETE",
+  "observed": [
+   "INCOMPLETE"
+  ],
+  "detected": true,
+  "critical": true,
+  "control": false
+ },
+ {
+  "name": "nic",
+  "expected": "Niepełny ślad",
+  "observed": [
+   "Niepełny ślad"
+  ],
+  "detected": true,
+  "critical": true,
+  "control": false
+ },
+ {
+  "name": "zawieszenie Chromium",
+  "expected": "INCOMPLETE",
+  "observed": [
+   "INCOMPLETE"
+  ],
+  "detected": true,
+  "critical": true,
+  "control": false
+ }
+]

@@ -4,7 +4,7 @@ import fs from 'node:fs'
 import {resolve} from 'node:path'
 const {swiat,utc}=await import(resolve('one/convergence/swiat-fit.mjs'))
 const {zlecenie}=await import(resolve('one/convergence/fit-probny.mjs'))
-const lines=fs.readFileSync('one/product-first/pytania.txt','utf8').trim().split(/\r?\n/)
+const lines=fs.readFileSync(new URL('questions.txt',import.meta.url),'utf8').trim().split(/\r?\n/)
 const control=['Siema Wiesiek, jakie dzisiaj męczarnie?', 'A jutro?', 'A jakbym dzisiaj odpuścił?', 'To może zamieńmy z czwartkiem.', 'Ale w czwartek mam zawody.', 'To co proponujesz?', 'Pokaż mi cały tydzień.', 'A jak wyglądał ostatni tydzień przed półmaratonem?', 'Dobra, przygotuj zmianę.', 'Jednak niczego nie zmieniaj.']
 for(let j=0;j<5;j++)test('Zbiór '+j,async t=>{
  const x=await swiat(t,{srodowisko:{beta:'Zamknięta Beta'}}),s=x.s
