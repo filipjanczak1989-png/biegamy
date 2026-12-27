@@ -367,9 +367,10 @@ export async function rozpoznajDzialanie(tekst,daj,{rola,cel=null,dzis,kanon=nul
 
 // Odpowiedź na pytanie Wiesława dokańcza jego poprzednią prośbę: „Dodaj spokojny bieg 5 km”, „potrzebuję jeszcze: dzień”, „w piątek”.
 // Dokańcza tylko krótkie zdanie, które niesie dzień, godzinę, liczbę albo rodzaj treningu. Nowe pytanie i nowa prośba znaczą to, co mówią.
+// „A na piątek?” też jest odpowiedzią: propozycja mówi od razu, co w piątek stoi w planie.
 const NOWE=/^(?:(?:a|to|no|dobra|ok) )*(?:dodaj|dopisz|wpisz|zaplanuj|zlec|przesun|przeloz|przenies|skroc|wydluz|usun|skasuj|odwolaj|zamien|zmien|ustaw|zapisz|zarezerwuj|anuluj|cofnij|nie|niewazne|zostaw|pokaz|powiedz|podsumuj|przypomnij)\b|\b(?:co|kiedy|ile|jak\w*|czy|ktor\w+|gdzie|kto|dlaczego|czemu)\b/
 const NIESIE=new RegExp('\\d|\\b(?:jutr|pojutrz|dzis|weekend|tydzien|tygodn|polowe|poltorej|godzin|niedziel|poniedzial|wtor|srod|czwart|piat|sobot|sobocie)|'+MIESIAC)
-export const dokancza=t=>{const k=t.trim();return k.split(' ').length<=8&&!/\?/.test(k)&&!NOWE.test(k)&&(NIESIE.test(k)||rodzajZ(k)!==null)}
+export const dokancza=t=>{const k=t.trim();return k.split(' ').length<=8&&!NOWE.test(k)&&(NIESIE.test(k)||rodzajZ(k)!==null)}
 const BEZ_RODZAJU=/\b(?:interwal\w*|rytm\w*|(?:dlug|spokojn|ciagl)\w*(?: bieg\w*)?|bieg\w* ciagl\w*|wybiegani\w*|rozbiegani\w*|progresj\w*|podbieg\w*|fartlek\w*|trucht\w*|silow\w*|rower\w*|mobiln\w*|i|oraz)\b/g
 const bezDnia=t=>t.replace(new RegExp('\\b(?:(?:w|we|z|ze|od|do) )?(?:20\\d{2}-\\d{2}-\\d{2}|\\d{1,2}\\.? '+MIESIAC+'(?: 20\\d{2})?|\\d{1,2}\\.\\d{1,2}(?![\\d.]| ?km)|'+MIESIAC+'|pojutrz\\w*|jutr\\w*|dzis\\w*|niedziel\\w*|poniedzial\\w*|wtor\\w*|srod(?:[aey]|zie|ow\\w*)\\b|czwart(?:ek|k\\w+)|piat(?:ek|ku|kiem|ki|kow\\w*)\\b|sob(?:ot\\w+|ocie))','g'),' ')
 // prosba: {kanon, oryginal, tekst pytania, skad: pytanie dotyczyło dnia, z którego przenosimy, dwaDni}. sprawdz: rozpoznajDzialanie na gotowym zdaniu. Zwraca zdanie, z którego powstaje propozycja albo następne pytanie, a gdy nic nie pasuje, null.
@@ -378,7 +379,7 @@ export async function dokoncz(prosba,t,slowa,dzis,sprawdz){
   // „10” po pytaniu o kilometry to 10 km, a „w sobotę” po pytaniu, na jaki dzień, to „na sobotę”.
   // Gdy Wiesław pytał, czy chodzi o niedzielę, czy o sobotę, nazwa dnia znaczy jeden z tych dwóch dni.
   const wybrany=prosba.dwaDni&&!daty(t,dzis).length?prosba.dwaDni.find(d=>nrDnia(d)===DNI.find(([r])=>new RegExp('\\b'+r).test(t))?.[1]):null
-  const liczba=wybrany??(/^(?:(?:do|na|o) )?\d{1,3}(?:[.,]\d+)?$/.test(t.trim())?t.trim()+' km':t),dzien=wybrany??t.trim().replace(/^(?:na|w|we|z|ze) /,''),jest=dataZTekstu(liczba,dzis)!==null
+  const liczba=wybrany??(/^(?:(?:do|na|o) )?\d{1,3}(?:[.,]\d+)?$/.test(t.trim())?t.trim()+' km':t),dzien=wybrany??t.trim().replace(/^(?:(?:a|to|no|dobra|ok) )*(?:na|w|we|z|ze) /,''),jest=dataZTekstu(liczba,dzis)!==null
   const [skad,dokad]=/\b(?:przesun|przeloz|przenies)/.test(prosba.kanon)?skadDokad(prosba.kanon,dzis):[]
   const l=skad===undefined?[prosba.kanon+' '+liczba,...(jest?[bezDnia(prosba.kanon)+' '+liczba]:rodzajZ(t)?[prosba.kanon.replace(BEZ_RODZAJU,' ')+' '+t]:[])]:prosba.skad&&dokad!==undefined?[bezDnia(skad)+(jest?' z ':' ')+dzien+' na '+dokad]:[skad+' na '+dzien]
   let pyta=null

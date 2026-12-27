@@ -237,7 +237,6 @@ const lista=[
   ["czeslaw/silnik.mjs","const prosba=osobiste&&","const prosba=",DO],
   ["czeslaw/silnik.mjs","(czeka||dalejOTejOsobie(mowa))","dalejOTejOsobie(mowa)",DO],
   ["czeslaw/silnik.mjs","tekst:!czeka&&pytanie.replace(","tekst:pytanie.replace(",DO],
-  ["czeslaw/silnik.mjs","&&!/\\?/.test(mowa)?await dokoncz(","&&true?await dokoncz(",DO],
   ["czeslaw/rozmowa.mjs","|\\d{1,2} (?:stycznia|lutego","|X\\d{1,2} (?:stycznia|lutego",WA]
 ]
 // Poza listą: „powierzchnia==='one'” przy karcie w czeslaw-most.mjs. Przymiarka i tak powstaje tylko w tym oknie, więc to druga linia, której sama próba nie rozróżni.

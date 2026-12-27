@@ -30,7 +30,7 @@ test('odpowiedź na pytanie Wiesława dokańcza prośbę, także w kilku krokach
     ['Dodać do Twojego planu: Spokojny bieg, 8 km, 2027-01-02.','Dodaj spokojny bieg 8 km w sobotę 3 stycznia','w sobotę'],['Dodać do Twojego planu: Spokojny bieg, 8 km, 2027-01-03.','Dodaj spokojny bieg 8 km w sobotę 3 stycznia','niedziela'],
     ['Skrócić w Twoim planie: Długi bieg z 2026-12-27, z 18 km do 10 km.','Skróć długi bieg','do 10 km'],['Skrócić w Twoim planie: Długi bieg z 2027-01-03, z 20 km do 10 km.','Skróć długi bieg 31 lutego do 10 km','3 stycznia'],
     ['Skrócić w Twoim planie: Długi bieg z 2027-01-03, z 20 km do 10 km.','Skróć drugi długi bieg do 10 km','3.01'],['Usunąć z własnego planu: Interwały z 2026-12-24.','Usuń trening','jutrzejszy'],
-    ['Przesunąć trening Spokojny bieg z 2026-12-23 na 2026-12-26.','Przesuń dzisiejszy trening','na sobotę'],['Przesunąć trening Spokojny bieg z 2026-12-23 na 2026-12-28.','Przesuń dzisiejszy trening','28.12'],
+    ['Przesunąć trening Spokojny bieg z 2026-12-23 na 2026-12-26.','Przesuń dzisiejszy trening','na sobotę'],['Przesunąć trening Spokojny bieg z 2026-12-23 na 2026-12-28.','Przesuń dzisiejszy trening','28.12'],['Przesunąć trening Interwały z 2026-12-24 na 2026-12-25.','Przełóż mi jutrzejszy trening.','A na piątek?'],['Dodać do Twojego planu: Spokojny bieg, 5 km, 2026-12-25.','Dodaj spokojny bieg 5 km','W piątek?'],
     ['Przesunąć trening Długi bieg z 2026-12-27 na 2026-12-24.','Przesuń długi bieg','na jutro'],['Zamienić dniami w Twoim planie: Długi bieg z 2026-12-27 i Interwały z 2026-12-24.','Zamień długi bieg','z jutrzejszym'],
     ['Usunąć z własnego planu: Długi bieg z 2026-12-27.','Usuń długi bieg i interwały','długi bieg'],['Skrócić w Twoim planie: Rytmy z 2026-12-29, z 9 km do 6 km.','Skróć rytmy i długi bieg do 6 km','rytmy'],
     ['Przesunąć trening Rytmy z 2026-12-29 na 2026-12-26.','Przesuń trening z 31.02 na sobotę','z wtorku'],['Zamienić dniami w Twoim planie: Rytmy z 2026-12-29 i Interwały z 2026-12-24.','Zamień wtorek','z czwartkiem'],
@@ -41,7 +41,7 @@ test('odpowiedź na pytanie Wiesława dokańcza prośbę, także w kilku krokach
 
 test('nowe pytanie, nowa prośba, objaw i zwykłe słowo po pytaniu Wiesława znaczą to, co mówią; prośba czeka tylko na jedną wiadomość',async t=>{
   const {rozmowa}=await pokoj(t),prosba='Dodaj spokojny bieg 5 km'
-  for(const [wzor,...l] of [[/^Jutro w planie: Interwały/,prosba,'A co mam jutro?'],[/^Jutro w planie: Interwały/,prosba,'co mam jutro'],[/^W piątek nie masz treningu w planie/,prosba,'W piątek?'],[/112|lekarz/i,prosba,'Boli mnie w klatce'],[/^(?!.*Dodać do Twojego planu)/,prosba,'nie, zostaw'],[/^(?!.*Dodać do Twojego planu)/,prosba,'dzięki'],
+  for(const [wzor,...l] of [[/^Jutro w planie: Interwały/,prosba,'A co mam jutro?'],[/^Jutro w planie: Interwały/,prosba,'co mam jutro'],[/112|lekarz/i,prosba,'Boli mnie w klatce'],[/^(?!.*Dodać do Twojego planu)/,prosba,'nie, zostaw'],[/^(?!.*Dodać do Twojego planu)/,prosba,'dzięki'],
     [/^W piątek nie masz treningu w planie/,prosba,'Jaki mam cel tygodnia?','w piątek'],[/^W piątek nie masz treningu w planie/,prosba,'28.12','w piątek']]){
     const o=await rozmowa(...l)
     assert.equal(o.propozycja,undefined,l.join(' → '))
