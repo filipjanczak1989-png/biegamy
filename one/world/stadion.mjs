@@ -224,6 +224,7 @@ export function zawody({$,widok,fx,mow,cisza,wyslij,canvas,one,gra,odswiez,doste
    const id={ArrowLeft:'athLeft',ArrowRight:'athRight',ArrowUp:'athPlus',ArrowDown:'athMinus',Escape:'athStop',KeyP:'athPause'}[e.code]
    if(id){e.preventDefault();$(id).click()}
  })
+ window.addEventListener('pagehide',()=>{pauza('Pauza');petla.stop()})
  window.addEventListener('blur',()=>pauza('Pauza'))
  document.addEventListener('visibilitychange',()=>{if(document.hidden)pauza('Pauza')})
  canvas.addEventListener('webglcontextlost',()=>pauza('Brak obrazu'))

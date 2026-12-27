@@ -395,12 +395,28 @@ try{
   await foto('world-bieg','Wróć do tygodnia')
   sessionId=graId
   const pauza=()=>ramka("document.querySelector('#pauza').click()")
-  await pauza()
-  const przed=await odczyt()
-  await ramka("window.rafPauzy=0;window.rafWorld=window.requestAnimationFrame;window.requestAnimationFrame=f=>{window.rafPauzy++;return window.rafWorld(f)};true")
-  await czekaj(550)
-  assert.equal(await ramka("window.requestAnimationFrame=window.rafWorld;window.rafPauzy"),0)
-  assert.equal(await odczyt(),przed)
+  // Zdjęcie i odczyt CDP mogą zająć ponad 500 ms. Przycisk jest przełącznikiem.
+  // Ustal stan i zatrzymaj w tym samym zadaniu. Nie wznawiaj pauzy bezpieczeństwa.
+  const sprawdzPostoj=async()=>{
+    const przyczyna=await ramka(`(()=>{
+      const c=document.querySelector('canvas'),p=document.querySelector('#pauza')
+      const powod=c.dataset.pauza
+      if(!powod)p.click()
+      if(!c.dataset.pauza||p.textContent!=='Wznów')throw Error('World nie stoi')
+      window.rafPauzy=0
+      window.rafWorld=window.requestAnimationFrame
+      window.requestAnimationFrame=f=>{window.rafPauzy++;return window.rafWorld(f)}
+      return c.dataset.pauza
+    })()`)
+    const m=await odczyt()
+    await czekaj(550)
+    const raf=await ramka("window.requestAnimationFrame=window.rafWorld;window.rafPauzy")
+    console.log({przyczyna,raf,m})
+    assert.equal(raf,0)
+    assert.equal(await odczyt(),m)
+    return m
+  }
+  const przed=await sprawdzPostoj()
   await pauza()
   // Po wznowieniu bieg rusza. Gdy klatka trwa ponad 500 ms, gra sama staje i czeka na człowieka, więc próba naciska wtedy „Wznów”, jak on.
   // Przy każdym odczycie notuje dystans i powód pauzy, żeby porażka mówiła, czy stanęła gra, czy obraz (GC-11 z niezależnego odbioru).
@@ -433,7 +449,7 @@ try{
   await ramka("(()=>{const raf=window.requestAnimationFrame;window.requestAnimationFrame=fn=>{window.requestAnimationFrame=raf;return setTimeout(()=>raf(fn),650)}})()")
   const powod="document.querySelector('canvas').dataset.pauza"
   await oczekuj(powod+"==='klatka'")
-  const przedAwaria=await odczyt()
+  const przedAwaria=await sprawdzPostoj()
   const opoznienie=await ramka("Number(document.querySelector('canvas').dataset.opoznienie)")
   assert.ok(opoznienie>500)
   const diagnostykaKlatki=await ramka("JSON.parse(document.querySelector('canvas').dataset.pomiar)")
