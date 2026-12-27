@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 function modul(nazwa,hash){
- const b=readFileSync(new URL('../../../mobile-ffaa4a8f/one/'+nazwa,import.meta.url))
+ const b=readFileSync(new URL('../../../pf-glos-do-integracji/one/'+nazwa,import.meta.url))
  if(createHash('sha256').update(b).digest('hex')!==hash)throw Error('Zmieniony adapter głosu')
  return b.toString().replace(/^import .*$/gm,'').replace(/^export /gm,'')
 }

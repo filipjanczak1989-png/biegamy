@@ -15,8 +15,8 @@ function widok(s){
   const hpl=s.hpl.live
   $('produkt').hidden=hpl||s.mirror||s.gc.live||s.czat||s.flagship||s.wspolne.dziala
   $('produkt-kasia').hidden=$('produkt').hidden||s.produkt.live
-  $('produkt').textContent=s.produkt.live?'Wróć do Product First':'🟠 BIEGAMY — PRODUCT FIRST'
-  $('produkt-stan').textContent='Director · dane syntetyczne · '+s.produkt.sha.slice(0,8)+(s.produkt.klient?.dzien?' · Układ dnia sprawdzony':' · lokalne wydanie testowe')
+  $('produkt').textContent=s.produkt.live?'Wróć do Director II':'🟠 URUCHOM BIEGAMY ONE — DIRECTOR II'
+  $('produkt-stan').textContent='Director II · '+s.produkt.sha.slice(0,8)+' · 27.12.2026 · dane syntetyczne · '+(s.produkt.live?'serwer działa':'serwer wyłączony')+' · '+(s.produkt.klient?.pl?'lokalny głos PL dostępny':'głos PL do sprawdzenia')+' · '+(s.produkt.klient?.pakiet==='available'?'pakiet PL gotowy, mikrofon na żądanie':s.produkt.klient?.pakiet==='downloadable'?'mikrofon wymaga pobrania pakietu PL':'mikrofon niezweryfikowany')+' · telefony niedostępne'
   rev=s.rev
   {
   const o=s.operator, live=s.wspolne.dziala, lista=$('wybor-lab')
@@ -66,7 +66,7 @@ function widok(s){
   }
   lista.onchange()
   }
-  $('wspolne').textContent=s.wspolne.dziala?'Wróć do BiegaMy One ↗':'🟠 URUCHOM BIEGAMY ONE'
+  $('wspolne').textContent=s.wspolne.dziala?'Wróć do BiegaMy One ↗':'Poprzednie wydanie One'
   $('info-wspolne').textContent='Studio, ludzie i dziesięć tygodni historii. Dane zmyślone · wydanie '+s.wspolne.sha.slice(0,8)+(s.wspolne.dziala?(s.wspolne.zegarek?' · symulator zegarka':' · bez symulatora zegarka'):'')
   $('info-wspolne').title=s.wspolne.sha
   $('wejscia').hidden=hpl||s.mirror||s.gc.live||s.czat||s.wspolne.dziala||s.flagship
