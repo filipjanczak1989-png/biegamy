@@ -252,9 +252,12 @@ function azymut(m){
     kolory.push(0x295a76,0x1b2537)
   }
   if(miasto)kolory.fill(0x424652)
-  const krokTerenu=stadion?.5:2
-  for(let m=0;m<(stadion?400:petla);m+=krokTerenu){
-    if(m%64===0)yield
+  // Na prostej wszystkie tory są współliniowe. Zachowaj gęstą siatkę na łukach.
+  for(let m=0,krokTerenu;m<(stadion?400:petla);m+=krokTerenu){
+    krokTerenu=stadion?(m%200>=B?Math.min(4,200-m%200):.5):2
+    if(m%64<krokTerenu)yield
+    // Ten sam ciąg pseudolosowy dla wyposażenia i widowni.
+    if(stadion)for(let k=.5;k<krokTerenu;k+=.5)for(let i=1;i<pasy.length;i++)los()
     for(let i=1;i<pasy.length;i++){
       const a=pasy[i-1],b=pasy[i]
       pas(grunt(m,a),grunt(m,b),grunt(m+krokTerenu,a),grunt(m+krokTerenu,b),(stadion?kolory[i-1]:trasa.id==='morze'&&i<5?0xffdb94:trasa.id==='gory'&&(i<4||i>10)?0x687078:iten?(i>=4&&i<=10?0xbd4d2a:i<4?0xbf8e42:0x949344):i>=6&&i<=8?trasa.kolor:kolory[i-1]),stadion?.045:a>3?.3:.03)
@@ -675,6 +678,7 @@ function azymut(m){
         p.setMatrixAt(j,macierz)
         p.setColorAt(j,kolor)
       })
+      p.matrixAutoUpdate=false
       p.computeBoundingSphere()
       grupa.add(p)
       paczki.push({p,m:k*25+12.5,poziom})
