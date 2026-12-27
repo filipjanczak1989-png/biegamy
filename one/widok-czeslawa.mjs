@@ -185,6 +185,10 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
         const temat=t.toLocaleLowerCase('pl')
         if(/plan|dzis|dziś|jutr|tygod|weekend|biegam/.test(temat))przycisk(odpowiedz,'Otwórz plan i wykonanie',()=>idz('Plan i wykonanie'))
         else if(/wczoraj|ostatni|podsumuj bieg|jak mi posz/.test(temat))przycisk(odpowiedz,'Przejdź do dziennika',()=>idz('Dziennik treningów'))
+        else if(root.pf&&/nie rozumiem|nie wiem, (o co|co masz)|doprecyzuj|nie potrafię odpowiedzieć/i.test(w.tresc)){
+          przycisk(odpowiedz,'Sprawdź plan',()=>idz('Plan i wykonanie'))
+          przycisk(odpowiedz,'Zobacz treningi',()=>idz('Dziennik treningów'))
+        }
       }
       // Odpowiedź przygotowała propozycję: lista pod rozmową pokazuje ją od razu, z przyciskami decyzji.
       if(w.propozycja||w.odrzucono||zgubiona)pokazPropozycje((await api('czeslawPropozycje',{})).propozycje)
@@ -390,10 +394,24 @@ export async function widokCzeslawa(miejsce,{root,el,przycisk,api,doWorld,doDnia
     zacheta.remove()
     const opcje=el(czat,'details','','pf-more')
     el(opcje,'summary','Ustawienia rozmowy i prywatność')
+    const przejscia=root.querySelector(':scope>.pf-links')
+    if(przejscia)opcje.append(przejscia)
     opcje.append(stopka)
     for(const x of okno.querySelectorAll('.wi-styl,.wi-pamiec,.cz-pamiec'))opcje.append(x)
     const glos=globalThis.BM_GLOS_LOKALNY
-    if(glos?.zamontuj)glos.zamontuj({miejsce:el(pisz,'div'),pole,rozmowa,signal:root.pf.signal})
+    if(glos?.zamontuj){
+      const miejsce=el(pisz,'div'),status=el(miejsce,'span')
+      status.setAttribute('role','status')
+      const stany=new Map([['slucham','Słucham…'],['przetwarzam','Przetwarzam…'],['odpowiadam','Odpowiadam…'],['przerwano','Przerwano'],['brak-glosu','Brak dostępnego głosu'],['brak-uprawnienia','Brak uprawnienia do mikrofonu']])
+      const ustawStan=s=>{status.textContent=stany.get(s)??''}
+      const zycie=new AbortController()
+      const obserwator=new MutationObserver(()=>{if(!miejsce.isConnected)zycie.abort()})
+      obserwator.observe(root,{childList:true,subtree:true})
+      zycie.signal.addEventListener('abort',()=>obserwator.disconnect(),{once:true})
+      root.pf.signal.addEventListener('abort',()=>zycie.abort(),{once:true,signal:zycie.signal})
+      try{await glos.zamontuj({miejsce,pole,rozmowa,signal:zycie.signal,ustawStan})}
+      catch{zycie.abort();miejsce.replaceChildren();el(opcje,'p','Głos niedostępny. Możesz pisać.')}
+    }else el(opcje,'p','Głos niedostępny na tym urządzeniu. Możesz pisać.')
   }
   if(pytanie)await pytaj(pytanie)
 }

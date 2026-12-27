@@ -57,7 +57,7 @@ export function wpisReczny(d,wersja,{el,przycisk,api,odswiez,idz,poZapisie}){
     for(const utc of chwile){
       const etykieta=chwile.length===1?'Zapisz bieg ręczny':'Zapisz · czas '+(utc===chwile[0]?'letni':'zimowy')
       const zapisz=async osobny=>{
-        if(utc+czasBiegu*1000>Date.now())return 'Nie można zapisać biegu, który jeszcze się nie zakończył.'
+        if(utc+czasBiegu*1000>(Number(document.documentElement.dataset.director)||Date.now()))return 'Nie można zapisać biegu, który jeszcze się nie zakończył.'
         try{
           const ui=nagrody.checked?await import('./miasto/gablota.mjs').catch(()=>null):null
           const przed=ui&&await ui.ocena(api).catch(()=>null)
@@ -85,6 +85,8 @@ export function wpisReczny(d,wersja,{el,przycisk,api,odswiez,idz,poZapisie}){
             const d=el(dom,'details','','pf-more')
             el(d,'summary','Twoje medale i Miasto Dobra')
             if(api.soul)await (await import('./miasto/kronika.mjs')).powrot(el(d,'section','','so-karta'),api.soul,raport.biegId).catch(()=>{})
+            const ocena=d.querySelector(".odczucia")?.parentElement
+            if(ocena){ocena.classList.add("pf-ocena");dom.querySelector(".pf-grid")?.after(ocena)}
             await ui.wynik(d,raport).catch(()=>{})
             scrollTo(0,0)
             return 'Bieg zapisany. Sprawdź wynik i medale.'

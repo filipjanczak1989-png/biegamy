@@ -61,14 +61,21 @@ export function start({root,nav,pokaz,api,wykonaj,przycisk,sekcja,signal,doJa}){
      else if(okno.querySelector('[aria-live] button'))okno.scrollTop=okno.scrollHeight
    })
    if(status)zmiany.observe(status,{childList:true,subtree:true})
-   const zamknij=()=>{signal.removeEventListener('abort',zamknij);zmiany.disconnect();okno.remove()}
+   let zmiana=false
+   const przedWyjsciem=e=>{if(zmiana&&okno.open){e.preventDefault();e.returnValue=true}}
+   addEventListener('beforeunload',przedWyjsciem,{signal})
+   const zamknij=()=>{removeEventListener('beforeunload',przedWyjsciem);signal.removeEventListener('abort',zamknij);zmiany.disconnect();okno.remove()}
    okno.onclose=zamknij
    signal.addEventListener('abort',zamknij,{once:true})
    const r=el(okno,'div','','pf-row')
    el(r,'h2','Dodaj aktywność')
-   btn(r,'Zamknij',()=>okno.close())
+   okno.addEventListener('input',()=>{zmiana=true})
+   const zamknac=()=>!zmiana||confirm('Porzucić niezapisany trening? Wybierz Anuluj, aby wrócić do wpisu.')
+   okno.oncancel=e=>{if(!zamknac())e.preventDefault()}
+   btn(r,'Zamknij',()=>{if(zamknac())okno.close()})
    const opcje=el(okno,'div','','pf-links')
    const inne=(tytul,sel)=>btn(opcje,tytul,async()=>{
+     if(!zamknac())return
      okno.close();await idz(HIST)
      const x=root.querySelector(sel)
      if(x){
@@ -93,6 +100,30 @@ export function start({root,nav,pokaz,api,wykonaj,przycisk,sekcja,signal,doJa}){
    okno.querySelector('details').open=true
    const dataBiegu=okno.querySelector('input[type=date]')
    dataBiegu.value=data||dzien
+   const czasStartu=okno.querySelector('input[type=time]')
+   const [,czasBiegu,sekundy]=okno.querySelectorAll('input[type=number]')
+   let zmienionoGodzine=false
+   czasStartu.oninput=()=>{zmienionoGodzine=true}
+   const poczatek=()=>{
+     if(zmienionoGodzine)return
+     if(dataBiegu.value!==dzien){czasStartu.value='';return}
+     const teraz=new Date(Number(document.documentElement.dataset.director)||Date.now()).toLocaleTimeString('pl-PL',{timeZone:'Europe/Warsaw',hour:'2-digit',minute:'2-digit'})
+     const [h,m]=teraz.split(':').map(Number),min=h*60+m-Math.ceil(Number(czasBiegu.value)+Number(sekundy.value)/60)
+     czasStartu.value=min<0?'':String(Math.floor(min/60)).padStart(2,'0')+':'+String(min%60).padStart(2,'0')
+   }
+   for(const pole of [czasBiegu,sekundy,dataBiegu])pole.addEventListener('input',poczatek)
+   poczatek()
+   czasStartu.parentElement.append(' · sprawdź godzinę')
+   const rzad=okno.querySelector('.reczny .wiersz')
+   const dodatki=rozwin(rzad,'Sekundy i rodzaj biegu')
+   dodatki.append(sekundy.parentElement,rzad.querySelector('select').parentElement)
+   rzad.insertBefore(dodatki,rzad.querySelector('button'))
+   okno.querySelector('input[data-pole=dystans]').autofocus=true
+   const ulica=okno.querySelector('.reczny>button')
+   if(ulica)ulica.addEventListener('click',e=>{
+     if(!zamknac()){e.stopImmediatePropagation();return}
+     okno.close()
+   },true)
    okno.showModal()
  }
  root.pf={idz,dodaj,signal}
@@ -149,10 +180,14 @@ export function start({root,nav,pokaz,api,wykonaj,przycisk,sekcja,signal,doJa}){
    linki(widok,['Odznaki','Kronika','Profil sportowy','Cele'])
    narzedzia(widok,'Zdrowie, żywienie i sprzęt',['Ból i dyskomfort','Jedzenie','Dziennik żywieniowy','Sprzęt'])
    narzedzia(widok,'Konto i prywatność',['Profil','Mój start'])
+   const ustawienia=widok.lastElementChild
+   btn(widok.querySelector('.pf-links'),'Ustawienia',()=>{ustawienia.open=true;cel(ustawienia)})
    const zgoda=root.querySelector('.sig-dostep')
    if(zgoda)widok.lastChild.append(zgoda)
    const id=doSceny('Moja historia')
-   if(id){widok.children[1].after(scena);id.click()}
+   if(id){
+     widok.children[1].after(scena);id.click()
+   }
    else linki(widok,['Profil'])
  }else{
    const [tytul,opisDnia,akcja,n,wynik]=dzisiaj(centrum.dane)
@@ -160,9 +195,19 @@ export function start({root,nav,pokaz,api,wykonaj,przycisk,sekcja,signal,doJa}){
    el(gora,'h1',pora==='Wieczór'?'Dobry wieczór':'Dzień dobry')
    el(gora,'span',dzienPl(dzien))
    const grid=el(widok,'div','','pf-grid'),hero=el(grid,'section','','pf-hero')
-   el(hero,'small',wynik?'Wynik dnia':'Twój dzień')
+   el(hero,'small',wynik?'Wynik dnia':pora==='Wieczór'?'Na koniec dnia':'Twój dzień')
    el(hero,'h2',tytul);el(hero,'p',opisDnia)
    btn(hero,akcja,()=>idz(n),'pf-primary')
+   const {kolejny,jutro}=centrum.dane
+   const planJutra=kolejny?.jednostki.filter(j=>j.data===jutro)??[]
+   const jutroTekst=!kolejny?'Sprawdź plan':planJutra.length?planJutra.map(j=>j.stan==='odpoczynek'?'Odpoczynek':opis(j).split(' · ').slice(0,2).join(' · ')).join(' + '):'Bez planu'
+   const jutroBtn=btn(widok,'Jutro · '+jutroTekst+' →',()=>idz(PLAN,jutro),'pf-next')
+   if(pora==='Wieczór'||wynik)jutroBtn.classList.add('pf-evening')
+   const zaplanowany=centrum.dane.t?.jednostki.find(x=>x.data===dzien&&x.stan==='zaplanowany')
+   if(!wynik&&zaplanowany?.odcinki){
+     const etapy=centrum.querySelector('.sig-odcinki')
+     if(etapy){const d=rozwin(hero,'Etapy treningu');d.append(etapy.cloneNode(true))}
+   }
    const boczny=el(grid,'div','','pf-side')
    const brief=centrum.querySelector('.s4-brief')
    if(brief)boczny.append(brief)
@@ -181,7 +226,7 @@ export function start({root,nav,pokaz,api,wykonaj,przycisk,sekcja,signal,doJa}){
      el(b,'small','Ostatni trening · '+dzienPl(w.dzien))
      el(b,'b',[w.rodzaj||w.nazwa||w.grupa,w.metry?km(w.metry):'',w.czas?czas(w.czas):''].filter(Boolean).join(' · ')+' →')
    }else btn(dol,'Zobacz kalendarz',()=>idz(PLAN))
-   if(wynik&&w?.grupa==='bieg')btn(dol,'Udostępnij znajomym',()=>{root.pf.udostepnij=true;idz(LUDZIE)})
+   if(wynik&&w?.dzien===dzien&&w.grupa==='bieg')btn(dol,'Udostępnij znajomym',()=>{root.pf.udostepnij=true;idz(LUDZIE)})
    const nowe=centrum.querySelector('.sig-nowe')
    if(nowe)dol.append(nowe)
    const zawod=centrum.dane.st?.starty?.find(x=>x.dzien>dzien&&['plan','zapisany'].includes(x.stan))
@@ -192,6 +237,10 @@ export function start({root,nav,pokaz,api,wykonaj,przycisk,sekcja,signal,doJa}){
      const x=r.wpisy.find(w=>w.autor===r.kto&&!w.ukryty&&w.brawa)
      if(x)btn(dol,'Brawa za wpis · '+x.brawa,()=>{root.pf.wpis=x.id;idz(LUDZIE)})
    }).catch(()=>{})
+   const jezioro=centrum.querySelector('[data-drzwi=jezioro]')
+   const szybkie=el(widok,'div','','pf-links')
+   if(jezioro)btn(szybkie,['World',...[...jezioro.children[0].children].map(x=>x.textContent)].join(' · '),()=>jezioro.click())
+   if(dostepne('Miasto Dobra'))btn(szybkie,'Miasto Dobra',()=>idz('Miasto Dobra'))
    const z=centrum.querySelector('.s4-powrot')
    if(z)widok.prepend(z)
  }

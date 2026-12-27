@@ -134,3 +134,10 @@
 .pf .pf-add output{display:block;color:var(--tekst);font-weight:bold;overflow-wrap:anywhere}
 :root body main.pf .pf-add[open]{overscroll-behavior:contain}
 body:has(.pf-add[open]){overflow:hidden}
+.pf .pf-next{width:100%;text-align:left;padding:14px 20px;min-height:48px;border-radius:16px;background:var(--papier);color:var(--tekst);border:1px solid var(--linia)}
+.pf .pf-next:hover,.pf .pf-evening{border-color:var(--tekst)}
+.pf .pf-add .wiersz>.pf-more{grid-column:1/-1;margin:0}
+.pf .pf-add .wiersz>.pf-more summary{padding:10px 0}
+.pf .pf-view>.pf-ocena{padding:12px 20px;border:1px solid var(--linia);border-radius:16px;background:var(--papier)}
+.pf .pf-ocena summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+.pf .pf-ocena summary::after{content:" ↓";margin-left:10px}
