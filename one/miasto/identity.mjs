@@ -156,6 +156,7 @@ export async function otworz({scena,pas,api,port,idz}){
    }
   }
   if(!m.rekordy.length)t(a,'Gdy analiza One potwierdzi wynik, pojawi się tutaj.')
+  if(!krotko&&!m.lista.length)btn(a,'Otwórz dziennik treningów',()=>idz('Dziennik treningów'))
   if(!krotko){
    t(a,'Źródło · Analiza One. Klasy zawodów, treningu, bieżni i World są rozdzielone. One nie weryfikuje atestu trasy.')
    const s=el(a,'details');el(s,'summary','Dystanse bez wyniku lub bez obliczeń');t(s,dystanse.filter(x=>!m.rekordy.some(w=>w.dystans===x)).join(' • '))
@@ -256,13 +257,13 @@ export async function otworz({scena,pas,api,port,idz}){
  }
  function sciana(a){
   h(a,'Ściana chwały')
-  t(a,'Wybieraj kolejno medale na podium. Ostatnio przypięty jest pierwszy. Zapis wyłącza wizytówkę.')
+  if(m.medale.length)t(a,'Wybieraj kolejno medale na podium. Ostatnio przypięty jest pierwszy. Zapis wyłącza wizytówkę.')
   const l=wybrane(),g=box(a,'grid')
   l.forEach((w,i)=>{
    const b=medal(g,w)
    akcja(b,i===0?'★ Ulubiony':'Na początek',()=>{p.sciana=[w,...l.filter(x=>x!==w)].slice(0,12).map(x=>x.b.id).join(',');return zapiszProfil()})
   })
-  if(!l.length)t(a,'Tu pojawią się przyznane medale BiegaMy.')
+  if(!l.length)t(a,'Tu pojawią się przyznane medale BiegaMy. W gablocie sprawdzisz warunki zdobycia pierwszego medalu.')
   btn(a,'Pełna gablota',()=>idz('Odznaki'))
   h(a,'Medale fizyczne · własne wpisy');dodaj(a,true)
   for(const x of m.os.filter(x=>x.rodzaj==='Fizyczny medal'))wpis(a,x)
