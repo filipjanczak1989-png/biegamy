@@ -3,7 +3,7 @@ import {readFileSync} from 'node:fs'
 import {zatwierdzone,sprawdz,zgodne} from './kontrakt.mjs'
 const hash=b=>createHash('sha256').update(b).digest('hex')
 const czytaj=f=>readFileSync(new URL(f,import.meta.url),'utf8')
-export function mobilne(plik,{pliki,tresc,publicznie,app,katalog}){
+export function mobilne(plik,{pliki,skladnik,moduly,tresc,publicznie,app,katalog}){
   const m=zatwierdzone(JSON.parse(readFileSync(plik,'utf8')))
   const raw=new Map()
   for(const [url,f] of pliki)if(/\.(css|mjs)$/.test(url))raw.set(url,tresc(f).toString())
@@ -15,11 +15,20 @@ export function mobilne(plik,{pliki,tresc,publicznie,app,katalog}){
   for(const f of ['mobile.mjs','kontrakt.mjs','mobile.css'])raw.set('/'+f,czytaj(f))
   raw.set('/katalog.js',katalog+'\nexport {BADGES as odznaki}\n')
   for(const [f,v] of raw)if(!v)throw Error('Brak pliku '+f)
+  // Te trzy zasoby składa One po weryfikacji własnych sum. Przy pobraniu nadal
+  // przechodzą przez ten sam moduł i jego politykę dostępu.
+  for(const url of ['/postac/rysunek.css','/postac/rysunek.html','/postac/portret.mjs']){
+    if(moduly.adres(url))continue
+    skladnik({method:'GET',url,socket:{localPort:0},headers:{}},{
+      setHeader(){},writeHead(){throw Error('Brak składnika '+url)},end(v){raw.set(url,v.toString())}
+    })
+  }
+  for(const url of raw.keys())if(moduly.adres(url))raw.delete(url)
   const build=hash(JSON.stringify([m,app.plik('/wydanie').tresc,czytaj('serwer.mjs'),[...raw]]))
   const pref='/alpha/v/'+build
   const files={},zasoby=new Map()
   for(const [f,v] of raw){
-    const kod=f==='/kontrakt.mjs'?v:v.replace(/(["'\x60(])(\/[\w./-]+\.(?:mjs|js|css))(?=["'\x60)])/g,(all,q,url)=>raw.has(url)?q+pref+url:all)
+    const kod=f==='/kontrakt.mjs'||f.startsWith('/postac/')?v:v.replace(/(["'\x60(])(\/[\w./-]+\.(?:mjs|js|css|html))(?=["'\x60)])/g,(all,q,url)=>raw.has(url)?q+pref+url:all)
     files[f]=hash(kod)
     zasoby.set(pref+f,kod)
   }
@@ -46,6 +55,7 @@ export function mobilne(plik,{pliki,tresc,publicznie,app,katalog}){
     if(u==='/alpha/release')return wyslij('application/json',JSON.stringify(dane))
     if(u==='/aplikacja.webmanifest')return wyslij('application/manifest+json',manifest)
     if(u.startsWith('/alpha/v/')){
+      if(zasoby.has(u)&&u.startsWith(pref+'/postac/')){req.url=u.slice(pref.length);return false}
       if(zasoby.has(u))return wyslij(u.endsWith('.css')?'text/css':'text/javascript',zasoby.get(u))
       // Czcionki i obrazy z reguł względnych CSS wracają wyłącznie do jawnej listy.
       const f=u.slice(pref.length)

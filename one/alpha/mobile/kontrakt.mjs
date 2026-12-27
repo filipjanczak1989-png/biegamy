@@ -17,7 +17,7 @@ export function sprawdz(m,current){
   if(typeof m.build!=='string'||!hex.test(m.build)||!m.files||Array.isArray(m.files)||
     !['/panel.mjs','/styl.css','/mobile.mjs','/mobile.css','/kontrakt.mjs'].every(f=>Object.hasOwn(m.files,f))||
     Object.keys(m.files).length>600||
-    Object.entries(m.files).some(([p,h])=>!/^\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(?:css|mjs|js)$/.test(p)||typeof h!=='string'||!hex.test(h)))
+    Object.entries(m.files).some(([p,h])=>p!=='/postac/rysunek.html'&&!/^\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_-]+\.(?:css|mjs|js)$/.test(p)||typeof h!=='string'||!hex.test(h)))
     throw Error('Niepełny wykaz składników.')
   if(!zgodne(m,m.api))throw Error('Wydanie nie pasuje do API.')
   if(m.sequence<current.sequence||m.sequence===current.sequence&&m.build!==current.build)
@@ -33,7 +33,7 @@ export async function zweryfikuj(m,pobierz){
     while(lista.length){
       const [f,hash]=lista.pop()
       const r=await pobierz('/alpha/v/'+m.build+f)
-      if(r.status!==200||!r.headers.get('content-type')?.includes(f.endsWith('.css')?'text/css':'javascript'))throw Error('Brak składnika wydania.')
+      if(r.status!==200||!r.headers.get('content-type')?.includes(f.endsWith('.html')?'text/html':f.endsWith('.css')?'text/css':'javascript'))throw Error('Brak składnika wydania.')
       const digest=await crypto.subtle.digest('SHA-256',await r.arrayBuffer())
       if(Array.from(new Uint8Array(digest),n=>n.toString(16).padStart(2,'0')).join('')!==hash)
         throw Error('Pliki pochodzą z różnych wydań.')
