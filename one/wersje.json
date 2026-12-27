@@ -2,13 +2,13 @@
   "kalendarz.html": "f6d2229bcf6a9add732275c125e9486e87ca8964a5e223cb9ed2c8f9cb2e106f",
   "css/styl-biegamy.css": "ee45a46a5d5f9c634ace9c3a27ca326532a9abfa5641a477d7894b090bbba742",
   "logo_transparent.png": "688c3c9aa6011aa9f12aa07478dc8629bdacdfec74b53caf5c9a49c351d3cf09",
-  "world/index.html": "8b662c2c66fe746b5b7c4332a368dc4730308aaf9c66a013ad8b82352024609a",
-  "world/start.mjs": "3972e879519ad984836328a59efad5b4b9942bf316e2b1e28577a5af5c8fb1ba",
+  "world/index.html": "d5a12ad412c98ef09df8ce303ef9bb05d4842bc03efeba8f5cf8e9f9d2935128",
+  "world/start.mjs": "7964f2864003da83a9d3291c51c25ec6d912d658e9959891f011a99f29d8348a",
   "world/swiat.mjs": "db2dca4e4823f7674034bce3b9a5715ce11f9a59d1e78620e49817d3b4c64459",
   "world/postac.mjs": "663d1f63081e8d631394e63c8717437fd9ff620d619c21f291fc23b8c0eb389d",
-  "world/styl.css": "4540bf9de1a740a805891ab7bbc55e4e07f7b8c4c855f917c4a3fc7e552b5281",
+  "world/styl.css": "10d6b2ab965d211208bf0640da575f5d5902be0507faa74ea5701314e6b9265f",
   "world/portret.mjs": "93ebee17affdd70ae72be2351b2cde6fd0207297bb40eeb066743d784e57a827",
-  "world/gra.mjs": "f79384a07a6786beedff00f312ba33959da80dfc8e199ff065bbfca4690db7ab",
+  "world/gra.mjs": "2577cb78cc03acf7ed6878b5ee7ca368e7dfd1f22f5298247c5d8312e8c1d272",
   "world/trasy.mjs": "0a84dbc23331cb3d9bb25939ee3794f857e54a87c766879951d05632bfbbe883",
   "world/node_modules/three/build/three.module.js": "c8211c69345d2e9949dc7a8ac969380497aa0600a5a8ac6a459c8cd02dd9cb8a",
   "world/node_modules/three/build/three.core.js": "eb077d2417f61d3e6d9264c317cabc4ea35769ed6b0ab533067292a550784c20",
@@ -37,5 +37,8 @@
   "world/bieznia.mjs": "f257c6308239c0cfdb09c2ae03ca7c8c026620c370ea46b4a1a54ae2ada3ec9d",
   "world/lekko.mjs": "1b643febd7433c661ffa14b6e0c124b6311c04e1cdbcc0bf2e76007c06f1676f",
   "world/stadion.mjs": "abcd52be7d9485a635067d52eb39351a75d0e5959d1aad75fcf8a7dc58242fe0",
-  "world/obiekt.mjs": "6db30cbe12fa35ead035291f5785910b831fce3c9b79bc3e75903cb57c9a0839"
+  "world/obiekt.mjs": "6db30cbe12fa35ead035291f5785910b831fce3c9b79bc3e75903cb57c9a0839",
+  "one/studio/fitness.mjs": "a24249550678dec27561605c98dd0d276d56366ab4de82828a9b991bf058a3a4",
+  "one/studio/dekodery.mjs": "9117477bd950f09b5b7edabc02c6df3e5367703708197b62bec1d5a944b1ecac",
+  "world/laboratorium.mjs": "96ce3bfbbabd674e97c86d4a1fce3cc3be46899fe52fc4418a3da6653693caad"
 }

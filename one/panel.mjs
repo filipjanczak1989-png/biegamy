@@ -263,9 +263,10 @@ async function pokazModul(nazwa,a,postep,dzien,datowane){
   },{signal:sygnal})
   if(gra&&globalThis.BM_STUDIO?.obserwuj){
     okno.addEventListener('load',()=>{
-      globalThis.BM_STUDIO.obserwuj(({typ,ms,gest,t})=>{
-        if(!sygnal.aborted&&sesja===aktualna&&performance.timeOrigin+performance.now()-t<=250)
-          okno.contentWindow?.postMessage({typ:'odczyt',sensor:typ,ms,gest,t},'*')
+      globalThis.BM_STUDIO.obserwuj(({typ,ms,gest,t,okresMs,stan})=>{
+        const wiek=performance.timeOrigin+performance.now()-t
+        if(!sygnal.aborted&&sesja===aktualna&&Number.isFinite(t)&&wiek>=0&&wiek<=250)
+          okno.contentWindow?.postMessage({typ:'odczyt',sensor:typ,ms,gest,t,okresMs,stan},'*')
       },sygnal)
     },{once:true,signal:sygnal})
   }
