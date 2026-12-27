@@ -13,6 +13,10 @@ function wiersz(t,opis,kolor=''){
 }
 function widok(s){
   const hpl=s.hpl.live
+  $('produkt').hidden=hpl||s.mirror||s.gc.live||s.czat||s.flagship||s.wspolne.dziala
+  $('produkt-kasia').hidden=$('produkt').hidden||s.produkt.live
+  $('produkt').textContent=s.produkt.live?'Wróć do Product First':'🟠 BIEGAMY — PRODUCT FIRST'
+  $('produkt-stan').textContent='Dane syntetyczne · '+s.produkt.sha.slice(0,8)+(s.produkt.klient?.dzien?' · Układ dnia sprawdzony':' · lokalne wydanie testowe')
   rev=s.rev
   {
   const o=s.operator, live=s.wspolne.dziala, lista=$('wybor-lab')
@@ -89,7 +93,11 @@ function widok(s){
   if(hpl||s.gc.live||s.mirror){
     for(const id of ['flagship','jezioro','silownia','rozmowa','wieslaw','poprzednie','aktualizuj-start','wybierz','przygotuj','powrot'])if($(id))$(id).hidden=true
   }
-  $('status').textContent='Centrum online · One '+(hpl?'M4 działa':s.mirror?'M1 działa':s.gc.live?'GC III działa':s.czat?'rozmowa działa':s.flagship?'Flagship działa':s.wspolne.dziala?'działa':'zatrzymane')
+  if(s.produkt.live){
+    for(const id of ['wspolne','wejscia','gc','mirror-m1','hpl','wieslaw','rozmowa','jezioro','silownia','flagship'])if($(id))$(id).hidden=true
+    $('dowod').textContent=s.produkt.klient?.dzien?'One · '+s.produkt.sha.slice(0,8)+' · Product First · serwer i klient zgodne':'Sprawdzam Product First…'
+    $('status').textContent='Product First · '+s.produkt.sha.slice(0,8)+' · zamknij okno One przed zmianą wydania'
+  }else $('status').textContent='Centrum online · One '+(hpl?'M4 działa':s.mirror?'M1 działa':s.gc.live?'GC III działa':s.czat?'rozmowa działa':s.flagship?'Flagship działa':s.wspolne.dziala?'działa':'zatrzymane')
   $('status').className=''
   $('nazwa').textContent=p.nazwa
   $('opis').textContent='PWA '+p.id+' · '+p.sha.slice(0,8)+'\n'
@@ -155,7 +163,7 @@ async function wykonaj(akcja,cicho=false){
     if(akcja==="aktualizacje")$("wersje").open=true
     if(!cicho){
       msg.className=''
-      msg.textContent=({'stop-hpl':'Lustro zamknięte.',hpl:'Lustro M4 · aby rozpocząć, włącz kamerę w oknie treningu.','stop-rozmowa':'Zakończono próbę.',wieslaw:'Otwarto rozmowę na profilu Zawodnik 02.','stop-klub':'Zatrzymano Flagship Studio.',pomiar:'Wynik znajdziesz w raporcie lokalnym.',stop:'One zatrzymane.',restart:'One uruchomione ponownie.',aktualizacje:s.operator.info,przygotuj:'Test startu przeszedł. Możesz wybrać wydanie.',wybierz:'Zmieniono wydanie.',powrot:'Przełączono wydanie. Kliknij URUCHOM.',diagnostyka:'Diagnostyka zakończona. Możesz ponownie wybrać wydanie.',stan:'Sprawdzono lokalne pliki i serwery · '+data(Date.now()),sprawdz:'Odczytano checkpointy. Wersja lokalna bez zmian.',pobierz:'Kopia gotowa do odbioru. Domyślna wersja bez zmian.',zatwierdz:'Ustawiono Live jako domyślne wydanie.',przywroc:'Przywrócono One Demo.'})[akcja]??'Otwarto osobne okno.'
+      msg.textContent=({'produkt':'Product First · Filip · dane syntetyczne','produkt-kasia':'Product First · Kasia · dane syntetyczne','stop-hpl':'Lustro zamknięte.',hpl:'Lustro M4 · aby rozpocząć, włącz kamerę w oknie treningu.','stop-rozmowa':'Zakończono próbę.',wieslaw:'Otwarto rozmowę na profilu Zawodnik 02.','stop-klub':'Zatrzymano Flagship Studio.',pomiar:'Wynik znajdziesz w raporcie lokalnym.',stop:'One zatrzymane.',restart:'One uruchomione ponownie.',aktualizacje:s.operator.info,przygotuj:'Test startu przeszedł. Możesz wybrać wydanie.',wybierz:'Zmieniono wydanie.',powrot:'Przełączono wydanie. Kliknij URUCHOM.',diagnostyka:'Diagnostyka zakończona. Możesz ponownie wybrać wydanie.',stan:'Sprawdzono lokalne pliki i serwery · '+data(Date.now()),sprawdz:'Odczytano checkpointy. Wersja lokalna bez zmian.',pobierz:'Kopia gotowa do odbioru. Domyślna wersja bez zmian.',zatwierdz:'Ustawiono Live jako domyślne wydanie.',przywroc:'Przywrócono One Demo.'})[akcja]??'Otwarto osobne okno.'
     }
   }catch(e){
     msg.className='blad'
