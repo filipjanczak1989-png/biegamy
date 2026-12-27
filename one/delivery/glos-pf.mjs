@@ -11,6 +11,30 @@ function zamontuj({miejsce,pole,rozmowa,signal}){
  const el=(p,t,v='',c='')=>{const a=document.createElement(t);a.textContent=v;a.className=c;p.append(a);return a}
  const lektor=panelMowy({el,pisz,pole,wyslij,rozmowa})
  miejsce.hidden=true
+ const panel=pisz.querySelector('.wi-audio'),status=panel.querySelector('output')
+ const [mikrofon,tekst,glos,trening,stop]=panel.firstElementChild.querySelectorAll('button')
+ mikrofon.textContent='🎙️ Naciśnij i mów'
+ tekst.textContent='🔇 Wycisz'
+ tekst.title='Przerwij głos i przejdź do tekstu'
+ panel.querySelector('details').append(trening)
+ // Na ekranie 1366×768 podpowiedzi i długa historia spychały mikrofon poza ekran.
+ rozmowa.before(panel)
+ panel.style.order='-10'
+ panel.firstElementChild.style.cssText='display:flex;flex-wrap:wrap;gap:6px'
+ panel.firstElementChild.after(status)
+ status.style.display='block'
+
+ const pokaz=()=>{
+   const t=status.textContent
+   const nowy=t.replace(/^Słucham /,'👂 Słucham ').replace(/^Zastanawiam się/,'🧠 Myślę').replace(/^Odpowiadam/,'🔊 Wiesław odpowiada').replace('Brak uprawnień','Zezwól na mikrofon w ustawieniach tej witryny').replace('Brak urządzenia','Podłącz mikrofon i ponów próbę')
+   if(t!==nowy)status.textContent=nowy
+   if(mikrofon.disabled&&/pakietu/.test(t))panel.querySelector('details').open=true
+ }
+ document.addEventListener('visibilitychange',()=>{
+   if(!document.hidden&&panel.dataset.faza==='Zastanawiam')status.textContent='Wstrzymano głos w tle · możesz powtórzyć odpowiedź'
+ },{signal})
+ panel.addEventListener('wieslaw-stan',pokaz,{signal})
+ pokaz()
  let czytaj
  const obs=new MutationObserver(lista=>{
   if(!rozmowa.isConnected||signal.aborted)return
@@ -24,7 +48,7 @@ function zamontuj({miejsce,pole,rozmowa,signal}){
   }
  })
  obs.observe(rozmowa,{childList:true})
- signal.addEventListener('abort',()=>{obs.disconnect();czytaj=null;pisz.querySelector('.wi-audio')?.remove()},{once:true})
+ signal.addEventListener('abort',()=>{obs.disconnect();czytaj=null;panel.remove()},{once:true})
 }
 export function konfiguracja(origin){
  if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin))throw Error('Tylko laboratorium lokalne')

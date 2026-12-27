@@ -95,7 +95,7 @@ function widok(s){
   }
   if(s.produkt.live){
     for(const id of ['wspolne','wejscia','gc','mirror-m1','hpl','wieslaw','rozmowa','jezioro','silownia','flagship'])if($(id))$(id).hidden=true
-    $('dowod').textContent=s.produkt.klient?.dzien?'One · '+s.produkt.sha.slice(0,8)+' · Product First · serwer i klient zgodne':'Sprawdzam Product First…'
+    $('dowod').textContent=s.produkt.klient?.sha?'One · '+s.produkt.sha.slice(0,8)+' · Product First · serwer i klient zgodne':'Sprawdzam Product First…'
     $('status').textContent='Product First · '+s.produkt.sha.slice(0,8)+' · zamknij okno One przed zmianą wydania'
   }else $('status').textContent='Centrum online · One '+(hpl?'M4 działa':s.mirror?'M1 działa':s.gc.live?'GC III działa':s.czat?'rozmowa działa':s.flagship?'Flagship działa':s.wspolne.dziala?'działa':'zatrzymane')
   $('status').className=''

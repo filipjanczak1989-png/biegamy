@@ -12,7 +12,8 @@ export const worldSha='c00d8326e68544cc50f4811eabca2ad1615c21a9'
 // Wspólne wydania One: bieżące i poprzednie, zamrożone do odbioru. Katalog i profil Chrome mają w nazwie początek SHA, więc każde ma własne
 // studio, własnych ludzi i własne okno. Można je mieć otwarte naraz, a nowe nie dotyka danych poprzedniego.
 import {createHash} from 'node:crypto'
-export const produktSha='a968181ff6e692263850999888f982d21c990091'
+const oryginal=process.env.BM_PF_ORIGINAL==='1'
+export const produktSha=!oryginal?'6bac16dab2de0ce5c8a3d195fc9d221e2833df86':'a968181ff6e692263850999888f982d21c990091'
 export function zgodnyPF(m){
   const k=m?.skladniki
   return m?.wydanie===produktSha&&m.czyste===true&&m.node===process.versions.node&&m.three==='0.180.0'&&k?.razem===42&&k.rozbieznosci===0&&[k.brak,k.zmienione].every(x=>Array.isArray(x)&&!x.length)
@@ -198,10 +199,11 @@ export function przegladarka(profil,test,adres){
 export function laboratorium(profil,test=false,atleta=false,world=false){
   if(typeof world!=='boolean'||world&&atleta)throw Error('Wybierz jedno wydanie')
   if(![false,true,'atleta2','atleta3','tydzien','rc3','wybor','wspolne','poprzednie','archiwum','flagship','produkt','kandydat'].includes(atleta))throw Error('Nieznane wydanie')
+  const bazaPF=atleta==='produkt'&&!oryginal?join(profil,'BiegaMy-Delivery','DzienLab'):profil
   const rc3=atleta==='rc3',wybor=atleta==='wybor',wspolne=['wspolne','poprzednie','archiwum','flagship','produkt','kandydat'].includes(atleta)
   // Duże studio to to samo wydanie z inną obsadą: własna baza, własny profil Chrome i własna blokada, więc może stać otwarte obok żywego.
   const flagship=atleta==='flagship'
-  const [shaOne,folderOne]=atleta==='produkt'?[produktSha,'pf-a968181f']:atleta==='kandydat'?[kandydatSha,'wspolne-'+kandydatSha.slice(0,8)]:atleta==='archiwum'?[historyczneSha,'wspolne-11ab4418']:flagship||atleta==='poprzednie'?[poprzednieSha,poprzednieFolder]:[wspolneSha,wspolneFolder]
+  const [shaOne,folderOne]=atleta==='produkt'?[produktSha,oryginal?'pf-a968181f':'pf-dzien']:atleta==='kandydat'?[kandydatSha,'wspolne-'+kandydatSha.slice(0,8)]:atleta==='archiwum'?[historyczneSha,'wspolne-11ab4418']:flagship||atleta==='poprzednie'?[poprzednieSha,poprzednieFolder]:[wspolneSha,wspolneFolder]
   const tydzien=atleta==='tydzien'
   const trzecia=atleta==='atleta3'
   const druga=atleta==='atleta2'
@@ -214,7 +216,7 @@ export function laboratorium(profil,test=false,atleta=false,world=false){
     if(dziecko)throw Error('Trwa uruchamianie lub zamykanie RC2')
     await sprawdz(dir,wspolne?shaOne:wybor?wyborSha:rc3?rc3Sha:tydzien?tydzienSha:world?worldSha:trzecia?atleta3Sha:druga?atleta2Sha:atleta?atletaSha:sha)
     if(atleta==='produkt'){
-      const stan=JSON.parse(readFileSync(join(profil,'BiegaMy','Product-First-Director-II','studio','stan.json'),'utf8'))
+      const stan=JSON.parse(readFileSync(join(bazaPF,'BiegaMy','Product-First-Director-II','studio','stan.json'),'utf8'))
       if(stan.ulica?.identity!==true||stan.ulica.soul!==true||!stan.ulica.siec?.some(x=>x.id==='fabianka'))throw Error('Konfiguracja PF')
       const {stdout}=await promisify(execFile)(process.execPath,['one/convergence/manifest.mjs','--json'],{cwd:dir,windowsHide:true,timeout:45000,env:{...process.env,NODE_OPTIONS:'',NODE_PATH:''}})
       const m=JSON.parse(stdout)
@@ -229,7 +231,7 @@ export function laboratorium(profil,test=false,atleta=false,world=false){
     zegarek=atleta!=='produkt'&&atleta!=='kandydat'&&!flagship&&!wybor&&!rc3&&!tydzien&&!world&&!druga&&!trzecia&&await wolny()
     // Wspólne wydanie to żywe studio. Za pierwszym razem buduje swoją historię, a potem dogania dni, w których było wyłączone.
     const node=spawn(process.execPath,[...(wspolne?[atleta==='produkt'?'one/product-first/director.mjs':'one/zywe/start.mjs',...(flagship?['--flagship']:[])]:['one/convergence/start.mjs','--demo']),...(zegarek?['--zegarek','--port-8191']:[])],{
-      cwd:dir,windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,BM_POSTAC:'',...(!test||atleta==='produkt'||atleta==='kandydat'||flagship||atleta==='poprzednie'?{BM_DIRECTOR_OPEN:'',BM_DIRECTOR_HOME:profil,BM_ZYWE:atleta==='produkt'?join(profil,'BiegaMy','Product-First-Director-II','studio'):daneKlubu}:{}),TZ:'Europe/Warsaw',NODE_OPTIONS:'',NODE_PATH:''}})
+      cwd:dir,windowsHide:true,stdio:['pipe','pipe','pipe'],env:{...process.env,BM_POSTAC:'',...(!test||atleta==='produkt'||atleta==='kandydat'||flagship||atleta==='poprzednie'?{BM_DIRECTOR_OPEN:'',BM_DIRECTOR_HOME:bazaPF,BM_ZYWE:atleta==='produkt'?join(bazaPF,'BiegaMy','Product-First-Director-II','studio'):daneKlubu}:{}),TZ:'Europe/Warsaw',NODE_OPTIONS:'',NODE_PATH:''}})
     dziecko=node
     node.stderr.resume()
     node.stdin.on('error',()=>{})
@@ -253,7 +255,7 @@ export function laboratorium(profil,test=false,atleta=false,world=false){
           if(adres&&m){clearTimeout(timer);ok({adres,kod:m[1]})}
         })
       })
-      const w=przegladarka(join(profil,'BiegaMy-Delivery',wspolne?folderOne+(flagship?'-flagship':'')+'-chrome':wybor?'rc3-2792ae53-chrome':rc3?'rc3-30755e3e-chrome':tydzien?'ra3-tydzien-chrome':world?'world2-chrome':trzecia?'atleta3-chrome':druga?'atleta2-chrome':atleta?'atleta-chrome':'rc2-chrome'),test,adres)
+      const w=przegladarka(join(profil,'BiegaMy-Delivery',atleta==='produkt'?'pf-a968181f-chrome':wspolne?folderOne+(flagship?'-flagship':'')+'-chrome':wybor?'rc3-2792ae53-chrome':rc3?'rc3-30755e3e-chrome':tydzien?'ra3-tydzien-chrome':world?'world2-chrome':trzecia?'atleta3-chrome':druga?'atleta2-chrome':atleta?'atleta-chrome':'rc2-chrome'),test,adres)
       okno=w
       w.chrome.once('close',()=>{okno=null;node.stdin.end()})
       if(wspolne){
@@ -281,25 +283,37 @@ export function laboratorium(profil,test=false,atleta=false,world=false){
         await w.cdp('Page.addScriptToEvaluateOnNewDocument',{source})
         await w.js(source)
         await w.osoba(cel==='kasia'?'Kasia':'Filip',cel==='kasia'?'Wejdź':'Zawodnik')
-        await w.czekaj(()=>w.js("document.querySelector('.pf-nav [aria-current=page]')?.textContent.includes('Dzisiaj')&&!!document.querySelector('main.pf')&&!document.querySelector('main').inert&&!!document.documentElement.dataset.director&&document.documentElement.hasAttribute('data-identity')&&document.documentElement.hasAttribute('data-soul')"))
+        await w.czekaj(()=>w.js("(document.querySelector('.pf-nav [aria-current=page]')?.textContent.includes('Dzisiaj')||[...document.querySelectorAll('header button')].some(b=>b.textContent==='Układ dnia'))&&!document.querySelector('main').inert&&!!document.documentElement.dataset.director&&document.documentElement.hasAttribute('data-identity')&&document.documentElement.hasAttribute('data-soul')"))
         await w.cdp('Debugger.enable')
         try{
-          const plik=new URL('/pierwsze.mjs',adres)
+          w.weryfikacja.dzien=await w.js("!!document.querySelector('main.pf')")
+          for(const nazwa of w.weryfikacja.dzien?['panel.mjs','pierwsze.mjs']:['panel.mjs']){
+          const plik=new URL('/'+nazwa,adres)
           const skrypt=[...w.skrypty].find(([url])=>url.split('?')[0]===plik.href)?.[1]
-          const kod=readFileSync(join(dir,'one/pierwsze.mjs'))
+          const kod=readFileSync(join(dir,'one',nazwa))
           const r=await fetch(plik,{redirect:'error',signal:AbortSignal.timeout(10000)})
           if(!skrypt||!r.ok||!kod.equals(Buffer.from(await r.arrayBuffer()))||(await w.cdp('Debugger.getScriptSource',{scriptId:skrypt})).scriptSource!==kod.toString().replace(/^\uFEFF/,''))throw Error('Niezgodny układ dnia')
-          w.weryfikacja.dzien=true
+          }
           await w.js(source)
           w.weryfikacja.glos=await w.js("typeof globalThis.BM_GLOS_LOKALNY?.zamontuj==='function'")
           // Chrome udostępnia głosy asynchronicznie. Nie próbujemy uruchamiać mikrofonu.
-          const audio=await w.cdp('Runtime.evaluate',{awaitPromise:true,returnByValue:true,expression:`(async()=>{
+          // Chrome potrafi zwrócić downloadable mimo obecnego pakietu po restarcie.
+          // Rejestruj ponownie tylko już zainstalowany pakiet w izolowanym profilu Director II.
+          const katalogPL=join(profil,'BiegaMy-Delivery','pf-a968181f-chrome')
+          const zainstalowany=existsSync(join(katalogPL,'SODA'))&&existsSync(join(katalogPL,'SODALanguagePacks','pl-PL'))
+          const audio=await w.cdp('Runtime.evaluate',{awaitPromise:true,userGesture:true,returnByValue:true,expression:`(async()=>{
             const S=window.SpeechRecognition||window.webkitSpeechRecognition
             const glosy=()=>window.speechSynthesis?.getVoices().filter(v=>v.localService&&/^pl(-PL)?$/i.test(v.lang))??[]
             for(let i=0;i<20&&!glosy().length;i++)await new Promise(r=>setTimeout(r,150))
             let pakiet='unavailable'
             if(S?.available&&'processLocally' in S.prototype)try{
-              pakiet=await Promise.race([S.available({langs:['pl-PL'],processLocally:true}),new Promise(r=>setTimeout(()=>r('unknown'),2000))])
+              const pl={langs:['pl-PL'],processLocally:true}
+              const sprawdz=()=>Promise.race([S.available(pl),new Promise(r=>setTimeout(()=>r('unknown'),2000))])
+              pakiet=await sprawdz()
+              if(${zainstalowany}&&pakiet==='downloadable'&&S.install&&location.origin===${JSON.stringify(new URL(adres).origin)}){
+                await Promise.race([S.install(pl),new Promise(r=>setTimeout(r,5000))])
+                pakiet=await sprawdz()
+              }
             }catch{}
             return {pl:!!glosy().length,pakiet}
           })()`})
