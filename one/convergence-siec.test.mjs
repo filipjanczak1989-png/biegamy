@@ -38,8 +38,8 @@ test('każdy moduł, który ładują ekrany, jest podawany: samo One i wspólna 
   const wspolna=await moduly(s.adres(),'/panel.mjs',true)
   // Trzy moduły ładuje wyłącznie strona zapisana w aplikacji na telefonie (data-lokalnie), nigdy strona z serwera. Plan bez internetu istnieje
   // tylko tam, gdzie One ma nazwę środowiska (data-beta, convergence/PWA.md). Tam musi być podawany razem z całą resztą.
-  // Skaner widzi również import głosu w gałęzi data-director. Pozostałe profile muszą odmawiać.
-  const lokalne=['/mowa.mjs','/telefon.mjs','/lokalnie.mjs','/asysta.mjs']
+  // Skaner widzi warunkowe importy głosu Director i szkicu Alpha. Inne profile muszą odmawiać.
+  const lokalne=['/szkic.mjs','/mowa.mjs','/telefon.mjs','/lokalnie.mjs','/asysta.mjs']
   for(const p of [...lokalne,'/bez-internetu.mjs']){assert.equal(wspolna.get(p),403,p);wspolna.delete(p)}
   const b=srodowisko(t,{beta:'Zamknięta Beta'}),beta=new Map()
   await b.start()
