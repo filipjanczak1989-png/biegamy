@@ -448,9 +448,9 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         // „Co to są interwały?”, a potem „A kiedy je mam?”: pojęcie z karty wiedzy staje się pytaniem o własny plan.
         const kiedyMam=stan?.pojecie&&Object.hasOwn(W_PLANIE,stan.pojecie)&&/^(a |to |no )*kiedy (je |go |ja |tak\w+ )?mam( je| go| ja)?\W*$/.test(plaski(p).trim())?'kiedy mam '+W_PLANIE[stan.pojecie]:null
         // Tylko następna wiadomość, ten sam dzień i wyłącznie szkic. Nie zapisujemy treści polecenia.
-        const dokad=stan?.przeniesJutro===dzis&&czesciPytania.length===1&&powierzchnia==='one'&&osobiste&&cel===null
+        const dokad=stan?.przenies?.dzien===dzis&&czesciPytania.length===1&&powierzchnia==='one'&&osobiste&&cel===null
           ?/^(?:a )?na (poniedzialek|wtorek|srode|czwartek|piatek|sobote|niedziele)[?.!]*$/.exec(plaski(p).trim()):null
-        const temat=kiedyMam??(dokad?'przesun jutrzejszy trening na '+dokad[1]:powrot&&stan?.poprzedni?TEMATY[stan.poprzedni]?.pytanie:null)
+        const temat=kiedyMam??(dokad?'przesun '+stan.przenies.z+' trening na '+dokad[1]:powrot&&stan?.poprzedni?TEMATY[stan.poprzedni]?.pytanie:null)
         const rozm=dopelnij(temat??p,stan,dzis),oryginal=temat??(czesciPytania.length===1?mowa:p)
         if(powrot&&!temat)rozm.dopytaj={wybor:DO_WYBORU,tryb:null,tresc:'Do którego tematu wracamy? Chodzi o plan czy ostatni trening?'}
         rozm.watek=stan?.watek??null
@@ -477,8 +477,10 @@ export function czeslaw({db,wykonaj,brama=null,router=null,zegar=Date.now}){
         // Do dopytań „rozwiń”, „skąd to wiesz” i „wróćmy do poprzedniego tematu”: kod pojęcia i nazwy źródeł, nigdy liczby. Po odpowiedzi o zdrowiu nic z tego nie zostaje.
         if(!w.zdrowie){
           if(cel===null&&osobiste&&powierzchnia==='one'&&czesciPytania.length===1&&q.osobowosc==='asystent'
-            &&/^(przeloz|przesun|przenies)( mi)? jutrzejszy trening[.!?]*$/.test(plaski(oryginal).trim())
-            &&w.tresc.includes('na jaki dzień'))stan.przeniesJutro=dzis
+            &&w.tresc.includes('na jaki dzień')){
+            const z=/^(?:to )?(?:moze )?(?:przeloz|przesun|przenies)\w*(?: mi)? (dzisiejszy|jutrzejszy) trening[.!?]*$/.exec(plaski(oryginal).trim())
+            if(z)stan.przenies={dzien:dzis,z:z[1]}
+          }
           stan.pojecie=rozm.pojecie
           stan.odczyty=zakres.slad().odczyty
           stan.poprzedni=stan.temat!==przed?.temat?przed?.temat:przed?.poprzedni

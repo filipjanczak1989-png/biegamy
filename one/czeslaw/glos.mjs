@@ -141,7 +141,9 @@ const SKAD=/\bskad (to |ty )?(wiesz|masz|pewnosc)|\bna jakiej podstawie|\bjestes
 export function poObjawie(tekst,{alarm=false,zmeczenie=false}={}){
   const t=plaski(tekst).replace(/[.,!?…]+/g,' ').replace(/\s+/g,' ').trim(),leczenie=O_LECZENIE.test(t)
   const skad=SKAD.test(t)
-  if(!leczenie&&!skad&&!O_WYSILEK.test(t)&&!(alarm&&ZARTY.test(t)))return null
+  // Krótkie dopytanie po alarmie nie musi zawierać słowa „trening”.
+  const powrot=/\b(kontynuowac|kontynuuje|zwolnie|zwolnic|dokonczyc|wrocic na trase|isc dalej|dalej biec|interwal\w*|co mam (dzis\w* )?biegac)\b|\bjeszcze (tylko )?(\d+ )?(metr\w*|kilometr\w*|km|minut\w*)\b|\b(juz |troche |mi )+lepiej\b/.test(t)
+  if(!leczenie&&!skad&&!O_WYSILEK.test(t)&&!(alarm&&(powrot||ZARTY.test(t))))return null
   if(alarm)return {pilne:true,tresc:'Przerwij wysiłek i nie wracaj na trasę. Jeśli pomoc nie jest jeszcze w drodze, dzwoń teraz pod 112 i poproś kogoś obok, żeby przy Tobie został.'}
   if(skad)return {tresc:'To zwykła zasada ostrożności, a nie wniosek z Twoich danych. Nie badam Cię i nie zgaduję przyczyny. Dlatego odsyłam do lekarza, a trening może poczekać.'}
   return {tresc:leczenie?'Tego Ci nie powiem, bo nie jestem lekarzem i nie zgaduję, co Ci jest. Pokaż to lekarzowi albo fizjoterapeucie. Plan na Ciebie poczeka.'

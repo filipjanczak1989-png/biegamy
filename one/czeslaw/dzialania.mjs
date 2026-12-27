@@ -188,7 +188,7 @@ const DZIALANIA=[
     const [skad,dokad]=t.split(/\bna\b/)
     const z=dataZTekstu(skad,dzis)??dzis,na=dokad?dataZTekstu(dokad,dzis):null,p=await planDo(d,z,na??z)
     if(!p)return null
-    if(!na)return brak('na jaki dzień','Przesuń jutrzejszy trening na sobotę')
+    if(!na)return {brak:[F('Powiedz, na jaki dzień przełożyć '+(z===dzis?'dzisiejszy trening':z===przesun(dzis,1)?'jutrzejszy trening':'trening z '+z)+'.')]}
     if(p.sam)return samSiebie(z)
     const kandydaci=wDniu(p,z).filter(j=>j.id!=null&&j.stan==='zaplanowany')
     if(!kandydaci.length)return {brak:[F('W planie na '+z+' nie widzę treningu, który można przesunąć.')]}

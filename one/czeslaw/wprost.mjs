@@ -72,7 +72,7 @@ function startZNazwy(l,t){
   return l.find(x=>plaski(x.nazwa).split(/[^a-z0-9]+/).some(n=>n.length>=4&&!OGOLNE_NAZWY.has(n)&&slowa.some(s=>s.length>=4&&s.startsWith(rdzen(n)))))??null
 }
 async function start(t,daj,oryginal){
-  const oCelu=/\b(cel|celu|celuje|celuj\w*|na ile|jaki czas|w jakim czasie|ile (chce|mam) pobiec)\b/.test(t),kiedy=/\bkiedy\b|\bktorego\b|\bile (dni|zostalo|tygodni)\b|\bza ile\b|\bjaka data\b/.test(t)
+  const oCelu=/\b(cel|celu|czas docelow\w*|docelow\w* czas|celuje|celuj\w*|na ile|jaki czas|w jakim czasie|ile (chce|mam) pobiec)\b/.test(t),kiedy=/\bkiedy\b|\bktorego\b|\bile (dni|zostalo|tygodni)\b|\bza ile\b|\bjaka data\b/.test(t)
   // Nazwa własna po słowie „Bieg”, „Maraton” i podobnych: start, którego w danych może nie być.
   const nazwany=/(^|\s)(Bieg|Półmaraton|Maraton|Cross|Ultra|Dycha|Piątka|Parkrun|Memoriał|Puchar)\p{Ll}*\s+(\p{Lu}\p{Ll}+)/u.exec(oryginal)
   const gdzie=/\bgdzie\b/.test(t)&&/\b(start|bieg|zawod)/.test(t),lista=/\b(zapisan|start|zawod|wyscig)(?!ni)\w*/.test(t)&&MIESIAC.some(r=>r.test(t)),wynik=/\b(ukonczyl\w*|mam (juz )?wynik|jaki (mam |mialam |mialem )?wynik)\b/.test(t),dwa=/\b(dwa|dwoch|ostatnie) (ostatnie )?(start|zawod)\w*/.test(t)&&/\b(porown|zestaw)/.test(t)
