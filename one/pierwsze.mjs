@@ -71,6 +71,16 @@ export async function start({root,nav,pokaz,api,wykonaj,przycisk,lista,sekcja,si
    const lacze=new AbortController()
    for(const stan of ['offline','online'])addEventListener(stan,ostrzez,{signal:lacze.signal})
    ostrzez()
+   // Otwarcie klawiatury zmniejsza widok bez ponownego focusin.
+   const pokazPole=()=>{
+     const pole=document.activeElement
+     if(!okno.open||!okno.contains(pole)||!pole.matches('input,textarea,select'))return
+     const v=window.visualViewport, ramka=okno.getBoundingClientRect(), r=pole.getBoundingClientRect()
+     const gora=Math.max(ramka.top,v?.offsetTop??0)+8
+     const dol=Math.min(ramka.bottom,v?v.offsetTop+v.height:innerHeight)-8
+     if(dol>gora&&(r.top<gora||r.bottom>dol))okno.scrollTop+=(r.top+r.bottom-gora-dol)/2
+   }
+   for(const widok of [window,window.visualViewport])widok?.addEventListener('resize',pokazPole,{signal:lacze.signal})
    const status=document.querySelector('body>aside')
    const zmiany=new MutationObserver(()=>{
      komunikat.textContent=status.textContent
