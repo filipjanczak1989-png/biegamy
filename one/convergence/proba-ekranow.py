@@ -160,8 +160,8 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta'], cwd=Path(__f
                 for t in nie_moze:
                     assert t not in tekst, (gdzie, 'nie powinno być', t)
                 pierwsze, rozwiniete = przyciski(p), set()
-                for n in pierwsze:
-                    wejdz(p, id)
+                for i,n in enumerate(pierwsze):
+                    if i:wejdz(p, id)
                     if not klik(p, n):
                         continue
                     obejrzyj(p, gdzie + ' · ' + n)
@@ -171,9 +171,14 @@ with Popen(['node', '--no-warnings', 'proba-serwer.mjs', '--beta'], cwd=Path(__f
                     if slad in rozwiniete:
                         continue
                     rozwiniete.add(slad)
-                    for m in dalej[:12]:
-                        wejdz(p, id)
-                        if klik(p, n) and klik(p, m):
+                    # Pierwszy przycisk badamy na właśnie otwartym ekranie.
+                    # Po każdej zmianie wracamy przez pulpit, bez kopii stanu.
+                    for j,m in enumerate(dalej[:12]):
+                        if j:
+                            wejdz(p, id)
+                            if not klik(p, n):
+                                continue
+                        if klik(p, m):
                             obejrzyj(p, gdzie + ' · ' + n + ' · ' + m)
                 p.context.close()
             # Komunikat o błędzie widać dopiero przy awarii, więc awarię podstawiamy: każdy kod serwera i brak sieci.

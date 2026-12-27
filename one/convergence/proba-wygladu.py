@@ -106,7 +106,6 @@ def gotowe(p):
     p.wait_for_timeout(80)
 
 def sprawdz(p, nazwa):
-    if len(ekrany)%10==0:print('Przegląd',len(ekrany),nazwa,flush=True)
     zle, ile = [], 0
     def kontrast():
         nonlocal ile
@@ -192,7 +191,8 @@ with tempfile.TemporaryDirectory(prefix='one-wyglad-', ignore_cleanup_errors=Tru
                         for n in [] if osoba == 'Ela Kalina' else nazwy:
                             if n in ('Tydzień', 'Planowanie', 'Całe menu', 'Mój dzień', 'Moje studio'):
                                 continue
-                            start(p)
+                            if not p.evaluate("n=>[...document.querySelectorAll('.sig-nawigacja button,.sig-menu button')].some(b=>b.textContent.trim()===n&&!b.disabled)",n):
+                                start(p)
                             p.evaluate("n=>[...document.querySelectorAll('.sig-nawigacja button,.sig-menu button')].find(b=>b.textContent.trim()===n).click()", n)
                             gotowe(p)
                             sprawdz(p, rola + ' · ' + n)
