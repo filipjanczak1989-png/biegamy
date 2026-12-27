@@ -1,7 +1,7 @@
 import {readFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 function modul(nazwa,hash){
- const b=readFileSync(new URL('../../../pf-glos-do-integracji/one/'+nazwa,import.meta.url))
+ const b=readFileSync(new URL('../../../pf-glos-real/one/'+nazwa,import.meta.url))
  if(createHash('sha256').update(b).digest('hex')!==hash)throw Error('Zmieniony adapter głosu')
  return b.toString().replace(/^import .*$/gm,'').replace(/^export /gm,'')
 }
@@ -48,14 +48,14 @@ function zamontuj({miejsce,pole,rozmowa,signal}){
   }
  })
  obs.observe(rozmowa,{childList:true})
- signal.addEventListener('abort',()=>{obs.disconnect();czytaj=null;panel.remove()},{once:true})
+ signal.addEventListener('abort',()=>{lektor.zamknij();obs.disconnect();czytaj=null;panel.remove()},{once:true})
 }
 export function konfiguracja(origin){
  if(!/^http:\/\/127\.0\.0\.1:\d+$/.test(origin))throw Error('Tylko laboratorium lokalne')
- const kod=modul('wymowa.mjs','e9228778b60a1429c26e020f48fe642b29097eb211d8b1b43ab8c2c6e7fea7d3')+'\n'+modul('mowa.mjs','39bea7c5cfa349f64ca5aa93f14df6f0b3881433975d0a7b04ad5ca2a6a2fb5c')
+ const kod=modul('wymowa.mjs','e9228778b60a1429c26e020f48fe642b29097eb211d8b1b43ab8c2c6e7fea7d3')+'\n'+modul('mowa.mjs','5e5d25e4e31e5731d12faa250b8e89d23084fdc083ced8f8e12d4921189d4d86')
  return `(()=>{if(top!==self||location.origin!==${JSON.stringify(origin)})return
  const polskie=s=>s?.getVoices().filter(v=>v.localService===true&&/^pl(-PL)?$/i.test(v.lang))??[]
  ${kod}
- globalThis.BM_GLOS_LOKALNY=Object.freeze({zamontuj:${zamontuj.toString()}})
+ globalThis.BM_GLOS_LOKALNY=Object.freeze({stanProby,wersja:'3970ef402273b609bfc28e0f3e7e16aab5786ff3',zamontuj:${zamontuj.toString()}})
  })()`
 }

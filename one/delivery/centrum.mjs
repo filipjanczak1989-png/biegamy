@@ -1,3 +1,5 @@
+import {kontrolaJanusza} from './panel-janusza.mjs'
+import {katalogProduktu} from './rc2.mjs'
 import {raportJanusza} from './janusz.mjs'
 import {produktSha} from './rc2.mjs'
 import {harmonogram} from './harmonogram.mjs'
@@ -77,6 +79,7 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
   wspolne??=nowe()
   const hpl=rozmowa(profil,probaOkien,'hpl')
   const mirror=rozmowa(profil,probaOkien,true)
+  const qa=kontrolaJanusza(katalogProduktu,produktSha)
   const produkt=laboratorium(profil,probaOkien,'produkt')
   const zajete=()=>hpl.zajete()||mirror.zajete()||czat.zajete()||duze.zajete?.()||[gc,wspolne,world2,wybor,rc3,tydzien,atleta3,atleta2,atleta,lab,poprzednie].some(l=>l?.zajete?.()||l?.dziala?.())
   async function otworzProdukt(osoba){
@@ -146,7 +149,7 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
         if(!wyniki.live.blad)telefon={adres:hosting,pola}
       }catch{}
     }
-    return {...komputer,produkt:{sha:produktSha,janusz:raportJanusza(profil,produktSha),live:produkt.dziala(),klient:produkt.wersja()},hpl:{live:hpl.dziala(),sha:wersjaM4},mirror:mirror.dziala(),plan:plan.stan(),gc:{sha:kandydatSha,live:gc.dziala(),klient:gc.wersja()},czat:czat.dziala(),komputer:komputer?.gotowosc,klubGotowy:klubGotowy(),flagship:duze.dziala(),metryka,operator:op.stan(),wspolne:{klient:wspolne.wersja?.(),sha:op.stan().sha,dziala:wspolne.dziala(),zegarek:wspolne.zegarek()},rc3:{sha:rc3Sha,dziala:rc3.dziala()},wybor:{sha:wyborSha,dziala:wybor.dziala()},tydzien:{sha:tydzienSha,dziala:tydzien.dziala()},world2:{sha:worldSha,dziala:world2.dziala()},atleta3:{sha:atleta3Sha,dziala:atleta3.dziala()},atleta2:{sha:atleta2Sha,dziala:atleta2.dziala()},atleta:{sha:atletaSha,dziala:atleta.dziala(),zegarek:atleta.zegarek()},rc2:{sha,dziala:lab.dziala(),zegarek:lab.zegarek()},otwarta:otwartaRev===mag.stan().rev,wyniki,telefon,hosting,prototyp:!!prototyp,katalog,lista,sprawdzono:data,...mag.stan()}
+    return {...komputer,produkt:{sha:produktSha,qa:await qa.stan(),proba:await produkt.glos(),janusz:raportJanusza(profil,produktSha),live:produkt.dziala(),klient:produkt.wersja()},hpl:{live:hpl.dziala(),sha:wersjaM4},mirror:mirror.dziala(),plan:plan.stan(),gc:{sha:kandydatSha,live:gc.dziala(),klient:gc.wersja()},czat:czat.dziala(),komputer:komputer?.gotowosc,klubGotowy:klubGotowy(),flagship:duze.dziala(),metryka,operator:op.stan(),wspolne:{klient:wspolne.wersja?.(),sha:op.stan().sha,dziala:wspolne.dziala(),zegarek:wspolne.zegarek()},rc3:{sha:rc3Sha,dziala:rc3.dziala()},wybor:{sha:wyborSha,dziala:wybor.dziala()},tydzien:{sha:tydzienSha,dziala:tydzien.dziala()},world2:{sha:worldSha,dziala:world2.dziala()},atleta3:{sha:atleta3Sha,dziala:atleta3.dziala()},atleta2:{sha:atleta2Sha,dziala:atleta2.dziala()},atleta:{sha:atletaSha,dziala:atleta.dziala(),zegarek:atleta.zegarek()},rc2:{sha,dziala:lab.dziala(),zegarek:lab.zegarek()},otwarta:otwartaRev===mag.stan().rev,wyniki,telefon,hosting,prototyp:!!prototyp,katalog,lista,sprawdzono:data,...mag.stan()}
   }
   const wydania=new Map(Object.entries({gc,wspolne,world2,wybor,rc3,tydzien,atleta3,atleta2,atleta,rc2:lab})
     .map(([id,w])=>['/'+id,jedenStart(cel=>(id==='wspolne'?wspolne:w).otworz(cel))]))
@@ -246,6 +249,7 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
       }
       else if(wydania.has(req.url))await wydania.get(req.url)()
       else switch(req.url){
+        case '/janusz':if(zajete())return res.writeHead(409).end();await qa.otworz(start);break
         case '/produkt':await otworzProdukt();break
         case '/produkt-kasia':await otworzProdukt('kasia');break
         case '/hpl':await hpl.otworz();break
@@ -295,9 +299,9 @@ export async function centrum({root=fileURLToPath(new URL('../.odbior/',import.m
     cykl.unref()
     http.once('close',()=>clearInterval(cykl))
   }
-  const timer=setTimeout(()=>{if(blokada||produkt.zajete()||hpl.zajete()||mirror.zajete()||plan.stan().trwa||gc.zajete()||czat.zajete()||duze.zajete?.()||wspolne.zajete?.())timer.refresh();else http.close()},600000)
+  const timer=setTimeout(()=>{if(blokada||qa.aktywny()||produkt.zajete()||hpl.zajete()||mirror.zajete()||plan.stan().trwa||gc.zajete()||czat.zajete()||duze.zajete?.()||wspolne.zajete?.())timer.refresh();else http.close()},600000)
   http.on('request',()=>timer.refresh())
-  http.on('close',()=>clearTimeout(timer))
+  http.on('close',()=>{qa.koniec();clearTimeout(timer)})
   http.on('close',()=>{if(wizja?.listening)wizja.close()})
   return {adres,poZamknieciu:fn=>http.once('close',fn),zamknij(){for(const s of serwisy)s.close();http.close()}}
 }

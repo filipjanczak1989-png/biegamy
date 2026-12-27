@@ -1,3 +1,4 @@
+let odsluch=null
 const $=id=>document.getElementById(id)
 const stan=document.querySelector('meta[name=sesja]').content
 const nazwy=['One PWA','Archiwalne Live','Integracja One','Cloud Lab','Convergence']
@@ -17,11 +18,25 @@ function widok(s){
   $('produkt-kasia').hidden=$('produkt').hidden||s.produkt.live
   $('produkt').textContent=s.produkt.live?'Wróć do BiegaMy':'URUCHOM BIEGAMY'
   $('produkt-stan').textContent='Director II · '+s.produkt.sha.slice(0,8)+' · 27.12.2026 · dane syntetyczne · '+(s.produkt.live?'serwer działa':'serwer wyłączony')+' · '+(s.produkt.klient?.pl?'lokalny głos PL dostępny':'głos PL do sprawdzenia')+' · '+(s.produkt.klient?.pakiet==='available'?'pakiet PL gotowy, mikrofon na żądanie':s.produkt.klient?.pakiet==='downloadable'?'mikrofon wymaga pobrania pakietu PL':'mikrofon niezweryfikowany')+' · telefony niedostępne'
+  const k=s.produkt.klient,g=s.produkt.proba,c=g?.czasy??{}
+  $('glos-origin').textContent=k?'Przy starcie · port '+k.port+' · mikrofon: '+({prompt:'Chrome może zapytać o dostęp',granted:'zezwolono',denied:'odmowa'}[k.zgoda]??'nie ustalono')+' · polityka: '+(k.polityka===true?'dozwolony':k.polityka===false?'blokada':'nie ustalono'):'Uruchom One, żeby sprawdzić urządzenia.'
+  const kroki={mikrofon:'Mikrofon wykryty',zgoda:'Dostęp do urządzenia',sygnal:'Sygnał wejściowy',pakiet:'Polski pakiet',start:'Rozpoznawanie uruchomione',fragment:'Tekst częściowy',transkrypcja:'Transkrypcja końcowa',zwolniono:'Zwolnienie urządzenia',pytanie:'Pytanie w rozmowie',odpowiedz:'Odpowiedź w rozmowie',synteza:'Synteza rozpoczęta',ucho:'Odsłuch potwierdzony osobiście'}
+  $('glos-etapy').replaceChildren(...Object.entries(kroki).map(([id,t])=>{
+    const li=document.createElement('li')
+    li.textContent=t+' · '+(id==='ucho'&&g&&g.id===odsluch?'potwierdzono':Object.hasOwn(c,id)?'tak ('+c[id]+' ms od kliknięcia)':id==='pakiet'&&k?.pakiet==='available'?'dostępny przy starcie':'brak potwierdzenia')
+    return li
+  }))
+  $('slychac').hidden=c.synteza==null||odsluch===g?.id
+  $('slychac').onclick=()=>{if(g&&c.synteza!=null){odsluch=g.id;wykonaj('stan')}}
+  $('glos-blad').textContent=g?.blad?g.blad+' · '+(g.blad.startsWith('stt-')?'Wejście otwarte. Sprawdź komunikat rozpoznawania w rozmowie.':g.blad.startsWith('wejscie-')?'Sprawdź wejście i zgodę dla bieżącego portu.':'Sprawdź komunikat w rozmowie i powtórz próbę.'):''
+  $('wersje-one').textContent='One · '+(k?.sha===s.produkt.sha&&k.serwer===k.sha?'dysk, moduł serwera i klient zgodne przy starcie':k?'rozbieżność klienta i wydania':'oczekuje na start')+' · API /v1 bez potwierdzenia wersji Alpha · głos '+(k?.voice??'nie sprawdzono')
+  $('qa-info').textContent=s.produkt.qa
+  $('janusz').hidden=s.produkt.live||s.produkt.qa.includes('Brak Playwright')
   const raport=s.produkt.janusz
   $('pf-janusz').textContent=raport?.stan==='odczyt'?'Janusz · ustalenia: '+raport.ile+' · P0: '+raport.p0+' · P1: '+raport.p1+' · '+data(raport.czas):'Raport Janusza · '+(raport?.stan??'brak')
   const wyd=s.operator.siec?.director
   $('pf-wersje').textContent='Na dysku · '+s.produkt.sha+' · klient '+(s.produkt.klient?.sha?.slice(0,8)??'niepotwierdzony')+' · '+(wyd?'Director III '+wyd.slice(0,8)+' · bez nominacji':'brak potwierdzenia aktualizacji Personal Alpha')
-  $('pf-telefony').textContent='Filip i Kasia · wersje telefonów niepotwierdzone. Director działa tylko na komputerze.'
+  $('pf-telefony').textContent='Filip i Kasia · wersje telefonów niepotwierdzone. Director działa tylko na komputerze. Gałąź mobilna 5f7bbc2b jest w osobnej próbie HTTPS, bez nominacji.'
   if($('produkt').hidden)$('zaawansowane').open=true
   rev=s.rev
   {
@@ -178,6 +193,8 @@ async function wykonaj(akcja,cicho=false){
   }finally{wTrakcie=false;btn.forEach(b=>b.disabled=false)}
 }
 document.querySelectorAll('button').forEach(b=>b.onclick=()=>!(['stop','restart','stop-klub','nowa-rozmowa','stop-rozmowa'].includes(b.id)&&!confirm(b.id.endsWith('rozmowa')?'Zakończyć próbę? Następna sesja zacznie się bez tej rozmowy i zmian planu.':'Zamknąć okno One? Najpierw zapisz rozpoczętą pracę.'))&&wykonaj(b.id==='poprzednie'&&$('poprzednie').textContent.startsWith('Wróć')?'powrot':b.id==='stan'?'diagnostyka':b.id))
+$('glos-sprawdz').onclick=()=>wykonaj('stan')
+$('slychac').onclick=null
 $('raport').onclick=()=>{$('wynik').open=true;$('wynik').scrollIntoView({block:'center'});wykonaj('stan')}
 $('proba-sygnalu').onclick=async()=>{
   const lista=$('wyniki-sygnalu')
