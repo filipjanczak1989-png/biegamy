@@ -1,0 +1,14 @@
+:host{display:block;color:#142938;font:16px/1.45 system-ui;margin:16px 0}
+details{border-radius:16px;padding:16px;background:#eff5f5;border:1px solid #aec5ce}
+summary{font-size:1.16rem;font-weight:750;cursor:pointer}
+.siatka{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,165px),1fr));gap:10px}
+label{display:block;background:white;padding:10px;border-radius:10px;font-weight:600}
+b{display:block;font:700 1.15rem/1.6 system-ui;color:#006359}
+select,input,button{box-sizing:border-box;max-width:100%;padding:9px;font:inherit;border:1px solid #77909e;border-radius:8px}
+select,input{width:100%;color:#142938;background:white}
+button{color:white;background:#19394c;cursor:pointer;margin:8px 8px 8px 0;font-weight:650}
+#dodaj,#start{background:#a93e0c}
+button:disabled{opacity:.55;cursor:default}
+small{display:block}
+canvas{display:block;width:100%;aspect-ratio:16/9;background:#123047;border-radius:12px}
+[hidden]{display:none}
