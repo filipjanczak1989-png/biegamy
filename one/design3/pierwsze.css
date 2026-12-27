@@ -141,3 +141,9 @@ body:has(.pf-add[open]){overflow:hidden}
 .pf .pf-view>.pf-ocena{padding:12px 20px;border:1px solid var(--linia);border-radius:16px;background:var(--papier)}
 .pf .pf-ocena summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
 .pf .pf-ocena summary::after{content:" ↓";margin-left:10px}
+.pf .pf-start{display:grid;gap:12px;padding:18px;border:1px solid var(--linia);border-radius:16px;background:var(--papier)}
+.pf .pf-start h2{margin:0;font:600 19px/1.35 var(--tekst-font,system-ui)}
+.pf .pf-start .pf-links{justify-content:flex-start}
+.pf .pf-start .pf-more{margin:0}
+.pf .pf-view .cel-tygodnia summary,.pf .pf-start summary,.pf .pf-post summary{min-height:44px;padding:12px 0;cursor:pointer}
+.pf .pf-start .cel-tygodnia:not([open]){display:none}
